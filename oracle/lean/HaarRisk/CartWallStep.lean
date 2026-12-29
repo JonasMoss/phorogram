@@ -995,4 +995,27 @@ theorem stopped_moment {c y q r : ℝ} (hc : c ≤ y)
     2*c*q-r ≤ r := by
   linarith [mul_le_mul_of_nonneg_right hc hq]
 
+/-- In cart-walls.md (32) the slope along an old endpoint is
+evaluated at p*u. Here A' is the signal times the curvature
+coefficient divided by four, and j is sqrt p. -/
+theorem curved_remote {h p u j a b shift : ℝ}
+    (hu : u ≤ 1) (hc : b ≤ j*p*a) :
+    j*(h-a*(1-p*u))-shift ≤ j*h-shift-j*a*(1-p)-b*(1-u) := by
+  linarith [mul_le_mul_of_nonneg_right hc (sub_nonneg.mpr hu)]
+
+/-- The two unit vectors giving the signal bound in (33).
+Their coordinates are nonnegative in the application. -/
+theorem curved_denominator {a b c d : ℝ}
+    (h : a^2+b^2 = 1) (k : c^2+d^2 = 1) :
+    (a*c+b*d)^2 ≤ 1 := by
+  have hprod : (a^2+b^2)*(c^2+d^2) = 1 := by rw [h, k, one_mul]
+  linarith [sq_nonneg (a*d-b*c)]
+
+/-- Reduction of the new-endpoint bound to the existing intercept
+in (33) after the denominator comparison. -/
+theorem curved_intercept {s x k t : ℝ} (hx : x ≤ 1/4) (hk : k ≤ 1/2)
+    (ht : t ≤ s-x/2) :
+    t-1+x+k*(1/4-x) ≤ s-7/8 := by
+  linarith [mul_le_mul_of_nonneg_right hk (sub_nonneg.mpr hx)]
+
 end OracleCount.Cart.WallStep

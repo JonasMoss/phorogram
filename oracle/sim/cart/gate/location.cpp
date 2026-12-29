@@ -149,6 +149,9 @@ using Wide=__int128_t;
 using Count=long long;
 struct Atom{ Count mass; int price; };
 
+// For lengths above four require the parabolic endpoint constraint
+// in cart-walls.md. The pressure comparison uses straight lines only.
+bool curved=true;
 int bucket(double H){
     return lower_bound(slopes.begin(),slopes.end(),H+epsilon)-slopes.begin();
 }
@@ -157,11 +160,12 @@ double ceiling(Box p,Box z,Box A){
     double t=.5*r*(r>=0?A.h*Side::pow15(p.h):A.l*Side::pow15(p.l));
     // Also enclose the exact ratio Y(u)/u on eight subintervals.
     double old=t+max(.25*z.h,.25*z.h/sqrt(1-p.h));
+    double curvature=curved && A.h*Side::pow15(p.h)>=2-epsilon ? .5 : 0.;
     double alt=-100;
     double a=sqrt(1-p.h),b=sqrt(1-p.l);
     for(int j=0;j<=8;j++){
         double x=j/32.,w=x/(1-x);
-        double g=b/(p.l*(b+sqrt(1-p.l+w)))-1+x;
+        double g=b/(p.l*(b+sqrt(1-p.l+w)))-1+x+curvature*(.25-x);
         double q=z.h>0?a:b;
         double val=g*(g>=0?A.h*Side::pow15(p.h):A.l*Side::pow15(p.l))
                     +.5*z.h/(q+sqrt(q*q+w));
@@ -173,10 +177,11 @@ double ceiling(Box p,Box z,Box A){
 int cut(Box p,Box z,Box A){
     return p.l<1./3?NS:bucket(ceiling(p,z,A));
 }
-int remote(Box p,Box z,int h){
+int remote(Box p,Box z,int h,Box A){
     if(h==NS)return NS;
+    double drop=curved && A.l>2+epsilon ? .125*A.l*sqrt(p.l)*(1-p.h) : 0.;
     return bucket(slopes[h]*sqrt(slopes[h]>=0?p.h:p.l)-
-                  .5*z.l*sqrt(z.l>=0?1-p.h:1-p.l));
+                  .5*z.l*sqrt(z.l>=0?1-p.h:1-p.l)-drop);
 }
 // Conditional credits from an endpoint line shorter than one quarter.
 // Only use reaches which cover the outer quarter of either grandchild.
@@ -215,8 +220,8 @@ struct Children {
         first=cut(r.p,r.z,A);
         second=cut(q,r.z,A);
         for(int h=0;h<=NS;h++){
-            a[h]=remote(r.p,r.z,h);
-            b[h]=remote(q,r.z,h);
+            a[h]=remote(r.p,r.z,h,A);
+            b[h]=remote(q,r.z,h,A);
         }
     }
     int value(int h,int k)const{
@@ -500,7 +505,7 @@ int extend(){
                 Box z{.25*w,.25*(w+1)};
                 int l=cut(p,z,A),r=cut(q,z,A);
                 for(int h=NS;h>=0;h--){
-                    int a=remote(p,z,h),b=remote(q,z,h);
+                    int a=remote(p,z,h,A),b=remote(q,z,h,A);
                     int value=min(left[min(l,a)]+right[r],left[l]+right[min(r,b)]);
                     best[w+10][h]=min(best[w+10][h],value);
                 }
@@ -529,6 +534,7 @@ int main(int argc,char **argv){
     if(argc==2 && !strcmp(argv[1],"--extend"))return extend();
     bool trace=argc==2 && !strcmp(argv[1],"--pressure");
     assert(argc==1 || trace);
+    curved=!trace;
     constexpr int n=16,m=64,k=32,pan=8,first=24,last=192,div=12;
     History table(last*div);
     for(auto &v:table){

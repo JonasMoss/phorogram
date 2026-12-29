@@ -380,6 +380,9 @@ open OracleCount.Cart
 #print axioms WallStep.stopped_moment
 #print axioms WallStep.pointwise_limit
 #print axioms WallStep.pointwise_normalized
+#print axioms WallStep.curved_remote
+#print axioms WallStep.curved_denominator
+#print axioms WallStep.curved_intercept
 #print axioms Wedge.partial_credit
 #print axioms Wedge.compensate_switch
 #print axioms Wedge.envelope

@@ -126,7 +126,7 @@ The first checks include the free zero-cap probability, a comparison with the on
 
 **Computer-assisted.** For perfect pruning of middle-half CART in the Brownian model, including the common root noise, the calculation gives
 $$
- LC(R)>1.61452\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge1.61452,
+ LC(R)>1.629406\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge1.629406,
  \qquad L=2\sqrt[3]6 .
 $$
 Here $R$ is the length of the original root and $C(R)$ is expected cost per unit length. The equal-bin benchmark is 3. This calculation uses no cutoff at 0.67, finite depth, empirical frequency or assumption that one of the four examples occurs. The calculation with continuous winning heights has not had independent AI review. No human has read this.
@@ -149,19 +149,19 @@ For lengths from 7 use the [common cap at the actual midpoint](cart-barrier.md#a
 | 24 | 0 | 1034388 (6335) | 0 | 1054430 (4648) | 1123758 (4769) |
 | 24 | 0.259 | 1059033 (13823) | 0.325 | 1092922 (12287) | 1162776 (11487) |
 
-Now use the [two-line estimate averaged over winning locations](cart-walls.md#averaging-the-two-line-prices) from length 1.5 up to 12. At each length use its unrestricted value if larger. Propagate these improved values in the common cap calculation from length 7 onwards. The two-line estimate in this step uses the continuous signed pin law under all inherited upper tests. It includes [partial endpoint lines](cart-walls.md#applying-the-short-line-at-an-actual-cut) on the short arm from fraction $4/13$ to $1/3$. It is independent of the tentative change to the 82-range algorithm in §9.
+Now use the [two-line estimate averaged over winning locations](cart-walls.md#averaging-the-two-line-prices) from length 1.5 up to 12. At each length use its unrestricted value if larger. Propagate these improved values in the common cap calculation from length 7 onwards. The two-line estimate in this step uses the continuous signed pin law under all inherited upper tests. It includes [partial endpoint lines](cart-walls.md#applying-the-short-line-at-an-actual-cut) on the short arm from fraction $4/13$ to $1/3$. The [curvature correction](cart-walls.md#carrying-curvature-to-a-smaller-interval) applies above length four in both the location table and its extension. This calculation is independent of the tentative change to the 82-range algorithm in §9.
 
 ### Above the location table
 
 One can keep a line for another range of lengths with no additional Brownian integration. This is useful because the least expensive **pair** of children can correspond to an uneven split. The longer child then inherits a strong upper constraint. To weaken the line at its new endpoint one has to increase the parent's signed noise, which itself has a price.
 
-For $3\le s<12$ use the one-line margin of the preceding two-line table, including the unrestricted column. These prices work for all omitted upper tests. For $12\le s<36$ compute prices for the same single-line states directly, still using length cells of width $1/192$ and prices in millionths. The incoming line may be at either end.
+For $3\le s<12$ use the one-line margin of the preceding two-line table, including the unrestricted column. These prices work for all omitted upper tests. For $12\le s<36$ compute prices for the same single-line states directly, still using length cells of width $1/192$ and prices in millionths. The incoming constraint may be at either end. As in (32) the label specifies an upper bound on the slope at the search edge and a stronger bound closer to the pin.
 
 In parent cell $i$ use all shorter indices $j$ from $\lfloor i/4\rfloor$ through $\lfloor i/2\rfloor$. The longer index is $i-j-1$ or $i-j$. Intersect $[j/(i+1),(j+1)/i]$ with $[1/4,1/2]$ for the shorter fraction. Use twenty noise bands $[w/4,(w+1)/4]$, $-10\le w<10$, at the **signed** winner. For each band and incoming slope minimize the sum of the two child prices over all pairs and both orientations.
 
 * On either child use the [new endpoint slope](cart-walls.md#length-height-and-location-cells) when its fraction is at least $1/3$ throughout the box.
-* On the arm continuing the endpoint of a finite incoming line $H$ also use $\sqrt p H-z\sqrt{1-p}/2$, where $p$ is that arm's fraction and $z$ is the signed noise. Indeed the outer quarter of the child lies inside the outer quarter of the parent. Subtract its chord and rescale as in §9.
-* Take the smaller available upper slope, rounding up to a stored line. The table can be used from either end by reflection. On the two tails outside the bands use unrestricted children.
+* On the arm continuing the endpoint of a finite incoming slope $H$ also use $\sqrt p H-z\sqrt{1-p}/2-A\sqrt p(1-p)/8$, where $p$ is that arm's fraction and $z$ is the signed noise. Indeed the outer quarter of the child lies inside the outer quarter of the parent. Subtract its chord and apply the curvature correction in (32).
+* Take the smaller available upper slope, rounding up to a stored state. The table can be used from either end by reflection. On the two tails outside the bands use unrestricted children.
 
 The slope calculations in the location program are unchanged. The fraction bounds here are enlarged by $10^{-10}$ before intersecting, covering division rounding. The slope lookup adds $10^{-8}$. For this step $A\le54$ and $|z|\le2.5$, with no arm integrals. All square root arguments in the slope formulas are at least $1/4$, the denominators are at least $1/4$, and the positive products multiplying $A$ and $z$ are less than 10. An absolute error below $10^{-9}$ follows even allowing $100\cdot 2^{-52}$ relative error on each positive term before taking differences. The signed price additions fit 32 bits since incoming prices are checked below $500\cdot10^6$ and the largest reserve is $6.25\cdot10^6$.
 
@@ -176,21 +176,21 @@ Take the larger of this unrestricted price and the previous unrestricted estimat
 | Lengths | Offset before normalization | Minimum in millionths | Cell |
 |---|---:|---:|---:|
 | From 3 | 0 | 1242653 | 576 |
-| From 24 | 0 | 1580987 | 4608 |
+| From 24 | 0 | 1584133 | 4617 |
 | From 2 | 0.325 | 1573761 | 384 |
-| From 24 | 0.325 | 1612658 | 8751 |
-| Below 24, starting at cell 1 | 1 | 1726729 | 4377 |
+| From 24 | 0.325 | 1627523 | 9235 |
+| Below 24, starting at cell 1 | 1 | 1765029 | 4173 |
 
 ### The extension above 96
 
 Let $D(R)=RC(R)-1$ be the expected **total** cost excluding common noise. Above length 96 each signed split pays at least 0.325 in expectation. This uses the smaller bound on $[96,128)$ and $[128,\infty)$. Both children have length at least 24, so the payment cancels one of their two offsets in the [large-node extension](cart-shape.md#3-full-pruning). The same argument applies at any fixed signed address with its inherited upper tests. The extension terminates since each descent reduces length by a factor at most $3/4$. Below cell 1 common noise alone suffices. Thus
 $$
  \begin{aligned}
- 3.63(D(R)+0.325)&\ge 1.612658 R &&(R\ge24),\\
- 3.63(D(R)+1)&\ge 1.612658 R &&(0<R<24).
+ 3.63(D(R)+0.325)&\ge 1.627523 R &&(R\ge24),\\
+ 3.63(D(R)+1)&\ge 1.627523 R &&(0<R<24).
  \end{aligned}
 $$
-Restoring the common unit and using $3.6342^3<48=L^3$ gives $LC(R)>1.612658\cdot3.6342/3.63>1.61452$.
+Restoring the common unit and using $3.6342^3<48=L^3$ gives $LC(R)>1.627523\cdot3.6342/3.63>1.629406$.
 
 **Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the use of the reserve in `Layers.line_reserve` and the two-range implication in `Layers.restore_lines` and its numerical instance in `Layers.restore_36`, assuming the two displayed bounds, the extension beyond 96 and the lower bound on $L$. The file also checks the implications of the weaker location and height estimates in `Layers.restore_locations` and `Layers.restore_heights`. The analytic and computational assumptions of the ranges calculation still apply. For the strongest estimate [generate the height table and average the locations](../sim/cart/gate/README.md#averaging-winning-locations). For the other columns and Lean run from the repository root with the project's Lean environment.
 

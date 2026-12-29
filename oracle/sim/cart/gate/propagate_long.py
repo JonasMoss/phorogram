@@ -216,8 +216,8 @@ def locations(program,full,large,*,pressure=False):
     near=r.mid.stats(restored,1,24*r.N)
     print("large root",far,flush=True)
     print("below length 24 from cell 1",near,flush=True)
-    assert far[0]>=1612658 and near[0]>=1726729
-    assert 36342*min(far[0],near[0])>36300*1614520
+    assert far[0]>=1627523 and near[0]>=1765029
+    assert 36342*min(far[0],near[0])>36300*1629406
 
 
 def main(paired=None, *, tangents=False,pin=None,program=None,pressure=False):

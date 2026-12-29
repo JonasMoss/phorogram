@@ -2,7 +2,7 @@
 
 *Paper argument, research proposals and mesh diagnostics. The uniform expectation bound is open.*
 
-The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 1.61452 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
+The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 1.629406 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
 
 The [ordered-wall comparison](#winning-heights-between-ordered-walls) reduces uncertainty about the height of a continuous signed winner to a sequence of scalar bounds at each winning location. It includes contact at the endpoints. The [box calculation](#a-single-reference-law-for-a-box-of-locations) uses the one-sided version. A lower comparison wall for reachable histories could prevent overly cheap truncations of the height distribution.
 
@@ -500,7 +500,7 @@ Use 192 length cells per unit from 1.5 to 12. Seed every state with the unrestri
 $$
            -1.5,-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1,1.5,2,\infty.
 $$
-Twelve consecutive length cells share arm and cumulative mass bounds, using the full enclosing interval for $A$. For the pin noise, payments and Gaussian factor in (14) use the finer cell. For the starting tail price the code uses the lower gain of the preceding fine cell within the group, or the group lower bound at its start. Take 64 equal boxes in $x$ in (14), both orientations, and steps of $1/32$ in $T$ between $T_0$ and 2. Take $T_0$ one step below the downward rounding of $-\min(4,1.289A_+)$.
+In the default calculation these are [slopes with a curvature correction](#carrying-curvature-to-a-smaller-interval) above length four. The same straight lines provide the reference integrals. Twelve consecutive length cells share arm and cumulative mass bounds, using the full enclosing interval for $A$. For the pin noise, payments and Gaussian factor in (14) use the finer cell. For the starting tail price the code uses the lower gain of the preceding fine cell within the group, or the group lower bound at its start. Take 64 equal boxes in $x$ in (14), both orientations, and steps of $1/32$ in $T$ between $T_0$ and 2. Take $T_0$ one step below the downward rounding of $-\min(4,1.289A_+)$.
 
 Both tails pay at least $\min(2,G)$ locally. On the right $z\ge2$ and there is no small switch. On the left either $m<-\tau$ or $T<-4$. In the latter case $z<-2.6$ since $A\le10.4$. A small switch pays at least $A^2/6$ when $A\ge4$. For $A<4$ the actual winning noise then has magnitude at least $\sqrt{3/4}A+4-A\ge4\sqrt{3/4}$. The reserve is at least $\min(G,12-7\cdot16/12)$. Start with the least tail payment plus unrestricted child prices over all feasible pairs. Thus every proposed price satisfies $w\le a$ in (15).
 
@@ -1143,7 +1143,7 @@ Take the first entry in the minimum at zero. Convexity gives $E D(T)\ge D(H)$ an
 
 ### Applying the short line at an actual cut
 
-**Computer-assisted.** In [the first height test](#two-height-tests-on-the-brownian-density), changing just the new short-arm continuation by (29) raises the conditional bound from 2.954733 to **3.003097**. With the same inputs the test at the next millionth fails. This is still a conditional cost on one location box. Using (29) recursively in [the location table](#averaging-the-two-line-prices) gives 2.986988 for the whole length cell 1368, averaged over winning locations under arbitrary earlier tests. These computations await independent AI review. No human has read this.
+**Computer-assisted.** In [the first height test](#two-height-tests-on-the-brownian-density), changing just the new short-arm continuation by (29) raises the conditional bound from 2.954733 to **3.003097**. With the same inputs the test at the next millionth fails. This is still a conditional cost on one location box. Using (29) recursively in [the location table](#averaging-the-two-line-prices) with [curvature](#carrying-curvature-to-a-smaller-interval) gives 2.991159 for the whole length cell 1368, averaged over winning locations under arbitrary earlier tests. These computations await independent AI review. No human has read this.
 
 For a shorter fraction box with $4/13\le p_-<1/3$ the child inherits the line up to $r=4-1/p_-\ge3/4$. Indeed the parent search covers inward fractions through $1-1/(4p)$ of that child. Apply the [same slope upper bound](#length-height-and-location-cells) on this shorter domain, raising it to zero if negative. For the negative noise case of the older bound use
 $$
@@ -1188,3 +1188,34 @@ $$
 Both identities follow from the reflected density and the atom above, and the bound uses $c\le y$ and $y\bar\Phi(y)\le\phi(y)$. The stopped mean is $a$. Therefore the tilted upper tail in (29) is bounded by the **sum** of the two expressions on the right of (30), one at $x$ and one at $y$, with $H=a$ and $\sigma=\sqrt d$. For $t\ge b$ the upper tail is zero. This gives a single price at least as high as rounding $b$ up directly. More than one entrance slope is useful only if some price difference is present in the intervening range.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) proves the reflected hinge identity and the first moment estimate from the Mills bound in `WallStep.stopped_hinge` and `WallStep.stopped_moment`. The transition laws and the mixture argument are on paper.
+
+## Carrying curvature to a smaller interval
+
+**Paper.** One can strengthen the information passed through the location table without changing a single Brownian mass integral. The old endpoint moves closer to the new search in units of the parent's length. A line bounding the noise near that endpoint can then be tightened. This argument has not had independent AI review. No human has read this.
+
+Write $A=A_\ell=\ell^{3/2}/4$ and $k_\ell=0$ through length four, $1/2$ above four. A finite stored slope $h$ now requires the following ceiling at the corresponding endpoint in duration-four coordinates.
+$$
+             Y(u)/u\le h-k_\ell A(1-u)/4,\qquad 0<u\le1.          \tag{32}
+$$
+This implies the reference line $h$ used on the search. Keep that line in (12)–(17) and in the upper integral in (19). All continuation prices at a pin are for the true history, which has the additional information in (32). In particular (19) still compares the true mass with the mass for a straight line. The hypotheses for its lower price now include (32).
+
+Take an arm with length fraction $p$, length $s=p\ell$ and signed noise $z$ at the parent winner. At the continuing endpoint, the child's ratio is the old ratio at $pu$ times $\sqrt p$, less $z\sqrt{1-p}/2$. As $k_s\le k_\ell$, the new slope in (32) can be taken to be
+$$
+       \sqrt p\,h-z\sqrt{1-p}/2-k_\ell A\sqrt p(1-p)/4.
+$$
+The last term is the gain from carrying curvature. It is available even when the child goes back to a straight line.
+
+At the new endpoint use the [same eight subintervals](#length-height-and-location-cells), adding $k_s(1/4-x)$ to the coefficient of $A_s$ in the ratio bound. This affine correction preserves the second derivative estimate. The alternate bound (1) of [the range calculation](cart-ranges.md#1-a-signed-bound-on-either-child) still works. Indeed put $r=\sqrt{1-p}$ and $v=\sqrt{1-p+x/(1-x)}$. Then
+$$
+ \frac{r}{p(r+v)}
+ =\frac1{2p}-\frac{x}{2p(1-x)(r+v)^2}
+ \le\frac1{2p}-\frac x2 ,\qquad
+ \frac{r}{p(r+v)}-1+x+k_s(1/4-x)\le\frac1{2p}-\frac78.          \tag{33}
+$$
+For the first inequality $\sqrt{p(1-x)}(r+v)$ is the dot product of the unit vectors $(\sqrt{p(1-x)},\sqrt{1-p+px})$ and $(r,\sqrt p)$. The last inequality uses $x\le1/4$. The coefficient of the noise is unchanged.
+
+A [partial line](#applying-the-short-line-at-an-actual-cut) from this calculation satisfies (32) through its actual reach $r_0\ge3/4$ with slope $H$. Use just the line of slope $H$ to obtain the mixture. Every rounded slope $h(T)\ge H$ satisfies the stronger transmission requirement on the true path since the grandchild needs the bound only up to $u=3/4$. As in (29), replace the child costs by the corresponding conditional lower bounds **before** applying the mixture. The new endpoint of the grandchild uses the usual parent comparison. No artificial mixture path is required to satisfy (32).
+
+In [the program](../sim/cart/gate/location.cpp) choose the larger possible $k_s$ in the new endpoint computation and the smaller possible $k_\ell$ for the subtracted term at the old endpoint. Use the threshold $A=2$ with an outward allowance of $10^{-8}$, and bound $\sqrt p(1-p)$ below by $\sqrt{p_-}(1-p_+)$. A missed subtraction when the interval touches the threshold only weakens a price. The extra products use numbers of magnitude at most 54, so the slope rounding allowance still covers absolute error below $10^{-9}$. In the separate pressure tests set every $k$ to zero to keep the same reference experiment.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the transmission algebra given the coefficient order, the dot product estimate for unit vectors and the last step in (33) in `WallStep.curved_remote`, `WallStep.curved_denominator` and `WallStep.curved_intercept`. The probability comparisons and the numerical enclosures are separate.
