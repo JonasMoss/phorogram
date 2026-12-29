@@ -101,15 +101,20 @@ def slideConflict (T : Set ℝ) (r D γ b e : ℝ) (I : Finset ℝ)
     D ≤ x (i+2)-x (i+1) ∧
     edgeSlope (linePath w) (x (i+1)) (x (i+2)) ∈ slideBand D (v (outsideTrace b e w))
 
+theorem slideConflict.pair {e : ℝ} {w : Path × Path}
+    (he : slideConflict T r D γ b e I v w) (hf : (T ∩ Icc 0 r).Finite) (hD : 0 < D) :
+    pairConflict T r D γ b e I v w := by
+  obtain ⟨x,y,j,m,i,hx,hy,hys,hi,hi',hout,h₁,h₂,hv⟩ := he
+  have hm := hx.freeSlide hD hf Set.sdiff_subset hy hys hi
+    (fun n hn hn' => ⟨hx.1.mem n hn,hout n hn hn'⟩) h₁ h₂
+  exact ⟨⟨y,m,hy,hys⟩,_,hi',_,hi',_,_,_,hm.pair,hv⟩
+
 theorem SlidePlan.flag (h : SlidePlan T r D γ b c H z A I Q)
     (hf : (T ∩ Icc 0 r).Finite) {w : Path × Path}
     (he : slideConflict T r D γ b (c+H) I v w)
     (hd : ∀ a ∈ A, (z-a)*(slideDir D (v (outsideTrace b (c+H) w)) -
       slideResidual b c H (slidePiece a H w) (outsideTrace b (c+H) w))^2 ≤ 1) :
-    w ∈ slideFlag T r D γ b c H z A I Q v := by
-  obtain ⟨x,y,j,m,i,hx,hy,hys,hi,hi',hout,h₁,h₂,hv⟩ := he
-  have hm := hx.freeSlide h.width hf Set.sdiff_subset hy hys hi
-    (fun n hn hn' => ⟨hx.1.mem n hn,hout n hn hn'⟩) h₁ h₂
-  exact h.pair_flag hf ⟨⟨y,m,hy,hys⟩,_,hi',_,hi',_,_,_,hm.pair,hv⟩ hd
+    w ∈ slideFlag T r D γ b c H z A I Q v :=
+  h.pair_flag hf (he.pair hf h.width) hd
 
 end OracleCount.GridCone
