@@ -34,6 +34,13 @@ open OracleCount.GridCone
 #print missedTurn
 #check stable_variation
 #check Route.missedTurn_secants
+#check stable_subset_variation
+#check stable_delete
+#print insertedKnots
+#check stable_insert
+#check stable_nested
+#check turnNear.prune_zero
+#check stable_slopes
 
 -- Selection at one site
 #print axioms splitShell_congr
@@ -176,12 +183,15 @@ open OracleCount.GridCone
 #print axioms slopeTrace_edge
 #print axioms stable_slope_interval
 #print axioms stable_slope_conditional
+#print axioms measurableSet_centered_slope_window
 #print axioms measurableSet_slope_window
+#print axioms stable_slope_centered
 #print axioms stable_slope
 #print axioms markWidth_pos
 #print axioms markMass_pos
 #print axioms markBound_pos
 #print axioms BestPath.mark_split
+#print axioms markBound_turn_centered
 #print axioms markBound_turn
 #print axioms markBound_step
 #print axioms markBound_prod
@@ -190,8 +200,11 @@ open OracleCount.GridCone
 #print axioms mark_union
 #print axioms markBudget_ge
 #print axioms mark_pow
+#print axioms mark_cost_centered
 #print axioms mark_cost
+#print axioms mark_centered_event
 #print axioms mark_event
+#print axioms mark_centered_rare
 #print axioms mark_rare
 
 -- Log-width budgets
@@ -210,8 +223,11 @@ open OracleCount.GridCone
 
 -- Pruning near optimizers
 #print axioms Route.subcount
+#print axioms Route.best_on_sites
+#print axioms turnNear.prune_zero
 #print axioms turnNear.prune
 #print axioms prune_triple
+#print axioms turnNear.test_count_le
 #print axioms mark_long
 #print axioms mark_chord
 #print axioms nearKnots_bound
@@ -278,4 +294,52 @@ open OracleCount.GridCone
 #print axioms BestPath.missedTurn_le
 #print axioms Route.edgeSlope_secant
 #print axioms Route.missedTurn_secants
+#print axioms stable_width_tail
+#print axioms stable_subset_variation
 #print axioms stable_variation
+
+-- Deletion thresholds and arbitrary refinements
+#print axioms deleteExceptions_cover
+#print axioms deleteExceptions_le
+#print axioms stable_delete
+#print axioms turnNear.steep
+#print axioms splitSurplus_abs
+#print axioms splitSurplus_abs_path
+#print axioms thin_div
+#print axioms thin_surplus
+#print axioms thin_surplus_abs
+#print axioms inBin_refine
+#print axioms thinKnots_interval
+#print axioms thinKnots_sum
+#print axioms thinKnots_partial
+#print axioms thin_segment
+#print axioms Route.missing_bracket
+#print axioms Route.count_missing
+#print axioms Route.count_nested
+#print axioms delete_cover
+#print axioms delete_count
+#print axioms Route.inserted_nested
+#print axioms Route.count_inserted
+#print axioms insertedKnots_le
+#print axioms insert_scale
+#print axioms stable_insert
+#print axioms stable_nested
+
+-- Overlapping slopes
+#print axioms Route.overlap_common
+#print axioms Route.missedTurn_overlap
+#print axioms run_edge
+#print axioms run_slope_energy
+#print axioms run_slope_sharp
+#print axioms run_slope
+#print axioms Route.run_slope
+#print axioms turnNear.chord_cost
+#print axioms Route.coarse_cover
+#print axioms Route.coarse_interior
+#print axioms Route.coarse_surplus
+#print axioms Route.run_surplus_slope
+#print axioms Route.run_turn
+#print axioms turnNear.run_width
+#print axioms turnNear.pruned_slope
+#print axioms commonTurns.slopes
+#print axioms stable_slopes
