@@ -4765,6 +4765,31 @@ Poisson averaging remains open. Build with
 <code>lake build HistogramAIC.LikelihoodLocalChoices</code>.
 No human has read this proof.
 
+**Lean.** [<code>Choices.finite_index</code>](../lean/HistogramAIC/LikelihoodDivergenceMoment.lean)
+strengthens countability to finiteness for fixed $n,m$. The code
+can store every decoded count in $\{0,\ldots,n\}$. On each region
+the weighted field $\rho v$ has a Lipschitz bound on the ball of
+radius two, and $\rho\ge 2^{-m}$ on the sample cube.
+[<code>Choices.integrable</code>](../lean/HistogramAIC/LikelihoodDivergenceMoment.lean)
+and [<code>Choices.square</code>](../lean/HistogramAIC/LikelihoodDivergenceMoment.lean)
+give integrability of $W$ and $W^2$ at every count, discharging
+the integrability assumption above. These bounds depend on $m$.
+
+**Lean, conditional.** [<code>Short.ScorePair.Tuning.of_moment</code>](../lean/HistogramAIC/LikelihoodDivergenceMoment.lean)
+proves uniform consistency in mean for $0<c\le M$ assuming
+<code>Tuning.MomentBudget</code>. For each block and both motions
+the remaining condition is eventual convergence of the series with
+the bound
+$$
+ 4\sum_{m\ge0} P(N=m) E_m W^2 \le n^{9/100},\qquad N\sim\mathrm{Poisson}(n).
+$$
+Indeed with $L=n^{9/200}$, the inequality
+$2|W|\le L/2+2W^2/L$ supplies the required average of the
+smooth test derivative bounds. The second integration by parts
+and the estimates for the two Jacobians in (34) remain open in Lean.
+Build with <code>lake build HistogramAIC.LikelihoodDivergenceMoment</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along
