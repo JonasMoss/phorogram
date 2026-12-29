@@ -137,24 +137,24 @@ def check_sums(output):
 
     central = halves("central", 18)
     dual = halves("dual", 3)
-    dense = halves("dense", 9)
+    dense = halves("dense", 20)
     if any(hi < lo for hi, lo in zip(dense, dual)):
         raise RuntimeError("refinement lost mass")
     locations = halves("locations", 9)
     panels = [s.split() for s in output["locations"].decode().splitlines()
               if s.startswith("level ")]
-    if len(panels) != 5*len(locations):
+    if len(panels) != 6*len(locations):
         raise RuntimeError("incomplete location groups")
     for j, bound in enumerate(locations, 1):
         # Exclude coarse gaps which might already be in the finer convolution.
         v, a = Fraction(j, 4), Fraction(6859, 12000)
         square = v + max(0, v-a)**2 / (4*a)
         coarse, fine = (1 + isqrt((x.numerator-1)//x.denominator)
-                        for x in (48**2*square, 240**2*square))
-        # Two residues modulo five can absorb at most eight fine units.
-        first, total = 1 + coarse + (8-fine)//5, 0
-        for index, last in enumerate((3, 7, 12, 20, 32)):
-            row = panels[5*(j-1)+index]
+                        for x in (96**2*square, 288**2*square))
+        # Two residues modulo three can absorb at most four fine units.
+        first, total = 1 + coarse + (4-fine)//3, 0
+        for index, last in enumerate((5, 10, 17, 27, 42, 64)):
+            row = panels[6*(j-1)+index]
             if len(row) != 8 or row[:5] != ["level", str(j), "gap", str(first), str(last)]:
                 raise RuntimeError("wrong location group")
             early, late, running = map(int, row[5:])
@@ -195,20 +195,22 @@ def check_sums(output):
         raise RuntimeError("second-triple bounds too low")
     if [i for i, _, _ in unit] != [1, 2, 3] or len(reversals) != 1 or reversals[0][0] < 39216:
         raise RuntimeError("missing unit-height contributions or reversals")
-    # Replace the first nine central rows. Add location credits only where checked.
+    # Use the 20 finer rows. Add location credits only where checked.
     # A passing unit lattice separates the movable dip from the central
     # rows. Replace the previous level-four score credit entirely.
-    for values, minima in [(dual, (125789720, 59212021, 29587671)),
-                           (dense, (134100009, 63973360, 32107026, 16348607,
-                                    8456523, 4399577, 2246683, 1129870, 565866)),
-                           (locations, (10854963, 5713016, 4042278, 2427242,
-                                        1530328, 971831, 573951, 319243, 158307))]:
+    for values, minima in [(dual, (141768845, 66609735, 33775985)),
+                           (dense, (146558372, 69764493, 35632186, 18653748, 9984941, 5282559,
+                                    2770973, 1449437, 737045, 368885, 188391, 93601,
+                                    46350, 22222, 10411, 4819, 2129, 919,
+                                    370, 138)),
+                           (locations, (14972427, 10175654, 7029719, 4636432, 2954482, 1813273,
+                                        1075872, 593863, 329895))]:
         if any(a < b for a, b in zip(values, minima)):
             raise RuntimeError("neighbour or location bounds too low")
     initial = [a + b for a, b in zip(dense, locations)]
     if any(a < b for a, b in zip(dense, central)):
         raise RuntimeError("neighbour calculation lost mass")
-    lower = sum(dense) + sum(locations) + sum(central[len(dense):])
+    lower = sum(dense) + sum(locations)
     # The new endpoint barriers replace the same three events at one.
     steps = rows("groups", "Descending walls, level, fixed, interval", 3)
     required = [(1, 842061, 1368011), (2, 137232, 184654), (3, 6846, 7327)]
@@ -227,9 +229,9 @@ def check_sums(output):
             z < bound for (_, z), bound in zip(arms, minima)):
         raise RuntimeError("incomplete movable dip contributions")
     combined = 1000*(lower + sum(t for _, _, t in steps)) + sum(z for _, z in arms)
-    if (lower < 290221006 or combined < 291801405953 or
-            combined + reversals[0][0] < 291801445169 or
-            initial[0]+steps[0][2] < 146322983 or initial[1]+steps[1][2] < 69871030):
+    if (lower < 335153606 or combined < 336734005953 or
+            combined + reversals[0][0] < 336734045169 or
+            initial[0]+steps[0][2] < 162898810 or initial[1]+steps[1][2] < 80124801):
         raise RuntimeError("combined level bounds too low")
     weighted = sum(pair[:40]) + 4 * sum(pair[40:62]) + 8 * sum(pair[62:])
     weighted += sum((b - a + 1) * mass for a, b, mass in extra)
@@ -239,7 +241,7 @@ def check_sums(output):
 
     # Integrate lower tail bounds in decreasing order. A surviving mass
     # at a larger budget also works at every smaller budget.
-    budgets = {3000*j for j in range(1, 10)}
+    budgets = {3000*j for j in range(1, 21)}
     for k in range(1, 91):
         w = 12000*k*k
         budgets.add(w//48**2 if w <= 6859*48**2 else isqrt(4*6859*w//48**2-1)-6859)
@@ -250,7 +252,8 @@ def check_sums(output):
         raise RuntimeError("invalid integration budgets")
     values = {int(r[1]): int(r[-1]) for r in grid}
     if (not all(0 < p <= 10**9 for p in values.values()) or
-            any(values[3000*j] != p for j, p in enumerate(dual, 1))):
+            any(values[3000*j] != p for j, p in enumerate(dual, 1)) or
+            any(values[3000*j] > p for j, p in enumerate(dense, 1))):
         raise RuntimeError("invalid integral probabilities")
 
     def integrate(levels):
@@ -265,7 +268,7 @@ def check_sums(output):
                 mass = table[x]
         return Fraction(361, 1200) + Fraction(weight, 45600 * 10**12)
 
-    levels = [1000*p for p in dense + central[len(dense):]]
+    levels = [1000*p for p in dense]
     for i, p in enumerate(locations):
         levels[i] += 1000*p
     bounds = [integrate(levels)]
@@ -276,7 +279,7 @@ def check_sums(output):
         levels[j-1] += p
     levels[0] += reversals[0][0]
     bounds.append(integrate(levels))
-    if any(x <= Fraction(y) for x, y in zip(bounds, ('0.3258471', '0.3258724', '0.3258731'))):
+    if any(x <= Fraction(y) for x, y in zip(bounds, ('0.3297474', '0.3297687', '0.3297695'))):
         raise RuntimeError(f"insufficient integrated means {bounds}")
 
 

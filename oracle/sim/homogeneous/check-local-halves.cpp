@@ -142,7 +142,7 @@ struct Transitions {
     // Apply lower weights for the geometric mean on each box.
     // The first height is a point for the initial step only.
     const Matrix &kernel(int time, Kind kind, int bar, bool initial, int band=1) {
-        assert(time>0 && band>0 && (!initial || kind!=Free));
+        assert(time>0 && band>0);
         // Store a single translation-invariant kernel for noninitial
         // steps above a lower barrier, shifting the active submatrix.
         int dim=count_h;
@@ -186,11 +186,11 @@ struct Transitions {
         }
         return m;
     }
-    Vec apply(const Vec &p,int time,Kind kind,int bar,bool initial=false) {
+    Vec apply(const Vec &p,int time,Kind kind,int bar,bool initial=false,int band=1) {
         int base=(kind==Cross || kind==Free) ? bottom : bar;
         if(base>=top) return Vec{};
         assert(base>=bottom);
-        const auto &m=kernel(time,kind,bar,initial);
+        const auto &m=kernel(time,kind,bar,initial,band);
         int size=top-base;
         assert(size<=m.n && size>=0);
         // Each row sums to at most S, hence the dot product fits in S^2.
@@ -362,116 +362,6 @@ Z prob(int x,bool pair) {
     }
     return Z(2*total/S);
 }
-// Concave height allowance, with time in 1/64 and heights in 1/grid.
-constexpr int ds = 4, divs = clock_rate / ds, used = divs - 3;
-static_assert(used == 13);
-struct Dual {
-    int k, fine_k, H, f[used][3 * clock_rate]{}, end[used], late[2 * clock_rate]{};
-    explicit Dual(int x) {
-        constexpr Z D = divs, rate = clock_rate, R = rate * rate, scale = 10000000;
-        static_assert(4 * 6859 * 662LL * 662 >= 12000000000LL);
-        assert(1 <= x && x <= 28000);
-        // k(v)^2 for v=x/12000, in the two regimes v<=A and v>A.
-        Z t = x + 6859;
-        Z num = x <= 6859 ? x : t * t;
-        Z den = x <= 6859 ? 12000 : 4LL * 6859 * 12000;
-        k = int(root(up(Big(grid) * grid * num, den)));
-        fine_k = int(root(up(Big(25) * grid * grid * num, den)));
-        Z lower = root(up(Big(scale) * scale * num, den)) - 1;
-        auto height = [=](Big a, Big b) {
-            // Round grid*(a/b-k(v)) up, including signed numerators.
-            a = grid * (a * scale - b * lower);
-            b *= scale;
-            return max(bottom, int(a <= 0 ? a / b : up(a, b)));
-        };
-        auto horizon = [=](int b) {
-            return int(min(2 * rate, root(up(Big(R) * (6859 * b + x * D), 6859 * b))));
-        };
-        H = horizon(D);
-        for (int i = 0; i < used; i++) {
-            end[i] = horizon(D - i - 1) + (i + 1) * ds;
-            fill(f[i], f[i] + 3 * clock_rate, top + 1);
-        }
-        // Every mu=m/1000 gives an upper bound. Minimise separately
-        // at every time, using the appropriate end of the width range.
-        for (Z m = 662; m <= 40000; m += (m < 2000 ? 4 : m / 100)) {
-            Z p = m * m * x + 3000000000LL;
-            for (int t = clock_rate; t < H; t++) {
-                Z h = t / 2 * 2;
-                Big a = Big(p) * R - Big(6859 * m * m - 3000000000LL) * (h * h - R);
-                late[t] = min(late[t], height(a, 12000000 * m * R));
-            }
-            for (int i = 0; i < used; i++) {
-                Z b = D - i - 1;
-                bool increasing = 6859 * m * m * b * b < 3000000000LL * D * D;
-                for (int t = clock_rate + i * ds; t < end[i]; t++) {
-                    Z h = increasing ? min(2 * rate, Z((t / 2 + 1) * 2) - i * ds)
-                                     : max(rate, Z(t / 2 * 2) - (i + 1) * ds);
-                    Big n = Big(p) * b * D * R + Big(3000000000LL) * h * h * D * D -
-                            Big(6859) * m * m * b * b * (h * h - R);
-                    int a = height(n, Big(12000000) * m * b * D * R);
-                    f[i][t] = min(f[i][t], a);
-                }
-            }
-        }
-        for (int i = 0; i < used; i++)
-            for (int t = clock_rate + i * ds; t < end[i]; t++)
-                assert(f[i][t] <= top);
-    }
-};
-
-template<int scale>
-auto survival(const Dual &l, Transitions<scale> &bank) {
-    using Vec = typename Transitions<scale>::Vec;
-    vector<Vec> vec(1 << used);
-    // Between two marked starts require the late barrier and the
-    // maximum of all far barriers through the last mark (even unmarked
-    // earlier panels). Thus only the two indices determine the spans.
-    map<pair<int, int>, vector<pair<int, int>>> memo;
-    auto apply = [&](Vec &p, int first, int stop) {
-        auto [it, fresh] = memo.try_emplace({first, stop});
-        auto &spans = it->second;
-        if (fresh) {
-            int st = clock_rate + max(0, first) * ds;
-            int end = stop < used ? clock_rate + stop * ds : 3 * clock_rate;
-            for (int t = st; t < end; t++) {
-                int z = t < l.H ? max(bottom, l.late[t]) : bottom - 1;
-                for (int i = 0; i <= first; i++)
-                    if (t < l.end[i])
-                        z = max(z, l.f[i][t]);
-                if (t == st || spans.back().first != z)
-                    spans.push_back({z, 1});
-                else
-                    spans.back().second++;
-            }
-            if (stop == used && !spans.empty() && spans.back().first < bottom)
-                spans.pop_back();
-        }
-        for (auto i = spans.rbegin(); i != spans.rend(); ++i) {
-            auto [z, t] = *i;
-            p = bank.apply(p, t, z < bottom ? Free : Stay, scale*z);
-        }
-    };
-    // Strip the first mark. Store a suffix probability, indexed by
-    // height at the start of that far panel, for each remaining mask.
-    vec[0].fill(S);
-    for (int mask = 1; mask < 1 << used; mask++) {
-        int other = mask & (mask - 1);
-        vec[mask] = vec[other];
-        apply(vec[mask], __builtin_ctz(mask), other ? __builtin_ctz(other) : used);
-    }
-    for (int mask = 0; mask < 1 << used; mask++) {
-        apply(vec[mask], -1, mask ? __builtin_ctz(mask) : used);
-        vec[mask] = bank.apply(vec[mask], clock_rate - used * ds, Stay, 0);
-    }
-    // Near panels are disjointly marked by actual barrier crossings.
-    for (int i = used - 1; i >= 0; i--)
-        for (int mask = 0; mask < 1 << i; mask++) {
-            vec[mask] = bank.apply(vec[mask], ds, Stay, 0, i == 0);
-            add(vec[mask], bank.apply(vec[mask + (1 << i)], ds, Cross, 0, i == 0));
-        }
-    return vec[0];
-}
 template<size_t size>
 Z convolution(array<uint32_t, size> v, int k) {
     constexpr int scale = size / count_h;
@@ -489,13 +379,6 @@ Z convolution(array<uint32_t, size> v, int k) {
     assert(result >= 0 && result <= S*S / 2);
     return 2 * result / S;
 }
-template<int scale>
-Z dual(int x, Transitions<scale> &bank) {
-    Dual l(x);
-    static_assert(scale == 1 || scale == 5);
-    return convolution(survival(l, bank), scale == 1 ? l.k : l.fine_k);
-}
-
 // Check both mesh spacings against a direct sum over pairs of atoms.
 // The upper endpoint at height 2 is carried to the first retained atom.
 template<int scale>
@@ -518,13 +401,15 @@ void check_convolution() {
     }
 }
 
+#include "check-local-locations.hpp"
+
 void check_dual() {
-    check_convolution<1>();
-    check_convolution<5>();
-    constexpr Z lower[] = {125789720, 59212021, 29587671};
-    Kernels bank;
+    check_convolution<2>();
+    check_convolution<6>();
+    constexpr Z lower[] = {141768845, 66609735, 33775985};
+    Bank bank;
     for (int j = 1; j <= 3; ++j) {
-        Z prob = dual(3000 * j, bank);
+        Z prob = Endpoints(3000 * j).scalar(bank);
         assert(prob >= lower[j - 1]);
         cout << "dual " << j << " in billionths " << prob << endl;
     }
@@ -533,7 +418,7 @@ void check_dual() {
 void check_integral() {
     // Include integer levels and one budget near each change of k.
     // The validity of the sum only needs the actual positive budgets.
-    Kernels bank;
+    Bank bank;
     vector<int> points;
     for (int k = 1; k <= 90; k++) {
         int x = 6859 * 48 * 48LL >= 12000 * k * k ?
@@ -541,22 +426,20 @@ void check_integral() {
                 int(root(Big(4) * 6859 * 12000 * k * k / (48 * 48))) - 1 - 6859;
         points.push_back(x);
     }
-    for (int j = 1; j <= 9; j++) points.push_back(3000 * j);
+    for (int j = 1; j <= 20; j++) points.push_back(3000 * j);
     sort(points.begin(), points.end());
     points.erase(unique(points.begin(), points.end()), points.end());
     for (int x : points)
-        cout << "integral " << x << " in billionths " << dual(x, bank) << endl;
+        cout << "integral " << x << " in billionths " << Endpoints(x).scalar(bank) << endl;
 }
 
 void check_dense() {
-    Transitions<5> bank;
-    for (int j = 1; j <= 9; ++j) {
-        Z prob = dual(3000 * j, bank);
+    Transitions<6> bank;
+    for (int j = 1; j <= 20; ++j) {
+        Z prob = Endpoints(3000 * j).scalar(bank);
         cout << "dense " << j << " in billionths " << prob << endl;
     }
 }
-
-#include "check-local-locations.hpp"
 
 // Two fixed phases. Upper-bound each loss on the same boxes. The
 // two independent blocks contribute to BOTH costs on each path.
@@ -663,6 +546,10 @@ int main(int argc,char **argv) {
     string mode=argv[1];
     if(argc==2 && mode=="dual") {
         check_weights();
+        Bank bank;
+        Endpoints test(3000);
+        assert(test.stair(bank,2,5,3,8)==2242997);
+        assert(test.addLate(bank,2,5,far_sum(1,5),12)==2128248);
         check_dual();
         return 0;
     }

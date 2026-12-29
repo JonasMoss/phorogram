@@ -40,11 +40,11 @@ leaves the mean too low to prove the comparison.
 [Replacing two interior cuts by one](#one-new-cut-in-place-of-two)
 strictly raises the mean over the common list minimum. Including
 the neighbours of the central bin gives a mean lower bound
-above $0.3258724$ at $d=1.9$ and zero price with the two-bin tests.
+above $0.3297687$ at $d=1.9$ and zero price with the two-bin tests.
 [Using only the total noise increment](#what-the-total-increment-can-certify)
 for a pair leaves too much freedom even if the path determines
 which pair to test. [Keeping both increments at the shared cut](#two-increments-at-a-common-cut)
-gives a lower mean above $0.3258471$ for a common list and bounds
+gives a lower mean above $0.3297474$ for a common list and bounds
 the first 18 loss levels. The [combined sum](#other-disjoint-paths-and-the-combined-sum)
 adds disjoint score contributions at the first sixteen levels.
 The [phase bounds](#how-high-the-score-tests-must-reach) force
@@ -4820,10 +4820,10 @@ $V(C)=2d(C-b)$. For the [local tests](#testing-every-triple) and
 the [32 levels](#how-much-do-crossings-contribute),
 $$
  \begin{aligned}
- E U&>0.3258471,& E N&>0.2918014,\\
- \Pr\{V(Q_2)>1/4\}&>0.1463229,&
- \Pr\{V(Q_2)>1/2\}&>0.0698710,\\
- \Pr\{U>r_*\}&>0.0014491.
+ E U&>0.3297474,& E N&>0.3367340,\\
+ \Pr\{V(Q_2)>1/4\}&>0.1628988,&
+ \Pr\{V(Q_2)>1/2\}&>0.0801248,\\
+ \Pr\{U>r_*\}&\ge0.0020433.
  \end{aligned}
 $$
 The bounds on $U$ and $Q_2$ carry over to $Q_{23}$ and $Z_{6d,d}$.
@@ -4833,8 +4833,8 @@ $Q_3$ imposing only the three-bin tests,
 $$
  \Pr\{V(Q_3)\le0.2048,\ V(Q_2)>1/4\}>2.52\cdot10^{-8}.
 $$
-This proof and the programs for these bounds have had no
-independent AI review. No human has read this.
+A separate AI agent checked the neighbour and location arguments.
+The whole calculation has not had independent review. No human has read this.
 
 **Two ways to use the loss budget.** Work in floor units. For
 the central test put $v=j/4$ and suppose $V(C_d)\le v$ for a
@@ -5046,18 +5046,20 @@ The eighth level exceeds $r_*$ in loss units. Including levels
 #### Charging the neighbour on each side
 
 **Lemma (Computer-assisted).** For the same central test, the first
-nine probabilities for $U$ have lower bounds in billionths
+twenty probabilities for $U$ have lower bounds in billionths
 $$
- \begin{array}{rrr}
- 134100009 & 63973360 & 32107026 \\
- 16348607 & 8456523 & 4399577 \\
- 2246683 & 1129870 & 565866
+ \begin{array}{rrrrr}
+ 146558372 & 69764493 & 35632186 & 18653748 & 9984941 \\
+ 5282559 & 2770973 & 1449437 & 737045 & 368885 \\
+ 188391 & 93601 & 46350 & 22222 & 10411 \\
+ 4819 & 2129 & 919 & 370 & 138
  \end{array}
 $$
 This uses two independent **one-sided** random variables, each
 including a charge for the loss in the neighbouring bin. Neither
-the proof nor this part of the checker has had independent AI
-review. No human has read this.
+the numerical transition sums nor their verification are formalised.
+A separate AI agent checked the argument and the rounded barriers.
+No human has read this.
 
 Take $v=j/4$ or any of the intermediate budgets used for the mean.
 Recall that $k(z)$ is the square root of
@@ -5119,15 +5121,15 @@ $D_v(t)=0$. Extend by unit bins. Thus no larger function
 of just $l$ works in the sum of the two expressions at
 the chosen endpoints, with zero charge for zero loss.
 
-**A lower survival function.** Shift $X$ down by a threshold $h$.
-All heights in this paragraph are relative to that threshold.
-To force $M_X>h$, require positivity on $[13/16,1]$ and a lower
-barrier $-D_v(r)$ on $[1,H(v)]$. For each of the first 13
-panels $[q_0,q]=[i/16,(i+1)/16]$ mark the panel if the shifted
-path dips below zero. If marked, require a lower barrier at
-$r\in[1+q_0,q+H(v/w)]$ with $w=1-q$. For $r=s+a$,
-$D=X(r)-X(s)$ and $L_X\le v$ use any $\mu\ge1/(2\sqrt A)$.
-The tangent bound $k(z)\le\mu z+1/(4\mu)$ gives
+**A lower survival function.** Put $n=64$ and give $0\le s<1$
+index $i=\lfloor ns\rfloor$. Give $1\le s\le H(v)$ index $n$.
+Use closed panels for barrier tests. Translate $X$ down by a
+threshold $h$. On a near panel $[q_0,q]=[i/n,(i+1)/n]$ either
+require positivity there or impose a far barrier. The latter
+option requires $w=1-q>0$. For $r=s+a$ in
+$[1+q_0,q+H(v/w)]$, $D=X(r)-X(s)$ and $L_X\le v$ use any
+$\mu\ge1/(2\sqrt A)$. The tangent bound
+$k(z)\le\mu z+1/(4\mu)$ gives
 $$
  \begin{aligned}
  D-P_v(L_X)&\le \mu v+1/(4\mu)-k(v)
@@ -5137,133 +5139,133 @@ $$
 $$
 Thus staying above the right side forces
 $X(s)+P_v(L_X)>h$. The horizon uses $wA(a^2-1)\le v$.
-For the late barrier an upper bound on $-D_v(r)$ is the
-minimum of zero and
+For the late barrier on $[1,H(v)]$ an upper bound on $-D_v(r)$
+is the minimum of zero and
 $$
  \mu v+1/(4\mu)-k(v)-(\mu A-1/(4\mu))(r^2-1).
 $$
-Indeed apply the square completion to each $p\ge r$ in the
-definition of $D_v$. Use closed intervals for all step barriers.
-Equality of a minimum with a fixed barrier on any of the finitely
-many nondegenerate intervals has probability zero, including on
-the initial panel. The finite strict margins suffice for the infimum.
+Indeed apply the tangent bound to the square root at any
+$p\ge r$ and use $\mu A\ge1/(4\mu)$.
 
-The [checker](../sim/homogeneous/check-local-halves.cpp) rounds
-horizons up to $1/64$. In the late barrier round $r$ down to
-$r_0=\lfloor32r\rfloor/32$. In (FB) replace $a$ by
-$\max(1,r_0-q)$ when the coefficient of $a^2$ is nonpositive,
-and by $\min(2,r_0+1/32-q_0)$ otherwise. In both bounds
-minimise over $\mu=m/1000$ starting at $m=662$, incrementing
-by four below 2000 and by $\lfloor m/100\rfloor$ thereafter,
-through $m\le40000$. Replace $k(v)$ in a subtracted term by
-$(\lceil10^7 k(v)\rceil-1)/10^7$.
-Round all barriers up to $1/48$, raising any below $-2$ to $-2$.
-Starting at each marked far interval, also require every earlier
-panel's far barrier still in range, even if that panel was unmarked.
-This extra restriction lets the calculation share suffixes.
-Between successive marked starts the required maximum depends
-only on the last marked index and the time. For each mask of
-marks, remove its first mark and extend the shorter mask's
-already computed suffix back to that first start. Extend back to
-time one with just the late test before the first mark. Impose
-positivity back to $13/16$, then work backwards through the near
-panels. Add the dip transition for a marked panel to the survival
-transition for the same pattern with that mark cleared. These
-events are disjoint. Use the [same transition bounds](#two-increments-at-a-common-cut)
-with shifted observation heights in $[-2,6)$. Use mode `dense`
-for the stated bounds. It divides each observation cell into
-five, so that integration uses height step $1/240$. The
-barriers relative to the starting threshold stay at step $1/48$.
-For the starting heights and the final convolution use step $1/m$
-with $m=240$ on all nine levels. Mode `dual` and the intermediate budgets
-in `integral` use $m=48$ and the original mesh throughout.
+The [checker](../sim/homogeneous/check-local-locations.hpp)
+rounds horizons up in units of $1/n$. Over a time cell
+$[r_0,r_0+1/n]$ use the late barrier at $r_0$. In (FB) use
+$\max(1,r_0-q)$ when the coefficient of $a^2$ is nonpositive
+and $\min(2,r_0+1/n-q_0)$ otherwise. Minimise both bounds over
+$\mu=m/1000$, starting at $m=662$, incrementing by four below
+2000 and by $\lfloor m/100\rfloor$ thereafter, through $m\le40000$.
+Replace $k(v)$ in a subtracted term by
+$(\lceil10^7 k(v)\rceil-1)/10^7$. Round barriers up to
+multiples of $1/96$, raising any below $-2$ to $-2$.
 
-The vector at zero supplies lower bounds on $\Pr(M_X>h)$ at
-starting heights $-h$. Take the running maximum with increasing
-starting height. Keep thresholds from $-6+1/m$ to $2-1/m$.
-The bound computed at $2$ enters only through the running
-maximum. Extend the table by zero above the retained range
-and by a constant below it. The resulting
-nonincreasing table $p_i$ at $h=i/m$ puts mass $p_i-p_{i+1}$ at
-$i/m$ and the remainder at $-\infty$. This variable can be
-coupled strictly below $M_X$ at its finite atoms by the survival
-bounds. For example assign the atoms from highest to lowest to
-disjoint parts of the paths passing the barrier tests at $i/m$,
-splitting ties with auxiliary randomness. The tests are nested
-in the threshold. Do this independently on both sides. With
-$K_m=\lceil m k(v)\rceil$, both orientations therefore give
-the lower bound
+**Only the last dip matters.** On the unshifted path write
+$A_i$ for the near minimum on panel $i<n$. Let $C_i$ be the
+minimum of height minus far barrier over **all** far panels
+from zero through $i$, each on its own time interval. Use
+$C_i=-\infty$ from index $l$ onwards, where $l$ is the first
+index with a far barrier at least six, or $n-1$ if earlier. Larger entries may be capped since only
+indices before $l$ use far barriers.
+Thus $C_i$ is nonincreasing. Set
 $$
- 2\sum_i(p_i-p_{i+1})p_{K_m-i}.
+ W_i=\max(A_i,C_i)\quad (i<n),\qquad W=\min_{0\le i\le n} W_i,
 $$
-This uses the survival bounds only, without treating a difference
-of lower bounds as a lower bound for the true band probability.
+where $W_n$ is the minimum of height minus late barrier. Then
+$W\le M_X$. Equalities to fixed thresholds on nondegenerate
+panels have probability zero by reflection, even at the origin.
+The finite number of panels gives strict margins for the infima
+when all tests pass.
+
+For $W>h$ require $W_n>h$. If no near panel dips below $h$,
+nothing else is needed. Otherwise take the **last** such panel
+$i$. It must satisfy $i<l$ and $C_i>h$. These tests suffice
+since they cover every earlier dip. For each $i$, work backwards
+with the maximum of the late and prefix far barriers, then require
+near survival after $i$, a dip on $i$ and no condition earlier.
+Sum over the disjoint possibilities, including no dip. This uses
+at most 64 cases per half and retains continuous cut positions.
+Use the [same Gaussian transition bounds](#two-increments-at-a-common-cut)
+with heights in $[-2,6)$ relative to $h$. On a free initial
+step use the Gaussian at the midpoint difference with the same
+variance correction as for two cells. This only overcharges the
+variance since the initial height is fixed.
+
+Use step $1/m$ for heights and starting thresholds, with $m=288$
+in `dense` and $m=96$ in `dual` and `integral`. All three use
+exactly the same barriers. For $h=i/m$ take the running maximum
+of lower survival bounds as the starting height $-h$ increases.
+Keep thresholds from $-6+1/m$ to $2-1/m$. The calculation at
+$2$ enters only through the running maximum. Extend the table
+$p_i$ by zero above the threshold range and by a constant below
+it. Assign mass $p_i-p_{i+1}$ to $i$ and the remainder to
+$-\infty$. This variable can be coupled below
+$T^{(m)}=\lfloor mW\rfloor$ by allocating mass to the nested
+survival events from highest to lowest threshold. Split ties
+using auxiliary randomness if necessary. Apply this independently
+on the two halves. With $K_m=\lceil m k(v)\rceil$, the two signs
+give the lower bound
+$$
+ 2\sum_i(p_i-p_{i+1})p_{K_m-i}
+$$
+on paths with $T_X^{(m)}+T_Y^{(m)}\ge K_m$ in at least one orientation.
+This calculation needs only the survival bounds.
 
 #### Where the two cheapest endpoints can lie
 
-**Lemma (Computer-assisted).** The [neighbour calculation](#charging-the-neighbour-on-each-side)
-can keep the locations where each side first falls short. This
-excludes further paths even when the two scalar thresholds alone
-are insufficient. The [location checker](../sim/homogeneous/check-local-locations.hpp)
-uses the same $v,k(v)$ and the same $1/48$ barriers as (LB).
-This argument and the checker have not had independent AI review. No
-human has read this.
+**Lemma (Computer-assisted).** In the same setting, the
+[location calculation](../sim/homogeneous/check-local-locations.hpp)
+adds further paths to the [neighbour bound](#charging-the-neighbour-on-each-side).
+The tests keep three different upper bounds on where a low
+endpoint can occur. A separate AI agent reviewed the argument and checked the width cutoffs. No human has read this.
 
-**A threshold per panel.** Assign $0\le s<1$ to panel
-$i=\lfloor16s\rfloor$ and $1\le s\le H(v)$ to panel 16.
-Require the barriers on the corresponding closed intervals.
-Write $T_i$ for the greatest integer $h$ at which the following
-test succeeds on $X-h/48$.
-
-* On a panel $0\le i<13$ either stay positive there or pass
-  the far barriers from its far start onwards. In the latter
-  case use the maximum through index $i$ of all barriers (FB)
-  still in range, exactly as for (LB).
-* For $13\le i<16$ stay positive on that panel.
-* For panel 16 use the late barrier from the same calculation.
-
-The tests are monotone in $h$. In the first case, either alternative
-gives a strict lower bound of $h/48$ on the [neighbour
-expression](#charging-the-neighbour-on-each-side) throughout that panel
-whenever the neighbouring bin is affordable. All thresholds exist
-by boundedness of the path and finiteness of the panels. Ignore
-the null set of equalities to fixed step barriers, as before.
-Put $T=\min_i T_i$ on each side, using subscripts $X,Y$ for
-the two copies. At a common threshold the tests together
-are exactly the marked-panel conditions used for (LB). A later
-mark reinstates every earlier barrier still in range, so retaining
-the most recent mark suffices. Define $T_X^{(m)},T_Y^{(m)}$ by the same tests
-with threshold step $1/m$, measuring each in those units.
-The convolution counts only
-$T_X^{(m)}+T_Y^{(m)}\ge K_m$. The location tests still use
-the coarser thresholds $T_X,T_Y$ and $K=K_{48}$.
-
-**Excluding overlap between the two meshes.** Let $a=m/48$.
-The coarse test at $\lfloor T_X^{(m)}/a\rfloor$ succeeds by
-monotonicity, and similarly for $Y$. Therefore the event just
-counted implies
+**Disjoint gaps.** Write $T_i=\lfloor96W_i\rfloor$,
+$T=\min_i T_i$ on each side, $K=K_{96}$ and
+$g=K-T_X-T_Y$. The finer sum above requires
+$T_X+T_Y\ge\lceil(K_{288}-4)/3\rceil$, since both residues
+modulo three are at most two. Start the extra events at
 $$
- T_X+T_Y\ge\left\lceil\frac{K_m-2(a-1)}{a}\right\rceil .
+ g_0=1+K-\lceil(K_{288}-4)/3\rceil
 $$
-For the additional events allow only
-$$
- g=K-T_X-T_Y\in\{g_0,\ldots,32\},\qquad
- g_0=1+K-\left\lceil\frac{K_m-2(a-1)}{a}\right\rceil .
-$$
-The nine initial indices $g_0$ are $2,\,2,\,2,\,2,\,2,\,2,\,2,\,2,\,3$.
-Group $g$ with upper endpoints $b=3,7,12,20,32$, using $b$ here
-for the group endpoint. Call a panel
-low if $T_i<T+b$, with $T$ the minimum on its own side.
-There is always at least one low panel per side. A cheap list
-must use **two low panels** for its bin through zero. If
-either threshold is at least $T+b$, the other side's minimum
-already makes the sum at least $K$.
+and group consecutive gaps up to $b=5,10,17,27,42,64$.
+Here $b$ denotes the upper endpoint of the group. At height
+increment $q$ call an index low if $T_i<T+q$. Both sides have
+at least one low index for every $q\ge1$. A list with $V\le v$
+must use two low indices at $q=b$. Otherwise the panel
+thresholds sum to at least $K$, contradicting (LB) at those
+endpoints.
 
-**Width restrictions.** With the [same overlap and budget](#charging-the-neighbour-on-each-side)
+**Endpoints too early.** Let $q_j=\lceil jb/3\rceil$ for
+$j=1,2,3$ and $q_0=0$. Require $T_n\ge T+b$ on both sides.
+On the first half mark the **last near dip** below $(T+q_j)/96$
+for each $j$. Record the right end $r_j$ of its group of eight
+panels, in panel units. There must be a dip since $W<T/96+1/96$
+and the late test is high. Use all nondecreasing triples
+$r_1,r_2,r_3$ in $8,16,\ldots,56$. On the other half require
+no near dip below $(T+q_j)/96$ from index $n-r_{4-j}$ onwards.
+
+A low index at increment $q_j$ on the first side must lie
+strictly before $r_j$. Take the least such $j$ for the
+chosen endpoint. Its threshold is at least $T_X+q_{j-1}$.
+A low index on the other side at increment $q_{4-j}$ would
+give $s+t<1$ by the half-open panel assignment. Otherwise the
+two thresholds sum to at least $K$, since
+$q_{j-1}+q_{4-j}\ge b$. Either way no cheap list is possible.
+
+Enumerate the three last groups exactly on the first side.
+If $r_j<r_{j+1}$, require the near minimum on the final eight
+panels up to $r_{j+1}$ to lie in the band from $q_j$ to
+$q_{j+1}$ relative to $T$, and impose $q_j$ on the rest of
+$[r_j,r_{j+1}]$. Impose $b$ beyond $r_3$. The first recorded group
+requires a dip below $q_1$ on $[r_1-8,r_1]$. On the other
+half impose just the three successive lower barriers with
+the complementary splits. Pair probabilities at
+$T_X+T_Y=K-g$ independently and sum. Different triples are
+disjoint on the first side.
+
+**Endpoints too late.** With the [same overlap and budget](#charging-the-neighbour-on-each-side)
 $u,z$, one needs $Au(u^2-1)\le z\le v$. The thresholds at
 the chosen panels $i,l$ must obey
 $$
- (T_i^X+T_l^Y)/48+G(u)< k(v),\qquad
+ (T_i^X+T_l^Y)/96+G(u)< k(v),\qquad
  G(u)=k(z_0)-u\sqrt{z_0/u-A(u^2-1)},\quad z_0=\min(v,Au^3).
 $$
 Indeed the reduction to $s_*$ in (LB) preserves $u$ and leaves
@@ -5283,104 +5285,133 @@ panel tests.
 
 One can substitute any lower bound on $u$ in $[1,u]$ throughout
 this argument, since $F$ decreases in $u$ at fixed $p,z$.
-Let $R$ be the least $r\in\{17,\ldots,32\}$ with
-$A(r/16)((r/16)^2-1)>v$ or a certified $48G(r/16)\ge b$,
-using 33 if none. For the latter test round the first term
+Let $R$ be the least $r\in\{65,\ldots,128\}$ with
+$A(r/64)((r/64)^2-1)>v$ or a certified $96G(r/64)\ge b$,
+using 129 if none. For the latter test round the first term
 down by taking the integer square root rounded up after
 flooring its square in millionth units, then subtracting
 one unit. Round the second term up to a millionth.
-Two disjoint situations therefore rule out a cheap list.
+Require all low panels at increment $b$ to be at or beyond
+$a$ on one side, and $R-a$ on the other. This forces
+$u\ge R/64$, which excludes a cheap bin by the width or
+height bound. The cases of early and late endpoints are
+disjoint. Apply both tests to indices attaining $T_X,T_Y$.
+The late test puts their sum at least $R$, so the early
+test would make their thresholds sum to at least $K$,
+contrary to $g>0$.
 
-1. The **largest** low indices have sum at most 14. Then any
-   pair of low panels gives $s+t<1$ by the half-open assignment.
-2. The **smallest** low indices have sum at least $R$. Then
-   $u\ge R/16$, which contradicts the width charge or the last
-   displayed inequality.
+For $R\le128$ use splits $a=64,56,48,\ldots$ down to
+$R/2$, also $\lceil R/2\rceil$, and all their complements
+$R-a$. Take distinct splits in decreasing order. On each side
+group the near panels before $a$ into blocks of twelve, stopping
+at $\min(a,l)$ and shortening the last block if needed. Take
+the block containing the last dip before $a$ below $(T+b)/96$.
+Require the far prefix up to its end $z$ at that same height,
+that is $96 C_{z-1}\ge T+b$. Require a dip somewhere in the
+block and no further such dip before $a$. Include also the
+case of no dip with $z=0$ and no far requirement. Drops in
+$[l,a)$ for $a>l$ cannot be covered and are discarded. These
+choices give disjoint sufficient events for $T_i\ge T+b$
+throughout $i<a$.
 
-To keep the two signs and the score additions disjoint at each
-level, impose one additional test in the second case.
-At distance one require each shifted height $48X(1)-T_X$ and
-$48Y(1)-T_Y$ to be at least
-$\max(0,\lceil(\lceil48\sqrt v\rceil+b-K)/2\rceil)$.
-This gives $X(1)+Y(1)\ge\sqrt v$ at the current level. In
-the first situation panel 16 is high on both sides, so this
-holds already. In particular the extra events stay disjoint
-from the score additions grouped at one.
+The desired restrictions on the low indices, at fixed $T$,
+are nested as $a$ decreases. Take the running maximum of
+their lower probability bounds, starting from zero. Allocate
+each increase to disjoint mass on the first side, just as
+for the scalar survival bounds. Multiply by the lower bound
+at the complementary split on the other side, again pairing
+$T_X+T_Y=K-g$. Sum over $T_X$, the splits and the exact gaps
+in the group.
 
-**Computing a difference of events.** For a split index $a$ and an
-integer $h$ bound the mass with $T=h$ and all low panels before
-$a$ (case 1) or from $a$ onwards (case 2). On the allowed panels
-require threshold at least $h$, elsewhere at least $h+b$.
-Subtract the same event with $h+1$ on the allowed panels while
-retaining $h+b$ elsewhere. In both events impose the same height
-condition at one, using $h$ as the reference throughout. In
-the early case require only nonnegative shifted height there,
-already implied by the panel 16 barrier. As usual translate by $h/48$, so one calculation
-covers every retained starting height.
+**Computing the mass at one threshold.** To get $T=h$
+translate down by $h/96$. Use height units of $1/96$ below.
+Call the panel range $[0,r_1)$ in the early calculation,
+or $[a,n)$ in the late calculation, the remaining range.
+The early case on the second half uses the corresponding
+complementary first split. Outside this range the near panels
+are already certified at one or higher. In the early case
+also require $96W_n\ge b$ in shifted units. Inside the
+remaining range use two disjoint possibilities.
 
-Subtracting two arbitrary lower bounds would fail. Instead form
-one measure giving **lower weights to individual disjoint boxes**,
-and subtract inside that measure. Observe the path at every near
-panel endpoint and every start, end or change of a far or late
-barrier. Partition the minimum over each time step at all possible
-barrier heights for either event and every pattern of marks.
-After time one discard paths dipping below the lowest retained
-height $-2$. Keep observation heights in $[-2,6)$ on the $1/48$ mesh. These common
-truncations are legitimate for a lower bound on the difference.
+1. Take the last near dip below zero, at index $i$. Require
+   $i<l$, and let both its far prefix and the late test
+   pass zero but at least one fail one. If there is no dip,
+   test just the late minimum at zero and one. The no-dip
+   contribution occurs only in the late calculation.
+2. The same prefix and late test pass one. Take the first
+   index $f$ of the remaining range where the far prefix
+   fails one, automatically the first index at or beyond $l$
+   if none fails earlier. If there is no such index, omit this
+   term. Require the near minimum from $f$ to the end of the
+   range in $[0,1)$. Earlier near values in the range need
+   no restriction. Indeed all earlier far prefixes in the
+   range pass one. The near band makes every later test pass
+   zero and forces at least one failure at one.
 
-Use the [Jensen weights](#two-increments-at-a-common-cut) for
-each band of the minimum. For a band $[0,w)$ the density when
-$x,y>w$ is $\phi(x+y-2w)-\phi(x+y)$. The same proof uses
-$z=2w(x+y-w)/\tau$ and the distance $x+y-w$ in the correction
-factor. If either height is below $w$ use survival above zero.
-The extreme bands use survival or a dip. Thus each box of
-heights and minimum bands has a lower mass given by the product
-of the step weights. Sum the **same** band weights for the two
-events, including at a step where only one test makes a cut
-between bands. No subtractions between different meshes are used.
+The split follows because $C_i$ is nonincreasing. In the
+first case a dip at $i$ witnesses failure at one when its far
+prefix fails. In the second case the last near dip below zero,
+if present, must precede $f$. This accounts for the exact
+minimum threshold without subtracting probability bounds.
 
-For each mask of near dips, propagate the required maximum far
-barrier backwards. Equal current barriers with identical
-continuations share a vector. Then match the near panels
-backwards, adding the dip and survival alternatives one panel
-at a time. The checker rounds products down in billionths.
-For the subtracted probability add an error in billionths of
-the number of far observation times plus twice the number of near
-panels. Indeed a far step costs at most one rounding unit, and a
-near step at most two. The combined row sum is at most one
-since its entries come from disjoint minimum bands. Thus errors
-from the next step enter at most once. Taking the positive part
-after subtracting gives a lower bound on the desired mass.
+In the early calculation also require the first-side dip
+below $q_1$ on $[x,r_1]$, $x=r_1-8$. If the witness $i$ or
+$f$ is in that interval the restriction is automatic. For
+$i<x$ require the minimum there in $[0,q_1)$. For $f<x$
+either the same interval has minimum in $[0,1)$ and the
+part from $f$ to $x$ stays above zero, or the last interval
+has minimum in $[1,q_1)$ and the part from $f$ to $x$ has
+minimum in $[0,1)$.
 
-**Pairing the splits.** For the early case try splits
-$2,5,8,11,14$, increasing in that order. The opposite split is
-$16-a$. For the late case use $16,13,\lceil R/2\rceil$ and their
-complements $R-a$, deleting duplicates and going in decreasing
-order. The two early conditions imply a largest index sum at most
-$16-2$, and the two late conditions imply a smallest index sum at
-least $R$.
+**Far transitions.** At every step use a lower wall $x$
+for the required tests, taking their maximum. If a failure
+is needed, form the higher wall $y$ by including the test
+that must fail. In the first case include both tests at one
+since failure of either suffices. Work backwards with two
+masses, one staying above the lower wall and one also
+dipping below the higher wall somewhere. For the latter,
+either stay above $y$ now and require a later failure, or
+have minimum in $[x,y)$ now and accept all lower-wall
+continuations. For $y-x>8$ take only the top band of width
+the largest power of two at most $y-x$. This saves transition
+matrices and only discards paths. Use the [Gaussian bounds](#two-increments-at-a-common-cut)
+for a minimum band of width $w$ by replacing $\Delta$ by $w$
+in the reflected density. For the band $[0,w)$ with both endpoints
+above it the distance in the log correction is $x+y-w$. With
+$D=2(x+y-w)/\Delta$ at the midpoints the factor is at least
+$1-1/[3(D^2-4)]$, since observation cells still have width
+$\Delta=1/96$. Stop at the last active barrier.
+Earlier missing barriers can be raised to the retained height
+floor $-2$, keeping this floor distinct from an absent test.
+All propagated probabilities are rounded down in billionths.
 
-Fix a case, group and $h$. The events just bounded are nested,
-from strongest to weakest, so take running maxima $p_i$ of the
-bounds, starting with $p_0=0$. Allocate mass $p_i-p_{i-1}$ to
-the $i$th event, disjoint from all earlier allocations. This is
-possible since the whole event has probability at least $p_i$.
-As in (LB), split ties by an auxiliary uniform variable if needed.
-For each exact $g$ pair this mass with the bound at the opposite
-split for the other half at $K-g-h$. The product is valid by
-independence. Sum over the first side's allocations, $h$ and $g$.
-There is no overlap between the two cases since both use the
-same nonempty sets of low panels for each group. Double for the
-two signs and round each case down in billionths per group.
+**Separation at time one.** Each event just counted implies
+$W^X_0+W^Y_{64}\ge k(v)$ in physical height units and likewise
+for $(64,0)$. Use each test's own threshold mesh. This follows
+directly from the scalar test or the early test, and from
+index zero being high on both halves in the late test. The
+panel-64 threshold on $X$ is at most $X(1)$. On $Y$ the
+panel-zero threshold is at most $\max(0,Y(1)-\beta)$ since
+$Y(0)=0$, where $\beta$ is the far barrier at time one.
+In (FB) the allowed width interval contains $a=1$ there and
+$w\le1$. Thus
+$$
+ k(v)+\beta\ge\inf_{\mu>0}\{\mu v+1/(2\mu)\}=\sqrt{2v}.
+$$
+If either maximum uses its second entry then
+$X(1)+Y(1)\ge\sqrt{2v}$. Otherwise the sum reaches
+$2k(v)\ge\sqrt{2v}$. This separates the signs and allows the
+score contributions at the first three levels to use the
+whole interval $|B(1)-B(-1)|<\sqrt{2v}$.
 
 With the [half-path program](../sim/homogeneous/check-local-halves.cpp)
 in mode `locations` this adds the following lower bounds to
 the first nine neighbour probabilities, in billionths.
 $$
  \begin{array}{rrr}
- 10854963 & 5713016 & 4042278 \\
- 2427242 & 1530328 & 971831 \\
- 573951 & 319243 & 158307
+ 14972427 & 10175654 & 7029719 \\
+ 4636432 & 2954482 & 1813273 \\
+ 1075872 & 593863 & 329895
  \end{array}
 $$
 
@@ -5662,8 +5693,9 @@ Different levels may count the same path.
 **Combining with (LB).** To use the [neighbour charges](#charging-the-neighbour-on-each-side)
 at levels one through three, group the score events by the cell
 at **one** instead of one half. Change the separating condition
-to $|B_+(1)-B_-(1)|<\sqrt v$. This excludes both signs of (LB)
-failure since $k(v)\ge\sqrt v$. The separating condition was unused
+to $|B_+(1)-B_-(1)|<\sqrt v$. This lies inside the
+[separating interval](#where-the-two-cheapest-endpoints-can-lie)
+for both signs of the neighbour and location tests. The separating condition was unused
 in the score calculation. For these rows omit the observation
 at $.5$, use a free step from $h$ to one, and match the two
 untranslated cells at one by the same maximum separation rule.
@@ -5746,8 +5778,10 @@ On the last step use the same integrated survival and visit bounds
 as before. These events at a given level can overlap the old ones.
 
 For $U$ use (LB) with the [location additions](#where-the-two-cheapest-endpoints-can-lie)
-through level nine and the original central rows at levels 10 to 18.
-This gives a score-free sum of at least $0.290221006$.
+through level nine and the scalar test alone at levels 10 to 20.
+At level eight, $b+2/(2d)>r_*$, giving the stated probability
+for $U$ above the equal-bin benchmark.
+This gives a score-free sum of at least $0.335153606$.
 For $D_{\rm cut}$ add the interval column of the descending walls
 at levels one through three.
 
@@ -5755,10 +5789,10 @@ For levels 4 through 16 use the [movable dip](#a-movable-dip-with-a-choice-of-re
 On those events $V(U)\le V(Q_3)\le j/4$, so each addition is disjoint
 from the central test at its own level. Replace the 41 billionths
 from the fourth score event entirely. This gives $E N(D_{\rm cut})
-\ge0.291801405953$. Adding the [first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
+\ge0.336734005953$. Adding the [first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
 gives
 $$
- E N(Q_{23})\ge E N(H_2)>0.291801445169 .
+ E N(Q_{23})\ge E N(H_2)>0.336734045169 .
 $$
 Use all $39216$ trillionths from (D1). Strictness also follows
 from the positive gain at the step from $D_{\rm cut}$ to $H_1$.
@@ -5772,11 +5806,11 @@ has $V(U)\le0.2048$ and those rows use only $U$.
 **Integrating the central bounds (Computer-assisted).** With the
 same assumptions the mean bounds are
 $$
- E U>0.3258471,\quad E Q_2>0.3258724,\quad E Q_{23}\ge E H_2>0.3258731 .
+ E U>0.3297474,\quad E Q_2>0.3297687,\quad E Q_{23}\ge E H_2>0.3297695 .
 $$
 The [neighbour calculation](#charging-the-neighbour-on-each-side)
 works at any positive budget $v$ used here. Run it on the coarser
-mesh at $v=x/12000$ for $x=3000j$ with $1\le j\le9$ and for
+mesh at $v=x/12000$ for $x=3000j$ with $1\le j\le20$ and for
 the following 90 choices near changes of $\lceil48 k(v)\rceil$.
 With $w=12000i^2/48^2$, $i=1,\ldots,90$, use
 $$
@@ -5785,7 +5819,7 @@ $$
  \lceil\sqrt{\lfloor4\cdot6859w\rfloor}\rceil-1-6859 & w>6859 .
  \end{cases}
 $$
-Keep the 98 distinct values. At $x=3000j$ through $j=18$
+Keep the 109 distinct values. At $x=3000j$ through $j=20$
 also include the bounds above for $U$. For $Q_2$ add the three
 descending-wall contributions to those bounds. For $H_2$ include
 the movable dip and (D1) as well. Use the larger of the two
@@ -5796,7 +5830,7 @@ $$
  b+\frac{1}{45600\cdot10^{12}}\sum_x (x-x_-)p_x
 $$
 where $x_-$ is the preceding smaller budget index, starting at
-zero. This integrates the tail on 107 intervals using right
+zero. This integrates the tail on 109 intervals using right
 endpoints, since $2d\cdot12000=45600$. No disjointness between
 different levels is needed. The integration and code have had no
 independent AI review. No human has read this.
@@ -8264,11 +8298,13 @@ python3 oracle/verify_gap.py full
   It also checks the three-phase mixture.
   It checks the first central row and the first three neighbour charges on the
   coarser mesh and compares both convolution meshes with direct sums
-  of discrete masses. It reproduces the 8-step lattice batch and replays
+  of discrete masses. It enumerates the two ways to witness a minimum
+  band on a five-panel model and checks both location sums in the
+  first gap group at level one. It reproduces the 8-step lattice batch and replays
   the [global test](global-risk.md#rechecking) and checks that invalid
   inputs, insufficient evidence and disabled assertions cause failures.
 * **Full** includes all 18 central and 74 pair rows, the finer neighbour
-  integration, the 98 budgets for the mean, all 45 location groups,
+  integration, the 109 budgets for the mean, all 54 location groups,
   the [upper bounds](#how-high-the-score-tests-must-reach)
   with only three-to-three tests, the remaining local
   checks below, the [width and price checks](homogeneous-gap.md#where-to-resume)
@@ -8384,7 +8420,7 @@ the [32-level test](#how-much-do-crossings-contribute). The
 rules out reaching eight by refining the outward maxima alone.
 The [two-increment bound](#two-increments-at-a-common-cut)
 retains the common cut height. [Charging both neighbours](#charging-the-neighbour-on-each-side)
-strengthens the first nine levels. The [location test](#where-the-two-cheapest-endpoints-can-lie)
+strengthens the first twenty levels. The [location test](#where-the-two-cheapest-endpoints-can-lie)
 also excludes pairs that cannot span a legal central bin.
 Most of this sum already holds for $U$. The first three levels also
 use one split chosen over an interval. The [next thirteen](#a-movable-dip-with-a-choice-of-replies)
