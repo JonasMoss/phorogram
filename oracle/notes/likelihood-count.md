@@ -3325,10 +3325,88 @@ $m$ disjoint pairs above. The two scans read consecutive gaps
 backwards and forwards from each anchor, with room for $H$ gaps
 before the first anchor. Independence is used only before conditioning.
 
-It remains to prove this representation in mass coordinates and
-verify the evidence for the histogram events, including block ends,
-the anchor range and the difference between centred gain and deviance.
-Build with <code>lake build HistogramAIC.LikelihoodStops</code>.
+The [fixed sample argument](#fixed-sample-spacings-in-lean) below
+bypasses this representation for the pair scan. Build with
+<code>lake build HistogramAIC.LikelihoodStops</code>.
+No human has read this proof.
+
+#### Fixed sample spacings in Lean
+
+**Lean.** For $n\ge1$ iid observations from $f(x)=1/2+x$, write
+$F(x)=(x+x^2)/2$, $Y_i=F(X_{(i)})$ in increasing order,
+$Y_0=0$ and $G_i=n(Y_i-Y_{i-1})$, $1\le i\le n$. For every
+measurable set $B$ of gap vectors, [the comparison](../lean/HistogramAIC/LikelihoodArrival.lean)
+<code>OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.Segment.Rate.iid_transfer</code>
+and <code>cost_bound</code> give
+$$
+ \Pr(G\in B)\le \frac{n!}{e^{-n}n^n}\Pr(Z\in B)
+ \le e\sqrt n\,\Pr(Z\in B)
+$$
+for independent rate-one exponentials $Z_i$. The gap from the last
+observation to one is excluded.
+
+The CDF sends the sample to the uniform cube. Take a union over the
+$n!$ permutations that could put it in increasing order. On the
+ordered region the map from gaps to positions is lower triangular
+with diagonal $1/n$. The gaps are nonnegative with sum at most $n$,
+so the independent exponential density is at least $e^{-n}$ there.
+The upper bound on the multiplier follows from monotonicity of
+Stirling's sequence. No human has read this proof.
+
+**Lean.** Use the [rate mesh](#rate-meshes-in-lean) with
+$0<\delta\le1$, $M\delta\ge\log(2n^2)$ and integer $p\ge0$. Write
+$q=(p+1)[2(M+1)]^2\exp\{2-(1-\delta)p\}$. For a bin $I=(u,v]$ put
+$y_I=n(F(v)-F(u))$, let $k_I$ be its count, and set
+$A_I=k_I\log(k_I/y_I)+y_I-k_I$. Consider pairs of touching
+occupied bins, each of width at least $1/n$, with all three endpoints
+observations. Call a pair large if $A_I+A_J\ge p+1$.
+The [observation scan](../lean/HistogramAIC/LikelihoodPile.lean)
+<code>Rate.iid_observed</code> and <code>Rate.iid_blocks</code> give
+the following bounds for $m$ disjoint large pairs.
+
+| Where the pairs must fit | Probability at most |
+|---|---|
+| Anywhere in the sample | $e\sqrt n\,(nq)^m/m!$ |
+| In some block $(l,r]$ with $l\ge0$ and at most $N$ observations | $(n+1)e\sqrt n\,(Nq)^m/m!$ |
+
+The [rank scan](../lean/HistogramAIC/LikelihoodIIDScan.lean)
+<code>Rate.iid_pairs</code> first fixes a window of $N$ possible
+middle ranks. The two runs of spacings extend backwards and forwards
+from that rank. The sums telescope to the exact bin masses. Right-closed
+counts make the two runs disjoint even at a shared cut. The block
+bound takes a union over the $n+1$ possible starting ranks. Thus the
+choice of block and of pairs may depend on the data.
+No human has read this proof.
+
+**Lean, conditional.** In the same [observation scan file](../lean/HistogramAIC/LikelihoodPile.lean),
+<code>Rate.iid_block_pack</code> bounds the [price test](#bracketing-histogram-prices-in-lean)
+$D(a,b)$ simultaneously for those blocks. Outside a measurable set
+of probability at most the second row with $m+1$ in place of $m$,
+$$
+ D(a,b)\le U(r)-U(l)+2C(m+2).
+$$
+Here $U$ is nondecreasing, $C\ge0$, and every admissible bin in the
+block under the chosen count cap must satisfy
+$F_I+b|I|-a\le C$, where $F_I$ is the centred likelihood reward.
+For bins with both ends observed additionally require
+$$
+ F_I-A_I+b|I|\le a-(p+1)/2+U(v)-U(u).
+$$
+Adding this bound across a pair shows that any excess above the
+increment of $U$ requires a large pair. Charge the two possible
+pairs at artificial block ends separately.
+
+**Lean.** <code>Rate.residual_eq</code> in the same file gives, for
+any occupied bin of admissible width in $[0,1]$,
+$$
+ F_I-A_I=\sum_{X_i\in I}\big[\log f((u+v)/2)-\log f(X_i)\big].
+$$
+The remaining probability work for this comparison is to control
+these one-bin bounds at the two price slopes, including the
+length-dependent bias term. The fixed-sample comparison does not
+supply the independent-block representation used for concentration
+of perturbed scores. Build with
+<code>lake build HistogramAIC.LikelihoodPile</code>.
 No human has read this proof.
 
 #### Training comparison in Lean
