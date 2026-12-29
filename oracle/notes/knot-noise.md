@@ -3120,6 +3120,37 @@ lower endpoint $7.986963$, or $0.826291$ in risk units. This
 last comparison is marginal and uses a much larger error than
 the planned test.
 
+**Where the loss test falls short.** The arithmetic mean credit
+exceeds eight, but the product test uses a geometric mean. Let
+$G=(\prod_i f_i)^{1/M}$. The two floors in the driver cost less
+than two millionths together, so
+$$
+ (l+c)10^{12/M}\le G < (l+c+0.000002)10^{12/M}.
+$$
+Thus $8.007811<G-c<8.007814$. Before tightening the control
+allowance, about $0.38549$ of the difference from the raw mean
+comes from using the controlled geometric mean and its error
+allowances, and about $0.27220$ from the planned error rate.
+The endpoint therefore loses more before the final confidence
+correction than in that correction itself.
+
+**Planning a separate test.** At the same geometric mean a fresh
+sample of 70000 paths would suffice for the equal-bin comparison
+with the improved control bound at error $10^{-12}$. For an
+unrounded mean above eight, 170000 would suffice. Indeed for these
+two choices of $u$ and sample size $m'$,
+$$
+ m'\left(1-\frac{c+u-0.0087}{c+8.007811}\right)>27.64>
+ 12\log 10 .
+$$
+The product estimate also holds for independent batches by
+multiplication. Two batches of 35000 or five of 34000 stay
+within the binary's row limit. These are planning calculations
+conditional on the same geometric mean. They give no assurance
+that a new sample will attain it. Neither addresses the stricter
+count target. Fix the statistic, sampling protocol and error
+before any new draws.
+
 Run `uv run oracle/sim/homogeneous/local-continuous.py --joint`
 to reproduce the entire sample. Adding `--check` verifies the
 small cases, the bridge tables and the secondary calculations
@@ -7521,6 +7552,34 @@ short on each grid. Neither observation certifies a continuum probability.
 
 #### What remains to certify
 
+**Next calculation.** The [combined sum](#other-disjoint-paths-and-the-combined-sum)
+is below one. Of the amount credited there, less than $0.001$
+comes from testing the score. The main loss is requiring a single
+challenger to beat every cheap list on a highly restricted family
+of paths. Even estimating the first six levels perfectly cannot
+settle the sum without [higher crossings](#how-high-the-score-tests-must-reach).
+
+Start at level seven with $V\le7/4$. Use the [adaptive graph](#refining-only-triples-with-a-continuation)
+to keep the cells of all three shared cuts. For each surviving
+vertex, first list the allowable extensions on each side. On a
+fixed path box, combine the two minimum extension costs at that
+vertex, charging the common pair once. Discard a vertex only
+if one side is impossible or the combined lower cost is too high.
+A different rival can rule out each extension. Credit a box
+only after every vertex fails. Start by checking against the
+[plateau event](#a-single-split-can-cross-all-32-levels), where one
+rival works throughout. To add mass to the current seventh row,
+partition the boxes by the existing central test and use only the
+part it missed. Otherwise take the larger of the two bounds.
+
+For the [continuous samples](#using-both-extrema-and-the-unrounded-loss),
+keep the count and unrounded loss separate. The planned endpoints
+miss their targets. The [secondary comparison](#what-the-loss-sample-says-about-equal-bins)
+is close enough to merit a fresh fixed test after checking the
+path enclosures and the sampling argument independently. For
+the count, reduce the loss from the refinement budgets first.
+The second sample's mean count credit itself falls short of eight.
+
 **Why the existing height barriers fall short.** The mean must rise
 by $r_*-b\approx0.525$ above the trivial bound $b$. The barriers (V) prove
 at most $0.0014/190$ of it. Their probability is only about $0.0016$
@@ -7542,8 +7601,7 @@ The [two-increment bound](#two-increments-at-a-common-cut)
 retains the common cut height. [Charging both neighbours](#charging-the-neighbour-on-each-side)
 strengthens the first three levels. The [location test](#where-the-two-cheapest-endpoints-can-lie)
 also excludes pairs that cannot span a legal central bin.
-Most of this sum already
-holds for $U$. The first four levels also use a three-to-two
+Most of this sum already holds for $U$. The first four levels also use a three-to-two
 test with a cut chosen over a whole interval. The same cut
 defeats all cheap lists there, but these paths are rare.
 [Even full credit through level six](#how-high-the-score-tests-must-reach)

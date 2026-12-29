@@ -116,6 +116,10 @@ def check_series(lines):
 
 def loss_diagnostics(endpoint):
     """Secondary arithmetic from the rounded loss endpoint. No resampling."""
+    # A printed zero may have been clipped, so it cannot be inverted.
+    if not endpoint:
+        print('No secondary calculation for a zero endpoint.')
+        return
     n = 16384
     assert 36*n == JOINT_WORDS and JOINT_ROWS == 10240
     # E min(Z^2,12) >= .9989. Also check the upper Gaussian tail
@@ -157,6 +161,13 @@ def loss_diagnostics(endpoint):
         assert p_upper(Q('7.986963'), improved) < Q(1, 20)
         assert bias+Q('7.986963')/factor > Q('.826291')
         assert bias+(Q(endpoint, UNITS)+improved)/factor > Q('.810327')
+        # Verify the conditional sample-size comparisons in the note.
+        g_low, g_high = c+Q('8.007811'), c+Q('8.007814')
+        assert (g_low/floor)**JOINT_ROWS < ALPHA_DEN
+        assert (g_high/(floor+Q(2, UNITS)))**JOINT_ROWS > ALPHA_DEN
+        assert (1+Q('27.64')/65536)**65536 > ALPHA_DEN
+        for size, u in ((70000, target), (170000, 8)):
+            assert size*(1-(c+u-improved)/g_low) > Q('27.64')
 
 
 def joint_confidence(rows):
