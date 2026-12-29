@@ -18,7 +18,7 @@ namespace OracleCount.GridCone
 variable {α : Type*} [MeasurableSpace α] {P Q : Measure α}
   [IsProbabilityMeasure P] [IsProbabilityMeasure Q] {H : α → ℝ} {ε B M : ℝ}
 
-private theorem mean_tail (hm : Measurable H) (hp : Integrable (fun x => H x ^ 2) P)
+theorem mean_tail (hm : Measurable H) (hp : Integrable (fun x => H x ^ 2) P)
     (bp : ∫ x, H x ^ 2 ∂P ≤ B) (hM : 0 < M) :
     (∫ x, H x ∂P) - (∫ x, min (H x) M ∂P) ∈ Icc 0 (B / M) := by
   have hi := ((memLp_two_iff_integrable_sq hm.aestronglyMeasurable).mpr hp).integrable
