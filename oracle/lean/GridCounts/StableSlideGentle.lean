@@ -19,12 +19,10 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 
-private theorem slide_gentle_scale {A G t h P : ℝ} {d : ℕ} (hp : 0 < P)
-    (ha : A ≤ 2^d) (hg : 3*(64*G+2) ≤ 2^d)
-    (ht : 2^(8*d)*(P+1) ≤ t)
-    (hl : 2^d*h ≤ (64*G+2)/(2^(6*d)*t^2)) :
+theorem slide_predict_scale {A t P : ℝ} {d : ℕ} (hp : 0 < P)
+    (ha : A ≤ 2^d) (ht : 2^(8*d)*(P+1) ≤ t) :
     let D := (2:ℝ)^(8*d)/t^2
-    A/t^4 ≤ D^2 ∧ 3*h ≤ 1/(2^(6*d)*t^2) ∧ D ≤ 1 ∧ D ≤ (1/(P+1))^2 := by
+    A/t^4 ≤ D^2 ∧ D ≤ 1 ∧ D ≤ (1/(P+1))^2 := by
   intro D
   have ht' : 0 < t := lt_of_lt_of_le (by positivity) ht
   have hpow : 1 ≤ (2:ℝ)^(8*d) := one_le_pow₀ (by norm_num)
@@ -35,15 +33,25 @@ private theorem slide_gentle_scale {A G t h P : ℝ} {d : ℕ} (hp : 0 < P)
         have he : (2:ℝ)^(8*d) ≤ ((2:ℝ)^(8*d))^2 := le_self_pow₀ hpow (by decide)
         gcongr
       _ = _ := by field_simp
-  refine ⟨?_,?_,hd.trans ?_,hd⟩
+  refine ⟨?_,hd.trans ?_,hd⟩
   · unfold D
     rw [div_pow,← pow_mul t,show 2*2 = 4 by decide]
     exact div_le_div_of_nonneg_right (ha.trans ((pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 2)
       (show d ≤ 8*d by omega)).trans (le_self_pow₀ hpow (by decide)))) (by positivity)
-  · apply (le_div_iff₀ (by positivity)).mpr
-    apply le_of_mul_le_mul_left _ (by positivity : 0 < (2:ℝ)^d)
-    linarith only [(le_div_iff₀ (by positivity)).mp hl,hg]
   exact pow_le_one₀ (by positivity) ((div_le_iff₀ (by positivity)).mpr (by linarith))
+
+private theorem slide_gentle_scale {A G t h P : ℝ} {d : ℕ} (hp : 0 < P)
+    (ha : A ≤ 2^d) (hg : 3*(64*G+2) ≤ 2^d)
+    (ht : 2^(8*d)*(P+1) ≤ t)
+    (hl : 2^d*h ≤ (64*G+2)/(2^(6*d)*t^2)) :
+    let D := (2:ℝ)^(8*d)/t^2
+    A/t^4 ≤ D^2 ∧ 3*h ≤ 1/(2^(6*d)*t^2) ∧ D ≤ 1 ∧ D ≤ (1/(P+1))^2 := by
+  obtain ⟨hH,hD,hD'⟩ := slide_predict_scale hp ha ht
+  have ht' : 0 < t := lt_of_lt_of_le (by positivity) ht
+  refine ⟨hH,?_,hD,hD'⟩
+  apply (le_div_iff₀ (by positivity)).mpr
+  apply le_of_mul_le_mul_left _ (by positivity : 0 < (2:ℝ)^d)
+  linarith only [(le_div_iff₀ (by positivity)).mp hl,hg]
 
 theorem stable_isolated_many {R A s q : ℝ} (hR : 1 ≤ R) (hA : 0 < A)
     (hs : 0 < s) (hq : 0 < q) :
