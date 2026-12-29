@@ -1626,6 +1626,8 @@ Thus the two excesses are below $v-0.01$ for $c$ sufficiently
 close to one. For the wider separation at $r_*$ take $p=2.37$,
 $\delta=0.1$, $w=1.4$. Then (SC1) gives $H_1>0.886$, and
 the limiting loss of either list is below $0.810$.
+The [rational checker](../sim/homogeneous/check-local-groups.py)
+also checks the arithmetic of these bounds.
 
 **Keeping the mark common under perturbations.** Fix such a $c$.
 On nearby paths every three-bin maximiser on either span is
@@ -1817,6 +1819,29 @@ eight, even with every triple. These comparisons are exploratory.
 | 32 | 4.61 (0.24) | 7.20 (0.32) | 8.20 (0.34) | 7.44 (0.32) |
 | 64 | 4.45 (0.34) | 7.26 (0.48) | 8.25 (0.47) | 7.70 (0.47) |
 
+**How often do the shared bins change a level? (Simulation)**
+On each path count the thresholds $v=j/4$, $1\le j\le32$, with
+$V(D_{\rm cut})\le v<V(H_1)$. This is exactly $N(H_1)-N(D_{\rm cut})$.
+Count again with the strict $0.01$ margin on each side in
+[(SC)](#sharing-two-bins-between-neighbouring-triples). The table
+uses zero tolerance. Each mean includes paths with no changes,
+and each standard error uses the paired count per path.
+
+| $n$ | Paths with any change | Paths changing level 1 | Mean levels gained | Mean with margin |
+|---:|---:|---:|---:|---:|
+| 8 | 43/1024 | 0 | 0.076 (0.014) | 0.074 (0.014) |
+| 16 | 57/1024 | 6 | 0.090 (0.015) | 0.079 (0.015) |
+| 32 | 35/384 | 2 | 0.154 (0.037) | 0.148 (0.037) |
+| 64 | 24/192 | 2 | 0.208 (0.055) | 0.198 (0.054) |
+
+At 64 steps the 24 paths give 40 crossings at 18 distinct thresholds.
+Of these, 38 crossings on 22 paths retain the margin, including both
+first-level crossings. With tolerance $n^{-1/3}$ the same sample gives
+31 crossings, 30 with margin. The gain from agreeing on both bins
+is small compared with the increase from testing a second triple
+on each side. These frequencies give no certified probability for
+continuous cuts.
+
 In the same shell, run the overlap calculation with
 
 ```sh
@@ -1824,9 +1849,14 @@ In the same shell, run the overlap calculation with
 ```
 
 The [output](../sim/homogeneous/local-overlap.csv) uses tolerance
-factors zero and one. The last four columns count crossings of
-$r_*$ from $D_{\rm sep}$ to $H_1$, $D_{\rm cut}$ to $H_1$,
-$D_{\rm omit}$ to $H_4$ and $D_{\rm omit}$ to $H_1$ respectively.
+factors zero and one. `crosses`, `shared`, `missed` and `both` count
+crossings of $r_*$ from $D_{\rm sep}$ to $H_1$, $D_{\rm cut}$ to
+$H_1$, $D_{\rm omit}$ to $H_4$ and $D_{\rm omit}$ to $H_1$
+respectively. For the 32 thresholds, `added_` uses the ordinary
+crossing and `margin_` uses (SC). The suffixes `levels`, `paths`,
+`first` and `thresholds` give the mean gain, number of paths with
+any crossing, number crossing level one and number of distinct
+thresholds crossed.
 
 For a given $i,t,k$ store the cheapest extension left of $i$
 with up to $j$ successive triples tested. At $j=0$ use an
@@ -5722,11 +5752,11 @@ defeats all cheap lists there, but these paths are rare.
 
 **2. Join the two extensions.** Combine the [left and right tests](#sharing-two-bins-between-neighbouring-triples)
 at the same three cuts $i,t,k$ of the common pair. Agreement at the
-marked cut alone misses positive mass at every level by (SC). The
-size of that mass is still unknown. For a given pair, first propagate
-feasible extensions from each side and only then minimise the sum of
-costs.
-The [lattice comparison](#testing-three-consecutive-bins-against-two-on-the-lattice)
+marked cut alone misses positive mass at every level by (SC).
+[Sample counts](#testing-three-consecutive-bins-against-two-on-the-lattice)
+suggest that the second triple on each side contributes more. For a
+given pair, first propagate feasible extensions from each side and
+only then minimise the sum of costs. The [lattice comparison](#testing-three-consecutive-bins-against-two-on-the-lattice)
 suggests trying $H_3$ first. With $t$ fixed this needs at most
 three tests per side. The fourth can matter only towards the more
 distant strip, and only if four bins there have total spare length

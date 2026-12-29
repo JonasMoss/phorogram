@@ -1,5 +1,6 @@
 """Integer lower sums in knot-noise.md for 'Grouping paths by height barriers'
 and the score contribution in 'Two increments at a common cut'.
+Also check the arithmetic for the two shared bins in (SC).
 
 Run with Python 3, no packages. Heights and times are in hundredths.
 Every transition includes the destination cell width and has denominator D.
@@ -389,7 +390,36 @@ def crossing_mass():
     return Q(both, D**10)
 
 
+def shared_cut_checks():
+    """Check the loss margins in (SC) with rational arithmetic."""
+    d = Q('1.9')
+    lo, hi = Q('2.6189'), Q('2.619')
+    A = d**3/12
+    assert lo**2 < d**3 < hi**2 and A < Q('.572')
+    assert 2*Q('.36')**2 < Q('.25')+Q('.011')
+    cut = Q('.7')
+    assert (lo+Q('1.5'))**2 > 4*cut*(hi+Q('1.5'))+4*cut**2
+    assert 2*(hi+Q('.01')) < 5*lo
+    assert Q('.011') - 5*Q('.01')**2 > Q('.01')
+    w = Q('1.05')
+    for row in [('1.5', '.36', '.1368', '.137', '.021097'),
+                ('.01', '.7', '.065', '.066', '.028014')]:
+        delta, q, low, high, saving = map(Q, row)
+        assert 0 < delta < lo/2+q
+        assert low < (w-1)*(lo/2+delta/w) < (w-1)*(hi/2+delta/w) < high
+        assert 2*q*low-high**2-Q('.572')*(w*w-1) == saving > Q('.011')+Q('.01')
+
+    # The wider separation at the equal-bin benchmark.
+    p, delta, w = Q('2.37'), Q('.1'), Q('1.4')
+    q = p-lo/2
+    error = (5*q*q+2*q*(hi+delta))*(delta/p)**2
+    assert d*d/12+(2*(p-hi/2)**2-error)/(2*d) > Q('.886')
+    assert p-delta+delta/w > hi*w/2
+    assert (A*(1+w*w)+q*q+(p-delta+delta/w-lo*w/2)**2)/(2*d) < Q('.81')
+
+
 if __name__ == '__main__':
+    shared_cut_checks()
     score_checks()
     check_small_grid()
     large, small = masses()

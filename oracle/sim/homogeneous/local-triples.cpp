@@ -629,6 +629,9 @@ void overlaps(Batch b) {
     struct Record {
         Moment separate,cut,omit,chain[depth],levels[depth],gain,extra,skip;
         int crosses=0, shared=0, missed=0, both=0;
+        Moment added, margin;
+        int paths=0, marginPaths=0;
+        std::array<int,Levels::count> hits{}, strict{};
         void add(const Overlap& a) {
             double target=1.5/std::cbrt(6.);
             double one=a.chain.front(), all=a.chain.back();
@@ -642,6 +645,26 @@ void overlaps(Batch b) {
             shared+=a.cut<=target && target<one;
             missed+=a.omit<=target && target<all;
             both+=a.omit<=target && target<one;
+            // Level j is j/4 in V = 2d(C-b). Count each path once for
+            // the paired standard errors, even if it crosses several levels.
+            double low=2*d*(a.cut-d*d/12), high=2*d*(one-d*d/12);
+            int diff=0, inside=0;
+            for (int j=0; j<Levels::count; ++j) {
+                double v=(j+1)/4.;
+                if (low<=v && v<high) {
+                    ++hits[j];
+                    ++diff;
+                    if (low<v-.01 && v+.01<high) {
+                        ++strict[j];
+                        ++inside;
+                    }
+                }
+            }
+            require(diff==Levels::cleared(one)-Levels::cleared(a.cut));
+            added.add(diff);
+            margin.add(inside);
+            paths+=diff>0;
+            marginPaths+=inside>0;
             for (int i=0; i<depth; ++i) {
                 chain[i].add(a.chain[i]);
                 levels[i].add(Levels::cleared(a.chain[i]));
@@ -671,7 +694,14 @@ void overlaps(Batch b) {
         for (auto x:r.chain) x.print(b.n);
         for (auto x:r.levels) x.print(b.n);
         for (auto x:{r.gain,r.extra,r.skip}) x.print(b.n);
-        std::printf(",%d,%d,%d,%d\n",r.crosses,r.shared,r.missed,r.both);
+        std::printf(",%d,%d,%d,%d",r.crosses,r.shared,r.missed,r.both);
+        r.added.print(b.n);
+        r.margin.print(b.n);
+        auto covered=[](const auto& hits) {
+            return int(std::count_if(hits.begin(),hits.end(),[](int x){return x>0;}));
+        };
+        std::printf(",%d,%d,%d,%d,%d,%d\n",r.paths,r.marginPaths,r.hits[0],r.strict[0],
+                    covered(r.hits),covered(r.strict));
         std::fflush(stdout);
     }
 }
@@ -724,7 +754,8 @@ int main(int argc,char** argv) {
                         "levels1","levels2","levels3","levels4",
                         "gain","extra","skip"})
             std::printf(",%s,%s_se",name,name);
-        std::puts(",crosses,shared,missed,both");
+        std::puts(",crosses,shared,missed,both,added_levels,added_levels_se,margin_levels,margin_levels_se"
+                  ",added_paths,margin_paths,added_first,margin_first,added_thresholds,margin_thresholds");
     } else print_header();
     for (Batch b:jobs) {
         if (grid && b.m!=grid) continue;
