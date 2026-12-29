@@ -17,7 +17,7 @@ noncomputable section
 namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
-private theorem slide_exp (J : ℕ) :
+theorem slide_exp (J : ℕ) :
     2*exp (1-20*((J:ℝ)+1)) ≤ (1/8:ℝ)^(2*J+2) := by
   have h₂ : 2 ≤ exp 1 := by linarith only [add_one_le_exp 1]
   have h₈ : 8 ≤ exp 7 := by linarith only [add_one_le_exp 7]
