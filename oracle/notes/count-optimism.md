@@ -3145,8 +3145,11 @@ minimax claim over all of $\ell^2$.
   The split and scan costs are negligible (**Lean**). An empty cdf
   interval gives a legal short bin with a gain bound (**Lean**,
   [<code>Rate.empty_trial</code>](../lean/HistogramAIC/LikelihoodGapTrial.lean)).
-  Next locate enough such gaps with high probability and assemble
-  the trial at reference price $(\log n)/3$, then tackle independent
+  Every rank window of length at least $\alpha n/D_n$ contains
+  such a gap with high probability (**Lean**,
+  [<code>Pair.windows_event</code>](../lean/HistogramAIC/LikelihoodGapWindows.lean)).
+  Next bound the intervening long bins and assemble the trial
+  at reference price $(\log n)/3$, then tackle independent
   blocks and the two motions.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.

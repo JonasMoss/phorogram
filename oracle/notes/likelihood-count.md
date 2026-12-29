@@ -3733,6 +3733,26 @@ a competitor in the proof.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodGapTrial</code>.
 
+**Lean.** There are enough large gaps in rank order. Fix $\alpha>0$
+and $0<\delta<1$, and put $t=(1-\delta)x$. For sufficiently large
+$n$ and any integer $m\ge\alpha n/D_n$,
+[<code>Pair.windows_event</code>](../lean/HistogramAIC/LikelihoodGapWindows.lean)
+gives failure probability at most $n^{-4}$ for the following simultaneous
+statement. Between any two observations whose ranks differ by at least
+$m$, some consecutive pair has cdf spacing greater than $t/n$.
+On the regular event of probability one,
+[<code>Windows.trial</code>](../lean/HistogramAIC/LikelihoodGapWindows.lean)
+gives a legal singleton bin between those ranks with gain at least
+$t-\log t-3$.
+
+For $m$ independent unit exponentials the miss probability is
+$(1-e^{-t})^m\le\exp(-m e^{-t})$. The fixed-sample comparison and a
+union bound over rank endpoints give at most
+$n^2 e\sqrt n\exp(-m e^{-t})$. Since $ne^{-x}=n^{1/3}\ge D_n$
+eventually, $m e^{-t}\ge\alpha n^{2\delta/3}\ge 8\log n$ eventually.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodGapWindows</code>.
+
 It remains to construct a path meeting this reference-price target with
 high probability. Concentration of the perturbed scores requires the
 independent blocks and bounds for the two motions.

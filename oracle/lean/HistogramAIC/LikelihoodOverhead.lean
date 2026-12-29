@@ -71,7 +71,7 @@ theorem relative_zero (W : ℝ) : Tendsto (fun n => relative n W) atTop (𝓝 0)
   simpa only [relative,zero_add,mul_zero] using
     ((ht.add small_logs).const_mul (10*W)).add (scales.1.const_div_atTop (5*W))
 
-private theorem root_exp (hn : 0 < n) : (n:ℝ)*exp (-center n) = root n := by
+theorem root_exp (hn : 0 < n) : (n:ℝ)*exp (-center n) = root n := by
   have hp : 0 < (n:ℝ) := by positivity
   rw [root,rpow_def_of_pos hp,center]
   conv_lhs => lhs; rw [← exp_log hp]
