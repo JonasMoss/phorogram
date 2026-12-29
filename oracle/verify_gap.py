@@ -264,6 +264,28 @@ def check_sums(output):
             [[str(i).encode(), str(j).encode()] for i in range(2) for j in range(1, 4)]):
         raise RuntimeError("inconsistent short-cut walls")
 
+    # The disjoint additions through four use the joint lower walls
+    # at absolute times 1.5 +/- r. Check the whole shift interval.
+    for j, line in enumerate(labels[3:]):
+        h, _, *steps = map(int, line.split()[4:])
+        if h > 50 or len(steps) % 2:
+            raise RuntimeError("invalid early dip or wall profile")
+        for i in range(5):
+            left = (105, 150, 175)[j] if i <= 2 else 0
+            right = (95 if i == 0 else 85 if i <= 2 else 60, 150 if i <= 2 else 120, 175)[j]
+            for start, cap in ((140-10*i, left), (150+10*i, right)):
+                if not cap:
+                    continue
+                prev = 100+h
+                if start < prev:
+                    raise RuntimeError("missing short-cut wall")
+                for end, height in zip(steps[::2], steps[1::2]):
+                    if end <= prev or (max(start, prev) < min(start+10, end) and height < cap):
+                        raise RuntimeError("insufficient wall for earlier crossings")
+                    prev = end
+                if prev < start+10:
+                    raise RuntimeError("short-cut wall ends too soon")
+
     def short_rows(name, floors):
         lines = [s for s in output["rivals"].decode().splitlines() if s.startswith(name + " level ")]
         weights = [int(s.split()[-1]) for s in lines]
