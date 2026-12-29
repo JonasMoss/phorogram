@@ -2022,6 +2022,35 @@ population heights. Its expected training gain relative to truth
 is $-nb/k^2+O(T h)$. We show an additional expected gain of at
 least a constant times $n^{1/3}$ by moving its internal cuts.
 
+**Lean.** An [exact population grid](../lean/HistogramAIC/LikelihoodGrid.lean)
+gives a deterministic alternative to matching leading terms.
+For $f(x)=1/2+x$ the population Poisson score is maximised on
+each fixed bin by its average density. Among $k\ge1$ consecutive
+bins on $[0,1]$ the profiled score has a maximiser by compactness
+when repeated cuts are allowed. Every maximiser has widths
+$1/(3k)\le w_i\le3/k$. For $k\ge6$ its log height jumps sum
+to at least $1/3$. See <code>Mean.Grid.exists_optimal</code>,
+<code>Mean.Grid.Optimal.bounds</code> and
+<code>Mean.Grid.Optimal.total_gamma</code> in the likelihood search
+namespace.
+
+Indeed, let $a,b$ be the adjacent heights at $t$. Moving just
+this cut with heights fixed cannot increase the score. Its two
+one-sided inequalities give $f(t)(\log b-\log a)=b-a$.
+When one width is zero, the missing inequality follows from
+$\log v\le v-1$. For $a<b$, the logarithmic mean lies between
+the harmonic and arithmetic means, so
+$$
+ 2ab\le(a+b)f(t),\qquad 2f(t)\le a+b .
+$$
+Substitute $a=f(t)-w_i/2$ and $b=f(t)+w_{i+1}/2$.
+The widths are nondecreasing and width divided by height is
+nonincreasing. These inequalities also hold when $a=b$, in
+which case both widths vanish. The largest width is therefore
+at most three times the smallest. Since the widths sum to one,
+all are positive. The log jumps telescope between the first
+and last heights.
+
 **Lean.** Use Poisson scores $\ell(g)-n\int g+n$, so heights may
 be held fixed during the moves. At each deterministic cut $t$
 let $J$ be the right height minus the left height and $\gamma\ge0$
