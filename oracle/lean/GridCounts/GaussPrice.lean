@@ -69,7 +69,7 @@ theorem BestPath.count_antitone {r : ℝ} (hx : BestPath S (fee W q p) x n)
   have h' : (n : ℝ) < m := by exact_mod_cast h
   linarith only [h₁, h₂, mul_pos (sub_pos.mpr hp) (sub_pos.mpr h')]
 
-private lemma slope_ratio_lt_two (hs : |s / σ - 1| ≤ 1 / 4) :
+theorem slope_ratio_lt_two (hs : |s / σ - 1| ≤ 1 / 4) :
     s ≠ 0 ∧ (σ / s) ^ 2 < 2 := by
   have h : 3 / 4 ≤ s / σ := by linarith [(abs_le.mp hs).1]
   have h' : 0 < s / σ := by linarith

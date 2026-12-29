@@ -32,8 +32,9 @@ theorem gaussBins_nonneg (hΛ : 0 < Λ) (s p : ℝ) (z : Fin (k+1) → ℝ) :
 theorem measurable_gaussBins (hk : 0 < k) (hΛ : 0 < Λ) (s p : ℝ) :
     Measurable (gaussBins (k := k) Λ s p) := by
   obtain ⟨ha,hb,hab,hs⟩ := grid_sites hk hΛ
-  exact ((measurable_of_countable (fun n : ℕ => (n:ℝ))).comp (measurable_leastBins (F := fun z => fee (readGrid (k := k) Λ z) (fun t => s*t) p)
-    (measurable_grid_fee Λ s p) (countable_range _) ha hb hab hs)).div_const _
+  exact ((measurable_of_countable (fun n : ℕ => (n:ℝ))).comp
+    (measurable_leastBins (F := fun z => fee (readGrid (k := k) Λ z) (fun t => s*t) p)
+      (measurable_grid_fee Λ s p) (countable_range _) ha hb hab hs)).div_const _
 
 theorem gaussBins_integrable (hk : 0 < k) (hΛ : 0 < Λ) (s p : ℝ)
     (P : Measure (Fin (k+1) → ℝ)) [IsFiniteMeasure P] (j : ℕ) :
