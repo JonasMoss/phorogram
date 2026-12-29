@@ -29,7 +29,6 @@ def slideEligible (D h L : ℝ) (v : ℕ → (ℝ → ℝ) → ℤ)
   let b := slideIndex h (x (i+1))*h
   let a := v (slideIndex h (x (i+1))) (outsideTrace b (b+L) w)
   3*h ≤ x (i+1)-x i ∧ x (i+1)-x i ≤ D/4 ∧ D ≤ x (i+2)-x (i+1) ∧
-    x (i+2)-x (i+1) ≤ 4*D ∧ |edgeTurn (linePath w) (x i) (x (i+1)) (x (i+2))| ≤ D ∧
     |slideDir D a| * √L ≤ 1 ∧ edgeSlope (linePath w) (x (i+1)) (x (i+2)) ∈ slideBand D a
 
 def slideClear (h L p : ℝ) (y : ℕ → ℝ) (m : ℕ) : Prop :=

@@ -45,7 +45,7 @@ theorem slideRival.conflict (hu : 0 < u)
     have hm' := hz.1.mono.monotoneOn ht hn (show t+2 ≤ n by omega)
     linarith only [hm',ht₂,he.2.2.1,hl,hm.2,hh,hD]
   rw [ht₀,ht₁,ht₂]
-  exact ⟨he.2.1,he.2.2.1,he.2.2.2.1,he.2.2.2.2.1,he.2.2.2.2.2.2⟩
+  exact ⟨he.2.1,he.2.2.1,he.2.2.2.2⟩
 
 theorem slideKnots_assign_many (hu : 0 < u) (hx : Route (latticeSites 0 u) 0 r x j)
     (hh : 0 < h) (hD : L ≤ D) (hL : L = N*h) (A : Finset ℤ) {I : Finset ℕ}
@@ -60,7 +60,7 @@ theorem slideKnots_assign_many (hu : 0 < u) (hx : Route (latticeSites 0 u) 0 r x
     obtain ⟨z,hz,hi⟩ := mem_biUnion.mp hi
     obtain ⟨_,hi,he,hr⟩ := mem_filter.mp hi
     obtain ⟨ha,_,_,ha'⟩ := he.position hx hi hh hD
-    exact hm z hz _ ha' (slideIndex_occupied hi ha hL) he.2.2.2.2.2.1
+    exact hm z hz _ ha' (slideIndex_occupied hi ha hL) he.2.2.2.1
       (hr.conflict hu he hx hi hh hD)
   have hlt {v₁ v₂ : ℕ → (ℝ → ℝ) → ℤ} (i k : ℕ) (hi : i+2 ≤ j) (hk : k+2 ≤ j)
       (he : slideEligible D h L v₁ w x i) (hf : slideEligible D h L v₂ w x k)

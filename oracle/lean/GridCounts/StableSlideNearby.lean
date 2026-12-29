@@ -23,7 +23,7 @@ def nearbyAlt (W : ℝ → ℝ) (D b ρ H s : ℝ) (M : ℕ)
     (x : ℕ → ℝ) (j : ℕ) (y : ℕ → ℝ) (m : ℕ) :=
   (range m).filter fun i => i+2 ≤ m ∧
     b ≤ y (i+1)-y i ∧ y (i+1)-y i ≤ D/4 ∧
-    D ≤ y (i+2)-y (i+1) ∧ y (i+2)-y (i+1) ≤ 4*D ∧
+    D ≤ y (i+2)-y (i+1) ∧
     (∀ k ≤ j, x k ∉ Set.Ioo (y (i+1)-b) (y (i+1)+ρ)) ∧
     ∃ a f c d, returnPair W H s x j y m a f c d ∧ c ≤ i ∧ i+2 ≤ d ∧ d-c ≤ M
 
@@ -39,11 +39,11 @@ theorem nearbyAlt.cover {S : Set ℝ} {r D b ρ H s Z C : ℝ} {W : ℝ → ℝ}
   obtain ⟨hi,v,hv,h⟩ := mem_filter.mp h
   rcases mem_union.mp h with hu|ha
   · exact mem_union_left _ (mem_union_right _ (mem_filter.mpr ⟨hi,v,hv,mem_union_left _ hu⟩))
-  obtain ⟨ht,ht',h₁,h₂,h₃,h₄,hgap,a,f,c,d,hp,hc,hd,hm⟩ := mem_filter.mp ha
+  obtain ⟨ht,ht',h₁,h₂,h₃,hgap,a,f,c,d,hp,hc,hd,hm⟩ := mem_filter.mp ha
   rcases le_or_gt (y d-y c) Z with hz|hz
   · have hw := (hp.width_le hs hx hb hy).trans ((add_le_add_left hz _).trans hZ)
     exact mem_union_left _ (mem_union_right _ (mem_filter.mpr ⟨hi,v,hv,mem_union_right _
-      (mem_filter.mpr ⟨ht,ht',h₁,h₂,h₃,h₄,hgap,a,f,c,d,hp,hc,hd,hm,hw⟩)⟩))
+      (mem_filter.mpr ⟨ht,ht',h₁,h₂,h₃,hgap,a,f,c,d,hp,hc,hd,hm,hw⟩)⟩))
   exact mem_union_right _ (mem_filter.mpr ⟨hi,c,d,hp.2.2.1,by omega,by omega,
     hp.2.2.2.1,hm.trans hM,hz⟩)
 

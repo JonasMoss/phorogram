@@ -47,8 +47,7 @@ def slideConflict (T : Set ℝ) (r D γ b e : ℝ) (I : Finset ℝ)
   ∃ x y j m i, turnNear T 0 r γ (linePath w) x j ∧ turnNear T 0 r γ (linePath w) y m ∧
     Route (T \ Set.Ioo b e) 0 r y m ∧ i+2 ≤ j ∧ x (i+1) ∈ I ∧
     (∀ n ≤ j, n ≠ i+1 → x n ∉ Set.Ioo b e) ∧ x (i+1)-x i ≤ D/4 ∧
-    D ≤ x (i+2)-x (i+1) ∧ x (i+2)-x (i+1) ≤ 4*D ∧
-    |edgeTurn (linePath w) (x i) (x (i+1)) (x (i+2))| ≤ D ∧
+    D ≤ x (i+2)-x (i+1) ∧
     edgeSlope (linePath w) (x (i+1)) (x (i+2)) ∈ slideBand D (v (outsideTrace b e w))
 
 theorem SlidePlan.flag (h : SlidePlan T r D γ b c H z A I Q)
@@ -57,15 +56,15 @@ theorem SlidePlan.flag (h : SlidePlan T r D γ b c H z A I Q)
     (hd : ∀ a ∈ A, (z-a)*(slideDir D (v (outsideTrace b (c+H) w)) -
       slideResidual b c H (slidePiece a H w) (outsideTrace b (c+H) w))^2 ≤ 1) :
     w ∈ slideFlag T r D γ b c H z A I Q v := by
-  obtain ⟨x,y,j,m,i,hx,hy,hys,hi,hi',hout,h₁,h₂,h₃,ht,hv⟩ := he
+  obtain ⟨x,y,j,m,i,hx,hy,hys,hi,hi',hout,h₁,h₂,hv⟩ := he
   refine Set.mem_iInter₂.mpr fun a ha => ?_
   have hbc : b < c+H := by linarith only [(h.time a ha).1,(h.time a ha).2.1,h.end_lt,h.duration]
   have hout' (v) (hv : v ∈ (T \ Set.Ioo b (c+H)) ∩ Icc 0 r) : v ≤ b ∨ c+H ≤ v :=
     or_iff_not_imp_left.mpr fun hl => le_of_not_gt fun hr => hv.1.2 ⟨not_le.mp hl,hr⟩
   refine ⟨⟨?_,?_⟩,hd a ha⟩
   · obtain ⟨hl,hr,_⟩ := h.start a ha _ hi'
-    have hm := hx.slideSite h.width hf Set.sdiff_subset hy hys hi
-      (fun n hn hn' => ⟨hx.1.mem n hn,hout n hn hn'⟩) h₁ h₂ h₃ ht
+    have hm := hx.freeSlide h.width hf Set.sdiff_subset hy hys hi
+      (fun n hn hn' => ⟨hx.1.mem n hn,hout n hn hn'⟩) h₁ h₂
     refine ⟨x (i+1),hi',x i,x (i+2),_,?_,hv⟩
     simp only [slideReadHeight,slideView,zero_mul,sub_zero,slidePiece_height w hl hr]
     exact hm.trace hbc hout'

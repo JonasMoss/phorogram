@@ -45,7 +45,7 @@ private theorem slide_gentle_scale {A G t h P : ℝ} {d : ℕ} (hp : 0 < P)
     linarith only [(le_div_iff₀ (by positivity)).mp hl,hg]
   exact pow_le_one₀ (by positivity) ((div_le_iff₀ (by positivity)).mpr (by linarith))
 
-theorem stable_gentle_many {R A s q : ℝ} (hR : 1 ≤ R) (hA : 0 < A)
+theorem stable_isolated_many {R A s q : ℝ} (hR : 1 ≤ R) (hA : 0 < A)
     (hs : 0 < s) (hq : 0 < q) :
     ∃ K > (0:ℝ), ∀ᶠ d : ℕ in atTop, ∃ δ > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ),
       ∀ C > (0:ℝ), ∀ k : ℕ, 0 < k → 1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R →
@@ -60,7 +60,7 @@ theorem stable_gentle_many {R A s q : ℝ} (hR : 1 ≤ R) (hA : 0 < A)
             BestPath S (fee (linePath w) id 0) x j →
             turnNear S 0 (u*k) (δ/M*L*u) (linePath w) y m →
             BestPath T (fee (linePath w) id 0) y m →
-            ((gentleAlt (linePath w) D b ρ C (A/t^4) (s/t^2) M x j y m).card:ℝ)
+            ((isolatedAlt (linePath w) D b ρ C (A/t^4) (s/t^2) M x j y m).card:ℝ)
               ≤ K*((slideLabels C).card+1)*L*t/2^(5*d) := by
   obtain ⟨K,hK,h₁⟩ := stable_slide_return_many hR hA hs (half_pos hq)
   obtain ⟨P,hP,g,hg,h₂⟩ := stable_cell_slope hR (half_pos hq)
@@ -99,12 +99,40 @@ theorem stable_gentle_many {R A s q : ℝ} (hR : 1 ≤ R) (hA : 0 < A)
   have hM' : 1 ≤ (M:ℝ) := by exact_mod_cast hM
   have hg' : δ/M ≤ g := (div_le_self hδ.le hM').trans (min_le_left _ _)
   have hlip := hf' w (fun h => hw (Or.inl (Or.inr h))) (hy.mono (by gcongr))
-  have hsub := gentleAlt.predict hf hf₀ hx hbx hy.1 ho hlip (show 0 < s/t^2 by positivity)
+  have hsub := isolatedAlt.predict hf hf₀ hx hbx hy.1 ho hlip (show 0 < s/t^2 by positivity)
     hP hC hH hh hb (show 0 < l by unfold l; positivity) hhi hD hD₀ hD₁ (M:=M)
   refine (Nat.cast_le.mpr (card_le_card hsub)).trans ?_
   have hh' : δ ≤ 1/2^(5*d) := min_le_right _ _
   exact (le_add_of_nonneg_left (Nat.cast_nonneg _)).trans
     (he w (fun h => hw (Or.inl (Or.inl h))) M hM hx hbx (hy.mono (by gcongr)))
+
+theorem stable_gentle_many {R A s q : ℝ} (hR : 1 ≤ R) (hA : 0 < A)
+    (hs : 0 < s) (hq : 0 < q) :
+    ∃ K > (0:ℝ), ∀ᶠ d : ℕ in atTop, ∃ δ > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ),
+      ∀ C > (0:ℝ), ∀ k : ℕ, 0 < k → 1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R →
+        let L := (k:ℝ)*u
+        let S := latticeSites 0 u
+        let t := (1/u)^((1:ℝ)/5)
+        let D := (2:ℝ)^(8*d)/t^2
+        let b := 1/(2^(6*d)*t^2)
+        let ρ := (64*(1+4*A^2/s)+2)/(2^(6*d)*t^2)
+        ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ w ∉ E, ∀ M : ℕ, 0 < M →
+          ∀ ⦃x y : ℕ → ℝ⦄ ⦃j m : ℕ⦄ ⦃T : Set ℝ⦄, Route S 0 (u*k) x j →
+            BestPath S (fee (linePath w) id 0) x j →
+            turnNear S 0 (u*k) (δ/M*L*u) (linePath w) y m →
+            BestPath T (fee (linePath w) id 0) y m →
+            ((gentleAlt (linePath w) D b ρ C (A/t^4) (s/t^2) M x j y m).card:ℝ)
+              ≤ K*((slideLabels C).card+1)*L*t/2^(5*d) := by
+  obtain ⟨K,hK,h⟩ := stable_isolated_many hR hA hs hq
+  refine ⟨K,hK,?_⟩
+  filter_upwards [h] with d hd
+  obtain ⟨δ,hδ,hδ'⟩ := hd
+  refine ⟨δ,hδ,?_⟩
+  filter_upwards [hδ'] with u hu C hC k hk hl hr
+  obtain ⟨E,hE,he⟩ := hu C hC k hk hl hr
+  refine ⟨E,hE,?_⟩
+  intro w hw M hM x y j m T hx hb hy ho
+  exact (Nat.cast_le.mpr (card_le_card (filter_subset _ _))).trans (he w hw M hM hx hb hy ho)
 
 theorem stable_gentle_alt {R A s C q : ℝ} (hR : 1 ≤ R) (hA : 0 < A)
     (hs : 0 < s) (hC : 0 < C) (hq : 0 < q) :

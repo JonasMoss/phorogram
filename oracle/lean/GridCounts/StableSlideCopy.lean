@@ -1,6 +1,7 @@
 module
 public import GridCounts.StableSlideMove
 public import GridCounts.StableSlideHit
+public import GridCounts.StableSlideFreeMeas
 import Mathlib.Tactic
 
 /-! # Transporting a near tie along a whole time interval
@@ -23,7 +24,7 @@ def slideReadHeight (D a h : ℝ) (v : (ℝ → ℝ) → ℤ) (p : ℝ) (w : Sli
 
 def slideCopy (S : Set ℝ) (r D γ a h : ℝ) (v : (ℝ → ℝ) → ℤ) (I Q : Finset ℝ) : Set SlideView :=
   {w | (∃ p ∈ I, (w.2.1,slideReadHeight D a h v p w) ∈
-      slideEvent S 0 r D γ p (slideBand D (v w.2.1))) ∧
+      freeSlideEvent S 0 r D γ p (slideBand D (v w.2.1))) ∧
     ∀ q ∈ Q, slideFloor S 0 r γ w.2.1 q (slideReadHeight D a h v q w)}
 
 def slideStart (S : Set ℝ) (r D γ b c H a z : ℝ) (v : (ℝ → ℝ) → ℤ)
@@ -43,16 +44,16 @@ theorem measurableSet_slideCopy (hf : (S ∩ Icc 0 r).Finite)
   rw [slideCopy, Set.ofPred_and]
   apply MeasurableSet.inter
   · have he : {w : SlideView | ∃ p ∈ I, (w.2.1,slideReadHeight D a h v p w) ∈
-        slideEvent S 0 r D γ p (slideBand D (v w.2.1))} =
+        freeSlideEvent S 0 r D γ p (slideBand D (v w.2.1))} =
         ⋃ p ∈ I, ⋃ i : ℤ, {w : SlideView | v w.2.1 = i} ∩
           {w : SlideView | (w.2.1,slideReadHeight D a h v p w) ∈
-            slideEvent S 0 r D γ p (slideBand D i)} := by
+            freeSlideEvent S 0 r D γ p (slideBand D i)} := by
       ext w
       simp
     rw [he]
     refine MeasurableSet.biUnion I.countable_toSet fun p _ => MeasurableSet.iUnion fun i => ?_
     exact ((hv.comp (measurable_fst.comp measurable_snd)) (measurableSet_singleton i)).inter
-      ((measurableSet_slideEvent hf _ _ _ hD (measurableSet_slideBand D i)).preimage (hm p))
+      ((measurableSet_freeSlideEvent hf _ _ _ hD (measurableSet_slideBand D i)).preimage (hm p))
   have he : {w : SlideView | ∀ q ∈ Q, slideFloor S 0 r γ w.2.1 q (slideReadHeight D a h v q w)} =
       ⋂ q ∈ Q, {w : SlideView | slideFloor S 0 r γ w.2.1 q (slideReadHeight D a h v q w)} := by
     ext; simp

@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-! # Isolated rival edges of any turn size
 
 For oracle/notes/ratio-one-general.md §8, the zero-price test for (J).
-Add the rival edges to the long-run test. A missed large turn is already covered. The other turns are covered by the exterior predictor and the comparison of secants between returns.
+Add the rival edges to the long-run test. The exterior predictor and the comparison of secants between returns cover all turn sizes.
 -/
 
 open Real MeasureTheory ProbabilityTheory Filter Finset
@@ -48,7 +48,7 @@ theorem stable_long_isolated_uniform {R A s ε q : ℝ} (hR : 1 ≤ R) (hA : 0 <
             let V := isolatedAlt (linePath w) D b ρ C (A/t^4) (s/t^2) M x j y m
             ((longExceptions D (longSpan d) X x j).card:ℝ) +
               (longExceptions D (longSpan d) (Y ∪ V) y m).card ≤ ε*L*t := by
-  obtain ⟨K,hK,h₁⟩ := stable_gentle_many hR hA hs (half_pos hq)
+  obtain ⟨K,hK,h₁⟩ := stable_isolated_many hR hA hs (half_pos hq)
   refine ⟨2*K,by positivity,?_⟩
   filter_upwards [h₁,stable_long_return hR hA hs (half_pos hε) (half_pos hq)] with d h₁ h₂
   obtain ⟨g,hg,h₁⟩ := h₁
@@ -63,27 +63,21 @@ theorem stable_long_isolated_uniform {R A s ε q : ℝ} (hR : 1 ≤ R) (hA : 0 <
   obtain ⟨F,hF,hf⟩ := h₁ C hC k hk hl hr
   refine ⟨E ∪ F,(measureReal_union_le _ _).trans ((add_le_add hE hF).trans_eq (add_halves q)),?_⟩
   intro w hw M hM x y j m T hx hb hy ho X Y V
-  let U := gentleAlt (linePath w) D b ρ C (A/t^4) (s/t^2) M x j y m
   have hnear {a : ℝ} (ha : min f g ≤ a) :
       turnNear S 0 (u*k) (a/M*L*u) (linePath w) y m := hy.mono (by gcongr)
   have ha := he w (fun h => hw (Or.inl h)) M hM hx hb (hnear (min_le_left _ _))
   let K' := K*((slideLabels C).card+1)
-  have hc : (U.card:ℝ) ≤ K'*L*t/2^(5*d) :=
+  have hc : (V.card:ℝ) ≤ K'*L*t/2^(5*d) :=
     hf w (fun h => hw (Or.inr h)) M hM hx hb (hnear (min_le_right _ _)) ho
   have hp : 1 ≤ (longSpan d:ℝ) := by
     exact_mod_cast (show 0 < longSpan d by unfold longSpan; positivity)
-  have hcharge : ((longSpan d:ℝ)+1)*U.card ≤ ε/2*L*t := by
+  have hcharge : ((longSpan d:ℝ)+1)*V.card ≤ ε/2*L*t := by
     calc
       _ ≤ (2*longSpan d)*(K'*L*t/2^(5*d)) :=
         mul_le_mul (by linarith only [hp]) hc (by positivity) (by positivity)
       _ = ((longSpan d:ℝ)*(2*K*((slideLabels C).card+1))/2^(5*d))*L*t := by unfold K'; ring
       _ ≤ _ := by gcongr
-  have hcover : V ⊆ Y ∪ U := isolatedAlt.cover (by unfold b B; positivity)
-    (by unfold ρ B; positivity) (div_le_div_of_nonneg_right
-      (pow_le_pow_right₀ (by norm_num) (by omega : 6*d ≤ 8*d)) (sq_nonneg _))
-  have hsub : Y ∪ V ⊆ Y ∪ U := union_subset subset_union_left hcover
-  have hy' := (Nat.cast_le (α := ℝ)).mpr ((card_le_card
-    (longExceptions_mono hsub D (longSpan d) y m)).trans (longExceptions_union D (longSpan d) Y U y m))
+  have hy' := (Nat.cast_le (α := ℝ)).mpr (longExceptions_union D (longSpan d) Y V y m)
   push_cast at hy'
   linarith only [hy',ha,hcharge]
 

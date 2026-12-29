@@ -19,7 +19,7 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 
-theorem gentleAlt.predict {S T : Set ℝ} {r D b ρ h L C H s P : ℝ}
+theorem isolatedAlt.predict {S T : Set ℝ} {r D b ρ h L C H s P : ℝ}
     {M j m : ℕ} {w : Path × Path} {x y : ℕ → ℝ}
     (hf : (S ∩ Icc 0 r).Finite) (hu : uniqueFirst S (fee (linePath w) id 0))
     (hx : Route S 0 r x j) (hb : BestPath S (fee (linePath w) id 0) x j)
@@ -29,13 +29,12 @@ theorem gentleAlt.predict {S T : Set ℝ} {r D b ρ h L C H s P : ℝ}
     (hh : 0 < h) (h₁ : 3*h ≤ b) (h₂ : 0 < L) (h₃ : L ≤ ρ) (h₄ : L ≤ D)
     (hd : D ≤ 1) (hd' : D ≤ (1/(P+1))^2) :
     let v (k : ℕ) := slidePredict S r D (k*h) (k*h+L)
-    gentleAlt (linePath w) D b ρ C H s M x j y m ⊆
+    isolatedAlt (linePath w) D b ρ C H s M x j y m ⊆
       (slideLabels C).biUnion fun a => slideAlt D h L (fun i W => v i W + a) w H s M x j y m := by
   intro v i hi
   have hD := h₂.trans_le h₄
-  obtain ⟨hi,ht⟩ := mem_filter.mp hi
   obtain ⟨k,hk,hl,hr⟩ := isolatedAlt.bracket (by linarith only [hh,h₁]) (h₂.trans_le h₃) hx hy hi
-  obtain ⟨hi,him,ha,ha',hw,hw',hgap,a,f,c,d,hpair,hc,hdm,hM,hspan⟩ := mem_filter.mp hi
+  obtain ⟨hi,him,ha,ha',hw,hgap,a,f,c,d,hpair,hc,hdm,hM,hspan⟩ := mem_filter.mp hi
   let p := y (i+1)
   let z := slideIndex h p*h
   let σ := edgeSlope (linePath w) p (y (i+2))
@@ -58,7 +57,7 @@ theorem gentleAlt.predict {S T : Set ℝ} {r D b ρ h L C H s P : ℝ}
       (hlip _ him _ (by omega))
   refine mem_biUnion.mpr ⟨_,mem_slideLabels hD hsec,mem_filter.mpr
     ⟨hi,him,?_,?_,a,f,c,d,hpair,hc,hdm,hM⟩⟩
-  · refine ⟨h₁.trans ha,ha',hw,hw',ht,?_⟩
+  · refine ⟨h₁.trans ha,ha',hw,?_⟩
     let e := v (slideIndex h p) (outsideTrace z (z+L) w) + (⌊8*σ/D⌋ - ⌊8*τ/D⌋)
     change |slideDir D e| * √L ≤ 1 ∧ σ ∈ slideBand D e
     have he : e = ⌊8*σ/D⌋ := by unfold e; rw [hdir]; abel
@@ -66,5 +65,21 @@ theorem gentleAlt.predict {S T : Set ℝ} {r D b ρ h L C H s P : ℝ}
     exact ⟨slideDir_small hD h₄ hp hσ hd hd',slideBand_cover hD σ⟩
   intro n hn hmem
   exact hgap n hn ⟨by linarith only [h₁,hmem.1],by linarith only [h₃,hmem.2]⟩
+
+theorem gentleAlt.predict {S T : Set ℝ} {r D b ρ h L C H s P : ℝ}
+    {M j m : ℕ} {w : Path × Path} {x y : ℕ → ℝ}
+    (hf : (S ∩ Icc 0 r).Finite) (hu : uniqueFirst S (fee (linePath w) id 0))
+    (hx : Route S 0 r x j) (hb : BestPath S (fee (linePath w) id 0) x j)
+    (hy : Route S 0 r y m) (ho : BestPath T (fee (linePath w) id 0) y m)
+    (hlip : ∀ i ≤ m, ∀ k ≤ m, |linePath w (y i)-linePath w (y k)| ≤ P*|y i-y k|)
+    (hs : 0 < s) (hp : 0 < P) (hC : 0 < C) (hH : H ≤ D^2)
+    (hh : 0 < h) (h₁ : 3*h ≤ b) (h₂ : 0 < L) (h₃ : L ≤ ρ) (h₄ : L ≤ D)
+    (hd : D ≤ 1) (hd' : D ≤ (1/(P+1))^2) :
+    let v (k : ℕ) := slidePredict S r D (k*h) (k*h+L)
+    gentleAlt (linePath w) D b ρ C H s M x j y m ⊆
+      (slideLabels C).biUnion fun a => slideAlt D h L (fun i W => v i W + a) w H s M x j y m := by
+  intro v i hi
+  exact isolatedAlt.predict hf hu hx hb hy ho hlip hs hp hC hH hh h₁ h₂ h₃ h₄ hd hd'
+    (mem_filter.mp hi).1
 
 end OracleCount.GridCone
