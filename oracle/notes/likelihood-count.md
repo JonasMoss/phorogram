@@ -3855,8 +3855,30 @@ bounds the iid mean triple count by $16384d/L^q$ for
 $P\ge C+5D+11+q$ under the deterministic scale conditions.
 At $q=8$, [<code>Short.Scale.edge_tail</code>](../lean/HistogramAIC/LikelihoodEdgeTest.lean)
 bounds the probability of at least $d/L^4$ triples by $16384/L^4$.
-The width test and competitor comparison remain open.
 Build with <code>lake build HistogramAIC.LikelihoodEdgeTest</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.Scale.width_test</code>](../lean/HistogramAIC/LikelihoodWidthTest.lean)
+checks the width margin $4/(nL^P)$ around $1/n$ for every ordered
+observation pair strictly inside the cell, outside a set counted by
+<code>Short.widthCount</code>. The witness lies in the cell and
+satisfies the regularity, scan, excess and mass conditions above.
+For the witness itself, localise its right endpoint to a strip
+centred at its left endpoint plus $1/n$. For any other pair choose
+one endpoint outside the two witness labels. Given the other labels,
+this endpoint lies in one of two strips shifted by $\pm1/n$ if the
+test fails. [<code>Short.others_bound</code>](../lean/HistogramAIC/LikelihoodWidthTest.lean)
+sums over the remaining endpoint, allowing it to coincide with
+either witness label. The two coincidences contribute $2$ to the
+factor $8L^E+2$.
+
+[<code>Short.Scale.width_bound</code>](../lean/HistogramAIC/LikelihoodWidthTest.lean)
+bounds the iid mean number of exceptional witnesses by $20736d/L^q$
+for $P\ge C+E+6D+13+q$ under the deterministic scale conditions.
+At $q=8$, [<code>Short.Scale.width_tail</code>](../lean/HistogramAIC/LikelihoodWidthTest.lean)
+bounds the probability of at least $d/L^4$ by $20736/L^4$.
+The competitor comparison remains open.
+Build with <code>lake build HistogramAIC.LikelihoodWidthTest</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)

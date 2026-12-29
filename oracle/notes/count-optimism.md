@@ -3241,7 +3241,9 @@ minimax claim over all of $\ell^2$.
   bounds the boundary exceptions for the witness endpoints (**Lean**).
   [<code>Short.Scale.edge_tail</code>](../lean/HistogramAIC/LikelihoodEdgeTest.lean)
   covers the edge test for all cell points (**Lean**).
-  Next bound the width and competitor exceptions to
+  [<code>Short.Scale.width_tail</code>](../lean/HistogramAIC/LikelihoodWidthTest.lean)
+  covers widths near $1/n$ for every pair in the cell (**Lean**).
+  Next bound the competitor exceptions to
   <code>Rule.Initial</code>. Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for

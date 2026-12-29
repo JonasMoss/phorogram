@@ -64,6 +64,7 @@ public import HistogramAIC.LikelihoodCellSchedule
 public import HistogramAIC.LikelihoodInsertion
 public import HistogramAIC.LikelihoodCollar
 public import HistogramAIC.LikelihoodEdgeTest
+public import HistogramAIC.LikelihoodWidthTest
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable
