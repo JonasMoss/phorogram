@@ -40,6 +40,17 @@ theorem visit_mean {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   simp only [mul_one,one_pow,integral_const,probReal_univ,one_smul] at h
   exact ⟨hv'.integrable (by norm_num),le_of_sq_le_sq (h.trans hm) hQ⟩
 
+theorem visit_gap_union {n p j : ℕ} {T G a D β₀ : ℝ} {L U : Fin p → ℝ}
+    {x : ℕ → ℝ} {K : Set ℝ} {z : Fin n → ℝ} (hg : 0 < G)
+    (hx : K ⊆ x '' Iic j) (hcov : K ⊆ ⋃ i, Icc (L i) (U i))
+    (hfit : ∀ i, VisitFit z T G a (L i) (U i) D β₀ x j) :
+    (K.ncard:ℝ) ≤ ∑ i, visitMax n T G a (L i) (U i) D β₀ z := by
+  have hs := ncard_le_ncard (subset_inter hx hcov) (((finite_Iic j).image x).inter_of_left _)
+  rw [inter_iUnion] at hs
+  refine (Nat.cast_le.mpr (hs.trans (ncard_iUnion_le_of_fintype _))).trans ?_
+  rw [Nat.cast_sum]
+  exact Finset.sum_le_sum fun i _ => (hfit i).le_visitMax hg
+
 theorem sample_gap_count {f : ℝ → ℝ} [IsProbabilityMeasure (densLaw f)]
     {T G : ℕ → ℝ} {D β₀ : ℝ}
     (hf : ContDiffOn ℝ 1 f (Icc 0 1)) (hp : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x)
@@ -70,11 +81,6 @@ theorem sample_gap_count {f : ℝ → ℝ} [IsProbabilityMeasure (densLaw f)]
     integrable_finsetSum _ (fun i _ => (hmean i).1),?_,?_⟩
   · rw [integral_finsetSum _ (fun i _ => (hmean i).1),Finset.sum_mul]
     exact Finset.sum_le_sum fun i _ => (hmean i).2
-  intro z x j K hx hcov hfit
-  have hs := ncard_le_ncard (subset_inter hx hcov) (((finite_Iic j).image x).inter_of_left _)
-  rw [inter_iUnion] at hs
-  refine (Nat.cast_le.mpr (hs.trans (ncard_iUnion_le_of_fintype _))).trans ?_
-  rw [Nat.cast_sum]
-  exact Finset.sum_le_sum fun i _ => (hfit i).le_visitMax hg
+  exact fun _ _ _ _ hx hcov hfit => visit_gap_union hg hx hcov hfit
 
 end OracleCount.GridCone
