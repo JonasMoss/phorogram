@@ -78,6 +78,23 @@ open OracleCount.GridCone
 #check stripKnown.moment
 #print crowdedBins
 #check stable_many
+#print BlockSpec
+#print BlockSpec.level
+#check BlockSpec.shift_prob
+#check BlockSpec.mass_recurrence
+#check stable_levels
+#print boundedStarts
+#check stable_bounded
+#check Route.bounded_of_endpoints
+#check Route.bounded_of_slope
+#print boundedControl
+#check stable_bounded_both
+#print escapeKnots
+#print escapeControl
+#check stable_escape
+#print escapeGap
+#print StableEscape
+#check noJump_iff_stableEscape
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -511,3 +528,61 @@ open OracleCount.GridCone
 #print axioms stripMany_cutoff
 #print axioms crowdedBins_le
 #print axioms stable_many
+
+-- Blocks and their contact counts
+#print axioms Route.blockShort_le
+#print axioms block_stride_le
+#print axioms block_overlap_le
+#print axioms BlockSpec.points_mem
+#print axioms BlockSpec.clear.hole
+#print axioms BlockSpec.level_le
+#print axioms BlockSpec.level_zero_le
+#print axioms BlockSpec.wide_le
+#print axioms BlockSpec.bounded_le
+#print axioms BestPath.knot_distance
+#print axioms BestPath.chord_distance
+#print axioms Route.bounded_of_endpoints
+#print axioms Route.bounded_of_slope
+
+-- Changing the height of a contact
+#print axioms uniqueFirst.route_eq
+#print axioms measurableSet_optimal_route
+#print axioms BlockSpec.sites_congr
+#print axioms BlockSpec.witness_congr
+#print axioms BlockSpec.witness_measurable
+#print axioms BlockSpec.measurableSet_event
+#print axioms BlockSpec.shift_points
+#print axioms BlockSpec.witness.near
+#print axioms BlockSpec.witness.step
+#print axioms BlockSpec.contact_ae
+#print axioms BlockSpec.shift_prob
+
+-- Contact recurrence and its uniform limit
+#print axioms block_scale
+#print axioms BlockSpec.sites_subset_active
+#print axioms BlockSpec.active_eq
+#print axioms BlockSpec.mass_zero
+#print axioms BlockSpec.mass_integral
+#print axioms BlockSpec.mass_wide_le
+#print axioms BlockSpec.levels_tail
+#print axioms BlockSpec.mass_step
+#print axioms BlockSpec.mass_recurrence
+#print axioms stable_levels
+#print axioms stable_bounded
+
+-- Runs on the rival path
+#print axioms Route.nearKnot_le
+#print axioms many_thin_le
+#print axioms boundedStarts.antitone
+#print axioms Route.reverse_bounded
+#print axioms Route.reverse_bounded_le
+#print axioms stable_bounded_both
+
+-- Repeated excursions
+#print axioms escapeKnots_count
+#print axioms stable_escape
+#print axioms escapeControl.near
+#print axioms escapeControl.escape
+#print axioms StableEscape.stableWindow
+#print axioms NoJump.stableEscape
+#print axioms noJump_iff_stableEscape
