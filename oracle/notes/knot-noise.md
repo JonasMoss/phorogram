@@ -47,7 +47,8 @@ For [two neighbouring triples](#sharing-two-bins-between-neighbouring-triples),
 agreement on both bins can reverse the decision at each of the
 32 loss levels, even when the nearest cut already agrees.
 There is an [explicit probability bound](#an-explicit-crossing-at-the-first-level)
-for the first level.
+for the first level. [Adding a second triple](#the-second-triple-can-change-all-32-decisions-at-once)
+on each side can reverse all 32 decisions on the same path.
 After the three-bin tests, the [remaining two-bin challengers](#where-the-two-bin-test-can-still-win)
 use disjoint parts of the middle bins. Testing [overlapping triples](#overlapping-triples-in-narrow-strips)
 there rules out even a freely translated unit lattice on most paths.
@@ -1875,6 +1876,122 @@ $(1-x/n)^n$ and $(1+x/n)^{-n}$ with $n=2^{22}$ and outward
 rounding. The lower sum for $\epsilon M^2$ exceeds the stated
 bound. This gives no estimate of how much probability the walls
 discard.
+
+#### The second triple can change all 32 decisions at once
+
+**Theorem (Paper).** In the [continuous radius-six window](#sharing-two-bins-between-neighbouring-triples)
+at $d=1.9$ and zero price, write $H_2^{(2)}$ for the minimum
+with up to two triples tested on each side, using only two-bin
+challengers. With $V(M)=2d(M-d^2/12)$,
+$$
+ \Pr\{V(H_1)<0.24,\ V(H_2^{(2)})>8.14\}
+ > \exp(-4\cdot10^{14}). \tag{D2}
+$$
+Thus the maximum possible gain $N(H_2)-N(H_1)=32$ has positive
+probability. On these same paths $H_1<r_*<Q_2$, since
+$H_2^{(2)}\le Q_2$ as well as $H_2^{(2)}\le H_2$.
+This probability bound comes from a very narrow uniform tube.
+It says little about the frequency of smaller gains. This proof
+has had no independent AI review. No human has read this.
+
+**A change of slope just before two.** In floor units put
+$T=d^{3/2}$, $A=T^2/12$ and $Y(r)=B(r)+Tr^2/2$ for two-sided
+standard Brownian motion $B$. Suppose that throughout $[-6,6]$
+$$
+ |Y(r)-F(r)|<\epsilon=2\cdot10^{-7},\qquad
+ F(r)=|r|-\tfrac14(|r|-c)_+,\quad c=1.98 .
+$$
+The nearest triples can use unit widths. When the next triples
+are tested, a split at distance $c$ can fit the two outward slopes.
+Both bins at the mark will have to reach almost that far.
+
+On $F$, maximising the sum of squared increments divided by widths
+is equivalent to minimising the integrated squared error of the bin
+averages of $F'$. Mixing slopes differing by $s$ over lengths $u,w$
+costs $s^2uw/(u+w)$. An error on part of a bin is a lower bound
+if we fit that part by its own best constant. Going from $F$ to $Y$
+changes each chord score by at most $4\epsilon+4\epsilon^2$ since
+the old slopes have magnitude at most one and widths are at least
+one. A three-bin versus two-bin score difference changes by less
+than $\eta=5\cdot10^{-6}$.
+
+**One triple on either side.** Mark zero on the integer lattice from
+$-4$ to $4$. Each three-bin test is rigid. On $[-1,2]$ a two-bin
+split ranges over $[0,1]$, where its score on $F$ is convex as a
+sum of squares of affine functions divided by positive affine
+functions. The splits at zero and one lose by $(2-c)^2/32$ and
+$2$ respectively, by merging two unit bins. Both losses exceed
+$\eta$. Reflect for the other triple. On $Y$ this list still passes
+and has $V\le 2(T/2-1+2\epsilon)^2<0.24$.
+
+**Two triples on either side.** Take any passing list for
+$H_2^{(2)}$. Reflect to put its mark at $t\ge0$. Label the cuts
+$$
+ -z,\ -x,\ t,\ k,\ b' .
+$$
+We have $t\le1$, $x\ge t$, $x+t\ge1$, $z\le4$ and $k\le2+t$.
+The first left triple can split at zero. This costs at most
+$[(z-c)_++(k-c)_+]/16$ on $F$ by fitting slopes $-1,1$.
+The old mixed bin alone costs at least $2t$ by retaining just
+$[-\min(x,c),t]$. Hence with $h=(z-c)_+$,
+$$
+ 31t\le h+0.02+16\eta .
+$$
+Since $h\le2.02$, we have $t<0.07$. Also $h\ge0.015$.
+Otherwise $t<0.002$ and $z\ge2-t$ would give $h>0.018$.
+Thus $t<0.08h$.
+
+We claim $k,x\ge1.96$. If $k<1.96$ then $b'<3.96$ so the list
+has another bin on the right. Its end is at least $3+t$. On
+this second right triple splitting at $c$ is feasible and fits
+$F'$ exactly. The old bin $[k,b']$ alone costs at least
+$(c-k)(b'-c)/32\ge0.02^2/32>\eta$, a contradiction.
+
+If $x<1.96$, then $z<3.96$ and again there is another bin.
+Its outer end has distance at least $z+1>c+1$ from zero.
+The second left triple can split at $-c$. The old bin $[-z,-x]$
+costs at least $(c-x)h/32$. Enlarging the mixed bin from $[-x,t]$
+to $[-c,t]$ increases its error by only
+$$
+ \frac{4t^2(c-x)}{(x+t)(c+t)}\le 2.1t^2(c-x).
+$$
+The net gain exceeds
+$(c-x)h(1/32-2.1\cdot0.07\cdot0.08)>\eta$.
+This proves the claim, including lists that stop in a strip
+before a second triple can be tested.
+
+**Loss of the two long bins.** They cover $[-1,1]$ with normalised
+weights $(1+t)/2,(1-t)/2$. Their weighted mean width is at least
+$1.96+t^2$. Orient both chords outwards from $t$. The signal slopes
+are $T(x-t)/2$ and $T(k+t)/2$. The corresponding slopes of $F$
+are at most $1-2t/(x+t)\le1-t$ and $1$. Hence the weighted mean
+of signal slope minus data slope on $Y$ is at least
+$$
+ T(1.96-t^2)/2-1+(1+t)t/2-2\epsilon
+ \ge 1.309\cdot1.96-1-2\epsilon .
+$$
+Use $t<0.07$ and $2.618<T<2.619$. By Jensen on widths and on
+noise slopes, every such list has
+$$
+ V\ge 2\{0.571(1.96^2-1)+(1.309\cdot1.96-1-2\epsilon)^2\}>8.14 .
+$$
+
+**Tube probability.** The shift $F(r)-Tr^2/2$ vanishes at zero
+and has half the squared Cameron–Martin norm at most
+$6(1+6T)^2<1800$. By symmetry of the centred tube, averaging
+the two opposite shift densities costs at most this in the
+negative log probability, since $\cosh u\ge1$. On either side
+the centred survival probability to time six is
+$$
+ \frac4\pi\sum_{j\ge0}\frac{(-1)^j}{2j+1}
+ e^{-(2j+1)^2L},\qquad L=\frac{6\pi^2}{8\epsilon^2},
+$$
+by integrating the killed heat kernel on $(-\epsilon,\epsilon)$
+from its midpoint. The first two terms give more than $e^{-L}$.
+Independence of the halves and $1800+2L<4\cdot10^{14}$ give (D2).
+
+The [rational checker](../sim/homogeneous/check-local-sharing.py)
+also checks the elementary inequalities in this proof.
 
 ### Testing three consecutive bins against two on the lattice
 
@@ -4013,12 +4130,15 @@ $(a,i,\tau,k)$. Its middle bin contains zero and the test above
 applies to exactly this triple. For $\tau<0$ use the right triple
 of the other list. Thus, writing $N(M)$ for the count at $M$,
 $$
- E N=E N(Q_{23})\ \ge\ E N(H_1)\ >\ E N(D_{\rm cut})\ \ge\ 0.189344095 .
+ E N=E N(Q_{23})\ \ge\ E N(H_2)\ >\ E N(H_1)\ >\ E N(D_{\rm cut})\ \ge\ 0.189344095 .
 $$
-The strict step gains more than $8\cdot10^{-47}$ by the
+The step from $D_{\rm cut}$ to $H_1$ gains more than $8\cdot10^{-47}$ by the
 [explicit crossing at the first level](#an-explicit-crossing-at-the-first-level).
 Those paths have $V(D_{\rm cut})<0.24$ so they are outside the
-first-level contributions just counted.
+first-level contributions just counted. The next step gains at
+least $32$ times the probability in [(D2)](#the-second-triple-can-change-all-32-decisions-at-once).
+That event has $V(H_1)<0.24$ so none of its levels was counted
+earlier. These two strict gains do not affect the displayed decimals.
 Different levels may count the same path. The numerical additions
 to the lower sums do not bound the probability differences between minima.
 
@@ -6062,8 +6182,12 @@ marked cut alone misses positive mass at every level by (SC).
 The [first-level event](#an-explicit-crossing-at-the-first-level)
 gives a very small explicit contribution.
 [Sample counts](#testing-three-consecutive-bins-against-two-on-the-lattice)
-suggest that the second triple on each side contributes more. For a
-given pair, first propagate feasible extensions from each side and
+suggest that the second triple on each side contributes more.
+[The simultaneous crossing](#the-second-triple-can-change-all-32-decisions-at-once)
+proves this step can add every level, but the tube gives negligible
+mass. Bound the probability of changing just one level by allowing
+the outer change of slope to move and dropping the uniform tube.
+For a given pair, first propagate feasible extensions from each side and
 only then minimise the sum of costs. The [lattice comparison](#testing-three-consecutive-bins-against-two-on-the-lattice)
 suggests trying $H_3$ first. With $t$ fixed this needs at most
 three tests per side. The fourth can matter only towards the more
@@ -6098,7 +6222,7 @@ rules out relying on large peaks alone.
 settle only this width and price. For the global claim, cover the
 [remaining parameters](homogeneous-gap.md#where-to-resume), for example
 by the [finite test on boxes](#a-finite-test-with-a-converse).
-The shared-cut proof, the 32-level implication and the combined
+The shared-cut and second-triple proofs, the 32-level implication and the combined
 numerical bounds still need independent review. No human has read this.
 
 ## Risk from the width and price derivatives

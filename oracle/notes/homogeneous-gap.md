@@ -2831,7 +2831,8 @@ For [neighbouring triples](knot-noise.md#sharing-two-bins-between-neighbouring-t
 sharing both bins reverses the decision on a set of positive
 probability at each of the 32 levels, even with agreement on the
 cut nearest zero. The [first-level probability bound](knot-noise.md#an-explicit-crossing-at-the-first-level)
-is very small. The [bridge test](knot-noise.md#where-the-two-bin-test-can-still-win) uses these
+is very small. The [second triple on each side](knot-noise.md#the-second-triple-can-change-all-32-decisions-at-once)
+can change all 32 levels on one path. The [bridge test](knot-noise.md#where-the-two-bin-test-can-still-win) uses these
 heights and [excludes almost rigid lists](knot-noise.md#overlapping-triples-in-narrow-strips)
 on a positive fraction of paths. At very low central loss, the
 [single-cut moves](knot-noise.md#which-very-cheap-lists-pass-both-tests)

@@ -1,4 +1,4 @@
-"""First-level bounds for 'Sharing two bins between neighbouring triples'
+"""Bounds for 'Sharing two bins between neighbouring triples'
 and 'Two increments at a common cut'.
 
 Check the geometry at both signs of the mark, then integrate one Brownian
@@ -176,6 +176,37 @@ def derivative():
     return sum(weights)
 
 
+def second_triple():
+    """Arithmetic of (D2), including a possible stop at either strip."""
+    eps, eta = Q(2, 10**7), Q(5, 10**6)
+    c, reach = Q('1.98'), Q('1.96')
+    lo, hi, T2 = Q('2.618'), Q('2.619'), Q('1.9')**3
+    assert lo**2 < T2 < hi**2 and T2/12 > Q('.571')
+    assert 5*(4*eps+4*eps**2) < eta < (2-c)**2/32
+    assert 2*(hi/2-1+2*eps)**2 < Q('.24')
+
+    # The nearest triple bounds t from above. Since h >= 2-t-c,
+    # the small-h case contradicts its own improved bound on t.
+    def mark(h):
+        return (h+2-c+16*eta)/31
+
+    small = Q('.015')
+    assert mark(4-c) < Q('.07')
+    assert mark(small) < Q('.002') < 2-c-small
+    assert mark(small) < Q('.08')*small and Q(1, 31) < Q('.08')
+    assert reach+2 < 4 and 3-c > 1
+    assert (c-reach)*(2-c)/32 > eta
+    assert 4/c < Q('2.1')
+    assert (c-reach)*small*(Q(1, 32)-Q('2.1')*Q('.07')*Q('.08')) > eta
+
+    # Two long bins. The linear term in t dominates the negative square.
+    assert (hi-1)*Q('.07') < 1
+    noise = lo*reach/2-1-2*eps
+    assert noise > 0 and 2*(Q('.571')*(reach**2-1)+noise**2) > Q('8.14')
+    assert 6*(1+6*hi)**2 < 1800
+    assert 1800+12*(Q(22, 7)**2)/(8*eps**2) < 4*10**14
+
+
 def falling_geometry():
     """Rule out a cheap central bin, putting its longer side on the left."""
     A, v = Q('1.9')**3/12, Q(1, 4)
@@ -269,6 +300,7 @@ def falling_mass():
 
 if __name__ == '__main__':
     geometry()
+    second_triple()
     side = derivative()
     assert side**2 * 10**47 > 8*1000*S*S
     print('First-level shared-bin crossings, lower bound in units of 1e-47:',
