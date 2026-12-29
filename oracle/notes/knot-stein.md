@@ -795,92 +795,6 @@ and the degree 40 Taylor lower bound on the positive exponential
 in the denominator. Thus $E(U_J-U_{J_0})<0.04801$ and $2\sigma<1.5$,
 proving the claim.
 
-### A sign change on regular meshes with step tending to zero
-
-**Proposition (Paper).** Let the minimum number of mesh steps per
-bin be $k\ge2$, with $3k+1$ steps in total. At price zero and
-unit linear slope let every feasible partition compete. For step
-lengths $h=h_k$ satisfying $kh^{3/2}\to c\in(0,\infty]$,
-$$
- k E(N-m)\ \longrightarrow\ -\frac1{2\pi}+\frac3{2\sqrt\pi\,c}.
-$$
-In particular, taking $h=(c/k)^{2/3}$ with fixed $c>0$
-gives positive excess noise for all large $k$ if $c<3\sqrt\pi$
-and negative excess for all large $k$ if $c>3\sqrt\pi$.
-The mesh step tends to zero in both cases. The floor $kh$ tends
-to infinity, and the excess itself tends to zero. The fixed-floor
-question remains open. An independent AI agent checked this proof.
-No human has read this.
-
-**Proof.** The only three-bin possibilities are
-$A=(k,2k+1)$, $B=(k+1,2k+1)$ and $C=(k,2k)$.
-Fewer bins have no effect on the stated limit. Indeed in units
-of the mesh the signal $f=(1/2,3/2,\ldots,3k+1/2)$ has bias sum
-$[2k^3+(k+1)^3]/12$ on any of the three partitions and at least
-$(3k+1)^3/48$ on a smaller count. These differ by a positive
-constant times $k^3$ for large $k$, and $\|f\|=O(k^{3/2})$.
-In the data $h^{3/2}f+Z$, noise cannot overcome this score gap
-when all projected noise norms are below
-$\varepsilon(kh)^{3/2}$ for small enough fixed $\varepsilon>0$.
-There are $O(k)$ projections, each of rank at most three.
-A Gaussian tail bound gives exception probability
-$O(k\exp(-b(kh)^3))$ for some $b>0$, exponentially small
-since $(kh)^3=k(k h^{3/2})^2$. Use Cauchy–Schwarz with
-$2\|Z\|^2+6$ to discard the exceptions.
-
-Use the preceding construction of $D,F,p,q,X,W,Y,V$,
-replacing $\sqrt5$ in the normalisations by
-$\sqrt{r_0}=\|p\|=\|q\|$. The resulting parameters are
-$$
- r_0=k(2k+1)/2,\quad \sigma=\sqrt{2k+1}/(k+1),\quad
- a=h^{3/2}\sqrt{r_0}/\sigma=(k+1)\sqrt{k/2}\,h^{3/2}.
-$$
-Indeed $p$ has $k$ entries $1/2$, then $-k$, then $k$ entries
-$1/2$ and $k$ zeros. The entries of $Dp$ on the first and second
-runs of halves are $\mp(2k+1)/(2k+2)$ respectively and zero
-elsewhere. Again $q,Fq$ are the negatives of the
-reversals of $p,Dp$ respectively. Therefore
-$$
- r=E XY=(3k+1)/(4r_0),\qquad
- E XV=E YW=1/(2k\sigma),\qquad E WV=-(k-1)/(2k).
-$$
-With $J,J_0,U$ as above the same normal integral gives
-$$
- 2\sigma E U_{J_0}
- =-\frac1{2\pi k}\sqrt{\frac{1+r}{1-r}} .
-$$
-
-It remains to compute $a E(U_J-U_{J_0})$. Sign reversals have
-vanishing effect by the Gaussian bound above since $a\to\infty$.
-Thus the answer differs by $o(1)$ from
-$$
- 2a E[R\,1_{0<D_0<S,\ R\ge aD_0}],
- \qquad R=YV-XW,\quad S=X+Y,\quad D_0=X-Y .
-$$
-Indeed restricting the last integral to no sign reversals costs
-$o(1)$ too, by the same Cauchy–Schwarz bound.
-Set $S=s,D_0=u/a$ in this integral. The independent normal
-densities converge at these arguments to $p_2(s),p_2(0)$ where
-$p_2$ is the normal density of variance two.
-For $s,u>0$ the conditional law of $R$ tends to that of
-$R_s\sim N(0,3s^2/4)$. This follows from
-$2R=S(V-W)-D_0(V+W)$, since the correlations of $V,W$ with $X,Y$ tend to
-zero and $E WV\to-1/2$.
-
-For domination, on $0<u/a<s$ the conditional third absolute
-moment of $R$ is at most $C(1+s^6)$ by bounded normal regression
-coefficients and conditional variances. The first moment
-restricted to $R\ge u$ is thus at most
-$C'(1+s^6)/(1+u^2)$ by separating $u\le1$ and $u>1$.
-The two densities contribute at most a constant times
-$e^{-s^2/6}$. Hence the limit after substitution is
-$$
- 2p_2(0)\int_0^\infty p_2(s) E[(R_s)_+^2]\,ds
- =\frac3{8\sqrt\pi},
-$$
-using $\int_0^\infty R_s 1_{R_s\ge u}\,du=(R_s)_+^2$.
-Since $2k\sigma/a\to4/c$, this proves the formula.
-
 ## Noise on a deterministic interval just above a multiple of a large floor
 
 **Theorem (Paper).** In the continuum unit-slope experiment fix
@@ -891,7 +805,7 @@ $\log(1/w)=o(t^2)$ and $tw^{3/2}\to c\in[0,\infty)$. Then
 $$
  E(N-m)=A_k(c)w+B_k(c)\sqrt w/t+o(w+\sqrt w/t). \tag{OM}
 $$
-Here $B_k(c)\ge0$, and $B_k(0)>0$ for $k\ge2$. To give the
+Here $B_k(c)\ge0$, and $B_k(c)>0$ for $k\ge2$. To give the
 coefficients, let $V_1,\ldots,V_k$ be independent standard
 Brownian motions. On the simplex
 $0=u_0\le u_1\le\cdots\le u_k\le u_{k+1}=1$ put
@@ -1144,37 +1058,41 @@ of the cores. Substitution and $E[V_i(1)V_{i+1}(1)]=0$
 give $2A-k+1=A_k(c)$.
 
 The covariance $\Lambda$ of $Z$ is positive definite, and the
-scale Hessian is positive semidefinite by convexity. To show
-strictness at $c=0$ it suffices to vary the first scale alone.
-Suppose $k\ge2$. Give $W_1$ two triangular peaks of heights
-$1,2$ at times $0.1,0.5$ and $W_2$ peaks of heights $2,1$ at
-$0.3,0.7$. Give all remaining rows single peaks of height one,
-ordered in $(0.8,1)$. Take all supports disjoint and the
-templates zero elsewhere. On a sufficiently small uniform
-ball about these templates and for small scale changes $\pm z$,
-the first two rows choose either both early peaks or both late
-peaks. Indeed the inverted choice is forbidden, while mixing
-the other way or missing a peak gives at most two on the
-templates, against three from each matched pair. Each chosen
-peak is the maximum on its support.
+scale Hessian is positive semidefinite by convexity. For $k\ge2$
+strictness holds for every continuous $H=H_c$, by varying the
+first scale alone.
 
-Write $a$ for the late minus early peak in row one and $b$ for
-the early minus late peak in row two, both within $0.05$ of one.
-If $|a-b|<z/4$ the second difference is at least $z/2$ by
-comparing the two affine options, whose slopes differ by $a$.
-This event inside the ball has probability at least a constant
-times $z$. Indeed start on the concentric ball of one sixteenth
-the radius, of positive probability. Translate the first path
-by a scalar times a continuous piecewise linear function in
-$[0,1]$, equal to one on its late support and zero at zero
-and on its early support. For scalars of magnitude at most half
-the radius the path stays in the original ball and $a-b$ shifts
-by that scalar. Integrate over the scalars. The translation
-densities are uniformly bounded on the original ball, by the
-finite list of increments on the linear pieces. Convexity gives
-nonnegative second differences elsewhere, so the expected
-second difference is bounded below by a positive multiple of
-$z^2$. This proves strictness.
+Use disjoint triangular pulses of heights $K,2K$ at $0.1,0.5$
+in the first row and $2K,K$ at $0.3,0.7$ in the second.
+Start in a uniform ball of radius one about these paths, using
+zero paths in all other rows. This has positive probability.
+Translate the first path by $r$ times a continuous piecewise
+linear function valued in $[0,1]$, equal to one throughout
+its late support and zero at zero and on its early support.
+Allow $|r|\le 2k+2\|H\|_\infty+2$. Choose $K$ sufficiently
+large in terms of this bound. Then every maximum with
+$|a_1-1|\le 0.01$, all other amplitudes one and no drift,
+uses both early supports or both late supports. Indeed each
+of these classes can earn $3K$ on the template at unit
+amplitude. Other feasible lists earn at most $2K$, since
+the inverted pair is forbidden. In each class at unit
+amplitude the first row value at any maximiser is within
+$K/4$ of its template peak, by the same bounded error comparison.
+
+Before translation the two class maxima at unit amplitude
+differ by at most $2k+2\|H\|_\infty$. Translation adds $r$
+to the late value alone. Hence for small $s>0$ the class
+maxima differ by less than $sK/4$ on an interval of translations
+of length $sK/2$. Integrating over translations shows that this
+event with the stated peak bounds has Wiener probability at
+least a constant times $s$. Indeed on the bounded translated
+paths the densities are uniformly bounded above by the
+Cameron–Martin formula, since the translating function has
+piecewise constant derivative. Test the late optimiser at
+$a_1=1+s$ and the early optimiser at $a_1=1-s$. Their slopes
+differ by at least $K/2$, so the second difference is at least
+$sK/4$ on this event and nonnegative everywhere. Divide its
+expectation by $s^2$ and let $s$ decrease to zero.
 
 ### A statistical sign test for the ordered minima
 
@@ -1311,6 +1229,120 @@ The sampler reads the operating system’s pseudorandom stream
 from `/dev/urandom`. Independence and uniformity are modelling
 assumptions. Only the integer scores are archived, so the input
 words of this run cannot be replayed.
+
+### A sign change on regular meshes with step tending to zero
+
+**Theorem (Paper).** Fix $k\ge2$. Use $n$ steps per minimum
+width, $(k+1)n+1$ steps in total, price zero and step length
+$h_n$ with $n h_n^{3/2}\to\gamma\in(0,\infty]$. Let all feasible
+mesh partitions compete. For each $r\ge2$, take independent
+standard normals $F_1,\ldots,F_r$ conditioned to sum to zero
+and to have negative partial sums at all intermediate times.
+Put $\xi_r=-E[F_1F_r]$ under this bridge law. Then
+$$
+ n E(N-m)\longrightarrow -A_k^{\rm mesh}+B_k^{\rm mesh}/\gamma,
+$$
+$$
+ A_k^{\rm mesh}=\frac1{2\pi}\sum_{i,j\ge1,\ i+j\le k}(ij)^{-3/2},
+ \qquad
+ B_k^{\rm mesh}=\frac4{\sqrt{2\pi}}\sum_{r=2}^k\frac{r-\xi_r}{r^{3/2}}.
+$$
+Thus $\gamma=B_k^{\rm mesh}/A_k^{\rm mesh}$ separates the two signs, with the limiting
+coefficient zero there. For $k=2$, $\xi_2=1/2$ gives the threshold
+$3\sqrt\pi$. As $k\to\infty$ after the first limit,
+$$
+ \frac{B_k^{\rm mesh}}{A_k^{\rm mesh}}\sim\frac{8\sqrt{2\pi}}{\zeta(3/2)^2}\sqrt k .
+$$
+
+In particular $h_n=(\gamma/n)^{2/3}$ with fixed $\gamma>0$
+lets the step tend to zero while the minimum width diverges.
+An independent AI agent checked the argument. No human has read this.
+
+**Proof.** Use the [expansion for moving cuts](#proof-of-the-expansion) with $w=1/n$,
+$\epsilon=\sqrt w$, $d=n h_n$ and $t=d^{3/2}$, so
+$t\epsilon\to\gamma$. Smaller counts still have an exponentially
+small effect in $t^2$. The ordered parameters now belong to
+$\{0,1\}$. The list with its first $j$ entries zero and the
+others one puts the extra step in bin $j+1$. In particular
+both width powers in the normalised score are constant.
+
+Thus we may drop $H_w^*$ entirely, even if $t w^{3/2}$
+diverges. The expansion (OM) applies on this finite set of
+times with $H=0$, since its scale derivatives already exist
+by changing the terminal Gaussian densities. Write $F_i=V_i(1)$
+and $P_j=\sum_{i\le j} F_i$, including $P_0=0$.
+The limiting cut list has $J$ initial zeros with $J$ maximising
+$P_j$. Each $L_iR_i$ vanishes. For neighbouring indices the
+products in the formula sum to $F_i F_{i+1}$ except across
+$J$, where they vanish. The first term of (OM) thus uses
+$E[F_J F_{J+1}]$, using zero outside the index range.
+
+Let $p_l$ be the chance of positive partial sums through time
+$l$, with $p_0=1$, and $a_l=E[F_1 1_{\{P_i>0,\ 1\le i\le l\}}]$.
+Splitting the walk at the maximum and reversing its left portion
+gives $\sum_{j=0}^l p_j p_{l-j}=1$ and
+$$
+ E[F_J F_{J+1}]=-\sum_{j=1}^{k-1}a_j a_{k-j}.
+$$
+Gaussian integration by parts in $F_1$ yields
+$$
+ a_l=\sum_{i=1}^l\frac{p_{l-i}}{\sqrt{2\pi}\,i^{3/2}} .
+$$
+Indeed each boundary $P_i=0$ contributes its normal density at
+zero times $p_{l-i}$ for subsequent partial sums and $1/i$ for
+strictly positive intermediate bridge values. Of the $i$ cyclic
+shifts of a Gaussian bridge exactly one has this property almost
+surely, by starting at its unique minimum. Equivalently, condition
+on the other increments first and integrate over the half-line for
+$F_1$ with the largest threshold. Substitution gives $-A_k^{\rm mesh}$.
+
+**The scale Hessian.** Write $v$ for a fixed scale direction.
+With binary times the expected maximum as a function of the
+scales is $E\max_{0\le j\le k}\sum_{i\le j}a_i F_i$, after
+dropping a common centred term. The second directional derivative
+at $\mathbf1$ is the sum over $j<l$, $r=l-j$, of
+$$
+ \frac1{\sqrt{2\pi r}} E\left[
+ \left(\sum_{j<i\le l} v_i F_i\right)^2
+ 1_{\{P_j=P_l=\max P\}}\ \middle|\ P_l-P_j=0\right].
+$$
+Indeed the first derivative is the mean of the slope at the
+winner. For the change in this slope when scales become
+$\mathbf1+sv$, split off the normal coordinate $P_l-P_j$
+and set it equal to $sx$, with $s>0$. At zero no third tie
+occurs almost surely. If $j,l$ share the lead there, the two
+choices of $l$ in the limit are given by $x>0$ and
+$x+\sum_{j<i\le l}v_i F_i>0$. Integrating the difference of
+these indicators in $x$ and multiplying by the slope difference
+gives its square. Other leaders contribute zero. A change
+between these two indices requires $|x|\le C_v\|Z\|$ for
+small $s$, where $Z$ comprises the remaining independent normal
+coordinates, by absorbing the term proportional to $sx$. Thus
+dominated convergence applies.
+
+For the trace with $\Lambda$, average over a random direction
+$v$ with mean zero and that covariance, independent of $F$.
+The conditional second moment in the direction is twice the sum
+of squared bridge increments less twice the sum of adjacent products.
+
+Given $P_l-P_j=0$, the leader condition contributes
+$p_jp_{k-l}$ for the two outer walks and $1/r$ for the
+intervening negative bridge. For $r=1$ the slope difference
+vanishes. For $r\ge2$ the average on that bridge is as follows.
+Under the negative bridge law the first sum has mean $r-1$,
+and the cyclic sum of adjacent products has mean $-1$.
+Indeed cyclically invariant quantities retain their ordinary
+bridge means by the unique cyclic shift property. Removing the
+last-to-first product gives mean $-1+\xi_r$ for the open sum.
+Thus the conditional mean square is $2(r-\xi_r)$.
+Sum over $j$ using $\sum_jp_jp_{k-r-j}=1$ and then over $r$,
+and multiply by two as in (OM).
+
+Finally $0\le\xi_r\le(r-1)/2$ by the signs and the squared
+increments bound. Also $\xi_r=O(\log r)$ since the maximum
+squared increment is cyclically invariant and the unconditioned
+bridge coordinates have variance less than one. This yields
+$B_k^{\rm mesh}\sim 8\sqrt{k/(2\pi)}$ and the stated threshold asymptotic.
 
 ## Switching between unrestricted partitions
 
