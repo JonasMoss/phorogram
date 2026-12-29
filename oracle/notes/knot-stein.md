@@ -236,14 +236,15 @@ fractions, taking the largest denominator $3d$ in each width panel.
 
 ### Noise on three minimum widths with moving endpoints
 
-**Theorem (Computer-assisted).** Let $0<d\le2.1$, $b=(3d)^{3/2}/4$
+**Theorem (Computer-assisted).** Let $0<d\le2.537$, $b=(3d)^{3/2}/4$
 and $0\le\lambda\le(b+1)^2$. On a deterministic interval of length
 $3d$ maximise penalised energy over all feasible partitions. Then
 $$
  E(N-m)>
  \begin{cases}
  0.11 & 0<d\le1.9,\\
- 0.02 & 1.9<d\le2.1.
+ 0.02 & 1.9<d\le2.1,\\
+ 0.01 & 2.1<d\le2.537.
  \end{cases}
 $$
 The price, tie breaking, and even the decision whether to **allow**
@@ -276,6 +277,53 @@ $$
 Indeed if the tilted bridge maximum $v$ in that proof exceeds $u$,
 the positive contrast there exceeds $w$ by the tangent bound on $g$.
 Use the conditional bridge tail above.
+
+**Using the curvature of the chord.** For the last floor range
+we improve the tail estimate $L(w)$ by retaining part of the
+quadratic in $s$. Take
+$$
+ 0\le h\le (2t-a_0w)_+/16,\qquad
+ 0\le\rho\le\min\left(1,\frac{4h}{u+\sqrt{u^2+1}}\right).
+$$
+Use the probability bound one as before when $u\le y/\sqrt6$.
+Otherwise the new lower bound is
+$$
+ L_h(w)=\exp\left[-(2u^2-y^2/3)(1-\rho)-8h^2/3\right].
+$$
+Indeed the tangent bound on $g$ means it suffices to have
+$(2s-1)y/\sqrt6+\beta(s)+4hp>u$ somewhere. The shift of the
+standard bridge by $4hp$ multiplies its law by the density
+$\exp(8hI-8h^2/3)$ where $I=\int_0^1\beta(s)\,ds$, since
+$\operatorname{Cov}(\beta(s),I)=p/2$ and $\operatorname{Var}I=1/12$.
+
+Condition on the **unshifted** crossing $v>u$ and put
+$a=u+y/\sqrt6$, $c=u-y/\sqrt6$. Then
+$$
+ E[I\mid v>u]=ac\,\frac{\bar\Phi(a+c)}{\varphi(a+c)} .
+$$
+To see this, $X(s)=u-(2s-1)y/\sqrt6-\beta(s)$ is a bridge
+from $a$ to $c$. Reflect after its first hit of zero at $\eta$.
+Given the crossing, the reflected path is a bridge from $a$ to
+$-c$, of mean integral $(a-c)/2$. Undoing the reflection adds
+$c(1-\eta)$ in conditional mean given $\eta$ since the path
+after the hit is a bridge from zero. Thus $E[I\mid v>u]$
+equals $cE[\eta\mid v>u]$. Write $\varphi_s$ for the density of
+$N(0,s)$. The hitting density $a\varphi_s(a)/s$ gives
+$$
+ \varphi(a+c) E[\eta\mid v>u]
+ =a\int_0^1\varphi_s(a)\varphi_{1-s}(c)\,ds=a\bar\Phi(a+c).
+$$
+For the last equality differentiate the integral in $a$. Its
+negative derivative is $\varphi(a+c)$ by the same first hit
+decomposition on the way to $-c$, and it vanishes at infinity.
+
+Apply Jensen's inequality to the density conditional on crossing.
+Use $\bar\Phi(2u)/\varphi(2u)\ge1/(u+\sqrt{u^2+1})$, immediate
+from the nonnegative variance of a standard normal truncated
+below at $2u$. This proves the new bound. The argument allows
+rounding $u$ upwards and choosing $h,\rho$ with the displayed
+inequalities. For fixed rounded $u,h,\rho$ it is valid to use the
+smallest $y$ in a cell, since $\rho\le1$.
 
 **Accounting for the count.** Write $\Delta$ for the change in noise
 excess from the equal triple, whose own mean excess is zero. Put
@@ -359,6 +407,24 @@ for $d$ from zero through one, and
 $n=R=128$ for $[1,1.9]$ and $[1.9,2.1]$. After the tail
 deduction the lower bounds exceed $0.204,0.113,0.023$
 respectively.
+
+On $[2.1,2.537]$ take $n=R=128$ with the curved tail bound.
+Round the upper limit for $h$ down using a lower bound on $t$
+and an upper bound on $a_0$. Round the upper limit for $\rho$ down
+in units of $1/4096$ using this $h$ and an upper bound on the
+denominator. Use $L_h(q)$ directly for the jump. In the integral,
+after the panels with probability one use
+$$
+ C_j=\exp[-2u_j^2(1-\rho_j)-8h_j^2/3],
+ \qquad L_{h_j}(b+j/R)=
+ C_j\frac{e^{-\rho_j y_{\rm low}^2/3}}{e^{-y_{\rm low}^2/3}} .
+$$
+Lower $C_j$ first, then replace the numerator exponential by
+its degree-three Taylor lower bound. This only requires four
+tail sums of $(2j-1)C_j\rho_j^k$ for $k=0,1,2,3$ using the
+same rounded $C_j$ throughout. Take the positive part before
+dividing by an upper bound on the denominator. With the same
+tail deduction this gives a lower bound above $0.011$.
 
 **Moving endpoints.** Pass to a subsequence realising the liminf,
 then one with convergence of endpoints, mesh sizes and deficits
