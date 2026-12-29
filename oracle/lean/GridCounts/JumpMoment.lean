@@ -43,18 +43,20 @@ private theorem jump_cell_sum {r k : ℕ} {u β : ℝ} {p : Path × Path}
   exact Finset.sum_le_sum fun i _ => h.unit_subset inter_subset_left
     (inter_subset_right.trans (hsub i)) (hv i).1 (hv i).2
 
-theorem jump_second (R : ℝ) (hR : 0 < R) :
+/-- The constant in the second moment bound grows at most quadratically
+with the number of unit cells. -/
+theorem jump_second_cells :
     ∃ B > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ β : ℝ, |β| ≤ 1 →
-      ∀ k : ℕ, 0 < k → (k:ℝ)*u ≤ R →
+      ∀ k r : ℕ, 0 < k → (k:ℝ)*u ≤ r →
         Integrable (fun p => (lineBins k u β p : ℝ)^2) lineLaw ∧
-        (∫ p, (lineBins k u β p : ℝ)^2 ∂lineLaw) ≤ B*((1/u)^((1:ℝ)/5))^2 := by
+        (∫ p, (lineBins k u β p : ℝ)^2 ∂lineLaw) ≤
+          (r:ℝ)^2*B*((1/u)^((1:ℝ)/5))^2 := by
   obtain ⟨B,hB,hm⟩ := price_unit
-  let r := ⌈R⌉₊
-  have hr : 0 < r := Nat.ceil_pos.mpr hR
-  refine ⟨(r:ℝ)^2*B,by positivity,?_⟩
-  filter_upwards [hm,self_mem_nhdsWithin] with u hunit hu β hβ k hk hk'
+  refine ⟨B,hB,?_⟩
+  filter_upwards [hm,self_mem_nhdsWithin] with u hunit hu β hβ k r hk hk'
   change 0 < u at hu
-  have hlen : u*k ≤ r := by rw [mul_comm]; exact hk'.trans (Nat.le_ceil _)
+  have hr : 0 < r := Nat.cast_pos.mp ((show 0 < (k:ℝ)*u by positivity).trans_le hk')
+  have hlen : u*k ≤ r := by rw [mul_comm]; exact hk'
   let s := (1/u)^((1:ℝ)/5)
   have hs : 0 < s := by unfold s; positivity
   have hex (i : Fin r) : ∃ V : Path × Path → ℝ, Integrable (fun p => V p ^ 2) lineLaw ∧
@@ -85,5 +87,15 @@ theorem jump_second (R : ℝ) (hR : 0 < R) :
   simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
   unfold s
   exact le_of_eq (by ring)
+
+theorem jump_second (R : ℝ) (hR : 0 < R) :
+    ∃ B > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ β : ℝ, |β| ≤ 1 →
+      ∀ k : ℕ, 0 < k → (k:ℝ)*u ≤ R →
+        Integrable (fun p => (lineBins k u β p : ℝ)^2) lineLaw ∧
+        (∫ p, (lineBins k u β p : ℝ)^2 ∂lineLaw) ≤ B*((1/u)^((1:ℝ)/5))^2 := by
+  obtain ⟨B,hB,hm⟩ := jump_second_cells
+  refine ⟨(⌈R⌉₊:ℝ)^2*B,by have : 0 < ⌈R⌉₊ := Nat.ceil_pos.mpr hR; positivity,?_⟩
+  filter_upwards [hm] with u hunit β hβ k hk hk'
+  exact hunit β hβ k ⌈R⌉₊ hk (hk'.trans (Nat.le_ceil _))
 
 end OracleCount.GridCone
