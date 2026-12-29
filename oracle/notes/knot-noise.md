@@ -40,11 +40,11 @@ leaves the mean too low to prove the comparison.
 [Replacing two interior cuts by one](#one-new-cut-in-place-of-two)
 strictly raises the mean over the common list minimum. Including
 the neighbours of the central bin gives a mean lower bound
-above $0.3297974$ at $d=1.9$ and zero price with the two-bin tests.
+above $0.3320700$ at $d=1.9$ and zero price with the two-bin tests.
 [Using only the total noise increment](#what-the-total-increment-can-certify)
 for a pair leaves too much freedom even if the path determines
 which pair to test. [Keeping both increments at the shared cut](#two-increments-at-a-common-cut)
-gives a lower mean above $0.3297474$ for a common list and bounds
+gives a lower mean above $0.3320333$ for a common list and bounds
 the first 20 loss levels. The [combined sum](#other-disjoint-paths-and-the-combined-sum)
 adds disjoint score contributions at all 32 levels.
 The [phase bounds](#how-high-the-score-tests-must-reach) force
@@ -4820,10 +4820,10 @@ $V(C)=2d(C-b)$. For the [local tests](#testing-every-triple) and
 the [32 levels](#how-much-do-crossings-contribute),
 $$
  \begin{aligned}
- E U&>0.3297474,& E N&>0.3418142,\\
+ E U&>0.3320333,& E N&>0.3624933,\\
  \Pr\{V(Q_2)>1/4\}&>0.1642380,&
- \Pr\{V(Q_2)>1/2\}&>0.0804396,\\
- \Pr\{U>r_*\}&\ge0.0020433.
+ \Pr\{V(Q_2)>1/2\}&>0.0831726,\\
+ \Pr\{U>r_*\}&\ge0.0032465.
  \end{aligned}
 $$
 The bounds on $U$ and $Q_2$ carry over to $Q_{23}$ and $Z_{6d,d}$.
@@ -5415,6 +5415,129 @@ $$
  \end{array}
 $$
 
+#### A second threshold for shallow dips
+
+**Lemma (Computer-assisted).** In the same central test, the
+following are lower bounds in billionths on $\Pr\{V(U)>j/4\}$.
+The third column adds to the second on each row. Take the larger
+of their sum and the [previous scalar and location sum](#where-the-two-cheapest-endpoints-can-lie)
+at that level. This chooses the previous sum at level one.
+Levels 12 through 20 use the coarser mesh alone.
+
+| $j$ | Two depths | Additional early endpoints | $j$ | Two depths |
+|--:|--:|--:|--:|--:|
+| 1 | 154270977 | 4109583 | 12 | 243086 |
+| 2 | 77506455 | 5166677 | 13 | 129009 |
+| 3 | 42184090 | 4218032 | 14 | 67834 |
+| 4 | 24097061 | 3068830 | 15 | 34494 |
+| 5 | 13975240 | 2093334 | 16 | 17252 |
+| 6 | 8081202 | 1378169 | 17 | 8287 |
+| 7 | 4752063 | 870670 | 18 | 4024 |
+| 8 | 2714596 | 531977 | 19 | 1745 |
+| 9 | 1528025 | 313982 | 20 | 726 |
+| 10 | 838261 | | | |
+| 11 | 476787 | | | |
+
+A separate AI agent checked the barrier argument and tested the
+two witness decompositions on a four-panel model. The final
+integration has had no independent AI review. No human has read this.
+
+**A smaller budget after a shallow dip.** Use the [neighbour charge](#charging-the-neighbour-on-each-side)
+at $v=x/12000$. Set $c=\max(1,\lfloor\sqrt{121x/3000}\rfloor)$.
+When $X(s)\ge h-c/96$, an endpoint with $X(s)+P_v(L_X)\le h$
+needs $P_v(L_X)\le c/96$. Choose $z=B/12000<v$ with
+$P_v(z)\ge c/96$. Thus $L_X\le z$, and the far horizon now uses
+$H(z/w)$. For $\nu\ge k'(v-z)$, convexity of $P_v$ gives
+$$
+ \nu L_X-P_v(L_X)\le\nu z-P_v(z)\le\nu z-c/96.
+$$
+As in (FB), complete the square in the increment $D$ to obtain
+$$
+ D-P_v(L_X)\le
+ \nu z-c/96+a^2/(4\nu w)-\nu w A(a^2-1).
+$$
+Use the smallest positive $B<x$ passing the test with $k(v)$
+rounded down as before and $k(v-z)$ rounded up to a multiple of
+$10^{-7}$. The [program](../sim/homogeneous/check-local-depth.hpp)
+checks that such a $B$ exists. Use the same panel and width bounds
+and the same slope grid as (FB), discarding slopes below $k'(v-z)$.
+On the shorter horizon minimise with the original full prefix
+barrier, keeping that barrier if there are no slopes. Outside
+the shorter horizon the new panel imposes no condition.
+
+For panel zero keep the full barrier everywhere. For each $i$
+before the previous limit $l$ take the prefix through $i$ of
+these new barriers, giving a nonincreasing sequence of far minima
+$C'_i\ge C_i$. Set both to $-\infty$ from $l$ on. Replace $W_i$
+on the near panels by
+$$
+ W_i^*=\min\{\max(A_i,C'_i),\ \max(A_i+c/96,C_i)\}.
+$$
+Keep $W_n^*=W_n$ and take the minimum $W^*$ over all panels.
+If $W_i^*>h$, a point below $h-c/96$ must be covered by the
+full barrier, and one in $[h-c/96,h]$ by the shallow barrier.
+This gives $W\le W^*\le M_X$. The thresholds at indices zero
+and $n$ are unchanged, preserving [separation at time one](#where-the-two-cheapest-endpoints-can-lie).
+
+**Two last dips.** Translate the test threshold to zero and use
+units of $1/96$. Record the last near panel $a$ with minimum below
+$-c$ and the last $b$ with minimum below zero. Use $-1$ for a
+missing dip. Sum over $-1\le a\le b<l$. Require the full far
+prefix through $a$, the shallow prefix through $b$ and the late
+test, all at zero. Omit any prefix indexed by $-1$. These conditions
+are necessary and sufficient for $W^*\ge0$ at the translated
+threshold. Before $a$ impose nothing, and on $a$ require the
+deep dip if present. If $a<b$, require survival above $-c$
+between the two panels and a minimum in $[-c,0)$ on $b$.
+After $b$ require survival above zero. Use the previous Gaussian
+bounds, combining consecutive equal far walls and reusing identical
+suffixes of backward products. The scalar convolution uses $m=192$
+on rows 1 to 11 and $m=96$ at all 109 budgets for the mean.
+
+**Early endpoints.** Use $T=\lfloor96W^*\rfloor$ and
+$K_m=\lceil m k(v)\rceil$. On each pair take exact gaps
+$g=K_{96}-T_X-T_Y$ from 2 to 64. Since $K_{192}\ge2K_{96}-1$
+and the two residues modulo two add to at most two, the fine
+thresholds sum to less than $K_{192}$. These events are disjoint
+from the two-depth scalar event. Use successive groups ending at
+$d=7,16,27,43,64$. Translate $T$ to zero on each side. For a split
+$r=8,16,\ldots,56$ require the near path at least $d$ from panel
+$r$ onwards, and the late test at least $\max(d,27)$. Use the
+complementary split $64-r$ on the other side. Every possible low
+pair then has $s+t<1$. As $r$ increases the events with $T=0$ are
+nested. Allocate increases in the running maximum on the first
+side and multiply by the complementary lower probability on the
+other, as in the [late calculation](#where-the-two-cheapest-endpoints-can-lie).
+
+To impose $T=0$ exactly, tighten the conditions from threshold
+zero to one in three steps. Count the first failure. In the
+following description all along-path minima are in shifted units.
+Only near panels before $r$ can witness a failure.
+
+1. Raise the far thresholds to one. Use the two last dips above,
+   with $0\le b<r$. Require the far tests through $a,b$ to pass
+   zero and at least one to fail one.
+2. With the far thresholds at one, raise the shallow near threshold
+   from zero to one. Let $a$ be the last dip below $-c$ as before,
+   and $b$ the first shallow far failure at one. Require
+   $a<b<r$, full prefix through $a$ at one, shallow prefix through
+   $b-1$ at one and shallow failure at $b$ (automatic at $l$).
+   After $a$ stay above $-c$ up to $b$ and take the minimum
+   on panels $[b,r)$ in $[0,1)$.
+3. Raise the deep near threshold from $-c$ to $1-c$. Let $a$
+   be the first full far failure at one, $b$ the last near dip
+   below one. Require $0\le a\le b<r$, the full prefix through
+   $a-1$ and shallow prefix through $b$ at one, and full failure
+   at $a$. Take the minimum on panels $[a,b]$ in $[-c,1-c)$.
+   Either panel $b$ hits this band, or it has minimum in $[1-c,1)$
+   and the earlier part hits the band.
+
+These conditions follow from the two nonincreasing far minima.
+For example, in the last step only indices from $a$ on need the
+deep near test, and the first two steps already passed. In each
+case use the same two far transition sums as before to impose a
+failure within a surviving path. All sums use nonnegative terms.
+
 #### Other disjoint paths and the combined sum
 
 **Paths falling on both sides.** At the first level there is
@@ -5986,10 +6109,11 @@ and the right below $z+.05$, then the left below $z$ and the
 right in its band. These choices are disjoint over all $z$.
 
 **Combined count.** For $U$ use (LB) with the [location additions](#where-the-two-cheapest-endpoints-can-lie)
-through level nine and the scalar test alone at levels 10 to 20.
+at level one. At levels 2 through 20 use the [two-depth test](#a-second-threshold-for-shallow-dips),
+including its own location additions through level nine.
 At level eight, $b+2/(2d)>r_*$, giving the stated probability
 for $U$ above the equal-bin benchmark.
-This gives a score-free sum of at least $0.335153606$.
+This gives a score-free sum of at least $0.355832707$.
 Use the first three short-cut rows for $Q_2$. For $D_{\rm cut}$
 replace them by the other three rows. The two tests can count
 the same paths.
@@ -6001,11 +6125,11 @@ central test at their own level. The seven extra rows contribute
 $0.000469676121$ outside the cells of that table. They require
 $|W(1)-W(-1)|<\sqrt{2v}$, whereas the central test requires at
 least $\sqrt{2v}$. Omit the 41 billionths from the fourth
-short-cut row. This gives $E N(D_{\rm cut})\ge0.341814205663$.
+short-cut row. This gives $E N(D_{\rm cut})\ge0.362493306663$.
 Adding the [first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
 gives
 $$
- E N(Q_{23})\ge E N(H_2)>0.341814244879 .
+ E N(Q_{23})\ge E N(H_2)>0.362493345879 .
 $$
 Use all $39216$ trillionths from (D1). Strictness also follows
 from the positive gain at the step from $D_{\rm cut}$ to $H_1$.
@@ -6017,7 +6141,7 @@ separate [plateau events](#a-single-split-can-cross-all-32-levels).
 **Integrating the central bounds (Computer-assisted).** With the
 same assumptions the mean bounds are
 $$
- E U>0.3297474,\quad E Q_2>0.3297974,\quad E Q_{23}\ge E H_2>0.3299332 .
+ E U>0.3320333,\quad E Q_2>0.3320700,\quad E Q_{23}\ge E H_2>0.3321737 .
 $$
 The [neighbour calculation](#charging-the-neighbour-on-each-side)
 works at any positive budget $v$ used here. Run it on the coarser
@@ -6030,7 +6154,8 @@ $$
  \lceil\sqrt{\lfloor4\cdot6859w\rfloor}\rceil-1-6859 & w>6859 .
  \end{cases}
 $$
-Keep the 109 distinct values. At $x=3000j$ through $j=20$
+Keep the 109 distinct values. At each take the larger of the
+original and two-depth scalar bounds. At $x=3000j$ through $j=20$
 also include the bounds above for $U$. For $Q_2$ add its three
 short-cut rows. For $H_2$ instead use the three joint rows,
 both movable dip tables through $j=32$ and (D1). Use the larger of the two
@@ -8672,16 +8797,19 @@ python3 oracle/verify_gap.py full
   binaries and runs the score and geometry checks including the movable dip at level eight.
   It also checks the three-phase mixture.
   It checks the first central row and the first three neighbour charges on the
-  coarser mesh and compares both convolution meshes with direct sums
+  coarser mesh and compares all three convolution meshes with direct sums
   of discrete masses. It enumerates the two ways to witness a minimum
   band on a five-panel model and checks both location sums in the
-  first gap group at level one. It checks the joint short-cut
+  first gap group at level one. For two depths it tests the witnesses
+  on four panels, the coarse scalar sum at level three and the early
+  additions for gaps 2 to 7 there. It checks the joint short-cut
   mass at level three, leaving its rational score checks for Full.
   It reproduces the 8-step lattice batch and replays
   the [global test](global-risk.md#rechecking) and checks that invalid
   inputs, insufficient evidence and disabled assertions cause failures.
 * **Full** includes all 18 central and 74 pair rows, the finer neighbour
-  integration, the 109 budgets for the mean, all 54 location groups,
+  integration, the 109 budgets for the mean at both depths, all 54 location groups,
+  the finer two-depth sums through level eleven and 45 early groups,
   the six short-cut probabilities and their matching score profiles,
   all 29 movable dip rows and seven disjoint additions,
   the [upper bounds](#how-high-the-score-tests-must-reach)
@@ -8705,11 +8833,13 @@ compile the [half-path sums](../sim/homogeneous/check-local-halves.cpp)
 with `g++ -std=c++17 -O3 -march=native` and pass `central 1 1` or `dual`.
 Use `integral` for intermediate budgets, `dense` for the finer
 integration at the count levels or `locations` for the restriction
-on the two low panels. Use `ceiling` for the two-phase upper tail. Run
+on the two low panels. Use `depth-mean`, `depth` and `depth-locations`
+respectively for [two depths](#a-second-threshold-for-shallow-dips).
+Use `ceiling` for the two-phase upper tail. Run
 [check-local-mixture.py](../sim/homogeneous/check-local-mixture.py) for four phases
 or add `--thirds` for three.
-The two row numbers after `central`, `pair` or
-`locations` are inclusive. Omit both
+The two row numbers after `central`, `pair`, `locations`, `depth` or
+`depth-locations` are inclusive. Omit both
 numbers for the entire range. Keep assertions enabled and use
 `-fsanitize=undefined -fno-sanitize-recover=all` for the strip calculation.
 
@@ -8727,7 +8857,7 @@ In the first nine rows each filename begins with `check-local-`.
 |:--|:--|:--|
 | [Height boxes](#bounding-the-joint-minimum-on-a-height-box) and [central peaks](#checks-on-paths-with-a-central-peak) | [score.js](../sim/homogeneous/check-local-score.js) | **Computer-assisted** checks on individual boxes and the recursion |
 | [Score-free benchmark](#a-benchmark-without-the-score) and [paired points](#pairing-points-one-bin-apart) | [geometry.js](../sim/homogeneous/check-local-geometry.js), [pairs.py](../sim/homogeneous/check-local-pairs.py) | **Computer-assisted** bounds and the [limit of using total increments](#what-the-total-increment-can-certify) |
-| [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) `central`, `dense`, `locations` and `integral`, plus [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** central count and mean, with location additions through level nine and [short-cut probabilities](../sim/homogeneous/check-local-rivals.cpp) through level three |
+| [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) with [one](../sim/homogeneous/check-local-locations.hpp) or [two](../sim/homogeneous/check-local-depth.hpp) depths, plus [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** central count and mean, with location additions through level nine and [short-cut probabilities](../sim/homogeneous/check-local-rivals.cpp) through level three |
 | [How high the score tests must reach](#how-high-the-score-tests-must-reach) | [mixture.py](../sim/homogeneous/check-local-mixture.py), [mixture.cpp](../sim/homogeneous/check-local-mixture.cpp) and `halves.cpp ceiling` | **Computer-assisted** upper bounds from rigid lists |
 | [Movable dip](#a-movable-dip-with-a-choice-of-replies) | [arms.cpp](../sim/homogeneous/check-local-arms.cpp) and [arms.py](../sim/homogeneous/check-local-arms.py) | **Computer-assisted** crossings at levels 4 through 32 and disjoint additions through level 10 |
 | [First-level crossing](#an-explicit-crossing-at-the-first-level) | [sharing.py](../sim/homogeneous/check-local-sharing.py) | **Computer-assisted** first-level crossings from sharing both bins and [adding the second triple](#a-first-level-crossing-from-a-dip-between-possible-cuts), plus disjoint contributions for $U$ and $H_2$ |
@@ -8795,7 +8925,8 @@ the [32-level test](#how-much-do-crossings-contribute). The
 rules out reaching eight by refining the outward maxima alone.
 The [two-increment bound](#two-increments-at-a-common-cut)
 retains the common cut height. [Charging both neighbours](#charging-the-neighbour-on-each-side)
-strengthens the first twenty levels. The [location test](#where-the-two-cheapest-endpoints-can-lie)
+strengthens the first twenty levels. [Two depths](#a-second-threshold-for-shallow-dips)
+charge a smaller allowance after a shallow dip. The [location test](#where-the-two-cheapest-endpoints-can-lie)
 also excludes pairs that cannot span a legal central bin.
 Most of this sum already holds for $U$. The first three levels also
 allow a split near zero or a move retaining the other cut. The [remaining 29](#a-movable-dip-with-a-choice-of-replies)

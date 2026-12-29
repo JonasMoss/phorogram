@@ -83,6 +83,8 @@ def guard_tests(tmp):
                 "check-local-halves pair 1 2x", "check-local-halves dual 1 1",
                 "check-local-halves dense 1 3", "check-local-halves integral 1 3",
                 "check-local-halves ceiling 1 3", "check-local-halves locations 1 10",
+                "check-local-halves depth 1 12", "check-local-halves depth-mean 2 4",
+                "check-local-halves depth-locations 1 10", "check-local-halves depth 0 3",
                 "check-local-rivals extra", "check-local-strips extra"):
         exe, *args = cmd.split()
         if run(tmp / exe, *args, cwd=tmp, status=2, diagnostic=b"usage:"):
@@ -164,6 +166,25 @@ def check_sums(output):
             first = last + 1
         if total != bound:
             raise RuntimeError("wrong location total")
+    depth = halves("depth", 11)
+    early = halves("depth-locations", 9)
+    groups = [s.split() for s in output["depth-locations"].decode().splitlines()
+              if s.startswith("depth gap ")]
+    if len(groups) != 5*len(early):
+        raise RuntimeError("missing two-depth groups")
+    for j, bound in enumerate(early, 1):
+        start, total = 2, 0
+        for index, end in enumerate((7, 16, 27, 43, 64)):
+            row = groups[5*(j-1)+index]
+            if len(row) != 7 or row[:5] != ["depth", "gap", str(j), str(start), str(end)]:
+                raise RuntimeError("wrong two-depth gap")
+            mass, running = map(int, row[5:])
+            total += mass
+            if mass < 0 or total != running:
+                raise RuntimeError("wrong two-depth sum")
+            start = end + 1
+        if total != bound:
+            raise RuntimeError("wrong two-depth total")
     unit = rows("groups", "At one, level, cut at zero", 3)
     reversals = rows("sharing", "Second-triple reversals, lower bound in trillionths:", 1)
     sides = rows("sharing", "Positive and negative shifts in trillionths:", 2)
@@ -195,22 +216,22 @@ def check_sums(output):
         raise RuntimeError("second-triple bounds too low")
     if [i for i, _, _ in unit] != [1, 2, 3] or len(reversals) != 1 or reversals[0][0] < 39216:
         raise RuntimeError("missing unit-height contributions or reversals")
-    # Use the 20 finer rows. Add location credits only where checked.
-    # A passing unit lattice separates the movable dip from the central
-    # rows. Replace the previous level-four score credit entirely.
+    # Each mesh has its own disjoint location credits.
     for values, minima in [(dual, (141768845, 66609735, 33775985)),
                            (dense, (146558372, 69764493, 35632186, 18653748, 9984941, 5282559,
                                     2770973, 1449437, 737045, 368885, 188391, 93601,
                                     46350, 22222, 10411, 4819, 2129, 919,
                                     370, 138)),
                            (locations, (14972427, 10175654, 7029719, 4636432, 2954482, 1813273,
-                                        1075872, 593863, 329895))]:
+                                        1075872, 593863, 329895)),
+                           (depth, (154270977, 77506455, 42184090, 24097061, 13975240,
+                                    8081202, 4752063, 2714596, 1528025, 838261, 476787)),
+                           (early, (4109583, 5166677, 4218032, 3068830, 2093334, 1378169,
+                                    870670, 531977, 313982))]:
         if any(a < b for a, b in zip(values, minima)):
             raise RuntimeError("neighbour or location bounds too low")
-    initial = [a + b for a, b in zip(dense, locations)]
     if any(a < b for a, b in zip(dense, central)):
         raise RuntimeError("neighbour calculation lost mass")
-    lower = sum(dense) + sum(locations)
     # Recheck the two coarser score bounds independently of the new credit.
     steps = rows("groups", "Descending walls, level, fixed, interval", 3)
     required = [(1, 842061, 1368011), (2, 137232, 184654), (3, 6846, 7327)]
@@ -258,12 +279,6 @@ def check_sums(output):
             raise RuntimeError("incomplete movable dip contributions")
     if len(simultaneous) != 1 or simultaneous[0][0] < 5829:
         raise RuntimeError("missing simultaneous crossing")
-    # The all-level witness is already counted on row 32.
-    combined = 1000*lower + sum(joint) + sum(z for _, z in arms + outside)
-    if (lower < 335153606 or combined < 341814205663 or
-            combined + reversals[0][0] < 341814244879 or
-            1000*initial[0]+two[0] < 164238093252 or 1000*initial[1]+two[1] < 80439620385):
-        raise RuntimeError("combined level bounds too low")
     weighted = sum(pair[:40]) + 4 * sum(pair[40:62]) + 8 * sum(pair[62:])
     weighted += sum((b - a + 1) * mass for a, b, mass in extra)
     mean = Fraction(361, 1200) + Fraction(weighted, 304 * 10**9)
@@ -276,16 +291,37 @@ def check_sums(output):
     for k in range(1, 91):
         w = 12000*k*k
         budgets.add(w//48**2 if w <= 6859*48**2 else isqrt(4*6859*w//48**2-1)-6859)
-    grid = [r.split() for r in output["integral"].decode().splitlines()]
-    if (len(grid) != len(budgets) or
-            any(len(r) != 5 or r[:4] != ["integral", str(x), "in", "billionths"]
-                for x, r in zip(sorted(budgets), grid))):
-        raise RuntimeError("invalid integration budgets")
-    values = {int(r[1]): int(r[-1]) for r in grid}
-    if (not all(0 < p <= 10**9 for p in values.values()) or
-            any(values[3000*j] != p for j, p in enumerate(dual, 1)) or
-            any(values[3000*j] > p for j, p in enumerate(dense, 1))):
-        raise RuntimeError("invalid integral probabilities")
+    def read_budgets(name):
+        grid = [r.split() for r in output[name].decode().splitlines()]
+        if (len(grid) != len(budgets) or
+                any(len(r) != 5 or r[:4] != [name, str(x), "in", "billionths"]
+                    for x, r in zip(sorted(budgets), grid))):
+            raise RuntimeError("invalid integration budgets")
+        table = {int(r[1]): int(r[-1]) for r in grid}
+        if not all(0 < p <= 10**9 for p in table.values()):
+            raise RuntimeError("invalid integral probabilities")
+        return table
+
+    one, both = read_budgets("integral"), read_budgets("depth-mean")
+    if (any(one[3000*j] != p for j, p in enumerate(dual, 1)) or
+            any(one[3000*j] > p for j, p in enumerate(dense, 1)) or
+            any(both[3000*j] > p for j, p in enumerate(depth, 1))):
+        raise RuntimeError("coarse and fine rows disagree")
+    values = {x: max(one[x], both[x]) for x in budgets}
+    # The two scalar events can overlap. Compare only after adding
+    # to each the location terms proved disjoint from that event.
+    initial = [max(values[3000*j], a+b, c+d) for j, (a,b,c,d) in enumerate(
+        zip_longest(dense, locations, depth, early, fillvalue=0), 1)]
+    last = (243086, 129009, 67834, 34494, 17252, 8287, 4024, 1745, 726)
+    if initial[7] < 3246573 or any(both[3000*j] < p for j, p in enumerate(last, 12)):
+        raise RuntimeError("insufficient upper levels")
+    lower = sum(initial)
+    # The all-level witness is already counted on row 32.
+    combined = 1000*lower + sum(joint) + sum(z for _, z in arms + outside)
+    if (lower < 355832707 or combined < 362493306663 or
+            combined + reversals[0][0] < 362493345879 or
+            1000*initial[0]+two[0] < 164238093252 or 1000*initial[1]+two[1] < 83172605385):
+        raise RuntimeError("combined level bounds too low")
 
     def integrate(levels):
         table = {x: 1000*p for x, p in values.items()}
@@ -299,9 +335,7 @@ def check_sums(output):
                 mass = table[x]
         return Fraction(361, 1200) + Fraction(weight, 45600 * 10**12)
 
-    levels = [1000*p for p in dense]
-    for i, p in enumerate(locations):
-        levels[i] += 1000*p
+    levels = [1000*p for p in initial]
     bounds = [integrate(levels)]
     two_levels = levels.copy()
     for j, (a, b) in enumerate(zip(two, joint)):
@@ -313,7 +347,7 @@ def check_sums(output):
         levels[j-1] += p
     levels[0] += reversals[0][0]
     bounds.append(integrate(levels))
-    if any(x <= Fraction(y) for x, y in zip(bounds, ('0.3297474', '0.3297974', '0.3299332'))):
+    if any(x <= Fraction(y) for x, y in zip(bounds, ('0.3320333', '0.3320700', '0.3321737'))):
         raise RuntimeError(f"insufficient integrated means {bounds}")
 
 
@@ -358,6 +392,8 @@ def verify(tmp, pool, quick, jobs):
         tasks["integral"] = partial(run, halves, "integral")
         tasks["dense"] = partial(run, halves, "dense")
         tasks["locations"] = partial(run, halves, "locations")
+        for name in ("depth", "depth-mean", "depth-locations"):
+            tasks[name] = partial(run, halves, name)
         tasks["strips"] = partial(run, tmp / "check-local-strips")
         for name in BOUNDS:
             tasks[name] = partial(run, PYTHON, f"check-{name}.py")

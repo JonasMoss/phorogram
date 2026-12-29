@@ -3,7 +3,8 @@
 // "dense" and "locations" separately for the slower lower bounds.
 // Use "integral" to add intermediate thresholds for the mean.
 // Use "ceiling" for the upper bounds with only three-to-three tests.
-// Select "central", "pair" or "locations", optionally followed by
+// Use "depth-mean", "depth" or "depth-locations" for two depths.
+// Select "central", "pair", "locations", "depth" or "depth-locations" with optional
 // first and last row numbers (inclusive).
 // Build with assertions. Requires __int128.
 #ifdef NDEBUG
@@ -402,12 +403,19 @@ void check_convolution() {
 }
 
 #include "check-local-locations.hpp"
+#include "check-local-depth.hpp"
 
 void check_dual() {
     check_convolution<2>();
+    check_convolution<4>();
     check_convolution<6>();
+    check_depth_witnesses();
     constexpr Z lower[] = {141768845, 66609735, 33775985};
     Bank bank;
+    Depth d(9000);
+    assert(d.scalarDepth(bank) >= 40291929);
+    d.prepare(bank, 27);
+    assert(d.early(bank, 2, 7) >= 1341365);
     for (int j = 1; j <= 3; ++j) {
         Z prob = Endpoints(3000 * j).scalar(bank);
         assert(prob >= lower[j - 1]);
@@ -415,7 +423,7 @@ void check_dual() {
     }
 }
 
-void check_integral() {
+void check_integral(bool depth) {
     // Include integer levels and one budget near each change of k.
     // The validity of the sum only needs the actual positive budgets.
     Bank bank;
@@ -430,7 +438,8 @@ void check_integral() {
     sort(points.begin(), points.end());
     points.erase(unique(points.begin(), points.end()), points.end());
     for (int x : points)
-        cout << "integral " << x << " in billionths " << Endpoints(x).scalar(bank) << endl;
+        cout << (depth ? "depth-mean " : "integral ") << x << " in billionths "
+             << (depth ? Depth(x).scalarDepth(bank) : Endpoints(x).scalar(bank)) << endl;
 }
 
 void check_dense() {
@@ -553,8 +562,8 @@ int main(int argc,char **argv) {
         check_dual();
         return 0;
     }
-    if(argc==2 && mode=="integral") {
-        check_integral();
+    if(argc==2 && (mode=="integral" || mode=="depth-mean")) {
+        check_integral(mode=="depth-mean");
         return 0;
     }
     if(argc==2 && mode=="dense") {
@@ -565,20 +574,30 @@ int main(int argc,char **argv) {
         check_ceiling();
         return 0;
     }
+    bool depth=mode=="depth", additional=mode=="depth-locations";
     bool pair=mode=="pair", locations=mode=="locations";
-    int rows=locations ? 9 : pair ? 74 : 18, first=1, last=rows;
+    int rows=(locations || additional) ? 9 : depth ? 11 : pair ? 74 : 18, first=1, last=rows;
     auto parse=[](const string& text,int& value) {
         auto end=text.data()+text.size();
         auto result=from_chars(text.data(),end,value);
         return result.ec==errc{} && result.ptr==end;
     };
-    if((!locations && !pair && mode!="central") || (argc!=2 && argc!=4) ||
+    if((!depth && !additional && !locations && !pair && mode!="central") || (argc!=2 && argc!=4) ||
        (argc==4 && (!parse(argv[2],first) || !parse(argv[3],last))) ||
        first<1 || first>last || last>rows) {
-        cerr<<"usage: check-local-halves [dual|dense|integral|ceiling|central|pair|locations [FIRST LAST]]\n";
+        cerr<<"usage: check-local-halves [dual|dense|integral|ceiling|depth-mean|central|pair|locations|depth|depth-locations [FIRST LAST]]\n";
         return 2;
     }
-    if(locations) {
+    if(depth) {
+        Transitions<4> bank;
+        for(int j=first;j<=last;j++) {
+            Depth d(3000*j);
+            cout<<"depth "<<j<<" in billionths "<<d.scalarDepth(bank)<<endl;
+        }
+    } else if(additional) {
+        Bank bank;
+        for(int j=first;j<=last;j++)check_depth_locations(j,bank);
+    } else if(locations) {
         check_weights();
         for(int j=first;j<=last;j++) check_locations(j);
     } else check(pair,first,last);
