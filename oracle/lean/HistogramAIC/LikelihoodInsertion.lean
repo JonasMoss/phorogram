@@ -95,10 +95,18 @@ private theorem tilt_le {k y u : ℝ} (hM : 1 ≤ M)
 
 def cost (K d : ℕ) (M s : ℝ) := (K:ℝ)*(2*M)^d*exp (-s)
 
-theorem fixed (hM : 1 ≤ M) (hK : (K:ℝ) ≤ M) (hd : S.card ≤ d)
+def HighAt (m : ℕ) (X : Sample n) (l r : ℝ) (K : ℕ) (M s : ℝ) :=
+  0 ≤ l ∧ l ≤ r ∧ r ≤ 1 ∧ 1/2 ≤ mass m l r ∧ mass m l r ≤ M ∧
+  1 ≤ binCount X l r ∧ binCount X l r ≤ K ∧
+  s ≤ dev (binCount X l r) (mass m l r)
+
+/-- Score with nominal intensity m while sampling n points. -/
+theorem fixed_shift {m : ℕ} (hm0 : 0 < m) {e : ℝ}
+    (hshift : M*|(m:ℝ)-n| ≤ e*m)
+    (hM : 1 ≤ M) (hK : (K:ℝ) ≤ M) (hd : S.card ≤ d)
     (X : Sample n) (l r s : ℝ) :
-    (iid n).real {Y | High (mix S (X,Y)) l r K M s} ≤ cost K d M s := by
-  let A := {Y | High (mix S (X,Y)) l r K M s}
+    (iid n).real {Y | HighAt m (mix S (X,Y)) l r K M s} ≤ cost K d M (s-e) := by
+  let A : Set (Sample n) := {Y | HighAt m (mix S (X,Y)) l r K M s}
   have hp : 0 < 2*M := by linarith
   rcases A.eq_empty_or_nonempty with ha|⟨Y,hY⟩
   · change (iid n).real A ≤ _
@@ -106,33 +114,62 @@ theorem fixed (hM : 1 ≤ M) (hK : (K:ℝ) ≤ M) (hd : S.card ≤ d)
     unfold cost
     positivity
   obtain ⟨hl,hlr,hr,hy,hm,_⟩ := hY
-  have hy' : 0 < mass n l r := by linarith
-  have eq : (n:ℝ)*linearLaw.real (Ioc l r) = mass n l r := by
+  have hy' : 0 < mass m l r := by linarith
+  have eq : (m:ℝ)*linearLaw.real (Ioc l r) = mass m l r := by
     rw [affine_mass hl hlr hr]
     unfold mass cdf density
     ring
-  let B := fun k : ℕ => hit n l r (k/mass n l r) (s-d*log (2*M))
+  let B := fun k : ℕ => hit n l r (k/mass m l r) ((s-e)-d*log (2*M))
   have sub : A ⊆ ⋃ k ∈ Finset.Icc 1 K, B k := by
     intro Z hZ
     obtain ⟨_,_,_,_,_,hk,hk',hs⟩ := hZ
     let k := binCount (mix S (X,Z)) l r
     refine mem_iUnion₂.mpr ⟨k,Finset.mem_Icc.mpr ⟨hk,hk'⟩,?_⟩
-    change s-d*log (2*M) ≤ tilt (k/mass n l r) (binCount Z l r) (n*linearLaw.real (Ioc l r))
-    rw [eq,sub_le_iff_le_add]
-    exact hs.trans (tilt_le hM (by exact_mod_cast hk) ((Nat.cast_le.mpr hk').trans hK)
-      hy hm ((count_change S X Z l r).trans (Nat.cast_le.mpr hd)))
+    change (s-e)-d*log (2*M) ≤ tilt (k/mass m l r) (binCount Z l r) (n*linearLaw.real (Ioc l r))
+    have hkM := (Nat.cast_le (α:=ℝ)).mpr hk' |>.trans hK
+    have hk1 : 1 ≤ (k:ℝ) := by exact_mod_cast hk
+    have ht := hs.trans (tilt_le hM hk1 hkM hy hm
+      ((count_change S X Z l r).trans (Nat.cast_le.mpr hd)))
+    have he : |mass m l r - k| ≤ M := abs_le.mpr ⟨by linarith,by linarith⟩
+    have hb := (mul_le_mul he (le_refl |(m:ℝ)-n|) (abs_nonneg _) (by linarith)).trans hshift
+    rw [← abs_mul] at hb
+    have hid : (1-k/mass m l r)*(mass m l r - n*linearLaw.real (Ioc l r)) =
+        (mass m l r-k)*((m:ℝ)-n)/m := by
+      have hm0 : (m:ℝ) ≠ 0 := by positivity
+      rw [← eq]
+      have hp' : 0 < (m:ℝ)*linearLaw.real (Ioc l r) := eq.symm ▸ hy'
+      have hp0 := right_ne_zero_of_mul hp'.ne'
+      field_simp
+    have hdif := hid.le.trans ((div_le_iff₀ (by positivity : (0:ℝ) < m)).mpr
+      ((le_abs_self _).trans hb))
+    unfold tilt at ht ⊢
+    linarith
   refine (measureReal_mono (μ:=iid n) sub (measure_ne_top _ _)).trans ((measureReal_biUnion_finset_le _ B).trans ?_)
   calc
-    _ ≤ ∑ _k ∈ Finset.Icc 1 K, exp (-(s-d*log (2*M))) := by
+    _ ≤ ∑ _k ∈ Finset.Icc 1 K, exp (-((s-e)-d*log (2*M))) := by
       apply Finset.sum_le_sum
       intro k hk
       have hk' : 0 < (k:ℝ) := by exact_mod_cast (Finset.mem_Icc.mp hk).1
       exact hit_prob n l r _ (div_pos hk' hy')
-    _ = cost K d M s := by
+    _ = cost K d M (s-e) := by
       rw [Finset.sum_const,nsmul_eq_mul,Nat.card_Icc,
-        show -(s-d*log (2*M)) = d*log (2*M) + -s by ring,exp_add,exp_natCast_mul,exp_log hp]
+        show -((s-e)-d*log (2*M)) = d*log (2*M) + -(s-e) by ring,exp_add,exp_natCast_mul,exp_log hp]
       simp [cost,mul_assoc]
 
+
+theorem fixed (hM : 1 ≤ M) (hK : (K:ℝ) ≤ M) (hd : S.card ≤ d)
+    (X : Sample n) (l r s : ℝ) :
+    (iid n).real {Y | High (mix S (X,Y)) l r K M s} ≤ cost K d M s := by
+  by_cases hn : 0 < n
+  · simpa only [High,HighAt,excess,sub_zero] using
+      fixed_shift hn (e:=0) (by simp) hM hK hd X l r s
+  have he : {Y | High (mix S (X,Y)) l r K M s} = ∅ := by
+    ext Y
+    simp [High,mass,show (n:ℝ) = 0 by exact_mod_cast Nat.eq_zero_of_not_pos hn]
+  rw [he,measureReal_empty]
+  have hp : 0 < M := by linarith
+  unfold cost
+  positivity
 
 theorem anchored {i j : Fin n} (hi : i ∈ S) (hj : j ∈ S)
     (hM : 1 ≤ M) (hK : (K:ℝ) ≤ M) (hd : S.card ≤ d)

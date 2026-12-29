@@ -4868,8 +4868,37 @@ bounds the number moving under the short motion by the cell count
 limit times the number of ordered observed pairs passing the width
 and rank restrictions with score at least the rule threshold minus
 one. The mass in this score uses $n$. A nonzero pulse supplies such
-a pair, and its left endpoint identifies a unique cell. This leaves
-the expected pair count and decoder overflow to bound separately.
+a pair, and its left endpoint identifies a unique cell.
+
+**Lean.** [<code>Rate.Insert.fixed_shift</code>](../lean/HistogramAIC/LikelihoodInsertion.lean)
+allows the score to use nominal mass $y=np$ while drawing $m$
+points. At tilt $k/y$ the change of the compensator is
+$(y-k)(n-m)/n$. Thus for $1\le k\le M$, $1/2\le y\le M$ the cost
+is at most $M|n-m|/n$ in the exponent, in addition to the cost of
+holding the labels fixed. Write $H$ for the rule's width cap,
+$R$ for its rank cap, $L$ for its cell count limit, $t$ for its
+threshold and $p_B$ for the block probability. When
+$2H|n-m|\le n$,
+[<code>Choices.Sparse.pairs_mean</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+bounds the expected number of qualifying ordered pairs by $m^2 b$,
+where $b=p_B(2H/n)R(4H)^2\exp(2-t)$. One unit in the exponent
+comes from the smooth score switch and one from changing the mass.
+For $p_B\le1/8$ these draws have $mp_B\le n/4$, so
+[<code>Choices.Sparse.overflow_bound</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+bounds the probability of decoder overflow by $\exp(-n/4)$.
+
+**Lean, conditional.** [<code>Choices.Sparse.weighted_energy</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+assumes $p_B\le1/8$ and a common almost sure derivative bound $K$
+for the short velocity at every draw size. With speed cap $B$ from
+the transport, every finite Poisson sum in the short part of
+<code>TraceBudget</code> is at most
+$$
+ (L(2n)^2 b+8+8H^2)(K^2+4B^2).
+$$
+For the remaining draws $2H|n-m|>n$, charge all $m$ observations
+and use $mn\le8H^2(m-n)^2$ and the Poisson variance.
+The quantitative derivative estimate and the asymptotic comparison
+with the budget remain open.
 Build with <code>lake build HistogramAIC.LikelihoodSparse</code>.
 No human has read this proof.
 

@@ -248,7 +248,7 @@ width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodDivergenceMoment.lean	1
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodEulerStep.lean	2202	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodDeterminant.lean	1273	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodTrace.lean	1740	0
-width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodSparse.lean	2016	0
+width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodSparse.lean	3816	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodSpatial.lean	492	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodCellExtension.lean	2421	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodBroadFlow.lean	2541	0
@@ -266,7 +266,7 @@ width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodBroadLimit.lean	2251	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodBroadTiny.lean	1491	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodBroadBound.lean	2723	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodCellSchedule.lean	1911	0
-width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodInsertion.lean	2302	0
+width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodInsertion.lean	2641	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodCollar.lean	1642	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodEdgeTest.lean	2020	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodWidthTest.lean	2425	0

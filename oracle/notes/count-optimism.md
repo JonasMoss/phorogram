@@ -3359,8 +3359,11 @@ minimax claim over all of $\ell^2$.
   (**Lean**).
   [<code>Choices.Sparse.support</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
   charges moving short coordinates to observed high-score pairs
-  when the block fits in the decoder (**Lean**). Next bound the
-  expected pair count, overflow and derivative sizes for the estimates
+  when the block fits in the decoder (**Lean**).
+  [<code>Choices.Sparse.weighted_energy</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+  sums the pair and overflow bounds (**Lean, conditional** on a common
+  derivative bound and block probability at most $1/8$). Next prove
+  the short derivative bound, rates and broad trace estimates
   needed by <code>Tuning.of_trace</code> (**Lean, conditional** on
   <code>Tuning.TraceBudget</code>).
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
