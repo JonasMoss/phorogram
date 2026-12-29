@@ -3180,8 +3180,51 @@ minimax claim over all of $\ell^2$.
   and trajectories, with the numerical budget **Lean**).
   [<code>Transport.shift_inverse</code>](../lean/HistogramAIC/LikelihoodFlow.lean)
   gives inverse shifts on arbitrary batches (**Lean** for bounded locally
-  Lipschitz velocities fixing the ends and padding). The concrete field
-  regularity, broad speed and initial exception bounds remain open.
+  Lipschitz velocities fixing the ends and padding). For fixed initial ranks,
+  [<code>Rule.motion_stable</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
+  preserves width feasibility (**Lean** for ordered cells in the block).
+  [<code>Rule.path_deriv</code>](../lean/HistogramAIC/LikelihoodCellAgreement.lean)
+  identifies this flow with the short selector (**Lean** on blocks
+  in $[0,1]$).
+  [<code>Rule.move_inverse</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
+  inverts the sample-dependent short shift (**Lean** on grid blocks).
+  [<code>Rule.move_meas</code>](../lean/HistogramAIC/LikelihoodCellMeasurable.lean)
+  gives measurability (**Lean**), and
+  [<code>Rule.comparison</code>](../lean/HistogramAIC/LikelihoodCellMeasurable.lean)
+  gives the short comparison (**Lean, conditional** on the block tests,
+  count scan, price and cost bounds and change of law).
+  [<code>Broad.motion_stable</code>](../lean/HistogramAIC/LikelihoodBroadFlow.lean)
+  preserves widths (**Lean** for fixed groups of consecutive spacings).
+  [<code>Broad.selected_stable</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
+  gives this for the actual rank groups (**Lean** on decoded grid blocks).
+  [<code>Broad.active</code>](../lean/HistogramAIC/LikelihoodBroadSpeed.lean)
+  keeps the weights active (**Lean, conditional** on large initial
+  spacings, a bound on moving bridge increments and the time budget).
+  [<code>Broad.Initial.controlled</code>](../lean/HistogramAIC/LikelihoodBroadPersist.lean)
+  bounds moving increments (**Lean, conditional** on initial bridge
+  bounds and the time budget).
+  [<code>Broad.initial_event</code>](../lean/HistogramAIC/LikelihoodBroadScan.lean)
+  gives those initial bridge bounds (**Lean** on the fixed-sample
+  scan event under explicit size inequalities).
+  [<code>Broad.activation_event</code>](../lean/HistogramAIC/LikelihoodBroadWindows.lean)
+  supplies the large spacings and full activation (**Lean** for fixed
+  group size under the stated budgets).
+  [<code>Broad.scheduled_event</code>](../lean/HistogramAIC/LikelihoodBroadSchedule.lean)
+  checks the budgets (**Lean** for all sufficiently large sample sizes).
+  [<code>Broad.approximation_event</code>](../lean/HistogramAIC/LikelihoodBroadApprox.lean)
+  controls the broad velocity along the motion uniformly by the initial
+  bridge with error $D+18B\tau$ (**Lean** on the same event).
+  [<code>Broad.Ready.freeze</code>](../lean/HistogramAIC/LikelihoodBroadDerivative.lean)
+  bounds the cost of evaluating widths and densities at the initial
+  coordinates in the broad reward derivative (**Lean** on that event).
+  [<code>Broad.Window.linear_gap</code>](../lean/HistogramAIC/LikelihoodBroadMoment.lean)
+  reduces the centered bin gap to a discrete sum of discrepancies and
+  an endpoint term (**Lean** under the displayed height condition).
+  [<code>Broad.long_event</code>](../lean/HistogramAIC/LikelihoodBroadComparison.lean)
+  checks the height condition and compares the moving derivative with
+  the centered gap (**Lean** with explicit error for all long bins).
+  Next show that <code>longCost</code> tends to zero. Initial
+  exception bounds and the change of law remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

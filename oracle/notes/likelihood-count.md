@@ -3397,10 +3397,359 @@ difference comparison above for such a field. It requires the
 stated expectation change bound for the backward shift, and the
 <code>Moves.increment</code> hypotheses off a measurable event of
 probability at most $\eta$, with $\tau(U\max(B,N)+V)\le L$.
-Here $B$ denotes the winner count bound. The construction still
-requires verifying field regularity, in particular near coinciding
-observations where ranks enter the short rule. Build with
+Here $B$ denotes the winner count bound. Build with
 <code>lake build HistogramAIC.LikelihoodFlow</code>.
+No human has read this proof.
+
+**Lean.** [<code>Broad.transport</code>](../lean/HistogramAIC/LikelihoodBroadFlow.lean)
+constructs the broad motion for a fixed plan of labelled spacing
+groups, internal group boundaries and ranks, $n>0$, $l\le r$ and
+weight floor $d>0$. In original coordinates the boundary values
+are the residual bridge above divided by $n$. The implementation
+clamps point coordinates to the block and floors the density at
+$1/2$, which has no effect inside $[0,1]$. Each boundary value
+multiplies the difference between the cumulative weight fractions
+in its left and right groups. A spacing contributes linearly
+between its ends. The velocity is bounded and locally Lipschitz
+and vanishes outside the open block. The denominator uses a hard
+floor at $d$ since the product of switches already vanishes if
+any group weight is at most $2d$.
+
+[<code>Broad.motion_stable</code>](../lean/HistogramAIC/LikelihoodBroadFlow.lean)
+preserves all width tests at every real time if no initial cut lies
+strictly inside any listed spacing. In fact any spacing between
+cuts at distance at most $2/n$ has zero weight.
+[<code>Broad.at_cut</code>](../lean/HistogramAIC/LikelihoodBroadFlow.lean)
+recovers the sum of group increments times the fractions of weight
+up to a cut whenever all group weights are at least $3d$ and the
+same consecutiveness condition holds. Build with
+<code>lake build HistogramAIC.LikelihoodBroadFlow</code>.
+No human has read this proof.
+
+**Lean.** [<code>Broad.group_unique</code> and <code>Broad.group_size</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
+construct the grouping for $N\le n$ decoded points in the block.
+Number the $N+1$ spacings from zero, including both end spacings.
+For $0<m\le N+1$ and $N$ within the count cap, take groups of
+$m$ spacings, appending the remainder to the final group. Each
+spacing belongs to exactly one group, of size between $m$ and $2m$.
+[<code>Broad.inactive</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
+gives the identity motion when the decoded count exceeds the cap
+or $N+1<m$. For distinct in-block observations,
+[<code>Broad.Ordered.boundary_count</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
+identifies the rank used by the bridge with the actual count
+through each internal boundary.
+[<code>Broad.Ordered.bridge_eq</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
+checks the sign and scale at that boundary. Multiplying the bridge
+by $n$ gives $V$ above with $M(u)$ equal to **expected mass minus
+observed count**, as required by (33).
+
+[<code>Broad.selected_stable</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
+proves width stability on every finite batch with $n>0$ decoded
+slots, including ties, padding and truncation. The decoder lists
+the in-block points in increasing order with ties allowed and
+padding at the end, so no cut lies strictly inside a listed spacing.
+[<code>Broad.move_meas</code> and <code>Broad.move_inverse</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
+give measurable shifts with inverse at the opposite time. The
+decoded count selects the transport and stays fixed along the flow.
+Build with <code>lake build HistogramAIC.LikelihoodBroadRanks</code>.
+No human has read this proof.
+
+**Lean.** [<code>Broad.velocity_diff</code>](../lean/HistogramAIC/LikelihoodBroadSpeed.lean)
+identifies the velocity difference across a single spacing for
+any nondecreasing sample, $N\le n$, $n>0$. It is the group bridge
+increment times the spacing weight divided by the floored group
+weight, times the global switch. Only this spacing contributes,
+even for tied coordinates. For weight floor $d>0$, if every
+absolute bridge increment in original coordinates is at most $D$,
+[<code>Broad.rank_bound</code> and <code>Broad.ranks_bound</code>](../lean/HistogramAIC/LikelihoodBroadSpeed.lean)
+give $D/d$ for a single velocity difference and $nD/(2d)$ for the
+Lipschitz constant on all ranked endpoints. This uses zero weight
+for spacings of length at most $2/n$. Build with
+<code>lake build HistogramAIC.LikelihoodBroadSpeed</code>.
+No human has read this proof.
+
+**Lean, conditional.** [<code>Broad.width_change</code> and <code>Broad.active</code>](../lean/HistogramAIC/LikelihoodBroadSpeed.lean)
+require the increment bound throughout $[-\tau,\tau]$. Then
+spacing lengths change by at most $D\tau/d$. If this is at most
+$1/n$ and every group initially has at least $3d$ spacings of
+length at least $4/n$, the switch stays fully on. Each such
+spacing keeps length at least $3/n$ and hence unit weight.
+No human has read this proof.
+
+**Lean.** [<code>Broad.field_bound</code>](../lean/HistogramAIC/LikelihoodBroadPersist.lean)
+bounds the absolute velocity at any point by the largest absolute
+bridge value for the rank plan on a nondecreasing sample (or zero
+if there are no internal boundaries). When the global switch is
+nonzero, the cumulative weight fractions decrease across groups
+because the groups are ordered. Their consecutive differences
+are nonnegative and telescope to at most one. This argument
+also covers a partially active switch. Build with
+<code>lake build HistogramAIC.LikelihoodBroadPersist</code>.
+No human has read this proof.
+
+**Lean, conditional.** [<code>Broad.Initial.displacement</code> and <code>Broad.Initial.velocity_bound</code>](../lean/HistogramAIC/LikelihoodBroadPersist.lean)
+use initial bounds on a nondecreasing sample in a block
+$[l,r]\subseteq[0,1]$. In original coordinates assume absolute
+bridge values at most $B$, absolute bridge increments at most $D$,
+absolute unbridged residuals (after division by the density) at
+internal boundaries at most 2, and absolute slope of the linear
+bridge correction at most 1. If $18\tau\le1$, then for $|t|\le\tau$
+all velocities are bounded by $2B$ and the sample moves by at most
+$2B\tau$ in supremum norm. Indeed a displacement of size $M$
+changes a bridge value by at most $9M$, so the maximum displacement
+satisfies $M\le\tau(B+9M)$.
+[<code>Broad.Initial.controlled</code> and <code>Broad.Initial.active</code>](../lean/HistogramAIC/LikelihoodBroadPersist.lean)
+therefore give the preceding moving increment bound with
+$D+36B\tau$ in place of $D$. For $N\le n$, the initial large
+spacings and $(D+36B\tau)\tau/d\le1/n$ suffice for full activation.
+No human has read this proof.
+
+**Lean.** [<code>Broad.initial_event</code>](../lean/HistogramAIC/LikelihoodBroadScan.lean)
+supplies the initial bridge bounds for the linear density on one
+event of probability at least $1-n^{-4}$ for $n>0$ iid observations.
+The event works simultaneously for all equal grid blocks of width
+$w_b\ge 1/n$, all integer group sizes $m>0$ and all integer count
+caps $c$ satisfying the two inequalities below. Here $c$ is the
+block cap, separate from the lower endpoint of the count window.
+With $J=\log(507n^{10})+2$, put
+$$
+ e_k=2\sqrt{Jk}+6J+4,\qquad b_k=2e_k/n,\qquad s_k=2(k+e_k)/n.
+$$
+Require $2nw_b+7J\le c$ and $b_c\le w_b$. The decoded count is
+at most $c$ and the preceding bounds hold with
+$$
+ B=2b_c,\qquad D=b_{2m}+(2b_c+b_c/w_b)s_{2m}.
+$$
+[<code>Broad.Window.err</code> and <code>Broad.Window.increment</code>](../lean/HistogramAIC/LikelihoodBroadScan.lean)
+use the interval deviance scan. On intervals with at most $k$
+points the absolute count error is at most $e_k$ and the length
+is at most $s_k$. For widths below $1/n$ use the upper count bound
+on a containing interval of width $1/n$ inside the block.
+Consecutive group boundaries enclose at most $2m$ points, including
+the final group. The two terms multiplying $s_{2m}$ account for
+variation of the density denominator and the linear correction.
+Build with
+<code>lake build HistogramAIC.LikelihoodBroadScan</code>.
+No human has read this proof.
+
+**Lean.** [<code>Broad.activation_event</code>](../lean/HistogramAIC/LikelihoodBroadWindows.lean)
+supplies both the initial bounds and full activation throughout
+$[-\tau,\tau]$ for the linear density. Fix $n>0$ and an integer
+$m\ge2$. Put $p=e^{-6}/4$. The exceptional probability for $n$
+iid observations is at most
+$$
+ n^{-4}+n^2 e\sqrt n\exp(-p(m-2)).
+$$
+In addition to the preceding grid and cap conditions, require
+$m+J\le nw_b/4$, $0<3d\le p(m-2)$, $18\tau\le1$ and
+$(D+36B\tau)\tau/d\le1/n$, with $d$ the weight floor.
+The event works simultaneously for all such choices with this $m$.
+
+[<code>Broad.abundant_event</code>](../lean/HistogramAIC/LikelihoodBroadWindows.lean)
+uses the fixed-sample spacing comparison. For independent
+exponential spacings, a spacing exceeds 6 with probability $e^{-6}$.
+The exponential moment of minus the number of successes bounds
+the chance of fewer than $pq$ successes in a window of at least
+$q$ spacings by $\exp(-pq)$. The comparison costs $e\sqrt n$,
+and there are at most $n^2$ rank windows.
+[<code>Broad.Abundant.witnesses</code>](../lean/HistogramAIC/LikelihoodBroadWindows.lean)
+uses $q=m-2$ to avoid both artificial endpoints. Each successful
+gap in scaled cdf coordinates gives a distinct physical spacing
+of length at least $4/n$ in original coordinates since $f\le3/2$.
+Build with
+<code>lake build HistogramAIC.LikelihoodBroadWindows</code>.
+No human has read this proof.
+
+**Lean.** [<code>Broad.scheduled_event</code>](../lean/HistogramAIC/LikelihoodBroadSchedule.lean)
+discharges the numerical conditions for all sufficiently large $n$.
+Take the equal grid with <code>Pair.joins</code> internal boundaries,
+$m=\lfloor H/(\log n)^{100}\rfloor$ with $H=n/\mathrm{scale}(n)$,
+$c=\lfloor 3nw_b\rfloor$, weight floor $d=pm/8$ and
+$\tau=n^{-3/50}$. Here $p=e^{-6}/4$. Outside one measurable event
+of iid probability at most $2/n^4$, all blocks satisfy the initial
+bridge and spacing bounds above and all broad switches are fully on
+throughout the signed time interval.
+[<code>Broad.sizes</code> and <code>Broad.Sizes.budget</code>](../lean/HistogramAIC/LikelihoodBroadSchedule.lean)
+use $\sqrt n(\log n)^2\le m\le nw_b/128$ eventually. The coarse
+inequalities $e_c,e_{2m}\le m$ suffice to verify activation.
+The sharper expressions for $B$ and $D$ remain in the conclusion
+for the reward estimates. Build with
+<code>lake build HistogramAIC.LikelihoodBroadSchedule</code>.
+No human has read this proof.
+
+**Lean.** [<code>Broad.approximation_event</code>](../lean/HistogramAIC/LikelihoodBroadApprox.lean)
+bounds the broad velocity along the motion by comparison with the
+initial centered residual $C$. On the same event as above, simultaneously
+on every block, for $|s|\le\tau$ and every $x\in[l,r]$,
+$$
+ |v_s(\phi_s(x))-C(x)|\le D+18B\tau .
+$$
+[<code>Broad.field_group</code>](../lean/HistogramAIC/LikelihoodBroadApprox.lean)
+expresses the velocity as a convex combination of the two endpoint
+values of the moving bridge, with zero at either outer endpoint.
+Order preservation keeps the tag between the corresponding endpoints.
+[<code>Broad.Window.approx</code>](../lean/HistogramAIC/LikelihoodBroadApprox.lean)
+uses the initial scan on each side of the tag, each containing at most
+$2m$ observations. This costs $D$. The shift of either endpoint costs
+at most $9\cdot 2B\tau$. No scan of the transported sample is needed.
+Build with <code>lake build HistogramAIC.LikelihoodBroadApprox</code>.
+No human has read this proof.
+
+**Lean.** [<code>Broad.Ready.freeze</code>](../lean/HistogramAIC/LikelihoodBroadDerivative.lean)
+compares the likelihood reward derivative on each bin with its
+expression at the initial coordinates. Keep the actual velocity
+$v_s(x)=\partial_s\phi_s(x)$ in both expressions. Write $S(\phi,v)$
+for <code>Variation.slope</code> at time $s$, $k$ for the bin count
+and $Q=n(D+36B\tau)/(2d)$. On the event above, for every ordered
+pair of admissible cuts in a block and $|s|\le\tau$,
+$$
+ |S(\phi,v)-S(\mathrm{id},v)|\le 2kQ^2\tau+24nB^2\tau .
+$$
+For the width $w_s$ between the cuts,
+[<code>Broad.Initial.cut_change</code>](../lean/HistogramAIC/LikelihoodBroadDerivative.lean)
+uses $|w'_s|\le Qw_s$ and $Q\tau\le 1/2$ to bound the maximum width
+by $2w_0$. Thus $|w_s-w_0|\le 2Q\tau w_0$, which controls the change
+of denominator even at the width floor. The remaining terms use
+$|v_s|\le 2B$, displacement at most $2B\tau$ and $f\ge 1/2$.
+The next two steps compare the expression at the initial coordinates
+with the centered log likelihood gap.
+Build with <code>lake build HistogramAIC.LikelihoodBroadDerivative</code>.
+No human has read this proof.
+
+**Lean.** [<code>Broad.moment_eq</code>](../lean/HistogramAIC/LikelihoodBroadMoment.lean)
+gives a discrete expression for the integral needed in the comparison.
+On a bin $(l,r]$ with $k$ distinct observations put
+$D(t)=N(l,t]-n(F(t)-F(l))$, $d=D(r)$ and
+$P=\sum_{l<X_i\le r} D(X_i)$. Then
+$$
+ P=n\int_l^r D(t-)f(t)\,dt+(d^2+k)/2 .
+$$
+The term $k/2$ comes from counting each point at its own rank.
+The proof sums the ranks and applies
+[<code>observed_integral</code>](../lean/HistogramAIC/LikelihoodGapScan.lean)
+to $f$. Only observations inside this bin must be distinct, so
+repeated padding values are harmless.
+
+**Lean.** [<code>Broad.Window.linear_gap</code>](../lean/HistogramAIC/LikelihoodBroadMoment.lean)
+applies on a scanned block with strictly increasing observations
+inside the block. Put $w=r-l$, $u=k/(nw f(r))-1$ and $e=e_K$ for
+the count error bound at cap $K\ge k$. If $2e/(nw)+w\le 1/2$ then
+$$
+ \left|\mathrm{binGap}-\left(du+\frac{P}{nf(r)^2}\right)\right|
+ \le 8(e+1)w^2+2|d|u^2+2(d^2+k)/n .
+$$
+The three terms bound the cost of replacing $1/f(t)$ by
+$f(t)/f(r)^2$ in the prefix integral, linearizing the log ratio
+and dropping the rank correction. The next result checks this
+condition on long bins.
+Build both results with <code>lake build HistogramAIC.LikelihoodBroadMoment</code>.
+No human has read this proof.
+
+**Lean.** [<code>Broad.slope_identity</code>](../lean/HistogramAIC/LikelihoodBroadComparison.lean)
+compares the derivative at the initial coordinates with the same
+discrete expression. Write $v$ for the velocity along the motion,
+$R(z)=(v(z)-v(l))f(z)+D(z)/n$. Then
+$$
+ S(\mathrm{id},v)-du-\frac{P}{nf(r)^2}
+ =-nu(R(r)+wv(l))-
+ \sum_{l<X_i\le r}\left(\frac{v(X_i)}{f(X_i)}-
+ \frac{v(l)}{f(r)}+\frac{D(X_i)}{nf(r)^2}\right).
+$$
+[<code>Broad.Window.compare</code>](../lean/HistogramAIC/LikelihoodBroadComparison.lean)
+bounds $R$ using the initial bridge approximation. If $|v|\le U$
+and $|R|\le R_*$ on the bin, each summand has absolute value at
+most $4R_*+12Uw$.
+
+**Lean.** [<code>Broad.long_event</code>](../lean/HistogramAIC/LikelihoodBroadComparison.lean)
+combines these bounds with the cost of freezing coordinates.
+For fixed $W\ge1$ and all sufficiently large $n$, outside an event
+of iid probability at most $2/n^4$, the absolute difference between
+the moving reward derivative and the initial centered gap is at most
+<code>longCost</code>. This holds simultaneously for all blocks,
+$|s|\le\tau$ and occupied bins between admissible cuts satisfying
+the width floor, count cap $2\lceil 4WH\rceil$ and expected count
+at least $H/(\log n)^8$. Since $f\le2$ this gives physical width
+at least $H/(2(\log n)^8)$, sufficient for
+<code>Broad.long_height</code> by the group size bound.
+The convergence of <code>longCost</code> to zero remains to be proved in Lean.
+Build with <code>lake build HistogramAIC.LikelihoodBroadComparison</code>.
+No human has read this proof.
+
+**Lean.** [<code>Rule.total_lip</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
+gives a locally Lipschitz extension for each fixed initial sample,
+$n>0$. Freeze the rank counts, eligibility tests and representatives
+of distinct cuts. Evaluate the continuous switches at the moving
+coordinates, floor the mass at $1/2$ inside the logarithm and the
+tent denominator at $1/n$, and sum over labelled pairs. Clip the
+total velocity to the radius bound divided by $n$.
+[<code>Rule.motion_stable</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
+proves that for ordered nonoverlapping cells inside the block, at
+every real time, every allowed pair passes the minimum width test
+exactly when it passed initially. Near the cutoff both velocities
+vanish. The cell collars keep a moving point far enough from the
+ends that its partner must lie in the same cell, where the pair
+switch shuts off the motion. Build with
+<code>lake build HistogramAIC.LikelihoodCellExtension</code>.
+No human has read this proof.
+
+**Lean.** [<code>Rule.path_deriv</code>](../lean/HistogramAIC/LikelihoodCellAgreement.lean)
+identifies the velocity along this flow with the short selector for
+every sample of positive size, every tagged point and every real time
+when the block lies in $[0,1]$ and the cells satisfy
+<code>Rule.Layout</code> (ordered, possibly touching or degenerate).
+Order and width stability preserve eligibility. The two floors are
+inactive on eligible pairs. Each loser has a competitor whose
+separation factor is zero, including all maximizers in a tie.
+Consequently the sum gives exactly the selected profile, and the
+radius bound makes the final clipping redundant. Build with
+<code>lake build HistogramAIC.LikelihoodCellAgreement</code>.
+No human has read this proof.
+
+**Lean, conditional.** [<code>Rule.path_speed</code>](../lean/HistogramAIC/LikelihoodCellAgreement.lean)
+and [<code>Rule.Initial.path_error</code>](../lean/HistogramAIC/LikelihoodCellAgreement.lean)
+now give the preceding short speed and slope estimates for the
+constructed motion. Speed still requires the count scan for the
+block, $J\ge0$ and $0<\tau\le1$. The slope estimate requires
+the initial margins, $n\delta\le1$ and
+$4(2P+1)\tau\,\mathrm{radius}(P)\le n\delta$.
+No human has read this proof.
+
+**Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
+shows that for the same cell layout the entire velocity function
+is unchanged if the initial data are recomputed at any time along
+the short motion. For repeated observations, strict monotonicity
+preserves the set of labels representing each cut, hence also the
+chosen representative. The product over distinct cuts reindexes
+by the increasing motion.
+[<code>Rule.move_inverse</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
+therefore inverts the sample-dependent shift at time $t$ by the
+shift at $-t$ for every finite batch, using the first $n>0$ decoded
+slots of the specified grid block, with padding when necessary.
+Build with <code>lake build HistogramAIC.LikelihoodCellInverse</code>.
+No human has read this proof.
+
+**Lean.** [<code>Rule.path_meas</code> and <code>Rule.move_meas</code>](../lean/HistogramAIC/LikelihoodCellMeasurable.lean)
+give measurability at every fixed time for the moved sample and
+the shifted batch, respectively, for the preceding layouts. For
+each cell, record its count, the counts and eligibility of labelled
+pairs, membership of points in the closed and open cell, and the
+order comparisons. These data take countably many values. The
+order determines which labels coincide. Taking one representative
+of each distinct interior point recovers the product of width
+switches, since every factor involving a cut outside the open
+cell is one. Thus each part of this measurable partition uses
+one fixed transport. Build with
+<code>lake build HistogramAIC.LikelihoodCellMeasurable</code>.
+No human has read this proof.
+
+**Lean, conditional.** [<code>Rule.comparison</code>](../lean/HistogramAIC/LikelihoodCellMeasurable.lean)
+supplies the short part of <code>Moves.Comparison</code> when the
+motion is the constructed path on the decoded block. It assumes
+the expectation change bound for the backward shift, and the
+block tests and count scan off a measurable event of probability
+at most $\eta$. For $J\ge0$, $0<\tau\le1$, use the preceding
+price and cost bounds with $U=\mathrm{charge}(J,\mathrm{radius}(P))$
+and $V=0$. The change of law in (34) remains open in Lean.
 No human has read this proof.
 
 **Lean, conditional.** [<code>Moves.smooth</code>](../lean/HistogramAIC/LikelihoodSecant.lean)
