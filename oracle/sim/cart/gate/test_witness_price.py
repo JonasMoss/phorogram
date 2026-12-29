@@ -3,7 +3,7 @@ from fractions import Fraction as F
 from itertools import product
 import unittest
 
-from witness_price import retained_arm, retained_price
+from witness_price import retained_arm, retained_price, retained_overlap
 from witness_price import aggregate, height_fold, height_surplus, location_price, pointwise_limit, price
 
 
@@ -105,6 +105,11 @@ class HeightOrder(unittest.TestCase):
 
 
 class RetainedPrice(unittest.TestCase):
+    def test_positive_overlap(self):
+        rows = retained_overlap()
+        self.assertEqual(len(rows),5)
+        self.assertTrue(all(exp>=9211 for _,_,exp in rows))
+
     def test_two_generations(self):
         leaf = [(0,0),(1,0)]
         c = retained_price([(F(1,2),i,leaf,leaf) for i in (0,4)])

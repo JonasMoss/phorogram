@@ -711,3 +711,63 @@ $$
        \frac{1}{1-k+w^2}-\frac{(1+\rho)^2}{1-h+w^2}.
 $$
 The ratio $(1-k+w^2)/(1-h+w^2)$ is nondecreasing since $h\le k$, and $\rho$ increases. Thus $G$ also increases then decreases. Only the root of $G=M_1/(M_0\sqrt h)$ on the increasing part can give an interior minimum. This gives a scalar test in place of finding all intersections. An implementation using interval bounds can keep the constraint whenever the sign is inconclusive.
+
+## The price of a short overlap past the search
+
+**Paper.** In the consecutive-ancestor setting above there is a quantitative estimate even when deletion fails. It has no dependence on the current pin location. It has not had independent AI review. No human has read this.
+
+Suppose $e\ge1$, $k\ge1/3$, and $H(x)\ge M_2$ for $p\le x\le3/4$. Use $a_R$ from (R) on the right child, keeping the latest two ceilings and dropping the older one. Let $A=|I|^{3/2}/4$. Choose $3/4<x_*<1$ such that $M_1\le M_0\phi_t(kx_*)$, and define
+$$
+ d=\frac1{1-x_*}-4,\quad
+ g=\sqrt3\,(H(3/4)-M_2),\qquad
+ b=\sqrt{1-k}\,(M_0\phi_t(k)-M_1)-A/8.
+$$
+For $g>0$ and $0\le bd\le g$,
+$$
+                         1-a_R\le \exp\left(-\frac{(g+bd)^2}{2d}\right).
+                                                                    \tag{18}
+$$
+A larger upper bound on $d$ and smaller nonnegative $g,b$ work too if they satisfy the same inequalities. Indeed the event used below only gets larger.
+
+### Proof
+
+An extra test is needed only on $3/4<x<x_*$. Write $q=1-p$, $s=(x-p)/(1-x)$, $T=3-4p$. This interval in Brownian time is $(T,T+qd)$. After subtracting the right child chord and dividing by $\sqrt{q|I|}/(1+s)$ the ordinary child bridge becomes standard Brownian motion, as in (4). At time $T$ the new signed test implies an upper bound
+$$
+         M_2(\sqrt{p+T}-\sqrt p)-2Aq^{3/2}T/(1+T).
+$$
+The older ceiling at $s$ is
+$$
+         O(s)=\sqrt{p+s}\,H(x)-M_2\sqrt p-2Aq^{3/2}s/(1+s).
+$$
+Its gap above the displayed bound at $T$ is $\sqrt q\,g$.
+
+The first term $\sqrt{p+s}H(x)$ is concave on $s\ge T$. Indeed the old ceiling in $X$ coordinates minus the current chord is concave as a function of $x$, being affine plus a positive multiple of an ancestor radius. Multiply by $(1+s)/\sqrt{q|I|}$ at $x=(p+s)/(1+s)$. This preserves concavity by using weights proportional to $1+s$ in the concavity inequality. The limit after dividing by $s$ at infinity is
+$\sqrt{(1-k)/q}(M_0\phi_t(k)-M_1)$ by substitution. Hence every forward secant slope is at least this number. The last term in $O$ has derivative at least $-A/(8\sqrt q)$ after $T$. Thus the older test can only fail if, for some $0<u<qd$, the increment from $T$ exceeds $\sqrt q\,g+bu/\sqrt q$.
+
+Conditional on the ordinate at $T$, further upper restrictions can only decrease the probability of this increasing crossing event. To justify this with both contacts first use positive gaps at both child pins. On the right portion remove the remaining upper tests by association. The resulting ordinary bridge to the remote pin, in the same Brownian coordinates, has increments of a Brownian motion plus a deterministic drift tending to zero with the remote pin displacement. This bound on increments is independent of the ordinate at $T$. Then take contact limits, using continuity of linear-boundary passage probabilities. Brownian scaling removes $q$ from the comparison.
+
+For a standard Brownian motion on $[0,d]$ use the exponential martingale with parameter $\theta=(g+bd)/d\ge2b$. At a crossing of $g+bu$ its logarithm is at least $\theta g+u(\theta b-\theta^2/2)$, minimized at $d$. The maximal inequality gives (18). There is no stopping argument at a CART cut.
+
+### A uniform family
+
+**Computer-assisted.** Assume
+$$
+ \tfrac12\le t\le\tfrac35,\quad \tfrac12\le k\le R(t),\qquad
+ A\le M_0/4,\quad M_2\le M_0/8 .
+$$
+Each row guarantees $a_R>0.9999$ and the other child has $a_L=1$. These are fractions in the conditional mass comparison, not estimates of how frequently the histories occur. The first row already includes genuine failures of deletion, since $\phi_{1/2}(3/8)<0.442$. For instance take $t=k=p=1/2$, $M_0=17$, $M_1=0.442 M_0$, $M_2=0.1 M_0$, $A=2$. Both historical tests have strict slack at the current pin, as $H(1/2)>0.12 M_0$ and $M_1\phi_{1/2}(1/2)>0.22M_0$. No human has read this calculation and it has not had independent AI review.
+
+| Upper $M_1/M_0$ | Lower $M_0$ | Lower exponent in (18) |
+|---:|---:|---:|
+| 0.442 | 17 | 9.818 |
+| 0.445 | 39 | 9.561 |
+| 0.450 | 71 | 9.324 |
+| 0.455 | 117 | 9.381 |
+| 0.460 | 208 | 9.294 |
+
+Here $k\le7/12$. The concavity test for $J$ holds on the search since the sum there is at least $1/\sqrt{2.5}+1/\sqrt{4+21/8}>1$. It suffices to check $H(3/4)\ge M_2$. For a row with upper ratio $c$ use
+$$
+ \frac{H(3/4)}{M_0}\ge
+ \sqrt{3/2}\left(\frac1{\sqrt{1/2}+\sqrt{1.1}}-c\right).
+$$
+Indeed the first term in the bracket defining $H$ increases with $t$. Its derivative in $k$ has the sign of $\rho-3k/4$ at $x=3/4$, which is positive since $\rho^2\ge(2/5)/(2/5+7/9)>(7/16)^2$. The negative term increases with $k$ too. For $b/M_0$ use $\sqrt{5/12}(\phi_{1/2}(1/2)-c)-1/32$. Finally $x_*=4c^2/(1+c^4)$ solves $\phi_{1/2}(x_*/2)=c$, so it works across the range. [The rational check](../sim/cart/gate/witness_price.py) in `retained_overlap` uses square root enclosures, rounds the exponent down to thousandths and compares a 30-term lower sum for its exponential with 10000. Run `python3 -B -m unittest test_witness_price` in that directory.

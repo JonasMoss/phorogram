@@ -354,3 +354,36 @@ def retained_price(rows):
     if x!=1:
         raise ValueError("pin masses must sum to one")
     return _lower_hull(curve)
+
+
+def retained_overlap():
+    """Uniform mass lost beyond the search in cart-walls.md.
+
+    Use the increasing-slope estimate after Brownian time inversion.
+    Every exponent is rounded down with rational arithmetic.
+    """
+    from math import factorial
+    def lo(x):
+        return sqrt_bounds(F(x))[0]
+    def hi(x):
+        return sqrt_bounds(F(x))[1]
+    # Older-ceiling concavity test through 3/4 and slope at infinity.
+    assert 1/hi('2.5')+1/hi(F(4)+F(7,4)*F(3,2))>1
+    # rho >= kx at x=3/4 across the stated range.
+    assert F(2,5)/(F(2,5)+F(7,9))>F(7,16)**2
+    threshold = 1/(hi('.5')+hi('1.5'))
+    assert threshold>F('.5176')
+    rows = []
+    for num,height in [(442,17),(445,39),(450,71),(455,117),(460,208)]:
+        ratio = F(num,1000)
+        cut = 4*ratio**2/(1+ratio**4)
+        duration = 1/(1-cut)-4
+        base = lo('1.5')*(1/(hi('.5')+hi('1.1'))-ratio)
+        gap = lo(3)*(base-F(1,8))
+        slope = lo(F(5,12))*(threshold-ratio)-F(1,32)
+        assert 0<duration and 0<slope and duration*slope<gap
+        exponent = height**2*(gap+slope*duration)**2/(2*duration)
+        units = exponent*1000//1
+        assert sum(F(units,1000)**j/factorial(j) for j in range(30))>10000
+        rows.append((num,height,units))
+    return rows
