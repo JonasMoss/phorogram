@@ -17,6 +17,7 @@ public import HistogramAIC.LikelihoodMesh
 public import HistogramAIC.LikelihoodBoundary
 public import HistogramAIC.LikelihoodBracket
 public import HistogramAIC.LikelihoodScan
+public import HistogramAIC.LikelihoodStops
 public import HistogramAIC.LikelihoodSearch
 public import HistogramAIC.LikelihoodOccupied
 public import HistogramAIC.LikelihoodPilot

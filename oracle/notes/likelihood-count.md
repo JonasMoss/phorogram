@@ -3251,14 +3251,84 @@ uses the half-open convention so adjacent pairs sharing an endpoint
 still give disjoint coordinate sets. The exceptional event is fixed
 before the packing is selected.
 
-To apply this to the [observation scan](#a-scan-on-observation-endpoints),
-construct the exponential-spacing processes and the finite rate mesh,
-verify the stopping tests and their support in spacing indices, and
-pay for block ends and the difference between centred gain and deviance
-in <code>Covers</code>. The transfer to the conditioned sample remains
-open. In particular independence is required of the input coordinates,
-which cannot simply be taken to be the conditioned spacings. Build with
-<code>lake build HistogramAIC.LikelihoodScan</code>.
+Build with <code>lake build HistogramAIC.LikelihoodScan</code>.
+No human has read this proof.
+
+#### Rate meshes in Lean
+
+**Lean.** For independent rate-one exponential spacings let $Y_k$
+be the sum of the first $k$ and put $A(k,y)=k\log(k/y)+y-k$.
+The [one-sided scan](../lean/HistogramAIC/LikelihoodRates.lean)
+<code>OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.Segment.Rate.scan</code>
+bounds the probability that some $1\le k\le H$ with $k\le n$ and
+$1/2\le Y_k\le n$ has $A(k,Y_k)\ge s$ by
+$$
+ 2(M+1)e^{-(1-\delta)s},
+ \qquad s\ge1,\quad 0<\delta\le1,\quad M\delta\ge\log(2n^2).
+$$
+Here $n\ge1$ is the mass scale, $H$ a finite rank horizon and $M$
+a nonnegative integer. The bound is uniform in the horizon.
+
+For fixed log rate $\theta$, <code>martingale</code> proves that
+$\exp\{k\theta+(1-e^\theta)Y_k\}$ is a mean-one martingale in
+the filtration of the first $k$ spacings. Multiplying the rate-one
+density by one likelihood increment gives the density of rate
+$e^\theta$. Independence of the next gap gives the martingale identity.
+
+The grid in <code>detect</code> is geometric in absolute log rate.
+At deviance at least one, $\theta_*=\log(k/y)$ satisfies
+$1/n\le|\theta_*|\le2n$ by $\log u\le u-1$. Round its magnitude
+down to $e^{j\delta}/n$ for some $0\le j\le M$, preserving sign.
+The result is $u\theta_*$ with $1-\delta\le e^{-\delta}\le u\le1$.
+The log likelihood ratio is concave in log rate and zero at zero,
+so rounding retains at least $(1-\delta)A(k,y)$. Apply the
+[one-sided maximal bound](#disjoint-pair-scans-in-lean) on both
+signs. This proves the general scan with a larger grid than the
+special short-length estimate in the [paper argument](#a-scan-on-observation-endpoints).
+No human has read this proof.
+
+**Lean.** The [two-sided scan](../lean/HistogramAIC/LikelihoodStops.lean)
+<code>Rate.disjoint_pairs</code> allows $N$ anchors. Each specifies
+two injective sequences of gap indices whose first $H$ indices are
+disjoint across the two sides. Different anchors may use overlapping
+sequences. Use the same bounds on ranks and masses as above. For
+integer $p\ge0$, the probability of selecting $m$ distinct anchors
+with combined left and right deviance at least $p+1$ at each and
+mutually disjoint selected gap sets is at most
+$$
+ \frac{(Nq)^m}{m!},\qquad
+ q=(p+1)[2(M+1)]^2\exp\{2-(1-\delta)p\}.
+$$
+One may choose $\delta=1/(p+1)$ and
+$M=\lceil(p+1)\log(2n^2)\rceil$. The mesh then loses at most
+one additional log unit in this exponent.
+
+The lemma <code>localize</code> splits the required level into
+$i,p-i$ by rounding down the left deviance and capping at $p$.
+Each side stops at the first qualifying rank, which only shrinks
+its support. The tests are measurable in those gaps and mutually
+exclusive across stopping ranks. Below level one, time zero suffices
+for the relaxed log threshold $(1-\delta)s-1$. This explains the
+two units in the exponent. The factorial bound now applies even
+when ranks and anchors are selected from the sample.
+No human has read this proof.
+
+**Lean, conditional.** In the same file <code>Rate.anchors</code>
+provides the [packing bound](#disjoint-pair-scans-in-lean) for these
+specific tests under <code>Covers</code>. For consecutive gaps
+<code>Rate.conditional_pairs</code> bounds the iid probability of a
+measurable event $E$ by $(Nq)^m/(m!\alpha)$ if an auxiliary sample
+$X$ and event $D$ satisfy
+$\Pr(D,X\in B)=\alpha P_{\rm iid}(B)$ for every measurable $B$,
+$\alpha>0$, and $D\cap\{X\in E\}$ almost surely supplies the
+$m$ disjoint pairs above. The two scans read consecutive gaps
+backwards and forwards from each anchor, with room for $H$ gaps
+before the first anchor. Independence is used only before conditioning.
+
+It remains to prove this representation in mass coordinates and
+verify the evidence for the histogram events, including block ends,
+the anchor range and the difference between centred gain and deviance.
+Build with <code>lake build HistogramAIC.LikelihoodStops</code>.
 No human has read this proof.
 
 #### Training comparison in Lean

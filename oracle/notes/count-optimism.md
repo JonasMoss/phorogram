@@ -3134,9 +3134,10 @@ minimax claim over all of $\ell^2$.
   The [spacing bound and price endpoint tests](likelihood-count.md#bracketing-histogram-prices-in-lean)
   reduce the bracket to pair scans and a low-price trial (**Lean, conditional**).
   The [factorial scan bound](likelihood-count.md#disjoint-pair-scans-in-lean)
-  is **Lean**, its histogram application **Lean, conditional**. Next
-  construct the exponential-spacing witnesses and rate mesh, verify
-  coverage and conditioning, then tackle the trial and the two motions.
+  and [exponential-spacing scan](likelihood-count.md#rate-meshes-in-lean)
+  are **Lean**. The iid application is **Lean, conditional**. Next prove
+  the conditional representation and verify coverage for centred histogram
+  gains, then tackle the low-price trial and the two motions.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
