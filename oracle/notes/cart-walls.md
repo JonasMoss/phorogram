@@ -8,6 +8,8 @@ The [ordered-wall comparison](#winning-heights-between-ordered-walls) reduces un
 
 There is a [limit to pointwise methods](#why-pointwise-prices-alone-cannot-reach-three). Under arbitrary earlier upper tests, even keeping two endpoint lines and using the exact winning density at each location cannot certify 3 by the recursion specified there.
 
+The [surviving mass recursion](#carrying-the-surviving-mass-down-the-tree) links prices at successive nodes. An [exact deletion test](#exactly-when-an-endpoint-constraint-can-be-dropped) identifies cases where forgetting an old endpoint loses no mass.
+
 ## 1. Keep two endpoint constraints and one other constraint
 
 A signed winner fixes a ceiling on the path over the search interval. At a descendant, several such ceilings may overlap. Keep the lower envelope of the ceilings, restricted to their actual domains. Whenever a retained function equals that envelope only where another one gives the same bound, the redundant function can be discarded. Remove redundant functions one at a time.
@@ -554,3 +556,118 @@ $$
 The test exhausts all 54 joint vertex assignments and checks every supporting segment. At full mass the loss from the discarded test is $1/3$ after averaging. This is an arithmetic example only.
 
 For a continuous calculation, integrate upper bounds on the negative part of $B_\lambda$ using the two arm kernels. It is always nonpositive because one may set both fractions to zero. Divide by a **lower** reference mass. The important additional inputs are lower bounds on the ratios $a_j$. Try keeping both endpoint ceilings with their actual reaches, using one extra ceiling where the departing endpoint matters. Compare the accumulated loss in (R) with the price of simply dropping the affected child. No uniform numerical bound for those fractions or for (R) at the terminal contact states has been established.
+
+## Exactly when an endpoint constraint can be dropped
+
+**Paper.** For the two actual endpoint constraints from the previous two signed cuts, the test below decides when the departing one is redundant. In particular, if the first two chosen child fractions are both at least 0.45 and the second height is at most 0.40 times the first, **neither child loses any reference mass** from forgetting its departing endpoint constraint. In (R) both $a_j$ are then one. This conclusion is uniform in the location and height of the next signed winner. No human has read this and it has not had independent AI review.
+
+### The test
+
+Work with positive signed heights on continuing branches as in [the stopping rule](#2-stop-at-a-nonpositive-signed-maximum). The parent of an interval $B$ chose it with fraction $t\in[1/4,3/4]$ at height $M_0>0$. Call the cut the left end of $B$ by reflection if needed. The next signed cut, at fraction $k\in[1/4,3/4]$ from that end of $B$, has height $M_1>0$. Consider the child $I$ that keeps the left end, of length $k|B|$. Its two reference ceilings come from just these two cuts. Now take a signed pin at fraction $p$ of $I$ from the left, of height $M_2>0$. Take interior pins with strict slack at older tests as in (1). All conclusions about redundancy are relative to the indicated reference. Extra tests in a true history could imply still more.
+
+Put
+$$
+ R(t)=1-1/(4t),\quad e=R(t)/k,\quad
+ \phi_t(y)=\frac{\sqrt{y/(1-y)}}{\sqrt{1-t+y/(1-y)}+\sqrt{1-t}} .
+$$
+Define $\phi_t(0)=0$. With $x$ measured from the left of $I$, set
+$$
+ H(x)=\sqrt{\frac{x}{1-x}}\left(
+ \frac{M_0\sqrt k}{\sqrt{1-t+kx/(1-kx)}+\sqrt{1-t}}-M_1\sqrt{1-k}\right).
+$$
+
+* On the left child discard the right endpoint constraint unconditionally.
+* On the right child the left endpoint constraint is redundant exactly in these cases.
+
+| Old reach in units of $I$ | Condition |
+|---|---|
+| $e\le p$ | Always |
+| $p<e\le3/4$ | $H(e)\ge M_2$ |
+| $e>3/4$ | $k\ge1/3$ and $M_1\le M_0\phi_t(3k/4)$ |
+
+In particular the test for a long reach uses **no data from the current search**. The current pin still has to be feasible. To check the example in the introduction use monotonicity of $\phi_t(y)$ in both arguments and $\phi_{0.45}(3\cdot0.45/4)>0.40$, obtained by squaring. The monotonicity result below also covers the shorter reaches for this example.
+
+### Transforming the ceilings
+
+Set $X(u)=W(u)-u^2/2$ in physical time. The signed contrast is the chord residual of $X$ divided by the radius. On $B$ at inward fraction $y$ the first ceiling on this residual, in units $\sqrt{|B|}$, is
+$$
+ M_0\{\sqrt{(1-y)(1-t+ty)}-(1-y)\sqrt{1-t}\}
+    =M_0\sqrt{y(1-y)}\,\phi_t(y),\qquad 0\le y\le R(t).
+$$
+The bound on the contrast increases with $y$. In just the same way the right endpoint ceiling on $I$ bounds the contrast by $M_1\phi_k(1-x)$ on $kx\ge1/4$. This only reaches down to $x\ge1/3$. If it reaches the left child, the test at the current pin and the new ceiling throughout the overlap imply it. This proves the first discard, valid also in the absence of any left endpoint ceiling.
+
+For the older ceiling take $y=kx$, subtract $x M_1\sqrt{k(1-k)}$ for the new chord, and divide by $\sqrt{kx(1-x)}$. This gives $H(x)$ on $x\le e$. Wherever both endpoint tests apply, the right one implies the older one exactly when $M_1\le M_0\phi_t(kx)$, by comparison on $B$ before the chord change.
+
+### Shape of the older bound
+
+We need two facts about $H$ on the search.
+
+1. If $e\le3/4$, then $H(x)\ge M_2$ on $[p,e]$ follows from the two endpoint inequalities whenever $p<e$.
+2. If $M_1\le M_0\phi_t(3k/4)$, then $H$ is increasing throughout $[1/4,3/4]$, using the formula even where the ceiling is inactive.
+
+To prove them put
+$$
+ w=\sqrt{(1-x)/x},\quad r=\sqrt{1-t},\quad v=1-k+w^2,\quad
+ u=\sqrt{r^2+k/v},\quad J(w)=(r+u)^{-1},\quad \rho=r/u .
+$$
+Then $w H=M_0\sqrt k J-M_1\sqrt{1-k}$. Differentiation gives
+$$
+ J'=\frac{kw}{u v^2(r+u)^2},\qquad
+ \frac{wJ''}{J'}=1-\frac{w^2}{v}(1+\rho)^2,\qquad
+ J-wJ'=J\left(1-\frac{w^2}{v}(1-\rho)\right).
+$$
+Both $w^2/v$ and $\rho$ increase with $w$. At the smallest search value $w_*=1/\sqrt3$,
+$$
+ \frac{w_*}{\sqrt{v_*}}(1+\rho_*)
+ =\frac1{\sqrt{4-3k}}+\frac1{\sqrt{4+3kt/(1-t)}} .
+$$
+When $e\le3/4$, $t\le1/(4-3k)$, so the last sum is at least
+$(1+\sqrt{1-k})/\sqrt{4-3k}\ge1$. Thus $J$ is concave, and so is $w(H-M_2)$ as a function of $w$. This proves fact 1.
+
+For fact 2 it suffices to show
+$$
+ J-wJ'> J(w_*)b,\qquad b=\sqrt{3(1-k)/(4-3k)} .
+$$
+Indeed the height condition gives $M_1\sqrt{1-k}\le M_0\sqrt k J(w_*)b$. This makes $H$ strictly decreasing in $w$. Minimize $J-wJ'$ for $w\ge w_*$. Its limit at infinity is $1/(2r)>J(w_*)b$. At $w_*$ use $w_*^2/v_*=1-b^2$. At any interior minimum $J''=0$, so $w^2/v=1/(1+\rho)^2$. In both cases $\rho\ge c=\sqrt{(4-3k)/(4+9k)}>2/5$ by $t,k\le3/4$. The endpoint and interior tests therefore follow respectively from
+$$
+ (1-c)b<c,\qquad b(1+c)^2<c(3+c).
+$$
+Here $16c^2 b^2=13c^2-1$. After squaring and clearing denominators the two differences are
+$16c^4-(13c^2-1)(1-c)^2$ and
+$16c^4(3+c)^2-(13c^2-1)(1+c)^4$.
+In powers of $z=c-2/5$ the first has positive coefficients. In the second only the linear coefficient is negative, and the constant through quadratic terms sum to
+$9157/15625-5224z/3125+3629z^2/125>0$.
+
+### Necessity and sufficiency
+
+If $e\le p$ the old constraint adds nothing on the right child. For $p<e\le3/4$, fact 1 and acceptance at $p$ give sufficiency. If $H(e)<M_2$, fact 2 forces $M_1>M_0\phi_t(3k/4)$. The right endpoint constraint is therefore weaker than the old one wherever they overlap through $e$. On an open interval just before $e$ the old bound is strictly below every retained bound.
+
+For $e>3/4$, fact 2 gives sufficiency through $3/4$. Beyond that edge $kx\ge1/4$ when $k\ge1/3$. The right endpoint constraint then implies the older one by the comparison on $B$. Conversely, if $k<1/3$ then just beyond $3/4$ neither retained bound applies. If $M_1>M_0\phi_t(3k/4)$, the right endpoint constraint, if present there, is strictly weaker just beyond $3/4$. Either failure again gives an open interval of strict improvement by the older test. On a compact subinterval away from every domain edge, the pinned path under the retained ceilings can exceed the old test with positive probability. Indeed condition on two interior ordinates outside that subinterval with strict slack and use full support of an ordinary bridge between them. This proves necessity for equality of the masses as well as for pointwise redundancy.
+
+**Lean, conditional.** [CartParent.lean](../lean/HaarRisk/CartParent.lean) checks the two polynomial signs and their implications in `Parent.deletion_polys` and `Parent.deletion_tests`, and the reach inequality in `Parent.immediate_reach`. The ceiling geometry, differentiation and support argument are on paper. The test uses two consecutive ancestors. If the older endpoint has survived several intervening cuts, the chord change in $H$ involves all of them.
+
+### An endpoint surviving any number of cuts
+
+**Paper.** There is also an exact test for **any** two positive endpoint ceilings in a signed history, allowing intervening cuts. There is at most one interior local minimum to check per smooth piece. The most recent constraint is still redundant on the child that discards its endpoint. This argument has not had independent AI review. No human has read this.
+
+Keep the notation for $B$ and its older cut. Write $h=|I|/|B|$ and use $k$ for the fraction of the **immediate** parent occupied by $I$. Then $0<h\le k\le3/4$. In the formula for $H$ replace $k$ by $h$ in the first term and replace $M_1\sqrt{1-k}$ by the actual chord change
+$$
+          \Delta=\frac{X(h|B|)-P_B X(h|B|)}{\sqrt{|I|}},
+$$
+where the time origin is the older endpoint and $P_B$ denotes chord interpolation. This follows by exactly the same chord subtraction. The older reach is $e=R(t)/h$.
+
+On $p<x<\min(1,e)$ test the old ceiling against the smaller retained bound. These bounds are $M_2$ through $3/4$ and $M_1\phi_k(1-x)$ from $1/(4k)$ onwards. A gap with neither test prevents deletion. Partition at these edges and at the possible single crossing of the retained bounds. In $w$ coordinates check nonnegativity of
+$$
+ M_0\sqrt h\,J(w)-\Delta-
+ \begin{cases}
+    M_2w,\\
+    M_1(\sqrt{1-k+w^2}-\sqrt{1-k}),
+ \end{cases}
+$$
+using the active smaller bound. Here $J,u,\rho,v$ in the differentiation formulas use $h$ in place of $k$. Check one-sided endpoint limits, including at $w=0$ if necessary. Closed domain edges retain both available tests, so these checks suffice at the edges too. A strict failure on a piece costs positive mass by the support argument above.
+
+For the first expression $J'$ increases then decreases, allowing either part to be empty, by the sign of $J''$. Thus the only possible interior minimum solves $J'=M_2/(M_0\sqrt h)$ on the increasing part. For the second use $G=J'\sqrt{1-k+w^2}/w$ in place of $J'$. Its logarithmic derivative divided by $w$ is
+$$
+       \frac{1}{1-k+w^2}-\frac{(1+\rho)^2}{1-h+w^2}.
+$$
+The ratio $(1-k+w^2)/(1-h+w^2)$ is nondecreasing since $h\le k$, and $\rho$ increases. Thus $G$ also increases then decreases. Only the root of $G=M_1/(M_0\sqrt h)$ on the increasing part can give an interior minimum. This gives a scalar test in place of finding all intersections. An implementation using interval bounds can keep the constraint whenever the sign is inconclusive.

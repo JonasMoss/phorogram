@@ -230,6 +230,9 @@ open OracleCount.Cart
 #print axioms Parent.remove
 #print axioms Parent.budget
 #print axioms Parent.restore
+#print axioms Parent.deletion_polys
+#print axioms Parent.deletion_tests
+#print axioms Parent.immediate_reach
 #print axioms Peaks.subdivide
 #print axioms Peaks.sign_at_edge
 #print axioms Peaks.eliminate

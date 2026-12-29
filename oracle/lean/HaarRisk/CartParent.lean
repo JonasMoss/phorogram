@@ -108,4 +108,47 @@ theorem restore {R L cost : ℝ} (hl : 3.63 ≤ L) (hc : 0 ≤ cost)
   · linarith [hs k h]
   · linarith [mul_nonneg (show 0 ≤ L by linarith) hc]
 
+/-- cart-walls.md, 'Exactly when an endpoint constraint can be dropped'.
+The two polynomial signs at a boundary and at a stationary point. -/
+theorem deletion_polys {r : ℝ} (hr : 2/5 ≤ r) :
+    0 < 16*r^4 - (13*r^2-1)*(1-r)^2 ∧
+    0 < 16*r^4*(3+r)^2 - (13*r^2-1)*(1+r)^4 := by
+  let z := r - 2/5
+  have hz : 0 ≤ z := sub_nonneg.mpr hr
+  have he : r = z + 2/5 := by simp [z]
+  rw [he]
+  constructor
+  · ring_nf
+    positivity
+  · have hq : 0 < 3629/125*z^2 - 5224/3125*z + 9157/15625 := by
+      nlinarith [sq_nonneg (5*z-1/5)]
+    linarith [show 0 ≤ z^6 by positivity, show 0 ≤ z^5 by positivity,
+      show 0 ≤ z^4 by positivity, show 0 ≤ z^3 by positivity]
+
+/-- Compare the two lower bounds with the common geometric threshold. -/
+theorem deletion_tests {r v : ℝ} (hr : 2/5 ≤ r)
+    (he : 16*r^2*v^2 = 13*r^2-1) :
+    (1-r)*v < r ∧ v*(1+r)^2 < r*(3+r) := by
+  have hrp : 0 < r := by linarith
+  have h := deletion_polys hr
+  rw [← he] at h
+  constructor
+  · have h₀ := h.1
+    have hx : 0 < 16*r^2*(r^2-((1-r)*v)^2) := by linarith
+    have hp := pos_of_mul_pos_right hx (by positivity)
+    by_contra! hle
+    exact (not_le.mpr (sub_pos.mp hp)) (pow_le_pow_left₀ hrp.le hle 2)
+  · have h₀ := h.2
+    have hx : 0 < 16*r^2*((r*(3+r))^2-(v*(1+r)^2)^2) := by linarith
+    have hp := pos_of_mul_pos_right hx (by positivity)
+    have hy : 0 < r*(3+r) := by positivity
+    by_contra! hle
+    exact (not_le.mpr (sub_pos.mp hp)) (pow_le_pow_left₀ hy.le hle 2)
+
+/-- The reach of the immediate parent cannot go past the next
+search in the direction away from that parent cut. -/
+theorem immediate_reach {k x : ℝ} (hk : k ≤ 3/4)
+    (hx : 0 ≤ x) (ha : 1/4 ≤ k*x) : 1/4 ≤ x := by
+  linarith [mul_le_mul_of_nonneg_right hk hx]
+
 end OracleCount.Cart.Parent
