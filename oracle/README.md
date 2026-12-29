@@ -13,6 +13,7 @@ Each entry covers one topic and can be read alone. More are planned in
 
 For a fixed number of bins, see the [handoff on fitted splits and heights](note/fixed-bin/README.md)
 for the cube-root limit, ties, sharp rates and multiscale examples.
+- [Matching the oracle from the sample](entries/attainment.md) explains when a pilot recovers the oracle risk, and why the number of bins can still differ
 
 ## Manuscripts
 

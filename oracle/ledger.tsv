@@ -125,7 +125,7 @@ width-and-price	proof	oracle/notes/response-fine.md	743	0
 width-and-price	proof	oracle/notes/response-hull.md	859	0
 width-and-price	proof	oracle/notes/response-pressure.md	1016	0
 width-and-price	retire	oracle/PENALISED-CURVE-PLAN.md	964	0
-width-and-price	entry	oracle/entries/width-and-price.md	4558	1
+width-and-price	entry	oracle/entries/width-and-price.md	5146	1
 width-and-price	deleted	oracle/PENALISED-LEAN.md	722	0
 width-and-price	proof	oracle/notes/bin-response.md	1699	0
 width-and-price	keep	oracle/sim/homogeneous/check-count.py	494	0
@@ -143,8 +143,9 @@ width-and-price	keep	oracle/sim/homogeneous/local-overlap.csv	9	0
 width-and-price	keep	oracle/sim/homogeneous/local-triples.cpp	2234	0
 width-and-price	keep	oracle/sim/homogeneous/local-triples.csv	5	0
 width-and-price	keep	oracle/note/fixed-bin/.gitattributes	0	0
-width-and-price	keep	oracle/note/fixed-bin/README.md	4709	0
+width-and-price	keep	oracle/note/fixed-bin/README.md	7617	52
 width-and-price	keep	oracle/note/fixed-bin/check.py	400	0
+width-and-price	keep	oracle/note/fixed-bin/check_lean.py	491	1
 width-and-price	keep	oracle/note/fixed-bin/histogram-curvature.pdf	0	0
 width-and-price	proof	oracle/note/fixed-bin/histogram-curvature.tex	2087	0
 width-and-price	keep	oracle/note/fixed-bin/histogram-margin-rates.pdf	0	0
@@ -157,7 +158,11 @@ width-and-price	keep	oracle/note/fixed-bin/histogram-universal-laws.pdf	0	0
 width-and-price	proof	oracle/note/fixed-bin/histogram-universal-laws.tex	4079	0
 width-and-price	keep	oracle/note/fixed-bin/histogram-universality.pdf	0	0
 width-and-price	proof	oracle/note/fixed-bin/histogram-universality.tex	2977	0
-width-and-price	wip	oracle/notes/count-optimism.md	11578	38
+width-and-price	wip	oracle/notes/count-optimism.md	14105	38
+width-and-price	proof	oracle/notes/one-sample-cic.md	2955	0
+width-and-price	proof	oracle/notes/likelihood-count.md	8812	0
+width-and-price	keep	oracle/reviews/growing-count-cic-referee.md	3454	0
+width-and-price	keep	oracle/reviews/perfect-cic-referee.md	2531	0
 width-and-price	proof	oracle/notes/fit-then-count.md	10259	6
 width-and-price	proof	oracle/notes/fixed-relative-width.md	2524	0
 width-and-price	proof	oracle/notes/fixed-width-constant.md	2441	0
@@ -470,6 +475,7 @@ bin-counts	wip	oracle/notes/wip/almost-sure.md	255	2
 bin-counts	wip	oracle/notes/wip/final-assembly.md	458	0
 bin-counts	wip	oracle/notes/wip/local-tail.md	266	0
 bin-counts	wip	oracle/notes/wip/zeros.md	535	0
+attainment	entry	oracle/entries/attainment.md	3054	0
 attainment	base	oracle/notes/general-pilots.md	2642	1
 attainment	base	oracle/notes/two-theorems.md	690	0
 attainment	proof	oracle/notes/bounded-variation.md	2731	2
