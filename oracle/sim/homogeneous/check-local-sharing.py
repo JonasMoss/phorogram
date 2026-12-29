@@ -1,4 +1,5 @@
-"""First-level crossing in 'Sharing two bins between neighbouring triples'.
+"""First-level bounds for 'Sharing two bins between neighbouring triples'
+and 'Two increments at a common cut'.
 
 Check the geometry at both signs of the mark, then integrate one Brownian
 side using killed transition densities. All decisions use integers or rationals.
@@ -175,9 +176,104 @@ def derivative():
     return sum(weights)
 
 
+def falling_geometry():
+    """Rule out a cheap central bin, putting its longer side on the left."""
+    A, v = Q('1.9')**3/12, Q(1, 4)
+    assert v < A and A*(Q('1.2')**2-1) > v
+    assert Q('.86')+Q('.34') == Q('1.2')
+    # For x below .86 bound the two increments together. Use a lower
+    # bound on the central width as well as the neighbour's overlap.
+    for t, slack in [(0, 0), (340, 620), (500, 740)]:
+        for i in range(500, 860):
+            w = 1-Q(i+1, 1000)
+            u = max(0, Q(i+t, 1000)**2-1)
+            if A*u > v:
+                continue
+            e = max(u, (v/A-w*w*(1+u)-w+u)/2)
+            upper = (1+u+1/w+(e-u)/w**2)*(v-A*e)
+            assert upper < Q(1620-slack, 1000)**2
+
+
+def falling_mass():
+    """Additional first-level mass with two independent minimum bands."""
+    h, band, count = 10, 20, 80
+    extent = count*band
+
+    def grid(a, b):
+        assert (b-a) % h == 0
+        return [(i, i+h) for i in range(a, b, h)]
+
+    def matrix(rows, cols, kernel):
+        decay.cache_clear()
+        return [[kernel(x, y) for y in cols] for x in rows]
+
+    def apply(table, vec):
+        assert all(len(row) == len(vec) for row in table)
+        return [sum(p*q for p, q in zip(row, vec))//S for row in table]
+
+    def dip(d, cell):
+        # Starting at d, keep the minimum in [0, band) until .34.
+        # Use the largest Gaussian distance and smallest exponent gap.
+        u, v = cell
+        if v <= band:
+            distance, gap = d-u, d*u
+        else:
+            assert u >= band
+            distance, gap = v+d-2*band, band*(u+d-band)
+        return h*free(340000, distance)*(S-decay(2*gap, 340000)[1])//S
+
+    # Forward to .50 in coordinates shifted up by this side's depth d.
+    early, mid, late = grid(0, 1800), grid(-620, 1800), grid(-740, 1800)
+    step = mass(160000, -620, None)
+    forward = matrix(mid, early, lambda x, y: step(y, x))
+    prefix = [apply(forward, [dip(d, x) for x in early])
+              for d in range(band, extent+1, band)]
+
+    # Back to .60 in coordinates shifted up by the other side's depth.
+    dest = grid(-6200, -1620)
+    weights = [S]*len(dest)
+    for elapsed, cap, src in [
+            (1360, -1620, grid(-4000, -1620)),  # 1.50 to 2.86
+            (300, None, grid(-3500, -500)),      # 1.20 to 1.50
+            (340, -500, grid(-3000, -500)),      #  .86 to 1.20
+            (260, None, grid(-740-extent, 1800+extent))]:
+        weights = apply(matrix(src, dest, mass(elapsed*1000, None, cap)), weights)
+        dest = src
+
+    # At .60 subtract the depth difference to change coordinates.
+    backward = matrix(mid, late, mass(100000, -740, None))
+    suffix = {}
+    for k in range(1-count, count):
+        offset = (extent-k*band)//h
+        assert dest[offset][0] == late[0][0]-k*band
+        suffix[k] = apply(backward, weights[offset:offset+len(late)])
+
+    # At .50 only include pairs of cells entirely within distance .50.
+    # Prefix sums integrate the allowed range of the second height.
+    radius = 500//h-1
+    total = 0
+    for i, first in enumerate(prefix):
+        for j, second in enumerate(prefix[:i+1]):
+            k = i-j
+            cum = [0]
+            for p, q in zip(second, suffix[-k]):
+                cum.append(cum[-1]+p*q//S)
+            for r, (p, q) in enumerate(zip(first, suffix[k])):
+                centre = r-k*band//h
+                lo = max(0, centre-radius)
+                hi = min(len(mid), centre+radius+1)
+                if lo < hi:
+                    total += (1 if k == 0 else 2)*(p*q//S)*(cum[hi]-cum[lo])
+    return total*10**9//S**2
+
+
 if __name__ == '__main__':
     geometry()
     side = derivative()
     assert side**2 * 10**47 > 8*1000*S*S
     print('First-level shared-bin crossings, lower bound in units of 1e-47:',
           side**2 * 10**47 // (1000*S*S))
+    falling_geometry()
+    extra = falling_mass()
+    assert extra >= 3194
+    print('Falling paths, additional first-level billionths:', extra)

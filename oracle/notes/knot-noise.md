@@ -3521,8 +3521,8 @@ $V(C)=2d(C-b)$. For the [local tests](#testing-every-triple) and
 the [32 levels](#how-much-do-crossings-contribute),
 $$
  \begin{aligned}
- E U&>0.324147,& E N&>0.1893409,\\
- \Pr\{V(Q_2)>1/4\}&>0.091643,&
+ E U&>0.324147,& E N&>0.189344,\\
+ \Pr\{V(Q_2)>1/4\}&>0.091646,&
  \Pr\{V(Q_2)>1/2\}&>0.044840,\\
  \Pr\{U>r_*\}&>0.0008994.
  \end{aligned}
@@ -3744,6 +3744,77 @@ $$
 The eighth level exceeds $r_*$ in loss units. Including levels
 9 through 18 gives a sum of at least $0.188597301$.
 
+**Paths falling on both sides.** At the first level there is
+a disjoint contribution of at least $3194$ billionths, already
+for $U$. Write $B_\pm(r)=B(\pm r)$. On each side let $-d_\pm$
+be the minimum over $[0,.34]$ rounded down to a multiple of $.02$.
+Use $d_\pm$ from $.02$ to $1.60$. On a side with depth $D$ and
+opposite depth $E$, require the following bounds on that side's
+Brownian motion.
+$$
+ \begin{array}{c|cc}
+ r & \text{lower}&\text{upper}\\\hline
+ {[.34,.50]}&-D-.62&\\
+ {[.50,.60]}&-D-.74&\\
+ {[.86,1.20]}&&-E-.50\\
+ {[1.50,2.86]}&&-E-1.62
+ \end{array}
+$$
+Also require $|B_+(.5)-B_-(.5)|<.5$. This excludes both signs of
+the central test since each of $h_X+h_Y,A_X+h_Y,A_Y+h_X$
+is at most $(X(.5)+Y(.5))/\Delta$ in the chosen sign.
+
+To see why the loss must exceed the first level, suppose otherwise.
+Reflect so the bin containing zero is $[-x,t]$ with $x\ge t$.
+Then $p=x+t<1.2$, $x\ge.5$ and $t<.6$. If $x\ge.86$, then $t<.34$
+and $B_+(t)-B_-(x)\ge.50$. This contradicts the central increment
+bound, with equality on a fixed wall a null event.
+
+Otherwise the preceding endpoint is at distance $x+a\in[1.50,2.86]$.
+For $t$ in the three successive panels starting at $t_0=0,.34,.50$
+we have
+$$
+ B_+(t)-B_-(x+a)\ge 1.62-\eta,\qquad \eta=0,.62,.74
+$$
+respectively. Take $i/1000\le x\le(i+1)/1000$ and
+$w=1-(i+1)/1000$ for $500\le i<860$.
+With $u=((i/1000+t_0)^2-1)_+$, the two-increment Cauchy
+bound above gives
+$$
+ [B_+(t)-B_-(x+a)]^2
+ \le [1+u+1/w+(e-u)/w^2](v-Ae),\qquad
+ e=p^2-1+w(a^2-1)\ge u .
+$$
+Indeed at fixed $e$ the coefficient $p^2+a^2/w$ decreases
+with $p^2$. The [checker](../sim/homogeneous/check-local-sharing.py)
+maximises the quadratic over $e\ge u$ and gets strictly less
+than $(1.62-\eta)^2$ on every feasible panel.
+
+For the probability use the [reflected transition bounds](#an-explicit-crossing-at-the-first-level)
+with height cells of width $.01$. On each side shift up by $D$.
+At time $.34$ and shifted height $y\ge0$ the density for the
+minimum in $[0,\delta)$, $\delta=.02$, is
+$$
+ \phi_{.34}(j)-\phi_{.34}(y+D),\qquad
+ j=\begin{cases}|y-D|& y\le\delta,\\
+ y+D-2\delta&y\ge\delta.
+ \end{cases}
+$$
+This follows by subtracting survival above $\delta$ from survival
+above zero. Use the largest $j$ for the first Gaussian and the
+smallest $(y+D)^2-j^2$ for the factor multiplying it,
+$1-\exp(-[(y+D)^2-j^2]/.68)$.
+
+Propagate forward from $.34$ to $.50$, and from $2.86$ back to
+$.60$ in coordinates shifted up by $E$. At $.60$ a height $y$ in
+the first coordinates is $y+E-D$ in the second. The shift is a
+whole number of cells. This lets the backward step to $.50$ depend
+only on $D-E$. Use the finite height ranges in `falling_mass`,
+discarding paths outside them at the indicated times. Multiply
+the two sides' masses for each depth pair and pair of cells at
+$.50$ whose unshifted heights differ throughout by at most $.50$.
+Equality has probability zero. The depths label disjoint events.
+
 **Averaging the pairs.** For any list, $V(C_d)$ is the integral
 over $-1<x<0$ of the sum of the two scaled pointwise excesses.
 Use the pair test at 74 right endpoints $v_i$. Start at zero,
@@ -3903,6 +3974,11 @@ Each coefficient is at most $1500\cdot10^{20}<2^{80}$, so no
 carry reaches another coefficient.
 
 Add only the last column to the corresponding central lower sums.
+At level one include also the falling paths. These have both
+$B_\pm(1)<0$, whereas the table requires both $B_\pm(1)>G$.
+The first-level lower bounds in billionths are therefore
+$91009062+3194=91012256$ for $U$ and
+$91012256+634284=91646540$ for $Q_2$.
 In fact this sum already works with $D_{\rm cut}$ in the
 [32-level count](#how-much-do-crossings-contribute). The central
 test uses $U\le D_{\rm cut}$. For the additions, if the common
@@ -3911,9 +3987,12 @@ $(a,i,\tau,k)$. Its middle bin contains zero and the test above
 applies to exactly this triple. For $\tau<0$ use the right triple
 of the other list. Thus, writing $N(M)$ for the count at $M$,
 $$
- E N=E N(Q_{23})\ \ge\ E N(H_1)\ >\ E N(D_{\rm cut})\ \ge\ 0.189340901 .
+ E N=E N(Q_{23})\ \ge\ E N(H_1)\ >\ E N(D_{\rm cut})\ \ge\ 0.189344095 .
 $$
-The strict step uses [the shared-cut crossings (SC)](#sharing-two-bins-between-neighbouring-triples).
+The strict step gains more than $8\cdot10^{-47}$ by the
+[explicit crossing at the first level](#an-explicit-crossing-at-the-first-level).
+Those paths have $V(D_{\rm cut})<0.24$ so they are outside the
+first-level contributions just counted.
 Different levels may count the same path. The numerical additions
 to the lower sums do not bound the probability differences between minima.
 
@@ -5914,7 +5993,7 @@ In the first seven rows each filename begins with `check-local-`.
 | [Height boxes](#bounding-the-joint-minimum-on-a-height-box) and [central peaks](#checks-on-paths-with-a-central-peak) | [score.js](../sim/homogeneous/check-local-score.js) | **Computer-assisted** checks on individual boxes and the recursion |
 | [Score-free benchmark](#a-benchmark-without-the-score) and [paired points](#pairing-points-one-bin-apart) | [geometry.js](../sim/homogeneous/check-local-geometry.js), [pairs.py](../sim/homogeneous/check-local-pairs.py) | **Computer-assisted** bounds and the [limit of using total increments](#what-the-total-increment-can-certify) |
 | [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) `central` and [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** lower sum for the level count, with disjoint additions at levels 1 to 4 |
-| [First-level crossing](#an-explicit-crossing-at-the-first-level) | [sharing.py](../sim/homogeneous/check-local-sharing.py) | **Computer-assisted** lower mass when only the mark agrees |
+| [First-level crossing](#an-explicit-crossing-at-the-first-level) | [sharing.py](../sim/homogeneous/check-local-sharing.py) | **Computer-assisted** crossing when only the mark agrees and a separate first-level addition for $U$ |
 | [Point pairs with a neighbouring bin](#one-new-cut-in-place-of-two) | `halves.cpp pair` and [replacement.py](../sim/homogeneous/check-local-replacement.py) | **Computer-assisted** lower bound for the mean loss, with additions at pair indices 1 to 40 |
 | [Four phases](#why-moving-the-cuts-alone-cannot-suffice), [narrow strips](#overlapping-triples-in-narrow-strips) and the [small-loss ratio](#a-bound-on-the-small-loss-ratio) | [phases.py](../sim/homogeneous/check-local-phases.py), [strips.cpp](../sim/homogeneous/check-local-strips.cpp) | **Computer-assisted** restrictions on possible cheap lists |
 | [Long intervals near maximum count](#replacing-three-bins-near-the-maximum-count) | [triples.py](../sim/homogeneous/check-local-triples.py) | **Computer-assisted** spare length and score bounds for the long fit |

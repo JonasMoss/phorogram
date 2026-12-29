@@ -133,15 +133,21 @@ def check_sums(output):
     central = halves("central", 18)
     pair = halves("pair", 74)
     groups = rows("groups", "Level, cut at zero", 3)
+    falling = rows("sharing", "Falling paths, additional first-level billionths:", 1)
     extra = rows("replacement", "First and last pair index", 3)
     if [i for i, _, _ in groups] != list(range(1, 5)) or [
             i for a, b, _ in extra for i in range(a, b + 1)] != list(range(1, 41)):
         raise RuntimeError("incomplete score contributions")
-    levels = sum(central) + sum(mass for _, _, mass in groups)
+    if len(falling) != 1 or falling[0][0] < 3194:
+        raise RuntimeError("missing or insufficient falling-path contribution")
+    first = central[0] + falling[0][0]
+    if first < 91012256 or first + groups[0][2] < 91646540:
+        raise RuntimeError("first-level bounds too low")
+    levels = first + sum(central[1:]) + sum(mass for _, _, mass in groups)
     weighted = sum(pair[:40]) + 4 * sum(pair[40:62]) + 8 * sum(pair[62:])
     weighted += sum((b - a + 1) * mass for a, b, mass in extra)
     mean = Fraction(361, 1200) + Fraction(weighted, 304 * 10**9)
-    if levels < 189340901 or mean <= Fraction(".3241803"):
+    if levels < 189344095 or mean <= Fraction(".3241803"):
         raise RuntimeError(f"combined bounds too low ({levels} billionths, mean {mean})")
 
 
