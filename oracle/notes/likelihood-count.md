@@ -3611,8 +3611,8 @@ uses $|w'_s|\le Qw_s$ and $Q\tau\le 1/2$ to bound the maximum width
 by $2w_0$. Thus $|w_s-w_0|\le 2Q\tau w_0$, which controls the change
 of denominator even at the width floor. The remaining terms use
 $|v_s|\le 2B$, displacement at most $2B\tau$ and $f\ge 1/2$.
-The comparison with the centered log likelihood gap still requires
-a bound on the expression at the initial coordinates.
+The next two steps compare the expression at the initial coordinates
+with the centered log likelihood gap.
 Build with <code>lake build HistogramAIC.LikelihoodBroadDerivative</code>.
 No human has read this proof.
 
@@ -3640,9 +3640,39 @@ $$
 $$
 The three terms bound the cost of replacing $1/f(t)$ by
 $f(t)/f(r)^2$ in the prefix integral, linearizing the log ratio
-and dropping the rank correction. The size condition still has to
-be checked on the long bins of the split fit.
+and dropping the rank correction. The next result checks this
+condition on long bins.
 Build both results with <code>lake build HistogramAIC.LikelihoodBroadMoment</code>.
+No human has read this proof.
+
+**Lean.** [<code>Broad.slope_identity</code>](../lean/HistogramAIC/LikelihoodBroadComparison.lean)
+compares the derivative at the initial coordinates with the same
+discrete expression. Write $v$ for the velocity along the motion,
+$R(z)=(v(z)-v(l))f(z)+D(z)/n$. Then
+$$
+ S(\mathrm{id},v)-du-\frac{P}{nf(r)^2}
+ =-nu(R(r)+wv(l))-
+ \sum_{l<X_i\le r}\left(\frac{v(X_i)}{f(X_i)}-
+ \frac{v(l)}{f(r)}+\frac{D(X_i)}{nf(r)^2}\right).
+$$
+[<code>Broad.Window.compare</code>](../lean/HistogramAIC/LikelihoodBroadComparison.lean)
+bounds $R$ using the initial bridge approximation. If $|v|\le U$
+and $|R|\le R_*$ on the bin, each summand has absolute value at
+most $4R_*+12Uw$.
+
+**Lean.** [<code>Broad.long_event</code>](../lean/HistogramAIC/LikelihoodBroadComparison.lean)
+combines these bounds with the cost of freezing coordinates.
+For fixed $W\ge1$ and all sufficiently large $n$, outside an event
+of iid probability at most $2/n^4$, the absolute difference between
+the moving reward derivative and the initial centered gap is at most
+<code>longCost</code>. This holds simultaneously for all blocks,
+$|s|\le\tau$ and occupied bins between admissible cuts satisfying
+the width floor, count cap $2\lceil 4WH\rceil$ and expected count
+at least $H/(\log n)^8$. Since $f\le2$ this gives physical width
+at least $H/(2(\log n)^8)$, sufficient for
+<code>Broad.long_height</code> by the group size bound.
+The convergence of <code>longCost</code> to zero remains to be proved in Lean.
+Build with <code>lake build HistogramAIC.LikelihoodBroadComparison</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.total_lip</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)

@@ -234,6 +234,7 @@ width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodBroadSchedule.lean	1745
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodBroadApprox.lean	1639	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodBroadDerivative.lean	2011	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodBroadMoment.lean	2282	0
+width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodBroadComparison.lean	2528	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodCellAgreement.lean	1788	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodCellInverse.lean	1069	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodCellMeasurable.lean	2197	0

@@ -3220,7 +3220,10 @@ minimax claim over all of $\ell^2$.
   [<code>Broad.Window.linear_gap</code>](../lean/HistogramAIC/LikelihoodBroadMoment.lean)
   reduces the centered bin gap to a discrete sum of discrepancies and
   an endpoint term (**Lean** under the displayed height condition).
-  Next compare the derivative at the initial coordinates with this sum. Initial
+  [<code>Broad.long_event</code>](../lean/HistogramAIC/LikelihoodBroadComparison.lean)
+  checks the height condition and compares the moving derivative with
+  the centered gap (**Lean** with explicit error for all long bins).
+  Next show that <code>longCost</code> tends to zero. Initial
   exception bounds and the change of law remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
