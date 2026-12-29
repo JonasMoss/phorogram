@@ -509,3 +509,13 @@ from length 24 it is (1611741, 8751). Restoring the unit of common noise
 below length 24 gives (1725813, 4377) starting in cell 1.
 See the [mass calculation](../../../notes/cart-walls.md#averaging-the-two-line-prices)
 and [extension to arbitrary lengths](../../../notes/cart-propagation.md#8-one-long-root).
+
+For a reproducibility check, these are the SHA-256 digests of the executable's
+two output tables, including the final newlines. The first was assembled from
+separate passes for the diagonal and fresh columns and for the single-line
+columns. The extension ran twice with identical output.
+
+~~~text
+2b014b957066811c758805a4216eb7b102206803ddb98f88fd173abfab8a598e  locations
+08f4165c01ac71fccd9248323ebad5127cdbd05fc38a292f8ce8d19628978f5a  extension
+~~~

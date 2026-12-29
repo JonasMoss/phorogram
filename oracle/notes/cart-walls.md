@@ -1021,3 +1021,51 @@ These two inequalities suffice by concavity. The right side is the minimum of fo
 [The rational implementation](../sim/cart/gate/witness_price.py) and [tests](../sim/cart/gate/test_witness_price.py) include an arithmetic example. Build surplus one at rate one, then use two bands of width $1/2$ with $c=-11/10$ and one term $\min(1/2,S/2)$. The resulting endpoint values are $0,1,3/5,1/15$. Without the term the final value would be $-1/10$. The same input on a single band of width one fails the linear-segment test. These coefficients are illustrative. They do not certify the required Brownian integral.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) verifies the scalar inequality with $a=fh_j$, $g=f\gamma_j$ and the affine interpolation in `WallStep.height_rate` and `WallStep.height_segment`. The density comparison and the bounded variation argument remain on paper.
+
+### Distinguishing an insufficient price from a coarse mesh
+
+**Paper.** With bounded measurable coefficients and $\gamma_j$ bounded away from zero, (27) is sharp for a precise relaxation. The test below also gives a quick necessary inequality. No human has read this and it has not had independent AI review.
+
+Let $S_*$ solve (27) with equality from zero, permitting negative values. The right side is Lipschitz in the surplus, so there is a unique absolutely continuous solution, dominating every subsolution with the same initial value. Existence follows by contraction on sufficiently short intervals, and comparison by applying Grönwall to the positive part of the difference. Thus (27) is feasible exactly when $S_*$ never goes below zero.
+
+For each arm independently allow a measurable choice of either term $fh_j$ or $S h_j/\gamma_j$. Write $C+D S$ for the resulting affine expression including $c$, and $P(m)=\exp(-\int_a^m D)$. Then
+$$
+ S_*(t)=\min_{\text{choices}}\frac1{P(t)}
+                        \int_a^t P(m)C(m)\,dm .
+$$
+Every choice gives an upper bound by multiplication by $P$. Choosing a minimizing term at $S_*(m)$ attains equality everywhere. In the relaxed likelihood model one can therefore test just two logarithmic rates per arm, zero and $h_j/\gamma_j$. The corresponding remaining improvement is $fh_j$ or zero respectively. These choices need not be realizable by upper tests. Failure rules out the proposed surplus certificate only.
+
+For example, since $0\le h_j\le b_j$, the slope sum is bounded by
+$$
+        \frac{70}{153}\sqrt{8/\pi}\,(\sqrt p+\sqrt{1-p})
+           \le \frac{280}{153\sqrt\pi}<1.033
+$$
+using $\pi>3.14$. Any nonnegative subsolution starting at zero therefore requires **every** prefix integral of $c(m)e^{-1.033(m-a)}$ to be nonnegative. This follows immediately by replacing the two improvement terms by $1.033 S$ and integrating. This check requires no exact-arm prices.
+
+### Enclosing the best certificate
+
+**Paper.** With piecewise constant inputs as in the linear-segment test, both failure and success of (27) can be certified with rational arithmetic whenever the sign separates. This argument has not had independent AI review. No human has read this.
+
+On one band let $H(s)=c+\sum_j\min(A_j,B_j s)$. Subdivide until the width $d$ satisfies $d\sum_j B_j<1$. Starting at $x$, compute the explicit and implicit Euler endpoints
+$$
+     e=x+dH(x),\qquad i=x+dH(i)
+       =\min_{C,D}\frac{x+d C}{1-d D},                             \tag{28}
+$$
+where $C+Ds$ runs over the affine choices forming $H$. Indeed $s-dH(s)$ is strictly increasing, and the largest $s$ satisfying $s\le x+dH(s)$ solves the equation. The exact endpoint $y$ lies between $e$ and $i$. The trajectory on the band is monotone by uniqueness, since it cannot cross a zero of $H$. Thus $y-x$ lies between $dH(x)$ and $dH(y)$, giving the enclosure by strict increase of the implicit residual.
+
+Both endpoints in (28) are increasing functions of $x$. Start the next band at the smaller estimate for the lower pass and at the larger for the upper. Nonnegative lower bounds at every knot certify feasibility for the given step data. A negative upper bound at any knot proves failure for those data. If the inputs were themselves only lower bounds, stronger inputs could still pass. The enclosures converge as the largest step tends to zero. Indeed writing $J=\sum B_j$, their local width at a common start is at most $d^2 J |H(x)|/(1-dJ)$ and the propagation multiplier is at most $1/(1-dJ)$. Once $dJ\le1/2$, the product of multipliers is bounded by $\exp(2\sum dJ)$. The same iteration with the constant terms bounded proves a uniform bound on all starts on a finite interval.
+
+[The checker](../sim/cart/gate/witness_price.py) in `height_bracket` gives $[-1/5,2/5]$ on the unsplit last interval of the preceding arithmetic example. With 256 equal pieces the terminal value lies strictly between 0.2205 and 0.2225. Thus rejection of the one-segment test was due to the mesh. Changing $-11/10$ to $-2$ gives a negative upper bound even with one step. [The tests](../sim/cart/gate/test_witness_price.py) include both cases.
+
+**Lean, conditional.** [WallStep.euler_bracket](../lean/HaarRisk/CartWallStep.lean) proves the endpoint enclosure assuming strict increase of the residual, the implicit equation and the two increment bounds. The differential equation, convergence and numerical examples are outside Lean.
+
+### Testing a proposed price before computing child masses
+
+For a fixed location, take the signed payment floor plus the two child prices valid under arbitrary tighter histories, less the proposed price. Multiply by the **free parent** pin density, enclosing the product from below on equal strips. Use those constants as $c_i$. Starting at zero, the discounted prefix check above requires
+$$
+          \sum_{i=1}^k c_i r^{i-1}\ge0,\qquad
+          r=\exp(-1.033d),
+$$
+for every strip endpoint $k$, after cancelling the positive integral over the first strip. [The checker](../sim/cart/gate/witness_price.py) in `height_prefix` takes $0<1.033d\le1$, brackets $r$ by the alternating sums of orders 23 and 24, and rounds the powers outward to multiples of $2^{-96}$. A negative **upper** endpoint rules out this choice of step data. For instance $d=1/2$ and $c=(1,-3,5)$ fail at the second strip even though the last sum is positive.
+
+Where this test survives, compute $v_j$ by (19) when available, retaining at least $l_j$. Enclose $fh_j$ and $h_j/\gamma_j$ from below for (28). A failure for coarse lower inputs alone need not persist with sharper data. To apply the result to a whole tree one still needs the tails, coverage of all locations and a recursion preserving the required credit at the next length. No assertion about those inputs follows from the arithmetic examples.

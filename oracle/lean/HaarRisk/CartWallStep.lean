@@ -880,4 +880,23 @@ theorem height_segment {x y a b c h u : ℝ}
   linarith [mul_le_mul_of_nonneg_left hx (sub_nonneg.mpr hu.2),
     mul_le_mul_of_nonneg_left hy hu.1]
 
+/-- Endpoint enclosure in cart-walls.md (28). The implicit
+residual is strictly increasing. Monotonicity of a solution on
+one band gives the two bounds h on its integral increment. -/
+theorem euler_bracket {x y i : ℝ} {g : ℝ → ℝ}
+    (hm : StrictMono fun t => t-g t) (hi : i = x+g i)
+    (h : y-x ∈ Icc (min (g x) (g y)) (max (g x) (g y))) :
+    y ∈ Icc (min (x+g x) i) (max (x+g x) i) := by
+  constructor
+  · rcases le_total (g x) (g y) with ht|ht
+    · exact (min_le_left _ _).trans (by linarith [min_eq_left ht, h.1])
+    · apply (min_le_right _ _).trans
+      apply hm.le_iff_le.mp
+      linarith [min_eq_right ht, h.1]
+  · rcases le_total (g x) (g y) with ht|ht
+    · apply le_trans _ (le_max_right _ _)
+      apply hm.le_iff_le.mp
+      linarith [max_eq_right ht, h.2]
+    · exact le_trans (by linarith [max_eq_left ht, h.2]) (le_max_left _ _)
+
 end OracleCount.Cart.WallStep

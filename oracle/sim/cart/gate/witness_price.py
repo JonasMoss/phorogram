@@ -415,32 +415,36 @@ def shifted_price(bands):
     return v,x
 
 
+def _height_terms(width, base, arms):
+    """Affine pieces of width times the right side of (27)."""
+    width,base=F(width),F(base)
+    if width<=0:
+        raise ValueError("invalid height strip")
+    terms=[(width*base,F(0))]
+    for a,b in arms:
+        a,b=F(a),F(b)
+        if min(a,b)<0:
+            raise ValueError("invalid height strip")
+        terms=[piece for c,d in terms for piece in ((c+width*a,d),(c,d+width*b))]
+    return terms
+
+
 def height_rate(bands, start=0):
     """Largest piecewise linear surplus at the knots of (27), or None.
 
     Each row is (width, base, arms), with (absolute, slope) in arms.
     Both endpoints must satisfy every affine upper bound on the rate.
     """
-    from itertools import product
     knots=[F(start)]
     if start<0:
         raise ValueError("negative initial surplus")
-    for width,base,arms in bands:
-        width,base=F(width),F(base)
-        prices=[(F(a),F(b)) for a,b in arms]
-        if width<=0 or any(min(a,b)<0 for a,b in prices):
-            raise ValueError("invalid height strip")
+    for band in bands:
+        terms=_height_terms(*band)
         x=knots[-1]
-        lo,hi=F(0),x+width*(base+sum(min(a,b*x) for a,b in prices))
-        for modes in product((0,1),repeat=len(prices)):
-            c,d=base,F(0)
-            for (a,b),mode in zip(prices,modes):
-                if mode:
-                    d+=b
-                else:
-                    c+=a
-            # (1-width*d)*y <= x+width*c
-            left,right=1-width*d,x+width*c
+        lo,hi=F(0),min(x+c+d*x for c,d in terms)
+        for c,d in terms:
+            # (1-d)*y <= x+c with width absorbed in the coefficients.
+            left,right=1-d,x+c
             if left>0:
                 hi=min(hi,right/left)
             elif left<0:
@@ -451,3 +455,53 @@ def height_rate(bands, start=0):
             return None
         knots.append(hi)
     return knots
+
+
+def height_bracket(bands, start=0):
+    """Enclose the maximal trajectory for piecewise constant data of (27).
+
+    Allow negative values to diagnose failure of the nonnegativity test.
+    On each band explicit and implicit Euler bracket the exact endpoint.
+    """
+    knots=[(F(start),F(start))]
+    for band in bands:
+        terms=_height_terms(*band)
+        if any(d>=1 for c,d in terms):
+            raise ValueError("subdivide the strip")
+
+        def euler(x):
+            explicit=min(x+c+d*x for c,d in terms)
+            implicit=min((x+c)/(1-d) for c,d in terms)
+            return explicit,implicit
+
+        lo,hi=knots[-1]
+        knots.append((min(euler(lo)),max(euler(hi))))
+    return knots
+
+
+def height_prefix(width, bases):
+    """Enclose discounted prefixes of c in (27) in units of first-band mass.
+
+    Equal strips only. A strictly negative upper bound rules out these
+    coefficients even before the reference child means are evaluated.
+    """
+    x=F(1033,1000)*F(width)
+    if not 0<x<=1:
+        raise ValueError("use narrower positive strips")
+    term=total=F(1)
+    for k in range(1,25):
+        term*=-x/k
+        total+=term
+    # Odd and even alternating sums at orders 23 and 24.
+    ratio_lo,ratio_hi=total-term,total
+    weight_lo=weight_hi=F(1)
+    lo=hi=F(0)
+    scale=1<<96
+    result=[]
+    for c in map(F,bases):
+        lo+=min(c*weight_lo,c*weight_hi)
+        hi+=max(c*weight_lo,c*weight_hi)
+        result.append((lo,hi))
+        weight_lo=F((scale*weight_lo*ratio_lo)//1,scale)
+        weight_hi=F(-((-scale*weight_hi*ratio_hi)//1),scale)
+    return result

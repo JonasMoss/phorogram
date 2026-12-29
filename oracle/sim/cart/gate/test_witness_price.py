@@ -2,12 +2,41 @@
 from fractions import Fraction as F
 from itertools import product
 import unittest
+import math
 
-from witness_price import retained_arm, retained_price, retained_overlap, shifted_price, height_rate
+from witness_price import retained_arm, retained_price, retained_overlap, shifted_price
+from witness_price import height_rate, height_bracket, height_prefix
 from witness_price import aggregate, height_fold, height_surplus, location_price, pointwise_limit, price
 
 
 class WitnessPrice(unittest.TestCase):
+    def test_height_prefix(self):
+        first,second,last=height_prefix(F(1,2),[1,-3,5])
+        self.assertEqual(first,(1,1))
+        self.assertLess(second[1],0)
+        self.assertGreater(last[0],0)
+        # Exact exponent one gives 1/e, between the stated decimals.
+        lo,hi=height_prefix(F(1000,1033),[0,1])[-1]
+        self.assertTrue(F(".3678794411714423")<lo<hi<F(".3678794411714424"))
+        with self.assertRaises(ValueError):
+            height_prefix(1,[0])
+
+    def test_height_bracket(self):
+        arms=[(F(1,2),F(1,2))]
+        def bands(n):
+            return [(F(1,n),-F(11,10),arms)]*n
+        self.assertEqual(height_bracket(bands(1),1)[-1],(-F(1,5),F(2,5)))
+        lo,hi=height_bracket(bands(256),1)[-1]
+        self.assertEqual(lo,height_rate(bands(256),1)[-1])
+        self.assertTrue(F(".2205")<lo<hi<F(".2225"))
+        self.assertLess(height_bracket([(1,-2,arms)],1)[-1][1],0)
+        with self.assertRaises(ValueError):
+            height_bracket([(2,0,arms)])
+        # A rise followed by a plateau in the rate.
+        rising=[(F(1,4),1,[(1,2)])]*4
+        lo,hi=height_bracket(rising)[-1]
+        self.assertTrue(lo<2.5-math.log(2)<hi)
+
     def test_height_rate(self):
         arm = [(F(1,2),F(1,2))]
         strip = (F(1,2),-F(11,10),arm)

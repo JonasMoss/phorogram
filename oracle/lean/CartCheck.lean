@@ -371,6 +371,7 @@ open OracleCount.Cart
 #print axioms WallStep.shifted_fold
 #print axioms WallStep.height_rate
 #print axioms WallStep.height_segment
+#print axioms WallStep.euler_bracket
 #print axioms WallStep.pointwise_limit
 #print axioms WallStep.pointwise_normalized
 #print axioms Wedge.partial_credit
