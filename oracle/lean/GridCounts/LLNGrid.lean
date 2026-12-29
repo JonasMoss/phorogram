@@ -30,20 +30,26 @@ include h
 theorem regime : SampleRegime cubeTime G :=
   log_grid_regime (by norm_num : (1:ℝ) ≤ 11/10) h.fine h.rate
 
+theorem omega_limit {A : ℝ} (hA : 0 ≤ A) :
+    Tendsto (fun n => G n/cubeTime n * stepOmega A n) atTop (𝓝 0) := by
+  have ht := h.rate.const_mul (A+1)
+  rw [mul_zero] at ht
+  have hl := h.fine.eventually_ge_atTop 1
+  refine squeeze_zero' ?_ ?_ ht
+  · filter_upwards [hl] with n hn
+    exact mul_nonneg (zero_le_one.trans hn) (stepOmega_nonneg hA n)
+  filter_upwards [hl,stepOmega_log hA] with n hn ho
+  rw [mul_left_comm (A+1)]
+  exact mul_le_mul (Real.self_le_rpow_of_one_le hn (by norm_num)) ho
+    (stepOmega_nonneg hA n) (by have := zero_le_one.trans hn; positivity)
+
 theorem small_price (H : ℝ) :
     ∀ᶠ n in atTop, H*(G n/cubeTime n)*
       stepRate (G n/cubeTime n) 1 (log (n:ℝ)/cubeTime n) (stepOmega 0 n) ≤ 1/2 := by
   have hl := h.fine.eventually_ge_atTop 1
   have hu : ∀ᶠ n : ℕ in atTop, 0 ≤ log (n:ℝ)/cubeTime n :=
     .of_forall fun n => div_nonneg (log_natCast_nonneg n) (by unfold cubeTime; positivity)
-  have hw : Tendsto (fun n => G n/cubeTime n * stepOmega 0 n) atTop (𝓝 0) := by
-    refine squeeze_zero' ?_ ?_ h.rate
-    · filter_upwards [hl] with n hn
-      exact mul_nonneg (zero_le_one.trans hn) (stepOmega_nonneg le_rfl n)
-    filter_upwards [hl,stepOmega_log (A := 0) le_rfl,hu] with n hn ho hu'
-    simp only [zero_add,one_mul] at ho
-    exact mul_le_mul (Real.self_le_rpow_of_one_le hn (by norm_num)) ho
-      (stepOmega_nonneg le_rfl n) (by have := zero_le_one.trans hn; positivity)
+  have hw := h.omega_limit (A := 0) le_rfl
   have ht := (stepRate_two_limit hl hu h.rate hw (fun _ => 1)).const_mul H
   rw [mul_zero] at ht
   filter_upwards [ht.eventually (gt_mem_nhds (by norm_num : (0:ℝ) < 1/2))] with n hn
