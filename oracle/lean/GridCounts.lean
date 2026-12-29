@@ -24,6 +24,9 @@ public import GridCounts.PathIncrements
 public import GridCounts.PathDomination
 public import GridCounts.PathPair
 public import GridCounts.PathExample
+public import GridCounts.CostAgreement
+public import GridCounts.CostSandwich
+public import GridCounts.CostExample
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -94,6 +97,14 @@ for continuous Gaussian paths with uniform error C log(n)/T.
 PathPilot gives (4.1) for both slopes, PathExample checks the
 quadratic density, and PathDomination transfers nonnegative path
 moments. See GridLocalCheck.lean and GridPathCheck.lean.
+
+For §5, CostCompare bounds the change of unpriced loss using a
+common offset. CostWindow controls the count factor for both fits
+by lowering the sample price. CostReflected proves (5.1) for the
+reflected pilot on the two polynomial grid ranges. CostRanges
+gives the scaled errors in probability, CostExample checks the
+quadratic density, and CostSandwich proves the inequalities (5.4).
+See GridCostCheck.lean for statements and axiom checks.
 
 Plan.
 
