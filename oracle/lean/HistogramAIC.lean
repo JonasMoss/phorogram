@@ -79,6 +79,8 @@ public import HistogramAIC.LikelihoodSpacingWitness
 public import HistogramAIC.LikelihoodLongGrid
 public import HistogramAIC.LikelihoodLongTransfer
 public import HistogramAIC.LikelihoodIsolated
+public import HistogramAIC.LikelihoodSharpRounding
+public import HistogramAIC.LikelihoodSharpGrid
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable

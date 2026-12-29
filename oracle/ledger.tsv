@@ -257,6 +257,8 @@ width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodSpacingWitness.lean	219
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodLongGrid.lean	1773	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodLongTransfer.lean	1611	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodIsolated.lean	2012	0
+width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodSharpRounding.lean	1938	0
+width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodSharpGrid.lean	1304	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodCellAgreement.lean	1788	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodCellInverse.lean	1069	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodCellMeasurable.lean	2197	0

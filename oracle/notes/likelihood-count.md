@@ -4238,6 +4238,32 @@ for this test. Runs of adjacent shorts remain open.
 Build with <code>lake build HistogramAIC.LikelihoodIsolated</code>.
 No human has read this proof.
 
+**Lean.** [<code>Short.Sharp.uniform</code>](../lean/HistogramAIC/LikelihoodSharpGrid.lean)
+controls high-reward bins above the tiny cutoff. For fixed natural
+$C,D$ with $D\ge C+29$ and all sufficiently large $n$, outside a
+measurable set of iid probability at most $L^{-4}$, the global
+interval scan implies the following simultaneously for every cap
+and every collection of paths on the equal blocks. At most
+$\mathrm{scale}(n)/L^{10}$ bins have both expected count at least
+$L^D$ and deviance at least $x-C\log L$, where $L=\log n$ and
+$x=2L/3$.
+
+[<code>Short.Sharp.transfer</code>](../lean/HistogramAIC/LikelihoodSharpRounding.lean)
+bounds the deviance lost by inward rounding by one. Evaluate the
+original likelihood ratio at the original count-to-mass ratio on
+all three pieces. On each removed strip, its log likelihood gain
+is at most the absolute centred count times the absolute log ratio.
+The scan bounds this product by $1/2$. The retained interval may
+optimise its ratio again.
+[<code>Short.Sharp.rounded</code>](../lean/HistogramAIC/LikelihoodSharpRounding.lean)
+takes $i=\lfloor\log(n(r-l))\rfloor$ and mesh $e^i/(nL^6)$.
+[<code>Short.Sharp.event</code>](../lean/HistogramAIC/LikelihoodSharpGrid.lean)
+uses $O(nL^{13-D})$ grid tests at level $x-C\log L-1$.
+Counting hits by right endpoint charges each at most once, even
+when the tested paths depend on the sample.
+Build with <code>lake build HistogramAIC.LikelihoodSharpGrid</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along

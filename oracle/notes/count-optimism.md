@@ -3291,8 +3291,11 @@ minimax claim over all of $\ell^2$.
   [<code>Short.Isolated.Control.fitted</code>](../lean/HistogramAIC/LikelihoodIsolated.lean)
   and [<code>Short.Isolated.Control.priced</code>](../lean/HistogramAIC/LikelihoodIsolated.lean)
   bound isolated low-reward shorts (**Lean, conditional** on the
-  common event and retention or priced optimality). Next control
-  adjacent short runs and high-reward shorts above the tiny cutoff.
+  common event and retention or priced optimality).
+  [<code>Short.Sharp.uniform</code>](../lean/HistogramAIC/LikelihoodSharpGrid.lean)
+  bounds high-reward bins above the tiny cutoff uniformly over
+  paths under the global scan (**Lean**). Next control adjacent
+  short runs.
   Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
