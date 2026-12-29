@@ -796,6 +796,27 @@ void checks() {
     }
 }
 
+#ifdef RIGID
+// Upper bound for N(Q3) using *all* phases i/n of a unit lattice.
+// Each bin's squared increment gets its own overlap with [-1,1].
+int rigid(const vector<double> &w, int err) {
+    using Wide = __int128;
+    constexpr Wide den = Wide(n) * H * H;
+    auto square = [&](int j) {
+        I a = abs(int(H * w[j+n]) - int(H * w[j])) + 2 * err;
+        return Wide(a) * a;
+    };
+    int upper = 32;
+    for (int i = 0; i < n; ++i) {
+        int j = 4*n + i;
+        Wide num = 4 * (i * square(j) + n * square(j+n) + (n-i) * square(j+2*n));
+        assert(num > 0);
+        upper = min(upper, int((num - 1) / den));
+    }
+    return upper;
+}
+#endif
+
 int main(int argc, char **argv) {
     assert(argc == 2);
     int rows = std::atoi(argv[1]);
@@ -819,6 +840,18 @@ int main(int argc, char **argv) {
             assert(x < prime);
     }
     assert(std::getchar() == EOF);
+#ifdef RIGID
+    vector<double> w(cells + 1);
+    for (int i = 0; i < rows; ++i) {
+        if (i)
+            walk_step(state, &moves[4 * (i - 1)]);
+        Path path;
+        int err;
+        int upper = gaussian_grid(path, state, w, err) ? rigid(w, err) : 32;
+        std::cout << path.control << " " << upper << "\n";
+    }
+    return 0;
+#endif
     vector<Row> out(rows);
     int next = 0;
 #pragma omp parallel

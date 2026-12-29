@@ -131,9 +131,9 @@ void examples() {
 }
 } // namespace bridge
 
-bool range(Path &path, const Seed &seed) {
+bool gaussian_grid(Path &path, const Seed &seed, vector<double> &w, int &err) {
     static_assert(std::numeric_limits<double>::is_iec559 && sizeof(double) == 8);
-    vector<double> w(cells + 1);
+    assert(w.size() == cells + 1);
     double uncertainty = 0;
     for (int i = 0; i < cells; i++) {
         if (seed[i] == 0 || seed[i] == prime - 1)
@@ -145,12 +145,11 @@ bool range(Path &path, const Seed &seed) {
 #ifdef REFINE
     if (uncertainty / 128 > .001)
         return false;
-    const int err = uncertainty / 128 > .00010 ? 1120 : 112;
-    const int pad = err + 80;
+    err = uncertainty / 128 > .00010 ? 1120 : 112;
 #else
     if (uncertainty / 128 > .00010)
         return false;
-    constexpr int err = 112, pad = 192;
+    err = 112;
 #endif
     // Upper bounds on two clipped squares using the grid error above.
     auto at = [&](int k) -> I { return int(H * w[6 * n + k * n / 2]); };
@@ -167,6 +166,15 @@ bool range(Path &path, const Seed &seed) {
     I y = at(3) + at(-3) + at(2) + at(-2) - at(1) - at(-1) - 2 * at(0);
     path.control = 2 * path.control + clipped(y, 8, 6);
 #endif
+    return true;
+}
+
+bool range(Path &path, const Seed &seed) {
+    vector<double> w(cells + 1);
+    int err;
+    if (!gaussian_grid(path, seed, w, err))
+        return false;
+    const int pad = err + 80;
     path.end = Cut(6 * U, 0, int(w.back() * H), pad);
     constexpr int block = n / finest;
     path.bands.reserve(12 * finest);

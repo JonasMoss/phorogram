@@ -3293,7 +3293,9 @@ at least $7.542201-6.871727=0.670474$ expected levels. Hence the
 probability of at least one crossing $N(Q_3)<j\le N(Q_{23})$
 with $7\le j\le32$ is greater than $0.0257$, by division by 26.
 These are implications of the one count endpoint under the same
-assumptions, with no extra sampling or confidence charge.
+assumptions, with no extra sampling or confidence charge. The
+[paired comparison](#comparing-the-two-tests-on-each-path)
+gives stronger bounds with its own simultaneous error allowance.
 
 **Replay.** The 11 cumulative count totals from 8 through 8192 cells per unit are
 $$
@@ -3313,6 +3315,100 @@ Run `uv run oracle/sim/homogeneous/local-continuous.py --refine`
 to recompute all paths and compare to the saved rows. Adding
 `--check` runs the small tests, replays the first eight paths
 under UBSan and recomputes the statistics from the saved rows.
+A separate check advanced the walk by direct modular division and
+replayed the solver under UBSan at zero-based indices $79+224i$,
+$0\le i<64$, and at the last path. All 65 rows agreed. This
+checks the walk update while sharing the solver and enclosures.
+
+#### Comparing the two tests on each path
+
+**Secondary analysis (Simulation).** The [refinement sample](#refine-only-the-affordable-continuations)
+shows that the two-bin rivals frequently change the count. Write
+$N_3=N(Q_3)$ and $N=N(Q_{23})$. At the same width, price and
+radius, the one-sided lower endpoints for $E(N-N_3)$ and
+$\Pr(N>N_3)$ are **5.641279** and **0.9253**. The latter is
+also a lower endpoint for $\Pr(Q_{23}>Q_3)$. At level seven alone
+the lower endpoint for $\Pr(N_3<7\le N)$ is **0.3686**.
+
+The analysis uses the same 14336 paths. It was designed after
+the original test. The bounds below are simultaneous over the
+specified 128 statistics at combined error $10^{-12}$ under the
+same arithmetic and uniform seed assumptions. This error allowance
+is separate from those for the original two endpoints. The argument
+and programs have had no independent AI review. No human has read this.
+
+**Matching a rigid list to the joint minimum.** Take the saved
+lower count $C\le N$. For an upper count $U_3\ge N_3$, replay
+just the Gaussian grid with $n=16384$ cells per unit. On grid
+failure use 32. Otherwise take the unit lattices of all $n$
+phases $i/n$ with the [same endpoints and overlaps](#how-high-the-score-tests-must-reach)
+as in the mixture calculation. The three bins starting at
+$-2+i/n,-1+i/n,i/n$ have respective window lengths
+$i/n,1,(n-i)/n$. With integer endpoint heights in units of
+$2^{-20}$, let $a,b,c$ be the absolute increments plus twice
+the grid error allowance. Then
+$$
+ 4V(Q_3)\le\frac{4(ia^2+nb^2+(n-i)c^2)}{n\cdot2^{40}} .
+$$
+Count the integers from 1 to 32 strictly below this rational
+number and minimise over phases. Rigidity makes each lattice
+admissible for $Q_3$. The numerator uses signed 128-bit integers,
+with each increment below $57\cdot2^{20}$. Recompute the two
+controls and check their combined integer value on every row.
+The upper counts sum to 26025.
+
+For each $j=1,\ldots,32$, use three indicators and one count
+$$
+ \begin{aligned}
+ I_j&=1_{\{U_3<j\le C\}},&
+ A_j&=1_{\{C\ge j,\ C>U_3\}},\\
+ B_j&=1_{\{C-U_3\ge j\}},&
+ L_j&=(C-\max(j-1,U_3))_+ .
+ \end{aligned}
+$$
+These lower-bound a crossing at $j$, any crossing at or above
+$j$, a gain of at least $j$ levels and the number of crossings
+at or above $j$, respectively. In particular $L_j$ gives credit
+for a whole interval of crossings on the same path.
+
+| $j$ | $\sum I_j$ | $\sum A_j$ | $\sum B_j$ | $\sum L_j$ | Lower mean number from $j$ |
+|--:|--:|--:|--:|--:|--:|
+| 1 | 7084 | 13755 | 13755 | 87729 | 5.641279 |
+| 3 | 8559 | 11779 | 10976 | 72247 | 4.582525 |
+| 7 | 5774 | 6797 | 5092 | 41340 | 2.467665 |
+| 8 | 5001 | 5780 | 4121 | 35566 | 2.072255 |
+| 12 | 2621 | 2909 | 1612 | 19560 | 0.971625 |
+| 16 | 1415 | 1530 | 730 | 11186 | 0.389530 |
+
+At least one crossing at level eight or higher has lower
+probability endpoint $5780/14336-0.0341>0.3690$. The
+[necessary gain above level seven](#how-high-the-score-tests-must-reach)
+is much smaller than the statistical estimate. These lower
+bounds on **differences** cannot be added to an upper bound
+on $E N_3$ to prove the target for $E N$.
+
+**Simultaneous error.** For each $L_j$ use the [count product](#refine-only-the-affordable-continuations)
+with $L_j$ in place of $C$, cap $33-j$ and
+$\alpha=10^{-12}/128$. For any one indicator $I$, subtract
+$0.0341$ from its sample frequency and truncate at zero.
+Indeed take $t=1/8$, $f=\exp(tI)$ and write $p_I=E I$.
+Then $\log E f\le tp_I+t^2/8$ since the second derivative
+in $t$ is a Bernoulli variance, at most $1/4$. With the
+[walk error](#a-statistical-test-for-continuous-cuts) $\eta$,
+the log of the expected product is at most
+$M(tp_I+t^2/8+2\eta)$, using $1\le f\le2$.
+By Markov the required deduction is at most
+$$
+ t/8+2\eta/t+\log(128\cdot10^{12})/(Mt)
+ <1/64+16\eta+264/M<0.0341,
+$$
+since $(1+33/4096)^{4096}>128\cdot10^{12}$. Apply the union
+bound over all four statistics at all 32 levels.
+
+Run `uv run oracle/sim/homogeneous/local-continuous.py --crossings`
+to recompute the rigid lists and the four columns of credits at
+every level, including the integer products. Use `--refine` separately
+to regenerate the lower counts. Both commands replay the saved seed.
 
 ### Cost of the direct calculation at radius six
 
@@ -8207,7 +8303,9 @@ The [fixed refinement test](#refine-only-the-affordable-continuations)
 clears the equal-bin benchmark with its loss statistic
 (**Simulation**). Its count credit averages below eight, even
 before allowing for sampling error. Keep this sample fixed.
-Check the bridge enclosures, walk and pruning independently.
+The [paired comparison](#comparing-the-two-tests-on-each-path)
+locates substantial crossing mass even above level seven.
+Check the bridge enclosures and pruning independently.
 For a deterministic risk bound one can integrate more loss levels
 and keep the tail beyond 32, while the original count question
 requires the same 32 strict inequalities.

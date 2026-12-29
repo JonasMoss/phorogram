@@ -2848,4 +2848,6 @@ is still small.
 The [fixed refinement test](knot-noise.md#refine-only-the-affordable-continuations)
 clears the equal-bin benchmark using unrounded loss at $d=1.9$ and
 price zero (**Simulation**). Its count endpoint is below eight.
+The [paired analysis](knot-noise.md#comparing-the-two-tests-on-each-path)
+estimates how often the two-bin test contributes on those paths.
 A bound at this pair would still leave the other widths and prices to check.

@@ -291,13 +291,54 @@ def refined_confidence(rows):
     print('One-sided errors for each endpoint under independent uniform seed words.')
 
 
+def paired_confidence(saved, replay):
+    """Secondary comparison of N(Q23) and N(Q3) on the same paths."""
+    n, tests = REFINED_ROWS, 4*32
+    assert len(saved) == len(replay) == n
+    pairs = []
+    for row, (control, upper) in zip(saved, replay):
+        assert len(row) == 14 and 0 <= control == row[1] <= 36*SCALE and 0 <= upper <= 32
+        assert row[-1] == min(32, max(0, row[2]-1)//SCALE)
+        pairs.append((row[-1], upper))
+
+    # Simultaneous one-sided Hoeffding deductions for the three indicators.
+    eta = Q(JOINT_WORDS-1, P)**2
+    assert (1+Q(33, 4096))**4096 > tests*ALPHA_DEN
+    assert Q(1, 64) + Q(8*33, n) + 16*eta < Q('0.0341')
+    assert sum(u for _, u in pairs) == 26025
+    print('Sum of upper counts for Q3:', sum(u for _, u in pairs))
+    checks = {1: (7084, 13755, 13755, 87729, 5641279),
+              7: (5774, 6797, 5092, 41340, 2467665),
+              8: (5001, 5780, 4121, 35566, 2072255)}
+    print('Level, at level, at or above, gain at least level, total from level,'
+          ' lower mean from level in millionths:')
+    for j in range(1, 33):
+        on = sum(c >= j > u for c, u in pairs)
+        above = sum(c >= j and c > u for c, u in pairs)
+        gain = sum(c-u >= j for c, u in pairs)
+        excess = [max(0, c-max(j-1, u)) for c, u in pairs]
+        # Reuse the two controls for the number of crossings at or above j.
+        units = 2*SCALE
+        factors = prod((96+x)*units - 3*r[1] for x, r in zip(excess, saved))
+        offset = 96 - Q('4.5')*Q('.9989') + (96+33-j)*eta
+        disc = geometric(factors, n, units, tests*ALPHA_DEN)
+        lower = max(0, disc + (-offset*UNITS // 1))
+        if j in checks:
+            assert (on, above, gain, sum(excess), lower) == checks[j]
+        print(j, on, above, gain, sum(excess), lower, flush=True)
+    print('Subtract 0.0341 from each indicator frequency. Combined one-sided error 1e-12.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='small tests and saved arithmetic')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--crossings', action='store_true', help='pair saved credits with unit lattices')
     mode.add_argument('--refine', action='store_true', help='fixed test with late cost pruning')
     mode.add_argument('--joint', action='store_true', help='separate two-extrema test')
     args = parser.parse_args()
+    if args.crossings:
+        args.refine = True
     if args.refine:
         args.joint = True
     if not __debug__ or sys.byteorder != 'little':
@@ -305,6 +346,8 @@ def main():
     with TemporaryDirectory() as tmp:
         binary = Path(tmp)/'continuous'
         flags = ['-fsanitize=undefined', '-fno-sanitize-recover=all'] if args.check else []
+        if args.crossings:
+            flags += ['-DRIGID']
         if args.refine:
             refined_checks()
             flags += ['-DREFINE']
@@ -327,6 +370,10 @@ def main():
                 reader = csv.reader(f)
                 assert next(reader) == COLUMNS
                 saved = [list(map(int, row)) for row in reader]
+            if args.crossings:
+                result = subprocess.check_output([binary, str(REFINED_ROWS)], input=data+seed, env=env)
+                paired_confidence(saved, [list(map(int, line.split())) for line in result.splitlines()])
+                return
             n = 8 if args.check else REFINED_ROWS
             prefix = seed[:4*(JOINT_WORDS+4*(n-1))]
             result = subprocess.check_output([binary, str(n)], input=data+prefix, env=env)
