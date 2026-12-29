@@ -9,7 +9,9 @@ to first order for nonuniform $H^1$ densities and least squares
 **How good is hindsight?** Below the cube-root width even the best
 count among the fitted irregular histograms loses to a simple equal
 grid by a diverging factor. See [the two risk ratios](#11-perfect-correction-attainment-and-the-cost-of-fitting-first)
-(Paper, AI-refereed).
+(Paper, AI-refereed). A [Gaussian best subset example](#best-subsets-can-miss-a-detectable-pair)
+shows the same cost of fitting first in variable selection, even with
+uniform relative correction accuracy (Paper, unrefereed).
 
 **Without a pilot**, [one split with a correction for short bins](#12-subsampling-with-a-correction-for-short-fitted-bins)
 also attains hindsight in the smooth least-squares setting across
@@ -2707,6 +2709,122 @@ event proves the result, including widths bounded away from zero.
 Every subsequence admits a further one with a fixed branch of the
 cutoff and a limit of $n^{1/3}w$ in $[0,\infty]$, so the arguments
 also cover oscillating widths.
+
+## 13. What carries over to variable selection?
+
+A penalty can estimate the full cost of searching within each model
+size and attain hindsight over sizes, yet leave a logarithmic risk
+gap to another search on the same data. The example below has
+known noise variance and no density estimation.
+
+### Connections with model selection
+
+* Arlot's [ideal penalty, equation (3)](https://arxiv.org/pdf/0906.3124#page=9)
+  is the realised $\Delta_k$ of [section 1](#definition-and-a-sufficient-condition-for-cic-attainment).
+  Perfect CIC uses its expectation. Arlot's [Theorem 1, (8)–(9)](https://arxiv.org/pdf/0906.3124#page=14)
+  already compares resampling penalisation to same-sample hindsight
+  in histogram regression under regularity assumptions on the model
+  collection. Our count index includes the search over cut positions.
+  Tibshirani and Rosset's [excess optimism,
+  Theorem 1 and Remark 2](https://arxiv.org/pdf/1612.09415#page=7)
+  concerns the additional tuning step and compares to the best
+  **fixed** tuning parameter. Here hindsight can vary with the sample.
+* Scoring by a pilot resembles [predictive projection, section 3.3
+  of Piironen, Paasiniemi and Vehtari](https://arxiv.org/pdf/1810.02406#page=12).
+  They project reference predictions into submodels. Here we rank
+  already fitted predictions and keep their original coefficients.
+* The divergence identity used in [the two likelihood perturbations](likelihood-count.md#consistency-of-the-random-correction)
+  has the form of [Bellec and Zhang, equation (2.15)](https://arxiv.org/pdf/1811.04121#page=9)
+  with $\psi=-\log\rho$. Their formula uses smooth compactly supported
+  fields in Euclidean space. Our integration by parts uses tangency
+  on the faces of the ordered simplex. We differentiate the motion
+  of the observations. A discontinuous best subset fit, for example,
+  need not satisfy the Lipschitz assumption in their SURE tuning
+  theorem (Theorem 3.7).
+
+### Best subsets can miss a detectable pair
+
+**Paper.** Let $p$ tend to infinity through even integers. Observe
+$Y\sim N(\theta,I_p)$ with a known partition into disjoint pairs.
+One unknown pair has both means $\sqrt{a\log p}$ for fixed $1<a<2$,
+all others zero. Let $g_k$ keep the $k$ largest absolute coordinates
+of $Y$ and zero the rest, $0\le k\le p$. These are the ordinary
+best subset fits. Let $q$ keep just the pair of largest Euclidean
+norm. Use total squared loss, training score
+$T(g)=\|g\|^2-2Y^\top g$ and penalties
+$$
+ C_k=2E[(Y-\theta)^\top g_k],\qquad
+ \widehat C_k=2(Y-q)^\top g_k .
+$$
+With $\hat k$ minimising training score plus the corresponding
+penalty and ties resolved measurably, we have
+$$
+ E\max_{1\le k\le p}|\widehat C_k/C_k-1|\to0,\qquad
+ E\|g_{\hat k}-\theta\|^2\sim E\min_{0\le k\le p}\|g_k-\theta\|^2
+ \sim 2a\log p,\qquad E\|q-\theta\|^2\to2 .
+$$
+Both corrections vanish at zero. The pilot uses the pairing but
+needs neither $a$ nor the active location. No AI agent has refereed
+this argument and no human has read it.
+
+Here $C_k$ is twice the covariance degrees of freedom. [Tibshirani,
+Theorem 2](https://arxiv.org/pdf/1402.1920#page=6) calculates this
+quantity for a fixed price in orthogonal regression. [Tian, Hurvich
+and Simonoff, Theorem 2 and Corollary 2.1](https://arxiv.org/pdf/1911.10191#page=18)
+compare heuristic and covariance degrees of freedom at prescribed size
+under the null with $k=\lfloor px\rfloor$. Here the signal is
+nonzero and the random correction is controlled over the whole
+path. The group search is related to the support recovery problem
+of [Butucea, Mammen, Ndaoud and Tsybakov, section 4](https://arxiv.org/pdf/2112.15042).
+
+**Proof.** Put $L=\log p$. For $1<b<a$ the largest null pair
+squared norm exceeds $2bL$ with probability at most $p^{1-b}$
+by the $\chi^2_2$ tail. The signal pair falls below that level
+with polynomially small probability by projection onto its mean
+direction. Since $E\max_i |Y_i|^4=O(L^2)$ by Gaussian tails,
+Cauchy–Schwarz gives $E\|q-\theta\|^2=2+o(1)$.
+
+Conversely take $a<d<2$. With probability tending to one both
+signal magnitudes are below $\sqrt{dL}$ and more than $L^2$
+noise magnitudes exceed it. Indeed the latter count has mean
+of order $p^{1-d/2}/\sqrt L$ and variance at most its mean.
+Then including a signal costs at least $dL^3$ in noise alone.
+Omitting both costs at least $2aL$, attained at zero. This proves
+the hindsight equivalent. Since $T(g_k)+\widehat C_k$ ranks by
+distance to $q$, the [root risk bound](#why-the-list-may-depend-on-the-observations)
+proves pilot attainment.
+
+Write $S_k=\|g_k\|^2$ and $m_k=E S_k$. For $k\ge1$,
+$m_k\gtrsim k+L$ by comparison with a fixed subset and the noise
+maximum. Although $g_k$ jumps, $\sqrt{S_k}$ is 1-Lipschitz as a
+maximum of projection norms. Gaussian concentration gives
+$$
+ P\left(\max_{k\ge1}
+ \frac{|\sqrt{S_k}-E\sqrt{S_k}|}{\sqrt{m_k}}>t\right)
+ \le 2\sum_{k=1}^p e^{-t^2m_k/2}.
+$$
+For every $t>0$ the sum vanishes, and for $t\ge1$ it is bounded
+by $C e^{-c t^2}$ by geometric summation. Thus the maximum tends
+to zero in $L^2$. Since $\operatorname{Var}\sqrt{S_k}\le1$ by
+Gaussian Poincaré, squaring gives
+$E\max_{k\ge1}|S_k/m_k-1|\to0$.
+
+Also $E\max_{k\ge1}|\theta^\top g_k|/m_k\to0$. The numerator is
+bounded by $2\sqrt{aL}\max_i|Y_i|$, of second moment $O(L^2)$,
+and vanishes for $k\le L^2$ on the preceding noise event. For
+$q-\theta$ in place of $\theta$ use Cauchy–Schwarz and
+$E\max_{k\ge1} S_k/m_k^2=O(1/L)$. Hence both $C_k/(2m_k)$
+and $\widehat C_k/(2m_k)$ converge uniformly to one in mean,
+proving the correction claim.
+
+Finally $T(g_k)=-S_k$. A positive perfect-CIC winner must have
+$S_k\ge C_k\ge 3m_k/2$ eventually. Gaussian concentration and
+tail integration give
+$\sum_{k\ge1}E[S_k\,1_{\{S_k\ge3m_k/2\}}]\le
+C\sum_{k\ge1}m_k e^{-c m_k}=o(1)$.
+Minkowski now proves perfect attainment. Adding just the pair
+fit to the list lets the pilot score return $q$ itself, removing
+the logarithmic gap without changing its correction formula.
 
 ## Where to resume
 
