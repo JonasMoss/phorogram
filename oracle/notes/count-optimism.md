@@ -3177,8 +3177,11 @@ minimax claim over all of $\ell^2$.
   is measurable and supplies those caps (**Lean**).
   [<code>Rule.Initial.error</code>](../lean/HistogramAIC/LikelihoodCellPersist.lean)
   gives persistence of activation (**Lean, conditional** on initial margins
-  and trajectories, with the numerical budget **Lean**). Trajectory
-  construction, broad speed and initial exception bounds remain open.
+  and trajectories, with the numerical budget **Lean**).
+  [<code>Transport.shift_inverse</code>](../lean/HistogramAIC/LikelihoodFlow.lean)
+  gives inverse shifts on arbitrary batches (**Lean** for bounded locally
+  Lipschitz velocities fixing the ends and padding). The concrete field
+  regularity, broad speed and initial exception bounds remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
