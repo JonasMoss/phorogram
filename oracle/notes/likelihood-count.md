@@ -3877,8 +3877,32 @@ bounds the iid mean number of exceptional witnesses by $20736d/L^q$
 for $P\ge C+E+6D+13+q$ under the deterministic scale conditions.
 At $q=8$, [<code>Short.Scale.width_tail</code>](../lean/HistogramAIC/LikelihoodWidthTest.lean)
 bounds the probability of at least $d/L^4$ by $20736/L^4$.
-The competitor comparison remains open.
 Build with <code>lake build HistogramAIC.LikelihoodWidthTest</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.Tie.band_length</code>](../lean/HistogramAIC/LikelihoodTieStrip.lean)
+bounds the mass lengths giving a near tie. Write $A(r,y)$ for
+the excess at count $r$ and mass length $y$. Its supporting line
+at $y$ has slope $1-r/y$. Evaluating the line at $r$ shows that
+$B|1-r/y|\ge1$ if $0<r,y\le B$ and $A(r,y)\ge1$. On either side
+of $r$, the lengths at these levels with $|A(r,y)-t|<v$ have
+diameter at most $2Bv$. Thus a free endpoint has probability at most
+$16Bv/n$ per side. [<code>Short.Tie.event_bound</code>](../lean/HistogramAIC/LikelihoodTieStrip.lean)
+sums over the two orientations, the two sides and both possible
+counts, with $B=4L^E$ and $v=4/L^P$ in the scheduled application.
+
+[<code>Short.Scale.tie_bound</code>](../lean/HistogramAIC/LikelihoodTieStrip.lean)
+bounds the iid mean exceptional witness count by $655360d/L^q$
+for $E\ge D+2$ and $P\ge C+2E+8D+17+q$ under the deterministic
+scale conditions. At $q=8$, [<code>Short.Scale.tie_tail</code>](../lean/HistogramAIC/LikelihoodTieStrip.lean)
+bounds the probability of at least $d/L^4$ by $655360/L^4$.
+Under the same witness and scan conditions as the width test,
+with $s_0\ge1+4/L^P$, [<code>Short.Scale.tie_test</code>](../lean/HistogramAIC/LikelihoodTieStrip.lean)
+gives absolute score separation of at least $4/L^P$ from every
+other eligible pair outside this exception. Competitors may tie
+each other. To determine the sign we still need to exclude a
+strict improvement by replacing the fitted gap.
+Build with <code>lake build HistogramAIC.LikelihoodTieStrip</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)

@@ -3243,8 +3243,9 @@ minimax claim over all of $\ell^2$.
   covers the edge test for all cell points (**Lean**).
   [<code>Short.Scale.width_tail</code>](../lean/HistogramAIC/LikelihoodWidthTest.lean)
   covers widths near $1/n$ for every pair in the cell (**Lean**).
-  Next bound the competitor exceptions to
-  <code>Rule.Initial</code>. Poisson block tests and the change of law
+  [<code>Short.Scale.tie_tail</code>](../lean/HistogramAIC/LikelihoodTieStrip.lean)
+  controls near ties with the witness (**Lean**). Next use local
+  replacement to prove the signed score gap in <code>Rule.Initial</code>. Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
