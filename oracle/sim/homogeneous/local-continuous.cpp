@@ -160,6 +160,9 @@ struct Vertex {
     bool alive;
     int sub[8];
     Edge left, right;
+#ifdef CHARGE
+    int prefix_i = inf, prefix_j = inf, pair_cost = 0;
+#endif
 };
 struct Graph {
     vector<Vertex> v;
@@ -239,7 +242,13 @@ constexpr int npair = 10, ntriple = 6;
 #endif
 struct Limit {};
 
+#ifdef CHARGE
+#include "local-charge.hpp"
+#endif
 struct Test {
+#ifdef CHARGE
+    Charge charge;
+#endif
     const Path &p;
     int m, n, g;
     vector<Cut> cells;
@@ -257,6 +266,9 @@ struct Test {
         for (int i = 0; i <= n; i++)
             cells.push_back(p.cell(i, m));
     }
+#ifdef CHARGE
+    void use_charge() { charge.build(m, cells); }
+#endif
     static double estimate(const Cut &a, const Cut &b) {
         double z = b.y - a.y;
         return z * z / (b.x - a.x);
@@ -346,6 +358,22 @@ struct Test {
             throw Limit{};
         result.v.push_back(
             {i, j, k, 0, 0, i <= 2 * m ? min(inf, a.cost + b.cost) : inf, false, {}, a, b});
+#ifdef CHARGE
+        if (!charge.steps.empty()) {
+            int value = charge.bound(best(i, k, false), cells, i, j, k);
+            if (value < 0) {
+                result.v.pop_back();
+                return -1;
+            }
+            auto &node = result.v.back();
+            node.pair_cost = value;
+            if (i <= 2 * m) {
+                node.prefix_i = 0;
+                node.prefix_j = a.cost;
+                node.value = max(node.value, value);
+            }
+        }
+#endif
         return r;
     }
     void link(int r, int s) {
@@ -359,11 +387,23 @@ struct Test {
                 cells[a.k].change(y.slope, z.slope);
         if (best(a.i, b.k, true).beats(cells[a.i], cells[b.k], sum, x.slope, z.slope))
             return;
+        int update = a.value + z.cost;
+#ifdef CHARGE
+        if (!charge.steps.empty()) {
+            int value = charge.bound(best(a.i, b.k, true), cells, a.i, a.j, a.k, b.k);
+            if (value < 0)
+                return;
+            b.prefix_i = min(b.prefix_i, a.prefix_j);
+            b.prefix_j = min(b.prefix_j, a.value);
+            int extra = max(a.prefix_j + b.pair_cost, a.prefix_i + value);
+            update = max(update, extra);
+        }
+#endif
         if (result.arcs.size() >= 4 * budget)
             throw Limit{};
         result.arcs.push_back(s);
         a.len++;
-        b.value = min(b.value, a.value + z.cost);
+        b.value = min(b.value, update);
     }
     void go(Graph &last) {
         if (!last.m) {
@@ -829,6 +869,38 @@ int rigid(const vector<double> &w, int err) {
 #include "local-coarse.hpp"
 #endif
 
+#ifdef CHARGE
+struct Comparison {
+    int count[7] = {};
+};
+Comparison compare(const Seed &seed, bool check) {
+    Comparison out;
+    Path path, keys;
+    if (!range(path, seed))
+        return out;
+    auto original = solve(path, 16);
+    out.count[0] = original.count[0];
+    out.count[1] = original.count[1];
+    if (!rounded_keys(path, keys))
+        return out;
+    out.count[2] = 1;
+    auto plain = solve(keys, 16);
+    Graph last;
+    for (int i = 0; i < 2; ++i) {
+        Test test(8 << i, keys);
+        test.use_charge();
+        if (check)
+            test.charge.check(test.cells);
+        test.go(last);
+        last = std::move(test.result);
+        out.count[3 + i] = plain.count[i];
+        out.count[5 + i] = min(32, max(0, 4 * last.value - 1) / U);
+    }
+    out.count[6] = max(out.count[5], out.count[6]);
+    return out;
+}
+#endif
+
 int main(int argc, char **argv) {
     assert(argc == 2);
     int rows = std::atoi(argv[1]);
@@ -869,7 +941,7 @@ int main(int argc, char **argv) {
 #endif
 #ifdef UPPER
     vector<upper::Result> out(rows);
-#elif defined(COARSE)
+#elif defined(COARSE) || defined(CHARGE)
     vector<Comparison> out(rows);
 #else
     vector<Row> out(rows);
@@ -897,6 +969,8 @@ int main(int argc, char **argv) {
             out[i] = upper::bound(local);
 #elif defined(COARSE)
             out[i] = coarse(local, i == 0);
+#elif defined(CHARGE)
+            out[i] = compare(local, i == 0);
 #else
             out[i] = credit(local);
 #endif
@@ -905,7 +979,7 @@ int main(int argc, char **argv) {
     for (auto &r : out) {
 #ifdef UPPER
         std::cout << r.value << " " << r.local;
-#elif defined(COARSE)
+#elif defined(COARSE) || defined(CHARGE)
         for (int x : r.count)
             std::cout << x << " ";
 #else

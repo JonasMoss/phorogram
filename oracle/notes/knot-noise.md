@@ -4434,6 +4434,143 @@ first path the [coarse search](../sim/homogeneous/local-coarse.hpp)
 also compares the first two graph resolutions in every row
 with the direct recurrence.
 
+#### Charging a pair or triple for surviving a comparison
+
+**Proposition (Paper).** The [coarse search](#how-much-path-information-the-coarse-search-uses)
+can charge extra loss even when a challenger fails to discard a link.
+Apply this to two or three consecutive bins of a passing list.
+Write $S$ for their old score and $C$ for their contribution to $V$.
+For each endpoint define
+$D_f=2f(Y-Y_0)-f^2(x-x_0)$ relative to its nominal point.
+Use the same trial as in the [score test](#refining-only-triples-with-a-continuation).
+Let $R$ be its lower score after accounting for its internal
+uncertainties, with nominal outside points. If $f,g$ are the
+first and last trial slopes then
+$$
+ S\ge R-D_f(\mathrm{left})+D_g(\mathrm{right}).
+$$
+Thus for $r\ge0$, an upper bound $M_r$ on
+$S-r C +D_f(\mathrm{left})-D_g(\mathrm{right})$ implies
+$r C\ge R-M_r$. A strict gap at zero discards the pair or triple.
+At positive $r$ use $(R-M_r)/r$ as an extra lower bound.
+
+**Four choices per cut.** In floor units with $Y=B+d^{3/2}x^2/2$,
+$d=1.9$ and $A=d^3/12$, at mesh $1/m$ linearly interpolate
+the quadratic signal to obtain $L$. Set $z=Y-L$ and
+$\epsilon=3/(8m^2)$ so $0\le B-z\le\epsilon$.
+Extend each noise interval down by $\epsilon$ to enclose $z$.
+On each old edge take the least overlap $\omega$ with $[-1,1]$
+and width interval $[l_-,l_+]$ intersected with $[1,2]$.
+A lower cost on this edge is
+$$
+ c=\omega\left[A(l_-^2-1)+
+ \frac{(|\Delta z|-\epsilon)_+^2}{l_+^2}\right].
+$$
+Replace $C$ by the sum of these costs. Round all times to
+$\lfloor mx+u\rfloor/m$ for **one** uniform $u\in[0,1)$,
+keeping $z$ fixed. The widths stay legal and all cuts remain
+in their closed cells. The expression is convex in the times
+there, since $c$ is unchanged, each shift is affine and each
+score is a quadratic perspective. Its expectation can only rise.
+
+At fixed rounded times, round each $z$ independently to one end
+of its extended interval preserving the mean. Use the same draw on
+both edges meeting there. On an edge of rounded width $l$ write
+$v$ for the sum of its two endpoint variances. Score increases
+in expectation by $v/l$ and $c$ by at most $\omega v/l_+^2$,
+since $(|t|-\epsilon)_+^2-t^2$ is concave. Shifts are affine.
+Thus for endpoint interval lengths $a,b$, add to this edge
+$$
+ P_r=\left(\frac{r\omega}{l_+^2}-\frac1{l_+}\right)_+
+                 \frac{a^2+b^2}{4}.
+$$
+Now the expected rounded expression dominates the original.
+Take $M_r$ by maximising over the four time and height corners
+at each cut, using edge scores minus $r c$ plus $P_r$ and
+the two outside shifts. This is a longest path on four choices
+per cut.
+
+**Joining the bounds.** At vertex $(i,j,k)$ store lower bounds
+$F_i,F_j,F_k$ for the three prefixes ending at these cuts.
+On starting, use zero, the single edge cost, and the greater
+of the two edge costs summed and the pair bound. On appending
+$l$ the new prefix bounds are
+$$
+ F_j,\quad F_k,\quad
+ \max(F_k+c_{kl},\ F_j+q_{jkl},\ F_i+q_{ijkl}),
+$$
+where $c_{kl}$ is the original single edge bound and $q$
+the new pair or triple bound. Each sum covers disjoint parts
+of the prefix. Take minima componentwise over predecessors.
+Induction along any passing list gives lower bounds at every
+step. The same backward trimming and refinement are valid.
+
+**Arithmetic.** The [implementation](../sim/homogeneous/local-charge.hpp)
+at floor $1.9$ and zero bin price
+uses multipliers $r=0,1,2,4,8$ and the same [integer units](#a-statistical-test-for-continuous-cuts).
+Round $\epsilon$ up. Allow four height units in $|\Delta Y|$,
+and two at each shifted ordinate. Round scores and penalties up,
+costs down, in units of $2^{-41}$. The final charges round down
+in units of $2^{-17}$ and are capped at 64. Restrict the noise
+intervals to lie within $[-32,32]$, dropping other inputs.
+Then $|z|\le33$, $|\Delta Y|\le114$ at the corners, $r c<70000$
+and $P_r<35000$. Shifts have magnitude below 30000 by the
+slope bound 120 and time radius at most $1/16$. Even allowing
+a score of $-2^{18}$ for an illegal rounded width, three edges,
+the shifts and subtraction from $R$ fit in signed 64 bits at
+score scale. Large numerators use 128 bits. An independent AI agent
+checked this argument and the rounding. No human has read this.
+
+**Diagnostic (Simulation).** On each of 192 cells of duration
+$1/16$ retain just the lower and upper multiples $a,b$ of $1/8$
+enclosing the cell range. Allow the full time cell for both
+witnesses with heights respectively in
+$[a,\min(a+e,b)]$ and $[\max(a,b-e),b]$, $e=1/8+1/256$.
+For true rounded extrema, $1/8$ already suffices. For the replay
+round the refined path enclosures out and check that both
+witnesses are guaranteed in these enlarged bands. Credit zero
+if this check fails. Rounding uncertain extrema may select
+different labels from rounding the path itself.
+
+Run `uv run oracle/sim/homogeneous/local-continuous.py --charge`
+on the first 256 paths of the [refinement sample](#refine-only-the-affordable-continuations).
+Append `--check` for eight paths with undefined behaviour checks.
+The driver checks the original counts against the saved values
+at both resolutions and verifies that charges never lose a level
+against the same labels. On the first path it also checks each
+multiplier against chord scores and costs at sampled points inside
+the old rectangles, skipping infeasible widths.
+
+| Method | Total at 8 | Cumulative at 16 | Paths reaching one | Paths reaching four |
+|:--|--:|--:|--:|--:|
+| Original | 75 | 372 | 128 | 36 |
+| Rounded labels | 36 | 101 | 44 | 9 |
+| Same labels with charges | 168 | 376 | 124 | 33 |
+
+All 256 paths were usable. Charges gained levels on 119 paths.
+The last sample mean is $376/256=1.46875$. These data helped
+select the diagnostic. There is no new confidence guarantee.
+No human has read this.
+
+**Quadrature (Paper).** For true extrema the
+[positive quadrature](#integrating-rounded-extrema) applies to
+this label grid too, with $n=192$, $h=1/16$, $u=1/8$, $D=18$,
+$M=171$ and 15 nodes per height interval. The range cutoff
+costs at most $8n\overline\Phi(8.5)<2\cdot10^{-14}$ by Mills'
+bound and $e^6>400$. On the same disk of radius $1/2$ the product
+bound is $19^2 e^8$. Thus the error per integration is at most
+$$
+ 2(4.5)(2.25)171^2\,19^2\,3000\,8^{-30}/(1-1/8)
+ <6\cdot10^{-16}.
+$$
+As before the absolute error for any $[0,1]$ label statistic
+in exact arithmetic is below $10^{-12}$. Each full sequence
+has mass at most $(1/\sqrt{2\pi})^{192}<(2/5)^{192}$ by
+reflection. Even at 32 levels per sequence one expected level
+still needs over $10^{74}$ sequences. Computing the expectation
+needs a way to group paths. An independent AI agent checked
+the error constants. No human has read this.
+
 #### Integrating rounded extrema
 
 **Proposition (Paper).** Divide the twelve floor units into

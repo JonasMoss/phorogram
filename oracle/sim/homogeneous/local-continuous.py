@@ -333,6 +333,20 @@ def paired_confidence(saved, replay):
     print('Exploratory count crossing three through eight on the same path:', block)
 
 
+def compare_charge(rows, saved):
+    """Exploratory pair and triple lower bounds on coarse range labels."""
+    assert len(rows) == len(saved)
+    assert all(len(row) == 7 and row[:2] == old[3:5] and row[2] in (0, 1)
+               and 0 <= row[3] <= row[4] <= row[6] <= 32 and row[3] <= row[5] <= row[6]
+               and (row[2] or not row[6]) for row, old in zip(rows, saved))
+    print('Paths', len(rows), 'unusable', sum(not r[2] for r in rows))
+    print('Method, total through 8 and 16 cells per unit, paths reaching levels one and four')
+    for name, i in [('original', 0), ('labels', 3), ('labels + charges', 5)]:
+        print(name, sum(r[i] for r in rows), sum(r[i+1] for r in rows),
+              sum(r[i+1] >= 1 for r in rows), sum(r[i+1] >= 4 for r in rows))
+    print('Paths gaining from charges', sum(r[6] > r[4] for r in rows))
+
+
 def compare_upper(bounds, saved):
     """Bracket the clipped loss and the strict count on each common path."""
     assert len(bounds) == len(saved)
@@ -370,13 +384,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='small tests and saved arithmetic')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--charge', action='store_true', help='diagnostic pair and triple costs')
     mode.add_argument('--upper', action='store_true', help='diagnostic upper and lower brackets')
     mode.add_argument('--coarse', action='store_true', help='diagnostic using only cell ranges')
     mode.add_argument('--crossings', action='store_true', help='pair saved credits with unit lattices')
     mode.add_argument('--refine', action='store_true', help='fixed test with late cost pruning')
     mode.add_argument('--joint', action='store_true', help='separate two-extrema test')
     args = parser.parse_args()
-    if args.crossings or args.coarse or args.upper:
+    if args.crossings or args.coarse or args.upper or args.charge:
         args.refine = True
     if args.refine:
         args.joint = True
@@ -385,6 +400,8 @@ def main():
     with TemporaryDirectory() as tmp:
         binary = Path(tmp)/'continuous'
         flags = ['-fsanitize=undefined', '-fno-sanitize-recover=all'] if args.check else []
+        if args.charge:
+            flags += ['-DCHARGE']
         if args.upper:
             flags += ['-DUPPER']
         if args.coarse:
@@ -413,12 +430,12 @@ def main():
                 reader = csv.reader(f)
                 assert next(reader) == COLUMNS
                 saved = [list(map(int, row)) for row in reader]
-            if args.upper:
+            if args.upper or args.charge:
                 n = 8 if args.check else 256
                 prefix = seed[:4*(JOINT_WORDS+4*(n-1))]
                 result = subprocess.check_output([binary, str(n)], input=data+prefix, env=env)
-                compare_upper([list(map(int, line.split())) for line in result.splitlines()],
-                              saved[:n])
+                compare = compare_upper if args.upper else compare_charge
+                compare([list(map(int, line.split())) for line in result.splitlines()], saved[:n])
                 return
             if args.coarse:
                 n = 8 if args.check else 2048
