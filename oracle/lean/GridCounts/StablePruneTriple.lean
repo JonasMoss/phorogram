@@ -105,4 +105,19 @@ theorem prune_triple (hx : Route S l r x j) (hy : Route S l r y m)
       ((card_union_le _ _).trans (Nat.add_le_add_left card_image_le _)) card_image_le))
   exact (card_filter_add_card_filter_not (s := X) P).symm.le.trans (Nat.add_le_add h₁ h₂)
 
+open Set
+
+/-- A test on consecutive triples loses at most three hits per deletion. -/
+theorem turnNear.test_count_le {W : ℝ → ℝ} {u t γ B : ℝ}
+    (hx : turnNear S l r γ W x j) (hs : (S ∩ Set.Icc l r).Finite)
+    (ht : 0 < t) (hut : u*t^5 = 1) (Q : ℝ → ℝ → ℝ → Prop)
+    (h : ∀ ⦃y : ℕ → ℝ⦄ ⦃m : ℕ⦄, turnNear S l r γ W y m →
+      BestPath (x '' Set.Iic j) (fee W id (linePrice u (-1))) y m →
+      (((range (m-1)).filter (fun i => Q (y i) (y (i+1)) (y (i+2)))).card:ℝ) ≤ B) :
+    (((range (j-1)).filter (fun i => Q (x i) (x (i+1)) (x (i+2)))).card:ℝ) ≤ B + 3*(γ*t^6) := by
+  obtain ⟨y,m,hy,hb,hm,hd⟩ := hx.prune hs ht hut
+  have hc := Nat.cast_le (α:=ℝ) |>.mpr (prune_triple hx.1 hy.1 hb.mem Q)
+  rw [Nat.cast_add,Nat.cast_mul,Nat.cast_sub hm,Nat.cast_ofNat] at hc
+  exact hc.trans (add_le_add (h hy hb) (mul_le_mul_of_nonneg_left hd (by norm_num)))
+
 end OracleCount.GridCone

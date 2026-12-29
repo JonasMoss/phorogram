@@ -29,14 +29,14 @@ theorem turnNear.triples {x : ℕ → ℝ} {j : ℕ} {W : ℝ → ℝ}
       BestPath (x '' Iic j) (fee W id (linePrice u (-1))) y m →
       ((badTriple W B a y m).card:ℝ) ≤ 3*ε*t) :
     ((badTriple W B a x j).card:ℝ) ≤ 6*ε*L*t := by
-  obtain ⟨y,m,hy,hb,hm,hd⟩ := hx.prune (sampleSites_finite _ _ _ hu) ht hut
-  have hc : (badTriple W B a x j).card ≤ (badTriple W B a y m).card + 3*(j-m) := by
-    unfold badTriple
-    convert prune_triple hx.1 hy.1 hb.mem (fun l p r => ¬(p-l ≤ B ∧ a ≤ |W p - splitChord W p l r|)) using 1 <;> congr! 8
-  have hc' := Nat.cast_le (α:=ℝ) |>.mpr hc
-  rw [Nat.cast_add,Nat.cast_mul,Nat.cast_sub hm,Nat.cast_ofNat] at hc'
-  rw [show ε*L*u*t^6 = ε*L*t by linear_combination ε*L*t*hut] at hd
-  linarith only [h hy hb,hc',hd,le_mul_of_one_le_right (mul_pos hε ht).le hL]
+  unfold badTriple at h ⊢
+  have hc := hx.test_count_le (sampleSites_finite _ _ _ hu) ht hut (B := 3*ε*t)
+    (fun l p r => ¬(p-l ≤ B ∧ a ≤ |W p - splitChord W p l r|))
+    (fun _ _ hy hb => by convert h hy hb using 1; congr! 8)
+  rw [show ε*L*u*t^6 = ε*L*t by linear_combination ε*L*t*hut] at hc
+  refine le_trans ?_ (show 3*ε*t + 3*(ε*L*t) ≤ 6*ε*L*t by
+    linarith only [le_mul_of_one_le_right (mul_pos hε ht).le hL])
+  convert hc using 1; congr! 8
 
 theorem stable_triples (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q) :
     ∃ a > (0:ℝ), ∃ B > (0:ℝ), ∃ δ > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ),
