@@ -345,7 +345,8 @@ comparison.
 ## Self-audit of the upper bound from hull contacts
 
 **Computer-assisted.** These are checks by the AI author of
-[sections 3m and 3n](../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts).
+[sections 3m and 3n](../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts)
+and the [sharper noise estimate in section 3b](../notes/brownian-constant.md#a-sharper-bound-for-the-noise).
 No independent referee has reviewed them. No human has read this.
 The tests below check formulas and implementations. Only the
 [certificate](../sim/constc/verify.py) supplies the numerical bounds.
@@ -410,6 +411,13 @@ The tests below check formulas and implementations. Only the
   density and expansion of $\sinh$ in the radial integral. At zero
   frequency the computed area second moment agrees with $5/12$
   to twelve decimal places.
+* **Odd component.** To test the sharper estimate of $d$ in section
+  3b, integrate the same two-radius mean against $(1/2-s)(1/2-u)$
+  over the whole square at $t=1/8,1,5/2,4$, with $x=\sqrt2 t$.
+  This avoids the reflection and Hermite formulas. Before the Jensen
+  factor, the computed upper bounds exceed the numerical integrals
+  by less than $0.1\%$. The factor involving $D^2$ can be applied last
+  because it decreases in that scalar under any intervening tilt.
 * **Long gaps.** The [kernel test](../sim/constc/test_longgap.py)
   expands $A K_y A$ in (30) and directly integrates each product
   with the Green kernels, splitting at their kinks. It checks the

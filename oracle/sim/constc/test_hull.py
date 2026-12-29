@@ -110,7 +110,7 @@ def check_confidence():
     assert (8 * saving)**2048 <= F(1, 10**12) < (8 * (saving + step))**2048
     original = base - F("0.085556")
     assert original == F(17852749, 75000000)
-    assert hull.refined_endpoint(original) == F(71330563, 300000000)
+    assert hull.refined_endpoint(original) == F(213986689, 900000000)
 
 
 def main():

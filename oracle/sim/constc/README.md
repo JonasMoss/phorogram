@@ -6,19 +6,20 @@ Start at [oracle loss](../../entries/oracle-loss.md). Uppercase $C$ is the
 limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/constant-c.md).
 
 * **Computer-assisted.** [Sections 3b–3n](../../notes/brownian-constant.md#3b-the-cost-between-successive-contacts)
-  give $0.172709<C<0.238198$. The [lower bound](../../notes/brownian-constant.md#3k-comparing-two-times)
+  give $0.172709<C<0.238192$. The [lower bound](../../notes/brownian-constant.md#3k-comparing-two-times)
   compares heights at two times, even across knots. It uses the [bin test](../../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin)
   and a [second derivative estimate](../../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts)
   for the chord height. The upper construction uses contacts with an
   exponential smoother and five levels of parabolic splits.
 * **Computer-assisted.** The [averaged test](../../notes/constant-c.md#averaging-the-bounded-test)
   and [Proposition 12](../../notes/constant-c.md#an-explicit-gap-below-the-upper-bound)
-  give $0.034317<c<1.16475$. The lower bound uses the second derivative
+  give $0.034318<c<1.16475$. The lower bound uses the second derivative
   estimate from section 3i. The upper bound uses ground state uniqueness
   and compares the ground state to a curve minimizing derivative energy
   plus twice the absolute tracking error.
 * **Review.** [AI reviews](../../reviews/histogram-constants.md) cover
-  sections 3a through 3h and Proposition 11. Sections 3i through 3k,
+  the original sections 3a through 3h and Proposition 11. The sharper
+  noise estimate in section 3b awaits review. Sections 3i through 3k,
   the two corollaries to Proposition 11 and Proposition 12 have
   [self-audits](../../reviews/histogram-constants.md#self-audit-of-the-lower-bounds)
   and await independent review. No human has read these proofs.
@@ -41,7 +42,7 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
   [long-gap comparison](../../notes/brownian-constant.md#3n-an-upper-estimate-for-the-long-gaps)
   in (30). The [self-audit](../../reviews/histogram-constants.md#self-audit-of-the-upper-bound-from-hull-contacts)
   lists the numerical cross-checks. The [supporting-slope calculation](../../notes/brownian-constant.md#3l-integrating-the-supporting-slopes)
-  gives a separate statistical endpoint of $0.237769$. Both await review.
+  gives a separate statistical endpoint of $0.237763$. Both await review.
 
 ## Verify the bounds
 
@@ -69,7 +70,7 @@ stops with a nonzero exit status at the first failure. Check for
   [first split](split.py). [The second split](children.js) returns integer
   credits. Python checks the common scale $h=13/8$, the rounding of the
   constants involving $\pi$ and the combined cost using exact fractions.
-* [The chain calculation](chain.py) uses the same noise estimate and a
+* [The chain calculation](chain.py) uses the sharper [noise estimate](excursion.py) and a
   [sharper cubic estimate](longgap.py) at $h=7/4$. The [kernel test](test_longgap.py)
   compares the factorization in (30) with direct numerical integration.
   Run it with `uv run oracle/sim/constc/test_longgap.py`.
@@ -116,10 +117,10 @@ in a temporary directory and reads the [recorded seed](hull-seed.bin).
 It uses four threads by default. Expect a saving of at least $0.085556$
 at the stated confidence. The same draw gives both statistical endpoints.
 
-| Cubic estimate | Exact endpoint | Rounded up |
+| Cost inputs | Exact endpoint | Rounded up |
 |---|---|---|
-| Section 3b | $17852749/75000000$ | $0.238037$ |
-| Section 3n | $71330563/300000000$ | $0.237769$ |
+| Original section 3b bounds | $17852749/75000000$ | $0.238037$ |
+| Sharper noise and cubic bounds from sections 3b and 3n | $213986689/900000000$ | $0.237763$ |
 
 The [second command](test_hull.py) checks the product rounding and
 the endpoint arithmetic, then compares the first 1,024 paths with
