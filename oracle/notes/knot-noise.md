@@ -2000,7 +2000,7 @@ also checks the elementary inequalities in this proof.
 **Proposition (Computer-assisted).** In the same continuous window
 at $d=1.9$ and price zero,
 $$
- \Pr\{V(H_1)<0.24,\ V(H_2)>0.26\}>3\cdot10^{-32}. \tag{D1}
+ \Pr\{V(H_1)<0.24,\ V(H_2)>0.26\}>1.3\cdot10^{-30}. \tag{D1}
 $$
 The [checker](../sim/homogeneous/check-local-sharing.py) uses rational
 score comparisons and integer lower sums. There has been no independent
@@ -2012,22 +2012,38 @@ below $1.21$ and the next at distance at least $1.50$. A new cut can
 use a dip in between. The first pair of tests can miss this dip
 entirely. The second pair can always reach it.
 
-**Path event.** Put $u=1.35$, $M=0.76$, $D=1.94$. Require the
-following on each half $X(r)=B(\pm r)$ independently.
+**Path event.** Put $M=0.76$, $D=1.94$. On each half
+$X(r)=B(\pm r)$ independently, require a visit to $-D$ in
+$[1.21,1.37]$. Let $u$ be the first such time on that half.
+Impose the following additional conditions.
 $$
  \begin{array}{c|c|c|c}
  \text{interval}&\text{range of }X & r&\text{range of }X(r)\\\hline
  {[0,1]}&[-0.35,M]&1&[-0.33,-0.24]\\
- {[1,1.21]}&[-M,M]&u&[-2.54,-D]\\
- {[1.50,4.35]}&[-M,M]&2&[0,M]\\
+ {[1,1.21]}&[-M,M]&1.37&[-2.54,0]\\
+ {[1.50,4.37]}&[-M,M]&2&[0,M]\\
  &&u+1&[-M,-0.20]
  \end{array}
 $$
-No walls apply inside $(1.21,1.50)$. Use only the height at $u$
-there. With cells of width $0.005$, `dip_mass` uses the
-[transition lower bounds](#an-explicit-crossing-at-the-first-level)
-on the seven intervals, using free transitions into and out of
-the dip. Squaring the resulting mass gives the stated lower bound.
+**Probability.** Use the [transition lower bounds](#an-explicit-crossing-at-the-first-level)
+with cells of width $0.005$. Given height $x$ at $1.21$, the density
+at $y$ at $1.37$ including the visit is
+$$
+ \phi_{0.16}(x+D+|y+D|).
+$$
+For $y\le-D$ this is the free density. Otherwise reflect at the
+first hit of $-D$. Use the largest argument over each cell pair.
+Continue freely from $1.37$ to $1.50$.
+
+By time two the observation time $u+1$ is known. Use bounds
+uniform in $u$, so earlier steps need only record that a visit
+occurred. From $2$ to $u+1$ the duration lies in $[0.21,0.37]$.
+Take the smaller of the free densities at the two durations since
+the Gaussian density at a fixed distance is unimodal in the variance.
+Use $0.37$ for the bridge hitting probabilities. From $u+1$ to
+$4.37$ use the leading sine term at duration $2.16$ with the
+relative error bound at duration $2$. Squaring the lower mass
+from `dip_mass` gives the stated bound.
 
 **Passing the first tests.** Use the same rigid unit lattice as in
 [(D2)](#the-second-triple-can-change-all-32-decisions-at-once).
@@ -2055,7 +2071,8 @@ The next cut $z=x+a$ lies in $[1.50,3.21)$, short of the strip.
 Hence there is a cut $r=z+b$ after it. The second triple on this
 side is $(-t,x,z,r)$.
 
-Replace $x$ by $u$ and write $P=u+t$ for the new first width.
+Use the visit time $u$ on this longer side. Replace $x$ by $u$
+and write $P=u+t$ for the new first width.
 Use one of three comparisons. Here $k$ counts the old bins in
 the comparison and $s$ counts new unit bins between the new
 first and last bins. Call the last new width $C$.
@@ -2067,7 +2084,7 @@ first and last bins. Call the last new width $C$.
 | $z<u+1,\ r\ge u+2$ | $-t,x,z,r$ | $-t,u,u+1,r$ | $(3,1)$ | $r-u-1$ |
 
 In the first row leave the third bin unchanged. Always
-$u\le P\le1.955$, $1\le C\le2$. Whenever $r$ is used it is below
+$1.21\le P\le1.975$, $1\le C\le2$. Whenever $r$ is used it is below
 $u+3$. Thus all old endpoints used have noise bounded by $M$.
 
 **Score gain.** Put $n=P+C+s$ and $w=D-M$. A lower bound on
@@ -2079,7 +2096,7 @@ Use the following values, with $W_0=w^2-v-4M^2$.
 $$
  \begin{array}{c|l|l}
  (k,s)& L & W\\\hline
- (2,0)& nD-(n+1.70)M & W_0\\
+ (2,0)& nD-(n+1.74)M & W_0\\
  (3,0)& nD-(n+2(n-2))M & W_0+2Mw\\
  (3,1)& (P+1)D-(n+2P-1)M+0.20(1+C) &
  W_0+(D-0.20)^2-w^2/2
@@ -2091,7 +2108,7 @@ $$
  -Al^3-Tl(B(i)+B(j))+(B(j)-B(i))^2/l .
 $$
 Jensen gives the cubic bound. For the linear part put
-$e=u-x=P-p\in(0,0.85]$. After removing the factor $T$, the
+$e=u-x=P-p\in(0,0.87]$. After removing the factor $T$, the
 coefficients on the old heights in order are
 $$
  \begin{array}{c|rrrr}
@@ -2129,7 +2146,7 @@ Two refinements give the displayed $W$.
 
 The bound is separately concave in $P,C$ since $n/k^2<1$
 and each width is at least one. Checking the four corners
-per row with $T>2.618$ gives $L>0$ and gain above $0.13$.
+per row with $T>2.618$ gives $L>0$ and gain above $0.04$.
 This rules out every cheap list for $H_2$.
 
 ### Testing three consecutive bins against two on the lattice
@@ -4276,10 +4293,11 @@ The step from $D_{\rm cut}$ to $H_1$ gains more than $8\cdot10^{-47}$ by the
 Those paths have $V(D_{\rm cut})<0.24$ so they are outside the
 first-level contributions just counted. For the next step
 [(D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts) gives
-$E[N(H_2)-N(H_1)]>3\cdot10^{-32}$ from the first level alone.
+$E[N(H_2)-N(H_1)]>1.3\cdot10^{-30}$ from the first level alone.
 The [tube in (D2)](#the-second-triple-can-change-all-32-decisions-at-once)
 adds 32 times its probability. These two path events are disjoint
-since the tube has $B(1.35)>-1.1$. Both have $V(H_1)<0.24$.
+since the tube has $B(r)>-1.1$ throughout $[1.21,1.37]$.
+Both have $V(H_1)<0.24$.
 These strict gains do not affect the displayed decimals.
 Different levels may count the same path. The numerical additions
 to the lower sums do not bound the probability differences between minima.
@@ -6328,10 +6346,10 @@ suggest that the second triple on each side contributes more.
 [The simultaneous crossing](#the-second-triple-can-change-all-32-decisions-at-once)
 proves this step can add every level, but the tube gives negligible
 mass. The [dip between possible cuts](#a-first-level-crossing-from-a-dip-between-possible-cuts)
-gives a larger probability at level one. Allow the dip location
-to vary independently on the two sides. To avoid double counting,
-partition by the location of each minimum in the gap. Also try
-charging for the outer heights only on the extensions still feasible.
+uses separate hitting times on the two sides. Its probability
+bound at level one is still very small. Try requiring a dip on
+only one side by ruling out cheap lists oriented the other way.
+Charge for the outer heights only on the extensions still feasible.
 For a given pair, first propagate feasible extensions from each side and
 only then minimise the sum of costs. The [lattice comparison](#testing-three-consecutive-bins-against-two-on-the-lattice)
 suggests trying $H_3$ first. With $t$ fixed this needs at most

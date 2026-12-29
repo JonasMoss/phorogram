@@ -115,13 +115,16 @@ def free(tau, distance):
     return density*decay(distance**2, 2*tau)[0]//S
 
 
-def mass(tau, lo, hi):
-    """Return a lower transition mass into each destination cell."""
-    if lo is not None and hi is not None and 100*tau >= 16*(hi-lo)**2:
+def mass(tau, lo, hi, *, shortest=None):
+    """Lower cell mass for any elapsed variance in [shortest, tau]."""
+    if shortest is None:
+        shortest = tau
+    assert 0 < shortest <= tau
+    if lo is not None and hi is not None and 100*shortest >= 16*(hi-lo)**2:
         width = hi-lo
         # First sine term, with a relative allowance for all the others.
         lead = decay(3141593**2*tau, 2*10**12*width**2)[0]
-        err = 5*decay(3*3141592**2*tau, 2*10**12*width**2)[1]
+        err = 5*decay(3*3141592**2*shortest, 2*10**12*width**2)[1]
         assert err < S
         factor = 2*lead*(S-err)//S
 
@@ -135,7 +138,10 @@ def mass(tau, lo, hi):
         return spectral
 
     def reflected(x, y):
-        k = free(tau, max(abs(x[0]-y[1]), abs(x[1]-y[0])))
+        distance = max(abs(x[0]-y[1]), abs(x[1]-y[0]))
+        k = free(tau, distance)
+        if shortest < tau:
+            k = min(k, free(shortest, distance))
         keep = S
         if lo is not None:
             keep -= decay(2*(x[0]-lo)*(y[0]-lo), tau)[1]
@@ -211,11 +217,11 @@ def dip_geometry():
     """(D1) A dip inaccessible to old endpoints on the longer side."""
     v, A = Q('.26'), Q('1.9')**3/12
     lo, hi = Q('2.618'), Q('2.619')
-    M, D, u = Q('.76'), Q('1.94'), Q('1.35')
+    M, D, end = Q('.76'), Q('1.94'), Q('1.37')
     assert lo**2 < 12*A < hi**2
     assert A*(Q('1.21')**2-1) > v and 2*A > v
-    assert u+Q('1.21')/2 == Q('1.955') and Q('1.21')+2 < 4
-    assert u+3 == Q('4.35') and D < lo and M < lo
+    assert end+Q('1.21')/2 == Q('1.975') and Q('1.21')+2 < 4
+    assert end+3 == Q('4.37') and D < lo and M < lo
     assert 2*Q('.33')**2 < Q('.24')
 
     # Unit lattice [-1,2]. P=Y(-1), R=Y(1), Z=Y(2), J=Y(y).
@@ -234,12 +240,12 @@ def dip_geometry():
     # Compare the second triple to a split at u, adding u+1 in the
     # last case. L bounds the linear coefficient, W the noise squares.
     for k, s in [(2, 0), (3, 0), (3, 1)]:
-        for P in (u, Q('1.955')):
+        for P in (Q('1.21'), Q('1.975')):
             for C in (1, 2):
                 n = P+C+s
                 W = (D-M)**2-v-4*M*M
                 if k == 2:
-                    L = n*D-(n+2*(u-Q('.5')))*M
+                    L = n*D-(n+2*(end-Q('.5')))*M
                 elif not s:
                     L = n*D-(n+2*(n-2))*M
                     W += 2*M*(D-M)
@@ -247,25 +253,29 @@ def dip_geometry():
                     L = (P+1)*D-(n+2*P-1)*M+Q('.2')*(1+C)
                     W += (D-Q('.2'))**2-(D-M)**2/2
                 assert L > 0
-                assert lo*L+W-A*(P**3+C**3+s-n**3/k**2) > Q('.13')
+                assert lo*L+W-A*(P**3+C**3+s-n**3/k**2) > Q('.04')
 
 
 def dip_mass():
-    """One Brownian half, with a free bridge on each side of 1.35."""
-    grid, weights, start = [(0, 0)], [S], 0
-    # End time, retained heights, and walls since the previous end.
-    for t, a, b, lo, hi in [
-            (1000, -330, -240, -350, 760),
-            (1210, -760, 760, -760, 760),
-            (1350, -2540, -1940, None, None),
-            (1500, -760, 760, None, None),
-            (2000, 0, 760, -760, 760),
-            (2350, -760, -200, -760, 760),
-            (4350, -760, 760, -760, 760)]:
-        step = mass(1000*(t-start), lo, hi)
+    """Require a visit to -1.94 in [1.21, 1.37] on one Brownian half."""
+    def hit(x, y):
+        distance = x[1]+1940+max(abs(y[0]+1940), abs(y[1]+1940))
+        return (y[1]-y[0])*free(160000, distance)
+
+    grid, weights = [(0, 0)], [S]
+    # End heights and transitions. For the observation one unit after
+    # the first hit, use lower bounds uniform in the unknown hit time.
+    for a, b, step in [
+            (-330, -240, mass(1000000, -350, 760)),    # 1
+            (-760, 760, mass(210000, -760, 760)),      # 1.21
+            (-2540, 0, hit),                            # 1.37
+            (-760, 760, mass(130000, None, None)),     # 1.50
+            (0, 760, mass(500000, -760, 760)),         # 2
+            (-760, -200, mass(370000, -760, 760, shortest=210000)),    # u+1
+            (-760, 760, mass(2160000, -760, 760, shortest=2000000))]:  # 4.37
         dest = [(i, i+5) for i in range(a, b, 5)]
         weights = [sum(p*step(x, y) for x, p in zip(grid, weights))//S for y in dest]
-        start, grid = t, dest
+        grid = dest
         decay.cache_clear()
     return sum(weights)
 
@@ -370,9 +380,9 @@ if __name__ == '__main__':
           side**2 * 10**47 // (1000*S*S))
     dip_geometry()
     dips = dip_mass()**2
-    assert dips*10**32 > 3*S*S
-    print('First-level second-triple crossings, lower bound in units of 1e-32:',
-          dips*10**32//(S*S))
+    assert dips*10**31 > 13*S*S
+    print('First-level second-triple crossings, lower bound in units of 1e-31:',
+          dips*10**31//(S*S))
     falling_geometry()
     extra = falling_mass()
     assert extra >= 3194
