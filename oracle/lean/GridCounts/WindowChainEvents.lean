@@ -44,12 +44,13 @@ theorem measurableSet_chainEvent {s m : ℕ} (a : α) (v : LevelChain α s m) :
     exact (measurable_countIn measurableSet_Ioc) (measurableSet_singleton _)
   · simp [h]
 
-private theorem chain_disjoint (hle : ∀ a, left a ≤ right a)
+/-- All bins in a valid chain, including its initial bin, are disjoint. -/
+theorem chainState_disjoint (hle : ∀ a, left a ≤ right a)
     (hadj : ∀ k a b, valid k a b → right a = left b)
     {s m : ℕ} (a : α) (v : LevelChain α s m)
     (hv : ∀ i, valid (v i).1.val (chainState a v i.castSucc) (v i).2) :
-    Pairwise fun i j => Disjoint (Ioc (left (v i).2) (right (v i).2))
-      (Ioc (left (v j).2) (right (v j).2)) := by
+    Pairwise fun i j => Disjoint (Ioc (left (chainState a v i)) (right (chainState a v i)))
+      (Ioc (left (chainState a v j)) (right (chainState a v j))) := by
   have he (i : Fin m) : right (chainState a v i.castSucc) = left (v i).2 :=
     hadj _ _ _ (hv i)
   have hr (i : Fin m) : chainState a v i.succ = (v i).2 := by simp [chainState]
@@ -57,9 +58,13 @@ private theorem chain_disjoint (hle : ∀ a, left a ≤ right a)
     refine Fin.monotone_iff_le_succ.mpr fun i => ?_
     rw [he,hr]
     exact hle _
-  have hsep {i j : Fin m} (hij : i < j) : right (v i).2 ≤ left (v j).2 := by
-    rw [← hr,← he]
-    exact hm (Fin.succ_le_castSucc_iff.mpr hij)
+  have hsep {i j : Fin (m+1)} (hij : i < j) :
+      right (chainState a v i) ≤ left (chainState a v j) := by
+    cases j using Fin.cases with
+    | zero => exact (Fin.not_lt_zero i hij).elim
+    | succ j =>
+      rw [hr,← he]
+      exact hm (Fin.le_castSucc_iff.mpr hij)
   intro i j hij
   rcases lt_or_gt_of_ne hij with h|h
   · exact Ioc_disjoint_Ioc_of_le (hsep h)
@@ -75,7 +80,11 @@ theorem poisson_chain_product (hle : ∀ a, left a ≤ right a)
   by_cases hv : ∀ i, valid (v i).1.val (chainState a v i.castSucc) (v i).2
   · let I := fun i : Fin m => Ioc (left (v i).2) (right (v i).2)
     have hind := countIn_independent μ n (S := I) (fun _ => measurableSet_Ioc)
-      (chain_disjoint left right valid hle hadj a v hv)
+      (by
+        intro i j hij
+        have h := chainState_disjoint left right valid hle hadj a v hv
+          (show i.succ ≠ j.succ by simpa using hij)
+        simpa only [chainState,Fin.cons_succ] using h)
     have hi := hind.measure_inter_preimage_eq_mul Finset.univ
       (sets := fun i => {hits (v i).2}) (fun _ _ => measurableSet_singleton _)
     have he : chainEvent left right hits valid a v =
