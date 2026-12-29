@@ -29,7 +29,7 @@ private theorem measurable_slide_segment (hf : (S ∩ Icc l r).Finite) :
   unfold fee energy
   fun_prop
 
-private theorem measurable_slide_value (hf : (S ∩ Icc l r).Finite)
+theorem measurable_slide_value (hf : (S ∩ Icc l r).Finite)
     (ha : a ∈ S ∩ Icc l r) (hb : b ∈ S ∩ Icc l r) (p : ℝ) :
     Measurable (fun w : (ℝ → ℝ) × ℝ => slideValue S l r w.1 a b p w.2) := by
   have hl := measurable_slide_segment
