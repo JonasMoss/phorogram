@@ -2727,9 +2727,9 @@ also cover oscillating widths.
   and [attainment with reduced RMG](likelihood-count.md#trading-cuts-for-a-long-gap)
   are in **Lean**. The [mean optimism comparison](likelihood-count.md#a-pilot-correction-with-a-smaller-rmg-penalty)
   is **Paper**, unrefereed. The [Lean transfer](likelihood-count.md#pilot-error-and-selection)
-  is conditional on <code>Mean.GridComparison</code>. The expected
-  gain from moving cuts is in Lean. Prove the population bias
-  comparison and bound the cost of snapping to observations.
+  is conditional on <code>Mean.Grid.Snap</code>. The population bias
+  comparison and expected gain from moving cuts are in Lean. Bound
+  the cost of snapping to observations.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

@@ -2007,20 +2007,11 @@ asserted.
 
 #### A lower bound on perfect optimism
 
-**Paper.** The key point for relative error is $C_n(k)\gtrsim n^{1/3}$
-uniformly on the indicated range, including below the critical
-count. Use the centred identity from the preceding proof. Every
-$k$-bin fit has
-$$
- D_k\ge nb/k^2-o(n^{1/3})
-$$
-on feasibility. Indeed for $B=O(T)$ use the bias expansion on
-**all** bins and Jensen, with error $O(T h^{2/3})$.
-Larger bias already suffices. For the matching training comparison
-start with the deterministic equal-$\int a^{1/3}$ grid and its
-population heights. Its expected training gain relative to truth
-is $-nb/k^2+O(T h)$. We show an additional expected gain of at
-least a constant times $n^{1/3}$ by moving its internal cuts.
+**Lean.** The key lower bound for relative error compares training
+gain and forward KL using the same deterministic grid. Write
+$R_n(k)=E D_k$, $G_n(k)=E[\ell(\hat f_k)-\ell(f)]$ with the
+uniform fallback. The exact identity $C_n(k)=G_n(k)+R_n(k)$
+is <code>Mean.perfect_eq</code>. No human has read this proof.
 
 **Lean.** An [exact population grid](../lean/HistogramAIC/LikelihoodGrid.lean)
 gives a deterministic alternative to matching leading terms.
@@ -2050,6 +2041,27 @@ which case both widths vanish. The largest width is therefore
 at most three times the smallest. Since the widths sum to one,
 all are positive. The log jumps telescope between the first
 and last heights.
+
+**Lean.** Let $B_k$ be the difference between the population
+Poisson score of the truth and that of this optimal grid, per
+observation. The [population comparison](../lean/HistogramAIC/LikelihoodBias.lean)
+gives
+$$
+ n B_k\le R_n(k),\qquad B_k\le 2/k^2,\qquad
+ E[\mathrm{base}]=-n B_k .
+$$
+Here $\mathrm{base}$ is the empirical Poisson score of the fixed
+grid at population heights minus the empirical score of the truth.
+See <code>Mean.Grid.Optimal.risk_lower</code>,
+<code>Mean.Grid.Optimal.bias_upper</code> and
+<code>Mean.Grid.Ok.base_mean</code>. On each fitted bin the
+population average improves the population score. The optimal
+grid improves it further. The uniform fallback is also covered
+since the constant height one is available on every population
+grid. For the upper bound, on a bin of width $w$ with mean height
+$g$ the deviance $f\log(f/g)-f+g$ is at most $2(f-g)^2\le2w^2$.
+Compare with $k$ equal bins. The expectation identity follows
+by integrating the count in each deterministic bin.
 
 **Lean.** Use Poisson scores $\ell(g)-n\int g+n$, so heights may
 be held fixed during the moves. At each deterministic cut $t$
@@ -2081,15 +2093,15 @@ linear density gives mean gain at least $-\gamma nu^2/2$ before
 taking the positive part. The restriction on $nu^3$ ensures
 $1024nu^2\le\sqrt{np}$, which leaves the stated gain.
 
-**Paper.** Take $u=2^{-7}n^{-1/3}$ on the deterministic grid
-above. The windows are eventually disjoint since their separation
-is of order $1/k$ and $ku\to0$ uniformly. The log jumps telescope
-to the log ratio of the outermost heights, tending to $\log 3$.
-Thus the expected gain before snapping is at least a fixed positive
-multiple of $n^{1/3}$. This grid comparison is unrefereed.
-No human has read it.
+**Lean.** Take $u=2^{-7}n^{-1/3}$ on the population-optimal grid.
+For $cd\le k\le Md$ the [window proof](../lean/HistogramAIC/LikelihoodBias.lean)
+<code>Mean.Grid.comparison</code> uses $k\ge6$ and $6u\le1/(3k)$
+eventually, so the move windows are disjoint. Since
+$\sqrt{nu/2}=n^{1/3}/16$, the gain before snapping is at least
+$n^{1/3}/(3\cdot16\cdot1024)$ in expectation.
 
-Snap each chosen cut to the observation immediately to its left.
+**Paper.** Snap each chosen cut to the observation immediately to
+its left. This step is unrefereed. No human has read it.
 On the spacing event the shift is $O(L/n)$, preserving the assigned
 counts and feasibility, with Poisson integral cost $O(khL)$ in
 total. Refitting the heights can only improve the score and restores
@@ -2140,9 +2152,8 @@ $$
  b_{n,k}\le KHk,\qquad b_{n,k}\le R_n(k),\qquad
  G_n(k)\ge\delta n^{1/3}-b_{n,k}.
 $$
-The preceding [moving-cut argument](#a-lower-bound-on-perfect-optimism)
-supplies this on paper by lowering the leading bias benchmark by
-its uniform error and absorbing the error into the gain.
+Use $b_{n,k}=nB_k$ from the [population comparison](#a-lower-bound-on-perfect-optimism).
+The bound $b_{n,k}\le (2/c^3)Hk$ follows from $k\ge cd$.
 The exact identity $C_n(k)=G_n(k)+R_n(k)$ gives both
 $C_n(k)\ge\delta n^{1/3}$ and $R_n(k)\le C_n(k)+KHk$.
 Taking $\epsilon=1/H$ above gives
@@ -2162,10 +2173,12 @@ and prove
 $$
  G_n(k)\ge E\sum_t V_t-b_{n,k}-\alpha\eta n^{1/3}/2048 .
 $$
-The remaining Lean work is the population bias comparison with
-the deterministic grid and the construction of valid snapped cuts
-with sufficiently small expected score loss. Build the reduction
-with <code>lake build HistogramAIC.LikelihoodMove</code>.
+The [bias proof](../lean/HistogramAIC/LikelihoodBias.lean) reduces
+this to <code>Mean.Grid.Snap</code> with $\alpha=1/3$ and $\eta=1/16$.
+For any grid with minimum width $6u$, bound the expected loss
+from realising the moved score with valid observation cuts by
+$n^{1/3}/(3\cdot16\cdot2048)$. Build the reduction with
+<code>lake build HistogramAIC.LikelihoodBias</code>.
 
 **Paper.** The following stronger event bounds also control the
 realised error. This argument is unrefereed. No human has read it.
