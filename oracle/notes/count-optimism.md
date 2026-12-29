@@ -3299,8 +3299,13 @@ minimax claim over all of $\ell^2$.
   charges overlapping exceptional pairs (**Lean**).
   [<code>Short.Adjacent.starts</code>](../lean/HistogramAIC/LikelihoodAdjacent.lean)
   controls long–short–short triples (**Lean, conditional** on scans,
-  strip and price bounds and a local replacement loss). Next bound
-  the length of short runs and handle block boundaries.
+  strip and price bounds and a local replacement loss).
+  [<code>Short.Run.schedule</code>](../lean/HistogramAIC/LikelihoodRunMerge.lean)
+  chooses one even stretch length for the price mesh (**Lean**).
+  [<code>Short.Run.pay</code>](../lean/HistogramAIC/LikelihoodRunMerge.lean)
+  charges a stretch of that many shorts to pair fees or suffix
+  gaps (**Lean, conditional** on scans, scheduled bounds and suffix
+  feasibility). Next sum over stretches and count remainders.
   Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for

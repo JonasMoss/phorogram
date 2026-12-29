@@ -4290,6 +4290,33 @@ of the run and runs at block boundaries to control.
 Build with <code>lake build HistogramAIC.LikelihoodAdjacent</code>.
 No human has read this proof.
 
+**Lean.** [<code>Short.Run.schedule</code>](../lean/HistogramAIC/LikelihoodRunMerge.lean)
+chooses a fixed even length $m=2q$ for $M,\gamma>0$ and $W\ge1$.
+Eventually every price on the trimmed mesh satisfies both the
+preceding start margin with $\delta=1$ and
+$mP+m/6+1\le(m-1)p$. Indeed $p\ge P+\eta x$ with
+$\eta=\gamma/(768M^3)$, so take $q>3/\eta$. The strip estimates
+at multipliers $8$ and $4m$ and the count cap bound for merging
+$m$ shorts hold on the same schedule.
+No human has read this proof.
+
+**Lean, conditional.** [<code>Short.Run.pay</code>](../lean/HistogramAIC/LikelihoodRunMerge.lean)
+applies under the pair and interval scans to a consecutive stretch
+of $m$ shorts with a feasible suffix, using the scheduled cap,
+strip and price bounds. Either the stretch carries at least one
+unit of pair charge or its summed suffix optimality gaps are at
+least one. In the second case
+[<code>Short.Run.merge</code>](../lean/HistogramAIC/LikelihoodRunMerge.lean)
+uses the first alternative's failure to bound the sum of deviances
+by $mP$ via disjoint pairs. Evaluating all bins at the population
+average on their union costs at most $m/6$ beyond this sum.
+The merged bin can optimise its height and saves $(m-1)p$ in
+penalties. No flanking long bin is required, so this comparison
+also works at block ends. Summing over stretches and handling
+short remainders remain to do.
+Build with <code>lake build HistogramAIC.LikelihoodRunMerge</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along
