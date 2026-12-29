@@ -65,10 +65,15 @@ theorem stable_slide_limit {R G q : ℝ} (hR : 1 ≤ R) (hG : 0 < G) (hq : 0 < q
     unfold L h g
     push_cast
     ring
+  have hs' : 1024*(20*(((9*d:ℕ):ℝ)+1))^2*h ≤ L := by
+    change 1024*(100*(((9*d:ℕ):ℝ)+1))^2*h ≤ L at hsmall
+    refine le_trans ?_ hsmall
+    gcongr
+    norm_num
   refine ⟨hl,hr,?_⟩
   intro k hk h₀ hk' F hF v hv
   obtain ⟨E,hE,he⟩ := hc hu k hk h₀ hk' hL hD hg hγ hn (m:=m) rfl hℓ
-    hsmall hb hgap hJ F hF v hv
+    hs' hb hgap hJ F hF v hv
   refine ⟨E,hE,?_⟩
   intro w hw x j hx
   have hrate := slide_rate hK ht (d:=d) (L:=L) hl

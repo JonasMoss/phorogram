@@ -15,15 +15,15 @@ open scoped Topology
 namespace OracleCount.GridCone
 
 private theorem slide_depth :
-    ∀ᶠ d : ℕ in atTop, 1024*(20*(((9*d:ℕ):ℝ)+1))^2 ≤ (2:ℝ)^d := by
+    ∀ᶠ d : ℕ in atTop, 1024*(100*(((9*d:ℕ):ℝ)+1))^2 ≤ (2:ℝ)^d := by
   filter_upwards [eventually_ge_atTop (1:ℕ),
     (tendsto_pow_const_div_const_pow_of_one_lt 2 (by norm_num : (1:ℝ) < 2)).eventually
-      (ge_mem_nhds (by norm_num : (0:ℝ) < 1/40960000))] with d hd h
+      (ge_mem_nhds (by norm_num : (0:ℝ) < 1/(1024*1000^2)))] with d hd h
   have hd' : 1 ≤ (d:ℝ) := by exact_mod_cast hd
-  have h₁ : (d:ℝ)^2 ≤ 1/40960000*2^d := (div_le_iff₀ (by positivity)).mp h
+  have h₁ : (d:ℝ)^2 ≤ 1/(1024*1000^2)*2^d := (div_le_iff₀ (by positivity)).mp h
   push_cast
-  have h₂ := pow_le_pow_left₀ (by positivity : 0 ≤ 20*(9*(d:ℝ)+1))
-    (show 20*(9*(d:ℝ)+1) ≤ 200*d by linarith only [hd']) 2
+  have h₂ := pow_le_pow_left₀ (by positivity : 0 ≤ 100*(9*(d:ℝ)+1))
+    (show 100*(9*(d:ℝ)+1) ≤ 1000*d by linarith only [hd']) 2
   linarith only [h₁,h₂]
 
 private theorem slide_round {u X Z : ℝ} (hu : 0 < u) (hX : 0 < X)
@@ -49,7 +49,7 @@ public theorem slide_scale {G : ℝ} (hG : 0 < G) :
         let g := (m:ℝ)*u
         let h := n*g
         let L := 2^d*h
-        0 < g ∧ 1024*(20*((J:ℝ)+1))^2*h ≤ L ∧ 8*h ≤ D ∧ 32*γ < D^2*g ∧
+        0 < g ∧ 1024*(100*((J:ℝ)+1))^2*h ≤ L ∧ 8*h ≤ D ∧ 32*γ < D^2*g ∧
           L*2^(2*J) ≤ 1 ∧ 1/(2^(6*d)*t^2) ≤ L ∧ L ≤ (64*G+2)/(2^(6*d)*t^2) := by
   filter_upwards [slide_depth,
     (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1:ℝ) < 2)).eventually_ge_atTop
