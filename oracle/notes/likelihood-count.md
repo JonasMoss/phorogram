@@ -4897,9 +4897,25 @@ $$
 $$
 For the remaining draws $2H|n-m|>n$, charge all $m$ observations
 and use $mn\le8H^2(m-n)^2$ and the Poisson variance.
-The quantitative derivative estimate and the asymptotic comparison
-with the budget remain open.
 Build with <code>lake build HistogramAIC.LikelihoodSparse</code>.
+No human has read this proof.
+
+**Lean.** [<code>Choices.Sparse.eventual</code>](../lean/HistogramAIC/LikelihoodSparseRate.lean)
+proves the block probability condition eventually, uniformly in the
+block, and compares the bound with $n^{9/100}/4$. Indeed, $p_B$
+is at most twice the block length. The first factor above is
+$O(n^{17/200})$ since the pair term costs $n^{2/25}$ times powers
+of $\log n$. For any $K=O((\log n)^q)$ with fixed real $q$, the
+second factor is $O(n^{1/400})$. The sum of these exponents is
+$7/80<9/100$.
+
+**Lean, conditional.** [<code>Tuning.of_split</code>](../lean/HistogramAIC/LikelihoodSparseRate.lean)
+gives uniform consistency in mean under
+<code>Tuning.ShortDerivative</code> and <code>Tuning.BroadTrace</code>.
+The former requires a common polylogarithmic operator norm bound
+almost surely at each draw size, uniformly over blocks for all
+large $n$. The latter is the broad part of the trace budget.
+Build with <code>lake build HistogramAIC.LikelihoodSparseRate</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)

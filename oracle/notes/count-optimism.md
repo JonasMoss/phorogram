@@ -3362,10 +3362,13 @@ minimax claim over all of $\ell^2$.
   when the block fits in the decoder (**Lean**).
   [<code>Choices.Sparse.weighted_energy</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
   sums the pair and overflow bounds (**Lean, conditional** on a common
-  derivative bound and block probability at most $1/8$). Next prove
-  the short derivative bound, rates and broad trace estimates
-  needed by <code>Tuning.of_trace</code> (**Lean, conditional** on
-  <code>Tuning.TraceBudget</code>).
+  derivative bound and block probability at most $1/8$).
+  [<code>Choices.Sparse.eventual</code>](../lean/HistogramAIC/LikelihoodSparseRate.lean)
+  closes the probability and rate estimates (**Lean**). Next prove
+  the two hypotheses of
+  [<code>Tuning.of_split</code>](../lean/HistogramAIC/LikelihoodSparseRate.lean)
+  (**Lean, conditional** on <code>Tuning.ShortDerivative</code> and
+  <code>Tuning.BroadTrace</code>).
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
