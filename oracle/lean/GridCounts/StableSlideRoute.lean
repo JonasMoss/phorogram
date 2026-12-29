@@ -1,5 +1,5 @@
 module
-public import GridCounts.StableSlideSite
+public import GridCounts.StableSlideFree
 public import GridCounts.StableSlideTriangle
 public import GridCounts.StableFar
 import Mathlib.Tactic
@@ -71,27 +71,18 @@ theorem turnNear.slide_floor (hf : (T ∩ Icc l r).Finite) (hsub : S ⊆ T)
   simp only [slideValue,← fee_slide W hap,← fee_slide W hpb]
   linarith only [hm,h₀,h₁,h₂,h₃,h₄]
 
-theorem turnNear.slideSite (hD : 0 < D) (hf : (T ∩ Icc l r).Finite) (hsub : S ⊆ T)
+theorem turnNear.freeSlide (hD : 0 < D) (hf : (T ∩ Icc l r).Finite) (hsub : S ⊆ T)
     (hx : turnNear T l r γ W x j) (hy : turnNear T l r γ W y m) (hys : Route S l r y m)
     (hi : i+2 ≤ j) (hxS : ∀ n ≤ j, n ≠ i+1 → x n ∈ S)
-    (ha : x (i+1)-x i ≤ D/4) (hb : D ≤ x (i+2)-x (i+1))
-    (hb' : x (i+2)-x (i+1) ≤ 4*D)
-    (ht : |edgeTurn W (x i) (x (i+1)) (x (i+2))| ≤ D) :
-    SlideSite S l r D γ W (x (i+1)) (W (x (i+1))) (x i) (x (i+2))
+    (ha : x (i+1)-x i ≤ D/4) (hb : D ≤ x (i+2)-x (i+1)) :
+    FreeSlide S l r D γ W (x (i+1)) (W (x (i+1))) (x i) (x (i+2))
       (edgeSlope W (x (i+1)) (x (i+2))) := by
   have h₀ := hx.1.inc i (by omega)
   have h₁ := sub_pos.mp (hD.trans_le hb)
   refine ⟨⟨hxS i (by omega) (by omega),(hx.1.site (by omega : i ≤ j)).2⟩,
-    ⟨hxS _ hi (by omega),(hx.1.site hi).2⟩,h₀,ha,hb,hb',?_,?_,?_,
+    ⟨hxS _ hi (by omega),(hx.1.site hi).2⟩,h₀,ha,hb,?_,?_,
     hy.slide_floor hf hsub hys (hx.1.site (by omega))⟩
   · exact (mul_div_cancel₀ _ (sub_pos.mpr h₁).ne').symm
-  · unfold edgeTurn at ht
-    rw [abs_sub_comm] at ht
-    have h := mul_le_mul_of_nonneg_right ht (sub_nonneg.mpr h₀.le)
-    rw [← abs_of_pos (sub_pos.mpr h₀),← abs_mul,abs_of_pos (sub_pos.mpr h₀),
-      sub_mul,show edgeSlope W (x i) (x (i+1))*(x (i+1)-x i) = W (x (i+1))-W (x i) from
-        div_mul_cancel₀ _ (sub_pos.mpr h₀).ne',mul_comm (edgeSlope W _ _)] at h
-    exact h
   · let F := fee W id 0
     have hs := hf.subset (inter_subset_inter_left _ hsub)
     have hleft := hx.1.segment_part hs (Nat.zero_le i) (by omega)
@@ -108,5 +99,24 @@ theorem turnNear.slideSite (hD : 0 < D) (hf : (T ∩ Icc l r).Finite) (hsub : S 
       ← pathCost_add F x (Nat.zero_le i) (Nat.le_succ i),pathCost_single] at hc
     simp only [slideValue,← fee_slide W h₀,← fee_slide W h₁]
     linarith only [hleft,hright,hm,hc]
+
+theorem turnNear.slideSite (hD : 0 < D) (hf : (T ∩ Icc l r).Finite) (hsub : S ⊆ T)
+    (hx : turnNear T l r γ W x j) (hy : turnNear T l r γ W y m) (hys : Route S l r y m)
+    (hi : i+2 ≤ j) (hxS : ∀ n ≤ j, n ≠ i+1 → x n ∈ S)
+    (ha : x (i+1)-x i ≤ D/4) (hb : D ≤ x (i+2)-x (i+1))
+    (hb' : x (i+2)-x (i+1) ≤ 4*D)
+    (ht : |edgeTurn W (x i) (x (i+1)) (x (i+2))| ≤ D) :
+    SlideSite S l r D γ W (x (i+1)) (W (x (i+1))) (x i) (x (i+2))
+      (edgeSlope W (x (i+1)) (x (i+2))) := by
+  have hf' := hx.freeSlide hD hf hsub hy hys hi hxS ha hb
+  refine hf'.slideSite hb' ?_
+  have h₀ := hf'.before
+  unfold edgeTurn at ht
+  rw [abs_sub_comm] at ht
+  have h := mul_le_mul_of_nonneg_right ht (sub_nonneg.mpr h₀.le)
+  rw [← abs_of_pos (sub_pos.mpr h₀),← abs_mul,abs_of_pos (sub_pos.mpr h₀),
+    sub_mul,show edgeSlope W (x i) (x (i+1))*(x (i+1)-x i) = W (x (i+1))-W (x i) from
+      div_mul_cancel₀ _ (sub_pos.mpr h₀).ne',mul_comm (edgeSlope W _ _)] at h
+  exact h
 
 end OracleCount.GridCone
