@@ -19,7 +19,7 @@ namespace OracleCount.GridCone
 variable {S : Set ℝ} {l r a b p T u σ z : ℝ} {W V : ℝ → ℝ}
   {x : ℕ → ℝ} {i j : ℕ}
 
-private theorem anchor_edge_difference (hl : a < p) (hr : p < b)
+theorem anchor_edge_difference (hl : a < p) (hr : p < b)
     (hσ : |σ| = 1) (ha : V a = W a) (hb : V b = W b) (hp : V p = W p + σ*z) :
     (fee W id 0 a p + fee W id 0 p b) - (fee V id 0 a p + fee V id 0 p b) =
       2*(σ*edgeTurn W a p b)*z - (1/(p-a)+1/(b-p))*z^2 := by
