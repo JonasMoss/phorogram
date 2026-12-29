@@ -4264,6 +4264,32 @@ when the tested paths depend on the sample.
 Build with <code>lake build HistogramAIC.LikelihoodSharpGrid</code>.
 No human has read this proof.
 
+**Lean.** [<code>Short.Adjacent.uniform</code>](../lean/HistogramAIC/LikelihoodAdjacent.lean)
+and [<code>Short.Adjacent.pair</code>](../lean/HistogramAIC/LikelihoodAdjacent.lean)
+give a simultaneous charge for overlapping pairs. For all sufficiently
+large $n$, outside a measurable event of iid probability at most
+$n^{-4}$, the total charge on any paths through $j+1$ equal blocks
+is at most $\mathrm{scale}(n)/L+2(j+1)$. At each cut count the
+maximum number of disjoint exceptional observed pairs still possible
+to its right. The drop across a bin, plus one for each unobserved
+endpoint, is its nonnegative charge. A pair with combined charge
+below one has combined deviance below twice the pair scan price
+$P=\mathrm{Pair.price}(n)$, where $2P=x+O(\log L)$.
+No human has read this proof.
+
+**Lean, conditional.** [<code>Short.Adjacent.starts</code>](../lean/HistogramAIC/LikelihoodAdjacent.lean)
+counts long–short–short triples assuming the pair bound, interval
+scan, strip estimate at multiplier eight, and price margin
+$2p\ge 2304\cdot48\log L+2P+1+\delta$. Supply a nonnegative
+loss on triples such that below one the triple fits the cap and no
+replacement saves $\delta$ or more. Then the number of starts is at
+most the summed loss plus three times the sum of pair charges and
+long-bin flags. Indeed, absorb just the first two shorts into their
+left neighbour. This handles both parities. It leaves the length
+of the run and runs at block boundaries to control.
+Build with <code>lake build HistogramAIC.LikelihoodAdjacent</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along

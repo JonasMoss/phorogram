@@ -3294,8 +3294,13 @@ minimax claim over all of $\ell^2$.
   common event and retention or priced optimality).
   [<code>Short.Sharp.uniform</code>](../lean/HistogramAIC/LikelihoodSharpGrid.lean)
   bounds high-reward bins above the tiny cutoff uniformly over
-  paths under the global scan (**Lean**). Next control adjacent
-  short runs.
+  paths under the global scan (**Lean**).
+  [<code>Short.Adjacent.uniform</code>](../lean/HistogramAIC/LikelihoodAdjacent.lean)
+  charges overlapping exceptional pairs (**Lean**).
+  [<code>Short.Adjacent.starts</code>](../lean/HistogramAIC/LikelihoodAdjacent.lean)
+  controls long–short–short triples (**Lean, conditional** on scans,
+  strip and price bounds and a local replacement loss). Next bound
+  the length of short runs and handle block boundaries.
   Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
