@@ -2359,12 +2359,16 @@ decreasing factor.
 
 Let $L$ be an upper bound on the mean of
 $(z_j+\int TP+S/d_j)^2$ under the product law, obtained from upper
-means of $V_D$ floored at $3/8$ and upper variances. For $S\le 8c$
-the squared quantity is at most $L$. Subtract $L$ from it and
-multiply by $\exp(cS-S^2/8)$. This can only lower the difference,
-using the sign on each side of $8c$. Integrate with the remaining
-decreasing factor. Association bounds the result by zero. So the same
-upper bound holds for the true conditional mean.
+means of $V_D$ floored at $3/8$ and upper variances. Write $Y(S)=(z_j+\int TP+S/d_j)^2$.
+The floor ensures $Y(8c)\le L$. Let $S_*\ge8c$ solve $Y(S_*)=L$.
+The factor $g(S)=\exp(cS-S^2/8)$ is at least one on $[0,8c]$
+and decreases thereafter, so on $S\ge0$
+$$
+ (Y(S)-L)g(S)\le (Y(S)-L)g(S_*).
+$$
+Integrate both sides against the product law times the remaining
+decreasing factor. The right side is nonpositive by association.
+Thus $L$ also bounds the true conditional mean.
 
 ### Integrating a cell
 
