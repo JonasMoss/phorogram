@@ -2120,19 +2120,26 @@ The declarations in namespace
 $(P_n-P)\log v$ by the pilot error bound plus
 $|\rho_g|+|(P_n-Q)\log r|$.
 
-**Lean, conditional.** <code>linear_pilot</code> and
+**Lean.** <code>linear_pilot</code> and
 <code>slope_sq</code> give the pointwise bounds
 $\delta=|\hat s-1|$ and $\delta^2\le144(\bar X-7/12)^2$.
-<code>slope_mse</code> gives $E\delta^2\le11/n$ from the
-sample-mean second moment. <code>mean_relative_error</code>
+In the [iid linear experiment](../lean/HistogramAIC/LikelihoodLinear.lean),
+<code>centered_mean</code> and <code>centered_second</code>
+integrate the centred variable and its square against the density.
+For $n>0$, <code>mean_square</code> and <code>iid_slope_mse</code>
+then give
+$$
+ E(\bar X-7/12)^2=11/(144n),\qquad E\delta^2\le11/n .
+$$
+
+**Lean, conditional.** <code>mean_relative_error</code>
 converts an integrable error envelope and a positive lower bound
 on mean optimism into a relative bias bound. <code>mean_bound</code>
 integrates the risk comparison and <code>attainment</code> gives
 the ratio limit assuming a sharp trial, positive oracle, vanishing
 slack and negligible relative remainder.
 
-**Paper.** In the benchmark $EX=7/12$, $EX^2=5/12$, so independence
-gives $E(\bar X-7/12)^2=11/(144n)$. Every occupied empirical fit
+**Paper.** Every occupied empirical fit
 has $1/n\le g\le n$, so take $H=2+\log n$. Use
 $\epsilon=1/L$ and $\rho_j=p(j)/(nL)$. On multiplying the bound
 by $n$, the pilot remainder has expectation at most $44HL$.
@@ -2142,9 +2149,8 @@ Thus the mean pilot remainder is $O(L^2)$ and the trial price
 is $O(d)$, both negligible beside $T$. This gives another route
 to the selection limit. No human has read this argument.
 
-Build with <code>lake build HistogramAIC.LikelihoodPilot</code>.
-The next Lean step is to verify the sample-mean moment for the iid
-linear model and derive the fit hypotheses from an occupied partition.
+Build with <code>lake build HistogramAIC.LikelihoodLinear</code>.
+The next Lean step is to derive the fit hypotheses from an occupied partition.
 The spacing scans, the moving-cut lower bound and the sharp oracle
 and trial estimates are still paper inputs. Neither statistical
 limit above has an end-to-end Lean proof.

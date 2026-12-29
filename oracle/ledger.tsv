@@ -148,6 +148,7 @@ width-and-price	wip	oracle/notes/count-optimism.md	14105	38
 width-and-price	proof	oracle/notes/one-sample-cic.md	2955	0
 width-and-price	proof	oracle/notes/likelihood-count.md	8812	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodPilot.lean	2049	0
+width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodLinear.lean	701	0
 width-and-price	keep	oracle/sim/lscount/rmg_bound.py	287	0
 width-and-price	keep	oracle/reviews/growing-count-cic-referee.md	3454	0
 width-and-price	keep	oracle/reviews/perfect-cic-referee.md	2531	0

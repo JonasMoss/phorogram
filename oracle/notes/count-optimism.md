@@ -2722,7 +2722,7 @@ also cover oscillating widths.
   with the [balanced split](one-sample-cic.md) and
   [the split using short bins](#12-subsampling-with-a-correction-for-short-fitted-bins) at finite sample sizes?
 * **Likelihood with observation cuts.** The [pilot comparison](likelihood-count.md#a-finite-sample-comparison-in-lean)
-  is in Lean. The next steps are the iid moment and the occupied-bin
+  and iid slope bound are in Lean. Next verify the occupied-bin
   hypotheses. The full statistical result is a paper proof.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.

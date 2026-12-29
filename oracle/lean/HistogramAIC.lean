@@ -1,4 +1,5 @@
 module
+public import HistogramAIC.LikelihoodLinear
 public import HistogramAIC.LikelihoodPilot
 public import HistogramAIC.Calibration
 public import HistogramAIC.Pairs
