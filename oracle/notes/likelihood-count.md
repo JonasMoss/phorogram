@@ -2213,9 +2213,8 @@ $\epsilon=\sqrt{(2+\log n)/(nH_n)}$. Both the slack and the
 remainder divided by $H_n$ then vanish.
 
 The next section discharges both rate hypotheses in Lean.
-For the reduced price, the critical trial comparison above still
-needs its risk estimate. The spacing scans and moving-cut lower
-bound remain paper inputs for the modified RMG results.
+For the reduced price, the [long-gap argument](#trading-cuts-for-a-long-gap)
+below avoids the sharp risk estimates for attainment.
 
 #### A lower bound for hindsight
 
@@ -2274,6 +2273,100 @@ Both apply to the hindsight choice. Taking expectations proves
 $c_0R^2\le4+32R\,nH_n$, hence the claimed lower rate.
 The conditional comparison above finishes the proof without the
 sharp asymptotics or the numerical certificate.
+
+#### Trading cuts for a long gap
+
+**Paper.** The pilot with reduced RMG weight also attains hindsight
+by a shorter argument. This proof is unrefereed. No human has read this.
+It concerns the risk ratio only. Matching mean optimism still uses
+the separate estimates above.
+
+Keep the linear law, $w=1/n$ and occupied observation-cut convention.
+Fix $M>0$. With probability $1-O_M(1/n)$, **every** count-specific
+likelihood maximiser $g$ with $k$ bins satisfies, for some $\delta_M>0$,
+$$
+ D=n\,{\rm KL}(f\Vert g)\ \ge M(k-8)
+ \qquad\text{or}\qquad D\ge\delta_M n .
+$$
+The point is that when total loss per bin is bounded, two cuts can
+be freed cheaply. A long isolated spacing then offers a better use
+for them unless the fit is already very low on many such spacings.
+
+Suppose $D<M(k-8)$, so $k>8$. Call a bin cheap if
+$D_i=n\int_i d\le16M$, using the nonnegative integrand above.
+Fewer than $k/16$ bins fail. Pair consecutive bins from the left,
+leaving the last alone if needed. Even after excluding the pair
+meeting any one designated bin, at least two disjoint cheap pairs
+remain since $\lfloor k/2\rfloor-k/16-1>2$.
+
+Use the additive score $N\log h-n|I|h$ for height $h$ on $I$
+with count $N$. Refitting maximises each term and gives the usual
+log likelihood minus $n$. Trial heights need no normalisation.
+On a cheap bin the preceding local bounds and $n|I|\ge1$ give
+$g\le32M+4$ and $n\int_I(g-f)^2\le2(32M+6)16M$.
+For a pair use the common trial height $u=f(t)$ at its shared cut.
+On either bin the score cost is at most
+$$
+ n|I|\{g\log(g/u)-g+u\}\le2n|I|(g-u)^2
+ \le8n\int_I(g-f)^2 .
+$$
+The last step integrates a linear residual from the endpoint.
+Thus merging one pair costs at most $B=32(32M+6)16M$.
+
+Choose a fixed $A>4$ with $A/8-1>2B$. With probability
+$1-O_A(1/n)$ there are at least $\rho_A n$ disjoint gaps $(a,b]$
+between consecutive observations, each of length at least $A/n$,
+with a preceding and following observation each at distance at
+least $1/n$ from the respective endpoint. Here $\rho_A>0$.
+Indeed, take $\lfloor n/(A+6)\rfloor$ disjoint blocks of length
+$(A+6)/n$. In coordinates scaled by $n$ from the block's left
+end, require one observation in each of $(2,3]$ and $(A+3,A+4]$
+and none elsewhere in the block. For block mass $p$ and window
+masses $u,v$, the probability is $n(n-1)uv(1-p)^{n-2}$, bounded
+below by a positive constant since $u,v\ge1/(2n)$ and
+$p\le3(A+6)/(2n)$. For two blocks of masses $p,q$ the joint
+probability divided by the product is at most
+$(1-p)^{-2}(1-q)^{-2}=1+O_A(1/n)$, by
+$1-p-q\le(1-p)(1-q)$ and $(n)_4\le(n)_2^2$ for falling factorials.
+The number of successes has variance $O_A(n)$. Chebyshev gives
+the claim after dropping the first and last successes.
+
+Each such gap lies in a single bin. If its height is at least
+$1/4$, insert the missing cuts at $a,b$. Both cannot already be
+cuts since then $g\le1/A$. The flanking spacings ensure the
+remaining pieces have valid width and are occupied, with $a$
+counted on the left and $b$ in the gap. Free the same number of
+cuts by merging cheap pairs outside this bin. Keep the old height
+on the remaining pieces and refit the gap. Its score gain is
+$t-1-\log t\ge t/2-1$ with $t=n(b-a)g\ge A/4$.
+This beats both mergers together, contradicting maximality at
+fixed count. Hence all these gaps have $g<1/4$. On them
+$d\ge(\sqrt f-\sqrt g)^2\ge(1/\sqrt2-1/2)^2$.
+Summing proves the alternative with
+$\delta_M=\rho_A A(1/\sqrt2-1/2)^2$.
+
+**Lean.** The [price bounds and local inequalities](../lean/HistogramAIC/LikelihoodReduced.lean)
+are <code>reduced_bounds</code>, <code>pooling_cost</code>,
+<code>endpoint_residual</code> and <code>gap_gain</code> in the
+same search namespace. For $\log n\ge1$, $1\le k\le n$, the total
+extra price $P=p(k)/\log n$ satisfies $P\le29k$ and
+$P\log n\le29n$ by the two binomial bounds and
+$(\log k)^{5/2}\le27k$. The declaration <code>hindsight_eq</code>
+checks that changing the price leaves hindsight unchanged.
+
+**Lean, conditional.** [The transfer to attainment](../lean/HistogramAIC/LikelihoodReduced.lean)
+assumes <code>CountGap</code>, the displayed alternative just for
+the measurable hindsight winner outside an event of probability
+at most $C_M/n$. For any $a>0$ take $M=29/a$. On the first
+alternative $P\le aD+232$. On the second $P\le aD$ eventually.
+Failure costs at most $29C_M$ in expectation.
+Thus <code>charge_bound</code> gives $EP/n\le aH_n+O_a(1/n)$.
+Using the preceding lower rate in the pilot inequality gives
+<code>reduced_attains</code>, convergence of expected KL divided
+by $H_n$ to one. Build with <code>lake build HistogramAIC.LikelihoodReduced</code>.
+To remove the hypothesis in Lean, prove the block count estimate
+and the fixed-count cut exchange above, then apply them at the
+measurable winner. Neither needs the sharp trial risk.
 
 #### A ratio guarantee with reference samples
 
