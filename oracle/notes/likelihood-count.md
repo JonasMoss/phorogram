@@ -3397,11 +3397,31 @@ difference comparison above for such a field. It requires the
 stated expectation change bound for the backward shift, and the
 <code>Moves.increment</code> hypotheses off a measurable event of
 probability at most $\eta$, with $\tau(U\max(B,N)+V)\le L$.
-Here $B$ denotes the winner count bound. The construction still
-requires verifying field regularity, in particular near coinciding
-observations where ranks enter the short rule. Build with
+Here $B$ denotes the winner count bound. Build with
 <code>lake build HistogramAIC.LikelihoodFlow</code>.
 No human has read this proof.
+
+**Lean.** [<code>Rule.total_lip</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
+gives a locally Lipschitz extension for each fixed initial sample,
+$n>0$. Freeze the rank counts, eligibility tests and representatives
+of distinct cuts. Evaluate the continuous switches at the moving
+coordinates, floor the mass at $1/2$ inside the logarithm and the
+tent denominator at $1/n$, and sum over labelled pairs. Clip the
+total velocity to the radius bound divided by $n$.
+[<code>Rule.motion_stable</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
+proves that for ordered nonoverlapping cells inside the block, at
+every real time, every allowed pair passes the minimum width test
+exactly when it passed initially. Near the cutoff both velocities
+vanish. The cell collars keep a moving point far enough from the
+ends that its partner must lie in the same cell, where the pair
+switch shuts off the motion. Build with
+<code>lake build HistogramAIC.LikelihoodCellExtension</code>.
+No human has read this proof.
+
+To identify this flow with the short rule, use width stability and
+order to recover the eligibility tests, then show the sum reduces
+to the selected profile, including ties. Inverting a shift that
+recomputes the frozen data also requires proving their invariance.
 
 **Lean, conditional.** [<code>Moves.smooth</code>](../lean/HistogramAIC/LikelihoodSecant.lean)
 applies this comparison to the actual clipped score definitions.

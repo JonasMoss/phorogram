@@ -3180,8 +3180,11 @@ minimax claim over all of $\ell^2$.
   and trajectories, with the numerical budget **Lean**).
   [<code>Transport.shift_inverse</code>](../lean/HistogramAIC/LikelihoodFlow.lean)
   gives inverse shifts on arbitrary batches (**Lean** for bounded locally
-  Lipschitz velocities fixing the ends and padding). The concrete field
-  regularity, broad speed and initial exception bounds remain open.
+  Lipschitz velocities fixing the ends and padding). For fixed initial ranks,
+  [<code>Rule.motion_stable</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
+  preserves width feasibility (**Lean** for ordered cells in the block).
+  Identify that flow with the short selector next. Broad speed, initial
+  exception bounds and the change of law remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
