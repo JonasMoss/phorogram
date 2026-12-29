@@ -30,14 +30,16 @@ namespace CountWindow
 
 variable {f : ℝ → ℝ} {n : ℕ} {G R T a : ℝ}
 
-/-- The statistic at price zero is attained without any uniqueness assumption. -/
-theorem count_attained (w : CountWindow T (G/T) R) (hf : H1Density f) (Y : w.Path) (s : ℝ) :
+/-- Conversion to the physical grid multiplies the price by the
+same factor as the integrated error. -/
+theorem count_at_price (w : CountWindow T (G/T) R) (hf : H1Density f) (Y : w.Path)
+    (s β p : ℝ) (hp : T^3*p = β*(G/T)^(-(6:ℝ)/5)) :
     ∃ j ∈ optimalBins (latticeSites w.l (1/G)) w.l w.r
-      (histogramFee (stepGaussian f T Y) (stepLine f w.x s) 0),
-      w.count f 0 (Y,s) = (G/T)^(-(1:ℝ)/5) * j := by
+      (histogramFee (stepGaussian f T Y) (stepLine f w.x s) p),
+      w.count f β (Y,s) = (G/T)^(-(1:ℝ)/5) * j := by
   have ht := w.grid.time
   obtain ⟨ha,hb,hab,hs⟩ := grid_sites w.pos w.grid.mesh
-  let F := fee (readGrid (G/T) (driftPath f T w.x s w.t Y)) (fun z => s*z) 0
+  let F := fee (readGrid (G/T) (driftPath f T w.x s w.t Y)) (fun z => s*z) (β*(G/T)^(-(6:ℝ)/5))
   let j := leastBins (latticeSites 0 (1/(G/T))) F 0 ((w.k:ℝ)/(G/T))
   obtain ⟨x,hxl,hxr,hx⟩ := leastBins_attained F ha hb hab hs
   have hr : x j = T*(w.r-w.l) := hxr.trans w.grid.width.symm
@@ -57,11 +59,17 @@ theorem count_attained (w : CountWindow T (G/T) R) (hf : H1Density f) (Y : w.Pat
         (one_div_pos.mpr ht)).symm
   refine ⟨j,⟨fun i => w.l+x i/T,?_,by simp [hxl],?_⟩,?_⟩
   · apply BestPath.step_unscale ht
-    rwa [he,mul_zero]
+    rwa [he,hp]
   · simp only [hr,mul_div_cancel_left₀ _ ht.ne',add_sub_cancel]
   · rw [neg_div,rpow_neg w.grid.mesh.le,inv_mul_eq_div]
-    simp only [count,gaussBins,zero_mul]
     rfl
+
+/-- The statistic at price zero is attained without any uniqueness assumption. -/
+theorem count_attained (w : CountWindow T (G/T) R) (hf : H1Density f) (Y : w.Path) (s : ℝ) :
+    ∃ j ∈ optimalBins (latticeSites w.l (1/G)) w.l w.r
+      (histogramFee (stepGaussian f T Y) (stepLine f w.x s) 0),
+      w.count f 0 (Y,s) = (G/T)^(-(1:ℝ)/5) * j :=
+  w.count_at_price hf Y s 0 0 (by simp)
 
 /-- Closed windows count both endpoints. Removing one knot gives the
 bin count used in the Step 3a discrepancy and the Step 4 statistic. -/
