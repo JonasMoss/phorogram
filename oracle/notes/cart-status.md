@@ -6,7 +6,7 @@
 
 **Conjecture.** For a single long interval, does middle-half CART with perfect pruning have limiting lower normalized risk strictly above 3? The question remains open. The [paired 82-range calculation](cart-propagation.md#9-two-lines-in-the-82-range-calculation) stops with an error at length cell 998, and a trial with a fix gave no gain. The [recovery page](../sim/cart/recovery/README.md) lists the restored data and checks.
 
-**Computer-assisted.** The [full-pruning calculation](cart-propagation.md#8-one-long-root) gives $LC(R)>1.6136$ for every $R>0$ in the Brownian model including the common root noise. It combines [averaging over continuous winning locations with two endpoint lines](cart-walls.md#averaging-the-two-line-prices), 82 signed noise ranges, [continuous winning heights](cart-walls.md#a-single-reference-law-for-a-box-of-locations) and a [common cap at the actual midpoint](cart-barrier.md#a-common-cap-at-the-actual-midpoint) at lengths from 7. It carries a [single endpoint constraint](cart-propagation.md#above-the-location-table) up to length 36. The probability arguments and numerical lower sums still need review.
+**Computer-assisted.** The [full-pruning calculation](cart-propagation.md#8-one-long-root) gives $LC(R)>1.61452$ for every $R>0$ in the Brownian model including the common root noise. It combines [averaging over continuous winning locations with two endpoint lines](cart-walls.md#averaging-the-two-line-prices), 82 signed noise ranges, [continuous winning heights](cart-walls.md#a-single-reference-law-for-a-box-of-locations) and a [common cap at the actual midpoint](cart-barrier.md#a-common-cap-at-the-actual-midpoint) at lengths from 7. It carries a [single endpoint constraint](cart-propagation.md#above-the-location-table) up to length 36. The probability arguments and numerical lower sums still need review.
 
 **Lean, conditional.** [Layers.restore_lines](../lean/HaarRisk/CartLayers.lean) checks the final implication from the two numerical bounds below and above length 24, including the assumed extension beyond length 96.
 
@@ -14,7 +14,7 @@
 
 **Paper.** [The change of the parent height density](cart-walls.md#how-much-can-the-child-law-change-at-a-given-parent-height) bounds the cost of forgetting earlier tests on both full child trees. In particular a constant density ratio over a band leaves those conditional child laws unchanged. The [differential inequality](cart-walls.md#a-differential-inequality-for-a-continuous-height-range) turns this into a scalar test on each height range.
 
-**Computer-assisted.** [Two height tests at length 7.125](cart-walls.md#two-height-tests-on-the-brownian-density) increase a conditional price by 0.002173 in one location box and give no improvement in its neighbor. The long-root bound is unchanged.
+**Computer-assisted.** [Two height tests at length 7.125](cart-walls.md#two-height-tests-on-the-brownian-density) increase a conditional price by 0.002173 in one location box and give no improvement in its neighbor. The [partial-line calculation](cart-walls.md#applying-the-short-line-at-an-actual-cut) gains 0.048364 in the neighboring box. Only the latter method enters the long-root bound.
 
 ## What the bounds say
 

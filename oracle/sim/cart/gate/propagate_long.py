@@ -122,7 +122,7 @@ def fresh_blocks(prices):
         return max(margin(2),margin(3)),i
     result=min(gap(i) for i in range(3*n,21*n//4+1))
     print("fresh excess over two or three equal bins",result,flush=True)
-    assert result[0]>=35240
+    assert result[0]>=35618
 
 
 def line_caps(caps):
@@ -161,7 +161,24 @@ def locations(program,full,large,*,pressure=False):
     raw="".join(f"{v}\n" for v in base)
     if pressure:
         result=run([program,"--pressure"],input=raw,text=True,stdout=-1,check=True)
-        assert result.stdout==Path(__file__).with_name("pressure.txt").read_text()
+        from witness_price import pressure_data,pressure_bands,height_bracket
+        saved=Path(__file__).with_name("pressure.txt").read_text().splitlines()
+        rows=[line.rsplit(" ",1) for line in result.stdout.splitlines()]
+        assert [a for a,b in rows]==saved
+        revised=[]
+        for a,b in rows:
+            words=a.split()
+            # Box 36 has no other short-arm credit before the adjustment.
+            assert int(b)>=int(words[5]) and (b==words[5] or words[6]=="0")
+            words[5]=b
+            revised.append(" ".join(words))
+        tests=pressure_data(revised)
+        for w in (3003097,3003098):
+            knots=height_bracket(pressure_bands(36,tests[36],w),whole=True)
+            if w==3003097:
+                assert all(lo>=0 for lo,hi in knots)
+            else:
+                assert any(hi<0 for lo,hi in knots)
         print("pressure rows match",flush=True)
         return
     process=run([program],input=raw,text=True,stdout=-1,check=True)
@@ -199,8 +216,8 @@ def locations(program,full,large,*,pressure=False):
     near=r.mid.stats(restored,1,24*r.N)
     print("large root",far,flush=True)
     print("below length 24 from cell 1",near,flush=True)
-    assert far[0]>=1611741 and near[0]>=1725813
-    assert 36342*min(far[0],near[0])>36300*1613600
+    assert far[0]>=1612658 and near[0]>=1726729
+    assert 36342*min(far[0],near[0])>36300*1614520
 
 
 def main(paired=None, *, tangents=False,pin=None,program=None,pressure=False):

@@ -152,8 +152,7 @@ struct Atom{ Count mass; int price; };
 int bucket(double H){
     return lower_bound(slopes.begin(),slopes.end(),H+epsilon)-slopes.begin();
 }
-int cut(Box p,Box z,Box A){
-    if(p.l<1./3)return NS;
+double ceiling(Box p,Box z,Box A){
     double r=1/p.l-1.75;
     double t=.5*r*(r>=0?A.h*Side::pow15(p.h):A.l*Side::pow15(p.l));
     // Also enclose the exact ratio Y(u)/u on eight subintervals.
@@ -169,20 +168,49 @@ int cut(Box p,Box z,Box A){
         alt=max(alt,val);
     }
     alt+=max(0.,A.h+z.h)*2.4/(8*32*32);
-    return bucket(min(old,alt));
+    return min(old,alt);
+}
+int cut(Box p,Box z,Box A){
+    return p.l<1./3?NS:bucket(ceiling(p,z,A));
 }
 int remote(Box p,Box z,int h){
     if(h==NS)return NS;
     return bucket(slopes[h]*sqrt(slopes[h]>=0?p.h:p.l)-
                   .5*z.l*sqrt(z.l>=0?1-p.h:1-p.l));
 }
+// Conditional credits from an endpoint line shorter than one quarter.
+// Only use reaches which cover the outer quarter of either grandchild.
+struct Partial{
+    int first=NS;
+    Pair cdf{};
+    Partial(Box p,Box z,Box A,bool partial_line){
+        if(!partial_line || p.l>=1./3 || 13*p.l<4)return;
+        double H=max(0.,ceiling(p,z,A)+epsilon);
+        double r=4-1/p.l;
+        double sd=sqrt(1/r-1)+epsilon;
+        double den=max(H,.345+.5*H);
+        for(int h=0;h<NS;h++){
+            if(slopes[h]<H)continue;
+            first=min(first,h);
+            double x=(slopes[h]-H)/sd;
+            double tail=(min(.5,.4/max(x,.5))+.4*sd/den)*falloff(.5*sq(x));
+            cdf[h]=max(0,int(unit*(1-tail-epsilon)));
+        }
+    }
+    int value(const Table &a,int k)const{
+        Count money=Count(unit)*a[NS][k];
+        for(int h=first;h<NS;h++)money+=Count(cdf[h])*(a[h][k]-a[h+1][k]);
+        return int(money/unit);
+    }
+};
 struct Children {
+    Partial reach;
     Pair a,b;
     int lo,hi,i;
     int first,second;
     const History &tab;
-    Children(int i,const Region &r,Box A,const History &tab):
-         lo(int(i*r.p.l)),hi(min(i/2,int((i+1)*r.p.h))),i(i),tab(tab){
+    Children(int i,const Region &r,Box A,const History &tab,bool partial_line):
+         reach(r.p,r.z,A,partial_line),lo(int(i*r.p.l)),hi(min(i/2,int((i+1)*r.p.h))),i(i),tab(tab){
         Box q{1-r.p.h,1-r.p.l};
         first=cut(r.p,r.z,A);
         second=cut(q,r.z,A);
@@ -196,7 +224,8 @@ struct Children {
         int ans=1000000000;
         for(int j=lo;j<=hi;j++){
             int t=i-j;
-            int z=tab[j][first][x]+min(tab[t-1][second][y],tab[t][second][y]);
+            int left=reach.first<NS?reach.value(tab[j],x):tab[j][first][x];
+            int z=left+min(tab[t-1][second][y],tab[t][second][y]);
             ans=min(ans,z);
         }
         return ans;
@@ -276,7 +305,10 @@ void pressure_row(int j,int step,int top,const Children &s,const Region &r,
         a=min(a,extra(u,s.first,l));
         b=min({b,extra(t,s.second,h),extra(t-1,s.second,h)});
     }
-    printf("%d %d %d %lld %lld %d %d %d\n",j,step,top,F,B,price,a,b);
+    Box A{signal(double(s.i)/192),signal(double(s.i+1)/192)};
+    Children alt(s.i,r,A,s.tab,true);
+    int modified=price+alt.value(NS,NS)-s.value(NS,NS);
+    printf("%d %d %d %lld %lld %d %d %d %d\n",j,step,top,F,B,price,a,b,modified);
 }
 // The fresh root has total probability one. Sum the two signed
 // parts about a separate center in each band and telescope using
@@ -309,7 +341,7 @@ struct Root{
 
 Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
             vector<vector<Region>>&data,const History &tab,
-            const vector<vector<array<Ratios,2>>> &ratio, const vector<Matrix>&upper,bool trace=false){
+            const vector<vector<array<Ratios,2>>> &ratio, const vector<Matrix>&upper,bool trace=false,bool partial_line=true){
     Box A{signal(double(i)/n),signal(double(i+1)/n)};
     int top=1000000000,cap=1000000000;
     for(const auto &r:data.front()){
@@ -333,7 +365,7 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
         int step=2*steps-int(data.size())+band;
         for(int j=0;j<m;j++)row[j].refine(A,Box{double(step)/steps,double(step+1)/steps},j,m);
         vector<Children> kids;
-        for(auto &r:row)kids.emplace_back(i,r,A,tab);
+        for(auto &r:row)kids.emplace_back(i,r,A,tab,partial_line);
         for(int h=0;h<=NS;h++)for(int k=0;k<=h;k++){
             Wide add=0;
             Atom entries[1024];
@@ -372,7 +404,7 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
                         if(trace && (j==36 || j==37))
                             pressure_row(j,step,cap,kids[j],r,F,mass,money);
                         direct.add(j,money,F,mass);
-                        fresh.add(j,d+boost+selected(kids[j],r),F,mass);
+                        fresh.add(j,max(money,d+boost+selected(kids[j],r)),F,mass);
                     }
                     if(money<v){
                         opt[cnt]={mass,money};
@@ -425,6 +457,9 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
         int v=max(out[h][k],tab[i][h][k]);
         if(h<NS)v=max(v,out[h+1][k]);
         if(k<h)v=max(v,out[h][k+1]);
+        // In (29) each component must be certified on the search.
+        // Require the one-step trial to win over the external seed.
+        assert(v>tab[i][h][k]);
         out[h][k]=out[k][h]=v;
         assert(0<=v && v<=int(cube(double(i+1)/n)*unit/12)+1);
     }
@@ -529,7 +564,7 @@ int main(int argc,char **argv){
         }
         upper.back()=cumulative<true>(A.h,2.);
         for(int t=div*i;t<div*(i+1);t++){
-            table[t]=price(div*n,m,k,t,cdf,data,table,ratio,upper,trace && t==1368);
+            table[t]=price(div*n,m,k,t,cdf,data,table,ratio,upper,trace && t==1368,!trace);
             if(trace){
                 if(t==1368)return 0;
                 continue;

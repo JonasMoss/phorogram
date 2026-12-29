@@ -493,7 +493,7 @@ prices and then also using selected child masses. The driver checks
 [the fresh-block comparisons](../../../notes/cart-walls.md#a-full-mass-calculation).
 At the matched block these columns are 2267632 and 2271687 in millionths.
 The minimum excess over the better of two and three equal bins on lengths
-3 through 5.25 is 35240 millionths.
+3 through 5.25 is 35618 millionths.
 
 The driver calls the same executable with `--extend` for the continuation
 with one endpoint line. It sends 24 pairs of truncated payment bounds for
@@ -503,21 +503,20 @@ rows give the cell and the unrestricted residual price for lengths from
 12 up to 36. Only this unrestricted price passes to the displacement
 recursion through length 96.
 
-The minima from lengths 3 and 24 are (1242653, 576) and (1579990, 4608).
+The minima from lengths 3 and 24 are (1242653, 576) and (1580987, 4608).
 With offset 0.325 from length 2 the minimum is (1573761, 384), and
-from length 24 it is (1611741, 8751). Restoring the unit of common noise
-below length 24 gives (1725813, 4377) starting in cell 1.
+from length 24 it is (1612658, 8751). Restoring the unit of common noise
+below length 24 gives (1726729, 4377) starting in cell 1.
 See the [mass calculation](../../../notes/cart-walls.md#averaging-the-two-line-prices)
 and [extension to arbitrary lengths](../../../notes/cart-propagation.md#8-one-long-root).
 
 For a reproducibility check, these are the SHA-256 digests of the executable's
-two output tables, including the final newlines. The first was assembled from
-separate passes for the diagonal and fresh columns and for the single-line
-columns. The extension ran twice with identical output.
+two output tables, including the final newlines. These checks use the [partial endpoint
+comparison](../../../notes/cart-walls.md#applying-the-short-line-at-an-actual-cut).
 
 ~~~text
-2b014b957066811c758805a4216eb7b102206803ddb98f88fd173abfab8a598e  locations
-08f4165c01ac71fccd9248323ebad5127cdbd05fc38a292f8ce8d19628978f5a  extension
+addd9f4552ca5638105eb0969f6a206c8ddc6a18ace92e90f748d439090d255a  locations
+b5d122d6a55fff16b5d96ccf4c2a6d4745f6bf27adad9da6d12751f6a42d17ef  extension
 ~~~
 
 ### Two conditional height tests
@@ -538,8 +537,9 @@ OMP_NUM_THREADS=4 python3 -B propagate_long.py --height /tmp/cart-height.txt \
     --locations /tmp/cart-location --pressure
 ~~~
 
-This option stops at length cell 1368 and compares the integer rows with
-the saved file. Each row gives the location index, the lower height index
+This option stops at length cell 1368 and compares the first eight
+columns with the saved file. The ninth column includes partial lines only
+at this last step. The driver checks the new price at that location. Each row gives the location index, the lower height index
 in units of 1/32 relative to the signal at the midpoint, the cap, the
 lower and adverse mass, the ordinary price and the two individual child
 increases. All prices are in millionths.

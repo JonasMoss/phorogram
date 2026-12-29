@@ -126,7 +126,7 @@ The first checks include the free zero-cap probability, a comparison with the on
 
 **Computer-assisted.** For perfect pruning of middle-half CART in the Brownian model, including the common root noise, the calculation gives
 $$
- LC(R)>1.6136\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge1.6136,
+ LC(R)>1.61452\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge1.61452,
  \qquad L=2\sqrt[3]6 .
 $$
 Here $R$ is the length of the original root and $C(R)$ is expected cost per unit length. The equal-bin benchmark is 3. This calculation uses no cutoff at 0.67, finite depth, empirical frequency or assumption that one of the four examples occurs. The calculation with continuous winning heights has not had independent AI review. No human has read this.
@@ -149,7 +149,7 @@ For lengths from 7 use the [common cap at the actual midpoint](cart-barrier.md#a
 | 24 | 0 | 1034388 (6335) | 0 | 1054430 (4648) | 1123758 (4769) |
 | 24 | 0.259 | 1059033 (13823) | 0.325 | 1092922 (12287) | 1162776 (11487) |
 
-Now use the [two-line estimate averaged over winning locations](cart-walls.md#averaging-the-two-line-prices) from length 1.5 up to 12. At each length use its unrestricted value if larger. Propagate these improved values in the common cap calculation from length 7 onwards. The two-line estimate in this step uses the continuous signed pin law under all inherited upper tests. It is independent of the tentative change to the 82-range algorithm in §9.
+Now use the [two-line estimate averaged over winning locations](cart-walls.md#averaging-the-two-line-prices) from length 1.5 up to 12. At each length use its unrestricted value if larger. Propagate these improved values in the common cap calculation from length 7 onwards. The two-line estimate in this step uses the continuous signed pin law under all inherited upper tests. It includes [partial endpoint lines](cart-walls.md#applying-the-short-line-at-an-actual-cut) on the short arm from fraction $4/13$ to $1/3$. It is independent of the tentative change to the 82-range algorithm in §9.
 
 ### Above the location table
 
@@ -176,21 +176,21 @@ Take the larger of this unrestricted price and the previous unrestricted estimat
 | Lengths | Offset before normalization | Minimum in millionths | Cell |
 |---|---:|---:|---:|
 | From 3 | 0 | 1242653 | 576 |
-| From 24 | 0 | 1579990 | 4608 |
+| From 24 | 0 | 1580987 | 4608 |
 | From 2 | 0.325 | 1573761 | 384 |
-| From 24 | 0.325 | 1611741 | 8751 |
-| Below 24, starting at cell 1 | 1 | 1725813 | 4377 |
+| From 24 | 0.325 | 1612658 | 8751 |
+| Below 24, starting at cell 1 | 1 | 1726729 | 4377 |
 
 ### The extension above 96
 
 Let $D(R)=RC(R)-1$ be the expected **total** cost excluding common noise. Above length 96 each signed split pays at least 0.325 in expectation. This uses the smaller bound on $[96,128)$ and $[128,\infty)$. Both children have length at least 24, so the payment cancels one of their two offsets in the [large-node extension](cart-shape.md#3-full-pruning). The same argument applies at any fixed signed address with its inherited upper tests. The extension terminates since each descent reduces length by a factor at most $3/4$. Below cell 1 common noise alone suffices. Thus
 $$
  \begin{aligned}
- 3.63(D(R)+0.325)&\ge 1.611741 R &&(R\ge24),\\
- 3.63(D(R)+1)&\ge 1.611741 R &&(0<R<24).
+ 3.63(D(R)+0.325)&\ge 1.612658 R &&(R\ge24),\\
+ 3.63(D(R)+1)&\ge 1.612658 R &&(0<R<24).
  \end{aligned}
 $$
-Restoring the common unit and using $3.6342^3<48=L^3$ gives $LC(R)>1.611741\cdot3.6342/3.63>1.6136$.
+Restoring the common unit and using $3.6342^3<48=L^3$ gives $LC(R)>1.612658\cdot3.6342/3.63>1.61452$.
 
 **Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the use of the reserve in `Layers.line_reserve` and the two-range implication in `Layers.restore_lines` and its numerical instance in `Layers.restore_36`, assuming the two displayed bounds, the extension beyond 96 and the lower bound on $L$. The file also checks the implications of the weaker location and height estimates in `Layers.restore_locations` and `Layers.restore_heights`. The analytic and computational assumptions of the ranges calculation still apply. For the strongest estimate [generate the height table and average the locations](../sim/cart/gate/README.md#averaging-winning-locations). For the other columns and Lean run from the repository root with the project's Lean environment.
 
