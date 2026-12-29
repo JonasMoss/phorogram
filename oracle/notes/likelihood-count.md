@@ -3440,8 +3440,22 @@ the initial margins, $n\delta\le1$ and
 $4(2P+1)\tau\,\mathrm{radius}(P)\le n\delta$.
 No human has read this proof.
 
-For the shift that recomputes the frozen data, prove the inverse
-identity and measurability before comparing laws.
+**Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
+shows that for the same cell layout the entire velocity function
+is unchanged if the initial data are recomputed at any time along
+the short motion. For repeated observations, strict monotonicity
+preserves the set of labels representing each cut, hence also the
+chosen representative. The product over distinct cuts reindexes
+by the increasing motion.
+[<code>Rule.move_inverse</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
+therefore inverts the sample-dependent shift at time $t$ by the
+shift at $-t$ for every finite batch, using the first $n>0$ decoded
+slots of the specified grid block, with padding when necessary.
+Build with <code>lake build HistogramAIC.LikelihoodCellInverse</code>.
+No human has read this proof.
+
+Next partition the sample space by the finite comparisons determining
+the frozen field to prove measurability before comparing laws.
 
 **Lean, conditional.** [<code>Moves.smooth</code>](../lean/HistogramAIC/LikelihoodSecant.lean)
 applies this comparison to the actual clipped score definitions.

@@ -3185,8 +3185,10 @@ minimax claim over all of $\ell^2$.
   preserves width feasibility (**Lean** for ordered cells in the block).
   [<code>Rule.path_deriv</code>](../lean/HistogramAIC/LikelihoodCellAgreement.lean)
   identifies this flow with the short selector (**Lean** on blocks
-  in $[0,1]$). Next prove inversion and measurability when the
-  sample determines the frozen labels. Broad speed, initial
+  in $[0,1]$).
+  [<code>Rule.move_inverse</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
+  inverts the sample-dependent short shift (**Lean** on grid blocks).
+  Next prove its measurability. Broad speed, initial
   exception bounds and the change of law remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
