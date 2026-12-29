@@ -4129,9 +4129,40 @@ averages as trial heights on the new neighbours.
 [<code>Short.Strip.Small.absorb</code>](../lean/HistogramAIC/LikelihoodStripCost.lean)
 certifies the same priced gain by merging the triple if its last
 two bins form such a strip and $A_1+A_2+A_3+1+\delta\le 2p$.
-These are sufficient tests. The spacing witnesses and the count of
-exceptions still have to be supplied.
+These are sufficient tests.
 Build with <code>lake build HistogramAIC.LikelihoodStripCost</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.Witness.event</code>](../lean/HistogramAIC/LikelihoodSpacingWitness.lean)
+supplies simultaneous spacing trials for the short-bin comparison.
+Write $L=\log n$, $x=2L/3$ and $w_0=$ <code>longWidth</code>.
+Outside a measurable set of iid probability at most $n^{-4}$,
+regularity and the global interval scan imply that every interval
+of width at least $w_0/4$ in $[0,1]$ contains two observations
+strictly inside it forming a legal one-observation bin of deviance
+at least $x-14\log L$. The scan supplies enough observations for
+a rank window of length $m=\lfloor nw_0/64\rfloor$. At threshold
+$t=x-12\log L$, we have $m e^{-t}\ge8L$, so the simultaneous
+rank-window bound applies. The singleton loses at most $\log t+5$
+in passing from spacing to deviance.
+[<code>Short.Witness.scheduled</code>](../lean/HistogramAIC/LikelihoodSpacingWitness.lean)
+checks the size conditions eventually.
+
+**Lean, conditional.** [<code>Short.Witness.move</code>](../lean/HistogramAIC/LikelihoodSpacingWitness.lean)
+uses this trial immediately to the right of the middle bin's left
+endpoint. Assume the scan, spacing and size conditions above and
+the strip budget for $4w_0$. For a triple within the menu count
+cap, suppose the middle and right bins have expected counts
+at most and at least $2nw_0$, respectively. The left bin can
+extend and the right bin keeps enough length for occupancy.
+[<code>Short.Witness.total</code>](../lean/HistogramAIC/LikelihoodSpacingWitness.lean)
+bounds the sum of
+$(x-14\log L-1-A_1-A_2-A_3)_+$ over all such overlapping triples
+by $3\varepsilon$ for paths within $\varepsilon$ of the priced
+optimum. [<code>Short.Witness.winner</code>](../lean/HistogramAIC/LikelihoodSpacingWitness.lean)
+gives zero for a priced winner. Controlling the neighbouring
+deviances and runs of adjacent shorts remains open.
+Build with <code>lake build HistogramAIC.LikelihoodSpacingWitness</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)

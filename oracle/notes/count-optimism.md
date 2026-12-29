@@ -3277,8 +3277,13 @@ minimax claim over all of $\ell^2$.
   and [<code>Short.Strip.Small.absorb</code>](../lean/HistogramAIC/LikelihoodStripCost.lean)
   certify gains from moving cuts and absorbing a short pair
   (**Lean, conditional** on the scan, triple cap, strip width and
-  deviance tests). Next supply the spacing witnesses and count
-  failures of the tests.
+  deviance tests).
+  [<code>Short.Witness.event</code>](../lean/HistogramAIC/LikelihoodSpacingWitness.lean)
+  supplies simultaneous high spacings (**Lean**).
+  [<code>Short.Witness.total</code>](../lean/HistogramAIC/LikelihoodSpacingWitness.lean)
+  bounds the summed deviance deficit on capped triples (**Lean,
+  conditional** on the scan, spacing, size and near-optimality tests).
+  Next control long-neighbour deviances and adjacent short runs.
   Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
