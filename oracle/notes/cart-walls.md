@@ -1878,3 +1878,79 @@ In particular if the ratio to the two-line parent reference has derivative zero,
 This permits (27) and (56) at the true pin with the two-line reference, using lower means for the corresponding **line-restricted** reference children. On a box one needs a proved common coefficient or measurable pointwise bounds. The free-arm credit from (19) cannot simply be substituted for the new reference price. Nor does this argument compare actual grandchildren after conditioning on the artificial mixture in (29). A quantitative next step is to enclose the two-time probabilities by inserting two ordinate thresholds in the killed transition products and to use the resulting integrated bound in (62).
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the two scalar alternatives and the level comparison of (60), the tent displacement and the weighted loss estimate in `WallStep.anchor_low`, `WallStep.anchor_high`, `WallStep.anchor_level`, `WallStep.anchor_shift` and `WallStep.anchor_weight`. The conditional mean, monotonicity and covariance bounds are inputs. The probability arguments are on paper.
+
+## An explicit coefficient from two excursions
+
+**Paper.** The covariance required in (59) admits a bound using ordinary Brownian excursions and just the two ceiling shapes. For example on the box in (65) one may use $\gamma_j=230b$ in (27) for either arm with a reference line already present. This is a large coefficient. It gives a positive improvement over a uniform child price only for sufficiently small rates. The comparison has not had independent AI review. No human has read this.
+
+### Ordered copies
+
+Fix an arm with a straight incoming quarter line. Write $V(t)$ for the ceiling in the unit coordinates of (59). Its endpoints are zero. For a lower comparison use the tent $L$ linear on either side of $r=1/(4p)$, zero at both ends and with $L(r)=d\le0$. Choose $d$ sufficiently negative that $L\le V$ throughout. Let $\mathcal R$ bound the ratio of the reference entrance mass to the entrance mass with zero ceiling, using the same inward pins. Put
+$$
+ \sigma_t=\sqrt{t(1-t)},\quad y=-d/\sigma_r,\quad
+ J(y)=E\exp(y|Z|),\quad Z\sim N(0,I_3),\quad
+ K=\frac{9}{\pi e^3},\quad \rho^2=\frac{a(1-c)}{c(1-a)} .
+$$
+Use thresholds $L(t)-\sqrt3\,\sigma_t$ at $t=a,c$ in (59), for $0<a\le1/4$ and $r<c<1$. Then
+$$
+ B\ \ge\
+ \begin{cases}
+        K\rho^2/\mathcal R^2 &d=0,\\
+        (K\rho^2)^2/(\mathcal R^2 e^{y^2}J(y)^2)&d<0.
+ \end{cases}                                                     \tag{63}
+$$
+
+For two independent copies, ask that at both times the first is below the threshold and the second above it. Subtract the probability with the ordering **reversed only at the second time**. This difference equals the covariance by expansion. Swap the paths after their first meeting between the times. This pairs the reversed event with exactly the part of the first event having a meeting. Indeed ordinary bridges with equal return pins admit this swap by the Markov property, and the two identical ceiling tests are preserved. Thus the covariance is the probability of the first event **without** a meeting. This argument first uses positive inward gaps.
+
+In this remaining event strengthen both ceilings to $L$. This only decreases the unnormalized mass. On translating the tent to zero, the event becomes the analogous one for negative excursions with thresholds $-\sqrt3\,\sigma_t$. In each copy the Gaussian change of density at a path $-X$ is
+$$
+             \exp(d X_r/\sigma_r^2-d^2/(2\sigma_r^2))
+$$
+in the limit. Indeed only the density at $r$ changes, since the translation is linear on the two parts. For positive gaps use the difference of $-X_r$ from the interpolation of the inward pins in the Gaussian density ratio. The ratio is bounded uniformly for gaps through one since $d\le0$ and $X_r\ge0$. One may pass to the limit in the weighted event by undoing the swap, since the **product** weight is invariant under swapping the two values at $r$. Only the joint laws at $a,r,c$ are then needed. Use the [zero-ceiling entrance limit](cart-contact.md#3-deriving-the-entrance-weight), with $X$ a radial three-dimensional bridge. The normalization costs at most $\mathcal R^2$.
+
+Let $P$ be the resulting unweighted event probability for two excursions. When $d<0$ use Cauchy–Schwarz on this event with the square root of the product weight and its reciprocal. The unconditioned mean of the inverse product weight is $e^{y^2}J(y)^2$. The weighted mass is therefore at least $P^2/(e^{y^2}J(y)^2)$. For $d=0$ keep $P$ itself.
+
+To bound $P$, return to covariance for a single excursion. Its two standardized radii are norms of standard Gaussian vectors with cross covariance $\rho I_3$. Generate these vectors independently conditional on a common standard vector $Z_0$, each with conditional mean $\sqrt\rho Z_0$ and covariance $(1-\rho)I_3$. Then $P$ is the variance of the conditional probability of a norm above $\sqrt3$. Project on $|Z_0|^2-3$, of variance 6. Conditioning back on one vector $Z$, the mean of this last variable is $\rho(|Z|^2-3)$. The radial density gives
+$$
+ E[(|Z|^2-3)1_{\{|Z|\ge\sqrt3\}}]
+       =\sqrt{2/\pi}\,3^{3/2}e^{-3/2}
+$$
+by differentiating $s^3 e^{-s^2/2}$. Cauchy–Schwarz now gives $P\ge K\rho^2$, proving (63).
+
+### Using only slopes
+
+If $V(t)\le U t$ through $r$ and $V(t)\le W(1-t)$ afterwards, with $U,W\ge0$, use
+$$
+ \mathcal R=1+\sqrt{2/\pi}\left(U\sqrt{r/(1-r)}
+               +W\sqrt{(1-r)/r}\right)+2UW .
+$$
+Indeed conditional on the ordinate $x$ at $r$, reflection on each segment gives the product $(Ur-x)_+(W(1-r)-x)_+$ in the entrance limit, up to common factors. The entrance limit follows by dominated convergence using $1-e^{-z}\le z$ for $z\ge0$. Bound the product by $(Ur+x_-)(W(1-r)+x_-)$ and divide its integral against $N(0,\sigma_r^2)$ by the integral of $x_-^2$. This upper bound allows a jump at the junction.
+
+In (62) take the coefficient
+$$
+ \gamma_j=\frac{b\sqrt{\pi/8}}{L_c}
+ \begin{cases}
+  1+5\mathcal R^2 c/(K(1-c))&d=0,\\
+  1+37\mathcal R^2 e^{y^2}J(y)^2(c/(K(1-c)))^2&d<0.
+ \end{cases}                                                      \tag{64}
+$$
+Indeed the first two moments of $4/u-1$ under $3u^2\,du$ on $[0,1]$ are 5 and 37. These correspond to using (63) at $a=u/4$. All these slopes are finite at an interior pin. One can take the larger of the two nonnegative upper slopes enlarged to dominate the absolute ratios on the respective segments, then take $d$ sufficiently negative using the same bounds.
+
+For a concrete case take the two-line reference with slopes $H=1/8$ in duration-four units and
+$$
+       1.9\le A\le2.1,\qquad 0.49\le p\le0.51,\qquad
+       0.05\le z\le0.10,\qquad c=3/4 .                            \tag{65}
+$$
+Both orientations qualify. In unit child coordinates the first segment has slope $2\sqrt p H-z\sqrt q$, between 0 and 0.15. On the second segment the ratio of the signed ceiling to $1-t$ is
+$$
+       \frac{m}{\sqrt{1/t-p}+\sqrt q}-2Ap^{3/2}t,\qquad
+                            m=2A\sqrt{pq}+z .
+$$
+This follows by subtracting the chord ending at the winning pin. It is nonnegative since $\sqrt{t(1-pt)}+\sqrt q\,t\le2\sqrt q$ by concavity and the derivative at one, and $m\ge4Ap^{3/2}\sqrt q$. For the latter use $A(2p-1)\le0.042$ when $p\ge1/2$. By (33) with $x=1-t$, the ratio is at most
+$$
+       z/(2\sqrt q)+A\sqrt p(q-pt)
+                   \le 0.1/1.4+2.1\cdot0.715\cdot0.26<0.47 .
+$$
+Thus one may use $d=0$, $U=0.15$ and $W=0.47$. Here $\mathcal R<1.65$, $K>0.142$, $L_c>0.79$, $\sqrt{\pi/8}<0.627$ and $(1+15\cdot1.65^2/0.142)0.627/0.79<230$. The [rational test](../sim/cart/gate/test_witness_price.py) checks these scalar estimates with $3.14<\pi<22/7$ and the exponential series. This is a bound on the loss per unit logarithmic rate. The rate itself is unknown.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the swap accounting, projection and division steps of (63) in `WallStep.excursion_order`, `WallStep.excursion_project` and `WallStep.excursion_tent`. The swap identity for the colliding mass and the Cauchy–Schwarz estimates are hypotheses. The Gaussian calculations and ordered path argument are on paper.

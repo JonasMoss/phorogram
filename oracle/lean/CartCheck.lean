@@ -419,6 +419,9 @@ open OracleCount.Cart
 #print axioms WallStep.anchor_level
 #print axioms WallStep.anchor_shift
 #print axioms WallStep.anchor_weight
+#print axioms WallStep.excursion_order
+#print axioms WallStep.excursion_project
+#print axioms WallStep.excursion_tent
 #print axioms Wedge.partial_credit
 #print axioms Wedge.compensate_switch
 #print axioms Wedge.envelope

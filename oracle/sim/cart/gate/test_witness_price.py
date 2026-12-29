@@ -11,6 +11,30 @@ from witness_price import aggregate, height_fold, height_surplus, location_price
 
 
 class WitnessPrice(unittest.TestCase):
+    def test_excursion_box(self):
+        # (63)-(65) in cart-walls.md. All displayed elementary
+        # estimates use rational upper or lower bounds.
+        pi=F(22,7)
+        e=sum(F(1,math.factorial(i)) for i in range(9))+F(10,9*math.factorial(9))
+        K=F(142,1000)
+        self.assertGreater(9/(pi*e**3),K)
+        p,q,A=F(51,100),F(49,100),F(21,10)
+        lo,hi=F(7,10),F(715,1000)
+        self.assertTrue(lo**2==q and hi**2>=p)
+        self.assertLess(A*(2*p-1),F(1,20))
+        self.assertTrue(lo/4-hi/10>0 and hi/4-lo/20<F(15,100))
+        self.assertLess(F(1,10)/(2*lo)+A*hi*(1-q-F(1,4)),F(47,100))
+        self.assertGreater(F(1021,1000)**2,1/(4*q-1))
+        self.assertGreater(F(102,100)**2,4*p-1)
+        u,v=F(15,100),F(47,100)
+        R=1+F(4,5)*(u*F(1021,1000)+v*F(102,100))+2*u*v
+        self.assertLess(R,F(165,100))
+        c,r=F(3,4),1/(4*q)
+        L=F(79,100)
+        self.assertGreater(q*((c-r)/(1-r))**2,L**2*c*(1-c))
+        self.assertGreater(F(627,1000)**2,pi/8)
+        self.assertLess((1+15*F(165,100)**2/K)*F(627,1000)/L,230)
+
     def test_anchor(self):
         # Finite Markov bridge with positive likelihood-ratio transitions.
         # Reveal sites 1 through 4, with the later test at site 3.

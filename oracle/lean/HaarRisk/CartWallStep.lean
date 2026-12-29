@@ -1367,4 +1367,32 @@ theorem anchor_weight {k u b z t : ℝ} (hk : 0 < k) (hu : 0 < u)
   field_simp
   linarith [mul_le_mul_of_nonneg_left h1 hu.le]
 
+/-- Covariance of threshold indicators from two independent copies.
+The swapped, oppositely ordered mass equals the colliding part of
+the ordered mass in (63) of cart-walls.md. -/
+theorem excursion_order {p q j hit survive : ℝ}
+    (hs : j*(1-p-q+j) = hit+survive) (hh : hit = (p-j)*(q-j)) :
+    j-p*q = survive := by
+  linarith
+
+/-- Projection on the centered squared length in three dimensions.
+c is its covariance with the indicator, r the correlation of the
+two underlying Gaussian vectors, and v the variance of the
+conditional probability. -/
+theorem excursion_project {r c v : ℝ} (h : (r*c)^2 ≤ 6*v) :
+    r^2*(c^2/6) ≤ v := by
+  linarith
+
+/-- Cauchy--Schwarz in the two-copy tent comparison. The assumed
+inequality relates the unweighted and exponentially weighted event
+masses. e absorbs the normalization and the Gaussian shift. -/
+theorem excursion_tent {a b k e u m : ℝ}
+    (hk : 0 ≤ k) (ha : k ≤ a)
+    (hc : a^2 ≤ b*e*m^2) (hu : 0 < u) (he : e*m^2 ≤ u)
+    (hb : 0 ≤ b) :
+    k^2/u ≤ b := by
+  apply (div_le_iff₀ hu).mpr
+  have ht := mul_le_mul_of_nonneg_left he hb
+  nlinarith [sq_le_sq₀ hk (hk.trans ha) |>.mpr ha]
+
 end OracleCount.Cart.WallStep
