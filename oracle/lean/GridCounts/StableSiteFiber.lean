@@ -44,7 +44,7 @@ theorem BestPath.split_exterior {W : ℝ → ℝ} (hx : BestPath S (fee W id 0) 
   rw [sq_abs] at hh
   exact hh.not_ge (sub_nonneg.mp hq)
 
-private theorem skips (hx : Route S l r x j) (hi : i < j) (hl : x i < p) (hr : p < x (i+1)) :
+theorem Route.skips_site (hx : Route S l r x j) (hi : i < j) (hl : x i < p) (hr : p < x (i+1)) :
     ¬ UsesSite x j p := by
   rintro ⟨a,ha,he⟩
   rcases le_or_gt a i with h|h
@@ -60,7 +60,7 @@ private theorem cost_skip {N M : ℝ → ℝ}
   simp only [fee,energy,h _ (hx.site hij.le) (fun he => hskip ⟨i,hij.le,he⟩),
     h _ (hx.site hij) (fun he => hskip ⟨i+1,hij,he⟩)]
 
-private theorem transfer_skip {N M : ℝ → ℝ}
+theorem BestPath.transfer_skip {N M : ℝ → ℝ}
     (h : ∀ a ∈ S ∩ Icc l r, a ≠ p → N a = M a)
     (hx : Route S l r x j) (hxo : BestPath S (fee M id 0) x j) (hxs : ¬ UsesSite x j p)
     (hy : Route S l r y m) (hyo : BestPath S (fee N id 0) y m) (hys : ¬ UsesSite y m p) :
@@ -84,11 +84,11 @@ theorem splitShell_fiber (hs : (S ∩ Icc l r).Finite) (hl : l ∈ S) (hr : r �
       (hv.1.2.1.trans hv.1.2.2) hs
     have ha := hx.route h₀ hj
     obtain ⟨i,hi,h₁,h₂,hd,_⟩ := hv.2 ha hx
-    have hskip := skips ha hi h₁ h₂
+    have hskip := Route.skips_site ha hi h₁ h₂
     have ho {z : ℝ} {y : ℕ → ℝ} {m : ℕ} (hy : Route S l r y m)
         (hyo : BestPath S (fee (N z) id 0) y m) (hys : ¬ UsesSite y m p) :
         BestPath S (fee (N z) id 0) x j := by
-      refine transfer_skip ?_ ha hx hskip hy hyo hys
+      refine BestPath.transfer_skip ?_ ha hx hskip hy hyo hys
       intro a ha' hap
       rw [hN _ _ ha',hN _ _ ha',ite_eq_right hap,ite_eq_right hap]
     let c := splitChord M p (x i) (x (i+1)) - M p
@@ -105,7 +105,7 @@ theorem splitShell_fiber (hs : (S ∩ Icc l r).Finite) (hl : l ∈ S) (hr : r �
         (hv.1.2.1.trans hv.1.2.2) hs
       have hb := hy.route hy₀ hym
       obtain ⟨b,hb',hb₁,hb₂,_⟩ := hz.2 hb hy
-      obtain ⟨a,ha',ha₁,ha₂,_,hg⟩ := hz.2 ha (ho hb hy (skips hb hb' hb₁ hb₂))
+      obtain ⟨a,ha',ha₁,ha₂,_,hg⟩ := hz.2 ha (ho hb hy (Route.skips_site hb hb' hb₁ hb₂))
       have hia : i = a := by
         rcases lt_trichotomy i a with h|h|h
         · exact ((ha₁.trans h₂).not_ge (ha.mono.monotoneOn (show i+1 ≤ j from hi) ha'.le h)).elim
