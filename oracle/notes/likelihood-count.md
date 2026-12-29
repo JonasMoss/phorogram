@@ -3070,6 +3070,40 @@ estimate against the optimism gap still requires the specific fields.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodVariation</code>.
 
+**Lean.** For one occupied legal bin $(l,r]$ inside $[0,1]$ let
+$k$ be its count, $y=n(F(r)-F(l))$ its expected count and
+$g=k/(n(r-l))$. Write $Z_I$ for the empirical sum of $\log(g/f)$
+in the bin less $n$ times its population integral there.
+[<code>Variation.gap_bound</code>](../lean/HistogramAIC/LikelihoodDilation.lean)
+and [<code>leading_eq</code>](../lean/HistogramAIC/LikelihoodDilation.lean)
+give
+$$
+ |Z_I-(y-k)\log(y/k)|\le(k+y)(r-l),\qquad
+ (y-k)\log(y/k)=A+J.
+$$
+Indeed the log density differs from the log of its bin average
+by at most $r-l$. For velocity $(z-l)\log(y/k)$ on the bin,
+[<code>dilation_bound</code>](../lean/HistogramAIC/LikelihoodDilation.lean)
+bounds the absolute difference between the reward derivative and
+$A+J$ by $[n(r-l)^2/2+2k(r-l)]|\log(y/k)|$.
+No human has read this proof.
+
+**Lean, conditional.** [<code>Variation.active_error</code>](../lean/HistogramAIC/LikelihoodDilation.lean)
+compares the derivative at any $|t|\le\tau$ with the **initial** $Z_I$.
+Assume a strictly increasing motion starting at the identity with
+time derivatives on the bin. Throughout the interval the moved bin
+must stay legal in $[0,1]$, its count and $n$ times its width must
+be at most $P$, and the velocity must be the displayed dilation
+evaluated at the current configuration. Then the error is at most
+$$
+ \frac{3P^2(1+\log(2P))+6P^2}{n}+16P^2\log(2P)\tau .
+$$
+The expected count changes at speed at most $2P\log(2P)$ and the
+leading expression is $8P$-Lipschitz in that count on the stated
+range. Activation of the field and the number of exceptions still
+need proof. No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodDilation</code>.
+
 **Lean, conditional.** Given two block-local maps whose action on the
 decoded sample is measurable, [<code>Moves.family</code>](../lean/HistogramAIC/LikelihoodMotionScores.lean)
 uses the clipped baseline and the sum of the two separately clipped

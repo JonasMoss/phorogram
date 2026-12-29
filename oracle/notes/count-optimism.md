@@ -3160,8 +3160,11 @@ minimax claim over all of $\ell^2$.
   are **Lean, conditional** on the local maps and their path estimates.
   [<code>Moves.smooth</code>](../lean/HistogramAIC/LikelihoodSecant.lean)
   controls the expected second difference (**Lean, conditional** on
-  inverse, increment, law-change and budget bounds). Next verify
-  these estimates for the concrete fields.
+  inverse, increment, law-change and budget bounds). The short-bin
+  derivative estimate holds throughout the motion (**Lean, conditional**
+  on active dilation and caps,
+  [<code>Variation.active_error</code>](../lean/HistogramAIC/LikelihoodDilation.lean)).
+  The field construction, activation and exception bounds remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
