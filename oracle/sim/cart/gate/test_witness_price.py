@@ -3,11 +3,26 @@ from fractions import Fraction as F
 from itertools import product
 import unittest
 
-from witness_price import retained_arm, retained_price, retained_overlap
+from witness_price import retained_arm, retained_price, retained_overlap, shifted_price
 from witness_price import aggregate, height_fold, height_surplus, location_price, pointwise_limit, price
 
 
 class WitnessPrice(unittest.TestCase):
+    def test_shifted_price(self):
+        rows=[(1,0,0),(-F(1,2),F(1,4),F(3,4)),(-F(3,4),F(1,4),F(3,4))]
+        self.assertEqual(shifted_price(rows),(F(3,16),[1,1,F(3,4)]))
+        with self.assertRaises(ValueError):
+            shifted_price([(0,1,1)])
+        for c,d,a,b in product((-2,0,1),(-1,0,2),(0,1,2),(0,1,3)):
+            value,x=shifted_price([(1,0,0),(c,a,b),(d,1,1)])
+            def cost(y,z):
+                return (1+c*y+d*z+max(0,(a+b)*y-b)+max(0,2*z-y))
+            self.assertEqual(value,cost(*x[1:]))
+            self.assertTrue(0<=x[2]<=x[1]<=x[0]==1)
+            for i in range(9):
+                for j in range(i+1):
+                    self.assertLessEqual(value,cost(F(i,8),F(j,8)))
+
     def test_location_price(self):
         # In the relaxed problem a band can keep or discard each site.
         # Compare all two-band choices, including zeros and signed costs.

@@ -387,3 +387,29 @@ def retained_overlap():
         assert sum(F(units,1000)**j/factorial(j) for j in range(30))>10000
         rows.append((num,height,units))
     return rows
+
+
+def shifted_price(bands):
+    """Minimum in (26) of cart-walls.md for first ratio integral one.
+
+    Rows (c,a,b) in increasing height order give the surplus floor,
+    full-law increment, and loss coefficient. There is no increment
+    on the first row since the preceding integral is unavailable.
+    """
+    if not bands:
+        raise ValueError("empty height range")
+    v = F(0)
+    steps = []
+    for i in reversed(range(len(bands))):
+        c,a,b = map(F,bands[i])
+        if a<0 or b<0 or (i==0 and (a or b)):
+            raise ValueError("invalid shifted coefficients")
+        v += c
+        if i:
+            kink = b/(a+b) if a+b else F(0)
+            v,t = min((F(0),F(0)),(kink*v,kink),(v+a,F(1)))
+            steps.append(t)
+    x = [F(1)]
+    for t in reversed(steps):
+        x.append(x[-1]*t)
+    return v,x

@@ -811,4 +811,47 @@ theorem enlarged_transfer {f g r s h b : ℝ} (hf : f ≠ 0) :
   field_simp
   ring
 
+/-- Scalar elimination for adjacent height bands in cart-walls.md
+(26). Parameter r is the kink b/(a+b) when a+b is positive. -/
+theorem shifted_kink {x y v a b r : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hu : y ≤ x)
+    (hr : r*(a+b) = b) :
+    x * min 0 (min (r*v) (v+a)) ≤ y*v + max 0 ((a+b)*y-b*x) := by
+  have hz := le_max_left (0 : ℝ) ((a+b)*y-b*x)
+  have hb := le_max_right (0 : ℝ) ((a+b)*y-b*x)
+  have hk := congrArg (fun t => t*x) hr
+  have h0 := mul_le_mul_of_nonneg_left (min_le_left 0 (min (r*v) (v+a))) hx
+  have h1 := mul_le_mul_of_nonneg_left
+    ((min_le_right (0 : ℝ) _).trans (min_le_left (r*v) (v+a))) hx
+  have h2 := mul_le_mul_of_nonneg_left
+    ((min_le_right (0 : ℝ) _).trans (min_le_right (r*v) (v+a))) hx
+  rcases le_total y (r*x) with h|h
+  · rcases le_total 0 v with hv|hv
+    · linarith [mul_nonneg hy hv]
+    · linarith [mul_le_mul_of_nonpos_right h hv]
+  · rcases le_total 0 (v+a+b) with hv|hv
+    · linarith [mul_le_mul_of_nonneg_right h hv]
+    · linarith [mul_le_mul_of_nonpos_right hu hv]
+
+/-- Sum the adjacent band comparisons. x i is an unweighted
+integral of the density ratio over one height band. -/
+theorem shifted_fold (n : ℕ) (x r a b w V : ℕ → ℝ)
+    (hx : ∀ i, 0 ≤ x i) (hu : ∀ i < n, x (i+1) ≤ x i)
+    (hr : ∀ i < n, r i*(a i+b i) = b i)
+    (hend : V n = 0)
+    (step : ∀ i < n, V i ≤ w i + min 0 (min (r i*V (i+1)) (V (i+1)+a i))) :
+    x 0 * V 0 ≤ ∑ i ∈ Finset.range n,
+      (x i * w i + max 0 ((a i+b i)*x (i+1)-b i*x i)) := by
+  let f := fun i => x i * V i
+  have h : (∑ i ∈ Finset.range n, (f (i+1) - f i)) ≥
+      ∑ i ∈ Finset.range n, -(x i*w i + max 0 ((a i+b i)*x (i+1)-b i*x i)) := by
+    apply Finset.sum_le_sum
+    intro i hm
+    have hi := Finset.mem_range.mp hm
+    dsimp [f]
+    linarith [shifted_kink (v := V (i+1)) (hx i) (hx (i+1)) (hu i hi) (hr i hi),
+      mul_le_mul_of_nonneg_left (step i hi) (hx i)]
+  rw [Finset.sum_range_sub, Finset.sum_neg_distrib] at h
+  simp only [f, hend, mul_zero] at h
+  linarith
+
 end OracleCount.Cart.WallStep

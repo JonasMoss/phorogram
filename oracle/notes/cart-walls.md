@@ -962,3 +962,29 @@ Indeed the cost of the ratio increase is bounded by the integral of $B(m) f(m)(R
 For a computational test, take the two uniform line prices and the exact-arm lower estimates from (19). Use $t_j>0$ only in boxes where the shifted expense can be covered at the lower height. A free reference at the **parent** is essential in the proof of (23). One cannot insert the two-line parent density from (14) in (25) without a further comparison. The remaining problem is to obtain enough aggregate credit under the actual incoming laws.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) proves the level-set accounting in (21), the conversion of savings in (22), the two-arm sum and the scalar shift in (25) in `WallStep.enlarged_level`, `WallStep.enlarged_savings`, `WallStep.enlarged_pair` and `WallStep.enlarged_transfer`. The stochastic comparisons, enlargement, coupling and integration are paper arguments.
+
+### A sharp finite price using adjacent heights
+
+**Paper.** For adjacent equal-width bands there is a backward pass that optimizes the use of (22) without having to guess the weights in (25). It is sharp for the inequalities specified here. No human has read this and there has been no independent AI review.
+
+At one fixed location take consecutive bands $I_1,\ldots,I_n$ of width $\delta$. Use the free parent density $f$ as in (25). Set $x_i=\int_{I_i}R(m)\,dm$, deliberately **without** the density factor. These numbers are nonnegative and nonincreasing. Let $c_i$ bound from below $f$ times a conditional surplus including the two uniform child prices. This may be signed, so use an upper mass bound for a negative surplus. For $i\ge2$ take
+$$
+ 0\le a_i\le\inf_{I_i} f h,\qquad b_i\ge\sup_{I_i} f B
+$$
+with $h,B$ from (25), choosing the same weights for both. One may for instance take both weights one. On the first band use $a_1=b_1=0$. Then a lower bound on total integrated surplus over the bands is
+$$
+       \sum_{i=1}^n c_i x_i+
+       \sum_{i=2}^n \big[(a_i+b_i)x_i-b_i x_{i-1}\big]_+ .       \tag{26}
+$$
+Indeed the extra credit above the uniform continuation is nonnegative in expectation at each pin. It is also at least the integral of $fhR-fB(R(\cdot-\delta)-R)$ over the band, by the same argument as for (25). The subtracted difference is nonnegative everywhere. Use the better of the two bounds after integration.
+
+Put $V_n=c_n$. For $i=n,\ldots,2$ form
+$$
+      V_{i-1}=c_{i-1}+\min\{0,\;r_i V_i,\;V_i+a_i\},
+      \qquad r_i=\frac{b_i}{a_i+b_i}
+$$
+using zero for $0/0$. The minimum of (26) with fixed $x_1$ is $x_1 V_1$. Indeed for $x_{i-1}>0$ the piecewise affine function of $x_i/x_{i-1}$ has just the two endpoints and a possible corner at $r_i$ to check. If $x_{i-1}=0$ all subsequent entries vanish. The optimal ratios describe the relaxation, without asserting that they are attained by any history. As with (3), a nonnegative result certifies the contribution over those bands, leaving any omitted tails to be checked.
+
+[The rational implementation](../sim/cart/gate/witness_price.py) returns both the value at $x_1=1$ and a minimizing sequence. For $c=(1,-1/2,-3/4)$, $a_2=a_3=1/4$ and $b_2=b_3=3/4$, it gives $3/16$ at $(1,1,3/4)$. Without the second sum the minimum is $-1/4$. This is an arithmetic illustration. The [unit test](../sim/cart/gate/test_witness_price.py) also checks feasibility, attainment and all ordered eighths in 81 three-band cases.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) proves the scalar and summed lower inequalities in `WallStep.shifted_kink` and `WallStep.shifted_fold`. The Lean indexing attaches a bonus to the preceding band and can use a final dummy band with zero bonus. The inequalities require the ordered integrals and the numerical band comparison as inputs.
