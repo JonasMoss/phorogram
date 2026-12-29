@@ -411,6 +411,8 @@ def verify(tmp, pool, quick, jobs):
     halves = tmp / "check-local-halves"
     tasks = {"dual": partial(run, halves, "dual", diagnostic=b"dual 3 in billionths")}
     if quick:
+        tasks["shared bridges"] = partial(run, PYTHON, "check-local-sharing.py", "--bridges",
+                                           diagnostic=b"Bridge union check in millionths: 113718")
         tasks["short-cut sample"] = partial(run, tmp / "check-local-rivals", "--third",
                                              diagnostic=b"Joint level 3 in trillionths 325695677")
         tasks["movable dip scores"] = partial(run, PYTHON, "check-local-arms.py", "--geometry",

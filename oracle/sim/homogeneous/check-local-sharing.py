@@ -747,7 +747,91 @@ def falling_mass():
     return total*10**9//S**2
 
 
+@lru_cache(None)
+def bridge_cdf(tau, u, v):
+    """Outward bounds on S times two-sided survival of a zero bridge."""
+    assert tau > 0 and min(u, v) >= 0
+    if not u or not v:
+        return 0, 0
+    w = u+v
+    # From |k|=m+1 the images are bounded by exp(-2 (|k|-1)^2 w^2/tau).
+    # Bound the series on each side by its first term plus an integral.
+    m = min(128, 1+isqrt(24*tau//(w*w)))
+
+    def term(x):
+        a = 2*x*x
+        return decay(a, tau) if a < 200*tau else (0, 1)
+
+    low = high = 0
+    for k in range(-m, m+1):
+        a, b = term(k*w)
+        c, d = term(k*w+u)
+        low += a-d
+        high += b-c
+    q = 4*m*w*w
+    tail = (4*term(m*w)[1]*(q+tau)+q-1)//q
+    return max(0, low-tail), min(S, high+tail)
+
+
+def bridge_rejection(variances, tube, vectors):
+    """Lower mass in the tube outside all terminal boxes. Integer radii
+    come in pairs (-,+), with variances in squared radius units."""
+    vectors = frozenset(tuple(w) for w in vectors)
+    assert len(tube) == 2*len(variances)
+    assert all(isinstance(b, int) and b > 0 for b in (*tube, *variances))
+    for w in vectors:
+        assert len(w) == len(tube)
+        assert all(isinstance(a, int) and 0 <= a <= b for a, b in zip(w, tube))
+
+    @lru_cache(None)
+    def visit(i, active):
+        if i == len(variances):
+            return 0 if active else S
+        tau = variances[i]
+        x = sorted({0, tube[2*i], *(w[0] for w in active)})
+        y = sorted({0, tube[2*i+1], *(w[1] for w in active)})
+        total = 0
+        for a, b in zip(x, x[1:]):
+            for c, d in zip(y, y[1:]):
+                mass = (bridge_cdf(tau, b, d)[0] + bridge_cdf(tau, a, c)[0]
+                        - bridge_cdf(tau, a, d)[1] - bridge_cdf(tau, b, c)[1])
+                if mass > 0:
+                    rest = frozenset(w[2:] for w in active if w[0] >= b and w[1] >= d)
+                    total += mass*visit(i+1, rest)
+        assert 0 <= total <= S*S
+        return total//S
+
+    return visit(0, vectors)
+
+
+def check_bridge_union():
+    # Cross-check with inclusion-exclusion on three overlapping boxes.
+    from itertools import combinations
+    tube = (4, 4, 4, 4)
+    boxes = [(1, 3, 3, 2), (2, 2, 2, 3), (3, 1, 4, 4)]
+    tau = (4, 4)
+    value = bridge_rejection(tau, tube, boxes)
+    low = high = 0
+    for n in range(4):
+        for subset in combinations(boxes, n):
+            a, b, c, d = map(min, zip(tube, *subset))
+            l, h = bridge_cdf(4, a, b)
+            p, q = bridge_cdf(4, c, d)
+            low += -h*q if n % 2 else l*p
+            high += -l*p if n % 2 else h*q
+    assert 0 < low < high <= S*S
+    assert value*S <= high and high-value*S < S*S//10000
+    assert value == bridge_rejection(tau, tube, iter(boxes + [boxes[0]]))
+    assert bridge_rejection(tau, tube, [tube]) == 0
+    assert bridge_rejection(tau, tube, []) > value
+    print('Bridge union check in millionths:', value*10**6//S)
+
+
 if __name__ == '__main__':
+    import sys
+    check_bridge_union()
+    if sys.argv[1:] == ['--bridges']:
+        sys.exit(0)
     geometry()
     second_triple()
     side = derivative()

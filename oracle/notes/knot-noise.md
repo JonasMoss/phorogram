@@ -7712,6 +7712,129 @@ compact projection. Testing them on a countable dense set suffices
 by continuity in $x$. This proof has had no independent AI review.
 No human has read this.
 
+#### Integrating shared bridge tests on a graph
+
+**Proposition (Paper).** In the continuous radius-six test at
+$d=1.9$ and zero price, the following finite calculation lower
+bounds the probability of [crossing three through eight on one path](#crossing-several-levels-with-one-dip).
+It integrates the union over all chains in a cut graph, including
+chains using the same bridge at different thresholds. The result
+is a reduction. The size and numerical yield of this calculation
+on the full window remain open. It has had no independent AI
+review. No human has read this.
+
+**Expose the mesh heights.** Use a fixed mesh in floor units
+including the ends of the window. Anchor the noise at the left
+end. Use a unit lattice with all its cuts at mesh points whose
+loss satisfies $V\le3/4$, choosing among such lattices using the
+exposed heights. Give zero credit if none passes. Rigidity then
+gives $V(Q_3)\le3/4$. It remains to exclude **all** lists with
+$V\le2$ passing both tests.
+
+On mesh interval $J_i$ of length $h_i$ write the data as
+$y_i+R_i$, where $y_i$ is the linear interpolant of the noise
+plus the quadratic signal. The residuals are independent standard
+Brownian bridges of the indicated durations, conditionally on the
+mesh heights. Put
+$$
+ Z_i^-=\sup_{J_i}(-R_i),\qquad Z_i^+=\sup_{J_i}R_i .
+$$
+Choose positive tube radii $b_i^-,b_i^+$ from the exposed data.
+Work only on $Z\le b$, with inequalities coordinatewise. Use the
+tubes as height enclosures in the [graph of shared cuts](#refining-only-triples-with-a-continuation).
+Keep a superset of qualifying chains. Use additive lower costs for
+$V$, with every bin charged once. Any preliminary score pruning
+must be valid throughout the tubes. No bridge extremes have yet
+been observed.
+
+**A necessary box for each link.** For a link $e$ let $a,b'$ be
+the outside cuts of its triple. Take any $J_i$ contained in
+$[a+1,b'-1]$ for every allowed position of the cuts. At each
+$x\in J_i$ the split is legal. Write $D(x)$ for the right hand
+side of (B) and $L(x)$ for its chord. A passing triple requires
+$$
+ \pm R_i(x)\le D(x)\pm(L(x)-y_i(x)).
+$$
+For each sign take a nonnegative upper bound on the right side
+over the entire interval and the old cut and height enclosures.
+Intersect these bounds on $Z_i^\pm$ with the tube radii, using
+the radii alone on untested intervals. This gives a vector $w_e$.
+The bound is uniform even when another triple uses the inside
+of $J_i$ for an old cut. Using an interval only for a single
+trial point would not justify bounding its supremum this way.
+
+**Unite the chains.** At each vertex carry pairs $(c,w)$ of
+accumulated lower cost and allowable radii. Start with the initial
+cost and tube $b$. On extension by link $e$ add its cost and
+replace $w$ by $\min(w,w_e)$. Discard costs strictly above two.
+With the same available continuations, a pair of lower or equal
+cost and larger or equal radii covers the other pair. Keep only
+undominated pairs. For a cheaper computation one can replace any
+group at that vertex by its minimum cost and coordinatewise
+maximum radii. Both rules follow by induction since addition and
+minimum preserve the indicated orders.
+
+Let $\mathcal W$ be the resulting terminal vectors. On the tube
+a cheap qualifying list implies $Z\le w$ for some $w\in\mathcal W$.
+Thus the conditional probability of the desired intersection is
+at least
+$$
+ \Pr\left(Z\le b,\quad Z\not\le w\ \text{for all } w\in\mathcal W
+     \mid\text{mesh heights}\right).
+$$
+In particular there is no multiplication of rejection probabilities
+for different chains.
+
+**Nonnegative sum.** On interval $i$ the joint distribution
+function of the two extrema at $u,v>0$ is
+$$
+ G_i(u,v)=\sum_{k\in\mathbb Z}
+ \left(e^{-2 k^2(u+v)^2/h_i}-e^{-2(k(u+v)+u)^2/h_i}\right).
+$$
+This is the reflected heat kernel in $(-u,v)$ at zero divided
+by the free density. Use zero when either radius is zero.
+Split the rectangle from zero to $(b_i^-,b_i^+)$ at the two
+coordinates of all remaining vectors. For each small rectangle
+take the double difference of $G_i$, keeping the two extrema
+together. Keep only vectors covering its upper corner, then
+recurse on the next interval. Boundary ties have zero mass.
+Multiply by the rectangle mass and sum. After the last interval
+return one for an empty collection of vectors and zero otherwise.
+If the collection empties early, use the product of the remaining
+tube probabilities. This is exactly the displayed probability
+by conditional independence across mesh intervals.
+
+A lower sum may use nonnegative lower bounds on each whole
+rectangle mass, obtained by rounding the four terms outwards
+before subtraction. For a box of mesh heights use a common passing
+lattice, common tubes and uniform link bounds. The bridge law is
+unchanged throughout the box. Multiply by a lower bound on the
+box probability and sum over disjoint boxes.
+
+**Reference calculation.** The [integer implementation](../sim/homogeneous/check-local-sharing.py)
+takes terminal vectors and tube radii in integer units with bridge
+variances in squared units. For $A=2(u+v)^2/h_i$ sum the images
+through $|k|=m$, where $m=\min(128,1+\lfloor\sqrt{48/A}\rfloor)$.
+The absolute tail is at most
+$$
+ 4 e^{-Am^2}\left(1+\frac{1}{2Am}\right).
+$$
+Indeed each image is at most $e^{-A(|k|-1)^2}$ on the tail.
+Use the first term plus the integral, bounding $x^2$ below by
+$m^2+2m(x-m)$ for $x\ge m$. Enclose $e^{-x}$ between
+$(1-x/2^{22})^{2^{22}}$ and $(1+x/2^{22})^{-2^{22}}$ for
+$0\le x<200$, rounding outwards at each step in units of $10^{-60}$.
+For $x\ge200$ use zero and one such unit.
+
+Run with `--bridges` for a **Computer-assisted** check on two
+bridges of variance parameter four. In the tube $(4,4,4,4)$ exclude
+the three boxes with upper corners $(1,3,3,2),(2,2,2,3),(3,1,4,4)$.
+The remaining probability is at least $0.113718$. The program
+also compares with inclusion-exclusion and tests duplicate and
+empty collections. This example tests only the integration step.
+It contributes no mass to the count. The code has had no independent
+AI review. No human has read this.
+
 ### Overlapping triples in narrow strips
 
 **Proposition (Computer-assisted).** At $d=1.9$ use the radius-six
@@ -9201,7 +9324,9 @@ python3 oracle/verify_gap.py full
 * **Quick** is the default. It checks the entries, builds the local
   binaries and runs the score and geometry checks including the
   movable dip at level eight and direct enumeration of the weighted
-  lattice sums on a small array.
+  lattice sums on a small array. It checks the
+  [shared bridge sum](#integrating-shared-bridge-tests-on-a-graph)
+  on three overlapping boxes.
   It also checks the three-phase mixture and the upper bounds for
   [tilted dips](#letting-the-path-choose-a-slope).
   It checks the first central row and the first three neighbour charges on the
@@ -9314,9 +9439,10 @@ For a deterministic calculation, try a unit lattice with $V\le3/4$
 and use the [adaptive graph](#refining-only-triples-with-a-continuation)
 to keep only chains with $V\le2$. For each surviving pair of
 adjacent triples retain the same three cut cells at their join.
-Test the [chord inequality (B)](#where-the-two-bin-test-can-still-win)
-on the common open intervals of each cut box. Integrate each
-path cell once, requiring failure of every surviving chain.
+Use the [shared bridge calculation](#integrating-shared-bridge-tests-on-a-graph)
+to test the chord inequality on whole intervals. Measure how
+many different radius vectors remain at each vertex and the
+probability lost when combining them.
 The [two observations](#crossings-outside-all-the-tilted-walls)
 give a way to verify that a cell falls outside the tilted walls,
 though the sufficient probability above needs no such restriction.
