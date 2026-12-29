@@ -309,7 +309,7 @@ theorem window {c M : ℝ} (hc : 0 < c) :
 def moves (L R : Fin (j+1) → ℝ) (X : Sample n) :=
   ∑ i : Fin j, benefit (R i.castSucc) (step n) (gamma L R i) (jump L R i) X
 
-/-- The only remaining comparison concerns realising the moved trial
+/-- Comparison for realising the moved trial
 with observed cuts, in expectation and at the same count. -/
 def Snap : Prop :=
   ∀ᶠ m : ℕ in atTop, let n := m+1

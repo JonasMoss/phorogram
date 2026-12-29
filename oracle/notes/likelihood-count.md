@@ -27,7 +27,7 @@ attains forward KL hindsight over all feasible counts
 Its penalty [exceeds perfect optimism to first order](#rmg-and-perfect-optimism)
 at the critical count (Paper, unrefereed).
 A [smaller price with a linear pilot](#a-pilot-correction-with-a-smaller-rmg-penalty)
-matches mean optimism in relative error (**Paper**, unrefereed) and
+matches mean optimism in relative error (**Lean**) and
 [attains hindsight](#trading-cuts-for-a-long-gap) (**Lean**). Its [finite-sample comparison](#a-finite-sample-comparison-in-lean)
 is proved in Lean. The [pilot alone attains hindsight](#a-lower-bound-for-hindsight)
 with an end-to-end Lean proof.
@@ -1968,14 +1968,11 @@ The uncapped exclusion adds only the same failure cost.
 cannot match perfect optimism on a range straddling $u_0 d$.
 The [preceding comparison](#rmg-and-perfect-optimism) forces it
 to vanish below the transition and stay bounded away from zero
-above it. Here is a
-sample-dependent modification. It matches the perfect correction
-**in expectation, in relative error**. A
-separate calibration below gives ratio convergence of the penalty
-itself when independent reference samples are available. These are
-unrefereed arguments. No human has read them.
+above it. This obstruction is unrefereed. No human has read it.
 
-Keep the same linear density, observation cuts, width $1/n$ and
+**Lean.** A sample-dependent correction matches perfect optimism
+**in expectation, in relative error**. Take iid observations with
+$f(x)=1/2+x$ on $[0,1]$, observation cuts, width $1/n$ and
 exact fits. Fit a line by setting
 $$
  \hat s=[12(\bar X-1/2)]_{-3/2}^{3/2},\qquad
@@ -1993,17 +1990,21 @@ Only for expectations at unavailable indices set $\widehat C_k=0$.
 [Reference scorer](../sim/linear_time/fit.py) function
 <code>rmg_cic_scores</code> uses the left allocation at observations.
 
-For any fixed $0<c<M<\infty$,
+For any fixed $0<c<M<\infty$ and $d=(n/(\frac23\log n))^{1/3}$,
+$C_n(k)>0$ eventually throughout the window and
 $$
  \sup_{cd\le k\le Md}
  \left|\frac{E\widehat C_k}{C_n(k)}-1\right|\to0 .
 $$
-The [attainment theorem](#trading-cuts-for-a-long-gap) below
-covers the selected count in **Lean**. The paper argument here
-also derives attainment from the sharp all-count oracle. The small RMG term
-is optional for both limits. Its contribution near the critical
-count is of order $k$. No optimality of this particular weight is
-asserted.
+The [formal theorem](../lean/HistogramAIC/LikelihoodSnap.lean)
+<code>OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.perfect_equivalence</code>
+uses $n=m+1$ and $k=j+1$. It takes no comparison hypotheses.
+Build with <code>lake build HistogramAIC.LikelihoodSnap</code>.
+The expectation is taken before the absolute value. For a ratio
+guarantee on the random correction itself, see the separate
+[reference-sample argument](#a-ratio-guarantee-with-reference-samples).
+The [attainment theorem](#trading-cuts-for-a-long-gap) covers the
+selected count over the full list. No human has read this proof.
 
 #### A lower bound on perfect optimism
 
@@ -2100,14 +2101,31 @@ eventually, so the move windows are disjoint. Since
 $\sqrt{nu/2}=n^{1/3}/16$, the gain before snapping is at least
 $n^{1/3}/(3\cdot16\cdot1024)$ in expectation.
 
-**Paper.** Snap each chosen cut to the observation immediately to
-its left. This step is unrefereed. No human has read it.
-On the spacing event the shift is $O(L/n)$, preserving the assigned
-counts and feasibility, with Poisson integral cost $O(khL)$ in
-total. Refitting the heights can only improve the score and restores
-unit integral. The exceptional probability $O(n^{-10})$ costs
-$O(nL)$ per exception. Adding the forward loss lower bound to the
-expected gain proves the optimism bound.
+**Lean.** The [snapping proof](../lean/HistogramAIC/LikelihoodSnap.lean)
+uses any observation in $(z-v,z]$ for the chosen position $z$,
+where $H=2+\log n$ and $v=8H/n$. Shifting a cut left assigns
+crossed observations to the higher bin. The log likelihood can
+only increase, and the Poisson integral costs at most $nvJ$ at
+a jump $J$. These jumps sum to at most one. Since $v\le u$
+eventually and each original width is at least $6u$, the snapped
+widths are at least $2u\ge1/n$. Each internal right endpoint
+occupies its bin. An observation in $(1-v,1]$ occupies the last.
+Refitting heights can only improve the Poisson score.
+
+Require a hit for each of the three possible positions of every
+cut and for the endpoint 1. Each window has mass at least $v/2$,
+so the probability that any window is empty is at most
+$4n\exp(-nv/2)\le4/n^3$. On failure, including infeasibility,
+the crude score difference is at most $10n^2 H$. Thus
+<code>Mean.Grid.expected_cost</code> bounds the expected cost by
+$8H+40H/n\le48H$. Eventually this is below half the guaranteed
+gain. The resulting <code>Mean.Grid.snap</code> and
+<code>Mean.Grid.comparison</code> give
+$$
+ G_n(k)\ge E\sum_t V_t-nB_k-\delta n^{1/3}
+ \ge \delta n^{1/3}-nB_k,\qquad
+ \delta=1/(3\cdot16\cdot2048).
+$$
 
 #### Pilot error and selection
 
@@ -2142,18 +2160,11 @@ at $A=1$, take the left endpoints of successive isolated gaps
 until there are enough cuts. Their spacing and the margins ensure
 valid width, and the last bin contains an observation.
 
-**Lean, conditional.** [Uniform equivalence](../lean/HistogramAIC/LikelihoodMean.lean)
-requires just the comparison <code>Mean.MovingGain</code>.
-Fix $0<c<M$ and $cd\le k\le Md$, where $d=(n/(\frac23\log n))^{1/3}$.
-Write $G_n(k)=E[\ell(\hat f_k)-\ell(f)]$. Assume that for some
-$\delta>0$ and $K\ge0$, eventually for every such $k$ there is a
-common benchmark $b_{n,k}$ satisfying
-$$
- b_{n,k}\le KHk,\qquad b_{n,k}\le R_n(k),\qquad
- G_n(k)\ge\delta n^{1/3}-b_{n,k}.
-$$
-Use $b_{n,k}=nB_k$ from the [population comparison](#a-lower-bound-on-perfect-optimism).
-The bound $b_{n,k}\le (2/c^3)Hk$ follows from $k\ge cd$.
+**Lean.** The [uniform transfer](../lean/HistogramAIC/LikelihoodMean.lean)
+uses <code>Mean.MovingGain</code>, proved by
+<code>Mean.moving_of_grid</code> from the preceding grid comparison.
+The common benchmark $nB_k$ is at most $KHk$ with $K=2/c^3$
+since $k\ge cd$.
 The exact identity $C_n(k)=G_n(k)+R_n(k)$ gives both
 $C_n(k)\ge\delta n^{1/3}$ and $R_n(k)\le C_n(k)+KHk$.
 Taking $\epsilon=1/H$ above gives
@@ -2162,23 +2173,7 @@ $$
 $$
 Since $k+H^2=o(n^{1/3})$ uniformly, <code>Mean.equivalence</code>
 gives $E\widehat C_k/C_n(k)\to1$ uniformly on the window. This
-route avoids a scan bound on $D_k$. Build with
-<code>lake build HistogramAIC.LikelihoodMean</code>.
-The [movement proof](../lean/HistogramAIC/LikelihoodMove.lean)
-<code>Mean.moving_of_grid</code> reduces the hypothesis to
-<code>Mean.GridComparison</code>. It suffices to exhibit the bias
-benchmark above and grid windows as in <code>Mean.grid_gain</code>
-with $\sum_t\gamma_t\ge\alpha>0$ and $\sqrt{nu/2}\ge\eta n^{1/3}$,
-and prove
-$$
- G_n(k)\ge E\sum_t V_t-b_{n,k}-\alpha\eta n^{1/3}/2048 .
-$$
-The [bias proof](../lean/HistogramAIC/LikelihoodBias.lean) reduces
-this to <code>Mean.Grid.Snap</code> with $\alpha=1/3$ and $\eta=1/16$.
-For any grid with minimum width $6u$, bound the expected loss
-from realising the moved score with valid observation cuts by
-$n^{1/3}/(3\cdot16\cdot2048)$. Build the reduction with
-<code>lake build HistogramAIC.LikelihoodBias</code>.
+route avoids a scan bound on $D_k$.
 
 **Paper.** The following stronger event bounds also control the
 realised error. This argument is unrefereed. No human has read it.
@@ -2444,7 +2439,7 @@ $$
 The [attainment theorem](../lean/HistogramAIC/LikelihoodExchange.lean)
 <code>OracleCount.HistogramAIC.LikelihoodPilot.Search.reduced_pilot_attains</code>
 takes no further hypotheses. It concerns the risk ratio only.
-Matching mean optimism uses the separate paper estimates above.
+The [mean optimism theorem](#a-pilot-correction-with-a-smaller-rmg-penalty) uses the grid comparison above.
 No human has read this proof.
 
 Fix $M>0$. With probability $1-O_M(1/n)$ the selected likelihood

@@ -232,7 +232,7 @@ theorem grid_gain {j : ℕ} (t γ J : Fin j → ℝ) {u : ℝ} (hu : 0 < u)
 
 open Filter
 
-/-- The unresolved grid comparison separates the bias and the cost of
+/-- The grid comparison separates the bias and the cost of
 realising the simultaneous cut moves from the random count gain. -/
 def GridComparison (c M : ℝ) : Prop :=
   ∃ α η K : ℝ, 0 < α ∧ 0 < η ∧ 0 ≤ K ∧

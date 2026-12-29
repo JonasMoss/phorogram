@@ -66,7 +66,7 @@ at the critical count (Paper, unrefereed).
 The [clipped linear pilot alone](likelihood-count.md#a-lower-bound-for-hindsight)
 attains forward KL hindsight in Lean.
 A [pilot correction with reduced RMG weight](likelihood-count.md#a-pilot-correction-with-a-smaller-rmg-penalty)
-matches perfect optimism in expectation near that count (**Paper**, unrefereed)
+matches perfect optimism in expectation near that count (**Lean**)
 and [attains hindsight](likelihood-count.md#trading-cuts-for-a-long-gap) (**Lean**).
 
 *No human has read this. AI agents refereed sections 6, 7 and 8 and the sparse
@@ -2726,10 +2726,8 @@ also cover oscillating widths.
 * **Likelihood with observation cuts.** Both [pilot-only attainment](likelihood-count.md#a-lower-bound-for-hindsight)
   and [attainment with reduced RMG](likelihood-count.md#trading-cuts-for-a-long-gap)
   are in **Lean**. The [mean optimism comparison](likelihood-count.md#a-pilot-correction-with-a-smaller-rmg-penalty)
-  is **Paper**, unrefereed. The [Lean transfer](likelihood-count.md#pilot-error-and-selection)
-  is conditional on <code>Mean.Grid.Snap</code>. The population bias
-  comparison and expected gain from moving cuts are in Lean. Bound
-  the cost of snapping to observations.
+  is also in **Lean**. This calibration concerns the mean at
+  deterministic counts in the critical window.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
