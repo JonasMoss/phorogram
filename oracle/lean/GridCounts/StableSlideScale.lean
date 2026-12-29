@@ -14,16 +14,19 @@ open Real Filter
 open scoped Topology
 namespace OracleCount.GridCone
 
-private theorem slide_depth :
-    ∀ᶠ d : ℕ in atTop, 1024*(100*(((9*d:ℕ):ℝ)+1))^2 ≤ (2:ℝ)^d := by
+private theorem slide_depth (c : ℕ) :
+    ∀ᶠ d : ℕ in atTop, 1024*(100*(((c*d:ℕ):ℝ)+1))^2 ≤ (2:ℝ)^d := by
+  let C : ℝ := 100*(c+1)
+  have hC : 0 < C := by unfold C; positivity
   filter_upwards [eventually_ge_atTop (1:ℕ),
     (tendsto_pow_const_div_const_pow_of_one_lt 2 (by norm_num : (1:ℝ) < 2)).eventually
-      (ge_mem_nhds (by norm_num : (0:ℝ) < 1/(1024*1000^2)))] with d hd h
+      (ge_mem_nhds (by positivity : (0:ℝ) < 1/(1024*C^2)))] with d hd h
   have hd' : 1 ≤ (d:ℝ) := by exact_mod_cast hd
-  have h₁ : (d:ℝ)^2 ≤ 1/(1024*1000^2)*2^d := (div_le_iff₀ (by positivity)).mp h
+  have h₁ : (d:ℝ)^2 ≤ 1/(1024*C^2)*2^d := (div_le_iff₀ (by positivity)).mp h
   push_cast
-  have h₂ := pow_le_pow_left₀ (by positivity : 0 ≤ 100*(9*(d:ℝ)+1))
-    (show 100*(9*(d:ℝ)+1) ≤ 1000*d by linarith only [hd']) 2
+  have h₂ := pow_le_pow_left₀ (by positivity : 0 ≤ 100*(c*(d:ℝ)+1))
+    (show 100*(c*(d:ℝ)+1) ≤ C*d by unfold C; linarith only [hd']) 2
+  field_simp at h₁
   linarith only [h₁,h₂]
 
 private theorem slide_round {u X Z : ℝ} (hu : 0 < u) (hX : 0 < X)
@@ -38,32 +41,31 @@ private theorem slide_round {u X Z : ℝ} (hu : 0 < u) (hX : 0 < X)
   rw [add_mul,div_mul_cancel₀ _ (by positivity)] at h
   linarith only [h,hz]
 
+/-- The shift count and the oscillation depth have independent exponents
+`j` and `c`. At any positive step exponent `f`, the number of steps
+per cell eventually exceeds the quadratic depth requirement. -/
 public theorem slide_scale_general {G : ℝ} (hG : 0 < G)
-    {a j e f : ℕ} (ha : 0 < a) (hf : 0 < f) (hj : j ≤ 9*f) (he : 16*a = f+j+e) :
+    {a j e f : ℕ} (ha : 0 < a) (hf : 0 < f) (c : ℕ) (he : 16*a = f+j+e) :
     ∀ᶠ d : ℕ in atTop, ∀ᶠ u in 𝓝[>] (0:ℝ),
       let t := (1/u)^((1:ℝ)/5)
       let D := (2:ℝ)^(8*a*d)/t^2
       let γ := G/t^6
       let n : ℕ := 2^(j*d)
-      let J := j*d
+      let J := c*d
       ∃ m : ℕ,
         let g := (m:ℝ)*u
         let h := n*g
         let L := 2^(f*d)*h
         0 < g ∧ 1024*(100*((J:ℝ)+1))^2*h ≤ L ∧ 8*h ≤ D ∧ 32*γ < D^2*g ∧
           L*2^(2*J) ≤ 1 ∧ 1/(2^(e*d)*t^2) ≤ L ∧ L ≤ (64*G+2)/(2^(e*d)*t^2) := by
-  have htop : Tendsto (fun d : ℕ => f*d) atTop atTop :=
-    tendsto_atTop_mono (fun d => show id d ≤ f*d from Nat.le_mul_of_pos_left _ hf) tendsto_id
-  filter_upwards [htop.eventually slide_depth,
+  filter_upwards [slide_depth c,
     (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1:ℝ) < 2)).eventually_ge_atTop
       (8*(64*G+2))] with d hd hG'
-  have hdepth : 1024*(100*(((j*d:ℕ):ℝ)+1))^2 ≤ (2:ℝ)^(f*d) := by
-    refine le_trans ?_ hd
-    rw [← Nat.mul_assoc]
-    gcongr
+  have hdepth : 1024*(100*(((c*d:ℕ):ℝ)+1))^2 ≤ (2:ℝ)^(f*d) :=
+    hd.trans (pow_le_pow_right₀ (by norm_num) (Nat.le_mul_of_pos_left _ hf))
   filter_upwards [self_mem_nhdsWithin,stable_large_scale.eventually_ge_atTop 1,
     stable_large_scale.eventually_ge_atTop (2^(16*a*d)),
-    stable_large_scale.eventually_ge_atTop ((64*G+2)*2^(2*(j*d)))] with u hu ht ht' ht''
+    stable_large_scale.eventually_ge_atTop ((64*G+2)*2^(2*(c*d)))] with u hu ht ht' ht''
   change 0 < u at hu
   intro t D γ n J
   have ht₀ : 0 < t := zero_lt_one.trans_le ht
@@ -123,6 +125,6 @@ public theorem slide_scale {G : ℝ} (hG : 0 < G) :
         0 < g ∧ 1024*(100*((J:ℝ)+1))^2*h ≤ L ∧ 8*h ≤ D ∧ 32*γ < D^2*g ∧
           L*2^(2*J) ≤ 1 ∧ 1/(2^(6*d)*t^2) ≤ L ∧ L ≤ (64*G+2)/(2^(6*d)*t^2) :=
   by simpa only [Nat.mul_one,one_mul] using
-    (slide_scale_general (a:=1) (f:=1) (j:=9) (e:=6) hG (by decide) (by decide) (by decide) (by decide))
+    (slide_scale_general (a:=1) (f:=1) (j:=9) (e:=6) hG (by decide) (by decide) 9 (by decide))
 
 end OracleCount.GridCone

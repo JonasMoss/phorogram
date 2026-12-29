@@ -19,7 +19,7 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 theorem fine_slides {R G q : ℝ} (hR : 1 ≤ R) (hG : 0 < G) (hq : 0 < q) :
-    GroupSlides R G q 16 144 152 (fun _ => 1) := by
+    GroupSlides R G q 2 172 173 (fun _ => 1) := by
   obtain ⟨K,hK,h₁⟩ := stable_fine_shift_many hR hq
   refine ⟨2*K,by positivity,?_⟩
   filter_upwards [fine_scale hG,eventually_ge_atTop (2:ℕ)] with d hd hd'
@@ -29,7 +29,7 @@ theorem fine_slides {R G q : ℝ} (hR : 1 ≤ R) (hG : 0 < G) (hq : 0 < q) :
   have ht : 0 < t := by unfold t; positivity
   let γ := G/t^6
   have hγ : 0 ≤ γ := by unfold γ; positivity
-  let n : ℕ := 2^(96*d)
+  let n : ℕ := 2^(82*d)
   obtain ⟨m,hg,hsmall,hb,hgap,hJ,hl,hr,hb',hspan,hshort⟩ := hs
   let g := (m:ℝ)*u
   let h := n*g
@@ -39,15 +39,15 @@ theorem fine_slides {R G q : ℝ} (hR : 1 ≤ R) (hG : 0 < G) (hq : 0 < q) :
   intro L
   have hD : L ≤ D := hshort.trans
     (div_le_div_of_nonneg_right (one_le_pow₀ (by norm_num)) (sq_nonneg _))
-  have hN : 3 ≤ (2:ℕ)^(16*d) :=
+  have hN : 3 ≤ (2:ℕ)^(2*d) :=
     le_trans (by decide : 3 ≤ 2^2) (Nat.pow_le_pow_right (by decide) (by omega))
-  have hL : L = ((2^(16*d):ℕ):ℝ)*h := by push_cast; rfl
+  have hL : L = ((2^(2*d):ℕ):ℝ)*h := by push_cast; rfl
   refine ⟨hl,hr,hD,hb',by rw [Nat.cast_one,one_mul]; exact hspan,hshort,?_⟩
   intro _ k hk h₀ hk' I v hv
-  have hf : ((2^(16*d-2):ℕ):ℝ)*h = L/4 := by
+  have hf : ((2^(2*d-2):ℕ):ℝ)*h = L/4 := by
     unfold L
     push_cast
-    rw [show (2:ℝ)^(16*d) = 2^(16*d-2)*2^2 by rw [←pow_add,Nat.sub_add_cancel (by omega)]]
+    rw [show (2:ℝ)^(2*d) = 2^(2*d-2)*2^2 by rw [←pow_add,Nat.sub_add_cancel (by omega)]]
     ring
   obtain ⟨E,hE,he⟩ := hc k hk h₀ hk' hg hγ hn (m:=m) rfl (h:=h) rfl hN hL
     hf.le hsmall hb hD hgap hJ I v hv
@@ -56,21 +56,21 @@ theorem fine_slides {R G q : ℝ} (hR : 1 ≤ R) (hG : 0 < G) (hq : 0 < q) :
   obtain ⟨U,hU,hv'⟩ := he w hw hx
   rw [hf] at hU
   refine ⟨U,hU,hv'.trans ?_⟩
-  rw [show (n:ℝ) = 2^(96*d) by unfold n; push_cast; rfl]
+  rw [show (n:ℝ) = 2^(82*d) by unfold n; push_cast; rfl]
   push_cast
-  have hrt : 1/(2^(72*d)*t) ≤ √L := by
+  have hrt : 1/(2^(86*d)*t) ≤ √L := by
     apply Real.le_sqrt_of_sq_le
-    rw [div_pow,one_pow,mul_pow,← pow_mul,show 72*d*2 = 144*d by omega]
+    rw [div_pow,one_pow,mul_pow,← pow_mul,show 86*d*2 = 172*d by omega]
     exact hl
-  have hrate : K*(I.card+1)*2^(16*d)/(2^(168*d)*√L) ≤ K*(I.card+1)*t/2^(80*d) := by
+  have hrate : K*(I.card+1)*2^(2*d)/(2^(168*d)*√L) ≤ K*(I.card+1)*t/2^(80*d) := by
     calc
-      _ ≤ K*(I.card+1)*2^(16*d)/(2^(168*d)*(1/(2^(72*d)*t))) := by gcongr
+      _ ≤ K*(I.card+1)*2^(2*d)/(2^(168*d)*(1/(2^(86*d)*t))) := by gcongr
       _ = _ := by
-        rw [show 168*d = 16*d+80*d+72*d by omega,pow_add,pow_add]
+        rw [show 168*d = 2*d+80*d+86*d by omega,pow_add,pow_add]
         field_simp
   refine (add_le_add le_rfl hrate).trans_eq ?_
-  change K*(I.card+1)*2^(16*d)*t/2^(96*d) + _ = _
-  rw [show 96*d = 16*d+80*d by omega,pow_add]
+  change K*(I.card+1)*2^(2*d)*t/2^(82*d) + _ = _
+  rw [show 82*d = 2*d+80*d by omega,pow_add]
   field_simp
   ring
 

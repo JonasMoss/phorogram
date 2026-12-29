@@ -23,7 +23,7 @@ theorem fine_allowance {K g : ℝ} (hg : 0 < g) :
       2*δ ≤ g ∧ 2*δ ≤ 1 ∧
       (∀ M : ℕ, 0 < M → M ≤ slideSpan (17*d) → 2*δ ≤ 1/2^(80*d)/M) ∧
       ∀ {u t L : ℝ} {j : ℕ}, 0 < t → u*t^5 = 1 → 1 ≤ L → (j:ℝ) ≤ K*t →
-        (j:ℝ)*(1/(2^(152*d)*t^2))^3 ≤ δ*L*u := by
+        (j:ℝ)*(1/(2^(173*d)*t^2))^3 ≤ δ*L*u := by
   have hpow := tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1:ℝ) < 2)
   filter_upwards [fine_length,hpow.eventually_ge_atTop (2/g),hpow.eventually_ge_atTop K,
     eventually_ge_atTop (1:ℕ)] with d hl h₁ h₂ hd
@@ -48,7 +48,7 @@ theorem fine_allowance {K g : ℝ} (hg : 0 < g) :
     exact pow_le_pow_right₀ (by norm_num) (by omega)
   intro u t L j ht hut hL hj
   rw [show u = 1/t^5 from (eq_div_iff (by positivity)).mpr hut]
-  have he : K*2^(200*d) ≤ ((2:ℝ)^(152*d))^3 := by
+  have he : K*2^(200*d) ≤ ((2:ℝ)^(173*d))^3 := by
     refine (mul_le_mul_of_nonneg_right h₂ (by positivity)).trans ?_
     rw [← pow_mul,← pow_add]
     exact pow_le_pow_right₀ (by norm_num) (by omega)
@@ -68,8 +68,8 @@ theorem stable_fine_prune {R A s ε q : ℝ} (hR : 1 ≤ R) (hA : 0 < A) (hs : 0
         let S := latticeSites 0 u
         let D := (2:ℝ)^(8*(17*d))/t^2
         let F := (2:ℝ)^(8*(16*d))/t^2
-        let b := 1/((2:ℝ)^(152*d)*t^2)
-        let ρ := (64*(2+4*A^2/s)+2)/((2:ℝ)^(144*d)*t^2)
+        let b := 1/((2:ℝ)^(173*d)*t^2)
+        let ρ := (64*(2+4*A^2/s)+2)/((2:ℝ)^(172*d)*t^2)
         let δ := 1/(2:ℝ)^(200*d)
         ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ w ∉ E,
           ∀ ⦃z : ℕ → ℝ⦄ ⦃n : ℕ⦄, turnNear S 0 (u*k) (δ*L*u) (linePath w) z n →

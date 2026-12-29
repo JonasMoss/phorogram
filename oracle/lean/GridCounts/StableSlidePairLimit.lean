@@ -40,7 +40,7 @@ theorem stable_pair_limit {R G q : ℝ} (hR : 1 ≤ R) (hG : 0 < G) (hq : 0 < q)
   obtain ⟨K,hK,h₁⟩ := stable_pair_shift_many hR hq
   refine ⟨2*K,by positivity,?_⟩
   filter_upwards [slide_scale_general (a:=2) (f:=10) (j:=21) (e:=1) hG (by decide) (by decide)
-    (by decide) (by decide),eventually_ge_atTop (2:ℕ),
+    21 (by decide),eventually_ge_atTop (2:ℕ),
     (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1:ℝ) < 2)).eventually_ge_atTop
       (64*G+2)] with d hd hd' hG'
   filter_upwards [hd,h₁,self_mem_nhdsWithin] with u hs hc hu

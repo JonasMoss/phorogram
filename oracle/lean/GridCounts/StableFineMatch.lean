@@ -27,8 +27,8 @@ theorem stable_high_match {R A s ε q : ℝ} (hR : 1 ≤ R) (hA : 0 < A) (hs : 0
         let S := latticeSites 0 u
         let D := (2:ℝ)^(8*(17*d))/t^2
         let F := (2:ℝ)^(8*(16*d))/t^2
-        let b := 1/((2:ℝ)^(152*d)*t^2)
-        let ρ := (64*(2+4*A^2/s)+2)/((2:ℝ)^(144*d)*t^2)
+        let b := 1/((2:ℝ)^(173*d)*t^2)
+        let ρ := (64*(2+4*A^2/s)+2)/((2:ℝ)^(172*d)*t^2)
         ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ w ∉ E, ∀ M : ℕ,
           0 < M → M ≤ slideSpan (17*d) →
           ∀ ⦃x y : ℕ → ℝ⦄ ⦃j m : ℕ⦄ ⦃U : Set ℝ⦄, Route S 0 (u*k) x j →
@@ -44,7 +44,7 @@ theorem stable_high_match {R A s ε q : ℝ} (hR : 1 ≤ R) (hA : 0 < A) (hs : 0
     linarith only [show 0 < 4*A^2/s by positivity]
   have hC' := zero_lt_one.trans_le hC
   obtain ⟨K,hK,h₁⟩ := stable_rim_rate hR (half_pos hq)
-  have h₂ := group_match_of_slides hR hs (half_pos hε) (half_pos hq) (by decide : 80 ≤ 152)
+  have h₂ := group_match_of_slides hR hs (half_pos hε) (half_pos hq) (by decide : 80 ≤ 173)
     (fine_slides (G:=2+4*A^2/s) hR (by positivity) (by positivity))
   filter_upwards [fine_margin hC' hK (half_pos hε),h₂] with d h h₂
   obtain ⟨hh,hcnt⟩ := h
