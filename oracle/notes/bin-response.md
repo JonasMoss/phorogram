@@ -15,8 +15,8 @@ covers §§1–6. Sections 7 and 8 have separate checks below.
 inside the remaining interval by measuring the jumps across cuts.
 [Section 9](#9-a-continuous-test-across-the-cuts) improves the interior
 bounds by using both measurements together. The
-[split test](#using-the-score-of-a-split) then gives $R>0.6512$
-from width $1.9$ and $R(1.9,0)>0.6513$.
+[split test](#using-the-score-of-a-split) then gives $R>0.6516$
+from width $1.9$ and $R(1.9,0)>0.6517$.
 [Section 5](#5-a-bound-on-the-number-of-bins) bounds the bin count
 needed for low risk at any fixed tuning. The [odd derivative test](#a-count-bound-using-three-odd-derivatives)
 raises the threshold to $0.3647$ at risk at most $0.8255$.
@@ -1664,12 +1664,13 @@ in the second row, at every price.
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|
 | Risk | 0.587 | 0.596 | 0.613 | 0.631 | 0.6509 | 0.672 | 0.695 | 0.7198 |
 
-Two independent AI agents checked the proof and the arithmetic. No human has read this.
+An independent AI agent checked the cubic test and its arithmetic.
+No human has read this.
 
 Section 7 tests the moving average on the gaps. At either end of a
 gap the average continues into a plateau, where its derivative
 contains the same jump as the second square in §7. This lets us
-extend the test to the centres of both plateaux. On a long gap the
+extend the test across both plateaux. On a long gap the
 average must change substantially or the noise must pay for the
 change. Extending the test captures some of this cost even on short gaps.
 
@@ -1688,7 +1689,7 @@ smooth periodic function $w$ the integral of $F^2$ is at least
 $\int(-w F'-(w')^2/4)$ by completing a square and integrating
 by parts. We may choose $w$ after observing the fit.
 
-Take $0<r<c$, $0<y<t$, $y'\ge0$ and $h,h'>0$. Put
+Take $0<r<c$, $0<y<t$, $y'\ge0$ and $h>0$, $0<h'\le18$. Put
 $$
  C(S)=\max\left\{\frac{r^2-Z^2}6+\frac{(-S-y)_+^2}{2h},
                     \frac{(-(1-k)S-y')_+^2}{2h'}\right\}.
@@ -1711,10 +1712,27 @@ for a standard normal $G$, by §7 and quadratic growth.
 
 In a bin of length $l=1+s$ the gap has length $s$ with half a
 plateau on each side. On the gap use $w=A+B(1-4x^2/s^2)$ in
-coordinates centred there. On each adjoining half plateau interpolate
-linearly from $A$ to zero at the cut. Use $A,B\ge0$, both zero
-when $s=0$. Integrating the last display less $(w')^2/4$ gives
-$r^2s/6$ plus
+coordinates centred there. On a plateau between gaps with boundary values $A_-,A_+$, in
+coordinates $0\le x\le1$ measured from its left end, take
+$$
+ w(x)=A_-(1-x)^3+A_+ x^3.
+$$
+This gives a continuous, nonnegative test on the circle, including
+when a gap has zero length. Each boundary value contributes one
+quarter of its magnitude to the plateau integral. The charge
+$\int[(w')^2/4+(3+h')w^2/2]$ there is
+$$
+ \left(\frac9{20}+\frac{3+h'}{14}\right)(A_-^2+A_+^2)
+ +\left(\frac{3+h'}{140}-\frac3{20}\right)A_-A_+ .
+$$
+Indeed $\int_0^1x^2(1-x)^2\,dx=1/30$ and the cubic product
+integrates to $1/140$. For $h'\le18$ the mixed term is
+nonpositive and can be discarded in an upper bound on the
+charge. Thus each gap can use the entire adjacent plateau on
+each side without paying twice for their overlap.
+
+Use $A,B\ge0$, both zero when $s=0$. Integrating the previous
+inequalities less $(w')^2/4$ gives a lower bound of $r^2s/6$ plus
 $$
  gA+jB-D_0 A^2-2C_0 AB-(E_0/s)B^2,
 $$
@@ -1722,11 +1740,10 @@ where
 $$
  \begin{aligned}
  g&=(t-y)s+(t-c-y')/2,& j&=2(t-y)s/3,\\
- D_0&=hs/2+3/2+h'/6,& E_0&=4hs^2/15+4/3,& C_0&=hs/3 .
+ D_0&=hs/2+9/10+(3+h')/7,& E_0&=4hs^2/15+4/3,& C_0&=hs/3 .
  \end{aligned}
 $$
-In particular the two linear pieces cost $A^2$ in derivative energy
-and the parabola costs $4B^2/(3s)$. Write $H_s$ for the maximum,
+The parabola costs $4B^2/(3s)$ in derivative energy. Write $H_s$ for the maximum,
 with $H_0=0$. The maximisers for $s>0$ are
 $$
  A=\frac{(E_0 g-s C_0 j)_+}{2(D_0 E_0-s C_0^2)},\qquad
@@ -1793,10 +1810,13 @@ Two independent AI agents checked this observation. No human has read this.
 
 **Proposition (Computer-assisted).** Under the hypotheses of §7,
 $$
- R(1.9,0)>0.6513,\qquad
- R(\delta,\lambda)>0.6512\quad(\delta\ge1.9,\ \lambda\ge0).
+ \begin{aligned}
+ R(\delta,\lambda)&>0.588 &&(\delta\ge1.535,\ \lambda\ge0),\\
+ R(\delta,\lambda)&>0.6516 &&(\delta\ge1.9,\ \lambda\ge0),\\
+ R(1.9,0)&>0.6517 .
+ \end{aligned}
 $$
-An independent AI agent checked the proof and the arithmetic.
+An independent AI agent checked these estimates and the arithmetic.
 No human has read this.
 
 Long bins are unlikely because an empirical fit could split them
@@ -1805,31 +1825,37 @@ This lets us spend less of the bound on those lengths.
 By the [local law](knot-noise.md#the-original-fit-with-data-chosen-width-and-price)
 it suffices to treat exact optima.
 
-Use §9 with $d=1.9$ throughout, $t=d^{3/2}$ and lengths in units
-of $d$. At zero price and floor $1.9$ a bin longer than two would
-admit a strictly improving split almost surely. Otherwise the
-cumulative data would be affine on an open interval. The
-[checker](../sim/homogeneous/check-lag.py) gives the first inequality
-by requiring the test only on $0\le s\le1$.
+For the last inequality use §9 with $d=1.9$. At zero price
+and floor $1.9$ a bin longer than two in these units admits a
+strictly improving split almost surely. Otherwise the cumulative
+data would be affine on an open interval. The
+[checker](../sim/homogeneous/check-lag.py) verifies the scalar
+test on $0\le s\le1$.
 
-For the second inequality, §9 already covers $\delta\ge2$, and the
-[price bound](homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region)
-at $0.8$ covers $\lambda\ge0.8$. That row uses only the ordinary
-test at $d=2.2$. For the remaining pairs, the checker verifies that
-the scalar lower bound of §9 divided by $d$ exceeds
-$$
- 0.651211-0.0047(l-H)_+,\qquad H=3.625 .
-$$
-Use normal mesh $1/256$, add $0.0047d(s-2.625)_+$ to the constant
-term before multiplying by $l^2$, and include $s=2.625$ as a
-breakpoint. The last polynomial on the infinite ray now has degree six.
+For the first two inequalities it suffices to consider $d\le\delta<D$
+and $0\le\lambda<p$ in the corresponding row below. For $\delta\ge D$
+use the ordinary §9 bounds at $1.6$ and $2$ respectively. For
+$\lambda\ge p$ use the [price bounds](homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region)
+at $0.25$ and $0.8$ respectively. These use only the ordinary
+tests at $1.7$ and $2.2$.
+
+| $d$ | $D$ | $p$ | $H$ | $a_0$ | $r_0$ | $z_0$ | $b_0$ |
+|--:|--:|--:|--:|--:|--:|--:|--:|
+| 1.535 | 1.6 | 0.25 | 4.25 | 0.008 | 0.58810 | 3.43 | 1.37 |
+| 1.9 | 2 | 0.801 | 3.625 | 0.01 | 0.65164 | 3.39 | 1.75 |
+
+The checker verifies that the scalar lower bound of §9 divided
+by $d$ exceeds $r_0-a_0(l-H)_+$. Use normal mesh $1/256$,
+add $a_0d(s+1-H)_+$ to the constant term before multiplying
+by $l^2$, and include $s=H-1$ as a breakpoint. The last
+polynomial on the infinite ray now has degree six.
 
 Fix $h\ge H$ and take the middle fraction $\alpha=0.12$ of each
 bin of length $l\ge h$. Each point $x$ there splits it at distances
-$a,b$ from its ends with $a+b=l$ and $a,b\ge q=(1-\alpha)h/2>2/d$.
+$a,b$ from its ends with $a+b=l$ and $a,b\ge q=(1-\alpha)h/2>D/d$.
 Thus the split is feasible. The squared difference of the two
 empirical heights times $ab/l$ is the unpriced gain, at most
-$\lambda<p=0.801$. Since $ab/l\ge(1-\alpha^2)h/4$,
+$\lambda<p$. Since $ab/l\ge(1-\alpha^2)h/4$,
 $$
  \frac{W(x)-W(x-a)}{a}+\frac{W(x)-W(x+b)}{b}
  \ge th/2-2\sqrt{p/((1-\alpha^2)h)}.
@@ -1844,12 +1870,13 @@ $$
  \frac4\alpha\bar\Phi(z(h)),\qquad
  z(h)=\tfrac14\sqrt{1-\alpha}\,(dh)^{3/2}-\sqrt{p/(1+\alpha)} .
 $$
-The checker verifies $z(H)>3.39$ and $z'(H)>1.75$. By convexity,
-$z(h)>3.39+1.75(h-H)$. Apply Mills' bound and integrate the
-exponential tangent bound on the density for $h\ge H$. The mean
-deduction is at most
+The checker verifies $z(H)>z_0$ and $z'(H)>b_0$. Integrate
+this tail bound over $h\ge H$ to bound the mean deduction.
+By convexity of $z$ and Mills' inequality this costs at most
 $$
- 0.0047\,\frac{4\varphi(3.39)}{1.75\alpha(3.39)^2}<0.000011 ,
+ \frac{4a_0\varphi(z_0)}{\alpha b_0 z_0^2}.
 $$
-using the reciprocal of the degree 40 exponential sum at $3.39^2/2$.
-This gives the second claim.
+Indeed $\varphi(z(h))\le\varphi(z_0)e^{-z_0 b_0(h-H)}$.
+Using the reciprocal of the degree 40 exponential sum at
+$z_0^2/2$ gives costs below $0.000019$ and $0.000022$
+respectively. Subtracting from $r_0$ proves both claims.

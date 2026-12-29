@@ -4444,8 +4444,8 @@ minimum and maximum, for $m=16,32,64$. For **any** function of
 the labels taking values in $[0,1]$, the positive quadrature
 below approximates its expectation to absolute error below
 $10^{-12}$ in exact arithmetic. Each cell boundary needs just 14
-nodes per height interval. This argument awaits independent
-AI review. No human has read this.
+nodes per height interval. An independent AI agent checked
+this argument. No human has read this.
 
 The function may for example test whether a level is certified
 from the labels. For an old cut take the whole height span.
@@ -4987,7 +4987,7 @@ $$
 $$
 This is a separate baseline for the local problem. The
 [global risk bound](bin-response.md#using-the-score-of-a-split)
-$R(1.9,0)>0.6513$ does not give the same lower bound for the smaller
+$R(1.9,0)>0.6517$ does not give the same lower bound for the smaller
 local minimum. The [sharper upper bound below](#how-many-paths-must-the-score-comparison-cover)
 uses different bins at each point. The computer-assisted lower bound
 awaits independent review. No human has read this.

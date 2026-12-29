@@ -130,6 +130,7 @@ width-and-price	deleted	oracle/PENALISED-LEAN.md	722	0
 width-and-price	proof	oracle/notes/bin-response.md	1699	0
 width-and-price	keep	oracle/sim/homogeneous/check-count.py	494	0
 width-and-price	keep	oracle/sim/homogeneous/check-displacement.py	624	0
+width-and-price	keep	oracle/sim/homogeneous/check-lag.py	1505	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-arms.cpp	5207	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-arms.py	146	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-depth.hpp	2532	0

@@ -214,8 +214,13 @@ def common_charge(var, k, c, r, y, h, yp, hp, n):
     return Q(int(scale*cost)+1,scale)
 
 
-def joined(d, target, m, p, k, c, r, y, h, yp, hp, *, capped=False, loss=Q(0)):
+def joined(d, target, m, p, k, c, r, y, h, yp, hp, *,
+           capped=False, loss=Q(0), threshold=None):
     assert 1 < m < 2 and 0 < p < 1
+    assert hp <= 18  # The cross term of the two cubic functions is nonpositive.
+    if loss:
+        assert not capped and m < threshold-1 < 128
+        edge = threshold-1
     t = Q(isqrt(int(10**20*d**3)),10**10)
     assert 0 < y < t and d**3 < c*c
 
@@ -234,11 +239,12 @@ def joined(d, target, m, p, k, c, r, y, h, yp, hp, *, capped=False, loss=Q(0)):
         l = 1+s
         a,b = av(l)
         base = 2*a-U+2*k*b-k*k*V+d**3/12-(t-c)**2/6-cost-d*target
-        base += d*loss*max(0,s-Q("2.625"))
+        if loss:
+            base += d*loss*max(0,s-edge)
         W = l*l*base+l*r*r*s/6
         g = (t-y)*s+(t-c-yp)/2
         j = (t-y)*s*2/3
-        D = h*s/2+Q(3,2)+hp/6
+        D = h*s/2+Q(9,10)+(3+hp)/7
         E = 4*h*s*s/15+Q(4,3)
         C = h*s/3
         return (4*E*W+l*s*j*j, E*g-s*C*j,
@@ -262,7 +268,7 @@ def joined(d, target, m, p, k, c, r, y, h, yp, hp, *, capped=False, loss=Q(0)):
 
     nodes = [0,m-1,1]
     if not capped:
-        nodes += [m,Q("2.625"),128] if loss else [m,128]
+        nodes += [m,edge,128] if loss else [m,128]
     for lo,hi in zip(nodes,nodes[1:]):
         verify([bernstein(lambda s: polys(s)[i],lo,Q(hi),8) for i in range(3)])
     if capped:
@@ -292,27 +298,36 @@ for row in [
 ]:
     joined(*map(Q,row.split()))
 
-# Stronger results at 1.9 using the score of a split.
-zero_row = ("1.9 .6513 1.74613012 .62730558 .87549393 2.7103565 "
-            "1.78669778 .87035604 2.60842456 .04750452 .56070056")
+# At zero price and floor 1.9 all widths are at most two in floor units.
+zero_row = ("1.9 .6517 1.726459801 .622385489 .880071683 2.704182828 "
+            "1.779217136 .928112828 2.379317884 .027702753 .766989001")
 joined(*map(Q,zero_row.split()), capped=True)
-tail_row = ("1.9 .651211 1.69966859 0.60875054 0.87690314 2.70971637 "
-            "1.79294132 0.94255095 2.22899037 0.04544388 0.55626553")
-deduction = Q(".0047")
-joined(*map(Q,tail_row.split()), loss=deduction)
 
-# Split test uniform tail correction.
-d, p, alpha, L = map(Q, ("1.9", ".801", ".12", "3.625"))
-a = (1-alpha)*(d*L)**3/16
-b = p/(1+alpha)
-z0, slope = Q("3.39"), Q("1.75")
-assert a-b-z0**2 > 0 and (a-b-z0**2)**2 > 4*b*z0**2
-assert 9*a > 4*slope**2*L**2
-density = Q(".399")
-assert 2*Q('3.14159')*density**2 > 1
-phi = density/sum((z0*z0/2)**j/factorial(j) for j in range(41))
-loss = 4*deduction*phi/(alpha*slope*z0*z0)
-assert loss < Q(".000011")
-assert (1-alpha)*L/2 > 2/d
-assert Q(".651211")-Q(".000011") == Q(".6512")
-print("Length cap correction",float(loss))
+
+def split_tail(row, bound, upper, price, threshold, deduction, z0, slope):
+    # The scalar test may lose deduction * (length - threshold)_+.
+    d, target, *args = map(Q, row.split())
+    bound, upper, p, L, penalty, z0, slope = map(
+        Q, (bound, upper, price, threshold, deduction, z0, slope))
+    assert 0 < d < upper and min(p, penalty, z0, slope) > 0
+    joined(d, target, *args, loss=penalty, threshold=L)
+    alpha = Q(".12")
+    assert (1-alpha)*L/2 > upper/d
+    a = (1-alpha)*(d*L)**3/16
+    b = p/(1+alpha)
+    assert a-b-z0**2 > 0 and (a-b-z0**2)**2 > 4*b*z0**2
+    assert 9*a > 4*slope**2*L**2
+    density = Q(".399")
+    assert 2*Q('3.14159')*density**2 > 1
+    phi = density/sum((z0*z0/2)**j/factorial(j) for j in range(41))
+    loss = 4*penalty*phi/(alpha*slope*z0*z0)
+    assert target-loss > bound
+    print("Length cap correction at floor", d, float(loss), "final risk above", bound)
+
+
+split_tail("1.535 .5881 1.894754737 .415153923 .796374937 2.049043005 "
+           "1.573381359 .557596976 1.473399863 0 .829925313",
+           ".588", "1.6", ".25", "4.25", ".008", "3.43", "1.37")
+split_tail("1.9 .65164 1.675622794 .60159731 .8809011 2.703316215 "
+           "1.782183752 .98294472 2.08564355 .025553242 .764210347",
+           ".6516", "2", ".801", "3.625", ".01", "3.39", "1.75")
