@@ -12,10 +12,11 @@ Write A(T) for the expectation of the infimum for standard Brownian motion
 and D(T) for the free version omitting the first and last Q charges (once
 if there is only one piece). The constant C in the histogram theorem satisfies
 
-    0.172567 < C < 0.24499 .
+    0.172709 < C < 0.24499 .
 
-Both endpoints are **Computer-assisted**. Section 3j uses the constant
-slope on each bin to sharpen the lower bound. Section 3i bounds the cost
+Both endpoints are **Computer-assisted**. Section 3k compares the
+polygon at two times using the squared error left over from the
+bin test of section 3j. Section 3i bounds the cost
 of a normal shift by following how the endpoints of the maximizing chord
 move with the curvature. It uses the contact law of section 3c, the slope
 tests of sections 3f and 3g and the shift argument of section 3h.
@@ -24,7 +25,7 @@ between contacts with an exponential smoother. Section 3d inserts one
 extra knot when it saves cost. Section 3e allows one more knot on each
 side of that split. Section 3a gives analytic bounds (**Paper**).
 AI agents [reviewed sections 3a through 3h](../reviews/histogram-constants.md)
-and accepted them. Sections 3i and 3j await independent review.
+and accepted them. Sections 3i through 3k await independent review.
 No human has read this.
 
 **Paper.** Sections 1, 2 and 4 give the scaling and boundary arguments,
@@ -1642,6 +1643,142 @@ $J=r(a-\sigma^2/4)$ and no shift. At the remaining nodes use the
 tables in the certificate and the floor $.0032(r-t)$ for $J$, since
 $h<64\cdot .0032$. The constant cost is below $.09612055$ and the
 polynomial cost below $.01837734$. Subtraction proves the bound.
+
+## 3k. Comparing two times
+
+**Computer-assisted.** $C>0.172709$. No independent referee has checked
+this section. No human has read this. The
+[certificate](../sim/constc/bin_test.py) uses the same kernel and bin
+test as section 3j.
+
+The previous supremum chooses a chord at each time separately. Suppose
+$p'$ is positive at one time and negative at another. A high polygon at
+the first time and a low one at the second can make both charges large.
+But moving between those heights costs energy. We keep the square left
+over in the bin test to pay for the change. The comparison works across
+any number of knots.
+
+### What the bin test leaves over
+
+Write $A=p'$, $y=uw$ and $e=v-W$ for the chosen polygon. Let
+$$
+ M(t)=\sup_{u,w>0}\{2A(t)\Delta(u,w)-2A(t)^2[R_0]-\eta uw/2\}.
+$$
+This is the pointwise supremum whose expectation section 3j bounds.
+In particular $M\ge0$ by taking both distances to zero. For the actual
+bin put
+$$
+ \delta(t)=M(t)-2A(t)e(t)+(q+k^2q^2)A(t)^2+\eta y/2,
+ \qquad \rho=v'-p-(qA)' .
+$$
+By (23), $\delta\ge0$. In the first inequality of section 3g, completing
+the square gives equality on adding $\int\rho^2$ to the right side.
+The argument of section 3j therefore leaves the additional term
+$$
+ \frac1T\int_0^T(\delta+\rho^2)\,dt .
+$$
+We bound this from below pathwise by a functional independent of the
+partition. This lets us take the infimum before taking expectations.
+The function $qA$ is continuous across knots since $q$
+vanishes there.
+
+Set $Y=W-v+qA$ and $\epsilon(t)=k^{-2}(A(t)^2-\eta)_+$. Since
+$q\le k^{-2}$ and $q\le y/2$ (compare second derivatives using
+$q''\ge-1$ and the common zero boundary values),
+$$
+ \delta+\epsilon=2A Y+M+\eta y/2-q(1-k^2q)A^2+\epsilon\ge 2A Y .
+$$
+We also have $\delta+\epsilon\ge0$.
+
+### Pairing without double counting
+
+Fix $l=3.5$ and $0\le t\le T-l$. Put
+$$
+ D=\frac{A(t)-A(t+l)}2,\qquad S=\frac{A(t)+A(t+l)}2,\qquad
+ X=W(t)-W(t+l)+\int_t^{t+l}p(s)\,ds .
+$$
+These symbols are local to this section. Choose a signed weight $j(t)$
+with sign $D$ or zero and $|j(t)|\le (|D|-|S|)_+$. A nonzero weight
+requires opposite signs at the two times, and its magnitude is at most
+both absolute derivatives. Multiply the bounds for $2A Y$ at the
+two times by $j(t)/A(t)$ and $-j(t)/A(t+l)$ respectively, taking
+both multipliers zero if $j(t)=0$. Both lie in $[0,1]$, giving
+$$
+ \frac{(\delta+\epsilon)(t)+(\delta+\epsilon)(t+l)}2
+ \ge j(t)(Y(t)-Y(t+l))
+ = j(t)\left(X+\int_t^{t+l}\rho(s)\,ds\right).
+$$
+Extend $j$ by zero outside $[0,T-l]$. Integrating the left side costs
+at most $\int_0^T(\delta+\epsilon)$. By Fubini the term involving $\rho$ is
+$\int_0^T\rho(s)J(s)\,ds$ with $J(s)=\int_{s-l}^s j(t)\,dt$.
+Completing the square costs at most $\|J\|_2^2/4$.
+
+In fact $\|J\|_2^2\le B\|j\|_2^2$ with $B=8l^2/\pi^2$. To see the
+gain over Cauchy–Schwarz, note that $j(t)j(t+l)\le0$ since the
+common time plays opposite roles. For $j\ne0$, normalize its squared
+Fourier transform to a probability density in angular frequency $\xi$.
+By Parseval the mean of $\cos(l\xi)$ is nonpositive, and
+$\|J\|_2^2/(l^2\|j\|_2^2)$ is the mean of
+$2(1-\cos(l\xi))/(l\xi)^2$, extended continuously at zero.
+The latter integrand is at most $F(\cos(l\xi))$ where
+$$
+ F(x)=2\int_0^1(1-u)\cos(u\arccos x)\,du .
+$$
+Indeed the integral gives the same quotient at the principal angle,
+which has smaller or equal absolute value. The integrand is increasing
+and concave in $x$. For $0<u<1$ its cosine factor has derivative
+$u\sin(u\theta)/\sin\theta$ with $\theta=\arccos x$. This derivative
+increases in $\theta$ because $v\cot v$ decreases on $(0,\pi)$.
+Jensen gives the bound $F(0)=8/\pi^2$.
+
+Consequently
+$$
+ \int_0^T(\delta+\rho^2)\,dt\ge
+ \int_0^{T-l}(jX-Bj^2/4)\,dt-\int_0^T \epsilon\,dt . \tag{24}
+$$
+Choose $j$ by maximizing the integrand at each time under the stated
+constraints. This just clips $2X/B$ to the allowed interval. The
+resulting right side depends only on the Brownian path.
+
+### A three-variable normal integral
+
+By stationarity the limiting expected gain is the expectation of
+the maximized integrand minus $\mathbb E\epsilon$. The centered Gaussian
+triple $(D,S,X)$ has $S$ independent of $(D,X)$ by reflection about
+the midpoint. In the region $D>S>0$ put $U=D-S$. There the maximum
+is $(X_+^2-(X-BU/2)_+^2)/B$. Reflection of $S$ and simultaneous
+negation of $D,X$ give four equal contributions, with zero elsewhere.
+Thus for $V=S$, $Z=X-\lambda U$ and
+$N(\lambda)=\mathbb E[Z^2\mathbf 1_{\{U,V,Z>0\}}]$ the gain is
+$$
+ \frac4B\{N(0)-N(B/2)\}-\mathbb E\epsilon .
+$$
+
+For clarity, if $\Sigma$ is the covariance of $(U,V,Z)$, let $P(s)$
+be the positive orthant probability with covariance
+$\Sigma+s\Sigma_{\cdot 3}\Sigma_{3\cdot}$. Differentiating the Gaussian
+density at zero gives $N(\lambda)=\Sigma_{33}P(0)+2P'(0)$, since its
+logarithmic derivative is $(Z^2-\Sigma_{33})/2$. For small $|s|$ a quadratic
+times a fixed Gaussian with slower decay dominates the derivative. The
+orthant probability is $1/8+\sum_{i<j}\arcsin(r_{ij})/(4\pi)$ in
+terms of the three correlations. Expand the indicator in signs and
+use symmetry. Each pair of signs disagrees with probability
+$\arccos(r_{ij})/\pi$ by rotation in the plane.
+
+To compute the covariances take $t=0$ as observation time and write
+$L(x)=\int_0^x H(s)\,ds$. The white noise kernels of $A(0),A(l),X$
+are $H'(-x),H'(l-x),L(x)+L(l-x)-\mathbf 1_{(0,l)}(x)$.
+The kernels of $D,X$ are even about $l/2$, that of $S$ odd.
+Integrate the four even products up to $l/2$ and double.
+On $[-d,0],[0,d],[d,l/2]$, with $d$ the kernel join of section 3j,
+integrate the analytic pieces by interval quadrature. On $x=-d-v$
+for $v\ge0$ each kernel is affine in $v$ times $e^{-bv}$, with $b$
+the kernel decay rate. Integrate the products exactly. The certificate
+checks positive definiteness. The first term of the gain exceeds
+$.00014168$, and $\mathbb E\epsilon<10^{-12}$ by bounding it by
+$k^{-2}\mathbb E[A^2\mathbf 1_{\{|A|>\sqrt\eta\}}]$.
+Adding this gain to the unrounded section 3j bound, which exceeds
+$.17256770$, proves the claim.
 
 ## 4. How to approximate the continuum without a guessed error exponent
 

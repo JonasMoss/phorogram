@@ -61,17 +61,17 @@ assert F('0.125781')**3 < chord_cube
 assert factor*down(chord_cube) > F('0.01103')
 print("With the chord certificate: C > 0.125781 and c > 0.01103")
 
-# Section 3j of bin_test.py and the section 3e bound from the three upper certificates.
-shift_lower = F("0.172567")
+# Section 3k of bin_test.py and the section 3e bound from the three upper certificates.
+shift_lower = F("0.172709")
 split_upper = F("0.24499")
-assert factor*down(shift_lower**3) > F("0.01772")
+assert factor*down(shift_lower**3) > F("0.01774")
 # Corollary to Proposition 11, using only the rounded bounds in the note.
 grid_numerator = (F("0.1943746902")-(F("0.15374695")+split_upper/3)/2
                   -up(2*split_upper*F("0.00684450")/3))
 assert grid_numerator/F("1.596611") > F("0.027079")
 assert 2*gamma_lo*F("0.027079") > F("0.031551")
 print("Corollary to Proposition 11: c > 0.031551")
-assert 16*F("6.18")**2*split_upper**3 < 9 < 16*F("10.47")**2*shift_lower**3
+assert 16*F("6.18")**2*split_upper**3 < 9 < 16*F("10.45")**2*shift_lower**3
 assert F("2.37")*split_upper < F("0.581")
-print("Proposition 9 with the bin test: c >", float(factor*down(shift_lower**3)))
-print("Sample-size factor between 6.18 and 10.47, fitted risk ratio above 2.37")
+print("Proposition 9 with the two-time comparison: c >", float(factor*down(shift_lower**3)))
+print("Sample-size factor between 6.18 and 10.45, fitted risk ratio above 2.37")

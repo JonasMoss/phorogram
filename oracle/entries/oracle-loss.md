@@ -64,7 +64,7 @@ condition on the tails, and the integral is finite in all these cases.
 | Statement | Status |
 |:--|:--|
 | $0.11826<C<0.32509$ | Paper. [Smoothing bounds, section 3a](../notes/brownian-constant.md), reviewed by AI agents |
-| $0.172567<C<0.24499$ | Computer-assisted. [Moving contacts](../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts) and the [bin test](../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin) await independent review. AI agents reviewed [two levels of splits, section 3e](../notes/brownian-constant.md#3e-refining-both-sides-of-the-quartic-split) |
+| $0.172709<C<0.24499$ | Computer-assisted. [Moving contacts](../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts), the [bin test](../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin) and the [two-time comparison](../notes/brownian-constant.md#3k-comparing-two-times) await independent review. AI agents reviewed [two levels of splits, section 3e](../notes/brownian-constant.md#3e-refining-both-sides-of-the-quartic-split) |
 | $C<r_*=\frac3{2\sqrt[3]6}\approx0.8255$ | Lean, [`constant_gap`](../lean/Information/Spread.lean) |
 | $C\approx0.220$ | Simulation. [Cell ranges](../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell) give $0.22006$ with a linear extrapolation. [Point grids](../notes/brownian-constant.md) give $0.2197\pm0.0005$. Both involve judgment. |
 | $0.2075\le C\le0.2262$ with 95 percent confidence, no extrapolation | Simulation ([section 6](../notes/brownian-constant.md)) |
@@ -75,7 +75,7 @@ $C/r_*\approx0.27$ is the same for all $f$. In terms of sample size, let $N(n)$ 
 observations as hindsight does with $n$:
 $$N(n)=\min\Bigl\{N:\ \inf_{\pi\text{ fixed}}\mathbb E_N\,L(H_\pi)\le\mathbb E_n\,L_*\Bigr\},\qquad \frac{N(n)}n\to\Bigl(\frac{r_*}C\Bigr)^{3/2}\approx7.3 .$$
 Here $\mathbb E_n$ is the mean over samples of size $n$, and $f$ is known in both cases. For nonuniform $f\in H^1[0,1]$ the integral cancels.
-The bounds on $C$ give $6.18<3/(4C^{3/2})<10.47$ for this factor (Computer-assisted). The value 7.3 is a simulation estimate.
+The bounds on $C$ give $6.18<3/(4C^{3/2})<10.45$ for this factor (Computer-assisted). The value 7.3 is a simulation estimate.
 Equal bins of the best width have $r_*(\int f'^2)^{1/3}$, which is larger unless $f'^2/f$ is constant.
 
 ### 2. How many bins are needed

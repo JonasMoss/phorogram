@@ -1,7 +1,7 @@
-"""Brownian constant §3j. Run with python-flint 0.9.0, assertions enabled."""
+"""Brownian constant §§3j–3k. Run with python-flint 0.9.0, assertions enabled."""
 from math import factorial
 
-from flint import arb, fmpz_mpoly_ctx
+from flint import acb, arb, fmpz_mpoly_ctx
 
 from conditional_shift import shift_nodes
 from curvature import density, one, root2
@@ -72,6 +72,71 @@ def remainder(allowance):
     return total
 
 
+def cone_square(u, v, w, uv, uw, vw):
+    """E[Z² 1{U,V,Z>0}] from the variances and covariances, by a normal tilt."""
+    def term(i, j, ij, iz, jz):
+        scale = (i*j).sqrt()
+        r = ij/scale
+        assert -1 < r < 1
+        dr = iz*jz/scale-r*(iz*iz/i+jz*jz/j)/2
+        return w*r.asin()+2*dr/(1-r*r).sqrt()
+
+    angles = term(u, v, uv, uw, vw)+term(u, w, uw, uw, w)+term(v, w, vw, vw, w)
+    return w/8+angles/(4*arb.pi())
+
+
+def pair_gain(m, d, b, z, g, f, a, limit, k, eta, sig2):
+    """Two-time constraint in §3k. Evaluate the four nonzero covariance entries."""
+    lag = arb("3.5")
+    assert lag > 2*d
+    mass = limit*d-d**3*(a/3+g*d/4+f*d**2/5)+m*(1+z/b)/b
+
+    def data(t, inner):
+        # -H'(t) and the integral of H from 0 to t, for t >= 0.
+        if inner:
+            return t*(2*a+t*(3*g+4*f*t)), limit*t-t**3*(a/3+g*t/4+f*t**2/5)
+        s = t-d
+        e = m*(-b*s).exp()
+        return e*(b-z+b*z*s), mass-e*(1+z*s+z/b)/b
+
+    def kernels(x, sign, inner):
+        first, left = data(sign*x, inner)
+        second, right = data(lag-x, False)
+        return ((sign*first+second)/2, (sign*first-second)/2,
+                sign*left+right-int(sign > 0))
+
+    # On x=-d-t, t>=0, each kernel is affine times exp(-bt).
+    A = kernels(-d, -1, False)
+    B = [y*b.exp()-x for x, y in zip(A, kernels(-d-1, -1, False))]
+
+    def covariance(i, j):
+        total = (A[i]*A[j]+(A[i]*B[j]+B[i]*A[j])/(2*b)+B[i]*B[j]/(2*b*b))/b
+        for lo, hi, sign, inner in [(-d, 0, -1, True), (0, d, 1, True), (d, lag/2, 1, False)]:
+            def integrand(x, analytic):
+                values = kernels(x, sign, inner)
+                return 2*values[i]*values[j]
+
+            total += acb.integral(integrand, lo, hi).real
+        return total
+
+    D, S, X = (covariance(i, i) for i in range(3))
+    cross = covariance(0, 2)
+    assert (D+S-sig2).contains(0) and D*X > cross**2 and S > 0
+
+    def moment(t):
+        # U = D_variable-S_variable, V = S_variable, Z = X_variable-t*U.
+        return cone_square(D+S, S, X-2*t*cross+t*t*(D+S), -S, cross-t*(D+S), t*S)
+
+    # Integrated square of the interval averages, using opposite signs at lag.
+    width = 8*lag**2/arb.pi()**2
+    gain = 4*(moment(0)-moment(width/2))/width
+    cut = (eta/sig2).sqrt()
+    penalty = sig2/k**2*(density*cut*(-cut*cut/2).exp()+(cut/root2).erfc())
+    print("Pair gain and tail penalty", gain, penalty, flush=True)
+    assert gain > arb("0.00014168") and 0 < penalty < arb("1e-12")
+    return gain-penalty
+
+
 def brownian():
     chord()
     m, d, b, z, g, f, k, allowance = map(arb, (
@@ -119,6 +184,7 @@ def brownian():
         R = s*s*(6+v)/(24+6*v+v*v)
         return D-sig2*R, D, slope
 
+    gain = pair_gain(m, d, b, z, g, f, a, limit, k, eta, sig2)
     X = [
         -174611, -121176, -67742, -192615, -137443, -93344, -56189, -24233, 3676, 28698, 51569,
         72490, 91384, 104244, 105606, 103604, 100934, 99007, 95024, 90421, 86062, 82088, 76263,
@@ -146,7 +212,9 @@ def brownian():
     print("Section 3j lower bound", (base-first-second).lower())
     assert eta > arb("0.99444") and extra < arb("0.00016166")
     assert base > arb("0.28706558") and first < arb("0.09612055")
-    assert second < arb("0.01837734") and base-first-second > arb("0.172567")
+    assert second < arb("0.01837734") and base-first-second > arb("0.17256770")
+    print("Section 3k lower bound", (base-first-second+gain).lower())
+    assert base-first-second+gain > arb("0.172709")
 
 
 if __name__ == "__main__":
