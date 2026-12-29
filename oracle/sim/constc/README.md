@@ -70,7 +70,10 @@ stops with a nonzero exit status at the first failure. Check for
   $h=7/4$. It computes moment tables with Arb and [integrates](chain.cpp)
   four levels of splits. Set `CXX` to choose the compiler or `OMP_NUM_THREADS`
   to change the default of four workers. Run this stage by itself with
-  `uv run oracle/sim/constc/chain.py`.
+  `uv run oracle/sim/constc/chain.py`. The [cross-check](test_chain.py)
+  runs the compiled integrator on synthetic moments and compares it with
+  direct polynomial integration at all four depths. Run it with
+  `uv run oracle/sim/constc/test_chain.py`.
 * [The tracking calculation](tracking.js) checks the gain from a finite
   set of piecewise linear tests. Python rounds the Gaussian rewards
   down with Arb and combines the integer result with the upper bound on $C$.

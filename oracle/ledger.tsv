@@ -368,6 +368,7 @@ oracle-loss	keep	oracle/reviews/histogram-constants.md	3980	0
 oracle-loss	keep	oracle/sim/constc/verify.py	443	0
 oracle-loss	keep	oracle/sim/constc/chain.py	588	0
 oracle-loss	keep	oracle/sim/constc/chain.cpp	1653	0
+oracle-loss	keep	oracle/sim/constc/test_chain.py	711	0
 oracle-loss	keep	oracle/sim/constc/hull.cpp	756	0
 oracle-loss	keep	oracle/sim/constc/hull.py	390	0
 oracle-loss	keep	oracle/sim/constc/hull-seed.bin	0	0
