@@ -1314,4 +1314,57 @@ theorem budget_mix {a b x y u d e t : ℝ}
   · linarith [mul_le_mul_of_nonneg_left (le_max_right 0 (e-a-x)) h0,
       mul_le_mul_of_nonneg_left (le_max_right 0 (e-b-y)) ht]
 
+/-- Early alternative in the detection argument of cart-walls.md.
+At a low cutoff, the average negative part l on the lower set
+dominates the unconditional average b. Its average positive part u
+is bounded by the cutoff on the centered conditional probability. -/
+theorem anchor_low {b q x l u e : ℝ}
+    (hb : 0 ≤ b) (hq : 0 ≤ q) (hx : x ≤ b*q)
+    (hl : b ≤ l) (hu : u ≤ max 0 x) (he : l-u ≤ e) :
+    b*(1-q) ≤ e := by
+  have h := max_le (mul_nonneg hb hq) hx
+  linarith
+
+/-- At a high cutoff disjoint first violations have conditional
+probability at most p-b*q of the test at the later time. -/
+theorem anchor_high {p b q m : ℝ}
+    (h : p-m ≤ (p-b*q)*(1-q)) :
+    b*(q*(1-q)) ≤ m-p*q := by
+  linarith
+
+/-- Testing an arbitrary event against a level set of mass q.
+Its positive discrepancy is controlled by the covariance with
+the fixed later event. -/
+theorem anchor_level {p b q z x m : ℝ} (hb : 0 ≤ b)
+    (hq : 0 ≤ q) (hu : q ≤ 1) (hx : x ≤ q) (hy : x ≤ z)
+    (h : b*(q*(1-q)) ≤ m-p*q) :
+    b*(x-z*q) ≤ m-p*q := by
+  apply le_trans _ h
+  apply mul_le_mul_of_nonneg_left _ hb
+  rcases le_total q z with hz|hz
+  · linarith [mul_le_mul_of_nonneg_right hz hq]
+  · linarith [mul_le_mul_of_nonneg_right hz (sub_nonneg.mpr hu)]
+
+/-- Subtract the triangular shift of the reference law. To the
+right of its peak at r the remaining displacement is a multiple
+of t-r. Here k includes the common height and fraction factors. -/
+theorem anchor_shift {r t k : ℝ} (hr : r < 1) :
+    k*t-k*r*(1-t)/(1-r) = k*(t-r)/(1-r) := by
+  have h := sub_ne_zero.mpr (ne_of_gt hr)
+  field_simp
+  ring
+
+/-- Integrability at the remote contact. If a covariance is at
+least k*u/4, a later discrepancy t bounds the weighted earlier
+one by (3*u²+12*u/k)*t. -/
+theorem anchor_weight {k u b z t : ℝ} (hk : 0 < k) (hu : 0 < u)
+    (hb : k*u/4 ≤ b) (ht : 0 ≤ t) (hz : b*(z-t) ≤ t) :
+    3*u^2*z ≤ (3*u^2+12*u/k)*t := by
+  have h1 : k*u*(z-t) ≤ 4*t := by
+    rcases le_total t z with h|h
+    · linarith [mul_le_mul_of_nonneg_right hb (sub_nonneg.mpr h)]
+    · linarith [mul_nonpos_of_nonneg_of_nonpos (mul_pos hk hu).le (sub_nonpos.mpr h)]
+  field_simp
+  linarith [mul_le_mul_of_nonneg_left h1 hu.le]
+
 end OracleCount.Cart.WallStep

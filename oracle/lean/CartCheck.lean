@@ -414,6 +414,11 @@ open OracleCount.Cart
 #print axioms WallStep.budget_column
 #print axioms WallStep.budget_sum
 #print axioms WallStep.budget_mix
+#print axioms WallStep.anchor_low
+#print axioms WallStep.anchor_high
+#print axioms WallStep.anchor_level
+#print axioms WallStep.anchor_shift
+#print axioms WallStep.anchor_weight
 #print axioms Wedge.partial_credit
 #print axioms Wedge.compensate_switch
 #print axioms Wedge.envelope

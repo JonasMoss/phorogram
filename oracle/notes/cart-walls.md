@@ -969,7 +969,7 @@ $$
 $$
 Indeed the cost of the ratio increase is bounded by the integral of $B(m) f(m)(R(m-\delta)-R(m))$. Change variable in its first term. At excluded pins the unnormalized inequality remains valid since its right side is nonpositive there. One can use bounded inputs and weights supported on compact interior boxes where the free density is bounded away from zero, extending weights by zero. All inputs are chosen independently of the actual path once the pin is given. This is a lower bound after integration, so its bracket may be negative. It can be added to the pin payments **before** integrating the resulting surplus by (2) or (12). For a prefix ending at a height $c$, truncating the original weights above $c$ only removes negative shifted terms inside the prefix.
 
-For a computational test, take the two uniform line prices and the exact-arm lower estimates from (19). Use $t_j>0$ only in boxes where the shifted expense can be covered at the lower height. A free reference at the **parent** is essential in the proof of (23). One cannot insert the two-line parent density from (14) in (25) without a further comparison. The remaining problem is to obtain enough aggregate credit under the actual incoming laws.
+For a computational test, take the two uniform line prices and the exact-arm lower estimates from (19). Use $t_j>0$ only in boxes where the shifted expense can be covered at the lower height. For (23) use a free parent. A [separate comparison](#child-laws-with-a-line-already-present) permits the two-line parent density from (14) with different coefficients and corresponding reference child means. The remaining problem is to obtain enough aggregate credit under the actual incoming laws.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) proves the level-set accounting in (21), the conversion of savings in (22), the two-arm sum and the scalar shift in (25) in `WallStep.enlarged_level`, `WallStep.enlarged_savings`, `WallStep.enlarged_pair` and `WallStep.enlarged_transfer`. The stochastic comparisons, enlargement, coupling and integration are paper arguments.
 
@@ -1699,7 +1699,7 @@ Take a finite set of locations with counting measure or a compact interval with 
 $$
  r(x,t,s)=\sum_j\min(A_j(x,t),B_j(x,t)s),\qquad s\ge0
 $$
-with finitely many nonnegative measurable coefficients, $A_j$ integrable and $B_j$ bounded. For (27) these are $fh_j$ and $h_j/\gamma_j$ for a **free** parent using the original unit coefficient on both child costs. Smaller coefficients work. Changing the reference requires a corresponding derivative estimate.
+with finitely many nonnegative measurable coefficients, $A_j$ integrable and $B_j$ bounded. For (27) these are $fh_j$ and $h_j/\gamma_j$ for a **free** parent using the original unit coefficient on both child costs. Smaller coefficients work. For the two-line parent use [the corresponding derivative estimate](#cost-of-the-whole-subtree).
 
 Represent each nonincreasing $0\le g(x,\cdot)\le1$ by the tail of a probability $\mu_x$ on $[a,b]$. Put any initial drop at $a$ and the remaining terminal value at $b$. Thus $g(x,t)=\mu_x([t,b])$ up to immaterial endpoint choices. Write $\mu=dx\,\mu_x(dt)$, $k$ for its density of the absolutely continuous part relative to $dx\,dt$, and
 $$
@@ -1775,3 +1775,106 @@ For an exact example take two locations, $D_0=v_0=1$, heights $[0,2]$, zero ordi
 The [test](../sim/cart/gate/test_witness_price.py) uses $n=128$ equal bands per unit. Replace $e^{-1}$ by $(1-1/n)^n$ in $V$ and $e^{t-1}$ by $(1-1/n)^{n-i}$ at knot $i$ of the first unit. On the second unit multiply this revised $V$ by $(2n-1)/(2n+i-1)$ at knot $i$. The rational checks give more than 0.407573, and reject an increase of $10^{-12}$ in the last price alone. This example tests the method only. The [long-root bound](cart-propagation.md#8-one-long-root) uses the simpler location balances without this optimization.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the column inequality, finite summation and convex interpolation in `WallStep.budget_column`, `WallStep.budget_sum` and `WallStep.budget_mix` assuming the charged rates, order, budget and endpoint estimates. The probability inputs, integration and separation argument are on paper.
+
+## Child laws with a line already present
+
+**Paper.** The [height derivative comparison](#a-differential-inequality-for-a-continuous-height-range) extends to a parent reference with either or both straight quarter lines of (14). At a pin, zero logarithmic rate of the ratio to this reference forces the **whole** child law to agree with the reference, even on the part covered by the old line. A quantitative bound uses a two-time covariance under the reference alone. Its coefficient can be large. It has not had independent AI review. No human has read this.
+
+### Statement
+
+Use an interior signed winner and a true history implying the two reference lines, allowing either line to be absent. Work on one arm of fraction $p$ with opposite fraction $q=1-p$, in the unit coordinates of (21) running from the outer endpoint to the winner. Write $Y$ for its centered noise bridge. Denote the conditional reference and true laws at this pin by $\nu,\mu$. Both retain the signed ceiling. In the notation of (21), $R_j$ now compares the actual kernel with the kernel **including** the reference line, and $D_j=R_j(m-\delta)/R_j(m)-1$ at positive density. Set $r=1/(4p)<1$ if there is a line, $r=0$ otherwise. Fix $r<c<1$ and use
+$$
+ L_c=\sqrt q\,\frac{c-r}{(1-r)\sqrt{c(1-c)}},\qquad
+ \tau=\left(1+\frac1{\exp(\sqrt{8/\pi}\,\delta L_c)-1}\right)D_j .
+$$
+Let $\Delta_a$ denote total variation distance on the observations $[a,1]$. For $0<a<c$, ordinary real thresholds $u,w$ and
+$$
+ B=\operatorname{Cov}_\nu(1_{\{Y_a\le u\}},1_{\{Y_c\le w\}})>0,
+$$
+we have
+$$
+             \Delta_c\le\tau,\qquad
+             \Delta_a\le(1+1/B)\Delta_c .                         \tag{59}
+$$
+The first bound comes from moving the pin. The second holds for arbitrary further upper tests, without moving the pin at all.
+
+### Moving the pin past the end of a line
+
+As for (23), first take finite grids and positive gaps. Lowering the height by $\delta$ raises the incoming constraints, including the reference, by $k t$ in centered coordinates, where $k=\delta\sqrt q$. The signed ceiling decreases. On the revealed grid from $c$ to $d<1$ the conditional probability of the extra tests at the lower height and ordinates $y$ is at least the old probability at $y-kt$. Indeed extend $kt$ on the unobserved left by the same line all the way to zero, so on subtracting it the reference line is exactly aligned. Use the linear return to zero on the right. The signed ceiling is tighter after this subtraction, so the conditional comparison in (23) still holds.
+
+The reference law itself can now move upwards. Compensate by subtracting
+$$
+             J(t)=k\min(t,r(1-t)/(1-r))
+$$
+from the reference bridge at the lower height. This aligns its line and tightens the signed ceiling. The Gaussian change of density from the subtraction is decreasing in the ordinate at $r$, since $J$ is a concave tent with its only slope drop there. Include $r$ in the grid. Association therefore puts the translated law stochastically below the old reference. For $r=0$ there is no translation. By monotonicity of the extra-test probability, (23) holds with the displacement on the revealed grid replaced by
+$$
+         kt-J(t)=k(t-r)/(1-r)\ge\delta L_c\sqrt{t(1-t)} .
+$$
+Indeed $(t-r)/\sqrt{t(1-t)}$ increases for $t>r$. The log-concave transition argument and (24) work unchanged with the line in the reference. Use the level-set proof of (21) on $[c,d]$, then the same grid and contact limits and $d\uparrow1$. This gives the first inequality of (59).
+
+### Detecting earlier tests by one later ordinate
+
+First work on a finite grid under the looser bridge law. It is Markov and remains associated under further upper boxes. Write $C=\{Y_c\le w\}$, $P=\nu(C)$ and for $a\le t\le c$ put
+$$
+                 W_t=P-\nu(C\mid Y_t).
+$$
+This is nondecreasing in $Y_t$ by the endpoint tilt. It is a martingale by the Markov property. Thus $E_\nu(W_t)_+=E_\nu(-W_t)_+\ge B$, by Jensen and the definition at $a$.
+
+Let $E$ be any upper box on the ordinates from $a$ to $c$, and put $z=\nu(E)$. Then
+$$
+                  \nu(C\cap E)-Pz\ge B z(1-z).                  \tag{60}
+$$
+For $0<z<1$, consider each individual test $Y_t\le y_t$ in the box.
+
+* If at some test $W_t\le Bz$ throughout its passing set, conditioning on passing it increases the probability of $C$ by at least $B(1-z)$. In fact the conditional mean of $(-W_t)_+$ is at least its unconditional mean by monotonicity, and that of $(W_t)_+$ is at most $Bz$. All remaining tests increase the probability further by association.
+* Otherwise on failure of any test $W_t\ge Bz$, by monotonicity. Split $E^c$ according to the **first** violation. Given that time and its value, the conditional chance of $C$ is at most $P-Bz$ by the Markov property. Summing the disjoint contributions gives (60).
+
+Now impose all extra tests through $c$ only, giving a law $\eta$. On $[a,1]$ its unnormalized density relative to $\nu$ is the product of an upper box on $[a,c]$ and a decreasing factor of $Y_a$ from the earlier tests. Every positive superlevel is again an upper box. For any observation event $A$,
+$$
+ \nu(A\cap E)-\nu(A)z\le \min(\nu(A),z)-\nu(A)z\le z(1-z).
+$$
+Integrate (60) over the levels and divide by the normalizer. Then $B$ times the distance of $\eta$ from $\nu$ on $[a,1]$ is at most $\eta(C)-P\le\mu(C)-P\le\Delta_c$. For the remaining box $F$ after $c$, the distance from $\eta$ to $\mu$ is at most $\eta(F^c)\le\nu(F^c)\le\Delta_c$. The first inequality uses conditioning, the second association, the last $\mu(F)=1$. The triangle inequality proves (59) on the grid.
+
+Take dense grids with all edges, both fixed times and the same inward pin gaps in the two laws, then take the contact limits as in (1). To see the passage for the second inequality, one can use the already proved grid estimate $\Delta_c\le\tau$ throughout, giving $\Delta_a\le(1+1/B)\tau$. For the sharper version with $\Delta_c$ itself, use (60) directly in the limiting reference. It passes to every continuous upper test box on $[a,c]$ by dense monitoring, also including fixed point thresholds. The Markov decomposition of the earlier factor at $a$ is given by the ratio of the two left kernels, decreasing by the same endpoint tilt. Contact normalizers are constant in this ordinate. If necessary truncate this factor and use monotone convergence. Neither law has an atom at either fixed threshold. The future box involves no new contact at the winning pin, since the incoming tests have strict slack there. Thus the preceding level integration and conditioning proof applies in the limit as well.
+
+The [finite test](../sim/cart/gate/test_witness_price.py) checks the second inequality of (59) on all 243 upper boxes of a five-site Markov bridge with three values per site, and (60) on all 27 boxes between the two thresholds, with integer weights.
+
+### Cost of the whole subtree
+
+For some $\kappa>0$ depending just on the reference at this pin,
+$$
+       \Delta_a\le(1+1/(\kappa a))\Delta_c
+                           \qquad(0<a\le1/4).                    \tag{61}
+$$
+Here is the small-$a$ point. Choose $t_0<c$ strictly inside the initial collar before the signed search. There the reference is either free or has just the straight line. Choose $w$ with $0<\nu(C)<1$. The conditional probability of $C$ given $Y_{t_0}=y$ is nonincreasing and nonconstant. Indeed it tends to one as $y\to-\infty$. Before imposing any upper tests the ordinate at $c$ given $y$ is Gaussian with mean tending to $-\infty$ and bounded variance. The tests only lower it, first at positive gaps and then in the entrance limit. All sufficiently negative intervals of $y$ have positive probability by support.
+
+For a line of slope $h$ on this collar write $d=h t_0-y>0$, the terminal gap. Conditional on $y$, the inward gap at $a<t_0$ divided by $\sigma=\sqrt{a(t_0-a)/t_0}$ has the law
+$$
+       \left|Z+\sqrt{\frac{a}{t_0(t_0-a)}}\,d\,e_1\right|,
+             \qquad Z\sim N(0,I_3).
+$$
+This is the [radial bridge at a contact](cart-contact.md#3-deriving-the-entrance-weight), with a linear boundary. Use $u=ha-\sigma$ in (59). For two fixed terminal gaps $d_2>d_1>0$, the difference of the conditional probabilities of $Y_a\le u$ at these gaps is bounded below by a positive multiple of $a$ for sufficiently small $a$. Indeed the probability of the norm exceeding one is increasing in the shift by slicing the ball parallel to $e_1$. At shift $s=0$ its first derivative vanishes and its second derivative is
+$$
+     E[(Z_1^2-1)1_{\{|Z|>1\}}]>0
+$$
+by integration of the translated density and subtraction of the complementary ball. In the free case use $u=0$ and the ordinary conditional normal with mean $ay/t_0$ and deviation $\sigma$. For any two distinct fixed ordinates the difference in the decreasing direction is then of order $\sqrt a$.
+
+By the Markov property the covariance in (59) is the covariance of the two conditional probabilities given $Y_{t_0}$. Both decrease in that ordinate. Choose two separated portions of its support, each of positive mass, on which the probabilities of $C$ are separated by a positive amount. Use the two adjacent endpoints of these portions in the preceding estimate. In the formula for covariance as half the expected product of differences on two independent copies, just the pairs across these portions give $B\ge k a$ for $0<a\le a_0$ with $k,a_0>0$. For $a\ge a_0$ use $\Delta_a\le\Delta_{a_0}$ and reduce $\kappa$ if needed. For instance take $a_0<\min(c,1/4)$ and $\kappa=4ka_0$. This proves (61).
+
+Let $b$ be the child bias and $K$ its full optimally pruned residual. Couple the two laws on nested observations as in the [proof of (22)](#whole-subtrees-at-the-two-pins), now matching two probability measures. The minimum probability of disagreement on each projection is $\Delta_a$. Integrating the savings bound gives
+$$
+ \begin{aligned}
+ E_\mu K &\ge E_\nu K-b\int_0^1 3u^2\Delta_{u/4}\,du\\
+         &\ge E_\nu K-b(1+6/\kappa)\tau .
+ \end{aligned}                                                    \tag{62}
+$$
+One may instead integrate (59) with any proved curve of covariance lower bounds. At a differentiability point of $R_j$ with positive density let $\delta\downarrow0$. The price loss is at most $\gamma_j\rho_j$ as in (27), now with
+$$
+        \gamma_j=b(1+6/\kappa)\sqrt{\pi/8}/L_c,\qquad
+        \rho_j=-(\log R_j)' .
+$$
+In particular if the ratio to the two-line parent reference has derivative zero, both nonnegative arm rates vanish wherever both exist. Equations (59) and (61) then give equality in law on every compact observation away from the remote pin, hence on the full paths by continuity.
+
+This permits (27) and (56) at the true pin with the two-line reference, using lower means for the corresponding **line-restricted** reference children. On a box one needs a proved common coefficient or measurable pointwise bounds. The free-arm credit from (19) cannot simply be substituted for the new reference price. Nor does this argument compare actual grandchildren after conditioning on the artificial mixture in (29). A quantitative next step is to enclose the two-time probabilities by inserting two ordinate thresholds in the killed transition products and to use the resulting integrated bound in (62).
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the two scalar alternatives and the level comparison of (60), the tent displacement and the weighted loss estimate in `WallStep.anchor_low`, `WallStep.anchor_high`, `WallStep.anchor_level`, `WallStep.anchor_shift` and `WallStep.anchor_weight`. The conditional mean, monotonicity and covariance bounds are inputs. The probability arguments are on paper.

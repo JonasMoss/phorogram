@@ -11,6 +11,42 @@ from witness_price import aggregate, height_fold, height_surplus, location_price
 
 
 class WitnessPrice(unittest.TestCase):
+    def test_anchor(self):
+        # Finite Markov bridge with positive likelihood-ratio transitions.
+        # Reveal sites 1 through 4, with the later test at site 3.
+        states=range(3)
+        kernel=[[5,2,1],[2,4,2],[1,2,5]]
+        paths=list(product(states,repeat=5))
+        def weight(path):
+            p=(1,)+path+(1,)
+            return math.prod(kernel[a][b] for a,b in zip(p,p[1:]))
+        def project(measure,start):
+            ans={}
+            for path,wt in measure.items():
+                key=path[start:]
+                ans[key]=ans.get(key,0)+wt
+            return ans
+        def l1num(ref,act,m,n):
+            return sum(abs(n*w-m*act.get(x,0)) for x,w in ref.items())
+        weights={path:weight(path) for path in paths}
+        m=sum(weights.values())
+        prior=[project(weights,i) for i in (1,3)]
+        def mass(test):
+            return sum(w for path,w in weights.items() if test(path))
+        early=mass(lambda x:x[1]==0)
+        late=mass(lambda x:x[3]==0)
+        cov=m*mass(lambda x:x[1]==x[3]==0)-early*late
+        self.assertGreater(cov,0)
+        for cuts in paths:
+            actual={p:w for p,w in weights.items() if all(
+                a<=b for a,b in zip(p,cuts))}
+            n=sum(actual.values())
+            d,e=[l1num(r,project(actual,i),m,n) for r,i in zip(prior,(1,3))]
+            self.assertLessEqual(cov*d,(cov+m*m)*e)
+            if cuts[0]==cuts[4]==2:
+                joint=sum(w for p,w in actual.items() if p[3]==0)
+                self.assertGreaterEqual((joint*m-late*n)*m*m,cov*n*(m-n))
+
     def test_budget(self):
         from witness_price import budget_price
         # Two locations, each active for one unit of time. Save credit
