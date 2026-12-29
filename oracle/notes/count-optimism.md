@@ -3202,8 +3202,11 @@ minimax claim over all of $\ell^2$.
   spacings, a bound on moving bridge increments and the time budget).
   [<code>Broad.Initial.controlled</code>](../lean/HistogramAIC/LikelihoodBroadPersist.lean)
   bounds moving increments (**Lean, conditional** on initial bridge
-  bounds and the time budget). Next derive the initial bounds from
-  the scan. Initial
+  bounds and the time budget).
+  [<code>Broad.initial_event</code>](../lean/HistogramAIC/LikelihoodBroadScan.lean)
+  gives those initial bridge bounds (**Lean** on the fixed-sample
+  scan event under explicit size inequalities). Next prove the
+  large-spacing event for the broad groups. Initial
   exception bounds and the change of law remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.

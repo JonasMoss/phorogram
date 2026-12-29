@@ -3502,8 +3502,36 @@ satisfies $M\le\tau(B+9M)$.
 therefore give the preceding moving increment bound with
 $D+36B\tau$ in place of $D$. For $N\le n$, the initial large
 spacings and $(D+36B\tau)\tau/d\le1/n$ suffice for full activation.
-The initial bridge and spacing bounds remain to be derived on the
-sampling events. No human has read this proof.
+No human has read this proof.
+
+**Lean.** [<code>Broad.initial_event</code>](../lean/HistogramAIC/LikelihoodBroadScan.lean)
+supplies the initial bridge bounds for the linear density on one
+event of probability at least $1-n^{-4}$ for $n>0$ iid observations.
+The event works simultaneously for all equal grid blocks of width
+$w_b\ge 1/n$, all integer group sizes $m>0$ and all integer count
+caps $c$ satisfying the two inequalities below. Here $c$ is the
+block cap, separate from the lower endpoint of the count window.
+With $J=\log(507n^{10})+2$, put
+$$
+ e_k=2\sqrt{Jk}+6J+4,\qquad b_k=2e_k/n,\qquad s_k=2(k+e_k)/n.
+$$
+Require $2nw_b+7J\le c$ and $b_c\le w_b$. The decoded count is
+at most $c$ and the preceding bounds hold with
+$$
+ B=2b_c,\qquad D=b_{2m}+(2b_c+b_c/w_b)s_{2m}.
+$$
+[<code>Broad.Window.err</code> and <code>Broad.Window.increment</code>](../lean/HistogramAIC/LikelihoodBroadScan.lean)
+use the interval deviance scan. On intervals with at most $k$
+points the absolute count error is at most $e_k$ and the length
+is at most $s_k$. For widths below $1/n$ use the upper count bound
+on a containing interval of width $1/n$ inside the block.
+Consecutive group boundaries enclose at most $2m$ points, including
+the final group. The two terms multiplying $s_{2m}$ account for
+variation of the density denominator and the linear correction.
+This still leaves the large-spacing event for activation and the
+numerical bounds at the chosen scales. Build with
+<code>lake build HistogramAIC.LikelihoodBroadScan</code>.
+No human has read this proof.
 
 **Lean.** [<code>Rule.total_lip</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
 gives a locally Lipschitz extension for each fixed initial sample,
