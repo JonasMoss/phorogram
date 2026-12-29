@@ -28,7 +28,10 @@ Its penalty [exceeds perfect optimism to first order](#rmg-and-perfect-optimism)
 at the critical count (Paper, unrefereed).
 A [smaller price with a linear pilot](#a-pilot-correction-with-a-smaller-rmg-penalty)
 matches mean optimism in relative error (**Lean**) and
-[attains hindsight](#trading-cuts-for-a-long-gap) (**Lean**). Its [finite-sample comparison](#a-finite-sample-comparison-in-lean)
+[attains hindsight](#trading-cuts-for-a-long-gap) (**Lean**).
+The [random correction itself](#consistency-of-the-random-correction)
+is uniformly relatively consistent on compact critical count windows
+(**Paper**, unrefereed). The [finite-sample pilot comparison](#a-finite-sample-comparison-in-lean)
 is proved in Lean. The [pilot alone attains hindsight](#a-lower-bound-for-hindsight)
 with an end-to-end Lean proof.
 The first conclusions are for $f=1/2+x$ only.
@@ -2000,9 +2003,9 @@ The [formal theorem](../lean/HistogramAIC/LikelihoodSnap.lean)
 <code>OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.perfect_equivalence</code>
 uses $n=m+1$ and $k=j+1$. It takes no comparison hypotheses.
 Build with <code>lake build HistogramAIC.LikelihoodSnap</code>.
-The expectation is taken before the absolute value. For a ratio
-guarantee on the random correction itself, see the separate
-[reference-sample argument](#a-ratio-guarantee-with-reference-samples).
+The expectation is taken before the absolute value. The
+[one-sample ratio result](#consistency-of-the-random-correction)
+below needs a separate concentration argument.
 The [attainment theorem](#trading-cuts-for-a-long-gap) covers the
 selected count over the full list. No human has read this proof.
 
@@ -2527,6 +2530,419 @@ $EP/n\le aH_n+O_a(1/n)$. Using the preceding lower rate in the
 pilot inequality gives the result by <code>reduced_attains</code>.
 Build with <code>lake build HistogramAIC.LikelihoodExchange</code>.
 
+#### Consistency of the random correction
+
+**Paper.** In the [same observation-cut experiment](#a-pilot-correction-with-a-smaller-rmg-penalty),
+with the same pilot, zero correction on unavailable counts and any fixed $0<c<M<\infty$,
+$$
+ E\sup_{cd\le k\le Md}
+ \left|\widehat C_k/C_n(k)-1\right|\longrightarrow0 .
+$$
+This includes data-dependent indices confined to the window. It does
+not identify the optimism of selecting the index. No AI agent has
+refereed this argument and no human has read it.
+
+**Idea.** Recover the centred gap
+$Z_k=n(P_n-P)\log(\hat f_k/f)$ as a directional derivative of training
+gain. Move broad cuts according to the accumulated count error.
+Inside rare cells dilate the winning short interval at a rate depending
+on its count and length. This second motion matters because the two
+Poisson deviances need not agree. Independent blocks make the two
+secants of the maximum concentrate. A change of variables makes their
+expectations agree to the required accuracy. We only need to identify
+the derivative on the original fitted paths.
+
+Work in physical coordinates $u=nt$, with intensity
+$\lambda(u)=f(u/n)$, and Poissonise until conditioning on $n$.
+Use $l$ for length in these coordinates, $y=\int_I\lambda$,
+$g=r/l$, $dM=\lambda\,du-dN$ (here $M$ in a differential denotes
+the residual process). On a bin use reward
+$$
+ F_I=r\log g-\int_I\log\lambda\,dN+y-r=A-B_I-X_I .
+$$
+The offset vanishes in the full conditioned sum. Write $H=nh$,
+$a=.08$, $b_*=.06$, $\tau=n^{-b_*}$ and $R\asymp H n^a$.
+Divide the domain into equal deterministic blocks of length $R$.
+Below, polynomial factors in $L$ are denoted by $\mathrm{poly}(L)$
+and may change at each occurrence. All window estimates are
+simultaneous over the integer indices. Use the interval, spacing, cross
+term and disjoint scan events [above](#a-scan-on-observation-endpoints).
+We may increase constants in their tail bounds. We detail additional
+exceptions below. It suffices for supplementary events to fail with
+probability $o(L^{-3})$ under conditioning, since on the original
+scan and pilot events $|Z_k|+|\widehat C_k|=O(T\log L)$ uniformly,
+and elsewhere the deterministic bound is $O(nL)$.
+
+**Block comparison.** Let $W(p)$ sum independent block maxima of
+$\sum(F_I-p)$ with fixed block ends, interior observation cuts,
+occupied bins of length at least one and bin counts $r\le C_* H$
+(round down). Take $C_*$ sufficiently large depending on $c,M$.
+Use zero on blocks without paths. For each $k$ in the window there
+is a price on a deterministic mesh of step $n^{-2}$ in
+$[(1/2+\eta)x,Cx]$, for constants $\eta>0,C<\infty$, such that
+the fitted path split into blocks has priced reward within
+$$
+ O((d n^{-a}+n^a)\,\mathrm{poly}(L))=o(d\tau)
+ \quad\text{of }W(p).                                           \tag{32}
+$$
+Moreover any global competitor of maximum length at most $C_*H/3$
+has priced reward at most $W(p)+o(d\tau)$, regardless of its count.
+
+Here are details. On the interval event a bin of length $O(H)$
+has $|F_I|\le C' L$, by $A\le C'L$, $B_I=O(l^3/n^2)$ and
+$|X_I|\le C'(l/n)(\sqrt{lL}+L)$ by integration by parts.
+All global fitted lengths are $O_c(H)$. Bisecting a longer bin
+at a nearby observation wins at least
+$c' l^3/n^2-C'(\sqrt{l^3 L}/n+L)$ by the difference of the two
+empirical heights and strict convexity of $v\log v$ on bounded
+heights. A disjoint pair of total length $O_c(H)$ can be merged
+for $O_c(L)$ by averaging lengths. Choose $C_*$ with ample slack
+for these fits and the local changes below. To split at a block
+boundary keep consecutive cuts on either side far enough away
+to leave occupied pieces of length at least one. Only cuts within
+$O(L)$ need be dropped by the spacing bound. New lengths increase
+over the trimmed bins by at most $O(L)$. Conversely, at a block
+join drop the artificial cut and any internal cuts within two
+units of it, merging across the join. Either operation costs
+$\mathrm{poly}(L)$ per join, including price. The reverse operation
+needs no count cap on the merged bin.
+
+Uniformly on the price interval, block winners have at most
+$n^a\mathrm{poly}(L)$ bins and absolute value at most
+$n^a\mathrm{poly}(L)$. Indeed in each block at most $O(n^a)$
+disjoint touching pairs exceed $x+C'\log L$ in combined $A$.
+Use the [anchor factorial proof](#a-scan-on-observation-endpoints)
+with $R$ replacing $n$ in the numerator and $m=\lceil n^a\rceil$,
+omitting boundary pairs. Also
+$\sum |X_I|\le C R(\sqrt{HL}+L)/n=O(n^a L)$ by the individual
+bound. Pair successive bins and compare with a rounded equal trial
+of lengths comparable to $H$. In particular the block reward uses the offset even before
+conditioning. These local events can have failure
+$O(n^{-30})$ per Poisson block.
+
+Minimise $W(p)+pk$ first on the continuous price interval.
+At the lower endpoint every maximiser has total count above $Md$.
+Indeed for smaller counts the global pair scan (omit boundary
+pairs), cross bound and $B\gtrsim n/(Md)^2$ give priced value
+$\le -c_M T$. The cross bound applies to block partitions too,
+or glue first at negligible cost. The alternating trial at $Kd$
+for fixed large $K$ gives at least
+$(-G(K/2)-\eta K-o(1))T$ after splitting. Choose $K$ first,
+then $\eta$ small. At the upper endpoint every maximiser has
+count below $cd$ by the single scan $A\le C'L$, the cross bound
+and comparison with a rounded $cd/2$ trial, taking $C$ large.
+Thus at a minimiser the sums of smallest and largest winning
+counts bracket $k$. Switch blocks one at a time to come within
+$n^a\mathrm{poly}(L)$ of $k$. Glue and restore the exact count
+by cheap disjoint merges as above or splits. For splits there
+are $\gtrsim d$ bins of length at least a small constant times
+$H$ by the upper length bound and total length. This proves (32)
+by optimality. Rounding the price costs $O(1/n)$.
+
+**Which short bins matter.** With $y<H/L^8$ defining short as
+before, all but $O(d\log L/L)$ short bins are isolated between
+long bins. To verify this, consider maximal runs of $m\ge2$ shorts.
+For bounded $m$, absorb pairs into the left long neighbour,
+retaining one short if $m$ is odd. For the retained bin insert
+a spacing earning $x-O(\log L)$ within $H/L^{30}$ of the old
+last short's start, using the simultaneous [spacing trial](#reducing-the-range-of-counts).
+For even $m$ simply extend the left neighbour. Changes of $B,X$
+on the broad neighbours cost $O_m(1)$ by the interval bound on
+the moved strip and the change in log average $O_m(h/L^8)$
+times the centred count on the common part. The old short $B,X$
+cost $O(m)$ by their individual bounds. The old short $A$ sum
+is at most $\lceil m/2\rceil(x+C'\log L)$ plus scan excess.
+Thus the saving is at least a constant times $\eta m L$ apart
+from old neighbouring long $A$ and scan excess. For $m$ above
+a sufficiently large fixed constant depending on $\eta$, replace
+the whole stretch including the neighbouring long bins by
+$O(1+m/L^8)$ roughly equal pieces of length at most $2H$,
+rounded to observations (one piece suffices on short stretches).
+Their total priced cost and the old neighbours' rewards are
+$O((1+m/L^8)L)$, with constants independent of $m,\eta$.
+This gives the same saving by pairing. At domain ends use this
+last construction also for bounded runs at cost $O(L)$.
+Use alternating runs to avoid shared neighbours. By (32) and
+the upper comparison the total possible improvement is $o(d\tau)$,
+and old long $A$ sum to $O(d\log L)$. This proves the assertion.
+
+For isolated shorts replace just the short by that same spacing
+trial, extending or trimming the neighbours. The same estimates
+give $A\ge x-C_0\log L$ except for $O(d/L^5)$ bins, by taking
+$C_0$ large, using the long scan excess over $C'\log L$ and
+again testing disjoint changes together. Set $s_0=x-C_0\log L$.
+The dyadic grid scan from length $L^D$ upwards excludes all but
+$O(d/L^5)$ such high bins with $y>L^D$, taking $D>C_0+50$.
+These conclusions persist on the split path with
+$O(d n^{-a}\mathrm{poly}(L))$ further exceptions.
+
+**Two motions.** Use separate flows, each for signed time at most
+$\tau$, within fixed blocks and at fixed point count. Write $v$
+for velocity in $u$ coordinates, interpolated linearly between
+observations and fixed block ends. For a fixed path the exact
+derivative of its block reward is
+$$
+ -\int(g-\lambda)\,dv+\int (v/\lambda)\lambda'\,dM .           \tag{33}
+$$
+This follows by differentiating lengths and the reference term
+and integrating by parts. We give estimates uniform along each
+flow starting on the interval event. For the broad motion group
+successive physical spacings, including both end spacings, into
+fixed rank groups of size between $m=\lfloor H/L^{100}\rfloor$
+and $2m$ (use zero motion if too few). With $M$ reset at the
+left block end, prescribe at group ends the values of
+$$
+ V(u)=M(u)/\lambda(u)-
+ \frac{u-u_{\rm left}}R\,M(u_{\rm right})/\lambda(u_{\rm right}).
+$$
+Distribute each increment $\Delta V$ among its spacings $s_i$
+in proportion to $\phi(s_i)$, a bounded smooth function zero
+up to two and one from three onwards, between zero and one.
+Smoothly floor the denominator $\sum\phi$ at a small constant
+times $m$ and switch off the entire block smoothly if any group
+has sum below twice that floor (fully on above three times).
+Actual sums exceed four times the floor with overwhelming
+probability. Indeed every stretch of length comparable to $m$
+has a positive fraction of disjoint empty intervals of length
+four by independent Poisson trials and a grid union bound, and
+a spacing contributes to $\sum\phi$ only once, so use trials
+with occupied unit intervals on both sides. Use zero flow also
+for block counts above $3R$.
+
+Thus $|v|\lesssim\sqrt{RL}$, $|v'|\lesssim\sqrt{L/m}$,
+$|v-V|\lesssim\sqrt{mL}$ by interval concentration. These
+bounds persist with relaxed constants. At group ends the residual
+changes at rate $\lambda v$, so its maximum stays $O(\sqrt{RL})$
+by Gronwall. Differences across a group change at rate
+$O(|\Delta V|+m\sqrt{RL}/n)$, giving the same increment bound
+$O(\sqrt{mL})$. Individual spacing speeds are $O(\sqrt{L/m})$.
+Consequently on lengths up to $O(H)$ residual increments change
+by at most
+$O(\tau l(\sqrt{L/m}+\sqrt{RL}/n))$, preserving the interval
+bound there. No interval crosses the width floor.
+
+On a long bin of the split fit the first term in (33) equals
+$-\int_I\log(g/\lambda)\,dM+o(1)$ uniformly, evaluated at the
+starting sample. Indeed $g-\lambda$ has supremum and variation
+$O(h L^4)$ there. Replacing $v$ by $V$ costs
+$O(hL^4\sqrt{mL})=o(1)$ by integration by parts (use increments
+on left-open, right-closed bins). The bridge slope costs
+$O(hL^4 H\sqrt{L/R})=o(1)$, and differentiating $1/\lambda$
+costs $O(h L^4 H\sqrt{RL}/n)=o(1)$. Replacing
+$(g-\lambda)/\lambda$ by its logarithmic counterpart costs
+$O(h^2L^8\sqrt{HL})=o(1)$ by variation and the residual bound.
+These estimates hold at moved positions also. To compare the
+last integral to its initial value, pull it back by the linear
+interpolation of the motion. The log ratio changes in supremum
+and variation by $O(\tau(\sqrt{L/m}+\sqrt{RL}/n))$ (the log
+height is constant on the bin), and the continuous measure
+changes by at most that order times length. Both errors are
+$o(1)$ by the same residual estimate. The second term in (33)
+over a block is $o(1)$ by integration by parts, bounded by
+$C\sqrt{RL}(\sqrt{RL}+R\sqrt{L/m})/n$.
+
+On short bins the broad first term is $O(L)$ and is $o(1)$
+for $y\le L^D$. Indeed use the slope bound up to length $m$
+with $|g-\lambda|\le C(\sqrt{L/l}+L/l+l/n)$, and beyond it
+use $|v(\mathrm{right})-v(\mathrm{left})|\le C\sqrt{lL}$
+from $V$ and the approximation error, separating the variation
+of $\lambda$ by integration by parts. The same $O(L)$ estimate
+works up to $O(H)$.
+
+For the short motion partition each block into equal fixed cells
+of length $\asymp U=L^E$, $E$ sufficiently large after $D,C_0$.
+Consider admissible internal observation pairs of rank difference
+at most $L^{D+2}$. On a cell whose maximum $A$ exceeds $s_0-1$
+with unique winner $[i,j]$, give points on that interval velocities
+$$
+ v(u)=(u-u_i)\log(y/r)
+$$
+and points to its left zero velocity. Taper linearly from the
+right endpoint velocity to zero over another length $l$ to its
+right, using the positive part smoothed over a fixed fraction
+of $l$ near the end of the taper. Use only winners of length
+$\le L^{D+4}$ and at distance at least $3L^{D+4}$ from cell
+ends. Apply smooth switches, fully on below half the length cap
+and beyond twice the margin, and fully on at $A\ge s_0$.
+Switch off on cell counts above $4U$ (take cell lengths between
+$U$ and $1.1U$), and near any of the following degeneracies,
+using zero up to $\delta=L^{-P}$ and one from $2\delta$ onwards,
+with $P$ sufficiently large after $E$:
+
+* a point within $\delta$ of a cell end,
+* any pair length within $\delta$ of one,
+* the winning score within $\delta$ of another candidate score.
+
+Products of smooth switches suffice. For the last switch use
+all competitors against the winner. Thus the field is smooth
+on ordered configurations, with derivatives through order two
+bounded by $\mathrm{poly}(L)$ locally in each cell. At cell
+crossings the affected cells are switched off. Coincident points
+have equal velocities by interpolation (at a winner endpoint
+use the corresponding endpoint value). This flow too preserves
+ordering and every width test, including across cells since
+moving points are well inside. The second term of (33) summed
+over blocks is $O(\mathrm{poly}(L))$ by absolute values.
+
+Here are details ensuring the switches leave sufficiently many
+fitted gaps untouched. Except for $O(d/L^4)$ high gaps with
+$y\le L^D$, they lie well inside cells, all degeneracy tests
+pass with margin $4\delta$, and the cell count is ordinary.
+For the boundary claim count left anchors within $10L^{D+4}$
+of an end, using the anchor scan at $s_0$ and choosing $E$
+large. For the other claims the expected number of candidate
+witnesses above $s_0-2$ is $\le d\,\mathrm{poly}(L)$.
+Given an inserted left anchor and rank difference $r$, the
+density at mass length $y$ is
+$e^{-A}r^r e^{-r}/((r-1)!\,y)$, bounded by
+$\mathrm{poly}(L)e^{-s_0}$ in the indicated range for $y\ge1/2$.
+Thus the witness's own near-width test costs an additional
+$O(\delta)$ in the length integral. Given its endpoints the
+interior points are ordered iid with density bounded by a
+constant, and exterior points are Poisson. For any other pair
+integrate one endpoint distinct from the two fixed ones, summing
+over possible ranks. The one- and two-point intensities cost
+only polynomial factors in $L$. A near tie to the witness
+restricts length to measure $\le\delta\,\mathrm{poly}(L)$
+since $|1-r'/y'|$ is bounded below by an inverse polynomial
+at these levels, on either branch. The same bound applies to
+near-width and cell-edge tests on free points. These local
+estimates transfer to fixed $n$ by the bounded mass ratio on
+the complement of a cell or the short anchor window. Taking
+$E$, then $P$, large makes the expected discarded count
+$o(d/L^8)$, so Markov suffices. Count and spacing tails handle
+the caps. For each retained isolated fitted gap the cell winner
+must be that gap. Replacing it by any candidate changes training
+reward by the difference of $A$'s up to $O(h\,\mathrm{poly}(L))$
+by the [neighbour calculation](#transferring-the-cell-bound-through-global-selection)
+with broad lengths $\gtrsim H/L^8$. This error is smaller than
+$\delta$. Here the near-tie exclusion is against the original
+witness even before knowing it wins.
+
+On this gap (33)'s first term is
+$(y-r)\log(y/r)=A+J$ at zero, and changes by
+$O(\tau\,\mathrm{poly}(L))$ along the flow by the local derivative
+bounds. Its contribution to $Z_k$ differs by $o(1)$ since
+$|\log(\lambda/(y/l))|=O(l/n)$. On long bins the short motion
+costs $o(1)$ by variation against a bounded polynomial in $L$.
+On arbitrary bins of length $l=O(H)$ the first term is
+$O(L\log L)$. In fact the velocity increment due to a winning
+gap of length $q$ is bounded by
+$C\min(q,l)|\log(y_q/r_q)|$, with log factor $O(\log L)$
+for $q\lesssim L$ and $O(\sqrt{L/q})$ for larger $q$ by interval
+concentration. Only the two endpoint cells matter for the
+increment. Multiply by the preceding height error bound and
+allow $O(l\,\mathrm{poly}(L)/n)$ for intensity variation.
+These bounds persist since displacements are at most
+$\tau\,\mathrm{poly}(L)$. Each exceptional bin also contributes
+$O(L\log L)$ to $Z_k$ by $A+J-X_I$. The discarded bins therefore
+cost $O(d\log^2 L)=o(n^{1/3})$. Splitting costs only polynomial
+factors per join. Together the two fixed-path derivatives,
+even evaluated at separate times in $[-\tau,\tau]$, sum to
+$Z_k+o(n^{1/3})$ uniformly.
+
+**Smoothing and concentration.** For completeness the total
+variation cost per Poisson block of either flow for $|t|\le\tau$
+is at most
+$$
+ C\tau n^{a/2}\mathrm{poly}(L).                               \tag{34}
+$$
+Given the count, let $\rho$ be the ordered point density,
+proportional to $\prod_i\lambda(u_i)$. Write
+$D_\rho v=\mathrm{div}\,v+v\cdot\nabla\log\rho$ for the
+divergence of the vector of point velocities. Twice integrating
+by parts gives
+$$
+ E(D_\rho v)^2
+ =E\left[\mathrm{tr}((Dv)^2)-v^\top(\nabla^2\log\rho)v\right].
+$$
+Indeed integrate against $-\partial_i D_\rho v$ times $v_i$,
+then transfer the weighted derivative in $j$ from
+$\partial_i v_j$ to $v_i$. There is no boundary term since
+the field is tangent to each flat face, hence its tangential
+derivative is tangent there too. The curvature term is bounded
+by $C E\sum v_i^2/n^2$. For the short field the Jacobian is
+cell diagonal and each active cell costs $\mathrm{poly}(L)$.
+Their expected number is $\le R\,\mathrm{poly}(L)e^{-s_0}$
+by the same witness integral.
+
+For the broad field compute the trace in linear spacing
+coordinates omitting the very last spacing. On the ordinary
+event the Jacobian is block lower triangular by rank group,
+since the endpoint residual at the block end is fixed given
+count. In each complete diagonal block the derivative of
+$\Delta V$ has entries $O(1)$, multiplied by a vector of
+normalised weights of norm $O(1/\sqrt m)$. The derivative
+matrix of the weights has Frobenius norm $O(1/\sqrt m)$
+by the quotient rule. Thus the squared Frobenius norm of
+this diagonal block is $O(1+|\Delta V|^2/m)=O(L)$.
+In the last group the increment is fixed given previous
+spacings. The omitted spacing contributes a repeated column
+of norm $O(m^{-3/2})$ to the retained weight derivatives
+through the denominator. This gives the same bound. The
+absolute trace of the square is bounded by the sum of these
+diagonal block bounds. Exceptional events cost negligibly
+by the polynomial bounds from the smooth floors and count
+cutoff (take arbitrarily large tail exponents). This proves
+$E(D_\rho v)^2\le n^a\mathrm{poly}(L)$ after averaging counts.
+Differentiate the integral of a smooth bounded test function
+composed with the flow, using the autonomous flow identity
+$\partial_t(\psi\circ\Phi_t)=v\cdot\nabla(\psi\circ\Phi_t)$.
+Integration by parts and Cauchy–Schwarz prove (34).
+
+For each motion write $W_t$ for the priced maximum sum at the
+changed observations. On ordinary initial blocks each summand
+and its time derivative wherever defined are bounded by
+$B_*=n^a\mathrm{poly}(L)$ throughout. Indeed the rank cap
+implies lengths $O(H)$, and the bounds for (33) apply per
+bin. In the block count argument the reward change per bin
+is $o(1)$ apart from the common reference integral in (33),
+so the same price margin works. Feasible rank paths stay fixed.
+The maximum is absolutely continuous with derivative almost
+everywhere given by any active path. For concentration replace
+summands by zero on initially exceptional blocks of probability
+$O(n^{-30})$, using the local events in the block comparison
+and motion bounds only, with a common truncation for both
+motions and all prices. Denote expectations of these truncated
+sums by $w_t$. At a changed configuration take a fixed measurable
+maximiser's derivative clipped to $[-B_*,B_*]$, zero if no path.
+Its expectation differs from that at zero by at most twice
+$B_*$ times (34). Removing initially exceptional blocks costs
+at most $O(B_* n^{-30})$ more per block. Integrating for either
+sign gives, uniformly in mesh prices,
+$$
+ |w_\tau+w_{-\tau}-2w_0|
+ \le C d\tau\,\mathrm{poly}(L)(\tau n^{a/2}+n^{-30})
+ =o(d\tau).
+$$
+Hoeffding over independent blocks puts $W_0,W_{\pm\tau}$ within
+$o(d\tau)$ of their respective centres simultaneously for the
+mesh, also after conditioning. Indeed the exponent at $d\tau/L$
+is at least $d n^{-a-2b_*}/\mathrm{poly}(L)$, and no truncation
+occurs with high probability.
+
+Finally a random choice among distant prices would not suffice.
+For each $k$ fix a **deterministic** mesh minimiser of $w_0(p)+pk$.
+Uniform concentration and (32) give the same $o(d\tau)$ shortfall
+there for the split fit, since its count differs from $k$ by
+$O(d n^{-a}\mathrm{poly}(L))$. Test both moved maxima with this
+path. Summing the two forward secants over the two motions
+bounds $Z_k$ from above up to $o(n^{1/3})$, and the backward
+secants bound it from below with the same accuracy. The two
+deterministic bounds differ by $o(d)$ after replacing maxima
+by their centres. Thus for deterministic numbers $z_{nk}$
+(the summed forward mean secants),
+$$
+ \sup_k|Z_k-z_{nk}|=o(n^{1/3})
+$$
+on the indicated events. Necessarily $\sup_k|z_{nk}|=O(T\log L)$
+by intersection with the scan event. The failure bounds at the
+start now give the display in mean too. Since $E Z_k=C_n(k)$,
+we can replace $z_{nk}$ by $C_n(k)$. The [pilot error](#pilot-error-and-selection)
+including reduced price is uniformly $o(n^{1/3})$ in mean
+supremum by $D_k=O(T\log L)$ on the scan event. Divide by the
+[uniform lower bound](#a-lower-bound-on-perfect-optimism).
+
 #### A ratio guarantee with reference samples
 
 **Paper.** If the benchmark law is available for simulation, average
@@ -2547,5 +2963,5 @@ $m/(L^{4/3}\log^2 L)\gg\log n$, sufficient for all counts.
 Apply the lower bound and the mean comparison. One could also
 average the exact centred gaps when the law is known.
 This argument does not justify simulating from a fitted line in
-place of the true law. Ratio consistency from one sample for the
-mean correction itself remains open here.
+place of the true law. The [one-sample proof](#consistency-of-the-random-correction)
+dispenses with the reference samples.

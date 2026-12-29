@@ -2726,8 +2726,10 @@ also cover oscillating widths.
 * **Likelihood with observation cuts.** Both [pilot-only attainment](likelihood-count.md#a-lower-bound-for-hindsight)
   and [attainment with reduced RMG](likelihood-count.md#trading-cuts-for-a-long-gap)
   are in **Lean**. The [mean optimism comparison](likelihood-count.md#a-pilot-correction-with-a-smaller-rmg-penalty)
-  is also in **Lean**. This calibration concerns the mean at
-  deterministic counts in the critical window.
+  is also in **Lean**. The [random correction](likelihood-count.md#consistency-of-the-random-correction)
+  has a uniform one-sample ratio guarantee (**Paper**, unrefereed).
+  Check the two perturbations and the block comparison independently
+  before formalising the concentration step.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
