@@ -19,14 +19,14 @@ namespace OracleCount.GridCone
 variable {n j : ℕ} {a T G β β₀ R A B D E m M W : ℝ} {x : ℕ → ℝ}
   {f q : ℝ → ℝ} {z X : Fin n → ℝ}
 
-private theorem prefix_eq (hn : 0 < n)
+theorem visit_prefix_eq (hn : 0 < n)
     (hc : ∀ t ∈ Icc (0:ℝ) 1, countIn (Ioc 0 (visitClock f t)) (sampleTimes n X) =
       countIn (Ioc 0 t) (draw n z)) {t : ℝ} (ht : t ∈ Icc (0:ℝ) 1) :
     (n:ℝ)*visitNoise n f (draw n z) t =
       (countIn (Ioc 0 (visitClock f t)) (sampleTimes n X):ℝ) - n*visitClock f t := by
   rw [visitNoise_count hn,hc t ht]
 
-private theorem scaled_chord {l r y u v : ℝ} (hn : 0 < n) (hlr : l < r)
+theorem visit_scaled_chord {l r y u v : ℝ} (hn : 0 < n) (hlr : l < r)
     (ht : u ≤ v) (hM : v-u ≤ M*(r-l))
     (hw : |(n:ℝ)*y| ≤ W*√(n*(v-u))) :
     (n:ℝ)*(y^2/(r-l)) ≤ M*W^2 := by
@@ -73,15 +73,15 @@ theorem BestPath.visit_curve
   have he := hx.visit_energy (visitNoise_centred hf hp
     (inter_subset_right.trans (Icc_subset_Icc h₀ h₁)) n (draw n z))
     hE hD hA hB ht hg hn hgrid hβ hR
-  have hchord := scaled_chord (W := W)
+  have hchord := visit_scaled_chord (W := W)
     (y := visitNoise n f (draw n z) (x j) - visitNoise n f (draw n z) (x 0))
     hn' hlt ((visitClock_strict hf hm hl hstart hstop hlt).le)
     (visitClock_upper hf hp hu hstart.1 hlt.le hstop.2)
-    (by rw [mul_sub,prefix_eq hn' hc hstop,prefix_eq hn' hc hstart]; exact hw)
+    (by rw [mul_sub,visit_prefix_eq hn' hc hstop,visit_prefix_eq hn' hc hstart]; exact hw)
   obtain ⟨v,hv,hmatch,_,_⟩ := visit_density_curve (visitNoise n f (draw n z)) hx.inc hs
     hf hm hl (Nat.cast_nonneg n)
   exact ⟨v,fun l r => (hv l r).mono le_rfl le_rfl
     (div_le_div_of_nonneg_right (he.trans (add_le_add (add_le_add hchord le_rfl) le_rfl)) hm.le),
-    fun i hi => (hmatch i hi).trans (prefix_eq hn' hc (hs i hi))⟩
+    fun i hi => (hmatch i hi).trans (visit_prefix_eq hn' hc (hs i hi))⟩
 
 end OracleCount.GridCone

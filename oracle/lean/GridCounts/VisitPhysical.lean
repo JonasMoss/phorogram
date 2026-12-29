@@ -18,7 +18,7 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.GridCone
 
-private theorem pair_moment {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+theorem visit_pair_moment {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {u v : Ω → ℝ} {H : ℝ} (K : ℝ) (J : ℕ)
     (hu : Measurable u) (hv : Measurable v)
     (hi : Integrable (fun x => u x ^ 2) μ) (hj : Integrable (fun x => v x ^ 2) μ)
@@ -82,7 +82,7 @@ theorem visit_physical_uniform {m M : ℝ} (hm : 0 < m) (hM : m ≤ M) (F : ℝ)
   obtain ⟨k,l,hk,hl,hcov⟩ := visit_root_pair hd measureReal_nonneg measureReal_le_one hab hspan
   obtain ⟨u,hu,hu₀,hi,hu',h₁⟩ := hroot h hd hk hJ
   obtain ⟨v,hv,hv₀,hj,hv',h₂⟩ := hroot h hd hl hJ
-  obtain ⟨hI,hbnd⟩ := pair_moment K J hu hv hi hj hu' hv'
+  obtain ⟨hI,hbnd⟩ := visit_pair_moment K J hu hv hi hj hu' hv'
   refine ⟨_,?_,?_,hI,hbnd.trans ?_,?_⟩
   · fun_prop
   · intro z

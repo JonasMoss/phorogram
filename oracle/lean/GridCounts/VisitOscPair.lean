@@ -47,7 +47,7 @@ private theorem pair_bound {d k j : ℕ} {y z R : ℝ} (g : ℝ → ℝ)
   exact (abs_sub_le _ (g (left (d+j) l)) _).trans
     ((add_le_add h₄ ((abs_sub_comm _ _).le.trans h₃)).trans_eq (by ring))
 
-private theorem batchZ_shift {n : ℕ} {T : ℝ} (hT : 0 < T) (hn : (n:ℝ) = T^3)
+theorem visit_batchZ_shift {n : ℕ} {T : ℝ} (hT : 0 < T) (hn : (n:ℝ) = T^3)
     (w : Batch) {y : ℝ} (hy : 0 ≤ y) :
     (countIn (Ioc 0 y) w:ℝ)-n*y = T*(batchZ n T w (T*y)-batchZ n T w 0) := by
   rw [batchZ_inc hT hn (mul_nonneg hT.le hy),zone,zero_div,mul_div_cancel_left₀ _ hT.ne',
@@ -83,8 +83,8 @@ theorem visit_oscillation_pair :
     apply sqrt_le_sqrt
     linarith only [mul_le_mul_of_nonneg_left hl (by positivity : 0 ≤ T^3),
       mul_pos (by positivity : 0 < T^3) hpos]
-  rw [batchZ_shift hT hn _ ((left_nonneg _ _).trans hz.1.le),
-    batchZ_shift hT hn _ ((left_nonneg _ _).trans hy.1.le),
+  rw [visit_batchZ_shift hT hn _ ((left_nonneg _ _).trans hz.1.le),
+    visit_batchZ_shift hT hn _ ((left_nonneg _ _).trans hy.1.le),
     ← mul_sub,sub_sub_sub_cancel_right,abs_mul,abs_of_pos hT]
   refine (mul_le_mul_of_nonneg_left hh hT.le).trans ?_
   calc
