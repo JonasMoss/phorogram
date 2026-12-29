@@ -12,15 +12,20 @@ Write A(T) for the expectation of the infimum for standard Brownian motion
 and D(T) for the free version omitting the first and last Q charges (once
 if there is only one piece). The constant C in the histogram theorem satisfies
 
-    0.125781 < C < 0.245975 .
+    0.172709 < C < 0.24499 .
 
-Both endpoints are **Computer-assisted**. Section 3c bounds every possible
-chord at a fixed time to obtain the lower bound. Section 3b evaluates the chords
+Both endpoints are **Computer-assisted**. Section 3k compares the
+polygon at two times using the squared error left over from the
+bin test of section 3j. Section 3i bounds the cost
+of a normal shift by following how the endpoints of the maximizing chord
+move with the curvature. It uses the contact law of section 3c, the slope
+tests of sections 3f and 3g and the shift argument of section 3h.
+Section 3b evaluates the chords
 between contacts with an exponential smoother. Section 3d inserts one
 extra knot when it saves cost. Section 3e allows one more knot on each
 side of that split. Section 3a gives analytic bounds (**Paper**).
-AI agents [reviewed sections 3a through 3e](../reviews/histogram-constants.md)
-and accepted them.
+AI agents [reviewed sections 3a through 3h](../reviews/histogram-constants.md)
+and accepted them. Sections 3i through 3k await independent review.
 No human has read this.
 
 **Paper.** Sections 1, 2 and 4 give the scaling and boundary arguments,
@@ -274,7 +279,7 @@ The first equality of integrals follows by exchanging the order of integration, 
 
 ## 3b. The cost between successive contacts
 
-**Computer-assisted.** The unrefined construction gives $C<0.272394$. AI agents [reviewed the argument and the moment bounds](../reviews/histogram-constants.md). No human has read this. The [interval calculation](../sim/constc/excursion.py) checks the Gaussian moment bound and the final one-dimensional integrals.
+**Computer-assisted.** The unrefined construction gives $C<0.272338$. AI agents [reviewed the argument and moment bounds](../reviews/histogram-constants.md). No human has read this. The [interval calculation](../sim/constc/excursion.py) checks the Gaussian moment bound and the final one-dimensional integrals.
 
 Use the same exponential smoother as in section 3a. That argument overpays twice. It bounds gap lengths by comparison with another process, and charges the energy of the entire smoother even though only its chords are used. We can compute both costs from the law of the gap containing a fixed time.
 
@@ -352,12 +357,28 @@ $$
 $$
 Here $\mathbb E_x V=3\operatorname{tr}K_x=3(x\coth x-1)/(2x^2)$ by integration of the diagonal.
 
-Put $S(y)=\sinh(xy)/x$, with $S(y)=y$ at $x=0$. Then $K_x(s,u)=S(l)S(v)/S(1)$. Write $\sigma(s)=\sqrt{K_x(s,s)}$ and $\rho=K_x(s,u)/(\sigma(s)\sigma(u))$ at interior times. Put $z=1-8/(3\pi)$ and $\beta=4/(3\pi)$. Then
+Put $S(y)=\sinh(xy)/x$, with $S(y)=y$ at $x=0$. Then $K_x(s,u)=S(l)S(v)/S(1)$. Write $\sigma(s)=\sqrt{K_x(s,s)}$ and $\rho=K_x(s,u)/(\sigma(s)\sigma(u))$ at interior times. Put $z=1-8/(3\pi)$,
+$\beta=4/(3\pi)$, $\gamma=1/(15\pi)$ and $\delta=1/(70\pi)$. Then
 $$
  \mathbb E_x[e(s)e(u)]\le P_x(s,u)
- :=\sigma(s)\sigma(u)\big[8/\pi+\beta\rho^2+(3z-\beta)\rho^4\big].
+ :=\sigma(s)\sigma(u)\left[8/\pi+\beta\rho^2+\gamma\rho^4+\delta\rho^6
+ +(3z-\beta-\gamma-\delta)\rho^8\right].
 $$
-Indeed the norm of a standard normal triple has mean $\sqrt{8/\pi}$ and variance $3z$. Its centered Hermite expansion contains only even degrees $j\ge2$. The covariance multiplies the squared coefficients by $\rho^j$. By rotation invariance the degree-two projection of the norm of a standard Gaussian triple $N$ is proportional to $|N|^2-3$. Its squared norm is $\beta$ since $\mathbb E[|N|(|N|^2-3)]=\sqrt{8/\pi}$ and $\mathbb E(|N|^2-3)^2=6$. For the remaining degrees use $\rho^j\le\rho^4$. This also bounds the covariance from below by $\beta\sigma(s)\sigma(u)\rho^2$. We may therefore take
+Indeed, for a standard Gaussian triple $N$ put $R=|N|^2$. The mean of $\sqrt R$
+is $\sqrt{8/\pi}$ and its variance is $3z$. In the covariance, the degree-$j$
+Hermite projection contributes its squared norm times $\rho^j$.
+Only even degrees occur. By rotation invariance the projection of $\sqrt R$
+in degree $2i$ is proportional to the monic polynomial of degree $i$ in
+$R$ orthogonal to lower powers. For $i=1,2,3$ these polynomials are
+$$
+ R-3,\qquad R^2-10R+15,\qquad R^3-21R^2+105R-105 .
+$$
+Their squared norms are $6,120,5040$ and their inner products with
+$\sqrt R$ are $\sqrt{8/\pi}$ times $1,-1,3$, respectively. All these
+identities follow from $\mathbb E R^r=2^r\Gamma(r+3/2)/\Gamma(3/2)$.
+This gives $\beta,\gamma,\delta$. Bound the other terms by
+$\rho^j\le\rho^8$ for $j\ge8$. Keeping just degree two gives the lower
+covariance bound $\beta\sigma(s)\sigma(u)\rho^2$. We may therefore take
 $$
  M=\frac{4A_x+2tB_x+t^2D_x}{4+t},\qquad
  (A_x,B_x,D_x)=\int_{[0,1]^2}P_x(s,u)\,(1,l+v,lv)\,ds\,du .
@@ -367,12 +388,12 @@ $$
 Each of these three integrals is convex in $x^2$. The diagonal of $K_x$ is log-convex in $x^2$ by the sine expansion and $1/y=\int_0^\infty e^{-ry}\,dr$. For $s\le u$, $\rho^2$ is the product of $S(s)/S(u)$ and $S(1-u)/S(1-s)$. Each ratio $S(b)/S(c)$ with $0<b\le c$ is log-convex in $x^2$ by Euler's product, since
 $\log(1+\alpha x^2)-\log(1+\beta x^2)$ is convex in $x^2$ for $0\le\alpha\le\beta$. This proves convexity of $P_x$ and the integrals. Between tabulated values of $x^2$, linearly interpolate the upper bounds.
 
-For the table, split the unit interval at $j^2/(2m^2)$ for $0\le j\le m$ and the reflected points, with $m=96$. On distinct cells in the order $s<u$, use
+For the table, split the unit interval at $j^2/(2m^2)$ for $0\le j\le m$ and the reflected points, with $m=256$. On distinct cells in the order $s<u$, use
 $$
  \sigma(s)\sigma(u)\rho^2=H(s)H(1-u),\qquad
  H(y)=\sqrt{\frac{S(y)^3}{S(1-y)S(1)}} .
 $$
-For the $\rho^4$ term replace $H(y)$ by $H_4(y)=H(y)S(y)/S(1-y)$. Thus each rectangle needs only the integrals of $\sigma,H,H_4$ against $1,y$ on a cell or its reflection. The function $\sigma$ is concave since its square is concave. Bound its weighted integral by the weight mass times its value at the weighted mean. The functions $H,H_4$ are products of positive increasing convex factors, so integrate their secants as upper bounds. In particular $S(1-y)^{-a}$ is log-convex for $a>0$. The cell ending at one never needs either function. For a pair of points in the same cell use $P_x\le3\sigma(s)\sigma(u)$ and replace $l,v$ by $s,1-u$, both upper bounds. This again gives products of one-dimensional integrals. Reflection and prefix sums suffice to add all the rectangles.
+For $\rho^{2i}$, $1\le i\le4$, use $H_{2i}(y)=H(y)(S(y)/S(1-y))^{i-1}$. Thus each rectangle needs only the integrals of $\sigma,H_2,H_4,H_6,H_8$ against $1,y$ on a cell or its reflection. The function $\sigma$ is concave since its square is concave. Bound its weighted integral by the weight mass times its value at the weighted mean. The functions $H_{2i}$ are products of positive increasing convex factors, so integrate their secants as upper bounds. In particular $S(1-y)^{-a}$ is log-convex for $a>0$. The cell ending at one never needs the singular factors. For a pair of points in the same cell use $P_x\le3\sigma(s)\sigma(u)$ and replace $l,v$ by $s,1-u$, both upper bounds. This again gives products of one-dimensional integrals. Reflection and prefix sums suffice to add all the rectangles.
 
 ### A sharper bound for the noise
 
@@ -406,7 +427,7 @@ $$
  H_{x_0}(\min(s,u))H_{x_0}(1-\max(s,u))\,ds\,du
  -\beta\left(\int_0^{1/2} b(s)H_{x_1}(s)\,ds\right)^2\right].
 $$
-In the exponential use $t_1^4$ and $1+t_0/4$. Use the same 512 groups as in the certificate and the 96 half-grid cells from (4a). For distinct cells in the double integral, integrate the secants of the convex $H$ factors against $b$. On the diagonal use $\rho^2\le1$ and bound each integral of $\sigma$ by weighted Jensen. For the subtracted term, bound the integral below by weighted Jensen applied to $H$. The certificate checks that the resulting bound is below $1/720$ throughout, so the omitted noise terms in (3) are still nonnegative.
+In the exponential use $t_1^4$ and $1+t_0/4$. Use the same 512 groups as in the certificate and the 256 half-grid cells from (4a). For distinct cells in the double integral, integrate the secants of the convex $H$ factors against $b$. On the diagonal use $\rho^2\le1$ and bound each integral of $\sigma$ by weighted Jensen. For the subtracted term, bound the integral below by weighted Jensen applied to $H$. The certificate checks that the resulting bound is below $1/720$ throughout, so the omitted noise terms in (3) are still nonnegative.
 
 ### Long gaps
 
@@ -425,9 +446,9 @@ Take $b_0=4(29/32)^2$ and subtract $b_0^2/12$ using the unit mass in (1). Thus
 $$
  b\le\frac{b_0^2}{12}+\int_0^{14}(t^2-b_0^2)\frac{f(t)}{12\pi\sqrt t}\,dt+\frac{63}4e^{-20}.
 $$
-Use (4) for the subtractions here and in (3), and (5) for the addition. For both subtractions use $t=4s^2$ and $2^{19}$ equal cells of $[0,1]$. Stop the first sum at $s=29/32$ and omit the first two cells in both sums, where the subtractions are nonnegative. Tabulate (4a) at $s=j/512$ for $0\le j\le512$. On each fine cell the factors $x/\sinh x$ and $\operatorname{tr}K_x$ decrease, so use the right endpoint for their lower bounds. For the addition use $t=b_0+(14-b_0)s$ on $2^{16}$ equal cells. Arb balls enclose the remaining operations over each whole cell. Run `python3 oracle/sim/constc/excursion.py` with `python-flint==0.9.0`. With the reflection estimate the certificate gives
-$$ b<0.062330,\qquad q<0.219178. $$
-Using (3) unchanged still gives $q<0.219699$, enough for the quarter threshold in section 3d.
+Use (4) for the subtractions here and in (3), and (5) for the addition. For both subtractions use $t=4s^2$ and $2^{20}$ equal cells of $[0,1]$. Stop the first sum at $s=29/32$ and omit the first two cells in both sums, where the subtractions are nonnegative. Tabulate (4a) at $s=j/512$ for $0\le j\le512$. On each fine cell the factors $x/\sinh x$ and $\operatorname{tr}K_x$ decrease, so use the right endpoint for their lower bounds. For the addition use $t=b_0+(14-b_0)s$ on $2^{17}$ equal cells. Arb balls enclose the remaining operations over each whole cell. Run `python3 oracle/sim/constc/excursion.py` with `python-flint==0.9.0`. With the reflection estimate the certificate gives
+$$ b<0.062293,\qquad q<0.219174. $$
+Using (3) unchanged gives $q<0.219699$.
 
 ## 3c. A lower bound from chords over a parabola
 
@@ -581,9 +602,9 @@ Run `python3 oracle/sim/constc/chord.py` with `python-flint==0.9.0`. Complex bal
 
 ## 3d. One extra knot in a contact gap
 
-**Computer-assisted.** $C<0.248869$. AI agents [reviewed the proof and calculation](../reviews/histogram-constants.md). No human has read this.
+**Computer-assisted.** $C<0.24879$. AI agents [reviewed the proof and calculation](../reviews/histogram-constants.md). No human has read this.
 
-Take the exponential smoother of section 3b with $h=3/2$. A split at the midpoint saves three quarters of the cubic charge, but can be expensive in noise. To find a low point without moving too close to the ends, divide the residual by a quartic that vanishes quadratically at either end and minimize the ratio. The rule takes **at most one** extra knot in each gap and can always keep the old chord.
+Take the exponential smoother of section 3b with $h=3/2$ or $h=13/8$. A split at the midpoint saves three quarters of the cubic charge, but can be expensive in noise. To find a low point without moving too close to the ends, divide the residual by a quartic that vanishes quadratically at either end and minimize the ratio. The rule takes **at most one** extra knot in each gap and can always keep the old chord.
 
 ### The rule and its saving
 
@@ -697,7 +718,7 @@ $$
 All omitted savings are nonnegative. We may replace $X,B$ by any lower estimates. Here are the details of the [interval calculation](../sim/constc/split.py).
 
 * Divide $[0,4]\times[0,1/2]$ into $192\times96$ equal rectangles and omit the first strip in each variable. Divide $z$ at $0,1/4,1/2,1,2,4$. For (15) take $x_l$ a multiple of $1/80$ near $l\sqrt{2t^2+0.80t^3+0.09t^4+4zt}$ at the box center. Any choice works. For the saving take $w_l$ rounded down to a multiple of $1/80$ from $\sqrt2\,t_{\min} l_{\min}$, with the inequality checked in Arb. Thus floating point only selects frequencies.
-* Use the table construction of (4a) with $m=80$ for these frequencies and the extra weight $4sr$. After reflection of the second cell, the factor $r$ becomes $1-r$. Integrate that weight against the secants of $H,H_4$. For $\sigma$ use weighted Jensen in the original coordinates. For $\mu_k$, $0\le k\le6$, enclose the integral between the weighted secant and weighted Jensen, taking the correct side for each signed monomial.
+* Use the table construction of (4a) with $m=80$ for these frequencies and the extra weight $4sr$. After reflection of the second cell, the factor $r$ becomes $1-r$. Integrate that weight against the secants of $H_2,H_4,H_6,H_8$. For $\sigma$ use weighted Jensen in the original coordinates. For $\mu_k$, $0\le k\le6$, enclose the integral between the weighted secant and weighted Jensen, taking the correct side for each signed monomial.
 * For $\Delta$ let $t_0,l_0$ be the minima on the rectangle, $L_0$ the maximum leg length for the leg in question. Decrease $t$ to $t_0$ and enlarge the domain to $[0,L_0]$. The positive forcing $(F_t)_+$ increases weakly, as does the Green kernel by the maximum principle. Replace $2s/l$ by $2s/l_0$. Moving the inverse onto this last weight gives
 $$
  \frac{L_0}{l_0 t_0^2}\left(\frac{s}{L_0}-
@@ -723,17 +744,17 @@ $$
 $$
 with the first term zero at $k=0$.
 
-Run `python3 oracle/sim/constc/excursion.py` and `python3 oracle/sim/constc/split.py` with `python-flint==0.9.0`. The second script gives $S_{3/2}>0.0374928$. Thus
+Run `python3 oracle/sim/constc/excursion.py` and `python3 oracle/sim/constc/split.py` with `python-flint==0.9.0`. The second script gives $S_{3/2}>0.0374928$ and $S_{13/8}>0.049602$. For one extra knot use the first scale, giving
 $$
- C<\frac94(0.062330)+\frac23(0.219178)-0.0374928<0.248869.
+ C<\tfrac94(0.062293)+\tfrac23(0.219174)-0.0374928<0.24879.
 $$
-Even with the simpler noise estimate $0.219699$ the right side stays below $1/4$.
+At the larger scale the first split saves more but the initial cost is also higher. Section 3e uses that scale for the two levels of splits.
 
 ## 3e. Refining both sides of the quartic split
 
-**Computer-assisted.** $C<0.245975$. An independent AI agent [refereed this section](../reviews/histogram-constants.md#review-of-section-3e) and found no error. No human has read this. It uses the [first split](../sim/constc/split.py) and an [additional interval calculation](../sim/constc/children.js).
+**Computer-assisted.** $C<0.24499$. An independent AI agent [reviewed the refinement argument](../reviews/histogram-constants.md#review-of-section-3e) and found no error. No human has read this. It uses the [first split](../sim/constc/split.py) and an [additional interval calculation](../sim/constc/children.js).
 
-Keep $h=3/2$. For every contact gap consider two choices. The first keeps the whole chord. The other inserts the quartic knot of section 3d and then allows **one further knot on each side**, chosen to maximize the saving on that side. Take the cheaper choice. This gives at most four pieces. A first split that loses money by itself can still be worth taking. In particular the decision about that split must allow for the other two.
+Take $h=13/8$. For every contact gap consider two choices. The first keeps the whole chord. The other inserts the quartic knot of section 3d and then allows **one further knot on each side**, chosen to maximize the saving on that side. Take the cheaper choice. This gives at most four pieces. A first split that loses money by itself can still be worth taking. In particular the decision about that split must allow for the other two.
 
 ### What can be added to the first certificate
 
@@ -742,7 +763,7 @@ $
  E\left([D+\textstyle\sum_l D_l]_+\right)
  \ge [ED]_++\mathbf1_{\mathcal A}\sum_l ED_l . \tag{17}
 $
-On the region, drop the positive part on the left. Outside it, use Jensen. The calculation (16) bounds the integral of **$[ED]_+$** from below, since the conditional bound $B$ in section 3d bounds the signed gain before taking its positive part (up to the positive multiplier $p/(4ht)$). Thus we can retain the certified $0.0374928$ and add the integral of the second term in (17). This does not assume that the actual saving from taking just the profitable first splits can be added to the two further savings.
+On the region, drop the positive part on the left. Outside it, use Jensen. The calculation (16) bounds the integral of **$[ED]_+$** from below, since the conditional bound $B$ in section 3d bounds the signed gain before taking its positive part (up to the positive multiplier $p/(4ht)$). Thus we can retain the certified $0.049602$ and add the integral of the second term in (17). This does not assume that the actual saving from taking just the profitable first splits can be added to the two further savings.
 
 ### A comparison on one leg
 
@@ -831,15 +852,997 @@ To bound $c(l,v)$ for a range of modes $v$, the code evaluates the triangular av
 
 Run `node oracle/sim/constc/children.js`. The integration uses lower sums. The grid omits terms only from nonnegative savings.
 
-1. Use 1024 equal cells on $0\le t\le4$ and 512 on $0\le l\le1$. Omit the first time cell and both end cells in $l$. Use $t_0$ rounded down to a multiple of $1/2$ and $t_1$ the time cell's right end in (18). Group $\tau$ using $a$ rounded down to a multiple of $1/128$ from the product of left endpoints. Omit $a=0$ and take $b=a+1/128+4/512+4/1024$, covering the variation of the product. For each such group divide $v$ into 256 cells in eight equal blocks for the mode bound. Use steps of $1/128$ on $0\le z\le3$, $0\le w\le4$.
+1. Use 2048 equal cells on $0\le t\le4$ and 1024 on $0\le l\le1$. Omit the first time cell and both end cells in $l$. Use $t_0$ rounded down to a multiple of $1/2$ and $t_1$ the time cell's right end in (18). Group $\tau$ using $a$ rounded down to a multiple of $1/256$ from the product of left endpoints. Omit $a=0$ and take $b=a+1/256+4/1024+4/2048$, covering the variation of the product. For each such group divide $v$ into 512 cells in sixteen equal blocks for the mode bound. Use steps of $1/256$ on $0\le z\le3$, $0\le w\le4$.
 2. The auxiliary frequencies for Jensen are free choices. For (19) check the rounded frequencies against the lower endpoints as in section 3d. Enclose all powers of the distances in the positive linear terms by expanding $p(Lr)=Lr(1-L+L(1-r))$. The unit moments against $r^j(1-r)^k$, $0\le k\le j\le3$, use 256 equal cells, the larger value of $\sigma$ at the two endpoints and integration of the weight by the beta integral. The midpoint of the unit interval is a cell boundary. Use the smaller values for the unweighted mean needed with the opposite sign. On each $z$ or $w$ cell the exponential of a lower quadratic estimate for the log density is bounded below by the smaller endpoint value by concavity of the quadratic. Check the first signed bracket (19) at the worst endpoint before counting additional savings.
-3. For fast evaluation over different heights $c_*$, let $s$ be its companion upper bound in (19) and $Y$ a lower bound on $\sqrt K-s$. Discard cells with $K\le0$ or $Y\le0$. Round $Y$ down to the height mesh $1/128$, cap it at 16 and round $c_*$ up on the same mesh. For $c_*<Y$ credit $2s(Y-c_*)+Y^2-c_*^2$, otherwise zero. Within a mode block, accumulate the mass and $2s$ times the mass by rounded $Y$. A reverse sum gives all the needed height integrals. Indeed on going from $k/128$ to $(k-1)/128$, each included cell contributes its mass times $2s/128+(2k-1)/128^2$.
+3. For fast evaluation over different heights $c_*$, let $s$ be its companion upper bound in (19) and $Y$ a lower bound on $\sqrt K-s$. Discard cells with $K\le0$ or $Y\le0$. Round $Y$ down to the height mesh $1/256$, cap it at 16 and round $c_*$ up on the same mesh. For $c_*<Y$ credit $2s(Y-c_*)+Y^2-c_*^2$, otherwise zero. Within a mode block, accumulate the mass and $2s$ times the mass by rounded $Y$. A reverse sum gives all the needed height integrals. Indeed on going from $k/256$ to $(k-1)/256$, each included cell contributes its mass times $2s/256+(2k-1)/256^2$.
 4. The code uses binary64 arithmetic with outward error allowances. For a rounded value $x$ add or subtract $2^{-49}|x|+2^{-900}$. This covers the rounding of the operation and the allowance itself by the binary64 relative error bound $2^{-53}$ and absolute subnormal error bound $2^{-1075}$. For example $q r^2$ in the series uses an integer numerator of at most 37 bits. Grid products used directly are dyadic with at most 53 significant bits. Products in the beta expansion use at most six 8-bit factors and a binomial multiplier at most nine. The code checks the directions of square roots by squaring. The lower bound for $e^x$ uses $(1+x/2^{24})^{2^{24}}$ with a positive base and downward rounding. For $q=x^2\le256$ sum the positive series for $\sinh(x)/x$ and its $q$ derivative by backward recurrence. In the nested series after degree 40 each further factor is at most $q/(82\cdot83)$, so the residual factor lies in $[1,1.1]$ and its derivative in $[0,0.001]$ by the geometric series. Three times the logarithmic derivative gives $T_x$. The decimal bounds on $\pi$, $8/\pi$ and $1/\sqrt{2\pi}$ follow for example from the Machin bounds in [the arithmetic script](../sim/constc/bound.py).
 
-The additional integral in (17) exceeds $0.002894$. Together with sections 3b and 3d this gives
+The additional integral in (17) exceeds $0.00477691$. Together with sections 3b and 3d this gives
 $
- C<\tfrac94(0.062330)+\tfrac23(0.219178)-0.0374928-0.002894<0.245975 .
+ C<\tfrac{169}{64}(0.062293)+\tfrac{8}{13}(0.219174)-0.049602-0.00477691<0.24499 .
 $
+
+## 3f. Conditioning on a smooth test function
+
+**Computer-assisted.** $C>0.16386$. Two AI agents [reviewed this section](../reviews/histogram-constants.md#review-of-section-3f). The [certificate](../sim/constc/chord.py)
+uses the mean height of one parabolic chord from section 3c and a
+one-dimensional Gaussian integral. No human has read this.
+
+The noise $Q$ is the integrated squared slope of the polygon. Test that slope against
+a smoothed version of white noise. At each time only the derivative of
+the test function multiplies the chord error. Conditioning on that one
+normal variable fixes the sign of the error that matters. The remaining
+random part costs at most the mean height of a Brownian chord with a
+parabolic penalty.
+
+### Testing the slope
+
+Extend the path to two-sided Brownian motion. Fix $b,k>0$ and put
+$$
+ H(x)=\frac{kb}{2}(1+b|x|)e^{-b|x|},\qquad
+ p(t)=\int_{\mathbb R}H(t-s)\,dW_s,\qquad
+ \sigma^2=\int H'^2=k^2 b^3/8 .
+$$
+We have $\mathbb E p(t)^2=\int H^2=5k^2b/8$ and $p'$ is the
+convolution with $H'$. For a pathwise $C^1$ version, integrate by parts
+against $W$ and differentiate under the integral using exponential decay
+of the first two derivatives. For any pinned polygon $v$ from section 3a,
+$$
+ Q\ge 2\int_0^T p v'-\int_0^T p^2
+ =2[pW]_0^T-2\int_0^T p'W-\int_0^T p^2
+   -2\int_0^T p'(v-W).
+$$
+The first two terms on the right have combined expectation $2TH(0)$.
+Indeed $\mathbb E[p(T)W(T)]=\int_0^T H(s)\,ds$ and
+$\mathbb E[p'(t)W(t)]=H(t)-H(0)$. This avoids any adaptedness assumption.
+
+At an interior time $t$ use the left and right increments $X,Y$ and
+chord error $\Delta(u,w)$ of section 3c. Since $\int uw/2=B$, subtract
+from $kb-5k^2b/8$ at most the expected charge
+$$
+ \mathbb E\sup_{u,w>0}\{2p'(t)\Delta(u,w)-uw/2\}
+$$
+to get a lower bound on $A(T)/T$. This holds before taking infima:
+the supremum bounds every bin containing $t$, and includes zero by
+a limit. Rational distances suffice, so it is jointly measurable.
+Stationarity makes its expectation independent of $t$.
+
+### Conditional charge
+
+Both $\operatorname{Cov}(p'(t),X(s))$ and
+$\operatorname{Cov}(p'(t),Y(s))$ equal $H(0)-H(s)$ for $s>0$ by
+integration of $H'$. Given $p'(t)/\sigma=r$, the two paths therefore
+have the same mean function $r(H(0)-H(s))/\sigma$.
+Their centered parts are independent of the conditioning variable,
+but can depend on each other. Add to **both** centered paths the
+same function $Z(H(0)-H(s))/\sigma$ for a single fresh standard normal
+$Z$. They now have the original joint law of two independent Brownian
+motions. By conditional Jensen this addition can only increase the
+expected supremum, which is convex in the path values. Apply this
+first to finitely many rational pairs and include the zero option.
+
+Write $\delta(u,w)$ for the chord of this restored pair after multiplying
+both paths by the sign of $r$. Put
+$$
+ L(y)=1-(1+b\sqrt y)e^{-b\sqrt y},\qquad
+ L'(y)=b^2 e^{-b\sqrt y}/2 .
+$$
+The function is increasing and concave. The weighted mean of $u^2,w^2$
+with the chord weights $w/(u+w),u/(u+w)$ is $uw$. Thus the conditional
+mean part of the charge is at most $kb r^2 L(uw)$ for every pair.
+
+For a finite list the conditional mean charge is therefore bounded by
+the expectation of the maximum of
+$$
+ 2\sigma |r|\delta(u,w)+kb r^2 L(uw)-uw/2.
+$$
+Choose a maximizing pair from that list, with $u=w=\delta=0$ for the zero option. Put $y=\mathbb E[uw]$ at
+fixed $r$, and write $A=\mathbb E F_1$ for the height in section 3c.
+Every curvature $c>0$ gives
+$$
+ \mathbb E\delta(u,w)\le A c^{-1/3}+cy,\qquad
+ \mathbb E\delta(u,w)\le4(A/3)^{3/4}y^{1/4}
+$$
+by scaling and minimization, including the limit for $y=0$.
+Jensen gives $\mathbb E L(uw)\le L(y)$. Passing to all pairs by
+monotone convergence proves, for a standard normal $Z$,
+$$
+ C\ge b(k-5k^2/8)-\mathbb E G(|Z|),\qquad
+ G(r)=\max_{y\ge0}\left\{D r y^{1/4}+kb r^2 L(y)-y/2\right\},
+ \quad D=8\sigma(A/3)^{3/4}.
+$$
+
+### Computing the bound
+
+For $A$ use (11) with lower integration endpoint zero and the height
+$x$ in place of $(x+uw)^3-h$. Its numerator becomes
+$-2\int_0^\infty x f\,\partial_z f\,dx=-U_1'(z)$. With
+$m=d'/d$, the recurrences in section 3c give
+$$
+ U_0=m^2-z/2=-m',\quad U_1=-(m+2zU_0)/6,\quad
+ -U_1'=(U_0+2zU_0')/6,\quad U_0'=-2mU_0-1/2 .
+$$
+The absolute numerator on the imaginary axis is bounded by its value
+at zero, by the positive measure in (9). The same tail estimate as in
+section 3c and complex ball integration through frequency 32 give
+$A<0.52712$.
+
+Use $b=0.794$, $k=0.469$ and the certified upper endpoint for $A$.
+For $0\le r\le10$ the expression in braces is concave in $y$ with
+negative derivative at 256 even at $r=10$. Its value at any $0<y\le256$
+plus 256 times the absolute derivative therefore bounds $G(r)$ above.
+Floating-point bisection only chooses the tangency point. The program
+evaluates the bound with balls. At zero take $G(0)=0$.
+
+As a supremum of convex quadratics, $G$ is convex in $r$. Integrate
+the chords of the upper estimates on 2048 equal subintervals of
+$[0,10]$ using the half-normal probability and first moment on each.
+Beyond 10 use $G(r)\le r^2$. Indeed $D<1$, $kb<0.38$, and $y^{1/4}\le1+\sqrt y$ gives
+$G(r)\le Dr+(D^2/2+kb)r^2$. The result is
+$\mathbb E G(|Z|)<0.0993691$, giving the claimed lower bound.
+
+## 3g. Choosing curvature after seeing the path
+
+**Computer-assisted.** $C>0.16844$. The [certificate](../sim/constc/curvature.py)
+also gives a ceiling of $0.166084$ for the formula in section 3f even if we
+vary the kernel. The ceiling concerns that formula alone. AI agents
+[reviewed this section](../reviews/histogram-constants.md#review-of-section-3g).
+No human has read this.
+
+Two steps give the improvement. First, a constant slope on a bin cannot
+track all the variation in the smooth test function $p$. We keep part of
+the squared error discarded in section 3f. Second, we let the parabola
+depend on the restored Brownian paths. This uses the distribution of
+the product of the two contact distances in place of its mean.
+
+### Variation within a bin
+
+Use the even kernel given on $s\ge0$ by
+$$
+ \begin{aligned}
+ P(s)&=\begin{cases}
+ m+\alpha(d^2-s^2),&s\le d,\\
+ m(1+z(s-d))e^{-b(s-d)},&s>d,
+ \end{cases}\qquad \alpha=\frac{m(b-z)}{2d},\\
+ f(s)&=a(1-e^{-s/a}),\qquad
+ H(s)=P(s)+j\left[a^2-f(s)^2(1-ke^{-s/a})\right],\\
+ (m,d,b,z)&=(.163,.7106,.6953,.334),\qquad
+ (a,k,j)=(1.0774,.4999,.007439).
+ \end{aligned}
+$$
+Write $V,\sigma^2,\tau^2$ for the squared norms of $H,H',H''$.
+The test function $p$ of section 3f has a $C^2$ version. Indeed $H$ is
+$C^1$ and $H''$ is piecewise smooth of bounded variation. Integrating
+against $W$ by parts gives continuous versions of $p,p',p''$ by convolving
+$W$ with the first three distributional derivatives of $H$, the last a
+signed measure. Exponential decay controls the tails. Their variances
+are the three squared norms.
+
+On each bin with endpoint distances $u,w$ put $q=k f(u)f(w)$. It vanishes
+at both ends and $q''=-k(e^{-u/a}+e^{-w/a})$. Test $v'-p$ against
+$(qp')'$ on that bin. Since $v'$ is constant, integration by parts gives
+$$
+ \int(v'-p)^2\ge 2\int q(p')^2-\int ((qp')')^2
+ =\int (2q+q q'')(p')^2-\int q^2(p'')^2 .
+$$
+For the last equality integrate the cross term $q q'((p')^2)'$.
+
+We claim the first integral pays for the contribution of $H-P$ to the
+conditional mean of $2p'\Delta$. Indeed, put $U_0=f(u)/a$, $V_0=f(w)/a$
+and $\lambda=1-k$. Then
+$$
+ \frac{2q+q q''}{2ka^2}
+ =U_0V_0\left(\lambda+\frac k2(U_0+V_0)\right)
+ \ge \frac{wU_0^2(\lambda+kU_0)+uV_0^2(\lambda+kV_0)}{u+w}.
+$$
+To see this take $U_0\le V_0$. The difference times $u+w$ factors as
+$$
+ (V_0-U_0)\left[wU_0(\lambda+kU_0+kV_0/2)
+                 -uV_0(\lambda+kV_0+kU_0/2)\right].
+$$
+For $g(x)=-\log(1-x)/x$, comparison of power series gives $g'\ge g/2$.
+Hence $wU_0/(uV_0)=g(V_0)/g(U_0)\ge1+(V_0-U_0)/2$.
+This suffices since $\lambda\ge k$. Now $j<k\sigma^2$ by the certificate.
+For $p'/\sigma=r$ the conditional mean from $H-P$ is exactly the
+right side of the inequality times $2ja^2r^2$, proving the claim
+pointwise in the candidate distances.
+
+### Cost of the second derivative
+
+Set $x=\sqrt{uw}/a$, $D=.173(2.0604)^2$, $Z=p''/\tau$ and
+$g(x)=(1-e^{-x})^4$. We have $q^2\le k^2a^4g(x)$ by concavity of
+$t\mapsto\log(1-\exp(-e^t))$, whose derivative is $e^t/(\exp(e^t)-1)$.
+It follows that
+$$
+ q^2(p'')^2 \le (1-\eta)uw/2+
+ k^2a^4\tau^2\sup_{x\ge0}\{g(x)Z^2-Dx^2\},
+ \qquad \eta=1-2Dk^2a^2\tau^2 .
+$$
+Take the expectation of the last term **before** conditioning. This
+works for bins selected from the entire path. We use the following upper
+bound $E_0$ on this expectation.
+
+For $x_0=1.256$ we have $g(x)\le .16592x^2$ everywhere. Indeed
+$g(x)/x^2$ is maximized at the positive root of $e^x=1+2x$, which
+exceeds $x_0$, and there the ratio is $(4x/(1+2x)^2)^2$, decreasing
+as a function of the root above $x_0$. Put $T(v)=\mathbb E(Z^2-v^2)_+$
+for a standard normal $Z$. Up to $x_0$ use the ratio bound and
+$g(x)\le g(x_0)$. Beyond $x_0$ add the integral of the positive
+part of the derivative of $g(x)Z^2-Dx^2$. Thus an upper bound divided
+by $k^2a^4\tau^2$ is
+$$
+ g(x_0)T\left(\sqrt{D/.16592}\right)+
+ \int_{x_0}^\infty g'(x)T\left(\sqrt{2Dx/g'(x)}\right)\,dx .
+$$
+The ratio $x/g'(x)$ increases there since $(1+x)(e^x-1)>3x$
+at $x_0$ and the difference increases thereafter. For $E_0$ round
+the integral up by taking $T$ at each left endpoint $x_0+i/200$ for
+$0\le i<500$ and using increments of $g$ as weights, with final right
+endpoint infinity. The certificate gives $\eta>.99474$, $E_0<.000108$.
+
+### Curvature chosen for each realization
+
+Apply section 3f with the correction above. The remaining mean uses
+$L(y)=P(0)-P(\sqrt y)$, increasing and concave since $-P'(s)/(2s)$
+is constant up to $d$ and decreases thereafter by $b>2z$.
+Use the same Gaussian restoration and chord weights as there.
+For $r=|p'|/\sigma>0$ the remaining charge is bounded in expectation by
+$$
+ \mathbb E\sup_{u,w>0}\{2\sigma r\delta(u,w)+j_r(uw)\},
+ \qquad j_r(y)=2r^2L(y)-\eta y/2,
+$$
+where $\delta$ uses two independent Brownian motions. Thus we subtract
+the average of this bound from $2H(0)-V-E_0$.
+
+Let $F_c$ be the penalized height from section 3c on these paths.
+For $c_*= \eta/(4\sigma r)$ and $0<c\le c_*$ put
+$$
+ J(c)=\sup_{y\ge0}\{2\sigma r c y+j_r(y)\},
+ \qquad B(c)=2\sigma r F_c+J(c).
+$$
+Every $B(c)$ bounds the pathwise supremum. We can take its infimum
+**inside** the expectation. This introduces only one random variable
+in the calculation, $Y=UV$ from section 3c.
+
+Indeed $B$ is nonnegative and convex, finite and continuous up to $c_*$
+since $J(c)\uparrow J(c_*)$ by taking the supremum over finite $y$.
+For $0<e<c_*$,
+$$
+ \min_{[e,c_*]}B=B(c_*)-\int_e^{c_*}(B'(c))_+\,dc .
+$$
+This integrates the rise after a minimum. By Tonelli the expected minimum
+uses only the endpoint mean and the marginal derivative laws almost
+everywhere. We can therefore replace $F_c$ in this calculation by
+$3Y c^{-1/3}$. Indeed $\mathbb E Y=\mathbb E F_1/3$ by (6), and at
+each fixed $c$, $F'_c=-U_cV_c$ has law $-Y c^{-4/3}$ by Brownian
+scaling. Both functions are convex. Let $e\downarrow0$, using the
+integrable right endpoint values for domination.
+
+After replacement the infimum equals
+$$
+ G(r,Y)=\max_{y\ge0}\{8\sigma r Y^{3/4} y^{1/4}+j_r(y)\}.
+$$
+For each $y$, minimizing $6\sigma r Yc^{-1/3}+2\sigma r c y$ over
+all $c>0$ gives the first term. Conversely the maximizing $y$ is positive
+for $Y>0$ and its stationarity gives $2\sigma r (Y/y)^{3/4}=-j_r'(y)$.
+Thus $c=(Y/y)^{3/4}$ lies in $(0,c_*]$ and the same $y$ attains $J(c)$.
+With $G(0,Y)=0$ this proves, for $Z$ standard normal independent of $Y$,
+$$
+ C\ge 2H(0)-V-E_0-\mathbb E G(|Z|,Y).
+$$
+
+### A polynomial bound and its expectation
+
+Let $R(Y)$ be the degree nine polynomial in the certificate. We check
+$\mathbb E_Z G(|Z|,Y)\le R(Y)$ for every $Y\ge0$. As in section 3f,
+interpolate in $r$ by convexity on 1024 equal intervals of $[0,8]$.
+At any positive node use a tangent $L(y)\le B_0+Jy$ with
+$c=(\eta-4r^2J)/(4\sigma r)>0$. The previous infimum gives the line
+$$
+ G(r,Y)\le 2r^2 B_0+6\sigma r Y c^{-1/3}.
+$$
+On the tail $r\ge8$ take $B_0=P(0)$ and $J=0$. Since $4\sigma<\eta$,
+$c^{-1/3}\le r$ and the half-normal second moment suffices.
+Integrating the lines gives an affine upper bound in $Y$. The program
+chooses tangents by floating-point bisection targeting the middle of
+each proposed interval in $Y$, then verifies the lines with balls.
+Subtract the line from $R$ and check positivity of all Bernstein
+coefficients on the interval, bisecting if needed. This covers $[0,4]$
+in 53 intervals. Above 4 use a line targeted at 4 and positive power
+coefficients in $Y-4$.
+
+For the expectation of $R$ return to the Airy notation $f,d,m=d'/d$
+of sections 3c and 3f. Integrating the Wronskian in $x$ gives
+$$
+ \int_0^\infty f(z,x) f(w,x)\,dx
+ =\frac{m(w)-m(z)}{z-w}
+ =-\int_0^1 m'(tz+(1-t)w)\,dt .
+$$
+Indeed $f_{xx}=(4x+2z)f$, $f(z,0)=1$ and $f_x(z,0)=2m(z)$.
+Differentiate $i$ times in each argument, then apply the negative
+derivative along the diagonal for the factor $u+w$ in (9).
+The moment bounds of section 3c justify these steps. For $\mathbb E Y^i$
+use (11) with numerator
+$$
+ \frac{(i!)^2}{(2i+1)!}\,m^{(2i+2)}(z).
+$$
+Compute the Taylor coefficients from $m'=z/2-m^2$. Combine the numerators
+linearly for $R$ on $[0,32]$. On the tail bound each moment numerator
+by its value at zero before multiplying by the absolute polynomial
+coefficient, and iterate the bound on $|d(it)|^2$ of section 3c six times.
+
+The program integrates the squared kernel and derivative norms by
+expanding in polynomials times exponentials on the two pieces.
+Running [curvature.py](../sim/constc/curvature.py) with python-flint 0.9.0 gives
+$2H(0)-V-E_0>.27103606$ and $\mathbb E R(Y)<.10259294$, as required.
+
+### What changing the kernel alone can achieve
+
+Here is the ceiling for the argument of section 3f. Consider its formula
+with any even $H\in H^1(\mathbb R)$, $r=|Z|$ and $D=8(\mathbb E Y)^{3/4}$,
+$$
+ 2H(0)-\|H\|_2^2-\mathbb E\sup_{y\ge0}
+ \{D\|H'\|_2 r y^{1/4}+2r^2(H(0)-H(\sqrt y))-y/2\}.
+$$
+Even allowing kernels for which the concavity argument would fail,
+this expression is below $0.166084$.
+
+Choose a positive step function $s=s(r)$ and put
+$\nu=\mathbb E[r^2(\delta_s+\delta_{-s})/2]$. Testing $y=s^2$ bounds
+the expression above by
+$$
+ \mathbb E[s^2]/2+2\int H\,d\nu-\|H\|_2^2-D\|H'\|_2\mathbb E[r\sqrt s].
+$$
+Let $q=2.115$, $f=\nu*e^{-|\cdot|/q}/(2q)$, $g=q^2f'$.
+Then $g'=f-\nu$ distributionally, so
+$\int H\,d\nu=\int Hf+\int H'g$. If $2\|g\|_2\le D\mathbb E[r\sqrt s]$,
+Cauchy–Schwarz and completion of the square give the upper bound
+$\mathbb E[s^2]/2+\|f\|_2^2$.
+
+Use the twenty heights in the certificate divided by 1000 on nineteen
+equal intervals of $[0,4)$ and on $[4,\infty)$. For two atoms of $\nu$
+at distance $qx$, the kernels in the double sums for the squared norms
+of $f,g$ are $(1+x)e^{-x}/(4q)$ and $q(1-x)e^{-x}/4$ respectively,
+by integrating the two translated exponentials and their derivatives.
+The certificate checks the norm condition and gives
+$\mathbb E[s^2]/2+\|f\|_2^2<0.166084$.
+
+## 3h. Conditioning and shifting the chord
+
+**Computer-assisted.** $C>0.170245$. An AI agent [reviewed this argument](../reviews/histogram-constants.md#review-of-section-3h-and-proposition-11).
+No human has read this. The
+[certificate](../sim/constc/conditional_shift.py) uses the two contact
+distances in section 3c, choosing one with its weight in the chord.
+
+Restoring the missing Gaussian component by Jensen loses information
+about the sign of the chord. Instead we restore it at a shifted value
+and bound the expense of this shift using the two contact distances.
+
+Use section 3g through the second derivative bound with
+$(m,d,b,z,a,k,j)=(.1667,.6807,.6713,.2837,1.017,.4999,.007923)$
+and the same allowance $.173(2.0604)^2$.
+Write $L(s)=P(0)-P(s)$ and $D(s)=H(0)-H(s)$ here, with argument
+**distance**. For a function $A$ put
+$[A]=(wA(u)+uA(w))/(u+w)$. Both $D$ and $L$ are bounded, with
+$0\le L\le D$. At a fixed observation time, regress the two
+Brownian motions on $p'/\sigma$ as in section 3f. Let $\Delta_0$ denote
+the chord of the centered pair. Given $r=|p'|/\sigma$, flip both
+centered paths by the sign of $p'$, which preserves their joint law.
+Then the expected charge still to be deducted from $2H(0)-V-E_0$
+is bounded by the half-normal average of
+$$
+ R(r)=\mathbb E\sup_{u,w>0}
+ \{2\sigma r\Delta_0(u,w)+2r^2[L]-\eta uw/2\}.
+$$
+Indeed, the variation within a bin pays for $2r^2[D-L]$ as in section 3g.
+The supremum retains the two chord weights.
+
+### A normal shift inequality
+
+Let $N$ be standard normal with density $\phi$ and distribution
+function $\Phi$. For any real $x$ put
+$$
+ \lambda=\Phi(x)/\phi(x),\qquad
+ t=\phi(x)+x\Phi(x)+\lambda(1-\Phi(x)).
+$$
+For every convex increasing Lipschitz function $M$,
+$$
+ M(t)\le\mathbb E M(N)+\lambda\mathbb E M'(N).
+$$
+To see this, test $(s-y)_+$ as a function of $s$. For $y<t$ the right
+side minus the left is
+$\phi(y)+y\Phi(y)+\lambda(1-\Phi(y))-t$, minimized at $y=x$ with
+value zero. Its derivative is $\Phi(y)-\lambda\phi(y)$ and the ratio
+$\Phi(y)/\phi(y)=\int_0^\infty e^{yv-v^2/2}\,dv$ increases.
+For $y\ge t$ the claim is immediate. Letting $y\to-\infty$ gives
+$t\le\lambda$, so the inequality also holds for affine functions
+of nonnegative slope. Approximate by convex linear interpolation on
+expanding intervals with mesh tending to zero, extending the first and
+last segments linearly. Each interpolant is an increasing affine
+function plus a nonnegative combination of these positive parts. Pass
+to the limit by the common Lipschitz bound and convergence of slopes
+at differentiability points. We may also use $\lambda=t=0$ by Jensen.
+
+### Paying for the derivative
+
+For fixed $r>0$ choose $t,\lambda$ as above and $B,J$ with
+$$
+ rL(s)-tD(s)\le B+Js^2\quad(s\ge0),\qquad
+ c=(\eta-4rJ)/(4\sigma r)>0.
+$$
+Since $[s^2]=uw$, we get $R(r)\le2r(B+\sigma\mathbb E M(t))$ with
+$$
+ M(v)=\sup_{u,w>0}\{\Delta_0(u,w)+v[D]/\sigma-cuw\}.
+$$
+At an independent normal $N$ the two paths after adding $ND/\sigma$
+are independent Brownian motions, so $M(N)$ has the law of $F_c$.
+Consequently $M$ is finite almost surely for all arguments, since
+its defining slopes lie between zero and $H(0)/\sigma$. It is convex
+and increasing. At $N$ the supremum is attained almost surely by section 3c. Conditional on
+the centered pair, $N$ avoids the nondifferentiability points of $M$
+almost surely. Thus $M'(N)$ is
+$[D]/\sigma$ at the maximizing pair.
+
+Let $S$ equal $U$ with probability $V/(U+V)$ and $V$ otherwise, given
+the two contact distances $U,V$ at curvature one in section 3c.
+By Brownian scaling the distances for $c$ have law $c^{-2/3}(U,V)$.
+Applying the shift inequality conditionally gives
+$$
+ R(r)\le2r\{B+\sigma c^{-1/3}\mathbb E F_1+
+                 \lambda\mathbb E D(c^{-2/3}S)\}.
+$$
+The parameters may depend on $r$. Increasing the shift reduces the
+deterministic chord charge at the expense of the last term.
+
+For $\mathbb E S^i$, the factor $u+w$ in (9) cancels the denominator
+of the chord weight. By symmetry the numerator in (11), with lower
+endpoint zero, becomes
+$$
+ 2(-1)^{i+1}\int_0^\infty f_i(z,x) f_1(z,x)\,dx
+ =\frac{2(-1)^i}{(i+1)(i+2)}m^{(i+2)}(z).
+$$
+Here $m=d'/d$ in the Airy notation. Differentiate the Wronskian of
+section 3g $i$ times in one argument and once in the other, using
+$\int_0^1 u^i(1-u)\,du=1/((i+1)(i+2))$. Use the same moment and
+tail justifications as there.
+
+### Numerical bounds
+
+Each candidate in the supremum defining $R$ is convex in $r$ since
+$L$ is nonnegative. Thus $R$ is convex. Interpolate with 384 equal steps
+from 0 to 6. At zero take zero. Above 6 take $t=\lambda=J=0$ and
+$B=rP(0)$, giving $R(r)\le r^2$ since $P(0)<.19$,
+$4\sigma<\eta$ and $\mathbb E F_1<.52712$. The certificate takes $t=\lambda=0$ and
+$J=\alpha r$ below $r=1/2$. Starting at $1/2$, it interpolates $x,J$
+from tables at steps of $1/8$, raises $J$ to at least $.003(r-t)$
+and checks $0\le t\le r$. The table entries are trial values. Only
+the inequalities verified with balls enter the bound.
+To bound $B$ on $[0,8]$, interpolate $rL-tD-Js^2$ at steps of
+$1/128$, adding the second derivative bound times the squared step
+divided by eight. The function is continuously differentiable and
+piecewise twice differentiable. Indeed $|L''|\le.1$ by bounding
+the pieces by $2\alpha$ and $mb(b-z)$, and $|D''|\le.22$ since the
+correction contributes at most $j(6+18k)$ on expanding the exponentials.
+Above 8 use $(r-t)P(0)-64J\le0$.
+
+This gives a constant plus the expectation of a positive weighted
+sum of $D(c^{-2/3}S)$ at different curvatures. Upper bound that sum
+by the degree twelve polynomial in the certificate. On $0\le S\le4$
+interpolate at steps of $1/256$, again adding the second derivative
+correction, and check the polynomial minus each line by its Bernstein
+coefficients. Above 4 bound $D$ by $H(0)$ and check positive power
+coefficients in $S-4$. Use the Airy formula above to integrate the
+polynomial. The results are
+$$
+ 2H(0)-V-E_0>.27844314,\qquad
+ \mathbb E R(|N|)<.09716620+.01103189,
+$$
+which give the bound.
+
+## 3i. A second derivative from moving contacts
+
+**Computer-assisted.** $C>0.172263$. No independent referee has checked
+this section. No human has read this. The
+[certificate](../sim/constc/second_order.py) also applies to the
+[grid correction](constant-c.md#using-the-second-derivative).
+
+Section 3h pays for a shift of size $t$ at a rate $\lambda\ge t$
+times the mean derivative of the maximum. Here we pay $t$ times that
+derivative and a separate cost for changes in slope. Moving a contact
+changes both the slope and the product of the contact distances.
+This lets us bound the second derivative in the normal variable by
+a first derivative in the curvature. The latter needs only the law
+of the single contact sampled in section 3h.
+
+### A shift with a second derivative
+
+Write $m_0(x)=\Phi(x)/\phi(x)$, where $\Phi,\phi$ are the standard
+normal distribution function and density. For any real $x$ set
+$$
+ t=x+\frac{m_0(x)}{1+xm_0(x)},\qquad
+ \mu=\frac{m_0(x)^2}{1+xm_0(x)}-1.
+$$
+For a convex Lipschitz function $M$ and standard normal $N$,
+$$
+ M(t)\le \mathbb E M(N)+t\mathbb E M'(N)+\mu\mathbb E[N M'(N)].
+ \tag{20}
+$$
+The last expectation is the integral of the normal density against
+the second derivative measure. To prove (20), test $M(v)=(v-y)_+$.
+For $y<t$ the required inequality is $(t-y)m_0(y)\le 1+\mu$.
+The derivative of the left side is $t m_0'(y)-m_0''(y)$ since
+$m_0'=1+ym_0$. The ratio $m_0''/m_0'$ is strictly increasing by
+Cauchy–Schwarz applied to
+$m_0(y)=\int_0^\infty e^{yz-z^2/2}\,dz$. At $x$ the ratio is $t>0$.
+The maximum therefore occurs at $x$, with value $1+\mu$.
+This maximum exceeds one since $(t-y)m_0(y)>1$ for sufficiently
+negative $y$ by $m_0(-v)=1/v+O(v^{-3})$ as $v\to\infty$
+(use $1-z^2/2\le e^{-z^2/2}\le1$). For $y\ge t$ the claim follows
+from positivity. Affine functions give equality. Linear interpolation
+and dominated convergence as in section 3h prove (20).
+
+### How a contact changes the slope
+
+Use $D$ and the chord weights $[\,\cdot\,]$ of section 3h. We need
+$D(0)=D'(0)=0$, bounded $D$ and Lipschitz $D'$. Put
+$$
+ a_0(s)=(D(s)/s)',\quad I(s)=\int_0^s a_0(v)^2\,dv,\quad G(s)=s I(s).
+$$
+For the kernels here $a_0$ extends continuously to zero. It is bounded
+by $\|D''\|_\infty/2$ since $a_0(s)=\int_0^1 vD''(sv)\,dv$.
+At a pair $(u,w)$ denote $[D],[G],uw$ by $d_1,g_1,y$. If either or
+both distances increase, then
+$$
+ (\Delta d_1)^2\le \Delta y\,\Delta g_1. \tag{21}
+$$
+Indeed
+$$
+ \frac{\partial_u d_1}{w}
+ =\frac{u}{u+w}a_0(u)+\frac{w}{(u+w)^2}
+       \left(\int_0^u a_0(s)\,ds+\int_0^w a_0(s)\,ds\right).
+$$
+The weights sum to one. Replacing $a_0$ by $a_0^2$ gives
+$\partial_u g_1/w$. Apply Jensen, then Cauchy–Schwarz along a path
+increasing one coordinate at a time, using symmetry for the other.
+This includes the zero chord by continuity.
+
+Fix the centered paths of section 3h. First restrict the choices to
+the Cartesian product of two finite sets of positive distances and
+the zero chord. As a function of normal coordinate $v$ and curvature
+$c>0$ consider
+$$
+ \sigma M_c(v)=\max\{\sigma\Delta_0(u,w)+v d_1-\sigma c y\}.
+$$
+On each open cell of linearity record the winning $d_1,g_1,y$.
+Across an edge between cells the contact pairs are ordered in both
+coordinates. To see this, at a tie subtract the parabola and add
+$vD/\sigma$ to the two paths. Fix a supporting line of the upper
+hull at horizontal coordinate zero. Every optimal chord spanning zero
+has both endpoints on this line. Thus any left contact can be paired
+with any right contact.
+
+Two different positive pairs with the same product would then give
+a mixed pair with a different product. Such a tie cannot persist
+on a segment of constant $v$ as the mixed pair has a different slope
+in $c$. This rules out identical winning planes on open cells. It also
+rules out edges between planes of equal product, which would have
+constant $v$. We can therefore cross any edge by decreasing $c$ at
+fixed $v$ through its relative interior. The winner changes from the
+smallest product among the ties to the largest, hence from the two
+nearest contacts to the two farthest. If the zero option is tied,
+it gives the smallest product.
+
+Orient the jump towards larger product. The unit normal in $(v,c)$
+coordinates is proportional to $(\Delta d_1,-\sigma\Delta y)$.
+The distributional derivatives of the cell values are the jumps
+times the corresponding normal components times edge length measure.
+Consequently (21) gives
+$$
+ \partial_v d_1\ \le\ -\sigma^{-1}\partial_c g_1.
+$$
+Vertices give no mass, as one also sees by integrating by parts
+separately on the cells. Integrate against the normal density in $v$,
+using $-\phi'(v)=v\phi(v)$, and take expectation over the centered
+paths. In distributions on $c>0$,
+$$
+ \mathbb E[N d_1(N,c)]\le -\sigma^{-1}
+                   \frac{d}{dc}\mathbb E g_1(N,c). \tag{22}
+$$
+
+At $N$ the paths are restored Brownian motions. Increase the grids to
+dense sets containing distance one. At fixed $c$ the maximizing pairs
+converge almost surely to the unique contacts of section 3c. Indeed
+the supporting slopes and distances obey the same compact bounds as
+there, by testing distance one and bounding both paths by their
+zero-slope maxima after subtracting the parabola. The limiting maximum
+is positive, excluding a zero endpoint. Since $d_1$ is bounded and
+$g_1=O(uw)$, the moment bounds of section 3c give dominated convergence
+in (22) against compactly supported tests. The left side is continuous
+by uniqueness at each fixed curvature and the same compactness argument.
+On the right, Brownian scaling gives $\mathbb E g_1=\mathbb E G(s)$
+for $s=c^{-2/3}S$ with $S$ from section 3h. Since $G'(s)=O(s)$ this
+is continuously differentiable. We obtain at every fixed curvature
+$$
+ \mathbb E[N d_1(N,c)]\le\frac{2}{3\sigma c}\mathbb E[sG'(s)].
+$$
+
+### The charge and its certificate
+
+Take $B,J,c$ as in section 3h with the new $t$. For the full supremum,
+$\sigma M_c'(N)=d_1(N,c)$ almost surely as in that section. Applying
+(20) conditionally to $\sigma M_c$ and then using (22) gives
+$$
+ R(r)\le 2r\left(B+\sigma c^{-1/3}\mathbb E F_1+
+      t\mathbb E D(s)+\frac{2\mu}{3\sigma c}\mathbb E[sG'(s)]\right).
+$$
+Here $c$ denotes curvature throughout, unrelated to the grid correction.
+Use the kernel in section 3g with
+$(m,d,b,z,a,k,j)=(.173,.5856,.6834,.3106,1.01,.4999,.008243)$
+and the same allowance for the second derivative of the slope test.
+The program checks $j<k\sigma^2$. The corrected base
+$2H(0)-V-E_0$ exceeds $.28384618$.
+
+Use the interpolation and tail argument of section 3h with 768 equal
+steps in $r$ through 6 and steps of $1/512$ in the intercept calculation
+through distance 8. In the intercept calculation use the looser bound
+$.30$ on $|D''|$.
+On $7/8\le r<27/8$ use (20). Elsewhere retain the
+rule of section 3h. The two transitions have separate table values
+on their two sides. The tail check for the intercept uses
+$(r-t)_+P(0)\le64J$, valid also when the shift exceeds $r$.
+The weights now multiply both $D(s)$ and $sG'(s)$.
+
+Here are details of the interpolation checks for these terms. Use
+$|L''|\le.12$ and $|D''|\le M=.26$, with third and fourth derivatives
+of $D$ bounded in absolute value by 1 and 2 on each piece. For $L$ use
+$2\alpha$ for the second derivative and zero for higher orders on the
+first piece, and
+$mb^{n-1}(|b-nz|+z/e)$ on the second for orders $n=2,3,4$.
+The remaining contribution is bounded by
+$j a^{2-n}(2+k+2^n(1+2k)+3^n k)$.
+
+On $0\le S\le4$ take steps of $1/1024$. Write $h$ for the corresponding
+step in $s$ and $A(s)=s a_0(s)$. Use the following absolute interpolation
+errors for the lines joining endpoint values.
+
+| Cell in $s$ | $a_0$ | $A$ |
+|---|---:|---:|
+| Before $d$, or a smooth kernel on the whole half-line | $h^2/16$ | $h^2/6$ |
+| After $d$ | $14h^2/8$ | $2.1h^2/8$ |
+| Crossing $d$ | $1.1h/2$ | $.45h/2$ |
+
+Indeed, before $d$ the integral for $a_0$ gives $|a_0'|\le1/3$
+and $|a_0''|\le1/2$. After $d$ differentiate $s a_0'=D''-2a_0$
+to get $|a_0'|\le2M/d$ and $|a_0''|\le1/d+6M/d^2$.
+Also $A'=D''-a_0$. Use the second derivative bound times $h^2/8$
+on smooth cells and the Lipschitz bound times $h/2$ on crossing cells.
+
+For either square use the line joining the squared absolute endpoint
+values after adding the corresponding error to each absolute value.
+If the resulting line for $a_0^2$ has heights $b_0,b_1$, integrate
+it and bound the primitive by its chord plus $h|b_1-b_0|/8$.
+Multiplying this increasing affine upper bound by $s$ gives a convex
+quadratic, bounded by its chord. Add the line for $A^2$ to bound
+$sG'(s)=sI(s)+A(s)^2$. Interpolate $D$ with error $Mh^2/8$.
+
+Finally compare the weighted sum of all these lines with a degree
+fourteen polynomial. Add the largest deficit among the Bernstein
+coefficients on all cells to its constant term, if positive.
+For $S\ge4$ check the power coefficients in $S-4$ using $D\le H(0)$
+and $sG'(s)\le M^2s^2/2$. Take the polynomial expectation as in
+section 3h. The constant and polynomial costs are below
+$.09392880$ and $.01765371$, respectively, giving the result.
+
+## 3j. A test using both ends of the bin
+
+**Computer-assisted.** $C>0.172567$. No independent referee has checked
+this section. No human has read this. The
+[certificate](../sim/constc/bin_test.py) uses exact integer polynomials
+for the two endpoint distances and interval arithmetic for the cost.
+
+The chord slope is constant over a whole bin. In section 3g this paid
+for part of the conditional mean through a test $q$ vanishing at the
+ends. Here we choose $q$ by solving $q''=k^2q-1$ on the bin. This keeps
+$q$ bounded on long bins and gives a simple expression for the gain
+$2q+qq''$. We can now choose the smoothing kernel separately.
+
+### From a bin to one distance
+
+Set $k=1.627$, $x=ku$, $y=kw$ and
+$$
+ Q_0=k^2q=1-\frac{\cosh((x-y)/2)}{\cosh((x+y)/2)}
+         =\frac{2}{1+\coth(x/2)\coth(y/2)} .
+$$
+Along the bin $u$ increases and $w$ decreases at unit speed.
+With the chord weights of section 3h we have
+$$
+ 2q+qq''=\frac{Q_0+Q_0^2}{k^2}\ge 2[R_0],\qquad
+ R_0(s)=\frac{s^2(6+(ks)^2)}{24+6(ks)^2+(ks)^4}. \tag{23}
+$$
+Here is the polynomial check, including arbitrarily unequal distances.
+Write $A(x)=24+4x^2$, $B(x)=24+6x^2+x^4$ and
+$E(x)=720\sum_{i=0}^5 x^i/(i+1)!$.
+Then $x\coth(x/2)=x+2x/(e^x-1)\le x+1440/E(x)$. Hence
+$Q_0\ge2xyV_0/W_0$ where
+$$
+ V_0=E(x)E(y),\qquad W_0=xyV_0+(xE(x)+1440)(yE(y)+1440).
+$$
+Substitute this lower bound into (23), clear denominators and
+cancel $xy$. It suffices to check
+$$
+ 4V_0(W_0+2xyV_0)(x+y)B(x)B(y)
+ \ge W_0^2(xA(x)B(y)+yA(y)B(x)).
+$$
+In each variable separately substitute $i+t/(1+t)$ for $i=0,1,2,3$
+or $4+t$, with $t\ge0$. Multiply by $(1+t)$ to the degree in the
+corresponding variable for each fractional substitution. All power
+coefficients of the difference are nonnegative on all fifteen pairs
+up to symmetry. The zero endpoints also follow by continuity.
+
+### Controlling the derivative cost
+
+For fixed $uw$ the largest $q$ occurs at $u=w$. Indeed
+$\log\coth(e^t/2)$ is convex since its derivative $-e^t/\sinh(e^t)$
+is increasing. Put $v=k\sqrt{uw}$, $G_0(v)=(1-\operatorname{sech}v)^2$,
+$Z=p''/\tau$ and $D_0=.45$. The cost in section 3g satisfies
+$$
+ q^2(p'')^2\le (1-\eta)uw/2+
+ \frac{\tau^2}{k^4}\sup_{v\ge0}\{G_0(v)Z^2-D_0v^2\},
+ \qquad \eta=1-2D_0\tau^2/k^2 .
+$$
+Take the expectation of the last term before conditioning, as there.
+
+The maximum of $G_0(v)/v^2$ occurs at the positive root of
+$\sinh v-\tanh(v/2)=v$ by differentiation. The left side is strictly
+convex for $v>0$, with initial slope $1/2$. The root exceeds
+$v_0=1.50553$. At the root the ratio is $z^2(1-z^2)$ with
+$z=\operatorname{sech}v$, decreasing in $v$ beyond $v_0$.
+This gives the uniform cap $.14690$. Also
+$G_0''(v)=2z(1-z)(3z^2+z-1)<0$ beyond $v_0$.
+Apply the positive derivative integral of section 3g with this cap,
+$G_0$ and $D_0$, using left endpoints $v_0+i/256$ for $0\le i<1000$
+and infinity as the final right endpoint. This works because
+$v/G_0'(v)$ increases there.
+
+### Kernel and cost
+
+Use the even kernel given for $s\ge0$ by
+$$
+ \begin{aligned}
+ H(s)&=\begin{cases}
+ h-a s^2-g s^3-f s^4,&s\le d,\\
+ m(1+z(s-d))e^{-b(s-d)},&s>d,
+ \end{cases}\\
+ a&=\frac{m(b-z)-3gd^2-4fd^3}{2d},\qquad h=m+d^2(a+gd+fd^2),\\
+ (m,d,b,z,g,f)&=(.17774,.6531,.7329,.35365,-.00752,-.01032).
+ \end{aligned}
+$$
+The value and derivative match at $d$, so the regularity argument
+of section 3g applies. The kernel decreases to zero. On the first
+piece $-H'(s)/s=2a+3gs+4fs^2$ decreases to $m(b-z)/d>0$ and
+on the second use $0<z<b$. Integrating the squares on each piece gives
+$V,\sigma^2,\tau^2$. We obtain $\eta>.99444$, expected excess
+$E_0<.00016166$ and $2h-V-E_0>.28706558$.
+
+Use $D(s)=h-H(s)$ and $L(s)=D(s)-\sigma^2R_0(s)$ in sections 3h and 3i.
+In the integrated slope test, (23) gives
+$(2q+qq'')(p')^2\ge 2r^2[D-L]$ at $r=|p'|/\sigma$. For convexity in $r$ we need $L\ge0$. Up to $d$ use
+$R_0(s)\le s^2/4$ and $a+gd+fd^2>\sigma^2/4$. Beyond $d$ use
+$R_0(s)\le 1/k^2$ and $D(s)\ge h-m>\sigma^2/k^2$.
+
+The second through fourth derivatives of $D$ on each piece are
+bounded in absolute value by $.26,1,2$ respectively. On the first
+piece bound the terms separately at $d$ and on the second use
+$mb^{n-1}(|b-nz|+z/e)$ as in section 3i. Also $|R_0''|\le2$ since
+$8\pm (x^2 A(x)/B(x))''$ have nonnegative coefficients after
+multiplication by $B(x)^3$. Thus $|L''|<.30$.
+
+Use the meshes and degree fourteen polynomial check of section 3i,
+with the second derivative rule on $3/4\le r<27/8$. Below $1/2$ take
+$J=r(a-\sigma^2/4)$ and no shift. At the remaining nodes use the
+tables in the certificate and the floor $.0032(r-t)$ for $J$, since
+$h<64\cdot .0032$. The constant cost is below $.09612055$ and the
+polynomial cost below $.01837734$. Subtraction proves the bound.
+
+## 3k. Comparing two times
+
+**Computer-assisted.** $C>0.172709$. No independent referee has checked
+this section. No human has read this. The
+[certificate](../sim/constc/bin_test.py) uses the same kernel and bin
+test as section 3j.
+
+The previous supremum chooses a chord at each time separately. Suppose
+$p'$ is positive at one time and negative at another. A high polygon at
+the first time and a low one at the second can make both charges large.
+But moving between those heights costs energy. We keep the square left
+over in the bin test to pay for the change. The comparison works across
+any number of knots.
+
+### What the bin test leaves over
+
+Write $A=p'$, $y=uw$ and $e=v-W$ for the chosen polygon. Let
+$$
+ M(t)=\sup_{u,w>0}\{2A(t)\Delta(u,w)-2A(t)^2[R_0]-\eta uw/2\}.
+$$
+This is the pointwise supremum whose expectation section 3j bounds.
+In particular $M\ge0$ by taking both distances to zero. For the actual
+bin put
+$$
+ \delta(t)=M(t)-2A(t)e(t)+(q+k^2q^2)A(t)^2+\eta y/2,
+ \qquad \rho=v'-p-(qA)' .
+$$
+By (23), $\delta\ge0$. In the first inequality of section 3g, completing
+the square gives equality on adding $\int\rho^2$ to the right side.
+The argument of section 3j therefore leaves the additional term
+$$
+ \frac1T\int_0^T(\delta+\rho^2)\,dt .
+$$
+We bound this from below pathwise by a functional independent of the
+partition. This lets us take the infimum before taking expectations.
+The function $qA$ is continuous across knots since $q$
+vanishes there.
+
+Set $Y=W-v+qA$ and $\epsilon(t)=k^{-2}(A(t)^2-\eta)_+$. Since
+$q\le k^{-2}$ and $q\le y/2$ (compare second derivatives using
+$q''\ge-1$ and the common zero boundary values),
+$$
+ \delta+\epsilon=2A Y+M+\eta y/2-q(1-k^2q)A^2+\epsilon\ge 2A Y .
+$$
+We also have $\delta+\epsilon\ge0$.
+
+### Pairing without double counting
+
+Fix $l=3.5$ and $0\le t\le T-l$. Put
+$$
+ D=\frac{A(t)-A(t+l)}2,\qquad S=\frac{A(t)+A(t+l)}2,\qquad
+ X=W(t)-W(t+l)+\int_t^{t+l}p(s)\,ds .
+$$
+These symbols are local to this section. Choose a signed weight $j(t)$
+with sign $D$ or zero and $|j(t)|\le (|D|-|S|)_+$. A nonzero weight
+requires opposite signs at the two times, and its magnitude is at most
+both absolute derivatives. Multiply the bounds for $2A Y$ at the
+two times by $j(t)/A(t)$ and $-j(t)/A(t+l)$ respectively, taking
+both multipliers zero if $j(t)=0$. Both lie in $[0,1]$, giving
+$$
+ \frac{(\delta+\epsilon)(t)+(\delta+\epsilon)(t+l)}2
+ \ge j(t)(Y(t)-Y(t+l))
+ = j(t)\left(X+\int_t^{t+l}\rho(s)\,ds\right).
+$$
+Extend $j$ by zero outside $[0,T-l]$. Integrating the left side costs
+at most $\int_0^T(\delta+\epsilon)$. By Fubini the term involving $\rho$ is
+$\int_0^T\rho(s)J(s)\,ds$ with $J(s)=\int_{s-l}^s j(t)\,dt$.
+Completing the square costs at most $\|J\|_2^2/4$.
+
+In fact $\|J\|_2^2\le B\|j\|_2^2$ with $B=8l^2/\pi^2$. To see the
+gain over Cauchy–Schwarz, note that $j(t)j(t+l)\le0$ since the
+common time plays opposite roles. For $j\ne0$, normalize its squared
+Fourier transform to a probability density in angular frequency $\xi$.
+By Parseval the mean of $\cos(l\xi)$ is nonpositive, and
+$\|J\|_2^2/(l^2\|j\|_2^2)$ is the mean of
+$2(1-\cos(l\xi))/(l\xi)^2$, extended continuously at zero.
+The latter integrand is at most $F(\cos(l\xi))$ where
+$$
+ F(x)=2\int_0^1(1-u)\cos(u\arccos x)\,du .
+$$
+Indeed the integral gives the same quotient at the principal angle,
+which has smaller or equal absolute value. The integrand is increasing
+and concave in $x$. For $0<u<1$ its cosine factor has derivative
+$u\sin(u\theta)/\sin\theta$ with $\theta=\arccos x$. This derivative
+increases in $\theta$ because $v\cot v$ decreases on $(0,\pi)$.
+Jensen gives the bound $F(0)=8/\pi^2$.
+
+Consequently
+$$
+ \int_0^T(\delta+\rho^2)\,dt\ge
+ \int_0^{T-l}(jX-Bj^2/4)\,dt-\int_0^T \epsilon\,dt . \tag{24}
+$$
+Choose $j$ by maximizing the integrand at each time under the stated
+constraints. This just clips $2X/B$ to the allowed interval. The
+resulting right side depends only on the Brownian path.
+
+### A three-variable normal integral
+
+By stationarity the limiting expected gain is the expectation of
+the maximized integrand minus $\mathbb E\epsilon$. The centered Gaussian
+triple $(D,S,X)$ has $S$ independent of $(D,X)$ by reflection about
+the midpoint. In the region $D>S>0$ put $U=D-S$. There the maximum
+is $(X_+^2-(X-BU/2)_+^2)/B$. Reflection of $S$ and simultaneous
+negation of $D,X$ give four equal contributions, with zero elsewhere.
+Thus for $V=S$, $Z=X-\lambda U$ and
+$N(\lambda)=\mathbb E[Z^2\mathbf 1_{\{U,V,Z>0\}}]$ the gain is
+$$
+ \frac4B\{N(0)-N(B/2)\}-\mathbb E\epsilon .
+$$
+
+For clarity, if $\Sigma$ is the covariance of $(U,V,Z)$, let $P(s)$
+be the positive orthant probability with covariance
+$\Sigma+s\Sigma_{\cdot 3}\Sigma_{3\cdot}$. Differentiating the Gaussian
+density at zero gives $N(\lambda)=\Sigma_{33}P(0)+2P'(0)$, since its
+logarithmic derivative is $(Z^2-\Sigma_{33})/2$. For small $|s|$ a quadratic
+times a fixed Gaussian with slower decay dominates the derivative. The
+orthant probability is $1/8+\sum_{i<j}\arcsin(r_{ij})/(4\pi)$ in
+terms of the three correlations. Expand the indicator in signs and
+use symmetry. Each pair of signs disagrees with probability
+$\arccos(r_{ij})/\pi$ by rotation in the plane.
+
+To compute the covariances take $t=0$ as observation time and write
+$L(x)=\int_0^x H(s)\,ds$. The white noise kernels of $A(0),A(l),X$
+are $H'(-x),H'(l-x),L(x)+L(l-x)-\mathbf 1_{(0,l)}(x)$.
+The kernels of $D,X$ are even about $l/2$, that of $S$ odd.
+Integrate the four even products up to $l/2$ and double.
+On $[-d,0],[0,d],[d,l/2]$, with $d$ the kernel join of section 3j,
+integrate the analytic pieces by interval quadrature. On $x=-d-v$
+for $v\ge0$ each kernel is affine in $v$ times $e^{-bv}$, with $b$
+the kernel decay rate. Integrate the products exactly. The certificate
+checks positive definiteness. The first term of the gain exceeds
+$.0001416802$, and $\mathbb E\epsilon<10^{-12}$ by bounding it by
+$k^{-2}\mathbb E[A^2\mathbf 1_{\{|A|>\sqrt\eta\}}]$.
+Adding this gain to the unrounded section 3j bound, which exceeds
+$.17256770$, proves the claim.
+
+### How much can the separation buy?
+
+**Computer-assisted.** With the kernel and bin test fixed as above, the
+expected maximum of $jX-Bj^2/4$ in (24) is **below $.000142$ for every
+fixed $l>0$**. Hence varying $l$ alone can improve the guarantee by
+less than $.00000032$. This ceiling concerns the additional term in
+(24) only. It places no upper bound on $C$.
+
+Write $a_l=\operatorname{Var}D$, $x_l=\operatorname{Var}X$ and
+$z_l=\operatorname{Cov}(D,X)$. Let $R(l)=\int H(t)H(t+l)\,dt$,
+with $V=R(0)$ as in section 3j. The kernels above give
+$$
+ \begin{aligned}
+ a_l&=(\sigma^2+R''(l))/2,\\
+ x_l&=l+\int_0^l(l-u)(2R(u)-4H(u))\,du,\\
+ z_l&=H(l)-H(0)+V-R(l).
+ \end{aligned}
+$$
+For the last identity use reflection to replace $D$ by $A(0)$
+in the covariance, then integrate $-R'(u)$ from zero to $l$.
+The second derivatives of these three functions are bounded in
+absolute value by $\tau^2/2$, $4H(0)+2V$ and $.26+\sigma^2$,
+respectively. Indeed $R^{(4)}$ is the autocorrelation of $H''$
+by integration by parts in distributions, and is continuous by
+translation continuity in $L^2$. Similarly $-R''$ is the autocorrelation
+of $H'$.
+
+For $l\le1/64$, bound the reward by $|DX|$ and apply Cauchy–Schwarz.
+The standard deviations are at most $l\tau/2$ and $\sqrt l+l\sqrt V$
+by the triangle inequality for the integrated processes.
+For $l\ge256$ bound the reward by $X^2/B$. With
+$I=\int_0^\infty H$ and $I_1=\int_0^\infty uH(u)\,du$,
+$$
+ x_l\le l(1-2I)^2+4I_1.
+$$
+Indeed $R\ge0$ and $\int_0^\infty R=2I^2$ by evenness,
+and $\int_0^l(l-u)H(u)\,du\ge lI-I_1$. These two estimates give
+the claimed cap at the ends of the range.
+
+For the middle range the program bisects $[1/64,256]$. At each endpoint
+evaluate the covariances as above, splitting $[-d,l/2]$ at whichever
+of $0,d,l-d$ lie in its interior. For each covariance take the larger
+endpoint value plus the second derivative bound times the squared
+interval width divided by eight. Write $a,x,z$ for the resulting upper
+bounds. On each accepted interval the program checks
+$0<a<\sigma^2$, $z<0$, $ax>z^2$. It evaluates the same normal integral
+at these three bounds with $B$ taken at the left endpoint.
+
+To see that this gives an upper bound, represent the three variables
+using independent standard normals $N_1,N_2,N_3$ as
+$$
+ D=\sqrt{a_l}N_1,\qquad
+ S=\sqrt{\sigma^2-a_l}N_2,\qquad
+ X=\frac{z_l}{\sqrt{a_l}}N_1+
+       \sqrt{x_l-z_l^2/a_l}\,N_3 .
+$$
+By symmetry restrict to $N_1>0$. Increasing $a_l$ to $a$ enlarges the
+allowed nonnegative weight interval. Increasing $a_l,z_l,x_l$ to the
+three bounds increases both the conditional mean of $X$ and its
+conditional standard deviation since $z_l\le z<0$. The optimized
+reward is increasing and convex in $X$, so its conditional expectation
+can only increase. Decreasing $B$ helps as well. The certificate checks
+the cap on all 761 final intervals.
 
 ## 4. How to approximate the continuum without a guessed error exponent
 
