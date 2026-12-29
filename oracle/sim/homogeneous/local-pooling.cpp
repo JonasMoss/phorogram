@@ -90,7 +90,81 @@ Costs calculate(const vector<double> &w, int m) {
     return answer;
 }
 
-int main() {
+// Check small windows by enumerating lists and integrating over all cuts.
+// Recompute the score from raw chord slopes, with no shared DP states.
+void check_lists(const vector<double>& w, int m) {
+    auto x = [&](int i) { return (i - 6 * m) * (d / m); };
+    auto y = [&](int i) { return w[i] + x(i) * x(i) / 2; };
+    auto slope = [&](int i, int j) { return (y(j) - y(i)) / (x(j) - x(i)); };
+    auto energy = [&](int i, int j) { return (y(j) - y(i)) * slope(i, j); };
+    Costs best;
+    best.fill(inf);
+    vector<int> cuts;
+    auto visit = [&](auto& self, int l) -> void {
+        int n = int(cuts.size());
+        if (n >= 3) {
+            int i = cuts[n-3], j = cuts[n-2], k = cuts[n-1];
+            double old = energy(i,j) + energy(j,k) + energy(k,l);
+            for (int a = i + m; a <= l - m; a++) {
+                if (energy(i,a) + energy(a,l) > old) return;
+                for (int b = a + m; b <= l - m; b++)
+                    if (energy(i,a) + energy(a,b) + energy(b,l) > old) return;
+            }
+        }
+        cuts.push_back(l);
+        if (l < 10 * m) {
+            for (int t = l + m; t <= l + 2 * m; t++) self(self, t);
+        } else {
+            vector<double> edges{-d,d};
+            double original = 0, pooled = 0;
+            for (int i : cuts) {
+                edges.push_back(x(i) - 2*d);
+                edges.push_back(x(i) + 2*d);
+                for (int j : cuts) if (i < j) edges.push_back(slope(i,j));
+            }
+            std::sort(edges.begin(), edges.end());
+            for (size_t t = 1; t < edges.size(); t++) {
+                double a = edges[t-1], b = edges[t], mid = (a+b)/2;
+                if (a < -d || b > d || b <= a) continue;
+                double v = inf, dist = 0;
+                for (int i : cuts) if (std::abs(x(i) - mid) <= 2*d && y(i) - mid*x(i) < v) {
+                    dist = x(i) - mid;
+                    v = y(i) - mid*x(i);
+                }
+                require(v < inf);
+                pooled += (b-a) * (dist*dist + (b-a)*(b-a)/12);
+            }
+            for (int t = 1; t <= n; t++) {
+                int i = cuts[t-1], j = cuts[t];
+                double len = x(j) - x(i), u = (w[j] - w[i]) / len;
+                original += max(0., min(d,x(j)) - max(-d,x(i))) * (len*len/12 + u*u);
+                if (t < n && 5*m < j && j < 7*m) {
+                    int k = cuts[t+1];
+                    double drop = slope(i,j) - slope(j,k);
+                    if (drop > 0) pooled += 1 + len*(x(k) - x(j))*drop/2;
+                }
+            }
+            for (int z = 0; z <= 4; z++)
+                best[z] = min(best[z], ((4-z)*original + z*pooled) / (8*d));
+        }
+        cuts.pop_back();
+    };
+    for (int i = 0; i <= 2*m; i++) visit(visit, i);
+    auto got = calculate(w, m);
+    for (int z = 0; z <= 4; z++) require(std::abs(best[z] - got[z]) < 1e-8);
+}
+
+
+int main(int argc, char** argv) {
+    if (argc == 2 && std::string(argv[1]) == "--check") {
+        Random rng{88132};
+        for (int m = 1; m <= 5; m++)
+            for (int t = 0; t < 100; t++)
+                check_lists(rng.path(m, 6), m);
+        std::puts("500 exhaustive comparisons passed");
+        return 0;
+    }
+    require(argc == 1);
     std::puts("steps,paths,seed,0,se,quarter,se,half,se,three_quarters,se,1,se,quarter_minus_zero,se,one_minus_zero,se");
     for (Batch b : std::array<Batch, 4>{{{8, 1024, 19001, 32},
                                          {16, 1024, 19002, 12},

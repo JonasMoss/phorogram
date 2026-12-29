@@ -4896,9 +4896,16 @@ Build the [replay](../sim/homogeneous/local-pooling.cpp) in
 the simulation directory with
 ~~~sh
 g++ -O3 -std=c++17 local-pooling.cpp -o /tmp/local-pooling
+/tmp/local-pooling --check
 /tmp/local-pooling
 ~~~
-It uses the unique best same-count triple on the grid for
+The check compares all five weights on 500 small paths at one to
+five steps per floor. It enumerates lists up to first entry into
+the right strip, uses raw chord energies and integrates using every
+cut in a list. Both the optimised and undefined behaviour sanitizer
+builds passed. This checks the lattice algorithm only.
+
+The main replay uses the unique best same-count triple on the grid for
 each pair of outer cuts. It checks the original column against
 the original recursion on every path, concavity in $z$, the
 coverage of the slope intervals, and reflection on the first
