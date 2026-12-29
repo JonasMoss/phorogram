@@ -1,5 +1,6 @@
 """One new cut in place of two, in the paired-point test at d=1.9."""
 from fractions import Fraction as Q
+from math import isqrt
 from pathlib import Path
 from runpy import run_path
 
@@ -98,13 +99,80 @@ def masses(j, L, s, p, rho):
     return Q(2*sum(left[i]*right[i] for i in starts), D**2)
 
 
+def shared_mass(j, L, s, p, rho, first):
+    """Add paths disjoint from the two-increment test for each paired layer."""
+    # Same score and width checks as in masses(), with the same heights m.
+    starts = range(-300, -p, 5)
+    w = Q(first, 80)
+    assert 0 < w <= Q(1, 2) < A
+
+    def threshold(q):
+        # Square-root cap rounded up in 48ths, then down to hundredths.
+        k = 1+isqrt((48**2*q.numerator-1)//q.denominator)
+        assert Q(k-1, 48)**2 < q <= Q(k, 48)**2
+        return 100*k//48
+
+    # The first right panel can use the left maximum up to .56,
+    # and its far test covers [1.5, 1.5+r] in the pair coordinates.
+    early = 5-threshold(w/2)
+    late = 5-threshold(2*w)
+    horizon = isqrt(10000*(1+w/A)//1)
+    end = min(56, L-50, horizon-50)
+    r = min(24, horizon-88)
+    assert -5*j < early < 60 and late < 60 and -p-late < threshold(w)
+    assert 25 < end and Q(end+50, 100) < Q(17, 16)
+    assert Q(end+50, 100)**2 <= 1+w/A
+    assert 0 < r < 25 and (Q(150+r, 100)-Q(5, 8))**2 <= 1+w/A
+
+    after = propagate(L-50-r, range(400), dict.fromkeys(range(500), D), low=0)
+
+    def right(hit_early, need_late):
+        # The early interval either hits the band or stays above it.
+        at_split = range(0 if hit_early else 5, 400)
+        a = propagate(r, range(400), after, low=0, below=5 if need_late else None)
+        a = propagate(25, at_split, a, low=0)
+        a = propagate(25, at_split, a, low=at_split.start, below=5 if hit_early else None)
+        a = propagate(50, range(-400, -p), a)
+        a = propagate(20, range(-400, -p), a, high=-p)
+        return propagate(30, starts, a, high=-p, below=-rho, initial=True)
+
+    top = 220-10*j
+    last = range(-200, top)
+    tail = propagate(L+50, last, dict.fromkeys(last, D), low=-200, high=top)
+    tail = propagate(150-L, range(-450, 60), tail)
+    if end < L-50:
+        tail = propagate(L-50-end, range(-450, 60), tail, high=60)
+
+    def left(event):
+        # If the early visit is not required, insist on the late one.
+        high = early if event == 'miss' else 60
+        a = propagate(end-25, range(-450, high), tail, high=60,
+                      above=None if event == 'hit' else late)
+        a = propagate(25-s, range(-450, -5*j), a, high=high,
+                      above=early if event == 'hit' else None)
+        return propagate(s, starts, a, high=-5*j, initial=True)
+
+    def pair(x, y):
+        return Q(2*sum(x[i]*y[i] for i in starts), D**2)
+
+    # Both early, or both late with either the right or just the left
+    # missing its early visit. Count the intersection only once.
+    return (pair(right(True, False), left('hit'))
+            + pair(right(False, True), left('any'))
+            + pair(right(True, True), left('miss')))
+
+
 rows = [
     (101, 1, 8, 108), (102, 1, 15, 116), (104, 2, 22, 124),
     (107, 4, 29, 132), (111, 6, 36, 140), (115, 8, 43, 151),
     (120, 11, 50, 163), (125, 14, 57, 174), (131, 17, 64, 186),
     (137, 20, 71, 198),
 ]
+# Lower bounds in billionths, indexed by j starting at 1 (empty first group).
+bounds = [0, 1051419, 812831, 617487, 489268, 341014, 192660, 106775, 59066, 30183]
 gain = Q(0)
+extra = Q(0)
+count = 0
 for j, row in enumerate(rows, 1):
     prob = masses(j, *row)
     print("Layer and event probability in millionths, down", j, prob*10**6//1)
@@ -113,8 +181,21 @@ for j, row in enumerate(rows, 1):
     if j == 10:
         assert prob > Q(".000277")
     gain += prob*(2*j-1)/(400*d)
+    # (j-1)^2/200 < i/80 <= j^2/200 for the sum of the two excesses.
+    layer = [i for i in range(1, 41) if 2*(j-1)**2 < 5*i <= 2*j**2]
+    if layer:
+        add = shared_mass(j, *row, layer[0])
+        print("First and last pair index, additional billionths", layer[0], layer[-1],
+              add*10**9//1)
+        assert add >= Q(bounds[j-1], 10**9)
+        extra += len(layer)*Q(bounds[j-1], 10**9)/(80*2*d)
+        count += len(layer)
 print("Additional mean bound in millionths, down", gain*10**6//1)
 assert gain > Q(".000248")
+assert count == 40 and extra == Q(10109546, 304*10**9)
+mean = d**2/12+Q(7087379159, 80*10**9)/(2*d)+extra
+print("Extra mean and combined bound in billionths, down", extra*10**9//1, mean*10**9//1)
+assert mean > Q(".3241803")
 
 
 def strict_gap():

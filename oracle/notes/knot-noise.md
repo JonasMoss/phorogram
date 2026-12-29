@@ -31,7 +31,9 @@ has order $\sqrt v$ for excess $v$ near zero. Even allowing
 [all competing lists with as many or more bins](#why-moving-the-cuts-alone-cannot-suffice)
 leaves the mean too low to prove the comparison.
 [Replacing two interior cuts by one](#one-new-cut-in-place-of-two)
-strictly raises the mean over the common list minimum.
+strictly raises the mean over the common list minimum. Including
+a neighbour of the two bins containing a pair of points gives a
+mean lower bound above $0.3241803$ at $d=1.9$ and zero price.
 [Using only the total noise increment](#what-the-total-increment-can-certify)
 for a pair leaves too much freedom even if the path determines
 which pair to test. [Keeping both increments at the shared cut](#two-increments-at-a-common-cut)
@@ -3366,19 +3368,19 @@ the two-bin challenger forces $V(Q_2)>1/4$.
 
 **Proposition (Computer-assisted).** At $d=1.9$ and zero price,
 $$
- E Z_{6d,d}\ge E Q_{23}\ge E Q_2>0.321295 .
+ E Z_{6d,d}\ge E Q_{23}\ge E Q_2>0.3241803 .
 $$
 Here $Q_2$ uses [only three bins against two](#testing-every-triple).
-The [two-increment calculation](#two-increments-at-a-common-cut)
-gives a higher absolute bound already for $U$. The replacement
-proves a strict gain over $U$ on the same paths, with
+The proof adds a comparison with a neighbouring bin to the
+[two-increment calculation](#two-increments-at-a-common-cut).
+There is also a strict gain over $U$ on the same paths, with
 $$
  E(Q_2-U)>6.9\cdot10^{-9},\qquad
  \Pr(Q_2-U\ge0.01)>3\cdot10^{-7}.
 $$
-An independent AI agent checked the replacement proof and program.
-The combination with the revised paired bound has had no independent
-review. No human has read this.
+An independent AI agent checked the original replacement proof
+and program. The combination with the two-increment test and the
+added computations have had no independent review. No human has read this.
 
 Translate each [pair](#pairing-points-one-bin-apart) to $0,1$ in
 floor units and start the rescaled Brownian motion $B$ at zero. Translation and reflection add
@@ -3513,9 +3515,78 @@ list. The checker gives
 $$
  \sum_{j=1}^{10}\frac{2j-1}{400d}p_j>0.000248 .
 $$
-This adds to the paired lower sum of $0.321047$ rounded
-down, proving the first claim. The increment is relative to that lower
-sum. Comparing the two minima on the same path requires another step.
+This adds to the [outward maxima bound](#pairing-points-one-bin-apart).
+The following calculation instead combines the score comparison
+with the stronger two-increment bound.
+
+**Which pairs the two-increment test misses.** Use its first
+40 right endpoints $w_i=i/80$ for the **sum** of the two
+excesses. Group them by the unique $j$ with
+$2(u-.05)^2<w_i\le 2u^2$ and put $w$ equal to the least $w_i$
+in the group. Keep all the score barriers in the row for $j$.
+Replace the two visits on $[1,2]$ and $[L-.5,1]$, which were
+used only for disjointness, as follows.
+
+Write $a(q)$ for $\sqrt q$ rounded up in units of $1/48$, then
+down in hundredths. Set
+$$
+ e=\min(.56,L-.5,\lfloor100\sqrt{1+w/A}\rfloor/100-.5),\qquad
+ r=\min(.24,\lfloor100\sqrt{1+w/A}\rfloor/100-.88).
+$$
+Require both visits in at least one row of the table.
+$$
+ \begin{array}{c|cc}
+ &\text{right}&\text{left}\\\hline
+ \text{early}&\min_{[1,1.25]}B\le m+.05&
+           \max_{[0,.25]}D\ge m+.05-a(w/2)\\
+ \text{late}&\min_{[1.5,1.5+r]}B\le m+.05&
+           \max_{[.25,e]}D\ge m+.05-a(2w)
+ \end{array}
+$$
+The minimum over the two right intervals lies in $[m,m+.05]$,
+separating different $m$ up to null boundaries. Again $B(1)>0$
+fixes the sign. In coordinates centred at $.5$ the positive test
+uses $X(t)=B(.5)-B(.5-t)$ and $Y(t)=B(.5+t)-B(.5)$.
+The following arguments apply to every $w_i$ in the group.
+
+* With both early visits the sum of the two minima on
+  $[.5,.75]$ in these coordinates is below $a(w/2)$ almost surely.
+  This is at most the rounded cap $k_0\Delta$ for two long ends.
+  Hence both $A_X+h_Y$ and $A_Y+h_X$ fall short of $k_0$.
+* With both late visits consider the first short panel on $Y$.
+  The left visit occurs at distance in $[.75,.5+e]$, within
+  $[.75,H(w_i)]$ and below $17/16$. In this interval
+  $\rho(t)=0$ in the [width credit](#two-increments-at-a-common-cut).
+  Thus the allowed offset $(h_X+12d_X)\Delta$ is at most
+  $B(.5)-m-.05+a(2w)$. At zero the near test fails since
+  $B(.5)<m-p$ and $a(2w)-.05-p<a(w)$. The right visit has
+  distance in $[1,1+r]$, inside the far test since
+  $1+r\le H(w_i)+1/8$. On this interval the minimum width
+  used for the neighbour is one, so the quadratic at zero
+  gives $K_0(t)\Delta\ge a(2w)$. The visit makes the far
+  sum strictly smaller, again ignoring null boundaries.
+
+Count both early visits first. For both late visits count the
+cases where the early right visit fails, or where it succeeds
+and the early left visit fails. These are products of half-line
+events. The same reflection sums apply. On the left the required
+levels are below $m+.6$, so every visit to the forbidden upper
+level on the same interval also makes the required visit.
+Include the reflected orientation. The resulting lower bounds in
+billionths for $j=2,\ldots,10$, in order, are
+$$
+ 1051419,\quad812831,\quad617487,\quad489268,\quad341014,\quad
+ 192660,\quad106775,\quad59066,\quad30183.
+$$
+Weight each by its number of indices $i$, respectively
+$1,2,3,4,4,5,6,7,8$. The other 34 endpoints keep their original
+credits. Integrating over locations before minimising as in the
+[two-increment proof](#two-increments-at-a-common-cut) gives
+$$
+ E Q_2\ge b+\frac{7087379159+10109546}{80(2d)\cdot10^9}.
+$$
+The addition to the lower sum exceeds $0.00003325$. Comparing
+the minima on the same path requires another step.
 
 **A centred pair.** With $b=d^2/12$, the fourth and tenth rows give
 $$
@@ -5166,6 +5237,8 @@ at most $0.0014/190$ of it. Their probability is only about $0.0016$
 also needs all central widths near $d$. They can reach $2d$ at the
 size of gain required. The [paired test](#one-new-cut-in-place-of-two)
 uses a movable cut and proves a strict gain over $U$, still small.
+For a pair in distinct bins it tests those bins with a third on
+one side. It leaves the other neighbouring triple untested.
 
 **Next step.** Target $E Q_{23}>r_*$ with the [two tests on every
 triple](#testing-every-triple). The [joint recursion](#bounding-the-joint-minimum-on-a-height-box)
