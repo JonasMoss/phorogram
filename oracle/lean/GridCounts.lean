@@ -22,6 +22,7 @@ public import GridCounts.LocalReflected
 public import GridCounts.LocalDisintegration
 public import GridCounts.PathIncrements
 public import GridCounts.PathDomination
+public import GridCounts.PathPair
 public import GridCounts.PathExample
 
 /-! # The number of bins on a uniform grid with G cells

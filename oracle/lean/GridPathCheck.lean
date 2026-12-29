@@ -1,5 +1,6 @@
 import GridCounts.PathIncrements
 import GridCounts.PathDomination
+import GridCounts.PathPair
 import GridCounts.PathExample
 
 /-! Statements and axiom checks for oracle/notes/ratio-one-general.md,
@@ -18,6 +19,7 @@ open OracleCount.GridCone
 #check WindowAgreement
 #check PilotWindow
 #check pilot_path_uniform
+#check idealGap.path_pair
 #check quadratic_path_window
 #check StrongWindow.sample_moment
 
@@ -70,6 +72,8 @@ open OracleCount.GridCone
 #print axioms poisson_path_bound
 #print axioms poisson_path_uniform
 #print axioms pilot_path_uniform
+#print axioms StrongWindow.record_law
+#print axioms idealGap.path_pair
 #print axioms quadratic_path_window
 #print axioms StrongWindow.sample_path_dom
 #print axioms StrongWindow.sample_moment
