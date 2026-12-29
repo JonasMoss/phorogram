@@ -899,4 +899,75 @@ theorem euler_bracket {x y i : ℝ} {g : ℝ → ℝ}
       linarith [max_eq_right ht, h.2]
     · exact le_trans (by linarith [max_eq_left ht, h.2]) (le_max_left _ _)
 
+/-! See cart-walls.md, "Keeping a line that ends before the search".
+The two changes of law are on the search interval only. -/
+
+/-- The reflection weight at the first searched value is TP2 in
+the slope and that value. Used in both likelihood comparisons. -/
+theorem partial_hinge {a b x y : ℝ} (ha : a ≤ b) (hx : x ≤ y) :
+    max 0 (a-y)*max 0 (b-x) ≤ max 0 (a-x)*max 0 (b-y) := by
+  rcases le_total a y with h|h
+  · rw [max_eq_left (sub_nonpos.mpr h), zero_mul]
+    exact mul_nonneg (le_max_left _ _) (le_max_left _ _)
+  · rw [max_eq_right (sub_nonneg.mpr h),
+        max_eq_right (sub_nonneg.mpr (hx.trans (h.trans ha))),
+        max_eq_right (sub_nonneg.mpr (hx.trans h)),
+        max_eq_right (sub_nonneg.mpr (h.trans ha))]
+    linarith [mul_nonneg (sub_nonneg.mpr ha) (sub_nonneg.mpr hx)]
+
+/-- Lower and upper parts of the slope measure. The cross inequality
+is required only on the two indicated supports. -/
+theorem partial_tail {X : Type*} [MeasurableSpace X] (μ ν : Measure X)
+    (g f : X → ℝ) (hg : Integrable g μ) (hf : Integrable f μ)
+    (kg : Integrable g ν) (kf : Integrable f ν)
+    (h : ∀ᵐ x ∂μ, ∀ᵐ y ∂ν, f x*g y ≤ g x*f y) :
+    (∫ x, f x ∂μ)*(∫ y, g y ∂ν) ≤ (∫ x, g x ∂μ)*(∫ y, f y ∂ν) := by
+  rw [← integral_mul_const, ← integral_mul_const]
+  apply integral_mono_ae (hf.mul_const _) (hg.mul_const _)
+  filter_upwards [h] with x h
+  rw [← integral_const_mul, ← integral_const_mul]
+  exact integral_mono_ae (kg.const_mul _) (kf.const_mul _) h
+
+/-- If the loose slope tail has unnormalized mass at most d*p+t,
+the mass normalization need only be bounded below by d and a constant l. -/
+theorem partial_normalize {g G f F d p t l : ℝ}
+    (hG : 0 < G) (h : (F-f)*g ≤ (G-g)*f) (hd : d ≤ F) (hl : 0 < l) (hlF : l ≤ F)
+    (hp : 0 ≤ p) (ht : 0 ≤ t) (hbound : f ≤ d*p+t) :
+    g/G ≤ p+t/l := by
+  have hF := hl.trans_le hlF
+  have hx : g/G ≤ f/F := by
+    rw [div_le_div_iff₀ hG hF]
+    linarith
+  apply hx.trans
+  have h1 : f/F ≤ p + t/F := by
+    rw [div_le_iff₀ hF, add_mul, div_mul_cancel₀ _ hF.ne']
+    linarith [mul_le_mul_of_nonneg_right hd hp]
+  exact h1.trans (add_le_add_right (div_le_div_of_nonneg_left ht hl hlF) p)
+
+/-- Sum the credits for qualifying slopes. Each delta is the
+price difference between two consecutive full-quarter states. -/
+theorem partial_price {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) [IsProbabilityMeasure μ] (n : ℕ)
+    (A : ℕ → Set X) (p delta : ℕ → ℝ) (base : ℝ) (cost : X → ℝ)
+    (ha : ∀ j, MeasurableSet (A j)) (hd : ∀ j, 0 ≤ delta j)
+    (hp : ∀ j, p j ≤ μ.real (A j)) (hi : Integrable cost μ)
+    (h : ∀ᵐ x ∂μ, base + ∑ j ∈ Finset.range n,
+         (A j).indicator (fun _ => delta j) x ≤ cost x) :
+    base + ∑ j ∈ Finset.range n, p j * delta j ≤ ∫ x, cost x ∂μ := by
+  let f (j : ℕ) := (A j).indicator (fun _ => delta j)
+  have hf (j : ℕ) : Integrable (f j) μ :=
+    (integrable_const _).indicator (ha j)
+  have hs := integrable_finsetSum (Finset.range n) fun j _ => hf j
+  have a := integral_mono_ae ((integrable_const base).fun_add hs) hi h
+  refine le_trans ?_ a
+  rw [integral_add (integrable_const _) hs, integral_const,
+    integral_finsetSum _ (fun j _ => hf j)]
+  simp only [probReal_univ, one_smul]
+  apply add_le_add le_rfl
+  apply Finset.sum_le_sum
+  intro j _
+  dsimp [f]
+  rw [integral_indicator_const _ (ha j), smul_eq_mul]
+  exact mul_le_mul_of_nonneg_right (hp j) (hd j)
+
 end OracleCount.Cart.WallStep

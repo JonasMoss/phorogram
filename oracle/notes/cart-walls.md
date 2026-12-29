@@ -1095,3 +1095,47 @@ $$
 rounding the square root upwards. This uses $\pi<22/7$. For the two terms of the minimum use $Fh_j$ and $h_j$ divided by this upper bound as coefficients. For the first column set $h_j=0$. All the inputs are constant within each height strip.
 
 [The rational test](../sim/cart/gate/test_witness_price.py) checks both signs using (28) on [the saved data](../sim/cart/gate/pressure.txt), rounding the two running values outwards to whole units after each step. Use 128 subdivisions per strip for the second row with (27), one otherwise. At each displayed price all lower estimates are nonnegative. At one millionth more an upper estimate is negative. The latter rules out every larger price by comparison since $c_i$ decreases weakly with $w$. See [reproduction](../sim/cart/gate/README.md#two-conditional-height-tests).
+
+## Keeping a line that ends before the search
+
+**Paper.** A line reaching just three quarters of the distance to the first searched point already allows use of the full quarter table. Average its prices with a tilted Gaussian weight. This preserves the old constraint in **both** the current search comparison and the continuation prices. The argument has not had independent AI review. No human has read this.
+
+Use the duration-four coordinates of (14). The actual history implies $Y(u)\le Hu$ for $0\le u\le r$, where $3/4\le r<1$. At the other endpoint suppose a quarter line $K$ is available, allowing $K=\infty$. As always, further upper tests are allowed. Write $V(h,K)$ for a nonincreasing table of raw prices proved by the location calculation (12)–(17), including the option to use weaker lines. Use only prices obtained by that one-generation argument, with valid conditional child prices. The seed itself need not transfer to an artificial mixture component.
+
+Put $\sigma^2=1/r-1$, let $T$ have normal law $N(H,\sigma^2)$, and write
+$$
+          w_t(y)=(t-y)_+,\qquad D(t)=E w_t(Y(1))
+$$
+under the **free** duration-four bridge, so $Y(1)\sim N(0,3/4)$. Round $\max(H,T)$ up to a table slope $h(T)$, allowing infinity. Then the actual conditional mean residual cost at this node is at least
+$$
+               \frac{E[D(T)V(h(T),K)]}{E D(T)}.                  \tag{29}
+$$
+Neither expectation involves the actual incoming tests.
+
+### Why a slope mixture works
+
+Given $Y(1)=y$, the free value $Y(r)/r$ has law $N(y,1/r-1)$. Put a positive gap $\epsilon$ at the initial pin in the line test. Given $Y(r)$, reflection gives passage probability $1-\exp[-2\epsilon(\epsilon/r+H-Y(r)/r)_+]$. Divide by $2\epsilon$ and pass to the limit. The induced weight on the search interval is
+$$
+                         E_T w_T(y).
+$$
+The normalizer is the same as that used for a full quarter line. One may instead move the initial pin down by $\epsilon$, with the same limit. Reflection in this case replaces $\epsilon/r+H$ by $H$ and the intermediate Gaussian mean tends to $y$.
+
+Relative to this search measure the remaining tests multiply by a nonnegative decreasing function $G$ of the search ordinates. Indeed the omitted tests inside the search are upper tests. On each exterior interval the conditional chance of passing extra tests decreases as the adjoining search ordinate increases, by association and the endpoint tilt used for (2). For contacts take the same inward pins and divide by the entrance factors before taking the limit. The resulting factors may be unbounded. Decreasing order passes by the cross-product inequality for the two kernels, and only integrable measures are used. The factor on the opposite side includes $w_K(Y(3))$ if $K$ is finite. Removing that factor from $G$ still leaves a decreasing function there by the same conditional comparison.
+
+For a given $T=t$ the search measure is weighted by $w_t(Y(1))G$. Relative to the two full lines $h(t),K$ this is again a decreasing tilt. In fact $w_t/w_{h(t)}$ decreases on the support of the latter, using weight one at infinity. Consequently the [common denominator comparison](#one-bound-across-all-winning-locations) and the comparison for a negative crossing both hold under this component. For (12), condition first on the signed cap, then on the winning ordinate as in its proof. For the crossing use association inside the two-line box with the winning pin fixed. The extra decreasing endpoint factors can also be written as integrals of indicators of tighter bounds on the search endpoints. This gives the same comparisons by linearity after multiplication by the loose mass. Apply dense monitoring and the pin law as in (12).
+
+There is a qualification concerning descendants. **First** replace their true costs by lower conditional means given the actual signed pin, leaving the local payment as a function of the full search. The resulting lower integrand depends only on the search. One may take a common continuation bound dominating the prices required for all $h\ge H$ in the table. Indeed the outer quarter of the child at this end reaches only to $u=p\le3/4\le r$, where $p$ is that child's fraction. Thus the actual old line implies every transmitted old line used in these comparisons. The same holds at the other end and the new line is determined by the signed pin. Taking the maximum of the valid conditional lower bounds gives such a common bound. Now mix **that integrand** and apply the one-generation argument separately at each $t$. Conditioning the actual descendants on a mixture label could change their laws and is unnecessary.
+
+The slope law after imposing the remaining tests has density proportional to $E[w_t(Y(1))G]$ relative to the original normal law. Its ratio to the law tilted by $D(t)$ is nonincreasing in $t$. Indeed given $Y(1)=y$ the free conditional mean of $G$ is nonincreasing in $y$ by translation of the bridge. The distribution of $y$ weighted by $w_t(y)$ increases with $t$, by the same hinge ratio. Truncation and monotone convergence allow unbounded $G$. The extra tilt therefore increases the expectation of the nonincreasing table price, proving (29).
+
+### Explicit weights
+
+For $t\ge H\ge0$ and $x=(t-H)/\sigma$, the upper tail of the law in (29) is at most
+$$
+  \bar\Phi(x)+\frac{\sigma\phi(x)}{D(H)}
+  \le e^{-x^2/2}\left[\min(1/2,0.4/x)
+                   +\frac{0.4\sigma}{\max(H,0.345+H/2)}\right].   \tag{30}
+$$
+Take the first entry in the minimum at zero. Convexity gives $E D(T)\ge D(H)$ and the Lipschitz bound $D(T)\le D(H)+T-H$ on the upper tail gives the first inequality. Use $D(H)\ge H$ and the tangent at zero, with $D(0)=\sqrt{3/(8\pi)}>0.345$. The two Gaussian estimates follow by shifting the integral to zero and by integration of $u\phi(u)$ on the tail. Start from $V(\infty,K)$ and add each successive price difference times the lower bound on the probability of $T\le t$ at its smaller slope $t\ge H$.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the hinge cross-product, its abstract integral comparison on two ordered pieces, normalization of the tail and summation of the price differences in `WallStep.partial_hinge`, `WallStep.partial_tail`, `WallStep.partial_normalize` and `WallStep.partial_price`. The disintegration, stochastic comparisons and numerical inputs remain outside Lean.
