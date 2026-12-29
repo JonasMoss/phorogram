@@ -146,6 +146,20 @@ open OracleCount.GridCone
 #check gentleAlt.predict
 #check stable_gentle_alt
 #check stable_long_isolated
+#print FreeSlide
+#check slide_cost_of_error_gap
+#check stable_slide_return_many
+#check stable_isolated_many
+#check returnPair.width_le
+#print wideStarts
+#check stable_wide_starts
+#print nearbyAlt
+#check stable_long_nearby
+#check Route.width_rise
+#print riseAt
+#print riseControl
+#print riseFailures
+#check stable_long_rise
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -719,16 +733,21 @@ open OracleCount.GridCone
 
 -- The cost of an endpoint slide
 #print axioms fee_slide
+#print axioms slide_cost_of_error_gap
 #print axioms slide_cost_of_error
 #print axioms slide_cost
 #print axioms segmentValue_triangle
+#print axioms slideValue_move_gap
 #print axioms slideValue_move
 #print axioms SlideSite.exclude
 #print axioms turnNear.slide_floor
+#print axioms turnNear.freeSlide
 #print axioms turnNear.slideSite
+#print axioms measurable_slide_value
 #print axioms measurableSet_slideFloor
 #print axioms measurableSet_slideEvent
 #print axioms slideFloor.trace
+#print axioms FreeSlide.trace
 #print axioms SlideSite.trace
 #print axioms SlideSite.observed
 
@@ -812,16 +831,22 @@ open OracleCount.GridCone
 #print axioms stable_slide_shift_noise
 #print axioms slideHit_shift_card
 #print axioms stable_slide_shift_hit
+#print axioms stable_slide_shift_tail_real
 #print axioms stable_slide_shift_tail
 #print axioms slideEligible.position
 #print axioms slideIndex_occupied
 #print axioms slideRival.conflict
+#print axioms slideKnots_assign_many
 #print axioms slideKnots_assign
+#print axioms stable_slide_shift_many
 #print axioms stable_slide_shift
+#print axioms stable_slide_knots_many
 #print axioms stable_slide_knots
 
 -- Long edges between returns
+#print axioms slide_return_count_many
 #print axioms slide_return_count
+#print axioms stable_slide_return_many
 #print axioms stable_slide_return_rate
 #print axioms slide_span
 #print axioms longExceptions_union
@@ -838,7 +863,40 @@ open OracleCount.GridCone
 #print axioms mem_slideLabels
 #print axioms slideDir_small
 #print axioms slideIndex_interval
+#print axioms isolatedAlt.predict
 #print axioms gentleAlt.predict
+#print axioms stable_isolated_many
+#print axioms stable_gentle_many
 #print axioms stable_gentle_alt
 #print axioms longExceptions_mono
+#print axioms stable_long_isolated_uniform
 #print axioms stable_long_isolated
+
+-- Growing families and long spans
+#print axioms SlideSite.freeSlide
+#print axioms FreeSlide.slideSite
+#print axioms FreeSlide.exclude
+#print axioms measurableSet_freeSlideEvent
+#print axioms returnPair.width_le
+#print axioms Route.wideStarts_le
+#print axioms stable_wide_starts
+#print axioms slideRange_pos
+#print axioms longSpan_le_slideSpan
+#print axioms slideLabels_card
+#print axioms slideRange_span
+#print axioms slideTime_le
+#print axioms slideTime_ends
+#print axioms slideTime_cost
+#print axioms nearbyAlt.cover
+#print axioms stable_long_nearby
+
+-- Width increases in long runs
+#print axioms Route.width_rise
+#print axioms riseRange_pos
+#print axioms riseLength_pos
+#print axioms riseRange_span
+#print axioms riseLength_le_longSpan
+#print axioms riseLength_gap
+#print axioms riseControl_of_good
+#print axioms riseFailures_count
+#print axioms stable_long_rise
