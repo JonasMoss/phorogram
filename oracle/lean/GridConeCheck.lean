@@ -4,6 +4,7 @@ import GridCounts.ConeHistogramTrial
 import GridCounts.ConeSampleExample
 import GridCounts.WindowComparison
 import GridCounts.WindowCountTail
+import GridCounts.VisitWindow
 
 open OracleCount.GridCone
 
@@ -497,3 +498,108 @@ open OracleCount.GridCone
 #print axioms BestPath.run_levels
 #print axioms BestPath.run_of_count
 #print axioms sample_count_tail
+
+#check descendants
+#check VisitTube
+#check VisitContact
+#check BlockVisits
+#check VisitSpan
+#check visitFactor
+#check visitClock
+#check visitNoise
+#check visitTransport
+#check VisitData
+#check VisitFit
+#check clockKnots
+#check visitCounts
+#check visitMax
+#check visit_block
+#check visit_physical
+#check sample_count_second
+#check sample_window_rms
+#check sample_windows
+
+#print axioms descendants_card
+#print axioms mem_descendants
+#print axioms descendant_lt
+#print axioms cellOf_eq
+#print axioms ancestor_mem
+#print axioms visit_stop
+#print axioms visit_weight_sum
+#print axioms visit_fourth
+#print axioms visit_quiet
+#print axioms visit_tubes
+#print axioms region_integral_transfer
+#print axioms region_log_envelope
+#print axioms rare_leaves_local_moments
+#print axioms rare_leaves_local
+#print axioms nodes_cellOf_local
+#print axioms rare_cells_local
+#print axioms local_visits_of_quiet
+#print axioms visit_block
+#print axioms visit_roots_card
+#print axioms visit_two_roots_mem
+#print axioms visit_two_roots
+#print axioms visit_subblocks
+#print axioms visit_choose_depth
+#print axioms visitFactor_ge
+#print axioms visit_absorb
+#print axioms visit_polyline
+#print axioms visit_curve
+#print axioms visit_density_curve
+#print axioms visitClock_sub
+#print axioms visitClock_lower
+#print axioms visitClock_upper
+#print axioms visitClock_strict
+#print axioms visitNoise_centred
+#print axioms visitNoise_count
+#print axioms visitClock_lawTime
+#print axioms visitClock_law
+#print axioms visitTransport_law
+#print axioms visitTransport_counts
+#print axioms visit_energy_merge
+#print axioms BestPath.visit_energy_path
+#print axioms BestPath.visit_energy_price
+#print axioms BestPath.visit_subsidy
+#print axioms BestPath.visit_energy
+#print axioms BestPath.visit_curve
+#print axioms visitContact_of_count
+#print axioms BestPath.visit_contact
+#print axioms visitTransport_ae
+#print axioms visit_oscillation
+#print axioms visit_oscillation_tree
+#print axioms visit_oscillation_pair
+#print axioms visit_osc_product
+#print axioms VisitData.max_ge
+#print axioms VisitData.size_nonneg
+#print axioms VisitData.fit_block
+#print axioms clockKnots_mem
+#print axioms clockKnots_in_clock
+#print axioms clockKnots_support
+#print axioms clockKnots_span
+#print axioms knotVisits_le_clock
+#print axioms knotVisits_le_two_roots
+#print axioms visit_root
+#print axioms visit_root_pair
+#print axioms knotVisits_le_pair
+#print axioms visit_scales
+#print axioms SampleRegime.visit_thresholds
+#print axioms visit_physical
+#print axioms visit_scale_sum
+#print axioms visit_last_scale
+#print axioms visit_rate
+#print axioms visit_budget
+#print axioms visitMax_nonneg
+#print axioms VisitFit.le_visitMax
+#print axioms visitMax_le
+#print axioms visitMax_meas
+#print axioms visit_count_remainder
+#print axioms visit_count_moment
+#print axioms sample_max_moment
+#print axioms sample_count_second
+#print axioms cellMax_le_visitMax_or_one
+#print axioms windowRMS_le_visitMax
+#print axioms visit_slope_bound
+#print axioms SampleRegime.visit_mass
+#print axioms sample_window_rms
+#print axioms sample_windows
