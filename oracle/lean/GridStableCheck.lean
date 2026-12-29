@@ -26,6 +26,14 @@ open OracleCount.GridCone
 #check stable_micro
 #check jump_micro
 #check jump_micro_limit
+#print commonTurns
+#check stable_anchor
+#print commonWideTurns
+#check stable_wide
+#check stable_wide_window
+#print missedTurn
+#check stable_variation
+#check Route.missedTurn_secants
 
 -- Selection at one site
 #print axioms splitShell_congr
@@ -109,7 +117,9 @@ open OracleCount.GridCone
 #print axioms stable_pack_disjoint
 #print axioms stable_pack_mass
 #print axioms stable_pack
+#print axioms turnNear_shift
 #print axioms disputedTurn_congr
+#print axioms measurableSet_near_pred
 #print axioms measurableSet_disputedTurn
 #print axioms turn_fee_drop
 #print axioms Route.turn_cost_same
@@ -230,3 +240,42 @@ open OracleCount.GridCone
 #print axioms stable_micro
 #print axioms jump_micro
 #print axioms jump_micro_limit
+
+-- Forced knots at large turns
+#print axioms anchor_edge_difference
+#print axioms Route.anchor_cost_difference
+#print axioms Route.anchor_cost_drop
+#print axioms Route.anchor_long_of_drop
+#print axioms anchor_shift_local
+#print axioms anchor_shift
+#print axioms anchorUsed_congr
+#print axioms anchorWide.dispute
+#print axioms anchorWide_iff
+#print axioms anchorWide_congr
+#print axioms anchorDispute_congr
+#print axioms measurableSet_anchorUsed
+#print axioms measurableSet_anchorWide
+#print axioms measurableSet_anchorDispute
+#print axioms anchor_wide_compare
+#print axioms anchor_compare
+#print axioms anchorUsed_sum
+#print axioms anchorFactor_pos
+#print axioms anchor_scale
+#print axioms anchor_cutoff
+#print axioms anchor_tail
+#print axioms anchor_cover
+#print axioms anchor_event_le
+#print axioms stable_anchor
+
+-- Incident widths and total variation
+#print axioms wide_cover
+#print axioms wide_cutoff
+#print axioms wide_tail
+#print axioms stable_wide
+#print axioms stable_wide_window
+#print axioms stable_variation_width
+#print axioms BestPath.turn_le_avg
+#print axioms BestPath.missedTurn_le
+#print axioms Route.edgeSlope_secant
+#print axioms Route.missedTurn_secants
+#print axioms stable_variation
