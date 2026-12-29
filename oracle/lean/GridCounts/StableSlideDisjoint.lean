@@ -22,45 +22,38 @@ theorem slideCopy_disjoint (hD : 0 < D) (had : a < d) (hd : d-a ≤ D/4)
     (hγ : 32*γ < D^2*(d-a)) (hQ : ∀ p ∈ I, p+(d-a) ∈ Q) :
     Disjoint (slideCopy S r D γ a (z-a) v I Q) (slideCopy S r D γ d (z-d) v I Q) := by
   apply Set.disjoint_left.mpr
-  rintro w ⟨⟨p,hp,j,k,s,h,hs⟩,_⟩ ⟨_,hF⟩
-  let q := p+(d-a)
-  have he : q-p = d-a := by unfold q; ring
-  have hh : q-d = p-a := by unfold q; ring
-  refine h.exclude (z := q) hD (by linarith only [he,had]) (he.trans_le hd)
-    (by rwa [he]) (slideBand.cone hs (by linarith only [he,had]) ?_) (hF q (hQ p hp))
-  unfold slideReadHeight
-  rw [hh,he]
-  ring
+  rintro w ⟨⟨p,hp,q,hq,j,k,s,h,hs⟩,_⟩ ⟨_,hF⟩
+  have he (x : ℝ) : slideReadHeight D d (z-d) v (x+(d-a)) w =
+      slideReadHeight D a (z-a) v x w + (d-a)*slideDir D (v w.2.1) := by
+    unfold slideReadHeight
+    rw [show x+(d-a)-d = x-a by ring]
+    ring
+  exact h.exclude hs hD (sub_pos.mpr had) hd (by linarith only [hγ]) (he p) (he q)
+    (hF _ (hQ p hp) _ (hQ q hq) (add_le_add_left h.order _))
 
 theorem slideCopy_hit (hf : (T ∩ Icc 0 r).Finite) (hbc : b < c+H)
     (hD : 0 < D) (haz : a < z) (hd : z-a ≤ D/4) (hγ : 16*(γ+η) < D^2*(z-a))
     (hi : ∀ p ∈ I, a ≤ p ∧ p ≤ a+H ∧ p+(z-a) ∈ T ∩ Icc 0 r) {w : Path × Path}
     (he : slideView b c H z w ∈ slideCopy (T \ Set.Ioo b (c+H)) r D γ a (z-a) v I Q) :
     slideHit T r b (c+H) η w := by
-  obtain ⟨⟨p,hp,j,k,s,h,hs⟩,_⟩ := he
-  obtain ⟨ha,hH,hp'⟩ := hi p hp
-  let q := p+(z-a)
-  have hq : q-p = z-a := by unfold q; ring
-  have hq' : q-z = p-a := by unfold q; ring
-  have h₀ : p < q := by linarith only [haz,hq]
-  refine slideGain_hit hf hbc hp' ?_
-  intro hF
-  have hy : linePath w q-linePath w 0 =
-      slideReadHeight D a (z-a) v p (slideView b c H z w) +
-        (q-p)*slideDir D (v (outsideTrace b (c+H) w)) := by
-    rw [← slidePiece_height w (by linarith only [hq',ha] : z ≤ q)
-      (by linarith only [hq',hH] : q ≤ z+H)]
-    simp only [slideReadHeight,slideView,hq,hq']
+  obtain ⟨⟨p,hp,q,hq,j,k,s,h,hs⟩,_⟩ := he
+  have he (x : ℝ) (hx : x ∈ I) : linePath w (x+(z-a))-linePath w 0 =
+      slideReadHeight D a (z-a) v x (slideView b c H z w) +
+        (z-a)*slideDir D (v (outsideTrace b (c+H) w)) := by
+    obtain ⟨hl,hr,_⟩ := hi x hx
+    rw [← slidePiece_height w (by linarith only [hl] : z ≤ x+(z-a))
+      (by linarith only [hr] : x+(z-a) ≤ z+H)]
+    simp only [slideReadHeight,slideView,show x+(z-a)-z = x-a by ring]
     ring
-  have hm := (slideValue_move_gap (Y := linePath w q-linePath w 0) h.before h.gap h.long hD
-    h.slope h₀ (hq.trans_le hd) (slideBand.cone hs h₀ hy)).trans h.cost
-  have hl := hF j h.left k h.right (h.before.trans h₀)
-    (show q < k by linarith only [h.long,hq,hd,hD])
-  rw [hq] at hm
-  change -η ≤ slideValue (T \ Set.Ioo b (c+H)) 0 r (outsideTrace b (c+H) w) j k q
-    (linePath w q-linePath w 0) at hl
-  change slideValue (T \ Set.Ioo b (c+H)) 0 r (outsideTrace b (c+H) w) j k q
-    (linePath w q-linePath w 0) + D^2*(z-a)/16 ≤ γ at hm
-  linarith only [hl,hm,hγ]
+  intro y m hy
+  by_contra hmiss
+  have hys : Route (T \ Set.Ioo b (c+H)) 0 r y m := by
+    refine ⟨hy.1.left,hy.1.right,?_,hy.1.inc⟩
+    exact fun i hi => ⟨hy.1.mem i hi,fun hm => hmiss ⟨i,hi,hm⟩⟩
+  have hF := hy.pair_floor hf Set.sdiff_subset hys (hi _ hp).2.2 (hi _ hq).2.2
+    (add_le_add_left h.order _)
+  apply h.exclude hs hD (sub_pos.mpr haz) hd hγ (he p hp) (he q hq)
+  refine hF.trace hbc fun v hv => ?_
+  exact or_iff_not_imp_left.mpr fun hl => le_of_not_gt fun hr => hv.1.2 ⟨not_le.mp hl,hr⟩
 
 end OracleCount.GridCone

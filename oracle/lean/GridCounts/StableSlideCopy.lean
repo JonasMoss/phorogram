@@ -1,4 +1,6 @@
 module
+public import GridCounts.StableSlidePairMeas
+public import GridCounts.StableSlidePairCost
 public import GridCounts.StableSlideMove
 public import GridCounts.StableSlideHit
 public import GridCounts.StableSlideFreeMeas
@@ -7,7 +9,7 @@ import Mathlib.Tactic
 /-! # Transporting a near tie along a whole time interval
 
 For oracle/notes/ratio-one-general.md §8, the zero-price test for (J).
-A copy records a possible starting site together with lower bounds at later sites. The slope label may depend on the exterior trace.
+A copy records a possible pair of sites together with lower bounds at later sites. The slope label may depend on the exterior trace.
 -/
 
 open Real MeasureTheory ProbabilityTheory Filter Finset
@@ -23,9 +25,9 @@ def slideReadHeight (D a h : ℝ) (v : (ℝ → ℝ) → ℤ) (p : ℝ) (w : Sli
   w.2.2 + w.1 (p-a) - h*slideDir D (v w.2.1)
 
 def slideCopy (S : Set ℝ) (r D γ a h : ℝ) (v : (ℝ → ℝ) → ℤ) (I Q : Finset ℝ) : Set SlideView :=
-  {w | (∃ p ∈ I, (w.2.1,slideReadHeight D a h v p w) ∈
-      freeSlideEvent S 0 r D γ p (slideBand D (v w.2.1))) ∧
-    ∀ q ∈ Q, slideFloor S 0 r γ w.2.1 q (slideReadHeight D a h v q w)}
+  {w | (∃ p ∈ I, ∃ q ∈ I, (w.2.1,slideReadHeight D a h v p w,slideReadHeight D a h v q w) ∈
+      pairSlideEvent S 0 r D γ p q (slideBand D (v w.2.1))) ∧
+    ∀ p ∈ Q, ∀ q ∈ Q, p ≤ q → pairFloor S 0 r γ w.2.1 p q (slideReadHeight D a h v p w) (slideReadHeight D a h v q w)}
 
 def slideStart (S : Set ℝ) (r D γ b c H a z : ℝ) (v : (ℝ → ℝ) → ℤ)
     (I Q : Finset ℝ) : Set SlideView :=
@@ -34,32 +36,49 @@ def slideStart (S : Set ℝ) (r D γ b c H a z : ℝ) (v : (ℝ → ℝ) → ℤ
 
 variable {S : Set ℝ} {r D γ b c H z a : ℝ} {v : (ℝ → ℝ) → ℤ} {I Q : Finset ℝ}
 
+private theorem measurable_pair_exists (v : SlideView → ℤ) (hv : Measurable v)
+    (I : Finset ℝ) (P : ℝ → ℝ → ℤ → Set SlideView)
+    (hm : ∀ p q i, MeasurableSet (P p q i)) :
+    MeasurableSet {w | ∃ p ∈ I, ∃ q ∈ I, w ∈ P p q (v w)} := by
+  have he : {w | ∃ p ∈ I, ∃ q ∈ I, w ∈ P p q (v w)} =
+      ⋃ p ∈ I, ⋃ q ∈ I, ⋃ i : ℤ, {w | v w = i} ∩ P p q i := by
+    ext w
+    simp
+  rw [he]
+  refine MeasurableSet.biUnion I.countable_toSet fun p _ =>
+    MeasurableSet.biUnion I.countable_toSet fun q _ => MeasurableSet.iUnion fun i => ?_
+  exact (hv (measurableSet_singleton i)).inter (hm p q i)
+
+private theorem measurable_pair_all (Q : Finset ℝ) (P : ℝ → ℝ → Set SlideView)
+    (hm : ∀ p q, MeasurableSet (P p q)) :
+    MeasurableSet {w | ∀ p ∈ Q, ∀ q ∈ Q, p ≤ q → w ∈ P p q} := by
+  have he : {w | ∀ p ∈ Q, ∀ q ∈ Q, p ≤ q → w ∈ P p q} =
+      ⋂ p ∈ Q, ⋂ q ∈ Q, ⋂ (_ : p ≤ q), P p q := by
+    ext w
+    simp
+  rw [he]
+  exact MeasurableSet.biInter Q.countable_toSet fun p _ =>
+    MeasurableSet.biInter Q.countable_toSet fun q _ => MeasurableSet.iInter fun _ => hm p q
+
 theorem measurableSet_slideCopy (hf : (S ∩ Icc 0 r).Finite)
     (hD : 0 < D) (hv : Measurable v) (h : ℝ) :
     MeasurableSet (slideCopy S r D γ a h v I Q) := by
   have hd : Measurable (slideDir D) := measurable_of_countable _
-  have hm (p : ℝ) : Measurable (fun w : SlideView => (w.2.1, slideReadHeight D a h v p w)) := by
+  have hm (p q : ℝ) : Measurable (fun w : SlideView =>
+      (w.2.1,slideReadHeight D a h v p w,slideReadHeight D a h v q w)) := by
     unfold slideReadHeight
     fun_prop
   rw [slideCopy, Set.ofPred_and]
   apply MeasurableSet.inter
-  · have he : {w : SlideView | ∃ p ∈ I, (w.2.1,slideReadHeight D a h v p w) ∈
-        freeSlideEvent S 0 r D γ p (slideBand D (v w.2.1))} =
-        ⋃ p ∈ I, ⋃ i : ℤ, {w : SlideView | v w.2.1 = i} ∩
-          {w : SlideView | (w.2.1,slideReadHeight D a h v p w) ∈
-            freeSlideEvent S 0 r D γ p (slideBand D i)} := by
-      ext w
-      simp
-    rw [he]
-    refine MeasurableSet.biUnion I.countable_toSet fun p _ => MeasurableSet.iUnion fun i => ?_
-    exact ((hv.comp (measurable_fst.comp measurable_snd)) (measurableSet_singleton i)).inter
-      ((measurableSet_freeSlideEvent hf _ _ _ hD (measurableSet_slideBand D i)).preimage (hm p))
-  have he : {w : SlideView | ∀ q ∈ Q, slideFloor S 0 r γ w.2.1 q (slideReadHeight D a h v q w)} =
-      ⋂ q ∈ Q, {w : SlideView | slideFloor S 0 r γ w.2.1 q (slideReadHeight D a h v q w)} := by
-    ext; simp
-  rw [he]
-  refine MeasurableSet.biInter Q.countable_toSet fun q _ => ?_
-  exact (measurableSet_slideFloor hf γ q).preimage (hm q)
+  · exact measurable_pair_exists (fun w => v w.2.1) (hv.comp (measurable_fst.comp measurable_snd))
+      I (fun p q i => (fun w : SlideView => (w.2.1,slideReadHeight D a h v p w,
+        slideReadHeight D a h v q w)) ⁻¹' pairSlideEvent S 0 r D γ p q (slideBand D i))
+      (fun p q i => (measurableSet_pairSlideEvent hf D γ p q hD
+        (measurableSet_slideBand D i)).preimage (hm p q))
+  · exact measurable_pair_all Q (fun p q => (fun w : SlideView => (w.2.1,
+        slideReadHeight D a h v p w,slideReadHeight D a h v q w)) ⁻¹'
+        {w | pairFloor S 0 r γ w.1 p q w.2.1 w.2.2})
+      (fun p q => (measurableSet_pairFloor hf γ p q).preimage (hm p q))
 
 theorem slideCopy_mass (hf : (S ∩ Icc 0 r).Finite) (hD : 0 < D) (hv : Measurable v)
     (hb : 0 ≤ b) (ha : b < a) (haz : a < z) (hz : z-b ≤ (c-b)/4)
@@ -72,9 +91,10 @@ theorem slideCopy_mass (hf : (S ∩ Icc 0 r).Finite) (hD : 0 < D) (hv : Measurab
     have hd : Measurable (slideDir D) := measurable_of_countable _
     unfold slideResidual
     fun_prop
-  rintro X W y ⟨⟨⟨p,hp,he⟩,hF⟩,ht⟩
+  rintro X W y ⟨⟨⟨p,hp,q,hq,he⟩,hF⟩,ht⟩
   have hread (q) : slideReadHeight D a (z-a) v q (X,W,y+(z-a)*slideDir D (v W)) =
       slideReadHeight D a 0 v q (X,W,y) := by simp [slideReadHeight]; ring
-  exact ⟨ht,⟨p,hp,by rw [hread]; exact he⟩,fun q hq => by rw [hread]; exact hF q hq⟩
+  exact ⟨ht,⟨p,hp,q,hq,by rw [hread,hread]; exact he⟩,
+    fun x hx y hy hxy => by rw [hread,hread]; exact hF x hx y hy hxy⟩
 
 end OracleCount.GridCone
