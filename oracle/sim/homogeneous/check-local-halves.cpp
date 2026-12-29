@@ -414,8 +414,9 @@ void check_dual() {
     Bank bank;
     Depth d(9000);
     assert(d.scalarDepth(bank) >= 40291929);
-    d.prepare(bank, 27);
-    assert(d.early(bank, 2, 7) >= 1341365);
+    d.prepare(bank, 7);
+    assert(d.early(bank, 2, 7, true) >= 1640636);
+    assert(d.addLate(bank, 2, 7, far_sum(3, 7), 12, d.sub, d.c) >= 63334);
     for (int j = 1; j <= 3; ++j) {
         Z prob = Endpoints(3000 * j).scalar(bank);
         assert(prob >= lower[j - 1]);
@@ -589,10 +590,17 @@ int main(int argc,char **argv) {
         return 2;
     }
     if(depth) {
-        Transitions<4> bank;
-        for(int j=first;j<=last;j++) {
-            Depth d(3000*j);
-            cout<<"depth "<<j<<" in billionths "<<d.scalarDepth(bank)<<endl;
+        auto depthRows = [](auto &bank, int lo, int hi) {
+            for(int j=lo;j<=hi;j++)
+                cout<<"depth "<<j<<" in billionths "<<Depth(3000*j).scalarDepth(bank)<<endl;
+        };
+        if(first<=6) {
+            Transitions<6> bank;
+            depthRows(bank, first, min(last, 6));
+        }
+        if(last>6) {
+            Transitions<4> bank;
+            depthRows(bank, max(first, 7), last);
         }
     } else if(additional) {
         Bank bank;

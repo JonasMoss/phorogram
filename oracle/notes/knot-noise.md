@@ -40,11 +40,11 @@ leaves the mean too low to prove the comparison.
 [Replacing two interior cuts by one](#one-new-cut-in-place-of-two)
 strictly raises the mean over the common list minimum. Including
 the neighbours of the central bin gives a mean lower bound
-above $0.3320700$ at $d=1.9$ and zero price with the two-bin tests.
+above $0.3321705$ at $d=1.9$ and zero price with the two-bin tests.
 [Using only the total noise increment](#what-the-total-increment-can-certify)
 for a pair leaves too much freedom even if the path determines
 which pair to test. [Keeping both increments at the shared cut](#two-increments-at-a-common-cut)
-gives a lower mean above $0.3320333$ for a common list and bounds
+gives a lower mean above $0.3321334$ for a common list and bounds
 the first 20 loss levels. The [combined sum](#other-disjoint-paths-and-the-combined-sum)
 adds disjoint score contributions at all 32 levels.
 The [phase bounds](#how-high-the-score-tests-must-reach) force
@@ -4834,9 +4834,9 @@ $V(C)=2d(C-b)$. For the [local tests](#testing-every-triple) and
 the [32 levels](#how-much-do-crossings-contribute),
 $$
  \begin{aligned}
- E U&>0.3320333,& E N&>0.3624933,\\
- \Pr\{V(Q_2)>1/4\}&>0.1642380,&
- \Pr\{V(Q_2)>1/2\}&>0.0831726,\\
+ E U&>0.3321334,& E N&>0.3680621,\\
+ \Pr\{V(Q_2)>1/4\}&>0.1654206,&
+ \Pr\{V(Q_2)>1/2\}&>0.0851668,\\
  \Pr\{U>r_*\}&\ge0.0032465.
  \end{aligned}
 $$
@@ -5433,28 +5433,28 @@ $$
 
 **Lemma (Computer-assisted).** In the same central test, the
 following are lower bounds in billionths on $\Pr\{V(U)>j/4\}$.
-The third column adds to the second on each row. Take the larger
-of their sum and the [previous scalar and location sum](#where-the-two-cheapest-endpoints-can-lie)
-at that level. This chooses the previous sum at level one.
-Levels 12 through 20 use the coarser mesh alone.
+Add the early and late columns to the two-depth column. These sums
+exceed the [previous scalar and location bounds](#where-the-two-cheapest-endpoints-can-lie)
+through level eleven. Levels 12 through 20 use the coarser mesh alone.
 
-| $j$ | Two depths | Additional early endpoints | $j$ | Two depths |
-|--:|--:|--:|--:|--:|
-| 1 | 154270977 | 4109583 | 12 | 243086 |
-| 2 | 77506455 | 5166677 | 13 | 129009 |
-| 3 | 42184090 | 4218032 | 14 | 67834 |
-| 4 | 24097061 | 3068830 | 15 | 34494 |
-| 5 | 13975240 | 2093334 | 16 | 17252 |
-| 6 | 8081202 | 1378169 | 17 | 8287 |
-| 7 | 4752063 | 870670 | 18 | 4024 |
-| 8 | 2714596 | 531977 | 19 | 1745 |
-| 9 | 1528025 | 313982 | 20 | 726 |
-| 10 | 838261 | | | |
-| 11 | 476787 | | | |
+| $j$ | Two depths | Early | Late | $j$ | Two depths |
+|--:|--:|--:|--:|--:|--:|
+| 1 | 155201096 | 6896344 | 615965 | 12 | 243086 |
+| 2 | 78134504 | 6299464 | 233385 | 13 | 129009 |
+| 3 | 42579308 | 4959969 | 110114 | 14 | 67834 |
+| 4 | 24352200 | 3514203 | | 15 | 34494 |
+| 5 | 14249987 | 2093334 | | 16 | 17252 |
+| 6 | 8250653 | 1378169 | | 17 | 8287 |
+| 7 | 4752063 | 870670 | | 18 | 4024 |
+| 8 | 2714596 | 531977 | | 19 | 1745 |
+| 9 | 1528025 | 313982 | | 20 | 726 |
+| 10 | 838261 | | | | |
+| 11 | 476787 | | | | |
 
 A separate AI agent checked the barrier argument and tested the
-two witness decompositions on a four-panel model. The final
-integration has had no independent AI review. No human has read this.
+scalar and early witnesses on a four-panel model. The intermediate
+splits, late calculation and final integration have had no independent
+AI review. No human has read this.
 
 **A smaller budget after a shallow dip.** Use the [neighbour charge](#charging-the-neighbour-on-each-side)
 at $v=x/12000$. Set $c=\max(1,\lfloor\sqrt{121x/3000}\rfloor)$.
@@ -5505,23 +5505,43 @@ deep dip if present. If $a<b$, require survival above $-c$
 between the two panels and a minimum in $[-c,0)$ on $b$.
 After $b$ require survival above zero. Use the previous Gaussian
 bounds, combining consecutive equal far walls and reusing identical
-suffixes of backward products. The scalar convolution uses $m=192$
-on rows 1 to 11 and $m=96$ at all 109 budgets for the mean.
+suffixes of backward products. The scalar convolution uses $m=288$
+on rows 1 to 6, $m=192$ on rows 7 to 11 and $m=96$ at all
+109 budgets for the mean.
 
-**Early endpoints.** Use $T=\lfloor96W^*\rfloor$ and
-$K_m=\lceil m k(v)\rceil$. On each pair take exact gaps
-$g=K_{96}-T_X-T_Y$ from 2 to 64. Since $K_{192}\ge2K_{96}-1$
-and the two residues modulo two add to at most two, the fine
-thresholds sum to less than $K_{192}$. These events are disjoint
-from the two-depth scalar event. Use successive groups ending at
-$d=7,16,27,43,64$. Translate $T$ to zero on each side. For a split
-$r=8,16,\ldots,56$ require the near path at least $d$ from panel
-$r$ onwards, and the late test at least $\max(d,27)$. Use the
-complementary split $64-r$ on the other side. Every possible low
-pair then has $s+t<1$. As $r$ increases the events with $T=0$ are
-nested. Allocate increases in the running maximum on the first
-side and multiply by the complementary lower probability on the
-other, as in the [late calculation](#where-the-two-cheapest-endpoints-can-lie).
+**Disjoint gaps.** Use $T_i=\lfloor96W_i^*\rfloor$,
+$T=\min_i T_i$ and $K_m=\lceil m k(v)\rceil$. On each pair
+take exact gaps $g=K_{96}-T_X-T_Y$ from 2 to 64. Write
+$q=m/96$ for the fine to coarse ratio. On rows 1 to 6 the
+values of $K_{288}$ are $144,204,252,300,347,395$. Hence
+$K_m\ge qK_{96}-1$ on all nine rows with location additions,
+including those with $q=2$. The two fine indices sum to at most
+$q(K_{96}-g)+2(q-1)<K_m$. Thus the additions are disjoint from
+the two-depth scalar event. Use successive groups ending at
+$d=7,16,27,43,64$. Translate $T$ to zero on each side and use
+units of $1/96$ throughout the location calculation.
+
+**Early endpoints.** Require the late test at least $d$ on
+both sides, raising this to $\max(d,27)$ on rows 5 to 9.
+For a split $r=8,16,\ldots,56$ require the near path at least
+$d$ from panel $r$ onwards. Use the complementary split $64-r$
+on the other side. Any two low indices at increment $d$ must
+then sum to less than 64. Their endpoints have $s+t<1$.
+
+On rows 1 to 4 insert a test between each pair of successive
+splits $r,r+8$. Require the first path at least $\lceil d/2\rceil$
+on panels $[r,r+8)$ and at least $d$ thereafter. Use the same
+requirements starting at $64-r-8$ on the other half. If two
+low indices sum to at least 64, both must lie in the intermediate
+blocks. Then their combined increment is at least $d\ge g$,
+excluding the pair by (LB). In particular indices attaining
+$T_X,T_Y$ must still sum to less than 64.
+
+With $T=0$ fixed, the resulting sequence of events increases on
+the first half and decreases on the second. Allocate increases
+in the running maximum on the first half and multiply by the
+complementary lower probability on the other, as in the
+[late calculation](#where-the-two-cheapest-endpoints-can-lie).
 
 To impose $T=0$ exactly, tighten the conditions from threshold
 zero to one in three steps. Count the first failure. In the
@@ -5551,6 +5571,44 @@ For example, in the last step only indices from $a$ on need the
 deep near test, and the first two steps already passed. In each
 case use the same two far transition sums as before to impose a
 failure within a surviving path. All sums use nonnegative terms.
+
+**Late endpoints.** On rows 1 to 3 use the same $G(u)$, cutoff
+$R$ at increment $d$, splits $a,R-a$ and allocation as for
+[one depth](#where-the-two-cheapest-endpoints-can-lie). The width
+argument still applies since $W_i^*$ is bounded by the charged
+height for every admissible endpoint on panel $i$. Require
+$W_i^*\ge d$ in shifted units on every panel $i<a$, and $T=0$.
+These events are nested as $a$ decreases. A pair of indices
+attaining $T_X,T_Y$ now sums to at least $R\ge65$, separating
+these paths from all early events in the same orientation.
+
+Use two disjoint sufficient conditions on a half path.
+
+1. If no near minimum from $a$ on falls below $-c$, mark the last
+   block of twelve before $a$ with a dip below $d$, exactly as
+   for one depth. Require the full far prefix at $d$ through
+   the end of this block and no later dip below $d$ before $a$.
+   Allow no dip with no prefix requirement. Drop paths with a
+   dip below $d$ on $[l,a)$ if $a>l$. Start the remaining
+   range at $a$.
+2. Otherwise use the last block $[x,z)$ with a dip below $-c$
+   on $[a,l)$, cutting at multiples of twelve and at the ends.
+   Require the full far prefix $C_{z-1}\ge d$. This covers every
+   panel before $z$, including the dip. Leave the near path
+   before $x$ free. Start the remaining range at $z$.
+
+On the remaining range through panel 63 require $A_i\ge-c$,
+including beyond $l$. Require the minimum of $\max(A_i,C'_i)$
+there and the late test $W_{64}$ to lie in $[0,1)$. This suffices
+for $T=0$ since $\max(A_i+c,C_i)\ge0$ on that range. It can
+discard paths where only this second term falls below one.
+Compute the band by the two one-depth witnesses with $C'_i$
+in place of $C_i$ on the remaining range. Replace a free near
+segment there by survival above $-c$, and a dip below zero
+on the last such panel by a minimum in $[-c,0)$. The full
+prefix before the range remains in force. A four-panel check
+in the [program](../sim/homogeneous/check-local-depth.hpp)
+compares these sufficient conditions with the minimum directly.
 
 #### Other disjoint paths and the combined sum
 
@@ -6122,12 +6180,12 @@ null boundaries. For each $z$ take the left depth in its band
 and the right below $z+.05$, then the left below $z$ and the
 right in its band. These choices are disjoint over all $z$.
 
-**Combined count.** For $U$ use (LB) with the [location additions](#where-the-two-cheapest-endpoints-can-lie)
-at level one. At levels 2 through 20 use the [two-depth test](#a-second-threshold-for-shallow-dips),
-including its own location additions through level nine.
+**Combined count.** For $U$ use the [two-depth test](#a-second-threshold-for-shallow-dips)
+through level 20, with its early additions through level nine and
+its late additions through level three.
 At level eight, $b+2/(2d)>r_*$, giving the stated probability
 for $U$ above the equal-bin benchmark.
-This gives a score-free sum of at least $0.355832707$.
+This gives a score-free sum of at least $0.361401513$.
 Use the first three short-cut rows for $Q_2$. For $D_{\rm cut}$
 replace them by the other three rows. The two tests can count
 the same paths.
@@ -6141,12 +6199,17 @@ $|W(1)-W(-1)|<\sqrt{2v}$, whereas the central test requires at
 least $\sqrt{2v}$. Omit the 41 billionths from the fourth
 short-cut row. The [crossings outside every tilted wall](#crossings-outside-all-the-tilted-walls)
 add $1630355$ units of $10^{-18}$, rounded down to one trillionth
-after summing. This gives $E N(D_{\rm cut})\ge0.362493306664$.
+after summing. This gives $E N(D_{\rm cut})\ge0.368062112664$.
 Adding the [first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
 gives
 $$
- E N(Q_{23})\ge E N(H_2)>0.362493345880 .
+ E N(Q_{23})\ge E N(H_2)>0.368062151880 .
 $$
+In particular the bounds on $\Pr\{V(Q_{23})>j/4\}$ at $j=3,8$
+are at least $0.047975086677$ and $0.003498443717$, respectively.
+These include the central contribution. They bound the probability
+of exceeding a level, irrespective of which test forces it.
+
 Use all $39216$ trillionths from (D1). Strictness also follows
 from the positive gain at the step from $D_{\rm cut}$ to $H_1$.
 The reversal is disjoint from the entire first-level
@@ -6157,7 +6220,7 @@ separate [plateau events](#a-single-split-can-cross-all-32-levels).
 **Integrating the central bounds (Computer-assisted).** With the
 same assumptions the mean bounds are
 $$
- E U>0.3320333,\quad E Q_2>0.3320700,\quad E Q_{23}\ge E H_2>0.3321737 .
+ E U>0.3321334,\quad E Q_2>0.3321705,\quad E Q_{23}\ge E H_2>0.3322801 .
 $$
 The [neighbour calculation](#charging-the-neighbour-on-each-side)
 works at any positive budget $v$ used here. Run it on the coarser
@@ -9082,7 +9145,7 @@ python3 oracle/verify_gap.py full
   of discrete masses. It enumerates the two ways to witness a minimum
   band on a five-panel model and checks both location sums in the
   first gap group at level one. For two depths it tests the witnesses
-  on four panels, the coarse scalar sum at level three and the early
+  on four panels, the coarse scalar sum at level three and both
   additions for gaps 2 to 7 there. It checks the joint short-cut
   mass at level three, leaving its rational score checks for Full.
   It reproduces the 8-step lattice batch and replays
@@ -9090,7 +9153,7 @@ python3 oracle/verify_gap.py full
   inputs, insufficient evidence and disabled assertions cause failures.
 * **Full** includes all 18 central and 74 pair rows, the finer neighbour
   integration, the 109 budgets for the mean at both depths, all 54 location groups,
-  the finer two-depth sums through level eleven and 45 early groups,
+  the finer two-depth sums through level eleven, 45 early and 15 late groups,
   the six short-cut probabilities and their matching score profiles,
   all 29 movable dip rows, seven additions beyond the lattice cells,
   all 13 crossings outside the tilted walls,

@@ -115,16 +115,21 @@ struct Endpoints {
     // failure at the higher far or late wall. For type 1, i is
     // the first far failure at height one. Only panels in the
     // remaining range starting at a need the low threshold.
-    Row far(Bank &k, int z, int b, int type, int i, bool early, int a = -1) {
-        auto get = [&](int t, int i, int v) {
+    // With a shallow suffix use the full barriers before the split
+    // and the weaker barriers on the remaining near panels.
+    using Walls = const int (*)[3 * D];
+    Row far(Bank &k, int z, int b, int type, int i, bool early, int a = -1,
+            Walls shallow = nullptr) {
+        auto get = [&](Walls prefix, int t, int i, int v) {
             return i < 0 || prefix[i][t] == absent ? absent : prefix[i][t] + v;
         };
+        Walls suffix = shallow ? shallow : prefix;
         bool always = type && i >= limit;
         auto bounds = [&](int t) {
-            int low = max({get(t, z - 1, b), get(t, i - type < a ? -1 : i - type, type),
+            int low = max({get(prefix, t, z - 1, b), get(suffix, t, i - type < a ? -1 : i - type, type),
                            t < H ? late[t] + (early ? b : type) : absent});
             int high = always ? low
-                              : max({get(t, z - 1, b), get(t, i < a ? -1 : i, 1),
+                              : max({get(prefix, t, z - 1, b), get(suffix, t, i < a ? -1 : i, 1),
                                      t < H ? late[t] + (early ? b : 1) : absent});
             return make_pair(low, high);
         };
@@ -263,33 +268,45 @@ struct Endpoints {
     // Late low panels. Group the last near dip below b before a,
     // including the case z=0 of no dip. Require the far prefix up
     // to the end of that group at b. Share equal far calculations.
+    // Before a, the full far prefix at b covers through panel z-1.
+    // From a on, either use the original thresholds, or require
+    // every near minimum at least -depth and use the shallow prefix.
     map<array<int, 4>, Row> memo;
-    Row latePart(Bank &k, int a, int b, int stride) {
+    Row remaining(Bank &k, int a, int z, int b, Walls shallow, int depth) {
+        Row temp{};
+        for (int type = 0; type <= 1; type++) {
+            int stop = type ? min(D, max(a, limit) + 1) : max(a, limit);
+            for (int i = a - 1 + type; i < stop; i++) {
+                auto key = array<int, 4>{z, type, i, i - type < a};
+                auto [it, fresh] = memo.try_emplace(key);
+                if (fresh)
+                    it->second = far(k, z, b, type, i, false, a, shallow);
+                Row v = it->second;
+                if (type) {
+                    v = k.apply(v, D - i, Band, 0);
+                } else {
+                    if (D - i - 1 > 0)
+                        v = k.apply(v, D - i - 1, Stay, 0);
+                    if (i >= a)
+                        v = shallow ? k.apply(v, 1, Band, -depth, false, depth)
+                                    : k.apply(v, 1, Cross, 0);
+                }
+                if (i > a)
+                    v = shallow ? k.apply(v, i - a, Stay, -depth)
+                                : k.apply(v, i - a, Free, 0);
+                add(temp, v);
+            }
+        }
+        return temp;
+    }
+    // Reuse the suffix after z for every split at or before
+    // the last deep dip in its group.
+    map<int, Row> after;
+    Row latePart(Bank &k, int a, int b, int stride, Walls shallow, int depth) {
         Row out{};
         int prev = 0;
         for (int z = 0; z <= min(a, limit);) {
-            Row temp{};
-            for (int type = 0; type <= 1; type++) {
-                int stop = type ? min(D, max(a, limit) + 1) : max(a, limit);
-                for (int i = a - 1 + type; i < stop; i++) {
-                    auto key = array<int, 4>{z, type, i, i - type < a};
-                    auto [it, fresh] = memo.try_emplace(key);
-                    if (fresh)
-                        it->second = far(k, z, b, type, i, false, a);
-                    Row v = it->second;
-                    if (type) {
-                        v = k.apply(v, D - i, Band, 0);
-                    } else {
-                        if (D - i - 1 > 0)
-                            v = k.apply(v, D - i - 1, Stay, 0);
-                        if (i >= a)
-                            v = k.apply(v, 1, Cross, 0);
-                    }
-                    if (i > a)
-                        v = k.apply(v, i - a, Free, 0);
-                    add(temp, v);
-                }
-            }
+            Row temp = remaining(k, a, z, b, shallow, depth);
             if (a > z)
                 temp = k.apply(temp, a - z, Stay, b, z == 0);
             if (z > prev)
@@ -302,10 +319,26 @@ struct Endpoints {
                 break;
             z = min({a, limit, z + stride});
         }
+        if (shallow && a < limit) {
+            // At least one deep dip at or after the split. Use the
+            // last such group and pay for all earlier panels at b.
+            int left = a;
+            while (left < limit) {
+                int z = min(limit, stride * (1 + left / stride));
+                auto [it, fresh] = after.try_emplace(z);
+                if (fresh)
+                    it->second = remaining(k, z, z, b, shallow, depth);
+                Row v = k.apply(it->second, z - left, Cross, -depth);
+                add(out, k.apply(v, left, Free, 0, true));
+                left = z;
+            }
+        }
         return out;
     }
-    Z addLate(Bank &k, int lo, int b, int sum, int stride) {
+    Z addLate(Bank &k, int lo, int b, int sum, int stride, Walls shallow = nullptr, int depth = 0) {
+        assert(shallow ? depth > 0 : depth == 0);
         memo.clear();
+        after.clear();
         if (sum > D * 2)
             return 0;
         vector<int> a = {D, (sum + 1) / 2, sum / 2, sum - D};
@@ -319,7 +352,7 @@ struct Endpoints {
         vector<Row> w(n + 1);
         for (int i = 1; i <= n; i++) {
             assert(a[i - 1] + a[n - i] == sum);
-            w[i] = latePart(k, a[i - 1], b, stride);
+            w[i] = latePart(k, a[i - 1], b, stride, shallow, depth);
             for (int t = 0; t < Bank::count_h; t++)
                 w[i][t] = max(w[i][t], w[i - 1][t]);
         }

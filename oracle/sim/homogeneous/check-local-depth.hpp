@@ -56,7 +56,7 @@ struct Depth : Endpoints {
     }
     template <int scale> Z scalarDepth(Transitions<scale> &k) const {
         constexpr int r = scale / 2;
-        static_assert(scale == 2 || scale == 4);
+        static_assert(scale == 2 || scale == 4 || scale == 6);
         using V = typename Transitions<scale>::Vec;
         auto put = [&](V &v, int t, Kind kind, int bar, bool init = false) {
             if (t > 8 && t % 8 && kind != Band && kind != Cross) {
@@ -120,7 +120,7 @@ struct Depth : Endpoints {
 
             add(total, v);
         }
-        return convolution(total, r == 1 ? cap : twice);
+        return convolution(total, r == 1 ? cap : r == 2 ? twice : fine);
     }
     // For an exact band [0,1) tighten the tests in order.
     // 0: far walls rise. a,b are the two last near dips.
@@ -245,30 +245,39 @@ struct Depth : Endpoints {
             v = k.apply(v, a, Free, 0, true);
         return v;
     }
-    Z early(Bank &k, int lo, int hi) {
+    // On the first four rows insert one more split between each pair
+    // of adjacent splits. The lower events are nested, and the
+    // complementary splits occur in the reverse order.
+    Z early(Bank &k, int lo, int hi, bool intermediate) {
         assert(hi <= required && lo >= 2 && lo <= hi);
-        constexpr int step = 8, m = 8;
-        Row v[m]{};
+        constexpr int step = 8, m = D / step;
+        int stride = intermediate ? 2 : 1;
+        int last = 1 + stride * (m - 2);
+        vector<Row> v(last + 1);
         for (const auto &event : events) {
             int type = event.type, a = event.a, b = event.b;
             if (*max_element(event.row.begin(), event.row.end()) == 0)
                 continue;
             // Both witnesses must be before the high suffix.
             for (int i = b / step + 1; i < m; i++) {
-                int stop = i * step;
+                int stop = i * step, index = 1 + stride * (i - 1);
                 auto x = k.apply(event.row, D - stop, Stay, hi);
-                add(v[i], applyNear(k, x, type, a, b, stop));
+                add(v[index], applyNear(k, x, type, a, b, stop));
+                if (intermediate && b < stop - step) {
+                    auto y = k.apply(x, step, Stay, (hi + 1) / 2);
+                    add(v[index - 1], applyNear(k, y, type, a, b, stop - step));
+                }
             }
         }
-        for (int i = 1; i < m; i++)
+        for (int i = 1; i <= last; i++)
             for (int t = 0; t < Bank::count_h; t++)
                 v[i][t] = max(v[i][t], v[i - 1][t]);
         Big r = 0;
-        for (int i = 1; i < m; i++) {
+        for (int i = 1; i <= last; i++) {
             Row u = v[i];
             for (int t = 0; t < Bank::count_h; t++)
                 u[t] -= v[i - 1][t];
-            r += joins(u, v[m - i], lo, hi);
+            r += joins(u, v[last + 1 - i], lo, hi);
         }
         return Z(2 * r / S);
     }
@@ -276,17 +285,20 @@ struct Depth : Endpoints {
 
 void check_depth_locations(int j, Bank &k) {
     Depth d(3000 * j);
-    int lo = 1 + d.cap - (d.twice - 1) / 2;
+    int lo = 1 + d.cap - (j <= 6 ? (d.fine - 2) / 3 : (d.twice - 1) / 2);
     assert(lo == 2);
     Z sum = 0;
     for (int hi : {7, 16, 27, 43, 64}) {
         // Reuse the stronger late requirement at 27 for the first
-        // three groups. Change the near suffix for every group.
-        if (lo == 2 || hi > 27)
-            d.prepare(k, max(hi, 27));
-        Z p = d.early(k, lo, hi);
-        sum += p;
-        cout << "depth gap " << j << " " << lo << " " << hi << " " << p << " " << sum << endl;
+        // three groups on the less expensive rows.
+        bool refine = j <= 4;
+        if (refine || lo == 2 || hi > 27)
+            d.prepare(k, refine ? hi : max(hi, 27));
+        Z early = d.early(k, lo, hi, refine);
+        Z late = j <= 3 ? d.addLate(k, lo, hi, far_sum(j, hi), 12, d.sub, d.c) : 0;
+        sum += early + late;
+        cout << "depth gap " << j << " " << lo << " " << hi << " " << early << " " << late
+             << " " << sum << endl;
         lo = hi + 1;
     }
     cout << "depth-locations " << j << " in billionths " << sum << endl;
@@ -325,6 +337,40 @@ void check_depth_witnesses() {
                             bool deep = last >= p && last < r &&
                                         *min_element(near + p, near + last + 1) == -c;
                             assert(int(far) + int(light) + int(deep) == int(val == 0));
+                            // A late split with target one, groups of two
+                            // panels and a late minimum of zero or one.
+                            for (int cut = 1; cut <= n; cut++) {
+                                int high = 2;
+                                for (int i = 0; i < cut; i++)
+                                    high = min({high, max(near[i], shallow(i)),
+                                                max(near[i] + c, full(i))});
+                                // a is the last deep dip. On the second
+                                // branch the first group can be shortened.
+                                int start = cut, z = 0;
+                                if (a >= cut) {
+                                    start = z = min(n, 2 * (a / 2 + 1));
+                                } else {
+                                    for (int i = 0; i < cut; i++)
+                                        if (near[i] < 1)
+                                            z = min(cut, 2 * (i / 2 + 1));
+                                }
+                                if (z > p)
+                                    continue;
+                                int low = 2;
+                                bool extra = false;
+                                for (int i = start; i < n; i++) {
+                                    assert(near[i] >= -c);
+                                    low = min(low, max(near[i], shallow(i)));
+                                    // The shallow test can miss a minimum
+                                    // of zero attained by the other term.
+                                    extra |= near[i] == -c && full(i) <= 0;
+                                }
+                                assert(high >= 1);
+                                for (int late = 0; late <= 1; late++) {
+                                    int witness = min(low, late);
+                                    assert(min(val, late) == min(witness, extra ? 0 : 2));
+                                }
+                            }
                         }
                     }
     }

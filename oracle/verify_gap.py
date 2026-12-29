@@ -147,14 +147,18 @@ def check_sums(output):
               if s.startswith("level ")]
     if len(panels) != 6*len(locations):
         raise RuntimeError("incomplete location groups")
-    for j, bound in enumerate(locations, 1):
+
+    def first_gap(j, ratio):
         # Exclude coarse gaps which might already be in the finer convolution.
         v, a = Fraction(j, 4), Fraction(6859, 12000)
         square = v + max(0, v-a)**2 / (4*a)
         coarse, fine = (1 + isqrt((x.numerator-1)//x.denominator)
-                        for x in (96**2*square, 288**2*square))
-        # Two residues modulo three can absorb at most four fine units.
-        first, total = 1 + coarse + (4-fine)//3, 0
+                        for x in (96**2*square, (96*ratio)**2*square))
+        # Each of two fine indices has a residue of at most ratio - 1.
+        return 1 + coarse + (2*(ratio-1)-fine)//ratio
+
+    for j, bound in enumerate(locations, 1):
+        first, total = first_gap(j, 3), 0
         for index, last in enumerate((5, 10, 17, 27, 42, 64)):
             row = panels[6*(j-1)+index]
             if len(row) != 8 or row[:5] != ["level", str(j), "gap", str(first), str(last)]:
@@ -167,23 +171,28 @@ def check_sums(output):
         if total != bound:
             raise RuntimeError("wrong location total")
     depth = halves("depth", 11)
-    early = halves("depth-locations", 9)
+    placed = halves("depth-locations", 9)
     groups = [s.split() for s in output["depth-locations"].decode().splitlines()
               if s.startswith("depth gap ")]
-    if len(groups) != 5*len(early):
+    if len(groups) != 5*len(placed):
         raise RuntimeError("missing two-depth groups")
-    for j, bound in enumerate(early, 1):
-        start, total = 2, 0
+    early, late = [], []
+    for j, bound in enumerate(placed, 1):
+        start = first_gap(j, 3 if j <= 6 else 2)
+        early_sum = late_sum = 0
         for index, end in enumerate((7, 16, 27, 43, 64)):
             row = groups[5*(j-1)+index]
-            if len(row) != 7 or row[:5] != ["depth", "gap", str(j), str(start), str(end)]:
+            if len(row) != 8 or row[:5] != ["depth", "gap", str(j), str(start), str(end)]:
                 raise RuntimeError("wrong two-depth gap")
-            mass, running = map(int, row[5:])
-            total += mass
-            if mass < 0 or total != running:
+            left, right, running = map(int, row[5:])
+            early_sum += left
+            late_sum += right
+            if left <= 0 or right < 0 or (right > 0) != (j <= 3) or early_sum + late_sum != running:
                 raise RuntimeError("wrong two-depth sum")
             start = end + 1
-        if total != bound:
+        early.append(early_sum)
+        late.append(late_sum)
+        if early_sum + late_sum != bound:
             raise RuntimeError("wrong two-depth total")
     unit = rows("groups", "At one, level, cut at zero", 3)
     reversals = rows("sharing", "Second-triple reversals, lower bound in trillionths:", 1)
@@ -224,10 +233,11 @@ def check_sums(output):
                                     370, 138)),
                            (locations, (14972427, 10175654, 7029719, 4636432, 2954482, 1813273,
                                         1075872, 593863, 329895)),
-                           (depth, (154270977, 77506455, 42184090, 24097061, 13975240,
-                                    8081202, 4752063, 2714596, 1528025, 838261, 476787)),
-                           (early, (4109583, 5166677, 4218032, 3068830, 2093334, 1378169,
-                                    870670, 531977, 313982))]:
+                           (depth, (155201096, 78134504, 42579308, 24352200, 14249987,
+                                    8250653, 4752063, 2714596, 1528025, 838261, 476787)),
+                           (early, (6896344, 6299464, 4959969, 3514203, 2093334, 1378169,
+                                    870670, 531977, 313982)),
+                           (late, (615965, 233385, 110114, 0, 0, 0, 0, 0, 0))]:
         if any(a < b for a, b in zip(values, minima)):
             raise RuntimeError("neighbour or location bounds too low")
     if any(a < b for a, b in zip(dense, central)):
@@ -317,18 +327,19 @@ def check_sums(output):
     # The two scalar events can overlap. Compare only after adding
     # to each the location terms proved disjoint from that event.
     initial = [max(values[3000*j], a+b, c+d) for j, (a,b,c,d) in enumerate(
-        zip_longest(dense, locations, depth, early, fillvalue=0), 1)]
+        zip_longest(dense, locations, depth, placed, fillvalue=0), 1)]
     last = (243086, 129009, 67834, 34494, 17252, 8287, 4024, 1745, 726)
-    if initial[7] < 3246573 or any(both[3000*j] < p for j, p in enumerate(last, 12)):
+    if (initial[2] < 47649391 or initial[7] < 3246573 or
+            any(both[3000*j] < p for j, p in enumerate(last, 12))):
         raise RuntimeError("insufficient upper levels")
     lower = sum(initial)
     # The all-level witness is already counted on row 32.
     combined = 1000*lower + sum(joint) + sum(z for _, z in arms + outside)
     # Add at the original precision, then round down to trillionths.
     combined += sum(p for _, p in low_caps) // 10**6
-    if (lower < 355832707 or combined < 362493306664 or
-            combined + reversals[0][0] < 362493345880 or
-            1000*initial[0]+two[0] < 164238093252 or 1000*initial[1]+two[1] < 83172605385):
+    if (lower < 361401513 or combined < 368062112664 or
+            combined + reversals[0][0] < 368062151880 or
+            1000*initial[0]+two[0] < 165420699252 or 1000*initial[1]+two[1] < 85166826385):
         raise RuntimeError("combined level bounds too low")
 
     def integrate(levels):
@@ -355,7 +366,7 @@ def check_sums(output):
         levels[j-1] += p
     levels[0] += reversals[0][0]
     bounds.append(integrate(levels))
-    if any(x <= Fraction(y) for x, y in zip(bounds, ('0.3320333', '0.3320700', '0.3321737'))):
+    if any(x <= Fraction(y) for x, y in zip(bounds, ('0.3321334', '0.3321705', '0.3322801'))):
         raise RuntimeError(f"insufficient integrated means {bounds}")
 
 
