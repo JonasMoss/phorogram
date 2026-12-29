@@ -3753,8 +3753,26 @@ eventually, $m e^{-t}\ge\alpha n^{2\delta/3}\ge 8\log n$ eventually.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodGapWindows</code>.
 
-It remains to construct a path meeting this reference-price target with
-high probability. Concentration of the perturbed scores requires the
+**Lean.** On the control and rank-window events, put
+$J=\operatorname{scanLevel}(n)$ and take $3+6J<m\le n$, $t\ge2$.
+[<code>Control.gap_path</code>](../lean/HistogramAIC/LikelihoodGapPath.lean)
+constructs an observation-cut path with cap $4m$ or larger, $2q+1$
+bins, $(q+1)m\le n$ and gain
+$$
+ v\ge q(t-\log t-3)-L,\qquad
+ L=\frac n2(20m/n)^2+3(2\sqrt J\sqrt{4m}+J+2).
+$$
+After rank $i$, stop with one long bin if at most $4m$ observations
+remain. Otherwise find the next singleton between ranks $i+m+1$
+and $i+2m+1$. This leaves at least $m$ observations for the tail.
+Each long bin has between $m$ and $4m$ observations. The count scan
+forces its width into $[1/n,20m/n]$, since even an interval extended
+to width $1/n$ contains at most $3+6J$ observations. The lower
+residual bound charges at most $L$ times its width, and the widths
+sum to at most one. No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodGapPath</code>.
+
+It remains to choose $m,t$ to meet the reference-price target. Concentration of the perturbed scores requires the
 independent blocks and bounds for the two motions.
 
 #### Training comparison in Lean

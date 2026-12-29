@@ -3148,8 +3148,9 @@ minimax claim over all of $\ell^2$.
   Every rank window of length at least $\alpha n/D_n$ contains
   such a gap with high probability (**Lean**,
   [<code>Pair.windows_event</code>](../lean/HistogramAIC/LikelihoodGapWindows.lean)).
-  Next bound the intervening long bins and assemble the trial
-  at reference price $(\log n)/3$, then tackle independent
+  The intervening long bins and the alternating path are proved
+  (**Lean**, [<code>Control.gap_path</code>](../lean/HistogramAIC/LikelihoodGapPath.lean)).
+  Next tune the rank window and gap threshold for reference price $(\log n)/3$, then tackle independent
   blocks and the two motions.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
