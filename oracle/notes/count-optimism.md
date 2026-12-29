@@ -3305,7 +3305,14 @@ minimax claim over all of $\ell^2$.
   [<code>Short.Run.pay</code>](../lean/HistogramAIC/LikelihoodRunMerge.lean)
   charges a stretch of that many shorts to pair fees or suffix
   gaps (**Lean, conditional** on scans, scheduled bounds and suffix
-  feasibility). Next sum over stretches and count remainders.
+  feasibility).
+  [<code>Short.Run.uniform</code>](../lean/HistogramAIC/LikelihoodRunCount.lean)
+  bounds adjacent short pairs uniformly across near-optimal paths
+  on the trimmed mesh under <code>Pair.Ready</code> (**Lean**).
+  [<code>Short.Run.reduce</code>](../lean/HistogramAIC/LikelihoodRunCount.lean)
+  handles individual bin charges and block ends (**Lean**). Next
+  combine these bounds with the isolated and tiny-bin tests to
+  count shorts where the motion need not activate.
   Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for

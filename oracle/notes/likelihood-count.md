@@ -4312,9 +4312,38 @@ by $mP$ via disjoint pairs. Evaluating all bins at the population
 average on their union costs at most $m/6$ beyond this sum.
 The merged bin can optimise its height and saves $(m-1)p$ in
 penalties. No flanking long bin is required, so this comparison
-also works at block ends. Summing over stretches and handling
-short remainders remain to do.
+also works at block ends.
 Build with <code>lake build HistogramAIC.LikelihoodRunMerge</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.Run.uniform</code>](../lean/HistogramAIC/LikelihoodRunCount.lean)
+sums the run bounds. Fix $V\ge1$, $W\ge20000V$ and $M,\gamma>0$.
+There is a fixed $m>0$ such that eventually, outside a measurable
+set of iid probability at most $3/L^4$, the following holds on
+<code>Pair.Ready</code>. For every trimmed mesh price and every
+collection of capped paths on $j+1$ equal blocks whose total priced
+score is within $\varepsilon$ of the block optimum, the number of
+adjacent short pairs within blocks is at most
+$$
+ m\left(3d/L^{10}+4d/L+9(j+1)+4\varepsilon\right),
+ \qquad d=\mathrm{scale}(n).
+$$
+Here short means expected count strictly below
+$2n\cdot\mathrm{longWidth}(n)$. Overlapping pairs count separately.
+
+[<code>Short.Run.count</code>](../lean/HistogramAIC/LikelihoodRunCount.lean)
+works backwards, keeping an unfinished prefix of fewer than $m$
+shorts. Each full stretch pays from its own bins. A shorter remainder
+uses a long–short–short start or the one boundary allowance per block.
+[<code>Short.Run.cap_of_flag</code>](../lean/HistogramAIC/LikelihoodRunCount.lean)
+shows why approximate optimality suffices. If the triple has no
+replacement saving one unit, bisection at price $p+1$ bounds all
+three widths and hence their combined count. Otherwise the replacement
+is already charged to the suffix gaps.
+[<code>Short.Run.reduce</code>](../lean/HistogramAIC/LikelihoodRunCount.lean)
+bounds any short-bin charge in $[0,1]$ by its isolated triple bounds
+plus twice the pair count and two endpoints per block.
+Build with <code>lake build HistogramAIC.LikelihoodRunCount</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
