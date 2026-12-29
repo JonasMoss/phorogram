@@ -75,19 +75,20 @@ private theorem slide_charge {I U : Finset ℕ} {M : ℕ} {W : ℝ → ℝ}
   intro i hi
   exact h i (mem_filter.mp hi).1 (mem_filter.mp hi).2
 
-theorem slide_return_count (hf : (S ∩ Set.Icc 0 r).Finite) (hx : Route S 0 r x j)
+theorem slide_return_count_many (hf : (S ∩ Set.Icc 0 r).Finite) (hx : Route S 0 r x j)
     (hb : BestPath S (fee (linePath w) id 0) x j) (hy : Route S 0 r y m)
-    (hγ : 0 < γ) (hs : 0 < s) (hD : L ≤ D) (M : ℕ) (v : ℕ → (ℝ → ℝ) → ℤ) :
+    (hγ : 0 < γ) (hs : 0 < s) (hD : L ≤ D) (M : ℕ) (I : Finset ℤ) (v : ℕ → (ℝ → ℝ) → ℤ) :
     let budget := 2*(M:ℝ)*(pathCost (fee (linePath w) id 0) y 0 m -
       segmentValue S 0 r (fee (linePath w) id 0))/γ
-    ((slideOpt D h L v w H s M x j y m).card:ℝ) ≤
-      (slideKnots S r D (γ+4*H^2/s) h L v w x j).card + budget ∧
-    ((slideAlt D h L v w H s M x j y m).card:ℝ) ≤
-      (slideKnots S r D (γ+4*H^2/s) h L v w y m).card + budget := by
+    ((I.biUnion fun z => slideOpt D h L (fun i W => v i W+z) w H s M x j y m).card:ℝ) ≤
+      (I.biUnion fun z => slideKnots S r D (γ+4*H^2/s) h L (fun i W => v i W+z) w x j).card + budget ∧
+    ((I.biUnion fun z => slideAlt D h L (fun i W => v i W+z) w H s M x j y m).card:ℝ) ≤
+      (I.biUnion fun z => slideKnots S r D (γ+4*H^2/s) h L (fun i W => v i W+z) w y m).card + budget := by
   have hx' := hx.turnNear_of_best hf hb (by positivity : 0 ≤ γ+4*H^2/s)
   constructor
   · refine slide_charge hf hx hy hγ ?_
     intro i hi hn
+    obtain ⟨b,hb',hi⟩ := mem_biUnion.mp hi
     obtain ⟨hi,hij,he,hclear,a,f,c,d,⟨ha,hf',hc,hd,hl,hr⟩,hai,hif,hM⟩ := mem_filter.mp hi
     refine ⟨c,d,hd,?_,?_⟩
     · intro t ht
@@ -98,10 +99,11 @@ theorem slide_return_count (hf : (S ∩ Set.Icc 0 r).Finite) (hx : Route S 0 r x
         (hy.mono ht' hd ht₂).trans (sub_pos.mp (hs.trans_le hr.2.1))⟩
     by_contra! hg
     obtain ⟨z,hz,hzy,hzl,hzr⟩ := splice_returns hf hx hb hy ha hf' hc hd hs hl hr hg.le
-    exact hn (mem_filter.mpr ⟨hi,hij,he,x,z,j,_,i,hx',hz,hij,rfl,rfl,rfl,
-      hclear.splice he hx hD hai hif hf' hc hd hzy hzl hzr⟩)
+    exact hn (mem_biUnion.mpr ⟨b,hb',mem_filter.mpr ⟨hi,hij,he,x,z,j,_,i,hx',hz,hij,rfl,rfl,rfl,
+      hclear.splice he hx hD hai hif hf' hc hd hzy hzl hzr⟩⟩)
   refine slide_charge hf hy hy hγ ?_
   intro i hi hn
+  obtain ⟨b,hb',hi⟩ := mem_biUnion.mp hi
   obtain ⟨hi,him,he,hclear,a,f,c,d,⟨ha,hf',hc,hd,hl,hr⟩,hci,hid,hM⟩ := mem_filter.mp hi
   refine ⟨c,d,hd,?_,?_⟩
   · intro t ht
@@ -115,6 +117,17 @@ theorem slide_return_count (hf : (S ∩ Set.Icc 0 r).Finite) (hx : Route S 0 r x
   have h₂ := hzy (i-c+2) (by omega)
   rw [Nat.add_sub_of_le hci] at h₀
   rw [← Nat.add_assoc,← Nat.add_assoc,Nat.add_sub_of_le hci] at h₁ h₂
-  exact hn (mem_filter.mpr ⟨hi,him,he,z,x,_,j,a+1+(i-c),hz,hx',by omega,h₀,h₁,h₂,hclear⟩)
+  exact hn (mem_biUnion.mpr ⟨b,hb',mem_filter.mpr ⟨hi,him,he,z,x,_,j,a+1+(i-c),hz,hx',by omega,h₀,h₁,h₂,hclear⟩⟩)
+
+theorem slide_return_count (hf : (S ∩ Set.Icc 0 r).Finite) (hx : Route S 0 r x j)
+    (hb : BestPath S (fee (linePath w) id 0) x j) (hy : Route S 0 r y m)
+    (hγ : 0 < γ) (hs : 0 < s) (hD : L ≤ D) (M : ℕ) (v : ℕ → (ℝ → ℝ) → ℤ) :
+    let budget := 2*(M:ℝ)*(pathCost (fee (linePath w) id 0) y 0 m -
+      segmentValue S 0 r (fee (linePath w) id 0))/γ
+    ((slideOpt D h L v w H s M x j y m).card:ℝ) ≤
+      (slideKnots S r D (γ+4*H^2/s) h L v w x j).card + budget ∧
+    ((slideAlt D h L v w H s M x j y m).card:ℝ) ≤
+      (slideKnots S r D (γ+4*H^2/s) h L v w y m).card + budget := by
+  simpa using slide_return_count_many (h:=h) (H:=H) hf hx hb hy hγ hs hD M {0} v
 
 end OracleCount.GridCone
