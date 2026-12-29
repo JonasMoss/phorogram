@@ -3128,6 +3128,54 @@ the two concrete fields.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodMotionScores</code>.
 
+**Lean, conditional.** The price margin also controls the change of
+the maximum when the winning path changes. In one block let $p>A$
+be the bottom price and the pair price, $B$ the winner count bound,
+$N$ the coarse count bound and $C$ the absolute gain bound per bin.
+Assume the block lies in $[0,1]$, $C,p,(C+p)N\ge0$, a feasible
+trial with $u\le N$ bins earns at least $-Cu$, and every feasible
+path with $k$ bins and gain $s$ satisfies
+$$
+ s-Ak+(C+p)N\le (p-A)B .
+$$
+Use the same cap $2K$ throughout. These are the local
+<code>BlockTest</code> hypotheses. [<code>Variation.block_test</code>](../lean/HistogramAIC/LikelihoodMovedBound.lean)
+derives them from the [endpoint tests](#bracketing-histogram-prices-in-lean)
+by grouping adjacent bins in pairs.
+
+Assume strictly increasing maps starting at the identity and fixing
+both ends, differentiable in time throughout $[-\tau,\tau]$, $\tau>0$.
+Suppose every original path's absolute reward derivative is at most
+$Uk+V$ there, with $U,V\ge0$ and $\tau U\le p-A$. For $q\ge p$,
+[<code>Variation.moved_cap</code>](../lean/HistogramAIC/LikelihoodMovedBound.lean)
+bounds every moved path's priced reward by $(p-A)B+\tau V$.
+If the width test between possible cuts is preserved in both
+directions at time $t$ in that interval,
+[<code>Variation.maximum_change</code>](../lean/HistogramAIC/LikelihoodMovedBound.lean)
+bounds the absolute change in the priced maximum by
+$$
+ \tau(U\max(B,N)+V).
+$$
+Indeed paths with $k>\max(B,N)$ trail the original maximum by at
+least $(p-A)(k-\max(B,N))$ by comparison with the trial. This
+pays for the excess derivative. Every moved path comes from an
+original path by pulling its observation cuts back. The original
+winner gives the other inequality.
+[<code>Moves.increment</code>](../lean/HistogramAIC/LikelihoodMovedBound.lean)
+gives the same bound after clipping on a decoded local record
+satisfying the hypotheses, since clipping contracts distances.
+
+[<code>Moves.local_of_speed</code>](../lean/HistogramAIC/LikelihoodMovedBound.lean)
+applies this path bound under the hypotheses of
+<code>Moves.paired_local</code> with the endpoint tests on each
+block, mesh prices at least $p$, both maps satisfying the speed and
+width conditions above, and clipping ceiling at least
+$(p-A)B+\tau V$. Only the summed slope approximation for the
+selected split remains in the motion test. Verifying these speed,
+width and approximation hypotheses for the concrete maps is open.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodMovedBound</code>.
+
 **Lean.** A finite difference argument avoids differentiating the
 winning maximum. Let $F,G,H$ be the baseline, forward and backward
 scores on one probability space, all measurable and bounded by $B$

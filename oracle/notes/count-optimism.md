@@ -3160,7 +3160,10 @@ minimax claim over all of $\ell^2$.
   are **Lean, conditional** on the local maps and their path estimates.
   [<code>Moves.smooth</code>](../lean/HistogramAIC/LikelihoodSecant.lean)
   controls the expected second difference (**Lean, conditional** on
-  inverse, increment, law-change and budget bounds). The short-bin
+  inverse, increment, law-change and budget bounds).
+  [<code>Moves.increment</code>](../lean/HistogramAIC/LikelihoodMovedBound.lean)
+  controls both signed increments (**Lean, conditional** on local pair
+  and trial bounds, speed, price margin and width preservation). The short-bin
   derivative estimate holds throughout the motion (**Lean, conditional**
   on active dilation and caps,
   [<code>Variation.active_error</code>](../lean/HistogramAIC/LikelihoodDilation.lean)).
