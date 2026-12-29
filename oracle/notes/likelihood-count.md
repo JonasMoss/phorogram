@@ -2976,6 +2976,39 @@ including reduced price is uniformly $o(n^{1/3})$ in mean
 supremum by $D_k=O(T\log L)$ on the scan event. Divide by the
 [uniform lower bound](#a-lower-bound-on-perfect-optimism).
 
+#### Concentration on the price mesh in Lean
+
+**Lean.** [The finite probability bound](../lean/HistogramAIC/LikelihoodMesh.lean)
+<code>OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.BlocksAt.concentrate</code>
+controls three residuals at each price in a finite mesh of size $m$.
+These are the deviations from the deterministic centres for the
+baseline and for the sums of the two motions at positive and negative
+time. Suppose each measurable residual outside a common exceptional
+set $A$ is represented on an auxiliary probability space by a sum
+of $b$ independent centred variables bounded in absolute value by $R$.
+The representation is required on a conditioning event of probability
+$\alpha>0$ on which the sample has law <code>iid n</code>.
+Independence is required before conditioning, separately for each sum.
+For $b,R>0$, the additional failure probability for absolute deviations
+above $u=te$ is bounded by
+$$
+ \frac{6m}{\alpha}\exp\left(-\frac{u^2}{2bR^2}\right).
+$$
+The proof uses Hoeffding's lemma, both signs and a union bound.
+No human has read this proof.
+
+**Lean, conditional.** In the same file
+<code>Mean.random_of_independent</code> gives the
+[one-sample limit](#consistency-of-the-random-correction)
+under <code>IndependentEvents</code>. This replaces the concentration
+part of [the price hypotheses](#pricing-finite-block-paths-in-lean)
+by the representation above and includes the displayed tail cost
+in the probability budget. It still requires the histogram-specific
+representation, numerical budgets, scan, local comparison and
+smoothing estimates. Build with
+<code>lake build HistogramAIC.LikelihoodMesh</code>.
+No human has read this proof.
+
 #### Pricing finite block paths in Lean
 
 **Lean.** [The finite price comparison](../lean/HistogramAIC/LikelihoodPrice.lean)
