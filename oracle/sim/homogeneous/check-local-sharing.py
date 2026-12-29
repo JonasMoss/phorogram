@@ -207,6 +207,69 @@ def second_triple():
     assert 1800+12*(Q(22, 7)**2)/(8*eps**2) < 4*10**14
 
 
+def dip_geometry():
+    """(D1) A dip inaccessible to old endpoints on the longer side."""
+    v, A = Q('.26'), Q('1.9')**3/12
+    lo, hi = Q('2.618'), Q('2.619')
+    M, D, u = Q('.76'), Q('1.94'), Q('1.35')
+    assert lo**2 < 12*A < hi**2
+    assert A*(Q('1.21')**2-1) > v and 2*A > v
+    assert u+Q('1.21')/2 == Q('1.955') and Q('1.21')+2 < 4
+    assert u+3 == Q('4.35') and D < lo and M < lo
+    assert 2*Q('.33')**2 < Q('.24')
+
+    # Unit lattice [-1,2]. P=Y(-1), R=Y(1), Z=Y(2), J=Y(y).
+    p, r = Q('.97'), Q('1.07')
+    z, top = Q('5.23'), Q('6')
+    assert p < lo/2-Q('.33') and hi/2-Q('.24') < r
+    assert z < 2*lo and 2*hi+M < top and 2*r < z
+    for i in range(1000):
+        a, b = Q(i, 1000), Q(i+1, 1000)
+        for J in (lo*a*a/2-Q('.35'), hi*b*b/2+M):
+            gap = (p*p+r*r+(z-r)**2
+                   -max((p-J)**2, (r-J)**2)/(1+a)-(z-J)**2/(2-b))
+            slope = 2*(z-r-(z-J)/(2-b))
+            assert gap+min(0, slope)*(top-z) > 0
+
+    # Compare the second triple to a split at u, adding u+1 in the
+    # last case. L bounds the linear coefficient, W the noise squares.
+    for k, s in [(2, 0), (3, 0), (3, 1)]:
+        for P in (u, Q('1.955')):
+            for C in (1, 2):
+                n = P+C+s
+                W = (D-M)**2-v-4*M*M
+                if k == 2:
+                    L = n*D-(n+2*(u-Q('.5')))*M
+                elif not s:
+                    L = n*D-(n+2*(n-2))*M
+                    W += 2*M*(D-M)
+                else:
+                    L = (P+1)*D-(n+2*P-1)*M+Q('.2')*(1+C)
+                    W += (D-Q('.2'))**2-(D-M)**2/2
+                assert L > 0
+                assert lo*L+W-A*(P**3+C**3+s-n**3/k**2) > Q('.13')
+
+
+def dip_mass():
+    """One Brownian half, with a free bridge on each side of 1.35."""
+    grid, weights, start = [(0, 0)], [S], 0
+    # End time, retained heights, and walls since the previous end.
+    for t, a, b, lo, hi in [
+            (1000, -330, -240, -350, 760),
+            (1210, -760, 760, -760, 760),
+            (1350, -2540, -1940, None, None),
+            (1500, -760, 760, None, None),
+            (2000, 0, 760, -760, 760),
+            (2350, -760, -200, -760, 760),
+            (4350, -760, 760, -760, 760)]:
+        step = mass(1000*(t-start), lo, hi)
+        dest = [(i, i+5) for i in range(a, b, 5)]
+        weights = [sum(p*step(x, y) for x, p in zip(grid, weights))//S for y in dest]
+        start, grid = t, dest
+        decay.cache_clear()
+    return sum(weights)
+
+
 def falling_geometry():
     """Rule out a cheap central bin, putting its longer side on the left."""
     A, v = Q('1.9')**3/12, Q(1, 4)
@@ -305,6 +368,11 @@ if __name__ == '__main__':
     assert side**2 * 10**47 > 8*1000*S*S
     print('First-level shared-bin crossings, lower bound in units of 1e-47:',
           side**2 * 10**47 // (1000*S*S))
+    dip_geometry()
+    dips = dip_mass()**2
+    assert dips*10**32 > 3*S*S
+    print('First-level second-triple crossings, lower bound in units of 1e-32:',
+          dips*10**32//(S*S))
     falling_geometry()
     extra = falling_mass()
     assert extra >= 3194

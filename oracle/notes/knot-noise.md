@@ -49,6 +49,8 @@ agreement on both bins can reverse the decision at each of the
 There is an [explicit probability bound](#an-explicit-crossing-at-the-first-level)
 for the first level. [Adding a second triple](#the-second-triple-can-change-all-32-decisions-at-once)
 on each side can reverse all 32 decisions on the same path.
+At the first level this can happen because a new split
+[reaches a dip](#a-first-level-crossing-from-a-dip-between-possible-cuts) between possible old cuts.
 After the three-bin tests, the [remaining two-bin challengers](#where-the-two-bin-test-can-still-win)
 use disjoint parts of the middle bins. Testing [overlapping triples](#overlapping-triples-in-narrow-strips)
 there rules out even a freely translated unit lattice on most paths.
@@ -1992,6 +1994,143 @@ Independence of the halves and $1800+2L<4\cdot10^{14}$ give (D2).
 
 The [rational checker](../sim/homogeneous/check-local-sharing.py)
 also checks the elementary inequalities in this proof.
+
+#### A first-level crossing from a dip between possible cuts
+
+**Proposition (Computer-assisted).** In the same continuous window
+at $d=1.9$ and price zero,
+$$
+ \Pr\{V(H_1)<0.24,\ V(H_2)>0.26\}>3\cdot10^{-32}. \tag{D1}
+$$
+The [checker](../sim/homogeneous/check-local-sharing.py) uses rational
+score comparisons and integer lower sums. There has been no independent
+AI review. No human has read this.
+
+The key is a gap in the possible cut locations. On the longer side
+of a bin containing zero, a cheap list must have one cut at distance
+below $1.21$ and the next at distance at least $1.50$. A new cut can
+use a dip in between. The first pair of tests can miss this dip
+entirely. The second pair can always reach it.
+
+**Path event.** Put $u=1.35$, $M=0.76$, $D=1.94$. Require the
+following on each half $X(r)=B(\pm r)$ independently.
+$$
+ \begin{array}{c|c|c|c}
+ \text{interval}&\text{range of }X & r&\text{range of }X(r)\\\hline
+ {[0,1]}&[-0.35,M]&1&[-0.33,-0.24]\\
+ {[1,1.21]}&[-M,M]&u&[-2.54,-D]\\
+ {[1.50,4.35]}&[-M,M]&2&[0,M]\\
+ &&u+1&[-M,-0.20]
+ \end{array}
+$$
+No walls apply inside $(1.21,1.50)$. Use only the height at $u$
+there. With cells of width $0.005$, `dip_mass` uses the
+[transition lower bounds](#an-explicit-crossing-at-the-first-level)
+on the seven intervals, using free transitions into and out of
+the dip. Squaring the resulting mass gives the stated lower bound.
+
+**Passing the first tests.** Use the same rigid unit lattice as in
+[(D2)](#the-second-triple-can-change-all-32-decisions-at-once).
+Its $V$ is at most $2(0.33)^2<0.24$. On $[-1,2]$ let
+$P=Y(-1)$, $R=Y(1)$, $Z=Y(2)$ and $J=Y(y)$ for a split at
+$y\in[0,1]$. Its score deficit is
+$$
+ P^2+R^2+(Z-R)^2-\frac{(P-J)^2}{1+y}-\frac{(Z-J)^2}{2-y}.
+$$
+Here $0.97<P,R<1.07$ and $5.23<Z<6$. In `dip_geometry` take
+$P^2\ge0.97^2$, the larger endpoint square for $(P-J)^2$,
+and $R=1.07$ in the decreasing sum of the two terms using $R$.
+On each panel $[a,b]$ of length $0.001$ use the smaller
+denominators and try both ends of
+$[2.618a^2/2-0.35,2.619b^2/2+M]$ for $J$ by concavity.
+For each choice the tangent in $Z$ at $5.23$ is positive up to
+$6$. This suffices by convexity. Reflect for the left test.
+
+**Reaching the dip.** Suppose a list has $V\le v=0.26$. Take
+a bin containing zero with its nearer endpoint marked. At a cut
+use either incident bin. Reflect to write it as $[-t,x]$ with
+$x\ge t\ge0$. Its width $p=x+t$ satisfies $1\le p<1.21$ by
+$A(p^2-1)\le v$. In particular $t<0.605$ and $0.5\le x<1.21$.
+The next cut $z=x+a$ lies in $[1.50,3.21)$, short of the strip.
+Hence there is a cut $r=z+b$ after it. The second triple on this
+side is $(-t,x,z,r)$.
+
+Replace $x$ by $u$ and write $P=u+t$ for the new first width.
+Use one of three comparisons. Here $k$ counts the old bins in
+the comparison and $s$ counts new unit bins between the new
+first and last bins. Call the last new width $C$.
+
+| Condition | Old cuts used | New cuts | $(k,s)$ | $C$ |
+|:--|:--|:--|:--|:--|
+| $z\ge u+1$ | $-t,x,z$ | $-t,u,z$ | $(2,0)$ | $z-u$ |
+| $z<u+1,\ r<u+2$ | $-t,x,z,r$ | $-t,u,r$ | $(3,0)$ | $r-u$ |
+| $z<u+1,\ r\ge u+2$ | $-t,x,z,r$ | $-t,u,u+1,r$ | $(3,1)$ | $r-u-1$ |
+
+In the first row leave the third bin unchanged. Always
+$u\le P\le1.955$, $1\le C\le2$. Whenever $r$ is used it is below
+$u+3$. Thus all old endpoints used have noise bounded by $M$.
+
+**Score gain.** Put $n=P+C+s$ and $w=D-M$. A lower bound on
+the gain in each row is
+$$
+ TL+W-A(P^3+C^3+s-n^3/k^2).
+$$
+Use the following values, with $W_0=w^2-v-4M^2$.
+$$
+ \begin{array}{c|l|l}
+ (k,s)& L & W\\\hline
+ (2,0)& nD-(n+1.70)M & W_0\\
+ (3,0)& nD-(n+2(n-2))M & W_0+2Mw\\
+ (3,1)& (P+1)D-(n+2P-1)M+0.20(1+C) &
+ W_0+(D-0.20)^2-w^2/2
+ \end{array}
+$$
+For fixed endpoints a bin $[i,j]$ of width $l$ contributes, up
+to telescoping terms,
+$$
+ -Al^3-Tl(B(i)+B(j))+(B(j)-B(i))^2/l .
+$$
+Jensen gives the cubic bound. For the linear part put
+$e=u-x=P-p\in(0,0.85]$. After removing the factor $T$, the
+coefficients on the old heights in order are
+$$
+ \begin{array}{c|rrrr}
+ (2,0)&-e&n&e&\\
+ (3,0)&-e&p+a&a+b&e-a\\
+ (3,1)&-e&p+a&a+b&1+e-a .
+ \end{array}
+$$
+The first two rows also have $-n$ on $B(u)$. The last has
+$-(P+1)$ on $B(u)$ and $-(1+C)$ on $B(u+1)$. Use the worst
+endpoints of the height ranges. In the middle row $e<a$ and
+$a\le n-2$. In the last row $1+e-a>0$ and $e\le P-1$.
+
+For the noise squares the old first bin costs at most
+$p[v-A(p^2-1)]\le v$ by overlap at least one and $2A>v$.
+The last old bin costs at most $4M^2$. For $k=3$ the middle
+bin costs nothing further in this bound. Indeed
+$$
+ (B(z)-B(x))^2/a\le 2M[(B(x)+M)+(B(z)+M)].
+$$
+The linear terms at $x,z$ pay for this above their worst values,
+since both coefficients including $T$ exceed $2M$.
+
+The two new bins touching $u$ contribute at least $w^2$ together.
+Two refinements give the displayed $W$.
+
+* In the middle row let $y=B(-t)+M$ or $B(r)+M$.
+  The corresponding new square contributes at least $w^2/2+wy$.
+  The linear term has slack $Tq(2M-y)$ with $q=e$ or $a-e$.
+  The two improvements sum to at least
+  $2M[\min(w,Te)+\min(w,T(a-e))]\ge2Mw$, since $Ta>w$.
+* In the last row put $J=B(u+1)$. For the new unit bin use
+  $(D+J)^2$ together with $-T(1+C)J$. The sum decreases up to
+  $J=-0.20$ since $D<T$. Keep $w^2/2$ from the first bin.
+
+The bound is separately concave in $P,C$ since $n/k^2<1$
+and each width is at least one. Checking the four corners
+per row with $T>2.618$ gives $L>0$ and gain above $0.13$.
+This rules out every cheap list for $H_2$.
 
 ### Testing three consecutive bins against two on the lattice
 
@@ -4135,10 +4274,13 @@ $$
 The step from $D_{\rm cut}$ to $H_1$ gains more than $8\cdot10^{-47}$ by the
 [explicit crossing at the first level](#an-explicit-crossing-at-the-first-level).
 Those paths have $V(D_{\rm cut})<0.24$ so they are outside the
-first-level contributions just counted. The next step gains at
-least $32$ times the probability in [(D2)](#the-second-triple-can-change-all-32-decisions-at-once).
-That event has $V(H_1)<0.24$ so none of its levels was counted
-earlier. These two strict gains do not affect the displayed decimals.
+first-level contributions just counted. For the next step
+[(D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts) gives
+$E[N(H_2)-N(H_1)]>3\cdot10^{-32}$ from the first level alone.
+The [tube in (D2)](#the-second-triple-can-change-all-32-decisions-at-once)
+adds 32 times its probability. These two path events are disjoint
+since the tube has $B(1.35)>-1.1$. Both have $V(H_1)<0.24$.
+These strict gains do not affect the displayed decimals.
 Different levels may count the same path. The numerical additions
 to the lower sums do not bound the probability differences between minima.
 
@@ -6139,7 +6281,7 @@ In the first seven rows each filename begins with `check-local-`.
 | [Height boxes](#bounding-the-joint-minimum-on-a-height-box) and [central peaks](#checks-on-paths-with-a-central-peak) | [score.js](../sim/homogeneous/check-local-score.js) | **Computer-assisted** checks on individual boxes and the recursion |
 | [Score-free benchmark](#a-benchmark-without-the-score) and [paired points](#pairing-points-one-bin-apart) | [geometry.js](../sim/homogeneous/check-local-geometry.js), [pairs.py](../sim/homogeneous/check-local-pairs.py) | **Computer-assisted** bounds and the [limit of using total increments](#what-the-total-increment-can-certify) |
 | [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) `central` and [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** lower sum for the level count, with disjoint additions at levels 1 to 4 |
-| [First-level crossing](#an-explicit-crossing-at-the-first-level) | [sharing.py](../sim/homogeneous/check-local-sharing.py) | **Computer-assisted** crossing when only the mark agrees and a separate first-level addition for $U$ |
+| [First-level crossing](#an-explicit-crossing-at-the-first-level) | [sharing.py](../sim/homogeneous/check-local-sharing.py) | **Computer-assisted** first-level crossings from sharing both bins and [adding the second triple](#a-first-level-crossing-from-a-dip-between-possible-cuts), plus a separate addition for $U$ |
 | [Point pairs with a neighbouring bin](#one-new-cut-in-place-of-two) | `halves.cpp pair` and [replacement.py](../sim/homogeneous/check-local-replacement.py) | **Computer-assisted** lower bound for the mean loss, with additions at pair indices 1 to 40 |
 | [Four phases](#why-moving-the-cuts-alone-cannot-suffice), [narrow strips](#overlapping-triples-in-narrow-strips) and the [small-loss ratio](#a-bound-on-the-small-loss-ratio) | [phases.py](../sim/homogeneous/check-local-phases.py), [strips.cpp](../sim/homogeneous/check-local-strips.cpp) | **Computer-assisted** restrictions on possible cheap lists |
 | [Long intervals near maximum count](#replacing-three-bins-near-the-maximum-count) | [triples.py](../sim/homogeneous/check-local-triples.py) | **Computer-assisted** spare length and score bounds for the long fit |
@@ -6185,8 +6327,11 @@ gives a very small explicit contribution.
 suggest that the second triple on each side contributes more.
 [The simultaneous crossing](#the-second-triple-can-change-all-32-decisions-at-once)
 proves this step can add every level, but the tube gives negligible
-mass. Bound the probability of changing just one level by allowing
-the outer change of slope to move and dropping the uniform tube.
+mass. The [dip between possible cuts](#a-first-level-crossing-from-a-dip-between-possible-cuts)
+gives a larger probability at level one. Allow the dip location
+to vary independently on the two sides. To avoid double counting,
+partition by the location of each minimum in the gap. Also try
+charging for the outer heights only on the extensions still feasible.
 For a given pair, first propagate feasible extensions from each side and
 only then minimise the sum of costs. The [lattice comparison](#testing-three-consecutive-bins-against-two-on-the-lattice)
 suggests trying $H_3$ first. With $t$ fixed this needs at most
