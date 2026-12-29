@@ -3137,12 +3137,12 @@ minimax claim over all of $\ell^2$.
   is **Lean** for disjoint large-deviance pairs, uniformly over blocks.
   Its application to centred gain is **Lean, conditional**. The
   [residual bound](likelihood-count.md#residual-bounds-in-lean) is **Lean**
-  with a grid conversion from observed counts. The uniform deviance
-  scan and simultaneous one-bin bounds are **Lean**. The two price
-  tests are **Lean, conditional** on the remaining budgets. Next
-  check the factorial budgets, then tackle the low-price trial and the
-  two motions. The aggregate grid and residual tail is **Lean** at
-  order $(\log n)^{-4}$ for $nh^3\ge\log n$.
+  with a grid conversion from observed counts. The [two scans and
+  simultaneous one-bin bounds](likelihood-count.md#explicit-pair-budgets-in-lean)
+  are **Lean** with total failure probability of order $(\log n)^{-4}$.
+  The bracket tests are **Lean, conditional** on deterministic budgets.
+  Next instantiate those budgets, then tackle the global low-price
+  trial, independent blocks and the two motions.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

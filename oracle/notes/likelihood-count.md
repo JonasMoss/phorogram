@@ -3515,7 +3515,7 @@ $$
 $$
 Indeed $L^{10}\le n$ eventually, so $(nh^2)^3=n(nh^3)^2\ge L^{12}$.
 The sixteenth power equals $256L^4/(nh^3)^8$.
-This leaves the disjoint-pair term $Q$ to control separately.
+See the [explicit budgets](#explicit-pair-budgets-in-lean) for the separate term $Q$.
 No human has read this proof.
 
 **Lean.** The [one-bin comparison](../lean/HistogramAIC/LikelihoodReward.lean)
@@ -3570,8 +3570,76 @@ and $|1-v|\le3n$, costing at most one more unit. Sum the fixed
 test probabilities. No human has read these proofs. Build with
 <code>lake build HistogramAIC.LikelihoodUniform</code>.
 
-The factorial and trial budgets remain. Concentration of the perturbed
-scores requires the independent blocks.
+#### Explicit pair budgets in Lean
+
+**Lean.** For $n\ge1$, write $L=2+\log n$, $x=2\log n/3$ and take
+$$
+ p=\lceil x+7\log L+26\rceil,\quad A=(p+1)/2,\quad
+ \delta=1/(p+1),\quad M=\lceil 3L(p+1)\rceil,\quad
+ m=\lceil 8L+N e^{-x}/L^2\rceil .
+$$
+For every integer $N\ge0$ the [fixed-sample block bound](#fixed-sample-spacings-in-lean)
+$Q$ for $m+1$ pairs is at most $n^{-4}$.
+See [<code>Pair.pair_tail</code>](../lean/HistogramAIC/LikelihoodPairs.lean).
+The mesh covers the required log rates. In the formula for $q$ use
+$p+1\le24L$, $M+1\le73L^2$ and $\delta p\le1$ to get
+$e^2q\le e^{-x}/L^2$. For $z=Nq$ and $r=m+1$ the exponential
+series gives $e^{2r} z^r/r!\le\exp(e^2z)\le e^r$.
+The remaining $e^{-r}$ absorbs both the conditioning cost and the
+union over starting ranks. No human has read this proof.
+
+**Lean.** In the same file <code>Pair.control_event</code> combines
+both price scans and the one-bin bounds. For all sufficiently large
+$n$ take any $h=1/k$ with $k\ge4$, $2nh\ge1$, $nh^3\ge\log n$,
+an integer count cap $K\le nh/12$ and an integer block count limit $N$.
+For the iid linear density, outside one measurable set of probability
+at most $C_0/(\log n)^4$ for an absolute $C_0$, the sample is regular
+and satisfies the [uniform scan](#residual-bounds-in-lean) with the
+stated $J=2+\log(507n^{10})$. Use its $C,D,w_*$ for cap $K$.
+Then $|F_I|\le C$ on eligible bins and the following hold simultaneously.
+
+* Every block of length $s$ with at most $N$ observations has
+  $D(A,0)\le4Ds+2C(m+2)$.
+* On every contiguous grid of $j+1$ such blocks covering $[0,1]$, take
+  any $\rho\ge0$, $b=n\rho^2/96$ and $a=A+b\rho$.
+  The aggregate low-price test holds with
+  $$
+  E=\frac{nh^2}{(j+1)(\log n)^{1/4}}+2(C+bw_*)(m+2).
+  $$
+  Indeed $F_I+b|I|-a\le C+bw_*$. Apply the sixteenth-moment bound,
+  paying for both pair scans and the one-bin event only once.
+
+Also <code>Pair.Control.counts</code> gives, on this event, for
+any interval in $[0,1]$ of length $s\ge1/n$,
+$ns/4-J\le N_I\le3ns+6J$. This follows by absorbing the square-root
+error in <code>Rate.dev_error</code> into the count.
+No human has read these proofs.
+
+**Lean, conditional.** <code>Pair.Control.tests</code> in the
+[same file](../lean/HistogramAIC/LikelihoodPairs.lean) supplies
+<code>Tests</code> for the [bracket](#bracketing-histogram-prices-in-lean)
+under deterministic grid and budget conditions. Here use $2K$ as
+the block cap in the preceding result and $K$ as the trial cap.
+Take $0<d\le1/2$, $1/n\le d/4$, $J<nd/16$, $6nd+6J\le2K$.
+On a contiguous grid covering $[0,1]$ require, for each block length $s$,
+$$
+ s\ge d/2,\qquad 6K<ns/4-J,\qquad 3ns+6J\le N,\qquad s/d+1\le S.
+$$
+With $A,a,b,E$ as above choose prices $A<p_0\le a$, $P>C$,
+target count $T$ and block winner cap $B$ satisfying
+$$
+ 4Ds+2C(m+2)+C+|A|+(C+p_0)S\le(p_0-A)B,\qquad
+ (j+1)(C+P)S\le(P-C)T.
+$$
+For the spacing condition the count lower bound forces every interval
+of length $d/4$ to contain a point. For the short-bin cap extend to
+length $2d$ within the unit interval and use the count upper bound.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodPairs</code>.
+
+It remains to instantiate the deterministic budgets across the count
+window and construct the global low-price trial. Concentration of the
+perturbed scores requires the independent blocks.
 
 #### Training comparison in Lean
 
