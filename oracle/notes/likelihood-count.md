@@ -2139,18 +2139,38 @@ integrates the risk comparison and <code>attainment</code> gives
 the ratio limit assuming a sharp trial, positive oracle, vanishing
 slack and negligible relative remainder.
 
-**Paper.** Every occupied empirical fit
-has $1/n\le g\le n$, so take $H=2+\log n$. Use
-$\epsilon=1/L$ and $\rho_j=p(j)/(nL)$. On multiplying the bound
-by $n$, the pilot remainder has expectation at most $44HL$.
+**Lean.** For [occupied histograms](../lean/HistogramAIC/LikelihoodOccupied.lean),
+<code>fromSample</code> takes a partition of $(0,1]$ into right-closed
+bins of width at least $1/n$, observations in $(0,1]$, and a witness
+observation in each bin. <code>count_total</code> proves that the
+counts sum to $n$. <code>Occupied.fit</code> verifies the hypotheses
+above, including normalization and integrability. In particular
+$1/n\le g\le n$ on $(0,1]$, so $H=2+\log n$ suffices.
+
+For $n>0$, let $a$ and $b$ be any two rules returning such occupied
+histograms and prices per observation. Their counts may differ and
+depend on the full sample. Assume integrable forward losses and
+integrable comparator price. If $\rho_a\ge0$ and the score
+$-Q\log(g/f)+\rho$ of $a$ is at most that of $b$ almost surely,
+<code>iid_oracle</code> gives, for every $\epsilon>0$,
+$$
+ (1-\epsilon)E K(g_a)\le (1+\epsilon)E K(g_b)+E\rho_b+
+ \frac{44(2+\log n)}{\epsilon n}.
+$$
+This includes selection using the same sample as the clipped pilot.
+
+**Paper.** Use $\epsilon=1/L$ and $\rho_j=p(j)/(nL)$. On multiplying
+the bound by $n$, the mean pilot remainder is at most $44HL$.
 Take the critical count on feasibility and the one-bin trial
 otherwise. The fallback costs $O(n)$ with probability $O(n^{-10})$.
 Thus the mean pilot remainder is $O(L^2)$ and the trial price
 is $O(d)$, both negligible beside $T$. This gives another route
 to the selection limit. No human has read this argument.
 
-Build with <code>lake build HistogramAIC.LikelihoodLinear</code>.
-The next Lean step is to derive the fit hypotheses from an occupied partition.
+Build with <code>lake build HistogramAIC.LikelihoodOccupied</code>.
+The next Lean step is to construct the measurable list of exact
+observation-cut likelihood fits, including the one-bin fallback,
+and verify the score comparison for the selected count.
 The spacing scans, the moving-cut lower bound and the sharp oracle
 and trial estimates are still paper inputs. Neither statistical
 limit above has an end-to-end Lean proof.
