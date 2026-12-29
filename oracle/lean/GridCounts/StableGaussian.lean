@@ -20,6 +20,24 @@ namespace OracleCount.GridCone
 
 variable {k : ℕ} {u D H η : ℝ} {i j : Fin k} {E F : Set (Fin k → ℝ)}
 
+theorem stable_gaussian_cutoff (E : Set (Fin k → ℝ)) (i j : Fin k)
+    (hu : 0 < u) (hH : 0 < H) :
+    (normalProduct 0 (fun _ : Fin k => u.toNNReal)).real E ≤
+      (normalProduct 0 (fun _ : Fin k => u.toNNReal)).real
+        {v | v ∈ E ∧ |v i| ≤ H ∧ |v j| ≤ H} + 4*exp (-(H^2/(2*u))) := by
+  let A := {v : Fin k → ℝ | v ∈ E ∧ |v i| ≤ H ∧ |v j| ≤ H}
+  have hs : E ⊆ A ∪ ({v : Fin k → ℝ | H < |v i|} ∪ {v : Fin k → ℝ | H < |v j|}) := by
+    intro v hv
+    by_cases hi : |v i| ≤ H
+    · by_cases hj : |v j| ≤ H
+      · exact Or.inl ⟨hv,hi,hj⟩
+      exact Or.inr (Or.inr (lt_of_not_ge hj))
+    exact Or.inr (Or.inl (lt_of_not_ge hi))
+  refine ((measureReal_mono hs).trans (measureReal_union_le _ _)).trans
+    (add_le_add le_rfl ((measureReal_union_le _ _).trans ?_))
+  exact (add_le_add (stable_gaussian_tail i hu hH) (stable_gaussian_tail j hu hH)).trans_eq
+    (by ring)
+
 theorem stable_gaussian_exp (hu : 0 < u) (_hD : 0 < D) (hH : 0 < H) (hη : 0 ≤ η)
     (hij : i ≠ j) (he : MeasurableSet E) (hf : MeasurableSet F)
     (h : ∀ v : Fin k → ℝ, ∃ c r : ℝ, 0 ≤ r ∧ r ≤ D ∧
@@ -34,18 +52,7 @@ theorem stable_gaussian_exp (hu : 0 < u) (_hD : 0 < D) (hH : 0 < H) (hη : 0 ≤
   have hm : MeasurableSet A := he.inter ((measurableSet_le (hcoord i)
     measurable_const).inter (measurableSet_le (hcoord j) measurable_const))
   let μ := normalProduct 0 (fun _ : Fin k => u.toNNReal)
-  have ht : μ.real E ≤ μ.real A + 4*exp (-(H^2/(2*u))) := by
-    have hs : E ⊆ A ∪ ({v : Fin k → ℝ | H < |v i|} ∪ {v : Fin k → ℝ | H < |v j|}) := by
-      intro v hv
-      by_cases hi : |v i| ≤ H
-      · by_cases hj : |v j| ≤ H
-        · exact Or.inl ⟨hv,hi,hj⟩
-        exact Or.inr (Or.inr (lt_of_not_ge hj))
-      exact Or.inr (Or.inl (lt_of_not_ge hi))
-    refine ((measureReal_mono hs).trans (measureReal_union_le _ _)).trans
-      (add_le_add le_rfl ((measureReal_union_le _ _).trans ?_))
-    exact (add_le_add (stable_gaussian_tail i hu hH) (stable_gaussian_tail j hu hH)).trans_eq
-      (by ring)
+  have ht := stable_gaussian_cutoff E i j hu hH
   refine ht.trans (add_le_add ?_ le_rfl)
   have hv : ∀ _ : Fin k, 0 < u.toNNReal := fun _ => Real.toNNReal_pos.mpr hu
   have hs := stableShift_measurable i j
