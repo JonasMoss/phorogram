@@ -28,7 +28,10 @@ surfaces meet a switch involving several cuts.
 [Pooling downward jumps](#the-cost-of-pooling-downward-jumps)
 saves at least one unit of expected loss per deleted cut plus
 a sharp allowance for the downward jumps. The pooled cuts
-still depend on the noise.
+still depend on the noise. After
+[subtracting almost all the slope](#the-noise-per-surviving-bin-near-full-slope-removal)
+before pooling, the ratio of expected noise to expected count
+tends to one third.
 On a [fixed span of three minimum widths](#three-bins-against-a-free-cut-on-a-fixed-span)
 a free cut competes against three equal bins. This comparison gives a
 strict gap in risk even with a data-chosen price. At floor $1.9$
@@ -1713,6 +1716,180 @@ piecewise affine in $s$, with derivative $-q_{\nu_s}$ between
 mergers. Taking expectations and using $E W(x)=0$ gives (PC).
 On a fixed horizon the expected Brownian supremum bounds the
 integrand uniformly up to a constant depending on $L,d$.
+
+### The noise per surviving bin near full slope removal
+
+**Theorem (Paper).** Keep the original winner at fixed $d,\lambda$.
+Subtract $(1-p)x$ from its fitted heights and pool as above.
+Write $\rho(p)=\nu_{1-p}$, $0\le p\le1$, and set
+$$
+ M=E\sup_{t\in\mathbb R}\{W(t)-t^2/2\},\qquad k=4M/3 .
+$$
+Here $W$ in the supremum is two-sided. As $p\downarrow0$ and
+$Lp^{2/3}/(1+\log(L/d))\to\infty$,
+$$
+ \frac{1}{Lp^{2/3}}
+ E\left(m_{\rho(p)},\,N_{\rho(p)},\,p^2 B_{\rho(p)},\,
+              \tfrac p2 C_{\rho(p)}\right)
+ \ \longrightarrow\ k(1,\,1/3,\,1/6,\,2/3).
+ \tag{PS}
+$$
+In particular the ratio of mean noise to mean count tends to
+$1/3$. After removing the entire slope,
+$$
+ E m_{\rho(0)}\le E N_{\rho(0)}\le2(1+\log(L/d)).
+$$
+Thus a lower bound of one noise unit per bin cannot hold throughout
+this family of coarsenings. The original winner still includes
+all the removed cuts. An independent AI agent checked the
+asymptotic argument. No human has read this.
+
+**One score on the original cuts.** Put
+$$
+ b(p)=E B_{\rho(p)},\quad n(p)=E N_{\rho(p)},\quad
+ f(p)=\tfrac12 E C_{\rho(p)},\quad D(p)=n(p)+p f(p).
+$$
+Use the expected maximum
+$$
+ S(p)=E\max_h\{2 W(h-px)-\|h-px\|^2\},
+$$
+where $h$ is nondecreasing and constant on the original bins
+of $\pi$. The cuts of $\pi$ stay fixed as $p$ varies. The
+optimiser is $u_{1-p}$, the isotonic fit on $\pi$ of $px+W$,
+since the averages of $g$ agree with the original data there.
+Thus
+$$
+ S=n+2pf-p^2 b,\qquad S'=2f-2pb,\qquad
+ S''=-2b,\qquad D=S-pS'/2. \tag{SE}
+$$
+Indeed the first derivative follows by testing each optimiser
+at the other parameter. On each path the first derivative is
+continuous and piecewise affine with second derivative of the
+score $-2B_{\rho(p)}$ between mergers. These quantities are
+dominated at fixed $d,L$ by a constant times one plus the
+squared Brownian supremum. Fixed parameters have no pooling
+ties by the argument above, so expectations give (SE). Here $b$
+is nonincreasing by nesting. By (ST) for the translated isotonic
+projection,
+$$
+ D(p)=E W(u_{1-p})\ge E m_{\rho(p)} .
+$$
+The derivative trace counts the pools. The difference of the two
+sides is nondecreasing by (PC) and $D'=f$.
+
+At $p=0$ the fitted value at $x$ is at most the average of
+the noise from the start of its pool to $L$, and at least the
+average from zero to the end of that pool. Thus the expected
+squares of its positive and negative parts are at most
+$1/\max(d,L-x)$ and $1/\max(d,x)$ respectively. Indeed
+$\sup_{t\ge a} W(t)/t$ has the law of the Brownian maximum
+up to $1/a$ by time inversion and hence second moment $1/a$.
+Integrate and use $\|u_1\|^2=N_{\rho(0)}$.
+
+**Upper score.** Write $H=W+px^2/2$ and put
+$$
+ M_\pi(c)=\max_{y\text{ a cut of }\pi}
+       \{W(c)-W(y)-p(y-c)^2/2\},
+$$
+including both ends. The pools are the faces of the lower convex
+hull of $H$ at these cuts. Indeed the primitive of $h=u_{1-p}$
+lies below these points, with equality at the pool boundaries.
+Consequently
+$$
+ \max_{y\text{ a cut of }\pi}\{vy-H(y)\}
+ =\int_0^L(v-h(x))_+\,dx.
+$$
+The maximum over the hull occurs at a vertex, and the slopes
+before the maximising vertex are at most $v$, those after it
+at least $v$. Take $v=pc$ and integrate in $c$. This gives
+the exact identity
+$$
+ S(p)=2p E\int_0^L M_\pi(c)\,dc
+      +E\int_0^L\{(h)_-^2+(h-pL)_+^2\}\,dx .
+$$
+Indeed $M_\pi(c)$ is the last maximum plus $W(c)-pc^2/2$.
+The integrated positive part, multiplied by $2p$, gives
+$(pL-h)_+^2-h_-^2$ pointwise. Adding the two endpoint terms
+completes $(pL-h)^2$. Now use $\int h=H(L)$ and
+$\int h\,dH=\int h^2$.
+
+The endpoint terms cost at most $2(1+\log(L/d))$ as at $p=0$,
+since the added signal lies between zero and $pL$. Extending
+the maximum to the whole real line and scaling Brownian motion,
+$$
+ S(p)\le 2M L p^{2/3}+2(1+\log(L/d)).
+$$
+Also $S(1)\ge-O(L)$ by testing $q_\pi$, using the
+[area bound](homogeneous-gap.md#the-area-left-after-cancelling-the-noise)
+with $-W$ and the [mean width cost](knot-noise.md#the-original-fit-with-data-chosen-width-and-price)
+$E B_\pi=O(L)$.
+
+**Lower count.** In the units
+$z=p^{2/3}x$ and with heights multiplied by $p^{1/3}$ the data
+are a standard Brownian motion plus $z^2/2$ on $[0,T]$ with
+$T=Lp^{2/3}$. The grid of original cuts can depend on this path.
+
+Choose $a$ uniformly on $[0,T]$ independently. Within any fixed
+distance $R$ of $a$ the largest grid gap tends to zero in
+probability. In fact, for gap lengths $l$ in the scaled units,
+the chance of meeting a gap longer than $\epsilon$ is bounded by
+$$
+ \frac1T E\sum_{l>\epsilon}(l+2R)
+ \le\frac{\epsilon^{-2}+2R\epsilon^{-3}}T E\sum l^3
+ =O_{R,\epsilon}(p^{4/3}).
+$$
+Here $\sum l^3=12p^2 B_\pi$. The chance of meeting either end
+also tends to zero.
+
+Count changes of the grid minimiser of the scaled data minus
+$(a+r)z$ along a fixed dyadic subdivision of $0\le r\le1$.
+Each change between successive samples uses at least one
+distinct face with slope in $[a,a+1]$. Ties at the sample slopes
+have probability zero by the independent uniform shift. Averaging
+in $a$, the expected number of recorded changes is therefore at
+most $E m_{\rho(p)}/T$.
+
+After translation by $a$ the objective, up to a constant, is
+$\widetilde W(y)+y^2/2-ry$ with $\widetilde W$ standard two-sided
+Brownian motion, extending beyond the ends. For each sampled $r$
+its grid minimiser converges in probability in distance to the
+whole-line minimiser on this same path. Indeed the law of the
+translated path is fixed, the objective grows at infinity and
+its minimum is almost surely unique. Outside any neighbourhood
+of that minimum the objective has a positive gap. Continuity and
+the grid estimate suffice even with dependence. Thus the chance
+of missing any adjacent pair with distinct whole-line minimisers
+tends to zero.
+
+By [Groeneboom, Lemmas 2.3–2.4 and Remark 2.5](https://arxiv.org/pdf/1011.0028),
+the process of rightmost whole-line minimisers has expected
+jump count $k$ on this slope interval. This uses reflection in
+height and the parabola coefficient $1/2$, so the parameter
+of the translated parabola is exactly $r$. Refining the dyadic
+subdivision detects every jump in the interior, with no jumps
+at the deterministic ends almost surely. Consequently
+$$
+ \liminf E m_{\rho(p)}/T\ge k.
+$$
+
+**Matching the limits.** Integrate (SE) to get
+$$
+ \frac{S(p)}{Lp^{2/3}}
+ =p^{4/3}\frac{S(1)}L+
+ \int_1^{1/p}\frac{2D(pv)}{Lp^{2/3}v^3}\,dv .
+$$
+Fatou and the lower count give a lower limit at least
+$2k\int_1^\infty v^{-7/3}\,dv=3k/2=2M$, matching the upper score
+under the stated growth condition. For each fixed $v>0$ therefore
+$S(pv)/(Lp^{2/3})\to 2M v^{2/3}$. These functions are concave,
+so their first derivatives converge by left and right secants.
+The first derivatives are themselves convex since $b$ is
+nonincreasing. Repeat the secant argument for their derivatives.
+At $v=1$ substitution in (SE) gives
+$$
+ \frac{(D,p^2 b,pf,n)}{Lp^{2/3}}\to k(1,1/6,2/3,1/3).
+$$
+The count is squeezed between its lower limit and $D$.
 
 ## Selection from a fixed tree
 
