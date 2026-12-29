@@ -87,6 +87,7 @@ public import HistogramAIC.LikelihoodRunCount
 public import HistogramAIC.LikelihoodActivation
 public import HistogramAIC.LikelihoodTaperBound
 public import HistogramAIC.LikelihoodPulseSlope
+public import HistogramAIC.LikelihoodDecodedMotion
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable

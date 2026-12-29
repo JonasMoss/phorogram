@@ -4436,6 +4436,41 @@ the full long-bin bound vanishes at every fixed log-power cap.
 Build with <code>lake build HistogramAIC.LikelihoodPulseSlope</code>.
 No human has read this proof.
 
+**Lean, conditional.** [<code>Short.LocalData.fitted</code>](../lean/HistogramAIC/LikelihoodDecodedMotion.lean)
+combines the two actual motions on decoded blocks. Keep the mesh
+and exponent assumptions of <code>Activation.uniform</code>. For
+each $\varepsilon>0$ and all sufficiently large $n$, outside a
+measurable set of iid probability at most $693770/L^4$, on
+<code>Pair.Ready</code> the following holds simultaneously. Take a
+valid fit with $k+1\le Md$ bins and capped split paths with the
+count identity, damage bound and gap comparison of
+[<code>Retain.priced_damage</code>](../lean/HistogramAIC/LikelihoodRetained.lean).
+Suppose their total priced score is within $d/L$ of the block
+optimum at some trimmed price. Then
+$$
+ \left|\mathrm{Combined}(s,t)-\mathrm{gap}(k,X)\right|
+ \le \varepsilon n^{1/3},\qquad |s|,|t|\le\tau .
+$$
+Here <code>Combined</code> sums fixed-path reward derivatives for
+the broad motion at $s$ and the short motion at $t$. The gap is
+for the original unsplit fit. The score and split assumptions
+still have to be supplied when applying the block test.
+
+[<code>Short.LocalData.initial</code>](../lean/HistogramAIC/LikelihoodDecodedMotion.lean)
+transfers the initial certificate through the sorting permutation.
+Although the edge test uses a closed cell, the decoded observations
+are strictly above the block start, including the padding at two.
+[<code>Short.LocalData.uniform</code>](../lean/HistogramAIC/LikelihoodDecodedMotion.lean)
+also covers the exact menu winners. Before the split comparison
+its error against the sum of bin gaps is at most
+$2\varepsilon\sum_i q_i+\varepsilon n^{1/3}$ for block counts
+$q_i$. The exceptional bins cost $O(d\log L)$ by
+[<code>Short.LocalData.gap_rate</code>](../lean/HistogramAIC/LikelihoodDecodedMotion.lean)
+and the two velocity bounds. This is $o(n^{1/3})$ since
+$d=n^{1/3}/(2L/3)^{1/3}$.
+Build with <code>lake build HistogramAIC.LikelihoodDecodedMotion</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along

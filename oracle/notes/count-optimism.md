@@ -3322,8 +3322,13 @@ minimax claim over all of $\ell^2$.
   scan, layout and displacement budget).
   [<code>Short.Pulse.uniform</code>](../lean/HistogramAIC/LikelihoodPulseSlope.lean)
   gives the full short-motion derivative bound under the block scan,
-  including a vanishing bound on long bins (**Lean**). Next combine
-  both derivatives with the gap and exceptional-bin counts.
+  including a vanishing bound on long bins (**Lean**).
+  [<code>Short.LocalData.fitted</code>](../lean/HistogramAIC/LikelihoodDecodedMotion.lean)
+  combines the two derivatives on decoded blocks within
+  $o(n^{1/3})$ of the unsplit gap (**Lean, conditional** on
+  <code>Pair.Ready</code>, validity and the split path, gap, damage
+  and score assumptions). Next supply this comparison to
+  <code>Moves.test</code> with the scheduled maps and clipping bounds.
   Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
