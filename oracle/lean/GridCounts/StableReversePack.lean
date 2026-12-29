@@ -20,7 +20,7 @@ def nearKnot (W : ℝ → ℝ) (H s : ℝ) (x : ℕ → ℝ) (k : ℕ) (y : ℕ 
   (range m).filter fun i => x k < y (i+1) ∧ y (i+1) < x (k+1) ∧
     |W (y (i+1)) - splitChord W (y (i+1)) (x k) (x (k+1))| ≤ H ∧ s ≤ y (i+1) - y i
 
-private theorem Route.reverse_pack {S : Set ℝ} {l r s : ℝ} {y : ℕ → ℝ} {m C : ℕ}
+theorem Route.reverse_pack {S : Set ℝ} {l r s : ℝ} {y : ℕ → ℝ} {m C : ℕ}
     (hy : Route S l r y m) (hs : 0 < s) (a : ℝ) (I : Finset ℕ)
     (h : ∀ i ∈ I, i < m ∧ s ≤ y (i+1) - y i ∧ a ≤ y (i+1) ∧ y (i+1) < a + C*s) :
     I.card ≤ C := by
