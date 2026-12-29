@@ -21,6 +21,10 @@ a Gaussian identity isolates small upward jumps and a second formula
 integrates the competing knots in a Brownian bridge. Even the full width cost
 [can fail to cover a negative conditional switching term](#why-averaging-over-a-whole-cell-is-still-insufficient)
 when the exterior path is frozen.
+[A second integration by parts](#which-switches-can-lose-noise-after-two-integrations)
+shows that relocating just one cut contributes zero inside a
+switching surface. Negative terms can occur where two such
+surfaces meet a switch involving several cuts.
 On a [fixed span of three minimum widths](#three-bins-against-a-free-cut-on-a-fixed-span)
 a free cut competes against three equal bins. This comparison gives a
 strict gap in risk even with a data-chosen price. The unrestricted
@@ -791,6 +795,300 @@ Averaging the common mode term in (F) conditional on $A$ gives
 $A$ by Gaussian regression. The mean shift of $D$ is $O(r)$
 for a fixed difference and $b/w\to1$. This identifies precisely
 what fails when conditioning on the entire exterior in this example.
+
+### Which switches can lose noise after two integrations?
+
+**Proposition (Paper).** On a finite mesh let every partition
+respecting the floor compete, at any price $\lambda\ge0$. At
+price zero discard strictly refinable partitions. Call a switch *simple* if
+it replaces one interior cut with one other cut and keeps the rest.
+In the second integration by parts below, every simple interface
+has zero interior contribution to $E(N-m)$, and every corner
+incident only to simple interfaces has nonnegative contribution
+after the incident terms are added. Thus negative contributions
+require an interface changing the count, one changing several
+cuts, or a corner incident to such an interface. At most four
+fits meet at a generic corner, including corners with arbitrary
+switches. An example below shows why this qualification
+on the corners is needed, even with only upward jumps and
+strictly feasible winning cuts.
+
+Here a corner means a stratum of codimension two in the data
+space. All claims disregard sets null for the surface measures
+in question. The result localises possible negative terms.
+The total sign still depends on the other interfaces and corners.
+An independent AI agent checked the argument and the example.
+No human has read this.
+
+#### The second integration
+
+Use the [finite white noise coordinates](#which-jumps-can-cost-noise)
+$y=f+Z$ and write $\phi=\phi(y-f)$ for their Gaussian density.
+On an interface of winning projections $P,Q$ set
+$$
+ D=P-Q,\quad \tau=\|Dy\|,\quad n=Dy/\tau,\quad
+ H=I-nn^\top,\quad r=n^\top D n,\quad \Delta=\operatorname{tr}D .
+$$
+The full excess $E(N-m)$ equals the following two sums.
+
+* Integrate over each interface once, using surface measure,
+$$
+ \left[\frac{\|HDH\|_{\rm F}^2+r^2+r(\lambda-1)\Delta}{\tau}
+           -r\langle f,n\rangle\right]\phi .
+ \tag{I}
+$$
+* At each corner integrate the sum over all incident interface
+  sides of
+$$
+ (Dn)\cdot t\,\phi ,
+ \tag{C}
+$$
+  where $t$ is the unit conormal pointing into that side and
+  tangent to it.
+
+Indeed the region for $P$ has integrand
+$-\operatorname{div}(PZ\phi)$. The outward unit normal towards $Q$
+is $-n$, giving the joint flux $(Dn)\cdot Z\,\phi$.
+Its normal part is $r(\lambda\Delta/\tau-\langle f,n\rangle)\phi$
+since $y^\top D y=\lambda\Delta$. Integrate the tangential part by parts on this
+interface. The tangential divergence of $Dn-rn$ is
+$[\|HDH\|_{\rm F}^2-r(\Delta-r)]/\tau$, since
+the derivative of $n$ is $HD/\tau$. This gives (I) and (C).
+
+Here are details justifying these steps. Partition subspaces
+are spanned by the constant and the jumps at their internal cuts.
+Consequently their intersection and sum correspond to intersection
+and union of cut sets, even for an infeasible union.
+The rank of $D$ equals the size of their symmetric difference,
+since $\ker D$ is the orthogonal direct sum of their intersection
+and the orthogonal complement of their sum. Refinability can be
+tested by a single additional cut. At price zero strict refinement
+improves the score almost surely
+by the squared contrast in the new direction, so only maximal
+cut sets are needed there.
+
+Use a finite smooth semialgebraic stratification of the quadratic
+comparisons, refining by $Dy=0$ and any linear factors of the
+ties. All fitted vectors lie on the sphere with centre $y/2$ and
+radius $\|y\|/2$ by orthogonal projection.
+Three distinct ones give two independent gradients of score
+differences, since they are noncollinear. Coinciding fits at zero price
+require $Dy=0$, of codimension at least two. At positive price
+distinct winning partitions cannot give coinciding fits, since
+the common fit also uses only the intersection of their cuts.
+Thus generic interfaces involve just two distinct fits.
+If $\lambda\Delta\ne0$, the second integration has $\tau$ bounded
+away from zero for each tie. Otherwise we integrate on the smooth
+cone $y^\top Dy=0$, $Dy\ne0$. When the rank $k\ge3$,
+$1/\tau$ is locally integrable there. On the range of $D$ the
+section by the unit sphere is smooth and compact, $\tau$ is
+comparable to the radial variable $s$, and the surface element
+has factor $s^{k-2}\,ds$. Cutting away $s<\epsilon$ adds vanishing
+flux since $Dn$ is bounded. Rank two is handled by splitting the
+two flat ties at their common axis as below. These divergence
+calculations can be made on bounded pieces and then extended by
+Gaussian domination. In bounded smooth charts the lower-dimensional
+strata can be deleted with vanishing artificial boundary measure
+by covering sets of zero boundary-dimensional Hausdorff measure
+with balls of arbitrarily small total boundary area.
+The strata of boundary dimension themselves give the indicated
+incident sides.
+
+For a simple switch the two projections have a common part
+and one extra unit direction each, say $v,w$. The two nonzero
+eigenvalues of $D$ are $\pm\sigma$,
+$\sigma=\sqrt{1-\langle v,w\rangle^2}$. On a tie plane,
+$n$ is constant on each side of the axis where both contrasts
+vanish. Also $Dn$ is tangential there, since $D^3=\sigma^2D$.
+Here $HDH=0$ because $n$ is locally constant on the plane.
+This proves the zero contribution in (I).
+
+#### Corners in the unrestricted menu
+
+A generic coincidence at a zero-price corner is between two projections
+exchanging a single cut, by the rank formula. No third maximal
+projection can tie generically there. Indeed its quadratic form
+would have to agree on $\ker D$ with that of $P$, so its range
+would contain the common subspace and lie in the sum. The only
+maximal possibilities between these cut sets are $P,Q$, since
+their union is infeasible. At the axis of their two tie planes,
+$Dn$ on each of the four sides is $\sigma$ times the unit
+vector pointing away from the axis in that plane. This gives a
+positive sum in (C).
+
+In all other cases with three or more distinct tied fits, the
+fits lie in an affine plane by the gradient condition, hence on a
+circle. The incident interfaces join consecutive vertices around
+the circle. Indeed the first variations of the scores are the
+linear functionals with these fitted vectors as coefficients,
+up to a common factor two. In the two-dimensional normal plane
+each consecutive pair wins along the interior of its normal ray
+to first order, with the other functionals strictly smaller.
+The implicit function theorem continues each ray locally. No
+nonconsecutive pair is exposed in that plane.
+
+**At most four fits meet at a generic corner, even allowing arbitrary
+switches and prices.** To prove this, suppose that there are at
+least five vertices. At each cut the jump is a linear functional
+of the fitted vector and thus vanishes at at most two vertices
+unless identically zero on the circle. Every pair of nonzero jump
+locations must then occur together in some fit. At zero price
+their union is therefore feasible since the only constraints are
+pairwise separations. Projecting on that union must give all
+the distinct fits at once. Indeed each fit is also the projection
+on its nonzero jump set, and equality under refinement forces
+identical projections of these data.
+
+At positive price every winning cut has nonzero jump. The
+partition $A$ with the entire union of cuts must itself win.
+Each pair of consecutive endpoints in the union occurs in a
+winning list and forms a bin there, and every winning prefix is
+optimal up to its endpoint. Thus each such bin earns exactly
+the difference of the optimal prefix scores, and the scores
+telescope. Likewise any bin in a winning partition can replace
+the corresponding block of $A$, and any collection of such
+replacements with disjoint interiors can be made together.
+
+Call a single replacement of at least two bins by one a skip.
+Every fit other than $A$ is a collection of skips. Each internal
+cut of $A$ goes missing in at most two fits. Also, at most one
+vertex can be a strict coarsening of another vertex different
+from $A$. Indeed nested projections give a right angle at the
+middle fit of any strict three-term chain starting at $A$, so
+the coarsest fit must be diametrically opposite the fit on $A$.
+
+If two skips have disjoint interiors, their joint replacement
+is such a coarsening. Any fifth vertex must then be a single
+skip. It cannot omit a cut already omitted by either skip,
+since each such cut is absent also in their joint replacement.
+Thus this new skip overlaps each of the first two in at most
+one bin of $A$. Its change in fitted vector must lie in the
+span of the first two changes as the fits lie in a plane.
+But those changes have disjoint supports and each has integral
+zero on its block. Neither can be supported on a single bin
+of $A$, proving impossibility.
+
+Otherwise the skip interiors pairwise intersect and so contain
+a common open bin of $A$. Every skip omits at least one of its
+two endpoints and each endpoint is omitted at most twice.
+Having at least four skips thus requires exactly two ending at
+the right endpoint and two starting at the left, with none
+omitting both. Each pair is nested, producing two distinct
+coarsest fits of strict three-term chains. This contradiction
+proves the four-vertex bound.
+
+#### Corners with only simple switches
+
+Suppose every incident switch is simple, so all active cut sets
+have equal sizes. Two active sets differing by one exchange must
+exchange inside a single interval of their common partition.
+Indeed cuts in separate intervals could be added together and
+their gains add. At zero price this contradicts maximality.
+At positive price optimality against the intersection and union
+forces each individual unpriced gain to equal $\lambda$. This
+extra condition cannot hold generically at such a corner.
+The adjacent simple ties are homogeneous linear equalities after
+fixing the signs of their contrasts. Two independent ones define
+the codimension-two space containing the stratum, and every
+further equality must hold identically on that space to retain
+this dimension. In particular a homogeneous quadratic gain cannot
+be identically a positive constant there.
+
+Three pairwise single exchanges must share a common set with a
+single extra cut each. The only other combinatorial possibility
+is three different single omissions from their union. This would
+make the union feasible by pairwise separation, and again some
+two omitted cuts would be nonadjacent. Thus the projections on a
+triangle have a common part plus one extra direction each.
+Choose the signs of the unit directions $v_i$ to give equal
+positive contrasts. On the edge between $i,j$ we have
+$Dn=\|v_i-v_j\|(v_i+v_j)/2$. The inward conormals are the outward
+edge normals of the triangle of the $v_i$ in its plane, so their
+sum in (C) before the density factor equals twice the triangle
+area by the [one-direction calculation](knot-two.md#a-gaussian-identity-for-choosing-one-direction).
+
+For four vertices, opposite cut sets cannot differ by a single
+exchange. Otherwise the preceding three-set argument on the two
+triangles with this diagonal gives a common part with just one
+extra cut per vertex. Each extra jump would then vanish at three
+vertices, impossible since the two fits on each incident edge
+are distinct. Thus opposite sets differ by two exchanges. Removing
+the common part, the four sets consist of one of $p,r$ together
+with one of $q,s$, in all four combinations. To see this write
+the first and third sets as the common part plus disjoint pairs.
+Each intermediate set must take one from each pair, and the
+two intermediate choices must be disjoint.
+
+If the two exchanges lie in separate intervals of the common
+partition, they give independent choices in orthogonal spaces.
+Opposite sides then have the same $Dn$ and opposite inward
+conormals, so (C) sums to zero.
+
+It remains to rule out both exchanges in one interval, translated
+to $[0,T]$. Neither $q$ nor $s$ can lie between $p$ and $r$, since
+then one of the exchanges would change two different intervals.
+Likewise neither $p$ nor $r$ lies between $q$ and $s$. Relabel to
+get $p<r<q<s$. For each such cut $i$ let $v_i$ be the unit
+centred indicator of $[0,i]$ on this interval. The four vectors
+are linearly independent. After removing the common subspace,
+the four projections are onto $\operatorname{span}(v_i,v_j)$ for
+$i\in\{p,r\},j\in\{q,s\}$. At a generic corner all these quadratic
+forms agree identically on a two-dimensional linear subspace
+of the four-dimensional span. Indeed the two independent linear
+tie conditions from consecutive simple exchanges give this subspace,
+and any further condition must vanish identically there to retain
+codimension two. The common quadratic form is positive definite
+on the subspace since the four projections have trivial common
+kernel in that span.
+
+Use the common form as the inner product on the subspace.
+Each projection onto a cross pair is then an isometry onto its
+plane. Therefore the four functionals $y\mapsto\langle v_i,y\rangle$
+have unit dual norms and cross inner products
+$$
+ \langle v_i,v_j\rangle
+ =\sqrt{\frac{i}{T-i}}\sqrt{\frac{T-j}{j}}.
+$$
+This cross matrix has rank one, but its rows are neither equal
+nor opposite, and likewise for its columns. Thus each pair of
+functionals is a basis in the two-dimensional dual space, forcing
+cross rank two. This contradiction completes the proof.
+
+#### A negative mixed corner
+
+Take $L=11$, floor $14/5$, price zero. On the mesh with cuts at
+the integers use the data vector of elementary averages
+$$
+ y=(0,0,0,5/8,5/8,1,11/8,11/8,2,2,2).
+$$
+Only
+$A=(3,8)$, $B=(5,8)$ and $C=(3,6)$ win, all at score 17.
+Indeed the three other feasible two-cut scores are below 16.9,
+and a single cut gives at most $517/32$. Each of the three winning
+fits has only upward jumps and strict slack. These same three cut
+lists also maximise over continuous locations for the cumulative
+piecewise linear interpolation of the data. With two cuts, split
+their feasible triangle at breakpoints $3,5,6,8$ in each coordinate.
+The score is convex within each piece by convexity of $z^2/l$.
+Every vertex either takes both coordinates from
+$\{14/5,3,5,6,8,41/5\}$ or takes one there and puts the other
+at distance $14/5$. Substitution gives at most $121355/7168<17$
+at vertices outside the stated three. With one cut it suffices
+to test that same six-point set.
+
+Write also $A,B,C$ for the averaging projections, and put
+$p=(B-A)y$, $q=(C-A)y$. Directly
+$$
+ \|p\|^2=\|q\|^2=3/2,\qquad p\cdot q=11/16,\qquad
+ h=\sqrt{\|p\|^2\|q\|^2-(p\cdot q)^2}=\sqrt{455}/16 .
+$$
+Thus the two ties with $A$ are transverse. The two simple edges
+in (C) contribute $-q^\top(B-A)p/h=-1/(2h)$ and
+$-p^\top(C-A)q/h=-1/(2h)$ before the density factor.
+For the third edge the inward conormal points along $(p+q)/2$,
+giving $(p+q)^\top(C-B)(q-p)/(2h)=-11/(24h)$.
+The sum is strictly negative on a relatively open part of this
+corner. This example gives the sign of one term in the surface integral.
 
 ## Selection from a fixed tree
 
