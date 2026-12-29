@@ -3837,9 +3837,26 @@ bounds the iid mean of this count by $1280d/L^q$ whenever
 $E\ge C+5D+13+q$ and the deterministic scale conditions hold.
 At $q=8$, [<code>Short.Scale.tail</code>](../lean/HistogramAIC/LikelihoodCollar.lean)
 bounds the probability of at least $d/L^4$ such pairs by $1280/L^4$.
-The separate edge test on **all** points of the cell, the width
-test and the competitor comparison remain open.
 Build with <code>lake build HistogramAIC.LikelihoodCollar</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.Scale.edge_test</code>](../lean/HistogramAIC/LikelihoodEdgeTest.lean)
+handles the edge test on **all** observations of the cell. Under
+the same regularity, scan and pair conditions, once the two endpoint
+margins hold, failure gives a third label within $4/(nL^P)$ of a
+boundary. Its distance from the left anchor is at most $2L^E/n$.
+The factor $L^E$ here cancels the inverse cell size in the total
+boundary mass. Hold all three labels fixed in the likelihood estimate.
+[<code>Short.projection_le</code>](../lean/HistogramAIC/LikelihoodEdgeTest.lean)
+bounds the number of affected pairs by the number of triples.
+
+[<code>Short.Scale.edge_bound</code>](../lean/HistogramAIC/LikelihoodEdgeTest.lean)
+bounds the iid mean triple count by $16384d/L^q$ for
+$P\ge C+5D+11+q$ under the deterministic scale conditions.
+At $q=8$, [<code>Short.Scale.edge_tail</code>](../lean/HistogramAIC/LikelihoodEdgeTest.lean)
+bounds the probability of at least $d/L^4$ triples by $16384/L^4$.
+The width test and competitor comparison remain open.
+Build with <code>lake build HistogramAIC.LikelihoodEdgeTest</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
