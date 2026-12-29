@@ -1,5 +1,6 @@
 // CART prices averaged over signed locations. See cart-walls.md.
 #include "height_kernel.h"
+#include "height_profile.h"
 
 struct Arm{
     Values low,miss;
@@ -606,6 +607,11 @@ int extend(){
 } // namespace Continuation
 int main(int argc,char **argv){
     if(argc==2 && !strcmp(argv[1],"--extend"))return Continuation::extend();
+    if(argc==2 && !strcmp(argv[1],"--profile")){
+        auto v=Profile::prices();
+        for(int i=0;i<80;i++)printf("%d %d\n",40+i,v[i]);
+        return 0;
+    }
     bool trace=argc==2 && !strcmp(argv[1],"--pressure");
     assert(argc==1 || trace);
     expanded=!trace;

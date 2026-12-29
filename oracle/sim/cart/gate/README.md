@@ -523,6 +523,22 @@ c359e3bf1ae195b26ec79eb225abfe9672e1c0597c080dd0e71e9e9c779a3bcc  locations
 c333836492898362f70b74b02736711422a68a36fda85325ad062542657fa337  extension
 ~~~
 
+### One split by perturbing its ceiling
+
+The [ceiling comparison](../../../notes/cart-walls.md#a-split-price-through-length-24)
+tests 80 signal intervals, all of width 1/4. To repeat just that calculation,
+use the same build as for averaging locations.
+
+~~~sh
+OMP_NUM_THREADS=4 /tmp/cart-location --profile > /tmp/cart-profile
+sha256sum /tmp/cart-profile
+python3 -B -m unittest test_witness_price.WitnessPrice.test_midpoint_profile_start
+~~~
+
+The two columns are four times the left signal and the lower cost in
+millionths. The minimum is 136789 at index 40. The output SHA-256 is
+`a754166a4337bc2345b01cdf6eb12d40a5d3938f4c7222ea63210893792cf8b0`.
+
 ### Two conditional height tests
 
 [The differential comparison](../../../notes/cart-walls.md#two-height-tests-on-the-brownian-density)

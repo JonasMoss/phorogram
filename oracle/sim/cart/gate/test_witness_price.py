@@ -35,6 +35,21 @@ class WitnessPrice(unittest.TestCase):
             with self.assertRaises(ValueError):
                 joint_price(0,mass,rows)
 
+    def test_midpoint_profile_start(self):
+        # cart-walls.md, (50). Lower integral of the degree-11 Taylor
+        # polynomial for exp(-z) with z=x^2/2. Round down before squaring.
+        self.assertGreater(1733**2,3*10**6)
+        self.assertGreater(1415**2,2*10**6)
+        self.assertLess(F(797,1000)**2,F(7,11))  # pi < 22/7
+        bounds=[]
+        for i in range(1,9):
+            x=F(3500*8-i*1733,1415*8)
+            value=797*sum((-1)**j*x**(2*j+1)/(2**j*math.factorial(j)*(2*j+1))
+                          for j in range(12))
+            bounds.append(math.floor(value))
+        self.assertEqual(bounds,[978,968,954,936,911,879,838,787])
+        self.assertGreater(sum((2*i+1)*p*p for i,p in enumerate(bounds)),48*10**6)
+
     def test_pressure(self):
         with Path(__file__).with_name('pressure.txt').open() as f:
             boxes=pressure_data(f)

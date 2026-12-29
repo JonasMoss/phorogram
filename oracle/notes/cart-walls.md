@@ -1566,6 +1566,40 @@ For $v\le1$, this works since $|z|\ge d(x)$ everywhere in the box. If $D=0$ thro
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the pin inequality, the absolutely continuous comparison and the last affine interpolation step in `WallStep.profile_pin`, `WallStep.profile_band` and `WallStep.profile_interpolate`. The mass and derivative inequalities, the trial function's differential equation, and the convexity and concavity estimates are hypotheses. The Gaussian arguments are on paper.
 
+### A split price through length 24
+
+**Computer-assisted.** Let $10\le A\le30$ and take any incoming upper restrictions as in (12). At the signed winner let $z$ denote its standardized noise. Then
+$$
+                        E\min(1,z^2)\ge0.136789.
+$$
+The same bound applies to the [partial switch payment](cart-wedge.md#1-a-payment-for-a-small-negative-switch) truncated at 1 or at $(7/4)^2$, since $A^2/6>(7/4)^2$. In particular on the physical length interval $[12,13]$ the bound is 0.137592. The computation and proof await independent review. No human has read this.
+
+Divide the signal range into 80 closed intervals of width $1/4$. For a signal interval $[l,s]$ start at $T\le-3.5$ with price 1 if $1+0.134s\le3.5$, since $z\le T+0.134s$. Otherwise start with 0.75. Indeed the midpoint noise is then at most $-3.5$. At each $r=i/8$, $1\le i\le8$, use the decreasing event $Z\le-r$ everywhere in the search, where $Z=Y/h$. By association given the midpoint restriction, drop all other upper tests, including the rest of the cap. Given a midpoint at most $-3.5$, [the two Brownian motions](cart-barrier.md#1-a-boundary-with-one-junction) need only stay below $3.5-r\sqrt3$ until time 2. Thus reflection gives a probability at least
+$$
+      [2\Phi((3.5-r\sqrt3)/\sqrt2)-1]^2 .
+$$
+For the quantities before squaring use the lower bounds
+$(978,968,954,936,911,879,838,787)/1000$. [The rational test](../sim/cart/gate/test_witness_price.py) integrates the degree-11 Taylor lower polynomial of $\exp(-u)$ with $u=x^2/2$, using $0.797<\sqrt{2/\pi}$ and upper bounds $1.733,1.415$ on the radicals. Weight the squares by $(2i-1)/64$ to get $48838855/64000000>0.75$.
+
+Use (50) and (51) with bands of width $1/16$ from $-3.5$ to 1 and perturbation $\epsilon=1/8$. The price is nonincreasing and above 0.05, checked. If $\max(0,a,-b-0.134s)^2$ is above the current price by at least $10^{-8}$, keep it. Otherwise multiply the price by the square root of $0.999375$ times the smaller of the two lower ratios and round down in millionths. Above $T=1$ the truncated charge is one. [The computation](../sim/cart/gate/height_profile.h) takes the minimum of all applicable prices when invoked on a range of lengths. For $12\le i<24$, a signal cell $[j/4,(j+1)/4]$ meets the image of $[i,i+1]$ precisely when $j^2\le(i+1)^3$ and $i^3\le(j+1)^2$.
+
+Here are details of the two directed integrals. Use the same [Gaussian quadrature and floating-point assumptions](#enclosures-for-the-height-calculation) as for the location tables. On each half of the search take 28 segments of length $d=1/28$. For the upper mass interpolate $C_A(a,x)$, adding $10^{-8}$. Its curvature $A/2-(A+a)/(4h^3)$ lies between zero and $(A-a)/4$. For the lower mass subtract $(A-a)d^2/32$ and $10^{-8}$ from its chords. Also subtract $1/8$ times the following upper polygon for $D$, which suffices since $h\le1$.
+
+On $0\le x_0\le x\le x_1\le1$ first use the constant bound obtained by putting $h(x_0)$ in the term with $l$ and $h(x_1)$ in the term with $s$ in $d(x)$. A second bound is the chord of $D$ with both ends raised by
+$$
+ \frac{d^2}{4v}
+   \left[\left(\frac{s x_1}{4h(x_1)}\right)^2
+                   +\frac{\sqrt v\,s}{4h(x_1)^3}\right].
+$$
+Indeed $|h'|=x/(4h)$ and $|h''|=1/(4h^3)$. Where $0<D<1$ the active noise term has magnitude at most $\sqrt v$, giving this interpolation bound from the lower curvature bound of $D$. Its first derivative is continuous at transitions to one, and jumps only upwards at transitions to zero. Choose the bound with smaller sum of endpoint values **for the entire segment**, then take the larger incident value at each shared knot. Use symmetry for the other half.
+
+Apply the [direct cumulative integration](#two-ways-of-bounding-the-preceding-mass) without terminal factors. The thresholds are in $(-4,5)$, checked. Truncate below $-7$, losing at most $114\bar\Phi(7)<2\cdot10^{-10}$ in free mass. For scaled panel width $w$ and maximum incident absolute rise $L$ in step units use $0.40 w^2+0.90 Lw<7.01$, checked with 0.001 added to $L$. This allows width below 4.19. The ellipse estimate at parameter 3.5 gives scaled kernel modulus below $4\phi(0)e^{7.01}<2000$. In units of the step deviation the integration ranges have length below 75. The one-kernel estimate keeps the preceding mass below 2. Thus all 57 replacements together cost at most
+$$
+  5.02\cdot75^2\frac{4\cdot3.5^{-44}}{1-1/3.5}
+       \cdot2000^2\cdot 2\cdot57 < 10^{-10}.
+$$
+The first and last unit normal factors satisfy the same modulus bound. At most 1024 nodes occur per knot. In the knot formulas $h>0.866$, $v\ge0.05$ and $A\le30$. Even allowing $100\cdot2^{-52}$ relative error on positive products, using absolute sums in differences, the noise terms have absolute error below $10^{-11}$, and squaring on the active region and forming the lifted bounds costs less than $10^{-9}$ in the roof. A term beyond the active region can be clipped before this comparison. The abscissae in step units have absolute value below 38 and the tabulated node errors cost less than $10^{-13}$ there. Use the same directional paddings of $10^{-10}$ on exponentials or weights and $10^{-8}$ on passage factors as in the direct cumulative integration. Allow $10^{-9}$ relative and $10^{-8}$ absolute in either direction on the final mass. Subtract $10^{-6}$ in **millionth units** before the last integer conversion. The remaining operations are a fixed number of positive products, ratios, a minimum and a square root with result before conversion at most $10^6$, so this covers their rounding.
+
 ## Combining the two density orders
 
 **Paper.** There is a sharp lower price for the joint relaxation given by (2) and (12), both on a finite table and over continuous heights. It carries unused positive surplus forward **at each location**. In a two-band example this changes the answer from $21/8$ to $13/4$. The attaining ratios need not come from a Brownian history. This argument has not had independent AI review. No human has read this.
