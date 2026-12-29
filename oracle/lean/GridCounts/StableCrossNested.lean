@@ -25,7 +25,7 @@ private theorem fee_shear (W : ℝ → ℝ) (v : ℝ) (hab : a < b) :
   field_simp
   ring
 
-private theorem nested_eq (W : ℝ → ℝ) (hab : a < b) (hbc : b < c) (hcd : c < d) :
+theorem nested_eq (W : ℝ → ℝ) (hab : a < b) (hbc : b < c) (hcd : c < d) :
     let u := W b - splitChord W b a d
     let v := W c - splitChord W c a d
     fee W id 0 a d + fee W id 0 b c - fee W id 0 a c - fee W id 0 b d =
