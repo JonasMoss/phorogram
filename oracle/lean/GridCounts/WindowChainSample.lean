@@ -44,13 +44,13 @@ theorem realized_poisson (c M β : ℝ) (a : α) {s d : ℕ} (v : LevelChain α 
 
 /-- Expected number of realized labelled chains with d+1 bins and total
 level at most s. All constants are independent of the finite state
-space, interval, price, d and s. -/
-theorem iid_chains {L T : ℕ → ℝ}
-    (μ : Measure ℝ) [IsProbabilityMeasure μ]
-    (hL : Tendsto L atTop atTop) (hT : ∀ᶠ n in atTop, 0 < T n)
-    (hsmall : (fun n => (L n)^((4:ℝ)/5)*log (L n)) =o[atTop] T)
+space, interval, price, d and s. For Lemma 2(ii), the constants
+are fixed before the choice of rescaled length and height sequences. -/
+theorem iid_chains_uniform (μ : Measure ℝ) [IsProbabilityMeasure μ]
     {m M : ℝ} (hm : 0 < m) (hM : 0 ≤ M) (B : ℝ) :
-    ∃ C c : ℝ, 1 ≤ C ∧ 0 < c ∧ c ≤ 1 ∧ ∀ᶠ n in atTop,
+    ∃ C c : ℝ, 1 ≤ C ∧ 0 < c ∧ c ≤ 1 ∧ ∀ {L T : ℕ → ℝ}, Tendsto L atTop atTop →
+      (∀ᶠ n in atTop, 0 < T n) →
+      ((fun n => (L n)^((4:ℝ)/5)*log (L n)) =o[atTop] T) → ∀ᶠ n in atTop,
       ∀ {α : Type} [Fintype α] {S β : ℝ} {I : Set ℝ} (g : ChainBins α μ n (L n) (T n) m S),
         |β| ≤ B → MeasurableSet I → μ.real I ≤ 1/2 → (∀ a, g.region a ⊆ I) →
         ∀ (s d : ℕ),
@@ -58,9 +58,10 @@ theorem iid_chains {L T : ℕ → ℝ}
             (iidLaw μ n).real (draw n ⁻¹' g.realized c M β a v)) ≤
               C * (g.starts * ⌊L n*S⌋₊ : ℝ) * (√(L n*S) * exp (log 16 * s - 2*d)) := by
   obtain ⟨C,hC,htr⟩ := countField_iid_transfer μ
-  obtain ⟨c,hc,hc1,hp⟩ := poisson_chains hL hT hsmall hm hM B
+  obtain ⟨c,hc,hc1,hp⟩ := poisson_chains_uniform hm hM B
   refine ⟨C,c,hC,hc,hc1,?_⟩
-  filter_upwards [hp,hL.eventually_gt_atTop 0,eventually_gt_atTop 0] with n h hl hn
+  intro L T hL hT hsmall
+  filter_upwards [hp hL hT hsmall,hL.eventually_gt_atTop 0,eventually_gt_atTop 0] with n h hl hn
   intro α _ S β I g hβ hI hmass hsub s d
   let R := √(L n*S) * exp (log 16 * s - 2*d)
   let P := poissonSample μ n
@@ -78,6 +79,22 @@ theorem iid_chains {L T : ℕ → ℝ}
       rw [← Finset.sum_mul,← Finset.mul_sum]
       exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (g.first_labels hl P) hC')
         (by unfold R; positivity)
+
+/-- Specialization to a given pair of grid sequences. -/
+theorem iid_chains {L T : ℕ → ℝ}
+    (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (hL : Tendsto L atTop atTop) (hT : ∀ᶠ n in atTop, 0 < T n)
+    (hsmall : (fun n => (L n)^((4:ℝ)/5)*log (L n)) =o[atTop] T)
+    {m M : ℝ} (hm : 0 < m) (hM : 0 ≤ M) (B : ℝ) :
+    ∃ C c : ℝ, 1 ≤ C ∧ 0 < c ∧ c ≤ 1 ∧ ∀ᶠ n in atTop,
+      ∀ {α : Type} [Fintype α] {S β : ℝ} {I : Set ℝ} (g : ChainBins α μ n (L n) (T n) m S),
+        |β| ≤ B → MeasurableSet I → μ.real I ≤ 1/2 → (∀ a, g.region a ⊆ I) →
+        ∀ (s d : ℕ),
+          (∑ a, ∑ v : LevelChain α s d with chainLevel v ≤ s,
+            (iidLaw μ n).real (draw n ⁻¹' g.realized c M β a v)) ≤
+              C * (g.starts * ⌊L n*S⌋₊ : ℝ) * (√(L n*S) * exp (log 16 * s - 2*d)) := by
+  obtain ⟨C,c,hC,hc,hc1,h⟩ := iid_chains_uniform μ hm hM B
+  exact ⟨C,c,hC,hc,hc1,h hL hT hsmall⟩
 
 end ChainBins
 end OracleCount.GridCone
