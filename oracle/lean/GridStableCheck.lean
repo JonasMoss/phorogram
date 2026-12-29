@@ -198,6 +198,8 @@ open OracleCount.GridCone
 #print rampRise
 #print rampRiseBad
 #check stable_ramp_prune
+#check stable_ramp_whole
+#check stable_ramp_global
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1112,3 +1114,9 @@ open OracleCount.GridCone
 #print axioms rampFit.slope
 #print axioms rampRiseBad_le
 #print axioms stable_ramp_prune
+
+-- Whole windows without returns
+#print axioms turnNear.rampWhole
+#print axioms stable_ramp_whole
+#print axioms ramp_global_scale
+#print axioms stable_ramp_global
