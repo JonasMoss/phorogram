@@ -4102,6 +4102,38 @@ profitable replacements.
 Build with <code>lake build HistogramAIC.LikelihoodLocalSlack</code>.
 No human has read this proof.
 
+**Lean.** [<code>Short.Strip.rate</code>](../lean/HistogramAIC/LikelihoodStripCost.lean)
+bounds the likelihood cost of changing a trial height on a short
+interval. Write $m$ for its count, $z$ for its width and $g,h$
+for two population average heights. The log tangent inequality
+bounds the gain from replacing $h$ by $g$ by
+$2|g-h|\,|m-nzh|$, since $h\ge1/2$. If the heights come from
+intervals in a triple of width $D$, the scan bounds the last
+factor by the count fluctuation plus $nzD$. For
+$D=O(1/\mathrm{scale}(n))$ and strip width at most a fixed
+multiple of <code>longWidth</code>, the resulting cost is
+$O((\log n)^{-3})$.
+[<code>Short.Strip.small</code>](../lean/HistogramAIC/LikelihoodStripCost.lean)
+makes this at most $1/6$ eventually for the width bound from the
+menu count cap.
+
+**Lean, conditional.** Assume the global interval scan, the menu
+cap on the whole triple, and the strip width restriction above.
+Write $A_1,A_2,A_3$ for the three empirical deviances.
+[<code>Short.Strip.Small.move</code>](../lean/HistogramAIC/LikelihoodStripCost.lean)
+tests a legal pair of replacement cuts. If the interval covering
+both the old and new middle bins is such a strip, a new middle
+deviance of at least $A_1+A_2+A_3+1+\delta$ certifies a gain of
+at least $\delta$. The proof uses the old neighbours' population
+averages as trial heights on the new neighbours.
+[<code>Short.Strip.Small.absorb</code>](../lean/HistogramAIC/LikelihoodStripCost.lean)
+certifies the same priced gain by merging the triple if its last
+two bins form such a strip and $A_1+A_2+A_3+1+\delta\le 2p$.
+These are sufficient tests. The spacing witnesses and the count of
+exceptions still have to be supplied.
+Build with <code>lake build HistogramAIC.LikelihoodStripCost</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along

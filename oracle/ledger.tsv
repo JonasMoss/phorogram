@@ -252,6 +252,7 @@ width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodRetained.lean	2090	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodFitWidth.lean	899	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodGoodBlocks.lean	1213	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodLocalSlack.lean	2304	0
+width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodStripCost.lean	2230	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodCellAgreement.lean	1788	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodCellInverse.lean	1069	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodCellMeasurable.lean	2197	0

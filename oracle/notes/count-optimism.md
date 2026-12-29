@@ -3272,8 +3272,13 @@ minimax claim over all of $\ell^2$.
   [<code>Short.Slack.count</code>](../lean/HistogramAIC/LikelihoodLocalSlack.lean)
   bounds the number of overlapping triples admitting priced gains
   of $\delta$ by $3\varepsilon/\delta$ for paths within $\varepsilon$
-  of optimality (**Lean**). Next construct profitable replacements
-  for short runs and low-reward isolated bins.
+  of optimality (**Lean**).
+  [<code>Short.Strip.Small.move</code>](../lean/HistogramAIC/LikelihoodStripCost.lean)
+  and [<code>Short.Strip.Small.absorb</code>](../lean/HistogramAIC/LikelihoodStripCost.lean)
+  certify gains from moving cuts and absorbing a short pair
+  (**Lean, conditional** on the scan, triple cap, strip width and
+  deviance tests). Next supply the spacing witnesses and count
+  failures of the tests.
   Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
