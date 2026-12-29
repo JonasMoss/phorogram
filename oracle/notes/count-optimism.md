@@ -3208,8 +3208,10 @@ minimax claim over all of $\ell^2$.
   scan event under explicit size inequalities).
   [<code>Broad.activation_event</code>](../lean/HistogramAIC/LikelihoodBroadWindows.lean)
   supplies the large spacings and full activation (**Lean** for fixed
-  group size under the stated budgets). Next check the budgets at
-  the chosen scales and bound the broad reward derivative. Initial
+  group size under the stated budgets).
+  [<code>Broad.scheduled_event</code>](../lean/HistogramAIC/LikelihoodBroadSchedule.lean)
+  checks the budgets (**Lean** for all sufficiently large sample sizes).
+  Next bound the broad reward derivative. Initial
   exception bounds and the change of law remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.

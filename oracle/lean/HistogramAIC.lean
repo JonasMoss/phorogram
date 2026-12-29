@@ -52,6 +52,7 @@ public import HistogramAIC.LikelihoodBroadSpeed
 public import HistogramAIC.LikelihoodBroadPersist
 public import HistogramAIC.LikelihoodBroadScan
 public import HistogramAIC.LikelihoodBroadWindows
+public import HistogramAIC.LikelihoodBroadSchedule
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable

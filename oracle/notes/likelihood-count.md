@@ -3556,9 +3556,25 @@ and there are at most $n^2$ rank windows.
 uses $q=m-2$ to avoid both artificial endpoints. Each successful
 gap in scaled cdf coordinates gives a distinct physical spacing
 of length at least $4/n$ in original coordinates since $f\le3/2$.
-The numerical conditions at the chosen asymptotic scales remain
-to be checked. Build with
+Build with
 <code>lake build HistogramAIC.LikelihoodBroadWindows</code>.
+No human has read this proof.
+
+**Lean.** [<code>Broad.scheduled_event</code>](../lean/HistogramAIC/LikelihoodBroadSchedule.lean)
+discharges the numerical conditions for all sufficiently large $n$.
+Take the equal grid with <code>Pair.joins</code> internal boundaries,
+$m=\lfloor H/(\log n)^{100}\rfloor$ with $H=n/\mathrm{scale}(n)$,
+$c=\lfloor 3nw_b\rfloor$, weight floor $d=pm/8$ and
+$\tau=n^{-3/50}$. Here $p=e^{-6}/4$. Outside one measurable event
+of iid probability at most $2/n^4$, all blocks satisfy the initial
+bridge and spacing bounds above and all broad switches are fully on
+throughout the signed time interval.
+[<code>Broad.sizes</code> and <code>Broad.Sizes.budget</code>](../lean/HistogramAIC/LikelihoodBroadSchedule.lean)
+use $\sqrt n(\log n)^2\le m\le nw_b/128$ eventually. The coarse
+inequalities $e_c,e_{2m}\le m$ suffice to verify activation.
+The sharper expressions for $B$ and $D$ remain in the conclusion
+for the reward estimates. Build with
+<code>lake build HistogramAIC.LikelihoodBroadSchedule</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.total_lip</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
