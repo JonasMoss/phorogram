@@ -40,6 +40,8 @@ public import GridCounts.PriceRatio
 public import GridCounts.JumpEqui
 public import GridCounts.JumpModulus
 public import GridCounts.JumpCriterion
+public import GridCounts.StableGeometry
+public import GridCounts.StableLocalLimit
 
 /-! # The number of bins on a uniform grid with G cells
 
