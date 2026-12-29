@@ -20,6 +20,9 @@ public import GridCounts.LocalSingleFixed
 public import GridCounts.LocalExample
 public import GridCounts.LocalReflected
 public import GridCounts.LocalDisintegration
+public import GridCounts.PathIncrements
+public import GridCounts.PathDomination
+public import GridCounts.PathExample
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -84,9 +87,12 @@ For §4, Lemma 4, LocalPairTV bounds the cost of Poissonizing the
 two window records by the mass of their union. LocalLimit makes
 the two Poisson records independent of the cutoff slopes with
 vanishing total variation error. LocalReflected bounds the slope
-change on cutting off the Gaussian. LocalDisintegration applies a
-given path coupling to the data and proves the agreement in (4.1)
-with its path marginal. See GridLocalCheck.lean for the statements.
+change on cutting off the Gaussian. LocalDisintegration transfers
+a Poisson coupling to the data. PathStrong constructs this coupling
+for continuous Gaussian paths with uniform error C log(n)/T.
+PathPilot gives (4.1) for both slopes, PathExample checks the
+quadratic density, and PathDomination transfers nonnegative path
+moments. See GridLocalCheck.lean and GridPathCheck.lean.
 
 Plan.
 
