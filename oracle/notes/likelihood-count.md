@@ -2772,7 +2772,9 @@ works up to $O(H)$.
 For the short motion partition each block into equal fixed cells
 of length $\asymp U=L^E$, $E$ sufficiently large after $D,C_0$.
 Consider admissible internal observation pairs of rank difference
-at most $L^{D+2}$. On a cell whose maximum $A$ exceeds $s_0-1$
+at most $L^{D+2}$. Put $\delta=L^{-P}$ with $P$ sufficiently
+large after $E$, and set $s_*=s_0-\delta$. On a cell whose
+maximum $A$ exceeds $s_*-1$
 with unique winner $[i,j]$, give points on that interval velocities
 $$
  v(u)=(u-u_i)\log(y/r)
@@ -2783,11 +2785,10 @@ right, using the positive part smoothed over a fixed fraction
 of $l$ near the end of the taper. Use only winners of length
 $\le L^{D+4}$ and at distance at least $3L^{D+4}$ from cell
 ends. Apply smooth switches, fully on below half the length cap
-and beyond twice the margin, and fully on at $A\ge s_0$.
+and beyond twice the margin, and fully on at $A\ge s_*$.
 Switch off on cell counts above $4U$ (take cell lengths between
 $U$ and $1.1U$), and near any of the following degeneracies,
-using zero up to $\delta=L^{-P}$ and one from $2\delta$ onwards,
-with $P$ sufficiently large after $E$:
+using zero up to $\delta$ and one from $2\delta$ onwards.
 
 * a point within $\delta$ of a cell end,
 * any pair length within $\delta$ of one,
@@ -2842,7 +2843,10 @@ with broad lengths $\gtrsim H/L^8$. This error is smaller than
 $\delta$. A higher score would therefore give a strict
 improvement, contradicting optimality. Only now do we use the
 separation from the witness as separation from the winner.
-All switches are fully on for this fitted gap.
+All switches are fully on for this fitted gap. In particular the
+score switch has slack $\delta$ even for a witness at $s_0$.
+The [persistence estimate](#concentration-on-the-price-mesh-in-lean)
+below keeps the switches fully on for both signs of time.
 
 On this gap (33)'s first term is
 $(y-r)\log(y/r)=A+J$ at zero, and changes by
@@ -3146,7 +3150,7 @@ in its interior from all others must have the moved bin as its
 candidate with unit amplitude, $a-L,R-2b+a\ge2h$, and every
 internal pair at least $2\delta$ away from the width threshold.
 These conditions imply exact dilation on the bin. Constructing
-the trajectories and proving activation remain open. No human has read this proof. Build with
+the trajectories and bounding the initial exceptions remain open. No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodWidthFlow</code>.
 
 **Lean, conditional.** [<code>Width.cells_speed</code>](../lean/HistogramAIC/LikelihoodCellSpeed.lean)
@@ -3189,7 +3193,7 @@ No human has read this proof. Build with
 **Lean.** [<code>Width.Rule.pick</code>](../lean/HistogramAIC/LikelihoodCellWinner.lean)
 implements the short candidate on one cell $(L,R)$ at the current
 sample. Fix a rank cap $k_0$, a scaled length cap $P\ge\max(1,k_0)$,
-a cell count limit, a score threshold $s_0$ and an original-coordinate
+a cell count limit, a score threshold $s_*$ and an original-coordinate
 tolerance $\delta>0$. Consider internal observation pairs of legal
 width with count at most $k_0$. Score a pair by $A$, using the count
 in its left-open, right-closed interval. Return zero amplitude on
@@ -3197,7 +3201,8 @@ overflow, an empty menu or a tie for first place
 ([<code>Rule.tie_off</code>](../lean/HistogramAIC/LikelihoodCellWinner.lean)).
 For a strict winner the switches use the transition $S$ above.
 
-* The score switch runs from $s_0-1$ to $s_0$. Each winning score
+* The score switch runs from $s_*-1$ to $s_*$, with $s_*=s_0-n\delta$
+  here because the distance tolerance is in original coordinates. Each winning score
   difference has its own switch from $n\delta$ to $2n\delta$.
 * The scaled distances of the two endpoints from the respective
   cell ends have switches from $3P$ to $6P$. The scaled length
@@ -3222,10 +3227,46 @@ and trajectory conditions, with $n\delta\le1$,
 gives the displayed active-bin error for a fixed pair if it passes
 the fully-on tests throughout and every internal pair stays at
 least $2\delta$ from the width threshold. The latter condition
-operates through the separate width gate. These results leave
-trajectory construction and persistence of the tests open.
+operates through the separate width gate.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodCellWinner</code>.
+
+**Lean, conditional.** [<code>Rule.Initial.error</code>](../lean/HistogramAIC/LikelihoodCellPersist.lean)
+needs the tests only at time zero. Use a block in $[0,1]$,
+cells inside it with disjoint interiors, and strictly increasing
+maps starting at the identity whose time derivative on the block
+is the selected cell field throughout $[-\tau,\tau]$. In the
+original coordinate write $\delta$ for the distance tolerance,
+$e=n\delta$ for the score tolerance and $Q=P\log(2P)$.
+Assume $4(2P+1)\tau Q\le e\le1$. In the chosen cell require
+the initial count limit and pair eligibility, and the following
+initial margins.
+
+* The pair scores at least $s_*+e$ and beats every other candidate
+  by at least $4e$. Its scaled length is at most $P/4$ and its
+  scaled distances to the respective ends are at least $7P$.
+* Every point in the closed cell is at least $4\delta$ from its
+  ends. Every internal pair distance differs from $1/n$ by at
+  least $4\delta$.
+
+Then the active-bin error bound holds throughout. The cell ends
+stay fixed and each point moves at most $\tau Q/n$.
+[<code>Rule.Initial.persist</code>](../lean/HistogramAIC/LikelihoodCellPersist.lean)
+shows that no pair enters or leaves the menu. For each eligible
+pair [<code>Rule.score_change</code>](../lean/HistogramAIC/LikelihoodCellPersist.lean)
+bounds the score change by $4(2P+1)\tau Q$. Indeed the expected
+count moves by at most $4\tau Q$, stays above or equal to $1/2$,
+and the observed count is unchanged. This leaves $2e$ between
+winner and competitors and keeps the score switch fully on.
+Trajectory construction and the probability of initial exceptions
+remain open. No human has read this proof.
+
+**Lean.** [<code>Rule.persistence_budget</code>](../lean/HistogramAIC/LikelihoodCellPersist.lean)
+verifies $4(2P+1)\tau Q\le e\le1$ eventually for
+$P=(\log n)^D$, $e=(\log n)^{-E}$ and $\tau=n^{-b}$ with
+fixed nonnegative integers $D,E$ and $b>0$.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodCellPersist</code>.
 
 **Lean, conditional.** Given two block-local maps whose action on the
 decoded sample is measurable, [<code>Moves.family</code>](../lean/HistogramAIC/LikelihoodMotionScores.lean)

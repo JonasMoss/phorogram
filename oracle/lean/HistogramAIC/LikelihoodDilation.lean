@@ -266,7 +266,7 @@ theorem moved_error (e : Bin X l r) {φ v : Map} {t P : ℝ}
   rw [he]
   exact capped_error b hl hr (fun _ _ => rfl) (fun _ _ => rfl) (by rwa [count_eq hm]) hp
 
-private theorem log_lip {a b : ℝ} (ha : 1/2 ≤ a) (hb : 1/2 ≤ b) :
+theorem log_lip {a b : ℝ} (ha : 1/2 ≤ a) (hb : 1/2 ≤ b) :
     log a - log b ≤ 2*|a-b| := by
   have hp : 0 < b := by linarith
   rw [← log_div (by linarith) hp.ne']
