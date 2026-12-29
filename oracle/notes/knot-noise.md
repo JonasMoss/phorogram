@@ -4678,7 +4678,7 @@ $V(C)=2d(C-b)$. For the [local tests](#testing-every-triple) and
 the [32 levels](#how-much-do-crossings-contribute),
 $$
  \begin{aligned}
- E U&>0.324147,& E N&>0.2623494,\\
+ E U&>0.324147,& E N&>0.2623572,\\
  \Pr\{V(Q_2)>1/4\}&>0.1404960,&
  \Pr\{V(Q_2)>1/2\}&>0.0633768,\\
  \Pr\{U>r_*\}&>0.0008994.
@@ -5544,10 +5544,10 @@ For levels 4 through 16 use the [movable dip](#a-movable-dip-with-a-choice-of-re
 On those events $V(U)\le V(Q_3)\le j/4$, so each addition is disjoint
 from the central test at its own level. Replace the 41 billionths
 from the fourth score event entirely. This gives $E N(D_{\rm cut})
-\ge0.262349412190$. Adding the [first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
+\ge0.262357257953$. Adding the [first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
 gives
 $$
- E N(Q_{23})\ge E N(H_2)>0.262349451406 .
+ E N(Q_{23})\ge E N(H_2)>0.262357297169 .
 $$
 Use all $39216$ trillionths from (D1). Strictness also follows
 from the positive gain at the step from $D_{\rm cut}$ to $H_1$.
@@ -6149,16 +6149,16 @@ They also hold with $Q_{23}$ in place of $D_{\rm cut}$.
 
 | $j$ | Lower bound | $j$ | Lower bound |
 |--:|--:|--:|--:|
-| 4 | 4313436 | 11 | 102708 |
-| 5 | 3189888 | 12 | 46190 |
-| 6 | 2143514 | 13 | 19389 |
-| 7 | 1331208 | 14 | 7548 |
-| 8 | 771432 | 15 | 2701 |
-| 9 | 419219 | 16 | 877 |
-| 10 | 214080 |  |  |
+| 4 | 7053960 | 11 | 167354 |
+| 5 | 5179652 | 12 | 75756 |
+| 6 | 3464132 | 13 | 32074 |
+| 7 | 2147047 | 14 | 12611 |
+| 8 | 1244580 | 15 | 4567 |
+| 9 | 677553 | 16 | 1504 |
+| 10 | 347163 |  |  |
 
 At level seven this is a crossing with probability above
-$1.33\cdot10^{-6}$. The [single split](#a-single-split-can-cross-all-32-levels)
+$2.14\cdot10^{-6}$. The [single split](#a-single-split-can-cross-all-32-levels)
 gives a stronger separation of the losses on a much smaller event.
 Here the challenger can depend on the three old widths. The
 [score calculation](../sim/homogeneous/check-local-arms.cpp) and
@@ -6277,16 +6277,43 @@ Since the walls enforce positivity throughout both meander
 lengths, the joint weight is $dr/2$ times the product of the two
 entrance measures with the subsequent killed transitions. This
 gives the factor $h$ after integrating over the shift.
-Use cells of width at most $0.01$ at each wall change and the
-[transition bounds](#an-explicit-crossing-at-the-first-level)
-rounded down in units of $10^{-60}$. Group six consecutive cells
-at $0.5$, retaining a separate forward sum for each group through
+Use cells of width at most $0.025$ at each wall change. For
+the entrance keep the pointwise derivative bound. On later
+steps use a lower bound for the **geometric mean** of the
+killed density on each rectangle of endpoint heights. As in
+the [one-wall integration](#two-increments-at-a-common-cut),
+apply Jensen on the entire box of heights along a path.
+The average of the log product is the sum of the individual
+average logs even at shared endpoints.
+
+For a step of variance $\tau$ across cells of widths $a,b$,
+take the free density at the midpoint difference times
+$1-(a^2+b^2)/(24\tau)$. For the bridge survival let
+$u=e^{-2xy/\tau}$ for distances $x,y$ above the lower wall
+and define $v$ similarly with distances below the upper wall.
+Let $U,V$ be upper bounds for $u,v$ from the nearest endpoints.
+Drop a rectangle touching a wall or having $U+V\ge1$. By
+reflection and a union bound, the conditional survival is at least
+$$
+ 1-u-v\ \ge\ (1-u)(1-v)\frac{1-U-V}{(1-U)(1-V)} .
+$$
+Indeed the ratio on the left after dividing by $(1-u)(1-v)$
+is $1-uv/((1-u)(1-v))$, decreasing in both arguments.
+Use the midpoint value of each of the two one-wall factors
+with the same log correction as before. For example for the
+distance $x$ with midpoint $m$ the correction is
+$1-a^2/(6(4m^2-a^2))$. These corrections apply independently
+to the two factors inside the sum of logs. Multiply by the
+destination width. Use the [exponential enclosures](#an-explicit-crossing-at-the-first-level)
+with outward rounding in units of $10^{-60}$.
+
+Retain a separate forward sum for each cell at $0.5$ through
 time $1.5$. Multiply by the backward weights from time three.
-For a pair of groups use the largest possible middle difference.
-Sort each group's outer cells by the largest possible squared
-difference from that group. For each left cell both lattice
-inequalities then select an initial segment on the right. Sum
-the products only over these pairs.
+For a pair of cells use the largest possible middle difference.
+Sort the outer cells on each side by their maximum squared
+increment from the given cell. For each left outer cell both
+lattice inequalities then select an initial segment on the right.
+Sum the products only over these pairs.
 
 ### Where the two-bin test can still win
 

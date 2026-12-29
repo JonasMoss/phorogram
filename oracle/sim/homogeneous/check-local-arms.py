@@ -1,6 +1,7 @@
 """Probabilities and score comparisons for a movable dip, d = 19/10."""
 from argparse import ArgumentParser
 from bisect import bisect_right
+from functools import lru_cache
 from math import isqrt
 from pathlib import Path
 from runpy import run_path
@@ -12,8 +13,8 @@ if not __debug__:
 
 HERE = Path(__file__).resolve().parent
 kernel = run_path(str(HERE / "check-local-sharing.py"))
-S, decay, free, mass, forward, backward = (
-    kernel[key] for key in ("S", "decay", "free", "mass", "forward", "backward"))
+S, decay, free, forward, backward = (
+    kernel[key] for key in ("S", "decay", "free", "forward", "backward"))
 
 # All times and heights are in thousandths. On each side the two walls
 # apply from the indicated time to the next. J is a separate cap at 1.
@@ -44,7 +45,41 @@ def entrance(t, width, cell):
     return 2*(b-a)*max(0, first-loss)//t
 
 
-def sides(j, step=10):
+@lru_cache(None)
+def correction(x, width):
+    assert x > width > 0
+    return S-(width*width*S+6*(x*x-width*width)-1)//(6*(x*x-width*width))
+
+
+def geometric(tau, lo, hi):
+    """Lower geometric mean of the killed density on a rectangle, times width."""
+    width = hi-lo
+
+    @lru_cache(None)
+    def half(x, y, a, b):
+        u = decay(2*x*y, tau)[1]
+        v = S-decay((2*x+a)*(2*y+b), 2*tau)[1]
+        return u, v*correction(2*x+a, a)*correction(2*y+b, b)//S**2
+
+    def weight(x, y):
+        a, b = x[1]-x[0], y[1]-y[0]
+        q, r = x[0]-lo, y[0]-lo
+        if min(q, r, width-q-a, width-r-b) <= 0:
+            return 0
+        # The union bound is at least the product of the two
+        # one-wall factors times the worst ratio over the cell.
+        low, first = half(q, r, a, b)
+        high, last = half(width-q-a, width-r-b, a, b)
+        if low+high >= S:
+            return 0
+        factor = (S-low-high)*first*last//((S-low)*(S-high))
+        center = 2*free(4*tau, abs(sum(x)-sum(y)))
+        return b*center*factor*(24*tau-a*a-b*b)//(24*tau*S)
+
+    return weight
+
+
+def sides(j, step=25):
     cap, band = walls(j)
     ends = band+[(3000, 0, 6000)]
     cells, moves = {}, {}
@@ -52,7 +87,7 @@ def sides(j, step=10):
         left, right = max(lo, a), min(hi, b, cap if u == 1000 else 6000)
         assert left < right
         cells[u] = [(y, min(right, y+step)) for y in range(left, right, step)]
-        moves[t] = u, mass(1000*(u-t), lo, hi)
+        moves[t] = u, geometric(1000*(u-t), lo, hi)
     t, lo, hi = band[0]
     assert t == lo == 0
     t = moves[0][0]
@@ -69,10 +104,8 @@ def sides(j, step=10):
         after = backward(cells[t], cells[u], after, trans)
 
     # Keep the half-unit cells separate until the third observation.
-    # Group six adjacent cells and propagate one row for each group.
     z = cells[500]
-    groups = [(z[i][0], z[i:i+6][-1][1]) for i in range(0, len(z), 6)]
-    rows = [[p if k//6 == i else 0 for k, p in enumerate(before)] for i in range(len(groups))]
+    rows = [[p if k == i else 0 for k, p in enumerate(before)] for i in range(len(z))]
     t = 500
     while t < 1500:
         u, trans = moves[t]
@@ -80,7 +113,7 @@ def sides(j, step=10):
         columns = [[trans(x, y) for x in cells[t]] for y in cells[u]]
         rows = [[sum(p*q for p, q in zip(row, col))//S for col in columns] for row in rows]
         t = u
-    for cell, row in zip(groups, rows):
+    for cell, row in zip(z, rows):
         order = sorted((distance(cell, y), p*q//S)
                        for y, p, q in zip(cells[1500], row, after))
         gaps, total = [], [0]
@@ -108,6 +141,7 @@ def crossing(j):
                     break
                 total += (wx[i+1]-wx[i])*wy[bisect_right(dy, right)]
     return total*SHIFT*10**12//(1000*S*S)
+
 
 def check_scores(program, j):
     cap, band = walls(j)
