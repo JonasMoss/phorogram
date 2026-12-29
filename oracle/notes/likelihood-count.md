@@ -2054,6 +2054,40 @@ expected gain proves the optimism bound.
 
 #### Pilot error and selection
 
+**Lean.** The [mean error bound](../lean/HistogramAIC/LikelihoodOptimism.lean)
+uses the actual same-sample pilot, including its reference term.
+Let $H=2+\log n$, $R_n(k)=E D_k$ with the uniform fallback and
+$\pi_n(k)$ the probability the count is unavailable. For the linear
+law, $w=1/n$, $\log n\ge1$, $1\le k\le n$ and $\epsilon>0$,
+$$
+ |E\widehat C_k-C_n(k)|\le 29k+\epsilon R_n(k)
+    +22H/\epsilon+89+2nH\pi_n(k).
+$$
+See <code>Mean.mean_error</code> in
+<code>OracleCount.HistogramAIC.LikelihoodPilot.Search</code>.
+The argument $j$ counts cuts, so $k=j+1$. The declaration
+<code>Mean.perfect_raw</code> identifies the centred expectation
+with the original training minus population log likelihood.
+The estimate is zero on infeasibility.
+
+For $e=\hat s-1$, set $u(x)=(x-1/2)/f(x)$ and $S=\sum_i u(X_i)$.
+Then $q/f=1+eu\ge1/6$, $Pu=0$, $ES^2\le n$ and $Ee^2\le11/n$.
+Bounding the log remainders on this range gives
+$|n(P_n-Q)\log(q/f)|\le8ne^2+S^2/n$ in <code>Mean.ref_bound</code>.
+This accounts for the constant 89. Apply the pilot inequality below
+to the fitted log ratio and the reduced price bound to the count.
+On infeasibility the centred gap costs at most $2nH$.
+
+The declaration <code>Mean.missing_rate</code> gives constants
+$\rho>0$ and $C\ge0$ with $\pi_n(k)\le C/n$ eventually for all
+$k-1\le\rho n$. On the [block event](#trading-cuts-for-a-long-gap)
+at $A=1$, take the left endpoints of successive isolated gaps
+until there are enough cuts. Their spacing and the margins ensure
+valid width, and the last bin contains an observation.
+
+**Paper.** The following stronger event bounds also control the
+realised error. This argument is unrefereed. No human has read it.
+
 Write $e=\hat s-1$, so $E e^2=O(1/n)$ and $|e|\le C\sqrt{L/n}$
 except with probability $O(n^{-10})$. For every occupied fit $g$
 put $D(g)=nP\log(f/g)$. Then
