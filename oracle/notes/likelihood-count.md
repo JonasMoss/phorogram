@@ -3511,7 +3511,7 @@ $T=o(nh^2)$. The second bound alone does not give the
 $o((\log n)^{-3})$ failure probability used in the paper proof.
 No AI agent has refereed this calculation. No human has read it.
 
-**Lean, conditional.** The [one-bin comparison](../lean/HistogramAIC/LikelihoodReward.lean)
+**Lean.** The [one-bin comparison](../lean/HistogramAIC/LikelihoodReward.lean)
 reduces both reward and local count bounds to one deviance scan. Take a
 sample of $n\ge1$ distinct points in $(0,1)$, an integer $K\ge0$ and
 $J\ge0$. Assume <code>Rate.Scan</code>, meaning $A_I\le J$ on every
@@ -3539,10 +3539,33 @@ $F_I-A_I\ge-n|I|^3/2-3D|I|$. Combine with the upper bound above.
 No human has read these proofs. Build with
 <code>lake build HistogramAIC.LikelihoodReward</code>.
 
-The remaining probability step here is the uniform deviance scan with
-$J$ of order $\log n$. The factorial and trial budgets and a stronger
-aggregate tail or a direct estimate in mean also remain. Concentration
-of the perturbed scores requires the independent blocks.
+**Lean.** For $n\ge1$ iid observations from $f(x)=1/2+x$ on $[0,1]$,
+[<code>Rate.uniform_scan</code>](../lean/HistogramAIC/LikelihoodUniform.lean)
+gives, for any real $s$, a measurable exceptional set of probability at most
+$$
+ (12n^2+1)^2(2n^2+1)e^{-s}.
+$$
+Off this set $A_I\le s+2$ simultaneously on **all** intervals of
+width at least $1/n$ in $[0,1]$. In particular, in the same file
+<code>Rate.reward_event</code> supplies the preceding one-bin bounds
+with $J=2+\log(507n^{10})$ outside one set of probability at most
+$n^{-4}$. The count cap may be chosen after seeing the sample.
+
+For a fixed interval of mass $y/n$ and rate $v>0$, the exponential
+of $N_I\log v+(1-v)y$ has expectation at most one by independence
+and $1+x\le e^x$. Round $N_I/y$ strictly upwards to the next
+multiple of $1/n$, including when the count is zero. Since
+$1/2\le y\le n$, this costs at most one unit and uses at most
+$2n^2+1$ rates. On the regular grid of step $1/(12n^2)$ round
+both ends outwards if $v\ge1$, inwards otherwise. The count term
+can only increase. The change in expected count is at most $1/(3n)$
+and $|1-v|\le3n$, costing at most one more unit. Sum the fixed
+test probabilities. No human has read these proofs. Build with
+<code>lake build HistogramAIC.LikelihoodUniform</code>.
+
+The factorial and trial budgets and a stronger aggregate tail or a
+direct estimate in mean remain. Concentration of the perturbed scores
+requires the independent blocks.
 
 #### Training comparison in Lean
 
