@@ -421,3 +421,37 @@ uniformly from 96. The minima are (973821, 799), (1054430, 4648) and
 (1092922, 12287), with 0.325 added to the raw cost in the last case.
 The table still uses 3.63. Using 3.6342 in the final comparison gives
 1.09418. The tests use floating-point integration for comparison only.
+
+## Continuous winning heights
+
+The [additional estimate](../../../notes/cart-walls.md#pricing-the-two-tests)
+uses continuous monitoring on both sides of a prescribed signed winner.
+Generate the table and run the length recursion from this directory.
+Keep assertions enabled throughout. The error proof uses binary64
+arithmetic with nearest rounding, no reassociation or contraction.
+
+~~~sh
+python3 -B ../two/gauss.py > /tmp/cart-gauss.h
+cmp ../two/gauss.h /tmp/cart-gauss.h
+g++ -Wall -Wextra -Werror -fopenmp -std=c++17 -O3 -ffp-contract=off \
+    -fno-math-errno -fno-trapping-math -march=native -mprefer-vector-width=512 \
+    height.cpp -o /tmp/cart-height
+OMP_NUM_THREADS=4 /tmp/cart-height 16 32 64 6 16 128 > /tmp/cart-height.txt
+sha256sum /tmp/cart-height.txt
+python3 -B propagate_long.py --height /tmp/cart-height.txt
+~~~
+
+The six arguments are length cells per unit, boxes of shorter fractions,
+noise bands per unit, time segments per arm, first length index and
+exclusive end. The reported run uses these parameters only. Each row
+starts with the length index. Each fraction box has nine records, four
+for a line on the short arm, four on the long arm and one free. Slopes
+are −0.5, 0, 0.5 and 1. Each record gives the price followed by six
+lower cumulative probabilities in millionths.
+
+The table digest was
+`99c1514140f16967159f137a79a584be202d4d6b5917b41d94a094b1addb9123`.
+The minima at normalization 3.63 are (1057200, 576), (1123758, 4769)
+and (1162776, 11487), including offset 0.325 only in the last row.
+See [the long-root implication](../../../notes/cart-propagation.md#8-one-long-root)
+for the normalization and review status.

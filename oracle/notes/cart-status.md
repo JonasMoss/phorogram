@@ -6,9 +6,9 @@
 
 **Conjecture.** For a single long interval, does middle-half CART with perfect pruning have limiting lower normalized risk strictly above 3? The question remains open. The [paired 82-range calculation](cart-propagation.md#9-two-lines-in-the-82-range-calculation) stops with an error at length cell 998, and a trial with a fix gave no gain. The [recovery page](../sim/cart/recovery/README.md) lists the restored data and checks.
 
-**Computer-assisted.** The [full-pruning calculation](cart-propagation.md#8-one-long-root) gives $LC(R)>1.09418$ for every $R>0$ in the Brownian model including the common root noise. It uses one inherited line, 82 signed noise ranges and a [common cap at the actual midpoint](cart-barrier.md#a-common-cap-at-the-actual-midpoint) at lengths from 7. The probability arguments and numerical lower sums still need review.
+**Computer-assisted.** The [full-pruning calculation](cart-propagation.md#8-one-long-root) gives $LC(R)>1.16412$ for every $R>0$ in the Brownian model including the common root noise. It combines one inherited line, 82 signed noise ranges, [continuous winning heights](cart-walls.md#a-single-reference-law-for-a-box-of-locations) and a [common cap at the actual midpoint](cart-barrier.md#a-common-cap-at-the-actual-midpoint) at lengths from 7. The probability arguments and numerical lower sums still need review.
 
-**Lean, conditional.** [Layers.restore_tangents](../lean/HaarRisk/CartLayers.lean) assumes the two cost inequalities for shorter and longer roots, including the extension beyond length 96. The proof covers the final implication from these hypotheses.
+**Lean, conditional.** [Layers.restore_heights](../lean/HaarRisk/CartLayers.lean) assumes the two cost inequalities for shorter and longer roots, including the extension beyond length 96. The proof covers the final implication from these hypotheses.
 
 ## What the bounds say
 

@@ -2,9 +2,9 @@
 
 *Paper argument, research proposals and mesh diagnostics. The uniform expectation bound is open.*
 
-The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 1.09418 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
+The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 1.16412 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
 
-The [ordered-wall comparison](#winning-heights-between-ordered-walls) reduces uncertainty about the height of a continuous signed winner to a sequence of scalar bounds at each winning location. It includes contact at the endpoints. The comparison still needs numerical bounds over locations and reachable histories.
+The [ordered-wall comparison](#winning-heights-between-ordered-walls) reduces uncertainty about the height of a continuous signed winner to a sequence of scalar bounds at each winning location. It includes contact at the endpoints. The [box calculation](#a-single-reference-law-for-a-box-of-locations) uses the one-sided version. A lower comparison wall for reachable histories could prevent overly cheap truncations of the height distribution.
 
 ## 1. Keep two endpoint constraints and one other constraint
 
@@ -162,3 +162,112 @@ backwards, omitting the second term at $i=n$. The total surplus is at least $x_1
 For interval inputs use the smallest allowed lower multiplier in each step. Minimize $w_i$ over the loose mass interval at its endpoints and the kink $c_i$ if present. The [rational implementation](../sim/cart/gate/witness_price.py) uses these rules. For example take tight masses $(3,2,1)$, loose masses $(4,4,3)$ and surplus rates $(3/4,-1,1)$. Separate mass intervals give $-3/4$. The ordered constraints give $+3/4$, attained at multipliers $(3/4,1,2/3)$. This illustrates the relaxation only. The [checks](../sim/cart/gate/test_witness_price.py) compare the backward pass with exhaustive endpoint choices for 81 sets of weights.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the product and finite-band comparisons in `WallStep.height_product` and `WallStep.height_bands`, the finite reweighting in `WallStep.height_passage` and the backward lower bound in `WallStep.height_min` and `WallStep.height_fold`. The hypotheses supply the likelihood order and the mass or multiplier inequalities. The continuum argument, contact limits and uniform numerical coverage are outside Lean.
+
+## A single reference law for a box of locations
+
+**Paper.** An upper likelihood comparison can be made uniform over both length and winning location. Only a lower approximation to the search ceiling and an upper approximation to its height derivative are needed for the comparison. The crossing calculation uses a separate upper ceiling. No human has read this and there has been no independent AI review.
+
+Use $\ell,A,\tau,G$ as in [the two-peak calculation](cart-wedge.md#1-a-payment-for-a-small-negative-switch). Fix one of the arms ending at the winning cut. Let $p$ be its fraction of the full length, $q=1-p$, $S=2A\sqrt{pq}$, $m=S+z$ and $U=4p-1$. Here $U$ is a duration, not a wall. The actual fractions are strictly between $1/4$ and $3/4$. At this location and height the free bridge on this arm, relative to its chord and divided by $\sqrt{p\ell}$, is an ordinary unit bridge $B_0(v)$ with $v$ measured from the remote endpoint. Set $v=1/(1+Ut)$. Checking covariances shows that $B(t)=B_0(v)/(v\sqrt U)$ is standard Brownian motion. The part searched by the parent corresponds to $0\le t\le1$. Put $k=2A p^{3/2}$. Direct substitution gives the upper and lower tests
+$$
+ \begin{aligned}
+ B(t)&\le g_z(t)=\sqrt U\,t
+ \left(\frac{m}{\sqrt{q+Ut}+\sqrt q}-\frac{k}{1+Ut}\right),\\
+ B(t)&\ge -\frac{y\sqrt{q+Ut}+m\sqrt q}{\sqrt U}
+             -\frac{k\sqrt U\,t}{1+Ut},\qquad y=\max(m,\tau).
+ \end{aligned}                                                     \tag{4}
+$$
+Only the upper one is imposed for the signed win. The lower one tests a miss of the negative peak on this side.
+
+Write $F(g)$ for the upper survival probability with a constant slack $\epsilon$, divided by $\epsilon$ in the limit from above. Moving the winning pin down by $e$ introduces exactly the slack $e/\sqrt{p\ell U}$. The free transition factors give the Gaussian in $z$. Thus at fixed location the free winning density is proportional to
+$$
+                e^{-z^2/2} F(g_z^L) F(g_z^R).
+$$
+This follows from [the pin law](#the-measure-at-the-winning-cut). All omitted factors are independent of $z$. The same argument recursively gives the arm laws with the inherited upper restrictions and the new ceiling. The cut has strict slack under any other active restriction, and misses the finitely many domain edges almost surely. A surviving old endpoint keeps its contact whenever one was present. Thus every finite signed history has the indicated type of conditional laws almost surely. This recursion does not condition descendants on the outcome of the negative test.
+
+### Lower polygons and shifts
+
+Use a polygon $G_1\le g_1$ and a continuous, increasing, concave polygon $h\ge\partial_z g_z$ with $G_1(0)=h(0)=0$. Require these comparisons throughout the parameter box. The roof may jump at internal knots, imposing both values. Put $G_z=G_1-(1-z)h$ for $z\le1$. For $z<z'\le1$, $\lambda=z'-z$,
+$$
+ \frac{F(g_z)}{F(g_{z'})}
+ \ \ge\ \frac{F(g_{z'}-\lambda h)}{F(g_{z'})}
+ \ \ge\ \frac{F(G_z)}{F(G_{z'})}.                                 \tag{5}
+$$
+Indeed $g_z\ge g_{z'}-\lambda h$ and $g_{z'}\ge G_{z'}$. With positive common slack the middle ratio is the conditional mean of
+$\exp(\lambda\int h'\,dB-\lambda^2\int (h')^2/2)$ under the higher roof, by translation. The stochastic integral is a nonnegative linear combination of knot ordinates by summation by parts. Conditioning on the lower roof decreases the mean by association. Use finite grids containing the knots, then continuity, then the entrance limit. For polygons the entrance limits follow directly from reflection on the first segment. This proves (5) even when the polygons are shared by a whole box.
+
+For the construction let subscripts $-,+$ denote lower and upper box bounds. At $z=1$ bound the two terms in the bracket in (4) separately using interval endpoints and multiply by the outside factor with its sign taken into account. Interpolate the lower bounds at the knots. On $[a,b]$ the curvature is
+$$
+ g_z''(t)=U^{3/2}\left(\frac{2k}{(1+Ut)^3}-\frac{m}{4(q+Ut)^{3/2}}\right).
+$$
+If $M\ge0$ bounds this from above, subtract $M(b-a)^2/8$ from both ends of the chord. On the first segment leave zero fixed and subtract $Mb^2/2$ at $b$. The interpolation remainder gives the desired order. The upper construction uses a bound for $-g_z''$ and adds the corrections. For $h$ interpolate the exact derivative at $U_+,q_-$, which maximizes it since the derivative is $(\sqrt{q+Ut}-\sqrt q)/\sqrt U$. Add the **same** maximum upper correction over all segments to every nonzero knot, plus $10^{-8}$. This preserves concavity and monotonicity.
+
+### Including an incoming endpoint line
+
+For an available [first-quarter line](cart-propagation.md#2-two-endpoint-lines) with slope $H$ on this arm, $Y(1)=(\sqrt U B(1)+z\sqrt q)/(2\sqrt p)$. The reflection factor at the remote contact multiplies the density up to a constant by
+$$
+ R(z)=E_{g_z}\big[(2H\sqrt p-z\sqrt q-\sqrt U B(1))_+\big].
+$$
+Here $E_g$ uses the upper test and its normalized entrance law. Keeping only this line is a relaxation of the history. The true density relative to this law is nonincreasing in $z$ by (2).
+
+We can charge part of the decrease of $R$ explicitly. On a band take $d_0$ with $d t\le g_z(t)$ for $d=\sqrt U d_0$. Use the lower bound on the bracket in (4) over the band and $0\le t\le1$. Put $c=(2H\sqrt p-z\sqrt q)/\sqrt U$. Given $B(1)<c$, the mean gap $c-B(1)$ under the upper test is at most
+$$
+                      c_+ +1.254+(-d)_+,                         \tag{6}
+$$
+where here $x_+=\max(x,0)$. Association with the extra terminal cap reduces this to the line $dt$. Under that line the terminal density is proportional to $(d-w)_+\phi(w)$ by reflection. If $d\le0$ and $c\ge d$, its mean gap at $d$ is at most the one at zero slope, $\sqrt{\pi/2}$, since the gap density is proportional to $u\phi(d-u)$ for $u>0$. If $c<d\le0$, the gap density is proportional to $(d-c+u)\phi(c-u)$, stochastically below $u\phi(-u)$ by their decreasing ratio. For $d>0$ lower the slope to zero at fixed $c$, increasing the gap by the same upper-wall comparison. This proves (6).
+
+As $z$ increases within the band, first vary the weight at fixed initial roof, then raise the roof, which can only decrease the new expectation. At fixed roof the negative logarithmic derivative in $z$ equals $\sqrt q$ divided by $\sqrt U$ times the conditional mean gap (the factor $\sqrt U$ is in the denominator). Consequently a lower rate of decrease is
+$$
+ \beta=\frac{\sqrt{q_-}}{\max(0,\sup(2H\sqrt p-z\sqrt q))
+                   +1.254\sqrt{U_+}+(-d_0)_+ U_+}.
+$$
+Use a smaller rate if desired. By multiplying (5) on both sides of the winner, the true height density divided by
+$$
+        f_*(z)=e^{-z^2/2-\int_{z_0}^z\beta(s)\,ds}
+                        F(G_z^L)F(G_z^R)                         \tag{7}
+$$
+is nonincreasing on $[z_0,1]$. Take $\beta=0$ with no line. This comparison only concerns a single fixed location, even though (7) can be shared over the box.
+
+### Pricing the two tests
+
+**Computer-assisted.** The [height calculation](../sim/cart/gate/height.cpp) and [length pass](../sim/cart/gate/propagate_long.py) implement the following alternative to the signed ranges. The numerical enclosures and accounting await review. No human has read this.
+
+For each height band bound the probability of a miss under the looser line or free law. In (4) raise the upper ceiling to the upper polygon for the band, and lower the bottom test. For the latter replace $y,\sqrt{q+Ut},m\sqrt q$ in the numerator by upper bounds and $\sqrt U$ in its denominator by a lower bound. The numerator is nonnegative whenever a miss is possible. Use $k_+,\sqrt{U_+},U_-$ respectively for the three parameters of the last term. This gives a convex lower envelope. Use its midpoint tangent on each segment, or omit that segment's lower test. Omit the whole lower test on an arm if $U_-=0$. On the arm with an inherited line also raise $c$ to a common upper bound, or drop the line. All these changes increase miss probability. For the weight $(c-B(1))_+$ the terminal likelihood ratio increases with $B(1)$ when $c$ increases, with extra support at the top. Association is preserved under the weight, since on a finite grid it is a single-coordinate factor. Thus the same comparison applies to loosening the roof and holds in the limit. For the full history apply [the second comparison](#the-two-comparisons) first.
+
+On each arm divide an upper bound on the mass passing both polygons by a lower bound on the mass passing the same upper polygon alone. Use the same terminal weight in both. Clip at one and use one for a zero lower bound. Multiply the two bounds, using conditional independence under the relaxed law. The free comparison remains available. For lengths from 4.75 the code simply uses one.
+
+Use the [signed payment](cart-wedge.md#1-a-payment-for-a-small-negative-switch) with the actual reserve $G-(\ell^3/12-(\sqrt{3/4}A+v)^2)_+$ on a small switch, where $v=-\min D$. The same proof works since the actual squared split noise is at least $(\sqrt{3/4}A+v)^2$. On a crossing pay $G$. On a miss use the smaller of $G,z^2$, allowing also the small-switch reserve with $|m|$ in place of $v$ when $|m|\le\tau$. Indeed on that switch $v\ge|m|$. When $m<-\tau$ a crossing is certain. Use lower bounds for these payments throughout the band. The upper miss probability then gives a constant lower conditional payment on that band.
+
+Take $z_0$ one grid step below the downward rounding of $-\min(4,S_++\tau_+)$, with subscripts denoting upper box bounds again. Both tails outside $[z_0,1]$ pay at least $\min(G,1)$. In the left tail either $m<-\tau$ or $z<-4$, and a small switch in the latter case forces $A>4/(1+1/\sqrt{12})$, so even $A^2/6>1$. The right tail permits no small switch. For (7) use the extrema of the Gaussian and tilt separately and monotonicity of $F(G_z)$ at the band ends. For a trial price integrate the constant band payment minus price against these mass intervals, choosing the adverse endpoint according to sign. Every prefix must be nonnegative, as in [the backward comparison](#a-backward-pass-over-height-bands). Checking band endpoints suffices because the integrand has constant sign inside each band. This certifies the price conditional on the central interval for any actual history of positive central mass.
+
+The same order implies lower bounds on $\Pr(z\le t\mid z_0\le z\le1)$ at $t=-1.5,-1,\ldots,1$. Divide the lower mass below the threshold by its sum with the upper mass above. The [child floor](cart-ranges.md#1-a-signed-bound-on-either-child) at these six upper edges decreases with $t$. Use the unrestricted sum above 1. Thus the mean child sum on the central interval is at least the unrestricted sum plus each successive drop times the corresponding lower cumulative probability. Use the unrestricted children on both tails. These are prices on the two signed descendants before observing their paths. Their errors still add as in [the length pass](cart-propagation.md#8-one-long-root), since we follow both signed children irrespective of the negative test. There is no claim about a child mean conditional on that test.
+
+In cell $i$ of width $1/192$ let $j$ index the shorter child. Its fraction belongs to $[j/(i+1),(j+1)/i]\cap[1/4,1/2]$. The other child lies in cell $i-j$ or $i-j-1$. Take the smaller of the central and tail estimates. For each orientation and location box use the best available line or free comparison, then minimize over both orientations, all overlapping boxes and all $j$. The resulting estimate can be compared with the other complete estimates at this length.
+
+### Enclosures for the height calculation
+
+The numerical details here concern the command in [the reproduction instructions](../sim/cart/gate/README.md#continuous-winning-heights). Length boxes have width $1/16$, fraction boxes $1/128$ on $[1/4,1/2]$, and height steps $1/64$. All these endpoints are dyadic. Use the six segment endpoints given by the stored binary64 values of $(j/6)^2$, $1\le j\le6$. At internal knots take the intersection of the two incident tests. For the entrance coefficient of a polygon the initial density at $w$ is
+$$
+             2(R-w)\phi_d(w)/d
+$$
+with duration $d$, right roof $R$ and normal density $\phi_d$ of variance $d$. Later segments use normal increments with the Brownian bridge upper passage factor $1-\exp(-2ab/d)$ for endpoint gaps $a,b$. For two tests multiply also by the lower passage factor, including on the first segment with its initial lower gap. This gives an **upper** bound by opposite monotonicity of the two passage events under a bridge, first at positive entrance slack. Omitted lower segments impose no factor. Split the last integration at every retained line cutoff.
+
+Here are details of the error budget, using the [22-point rule and coefficient proof](../sim/cart/two/README.md). For this analysis scale the first density by $\sqrt{d_1}$, the first step standard deviation. The first weight relative to the normal is at most $2(8.001+|N|)$ for the first standardized increment $N$. Dropping knots beyond seven marginal standard deviations costs less than $10^{-8}$ in scaled mass. On $|N|\le10$ use $36.01\cdot6\cdot 2e^{-49/2}$ and otherwise integrate the normal first moment. A retained line has cutoff between $-10$ and 10. Even with its terminal weight the cost is below $10^{-6}$ by the same argument, first restricting the absolute terminal ordinate also to 10 and using Cauchy–Schwarz on the two exceptional tails with the finite Gaussian fourth moments.
+
+For each incident segment in its own step units, the pairs of upper bounds on absolute wall rise and panel width are $(1.601,3.491),(3.001,2.701),(8.001,1.501)$. The code uses the smaller allowed width at a shared knot. The ellipse argument of the 22-point rule with parameter 3.5 bounds the modulus of an ordinary scaled kernel by
+$$
+ 4\phi(0)\exp\big(\max(T^2/2,2E^2+2EL)\big),\qquad
+ E=w(3.5+1/3.5-2)/4,\quad T=w(3.5-1/3.5)/4,
+$$
+for rise bound $L$ and width $w$. Indeed the real overshoot and imaginary displacement are largest at opposite ends of the cosine range, with a convex exponent on the part with positive overshoot. This is below $180000$ in all three cases. The first kernel allows the extra factor $L+7.001+E+T$ for the linear entrance term, giving less than $3100000$ using the corresponding pair. The last linear weight on its nonzero panels costs a factor below 22, also on the ellipse.
+
+The range at knot $j$ in incoming step units is at most $14.01j/\sqrt{2j-1}<26$. Replace integrals by quadratures from left to right. Each replacement costs at most
+$$
+        26^2\,\frac{4\cdot 3.5^{-44}}{1-1/3.5}\,M
+$$
+times the preceding mass. Here $M$ is the product of bounds for the one or two incident kernels. This follows by truncating the Chebyshev series at degree 43, integrating the uniform error over the knot and its next neighbor, and using positivity of the rule. Remaining exact transitions have mass at most one. For any terminal weight allow the factor 22 once. Preceding unweighted quadrature masses are below 19 by induction with the one-kernel estimate, starting with true mass at most $2(8.001+E|N|)$. Use preceding mass one at the first replacement. The sum before undoing the entrance scaling is below $10^{-7}$ unweighted and $3\cdot10^{-6}$ weighted. The additive allowances are $6\cdot 2\cdot10^{-6}$ and $6\cdot10^{-4}$ respectively in unscaled units, including truncation.
+
+Use binary64 nearest rounding with correctly rounded square root, no contraction or reassociation. For clarity, the rounding allowances work as follows.
+
+* In the wall calculations $A<5.66$, $|m|<6.67$, $q\ge1/4$, $0\le U\le2$ and each nonzero lower $U$ is at least $1/32$. The terms in the roof bracket have magnitude below 8 and the curvature terms before multiplication by $U^{3/2}$ below 16. The bottom tangent before the two outside factors uses square roots between $1/2$ and 2 and denominators $1+Ut\ge1$. Propagating $2^{-52}$ per operation gives absolute errors below $10^{-10}$ in the endpoints and the shift, including the factor $1-z\le5.016$. For instance each positive product, quotient or sum inside these formulas incurs relative error below $100\cdot2^{-52}$ by adding operation counts including repeated factors, and differences use the sum of the absolute term bounds, below 1000 even after the outside factors. The constructed $G_1$ uses the analytic corrections without padding. The two runs bracket the same $G_z$ by subtracting and adding $10^{-8}$. For a miss, the stored increased roof is itself used in both integrals. Bottom tangents are rounded down by $10^{-8}$. The intercept is rounded up before division, selecting the denominator by sign, and increased again before clipping. The rate is capped at one and decreased by $10^{-8}$ with the denominator enlarged by that much. The positive denominator before enlargement is at least $1.254/\sqrt{32}$. Payment and switch comparisons have $10^{-8}$ padding too, with $G$ and $\ell^3/12$ below 43.
+* Use the [rational root and weight check](../sim/cart/two/gauss.py). The spacing of each panel is formed once from the whole interval between successive stops. Its relative error is below $10^{-14}$ and a computed node has absolute error below $10^{-13}$ including stored-node error. The standardized gaps have magnitude at most $(24+7.001)6.001<187$ and the absolute standardized increments are below 85. Thus the exponent errors are below $10^{-9}$ for reflection and $10^{-10}$ for the Gaussian. More explicitly each gap in step units changes by at most $7\cdot10^{-13}$, and in a normal argument both endpoints can move, with the sharper increment bound $7.001(2j-1)/\sqrt{2j-1}<24$. The relative arithmetic error for products and step divisions is below $10^{-14}$. As in the 22-point calculation, `falloff` clips at 40, takes a degree-six Taylor expansion at scale $1/4096$ and squares twelve times. Its absolute error is below $3\cdot10^{-12}$ including a possible tiny negative argument due to gap rounding. These errors fit the $10^{-8}$ and $10^{-10}$ corrections to the passage and normal factors, and the linear entrance and terminal factors use $10^{-9}$ and $10^{-10}$ respectively.
+* Exact weights differ relatively from stored weights by at most $10^{-12}$. There are at most 512 nonnegative terms in any dot product. The relative $10^{-10}$ per step and $10^{-9}$ on final sums cover the remaining operations including the normal constant. Even counting underflow as an absolute error $10^{-300}$ per operation is immaterial for these six steps. There is no subtraction of successive survival probabilities. Ratios are clipped before multiplication into the extra payment. The allowance of 0.01 in millionth units covers division, multiplication and subtraction there. The two band weights use $10^9\pm1$ before rounding out to integers. The tilt exponent sums at most 321 terms at most $1/64$ with absolute error below $10^{-11}$, covered by the exponential padding. A common height width cancels. With entrance bounds below 1001, each integral weight is below $2\cdot10^{15}$. The cumulative sums fit signed 64 bits, and the signed surplus and scaled cumulative numerators fit 128 bits. The remainder of the length pass uses Python integers.

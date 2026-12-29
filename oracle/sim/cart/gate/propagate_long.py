@@ -1,5 +1,6 @@
 """Full-pruning CART with the two-extrema payment and optional midpoint tangents."""
 from argparse import ArgumentParser
+from bisect import bisect_left
 from functools import partial
 from math import isqrt
 
@@ -35,7 +36,64 @@ def tighten(i,prev,options):
     return options
 
 
-def main(paired=None, *, tangents=False):
+SCALE = 10**6
+LINES = (-32,0,32,64)
+W = len(LINES)
+MAP = [bisect_left(LINES,h) for h in r.WALLS]+[W]
+assert r.D==64 and r.N==192
+
+
+def heights(path,n,m):
+    """Load price and six cumulative masses for each line and orientation."""
+    data={}
+    with open(path) as file:
+        for line in file:
+            k,*a=map(int,line.split())
+            assert k not in data and n<=k<8*n and len(a)==7*(2*W+1)*m
+            buckets=[]
+            for j in range(m):
+                start=j*7*(2*W+1)
+                row=[]
+                for h in range(2*W+1):
+                    s=start+7*h
+                    price,*cdf=a[s:s+7]
+                    assert 0<=price<=SCALE and 0<=cdf[0]<=cdf[-1]<=SCALE and sorted(cdf)==cdf
+                    row.append((price*r.UNIT, *cdf))
+                buckets.append(row)
+            data[k]=buckets
+    assert set(data) == set(range(n,8*n)) and r.N%n==0 and m>0
+    return partial(pointwise,data,n,m)
+
+
+def pointwise(data,n,m,i,prev,states,options):
+    buckets=data.get(i*n//r.N)
+    if buckets is None:
+        return options
+    best=[10**6*r.UNIT]*(W+1)
+    for j in range(i//4,i//2+1):
+        first=max(0,4*m*j//(i+1)-m)
+        last=min(m-1,4*m*(j+1)//i-m)
+        assert first<=last
+        kids=r.children(i,j,prev,states,True,q=2)
+        assert kids==sorted(kids,reverse=True)
+        # Upper edges -1.5,-1,...,1. Drop all bonuses above 1.
+        diff=[a-b for a,b in zip(kids[1:7],kids[2:7]+[kids[-1]])]
+        gain=max(3*i**3*r.U//4,4*i*j*(i-j)*r.U)
+        tail=min(gain,r.UNIT)+kids[-1]
+        for b in range(first,last+1):
+            money=[min(tail,kids[-1]+(t[0]+sum(x*y for x,y in zip(diff,t[1:])))//SCALE)
+                   for t in buckets[b]]
+            free=money[-1]
+            best[-1]=min(best[-1],free)
+            left=right=free
+            for h in reversed(range(W)):
+                left=max(left,money[h])
+                right=max(right,money[h+W])
+                best[h]=min(best[h],left,right)
+    return [max(x,best[h]) for x,h in zip(options,MAP)]
+
+
+def main(paired=None, *, tangents=False,pin=None):
     if not __debug__:
         raise RuntimeError('enable assertions')
     checks()
@@ -50,7 +108,12 @@ def main(paired=None, *, tangents=False):
     method = partial(r.price,both=True,q=16)
     estimate = tighten if paired is None else paired(data)
     minimum,offset = (973821,325) if tangents else (973800,259)
-    result = r.full_bound(data,large,method,minimum,tighten=estimate,offset=offset)
+    if pin is not None:
+        minimum = 1057200
+    result = r.full_bound(data,large,method,minimum,tighten=estimate,offset=offset,pin=pin)
+    if pin is not None:
+        assert tangents and result >= 1162776
+        assert 36342*result > 36300*1164120
     if tangents:
         assert result >= 1092922
         assert 36342**3 < 48*10000**3
@@ -63,4 +126,8 @@ if __name__=='__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--tangents",action="store_true",
                         help="include the conditional midpoint test for lengths from seven")
-    main(tangents=parser.parse_args().tangents)
+    parser.add_argument("--height",metavar="TABLE",
+                        help="add the fixed-location test from height.cpp (16 32 64 6 16 128)")
+    args = parser.parse_args()
+    main(tangents=args.tangents or bool(args.height),
+         pin=heights(args.height,16,32) if args.height else None)

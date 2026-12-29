@@ -231,4 +231,16 @@ theorem restore_tangents {R L cost : ℝ} (hl : 3.6342 ≤ L) (hc : 0 ≤ cost)
   · linarith [hs k h]
   · linarith
 
+/-- Table implication in cart-propagation.md §8 with continuous winner heights. -/
+theorem restore_heights {R L cost : ℝ} (hl : 3.6342 ≤ L) (hc : 0 ≤ cost)
+    (hs : 3 ≤ R → R ≤ 24 → 1.057200*R ≤ 3.63*cost)
+    (hb : 24 ≤ R → 1.162776*R ≤ 3.63*(cost+0.325)) :
+    1.16412*R < L*(cost+1) := by
+  have hscale := mul_le_mul_of_nonneg_right hl (show 0 ≤ cost+1 by linarith)
+  rcases le_total 24 R with h|h
+  · linarith [hb h]
+  rcases le_total 3 R with k|k
+  · linarith [hs k h]
+  · linarith
+
 end OracleCount.Cart.Layers

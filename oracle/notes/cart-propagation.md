@@ -126,35 +126,37 @@ The first checks include the free zero-cap probability, a comparison with the on
 
 **Computer-assisted.** For perfect pruning of middle-half CART in the Brownian model, including the common root noise, the calculation gives
 $$
- LC(R)>1.09418\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge1.09418,
+ LC(R)>1.16412\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge1.16412,
  \qquad L=2\sqrt[3]6 .
 $$
-Here $R$ is the length of the original root and $C(R)$ is expected cost per unit length. The equal-bin benchmark is 3. This calculation uses no cutoff at 0.67, finite depth, empirical frequency or assumption that one of the four examples occurs. The midpoint extension has not had independent AI review. No human has read this.
+Here $R$ is the length of the original root and $C(R)$ is expected cost per unit length. The equal-bin benchmark is 3. This calculation uses no cutoff at 0.67, finite depth, empirical frequency or assumption that one of the four examples occurs. The calculation with continuous winning heights has not had independent AI review. No human has read this.
 
 Use the [82 signed noise ranges](cart-ranges.md) and their existing 192 cells per length unit. In $[2.5,4.25)$ compare each incoming state with a second complete estimate. For this estimate keep the available first-quarter line of the incoming state (or no line) and use §§3–5. The slope grid contains all twelve slopes exactly. Take $B_0$ to be the minimum unrestricted child sum and $B_1$ the minimum unrestricted sum plus the corresponding gain, minimizing over pairs as in [the shape calculation](cart-shape.md). On bands where $C(w)\le0$ raise $B_1$ to the lower bias. The code checks $B_0\le g_i$ and $B_1\le b_i$ in the units of the original table. This version needs no new outgoing state. Its two child entries use the updated unrestricted values for smaller lengths.
 
 For this alternative alone, stop the signed branch on $m\le0$. At a negative winner the true squared winning noise is at least $(\gamma A+v)^2$. Hence even if the oracle stops, it pays at least $9b/16$, and pays $b$ when $v>\tau$. At $m>0$ the two-test payment with the two signed descendants is covered by the [pruning inequality](cart-signed.md#1-follow-the-signed-winner-even-when-cart-disagrees). This remains valid with the full optimum as the child cost. In the older calculation keep the original payment and continuation rule.
 
-For each state use the greater of the complete estimates, allowing any weaker line. This choice is exterior before searching the current node. The choice of whether to reach another signed address then uses only exterior ancestor data and upper comparisons as in §3. Thus summing the child errors is valid also for a mixture of these policies. Adding the two payment estimates on the same node would double count. The calculation passes only **one** line between nodes in this table. The four selected starting laws play no role in the recursion.
+On $[1,8)$ also use the [height calculation](cart-walls.md#pricing-the-two-tests). It conditions on the signed location and prices the height using an ordered likelihood, including one available incoming line. Its lower probabilities at six height thresholds pass the new cut information to both eligible children. Each child receives at most one line. The negative test is used only for the local payment.
 
-For lengths from 7 use the [common cap at the actual midpoint](cart-barrier.md#a-common-cap-at-the-actual-midpoint). For each truncation $K=1,7/4$ take the larger of the two lower bounds for the same expected payment, then add the [child bonus](cart-midpoint.md#3-paying-for-the-two-children) with reserve above $K^2$. On $[7,12)$ take the maximum of this complete estimate and the complete range calculation at the same state. The midpoint test averages over the cap and its complement before passing any child charge. Its choice is exterior, and neither reaching the cap nor paying a given layer is required to continue to the children.
+For each state use the largest of the complete estimates, allowing any weaker line. This choice is exterior before searching the current node. The choice of whether to reach another signed address then uses only exterior ancestor data and upper comparisons as in §3. Thus summing the child errors is valid also for a mixture of these policies. Adding the two payment estimates on the same node would double count. The calculation passes only **one** line between nodes in this table. The four selected starting laws play no role in the recursion.
+
+For lengths from 7 use the [common cap at the actual midpoint](cart-barrier.md#a-common-cap-at-the-actual-midpoint). For each truncation $K=1,7/4$ take the larger of the two lower bounds for the same expected payment, then add the [child bonus](cart-midpoint.md#3-paying-for-the-two-children) with reserve above $K^2$. On $[7,12)$ take the maximum of this complete estimate and the available complete estimates at the same state. The midpoint test averages over the cap and its complement before passing any child charge. Its choice is exterior, and neither reaching the cap nor paying a given layer is required to continue to the children.
 
 [The full recursion](../sim/cart/gate/propagate_long.py) gives these minima in millionths, using 3.63 for normalization. Each row starts at the given length and runs through the cell starting at 96. The offset is added once to the raw cost before normalization. The earlier ranges alone give 956029 and 1016480 in the first two rows and 1042030 with offset 0.259 in the third.
 
-| Start | Two extrema, offset | Minimum (cell) | With common cap, offset | Minimum (cell) |
-|---:|---:|---:|---:|---:|
-| 3 | 0 | 973821 (799) | 0 | 973821 (799) |
-| 24 | 0 | 1034388 (6335) | 0 | 1054430 (4648) |
-| 24 | 0.259 | 1059033 (13823) | 0.325 | 1092922 (12287) |
+| Start | Two extrema, offset | Minimum (cell) | With common cap, offset | Minimum (cell) | Also with heights, same offset |
+|---:|---:|---:|---:|---:|---:|
+| 3 | 0 | 973821 (799) | 0 | 973821 (799) | 1057200 (576) |
+| 24 | 0 | 1034388 (6335) | 0 | 1054430 (4648) | 1123758 (4769) |
+| 24 | 0.259 | 1059033 (13823) | 0.325 | 1092922 (12287) | 1162776 (11487) |
 
 Let $D(R)=RC(R)-1$ be the expected **total** cost excluding common noise. Above length 96 each signed split pays at least 0.325 in expectation. This uses the smaller bound on $[96,128)$ and $[128,\infty)$. Both children have length at least 24, so the payment cancels one of their two offsets in the [large-node extension](cart-shape.md#3-full-pruning). The same argument applies at any fixed signed address with its inherited upper tests. The extension terminates since each descent reduces length by a factor at most $3/4$. Thus
 $$
- 3.63D(R)\ge0.973821R \quad(3\le R\le24),\qquad
- 3.63(D(R)+0.325)\ge1.092922R\quad(R\ge24).
+ 3.63D(R)\ge1.057200R \quad(3\le R\le24),\qquad
+ 3.63(D(R)+0.325)\ge1.162776R\quad(R\ge24).
 $$
-Restore the common unit of noise and use $3.6342^3<48=L^3$. For $R\ge24$ this gives $LC(R)>1.092922\cdot3.6342/3.63>1.09418$. On $[3,24]$ even $0.973821+3.63/24$ suffices and below 3 the common noise alone suffices.
+Restore the common unit of noise and use $3.6342^3<48=L^3$. For $R\ge24$ this gives $LC(R)>1.162776\cdot3.6342/3.63>1.16412$. On $[3,24]$ even $1.057200+3.63/24$ suffices and below 3 the common noise alone suffices.
 
-**Lean, conditional.** [Layers.restore_tangents](../lean/HaarRisk/CartLayers.lean) checks this last implication assuming the two displayed inequalities, nonnegative cost and $L\ge3.6342$. [Ranges.restore_peaks](../lean/HaarRisk/CartRanges.lean) gives the earlier implication for the two-extrema column. The analytic and computational assumptions of the ranges calculation still apply. Run from the repository root with the project's Lean environment.
+**Lean, conditional.** [Layers.restore_heights](../lean/HaarRisk/CartLayers.lean) checks this last implication assuming the two displayed inequalities, nonnegative cost and $L\ge3.6342$. [Ranges.restore_peaks](../lean/HaarRisk/CartRanges.lean) gives the earlier implication for the two-extrema column. The analytic and computational assumptions of the ranges calculation still apply. For the last column, [generate and apply the height table](../sim/cart/gate/README.md#continuous-winning-heights). For the other columns and Lean run from the repository root with the project's Lean environment.
 
 ~~~sh
 python3 -B oracle/sim/cart/gate/propagate_long.py

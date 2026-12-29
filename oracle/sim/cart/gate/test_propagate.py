@@ -6,6 +6,7 @@ import barrier as b
 import collar
 import collar_pair as c
 import propagate as p
+import propagate_long as pl
 
 
 class Tangents(unittest.TestCase):
@@ -121,6 +122,31 @@ class Payments(unittest.TestCase):
             for (_,m,s),(_,n,t) in zip(rows,rows[1:]):
                 self.assertLessEqual(m,n)
                 self.assertLessEqual(s,t)
+
+
+class Heights(unittest.TestCase):
+    def test_orientation_and_relaxation(self):
+        # Opposite arms prefer different relaxations at the same location.
+        # Cost is in millionths. Zero children isolate the local payment.
+        scale=pl.r.UNIT
+        parents=[0]*len(pl.MAP)
+        i=2*pl.r.N
+        entries=[(x*scale,0,0,0,0,0,0) for x in
+                 (200000,100000,10000,20000,1000,140000,60000,80000,40000)]
+        data={2:[entries]*3}
+        prices=pl.pointwise(data,1,3,i,[0]*i,[],parents)
+        expected=[140000,100000,40000,40000,40000]
+        self.assertEqual(prices,[expected[h]*scale//pl.SCALE for h in pl.MAP])
+
+    def test_cumulative_sum(self):
+        # All six conditional masses are visible, with a nonzero upper tail.
+        import unittest.mock as mock
+        scale=pl.r.UNIT
+        entries=[(0,100000,200000,300000,400000,500000,600000)]*9
+        k=[scale*x//100 for x in (23,17,11,9,6,5,4,3,2,1,0,0)]
+        with mock.patch.object(pl.r,'children',return_value=k):
+            prices=pl.pointwise({2:[entries]},1,1,2*pl.r.N,[],[],[0]*len(pl.MAP))
+        self.assertEqual(prices,[sum(k[1:7])//10]*len(prices))
 
 
 if __name__=='__main__':
