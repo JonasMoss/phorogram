@@ -3236,8 +3236,10 @@ minimax claim over all of $\ell^2$.
   (**Lean** on the decoded iid blocks).
   [<code>Rate.Insert.pairs_bound</code>](../lean/HistogramAIC/LikelihoodInsertion.lean)
   bounds the expected number of high pairs starting in any fixed
-  measurable region (**Lean**). Next specialise to cell boundaries
-  and bound the width and competitor exceptions to
+  measurable region (**Lean**).
+  [<code>Short.Scale.tail</code>](../lean/HistogramAIC/LikelihoodCollar.lean)
+  bounds the boundary exceptions for the witness endpoints (**Lean**).
+  Next bound the other cell points' edge, width and competitor exceptions to
   <code>Rule.Initial</code>. Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for

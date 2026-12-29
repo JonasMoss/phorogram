@@ -3819,9 +3819,27 @@ controls $t$ times the probability of at least $t$ pairs.
 [<code>Rate.Insert.mem_witness</code>](../lean/HistogramAIC/LikelihoodInsertion.lean)
 checks that the length cutoff and lower mass bound are automatic for
 legal bins with mass length at most $M$ on regular samples.
-Taking $T$ to be a union of boundary strips still requires a bound
-on their total mass. No separation of competing scores is claimed.
 Build with <code>lake build HistogramAIC.LikelihoodInsertion</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.Scale.exceptions</code>](../lean/HistogramAIC/LikelihoodCollar.lean)
+specialises this estimate to the scheduled grid. Write $L=\log n$,
+$d=\mathrm{scale}(n)$ and $s_0=2L/3-C\log L$ for natural $C$.
+On a regular sample with the block scan bound, a legal observation
+pair with excess at least $s_0$ and mass length at most $L^D$,
+$D\ge1$, either has both endpoint margins required by
+<code>Rule.Initial</code> in one cell or is counted by <code>Short.bad</code>.
+This count uses $M=L^{D+2}$ and left anchors within $10L^{D+4}/n$
+of a cell boundary. There are at most $n/L^E$ cells.
+
+[<code>Short.Scale.boundary_bound</code>](../lean/HistogramAIC/LikelihoodCollar.lean)
+bounds the iid mean of this count by $1280d/L^q$ whenever
+$E\ge C+5D+13+q$ and the deterministic scale conditions hold.
+At $q=8$, [<code>Short.Scale.tail</code>](../lean/HistogramAIC/LikelihoodCollar.lean)
+bounds the probability of at least $d/L^4$ such pairs by $1280/L^4$.
+The separate edge test on **all** points of the cell, the width
+test and the competitor comparison remain open.
+Build with <code>lake build HistogramAIC.LikelihoodCollar</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
