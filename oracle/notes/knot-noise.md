@@ -3173,7 +3173,8 @@ each and at $10^{-6}$ each. Also report upper p-value bounds at
 eight and at $7.974657$ from the same two products. A test of the
 latter threshold suffices for the [equal-bin comparison](#what-the-loss-sample-says-about-equal-bins).
 Use the [driver](../sim/homogeneous/local-continuous.py) with
-`--refine`. This calculation has had no independent AI review.
+`--refine`. A separate AI agent reviewed the argument and checked
+the calculation as described [below](#independent-checks-of-the-refinement-sample).
 No human has read this.
 
 Use $M=14336$, $n=16384$, $D=36n$ and one fresh seed of
@@ -3295,7 +3296,7 @@ with $7\le j\le32$ is greater than $0.0257$, by division by 26.
 These are implications of the one count endpoint under the same
 assumptions, with no extra sampling or confidence charge. The
 [paired comparison](#comparing-the-two-tests-on-each-path)
-gives stronger bounds with its own simultaneous error allowance.
+gives larger estimates in a secondary analysis of the same paths.
 
 **Replay.** The 11 cumulative count totals from 8 through 8192 cells per unit are
 $$
@@ -3320,6 +3321,25 @@ replayed the solver under UBSan at zero-based indices $79+224i$,
 $0\le i<64$, and at the last path. All 65 rows agreed. This
 checks the walk update while sharing the solver and enclosures.
 
+##### Independent checks of the refinement sample
+
+A separate AI agent replayed all 14336 rows from the saved seed
+using direct modular reduction, recomputed the Gaussian controls
+and checked the integer powers for both endpoints and the reported
+p-value bounds. All controls and conclusions agreed. The check
+used the saved optimisation credits for the full sample. It did
+not independently establish the origin of the seed.
+
+The agent also compared the bridge thresholds to a separate
+fixed-point image sum, checked 80000 score comparisons with exact
+quadratic-field arithmetic and replayed 17 solver summaries. To
+check pruning, a forward calculation kept separate minima for
+paths still present and paths that had touched a removed link
+or vertex. It checked 467 reverse passes, including 370 passes
+on already pruned graphs. These are implementation checks.
+The [statistical assumptions](#a-statistical-test-for-continuous-cuts)
+still apply.
+
 #### Comparing the two tests on each path
 
 **Secondary analysis (Simulation).** The [refinement sample](#refine-only-the-affordable-continuations)
@@ -3330,12 +3350,15 @@ $\Pr(N>N_3)$ are **5.641279** and **0.9253**. The latter is
 also a lower endpoint for $\Pr(Q_{23}>Q_3)$. At level seven alone
 the lower endpoint for $\Pr(N_3<7\le N)$ is **0.3686**.
 
-The analysis uses the same 14336 paths. It was designed after
-the original test. The bounds below are simultaneous over the
-specified 128 statistics at combined error $10^{-12}$ under the
-same arithmetic and uniform seed assumptions. This error allowance
-is separate from those for the original two endpoints. The argument
-and programs have had no independent AI review. No human has read this.
+The analysis uses the same 14336 paths and was designed after
+the original test. For the specified family of 128 statistics
+held fixed, the bounds below have combined error at most $10^{-12}$
+under the same arithmetic and uniform seed assumptions. This
+allows selection among the 128 results. It makes no allowance
+for choosing the family after seeing the sample. The two original
+endpoints have their own error allowances. The [independent AI
+review](#independent-checks-of-the-refinement-sample) also checked
+the rigid counts and the paired table. No human has read this.
 
 **Matching a rigid list to the joint minimum.** Take the saved
 lower count $C\le N$. For an upper count $U_3\ge N_3$, replay
