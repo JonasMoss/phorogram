@@ -4790,6 +4790,27 @@ and the estimates for the two Jacobians in (34) remain open in Lean.
 Build with <code>lake build HistogramAIC.LikelihoodDivergenceMoment</code>.
 No human has read this proof.
 
+**Lean.** [<code>Choices.Euler.mass_bound</code>](../lean/HistogramAIC/LikelihoodEulerStep.lean)
+provides another route to the upper bound in (34). On a fixed
+open region $U$ write $v$ for the corresponding branch velocity
+and $H_t(x)=x+t v(x)$. For all sufficiently small signed $t$,
+$$
+ \int_U \left|\det(I+tDv(x))\frac{\rho(H_t(x))}{\rho(x)}\right|
+ \,dP_m(x)\le P_m(U).
+$$
+The permitted neighbourhood of zero can depend on the region
+and on both sample sizes. Local Lipschitz continuity on a compact
+ball gives injectivity. The scalar step preserves order and fixes
+the block endpoints. For the short rule it also fixes cell endpoints.
+If an allowed gap is within $\delta$ of $1/n$, the guard freezes
+both cuts. Otherwise displacements bounded by $\delta/2$ preserve
+the width comparison. Thus the step keeps the decoder indices and
+transport choice. The image may be bounded in mass by the whole set
+with these choices, which differs from $U$ by a null set. The
+change of variables is applied on the differentiability set of $v$.
+Build with <code>lake build HistogramAIC.LikelihoodEulerStep</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along

@@ -104,6 +104,7 @@ public import HistogramAIC.LikelihoodCompactDerivative
 public import HistogramAIC.LikelihoodDistanceCutoff
 public import HistogramAIC.LikelihoodLocalChoices
 public import HistogramAIC.LikelihoodDivergenceMoment
+public import HistogramAIC.LikelihoodEulerStep
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable
