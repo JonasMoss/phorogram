@@ -623,15 +623,65 @@ void sample(Batch b, std::ofstream& levels) {
     std::fflush(stdout);
 }
 
+// Compare adjacent minima on the same sample. The sampling unit is a
+// path, even if many of the 32 decisions change together.
+struct Crossings {
+    Moment added, margin;
+    int paths=0, marginPaths=0, all=0, target=0;
+    std::array<int,Levels::count> hits{}, strict{};
+    void add(double from, double to) {
+        double benchmark=1.5/std::cbrt(6.);
+        target+=from<=benchmark && benchmark<to;
+        double low=2*d*(from-d*d/12), high=2*d*(to-d*d/12);
+        int diff=0, inside=0;
+        for (int j=0; j<Levels::count; ++j) {
+            double v=(j+1)/4.;
+            if (low<=v && v<high) {
+                ++hits[j];
+                ++diff;
+                if (low<v-.01 && v+.01<high) {
+                    ++strict[j];
+                    ++inside;
+                }
+            }
+        }
+        require(diff==Levels::cleared(to)-Levels::cleared(from));
+        added.add(diff);
+        margin.add(inside);
+        paths+=diff>0;
+        marginPaths+=inside>0;
+        all+=inside==Levels::count;
+    }
+    void print(int n) const {
+        added.print(n);
+        margin.print(n);
+        auto covered=[](const auto& counts) {
+            return int(std::count_if(counts.begin(),counts.end(),[](int x){return x>0;}));
+        };
+        std::printf(",%d,%d,%d,%d,%d,%d",paths,marginPaths,hits[0],strict[0],
+                    covered(hits),covered(strict));
+    }
+};
+
+void check_crossings() {
+    auto cost=[](double v) { return d*d/12+v/(2*d); };
+    Crossings c;
+    c.add(cost(.23),cost(8.02));      // all 32 with margin
+    c.add(cost(.249),cost(2.501));    // ten, only eight with margin
+    c.add(cost(.249),cost(.251));     // just the first, no margin
+    c.add(cost(1.4),cost(1.4));
+    require(c.paths==3 && c.marginPaths==2 && c.all==1 && c.target==2);
+    require(c.hits[0]==3 && c.strict[0]==1 && c.margin.s==40);
+    require(c.added.s==43 && c.added.t==1125);
+}
+
 void overlaps(Batch b) {
     constexpr int modes=2;
     static_assert(depth==4);
     struct Record {
         Moment separate,cut,omit,chain[depth],levels[depth],gain,extra,skip;
         int crosses=0, shared=0, missed=0, both=0;
-        Moment added, margin;
-        int paths=0, marginPaths=0;
-        std::array<int,Levels::count> hits{}, strict{};
+        Crossings step[depth];
         void add(const Overlap& a) {
             double target=1.5/std::cbrt(6.);
             double one=a.chain.front(), all=a.chain.back();
@@ -645,29 +695,10 @@ void overlaps(Batch b) {
             shared+=a.cut<=target && target<one;
             missed+=a.omit<=target && target<all;
             both+=a.omit<=target && target<one;
-            // Level j is j/4 in V = 2d(C-b). Count each path once for
-            // the paired standard errors, even if it crosses several levels.
-            double low=2*d*(a.cut-d*d/12), high=2*d*(one-d*d/12);
-            int diff=0, inside=0;
-            for (int j=0; j<Levels::count; ++j) {
-                double v=(j+1)/4.;
-                if (low<=v && v<high) {
-                    ++hits[j];
-                    ++diff;
-                    if (low<v-.01 && v+.01<high) {
-                        ++strict[j];
-                        ++inside;
-                    }
-                }
-            }
-            require(diff==Levels::cleared(one)-Levels::cleared(a.cut));
-            added.add(diff);
-            margin.add(inside);
-            paths+=diff>0;
-            marginPaths+=inside>0;
             for (int i=0; i<depth; ++i) {
                 chain[i].add(a.chain[i]);
                 levels[i].add(Levels::cleared(a.chain[i]));
+                step[i].add(i==0 ? a.cut : a.chain[i-1],a.chain[i]);
             }
         }
     } out[modes];
@@ -695,13 +726,15 @@ void overlaps(Batch b) {
         for (auto x:r.levels) x.print(b.n);
         for (auto x:{r.gain,r.extra,r.skip}) x.print(b.n);
         std::printf(",%d,%d,%d,%d",r.crosses,r.shared,r.missed,r.both);
-        r.added.print(b.n);
-        r.margin.print(b.n);
-        auto covered=[](const auto& hits) {
-            return int(std::count_if(hits.begin(),hits.end(),[](int x){return x>0;}));
-        };
-        std::printf(",%d,%d,%d,%d,%d,%d\n",r.paths,r.marginPaths,r.hits[0],r.strict[0],
-                    covered(r.hits),covered(r.strict));
+        require(r.step[0].target==r.shared);
+        r.step[0].print(b.n);
+        for (int h=1; h<depth; ++h) {
+            auto& c=r.step[h];
+            require(c.added.s==r.levels[h].s-r.levels[h-1].s);
+            c.print(b.n);
+            std::printf(",%d,%d",c.all,c.target);
+        }
+        std::puts("");
         std::fflush(stdout);
     }
 }
@@ -742,6 +775,7 @@ int main(int argc,char** argv) {
         return 2;
     }
     selftest();
+    check_crossings();
     std::ofstream levels;
     if (save_levels) {
         levels.exceptions(std::ios::badbit | std::ios::failbit);
@@ -754,8 +788,13 @@ int main(int argc,char** argv) {
                         "levels1","levels2","levels3","levels4",
                         "gain","extra","skip"})
             std::printf(",%s,%s_se",name,name);
-        std::puts(",crosses,shared,missed,both,added_levels,added_levels_se,margin_levels,margin_levels_se"
+        std::printf(",crosses,shared,missed,both,added_levels,added_levels_se,margin_levels,margin_levels_se"
                   ",added_paths,margin_paths,added_first,margin_first,added_thresholds,margin_thresholds");
+        for (int h=2; h<=depth; ++h)
+            for (auto name:{"levels","levels_se","margin","margin_se","paths","margin_paths",
+                            "first","margin_first","thresholds","margin_thresholds","margin_all","benchmark"})
+                std::printf(",step%d_%s",h,name);
+        std::puts("");
     } else print_header();
     for (Batch b:jobs) {
         if (grid && b.m!=grid) continue;

@@ -2042,6 +2042,28 @@ is small compared with the increase from testing a second triple
 on each side. These frequencies give no certified probability for
 continuous cuts.
 
+**Adding the next triple (Simulation).** On the same paths measure
+$N(H_j)-N(H_{j-1})$ for each $j$ from two to four. The first
+three columns of results are mean numbers of levels gained with
+paired standard errors, including zeros. The remaining columns
+count paths for the second triple alone. The benchmark column
+requires $H_1\le r_*<H_2$. All tests here use zero tolerance.
+
+| $n$ | Second | Third | Fourth | Any level, second | Level one, second | Benchmark, second |
+|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 2.254 (0.100) | 0.760 (0.049) | 0.064 (0.014) | 621/1024 | 75 | 162 |
+| 16 | 2.827 (0.126) | 0.906 (0.056) | 0.063 (0.016) | 697/1024 | 85 | 183 |
+| 32 | 2.591 (0.195) | 1.000 (0.105) | 0.081 (0.032) | 258/384 | 39 | 72 |
+| 64 | 2.802 (0.261) | 0.995 (0.118) | 0.240 (0.082) | 141/192 | 25 | 37 |
+
+At 64 steps, the second triple adds 538 crossings. Requiring the
+$0.01$ margin on both sides leaves 522 crossings on 136 paths.
+At tolerance $n^{-1/3}$ the respective counts are 482 and 466,
+with 130 paths retaining a crossing with margin. For each grid
+and tolerance all 32 levels occur with margin across the sample.
+No single sampled path crosses all 32 with margin at this step.
+These results concern finite grids only.
+
 In the same shell, run the overlap calculation with
 
 ```sh
@@ -2056,7 +2078,11 @@ respectively. For the 32 thresholds, `added_` uses the ordinary
 crossing and `margin_` uses (SC). The suffixes `levels`, `paths`,
 `first` and `thresholds` give the mean gain, number of paths with
 any crossing, number crossing level one and number of distinct
-thresholds crossed.
+thresholds crossed. The columns starting with `step2_`, `step3_`
+and `step4_` use the same comparisons from one depth to the next.
+There `levels` and `margin` give the two mean counts, `margin_all`
+counts paths crossing every level with margin, and `benchmark`
+counts crossings of $r_*$.
 
 For a given $i,t,k$ store the cheapest extension left of $i$
 with up to $j$ successive triples tested. At $j=0$ use an
