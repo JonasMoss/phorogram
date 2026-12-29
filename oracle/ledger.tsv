@@ -391,7 +391,7 @@ oracle-loss	keep	oracle/sim/constc/pilot.js	917	0
 oracle-loss	keep	oracle/sim/constc/ranges.cpp	954	0
 oracle-loss	keep	oracle/sim/constc/ranges.csv.gz	0	0
 oracle-loss	keep	oracle/sim/constc/ranges.py	503	0
-oracle-loss	keep	oracle/sim/constc/precision.cpp	1076	0
+oracle-loss	keep	oracle/sim/constc/precision.cpp	1131	0
 oracle-loss	keep	oracle/sim/constc/precision.py	868	0
 oracle-loss	keep	oracle/sim/constc/prefix.csv.gz	0	0
 oracle-loss	keep	oracle/sim/constc/test_precision.py	234	0

@@ -86,6 +86,20 @@ Result joint(const vector<Site>& w, double burn, double& answer) {
     dp[0].cost=0;
     vector<Region> work, next;
     answer=cube(w.back().t);
+    // An explicit free partition (lower endpoints about a unit apart)
+    // caps the horizontal suffix searches even at the first source.
+    if (both) {
+        double price=0;
+        int k=0;
+        for (int j=1; j<n; ++j) {
+            double d=w[j].t-w[k].t;
+            if (d<1 && j+1<n) continue;
+            double gap=w[j].lo-w[k].lo;
+            price+=cube(d)+(k && j+1<n ? gap*gap/d : 0);
+            k=j;
+        }
+        answer=min(answer,price+pad);
+    }
     for (int i=0; i<n-1; ++i) for (int a=0; a<=int(w[i].lo!=w[i].hi); ++a) {
         State& s=dp[2*i+a];
         double x=a ? w[i].hi : w[i].lo;
