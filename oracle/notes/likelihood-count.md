@@ -3317,6 +3317,29 @@ the gap gives the stated absolute error.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodGapSum</code>.
 
+**Lean.** The scheduled event already supplies the gap bound.
+[<code>Variation.paired_scan</code>](../lean/HistogramAIC/LikelihoodGapScan.lean)
+gives the same split for $n>0$ under <code>Good</code> and
+<code>Pair.Ready</code> at any $W$, with $J$ the scheduled scan level
+and $D$ given by the following estimate at cap $2K$.
+
+For a regular sample satisfying <code>Scan</code> at cap $K$ and
+level $J\ge1$, [<code>Variation.scan_gap</code>](../lean/HistogramAIC/LikelihoodGapScan.lean)
+bounds the absolute gap of every legal bin in $[0,1]$ with count at
+most $K$ by $20J(1+\log(100J))+3ES$, where $E$ and $S$ are the
+prefix error and width bounds <code>Rate.err</code> and
+<code>Rate.spanBound</code>. For count $k$ and expected count $y$,
+[<code>Variation.gap_prefix</code>](../lean/HistogramAIC/LikelihoodGapScan.lean)
+writes the gap as the count error times the fitted log ratio at the
+right endpoint, plus the integral of the prefix count error divided
+by the true density. The integral costs at most $2ES$. Replacing
+the endpoint log ratio by $\log(k/y)$ costs at most $ES$.
+For $k\le36J$ the width floor gives $y\ge1/2$ and the scan gives
+$|k-y|\le13J$. For larger counts $y\ge k/2$, so the remaining
+product is bounded by $2(k-y)^2/k\le18J$.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodGapScan</code>.
+
 #### Bracketing histogram prices in Lean
 
 **Lean.** In [the endpoint tests](../lean/HistogramAIC/LikelihoodBracket.lean),
