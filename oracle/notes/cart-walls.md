@@ -2,7 +2,7 @@
 
 *Paper argument, research proposals and mesh diagnostics. The uniform expectation bound is open.*
 
-The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 1.675935 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
+The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 1.756610 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
 
 The [ordered-wall comparison](#winning-heights-between-ordered-walls) reduces uncertainty about the height of a continuous signed winner to a sequence of scalar bounds at each winning location. It includes contact at the endpoints. The [box calculation](#a-single-reference-law-for-a-box-of-locations) uses the one-sided version. A lower comparison wall for reachable histories could prevent overly cheap truncations of the height distribution.
 

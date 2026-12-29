@@ -140,20 +140,27 @@ def line_caps(caps):
     return [low*SCALE//r.UNIT,high*SCALE//r.UNIT]
 
 
-def extend_lines(program,one,large,updated):
-    """Use the same one-line prices above length 12, including both orientations."""
-    n=r.N
-    assert n==192 and r.UNIT==r.mid.UNIT
-    data=[line_caps(large[length]) for length in range(12,36)]
-    data.extend(one[i] for i in range(3*n,12*n))
+def extend_slopes(program,pairs,large):
+    """Use physical endpoint slopes in both orientations through length 384."""
+    assert r.N==192 and r.UNIT==r.mid.UNIT
+    data=[line_caps(large[length]) for length in range(12,96)]
+    data.extend(pairs[i] for i in range(3*r.N,12*r.N))
     raw="".join(" ".join(map(str,line))+"\n" for line in data)
     process=run([program,"--extend"],input=raw,text=True,stdout=-1,check=True)
-    rows=process.stdout.splitlines()
-    assert len(rows)==24*n
-    for j,line in enumerate(rows,12*n):
-        index,cost=map(int,line.split())
-        assert index==j and 0<=cost<=((j+1)**3*SCALE)//(12*n**3)+1
-        updated[j]=max(updated[j],cost*r.UNIT//SCALE)
+    rows=iter(process.stdout.splitlines())
+    results=[]
+    for n,first,last,offset in ((48,12,96,SCALE),(12,96,384,325000)):
+        best=None
+        for j in range(first*n,last*n):
+            cells,index,cost=map(int,next(rows).split())
+            assert cells==n and index==j and 0<=cost<500*SCALE
+            val=(cost+offset)*363*n//(100*(j+1)),j
+            if best is None or val<best:
+                best=val
+        results.append(best[0])
+        print("slope cells per unit",n,"minimum and cell",best,flush=True)
+    assert next(rows,None) is None
+    return results
 
 
 def locations(program,full,large,*,pressure=False):
@@ -188,38 +195,27 @@ def locations(program,full,large,*,pressure=False):
     assert len(rows)==12*r.N-288
     updated=full[:]
     fresh={}
-    one={}
+    pairs={}
     for j,line in enumerate(rows,288):
         index,*data,direct,selected=map(int,line.split())
         fresh[j]=(direct,selected)
-        assert index==j and len(data)==25
-        one[j]=data[13:]+[data[12]]
-        data=data[:13]
-        assert one[j]==sorted(one[j],reverse=True)
-        assert all(x<=y for x,y in zip(one[j],data))
-        assert data==sorted(data,reverse=True) and data[-1]>=base[j]
+        assert index==j and len(data)==91
+        pairs[j]=data
+        # Lower triangle, monotone in each slope, with free/free last.
+        for h in range(13):
+            start=h*(h+1)//2
+            row=data[start:start+h+1]
+            assert row==sorted(row,reverse=True)
+            assert all(data[start-h+k]>=row[k] for k in range(h))
+        assert data[-1]>=base[j]
         assert data[0]<=((j+1)**3*SCALE)//(12*r.N**3)+1
         updated[j]=max(updated[j],data[-1]*r.UNIT//SCALE)
     fresh_blocks(fresh)
-    extend_lines(program,one,large,updated)
-    lower=[0]*len(full)
-    for i in range(4,len(full)):
-        if i>=7*r.N:
-            updated[i]=max(updated[i],r.mid.advance(i,updated,lower,large[i//r.N]))
-        lower[i]=min(updated[i-1],updated[i])
-    for start in (3*r.N,24*r.N):
-        print("locations from cell",start,r.mid.stats(updated,start,len(full)),flush=True)
-    paid=[v+325*r.UNIT//1000 for v in updated]
-    result=r.mid.stats(paid,2*r.N,len(full))
-    print("locations with offset from 2",result,flush=True)
-    assert result[0]>=1573761
-    far=r.mid.stats(paid,24*r.N,len(full))
-    restored=[v+r.UNIT for v in updated]
-    near=r.mid.stats(restored,1,24*r.N)
-    print("large root",far,flush=True)
-    print("below length 24 from cell 1",near,flush=True)
-    assert far[0]>=1673999 and near[0]>=1819575
-    assert 36342*min(far[0],near[0])>36300*1675935
+    near=r.mid.stats([v+r.UNIT for v in updated],1,12*r.N)
+    print("below length 12 from cell 1",near,flush=True)
+    middle,far=extend_slopes(program,pairs,large)
+    assert near[0]>=2004459 and middle>=1782979 and far>=1754580
+    assert 36342*min(far,middle,near[0])>36300*1756610
 
 
 def main(paired=None, *, tangents=False,pin=None,program=None,pressure=False):

@@ -485,9 +485,9 @@ OMP_NUM_THREADS=4 python3 -B propagate_long.py --height /tmp/cart-height.txt \
 The driver sends 2,304 unrestricted prices in millionths to the executable.
 The executable uses length cells of width 1/192 on [1.5,12), two endpoint
 lines and both orientations of each location box. It returns 2,016 rows,
-each with the cell index and the thirteen diagonal prices ending at the
-unrestricted state, then twelve single-line prices in the same order of
-finite slopes, then two fresh-root prices. The fresh columns are
+each with the cell index, all 91 prices in the lower triangle of the
+symmetric matrix of slope pairs in row order, and two fresh-root prices.
+The unrestricted price is last in the triangle. The fresh columns are
 residual prices before adding the common unit, first with uniform child
 prices and then also using selected child masses. The driver checks
 [the fresh-block comparisons](../../../notes/cart-walls.md#a-full-mass-calculation).
@@ -496,18 +496,18 @@ The minimum excess over the better of two and three equal bins on lengths
 3 through 5.25 is 48504 millionths. From 2.91 through 5.43 the lower
 bound is 3504 millionths.
 
-The driver calls the same executable with `--extend` for the continuation
-with one endpoint line. It sends 24 pairs of truncated payment bounds for
-lengths 12 to 35, then the thirteen single-line prices including the
-unrestricted one in each cell from length 3 up to 12. The 4,608 output
-rows give the cell and the unrestricted residual price for lengths from
-12 up to 36. Only this unrestricted price passes to the displacement
-recursion through length 96.
+The driver calls the same executable with `--extend` to continue with
+both endpoint slopes in physical coordinates. It sends 84 pairs of
+truncated payment bounds for lengths 12 to 95, then the full triangles
+from length 3 up to 12. The 7,488 output rows give cells per unit,
+cell index and unrestricted residual price. There are 48 cells per unit
+from length 12 up to 96 and 12 from 96 up to 384. The extension uses
+about 125 MB for its tables.
 
-The minima from lengths 3 and 24 are (1242653, 576) and (1630613, 4615).
-With offset 0.325 from length 2 the minimum is (1573761, 384), and
-from length 24 it is (1673999, 9239). Restoring the unit of common noise
-below length 24 gives (1819575, 4162) starting in cell 1.
+With common noise through the cell just below 96, the minima in
+millionths using the factor 3.63 are (2004459, 2297) below length 12
+from cell 1 and (1782979, 4565) from 12. From length 96 with offset
+0.325 the minimum is (1754580, 1157).
 See the [mass calculation](../../../notes/cart-walls.md#averaging-the-two-line-prices)
 and [extension to arbitrary lengths](../../../notes/cart-propagation.md#8-one-long-root).
 
@@ -519,8 +519,8 @@ above length four. Pressure mode keeps straight lines and the earlier
 tail prices throughout.
 
 ~~~text
-a917e1211d63a89011345ee78801bdc625f47710ab9f53890f3050aac64175fe  locations
-738172c18107472dfda0f245671a1a1ccb22ce9d2e81096b463bc445b23eef49  extension
+c359e3bf1ae195b26ec79eb225abfe9672e1c0597c080dd0e71e9e9c779a3bcc  locations
+c333836492898362f70b74b02736711422a68a36fda85325ad062542657fa337  extension
 ~~~
 
 ### Two conditional height tests

@@ -482,65 +482,130 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
     assert(fee.selected<=int(cube(double(i+1)/n)*unit/12)+1);
     return out;
 }
-// Continue with one endpoint line. The input rows have the same slope
-// order as above. See cart-propagation.md §8, "Above the location table".
+// Both endpoint slopes in physical coordinates above length 12.
+// See cart-propagation.md §8. The final index means no constraint.
+namespace Continuation {
+constexpr int G=20,N=48,F=4*G+1,D=F+1;
+using Row=array<int,D>;
+using Pairs=array<Row,D>;
+Pairs v[96*N+1];
+constexpr int inf=1000000000;
+int label(double h){
+    return min(F,max(0,2*G+int(ceil(h*G+1.e-8))));
+}
+double slope(int i){
+    return (i-2*G)/double(G);
+}
+int label(double L,double R,int h){
+    return h==F ? NS : bucket(slope(h)*sqrt(slope(h)<0?L:R)+R*sqrt(R)/32);
+}
+int caps[385][2];
+// One length cell. For each ordered pair of incoming slopes retain
+// the minimum child sum and reserve for each of three truncations.
+template<int N> void propagate(int i){
+    Pairs best[3];
+    for(auto &a:best)for(auto &r:a)r.fill(inf);
+    double L=double(i)/N,R=double(i+1)/N;
+    int floor=inf;
+    constexpr int threshold[3]={0,64,196};
+    for(int j=i/4;j<=i/2;j++){
+        int t=i-j;
+        Box p{max(.25,double(j)/(i+1)-1e-10),min(.5,double(j+1)/i+1e-10)};
+        Box q{1-p.h,1-p.l};
+        auto &left=v[j];
+        auto &r=v[t-1],&s=v[t];
+        floor=min(floor,left[F][F]+min(r[F][F],s[F][F]));
+        for(int w=-20;w<20;w++){
+            double a=w*.125,b=(w+1)*.125;
+            auto fresh=[&](Box x){
+                if(x.l<1./3)return F;
+                double gain=(.5-x.l)/4;
+                double c=(gain>0?R:L)*gain;
+                return label(c+(b>0 ? b/(4*sqrt(L*x.l*(1-x.h))) : b/(4*sqrt(R*x.h))));
+            };
+            auto shift=[&](Box x){
+                double y=a<0?-a*.5*sqrt((1-x.l)/(L*x.l)):-a*.5*sqrt((1-x.h)/(R*x.h));
+                return a==0?0:int(ceil(y*G+1.e-8));
+            };
+            int l=fresh(p),k=fresh(q);
+            int h1=shift(p),h2=shift(q);
+            Row U,V;
+            for(int h=0;h<D;h++){
+                int u=h==F?F:clamp(h+h1,0,F);
+                int z=h==F?F:clamp(h+h2,0,F);
+                U[h]=left[l][u];
+                V[h]=min(r[k][z],s[k][z]);
+            }
+            int amount=max(w,-w-1);
+            amount*=amount;
+            for(int x=0;x<3;x++){
+                int fee=max(0,amount-threshold[x])*15625;
+                for(int h=0;h<D;h++){
+                    int y=U[h]+fee;
+                    #pragma omp simd
+                    for(int u=0;u<D;u++)best[x][h][u]=min(best[x][h][u],y+V[u]);
+                }
+            }
+        }
+    }
+    for(int h=0;h<D;h++)for(int k=0;k<D;k++){
+        int b=0;
+        for(int x=0;x<3;x++){
+            int base=x?caps[i/N][x-1]:0;
+            int tail=floor+(400-threshold[x])*15625;
+            b=max(b,base+min({tail,best[x][h][k],best[x][k][h]}));
+        }
+        assert(0<=b && b<500*unit);
+        v[i][h][k]=b;
+    }
+}
+template<int n> void sweep(int first,int last){
+    for(int a=first;a<last;a++){
+        // All child lengths are below the beginning of this unit.
+        #pragma omp parallel for schedule(dynamic)
+        for(int i=a*n;i<(a+1)*n;i++)propagate<n>(i);
+        for(int i=a*n;i<(a+1)*n;i++)printf("%d %d %d\n",n,i,v[i][F][F]);
+        fflush(stdout);
+    }
+}
 int extend(){
-    constexpr int N=192,first=12*N,last=36*N;
-    vector<Pair> prices(last);
-    int caps[36][2]{};
-    for(int i=12;i<36;i++){
+    static_assert(192%N==0 && N%4==0);
+    for(int i=12;i<96;i++){
         assert(scanf("%d%d",&caps[i][0],&caps[i][1])==2);
         assert(0<=caps[i][0] && caps[i][0]<=caps[i][1] && caps[i][1]<unit);
     }
-    for(int i=first/4;i<first;i++){
-        for(int &v:prices[i])assert(scanf("%d",&v)==1 && 0<=v && v<500*unit);
-        assert(is_sorted(prices[i].rbegin(),prices[i].rend()));
-    }
-    for(int i=first;i<last;i++){
-        // Same child floors for three different noise truncations.
-        Pair best[21];
-        for(auto &v:best)v.fill(1000000000);
-        Box A{signal(double(i)/N),signal(double(i+1)/N)};
-        for(int j=i/4;j<=i/2;j++){
-            int t=i-j;
-            Box p{max(.25,double(j)/(i+1)-1e-10),min(.5,double(j+1)/i+1e-10)};
-            Box q{1-p.h,1-p.l};
-            const auto &left=prices[j];
-            Pair right;
-            for(int h=0;h<=NS;h++)right[h]=min(prices[t][h],prices[t-1][h]);
-            int tail=left[NS]+right[NS];
-            for(int h=0;h<=NS;h++)best[20][h]=min(best[20][h],tail);
-            for(int w=-10;w<10;w++){
-                Box z{.25*w,.25*(w+1)};
-                int l=cut(p,z,A),r=cut(q,z,A);
-                for(int h=NS;h>=0;h--){
-                    int a=remote(p,z,h,A),b=remote(q,z,h,A);
-                    int value=min(left[min(l,a)]+right[r],left[l]+right[min(r,b)]);
-                    best[w+10][h]=min(best[w+10][h],value);
-                }
-            }
+    for(int i=96;i<384;i++){caps[i][0]=106122;caps[i][1]=325000;}
+    for(int j=3*192;j<12*192;j++){
+        Table tab;
+        for(int h=0;h<=NS;h++)for(int k=0;k<=h;k++){
+            int z;
+            assert(scanf("%d",&z)==1 && 0<=z && z<500*unit);
+            tab[h][k]=tab[k][h]=z;
         }
-        for(int h=0;h<=NS;h++){
-            int &v=prices[i][h];
-            for(int k:{0,4,7}){
-                int base=k?caps[i/N][k==7]:0;
-                int lo=best[20][h]+(100-k*k)*62500;
-                for(int w=-10;w<10;w++){
-                    int distance=max(w,-w-1);
-                    int reserve=max(0,distance*distance-k*k)*62500;
-                    lo=min(lo,best[w+10][h]+reserve);
-                }
-                v=max(v,base+lo);
-            }
-            assert(0<=v && v<500*unit);
-        }
-        assert(is_sorted(prices[i].rbegin(),prices[i].rend()));
-        printf("%d %d\n",i,prices[i][NS]);
+        int i=j/(192/N);
+        auto &a=v[i];
+        if(j%(192/N)==0)for(auto &r:a)r.fill(inf);
+        Row id;
+        for(int h=0;h<D;h++)id[h]=label(double(j)/192,double(j+1)/192,h);
+        for(int h=0;h<D;h++)for(int k=0;k<D;k++)
+            a[h][k]=min(a[h][k],tab[id[h]][id[k]]);
     }
+    sweep<N>(12,96);
+    // Replace groups of four fine cells in increasing order. The
+    // input and output ranges are disjoint except at their boundary.
+    constexpr int n=N/4;
+    for(int i=24*n;i<96*n;i++){
+        for(int h=0;h<D;h++)for(int k=0;k<D;k++){
+            v[i][h][k]=min({v[i*4][h][k],v[i*4+1][h][k],
+                            v[i*4+2][h][k],v[i*4+3][h][k]});
+        }
+    }
+    sweep<n>(96,384);
     return 0;
 }
+} // namespace Continuation
 int main(int argc,char **argv){
-    if(argc==2 && !strcmp(argv[1],"--extend"))return extend();
+    if(argc==2 && !strcmp(argv[1],"--extend"))return Continuation::extend();
     bool trace=argc==2 && !strcmp(argv[1],"--pressure");
     assert(argc==1 || trace);
     expanded=!trace;
@@ -585,8 +650,8 @@ int main(int argc,char **argv){
                 continue;
             }
             printf("%d",t);
-            for(int j=0;j<=NS;j++)printf(" %d",table[t][j][j]);
-            for(int j=0;j<NS;j++)printf(" %d",table[t][NS][j]);
+            for(int h=0;h<=NS;h++)for(int l=0;l<=h;l++)
+                printf(" %d",table[t][h][l]);
             printf(" %d %d\n",credits[t].direct,credits[t].selected);
         }
         fflush(stdout);

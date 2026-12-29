@@ -265,26 +265,51 @@ theorem line_reserve {q d k u v : ℝ} (hq : d ≤ q)
   · rw [max_eq_right (sub_nonneg.mpr h)] at hu
     linarith [min_le_right q k]
 
+/-- Tangent conservation in cart-propagation.md §8. j is the noise
+term at a new endpoint and d is the displacement term. Before
+upper rounding, and using both exact tangents, the sum is unchanged. -/
+theorem slope_balance {p q : ℝ} (h : p+q = 1) (l r j d : ℝ) :
+    (l-2*q*j) + (d+j) + (r-2*p*j) + (-d+j) = l+r := by
+  linarith [congrArg (· * j) h]
+
+/-- Transfer to the arm keeping an endpoint, in cart-propagation.md §8.
+Here v is the square root of p, L the square root of the parent length,
+A the parent's signal parameter and w the noise term subtracted from
+the old slope. The input h is the ratio on the parent. -/
+theorem slope_remote {b v L A p u w h t : ℝ}
+    (hv : 0 ≤ v) (hc : h ≤ b*L+A*p*u/8)
+    (ht : -w ≤ t*(v*L)) :
+    v*h-w ≤ (b+t)*(v*L)+(v*p*A)*u/8 := by
+  linarith [mul_le_mul_of_nonneg_left hc hv]
+
+/-- Translating a quadratic bound to (32) at the small table.
+The two possible values of k are zero and one eighth. -/
+theorem slope_table {s a u k h y : ℝ}
+    (ha : 0 ≤ a) (hu : u ≤ 1) (hk : k ≤ 1/8)
+    (hh : s+a/8 ≤ h) (hy : y ≤ s+a*u/8) :
+    y ≤ h-k*a*(1-u) := by
+  linarith [mul_le_mul_of_nonneg_right hk (mul_nonneg ha (sub_nonneg.mpr hu))]
+
 /-- Two table ranges for the large-node extension. The long-range
-input assumes the 0.325 offset has been propagated beyond length 96. -/
+input assumes the 0.325 offset has been propagated beyond length 384. -/
 theorem restore_lines {R L cost s t : ℝ} (hr : 0 < R)
     (hl : 3.6342 ≤ L) (hc : 0 ≤ cost) (ht : 3.63*t < 3.6342*s)
-    (hs : R < 24 → s*R ≤ 3.63*(cost+1))
-    (hb : 24 ≤ R → s*R ≤ 3.63*(cost+0.325)) :
+    (hs : R < 96 → s*R ≤ 3.63*(cost+1))
+    (hb : 96 ≤ R → s*R ≤ 3.63*(cost+0.325)) :
     t*R < L*(cost+1) := by
   have h : s*R ≤ 3.63*(cost+1) := by
-    rcases lt_or_ge R 24 with h|h
+    rcases lt_or_ge R 96 with h|h
     · exact hs h
     · linarith [hb h]
   have hscale := mul_le_mul_of_nonneg_right hl (show 0 ≤ cost+1 by linarith)
   linarith [mul_lt_mul_of_pos_right ht hr]
 
 /-- The two numerical inequalities of cart-propagation.md §8 are
-inputs. This proof also covers the scale conversion to 1.675935. -/
-theorem restore_36 {R L cost : ℝ} (hr : 0 < R) (hl : 3.6342 ≤ L) (hc : 0 ≤ cost)
-    (hs : R < 24 → 1.673999*R ≤ 3.63*(cost+1))
-    (hb : 24 ≤ R → 1.673999*R ≤ 3.63*(cost+0.325)) :
-    1.675935*R < L*(cost+1) :=
+inputs. This proof also covers the scale conversion to 1.75661. -/
+theorem restore_paired {R L cost : ℝ} (hr : 0 < R) (hl : 3.6342 ≤ L) (hc : 0 ≤ cost)
+    (hs : R < 96 → 1.75458*R ≤ 3.63*(cost+1))
+    (hb : 96 ≤ R → 1.75458*R ≤ 3.63*(cost+0.325)) :
+    1.75661*R < L*(cost+1) :=
   restore_lines hr hl hc (by norm_num) hs hb
 
 end OracleCount.Cart.Layers

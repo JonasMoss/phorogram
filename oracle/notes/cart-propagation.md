@@ -126,7 +126,7 @@ The first checks include the free zero-cap probability, a comparison with the on
 
 **Computer-assisted.** For perfect pruning of middle-half CART in the Brownian model, including the common root noise, the calculation gives
 $$
- LC(R)>1.675935\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge1.675935,
+ LC(R)>1.756610\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge1.756610,
  \qquad L=2\sqrt[3]6 .
 $$
 Here $R$ is the length of the original root and $C(R)$ is expected cost per unit length. The equal-bin benchmark is 3. This calculation uses no cutoff at 0.67, finite depth, empirical frequency or assumption that one of the four examples occurs. The calculation with continuous winning heights has not had independent AI review. No human has read this.
@@ -149,50 +149,73 @@ For lengths from 7 use the [common cap at the actual midpoint](cart-barrier.md#a
 | 24 | 0 | 1034388 (6335) | 0 | 1054430 (4648) | 1123758 (4769) |
 | 24 | 0.259 | 1059033 (13823) | 0.325 | 1092922 (12287) | 1162776 (11487) |
 
-Now use the [two-line estimate averaged over winning locations](cart-walls.md#averaging-the-two-line-prices) from length 1.5 up to 12. At each length use its unrestricted value if larger. Propagate these improved values in the common cap calculation from length 7 onwards. The two-line estimate in this step uses the continuous signed pin law under all inherited upper tests. It includes [partial endpoint lines](cart-walls.md#applying-the-short-line-at-an-actual-cut) on the short arm from fraction $4/13$ to $1/3$. The [curvature correction](cart-walls.md#carrying-curvature-to-a-smaller-interval) applies above length four in both the location table and its extension. This calculation is independent of the tentative change to the 82-range algorithm in §9.
+Now use the [two-line estimate averaged over winning locations](cart-walls.md#averaging-the-two-line-prices) from length 1.5 up to 12. At each length use its unrestricted value if larger. Use the full matrix of prices as the starting point for the extension below. The two-line estimate in this step uses the continuous signed pin law under all inherited upper tests. It includes [partial endpoint lines](cart-walls.md#applying-the-short-line-at-an-actual-cut) on the short arm from fraction $4/13$ to $1/3$. The [curvature correction](cart-walls.md#carrying-curvature-to-a-smaller-interval) applies above length four in both the location table and its extension. This calculation is independent of the tentative change to the 82-range algorithm in §9.
 
 ### Above the location table
 
-One can keep a line for another range of lengths with no additional Brownian integration. This is useful because the least expensive **pair** of children can correspond to an uneven split. The longer child then inherits a strong upper constraint. To weaken the line at its new endpoint one has to increase the parent's signed noise, which itself has a price.
+**Computer-assisted.** Retain **both** endpoint constraints from length 12 up to 384. The useful coordinates are slopes measured in physical time. The displacement of a cut makes one new slope worse and the other better. We keep the two changes together when minimizing over signed winners. These calculations have not had independent AI review. No human has read this.
 
-For $3\le s<12$ use the one-line margin of the preceding two-line table, including the unrestricted column. These prices work for all omitted upper tests. For $12\le s<36$ compute prices for the same single-line states directly, still using length cells of width $1/192$ and prices in millionths. The incoming constraint may be at either end. As in (32) the label specifies an upper bound on the slope at the search edge and a stronger bound closer to the pin.
-
-In parent cell $i$ use all shorter indices $j$ from $\lfloor i/4\rfloor$ through $\lfloor i/2\rfloor$. The longer index is $i-j-1$ or $i-j$. Intersect $[j/(i+1),(j+1)/i]$ with $[1/4,1/2]$ for the shorter fraction. Use twenty noise bands $[w/4,(w+1)/4]$, $-10\le w<10$, at the **signed** winner. For each band and incoming slope minimize the sum of the two child prices over all pairs and both orientations.
-
-* On either child use the [new endpoint slope](cart-walls.md#length-height-and-location-cells) when its fraction is at least $1/3$ throughout the box.
-* On the arm continuing the endpoint of a finite incoming slope $H$ also use $\sqrt p H-z\sqrt{1-p}/2-A\sqrt p(1-p)/8$, where $p$ is that arm's fraction and $z$ is the signed noise. Indeed the outer quarter of the child lies inside the outer quarter of the parent. Subtract its chord and apply the curvature correction in (32).
-* Take the smaller available upper slope, rounding up to a stored state. The table can be used from either end by reflection. On the two tails outside the bands use unrestricted children.
-
-The slope calculations in the location program are unchanged. The fraction bounds here are enlarged by $10^{-10}$ before intersecting, covering division rounding. The slope lookup adds $10^{-8}$. For this step $A\le54$ and $|z|\le2.5$, with no arm integrals. All square root arguments in the slope formulas are at least $1/4$, the denominators are at least $1/4$, and the positive products multiplying $A$ and $z$ are less than 10. An absolute error below $10^{-9}$ follows even allowing $100\cdot 2^{-52}$ relative error on each positive term before taking differences. The signed price additions fit 32 bits since incoming prices are checked below $500\cdot10^6$ and the largest reserve is $6.25\cdot10^6$.
-
-For a band let $d$ be its distance to zero, taking $d=5/2$ for the tails. Use $K=0,1,7/4$. The [local payment](cart-wedge.md#1-a-payment-for-a-small-negative-switch) $Q$ before truncation is at least $d^2$. On agreement use the signed noise and $G\ge3A^2/4$, and on a switch use $A^2/6\ge18$. Hence
+For a node of length $\ell$ and $A=\ell^{3/2}/4$, measure $u$ inwards from an endpoint in duration-four coordinates. A finite label $b$ asserts
 $$
-           Q\ge\min(Q,K^2)+(d^2-K^2)_+.
+                Y(u)/u\le b\sqrt\ell+A u/8,\qquad 0<u\le1.
 $$
-Add the last term to the band child sum, minimize over bands including tails and add the known lower mean of $\min(Q,K^2)$ on this length cell. This gives a price since the signed descendants are used before the negative test. Take the best of the three prices. At $K=1$ one can always use $16/49$ of the mean bound at $7/4$. Also use the direct estimate for 1 when stored in the displacement calculation, identified by reserve $5/4$ or 3. All conversions to millionths round down. This recursion uses the noise bands only to pay for a stronger child bound. It does not apply the displacement bonus to the same reserve.
+Equivalently the noise residual at physical inward distance $t$ is at most $2bt+t^2/4$. Thus our label is **half** the inward derivative of this quadratic at zero. A free endpoint has label $+\infty$. At length $s<12$ the corresponding slope for [the location table](cart-walls.md#carrying-curvature-to-a-smaller-interval) is $h=b\sqrt s+s^{3/2}/32$. Use an upper bound for this number over its cell, rounding up to the next available slope. Through length four only the straight line of slope $h$ is needed. Above four this is exactly (32). Use the upper cell length in the term $s^{3/2}/32$ and the upper or lower length in the first term according to the sign of $b$.
 
-Take the larger of this unrestricted price and the previous unrestricted estimates. Propagate by the usual common cap and displacement calculation from 7 through 96, retaining any better prices already known. The [driver](../sim/cart/gate/propagate_long.py) uses the same endpoint convention as the earlier table.
+Here is why physical slopes are useful. Write $p,q=1-p$ for the fractions at the signed winner, $z$ for its standardized noise and
+$$
+           j=\frac{z}{4\sqrt{\ell p q}},\qquad d=\ell(1/2-p)/4.
+$$
+On the arm with fraction $p$, the **continuing** endpoint can use $b-2qj$. Indeed the old ratio at $pu$ is multiplied by $\sqrt p$ and decreased by $z\sqrt q/2$. The new quadratic term uses $A p^{3/2}$. At the **new** endpoint, the exact limiting slope in the same units is $d+j$. To see this, evaluate the [new endpoint formula](cart-walls.md#length-height-and-location-cells) at zero and divide by $\sqrt{p\ell}$. The other arm has changes $-2pj$ and $-d+j$. Thus the four slopes add to the two input slopes when both are finite, before allowing for a whole quarter and rounding. This cancellation holds for the local tangents. It need not hold for the rounded bounds.
 
-| Lengths | Offset before normalization | Minimum in millionths | Cell |
-|---|---:|---:|---:|
-| From 3 | 0 | 1242653 | 576 |
-| From 24 | 0 | 1630613 | 4615 |
-| From 2 | 0.325 | 1573761 | 384 |
-| From 24 | 0.325 | 1673999 | 9239 |
-| Below 24, starting at cell 1 | 1 | 1819575 | 4162 |
+For $p\ge1/3$ the new ceiling extends through a quarter. The [signal bound (33)](cart-walls.md#carrying-curvature-to-a-smaller-interval) and the two signs of the noise give a label
+$$
+           d+\begin{cases}
+               j& z\ge0,\\
+               \sqrt q\,j& z<0.
+             \end{cases}
+$$
+Indeed subtract $A p^{3/2}/8$ from the bound for $h$ before dividing by $\sqrt{p\ell}$. On boxes crossing below $1/3$ use the free label at that new endpoint. All these rules are implications of upper tests under the signed pin. They are used before any decision based on the negative maximum.
 
-### The extension above 96
+Use a grid of labels from $-2$ to 2 in steps of $1/20$, plus the free label. Round up, including rounding any smaller value up to $-2$. For $12\le\ell<96$ use $N=48$ length cells per unit. Initialize $3\le s<12$ by the minimum over each group of four location cells after converting both labels separately in each fine cell. For $96\le\ell<384$ use $N=12$, initializing $24\le s<96$ by the minimum over four cells of the preceding table at the same labels.
 
-Let $D(R)=RC(R)-1$ be the expected **total** cost excluding common noise. Above length 96 each signed split pays at least 0.325 in expectation. This uses the smaller bound on $[96,128)$ and $[128,\infty)$. Both children have length at least 24, so the payment cancels one of their two offsets in the [large-node extension](cart-shape.md#3-full-pruning). The same argument applies at any fixed signed address with its inherited upper tests. The extension terminates since each descent reduces length by a factor at most $3/4$. Below cell 1 common noise alone suffices. Thus
+In cell $i$ with length bounds $L_0=i/N$, $L_1=(i+1)/N$ use each shorter index $k$ from $\lfloor i/4\rfloor$ through $\lfloor i/2\rfloor$. The longer index is $i-k-1$ or $i-k$. Intersect $[k/(i+1),(k+1)/i]$ with $[1/4,1/2]$ for the shorter fraction. Use its reflection for the other. For every ordered pair of input labels use forty noise bands $[w/8,(w+1)/8]$, $-20\le w<20$. For either arm with fraction interval $[x_-,x_+]$, take the maximum possible shift of the old label from the lower noise endpoint $a=w/8$. Round up in grid steps, using zero for $a=0$. Bound the new label with the larger of $L_0(1/2-x_-)/4,L_1(1/2-x_-)/4$ and add
+$$
+ \begin{cases}
+ c/(4\sqrt{L_0 x_-(1-x_+)}) & c>0,\\
+ c/(4\sqrt{L_1 x_+}) & c\le0,
+ \end{cases}
+ \qquad c=(w+1)/8 .
+$$
+For each band minimize the two child prices added together over the feasible length pairs and both orientations. Outside the bands use the minimum with both children free.
+
+For a band let $e$ be its distance to zero, using $5/2$ for the two tails. For $K=0,1,7/4$ the [local payment](cart-wedge.md#1-a-payment-for-a-small-negative-switch) $Q$ before truncation satisfies
+$$
+       Q\ge\min(Q,K^2)+(e^2-K^2)_+.
+$$
+Indeed $Q\ge e^2$ since $3A^2/4$ on agreement and $A^2/6$ on a switch are both greater than $25/4$ at these lengths, and on agreement $z^2\ge e^2$. Minimize the sum of the child prices and the last term over all bands, add the available lower mean of $\min(Q,K^2)$ and take the best of the three complete prices. Use the [common cap](cart-barrier.md#a-common-cap-at-the-actual-midpoint) for $K=7/4$, using 0.325 from 96 onwards. For $K=1$ one can always use $16/49$ times the mean bound at $7/4$. Also use the direct estimate for 1 when stored in the displacement calculation, identified by reserve $5/4$ or 3. The average at this node is unconditional given the incoming tests. The band does not have to be independent of either child. No displacement bonus is applied to the same reserve.
+
+All prices are in millionths, rounded down. The reserves are integer multiples of 15625. Child prices are checked to be below $500\cdot10^6$, so even a sum of two plus the largest reserve of $6.25\cdot10^6$ and the local estimate fits 32 signed bits. Initializing a minimum to $10^9$ can only weaken the bound. The code enlarges the fraction bounds by $10^{-10}$ before intersection and adds $10^{-8}$ in grid units before rounding a nonzero shift, or before rounding the new label. These allowances cover arithmetic error below $10^{-9}$ in the label computations. All inputs are bounded by 384 in magnitude before grid conversion, square root arguments in the denominators of the new label are at least $12/16$, and the shift ratios have numerators at least $1/4$. Even allowing relative error $100\cdot2^{-52}$ on each positive product or quotient gives absolute error below $10^{-9}$ after taking differences and multiplying by 20. For the initial conversion to $h$ use the original location rounding allowance. Cells in a single unit interval can be computed in parallel, since the largest child is shorter than the lower end of the unit.
+
+The [driver](../sim/cart/gate/propagate_long.py) takes minima of $3.63$ times the sum of the unrestricted price and the stated offset divided by the upper cell length.
+
+| Length range | Cells per unit | Offset | Minimum in millionths | Cell |
+|---|---:|---:|---:|---:|
+| From cell 1 to below 12 | 192 | 1 | 2004459 | 2297 |
+| 12 to below 96 | 48 | 1 | 1782979 | 4565 |
+| 96 to below 384 | 12 | 0.325 | 1754580 | 1157 |
+
+### The extension from 384
+
+Let $D(R)=RC(R)-1$ be expected total cost excluding common noise. From length 384 every signed split pays at least 0.325 in expectation by the same cap estimate. Both children have length at least 96, so the payment cancels one of their two offsets in the [large-node extension](cart-shape.md#3-full-pruning). Use the unrestricted price under all additional upper tests for each child. The induction stops since a child is at most $3/4$ as long as its parent. Below cell 1 common noise alone suffices. Thus
 $$
  \begin{aligned}
- 3.63(D(R)+0.325)&\ge 1.673999 R &&(R\ge24),\\
- 3.63(D(R)+1)&\ge 1.673999 R &&(0<R<24).
+ 3.63(D(R)+0.325)&\ge 1.754580 R &&(R\ge96),\\
+ 3.63(D(R)+1)&\ge 1.754580 R &&(0<R<96).
  \end{aligned}
 $$
-Restoring the common unit and using $3.6342^3<48=L^3$ gives $LC(R)>1.673999\cdot3.6342/3.63>1.675935$.
+Restore the common unit just once and use $3.6342^3<48=L^3$ to obtain $LC(R)>1.754580\cdot3.6342/3.63>1.756610$.
 
-**Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the use of the reserve in `Layers.line_reserve` and the two-range implication in `Layers.restore_lines` and its numerical instance in `Layers.restore_36`, assuming the two displayed bounds, the extension beyond 96 and the lower bound on $L$. The file also checks the implications of the weaker location and height estimates in `Layers.restore_locations` and `Layers.restore_heights`. The analytic and computational assumptions of the ranges calculation still apply. For the strongest estimate [generate the height table and average the locations](../sim/cart/gate/README.md#averaging-winning-locations). For the other columns and Lean run from the repository root with the project's Lean environment.
+**Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the slope cancellation, the old endpoint transfer and the small-table conversion in `Layers.slope_balance`, `Layers.slope_remote` and `Layers.slope_table`. The chord and ceiling formulas are hypotheses. It checks the reserve in `Layers.line_reserve` and the two-range implication in `Layers.restore_lines` and `Layers.restore_paired`, assuming the two displayed bounds including the extension from 384 and the lower bound on $L$. The file also checks implications of weaker location and height estimates in `Layers.restore_locations` and `Layers.restore_heights`. The probability and numerical inputs are outside Lean. For the strongest estimate [generate the height table and average the locations](../sim/cart/gate/README.md#averaging-winning-locations). For the other columns and Lean run from the repository root with the project's Lean environment.
 
 ~~~sh
 python3 -B oracle/sim/cart/gate/propagate_long.py
