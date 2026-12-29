@@ -3,7 +3,7 @@ import GridCounts.ConeWeakTrial
 import GridCounts.ConeHistogramTrial
 import GridCounts.ConeSampleExample
 import GridCounts.WindowComparison
-import GridCounts.WindowTail
+import GridCounts.WindowCountTail
 
 open OracleCount.GridCone
 
@@ -491,3 +491,9 @@ open OracleCount.GridCone
 #print axioms SampleChainGrid.records
 #print axioms SampleChainGrid.detect
 #print axioms sample_run_tail
+
+#check knotVisits
+#check sample_count_tail
+#print axioms BestPath.run_levels
+#print axioms BestPath.run_of_count
+#print axioms sample_count_tail

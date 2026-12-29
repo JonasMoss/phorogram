@@ -8,7 +8,7 @@ public import GridCounts.ConeWeakTrial
 public import GridCounts.ConeHistogramTrial
 public import GridCounts.ConeSampleExample
 public import GridCounts.WindowComparison
-public import GridCounts.WindowTail
+public import GridCounts.WindowCountTail
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -43,8 +43,8 @@ GridCounts.ConeSampleSelect chooses a measurable site from the counts.
 GridCounts.ConeSampleExample checks the linear law and an integer grid.
 GridCounts.WindowComparison proves the two-knot comparison and its
 fixed-sample sum given bounds on cell moments and uncovered knots.
-GridCounts.WindowTail proves the adjacent slope inequality and the
-short-run estimate of Lemma 2(i) for bounded prices. The visited-cell
+GridCounts.WindowCountTail proves the adjacent slope inequality and the
+short-run and count tails of Lemma 2(i) for bounded prices. The visited-cell
 estimate for general targets remains open.
 See GridConeCheck.lean for the statements and assumptions.
 
