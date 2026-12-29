@@ -3004,8 +3004,8 @@ $\epsilon n^{1/3}$.
 * <code>LossScan</code> bounds $D_k/(2+\log n)$ simultaneously.
   The [scan proof](#rmg-and-perfect-optimism) on paper gives
   $D_k=O(T\log L)$ outside an event of probability $O(n^{-10})$.
-  This suffices since $T\log L/L=o(n^{1/3})$. Formalising that
-  upper bound would discharge the second hypothesis.
+  [The event reduction](#loss-event-in-lean) specifies the
+  remaining scan estimate.
 
 Lean proves the deterministic change of price and two-sided
 secant comparison, including the cost of counting the baseline
@@ -3016,6 +3016,21 @@ Separately, <code>pilot_budget</code> handles the pilot terms
 and all unavailable counts on a common block event. The proof
 then uses the unconditional <code>window_lower</code> and
 integrates the maximum itself.
+
+#### Loss event in Lean
+
+**Lean.** [The implication](../lean/HistogramAIC/LikelihoodRandom.lean)
+<code>OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.scan_of_event</code>
+takes <code>LossEvent</code> to <code>LossScan</code>. Write
+$H=2+\log n$ and $a=(2\log n/3)^{1/3}$. The input asks for
+a fixed $K>0$ and, eventually, one measurable exceptional set
+per sample size of probability at most $K/n$, outside which
+$D_k\le K H d\log a$ almost surely throughout the window.
+This is the $O(T\log L)$ rate above. The proof uses the unconditional
+bound $D_k\le nH$ in <code>loss_ceiling</code>. The expected
+envelope for $D_k/H$ is at most $K d\log a+K=o(n^{1/3})$.
+The implication leaves the event itself to be proved. No human
+has read this proof.
 
 #### A ratio guarantee with reference samples
 

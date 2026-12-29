@@ -328,4 +328,81 @@ theorem random_consistency (hc : 0 < c) (hM : 0 < M)
   apply consistency_of_small hc
   simpa only [sub_add_sub_cancel] using small_add (pilot_small hM hl) (centered_gap hb)
 
+
+/-- The scan rate T log log n, using log factor for the iterated logarithm.
+The failure set is shared by the full window. -/
+def LossEvent (c M : ℝ) : Prop :=
+  ∃ K : ℝ, 0 < K ∧ ∀ᶠ m : ℕ in atTop, let n := m+1
+    ∃ A : Set (Sample n), MeasurableSet A ∧ (iid n).real A ≤ K/n ∧
+      ∀ᵐ X ∂iid n, X ∉ A → ∀ j, windowAt c M n j →
+        (n:ℝ)*loss (fitAt n j) X ≤ K*Real.log (factor n)*scale n*H n
+
+theorem loss_ceiling (j : ℕ) (X : Sample n) : loss (fitAt n j) X ≤ H n := by
+  let a := fitAt n j X
+  let g := a.bins.fit (slope (sampleMean X))
+  change -(∫ x, Real.log (g.v x) ∂linearLaw) ≤ H n
+  apply (neg_le_abs _).trans
+  apply abs_integral_le_integral_abs.trans
+  simpa using integral_mono_ae g.logInt.abs (integrable_const (H n))
+    (support.mono fun x hx => (a.bins.log_bounds hx).2)
+
+theorem scan_of_event (h : LossEvent c M) : LossScan c M := by
+  obtain ⟨K,hK,h⟩ := h
+  intro ε he
+  have ht : Tendsto (fun n => Real.log (factor n)/factor n) atTop (𝓝 0) := by
+    simpa [Function.comp_def] using ((isLittleO_log_rpow_atTop (show (0:ℝ) < 1 by norm_num)).tendsto_div_nhds_zero.comp
+      scales.2.1)
+  have hr : Tendsto root atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num : (0:ℝ) < 1/3)).comp tendsto_natCast_atTop_atTop
+  have hall := (scales.2.1.eventually_ge_atTop 1).and
+    ((ht.eventually (gt_mem_nhds (show 0 < ε/2/K by positivity))).and
+      (hr.eventually_ge_atTop (K/(ε/2))))
+  filter_upwards [h,(tendsto_add_atTop_nat 1).eventually hall] with m hm hh
+  let n := m+1
+  obtain ⟨A,ha,hp,hs⟩ := hm
+  obtain ⟨hf,hl,hk⟩ := hh
+  change 1 ≤ factor n at hf
+  change Real.log (factor n)/factor n < ε/2/K at hl
+  change K/(ε/2) ≤ root n at hk
+  have hn : 0 < (n:ℝ) := by unfold n; positivity
+  have hh : 0 < H n := by unfold H; positivity
+  have hf' : 0 < factor n := by linarith
+  let b := K*Real.log (factor n)*scale n
+  have hb : 0 ≤ b := by
+    have := Real.log_nonneg hf
+    unfold b scale root
+    positivity
+  have hi := integrable_const (μ:=iid n) b
+  have hi' := ((integrable_const (μ:=iid n) (1:ℝ)).indicator ha).const_mul (n:ℝ)
+  refine ⟨_,hi.add hi',?_,?_⟩
+  · rw [integral_add' hi hi',integral_const,probReal_univ,one_smul,
+      integral_const_mul,← Pi.one_def,integral_indicator_one ha]
+    rw [le_div_iff₀ hn] at hp
+    rw [div_le_iff₀ (by positivity)] at hk
+    have hb' : b ≤ ε/2*root n := by
+      unfold b scale
+      rw [← mul_div_assoc,div_le_iff₀ hf']
+      rw [div_lt_div_iff₀ hf' hK] at hl
+      linarith [mul_le_mul_of_nonneg_right hl.le (show 0 ≤ root n by unfold root; positivity)]
+    linarith
+  filter_upwards [hs] with X hX
+  simp only [Pi.add_apply, ← Pi.one_def]
+  have h0 : 0 ≤ A.indicator (1 : Sample n → ℝ) X := by
+    by_cases h' : X ∈ A <;> simp [h']
+  refine ⟨add_nonneg hb (mul_nonneg hn.le h0),?_⟩
+  intro j hj
+  have hloss : 0 ≤ loss (fitAt n j) X := (fitAt n j X).bins.kl_pos _
+  rw [abs_of_nonneg (div_nonneg (mul_nonneg hn.le hloss) hh.le)]
+  by_cases hx : X ∈ A
+  · rw [indicator_of_mem hx,Pi.one_apply,mul_one]
+    exact ((div_le_iff₀ hh).mpr (mul_le_mul_of_nonneg_left (loss_ceiling j X) hn.le)).trans
+      (le_add_of_nonneg_left hb)
+  rw [indicator_of_notMem hx,mul_zero,add_zero,div_le_iff₀ hh]
+  exact hX hx j hj
+
+theorem random_of_event (hc : 0 < c) (hM : 0 < M)
+    (hb : BlockBounds c M) (hl : LossEvent c M) :
+    Tendsto (fun m : ℕ => ∫ X, worst c M X ∂iid (m+1)) atTop (𝓝 0) :=
+  random_consistency hc hM hb (scan_of_event hl)
+
 end OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean
