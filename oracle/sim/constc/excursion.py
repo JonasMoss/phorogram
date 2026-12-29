@@ -6,7 +6,7 @@ by an Arb ball including its endpoints or bounded using monotonicity.
 
 from flint import arb, ctx
 
-from bound import CHAIN_CUBIC, CUBIC, NOISE
+from bound import CHAIN_CUBIC, CHAIN_NOISE, CUBIC, NOISE
 import longgap
 
 if not __debug__:
@@ -150,27 +150,37 @@ def variance_bound(t0, t1, m):
     T = lambda y: (x1 * y).sinh() / x1
     den, den1 = S(one), T(one)
 
-    def H(y):
-        return (S(y) ** 3 / (S(1 - y) * den)).sqrt()
+    def factors(y, kernel, normalizer):
+        a, b = kernel(y), kernel(1-y)
+        h, r = (a**3 / (b * normalizer)).sqrt(), a / b
+        return h, h*r, h*r*r, h*r**3
 
-    total = diagonal = prefix = opposite = arb(0)
-    values = [H(y) for y in half]
-    reflected = [None] + [H(1 - y) for y in half[1:]]
+    # Degrees two, four, six, and an upper bound for the remaining terms.
+    gamma, delta = one / (15*pi), one / (70*pi)
+    weights = (beta, gamma, delta, 3*z-beta-gamma-delta)
+    total = diagonal = arb(0)
+    prefix, opposite = [arb(0)]*4, [arb(0)]*3
+    values = [factors(y, S, den) for y in half]
+    reflected = [None] + [factors(1-y, S, den) for y in half[1:]]
     for i, (a, b) in enumerate(zip(half, half[1:])):
         wa, wb = one / 2 - a, one / 2 - b
         l, r = (2 * wa + wb) * (b - a) / 6, (wa + 2 * wb) * (b - a) / 6
         mass = l + r
         center = (a * l + b * r) / mass
-        if i:
-            total += prefix * (l * reflected[i] + r * reflected[i + 1])
-        prefix += l * values[i] + r * values[i + 1]
+        for j, weight in enumerate(weights):
+            if i:
+                total += weight * prefix[j] * (l*reflected[i][j] + r*reflected[i+1][j])
+            prefix[j] += l*values[i][j] + r*values[i+1][j]
         diagonal += mass**2 * S(center) * S(1 - center) / den
-        opposite += mass * (T(center) ** 3 / (T(1 - center) * den1)).sqrt()
-    d = 2 * (3 * z * (2 * total + diagonal) - beta * opposite**2)
+        for j, value in enumerate(factors(center, T, den1)[:3]):
+            opposite[j] += mass * value
+    cross = sum(w * v**2 for w, v in zip(weights, opposite))
+    d = 2 * (2 * total + 3*z*diagonal - cross)
     assert d > 0
-    # The even tilt can only decrease the noise. Pay for the odd tilt
-    # by Jensen in the denominator, and omit its factor in the numerator.
-    penalty = t1**4 / 2 * (3 * z / (48 * pi * pi) + d / (1 + t0 / 4))
+    # Apply the D^2 tilt last. It can only decrease the mean of D^2.
+    # Jensen now pays only for the Green form on odd functions.
+    trace = (x0/x0.tanh()-1)/(2*x0**2) if not x0.is_zero() else one/6
+    penalty = t1**4 / 2 * (3*z*trace / (8*pi*pi))
     bound = d * penalty.exp()
     assert bound < one / 720
     return bound
@@ -230,16 +240,16 @@ def certify(n, groups=512, m=96):
     print("Noise <=", q.upper())
     print("C <=", c.upper())
     assert 0 < b < arb(CUBIC), "cubic cost exceeds the split input"
-    assert 0 < q < arb(NOISE), "noise exceeds the split input"
-    assert c < arb("0.272338")
+    assert 0 < q < arb(CHAIN_NOISE) < arb(NOISE), "noise exceeds the hull input"
+    assert c < arb("0.272329")
     return b.upper(), q.upper(), chain_b.upper()
 
 
 def split_inputs():
     cubic, noise, chain_cubic = certify(2**20, 512, 256)
-    assert cubic < arb(CUBIC) and noise < arb(NOISE)
+    assert cubic < arb(CUBIC) and noise < arb(CHAIN_NOISE) < arb(NOISE)
     assert chain_cubic < arb(CHAIN_CUBIC)
-    return CUBIC, NOISE, CHAIN_CUBIC
+    return CUBIC, NOISE, CHAIN_CUBIC, CHAIN_NOISE
 
 
 if __name__ == "__main__":

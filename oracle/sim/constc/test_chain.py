@@ -358,6 +358,25 @@ class TestChain(TestCase):
                 self.assertLess(sd, values[-1])
                 self.assertAlmostEqual(sd, values[-1], delta=0.001)
 
+    def test_odd_variance(self):
+        # Integrate the signed two-radius moment on the whole square.
+        # Undo the Jensen allowance to isolate the reflection estimate.
+        from math import pi, tanh
+        from flint import arb, ctx
+        from excursion import variance_bound
+        with ctx.workprec(100):
+            for t in (0.125, 1, 2.5, 4):
+                x = sqrt(2)*t
+                def direct(n):
+                    return sum((0.5-s)*(0.5-u)*w for s,u,w,_ in radial_products(x,n))
+                reference = direct(32)
+                self.assertAlmostEqual(direct(16), reference, delta=1e-12)
+                trace = (x/tanh(x)-1)/(2*x*x)
+                allowance = exp(t**4*(3-8/pi)*trace/(16*pi*pi))
+                upper = float(variance_bound(arb(t), arb(t), 256))/allowance
+                self.assertLess(reference, upper)
+                self.assertLess(upper, 1.001*reference)
+
     def test_length_coefficients(self):
         # Directly integrate the monomials in the square-root coordinate.
         # Use all products of the allowed powers on the two path factors.
@@ -397,13 +416,18 @@ class TestChain(TestCase):
     def test_weaker_cubic_is_insufficient(self):
         from bound import CUBIC
         with redirect_stdout(StringIO()), self.assertRaisesRegex(AssertionError, "rounded savings"):
-            chain.combine([2**42]*5, CUBIC, chain.NOISE)
+            chain.combine([2**42]*5, CUBIC, chain.CHAIN_NOISE)
+
+    def test_weaker_noise_is_insufficient(self):
+        from bound import NOISE
+        with redirect_stdout(StringIO()), self.assertRaisesRegex(AssertionError, "rounded savings"):
+            chain.combine([2**42]*5, chain.CHAIN_CUBIC, NOISE)
 
     def test_incomplete_or_short_receipt(self):
         with self.assertRaises(ValueError):
-            chain.combine([1,2,3], chain.CHAIN_CUBIC, chain.NOISE)
+            chain.combine([1,2,3], chain.CHAIN_CUBIC, chain.CHAIN_NOISE)
         with redirect_stdout(StringIO()), self.assertRaisesRegex(AssertionError, "depth 4"):
-            chain.combine([2**42]*3+[1, 2**42], chain.CHAIN_CUBIC, chain.NOISE)
+            chain.combine([2**42]*3+[1, 2**42], chain.CHAIN_CUBIC, chain.CHAIN_NOISE)
 
 
 if __name__ == '__main__':

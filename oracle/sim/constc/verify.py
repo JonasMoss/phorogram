@@ -93,11 +93,12 @@ def main():
         import split
         chord_k = stage("chord.py (3c)", chord.certify)
         height = stage("chord.py (3f)", chord.conditional)
-        cubic, noise, chain_cubic = stage("excursion.py (3b and 3n)", excursion.split_inputs)
+        cubic, noise, chain_cubic, chain_noise = stage(
+            "excursion.py (3b and 3n)", excursion.split_inputs)
         saving = stage("split.py (3d)", split.certify_splits, cubic, noise)
         split_upper = stage("children.js (3e)", refinement, node, cubic, noise, saving)
         import chain
-        upper = stage("chain.py (3m)", chain.certify, chain_cubic, noise)
+        upper = stage("chain.py (3m)", chain.certify, chain_cubic, chain_noise)
 
     with flint.ctx.workprec(150):
         stage("tracking.js (Proposition 12)", tracking, node, upper)

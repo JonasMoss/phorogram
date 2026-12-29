@@ -12,7 +12,7 @@ Write A(T) for the expectation of the infimum for standard Brownian motion
 and D(T) for the free version omitting the first and last Q charges (once
 if there is only one piece). The constant C in the histogram theorem satisfies
 
-    0.172709 < C < 0.238198 .
+    0.172709 < C < 0.238192 .
 
 Both endpoints are **Computer-assisted**. Section 3k compares the
 polygon at two times using the squared error left over from the
@@ -26,8 +26,9 @@ integrates the savings from five levels of recursive parabolic splits.
 [Section 3n](#3n-an-upper-estimate-for-the-long-gaps) sharpens the cubic cost for long gaps.
 Sections 3d and 3e give the quartic rule and the minimum law used in
 the recursion. Section 3a gives analytic bounds (**Paper**).
-AI agents [reviewed sections 3a through 3h](../reviews/histogram-constants.md)
-and accepted them. Sections 3i through 3k have a
+AI agents [reviewed the original sections 3a through 3h](../reviews/histogram-constants.md).
+The [sharper noise estimate](#a-sharper-bound-for-the-noise) in
+section 3b awaits independent review. Sections 3i through 3k have a
 [self-audit](../reviews/histogram-constants.md#self-audit-of-the-lower-bounds)
 and await independent review. Sections 3l through 3n also await review.
 No human has read this.
@@ -42,7 +43,7 @@ range calculation](constant-c.md#route-3-optimize-over-the-entire-range-of-each-
 which estimates both $C$ and the grid correction $c$. The interval in
 section 6 is probabilistic.
 Neither endpoint above uses simulation. The [supporting-slope calculation](#3l-integrating-the-supporting-slopes)
-gives a separate one-sided statistical upper endpoint of $0.237769$
+gives a separate one-sided statistical upper endpoint of $0.237763$
 under its stated random input model.
 
 ## 1. Existence, bounded boundary error and a scaling identity
@@ -285,7 +286,10 @@ The first equality of integrals follows by exchanging the order of integration, 
 
 ## 3b. The cost between successive contacts
 
-**Computer-assisted.** The unrefined construction gives $C<0.272338$. AI agents [reviewed the argument and moment bounds](../reviews/histogram-constants.md). No human has read this. The [interval calculation](../sim/constc/excursion.py) checks the Gaussian moment bound and the final one-dimensional integrals.
+**Computer-assisted.** The unrefined construction gives $C<0.272329$.
+AI agents [reviewed the original argument and moment bounds](../reviews/histogram-constants.md).
+The sharper calculation of the odd tilt and its numerical bound await
+independent review. No human has read this. The [interval calculation](../sim/constc/excursion.py) checks the Gaussian moment bound and the final one-dimensional integrals.
 
 Use the same exponential smoother as in section 3a. That argument overpays twice. It bounds gap lengths by comparison with another process, and charges the energy of the entire smoother even though only its chords are used. We can compute both costs from the law of the gap containing a fixed time.
 
@@ -415,25 +419,51 @@ Put $r=|e_-|$. The joint density of $(e_+,r)$ on the half-grid is log-supermodul
 
 Conditional on these magnitudes and the even part, the sign correlation between two odd coordinates is the product of the intervening $\tanh(c_i r_i r_{i+1})$. Indeed adjacent sign products are independent under the chain weight. The half-interval representation $D=2\int_0^{1/2}(1/2-s)e_-(s)\,ds$ has nonnegative weights. The conditional expectation of its squared Riemann sum is therefore increasing in $r$, as is the sum for $\|e_-\|_2^2$. The factor $\exp(-P_+)$ is decreasing in $e_+$ since $G$ is nonnegative. FKG proves the assertion for the sums. Take nested dense grids and positive symmetric quadrature weights. Continuity and Gaussian moment bounds justify the limit at fixed $\varepsilon$. The positive bridges converge to excursion with uniformly bounded moments of the supremum as $\varepsilon\downarrow0$. Indeed, by the killed heat kernel they are three-dimensional Bessel bridges, hence mixtures of norms of Gaussian bridges with endpoint vectors of norm $\varepsilon$. The bounded tilts have positive limiting normalizers.
 
-**The odd tilt.** By the Hermite bounds above,
+**The odd tilt.** Nonnegative covariance and reflection symmetry give
 $$
- \beta\rho^2\le\frac{\operatorname{Cov}_x(e(s),e(u))}{\sigma(s)\sigma(u)}
- \le 3z\rho^2.
+ \mathbb E_x\|e_-\|_2^2\le
+ \tfrac12\int_0^1\operatorname{Var}_x e(s)\,ds
+ =\tfrac{3z}2\operatorname{tr}K_x .
 $$
-Nonnegative covariance and $\int\sigma^2\le\operatorname{tr}K_0=1/6$ give $\mathbb E_x\|e_-\|_2^2\le3z/12$. Let $d$ bound $\mathbb E_xD^2$ from above. These two bounds still hold after the even tilt. On odd functions the norm of $G$ is $1/(4\pi^2)$ by the sine expansion. Drop $\exp(-P_-)\le1$ in the numerator and use Jensen in the denominator to obtain
+Let $d$ bound $\mathbb E_xD^2$ from above. Both estimates still hold
+after the even tilt. Apply the factor involving $D^2$ in $P_-$ last.
+Under any probability law, tilting by $\exp(-aD^2)$ for $a\ge0$
+can only decrease the mean of $D^2$ by the opposite monotonicities.
+For the remaining factor $\exp(-t^4\langle e_-,Ge_-\rangle/2)$
+bound it by one in the numerator and use Jensen in the denominator.
+On odd functions the norm of $G$ is $1/(4\pi^2)$ by the sine expansion, so
 $$
  \mathbb E(D^2\mid L=t)\le
- d\,\exp\left(\frac{t^4}2
-     \left[\frac{3z}{48\pi^2}+\frac{d}{1+t/4}\right]\right).
+ d\,\exp\left(\frac{3z t^4\operatorname{tr}K_x}{16\pi^2}\right).
 $$
 
-**Calculating $d$.** Put $b(s)=1/2-s$ and $H_x(y)=\sqrt{S(y)^3/(S(1-y)S(1))}$ with $S(y)=\sinh(xy)/x$ and $S(y)=y$ at $x=0$. On $s,u\in[0,1/2]$ the difference of the covariances at $(s,u)$ and $(s,1-u)$ enters with weight $2b(s)b(u)$. The factor $\sigma(s)\sigma(u)\rho^2=H_x(\min(s,u))H_x(1-\max(s,u))$ decreases with $x$. Indeed both the diagonal and the two ratios for $\rho^2$ in (4a) decrease. Thus over $t\in[t_0,t_1]$, writing $x_j=\sqrt2t_j$, we may take
+**Calculating $d$.** Put $b(s)=1/2-s$, $I=[0,1/2]$ and
+$(c_1,c_2,c_3,c_4)=(\beta,\gamma,\delta,3z-\beta-\gamma-\delta)$.
+On $I^2$ the difference of the covariances at $(s,u)$ and $(s,1-u)$
+enters with weight $2b(s)b(u)$ by reflection. For the first covariance
+use all four terms of the upper estimate from (4a). For the subtracted
+covariance retain just the first three terms, which are exact Hermite
+contributions with a nonnegative remainder. Each product
+$\sigma(s)\sigma(u)\rho^{2i}$ decreases with $x$, since the diagonal
+and the ratios for $\rho^2$ in (4a) decrease. Write $H_{2i,x}$ for
+the factors there at frequency $x$. Over $t\in[t_0,t_1]$, setting
+$x_j=\sqrt2 t_j$, take
 $$
- d=2\left[3z\int_{[0,1/2]^2} b(s)b(u)
- H_{x_0}(\min(s,u))H_{x_0}(1-\max(s,u))\,ds\,du
- -\beta\left(\int_0^{1/2} b(s)H_{x_1}(s)\,ds\right)^2\right].
+ \begin{aligned}
+ d={}&2\sum_{i=1}^4 c_i\int_{I^2} b(s)b(u)
+ H_{2i,x_0}(\min(s,u))H_{2i,x_0}(1-\max(s,u))\,ds\,du\\
+ &-2\sum_{i=1}^3 c_i\left(\int_I b(s)H_{2i,x_1}(s)\,ds\right)^2 .
+ \end{aligned}
 $$
-In the exponential use $t_1^4$ and $1+t_0/4$. Use the same 512 groups as in the certificate and the 256 half-grid cells from (4a). For distinct cells in the double integral, integrate the secants of the convex $H$ factors against $b$. On the diagonal use $\rho^2\le1$ and bound each integral of $\sigma$ by weighted Jensen. For the subtracted term, bound the integral below by weighted Jensen applied to $H$. The certificate checks that the resulting bound is below $1/720$ throughout, so the omitted noise terms in (3) are still nonnegative.
+In the exponential use $t_1^4$ and $\operatorname{tr}K_{x_0}$, taking
+$\operatorname{tr}K_0=1/6$. Use the same 512 groups as in the certificate
+and the 256 half-grid cells from (4a). For distinct cells in the double
+integral, integrate the secants of the convex $H$ factors against $b$.
+Within a cell use $\rho^2\le1$ and bound each integral of $\sigma$ by
+weighted Jensen. For the subtracted terms, use weighted Jensen on the
+$H$ factors to bound each integral below. The certificate checks that
+the resulting bound on the conditional second moment is below $1/720$
+throughout, so the omitted noise terms in (3) are still nonnegative.
 
 ### Long gaps
 
@@ -453,8 +483,10 @@ $$
  b\le\frac{b_0^2}{12}+\int_0^{14}(t^2-b_0^2)\frac{f(t)}{12\pi\sqrt t}\,dt+\frac{63}4e^{-20}.
 $$
 Use (4) for the subtractions here and in (3), and (5) for the addition. For both subtractions use $t=4s^2$ and $2^{20}$ equal cells of $[0,1]$. Stop the first sum at $s=29/32$ and omit the first two cells in both sums, where the subtractions are nonnegative. Tabulate (4a) at $s=j/512$ for $0\le j\le512$. On each fine cell the factors $x/\sinh x$ and $\operatorname{tr}K_x$ decrease, so use the right endpoint for their lower bounds. For the addition use $t=b_0+(14-b_0)s$ on $2^{17}$ equal cells. Arb balls enclose the remaining operations over each whole cell. Run `python3 oracle/sim/constc/excursion.py` with `python-flint==0.9.0`. With the reflection estimate the certificate gives
-$$ b<0.062293,\qquad q<0.219174. $$
-Using (3) unchanged gives $q<0.219699$.
+$$ b<0.062293,\qquad q<0.219164. $$
+Using (3) unchanged gives $q<0.219699$. The calculations in sections
+3d and 3e and the original test in section 3l use the coarser
+rounding $q<0.219174$.
 
 ## 3c. A lower bound from chords over a parabola
 
@@ -1876,7 +1908,8 @@ the cap on all 761 final intervals.
 
 **Simulation.** At one-sided error probability $10^{-12}$ under the
 independent uniform seed model, the [test below](#a-statistical-test-with-integer-credits)
-gives $C<0.237769$ with the cubic estimate of [section 3n](#3n-an-upper-estimate-for-the-long-gaps).
+gives $C<0.237763$ with the sharper noise estimate of section 3b
+and the cubic estimate of [section 3n](#3n-an-upper-estimate-for-the-long-gaps).
 For the deterministic bound see [section 3m](#3m-following-one-chain-of-hull-contacts).
 
 **Paper.** The inequality below is deterministic. It reduces the upper
@@ -2158,10 +2191,11 @@ $$
  =17852749/75000000<0.238037 .
 $$
 The [sharper estimate of $b$](#3n-an-upper-estimate-for-the-long-gaps)
-applies at the same scale $h=9/5$. Substituting it gives
+and the [sharper noise estimate](#a-sharper-bound-for-the-noise)
+apply at the same scale $h=9/5$. Substituting both gives
 $$
- (9/5)^2\cdot0.06221025+(5/9)\cdot0.219174-0.085556
- =71330563/300000000<0.237769 .
+ (9/5)^2\cdot0.06221025+(5/9)\cdot0.219164-0.085556
+ =213986689/900000000<0.237763 .
 $$
 Both endpoints hold on the same event that the lower confidence
 bound is at most the true saving. Only the deterministic baseline
@@ -2178,13 +2212,13 @@ integral by following the contacts as the curvature changes.
 
 ## 3m. Following one chain of hull contacts
 
-**Computer-assisted.** $C<0.238198$. With $h=7/4$ the five depth
+**Computer-assisted.** $C<0.238192$. With $h=7/4$ the five depth
 contributions in the [calculation below](#mesh-and-rounding) sum to
-more than $0.0775633$. Use the noise estimate of section 3b and
+more than $0.07756361$. Use the noise estimate of section 3b and
 the [cubic bound of section 3n](#3n-an-upper-estimate-for-the-long-gaps) to get
 $$
- C<(7/4)^2(0.06221025)+(4/7)(0.219174)-0.0775633
-   =533563243/2240000000<0.238198 .
+ C<(7/4)^2(0.06221025)+(4/7)(0.219164)-0.07756361
+   =2667748743/11200000000<0.238192 .
 $$
 The comparison in section 3d and the gap law of section 3b are needed.
 No random inputs enter this bound. No independent referee has checked
@@ -2627,11 +2661,11 @@ small terms.
 
 | Depth | $n$ | $m$ | $q$ | Saving below the computed lower sum |
 |---:|---:|---:|---:|---:|
-| 1 | 800 | — | 180 | 0.0557610 |
-| 2 | 168 | 48 | 42 | 0.0167997 |
-| 3 | 54 | 20 | 18 | 0.0041165 |
-| 4 | 28 | 11 | 11 | 0.0007857 |
-| 5 | 18 | 7 | 7 | 0.0001004 |
+| 1 | 800 | — | 180 | 0.05576109 |
+| 2 | 168 | 48 | 42 | 0.01679974 |
+| 3 | 54 | 20 | 18 | 0.00411658 |
+| 4 | 28 | 11 | 11 | 0.00078579 |
+| 5 | 18 | 7 | 7 | 0.00010041 |
 
 The [driver](../sim/constc/chain.py) uses Arb at 120 bits. Integrate
 powers and log powers against the base length densities exactly up to

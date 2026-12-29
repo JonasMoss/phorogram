@@ -13,11 +13,12 @@ HEIGHT = "0.52712"
 CUBIC = "0.062293"
 CHAIN_CUBIC = "0.06221025"
 NOISE = "0.219174"
+CHAIN_NOISE = "0.219164"
 SAVING = "0.049602"
 SCALE = F(13, 8)
 LOWER = "0.172709"
 SPLIT_UPPER = "0.24499"
-UPPER = "0.238198"
+UPPER = "0.238192"
 GAMMA = "0.58259"
 # The fitted-risk premise is separate. check-dilation.py checks it against
 # the zero-price row of the homogeneous gap calculation.
@@ -35,10 +36,10 @@ class Grid(NamedTuple):
 
 
 GRID = Grid("0.1943746902", "0.15374695", "0.00684450", "1.596611",
-            "0.0280803", "0.032718")
+            "0.0280812", "0.032719")
 
-AVERAGED = GRID._replace(error="0.00731566", norm="1.484333", beta="0.0294526",
-                         correction="0.034317")
+AVERAGED = GRID._replace(error="0.00731566", norm="1.484333", beta="0.0294536",
+                         correction="0.034318")
 
 R=10**20
 def up(x): return F(isqrt(x.numerator*R*R//x.denominator)+1,R)      # sqrt, rounded up
@@ -156,7 +157,7 @@ def consequences(chord_k, lower, upper, grid):
     k, cost, error, norm, beta_lo, correction = map(F, grid)
     numerator = k-(cost+hi/3)/2-up(2*hi*error/3)
     assert numerator/norm > beta_lo, "rounded grid bounds do not establish beta"
-    assert 2*gamma_lo*beta_lo > correction, "gamma and beta do not establish c"
+    assert 2*F(GAMMA)*beta_lo > correction, "gamma and beta do not establish c"
     assert 16*F("6.45")**2*hi**3 < 9 < 16*F("10.45")**2*lo**3, "sample-size factor"
     assert F(FITTED_RATIO)*hi < F(FITTED_LOWER)
     print("Proposition 9 with the two-time comparison: c >", float(factor*down(lo**3)))

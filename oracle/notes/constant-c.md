@@ -15,7 +15,7 @@ Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,
 | B | $ds_0$ consists of atoms at isolated knots, and neighbouring isolated knots have kinks of the same sign | **Paper**, section 2, same basis |
 | B | $\beta(r)-\beta$ is of order $r^{-1/5}$ | **Conjecture**. The simulation is compatible with this rate if the model includes a second term |
 | C | $0.01005<c\le2\gamma<1.1652$ | **Paper**, section 4, Proposition 9 and the upper bound of Theorem 4. Does not use the ground state |
-| C | $c>0.034317$ | **Computer-assisted**, [averaged test](#averaging-the-bounded-test) with sections 3m and 3i of the Brownian note |
+| C | $c>0.034318$ | **Computer-assisted**, [averaged test](#averaging-the-bounded-test) with sections 3m and 3i of the Brownian note |
 | C | $c<1.16475$ | **Computer-assisted**, [Proposition 12](#an-explicit-gap-below-the-upper-bound), with the uniqueness of the ground state |
 | C | $\beta$ is the derivative at $0$ of the optimal cost with a price on kinks | **Paper**, section 5, with the uniqueness |
 | C | the excess $cr^{-1/2}$ is half bias and half noise, in the mean over $r$ | **Paper**, section 5 |
@@ -342,7 +342,7 @@ $c=2\gamma\beta_*$ with $\gamma>.58259$ prove the claims. $\square$
 
 **Corollary to Proposition 11 (Computer-assisted).** We have
 $$
- \beta_*>0.0280803,\qquad c>0.032718.
+ \beta_*>0.0280812,\qquad c>0.032719.
 $$
 No independent referee has checked this corollary. No human has read this.
 
@@ -380,7 +380,7 @@ positive. In particular $0\le D\le k+.06<64\cdot.004$, as needed
 for both tails.
 
 The certificate gives $M_0<.15374695$, $E<.00684450$ and
-$\Lambda<1.596611$. Insert these in Proposition 11 with $C<.238198$
+$\Lambda<1.596611$. Insert these in Proposition 11 with $C<.238192$
 from [section 3m](brownian-constant.md#3m-following-one-chain-of-hull-contacts)
 and use $2\gamma>1.16518$. This argument also avoids ground state
 uniqueness.
@@ -389,7 +389,7 @@ uniqueness.
 
 **Corollary to Proposition 11 (Computer-assisted).** We have
 $$
- \beta_*>0.0294526,\qquad c>0.034317 .
+ \beta_*>0.0294536,\qquad c>0.034318 .
 $$
 This uses the same upper bound on $C$ and the same chord charge as
 [the preceding corollary](#using-the-second-derivative). It also avoids
@@ -448,7 +448,7 @@ On each outer ray translate or reflect onto $[0,\infty)$ and use the
 exponential moments of the preceding corollary. In the middle use
 $\int_0^u x^i(u-x)^j\,dx=u^{i+j+1}i!j!/(i+j+1)!$.
 The certificate gives $E<.00731566$ and $\Lambda<1.484333$.
-Insert these in Proposition 11 with $M_0<.15374695$, $C<.238198$
+Insert these in Proposition 11 with $M_0<.15374695$, $C<.238192$
 and $2\gamma>1.16518$. $\square$
 
 ### An explicit gap below the upper bound
@@ -457,7 +457,7 @@ and $2\gamma>1.16518$. $\square$
 $$
  1-\beta>0.000392,\qquad c<1.16475.
 $$
-This uses the upper bound $C<0.238198$ of
+This uses the upper bound $C<0.238192$ of
 [section 3m](brownian-constant.md#3m-following-one-chain-of-hull-contacts).
 No independent referee has checked the argument. No human has read this.
 

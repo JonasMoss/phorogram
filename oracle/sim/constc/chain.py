@@ -13,7 +13,7 @@ from time import monotonic
 
 from flint import arb, ctx
 
-from bound import CHAIN_CUBIC, NOISE, UPPER
+from bound import CHAIN_CUBIC, CHAIN_NOISE, UPPER
 from excursion import moment_bounds
 
 if not __debug__:
@@ -185,7 +185,8 @@ def run(data, *, progress=False):
 
 
 def combine(sums, cubic, noise):
-    floors = [557610, 167997, 41165, 7857, 1004]
+    floors = [5576109, 1679974, 411658, 78579, 10041]
+    units = 10**8
     if len(sums) != len(floors) or any(type(v) is not int or not 0 < v < 2**53 for v in sums):
         raise ValueError("Invalid chain integrals")
     h = Fraction(7, 4)
@@ -194,14 +195,14 @@ def combine(sums, cubic, noise):
         saving = arb(credit)*(1 if j == 1 else 2)/2**38
         saving /= 7*pi*(2*(2*pi).sqrt())**j
         print(f"Depth {j}, raw units {credit}, saving at least {saving.lower()}", flush=True)
-        assert saving > arb(floor)/10**7, f"insufficient depth {j} saving"
-    cost = Fraction(cubic)*h*h+Fraction(noise)/h-Fraction(sum(floors), 10**7)
+        assert saving > arb(floor)/units, f"insufficient depth {j} saving"
+    cost = Fraction(cubic)*h*h+Fraction(noise)/h-Fraction(sum(floors), units)
     assert 0 < cost < Fraction(UPPER), "rounded savings do not imply the stated bound"
     print(f"Using the rounded savings gives C <= {cost} < {UPPER}", flush=True)
     return UPPER
 
 
-def certify(cubic=CHAIN_CUBIC, noise=NOISE):
+def certify(cubic=CHAIN_CUBIC, noise=CHAIN_NOISE):
     with ctx.workprec(120):
         return combine(run(inputs(GRIDS), progress=True), cubic, noise)
 
