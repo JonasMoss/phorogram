@@ -4545,6 +4545,27 @@ population secant comparisons are separate steps.
 Build with <code>lake build HistogramAIC.LikelihoodScoreRates</code>.
 No human has read this proof.
 
+**Lean.** [<code>Short.ScorePair.concentration</code>](../lean/HistogramAIC/LikelihoodScoreTail.lean)
+applies the independent Poisson block bound to these scores. For
+$e=\varepsilon n^{1/3}$, fixed $\varepsilon>0$ and all large $n$,
+outside a measurable iid event of probability at most $n^{-4}$,
+simultaneously at every trimmed price, the base score differs from its
+Poisson mean by at most $\tau e$ and each signed score is at most
+its Poisson mean plus $\tau e$.
+
+Indeed the denominator in the exponential tail is
+$O(n^{1/3+2/25}L^{5/3})$ by the block count and clipping height bounds.
+Its product with $10L$ is eventually at most $(\tau e)^2$.
+[<code>Short.ScorePair.tail</code>](../lean/HistogramAIC/LikelihoodScoreTail.lean)
+absorbs the $O(n^2 L)$ prices and the $O(\sqrt n)$ cost of conditioning
+on exactly $n$ observations into the resulting $n^{-10}$ bound.
+[<code>Short.ScorePair.joint</code>](../lean/HistogramAIC/LikelihoodScoreTail.lean)
+combines this with <code>ScorePair.fitted</code> on one iid event with
+failure probability $O(L^{-4})$. The population secants and the mean
+contribution from exceptional samples still need control.
+Build with <code>lake build HistogramAIC.LikelihoodScoreTail</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along

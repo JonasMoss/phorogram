@@ -3334,10 +3334,12 @@ minimax claim over all of $\ell^2$.
   [<code>Short.ScorePair.local_event</code>](../lean/HistogramAIC/LikelihoodScoreBudget.lean)
   supplies clipping and the fitted local comparison (**Lean, conditional**
   on two deterministic overhead inequalities). [<code>Short.ScorePair.fitted</code>](../lean/HistogramAIC/LikelihoodScoreRates.lean)
-  discharges both inequalities (**Lean**). Next apply
-  <code>Family.concentrate</code> using the proved clipping height and
-  bound the mesh tail budget. Poisson block tests and the change of law
-  remain open.
+  discharges both inequalities (**Lean**).
+  [<code>Short.ScorePair.joint</code>](../lean/HistogramAIC/LikelihoodScoreTail.lean)
+  adds simultaneous concentration on the price mesh (**Lean**). Next
+  control the exceptional samples in <code>PriceEvents</code>. The
+  population secants still require the Poisson block comparison and
+  change of law.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
