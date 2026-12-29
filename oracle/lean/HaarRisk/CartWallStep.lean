@@ -1282,4 +1282,36 @@ theorem joint_shift {e t s F B z y : ℝ} (he : e ≤ t) (hf : F ≤ B)
   · rw [min_eq_right h] at hz
     exact (min_le_right _ _).trans (by linarith)
 
+/-- One location in (56) of cart-walls.md. The conditional surplus p
+and the improvement b are already density weighted. The loss n in
+the density ratio pays for the term s*n in the product derivative. -/
+theorem budget_column {g h s n p b r t u : ℝ}
+    (hg : 0 ≤ g) (hh : g ≤ h) (hu : 0 ≤ u)
+    (hr : g*r ≤ b+s*n) (ht : t ≤ p+r+u) :
+    g*t-s*n ≤ g*p+b+h*u := by
+  linarith [mul_le_mul_of_nonneg_left ht hg, mul_le_mul_of_nonneg_right hh hu]
+
+/-- Sum of the local inequalities for (56). The integral of the
+nonnegative multipliers is limited by the fall in trial price. -/
+theorem budget_sum {ι : Type*} [Fintype ι] (l q u : ι → ℝ)
+    {h d v : ℝ} (hh : 0 ≤ h) (hu : ∑ i, u i ≤ -(d*v))
+    (hl : ∀ i, l i ≤ q i + h*u i) :
+    ∑ i, l i ≤ ∑ i, q i - (d*h)*v := by
+  have hs := Finset.sum_le_sum (s := Finset.univ) (fun i _ => hl i)
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum] at hs
+  linarith [mul_le_mul_of_nonneg_left hu hh]
+
+/-- At an intermediate point of an affine band the required
+nonnegative transfer is at most the interpolation of the endpoint
+transfers. The two concave contributions are u and d. -/
+theorem budget_mix {a b x y u d e t : ℝ}
+    (ht : 0 ≤ t) (ht' : t ≤ 1)
+    (hu : (1-t)*a+t*b ≤ u) (hd : (1-t)*x+t*y ≤ d) :
+    max 0 (e-u-d) ≤ (1-t)*max 0 (e-a-x)+t*max 0 (e-b-y) := by
+  have h0 := sub_nonneg.mpr ht'
+  apply max_le
+  · exact add_nonneg (mul_nonneg h0 (le_max_left _ _)) (mul_nonneg ht (le_max_left _ _))
+  · linarith [mul_le_mul_of_nonneg_left (le_max_right 0 (e-a-x)) h0,
+      mul_le_mul_of_nonneg_left (le_max_right 0 (e-b-y)) ht]
+
 end OracleCount.Cart.WallStep

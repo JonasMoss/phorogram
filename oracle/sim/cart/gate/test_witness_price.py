@@ -11,6 +11,42 @@ from witness_price import aggregate, height_fold, height_surplus, location_price
 
 
 class WitnessPrice(unittest.TestCase):
+    def test_budget(self):
+        from witness_price import budget_price
+        # Two locations, each active for one unit of time. Save credit
+        # for the first and use the total mass cap on the second.
+        n=128
+        delta=F(1,n)
+        v=1/(2-(1-delta)**n)
+        zero=(0,0,0,[])
+        bands=[]
+        knots=[(v,[1-v,0])]
+        for i in range(n):
+            k=1+i*delta
+            bands.append((delta,k,k+delta,[(1,1,0,[(1,1)]),zero]))
+            knots.append((v,[v*(1-(1-delta)**(n-i-1)),0]))
+        for i in range(n):
+            k=2+i*delta
+            bands.append((delta,k,k+delta,[zero,(1,1,0,[])]))
+            knots.append((v*(2*n-1)/(2*n+i),[0,0]))
+        w=budget_price(1,1,knots,bands)
+        self.assertEqual(w,v*(2*n-1)/(3*n-1))
+        self.assertTrue(F('0.407573')<w<F('0.407574'))
+        # Raising the last knot alone breaks the
+        # required fall of the aggregate price on the final band.
+        with self.assertRaises(ValueError):
+            budget_price(1,1,knots[:-1]+[(w+F(1,10**12),[0,0])],bands)
+        with self.assertRaises(ValueError):
+            budget_price(1,1,[(v,[1-v,1])]+knots[1:],bands)
+        # The smaller coefficient applies for favorable atom prices.
+        data=[(1,2,3,[(1,4,1,[])])]
+        self.assertEqual(budget_price(2,2,[(2,[0]),(1,[0])],
+                                      [(1,4,5,data[0][3])]),1)
+        with self.assertRaises(ValueError):
+            budget_price(2,2,[(2,[0]),(1,[0])],data)
+        with self.assertRaises(ValueError):
+            budget_price(2,2,[(2,[0]),(2,[2])],[(1,2,3,[(1,4,3,[])])])
+
     def test_joint_price(self):
         from witness_price import joint_price
         rows=[[(1,6),(1,2)],[(1,0),(1,6)]]

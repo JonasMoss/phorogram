@@ -1688,3 +1688,90 @@ $$
 This uses the **unshifted** price and the previous upper limit $v$ on the trial. Null atoms need no shift. The argument requires a common location coordinate and a fixed reference across heights. It does not authorize pooling two orientations with distinct histories.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the column inequality, backward mass calculation and price shift in `WallStep.joint_column`, `WallStep.joint_backward` and `WallStep.joint_shift`. The ratio orders, balance conditions and original atom inequality are inputs. The continuous argument and finite induction are on paper.
+
+## Allocating the initial surplus across locations
+
+**Paper.** There is a sharp variational formula combining (27) with **both** density orders in (54). At the first height one can set aside some of the initial price to pay for a later improvement of a child law. A separate nonnegative transfer at each height can do the same thing later. This matters even for two locations. The example below gives $2/(3(2-e^{-1}))$ instead of $1/3$. Sharpness is for the stated relaxation. Brownian histories impose further restrictions. No human has read this and there has been no independent AI review.
+
+### The relaxation and the test
+
+Take a finite set of locations with counting measure or a compact interval with Lebesgue measure $dx$. Use the notation of (54) on $[a,b]$, normalizing $H(a)=1$, with initial loose mass $D_0>0$ at price $v_0$. Define
+$$
+ r(x,t,s)=\sum_j\min(A_j(x,t),B_j(x,t)s),\qquad s\ge0
+$$
+with finitely many nonnegative measurable coefficients, $A_j$ integrable and $B_j$ bounded. For (27) these are $fh_j$ and $h_j/\gamma_j$ for a **free** parent using the original unit coefficient on both child costs. Smaller coefficients work. Changing the reference requires a corresponding derivative estimate.
+
+Represent each nonincreasing $0\le g(x,\cdot)\le1$ by the tail of a probability $\mu_x$ on $[a,b]$. Put any initial drop at $a$ and the remaining terminal value at $b$. Thus $g(x,t)=\mu_x([t,b])$ up to immaterial endpoint choices. Write $\mu=dx\,\mu_x(dt)$, $k$ for its density of the absolutely continuous part relative to $dx\,dt$, and
+$$
+ D(t)=D_0+\int_a^t\int f\,dx\,du,\qquad
+ M(t)=D_0+\int_a^t\int fg\,dx\,du,\qquad H=M/D .
+$$
+Impose $g\le H$ almost everywhere. This also ensures $H$ is nonincreasing. At the end use the relaxed total cost
+$$
+ Q=D_0 v_0+\iint\left(f d g+
+          \sup_{s\ge0}\{g r(x,t,s)-ks\}\right)dx\,dt .           \tag{55}
+$$
+Here $d$ is the lower pin price before any improvement from (27). For the Brownian application $k=g\sum_j\rho_j$ almost everywhere on positive support, by the arm factorization and differentiation of monotone functions. Indeed disintegrating the singular part of $\mu$ leaves singular measures for almost every $x$, by Fubini on a supporting null set. The elementary inequality in (27) bounds the supremum by $gf\sum_j(h_j-\gamma_j\rho_j)_+$. A singular fall of $g$ is free. Thus (55) is a lower estimate for actual cost through $b$ after the indicated normalization. Both omitted tails must still be paid, the left one at $v_0$ and the right one at the price being claimed.
+
+For an absolutely continuous nonincreasing price $v$ and nonnegative balances $S_x$ absolutely continuous in height, a certificate is
+$$
+ \begin{split}
+ \int S_x(a)\,dx &\le D_0(v_0-v(a)),\\
+ \int [S'_x-f(d-v)-r(x,t,S_x)]_+\,dx &\le -D v'
+                              \quad\text{almost everywhere}.     \tag{56}
+ \end{split}
+$$
+Use measurable balances with integrable initial values and derivatives. Then $Q\ge M(b)v(b)$. Indeed write $\lambda$ for the positive part in (56). The derivative of accumulated cost less $Mv$ is at least
+$$
+       \int (g S'_x-k S_x-g\lambda)\,dx - M v'
+                     \ \ge\ \int (g S'_x-k S_x)\,dx .
+$$
+For the last step use $g\le H$ and the budget in (56). Integrating the last expression gives at least $-\int S_x(a)\,dx$ by integration by parts, since $S_x\ge0$ also on the singular part of $\mu$. Equivalently integrate $S'_x$ up to each drop time and use Fubini. The product $k S_x$ is integrable since $\mu_x$ has mass one and $\sup_t S_x(t)\le S_x(a)+\int |S'_x|$. This proves the certificate. The initial inequality is what permits reserving credit before the first band.
+
+### Why the test is sharp
+
+The minimum of $Q/M(b)$ in this relaxation equals the supremum of $v(b)$ in (56). In fact any $w$ strictly below the minimum can be certified. Here are details for measurable inputs, avoiding any assumption of smooth minimizing ratios.
+
+Before imposing $g\le H$, the measures $\mu$ of fixed marginal $dx$ form a convex weakly compact set on the compact product. Use ordinary disintegration for its conditional probabilities. For **any** integrable $C$, the functional $\iint C g$ is continuous on this set. For continuous $C$ integrate first to the drop time. For the general case approximate in $L^1$, using $g\le1$. Thus all constraints $\iint\lambda(g-H)\le0$ for continuous $\lambda\ge0$ are closed and together give the required order. The constant ratio one is feasible.
+
+For fixed $\mu$ the integrated supremum in (55) equals
+$$
+ \sup_{T\ge0\ \mathrm{continuous}}
+       \left\{\iint g r(x,t,T)\,dx\,dt-\int T\,d\mu\right\}.
+$$
+Indeed first maximize over a growing finite list of nonnegative rationals containing zero. Use a measurable maximizing choice off a null set supporting the singular part of $\mu$, and zero on that set. Approximate each bounded choice by nonnegative continuous functions in $L^1(dx\,dt+d\mu)$, using the uniform Lipschitz bound $\sum_j\|B_j\|_\infty$ for $r$. Monotone convergence gives the equality. This also proves lower semicontinuity of $Q$ and attainment of the minimum ratio.
+
+Fix $w$ and minimize $Q-wM(b)$, adding $\iint\lambda(g-H)$ as a penalty with arbitrary continuous $\lambda\ge0$. Move the supremum over $(T,\lambda)$ outside the minimum over all fixed-marginal measures. To justify the interchange, for any level strictly below the original minimum, the open sets on which a fixed pair beats this level cover the compact set of measures. Take a finite subcover. The vector of the finitely many payoffs has compact convex image disjoint from the closed orthant where all payoffs are at most that level. Strict separation gives a nonnegative weighted average beating the level everywhere, with weights normalized to sum to one. The average pair does at least as well by concavity in $T$ and linearity in $\lambda$. This proves the interchange.
+
+For a fixed pair put
+$$
+ v(t)=w+\int_t^b\frac{\int\lambda(x,u)\,dx}{D(u)}\,du,\qquad
+ c(x,t)=f(x,t)(d(x,t)-v(t))+\lambda(x,t).
+$$
+Expanding $H$ and interchanging integrals, the minimum for the pair is
+$$
+ D_0(v_0-v(a))-\int q_x\,dx,\qquad
+ q_x=\max_{a\le s\le b}\left\{T(x,s)-
+            \int_a^s(c+r(x,t,T))\,dt\right\}.                   \tag{57}
+$$
+The maximizing time is the worst possible drop time at that location. Indeed one may minimize separately in each conditional probability. The integrands are continuous in the drop time for almost every $x$, so measurable choices within any given tolerance follow by enumeration of a countable dense set. Note $q_x\ge T(x,a)\ge0$.
+
+For $w$ strictly below the minimum, $M(b)\ge D_0$ gives a strictly positive margin. Choose a pair in (57) still giving a positive value. Now take
+$$
+              S_x(s)=q_x+\int_a^s(c+r(x,t,T))\,dt .
+$$
+By construction $S_x\ge T\ge0$. Since $r$ is nondecreasing, the second integrand in (56) is bounded by $\lambda$. The first inequality follows from the positive value in (57). This proves sharpness without needing differentiable multipliers or an optimizer of the dual problem.
+
+### Exact checks on boxes
+
+For each location box use constant bounds $F,B,e$ as in (17) in **density per height** units with location width included. Use lower coefficients for each $\min(A_j,B_j S)$, absorbing the location width in $A_j$ and in the stored $S$ only. Spread this balance uniformly over the location box. The positive part in (56), integrated over the box, is then bounded by
+$$
+       [S'-\min(F(e-v),B(e-v))-\sum_j\min(A_j,B_j S)]_+ .        \tag{58}
+$$
+Require the atom hypotheses throughout the trial price range. On a band with affine $S,v$ this expression is convex in time. Compare the sum to $-D_-v'$ using any affine lower bound $D_-$ on the preceding loose mass throughout the band. Both endpoints suffice. In particular one can use the lower mass at the start, increasing it by the sum of the $F$ per unit height. The [rational checker](../sim/cart/gate/witness_price.py) in `budget_price` requires the caller to provide such bounds.
+
+For an exact example take two locations, $D_0=v_0=1$, heights $[0,2]$, zero ordinary pin prices and density one only at the first location in the first unit and the second location in the second unit. Use $r=\min(1,S)$ in the first active cell and zero elsewhere. Put $V=1/(2-e^{-1})$. Until time one take $v=V$, $S_1(t)=V(1-e^{t-1})$, $S_2=0$. Then take $v=2V/(1+t)$ with both balances zero. Both budgets in (56) are equalities. Conversely take $g_1=e^{-t}$ until time one and zero afterwards, and $g_2=(2-e^{-1})/2$ throughout. The first ratio lies below its cumulative average. The second equals the average from time one and is below it earlier. The bonus in (55) vanishes and the mean is exactly $2V/3$. Omitting the bonus permits both ratios one and gives $1/3$. Omitting the aggregate cap permits $g_2=1$ with the same first ratio and gives a mean of $1/(3-e^{-1})<2V/3$.
+
+The [test](../sim/cart/gate/test_witness_price.py) uses $n=128$ equal bands per unit. Replace $e^{-1}$ by $(1-1/n)^n$ in $V$ and $e^{t-1}$ by $(1-1/n)^{n-i}$ at knot $i$ of the first unit. On the second unit multiply this revised $V$ by $(2n-1)/(2n+i-1)$ at knot $i$. The rational checks give more than 0.407573, and reject an increase of $10^{-12}$ in the last price alone. This example tests the method only. The [long-root bound](cart-propagation.md#8-one-long-root) uses the simpler location balances without this optimization.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the column inequality, finite summation and convex interpolation in `WallStep.budget_column`, `WallStep.budget_sum` and `WallStep.budget_mix` assuming the charged rates, order, budget and endpoint estimates. The probability inputs, integration and separation argument are on paper.

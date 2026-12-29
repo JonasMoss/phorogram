@@ -572,3 +572,40 @@ def pressure_bands(j, rows, price, *, credit=True):
         c=(e-price)*(f if e>=price else b)
         arms=[(f*h,h/left),(f*k,k/right)] if credit else []
         yield F(1,32),c,arms
+
+
+def budget_price(initial, mass, knots, bands):
+    """Check (56) exactly for piecewise affine prices and balances.
+
+    Each knot gives (price, balances). Each band gives (width, lower
+    mass at left, lower mass at right, cells). The two mass bounds must
+    interpolate to a lower bound on the whole band. Each cell gives
+    (F, B, e, terms) as in (17), then (absolute, slope) for each term
+    of (27), all in density units per height, including location width.
+    """
+    mass,initial=F(mass),F(initial)
+    rows=[(F(v),list(map(F,s))) for v,s in knots]
+    if mass<=0 or not rows or len(rows)!=len(bands)+1:
+        raise ValueError("positive mass and one more knot than bands required")
+    width=len(rows[0][1])
+    if any(v<0 or len(s)!=width or any(x<0 for x in s) for v,s in rows):
+        raise ValueError("invalid price or balance")
+    if sum(rows[0][1])>mass*(initial-rows[0][0]):
+        raise ValueError("unfunded initial balances")
+    for (v,s),(w,t),(delta,left,right,cells) in zip(rows,rows[1:],bands):
+        delta,left,right=map(F,(delta,left,right))
+        if v<w or delta<=0 or min(left,right)<0 or len(cells)!=width:
+            raise ValueError("invalid band or price increase")
+        need=[F(0),F(0)]
+        for a,b,(f,u,e,terms) in zip(s,t,cells):
+            f,u,e=map(F,(f,u,e))
+            arms=[(F(x),F(y)) for x,y in terms]
+            if f<0 or f>u or any(min(x,y)<0 for x,y in arms):
+                raise ValueError("invalid atom or rate")
+            for j,(p,z) in enumerate(((v,a),(w,b))):
+                base=min(f*(e-p),u*(e-p))
+                rate=sum(min(x,y*z) for x,y in arms)
+                need[j]+=max(0,b-a-delta*(base+rate))
+        if need[0]>left*(v-w) or need[1]>right*(v-w):
+            raise ValueError("insufficient fall in price")
+    return rows[-1][0]
