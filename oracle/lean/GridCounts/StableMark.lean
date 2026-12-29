@@ -94,22 +94,30 @@ private theorem mark_slope_add (hz : 0 < z) (hy : 0 < y) :
   have h₄ : (1/√y)^2 = 1/y := by rw [div_pow,sq_sqrt hy.le,one_pow]
   linarith only [h₁,h₂,h₃,h₄,sq_nonneg (z+y)]
 
-theorem markBound_turn (hx : BestPath S (fee W id (linePrice u β)) x j)
+theorem markBound_turn_centered (c : ℕ → ℝ) (hx : BestPath S (fee W id (linePrice u β)) x j)
     (ht : 0 < t) (hu : 0 < u) (hut : u*t^5 = 1) (hβ : |β| ≤ 1)
-    (hp : ∀ i ∈ P, |edgeTurn W (x i) (x (i+1)) (x (i+2))| ≤ a/t^2)
+    (hp : ∀ i ∈ P, |edgeTurn W (x i) (x (i+1)) (x (i+2)) - c i| ≤ a/t^2)
     (i : ℕ) (hi : i ∈ Finset.range (j-1)) :
-    |edgeTurn W (x i) (x (i+1)) (x (i+2))| ≤ markBound t a P x i := by
+    |edgeTurn W (x i) (x (i+1)) (x (i+2)) - (if i ∈ P then c i else 0)| ≤ markBound t a P x i := by
   have hij : i+2 ≤ j := by have := Finset.mem_range.mp hi; omega
   have h₁ := hx.inc i (by omega)
   have h₂ := hx.inc _ hij
   unfold markBound
   dsimp only
-  split
-  · exact hp i ‹_›
-  rw [le_div_iff₀ (by positivity)]
+  split_ifs with hm
+  · exact hp i hm
+  rw [sub_zero,le_div_iff₀ (by positivity)]
   have hm := mark_slope_raw ht (sub_pos.mpr h₁) (sub_pos.mpr h₂)
     ((mark_price ht hu hut hβ).trans (hx.mark_split hij))
   exact le_of_sq_le_sq (hm.trans (mark_slope_add (markWidth_pos ht h₁)
     (markWidth_pos ht h₂))) (by have := markWidth_pos ht h₁; have := markWidth_pos ht h₂; positivity)
+
+theorem markBound_turn (hx : BestPath S (fee W id (linePrice u β)) x j)
+    (ht : 0 < t) (hu : 0 < u) (hut : u*t^5 = 1) (hβ : |β| ≤ 1)
+    (hp : ∀ i ∈ P, |edgeTurn W (x i) (x (i+1)) (x (i+2))| ≤ a/t^2)
+    (i : ℕ) (hi : i ∈ Finset.range (j-1)) :
+    |edgeTurn W (x i) (x (i+1)) (x (i+2))| ≤ markBound t a P x i := by
+  simpa only [ite_self,sub_zero] using markBound_turn_centered (P := P) (a := a)
+    (fun _ => 0) hx ht hu hut hβ (by simpa only [sub_zero] using hp) i hi
 
 end OracleCount.GridCone
