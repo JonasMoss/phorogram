@@ -93,6 +93,7 @@ public import HistogramAIC.LikelihoodScoreBudget
 public import HistogramAIC.LikelihoodScoreRates
 public import HistogramAIC.LikelihoodScoreTail
 public import HistogramAIC.LikelihoodScoreExceptions
+public import HistogramAIC.LikelihoodScoreSecants
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable

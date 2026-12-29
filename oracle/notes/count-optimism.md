@@ -3339,8 +3339,11 @@ minimax claim over all of $\ell^2$.
   adds simultaneous concentration on the price mesh (**Lean**). The
   [exceptional sample bounds](../lean/HistogramAIC/LikelihoodScoreExceptions.lean)
   now give <code>Short.ScorePair.Tuning.consistency</code> (**Lean, conditional**
-  on <code>Tuning.Population</code>). Next prove the population secant
-  bound from the Poisson block comparison and change of law.
+  on <code>Tuning.Population</code>).
+  [<code>Short.ScorePair.Tuning.population</code>](../lean/HistogramAIC/LikelihoodScoreSecants.lean)
+  supplies it (**Lean, conditional** on <code>Tuning.Rare</code> and
+  <code>Tuning.Changes</code>). Next bound the two signed increments on
+  one Poisson block and the change of law for each motion.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

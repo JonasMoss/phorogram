@@ -4596,6 +4596,29 @@ combines that condition with the two exceptional sets to obtain
 Build with <code>lake build HistogramAIC.LikelihoodScoreExceptions</code>.
 No human has read this proof.
 
+**Lean.** [<code>Short.ScorePair.inverse</code>](../lean/HistogramAIC/LikelihoodScoreSecants.lean)
+and [<code>Short.ScorePair.after</code>](../lean/HistogramAIC/LikelihoodScoreSecants.lean)
+identify the inverse and the changed clipped score on every batch for
+both scheduled motions. [<code>Short.ScorePair.secant_budget</code>](../lean/HistogramAIC/LikelihoodScoreSecants.lean)
+uses increment limit $I=n^{3/100}$, variation limit $\delta=n^{-3/200}$
+and exceptional probability $\eta=n^{-1/8}$. With $B_*$ the clipping
+height, $2(j+1)(I\delta+8B_*\eta)=o(\tau n^{1/3})$.
+The first term divided by $\tau n^{1/3}$ has power $-1/200$ in $n$.
+
+**Lean, conditional.** [<code>Short.ScorePair.Tuning.population</code>](../lean/HistogramAIC/LikelihoodScoreSecants.lean)
+proves <code>Tuning.Population</code> under the following two bounds,
+eventually for each block and motion under the Poisson law.
+
+* <code>Tuning.Changes</code> bounds the change in expectation of every
+  measurable test of absolute value at most one by $\delta$ under
+  the backward motion.
+* <code>Tuning.Rare</code> bounds by $\eta$, for each mesh price,
+  the probability that either signed clipped increment exceeds $I$
+  in absolute value. The event is measurable in the block record alone.
+
+Build with <code>lake build HistogramAIC.LikelihoodScoreSecants</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along
