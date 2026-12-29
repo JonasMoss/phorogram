@@ -2164,6 +2164,110 @@ One must retain the dependence of the minimizing site on the whole
 conditional mean curve and on the exponential weight. The product
 test does not supply a deterministic estimate of that integral.
 
+## 3m. Following one chain of hull contacts
+
+**Paper.** The saving from a finite tree of candidate splits admits a
+deterministic lower bound. At depth $j$ it needs only $2j+1$ integration
+variables, even though there are $2^{j-1}$ possible splits there. No
+independent referee has checked the argument. No human has read this.
+
+### Finding the contacts
+
+Use (1) and work on $[0,t]$ with $E(s)=\sqrt t\,e(s/t)$. Heights of
+the Brownian path above its chord in these units (divide by $\sqrt h$)
+are $E+G_t E$, where here $G_t$ is the Dirichlet inverse of the negative
+second derivative on $[0,t]$. For $I=[l,r]$ let
+$Q_I(s)=(s-l)(r-s)/2$ on $I$ and zero elsewhere.
+
+Start with $I_1=[0,t]$, $z_0=0$ and $P=0$. On the current interval
+$I_i$ of length $d_i$, take
+$$
+ z_i=z_{i-1}+\min_{s\in I_i^\circ}(E-P)(s)/Q_{I_i}(s).
+$$
+Split at the minimizer and add $(z_i-z_{i-1})Q_{I_i}$ to $P$.
+Continue in both children up to any fixed depth. Along a chain we reveal
+only the splits leading to the node in question. The other branches
+remain unrevealed. The minimum law (13) justifies the construction at
+each step. It applies with $\phi(s)=s(1-s)/2$ by the same proof.
+
+These are the contacts made as the curvature $z$ increases in the lower
+hull of $E-zQ_{I_1}$. The first contact occurs when the original
+horizontal chord first touches the interior. A supporting line there
+remains supporting after adding any positive multiple of $-Q_{I_1}$,
+by adding the tangent to that convex function. Subtract the new chord
+on either side. The same argument then works inside the child since
+subtracting the endpoint chord of $Q_{I_1}$ gives $Q_{I_i}$ on $I_i$.
+This uses the residual for choosing contacts. We charge the **full**
+height $E+G_t E$ in the cost.
+
+### The contribution of a chain
+
+After $j$ splits write $D_0,\ldots,D_j$ for the remaining lengths from
+left to right, including the two children of the last split, of lengths
+$a,b$. Each chain has a specified choice of child at each of the first
+$j-1$ splits. On every remaining piece $P$ interpolates the two endpoint
+heights with constant negative second derivative $Z$, the curvature at
+which the piece was born. Put $E=P+F$ and use independent ordinary
+excursions of these lengths for $F$. Define
+$$
+ \begin{split}
+ M(s,v)&=(2+\min(s,v))(2+t-\max(s,v))/(4+t),\\
+ W&=\tfrac12\int (P')^2+\int ZF+\int E^2+\tfrac12\langle E,M E\rangle .
+ \end{split}
+$$
+The density from (1), including division of the saving by $ht$, becomes
+$$
+ \frac{e^t}{\pi h\sqrt{1+t/4}}\,
+ \frac{\prod_{i=2}^j d_i}{(2\sqrt{2\pi})^j\prod_{k=0}^j\sqrt{D_k}}\,
+ e^{-W}\,dD_0\cdots dD_j\,dz_1\cdots dz_j . \tag{27}
+$$
+Here $t=\sum D_k$ and $0<z_1<\cdots<z_j$. The excursion product measure
+is implicit. Indeed a split in length $d$ with left fraction $u$ adds
+$d^{3/2}\,du\,dz/(2\sqrt{2\pi u(1-u)})$ by scaling (13).
+Replacing $d,u$ by the two child lengths cancels the first $t^{-3/2}$
+and leaves the displayed factors thereafter. Under the translations the
+linear tilt $-\int ZF$ updates from the old curvature to the new one.
+The cross term in the energy is the old curvature times the integral of
+the added parabola, by parts on the interval. Thus the energy also equals
+$\sum_i(z_i^2-z_{i-1}^2)d_i^3/24$. The last two terms of $W$ are (1)
+in duration-$t$ coordinates.
+
+On $I_j$ write $T$ for the triangular probability density, zero at the
+ends with mode at the split. The signed saving is
+$$
+ \frac{ab d_j}{4}\left[h^3-\left(z_j+\int T E\right)^2\right].
+$$
+Indeed $E$ rises above its local chord by $z_j ab/2$ at the split and
+the contribution of $G_t E$ above its chord is $(ab/2)\int T E$.
+The two-chord identity gives the claim.
+
+For $B_j$ take the second moment of $z_j+\int T(P+F)$ under independent
+harmonic excursions of frequency $\sqrt2$ in duration coordinates.
+This bounds the conditional second moment under the normalized weight
+$e^{-W}$. After retaining $\exp(-\int F^2)$ the remaining tilt decreases
+with $F$, since $P,Z,M$ are nonnegative. Apply the association argument
+of section 3d. Compute each ancestor's $B_i$ at its own stage, before
+revealing the later splits. Credit
+$$
+ \mathbf1_{\{B_i\le h^3,\ i<j\}}\frac{ab d_j}{4}[h^3-B_j]_+ . \tag{28}
+$$
+This can be integrated against (27) and summed over chains and depths.
+Indeed the rule that stops a branch at the first failed test has expected
+signed saving at least this sum by conditioning at each split. We can
+always compare its final cost with the original chord and keep the
+cheaper. The argument for complete gaps in (12) now applies. In particular
+no independence of realized savings on opposite sides is required.
+
+For the mass in (27) choose arbitrary unit frequencies $x_k$ on the
+remaining pieces. With expectation under these independent harmonic
+excursions, Jensen as in (15) permits replacing the integral of $e^{-W}$ by
+$$
+ \exp\left(-\mathbb E_* W+
+ \sum_k[\log N_{x_k}+x_k^2 T_{x_k}/2]\right).
+$$
+Only one- and two-point moments enter. At $h=7/4$ it suffices to bound
+the sum of the integrals below by $0.076015$ to obtain $C<0.24$.
+
 ## 4. How to approximate the continuum without a guessed error exponent
 
 Consider finitely many optional sites (time, height), with fixed endpoints
