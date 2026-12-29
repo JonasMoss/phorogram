@@ -3657,6 +3657,16 @@ cannot push its bound above $0.6781$. The [ordered-cut bound](#ordered-cuts-and-
 rules out spare length of at most $4.6\%$. It remains to control the loss
 at more widely spaced cuts.
 
+Prioritise the original loss. The [noise excess changes sign with
+the span](knot-stein.md#noise-on-three-minimum-widths-with-moving-endpoints),
+so a sign argument must use how the fit chooses its outer cuts.
+The [local pooling inequality](knot-stein.md#a-local-test-using-the-lowest-selected-cut)
+can use the same four cuts as the triple comparisons. In the
+[comparison with free endpoints](knot-noise.md#trying-the-pooled-loss-against-unknown-endpoints)
+(**Simulation**) full pooling loses ground on all four grids.
+Start with the [integration task](knot-noise.md#what-remains-to-certify)
+before adding a second loss to the calculation.
+
 The [radius-six calculation](knot-noise.md#resuming-the-radius-six-calculation)
 has a [map of the local checks](knot-noise.md#proof-dependencies) and
 [a list of open tasks](knot-noise.md#what-remains-to-certify). It

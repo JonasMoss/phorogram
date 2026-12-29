@@ -91,13 +91,13 @@ Costs calculate(const vector<double> &w, int m) {
 }
 
 int main() {
-    std::puts("steps,paths,seed,0,se,quarter,se,half,se,three_quarters,se,1,se");
+    std::puts("steps,paths,seed,0,se,quarter,se,half,se,three_quarters,se,1,se,quarter_minus_zero,se,one_minus_zero,se");
     for (Batch b : std::array<Batch, 4>{{{8, 1024, 19001, 32},
                                          {16, 1024, 19002, 12},
                                          {32, 384, 19003, 8},
                                          {64, 192, 19004, 8}}}) {
         Random rng{uint32_t(b.seed)};
-        std::array<Moment, 5> stats{};
+        std::array<Moment, 7> stats{};
         for (int i = 0; i < b.n; i++) {
             auto path = rng.path(b.m, b.radius);
             auto val = calculate(path, b.m);
@@ -109,6 +109,8 @@ int main() {
             }
             for (int z = 0; z <= 4; z++)
                 stats[z].add(val[z]);
+            stats[5].add(val[1] - val[0]);
+            stats[6].add(val[4] - val[0]);
         }
         std::printf("%d,%d,%d", b.m, b.n, b.seed);
         for (auto &x : stats)

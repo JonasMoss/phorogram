@@ -4877,7 +4877,10 @@ middle bin without keeping an extra cut.
 **Diagnostic (Simulation).** At $d=1.9$ the original loss gave
 the largest sample mean of the five weights on the first three of the
 [existing grid samples](#testing-three-consecutive-bins-against-two-on-the-lattice).
-On the finest grid the quarter weight led by 0.001562.
+On the finest grid the quarter weight led by 0.001562,
+less than half the standard error of the paired difference
+(0.003597). The replay also prints paired differences from
+the original loss at the quarter and full weights.
 The mean at $z=1$ trailed $z=0$ but exceeded $r_*$ on all four. These
 samples give no continuum error bound or confidence claim.
 No human has read this.
@@ -11122,6 +11125,32 @@ error bound for these fixed grids. Neither observation certifies
 a continuum probability.
 
 #### What remains to certify
+
+**First experiment.** At $d=1.9$ and zero price, integrate the
+unrounded central loss $C_d$ of the cheapest list passing both
+triple tests. The [fixed refinement](#refine-only-the-affordable-continuations)
+and [paired pooling comparison](#trying-the-pooled-loss-against-unknown-endpoints)
+give the motivation (**Simulation**). The 32 levels below remain
+useful for diagnosing lost credit. A direct risk bound can also
+use the loss between levels and above the last one.
+
+Try grouping histories in the [extremum quadrature](#integrating-rounded-extrema).
+At each time cell keep the current quadrature node and a table of
+the last three cut cells of each feasible continuation, including
+the height bounds and any pending score constraints. Round each
+accumulated cost down. Before combining masses, prove that identical
+tables give the same lower bound for every extension. Check this
+against exhaustive evaluation on a small grid, then record the
+number of distinct tables, the mass retained and the loss from
+rounding. The [cylinder bound](#certificates-that-leave-one-phase-unobserved)
+explains why enumerating individual histories is expensive. It
+leaves open how many different tables are needed.
+
+Compare the [charged bound](#charging-a-pair-or-triple-for-surviving-a-comparison)
+with the [upper test](#certifying-an-upper-bound-on-the-same-box)
+on common paths before increasing the mesh. If even the upper
+estimate is too low, investigate which outer cuts allow cheap lists.
+An estimate on sampled paths alone cannot rule out the test.
 
 **Next calculation.** The [combined sum](#other-disjoint-paths-and-the-combined-sum)
 is below one. Of the amount credited there, less than $0.0069$
