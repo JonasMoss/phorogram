@@ -12,6 +12,8 @@
 
 **Computer-assisted.** The [two-line obstruction](cart-walls.md#why-pointwise-prices-alone-cannot-reach-three) rules out verifying a particular recursion separately at almost every winning location under arbitrary earlier upper restrictions. This still allows averaging over locations or keeping stronger information about the actual history.
 
+**Paper.** [The change of the parent height density](cart-walls.md#how-much-can-the-child-law-change-at-a-given-parent-height) bounds the cost of forgetting earlier tests on both full child trees. In particular a constant density ratio over a band leaves those conditional child laws unchanged. This gives an integral constraint for pricing consecutive searches. Its contribution to the long-root constant remains to be established.
+
 ## What the bounds say
 
 In the Brownian model the best equal width is $h=\sqrt[3]6$. A fresh block has length $L=2h$ and costs **3** in expectation when bisected. The table gives total expected cost per block including the common root noise. Divide by $L$ for the risk constant. CART tests every fraction in $[1/4,3/4]$. Perfect pruning may use the truth and the whole path, but must keep the locations of retained cuts.

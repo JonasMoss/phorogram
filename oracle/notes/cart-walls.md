@@ -8,7 +8,7 @@ The [ordered-wall comparison](#winning-heights-between-ordered-walls) reduces un
 
 There is a [limit to pointwise methods](#why-pointwise-prices-alone-cannot-reach-three). Under arbitrary earlier upper tests, even keeping two endpoint lines and using the exact winning density at each location cannot certify 3 by the recursion specified there.
 
-The [surviving mass recursion](#carrying-the-surviving-mass-down-the-tree) links prices at successive nodes. Its [full-mass application](#a-full-mass-calculation) gives 3.271687 on a fresh matched block. An [exact deletion test](#exactly-when-an-endpoint-constraint-can-be-dropped) identifies cases where forgetting an old endpoint loses no mass.
+The [surviving mass recursion](#carrying-the-surviving-mass-down-the-tree) links prices at successive nodes. Its [full-mass application](#a-full-mass-calculation) gives 3.271687 on a fresh matched block. The [parent density ratio](#how-much-can-the-child-law-change-at-a-given-parent-height) also controls distortion of both full child costs even when absolute entrance masses are unknown. An [exact deletion test](#exactly-when-an-endpoint-constraint-can-be-dropped) identifies cases where forgetting an old endpoint loses no mass.
 
 ## 1. Keep two endpoint constraints and one other constraint
 
@@ -829,3 +829,136 @@ Take the $F$-weighted mean of atom prices in a band rounded down and capped by $
 The [reproduction command](../sim/cart/gate/README.md#averaging-winning-locations) checks $697^3<48\cdot192^3<698^3$ and the two residual prices in cell 697. For normalization multiply total costs by $3.6342\cdot192/(i+1)$ in cell $i$. On cells 460–1015, 480–960 and 495–990 the minima rounded down in millionths are 3006109, 3030264 and 3052646. For the integer comparison subtract the smaller of $k+((i+1)/192)^3/(12k^2)$ for $k=2,3$. The minimum on cells 576–1008 is 35240 millionths. These cells include the stated endpoints.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) proves the scalar submeasure step and division in (19) in `WallStep.retained_shortfall` and `WallStep.retained_slope`, and the atom and recentering steps of (20) in `WallStep.fresh_atom` and `WallStep.fresh_prefix`. The density, surplus and mass hypotheses, pin law and numerical results are outside Lean.
+
+## How much can the child law change at a given parent height?
+
+**Paper.** At a fixed signed winning location, if the ratio of the actual to the free parent height density is constant and positive on a height interval, both conditional child laws are unchanged in its interior. The size of the ratio itself does not enter. There is a quantitative version for the **whole** cost of perfect pruning. It uses ratios between heights and needs no positive lower bound on the absolute mass of an inherited history. No human has read this and there has been no independent AI review.
+
+### The comparison
+
+Use [the pin law](#the-measure-at-the-winning-cut) at a fixed interior location, away from the domain edges. Compare an arbitrary incoming upper history $U$ with no incoming tests. Both laws still impose the signed winner and its ceiling. Write
+$$
+        R(m)=f_U(x,m)/f_\varnothing(x,m),\qquad
+        D=R(m-\delta)/R(m)-1\qquad(\delta>0).
+$$
+Use any height-independent normalizations, with strict slack at the winning pin at $m$ and $R(m)>0$. By (2), $D\ge0$. For each arm $j$ write $D_j$ for the analogous relative increase of its own kernel ratio. Thus
+$$
+          (1+D_L)(1+D_R)=1+D,\qquad D_L+D_R\le D .
+$$
+For one child of fraction $p$ put $q=1-p$. Measure time $t$ in this child from its remote endpoint towards the signed winner. Write $\nu$ for its law with no earlier parent tests and $\mu$ for its actual law, both **at height $m$**. The reference $\nu$ retains the exact parent ceiling. These are laws of the centered child bridge, with the chord subtracted and divided by the square root of the child length.
+
+For any Borel event $E$ of the path on $[a,1]$, $0<a<1$, put
+$$
+  \lambda=\delta\sqrt{\frac{qa}{1-a}},\qquad
+  k(a,q,\delta)=\frac1{\exp(\sqrt{8/\pi}\,\lambda)-1}.
+$$
+Then
+$$
+            \mu(E)\le (1+D_j)\nu(E)+k(a,q,\delta)D_j .            \tag{21}
+$$
+In particular the total variation distance (supremum over events) is at most $(1+k)D_j$. If $D=0$, take $a\downarrow0$ to get equality in law on both entire children. In the adversary of (8) with free incoming state and just a cap on the height, the ratio is constant below the cap. One cannot impose a further nonredundant cap on a child while preserving that ratio.
+
+For the full residual cost $K$ on this child with bias $b$, let $v\le E_\nu K$ and set
+$$
+ \bar k(q,\delta)=\int_0^1 3u^2 k(u/4,q,\delta)\,du .
+$$
+We have
+$$
+            E_\mu K\ge v-D_j\{b-v+b\bar k(q,\delta)\}.           \tag{22}
+$$
+The loss in the **sum** over both children is bounded by $D$ times the larger brace. For $\delta=1$ we have $k(1/4,q,1)<1.72$ and $\bar k(q,1)<2.28$ throughout the middle half. For instance if $R(m-1)\le1.01 R(m)$, the sum of the two search-law distances is below 0.0272. For a balanced cut on the matched block the loss on the two full child means together is at most 0.0164, using $0\le v\le b=1/2$ on each side. These are conditional implications. No claim is made about the frequency of such ratios.
+
+### Lowering the parent pin
+
+First use a finite grid with common positive inward gaps as in (2). In a child's centered coordinates the incoming tests are upper bounds $B_m(t)$. When the height decreases by $\delta$, they rise by $\delta\sqrt q\,t$ wherever active. This follows from the change of chord, since the parent pin moves by $\delta\sqrt{pq\ell}$. In contrast the signed ceiling on the arm moves **down** or stays put. Its height coefficient is proportional to the concave radius minus the chord of the radius. Neither domain moves. All these comparisons use fixed gaps.
+
+Let $X$ be the centered bridge restricted only by this signed ceiling. Denote this reference law at height $m$ by $\nu_m$. Reveal its ordinates $Y$ on a grid inside $[a,c]$, including both ends, $a<c<1$. Write $g_m(y)$ for the chance of passing all incoming tests given $Y=y$. It is a decreasing function of the revealed coordinates. Indeed the two unexposed bridges depend only on the adjacent pins. Raising one of those pins raises the restricted ordinates in stochastic order by the same exponential tilt and association as in (2). The factor on revealed sites is an upper box. Extend by zero above the reference box. Write $r_m=E_{\nu_m}g_m$.
+
+Set $h(t)=\delta\sqrt q\,t$ on $[a,c]$. Then
+$$
+      r_{m-\delta}\ \ge\ E_{\nu_m}\big[g_m(Y-h)\big].           \tag{23}
+$$
+To see this, first compare at $y$ under the new ceiling and at $y-h$ under the old one. Extend $h$ by linear interpolation to zero at the two endpoints. It remains below or equal to $\delta\sqrt q\,t$. Subtract this extended function from the new path. On each exterior bridge this matches the old pins and leaves a tighter reference ceiling. The incoming tests are now at least as loose as the old ones. Thus $g_{m-\delta}(y)\ge g_m(y-h)$ on the new support. Finally $\nu_{m-\delta}$ is stochastically lower than $\nu_m$ by association. This proves (23).
+
+### Enlargement under the restricted bridge
+
+On the finite grid one can generate $\nu_m$ from independent standard normals so that each output $X(t)$ has Lipschitz constant at most $\sqrt{t(1-t)}$ in Euclidean norm. Here are details. For successive times $s<t$ the unconditioned transition is normal with center $\alpha X(s)$ and variance $\sigma^2$, where
+$$
+ \alpha=(1-t)/(1-s),\qquad \sigma^2=(t-s)(1-t)/(1-s).
+$$
+Under the ceiling weight this transition by the indicator at $t$ times the probability of passing later tests from its endpoint. This weight is log-concave in the endpoint, by integrating the log-concave density over later ordinates. Equivalently, convolving a log-concave weight with a Gaussian preserves log-concavity here. For a center $d$, the distribution of the ordinate increases with $d$ by the Gaussian likelihood ratio, and the distribution of the ordinate minus $d$ decreases by log-concavity of the weight. Thus the derivative of the log normalizer, the latter mean divided by $\sigma^2$, decreases. This proves the convolution claim by backward induction.
+
+Use the quantile of the weighted transition at $\Phi(u)$ for a new normal $u$. The same ordering makes this quantile 1-Lipschitz in $d$. It is $\sigma$-Lipschitz in $u$. Indeed at the quantile $z$ with density $l(z)$, a supporting line to the log weight gives a Gaussian majorant tangent in value there with the same variance. For some $v$ the two integrated bounds are
+$$
+  \Phi(u)/l(z)\le\sigma\Phi(v)/\phi(v),\qquad
+  \bar\Phi(u)/l(z)\le\sigma\bar\Phi(v)/\phi(v).
+$$
+Use the first when $v\le u$ and the second otherwise, by monotonicity of the two Mills ratios. This bounds the quantile derivative $\phi(u)/l(z)$. The quantiles are interior with continuous positive density. Iteration gives the claimed constants since $\alpha^2s(1-s)+\sigma^2=t(1-t)$.
+
+For a decreasing set $A$ of $Y$, the set $\{Y-h\in A\}$ in normal input space contains the open $\lambda$-neighborhood of $\{Y\in A\}$. Indeed $h(t)\ge\lambda\sqrt{t(1-t)}$ for every revealed site. Write $w=\Pr(Y\in A)$. The Gaussian probability of the neighborhood is at least
+$$
+        \frac{w}{w+(1-w)\exp(-\sqrt{8/\pi}\,\lambda)}.           \tag{24}
+$$
+For completeness, for independent standard normal vectors $Z,Z'$ and Lipschitz $f$, integrate along $Z\cos t+Z'\sin t$ for $0\le t\le\pi/2$. The velocity is independent standard normal at each time. Absolute continuity and almost everywhere differentiability give
+$$
+ E|f(Z)-f(Z')|\le\sqrt{\pi/2}\,E|\nabla f(Z)|.
+$$
+Take $f$ to be one through distance $s$ from the initial set, decreasing linearly to zero at $s+\epsilon$. For the distance distribution function $F$ this gives $2F(s)(1-F(s))\le\sqrt{\pi/2}\,F'(s)$ at almost every positive $s$ on taking $\epsilon\downarrow0$. Integrate the log odds, using that a monotone function increases by at least the integral of its derivative. Start at $F(0)\ge w$ and take the left limit at $\lambda$. This proves (24), including the trivial extreme cases.
+
+### Spending the increase of the ratio
+
+For each level of $g_m$, use $A=\{g_m>u\}$ and write $w'=\Pr_{\nu_m}(Y-h\in A)$. By (24), $w(1-w')\le k(w'-w)$. Consequently, for any event $E$ of $Y$ of probability $z$ under $\nu_m$,
+$$
+ \Pr_{\nu_m}(A\cap E)\le\min(w,z)\le w'z+k(w'-w).
+$$
+The worst $z$ in the second inequality is $w$. Integrate over $0<u<1$ and apply (23). The result is
+$$
+       r_m\Pr_{\rm actual}(E)\le r_{m-\delta}z+k(r_{m-\delta}-r_m).
+$$
+At fixed positive gaps take dense test grids containing all edges and the revealed sites, revealing all grid points in $[a,c]$. The probability inequality for bounded continuous functions in $[0,1]$ of finitely many revealed ordinates follows by integration over level sets. For these functions take the grid limit by continuity, then the contact limits as for (1). In the kernel ratios the common free transition density and winning entrance scale cancel. If there is an extra remote contact the same additional normalization occurs in both $r$ terms and cancels in their ratio. Cylinder measures on compact interior intervals converge by the collar construction. The inequality extends to Borel events of these ordinates by regularity, then to $[a,1]$ by increasing finite sets dense up to the pinned endpoint and the monotone class theorem. This proves (21).
+
+### Whole subtrees at the two pins
+
+Here is why no depth factor is necessary in (22). On the child in unit coordinates, two paths agreeing on $[a,1]$ give costs differing by at most $b(4a)^3$ when $0<a\le1/4$. In this assertion the left endpoint value at time zero is fixed. Compare prunings down the common tree, stopping comparison at the first nodes whose search reaches left of $a$. The endpoints already known are either zero or in $[a,1]$. Each stopped node lies in $[0,4a]$, since with left endpoint $t$ and length $s$ it satisfies $t+s/4<a$. Their total bias is bounded by the stated amount. Elsewhere the minimum recursion is 1-Lipschitz in the sum of child costs. One may first truncate at finite depth and then use [the uniform depth bound](cart-blocks.md#the-recursive-problem). A common deterministic tie rule suffices.
+
+Put $T=1+D_j$. Couple the probability $\mu$ with a submeasure of $T\nu$ of mass one. For **any finite** sequence $1/4=a_0>a_1>\cdots>a_n>0$ one coupling can be chosen with
+$$
+ \Pr(\text{disagreement on }[a_i,1])\le k(a_i,q,\delta)D_j
+ \quad\text{for every }i .
+$$
+Indeed (21) bounds the positive mass of the difference of the projected measures. First match the common part of the two projections on the finest observation, $[a_n,1]$, disintegrating the path laws over that projection. Subtract those matched marginals. At each successively coarser observation repeat on the residual measures. The earlier matches subtracted equal projected masses on both sides, so the remaining unmatched first mass is exactly the positive mass of the original projected difference. Finish by pairing any unmatched portion with available second mass. All projections take values in standard Borel spaces.
+
+Under this coupling the positive increase in **savings** $b-K$ is at most $b$. Above $b(4a_i)^3$ it requires disagreement on $[a_i,1]$. Also the second marginal contributes at most $T E_\nu(b-K)$ since savings are nonnegative. Integrate over thresholds between 0 and $b$ with arbitrarily fine partitions in $(4a)^3$, using the trivial probability bound one at zero. The upper sums converge since the clipped bounds are monotone. This yields
+$$
+             E_\mu(b-K)\le T(b-v)+bD_j\bar k,
+$$
+which is (22). Using the smaller measure on the **savings** side avoids a term of size $bD_j$ in addition to the losses already displayed.
+
+For the constants use $q\ge1/4$, $\pi<22/7$ and
+$$
+ (e^x-1)^{-1}\le 1/x-1/2+x/12\qquad(x>0).
+$$
+After multiplication by $12x(e^x-1)$ the series difference has coefficients $(n-3)(n-4)/n!$ for $n\ge3$ and vanishes through degree two. Evaluate the right side at $x=\sqrt{7/11}\sqrt{u/(4-u)}$, a lower bound on the exponent for $\delta=1$. For the reciprocal term use $\sqrt{4-u}\le2-u/4$ and for the last use $u/(4-u)\le1/3$. This gives
+$$
+  \bar k(q,1)\le\frac{153}{70}\sqrt{11/7}-\frac12+
+                \frac1{12}\sqrt{7/33}<2.28 .
+$$
+For the search take $u=1$ directly.
+
+### A shifted pin integral
+
+Here is a way to use (22) without estimating the ratios individually. Fix the location. Write $f(m)$ for the free density. On each arm choose a uniform lower price $l_j(m)$ and a lower price $v_j(m)\ge l_j(m)$ for the exact reference child. Choose measurable $0\le t_j\le1$ and put
+$$
+ h=\sum_j t_j(v_j-l_j),\qquad
+ B=\max_j t_j(b_j-v_j+b_j\bar k_j).
+$$
+Interpolate (22) with the uniform prices and use $D_L+D_R\le D$. The extra integrated credit above the uniform child sum, with the true pin density, is at least
+$$
+ \int f_U(x,m)\left[h(m)+B(m)-
+               B(m+\delta)\frac{f(m+\delta)}{f(m)}\right]\,dm .  \tag{25}
+$$
+Indeed the cost of the ratio increase is bounded by the integral of $B(m) f(m)(R(m-\delta)-R(m))$. Change variable in its first term. At excluded pins the unnormalized inequality remains valid since its right side is nonpositive there. One can use bounded inputs and weights supported on compact interior boxes where the free density is bounded away from zero, extending weights by zero. All inputs are chosen independently of the actual path once the pin is given. This is a lower bound after integration, so its bracket may be negative. It can be added to the pin payments **before** integrating the resulting surplus by (2) or (12). For a prefix ending at a height $c$, truncating the original weights above $c$ only removes negative shifted terms inside the prefix.
+
+For a computational test, take the two uniform line prices and the exact-arm lower estimates from (19). Use $t_j>0$ only in boxes where the shifted expense can be covered at the lower height. A free reference at the **parent** is essential in the proof of (23). One cannot insert the two-line parent density from (14) in (25) without a further comparison. The remaining problem is to obtain enough aggregate credit under the actual incoming laws.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) proves the level-set accounting in (21), the conversion of savings in (22), the two-arm sum and the scalar shift in (25) in `WallStep.enlarged_level`, `WallStep.enlarged_savings`, `WallStep.enlarged_pair` and `WallStep.enlarged_transfer`. The stochastic comparisons, enlargement, coupling and integration are paper arguments.

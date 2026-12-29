@@ -360,6 +360,10 @@ open OracleCount.Cart
 #print axioms WallStep.retained_slope
 #print axioms WallStep.fresh_atom
 #print axioms WallStep.fresh_prefix
+#print axioms WallStep.enlarged_level
+#print axioms WallStep.enlarged_savings
+#print axioms WallStep.enlarged_pair
+#print axioms WallStep.enlarged_transfer
 #print axioms WallStep.pointwise_limit
 #print axioms WallStep.pointwise_normalized
 #print axioms Wedge.partial_credit

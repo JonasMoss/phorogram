@@ -776,4 +776,39 @@ theorem fresh_prefix {P D N M y z S T d : ℝ}
     S+d+T ≤ (P+N)-y*(D+M) := by
   linarith
 
+/-- Level-set step in cart-walls.md (21). Here w and u are the old
+and enlarged masses, t is the probability of the test event. -/
+theorem enlarged_level {k w u t : ℝ} (hk : 0 < k) (hw : 0 ≤ w)
+    (hu : u ∈ Icc (0 : ℝ) 1) (h : w*(k+1)/(k+w) ≤ u) :
+    min w t ≤ u*t + k*(u-w) := by
+  have he := (div_le_iff₀ (by linarith : 0 < k+w)).mp h
+  rcases le_total w t with ht|ht
+  · rw [min_eq_left ht]
+    linarith [mul_le_mul_of_nonneg_left ht hu.1]
+  · rw [min_eq_right ht]
+    linarith [mul_le_mul_of_nonneg_right ht (sub_nonneg.mpr hu.2)]
+
+/-- Converting the comparison of projected savings to a cost
+comparison, as in cart-walls.md (22). -/
+theorem enlarged_savings {d k b v s z : ℝ} (hd : 0 ≤ d) (hv : v ≤ z)
+    (h : b-s ≤ (1+d)*(b-z)+b*d*k) :
+    v-d*(b-v+b*k) ≤ s := by
+  linarith [mul_le_mul_of_nonneg_left hv (show 0 ≤ 1+d by linarith)]
+
+/-- Sum of the two arm losses at one parent pin. The increase in
+the density ratio is shared by both arms. -/
+theorem enlarged_pair {x y a b B D : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (h : (1+x)*(1+y) = 1+D) (ha : a ≤ B) (hb : b ≤ B) (hp : 0 ≤ B) :
+    x*a+y*b ≤ D*B := by
+  have ht : x+y ≤ D := by linarith [mul_nonneg hx hy]
+  linarith [mul_le_mul_of_nonneg_left ha hx, mul_le_mul_of_nonneg_left hb hy,
+    mul_le_mul_of_nonneg_right ht hp]
+
+/-- Shift one mass charge to a lower height, after integration
+at fixed location as in cart-walls.md (25). -/
+theorem enlarged_transfer {f g r s h b : ℝ} (hf : f ≠ 0) :
+    g*s*h - b*g*(r-s) = g*s*(h+b) - f*r*(b*g/f) := by
+  field_simp
+  ring
+
 end OracleCount.Cart.WallStep
