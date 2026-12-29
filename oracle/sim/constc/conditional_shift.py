@@ -158,13 +158,21 @@ def brownian():
 
 
 def grid_norms(b, d, k, e, a, z, ell):
+    return polynomial_grid_norms(b, d, [k, k*b, -e], [0, a, z], ell)
+
+
+def differentiate(P, rate):
+    """Polynomial part of the derivative of P(x) exp(-rate*x)."""
+    return [(i+1)*v-rate*u for i, (u, v) in enumerate(zip(P, P[1:]+[0]))]
+
+
+def polynomial_grid_norms(b, d, H, K, ell):
     def pair(rate, P, other, Q):
         # Twice the integral over the positive half-line.
         return 2*sum(x*y*factorial(i+j)/(rate+other)**(i+j+1)
                      for i, x in enumerate(P) for j, y in enumerate(Q))
 
-    H, Hp = [k, k*b, -e], [0, -k*b*b-2*e, e*b]
-    K, Kp = [0, a, z], [a, 2*z-d*a, -z*d]
+    Hp, Kp = differentiate(H, b), differentiate(K, d)
     sigma = pair(b, Hp, b, Hp).sqrt()
 
     # First two moments of the derivative of the bounded function.

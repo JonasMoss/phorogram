@@ -9,7 +9,7 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
   give $0.172567<C<0.24499$. The [lower bound](../../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin)
   uses the constant slope on a bin and a [second derivative estimate](../../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts)
   for the chord height. Applying the latter to the [test for slope changes](../../notes/constant-c.md#using-the-second-derivative)
-  gives $c>1/32$. The upper construction uses contacts with an
+  gives $c>0.031551$. The upper construction uses contacts with an
   exponential smoother, a quartic split, then one more knot on each side.
   [AI reviews](../../reviews/histogram-constants.md) cover sections 3a through
   3h and Proposition 11. Sections 3i, 3j and the corollary to Proposition 11

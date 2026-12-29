@@ -3,11 +3,11 @@
 Run with python-flint 0.9.0. The shift parameters and polynomial coefficients
 are trial inputs. All interpolation, polynomial and expectation bounds use Arb.
 """
-from math import comb
+from math import comb, factorial
 
-from flint import arb
+from flint import arb, arb_poly
 
-from conditional_shift import grid_norms, shift_nodes
+from conditional_shift import differentiate, polynomial_grid_norms, shift_nodes
 from curvature import expectation, kernel, one
 
 
@@ -141,51 +141,73 @@ def brownian():
 
 
 def grid_correction():
-    b, d, k, e, a, z, ell = map(arb, (
-        "0.5429", "0.5522", "0.1955", "0.04921", "0.1898", "0.1073", "2.37"))
-    sigma, error, bound = grid_norms(b, d, k, e, a, z, ell)
-    c0 = k*b*b+2*e
-    # D''(x) = exp(-v) P(v), v=bx. Bound P, P', P'' times exp(-v).
-    p = c0+(c0+e)/one.exp()+4*e/arb(2).exp()
-    dp = c0+e+2*e/one.exp()
-    assert p < arb("0.26") and b*(p+dp) < 1 and b*b*(p+2*dp+2*e) < 2
+    b, ell, k = map(arb, ("0.85", "2.35684178", "0.1943746902"))
+    H = [k, k*b]+list(map(arb, (
+        "0.005850093458", "-0.05304583771", "0.03135338653", "-0.01058154989",
+        "0.001674981621", "-0.0001412371857", "4.344566984e-06"
+    )))
+    K = [0]+list(map(arb, (
+        "0.19047560313", "0.16083585742", "0.047745091157", "-0.0083222554229",
+        "0.0076234247447", "-0.0016455567432", "0.00023097661557", "-1.6592391992e-05",
+        "6.2039765133e-07", "-1.5248617574e-08"
+    )))
+    sigma, error, bound = polynomial_grid_norms(b, b, H, K, ell)
+
+    # Majorize both signs by a multiple of exp(bx) on the positive half-line.
+    exp_lower = arb_poly([b**j/factorial(j) for j in range(24)])
+    multiplier = arb_poly([1, arb("0.3")])**16
+
+    def certify(P, lower, upper, skip=0):
+        for diff, start in [(P-lower*exp_lower, 0), (upper*exp_lower-P, skip)]:
+            assert all(v > 0 for v in (multiplier*diff).coeffs()[start:])
+
+    # In k*exp_lower-H the constant and linear terms vanish by construction.
+    certify(arb_poly(H), arb("-0.06"), k, 2)
+    Hp = differentiate(H, b)
+    P = Hp
+    for cap in [arb("0.26"), 1, 2]:
+        P = differentiate(P, b)
+        certify(arb_poly(P), -cap, cap)
+    alpha = -Hp[1]/2
+    value, derivative = arb_poly(H), arb_poly(Hp)
 
     def data(x):
         h = (-b*x).exp()
-        D = k-(k*(1+b*x)-e*x*x)*h
-        return D, D, x*(c0-b*e*x)*h
+        D = k-h*value(x)
+        return D, D, -h*derivative(x)
 
-    limit = data(c0/(b*e))[0]
+    limit = k+arb("0.06")
     X = [
-        -156081, -104715, -53349, -164960, -112243, -69241, -33748, -2387, 24886, 50173, 72858,
-        93485, 98091, 98016, 97769, 97958, 97591, 96912, 93607, 91837, 87635, 84645, 81459,
-        76263, 71067, 21515, 21515, 21200, 21200, 21200, 21200, 21515, 20256, 21231, 20286,
-        19028, 19028, 18398, 18398, 17611, 16982, 16982, 15841, 15212, 15212, 14425, 13795
+        -156081, -104715, -53349, -165452, -112243, -69241, -33748, -2387, 24886, 50173, 72858,
+        93485, 102562, 103812, 103623, 101431, 101406, 99636, 96912, 94237, 88815, 86534, 79405,
+        74375, 69344, 21200, 21200, 21200, 21515, 21515, 20965, 19972, 19028, 19028, 18398,
+        17611, 17611, 16982, 15841, 15212, 14425, 14425, 13795, 12537, 12082, 11453, 10666
     ]
     J = [
-        1289, 2276, 3262, 1712, 2394, 2484, 3886, 3872, 5093, 4276, 4864, 6490, 49710, 101208,
-        144933, 184313, 215766, 241990, 262276, 279002, 296026, 302739, 306581, 313495, 320408,
-        434093, 429706, 422267, 414027, 405692, 400309, 390536, 381338, 373778, 367448, 360671,
-        352716, 345418, 338728, 333075, 327924, 318715, 314124, 308440, 301946, 297384, 291189
+        1262, 2264, 3267, 2386, 2444, 2564, 4145, 4090, 5406, 4575, 5099, 6984, 39959, 91769,
+        137860, 180287, 209542, 235490, 256983, 272283, 287120, 293013, 301134, 303394, 305653,
+        428689, 419284, 411534, 406246, 396279, 388455, 380515, 373614, 366830, 360153, 353311,
+        345549, 339681, 334594, 328805, 323524, 315774, 310808, 306279, 299620, 295108, 290581
     ]
     poly = list(map(arb, (
-        "9.999999999628362e-07", "7.757606370895065e-06", "0.3059340165331542",
-        "-0.4029792546199942", "0.4039964872843653", "-0.31065539223980654",
-        "0.17872336036296455", "-0.07470528899053391", "0.02134018245826346",
-        "-0.0036925095269305097", "0.00028918459188986834"
+        "9.999999999519942e-07", "9.262099924327999e-05", "0.22521039641856247",
+        "0.21831878995317644", "-1.5526992777944821", "3.3156135773866726",
+        "-4.251523755838184", "3.651736342858964", "-2.159114653030727", "0.8691034697173321",
+        "-0.22558664633506043", "0.032044692904767746", "-0.0007246681557295932",
+        "-0.000439846975656847", "4.502561761335149e-05"
     )))
     first, nodes = shift_nodes(sigma, one, lambda x: data(x)[:2], (limit, limit),
-                               (arb("0.30"), arb("0.30")), c0/2, arb("0.004"),
+                               (arb("0.30"), arb("0.30")), alpha, arb("0.004"),
                                X, J, (6, 27))
-    cost = first+charge(nodes, data, limit, c0/2, None, poly)
+    cost = first+charge(nodes, data, limit, alpha, None, poly)
     upper = arb("0.24499")
     beta = (k-(cost+upper/3)/2-(2*upper*error/3).sqrt())/bound
     print("Grid charge, squared error and uniform bound", cost, error, bound)
     print("kinkLim lower bound", beta.lower())
     print("Grid correction lower bound", (arb("1.16518")*beta).lower())
-    assert cost < arb("0.15614621") and error < arb("0.00682164")
-    assert 0 < bound < arb("1.611251") and beta > arb("0.0268215")
-    assert arb("1.16518")*beta > one/32
+    assert cost < arb("0.15374695") and 0 < error < arb("0.00684450")
+    assert 0 < bound < arb("1.596611") and beta > arb("0.027079")
+    assert arb("1.16518")*beta > arb("0.031551")
 
 
 if __name__ == "__main__":

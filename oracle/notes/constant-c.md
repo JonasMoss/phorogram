@@ -15,7 +15,7 @@ Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,
 | B | $ds_0$ consists of atoms at isolated knots, and neighbouring isolated knots have kinks of the same sign | **Paper**, section 2, same basis |
 | B | $\beta(r)-\beta$ is of order $r^{-1/5}$ | **Conjecture**. The simulation is compatible with this rate if the model includes a second term |
 | C | $0.01005<c\le2\gamma<1.1652$ | **Paper**, section 4, Proposition 9 and the upper bound of Theorem 4. Does not use the ground state |
-| C | $c>1/32$ | **Computer-assisted**, [corollary to Proposition 11](#using-the-second-derivative) with sections 3e and 3i of the Brownian note |
+| C | $c>0.031551$ | **Computer-assisted**, [corollary to Proposition 11](#using-the-second-derivative) with sections 3e and 3i of the Brownian note |
 | C | $c<2\gamma$ | **Paper**, with the uniqueness of the ground state |
 | C | $\beta$ is the derivative at $0$ of the optimal cost with a price on kinks | **Paper**, section 5, with the uniqueness |
 | C | the excess $cr^{-1/2}$ is half bias and half noise, in the mean over $r$ | **Paper**, section 5 |
@@ -342,31 +342,47 @@ $c=2\gamma\beta_*$ with $\gamma>.58259$ prove the claims. $\square$
 
 **Corollary to Proposition 11 (Computer-assisted).** We have
 $$
- \beta_*>0.0268215,\qquad c>1/32.
+ \beta_*>0.027079,\qquad c>0.031551.
 $$
 No independent referee has checked this corollary. No human has read this.
 
-Use Proposition 11 with
-$(b,d,k,\epsilon,a,z,l)=(.5429,.5522,.1955,.04921,.1898,.1073,2.37)$.
+Use the proof of Proposition 11 with the same parity conventions and
+$l=2.35684178$. On the positive half-line take
+$$
+ H(x)=P(x)e^{-bx},\qquad K(x)=Q(x)e^{-bx},\qquad b=.85.
+$$
+The [certificate](../sim/constc/second_order.py) gives the coefficients
+of $P,Q$ in increasing order in the lists `H` and `K`. Their degrees are
+eight and ten. We have $P(0)=k=.1943746902$, $P'(0)=bk$ and $Q(0)=0$.
+Thus the extensions are continuously differentiable at zero.
+For the norms and inner product integrate products using
+$\int_0^\infty x^j e^{-2bx}\,dx=j!/(2b)^{j+1}$.
+
 For $M_0$ apply [section 3i](brownian-constant.md#3i-a-second-derivative-from-moving-contacts)
 with $\eta=1$, $D=L=k-H$ and the same $J$ floor as in Proposition 11.
-Use the second derivative on $3/4\le r<27/8$ and a polynomial of
-degree ten. Use $D(x_*)$ as the uniform bound in both tail checks.
-The second derivative estimate applies even where $D'$ is negative
-because (21) squares the change in the chord average of $D$.
+Below $r=1/2$ take $J=-rH''(0)/2$. Use the second derivative rule on
+$3/4\le r<27/8$ and a polynomial of degree fourteen. The rule applies
+even where $D'$ is negative because (21) squares the change in the
+chord average of $D$.
 
-For the interpolation bounds write $D''(x)=e^{-v}P(v)$ with $v=bx$
-and $P(v)=A_0-(A_0+\epsilon)v+\epsilon v^2$ as above.
-Bound $e^{-v}|P|,e^{-v}|P'|,e^{-v}|P''|$ term by term by
-$L_0=A_0+(A_0+\epsilon)/e+4\epsilon/e^2$,
-$L_1=A_0+\epsilon+2\epsilon/e$ and $L_2=2\epsilon$,
-where $e$ is the base of natural logarithms. Then $L_0<.26$,
-$b(L_0+L_1)<1$ and $b^2(L_0+2L_1+L_2)<2$ as required.
+Here is a check of all the shape bounds on $x\ge0$. Define
+$P_0=P$, $P_{j+1}=P_j'-bP_j$, so $H^{(j)}=P_j e^{-bx}$ on this side.
+We need $-.06\le H\le k$ and $|H^{(j)}|\le .26,1,2$ for
+$j=2,3,4$ respectively. For each required inequality
+$\pm H^{(j)}\le A$ the certificate checks nonnegative power
+coefficients of
+$$
+ (1+.3x)^{16}\left(A\sum_{i=0}^{23}\frac{(bx)^i}{i!}\mp P_j(x)\right).
+$$
+For $H\le k$ the first two coefficients vanish by construction.
+The truncated exponential is a lower bound and the multiplier is
+positive. In particular $0\le D\le k+.06<64\cdot.004$, as needed
+for both tails.
 
-The [certificate](../sim/constc/second_order.py) gives
-$M_0<.15614621$, $E<.00682164$ and $\Lambda<1.611251$.
-Insert these in Proposition 11 with $C<.24499$ and use
-$2\gamma>1.16518$. This argument also avoids ground state uniqueness.
+The certificate gives $M_0<.15374695$, $E<.00684450$ and
+$\Lambda<1.596611$. Insert these in Proposition 11 with $C<.24499$
+and use $2\gamma>1.16518$. This argument also avoids ground state
+uniqueness.
 
 ## 5. Exact identities
 
