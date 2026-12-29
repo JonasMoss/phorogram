@@ -4346,6 +4346,36 @@ plus twice the pair count and two endpoints per block.
 Build with <code>lake build HistogramAIC.LikelihoodRunCount</code>.
 No human has read this proof.
 
+**Lean.** [<code>Short.Activation.uniform</code>](../lean/HistogramAIC/LikelihoodActivation.lean)
+and [<code>Short.Activation.rate</code>](../lean/HistogramAIC/LikelihoodActivation.lean)
+combine the preceding tests. Keep the mesh hypotheses of
+<code>Run.uniform</code> and take natural
+$C\ge221200$, $D\ge C+29$, $E\ge C+5D+21$ and
+$P\ge C+2E+8D+25$ (here $P$ is the switch exponent).
+There is a fixed $m>0$ such that eventually, outside a measurable
+set of iid probability at most $693766/L^4$, on <code>Pair.Ready</code>
+at most $(50+40m)d/L$ short bins lack the following certificate.
+The bin has expected count at most $L^D$, deviance at least
+$x-C\log L$ and observed endpoints satisfying <code>Rule.Initial</code>
+in a cell of its own block.
+
+The bound holds simultaneously at all trimmed prices for the
+scheduled equal blocks and capped paths of either kind below.
+
+* [<code>Short.Activation.Ready.priced</code>](../lean/HistogramAIC/LikelihoodActivation.lean)
+  uses the menu winners at that price.
+* [<code>Short.Activation.Ready.fitted</code>](../lean/HistogramAIC/LikelihoodActivation.lean)
+  uses paths within $d/L$ of the priced block optimum with at most
+  $12j$ damaged triples relative to a valid fitted histogram, where
+  $j$ counts block joins.
+
+Count excluded pairs by their right endpoints, so the charge
+telescopes across the blocks even for data-dependent paths.
+The bound covers the initial motion certificate. Controlling
+derivatives on bins without a certificate is a separate step.
+Build with <code>lake build HistogramAIC.LikelihoodActivation</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along

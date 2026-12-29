@@ -84,6 +84,7 @@ public import HistogramAIC.LikelihoodSharpGrid
 public import HistogramAIC.LikelihoodAdjacent
 public import HistogramAIC.LikelihoodRunMerge
 public import HistogramAIC.LikelihoodRunCount
+public import HistogramAIC.LikelihoodActivation
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable

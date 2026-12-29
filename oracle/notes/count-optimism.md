@@ -3310,9 +3310,13 @@ minimax claim over all of $\ell^2$.
   bounds adjacent short pairs uniformly across near-optimal paths
   on the trimmed mesh under <code>Pair.Ready</code> (**Lean**).
   [<code>Short.Run.reduce</code>](../lean/HistogramAIC/LikelihoodRunCount.lean)
-  handles individual bin charges and block ends (**Lean**). Next
-  combine these bounds with the isolated and tiny-bin tests to
-  count shorts where the motion need not activate.
+  handles individual bin charges and block ends (**Lean**).
+  [<code>Short.Activation.uniform</code>](../lean/HistogramAIC/LikelihoodActivation.lean)
+  and [<code>Short.Activation.rate</code>](../lean/HistogramAIC/LikelihoodActivation.lean)
+  bound uncertified short bins by $O(d/L)$ for price winners and
+  retained paths under the stated scan, damage and score bounds
+  (**Lean**). Next sharpen the short motion derivative estimate
+  on uncertified bins and bound its contribution on long bins.
   Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
