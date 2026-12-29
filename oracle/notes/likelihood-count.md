@@ -2357,6 +2357,23 @@ $d\ge(\sqrt f-\sqrt g)^2\ge(1/\sqrt2-1/2)^2$.
 Summing proves the alternative with
 $\delta_M=\rho A(1/\sqrt2-1/2)^2$.
 
+**Lean.** The [fixed-count exchange](../lean/HistogramAIC/LikelihoodPath.lean)
+uses the following deterministic form. Give each possible bin a
+weight in $[0,1]$ such that two neighbours of weight below one
+can be pooled at score cost at most $B\ge0$. If twice the total
+weight of a $k$-bin likelihood maximiser is below $k-8$, replacing
+one bin by one to three valid pieces gains at most $2B$ in
+maximised Poisson score. See <code>Trade.no_gain</code> in the
+search namespace. Split first. Each new piece adds at most one
+to the weight. In a path of length $j$ and weight $d$ with
+$j>2d+1$, some consecutive pair has both weights below one.
+Indeed, scan disjoint pairs and skip any pair costing at least
+one in weight. Each merger adds at most one to the weight, so
+the inequality still holds when a second merger is needed.
+The resulting path gives valid observation cuts at the original
+count. Its score is log likelihood minus $n$, so a larger gain
+would contradict maximality.
+
 **Lean.** The [price bounds and local inequalities](../lean/HistogramAIC/LikelihoodReduced.lean)
 are <code>reduced_bounds</code>, <code>pooling_cost</code>,
 <code>endpoint_residual</code> and <code>gap_gain</code> in the
@@ -2382,7 +2399,7 @@ hypothesis <code>Blocks.Exchange</code> is deterministic. For each
 $M$ choose $A$ before seeing $\rho$, then prove the loss alternative
 at the hindsight winner on every sufficiently large sample of
 distinct interior points satisfying <code>Many</code>. This needs
-the fixed-count cut exchange and the sum of the gap losses.
+the pooling weights, the isolated-gap split and the sum of the gap losses.
 Build with <code>lake build HistogramAIC.LikelihoodBlocks</code>.
 
 #### A ratio guarantee with reference samples
