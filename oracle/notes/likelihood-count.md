@@ -5027,9 +5027,29 @@ This includes the last group through the denominator term.
 also covers varying activation. It uses the deterministic bounds
 $8$ for the bridge increment and $4S^2n/d$ for the change of
 activation per unit displacement. Both estimates compare ordered
-node arrays with the same rank plan. The connection to the raw
-sample and the averaging over exceptional draws remain to prove.
-Build with <code>lake build HistogramAIC.LikelihoodSpacingShift</code>.
+node arrays with the same rank plan. Build with <code>lake build HistogramAIC.LikelihoodSpacingShift</code>.
+No human has read this proof.
+
+**Lean.** [<code>Choices.Spacing.label_ae</code>](../lean/HistogramAIC/LikelihoodSpacingLabels.lean)
+identifies the decoded ranks with distinct raw labels on a
+neighbourhood of almost every draw when the decoded count $N<n$.
+The labels exhaust the observations in the block. Shifting a suffix
+of those labels therefore implements exactly the spacing perturbation.
+[<code>Choices.Spacing.Moves.active</code>](../lean/HistogramAIC/LikelihoodSpacingLabels.lean)
+keeps activation equal to one for $|t|\le 1/n$ under the witness
+condition, since spacings of width at least $4/n$ stay at least $3/n$.
+
+**Lean.** [<code>Choices.Spacing.scheduled_energy</code>](../lean/HistogramAIC/LikelihoodSpacingLabels.lean)
+gives two almost sure bounds at every draw size for the actual broad
+velocity when the count cutoff is below $n$. The bound
+<code>ordinaryCost</code> uses the initial bridge and witness conditions.
+The bound <code>roughCost</code> treats all ranks as a single group,
+uses the unrestricted shift estimate, and needs neither condition.
+If the count exceeds the cutoff or there are too few spacings,
+the field vanishes and so does its energy almost surely. This
+includes decoder overflow. The remaining steps are to average
+the bounds over Poisson draws and compare rates.
+Build with <code>lake build HistogramAIC.LikelihoodSpacingLabels</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)

@@ -114,6 +114,7 @@ public import HistogramAIC.LikelihoodSparseRate
 public import HistogramAIC.LikelihoodShortDerivative
 public import HistogramAIC.LikelihoodSpacingTrace
 public import HistogramAIC.LikelihoodSpacingShift
+public import HistogramAIC.LikelihoodSpacingLabels
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable

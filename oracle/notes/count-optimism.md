@@ -3384,7 +3384,9 @@ minimax claim over all of $\ell^2$.
   [<code>Choices.Spacing.Moves.ordinary</code>](../lean/HistogramAIC/LikelihoodSpacingShift.lean)
   and [<code>Moves.rough</code>](../lean/HistogramAIC/LikelihoodSpacingShift.lean)
   control broad velocity differences under one spacing shift (**Lean**).
-  Next connect shifts to raw labels and bound exceptional draws.
+  [<code>Choices.Spacing.scheduled_energy</code>](../lean/HistogramAIC/LikelihoodSpacingLabels.lean)
+  bounds the actual broad energy on ordinary and exceptional draws
+  (**Lean**). Next average these estimates and compare rates.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
