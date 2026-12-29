@@ -99,7 +99,7 @@ def fresh_blocks(prices):
     """Full-mass prices in millionths. Keep the root noise separate."""
     n=r.N
     assert n==192 and SCALE==10**6 and 36342**3 < 48*10000**3
-    for i in range(288,1017):
+    for i in range(288,1044):
         direct,selected=prices[i]
         assert 0<=direct<=selected<=((i+1)**3*SCALE)//(12*n**3)+1
     assert 697**3 < 48*n**3 < 698**3
@@ -109,7 +109,8 @@ def fresh_blocks(prices):
     def normalized(a,b):
         return min(((prices[i][1]+SCALE)*36342*n//(10000*(i+1)),i)
                    for i in range(a,b+1))
-    for a,b,bound in [(460,1015,3006109),(480,960,3030264),(495,990,3052646)]:
+    for a,b,bound in [(458,1043,3001654),(460,1035,3006109),
+                      (480,960,3030264),(495,990,3052646)]:
         answer=normalized(a,b)
         print("fresh normalized",a,b,answer,flush=True)
         assert answer[0]>=bound
@@ -120,9 +121,10 @@ def fresh_blocks(prices):
             return (prices[i][1]-(k-1)*SCALE
                     + (-(i+1)**3*SCALE)//(12*n**3*k*k))
         return max(margin(2),margin(3)),i
-    result=min(gap(i) for i in range(3*n,21*n//4+1))
-    print("fresh excess over two or three equal bins",result,flush=True)
-    assert result[0]>=35618
+    for a,b,bound in [(576,1008,48504),(558,1043,3504)]:
+        result=min(gap(i) for i in range(a,b+1))
+        print("fresh excess over two or three equal bins",a,b,result,flush=True)
+        assert result[0]>=bound
 
 
 def line_caps(caps):
@@ -216,8 +218,8 @@ def locations(program,full,large,*,pressure=False):
     near=r.mid.stats(restored,1,24*r.N)
     print("large root",far,flush=True)
     print("below length 24 from cell 1",near,flush=True)
-    assert far[0]>=1627523 and near[0]>=1765029
-    assert 36342*min(far[0],near[0])>36300*1629406
+    assert far[0]>=1673999 and near[0]>=1819575
+    assert 36342*min(far[0],near[0])>36300*1675935
 
 
 def main(paired=None, *, tangents=False,pin=None,program=None,pressure=False):

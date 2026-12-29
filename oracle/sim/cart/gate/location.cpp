@@ -150,8 +150,8 @@ using Count=long long;
 struct Atom{ Count mass; int price; };
 
 // For lengths above four require the parabolic endpoint constraint
-// in cart-walls.md. The pressure comparison uses straight lines only.
-bool curved=true;
+// in cart-walls.md. In pressure mode retain the original slopes and tail prices.
+bool expanded=true;
 int bucket(double H){
     return lower_bound(slopes.begin(),slopes.end(),H+epsilon)-slopes.begin();
 }
@@ -160,7 +160,7 @@ double ceiling(Box p,Box z,Box A){
     double t=.5*r*(r>=0?A.h*Side::pow15(p.h):A.l*Side::pow15(p.l));
     // Also enclose the exact ratio Y(u)/u on eight subintervals.
     double old=t+max(.25*z.h,.25*z.h/sqrt(1-p.h));
-    double curvature=curved && A.h*Side::pow15(p.h)>=2-epsilon ? .5 : 0.;
+    double curvature=expanded && A.h*Side::pow15(p.h)>=2-epsilon ? .5 : 0.;
     double alt=-100;
     double a=sqrt(1-p.h),b=sqrt(1-p.l);
     for(int j=0;j<=8;j++){
@@ -179,7 +179,7 @@ int cut(Box p,Box z,Box A){
 }
 int remote(Box p,Box z,int h,Box A){
     if(h==NS)return NS;
-    double drop=curved && A.l>2+epsilon ? .125*A.l*sqrt(p.l)*(1-p.h) : 0.;
+    double drop=expanded && A.l>2+epsilon ? .125*A.l*sqrt(p.l)*(1-p.h) : 0.;
     return bucket(slopes[h]*sqrt(slopes[h]>=0?p.h:p.l)-
                   .5*z.l*sqrt(z.l>=0?1-p.h:1-p.l)-drop);
 }
@@ -353,8 +353,17 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
         for(int j=int(i*r.p.l);j<=min(i/2,int((i+1)*r.p.h));j++){
             int kids=tab[j][NS][NS]+min(tab[i-j][NS][NS],tab[i-j-1][NS][NS]);
             top=min(top,int(min(2.,r.g)*unit)+kids);
-            cap=min(cap,int(min(A.h<=3.05?4.:2.,r.g)*unit)+kids);
+            cap=min(cap,int(min(expanded || A.h<=3.05 ? 4. : 2.,r.g)*unit)+kids);
         }
+    }
+    if(expanded){
+        // At intermediate signal levels the entire left tail can be
+        // paid by the actual winning noise, with no child contribution.
+        if(A.h>3.05 && A.l<4.9){
+            double floor=min(.75*sq(A.l),sq(4-.134*A.h))-epsilon;
+            assert(cap<=floor*unit);
+        }
+        top=cap;
     }
     Root fresh(cap),direct(cap);
     auto &fee=credits[i];
@@ -534,7 +543,7 @@ int main(int argc,char **argv){
     if(argc==2 && !strcmp(argv[1],"--extend"))return extend();
     bool trace=argc==2 && !strcmp(argv[1],"--pressure");
     assert(argc==1 || trace);
-    curved=!trace;
+    expanded=!trace;
     constexpr int n=16,m=64,k=32,pan=8,first=24,last=192,div=12;
     History table(last*div);
     for(auto &v:table){

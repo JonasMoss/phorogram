@@ -493,7 +493,8 @@ prices and then also using selected child masses. The driver checks
 [the fresh-block comparisons](../../../notes/cart-walls.md#a-full-mass-calculation).
 At the matched block these columns are 2267632 and 2271687 in millionths.
 The minimum excess over the better of two and three equal bins on lengths
-3 through 5.25 is 35618 millionths.
+3 through 5.25 is 48504 millionths. From 2.91 through 5.43 the lower
+bound is 3504 millionths.
 
 The driver calls the same executable with `--extend` for the continuation
 with one endpoint line. It sends 24 pairs of truncated payment bounds for
@@ -503,10 +504,10 @@ rows give the cell and the unrestricted residual price for lengths from
 12 up to 36. Only this unrestricted price passes to the displacement
 recursion through length 96.
 
-The minima from lengths 3 and 24 are (1242653, 576) and (1584133, 4617).
+The minima from lengths 3 and 24 are (1242653, 576) and (1630613, 4615).
 With offset 0.325 from length 2 the minimum is (1573761, 384), and
-from length 24 it is (1627523, 9235). Restoring the unit of common noise
-below length 24 gives (1765029, 4173) starting in cell 1.
+from length 24 it is (1673999, 9239). Restoring the unit of common noise
+below length 24 gives (1819575, 4162) starting in cell 1.
 See the [mass calculation](../../../notes/cart-walls.md#averaging-the-two-line-prices)
 and [extension to arbitrary lengths](../../../notes/cart-propagation.md#8-one-long-root).
 
@@ -514,11 +515,12 @@ For a reproducibility check, these are the SHA-256 digests of the executable's
 two output tables, including the final newlines. These checks use the [partial endpoint
 comparison](../../../notes/cart-walls.md#applying-the-short-line-at-an-actual-cut)
 and the [curvature correction](../../../notes/cart-walls.md#carrying-curvature-to-a-smaller-interval)
-above length four. Pressure mode keeps straight lines throughout.
+above length four. Pressure mode keeps straight lines and the earlier
+tail prices throughout.
 
 ~~~text
-44e4ebe08c4ae7abe9d7bbec25cb311a2377975417d0f5de3f0b3b16fe4f64b5  locations
-d01ac0c88099a879abe00cefc54e8a8db10e0bf9de623e7f00756d9a575e9c6f  extension
+a917e1211d63a89011345ee78801bdc625f47710ab9f53890f3050aac64175fe  locations
+738172c18107472dfda0f245671a1a1ccb22ce9d2e81096b463bc445b23eef49  extension
 ~~~
 
 ### Two conditional height tests

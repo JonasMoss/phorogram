@@ -280,11 +280,11 @@ theorem restore_lines {R L cost s t : ℝ} (hr : 0 < R)
   linarith [mul_lt_mul_of_pos_right ht hr]
 
 /-- The two numerical inequalities of cart-propagation.md §8 are
-inputs. This proof also covers the scale conversion to 1.629406. -/
+inputs. This proof also covers the scale conversion to 1.675935. -/
 theorem restore_36 {R L cost : ℝ} (hr : 0 < R) (hl : 3.6342 ≤ L) (hc : 0 ≤ cost)
-    (hs : R < 24 → 1.627523*R ≤ 3.63*(cost+1))
-    (hb : 24 ≤ R → 1.627523*R ≤ 3.63*(cost+0.325)) :
-    1.629406*R < L*(cost+1) :=
+    (hs : R < 24 → 1.673999*R ≤ 3.63*(cost+1))
+    (hb : 24 ≤ R → 1.673999*R ≤ 3.63*(cost+0.325)) :
+    1.675935*R < L*(cost+1) :=
   restore_lines hr hl hc (by norm_num) hs hb
 
 end OracleCount.Cart.Layers

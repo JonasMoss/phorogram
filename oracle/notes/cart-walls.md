@@ -2,7 +2,7 @@
 
 *Paper argument, research proposals and mesh diagnostics. The uniform expectation bound is open.*
 
-The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 1.629406 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
+The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 1.675935 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
 
 The [ordered-wall comparison](#winning-heights-between-ordered-walls) reduces uncertainty about the height of a continuous signed winner to a sequence of scalar bounds at each winning location. It includes contact at the endpoints. The [box calculation](#a-single-reference-law-for-a-box-of-locations) uses the one-sided version. A lower comparison wall for reachable histories could prevent overly cheap truncations of the height distribution.
 
@@ -502,7 +502,16 @@ $$
 $$
 In the default calculation these are [slopes with a curvature correction](#carrying-curvature-to-a-smaller-interval) above length four. The same straight lines provide the reference integrals. Twelve consecutive length cells share arm and cumulative mass bounds, using the full enclosing interval for $A$. For the pin noise, payments and Gaussian factor in (14) use the finer cell. For the starting tail price the code uses the lower gain of the preceding fine cell within the group, or the group lower bound at its start. Take 64 equal boxes in $x$ in (14), both orientations, and steps of $1/32$ in $T$ between $T_0$ and 2. Take $T_0$ one step below the downward rounding of $-\min(4,1.289A_+)$.
 
-Both tails pay at least $\min(2,G)$ locally. On the right $z\ge2$ and there is no small switch. On the left either $m<-\tau$ or $T<-4$. In the latter case $z<-2.6$ since $A\le10.4$. A small switch pays at least $A^2/6$ when $A\ge4$. For $A<4$ the actual winning noise then has magnitude at least $\sqrt{3/4}A+4-A\ge4\sqrt{3/4}$. The reserve is at least $\min(G,12-7\cdot16/12)$. Start with the least tail payment plus unrestricted child prices over all feasible pairs. Thus every proposed price satisfies $w\le a$ in (15).
+For the starting price $C_*$ take the least sum of unrestricted child prices and $\min(4,g)$ over feasible pairs, with the lower gain $g$ used at the start. This gives $C_*\le a$ in (15) at every central pin. It works on **both** tails for every cell. The less direct case is the left tail at intermediate signal levels.
+
+* On the right $z\ge2$ and there is no small switch. On the left either $m<-\tau$ or $T<-4$. In the first case a negative switch pays the whole gain. In the second $z<-4+0.134A$ since $1-\sqrt{3/4}<0.134$. In particular $z<-2$ throughout the table as $A\le10.4$. If $A_-\ge4.9$ even a small switch pays at least $A^2/6>4$, by [the wedge bound](cart-wedge.md#1-a-payment-for-a-small-negative-switch). If $A_+\le3.05$ the left tail already forces $m<-\tau$ since $1.289\cdot3.05<4$.
+* When $A_+>3.05$ and $A_-<4.9$, check in every fine cell that
+  $$
+                C_*\le\min\{3A_-^2/4,(4-0.134 A_+)^2\}.
+  $$
+  This time pay the **entire** left-tail price for $T<-4$ directly. The actual pruning either stops, paying $4A^2/3$, or pays at least the squared noise at its winning cut. That squared noise is $z^2$ on agreement and at least $3A^2/4$ on a switch. No child contribution is required. The program subtracts $10^{-8}$ on the right before converting to millionths, covering the elementary rounding error.
+
+In the separate pressure calculation keep the weaker starting price using $\min(2,g)$. For $T<-4$ with $A<4$ the actual winning noise has magnitude at least $\sqrt{3/4}A+4-A\ge4\sqrt{3/4}$. The reserve is at least $\min(G,12-7\cdot16/12)$. With $A\ge4$ use $A^2/6$ on a small switch. This justifies the earlier local payment with both child contributions.
 
 For parent index $i$ and shorter fraction box $[p_-,p_+]$ use every shorter index $j$ from $\lfloor ip_-\rfloor$ through $\min(\lfloor i/2\rfloor,\lfloor(i+1)p_+\rfloor)$. The other index can be $i-j-1$ or $i-j$. Minimize the child sum over these choices. For each oriented arm use the upper slope bounds from [the old endpoint](cart-propagation.md#9-two-lines-in-the-82-range-calculation) and [the new endpoint](cart-ranges.md#1-a-signed-bound-on-either-child), using the latter directly for fractions at least $1/3$. For the shorter arm the [partial-line comparison](#applying-the-short-line-at-an-actual-cut) also handles boxes starting in $[4/13,1/3)$. Round up to available slopes, allowing either constraint to be weakened. The comparison is valid with all additional upper tests still present. This justifies induction using (1) at the signed winner.
 
@@ -778,18 +787,19 @@ Indeed the first term in the bracket defining $H$ increases with $t$. Its deriva
 $$
  \begin{aligned}
  L C(L)&\ge3.271687,\\
- L C(R)&>3.0061 &&(2.4\le R\le5.29),\\
+ L C(R)&>3.0016 &&(2.39\le R\le5.43),\\
+ L C(R)&>3.0061 &&(2.4\le R\le5.39),\\
  L C(R)&>3.0302 &&(2.5\le R\le5),\\
  L C(R)&>3.0526 &&(165/64\le R\le165/32).
  \end{aligned}
 $$
-Moreover on $3\le R\le5.25$ the **total** expected cost exceeds that of the better of two and three fixed equal bins by at least 0.035618. This comparison uses integer bin counts on the same interval. The other comparisons use the optimal equal-bin rate per length, which need not be attainable on a particular interval. The lower bounds include the common noise of mean one, just once. No human has read this and it has not had independent AI review.
+Moreover on $3\le R\le5.25$ the **total** expected cost exceeds that of the better of two and three fixed equal bins by at least 0.048504. On $2.91\le R\le5.43$ the excess is at least 0.003504. This comparison uses integer bin counts on the same interval. The other comparisons use the optimal equal-bin rate per length, which need not be attainable on a particular interval. The lower bounds include the common noise of mean one, just once. No human has read this and it has not had independent AI review.
 
 The improvement over [arbitrary histories](#averaging-the-two-line-prices) comes mainly from integrating the entire root law. At $L$ this alone gives 3.267632. The remaining 0.004055 comes from applying (R) to the actual selected children. A selected interval cannot in general use the full-mass price. This argument does not propagate the three-unit bound to all larger lengths.
 
 ### Charging for a missing part of a child law
 
-Use the same length cells, bands, geometric change of variables, rounding and [atoms](#using-the-cumulative-mass-at-both-edges) as for (15)–(17). Call the conditional floor before rounding $l$ as in (16), and use $e,B$ for the chosen rounded atom, including the improvement from $Q$ when used. In each length cell let $C_*$ be the least sum of unrestricted child prices and $\min(g,4)$ over all location boxes and feasible length pairs, using $g$ from the starting tail calculation. For fine cells with $A_+>3.05$ replace 4 by 2. The cost at either tail is at least $C_*$. Indeed for $A_+\le3.05$ the left tail has $m<-\tau$, since $1.289\cdot3.05<4$. On the right $z\ge2$ and there is no small switch. For the other cells use the earlier tail estimate. At every central pin $C_*\le a$ for the crossing price in (15). All child terms are unconditional given the signed pin, as in [the signed-tree inequality](cart-signed.md#1-follow-the-signed-winner-even-when-cart-disagrees).
+Use the same length cells, bands, geometric change of variables, rounding and [atoms](#using-the-cumulative-mass-at-both-edges) as for (15)–(17). Call the conditional floor before rounding $l$ as in (16), and use $e,B$ for the chosen rounded atom, including the improvement from $Q$ when used. Use the [same starting price](#length-height-and-location-cells) $C_*$, which covers both tails. In pressure mode only, use the weaker cap with 2 replacing 4 when $A_+>3.05$. At every central pin $C_*\le a$ for the crossing price in (15). All child terms are unconditional given the signed pin, as in [the signed-tree inequality](cart-signed.md#1-follow-the-signed-winner-even-when-cart-disagrees).
 
 For a child length cell from 1.5 onwards take a single finite line $H$ on the quarter adjoining the new contact. Use the child reference mass given by weighting its free bridge by $(H-Y(1))_+$ on the search, with no normalization to a probability. Write $f$ for its raw pin density. For $\lambda$ equal to $4,5,6,7,8$ eighths of the child's $C_*$ rounded down, form the upper sum
 $$
@@ -826,7 +836,7 @@ This follows by summing the band centers times $D_{i+1}-D_i$ and using $C_*$ on 
 
 Take the $F$-weighted mean of atom prices in a band rounded down and capped by $C_*$, using the cap for zero weight. Use the direct cumulative lower bound for a positive coefficient in (20) and the upper bound for a negative one. Convert probabilities to integer mass units with $2\sqrt{2\pi}\cdot32\cdot64\cdot10^9$, using the directed constants from (17) and rounding outwards. The factor 2 replaces 4 because only one orientation is summed. Convert the total signed surplus back with the upper divisor for positive sums and lower divisor for negative sums, rounding down. The previous integer size bounds apply. Take the better of this calculation with ordinary child prices and with (19).
 
-The [reproduction command](../sim/cart/gate/README.md#averaging-winning-locations) checks $697^3<48\cdot192^3<698^3$ and the two residual prices in cell 697. For normalization multiply total costs by $3.6342\cdot192/(i+1)$ in cell $i$. On cells 460–1015, 480–960 and 495–990 the minima rounded down in millionths are 3006109, 3030264 and 3052646. For the integer comparison subtract the smaller of $k+((i+1)/192)^3/(12k^2)$ for $k=2,3$. The minimum on cells 576–1008 is 35618 millionths. These cells include the stated endpoints.
+The [reproduction command](../sim/cart/gate/README.md#averaging-winning-locations) checks $697^3<48\cdot192^3<698^3$ and the two residual prices in cell 697. For normalization multiply total costs by $3.6342\cdot192/(i+1)$ in cell $i$. On cells 458–1043, 460–1035, 480–960 and 495–990 the minima rounded down in millionths are 3001654, 3006109, 3030264 and 3052646. For the integer comparison subtract the smaller of $k+((i+1)/192)^3/(12k^2)$ for $k=2,3$. The minimum on cells 576–1008 is 48504 millionths and on 558–1043 it is 3504 millionths. These cells include the stated endpoints.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) proves the scalar submeasure step and division in (19) in `WallStep.retained_shortfall` and `WallStep.retained_slope`, and the atom and recentering steps of (20) in `WallStep.fresh_atom` and `WallStep.fresh_prefix`. The density, surplus and mass hypotheses, pin law and numerical results are outside Lean.
 
@@ -1143,7 +1153,7 @@ Take the first entry in the minimum at zero. Convexity gives $E D(T)\ge D(H)$ an
 
 ### Applying the short line at an actual cut
 
-**Computer-assisted.** In [the first height test](#two-height-tests-on-the-brownian-density), changing just the new short-arm continuation by (29) raises the conditional bound from 2.954733 to **3.003097**. With the same inputs the test at the next millionth fails. This is still a conditional cost on one location box. Using (29) recursively in [the location table](#averaging-the-two-line-prices) with [curvature](#carrying-curvature-to-a-smaller-interval) gives 2.991159 for the whole length cell 1368, averaged over winning locations under arbitrary earlier tests. These computations await independent AI review. No human has read this.
+**Computer-assisted.** In [the first height test](#two-height-tests-on-the-brownian-density), changing just the new short-arm continuation by (29) raises the conditional bound from 2.954733 to **3.003097**. With the same inputs the test at the next millionth fails. This is still a conditional cost on one location box. Using (29) recursively in [the location table](#averaging-the-two-line-prices) with [curvature](#carrying-curvature-to-a-smaller-interval) and the [stronger starting price](#length-height-and-location-cells) gives 3.060006 for the whole length cell 1368, averaged over winning locations under arbitrary earlier tests. These computations await independent AI review. No human has read this.
 
 For a shorter fraction box with $4/13\le p_-<1/3$ the child inherits the line up to $r=4-1/p_-\ge3/4$. Indeed the parent search covers inward fractions through $1-1/(4p)$ of that child. Apply the [same slope upper bound](#length-height-and-location-cells) on this shorter domain, raising it to zero if negative. For the negative noise case of the older bound use
 $$
