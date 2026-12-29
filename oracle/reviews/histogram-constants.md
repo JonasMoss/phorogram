@@ -300,3 +300,44 @@ The quadratures are consistency checks. The interval bounds come from
 [bin_test.py](../sim/constc/bin_test.py). Both passed on rerun with
 python-flint 0.9.0, including all 761 intervals in the lag calculation.
 The [rational check](../sim/constc/bound.py) passed with the rounded inputs.
+
+## Self-audit of the two grid bounds
+
+The AI agent who wrote the [averaged test](../notes/constant-c.md#averaging-the-bounded-test)
+and [Proposition 12](../notes/constant-c.md#an-explicit-gap-below-the-upper-bound)
+made these checks. Independent review remains open. No human has read this.
+
+* **Averaged test.** A separate quadrature with 55 decimal digits
+  integrated the shifted kernels directly on the two rays and the
+  intervening interval. This gave $A\approx0.885182293599$,
+  $R_{HK}(t)\approx0.152654630102$ and $\rho\approx0.392411037062$.
+  As a check on the Hermite truncation, condition on $X=x$. Put
+  $m=\rho x$, $s=\sqrt{1-\rho^2}$, $u=(l-m)/s$ and $v=(-l-m)/s$.
+  The conditional mean of $g(Y)$ is
+  $$
+    l(1-\Phi(u)-\Phi(v))+m(\Phi(u)-\Phi(v))+s(\phi(v)-\phi(u)).
+  $$
+  Integrating against $2g(x)\phi(x)$ over $0\le x\le20$ gave a
+  covariance of about $0.3234965527991$ and $E\approx0.007315652758592$.
+  The finite sum in the certificate gives an upper estimate for $E$
+  about $4\cdot10^{-15}$ higher, in the required direction.
+* **Tracking problem.** The natural boundary conditions on $f$ are
+  needed in the tail estimate. A path starting above the obstacle in
+  a direction with nonnegative derivative gains derivative at rate
+  one until a meeting, so it cannot reach the far endpoint without
+  a meeting. In (4.4) a gap end without an isolated kink contributes
+  its full half-length. Omitting these ends would invalidate the
+  identification of the deficit.
+* **Integer computation.** A second implementation used the opposite
+  bit order, direct enumeration of the legal moves and integer division
+  rounded towards negative infinity. It integrated the squared linear
+  interpolant as $(k^2+kk'+k'^2)/3$ in grid units and computed the
+  normal quantiles by bisection. Over all $15\cdot2^{19}$ states the
+  minimum and maximum two-step gains in millionths were $1735773$ and
+  $1736858$. The [fast tests](../sim/constc/test_verify.py) also compare
+  the packed transitions to explicit bit strings on a smaller problem.
+
+The quadrature and second implementation are numerical cross-checks.
+The certificates use Arb for the kernel integrals and the normal
+rewards, then exact integer and rational arithmetic for the tracking
+comparison.

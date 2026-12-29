@@ -7,7 +7,7 @@ from math import comb, factorial
 
 from flint import arb, arb_poly
 
-from bound import GAMMA, GRID, HEIGHT, UPPER
+from bound import AVERAGED, GAMMA, GRID, HEIGHT, UPPER
 from conditional_shift import differentiate, polynomial_grid_norms, shift_nodes
 from curvature import expectation, kernel, one
 
@@ -141,6 +141,51 @@ def brownian(height=HEIGHT):
     assert second < arb("0.01765371") and base-first-second > arb("0.172263")
 
 
+def averaged_norms(H, b):
+    """Clip the second convolution and average it over [-t,t]."""
+    t, ell = arb("1.64"), arb("1.67686651")
+    K = [arb(0)]+list(map(arb, (
+        "0.162360578578391", "1.08074259601486", "-5.2220287084712",
+        "15.9641751626064", "-28.6224660365762", "33.3746820783835",
+        "-26.7520323761365", "15.3043957891136", "-6.4187912292221",
+        "2.00960949952611", "-0.474083897281865", "0.0841399366800116",
+        "-0.0110003734589469", "0.000983778847619203", "-4.20483255302821e-05",
+        "-3.27870489486992e-06", "8.58688288748222e-07", "-9.64160986174289e-08",
+        "7.43790470819414e-09", "-4.333044418839e-10", "1.97119481696608e-11",
+        "-7.09232203397631e-13", "2.02264989082264e-14", "-4.54787746750328e-16",
+        "7.960806453124e-18", "-1.06148044914643e-19", "1.04054467482211e-21",
+        "-7.06242951288703e-24", "2.96186501613295e-26", "-5.7767376105374e-29"
+    )))
+
+    def outer(P, Q, u):
+        # Positive half-line, excluding the common exponential exp(-b*u).
+        shifted = arb_poly(Q)(arb_poly([u, 1]))
+        poly = arb_poly(P)*shifted
+        return sum(x*factorial(i)/(2*b)**(i+1) for i, x in enumerate(poly.coeffs()))
+
+    def inner(P, Q, u):
+        return sum(x*y*u**(i+j+1)*factorial(i)*factorial(j)/factorial(i+j+1)
+                   for i, x in enumerate(P) for j, y in enumerate(Q))
+
+    V = 2*outer(H, H, 0)
+    A2 = 2*outer(K, K, 0)
+    cross = (-b*t).exp()*(outer(H, K, t)-outer(K, H, t)+inner(H, K, t))
+    rho = (-2*b*t).exp()*(2*outer(K, K, 2*t)-inner(K, K, 2*t))/A2
+    assert 0 < rho < 1
+
+    prob = (ell/arb(2).sqrt()).erf()
+    f = (2/arb.pi()).sqrt()*(-ell**2/2).exp()
+    second = prob-ell*f+ell**2*(1-prob)
+    # Probabilists' Hermite polynomials evaluated at the clipping threshold.
+    hermite = [arb(1), ell]
+    for i in range(1, 19):
+        hermite.append(ell*hermite[-1]-i*hermite[-2])
+    covariance = prob**2*rho + sum(
+        (f*hermite[n-2])**2*rho**n/factorial(n) for n in range(3, 22, 2))
+    error = V-2*prob*cross/t+A2*(second-covariance)/(2*t*t)
+    return error, A2.sqrt()*ell
+
+
 def grid_correction(height=HEIGHT, upper=UPPER):
     b, ell, k = map(arb, ("0.85", "2.35684178", GRID.k))
     H = [k, k*b]+list(map(arb, (
@@ -210,7 +255,16 @@ def grid_correction(height=HEIGHT, upper=UPPER):
     assert cost < arb(GRID.cost) and 0 < error < arb(GRID.error)
     assert 0 < bound < arb(GRID.norm) and beta > arb(GRID.beta)
     assert correction > arb(GRID.correction)
-    return GRID
+    # Averaging changes only the bounded test. Reuse the certified charge.
+    assert AVERAGED.k == GRID.k and AVERAGED.cost == GRID.cost
+    error, bound = averaged_norms(H, b)
+    assert 0 < error < arb(AVERAGED.error) and 0 < bound < arb(AVERAGED.norm)
+    beta = (k-(arb(AVERAGED.cost)+upper/3)/2-(2*upper*error/3).sqrt())/bound
+    print("Averaged test squared error and uniform bound", error, bound)
+    print("Averaged grid correction lower bound", (2*arb(GAMMA)*beta).lower())
+    assert beta > arb(AVERAGED.beta)
+    assert 2*arb(GAMMA)*arb(AVERAGED.beta) > arb(AVERAGED.correction)
+    return AVERAGED
 
 
 if __name__ == "__main__":

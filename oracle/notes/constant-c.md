@@ -1,6 +1,6 @@
 # The constant $c$ in $\sqrt r(\varphi(r)-C)\to c$
 
-**Status.** The [corollary to Proposition 11](#using-the-second-derivative) and [Proposition 12](#an-explicit-gap-below-the-upper-bound) await independent review. An AI agent [reviewed Proposition 11](../reviews/histogram-constants.md#review-of-section-3h-and-proposition-11). Two AI agents [independently refereed Propositions 9 and 10](../reviews/histogram-constants.md). No human has read these additions. The following review covers the earlier text only. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. The formula relating $c$ to `kinkLim` is in Lean. The numerical bounds are not. Code and output: [sim/constc](../sim/constc/README.md).
+**Status.** The [first](#using-the-second-derivative) and [second](#averaging-the-bounded-test) corollaries to Proposition 11 and [Proposition 12](#an-explicit-gap-below-the-upper-bound) await independent review. An AI agent [reviewed Proposition 11](../reviews/histogram-constants.md#review-of-section-3h-and-proposition-11). Two AI agents [independently refereed Propositions 9 and 10](../reviews/histogram-constants.md). No human has read these additions. The following review covers the earlier text only. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. The formula relating $c$ to `kinkLim` is in Lean. The numerical bounds are not. Code and output: [sim/constc](../sim/constc/README.md).
 
 ## 1. Results
 
@@ -15,7 +15,7 @@ Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,
 | B | $ds_0$ consists of atoms at isolated knots, and neighbouring isolated knots have kinks of the same sign | **Paper**, section 2, same basis |
 | B | $\beta(r)-\beta$ is of order $r^{-1/5}$ | **Conjecture**. The simulation is compatible with this rate if the model includes a second term |
 | C | $0.01005<c\le2\gamma<1.1652$ | **Paper**, section 4, Proposition 9 and the upper bound of Theorem 4. Does not use the ground state |
-| C | $c>0.031551$ | **Computer-assisted**, [corollary to Proposition 11](#using-the-second-derivative) with sections 3e and 3i of the Brownian note |
+| C | $c>0.033050$ | **Computer-assisted**, [averaged test](#averaging-the-bounded-test) with sections 3e and 3i of the Brownian note |
 | C | $c<1.16487$ | **Computer-assisted**, [Proposition 12](#an-explicit-gap-below-the-upper-bound), with the uniqueness of the ground state |
 | C | $\beta$ is the derivative at $0$ of the optimal cost with a price on kinks | **Paper**, section 5, with the uniqueness |
 | C | the excess $cr^{-1/2}$ is half bias and half noise, in the mean over $r$ | **Paper**, section 5 |
@@ -384,6 +384,72 @@ $\Lambda<1.596611$. Insert these in Proposition 11 with $C<.24499$
 and use $2\gamma>1.16518$. This argument also avoids ground state
 uniqueness.
 
+### Averaging the bounded test
+
+**Corollary to Proposition 11 (Computer-assisted).** We have
+$$
+ \beta_*>0.0283649,\qquad c>0.033050 .
+$$
+This uses the same upper bound on $C$ and the same chord charge as
+[the preceding corollary](#using-the-second-derivative). It also avoids
+ground state uniqueness. No independent referee has checked this
+argument. No human has read this.
+
+**Proof.** Keep $H,p,k,b,M_0$ unchanged. Only the bounded function
+used in the upper estimate for $\int sp$ changes. Clipping a Gaussian
+process gives a small uniform bound but distorts its derivative. Average
+the clipped process over a time interval so the derivative becomes a
+difference of two clipped values.
+
+Use the odd extension of $K(x)=Q(x)e^{-bx}$ on $x\ge0$ with $Q(0)=0$.
+The coefficients of $Q$ in increasing order are the list `K` in
+`averaged_norms` in the [certificate](../sim/constc/second_order.py).
+Put $T=K*dW$, $A=\|K\|_2$, $t=1.64$, $l=1.67686651$ and
+$g(z)=\max(-l,\min(z,l))$. Take
+$$
+ \psi(x)=\frac A{2t}\int_{x-t}^{x+t}g(T(y)/A)\,dy,\qquad
+ \Lambda=Al .
+$$
+The derivative exists by continuity and equals $A(g(X)-g(Y))/(2t)$
+with $X=T(x+t)/A$, $Y=T(x-t)/A$. For kernels $U,V$ write
+$R_{UV}(u)=\int_{\mathbb R}U(s)V(s+u)\,ds$.
+Then $X,Y$ are standard normals with correlation
+$\rho=R_{KK}(2t)/A^2\in(0,1)$. Put $P=\Pr(|X|<l)$ and let $\phi$
+be the standard normal density. Gaussian regression and integration by
+parts give $\mathbb E[Xg(X)]=P$. The oddness of $R_{HK}$ therefore gives
+$$
+ \begin{aligned}
+ E&=\mathbb E(p(x)-\psi'(x))^2\\
+  &=R_{HH}(0)-2P R_{HK}(t)/t+
+   \frac{A^2}{2t^2}\big(P-2l\phi(l)+l^2(1-P)-\mathbb E[g(X)g(Y)]\big).
+ \end{aligned}
+$$
+
+To bound the cross term below, take the probabilists' Hermite polynomials
+$\mathrm{He}_n$ with squared norm $n!$ under the standard normal law.
+The coefficient integral $\mathbb E[g(X)\mathrm{He}_n(X)]$ is zero for
+even $n$ and equals $P$ for $n=1$. For odd $n\ge3$ it is
+$-2\phi(l)\mathrm{He}_{n-2}(l)$ by integrating once against $g'$ and
+then integrating over $(-l,l)$. For correlated normals the products
+of matching polynomials have mean $n!\rho^n$, with mixed degrees
+orthogonal, by the exponential generating function. Subtract the
+projection through degree 21 from $g$. The remaining cross term is
+nonnegative since $X,Y$ can be realized as conditionally independent
+copies given their common Gaussian part of variance $\rho$. Thus
+$$
+ \mathbb E[g(X)g(Y)]\ge P^2\rho+
+ 4\phi(l)^2\sum_{n=3,5,\ldots,21}
+ \frac{\mathrm{He}_{n-2}(l)^2\rho^n}{n!}.
+$$
+
+For the correlations at $u>0$ split the integral at $-u$ and $0$.
+On each outer ray translate or reflect onto $[0,\infty)$ and use the
+exponential moments of the preceding corollary. In the middle use
+$\int_0^u x^i(u-x)^j\,dx=u^{i+j+1}i!j!/(i+j+1)!$.
+The certificate gives $E<.00731566$ and $\Lambda<1.484333$.
+Insert these in Proposition 11 with $M_0<.15374695$, $C<.24499$
+and $2\gamma>1.16518$. $\square$
+
 ### An explicit gap below the upper bound
 
 **Proposition 12 (Computer-assisted).** With the ground state of section 2,
@@ -619,6 +685,6 @@ The third form in (c) needs no value of $C$. As an estimator $2B-N$ is useless: 
 
 * **Rates.** The exponents $\frac15$ and $\frac25$ in section 2 are heuristic. A proof that $\beta(r)-\beta\le Kr^{-1/5}$, or any rate for $\beta_\rho\to\beta$, would turn section 3 into a much better estimate.
 * **A useful upper bound on $c$.** [Proposition 12](#an-explicit-gap-below-the-upper-bound) quantifies the strict gap below $2\gamma$, but the result is still far above the simulation. The square in (4.6) and the factor six from charging all the unused allowance at a large residual both lose precision. A tighter bound on the residual at the charged knots would improve the latter.
-* **A better lower bound.** Proposition 9 still gives only about $0.025$ at the simulated $C$. It bounds the gain separately at each level, ignoring the constraint that the slopes come from a single partition with a given cubic cost.
+* **A better lower bound.** The [averaged test](#averaging-the-bounded-test) still pays for the full noise share in Cauchy–Schwarz. A possible refinement is to average several bounded tests. The new squared error must include all the cross terms, which are expectations of pairs of clipped normals.
 * **Monotonicity** of $\sqrt r(\varphi(r)-C)$. The simulation shows a decrease from $r=2^5$ to $2^{14}$. I have no proof. Proposition 7(a) is much weaker.
 * **In Lean.** The lower bound in Theorem 4 needs Lemma 5, the shares $\frac13,\frac23$, a tail bound for a bridge and `kinkLim`. The upper bound needs `plain_kinks_ge` and Lemma 3 of mesh-excess.md. These look short. Theorem 1 does not, since it uses the ground state. With finite chains it would need the count of near ties at a maximum, and Lemma 9 of phi-law-finite.md without a penalty.

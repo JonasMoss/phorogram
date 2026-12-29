@@ -35,6 +35,9 @@ class Grid(NamedTuple):
 GRID = Grid("0.1943746902", "0.15374695", "0.00684450", "1.596611",
             "0.027079", "0.031551")
 
+AVERAGED = GRID._replace(error="0.00731566", norm="1.484333", beta="0.0283649",
+                         correction="0.033050")
+
 R=10**20
 def up(x): return F(isqrt(x.numerator*R*R//x.denominator)+1,R)      # sqrt, rounded up
 def expup(x,n=60):                                                    # upper bound for exp(-x), x>0
@@ -167,4 +170,4 @@ if __name__ == "__main__":
     b = fl(.2075)
     print("with 0.2075 <= C <= 0.2262 (95% interval, not a proof): beta >",b," c >",2*.5825*b)
     print("Arithmetic only. The following assumes the inputs checked by verify.py.")
-    consequences(CHORD_K, LOWER, UPPER, GRID)
+    consequences(CHORD_K, LOWER, UPPER, AVERAGED)

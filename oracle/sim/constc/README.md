@@ -9,18 +9,19 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
   give $0.172709<C<0.24499$. The [lower bound](../../notes/brownian-constant.md#3k-comparing-two-times)
   compares heights at two times, even across knots. It uses the [bin test](../../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin)
   and a [second derivative estimate](../../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts)
-  for the chord height. Applying the latter to the [test for slope changes](../../notes/constant-c.md#using-the-second-derivative)
-  gives $c>0.031551$. The upper construction uses contacts with an
+  for the chord height. The upper construction uses contacts with an
   exponential smoother, a quartic split, then one more knot on each side.
-  [AI reviews](../../reviews/histogram-constants.md) cover sections 3a through
-  3h and Proposition 11. Sections 3i through 3k and the corollary to Proposition 11
-  have a [self-audit](../../reviews/histogram-constants.md#self-audit-of-the-lower-bounds)
+* **Computer-assisted.** The [averaged test](../../notes/constant-c.md#averaging-the-bounded-test)
+  and [Proposition 12](../../notes/constant-c.md#an-explicit-gap-below-the-upper-bound)
+  give $0.033050<c<1.16487$. The lower bound uses the second derivative
+  estimate from section 3i. The upper bound uses ground state uniqueness
+  and compares the ground state to a curve minimizing derivative energy
+  plus twice the absolute tracking error.
+* **Review.** [AI reviews](../../reviews/histogram-constants.md) cover
+  sections 3a through 3h and Proposition 11. Sections 3i through 3k,
+  the two corollaries to Proposition 11 and Proposition 12 have
+  [self-audits](../../reviews/histogram-constants.md#self-audit-of-the-lower-bounds)
   and await independent review. No human has read these proofs.
-* **Computer-assisted.** [Proposition 12](../../notes/constant-c.md#an-explicit-gap-below-the-upper-bound)
-  gives $c<1.16487$. It compares the ground state to a curve minimizing
-  derivative energy plus twice the absolute tracking error. This uses
-  ground state uniqueness. The proof awaits independent review. No human
-  has read this proof.
 * **Simulation.** [Route 3](../../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell)
   gives $C\approx0.220$ and $c\approx0.153$. The 59,904 rows in
   [ranges.csv.gz](ranges.csv.gz) and the [control variate](../placement/multilevel.txt)
@@ -67,7 +68,7 @@ stops with a nonzero exit status at the first failure. Check for
 * [The tracking calculation](tracking.js) checks the gain from a finite
   set of piecewise linear tests. Python rounds the Gaussian rewards
   down with Arb and combines the integer result with the upper bound on $C$.
-* Both lower bounds from grid tests use that upper bound on $C$. [The arithmetic check](bound.py)
+* The lower bounds from grid tests use that upper bound on $C$. [The arithmetic check](bound.py)
   verifies the bounds on $\gamma$, recomputes the corollary with the rounded
   grid estimates and checks the sample-size factor. The fitted risk comparison
   assumes the [separate bound on $K_*$](../../notes/homogeneous-gap.md).
@@ -110,7 +111,7 @@ The original point-grid runs are summarized in `constc.txt`.
 | `chord.py` | [Lower bounds for $C$, sections 3c and 3f](../../notes/brownian-constant.md) |
 | `curvature.py` | [Lower bound with variable curvature, section 3g](../../notes/brownian-constant.md#3g-choosing-curvature-after-seeing-the-path) |
 | `conditional_shift.py` | [Conditional shift, section 3h](../../notes/brownian-constant.md#3h-conditioning-and-shifting-the-chord) and [Proposition 11](../../notes/constant-c.md#a-bounded-test-for-the-slope-changes). Uses the mean height from section 3f and the upper bound from the three upper certificates |
-| `second_order.py` | [Second derivative of the chord height, section 3i](../../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts) and [grid corollary](../../notes/constant-c.md#using-the-second-derivative). Uses the same inputs as the conditional shift |
+| `second_order.py` | [Second derivative of the chord height, section 3i](../../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts) and both grid tests, [original](../../notes/constant-c.md#using-the-second-derivative) and [averaged](../../notes/constant-c.md#averaging-the-bounded-test). Uses the same inputs as the conditional shift |
 | `bin_test.py` | [Bin test, section 3j](../../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin) and [two-time comparison, section 3k](../../notes/brownian-constant.md#3k-comparing-two-times). Uses the mean height from `chord.py` and the interpolation routines in `conditional_shift.py` and `second_order.py` |
 | `excursion.py` | interval proof of the [excursion upper bound for $C$, section 3b](../../notes/brownian-constant.md). Run `python3 excursion.py` with `python-flint==0.9.0` |
 | `split.py` | [Upper bound for $C$ with one extra knot, section 3d](../../notes/brownian-constant.md). Run `python3 split.py` after `excursion.py` with the same dependency |

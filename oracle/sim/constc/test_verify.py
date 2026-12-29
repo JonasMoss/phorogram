@@ -55,6 +55,15 @@ class Handoffs(unittest.TestCase):
                 with self.assertRaisesRegex(AssertionError, message):
                     bound.consequences(bound.CHORD_K, bound.LOWER, bound.UPPER, grid)
 
+    def test_averaged_grid_rounding(self):
+        with redirect_stdout(StringIO()):
+            bound.consequences(bound.CHORD_K, bound.LOWER, bound.UPPER, bound.AVERAGED)
+            for change, message in ((dict(error="0.007316"), "beta"),
+                                    (dict(correction="0.033051"), "establish c")):
+                grid = bound.AVERAGED._replace(**change)
+                with self.subTest(change=change), self.assertRaisesRegex(AssertionError, message):
+                    bound.consequences(bound.CHORD_K, bound.LOWER, bound.UPPER, grid)
+
     def test_tracking_needs_both_bounds(self):
         with redirect_stdout(StringIO()):
             bound.tracking_upper(bound.UPPER, 1_735_773, 10**6)
