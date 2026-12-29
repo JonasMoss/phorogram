@@ -9,6 +9,7 @@ import GridCounts.VisitExample
 import GridCounts.FlatCover
 import GridCounts.FlatExample
 import GridCounts.LongSteepCover
+import GridCounts.MixPilotExample
 
 open OracleCount.GridCone
 
@@ -732,3 +733,66 @@ open OracleCount.GridCone
 #print axioms sample_steep_tiles
 #print axioms sample_steep_cover
 #print axioms linear_guarded_cover
+
+#check CoverBlock
+#check CoverBlock.append
+#check CoverBlock.ends
+#check CoverBlock.finish
+#check GuardedCover.Tiled
+#check mixed_subdivision
+#check sample_mixed_cover
+#check GuardedCover.Comparison
+#check sample_mixed_windows
+
+#print axioms mixed_subdivision
+#print axioms SampleRegime.time_top
+#print axioms SampleRegime.margin
+#print axioms CoverBlock.append_order
+#print axioms CoverBlock.append
+#print axioms CoverBlock.ends_short
+#print axioms CoverBlock.ends_cover
+#print axioms CoverBlock.of_flat
+#print axioms CoverBlock.of_steep
+#print axioms CoverBlock.chain
+#print axioms CoverBlock.finish
+#print axioms CoverBlock.charge
+#print axioms CoverBlock.tiled
+#print axioms mixed_cover
+#print axioms sample_mixed_cover
+#print axioms GuardedCover.cost_le
+#print axioms sample_guarded_rate
+#print axioms sample_mixed_windows
+
+#check gridFit_iff_path
+#check PilotSlopes
+#check GuardedCover.PilotComparison
+#check sample_pilot_windows
+
+#print axioms partition_lattice_path
+#print axioms lattice_path_partition
+#print axioms path_histLoss
+#print axioms gridFit_iff_path
+#print axioms GuardedCover.Comparison.grid
+#print axioms PilotSlopes.long
+#print axioms GuardedCover.Comparison.pilot
+#print axioms sample_pilot_windows
+
+#check quadraticDensity
+#check quadratic_cover
+#check quadratic_windows
+#check tiltedQuadratic
+#check tilted_slopes
+#check tilted_windows
+
+#print axioms integer_grid_fit
+#print axioms quadratic_smooth
+#print axioms quadratic_positive
+#print axioms quadratic_dens
+#print axioms quadratic_probability
+#print axioms quadratic_deriv
+#print axioms quadratic_flat
+#print axioms quadratic_steep
+#print axioms quadratic_cover
+#print axioms quadratic_windows
+#print axioms tilted_slopes
+#print axioms tilted_windows

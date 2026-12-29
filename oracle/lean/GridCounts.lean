@@ -14,6 +14,7 @@ public import GridCounts.VisitExample
 public import GridCounts.FlatCover
 public import GridCounts.FlatExample
 public import GridCounts.LongSteepCover
+public import GridCounts.MixPilotExample
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -61,6 +62,12 @@ GridCounts.LongComparison compares occupied bins to constrained window
 counts for all pilots with controlled slope errors and all ties.
 GridCounts.LongTiling constructs the windows on each steep piece.
 GridCounts.LongSteepCover checks the full cover for the linear law.
+GridCounts.MixCover builds the cover for every C¹ density.
+GridCounts.MixFit identifies optimal paths with GridFit partitions.
+GridCounts.MixPilot gives the sample comparison of Corollary 3 for
+the oracle and pilot together under the slope hypotheses of §1.
+GridCounts.MixPilotExample checks both types of piece on one integer
+grid for a quadratic density and a sample-dependent perturbation.
 See GridConeCheck.lean for the statements and assumptions.
 
 Plan.
