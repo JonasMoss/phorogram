@@ -1,8 +1,8 @@
 """Bounds for 'Sharing two bins between neighbouring triples'
 and 'Two increments at a common cut'.
 
-Check the geometry at both signs of the mark, then integrate one Brownian
-side using killed transition densities. All decisions use integers or rationals.
+Check the geometry at both signs of the mark, then integrate Brownian
+paths using killed transition densities. All decisions use integers or rationals.
 """
 from fractions import Fraction as Q
 from functools import lru_cache
@@ -207,77 +207,285 @@ def second_triple():
 
     # Two long bins. The linear term in t dominates the negative square.
     assert (hi-1)*Q('.07') < 1
+    # Even at distance 1.50 the tube stays above the dip in (D1).
+    assert Q('1.5')-hi*Q('1.5')**2/2-eps > Q('-1.5')
     noise = lo*reach/2-1-2*eps
     assert noise > 0 and 2*(Q('.571')*(reach**2-1)+noise**2) > Q('8.14')
     assert 6*(1+6*hi)**2 < 1800
     assert 1800+12*(Q(22, 7)**2)/(8*eps**2) < 4*10**14
 
 
+# One-sided dip (D1). Times, widths and Brownian heights are in
+# thousandths. Score differences below are rounded down in billionths.
+DIP = 1500
+
+
+def min_product(x, lo, hi):
+    return x*(lo if x >= 0 else hi)
+
+
+def min_square_change(num, lo, hi):
+    """Lower bound for a signed difference of squares over one width."""
+    return num*10**6//(hi if num >= 0 else lo)
+
+
+def dip_box(case, mode, box):
+    """Check all cut widths in a box. Return False to bisect further."""
+    (p, P), (e, E), (f, F), (b, B) = box
+    # Capitals bound widths from above. The second old width is e+f.
+    a, A = max(1000, e+f), min(2000, E+F)
+    if a > A:
+        return True
+    e, E = max(e, a-F), min(E, A-f)
+    f, F = max(f, a-E), min(F, A-e)
+    if mode == 'merge':
+        if b+f > 2000:
+            return True
+        B = min(B, 2000-f)
+    if mode == 'three':
+        if B+F < 2000:
+            return True
+        b = max(b, 2000-F)
+
+    # x=u-e, z=u+f. Case names specify the left endpoint m of
+    # the triple and which wall is available for its internal cuts.
+    xmin, xmax = max(0, 1210-E), 1500-e
+    if case == 'outer':
+        xmin = max(xmin, p)                  # m >= 0
+        weight = 1000-(xmax-p)
+        if 571*(p*p-10**6)*weight > 260*10**9:
+            return True
+        h = isqrt(260*10**6//weight)+1
+        start = -140
+    else:
+        xmax = min(xmax, P)                  # m <= 0
+        if case == 'late':
+            xmin = max(xmin, 1000)
+            start = -270
+        elif case == 'gap':
+            if 1210+f > 1700:
+                return True
+            xmax = min(xmax, 1700-a)
+            start = -160
+        else:
+            if 1500+F < 1700:
+                return True
+            xmax = min(xmax, 1000)
+            start = -400
+        weight = max(0, 1000-xmax)
+        left = 260*10**6-571*(p*p-10**6)
+        if 1000*left < 571*(a*a-10**6)*weight:
+            return True
+        h = min(510, isqrt((left*P*P)//10**9)+1)
+        if case == 'gap':
+            d = (left+weight-1)//weight
+            jump = isqrt(d+max(0, d-571000)**2//(4*571000))+1
+    if xmin > xmax:
+        return True
+
+    # Cubic difference before multiplying by A=d^3/12.
+    cubic = 3*(a*e*f-P*E*(P+E))
+    if mode == 'merge':
+        cubic -= 3*B*F*(B+F)
+    elif mode == 'three':
+        cubic += 3*(b-1000)*(1000-F)*(b+F)
+    bias = cubic*6859//12000
+
+    def wins(linear, squares):
+        return bias+min_product(linear, 26189, 26190)//10+squares > 0
+
+    # h is the cap on |H-X|. First take the endpoints of H-X,
+    # then replace (H+D)^2 by a tangent at the lowest H.
+    D = DIP
+    for dh in (-h, h):
+        shift = dh if case in ('outer', 'late') else 0
+        low = start-shift
+        tangent = D+low+dh
+        assert tangent > 0
+        for x in (low, 1500-shift):
+            H = x+dh
+            squares = (2*(D+H)-tangent)*tangent*10**6//(P+E)
+            squares -= (dh*dh*10**6+p-1)//p
+            if case == 'gap':
+                heights = (x-jump, x+jump)
+            else:
+                after_two = (1210+f >= 2000 or case in ('outer', 'late')) and mode != 'move'
+                heights = (-350 if after_two else (-1500 if mode == 'move' else -760), 1500)
+            for z in heights:
+                if mode == 'move':
+                    linear = min_product(D+x, p+a, P+A)+min_product(z-H, e, E)
+                    noise = squares+min_square_change((D+x)*(D-x+2*z), a, A)
+                    if not wins(linear, noise):
+                        return False
+                    continue
+                common = (min_product(D+x, p, P)+min_product(x, f, F)
+                          +min_product(D-dh, e, E)+min_product(z, a, A))
+                noise = squares+min_square_change(-(z-x)**2, a, A)
+                for r in (-1500, 2600 if mode == 'three' else 1500):
+                    if mode == 'three':
+                        linear = (common+min_product(z, b, B)+min_product(r, 1000-F, 1000-f)
+                                  +1000*D-420*(B+F))
+                        # Allow for the quadratic minimum below J = .42.
+                        loss = max(0, D+420+max(0, 420-r)-2618)**2*1000
+                        tail = -loss+(D+420)**2*1000+min_square_change((r-420)**2-(r-z)**2, b, B)
+                    else:
+                        linear = common+min_product(z+D, b, B)+min_product(D-r, f, F)
+                        tail = ((r+D)**2*10**6//min(2000, B+F)
+                                +min_square_change(-(z-r)**2, b, B))
+                    if not wins(linear, noise+tail):
+                        return False
+    return True
+
+
 def dip_geometry():
-    """(D1) A dip inaccessible to old endpoints on the longer side."""
+    lo, hi = Q('2.6189'), Q('2.619')
     v, A = Q('.26'), Q('1.9')**3/12
-    lo, hi = Q('2.618'), Q('2.619')
-    M, D, end = Q('.76'), Q('1.94'), Q('1.37')
-    assert lo**2 < 12*A < hi**2
-    assert A*(Q('1.21')**2-1) > v and 2*A > v
-    assert end+Q('1.21')/2 == Q('1.975') and Q('1.21')+2 < 4
-    assert end+3 == Q('4.37') and D < lo and M < lo
-    assert 2*Q('.33')**2 < Q('.24')
+    assert lo**2 < 12*A < hi**2 and A > Q('.571')
+    assert A*(Q('1.21')**2-1) > v
+    assert A*(Q('1.39')**2-1)/2 > v
+    assert 2*v < A and v < Q('.51')**2
 
-    # Unit lattice [-1,2]. P=Y(-1), R=Y(1), Z=Y(2), J=Y(y).
-    p, r = Q('.97'), Q('1.07')
-    z, top = Q('5.23'), Q('6')
-    assert p < lo/2-Q('.33') and hi/2-Q('.24') < r
-    assert z < 2*lo and 2*hi+M < top and 2*r < z
-    for i in range(1000):
-        a, b = Q(i, 1000), Q(i+1, 1000)
-        for J in (lo*a*a/2-Q('.35'), hi*b*b/2+M):
-            gap = (p*p+r*r+(z-r)**2
-                   -max((p-J)**2, (r-J)**2)/(1+a)-(z-J)**2/(2-b))
-            slope = 2*(z-r-(z-J)/(2-b))
-            assert gap+min(0, slope)*(top-z) > 0
-
-    # Compare the second triple to a split at u, adding u+1 in the
-    # last case. L bounds the linear coefficient, W the noise squares.
-    for k, s in [(2, 0), (3, 0), (3, 1)]:
-        for P in (Q('1.21'), Q('1.975')):
-            for C in (1, 2):
-                n = P+C+s
-                W = (D-M)**2-v-4*M*M
-                if k == 2:
-                    L = n*D-(n+2*(end-Q('.5')))*M
-                elif not s:
-                    L = n*D-(n+2*(n-2))*M
-                    W += 2*M*(D-M)
-                else:
-                    L = (P+1)*D-(n+2*P-1)*M+Q('.2')*(1+C)
-                    W += (D-Q('.2'))**2-(D-M)**2/2
-                assert L > 0
-                assert lo*L+W-A*(P**3+C**3+s-n**3/k**2) > Q('.04')
+    assert Q(DIP, 1000) > Q('.27')+Q('.73') and 2*v < Q('.73')**2
+    for case in ('early', 'late', 'gap', 'outer'):
+        for mode in ('move', 'merge', 'three'):
+            stack = [((1000, 1390 if case == 'outer' else 1210), (0, 1500),
+                      (1000, 2000) if mode == 'move' else (0, 1000),
+                      (0, 0) if mode == 'move' else (1000, 2000))]
+            while stack:
+                box = stack.pop()
+                if dip_box(case, mode, box):
+                    continue
+                i = max(range(4), key=lambda j: box[j][1]-box[j][0])
+                a, b = box[i]
+                assert b-a > 1, (case, mode, box)
+                mid = (a+b)//2
+                for part in ((a, mid), (mid, b)):
+                    stack.append(box[:i]+(part,)+box[i+1:])
 
 
-def dip_mass():
-    """Require a visit to -1.94 in [1.21, 1.37] on one Brownian half."""
-    def hit(x, y):
-        distance = x[1]+1940+max(abs(y[0]+1940), abs(y[1]+1940))
-        return (y[1]-y[0])*free(160000, distance)
+# Unit lattice witness. Upper edge of B(1) cell group, lower walls
+# until .70 and from there to 1. The first group starts at -.34.
+BANDS = [
+    (-300, -360, -400), (-250, -330, -350), (-200, -290, -320),
+    (-150, -260, -280), (-100, -230, -250), (-50, -200, -220),
+    (0, -160, -190), (50, -130, -160), (100, -100, -120),
+    (150, -80, -90), (200, -50, -70), (250, -25, -40),
+]
 
-    grid, weights = [(0, 0)], [S]
-    # End heights and transitions. For the observation one unit after
-    # the first hit, use lower bounds uniform in the unknown hit time.
-    for a, b, step in [
-            (-330, -240, mass(1000000, -350, 760)),    # 1
-            (-760, 760, mass(210000, -760, 760)),      # 1.21
-            (-2540, 0, hit),                            # 1.37
-            (-760, 760, mass(130000, None, None)),     # 1.50
-            (0, 760, mass(500000, -760, 760)),         # 2
-            (-760, -200, mass(370000, -760, 760, shortest=210000)),    # u+1
-            (-760, 760, mass(2160000, -760, 760, shortest=2000000))]:  # 4.37
-        dest = [(i, i+5) for i in range(a, b, 5)]
-        weights = [sum(p*step(x, y) for x, p in zip(grid, weights))//S for y in dest]
-        grid = dest
-        decay.cache_clear()
-    return sum(weights)
+
+def unit_lattice():
+    def clamp(x, lo, hi):
+        return min(hi, max(lo, x))
+
+    lo, hi = Q('2.6189'), Q('2.619')
+    assert lo**2 < Q('1.9')**3 < hi**2 and 1309 < 500*lo < 500*hi < 1310
+    assert 969 < 500*lo-340 and 500*hi+250 < 1650
+    assert 4886 < 2000*lo-350 and 2000*hi+1500 < 6740
+    assert 2*340**2 < 240000
+    for end, low, late in BANDS:
+        R = 1310+end
+        assert 2*R < 4886
+        for i in range(0, 1000, 2):
+            j = i+2
+            for J in ((low if i < 700 else late)+1309*i*i//10**6,
+                      1500+(1310*j*j+999999)//10**6):
+                # The two convex quadratics in P and Z separate.
+                P = clamp(Q(-1000*J, i), 969, 1650) if i else (1650 if J < 0 else 969)
+                Z = (clamp(Q((2000-j)*R-1000*J, 1000-j), 4886, 6740)
+                     if j < 1000 else (6740 if J < R else 4886))
+                assert (P*P+R*R+(Z-R)**2 > Q(1000*(P-J)**2, 1000+i)
+                        + Q(1000*(Z-J)**2, 2000-j))
+
+
+def grid(low, high):
+    return [(i, min(i+10, high)) for i in range(low, high, 10)]
+
+
+def forward(at, weights, dest, step):
+    decay.cache_clear()
+    assert len(at) == len(weights)
+    return [sum(p*step(x, y) for x, p in zip(at, weights))//S for y in dest]
+
+
+def backward(at, dest, weights, step):
+    decay.cache_clear()
+    assert len(dest) == len(weights)
+    return [sum(p*step(x, y) for y, p in zip(dest, weights))//S for x in at]
+
+
+def unit_prefix(right):
+    """From zero to one, separating the endpoint bands on each half."""
+    @lru_cache(None)
+    def to_middle(low):
+        t = 500 if right else 210
+        wall = max(low, -140 if right else -270)
+        at, mid = grid(wall, 1500), grid(low, 1500)
+        first = mass(t*1000, wall, 1500)
+        w = [first((0, 0), x) for x in at]
+        return mid, forward(at, w, mid, mass((700-t)*1000, low, 1500))
+
+    dest, weights, start = [], [], -340
+    for end, low, late in BANDS:
+        mid, w = to_middle(max(low, -160) if right else low)
+        part = grid(start, end)
+        dest.extend(part)
+        weights.extend(forward(mid, w, part, mass(300000, late, 1500)))
+        start = end
+    return dest, weights
+
+
+def fresh_prefix():
+    """Keep both half heights within .50, for the disjoint count."""
+    # Left: require only the initial wall and no competing dip after .50.
+    left, mid = grid(-270, 1500), grid(-640, 2000)
+    first = mass(210000, -270, 1500)
+    w = forward(left, [first((0, 0), x) for x in left], mid, mass(290000, None, None))
+    end = grid(-DIP, 3500)
+    keep = backward(mid, end, [S]*len(end), mass(1000000, -DIP, None))
+    # Right: join at .50 before continuing to .70 and 1.
+    right = grid(-140, 1500)
+    first = mass(500000, -140, 1500)
+    joint = []
+    for x in right:
+        allowed = sum(p*q//S for y, p, q in zip(mid, w, keep)
+                      if max(x[1]-y[0], y[1]-x[0]) <= 500)
+        joint.append(first((0, 0), x)*allowed//S)
+    mid, dest = grid(-160, 1500), grid(-400, 550)
+    w = forward(right, joint, mid, mass(200000, -160, 1500))
+    return dest, forward(mid, w, dest, mass(300000, -400, 1500))
+
+
+def dip_masses():
+    """Same right-hand continuation for the crossing and the disjoint count."""
+    at, w = unit_prefix(False)
+    left = sum(forward(at, w, grid(-350, 1500), mass(1000000, -DIP, None)))
+    prefixes = [unit_prefix(True), fresh_prefix()]
+    totals = [0, 0]
+
+    # Backwards from 4.50 to 3.50, then u+1, 2 and 1.70.
+    end, outer = grid(-1500, 2600), grid(-1500, 1500)
+    tail = backward(outer, end, [S]*len(end), mass(1000000, -1500, 2600))
+    at_hit_plus_one, two, early = grid(-350, 420), grid(-350, 1500), grid(-760, 1500)
+    for a in range(210, 500, 30):
+        b = min(a+30, 500)
+        step = mass((1500-a)*1000, -1500, 1500, shortest=(1500-b)*1000)
+        w = backward(at_hit_plus_one, outer, tail, step)
+        step = mass(b*1000, -350, 1500, shortest=a*1000)
+        w = backward(two, at_hit_plus_one, w, step)
+        w = backward(early, two, w, mass(300000, -760, 1500))
+        # First hit of -DIP after time 1 in [1+s/1000, 1+t/1000].
+        for s in range(a, b, 2):
+            t = s+2
+
+            def visit(cell):
+                return min((y+DIP)*free(1000*r, y+DIP)//r for y in cell for r in (s, t))
+
+            after = sum(p*(y-x)*min(free((700-r)*1000, y+DIP) for r in (s, t))
+                        for (x, y), p in zip(early, w))//S
+            for i, (cells, weights) in enumerate(prefixes):
+                hit = 2*sum(p*visit(x) for x, p in zip(cells, weights))//S
+                totals[i] += hit*after//S
+    return 2*left*totals[0]//S, 2*totals[1]
 
 
 def falling_geometry():
@@ -378,11 +586,12 @@ if __name__ == '__main__':
     assert side**2 * 10**47 > 8*1000*S*S
     print('First-level shared-bin crossings, lower bound in units of 1e-47:',
           side**2 * 10**47 // (1000*S*S))
+    unit_lattice()
     dip_geometry()
-    dips = dip_mass()**2
-    assert dips*10**31 > 13*S*S
-    print('First-level second-triple crossings, lower bound in units of 1e-31:',
-          dips*10**31//(S*S))
+    change, fresh = dip_masses()
+    assert change*10**12 > 2350*S and fresh*10**9 > 339*S
+    print('Second-triple reversals, lower bound in trillionths:', change*10**12//S)
+    print('Second-triple additions, first-level billionths:', fresh*10**9//S)
     falling_geometry()
     extra = falling_mass()
     assert extra >= 3194

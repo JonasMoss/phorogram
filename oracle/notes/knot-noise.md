@@ -49,8 +49,8 @@ agreement on both bins can reverse the decision at each of the
 There is an [explicit probability bound](#an-explicit-crossing-at-the-first-level)
 for the first level. [Adding a second triple](#the-second-triple-can-change-all-32-decisions-at-once)
 on each side can reverse all 32 decisions on the same path.
-At the first level this can happen because a new split
-[reaches a dip](#a-first-level-crossing-from-a-dip-between-possible-cuts) between possible old cuts.
+At the first level a [dip on one side](#a-first-level-crossing-from-a-dip-between-possible-cuts)
+gives a probability bound for this step and adds to the lower count.
 After the three-bin tests, the [remaining two-bin challengers](#where-the-two-bin-test-can-still-win)
 use disjoint parts of the middle bins. Testing [overlapping triples](#overlapping-triples-in-narrow-strips)
 there rules out even a freely translated unit lattice on most paths.
@@ -1997,157 +1997,226 @@ also checks the elementary inequalities in this proof.
 
 #### A first-level crossing from a dip between possible cuts
 
-**Proposition (Computer-assisted).** In the same continuous window
-at $d=1.9$ and price zero,
+**Proposition (Computer-assisted).** In the [continuous radius-six window](#sharing-two-bins-between-neighbouring-triples)
+at $d=1.9$ and price zero, with $V(M)=2d(M-d^2/12)$,
 $$
- \Pr\{V(H_1)<0.24,\ V(H_2)>0.26\}>1.3\cdot10^{-30}. \tag{D1}
+ \Pr\{V(H_1)<0.24,\ V(H_2)>0.26\}>2.35\cdot10^{-9}. \tag{D1}
 $$
 The [checker](../sim/homogeneous/check-local-sharing.py) uses rational
 score comparisons and integer lower sums. There has been no independent
 AI review. No human has read this.
 
-The key is a gap in the possible cut locations. On the longer side
-of a bin containing zero, a cheap list must have one cut at distance
-below $1.21$ and the next at distance at least $1.50$. A new cut can
-use a dip in between. The first pair of tests can miss this dip
-entirely. The second pair can always reach it.
+A dip on **one side** suffices. The first two tests can pass on the
+unit lattice because their alternative splits stay within one unit of
+zero. A dip just beyond that range gives a better split once the next
+triples are tested. A cheap list might lean away from the dip.
+In that case we move out by one bin to find the triple that uses it.
 
-**Path event.** Put $M=0.76$, $D=1.94$. On each half
-$X(r)=B(\pm r)$ independently, require a visit to $-D$ in
-$[1.21,1.37]$. Let $u$ be the first such time on that half.
-Impose the following additional conditions.
+**Conditions for ruling out cheap lists.** Work in floor units with
+$T=d^{3/2}$, $A=T^2/12$ and $Y(r)=B(r)+Tr^2/2$ as in
+[(D2)](#the-second-triple-can-change-all-32-decisions-at-once).
+Put $D=1.50$. On the right let $u$ be the first time after 1 that
+$B$ hits $-D$. Require $1.21\le u\le1.50$, $B(u+1)\le0.42$ and
 $$
- \begin{array}{c|c|c|c}
- \text{interval}&\text{range of }X & r&\text{range of }X(r)\\\hline
- {[0,1]}&[-0.35,M]&1&[-0.33,-0.24]\\
- {[1,1.21]}&[-M,M]&1.37&[-2.54,0]\\
- {[1.50,4.37]}&[-M,M]&2&[0,M]\\
- &&u+1&[-M,-0.20]
+ \begin{array}{c|rr}
+ r&\text{lower bound on }B(r)&\text{upper bound on }B(r)\\\hline
+ {[0,0.50]}&-0.14&1.50\\
+ {[0.50,0.70]}&-0.16&1.50\\
+ {[0.70,1]}&-0.40&1.50\\
+ {[1.70,2]}&-0.76&1.50\\
+ {[2,u+1]}&-0.35&1.50\\
+ {[u+1,3.50]}&-1.50&1.50\\
+ {[3.50,4.50]}&-1.50&2.60
  \end{array}
 $$
-**Probability.** Use the [transition lower bounds](#an-explicit-crossing-at-the-first-level)
-with cells of width $0.005$. Given height $x$ at $1.21$, the density
-at $y$ at $1.37$ including the visit is
-$$
- \phi_{0.16}(x+D+|y+D|).
-$$
-For $y\le-D$ this is the free density. Otherwise reflect at the
-first hit of $-D$. Use the largest argument over each cell pair.
-Continue freely from $1.37$ to $1.50$.
+On the left require $-0.27\le B(-r)\le1.50$ up to $r=0.21$.
+We will also exclude a left dip by keeping $B(-r)>-D$ on $[1,1.50]$.
+This makes the reflected event disjoint.
 
-By time two the observation time $u+1$ is known. Use bounds
-uniform in $u$, so earlier steps need only record that a visit
-occurred. From $2$ to $u+1$ the duration lies in $[0.21,0.37]$.
-Take the smaller of the free densities at the two durations since
-the Gaussian density at a fixed distance is unimodal in the variance.
-Use $0.37$ for the bridge hitting probabilities. From $u+1$ to
-$4.37$ use the leading sine term at duration $2.16$ with the
-relative error bound at duration $2$. Squaring the lower mass
-from `dip_mass` gives the stated bound.
+**Which triple sees the dip?** Suppose a list has $V\le v=0.26$.
+A bin of width $l$ contributes its overlap with $[-1,1]$ times
+$A(l^2-1)+(\Delta B/l)^2$. The bin containing zero has overlap at
+least one, so its width is below $1.21$. Call its right end $x_0$,
+taking $x_0=0$ if zero is a cut. Thus $0\le x_0<u$.
 
-**Passing the first tests.** Use the same rigid unit lattice as in
-[(D2)](#the-second-triple-can-change-all-32-decisions-at-once).
-Its $V$ is at most $2(0.33)^2<0.24$. On $[-1,2]$ let
-$P=Y(-1)$, $R=Y(1)$, $Z=Y(2)$ and $J=Y(y)$ for a split at
-$y\in[0,1]$. Its score deficit is
+Let $x$ be the last cut at or before $u$ and name four consecutive
+cuts $m,x,z,r$. They exist since $z\le u+2\le3.50$ falls short of
+the endpoint strip. There are two possibilities.
+
+* If $x=x_0$, then $m\le0$. The mark is either $x$ or $m$, so this
+  is the first or second right triple respectively.
+* Otherwise there is only one further cut by $u$, since widths are
+  at least one. Then $m=x_0\le0.50$ and the bin $[m,x]$ has overlap
+  at least $0.50$. Its squared increment is at most $2v$ since
+  $p^2[2v-A(p^2-1)]$ decreases for $p\ge1$. Thus $x=u$ is
+  impossible by $B(m)\ge-0.14$. Now $m<0.50$ is the unique nearest
+  cut and this is the second right triple.
+
+Write $p=x-m$, $e=u-x$, $f=z-u$, $a=e+f$, $b=r-z$. Replace the
+internal cuts as follows, keeping $m,r$ fixed.
+
+| Case | Condition | New internal cuts | New widths |
+|:--|:--|:--|:--|
+| Move | $f\ge1$ | $u,z$ | $p+e,f,b$ |
+| Merge | $f<1,\ b+f\le2$ | $u$ | $p+e,b+f$ |
+| Three | $f<1,\ b+f>2$ | $u,u+1$ | $p+e,1,b+f-1$ |
+
+Each width is at least one. The [challengers](#testing-every-triple)
+have no upper width limit.
+
+**Bounds on the old heights.** Write $H,X,Z,R$ for the Brownian
+heights at $m,x,z,r$ and put $h=H-X$, $J=B(u+1)$. For $m\le0$,
+set $w=(1-x)_+$, $v'=v-0.571(p^2-1)$. The first two bins give
+$$
+ v'\ge0.571w(a^2-1),\qquad |h|\le\min(0.51,p\sqrt{v'}).
+$$
+Indeed $p^2v'$ decreases and $v<0.51^2$. Use three cases here.
+
+* For $z\le1.70$ we have $x\le0.70$ and $X\in[-0.16,1.50]$.
+  The dip can make $Z$ hard to bound directly. Use $q=v'/w$ and
+  $$
+   (Z-X)^2\le a^2[q-0.571(a^2-1)]
+        \le q+(q-0.571)_+^2/(4\cdot0.571).
+  $$
+* For $z\ge1.70$, $x\le1$ use $X\in[-0.40,1.50]$.
+* For $x\ge1$ use $H\in[-0.27,1.50]$ since $m\ge-0.21$.
+
+In the remaining case $m=x_0\ge0$ use $H\in[-0.14,1.50]$,
+$p<1.39$ and $h^2\le v/(1-m)$ from the overlap $1-m\ge0.50$.
+
+For a move use $-1.50\le Z\le1.50$. Otherwise $z\le u+1$
+so when $z\ge1.70$ use $-0.76\le Z\le1.50$, raising the lower
+bound to $-0.35$ whenever $z\ge2$ is known. For a merge
+$r\le u+2$, giving $R\in[-1.50,1.50]$. In the three-bin case
+$r\le u+3$, giving $R\in[-1.50,2.60]$.
+
+**Score comparison.** Up to telescoping terms a bin $[i,j]$ of
+width $l$ scores $-Al^3-Tl(B(i)+B(j))+(B(j)-B(i))^2/l$.
+All three gains start with
+$$
+ 3A[aef-pe(p+e)]+\frac{(D+H)^2}{p+e}-\frac{h^2}{p}.
+$$
+For a move add
+$$
+ T[(p+a)(D+X)+e(Z-H)]+\frac{(Z+D)^2}{f}-\frac{(Z-X)^2}{a}.
+$$
+For either other case add
+$$
+ T[p(D+X)+fX+e(D-h)+aZ]-\frac{(Z-X)^2}{a}
+$$
+and the following last term for the respective case.
+$$
+ \begin{aligned}
+ \text{Merge}\quad
+ &-3Abf(b+f)+T[b(Z+D)+f(D-R)]
+   +\frac{(R+D)^2}{b+f}-\frac{(R-Z)^2}{b},\\
+ \text{Three}\quad
+ &3A(b-1)(1-f)(b+f)+T[bZ+(1-f)R+D-(b+f)J]\\
+ &\hspace{18mm}+(D+J)^2+\frac{(R-J)^2}{b+f-1}-\frac{(R-Z)^2}{b}.
+ \end{aligned}
+$$
+
+For a move increase the denominator $f$ to $a$ in the positive
+square. In the last row increase $b+f-1$ to $b$. The latter makes
+the expression affine in $R$ for fixed $J$. The merge row is
+concave in $R$. Try both endpoints. In the last row evaluate at
+$J=0.42$ and subtract
+$$
+ [D+0.42+(0.42-R)_+-2.618]_+^2 .
+$$
+This covers every $J\le0.42$. The quadratic coefficient is at
+least one and half the derivative at the cap is at most the
+quantity inside the brackets, since $b+f\ge2$ and $b\ge1$.
+
+Hold fixed the bounded coordinate $X$ or $H$ specified above, and
+$Z$ (or $Z-X$ for $z\le1.70$). The expression is concave in $h$,
+since the positive square in $H$ has coefficient at most $1/p$.
+Try both endpoints of $h$. Now replace $(D+H)^2$ by its tangent
+at the least $H$ for that endpoint. The remaining expression is
+separately concave in the two height coordinates. For instance the
+move has square difference $(D+X)(D-X+2Z)/a$. Thus endpoint
+checks suffice for the heights.
+
+The function `dip_box` bounds these expressions on boxes of
+$p,e,f,b$ with endpoints in thousandths. It intersects the width
+ranges with $1\le a\le2$ and the case constraints, rounding height
+bounds outwards. Use the least possible value of each signed product
+in the displayed grouping, $2.6189<T<2.619$ and round gains down
+in billionths. Bisect the longest width range whenever this fails
+to give strict positivity. Every box is excluded or proves positive
+gain. Thus no list with $V\le0.26$ passes $H_2$.
+
+**Passing the first tests.** For (D1) also require
+$B(\pm1)\in[-0.34,0.25]$, $B(\pm2)\in[-0.35,1.50]$ and
+$B(-r)>-D$ for $1\le r\le2$. Use the following lower walls on
+each half, in addition to all earlier conditions. Choose the column
+by the height at distance one. The first band starts at $-0.34$,
+and each subsequent band starts at the preceding upper edge.
+The upper wall to distance one is $1.50$.
+$$
+ \begin{array}{c|rrrrrrrrrrrr}
+ \text{upper edge}&-.30&-.25&-.20&-.15&-.10&-.05&0&.05&.10&.15&.20&.25\\
+ {[0,.70]}&-.36&-.33&-.29&-.26&-.23&-.20&-.16&-.13&-.10&-.08&-.05&-.025\\
+ {[.70,1]}&-.40&-.35&-.32&-.28&-.25&-.22&-.19&-.16&-.12&-.09&-.07&-.04
+ \end{array}
+$$
+Mark zero on the unit lattice from $-4$ to $4$. This gives
+$V\le2(0.34)^2<0.24$. Three-bin replacements are rigid.
+On $[-1,2]$ write $P=Y(-1)$, $R=Y(1)$, $Z=Y(2)$ and $J=Y(y)$
+for a split at $y\in[0,1]$. The two-bin score deficit is
 $$
  P^2+R^2+(Z-R)^2-\frac{(P-J)^2}{1+y}-\frac{(Z-J)^2}{2-y}.
 $$
-Here $0.97<P,R<1.07$ and $5.23<Z<6$. In `dip_geometry` take
-$P^2\ge0.97^2$, the larger endpoint square for $(P-J)^2$,
-and $R=1.07$ in the decreasing sum of the two terms using $R$.
-On each panel $[a,b]$ of length $0.001$ use the smaller
-denominators and try both ends of
-$[2.618a^2/2-0.35,2.619b^2/2+M]$ for $J$ by concavity.
-For each choice the tangent in $Z$ at $5.23$ is positive up to
-$6$. This suffices by convexity. Reflect for the left test.
+Use $P\in[0.969,1.650]$, $Z\in[4.886,6.740]$ and set $R$ to
+$1.310$ plus the band upper edge, since $2R<Z$ throughout.
+On each panel $[i,j]$ of length $0.002$ take the smaller
+denominators. For $J$ try both endpoints by concavity, using the
+lower wall plus $1.309i^2$ and the upper wall plus $1.310j^2$,
+rounded outwards to thousandths. What remains is a sum of two
+convex quadratics in $P,Z$. Minimise each on its interval,
+including the linear cases. The function `unit_lattice` verifies
+strict positivity throughout. Reflect for the left triple.
 
-**Reaching the dip.** Suppose a list has $V\le v=0.26$. Take
-a bin containing zero with its nearer endpoint marked. At a cut
-use either incident bin. Reflect to write it as $[-t,x]$ with
-$x\ge t\ge0$. Its width $p=x+t$ satisfies $1\le p<1.21$ by
-$A(p^2-1)\le v$. In particular $t<0.605$ and $0.5\le x<1.21$.
-The next cut $z=x+a$ lies in $[1.50,3.21)$, short of the strip.
-Hence there is a cut $r=z+b$ after it. The second triple on this
-side is $(-t,x,z,r)$.
+**An alternative for the count.** Drop the conditions for passing
+the first tests. Instead impose
+$$
+ -0.40\le B(1)\le0.55,\qquad |B(0.50)-B(-0.50)|<0.50 .
+$$
+On the left take $B(-0.50)\in[-0.64,2]$, $B(-1.50)\in[-1.50,3.50]$
+and stay above $-D$ between them. These paths still have
+$V(H_2)>0.26$. They give more than $339$ billionths disjoint
+from the earlier [first-level contributions](#two-increments-at-a-common-cut).
+They may overlap (D1).
 
-Use the visit time $u$ on this longer side. Replace $x$ by $u$
-and write $P=u+t$ for the new first width.
-Use one of three comparisons. Here $k$ counts the old bins in
-the comparison and $s$ counts new unit bins between the new
-first and last bins. Call the last new width $C$.
+**Probability for each event.** The function `dip_masses` uses the
+[transition bounds](#an-explicit-crossing-at-the-first-level)
+with height cells of width at most $0.01$, rounding masses down in
+units of $10^{-60}$. For (D1) multiply the two half probabilities,
+summing over disjoint endpoint bands on each. For the alternative,
+join the two halves at distance $0.50$, keeping only cell pairs
+entirely within the allowed difference up to null boundaries.
 
-| Condition | Old cuts used | New cuts | $(k,s)$ | $C$ |
-|:--|:--|:--|:--|:--|
-| $z\ge u+1$ | $-t,x,z$ | $-t,u,z$ | $(2,0)$ | $z-u$ |
-| $z<u+1,\ r<u+2$ | $-t,x,z,r$ | $-t,u,r$ | $(3,0)$ | $r-u$ |
-| $z<u+1,\ r\ge u+2$ | $-t,x,z,r$ | $-t,u,u+1,r$ | $(3,1)$ | $r-u-1$ |
+On the right let $s=u-1$, $x=B(1)$ and $y=B(1.70)$.
+Conditional on $x$, the joint density of $s,y$ is
+$$
+ \frac{x+D}{s}\phi_s(x+D)\,\phi_{0.70-s}(y+D)
+$$
+by the first passage formula and the strong Markov property.
+Use panels of length $0.002$ for $0.21\le s\le0.50$. Each
+factor separately has its minimum at a corner of its time and
+height rectangle by unimodality in each variable. Multiply the
+two lower bounds and integrate over each panel and height cell.
 
-In the first row leave the third bin unchanged. Always
-$1.21\le P\le1.975$, $1\le C\le2$. Whenever $r$ is used it is below
-$u+3$. Thus all old endpoints used have noise bounded by $M$.
-
-**Score gain.** Put $n=P+C+s$ and $w=D-M$. A lower bound on
-the gain in each row is
-$$
- TL+W-A(P^3+C^3+s-n^3/k^2).
-$$
-Use the following values, with $W_0=w^2-v-4M^2$.
-$$
- \begin{array}{c|l|l}
- (k,s)& L & W\\\hline
- (2,0)& nD-(n+1.74)M & W_0\\
- (3,0)& nD-(n+2(n-2))M & W_0+2Mw\\
- (3,1)& (P+1)D-(n+2P-1)M+0.20(1+C) &
- W_0+(D-0.20)^2-w^2/2
- \end{array}
-$$
-For fixed endpoints a bin $[i,j]$ of width $l$ contributes, up
-to telescoping terms,
-$$
- -Al^3-Tl(B(i)+B(j))+(B(j)-B(i))^2/l .
-$$
-Jensen gives the cubic bound. For the linear part put
-$e=u-x=P-p\in(0,0.87]$. After removing the factor $T$, the
-coefficients on the old heights in order are
-$$
- \begin{array}{c|rrrr}
- (2,0)&-e&n&e&\\
- (3,0)&-e&p+a&a+b&e-a\\
- (3,1)&-e&p+a&a+b&1+e-a .
- \end{array}
-$$
-The first two rows also have $-n$ on $B(u)$. The last has
-$-(P+1)$ on $B(u)$ and $-(1+C)$ on $B(u+1)$. Use the worst
-endpoints of the height ranges. In the middle row $e<a$ and
-$a\le n-2$. In the last row $1+e-a>0$ and $e\le P-1$.
-
-For the noise squares the old first bin costs at most
-$p[v-A(p^2-1)]\le v$ by overlap at least one and $2A>v$.
-The last old bin costs at most $4M^2$. For $k=3$ the middle
-bin costs nothing further in this bound. Indeed
-$$
- (B(z)-B(x))^2/a\le 2M[(B(x)+M)+(B(z)+M)].
-$$
-The linear terms at $x,z$ pay for this above their worst values,
-since both coefficients including $T$ exceed $2M$.
-
-The two new bins touching $u$ contribute at least $w^2$ together.
-Two refinements give the displayed $W$.
-
-* In the middle row let $y=B(-t)+M$ or $B(r)+M$.
-  The corresponding new square contributes at least $w^2/2+wy$.
-  The linear term has slack $Tq(2M-y)$ with $q=e$ or $a-e$.
-  The two improvements sum to at least
-  $2M[\min(w,Te)+\min(w,T(a-e))]\ge2Mw$, since $Ta>w$.
-* In the last row put $J=B(u+1)$. For the new unit bin use
-  $(D+J)^2$ together with $-T(1+C)J$. The sum decreases up to
-  $J=-0.20$ since $D<T$. Keep $w^2/2$ from the first bin.
-
-The bound is separately concave in $P,C$ since $n/k^2<1$
-and each width is at least one. Checking the four corners
-per row with $T>2.618$ gives $L>0$ and gain above $0.04$.
-This rules out every cheap list for $H_2$.
+Work backwards from $4.50$ through $3.50,u+1,2,1.70$ for the
+remaining weights. Group the time panels into intervals of length
+at most $0.03$. The two durations adjacent to $u+1$ are $s$ and
+$1.50-s$. Use the smaller free density at the two extreme durations
+and the bridge losses at the longest duration. For a sine bound
+use the leading term at the longest duration and the relative error
+at the shortest. This is uniform over the group. Finally double
+each lower sum for the disjoint reflection. The checker returns
+$2352$ trillionths for (D1) and $339$ billionths for the count,
+both rounded down.
 
 ### Testing three consecutive bins against two on the lattice
 
@@ -3820,7 +3889,7 @@ $V(C)=2d(C-b)$. For the [local tests](#testing-every-triple) and
 the [32 levels](#how-much-do-crossings-contribute),
 $$
  \begin{aligned}
- E U&>0.324147,& E N&>0.189344,\\
+ E U&>0.324147,& E N&>0.1893444,\\
  \Pr\{V(Q_2)>1/4\}&>0.091646,&
  \Pr\{V(Q_2)>1/2\}&>0.044840,\\
  \Pr\{U>r_*\}&>0.0008994.
@@ -4286,21 +4355,32 @@ $(a,i,\tau,k)$. Its middle bin contains zero and the test above
 applies to exactly this triple. For $\tau<0$ use the right triple
 of the other list. Thus, writing $N(M)$ for the count at $M$,
 $$
- E N=E N(Q_{23})\ \ge\ E N(H_2)\ >\ E N(H_1)\ >\ E N(D_{\rm cut})\ \ge\ 0.189344095 .
+ E N(H_1)\ >\ E N(D_{\rm cut})\ \ge\ 0.189344095 .
 $$
 The step from $D_{\rm cut}$ to $H_1$ gains more than $8\cdot10^{-47}$ by the
 [explicit crossing at the first level](#an-explicit-crossing-at-the-first-level).
 Those paths have $V(D_{\rm cut})<0.24$ so they are outside the
 first-level contributions just counted. For the next step
 [(D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts) gives
-$E[N(H_2)-N(H_1)]>1.3\cdot10^{-30}$ from the first level alone.
+$E[N(H_2)-N(H_1)]>2.35\cdot10^{-9}$ from the first level alone.
 The [tube in (D2)](#the-second-triple-can-change-all-32-decisions-at-once)
 adds 32 times its probability. These two path events are disjoint
-since the tube has $B(r)>-1.1$ throughout $[1.21,1.37]$.
-Both have $V(H_1)<0.24$.
-These strict gains do not affect the displayed decimals.
-Different levels may count the same path. The numerical additions
-to the lower sums do not bound the probability differences between minima.
+since the tube has $B(\pm r)>-1.50$ throughout $[1.21,1.50]$.
+
+For the total at $H_2$ use the alternative event in the
+[dip calculation](#a-first-level-crossing-from-a-dip-between-possible-cuts).
+The difference at half a unit excludes both signs of the central
+test. On the side of the dip the height at one is in $[-0.40,0.55]$.
+The falling paths require both heights below $-0.50$ and the first
+row of the table requires both above $0.56$. Thus we can add
+$339$ billionths at level one to the sums for $D_{\rm cut}$, giving
+$$
+ \Pr\{V(H_2)>1/4\}\ge0.091646879,\qquad
+ E N=E N(Q_{23})\ge E N(H_2)\ge0.189344434 .
+$$
+This calculation uses no condition on $H_1$. We do not add the
+reversals again, since they could overlap the alternative event.
+Different levels may count the same path.
 
 **A crossing on the same path.** In the first row take $z=0$,
 impose the fixed early upper bound $L-G$ and insert time $1.5$.
@@ -6299,7 +6379,7 @@ In the first seven rows each filename begins with `check-local-`.
 | [Height boxes](#bounding-the-joint-minimum-on-a-height-box) and [central peaks](#checks-on-paths-with-a-central-peak) | [score.js](../sim/homogeneous/check-local-score.js) | **Computer-assisted** checks on individual boxes and the recursion |
 | [Score-free benchmark](#a-benchmark-without-the-score) and [paired points](#pairing-points-one-bin-apart) | [geometry.js](../sim/homogeneous/check-local-geometry.js), [pairs.py](../sim/homogeneous/check-local-pairs.py) | **Computer-assisted** bounds and the [limit of using total increments](#what-the-total-increment-can-certify) |
 | [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) `central` and [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** lower sum for the level count, with disjoint additions at levels 1 to 4 |
-| [First-level crossing](#an-explicit-crossing-at-the-first-level) | [sharing.py](../sim/homogeneous/check-local-sharing.py) | **Computer-assisted** first-level crossings from sharing both bins and [adding the second triple](#a-first-level-crossing-from-a-dip-between-possible-cuts), plus a separate addition for $U$ |
+| [First-level crossing](#an-explicit-crossing-at-the-first-level) | [sharing.py](../sim/homogeneous/check-local-sharing.py) | **Computer-assisted** first-level crossings from sharing both bins and [adding the second triple](#a-first-level-crossing-from-a-dip-between-possible-cuts), plus disjoint contributions for $U$ and $H_2$ |
 | [Point pairs with a neighbouring bin](#one-new-cut-in-place-of-two) | `halves.cpp pair` and [replacement.py](../sim/homogeneous/check-local-replacement.py) | **Computer-assisted** lower bound for the mean loss, with additions at pair indices 1 to 40 |
 | [Four phases](#why-moving-the-cuts-alone-cannot-suffice), [narrow strips](#overlapping-triples-in-narrow-strips) and the [small-loss ratio](#a-bound-on-the-small-loss-ratio) | [phases.py](../sim/homogeneous/check-local-phases.py), [strips.cpp](../sim/homogeneous/check-local-strips.cpp) | **Computer-assisted** restrictions on possible cheap lists |
 | [Long intervals near maximum count](#replacing-three-bins-near-the-maximum-count) | [triples.py](../sim/homogeneous/check-local-triples.py) | **Computer-assisted** spare length and score bounds for the long fit |
@@ -6346,10 +6426,10 @@ suggest that the second triple on each side contributes more.
 [The simultaneous crossing](#the-second-triple-can-change-all-32-decisions-at-once)
 proves this step can add every level, but the tube gives negligible
 mass. The [dip between possible cuts](#a-first-level-crossing-from-a-dip-between-possible-cuts)
-uses separate hitting times on the two sides. Its probability
-bound at level one is still very small. Try requiring a dip on
-only one side by ruling out cheap lists oriented the other way.
-Charge for the outer heights only on the extensions still feasible.
+now needs only one side, but the level-one bound is still small.
+Try shifting the unit lattice to pass the first tests on more paths.
+For the second tests, charge for the outer heights only on the
+extensions still feasible.
 For a given pair, first propagate feasible extensions from each side and
 only then minimise the sum of costs. The [lattice comparison](#testing-three-consecutive-bins-against-two-on-the-lattice)
 suggests trying $H_3$ first. With $t$ fixed this needs at most
