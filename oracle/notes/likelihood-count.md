@@ -3577,6 +3577,24 @@ for the reward estimates. Build with
 <code>lake build HistogramAIC.LikelihoodBroadSchedule</code>.
 No human has read this proof.
 
+**Lean.** [<code>Broad.approximation_event</code>](../lean/HistogramAIC/LikelihoodBroadApprox.lean)
+bounds the broad velocity along the motion by comparison with the
+initial centered residual $C$. On the same event as above, simultaneously
+on every block, for $|s|\le\tau$ and every $x\in[l,r]$,
+$$
+ |v_s(\phi_s(x))-C(x)|\le D+18B\tau .
+$$
+[<code>Broad.field_group</code>](../lean/HistogramAIC/LikelihoodBroadApprox.lean)
+expresses the velocity as a convex combination of the two endpoint
+values of the moving bridge, with zero at either outer endpoint.
+Order preservation keeps the tag between the corresponding endpoints.
+[<code>Broad.Window.approx</code>](../lean/HistogramAIC/LikelihoodBroadApprox.lean)
+uses the initial scan on each side of the tag, each containing at most
+$2m$ observations. This costs $D$. The shift of either endpoint costs
+at most $9\cdot 2B\tau$. No scan of the transported sample is needed.
+Build with <code>lake build HistogramAIC.LikelihoodBroadApprox</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.total_lip</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
 gives a locally Lipschitz extension for each fixed initial sample,
 $n>0$. Freeze the rank counts, eligibility tests and representatives

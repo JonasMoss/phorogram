@@ -258,15 +258,18 @@ def Ready (n : ℕ) [NeZero n] (hd : 0 < floorWeight n) (X : Sample n) :=
 
 theorem scheduled_event : ∀ᶠ n : ℕ in atTop, ∃ h : Sizes n,
     ∀ [NeZero n], ∃ E : Set (Sample n), MeasurableSet E ∧ (iid n).real E ≤ 2/(n:ℝ)^4 ∧
-      ∀ X ∉ E, Ready n h.floor_pos X := by
+      ∀ X ∉ E, Regular X ∧ Scan X n (scanLevel n) ∧ Ready n h.floor_pos X := by
   filter_upwards [sizes] with n h
   refine ⟨h,?_⟩
   intro hn
   obtain ⟨E,hE,hp,he⟩ := activation_event n (groupSize n) (by linarith [h.four])
   refine ⟨E,hE,(hp.trans (add_le_add le_rfl h.tail)).trans_eq (by ring),?_⟩
-  intro X hx i
+  intro X hx
+  obtain ⟨reg,scan,ha⟩ := he X hx
+  refine ⟨reg,scan,?_⟩
+  intro i
   have hw : stop i-start i = block n := Pair.block_width i
-  have hh := he X hx _ i (cutoff n) (floorWeight n) (duration n) h.floor_pos
+  have hh := ha _ i (cutoff n) (floorWeight n) (duration n) h.floor_pos
   dsimp only at hh
   exact hh (hw.symm ▸ h.wide) (by rw [hw]; exact h.cutoff_bound)
     (hw.symm ▸ h.cap_noise) (by rw [hw]; exact h.group_bound) h.floor_bound h.short

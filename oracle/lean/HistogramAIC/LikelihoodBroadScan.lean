@@ -204,16 +204,18 @@ theorem lower_boundary (a : Fin (splits (binCount X l r) m c + 1)) :
       (Fin.cons_succ ..).trans (bridge_centered ord hm strict a)⟩
 
 omit [NeZero n] in
-theorem upper_boundary (hlr : l < r) (hc : binCount X l r ≤ c)
-    (a : Fin (splits (binCount X l r) m c + 1)) :
+theorem group_right
+    (hlr : l < r) (hc : binCount X l r ≤ c) (hx : x ≤ r)
+    (a : Fin (splits (binCount X l r) m c+1))
+    (hi : ∀ i : Fin (splits (binCount X l r) m c+1), a < i →
+      x ≤ pos X l r (binCount X l r) (i.val*m)) :
     let p := plan n (binCount X l r) m c
-    let x := pos X l r p.count (a.val*m)
     ∃ y, x ≤ y ∧ y ≤ r ∧ binCount X l y ≤ a.val*m+2*m ∧
       Fin.snoc (α:=fun _ : Fin (splits (binCount X l r) m c+1) => ℝ)
         (bridge p l r X) 0 a = centered X l r y := by
   induction a using Fin.lastCases with
   | last =>
-    refine ⟨r,(node_mem hlr.le X _).2,le_rfl,?_,?_⟩
+    refine ⟨r,hx,le_rfl,?_,?_⟩
     · have he : splits (binCount X l r) m c = (binCount X l r+1)/m-1 := by simp [splits,hc]
       have hb := (Nat.div_lt_iff_lt_mul hm).mp
         (show (binCount X l r+1)/m < splits (binCount X l r) m c+2 by omega)
@@ -224,11 +226,22 @@ theorem upper_boundary (hlr : l < r) (hc : binCount X l r ≤ c)
     let p := plan n (binCount X l r) m c
     let y := atNode l r X (p.boundary a)
     have he : binCount X l y = (a.val+1)*m := ord.boundary_count hm strict a
-    refine ⟨y,pos_mono hlr.le ord.mono p.count
-      (Nat.mul_le_mul_right m (Nat.le_succ a.val)),(node_mem hlr.le X _).2,?_,?_⟩
+    refine ⟨y,hi a.succ (Nat.lt_succ_self _),(node_mem hlr.le X _).2,?_,?_⟩
     · rw [he,Nat.add_mul,one_mul,Fin.val_castSucc]; omega
     rw [Fin.snoc_castSucc]
     exact bridge_centered ord hm strict a
+
+omit [NeZero n] in
+theorem upper_boundary (hlr : l < r) (hc : binCount X l r ≤ c)
+    (a : Fin (splits (binCount X l r) m c + 1)) :
+    let p := plan n (binCount X l r) m c
+    let x := pos X l r p.count (a.val*m)
+    ∃ y, x ≤ y ∧ y ≤ r ∧ binCount X l y ≤ a.val*m+2*m ∧
+      Fin.snoc (α:=fun _ : Fin (splits (binCount X l r) m c+1) => ℝ)
+        (bridge p l r X) 0 a = centered X l r y := by
+  apply group_right ord hm strict hlr hc (node_mem hlr.le X _).2 a
+  intro i hi
+  exact pos_mono hlr.le ord.mono _ (Nat.mul_le_mul_right m hi.le)
 
 theorem Window.initial (w : Window X l r J) (hc : binCount X l r ≤ c)
     (small : noise n c J ≤ r-l) :
@@ -281,6 +294,22 @@ theorem decode_window (scan : Rate.Scan X n J) (hj : 0 ≤ J)
   rw [(decode_match i X).count hu hv]
   exact scan (hl.trans hu) (hv.trans hr) h (count_le X u v)
 
+omit [NeZero n] in
+theorem decode_strict (reg : Rate.Regular X) (i : Fin (j+1)) :
+    let Y := decode n (record i (draw n X))
+    ∀ a b, a < b → Y b ≤ stop i → Y a < Y b := by
+  let Y := decode n (record i (draw n X))
+  have ho : Ordered Y (start i) := decoded n i _
+  have he : Match i Y X := decode_match i X
+  obtain ⟨σ,hσ⟩ := he
+  have strict (a b : Fin n) (hab : a < b) (hy : Y b ≤ stop i) : Y a < Y b := by
+    apply lt_of_le_of_ne (ho.mono hab.le)
+    intro eq
+    have ha := hσ a (.inl ⟨ho.left a,eq.trans_le hy⟩)
+    have hz := hσ b (.inl ⟨ho.left b,hy⟩)
+    exact hab.ne (σ.injective (reg.inj (ha.symm.trans (eq.trans hz))))
+  exact strict
+
 theorem decode_initial (scan : Rate.Scan X n J) (reg : Rate.Regular X)
     (hj : 0 ≤ J) (hm : 0 < m) (wide : 1/(n:ℝ) ≤ stop i-start i)
     (hc : binCount X (start i) (stop i) ≤ c)
@@ -292,14 +321,7 @@ theorem decode_initial (scan : Rate.Scan X n J) (reg : Rate.Regular X)
   have ho : Ordered Y (start i) := decoded n i _
   have he : Match i Y X := decode_match i X
   have hb := (he.count le_rfl le_rfl).trans_le hc
-  obtain ⟨σ,hσ⟩ := he
-  have strict (a b : Fin n) (hab : a < b) (hy : Y b ≤ stop i) : Y a < Y b := by
-    apply lt_of_le_of_ne (ho.mono hab.le)
-    intro eq
-    have ha := hσ a (.inl ⟨ho.left a,eq.trans_le hy⟩)
-    have hz := hσ b (.inl ⟨ho.left b,hy⟩)
-    exact hab.ne (σ.injective (reg.inj (ha.symm.trans (eq.trans hz))))
-  exact Window.initial ho hm strict (decode_window scan hj wide) hb small
+  exact Window.initial ho hm (decode_strict reg i) (decode_window scan hj wide) hb small
 
 
 theorem Window.block_cap (w : Window X l r J) (hc : 2*n*(r-l)+7*J ≤ c) :

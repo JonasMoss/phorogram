@@ -3211,6 +3211,9 @@ minimax claim over all of $\ell^2$.
   group size under the stated budgets).
   [<code>Broad.scheduled_event</code>](../lean/HistogramAIC/LikelihoodBroadSchedule.lean)
   checks the budgets (**Lean** for all sufficiently large sample sizes).
+  [<code>Broad.approximation_event</code>](../lean/HistogramAIC/LikelihoodBroadApprox.lean)
+  controls the broad velocity along the motion uniformly by the initial
+  bridge with error $D+18B\tau$ (**Lean** on the same event).
   Next bound the broad reward derivative. Initial
   exception bounds and the change of law remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for

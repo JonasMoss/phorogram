@@ -266,7 +266,7 @@ theorem Window.lower [NeZero n] {l r J : ℝ} (w : Window X l r J)
 theorem activation_event (n : ℕ) [NeZero n] (m : ℕ) (hm : 2 ≤ m) :
     ∃ E : Set (Sample n), MeasurableSet E ∧
       (iid n).real E ≤ 1/(n:ℝ)^4 + failure n (m-2) ∧
-      ∀ X ∉ E, ∀ j (i : Fin (j+1)) (c : ℕ) (d τ : ℝ) (hd : 0 < d),
+      ∀ X ∉ E, Regular X ∧ Scan X n (scanLevel n) ∧ ∀ j (i : Fin (j+1)) (c : ℕ) (d τ : ℝ) (hd : 0 < d),
         let L := stop i-start i
         let J := scanLevel n
         let B := 2*noise n c J
@@ -282,8 +282,10 @@ theorem activation_event (n : ℕ) [NeZero n] (m : ℕ) (hm : 2 ≤ m) :
   obtain ⟨A,hA,hp,he⟩ := Rate.reward_event n (NeZero.pos n)
   obtain ⟨F,hF,hq,hf⟩ := abundant_event n (m-2)
   refine ⟨A ∪ F,hA.union hF,(measureReal_union_le _ _).trans (add_le_add hp hq),?_⟩
-  intro X hx j i c d τ hd L J B D hw hc hs hlow hfrac ht hbudget
+  intro X hx
   obtain ⟨reg,h⟩ := he X fun ha => hx (.inl ha)
+  refine ⟨reg,(h n).1,?_⟩
+  intro j i c d τ hd L J B D hw hc hs hlow hfrac ht hbudget
   have hj := (scanLevel_pos (NeZero.pos n)).le
   have w := decode_window (h n).1 hj hw
   have hb := w.block_cap hc
