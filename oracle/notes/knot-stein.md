@@ -885,158 +885,296 @@ Since $2k\sigma/a\to4/c$, this proves the formula.
 
 **Theorem (Paper).** In the continuum unit-slope experiment fix
 $k\ge1$. Use price zero, all partitions, floor $d$ and length
-$d(k+1+w)$, where $w\downarrow0$ and
+$d(k+1+w)$. Write $\epsilon=\sqrt w$ and $\eta=1/t=d^{-3/2}$.
+Suppose $w\downarrow0$, $d\to\infty$,
+$\log(1/w)=o(t^2)$ and $tw^{3/2}\to c\in[0,\infty)$. Then
 $$
- t=d^{3/2}\ge w^{-4/3},\qquad t w^{3/2}\to c\in[0,\infty).
+ E(N-m)=A_k(c)w+B_k(c)\sqrt w/t+o(w+\sqrt w/t). \tag{OM}
 $$
-For example $t=w^{-4/3}$ gives $c=0$. For independent standard
-Brownian motions $V_i$ minimise
-$$
- \sum_{i=1}^k V_i(u_i)+\frac c8\sum_{i=1}^{k+1}(u_i-u_{i-1})^2,
- \qquad 0=u_0\le u_1\le\cdots\le u_k\le u_{k+1}=1.
-$$
-At its almost surely unique minimiser put
-$L_i=V_i(u_i)$, $R_i=V_i(1)-L_i$ and $D_i=L_i-R_i$.
+Here $B_k(c)\ge0$, and $B_k(0)>0$ for $k\ge2$. To give the
+coefficients, let $V_1,\ldots,V_k$ be independent standard
+Brownian motions. On the simplex
+$0=u_0\le u_1\le\cdots\le u_k\le u_{k+1}=1$ put
+$p_j=u_j-u_{j-1}$, $H_c(u)=-(c/8)\sum_{j=1}^{k+1} p_j^2$.
+Minimise $\sum_i V_i(u_i)-H_c(u)$. At its almost surely unique
+minimiser write $L_i=V_i(u_i)$, $R_i=V_i(1)-L_i$ and $D_i=L_i-R_i$.
 Then
 $$
- \lim\frac{E(N-m)}w
- =E\left[-2\sum_{i=1}^k L_iR_i
-         -\sum_{i=1}^{k-1}(L_iL_{i+1}+R_iR_{i+1})\right]
- =\frac12\left(E\sum_{i=1}^k D_i^2
-               -E\sum_{i=1}^{k-1}D_iD_{i+1}-k\right).
-$$
-The second identity follows by expanding and using the independent
-terminal values $L_i+R_i$. At $k=1,c=0$ the answer is one, by
-reflection. Indeed $-L_1,R_1$ have joint density $2(x+y)\varphi(x+y)$
-on the positive quadrant. The sign at larger $k$ needs the
-neighbouring products. This limit concerns a fixed number of
-bins and growing floors, unlike the fixed-floor limit in
-[the leading term at a fixed count](knot-tilt.md#exact-leading-term-at-each-fixed-count).
-
-An independent AI agent checked the argument. No human has read this.
-
-**Separating the moving strips.** In floor units work on
-$[0,k+1+w]$ with signal $tx$. It suffices to require $k+1$ bins.
-By Jensen any smaller count has a fixed positive gap in unscaled
-bias from the equal $(k+1)$-partition. The cross term and noise
-in the score are bounded in absolute value by $C_k(tH+H^2)$
-with $H$ the path supremum, since all widths are at least one.
-Thus by the Brownian maximum bound a smaller count can win only
-with exponentially small probability in $t^2$. Its contribution
-divided by $w$ vanishes by Cauchy–Schwarz.
-
-Use cuts $i+wu_i$. On $[i,i+w]$ write Brownian increments
-from the left endpoint as $\sqrt w B_i(s)$ at relative time $s$.
-The $B_i$ are independent standard Brownian motions, independent
-of the core increments $G_j$ in the $k+1$ gaps. The $G_j$ are
-independent centred normals of variance one at either end and
-$1-w$ in the interior. For a list of paths $B$ put
-$$
- C_j(B,u)=B_{j-1}(1)-B_{j-1}(u_{j-1})+B_j(u_j),
-$$
-with missing paths identically zero. The bin increments and widths
-are $G_j+\sqrt w C_j(B,u)$ and $1+w p_j$ with $p_j=u_j-u_{j-1}$.
-
-Set $S_i=(G_i+G_{i+1})/2$, write $S$ also for the linear paths
-$S_i(s)=s S_i$, and introduce $Z=B-\sqrt w S$.
-Let $H_0=1+\sum\|B_i\|_\infty+\sum|G_j|$. Up to terms common to
-all cuts, dividing the fitting score by $2t\sqrt w$ gives
-$$
- F_w(Z,u)+O_k(w^{4/3} H_0^2),
-$$
-$$
- F_w(Z,u)=
- -\sum_i Z_i(u_i)
- +\frac w2\sum_j(u_{j-1}+u_j) C_j(Z,u)
- -\frac{tw^{3/2}}8\sum_j p_j^2
- -\frac{tw^{5/2}}{24}\sum_j p_j^3 .
-$$
-Indeed the cross term in the uncentred score uses midpoints
-$j-1/2+w(u_{j-1}+u_j)/2$. The constant midpoints yield
-$-\sum B_i(u_i)$, and their displacements on the core increments
-add $\sqrt w\sum_i u_iS_i$ up to a constant. In the term multiplied
-by $w/2$ replacing $B$ by $Z$ costs $O_k(w^{3/2}H_0)$.
-The bias contributes the last two terms by expanding the cubes.
-The noise score differs from $\sum G_j^2$ by $O_k(\sqrt w H_0^2)$
-before division, giving the claimed remainder.
-
-**Controlling the effect of that remainder.** Write $U$ for the
-fitted cut parameters and $U'$ for a maximiser of $F_w(Z,\cdot)$
-chosen using $Z$ alone. For an independent copy $Z'$ and
-$\gamma=w^{2/3}$ consider the gains in the maxima upon replacing
-$Z$ by $Z\pm\gamma Z'$. The expected sum of gains is $O_k(\gamma^2)$
-since each perturbed field has the law of $\sqrt{1+\gamma^2}Z$
-and the random linear part has uniformly integrable absolute supremum.
-Test the two maxima using $U$ and $U'$ in the more favourable order.
-With $\ell(Z,u)$ the random linear part, this bounds
-$$
- \gamma E|\ell(Z',U)-\ell(Z',U')|
- \le O_k(\gamma^2)+E[F_w(Z,U')-F_w(Z,U)]
- =O_k(\gamma^2)
-$$
-using the remainder estimate and optimality. Conditionally on
-$U,U'$, the leading term $-\sum_i (Z'_i(U_i)-Z'_i(U'_i))$
-is centred normal of variance at least $\sum_i|U_i-U'_i|$ by
-its independent Brownian part. The terms multiplied by $w/2$
-cost only $O_k(w)$ in mean absolute value. Hence
-$$
- E\sqrt{\sum_i|U_i-U'_i|}=O_k(w^{2/3}).
-$$
-The $2/5$-Hölder norms of the $Z_i$ have uniformly bounded
-moments of all finite orders by Brownian scaling and a dyadic
-normal maximum bound. Consequently by Hölder with exponents
-$5,5/4$,
-$$
- E\sum_j|G_j|\,
- |C_j(Z,U)-C_j(Z,U')|=O_k(w^{8/15})=o(\sqrt w).
-$$
-
-**The noise expansion.** Couple all $w$ by taking $B=V$ and
-forming the core increments by scaling fixed independent standard
-normals $G^0$. Then $Z\to V$ uniformly almost surely, both
-$U,U'$ converge almost surely to the stated minimiser, and
-$G\to G^0$. Indeed the normalised scores converge uniformly
-after removal of common terms. Uniqueness follows by varying
-each terminal value $V_i(1)$ given its bridge and all other paths.
-The minimum is concave in this value with slope $u_i$ for
-each minimiser at every differentiability point. A conditional
-normal avoids the exceptional countable set.
-
-Expand the realised noise at $U$,
-$$
  \begin{aligned}
- N={}&\sum_j G_j^2+2\sqrt w\sum_j G_j C_j(Z,U)\\
- &+w\sum_j\big[C_j(Z,U)^2+2G_j C_j(S,U)-p_j G_j^2\big]
-   +O_k(w^{3/2} H_0^2).
+ A_k(c)&=E\left[-2\sum_{i=1}^k L_iR_i
+         -\sum_{i=1}^{k-1}(L_iL_{i+1}+R_iR_{i+1})\right]\\
+ &=\tfrac12\left(E\sum_{i=1}^k D_i^2
+               -E\sum_{i=1}^{k-1}D_iD_{i+1}-k\right),\\
+ B_k(c)&=2\operatorname{tr}(\Lambda M_{aa}(\mathbf1,0,H_c)).
  \end{aligned}
 $$
-In the first line replace $U$ by $U'$ at cost $o(w)$ in mean.
-By Gaussian regression
+Here $\Lambda$ has diagonal two, adjacent entries minus one and
+other entries zero. $M$ is the expected ordered maximum defined
+in the lemma below. The second formula for $A_k$ follows by
+expanding and using the independent terminal values $L_i+R_i$.
+At $k=1,c=0$ we have $A_1(0)=1$ by reflection, since $-L_1,R_1$
+have joint density $2(x+y)\varphi(x+y)$ on the positive quadrant.
+
+For $w=d^{-r}$ with $1<r<3$ the sign is therefore that of
+$A_k(0)$ when nonzero. For $r>3$ and $k\ge2$ it is positive
+for all sufficiently large $d$. At $r=3$ the coefficient of $w$
+is $A_k(0)+B_k(0)$. More generally if $t\sqrt w\to\gamma\in(0,\infty)$
+it is $A_k(0)+B_k(0)/\gamma$. Thus whenever $A_k(0)<0$ there is
+a threshold at $\gamma=B_k(0)/|A_k(0)|$. The
+[sign test](#a-statistical-sign-test-for-the-ordered-minima)
+concerns only $A_{16}(0)$.
+These limits concern growing floors, unlike the fixed-floor
+limit in [the leading term at a fixed count](knot-tilt.md#exact-leading-term-at-each-fixed-count).
+An independent AI agent checked the expansion. No human has read this.
+
+### Twice differentiating the ordered Brownian maximum
+
+**Lemma (Paper).** For independent standard Brownian motions
+$W_i$ on $[0,1]$, let
 $$
- E[G_j\mid Z]=-\tfrac{\sqrt w}2[Z_{j-1}(1)+Z_j(1)]
-               +O_k(w^{3/2}\sum_i|Z_i(1)|).
+ M(a,b,H)=E\max_{0\le u_1\le\cdots\le u_k\le1}
+ \left[\sum_i(a_iW_i(u_i)+b_i u_i)+H(u)\right]
 $$
-Indeed the bridges are independent of the terminal vector and
-cores, the terminal covariance matrix is $I+O_k(w)$, and each
-relevant cross covariance is $-\sqrt w\,\operatorname{Var}(G_j)/2$.
-Thus the middle term in the first line divided by $w$ has
-limiting mean
+with $H$ deterministic and continuous. For $a_i>0$, $M$ is
+twice continuously differentiable in $(a,b)$. The derivatives
+through order two are jointly continuous also in $H$ with
+the uniform norm. An independent AI agent checked the argument.
+No human has read this.
+
+**Proof.** Use dyadic linear interpolation through level $N$.
+In each row the independent standard normal coordinates are
+the endpoint at level zero and, at level $n\ge1$, the $2^{n-1}$
+standardised midpoint deviations from the preceding interpolation.
+This follows from the conditional laws of the Brownian bridges.
+A level has coefficient functions equal to disjoint tents of
+height $d_n=2^{-(n+1)/2}$, since a midpoint on a segment of length
+$2^{1-n}$ has conditional variance $2^{-1-n}$. Set $d_0=1$ for
+the endpoint function $s\mapsto s$.
+
+Give each level of each row a separate positive amplitude
+$\alpha_{in}$, adding $b_i$ to the scaled endpoint coordinate.
+The expected maximum is smooth in these parameters by changing
+the finite Gaussian densities. Indeed the maximum as a function
+of the input coordinates has at most linear growth. Its parameter
+Hessian is positive semidefinite by convexity under the original
+coupling. Work on compact amplitude and drift boxes, with a
+common positive lower amplitude bound.
+
+Fix a single row and level. Conditionally on all other coordinates
+let $f(y)$ be the maximum as a function of this block's input
+$y=\alpha Z+\mu$, where $Z$ is standard normal and only the
+endpoint block can have nonzero $\mu$. Put $T=\|Z\|_\infty$.
+The diagonal Hessian entry for $\alpha$ satisfies
 $$
- -E\sum_j[V_{j-1}(1)+V_j(1)] C_j(V,u).
+ 0\le \partial_{\alpha\alpha} E f(\alpha Z+\mu)
+ \le \frac{2d_n}{\alpha}E(T^3+2T)
+ \le C d_n(1+n)^{3/2}. \tag{H}
 $$
-The first sum has mean $k+1-(k-1)w$. In the second line,
-the limiting mean of $-\sum_j p_j G_j^2$ is $-1$, since the
-limiting times are independent of $G^0$.
-That of $2\sum_j G_j C_j(S,U)$ is $k$, as each linear path
-contributes $u_i+(1-u_i)$ after averaging over $G^0$.
-These last terms therefore cancel the core variance correction.
-All limits use domination by an integrable quadratic in the
-suprema and normals. What remains is
+To prove this, approximate the maximum on a finite set of times
+by log-sum-exp. Each affine function has slope of $\ell^1$ norm
+at most $d_n$ and supported on at most one coordinate, since
+the tents have disjoint interiors. Thus $\|\nabla f\|_1\le d_n$
+and the Hessian of this smooth approximation is a nonnegative
+combination of outer products of slope differences, by the
+covariance formula. Each difference uses at most two coordinates,
+so
 $$
- E\sum_j C_j(V,u)\big[C_j(V,u)-V_{j-1}(1)-V_j(1)\big]
- =-E\sum_j (R_{j-1}+L_j)(L_{j-1}+R_j)
+ Z^\top f''(y) Z\le 2T^2\operatorname{tr}f''(y).
 $$
-with missing indices zero. Expansion proves the formula.
+The expectation on the left is the amplitude second derivative.
+Gaussian integration by parts gives
+$$
+ \alpha E[T^2\operatorname{tr}f''(y)]
+ =E[\nabla f(y)\cdot(T^2 Z-\nabla_Z T^2)] .
+$$
+Here $T^2$ is locally Lipschitz with gradient of sup norm at most
+$2T$ almost everywhere. This proves (H) by a union bound on
+normal tails. For a drift diagonal entry use the one-dimensional
+endpoint with integration by parts without the weight, giving
+a uniform constant. The estimates pass to the finite maxima
+and then to a dense sequence of times, by differentiating the
+Gaussian densities and dominated convergence.
+
+Now set $\alpha_{in}=a_i$. Each mixed derivative in the separate
+parameters is bounded by the geometric mean of the diagonal
+bounds, by positive semidefiniteness. Their square roots are
+summable over levels. The first derivatives are summably bounded
+as well, by $d_n E T$ for an amplitude and one for a drift.
+Thus the sums of derivatives arising from the chain rule have
+uniformly small tails. For any fixed finite list of levels their
+terms converge locally uniformly as $N$ grows. Indeed move the
+derivatives to the Gaussian densities of just that list. Adding
+higher levels changes the maximum by at most the sum of their
+absolute suprema, independent of the differentiated coordinates,
+with mean bounded by the corresponding tail of
+$C\sum_n d_n\sqrt{1+n}$. The density derivatives have uniformly
+bounded $L^1$ norms on the box for that fixed list. This also
+gives continuity in $H$ since the maximum is one-Lipschitz in
+its uniform norm. The maxima themselves converge in mean by the
+same tail bound. Uniform convergence through two derivatives
+proves the lemma.
+
+### Proof of the expansion
+
+**Separating the moving cuts.** In floor units work on
+$[0,k+1+w]$ with signal $tx$. It suffices to require $k+1$ bins.
+By convexity any smaller count has a fixed positive gap in
+unscaled width cost from the equal $(k+1)$-partition. The
+cross term and noise in the score are bounded in absolute
+value by $C_k(tP+P^2)$ with $P$ the path supremum, since all
+widths are at least one. A smaller count can win only with
+probability exponentially small in $t^2$ by the Brownian
+maximum bound. Cauchy–Schwarz and the logarithmic hypothesis
+make its contribution $o(w)$.
+
+Use cuts $i+wu_i$. On $[i,i+w]$ write Brownian increments
+from the left end as $\epsilon V_i(s)$ at relative time $s$.
+These paths are independent of the noise increments in the
+$k+1$ intervening gaps. Represent those increments by
+$\widetilde G_j$, equal to independent standard normals $G_j$
+at either end and $\sqrt{1-w}\,G_j$ in the interior. With missing
+paths identically zero, put
+$$
+ C_j(u)=V_{j-1}(1)-V_{j-1}(u_{j-1})+V_j(u_j).
+$$
+The noise and width of bin $j$ are
+$\widetilde G_j+\epsilon C_j(u)$ and $1+w p_j$.
+
+**Varying the weight on noise.** Divide the fitting score by
+$2t\epsilon$ and drop terms common to all cuts. Give
+$Y_w(u)=(N(u)-\sum_j\widetilde G_j^2)/(2\epsilon)$ a variable
+coefficient $\theta$, equal to $\eta$ in the actual fit. The
+resulting score is
+$$
+ -\sum_i V_i(u_i)+\epsilon\sum_i\widetilde S_i u_i
+ +H_w^*(u)+\epsilon^2 R(u)+\theta Y_w(u),
+$$
+$$
+ \begin{aligned}
+ \widetilde S_i&=(\widetilde G_i+\widetilde G_{i+1})/2,\\
+ R(u)&=\tfrac12\sum_j(u_{j-1}+u_j) C_j(u),\\
+ H_w^*(u)&=-\tfrac{t\epsilon^3}8\sum_j p_j^2
+            -\tfrac{t\epsilon^5}{24}\sum_j p_j^3 .
+ \end{aligned}
+$$
+Indeed the cross term uses midpoints
+$j-1/2+w(u_{j-1}+u_j)/2$, whose constant parts yield
+$-\sum_i V_i(u_i)$ up to a common term. Expand the cubes of
+the widths for $H_w^*$.
+
+Put $S_i=(G_i+G_{i+1})/2$, $Z_i=G_i-G_{i+1}$ and
+$P_0=1+\sum_i\|V_i\|_\infty+\sum_j|G_j|$. Uniformly in $u$,
+$$
+ \begin{aligned}
+ Y_w(u)&=\sum_i[G_{i+1}V_i(1)+Z_i V_i(u_i)]
+            +\epsilon Q(u)+O_k(\epsilon^2P_0^2),\\
+ Q(u)&=\tfrac12\sum_j(C_j(u)^2-p_j G_j^2).
+ \end{aligned}
+$$
+This follows directly by expanding the squared noise increments
+divided by the widths.
+
+**Second order terms.** Write $J(\theta)$ for the expected
+maximum of the variable score and $h=\epsilon+\eta$. For
+$|\theta|\le C h$,
+$$
+ \begin{aligned}
+ J(\theta)={}&E_G M(\mathbf1-\theta Z,\epsilon S,H_w^*)\\
+ &+\epsilon^2 E R(u^*)+\epsilon\theta E Q(u^*)+o(h^2),
+ \end{aligned}
+$$
+where $u^*$ is the minimiser in the statement.
+The expression for $M$ defines it also for negative scales. Here $W_i=-V_i$
+in the lemma, and the constant $\theta\sum G_{i+1}V_i(1)$ has
+zero mean. Replacing $\widetilde S$ by $S$ costs $O_k(\epsilon^3)$
+in mean. To justify evaluating $R,Q$ at $u^*$, test the score
+with and without these terms at each other's maxima. Along any
+sequence in the stated range both maximisers converge almost
+surely to $u^*$ by uniform convergence and uniqueness, and the
+errors after division by $h^2$ are dominated by $C'P_0^2$.
+For uniqueness, condition on all but one terminal value,
+retaining its bridge. The minimum as a function of this value
+is concave, with the chosen time as derivative wherever it
+exists. The independent normal avoids the countable exceptional
+set. Repeat for every coordinate.
+
+Evaluate derivatives of $M$ at $(\mathbf1,0,H_c)$ and put
+$$
+ K_{ij}=E[Z_i S_j]
+   =(\mathbf1_{\{i=j+1\}}-\mathbf1_{\{i+1=j\}})/2,
+ \quad
+ A= E Q(u^*)-\sum_{i,j}K_{ij} M_{a_i b_j},
+ \quad B=\operatorname{tr}(\Lambda M_{aa}).
+$$
+Taylor expansion now gives
+$$
+ J(\theta)-J(0)=\epsilon\theta A+\tfrac12\theta^2 B+o(h^2).
+$$
+Indeed the linear terms at $H_w^*$ average to zero, and the
+Hessians converge by the lemma. For integration, restrict first
+to $1/2\le1-\theta Z_i\le3/2$ and $|\epsilon S_i|\le1$ for
+every row. There the Taylor remainder divided by $h^2$ is
+bounded by a constant times $\sum_j G_j^2$ and tends to zero.
+Outside, the expected maximum grows at most linearly in the
+parameters, so Gaussian tails suffice.
+
+At the empirical winner $U$ of count $k+1$, $E Y_w(U)$ is a
+subgradient of the convex function $J$ at $\eta$. Use the two
+secants with steps $\pm\delta h$ for fixed $\delta>0$, then let
+$\delta\downarrow0$. Thus
+$$
+ E Y_w(U)=\epsilon A+\eta B+o(h),\qquad
+ E(N-m)=(2A-k+1)w+2B\epsilon\eta+o(\epsilon h)
+$$
+using $E\sum\widetilde G_j^2=k+1-(k-1)w$.
+
+**The coefficients.** By uniqueness, the scale derivative
+at $\mathbf1$ is the mean of $W_i$ at the chosen time. For the
+mixed derivative, absorb the drift in row $j$ into that path.
+Its law is tilted by $\exp(b_j W_j(1)-b_j^2/2)$, and the original
+value in the derivative loses $b_j u_j$ if $i=j$. Differentiating
+under the integral using Gaussian tails gives
+$$
+ M_{a_i b_j}=E[L_i V_j(1)]-\mathbf1_{\{i=j\}}E u_i^*.
+$$
+Consequently $2\sum_{ij}K_{ij}M_{a_i b_j}$ is the mean of
+$\sum_i(L_{i+1}R_i-L_iR_{i+1})$.
+Also $2E Q(u^*)=E\sum_j(R_{j-1}+L_j)^2-1$ by independence
+of the cores. Substitution and $E[V_i(1)V_{i+1}(1)]=0$
+give $2A-k+1=A_k(c)$.
+
+The covariance $\Lambda$ of $Z$ is positive definite, and the
+scale Hessian is positive semidefinite by convexity. To show
+strictness at $c=0$ it suffices to vary the first scale alone.
+Suppose $k\ge2$. Give $W_1$ two triangular peaks of heights
+$1,2$ at times $0.1,0.5$ and $W_2$ peaks of heights $2,1$ at
+$0.3,0.7$. Give all remaining rows single peaks of height one,
+ordered in $(0.8,1)$. Take all supports disjoint and the
+templates zero elsewhere. On a sufficiently small uniform
+ball about these templates and for small scale changes $\pm z$,
+the first two rows choose either both early peaks or both late
+peaks. Indeed the inverted choice is forbidden, while mixing
+the other way or missing a peak gives at most two on the
+templates, against three from each matched pair. Each chosen
+peak is the maximum on its support.
+
+Write $a$ for the late minus early peak in row one and $b$ for
+the early minus late peak in row two, both within $0.05$ of one.
+If $|a-b|<z/4$ the second difference is at least $z/2$ by
+comparing the two affine options, whose slopes differ by $a$.
+This event inside the ball has probability at least a constant
+times $z$. Indeed start on the concentric ball of one sixteenth
+the radius, of positive probability. Translate the first path
+by a scalar times a continuous piecewise linear function in
+$[0,1]$, equal to one on its late support and zero at zero
+and on its early support. For scalars of magnitude at most half
+the radius the path stays in the original ball and $a-b$ shifts
+by that scalar. Integrate over the scalars. The translation
+densities are uniformly bounded on the original ball, by the
+finite list of increments on the linear pieces. Convexity gives
+nonnegative second differences elsewhere, so the expected
+second difference is bounded below by a positive multiple of
+$z^2$. This proves strictness.
 
 ### A statistical sign test for the ordered minima
 
