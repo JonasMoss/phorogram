@@ -3185,8 +3185,8 @@ of length $s$ require $s\ge d/2$ and $s/d+1\le N$.
   Pair successive winning bins and charge any last bin separately
   (<code>Seg.paired</code>). Comparing with the coarse trial at $p$
   gives the cap there. Monotonicity gives it at higher prices.
-* **Low price.** For $a\ge p$ and $E\ge0$ require $D(a,b)\le E$
-  in every block and $F_I\le a-b|I|+E$ for any admissible capped
+* **Low price.** For $a\ge p$ and $E\ge0$ require $D(a,b)\le D_i$
+  in block $i$, with $\sum_i D_i\le(m+1)E$, and $F_I\le a-b|I|+E$ for any admissible capped
   final bin starting at an observation or the block start. At total count at most $T$ the priced sum is at most
   $(a-p)T-b+2(m+1)E$, since the block lengths sum to one.
   Require a global observation-cut path capped at $K$ with $k$ bins
@@ -3461,10 +3461,61 @@ contains a point. A bin under the cap cannot contain $K+1$ disjoint
 such intervals. Multiply the width bound by $\sup f=3/2$.
 No human has read this proof.
 
-It remains to check the price budgets with this logarithmic loss
-(or sharpen the conversion), the separate one-bin reward bound and
-the block errors in the bracket. The independent blocks for
-concentration of perturbed scores also remain to be constructed.
+**Lean.** The [grid bound](../lean/HistogramAIC/LikelihoodBudget.lean)
+<code>Rate.grid_cap</code> removes the logarithmic loss for large caps.
+For $n\ge1$, $h=1/k$ with $k$ a positive integer and $0\le K\le nh/12$
+an integer, outside a measurable set of probability at most $72/(nh^2)$,
+simultaneously for every $(u,v]\subseteq[0,1]$ with count at most $K$,
+$$
+ v-u\le 2h/3,\qquad G(v)-G(u)\le h.
+$$
+Every longer interval contains a whole cell of the regular $3k$-cell
+grid. Its mean count $\mu$ is at least $nh/6$, so Chebyshev bounds
+the probability of a count at most $K$ by $4/\mu$. Sum over cells.
+No human has read this proof.
+
+**Lean, conditional.** The [two price tests](../lean/HistogramAIC/LikelihoodBudget.lean)
+use the same iid law and the [block scan](#fixed-sample-spacings-in-lean).
+Use its $p,m,N,M,\delta$ with $0<\delta\le1$,
+$M\delta\ge\log(2n^2)$ and denote its second probability bound for
+$m+1$ pairs by $Q$. Each block lies in $[0,1]$ and contains at most $N$
+points. Use occupied bins of width at least $1/n$ and count at most $K$.
+Here $K$ denotes the actual cap, twice the splitting cap in the bracket.
+
+* <code>Rate.local_event</code> excludes a measurable set of probability
+  at most $Q$. In any such block $(l,r]$, take $A\ge(p+1)/2$ and
+  $C,D\ge0$. Assume $F_I\le C$ and the open count error from
+  <code>Rate.residual_upper</code> is at most $D$ on each eligible bin.
+  Then $D(A,0)\le4D(r-l)+2C(m+2)$. Use the linear function $U(t)=4Dt$.
+* <code>Rate.bias_event</code> uses the grid bound and the mesh and
+  slope hypotheses of <code>Rate.price_residual</code> with budget
+  $T>0$. Outside a measurable set of probability at most
+  $Q+72/(nh^2)+D_0\sqrt{2nh}/T$ for an absolute $D_0$, take any
+  contiguous grid of $J$ such blocks covering $[0,1]$. Assume
+  $F_I+b|I|-a\le C$ on all eligible bins, $0\le C\le E$ and
+  $T+2JC(m+2)\le JE$. Then the aggregate low-price test
+  <code>BiasScan</code> holds. Each block pays its own increment of
+  $U$, so the total charge for these increments is at most $T$.
+
+The exceptional sets do not depend on the chosen blocks. The reward
+and local count error hypotheses remain to be verified with suitable
+constants. No human has read these proofs. Build with
+<code>lake build HistogramAIC.LikelihoodBudget</code>.
+
+**Paper.** To see the size of the two additional probability terms,
+take $h$ of order $(\log n/n)^{1/3}$, rounding its reciprocal to an
+integer, with a large enough constant to accommodate the cap.
+For $T=\epsilon nh^2$ they are
+$72/(nh^2)$ and $D_0\sqrt{2}/(\epsilon\sqrt{nh^3})$.
+Thus $\epsilon=(\log n)^{-1/4}$ makes both vanish while
+$T=o(nh^2)$. The second bound alone does not give the
+$o((\log n)^{-3})$ failure probability used in the paper proof.
+No AI agent has refereed this calculation. No human has read it.
+
+It remains to control the one-bin rewards and local count errors,
+check the factorial and trial budgets, and obtain the stronger tail
+or a direct estimate in mean. Concentration of the perturbed scores
+also requires the independent blocks.
 
 #### Training comparison in Lean
 

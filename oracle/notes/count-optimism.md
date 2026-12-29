@@ -3137,9 +3137,10 @@ minimax claim over all of $\ell^2$.
   is **Lean** for disjoint large-deviance pairs, uniformly over blocks.
   Its application to centred gain is **Lean, conditional**. The
   [residual bound](likelihood-count.md#residual-bounds-in-lean) is **Lean**
-  under a true mass cap, with a **Lean** conversion from observed counts.
-  Check the logarithmic loss, both price budgets, one-bin reward and block errors, then
-  tackle the low-price trial and the two motions.
+  with a grid conversion from observed counts. Both price scans are
+  **Lean, conditional** on one-bin bounds. Next control rewards and local
+  count errors, improve the aggregate tail or work in mean, check the
+  factorial budgets, then tackle the low-price trial and the two motions.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

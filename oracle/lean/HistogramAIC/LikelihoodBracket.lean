@@ -92,6 +92,13 @@ theorem Seg.paired {ok : ℝ → Prop} (p : Seg X (cap X K) (gain X) l r k v)
 
 variable {N p P B T δ E A : ℝ} {s : Finset ℝ}
 
+/-- Only the sum of pair charges enters the comparison at the low price. -/
+def BiasScan (X : Sample n) (L R : Fin (m+1) → ℝ) (K : ℕ) (a b E : ℝ) : Prop :=
+  ∃ D : Fin (m+1) → ℝ, (∑ i, D i) ≤ ↑(m+1:ℕ)*E ∧
+    ∀ i, (∀ t, Pack X K (allowed X (L i) (R i)) a b (L i) (R i) t → t ≤ D i) ∧
+      ∀ {x}, L i ≤ x → allowed X (L i) (R i) x → Bin X x (R i) → cap X K x (R i) →
+        gain X x (R i) ≤ a-b*(R i-x)+E
+
 /-- All tests concern individual intervals, adjacent pairs, and numerical
 budgets. The two scans need not use the same slope or potential. -/
 structure Tests (X : Sample n) (L R : Fin (m+1) → ℝ) (K : ℕ)
@@ -113,9 +120,7 @@ structure Tests (X : Sample n) (L R : Fin (m+1) → ℝ) (K : ℕ)
   error : 0 ≤ E
   localScan : ∀ i, ∀ t, Pack X (2*K) (allowed X (L i) (R i)) A 0 (L i) (R i) t →
     t+C+|A|+(C+p)*N ≤ (p-A)*B
-  biasScan : ∀ i, (∀ t, Pack X (2*K) (allowed X (L i) (R i)) a b (L i) (R i) t → t ≤ E) ∧
-    ∀ {x}, L i ≤ x → allowed X (L i) (R i) x → Bin X x (R i) → cap X (2*K) x (R i) →
-      gain X x (R i) ≤ a-b*(R i-x)+E
+  biasScan : BiasScan X L R (2*K) a b E
   right : (↑(m+1:ℕ))*((C+P)*N) ≤ (P-C)*T
 
 variable (g : Tests X L R K C d N p P B T a b E A)
@@ -164,10 +169,11 @@ theorem Tests.bias_bound :
     let M := menu X (2*K) L R
     M.W p ≤ (a-p)*Menu.total (M.best p)-b + ↑(m+1:ℕ)*(2*E) := by
   let M := menu X (2*K) L R
+  obtain ⟨D,hD,scanD⟩ := g.biasScan
   have ht (i : Fin (m+1)) : Menu.net p (M.best p i) ≤
-      (a-p)*(M.best p i).1-b*(R i-L i)+2*E := by
+      (a-p)*(M.best p i).1-b*(R i-L i)+(D i+E) := by
     obtain ⟨⟨j,hj,f⟩,_⟩ := g.trial i g.low
-    obtain ⟨scan,hl⟩ := g.biasScan i
+    obtain ⟨scan,hl⟩ := scanD i
     obtain ⟨t,pack,hs⟩ := f.paired (ok:=allowed X (L i) (R i))
       (.inl rfl) (.inr (.inl rfl)) (fun c => .inr (.inr c)) g.error hl
     unfold Menu.net M
@@ -175,8 +181,8 @@ theorem Tests.bias_bound :
     linarith [scan t pack]
   have h := Finset.sum_le_sum (s:=Finset.univ) fun i _ => ht i
   rw [Finset.sum_add_distrib,Finset.sum_sub_distrib,← Finset.mul_sum,← Finset.mul_sum,
-    g.grid.widths,mul_one,Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul] at h
-  exact h
+    g.grid.widths,mul_one,Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul] at h
+  exact h.trans (by change _ ≤ (a-p)*(∑ i, (M.best p i).1)-b+↑(m+1:ℕ)*(2*E); linarith only [hD])
 
 /-- The trial may have any count. Its score is tested before splitting. -/
 theorem Tests.low_count (trial : Seg X (cap X K) (gain X) 0 1 k v)
