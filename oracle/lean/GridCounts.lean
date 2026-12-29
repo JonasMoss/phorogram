@@ -49,6 +49,7 @@ public import GridCounts.StableVariationLimit
 public import GridCounts.StableThinSegment
 public import GridCounts.StableNested
 public import GridCounts.StableSlopes
+public import GridCounts.StableEnergyCriterion
 
 /-! # The number of bins on a uniform grid with G cells
 

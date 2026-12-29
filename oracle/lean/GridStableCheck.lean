@@ -41,6 +41,13 @@ open OracleCount.GridCone
 #check stable_nested
 #check turnNear.prune_zero
 #check stable_slopes
+#print cappedEnergy
+#check stable_energy
+#print energyFits
+#check stable_energy_reduction
+#print StableEnergy
+#check StableEnergy.stableWindow
+#check StableEnergy.noJump
 
 -- Selection at one site
 #print axioms splitShell_congr
@@ -343,3 +350,19 @@ open OracleCount.GridCone
 #print axioms turnNear.pruned_slope
 #print axioms commonTurns.slopes
 #print axioms stable_slopes
+
+-- Capped slope errors
+#print axioms Route.count_unmatched
+#print axioms Route.unmatched_cover
+#print axioms chord_energy
+#print axioms slopeRow_nonneg
+#print axioms slopeRow_overlap
+#print axioms Route.unmatched_energy
+#print axioms Route.count_energy
+#print axioms capped_scale
+#print axioms stable_energy
+#print axioms BestPath.own_sites
+#print axioms energyFits.no_gap
+#print axioms stable_energy_reduction
+#print axioms StableEnergy.stableWindow
+#print axioms StableEnergy.noJump
