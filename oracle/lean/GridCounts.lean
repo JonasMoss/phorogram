@@ -30,6 +30,10 @@ public import GridCounts.CostExample
 public import GridCounts.GaussPlain
 public import GridCounts.GMomentExample
 public import GridCounts.TieExample
+public import GridCounts.LLNExample
+public import GridCounts.LLNBad
+public import GridCounts.LLNBadGaussian
+public import GridCounts.LLNReflected
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -121,6 +125,11 @@ for the fifth-root pilot. See GridGaussCheck.lean.
 TieUniform proves Step 3a for deterministic and reflected pilots. TieOracle
 puts the two comparisons on one window law. TieExample checks a nonempty
 window of the quadratic density. See GridTieCheck.lean.
+
+LLNLimit and LLNLimsup prove Step 4 for deterministic and reflected
+slopes on a common sample. LLNExample checks adjacent windows on a
+growing integer grid. LLNReflected, LLNBad and LLNBadGaussian control
+the contribution of flagged windows. See GridLLNCheck.lean.
 
 Plan.
 
