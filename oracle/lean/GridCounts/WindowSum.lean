@@ -2,6 +2,7 @@ module
 public import GridCounts.ConeLocal
 import Mathlib.Data.Set.Card.Arithmetic
 import Mathlib.Order.Interval.Set.Nat
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Tactic
 
 /-! # Summing the closed-window count inequalities
@@ -11,7 +12,7 @@ may share a knot. Deleting the left endpoint from each window and the
 first knot of the whole path costs at most one knot per window in total.
 -/
 
-open Set
+open Set MeasureTheory
 noncomputable section
 @[expose] public section
 namespace OracleCount.GridCone
@@ -22,6 +23,35 @@ def windowError (e : ι → ℝ) (b : ℝ) := (∑ i, e i) + Fintype.card ι + b
 
 variable [LinearOrder ι] {L U : ι → ℝ} {S : Set ℝ} {F : ℝ → ℝ → ℝ}
   {x : ℕ → ℝ} {n : ℕ}
+
+omit [Fintype ι] in
+theorem window_disjoint_Ioc (hsep : ∀ i j, i < j → U i ≤ L j) :
+    Pairwise (fun i j => Disjoint (Ioc (L i) (U i)) (Ioc (L j) (U j))) := by
+  intro i j hij
+  rcases lt_or_gt_of_ne hij with h|h
+  · exact Ioc_disjoint_Ioc_of_le (hsep i j h)
+  · exact (Ioc_disjoint_Ioc_of_le (hsep j i h)).symm
+
+/-- The number of windows of natural length at least 2R that fit in [0,1]. -/
+theorem window_card {T R : ℝ} (ht : 0 < T) (hr : 0 < R)
+    (hsep : ∀ i j, i < j → U i ≤ L j) (hL : ∀ i, 0 ≤ L i) (hU : ∀ i, U i ≤ 1)
+    (hw : ∀ i, 2*R ≤ T*(U i-L i)) :
+    (Fintype.card ι : ℝ) ≤ T/(2*R) := by
+  have hs : (⋃ i, Ioc (L i) (U i)) ⊆ Ioc (0:ℝ) 1 :=
+    iUnion_subset fun i => Ioc_subset_Ioc (hL i) (hU i)
+  have hm := measureReal_mono (μ := volume) hs
+  rw [measureReal_iUnion_fintype (window_disjoint_Ioc hsep) (fun i => measurableSet_Ioc),
+    Real.volume_real_Ioc_of_le zero_le_one,sub_zero] at hm
+  rw [le_div_iff₀ (by positivity : 0 < 2*R)]
+  calc
+    _ = ∑ _i : ι, 2*R := by simp
+    _ ≤ ∑ i, T*volume.real (Ioc (L i) (U i)) := by
+      refine Finset.sum_le_sum fun i _ => (hw i).trans ?_
+      rw [Real.volume_real_Ioc]
+      exact mul_le_mul_of_nonneg_left (le_max_left _ _) ht.le
+    _ ≤ T := by
+      rw [← Finset.mul_sum]
+      exact mul_le_of_le_one_right ht.le hm
 
 /-- Closed windows count at most the n right endpoints of bins
 plus one exceptional knot per window. -/
@@ -44,10 +74,7 @@ theorem BestPath.closed_windows (hx : BestPath S F x n)
       exact Or.inr ⟨⟨k,⟨hk',hk⟩,rfl⟩,hl',hu⟩
   have hd : Pairwise (fun i j => Disjoint (Z i) (Z j)) := by
     intro i j hij
-    apply Disjoint.mono inter_subset_right inter_subset_right
-    rcases lt_or_gt_of_ne hij with h|h
-    · exact Ioc_disjoint_Ioc_of_le (hsep i j h)
-    · exact (Ioc_disjoint_Ioc_of_le (hsep j i h)).symm
+    exact (window_disjoint_Ioc hsep hij).mono inter_subset_right inter_subset_right
   have hsum : (∑ i, (Z i).ncard) ≤ n := by
     rw [← finsum_eq_sum_of_fintype,← ncard_iUnion_of_finite fz hd]
     refine (ncard_le_ncard (iUnion_subset fun _ => inter_subset_left) fy).trans ?_
