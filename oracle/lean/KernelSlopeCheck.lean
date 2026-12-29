@@ -202,3 +202,52 @@ end
 #print axioms uniform_noise_rate
 #print axioms uniform_tail_bound
 #print axioms weight_first_rate
+
+/-! Estimate (1.1) and the two grid ranges in oracle/notes/ratio-one-general.md, §1. -/
+
+#check bendScore
+#check bendScore_second_moment
+#check mean_bend_parts
+#check mean_bend_bound
+#check bend_noise_rate
+#check kernel_second_deriv
+#check kernel_oscillation
+#check FifthRange
+#check FifthRange.oscillation
+#check ReflectedRates
+#check reflected_rates_one
+#check reflected_rates_two
+
+#print axioms FifthRange.bandwidth
+#print axioms FifthRange.log_small
+#print axioms FifthRange.noise
+#print axioms FifthRange.oscillation
+#print axioms FifthRange.scaled
+#print axioms bendScore_abs
+#print axioms bendScore_cont
+#print axioms bendScore_energy
+#print axioms bendScore_fast
+#print axioms bendScore_second_moment
+#print axioms bend_deriv_bound
+#print axioms bend_noise_rate
+#print axioms bend_score_average
+#print axioms bend_score_bound
+#print axioms bend_score_integral
+#print axioms bend_spatial_le
+#print axioms bend_split
+#print axioms centered_bend
+#print axioms fifth_range
+#print axioms kernel_oscillation
+#print axioms kernel_second_deriv
+#print axioms mean_bend_bound
+#print axioms mean_bend_integral
+#print axioms mean_bend_parts
+#print axioms osc_grid_scale
+#print axioms refKernel_average_deriv
+#print axioms refKernel_distance
+#print axioms reflected_rates
+#print axioms reflected_rates_one
+#print axioms reflected_rates_two
+#print axioms score_rate_scale
+#print axioms uniform_tests_rate
+#print axioms weight_absorb

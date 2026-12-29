@@ -15,7 +15,7 @@ public import GridCounts.FlatCover
 public import GridCounts.FlatExample
 public import GridCounts.LongSteepCover
 public import GridCounts.MixPilotExample
-public import GridCounts.ReflectedExample
+public import GridCounts.OscExample
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -72,6 +72,8 @@ grid for a quadratic density and a sample-dependent perturbation.
 GridCounts.ReflectedPilot verifies the same comparison for the reflected
 Gaussian pilot. GridCounts.ReflectedExample checks bandwidth n^(-1/5)
 for the quadratic density with a nonzero slope at the right endpoint.
+GridCounts.OscExample checks the joint pilot conditions for the same
+density on the integer grids of orders n^(5/12) and n^(3/5).
 See GridConeCheck.lean for the statements and assumptions.
 
 Plan.

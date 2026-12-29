@@ -10,7 +10,7 @@ import GridCounts.FlatCover
 import GridCounts.FlatExample
 import GridCounts.LongSteepCover
 import GridCounts.MixPilotExample
-import GridCounts.ReflectedExample
+import GridCounts.OscExample
 
 open OracleCount.GridCone
 
@@ -815,3 +815,22 @@ open OracleCount.GridCone
 
 #print axioms quadratic_slope_lipschitz
 #print axioms quadratic_reflected_scaled
+
+#check floorPowerGrid
+#check floorPowerGrid_le
+#check floorPowerGrid_le_visit
+#check power_sample_regime
+#check power_sample_small
+#check quadratic_oscillation
+#check quadratic_rates_one
+#check quadratic_rates_two
+#check quadratic_power_windows
+
+#print axioms floorPowerGrid_le
+#print axioms floorPowerGrid_le_visit
+#print axioms power_sample_regime
+#print axioms power_sample_small
+#print axioms quadratic_oscillation
+#print axioms quadratic_power_windows
+#print axioms quadratic_rates_one
+#print axioms quadratic_rates_two
