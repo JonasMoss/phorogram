@@ -55,13 +55,13 @@ private theorem slide_grid_shift {u g a b d p : ℝ} {m : ℕ} (hm : g = m*u)
   push_cast
   ring
 
-theorem slide_grid {u D γ b L r g : ℝ} {m n : ℕ}
+theorem slide_grid_pair {u D γ b L r g B : ℝ} {m n : ℕ}
     (hu : 0 < u) (hD : 0 < D) (hb : 0 ≤ b) (hr : b+L ≤ r)
     (hg : 0 < g) (hm : g = m*u) (hn : 0 < n)
-    (hL : 16*(n*g) ≤ L) (hd : 8*(n*g) ≤ D) (hγ : 32*γ < D^2*g) :
+    (hB : 0 ≤ B) (hL : 16*(n*g)+B ≤ L) (hd : 8*(n*g) ≤ D) (hγ : 32*γ < D^2*g) :
     let h := n*g
-    SlidePlan (latticeSites 0 u) r D γ b (b+L-4*h) (4*h) (b+3*h) (slideOffsets b g n)
-      (slideSites hu (b+2*h) (b+3*h)) (slideSites hu (b+2*h) (b+4*h)) := by
+    SlidePlan (latticeSites 0 u) r D γ b (b+L-(4*h+B)) (4*h+B) (b+3*h) (slideOffsets b g n)
+      (slideSites hu (b+2*h) (b+3*h+B)) (slideSites hu (b+2*h) (b+4*h+B)) := by
   intro h
   have hh : 0 < h := by unfold h; positivity
   have hz : b+3*h ∈ latticeSites b g := by
@@ -84,7 +84,7 @@ theorem slide_grid {u D γ b L r g : ℝ} {m n : ℕ}
     obtain ⟨ha₁,ha₂,ha₃⟩ := slideOffsets_mem hg ha
     obtain ⟨hp₀,hp₁,hp₂⟩ := mem_slideSites.mp hp
     refine ⟨?_,?_,slide_grid_shift hm ha₃ hz hp₀,?_,?_⟩ <;>
-      linarith only [ha₁,ha₂,hp₁,hp₂,hh,hL,hb,hr]
+      linarith only [ha₁,ha₂,hp₁,hp₂,hh,hL,hb,hr,hB]
   · intro a ha d hd had p hp
     obtain ⟨ha₁,_,ha₃⟩ := slideOffsets_mem hg ha
     obtain ⟨_,hd₂,hd₃⟩ := slideOffsets_mem hg hd
@@ -94,6 +94,16 @@ theorem slide_grid {u D γ b L r g : ℝ} {m n : ℕ}
   intro a ha q hq
   obtain ⟨ha₁,ha₂,_⟩ := slideOffsets_mem hg ha
   obtain ⟨hq₀,hq₁,hq₂⟩ := mem_slideSites.mp hq
-  refine ⟨?_,?_,hq₀,?_,?_⟩ <;> linarith only [ha₁,ha₂,hq₁,hq₂,hh,hL,hb,hr]
+  refine ⟨?_,?_,hq₀,?_,?_⟩ <;> linarith only [ha₁,ha₂,hq₁,hq₂,hh,hL,hb,hr,hB]
+
+theorem slide_grid {u D γ b L r g : ℝ} {m n : ℕ}
+    (hu : 0 < u) (hD : 0 < D) (hb : 0 ≤ b) (hr : b+L ≤ r)
+    (hg : 0 < g) (hm : g = m*u) (hn : 0 < n)
+    (hL : 16*(n*g) ≤ L) (hd : 8*(n*g) ≤ D) (hγ : 32*γ < D^2*g) :
+    let h := n*g
+    SlidePlan (latticeSites 0 u) r D γ b (b+L-4*h) (4*h) (b+3*h) (slideOffsets b g n)
+      (slideSites hu (b+2*h) (b+3*h)) (slideSites hu (b+2*h) (b+4*h)) := by
+  simpa only [add_zero] using slide_grid_pair hu hD hb hr hg hm hn
+    (le_refl (0:ℝ)) (by simpa using hL) hd hγ
 
 end OracleCount.GridCone

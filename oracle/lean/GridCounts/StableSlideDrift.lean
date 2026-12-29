@@ -18,13 +18,11 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 private theorem drift_size {L d H h v R Y : ℝ} (hL : 0 < L) (hR : 1 ≤ R)
-    (hh : 0 < h) (hsmall : 1024*R^2*h ≤ L) (hd : 0 ≤ d) (hd' : d ≤ 2*h)
-    (hH : H = 4*h) (hv : |v| * √L ≤ 1) (hY : |Y| ≤ 3*R*√L) :
+    (_hh : 0 < h) (hsmall : 1024*R^2*h ≤ L) (hd : 0 ≤ d) (hd' : d ≤ 2*h)
+    (hH : H ≤ L/2) (hv : |v| * √L ≤ 1) (hY : |Y| ≤ 3*R*√L) :
     d*(v-Y/(L-H))^2 ≤ 1 := by
   have hr := zero_lt_one.trans_le hR
-  have hhalf : L/2 ≤ L-H := by
-    have hh' := mul_le_mul_of_nonneg_right (one_le_pow₀ hR (n := 2)) hh.le
-    linarith only [hh',hH,hsmall,hh]
+  have hhalf : L/2 ≤ L-H := by linarith only [hH]
   have hres : |Y/(L-H)| * √L ≤ 6*R := by
     have hpos := (half_pos hL).trans_le hhalf
     rw [abs_div,abs_of_pos hpos,div_mul_eq_mul_div,div_le_iff₀ hpos]
@@ -42,13 +40,13 @@ private theorem drift_size {L d H h v R Y : ℝ} (hL : 0 < L) (hR : 1 ≤ R)
   refine (mul_le_mul_of_nonneg_left hs hd).trans ?_
   linarith only [mul_le_mul_of_nonneg_right hd' (sq_nonneg (7*R)),hsmall,hL]
 
-theorem slide_drift {b L a z H h u v R : ℝ} {w : Path × Path} (hb : 0 ≤ b)
+theorem slide_drift_pair {b L a z H h u v R : ℝ} {w : Path × Path} (hb : 0 ≤ b)
     (hL : 0 < L) (hR : 1 ≤ R) (hh : 0 < h) (hsmall : 1024*R^2*h ≤ L)
-    (ha : b ≤ a) (haz : a ≤ z) (hz : z-a ≤ 2*h) (hH : H = 4*h) (ha' : a+H ≤ b+L)
+    (ha : b ≤ a) (haz : a ≤ z) (hz : z-a ≤ 2*h) (hH₀ : 0 ≤ H) (hH : H ≤ L/2) (ha' : a+H ≤ b+L)
     (h₁ : b+L ∈ latticeSites 0 u) (h₂ : a ∈ latticeSites 0 u) (h₃ : a+H ∈ latticeSites 0 u)
     (hv : |v| * √L ≤ 1) (hgood : ¬cellOsc u b L R (linePath w)) :
     (z-a)*(v - slideResidual b (b+L-H) H (slidePiece a H w) (outsideTrace b (b+L-H+H) w))^2 ≤ 1 := by
-  have hH' : 0 ≤ H := by linarith only [hH,hh]
+  have hH' : 0 ≤ H := hH₀
   have ho (t) (ht : t ∈ latticeSites 0 u) (hl : b ≤ t) (hr : t ≤ b+L) :
       |linePath w t-linePath w b| ≤ R*√L :=
     le_of_not_gt fun h => hgood ⟨t,⟨ht,hl,hr⟩,h.le⟩
@@ -62,5 +60,15 @@ theorem slide_drift {b L a z H h u v R : ℝ} {w : Path × Path} (hb : 0 ≤ b)
   rw [← sub_sub_sub_cancel_right (linePath w (a+H)) (linePath w a) (linePath w b)]
   refine (abs_sub _ _).trans ((add_le_add h₁' ((abs_sub _ _).trans (add_le_add h₃' h₂'))).trans_eq ?_)
   ring
+
+theorem slide_drift {b L a z H h u v R : ℝ} {w : Path × Path} (hb : 0 ≤ b)
+    (hL : 0 < L) (hR : 1 ≤ R) (hh : 0 < h) (hsmall : 1024*R^2*h ≤ L)
+    (ha : b ≤ a) (haz : a ≤ z) (hz : z-a ≤ 2*h) (hH : H = 4*h) (ha' : a+H ≤ b+L)
+    (h₁ : b+L ∈ latticeSites 0 u) (h₂ : a ∈ latticeSites 0 u) (h₃ : a+H ∈ latticeSites 0 u)
+    (hv : |v| * √L ≤ 1) (hgood : ¬cellOsc u b L R (linePath w)) :
+    (z-a)*(v - slideResidual b (b+L-H) H (slidePiece a H w) (outsideTrace b (b+L-H+H) w))^2 ≤ 1 := by
+  have hh' := mul_le_mul_of_nonneg_right (one_le_pow₀ hR (n := 2)) hh.le
+  exact slide_drift_pair hb hL hR hh hsmall ha haz hz (by linarith only [hh,hH])
+    (by linarith only [hh',hsmall,hH,hh]) ha' h₁ h₂ h₃ hv hgood
 
 end OracleCount.GridCone
