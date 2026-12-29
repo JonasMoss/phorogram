@@ -4982,6 +4982,36 @@ $n^{9/100}/4$ uniformly in the block for all large $n$.
 Build with <code>lake build HistogramAIC.LikelihoodShortDerivative</code>.
 No human has read this proof.
 
+**Lean.** [<code>Choices.Spacing.square_trace</code>](../lean/HistogramAIC/LikelihoodSpacingTrace.lean)
+takes an injection from $N$ ranks to the raw observation labels.
+Write $U$ for the matrix whose column $j$ shifts ranks $j$ and
+higher by one, and $F$ for successive differences from a fixed
+left endpoint. When the velocity is supported on these labels
+and zero coordinates have zero derivative rows, telescoping gives
+$Dv=UF Dv$. Cyclicity then gives
+$\operatorname{tr}((Dv)^2)=\operatorname{tr}((F Dv U)^2)$.
+The rectangular matrices leave out the last spacing and all
+observations outside the block.
+[<code>Choices.Spacing.entry_bound</code>](../lean/HistogramAIC/LikelihoodSpacingTrace.lean)
+bounds an entry of $F Dv U$ by a local difference bound along
+one such shift.
+
+**Lean.** [<code>Choices.Spacing.energy_bound</code>](../lean/HistogramAIC/LikelihoodSpacingTrace.lean)
+is a deterministic estimate for the project's rank groups. Suppose
+$N$ is within the count cutoff and $1\le b\le N+1$ is the group
+size parameter. If $F Dv U$ vanishes above the diagonal groups, its
+diagonal entries have absolute value at most $D$ and the other
+entries within each diagonal group at most $B$, the energy for
+nonnegative observations and speed bound $V$ is at most
+$$
+ N(D^2+2b B^2+4V^2).
+$$
+Only products in the same group survive, and each group has at
+most $2b$ spacings. Verifying these hypotheses for the broad
+motion on ordinary draws and controlling exceptional draws remain
+open. Build with <code>lake build HistogramAIC.LikelihoodSpacingTrace</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along
