@@ -23,7 +23,11 @@ constexpr int U = 1 << 17, H = 1 << 20, S = 1 << 12;
 constexpr int signal = 1406048416; // floor(2^29 * sqrt(6859/1000))
 static_assert((__int128)signal * signal * 1000 < ((__int128)6859 << 58));
 static_assert((__int128)(signal + 1) * (signal + 1) * 1000 > ((__int128)6859 << 58));
+#ifdef JOINT
+constexpr int inf = 64 * U, base = 8, finest = 8192;
+#else
 constexpr int inf = 64 * U, base = 8, finest = 2048;
+#endif
 constexpr int budget = 1 << 18;
 
 struct Cut {
@@ -100,6 +104,7 @@ struct Index {
     int lo, hi;
 };
 struct Path {
+    int control = 12 * U;
     vector<Band> bands;
     vector<vector<Index>> range;
     Cut end;
@@ -174,11 +179,15 @@ struct Graph {
 };
 
 struct Bound {
-    int id = -1;
+    I id = -1;
     Rival top;
 };
 constexpr int cachebits = 15;
+#ifdef JOINT
+constexpr int npair = 8, ntriple = 5;
+#else
 constexpr int npair = 10, ntriple = 6;
+#endif
 struct Limit {};
 
 struct Test {
@@ -201,7 +210,7 @@ struct Test {
     // Use representative scores only to nominate a rival. The integer
     // comparison certifies it even when the chosen rival is suboptimal.
     Rival best(int i, int k, bool three) {
-        int key = i * (n + 1) + k;
+        I key = I(i) * (n + 1) + k;
         auto &z = (three ? cache3 : cache2)[(unsigned(key) * 2654435761u) >> (32 - cachebits)];
         if (z.id == key)
             return z.top;
@@ -345,7 +354,11 @@ struct Test {
         result.trim();
     }
 };
+#ifdef JOINT
+constexpr int n = 1 << 14, cells = 12 * n, words = cells * 3, grid = 1 << 12;
+#else
 constexpr int n = 1 << 16, cells = 12 * n, words = cells * 2, grid = 1 << 12;
+#endif
 constexpr uint32_t prime = 2147483647;
 using Seed = vector<uint32_t>;
 double norm[30 * grid + 1], neglog[31 * grid + 1];
@@ -367,6 +380,9 @@ double normal(uint32_t word, double &radius) {
     radius += (a - b) * .5 + 2e-8;
     return word < (1u << 30) ? (a + b) * .5 : -(a + b) * .5;
 }
+#ifdef JOINT
+#include "local-extrema.hpp"
+#else
 bool range(Path &path, const Seed &seed) {
     static_assert(std::numeric_limits<double>::is_iec559 && sizeof(double) == 8);
     // Anchor at the left endpoint. Every test uses only increments.
@@ -417,6 +433,7 @@ bool range(Path &path, const Seed &seed) {
     path.build();
     return true;
 }
+#endif
 // Evaluate sample comparisons independently in uncentred chord coordinates.
 // This also checks the units of the integer bounds against actual losses.
 void score_checks() {
@@ -460,15 +477,21 @@ void score_checks() {
         }
     }
 }
+#ifdef JOINT
+constexpr int levels = 11;
+static_assert((base << (levels - 1)) == finest && U == 8 * n);
+#else
 constexpr int levels = 9;
 static_assert((base << (levels - 1)) == finest && U == 2 * n);
+#endif
 struct Row {
-    int count[levels] = {}, completed = -1;
+    int count[levels] = {}, completed = -1, value = 0, control = 12 * U;
 };
 Row solve(const Path &path) {
     Graph last;
     Row out;
     out.completed = 0;
+    out.control = path.control;
     for (int i = 0; i < levels; i++) {
         try {
             Test test(base << i, path);
@@ -478,8 +501,21 @@ Row solve(const Path &path) {
             if (i)
                 out.count[i] = max(out.count[i], out.count[i - 1]);
             ++out.completed;
+#ifdef JOINT
+            out.value = max(out.value, min(48 * U, 4 * last.value));
+            if (out.value == 48 * U)
+                break;
+            if (test.m >= 2048) {
+                int alive = 0;
+                for (auto &a : last.v)
+                    alive += a.alive;
+                if (alive > (test.m == 2048 ? 30000 : 12000))
+                    break;
+            }
+#else
             if (out.count[i] == 32)
                 break;
+#endif
         } catch (const Limit &) {
             break;
         }
@@ -490,8 +526,11 @@ Row solve(const Path &path) {
 }
 Row credit(const Seed &seed) {
     Path path;
-    if (!range(path, seed))
-        return {};
+    if (!range(path, seed)) {
+        Row row;
+        row.control = path.control;
+        return row;
+    }
     return solve(path);
 }
 
@@ -572,7 +611,11 @@ void checks() {
     p[0] = 0;
     assert(credit(p).completed == -1);
     p[0] = prime / 2;
+#ifdef JOINT
+    p[cells] = prime - 1;
+#else
     p[cells] = 0;
+#endif
     assert(credit(p).completed == -1);
     for (uint32_t a : {0u, 1u, 123456789u, prime - 1}) {
         uint32_t b[] = {a, prime - 3, prime - 1, a};
@@ -608,6 +651,12 @@ int main(int argc, char **argv) {
     assert(0 <= rows && rows <= 65536);
     assert(std::fread(norm, sizeof(double), 30 * grid + 1, stdin) == 30 * grid + 1);
     assert(std::fread(neglog, sizeof(double), 31 * grid + 1, stdin) == 31 * grid + 1);
+#ifdef JOINT
+    assert(std::fread(bridge::ex, sizeof(I), bridge::cutoff + 1, stdin) == bridge::cutoff + 1);
+    bridge::build();
+    if (!rows)
+        bridge::examples();
+#endif
     if (rows == 0) {
         checks();
         return 0;
@@ -644,6 +693,9 @@ int main(int argc, char **argv) {
     }
     for (auto &r : out) {
         std::cout << r.completed;
+#ifdef JOINT
+        std::cout << " " << r.control << " " << r.value;
+#endif
         for (int c : r.count)
             std::cout << " " << c;
         std::cout << "\n";

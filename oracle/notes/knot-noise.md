@@ -2785,6 +2785,115 @@ against chord scores and losses, and test modular arithmetic
 and rejection. Neither replay nor these checks supply an
 independent sample.
 
+#### Using both extrema and the unrounded loss
+
+**Simulation.** A separate one-sided test targets both $E N$ and
+$E[4V(Q_{23})]$, where $V(C)=2d(C-b)$. Eight suffices for either.
+The second statistic keeps the fractional part of each level and
+more of the upper tail. To reduce the error between grid times,
+use a [joint table](../sim/homogeneous/local-extrema.hpp) for the
+minimum and maximum of a Brownian bridge. This test uses the
+same independent uniform seed word assumption as the first.
+There has been no independent AI review. No human has read this.
+
+**Fixed protocol.** Use the same [driver](../sim/homogeneous/local-continuous.py)
+with `--joint`. Set $n=16384$, $D=36n$, $M=10240$, and take a
+fresh seed of $D+4(M-1)$ words by the same rejection rule and
+the same walk. No pooling, seed selection or early stopping of
+the sample. On each row, take the largest credit at any completed
+dyadic resolution $m=8,16,\ldots,8192$, with the same graph budgets
+and with eight trial panels for two bins and five for three. Stop
+refining after a loss credit of 48, after more than 30000 surviving
+vertices at 2048 or more than 12000 at 4096. Keep zero on dropped
+rows. Let $C$ be either the level count or the lower bound on
+$4V$ capped at 48. Both are computed on the same paths.
+
+**Bridge table.** Rescale each fine interval to unit time. In
+units of $1/64$ in the rescaled height, take endpoints 0 and $h$
+with $h$ a nonnegative integer. The table treats the lower endpoint
+as first, using time reversal when needed. Let $u,v$ bound the
+excursions below 0 and above $h$. With $r=h+u+v$ and
+$K(i)=\exp[-i(i+h)/2048]$ the probability of staying inside is
+$$
+ F(u,v)=1-K(u)-K(v)+\sum_{j=r,2r,\ldots}
+ [K(j)+K(j-h)-K(j+u)-K(j+v)] .
+$$
+Indeed divide the killed heat kernel on $(-u,h+v)$ by the free
+density. The two families of images at displacements $h+2kr$
+and $h+2u+2kr$ give the displayed terms after pairing positive and
+negative indices. Use zero if either excursion bound is zero.
+By reflection the lower excursion alone has CDF $1-K(u)$.
+Conditional on that excursion in $(u-1,u]$ the other has CDF
+$$
+ \frac{F(u,v)-F(u-1,v)}{K(u-1)-K(u)} .
+$$
+Thus two uniforms suffice. After selecting the bands one can
+complete the bridge by its conditional law in those bands.
+
+Compute $K$ by a table of floors in units $2^{-60}$ checked by
+Arb, using zero past exponent 48. Each error is below one unit.
+For $u,v\ge1$ there are at most 157 groups with $j(j-h)\le
+48\cdot2048$, since $(j-r)j\le j(j-h)$ and $r\ge2$.
+The following groups have absolute sum at most $4e^{-48}/(1-e^{-1/2})$.
+Indeed $2j-h>2\sqrt{48\cdot2048}$ beyond the cutoff so the
+exponent of even the largest term grows by more than $1/2$ per
+group. This proves the allowance of 2048 units per $F$. Each
+group is nonnegative even after flooring by monotonicity. Partial
+sums start above $-1$ and stay below $1+2048\cdot2^{-60}$.
+Use 4096 units for a difference of two $F$ values and one unit
+for a difference of two $K$ values. Clip probability bounds to
+$[0,1]$ and round outwards in units $1/p$.
+
+For word $j$ find a lower endpoint with CDF at most $j/p$ and
+an upper endpoint with CDF at least $(j+1)/p$. Take the union
+enclosure over every possible first band for the second lookup.
+Use $h\le448$ and look up bands through 256, dropping the row
+if the table cannot enclose the draw. The `--joint --check`
+command also compares 600 values of $F$ and the conditional
+bounds to the sine series of the killed kernel in Arb, with the
+tail bounded by the first omitted exponential times a geometric
+sum.
+
+Apply the [grid arithmetic](#a-statistical-test-for-continuous-cuts)
+with divisor 128 and error charge cutoff $0.00010$. Truncated
+endpoints are correct to $112/H$, $H=2^{20}$. A table unit in
+original heights is $128/H$. Keep the lower nominal endpoint
+fixed and round the gap to the nearest table unit. Couple the two
+bridges by the same centred bridge, adding different linear
+interpolations of the endpoints. Hence a padding of $192/H$
+covers the endpoint error and $64/H$ gap rounding in addition
+to the half-width of the selected enclosure. Both extrema supply
+witnesses with time radius half a fine interval. There is no
+additional probability of missing an excursion.
+
+**A control variate.** Define
+$$
+ Z=\sum_{j=1}^3 [B(j/2)-B(-j/2)]/\sqrt{14}.
+$$
+This is standard normal by independent increments, with squared
+weights $1,4,9$ on each side in intervals of length one half.
+For $a=\sqrt{12}$ the Mills lower bound
+$\bar\Phi(a)\ge a\phi(a)/(1+a^2)$ gives
+$$
+ E(Z^2-12)_+=2[a\phi(a)+(1-a^2)\bar\Phi(a)]
+ \le 4a\phi(a)/(1+a^2)<0.002 .
+$$
+Use an upper bound $J$ on $\min(12,Z^2)$ from the six grid
+heights, rounding its square up in units of $1/U$, $U=2^{17}$,
+and taking 12 if the grid fails. Thus $E J\ge0.998$ even on
+including dropped rows. For each credit with cap $L=32$ or 48
+use $f=96+C-3J$, which stays between 60 and $96+L$. By the
+[product bound](#a-statistical-test-for-continuous-cuts) with
+$\eta=((D-1)/p)^2$, the lower endpoint is
+$$
+ \left(10^{-12}\prod_i f_i\right)^{1/M}
+ -96+3\cdot0.998-(96+L)\eta .
+$$
+The endpoints have error at most $10^{-12}$ each. At the specific
+null mean at most eight the driver also gives the least power
+of ten above the p-value bound
+$\min(1,(104-3\cdot0.998+(96+L)\eta)^M/\prod_i f_i)$.
+
 ### Cost of the direct calculation at radius six
 
 **Proposition (Paper).** At $d=1.9$, $H=6d$, $u=d$, $\lambda=0$,
