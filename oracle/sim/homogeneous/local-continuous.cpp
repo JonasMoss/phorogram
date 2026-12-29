@@ -137,10 +137,14 @@ struct Path {
         auto &v = range[k];
         return combine(v[i], v[j - (1 << k)]);
     }
+    int samples() const {
+        assert(bands.size() % 12 == 0);
+        return int(bands.size() / 12);
+    }
     Cut cell(int i, int m) const {
         if (i == 12 * m)
             return end;
-        int g = finest / m;
+        int g = samples() / m;
         int l = bands[i * g].bottom, r = bands[i * g].top;
         for (int j = i * g + 1; j < (i + 1) * g; j++) {
             l = min(l, bands[j].bottom);
@@ -242,7 +246,8 @@ struct Test {
     vector<Bound> cache2, cache3;
     Graph result;
     Test(int m, const Path &p)
-        : p(p), m(m), n(12 * m), g(finest / m), cache2(1 << cachebits), cache3(1 << cachebits) {
+        : p(p), m(m), n(12 * m), g(p.samples() / m), cache2(1 << cachebits), cache3(1 << cachebits) {
+        assert(g > 0 && g * m == p.samples());
         result.m = m;
 #ifdef REFINE
         result.v.reserve(65536);
@@ -288,7 +293,7 @@ struct Test {
             }
         } else {
             q = best(i, k, false);
-            hi -= finest;
+            hi -= g * m;
             if (hi > lo) {
                 const Cut *left[2 * ntriple];
                 double prefix[2 * ntriple], value = -1;
@@ -298,7 +303,7 @@ struct Test {
                     int x = lo + (hi - lo) * r / ntriple, y = lo + (hi - lo) * (r + 1) / ntriple;
                     if (x == y)
                         continue;
-                    auto e = p.query(x, y), f = p.query(x + finest, y + finest);
+                    auto e = p.query(x, y), f = p.query(x + g * m, y + g * m);
                     for (auto s : {&p.bands[e.lo].low, &p.bands[e.hi].high}) {
                         left[count] = s;
                         prefix[count++] = estimate(a, *s);
@@ -536,7 +541,7 @@ static_assert((base << (levels - 1)) == finest && U == 2 * n);
 struct Row {
     int count[levels] = {}, completed = -1, value = 0, control = 12 * U;
 };
-Row solve(const Path &path) {
+Row solve(const Path &path, int through = finest) {
     Graph last;
     Row out;
     out.completed = 0;
@@ -544,7 +549,7 @@ Row solve(const Path &path) {
 #ifdef REFINE
     int limit = inf;
 #endif
-    for (int i = 0; i < levels; i++) {
+    for (int i = 0; i < levels && (base << i) <= through; i++) {
         try {
             Test test(base << i, path);
             test.go(last);
@@ -817,6 +822,10 @@ int rigid(const vector<double> &w, int err) {
 }
 #endif
 
+#ifdef COARSE
+#include "local-coarse.hpp"
+#endif
+
 int main(int argc, char **argv) {
     assert(argc == 2);
     int rows = std::atoi(argv[1]);
@@ -852,7 +861,11 @@ int main(int argc, char **argv) {
     }
     return 0;
 #endif
+#ifdef COARSE
+    vector<Comparison> out(rows);
+#else
     vector<Row> out(rows);
+#endif
     int next = 0;
 #pragma omp parallel
     {
@@ -872,16 +885,25 @@ int main(int argc, char **argv) {
             }
             if (i >= rows)
                 break;
+#ifdef COARSE
+            out[i] = coarse(local, i == 0);
+#else
             out[i] = credit(local);
+#endif
         }
     }
     for (auto &r : out) {
+#ifdef COARSE
+        for (int x : r.count)
+            std::cout << x << " ";
+#else
         std::cout << r.completed;
 #ifdef JOINT
         std::cout << " " << r.control << " " << r.value;
 #endif
         for (int c : r.count)
             std::cout << " " << c;
+#endif
         std::cout << "\n";
     }
 }

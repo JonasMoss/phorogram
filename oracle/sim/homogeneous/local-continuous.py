@@ -333,15 +333,28 @@ def paired_confidence(saved, replay):
     print('Exploratory count crossing three through eight on the same path:', block)
 
 
+def compare_coarse(rows, saved):
+    """Descriptive comparison on a common prefix. No new confidence claim."""
+    labels = ['original', 'endpoints', 'extrema', '1/64', '1/32', '1/16']
+    assert len(rows) == len(saved)
+    assert all(len(row) == len(labels) and all(0 <= x <= 32 for x in row) for row in rows)
+    assert [row[0] for row in rows] == [row[COLUMNS.index('count_32')] for row in saved]
+    print('Paths', len(rows), 'through 32 cells per floor')
+    print('Witnesses, count sum, paths reaching level four')
+    for name, col in zip(labels, zip(*rows)):
+        print(name, sum(col), sum(x >= 4 for x in col))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='small tests and saved arithmetic')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--coarse', action='store_true', help='diagnostic using only cell ranges')
     mode.add_argument('--crossings', action='store_true', help='pair saved credits with unit lattices')
     mode.add_argument('--refine', action='store_true', help='fixed test with late cost pruning')
     mode.add_argument('--joint', action='store_true', help='separate two-extrema test')
     args = parser.parse_args()
-    if args.crossings:
+    if args.crossings or args.coarse:
         args.refine = True
     if args.refine:
         args.joint = True
@@ -350,6 +363,8 @@ def main():
     with TemporaryDirectory() as tmp:
         binary = Path(tmp)/'continuous'
         flags = ['-fsanitize=undefined', '-fno-sanitize-recover=all'] if args.check else []
+        if args.coarse:
+            flags += ['-DCOARSE']
         if args.crossings:
             flags += ['-DRIGID']
         if args.refine:
@@ -374,6 +389,13 @@ def main():
                 reader = csv.reader(f)
                 assert next(reader) == COLUMNS
                 saved = [list(map(int, row)) for row in reader]
+            if args.coarse:
+                n = 8 if args.check else 2048
+                prefix = seed[:4*(JOINT_WORDS+4*(n-1))]
+                result = subprocess.check_output([binary, str(n)], input=data+prefix, env=env)
+                compare_coarse([list(map(int, line.split())) for line in result.splitlines()],
+                               saved[:n])
+                return
             if args.crossings:
                 result = subprocess.check_output([binary, str(REFINED_ROWS)], input=data+seed, env=env)
                 paired_confidence(saved, [list(map(int, line.split())) for line in result.splitlines()])

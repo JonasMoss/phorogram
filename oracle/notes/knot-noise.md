@@ -3459,6 +3459,158 @@ to recompute the rigid lists and the four columns of credits at
 every level, including the integer products. Use `--refine` separately
 to regenerate the lower counts. Both commands replay the saved seed.
 
+#### How much path information the coarse search uses
+
+**Simulation.** Keeping only the range in each of 32 cells per
+floor gives 6042 level credits against 6394 for the original
+search on the first 2048 paths of the [refinement sample](#refine-only-the-affordable-continuations).
+This diagnostic was chosen after looking at that sample. It
+carries no confidence guarantee. No human has read this.
+
+Use the same graph and stop after resolutions 8, 16 and 32.
+In every row enclose all possible old cuts by the cell ranges.
+The first row still uses the fine search for rival cuts, with
+8192 bands per floor. In all other rows combine every 256 bands
+into one, and use the last range to enclose the right endpoint.
+The second row nominates only cell endpoints as rival cuts. The
+remaining rows use each cell's low and high as attainable values
+somewhere in the cell, allowing the whole cell for their times.
+Heights are in floor units. The last three rows round both ends
+of each extremum enclosure out to the indicated grid.
+
+| Information for rivals | Total count | Mean count | Paths reaching level four |
+|:--|--:|--:|--:|
+| Original | 6394 | 3.122 | 668 |
+| Cell endpoints | 4082 | 1.993 | 389 |
+| Cell extrema | 6042 | 2.950 | 631 |
+| Extrema rounded to $1/64$ | 5376 | 2.625 | 563 |
+| Extrema rounded to $1/32$ | 4755 | 2.322 | 487 |
+| Extrema rounded to $1/16$ | 3736 | 1.824 | 353 |
+
+A probability of at least $1/4$ of reaching level four would
+imply $E N\ge1$. The $1/64$ row reaches it on $563/2048$ paths.
+Replacing the set of nominated challengers need not preserve
+individual credits. All six runs use the same fine Brownian
+generator. In particular the endpoint row still uses extrema
+to enclose old cuts. Omitting interior excursions from those
+bounds could give false credits.
+
+Run `uv run oracle/sim/homogeneous/local-continuous.py --coarse`.
+With `--check` it replays eight paths. The [driver](../sim/homogeneous/local-continuous.py)
+checks the original column against the saved counts. On the
+first path the [coarse search](../sim/homogeneous/local-coarse.hpp)
+also compares the first two graph resolutions in every row
+with the direct recurrence.
+
+#### Integrating rounded extrema
+
+**Proposition (Paper).** Divide the twelve floor units into
+$n=384$ cells of duration $h=1/32$. Anchor the noise at the left
+endpoint. Label each cell by the two height intervals of width
+$1/m$ on the grid $m^{-1}\mathbb Z$ containing its true Brownian
+minimum and maximum, for $m=16,32,64$. For **any** function of
+the labels taking values in $[0,1]$, the positive quadrature
+below approximates its expectation to absolute error below
+$10^{-12}$ in exact arithmetic. Each cell boundary needs just 14
+nodes per height interval. This argument awaits independent
+AI review. No human has read this.
+
+The function may for example test whether a level is certified
+from the labels. For an old cut take the whole height span.
+For a challenger use either labelled interval and the whole
+time cell. One may also try outward enlargements and take
+the greatest valid credit. This last convention covers rounded
+enclosures that straddle a grid boundary in the diagnostic,
+since each contains the whole true label almost surely when
+the input enclosures are valid. The table alone gives no
+evaluation of the integral.
+
+**Size of the sum.** Any one complete label sequence has mass
+at most $(8/(m\sqrt\pi))^{384}$. Given the past, the next minimum
+relative to the current height has the negative half-normal law
+of scale $\sqrt h$ by reflection. Bound its density at zero and
+iterate. Even at $m=16$, crediting up to 32 for each complete
+sequence and zero elsewhere needs more than $10^{207}$ sequences
+to reach one in expectation, since $8/(16\sqrt\pi)<2/7$ and
+$(7/2)^{384}>32\cdot10^{207}$. A calculation must group paths
+to be practical.
+
+**Transition weights.** Write $u=1/m$. A label $(i,j)$, $i\le j$,
+means the minimum lies in $[iu,(i+1)u]$ and the maximum in
+$[ju,(j+1)u]$. Ties at grid boundaries have zero probability.
+Drop cells with $j-i+1>D=3m/2$, assigning zero to the whole
+sequence if one occurs. Their range exceeds $(D-1)u\ge23/16$.
+By the [range estimate](#cost-of-the-direct-calculation-at-radius-six)
+the total mass lost is at most
+$$
+ 8n\overline\Phi((23/16)/\sqrt h)<8\cdot10^{-13}.
+$$
+Indeed the normal argument times $\sqrt{2\pi}$ exceeds 20 and
+half its square exceeds 33. Use Mills' bound and $e^{33}>2\cdot10^{14}$
+from the Taylor sum through degree 50.
+
+Let $p_{a,b}(x,y)$ be the time-$h$ Brownian transition density
+killed on leaving $(au,bu)$, zero for an empty interval or either
+argument outside. The transition density for a label is
+$$
+ K_{ij}=p_{i,j+1}-p_{i+1,j+1}-p_{i,j}+p_{i+1,j}.
+$$
+Multiply these nonnegative kernels from the initial point zero,
+integrating each shared endpoint once, including the last endpoint.
+For the approximation use 14-point Gauss–Legendre quadrature on
+each height interval for each integration. Thus if a rule reads
+one label at a time and updates a state, histories with the same
+state and endpoint node can be added before taking the next step.
+The bound does not control the number of states needed for the
+score tests.
+
+**Error at a shared endpoint.** With one real argument fixed and
+the other in a single open height interval, each killed density
+has an entire continuation in the second argument. Use zero for
+a piece outside its domain. For strip width $w$ the sine expansion
+at imaginary part $v$ gives the bound
+$$
+ \frac2w \sum_{k\ge1}\exp\big(-h(k\pi/w)^2/2+|v|k\pi/w\big)
+ \le \frac{2e^{v^2/h}}{\sqrt{\pi h}} .
+$$
+Complete the square leaving $-h(k\pi/w)^2/4$ and bound the
+decreasing sum by the integral from zero. This holds in either
+argument. Thus a product $K_{ij}(x,y)K_{kl}(y,z)$ with real
+$x,z$ is bounded by $27^2 e^{16}$ on the complex disk of radius
+$1/2$ about the middle of the $y$ interval. The same bound
+covers a single kernel. The continuation agrees up to the
+endpoints by killing at the boundary.
+
+Taylor approximation through degree 27 on that interval has
+uniform error at most $27^2 e^{16}m^{-28}/(1-1/m)$ by Cauchy's
+estimate. The rule integrates that polynomial exactly, and its
+positive weights sum to the interval length. Multiply the error
+by twice that length for the integral. At fixed $x$ there are
+at most $M=D(D+1)/2$ possible labels for the first cell.
+For each open $y$ interval at most $M$ are possible for the
+second. The $y$ range has length at most $2Du=3$, and for each
+second label the $z$ range has length at most $Du$. Hence
+the error summed over both labels and integrated over $z$ is
+bounded by
+$$
+ \epsilon=18 M^2\,27^2\,10^7\,m^{-28}/(1-1/m)<3\cdot10^{-18}.
+$$
+The bound is largest at $m=16$. Here $e^{16}<10^7$ follows
+from $e<2.72$. The same estimate bounds the error in integrating
+one transition and summing labels.
+
+Replace integrations by quadrature from left to right. At each
+replacement the mass of approximate prefixes of length $k$ is
+at most $(1+\epsilon)^k$ by the one-transition estimate. Keeping
+the two adjacent labels and the following endpoint fixed, the
+remaining exact continuation, including the chosen function,
+takes values in $[0,1]$ and does not depend on the shared height.
+Thus the absolute error at this step is at most
+$(1+\epsilon)^k\epsilon$, using the single transition at the
+last step. Summing gives less than $2\cdot10^{-15}$. Together
+with the range cutoff this proves the claim. An implementation
+would also need to enclose the nodes, weights and kernel values.
+
 ### Cost of the direct calculation at radius six
 
 **Proposition (Paper).** At $d=1.9$, $H=6d$, $u=d$, $\lambda=0$,
