@@ -98,7 +98,7 @@ The [winning-height comparison](#winning-heights-between-ordered-walls) below pe
 
 ### Transfer credit between generations
 
-Use the signed chord area $A(I)=\int_I(W-P_I)$ in a trial value $v(|I|)-k(|I|)A(I)$. At a split with signed noise $z$ an exact triangle-area identity gives
+The [area comparison](#what-a-missing-winner-costs-in-expected-area) gives a way to implement the following proposal with scalar conditional prices. Use the signed chord area $A(I)=\int_I(W-P_I)$ in a trial value $v(|I|)-k(|I|)A(I)$. At a split with signed noise $z$ an exact triangle-area identity gives
 $$
  A(I)=A(J)+A(H)+\sqrt G\,z .
 $$
@@ -1219,3 +1219,85 @@ A [partial line](#applying-the-short-line-at-an-actual-cut) from this calculatio
 In [the program](../sim/cart/gate/location.cpp) choose the larger possible $k_s$ in the new endpoint computation and the smaller possible $k_\ell$ for the subtracted term at the old endpoint. Use the threshold $A=2$ with an outward allowance of $10^{-8}$, and bound $\sqrt p(1-p)$ below by $\sqrt{p_-}(1-p_+)$. A missed subtraction when the interval touches the threshold only weakens a price. The extra products use numbers of magnitude at most 54, so the slope rounding allowance still covers absolute error below $10^{-9}$. In the separate pressure tests set every $k$ to zero to keep the same reference experiment.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the transmission algebra given the coefficient order, the dot product estimate for unit vectors and the last step in (33) in `WallStep.curved_remote`, `WallStep.curved_denominator` and `WallStep.curved_intercept`. The probability comparisons and the numerical enclosures are separate.
+
+## What a missing winner costs in expected area
+
+**Paper.** There is a way to carry the effect of a restriction down the tree even when the surviving mass in (R) is zero in the reference normalization. It uses a difference of **conditional means**. A single formula splits this difference into two nonnegative terms. The first travels into the children. The second pays for changes to the distribution of the current winner. Both terms vanish at a fresh root with the free reference. In particular a high-price winner cannot be removed at will in every generation. The calculation gives a test for retaining an entire average instead of only its cheaper part. It has not had independent AI review. No human has read this.
+
+### A decomposition with two nonnegative terms
+
+Use the [pin law](#the-measure-at-the-winning-cut) and two upper histories $U\le V$ as in (12). Normalize each to probability separately. Take a bounded increasing continuous path functional $H$, using pointwise order of the noise bridge. The signed chord area $H=\mathcal A=\int_I(W-P_I W)$ and the exponential of a positive multiple of this area are also allowed. Write
+$$
+ r_V(t)=E_V[H\mid M\le t],\qquad s_V(x,t)=E_V[H\mid X=x,M=t].
+$$
+Put $r_V=r_V(+\infty)$ and use the corresponding notation under $U$. Suppress $dx\,dt$ inside integrals over the pin. With $f$ denoting probability densities and $F$ their cumulative masses in height, put
+$$
+ \delta(x,t)=\frac{F_U(t)}{F_V(t)}f_V(x,t)-f_U(x,t).
+$$
+Then
+$$
+ \begin{aligned}
+ F_U(b)(r_V(b)-r_U(b))
+ &=\int_{t\le b} f_U(s_V-s_U)
+   +\int_{t\le b}\delta\,(s_V-r_V(t)).                         \tag{34}
+ \end{aligned}
+$$
+In particular the identity holds at $b=+\infty$. Each integrand is nonnegative almost everywhere. Only the conditionally normalized pin laws occur, with no requirement to match the endpoint contact types.
+
+Indeed $F_V(t)>0$ at each finite height by support, using slack on the search and the outer contact collars. By (12) and differentiation, $\delta\ge0$ almost everywhere. One may first differentiate on a countable algebra of location sets and then extend to all Borel sets. The pin law under $U$ is stochastically below the one under $V$ **at the same pin** on each side, by association with the additional upper tests. Thus $s_U\le s_V$ at pins used under $U$. Under $V$ with $M\le t$, raising the ordinate at $x$ to $C_t(x)$ increases the path in stochastic order whenever the pin is feasible. To see this, use ordinary bridges conditioned at that ordinate and impose all the fixed ceilings, including $C_t$. The two conditioned segments are independent. On a finite grid the endpoint tilt on each segment is increasing in the neighboring ordinate. Association gives the order. Take dense grids and then take the pin gap to zero as in (1). The resulting law is exactly the product law at the winning pin. Thus $r_V(t)\le s_V(x,t)$ for $f_V$-almost every pin. Thresholding at $t$ is essential for this last comparison.
+
+For bounded $H$ the functions $F_Vr_V,F_Ur_U$ are absolutely continuous and their derivatives are the location integrals of $f_Vs_V,f_Us_U$. Differentiate $F_U(r_V-r_U)$ on compact intervals, using the quotient rule for $r_V$. This gives the two terms in (34). The lower boundary vanishes since $F_U(-\infty)=0$. For the area use clipping to $[-n,n]$ and for its exponential use truncation from above. Differences of expectations in stochastic order increase to the untruncated differences because the successive increments of the truncated functions are increasing functions. Apply monotone convergence on the right. The first moments exist under all the laws used here. At positive times away from contact collars the ordinary free bridge bounds suffice after integrating out the collars. On a contact collar use the radial three-dimensional bridge representation in (1) and its exponential bound linear in the finishing gap and the bridge supremum. These have Gaussian tails after integration against the transition density. This gives all exponential moments of the path supremum at fixed parameters, including at feasible pins.
+
+### A price using the difference
+
+Let $D$ be a nonnegative score and $\lambda\ge0$. Suppose the pin price $d(x,t)$ satisfies
+$$
+       d\le E_U[D\mid X=x,M=t]+\lambda(s_V-s_U)
+$$
+for every history to be priced. We want a lower bound on $E_U[D\mid M\le b]+\lambda(r_V(b)-r_U(b))$. On any finite height interval where a locally absolutely continuous function $v$ starts below this quantity, it stays below it if
+$$
+ v'(t)\le \int \frac{f_V(x,t)}{F_V(t)}
+       \min\{d(x,t)-v(t),\ \lambda(s_V(x,t)-r_V(t))\}\,dx.      \tag{35}
+$$
+Multiply by $F_U$, add $F_U'v$ and compare with the derivative in (34) plus the derivative of the truncated score integral. The two weights on the right of (34) add to $(F_U/F_V)f_V$. This proves (35), assuming the stated integrals exist. One can start at $-\infty$ with bounded $v$ by letting the initial height decrease without bound in the integrated inequality.
+
+As a special case suppose $d$ is bounded. Let $v(t)$ be its **whole** mean under $V$ through height $t$. This works if $d-v(t)\le\lambda(s_V-r_V(t))$ almost everywhere. The right side of (35) is then exactly the derivative of the mean. The case $\lambda=0$ gives the adverse part alone. This explains when the extra information recovers all the positive contributions to an average.
+
+There is a direct finite version. Given a previous price $v$ at height $a$, one may use $w$ at $b>a$ if
+$$
+ F_V(a)(v-w)+\int_{a<t\le b} f_V
+        \min\{d-w,\ \lambda(s_V-r_V(b))\}\ge0.                 \tag{36}
+$$
+Here the second term in the minimum **can be negative**. For the proof set $\theta=F_U(a)/F_V(a)$. The change in the left side of (34) across the band equals
+$$
+ \int_{a<t\le b}\left[f_U(s_V-s_U)
+                   +(\theta f_V-f_U)(s_V-r_V(b))\right].
+$$
+Expand the two integrals, using $F_U(a)=\theta F_V(a)$. The coefficient $\theta f_V-f_U$ is nonnegative by (12). Multiplying (36) by $\theta$ gives the claim by the same minimum argument. One cannot replace $r_V(b)$ by $r_V(a)$ in this calculation.
+
+### Using only scalar lower bounds
+
+For signed area one need not compute the expectation of the statistic at every pin. Work directly with prices for $E_U[D-\lambda\mathcal A]$ at several nonnegative $\lambda$. For residual CART cost take the usual signed continuation on the two arms. Conditional on a pin, let $q$ bound the mean local payment from below, and $P_j(\lambda)$ bound the mean of the corresponding cost minus $\lambda\mathcal A_j$ under the true conditional law on arm $j$. A valid integrand for the price at the parent is
+$$
+           q-\lambda\sqrt G\,z+P_L(\lambda)+P_R(\lambda).        \tag{37}
+$$
+This follows from the [triangle identity](#transfer-credit-between-generations). At an actual negative win the signed-tree inequality is applied to cost first. The area is then subtracted on both sides and split at the **signed** pin. There is no conditioning of the child laws on the negative test. For a terminal charge the area still belongs in the price. In particular a constant terminal cost is a lower price for every $\lambda$ since $E_U\mathcal A\le0$.
+
+Apply (13) with these signed prices. Equivalently, substitute $d=$ (37) $+\lambda s_V$ into (36) and subtract $\lambda r_V$ at the appropriate edge from each of the two band prices. The $s_V$ terms integrate exactly to the change of $F_V r_V$ and cancel. At any band edge, if $B(\beta)$ is valid at $0\le\beta\le\lambda$ and $a\ge E_U[\mathcal A\mid M\le t]$, then
+$$
+              B(\lambda)\ge B(\beta)-(\lambda-\beta)a            \tag{38}
+$$
+is available as an additional lower bound, meaning one may raise the stored $B(\lambda)$ to the right side. The same rule holds in each child after the pin with its own upper estimate on area. This step uses the true mean only in a one-sided inequality.
+
+Here are two explicit choices. Write $S=\ell^{3/2}/4$ and take standard normal density and distribution $\phi,\Phi$.
+
+* For a parent cap $M\le t$ take $a=-S\phi(t-S)/\Phi(t-S)$. Retain only the test at the midpoint. Its standardized ordinate has covariance $S$ with area by integrating the two linear pieces of the bridge covariance. The other tests lower mean area by association.
+* On a child of length $s$ in duration-four coordinates, suppose the history implies $Y(u)\le h u$ through $0<r<4$. Let $\sigma^2=1/r-1/4$ and $D=E(h-\sigma N)_+$ with $N$ standard normal. One may take
+  $$
+         a=-\frac{s^{3/2}}4(1-r/4)\,\Phi(h/\sigma)/D .           \tag{39}
+  $$
+  Under just this contact line the search is irrelevant. Reflection tilts the free law of $Y(r)/r$ by the hinge $(h-Y(r)/r)_+$. Gaussian integration by parts gives $E Y(r)=-(1-r/4)\Phi(h/\sigma)/D$. Between the three ordinates at $0,r,4$ the conditional mean is at most linear interpolation, by the upper test on the first part and ordinary bridging on the second. Integrate the two chords and multiply by $s^{3/2}/8$ to return to physical area. Additional restrictions decrease the mean. This bound also applies to lines ending before $3/4$.
+
+For (37) at a fresh root one may take the best price over all $\lambda$, since mean area is zero. On a selected interval $E_U\mathcal A$ need not vanish. An upper estimate on it alone does **not** justify restoring the price there. For example, a proof using the [terminal contact test](cart-gate.md) needs an allowance for the negative mean at the terminal constraint or the price at zero. Nor can one use the previous constant right-tail bound unchanged for $\lambda>0$, because of the unbounded term in (37).
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the derivative splitting and the two signs given density and mean order in `WallStep.gap_split`, the minimum argument in `WallStep.gap_price`, the finite cancellation in `WallStep.gap_band` and the scalar implications for (37) and (38) in `WallStep.gap_transfer` and `WallStep.gap_lift`. The orders, disintegration and integrations here are on paper.

@@ -383,6 +383,11 @@ open OracleCount.Cart
 #print axioms WallStep.curved_remote
 #print axioms WallStep.curved_denominator
 #print axioms WallStep.curved_intercept
+#print axioms WallStep.gap_split
+#print axioms WallStep.gap_price
+#print axioms WallStep.gap_band
+#print axioms WallStep.gap_transfer
+#print axioms WallStep.gap_lift
 #print axioms Wedge.partial_credit
 #print axioms Wedge.compensate_switch
 #print axioms Wedge.envelope

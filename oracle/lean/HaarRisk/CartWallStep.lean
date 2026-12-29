@@ -1018,4 +1018,51 @@ theorem curved_intercept {s x k t : ℝ} (hx : x ≤ 1/4) (hk : k ≤ 1/2)
     t-1+x+k*(1/4-x) ≤ s-7/8 := by
   linarith [mul_le_mul_of_nonneg_right hk (sub_nonneg.mpr hx)]
 
+/-- One integrand of (34) in cart-walls.md. g and f are the pin
+densities under tighter and looser tests. r=factor*F is the tighter
+cumulative mass. The derivative of the loose capped mean contributes
+factor*f*(s-v). -/
+theorem gap_split {factor f g s t v : ℝ} (hg : 0 ≤ g)
+    (hr : g ≤ factor*f) (ht : t ≤ s) (hv : v ≤ s) :
+    g*(v-t)+factor*f*(s-v) =
+        g*(s-t)+(factor*f-g)*(s-v) ∧
+    0 ≤ g*(s-t) ∧ 0 ≤ (factor*f-g)*(s-v) := by
+  exact ⟨by ring, mul_nonneg hg (sub_nonneg.mpr ht),
+    mul_nonneg (sub_nonneg.mpr hr) (sub_nonneg.mpr hv)⟩
+
+/-- At one pin either use the conditional price or charge the loss of
+the increasing statistic. This is the minorization in (35) and (36). -/
+theorem gap_price {b u d g f t : ℝ} (hg : 0 ≤ g) (hr : g ≤ f)
+    (hd : d ≤ u) :
+    f * min (d-b) t ≤ g*(u-b)+(f-g)*t := by
+  have a := mul_le_mul_of_nonneg_left
+    ((min_le_left (d-b) t).trans (show d-b ≤ u-b by linarith)) hg
+  have c := mul_le_mul_of_nonneg_left (min_le_right (d-b) t) (sub_nonneg.mpr hr)
+  linarith
+
+/-- Finite band cancellation in (36). p and q are the old and new
+loose capped means. The actual mean tends from s to t. C and D are
+the actual and loose integrals of the statistic over the band. -/
+theorem gap_band {a b A B p q s t C D factor : ℝ}
+    (h : a = factor*A) (hC : b*t = a*s+C) (hD : B*q = A*p+D) :
+    b*(q-t)-a*(p-s) = factor*D-C-(factor*(B-A)-(b-a))*q := by
+  rw [mul_sub, mul_sub, hC]
+  have hw : factor*(B*q) = factor*(A*p+D) := congrArg (factor * ·) hD
+  rw [h] at *
+  linarith
+
+/-- Accumulating the two child prices for signed area in (37). -/
+theorem gap_transfer {p x y a b c l r k : ℝ}
+    (hs : p = x+y+c) (hl : l ≤ a-k*x) (hr : r ≤ b-k*y) :
+    l+r-k*c ≤ a+b-k*p := by
+  rw [hs]
+  linarith
+
+/-- When a cap holds, a higher coefficient can reuse an earlier
+estimate and the known upper bound on the conditional signed area. -/
+theorem gap_lift {v x t p q b : ℝ} (hx : x ≤ t) (hp : p ≤ q)
+    (hb : b ≤ v-p*x) :
+    b-(q-p)*t ≤ v-q*x := by
+  linarith [mul_nonneg (sub_nonneg.mpr hp) (sub_nonneg.mpr hx)]
+
 end OracleCount.Cart.WallStep
