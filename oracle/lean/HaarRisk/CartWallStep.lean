@@ -1065,4 +1065,26 @@ theorem gap_lift {v x t p q b : ℝ} (hx : x ≤ t) (hp : p ≤ q)
     b-(q-p)*t ≤ v-q*x := by
   linarith [mul_nonneg (sub_nonneg.mpr hp) (sub_nonneg.mpr hx)]
 
+/-- In (40) of cart-walls.md, x = sqrt v, c = m(0), and z is the
+mean Mills ratio under the zero-slope Rayleigh law. The identity
+after integration by parts recovers the full normalized area. -/
+theorem radial_zero {x c z : ℝ} (hz : z = c + x^2*z - x*c) :
+    x*c + (1-x^2)*z = c := by linarith
+
+/-- Add disjoint endpoint areas and the chord over the intervening
+interval to get the third bound in (41), in units of S. -/
+theorem area_two {r t y z e f a b d : ℝ}
+    (ha : r*y/4+e ≤ a) (hb : t*z/4+f ≤ b)
+    (hd : (4-r-t)*(y+z)/4 ≤ d) :
+    (1-t/4)*y+(1-r/4)*z+e+f ≤ a+b+d := by linarith
+
+/-- Subtract the possible loss on the full contact interval in (42).
+Here u bounds the subtracted coefficient v from above. -/
+theorem area_reverse {x r u v : ℝ} (hx : 0 ≤ x) (hr : x ≤ r)
+    (hv : v ≤ u) (a s : ℝ) :
+    a-r*max 0 (u-s) ≤ a+x*(s-v) := by
+  linarith [mul_le_mul_of_nonneg_left
+    ((show v-s ≤ u-s by linarith).trans (le_max_right 0 (u-s))) hx,
+    mul_le_mul_of_nonneg_right hr (le_max_left 0 (u-s))]
+
 end OracleCount.Cart.WallStep

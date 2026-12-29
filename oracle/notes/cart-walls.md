@@ -1311,3 +1311,69 @@ Here are two explicit choices. Write $S=\ell^{3/2}/4$ and take standard normal d
 For (37) at a fresh root one may take the best price over all $\lambda$, since mean area is zero. On a selected interval $E_U\mathcal A$ need not vanish. An upper estimate on it alone does **not** justify restoring the price there. For example, a proof using the [terminal contact test](cart-gate.md) needs an allowance for the negative mean at the terminal constraint or the price at zero. Nor can one use the previous constant right-tail bound unchanged for $\lambda>0$, because of the unbounded term in (37).
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the derivative splitting and the two signs given density and mean order in `WallStep.gap_split`, the minimum argument in `WallStep.gap_price`, the finite cancellation in `WallStep.gap_band` and the scalar implications for (37) and (38) in `WallStep.gap_transfer` and `WallStep.gap_lift`. The orders, disintegration and integrations here are on paper.
+
+## Exact mean area at an endpoint line
+
+**Paper.** For a line of slope **zero** through duration $r$, the negative expected area in (39) is exactly $(s^{3/2}/4)\sqrt{\pi r/2}$ when there are no other restrictions. The chord estimate in (39) gives this number times $\sqrt{1-r/4}$. The improvement can be used at both endpoints of a cell. There is also a one-dimensional formula for any slope, including negative slopes. The proof has not had independent AI review. No human has read this.
+
+### The formula
+
+Work on a block of physical length $s$, with $S=s^{3/2}/4$, duration-four bridge $Y$ and the single contact line $Y(t)\le h t$ on $[0,r]$, $0<r<4$. Write
+$$
+ v=1-r/4,\qquad u=h\sqrt r,\qquad
+ m(w)=\frac{\bar\Phi(w)}{\phi(w)}
+     =\int_0^\infty e^{-wz-z^2/2}\,dz.
+$$
+Let $X\sim N(u,v)$, $D=E X_+$ and give $W$ the probability law obtained by weighting $X$ by $X_+/D$. Define
+$$
+ y=\sqrt r\, v\Phi(u/\sqrt v)/D,\qquad
+ e=\frac{r^{3/2}}4 E m(W).
+$$
+Then
+$$
+            -E Y(r)=y,\qquad -E\mathcal A=S(y+e).                \tag{40}
+$$
+For a lower bound on $e$, $E m(W)\ge m(E W)$ with $E W=u+y/\sqrt r$. One can further bound $m(w)\ge2/(w+\sqrt{w^2+4})$ for $w\ge0$. Indeed the square of its integral representation is at least $\int_0^\infty z e^{-wz-z^2/2}dz=1-wm(w)$, by grouping the two integration variables by their sum. For an upper bound use $m(0)=\sqrt{\pi/2}$. For $h\ge0$ one can use the smaller $m(0)/(1+\sqrt v)$, and for $h\le0$ the latter is another lower bound. This follows from the zero-slope calculation below and the exponential tilt of $W$ in $u$.
+
+### Radial bridge integral
+
+Reflection gives $(hr-Y(r))/\sqrt r$ the law of $W$. Ordinary Gaussian integration by parts gives the formulas for $y$ and $E W$. Given $W=w$ the gap below the line on the first part, scaled to unit time and divided by $\sqrt r$, is a three-dimensional radial bridge $R$ from 0 to $w$. This is the straight-wall case of the [contact representation](cart-contact.md#3-deriving-the-entrance-weight). We claim
+$$
+                   E\int_0^1(R_a-aw)\,da=\tfrac12 m(w).
+$$
+For $w>0$, take a three-dimensional Brownian motion $B$ starting at zero and a fixed vector $b$ of length $w$. The marginal at time $a$ is $a|b+B_{(1-a)/a}|$. The derivative of $E|b+B_t|$ is $E|b+B_t|^{-1}$ by the heat equation and $\Delta |x|=2/|x|$. Integration by parts on the complement of a ball of radius $\epsilon$ has vanishing boundary terms as $\epsilon\downarrow0$. By spherical integration the derivative equals $(2\Phi(w/\sqrt t)-1)/w$. Indeed the spherical average of the reciprocal distance for a sphere of radius $z$ is $1/\max(w,z)$ by integrating over the polar cosine. Integrating this against $\sqrt{2/\pi}\,z^2 t^{-3/2}e^{-z^2/(2t)}$ gives the displayed derivative.
+
+Integrate the derivative from 0 to $(1-a)/a$ and interchange nonnegative integrals. Substituting $x=w/\sqrt t$ and integrating by parts gives
+$$
+ \frac1{2w}\int_0^\infty\frac{2\Phi(w/\sqrt t)-1}{(1+t)^2}dt
+      = w\int_0^\infty\frac{\phi(x)}{x^2+w^2}dx
+      =\tfrac12 m(w).
+$$
+For the last equality use $w/(x^2+w^2)=\int_0^\infty e^{-wz}\cos(xz)dz$ and the normal characteristic function. The interchange is absolutely integrable for $w>0$. Continuity at zero follows by translating a common vector bridge and using the triangle inequality. The mean path on the remaining interval $[r,4]$ is linear. Integrate the two chords, add this radial excess and multiply by $S/2$ to obtain (40).
+
+At $h=0$, $W$ has density $w e^{-w^2/(2v)}/v$ on the positive half-line. Integrating by parts with $m'(w)=w m(w)-1$ gives
+$$
+              E m(W)=m(0)+v E m(W)-\sqrt v\,m(0).
+$$
+Thus $E m(W)=m(0)/(1+\sqrt v)$. Also $y=\sqrt{rv}\,m(0)$, and $y+e=\sqrt r\,m(0)$ as claimed.
+
+### Both ends and the reverse estimate
+
+Suppose two lines hold from opposite ends over disjoint interiors of lengths $r_1,r_2$ in duration-four time. Allow arbitrary further upper restrictions. With $v_i,y_i,e_i$ from (40),
+$$
+     -E\mathcal A/S\ \ge\ \max\{y_1+e_1,\ y_2+e_2,
+                          \ v_2 y_1+v_1 y_2+e_1+e_2\}.          \tag{41}
+$$
+Each endpoint interval has expected path at most the one under its own line. On the intervening interval condition on its two values. The mean path is at most their chord by association under the remaining upper restrictions. Thus one may use the two separate radial excesses and integrate the polygon with values $0,-y_1,-y_2,0$ at times $0,r_1,4-r_2,4$. This gives the last term. Apply (40) to one line at a time for the others. The same reasoning works if the intervals just meet, using the respective bounds separately at the common point.
+
+In the **other direction**, take a signed arm in a fresh parent at an interior winning fraction $p$ and height $m$. Put $q=1-p$, $R=1-1/(4p)$, $s=p\ell$ and $S=s^{3/2}/4$. The exact new ceiling for $Y(4x)/(4x)$ on $0<x\le R$ is
+$$
+ H(x)=\frac{m}{2(\sqrt q+\sqrt{q+x/(1-x)})}-S(1-x).
+$$
+Set $B=\min\{4q,(\sqrt q+\sqrt{3p})^2/(4p)\}$. A lower line through the **entire** contact has slope
+$$
+          h=H(0)-R\left(\frac{m_+}{4\sqrt q\,B}-S\right)_+.      \tag{42}
+$$
+Indeed the square $B(x)=(\sqrt{q(1-x)}+\sqrt{q+px})^2$ is concave by the concavity of the geometric mean, with minimum $B$ on this interval. Rationalization gives $H(x)=H(0)+x(S-m/(4\sqrt q B(x)))$. Hence $H(x)\ge h$. By association the negative expected area at the true pin is at most $S(y+e)$ evaluated at $(h,4R)$. No incoming test other than the new ceiling is allowed for this conclusion unless it too is implied by the lower line. In particular, an arm price $P(\lambda)$ as in (37) now gives the ordinary lower price $P(\lambda)-\lambda S(y+e)$ at this pin. In a general selected parent (41) still works, but (42) need not bound the negative area from above.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the scalar zero-slope reduction, the two-chord addition and the lower-line inequality in `WallStep.radial_zero`, `WallStep.area_two` and `WallStep.area_reverse`, assuming the radial integration formula, the individual bounds and the coefficient estimate respectively. The Brownian calculations are on paper.
