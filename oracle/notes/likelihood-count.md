@@ -3146,9 +3146,45 @@ in its interior from all others must have the moved bin as its
 candidate with unit amplitude, $a-L,R-2b+a\ge2h$, and every
 internal pair at least $2\delta$ away from the width threshold.
 These conditions imply exact dilation on the bin. Constructing
-the trajectories and proving the activation and speed bounds
-remain open. No human has read this proof. Build with
+the trajectories and proving activation remain open. No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodWidthFlow</code>.
+
+**Lean, conditional.** [<code>Width.cells_speed</code>](../lean/HistogramAIC/LikelihoodCellSpeed.lean)
+proves <code>Speed</code> and width preservation for the short rule
+above. On a block in $[0,1]$ take cells contained in the block with
+disjoint interiors, $0<\tau\le1$, and strictly increasing maps
+starting at the identity with the indicated time derivative throughout
+the block. At every time require each candidate of nonzero amplitude
+to be a legal moved bin in $[0,1]$ with absolute amplitude at most one,
+count and scaled length at most $P\ge1$. Assume every original legal
+bin of length $s$ in the block has count at most $3ns+6J$ for
+$J\ge0$. [<code>Width.scheduled_count</code>](../lean/HistogramAIC/LikelihoodCellSpeed.lean)
+supplies this from <code>Pair.Ready</code> at the scheduled scan level.
+
+Put $Q=P\log(2P)$. At most one cell contributes to the velocity
+at each point and the taper never exceeds the candidate length.
+Thus both speed and displacement are at most $Q/n$. The velocity
+vanishes near the block ends, which therefore stay fixed.
+A moved bin of width $s'$ originally had width at most $s'+2Q/n$.
+Since $ns'\ge1$, its count divided by $ns'$ is at most
+$3+6Q+6J$. The two endpoint velocities now bound the log width
+derivative term by $2Q(3+6Q+6J)$. The mass and observed reference
+terms together cost at most $6Q$. Hence in the notation of the
+motion comparison one can take
+$$
+ U=2Q(3+6Q+6J)+6Q,\qquad V=0
+$$
+on every capped path. No human has read this proof.
+
+**Lean.** [<code>Width.margin</code>](../lean/HistogramAIC/LikelihoodCellSpeed.lean)
+gives $\tau U\le p-A$ eventually for the scheduled scan level,
+$P=(\log n)^D$ with any fixed integer $D\ge1$,
+$\tau=n^{-b}$ with $b>0$, $A=$ <code>Pair.price</code> and
+$p=$ <code>Pair.bottom</code> at $1/(2M D_n)$ with fixed
+$M,\gamma>0$. Indeed $U\le360P^4$ eventually and the price
+margin grows as $\gamma\log n/(1152M^3)$.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodCellSpeed</code>.
 
 **Lean, conditional.** Given two block-local maps whose action on the
 decoded sample is measurable, [<code>Moves.family</code>](../lean/HistogramAIC/LikelihoodMotionScores.lean)
@@ -3218,7 +3254,8 @@ block, mesh prices at least $p$, both maps satisfying the speed and
 width conditions above, and clipping ceiling at least
 $(p-A)B+\tau V$. Only the summed slope approximation for the
 selected split remains in the motion test. The width criteria above apply to trajectories following the two rules.
-The speed and summed approximation hypotheses remain open.
+The short speed estimate above leaves the broad speed and the
+summed approximation to prove.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodMovedBound</code>.
 
