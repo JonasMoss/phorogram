@@ -10,7 +10,7 @@
 
 **Lean, conditional.** [Layers.restore_lines](../lean/HaarRisk/CartLayers.lean) checks the final implication from the two numerical bounds below and above length 192, including the assumed extension from length 768. The numerical bounds and the probability estimates are outside Lean.
 
-**Computer-assisted.** The [two-line obstruction](cart-walls.md#why-pointwise-prices-alone-cannot-reach-three) rules out verifying a particular recursion separately at almost every winning location under arbitrary earlier upper restrictions. This still allows averaging over locations or keeping stronger information about the actual history.
+**Computer-assisted.** The [two-line obstruction](cart-walls.md#why-pointwise-prices-alone-cannot-reach-three) rules out verifying a particular recursion separately at almost every winning location under arbitrary earlier upper restrictions. This still allows averaging over locations or keeping stronger information about the actual history. The [repeated halves test](cart-propagation.md#why-improving-the-truncated-payments-alone-cannot-reach-three) also rules out closing the gap by improving the truncated payments alone above length 12 with the current input table.
 
 **Paper.** [The change of the parent height density](cart-walls.md#how-much-can-the-child-law-change-at-a-given-parent-height) bounds the cost of forgetting earlier tests on both full child trees. In particular a constant density ratio over a band leaves those conditional child laws unchanged. The [differential inequality](cart-walls.md#a-differential-inequality-for-a-continuous-height-range) turns this into a scalar test on each height range.
 

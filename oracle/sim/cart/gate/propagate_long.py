@@ -141,6 +141,22 @@ def line_caps(caps):
     return [low*SCALE//r.UNIT,high*SCALE//r.UNIT]
 
 
+def balanced_limit(data):
+    """Adversarial halves at cell 2300 for the upper recurrence in §8."""
+    assert len(data)==595 and r.N==192 and SCALE==10**6
+    # For a physical slope above -1/16 the converted label exceeds
+    # one. Thus both indices are among 18 (1.5), 19 (2), 20 (free).
+    assert 2300*10>119*192 and 119**3>39**2*1000 and 12*4<7**2
+    v=data[18*19//2+18]
+    assert v==6661121
+    assert all(data[h*(h+1)//2+k]<=v for h in range(18,21) for k in range(18,h+1))
+    L=3634242
+    assert L**3>48*SCALE**3
+    assert L*(v+3062500)*192<2948673*2301*SCALE
+    assert L*(v+3231760)*192<3*2301*SCALE**2
+    assert L*(6830381+3062500)*192<3*2301*SCALE**2
+
+
 def offsets(cost):
     """Push the 0.325 offset back one more factor of two in length."""
     n=12
@@ -256,6 +272,7 @@ def locations(program,full,large,*,pressure=False):
         if j==1368:
             assert price>=3297779
         updated[j]=max(updated[j],price*r.UNIT//SCALE)
+    balanced_limit(pairs[2300])
     fresh_blocks(fresh)
     near=r.mid.stats([v+r.UNIT for v in updated],1,12*r.N)
     print("below length 12 from cell 1",near,flush=True)

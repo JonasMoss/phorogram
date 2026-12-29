@@ -252,6 +252,38 @@ Induct using halves. For the almost-everywhere version, induct on the entire ope
 
 **Lean, conditional.** [Layers.scalar_repeat](../lean/HaarRisk/CartLayers.lean) checks the induction given the one-step doubling inequalities and the initial price. The numerical input and limiting argument are outside Lean.
 
+### Why improving the truncated payments alone cannot reach three
+
+**Computer-assisted.** Keep the current table below 12 and the [physical slope rule](#above-the-location-table). Even allowing the full $(7/4)^2$ at every larger split, a continuation that minimizes the child sum over pins as specified below has a normalized limiting inferior **below 2.948673**. This obstruction concerns that continuation. It gives no upper bound on the risk of the actual tree. No human has read this and it has not had independent AI review.
+
+More precisely, let $P(R,b_1,b_2)$ price residual cost. At lengths below 12 use at most the table value after the stated conversion of physical slopes. At larger lengths require, for pins $(p,z)$ in a neighborhood of $(1/2,0)$,
+$$
+             P(R,b_1,b_2)\le T+z^2+P_L+P_R ,
+$$
+where the price on the left and the two child prices refer to the corresponding lengths and states. Here $T=49/16$. Use the transmitted physical labels or any larger ones, including free. It is enough that the inequality hold for almost every pin of that neighborhood in Lebesgue measure. This is a necessary condition on the method that adds any lower mean for the truncation at $K^2\le T$ to the infimum of the child sum with reserve $(z^2-K^2)_+$. The condition survives taking the best of the truncations. The existing outward rounding and minimization over cells also allow these pins. Forgetting slopes is allowed throughout. A method that averages child prices against the joint pin law need not obey this condition.
+
+Take $2300/192<r<2301/192$. If a physical slope is greater than $-1/16$, its converted slope is greater than one since
+$$
+              r^{3/2}/32-\sqrt r/16>39/32-7/32=1.
+$$
+Here $r>11.9$ and $\sqrt r<7/2$. Thus either endpoint uses one of $1.5,2,\infty$ even if a longer label is sought. The [driver](../sim/cart/gate/propagate_long.py) checks all six pairs in cell 2300. Their maximum is $v=6.661121$ at the pair $(1.5,1.5)$.
+
+For every $n\ge0$ and both slopes greater than $-2^{-n}/16$,
+$$
+              P(2^n r,b_1,b_2)+T\le 2^n(v+T).
+$$
+At $n=0$ this is the table check. For the next step consider pins arbitrarily close to $(1/2,0)$. At the center the unrounded old labels remain unchanged and the new ones are zero. The changes in the two old labels and the two new labels are continuous there for each fixed parent length. A free old end stays free. Therefore in an open neighborhood both children satisfy the preceding slope condition and both lengths divided by $2^n$ lie in the same open interval for $r$. Apply the induction to both and let $z^2$ tend to zero. This argument requires neither positive probability of an exact midpoint nor continuity of the price functions.
+
+Start with both ends free, add the common noise once, divide by length and let $n\to\infty$, then let $r\uparrow2301/192$. The normalized limiting inferior is at most
+$$
+       \frac{L(6.661121+49/16)}{2301/192}<2.948673
+$$
+using $L<3.634242$. With this table the constant $T$ in the same condition would have to exceed **3.231760** to reach three. With $T=49/16$ the terminal maximum in this cell would have to exceed **6.830381**. These are necessary conditions only. This identifies a specific interval at which one can test the effect of averaging the child prices or retaining stronger restrictions.
+
+**Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) verifies the numerical recurrence, scale comparison and necessary payment in `Layers.balanced_repeat`, `Layers.balanced_limit` and `Layers.balanced_requirement`. The table entry, root scale bounds and recurrence hypotheses are supplied separately. The neighborhood argument and the limit are on paper.
+
+### Reproducing the calculation
+
 For the strongest estimate [generate the height table and average the locations](../sim/cart/gate/README.md#averaging-winning-locations). For the other columns and Lean run from the repository root with the project's Lean environment.
 
 ~~~sh

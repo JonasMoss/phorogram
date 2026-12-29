@@ -297,6 +297,33 @@ theorem paid_offset {x y z p q s : ℝ} (hx : s*p ≤ 3.63*(x+0.325))
     s*(p+q) ≤ 3.63*(z+0.325) := by
   linarith
 
+/-- The repeated halves test of cart-propagation.md §8. Each
+sibling price is bounded by the common preceding supremum.
+The extra payment t is allowed at every nonterminal node. -/
+theorem balanced_repeat {t v : ℝ} (f : ℕ → ℝ) (h0 : f 0 ≤ v)
+    (h : ∀ n, f (n+1) ≤ 2*f n + t) (n : ℕ) :
+    f n + t ≤ 2^n * (v+t) := by
+  induction n with
+  | zero => simpa using h0
+  | succ n ih =>
+    rw [pow_succ]
+    linarith [h n]
+
+/-- Strict gap at the limiting right edge of cell 2300 even if
+the full truncation cap is paid at every upper split. -/
+theorem balanced_limit {L t v : ℝ} (hl : L ≤ 3.634242)
+    (hp : 0 ≤ L) (hv : v ≤ 6.661121) (ht : t ≤ 49/16) :
+    L * (v+t) < 2.948673 * (2301/192) := by
+  have h := mul_le_mul_of_nonneg_left (add_le_add hv ht) hp
+  linarith
+
+/-- Necessary payment at the same cell with fixed terminal price. -/
+theorem balanced_requirement {L t : ℝ} (hl : L ≤ 3.634242)
+    (hp : 0 ≤ L) (h : 3 * (2301/192) ≤ L * (6.661121+t)) :
+    3.231760 < t := by
+  by_contra! ht
+  linarith [mul_le_mul_of_nonneg_left ht hp]
+
 /-- Above length 384 in the scalar continuation of cart-propagation.md
 §8, halving gives this upper bound along the sequence 2^n times a
 length in cell 2331. The inputs concern the continuation, not CART. -/

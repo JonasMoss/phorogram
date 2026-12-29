@@ -192,6 +192,9 @@ open OracleCount.Cart
 #print axioms Layers.restore_tangents
 #print axioms Layers.restore_heights
 #print axioms Layers.restore_locations
+#print axioms Layers.balanced_repeat
+#print axioms Layers.balanced_limit
+#print axioms Layers.balanced_requirement
 #print axioms Layers.scalar_repeat
 #print axioms Layers.paid_offset
 #print axioms Layers.restore_lines
