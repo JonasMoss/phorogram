@@ -3447,10 +3447,24 @@ For lengths above $\rho$ the cubic absorbs the slope. For shorter
 bins the price slack suffices. No human has read these proofs.
 Build with <code>lake build HistogramAIC.LikelihoodEnvelope</code>.
 
-The scan uses an observed count cap. It remains to justify a suitable
-mass cap from it, check the price budgets and the separate one-bin
-reward bound, and control the block errors in the bracket. This does
-not supply the independent blocks for concentration of perturbed scores.
+**Lean.** For the same iid law and $n\ge1$,
+[<code>Rate.cap_mass_event</code>](../lean/HistogramAIC/LikelihoodEnvelope.lean)
+converts an observed count cap into a mass cap. Outside one measurable
+set of probability at most $n^{-3}$, simultaneously for all integers
+$K\ge0$ and $0\le u\le v\le1$,
+$$
+ N((u,v])\le K \quad\Longrightarrow\quad
+ G(v)-G(u)\le \frac32(K+1)\frac{8(2+\log n)+1}{n}.
+$$
+By the spacing bound, every interval of length $[8(2+\log n)+1]/n$
+contains a point. A bin under the cap cannot contain $K+1$ disjoint
+such intervals. Multiply the width bound by $\sup f=3/2$.
+No human has read this proof.
+
+It remains to check the price budgets with this logarithmic loss
+(or sharpen the conversion), the separate one-bin reward bound and
+the block errors in the bracket. The independent blocks for
+concentration of perturbed scores also remain to be constructed.
 
 #### Training comparison in Lean
 

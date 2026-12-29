@@ -1,5 +1,6 @@
 module
 public import HistogramAIC.LikelihoodResidual
+public import HistogramAIC.LikelihoodBracket
 import Count.WindowMax
 import Count.WindowKnot
 import Mathlib.Tactic
@@ -222,5 +223,45 @@ theorem price_residual :
     linarith [show 0 ≤ (n:ℝ)*(r-l)^3 by positivity]
   have hc : b ≤ n*(r-l)^2/96 := hb'.trans (by gcongr)
   linarith [mul_le_mul_of_nonneg_right hc hw']
+
+/-- No bin with at most K points contains K+1 disjoint occupied intervals. -/
+theorem cap_mass_event (n : ℕ) [NeZero n] :
+    ∃ E : Set (Sample n), MeasurableSet E ∧ (iid n).real E ≤ 1/(n:ℝ)^3 ∧
+      ∀ X ∉ E, ∀ (K : ℕ) {l r : ℝ}, 0 ≤ l → l ≤ r → r ≤ 1 → cap X K l r →
+        trend l r ≤ 3/2*((K:ℝ)+1)*(Grid.radius n + 1/(n:ℝ)) := by
+  obtain ⟨E,he,hp,dense⟩ := dense_event n
+  refine ⟨E,he,hp,?_⟩
+  intro X hx
+  let d := Grid.radius n + 1/(n:ℝ)
+  have hr0 : 0 ≤ Grid.radius n := by unfold Grid.radius H; positivity
+  have hd : 1/(n:ℝ) ≤ d := le_add_of_nonneg_left hr0
+  have hd0 : 0 ≤ d := le_trans (by positivity) hd
+  have full (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x+d ≤ 1) : 1 ≤ binCount X x (x+d) := by
+    apply Bin.count
+    refine ⟨by linarith,?_⟩
+    have h := dense X hx (4*d) (by change d ≤ _; linarith) x hx0 (by linarith)
+    rwa [show 4*d/4 = d by ring] at h
+  have width (K : ℕ) {l r : ℝ} (hl : 0 ≤ l) (hr : r ≤ 1) (hc : cap X K l r) :
+      r-l ≤ ((K:ℝ)+1)*d := by
+    unfold cap at hc
+    induction K generalizing l with
+    | zero =>
+      by_contra! h
+      norm_num at h
+      have hf := full l hl (by linarith)
+      rw [count_add X (u:=l+d) (by linarith) (by linarith)] at hc
+      omega
+    | succ K ih =>
+      by_cases h : l+d ≤ r
+      · have hf := full l hl (h.trans hr)
+        rw [count_add X (u:=l+d) (by linarith) h] at hc
+        have hw := ih (l:=l+d) (by linarith) (by omega)
+        push_cast
+        linarith
+      push_cast
+      nlinarith [Nat.cast_nonneg (α:=ℝ) K]
+  intro K l r hl h hr hc
+  unfold trend cdf
+  nlinarith [width K hl hr hc]
 
 end OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.Segment.Rate
