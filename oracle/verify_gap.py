@@ -70,7 +70,7 @@ def guard_tests(tmp):
     guarded = ["global-check", "global-regression", "check-response", "check-exclusions",
                "check-fractional", "check-half-bridge"]
     guarded.extend("check-" + name for name in BOUNDS)
-    guarded.extend("check-local-" + name for name in (*LOCAL, "mixture"))
+    guarded.extend("check-local-" + name for name in (*LOCAL, "mixture", "slopes"))
     for stem in guarded:
         run(PYTHON, "-O", stem + ".py", status=1, diagnostic=b"assertions")
     for stem in ("check-half-bridge", "check-local-halves", "check-local-strips",
@@ -401,6 +401,8 @@ def verify(tmp, pool, quick, jobs):
             tasks[name] = partial(run, PYTHON, f"check-local-{name}.py")
         tasks["central"] = partial(run, halves, "central")
         tasks["global regression"] = partial(run, PYTHON, "global-regression.py")
+    tasks["tilted dips"] = partial(run, PYTHON, "check-local-slopes.py",
+                                   diagnostic=b"Tilted sum from 8")
     tasks["three rigid phases"] = partial(run, PYTHON, "check-local-mixture.py", "--thirds",
                                            diagnostic=b"7847616")
     if not quick:

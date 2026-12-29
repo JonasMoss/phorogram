@@ -7231,6 +7231,174 @@ $$
 Subtract $32/(3\pi)$ from $8-T_0$, $0.154\cdot0.856$ from
 $8-T_4$, and $0.060$ or $25\cdot0.010$ from $8-T_7$.
 
+#### Letting the path choose a slope
+
+**Proposition (Computer-assisted).** Retain just the
+[inner walls](#how-much-a-dip-can-certify), with $H=H_j=(j+19)/20$.
+Let $\mathcal A_j$ allow **any** $r\in[-1/2,1/2]$ and
+**any** slope $z\in\mathbb R$, chosen after seeing the path.
+On both sides require
+$$
+ W(r+t)-W(r)-zt\ \ge\ H\,1_{\{|t|\ge3/4\}}\qquad (|t|\le1).
+$$
+For this enlarged event,
+$$
+ \begin{aligned}
+ \Pr(\mathcal A_8)&<0.044147,\\
+ \sum_{j=4}^{32}\Pr(\mathcal A_j)&<0.508599,\qquad
+ \sum_{j=5}^{32}\Pr(\mathcal A_j)<0.416300,\qquad
+ \sum_{j=8}^{32}\Pr(\mathcal A_j)<0.220585 .
+ \end{aligned}
+$$
+Thus even a free choice of slope with the same height requirements
+on rows 4 to 32 would keep the [combined count credit](#other-disjoint-paths-and-the-combined-sum)
+below $0.87$ with all other contributions fixed. If the continuous
+radius-six count at $d=1.9$ and price zero reaches eight in expectation,
+the [four-phase ceilings](#how-high-the-score-tests-must-reach)
+require
+$$
+ \sum_{j=5}^{32}\Pr(C_j\setminus\mathcal A_j)>2.236971,\qquad
+ \sum_{j=8}^{32}\Pr(C_j\setminus\mathcal A_j)>0.074060 .
+$$
+These bounds concern the specified walls. They give no upper
+bound on the score gain from paths failing them. An independent
+AI agent checked the argument and interval arithmetic. No human
+has read this.
+
+**An integral for an upper bound.** Fix $H>0$ and $u=3/4$.
+Write $h(y)$ for the density at time one of the entrance
+derivative on a single arm, with the two lower walls $0,H$
+before and after $u$. Set
+$$
+ F(z)=\int_H^\infty h(y)e^{-zy-z^2/2}\,dy .
+$$
+This is the entrance mass with drift $-z$. At a fixed slope $z$,
+take the minimum of $W(t)-zt$ on $[-1/2,1/2]$. If the walls hold,
+this is the only possible $r$ almost surely. The meander calculation
+gives event probability $F(z)F(-z)/2$. To see the drift factors,
+change measure on $[-3/2,3/2]$ using the endpoint increment.
+Each arm through time one contains its entire meander.
+The two remaining independent outer increments integrate out,
+leaving the two exponential weights at time one. The available
+range of $r$ has length one.
+
+For $z'<z$, the probability that both slopes work at **the same**
+$r$ is $F(z)F(-z')/2$. On the right the steeper line gives the
+harder condition. On the left the arm at $z$ has drift $z$ and must
+also clear the walls after subtracting $(z-z')t$, with $t$ now
+distance from the minimum. For precision, impose this extra condition
+only from time $\epsilon\in(0,u)$ on. At that time put
+$x=y-(z-z')\epsilon$, where $y$ is the arm height at slope $z$.
+On $x>0$ the entrance density becomes
+$$
+ \left(\frac{2x}{\epsilon}+2(z-z')\right)
+ \varphi_\epsilon(x)e^{z'x-z'^2\epsilon/2}.
+$$
+The remaining increments after subtraction have drift $z'$.
+The first term gives $F(-z')$. The second tends to zero because
+the starting height tends to zero in probability under the shifted
+Gaussian and the survival probability for any fixed positive time
+tends to zero there. Decreasing $\epsilon$ to zero proves the
+identity. It also shows that $F$ is nonincreasing.
+
+On an increasing finite list of slopes, count the first success
+and charge a success at each later slope only if the preceding
+slope failed. The total bounds the union from above. Each term
+for consecutive $z',z$ is at most
+$$
+ \tfrac12 F(z)\{F(-z)-F(-z')\}
+ \le\tfrac12\int_{z'}^z F(t)(-F'(-t))\,dt .
+$$
+Use $z'=-\infty$ for the initial term. This bound passes to all
+rational slopes by increasing finite sets.
+
+**Arbitrary slopes.** Almost surely no three disjoint closed
+intervals with rational ends and positive gaps have equal tilted
+minima at any common slope. For a fixed triple in time order the
+second minimum minus the first is strictly decreasing in slope,
+with decrease at least the gap times the slope increase. Any slope
+of equality is determined by increments up through the second
+interval. Comparison with the third then involves an independent
+Gaussian increment over the intervening gap. Take a countable union.
+Also the deterministic ends $\pm1/2$ almost surely admit no finite
+supporting slope by Brownian oscillation.
+
+Given any successful pair $(r,z)$, choose a rational closed interval
+strictly containing $[r-u,r+u]$ inside $(r-1,r+1)$. There are at
+most two minimisers of the tilted path there, since three could
+be separated by rational subintervals. If $r$ is the leftmost,
+approach $z$ from below by rationals. Otherwise approach from above.
+The corresponding minimisers converge to $r$ by compactness and
+monotonicity. They are eventually interior to the central interval.
+The inner arms satisfy positivity on the chosen interval and
+the outer ones clear $H-\epsilon$ by uniform continuity for every
+fixed $0<\epsilon<H$. This covers even a tie at the original slope.
+Pass to $H$ from below in the integral bound.
+
+**Evaluation.** Completing the square in $t$ gives the upper bound
+$$
+ \begin{aligned}
+ \tfrac12\int_{\mathbb R} F(t)(-F'(-t))\,dt
+ &=\frac{\sqrt\pi}{4}\int_H^\infty\!\int_H^\infty
+ h(y)h(w)(y+w)e^{(y-w)^2/4}\,dy\,dw\\
+ &=\frac1{2\sqrt\pi}\int_H^\infty\!\int_H^\infty
+ L(y)L(w)(y+w)e^{-(y+w)^2/4}\,dy\,dw,
+ \end{aligned}
+$$
+where $h(y)=2\varphi_1(y)L(y)$. We have $0\le L(y)\le y$ and
+$L$ nondecreasing. Indeed take a free bridge from $\epsilon$
+to $y$. Raising the endpoint raises the bridge pointwise under
+linear coupling. Divide the wall survival probability by
+$2\epsilon$ and let $\epsilon$ decrease to zero. Omitting the high
+wall gives $y$ by reflection. This bound on $L$ justifies absolute
+integration even with $|w-t|$ from the derivative in the first
+integral, since the completed Gaussian leaves at most a linear
+factor in $y+w$. It also supplies domination as the wall increases
+to $H$. By reflection on the last interval,
+$$
+ h(y)=\int_H^\infty\frac{2x}{u}\varphi_u(x)
+ [\varphi_{1-u}(y-x)-\varphi_{1-u}(2H-y-x)]\,dx .
+$$
+Complete the square in each product. The two first-moment boundary
+terms cancel, giving, with $a=3y-4H$, $b=3y-2H$,
+$$
+ L(y)=y\Phi(a/\sqrt3)-
+ (2H-y)e^{2H(y-H)}\overline\Phi(b/\sqrt3).
+$$
+This expression is continuous in $H$ for $y>H$.
+
+**Directed bounds.** The [checker](../sim/homogeneous/check-local-slopes.py)
+divides $[H,8]$ into thousandths. Use $L$ at the upper endpoints
+and $s e^{-s^2/4}$ at the lower sum $s$, since $s\ge2H>\sqrt2$.
+Round $L$ up to $10^{-8}$. To sum products at equal lower sums,
+square the integer sequence as digits in base $2^{80}$, checking
+that the length times the squared largest digit is below the base.
+Outside the square use $L(y)\le y$ and $s\ge9$. The remaining
+integral is at most
+$$
+ \frac1{12\sqrt\pi}\int_9^\infty s^4 e^{-s^2/4}\,ds
+ \le \frac{2\cdot9^3+12\cdot9+3}{12\sqrt\pi}e^{-81/4}
+$$
+by integration by parts.
+
+For $\Phi(a/\sqrt3)$ integrate $e^{-x^2/6}/\sqrt{6\pi}$
+from zero to $|a|$, adding or subtracting from $1/2$. Use
+trapezoids of width $10^{-3}$ with absolute second derivative
+bound $1/3$ before normalisation. For the tail factor in $L$ write
+$$
+ e^{2H(y-H)}\overline\Phi(b/\sqrt3)
+ =\frac3{\sqrt{6\pi}} e^{-a^2/6}R_0,\qquad
+ R_n=\frac1{b+3(n+1)R_{n+1}}.
+$$
+Indeed with $I_n=\int_0^\infty t^n e^{-bt-3t^2/2}\,dt$,
+$R_0=I_0$ and $R_n=I_n/(n I_{n-1})$ for $n>0$ satisfy this
+recurrence by parts. Start with $0\le R_{64}\le1/b$.
+Enclose the exponentials [as before](#two-increments-at-a-common-cut)
+using $2^{42}$ steps with outward rounding to $10^{-32}$,
+then enclose all these factors to $10^{-10}$ with the same
+bounds on $\pi$. Round each integral over the square and its
+tail allowance up separately to $10^{-10}$.
+
 ### Where the two-bin test can still win
 
 **Proposition (Paper).** Work in floor units at any $d>0$ and zero
@@ -8795,7 +8963,8 @@ python3 oracle/verify_gap.py full
 
 * **Quick** is the default. It checks the entries, builds the local
   binaries and runs the score and geometry checks including the movable dip at level eight.
-  It also checks the three-phase mixture.
+  It also checks the three-phase mixture and the upper bounds for
+  [tilted dips](#letting-the-path-choose-a-slope).
   It checks the first central row and the first three neighbour charges on the
   coarser mesh and compares all three convolution meshes with direct sums
   of discrete masses. It enumerates the two ways to witness a minimum
@@ -8859,7 +9028,7 @@ In the first nine rows each filename begins with `check-local-`.
 | [Score-free benchmark](#a-benchmark-without-the-score) and [paired points](#pairing-points-one-bin-apart) | [geometry.js](../sim/homogeneous/check-local-geometry.js), [pairs.py](../sim/homogeneous/check-local-pairs.py) | **Computer-assisted** bounds and the [limit of using total increments](#what-the-total-increment-can-certify) |
 | [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) with [one](../sim/homogeneous/check-local-locations.hpp) or [two](../sim/homogeneous/check-local-depth.hpp) depths, plus [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** central count and mean, with location additions through level nine and [short-cut probabilities](../sim/homogeneous/check-local-rivals.cpp) through level three |
 | [How high the score tests must reach](#how-high-the-score-tests-must-reach) | [mixture.py](../sim/homogeneous/check-local-mixture.py), [mixture.cpp](../sim/homogeneous/check-local-mixture.cpp) and `halves.cpp ceiling` | **Computer-assisted** upper bounds from rigid lists |
-| [Movable dip](#a-movable-dip-with-a-choice-of-replies) | [arms.cpp](../sim/homogeneous/check-local-arms.cpp) and [arms.py](../sim/homogeneous/check-local-arms.py) | **Computer-assisted** crossings at levels 4 through 32 and disjoint additions through level 10 |
+| [Movable dip](#a-movable-dip-with-a-choice-of-replies) | [arms.cpp](../sim/homogeneous/check-local-arms.cpp) and [arms.py](../sim/homogeneous/check-local-arms.py) | **Computer-assisted** crossings at levels 4 through 32 and disjoint additions through level 10. [slopes.py](../sim/homogeneous/check-local-slopes.py) bounds the [enlarged event](#letting-the-path-choose-a-slope) |
 | [First-level crossing](#an-explicit-crossing-at-the-first-level) | [sharing.py](../sim/homogeneous/check-local-sharing.py) | **Computer-assisted** first-level crossings from sharing both bins and [adding the second triple](#a-first-level-crossing-from-a-dip-between-possible-cuts), plus disjoint contributions for $U$ and $H_2$ |
 | [Point pairs with a neighbouring bin](#one-new-cut-in-place-of-two) | `halves.cpp pair` and [replacement.py](../sim/homogeneous/check-local-replacement.py) | **Computer-assisted** lower bound for the mean loss, with additions at pair indices 1 to 40 |
 | [Four phases](#why-moving-the-cuts-alone-cannot-suffice), [narrow strips](#overlapping-triples-in-narrow-strips) and the [small-loss ratio](#a-bound-on-the-small-loss-ratio) | [phases.py](../sim/homogeneous/check-local-phases.py), [strips.cpp](../sim/homogeneous/check-local-strips.cpp) | **Computer-assisted** restrictions on possible cheap lists |
@@ -8891,7 +9060,7 @@ one full expected level over all 32 rows.
 The [movable dip](#a-movable-dip-with-a-choice-of-replies) now
 uses separate walls for five height intervals on each side at one.
 Even perfect integration of the same family would fall short of
-one with the other credits held fixed. Look for crossings
+one with the other credits held fixed, even with a [free choice of slope](#letting-the-path-choose-a-slope). Look for crossings
 [outside the height condition](#how-much-a-dip-can-certify).
 For more than one triple, use the [adaptive graph](#refining-only-triples-with-a-continuation)
 to keep the three shared cuts. Use a passing unit lattice or
