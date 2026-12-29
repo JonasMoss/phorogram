@@ -42,7 +42,7 @@ range calculation](constant-c.md#route-3-optimize-over-the-entire-range-of-each-
 which estimates both $C$ and the grid correction $c$. The interval in
 section 6 is probabilistic.
 Neither endpoint above uses simulation. The [supporting-slope calculation](#3l-integrating-the-supporting-slopes)
-gives a separate one-sided statistical upper endpoint of $0.238037$
+gives a separate one-sided statistical upper endpoint of $0.237769$
 under its stated random input model.
 
 ## 1. Existence, bounded boundary error and a scaling identity
@@ -1876,7 +1876,8 @@ the cap on all 761 final intervals.
 
 **Simulation.** At one-sided error probability $10^{-12}$ under the
 independent uniform seed model, the [test below](#a-statistical-test-with-integer-credits)
-gives $C<0.238037$. For the deterministic bound see [section 3m](#3m-following-one-chain-of-hull-contacts).
+gives $C<0.237769$ with the cubic estimate of [section 3n](#3n-an-upper-estimate-for-the-long-gaps).
+For the deterministic bound see [section 3m](#3m-following-one-chain-of-hull-contacts).
 
 **Paper.** The inequality below is deterministic. It reduces the upper
 bound to one finite expectation. The numerical test of that expectation
@@ -2095,12 +2096,17 @@ interval overlap with the direct difference of costs. It assigns
 zero credit to unresolved sampling decisions or tiny denominators.
 
 Let $Y_j$ be the sum of the sixteen stratum means of these credits
-divided by four in batch $j$, and $B=h^2 b_{\rm upper}+q_{\rm upper}/h$.
-Then $\mathbb E Y_j\le B-C$ by (26). For $m=2048$ independent batches
+divided by four in batch $j$. Let $I_*$ denote the integral in (26)
+using the maximizing subset and put $B=h^2 b_{\rm upper}+q_{\rm upper}/h$.
+Then $\mathbb E Y_j\le I_*\le B-C$. For $m=2048$ independent batches
 and $\alpha=10^{-12}$, Markov's inequality gives
 $$
- \Pr\left\{C>B-\left(\alpha\prod_{j=1}^m Y_j\right)^{1/m}\right\}\le\alpha .
+ \Pr\left\{\left(\alpha\prod_{j=1}^m Y_j\right)^{1/m}>I_*\right\}\le\alpha .
 $$
+Indeed the expected product is at most $I_*^m$, and for $I_*=0$
+all credits vanish almost surely. Whenever the product test gives a
+lower bound on $I_*$, subtracting it from any such $B$ gives an upper
+bound on $C$.
 The nonnegative product is essential here. No normal approximation,
 sample variance estimate or independence within a batch is used.
 
@@ -2144,12 +2150,22 @@ and allowance. Power-of-two changes of scale on the table grids are exact.
 `os.urandom`. [The saved words](../sim/constc/hull-seed.bin) replay
 524,288 paths, with 249 assigned zero for unresolved sampling decisions.
 The arithmetic mean of credited savings was $0.0872615906$. The
-product test gives a lower confidence bound of $0.085556$. Thus the
-one-sided upper confidence endpoint is
+product test gives a lower confidence bound of $0.085556$ for the
+saving. With the original inputs of section 3b the one-sided upper
+confidence endpoint is
 $$
  (9/5)^2\cdot0.062293+(5/9)\cdot0.219174-0.085556
  =17852749/75000000<0.238037 .
 $$
+The [sharper estimate of $b$](#3n-an-upper-estimate-for-the-long-gaps)
+applies at the same scale $h=9/5$. Substituting it gives
+$$
+ (9/5)^2\cdot0.06221025+(5/9)\cdot0.219174-0.085556
+ =71330563/300000000<0.237769 .
+$$
+Both endpoints hold on the same event that the lower confidence
+bound is at most the true saving. Only the deterministic baseline
+$B$ changes. The credits, product and error probability stay fixed.
 The probability statement is over the original draw under the model.
 It does not cover mistakes in the derivation or implementation.
 The [cross-check](../sim/constc/test_hull.py) uses midpoint uniforms,

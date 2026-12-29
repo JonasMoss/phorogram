@@ -67,7 +67,7 @@ condition on the tails, and the integral is finite in all these cases.
 | $0.172709<C<0.238198$ | Computer-assisted. [Moving contacts](../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts), the [bin test](../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin) and the [two-time comparison](../notes/brownian-constant.md#3k-comparing-two-times) await independent review. The [recursive upper bound](../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts) also awaits independent review |
 | $C<r_*=\frac3{2\sqrt[3]6}\approx0.8255$ | Lean, [`constant_gap`](../lean/Information/Spread.lean) |
 | $C\approx0.220$ | Simulation. [Cell ranges](../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell) give $0.22006$ with a linear extrapolation. [Point grids](../notes/brownian-constant.md) give $0.2197\pm0.0005$. Both involve judgment. |
-| $C<0.238037$ at one-sided error probability $10^{-12}$ | Simulation. [Supporting slopes](../notes/brownian-constant.md#3l-integrating-the-supporting-slopes) under the independent uniform seed model. Awaiting independent review. |
+| $C<0.237769$ at one-sided error probability $10^{-12}$ | Simulation. [Supporting slopes](../notes/brownian-constant.md#3l-integrating-the-supporting-slopes) under the independent uniform seed model. Awaiting independent review. |
 | $0.2075\le C\le0.2262$ with 95 percent confidence, no extrapolation | Simulation ([section 6](../notes/brownian-constant.md)) |
 | The bias is $\frac13$ of $C$ and the noise $\frac23$ | Paper, by scaling (same note, section 7) |
 

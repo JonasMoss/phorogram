@@ -41,7 +41,7 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
   [long-gap comparison](../../notes/brownian-constant.md#3n-an-upper-estimate-for-the-long-gaps)
   in (30). The [self-audit](../../reviews/histogram-constants.md#self-audit-of-the-upper-bound-from-hull-contacts)
   lists the numerical cross-checks. The [supporting-slope calculation](../../notes/brownian-constant.md#3l-integrating-the-supporting-slopes)
-  gives a separate statistical endpoint of $0.238037$. Both await review.
+  gives a separate statistical endpoint of $0.237769$. Both await review.
 
 ## Verify the bounds
 
@@ -57,7 +57,7 @@ uv installs `python-flint==0.9.0` in an isolated environment. Use
 or a read-only cache. With the pinned package already installed, run
 `python3 oracle/sim/constc/verify.py` directly. Keep assertions enabled.
 
-Allow about 25 minutes for the [verifier](verify.py) on four CPU cores
+Allow 15 to 25 minutes for the [verifier](verify.py) on four CPU cores
 (tested with Python 3.12 and Node.js 24). Each run uses a fresh Python
 bytecode cache and needs no simulation files. It prints each stage and
 stops with a nonzero exit status at the first failure. Check for
@@ -100,8 +100,8 @@ handoffs and `python3 oracle/check_entries.py` to check the entries.
 **Simulation.** Under independent uniform seed words the [one-sided
 test](../../notes/brownian-constant.md#a-statistical-test-with-integer-credits)
 has error probability at most $10^{-12}$. No independent referee has
-checked it. No human has read this proof. It uses the rounded inputs
-from section 3b checked by the deterministic verifier above.
+checked it. No human has read this proof. The deterministic verifier
+above checks the cost inputs from sections 3b and 3n.
 
 With uv and g++ supporting OpenMP on a little-endian machine, run
 
@@ -113,10 +113,17 @@ uv run oracle/sim/constc/test_hull.py
 [The driver](hull.py) compiles the [interval calculation](hull.cpp)
 in a temporary directory and reads the [recorded seed](hull-seed.bin).
 It uses four threads by default. Expect a saving of at least $0.085556$
-at the stated confidence and an upper endpoint of $17852749/75000000$.
-The [second command](test_hull.py) compares the first 1,024 paths with
-a separate direct calculation. Replays use the same random draw. Neither
-command changes the deterministic certificate.
+at the stated confidence. The same draw gives both statistical endpoints.
+
+| Cubic estimate | Exact endpoint | Rounded up |
+|---|---|---|
+| Section 3b | $17852749/75000000$ | $0.238037$ |
+| Section 3n | $71330563/300000000$ | $0.237769$ |
+
+The [second command](test_hull.py) checks the product rounding and
+the endpoint arithmetic, then compares the first 1,024 paths with
+a separate direct calculation. Neither command changes the
+deterministic certificate.
 
 ## Replay the simulations
 
@@ -149,12 +156,15 @@ The original point-grid runs are summarized in `constc.txt`.
 | [`bound.py`](bound.py) | Shared rounding thresholds and exact arithmetic for section 4 and the smoothing bounds for $C$ |
 | `chord.py` | [Lower bounds for $C$, sections 3c and 3f](../../notes/brownian-constant.md) |
 | `curvature.py` | [Lower bound with variable curvature, section 3g](../../notes/brownian-constant.md#3g-choosing-curvature-after-seeing-the-path) |
-| `conditional_shift.py` | [Conditional shift, section 3h](../../notes/brownian-constant.md#3h-conditioning-and-shifting-the-chord) and [Proposition 11](../../notes/constant-c.md#a-bounded-test-for-the-slope-changes). Uses the mean height from section 3f and the upper bound from the three upper certificates |
-| `second_order.py` | [Second derivative of the chord height, section 3i](../../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts) and both grid tests, [original](../../notes/constant-c.md#using-the-second-derivative) and [averaged](../../notes/constant-c.md#averaging-the-bounded-test). Uses the same inputs as the conditional shift |
+| `conditional_shift.py` | [Conditional shift, section 3h](../../notes/brownian-constant.md#3h-conditioning-and-shifting-the-chord) and [Proposition 11](../../notes/constant-c.md#a-bounded-test-for-the-slope-changes). Uses the mean height from section 3f and the upper bound from section 3e |
+| `second_order.py` | [Second derivative of the chord height, section 3i](../../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts) and both grid tests, [original](../../notes/constant-c.md#using-the-second-derivative) and [averaged](../../notes/constant-c.md#averaging-the-bounded-test). Uses the mean height from section 3f and the upper bound from section 3m |
 | `bin_test.py` | [Bin test, section 3j](../../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin) and [two-time comparison, section 3k](../../notes/brownian-constant.md#3k-comparing-two-times). Uses the mean height from `chord.py` and the interpolation routines in `conditional_shift.py` and `second_order.py` |
 | `excursion.py` | interval proof of the [excursion upper bound for $C$, section 3b](../../notes/brownian-constant.md). Run `python3 excursion.py` with `python-flint==0.9.0` |
 | `split.py` | [Upper bound for $C$ with one extra knot, section 3d](../../notes/brownian-constant.md). Run `python3 split.py` after `excursion.py` with the same dependency |
 | `children.js` | [Upper bound with two levels of splits, section 3e](../../notes/brownian-constant.md). Run `node children.js` after both Python upper bound scripts |
+| [`hull.py`](hull.py), [`hull.cpp`](hull.cpp) | [Statistical test, section 3l](../../notes/brownian-constant.md#3l-integrating-the-supporting-slopes), using the recorded seed |
+| [`chain.py`](chain.py), [`chain.cpp`](chain.cpp) | [Deterministic upper bound, section 3m](../../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts), using the estimates from sections 3b and 3n |
+| [`longgap.py`](longgap.py) | [Long gaps, section 3n](../../notes/brownian-constant.md#3n-an-upper-estimate-for-the-long-gaps). Called by `excursion.py` |
 | `pilot.js` | Simulation of the quartic and lower hull rules on the same path. Run `node pilot.js` |
 
 Build: `g++ -O3 -march=native -ffast-math -fopenmp-simd adapt.cpp -o adapt`.

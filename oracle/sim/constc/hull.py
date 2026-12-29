@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 
 from flint import arb, ctx
 
-from bound import CUBIC, NOISE
+from bound import CHAIN_CUBIC, CUBIC, NOISE
 
 HERE = Path(__file__).resolve().parent
 GROUPS = 2048
@@ -73,6 +73,12 @@ def confidence(rows):
     return base-F(lo, 10**6)
 
 
+def refined_endpoint(original):
+    """Use §3n at the same scale, preserving the original confidence event."""
+    assert 0 < F(CHAIN_CUBIC) < F(CUBIC)
+    return original - SCALE**2 * (F(CUBIC) - F(CHAIN_CUBIC))
+
+
 def main():
     if not __debug__ or sys.byteorder != "little":
         sys.exit("Use a little-endian host and enable assertions.")
@@ -87,9 +93,11 @@ def main():
         env.setdefault("OMP_NUM_THREADS", "4")
         result = subprocess.check_output([binary, str(GROUPS)], input=tables()+seed, env=env)
     upper = confidence([list(map(int, s.split())) for s in result.splitlines()])
-    print("Statistical upper endpoint", upper, float(upper))
+    refined = refined_endpoint(upper)
+    print("Statistical upper endpoint with §3b", upper, float(upper))
+    print("Statistical upper endpoint with §3n, same draw", refined, float(refined))
     print("One-sided error probability at most 1e-12 under uniform independent seed words.")
-    assert upper < F(6, 25), "the 0.24 threshold was not reached"
+    assert upper < F("0.238037") and refined < F("0.237769")
 
 
 if __name__ == "__main__":
