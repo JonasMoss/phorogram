@@ -37,7 +37,7 @@ private theorem mean_tail (hm : Measurable H) (hp : Integrable (fun x => H x ^ 2
   · rw [integral_div]
     exact div_le_div_of_nonneg_right bp hM.le
 
-private theorem mean_bounded (htv : ∀ E, MeasurableSet E → |P.real E - Q.real E| ≤ ε)
+theorem mean_bounded (htv : ∀ E, MeasurableSet E → |P.real E - Q.real E| ≤ ε)
     (hm : Measurable H) (hn : ∀ x, 0 ≤ H x) (hb : ∀ x, H x ≤ M) (hM : 0 < M) :
     |(∫ x, H x ∂P) - ∫ x, H x ∂Q| ≤ M * ε := by
   have he (μ : Measure α) [IsProbabilityMeasure μ] :
