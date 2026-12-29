@@ -42,31 +42,31 @@ private theorem many_flat_knots {f : ℝ → ℝ} {n N K d s : ℕ} {a T G m δ 
   rw [neg_zero,show 2*(3*δ)+3*δ = 9*δ by ring] at hevent
   exact hn hevent
 
-theorem flat_count_block {f : ℝ → ℝ} [IsProbabilityMeasure (densLaw f)]
-    {T G : ℕ → ℝ} (h : SampleRegime T G)
-    (hsmall : (fun n => (G n/T n)^((4:ℝ)/5)*log (G n/T n)) =o[atTop] T)
-    {m M : ℝ} (hf : ContinuousOn f (Icc 0 1)) (hm : 0 < m)
-    (hl : ∀ x ∈ Icc (0:ℝ) 1, m ≤ f x) (hu : ∀ x ∈ Icc (0:ℝ) 1, f x ≤ M) :
-    ∃ B : ℝ, 1 ≤ B ∧ ∀ {R δ : ℝ}, 1 ≤ R → 0 < δ → δ*R*√R = 1 →
-      ∀ᶠ n in atTop, ∀ {a : ℝ} {N : ℕ}, 1 ≤ N → 0 ≤ a → a+N/G n ≤ 1 →
+theorem flat_count_block {m M : ℝ} (hm : 0 < m) (hM : m ≤ M) :
+    ∃ B : ℝ, 1 ≤ B ∧ ∀ {T G : ℕ → ℝ}, SampleRegime T G →
+      ((fun n => (G n/T n)^((4:ℝ)/5)*log (G n/T n)) =o[atTop] T) →
+      ∀ {R δ : ℝ}, 1 ≤ R → 0 < δ → δ*R*√R = 1 →
+      ∀ᶠ n in atTop, ∀ {f : ℝ → ℝ} [IsProbabilityMeasure (densLaw f)],
+        ContinuousOn f (Icc 0 1) → (∀ x ∈ Icc (0:ℝ) 1, m ≤ f x) →
+        (∀ x ∈ Icc (0:ℝ) 1, f x ≤ M) →
+        ∀ {a : ℝ} {N : ℕ}, 1 ≤ N → 0 ≤ a → a+N/G n ≤ 1 →
         T n*((a+N/G n)-a) ≤ R → BoundedSlope a (a+N/G n) (3*δ) f →
         Integrable (fun z => visitMax n (T n) (G n) a a (a+N/G n) (3*δ) 0 z ^ 2)
           (iidLaw (densLaw f) n) ∧
         (∫ z, visitMax n (T n) (G n) a a (a+N/G n) (3*δ) 0 z ^ 2 ∂iidLaw (densLaw f) n) ≤
           (B*(G n/T n*R)^((1:ℝ)/5))^2 := by
-  have hM := (hl 0 (left_mem_Icc.mpr zero_le_one)).trans (hu 0 (left_mem_Icc.mpr zero_le_one))
-  obtain ⟨C,c,hC,hc,hrun⟩ := flat_run_bound (f := f) h.fine h.root hsmall hm
+  obtain ⟨C,c,hC,hc,hrun⟩ := flat_run_bound hm
   obtain ⟨A,hA,hcount⟩ := visit_count_moment hC
   obtain ⟨H,hH,hbud⟩ := flat_budget hm hM
   obtain ⟨B,hB,hrate⟩ := visit_rate le_rfl hc hA hH
   refine ⟨max 1 B,le_max_left _ _,?_⟩
-  intro R δ hR hd hscale
+  intro T G h hsmall R δ hR hd hscale
   have hr := zero_lt_one.trans_le hR
   let c' := c*R^((3:ℝ)/5)
   have hc' : 0 < c' := by unfold c'; positivity
-  filter_upwards [hrun hR hscale,h.root,h.size,h.cube,h.fine.eventually_ge_atTop 1,
+  filter_upwards [hrun h.fine h.root hsmall hR hscale,h.root,h.size,h.cube,h.fine.eventually_ge_atTop 1,
     h.visit_thresholds hm hc' M R] with n hrun ht hg hn hgrid hcut
-  intro a N hN ha hb hsize hs
+  intro f _ hf hl hu a N hN ha hb hsize hs
   have hdata : VisitData f n (T n) (G n) a (a+N/G n) m M (3*δ) R :=
     ⟨hf,hm,hl,hu,hs,ha,hb,le_add_of_nonneg_right (by positivity),ht,hg,hn,hgrid,hsize⟩
   have hg' : SampleChainGrid f n N a (T n) (G n) m := ⟨hf,hm,hl,ha,hb,ht,hg,hn⟩

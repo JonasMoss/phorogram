@@ -45,24 +45,24 @@ theorem realized_poisson (c M β : ℝ) (a : α) {s d : ℕ} (v : LevelChain α 
 /-- Expected number of realized labelled chains with d+1 bins and total
 level at most s. All constants are independent of the finite state
 space, interval, price, d and s. For Lemma 2(ii), the constants
-are fixed before the choice of rescaled length and height sequences. -/
-theorem iid_chains_uniform (μ : Measure ℝ) [IsProbabilityMeasure μ]
+are fixed before the choice of law and of length and height sequences. -/
+theorem iid_chains_uniform
     {m M : ℝ} (hm : 0 < m) (hM : 0 ≤ M) (B : ℝ) :
     ∃ C c : ℝ, 1 ≤ C ∧ 0 < c ∧ c ≤ 1 ∧ ∀ {L T : ℕ → ℝ}, Tendsto L atTop atTop →
       (∀ᶠ n in atTop, 0 < T n) →
       ((fun n => (L n)^((4:ℝ)/5)*log (L n)) =o[atTop] T) → ∀ᶠ n in atTop,
-      ∀ {α : Type} [Fintype α] {S β : ℝ} {I : Set ℝ} (g : ChainBins α μ n (L n) (T n) m S),
+      ∀ (μ : Measure ℝ) [IsProbabilityMeasure μ] {α : Type} [Fintype α] {S β : ℝ} {I : Set ℝ} (g : ChainBins α μ n (L n) (T n) m S),
         |β| ≤ B → MeasurableSet I → μ.real I ≤ 1/2 → (∀ a, g.region a ⊆ I) →
         ∀ (s d : ℕ),
           (∑ a, ∑ v : LevelChain α s d with chainLevel v ≤ s,
             (iidLaw μ n).real (draw n ⁻¹' g.realized c M β a v)) ≤
               C * (g.starts * ⌊L n*S⌋₊ : ℝ) * (√(L n*S) * exp (log 16 * s - 2*d)) := by
-  obtain ⟨C,hC,htr⟩ := countField_iid_transfer μ
+  obtain ⟨C,hC,htr⟩ := countField_iid_uniform
   obtain ⟨c,hc,hc1,hp⟩ := poisson_chains_uniform hm hM B
   refine ⟨C,c,hC,hc,hc1,?_⟩
   intro L T hL hT hsmall
   filter_upwards [hp hL hT hsmall,hL.eventually_gt_atTop 0,eventually_gt_atTop 0] with n h hl hn
-  intro α _ S β I g hβ hI hmass hsub s d
+  intro μ _ α _ S β I g hβ hI hmass hsub s d
   let R := √(L n*S) * exp (log 16 * s - 2*d)
   let P := poissonSample μ n
   have hC' : 0 ≤ C := zero_le_one.trans hC
@@ -73,7 +73,7 @@ theorem iid_chains_uniform (μ : Measure ℝ) [IsProbabilityMeasure μ]
         (mul_nonneg hC' (measureReal_nonneg (μ := P) (s := g.hitEvent a))))
       rw [Finset.mul_sum]
       refine Finset.sum_le_sum fun v _ =>
-        (htr n hn hI hmass _ (g.realized_countField hsub c M β a v)).trans ?_
+        (htr μ n hn hI hmass _ (g.realized_countField hsub c M β a v)).trans ?_
       rw [g.realized_poisson,← mul_assoc]
     _ ≤ _ := by
       rw [← Finset.sum_mul,← Finset.mul_sum]
@@ -93,8 +93,10 @@ theorem iid_chains {L T : ℕ → ℝ}
           (∑ a, ∑ v : LevelChain α s d with chainLevel v ≤ s,
             (iidLaw μ n).real (draw n ⁻¹' g.realized c M β a v)) ≤
               C * (g.starts * ⌊L n*S⌋₊ : ℝ) * (√(L n*S) * exp (log 16 * s - 2*d)) := by
-  obtain ⟨C,c,hC,hc,hc1,h⟩ := iid_chains_uniform μ hm hM B
-  exact ⟨C,c,hC,hc,hc1,h hL hT hsmall⟩
+  obtain ⟨C,c,hC,hc,hc1,h⟩ := iid_chains_uniform hm hM B
+  refine ⟨C,c,hC,hc,hc1,?_⟩
+  filter_upwards [h hL hT hsmall] with n hn
+  exact hn μ
 
 end ChainBins
 end OracleCount.GridCone
