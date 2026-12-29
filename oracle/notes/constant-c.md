@@ -1,6 +1,6 @@
 # The constant $c$ in $\sqrt r(\varphi(r)-C)\to c$
 
-**Status.** The [corollary to Proposition 11](#using-the-second-derivative) has had no independent review. An AI agent [reviewed Proposition 11](../reviews/histogram-constants.md#review-of-section-3h-and-proposition-11). Two AI agents [independently refereed Propositions 9 and 10](../reviews/histogram-constants.md). No human has read these additions. The following review covers the earlier text only. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. The formula relating $c$ to `kinkLim` is in Lean. The numerical bounds are not. Code and output: [sim/constc](../sim/constc/README.md).
+**Status.** The [corollary to Proposition 11](#using-the-second-derivative) and [Proposition 12](#an-explicit-gap-below-the-upper-bound) await independent review. An AI agent [reviewed Proposition 11](../reviews/histogram-constants.md#review-of-section-3h-and-proposition-11). Two AI agents [independently refereed Propositions 9 and 10](../reviews/histogram-constants.md). No human has read these additions. The following review covers the earlier text only. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. The formula relating $c$ to `kinkLim` is in Lean. The numerical bounds are not. Code and output: [sim/constc](../sim/constc/README.md).
 
 ## 1. Results
 
@@ -16,7 +16,7 @@ Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,
 | B | $\beta(r)-\beta$ is of order $r^{-1/5}$ | **Conjecture**. The simulation is compatible with this rate if the model includes a second term |
 | C | $0.01005<c\le2\gamma<1.1652$ | **Paper**, section 4, Proposition 9 and the upper bound of Theorem 4. Does not use the ground state |
 | C | $c>0.031551$ | **Computer-assisted**, [corollary to Proposition 11](#using-the-second-derivative) with sections 3e and 3i of the Brownian note |
-| C | $c<2\gamma$ | **Paper**, with the uniqueness of the ground state |
+| C | $c<1.16487$ | **Computer-assisted**, [Proposition 12](#an-explicit-gap-below-the-upper-bound), with the uniqueness of the ground state |
 | C | $\beta$ is the derivative at $0$ of the optimal cost with a price on kinks | **Paper**, section 5, with the uniqueness |
 | C | the excess $cr^{-1/2}$ is half bias and half noise, in the mean over $r$ | **Paper**, section 5 |
 
@@ -384,6 +384,216 @@ $\Lambda<1.596611$. Insert these in Proposition 11 with $C<.24499$
 and use $2\gamma>1.16518$. This argument also avoids ground state
 uniqueness.
 
+### An explicit gap below the upper bound
+
+**Proposition 12 (Computer-assisted).** With the ground state of section 2,
+$$
+ 1-\beta>0.000286,\qquad c<1.16487.
+$$
+This uses the upper bound $C<0.24499$ of
+[section 3e](brownian-constant.md#3e-refining-both-sides-of-the-quartic-split).
+No independent referee has checked the argument. No human has read this.
+
+**Idea.** Bend each chord towards the path with curvature of magnitude one.
+The energy of this curve is the histogram cost. If every kink used all of
+its allowance, the bent curve would solve a convex approximation problem
+with an absolute error penalty. We show that the minimizer of that problem
+spends too much energy. The difference forces some unused allowance.
+
+**The bent curve.** On each gap $(a,b)$ let $\sigma$ be the constant sign
+of $c_0-W$ and put
+$$
+ q(t)=c_0(t)-\sigma(t-a)(b-t)/2 .
+$$
+Put $q=W$ on $K_0$. The split identity gives
+$|c_0(t)-W(t)|\ge(t-a)(b-t)/2$, so $\sigma\in\mathrm{Sign}(q-W)$
+almost everywhere, with $\mathrm{Sign}(0)=[-1,1]$. Writing $L=b-a$,
+we have $q'=s_0+\sigma(t-(a+b)/2)$ on the gap. The cross term in the
+square integrates to zero there. In particular, for the length $L(t)$
+of the gap over $t$,
+$$
+ \mathbb E q'(0)^2=\mathbb E\bigl(s_0(0)^2+L(0)^2/12\bigr)\le C .
+ \tag{4.3}
+$$
+For the inequality, use the local limit in [Lemma 9](limit-constants.md)
+at a uniform continuous point of a nearly optimal chain. Almost surely
+the origin lies inside a limiting gap, so both its length and slope
+converge in probability. Apply Fatou to their nonnegative cost density.
+For the equality, stationarity allows averaging over the gap containing
+the origin. Indeed, spread the quantity at each point uniformly over
+its gap. The expected amounts sent and received in a unit interval agree
+by summing over integer translates and using Tonelli.
+
+In the sense of measures,
+$$
+ dq'=\sigma\,dt+\mu,\qquad
+ \mathbb E|\mu|([0,1))=1-\beta .
+ \tag{4.4}
+$$
+Each gap contributes $-\sigma L/2$ at each end to the derivative of
+$q'-s_0$. The derivatives sum in total variation on compact intervals
+since the sum of lengths of intersecting gaps is locally finite. The
+parabolic corrections vanish at gap ends and give a locally absolutely
+continuous correction to $c_0$. By Corollary 2 the remaining measure
+$ds_0$ consists of isolated kinks. At each such knot the two signs
+equal the sign of the kink by the proof of Lemma 3. Thus $|\mu|$
+is exactly the endpoint masses $L/2$ less the absolute kinks, using
+$|\kappa_p|\le\lambda_p/2$. This includes the full mass at any
+nonisolated end. Sending half the length of each gap to either end
+gives mean mass one per unit length by the same stationarity argument.
+
+**The comparison problem.** For $a>0$ define
+$$
+ D_T(a)=\frac1T\mathbb E\min_{f\in H^1[0,T]}
+ \int_0^T (f'^2+2a|f-W|)\,dt,\qquad D=\lim_{T\to\infty}D_T(1).
+$$
+The endpoints are free. The total expected minimum is superadditive
+by restriction and stationary increments. It grows at most linearly
+for $T\ge1$ by interpolating at integers up to $\lceil T\rceil$.
+Thus the limit exists, by tiling with any fixed block and dropping
+the nonnegative remainder. Rescaling time by $a^{-2/3}$ and heights by
+$a^{-1/3}$ gives $D_T(a)=a^{2/3}D_{Ta^{2/3}}(1)$.
+
+At $a=1$ write $f$ for the minimizer. Compactness on bounded sublevels
+gives existence. Strict convexity in $f'$ fixes the derivative and the
+additive constant is fixed by the median of a continuous function on
+an interval. Such a median is unique since the range has no gaps.
+The minimizer depends measurably on $W$ by approximation with a
+countable dense family and compactness. Testing at $a=1\pm\epsilon$
+with this same $f$ sandwiches $2\mathbb E\int|f-W|/T$ between the two
+difference quotients. Let $T\to\infty$ and then $\epsilon\downarrow0$.
+The limit is $2/3$ times $D$, so
+$$
+ \lim_{T\to\infty}\frac1T\mathbb E\int_0^T f'^2=D/3 .
+$$
+
+The first variation gives $f''=\tau\in\mathrm{Sign}(f-W)$ almost everywhere
+and $f'(0)=f'(T)=0$. Indeed, the two directional inequalities bound
+$h\mapsto-\int f'h'-\int_{\{f\ne W\}}h\,\mathrm{sign}(f-W)$ by
+$\int_{\{f=W\}}|h|$. Extend from the restrictions of $H^1$ to $L^1$
+on the equality set to get the missing values of $\tau$ of magnitude
+at most one. The weak equation gives the asserted regularity and
+boundary conditions.
+
+Integrate by parts against $q-f$. The term
+$-\int(q-f)(\sigma-\tau)$ is nonpositive by monotonicity, and $\mu$
+is supported where $q=W$. Hence
+$$
+ \int_0^T(q'-f')^2\le [(q-f)q']_0^T+\int_{(0,T)}|W-f|\,d|\mu| .
+ \tag{4.5}
+$$
+The boundary term has bounded mean absolute value by (4.3) and the
+second moment bounds below. Indeed $|q-W|$ at a fixed time is bounded
+by the oscillation of $W$ on its gap, since $q$ lies between $W$
+and the chord. The dyadic gap tail below and Cauchy–Schwarz with the
+fourth moment of the Brownian maximum give a finite second moment.
+
+**Charging the residual.** For any unit interval $J\subset[0,T]$ let
+$R_J=\sup_J|f-W|$. We claim that for $x\ge6$,
+$$
+ \Pr(R_J>x)\le104e^{-4(x-2)}.
+$$
+At a point with $f-W>x$, go in the direction in which $f$ initially
+does not decrease. Until $f=W$, the increase at distance $u$ is at
+least $u^2/2$ by $f''=1$. A meeting must occur by the free boundary
+condition. At an endpoint take the inward direction. Reflect signs
+for $W-f>x$. Since $u^2/2\ge2u-2$, one of four choices of direction
+and sign gives an increase greater than $y=x-2$ in Brownian motion
+with drift $-2$, starting somewhere in a unit interval.
+
+For one choice start the drifted motion $X$ at the beginning of the
+interval and put $Y=X-\min_{[0,t]}X$. Up to time one, stop at the
+first hit of $y$ or at time one. Itô's formula for
+$g(v)=e^{4v}-1-4v$ gives expected stopped value at most $8$ since
+$g'(0)=0$ and $g''/2-2g'=8$. The hit probability is at most
+$16e^{-4y}$ for $y\ge4$. Also $\mathbb E g(Y_1)\le8$ by localization.
+By reversing the increments, $Y_1$ is dominated in law by the all-time
+maximum with drift $-2$, whose tail is $e^{-4v}$ by the exponential
+martingale. Hence $\mathbb E e^{4Y_1}\le10$. For an increase ending
+after time one, the future maximum is independent and the probability
+is at most $e^{-4y}\mathbb E e^{4Y_1}$. Summing gives the claim.
+
+For $J=[j,j+1)$ the total endpoint mass is at most
+$1+(L(j)+L(j+1))/2$. For $r\le L(t)<2r$, the split test at the gap
+midpoint forces
+$\sup_{|u|\le2r}|W(t+u)-W(t)|\ge r^2/16$.
+The reflection principle bounds the probability by $8e^{-r^3/1024}$.
+Summing over $r=40\cdot2^i$, $i\ge0$, gives
+$\mathbb E[L(t)^2\,1_{\{L(t)>40\}}]<10^{-18}$
+by bounding successive terms by half the preceding one. Thus
+$\|(|\mu|(J)-41)_+\|_2<10^{-9}$. The tail bound on $R_J$ gives
+$\|(R_J-6)_+\|_2<1$. By (4.4) and Cauchy–Schwarz,
+$$
+ \mathbb E\int_J|W-f|\,d|\mu|
+ \le 6(1-\beta)+41\cdot26e^{-16}+10^{-9}
+ < 6(1-\beta)+0.000121 .
+$$
+Use integer $T$ in (4.5) and the reverse triangle inequality in
+mean square over paths and time. If $D/3>C$ this yields
+$$
+ (\sqrt{D/3}-\sqrt C)^2\le 6(1-\beta)+0.000121 . \tag{4.6}
+$$
+
+**A finite lower bound for $D$.** For any piecewise linear $z$ with
+zero endpoints and $|z'|\le1$, completing the square and integrating
+by parts gives
+$$
+ \int_0^T(f'^2+2|f-W|)\ge 2\int_0^T z\,dW-\int_0^T z^2 .
+$$
+Here $\int z\,dW=-\int z'W$ pathwise. We may maximize over a finite
+family after observing the path.
+
+Take $h=(9/20)^2$, $T=nh$ and $z(ih)=hk_i$ where $k_0=k_n=0$,
+$|k_i|\le7$ and each step is $\pm1$. Use even $n$. The integrals
+of the interior unit-height hat functions against $dW$, divided by
+$\sqrt h$, are centered Gaussian with variance $2/3$, covariance
+$1/6$ for neighbours and zero otherwise. Thus they have the joint
+law of $aX_{i-1}+(1-a)X_i$ for independent standard normals $X_i$
+and $a=(1+1/\sqrt3)/2$. This identity in law applies to the whole
+finite maximum. On that probability space a step from $k$ to $k+d$
+contributes, in units of $h$,
+$$
+ 2\sqrt h(k+ad)X_i-h^2\left(\frac{k^2+(k+d)^2}{2}-\frac16\right).
+$$
+
+Use only the octile of each $X_i$, represented by three independent
+fair bits in descending significance. Replace $X_i$ by its conditional
+mean in that octile. This gives the expected reward for any rule using
+only octiles. For octile $j=0,\ldots,7$ the mean is
+$8(\phi(\Phi^{-1}(j/8))-\phi(\Phi^{-1}((j+1)/8)))$ with $\phi,\Phi$
+the standard normal density and distribution function.
+[The verifier](../sim/constc/verify.py) encloses these means with Arb
+and rounds each reward down to integer millionths.
+
+Keep registers of $9,6,4$ consecutive bits, one per significance,
+starting at the current step. At each step reveal one more independent
+bit per register, choose a legal move, then advance the three registers.
+The state consists of $k$ and the $19$ stored bits. The fresh bits are
+independent of the state and of all previous decisions. This rule can
+be evaluated on an infinite sequence, since extra bits beyond the
+horizon cannot improve the pathwise maximum.
+
+Let $B$ act on state values by averaging over the eight fresh triples
+the maximum over legal moves of the integer reward plus the next state
+value. Starting at $v_0=0$, the [integer calculation](../sim/constc/tracking.js)
+forms $v_{i+1}=\lfloor Bv_i\rfloor$ componentwise and checks
+$$
+ \min(v_{28}-v_{26})=1735773 .
+$$
+Each reward has magnitude at most $14\cdot10^6$. Thus all stored
+values fit signed 32-bit integers, the forbidden move penalty $10^9$
+exceeds the full range, and summing eight terms and dividing by eight
+is exact in binary64. Monotonicity and translation by constants give
+$B^{2m}v_{26}\ge v_{26}+1735773m$. The bounded terminal value has no
+effect on the limiting rate. From $k_0=0$ we can return to zero in
+eight additional steps after any even number of steps by parity and
+the height bound. The extra expected cost is bounded uniformly. Thus
+$D\ge1735773/(2\cdot10^6)>0.8678$.
+
+Finally (4.6) gives $1-\beta>0.000286$. Use $2\gamma<1.1652$
+and $c=2\gamma\beta$ to finish. The [arithmetic check](../sim/constc/bound.py)
+uses the displayed rounded inputs. $\square$
+
 ## 5. Exact identities
 
 **Proposition 6 ($c$ as a derivative).** For $\theta\ge0$ let $C_\theta^-\le C_\theta^+$ be the lower and upper limit of $\frac1\ell\mathbb E\inf_K\bigl(F(K)+\theta\sum_p|\kappa_p|\bigr)$ over finite partitions of $[0,\ell]$. Then
@@ -408,7 +618,7 @@ The third form in (c) needs no value of $C$. As an estimator $2B-N$ is useless: 
 ## 6. What is not proved, and what failed
 
 * **Rates.** The exponents $\frac15$ and $\frac25$ in section 2 are heuristic. A proof that $\beta(r)-\beta\le Kr^{-1/5}$, or any rate for $\beta_\rho\to\beta$, would turn section 3 into a much better estimate.
-* **An explicit upper bound below $2\gamma$.** The conditions $|\kappa_p|\le\frac12\lambda_p$ for all knots, with the known shares of bias and noise, allow $\beta=1$: take very short bins almost everywhere. So deterministic conditions at single knots are not enough. One needs an explicit lower bound for the length covered by long bins, or for $\frac12\lambda_p-|\kappa_p|$. A count of all points that look like a knot does not help, because its mean is infinite for short bins on one side.
+* **A useful upper bound on $c$.** [Proposition 12](#an-explicit-gap-below-the-upper-bound) quantifies the strict gap below $2\gamma$, but the result is still far above the simulation. The square in (4.6) and the factor six from charging all the unused allowance at a large residual both lose precision. A tighter bound on the residual at the charged knots would improve the latter.
 * **A better lower bound.** Proposition 9 still gives only about $0.025$ at the simulated $C$. It bounds the gain separately at each level, ignoring the constraint that the slopes come from a single partition with a given cubic cost.
 * **Monotonicity** of $\sqrt r(\varphi(r)-C)$. The simulation shows a decrease from $r=2^5$ to $2^{14}$. I have no proof. Proposition 7(a) is much weaker.
 * **In Lean.** The lower bound in Theorem 4 needs Lemma 5, the shares $\frac13,\frac23$, a tail bound for a bridge and `kinkLim`. The upper bound needs `plain_kinks_ge` and Lemma 3 of mesh-excess.md. These look short. Theorem 1 does not, since it uses the ground state. With finite chains it would need the count of near ties at a maximum, and Lemma 9 of phi-law-finite.md without a penalty.

@@ -16,6 +16,11 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
   3h and Proposition 11. Sections 3i through 3k and the corollary to Proposition 11
   have a [self-audit](../../reviews/histogram-constants.md#self-audit-of-the-lower-bounds)
   and await independent review. No human has read these proofs.
+* **Computer-assisted.** [Proposition 12](../../notes/constant-c.md#an-explicit-gap-below-the-upper-bound)
+  gives $c<1.16487$. It compares the ground state to a curve minimizing
+  derivative energy plus twice the absolute tracking error. This uses
+  ground state uniqueness. The proof awaits independent review. No human
+  has read this proof.
 * **Simulation.** [Route 3](../../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell)
   gives $C\approx0.220$ and $c\approx0.153$. The 59,904 rows in
   [ranges.csv.gz](ranges.csv.gz) and the [control variate](../placement/multilevel.txt)
@@ -59,7 +64,10 @@ stops with a nonzero exit status at the first failure. Check for
   [first split](split.py). [The second split](children.js) returns integer
   credits. Python checks the common scale $h=13/8$, the rounding of the
   constants involving $\pi$ and the combined cost using exact fractions.
-* Both grid tests use that upper bound on $C$. [The arithmetic check](bound.py)
+* [The tracking calculation](tracking.js) checks the gain from a finite
+  set of piecewise linear tests. Python rounds the Gaussian rewards
+  down with Arb and combines the integer result with the upper bound on $C$.
+* Both lower bounds from grid tests use that upper bound on $C$. [The arithmetic check](bound.py)
   verifies the bounds on $\gamma$, recomputes the corollary with the rounded
   grid estimates and checks the sample-size factor. The fitted risk comparison
   assumes the [separate bound on $K_*$](../../notes/homogeneous-gap.md).
@@ -97,6 +105,7 @@ The original point-grid runs are summarized in `constc.txt`.
 | `check_small.py` | `adapt` against all $2^{13}$ partitions of 40 short paths |
 | `tol.py` | `adapt` with two tolerances on the same paths, and against the optimum over all mesh points |
 | [`verify.py`](verify.py) | Run all numerical certificates in dependency order |
+| [`tracking.js`](tracking.js) | Integer value iteration for [Proposition 12](../../notes/constant-c.md#an-explicit-gap-below-the-upper-bound) with rewards supplied by `verify.py` |
 | [`bound.py`](bound.py) | Shared rounding thresholds and exact arithmetic for section 4 and the smoothing bounds for $C$ |
 | `chord.py` | [Lower bounds for $C$, sections 3c and 3f](../../notes/brownian-constant.md) |
 | `curvature.py` | [Lower bound with variable curvature, section 3g](../../notes/brownian-constant.md#3g-choosing-curvature-after-seeing-the-path) |

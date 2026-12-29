@@ -1,6 +1,7 @@
 """Fast checks of the certificate handoffs. No integration or simulation."""
 from contextlib import redirect_stdout
 from io import StringIO
+from itertools import product
 import json
 import os
 from pathlib import Path
@@ -53,6 +54,40 @@ class Handoffs(unittest.TestCase):
             with self.subTest(change=change), redirect_stdout(StringIO()):
                 with self.assertRaisesRegex(AssertionError, message):
                     bound.consequences(bound.CHORD_K, bound.LOWER, bound.UPPER, grid)
+
+    def test_tracking_needs_both_bounds(self):
+        with redirect_stdout(StringIO()):
+            bound.tracking_upper(bound.UPPER, 1_735_773, 10**6)
+            with self.assertRaisesRegex(AssertionError, "two-step gain"):
+                bound.tracking_upper(bound.UPPER, 1_735_600, 10**6)
+            with self.assertRaisesRegex(AssertionError, "kink deficit"):
+                bound.tracking_upper("0.2451", 1_735_773, 10**6)
+
+    @unittest.skipUnless(shutil.which("node"), "requires Node")
+    def test_tracking_against_bit_strings(self):
+        # Small asymmetric rewards and negative values exercise the
+        # register ordering, boundary moves and rounding below zero.
+        bits, limit, steps = [3, 2, 1], 2, 7
+        rewards = [[[(19*k + x*x + 7*d*x) % 41 - 24 for x in range(8)]
+                    for d in (-1, 1)] for k in range(-limit, limit+1)]
+        registers = list(product(*[list(product((0, 1), repeat=n)) for n in bits]))
+        states = list(product(range(-limit, limit+1), registers))
+        values = {state: 0 for state in states}
+        for t in range(steps):
+            if t == steps-2:
+                old = values
+            updated = {}
+            for k, reg in states:
+                x = sum(r[0]*w for r, w in zip(reg, (4, 2, 1)))
+                total = 0
+                for triple in product((0, 1), repeat=3):
+                    shifted = tuple(r[1:]+(b,) for r, b in zip(reg, triple))
+                    total += max(rewards[k+limit][i][x]+values[k+d, shifted]
+                                 for i, d in enumerate((-1, 1)) if abs(k+d) <= limit)
+                updated[k, reg] = total//8
+            values = updated
+        expected = min(values[state]-old[state] for state in states)
+        self.assertEqual(verify.tracking_gain("node", bits, limit, steps, rewards), expected)
 
     def test_assertions_required(self):
         result = subprocess.run([sys.executable, "-O", Path(verify.__file__)],

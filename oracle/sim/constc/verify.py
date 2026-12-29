@@ -29,6 +29,43 @@ def refinement(node, cubic, noise, saving):
     return bound.refined_upper(cubic, noise, saving, **json.loads(data))
 
 
+def tracking_gain(node, bits, limit, iterations, rewards):
+    script = Path(__file__).with_name("tracking.js")
+    settings = dict(bits=bits, limit=limit, iterations=iterations, rewards=rewards)
+    return int(subprocess.check_output([node, script], input=json.dumps(settings), text=True))
+
+
+def tracking(node, upper):
+    """Round the expected dual rewards down before integer value iteration."""
+    from flint import arb
+    import bound
+
+    bits, limit, units = [9, 6, 4], 7, 10**6
+    levels = 2**len(bits)
+    density = [arb(0)]
+    for i in range(1, levels):
+        u = (2*arb(i)/levels-1).erfinv()
+        density.append((-u*u).exp()/(2*arb.pi()).sqrt())
+    density.append(arb(0))
+    means = [levels*(x-y) for x, y in zip(density, density[1:])]
+    a = (1+1/arb(3).sqrt())/2
+    root = arb(9)/20
+
+    def edge(k, step):
+        cost = root**4*(arb(k*k+(k+step)**2)/2-arb(1)/6)
+        result = []
+        for m in means:
+            value = units*(2*root*(k+a*step)*m-cost)
+            credit = int(value.floor().unique_fmpz())
+            assert credit < value < credit+1
+            result.append(credit)
+        return result
+
+    rewards = [[edge(k, -1), edge(k, 1)] for k in range(-limit, limit+1)]
+    gain = tracking_gain(node, bits, limit, 28, rewards)
+    bound.tracking_upper(upper, gain, units)
+
+
 def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
     if not __debug__:
@@ -61,6 +98,7 @@ def main():
         upper = stage("children.js (3e)", refinement, node, cubic, noise, saving)
 
     with flint.ctx.workprec(150):
+        stage("tracking.js (Proposition 12)", tracking, node, upper)
         import curvature
         import conditional_shift
         import second_order
