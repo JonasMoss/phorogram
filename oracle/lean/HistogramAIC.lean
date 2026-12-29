@@ -3,6 +3,7 @@ public import HistogramAIC.LikelihoodAttainment
 public import HistogramAIC.LikelihoodReduced
 public import HistogramAIC.LikelihoodBlocks
 public import HistogramAIC.LikelihoodPath
+public import HistogramAIC.LikelihoodExchange
 public import HistogramAIC.LikelihoodSearch
 public import HistogramAIC.LikelihoodOccupied
 public import HistogramAIC.LikelihoodPilot

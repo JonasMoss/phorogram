@@ -66,8 +66,8 @@ at the critical count (Paper, unrefereed).
 The [clipped linear pilot alone](likelihood-count.md#a-lower-bound-for-hindsight)
 attains forward KL hindsight in Lean.
 A [pilot correction with reduced RMG weight](likelihood-count.md#a-pilot-correction-with-a-smaller-rmg-penalty)
-matches perfect optimism in expectation near that count and
-attains hindsight (Paper, unrefereed).
+matches perfect optimism in expectation near that count (**Paper**, unrefereed)
+and [attains hindsight](likelihood-count.md#trading-cuts-for-a-long-gap) (**Lean**).
 
 *No human has read this. AI agents refereed sections 6, 7 and 8 and the sparse
 cluster argument, and found no gap ([sections 6 and 7](../reviews/perfect-cic-referee.md),
@@ -2723,11 +2723,10 @@ also cover oscillating widths.
   covers all widths for risk attainment. How well does it compare
   with the [balanced split](one-sample-cic.md) and
   [the split using short bins](#12-subsampling-with-a-correction-for-short-fitted-bins) at finite sample sizes?
-* **Likelihood with observation cuts.** [Pilot-only attainment](likelihood-count.md#a-lower-bound-for-hindsight)
-  is in Lean. For reduced RMG the [attainment proof](likelihood-count.md#trading-cuts-for-a-long-gap)
-  is **Lean, conditional** on <code>Blocks.Exchange</code>. The block
-  count is in Lean. Formalise the fixed-count exchange and sum the
-  losses on the isolated gaps.
+* **Likelihood with observation cuts.** Both [pilot-only attainment](likelihood-count.md#a-lower-bound-for-hindsight)
+  and [attainment with reduced RMG](likelihood-count.md#trading-cuts-for-a-long-gap)
+  are in **Lean**. The [mean optimism comparison](likelihood-count.md#a-pilot-correction-with-a-smaller-rmg-penalty)
+  remains **Paper**, unrefereed.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

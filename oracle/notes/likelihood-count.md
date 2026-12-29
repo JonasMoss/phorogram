@@ -27,8 +27,8 @@ attains forward KL hindsight over all feasible counts
 Its penalty [exceeds perfect optimism to first order](#rmg-and-perfect-optimism)
 at the critical count (Paper, unrefereed).
 A [smaller price with a linear pilot](#a-pilot-correction-with-a-smaller-rmg-penalty)
-matches mean optimism in relative error and attains hindsight
-(Paper, unrefereed). Its [finite-sample comparison](#a-finite-sample-comparison-in-lean)
+matches mean optimism in relative error (**Paper**, unrefereed) and
+[attains hindsight](#trading-cuts-for-a-long-gap) (**Lean**). Its [finite-sample comparison](#a-finite-sample-comparison-in-lean)
 is proved in Lean. The [pilot alone attains hindsight](#a-lower-bound-for-hindsight)
 with an end-to-end Lean proof.
 The first conclusions are for $f=1/2+x$ only.
@@ -1970,7 +1970,7 @@ The [preceding comparison](#rmg-and-perfect-optimism) forces it
 to vanish below the transition and stay bounded away from zero
 above it. Here is a
 sample-dependent modification. It matches the perfect correction
-**in expectation, in relative error**, and attains hindsight. A
+**in expectation, in relative error**. A
 separate calibration below gives ratio convergence of the penalty
 itself when independent reference samples are available. These are
 unrefereed arguments. No human has read them.
@@ -1993,14 +1993,14 @@ Only for expectations at unavailable indices set $\widehat C_k=0$.
 [Reference scorer](../sim/linear_time/fit.py) function
 <code>rmg_cic_scores</code> uses the left allocation at observations.
 
-For any fixed $0<c<M<\infty$ and the selected count $\tilde k$,
+For any fixed $0<c<M<\infty$,
 $$
  \sup_{cd\le k\le Md}
- \left|\frac{E\widehat C_k}{C_n(k)}-1\right|\to0,\qquad
- \frac{E D_{\tilde k}}{E\min_{k\ {\rm feasible}}D_k}\to1 .
+ \left|\frac{E\widehat C_k}{C_n(k)}-1\right|\to0 .
 $$
-This uses the paper proof of the all-count oracle, without the
-numerical count exclusion for unmodified RMG. The small RMG term
+The [attainment theorem](#trading-cuts-for-a-long-gap) below
+covers the selected count in **Lean**. The paper argument here
+also derives attainment from the sharp all-count oracle. The small RMG term
 is optional for both limits. Its contribution near the critical
 count is of order $k$. No optimality of this particular weight is
 asserted.
@@ -2305,57 +2305,30 @@ Discard the first and last successes to guarantee observations
 on both sides of every retained gap. This leaves $\rho n$ or
 more once $\rho n\ge2$.
 
-**Paper.** The pilot with reduced RMG weight also attains hindsight
-by a shorter argument. This proof is unrefereed. No human has read this.
-It concerns the risk ratio only. Matching mean optimism still uses
-the separate estimates above.
+**Lean.** For the same linear law at $w=1/n$, let $\tilde k$
+minimise $-nQ\log\hat f_k+p(k)/\log n$ over the exact occupied
+observation-cut fits, with the measurable tie rule above. Then
+$$
+ \frac{E\,{\rm KL}(f\Vert\hat f_{\tilde k})}
+      {E\min_{k\ {\rm feasible}}{\rm KL}(f\Vert\hat f_k)}\to1 .
+$$
+The [attainment theorem](../lean/HistogramAIC/LikelihoodExchange.lean)
+<code>OracleCount.HistogramAIC.LikelihoodPilot.Search.reduced_pilot_attains</code>
+takes no further hypotheses. It concerns the risk ratio only.
+Matching mean optimism uses the separate paper estimates above.
+No human has read this proof.
 
-Keep the linear law, $w=1/n$ and occupied observation-cut convention.
-Fix $M>0$. With probability $1-O_M(1/n)$, **every** count-specific
-likelihood maximiser $g$ with $k$ bins satisfies, for some $\delta_M>0$,
+Fix $M>0$. With probability $1-O_M(1/n)$ the selected likelihood
+fit $g$ at each feasible count $k$ satisfies, for some $\delta_M>0$,
 $$
  D=n\,{\rm KL}(f\Vert g)\ \ge M(k-8)
  \qquad\text{or}\qquad D\ge\delta_M n .
 $$
-The point is that when total loss per bin is bounded, two cuts can
-be freed cheaply. A long isolated spacing then offers a better use
-for them unless the fit is already very low on many such spacings.
-
-Suppose $D<M(k-8)$, so $k>8$. Call a bin cheap if
-$D_i=n\int_i d\le16M$, using the nonnegative integrand above.
-Fewer than $k/16$ bins fail. Pair consecutive bins from the left,
-leaving the last alone if needed. Even after excluding the pair
-meeting any one designated bin, at least two disjoint cheap pairs
-remain since $\lfloor k/2\rfloor-k/16-1>2$.
-
-Use the additive score $N\log h-n|I|h$ for height $h$ on $I$
-with count $N$. Refitting maximises each term and gives the usual
-log likelihood minus $n$. Trial heights need no normalisation.
-On a cheap bin the preceding local bounds and $n|I|\ge1$ give
-$g\le32M+4$ and $n\int_I(g-f)^2\le2(32M+6)16M$.
-For a pair use the common trial height $u=f(t)$ at its shared cut.
-On either bin the score cost is at most
-$$
- n|I|\{g\log(g/u)-g+u\}\le2n|I|(g-u)^2
- \le8n\int_I(g-f)^2 .
-$$
-The last step integrates a linear residual from the endpoint.
-Thus merging one pair costs at most $B=32(32M+6)16M$.
-
-Choose a fixed $A>4$ with $A/8-1>2B$ and apply the block
-estimate below. Each such gap lies in a single bin. If its height is at least
-$1/4$, insert the missing cuts at $a,b$. Both cannot already be
-cuts since then $g\le1/A$. The flanking spacings ensure the
-remaining pieces have valid width and are occupied, with $a$
-counted on the left and $b$ in the gap. Free the same number of
-cuts by merging cheap pairs outside this bin. Keep the old height
-on the remaining pieces and refit the gap. Its score gain is
-$t-1-\log t\ge t/2-1$ with $t=n(b-a)g\ge A/4$.
-This beats both mergers together, contradicting maximality at
-fixed count. Hence all these gaps have $g<1/4$. On them
-$d\ge(\sqrt f-\sqrt g)^2\ge(1/\sqrt2-1/2)^2$.
-Summing proves the alternative with
-$\delta_M=\rho A(1/\sqrt2-1/2)^2$.
+This follows from <code>Trade.valid_exchange</code> on the same
+block event for every count. The point is that when total loss
+per bin is bounded, two cuts can be freed cheaply. A long isolated
+spacing offers a better use for them unless the fit is already
+very low on many such spacings.
 
 **Lean.** The [fixed-count exchange](../lean/HistogramAIC/LikelihoodPath.lean)
 uses the following deterministic form. Give each possible bin a
@@ -2374,6 +2347,40 @@ The resulting path gives valid observation cuts at the original
 count. Its score is log likelihood minus $n$, so a larger gain
 would contradict maximality.
 
+**Lean.** To [construct the weights](../lean/HistogramAIC/LikelihoodExchange.lean),
+put $T=2M$ and $B=32(2T+6)T$. Give a bin weight zero if replacing
+its empirical height by the true density at either endpoint costs
+at most $B/2$ for both choices. Otherwise give it weight one.
+Use the additive score $N\log h-n|I|h$ for height $h$ on $I$
+with count $N$. Refitting maximises each term. Trial heights need
+no normalisation. Neighbours of weight zero can share the trial
+height at their common cut, so pooling costs at most $B$.
+
+If $D_i=n\int_i d\le T$, the local bounds and $n|I|\ge1$ give
+$g\le2T+4$ and $n\int_I(g-f)^2\le2(2T+6)T$.
+For $u=f(t)$ at either endpoint the score cost is at most
+$$
+ n|I|\{g\log(g/u)-g+u\}\le2n|I|(g-u)^2
+ \le8n\int_I(g-f)^2\le B/2 .
+$$
+The middle step integrates a linear residual from the endpoint.
+Thus $T$ times total weight is at most $D$ by
+<code>Trade.weight_bound</code>. If $D<M(k-8)$ we can apply
+<code>Trade.no_gain</code>.
+
+Choose $A=8(2B+2)$ and apply the block estimate above. Each gap
+$(a,b]$ lies in one bin. If its height is at least $1/4$, insert
+the missing cuts at $a,b$. The flanking spacings ensure that
+nonempty remainders have valid width and are occupied, with $a$
+counted on the left and $b$ in the gap. Keep the old height on
+the remainders and refit the gap. Its score gain is
+$t-1-\log t\ge t/2-1$ with $t=n(b-a)g\ge A/4$.
+This exceeds $2B$, contradicting maximality at fixed count.
+Thus $g<1/4$ on every such gap by <code>Trade.gap_low</code>.
+There $(g-f)^2\ge1/16$ and $(g-f)^2\le2(g+f)d\le5d$.
+Summing $d\ge1/100$ over the disjoint gaps in
+<code>Trade.many_loss</code> gives $\delta_M=\rho/100$ since $A\ge1$.
+
 **Lean.** The [price bounds and local inequalities](../lean/HistogramAIC/LikelihoodReduced.lean)
 are <code>reduced_bounds</code>, <code>pooling_cost</code>,
 <code>endpoint_residual</code> and <code>gap_gain</code> in the
@@ -2383,24 +2390,18 @@ $P\log n\le29n$ by the two binomial bounds and
 $(\log k)^{5/2}\le27k$. The declaration <code>hindsight_eq</code>
 checks that changing the price leaves hindsight unchanged.
 
-**Lean, conditional.** [The transfer to attainment](../lean/HistogramAIC/LikelihoodReduced.lean)
-assumes <code>CountGap</code>, the displayed alternative just for
-the measurable hindsight winner outside an event of probability
-at most $C_M/n$. For any $a>0$ take $M=29/a$. On the first
-alternative $P\le aD+232$. On the second $P\le aD$ eventually.
-Failure costs at most $29C_M$ in expectation.
-Thus <code>charge_bound</code> gives $EP/n\le aH_n+O_a(1/n)$.
-Using the preceding lower rate in the pilot inequality gives
-<code>reduced_attains</code>, convergence of expected KL divided
-by $H_n$ to one. Build with <code>lake build HistogramAIC.LikelihoodReduced</code>.
+**Lean.** <code>Trade.exchange</code> applies the alternative at the
+measurable hindsight winner, including the one-bin fallback.
 The [block proof](../lean/HistogramAIC/LikelihoodBlocks.lean)
-gives <code>Blocks.countGap_of_exchange</code>. The remaining
-hypothesis <code>Blocks.Exchange</code> is deterministic. For each
-$M$ choose $A$ before seeing $\rho$, then prove the loss alternative
-at the hindsight winner on every sufficiently large sample of
-distinct interior points satisfying <code>Many</code>. This needs
-the pooling weights, the isolated-gap split and the sum of the gap losses.
-Build with <code>lake build HistogramAIC.LikelihoodBlocks</code>.
+<code>Blocks.countGap_of_exchange</code> therefore supplies
+<code>CountGap</code> for the [transfer to attainment](../lean/HistogramAIC/LikelihoodReduced.lean).
+For any $a>0$ take $M=29/a$. On the first alternative
+$P\le aD+232$. On the second $P\le aD$ eventually. Failure
+costs at most $29C_M$ in expectation since its probability is
+at most $C_M/n$. Thus <code>charge_bound</code> gives
+$EP/n\le aH_n+O_a(1/n)$. Using the preceding lower rate in the
+pilot inequality gives the result by <code>reduced_attains</code>.
+Build with <code>lake build HistogramAIC.LikelihoodExchange</code>.
 
 #### A ratio guarantee with reference samples
 
