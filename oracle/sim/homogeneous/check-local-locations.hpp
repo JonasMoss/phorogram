@@ -285,7 +285,10 @@ void check_locations(int j) {
     Weights bank;
     Locations loc(j, bank);
     Z total = 0;
-    int lo = 1;
+    // T_X+T_Y is at least ceil((fine_k - 8)/5) on fine successes.
+    // Here fine_k >= 120, so this ceiling is (fine_k - 4)/5.
+    int lo = loc.d.k - (loc.d.fine_k - 4)/5 + 1;
+    assert(lo == 2 || lo == 3);
     for (int hi : {3, 7, 12, 20, 32}) {
         Z a = extra(loc, j, lo, hi, true);
         Z b = extra(loc, j, lo, hi, false);

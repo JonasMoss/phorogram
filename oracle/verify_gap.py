@@ -146,7 +146,13 @@ def check_sums(output):
     if len(panels) != 5*len(locations):
         raise RuntimeError("incomplete location groups")
     for j, bound in enumerate(locations, 1):
-        first, total = 1, 0
+        # Exclude coarse gaps which might already be in the finer convolution.
+        v, a = Fraction(j, 4), Fraction(6859, 12000)
+        square = v + max(0, v-a)**2 / (4*a)
+        coarse, fine = (1 + isqrt((x.numerator-1)//x.denominator)
+                        for x in (48**2*square, 240**2*square))
+        # Two residues modulo five can absorb at most eight fine units.
+        first, total = 1 + coarse + (8-fine)//5, 0
         for index, last in enumerate((3, 7, 12, 20, 32)):
             row = panels[5*(j-1)+index]
             if len(row) != 8 or row[:5] != ["level", str(j), "gap", str(first), str(last)]:
@@ -193,10 +199,10 @@ def check_sums(output):
     # A passing unit lattice separates the movable dip from the central
     # rows. Replace the previous level-four score credit entirely.
     for values, minima in [(dual, (125789720, 59212021, 29587671)),
-                           (dense, (132302032, 62967072, 31537275, 16027974,
-                                    8275610, 4248645, 2163319, 1084335, 533401)),
-                           (locations, (12542121, 6488106, 4533698, 2681776,
-                                        1676552, 1057082, 620490, 343408, 183338))]:
+                           (dense, (134100009, 63973360, 32107026, 16348607,
+                                    8456523, 4399577, 2246683, 1129870, 565866)),
+                           (locations, (10854963, 5713016, 4042278, 2427242,
+                                        1530328, 971831, 573951, 319243, 158307))]:
         if any(a < b for a, b in zip(values, minima)):
             raise RuntimeError("neighbour or location bounds too low")
     initial = [a + b for a, b in zip(dense, locations)]
@@ -221,9 +227,9 @@ def check_sums(output):
             z < bound for (_, z), bound in zip(arms, minima)):
         raise RuntimeError("incomplete movable dip contributions")
     combined = 1000*(lower + sum(t for _, _, t in steps)) + sum(z for _, z in arms)
-    if (lower < 289568560 or combined < 291148959953 or
-            combined + reversals[0][0] < 291148999169 or
-            initial[0]+steps[0][2] < 146212164 or initial[1]+steps[1][2] < 69639832):
+    if (lower < 290221006 or combined < 291801405953 or
+            combined + reversals[0][0] < 291801445169 or
+            initial[0]+steps[0][2] < 146322983 or initial[1]+steps[1][2] < 69871030):
         raise RuntimeError("combined level bounds too low")
     weighted = sum(pair[:40]) + 4 * sum(pair[40:62]) + 8 * sum(pair[62:])
     weighted += sum((b - a + 1) * mass for a, b, mass in extra)
@@ -270,7 +276,7 @@ def check_sums(output):
         levels[j-1] += p
     levels[0] += reversals[0][0]
     bounds.append(integrate(levels))
-    if any(x <= Fraction(y) for x, y in zip(bounds, ('0.3258312', '0.3258565', '0.3258571'))):
+    if any(x <= Fraction(y) for x, y in zip(bounds, ('0.3258471', '0.3258724', '0.3258731'))):
         raise RuntimeError(f"insufficient integrated means {bounds}")
 
 

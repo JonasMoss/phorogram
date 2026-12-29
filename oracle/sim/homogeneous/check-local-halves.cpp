@@ -18,6 +18,7 @@
 #include <iostream>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 using namespace std;
 using Z=int64_t;
@@ -365,7 +366,7 @@ Z prob(int x,bool pair) {
 constexpr int ds = 4, divs = clock_rate / ds, used = divs - 3;
 static_assert(used == 13);
 struct Dual {
-    int k, H, f[used][3 * clock_rate]{}, end[used], late[2 * clock_rate]{};
+    int k, fine_k, H, f[used][3 * clock_rate]{}, end[used], late[2 * clock_rate]{};
     explicit Dual(int x) {
         constexpr Z D = divs, rate = clock_rate, R = rate * rate, scale = 10000000;
         static_assert(4 * 6859 * 662LL * 662 >= 12000000000LL);
@@ -375,6 +376,7 @@ struct Dual {
         Z num = x <= 6859 ? x : t * t;
         Z den = x <= 6859 ? 12000 : 4LL * 6859 * 12000;
         k = int(root(up(Big(grid) * grid * num, den)));
+        fine_k = int(root(up(Big(25) * grid * grid * num, den)));
         Z lower = root(up(Big(scale) * scale * num, den)) - 1;
         auto height = [=](Big a, Big b) {
             // Round grid*(a/b-k(v)) up, including signed numerators.
@@ -470,26 +472,55 @@ auto survival(const Dual &l, Transitions<scale> &bank) {
         }
     return vec[0];
 }
+template<size_t size>
+Z convolution(array<uint32_t, size> v, int k) {
+    constexpr int scale = size / count_h;
+    static_assert(size == scale * count_h);
+    Z result = 0;
+    // A larger initial height corresponds to a lower threshold.
+    // Take the running maximum before coupling to a discrete law.
+    for (int i = 1; i < int(size); ++i)
+        v[i] = max(v[i], v[i-1]);
+    auto at = [&](int h) -> Z {
+        return h >= -scale*bottom ? 0 : v[min(int(size)-1, -h-scale*bottom)];
+    };
+    for (int h = 1-scale*top; h < -scale*bottom; ++h)
+        result += (at(h)-at(h+1))*at(k-h);
+    assert(result >= 0 && result <= S*S / 2);
+    return 2 * result / S;
+}
 template<int scale>
 Z dual(int x, Transitions<scale> &bank) {
     Dual l(x);
-    auto fine = survival(l, bank);
-    Vec v;
-    for (int i = 0; i < count_h; ++i)
-        v[i] = fine[i*scale];
-    Z result = 0;
-    // Larger initial height means a lower threshold. Take the best
-    // bound already proved and convolve the two lower survival laws.
-    for (int i = 1; i < count_h; i++)
-        v[i] = max(v[i], v[i - 1]);
-    auto at = [&](int h) -> Z { return h >= -bottom ? 0 : v[min(count_h - 1, -h - bottom)]; };
-    for (int h = 1 - top; h < -bottom; h++)
-        result += (at(h) - at(h + 1)) * at(l.k - h);
-    assert(result >= 0 && result <= S * S / 2);
-    return 2 * result / S;
+    static_assert(scale == 1 || scale == 5);
+    return convolution(survival(l, bank), scale == 1 ? l.k : l.fine_k);
+}
+
+// Check both mesh spacings against a direct sum over pairs of atoms.
+// The upper endpoint at height 2 is carried to the first retained atom.
+template<int scale>
+void check_convolution() {
+    array<uint32_t, scale * count_h> v{};
+    vector<pair<int, Z>> law;
+    Z total = 0;
+    for (int i = 0; i < int(v.size()); i += 7) {
+        Z amount = 100003 + 17*i;
+        total += amount;
+        v[i] = uint32_t(total);
+        law.emplace_back(-scale*bottom - max(1, i), amount);
+    }
+    for (int k : {24*scale, 34*scale, 2*(-scale*bottom-1)}) {
+        Z direct = 0;
+        for (auto [x, a] : law)
+            for (auto [y, b] : law)
+                if (x+y >= k) direct += a*b;
+        assert(convolution(v, k) == 2*direct/S);
+    }
 }
 
 void check_dual() {
+    check_convolution<1>();
+    check_convolution<5>();
     constexpr Z lower[] = {125789720, 59212021, 29587671};
     Kernels bank;
     for (int j = 1; j <= 3; ++j) {

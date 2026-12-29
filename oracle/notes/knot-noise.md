@@ -40,11 +40,11 @@ leaves the mean too low to prove the comparison.
 [Replacing two interior cuts by one](#one-new-cut-in-place-of-two)
 strictly raises the mean over the common list minimum. Including
 the neighbours of the central bin gives a mean lower bound
-above $0.3258565$ at $d=1.9$ and zero price with the two-bin tests.
+above $0.3258724$ at $d=1.9$ and zero price with the two-bin tests.
 [Using only the total noise increment](#what-the-total-increment-can-certify)
 for a pair leaves too much freedom even if the path determines
 which pair to test. [Keeping both increments at the shared cut](#two-increments-at-a-common-cut)
-gives a lower mean above $0.3258312$ for a common list and bounds
+gives a lower mean above $0.3258471$ for a common list and bounds
 the first 18 loss levels. The [combined sum](#other-disjoint-paths-and-the-combined-sum)
 adds disjoint score contributions at the first sixteen levels.
 The [phase bounds](#how-high-the-score-tests-must-reach) force
@@ -77,7 +77,7 @@ list without score tests](#the-gain-from-applying-both-tests) then has
 the same upper tail order as with full score optimisation.
 On long intervals, [replacing disjoint triples](#replacing-three-bins-near-the-maximum-count)
 forces a positive fraction of spare length at every price at $d=1.9$.
-At this width and price the [fixed unrounded-loss test](#refine-only-the-affordable-continuations)
+At this width and zero price the [fixed unrounded-loss test](#refine-only-the-affordable-continuations)
 clears $r_*$ (**Simulation**). A deterministic proof for the full
 window mean remains open.
 See [how to resume the calculation](#resuming-the-radius-six-calculation).
@@ -3355,7 +3355,12 @@ number and minimise over phases. Rigidity makes each lattice
 admissible for $Q_3$. The numerator uses signed 128-bit integers,
 with each increment below $57\cdot2^{20}$. Recompute the two
 controls and check their combined integer value on every row.
-The upper counts sum to 26025.
+The upper counts sum to 26025. As a cross-check, a second loop
+computed the lengths by intersecting the actual bin intervals
+with the window. It tested the inequalities by multiplication
+instead of division. Under UBSan, both the controls and upper
+counts agreed on all 14336 paths. This check shares the Gaussian
+grid and walk.
 
 For each $j=1,\ldots,32$, use three indicators and one count
 $$
@@ -4792,10 +4797,10 @@ $V(C)=2d(C-b)$. For the [local tests](#testing-every-triple) and
 the [32 levels](#how-much-do-crossings-contribute),
 $$
  \begin{aligned}
- E U&>0.3258312,& E N&>0.2911489,\\
- \Pr\{V(Q_2)>1/4\}&>0.1462121,&
- \Pr\{V(Q_2)>1/2\}&>0.0696398,\\
- \Pr\{U>r_*\}&>0.0014277.
+ E U&>0.3258471,& E N&>0.2918014,\\
+ \Pr\{V(Q_2)>1/4\}&>0.1463229,&
+ \Pr\{V(Q_2)>1/2\}&>0.0698710,\\
+ \Pr\{U>r_*\}&>0.0014491.
  \end{aligned}
 $$
 The bounds on $U$ and $Q_2$ carry over to $Q_{23}$ and $Z_{6d,d}$.
@@ -5021,9 +5026,9 @@ The eighth level exceeds $r_*$ in loss units. Including levels
 nine probabilities for $U$ have lower bounds in billionths
 $$
  \begin{array}{rrr}
- 132302032 & 62967072 & 31537275 \\
- 16027974 & 8275610 & 4248645 \\
- 2163319 & 1084335 & 533401
+ 134100009 & 63973360 & 32107026 \\
+ 16348607 & 8456523 & 4399577 \\
+ 2246683 & 1129870 & 565866
  \end{array}
 $$
 This uses two independent **one-sided** random variables, each
@@ -5145,23 +5150,28 @@ events are disjoint. Use the [same transition bounds](#two-increments-at-a-commo
 with shifted observation heights in $[-2,6)$. Use mode `dense`
 for the stated bounds. It divides each observation cell into
 five, so that integration uses height step $1/240$. The
-barriers, starting heights and convolution stay at step $1/48$.
-Mode `dual` uses the original mesh throughout for a faster check.
+barriers relative to the starting threshold stay at step $1/48$.
+For the starting heights and the final convolution use step $1/m$
+with $m=240$ on all nine levels. Mode `dual` and the intermediate budgets
+in `integral` use $m=48$ and the original mesh throughout.
 
 The vector at zero supplies lower bounds on $\Pr(M_X>h)$ at
 starting heights $-h$. Take the running maximum with increasing
-starting height. Extend the bounds by zero above the highest
-threshold and by a constant below the lowest. The resulting
-nonincreasing table $p_i$ at $h=i/48$ puts mass $p_i-p_{i+1}$ at
-$i/48$ and the remainder at $-\infty$. This variable can be
+starting height. Keep thresholds from $-6+1/m$ to $2-1/m$.
+The bound computed at $2$ enters only through the running
+maximum. Extend the table by zero above the retained range
+and by a constant below it. The resulting
+nonincreasing table $p_i$ at $h=i/m$ puts mass $p_i-p_{i+1}$ at
+$i/m$ and the remainder at $-\infty$. This variable can be
 coupled strictly below $M_X$ at its finite atoms by the survival
 bounds. For example assign the atoms from highest to lowest to
-disjoint parts of $\{M_X>i/48\}$, splitting ties with auxiliary
-randomness. Do this independently on both sides. With
-$K=\lceil48k(v)\rceil$, both orientations therefore give a lower
-bound
+disjoint parts of the paths passing the barrier tests at $i/m$,
+splitting ties with auxiliary randomness. The tests are nested
+in the threshold. Do this independently on both sides. With
+$K_m=\lceil m k(v)\rceil$, both orientations therefore give
+the lower bound
 $$
- 2\sum_i(p_i-p_{i+1})p_{K-i}.
+ 2\sum_i(p_i-p_{i+1})p_{K_m-i}.
 $$
 This uses the survival bounds only, without treating a difference
 of lower bounds as a lower bound for the true band probability.
@@ -5172,7 +5182,7 @@ of lower bounds as a lower bound for the true band probability.
 can keep the locations where each side first falls short. This
 excludes further paths even when the two scalar thresholds alone
 are insufficient. The [location checker](../sim/homogeneous/check-local-locations.hpp)
-uses the same $v,k(v),K$ and the same $1/48$ barriers as (LB).
+uses the same $v,k(v)$ and the same $1/48$ barriers as (LB).
 This argument and the checker have not had independent AI review. No
 human has read this.
 
@@ -5199,13 +5209,25 @@ Put $T=\min_i T_i$ on each side, using subscripts $X,Y$ for
 the two copies. At a common threshold the tests together
 are exactly the marked-panel conditions used for (LB). A later
 mark reinstates every earlier barrier still in range, so retaining
-the most recent mark suffices. In particular
-the earlier convolution gives a lower bound on the probability of
-$T_X+T_Y\ge K$, even if the half-path integration discarded
-some paths there. Henceforth use only the disjoint events
+the most recent mark suffices. Define $T_X^{(m)},T_Y^{(m)}$ by the same tests
+with threshold step $1/m$, measuring each in those units.
+The convolution counts only
+$T_X^{(m)}+T_Y^{(m)}\ge K_m$. The location tests still use
+the coarser thresholds $T_X,T_Y$ and $K=K_{48}$.
+
+**Excluding overlap between the two meshes.** Let $a=m/48$.
+The coarse test at $\lfloor T_X^{(m)}/a\rfloor$ succeeds by
+monotonicity, and similarly for $Y$. Therefore the event just
+counted implies
 $$
- g=K-T_X-T_Y\in\{1,\ldots,32\}.
+ T_X+T_Y\ge\left\lceil\frac{K_m-2(a-1)}{a}\right\rceil .
 $$
+For the additional events allow only
+$$
+ g=K-T_X-T_Y\in\{g_0,\ldots,32\},\qquad
+ g_0=1+K-\left\lceil\frac{K_m-2(a-1)}{a}\right\rceil .
+$$
+The nine initial indices $g_0$ are $2,\,2,\,2,\,2,\,2,\,2,\,2,\,2,\,3$.
 Group $g$ with upper endpoints $b=3,7,12,20,32$, using $b$ here
 for the group endpoint. Call a panel
 low if $T_i<T+b$, with $T$ the minimum on its own side.
@@ -5333,9 +5355,9 @@ in mode `locations` this adds the following lower bounds to
 the first nine neighbour probabilities, in billionths.
 $$
  \begin{array}{rrr}
- 12542121 & 6488106 & 4533698 \\
- 2681776 & 1676552 & 1057082 \\
- 620490 & 343408 & 183338
+ 10854963 & 5713016 & 4042278 \\
+ 2427242 & 1530328 & 971831 \\
+ 573951 & 319243 & 158307
  \end{array}
 $$
 
@@ -5702,7 +5724,7 @@ as before. These events at a given level can overlap the old ones.
 
 For $U$ use (LB) with the [location additions](#where-the-two-cheapest-endpoints-can-lie)
 through level nine and the original central rows at levels 10 to 18.
-This gives a score-free sum of at least $0.289568560$.
+This gives a score-free sum of at least $0.290221006$.
 For $D_{\rm cut}$ add the interval column of the descending walls
 at levels one through three.
 
@@ -5710,10 +5732,10 @@ For levels 4 through 16 use the [movable dip](#a-movable-dip-with-a-choice-of-re
 On those events $V(U)\le V(Q_3)\le j/4$, so each addition is disjoint
 from the central test at its own level. Replace the 41 billionths
 from the fourth score event entirely. This gives $E N(D_{\rm cut})
-\ge0.291148959953$. Adding the [first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
+\ge0.291801405953$. Adding the [first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
 gives
 $$
- E N(Q_{23})\ge E N(H_2)>0.291148999169 .
+ E N(Q_{23})\ge E N(H_2)>0.291801445169 .
 $$
 Use all $39216$ trillionths from (D1). Strictness also follows
 from the positive gain at the step from $D_{\rm cut}$ to $H_1$.
@@ -5727,7 +5749,7 @@ has $V(U)\le0.2048$ and those rows use only $U$.
 **Integrating the central bounds (Computer-assisted).** With the
 same assumptions the mean bounds are
 $$
- E U>0.3258312,\quad E Q_2>0.3258565,\quad E Q_{23}\ge E H_2>0.3258571 .
+ E U>0.3258471,\quad E Q_2>0.3258724,\quad E Q_{23}\ge E H_2>0.3258731 .
 $$
 The [neighbour calculation](#charging-the-neighbour-on-each-side)
 works at any positive budget $v$ used here. Run it on the coarser
@@ -8218,7 +8240,8 @@ python3 oracle/verify_gap.py full
   binaries and runs the score and geometry checks including the movable dip.
   It also checks the three-phase mixture.
   It checks the first central row and the first three neighbour charges on the
-  coarser mesh and reproduces the 8-step lattice batch. It also replays
+  coarser mesh and compares both convolution meshes with direct sums
+  of discrete masses. It reproduces the 8-step lattice batch and replays
   the [global test](global-risk.md#rechecking) and checks that invalid
   inputs, insufficient evidence and disabled assertions cause failures.
 * **Full** includes all 18 central and 74 pair rows, the finer neighbour
@@ -8266,7 +8289,7 @@ In the first nine rows each filename begins with `check-local-`.
 |:--|:--|:--|
 | [Height boxes](#bounding-the-joint-minimum-on-a-height-box) and [central peaks](#checks-on-paths-with-a-central-peak) | [score.js](../sim/homogeneous/check-local-score.js) | **Computer-assisted** checks on individual boxes and the recursion |
 | [Score-free benchmark](#a-benchmark-without-the-score) and [paired points](#pairing-points-one-bin-apart) | [geometry.js](../sim/homogeneous/check-local-geometry.js), [pairs.py](../sim/homogeneous/check-local-pairs.py) | **Computer-assisted** bounds and the [limit of using total increments](#what-the-total-increment-can-certify) |
-| [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) `central`, `dense` and `locations`, plus [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** lower sum for the level count, with disjoint additions at levels 1 to 4 |
+| [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) `central`, `dense`, `locations` and `integral`, plus [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** central count and mean, with location additions through level nine and descending walls through level three |
 | [How high the score tests must reach](#how-high-the-score-tests-must-reach) | [mixture.py](../sim/homogeneous/check-local-mixture.py), [mixture.cpp](../sim/homogeneous/check-local-mixture.cpp) and `halves.cpp ceiling` | **Computer-assisted** upper bounds from rigid lists |
 | [Movable dip](#a-movable-dip-with-a-choice-of-replies) | [arms.cpp](../sim/homogeneous/check-local-arms.cpp) and [arms.py](../sim/homogeneous/check-local-arms.py) | **Computer-assisted** score additions at levels 4 through 16, with passing three-bin lists on the same paths |
 | [First-level crossing](#an-explicit-crossing-at-the-first-level) | [sharing.py](../sim/homogeneous/check-local-sharing.py) | **Computer-assisted** first-level crossings from sharing both bins and [adding the second triple](#a-first-level-crossing-from-a-dip-between-possible-cuts), plus disjoint contributions for $U$ and $H_2$ |
@@ -8274,11 +8297,12 @@ In the first nine rows each filename begins with `check-local-`.
 | [Four phases](#why-moving-the-cuts-alone-cannot-suffice), [narrow strips](#overlapping-triples-in-narrow-strips) and the [small-loss ratio](#a-bound-on-the-small-loss-ratio) | [phases.py](../sim/homogeneous/check-local-phases.py), [strips.cpp](../sim/homogeneous/check-local-strips.cpp) | **Computer-assisted** restrictions on possible cheap lists |
 | [Long intervals near maximum count](#replacing-three-bins-near-the-maximum-count) | [triples.py](../sim/homogeneous/check-local-triples.py) | **Computer-assisted** spare length and score bounds for the long fit |
 | [Depth and tolerance comparisons](#testing-three-consecutive-bins-against-two-on-the-lattice) | [local-triples.cpp](../sim/homogeneous/local-triples.cpp) | **Simulation** on fixed path streams |
-| [Continuous cut cells](#a-statistical-test-for-continuous-cuts) | [local-continuous.py](../sim/homogeneous/local-continuous.py) | **Simulation** with a one-sided error guarantee, run separately |
+| [Continuous cut cells](#a-statistical-test-for-continuous-cuts) | [local-continuous.py](../sim/homogeneous/local-continuous.py) | **Simulation** with one-sided errors, including the [paired crossings](#comparing-the-two-tests-on-each-path). Run separately |
 
-The [central sum](#two-increments-at-a-common-cut) counts levels. The
-[pair integral](#one-new-cut-in-place-of-two) bounds the mean loss directly.
-Keep them separate. At zero tolerance the simulated $H_3$ counts average
+The [central bounds](#two-increments-at-a-common-cut) yield both
+a level count and a mean. The [pair integral](#one-new-cut-in-place-of-two)
+bounds the mean separately. Do not add the two integrals.
+At zero tolerance the simulated $H_3$ counts average
 above eight on each grid. At tolerance $n^{-1/3}$ even $H_4$ falls
 short on each grid. Neither observation certifies a continuum probability.
 
@@ -8289,12 +8313,22 @@ is below one. Of the amount credited there, less than $0.0016$
 comes from testing the score. Even estimating the first seven levels
 perfectly cannot settle the sum without [higher crossings](#how-high-the-score-tests-must-reach).
 
+Try levels **three and eight** together. The [paired comparison](#comparing-the-two-tests-on-each-path)
+has its largest observed number of crossings at three, while eight
+is the first level beyond the seven-level obstruction. Those data
+can guide the choice of barriers. For the proof, integrate the
+resulting events from scratch. The target for a first milestone is
+one full expected level over all 32 rows.
+
 The [movable dip](#a-movable-dip-with-a-choice-of-replies) joins
 the two extensions at level seven and on twelve neighbouring rows.
 It still requires both half paths to clear the same high walls.
 Try separate walls indexed by the two observed heights at distance
 one. Keep disjoint height cells, use each cell's own cap for the
-extra cut and join the cost tables at the same middle bin.
+extra cut and join the cost tables at the same middle bin. At
+level three either replace the descending-wall credit entirely
+or prove the new events disjoint from it. At level eight do the
+same for the movable dip. The two levels can use the same paths.
 For more than one triple, use the [adaptive graph](#refining-only-triples-with-a-continuation)
 to keep the three shared cuts. Use a passing unit lattice or
 separate the height events before adding to the central test.
@@ -8303,8 +8337,6 @@ The [fixed refinement test](#refine-only-the-affordable-continuations)
 clears the equal-bin benchmark with its loss statistic
 (**Simulation**). Its count credit averages below eight, even
 before allowing for sampling error. Keep this sample fixed.
-The [paired comparison](#comparing-the-two-tests-on-each-path)
-locates substantial crossing mass even above level seven.
 Check the bridge enclosures and pruning independently.
 For a deterministic risk bound one can integrate more loss levels
 and keep the tail beyond 32, while the original count question
