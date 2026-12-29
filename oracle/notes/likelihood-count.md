@@ -4566,6 +4566,36 @@ contribution from exceptional samples still need control.
 Build with <code>lake build HistogramAIC.LikelihoodScoreTail</code>.
 No human has read this proof.
 
+**Lean.** [<code>Short.ScorePair.ordinary</code>](../lean/HistogramAIC/LikelihoodScoreExceptions.lean)
+bounds the absolute optimism gap by $U=K n^{1/3}L^2$ simultaneously
+over the window outside a measurable set $A$ of probability at most
+$n^{-4}$. The fitted width argument
+[<code>Short.Bisect.scan_window_cap</code>](../lean/HistogramAIC/LikelihoodFitWidth.lean)
+and validity argument
+[<code>Short.Blocks.basic_valid</code>](../lean/HistogramAIC/LikelihoodGoodBlocks.lean)
+use just regularity and the ordinary scan for the random sample.
+Thus $U$ still applies when the pair or bias scans fail outside $A$.
+[<code>Short.ScorePair.budget</code>](../lean/HistogramAIC/LikelihoodScoreExceptions.lean)
+charges the global bound on $A$ and $U$ on the $O(L^{-4})$ exceptional
+set of <code>ScorePair.joint</code> outside $A$. Together these
+contributions are $o(n^{1/3})$.
+[<code>Short.ScorePair.Tuning.choose</code>](../lean/HistogramAIC/LikelihoodScoreExceptions.lean)
+gives admissible fixed parameters for every $0<c\le M$.
+
+**Lean, conditional.** [<code>Short.ScorePair.Tuning.consistency</code>](../lean/HistogramAIC/LikelihoodScoreExceptions.lean)
+gives convergence to zero of the expected maximum absolute relative
+error of the one-sample correction on this window, assuming
+[<code>Short.ScorePair.Tuning.Population</code>](../lean/HistogramAIC/LikelihoodScoreExceptions.lean).
+This is the remaining population secant condition for the scheduled
+scores. For every fixed $\varepsilon>0$, eventually at every mesh
+price, the three Poisson means must satisfy <code>SmoothAt</code>
+with step $\tau$ and error $\varepsilon n^{1/3}$.
+[<code>Short.ScorePair.Tuning.prices</code>](../lean/HistogramAIC/LikelihoodScoreExceptions.lean)
+combines that condition with the two exceptional sets to obtain
+<code>PriceEvents</code>.
+Build with <code>lake build HistogramAIC.LikelihoodScoreExceptions</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along

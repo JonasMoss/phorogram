@@ -19,32 +19,45 @@ variable {n j : ℕ} [NeZero n] {X : Sample n} {V W : ℝ}
 def reach (n : ℕ) := 16*scanLevel n/n
 
 omit [NeZero n] in
-theorem global_scan (hs : Sizes n) (r : Pair.Ready X W) : Window X 0 1 (scanLevel n) :=
+theorem basic_window (hs : Sizes n) (r : BasicScan X W) : Window X 0 1 (scanLevel n) :=
   ⟨le_rfl,le_rfl,by rw [sub_zero]; exact div_le_self zero_le_one hs.sample.le,
-    by linarith [hs.level.1],fun a b ha hb hw => r.2.scan n ha hb hw (Retain.full_cap X a b)⟩
+    by linarith [hs.level.1],fun a b ha hb hw => r.scan n ha hb hw (Retain.full_cap X a b)⟩
 
-theorem density (hs : Sizes n) (r : Pair.Ready X W) :
+theorem basic_density (hs : Sizes n) (r : BasicScan X W) :
     1/(n:ℝ) ≤ reach n/4 ∧ ∀ a : ℝ, 0 ≤ a → a+reach n/4 ≤ 1 →
       ∃ i, X i ∈ Ioc a (a+reach n/4) := by
   have hn := hs.pos
   have eq : (n:ℝ)*(reach n/4) = 4*scanLevel n := by unfold reach; field_simp; ring
   refine ⟨(div_le_iff₀ hn).mpr (by linarith [hs.level.1]),?_⟩
   intro a ha hb
-  exact (Bisect.filled (global_scan hs r) hs.level.1 ha hb (by linarith)).occ
+  exact (Bisect.filled (basic_window hs r) hs.level.1 ha hb (by linarith)).occ
 
-theorem valid (hs : Sizes n) (r : Pair.Ready X W) (hj : (j:ℝ)*reach n < 1) :
+theorem basic_valid (hs : Sizes n) (r : BasicScan X W) (hj : (j:ℝ)*reach n < 1) :
     Valid (mle n j X) X := by
-  have hx : ∀ i, X i ∈ Ioc (0:ℝ) 1 := fun i => Ioo_subset_Ioc_self (r.2.regular.inside i)
-  obtain ⟨hw,hd⟩ := density hs r
+  have hx : ∀ i, X i ∈ Ioc (0:ℝ) 1 := fun i => Ioo_subset_Ioc_self (r.regular.inside i)
+  obtain ⟨hw,hd⟩ := basic_density hs r
   have hn := hs.pos
   have hp : 0 < reach n := by linarith [show 0 < 1/(n:ℝ) by positivity]
   have e : Trade.Edge X 0 1 :=
-    ⟨le_rfl,le_rfl,.inl rfl,.inl rfl, (global_scan hs r).wide,0,hx 0⟩
+    ⟨le_rfl,le_rfl,.inl rfl,.inl rfl, (basic_window hs r).wide,0,hx 0⟩
   obtain ⟨_,_,p,_⟩ := Trade.grow_to hp hj
     (fun e h => Trade.split_dense hp hw hd e h)
     (Trade.single (fun _ _ => 0) e) (by omega)
   obtain ⟨c,hc,_⟩ := Trade.realise hx p
   exact (exact_mle hc).1
+
+omit [NeZero n] in
+theorem global_scan (hs : Sizes n) (r : Pair.Ready X W) : Window X 0 1 (scanLevel n) :=
+  basic_window hs (basic_of_ready r)
+
+theorem density (hs : Sizes n) (r : Pair.Ready X W) :
+    1/(n:ℝ) ≤ reach n/4 ∧ ∀ a : ℝ, 0 ≤ a → a+reach n/4 ≤ 1 →
+      ∃ i, X i ∈ Ioc a (a+reach n/4) :=
+  basic_density hs (basic_of_ready r)
+
+theorem valid (hs : Sizes n) (r : Pair.Ready X W) (hj : (j:ℝ)*reach n < 1) :
+    Valid (mle n j X) X :=
+  basic_valid hs (basic_of_ready r) hj
 
 theorem mass (hs : Sizes n) (r : Pair.Ready X W) (i : Fin (Pair.joins n+1)) :
     6*Pair.trialCap n (Pair.cell n W) < binCount X (start i) (stop i) := by

@@ -3336,10 +3336,11 @@ minimax claim over all of $\ell^2$.
   on two deterministic overhead inequalities). [<code>Short.ScorePair.fitted</code>](../lean/HistogramAIC/LikelihoodScoreRates.lean)
   discharges both inequalities (**Lean**).
   [<code>Short.ScorePair.joint</code>](../lean/HistogramAIC/LikelihoodScoreTail.lean)
-  adds simultaneous concentration on the price mesh (**Lean**). Next
-  control the exceptional samples in <code>PriceEvents</code>. The
-  population secants still require the Poisson block comparison and
-  change of law.
+  adds simultaneous concentration on the price mesh (**Lean**). The
+  [exceptional sample bounds](../lean/HistogramAIC/LikelihoodScoreExceptions.lean)
+  now give <code>Short.ScorePair.Tuning.consistency</code> (**Lean, conditional**
+  on <code>Tuning.Population</code>). Next prove the population secant
+  bound from the Poisson block comparison and change of law.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
