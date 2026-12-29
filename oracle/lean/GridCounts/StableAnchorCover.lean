@@ -16,7 +16,7 @@ noncomputable section
 namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
-variable {k : ℕ} {u T γ σ q : ℝ}
+variable {k : ℕ} {u T γ q : ℝ}
 
 def anchorEvent (k : ℕ) (hu : 0 < u) (T σ γ : ℝ) :=
   ⋃ z ∈ stableGrid k hu, {p | anchorDispute (latticeSites 0 u) 0 (u*k) z T σ γ (linePath p)}
@@ -42,14 +42,14 @@ theorem anchor_cover (k : ℕ) (hu : 0 < u) (T γ : ℝ) :
   · exact Or.inl (mem_biUnion hs ⟨⟨x,j,hx,i,hi,rfl,by simpa using hv⟩,y,m,hy,h⟩)
   · exact Or.inr (mem_biUnion hs ⟨⟨x,j,hx,i,hi,rfl,by simpa using hv⟩,y,m,hy,h⟩)
 
-theorem anchor_event_le {n : ℕ} (hu : 0 < u)
-    (h : ∀ z, lineLaw.real {p | anchorDispute (latticeSites 0 u) 0 (u*k) z T σ γ (linePath p)} ≤
+theorem anchor_event_le {n : ℕ} (hu : 0 < u) {H : ℝ} {F : ℝ → Set (Path × Path)}
+    (h : ∀ z, lineLaw.real (F z) ≤
       exp 1/n * lineLaw.real {p | anchorUsed (latticeSites 0 u) 0 (u*k) z T (linePath p)} +
-      32*u^2/(1/10)^4)
+      32*u^2/H^4)
     (h₁ : exp 1/n * (∑ z ∈ stableGrid k hu,
       lineLaw.real {p | anchorUsed (latticeSites 0 u) 0 (u*k) z T (linePath p)}) ≤ q/4)
-    (h₂ : ((stableGrid k hu).card:ℝ)*(32*u^2/(1/10)^4) ≤ q/4) :
-    lineLaw.real (anchorEvent k hu T σ γ) ≤ q/2 := by
+    (h₂ : ((stableGrid k hu).card:ℝ)*(32*u^2/H^4) ≤ q/4) :
+    lineLaw.real (⋃ z ∈ stableGrid k hu, F z) ≤ q/2 := by
   refine (measureReal_biUnion_finset_le _ _).trans ((Finset.sum_le_sum fun z _ => h z).trans ?_)
   rw [Finset.sum_add_distrib,← Finset.mul_sum,Finset.sum_const,nsmul_eq_mul]
   linarith only [h₁,h₂]
