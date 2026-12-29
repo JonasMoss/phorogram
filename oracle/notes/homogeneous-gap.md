@@ -2797,7 +2797,10 @@ shows why the heights at the interior cuts matter. [Keeping two
 increments](knot-noise.md#two-increments-at-a-common-cut) gives a
 mean bound for a common list by integrating over point pairs.
 The same calculation gives bounds through level 18. A new cut
-chosen over an interval adds to the first four levels. The [bridge test](knot-noise.md#where-the-two-bin-test-can-still-win) uses these
+chosen over an interval adds to the first four levels.
+For [neighbouring triples](knot-noise.md#sharing-two-bins-between-neighbouring-triples),
+sharing both bins can reverse the decision even with agreement
+on the cut nearest zero. The [bridge test](knot-noise.md#where-the-two-bin-test-can-still-win) uses these
 heights and [excludes almost rigid lists](knot-noise.md#overlapping-triples-in-narrow-strips)
 on a positive fraction of paths. At very low central loss, the
 [single-cut moves](knot-noise.md#which-very-cheap-lists-pass-both-tests)

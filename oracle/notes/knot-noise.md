@@ -40,6 +40,9 @@ which pair to test. [Keeping both increments at the shared cut](#two-increments-
 gives a lower mean above $0.324147$ for a common list and bounds
 the first 18 loss levels. Choosing a replacement cut over an interval
 adds disjoint contributions at the first four levels.
+For [two neighbouring triples](#sharing-two-bins-between-neighbouring-triples),
+agreeing on the nearest cut can still allow cheap fits that
+disappear when the two shared bins have to agree.
 After the three-bin tests, the [remaining two-bin challengers](#where-the-two-bin-test-can-still-win)
 use disjoint parts of the middle bins. Testing [overlapping triples](#overlapping-triples-in-narrow-strips)
 there rules out even a freely translated unit lattice on most paths.
@@ -1421,6 +1424,193 @@ only winning limits at their fixed endpoints and hence the same two
 central bins in the limit. The strict straddling inequalities persist
 uniformly by compactness. Brownian motion has full support on the
 continuous paths pinned at zero, giving positive probability.
+
+### Sharing two bins between neighbouring triples
+
+**Theorem (Paper).** In the [radius-six window](#testing-every-triple)
+at price zero, agreement on the cut nearest zero need not suffice.
+At $d=1.9$, requiring agreement on **both bins** meeting there can
+reverse the decision at $r_*$. This holds for continuous cuts.
+
+Work in floor units. Mark a cut $t$ nearest zero, allowing either
+choice at a tie. Write the five consecutive cuts around it as
+$a,i,t,k,b'$. Thus $i+t\le0\le t+k$. There are always two bins
+on each side since $|t|\le1$ and the endpoint strips start at
+distance four. The left and right triples are
+$$
+ (a,i,t,k),\qquad(i,t,k,b').
+$$
+A tested triple must beat or tie every two-bin and every three-bin
+replacement at its own endpoints. Use the usual loss $C_d$ on
+$[-1,1]$ in floor units. Define the following minima on one path.
+
+* $D_{\rm sep}$ takes the larger of two minima, one testing just
+  the left triple and one just the right. Each chooses a full list.
+* $D_{\rm cut}$ minimises the larger of the two losses over such
+  pairs of lists with a common marked $t$.
+* $H_j$ minimises over one list. Test the first $j$ triples on
+  each side, starting with the displayed triples and moving out
+  one bin at a time. Stop at the end of the list if reached sooner.
+  Write $H_1^{(2)}$ for $H_1$ with only the two-bin challengers.
+* $D_{\rm omit}$ takes the larger of two minima, each testing
+  **every** triple except one of the two displayed triples,
+  omitting the left in one list and the right in the other.
+
+For every $d>0$ with $b=d^2/12$,
+$$
+ \begin{aligned}
+ b\le U\le D_{\rm sep}\le D_{\rm cut}\le H_1\le H_2\le H_3\le H_4=Q_{23},\\
+ D_{\rm sep}\le D_{\rm omit}\le Q_{23},\qquad
+ \Pr\{D_{\rm omit}<b+\epsilon,\ H_1^{(2)}>3b-\epsilon\}>0
+ \quad(\epsilon>0).
+ \end{aligned}
+$$
+At $d=1.9$ we also have
+$$
+ \Pr\{D_{\rm cut}<0.81,\ H_1>0.88\}>0 .
+$$
+The two events use different examples. This proof has had no
+independent AI review. No human has read this.
+
+**Joining the lists.** Given $i,t,k$, minimise the cost strictly
+to the left of $i$ subject to the required left tests. Do the same
+on the right of $k$ with the right tests. Add these two minima and
+the two central bin costs, then minimise over $i,t,k$ satisfying
+the width and nearest-cut conditions. This gives $H_j$ exactly.
+The two extensions can be joined because no left test uses a cut
+beyond $k$, and no right test uses one before $i$. The extensions
+can therefore be optimised separately only **after** fixing these
+three cuts. The four displayed bins cover the loss interval, so
+more distant bins affect only feasibility.
+
+All minima exist by the [compactness argument](#testing-every-triple),
+since the marked-cut constraints are closed. The inequalities follow
+by inclusion. For $H_4=Q_{23}$ trim each end as soon as it reaches
+its strip. This preserves the loss and the mark and only drops
+tests. On either side five bins from $t$ already reach distance
+at least four from zero, leaving at most four triples on that side.
+On the side opposite the sign of $t$ four bins suffice, so only
+one fourth test can ever be needed.
+
+**Omitting either triple.** Put $T=d^{3/2}$ and $A=T^2/12$.
+Consider cumulative data $Y(x)=T|x|$. If $t\ge0$, the left triple
+can split at zero since $a\le t-2\le-1$ and $k\ge1$. This fits
+the two slopes perfectly. Unless $t=0$, some old bin mixes the
+two slopes, so the split wins strictly. Reflect for $t\le0$.
+Thus $H_1^{(2)}$ forces $t=0$. Each of the two central bins
+of width $l$ has scaled loss density
+$$
+ A l^2+(T-Tl/2)^2=T^2[1/4+(l-3/2)^2/3].
+$$
+Consequently $H_1^{(2)}\ge T^2/(4d)=3b$. The bound with any
+positive slack persists under small uniform perturbations of $Y$,
+by taking convergent subsequences of minimisers.
+
+Use the unit lattice from $-4.5$ to $4.5$. Its loss is $b$ since
+the three central noise increments vanish. Marking $t=.5$ and
+omitting the left triple, or marking $t=-.5$ and omitting the
+right, removes the same triple $(-1.5,-.5,.5,1.5)$. To make
+the other wins strict against two bins, increase the slope on
+the positive side by a small $\eta>0$ at each of $1.5,2.5,3.5$
+and reflect the path evenly. Every tested triple outside the
+central flat-chord bin has three distinct consecutive slopes
+and zero fitting error. On $[-.5,2.5]$ the feasible split runs
+from $.5$ to $1.5$. Its score is convex between those endpoints
+since each chord energy is a squared affine function divided by
+a positive affine length. Either endpoint merges two bins with
+different mean slopes, losing strictly. Reflect on the left.
+All three-bin tests are rigid. For small enough $\eta$ these
+two witnesses even allow small opposite translations of the
+lattice, giving unique nearest cuts just inside $\pm.5$.
+The strict wins and the loss bounds persist in a uniform
+neighbourhood, which has positive probability by Brownian support.
+
+**Even with the same marked cut.** Now take $d=1.9$, $p=2.37$,
+$e=2.27$ and use the even cumulative path with slope $p$ on
+$(0,1)$ and $e$ further right. We first show $H_1>0.88$.
+Reflect to take $t\ge0$ and write $i=-x$, so $x\ge t$. If
+$x\ge1$, moving $t$ to zero improves the score unless $t=0$,
+by the [two active bin argument](#when-the-two-tests-require-different-cuts).
+At zero both outer ends of the central pair must be at the
+breaks. Otherwise trimming one to its break and expanding the
+pure neighbouring bin improves the corresponding triple.
+The loss is then $(A+(p-T/2)^2)/d>0.89$.
+
+If $x<1$, splitting the left triple at zero costs at most
+$2(p-e)^2$ in squared error, by fitting slopes $\pm e$.
+The mixed bin alone costs $4p^2xt/(x+t)\ge2p^2t$. Thus
+$t\le (1-e/p)^2<.002$. Also $k=1+t$, since any extra width
+there mixes in more of the exterior slope and can be trimmed
+by a three-bin replacement on the right. The two central bins
+have overlaps $x+t\ge1$ and $1-t$. Their mean slopes are
+$-p(x-t)/(x+t)$ and $p-(p-e)t$. Each differs in magnitude
+from its signal midpoint slope by more than $1.05$, using
+$2.6189<T<2.619$. Hence
+$$
+ H_1\ge b+\frac{1.998\cdot1.05^2}{2d}>0.88 .
+$$
+Again the strict conclusion persists in a uniform neighbourhood.
+
+Move the two outer breaks to $\pm c$ with $c>1$ sufficiently
+close to one. For the left test prescribe the span $[-2.1,w]$,
+$w=1.4$. Its unique best three-bin split has cuts $-c,0$.
+Indeed the first cut lies in $[-1.1,-.6]$ and the second,
+say $y$, in $[-.1,.4]$. For $y<0$ the last bin adds a different
+slope to $[0,w]$, increasing its error. For $y>0$ the last bin
+saves at most $(p-e)^2y$ by the two-slope mixing formula, while
+the middle bin loses at least $4p^2(.6)y/(.6+y)$. For $y=0$
+the first two bins fit exactly only at $-c$. A two-bin split
+at any feasible $y\in[-1.1,.4]$ loses strictly by the same
+argument, with an error on the left even at $y=0$.
+Reflect for the right test. These triples extend to full lists
+by adding unit bins until the endpoint strips. Their losses tend,
+as $c\downarrow1$, to
+$$
+ \frac{A(1+w^2)+(p-T/2)^2+(e+(p-e)/w-Tw/2)^2}{2d}<0.81 .
+$$
+
+**Keeping the mark common under perturbations.** Fix such a $c$.
+On nearby paths every three-bin maximiser on either span is
+close to the indicated unique one. Its widths remain strictly
+between one and two, and it beats all two-bin replacements.
+To align the two middle cuts require a point $t$ close to zero
+with
+$$
+ Y(y)-Y(t)\ge |y-t|\qquad (|y|\le .1).
+$$
+For either maximiser replace its near-zero cut $y$ by $t$,
+holding the other cut fixed. This is feasible by the strict
+width margins. Along the line segment between the two cut
+locations and heights the adjacent chord slopes $v_L,v_R$
+satisfy $v_L<v_R$ and $|v_L+v_R|<1$ by proximity to the model.
+If $y\ne t$, the score derivative from $t$ towards $y$ in
+the segment parameter is
+$$
+ (v_L-v_R)[2(Y(y)-Y(t))-(v_L+v_R)(y-t)]<0 .
+$$
+This contradicts maximality, so both lists use $t$, uniquely
+nearest zero. Their other cuts need not agree.
+
+The extra condition has positive probability in arbitrarily
+small uniform neighbourhoods of the model. On $[-.1,.1]$
+subtract the value at the left end. The smooth signal drift
+does not affect null sets by Cameron–Martin. For Brownian
+motion the time of the minimum has positive density near zero.
+Given that time the two rises from the minimum are independent
+meanders, equivalent in law to three-dimensional Bessel
+processes on the corresponding lengths, by the
+[decomposition at an extremum](limit-constants.md#7-the-structure-of-the-free-optimum).
+Each can stay above $s$ and arbitrarily close to $ps$ at all
+elapsed times $s$. Indeed for a three-dimensional Brownian
+motion $Z$, $|Z(s)|/s\to\infty$ almost surely at zero by time
+inversion and transience. On a sufficiently short initial
+interval the two requirements therefore hold with positive
+probability, with strict margins at its end. From there use
+Brownian support around a radial path interpolating to $ps$
+inside the allowed band. Take the minimum time sufficiently
+near zero, undo the recentering by pinning at zero, and
+extend on both sides by independent increments with full
+support. This proves the common-cut assertion.
 
 ### Testing three consecutive bins against two on the lattice
 
@@ -5251,9 +5441,10 @@ retains the common cut height. Most of its contribution already
 holds for $U$. The first four levels also use a three-to-two
 test with a cut chosen over a whole interval. The same cut
 defeats all cheap lists there, but these paths are rare.
-To test neighbouring triples, retain the heights at their shared
-cuts. A bound for each triple separately can miss failures that
-occur only when they have to use the same cuts.
+Join the [left and right tests](#sharing-two-bins-between-neighbouring-triples)
+at all three cuts of the common pair. Even agreement at the marked
+cut can miss a crossing. For a given pair, first propagate feasible
+extensions from each side and only then minimise the sum of costs.
 For a box of cuts expose the path outside the [disjoint intervals](#where-the-two-bin-test-can-still-win)
 and first discard lists that are too expensive or fail a three-bin
 test. Bound the widened bands (B) only for the surviving lists.
