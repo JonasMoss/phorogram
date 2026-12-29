@@ -101,6 +101,7 @@ public import HistogramAIC.LikelihoodProductDensity
 public import HistogramAIC.LikelihoodFixedBranch
 public import HistogramAIC.LikelihoodSpatial
 public import HistogramAIC.LikelihoodCompactDerivative
+public import HistogramAIC.LikelihoodDistanceCutoff
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable

@@ -4710,9 +4710,33 @@ keeps these choices fixed.
 shows that a compactly supported Lipschitz function has integrable
 directional derivative with integral zero. Differentiate the
 translation-invariant integral using the Lipschitz constant on an
-enlarged ball for domination. Applying this inside each region
-of fixed choices still requires control of the boundary terms.
+enlarged ball for domination.
 Build with <code>lake build HistogramAIC.LikelihoodSpatial HistogramAIC.LikelihoodCompactDerivative</code>.
+No human has read this proof.
+
+**Lean.** [<code>DistanceCutoff.cancel</code>](../lean/HistogramAIC/LikelihoodDistanceCutoff.lean)
+proves $\int_U\mathrm{div}\,v=0$ for a locally Lipschitz field on
+the ambient sample space when $U$ is bounded and open with nonempty
+complement $S$ and every $y\in S$ admits a two-sided path in $S$
+with initial velocity $v(y)$. Use $r_k(x)=\min(1,k\,d(x,S))$.
+For a nearest $y\in S$, translating $x$ by the displacement of
+that path cannot increase $r_k(x)$. Hence $Dr_k(x)v(y)=0$ at
+differentiability points. In the transition region,
+$$
+ |Dr_k(x)v(x)|\le k\|v(x)-v(y)\|\le K k\,d(x,S)\le K
+$$
+for one Lipschitz constant on an enlarged ball. This term tends
+to zero pointwise almost everywhere. Dominated convergence applied
+to $\mathrm{div}(r_k v)$ proves the claim, including at corners.
+
+[<code>DistanceCutoff.branch_parts</code>](../lean/HistogramAIC/LikelihoodDistanceCutoff.lean)
+applies the identity to $\rho(g\circ F_t^*)v$ with the labelled
+product density. If the fixed branch fixes the padding value and
+preserves $U$ for both signs of time, its inverse ensures the
+required paths stay in $S$. This proves the first integration by
+parts on such a region. It remains to cover almost every sample
+by regions of fixed choices and bound the weighted divergence
+in (34). Build with <code>lake build HistogramAIC.LikelihoodDistanceCutoff</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
