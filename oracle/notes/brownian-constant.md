@@ -39,7 +39,9 @@ do not cover these sections. For a related rule on Brownian bridge excursions se
 range calculation](constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell),
 which estimates both $C$ and the grid correction $c$. The interval in
 section 6 is probabilistic.
-Neither endpoint above uses simulation.
+Neither endpoint above uses simulation. The [supporting-slope calculation](#3l-integrating-the-supporting-slopes)
+gives a separate one-sided statistical upper endpoint of $0.238037$
+under its stated random input model.
 
 ## 1. Existence, bounded boundary error and a scaling identity
 
@@ -1870,6 +1872,10 @@ the cap on all 761 final intervals.
 
 ## 3l. Integrating the supporting slopes
 
+**Simulation.** At one-sided error probability $10^{-12}$ under the
+independent uniform seed model, the [test below](#a-statistical-test-with-integer-credits)
+gives $C<0.238037$. The deterministic upper endpoint remains $0.24499$.
+
 **Paper.** The inequality below is deterministic. It reduces the upper
 bound to one finite expectation. The numerical test of that expectation
 is statistical. No independent referee has checked this section. No human
@@ -1901,6 +1907,18 @@ vertex has length $\Delta U'$. Also $U\ge-q$ by convexity of $-q$
 and $U=0$ at both ends, giving the displayed slope limits. Ties occur
 at finitely many slopes. Equivalently the cost apart from the full
 chord noise is $\|(U+q)'\|_2^2$, by orthogonality on each segment.
+
+This also gives a continuum formula. Take grids of mesh tending to
+zero. For almost every slope the minimizer over $[0,1]$ is unique,
+since the concave minimum as a function of slope then has a derivative
+equal to minus the minimizing position. Compactness and continuity
+give convergence of the grid minimizers at those slopes. At a selected
+point $r\le q$ by comparison with the two ends. Thus the integrand is
+bounded by $L^{3/2}/4$. Dominated convergence gives (25) with the
+continuum minimizer in the slope integral. The finite savings divided
+by $L$ are bounded by $L^2/12$, integrable under (1), so this limit too
+can be credited in the construction. The computation below works on
+finite grids directly.
 
 ### A finite lower bound for the saving
 
@@ -2118,6 +2136,33 @@ and allowance. Power-of-two changes of scale on the table grids are exact.
   credits above 100 keeps every sum in unsigned 64-bit range.
   The driver rounds the final lower confidence bound for the saving
   down to six decimal places.
+
+**Recorded result.** The design and arithmetic were committed at
+`6a7f66ca` before the single draw of 3,080,192 bytes from
+`os.urandom`. [The saved words](../sim/constc/hull-seed.bin) replay
+524,288 paths, with 249 assigned zero for unresolved sampling decisions.
+The arithmetic mean of credited savings was $0.0872615906$. The
+product test gives a lower confidence bound of $0.085556$. Thus the
+one-sided upper confidence endpoint is
+$$
+ (9/5)^2\cdot0.062293+(5/9)\cdot0.219174-0.085556
+ =17852749/75000000<0.238037 .
+$$
+The probability statement is over the original draw under the model.
+It does not cover mistakes in the derivation or implementation.
+The [cross-check](../sim/constc/test_hull.py) uses midpoint uniforms,
+a direct double sum and the bin costs on the first four batches.
+Their direct estimates exceeded the interval credits by between
+$1.2\cdot10^{-6}$ and $2.6\cdot10^{-6}$. This is a diagnostic only.
+
+**What remains.** For a deterministic $C<0.24$, it suffices to bound
+the integral in (26) below by $0.083593$. One possible reduction is to
+use the contact selected at a single slope in (25), with $r_*$ in
+place of $r$. The conditional variance charge in (26) is independent
+of the slope and can be subtracted once outside the positive part.
+One must retain the dependence of the minimizing site on the whole
+conditional mean curve and on the exponential weight. The product
+test does not supply a deterministic estimate of that integral.
 
 ## 4. How to approximate the continuum without a guessed error exponent
 

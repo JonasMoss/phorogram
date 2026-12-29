@@ -35,9 +35,10 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
   separations in (24), bound the total weight spent at each time by
   $|p'|$ and charge the square of the sum of the interval integrals.
   Adding the individual gains would count the same error repeatedly.
-* **Upper bound to improve.** The two-level split costs about 0.241 in simulation,
-  suggesting only about 0.004 remains to gain by tightening its certificate. Going further needs another rule.
-  A deterministic $C<0.24$ remains open.
+* **Upper bound to improve.** The [hull calculation](../../notes/brownian-constant.md#3l-integrating-the-supporting-slopes)
+  gives a statistical upper endpoint of $0.238037$. A deterministic
+  $C<0.24$ remains open. It suffices to prove that the expected
+  saving in (26) is at least $0.083593$.
 
 ## Verify the bounds
 
@@ -78,6 +79,29 @@ The full run checks the numerical implications of the written arguments.
 It does not review those arguments or build Lean.
 Run `python3 oracle/sim/constc/test_verify.py` for fast tests of the
 handoffs and `python3 oracle/check_entries.py` to check the entries.
+
+## Replay the supporting-slope test
+
+**Simulation.** Under independent uniform seed words the [one-sided
+test](../../notes/brownian-constant.md#a-statistical-test-with-integer-credits)
+has error probability at most $10^{-12}$. No independent referee has
+checked it. No human has read this proof. It uses the rounded inputs
+from section 3b checked by the deterministic verifier above.
+
+With uv and g++ supporting OpenMP on a little-endian machine, run
+
+```sh
+uv run oracle/sim/constc/hull.py
+uv run oracle/sim/constc/test_hull.py
+```
+
+[The driver](hull.py) compiles the [interval calculation](hull.cpp)
+in a temporary directory and reads the [recorded seed](hull-seed.bin).
+It uses four threads by default. Expect a saving of at least $0.085556$
+at the stated confidence and an upper endpoint of $17852749/75000000$.
+The [second command](test_hull.py) compares the first 1,024 paths with
+a separate direct calculation. Replays use the same random draw. Neither
+command changes the deterministic certificate.
 
 ## Replay the simulations
 
