@@ -12,27 +12,27 @@ open Rate
 
 variable {n K : ℕ} {X : Sample n} {l r J : ℝ}
 
-theorem observed_prefix (X : Sample n) (hl : 0 ≤ l) :
-    IntegrableOn (fun t => opened X l t * invD t) (Ioc l r) volume ∧
-    (∑ i, if X i ∈ Ioc l r then log (density r)-log (density (X i)) else 0) =
-      ∫ t in Ioc l r, opened X l t * invD t := by
-  let f := fun (i : Fin n) => if X i ∈ Ioc l r then (Ioi (X i)).indicator invD else 0
-  have hi : IntegrableOn invD (Ioc l r) volume :=
-    (inv_cont hl).integrableOn_Icc.mono_set Ioc_subset_Icc_self
+theorem observed_integral (X : Sample n) {g G : ℝ → ℝ}
+    (hi : IntegrableOn g (Ioc l r) volume)
+    (hg : ∀ x ∈ Ioc l r, (∫ t in Ioc x r, g t) = G r-G x) :
+    IntegrableOn (fun t => opened X l t * g t) (Ioc l r) volume ∧
+    (∑ i, if X i ∈ Ioc l r then G r-G (X i) else 0) =
+      ∫ t in Ioc l r, opened X l t * g t := by
+  let f := fun (i : Fin n) => if X i ∈ Ioc l r then (Ioi (X i)).indicator g else 0
   have hf (i) : IntegrableOn (f i) (Ioc l r) volume := by
     unfold f
     split
     · exact hi.indicator measurableSet_Ioi
     exact integrable_zero _ _ _
   have he (i) : ∫ t in Ioc l r, f i t =
-      if X i ∈ Ioc l r then log (density r)-log (density (X i)) else 0 := by
+      if X i ∈ Ioc l r then G r-G (X i) else 0 := by
     unfold f
     split
     · rename_i hx
       rw [integral_indicator measurableSet_Ioi,Measure.restrict_restrict measurableSet_Ioi,
-        inter_comm,Ioc_inter_Ioi,max_eq_right hx.1.le,log_int (hl.trans hx.1.le) hx.2]
+        inter_comm,Ioc_inter_Ioi,max_eq_right hx.1.le,hg _ hx]
     simp
-  have eq : EqOn (fun t => ∑ i, f i t) (fun t => opened X l t * invD t) (Ioc l r) := by
+  have eq : EqOn (fun t => ∑ i, f i t) (fun t => opened X l t * g t) (Ioc l r) := by
     intro t hx
     dsimp only
     rw [opened,Finset.sum_mul]
@@ -46,6 +46,14 @@ theorem observed_prefix (X : Sample n) (hl : 0 ≤ l) :
   · exact (integrable_finsetSum Finset.univ (fun i _ => hf i)).congr (ae_restrict_of_forall_mem measurableSet_Ioc (fun _ hx => eq hx))
   rw [← setIntegral_congr_fun measurableSet_Ioc eq,integral_finsetSum _ (fun i _ => hf i)]
   simp_rw [he]
+
+theorem observed_prefix (X : Sample n) (hl : 0 ≤ l) :
+    IntegrableOn (fun t => opened X l t * invD t) (Ioc l r) volume ∧
+    (∑ i, if X i ∈ Ioc l r then log (density r)-log (density (X i)) else 0) =
+      ∫ t in Ioc l r, opened X l t * invD t := by
+  exact observed_integral X (G:=fun x => log (density x))
+    ((inv_cont hl).integrableOn_Icc.mono_set Ioc_subset_Icc_self)
+    (fun _ hx => log_int (hl.trans hx.1.le) hx.2)
 
 theorem population_prefix (hl : 0 ≤ l) (h : l ≤ r) (hr : r ≤ 1) {g : ℝ} (hg : 0 < g) :
     (∫ x in Ioc l r, log (g / density x) ∂linearLaw) =

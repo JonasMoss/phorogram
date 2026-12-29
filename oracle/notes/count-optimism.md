@@ -3217,7 +3217,10 @@ minimax claim over all of $\ell^2$.
   [<code>Broad.Ready.freeze</code>](../lean/HistogramAIC/LikelihoodBroadDerivative.lean)
   bounds the cost of evaluating widths and densities at the initial
   coordinates in the broad reward derivative (**Lean** on that event).
-  Next compare the resulting expression with the centered bin gap. Initial
+  [<code>Broad.Window.linear_gap</code>](../lean/HistogramAIC/LikelihoodBroadMoment.lean)
+  reduces the centered bin gap to a discrete sum of discrepancies and
+  an endpoint term (**Lean** under the displayed height condition).
+  Next compare the derivative at the initial coordinates with this sum. Initial
   exception bounds and the change of law remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.

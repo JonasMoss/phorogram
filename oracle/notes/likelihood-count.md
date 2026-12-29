@@ -3616,6 +3616,35 @@ a bound on the expression at the initial coordinates.
 Build with <code>lake build HistogramAIC.LikelihoodBroadDerivative</code>.
 No human has read this proof.
 
+**Lean.** [<code>Broad.moment_eq</code>](../lean/HistogramAIC/LikelihoodBroadMoment.lean)
+gives a discrete expression for the integral needed in the comparison.
+On a bin $(l,r]$ with $k$ distinct observations put
+$D(t)=N(l,t]-n(F(t)-F(l))$, $d=D(r)$ and
+$P=\sum_{l<X_i\le r} D(X_i)$. Then
+$$
+ P=n\int_l^r D(t-)f(t)\,dt+(d^2+k)/2 .
+$$
+The term $k/2$ comes from counting each point at its own rank.
+The proof sums the ranks and applies
+[<code>observed_integral</code>](../lean/HistogramAIC/LikelihoodGapScan.lean)
+to $f$. Only observations inside this bin must be distinct, so
+repeated padding values are harmless.
+
+**Lean.** [<code>Broad.Window.linear_gap</code>](../lean/HistogramAIC/LikelihoodBroadMoment.lean)
+applies on a scanned block with strictly increasing observations
+inside the block. Put $w=r-l$, $u=k/(nw f(r))-1$ and $e=e_K$ for
+the count error bound at cap $K\ge k$. If $2e/(nw)+w\le 1/2$ then
+$$
+ \left|\mathrm{binGap}-\left(du+\frac{P}{nf(r)^2}\right)\right|
+ \le 8(e+1)w^2+2|d|u^2+2(d^2+k)/n .
+$$
+The three terms bound the cost of replacing $1/f(t)$ by
+$f(t)/f(r)^2$ in the prefix integral, linearizing the log ratio
+and dropping the rank correction. The size condition still has to
+be checked on the long bins of the split fit.
+Build both results with <code>lake build HistogramAIC.LikelihoodBroadMoment</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.total_lip</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
 gives a locally Lipschitz extension for each fixed initial sample,
 $n>0$. Freeze the rank counts, eligibility tests and representatives
