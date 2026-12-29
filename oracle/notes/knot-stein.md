@@ -32,7 +32,9 @@ surfaces meet a switch involving several cuts.
 [Pooling downward jumps](#the-cost-of-pooling-downward-jumps)
 saves at least one unit of expected loss per deleted cut plus
 a sharp allowance for the downward jumps. The pooled cuts
-still depend on the noise. After
+still depend on the noise. Their loss has
+[a local lower bound](#a-local-test-using-the-lowest-selected-cut)
+using the lowest selected cut in a short window. After
 [subtracting almost all the slope](#the-noise-per-surviving-bin-near-full-slope-removal)
 before pooling, the ratio of expected noise to expected count
 tends to one third.
@@ -2333,6 +2335,136 @@ consecutive whole bins. Their heights strictly decrease, since
 the ideal adjacent averages fall by at least $U$ and each
 height error is at most $1/4$. This forces the claimed run.
 Summing over the disjoint blocks proves both inequalities.
+
+### A local test using the lowest selected cut
+
+**Proposition (Paper).** For the original empirical winner at
+fixed $d>0,\lambda\ge0$, include the two ends among its cuts.
+Write $Y(y)=W(y)+y^2/2$. For $0\le a\le L$ and $h>0$ let
+$z_h(a)$ minimise
+$$
+ Y(y)-a y \qquad\text{over selected cuts with } |y-a|\le h.
+$$
+Put $r_h(a)=(z_h(a)-a)^2$, using $h^2$ if there is no cut.
+Ties are immaterial for integration. With $l_i,l_{i+1}$ the
+widths on either side of a downward jump, write $X_i=g_i-g_{i+1}>0$.
+Then
+$$
+ E R_\pi\ \ge\
+ E\int_0^L r_h(a)\,da
+ +E\sum_{\rm downward}
+ \left[1+\frac{l_i l_{i+1}}2 X_i+
+ t\left(\frac{l_i+l_{i+1}}2+X_i\right)\right],
+ \qquad t=\sqrt{\lambda d/2}.
+ \tag{LC}
+$$
+In particular for $h=2d$ the first term at a location needs
+at most five cut ordinates, regardless of horizon. The test
+uses the **original selected cuts**. Minimising separately
+over arbitrary lists can change its value. This argument
+has had no independent AI review. No human has read this.
+
+**Proof.** First use all selected cuts and let $z(a)$ be the
+minimiser. It is the length of the initial interval on which
+the nondecreasing pooled fit $u$ lies below $a$, apart from
+finitely many slopes, by the [lower hull description](#the-noise-per-surviving-bin-near-full-slope-removal).
+Clip $u$ to $[0,L]$, writing the result as $\bar u$. Then
+$$
+ R_\nu\ge\int_0^L(\bar u(x)-x)^2\,dx
+       =\int_0^L(z(a)-a)^2\,da
+       \ge\int_0^L r_h(a)\,da .
+$$
+Indeed integrate $2|x-a|$ between $x$ and $\bar u(x)$ in
+the two orders. In the other order $x$ ranges between $a$
+and $z(a)$. If the global minimiser is absent in the shorter
+search then its distance already exceeds $h$. This also shows
+that $r_h$ is nondecreasing in $h$ almost everywhere.
+
+Each downward jump is deleted by pooling and satisfies
+$V_i\ge X_i/\theta_i$ by the primitive calculation.
+Thus $D\ge H$ and $A\ge\sum_{\rm downward}l_i l_{i+1}X_i/2$.
+Use (P1) and $R_\pi-R_\nu=W(v)+A$.
+
+**Stationary version.** At the origin of the
+[stationary experiment](knot-noise.md#the-original-fit-with-data-chosen-width-and-price)
+the search simply takes the lowest $W(y)+y^2/2$ among selected
+cuts in $[-h,h]$. At the right end of the bin covering zero
+take the bracket in (LC) divided by this bin's width if there
+is a downward jump, zero otherwise. Call the result $J$.
+Then
+$$
+ R(d,\lambda)\ge E[r_h(0)+J].
+$$
+Indeed choose $a$ uniform on $[0,L]$ independently, recenter
+and use local convergence. The right-end charge is zero on
+the terminal bin. Its spatial integral gives exactly the sum.
+Cuts at the origin or the fixed window edges and ties of
+ordinates or empirical heights are null by the joint densities
+of finite consecutive records. Thus both statistics pass to
+the limit in distribution and Fatou gives the inequality.
+One may drop any nonnegative terms. In particular one can
+use just the unit charge divided by width and omit it when
+either incident bin extends beyond the window.
+
+### What pooling costs on long lattices
+
+**Simulation.** The short search in (LC) with just a unit
+charge per downward jump stayed above the equal-bin benchmark
+on the nine settings below, at all four resolutions tried.
+The excess of noise over count had both signs. The sample,
+settings and diagnostics were used for exploration. These are
+neither integral bounds nor estimates of a discretisation error.
+No human has read this.
+
+Use the same 96 paths of length $512d$ as in the
+[long lattice experiment](../sim/homogeneous/knot-long.csv),
+varying the parameters on common paths. The table uses 128
+steps per floor. All columns after the price are sample means
+per unit length. The two noise columns give $N-m$ on the
+original and pooled cuts. The next columns use $R_\nu$,
+the integral of $r_{2d}$ and that same integral plus $H$,
+the number of downward jumps in the original fit. Parentheses
+give the standard error across paths for the integral plus $H$.
+The last column gives the original realised loss.
+
+| Floor | Price | Original noise excess | Pooled noise excess | Pooled loss | Local integral | Plus falls (SE) | Original loss |
+|--:|--:|--:|--:|--:|--:|--:|--:|
+| 1.17 | 0.00 | 0.9408 | -0.1347 | 0.8190 | 0.7841 | 0.9797 (0.0033) | 1.8297 |
+| 1.42 | 0.48 | 0.4762 | -0.1173 | 0.8850 | 0.8783 | 0.9594 (0.0036) | 1.3753 |
+| 1.58 | 0.00 | 0.3453 | -0.1042 | 0.8925 | 0.8905 | 0.9541 (0.0037) | 1.2246 |
+| 1.58 | 0.24 | 0.3179 | -0.1051 | 0.9008 | 0.8988 | 0.9542 (0.0036) | 1.2166 |
+| 1.74 | 0.24 | 0.1722 | -0.0876 | 0.9381 | 0.9373 | 0.9674 (0.0032) | 1.1143 |
+| 1.90 | 0.00 | 0.1003 | -0.0641 | 0.9704 | 0.9699 | 0.9887 (0.0029) | 1.0680 |
+| 1.90 | 1.48 | -0.0327 | -0.0843 | 1.0954 | 1.0948 | 1.0987 (0.0036) | 1.1324 |
+| 2.10 | 0.00 | 0.0334 | -0.0438 | 1.0350 | 1.0348 | 1.0425 (0.0027) | 1.0747 |
+| 2.40 | 0.00 | -0.0049 | -0.0260 | 1.1567 | 1.1566 | 1.1583 (0.0026) | 1.1652 |
+
+At $d=1.9,\lambda=0$ the mean noise excess of the original
+fit is about $0.10$. At the same width and price $1.48$ it is
+about $-0.033$. Thus it is worth testing the loss itself even
+where a hypothesis about noise alone looks doubtful.
+
+**Replay.** In the [simulation directory](../sim/homogeneous/)
+run the [pooling diagnostic](../sim/homogeneous/knot-pooling.cpp)
+with GNU C++17 and libstdc++.
+
+~~~sh
+g++ -O3 -march=native -std=c++17 -fopenmp knot-pooling.cpp -o /tmp/knot-pooling
+OMP_NUM_THREADS=4 /tmp/knot-pooling
+~~~
+
+This calls the [original fit](../sim/homogeneous/knot.cpp)
+at 128, 64, 32 and 16 steps per floor. At $d=1.58,\lambda=0.24$
+it checks counts, falls, width cost and noise against the saved
+values. It pools by joining adjacent blocks with heights out
+of order. It checks the inverse calculation of the pooled loss
+including the endpoints. To integrate the short search, split
+at each location where a cut enters or leaves the window. Within
+each piece the slopes choosing a given cut form an interval by
+affine comparisons. Integrate the squared distance exactly up
+to floating point error and check that the intervals cover the
+piece. Extra columns compare the bounds in (PR) and (PP) and
+the ratio of pooled noise to count at four remaining slopes.
 
 ### How the number of pools changes with the slope
 

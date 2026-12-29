@@ -11763,7 +11763,11 @@ price. The report subtracts the fixed row before computing paired SEs.
 The free lattice program has no edge cutoff. If a path ending at $j$
 beats reaching $j$ directly from $i$ by more than one price, inserting
 $j$ dominates that last start $i$ for all future ends at least one floor
-beyond $j$, by the sum-of-squares splitting identity. The code checks
+beyond $j$, by the sum-of-squares splitting identity. The program
+marks dominated starts after finding the best score at $j$, so
+the winning predecessor can discard earlier candidates too.
+The [pooling replay](knot-stein.md#what-pooling-costs-on-long-lattices)
+uses the same traceback. The code checks
 against unpruned fits on the first three paths for rates up to 64,
 checks traceback scores, and compares paired optima at the same count.
 In the summary, `reuse` is the target. The auxiliary `cross` column

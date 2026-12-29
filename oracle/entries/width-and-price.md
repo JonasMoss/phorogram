@@ -125,8 +125,14 @@ in the width is strictly negative. It enters the risk exactly and gives
 [necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser).
 By a [curvature inequality](../notes/knot-noise.md#curvature-along-rays-of-prices) bias is more than one third of the risk there.
 
-**Why fitting the bins should cost more than $r_*$.** Bins chosen by their fit have more noise than fixed bins. This is
-shown in cases that come close to the original fit:
+**Why fitting the bins should cost more than $r_*$.** Cut selection changes both the width cost and the
+noise. The [noise difference can have either sign](../notes/knot-stein.md#noise-on-three-minimum-widths-with-moving-endpoints)
+even with every feasible cut available. It matters how much the two costs add to.
+
+* *Pooling downward jumps* (Paper). The [cost of deleting cuts](../notes/knot-stein.md#the-cost-of-pooling-downward-jumps)
+  gives a [short-window test of loss](../notes/knot-stein.md#a-local-test-using-the-lowest-selected-cut).
+  The [lattice replay](../notes/knot-stein.md#what-pooling-costs-on-long-lattices)
+  is encouraging (Simulation).
 
 * *Refit on new data* (Lean). There is a [uniform strict gap](../notes/knot-noise.md#a-uniform-gap-for-independent-refitting),
   even for data-chosen prices and widths ([`Free.Refit.fresh_mean`](../lean/HaarRisk/KnotFresh.lean)).
