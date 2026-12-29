@@ -46,6 +46,8 @@ adds disjoint contributions at the first four levels.
 For [two neighbouring triples](#sharing-two-bins-between-neighbouring-triples),
 agreement on both bins can reverse the decision at each of the
 32 loss levels, even when the nearest cut already agrees.
+There is an [explicit probability bound](#an-explicit-crossing-at-the-first-level)
+for the first level.
 After the three-bin tests, the [remaining two-bin challengers](#where-the-two-bin-test-can-still-win)
 use disjoint parts of the middle bins. Testing [overlapping triples](#overlapping-triples-in-narrow-strips)
 there rules out even a freely translated unit lattice on most paths.
@@ -1673,8 +1675,206 @@ near zero, undo the recentering by pinning at zero, and
 extend on both sides by independent increments with full
 support. This proves the common-cut assertion. In particular
 (SC) gives a strict gain in expected level count by summing the
-32 probability differences. It gives no numerical lower bound
-on the mass of these crossings.
+32 probability differences. For a quantitative bound at the first
+level we use different paths.
+
+#### An explicit crossing at the first level
+
+**Proposition (Computer-assisted).** In the same continuous window
+at $d=1.9$ and zero price,
+$$
+ \Pr\{V(D_{\rm cut})<0.24,\ V(H_1)>0.26\}>8\cdot10^{-47}.
+$$
+The [checker](../sim/homogeneous/check-local-sharing.py) uses rational
+inequalities and lower sums. The bound measures one restrictive family
+of paths. It is much too small to explain the [sample frequencies](#testing-three-consecutive-bins-against-two-on-the-lattice).
+There has been no independent AI review. No human has read this.
+
+The two sides have low noise near distance one from a central
+minimum, then rise sharply. A list passing both tests must use
+two low endpoints. Each list testing just one triple can use the
+rise on the opposite side to save enough loss.
+
+**The path event.** Let $s$ minimise the Brownian noise $B$ on
+$[-0.21,0.21]$ and require $|s|\le\epsilon=0.001$. Translate by $s$
+and subtract the affine signal at $s$. This leaves all fitting
+comparisons unchanged, and the loss interval becomes $[-1-s,1-s]$.
+In the new coordinates write
+$$
+ X(z)=B(s+z)-B(s),\qquad Y(z)=X(z)+Tz^2/2 .
+$$
+On each side impose the same walls on $X(\pm r)$, $r\ge0$. Up to
+$h=0.002$ use $[1.4r,0.7+1.4r]$. Then use the table `walls` in the
+checker, with times and heights in thousandths. Each row ends a
+closed interval beginning at the previous end. Impose also `ends`,
+the endpoint restrictions at $h$, $c=1+h$ and $w=1.02$.
+In particular
+$$
+ \begin{aligned}
+ X(\pm r)&\ge 1.4r &&(0\le r\le0.21),\\
+ X(\pm r)&\le-0.365 &&(0.997\le r\le c),\\
+ X(\pm c)&\le-0.44,\qquad |X(\pm w)|\le0.08,\\
+ 1.8\le X(\pm r)&\le3.6 &&(1.499\le r\le3.23).
+ \end{aligned}
+$$
+
+**Excluding one common list.** Suppose $V\le0.26$. Reflect to
+put the marked cut at $t\ge0$ relative to $s$. Write $-x$ for the
+previous cut and $p=x+t$. The mark is nearest to the *original*
+origin, so $x\ge t-2\epsilon$ and $x\ge0.499$. The bin overlaps
+the loss interval by at least $1-\epsilon$. Hence $p<1.21$.
+
+First take $x<1$. We show $t<h$. For each row of the first table
+in `geometry` use the indicated upper end $u$ of a panel for $x$,
+starting at $0.499$. The walls give $X(-x)\le M$. The preceding bin
+has width $l\in[1,2]$ and noise increment of magnitude at least
+$1.8-M$. Its contribution to $V$ is at least
+$$
+ (1-\epsilon-u)_+\{2\sqrt A(1.8-M)-A\}
+$$
+by minimising $A(l^2-1)+(1.8-M)^2/l^2$. This suffices through
+$u=0.78$. Thereafter $\max(h,1-u)\le t\le0.43$ if $t\ge h$.
+Thus $X(t)\ge m$ from the same table. Set $g=\min(0.515,m-M)$.
+The middle bin adds at least $(1-\epsilon)g^2$ since
+$A(p^2-1)+g^2/p^2\ge g^2$. In every row the sum exceeds $0.26$.
+
+For $x\ge1$, $t<0.21$ and the right bin has width below $1.26$.
+The noise slopes on the two bins have absolute values below $0.52$
+and $0.58$ by their overlaps. Thus their fitted slopes $v_L,v_R$
+satisfy $v_L<v_R$ and $v_L+v_R<2.8$. Moving the mark to zero
+would gain at least
+$$
+ (v_R-v_L)\{2Y(t)-(v_L+v_R)t\}
+$$
+in score. Indeed a chord of increment $z$ and length $l$ scores
+$\max_v(2vz-lv^2)$, so the old slopes give a lower bound on the new
+score. This move is feasible and wins strictly if $t>0$.
+
+We now have $t<h$. Each incident bin overlaps by at least $0.997$,
+has width below $1.21$ and has noise slope of magnitude below $0.52$.
+Orient either side outwards, reflecting the coordinates if needed.
+The bin starts at $m=\pm t$ and ends at $z\in[0.998,1.22]$. We
+claim $X(z)\le-0.365$. Otherwise $z>c$. Write $l$ for the width
+of the next bin and $u,v$ for the two noise slopes in this order.
+Since $X(z)\le0.8+1.21(0.52)<1.8$, the next fitted slope is higher.
+The three-bin test allows moving $z$ back to $c$. By the same
+old-slope bound this wins if
+$$
+ 2(X(z)-X(c))>(z-c)
+ \{T[(z-m+l)/2-(c-m)]+u+v\}.
+$$
+The braces are below five by $v\le3.965/l$ and convexity of the
+upper bound in $1\le l\le2$. The left side exceeds $5(z-c)$,
+using $X(z)>-0.365$ up to $w$, then the two lower walls $-0.16$
+and $0.12$ up to $1.11$ and $1.22$. This proves the claim.
+Since $X(t)\ge0$, each incident bin now costs at least
+$0.997(0.365)^2$ by the same width minimisation. Twice this
+exceeds $0.26$.
+
+**Allowing two lists.** For the left test maximise the three-bin
+score on $[-L,w]$, $L=2+h$. Write the cuts as $-r,y$. Thus
+$0.98\le r\le c$, $-h\le y\le0.02$. Put
+$Z=Y(-L)$, $P=Y(-r)$, $D=Y(w)$ and $z=Y(y)$. The walls imply
+$$
+ 7.04<Z<8.86,\quad 0.80<P<0.96,\quad
+ 1.26<D<1.45,\quad 1.4|y|\le z<0.81 .
+$$
+If $r\le1+\epsilon$, move $r$ to $c$. The outer slope in the
+outward direction exceeds $(7.04-0.96)/(L-0.98)>2Tc$,
+the inner one lies between $-0.01$ and $0.96$, and
+$X(-r)\ge-0.44\ge X(-c)$. Thus the sum of slopes exceeds $2Tc$,
+whereas $2(Y(-c)-Y(-r))\le2Tc(c-r)$. The old-slope bound gives
+strict improvement. So $r>1+\epsilon$ and moving $y$ to zero
+is feasible. On the two inner bins this gains at least
+$$
+ \frac{z(2P+2D-2z)}{1.022}-1.45^2|y|
+$$
+by expanding the two squares. This is positive for $y\ne0$.
+
+It remains to beat every two-bin split. If either new width is at
+least two, split it again. Otherwise the split is at $-a$ with
+$h<a<0.98$. Compare to the candidate $r=c,y=0$. With $J=Y(-a)$
+the gain is
+$$
+ (Z-P)^2+P^2/c+D^2/w-(Z-J)^2/(L-a)-(D-J)^2/(w+a).
+$$
+Use $P=0.875$ as an upper bound at $c$ and $D=1.26$ as a lower
+bound. The gain decreases in $P$ and increases in $D$ and $J$
+on these ranges, since $0\le J<2$. On each interval of length
+$0.001$ bound $J$ below by $\max(0,2.6189a^2/2-0.56)$ at the
+left endpoint. Use the smaller denominator for each subtracted
+term. The checker verifies positivity of the tangent in $Z$ at
+$7.04$ throughout the range, which suffices by convexity.
+
+Reflect for the right test. Both lists extend by unit bins to the
+endpoint strips. The mark at $s$ is nearest zero and the two inner
+bins cover the whole loss interval. Since $|X(-r)|\le0.455$,
+each list satisfies
+$$
+ V\le(1+\epsilon)\{A(c^2+w^2-2)+0.455^2+0.08^2\}<0.24 .
+$$
+
+**Probability of the event.** Let $M$ be the right derivative at
+starting height zero of the probability that one ordinary Brownian
+motion stays within the given walls and meets the endpoint conditions.
+The probability required is $\epsilon M^2$. Indeed, given $s$, the two
+sides up to the ends of $[-0.21,0.21]$ are independent meanders
+of lengths $a_\pm=0.21\mp s$ by [Denisov's decomposition](limit-constants.md#7-the-structure-of-the-free-optimum).
+Independent increments continue them. The walls already ensure
+positivity on both meander segments. On a meander side of length
+$a$, the wall event therefore has probability $\sqrt{\pi a/2}\,M$.
+
+For detail, impose the walls only from time $u\in(0,h)$ onwards.
+The density entering at $x>0$ is $\sqrt{\pi a/2}\,(2x/u)\phi_u(x)$,
+followed by ordinary Brownian transitions with positivity imposed
+until time $a$. This follows by reflection in the meander limit
+from a positive starting point, with $\phi_u$ the centred Gaussian
+density of variance $u$. Let $u$ decrease to zero. The continuation
+probability from $x$ is $(x-1.4u)_+(M+o(1))$ near $(0,0)$.
+Indeed after subtracting the initial linear wall the killed kernel
+on a fixed strip has continuous first derivative up to the boundary
+for durations near $h$, by its sine series. The remaining endpoint
+weight is bounded. Now $\int_0^\infty (2x/u)\phi_u(x)x\,dx=1$,
+the $1.4u$ shift costs $O(\sqrt u)$ and the tail away from zero
+vanishes. The events decrease to the required event.
+
+The two factors cancel the arcsine density
+$1/(\pi\sqrt{a_+a_-})$ up to a factor $1/2$. Integrate over
+$[-\epsilon,\epsilon]$.
+
+At time $h$ and height $y\in[0.15,0.30]$ the derivative density
+for the lower wall alone is $2(y-1.4h)\phi_h(y)/h$, where $\phi_h$
+is the centred normal density of variance $h$. Keep $99\%$ of it
+for both walls. To see this, subtract the linear drift. The drift
+change multiplies the two densities by the same endpoint factor.
+For a flat strip starting at $x>0$ the chance of hitting $0.7$
+before zero is $x/0.7$. From that hit, the free density at
+$y-1.4h$ at time $h$ is bounded by
+$\phi_h(0.4)$, uniformly in the hitting time. Thus the derivative
+loss before the drift change is at most $\phi_h(0.4)/0.7$, less
+than $1\%$ of $2(y-1.4h)\phi_h(y-1.4h)/h$.
+
+For each later interval of length $a$ multiply by a lower transition
+density and the destination cell width. For wide strips use the free
+density at the largest distance, subtracting from one the bridge
+hitting probabilities for the two walls. For distances $x,y$ from
+one wall this probability is $\exp(-2xy/a)$. Use the smallest
+distances and truncate the remaining probability at zero.
+For strip width $D$ with $a/D^2\ge0.16$ use the Dirichlet heat
+kernel on an interval. With $\lambda=\pi^2a/(2D^2)$ its first
+sine term is a lower bound after multiplication by
+$1-5e^{-3\lambda}$. Indeed $|\sin(nu)|\le n\sin u$ for $0\le u\le\pi$,
+and the omitted relative terms are bounded by
+$n^2e^{-(n^2-1)\lambda}$, starting at $n=2$ with successive ratios
+below $1/5$. For normalised distance $z\le1/2$ to the nearer
+wall use $\sin(\pi z)\ge 3z-4z^3$ by $3\arcsin z\le\pi z$.
+
+The checker rounds masses down in units of $10^{-60}$, uses
+$3.141592<\pi<3.141593$ and encloses $e^{-x}$ between
+$(1-x/n)^n$ and $(1+x/n)^{-n}$ with $n=2^{22}$ and outward
+rounding. The lower sum for $\epsilon M^2$ exceeds the stated
+bound. This gives no estimate of how much probability the walls
+discard.
 
 ### Testing three consecutive bins against two on the lattice
 
@@ -5707,13 +5907,14 @@ allows a smaller minimum. The [shared cuts](#sharing-two-bins-between-neighbouri
 give $H_3\le H_4=Q_{23}\le Z_{6d,d}$. The [32 levels](#how-much-do-crossings-contribute)
 give one sufficient test for the mean. These are **Paper** arguments.
 The table identifies the numerical steps and what each one supplies.
-In the first six rows each filename begins with `check-local-`.
+In the first seven rows each filename begins with `check-local-`.
 
 | Input and use | Checker | Scope |
 |:--|:--|:--|
 | [Height boxes](#bounding-the-joint-minimum-on-a-height-box) and [central peaks](#checks-on-paths-with-a-central-peak) | [score.js](../sim/homogeneous/check-local-score.js) | **Computer-assisted** checks on individual boxes and the recursion |
 | [Score-free benchmark](#a-benchmark-without-the-score) and [paired points](#pairing-points-one-bin-apart) | [geometry.js](../sim/homogeneous/check-local-geometry.js), [pairs.py](../sim/homogeneous/check-local-pairs.py) | **Computer-assisted** bounds and the [limit of using total increments](#what-the-total-increment-can-certify) |
 | [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) `central` and [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** lower sum for the level count, with disjoint additions at levels 1 to 4 |
+| [First-level crossing](#an-explicit-crossing-at-the-first-level) | [sharing.py](../sim/homogeneous/check-local-sharing.py) | **Computer-assisted** lower mass when only the mark agrees |
 | [Point pairs with a neighbouring bin](#one-new-cut-in-place-of-two) | `halves.cpp pair` and [replacement.py](../sim/homogeneous/check-local-replacement.py) | **Computer-assisted** lower bound for the mean loss, with additions at pair indices 1 to 40 |
 | [Four phases](#why-moving-the-cuts-alone-cannot-suffice), [narrow strips](#overlapping-triples-in-narrow-strips) and the [small-loss ratio](#a-bound-on-the-small-loss-ratio) | [phases.py](../sim/homogeneous/check-local-phases.py), [strips.cpp](../sim/homogeneous/check-local-strips.cpp) | **Computer-assisted** restrictions on possible cheap lists |
 | [Long intervals near maximum count](#replacing-three-bins-near-the-maximum-count) | [triples.py](../sim/homogeneous/check-local-triples.py) | **Computer-assisted** spare length and score bounds for the long fit |
@@ -5753,6 +5954,8 @@ defeats all cheap lists there, but these paths are rare.
 **2. Join the two extensions.** Combine the [left and right tests](#sharing-two-bins-between-neighbouring-triples)
 at the same three cuts $i,t,k$ of the common pair. Agreement at the
 marked cut alone misses positive mass at every level by (SC).
+The [first-level event](#an-explicit-crossing-at-the-first-level)
+gives a very small explicit contribution.
 [Sample counts](#testing-three-consecutive-bins-against-two-on-the-lattice)
 suggest that the second triple on each side contributes more. For a
 given pair, first propagate feasible extensions from each side and
@@ -5772,7 +5975,8 @@ limit](#which-very-cheap-lists-pass-both-tests) needs no restriction
 on outer widths beyond the window rules. Its [ratio](#a-bound-on-the-small-loss-ratio)
 controls [every depth](#how-far-the-overlap-matters-at-very-low-loss)
 as the excess tends to zero. A bound at the first level
-$2d(C_d-b)=1/4$ still needs a finite-threshold argument.
+$2d(C_d-b)=1/4$ from this ratio still needs control of the error
+at finite thresholds.
 The [stationary bound](#very-low-loss-for-the-stationary-fit) separates
 the single-cut and three-to-two tests by the parts of the path
 they use. For a finite level, charge explicitly for the noise erased

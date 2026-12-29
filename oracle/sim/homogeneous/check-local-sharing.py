@@ -1,0 +1,183 @@
+"""First-level crossing in 'Sharing two bins between neighbouring triples'.
+
+Check the geometry at both signs of the mark, then integrate one Brownian
+side using killed transition densities. All decisions use integers or rationals.
+"""
+from fractions import Fraction as Q
+from functools import lru_cache
+from math import isqrt
+
+if not __debug__:
+    raise RuntimeError("Run with assertions enabled.")
+
+# Time and height in thousandths. Each row gives the end time and the
+# constant lower and upper walls since the previous row. Before time 2
+# the strip moves with slope 1.4. After 1020 we use only lower walls
+# until 1499. At time 1020 there is a separate endpoint constraint.
+walls = [
+    (3, 150, 800), (6, 200, 800), (12, 240, 800), (20, 300, 800),
+    (430, 300, 1600), (498, -230, 1600), (660, -230, 600),
+    (780, -560, 600), (880, -560, 80), (930, -560, -40),
+    (960, -560, -120), (980, -560, -215), (988, -440, -215),
+    (994, -440, -274), (997, -440, -315), (1001, -440, -365),
+    (1002, -455, -365), (1020, None, None), (1110, -160, None),
+    (1499, 120, None), (3230, 1800, 3600),
+]
+ends = {2: (150, 300), 1002: (-455, -440), 1020: (-80, 80)}
+
+
+def geometry():
+    d, eps, h = map(Q, ('1.9', '.001', '.002'))
+    A = d**3/12
+    lo, hi = Q('2.6189'), Q('2.619')
+    assert lo**2 < 12*A < hi**2
+    assert Q(1, 2)-eps >= Q('.499') and Q('1.21')-Q('.78') <= Q('.43')
+    assert Q('.30') >= Q('1.4')*Q('.21')
+    assert Q('.23') < lo*Q('.43')**2/2 and Q('.56') < lo*Q('.66')**2/2
+    assert Q('.571') < A < Q('.572') and Q('.756')**2 < A
+    c, L, w = 1+h, 2+h, Q('1.02')
+    # One list. The overlap of its middle bin is at least 1-eps.
+    budget = Q('.26')
+    assert (1-eps)*A*(Q('1.21')**2-1) > budget
+    assert (1-eps)*Q('.515')**2 > budget
+    assert Q('.515')**2 < A
+    # Columns are the upper x, maximum U(x), minimum U(t).
+    for row in [('.78', '.6', None), ('.88', '.08', '.30'), ('.93', '-.04', '.30'),
+                ('.96', '-.12', '.30'), ('.988', '-.215', '.30'),
+                ('.994', '-.274', '.24'), ('.997', '-.315', '.20'), ('1', '-.365', '.15')]:
+        x, M, m = row
+        x, M = Q(x), Q(M)
+        neighbour = max(0, 1-eps-x)*(2*Q('.756')*(Q('1.8')-M)-A)
+        gap = min(Q('.515'), Q(m)-M) if m else 0
+        assert neighbour+(1-eps)*gap**2 > budget
+    # Moving t to the minimum when x >= 1.
+    assert Q('.52')**2*(1-eps) > budget
+    assert Q('.58')**2*(1-eps-Q('.21')) > budget
+    assert (1-eps-Q('.21'))*A*(Q('1.26')**2-1) > budget
+    assert lo > Q('.52')+Q('.58')
+    assert hi*(3*Q('.21')+Q('1.26')-1)/2+Q('.52')+Q('.58') < Q('2.8')
+    # Both bins now have overlap >= 1-eps-h. Move each outer cut to c.
+    weight = 1-eps-h
+    assert weight*A*(Q('1.21')**2-1) > budget
+    assert weight*Q('.52')**2 > budget
+    assert Q('.8')+Q('1.21')*Q('.52') < Q('1.8')
+    for length in (1, 2):
+        assert hi*((Q('1.21')+length)/2-1)+Q('.52')+Q('3.965')/length < 5
+    for z, low in [(w, '-.365'), (Q('1.11'), '-.16'), (Q('1.22'), '.12')]:
+        assert 2*(Q(low)+Q('.44')) > 5*(z-c)
+    assert 2*weight*Q('.365')**2 > budget
+
+    # Two lists. Heights at L, r, c, w and y for the left test.
+    assert lo*L**2/2+Q('1.8') > Q('7.04')
+    assert hi*L**2/2+Q('3.6') < Q('8.86')
+    assert lo*(2-w)**2/2-Q('.455') > Q('.80')
+    assert hi*c**2/2-Q('.365') < Q('.96')
+    assert hi*c**2/2-Q('.44') < Q('.875')
+    assert lo*w**2/2-Q('.08') > Q('1.26') and hi*w**2/2+Q('.08') < Q('1.45')
+    assert hi*(w-1)**2/2+Q('.8') < Q('.81')
+    assert (Q('7.04')-Q('.96'))/(L-(2-w)) > 2*hi*c
+    assert Q('1.4')*(2*(Q('.80')+Q('1.26'))-2*Q('.81'))/Q('1.022') > Q('1.45')**2
+    assert (1+eps)*(A*(c*c+w*w-2)+Q('.455')**2+Q('.08')**2) < Q('.24')
+
+    # A two-bin split lies at -r, where h <= r <= 2-w, unless one
+    # bin can be split further. Bound the difference by a tangent in Z.
+    Z, P, D = Q('7.04'), Q('.875'), Q('1.26')
+    for j in range(2, 980):
+        a, b = Q(j, 1000), Q(j+1, 1000)
+        J = max(0, lo*a*a/2-Q('.56'))
+        gap = (Z-P)**2+P**2/c+D**2/w-(Z-J)**2/(L-b)-(D-J)**2/(w+a)
+        slope = 2*(Z-P-(Z-J)/(L-b))
+        assert gap+min(0, slope)*(Q('8.86')-Z) > 0
+
+
+# Heights on the grid have unit 1/1000. In these units the elapsed
+# variance on a panel is tau = 1000 times the difference in time indices.
+S = 10**60
+
+
+@lru_cache(None)
+def decay(a, b):
+    """Enclose S exp(-a/b) for nonnegative a/b."""
+    n = 1 << 22
+    assert 0 <= a <= b*n
+    low = S-(S*a+b*n-1)//(b*n)
+    high = (S*b*n+a+b*n-1)//(a+b*n)
+    for _ in range(22):
+        low = low*low//S
+        high = (high*high+S-1)//S
+    return low, high
+
+
+@lru_cache(None)
+def free(tau, distance):
+    density = isqrt(S*S*10**6//(6283186*tau))
+    return density*decay(distance**2, 2*tau)[0]//S
+
+
+def mass(tau, lo, hi):
+    """Return a lower transition mass into each destination cell."""
+    if lo is not None and hi is not None and 100*tau >= 16*(hi-lo)**2:
+        width = hi-lo
+        # First sine term, with a relative allowance for all the others.
+        lead = decay(3141593**2*tau, 2*10**12*width**2)[0]
+        err = 5*decay(3*3141592**2*tau, 2*10**12*width**2)[1]
+        assert err < S
+        factor = 2*lead*(S-err)//S
+
+        def sine(cell):
+            u = min(cell[0]-lo, hi-cell[1])
+            return 3*u*width**2-4*u**3
+
+        def spectral(x, y):
+            return (y[1]-y[0])*factor*sine(x)*sine(y)//width**7
+
+        return spectral
+
+    def reflected(x, y):
+        k = free(tau, max(abs(x[0]-y[1]), abs(x[1]-y[0])))
+        keep = S
+        if lo is not None:
+            keep -= decay(2*(x[0]-lo)*(y[0]-lo), tau)[1]
+        if hi is not None:
+            keep -= decay(2*(hi-x[1])*(hi-y[1]), tau)[1]
+        return (y[1]-y[0])*k*max(0, keep)//S
+
+    return reflected
+
+
+def cells(t, ranges):
+    # Retain a finite set of end heights, inside both neighbouring walls.
+    low, high = ends.get(t, (-600, 3600))
+    for a, b in ranges:
+        if a is not None:
+            low = max(low, a)
+        if b is not None:
+            high = min(high, b)
+    step = max(1, (high-low)//90)
+    return [(i, min(i+step, high)) for i in range(low, high, step)]
+
+
+def derivative():
+    # Entrance density on the first .002 units, at 150..300 thousandths.
+    # Removing paths hitting the top costs at most 1% (see the note).
+    assert decay(40, 1)[1]*10**16 < S and decay(23, 1)[0]*10**11 > S
+    # .99 * 2*(a/1000 - 1.4*.002)/.002 = 99*(10*a-28)/1000
+    grid = cells(2, [])
+    weights = [(b-a)*free(2000, b)*(10*a-28)*99//1000 for a, b in grid]
+    start = 2
+    for i, (t, lo, hi) in enumerate(walls):
+        dest = cells(t, [(a, b) for _, a, b in walls[i:i+2]])
+        step = mass(1000*(t-start), lo, hi)
+        weights = [sum(p*step(x, y) for x, p in zip(grid, weights))//S for y in dest]
+        start, grid = t, dest
+        assert grid and sum(weights) > 0
+        decay.cache_clear()
+    return sum(weights)
+
+
+if __name__ == '__main__':
+    geometry()
+    side = derivative()
+    assert side**2 * 10**47 > 8*1000*S*S
+    print('First-level shared-bin crossings, lower bound in units of 1e-47:',
+          side**2 * 10**47 // (1000*S*S))

@@ -15,7 +15,7 @@ from time import monotonic
 ORACLE = Path(__file__).resolve().parent
 SIM = ORACLE / "sim" / "homogeneous"
 PYTHON = sys.executable
-LOCAL = ("groups", "replacement", "pairs", "phases", "triples")
+LOCAL = ("groups", "replacement", "pairs", "phases", "triples", "sharing")
 # Reproduction list from homogeneous-gap.md, sections 10 and 11.
 BOUNDS = ("dilation", "signed-bridge", "jump-plateau", "lag", "isotonic", "count")
 
