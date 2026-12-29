@@ -20,23 +20,26 @@ open OracleCount.Penalised.Local
 
 variable {P : BlockSpec} {k j : ℕ} {x : ℕ → ℝ} {p : Path × Path}
 
+theorem sites_subset_active (hx : Route (latticeSites 0 P.u) 0 (P.u*k) x j)
+    (hb : BestPath (latticeSites 0 P.u) (fee (linePath p) id 0) x j) (s : ℕ) (h : ℝ) :
+    P.sites (linePath p) x j s h ⊆ activeSites k P.hu (P.event k s h) p := by
+  intro z hz
+  refine mem_filter.mpr ⟨?_,x,j,hx,hb,hz⟩
+  obtain ⟨i,hi,hzi⟩ := mem_biUnion.mp hz
+  obtain ⟨v,_,hv,hs,h₁,h₂,_⟩ := points_mem hzi
+  have hvj := hv.trans_le (mem_filter.mp hi).2.1
+  exact (sampleSites_finite 0 0 (P.u*k) P.hu).mem_toFinset.mpr
+    ⟨hs,(hx.site hvj.le).2.1.trans h₁.le,h₂.le.trans (hx.site hvj).2.2⟩
+
 theorem active_eq (hf : uniqueFirst (latticeSites 0 P.u) (fee (linePath p) id 0))
     (hx : Route (latticeSites 0 P.u) 0 (P.u*k) x j)
     (hb : BestPath (latticeSites 0 P.u) (fee (linePath p) id 0) x j) (s : ℕ) (h : ℝ) :
     activeSites k P.hu (P.event k s h) p = P.sites (linePath p) x j s h := by
-  ext z
-  rw [activeSites,mem_filter]
-  constructor
-  · rintro ⟨_,y,m,hy,hby,hz⟩
-    obtain ⟨rfl,he⟩ := hf.route_eq hx hy hb hby
-    rwa [P.sites_congr s h he]
-  · intro hz
-    refine ⟨?_,x,j,hx,hb,hz⟩
-    obtain ⟨i,hi,hzi⟩ := mem_biUnion.mp hz
-    obtain ⟨v,_,hv,hs,h₁,h₂,_⟩ := points_mem hzi
-    have hvj := hv.trans_le (mem_filter.mp hi).2.1
-    exact (sampleSites_finite 0 0 (P.u*k) P.hu).mem_toFinset.mpr
-      ⟨hs,(hx.site hvj.le).2.1.trans h₁.le,h₂.le.trans (hx.site hvj).2.2⟩
+  refine Subset.antisymm ?_ (P.sites_subset_active hx hb s h)
+  intro z hz
+  obtain ⟨_,y,m,hy,hby,hzy⟩ := mem_filter.mp hz
+  obtain ⟨rfl,he⟩ := hf.route_eq hx hy hb hby
+  rwa [P.sites_congr s h he]
 
 theorem mass_zero (P : BlockSpec) (k : ℕ) : P.mass k 0 P.H = 0 := by
   refine sum_eq_zero fun z _ => ?_
@@ -48,7 +51,7 @@ theorem mass_zero (P : BlockSpec) (k : ℕ) : P.mass k 0 P.H = 0 := by
     exact (card_pos.mpr ⟨z,hzi⟩).ne' hc
   simp [he]
 
-private theorem mass_integral (P : BlockSpec) (k s : ℕ) (h : ℝ) :
+theorem mass_integral (P : BlockSpec) (k s : ℕ) (h : ℝ) :
     let N := fun p => ((activeSites k P.hu (P.event k s h) p).card:ℝ)
     Integrable N lineLaw ∧ (∫ p, N p ∂lineLaw) = P.mass k s h := by
   let f z := (P.event k s h z).indicator (fun _ => (1:ℝ))
