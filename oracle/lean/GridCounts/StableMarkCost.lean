@@ -59,19 +59,19 @@ theorem mark_pow {b : ℝ} (hb : b ≤ 32) (hb₀ : 0 ≤ b) (j : ℕ) :
   rw [mul_comm,Real.exp_natCast_mul]
   exact pow_le_pow_left₀ hb₀ h _
 
-private theorem small_power {n : ℕ} (hε : 0 < ε) (hK : 0 < K) (hn : ε*t ≤ (n:ℝ)) :
-    (markCut K ε)^n ≤ exp (-(30*K+1)*t) := by
-  unfold markCut
+private theorem small_power {n : ℕ} {η : ℝ} (hε : 0 < ε) (hK : 0 < K) (hη : 0 < η)
+    (hn : ε*t ≤ (n:ℝ)) :
+    (exp (-(30*K+η)/ε))^n ≤ exp (-(30*K+η)*t) := by
   rw [← Real.exp_natCast_mul,Real.exp_le_exp,← mul_div_assoc,div_le_iff₀ hε]
-  linarith only [mul_le_mul_of_nonneg_left hn (show 0 ≤ 30*K+1 by positivity)]
+  linarith only [mul_le_mul_of_nonneg_left hn (show 0 ≤ 30*K+η by positivity)]
 
-theorem mark_mass_bound (ht : 0 < t) (hε : 0 < ε) (hK : 0 < K)
-    (ha : a = markCut K ε) (hx : ∀ i < j, x i < x (i+1))
+theorem mark_mass_bound_at {η : ℝ} (hη : 0 < η) (ht : 0 < t) (hε : 0 < ε) (hK : 0 < K)
+    (ha : a = exp (-(30*K+η)/ε)) (hx : ∀ i < j, x i < x (i+1))
     (hk : markBudget t x j ≤ K*t)
     (hm : ε*t ≤ ((P.card + (markTiny t a x j).card:ℕ):ℝ)) :
     t^3 * 10^j * a^P.card * (∏ i ∈ range j,
       ((1+markWidth t x i)^6 * markMass t (markWidth t x i))) ≤
-      t^3 * exp (-12*K*t-t) * ∏ i ∈ range j, markBoost t a (markWidth t x i) := by
+      t^3 * exp (-12*K*t-η*t) * ∏ i ∈ range j, markBoost t a (markWidth t x i) := by
   have ha' : 0 < a := ha.symm ▸ exp_pos _
   let S := ∑ i ∈ range j, log (1+markWidth t x i)
   let M := ∏ i ∈ range j, markBoost t a (markWidth t x i)
@@ -79,14 +79,14 @@ theorem mark_mass_bound (ht : 0 < t) (hε : 0 < ε) (hK : 0 < K)
     (markBoost_pos ht ha' (markWidth_pos ht (hx i (mem_range.mp hi)))).le
   change (j:ℝ) + S ≤ K*t at hk
   have hjk : (j:ℝ) ≤ K*t := (markBudget_ge ht hx).trans hk
-  have he : a^(P.card+(markTiny t a x j).card) ≤ exp (-(30*K+1)*t) := by
+  have he : a^(P.card+(markTiny t a x j).card) ≤ exp (-(30*K+η)*t) := by
     conv_lhs => lhs; rw [ha]
-    exact small_power hε hK hm
+    exact small_power hε hK hη hm
   rw [mass_product ht ha' hx]
   calc
     _ = t^3 * (10^j * exp (6*S) * a^(P.card+(markTiny t a x j).card)) * M := by
       rw [pow_add]; unfold S M; ring
-    _ ≤ t^3 * (exp (5*j) * exp (6*S) * exp (-(30*K+1)*t)) * M := by
+    _ ≤ t^3 * (exp (5*j) * exp (6*S) * exp (-(30*K+η)*t)) * M := by
       have hh := mark_pow (b:=10) (by norm_num) (by norm_num) j
       gcongr
     _ ≤ _ := by
@@ -95,6 +95,15 @@ theorem mark_mass_bound (ht : 0 < t) (hε : 0 < ε) (hK : 0 < K)
       apply mul_le_mul_of_nonneg_left _ (by positivity)
       rw [Real.exp_le_exp]
       linarith only [hk,hjk,mul_pos hK ht,Nat.cast_nonneg (α:=ℝ) j]
+
+theorem mark_mass_bound (ht : 0 < t) (hε : 0 < ε) (hK : 0 < K)
+    (ha : a = markCut K ε) (hx : ∀ i < j, x i < x (i+1))
+    (hk : markBudget t x j ≤ K*t)
+    (hm : ε*t ≤ ((P.card + (markTiny t a x j).card:ℕ):ℝ)) :
+    t^3 * 10^j * a^P.card * (∏ i ∈ range j,
+      ((1+markWidth t x i)^6 * markMass t (markWidth t x i))) ≤
+      t^3 * exp (-12*K*t-t) * ∏ i ∈ range j, markBoost t a (markWidth t x i) := by
+  simpa only [one_mul] using mark_mass_bound_at (P:=P) one_pos ht hε hK ha hx hk hm
 
 theorem mark_cost_centered (c : ℕ → ℝ) (ht : 0 < t) (hε : 0 < ε) (hK : 0 < K)
     (ha : a = markCut K ε) (hj : 1 ≤ j) (hx : ∀ i < j, x i < x (i+1))
