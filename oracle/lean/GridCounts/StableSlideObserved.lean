@@ -1,4 +1,5 @@
 module
+public import GridCounts.StableSlidePair
 public import GridCounts.StableSlideReady
 public import GridCounts.StableSlideRoute
 public import GridCounts.StableSlideBridge
@@ -84,5 +85,37 @@ theorem SlideSite.observed (hx : SlideSite S 0 r D γ (linePath w) p (linePath w
     rw [edgeSlope,edgeSlope,outsideTrace_of_le hb le_rfl,outsideTrace_of_ge hbc le_rfl,
       sub_sub_sub_cancel_right]
   rwa [he]
+
+private theorem pairValue_trace (hbc : b < c) (hout : ∀ v ∈ S ∩ Icc 0 r, v ≤ b ∨ c ≤ v)
+    (ha : a ∈ S ∩ Icc 0 r) (hd : d ∈ S ∩ Icc 0 r) (w : Path × Path) (p q : ℝ) :
+    pairValue S 0 r (outsideTrace b c w) a d p q (linePath w p - linePath w 0) (linePath w q - linePath w 0) =
+      pairValue S 0 r (linePath w) a d p q (linePath w p) (linePath w q) := by
+  have he := trace_center hbc hout w
+  have hl : S ∩ Icc 0 a ⊆ S ∩ Icc 0 r :=
+    inter_subset_inter_right _ (Icc_subset_Icc le_rfl ha.2.2)
+  have hr : S ∩ Icc d r ⊆ S ∩ Icc 0 r :=
+    inter_subset_inter_right _ (Icc_subset_Icc hd.2.1 le_rfl)
+  simp only [pairValue,segment_center he,
+    segment_center (fun v hv => he v (hl hv)),segment_center (fun v hv => he v (hr hv)),
+    he _ ha,he _ hd,sub_sub_sub_cancel_right]
+
+theorem pairFloor.trace {q : ℝ} (hx : pairFloor S 0 r γ (linePath w) p q (linePath w p) (linePath w q))
+    (hbc : b < c) (hout : ∀ v ∈ S ∩ Icc 0 r, v ≤ b ∨ c ≤ v) :
+    pairFloor S 0 r γ (outsideTrace b c w) p q (linePath w p - linePath w 0)
+      (linePath w q - linePath w 0) := by
+  intro a ha d hd hap hqd
+  rw [pairValue_trace hbc hout ha hd]
+  exact hx a ha d hd hap hqd
+
+theorem PairSlide.trace {q : ℝ}
+    (hx : PairSlide S 0 r D γ (linePath w) p q (linePath w p) (linePath w q) a d s)
+    (hbc : b < c) (hout : ∀ v ∈ S ∩ Icc 0 r, v ≤ b ∨ c ≤ v) :
+    PairSlide S 0 r D γ (outsideTrace b c w) p q (linePath w p - linePath w 0)
+      (linePath w q - linePath w 0) a d s := by
+  refine ⟨hx.left,hx.right,hx.before,hx.order,hx.gap,hx.long,?_,?_⟩
+  · rw [trace_center hbc hout w _ hx.right,sub_sub_sub_cancel_right]
+    exact hx.slope
+  · rw [pairValue_trace hbc hout hx.left hx.right]
+    exact hx.cost
 
 end OracleCount.GridCone
