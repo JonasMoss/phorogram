@@ -3340,6 +3340,37 @@ product is bounded by $2(k-y)^2/k\le18J$.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodGapScan</code>.
 
+**Lean.** [<code>Good.price_paths</code>](../lean/HistogramAIC/LikelihoodBoundary.lean)
+gives the price comparison above for any legal capped block paths
+with the same count and training loss at most $S$, replacing $5mC$
+by $S$ in the budget. In particular, under the hypotheses of
+<code>paired_scan</code> and the mesh and budget hypotheses with
+$S=9mC$, [<code>Variation.paired_price</code>](../lean/HistogramAIC/LikelihoodGapScan.lean)
+gives the comparison and the gap bound on a single set of paths.
+No human has read this proof.
+
+**Lean.** For fixed $W\ge1$ and every $\epsilon>0$,
+[<code>Variation.split_small</code>](../lean/HistogramAIC/LikelihoodGapScan.lean)
+gives $9mD\le\epsilon D_n$ for all sufficiently large $n$ at
+$m=$ <code>joins</code> and $K=$ <code>trialCap</code> for cell
+width $W/D_n$, where $D_n=$ <code>scale</code>. The bound is
+independent of the target count. The scheduled bin cost controls
+the prefix term, so $D=O_W((\log n)^2)$ suffices because
+$m\le D_n/n^{2/25}$. No human has read this proof.
+
+**Lean, conditional.** For equal blocks and a
+[<code>Moves</code> family](../lean/HistogramAIC/LikelihoodMotionScores.lean),
+[<code>Moves.paired_local</code>](../lean/HistogramAIC/LikelihoodGapScan.lean)
+gives <code>BlocksAt.Local</code> under the hypotheses of <code>paired_price</code> when
+the clipping level is at least $B(C+|p|)$ at each mesh price $p$
+and the chosen paths pass the motion test.
+The test uses the map, width and upper clipping conditions of
+<code>Moves.test</code>. Its derivative condition is now that the
+summed slope differs from the sum of the split bin gaps by at most
+$e-9mD$ throughout. This leaves the two motion estimates to prove
+on those paths. Build with <code>lake build HistogramAIC.LikelihoodGapScan</code>.
+No human has read this proof.
+
 #### Bracketing histogram prices in Lean
 
 **Lean.** In [the endpoint tests](../lean/HistogramAIC/LikelihoodBracket.lean),

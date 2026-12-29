@@ -218,4 +218,129 @@ theorem paired_scan (g : Good X L R k K C h H) (ready : Pair.Ready X W) :
       (one_le_pow₀ (n:=10) hn))]
   exact paired_split g (fun hl hr e c => scan_gap (ready.2.scan _) ready.2.regular hj hl hr e c)
 
+omit [NeZero n] in
+theorem Chain.seg {s : ℝ} {a : List (ℝ × ℝ)} (p : Chain X K l r k s a) :
+    Seg X (cap X K) (gain X) l r k s := by
+  induction p with
+  | single e c => exact .single e c
+  | cons e c o _ ih => exact .cons e c o ih
+
+/-- Price the retained paths, keeping the split gap as the target for the motions. -/
+theorem paired_price (g : Good X L R k K C h H) (ready : Pair.Ready X W)
+    {D : BlocksAt n} {P δ e B : ℝ}
+    (br : (menu X (2*K) L R).Bracket D.mesh (↑(k+1:ℕ)) B δ)
+    (base : ∀ q ∈ D.mesh, D.base X q = (menu X (2*K) L R).W q ∧ 0 ≤ q ∧ q ≤ P)
+    (budget : 3*(m:ℝ)*C + 3*C*(B+m) + 9*m*C + P*m + δ*((↑(m+1:ℕ))*B) ≤ D.step*e)
+    (price : P*m ≤ D.step*e) :
+    ∃ (q : Fin (m+1) → ℕ) (a : Fin (m+1) → List (ℝ × ℝ)),
+      (∀ i, Chain X (2*K) (L i) (R i) (q i) (tally (a i) (gain X)) (a i)) ∧
+      (∑ i, q i) + m = k+1 ∧
+      train k X ≤ (∑ i, tally (a i) (gain X)) + 9*m*C ∧
+      |gap k X - ∑ i, tally (a i) (binGap X)| ≤ 9*m*gapBound n (2*K) (scanLevel n) ∧
+      (∃ p ∈ D.mesh, (menu X (2*K) L R).W p ≤
+        (∑ i, tally (a i) (gain X))-p*(↑(∑ i, q i : ℕ))+D.step*e) ∧
+      (Motion D X k e (∑ i, tally (a i) (gain X)) (↑(∑ i, q i : ℕ)) → D.Local X k e) := by
+  obtain ⟨q,a,ps,hq,hv,hg⟩ := paired_scan g ready
+  exact ⟨q,a,ps,hq,hv,hg,g.price_paths (fun i => (ps i).seg) hq hv br base budget price⟩
+
+
+open PoissonGrid
+
+/-- Only the selected chains need satisfy the width, clipping and slope estimates. -/
+theorem Moves.paired_local (D : Moves n m)
+    (g : Good X (start (m:=m)) stop k K C h H) (ready : Pair.Ready X W)
+    {P δ e B : ℝ}
+    (br : (menu X (2*K) (start (m:=m)) stop).Bracket D.mesh (↑(k+1:ℕ)) B δ)
+    (base : ∀ p ∈ D.mesh, B*(C+|p|) ≤ D.B ∧ 0 ≤ p ∧ p ≤ P)
+    (budget : 3*(m:ℝ)*C + 3*C*(B+m) + 9*m*C + P*m + δ*((↑(m+1:ℕ))*B) ≤ D.step*e)
+    (price : P*m ≤ D.step*e) :
+    ∃ (q : Fin (m+1) → ℕ) (a : Fin (m+1) → List (ℝ × ℝ)),
+      (∀ i, Chain X (2*K) (start i) (stop i) (q i) (tally (a i) (gain X)) (a i)) ∧
+      (∑ i, q i) + m = k+1 ∧
+      train k X ≤ (∑ i, tally (a i) (gain X)) + 9*m*C ∧
+      (∃ p ∈ D.mesh, (menu X (2*K) (start (m:=m)) stop).W p ≤
+        (∑ i, tally (a i) (gain X))-p*(↑(∑ i, q i : ℕ))+D.step*e) ∧
+      (∀ v : Fin 2 → Fin (m+1) → Map,
+        (∀ d i x, D.localMap X d i 0 x = x) →
+        (∀ t ∈ Icc (-D.step) D.step, ∀ d i, StrictMono (D.localMap X d i t)) →
+        (∀ t ∈ Icc (-D.step) D.step, ∀ d i, D.localMap X d i t (start i) = start i) →
+        (∀ t ∈ Icc (-D.step) D.step, ∀ d i, D.localMap X d i t (stop i) = stop i) →
+        (∀ t ∈ Icc (-D.step) D.step, ∀ d i, ∀ x ∈ Icc (start i) (stop i),
+          HasDerivAt (fun w => D.localMap X d i w x) (v d i t x) t) →
+        (∀ t ∈ Icc (-D.step) D.step, ∀ d i, ∀ b ∈ a i,
+          1/(n:ℝ) ≤ D.localMap X d i t b.2 - D.localMap X d i t b.1) →
+        (∀ t ∈ Icc (-D.step) D.step, ∀ d i,
+          sumOn (a i) (reward X (D.localMap X d i)) t - (D.blocks (2*K)).price k * q i ≤ D.B) →
+        (∀ t ∈ Icc (-D.step) D.step,
+          |sum a (fun d i => slope X (D.localMap X d i) (v d i)) t - ∑ i, tally (a i) (binGap X)| +
+            9*m*gapBound n (2*K) (scanLevel n) ≤ e) →
+        (D.blocks (2*K)).Local X k e) := by
+  have clip (p : ℝ) (hp : p ∈ D.mesh) (i : Fin (m+1)) :
+      |bestValue (2*K) p i X| ≤ D.B :=
+    (bracket_bound g.nonneg (fun e c => g.scan e (.inl (by unfold cap at *; omega)))
+      br hp i).trans (base p hp).1
+  obtain ⟨q,a,ps,hq,hv,hg,near,finish⟩ := paired_price (D:=D.blocks (2*K)) g ready br
+    (fun p hp => ⟨D.base _ _ _ (clip p hp),(base p hp).2⟩) budget price
+  refine ⟨q,a,ps,hq,hv,near,?_⟩
+  intro v hz hm hl hr hd hw hb he
+  apply finish
+  apply D.test ps hz hm hl hr hd hw hb
+  intro t ht
+  have ha := he t ht
+  exact (abs_sub_le _ (∑ i, tally (a i) (binGap X)) _).trans
+    ((add_le_add le_rfl ((abs_sub_comm _ _).le.trans hg)).trans ha)
+
+open Filter Pair
+
+/-- The scheduled split consumes a vanishing fraction of the count scale. -/
+theorem split_small (hW : 1 ≤ W) {ε : ℝ} (he : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop,
+      9*joins n*gapBound n (2*trialCap n (Pair.cell n W)) (scanLevel n) ≤ ε*scale n := by
+  let A := 900000*W^3 + 10000000
+  have hw : 0 < W := by linarith
+  have ha : 0 < A := by unfold A; positivity
+  have grow := ((isLittleO_log_rpow_rpow_atTop (2:ℝ) (show (0:ℝ) < 2/25 by norm_num)).comp_tendsto
+    tendsto_natCast_atTop_atTop).bound (div_pos he ha)
+  have top : Tendsto (fun n : ℕ => log n) atTop atTop :=
+    tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [grow,geometry hW,top.eventually_ge_atTop 508,scale_top.eventually_ge_atTop 0]
+    with n hg g hl hs
+  have hn := g.sample
+  have hp : 0 < (n:ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hl' : 0 < log n := by linarith
+  have ht : 0 < (n:ℝ)^(2/25:ℝ) := by positivity
+  have hg' : (log n)^2 ≤ ε/A * (n:ℝ)^(2/25:ℝ) := by
+    simp only [Function.comp_apply, Real.norm_of_nonneg ht.le] at hg
+    simpa only [Function.comp_apply,show (2:ℝ) = ((2:ℕ):ℝ) by norm_num, rpow_natCast,
+      Real.norm_of_nonneg ht.le,Real.norm_of_nonneg (sq_nonneg (log n))] using hg
+  let K := 2*trialCap n (Pair.cell n W)
+  have hj := scanLevel_pos (show 0 < n by omega)
+  have hu : scanLevel n ≤ 12*log n := by
+    unfold scanLevel
+    rw [log_mul (by norm_num) (by positivity),log_pow]
+    push_cast
+    linarith [log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 507)]
+  have hc : Pair.cost n K ≤ 100000 * W^3 * log n := by
+    have h := (g.bin_costs hl le_rfl g.pos.le).1
+    have hw' := cell_cube hn W
+    unfold Pair.center at hw'
+    linarith [mul_nonneg (pow_nonneg hw.le 3) hl'.le]
+  have hb : 9*gapBound n K (scanLevel n) ≤ A*(log n)^2 := by
+    have hd : 0 ≤ Rate.err K (scanLevel n) := by unfold Rate.err; positivity
+    have hf : 0 ≤ spanBound n K (scanLevel n) := by unfold spanBound; positivity
+    unfold Pair.cost rewardBound at hc
+    unfold gapBound A
+    linarith [sq_nonneg (log n),mul_nonneg hd hf,show 0 ≤ (n:ℝ)*spanBound n K (scanLevel n)^3 by positivity,
+      mul_le_mul_of_nonneg_left (log_le_sub_one_of_pos (by positivity : 0 < 100*scanLevel n)) hj.le,
+      pow_le_pow_left₀ hj.le hu 2,
+      mul_le_mul_of_nonneg_left (le_self_pow₀ (by linarith : 1 ≤ log n) (by decide : (2:ℕ) ≠ 0))
+        (pow_nonneg hw.le 3)]
+  have hq : (joins n:ℝ) ≤ scale n / (n:ℝ)^(2/25:ℝ) := Nat.floor_le (div_nonneg hs ht.le)
+  calc
+    _ = (joins n:ℝ)*(9*gapBound n K (scanLevel n)) := by ring
+    _ ≤ (scale n / (n:ℝ)^(2/25:ℝ)) * (A * (ε/A * (n:ℝ)^(2/25:ℝ))) :=
+      (mul_le_mul_of_nonneg_left (hb.trans (mul_le_mul_of_nonneg_left hg' ha.le))
+        (Nat.cast_nonneg _)).trans (mul_le_mul_of_nonneg_right hq (by positivity))
+    _ = _ := by field_simp
+
 end OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.Segment.Variation
