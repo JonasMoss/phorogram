@@ -3528,9 +3528,37 @@ on a containing interval of width $1/n$ inside the block.
 Consecutive group boundaries enclose at most $2m$ points, including
 the final group. The two terms multiplying $s_{2m}$ account for
 variation of the density denominator and the linear correction.
-This still leaves the large-spacing event for activation and the
-numerical bounds at the chosen scales. Build with
+Build with
 <code>lake build HistogramAIC.LikelihoodBroadScan</code>.
+No human has read this proof.
+
+**Lean.** [<code>Broad.activation_event</code>](../lean/HistogramAIC/LikelihoodBroadWindows.lean)
+supplies both the initial bounds and full activation throughout
+$[-\tau,\tau]$ for the linear density. Fix $n>0$ and an integer
+$m\ge2$. Put $p=e^{-6}/4$. The exceptional probability for $n$
+iid observations is at most
+$$
+ n^{-4}+n^2 e\sqrt n\exp(-p(m-2)).
+$$
+In addition to the preceding grid and cap conditions, require
+$m+J\le nw_b/4$, $0<3d\le p(m-2)$, $18\tau\le1$ and
+$(D+36B\tau)\tau/d\le1/n$, with $d$ the weight floor.
+The event works simultaneously for all such choices with this $m$.
+
+[<code>Broad.abundant_event</code>](../lean/HistogramAIC/LikelihoodBroadWindows.lean)
+uses the fixed-sample spacing comparison. For independent
+exponential spacings, a spacing exceeds 6 with probability $e^{-6}$.
+The exponential moment of minus the number of successes bounds
+the chance of fewer than $pq$ successes in a window of at least
+$q$ spacings by $\exp(-pq)$. The comparison costs $e\sqrt n$,
+and there are at most $n^2$ rank windows.
+[<code>Broad.Abundant.witnesses</code>](../lean/HistogramAIC/LikelihoodBroadWindows.lean)
+uses $q=m-2$ to avoid both artificial endpoints. Each successful
+gap in scaled cdf coordinates gives a distinct physical spacing
+of length at least $4/n$ in original coordinates since $f\le3/2$.
+The numerical conditions at the chosen asymptotic scales remain
+to be checked. Build with
+<code>lake build HistogramAIC.LikelihoodBroadWindows</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.total_lip</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
