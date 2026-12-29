@@ -394,6 +394,9 @@ open OracleCount.Cart
 #print axioms WallStep.radial_zero
 #print axioms WallStep.area_two
 #print axioms WallStep.area_reverse
+#print axioms WallStep.chord_excess
+#print axioms WallStep.chord_tail_square
+#print axioms WallStep.chord_tail_min
 #print axioms Wedge.partial_credit
 #print axioms Wedge.compensate_switch
 #print axioms Wedge.envelope

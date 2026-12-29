@@ -1377,3 +1377,62 @@ $$
 Indeed the square $B(x)=(\sqrt{q(1-x)}+\sqrt{q+px})^2$ is concave by the concavity of the geometric mean, with minimum $B$ on this interval. Rationalization gives $H(x)=H(0)+x(S-m/(4\sqrt q B(x)))$. Hence $H(x)\ge h$. By association the negative expected area at the true pin is at most $S(y+e)$ evaluated at $(h,4R)$. No incoming test other than the new ceiling is allowed for this conclusion unless it too is implied by the lower line. In particular, an arm price $P(\lambda)$ as in (37) now gives the ordinary lower price $P(\lambda)-\lambda S(y+e)$ at this pin. In a general selected parent (41) still works, but (42) need not bound the negative area from above.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the scalar zero-slope reduction, the two-chord addition and the lower-line inequality in `WallStep.radial_zero`, `WallStep.area_two` and `WallStep.area_reverse`, assuming the radial integration formula, the individual bounds and the coefficient estimate respectively. The Brownian calculations are on paper.
+
+## Area from the cumulative mass table
+
+**Paper.** The same cumulative probabilities used in (16) give a lower bound on negative mean area under a signed cap. This avoids integrating a separate area statistic against every pin density. Use the bound for (38). There is also a finite allowance for restoring the infinite right tail after pricing (37) through height $A+2$. Neither calculation has had independent AI review. No human has read this.
+
+### Changing the drift
+
+Use duration-four time, $h(u)=\sqrt{u(1-u/4)}$, and let $F(m,A,H,K)$ be the **raw** mass
+$$
+ E\big[1_{\{Y\le mh-Ah^2\text{ on }[1,3]\}}
+                (H-Y(1))_+(K-Y(3))_+\big].
+$$
+Omit a factor for an unrestricted endpoint. Take the capped law with those straight endpoint lines and no further restrictions. Define
+$$
+ X=\tfrac12\int_1^3 Y(u)\,du+\tfrac14(Y(1)+Y(3)),\qquad C=-E_{\rm cap}X .
+$$
+This is the negative mean of $\mathcal A/A$ with the exterior intervals replaced by their chords. Write $B_i$ for each finite slope and $W_i$ for its gap at time 1 or 3. With $m_0$ denoting the Mills ratio $m(\cdot)$ in (40),
+$$
+ \begin{aligned}
+ C&=\left.\frac d{dt}\log F(m,A-t,H+3t/4,K+3t/4)\right|_{t=0},\\
+ -E_{\rm cap}\mathcal A/A&=C+\tfrac14\sum_i E_{\rm cap}m_0(W_i).
+ \end{aligned}                                                    \tag{43}
+$$
+Indeed under the free bridge $\operatorname{Cov}(X,Y(u))=h(u)^2$ on the search. One can replace the two exterior intervals by their conditional means in this covariance. Gaussian translation by $-t h^2$ on the search therefore identifies the shifted mass divided by the original mass with $E_{\rm cap}\exp(-tX-t^2\operatorname{Var}_{\rm free}(X)/2)$, where the free variance is $31/24$. This proves the derivative. Given the search, each restricted exterior interval contributes the radial excess in (40), and each free one has mean equal to its chord. Under arbitrary further upper tests the second line of (43) gives a **lower** bound on negative mean area by association.
+
+Here are two ways of using secants. The logarithm in (43) is concave in $t$ by Gaussian log concavity with the two hinge factors, first at finitely many sites and then by a dense limit. Thus forward and backward secants bracket $C$. Alternatively, without changing $A$, one can take the following lower bound for $C$ with any positive steps $b,b_i$,
+$$
+ c=\frac{\sqrt{3/4}}{b}\log\frac{F(m+b,A,H,K)}{F}
+       +\frac34\sum_i\frac{F-F(B_i-b_i)}{b_i F}.
+$$
+In the last expression change only the indicated slope. Indeed $h^2\ge\sqrt{3/4}\,h$ on the search, so for $t>0$ increasing $m$ by $t\sqrt{3/4}$ is a smaller relaxation than decreasing $A$ by $t$. Use concavity of $\log F$ in $m$ and convexity of each hinge in its slope. The slope derivatives are continuous in these variables by dominated convergence, since both endpoint ordinates and the signed maximum have no atoms. This justifies adding the separate slope derivatives to the right derivative in height. Take any smaller estimates for the individual terms, including zero.
+
+With $n=1$ or $2$ finite slopes and $g=\sum_i B_i$, the same $c$ gives
+$$
+       -E_{\rm cap}\mathcal A/A
+       \ge c+\frac n4 m_0\left(\max\{0,(g+4c/3)/n\}\right).       \tag{44}
+$$
+Indeed both endpoint means are nonpositive by association. Between them the mean path is at most their chord, giving $C\ge3s/4$ for $s$ the sum of the negatives of the means at the restricted ends. Apply Jensen's inequality to the gaps in (43), of average mean $(g+s)/n$. The Mills ratio is decreasing with derivative at least $-1$ on the positive half-line. Substituting the argument in (44) can overstate the radial term by at most $(C-c)/3$, covered by the chord surplus. This bound uses the actual line law before any comparison with additional tests.
+
+### Restoring the right tail
+
+Write $T=M-A$, $k=\lambda A>0$. Suppose (37) has lower conditional mean $v$ through $T=2$, and $P_L,P_R$ are lower prices at this coefficient on the two children for $T>2$, uniform in that tail for each fraction $p$. With $h=2\sqrt{p(1-p)}$, $G=A^2h^2$ put
+$$
+ \begin{aligned}
+ r&=\inf_p\{P_L+P_R+\min(4-2k-(k/2-2)_+^2,\ G-k(2+A(1-h)))\},\\
+ x&=2+(r-v)_+/k .
+ \end{aligned}
+$$
+Then the **uncapped** lower price is at least
+$$
+          v-e^{-3x^2/8}\big((v-r)_++4k/(3x)\big).                \tag{45}
+$$
+Indeed on the tail the local payment is at least $\min(z^2,G)$ since $M>\tau$, and $z=T+A(1-h)\ge2$. Minimize $z^2-kz$ on $[2,\infty)$ and use $G-kz$ for the other term. Thus the tail price is at least $r-k(T-2)$. Its expected shortfall from $v$ on the tail is bounded by
+$$
+          (v-r)_+\Pr(T>2)+k\int_x^\infty\Pr(T>u)\,du .
+$$
+For $u\ge2$, $T>u$ requires $\max Y>\sqrt{3/4}\,u$. Association and free bridge reflection bound its probability under any incoming upper restrictions by $\exp(-3u^2/8)$. Integrate using $1\le u/x$ and note that $x=2$ whenever $v>r$. This proves (45) with no conditioning of either child on the negative test.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks absorption of a Lipschitz error for two endpoints in `WallStep.chord_excess` and the local quadratic and minimum in `WallStep.chord_tail_square` and `WallStep.chord_tail_min`. These use the mean and coefficient inequalities above. The area identities, probability bounds and integral are on paper.

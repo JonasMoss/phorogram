@@ -1087,4 +1087,41 @@ theorem area_reverse {x r u v : ℝ} (hx : 0 ≤ x) (hr : x ≤ r)
     ((show v-s ≤ u-s by linarith).trans (le_max_right 0 (u-s))) hx,
     mul_le_mul_of_nonneg_right hr (le_max_left 0 (u-s))]
 
+/-- A lower bound c on the chord statistic still gives the
+correction at c in (44), even if the actual statistic is larger.
+s is the sum of the chord endpoint means with signs reversed. -/
+theorem chord_excess {c x s d m w g : ℝ} (hc : c ≤ x)
+    (hs : 3*s/4 ≤ x) (hd : d = (g+4*c/3)/2)
+    (hw : w = (g+s)/2) (hm : m ≤ max 0 (w-d)) :
+    m/2 ≤ x-c := by
+  have h : max 0 (w-d) ≤ 2*(x-c) := max_le (by linarith) (by linarith)
+  linarith
+
+/-- Minimize the local quadratic less the area term on z ≥ 2. -/
+theorem chord_tail_square {z k : ℝ} (hz : 2 ≤ z) :
+    4-2*k-(max 0 (k/2-2))^2 ≤ z^2-k*z := by
+  rcases le_total (k/2-2) 0 with h|h
+  · rw [max_eq_left h]
+    nlinarith [mul_nonneg (sub_nonneg.mpr hz) (show 0 ≤ z+2-k by linarith)]
+  · rw [max_eq_right h]
+    nlinarith [sq_nonneg (z-k/2)]
+
+/-- The two alternatives of (45). Here u is T-2, delta is the
+signal difference A(1-h), and j is the actual area coefficient. -/
+theorem chord_tail_min {k j u delta z g : ℝ} (hk : 0 ≤ k)
+    (hj : j ≤ k) (hu : 0 ≤ u) (hd : 0 ≤ delta) (hz : z = 2+u+delta) :
+    min (4-2*k-(max 0 (k/2-2))^2) (g-k*(2+delta))-k*u ≤ min (z^2) g-j*z := by
+  have h : 2 ≤ z := by linarith
+  have h1 := mul_le_mul_of_nonneg_right hj (show 0 ≤ z by linarith)
+  have h2 := chord_tail_square (k := k) h
+  generalize he : min (4-2*k-(max 0 (k/2-2))^2) (g-k*(2+delta)) = m
+  have hl := min_le_left (4-2*k-(max 0 (k/2-2))^2) (g-k*(2+delta))
+  have hr := min_le_right (4-2*k-(max 0 (k/2-2))^2) (g-k*(2+delta))
+  rw [he] at hl hr
+  rcases le_total (z^2) g with h3|h3
+  · rw [min_eq_left h3]
+    linarith [mul_nonneg hk hu]
+  · rw [min_eq_right h3]
+    linarith [congrArg (k * ·) hz]
+
 end OracleCount.Cart.WallStep
