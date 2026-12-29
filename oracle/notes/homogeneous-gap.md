@@ -21,7 +21,7 @@ This argument awaits independent AI review. No human has read this.
 
 **Computer-assisted.** At all widths and prices the [lower bound
 on risk](#a-lower-bound-inside-the-unresolved-region) gives
-$K_*>0.587$. In particular even hindsight tuning costs over $2.46$
+$K_*>0.58834$. In particular even hindsight tuning costs over $2.47$
 times the risk of placing the cuts by true loss.
 The [dilation test](#price-and-width-exclusions)
 and [jump plateau bound](bin-response.md#8-averaging-on-the-jump-plateaux)
@@ -2314,7 +2314,7 @@ and [ordered-cut](#ordered-cuts-and-little-spare-length) tests.
 | 1.16 | 0 | 2.407 | 0.87 | 1/6 |
 | 1.17 | 0 | 2.415 | 0.87 | 1/6 |
 | 1.02 | 0.5396 | 1.8893 | 0.5 | 1/6 |
-| 1.539 | 0 | 2.7102 | 0.805 | 1/8 |
+| 1.5335 | 0 | 2.7067 | 0.805 | 1/8 |
 | 1.9 | 0 | 3.027 | 0.74 | 1/6 |
 | 1.9 | 0.2 | 2.868 | 0.74 | 1/6 |
 | 2.539 | 1.48 | 2.178 | 0.5 | 1/6 |
@@ -2637,7 +2637,7 @@ Expected score deficits $o(L)$ are allowed.
 
 | Least price $p$ | Risk $r$ | Reference width $d$ |
 |---:|---:|---:|
-| 0 | 0.587 | 1.539 |
+| 0 | 0.58834 | 1.5335 |
 | 0.25 | 0.608 | 1.7 |
 | 0.5 | 0.6512 | 1.9 |
 | 0.8 | 0.703 | 2.2 |
@@ -2651,10 +2651,10 @@ Expected score deficits $o(L)$ are allowed.
 The [attained minimum](knot-noise.md#hindsight-over-all-widths-and-prices)
 therefore satisfies
 $$
- K_*>0.587>\tfrac23 r_*,\qquad K_*>2.46\,C,
+ K_*>0.58834>\tfrac23 r_*,\qquad K_*>2.47\,C,
 $$
 where $C<0.238192$ by [recursive hull contacts](brownian-constant.md#3m-following-one-chain-of-hull-contacts).
-The [arithmetic check](../sim/constc/bound.py) uses $2.46(0.238192)<0.587$.
+The [arithmetic check](../sim/constc/bound.py) uses $2.47(0.238192)<0.58834$.
 Thus even hindsight choice of both tuning parameters leaves a
 strict gap to the oracle placing cuts by true loss. The comparison
 with equal bins remains open. An independent AI agent checked the
@@ -2668,13 +2668,14 @@ The [checker](../sim/homogeneous/check-dilation.py) verifies
 $1/d<3\mu_0$ and, for $p>0$, (8) with positive margin at
 $\alpha=3d(r-p\mu_0)$. The row at $p=0$ uses the
 [half-window certificate](#conditioning-on-the-bridge-midpoint)
-at $d=1.539$ with $\alpha=2.7102>3dr=2.710179$. As in the price
+at $d=1.5335$ with $\alpha=2.7067>3dr=2.70665817$. As in the price
 test, the score drops by at most $(\lambda-p)/d$ per length when
 this same competitor is used at price $\lambda$.
 
 For $\delta\ge d$ the [continuous test](bin-response.md#9-a-continuous-test-across-the-cuts)
-gives rows one, two and four. Use the fourth row first, then the
-[score of a split](bin-response.md#using-the-score-of-a-split) for row three.
+gives rows two and four. Once those rows are established, apply the
+[score of a split](bin-response.md#using-the-score-of-a-split) for
+rows one and three respectively.
 The [lag test](bin-response.md#7-a-lag-shorter-than-every-bin) gives
 the next two, at every price.
 

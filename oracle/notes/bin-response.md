@@ -1677,7 +1677,12 @@ change. Extending the test captures some of this cost even on short gaps.
 ### A single charge for gaps and plateaux
 
 Use §8's units and centred operators, with slope $t=d^{3/2}$.
-Use §7's mixture $p$ at widths $1,m$ with first weight $\rho$.
+Use a finite mixture $p$ of §7's triangular filters at widths $j\ge1$.
+Write $U_l,V_l$ for the resulting weighted averages of §7's kernels,
+and $U,V$ for their averages at the filter widths with the same
+weights. The response inequalities follow by linearity. Every
+multiplier is still a nonnegative contraction after the same
+normalisation.
 Set $S=DH$, $F=M(e-H)$, $Z=c+kS$ and $J=Dg$. Thus $F'=J-t-S$.
 By §7 the expected risk in these units is at least
 $$
@@ -1762,6 +1767,9 @@ $$
 
 Run [check-lag.py](../sim/homogeneous/check-lag.py) with Python 3.
 The rows for this test specify $d$, the target risk, $m,\rho,k,c,r,y,h,y',h'$.
+Use widths $1,m$ with weights $\rho,1-\rho$ unless the row
+specifies an extra component $(j,\gamma)$, in which case move
+weight $\gamma$ from $m$ to $j$.
 For the mean charge put $\sigma=\sqrt{6V}<1$. Only arguments
 $S=-\sigma z$, $z\ge0$ contribute. Adding $z^2/6$ to the charge
 makes it convex, so linear interpolation on $[0,6]$ at step $1/64$
@@ -1788,7 +1796,9 @@ $$
  4(D_0E_0-sC_0^2)W+l(E_0g^2-2sC_0gj+sD_0j^2)>0
 $$
 using the displayed maximisers. Indeed §7 gives polynomials of degree
-at most five for $l^2 U_l,l^2 V_l$ with breakpoints $s=m-1,1,m$.
+at most five for $l^2 U_l,l^2 V_l$. Take all positive breakpoints
+$s=j-2,j-1,j$ for each filter width $j$, accounting for the
+positive part and the interchange of $l$ and $j$ in §7.
 The three tests therefore have degree at most eight on each piece.
 Use Bernstein coefficients with bisection through $s=128$. Beyond
 that point the last two degrees are at most three and five. For each
@@ -1811,7 +1821,7 @@ Two independent AI agents checked this observation. No human has read this.
 **Proposition (Computer-assisted).** Under the hypotheses of §7,
 $$
  \begin{aligned}
- R(\delta,\lambda)&>0.588 &&(\delta\ge1.535,\ \lambda\ge0),\\
+ R(\delta,\lambda)&>0.58834 &&(\delta\ge1.5335,\ \lambda\ge0),\\
  R(\delta,\lambda)&>0.6516 &&(\delta\ge1.9,\ \lambda\ge0),\\
  R(1.9,0)&>0.6517 .
  \end{aligned}
@@ -1841,9 +1851,11 @@ tests at $1.7$ and $2.2$.
 
 | $d$ | $D$ | $p$ | $H$ | $a_0$ | $r_0$ | $z_0$ | $b_0$ |
 |--:|--:|--:|--:|--:|--:|--:|--:|
-| 1.535 | 1.6 | 0.25 | 4.25 | 0.008 | 0.58810 | 3.43 | 1.37 |
+| 1.5335 | 1.6 | 0.25 | 4.25 | 0.008 | 0.58838 | 3.429 | 1.377 |
 | 1.9 | 2 | 0.801 | 3.625 | 0.01 | 0.65164 | 3.39 | 1.75 |
 
+The first row adds the component $(j,\gamma)=(3.036317886,0.176844375)$
+to test the response at a longer scale. The second uses two components.
 The checker verifies that the scalar lower bound of §9 divided
 by $d$ exceeds $r_0-a_0(l-H)_+$. Use normal mesh $1/256$,
 add $a_0d(s+1-H)_+$ to the constant term before multiplying

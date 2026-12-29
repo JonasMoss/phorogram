@@ -169,7 +169,7 @@ for row in [
     check(*map(Q,row.split()))
 
 
-# One continuous test through the gap and both adjacent half plateaux.
+# One continuous test through the gap and both adjacent plateaux.
 @lru_cache(None)
 def moments(z):
     # Integrals of 1 and x against exp(-x^2/2) from 0 to z.
@@ -215,7 +215,7 @@ def common_charge(var, k, c, r, y, h, yp, hp, n):
 
 
 def joined(d, target, m, p, k, c, r, y, h, yp, hp, *,
-           capped=False, loss=Q(0), threshold=None):
+           capped=False, loss=Q(0), threshold=None, extra=None):
     assert 1 < m < 2 and 0 < p < 1
     assert hp <= 18  # The cross term of the two cubic functions is nonpositive.
     if loss:
@@ -224,14 +224,26 @@ def joined(d, target, m, p, k, c, r, y, h, yp, hp, *,
     t = Q(isqrt(int(10**20*d**3)),10**10)
     assert 0 < y < t and d**3 < c*c
 
-    def av(l):
-        a,b = kernels(Q(1),l,Q(1))
-        u,v = kernels(Q(1),l,m)
-        return p*a+(1-p)*u,p*b+(1-p)*v
+    components = [(Q(1), p), (m, 1-p)]
+    if extra:
+        j, weight = map(Q, extra)
+        assert 2 < j < 128 and 0 < weight < 1-p
+        components[1] = (m, 1-p-weight)
+        components.append((j, weight))
 
-    u,v = av(Q(1))
-    a,b = av(m)
-    U,V = p*u+(1-p)*a,p*v+(1-p)*b
+    def av(l):
+        a, b = Q(0), Q(0)
+        for j, weight in components:
+            u, v = kernels(Q(1), l, j)
+            a += weight*u
+            b += weight*v
+        return a, b
+
+    U, V = Q(0), Q(0)
+    for j, weight in components:
+        a, b = av(j)
+        U += weight*a
+        V += weight*b
     cost = common_charge(6*V,k,c,r,y,h,yp,hp,256 if loss else 64)
 
     @lru_cache(None)
@@ -266,9 +278,15 @@ def joined(d, target, m, p, k, c, r, y, h, yp, hp, *,
         verify(left,depth-1)
         verify(right,depth-1)
 
-    nodes = [0,m-1,1]
-    if not capped:
-        nodes += [m,edge,128] if loss else [m,128]
+    # Each triangular filter at width j changes formula at j-1, j, j+1
+    # in l = 1+s. Include all these breakpoints that lie on the test interval.
+    end = Q(1) if capped else Q(128)
+    nodes = {Q(0), end}
+    for j, _ in components:
+        nodes.update(s for s in (j-2, j-1, j) if 0 < s < end)
+    if loss:
+        nodes.add(edge)
+    nodes = sorted(nodes)
     for lo,hi in zip(nodes,nodes[1:]):
         verify([bernstein(lambda s: polys(s)[i],lo,Q(hi),8) for i in range(3)])
     if capped:
@@ -304,13 +322,13 @@ zero_row = ("1.9 .6517 1.726459801 .622385489 .880071683 2.704182828 "
 joined(*map(Q,zero_row.split()), capped=True)
 
 
-def split_tail(row, bound, upper, price, threshold, deduction, z0, slope):
+def split_tail(row, bound, upper, price, threshold, deduction, z0, slope, *, extra=None):
     # The scalar test may lose deduction * (length - threshold)_+.
     d, target, *args = map(Q, row.split())
     bound, upper, p, L, penalty, z0, slope = map(
         Q, (bound, upper, price, threshold, deduction, z0, slope))
     assert 0 < d < upper and min(p, penalty, z0, slope) > 0
-    joined(d, target, *args, loss=penalty, threshold=L)
+    joined(d, target, *args, loss=penalty, threshold=L, extra=extra)
     alpha = Q(".12")
     assert (1-alpha)*L/2 > upper/d
     a = (1-alpha)*(d*L)**3/16
@@ -325,9 +343,10 @@ def split_tail(row, bound, upper, price, threshold, deduction, z0, slope):
     print("Length cap correction at floor", d, float(loss), "final risk above", bound)
 
 
-split_tail("1.535 .5881 1.894754737 .415153923 .796374937 2.049043005 "
-           "1.573381359 .557596976 1.473399863 0 .829925313",
-           ".588", "1.6", ".25", "4.25", ".008", "3.43", "1.37")
+split_tail("1.5335 .58838 1.521932165 .315216144 .815998739 2.042438223 "
+           "1.556925336 .511127891 1.605031838 0 .715897559",
+           ".58834", "1.6", ".25", "4.25", ".008", "3.429", "1.377",
+           extra=("3.036317886", ".176844375"))
 split_tail("1.9 .65164 1.675622794 .60159731 .8809011 2.703316215 "
            "1.782183752 .98294472 2.08564355 .025553242 .764210347",
            ".6516", "2", ".801", "3.625", ".01", "3.39", "1.75")
