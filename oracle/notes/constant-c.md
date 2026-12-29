@@ -245,7 +245,7 @@ $$
 $$
 Indeed $\sqrt{2\pi}\,\gamma=\lim_m(2\sqrt m-S_m)$ by the zeta formula, or by differencing at $m$ and $2m$ in the alternating series. At $n=1024$ these bounds give $0.58259<\gamma<0.58260$. [Arithmetic check](../sim/constc/bound.py). $\square$
 
-**Computer-assisted.** Using $C>0.172263$ from [section 3i](brownian-constant.md#3i-a-second-derivative-from-moving-contacts) in Proposition 9 gives $c>0.01767$. This bound is independent of the upper construction.
+**Computer-assisted.** Using $C>0.172567$ from [section 3j](brownian-constant.md#3j-a-test-using-both-ends-of-the-bin) in Proposition 9 gives $c>0.01772$. This bound is independent of the upper construction.
 
 **Simulation.** Inserting the lower endpoint $0.2075$ of the earlier [95% interval](brownian-constant.md) gives $c>0.0233$ at the same confidence under the sampling assumptions. This last number is statistical.
 

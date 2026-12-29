@@ -12,9 +12,10 @@ Write A(T) for the expectation of the infimum for standard Brownian motion
 and D(T) for the free version omitting the first and last Q charges (once
 if there is only one piece). The constant C in the histogram theorem satisfies
 
-    0.172263 < C < 0.24499 .
+    0.172567 < C < 0.24499 .
 
-Both endpoints are **Computer-assisted**. Section 3i bounds the cost
+Both endpoints are **Computer-assisted**. Section 3j uses the constant
+slope on each bin to sharpen the lower bound. Section 3i bounds the cost
 of a normal shift by following how the endpoints of the maximizing chord
 move with the curvature. It uses the contact law of section 3c, the slope
 tests of sections 3f and 3g and the shift argument of section 3h.
@@ -23,7 +24,7 @@ between contacts with an exponential smoother. Section 3d inserts one
 extra knot when it saves cost. Section 3e allows one more knot on each
 side of that split. Section 3a gives analytic bounds (**Paper**).
 AI agents [reviewed sections 3a through 3h](../reviews/histogram-constants.md)
-and accepted them. Section 3i has had no independent review.
+and accepted them. Sections 3i and 3j await independent review.
 No human has read this.
 
 **Paper.** Sections 1, 2 and 4 give the scaling and boundary arguments,
@@ -1530,6 +1531,117 @@ For $S\ge4$ check the power coefficients in $S-4$ using $D\le H(0)$
 and $sG'(s)\le M^2s^2/2$. Take the polynomial expectation as in
 section 3h. The constant and polynomial costs are below
 $.09392880$ and $.01765371$, respectively, giving the result.
+
+## 3j. A test using both ends of the bin
+
+**Computer-assisted.** $C>0.172567$. No independent referee has checked
+this section. No human has read this. The
+[certificate](../sim/constc/bin_test.py) uses exact integer polynomials
+for the two endpoint distances and interval arithmetic for the cost.
+
+The chord slope is constant over a whole bin. In section 3g this paid
+for part of the conditional mean through a test $q$ vanishing at the
+ends. Here we choose $q$ by solving $q''=k^2q-1$ on the bin. This keeps
+$q$ bounded on long bins and gives a simple expression for the gain
+$2q+qq''$. We can now choose the smoothing kernel separately.
+
+### From a bin to one distance
+
+Set $k=1.627$, $x=ku$, $y=kw$ and
+$$
+ Q_0=k^2q=1-\frac{\cosh((x-y)/2)}{\cosh((x+y)/2)}
+         =\frac{2}{1+\coth(x/2)\coth(y/2)} .
+$$
+Along the bin $u$ increases and $w$ decreases at unit speed.
+With the chord weights of section 3h we have
+$$
+ 2q+qq''=\frac{Q_0+Q_0^2}{k^2}\ge 2[R_0],\qquad
+ R_0(s)=\frac{s^2(6+(ks)^2)}{24+6(ks)^2+(ks)^4}. \tag{23}
+$$
+Here is the polynomial check, including arbitrarily unequal distances.
+Write $A(x)=24+4x^2$, $B(x)=24+6x^2+x^4$ and
+$E(x)=720\sum_{i=0}^5 x^i/(i+1)!$.
+Then $x\coth(x/2)=x+2x/(e^x-1)\le x+1440/E(x)$. Hence
+$Q_0\ge2xyV_0/W_0$ where
+$$
+ V_0=E(x)E(y),\qquad W_0=xyV_0+(xE(x)+1440)(yE(y)+1440).
+$$
+Substitute this lower bound into (23), clear denominators and
+cancel $xy$. It suffices to check
+$$
+ 4V_0(W_0+2xyV_0)(x+y)B(x)B(y)
+ \ge W_0^2(xA(x)B(y)+yA(y)B(x)).
+$$
+In each variable separately substitute $i+t/(1+t)$ for $i=0,1,2,3$
+or $4+t$, with $t\ge0$. Multiply by $(1+t)$ to the degree in the
+corresponding variable for each fractional substitution. All power
+coefficients of the difference are nonnegative on all fifteen pairs
+up to symmetry. The zero endpoints also follow by continuity.
+
+### Controlling the derivative cost
+
+For fixed $uw$ the largest $q$ occurs at $u=w$. Indeed
+$\log\coth(e^t/2)$ is convex since its derivative $-e^t/\sinh(e^t)$
+is increasing. Put $v=k\sqrt{uw}$, $G_0(v)=(1-\operatorname{sech}v)^2$,
+$Z=p''/\tau$ and $D_0=.45$. The cost in section 3g satisfies
+$$
+ q^2(p'')^2\le (1-\eta)uw/2+
+ \frac{\tau^2}{k^4}\sup_{v\ge0}\{G_0(v)Z^2-D_0v^2\},
+ \qquad \eta=1-2D_0\tau^2/k^2 .
+$$
+Take the expectation of the last term before conditioning, as there.
+
+The maximum of $G_0(v)/v^2$ occurs at the positive root of
+$\sinh v-\tanh(v/2)=v$ by differentiation. The left side is strictly
+convex for $v>0$, with initial slope $1/2$. The root exceeds
+$v_0=1.50553$. At the root the ratio is $z^2(1-z^2)$ with
+$z=\operatorname{sech}v$, decreasing in $v$ beyond $v_0$.
+This gives the uniform cap $.14690$. Also
+$G_0''(v)=2z(1-z)(3z^2+z-1)<0$ beyond $v_0$.
+Apply the positive derivative integral of section 3g with this cap,
+$G_0$ and $D_0$, using left endpoints $v_0+i/256$ for $0\le i<1000$
+and infinity as the final right endpoint. This works because
+$v/G_0'(v)$ increases there.
+
+### Kernel and cost
+
+Use the even kernel given for $s\ge0$ by
+$$
+ \begin{aligned}
+ H(s)&=\begin{cases}
+ h-a s^2-g s^3-f s^4,&s\le d,\\
+ m(1+z(s-d))e^{-b(s-d)},&s>d,
+ \end{cases}\\
+ a&=\frac{m(b-z)-3gd^2-4fd^3}{2d},\qquad h=m+d^2(a+gd+fd^2),\\
+ (m,d,b,z,g,f)&=(.17774,.6531,.7329,.35365,-.00752,-.01032).
+ \end{aligned}
+$$
+The value and derivative match at $d$, so the regularity argument
+of section 3g applies. The kernel decreases to zero. On the first
+piece $-H'(s)/s=2a+3gs+4fs^2$ decreases to $m(b-z)/d>0$ and
+on the second use $0<z<b$. Integrating the squares on each piece gives
+$V,\sigma^2,\tau^2$. We obtain $\eta>.99444$, expected excess
+$E_0<.00016166$ and $2h-V-E_0>.28706558$.
+
+Use $D(s)=h-H(s)$ and $L(s)=D(s)-\sigma^2R_0(s)$ in sections 3h and 3i.
+In the integrated slope test, (23) gives
+$(2q+qq'')(p')^2\ge 2r^2[D-L]$ at $r=|p'|/\sigma$. For convexity in $r$ we need $L\ge0$. Up to $d$ use
+$R_0(s)\le s^2/4$ and $a+gd+fd^2>\sigma^2/4$. Beyond $d$ use
+$R_0(s)\le 1/k^2$ and $D(s)\ge h-m>\sigma^2/k^2$.
+
+The second through fourth derivatives of $D$ on each piece are
+bounded in absolute value by $.26,1,2$ respectively. On the first
+piece bound the terms separately at $d$ and on the second use
+$mb^{n-1}(|b-nz|+z/e)$ as in section 3i. Also $|R_0''|\le2$ since
+$8\pm (x^2 A(x)/B(x))''$ have nonnegative coefficients after
+multiplication by $B(x)^3$. Thus $|L''|<.30$.
+
+Use the meshes and degree fourteen polynomial check of section 3i,
+with the second derivative rule on $3/4\le r<27/8$. Below $1/2$ take
+$J=r(a-\sigma^2/4)$ and no shift. At the remaining nodes use the
+tables in the certificate and the floor $.0032(r-t)$ for $J$, since
+$h<64\cdot .0032$. The constant cost is below $.09612055$ and the
+polynomial cost below $.01837734$. Subtraction proves the bound.
 
 ## 4. How to approximate the continuum without a guessed error exponent
 
