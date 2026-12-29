@@ -405,6 +405,9 @@ open OracleCount.Cart
 #print axioms WallStep.reach_long
 #print axioms WallStep.reach_denominator
 #print axioms WallStep.reach_exclude
+#print axioms WallStep.profile_pin
+#print axioms WallStep.profile_band
+#print axioms WallStep.profile_interpolate
 #print axioms Wedge.partial_credit
 #print axioms Wedge.compensate_switch
 #print axioms Wedge.envelope

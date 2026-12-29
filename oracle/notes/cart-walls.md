@@ -1514,3 +1514,54 @@ This is (48) at $u=4p$, using $Y(4p)=2z\sqrt{p(1-p)}$. Only the shorter arm can 
 In (29) the short contact need only control the old endpoint for a distance $3/16$ of the parent. So require $p\rho\le3/16$ when using that contact to transmit (48). The longer label at the opposite endpoint can be used throughout the mixture. Infeasibility there concerns the true history and is inherited by almost every component since the true search measure is their positive mixture. The chord in (46) and any transmission to the next generation are justified under the true history before using (29). These arguments never impose the artificial component as a conditioning variable on a grandchild.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the two old-endpoint inequalities, the noise denominator and the strict exclusion test in `WallStep.reach_short`, `WallStep.reach_long`, `WallStep.reach_denominator` and `WallStep.reach_exclude` given the respective coefficient, square and box bounds. The comparison of measures is on paper.
+
+## A ceiling for cheap pins
+
+**Paper.** A height band can be priced by changing the ceiling only at locations where the split can be cheap. A pair of ordinary bridge survival probabilities suffices. The test works for every incoming upper history, including a history with contacts. There is no entrance derivative to enclose and no integration over winning locations in the test itself. No human has read this and it has not had independent AI review.
+
+### One height step
+
+Use the notation of (14) with $T=M-A$ and center the time coordinate at two, so $x=u-2\in[-1,1]$ and $h=\sqrt{1-x^2/4}$. The event $T\le t$ has ceiling
+$$
+             C_A(t,x)=t h+A(h-h^2)
+$$
+on the duration-four bridge. Use a nonnegative score with a conditional lower mean $q$ at the signed pin, for instance $\min(1,z^2)$ with $z=T+A(1-h)$. At the beginning $a$ of a band $[a,b]$, suppose the capped mean is at least $v>0$. Take any continuous $D(x)\in[0,1]$ such that $v(1-D(x))\le q$ throughout the band, and $\epsilon>0$. Let $F_A(t)$ and $G_A(t)$ denote the **free** probabilities of staying below $C_A(t,x)$ and $C_A(t,x)-\epsilon h D(x)$ respectively. Then the mean under the actual restrictions through $b$ is at least
+$$
+       v\left(\frac{G_A(a)}{F_A(a)}\right)^{(b-a)/\epsilon}.       \tag{50}
+$$
+
+To prove this, let $P$ be the free density of $T$ weighted by $D(X)$ at the winning location $X$ in centered coordinates. We claim
+$$
+       P(t)/F_A(t)\le\epsilon^{-1}\log(F_A(a)/G_A(a))=:r
+                          \qquad(a<t<b)
+$$
+almost everywhere. First $F_A(t)/G_A(t)$ decreases in $t$. Extend $h$ linearly to zero at the bridge endpoints. This function is concave. Translating it by a positive multiple $c$ in the two ceiling tests multiplies the probabilities by the respective conditional means of
+$\exp(-c\int h'\,dY-c^2\int |h'|^2/2)$. Indeed apply the Gaussian translation formula with shift $-ch$ to the path. This functional decreases in the ordinates by integration by parts. Conditioning on the smaller ceiling thus gives the greater multiplier by association. One may approximate the shift by concave polygons.
+
+Next use the free probability $F_{A,\delta}$ for the ceiling decreased by $\delta hD$. For $0<\delta<\epsilon$ log concavity in $\delta$ gives
+$$
+  \frac{F_A(t)-F_{A,\delta}(t)}{\delta}
+       \le F_A(t)\frac{\log F_A(t)-\log F_{A,\delta}(t)}{\delta}
+       \le r F_A(t).
+$$
+Use finite Gaussian grids and a dense limit for log concavity. Integrate against any continuous nonnegative test function supported in $(a,b)$. On each path the perturbed maximum $T_\delta$ is that of the old contrast plus $\delta D$. It satisfies $0\le T_\delta-T\le\delta$ and $(T_\delta-T)/\delta\to D(X)$ by uniqueness of the old maximizer and compactness. Thus the integral on the left tends to the integral against $P$, by averaging the test function over $[T,T_\delta]$ with divisor $\delta$. This proves the claim without differentiating a boundary crossing probability at a prescribed time.
+
+Now use the actual capped mass $F$ and capped **score integral** $H$ under any incoming upper restrictions. By (12) the actual weighted density is at most $rF$. For $W(t)=v\exp(-r(t-a))$, the pin estimate gives $q-W\ge-W D$. Hence $H'-W F'\ge-WrF$ almost everywhere. The absolutely continuous function $H-W F$ is nondecreasing, proving (50). For an unbounded score one may first use its conditional lower mean if that mean is bounded, as in the application here.
+
+### A uniform step for a signal interval
+
+Let $l\le A\le s$ and use a common profile $D$ and price $v$. The same calculation holds uniformly with the ratio in (50) replaced by
+$$
+    \left(1-\frac{0.08(s-l)^2}{8}\right)
+    \min_{J\in\{l,s\}}\frac{G_J(a)}{F_J(a)},                      \tag{51}
+$$
+provided the factor is positive. Indeed $\log G_A$ is concave by the same Gaussian argument. In the other direction $\log F_A+A^2\|\psi'\|_2^2/2$ is convex, where $\psi=h-h^2$ on the search and is extended linearly to zero at the ends. Gaussian translation reduces this to log convexity of a Laplace integral by Hölder's inequality. On the search $|\psi'|\le|x|/4$, so $\|\psi'\|_2^2\le1/24+2(\sqrt{3/4}-3/4)^2<0.08$. Interpolation of the quadratic costs at most the indicated amount on the log scale. Use $e^{-y}\ge1-y$.
+
+For the truncated squared noise take
+$$
+  d(x)=\max(0,a+l(1-h),-b-s(1-h)),\qquad
+  D(x)=\max(0,1-d(x)^2/v).
+$$
+For $v\le1$, this works since $|z|\ge d(x)$ everywhere in the box. If $D=0$ throughout the search one may keep the same price. This test uses a whole band of possible pins, including both signs of their noise.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the pin inequality, the absolutely continuous comparison and the last affine interpolation step in `WallStep.profile_pin`, `WallStep.profile_band` and `WallStep.profile_interpolate`. The mass and derivative inequalities, the trial function's differential equation, and the convexity and concavity estimates are hypotheses. The Gaussian arguments are on paper.

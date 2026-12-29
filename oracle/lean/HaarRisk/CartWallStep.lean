@@ -1,5 +1,6 @@
 module
 public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.Tactic
 
 /-! A fixed signed winning site and ordinate, as in cart-walls.md.
@@ -1198,5 +1199,50 @@ theorem reach_exclude {p y a h l b : ℝ} (hp : 1/4 ≤ p) (hu : a ≤ b)
     (hl : l ≤ y) (he : h < l-b*(p-1/4)/2) :
     h+a*(p-1/4)/2 < y := by
   linarith [mul_le_mul_of_nonneg_right hu (sub_nonneg.mpr hp)]
+
+/-- A normalized upper loss at a pin works for any smaller
+nonnegative trial price. See cart-walls.md (50). -/
+theorem profile_pin {v w d q : ℝ} (hw : w ≤ v) (hd : d ≤ 1)
+    (hq : v*(1-d) ≤ q) :
+    -w*d ≤ q-w := by
+  linarith [mul_le_mul_of_nonneg_right hw (sub_nonneg.mpr hd)]
+
+/-- The continuous height step in (50). F and H are the capped mass
+and score integral. P is the integral of the normalized upper loss
+against the actual pin density at height x. The probability argument
+supplies the two derivative bounds almost everywhere. -/
+theorem profile_band {a b r : ℝ} {F H W P : ℝ → ℝ} (hab : a ≤ b)
+    (hf : AbsolutelyContinuousOnInterval F a b)
+    (hg : AbsolutelyContinuousOnInterval H a b)
+    (hw : AbsolutelyContinuousOnInterval W a b)
+    (ha : W a * F a ≤ H a)
+    (h : ∀ᵐ x, x ∈ Icc a b → 0 ≤ W x ∧ deriv W x = -r * W x ∧
+       P x ≤ r * F x ∧ -W x * P x ≤ deriv H x - W x * deriv F x) :
+    W b * F b ≤ H b := by
+  have hs := hg.sub (hw.mul hf)
+  have hn : 0 ≤ᵐ[volume.restrict (Icc a b)] deriv (H - W * F) := by
+    refine (ae_restrict_iff' measurableSet_Icc).mpr ?_
+    filter_upwards [h, hf.ae_differentiableAt, hg.ae_differentiableAt,
+      hw.ae_differentiableAt] with x hx hfx hgx hwx hi
+    have hi' : x ∈ uIcc a b := by rwa [uIcc_of_le hab]
+    obtain ⟨hp, hd, hr, hq⟩ := hx hi
+    have hu := (hgx hi').hasDerivAt.sub ((hwx hi').hasDerivAt.mul (hfx hi').hasDerivAt)
+    change 0 ≤ deriv (H - W * F) x
+    rw [hu.deriv, hd]
+    linarith [mul_le_mul_of_nonneg_left hr hp]
+  have hh := intervalIntegral.integral_nonneg_of_ae_restrict hab hn
+  rw [hs.integral_deriv_eq_sub] at hh
+  simp only [Pi.mul_apply, Pi.sub_apply] at hh
+  linarith
+
+/-- In (51), p and q bound log probabilities at the interpolated
+signal. c is the bound for the quadratic interpolation error. -/
+theorem profile_interpolate {p q a b f g t c d : ℝ}
+    (ht : 0 ≤ t) (hu : t ≤ 1)
+    (hp : p ≤ (1-t)*a+t*b+c) (hq : (1-t)*f+t*g ≤ q)
+    (ha : d ≤ f-a) (hb : d ≤ g-b) :
+    d-c ≤ q-p := by
+  linarith [mul_le_mul_of_nonneg_left ha (sub_nonneg.mpr hu),
+    mul_le_mul_of_nonneg_left hb ht]
 
 end OracleCount.Cart.WallStep
