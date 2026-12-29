@@ -6,6 +6,7 @@ public import HistogramAIC.LikelihoodPath
 public import HistogramAIC.LikelihoodExchange
 public import HistogramAIC.LikelihoodOptimism
 public import HistogramAIC.LikelihoodMean
+public import HistogramAIC.LikelihoodMove
 public import HistogramAIC.LikelihoodSearch
 public import HistogramAIC.LikelihoodOccupied
 public import HistogramAIC.LikelihoodPilot

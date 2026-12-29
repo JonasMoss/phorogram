@@ -2007,7 +2007,7 @@ asserted.
 
 #### A lower bound on perfect optimism
 
-The key point for relative error is $C_n(k)\gtrsim n^{1/3}$
+**Paper.** The key point for relative error is $C_n(k)\gtrsim n^{1/3}$
 uniformly on the indicated range, including below the critical
 count. Use the centred identity from the preceding proof. Every
 $k$-bin fit has
@@ -2022,27 +2022,43 @@ population heights. Its expected training gain relative to truth
 is $-nb/k^2+O(T h)$. We show an additional expected gain of at
 least a constant times $n^{1/3}$ by moving its internal cuts.
 
-Use Poisson scores $\ell(g)-n\int g+n$, so heights may be held
-fixed during the moves. At a cut $t$ write $l,r$ for the adjacent
-heights and $\gamma=\log(r/l)\asymp h$. Keep the cut or move it
-right by $\delta=\epsilon n^{-1/3}$, whichever scores better.
-These intervals are disjoint. The gain before taking the positive
-part is
+**Lean.** Use Poisson scores $\ell(g)-n\int g+n$, so heights may
+be held fixed during the moves. At each deterministic cut $t$
+let $J$ be the right height minus the left height and $\gamma\ge0$
+the corresponding difference in log heights. Keep the cut or move
+it a distance $u$ left or right. For $[t-u,t+u]\subset[0,1]$,
+$0<u\le1/4$, $nu\ge2$ and $nu^3\le2^{-21}$, let
 $$
- -\gamma(N-nP I)+n\delta\{r-l-\gamma P I/\delta\},
- \qquad I=(t,t+\delta],\quad N=N_I .
+ V_t=\max\{0,nuJ-\gamma N_{(t,t+u]},-nuJ+\gamma N_{(t-u,t]}\}.
 $$
-The logarithmic mean $(r-l)/\gamma$ differs from $f(t)$ by $O(h^2)$.
-Indeed the neighbouring widths differ by $O(h^2)$ by smoothness
-of the grid density, and the logarithmic and arithmetic means
-differ by $O((r-l)^2)$. Thus the deterministic term costs at most
-$C n\delta h(h^2+\delta)$. The centred term has expected positive
-part at least $c' h\sqrt{n\delta}$ by the binomial variance and
-fourth moment bound (apply Paley–Zygmund to the square and use
-centring). The ratio of the cost to this bound is
-$O(\epsilon^{3/2})+o(1)$. Fix $\epsilon$ sufficiently small.
-Summing over cuts gives the claimed order since $kh\asymp1$.
-No independence between decisions is needed.
+The [movement proof](../lean/HistogramAIC/LikelihoodMove.lean)
+gives
+$$
+ E\sum_t V_t\ \ge\ \frac{\sqrt{nu/2}}{1024}\sum_t\gamma_t .
+$$
+See <code>Mean.grid_gain</code> in the likelihood search namespace.
+This expectation needs no independence between decisions. Disjoint
+windows will be needed to realise the gains simultaneously.
+
+For either window of mass $p$, $1\le np$ and $p\le1/2$. Its
+centred count $Y$ has $EY^2\ge np/2$ and
+$EY^4\le144(1+np)^2$ by the
+[fourth moment bound](../lean/SharpCount/UpsLimitLoss.lean).
+With $s=\sqrt{np}$, split at $|Y|=64s$ to get
+$s^2Y^2\le64s^3|Y|+Y^4/4096$. Hence $E|Y|\ge s/256$
+and $E(\pm Y)_+\ge s/512$. Use the right move when
+$J\ge\gamma f(t)$ and the left move otherwise. Integrating the
+linear density gives mean gain at least $-\gamma nu^2/2$ before
+taking the positive part. The restriction on $nu^3$ ensures
+$1024nu^2\le\sqrt{np}$, which leaves the stated gain.
+
+**Paper.** Take $u=2^{-7}n^{-1/3}$ on the deterministic grid
+above. The windows are eventually disjoint since their separation
+is of order $1/k$ and $ku\to0$ uniformly. The log jumps telescope
+to the log ratio of the outermost heights, tending to $\log 3$.
+Thus the expected gain before snapping is at least a fixed positive
+multiple of $n^{1/3}$. This grid comparison is unrefereed.
+No human has read it.
 
 Snap each chosen cut to the observation immediately to its left.
 On the spacing event the shift is $O(L/n)$, preserving the assigned
@@ -2108,8 +2124,19 @@ Since $k+H^2=o(n^{1/3})$ uniformly, <code>Mean.equivalence</code>
 gives $E\widehat C_k/C_n(k)\to1$ uniformly on the window. This
 route avoids a scan bound on $D_k$. Build with
 <code>lake build HistogramAIC.LikelihoodMean</code>.
-To remove the hypothesis, formalise the bias benchmark and the
-training gain from moving and snapping the grid cuts.
+The [movement proof](../lean/HistogramAIC/LikelihoodMove.lean)
+<code>Mean.moving_of_grid</code> reduces the hypothesis to
+<code>Mean.GridComparison</code>. It suffices to exhibit the bias
+benchmark above and grid windows as in <code>Mean.grid_gain</code>
+with $\sum_t\gamma_t\ge\alpha>0$ and $\sqrt{nu/2}\ge\eta n^{1/3}$,
+and prove
+$$
+ G_n(k)\ge E\sum_t V_t-b_{n,k}-\alpha\eta n^{1/3}/2048 .
+$$
+The remaining Lean work is the population bias comparison with
+the deterministic grid and the construction of valid snapped cuts
+with sufficiently small expected score loss. Build the reduction
+with <code>lake build HistogramAIC.LikelihoodMove</code>.
 
 **Paper.** The following stronger event bounds also control the
 realised error. This argument is unrefereed. No human has read it.
