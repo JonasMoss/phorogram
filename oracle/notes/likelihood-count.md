@@ -4003,8 +4003,32 @@ mesh step below $400000V^3x$ or higher.
 discards prices above that ceiling and preserves the bracket for
 every target in the count window, with the same spacing, winner
 bound and exceptional event. Every remaining price satisfies the
-bisection condition. Transfer to the split fitted path remains open.
+bisection condition.
 Build with <code>lake build HistogramAIC.LikelihoodMergePrice</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.Retain.local_best</code>](../lean/HistogramAIC/LikelihoodRetained.lean)
+transfers optimality from the valid global fit to three consecutive
+bins of a split path whenever all three occur in the fit. Their
+shared endpoints force them to be consecutive there too. A replacement
+with the same outer endpoints and bin count is tested in the original
+fit, so the trivial cap of $n$ suffices.
+
+**Lean, conditional.** [<code>Short.Retain.paired_damage</code>](../lean/HistogramAIC/LikelihoodRetained.lean)
+uses the same good grid and scan hypotheses as <code>paired_scan</code>.
+With $m$ joins the split paths have $k+1-m$ bins in total and retain
+at least $k+1-5m$ original bins. Each of the at most $4m$ new bins
+belongs to at most three overlapping triples. Thus at most $12m$
+within-block triples lose the guarantee above.
+[<code>Short.Retain.priced_damage</code>](../lean/HistogramAIC/LikelihoodRetained.lean)
+keeps this bound on the same paths under the bracket and budget
+hypotheses of <code>paired_price</code>.
+[<code>Short.Flanks.retained</code>](../lean/HistogramAIC/LikelihoodRetained.lean)
+activates the short motion on retained triples under the schedule,
+regularity, scan and exception tests for an isolated high tiny bin
+with long neighbours. Counting failures of these structural conditions
+remains open.
+Build with <code>lake build HistogramAIC.LikelihoodRetained</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)

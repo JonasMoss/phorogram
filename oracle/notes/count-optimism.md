@@ -3257,7 +3257,12 @@ minimax claim over all of $\ell^2$.
   on $W\ge600$ and $8\cdot10^6p\le W^3x$ under the schedule).
   [<code>Short.MergePrice.bracket_event</code>](../lean/HistogramAIC/LikelihoodMergePrice.lean)
   gives a common bracket within the bisection range (**Lean**).
-  Next handle the split fitted path.
+  [<code>Short.Retain.priced_damage</code>](../lean/HistogramAIC/LikelihoodRetained.lean)
+  bounds disrupted triples by twelve per join in total and
+  [<code>Short.Flanks.retained</code>](../lean/HistogramAIC/LikelihoodRetained.lean)
+  transfers activation to retained triples (**Lean, conditional** on
+  the pricing, scan and isolated high tiny bin hypotheses).
+  Next bound the number of short bins failing these conditions.
   Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
