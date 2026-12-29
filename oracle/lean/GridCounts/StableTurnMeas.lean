@@ -18,7 +18,7 @@ namespace OracleCount.GridCone
 
 variable {S : Set ℝ} {l r p s R σ γ c : ℝ} {W W' : ℝ → ℝ}
 
-private theorem turnNear_shift {x : ℕ → ℝ} {j : ℕ}
+theorem turnNear_shift {x : ℕ → ℝ} {j : ℕ}
     (he : ∀ a ∈ S ∩ Icc l r, W' a = W a + c) (h : turnNear S l r γ W x j) :
     turnNear S l r γ W' x j := by
   have hh (a) (ha : a ∈ S ∩ Icc l r) (b) (hb : b ∈ S ∩ Icc l r) (_ : a < b) :
@@ -52,7 +52,7 @@ theorem disputedTurn_congr (he : ∀ a ∈ S ∩ Icc l r, W' a = W a + c) :
 
 variable {Ω : Type*} [MeasurableSpace Ω] {Y : Ω → ℝ → ℝ}
 
-private theorem measurableSet_near_pred (hs : (S ∩ Icc l r).Finite)
+theorem measurableSet_near_pred (hs : (S ∩ Icc l r).Finite)
     (hw : ∀ a ∈ S ∩ Icc l r, Measurable (fun ω => Y ω a))
     (P : (ℕ → ℝ) → ℕ → Prop) (γ : ℝ) :
     MeasurableSet {ω | ∃ x j, turnNear S l r γ (Y ω) x j ∧ P x j} := by
