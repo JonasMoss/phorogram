@@ -46,7 +46,7 @@ theorem sample_count_interval {f : ℝ → ℝ} [IsProbabilityMeasure (densLaw f
     unfold r
     rw [Nat.cast_add,Nat.cast_one,add_comm]
     exact add_le_add_right (Nat.floor_le (mul_nonneg ht.le (sub_nonneg.mpr hlu))) _
-  have htile := visit_tiling (n := n) (a := a) (D := D) (β₀ := β₀)
+  have htile := visit_tiling (T := T n) (n := n) (a := a) (D := D) (β₀ := β₀)
     (P := densLaw f) ht hg hs hQ (Nat.succ_pos _) hw
   apply And.imp_right _ (htile ?_)
   · intro he

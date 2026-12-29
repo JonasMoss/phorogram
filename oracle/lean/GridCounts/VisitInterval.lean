@@ -8,8 +8,9 @@ import Mathlib.Tactic
 
 /-! # Counts on intervals of arbitrary length
 
-For oracle/notes/ratio-one-general.md, §3, Lemma 2(i).
-Cover the interval by closed cells of natural length at most one.
+For oracle/notes/ratio-one-general.md, §3, Lemma 2(i) and (ii).
+Cover the interval by closed cells of physical width at most 1/τ.
+This permits longer cells in flat regions without changing the fit.
 Only the cells need to have probability at most one half.
 -/
 
@@ -25,19 +26,19 @@ theorem BoundedSlope.restrict {q : ℝ → ℝ} {L U D l u : ℝ}
   ⟨h.nonneg,h.cont.mono (Icc_subset_Icc hl hu),h.diff.mono (Ioo_subset_Ioo hl hu),
     fun _ ht => h.bound _ (Ioo_subset_Ioo hl hu ht)⟩
 
-variable {n r : ℕ} {T G a L U D E β₀ Q : ℝ} {f : ℝ → ℝ}
+variable {n r : ℕ} {τ T G a L U D E β₀ Q : ℝ} {f : ℝ → ℝ}
 
 private theorem tile_bound {P : Measure ℝ} [IsProbabilityMeasure P]
-    (ht : 0 < T) (hg : 0 < G) (hf : BoundedSlope L U E f) (hQ : 1 ≤ Q)
-    (h : ∀ {l : ℝ} {N : ℕ}, 1 ≤ N → L ≤ l → l+N/G ≤ U → T*((l+N/G)-l) ≤ 1 →
+    (ht : 0 < τ) (hg : 0 < G) (hf : BoundedSlope L U E f) (hQ : 1 ≤ Q)
+    (h : ∀ {l : ℝ} {N : ℕ}, 1 ≤ N → L ≤ l → l+N/G ≤ U → τ*((l+N/G)-l) ≤ 1 →
       BoundedSlope l (l+N/G) E f →
       Integrable (fun z => (visitMax n T G l l (l+N/G) D β₀ z)^2) (iidLaw P n) ∧
       (∫ z, (visitMax n T G l l (l+N/G) D β₀ z)^2 ∂iidLaw P n) ≤ Q^2) (a : ℝ) (i : Fin r) :
     ∃ V : (Fin n → ℝ) → ℝ, (∀ z, 0 ≤ V z) ∧ Integrable (fun z => V z ^ 2) (iidLaw P n) ∧
       (∫ z, V z ^ 2 ∂iidLaw P n) ≤ Q^2 ∧ ∀ z x j, VisitFit z T G a L U D β₀ x j →
-        ((x '' Iic j ∩ windowCell T L U i).ncard : ℝ) ≤ V z := by
+        ((x '' Iic j ∩ windowCell τ L U i).ncard : ℝ) ≤ V z := by
   have hsub {z : Fin n → ℝ} {x j} (hx : VisitFit z T G a L U D β₀ x j) :
-      x '' Iic j ∩ windowCell T L U i ⊆ latticeSites a (1/G) ∩ windowCell T L U i := by
+      x '' Iic j ∩ windowCell τ L U i ⊆ latticeSites a (1/G) ∩ windowCell τ L U i := by
     obtain ⟨q,β,_,_,hp⟩ := hx
     refine inter_subset_inter ?_ Subset.rfl
     rintro _ ⟨k,hk,rfl⟩
@@ -58,9 +59,9 @@ private theorem tile_bound {P : Measure ℝ} [IsProbabilityMeasure P]
     (((finite_Iic j).image x).inter_of_left _))) (hv.le_visitMax hg)
   exact fun y hy => ⟨hy.1,hspan (hsub hx hy)⟩
 
-theorem visit_tiling {P : Measure ℝ} [IsProbabilityMeasure P] (ht : 0 < T) (hg : 0 < G)
-    (hf : BoundedSlope L U E f) (hQ : 1 ≤ Q) (hr : 0 < r) (hw : T*(U-L) ≤ r)
-    (h : ∀ {l : ℝ} {N : ℕ}, 1 ≤ N → L ≤ l → l+N/G ≤ U → T*((l+N/G)-l) ≤ 1 →
+theorem visit_tiling {P : Measure ℝ} [IsProbabilityMeasure P] (ht : 0 < τ) (hg : 0 < G)
+    (hf : BoundedSlope L U E f) (hQ : 1 ≤ Q) (hr : 0 < r) (hw : τ*(U-L) ≤ r)
+    (h : ∀ {l : ℝ} {N : ℕ}, 1 ≤ N → L ≤ l → l+N/G ≤ U → τ*((l+N/G)-l) ≤ 1 →
       BoundedSlope l (l+N/G) E f →
       Integrable (fun z => (visitMax n T G l l (l+N/G) D β₀ z)^2) (iidLaw P n) ∧
       (∫ z, (visitMax n T G l l (l+N/G) D β₀ z)^2 ∂iidLaw P n) ≤ Q^2) :
