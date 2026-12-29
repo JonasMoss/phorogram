@@ -255,7 +255,7 @@ def check_packing():
     assert transfer(a[::-1], pack(b), len(a)-1, 7) == expected
 
 
-def outer(R, shift, band):
+def outer(R, shift, band, unit=False):
     """Subtract m, the lower endpoint of the minimum cell on [1,R].
     On [R,3] stay above -shift, optionally dipping below 5-shift.
     """
@@ -285,19 +285,23 @@ def outer(R, shift, band):
         # If either endpoint is in the band, survival above zero suffices.
         part = sum(step(i, j, R-100, 0)*tail[j] for j in range(width if i < 5 else 5))
         one[i] += part//D
+    if unit:
+        return one
     return transfer(one, free(50, range(width), range(-650, 350)), width-1, 1000)
 
 
-def score_mass(row):
+def score_mass(row, unit=False):
     j, h, G, L, _, R, C = row
     heights = range(5*(G//5+1), 351, 5)
     xs, ys = range(-250, 350), range(-300, 400)
     assert ys.start-heights[-1] >= -650 and ys.stop-heights.start <= 350
-    mid = free(50-h, xs, ys)
+    if unit:
+        ys = range(0, 750)
+    mid = free((100 if unit else 50)-h, xs, ys)
 
     @lru_cache(None)
     def far(shift, band):
-        return outer(R, shift, band)
+        return outer(R, shift, band, unit)
 
     @lru_cache(160)
     def early(m, z, event):
@@ -322,7 +326,7 @@ def score_mass(row):
         return transfer([weight(x) for x in xs], mid, len(xs)-1, len(ys))
 
     def sides(z, event):
-        # Group by the cell at 1/2. Separate attaining the minimum band
+        # Group by the cell at time 1/2 or 1. Separate attaining the minimum band
         # on [1,3] from staying above it. For z=0 only survival matters.
         hit, above = [0]*len(ys), [0]*len(ys)
         for m in heights:
@@ -332,8 +336,12 @@ def score_mass(row):
 
             def add(target, shift, band=False):
                 f = far(shift, band)
-                for i, y in enumerate(ys):
-                    target[i] += s[i]*f[y-m+650]
+                if unit:
+                    for i, p in enumerate(f):
+                        target[m+i] += s[m+i]*p
+                else:
+                    for i, y in enumerate(ys):
+                        target[i] += s[i]*f[y-m+650]
 
             # If m=L-z this half already reached the band before R.
             shift = m-L+z
@@ -345,7 +353,7 @@ def score_mass(row):
         return hit, above
 
     def match(left, right):
-        # The two heights at 1/2 must differ by less than sqrt(v).
+        # The two heights at the grouping time must differ by less than sqrt(v).
         gap = isqrt(2500*j)
         prefix = [0]
         for p in right:
@@ -437,6 +445,12 @@ if __name__ == '__main__':
         fixed, combined = score_mass(row)
         assert fixed >= Q(base, 10**9) and combined >= Q(total, 10**9)
         print('Level, cut at zero, full interval in billionths:',
+              row[0], fixed*10**9//1, combined*10**9//1)
+    unit_bounds = [(367267, 749035), (67943, 121200), (4671, 6094)]
+    for row, (base, total) in zip(ROWS, unit_bounds):
+        fixed, combined = score_mass(row, unit=True)
+        assert fixed >= Q(base, 10**9) and combined >= Q(total, 10**9)
+        print('At one, level, cut at zero, full interval in billionths:',
               row[0], fixed*10**9//1, combined*10**9//1)
     assert 188597301+sum(t for _, t in bounds) == 189340901
 

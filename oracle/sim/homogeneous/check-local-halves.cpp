@@ -1,5 +1,5 @@
 // Lower sums for "Two increments at a common cut" in knot-noise.md.
-// With no arguments, run the central levels and the integrated pair bound.
+// With no arguments, run all bounds. Use "dual" for the three Lagrange bounds.
 // Select one calculation with "central" or "pair", optionally followed by
 // first and last row numbers (inclusive).
 // Build with assertions. Requires __int128.
@@ -347,6 +347,124 @@ Z prob(int x,bool pair) {
     }
     return Z(2*total/S);
 }
+// Lagrange bound, time in 1/64, heights in 1/grid, lambda in 1/1000.
+constexpr int ds = 4, divs = clock_rate / ds, used = divs - 3;
+static_assert(used == 13);
+struct Dual {
+    int k, H, f[used][3 * clock_rate]{}, end[used], late[2 * clock_rate]{};
+    Dual(int j, Z L) {
+        // v=j/4, A=6859/12000.
+        assert(L >= 662 && L <= 5000 && 1 <= j && j <= 3);
+        constexpr Z rate = clock_rate, R = rate * rate;
+        constexpr Z D = divs;
+        auto horizon = [=](int b) {
+            return int(min(Z(2 * rate), root(up(Big(R) * (6859 * b + 3000 * j * D), 6859 * b))));
+        };
+        H = horizon(D);
+        k = up(Big(grid) * (L * L * j + 1000000), 4000 * L);
+        for (int t = clock_rate; t < H; t++) {
+            Z m = t / 2 * 2;
+            late[t] = -int(Big(grid) * (6859 * L * L - 3000000000LL) * (m * m - R) /
+                           (Big(12000000) * L * R));
+        }
+        for (int i = 0; i < used; i++) {
+            Z b = D - i - 1;
+            end[i] = horizon(b) + (i + 1) * ds;
+            for (int t = clock_rate + i * ds; t < end[i]; t++) {
+                Z m = max(rate, Z(t / 2 * 2) - (i + 1) * ds);
+                Z M = max(L, up(662 * D, b));
+                // (mu-lambda)v + m^2/(4 mu w) - mu w A(m^2-1)
+                auto value = [=](Z u) {
+                    Big den = Big(12000000) * u * b * D * R;
+                    Big num = Big(u - L) * j * 3000 * u * b * D * R +
+                              Big(3000000000LL) * m * m * D * D -
+                              Big(u) * u * b * b * 6859 * (m * m - R);
+                    return max(bottom, int(num >= 0 ? up(grid * num, den) : num * grid / den));
+                };
+                f[i][t] = value(M);
+                for (int w = 11; w <= 120; w++)
+                    f[i][t] = min(f[i][t], value(M * w / 10));
+            }
+        }
+    }
+};
+
+Vec survival(const Dual &l, Kernels &bank) {
+    vector<Vec> vec(1 << used);
+    // Between two marked starts require the late barrier and the
+    // maximum of all far barriers through the last mark (even unmarked
+    // earlier panels). Thus only the two indices determine the spans.
+    map<pair<int, int>, vector<pair<int, int>>> memo;
+    auto apply = [&](Vec &p, int first, int stop) {
+        auto [it, fresh] = memo.try_emplace({first, stop});
+        auto &spans = it->second;
+        if (fresh) {
+            int st = clock_rate + max(0, first) * ds;
+            int end = stop < used ? clock_rate + stop * ds : 3 * clock_rate;
+            for (int t = st; t < end; t++) {
+                int z = t < l.H ? max(bottom, l.late[t]) : bottom - 1;
+                for (int i = 0; i <= first; i++)
+                    if (t < l.end[i])
+                        z = max(z, l.f[i][t]);
+                if (t == st || spans.back().first != z)
+                    spans.push_back({z, 1});
+                else
+                    spans.back().second++;
+            }
+            if (stop == used && !spans.empty() && spans.back().first < bottom)
+                spans.pop_back();
+        }
+        for (auto i = spans.rbegin(); i != spans.rend(); ++i) {
+            auto [z, t] = *i;
+            p = bank.apply(p, t, z < bottom ? Free : Stay, z);
+        }
+    };
+    // Strip the first mark. Store a suffix probability, indexed by
+    // height at the start of that far panel, for each remaining mask.
+    vec[0].fill(S);
+    for (int mask = 1; mask < 1 << used; mask++) {
+        int other = mask & (mask - 1);
+        vec[mask] = vec[other];
+        apply(vec[mask], __builtin_ctz(mask), other ? __builtin_ctz(other) : used);
+    }
+    for (int mask = 0; mask < 1 << used; mask++) {
+        apply(vec[mask], -1, mask ? __builtin_ctz(mask) : used);
+        vec[mask] = bank.apply(vec[mask], clock_rate - used * ds, Stay, 0);
+    }
+    // Near panels are disjointly marked by actual barrier crossings.
+    for (int i = used - 1; i >= 0; i--)
+        for (int mask = 0; mask < 1 << i; mask++) {
+            vec[mask] = bank.apply(vec[mask], ds, Stay, 0, i == 0);
+            add(vec[mask], bank.apply(vec[mask + (1 << i)], ds, Cross, 0, i == 0));
+        }
+    return vec[0];
+}
+Z dual(int j, int L, Kernels &bank) {
+    Dual l(j, L);
+    auto v = survival(l, bank);
+    Z result = 0;
+    // Larger initial height means a lower threshold. Take the best
+    // bound already proved and convolve the two lower survival laws.
+    for (int i = 1; i < count_h; i++)
+        v[i] = max(v[i], v[i - 1]);
+    auto at = [&](int h) -> Z { return h >= -bottom ? 0 : v[min(count_h - 1, -h - bottom)]; };
+    for (int h = 1 - top; h < -bottom; h++)
+        result += (at(h) - at(h + 1)) * at(l.k - h);
+    assert(result >= 0 && result <= S * S / 2);
+    return 2 * result / S;
+}
+
+void check_dual() {
+    constexpr int multiplier[] = {1640, 1147, 1000};
+    constexpr Z lower[] = {121002789, 54039908, 25178362};
+    Kernels bank;
+    for (int j = 1; j <= 3; ++j) {
+        Z prob = dual(j, multiplier[j - 1], bank);
+        assert(prob >= lower[j - 1]);
+        cout << "dual " << j << " in billionths " << prob << endl;
+    }
+}
+
 // Right endpoints in units of 1/80 for the integrated pair bound.
 int endpoint(int i) {
     if(i<=40) return i;
@@ -375,11 +493,16 @@ void check(bool pair,int first,int last) {
 
 int main(int argc,char **argv) {
     if(argc==1) {
+        check_dual();
         check(false,1,18);
         check(true,1,74);
         return 0;
     }
     string mode=argv[1];
+    if(argc==2 && mode=="dual") {
+        check_dual();
+        return 0;
+    }
     bool pair=mode=="pair";
     int rows=pair ? 74 : 18, first=1, last=rows;
     auto parse=[](const string& text,int& value) {
@@ -390,7 +513,7 @@ int main(int argc,char **argv) {
     if((!pair && mode!="central") || (argc!=2 && argc!=4) ||
        (argc==4 && (!parse(argv[2],first) || !parse(argv[3],last))) ||
        first<1 || first>last || last>rows) {
-        cerr<<"usage: check-local-halves [central|pair [FIRST LAST]]\n";
+        cerr<<"usage: check-local-halves [dual|central|pair [FIRST LAST]]\n";
         return 2;
     }
     check(pair,first,last);

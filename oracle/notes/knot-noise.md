@@ -2785,6 +2785,25 @@ against chord scores and losses, and test modular arithmetic
 and rejection. Neither replay nor these checks supply an
 independent sample.
 
+**Result (Simulation).** The fixed run credited 92707 levels
+over 12288 paths, for a sample mean of $7.544515$ rounded to six
+places. The lower confidence endpoint for the continuous $E N$ is
+$7.130661$ at one-sided error $10^{-12}$ under the assumptions
+above. Via the [level inequality](#how-much-do-crossings-contribute)
+this gives a lower confidence endpoint of $0.76995$ for
+$R(1.9,0)$. It falls short of $r_*$. The deterministic integral
+remains open.
+
+| Cells per unit | 8 | 16 | 32 | 64 | 128 | 256 | 512 | 1024 | 2048 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Cumulative credit | 4494 | 18152 | 37934 | 56330 | 69912 | 79724 | 85847 | 89922 | 92707 |
+
+The totals include 95 dropped rows with zero credit and 59 more
+rows ending below 32 before the last resolution, carrying forward
+their previous credit. The last doubling added $2785/12288$
+levels per path. This is a gain in a lower bound on the same paths.
+It does not estimate the remaining error by itself.
+
 #### Using both extrema and the unrounded loss
 
 **Simulation.** A separate one-sided test targets both $E N$ and
@@ -2797,7 +2816,8 @@ same independent uniform seed word assumption as the first.
 There has been no independent AI review. No human has read this.
 
 **Fixed protocol.** Use the same [driver](../sim/homogeneous/local-continuous.py)
-with `--joint`. Set $n=16384$, $D=36n$, $M=10240$, and take a
+with `--joint`. The protocol is in `1ab60f5a` and the [second seed](../sim/homogeneous/local-joint-seed.bin)
+in `cbcf25a8`. Set $n=16384$, $D=36n$, $M=10240$, and take a
 fresh seed of $D+4(M-1)$ words by the same rejection rule and
 the same walk. No pooling, seed selection or early stopping of
 the sample. On each row, take the largest credit at any completed
@@ -4276,9 +4296,9 @@ $V(C)=2d(C-b)$. For the [local tests](#testing-every-triple) and
 the [32 levels](#how-much-do-crossings-contribute),
 $$
  \begin{aligned}
- E U&>0.324147,& E N&>0.1893446,\\
- \Pr\{V(Q_2)>1/4\}&>0.091646,&
- \Pr\{V(Q_2)>1/2\}&>0.044840,\\
+ E U&>0.324147,& E N&>0.2291408,\\
+ \Pr\{V(Q_2)>1/4\}&>0.1217518,&
+ \Pr\{V(Q_2)>1/2\}&>0.0541611,\\
  \Pr\{U>r_*\}&>0.0008994.
  \end{aligned}
 $$
@@ -4498,6 +4518,119 @@ $$
 $$
 The eighth level exceeds $r_*$ in loss units. Including levels
 9 through 18 gives a sum of at least $0.188597301$.
+
+#### Charging the neighbour on each side
+
+**Lemma (Computer-assisted).** For the same central test, the first
+three probabilities for $U$ have lower bounds in billionths
+$$
+ 121002789,\qquad 54039908,\qquad 25178362.
+$$
+This uses two independent **one-sided** random variables, each
+including a charge for the loss in the neighbouring bin. Neither
+the proof nor this part of the checker has had independent AI
+review. No human has read this.
+
+Fix $v=j/4$, $j=1,2,3$, and take the respective multipliers
+$\gamma=1.640,1.147,1.000$. Write $c=\gamma A-1/(4\gamma)>0$,
+$k=\gamma v+1/(4\gamma)$. For the half path $X$ and $0\le s\le1$
+put
+$$
+ L_X(s,a)=(1-s)\left[A(a^2-1)+
+            \frac{(X(s+a)-X(s))^2}{a^2}\right] .
+$$
+Let $M_X$ be the infimum of the following two sets of values.
+On the first range the neighbouring bin must be affordable.
+
+* $X(s)+\gamma L_X(s,a)$ for $0\le s\le1$, $1\le a\le2$ and
+  $L_X(s,a)\le v$.
+* $X(s)+c(s^2-1)$ for $1\le s\le H(v)$.
+
+Define $M_Y$ in the same way. A list with $V\le v$ requires
+$$
+ M_X+M_Y\le k . \tag{LB}
+$$
+Indeed take the bin $[-s,t]$ through zero, $p=s+t$ and
+$z=X(s)+Y(t)$. For $s\le1$ the preceding bin contributes exactly
+$L_X$ since it covers $[-1,-s]$, and likewise for $t\le1$.
+Take zero as the neighbour's contribution on a side longer than
+one. The central overlap is at least one. Completing the square,
+$$
+ z+\gamma(L_X+L_Y)
+ \le \gamma[v-A(p^2-1)]+p^2/(4\gamma)=k-c(p^2-1).
+$$
+At most one of $s,t$ exceeds one and neither exceeds $p\le H(v)$.
+This pays for the second range above. In either orientation
+$M_X\le X(1)$, so violations of (LB) for opposite signs are
+disjoint by the sign of $X(1)+Y(1)$.
+
+**A lower survival function.** Shift $X$ down by a threshold $h$.
+All heights in this paragraph are relative to that threshold.
+To force $M_X>h$, require positivity on $[13/16,1]$ and a lower
+barrier $-c(r^2-1)$ on $[1,H(v)]$. For each of the first 13
+panels $[u,q]=[i/16,(i+1)/16]$ mark the panel if the shifted
+path dips below zero. If marked, require a lower barrier at
+$r\in[1+u,q+H(v/w)]$ with $w=1-q$. For any
+$m\le\max(1,r-q)$, $m\ge1$, and any $\mu\ge\gamma$ with
+$4A(\mu w)^2\ge1$, use
+$$
+ (\mu-\gamma)v+\frac{m^2}{4\mu w}-\mu w A(m^2-1). \tag{FB}
+$$
+To see this, write $r=s+a$, $D=X(r)-X(s)$. For $L_X\le v$,
+$$
+ D-\gamma L_X\le (\mu-\gamma)v+D-\mu w[A(a^2-1)+D^2/a^2]
+ \le (\mu-\gamma)v+a^2/(4\mu w)-\mu wA(a^2-1).
+$$
+The last expression decreases with $a^2$, and $a\ge m$. Thus
+staying above (FB) forces $X(s)+\gamma L_X>h$. The horizon
+uses $wA(a^2-1)\le v$. Use closed intervals for the step
+barriers. Equality of a minimum with a fixed barrier on any of
+the finitely many nondegenerate intervals has probability zero,
+also on the initial panel. The finite strict margins suffice for
+the infimum.
+
+The [checker](../sim/homogeneous/check-local-halves.cpp) in mode
+`dual` rounds horizons up to $1/64$, uses $r$ rounded down to
+$1/32$ for the late barrier and $m=\max(1,\lfloor32r\rfloor/32-q)$.
+Minimise (FB) over
+$$
+ \mu=\lfloor i\max(1000\gamma,\lceil662/w\rceil)/10\rfloor/1000,
+ \qquad i=10,\ldots,120 .
+$$
+Round all barriers up to $1/48$, raising any below $-2$ to $-2$.
+Starting at each marked far interval, also require every earlier
+panel's far barrier still in range, even if that panel was unmarked.
+This extra restriction lets the calculation share suffixes.
+Between successive marked starts the required maximum depends
+only on the last marked index and the time. For each mask of
+marks, remove its first mark and extend the shorter mask's
+already computed suffix back to that first start. Extend back to
+time one with just the late test before the first mark. Impose
+positivity back to $13/16$, then work backwards through the near
+panels. Add the dip transition for a marked panel to the survival
+transition for the same pattern with that mark cleared. These
+events are disjoint. Use the [same transition bounds](#two-increments-at-a-common-cut)
+with shifted observation heights in $[-2,6)$.
+
+The vector at zero supplies lower bounds on $\Pr(M_X>h)$ at
+starting heights $-h$. Take the running maximum with increasing
+starting height. Extend the bounds by zero above the highest
+threshold and by a constant below the lowest. The resulting
+nonincreasing table $p_i$ at $h=i/48$ puts mass $p_i-p_{i+1}$ at
+$i/48$ and the remainder at $-\infty$. This variable can be
+coupled strictly below $M_X$ at its finite atoms by the survival
+bounds. For example assign the atoms from highest to lowest to
+disjoint parts of $\{M_X>i/48\}$, splitting ties with auxiliary
+randomness. Do this independently on both sides. With
+$K=\lceil48k\rceil$, both orientations therefore give a lower
+bound
+$$
+ 2\sum_i(p_i-p_{i+1})p_{K-i}.
+$$
+This uses the survival bounds only, without treating a difference
+of lower bounds as a lower bound for the true band probability.
+
+#### Other disjoint paths and the combined sum
 
 **Paths falling on both sides.** At the first level there is
 a disjoint contribution of at least $3194$ billionths, already
@@ -4731,7 +4864,7 @@ carry reaches another coefficient.
 Add only the last column to the corresponding central lower sums.
 At level one include also the falling paths. These have both
 $B_\pm(1)<0$, whereas the table requires both $B_\pm(1)>G$.
-The first-level lower bounds in billionths are therefore
+For this half-unit calculation the first-level lower bounds in billionths are
 $91009062+3194=91012256$ for $U$ and
 $91012256+634284=91646540$ for $Q_2$.
 In fact this sum already works with $D_{\rm cut}$ in the
@@ -4756,7 +4889,7 @@ since the tube has $W(\pm r)>-1.50$ throughout $[1.21,1.50]$
 while the shifted event has $W(t)\le0$ and $W(u)=W(t)-1.50$
 in the chosen orientation.
 
-For the total at $H_2$ use the two disjoint additions in the
+For the half-unit total at $H_2$ use the two disjoint additions in the
 [dip calculation](#a-first-level-crossing-from-a-dip-between-possible-cuts).
 For the unshifted addition the difference at half a unit excludes
 both signs of the central test. On the side of the dip the height at
@@ -4771,6 +4904,39 @@ $$
 $$
 Only the disjoint subset of the reversals is added here.
 Different levels may count the same path.
+
+**Combining with (LB).** To use the [neighbour charges](#charging-the-neighbour-on-each-side)
+at levels one through three, group the score events by the cell
+at **one** instead of one half. Change the separating condition
+to $|B_+(1)-B_-(1)|<\sqrt v$. This excludes both signs of (LB)
+failure since $k\ge\sqrt v$. The separating condition was unused
+in the score calculation. For these rows omit the observation
+at $.5$, use a free step from $h$ to one, and match the two
+untranslated cells at one by the same maximum separation rule.
+The [group checker](../sim/homogeneous/check-local-groups.py)
+keeps heights in $[0,7.50)$ at one and gives the following
+billionths.
+
+| Level | With cut fixed at zero | With cut in the interval |
+|---:|---:|---:|
+| 1 | 367267 | 749035 |
+| 2 | 67943 | 121200 |
+| 3 | 4671 | 6094 |
+
+Replace the **whole** of each of the first three rows by the
+corresponding (LB) probability and the last column here. Keep
+the original central rows from level four onwards, including the
+41 billionths from the fourth score event. The score-free sum
+for $U$ is at least $0.228264476$. Including the score events
+gives $E N(D_{\rm cut})\ge0.229140846$ by the same choice of
+marked triple. Hence by [the first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
+$$
+ E N(Q_{23})\ge E N(H_2)>0.229140873 .
+$$
+Here the reversal is disjoint from the entire first-level
+contribution for $D_{\rm cut}$ since $V(H_1)<0.24$. The 500
+and 8 billionths from the calculation at half a unit are not
+added to this sum.
 
 **A crossing on the same path.** In the first row take $z=0$,
 impose the fixed early upper bound $L-G$ and insert time $1.5$.
@@ -6720,7 +6886,9 @@ path. By (W) this would imply $R(1.9,0)>r_*$. The
 Run the [verifier](../verify_gap.py) from the repository root in a Git
 checkout. Use Python 3.10 or newer, Node.js with BigInt and GNU C++17
 with `__int128`, UBSan and OpenMP. The full regression uses x86-64
-compiler flags. No third-party Python or Node packages are needed.
+compiler flags. No third-party Python or Node packages are needed for these two
+verification modes. The separate [statistical tests](#a-statistical-test-for-continuous-cuts)
+use `uv` and the pinned version of Python-FLINT in their driver.
 
 ```sh
 python3 oracle/verify_gap.py quick
@@ -6729,7 +6897,7 @@ python3 oracle/verify_gap.py full
 
 * **Quick** is the default. It checks the entries, builds all three
   local binaries, runs the score and geometry checks and the first
-  central row, and reproduces the 8-step lattice batch. It also replays
+  central row and the three neighbour charges, and reproduces the 8-step lattice batch. It also replays
   the [global test](global-risk.md#rechecking) and checks that invalid
   inputs, insufficient evidence and disabled assertions cause failures.
 * **Full** includes all 18 central and 74 pair rows, the remaining local
@@ -6749,7 +6917,7 @@ checks serially. The default is four workers.
 
 To isolate a single inequality, use the linked checker. For example,
 compile the [half-path sums](../sim/homogeneous/check-local-halves.cpp)
-with `g++ -std=c++17 -O3 -march=native` and pass `central 1 1`.
+with `g++ -std=c++17 -O3 -march=native` and pass `central 1 1` or `dual`.
 The two row numbers after `central` or `pair` are inclusive. Omit both
 numbers for the entire range. Keep assertions enabled and use
 `-fsanitize=undefined -fno-sanitize-recover=all` for the strip calculation.
@@ -6768,7 +6936,7 @@ In the first seven rows each filename begins with `check-local-`.
 |:--|:--|:--|
 | [Height boxes](#bounding-the-joint-minimum-on-a-height-box) and [central peaks](#checks-on-paths-with-a-central-peak) | [score.js](../sim/homogeneous/check-local-score.js) | **Computer-assisted** checks on individual boxes and the recursion |
 | [Score-free benchmark](#a-benchmark-without-the-score) and [paired points](#pairing-points-one-bin-apart) | [geometry.js](../sim/homogeneous/check-local-geometry.js), [pairs.py](../sim/homogeneous/check-local-pairs.py) | **Computer-assisted** bounds and the [limit of using total increments](#what-the-total-increment-can-certify) |
-| [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) `central` and [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** lower sum for the level count, with disjoint additions at levels 1 to 4 |
+| [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) `central` and `dual` and [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** lower sum for the level count, with disjoint additions at levels 1 to 4 |
 | [First-level crossing](#an-explicit-crossing-at-the-first-level) | [sharing.py](../sim/homogeneous/check-local-sharing.py) | **Computer-assisted** first-level crossings from sharing both bins and [adding the second triple](#a-first-level-crossing-from-a-dip-between-possible-cuts), plus disjoint contributions for $U$ and $H_2$ |
 | [Point pairs with a neighbouring bin](#one-new-cut-in-place-of-two) | `halves.cpp pair` and [replacement.py](../sim/homogeneous/check-local-replacement.py) | **Computer-assisted** lower bound for the mean loss, with additions at pair indices 1 to 40 |
 | [Four phases](#why-moving-the-cuts-alone-cannot-suffice), [narrow strips](#overlapping-triples-in-narrow-strips) and the [small-loss ratio](#a-bound-on-the-small-loss-ratio) | [phases.py](../sim/homogeneous/check-local-phases.py), [strips.cpp](../sim/homogeneous/check-local-strips.cpp) | **Computer-assisted** restrictions on possible cheap lists |
@@ -6802,7 +6970,8 @@ the [32-level test](#how-much-do-crossings-contribute). The
 [total increment ceiling](#what-the-total-increment-can-certify)
 rules out reaching eight by refining the outward maxima alone.
 The [two-increment bound](#two-increments-at-a-common-cut)
-retains the common cut height. Most of its contribution already
+retains the common cut height. [Charging both neighbours](#charging-the-neighbour-on-each-side)
+strengthens the first three levels. Most of its contribution already
 holds for $U$. The first four levels also use a three-to-two
 test with a cut chosen over a whole interval. The same cut
 defeats all cheap lists there, but these paths are rare.

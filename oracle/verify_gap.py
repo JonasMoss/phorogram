@@ -78,7 +78,7 @@ def guard_tests(tmp):
     for cmd in ("local-triples --overlap 128 2", "local-triples 8a", "local-triples 8 1",
                 "local-triples --levels keep.csv 8 2 extra", "local-triples --levels --overlap",
                 "check-local-halves pair 1 0", "check-local-halves central 1 19",
-                "check-local-halves pair 1 2x", "check-local-strips extra"):
+                "check-local-halves pair 1 2x", "check-local-halves dual 1 1", "check-local-strips extra"):
         exe, *args = cmd.split()
         if run(tmp / exe, *args, cwd=tmp, status=2, diagnostic=b"usage:"):
             raise RuntimeError(f"unexpected output for invalid command {cmd}")
@@ -131,6 +131,9 @@ def check_sums(output):
         return [int(v[-1]) for v in values]
 
     central = halves("central", 18)
+    dual = halves("dual", 3)
+    unit = rows("groups", "At one, level, cut at zero", 3)
+    reversals = rows("sharing", "Second-triple reversals, lower bound in trillionths:", 1)
     pair = halves("pair", 74)
     groups = rows("groups", "Level, cut at zero", 3)
     falling = rows("sharing", "Falling paths, additional first-level billionths:", 1)
@@ -154,6 +157,17 @@ def check_sums(output):
     added = dips[0][0] + shifts[0][0]
     if first + groups[0][2] + added < 91647048 or levels + added < 189344603:
         raise RuntimeError("second-triple bounds too low")
+    if [i for i, _, _ in unit] != [1, 2, 3] or len(reversals) != 1 or reversals[0][0] < 27200:
+        raise RuntimeError("missing unit-height contributions or reversals")
+    # Replace the first three rows, including their disjointness tests.
+    # The fourth row still uses heights at one half. The entire reversal
+    # event lies outside H1 at level one, so add it exactly once.
+    lower = sum(dual) + sum(central[3:])
+    combined = lower + sum(t for _, _, t in unit) + groups[3][2]
+    if (lower < 228264476 or combined < 229140846 or
+            combined + reversals[0][0]//1000 < 229140873 or
+            dual[0]+unit[0][2] < 121751824 or dual[1]+unit[1][2] < 54161108):
+        raise RuntimeError("Lagrange bounds too low")
     weighted = sum(pair[:40]) + 4 * sum(pair[40:62]) + 8 * sum(pair[62:])
     weighted += sum((b - a + 1) * mass for a, b, mass in extra)
     mean = Fraction(361, 1200) + Fraction(weighted, 304 * 10**9)
@@ -186,7 +200,7 @@ def verify(tmp, pool, quick, jobs):
     batch(pool, {"entries": partial(run, PYTHON, ORACLE / "check_entries.py"), **builds})
 
     halves = tmp / "check-local-halves"
-    tasks = {}
+    tasks = {"dual": partial(run, halves, "dual", diagnostic=b"dual 3 in billionths")}
     if quick:
         tasks["central 1"] = partial(run, halves, "central", "1", "1",
                                      diagnostic=b"central 1 in billionths")
