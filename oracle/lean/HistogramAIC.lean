@@ -31,6 +31,7 @@ public import HistogramAIC.LikelihoodGapWindows
 public import HistogramAIC.LikelihoodGapPath
 public import HistogramAIC.LikelihoodGapBudget
 public import HistogramAIC.LikelihoodPoissonGrid
+public import HistogramAIC.LikelihoodDecode
 public import HistogramAIC.LikelihoodSearch
 public import HistogramAIC.LikelihoodOccupied
 public import HistogramAIC.LikelihoodPilot

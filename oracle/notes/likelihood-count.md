@@ -3017,6 +3017,19 @@ functions and bound the clipping error and the two motions.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodPoissonGrid</code>.
 
+**Lean.** The record recovers the exact local menu.
+[<code>PoissonGrid.decode_meas</code>](../lean/HistogramAIC/LikelihoodDecode.lean)
+decodes coordinate $k$ (starting at zero) as the supremum of rationals
+$q<2$ with record count at most $k$, including zero in the supremum.
+On a sample of size $n$ this returns the sorted local observations
+with multiplicity, padded to length $n$ with the value 2. The padding
+retains the original sample size in the width and likelihood formulas.
+[<code>Match.paths</code>](../lean/HistogramAIC/LikelihoodDecode.lean)
+shows that every capped path has the same count and gain before and
+after decoding. Outside observations cancel in the difference of
+the centring offsets. No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodDecode</code>.
+
 **Lean, conditional.** In [the mesh file](../lean/HistogramAIC/LikelihoodMesh.lean)
 <code>Mean.random_of_independent</code> gives the
 [one-sample limit](#consistency-of-the-random-correction)
