@@ -5047,9 +5047,26 @@ The bound <code>roughCost</code> treats all ranks as a single group,
 uses the unrestricted shift estimate, and needs neither condition.
 If the count exceeds the cutoff or there are too few spacings,
 the field vanishes and so does its energy almost surely. This
-includes decoder overflow. The remaining steps are to average
-the bounds over Poisson draws and compare rates.
+includes decoder overflow.
 Build with <code>lake build HistogramAIC.LikelihoodSpacingLabels</code>.
+No human has read this proof.
+
+**Lean.** [<code>Choices.Spacing.strong_transfer</code>](../lean/HistogramAIC/LikelihoodSpacingTail.lean)
+strengthens the block transfer for a record event of iid probability
+at most $4/n^4$. Let $w$ be the block length and $r$ the mean
+Poisson count. Apply
+[<code>poisson_square_tail</code>](../lean/PseudoRegular/PoissonSquare.lean)
+with $v=2nw\ge r$ and $x=4\log n$. Eventually $x\le v$ and
+$4vx\le n$, so the probability of a count more than $\sqrt n$
+from its mean is at most $2/n^4$. Summing the existing central
+count bounds gives total probability at most
+$2/n^4+n C\sqrt n\exp(2)(4/n^4)$ for a fixed $C$.
+[<code>Choices.Spacing.exception</code>](../lean/HistogramAIC/LikelihoodSpacingTail.lean)
+applies this to failure of the bridge or witness conditions.
+[<code>Choices.Spacing.poisson_energy</code>](../lean/HistogramAIC/LikelihoodSpacingTail.lean)
+bounds each finite sum by <code>ordinaryCost</code> plus this
+probability bound times <code>roughCost</code>.
+Build with <code>lake build HistogramAIC.LikelihoodSpacingTail</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
