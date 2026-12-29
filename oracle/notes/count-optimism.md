@@ -3197,7 +3197,10 @@ minimax claim over all of $\ell^2$.
   preserves widths (**Lean** for fixed groups of consecutive spacings).
   [<code>Broad.selected_stable</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
   gives this for the actual rank groups (**Lean** on decoded grid blocks).
-  Next bound the broad speed and show the weights stay active. Initial
+  [<code>Broad.active</code>](../lean/HistogramAIC/LikelihoodBroadSpeed.lean)
+  keeps the weights active (**Lean, conditional** on large initial
+  spacings, a bound on moving bridge increments and the time budget).
+  Next derive that increment bound from the initial scan. Initial
   exception bounds and the change of law remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.

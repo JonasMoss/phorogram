@@ -3454,8 +3454,28 @@ decoded count selects the transport and stays fixed along the flow.
 Build with <code>lake build HistogramAIC.LikelihoodBroadRanks</code>.
 No human has read this proof.
 
-It remains to control the weight sums and velocities over the
-time interval and bound the cost of changing the sampling law.
+**Lean.** [<code>Broad.velocity_diff</code>](../lean/HistogramAIC/LikelihoodBroadSpeed.lean)
+identifies the velocity difference across a single spacing for
+any nondecreasing sample, $N\le n$, $n>0$. It is the group bridge
+increment times the spacing weight divided by the floored group
+weight, times the global switch. Only this spacing contributes,
+even for tied coordinates. For weight floor $d>0$, if every
+absolute bridge increment in original coordinates is at most $D$,
+[<code>Broad.rank_bound</code> and <code>Broad.ranks_bound</code>](../lean/HistogramAIC/LikelihoodBroadSpeed.lean)
+give $D/d$ for a single velocity difference and $nD/(2d)$ for the
+Lipschitz constant on all ranked endpoints. This uses zero weight
+for spacings of length at most $2/n$. Build with
+<code>lake build HistogramAIC.LikelihoodBroadSpeed</code>.
+No human has read this proof.
+
+**Lean, conditional.** [<code>Broad.width_change</code> and <code>Broad.active</code>](../lean/HistogramAIC/LikelihoodBroadSpeed.lean)
+require the increment bound throughout $[-\tau,\tau]$. Then
+spacing lengths change by at most $D\tau/d$. If this is at most
+$1/n$ and every group initially has at least $3d$ spacings of
+length at least $4/n$, the switch stays fully on. Each such
+spacing keeps length at least $3/n$ and hence unit weight.
+The initial spacing event and the bound on moving increments
+still have to be supplied. No human has read this proof.
 
 **Lean.** [<code>Rule.total_lip</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
 gives a locally Lipschitz extension for each fixed initial sample,
