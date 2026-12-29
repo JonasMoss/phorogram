@@ -14,6 +14,32 @@ struct Arm{
                      side.mass<true,false,false>(n,0,nullptr,nullptr,&hi,&miss,bounds);
     }
 };
+// Compare conditional miss probabilities using the same upper polygon.
+struct Ratios{
+    Values a;
+    Ratios(){a.fill(1);}
+    Ratios(Box p,Box A,Box t,Box z,int n){
+        Side side(p,A,{A.l+t.l,A.h+t.h});
+        Box bounds[12];
+        for(int i=0;i<=n;i++)bounds[i]=side.tight(sq(double(i)/n),A,t);
+        Weights edge(p,z,true);
+        edge.left=edge.right=1;
+        for(int i=0;i<NS;i++){
+            double c=side.intercept(z,slopes[i])+epsilon;
+            double s=sqrt(c>=0?side.u.l:side.u.h);
+            edge.knots[i]=edge.intercept[i]=s?clamp(c/s+epsilon,-10.,10.):10.;
+        }
+        sort(edge.knots.begin(),edge.knots.end());
+        Values lo,hi;
+        lo[NS]=side.mass<false,false,false>(n,0,nullptr,nullptr,&edge,&lo,bounds,true);
+        hi[NS]=side.mass<true,true,false>(n,0,nullptr,nullptr,&edge,&hi,bounds);
+        a[NS]=lo[NS]?min(1.,hi[NS]/lo[NS]+1e-10):1.;
+        for(int h=0;h<NS;h++){
+            a[h]=a[NS];
+            if(lo[h] && edge.intercept[h]<10.)a[h]=min(a[h],hi[h]/lo[h]+1e-10);
+        }
+    }
+};
 Box fractions(int j,int count){
     return {.25+.25*sq(double(j)/count),.25+.25*sq(double(j+1)/count)};
 }
@@ -28,6 +54,10 @@ struct Region{
         z{t.l+A.l*(1-2*sqrt(p.h*(1-p.h))),t.h+A.h*(1-2*sqrt(p.l*(1-p.l)))},
         a(p,A,t,z,n,A.l<2.6),
         b({1-p.h,1-p.l},A,t,z,n,A.l<2.6){
+        refine(A,t,j,count);
+    }
+    void refine(Box A,Box t,int j,int count){
+        z={t.l+A.l*(1-2*sqrt(p.h*(1-p.h))),t.h+A.h*(1-2*sqrt(p.l*(1-p.l)))};
         double near=max({0.,z.l,-z.h}),far=max(-z.l,z.h);
         lo=max(0.,falloff(.5*sq(far))-1e-10)
              /sqrt(p.h*(1-p.h)*(2-sq(double(j)/count)));
@@ -46,17 +76,18 @@ int start(Box A,int k){return -(int)ceil(min(4.,1.289*A.h)*k)-1;}
 // Direct mass below the signed ceiling on [1,3] for all line pairs.
 // No entrance derivative is required on this interval.
 using Matrix=array<Values,NS+1>;
-Matrix cumulative(double A,double t){
-    constexpr int pan=8;
+template<bool upper>Matrix cumulative(double A,double t,int pan=8){
+    constexpr double pad=upper?1:-1;
     double m=A+t;
     auto roof=[&](double u){
         double h=sqrt(u*(4-u))*.5;
         return m*h-A*h*h;
     };
     double d=2./pan,s=sqrt(d);
-    double bend=.5*A-.25*m/(m>0?1:.649);
-    double delta=-(max(bend,0.)*sq(d)*.125+epsilon);
-    constexpr int limit=512;
+    double bend=upper?.25*m/(m>0?.649:1)-.5*A:
+                        .5*A-.25*m/(m>0?1:.649);
+    double delta=pad*(max(bend,0.)*sq(d)*.125+epsilon);
+    constexpr int limit=768;
     struct Nodes{int n;double x[limit];Values val[limit];};
     Nodes arr[2];
     double L=0;
@@ -78,21 +109,21 @@ Matrix cumulative(double A,double t){
             for(int j=0;j<panels*22;j++){
                 int r=g.n++;
                 double y=g.x[r]=bottom+width*(j/22+pts[j%22]);
-                double wt=width*wts[j%22]*(1-1e-10);
+                double wt=width*wts[j%22]*(1+pad*1e-10);
                 if(step==0)
-                    wt*=norm*max(0.,falloff(.5*y*y)-1e-10);
+                    wt*=norm*max(0.,falloff(.5*y*y)+pad*1e-10);
                 auto &v=g.val[r];
                 if(!step){
-                    for(int h=0;h<NS;h++)v[h]=wt*max(0.,slopes[h]-y-1e-10);
+                    for(int h=0;h<NS;h++)v[h]=wt*max(0.,slopes[h]-y+pad*1e-10);
                     v[NS]=wt;
                     continue;
                 }
                 v.fill(0);
                 for(int b=0;b<old.n;b++){
                     double x=old.x[b];
-                    if(abs(y-x)>8*s)continue;
-                    double tr=max(0.,falloff(.5*sq(y-x)/d)-1e-10)
-                                *max(0.,1-falloff(2*(R-y)*(L-x)/d)-1e-8);
+                    if(!upper && abs(y-x)>8*s)continue;
+                    double tr=max(0.,falloff(.5*sq(y-x)/d)+pad*1e-10)
+                                *max(0.,1-falloff(2*(R-y)*(L-x)/d)+pad*1e-8);
                     for(int h=0;h<=NS;h++)v[h]+=tr*old.val[b][h];
                 }
                 if(step==pan/2){
@@ -105,7 +136,7 @@ Matrix cumulative(double A,double t){
         L=R;
     }
     for(int h=0;h<=NS;h++)for(int k=0;k<=h;k++)
-        ans[h][k]=ans[k][h]=max(0.,ans[h][k]*2/norm*(1-1e-9)-1e-7);
+        ans[h][k]=ans[k][h]=max(0.,ans[h][k]*2/norm*(1+pad*1e-9)+pad*2e-7);
     return ans;
 }
 
@@ -125,7 +156,20 @@ int cut(Box p,Box z,Box A){
     if(p.l<1./3)return NS;
     double r=1/p.l-1.75;
     double t=.5*r*(r>=0?A.h*Side::pow15(p.h):A.l*Side::pow15(p.l));
-    return bucket(t+max(.25*z.h,.25*z.h/sqrt(1-p.h)));
+    // Also enclose the exact ratio Y(u)/u on eight subintervals.
+    double old=t+max(.25*z.h,.25*z.h/sqrt(1-p.h));
+    double alt=-100;
+    double a=sqrt(1-p.h),b=sqrt(1-p.l);
+    for(int j=0;j<=8;j++){
+        double x=j/32.,w=x/(1-x);
+        double g=b/(p.l*(b+sqrt(1-p.l+w)))-1+x;
+        double q=z.h>0?a:b;
+        double val=g*(g>=0?A.h*Side::pow15(p.h):A.l*Side::pow15(p.l))
+                    +.5*z.h/(q+sqrt(q*q+w));
+        alt=max(alt,val);
+    }
+    alt+=max(0.,A.h+z.h)*2.4/(8*32*32);
+    return bucket(min(old,alt));
 }
 int remote(Box p,Box z,int h){
     if(h==NS)return NS;
@@ -178,7 +222,9 @@ int advance(int old,Wide den,Atom *a,int n){
         u=next;
     }
 }
-Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,const vector<vector<Region>>&data,const History &tab){
+Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
+            vector<vector<Region>>&data,const History &tab,
+            const vector<vector<array<Ratios,2>>> &ratio, const vector<Matrix>&upper){
     Box A{signal(double(i)/n),signal(double(i+1)/n)};
     int top=1000000000;
     for(const auto &r:data.front()){
@@ -190,14 +236,21 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,const vector<ve
     for(auto &a:out)a.fill(top);
     Wide den[NS+1][NS+1]{};
     int band=-1;
+    Table center{};
+    Wide lower[NS+1][NS+1]{};
     for(auto &row:data){
         band++;
+        int step=2*steps-int(data.size())+band;
+        for(int j=0;j<m;j++)row[j].refine(A,Box{double(step)/steps,double(step+1)/steps},j,m);
         vector<Children> kids;
         for(auto &r:row)kids.emplace_back(i,r,A,tab);
         for(int h=0;h<=NS;h++)for(int k=0;k<=h;k++){
             Wide add=0;
             Atom entries[1024];
             int cnt=0;
+            Atom opt[1024];
+            Count wt[1024];
+            Wide total=0;
             int &v=out[h][k];
             for(int j=0;j<m;j++){
                 auto &r=row[j];
@@ -210,16 +263,59 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,const vector<ve
                     add+=F;
                     int gain=int(r.g*unit);
                     int boost=F>M?int(Wide(gain-d)*(F-M)/F):0;
+                    Count mass=max(F,M);
+                    if(!ratio.empty()){
+                        auto &rr=ratio[band][j];
+                        double bad=rr[0].a[l]*rr[1].a[t];
+                        int Q=min(unit,max(10000,1+int(bad*unit)));
+                        int delta=Wide(gain-d)*(unit-Q)/unit;
+                        if(delta>boost){
+                            boost=delta;
+                            mass=max(F,Count((Wide(M)*unit+Q-1)/Q));
+                        }
+                    }
                     int money=d+boost+kids[j].value(l,t);
-                    if(money<v)entries[cnt++]={max(F,M),money};
+                    if(money<v){
+                        opt[cnt]={mass,money};
+                        wt[cnt]=F;
+                        total+=Wide(mass)*(v-money);
+                        entries[cnt++]={mass,money};
+                    }
                 };
                 apply(h,k);
                 if(h!=k)apply(k,h);
             }
             assert(0<=cdf[band][h][k] && cdf[band][h][k]<100);
             Count alt=Count(cdf[band][h][k]*(h==k?2.:4.)*2.50662827*steps*m*scale);
-            if(cnt)v=advance(v,max(den[h][k],Wide(alt)),entries,cnt);
+            Wide D=den[h][k]=max(den[h][k],Wide(alt));
+            int old=v;
+            if(cnt)v=advance(v,D,entries,cnt);
             den[h][k]+=add;
+            auto up=[&](int b)->Wide{
+                assert(0<=upper[b][h][k] && upper[b][h][k]<100);
+                return 1+Count(upper[b][h][k]*(h==k?2.:4.)*2.50662829*steps*m*scale);
+            };
+            int &z=center[h][k];
+            auto &S=lower[h][k];
+            Wide weights=0;
+            for(int j=0;j<cnt;j++)weights+=opt[j].mass;
+            int y=weights?min(v,max(0,old-int(total/weights))):v;
+            // The surplus above y can be carried between bands.
+            // Only the actual loose mass, not a sum of adverse atoms,
+            // enters the change of center. See cart-walls.md.
+            auto improve=[&](int y){
+                Wide U=up(band),B=up(band+1);
+                Wide prev=max(D*(old-y),S+(z-y)*(z>y?D:U));
+                Wide rhs=prev+(v-y)*add;
+                for(int j=0;j<cnt;j++)if(opt[j].price<v){
+                    int e=opt[j].price;
+                    rhs-=Wide(v-e)*wt[j]+Wide(max(0,y-e))*(opt[j].mass-wt[j]);
+                }
+                if(rhs>0)v=max(v,y+int(min(Wide(old-y),rhs/B)));
+                // RHS was computed with the old lower estimate of v
+                S=max(rhs,(v-y)*den[h][k]);z=y;
+            };
+            improve(y);
         }
     }
     for(int h=NS;h>=0;h--)for(int k=h;k>=0;k--){
@@ -232,8 +328,7 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,const vector<ve
     return out;
 }
 int main(){
-    // Fine length cells share one enclosure of all the arm masses.
-    constexpr int n=16,m=64,k=32,pan=8,first=24,last=192,div=4;
+    constexpr int n=16,m=64,k=32,pan=8,first=24,last=192,div=12;
     History table(last*div);
     for(auto &v:table){
         int u;
@@ -244,17 +339,31 @@ int main(){
         Box A{signal(double(i)/n),signal(double(i+1)/n)};
         int bottom=start(A,k),stop=k*2;
         vector<vector<Region>> data(stop-bottom);
-        vector<Matrix> cdf(data.size());
+        vector<Matrix> cdf(data.size()),upper(data.size()+1);
+        vector<vector<array<Ratios,2>>> ratio;
+        if(A.l<2.6)ratio.resize(data.size());
         #pragma omp parallel for schedule(dynamic)
         for(int h=bottom;h<stop;h++){
             auto &row=data[h-bottom];
             row.reserve(m);
-            for(int j=0;j<m;j++)
-                row.emplace_back(fractions(j,m),A,Box{double(h)/k,double(h+1)/k},pan,j,m);
-            cdf[h-bottom]=cumulative(A.l,double(h)/k);
+            Box t{double(h)/k,double(h+1)/k};
+            for(int j=0;j<m;j++)row.emplace_back(fractions(j,m),A,t,pan,j,m);
+            if(!ratio.empty()){
+                auto &v=ratio[h-bottom];
+                v.resize(m);
+                for(int j=0;j<m;j++){
+                    auto &r=row[j];
+                    if(r.d>=r.g-1e-7 || h>k || h< -4*k)continue;
+                    Box q{1-r.p.h,1-r.p.l};
+                    for(int c=0;c<2;c++)v[j][c]=Ratios(c?q:r.p,A,t,r.z,7);
+                }
+            }
+            cdf[h-bottom]=cumulative<false>(A.l,t.l);
+            upper[h-bottom]=cumulative<true>(A.h,t.l);
         }
+        upper.back()=cumulative<true>(A.h,2.);
         for(int t=div*i;t<div*(i+1);t++){
-            table[t]=price(div*n,m,k,t,cdf,data,table);
+            table[t]=price(div*n,m,k,t,cdf,data,table,ratio,upper);
             printf("%d",t);
             for(int j=0;j<=NS;j++)printf(" %d",table[t][j][j]);
             puts("");

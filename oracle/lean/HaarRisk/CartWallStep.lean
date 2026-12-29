@@ -685,4 +685,45 @@ theorem location_atom {f c F M a b d w : ℝ}
     · linarith [mul_le_mul_of_nonpos_right hmle (sub_nonpos.mpr hbw),
         mul_le_mul_of_nonneg_right hc (sub_nonneg.mpr hba)]
 
+/-- Recenter a cumulative loose-law surplus. This uses an exact
+virtual update, not the adverse atoms. See cart-walls.md (16). -/
+theorem recenter {D F v w P : ℝ}
+    (h : D*(v-w) = P) (y : ℝ) :
+    (D+F)*(w-y) = D*(v-y) + F*(w-y)-P := by
+  linarith
+
+/-- The gain in (17) uses the lower mass above the center and
+the full adverse mass below it. All price hypotheses are pointwise. -/
+theorem centered_atom {F B f w e l y : ℝ}
+    (hf : 0 ≤ f) (hB : 0 ≤ B) (hF : F ≤ f) (hw : y ≤ w) (hl : e ≤ l)
+    (hb : B * min 0 (e-y) ≤ f*(l-y)) :
+    F*(w-y) - F*max 0 (w-e) - (B-F)*max 0 (y-e) ≤
+      f*(min l w-y) := by
+  rcases le_total y e with h|h
+  · rw [max_eq_left (sub_nonpos.mpr h), mul_zero, sub_zero]
+    rcases le_total w e with t|t
+    · rw [max_eq_left (sub_nonpos.mpr t), mul_zero, sub_zero,
+        min_eq_right (t.trans hl)]
+      exact mul_le_mul_of_nonneg_right hF (sub_nonneg.mpr hw)
+    · rw [max_eq_right (sub_nonneg.mpr t)]
+      have hm := le_min hl t
+      linarith [mul_le_mul_of_nonneg_right hF (sub_nonneg.mpr h),
+        mul_le_mul_of_nonneg_left (sub_le_sub_right hm y) hf]
+  · rw [max_eq_right (sub_nonneg.mpr h), max_eq_right (sub_nonneg.mpr (h.trans hw))]
+    rw [min_eq_right (sub_nonpos.mpr h)] at hb
+    rcases le_total l w with t|t
+    · rw [min_eq_left t]
+      linarith
+    · rw [min_eq_right t]
+      linarith [mul_nonpos_of_nonneg_of_nonpos hB (sub_nonpos.mpr h),
+        mul_nonneg hf (sub_nonneg.mpr hw)]
+
+/-- Convert a positive surplus lower bound using an upper denominator. -/
+theorem centered_raise {J y U D v : ℝ}
+    (hp : 0 < D) (hU : D ≤ U) (h : J ≤ D*(v-y)) (hj : 0 < J) :
+    y + J/U ≤ v := by
+  have hv := pos_of_mul_pos_right (hj.trans_le h) hp.le
+  rw [add_comm, ← le_sub_iff_add_le, div_le_iff₀ (hp.trans_le hU), mul_comm]
+  exact h.trans (mul_le_mul_of_nonneg_right hU hv.le)
+
 end OracleCount.Cart.WallStep

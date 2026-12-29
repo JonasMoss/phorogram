@@ -162,7 +162,7 @@ struct Side{
     }
     template<bool up,bool two,bool bound>
     double mass(int n,double delta=0.,const Walls *edge=nullptr,Walls *result=nullptr,
-                const Weights *line=nullptr,Values *weights=nullptr,const Box *exact=nullptr)const{
+                const Weights *line=nullptr,Values *weights=nullptr,const Box *exact=nullptr,bool relaxed=false)const{
         if(edge)result->fill(up?1.e6:0.);
         if(line)weights->fill(up?.0001*n:0.);
         double extra=bound ? padding(n):0.;
@@ -170,7 +170,7 @@ struct Side{
         for(int i=0;i<n;i++){
             double a=sq(double(i)/n),b=sq(double(i+1)/n);
             auto range=exact?exact+i:nullptr;
-            if(line && !up)w[i]=make<false,false>(a,b,range);
+            if(line && !up && !relaxed)w[i]=make<false,false>(a,b,range);
             else w[i]=make<!bound,two>(a,b,range);
             // The same exact polygon is used in the upper and lower sums.
             if(bound){

@@ -482,12 +482,12 @@ OMP_NUM_THREADS=4 python3 -B propagate_long.py --height /tmp/cart-height.txt \
     --locations /tmp/cart-location
 ~~~
 
-The driver sends 768 unrestricted prices in millionths to the executable.
-The executable uses length cells of width 1/64 on [1.5,12), two endpoint
-lines and both orientations of each location box. It returns 672 rows,
+The driver sends 2,304 unrestricted prices in millionths to the executable.
+The executable uses length cells of width 1/192 on [1.5,12), two endpoint
+lines and both orientations of each location box. It returns 2,016 rows,
 each with the cell index and the thirteen diagonal prices ending at the
 unrestricted state. The driver checks the rows and continues through 96.
-The reported minima from lengths 3 and 24 are (1160949, 578) and
-(1378031, 6143). With offset 0.325 from length 2 the minimum is
-(1412473, 12287). See the [mass calculation](../../../notes/cart-walls.md#averaging-the-two-line-prices)
+The reported minima from lengths 3 and 24 are (1242653, 576) and
+(1485785, 6157). With offset 0.325 from length 2 the minimum is
+(1520148, 12315). See the [mass calculation](../../../notes/cart-walls.md#averaging-the-two-line-prices)
 and [extension to arbitrary lengths](../../../notes/cart-propagation.md#8-one-long-root).

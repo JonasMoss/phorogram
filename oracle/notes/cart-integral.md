@@ -2,7 +2,7 @@
 
 *Finite-grid calculations on four selected states. The uniform continuum bound remains open.*
 
-The [three-wall proposal](cart-walls.md) drops a child payment if two endpoint constraints and one extra constraint fail to describe its inherited tests. The motivation is to keep enough of the history to estimate the signed score through eight cuts. We want a spatial mean above **3.001 in every terminal contact state**. The [deterministic long-root draft](cart-propagation.md#8-one-long-root) gives 1.4141 against the equal-bin benchmark of 3.
+The [three-wall proposal](cart-walls.md) drops a child payment if two endpoint constraints and one extra constraint fail to describe its inherited tests. The motivation is to keep enough of the history to estimate the signed score through eight cuts. We want a spatial mean above **3.001 in every terminal contact state**. The [deterministic long-root draft](cart-propagation.md#8-one-long-root) gives 1.5219 against the equal-bin benchmark of 3.
 
 The finite calculation works on the selected examples. Its strongest check is an [integer enclosure](../sim/cart/gate/enclose_four.md) for a three-wall example, including a family of nearby walls. The main concern is the change in the bridge law when the barriers are monitored continuously. On all four examples a 16-cell grid gives a larger chance of continuing at a positive signed maximum than the estimate using an upper bound from two polygons. A [subsequent integer calculation](cart-contact-sign.md) supplies error bounds on all four examples and covers the nonpositive payment.
 

@@ -350,6 +350,9 @@ open OracleCount.Cart
 #print axioms WallStep.height_fold
 #print axioms WallStep.location_band
 #print axioms WallStep.location_atom
+#print axioms WallStep.recenter
+#print axioms WallStep.centered_atom
+#print axioms WallStep.centered_raise
 #print axioms WallStep.retained_pin
 #print axioms WallStep.retained_corners
 #print axioms WallStep.retained_mean

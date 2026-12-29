@@ -97,19 +97,18 @@ def pointwise(data,n,m,i,prev,states,options):
 def locations(program,full,large):
     """Seed both-line states with the weaker unrestricted estimate."""
     assert r.N==192
-    base=[min(full[i:i+3])*SCALE//r.UNIT for i in range(0,12*r.N,3)]
+    base=[v*SCALE//r.UNIT for v in full[:12*r.N]]
     process=run([program],input="".join(f"{v}\n" for v in base),
                 text=True,stdout=-1,check=True)
     rows=process.stdout.splitlines()
-    assert len(rows)==12*64-96
+    assert len(rows)==12*r.N-288
     updated=full[:]
-    for j,line in enumerate(rows,96):
+    for j,line in enumerate(rows,288):
         index,*data=map(int,line.split())
         assert index==j and len(data)==13
         assert data==sorted(data,reverse=True) and data[-1]>=base[j]
-        assert data[0]<=((j+1)**3*SCALE)//(12*64**3)+1
-        for i in range(3*j,3*j+3):
-            updated[i]=max(updated[i],data[-1]*r.UNIT//SCALE)
+        assert data[0]<=((j+1)**3*SCALE)//(12*r.N**3)+1
+        updated[j]=max(updated[j],data[-1]*r.UNIT//SCALE)
     lower=[0]*len(full)
     for i in range(4,len(full)):
         if i>=7*r.N:
@@ -120,8 +119,8 @@ def locations(program,full,large):
     paid=[v+325*r.UNIT//1000 for v in updated]
     result=r.mid.stats(paid,2*r.N,len(full))
     print("locations with offset from 2",result,flush=True)
-    assert result[0]>=1412473
-    assert 36342*result[0]>36300*1414100
+    assert result[0]>=1520148
+    assert 36342*result[0]>36300*1521900
 
 
 def main(paired=None, *, tangents=False,pin=None,program=None):

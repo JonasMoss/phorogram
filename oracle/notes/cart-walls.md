@@ -2,7 +2,7 @@
 
 *Paper argument, research proposals and mesh diagnostics. The uniform expectation bound is open.*
 
-The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 1.4141 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
+The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 1.5219 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
 
 The [ordered-wall comparison](#winning-heights-between-ordered-walls) reduces uncertainty about the height of a continuous signed winner to a sequence of scalar bounds at each winning location. It includes contact at the endpoints. The [box calculation](#a-single-reference-law-for-a-box-of-locations) uses the one-sided version. A lower comparison wall for reachable histories could prevent overly cheap truncations of the height distribution.
 
@@ -461,19 +461,59 @@ To apply (12) pointwise in the whole band, first apply it to subintervals. The c
 
 **Lean, conditional.** [WallStep.location_atom](../lean/HaarRisk/CartWallStep.lean) checks the scalar inequality allowing downward rounding of $e$. The density comparison and conditional child estimates are hypotheses of the argument outside Lean.
 
+### Using the cumulative mass at both edges
+
+There are two improvements to (15). First, suppose also $c\le Qf$, $0<Q\le1$. Then use
+$$
+ \beta=\max(F,M/Q),\quad
+ e'=a-\min(Q,M/F)(a-b),
+$$
+interpreting $M/F$ as infinity at $F=0$. In particular $e'$ is always a conditional floor. The true density pays at least $e'$ per unit mass up to $\beta$, and beyond $\beta$ the lower bound $f(a-w)-M(a-b)$ on surplus increases when $w\le a$. Thus (15) still holds with these new atoms. Use the new atom only if its rounded price improves. Round the mass up when necessary. For $Q$ use the [same-polygon comparison](#pricing-the-two-tests) independently on both arms with seven segments. The cutoff in the terminal factor is rounded up and clipped below at $-10$. For cutoffs reaching 10 use the unweighted comparison instead. Use this improvement only for $A_-<2.6$ on bands beginning between $-4$ and 1, and omit it if the two unrounded payment floors differ by at most $10^{-7}$. Round the product bound up in millionths and raise it to at least 0.01.
+
+Second, do not charge a large adverse mass at an inexpensive cut and then forget its contribution to the denominator. For this argument fix the true **loose** law and write $D_i$ for its exact cumulative mass before band $i$. Define $v_0$ to be the tail price. Define $v_{i+1}$ by (13) with equality using the exact preceding mass $D_i$, exact loose density $f$ and pin price $l=a-(c/f)(a-b)$, omitting null pins. That is,
+$$
+ D_i(v_i-v_{i+1})=\int_i f(v_{i+1}-l)_+ .
+$$
+The cumulative masses are positive by bridge support. The unique solution lies between zero and $v_i$. By (12) and the conditional comparison these virtual values are lower means under every tighter history. In particular,
+$$
+ D_{i+1}(v_{i+1}-y)=D_i(v_i-y)+\int_i f(\min(l,v_{i+1})-y) .       \tag{16}
+$$
+This identity uses a single loose law at all heights.
+
+Keep $r\le v_i$ and $S\le D_i(v_i-z)$, starting at $z=S=0$. Here $z$ denotes a center, unrelated to the pin noise. Let $D,U$ bracket $D_i$ and $U'$ bound $D_{i+1}$ from above. Take the ordinary atom update at $r$ with denominator $D$, giving $w\le v_{i+1}$. For any center $0\le y\le w$, the preceding term on the right of (16) is at least
+$$
+ \max\{D(r-y), S+\min(D(z-y),U(z-y))\}.
+$$
+For an atom of price $e$ and mass $B$ (original or improved), the contribution of its box is at least
+$$
+ F(w-y)-F(w-e)_+-(B-F)(y-e)_+ .                                  \tag{17}
+$$
+Indeed for $e\ge y$ use the conditional floor and the lower mass. For $e<y$ this is $B(e-y)$, covered by the negative surplus estimate above with trial price $y$. This remains true after increasing $B$ or decreasing $e$. Thus if $J$ is the sum of these lower bounds including the preceding term, we may raise $w$ to at least $y+J/U'$ when $J>0$. The implementation rounds down and caps the improvement at $r$. Carry forward the center $y$ and the larger of $J$ and $(w-y)(D+\sum F)$ using the updated $w$.
+
+Use the smaller of the ordinary update and the rounded-up mean price of atoms below $r$ with weights $B$ as the new center, or just the update if there are none. Any choice in the displayed range works. This accounts for uncertainty in the cumulative masses as well as individual densities. It does not identify actual tight probabilities at successive pins.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the algebra behind (16), (17) and the positive-surplus division in `WallStep.recenter`, `WallStep.centered_atom` and `WallStep.centered_raise`. The density and payment bounds are hypotheses.
+
 ### Length, height and location cells
 
-Use 64 length cells per unit from 1.5 to 12. Seed every state with the minimum unrestricted price of its three finer cells in the [height calculation](cart-propagation.md#8-one-long-root), rounded down in millionths. Keep endpoint slopes
+Use 192 length cells per unit from 1.5 to 12. Seed every state with the unrestricted price of the corresponding cell in the [height calculation](cart-propagation.md#8-one-long-root), rounded down in millionths. Keep endpoint slopes
 $$
            -1.5,-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1,1.5,2,\infty.
 $$
-Four consecutive length cells share arm bounds, using the full enclosing interval for $A$. Take 64 equal boxes in $x$ in (14), both orientations, and steps of $1/32$ in $T$ between $T_0$ and 2. Take $T_0$ one step below the downward rounding of $-\min(4,1.289A_+)$.
+Twelve consecutive length cells share arm and cumulative mass bounds, using the full enclosing interval for $A$. For the pin noise, payments and Gaussian factor in (14) use the finer cell. For the starting tail price the code uses the lower gain of the preceding fine cell within the group, or the group lower bound at its start. Take 64 equal boxes in $x$ in (14), both orientations, and steps of $1/32$ in $T$ between $T_0$ and 2. Take $T_0$ one step below the downward rounding of $-\min(4,1.289A_+)$.
 
 Both tails pay at least $\min(2,G)$ locally. On the right $z\ge2$ and there is no small switch. On the left either $m<-\tau$ or $T<-4$. In the latter case $z<-2.6$ since $A\le10.4$. A small switch pays at least $A^2/6$ when $A\ge4$. For $A<4$ the actual winning noise then has magnitude at least $\sqrt{3/4}A+4-A\ge4\sqrt{3/4}$. The reserve is at least $\min(G,12-7\cdot16/12)$. Start with the least tail payment plus unrestricted child prices over all feasible pairs. Thus every proposed price satisfies $w\le a$ in (15).
 
 For parent index $i$ and shorter fraction box $[p_-,p_+]$ use every shorter index $j$ from $\lfloor ip_-\rfloor$ through $\min(\lfloor i/2\rfloor,\lfloor(i+1)p_+\rfloor)$. The other index can be $i-j-1$ or $i-j$. Minimize the child sum over these choices. For each oriented arm use the upper slope bounds from [the old endpoint](cart-propagation.md#9-two-lines-in-the-82-range-calculation) and [the new endpoint](cart-ranges.md#1-a-signed-bound-on-either-child), using the latter only for fractions at least $1/3$. Round up to available slopes, allowing either constraint to be weakened. The comparison is valid with all additional upper tests still present. This justifies induction using (1) at the signed winner.
 
-For each band take the larger of two preceding mass bounds, the sum of earlier $F$ and the direct cumulative bound below. Use (13) with (15), rounding prices down in millionths. The implementation starts by including all prices below the preceding mean. Remove those at or above the resulting mean and repeat until stable. Removing above-average terms can only reduce the mean, so removed terms never have to be reinserted. At termination the quotient solves (13) with equality. Finally maximize over complete estimates for the same cell including all weaker pairs of lines.
+For the new endpoint intersect the slope bound with an enclosure of the exact ratio $Y(4x)/(4x)$ allowed by the parent test, for $0\le x\le1/4$. On an arm of fraction $p$, write $r=\sqrt{1-p}$, $u=\sqrt{1-p+x/(1-x)}$, $A_s=Ap^{3/2}$. The [parent inequality](cart-parent.md#1-geometry-at-the-common-endpoint) gives the upper bound
+$$
+ \frac{m}{2(r+u)}-A_s(1-x)
+ =\frac{z}{2(r+u)}+A_s\left(\frac{r}{p(r+u)}-1+x\right).
+$$
+Enclose the right side at $j/32$, $0\le j\le8$. The coefficient $r/(p(r+u))$ decreases in $p$. For $m\le0$ the left side increases in $x$. Otherwise the second derivative of $1/(2(r+u))$ is at least $-2.4$. Indeed its first derivative is $-1/(4u(r+u)^2(1-x)^2)$, of magnitude at most $8/9$, and only differentiation of $(1-x)^{-2}$ contributes negatively. Add $\max(0,A_++z_+)2.4/(8\cdot32^2)$ to the largest knot bound, with $z_+$ the upper endpoint. This proves the needed upper slope even inside the intervals.
+
+For each band take the larger of two preceding mass bounds, the preceding lower bound plus the last sum of $F$ and the direct cumulative bound below. Use (13) with (15), rounding prices down in millionths. The implementation starts by including all prices below the preceding mean. Remove those at or above the resulting mean and repeat until stable. Removing above-average terms can only reduce the mean, so removed terms never have to be reinserted. At termination the quotient solves (13) with equality. Finally maximize over complete estimates for the same cell including all weaker pairs of lines.
 
 ### Two ways of bounding the preceding mass
 
@@ -488,21 +528,21 @@ The second bound avoids adding many small lower estimates. Use the duration-four
 $$
  C(u)=(A+T)h-Ah^2,\quad h=\sqrt{u(4-u)}/2,\qquad 1\le u\le3 .
 $$
-Take the **left** band edge for $T$ and $A_-$ for $A$, since $h-h^2\ge0$. Use eight equal segments and subtract the chord error using
-$C''=A/2-(A+T)/(4h^3)$ and $0.649<h^3\le1$. Multiply the first and last free unit normal densities by $(H-Y(1))_+$ and $(K-Y(3))_+$ when present. Reflection on the outer quarters gives exactly these weights in the normalization of (14). At the middle knot multiply the two incoming densities, integrate once there and divide by $\phi_4(0)=\phi(0)/2$. Symmetry saves half the transitions. For a lower bound restrict all knot ordinates to $[-7.00000001,C_{\rm polygon}]$.
+For the direct lower bound at a band edge use that value of $T$ and $A_-$ for $A$, since $h-h^2\ge0$. Use eight equal segments and subtract the chord error using
+$C''=A/2-(A+T)/(4h^3)$ and $0.649<h^3\le1$. Multiply the first and last free unit normal densities by $(H-Y(1))_+$ and $(K-Y(3))_+$ when present. Reflection on the outer quarters gives exactly these weights in the normalization of (14). At the middle knot multiply the two incoming densities, integrate once there and divide by $\phi_4(0)=\phi(0)/2$. Symmetry saves half the transitions. Restrict all knot ordinates to $[-7.00000001,C_{\rm polygon}]$. For an upper mass bound use $A_+$ and raise each chord by the upper correction using a lower bound on $C''$. Include the omitted lower tail in the error allowance.
 
 ### Numerical allowances
 
 Use [the height error estimates](#enclosures-for-the-height-calculation) with the following parameters. Here $A<10.4$, $|m|<12.4$, $|z|<4.04$, and any positive lower $U$ is at least $1/4096$. All fraction endpoints and knot times are dyadic. In the bottom tangent the two terms after division by $\sqrt{U_-}$ have combined absolute sum below 3000, using $q+Ut\ge1/4$ and $U\le2$. An absolute error under $10^{-9}$ follows with the same $100\cdot2^{-52}$ relative allowance on each positive subexpression, bounding differences by absolute sums. Roof, terminal intercept, slope and payment bounds use $10^{-8}$ padding. For the terminal factors the error in the coefficient of $B(1)$ costs less than $10^{-12}$ on the retained interval. Treat the computed affine pieces as exact before evaluating them. Rounding their roots changes the positive part on the affected tiny intervals by less than $10^{-12}$, covered by the terminal allowance. The two factors of the geometric denominator in (14) are bounded away from zero after substitution.
 
-The arm calculations have at most 768 nodes per knot, with the same bounds on step sizes and rises as in the ten-segment calculation above. A terminal weight is bounded by $6+|B(1)|$, within the same factor 22 on the ellipse. The tail bound with eight steps is below $2\cdot10^{-8}$ in scaled mass without the weight and below $10^{-6}$ with it. The same $2\cdot10^{-6}$ and $10^{-4}$ allowances per segment suffice after undoing the scaling. For the direct cumulative calculation each rise in step units is at most 3, checked, and widths are at most 2.701. Each scaled kernel is bounded by 41000 on the ellipse. A terminal factor costs at most 12 there. The mass preceding each replacement is below 3 by the one-kernel bound, starting with $2+E|N|$ for a standard normal $N$. Thus for the nine replacements the total error is below
+The conditional comparison uses the same relaxed polygon for both integrals with the chord padding already in place, as in the height calculation. Use $10^{-10}$ upward padding of the resulting ratios, capped at one. The arm calculations have at most 768 nodes per knot, with the same bounds on step sizes and rises as in the ten-segment calculation above. A terminal weight is bounded by $6+|B(1)|$, within the same factor 22 on the ellipse. The tail bound with eight steps is below $2\cdot10^{-8}$ in scaled mass without the weight and below $10^{-6}$ with it. The same $2\cdot10^{-6}$ and $10^{-4}$ allowances per segment suffice after undoing the scaling. For the direct cumulative calculation each rise in step units is at most 3, checked, and widths are at most 2.701. Each scaled kernel is bounded by 41000 on the ellipse. A terminal factor costs at most 12 there. The mass preceding each replacement is below 3 by the one-kernel bound, starting with $2+E|N|$ for a standard normal $N$. Thus for the nine replacements the total error is below
 $$
  5.02\cdot29^2\cdot\frac{4\cdot3.5^{-44}}{1-1/3.5}
  \cdot41000^2(12^2+8\cdot3\cdot12)<10^{-7}.
 $$
-The first replacement allows both terminal factors. Subsequent ones already include the left factor in the preceding mass. Use $10^{-10}$ downward correction to the Gaussian exponential and terminal gaps, $10^{-8}$ to reflection, $10^{-10}$ relative per step and $10^{-9}$ relative before the final $10^{-7}$ subtraction. Omitting computed terms more than eight step deviations away only decreases the positive quadrature sum.
+The first replacement allows both terminal factors. Subsequent ones already include the left factor in the preceding mass. Apply the $10^{-10}$ correction to the Gaussian exponential and terminal gaps, $10^{-8}$ to reflection, $10^{-10}$ relative per step and $10^{-9}$ relative before the final absolute correction of $2\cdot10^{-7}$, with sign chosen for the required direction. For the lower sum also omit computed terms more than eight step deviations away. In the upper sum the neglected tail at the nine knots costs less than $4\cdot10^{-9}$. With $X$ the maximum absolute ordinate the weights are bounded by $(2+X)^2$. Bound this on $X>7$ by the sum of $(2+|Y|)^2$ over individual ordinates with $|Y|>7$, using variance at most one.
 
-Omit the common mass multiplier $1/(4\cdot32\cdot64\sqrt{2\pi})$ in (14), using just one orientation and halving the direct cumulative mass when the two lines agree. For conversion use $\sqrt{2\pi}>2.50662827$. Scale $F,M$ by $10^9-1,10^9+1$ and round outwards as above. The program checks unscaled box weights below $10^7$ and direct cumulative values below 100. Each converted individual mass fits signed 64 bits. At most $193\cdot128$ atoms of mass at most $2\cdot10^{16}$ with prices below $10^9$ in millionths fit the signed 128-bit sums and products. The length recursion then uses Python integers. See [reproduction](../sim/cart/gate/README.md#averaging-winning-locations).
+Omit the common mass multiplier $1/(4\cdot32\cdot64\sqrt{2\pi})$ in (14), using just one orientation and halving the direct cumulative mass when the two lines agree. For conversion use $2.50662827<\sqrt{2\pi}<2.50662829$. Scale $F,M$ by $10^9-1,10^9+1$ and round outwards as above. The program checks unscaled box weights below $10^7$ and direct cumulative values below 100. Each converted individual mass fits signed 64 bits. At most $193\cdot128$ atoms of mass at most $2\cdot10^{18}$ after allowing the factor 100 from $Q$ with prices below $10^9$ in millionths fit the signed 128-bit sums and products. The length recursion then uses Python integers. See [reproduction](../sim/cart/gate/README.md#averaging-winning-locations).
 
 ## Carrying the surviving mass down the tree
 

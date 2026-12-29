@@ -126,7 +126,7 @@ The first checks include the free zero-cap probability, a comparison with the on
 
 **Computer-assisted.** For perfect pruning of middle-half CART in the Brownian model, including the common root noise, the calculation gives
 $$
- LC(R)>1.4141\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge1.4141,
+ LC(R)>1.5219\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge1.5219,
  \qquad L=2\sqrt[3]6 .
 $$
 Here $R$ is the length of the original root and $C(R)$ is expected cost per unit length. The equal-bin benchmark is 3. This calculation uses no cutoff at 0.67, finite depth, empirical frequency or assumption that one of the four examples occurs. The calculation with continuous winning heights has not had independent AI review. No human has read this.
@@ -151,13 +151,13 @@ For lengths from 7 use the [common cap at the actual midpoint](cart-barrier.md#a
 
 Now use the [two-line estimate averaged over winning locations](cart-walls.md#averaging-the-two-line-prices) from length 1.5 up to 12. At each length use its unrestricted value if larger. Propagate these improved values in the common cap calculation from length 7 onwards. The two-line estimate in this step uses the continuous signed pin law under all inherited upper tests. It is independent of the tentative change to the 82-range algorithm in §9.
 
-With no offset the resulting minima from lengths 3 and 24 are 1160949 (578) and 1378031 (6143). With offset 0.325 the minimum from length **2** is 1412473 (12287). This calculation uses the same units as the table.
+With no offset the resulting minima from lengths 3 and 24 are 1242653 (576) and 1485785 (6157). With offset 0.325 the minimum from length **2** is 1520148 (12315). This calculation uses the same units as the table.
 
 Let $D(R)=RC(R)-1$ be the expected **total** cost excluding common noise. Above length 96 each signed split pays at least 0.325 in expectation. This uses the smaller bound on $[96,128)$ and $[128,\infty)$. Both children have length at least 24, so the payment cancels one of their two offsets in the [large-node extension](cart-shape.md#3-full-pruning). The same argument applies at any fixed signed address with its inherited upper tests. The extension terminates since each descent reduces length by a factor at most $3/4$. Thus
 $$
- 3.63(D(R)+0.325)\ge 1.412473 R \qquad(R\ge2).
+ 3.63(D(R)+0.325)\ge 1.520148 R \qquad(R\ge2).
 $$
-Restore the common unit of noise and use $3.6342^3<48=L^3$. For $R\ge2$ this gives $LC(R)>1.412473\cdot3.6342/3.63>1.4141$. Below 2 common noise alone suffices.
+Restore the common unit of noise and use $3.6342^3<48=L^3$. For $R\ge2$ this gives $LC(R)>1.520148\cdot3.6342/3.63>1.5219$. Below 2 common noise alone suffices.
 
 **Lean, conditional.** [Layers.restore_locations](../lean/HaarRisk/CartLayers.lean) checks this last implication assuming the displayed inequality, nonnegative cost and $L\ge3.6342$. The same file checks the earlier height column in `Layers.restore_heights`. The analytic and computational assumptions of the ranges calculation still apply. For the strongest estimate [generate the height table and average the locations](../sim/cart/gate/README.md#averaging-winning-locations). For the other columns and Lean run from the repository root with the project's Lean environment.
 

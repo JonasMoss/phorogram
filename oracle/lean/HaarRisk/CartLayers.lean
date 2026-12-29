@@ -246,8 +246,8 @@ theorem restore_heights {R L cost : ℝ} (hl : 3.6342 ≤ L) (hc : 0 ≤ cost)
 /-- Table implication in cart-propagation.md §8 after averaging over
 locations. The hypothesis includes the extension beyond length 96. -/
 theorem restore_locations {R L cost : ℝ} (hl : 3.6342 ≤ L) (hc : 0 ≤ cost)
-    (hb : 2 ≤ R → 1.412473*R ≤ 3.63*(cost+0.325)) :
-    1.4141*R < L*(cost+1) := by
+    (hb : 2 ≤ R → 1.520148*R ≤ 3.63*(cost+0.325)) :
+    1.5219*R < L*(cost+1) := by
   have hscale := mul_le_mul_of_nonneg_right hl (show 0 ≤ cost+1 by linarith)
   rcases le_total 2 R with h|h
   · linarith [hb h]
