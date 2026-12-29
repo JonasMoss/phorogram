@@ -74,6 +74,10 @@ open OracleCount.GridCone
 #check stable_erase
 #print eraseCover
 #check stable_erase_cover
+#print stripKnown
+#check stripKnown.moment
+#print crowdedBins
+#check stable_many
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -425,10 +429,12 @@ open OracleCount.GridCone
 #print axioms measurableSet_sidePrefix
 #print axioms sideContact_trace
 #print axioms sidePrefix_trace
+#print axioms sideContact_rule
 #print axioms side_step_bound
 #print axioms side_product
 #print axioms side_cost
 #print axioms side_event
+#print axioms sideRule_rare
 #print axioms side_rare
 #print axioms sideBins_le
 #print axioms stable_side
@@ -490,3 +496,18 @@ open OracleCount.GridCone
 #print axioms stripNearSite_of_optimal
 #print axioms erase_keep
 #print axioms stable_erase_cover
+
+-- Contact counts on adaptive paths
+#print axioms stripKnown.measurableSet
+#print axioms stripKnown.hit
+#print axioms stripKnown.bound
+#print axioms strip_weights
+#print axioms stripWeight_sum
+#print axioms stripKnown.moment
+#print axioms stripGrid_mem
+#print axioms measurableSet_stripMany
+#print axioms stripMany_trace
+#print axioms stripMany_rule
+#print axioms stripMany_cutoff
+#print axioms crowdedBins_le
+#print axioms stable_many

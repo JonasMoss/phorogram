@@ -54,6 +54,7 @@ public import GridCounts.StableOpenBoth
 public import GridCounts.StableOrderCriterion
 public import GridCounts.StableStripLimit
 public import GridCounts.StableEraseCover
+public import GridCounts.StableStripPath
 
 /-! # The number of bins on a uniform grid with G cells
 
