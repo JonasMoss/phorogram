@@ -129,7 +129,7 @@ width-and-price	entry	oracle/entries/width-and-price.md	5385	1
 width-and-price	deleted	oracle/PENALISED-LEAN.md	722	0
 width-and-price	proof	oracle/notes/bin-response.md	1699	0
 width-and-price	keep	oracle/sim/homogeneous/check-count.py	494	0
-width-and-price	keep	oracle/sim/homogeneous/check-local-arms.cpp	4639	0
+width-and-price	keep	oracle/sim/homogeneous/check-local-arms.cpp	5207	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-arms.py	146	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-depth.hpp	2532	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-groups.py	3522	0
@@ -149,7 +149,7 @@ width-and-price	keep	oracle/sim/homogeneous/check-local-triples.py	521	0
 width-and-price	keep	oracle/sim/homogeneous/check-three-bin.py	421	0
 width-and-price	keep	oracle/sim/homogeneous/local-continuous-seed.bin	0	0
 width-and-price	keep	oracle/sim/homogeneous/local-continuous.cpp	4806	0
-width-and-price	keep	oracle/sim/homogeneous/local-continuous.py	2099	0
+width-and-price	keep	oracle/sim/homogeneous/local-continuous.py	2137	0
 width-and-price	keep	oracle/sim/homogeneous/local-extrema.hpp	1230	0
 width-and-price	keep	oracle/sim/homogeneous/local-joint-seed.bin	0	0
 width-and-price	keep	oracle/sim/homogeneous/local-levels.csv	129	0
@@ -158,7 +158,7 @@ width-and-price	keep	oracle/sim/homogeneous/local-refined-credits.csv	14337	0
 width-and-price	keep	oracle/sim/homogeneous/local-refined-seed.bin	0	0
 width-and-price	keep	oracle/sim/homogeneous/local-triples.cpp	2497	0
 width-and-price	keep	oracle/sim/homogeneous/local-triples.csv	5	0
-width-and-price	keep	oracle/verify_gap.py	2792	0
+width-and-price	keep	oracle/verify_gap.py	2908	0
 width-and-price	keep	oracle/note/fixed-bin/.gitattributes	0	0
 width-and-price	keep	oracle/note/fixed-bin/README.md	7617	52
 width-and-price	keep	oracle/note/fixed-bin/check.py	400	0

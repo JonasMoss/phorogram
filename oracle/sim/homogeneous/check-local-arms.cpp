@@ -360,6 +360,7 @@ Matrix move(const Matrix &rows, const Matrix &k) {
 }
 struct Edge {
     I gap, w, prefix;
+    int upper;
 };
 struct RowData {
     R x;
@@ -455,7 +456,7 @@ Side paths(Walls walls, int cap13 = 0) {
         RowData e{{i * step, (i + 1) * step}, {}};
         for (int k = 0; k < n; k++)
             if (acc[i][k])
-                e.y.push_back({gap(e.x, {k * step, (k + 1) * step}), acc[i][k], 0});
+                e.y.push_back({gap(e.x, {k * step, (k + 1) * step}), acc[i][k], 0, (k + 1) * step});
         if (e.y.empty())
             continue;
         sort(e.y.begin(), e.y.end(), [](const Edge &a, const Edge &b) { return a.gap < b.gap; });
@@ -473,7 +474,8 @@ Side paths(Walls walls, int cap13 = 0) {
 // The result is in units of 2^(-60) to retain very small intersections.
 constexpr int joint_bits = 60;
 I crossing(I limit_sq, int a, int b, const Side &left, const Side &right,
-           bool complementary = false) {
+           bool complementary = false, int cut_left = 0, int cut_right = 0) {
+    assert(!complementary || (!cut_left && !cut_right));
     Big value = 0;
     for (const auto &u : left)
         for (const auto &v : right) {
@@ -481,13 +483,26 @@ I crossing(I limit_sq, int a, int b, const Side &left, const Side &right,
             if (budget < 0)
                 continue;
             int k = int(v.y.size()) - 1;
+            // For an earlier level retain a cell only if at least
+            // one outer height is below its short-cut wall.
+            I below = 0;
+            if (cut_right)
+                for (auto p : v.y)
+                    if (p.upper <= cut_right)
+                        below += p.w;
             for (auto e : u.y) {
                 while (k >= 0 && max((K / 2 + a) * e.gap + (K / 2 - a) * v.y[k].gap,
-                                     (K / 2 + b) * e.gap + (K / 2 - b) * v.y[k].gap) > budget)
+                                     (K / 2 + b) * e.gap + (K / 2 - b) * v.y[k].gap) > budget) {
+                    if (v.y[k].upper <= cut_right)
+                        below -= v.y[k].w;
                     k--;
+                }
                 if (k < 0)
                     break;
-                value += Big(e.w) * v.y[k].prefix;
+                assert(0 <= below && below <= v.y[k].prefix);
+                I available = (!cut_left && !cut_right) || e.upper <= cut_left
+                                  ? v.y[k].prefix : below;
+                value += Big(e.w) * available;
             }
         }
     if (complementary) {
@@ -503,6 +518,45 @@ I crossing(I limit_sq, int a, int b, const Side &left, const Side &right,
     }
     assert(value >= 0 && value <= Big(S) * S);
     return (value * (b - a) / K) >> (2 * bits - joint_bits);
+}
+
+// Compare the sorted sums with direct enumeration. The outer
+// heights can be out of order when the squared gaps increase.
+void check_crossing() {
+    Side side;
+    for (int h : {32, 56, 88}) {
+        RowData row{{h * step, (h + 1) * step}, {}};
+        for (int i : {20, 31, 63, 70, 95, 98, 115, 127}) {
+            R y{i * step, (i + 1) * step};
+            row.y.push_back({gap(row.x, y), (i + h) * (S / 8192), 0, y.h});
+        }
+        sort(row.y.begin(), row.y.end(), [](auto x, auto y) { return x.gap < y.gap; });
+        I sum = 0;
+        for (auto &e : row.y)
+            e.prefix = sum += e.w;
+        side.push_back(row);
+    }
+    for (int i = 0; i < 5; i++)
+        for (int j = 1; j <= 4; j++)
+            for (int l : {0, 64, 112})
+                for (int r : {0, 72, 96}) {
+                    I limit = j * sq(K) / 4;
+                    Big sum = 0;
+                    for (auto &u : side)
+                        for (auto &v : side)
+                            for (auto x : u.y)
+                                for (auto y : v.y) {
+                                    if ((l || r) && x.upper > l * step && y.upper > r * step)
+                                        continue;
+                                    I p = 10 * gap(u.x, v.x) + 5 * (x.gap + y.gap);
+                                    I d = x.gap - y.gap;
+                                    if (p + i * d <= 10 * limit && p + (i + 1) * d <= 10 * limit)
+                                        sum += Big(x.w) * y.w;
+                                }
+                    I direct = (sum / 10) >> (2 * bits - joint_bits);
+                    assert(crossing(limit, i * K / 10, (i + 1) * K / 10,
+                                    side, side, false, l * step, r * step) == direct);
+                }
 }
 } // namespace mass
 
@@ -595,6 +649,7 @@ I supplement(int j, int panel, Walls x, Walls y) {
 
 I calculate(int j, bool scores_only) {
     I total = 0, simultaneous = 0, extra = 0;
+    I earlier[3]{}, block = 0;
     int panels = j <= 16 ? 5 : 2;
     for (int i = 0; i < panels; i++) {
         int a = i * K / 10, b = (i + 1) * K / 10;
@@ -613,12 +668,35 @@ I calculate(int j, bool scores_only) {
         }
         auto left = mass::paths(x), right = mass::paths(y);
         total += mass::crossing(j * sq(K) / 4, a, b, left, right);
+        if (j == 4) {
+            // Left and right are at distances 1.5-r and 1.5+r
+            // from the origin for the positive shift r.
+            constexpr int l[] = {105, 150, 175};
+            const int h[] = {i == 0 ? 95 : i <= 2 ? 85 : 60, i <= 2 ? 150 : 120, 175};
+            for (int t = 0; t < 3; t++)
+                earlier[t] += mass::crossing((t + 1) * sq(K) / 4, a, b, left, right, false,
+                                             i <= 2 ? K * l[t] / 100 : 0, K * h[t] / 100);
+        }
+        if (j == 8)
+            block += mass::crossing(3 * sq(K) / 4, a, b, left, right);
         if (j <= 10)
             extra += supplement(j, i, x, y);
         if (j == 32) {
             static_assert(2048LL * K * K % 10000 == 0);
             simultaneous += mass::crossing(2048 * sq(K) / 10000, a, b, left, right);
         }
+    }
+    if (j == 4) {
+        for (int t = 0; t < 3; t++) {
+            I bound = mass::Big(earlier[t]) * 1000000000000LL >> mass::joint_bits;
+            assert(0 <= bound && earlier[t] <= total);
+            cout << "Crossings through four, level and trillionths: " << t + 1 << " " << bound << endl;
+        }
+    }
+    if (j == 8 && !scores_only) {
+        I bound = mass::Big(block) * 1000000000000LL >> mass::joint_bits;
+        assert(0 < bound && block <= total);
+        cout << "Crossings three through eight, trillionths: " << bound << endl;
     }
     if (j == 32) {
         I bound = (mass::Big(simultaneous) * 1000000000000000000LL) >> mass::joint_bits;
@@ -675,6 +753,7 @@ int main() {
     static_assert(26189 * 26189 < 685900000 && 685900000 < 26190 * 26190);
     static_assert(5715 * 12 < 68590 && 1714 * 4 < 6859 && 6859 < 1715 * 4);
     static_assert(7560LL * 7560 * 12 < 685900000 && 685900000 < 7561LL * 7561 * 12);
+    mass::check_crossing();
     int a = 0, b = 0, scores = 0;
     cin >> a >> b >> scores;
     assert(cin && ((scores == 2 && a == 1 && b == 13) ||

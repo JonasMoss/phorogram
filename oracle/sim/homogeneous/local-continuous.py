@@ -327,6 +327,10 @@ def paired_confidence(saved, replay):
             assert (on, above, gain, sum(excess), lower) == checks[j]
         print(j, on, above, gain, sum(excess), lower, flush=True)
     print('Subtract 0.0341 from each indicator frequency. Combined one-sided error 1e-12.')
+    # Separate descriptive statistic, outside the 128 simultaneous bounds.
+    block = sum(u < 3 and c >= 8 for c, u in pairs)
+    assert block == 3055
+    print('Exploratory count crossing three through eight on the same path:', block)
 
 
 def main():

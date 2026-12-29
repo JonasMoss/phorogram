@@ -2844,7 +2844,10 @@ bound than in a fixed window. Bounding the mean of the
 [joint minimum](knot-noise.md#testing-every-triple) remains open.
 The [extension comparison](knot-noise.md#a-movable-dip-with-a-choice-of-replies)
 covers levels 4 through 32. Its [height conditions](knot-noise.md#how-much-a-dip-can-certify)
-exclude too much probability to reach the target.
+exclude too much probability to reach the target. The
+[six-level crossing](knot-noise.md#crossing-several-levels-with-one-dip)
+gives a [sufficient probability for one expected level](knot-noise.md#what-remains-to-certify).
+Try the chord test on adjacent triples sharing the same cuts.
 The [fixed refinement test](knot-noise.md#refine-only-the-affordable-continuations)
 clears the equal-bin benchmark using unrounded loss at $d=1.9$ and
 price zero (**Simulation**). Its count endpoint is below eight.

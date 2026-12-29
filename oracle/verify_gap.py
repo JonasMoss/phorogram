@@ -289,6 +289,14 @@ def check_sums(output):
             raise RuntimeError("incomplete movable dip contributions")
     if len(simultaneous) != 1 or simultaneous[0][0] < 5829:
         raise RuntimeError("missing simultaneous crossing")
+    previous = rows("arms", "Crossings through four, level and trillionths:", 2)
+    block = rows("arms", "Crossings three through eight, trillionths:", 1)
+    if ([j for j, _ in previous] != [1, 2, 3] or
+            any(z < floor or z > arms[0][1] for (_, z), floor in
+                zip(previous, (719799, 46716341, 141393214)))):
+        raise RuntimeError("invalid earlier crossing contributions")
+    if len(block) != 1 or not 93295951 <= block[0][0] <= arms[4][1]:
+        raise RuntimeError("invalid crossing of levels three through eight")
     low_caps = rows("low_caps", "Outside all tilted walls, level and units of 1e-18:", 2)
     floors = (10346, 91394, 76565, 184084, 96161, 336168, 414103, 278009, 67518,
               13876, 47082, 11695, 3354)
@@ -333,12 +341,17 @@ def check_sums(output):
             any(both[3000*j] < p for j, p in enumerate(last, 12))):
         raise RuntimeError("insufficient upper levels")
     lower = sum(initial)
-    # The all-level witness is already counted on row 32.
-    combined = 1000*lower + sum(joint) + sum(z for _, z in arms + outside)
+    # The six-level witness is part of row eight and the all-level
+    # witness is part of row 32. Neither earns additional credit here.
+    if 1000*lower + 6*106434000000 < 10**12:
+        raise RuntimeError("one-level sufficient condition failed")
+    combined = 1000*lower + sum(joint) + sum(z for _, z in previous + arms + outside)
     # Add at the original precision, then round down to trillionths.
     combined += sum(p for _, p in low_caps) // 10**6
-    if (lower < 361401513 or combined < 368062112664 or
-            combined + reversals[0][0] < 368062151880 or
+    if (1000*initial[2] + joint[2] + previous[2][1] < 48116479891 or
+            1000*initial[7] + arms[4][1] + outside[4][1] < 3498443717 or
+            lower < 361401513 or combined < 368250942018 or
+            combined + reversals[0][0] < 368250981234 or
             1000*initial[0]+two[0] < 165420699252 or 1000*initial[1]+two[1] < 85166826385):
         raise RuntimeError("combined level bounds too low")
 
@@ -362,11 +375,11 @@ def check_sums(output):
         levels[j] += b
     bounds.append(integrate(two_levels))
     levels.extend([0] * (32-len(levels)))
-    for j, p in arms + outside:
+    for j, p in previous + arms + outside:
         levels[j-1] += p
     levels[0] += reversals[0][0]
     bounds.append(integrate(levels))
-    if any(x <= Fraction(y) for x, y in zip(bounds, ('0.3321334', '0.3321705', '0.3322801'))):
+    if any(x <= Fraction(y) for x, y in zip(bounds, ('0.3321334', '0.3321705', '0.3322843'))):
         raise RuntimeError(f"insufficient integrated means {bounds}")
 
 

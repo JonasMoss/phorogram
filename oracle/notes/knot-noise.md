@@ -3429,6 +3429,13 @@ is above $0.9253-0.150285>0.7750$. These deductions use no
 additional sampled statistics. The [direct lower bounds](#crossings-outside-all-the-tilted-walls)
 are much smaller.
 
+**Crossing three through eight together (Simulation).** The
+replay gives 3055 of 14336 paths with $U_3<3$ and $C\ge8$.
+These paths are counted at all six levels. This is an exploratory
+frequency of $21.31\%$ for a sufficient event, outside the family
+of 128 bounds. The [deterministic calculation](#crossing-several-levels-with-one-dip)
+uses none of these observations.
+
 **Simultaneous error.** For each $L_j$ use the [count product](#refine-only-the-affordable-continuations)
 with $L_j$ in place of $C$, cap $33-j$ and
 $\alpha=10^{-12}/128$. For any one indicator $I$, subtract
@@ -4834,7 +4841,7 @@ $V(C)=2d(C-b)$. For the [local tests](#testing-every-triple) and
 the [32 levels](#how-much-do-crossings-contribute),
 $$
  \begin{aligned}
- E U&>0.3321334,& E N&>0.3680621,\\
+ E U&>0.3321334,& E N&>0.3682509,\\
  \Pr\{V(Q_2)>1/4\}&>0.1654206,&
  \Pr\{V(Q_2)>1/2\}&>0.0851668,\\
  \Pr\{U>r_*\}&\ge0.0032465.
@@ -6190,7 +6197,9 @@ Use the first three short-cut rows for $Q_2$. For $D_{\rm cut}$
 replace them by the other three rows. The two tests can count
 the same paths.
 
-For levels 4 through 32 use the [movable dip](#a-movable-dip-with-a-choice-of-replies).
+At levels 1 to 3 the [crossings through level four](#crossing-several-levels-with-one-dip)
+add $0.000188829354$ to the joint test. For levels 4 through 32
+use the [movable dip](#a-movable-dip-with-a-choice-of-replies).
 Its first table contributes $0.002132479114$. There
 $V(U)\le V(Q_3)\le j/4$, so these events are disjoint from the
 central test at their own level. The seven extra rows contribute
@@ -6199,14 +6208,14 @@ $|W(1)-W(-1)|<\sqrt{2v}$, whereas the central test requires at
 least $\sqrt{2v}$. Omit the 41 billionths from the fourth
 short-cut row. The [crossings outside every tilted wall](#crossings-outside-all-the-tilted-walls)
 add $1630355$ units of $10^{-18}$, rounded down to one trillionth
-after summing. This gives $E N(D_{\rm cut})\ge0.368062112664$.
+after summing. This gives $E N(D_{\rm cut})\ge0.368250942018$.
 Adding the [first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
 gives
 $$
- E N(Q_{23})\ge E N(H_2)>0.368062151880 .
+ E N(Q_{23})\ge E N(H_2)>0.368250981234 .
 $$
 In particular the bounds on $\Pr\{V(Q_{23})>j/4\}$ at $j=3,8$
-are at least $0.047975086677$ and $0.003498443717$, respectively.
+are at least $0.048116479891$ and $0.003498443717$, respectively.
 These include the central contribution. They bound the probability
 of exceeding a level, irrespective of which test forces it.
 
@@ -6220,7 +6229,7 @@ separate [plateau events](#a-single-split-can-cross-all-32-levels).
 **Integrating the central bounds (Computer-assisted).** With the
 same assumptions the mean bounds are
 $$
- E U>0.3321334,\quad E Q_2>0.3321705,\quad E Q_{23}\ge E H_2>0.3322801 .
+ E U>0.3321334,\quad E Q_2>0.3321705,\quad E Q_{23}\ge E H_2>0.3322843 .
 $$
 The [neighbour calculation](#charging-the-neighbour-on-each-side)
 works at any positive budget $v$ used here. Run it on the coarser
@@ -6237,7 +6246,8 @@ Keep the 109 distinct values. At each take the larger of the
 original and two-depth scalar bounds. At $x=3000j$ through $j=20$
 also include the bounds above for $U$. For $Q_2$ add its three
 short-cut rows. For $H_2$ instead use the three joint rows,
-both movable dip tables through $j=32$ and (D1). Omit the
+the earlier crossings through four, both movable dip tables for
+$j\ge4$ and (D1). Omit the
 smaller additions outside the tilted walls for the mean. Use the larger of the two
 bounds wherever a budget repeats. For each of these three tables
 write $p_x$ for the running maximum from the largest $x$ down,
@@ -7236,6 +7246,58 @@ weights subtract the passing sum with **those identical weights**.
 This sums lower bounds on exactly the retained cells. The height grid
 and lattice test are unchanged, so the additional paths are disjoint
 from the crossing credit on the same row.
+
+#### Crossing several levels with one dip
+
+**Proposition (Computer-assisted).** For the same continuous test at
+$d=1.9$ and zero price, write $C_j=\{N(Q_3)<j\le N(Q_{23})\}$.
+Then
+$$
+ \Pr(C_3\cap C_8)\ge 0.000093295951 .
+$$
+Every path in this intersection crosses all six levels from three
+through eight. To get the bound, keep the [level-eight score walls](#a-movable-dip-with-a-choice-of-replies)
+and replace the right side of the passing lattice inequality by
+$3/4$. This gives $V(Q_3)\le3/4$ and $V(D_{\rm cut})>2$. The paths
+already contribute to the eighth row. The independent AI review of
+the movable dip covered the original weights. The restrictions here
+and the following sums have had no independent AI review.
+No human has read this.
+
+**Reusing the fourth row at earlier levels.** Now keep the
+level-four score walls, with $t/4$ on the right side of the lattice
+inequality for $t=1,2,3$. These paths cross levels $t$ through four.
+Keep only height cells disjoint from the corresponding [short-cut
+contribution](#other-disjoint-paths-and-the-combined-sum) for $D_{\rm cut}$
+at $t$. The resulting additional probabilities are in trillionths.
+
+| $t$ | Additional | Left, shifts 0 to 2 | Right, shift 0 | Right, shifts 1 and 2 | Right, shifts 3 and 4 |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 719799 | 1.05 | 0.95 | 0.85 | 0.60 |
+| 2 | 46716341 | 1.50 | 1.50 | 1.50 | 1.20 |
+| 3 | 141393214 | 1.75 | 1.75 | 1.75 | 1.75 |
+
+As before reflect to $r\ge0$ and use shift interval
+$[i/10,(i+1)/10]$ indexed by $i$. The two outer lattice heights
+$Y_-,Y_+$ measure rises from the dip to points at absolute times
+$1.5-r,1.5+r$. On the short-cut event $W(r)\le-z$, since the
+early minimum used there lies in $[-1/2,1/2]$. Hence the rises
+are at least the lower steps imposed on $W+z$ at these times.
+The last four columns give lower bounds on those steps throughout
+each interval. Omit the left test for $i=3,4$.
+
+Keep a cell if either applicable outer height has upper endpoint
+at most its tabulated bound, ignoring null ties. In the
+[checker](../sim/homogeneous/check-local-arms.cpp) the sorted
+sum for each left cell uses the whole passing right prefix if
+the left test succeeds. Otherwise it uses just the part passing
+the right height test. This counts the union once. A direct
+enumeration checks the rule on a small array. The passing lattice
+separates these cells from the central contribution at $t$.
+The fourth-row walls imply the [tilted condition](#letting-the-path-choose-a-slope)
+at $t$ with slope zero, so they are also disjoint from the
+[crossings outside those walls](#crossings-outside-all-the-tilted-walls).
+Use the additional probabilities only at their respective levels.
 
 #### How much a dip can certify
 
@@ -9137,7 +9199,9 @@ python3 oracle/verify_gap.py full
 ```
 
 * **Quick** is the default. It checks the entries, builds the local
-  binaries and runs the score and geometry checks including the movable dip at level eight.
+  binaries and runs the score and geometry checks including the
+  movable dip at level eight and direct enumeration of the weighted
+  lattice sums on a small array.
   It also checks the three-phase mixture and the upper bounds for
   [tilted dips](#letting-the-path-choose-a-slope).
   It checks the first central row and the first three neighbour charges on the
@@ -9155,7 +9219,8 @@ python3 oracle/verify_gap.py full
   integration, the 109 budgets for the mean at both depths, all 54 location groups,
   the finer two-depth sums through level eleven, 45 early and 15 late groups,
   the six short-cut probabilities and their matching score profiles,
-  all 29 movable dip rows, seven additions beyond the lattice cells,
+  all 29 movable dip rows, the six-level intersection, the three
+  earlier crossings through four, seven additions beyond the lattice cells,
   all 13 crossings outside the tilted walls,
   the [upper bounds](#how-high-the-score-tests-must-reach)
   with only three-to-three tests, the remaining local
@@ -9204,7 +9269,7 @@ In the first nine rows each filename begins with `check-local-`.
 | [Score-free benchmark](#a-benchmark-without-the-score) and [paired points](#pairing-points-one-bin-apart) | [geometry.js](../sim/homogeneous/check-local-geometry.js), [pairs.py](../sim/homogeneous/check-local-pairs.py) | **Computer-assisted** bounds and the [limit of using total increments](#what-the-total-increment-can-certify) |
 | [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) with [one](../sim/homogeneous/check-local-locations.hpp) or [two](../sim/homogeneous/check-local-depth.hpp) depths, plus [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** central count and mean, with location additions through level nine and [short-cut probabilities](../sim/homogeneous/check-local-rivals.cpp) through level three |
 | [How high the score tests must reach](#how-high-the-score-tests-must-reach) | [mixture.py](../sim/homogeneous/check-local-mixture.py), [mixture.cpp](../sim/homogeneous/check-local-mixture.cpp) and `halves.cpp ceiling` | **Computer-assisted** upper bounds from rigid lists |
-| [Movable dip](#a-movable-dip-with-a-choice-of-replies) | [arms.cpp](../sim/homogeneous/check-local-arms.cpp) and [arms.py](../sim/homogeneous/check-local-arms.py) | **Computer-assisted** crossings at levels 4 through 32 and disjoint additions through level 10. Use `--outside` for the [other crossings](#crossings-outside-all-the-tilted-walls). [slopes.py](../sim/homogeneous/check-local-slopes.py) bounds the [enlarged event](#letting-the-path-choose-a-slope) |
+| [Movable dip](#a-movable-dip-with-a-choice-of-replies) | [arms.cpp](../sim/homogeneous/check-local-arms.cpp) and [arms.py](../sim/homogeneous/check-local-arms.py) | **Computer-assisted** crossings at levels 4 through 32, [crossings of several levels](#crossing-several-levels-with-one-dip) and disjoint additions through level 10. Use `--outside` for the [other crossings](#crossings-outside-all-the-tilted-walls). [slopes.py](../sim/homogeneous/check-local-slopes.py) bounds the [enlarged event](#letting-the-path-choose-a-slope) |
 | [First-level crossing](#an-explicit-crossing-at-the-first-level) | [sharing.py](../sim/homogeneous/check-local-sharing.py) | **Computer-assisted** first-level crossings from sharing both bins and [adding the second triple](#a-first-level-crossing-from-a-dip-between-possible-cuts), plus disjoint contributions for $U$ and $H_2$ |
 | [Point pairs with a neighbouring bin](#one-new-cut-in-place-of-two) | `halves.cpp pair` and [replacement.py](../sim/homogeneous/check-local-replacement.py) | **Computer-assisted** lower bound for the mean loss, with additions at pair indices 1 to 40 |
 | [Four phases](#why-moving-the-cuts-alone-cannot-suffice), [narrow strips](#overlapping-triples-in-narrow-strips) and the [small-loss ratio](#a-bound-on-the-small-loss-ratio) | [phases.py](../sim/homogeneous/check-local-phases.py), [strips.cpp](../sim/homogeneous/check-local-strips.cpp) | **Computer-assisted** restrictions on possible cheap lists |
@@ -9222,25 +9287,39 @@ short on each grid. Neither observation certifies a continuum probability.
 #### What remains to certify
 
 **Next calculation.** The [combined sum](#other-disjoint-paths-and-the-combined-sum)
-is below one. Of the amount credited there, less than $0.0067$
+is below one. Of the amount credited there, less than $0.0069$
 comes from testing the score. Even estimating the first seven levels
 perfectly cannot settle the sum without [higher crossings](#how-high-the-score-tests-must-reach).
 
-Try levels **three and eight** together. The [paired comparison](#comparing-the-two-tests-on-each-path)
-has its largest observed number of crossings at three, while eight
-is the first level beyond the seven-level obstruction. Those data
-can guide the choice of barriers. For the proof, integrate the
-resulting events from scratch. The target for a first milestone is
-one full expected level over all 32 rows.
+**A sufficient probability for one level (Computer-assisted).**
+It suffices to show
+$$
+ p=\Pr\{V(Q_3)\le3/4,\ V(Q_{23})>2\}\ge0.106434 .
+$$
+Indeed on this event $N(U)\le2$ and $N(Q_{23})\ge8$. Everywhere
+else $N(Q_{23})\ge N(U)$. Thus the [score-free bound](#other-disjoint-paths-and-the-combined-sum)
+gives $E N(Q_{23})\ge0.361401513+6p$, reaching $1.000005513$ at
+the displayed probability. This argument gives up every previous
+score contribution and needs no separation from those paths.
+It has had no independent AI review. No human has read this.
 
-The [movable dip](#a-movable-dip-with-a-choice-of-replies) now
-uses separate walls for five height intervals on each side at one.
-Even perfect integration of the same family would fall short of
-one with the other credits held fixed, even with a [free choice of slope](#letting-the-path-choose-a-slope). The [two observations](#crossings-outside-all-the-tilted-walls) give
-positive mass outside these walls, still far too little.
-For more than one triple, use the [adaptive graph](#refining-only-triples-with-a-continuation)
-to keep the three shared cuts. Use a passing unit lattice or
-separate the height events before adding to the central test.
+The [six-level intersection](#crossing-several-levels-with-one-dip)
+has a direct lower bound. Even allowing [every slope and dip location](#letting-the-path-choose-a-slope)
+with the eighth-row inner walls gives probability below $0.044147$.
+So this route to one level needs more than $0.062287$ outside
+those walls. The [paired sample](#comparing-the-two-tests-on-each-path)
+suggests looking for several ways to exclude cheap lists on each path.
+
+For a deterministic calculation, try a unit lattice with $V\le3/4$
+and use the [adaptive graph](#refining-only-triples-with-a-continuation)
+to keep only chains with $V\le2$. For each surviving pair of
+adjacent triples retain the same three cut cells at their join.
+Test the [chord inequality (B)](#where-the-two-bin-test-can-still-win)
+on the common open intervals of each cut box. Integrate each
+path cell once, requiring failure of every surviving chain.
+The [two observations](#crossings-outside-all-the-tilted-walls)
+give a way to verify that a cell falls outside the tilted walls,
+though the sufficient probability above needs no such restriction.
 
 The [fixed refinement test](#refine-only-the-affordable-continuations)
 clears the equal-bin benchmark with its loss statistic
