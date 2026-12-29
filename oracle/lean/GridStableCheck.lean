@@ -160,6 +160,15 @@ open OracleCount.GridCone
 #print riseControl
 #print riseFailures
 #check stable_long_rise
+#check Route.width_rise_over_tiny
+#print PairSlide
+#check turnNear.pair_upper
+#check PairSlide.exclude
+#print pairConflict
+#check pairConflict.of_routes
+#check SlidePlan.pair_flag
+#check stable_pair_shift_many
+#check stable_pair_limit
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -740,6 +749,8 @@ open OracleCount.GridCone
 #print axioms slideValue_move_gap
 #print axioms slideValue_move
 #print axioms SlideSite.exclude
+#print axioms slide_segment_subset
+#print axioms Route.slide_segment_part
 #print axioms turnNear.slide_floor
 #print axioms turnNear.freeSlide
 #print axioms turnNear.slideSite
@@ -750,6 +761,8 @@ open OracleCount.GridCone
 #print axioms FreeSlide.trace
 #print axioms SlideSite.trace
 #print axioms SlideSite.observed
+#print axioms pairFloor.trace
+#print axioms PairSlide.trace
 
 -- Slope comparison and overlap
 #print axioms slide_swap
@@ -802,6 +815,9 @@ open OracleCount.GridCone
 #print axioms SlidePlan.mass
 #print axioms measurableSet_slideFlag
 #print axioms SlidePlan.flag_bound
+#print axioms pairConflict.of_routes
+#print axioms SlidePlan.pair_flag
+#print axioms slideConflict.pair
 #print axioms SlidePlan.flag
 
 -- Counting forced visits
@@ -812,15 +828,18 @@ open OracleCount.GridCone
 #print axioms stable_slide_tail
 #print axioms slide_exp
 #print axioms stable_slide_noise
+#print axioms slide_drift_pair
 #print axioms slide_drift
 #print axioms slideOffsets_card
 #print axioms slideOffsets_mem
 #print axioms mem_slideSites
+#print axioms slide_grid_pair
 #print axioms slide_grid
 #print axioms measurableSet_slideGridFlag
 #print axioms slideGridFlag_bound
 #print axioms slideGridFlag_of_conflict
 #print axioms stable_slide
+#print axioms slide_scale_general
 #print axioms slide_scale
 #print axioms slide_rate
 #print axioms stable_slide_limit
@@ -838,6 +857,7 @@ open OracleCount.GridCone
 #print axioms slideRival.conflict
 #print axioms slideKnots_assign_many
 #print axioms slideKnots_assign
+#print axioms stable_pair_shift_many
 #print axioms stable_slide_shift_many
 #print axioms stable_slide_shift
 #print axioms stable_slide_knots_many
@@ -900,3 +920,17 @@ open OracleCount.GridCone
 #print axioms riseControl_of_good
 #print axioms riseFailures_count
 #print axioms stable_long_rise
+
+-- Sliding a group of knots
+#print axioms Route.width_rise_over_tiny
+#print axioms turnNear.pair_upper
+#print axioms pairValue_diag
+#print axioms FreeSlide.pair
+#print axioms PairSlide.exclude
+#print axioms turnNear.pair_floor
+#print axioms measurableSet_pairFloor
+#print axioms measurableSet_pairSlideEvent
+#print axioms measurableSet_pairGridFlag
+#print axioms pairGridFlag_bound
+#print axioms pairGridFlag_of_conflict
+#print axioms stable_pair_limit
