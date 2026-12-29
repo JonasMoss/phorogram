@@ -27,6 +27,9 @@ public import GridCounts.PathExample
 public import GridCounts.CostAgreement
 public import GridCounts.CostSandwich
 public import GridCounts.CostExample
+public import GridCounts.GaussPlain
+public import GridCounts.GaussMeans
+public import GridCounts.GaussExample
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -105,6 +108,13 @@ reflected pilot on the two polynomial grid ranges. CostRanges
 gives the scaled errors in probability, CostExample checks the
 quadratic density, and CostSandwich proves the inequalities (5.4).
 See GridCostCheck.lean for statements and axiom checks.
+
+GaussWindow proves the total variation bound (5.2) on every
+finite window grid and controls the change of scale. GaussPlain
+and GaussReflected prove the uniform limits for the reflected pilot.
+GaussExample checks the integer grids on the quadratic density.
+GaussMeans derives (5.3) given uniform bounds on the two second
+moments at the negative prices. See GridGaussCheck.lean.
 
 Plan.
 
