@@ -14,7 +14,7 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.GridCone
 
-private theorem cut_right (a t : ℝ) {h : ℝ} (hh : 0 < h) :
+theorem long_grid_right (a t : ℝ) {h : ℝ} (hh : 0 < h) :
     ∃ y ∈ latticeSites a h, t ≤ y ∧ y ≤ t+h := by
   let i := ⌈(t-a)/h⌉
   have hlo := (div_le_iff₀ hh).mp (Int.le_ceil ((t-a)/h))
@@ -28,16 +28,16 @@ private theorem cut_right (a t : ℝ) {h : ℝ} (hh : 0 < h) :
 
 theorem long_grid_middle {a u v d h : ℝ} (hh : 0 < h) (hhd : h ≤ d) (hw : 4*d ≤ v-u) :
     ∃ y ∈ latticeSites a h, u+d ≤ y ∧ y+d ≤ v := by
-  obtain ⟨y,hy,hl,hr⟩ := cut_right a ((u+v)/2) hh
+  obtain ⟨y,hy,hl,hr⟩ := long_grid_right a ((u+v)/2) hh
   exact ⟨y,hy,by linarith,by linarith⟩
 
 theorem long_grid_cuts {a l r u v d h : ℝ} (hh : 0 < h) (hhd : h ≤ d)
     (hul : u ≤ l) (hrv : r ≤ v) (hw : 8*d ≤ r-l) :
     ∃ x ∈ latticeSites a h, ∃ y ∈ latticeSites a h, ∃ z ∈ latticeSites a h,
       u+d ≤ x ∧ x+d ≤ y ∧ y+d ≤ z ∧ z+d ≤ v ∧ l ≤ x ∧ z ≤ r := by
-  obtain ⟨x,hx,hxl,hxr⟩ := cut_right a (l+d) hh
-  obtain ⟨y,hy,hyl,hyr⟩ := cut_right a (l+3*d) hh
-  obtain ⟨z,hz,hzl,hzr⟩ := cut_right a (l+5*d) hh
+  obtain ⟨x,hx,hxl,hxr⟩ := long_grid_right a (l+d) hh
+  obtain ⟨y,hy,hyl,hyr⟩ := long_grid_right a (l+3*d) hh
+  obtain ⟨z,hz,hzl,hzr⟩ := long_grid_right a (l+5*d) hh
   refine ⟨x,hx,y,hy,z,hz,?_,?_,?_,?_,?_,?_⟩ <;> linarith
 
 theorem long_grid_overlap {A B t u v ζ : ℝ} (hζ : 0 ≤ ζ)
