@@ -2824,9 +2824,9 @@ gains on paths that stay on one side of the benchmark. The
 [total increment ceiling](knot-noise.md#what-the-total-increment-can-certify)
 shows why the heights at the interior cuts matter. [Keeping two
 increments](knot-noise.md#two-increments-at-a-common-cut) gives a
-mean bound for a common list and probabilities through level 18.
+mean bound for a common list and probabilities through level 20.
 The [combined sum](knot-noise.md#other-disjoint-paths-and-the-combined-sum)
-adds score contributions through level 16. The [phase bounds](knot-noise.md#how-high-the-score-tests-must-reach)
+adds score contributions at all 32 levels. The [phase bounds](knot-noise.md#how-high-the-score-tests-must-reach)
 show why the two-bin test needs to contribute above level seven.
 For [neighbouring triples](knot-noise.md#sharing-two-bins-between-neighbouring-triples),
 sharing both bins reverses the decision on a set of positive
@@ -2843,8 +2843,8 @@ those moves and the three-to-two tests give a stronger lower-tail
 bound than in a fixed window. Bounding the mean of the
 [joint minimum](knot-noise.md#testing-every-triple) remains open.
 The [extension comparison](knot-noise.md#a-movable-dip-with-a-choice-of-replies)
-covers levels 4 through 16. Its [probability bound](knot-noise.md#what-remains-to-certify)
-is still small.
+covers levels 4 through 32. Its [height conditions](knot-noise.md#how-much-a-dip-can-certify)
+exclude too much probability to reach the target.
 The [fixed refinement test](knot-noise.md#refine-only-the-affordable-continuations)
 clears the equal-bin benchmark using unrounded loss at $d=1.9$ and
 price zero (**Simulation**). Its count endpoint is below eight.

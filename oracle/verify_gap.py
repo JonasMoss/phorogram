@@ -245,14 +245,23 @@ def check_sums(output):
     two = short_rows("Two", (2707294252, 499473385, 53261373))
     joint = short_rows("Joint", (2806169896, 926578855, 325695677))
     arms = rows("arms", "Movable dip, level and trillionths:", 2)
-    minima = (7053960, 5179652, 3464132, 2147047, 1244580, 677553, 347163,
-              167354, 75756, 32074, 12611, 4567, 1504)
-    if [j for j, _ in arms] != list(range(4, 17)) or any(
-            z < bound for (_, z), bound in zip(arms, minima)):
-        raise RuntimeError("incomplete movable dip contributions")
-    combined = 1000*lower + sum(joint) + sum(z for _, z in arms)
-    if (lower < 335153606 or combined < 339232458381 or
-            combined + reversals[0][0] < 339232497597 or
+    outside = rows("arms", "Outside the lattice cells, level and trillionths:", 2)
+    simultaneous = rows("arms", "All 32 levels on one event, units of 1e-18:", 1)
+    minima = (440252290, 386261882, 327535006, 268706163, 214873805, 165792725,
+              120738916, 72645124, 46898769, 31266104, 22065427, 15421791, 10086717,
+              3865270, 2442611, 1487486, 903903, 522147, 309160, 174716, 101708,
+              58690, 31837, 17397, 9481, 5221, 2699, 1401, 668)
+    other = (151387360, 110722521, 78335292, 53055069, 36996912, 23980103, 15198864)
+    for table, floors in ((arms, minima), (outside, other)):
+        if [j for j, _ in table] != list(range(4, 4 + len(floors))) or any(
+                z < bound for (_, z), bound in zip(table, floors)):
+            raise RuntimeError("incomplete movable dip contributions")
+    if len(simultaneous) != 1 or simultaneous[0][0] < 5829:
+        raise RuntimeError("missing simultaneous crossing")
+    # The all-level witness is already counted on row 32.
+    combined = 1000*lower + sum(joint) + sum(z for _, z in arms + outside)
+    if (lower < 335153606 or combined < 341814205663 or
+            combined + reversals[0][0] < 341814244879 or
             1000*initial[0]+two[0] < 164238093252 or 1000*initial[1]+two[1] < 80439620385):
         raise RuntimeError("combined level bounds too low")
     weighted = sum(pair[:40]) + 4 * sum(pair[40:62]) + 8 * sum(pair[62:])
@@ -299,11 +308,12 @@ def check_sums(output):
         two_levels[j] += a
         levels[j] += b
     bounds.append(integrate(two_levels))
-    for j, p in arms:
+    levels.extend([0] * (32-len(levels)))
+    for j, p in arms + outside:
         levels[j-1] += p
     levels[0] += reversals[0][0]
     bounds.append(integrate(levels))
-    if any(x <= Fraction(y) for x, y in zip(bounds, ('0.3297474', '0.3297974', '0.3298157'))):
+    if any(x <= Fraction(y) for x, y in zip(bounds, ('0.3297474', '0.3297974', '0.3299332'))):
         raise RuntimeError(f"insufficient integrated means {bounds}")
 
 
