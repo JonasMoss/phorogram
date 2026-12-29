@@ -223,16 +223,17 @@ private theorem neg_tally (a : List (ℝ × ℝ)) (F : ℝ → ℝ → ℝ) :
     linarith
 
 /-- Use one set of paths for training, the gap and both perturbations. -/
-theorem paired_split (g : Good X L R k K C h H) {D : ℝ}
+theorem paired_retained (g : Good X L R k K C h H) {D : ℝ}
     (bound : ∀ {x y}, 0 ≤ x → y ≤ 1 → Bin X x y → cap X (2*K) x y →
       |binGap X x y| ≤ D) :
     ∃ (q : Fin (m+1) → ℕ) (a : Fin (m+1) → List (ℝ × ℝ)),
       (∀ i, Chain X (2*K) (L i) (R i) (q i) (tally (a i) (gain X)) (a i)) ∧
       (∑ i, q i) + m = k+1 ∧
+      ((k+1:ℕ):ℝ) ≤ (∑ i, tally (a i) (retained (left (mle n k X) X) (right (mle n k X) X))) + 5*m ∧
       train k X ≤ (∑ i, tally (a i) (gain X)) + 9*m*C ∧
       |gap k X - ∑ i, tally (a i) (binGap X)| ≤ 9*m*D := by
   obtain ⟨q,a,ps,hq,hs⟩ := retained_split g
-  refine ⟨q,a,ps,hq,?_,?_⟩
+  refine ⟨q,a,ps,hq,hs,?_,?_⟩
   · rw [train_sum g.valid]
     exact account (Trade.edges g.valid) g.small
       (fun _ _ e c => g.scan e (.inl (by unfold cap at *; omega))) g.grid ps hq hs
@@ -243,6 +244,17 @@ theorem paired_split (g : Good X L R k K C h H) {D : ℝ}
   simp only [neg_tally,Finset.sum_neg_distrib] at lo
   have hi := account (Trade.edges g.valid) g.small bound g.grid ps hq hs
   exact abs_le.mpr ⟨by linarith,by linarith⟩
+
+theorem paired_split (g : Good X L R k K C h H) {D : ℝ}
+    (bound : ∀ {x y}, 0 ≤ x → y ≤ 1 → Bin X x y → cap X (2*K) x y →
+      |binGap X x y| ≤ D) :
+    ∃ (q : Fin (m+1) → ℕ) (a : Fin (m+1) → List (ℝ × ℝ)),
+      (∀ i, Chain X (2*K) (L i) (R i) (q i) (tally (a i) (gain X)) (a i)) ∧
+      (∑ i, q i) + m = k+1 ∧
+      train k X ≤ (∑ i, tally (a i) (gain X)) + 9*m*C ∧
+      |gap k X - ∑ i, tally (a i) (binGap X)| ≤ 9*m*D := by
+  obtain ⟨q,a,ps,hq,_,hv,hg⟩ := paired_retained g bound
+  exact ⟨q,a,ps,hq,hv,hg⟩
 
 end Retention
 end OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.Segment.Variation

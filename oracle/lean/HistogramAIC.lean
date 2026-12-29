@@ -70,6 +70,7 @@ public import HistogramAIC.LikelihoodReplacement
 public import HistogramAIC.LikelihoodFlanks
 public import HistogramAIC.LikelihoodBisection
 public import HistogramAIC.LikelihoodMergePrice
+public import HistogramAIC.LikelihoodRetained
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable
