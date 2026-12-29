@@ -178,6 +178,13 @@ open OracleCount.GridCone
 #print groupControl
 #print groupFailures
 #check stable_group_match
+#print rimAll
+#check stable_rim_rate
+#check turnNear.prune_tiny
+#print highMatch
+#print highControl
+#check stable_high_match
+#check stable_fine_prune
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -858,7 +865,9 @@ open OracleCount.GridCone
 #print axioms slide_cover_card
 #print axioms stable_slide_shift_noise
 #print axioms slideHit_shift_card
+#print axioms stable_slide_shift_hit_max
 #print axioms stable_slide_shift_hit
+#print axioms stable_slide_shift_tail_real_max
 #print axioms stable_slide_shift_tail_real
 #print axioms stable_slide_shift_tail
 #print axioms slideEligible.position
@@ -866,6 +875,7 @@ open OracleCount.GridCone
 #print axioms slideRival.conflict
 #print axioms slideKnots_assign_many
 #print axioms slideKnots_assign
+#print axioms stable_pair_shift_many_max
 #print axioms stable_pair_shift_many
 #print axioms stable_slide_shift_many
 #print axioms stable_slide_shift
@@ -949,6 +959,7 @@ open OracleCount.GridCone
 #print axioms pairGridFlag_bound
 #print axioms pairGridFlag_of_conflict
 #print axioms stable_pair_limit
+#print axioms fine_length
 #print axioms pairRoom
 #print axioms Route.pair_rise
 
@@ -957,9 +968,64 @@ open OracleCount.GridCone
 #print axioms group_conflict
 #print axioms group_witness
 #print axioms group_count
+#print axioms group_slides
+#print axioms group_test_of_slides
 #print axioms stable_group_test
 #print axioms groupAlt.predict
+#print axioms group_many_of_slides
 #print axioms stable_group_many
 #print axioms stable_initial_width
+#print axioms Route.rise_fits
 #print axioms groupFailures_count
+#print axioms group_match_of_slides
 #print axioms stable_group_match
+
+-- Counting all visits close to either endpoint
+#print axioms measurableSet_rimPrefix
+#print axioms rimPrefix_trace
+#print axioms rim_step_bound
+#print axioms rim_product
+#print axioms rimPath_sum
+#print axioms rimPath_cost
+#print axioms rimPath_event
+#print axioms rimPath_rare
+#print axioms stripKnown.rim_moment
+#print axioms measurableSet_rimMany
+#print axioms rimMany_trace
+#print axioms rimMany_rule
+#print axioms stable_rim_first
+#print axioms Route.rimPool_card
+#print axioms stable_rim_budget
+
+-- Vertical shifts in a larger strip
+#print axioms rimSource_congr
+#print axioms rimTarget_congr
+#print axioms measurableSet_rimSource
+#print axioms measurableSet_rimTarget
+#print axioms rimSource.near
+#print axioms rimSource.shift
+#print axioms rimSource_prob
+#print axioms rimTarget_charge
+#print axioms rimSource_sum
+#print axioms rimSource_of_optimal
+#print axioms Route.rimAll_le
+#print axioms stable_rim_shifts
+#print axioms rimFactor_pos
+#print axioms rim_scale
+#print axioms Route.rimKnots_le_all
+#print axioms stable_rim_rate
+
+-- Fine time matches between returns
+#print axioms BestPath.zero_on_knots
+#print axioms BestPath.no_adjacent_tiny
+#print axioms turnNear.prune_tiny
+#print axioms fine_scale
+#print axioms stable_fine_shift_many
+#print axioms fine_slides
+#print axioms highMatch_of_near
+#print axioms highFailures_count
+#print axioms fine_margin
+#print axioms fine_interval
+#print axioms stable_high_match
+#print axioms fine_allowance
+#print axioms stable_fine_prune
