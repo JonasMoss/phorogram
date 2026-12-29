@@ -4524,6 +4524,27 @@ concentration or the change of law.
 Build with <code>lake build HistogramAIC.LikelihoodScoreBudget</code>.
 No human has read this proof.
 
+**Lean.** [<code>Short.ScorePair.fitted</code>](../lean/HistogramAIC/LikelihoodScoreRates.lean)
+discharges both overhead inequalities. For fixed admissible window,
+mesh and motion parameters and each $\varepsilon>0$, the scheduled
+scores satisfy <code>BlocksAt.Local</code> with $e=\varepsilon n^{1/3}$
+simultaneously for $cd\le k+1\le Md$ outside a measurable iid event
+of probability $O(L^{-4})$.
+
+The price premium is $\gamma L/(1152M^3)$. The pair allowance plus two
+is eventually bounded by the block width times $d$, by the pair
+fraction estimate at $W=1$. This gives $B=O(n^{2/25})$ in
+[<code>Short.ScorePair.count_rate</code>](../lean/HistogramAIC/LikelihoodScoreRates.lean)
+and clipping height $O(n^{2/25}L)$ in
+[<code>Short.ScorePair.height_rate</code>](../lean/HistogramAIC/LikelihoodScoreRates.lean).
+By [<code>Short.ScorePair.overhead_rate</code>](../lean/HistogramAIC/LikelihoodScoreRates.lean)
+both left sides are $O(n^{1/3-2/25}L^{2/3})$. Dividing by
+$\tau n^{1/3}$ leaves $O(n^{-1/50}L^{2/3})=o(1)$.
+This proves the fitted local comparison. The mesh concentration and
+population secant comparisons are separate steps.
+Build with <code>lake build HistogramAIC.LikelihoodScoreRates</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along

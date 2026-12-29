@@ -3333,9 +3333,10 @@ minimax claim over all of $\ell^2$.
   upper clipping and combined derivative comparison).
   [<code>Short.ScorePair.local_event</code>](../lean/HistogramAIC/LikelihoodScoreBudget.lean)
   supplies clipping and the fitted local comparison (**Lean, conditional**
-  on two deterministic overhead inequalities). Next bound the scheduled
-  winner count and discharge both inequalities.
-  Poisson block tests and the change of law
+  on two deterministic overhead inequalities). [<code>Short.ScorePair.fitted</code>](../lean/HistogramAIC/LikelihoodScoreRates.lean)
+  discharges both inequalities (**Lean**). Next apply
+  <code>Family.concentrate</code> using the proved clipping height and
+  bound the mesh tail budget. Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.

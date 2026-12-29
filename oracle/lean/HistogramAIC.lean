@@ -90,6 +90,7 @@ public import HistogramAIC.LikelihoodPulseSlope
 public import HistogramAIC.LikelihoodDecodedMotion
 public import HistogramAIC.LikelihoodScorePair
 public import HistogramAIC.LikelihoodScoreBudget
+public import HistogramAIC.LikelihoodScoreRates
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable
