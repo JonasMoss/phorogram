@@ -14,13 +14,16 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
   exponential smoother, a quartic split, then one more knot on each side.
   [AI reviews](../../reviews/histogram-constants.md) cover sections 3a through
   3h and Proposition 11. Sections 3i through 3k and the corollary to Proposition 11
-  await independent review. No human has read these proofs.
+  have a [self-audit](../../reviews/histogram-constants.md#self-audit-of-the-lower-bounds)
+  and await independent review. No human has read these proofs.
 * **Simulation.** [Route 3](../../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell)
   gives $C\approx0.220$ and $c\approx0.153$. The 59,904 rows in
   [ranges.csv.gz](ranges.csv.gz) and the [control variate](../placement/multilevel.txt)
   are tracked. No local run directory is needed.
-* **Lower bound to improve.** Check the edge argument in (22) of section 3i
-  independently, then the two-distance inequality (23) of section 3j.
+* **Lower bounds.** [Issue #39](https://github.com/JonasMoss/phorogram/issues/39)
+  tracks the review. Start with [the edge argument in (22)](../../notes/brownian-constant.md#how-a-contact-changes-the-slope).
+  Check that the extreme pairs at a multiple tie give the edge jump,
+  then check the two-distance inequality (23) of section 3j.
   [Tuning the separation](../../notes/brownian-constant.md#how-much-can-the-separation-buy)
   in section 3k can gain less than $0.00000032$. To try several
   separations in (24), bound the total weight spent at each time by

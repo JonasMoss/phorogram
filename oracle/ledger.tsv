@@ -362,9 +362,9 @@ oracle-loss	proof	oracle/notes/grid-excess-lower.md	2176	0
 oracle-loss	proof	oracle/notes/grid-excess-upper.md	2124	0
 oracle-loss	base	oracle/notes/bin-budget.md	6088	0
 oracle-loss	proof	oracle/notes/any-knots.md	1593	0
-oracle-loss	proof	oracle/notes/brownian-constant.md	18515	0
+oracle-loss	proof	oracle/notes/brownian-constant.md	18707	0
 oracle-loss	proof	oracle/notes/constant-c.md	7148	0
-oracle-loss	keep	oracle/reviews/histogram-constants.md	3308	0
+oracle-loss	keep	oracle/reviews/histogram-constants.md	3690	0
 oracle-loss	keep	oracle/sim/constc/verify.py	300	0
 oracle-loss	keep	oracle/sim/constc/test_verify.py	242	0
 oracle-loss	keep	oracle/sim/constc/bound.py	790	0
