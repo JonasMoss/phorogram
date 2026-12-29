@@ -1686,7 +1686,7 @@ level we use different paths.
 **Proposition (Computer-assisted).** In the same continuous window
 at $d=1.9$ and zero price,
 $$
- \Pr\{V(D_{\rm cut})<0.24,\ V(H_1)>0.26\}>8\cdot10^{-47}.
+ \Pr\{V(D_{\rm cut})<0.24,\ V(H_1)>0.26\}>3.4\cdot10^{-45}.
 $$
 The [checker](../sim/homogeneous/check-local-sharing.py) uses rational
 inequalities and lower sums. The bound measures one restrictive family
@@ -1864,13 +1864,20 @@ hitting probabilities for the two walls. For distances $x,y$ from
 one wall this probability is $\exp(-2xy/a)$. Use the smallest
 distances and truncate the remaining probability at zero.
 For strip width $D$ with $a/D^2\ge0.16$ use the Dirichlet heat
-kernel on an interval. With $\lambda=\pi^2a/(2D^2)$ its first
-sine term is a lower bound after multiplication by
-$1-5e^{-3\lambda}$. Indeed $|\sin(nu)|\le n\sin u$ for $0\le u\le\pi$,
-and the omitted relative terms are bounded by
-$n^2e^{-(n^2-1)\lambda}$, starting at $n=2$ with successive ratios
-below $1/5$. For normalised distance $z\le1/2$ to the nearer
-wall use $\sin(\pi z)\ge 3z-4z^3$ by $3\arcsin z\le\pi z$.
+kernel on an interval. For normalised positions $x,y$ in the strip
+and $\lambda=\pi^2a/(2D^2)$ multiply its first sine term by
+$$
+ 1+4\cos(\pi x)\cos(\pi y)e^{-3\lambda}-10e^{-8\lambda}.
+$$
+This is a lower bound. The second term is exact relative to the
+first and $|\sin(nu)|\le n\sin u$ for $0\le u\le\pi$. Thus the
+omitted relative terms are bounded by $n^2e^{-(n^2-1)\lambda}$
+starting at $n=3$ with successive ratios below $1/10$.
+For normalised distance $z\le1/2$ to the nearer wall use
+$\sin(\pi z)\ge 3z-4z^3$ by $3\arcsin z\le\pi z$. Also
+$1-2z\le\cos(\pi z)\le1-4z^2$ by concavity of cosine and
+$\sin(\pi z/2)\ge\sqrt2 z$. Reflect for the other half and
+use the least product over the two cosine ranges.
 
 The checker rounds masses down in units of $10^{-60}$, uses
 $3.141592<\pi<3.141593$ and encloses $e^{-x}$ between
@@ -2000,22 +2007,24 @@ also checks the elementary inequalities in this proof.
 **Proposition (Computer-assisted).** In the [continuous radius-six window](#sharing-two-bins-between-neighbouring-triples)
 at $d=1.9$ and price zero, with $V(M)=2d(M-d^2/12)$,
 $$
- \Pr\{V(H_1)<0.24,\ V(H_2)>0.26\}>2.35\cdot10^{-9}. \tag{D1}
+ \Pr\{V(H_1)<0.24,\ V(H_2)>0.26\}>2.72\cdot10^{-8}. \tag{D1}
 $$
 The [checker](../sim/homogeneous/check-local-sharing.py) uses rational
 score comparisons and integer lower sums. There has been no independent
 AI review. No human has read this.
 
 A dip on **one side** suffices. The first two tests can pass on the
-unit lattice because their alternative splits stay within one unit of
-zero. A dip just beyond that range gives a better split once the next
+shifted unit lattice because alternative splits stay within one unit
+of the mark. A dip just beyond that range gives a better split once the next
 triples are tested. A cheap list might lean away from the dip.
 In that case we move out by one bin to find the triple that uses it.
 
 **Conditions for ruling out cheap lists.** Work in floor units with
 $T=d^{3/2}$, $A=T^2/12$ and $Y(r)=B(r)+Tr^2/2$ as in
 [(D2)](#the-second-triple-can-change-all-32-decisions-at-once).
-Put $D=1.50$. On the right let $u$ be the first time after 1 that
+Here $B$ may differ from standard two-sided Brownian motion $W$
+by a path-dependent additive constant. This leaves all increments
+unchanged. Put $D=1.50$. Let $u$ be the first time after 1 that
 $B$ hits $-D$. Require $1.21\le u\le1.50$, $B(u+1)\le0.42$ and
 $$
  \begin{array}{c|rr}
@@ -2146,28 +2155,46 @@ in billionths. Bisect the longest width range whenever this fails
 to give strict positivity. Every box is excluded or proves positive
 gain. Thus no list with $V\le0.26$ passes $H_2$.
 
-**Passing the first tests.** For (D1) also require
-$B(\pm1)\in[-0.34,0.25]$, $B(\pm2)\in[-0.35,1.50]$ and
-$B(-r)>-D$ for $1\le r\le2$. Use the following lower walls on
-each half, in addition to all earlier conditions. Choose the column
-by the height at distance one. The first band starts at $-0.34$,
-and each subsequent band starts at the preceding upper edge.
-The upper wall to distance one is $1.50$.
+**A unit lattice centred at a minimum.** For (D1) take $t$ to be
+the time of the minimum of the original Brownian path $W$ over
+$[0,0.20]$. Write $B(r)=W(r)-W(t)$ in the preceding conditions.
+Mark $t$ on the unit lattice from $t-5$ to $t+4$. In coordinates
+about this mark put
 $$
- \begin{array}{c|rrrrrrrrrrrr}
- \text{upper edge}&-.30&-.25&-.20&-.15&-.10&-.05&0&.05&.10&.15&.20&.25\\
- {[0,.70]}&-.36&-.33&-.29&-.26&-.23&-.20&-.16&-.13&-.10&-.08&-.05&-.025\\
- {[.70,1]}&-.40&-.35&-.32&-.28&-.25&-.22&-.19&-.16&-.12&-.09&-.07&-.04
- \end{array}
+ X_\pm(r)=B(t\pm r),\qquad F(y)=B(t+y)+Ty^2/2.
 $$
-Mark zero on the unit lattice from $-4$ to $4$. This gives
-$V\le2(0.34)^2<0.24$. Three-bin replacements are rigid.
-On $[-1,2]$ write $P=Y(-1)$, $R=Y(1)$, $Z=Y(2)$ and $J=Y(y)$
-for a split at $y\in[0,1]$. The two-bin score deficit is
+Subtracting the affine part of the signal leaves all comparisons
+at fixed endpoints unchanged.
+
+On both sides keep $X_\pm$ between zero and $1.50$ until distance
+$0.20$. Keep the upper wall to distance one and require
+$X_\pm(1)\in[-0.40,0.45]$. Use the lower walls in `BANDS` of the
+[checker](../sim/homogeneous/check-local-sharing.py) on
+$[0.20,0.70]$ and $[0.70,1]$. Each row gives the upper edge of
+a band of width $0.05$ for $X_\pm(1)$ and the two lower walls,
+all in thousandths. On the first of these intervals raise the
+lower wall to at least $-0.14$ on the right and $-0.27$ on the left.
+These bounds imply the required walls about zero through time
+$1$ on the right and $0.21$ on the left. In particular $B>-D$
+up to time $1+t$ on the right.
+
+Keep $X_-$ above $-D$ between distances one and two and require
+$X_-(2)\in[-0.35,1.50]$. On the right the previous walls already
+put $X_+(2)$ in this interval since $2+t<u+1$. For
+$L=X_-(1)$, $R_0=X_+(1)$ and $K=X_-(2)$, keep only
+$$
+ t(K-L)^2+L^2+(1-t)R_0^2<0.24 .
+$$
+This is the loss $V$ of the lattice. The extra term at the left
+end pays for the part of the third bin exposed by the shift.
+
+Three-bin replacements are rigid. On $[-1,2]$ about the mark write
+$P=F(-1)$, $R=F(1)$, $Z=F(2)$ and $J=F(y)$ for a split at
+$y\in[0,1]$. The two-bin score deficit is
 $$
  P^2+R^2+(Z-R)^2-\frac{(P-J)^2}{1+y}-\frac{(Z-J)^2}{2-y}.
 $$
-Use $P\in[0.969,1.650]$, $Z\in[4.886,6.740]$ and set $R$ to
+Use $P\in[0.909,1.760]$, $Z\in[4.886,6.740]$ and set $R$ to
 $1.310$ plus the band upper edge, since $2R<Z$ throughout.
 On each panel $[i,j]$ of length $0.002$ take the smaller
 denominators. For $J$ try both endpoints by concavity, using the
@@ -2177,46 +2204,81 @@ convex quadratics in $P,Z$. Minimise each on its interval,
 including the linear cases. The function `unit_lattice` verifies
 strict positivity throughout. Reflect for the left triple.
 
-**An alternative for the count.** Drop the conditions for passing
-the first tests. Instead impose
+**Two disjoint additions for the count.** First use the dip conditions
+with $B=W$ and drop all conditions for passing the first tests.
+Impose
 $$
  -0.40\le B(1)\le0.55,\qquad |B(0.50)-B(-0.50)|<0.50 .
 $$
 On the left take $B(-0.50)\in[-0.64,2]$, $B(-1.50)\in[-1.50,3.50]$
-and stay above $-D$ between them. These paths still have
-$V(H_2)>0.26$. They give more than $339$ billionths disjoint
-from the earlier [first-level contributions](#two-increments-at-a-common-cut).
-They may overlap (D1).
+and stay above $-D$ between them. This gives $V(H_2)>0.26$.
+Second, use the subset of the shifted reversals with $t\ge0.04$
+and $X_->0.14$ over $[0.04,0.20]$. Then $W(t)=-X_-(t)<-0.14$,
+excluded by the first event on $[0,0.50]$.
 
-**Probability for each event.** The function `dip_masses` uses the
+In either construction the minimum of $W$ over $[1,1.50]$ is
+strictly lower than the minimum over $[-1.50,-1]$. Indeed the right
+side reaches $-D$ relative to the chosen height and the left stays
+above it. This makes both events disjoint from either reflection
+even if the two marks differ.
+
+**Probability calculation.** The function `dip_masses` uses the
 [transition bounds](#an-explicit-crossing-at-the-first-level)
 with height cells of width at most $0.01$, rounding masses down in
-units of $10^{-60}$. For (D1) multiply the two half probabilities,
-summing over disjoint endpoint bands on each. For the alternative,
-join the two halves at distance $0.50$, keeping only cell pairs
-entirely within the allowed difference up to null boundaries.
+units of $10^{-60}$. For the unshifted addition join the two halves
+at distance $0.50$, keeping only cell pairs entirely within the
+allowed difference up to null boundaries.
 
-On the right let $s=u-1$, $x=B(1)$ and $y=B(1.70)$.
-Conditional on $x$, the joint density of $s,y$ is
+For the shifted lattice decompose at the minimum as in the
+[earlier crossing](#an-explicit-crossing-at-the-first-level).
+The two meanders have lengths $t,0.20-t$. The walls enforce
+positivity over both these lengths, so the joint weight is
+$dt/2$ times the product of the two entrance derivatives, followed
+by ordinary Brownian transitions. This remains true for joint
+constraints on the two sides by integration over endpoint cells.
+
+For entrance into the strip $(0,1.50)$ at elapsed time $a=0.20$
+or $0.04$, differentiate the image formula at zero. At $0<y<1.50$
+the derivative density is at least
 $$
- \frac{x+D}{s}\phi_s(x+D)\,\phi_{0.70-s}(y+D)
+ \frac{2}{a}\{y\phi_a(y)-(3-y)\phi_a(3-y)\}.
+$$
+The omitted terms pair $3k+y$ against $3(k+1)-y$ for $k\ge1$,
+and $z\phi_a(z)$ decreases there. Take the lesser endpoint for
+the first term and the smaller distance for the subtracted term.
+For the disjoint subset enter at $0.04$ and use the raised wall
+from there to $0.20$.
+
+Use shift panels of width $0.01$. Check the lattice loss at both
+ends since it is affine in $t$. Use the largest possible absolute
+increments on each triple of cells. For each $L$ cell the function
+`shifted_prefixes` sorts the $K$ cells by the bound on $(K-L)^2$
+and takes prefix sums. Then each $R_0$ cell and shift panel
+determines how many of these terms to keep.
+
+On the right put $s=u-1$, $x=B(1+t)$ and $y=B(1.70)$, taking
+$t=0$ for the unshifted addition. Given the path so far the joint
+density of $s,y$ is
+$$
+ \frac{x+D}{s-t}\phi_{s-t}(x+D)\,\phi_{0.70-s}(y+D)
 $$
 by the first passage formula and the strong Markov property.
 Use panels of length $0.002$ for $0.21\le s\le0.50$. Each
-factor separately has its minimum at a corner of its time and
-height rectangle by unimodality in each variable. Multiply the
-two lower bounds and integrate over each panel and height cell.
+factor separately has its minimum at a corner of its duration and
+height rectangle by unimodality in each variable. In particular
+$s-t\ge0.01$. Multiply the lower bounds and integrate over the
+panels and height cells.
 
 Work backwards from $4.50$ through $3.50,u+1,2,1.70$ for the
-remaining weights. Group the time panels into intervals of length
+remaining weights. Group the $s$ panels into intervals of length
 at most $0.03$. The two durations adjacent to $u+1$ are $s$ and
 $1.50-s$. Use the smaller free density at the two extreme durations
 and the bridge losses at the longest duration. For a sine bound
-use the leading term at the longest duration and the relative error
-at the shortest. This is uniform over the group. Finally double
-each lower sum for the disjoint reflection. The checker returns
-$2352$ trillionths for (D1) and $339$ billionths for the count,
-both rounded down.
+use the leading term at the longest duration, the smaller signed
+correction at the two extremes and the error at the shortest.
+Finally double for the disjoint reflection. The lower sums rounded
+down are $27270$ trillionths for (D1), $500$ billionths for the
+unshifted addition and $8$ billionths for the disjoint subset.
 
 ### Testing three consecutive bins against two on the lattice
 
@@ -3889,7 +3951,7 @@ $V(C)=2d(C-b)$. For the [local tests](#testing-every-triple) and
 the [32 levels](#how-much-do-crossings-contribute),
 $$
  \begin{aligned}
- E U&>0.324147,& E N&>0.1893444,\\
+ E U&>0.324147,& E N&>0.1893446,\\
  \Pr\{V(Q_2)>1/4\}&>0.091646,&
  \Pr\{V(Q_2)>1/2\}&>0.044840,\\
  \Pr\{U>r_*\}&>0.0008994.
@@ -4357,29 +4419,32 @@ of the other list. Thus, writing $N(M)$ for the count at $M$,
 $$
  E N(H_1)\ >\ E N(D_{\rm cut})\ \ge\ 0.189344095 .
 $$
-The step from $D_{\rm cut}$ to $H_1$ gains more than $8\cdot10^{-47}$ by the
+The step from $D_{\rm cut}$ to $H_1$ gains more than $3.4\cdot10^{-45}$ by the
 [explicit crossing at the first level](#an-explicit-crossing-at-the-first-level).
 Those paths have $V(D_{\rm cut})<0.24$ so they are outside the
 first-level contributions just counted. For the next step
 [(D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts) gives
-$E[N(H_2)-N(H_1)]>2.35\cdot10^{-9}$ from the first level alone.
+$E[N(H_2)-N(H_1)]>2.72\cdot10^{-8}$ from the first level alone.
 The [tube in (D2)](#the-second-triple-can-change-all-32-decisions-at-once)
 adds 32 times its probability. These two path events are disjoint
-since the tube has $B(\pm r)>-1.50$ throughout $[1.21,1.50]$.
+since the tube has $W(\pm r)>-1.50$ throughout $[1.21,1.50]$
+while the shifted event has $W(t)\le0$ and $W(u)=W(t)-1.50$
+in the chosen orientation.
 
-For the total at $H_2$ use the alternative event in the
+For the total at $H_2$ use the two disjoint additions in the
 [dip calculation](#a-first-level-crossing-from-a-dip-between-possible-cuts).
-The difference at half a unit excludes both signs of the central
-test. On the side of the dip the height at one is in $[-0.40,0.55]$.
-The falling paths require both heights below $-0.50$ and the first
-row of the table requires both above $0.56$. Thus we can add
-$339$ billionths at level one to the sums for $D_{\rm cut}$, giving
+For the unshifted addition the difference at half a unit excludes
+both signs of the central test. On the side of the dip the height at
+one is in $[-0.40,0.55]$. The falling paths require both heights
+below $-0.50$ and the first row of the table requires both above
+$0.56$. The shifted subset has $V(D_{\rm cut})\le V(H_1)<0.24$,
+so it is also outside the previous first-level contributions.
+Thus we can add $500+8$ billionths at level one, giving
 $$
- \Pr\{V(H_2)>1/4\}\ge0.091646879,\qquad
- E N=E N(Q_{23})\ge E N(H_2)\ge0.189344434 .
+ \Pr\{V(H_2)>1/4\}\ge0.091647048,\qquad
+ E N=E N(Q_{23})\ge E N(H_2)\ge0.189344603 .
 $$
-This calculation uses no condition on $H_1$. We do not add the
-reversals again, since they could overlap the alternative event.
+Only the disjoint subset of the reversals is added here.
 Different levels may count the same path.
 
 **A crossing on the same path.** In the first row take $z=0$,
@@ -6426,10 +6491,10 @@ suggest that the second triple on each side contributes more.
 [The simultaneous crossing](#the-second-triple-can-change-all-32-decisions-at-once)
 proves this step can add every level, but the tube gives negligible
 mass. The [dip between possible cuts](#a-first-level-crossing-from-a-dip-between-possible-cuts)
-now needs only one side, but the level-one bound is still small.
-Try shifting the unit lattice to pass the first tests on more paths.
-For the second tests, charge for the outer heights only on the
-extensions still feasible.
+uses a lattice shifted to a nearby minimum. Its level-one bound is
+still small. For a bound on the total, try to exclude entire ranges
+of the three shared cuts, testing each extension only on the range
+where it could pass.
 For a given pair, first propagate feasible extensions from each side and
 only then minimise the sum of costs. The [lattice comparison](#testing-three-consecutive-bins-against-two-on-the-lattice)
 suggests trying $H_3$ first. With $t$ fixed this needs at most

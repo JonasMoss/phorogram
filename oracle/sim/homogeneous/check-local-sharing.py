@@ -4,6 +4,7 @@ and 'Two increments at a common cut'.
 Check the geometry at both signs of the mark, then integrate Brownian
 paths using killed transition densities. All decisions use integers or rationals.
 """
+from bisect import bisect_right
 from fractions import Fraction as Q
 from functools import lru_cache
 from math import isqrt
@@ -122,18 +123,33 @@ def mass(tau, lo, hi, *, shortest=None):
     assert 0 < shortest <= tau
     if lo is not None and hi is not None and 100*shortest >= 16*(hi-lo)**2:
         width = hi-lo
-        # First sine term, with a relative allowance for all the others.
+        # Keep two sine terms. Bound the rest relative to the first.
         lead = decay(3141593**2*tau, 2*10**12*width**2)[0]
-        err = 5*decay(3*3141592**2*shortest, 2*10**12*width**2)[1]
-        assert err < S
-        factor = 2*lead*(S-err)//S
+        low = decay(3*3141593**2*tau, 2*10**12*width**2)[0]
+        high = decay(3*3141592**2*shortest, 2*10**12*width**2)[1]
+        err = 10*decay(8*3141592**2*shortest, 2*10**12*width**2)[1]
+        assert 4*high+err < S
 
-        def sine(cell):
+        @lru_cache(None)
+        def shape(cell):
             u = min(cell[0]-lo, hi-cell[1])
-            return 3*u*width**2-4*u**3
+            assert u >= 0
+            sine = 3*u*width**2-4*u**3
+
+            # Bounds on width^2 cos(pi r) at the cell endpoints.
+            def cosine(v):
+                if 2*v <= width:
+                    return width*(width-2*v), width**2-4*v**2
+                return 4*(width-v)**2-width**2, width*(width-2*v)
+
+            return sine, cosine(cell[1]-lo)[0], cosine(cell[0]-lo)[1]
 
         def spectral(x, y):
-            return (y[1]-y[0])*factor*sine(x)*sine(y)//width**7
+            sx, a, b = shape(x)
+            sy, c, d = shape(y)
+            q = min(a*c, a*d, b*c, b*d)
+            factor = S-err+4*q*(low if q >= 0 else high)//width**4
+            return 2*(y[1]-y[0])*lead*factor*sx*sy//(S*width**7)
 
         return spectral
 
@@ -363,13 +379,16 @@ def dip_geometry():
                     stack.append(box[:i]+(part,)+box[i+1:])
 
 
-# Unit lattice witness. Upper edge of B(1) cell group, lower walls
-# until .70 and from there to 1. The first group starts at -.34.
+# Shifted unit lattice. Heights relative to the mark, in thousandths.
+# Columns give the band upper edge at distance 1 and lower walls
+# from .20 to .70 and from .70 to 1. The first band starts at -.40.
 BANDS = [
-    (-300, -360, -400), (-250, -330, -350), (-200, -290, -320),
-    (-150, -260, -280), (-100, -230, -250), (-50, -200, -220),
-    (0, -160, -190), (50, -130, -160), (100, -100, -120),
-    (150, -80, -90), (200, -50, -70), (250, -25, -40),
+    (-350, -410, -400), (-300, -375, -395), (-250, -335, -360),
+    (-200, -300, -325), (-150, -265, -290), (-100, -235, -260),
+    (-50, -200, -225), (0, -170, -195), (50, -140, -165),
+    (100, -110, -135), (150, -80, -105), (200, -55, -75),
+    (250, -30, -40), (300, -5, -5), (350, 20, 25),
+    (400, 40, 60), (450, 65, 90),
 ]
 
 
@@ -379,18 +398,17 @@ def unit_lattice():
 
     lo, hi = Q('2.6189'), Q('2.619')
     assert lo**2 < Q('1.9')**3 < hi**2 and 1309 < 500*lo < 500*hi < 1310
-    assert 969 < 500*lo-340 and 500*hi+250 < 1650
+    assert 909 < 500*lo-400 and 500*hi+450 < 1760
     assert 4886 < 2000*lo-350 and 2000*hi+1500 < 6740
-    assert 2*340**2 < 240000
     for end, low, late in BANDS:
         R = 1310+end
         assert 2*R < 4886
         for i in range(0, 1000, 2):
             j = i+2
-            for J in ((low if i < 700 else late)+1309*i*i//10**6,
+            for J in ((0 if i < 200 else low if i < 700 else late)+1309*i*i//10**6,
                       1500+(1310*j*j+999999)//10**6):
                 # The two convex quadratics in P and Z separate.
-                P = clamp(Q(-1000*J, i), 969, 1650) if i else (1650 if J < 0 else 969)
+                P = clamp(Q(-1000*J, i), 909, 1760) if i else (1760 if J < 0 else 909)
                 Z = (clamp(Q((2000-j)*R-1000*J, 1000-j), 4886, 6740)
                      if j < 1000 else (6740 if J < R else 4886))
                 assert (P*P+R*R+(Z-R)**2 > Q(1000*(P-J)**2, 1000+i)
@@ -413,25 +431,91 @@ def backward(at, dest, weights, step):
     return [sum(p*step(x, y) for y, p in zip(dest, weights))//S for x in at]
 
 
-def unit_prefix(right):
-    """From zero to one, separating the endpoint bands on each half."""
-    @lru_cache(None)
-    def to_middle(low):
-        t = 500 if right else 210
-        wall = max(low, -140 if right else -270)
-        at, mid = grid(wall, 1500), grid(low, 1500)
-        first = mass(t*1000, wall, 1500)
-        w = [first((0, 0), x) for x in at]
-        return mid, forward(at, w, mid, mass((700-t)*1000, low, 1500))
+def entrance(t, cell):
+    """Strip [0,1.5] entrance derivative, integrated over a height cell."""
+    a, b = cell
+    assert 0 <= a < b <= 1500 and 0 < t <= 200
+    tau = 1000*t
+    lead = min(y*free(tau, y) for y in cell)
+    # First negative image. The remaining images pair to a positive sum.
+    c = 3000-b
+    upper = isqrt(S*S*10**6//(6283184*tau))+1
+    loss = (c*upper*decay(c*c, 2*tau)[1]+S-1)//S
+    return 2*(b-a)*max(0, lead-loss)//t
 
-    dest, weights, start = [], [], -340
+
+def unit_prefix(right, separate=False):
+    """From the minimum to distance one. Work with entrance derivatives."""
+    if separate:
+        # For shifts >= .04, this keeps B(0)-B(t) above .14.
+        assert not right
+        at = grid(140, 1500)
+        w = forward(at, [entrance(40, x) for x in at], at, mass(160000, 140, 1500))
+    else:
+        at = grid(0, 1500)
+        w = [entrance(200, x) for x in at]
+
+    @lru_cache(None)
+    def to_middle(lo):
+        mid = grid(lo, 1500)
+        keep = [(x, p) for x, p in zip(at, w) if x[0] >= lo]
+        return mid, forward(*zip(*keep), mid, mass(500000, lo, 1500))
+
+    dest, weights, start = [], [], -400
     for end, low, late in BANDS:
-        mid, w = to_middle(max(low, -160) if right else low)
+        mid, v = to_middle(max(low, -140 if right else -270))
+        keep = [(x, p) for x, p in zip(mid, v) if x[0] >= late]
         part = grid(start, end)
+        assert late <= start
         dest.extend(part)
-        weights.extend(forward(mid, w, part, mass(300000, late, 1500)))
+        weights.extend(forward(*zip(*keep), part, mass(300000, late, 1500)))
         start = end
     return dest, weights
+
+
+def shifted_prefixes():
+    """Keep triples of cells passing the loss bound for a whole shift panel."""
+    left, w = unit_prefix(False)
+    same, extra = unit_prefix(False, separate=True)
+    right, v = unit_prefix(True)
+    assert left == same == right
+    far = grid(-350, 1500)
+    step = mass(1000000, -DIP, None)
+
+    def tails(x):
+        # Sort the far-left cells by their largest squared increment from x.
+        pairs = sorted((max(abs(z[0]-x[1]), abs(z[1]-x[0]))**2, step(x, z)) for z in far)
+        squares, sums = [], [0]
+        for d, p in pairs:
+            squares.append(d)
+            sums.append(sums[-1]+p)
+        return squares, sums
+
+    tables = [tails(x) for x in left]
+
+    def join(y, t, b):
+        yy = max(y[0]**2, y[1]**2)
+        total = bonus = 0
+        for x, p, q, (squares, sums) in zip(left, w, extra, tables):
+            room = 240*10**6-1000*max(x[0]**2, x[1]**2)
+            # Both ends r of [t,b] must have (1000-r)*yy + r*d < room.
+            if t == 0 and room <= 1000*yy:
+                continue
+            cap = min((room-(1000-r)*yy-1)//r for r in (t, b) if r)
+            weight = sums[bisect_right(squares, cap)]
+            total += p*weight
+            if t >= 40:
+                bonus += q*weight
+        return total, bonus
+
+    panels = []
+    for t in range(0, 200, 10):
+        rows = []
+        for y, p in zip(right, v):
+            total, bonus = join(y, t, t+10)
+            rows.append((y, p*total//S**2, p*bonus//S**2))
+        panels.append((t, t+10, rows))
+    return panels
 
 
 def fresh_prefix():
@@ -457,10 +541,9 @@ def fresh_prefix():
 
 def dip_masses():
     """Same right-hand continuation for the crossing and the disjoint count."""
-    at, w = unit_prefix(False)
-    left = sum(forward(at, w, grid(-350, 1500), mass(1000000, -DIP, None)))
-    prefixes = [unit_prefix(True), fresh_prefix()]
-    totals = [0, 0]
+    panels = shifted_prefixes()
+    at, weights = fresh_prefix()
+    reversal = separate = fresh = 0
 
     # Backwards from 4.50 to 3.50, then u+1, 2 and 1.70.
     end, outer = grid(-1500, 2600), grid(-1500, 1500)
@@ -477,15 +560,26 @@ def dip_masses():
         for s in range(a, b, 2):
             t = s+2
 
-            def visit(cell):
-                return min((y+DIP)*free(1000*r, y+DIP)//r for y in cell for r in (s, t))
+            @lru_cache(None)
+            def visit(cell, lo, hi):
+                return min((y+DIP)*free(1000*r, y+DIP)//r for y in cell for r in (lo, hi))
 
             after = sum(p*(y-x)*min(free((700-r)*1000, y+DIP) for r in (s, t))
                         for (x, y), p in zip(early, w))//S
-            for i, (cells, weights) in enumerate(prefixes):
-                hit = 2*sum(p*visit(x) for x, p in zip(cells, weights))//S
-                totals[i] += hit*after//S
-    return 2*left*totals[0]//S, 2*totals[1]
+            hit = sum(p*visit(x, s, t) for x, p in zip(at, weights))
+            fresh += 2*(t-s)*hit*after//S**2
+            for lo, hi, rows in panels:
+                hit = bonus = 0
+                for x, p, q in rows:
+                    k = visit(x, s-hi, t-lo)
+                    hit += p*k
+                    bonus += q*k
+                # Reflection cancels the 1/2 from the minimum decomposition.
+                # visit is per thousandth of time, shift density per unit.
+                scale = (t-s)*(hi-lo)*after
+                reversal += hit*scale//(1000*S**2)
+                separate += bonus*scale//(1000*S**2)
+    return reversal, separate, fresh
 
 
 def falling_geometry():
@@ -583,15 +677,17 @@ if __name__ == '__main__':
     geometry()
     second_triple()
     side = derivative()
-    assert side**2 * 10**47 > 8*1000*S*S
+    assert side**2 * 10**47 > 340*1000*S*S
     print('First-level shared-bin crossings, lower bound in units of 1e-47:',
           side**2 * 10**47 // (1000*S*S))
     unit_lattice()
     dip_geometry()
-    change, fresh = dip_masses()
-    assert change*10**12 > 2350*S and fresh*10**9 > 339*S
+    change, separate, fresh = dip_masses()
+    assert change*10**12 > 27200*S
+    assert fresh*10**9 > 500*S and separate*10**9 > 8*S and separate <= change
     print('Second-triple reversals, lower bound in trillionths:', change*10**12//S)
     print('Second-triple additions, first-level billionths:', fresh*10**9//S)
+    print('Disjoint shifted reversals, first-level billionths:', separate*10**9//S)
     falling_geometry()
     extra = falling_mass()
     assert extra >= 3194

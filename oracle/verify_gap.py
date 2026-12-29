@@ -135,20 +135,24 @@ def check_sums(output):
     groups = rows("groups", "Level, cut at zero", 3)
     falling = rows("sharing", "Falling paths, additional first-level billionths:", 1)
     dips = rows("sharing", "Second-triple additions, first-level billionths:", 1)
+    shifts = rows("sharing", "Disjoint shifted reversals, first-level billionths:", 1)
     extra = rows("replacement", "First and last pair index", 3)
     if [i for i, _, _ in groups] != list(range(1, 5)) or [
             i for a, b, _ in extra for i in range(a, b + 1)] != list(range(1, 41)):
         raise RuntimeError("incomplete score contributions")
     if len(falling) != 1 or falling[0][0] < 3194:
         raise RuntimeError("missing or insufficient falling-path contribution")
-    if len(dips) != 1 or dips[0][0] < 339:
+    if len(dips) != 1 or dips[0][0] < 500:
         raise RuntimeError("missing or insufficient second-triple contribution")
+    if len(shifts) != 1 or shifts[0][0] < 8:
+        raise RuntimeError("missing or insufficient shifted reversals")
     first = central[0] + falling[0][0]
     if first < 91012256 or first + groups[0][2] < 91646540:
         raise RuntimeError("first-level bounds too low")
     levels = first + sum(central[1:]) + sum(mass for _, _, mass in groups)
-    # Only the disjoint addition counts here. The reversals can overlap it.
-    if first + groups[0][2] + dips[0][0] < 91646879 or levels + dips[0][0] < 189344434:
+    # Only the disjoint subset of reversals can be added to the dip mass.
+    added = dips[0][0] + shifts[0][0]
+    if first + groups[0][2] + added < 91647048 or levels + added < 189344603:
         raise RuntimeError("second-triple bounds too low")
     weighted = sum(pair[:40]) + 4 * sum(pair[40:62]) + 8 * sum(pair[62:])
     weighted += sum((b - a + 1) * mass for a, b, mass in extra)
