@@ -111,6 +111,7 @@ public import HistogramAIC.LikelihoodDeterminant
 public import HistogramAIC.LikelihoodTrace
 public import HistogramAIC.LikelihoodSparse
 public import HistogramAIC.LikelihoodSparseRate
+public import HistogramAIC.LikelihoodShortDerivative
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable

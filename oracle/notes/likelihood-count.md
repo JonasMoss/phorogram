@@ -4962,6 +4962,26 @@ the number of cells.
 Build with <code>lake build HistogramAIC.LikelihoodGateBound</code>.
 No human has read this proof.
 
+**Lean.** [<code>Tuning.LocalBound.derivative</code>](../lean/HistogramAIC/LikelihoodShortDerivative.lean)
+transfers the fixed-label estimate to the scheduled velocity. Almost
+every draw has a neighbourhood where the decoder selects the same
+coordinates, with constant padding, and the transport is unchanged.
+The selection is nonexpansive in the sup norm. The local difference
+quotient bound therefore controls the operator norm of the derivative
+for every draw size, even when the decoder truncates a block.
+[<code>Tuning.short_derivative</code>](../lean/HistogramAIC/LikelihoodShortDerivative.lean)
+proves <code>ShortDerivative</code> since $L,H,w,(n\delta)^{-1}$
+are bounded by fixed powers of the logarithm. This closes the
+short-motion part of (34).
+
+**Lean, conditional.** [<code>Tuning.of_broad_trace</code>](../lean/HistogramAIC/LikelihoodShortDerivative.lean)
+gives uniform consistency in mean with only <code>Tuning.BroadTrace</code>
+left to prove for the scheduled perturbations. This hypothesis bounds
+the finite Poisson sums of the broad Jacobian and density terms by
+$n^{9/100}/4$ uniformly in the block for all large $n$.
+Build with <code>lake build HistogramAIC.LikelihoodShortDerivative</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along
