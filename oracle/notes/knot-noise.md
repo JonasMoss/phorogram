@@ -2700,6 +2700,91 @@ The driver rounds down using integer powers. Only the finest
 cumulative credit on each path enters this test. Replaying the
 seed repeats the same sample.
 
+**Arithmetic of the enclosures.** The following checks justify the
+padding used by the driver. Assume binary64 arithmetic rounded to
+nearest, including square root, with contraction and fast math off.
+For each dyadic band $[a,2a]$ from $2^{-31}$ upwards, tabulate
+4096 secants of $-\log q$ and, up to $1/2$, the upper normal
+quantile $z(q)$. The driver uses Arb to check every tabulated
+ordinate to $2^{-44}$. For $z\ge0$ the Mills ratio
+$M(z)=\int_0^\infty\exp(-zt-t^2/2)\,dt$ satisfies $zM(z)\le1$
+and $M(z)<2$. Hence
+$$
+ 0\le z''(q)=z M(z)^2/q^2\le 2/a^2 .
+$$
+This bound works for both functions. Secant error is at most
+$1/(4\cdot4096^2)$. Indices and fractions are exact dyadics.
+The table values have magnitude below 22, so subtraction,
+multiplication by a fraction in $[0,1]$ and addition together
+with the table errors cost less than $2^{-39}$. Total error is
+below $2\cdot10^{-8}$.
+
+Each word interval lies in $[j,j+2]/2^{31}$. Reflect the normal
+word to $w=\min(j,p-1-j)$, dropping $w=0$. Use the midpoint of
+the two interpolants at $w,w+2$ in these units and charge half
+their difference plus $2\cdot10^{-8}$. At the central word use
+zero with error $10^{-7}$. Divide by 256 for the grid increments.
+Reject if computed grid heights exceed 28 in magnitude or if
+the total error charge exceeds $0.00015$. Summing fewer than
+$2^{20}$ terms with partial sums bounded by 32 for the path and
+one for the scaled charges adds less than $10^{-7}$ in rounding
+error, including forming midpoints and charges. Thus endpoints
+are correct to $0.000151$.
+
+For the exponential use the interpolant at $j/2^{31}$, dropping
+$j<4$. The error is at most $2/j+2\cdot10^{-8}$. For $j<2^{16}$
+both exponentials exceed 10, so the extremum error from this
+source is below $0.500001/(2\sqrt{20n})<0.000219$. Otherwise
+it is at most $\sqrt{(2/65536+2\cdot10^{-8})/(2n)}<0.000016$.
+The extrema are increasing in both endpoints and shift by a
+common translation, so add just one endpoint error. With
+$|x|,|y|\le28$ the radicand is below 3137 and the rounding
+error in forming it is below $10^{-10}$. Taking the square
+root, forming the final height and truncating to units of
+$2^{-20}$ adds less than $0.000007$ in total. The padding
+$512\cdot2^{-20}$ covers all these errors, including on the
+side using the constant 26. Witness times include the closed
+fine interval containing the sampled extremum.
+
+**Integer comparisons.** Time, height and slope are in units of
+$1/U,1/H,1/S$ for $U=2^{17},H=2^{20},S=2^{12}$. Use
+$\lfloor 2^{29}T\rfloor$ (checked by squaring). At $|x|\le6$
+the computed nominal ordinate and trend $Tx$ each have error
+below two height units. With integer time and noise radii
+$r,e$ and integer slopes $a,b$, an upper bound on the shared
+endpoint error inside the supremum above, in height units, is
+$$
+ e+2+\left\lceil (|\mathrm{trend}-128(a+b)|+2+12r)r/U\right\rceil .
+$$
+Indeed $TH/(2U)<12$ bounds the quadratic term. Round the
+absolute nominal residual up before adding both radii. Scores
+use units $2^{-41}$ and costs round down in units $1/U$, with
+the lower noise difference capped at 16 before squaring.
+
+For size checks, nominal noise and its radius are bounded by 32
+and 64 respectively in unscaled units. Nominal data lie between
+$-32$ and 80, nominal edge widths between $15/16$ and 7, and
+absolute slopes are below 120. Thus the last displayed radius
+is below 74 unscaled, a residual is below 149 and one endpoint
+change below 35520. Even bounding the affine terms separately
+gives $2\cdot120\cdot112+120^2\cdot7<128000$ per edge.
+Three terms with their residuals and four changes fit in signed
+64 bits at score scale. The quadratic signal numerator uses
+128 bits. Each resolution allows $2^{18}$ vertices and $2^{20}$
+links.
+
+**Replay.** The protocol and programs are in commit `f7bb5f57`.
+The [single seed](../sim/homogeneous/local-continuous-seed.bin)
+in `64f263d8` was drawn from the system random source and stored
+as little-endian 32-bit words. Run from the repository root with
+`uv run oracle/sim/homogeneous/local-continuous.py`. Append
+`--check` for just the tables and small cases with undefined
+behaviour checks. These compare the first two refinements with
+a direct enumeration on five paths, check 30000 comparisons
+against chord scores and losses, and test modular arithmetic
+and rejection. Neither replay nor these checks supply an
+independent sample.
+
 ### Cost of the direct calculation at radius six
 
 **Proposition (Paper).** At $d=1.9$, $H=6d$, $u=d$, $\lambda=0$,
@@ -6580,6 +6665,7 @@ In the first seven rows each filename begins with `check-local-`.
 | [Four phases](#why-moving-the-cuts-alone-cannot-suffice), [narrow strips](#overlapping-triples-in-narrow-strips) and the [small-loss ratio](#a-bound-on-the-small-loss-ratio) | [phases.py](../sim/homogeneous/check-local-phases.py), [strips.cpp](../sim/homogeneous/check-local-strips.cpp) | **Computer-assisted** restrictions on possible cheap lists |
 | [Long intervals near maximum count](#replacing-three-bins-near-the-maximum-count) | [triples.py](../sim/homogeneous/check-local-triples.py) | **Computer-assisted** spare length and score bounds for the long fit |
 | [Depth and tolerance comparisons](#testing-three-consecutive-bins-against-two-on-the-lattice) | [local-triples.cpp](../sim/homogeneous/local-triples.cpp) | **Simulation** on fixed path streams |
+| [Continuous cut cells](#a-statistical-test-for-continuous-cuts) | [local-continuous.py](../sim/homogeneous/local-continuous.py) | **Simulation** with a one-sided error guarantee, run separately |
 
 The [central sum](#two-increments-at-a-common-cut) counts levels. The
 [pair integral](#one-new-cut-in-place-of-two) bounds the mean loss directly.
