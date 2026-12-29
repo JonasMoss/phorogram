@@ -155,6 +155,11 @@ def balanced_limit(data):
     assert L*(v+3062500)*192<2948673*2301*SCALE
     assert L*(v+3231760)*192<3*2301*SCALE**2
     assert L*(6830381+3062500)*192<3*2301*SCALE**2
+    # At the last split use z = 1/sqrt(2), hence a 1/4 shift.
+    assert 2300**3>41**2*192**3 and 41*8-64-7>256 and 41+8>48
+    shifted=max(data[h*(h+1)//2+k] for h in (19,20) for k in range(18,h+1))
+    assert shifted==6599508
+    assert L*(shifted+3062500)*192<2929989*2301*SCALE
 
 
 def offsets(cost):

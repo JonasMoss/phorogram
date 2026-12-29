@@ -282,6 +282,24 @@ using $L<3.634242$. With this table the constant $T$ in the same condition would
 
 **Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) verifies the numerical recurrence, scale comparison and necessary payment in `Layers.balanced_repeat`, `Layers.balanced_limit` and `Layers.balanced_requirement`. The table entry, root scale bounds and recurrence hypotheses are supplied separately. The neighborhood argument and the limit are on paper.
 
+### A stronger test for the actual truncation rule
+
+**Computer-assisted.** The ceiling falls to **2.929989** if the same method is used also at pins with a small nonzero noise. No human has read this and it has not had independent AI review.
+
+In addition to the preceding assumptions require
+$$
+                P(R,b_1,b_2)\le T+P_L+P_R
+$$
+for almost every pin near $(1/2,1/\sqrt2)$ when $R=2r$ in the above construction. Indeed, for $z^2<T$ each truncated mean plus its reserve is at most $K^2+(z^2-K^2)_+\le T$. This also applies to the discretized reserve because the distance of a band to zero is at most $|z|$.
+
+At this last split require both parent slopes greater than $-1/128$. At the indicated pin the shift after conversion to the table is $-1/4$ at the old end and $+1/4$ at the new one, since $j\sqrt r=z/(2\sqrt2)$. Thus the two converted slopes exceed respectively
+$$
+       41/32-1/4-7/256>1,\qquad 41/32+1/4>1.5
+$$
+by $(2300/192)^3>41^2$. These strict bounds persist in a neighborhood, including with outward rounding. In the same cell the largest price for an old index at least 18 and a new index at least 19 is $6.599508$ by the [driver](../sim/cart/gate/propagate_long.py). Here the indices run only up to 20 as before.
+
+Consequently at $n=1$ the previous induction bound holds with $v=6.599508$. Continue from $n=1$ with slope thresholds $-2^{1-n}/128$ and pins near $(1/2,0)$ at all higher levels. The same limit gives $L(6.599508+49/16)\,192/2301<2.929989$. This refinement uses the extra pin inequality only at the bottom level.
+
 ### Reproducing the calculation
 
 For the strongest estimate [generate the height table and average the locations](../sim/cart/gate/README.md#averaging-winning-locations). For the other columns and Lean run from the repository root with the project's Lean environment.
