@@ -8,7 +8,7 @@ The [ordered-wall comparison](#winning-heights-between-ordered-walls) reduces un
 
 There is a [limit to pointwise methods](#why-pointwise-prices-alone-cannot-reach-three). Under arbitrary earlier upper tests, even keeping two endpoint lines and using the exact winning density at each location cannot certify 3 by the recursion specified there.
 
-The [surviving mass recursion](#carrying-the-surviving-mass-down-the-tree) links prices at successive nodes. An [exact deletion test](#exactly-when-an-endpoint-constraint-can-be-dropped) identifies cases where forgetting an old endpoint loses no mass.
+The [surviving mass recursion](#carrying-the-surviving-mass-down-the-tree) links prices at successive nodes. Its [full-mass application](#a-full-mass-calculation) gives 3.271687 on a fresh matched block. An [exact deletion test](#exactly-when-an-endpoint-constraint-can-be-dropped) identifies cases where forgetting an old endpoint loses no mass.
 
 ## 1. Keep two endpoint constraints and one other constraint
 
@@ -771,3 +771,61 @@ $$
  \sqrt{3/2}\left(\frac1{\sqrt{1/2}+\sqrt{1.1}}-c\right).
 $$
 Indeed the first term in the bracket defining $H$ increases with $t$. Its derivative in $k$ has the sign of $\rho-3k/4$ at $x=3/4$, which is positive since $\rho^2\ge(2/5)/(2/5+7/9)>(7/16)^2$. The negative term increases with $k$ too. For $b/M_0$ use $\sqrt{5/12}(\phi_{1/2}(1/2)-c)-1/32$. Finally $x_*=4c^2/(1+c^4)$ solves $\phi_{1/2}(x_*/2)=c$, so it works across the range. [The rational check](../sim/cart/gate/witness_price.py) in `retained_overlap` uses square root enclosures, rounds the exponent down to thousandths and compares a 30-term lower sum for its exponential with 10000. Run `python3 -B -m unittest test_witness_price` in that directory.
+
+## A full-mass calculation
+
+**Computer-assisted.** On a fresh Brownian interval of length $R$, let $C(R)$ be expected cost per length for continuous middle-half CART, minimized over finite prunings of the grown tree. Write $L=2\sqrt[3]6$. Then
+$$
+ \begin{aligned}
+ L C(L)&\ge3.271687,\\
+ L C(R)&>3.0061 &&(2.4\le R\le5.29),\\
+ L C(R)&>3.0302 &&(2.5\le R\le5),\\
+ L C(R)&>3.0526 &&(165/64\le R\le165/32).
+ \end{aligned}
+$$
+Moreover on $3\le R\le5.25$ the **total** expected cost exceeds that of the better of two and three fixed equal bins by at least 0.03524. This comparison uses integer bin counts on the same interval. The other comparisons use the optimal equal-bin rate per length, which need not be attainable on a particular interval. The lower bounds include the common noise of mean one, just once. No human has read this and it has not had independent AI review.
+
+The improvement over [arbitrary histories](#averaging-the-two-line-prices) comes mainly from integrating the entire root law. At $L$ this alone gives 3.267632. The remaining 0.004055 comes from applying (R) to the actual selected children. A selected interval cannot in general use the full-mass price. This argument does not propagate the three-unit bound to all larger lengths.
+
+### Charging for a missing part of a child law
+
+Use the same length cells, bands, geometric change of variables, rounding and [atoms](#using-the-cumulative-mass-at-both-edges) as for (15)–(17). Call the conditional floor before rounding $l$ as in (16), and use $e,B$ for the chosen rounded atom, including the improvement from $Q$ when used. In each length cell let $C_*$ be the least sum of unrestricted child prices and $\min(g,4)$ over all location boxes and feasible length pairs, using $g$ from the starting tail calculation. For fine cells with $A_+>3.05$ replace 4 by 2. The cost at either tail is at least $C_*$. Indeed for $A_+\le3.05$ the left tail has $m<-\tau$, since $1.289\cdot3.05<4$. On the right $z\ge2$ and there is no small switch. For the other cells use the earlier tail estimate. At every central pin $C_*\le a$ for the crossing price in (15). All child terms are unconditional given the signed pin, as in [the signed-tree inequality](cart-signed.md#1-follow-the-signed-winner-even-when-cart-disagrees).
+
+For a child length cell from 1.5 onwards take a single finite line $H$ on the quarter adjoining the new contact. Use the child reference mass given by weighting its free bridge by $(H-Y(1))_+$ on the search, with no normalization to a probability. Write $f$ for its raw pin density. For $\lambda$ equal to $4,5,6,7,8$ eighths of the child's $C_*$ rounded down, form the upper sum
+$$
+          \eta_H(\lambda)=\sum B(\lambda-e)_+ .
+$$
+Include both orientations and all bands with their areas and the constant of (14). For any tighter history with the same contacts, raw mass $Z>0$ and mean residual cost $v$,
+$$
+          v\ \ge\ \lambda-\eta_H(\lambda)/Z .                   \tag{19}
+$$
+Indeed the true pin submeasure is bounded above by $f$. The conditional mean is at least $l$, and (15) gives $f(\lambda-l)_+\le B(\lambda-e)_+$. Tails have no shortfall. Integrate to prove (19), the one-generation version of (R) with uniform prices on grandchildren. There is no normalization of $\eta_H$ by the total loose mass.
+
+In the free parent, consider the arm of fraction $p$, length $s=pR$, duration factor $U=4p-1$. When $p\ge1/3$ the [new endpoint line](#length-height-and-location-cells) holds through the first quarter, and there is no remote contact. For a finite enclosing slope $H$ the exact child mass in the convention of (19) is
+$$
+                         Z=\frac{F(g_z)}{4\sqrt U}.
+$$
+Indeed move the contact inward by a physical gap $\epsilon$. In (4) this introduces slack $\epsilon/\sqrt{sU}$. For the quarter line the gap in $Y$ units is $2\epsilon/\sqrt{s}$, and reflection gives the weight $(H-Y(1))_+$ after division by **twice** this gap. Both use the same free endpoint density. Taking the ratio of the normalizations gives the stated factor. The comparison concerns the whole history reaching this child, here just the parent's signed test.
+
+Use the lower free-arm coefficient from (14) and the upper endpoint of $U$ to bound $Z$ from below. Take the maximum of (19) and the ordinary line price. If the lower mass vanishes, the child is too short or no finite line is available, use just the ordinary price. Minimize the sum over feasible length pairs as before. In integer units $\eta$ omits the mass factor $1/(4\sqrt{2\pi}\cdot32\cdot64\cdot10^9)$. Thus the matching lower divisor in the program is the integer part of
+$2.50662827\cdot32\cdot64\cdot10^9 F_-/\sqrt{U_+}$.
+The slack in the constant covers the last floating operations, and the quotient for the loss rounds up. The divisor is checked below $10^{18}$.
+
+### Integrating at mass one
+
+At the root both orientations agree. Compute the atoms with the improved child sum. The local crossing and miss bounds are unchanged. Let $D_i$ be the exact free probability below the left edge of band $i$, and $D_n$ the probability below the last right edge, with bands numbered from 0 through $n-1$. For $0\le y_i\le C_*$ use the lower surplus in band $i$
+$$
+                   S_i=\sum [F(e-y_i)_+-B(y_i-e)_+] .
+$$
+For $e\ge y_i$ use $F\le f$ and $e\le l$. Otherwise use (15). Put $y_{-1}=y_n=C_*$. Then
+$$
+             RC(R)-1\ \ge\ C_*+\sum_{i=0}^{n-1} S_i+
+                     \sum_{i=0}^n(y_{i-1}-y_i)D_i .              \tag{20}
+$$
+This follows by summing the band centers times $D_{i+1}-D_i$ and using $C_*$ on both tails. Only this step uses that the root law has its full mass.
+
+Take the $F$-weighted mean of atom prices in a band rounded down and capped by $C_*$, using the cap for zero weight. Use the direct cumulative lower bound for a positive coefficient in (20) and the upper bound for a negative one. Convert probabilities to integer mass units with $2\sqrt{2\pi}\cdot32\cdot64\cdot10^9$, using the directed constants from (17) and rounding outwards. The factor 2 replaces 4 because only one orientation is summed. Convert the total signed surplus back with the upper divisor for positive sums and lower divisor for negative sums, rounding down. The previous integer size bounds apply. Take the better of this calculation with ordinary child prices and with (19).
+
+The [reproduction command](../sim/cart/gate/README.md#averaging-winning-locations) checks $697^3<48\cdot192^3<698^3$ and the two residual prices in cell 697. For normalization multiply total costs by $3.6342\cdot192/(i+1)$ in cell $i$. On cells 460–1015, 480–960 and 495–990 the minima rounded down in millionths are 3006109, 3030264 and 3052646. For the integer comparison subtract the smaller of $k+((i+1)/192)^3/(12k^2)$ for $k=2,3$. The minimum on cells 576–1008 is 35240 millionths. These cells include the stated endpoints.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) proves the scalar submeasure step and division in (19) in `WallStep.retained_shortfall` and `WallStep.retained_slope`, and the atom and recentering steps of (20) in `WallStep.fresh_atom` and `WallStep.fresh_prefix`. The density, surplus and mass hypotheses, pin law and numerical results are outside Lean.

@@ -222,16 +222,89 @@ int advance(int old,Wide den,Atom *a,int n){
         u=next;
     }
 }
+// The five slopes for (R) use raw, two-orientation masses.
+// loss[h] includes the adverse part only, so any tighter test is allowed.
+constexpr int CRED=5;
+struct Credit{
+    int direct,selected,lambda[CRED];
+    Wide loss[NS][CRED]{};
+    int bound(int h,int v,Count rate)const{
+        if(h==NS || !rate)return v;
+        for(int j=0;j<CRED;j++){
+            if(lambda[j]<=v)continue;
+            Wide a=loss[h][j];
+            if(a<Wide(lambda[j]-v)*rate)v=lambda[j]-int((a+rate-1)/rate);
+        }
+        return v;
+    }
+};
+Credit credits[2304];
+// Arm entrance derivative in the same units as loss, rounded down.
+Count amount(double f,double U){
+    assert(U>0);
+    double a=2.50662827*32*64*scale*f/sqrt(U);
+    assert(a>=0 && a<1.e18);
+    return Count(a);
+}
+int improve(int j,int h,Count rate,int base){
+    return j<288?base:credits[j].bound(h,base,rate);
+}
+int selected(const Children &s,const Region &r){
+    Count l=amount(r.a.low[NS],4*r.p.h-1),h=amount(r.b.low[NS],3-4*r.p.l);
+    int v=1000000000;
+    auto cost=[&](int i,int label,Count weight){
+        return improve(i,label,weight,s.tab[i][label][NS]);
+    };
+    for(int j=s.lo;j<=s.hi;j++){
+        int t=s.i-j;
+        v=min(v,cost(j,s.first,l)+min(cost(t,s.second,h),cost(t-1,s.second,h)));
+    }
+    return v;
+}
+// The fresh root has total probability one. Sum the two signed
+// parts about a separate center in each band and telescope using
+// the CDF at band edges. Both orientations coincide.
+struct Root{
+    int prior;
+    Wide diff=0,weighted=0,mass=0;
+    int e[64];
+    Count f[64],b[64];
+    Root(int p):prior(p){}
+    void add(int j,int price,Count low,Count high){
+        e[j]=price;f[j]=low;b[j]=high;
+        weighted+=Wide(price)*low;
+        mass+=low;
+    }
+    void finish(int top,double lower,double upper){
+        int y=mass?min(top,int(weighted/mass)):top;
+        diff+=Wide(prior-y)*(prior>=y?Count(lower*2.50662827*2*32*64*scale):
+                            1+Count(upper*2.50662829*2*32*64*scale));
+        prior=y;
+        for(int j=0;j<64;j++)diff+=Wide(e[j]-y)*(e[j]>=y?f[j]:b[j]);
+        weighted=mass=0;
+    }
+    int result(int top,double upper)const{
+        Wide d=diff+Wide(prior-top)*(1+Count(upper*2.50662829*2*32*64*scale));
+        Count total=(d>=0?2506628290LL:2506628270LL)*2*32*64;
+        return top+int(d/total)-(d<0);
+    }
+};
+
 Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
             vector<vector<Region>>&data,const History &tab,
             const vector<vector<array<Ratios,2>>> &ratio, const vector<Matrix>&upper){
     Box A{signal(double(i)/n),signal(double(i+1)/n)};
-    int top=1000000000;
+    int top=1000000000,cap=1000000000;
     for(const auto &r:data.front()){
-        for(int j=int(i*r.p.l);j<=min(i/2,int((i+1)*r.p.h));j++)
-            top=min(top,int(min(2.,r.g)*unit)+tab[j][NS][NS]+
-                           min(tab[i-j][NS][NS],tab[i-j-1][NS][NS]));
+        for(int j=int(i*r.p.l);j<=min(i/2,int((i+1)*r.p.h));j++){
+            int kids=tab[j][NS][NS]+min(tab[i-j][NS][NS],tab[i-j-1][NS][NS]);
+            top=min(top,int(min(2.,r.g)*unit)+kids);
+            cap=min(cap,int(min(A.h<=3.05?4.:2.,r.g)*unit)+kids);
+        }
     }
+    Root fresh(cap),direct(cap);
+    auto &fee=credits[i];
+    for(int t=0;t<CRED;t++)fee.lambda[t]=int((long long)cap*(t+4)/8);
     Table out{};
     for(auto &a:out)a.fill(top);
     Wide den[NS+1][NS+1]{};
@@ -275,6 +348,13 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
                         }
                     }
                     int money=d+boost+kids[j].value(l,t);
+                    if(h==NS && k<NS){
+                        for(int a=0;a<CRED;a++)if(money<fee.lambda[a])
+                            fee.loss[k][a]+=Wide(fee.lambda[a]-money)*mass;
+                    }else if(k==NS){
+                        direct.add(j,money,F,mass);
+                        fresh.add(j,d+boost+selected(kids[j],r),F,mass);
+                    }
                     if(money<v){
                         opt[cnt]={mass,money};
                         wt[cnt]=F;
@@ -316,6 +396,10 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
                 S=max(rhs,(v-y)*den[h][k]);z=y;
             };
             improve(y);
+            if(k==NS){
+                direct.finish(cap,cdf[band][h][k],upper[band][h][k]);
+                fresh.finish(cap,cdf[band][h][k],upper[band][h][k]);
+            }
         }
     }
     for(int h=NS;h>=0;h--)for(int k=h;k>=0;k--){
@@ -325,6 +409,9 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
         out[h][k]=out[k][h]=v;
         assert(0<=v && v<=int(cube(double(i+1)/n)*unit/12)+1);
     }
+    fee.direct=direct.result(cap,upper.back()[NS][NS]);
+    fee.selected=max(fee.direct,fresh.result(cap,upper.back()[NS][NS]));
+    assert(fee.selected<=int(cube(double(i+1)/n)*unit/12)+1);
     return out;
 }
 int main(){
@@ -366,7 +453,7 @@ int main(){
             table[t]=price(div*n,m,k,t,cdf,data,table,ratio,upper);
             printf("%d",t);
             for(int j=0;j<=NS;j++)printf(" %d",table[t][j][j]);
-            puts("");
+            printf(" %d %d\n",credits[t].direct,credits[t].selected);
         }
         fflush(stdout);
     }

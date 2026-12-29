@@ -726,4 +726,54 @@ theorem centered_raise {J y U D v : ℝ}
   rw [add_comm, ← le_sub_iff_add_le, div_le_iff₀ (hp.trans_le hU), mul_comm]
   exact h.trans (mul_le_mul_of_nonneg_right hU hv.le)
 
+/-- Under extra tests only a submeasure of the pin density is
+retained. An adverse atom therefore still bounds the shortfall at a
+given slope. See cart-walls.md, "A full-mass calculation". -/
+theorem retained_shortfall {B f t e l u a : ℝ}
+    (hB : 0 ≤ B) (ht : 0 ≤ t) (htf : t ≤ f) (hlu : l ≤ u)
+    (hb : B * min 0 (e-a) ≤ f*(l-a)) :
+    a*t - B*max 0 (a-e) ≤ t*u := by
+  have h := mul_le_mul_of_nonneg_left hlu ht
+  rcases le_total a l with k|k
+  · linarith [mul_le_mul_of_nonneg_left k ht,
+      mul_nonneg hB (le_max_left 0 (a-e))]
+  · have r : min 0 (e-a) = -max 0 (a-e) := by
+      rcases le_total a e with i|i
+      · rw [min_eq_left (sub_nonneg.mpr i), max_eq_left (sub_nonpos.mpr i), neg_zero]
+      · rw [min_eq_right (sub_nonpos.mpr i), max_eq_right (sub_nonneg.mpr i), neg_sub]
+    rw [r] at hb
+    linarith [mul_le_mul_of_nonpos_right htf (sub_nonpos.mpr k)]
+
+/-- An arm mass lower bound suffices in the denominator of (19). -/
+theorem retained_slope {a z q m u : ℝ}
+    (hq : 0 ≤ q) (hm : 0 < m) (hz : m ≤ z)
+    (h : a*z - q ≤ z*u) : a - q/m ≤ u := by
+  have h1 := hm.trans_le hz
+  have h2 : a - u ≤ q/z := by
+    rw [le_div_iff₀ h1]
+    linarith
+  linarith [div_le_div_of_nonneg_left hq hm hz]
+
+/-- At full mass keep the favorable part as well, with its
+separate lower density. See cart-walls.md (20). -/
+theorem fresh_atom {B F f e l y : ℝ}
+    (hf : 0 ≤ f) (hF : F ≤ f) (hl : e ≤ l)
+    (hb : B * min 0 (e-y) ≤ f*(l-y)) :
+    F*max 0 (e-y) - B*max 0 (y-e) ≤ f*(l-y) := by
+  rcases le_total y e with h|h
+  · rw [max_eq_right (sub_nonneg.mpr h), max_eq_left (sub_nonpos.mpr h)]
+    linarith [mul_le_mul_of_nonneg_right hF (sub_nonneg.mpr h),
+      mul_le_mul_of_nonneg_left hl hf]
+  · rw [max_eq_left (sub_nonpos.mpr h), max_eq_right (sub_nonneg.mpr h)]
+    rw [min_eq_right (sub_nonpos.mpr h)] at hb
+    linarith
+
+/-- One change of center in (20). P and D are the cumulative
+payment and mass so far. N and M are those of the next band. -/
+theorem fresh_prefix {P D N M y z S T d : ℝ}
+    (h : S ≤ P-z*D) (ht : T ≤ N-y*M)
+    (hd : d ≤ (z-y)*D) :
+    S+d+T ≤ (P+N)-y*(D+M) := by
+  linarith
+
 end OracleCount.Cart.WallStep

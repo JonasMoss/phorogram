@@ -94,6 +94,36 @@ def pointwise(data,n,m,i,prev,states,options):
     return [max(x,best[h]) for x,h in zip(options,MAP)]
 
 
+def fresh_blocks(prices):
+    """Full-mass prices in millionths. Keep the root noise separate."""
+    n=r.N
+    assert n==192 and SCALE==10**6 and 36342**3 < 48*10000**3
+    for i in range(288,1017):
+        direct,selected=prices[i]
+        assert 0<=direct<=selected<=((i+1)**3*SCALE)//(12*n**3)+1
+    assert 697**3 < 48*n**3 < 698**3
+    print("fresh matched residual",prices[697],flush=True)
+    assert prices[697][0]>=2267632 and prices[697][1]>=2271687
+
+    def normalized(a,b):
+        return min(((prices[i][1]+SCALE)*36342*n//(10000*(i+1)),i)
+                   for i in range(a,b+1))
+    for a,b,bound in [(460,1015,3006109),(480,960,3030264),(495,990,3052646)]:
+        answer=normalized(a,b)
+        print("fresh normalized",a,b,answer,flush=True)
+        assert answer[0]>=bound
+
+    def gap(i):
+        # k fixed equal bins cost k+length^3/(12 k^2) on this interval.
+        def margin(k):
+            return (prices[i][1]-(k-1)*SCALE
+                    + (-(i+1)**3*SCALE)//(12*n**3*k*k))
+        return max(margin(2),margin(3)),i
+    result=min(gap(i) for i in range(3*n,21*n//4+1))
+    print("fresh excess over two or three equal bins",result,flush=True)
+    assert result[0]>=35240
+
+
 def locations(program,full,large):
     """Seed both-line states with the weaker unrestricted estimate."""
     assert r.N==192
@@ -103,12 +133,15 @@ def locations(program,full,large):
     rows=process.stdout.splitlines()
     assert len(rows)==12*r.N-288
     updated=full[:]
+    fresh={}
     for j,line in enumerate(rows,288):
-        index,*data=map(int,line.split())
+        index,*data,direct,selected=map(int,line.split())
+        fresh[j]=(direct,selected)
         assert index==j and len(data)==13
         assert data==sorted(data,reverse=True) and data[-1]>=base[j]
         assert data[0]<=((j+1)**3*SCALE)//(12*r.N**3)+1
         updated[j]=max(updated[j],data[-1]*r.UNIT//SCALE)
+    fresh_blocks(fresh)
     lower=[0]*len(full)
     for i in range(4,len(full)):
         if i>=7*r.N:

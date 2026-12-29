@@ -356,6 +356,10 @@ open OracleCount.Cart
 #print axioms WallStep.retained_pin
 #print axioms WallStep.retained_corners
 #print axioms WallStep.retained_mean
+#print axioms WallStep.retained_shortfall
+#print axioms WallStep.retained_slope
+#print axioms WallStep.fresh_atom
+#print axioms WallStep.fresh_prefix
 #print axioms WallStep.pointwise_limit
 #print axioms WallStep.pointwise_normalized
 #print axioms Wedge.partial_credit

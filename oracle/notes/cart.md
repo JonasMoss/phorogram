@@ -102,7 +102,7 @@ So for small $\varepsilon$ CART is worse than a tree that never looks at the dat
 | With one random cut, the usual penalty $\lambda=2$ gives infinite mean cost if the tree is grown without limit. Stopping early with $\lambda=2$ does not ([proof](grow-and-prune.md), [proof](raw-trees.md)) | first part draft, second refereed |
 | CART costs more than greedy splitting for all $\varepsilon$ from 0.005 to 1/24, from bins of length 2.4 to 3.5 ([proof](window-fixed.md)) | draft, computer-assisted |
 | A middle-half CART split in each block of twice the optimal width loses to two equal bins, even if an oracle can undo splits and merge blocks ([proof](cart-blocks.md)) | Lean in bridge coordinates, sample argument in draft |
-| Middle-half CART to arbitrary depth in each block of twice the optimal width, even with perfect pruning ([two generations suffice](cart-two.md)) | computer-assisted draft, reductions in Lean |
+| Middle-half CART to arbitrary depth in each block of twice the optimal width, even with perfect pruning ([two generations suffice](cart-two.md), [sharper bound with all depths](cart-two.md#6-cart-at-every-fixed-depth)) | computer-assisted draft, reductions in Lean |
 | CART grown from one long root is worse than equal bins for ordinary $M$, or with cuts in the middle half ([code and numbers](../sim/cart/README.md)) | simulation only |
 
 **Limits.**

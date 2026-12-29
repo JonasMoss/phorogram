@@ -486,7 +486,14 @@ The driver sends 2,304 unrestricted prices in millionths to the executable.
 The executable uses length cells of width 1/192 on [1.5,12), two endpoint
 lines and both orientations of each location box. It returns 2,016 rows,
 each with the cell index and the thirteen diagonal prices ending at the
-unrestricted state. The driver checks the rows and continues through 96.
+unrestricted state, then two fresh-root prices. Only the unrestricted
+state is used for the continuation through 96. The fresh columns are
+residual prices before adding the common unit, first with uniform child
+prices and then also using selected child masses. The driver checks
+[the fresh-block comparisons](../../../notes/cart-walls.md#a-full-mass-calculation).
+At the matched block these columns are 2267632 and 2271687 in millionths.
+The minimum excess over the better of two and three equal bins on lengths
+3 through 5.25 is 35240 millionths.
 The reported minima from lengths 3 and 24 are (1242653, 576) and
 (1485785, 6157). With offset 0.325 from length 2 the minimum is
 (1520148, 12315). See the [mass calculation](../../../notes/cart-walls.md#averaging-the-two-line-prices)

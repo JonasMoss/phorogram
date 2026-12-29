@@ -4,7 +4,7 @@
 
 Use the [matched block](cart-blocks.md) of length $L=2\sqrt[3]6$. Grow **all** generations by maximizing squared empirical contrast in the middle half of each node. All cuts use the same path. Give the oracle any finite pruning, including stopping at the root.
 
-**Claim.** On this fresh Brownian block the expected cost is strictly greater than 3, the expected cost of two fixed equal bins. In fact it suffices to pay for the root and child contrasts and allow further refinement for free. This is a fixed starting length. It gives no fresh-bridge property at a node reached from a longer interval.
+**Claim.** On this fresh Brownian block the expected cost is strictly greater than 3, the expected cost of two fixed equal bins. In fact it suffices to pay for the root and child contrasts and allow further refinement for free. If all fixed depths use CART, [§6](#6-cart-at-every-fixed-depth) gives a stronger comparison for both Brownian and sample losses. This is a fixed starting length. It gives no fresh-bridge property at a node reached from a longer interval.
 
 ## 1. Savings over stopping
 
@@ -103,3 +103,23 @@ Exactly as for the Brownian cost, the block cost is bounded below by $X_i^2$ plu
 [CartTwo.lean](../lean/HaarRisk/CartTwo.lean) checks the chord and its application to arbitrary finite prunings, the finite tube sum and the implication of the three expectation bounds for comparison with optimal equal bins. The expectation bounds are **inputs** to the Lean comparison. The probability calculation, including (1), and the numerical bounds are outside Lean. The sample transfer is also a paper argument and uses deterministic starting blocks.
 
 To go from this result to a long interval grown entirely by CART one cannot simply apply the result at random nodes. Equation (1) exhibits the extra information even a single parent supplies. One possible continuation is to retain inherited walls and track how often they can be discarded because the entire new search window lies outside their domain.
+
+## 6. CART at every fixed depth
+
+**Computer-assisted.** Use the sample setup of §4. Require the stated middle-half CART rule through each fixed depth, with the uniform error allowed to depend on that depth and tend to zero for each fixed depth. Equivalently for this lower bound one may stop or prune earlier, provided every retained cut follows the rule. In particular the rule can hold through a deterministic depth tending to infinity, with arbitrary refinement thereafter. The [full-mass bound](cart-walls.md#a-full-mass-calculation) gives
+$$
+           \liminf_n n^{2/3} E\mathcal L\ge \frac{3.271687}{L}J.
+$$
+With merges of adjacent whole blocks the numerator can be taken to be 3.266687. The analogous Brownian claim for $k$ deterministic matched blocks is an expected cost of at least $3.271687k$, or $3.266687k$ allowing merges. No human has read this and it has not had independent AI review.
+
+### Passing to arbitrary depth
+
+**Paper.** Here are details of the transfer conditional on the numerical Brownian estimate. The argument has not had independent AI review. No human has read this.
+
+In the Brownian limit the maximizer of the absolute contrast is unique almost surely at **every** finite address. Induct on depth. For a given address choose a closed rational subinterval of the interior of its node containing the entire search in its own interior. There are countably many candidates. Fix such a subinterval and expose the path outside its interior. For every ancestor on the address compute the maximizer ignoring the unexposed open interval, using a fixed tie rule. If the chosen subinterval works, these maximizers agree with the actual ancestors by uniqueness at the earlier depths. Indeed none of the ancestor cuts is interior to this node. Thus on success the node endpoints, values and search can be recovered from exterior data alone. On failure of this exterior construction to give a search strictly inside the subinterval there is nothing to prove for this candidate.
+
+Conditional on the exterior, the missing path has an ordinary bridge law plus its deterministic interpolation and drift. Before imposing any event that the construction succeeds, the recovered search has zero probability of a tie. For separated compact subwindows shift the path by a smooth function supported in the unexposed interval, equal to the fixed contrast denominator on the first subwindow and zero on the second. The Gaussian coefficient argument in §1 works for each pair of signs. Use countably many subwindows, allowing search endpoints. Restricting a null event to success still gives a null event. This proves the induction without resampling any selected child.
+
+For fixed $d$ fill in missing splits through depth $d$ by admissible approximate maximizers. All node lengths as fractions of the original block are at least $4^{-d}$. The tightness and chord argument of §4 applies to this finite vector of cuts. Uniform path convergence and uniqueness identify the whole limiting tree through depth $d$. Its free-frontier cost is [the recursion $K_d$](cart-blocks.md#the-recursive-problem). Orthogonality and Fatou give a lower limit for each block of $1+E K_d$ in block units, or $0.995+E K_d$ after clipping. This is uniform in the blocks for fixed $d$ by the same subsequence argument. Sum and take the lower limit before sending $d$ to infinity. The pathwise truncation error is at most $4(7/16)^d$.
+
+For either the Brownian or the sample claim the clipped charge is bounded by 16 in the limit. The [merged-leaf bias bound](cart-blocks.md#samples-on-the-unit-interval) therefore pays all clipped charges, with the same uniform $o(1)$ allowance in the sample case. The improvement over §4 uses control below the first two generations. It does not change the claim there when those further cuts are arbitrary.

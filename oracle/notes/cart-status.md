@@ -1,6 +1,6 @@
 # CART and Kakutani histograms — research status
 
-**The open question** is whether middle-half CART grown from one long interval loses to optimal equal bins even with perfect pruning. We have a Lean comparison for one split on a fresh block and a computer-assisted draft for arbitrary depth on that block. A node selected by earlier CART cuts need not have the same noise law as a fresh block. A [joint randomized test](cart-peaks.md#5-outcome) has now passed over the full starting octave for one long root. The deterministic long-root inequality remains open. A separate [ancestor test](cart-ancestry.md#tests-of-the-bridge-bounds) gives a 99.9% lower confidence bound of 3.06258 in the continuous model under its sampling assumptions. Under the fixed-root estimates, [free placement](#how-much-can-unrestricted-placement-save) has vanishing advantage over the best deterministic length at large scales.
+**The open question** is whether middle-half CART grown from one long interval loses to optimal equal bins even with perfect pruning. We have a Lean comparison for one split on a fresh block and a [computer-assisted draft](cart-walls.md#a-full-mass-calculation) above 3 across a full octave of fresh starting lengths. A node selected by earlier CART cuts need not have the same noise law as a fresh block. A [joint randomized test](cart-peaks.md#5-outcome) has now passed over the full starting octave for one long root. The deterministic long-root inequality remains open. A separate [ancestor test](cart-ancestry.md#tests-of-the-bridge-bounds) gives a 99.9% lower confidence bound of 3.06258 in the continuous model under its sampling assumptions. Under the fixed-root estimates, [free placement](#how-much-can-unrestricted-placement-save) has vanishing advantage over the best deterministic length at large scales.
 
 ## Long-root handoff
 
@@ -19,11 +19,12 @@ In the Brownian model the best equal width is $h=\sqrt[3]6$. A fresh block has l
 | Growth inside each prescribed block | Keep block boundaries | Allow merges of whole blocks | Evidence |
 |---|---:|---:|---|
 | One CART split, kept or undone | ≥ 3.006 | > 3.001 | [Lean in bridge coordinates](cart-blocks.md#lean-scope-and-reproduction) |
-| Arbitrary depth | ≥ 3.020 | ≥ 3.015 | [Computer-assisted draft](cart-two.md), awaiting independent review |
+| First two generations by CART, arbitrary refinement thereafter | ≥ 3.020 | ≥ 3.015 | [Computer-assisted draft](cart-two.md), awaiting independent review |
+| CART at all depths | ≥ 3.271687 | ≥ 3.266687 | [Computer-assisted draft](cart-two.md#6-cart-at-every-fixed-depth), awaiting independent review |
 
-The second argument gives a sharper bound even though the oracle has more options. The first bound was conservative. The key step is to keep the noise cost of the first two generations and allow free refinement below them. The draft bounds the expected savings over stopping by $0.024+1.371+0.585=1.980$. Subtracting from 4 and restoring one unit of root noise gives 3.020.
+The second argument lets the oracle use more options. It gives a sharper bound by keeping the noise cost of the first two generations and allowing free refinement below them. The draft bounds the expected savings over stopping by $0.024+1.371+0.585=1.980$. Subtracting from 4 and restoring one unit of root noise gives 3.020.
 
-The [sample corollary](cart-two.md#4-samples-with-deterministic-starting-blocks) assumes a positive $C^1$ density with slope bounded away from zero. Starting blocks have equal mass under $(f'^2/f)^{1/3}$. For a squared positive affine density these are equal widths. In general the construction uses the density.
+The third argument integrates over the entire signed root law, then accounts for the mass of the selected child laws. Only the first node starts fresh. The [sample corollary](cart-two.md#4-samples-with-deterministic-starting-blocks) assumes a positive $C^1$ density with slope bounded away from zero. Starting blocks have equal mass under $(f'^2/f)^{1/3}$. For a squared positive affine density these are equal widths. In general the construction uses the density.
 
 ## One long root
 
