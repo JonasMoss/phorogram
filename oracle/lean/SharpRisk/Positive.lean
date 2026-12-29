@@ -37,11 +37,11 @@ theorem bracket {W K K₁ K₂ L : ℝ} (hL : 0 < L) (hK : W^2 ≤ K) (h1 : 0 �
   linarith
 
 /-- One block: a random lower bound for the loss of all partitions, with mean bounded below. -/
-theorem lin_block : ∃ κ θ : ℝ, 0 < κ ∧ 0 < θ ∧ ∀ n : ℕ, 2 ≤ n → ∀ z H : ℝ, 0 ≤ z → 0 < H →
+theorem lin_block_bounded : ∃ κ θ : ℝ, 0 < κ ∧ 0 < θ ∧ ∀ n : ℕ, 2 ≤ n → ∀ z H : ℝ, 0 ≤ z → 0 < H →
     z + H ≤ 1 → 3*H ≤ 1 → 1/8 ≤ n*H^3 → 1 ≤ θ*(n*H) →
     ∃ Z : (Fin n → ℝ) → ℝ, Integrable Z (iidLaw (densLaw lin) n) ∧
       κ ≤ ∫ X, Z X ∂iidLaw (densLaw lin) n ∧
-      ∀ᵐ X ∂iidLaw (densLaw lin) n, ∀ B, FreePartition B →
+      ∀ᵐ X ∂iidLaw (densLaw lin) n, Z X ≤ 1 ∧ ∀ B, FreePartition B →
         Z X ≤ n * ∫ x in z..z+H, (histogram X B x - lin x)^2 := by
   obtain ⟨M, hM, hw⟩ := window_pairs
   let θ : ℝ := 1/(12288*M)
@@ -137,10 +137,7 @@ theorem lin_block : ∃ κ θ : ℝ, 0 < κ ∧ 0 < θ ∧ ∀ n : ℕ, 2 ≤ n 
       simp only [θ]; field_simp; norm_num
     have h4 : 1/(256*M) = 1/(512*M) + (1/(1024*M) + 1/(1024*M)) := by field_simp; norm_num
     linarith [h3 hK₁e', h3 hK₂e']
-  · filter_upwards [hKb, hK₁b, hK₂b, hD.reg n] with X h h1 h2 hr B hB
-    have hI : 0 ≤ (n:ℝ) * ∫ x in z..z+H, (histogram X B x - lin x)^2 :=
-      mul_nonneg hn'.le (intervalIntegral.integral_nonneg_of_forall (by linarith)
-        fun _ => sq_nonneg _)
+  · filter_upwards [hKb, hK₁b, hK₂b, hD.reg n] with X h h1 h2 hr
     have hb := bracket (W := W X) (K := K X/A^2) (K₁ := 4096/A^2*K₁ X) (K₂ := 4096/A^2*K₂ X) hL
       (by
         have := h z (z+H) le_rfl (by linarith) le_rfl
@@ -148,6 +145,13 @@ theorem lin_block : ∃ κ θ : ℝ, 0 < κ ∧ 0 < θ ∧ ∀ n : ℕ, 2 ≤ n 
         rw [div_pow, ← pow_mul]
         exact div_le_div_of_nonneg_right this (by positivity))
       (mul_nonneg (by positivity) (hK₁ X)) (mul_nonneg (by positivity) (hK₂ X))
+    constructor
+    · exact (mul_le_of_le_one_right (by positivity : 0 ≤ θ^3/96) hb.1).trans
+        (by linarith [pow_le_one₀ hθ.le (by linarith : θ ≤ 1) (n := 3)])
+    intro B hB
+    have hI : 0 ≤ (n:ℝ) * ∫ x in z..z+H, (histogram X B x - lin x)^2 :=
+      mul_nonneg hn'.le (intervalIntegral.integral_nonneg_of_forall (by linarith)
+        fun _ => sq_nonneg _)
     change θ^3/96 * br X ≤ _
     have hθ3 : 0 ≤ θ^3/96 := by positivity
     rcases le_or_gt (br X) 0 with h0 | h0
@@ -163,10 +167,26 @@ theorem lin_block : ∃ κ θ : ℝ, 0 < κ ∧ 0 < θ ∧ ∀ n : ℕ, 2 ≤ n 
       rw [le_div_iff₀ hA0] at g0
       linarith
 
-/-- **Crude lower bound** for the linear density. -/
-theorem linear_lower : ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
-    c ≤ (n:ℝ)^(2/3:ℝ) * ∫ X, oracleLoss density X ∂sampleLaw density n := by
-  obtain ⟨κ, θ, hκ, hθ, h⟩ := lin_block
+/-- One block: a random lower bound for the loss of all partitions, with mean bounded below. -/
+theorem lin_block : ∃ κ θ : ℝ, 0 < κ ∧ 0 < θ ∧ ∀ n : ℕ, 2 ≤ n → ∀ z H : ℝ, 0 ≤ z → 0 < H →
+    z + H ≤ 1 → 3*H ≤ 1 → 1/8 ≤ n*H^3 → 1 ≤ θ*(n*H) →
+    ∃ Z : (Fin n → ℝ) → ℝ, Integrable Z (iidLaw (densLaw lin) n) ∧
+      κ ≤ ∫ X, Z X ∂iidLaw (densLaw lin) n ∧
+      ∀ᵐ X ∂iidLaw (densLaw lin) n, ∀ B, FreePartition B →
+        Z X ≤ n * ∫ x in z..z+H, (histogram X B x - lin x)^2 := by
+  obtain ⟨κ,θ,hκ,hθ,h⟩ := lin_block_bounded
+  refine ⟨κ,θ,hκ,hθ, fun n hn z H hz hH hzH h3 h8 ht => ?_⟩
+  obtain ⟨Z,hi,he,hb⟩ := h n hn z H hz hH hzH h3 h8 ht
+  exact ⟨Z,hi,he,hb.mono fun _ hx => hx.2⟩
+
+/-- Retain a bounded witness before integrating. This permits transfer to
+forward KL without assuming a second moment for the selected loss. -/
+theorem linear_witness : ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
+    ∃ W : (Fin n → ℝ) → ℝ, Integrable W (iidLaw (densLaw lin) n) ∧
+      c * (n:ℝ)^(1/3:ℝ) ≤ (∫ X, W X ∂iidLaw (densLaw lin) n) ∧
+      ∀ᵐ X ∂iidLaw (densLaw lin) n, W X ≤ 2*(n:ℝ)^(1/3:ℝ) ∧
+        W X ≤ n * oracleLoss lin X := by
+  obtain ⟨κ, θ, hκ, hθ, h⟩ := lin_block_bounded
   refine ⟨κ, hκ, ?_⟩
   filter_upwards [eventually_ge_atTop 2, cbrt_tendsto.eventually_ge_atTop 3,
     cbrt_tendsto.eventually_ge_atTop (2/θ)] with n hn ht3 htθ
@@ -174,7 +194,6 @@ theorem linear_lower : ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
   have hn' : (0:ℝ) < n := by exact_mod_cast hn0
   have hc : (n:ℝ) = ((n:ℝ)^(1/3:ℝ))^3 := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hn'.le]; norm_num
-  rw [← ext_risk density_h1, scaled_eq hn0]
   set t := (n:ℝ)^(1/3:ℝ)
   have ht : 0 < t := by linarith
   let N := ⌈t⌉₊
@@ -199,10 +218,9 @@ theorem linear_lower : ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
   choose! Z hZi hZe hZb using h1
   have hD := lin_dens
   have := hD.prob
-  have hi := ext_integrable density_h1 n (by omega)
   have hZi' : ∀ J ∈ Finset.range N, Integrable (Z J) (iidLaw (densLaw lin) n) := fun J hJ =>
     hZi J (Finset.mem_range.mp hJ)
-  have hae : ∀ᵐ X ∂iidLaw (densLaw lin) n, ∀ J < N, ∀ B, FreePartition B →
+  have hae : ∀ᵐ X ∂iidLaw (densLaw lin) n, ∀ J < N, Z J X ≤ 1 ∧ ∀ B, FreePartition B →
       Z J X ≤ n * ∫ x in (J:ℝ)/N..(J:ℝ)/N+1/N, (histogram X B x - lin x)^2 :=
     ae_all_iff.mpr fun J => by
       by_cases hJ : J < N
@@ -216,15 +234,33 @@ theorem linear_lower : ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
     rw [← div_le_iff₀' hn']
     refine le_ciInf fun B => ?_
     rw [div_le_iff₀' hn']
-    refine (Finset.sum_le_sum fun J hJ => hX J (Finset.mem_range.mp hJ) B B.property).trans_eq ?_
+    refine (Finset.sum_le_sum fun J hJ => (hX J (Finset.mem_range.mp hJ)).2 B B.property).trans_eq ?_
     simp_rw [← add_div]
     rw [← Finset.mul_sum, sum_blocks hN (err_int B.property le_rfl zero_le_one le_rfl).2]
     rfl
-  have h2 := integral_mono_ae (integrable_finsetSum _ hZi') (hi.const_mul (n:ℝ)) hle
-  rw [integral_finsetSum _ hZi', integral_const_mul] at h2
-  have h3 := Finset.card_nsmul_le_sum _ _ _ fun J hJ => hZe J (Finset.mem_range.mp hJ)
-  rw [Finset.card_range, nsmul_eq_mul] at h3
-  rw [le_div_iff₀ ht]
-  linarith [mul_le_mul_of_nonneg_right hN1 hκ.le]
+  refine ⟨fun X => ∑ J ∈ Finset.range N, Z J X, integrable_finsetSum _ hZi', ?_, ?_⟩
+  · rw [integral_finsetSum _ hZi']
+    have h3 := Finset.card_nsmul_le_sum _ _ _ fun J hJ => hZe J (Finset.mem_range.mp hJ)
+    rw [Finset.card_range, nsmul_eq_mul] at h3
+    linarith [mul_le_mul_of_nonneg_right hN1 hκ.le]
+  · filter_upwards [hae, hle] with X hX hb
+    refine ⟨?_, hb⟩
+    have hu := Finset.sum_le_sum (s := Finset.range N)
+      (fun J hJ => (hX J (Finset.mem_range.mp hJ)).1)
+    exact hu.trans (by simpa using hN2 : (∑ _J ∈ Finset.range N, (1:ℝ)) ≤ 2*t)
+
+/-- **Crude lower bound** for the linear density. -/
+theorem linear_lower : ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
+    c ≤ (n:ℝ)^(2/3:ℝ) * ∫ X, oracleLoss density X ∂sampleLaw density n := by
+  obtain ⟨c,hc,h⟩ := linear_witness
+  refine ⟨c,hc,?_⟩
+  filter_upwards [h,eventually_ge_atTop 1] with n hn hn1
+  obtain ⟨W,hi,he,hb⟩ := hn
+  have hw := integral_mono_ae hi ((ext_integrable density_h1 n hn1).const_mul (n:ℝ))
+    (hb.mono fun _ hx => hx.2)
+  rw [integral_const_mul] at hw
+  have hp : 0 < n := hn1
+  rw [← ext_risk density_h1, scaled_eq hp, le_div_iff₀ (by positivity)]
+  exact he.trans hw
 
 end OracleCount.SharpRisk

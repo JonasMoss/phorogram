@@ -1,5 +1,5 @@
 module
-public import HistogramAIC.LikelihoodFloor
+public import HistogramAIC.LikelihoodAttainment
 public import HistogramAIC.LikelihoodSearch
 public import HistogramAIC.LikelihoodOccupied
 public import HistogramAIC.LikelihoodPilot

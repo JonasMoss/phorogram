@@ -63,6 +63,8 @@ For the same density at $w=1/n$, with observation cuts and no mixing,
 matches forward KL hindsight (Computer-assisted, AI-refereed).
 Its penalty [exceeds perfect optimism to first order](likelihood-count.md#rmg-and-perfect-optimism)
 at the critical count (Paper, unrefereed).
+The [clipped linear pilot alone](likelihood-count.md#a-lower-bound-for-hindsight)
+attains forward KL hindsight in Lean.
 A [pilot correction with reduced RMG weight](likelihood-count.md#a-pilot-correction-with-a-smaller-rmg-penalty)
 matches perfect optimism in expectation near that count and
 attains hindsight (Paper, unrefereed).
@@ -2721,10 +2723,9 @@ also cover oscillating widths.
   covers all widths for risk attainment. How well does it compare
   with the [balanced split](one-sample-cic.md) and
   [the split using short bins](#12-subsampling-with-a-correction-for-short-fitted-bins) at finite sample sizes?
-* **Likelihood with observation cuts.** The [exact search](likelihood-count.md#exact-selection-and-hindsight-in-lean)
-  and expected KL comparison are in Lean. The next target is a
-  lower bound growing faster than $\log n$ for the expected total
-  KL of the hindsight count.
+* **Likelihood with observation cuts.** [Pilot-only attainment](likelihood-count.md#a-lower-bound-for-hindsight)
+  is in Lean. For the reduced RMG weight, the critical-count trial
+  risk and the sharp hindsight comparison remain to be formalised.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

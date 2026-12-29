@@ -392,7 +392,10 @@ For forward KL at $w=1/n$ the irregular RMG penalty with coefficient
 one [attains the count oracle](../notes/likelihood-count.md#removing-the-count-cap)
 for $f(x)=1/2+x$ on the known unit interval, using observation cuts
 and exact optimisation over all counts (Computer-assisted, AI-refereed).
-The squared-error comparison remains open.
+The squared-error comparison remains open. In the same likelihood
+experiment, [the clipped linear pilot alone](../notes/likelihood-count.md#a-lower-bound-for-hindsight)
+also attains count hindsight (**Lean**,
+[`OracleCount.HistogramAIC.LikelihoodPilot.Search.pilot_attains`](../lean/HistogramAIC/LikelihoodAttainment.lean)).
 
 At real sample sizes this says little (Simulation, [design and code](../sim/lscount/README.md)). The table gives $n^{2/3}$ times the squared error,
 divided by $\int(f|f'|)^{2/3}$, at $n=10^3,10^4,10^5$.

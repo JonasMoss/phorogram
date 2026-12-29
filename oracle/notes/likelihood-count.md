@@ -29,7 +29,8 @@ at the critical count (Paper, unrefereed).
 A [smaller price with a linear pilot](#a-pilot-correction-with-a-smaller-rmg-penalty)
 matches mean optimism in relative error and attains hindsight
 (Paper, unrefereed). Its [finite-sample comparison](#a-finite-sample-comparison-in-lean)
-is proved in Lean.
+is proved in Lean. The [pilot alone attains hindsight](#a-lower-bound-for-hindsight)
+with an end-to-end Lean proof.
 The first conclusions are for $f=1/2+x$ only.
 
 An AI agent refereed the original sections at commit 08538e8f and found one estimate
@@ -2211,16 +2212,31 @@ and $(2+\log n)/(nH_n)\to0$. In the inequality take
 $\epsilon=\sqrt{(2+\log n)/(nH_n)}$. Both the slack and the
 remainder divided by $H_n$ then vanish.
 
-**Paper.** The [all-count lower bound](#the-count-oracle-beyond-twice-the-critical-count)
-already implies these rate hypotheses in the linear experiment.
-The next Lean target is just $nH_n/\log n\to\infty$ for this list.
-The sharp oracle constant is unnecessary for that step. For the
-reduced price, the critical trial comparison above still needs its
-risk estimate. The spacing scans and moving-cut lower bound remain
-paper inputs. Neither asymptotic claim for the modified RMG penalty
-has an end-to-end Lean proof.
+The next section discharges both rate hypotheses in Lean.
+For the reduced price, the critical trial comparison above still
+needs its risk estimate. The spacing scans and moving-cut lower
+bound remain paper inputs for the modified RMG results.
 
 #### A lower bound for hindsight
+
+**Lean.** For iid observations with $f(x)=1/2+x$ on $[0,1]$ and
+the exact observation-cut list at $w=1/n$, the clipped linear pilot
+**without the extra price** attains same-sample count hindsight.
+Let $\hat g_k$ be the empirical likelihood fit at count $k$ with
+the fixed measurable tie rule above. Let $\hat k$ minimise
+$-Q\log\hat g_k$ and $H_n=E\min_k {\rm KL}(f\Vert\hat g_k)$ over
+the same feasible counts. The [attainment proof](../lean/HistogramAIC/LikelihoodAttainment.lean)
+gives
+$$
+ nH_n\ge c n^{1/6}\ \text{eventually for some }c>0,\qquad
+ \frac{nH_n}{\log n}\to\infty,\qquad
+ \frac{E\,{\rm KL}(f\Vert\hat g_{\hat k})}{H_n}\to1 .
+$$
+The declarations are <code>hindsight_floor</code>,
+<code>hindsight_grows</code> and <code>pilot_attains</code> in
+<code>OracleCount.HistogramAIC.LikelihoodPilot.Search</code>.
+The last theorem takes no statistical hypotheses. Build with
+<code>lake build HistogramAIC.LikelihoodAttainment</code>.
 
 **Lean.** The [comparison with squared loss](../lean/HistogramAIC/LikelihoodFloor.lean)
 holds simultaneously over all entries on any sample of distinct
@@ -2243,6 +2259,21 @@ endpoint conventions exchange one observation for another. Only
 the first and last bins can change height. Each contributes at
 most one to $n\int(g_--g)^2$ by the width floor. Applying
 $(a+b)^2\le2a^2+2b^2$ gives the displayed bound.
+
+The quadratic term in the preceding loss comparison makes a direct
+comparison of means insufficient. Instead, keep the random lower
+bound from the [squared-loss block argument](../lean/SharpRisk/Positive.lean)
+before integrating. <code>OracleCount.SharpRisk.linear_witness</code>
+gives an integrable $W$ with $EW\ge c_0n^{1/3}$, bounded above by
+both $2n^{1/3}$ and the minimum total squared loss over arbitrary
+real partitions, almost surely. Each block contributes at most one.
+
+Put $R=n^{1/6}$. For $D\le R$ the quadratic bound gives
+$W\le4+32RD$. For $D>R$ use $W\le2R^2\le2RD$.
+Both apply to the hindsight choice. Taking expectations proves
+$c_0R^2\le4+32R\,nH_n$, hence the claimed lower rate.
+The conditional comparison above finishes the proof without the
+sharp asymptotics or the numerical certificate.
 
 #### A ratio guarantee with reference samples
 
