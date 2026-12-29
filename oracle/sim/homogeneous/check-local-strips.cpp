@@ -194,25 +194,39 @@ void pinned(const Row &p, const vector<vector<Weights>> &table) {
         for (int j=0; j<n; ++j)
             two[i][j] = min(w(l,i,j),w(r,i,j));
     }
-    Big sum = 0;
+    Big sum = 0, first = 0, pair_sum = 0;
     for (int i=0; i<n; ++i) {
-        Big second = 0;
+        first += Big(p[i])*one[i];
+        Big second = 0, pair_tail = 0;
         for (int j=0; j<n; ++j) {
+            pair_tail += Big(p[j])*two[i][j];
             Big third_sum = 0;
             auto row = &table[n+i-j][n-j];
             for (int k=0; k<n; ++k)
                 third_sum += Big(p[k])*row[k][0];
             second += Big(p[j])*two[i][j]*up(third_sum);
         }
+        pair_sum += Big(p[i])*one[i]*up(pair_tail);
         sum += Big(p[i])*one[i]*up(second,H);
     }
     // Three unpinned tails on one side cost less than 7/S.
-    Z side = up(sum,H)+7;
-    Z total = up(sq(side)*core,S);
-    cout << "pinned middle " << core << "/S, side " << side
-         << "/S, total " << total << "/H" << endl;
-    assert(core < 224661000 && side < 8320000);
-    assert(total < 15600000000000LL);
+    // The same allowance covers stopping after one or two triples.
+    Z f1 = up(first)+7, f2 = up(pair_sum,H)+7, f3 = up(sum,H)+7;
+    cout << "pinned middle " << core << "/S, side prefixes /S "
+         << f1 << ' ' << f2 << ' ' << f3 << endl;
+    assert(core < 224661000 && f1 < 224568000 && f2 < 43832000 && f3 < 8320000);
+    // Include the middle triple. The mark is on one edge of its
+    // middle bin, leaving different numbers of tests on the sides.
+    array<Z,4> total = {core*f1, up(Big(core)*f1*f2,S),
+                         up(Big(core)*f2*f3,S), up(Big(core)*f3*f3,S)};
+    constexpr array<Z,4> limit = {50452000000000000LL, 2211400000000000LL,
+                                  81923000000000LL, 15600000000000LL};
+    cout << "overlapping triples, upper probabilities times H at depths 1 to 4";
+    for (int j=0; j<4; ++j) {
+        assert(total[j] < limit[j]);
+        cout << ' ' << total[j];
+    }
+    cout << endl;
 }
 
 // Transfer sums in units of 1/H. Table indices are the two

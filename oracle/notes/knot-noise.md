@@ -4601,11 +4601,104 @@ positive probability with $J>b+\eta$ for some fixed $\eta>0$,
 a contradiction by openness. Multiply by $\Pr(L_v)$ for the lower
 bound. The upper bound follows from $S_v\subseteq U_v$.
 
+### How far the overlap matters at very low loss
+
+**Corollary (Paper).** Use the same hypotheses and notation as
+[(P9)](#which-very-cheap-lists-pass-both-tests). For the
+[overlapping triples](#sharing-two-bins-between-neighbouring-triples)
+both limits in (P9) hold with the following constants. In the
+nine-bin experiment let $c$ be the probability that the middle
+triple passes. Let $f_j$ be the probability that the next $j$
+triples on the right all pass, starting next to the middle,
+and put $f_0=1$.
+
+| Minimum $M$ | Limit of $\Pr(M_v\mid L_v)$ and $\Pr(M_{w(v)}\mid U_v)$ |
+|---|---:|
+| $D_{\rm sep},D_{\rm cut},H_1$ | $q_1=c f_1$ |
+| $H_2$ | $q_2=c f_1 f_2$ |
+| $H_3$ | $q_3=c f_2 f_3$ |
+| $D_{\rm omit},H_4$ | $q_4=c f_3^2=p_d$ |
+
+Here $w(v)\to0$ and $w(v)/v\to\infty$. Each step gives a
+strict decrease. In fact for each $j=1,2,3$ some $\eta>0$ gives
+$$
+ \Pr\{(H_j)_v,\ H_{j+1}>b+\eta\}\asymp_d\sqrt v .
+$$
+In contrast, for every fixed $\eta>0$,
+$$
+ \Pr\{(D_{\rm sep})_v,\ H_1>b+\eta\}
+ +\Pr\{(D_{\rm omit})_v,\ Q_{23}>b+\eta\}=o_d(\sqrt v).
+$$
+Thus the effect of sharing cuts at a fixed positive loss gap
+becomes rare among very cheap fits. Extending the chain still
+matters on a positive fraction of them. This proof has had no
+independent AI review. No human has read this.
+
+**Counting from the mark.** Use the conditional law in the proof
+of (P9). The phase $s$ has no atom at $1/2$ in any limit. The
+panel estimate there puts conditional mass $O(a+v)$ in an open
+interval of radius $a<1/4$ about $1/2$. By reflection take
+$0<s<1/2$. Number the unit bins from the left endpoint $-5+s$.
+Attaining loss $b$ forces bins 4, 5 and 6, the three with pinned
+increments. The nearest cut is $s$, between bins 5 and 6. The
+first left test uses bins 4 through 6 and the first right test
+uses bins 5 through 7.
+
+The single-cut moves in the tested triples force consecutive
+unit widths by the oscillation argument in (P9). In detail,
+the first right test forces bin 7, then each further test
+forces the next bin on its side. The list cannot stop before
+the strip, first reached after five bins to the left of $s$
+and four to the right. Thus $H_j=b$ requires the middle test,
+$j-1$ more on the left and $\min(j,3)$ on the right. The same
+tests suffice by extending with untested unit bins. The first
+two tests are forced even on separate lists since the phase
+is almost surely unique at loss $b$. Conversely their success
+allows a single unit lattice for both.
+
+For either omission the skipped triple is interior. Indeed the
+three pinned bins lie strictly inside $[-2,2]$ and the endpoints
+are at least four units from zero. Even if bin 7 has width two,
+its right end is below four. Thus every adjacent pair still
+belongs to a tested triple, so the single-cut moves force the
+whole unit lattice in both lists. Between them the two lists
+test every triple on the shortest span. This gives exactly
+the survival event for $H_4$.
+
+The middle, left and right groups use independent bridges and
+independent unpinned increments. The pinned increments are fixed
+at zero. This gives the products in the table. As in (P9),
+strict survival on the selected phase gives the lower limits,
+and compactness gives the upper limits. The mark is locally
+constant as a choice of index off the null phase $1/2$.
+
+**Strict losses from extending the chain.** The probabilities
+satisfy $1>f_1>f_2>f_3>0$ and $c>0$. Small noise suffices for
+survival. To fail just the next test keep all increments small
+and insert a sufficiently high excursion in its middle bridge.
+This leaves the earlier tests unchanged and describes an event
+of positive probability. For the lower bound on a fixed gap,
+condition on $L_v$. In every pinned limit, strict survival for
+$H_j$ and failure for $H_{j+1}$ have joint probability
+$q_j-q_{j+1}>0$. On that event $H_{j+1}>b$ by propagation
+and compactness. Use openness with a positive margin as in
+the proof of (P9), or take a contradicting subsequence with
+margins decreasing to zero. The upper bound follows from $U_v$.
+For the two little-oh bounds, condition on $U_v$, enlarge the
+threshold to $w(v)=\sqrt v$ and subtract the corresponding
+nested probabilities in the same row. Their limits agree and
+$\Pr(U_v)=O_d(\sqrt v)$.
+
 ### A bound on the small-loss ratio
 
 **Corollary (Computer-assisted).** At $d=1.9$ and zero price the
-[probability in (P9)](#which-very-cheap-lists-pass-both-tests)
-satisfies $p_d<0.0000156$. Thus
+[limits by depth](#how-far-the-overlap-matters-at-very-low-loss)
+satisfy
+$$
+ q_1<0.050452,\qquad q_2<0.0022114,\qquad q_3<0.000081923,\qquad
+ q_4=p_d<0.0000156.
+$$
+In particular, for the [full tests](#which-very-cheap-lists-pass-both-tests),
 $$
  \limsup_{v\downarrow0}\Pr(J_v\mid U_v)<1/64000,\qquad
  \limsup_{v\downarrow0}\Pr(J_v\mid (Q_3)_v)<1/1500.
@@ -4634,10 +4727,13 @@ $$
  p_d\le w(0,0,0)
  \left(E[w(0,0,X)w(0,X,Y)w(X,Y,Z)]\right)^2.
 $$
-The program sums over $Z,Y,X$ in that order with upper cell masses,
-rounding up at $10^{-9}$ after each sum. It adds $7\cdot10^{-9}$
-for the three omitted tails. The bounds are $0.224661$ on the
-middle factor and $0.00832$ on each side.
+For $f_1,f_2$ stop the product after one or two factors.
+The program sums over the included variables in reverse order
+with upper cell masses, rounding up at $10^{-9}$ after each sum.
+It adds $7\cdot10^{-9}$ for up to three omitted tails on each
+side. The upper bounds on $(c,f_1,f_2,f_3)$ in billionths are
+$(224660306,224567938,43831141,8319468)$. Multiply these bounds
+as in the table, rounding up at $10^{-18}$.
 
 **How often a lattice is cheap.** For the second ratio we use
 $$
@@ -5525,7 +5621,9 @@ The [strip calculation](#overlapping-triples-in-narrow-strips) handles
 tiny total spare length, with no loss cutoff. The [small-loss
 limit](#which-very-cheap-lists-pass-both-tests) needs no restriction
 on outer widths beyond the window rules. Its [ratio](#a-bound-on-the-small-loss-ratio)
-does not yet give a bound at the first level $2d(C_d-b)=1/4$.
+controls [every depth](#how-far-the-overlap-matters-at-very-low-loss)
+as the excess tends to zero. A bound at the first level
+$2d(C_d-b)=1/4$ still needs a finite-threshold argument.
 The [stationary bound](#very-low-loss-for-the-stationary-fit) separates
 the single-cut and three-to-two tests by the parts of the path
 they use. For a finite level, charge explicitly for the noise erased
