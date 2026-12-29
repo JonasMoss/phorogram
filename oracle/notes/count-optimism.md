@@ -2725,8 +2725,9 @@ also cover oscillating widths.
   [the split using short bins](#12-subsampling-with-a-correction-for-short-fitted-bins) at finite sample sizes?
 * **Likelihood with observation cuts.** [Pilot-only attainment](likelihood-count.md#a-lower-bound-for-hindsight)
   is in Lean. For reduced RMG the [attainment proof](likelihood-count.md#trading-cuts-for-a-long-gap)
-  is **Lean, conditional** on <code>CountGap</code>. Formalise the
-  block count and fixed-count exchange in its **Paper** proof.
+  is **Lean, conditional** on <code>Blocks.Exchange</code>. The block
+  count is in Lean. Formalise the fixed-count exchange and sum the
+  losses on the isolated gaps.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

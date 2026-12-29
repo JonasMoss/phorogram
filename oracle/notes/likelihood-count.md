@@ -2276,6 +2276,35 @@ sharp asymptotics or the numerical certificate.
 
 #### Trading cuts for a long gap
 
+**Lean.** For iid observations with density $1/2+x$ on $[0,1]$,
+fix any $A>0$. There exist $\rho>0$ and $C\ge0$ such that for all
+sufficiently large $n$, outside a measurable event of probability
+at most $C/n$, there are at least $\rho n$ disjoint gaps $(a,b]$
+of length at least $A/n$ between consecutive observations.
+Each has a preceding and a following observation, with both
+flanking spacings at least $1/n$. See [the block proof](../lean/HistogramAIC/LikelihoodBlocks.lean),
+<code>Blocks.block_count</code> in the search namespace above.
+The conclusion <code>Many</code> supplies disjoint containers
+for the gaps. As usual, the observations are almost surely distinct.
+
+Take an integer $L>A+7$ and $\lfloor n/L\rfloor$ disjoint blocks
+of length $L/n$. In coordinates scaled by $n$ from the block's
+left end, require one observation in each of $(2,3]$ and
+$(L-3,L-2]$ and none elsewhere in the block. Each window has
+mass at least $1/(2n)$. For $n\ge4L$ the mass outside the block
+is at least $1-2L/n\ge e^{-4L/n}$. Summing over the $n(n-1)$
+disjoint assignments of labels gives success probability at least
+$p=e^{-4L}/8$ by <code>grid_prob</code>.
+
+Set $\rho=p/(8L)$. The expected number of successes is at least
+$4\rho n$. Replacing one observation affects at most two blocks,
+so [Efron–Stein](../lean/CountClt/Efron.lean) gives variance at most
+$2n$ in <code>var_bound</code>. Chebyshev bounds the probability
+of fewer than $2\rho n$ successes by $1/(2\rho^2 n)$.
+Discard the first and last successes to guarantee observations
+on both sides of every retained gap. This leaves $\rho n$ or
+more once $\rho n\ge2$.
+
 **Paper.** The pilot with reduced RMG weight also attains hindsight
 by a shorter argument. This proof is unrefereed. No human has read this.
 It concerns the risk ratio only. Matching mean optimism still uses
@@ -2313,25 +2342,8 @@ $$
 The last step integrates a linear residual from the endpoint.
 Thus merging one pair costs at most $B=32(32M+6)16M$.
 
-Choose a fixed $A>4$ with $A/8-1>2B$. With probability
-$1-O_A(1/n)$ there are at least $\rho_A n$ disjoint gaps $(a,b]$
-between consecutive observations, each of length at least $A/n$,
-with a preceding and following observation each at distance at
-least $1/n$ from the respective endpoint. Here $\rho_A>0$.
-Indeed, take $\lfloor n/(A+6)\rfloor$ disjoint blocks of length
-$(A+6)/n$. In coordinates scaled by $n$ from the block's left
-end, require one observation in each of $(2,3]$ and $(A+3,A+4]$
-and none elsewhere in the block. For block mass $p$ and window
-masses $u,v$, the probability is $n(n-1)uv(1-p)^{n-2}$, bounded
-below by a positive constant since $u,v\ge1/(2n)$ and
-$p\le3(A+6)/(2n)$. For two blocks of masses $p,q$ the joint
-probability divided by the product is at most
-$(1-p)^{-2}(1-q)^{-2}=1+O_A(1/n)$, by
-$1-p-q\le(1-p)(1-q)$ and $(n)_4\le(n)_2^2$ for falling factorials.
-The number of successes has variance $O_A(n)$. Chebyshev gives
-the claim after dropping the first and last successes.
-
-Each such gap lies in a single bin. If its height is at least
+Choose a fixed $A>4$ with $A/8-1>2B$ and apply the block
+estimate below. Each such gap lies in a single bin. If its height is at least
 $1/4$, insert the missing cuts at $a,b$. Both cannot already be
 cuts since then $g\le1/A$. The flanking spacings ensure the
 remaining pieces have valid width and are occupied, with $a$
@@ -2343,7 +2355,7 @@ This beats both mergers together, contradicting maximality at
 fixed count. Hence all these gaps have $g<1/4$. On them
 $d\ge(\sqrt f-\sqrt g)^2\ge(1/\sqrt2-1/2)^2$.
 Summing proves the alternative with
-$\delta_M=\rho_A A(1/\sqrt2-1/2)^2$.
+$\delta_M=\rho A(1/\sqrt2-1/2)^2$.
 
 **Lean.** The [price bounds and local inequalities](../lean/HistogramAIC/LikelihoodReduced.lean)
 are <code>reduced_bounds</code>, <code>pooling_cost</code>,
@@ -2364,9 +2376,14 @@ Thus <code>charge_bound</code> gives $EP/n\le aH_n+O_a(1/n)$.
 Using the preceding lower rate in the pilot inequality gives
 <code>reduced_attains</code>, convergence of expected KL divided
 by $H_n$ to one. Build with <code>lake build HistogramAIC.LikelihoodReduced</code>.
-To remove the hypothesis in Lean, prove the block count estimate
-and the fixed-count cut exchange above, then apply them at the
-measurable winner. Neither needs the sharp trial risk.
+The [block proof](../lean/HistogramAIC/LikelihoodBlocks.lean)
+gives <code>Blocks.countGap_of_exchange</code>. The remaining
+hypothesis <code>Blocks.Exchange</code> is deterministic. For each
+$M$ choose $A$ before seeing $\rho$, then prove the loss alternative
+at the hindsight winner on every sufficiently large sample of
+distinct interior points satisfying <code>Many</code>. This needs
+the fixed-count cut exchange and the sum of the gap losses.
+Build with <code>lake build HistogramAIC.LikelihoodBlocks</code>.
 
 #### A ratio guarantee with reference samples
 
