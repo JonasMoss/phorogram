@@ -16,6 +16,10 @@ Even exponentially many preassigned trees
 A [seven-step regular mesh](#negative-excess-with-every-cut-on-a-regular-mesh)
 already permits negative expected excess with every feasible partition
 present. The width cost more than covers it in this example.
+For continuous cuts on a [nearly rigid interval](#noise-on-a-deterministic-interval-just-above-a-multiple-of-a-large-floor),
+a limit formula and a [one-sided simulation](#a-statistical-sign-test-for-the-ordered-minima)
+give evidence for a negative sign at zero price with 17 bins
+and growing minimum width.
 For [unrestricted partitions](#switching-between-unrestricted-partitions)
 a Gaussian identity isolates small upward jumps and a second formula
 integrates the competing knots in a Brownian bridge. Even the full width cost
@@ -574,6 +578,38 @@ $$
 $$
 by truncating each $A_i^2$ at 36. These estimates give the claim.
 
+**A limitation for large floors (Paper).** The freedom to decide
+whether three bins compete cannot preserve the sign at every floor.
+At price zero start at zero and use length $3d$ when $|y|\le1$,
+length $3d-\eta_d$ otherwise, with $y$ from the nominal three
+increments and any deterministic $0<\eta_d<d$ with $\eta_d/d\to0$.
+All feasible partitions compete on the resulting interval. Then
+$$
+ \lim_{d\to\infty}E(N-m)=-2\varphi(1)<-0.48 .
+$$
+In particular the allowed displacement can tend to zero even
+in original units.
+
+Indeed couple all experiments by the same Brownian path in
+floor units. After division by $t^2=d^3$ the empirical energies
+converge uniformly to the signal energies since all lengths are
+at least one and the path is bounded on $[0,3]$. On the longer
+span the equal triple eventually wins by its strict signal gap.
+On the shorter span the limiting contest has one or two bins.
+The two-bin midpoint is feasible in the limit and uniquely
+maximises signal energy by strict convexity of the width cost.
+Thus two bins eventually win there and the cut converges to
+the midpoint. The change in noise excess from the equal triple
+converges on $|y|>1$ to
+$$
+ 1-2z^2-y^2+\left(\frac{z+\beta(1/2)}{\sqrt{3/4}}\right)^2.
+$$
+The last squared contrast and $2z^2$ both have mean one
+independently of $y$. All terms are dominated by a constant
+times one plus the squared path supremum, so the mean change
+tends to $E[(1-y^2)1_{\{|y|>1\}}]=-2\varphi(1)$.
+An independent AI agent checked this calculation. No human has read this.
+
 ## Why a general equal-rank Stein argument can fail
 
 A two-partition example shows that even fixed counts and a straight
@@ -844,6 +880,299 @@ $$
 $$
 using $\int_0^\infty R_s 1_{R_s\ge u}\,du=(R_s)_+^2$.
 Since $2k\sigma/a\to4/c$, this proves the formula.
+
+## Noise on a deterministic interval just above a multiple of a large floor
+
+**Theorem (Paper).** In the continuum unit-slope experiment fix
+$k\ge1$. Use price zero, all partitions, floor $d$ and length
+$d(k+1+w)$, where $w\downarrow0$ and
+$$
+ t=d^{3/2}\ge w^{-4/3},\qquad t w^{3/2}\to c\in[0,\infty).
+$$
+For example $t=w^{-4/3}$ gives $c=0$. For independent standard
+Brownian motions $V_i$ minimise
+$$
+ \sum_{i=1}^k V_i(u_i)+\frac c8\sum_{i=1}^{k+1}(u_i-u_{i-1})^2,
+ \qquad 0=u_0\le u_1\le\cdots\le u_k\le u_{k+1}=1.
+$$
+At its almost surely unique minimiser put
+$L_i=V_i(u_i)$, $R_i=V_i(1)-L_i$ and $D_i=L_i-R_i$.
+Then
+$$
+ \lim\frac{E(N-m)}w
+ =E\left[-2\sum_{i=1}^k L_iR_i
+         -\sum_{i=1}^{k-1}(L_iL_{i+1}+R_iR_{i+1})\right]
+ =\frac12\left(E\sum_{i=1}^k D_i^2
+               -E\sum_{i=1}^{k-1}D_iD_{i+1}-k\right).
+$$
+The second identity follows by expanding and using the independent
+terminal values $L_i+R_i$. At $k=1,c=0$ the answer is one, by
+reflection. Indeed $-L_1,R_1$ have joint density $2(x+y)\varphi(x+y)$
+on the positive quadrant. The sign at larger $k$ needs the
+neighbouring products. This limit concerns a fixed number of
+bins and growing floors, unlike the fixed-floor limit in
+[the leading term at a fixed count](knot-tilt.md#exact-leading-term-at-each-fixed-count).
+
+An independent AI agent checked the argument. No human has read this.
+
+**Separating the moving strips.** In floor units work on
+$[0,k+1+w]$ with signal $tx$. It suffices to require $k+1$ bins.
+By Jensen any smaller count has a fixed positive gap in unscaled
+bias from the equal $(k+1)$-partition. The cross term and noise
+in the score are bounded in absolute value by $C_k(tH+H^2)$
+with $H$ the path supremum, since all widths are at least one.
+Thus by the Brownian maximum bound a smaller count can win only
+with exponentially small probability in $t^2$. Its contribution
+divided by $w$ vanishes by Cauchy–Schwarz.
+
+Use cuts $i+wu_i$. On $[i,i+w]$ write Brownian increments
+from the left endpoint as $\sqrt w B_i(s)$ at relative time $s$.
+The $B_i$ are independent standard Brownian motions, independent
+of the core increments $G_j$ in the $k+1$ gaps. The $G_j$ are
+independent centred normals of variance one at either end and
+$1-w$ in the interior. For a list of paths $B$ put
+$$
+ C_j(B,u)=B_{j-1}(1)-B_{j-1}(u_{j-1})+B_j(u_j),
+$$
+with missing paths identically zero. The bin increments and widths
+are $G_j+\sqrt w C_j(B,u)$ and $1+w p_j$ with $p_j=u_j-u_{j-1}$.
+
+Set $S_i=(G_i+G_{i+1})/2$, write $S$ also for the linear paths
+$S_i(s)=s S_i$, and introduce $Z=B-\sqrt w S$.
+Let $H_0=1+\sum\|B_i\|_\infty+\sum|G_j|$. Up to terms common to
+all cuts, dividing the fitting score by $2t\sqrt w$ gives
+$$
+ F_w(Z,u)+O_k(w^{4/3} H_0^2),
+$$
+$$
+ F_w(Z,u)=
+ -\sum_i Z_i(u_i)
+ +\frac w2\sum_j(u_{j-1}+u_j) C_j(Z,u)
+ -\frac{tw^{3/2}}8\sum_j p_j^2
+ -\frac{tw^{5/2}}{24}\sum_j p_j^3 .
+$$
+Indeed the cross term in the uncentred score uses midpoints
+$j-1/2+w(u_{j-1}+u_j)/2$. The constant midpoints yield
+$-\sum B_i(u_i)$, and their displacements on the core increments
+add $\sqrt w\sum_i u_iS_i$ up to a constant. In the term multiplied
+by $w/2$ replacing $B$ by $Z$ costs $O_k(w^{3/2}H_0)$.
+The bias contributes the last two terms by expanding the cubes.
+The noise score differs from $\sum G_j^2$ by $O_k(\sqrt w H_0^2)$
+before division, giving the claimed remainder.
+
+**Controlling the effect of that remainder.** Write $U$ for the
+fitted cut parameters and $U'$ for a maximiser of $F_w(Z,\cdot)$
+chosen using $Z$ alone. For an independent copy $Z'$ and
+$\gamma=w^{2/3}$ consider the gains in the maxima upon replacing
+$Z$ by $Z\pm\gamma Z'$. The expected sum of gains is $O_k(\gamma^2)$
+since each perturbed field has the law of $\sqrt{1+\gamma^2}Z$
+and the random linear part has uniformly integrable absolute supremum.
+Test the two maxima using $U$ and $U'$ in the more favourable order.
+With $\ell(Z,u)$ the random linear part, this bounds
+$$
+ \gamma E|\ell(Z',U)-\ell(Z',U')|
+ \le O_k(\gamma^2)+E[F_w(Z,U')-F_w(Z,U)]
+ =O_k(\gamma^2)
+$$
+using the remainder estimate and optimality. Conditionally on
+$U,U'$, the leading term $-\sum_i (Z'_i(U_i)-Z'_i(U'_i))$
+is centred normal of variance at least $\sum_i|U_i-U'_i|$ by
+its independent Brownian part. The terms multiplied by $w/2$
+cost only $O_k(w)$ in mean absolute value. Hence
+$$
+ E\sqrt{\sum_i|U_i-U'_i|}=O_k(w^{2/3}).
+$$
+The $2/5$-Hölder norms of the $Z_i$ have uniformly bounded
+moments of all finite orders by Brownian scaling and a dyadic
+normal maximum bound. Consequently by Hölder with exponents
+$5,5/4$,
+$$
+ E\sum_j|G_j|\,
+ |C_j(Z,U)-C_j(Z,U')|=O_k(w^{8/15})=o(\sqrt w).
+$$
+
+**The noise expansion.** Couple all $w$ by taking $B=V$ and
+forming the core increments by scaling fixed independent standard
+normals $G^0$. Then $Z\to V$ uniformly almost surely, both
+$U,U'$ converge almost surely to the stated minimiser, and
+$G\to G^0$. Indeed the normalised scores converge uniformly
+after removal of common terms. Uniqueness follows by varying
+each terminal value $V_i(1)$ given its bridge and all other paths.
+The minimum is concave in this value with slope $u_i$ for
+each minimiser at every differentiability point. A conditional
+normal avoids the exceptional countable set.
+
+Expand the realised noise at $U$,
+$$
+ \begin{aligned}
+ N={}&\sum_j G_j^2+2\sqrt w\sum_j G_j C_j(Z,U)\\
+ &+w\sum_j\big[C_j(Z,U)^2+2G_j C_j(S,U)-p_j G_j^2\big]
+   +O_k(w^{3/2} H_0^2).
+ \end{aligned}
+$$
+In the first line replace $U$ by $U'$ at cost $o(w)$ in mean.
+By Gaussian regression
+$$
+ E[G_j\mid Z]=-\tfrac{\sqrt w}2[Z_{j-1}(1)+Z_j(1)]
+               +O_k(w^{3/2}\sum_i|Z_i(1)|).
+$$
+Indeed the bridges are independent of the terminal vector and
+cores, the terminal covariance matrix is $I+O_k(w)$, and each
+relevant cross covariance is $-\sqrt w\,\operatorname{Var}(G_j)/2$.
+Thus the middle term in the first line divided by $w$ has
+limiting mean
+$$
+ -E\sum_j[V_{j-1}(1)+V_j(1)] C_j(V,u).
+$$
+The first sum has mean $k+1-(k-1)w$. In the second line,
+the limiting mean of $-\sum_j p_j G_j^2$ is $-1$, since the
+limiting times are independent of $G^0$.
+That of $2\sum_j G_j C_j(S,U)$ is $k$, as each linear path
+contributes $u_i+(1-u_i)$ after averaging over $G^0$.
+These last terms therefore cancel the core variance correction.
+All limits use domination by an integrable quadratic in the
+suprema and normals. What remains is
+$$
+ E\sum_j C_j(V,u)\big[C_j(V,u)-V_{j-1}(1)-V_j(1)\big]
+ =-E\sum_j (R_{j-1}+L_j)(L_{j-1}+R_j)
+$$
+with missing indices zero. Expansion proves the formula.
+
+### A statistical sign test for the ordered minima
+
+**Simulation.** For $k=16,c=0$ write
+$$
+ X=\tfrac12\left(\sum D_i^2-\sum D_iD_{i+1}-k\right)
+$$
+for the random variable in the large-floor limit. The one-sided
+99% upper confidence bound is $E X<-0.083809$. This is evidence
+that even a deterministic interval with continuous cuts and price
+zero can have negative mean excess when the floor is large.
+The target uses continuous Brownian minima under
+the ordering constraint. A finite cell calculation gives an
+upper bound on each draw, so there is no need to estimate the
+sign of a mesh error. The result is conditional on independent uniform
+input words and the numerical
+assumptions below. It concerns a deterministic interval containing
+seventeen almost equal bins at large floors. The sign in the
+long-interval stationary problem remains open. An independent
+AI agent checked the bounds and recomputed the product from
+the saved scores. No human has read this.
+
+**A pathwise upper bound.** In each row divide $[0,1]$ into
+4096 cells. Generate the minimum and its location in each cell
+along with the increment. Use a scale $S=10^6$ for values.
+In row $i$, cell $j$, let $m_{ij}$ be an integer lower bound
+on the scaled minimum, with $m_{ij}+3$ an upper bound. Let $T_i$
+be an integer upper bound on $S V_i(1)$ with error at most three.
+Write $d_{ij}=2m_{ij}-T_i$.
+
+Minimise $\sum_i m_{i,j_i}$ over weakly increasing cell indices
+to get $F$. Repeat, allowing consecutive indices to agree only
+if their actual minimum times are certified in increasing order.
+Call this minimum $P$. Both use prefix minima. The second also
+keeps costs ending at each particular cell to test a shared index.
+A path with strictly increasing indices always exists. Thus
+$$
+ F\le S\sum_i L_i\le P+3k.
+$$
+Put $H=P+5k$ and $g=H-F$. Keep cells lying on some weakly
+increasing list with sum at most $H$, using a forward and a
+backward minimum. In particular all cells containing the true
+optimal times on a common list are retained.
+
+On such an optimal list abbreviate $d_i=d_{i,j_i}$ and write
+$S D_i=d_i+2e_i$. Then $e_i\ge0$ and
+$\sum_i e_i\le H-\sum_i m_{i,j_i}\le g$. Indeed each $e_i$
+is the excess of $S L_i$ over the cell lower bound plus half
+the terminal error. Use zero just outside the list and take
+$$
+ \alpha=2g+\max\{0,\max_i(2d_i^{\rm hi}-d_{i-1}^{\rm lo}
+                                        -d_{i+1}^{\rm lo})\},
+$$
+where $\rm hi,lo$ are over the retained cells of each row.
+Expanding $X$ and using $\sum e_i^2\le g\sum e_i$ gives
+$$
+ 2S^2 X\le\max_{j_1\le\cdots\le j_k}
+ \left[\sum_i d_i^2-\sum_i d_i d_{i+1}-kS^2
+       +2\alpha\left(H-\sum_i m_{i,j_i}\right)\right]=2S^2 U .
+$$
+The maximum is over retained cells. A final dynamic program
+uses the previous cell for the neighbouring product. The
+[program](../sim/homogeneous/strip-test.cpp) prints this integer.
+
+**The test.** For $M_i=\max_{0\le s\le1}|2V_i(s)-V_i(1)|$,
+$$
+ X\le\sum_i M_i^2-k/2,\qquad E e^{X/4}\le e^{-2} 2^{40}.
+$$
+Indeed each one-sided maximum has square distributed as
+$\chi^2_3$ by the same reflection density as for $k=1$.
+Sum the two exponential moments, then multiply over the
+independent rows. Consequently
+$$
+ E(X-152)_+\le4\cdot2^{40}e^{-40}<10^{-4}.
+$$
+For a fixed $a\ge0$, under $E X\ge-a$ the nonnegative factor
+$$
+ \frac{(152-U)_+}{152+10^{-4}+a}
+$$
+has mean at most one. Use zero on any failure. Thus the product
+on 12288 independent draws has probability at most $0.01$ of
+reaching 100 by Markov's inequality. At this fixed rejection
+threshold the tests are nested in $a$, so inversion gives a
+one-sided 99% confidence bound. This uses no normal approximation
+to the sampling distribution.
+
+**Numerical allowance.** Compile for binary64 with
+round-to-nearest, correctly rounded basic operations and square
+root, without contraction or fast math. The
+[cell sampler](../sim/homogeneous/knot-draw.h) is the same as
+in the [one-sided test](knot-test.md#numerical-error-budget),
+using only its minimum and increment. Divide its two heights
+by eight to change cell width from $1/64$ to $1/4096$.
+The cell time fraction has absolute error below $10^{-12}$
+and each of the two heights relative error below $2\cdot10^{-13}$
+by that calculation. The scaled-down heights are below $1/8$,
+so 8192 such terms cost at most $2.1\cdot10^{-10}$ total error.
+The guards on each computed minimum and endpoint keep absolute
+values below 16, so rounding their additions costs less than
+$2\cdot10^{-11}$ more. Thus even including multiplication by
+$S$, the scaled values before flooring have error below one.
+The floor minus one and floor plus two enclose each exact value.
+The shared-cell comparison uses a margin of $10^{-9}$ in the
+time fractions.
+
+All later scores are exact signed 64-bit integers. Indeed
+$|m_{ij}|<17S$, $|d_{ij}|<49S$, $|H|<257S$, $g<513S$ and
+$\alpha<1223S$. The finite intermediate quantities and final
+result are bounded in absolute value by
+$$
+ [16(2\cdot49^2+2\cdot1223\cdot17)+2\cdot1223\cdot257+16]S^2
+ <1.5\cdot10^{18},
+$$
+well below the magnitude of the unreachable sentinels.
+
+**Validation and replay.** We ran one validation with 12288
+fresh draws and no retries after choosing the settings. The
+[raw upper scores](../sim/homogeneous/strip-validation.txt)
+after division by $2S^2$ average $-0.176779621$ to nine decimal
+places, with ordinary standard error about $0.02957$. The
+product at $a=0$ exceeds 87432. At $a=0.083809$ it exceeds
+100, giving the stated confidence bound. The standard error is
+descriptive only.
+
+From the simulation directory, run
+[the integer check](../sim/homogeneous/strip-e.py) with
+`python3 strip-e.py strip-validation.txt`. It recomputes
+the product comparisons exactly. The original run used GCC 14.2
+on x86-64. To run an independent experiment, build and run
+`g++ -O3 -std=c++17 -fno-fast-math -ffp-contract=off strip-test.cpp -o /tmp/strip-test`
+then `/tmp/strip-test > fresh.txt` and
+`python3 strip-e.py fresh.txt`.
+The sampler reads the operating system’s pseudorandom stream
+from `/dev/urandom`. Independence and uniformity are modelling
+assumptions. Only the integer scores are archived, so the input
+words of this run cannot be replayed.
 
 ## Switching between unrestricted partitions
 

@@ -10959,7 +10959,8 @@ python3 oracle/verify_gap.py full
   lattice sums on a small array. It checks the
   [shared bridge sum](#integrating-shared-bridge-tests-on-a-graph)
   on three overlapping boxes.
-  It checks the [label probability bounds](#certificates-that-leave-one-phase-unobserved),
+  It replays the [ordered minima test](knot-stein.md#a-statistical-sign-test-for-the-ordered-minima)
+  from its saved scores. It checks the [label probability bounds](#certificates-that-leave-one-phase-unobserved),
   the three-phase mixture and the upper bounds for
   [tilted dips](#letting-the-path-choose-a-slope).
   It checks the first central row and the first three neighbour charges on the
