@@ -15,7 +15,7 @@ namespace OracleCount.GridCone
 
 variable {S : Set ℝ} {W q : ℝ → ℝ} {s σ p : ℝ} {x y : ℕ → ℝ} {n m : ℕ}
 
-private lemma linear_bias (s a b : ℝ) :
+theorem linear_bias (s a b : ℝ) :
     targetBias (fun t => s * t) a b = s ^ 2 * targetBias id a b := by
   unfold targetBias bias average
   simp only [id_eq, intervalIntegral.integral_const_mul, mul_div_assoc, ← mul_sub, mul_pow]
