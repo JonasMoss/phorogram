@@ -3418,10 +3418,30 @@ switch shuts off the motion. Build with
 <code>lake build HistogramAIC.LikelihoodCellExtension</code>.
 No human has read this proof.
 
-To identify this flow with the short rule, use width stability and
-order to recover the eligibility tests, then show the sum reduces
-to the selected profile, including ties. Inverting a shift that
-recomputes the frozen data also requires proving their invariance.
+**Lean.** [<code>Rule.path_deriv</code>](../lean/HistogramAIC/LikelihoodCellAgreement.lean)
+identifies the velocity along this flow with the short selector for
+every sample of positive size, every tagged point and every real time
+when the block lies in $[0,1]$ and the cells satisfy
+<code>Rule.Layout</code> (ordered, possibly touching or degenerate).
+Order and width stability preserve eligibility. The two floors are
+inactive on eligible pairs. Each loser has a competitor whose
+separation factor is zero, including all maximizers in a tie.
+Consequently the sum gives exactly the selected profile, and the
+radius bound makes the final clipping redundant. Build with
+<code>lake build HistogramAIC.LikelihoodCellAgreement</code>.
+No human has read this proof.
+
+**Lean, conditional.** [<code>Rule.path_speed</code>](../lean/HistogramAIC/LikelihoodCellAgreement.lean)
+and [<code>Rule.Initial.path_error</code>](../lean/HistogramAIC/LikelihoodCellAgreement.lean)
+now give the preceding short speed and slope estimates for the
+constructed motion. Speed still requires the count scan for the
+block, $J\ge0$ and $0<\tau\le1$. The slope estimate requires
+the initial margins, $n\delta\le1$ and
+$4(2P+1)\tau\,\mathrm{radius}(P)\le n\delta$.
+No human has read this proof.
+
+For the shift that recomputes the frozen data, prove the inverse
+identity and measurability before comparing laws.
 
 **Lean, conditional.** [<code>Moves.smooth</code>](../lean/HistogramAIC/LikelihoodSecant.lean)
 applies this comparison to the actual clipped score definitions.

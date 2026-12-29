@@ -221,9 +221,10 @@ width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodMovedBound.lean	2503	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodWidthFlow.lean	2904	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodCellSpeed.lean	2555	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodCellWinner.lean	2651	0
-width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodCellPersist.lean	2075	0
+width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodCellPersist.lean	2074	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodFlow.lean	2727	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodCellExtension.lean	2421	0
+width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodCellAgreement.lean	1788	0
 width-and-price	keep	oracle/sim/lscount/rmg_bound.py	287	0
 width-and-price	keep	oracle/reviews/growing-count-cic-referee.md	3454	0
 width-and-price	keep	oracle/reviews/perfect-cic-referee.md	2531	0

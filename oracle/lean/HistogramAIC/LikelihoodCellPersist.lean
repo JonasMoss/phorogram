@@ -12,7 +12,7 @@ open Rate
 
 variable {n : ℕ} {X : Sample n} {g : Rule} {L R D : ℝ} {f : ℝ → ℝ} {z : Fin n × Fin n}
 
-private theorem mass_floor {x y : ℝ} (hn : 0 < (n:ℝ)) (hx : 0 ≤ x)
+theorem mass_floor {x y : ℝ} (hn : 0 < (n:ℝ)) (hx : 0 ≤ x)
     (hw : 1/(n:ℝ) ≤ y-x) : 1/2 ≤ mass n x y := by
   have hp : x ≤ y := by linarith [show 0 < 1/(n:ℝ) by positivity]
   have h : (y-x)/2 ≤ cdf y-cdf x := by unfold cdf; nlinarith

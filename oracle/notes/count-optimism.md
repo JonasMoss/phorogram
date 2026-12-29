@@ -3183,7 +3183,10 @@ minimax claim over all of $\ell^2$.
   Lipschitz velocities fixing the ends and padding). For fixed initial ranks,
   [<code>Rule.motion_stable</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
   preserves width feasibility (**Lean** for ordered cells in the block).
-  Identify that flow with the short selector next. Broad speed, initial
+  [<code>Rule.path_deriv</code>](../lean/HistogramAIC/LikelihoodCellAgreement.lean)
+  identifies this flow with the short selector (**Lean** on blocks
+  in $[0,1]$). Next prove inversion and measurability when the
+  sample determines the frozen labels. Broad speed, initial
   exception bounds and the change of law remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
