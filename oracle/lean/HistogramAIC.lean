@@ -96,6 +96,7 @@ public import HistogramAIC.LikelihoodScoreExceptions
 public import HistogramAIC.LikelihoodScoreSecants
 public import HistogramAIC.LikelihoodScoreTests
 public import HistogramAIC.LikelihoodRecordTransfer
+public import HistogramAIC.LikelihoodMotionTests
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable

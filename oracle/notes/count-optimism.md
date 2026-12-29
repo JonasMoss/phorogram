@@ -3349,7 +3349,9 @@ minimax claim over all of $\ell^2$.
   transfers the bound to a single Poisson block (**Lean**).
   <code>Tuning.of_changes</code> now gives consistency in mean
   (**Lean, conditional** on <code>Tuning.Changes</code>). Next prove
-  the change of law for each backward motion.
+  the smooth test derivative bound in (34) for both motions.
+  [<code>Tuning.of_flux</code>](../lean/HistogramAIC/LikelihoodMotionTests.lean)
+  converts it to consistency (**Lean, conditional** on <code>Tuning.FluxBudget</code>).
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

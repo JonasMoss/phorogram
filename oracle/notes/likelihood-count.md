@@ -4667,6 +4667,29 @@ change of law for the two backward transports remains open.
 Build with <code>lake build HistogramAIC.LikelihoodRecordTransfer</code>.
 No human has read this proof.
 
+**Lean.** [<code>Short.ScorePair.MotionTest.change</code>](../lean/HistogramAIC/LikelihoodMotionTests.lean)
+reduces the change of law to a bound on derivatives of smooth test
+expectations. Fix the total Poisson count $m$ and keep the original
+sample labels. Write $F_t$ for the flow of either scheduled motion
+on one block. The group law holds even when $m$ differs from the
+decoder length $n$. For $C^1$ tests $|g|\le 2$,
+[<code>interchange</code>](../lean/HistogramAIC/LikelihoodMotionTests.lean)
+differentiates $E_m g(F_t X)$ under the integral. If the absolute
+derivative is at most $B_m$ throughout $[-\tau,0]$, the mean value
+bound costs $\tau B_m$ at this count.
+[<code>smooth_test</code>](../lean/HistogramAIC/LikelihoodMotionTests.lean)
+extends the comparison to measurable tests bounded by one by
+approximation under the sum of the two laws. Averaging gives cost
+$\tau\sum_m P(N=m)B_m$.
+
+**Lean, conditional.** [<code>Short.ScorePair.Tuning.of_flux</code>](../lean/HistogramAIC/LikelihoodMotionTests.lean)
+gives uniform consistency in mean assuming <code>Tuning.FluxBudget</code>.
+The required Poisson average of $B_m$ is at most $n^{9/200}$ for
+each block and motion, since $\tau=n^{-3/50}$ gives cost at most
+$n^{-3/200}$. The divergence estimate in (34) remains open in Lean.
+Build with <code>lake build HistogramAIC.LikelihoodMotionTests</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along
