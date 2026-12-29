@@ -9,6 +9,7 @@ For oracle/notes/ratio-one-general.md §8, the zero-price test for (J).
 At spacing h, each length-L interval spans N = L/h shifts. The
 expected forced count already includes this overlap factor, so a
 single application of Markov's inequality controls all starts.
+Real multiplicities allow a common bound across several directions.
 -/
 
 open Finset Real MeasureTheory Filter
@@ -18,9 +19,9 @@ noncomputable section
 namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
-theorem stable_slide_shift_tail {R q : ℝ} (hR : 1 ≤ R) (hq : 0 < q) :
+theorem stable_slide_shift_tail_real {R q : ℝ} (hR : 1 ≤ R) (hq : 0 < q) :
     ∃ K > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ, 0 < k → 1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R →
-      ∀ {h L γ : ℝ} {N n : ℕ}, 0 < h → 0 < N → L = N*h → L ≤ 1 → 0 ≤ γ → 0 < n →
+      ∀ {h L γ : ℝ} {N : ℕ} {n : ℝ}, 0 < h → 0 < N → L = N*h → L ≤ 1 → 0 ≤ γ → 0 < n →
         ∀ (J : Finset ℕ) (E : ℕ → Set (Path × Path)),
           (∀ i ∈ J, MeasurableSet (E i)) →
           (∀ i ∈ J, n*lineLaw.real (E i) ≤ 2*exp 1*
@@ -37,7 +38,7 @@ theorem stable_slide_shift_tail {R q : ℝ} (hR : 1 ≤ R) (hq : 0 < q) :
     (integrable_const _).indicator (hE i hi)
   have hcount (w) : count w = ((J.filter fun i => w ∈ E i).card : ℝ) := by
     simp only [count,f,Set.indicator,sum_boole]
-  have hm : (n:ℝ)*(∫ w, count w ∂lineLaw) ≤ 2*exp 1*(C*N/√L) := by
+  have hm : n*(∫ w, count w ∂lineLaw) ≤ 2*exp 1*(C*N/√L) := by
     unfold count
     have heq : (∑ i ∈ J, ∫ w, f i w ∂lineLaw) = ∑ i ∈ J, lineLaw.real (E i) :=
       sum_congr rfl fun i hi => integral_indicator_one (μ := lineLaw) (hE i hi)
@@ -52,9 +53,23 @@ theorem stable_slide_shift_tail {R q : ℝ} (hR : 1 ≤ R) (hq : 0 < q) :
     ae_of_all _ fun w => (Nat.cast_nonneg _).trans_eq (hcount w).symm
   apply le_of_mul_le_mul_left _ hB
   refine (mul_meas_ge_le_integral_of_nonneg hp (integrable_finsetSum _ hi) B).trans ?_
-  apply le_of_mul_le_mul_left _ (Nat.cast_pos.mpr hn : 0 < (n:ℝ))
+  apply le_of_mul_le_mul_left _ hn
   refine hm.trans_eq ?_
   unfold B
   field_simp
+
+theorem stable_slide_shift_tail {R q : ℝ} (hR : 1 ≤ R) (hq : 0 < q) :
+    ∃ K > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ, 0 < k → 1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R →
+      ∀ {h L γ : ℝ} {N n : ℕ}, 0 < h → 0 < N → L = N*h → L ≤ 1 → 0 ≤ γ → 0 < n →
+        ∀ (J : Finset ℕ) (E : ℕ → Set (Path × Path)),
+          (∀ i ∈ J, MeasurableSet (E i)) →
+          (∀ i ∈ J, n*lineLaw.real (E i) ≤ 2*exp 1*
+            lineLaw.real {w | slideHit (latticeSites 0 u) (u*k) (i*h) (i*h+L) γ w}) →
+          ∃ F : Set (Path × Path), lineLaw.real F ≤ q ∧ ∀ w ∉ F,
+            ((J.filter fun i => w ∈ E i).card : ℝ) ≤ K*N/(n*√L) := by
+  obtain ⟨K,hK,h⟩ := stable_slide_shift_tail_real hR hq
+  refine ⟨K,hK,?_⟩
+  filter_upwards [h] with u hu k hk hl hr h L γ N n hh hN hL hL' hγ hn
+  exact hu k hk hl hr hh hN hL hL' hγ (Nat.cast_pos.mpr hn)
 
 end OracleCount.GridCone
