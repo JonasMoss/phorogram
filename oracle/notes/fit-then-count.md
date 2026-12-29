@@ -408,6 +408,11 @@ at observations, $w=1/n$, and maximise $Q_{ML}-P_n$ over all feasible
 partitions. Exclude the greedy shortlist and the separate regular
 histogram option. Define $h_1=((4/3)\log n/n)^{1/3}$.
 
+For forward KL with observation cuts and the linear density see
+[attainment over all counts](likelihood-count.md#removing-the-count-cap)
+(Computer-assisted, AI-refereed).
+Its short-bin bound does not control squared error.
+
 **Open question.** Does the pair
 $$
 \left(h_1\hat m,\ R/h_1^2\right)
