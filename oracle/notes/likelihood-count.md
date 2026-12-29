@@ -3958,6 +3958,34 @@ this for the smaller path cap.
 Build with <code>lake build HistogramAIC.LikelihoodFlanks</code>.
 No human has read this proof.
 
+**Lean.** [<code>Short.Bisect.split</code>](../lean/HistogramAIC/LikelihoodBisection.lean)
+proves that on a block with scan bound $J\ge1$, every legal bin
+of width $d$ with $nd^3\ge10^6J$ can be split at an observation
+in the middle third for a gain strictly above $J$. The scan bounds
+the count errors on the bin and its left piece by $nd^2/100$.
+If splitting earned at most $J$, the left count would also be
+within $nd^2/100$ of its prediction under the pooled height.
+The linear trend rules this out.
+
+[<code>Short.Bisect.short</code>](../lean/HistogramAIC/LikelihoodBisection.lean)
+applies the split to each bin of a priced winner with $p\le J$.
+Splitting respects the cap. With $d_0=W/\mathrm{scale}(n)$, take
+$J$ to be the larger of the price and the scan bound. When
+$8\cdot10^6J\le nd_0^3$, every winning width is below $d_0/2$.
+[<code>Short.Bisect.triple_cap</code>](../lean/HistogramAIC/LikelihoodBisection.lean)
+then uses the original scan to bound the count across any three
+consecutive bins by the scheduled single-bin cap.
+
+**Lean, conditional.** [<code>Short.Flanks.winner</code>](../lean/HistogramAIC/LikelihoodBisection.lean)
+removes the triple cap assumption in the activation result for
+priced menu winners with $W\ge600$ and $8\cdot10^6p\le W^3x$,
+$x=2\log n/3$. It retains the scan, regularity, schedule and
+isolated high short pair conditions above. The existing upper
+price in the bracket also depends on $W$. Coverage of the required
+price range and transfer to the split fitted path remain open.
+Build with <code>lake build HistogramAIC.LikelihoodBisection</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along

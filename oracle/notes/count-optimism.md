@@ -3251,8 +3251,11 @@ minimax claim over all of $\ell^2$.
   and neighbour error bounds).
   [<code>Short.Flanks.fitted</code>](../lean/HistogramAIC/LikelihoodFlanks.lean)
   verifies the flank and error bounds for long neighbours (**Lean,
-  conditional** on the scan and regularity). Next address the
-  three-bin count cap in the replacement step.
+  conditional** on the scan and regularity).
+  [<code>Short.Flanks.winner</code>](../lean/HistogramAIC/LikelihoodBisection.lean)
+  discharges the three-bin cap for priced winners (**Lean, conditional**
+  on $W\ge600$ and $8\cdot10^6p\le W^3x$ under the schedule).
+  Next tighten the upper price bracket and handle the split fitted path.
   Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
