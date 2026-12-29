@@ -3715,6 +3715,24 @@ Their sum is strictly below $b/2$.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodOverhead</code>.
 
+**Lean.** A short bin can exploit an empty interval. Write $F$ for
+the true cdf. Suppose the observations are distinct and interior,
+$(u,v]$ contains no $F(X_i)$, and $F(X_a)\le u\le v<F(X_b)$.
+If $2\le t\le n(v-u)$,
+[<code>Rate.empty_trial</code>](../lean/HistogramAIC/LikelihoodGapTrial.lean)
+finds consecutive observations $X_a\le l<r\le X_b$ giving a legal
+bin $(l,r]$ with gain at least $t-\log t-3$. The observation at $r$
+makes the bin occupied. Its expected count $y$ is at least $t$,
+so its width exceeds $1/n$ by the density upper bound. Its deviance
+$y-1-\log y$ is increasing here and the centring residual is at
+least $-2$, by the density ratio bound. Thus taking $t=(1-\delta)x$
+for fixed $0<\delta<1$ leaves at most $\delta x+\log t+3$ to pay
+against the reference price of two bins, before counting the gain
+of the adjoining long bin. The true cdf is used only to exhibit
+a competitor in the proof.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodGapTrial</code>.
+
 It remains to construct a path meeting this reference-price target with
 high probability. Concentration of the perturbed scores requires the
 independent blocks and bounds for the two motions.

@@ -3142,7 +3142,10 @@ minimax claim over all of $\ell^2$.
   are **Lean** with total failure probability of order $(\log n)^{-4}$.
   The [common grid and prices](likelihood-count.md#a-common-grid-across-counts-in-lean)
   reduce the bracket to one low-price trial (**Lean, conditional**).
-  The split and scan costs are negligible (**Lean**). Next construct
+  The split and scan costs are negligible (**Lean**). An empty cdf
+  interval gives a legal short bin with a gain bound (**Lean**,
+  [<code>Rate.empty_trial</code>](../lean/HistogramAIC/LikelihoodGapTrial.lean)).
+  Next locate enough such gaps with high probability and assemble
   the trial at reference price $(\log n)/3$, then tackle independent
   blocks and the two motions.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for

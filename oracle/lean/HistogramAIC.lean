@@ -26,6 +26,7 @@ public import HistogramAIC.LikelihoodUniform
 public import HistogramAIC.LikelihoodPairs
 public import HistogramAIC.LikelihoodSchedule
 public import HistogramAIC.LikelihoodOverhead
+public import HistogramAIC.LikelihoodGapTrial
 public import HistogramAIC.LikelihoodSearch
 public import HistogramAIC.LikelihoodOccupied
 public import HistogramAIC.LikelihoodPilot
