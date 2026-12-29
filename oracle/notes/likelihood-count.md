@@ -3012,8 +3012,6 @@ centred summands have bound $R=2B$. The centres are sums of Poisson
 expectations. For each count the construction selects a deterministic
 minimiser of the expected baseline price objective $w(p)+pk$.
 The concentration bound uses no exceptional set for the representation.
-It remains to realise the actual clipped histogram scores as these
-functions and bound the clipping error and the two motions.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodPoissonGrid</code>.
 
@@ -3029,6 +3027,27 @@ shows that every capped path has the same count and gain before and
 after decoding. Outside observations cancel in the difference of
 the centring offsets. No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodDecode</code>.
+
+**Lean.** The clipped baseline is a measurable sum of local scores.
+[<code>PoissonGrid.best_meas</code>](../lean/HistogramAIC/LikelihoodLocalScore.lean)
+proves measurability of the priced maximum by following each possible
+observation cut recursively. The empty menu contributes zero.
+[<code>clipped_sum</code>](../lean/HistogramAIC/LikelihoodLocalScore.lean)
+gives the independent representation for the sum of maxima clipped
+to $[-B,B]$, centred at the sum of their Poisson expectations, with
+summand bound $2B$ after centring. The decoder uses the smallest $n$
+local observations when more than $n$ occur under the Poisson law.
+
+If $C$ bounds absolute one-bin gains and $H$ bounds the winning block
+counts in the bracket, [<code>bracket_bound</code>](../lean/HistogramAIC/LikelihoodLocalScore.lean)
+bounds each maximum by $H(C+|p|)$ in absolute value at mesh price $p$.
+For $B$ at least this large,
+[<code>clipped_eq</code>](../lean/HistogramAIC/LikelihoodLocalScore.lean)
+recovers the original sum $W_0(p)$ exactly on that event. This
+baseline bound alone does not justify truncation along the motions
+or the comparison of the Poisson expectations.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodLocalScore</code>.
 
 **Lean, conditional.** In [the mesh file](../lean/HistogramAIC/LikelihoodMesh.lean)
 <code>Mean.random_of_independent</code> gives the
@@ -3828,7 +3847,7 @@ No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodGapBudget</code>.
 
 Applying the [independent record bound](#concentration-on-the-price-mesh-in-lean)
-still requires local score representations and bounds for the two motions.
+still requires local representations and bounds for the two moved scores.
 
 #### Training comparison in Lean
 

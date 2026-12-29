@@ -3154,8 +3154,9 @@ minimax claim over all of $\ell^2$.
   (**Lean**, [<code>Pair.bracket_event</code>](../lean/HistogramAIC/LikelihoodGapBudget.lean)).
   The [independent block records](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
   give concentration for bounded measurable local scores (**Lean**).
-  Next represent clipped histogram scores by those records and bound
-  the two motions.
+  The clipped baseline has this representation (**Lean**,
+  [<code>PoissonGrid.clipped_sum</code>](../lean/HistogramAIC/LikelihoodLocalScore.lean)).
+  Next construct the two moved scores and control their expectations.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
