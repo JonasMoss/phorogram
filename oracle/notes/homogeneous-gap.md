@@ -194,6 +194,191 @@ to lengths at least one, and relax the floor for $G$ entirely. This
 last comparison costs some slack but handles arbitrarily fine bins
 without a limiting argument in $\delta$.
 
+### Resampling the bin heights at an area maximiser
+
+**Proposition (Paper).** The area comparison can use the same
+noise to select cuts and estimate bin heights. For the increasing
+fits below, introducing independent noise can only lower the
+expected score bound. The sharp noise inequality here allows
+negative expected excess even with just two bins.
+
+Return to slope one, using $t$ only to parameterise the area
+objective. In the Brownian histogram experiment on
+$[0,L]$ with floor $d>0$, price $\lambda\ge0$ and $L\ge d$ write
+$q_\pi=P_\pi x$ for the bin midpoints, $P_\pi$ for bin averaging,
+and $m_\pi$ for the bin count. Write $W(f)$ for white noise applied
+to $f$, so $P_\pi W$ consists of Brownian increments divided by
+bin widths. Use
+$$
+ B_\pi=\|x-q_\pi\|^2,\quad N_\pi=\|P_\pi W\|^2,\quad
+ C_\pi=2W(q_\pi-x),\quad
+ F_\pi=N_\pi-B_\pi+C_\pi-\lambda m_\pi .
+$$
+Let $\pi_t$ maximise $G_{t,\pi}=C_\pi-2tB_\pi-\lambda m_\pi$ for
+$t>0$. All evaluations at random cuts use a single Brownian path,
+with integration by parts for $W(x)$.
+
+At $t=1$ the pathwise comparison in this section has the extra
+lower bound
+$$
+ \max F-\max G_1\ge F_{\pi_1}-G_{1,\pi_1}=N_{\pi_1}+B_{\pi_1}.
+$$
+
+For $a\in\mathbb R$ and a second noise $Z$ define
+$$
+ H_{\pi,a}(Z)=\sup_{g\in\mathcal I_\pi}
+   \{2Z(g-a x)-\|g-a q_\pi\|^2\},
+$$
+where $\mathcal I_\pi$ consists of all nondecreasing step functions
+constant on the bins of $\pi$. Set $W_r=rW+\sqrt{1-r^2}\,W'$ for an
+independent copy $W'$. The function $r\mapsto E H_{\pi_t,a}(W_r)$ is
+nondecreasing on $[-1,1]$. In particular, throughout $0\le r\le1$,
+$$
+ E\max_\pi F_\pi
+ \ge E F_{\pi_t}
+ \ge E[(1-a)C_{\pi_t}-B_{\pi_t}-\lambda m_{\pi_t}+H_{\pi_t,a}(W_r)] .
+ \tag{RC}
+$$
+There is equality in the second comparison at $r=1$ if $a\ge t-8\lambda/L^3$.
+The rightmost bound includes the comparison with independent noise
+and isotonic regression on the selected bins. Thus within this
+family refitting on the original path always does at least as well.
+There is also a lower bound for the selected noise,
+$$
+ E N_{\pi_t}\ge E m_{\pi_t}-\tfrac12(t-8\lambda/L^3) E C_{\pi_t}. \tag{RN}
+$$
+An independent AI agent checked the interpolation and zero-price
+inequality. The price correction and sharpness argument await
+independent review. No human has read this.
+
+**Interpolation.**
+
+For any two partitions and $g\in\mathcal I_\pi$, $h\in\mathcal I_\sigma$,
+$$
+ \langle q_\pi-q_\sigma,g-h\rangle\ge0 .
+$$
+Indeed $\int_0^y(q_\sigma-x)$ equals $(y-b)(c-y)/2$ on each
+$\sigma$-bin $[b,c]$. Integrating by parts against $g$ gives
+$\langle x-q_\sigma,g\rangle\ge0$. Use $\langle q_\pi-x,g\rangle=0$
+and exchange roles for $h$.
+
+First take a finite menu of partitions. Average $H_{\pi,a}(W_r)$
+with weights $p_\pi(W)$ proportional to $\exp(\beta G_{t,\pi})$,
+$\beta>0$. Only finitely many Gaussian coordinates enter.
+Use orthonormal coordinates spanning the bin spaces and $x$.
+For $|r|<1$ the derivative of this expectation equals
+$$
+ \begin{aligned}
+ \sum_\pi E\langle\nabla p_\pi(W),\nabla H_{\pi,a}(W_r)\rangle
+ &=2\beta E\sum_{\pi,\sigma}p_\pi p_\sigma
+ \langle q_\pi-q_\sigma,g_\pi(W_r)-g_\sigma(W_r)\rangle\ge0 .
+ \end{aligned}
+$$
+Here $g_\pi(Z)$ maximises $H_{\pi,a}(Z)$. The formula
+$\nabla H_{\pi,a}(Z)=2(g_\pi(Z)-a x)$ follows from the two
+maximising inequalities and continuity of projection on a closed
+convex cone. Differentiating the joint Gaussian density in $r$
+gives the sum of its mixed coordinate derivatives. Integrate
+once in each variable. The weights and their first derivatives
+are bounded for fixed $\beta$, and $H$ and its gradient have at
+most quadratic growth.
+
+Let $\beta\to\infty$ and then take increasing finite menus with
+dense union in the compact union of all feasible cut simplices.
+The area maximiser is almost surely unique. Indeed, along any fixed
+white-noise coordinate the maximum is a convex Lipschitz function of
+that coordinate conditional on all the others. A standard normal
+avoids its countably many points of nondifferentiability. Apply this
+to a countable orthonormal basis, so all maximisers have the same
+coordinates of $q_\pi-x$ and hence the same cuts. To justify the
+conditioning with all cuts, subtract the one coordinate times its
+deterministic primitive from the Brownian path. The remaining
+continuous process is independent of the coordinate.
+
+By continuity of $G$ every sequence of finite maximisers now converges
+to $\pi_t$. The function $H$ is continuous in the cuts, since its
+optimiser is weighted isotonic regression on the bin means of
+$a x+Z$, with all weights at least $d$. In detail, those means vary
+continuously and the fitted values lie between their extremes by
+clipping, so compactness and uniqueness give continuity. For fixed
+$L,d,a$, the Brownian suprema of both paths bound the absolute
+values of all the objectives by a common integrable quadratic,
+uniformly in $r$. This proves monotonicity including the endpoints.
+
+**The endpoint.**
+
+Put $\pi=\pi_t$. The slopes $tq_\pi+P_\pi W$ are nondecreasing.
+Merging two neighbouring bins of lengths $b,c$ and slopes $u,v$
+changes $G_t$ by $bc(u-v)+\lambda$, so $u>v$ is impossible.
+Completing the square gives
+$$
+ E H_{\pi,a}(W_r)
+ =ra\,E C_\pi+r^2 E N_\pi+(1-r^2)E m_\pi
+ -E\operatorname{dist}^2(aq_\pi+P_\pi W_r,\mathcal I_\pi).
+$$
+Using monotonicity to replace $r$ by one, then dropping
+the distance penalty, gives (RC). When $r=1$ the distance
+vanishes for $a\ge t-8\lambda/L^3$. Indeed the merge test forces
+$v-u\ge\lambda/(bc)$, and the jump in $q_\pi$ is $(b+c)/2$,
+with $bc(b+c)\le L^3/4$.
+
+**A stronger price correction.** Write $D_\pi$ for the step
+function starting at zero with successive jumps $\lambda/(bc)$
+at the cuts between bins of lengths $b,c$. Then
+$$
+ E N_\pi \ge E m_\pi-\tfrac t2 E C_\pi+E W(D_\pi),
+ \qquad
+ E W(D_\pi)\ge (4\lambda/L^3)E C_\pi\ge0 .
+$$
+This implies (RN). The calculation also explains why the sign of
+the noise correction cannot just be inferred from the fact that
+$G_t$ is affine in the path.
+
+First use finite menus closed under merging adjacent bins.
+The event that $\pi$ wins is a polyhedron in the standard Gaussian
+coordinates above. On each facet its outward normal is a positive
+multiple of $q_\sigma-q_\pi$ for a competitor $\sigma$. For an
+affine vector field $h_\pi(W)$ that lies in $\mathcal I_\pi$ on
+the winning region, Gaussian integration by parts gives
+$$
+ E[1_{\{\pi\ {\rm wins}\}}
+   (\langle W,h_\pi(W)\rangle-\operatorname{div}h_\pi(W))]\ge0 .
+$$
+Indeed the boundary flux of the field times the Gaussian density
+is nonpositive by the midpoint inequality in the interpolation
+proof, with the other step function zero. Truncating to balls
+gives vanishing flux at infinity. Regions of Gaussian measure
+zero can be ignored.
+
+Use $h_\pi=P_\pi W+tq_\pi-D_\pi$, nondecreasing by the merge
+test and with divergence $m_\pi$. Next use the two constant fields
+$D_\pi-(8\lambda/L^3)q_\pi$ and $q_\pi$, both nondecreasing.
+Sum each inequality over the menu and use $E W(x)=0$. The same
+dense-menu limit applies after adding the finitely many coarsenings
+at each stage. In particular $D_\pi$ varies continuously at fixed
+count and is uniformly bounded for fixed $d,L,\lambda$.
+
+**Sharpness.** Take $L=2d$. A single cut at $d$ competes with no
+cut. Write $Z$ for the noise mean on the right minus that on
+the left, multiplied by $\sqrt{d/2}$. This is a standard normal,
+and the split wins exactly when $Z\ge-c$ up to ties, with
+$$
+ c=(t-\lambda/d^3)d^{3/2}/\sqrt2 .
+$$
+On splitting, $N$ increases by $Z^2$ and $C$ by $\sqrt{2d^3}Z$.
+Writing $\varphi$ for the standard normal density gives
+$$
+ E(N_\pi-m_\pi)=-c\varphi(c),\qquad
+ E C_\pi=\sqrt{2d^3}\,\varphi(c).
+$$
+Thus (RN) is exact. At zero price the excess is strictly negative,
+also for $L$ slightly above $2d$. Indeed as $L\downarrow2d$ every
+permitted split tends to the midpoint, the limiting scores have
+no tie almost surely and common Brownian suprema give domination.
+This example concerns the area maximiser on a short horizon. The
+sign for the [original penalised fit](knot-tilt.md#what-to-measure)
+at large horizons is a separate question.
+
 ## 3. A finite Brownian integral sufficient for a lower bound
 
 Take $h=1/64$, $T=128$, $K=14$, $n=T/h$. In a block sample Brownian
