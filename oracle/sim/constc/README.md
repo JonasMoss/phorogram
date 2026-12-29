@@ -79,7 +79,8 @@ stops with a nonzero exit status at the first failure. Check for
   `uv run oracle/sim/constc/chain.py`. The [cross-check](test_chain.py)
   runs the compiled integrator on synthetic moments and compares it with
   direct polynomial integration at all five depths. It also checks how
-  the lower sum changes with mesh size on a single parabola. Run it with
+  the lower sums change with mesh size for one split and two nested
+  splits with zero excursion remainders. Run it with
   `uv run oracle/sim/constc/test_chain.py`.
 * [The tracking calculation](tracking.js) checks the gain from a finite
   set of piecewise linear tests. Python rounds the Gaussian rewards

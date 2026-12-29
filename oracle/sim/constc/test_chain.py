@@ -180,27 +180,30 @@ def reduction(direction, cells, high, upper_width):
     return result
 
 
-def cost(record, z, rms, cells):
+def cost(record, z, rms, cells, *, pure=False):
     t = record[0][2]
+    mu, var = (0, 0) if pure else (MEAN, VAR)
     # Direct integration in duration coordinates, including the cross
     # products between all pairs of pieces and the derivative energy.
     def mean(i, u):
         a, b, _ = cells[i]
-        return parabola(record, z, u)[0]+MEAN*sqrt(b-a)
+        return parabola(record, z, u)[0]+mu*sqrt(b-a)
     result = 0
     for i, (a, b, _) in enumerate(cells):
         d = b-a
         cur = max(y for (l, _, r), y in zip(record, z) if l <= a and b <= r)
-        result += cur*MEAN*d**1.5
+        result += cur*mu*d**1.5
         for u, w in nodes(a,b):
             height = mean(i,u)
             slope = parabola(record, rms, u)[1]
-            result += w*(height**2+d*VAR+slope**2/2)
+            result += w*(height**2+d*var+slope**2/2)
             for k in range(i+1):
                 c, e, _ = cells[k]
                 for s, weight in nodes(c, min(u,e)):
-                    moment = height*mean(k,s)+(d*VAR if i == k else 0)
+                    moment = height*mean(k,s)+(d*var if i == k else 0)
                     result += w*weight*(2+s)*(2+t-u)*moment/(4+t)
+    if pure:
+        return result  # fixed curvatures, no cell variance allowance
     # Uniform bound on the curvature variances. Integrate Q^2 and
     # (integral Q)^2 directly for the allowance on the two penalties.
     Q = lambda s: s*(t-s)/2
@@ -239,17 +242,17 @@ def direct(j):
     return result
 
 
+def grid(end, panels):
+    return [pair for k in range(panels)
+            for pair in nodes(end*k/panels, end*(k+1)/panels)]
+
+
 def parabola_integral(panels):
     """One split with zero excursion remainder, on 0 <= a,b <= 1/2."""
-
-    def grid(end):
-        return [pair for k in range(panels)
-                for pair in nodes(end*k/panels, end*(k+1)/panels)]
-
     # P = z Q on the entire interval. Integrating the polynomials in
     # (27) gives W = z^2 (t^3/24 + t^5/120 + t^6/288 + 17t^7/40320).
-    lengths = [(x*x, 2*x*x*w) for x, w in grid(sqrt(0.5))]
-    slopes = grid(2)
+    lengths = [(x*x, 2*x*x*w) for x, w in grid(sqrt(0.5), panels)]
+    slopes = grid(2, panels)
     total = 0.0
     for a, wa in lengths:
         for b, wb in lengths:
@@ -261,21 +264,50 @@ def parabola_integral(panels):
     return total
 
 
+def nested_integral(panels):
+    """Two nested splits with zero remainder and a,b,c in [0,1/4]."""
+    # Integrate in square roots of lengths. Detach c on the right at
+    # the first split, leaving the two final children of lengths a,b.
+    lengths = [(x*x, 2*w) for x, w in grid(0.5, panels)]
+    slopes = [(x*y, y, y*v*w) for x, v in grid(1, panels)
+              for y, w in grid(2, panels)]  # 0 < z1 < z2 < 2
+    total = 0.
+    for (a, wa), (b, wb), (c, wc) in product(lengths, repeat=3):
+        d, t = a+b, a+b+c
+        record = [(0, d, t), (0, a, d)]
+        cells = [(0, a, 0), (a, d, 0), (d, t, 0)]
+
+        # W is quadratic in z1,z2. Evaluate it on the two coordinate
+        # axes and their sum by integrating the piecewise polynomials.
+        def W(z):
+            return cost(record, z, z, cells, pure=True)
+
+        p, q = W([1,0]), W([0,1])
+        r = W([1,1])-p-q
+        u, v = noise(record, [1,0]), noise(record, [0,1])
+        assert max(noise(record[:1], [2]), 2*(u+v))**2 < 343/64
+        gain = sum(w*exp(-p*x*x-q*y*y-r*x*y)*(343/64-(u*x+v*y)**2)
+                   for x, y, w in slopes)
+        total += wa*wb*wc*a*b*d*d*exp(t)*gain/sqrt(1+t/4)
+    return total
+
+
 def parabola_cells(steps):
     # Zero moments switch off the random terms, area reduction and entropy.
-    # All terminal length cells have positive width and use the real tables.
+    # Use the real length tables, including the detached piece at depth two.
     from flint import ctx
     with ctx.workprec(120):
         data = ('0 '*9+'0\n')*1025
-        for n in steps:
-            assert 2**19 % n == 0
-            data += f'1 {n} 1 {n}\n'
-            delta = 2**19//n
-            for j in range(n):
-                row = chain.length_cell(j*delta, (j+1)*delta, 3)
-                data += ' '.join(map(str, row))+'\n'
-            # The detached mesh is consumed but unused at depth one.
-            data += ' '.join(map(str, chain.length_cell(0, 2**19, 1)))+'\n'
+        for depth, n in steps:
+            end = 2**(20-depth)
+            assert end % n == 0
+            m = n if depth == 2 else 1
+            data += f'{depth} {n} {m} {n}\n'
+            for count, alpha in ((n,3), (m,1)):
+                delta = end//count
+                for j in range(count):
+                    row = chain.length_cell(j*delta, (j+1)*delta, alpha)
+                    data += ' '.join(map(str, row))+'\n'
         return data
 
 
@@ -284,18 +316,21 @@ class TestChain(TestCase):
         # With zero remainders the whole integrand is explicit. This
         # exercises the averaged lengths and curvatures together, including
         # the first cells at length zero. The reference is numerical only.
-        reference = parabola_integral(12)
-        self.assertAlmostEqual(parabola_integral(8), reference, delta=2e-12)
-        steps = [4, 8, 16, 32, 64]
+        reference = {1: parabola_integral(12), 2: nested_integral(3)}
+        self.assertAlmostEqual(parabola_integral(8), reference[1], delta=2e-12)
+        self.assertAlmostEqual(nested_integral(2), reference[2], delta=1e-10)
+        steps = [(1, n) for n in (4, 8, 16, 32, 64)]
+        steps += [(2, n) for n in (4, 8, 16, 32)]
         sums = chain.run(parabola_cells(steps))
         self.assertEqual(len(sums), len(steps))
-        previous = 0
-        for n, raw in zip(steps, sums):
-            with self.subTest(n=n):
-                self.assertLess(previous, raw/2**38)
-                self.assertLess(raw/2**38, reference)
-                previous = raw/2**38
-        self.assertGreater(previous, 0.9999*reference)
+        previous = {1: 0, 2: 0}
+        for (depth, n), raw in zip(steps, sums):
+            with self.subTest(depth=depth, n=n):
+                self.assertLess(previous[depth], raw/2**38)
+                self.assertLess(raw/2**38, reference[depth])
+                previous[depth] = raw/2**38
+        self.assertGreater(previous[1], 0.9999*reference[1])
+        self.assertGreater(previous[2], 0.9994*reference[2])
 
     def test_polynomial_integrals(self):
         sums = chain.run(synthetic())

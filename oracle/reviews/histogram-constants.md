@@ -381,6 +381,24 @@ The tests below check formulas and implementations. Only the
   signed saving is positive throughout. With $4,8,16,32,64$ equal
   cells per coordinate the lower sums increase towards the direct
   numerical integral. At 64 the relative difference is below $0.0001$.
+* **Nested splits.** Keep zero excursion remainders and take three
+  lengths $a,b,c$ between zero and $1/4$. Split off $c$ on the right,
+  then split $d=a+b$ into $a,b$. Both signed gains are positive for
+  $0<z_1<z_2<2$, since the squared charge at either split is at most
+  $(2+2(3/4)^2/8)^2<(7/4)^3$. To check the depth-two contribution
+  integrate in $\sqrt a,\sqrt b,\sqrt c,z_1/z_2,z_2$. The length
+  factors of (27) and (28) give $8ab d^2$ in these coordinates,
+  apart from constants. The curvature Jacobian is $z_2$. At fixed
+  lengths $W$ is quadratic in the curvatures. The test recovers it
+  from direct polynomial integration at $(1,0),(0,1),(1,1)$.
+  With $4,8,16,32$ cells per coordinate the lower sums increase
+  towards the numerical reference, ending within $0.06\%$.
+* **Compiler settings.** With GCC 14.2, rebuilding the integrator
+  at `-O2 -ffp-contract=off -frounding-math -D_GLIBCXX_ASSERTIONS`
+  and running with three OpenMP threads gave the same five integer
+  totals as the default build. The undefined behavior, floating-point
+  division and floating-point cast sanitizers also passed on the
+  synthetic inputs and a smaller five-level mesh.
 * **Harmonic moments.** The same tests compare the tables to numerical
   quadrature at frequencies $0,1.5,5.5$, using the exact two-radius
   mean for standard Gaussian triples with coordinate correlation $r$,
