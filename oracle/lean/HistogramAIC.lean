@@ -25,6 +25,7 @@ public import HistogramAIC.LikelihoodReward
 public import HistogramAIC.LikelihoodUniform
 public import HistogramAIC.LikelihoodPairs
 public import HistogramAIC.LikelihoodSchedule
+public import HistogramAIC.LikelihoodOverhead
 public import HistogramAIC.LikelihoodSearch
 public import HistogramAIC.LikelihoodOccupied
 public import HistogramAIC.LikelihoodPilot

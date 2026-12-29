@@ -3679,9 +3679,44 @@ The same trial and the same price mesh serve every count.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodSchedule</code>.
 
-The trial inequality remains to be proved with high probability.
-This includes showing that the split and scan costs are small enough
-for the trial. Concentration of the perturbed scores requires the
+**Lean.** For fixed $W\ge1$ and the schedule above,
+[<code>Pair.overhead_small</code>](../lean/HistogramAIC/LikelihoodOverhead.lean)
+gives, uniformly in $0\le\rho\le d$,
+$$
+ 5jC+2(j+1)E=o(nd^2).
+$$
+In detail, <code>Pair.Geometry.bin_costs</code> bounds both $C$ and
+$C+bw_*$ by $10^5nd^3$ eventually. Multiply the count error by $d$
+before applying $2d\sqrt{2KJ}\le J+2Kd^2$ to keep the cubic rate.
+With $L=2+\log n$, <code>Pair.Geometry.pair_fraction</code> gives
+$$
+ (j+1)d(m+2)\le
+ 10W\left(\frac{L}{n^{2/25}}+\frac{L^2}{n^{1/3}}\right)+\frac{5W}{L}.
+$$
+Here $(j+1)N\le5n$ and $ne^{-x}=n^{1/3}$ for $x=\tfrac23\log n$.
+The remaining aggregate charge divided by $nd^2$ is at most
+$131072/(\log n)^{1/4}$ since $h\le256d$.
+No human has read this proof.
+
+**Lean, conditional.** The simpler trial target in
+[<code>Pair.reference_bracket</code>](../lean/HistogramAIC/LikelihoodOverhead.lean)
+uses the reference price $x/2$. Keep the same $c,M,W,\gamma$ as above
+and fix $R>0$ with $4\gamma R\le M$. For all sufficiently large $n$
+on the scheduled event, the common bracket follows from a single
+admissible global path as above satisfying
+$$
+ k\le R D_n,\qquad v-\tfrac{x}{2}k\ge -\frac{D_n x}{6144M^2}.
+$$
+Indeed $b=D_n x/(384M^2)$. The displayed loss and the extra charge
+$(A-x/2)k$ each cost at most $b/16$ eventually, since
+$A-x/2=o(x)$. The tilt $\gamma b\rho k$ costs at most $b/8$,
+and splitting and scanning cost at most $b/8$ eventually.
+Their sum is strictly below $b/2$.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodOverhead</code>.
+
+It remains to construct a path meeting this reference-price target with
+high probability. Concentration of the perturbed scores requires the
 independent blocks and bounds for the two motions.
 
 #### Training comparison in Lean

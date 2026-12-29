@@ -3142,8 +3142,9 @@ minimax claim over all of $\ell^2$.
   are **Lean** with total failure probability of order $(\log n)^{-4}$.
   The [common grid and prices](likelihood-count.md#a-common-grid-across-counts-in-lean)
   reduce the bracket to one low-price trial (**Lean, conditional**).
-  Next show the split and scan costs are negligible, construct the trial,
-  then tackle independent blocks and the two motions.
+  The split and scan costs are negligible (**Lean**). Next construct
+  the trial at reference price $(\log n)/3$, then tackle independent
+  blocks and the two motions.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
