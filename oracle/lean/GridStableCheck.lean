@@ -171,6 +171,13 @@ open OracleCount.GridCone
 #check stable_pair_limit
 #check pairRoom
 #check Route.pair_rise
+#print groupAlt
+#print groupTest
+#check group_count
+#check stable_group_many
+#print groupControl
+#print groupFailures
+#check stable_group_match
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -866,8 +873,10 @@ open OracleCount.GridCone
 #print axioms stable_slide_knots
 
 -- Long edges between returns
+#print axioms slide_charge
 #print axioms slide_return_count_many
 #print axioms slide_return_count
+#print axioms slide_return_budget
 #print axioms stable_slide_return_many
 #print axioms stable_slide_return_rate
 #print axioms slide_span
@@ -887,6 +896,7 @@ open OracleCount.GridCone
 #print axioms slideIndex_interval
 #print axioms isolatedAlt.predict
 #print axioms gentleAlt.predict
+#print axioms slide_predict_scale
 #print axioms stable_isolated_many
 #print axioms stable_gentle_many
 #print axioms stable_gentle_alt
@@ -921,6 +931,9 @@ open OracleCount.GridCone
 #print axioms riseLength_gap
 #print axioms riseControl_of_good
 #print axioms riseFailures_count
+#print axioms riseTime
+#print axioms riseTime_ends
+#print axioms riseCharge
 #print axioms stable_long_rise
 
 -- Sliding a group of knots
@@ -938,3 +951,15 @@ open OracleCount.GridCone
 #print axioms stable_pair_limit
 #print axioms pairRoom
 #print axioms Route.pair_rise
+
+-- Groups between returns
+#print axioms group_position
+#print axioms group_conflict
+#print axioms group_witness
+#print axioms group_count
+#print axioms stable_group_test
+#print axioms groupAlt.predict
+#print axioms stable_group_many
+#print axioms stable_initial_width
+#print axioms groupFailures_count
+#print axioms stable_group_match
