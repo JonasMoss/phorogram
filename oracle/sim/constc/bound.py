@@ -35,6 +35,9 @@ class Grid(NamedTuple):
 GRID = Grid("0.1943746902", "0.15374695", "0.00684450", "1.596611",
             "0.027079", "0.031551")
 
+AVERAGED = GRID._replace(error="0.00731566", norm="1.484333", beta="0.0283649",
+                         correction="0.033050")
+
 R=10**20
 def up(x): return F(isqrt(x.numerator*R*R//x.denominator)+1,R)      # sqrt, rounded up
 def expup(x,n=60):                                                    # upper bound for exp(-x), x>0
@@ -118,6 +121,24 @@ def refined_upper(cubic, noise, saving, *, eighths, credits, units,
     return UPPER
 
 
+def tracking_upper(upper, gain, units):
+    """Proposition 12, using only the rounded tracking and tail estimates."""
+    assert type(gain) is int and units == 10**6
+    tracking = F("0.8678")
+    assert F(gain, 2*units) > tracking, "insufficient two-step gain"
+    # For L > 40 the dyadic length estimate has ratio below 1/2.
+    long_second = 2 * 80**2 * 8 * expup(F(40**3, 1024), 120)
+    assert long_second < F(1, 10**18)
+    tail = F("0.000121")
+    assert 1066*expup(F(16)) + up(long_second) < tail
+    gap = down(tracking/3)-up(F(upper))
+    deficit = F("0.000286")
+    assert gap > 0 and gap**2 > 6*deficit+tail, "insufficient kink deficit"
+    assert 2*gamma_hi < F("1.1652")
+    assert F("1.1652")*(1-deficit) < F("1.16487")
+    print(f"Two-step gain {gain}/{units}, D > 0.8678, beta < 0.999714, c < 1.16487")
+
+
 def consequences(chord_k, lower, upper, grid):
     print("Smoothing bounds: 0.11826 < C < 0.32509")
     print("Proposition 9: c >", float(factor*down(lower_cube)))
@@ -149,4 +170,4 @@ if __name__ == "__main__":
     b = fl(.2075)
     print("with 0.2075 <= C <= 0.2262 (95% interval, not a proof): beta >",b," c >",2*.5825*b)
     print("Arithmetic only. The following assumes the inputs checked by verify.py.")
-    consequences(CHORD_K, LOWER, UPPER, GRID)
+    consequences(CHORD_K, LOWER, UPPER, AVERAGED)

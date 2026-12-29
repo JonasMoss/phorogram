@@ -145,7 +145,7 @@ $$O+\frac{c\,J^{3/2}}{\sqrt\lambda}+o(\lambda^{-1/2}).$$
   ([`menu_sample_sharp`](../lean/PhiFinite/LawFinal.lean)).
 * *The constant.* $c=2\beta\,\dfrac{-\zeta(1/2)}{\sqrt{2\pi}}\approx1.165\,\beta$, where $\beta$ measures how much the heights of neighbouring bins differ in the
   local model (Lean, [`lawC_eq_zeta`](../lean/PhiFinite/ConstZeta.lean)). [Cell ranges](../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell) give $c\approx0.153$, consistent with $0.152\pm0.005$ from point grids (Simulation). The bounds are
-  $0.01005<c<1.1652$ (Paper, [section 4](../notes/constant-c.md), Proposition 9 refereed by two AI agents). The [corollary to Proposition 11](../notes/constant-c.md#using-the-second-derivative) improves the lower bound to $c>0.031551$ (Computer-assisted, awaiting independent review).
+  $0.01005<c<1.1652$ (Paper, [section 4](../notes/constant-c.md), Proposition 9 refereed by two AI agents). The [averaged test](../notes/constant-c.md#averaging-the-bounded-test) and [Proposition 12](../notes/constant-c.md#an-explicit-gap-below-the-upper-bound) give $0.033050<c<1.16487$ (Computer-assisted, awaiting independent review). The upper bound uses ground state uniqueness.
 
 **More edges than that.** Let $S$ be a grid with $G$ equal cells and let $f$ not be uniform. For large $n$ the excess $\mathbb E(L_S-L_*)$ is of the order
 $$(nG)^{-1/2}\ \text{ for }n^{1/3}\le G\le n,\qquad G^{-1}\ \text{ for }G\ge n,$$

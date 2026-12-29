@@ -25,7 +25,9 @@ between contacts with an exponential smoother. Section 3d inserts one
 extra knot when it saves cost. Section 3e allows one more knot on each
 side of that split. Section 3a gives analytic bounds (**Paper**).
 AI agents [reviewed sections 3a through 3h](../reviews/histogram-constants.md)
-and accepted them. Sections 3i through 3k await independent review.
+and accepted them. Sections 3i through 3k have a
+[self-audit](../reviews/histogram-constants.md#self-audit-of-the-lower-bounds)
+and await independent review.
 No human has read this.
 
 **Paper.** Sections 1, 2 and 4 give the scaling and boundary arguments,
@@ -1390,21 +1392,22 @@ $$
 $$
 For the kernels here $a_0$ extends continuously to zero. It is bounded
 by $\|D''\|_\infty/2$ since $a_0(s)=\int_0^1 vD''(sv)\,dv$.
-At a pair $(u,w)$ denote $[D],[G],uw$ by $d_1,g_1,y$. If either or
-both distances increase, then
+At a pair $(u,w)$ denote $[D],[G],uw$ by $d_1,g_1,y$. If neither
+distance decreases, then
 $$
  (\Delta d_1)^2\le \Delta y\,\Delta g_1. \tag{21}
 $$
-Indeed
+Indeed, associate to the pair the measure
 $$
- \frac{\partial_u d_1}{w}
- =\frac{u}{u+w}a_0(u)+\frac{w}{(u+w)^2}
-       \left(\int_0^u a_0(s)\,ds+\int_0^w a_0(s)\,ds\right).
+ d\nu_{u,w}(s)=\frac{uw}{u+w}
+       \big(\mathbf 1_{(0,u)}(s)+\mathbf 1_{(0,w)}(s)\big)\,ds .
 $$
-The weights sum to one. Replacing $a_0$ by $a_0^2$ gives
-$\partial_u g_1/w$. Apply Jensen, then Cauchy–Schwarz along a path
-increasing one coordinate at a time, using symmetry for the other.
-This includes the zero chord by continuity.
+Since $D(s)/s=\int_0^s a_0(t)\,dt$, the integrals of $1,a_0,a_0^2$
+against this measure are exactly $y,d_1,g_1$. Both the prefactor
+and the sum of indicators are nondecreasing in each distance.
+Thus the difference of the measures is positive, and Cauchy–Schwarz
+on that difference gives (21). The zero chord has the zero measure.
+There is no sign condition on $a_0$ or $\Delta d_1$.
 
 Fix the centered paths of section 3h. First restrict the choices to
 the Cartesian product of two finite sets of positive distances and
@@ -1413,55 +1416,73 @@ $c>0$ consider
 $$
  \sigma M_c(v)=\max\{\sigma\Delta_0(u,w)+v d_1-\sigma c y\}.
 $$
-On each open cell of linearity record the winning $d_1,g_1,y$.
-Across an edge between cells the contact pairs are ordered in both
-coordinates. To see this, at a tie subtract the parabola and add
-$vD/\sigma$ to the two paths. Fix a supporting line of the upper
-hull at horizontal coordinate zero. Every optimal chord spanning zero
-has both endpoints on this line. Thus any left contact can be paired
-with any right contact.
-
-Two different positive pairs with the same product would then give
-a mixed pair with a different product. Such a tie cannot persist
-on a segment of constant $v$ as the mixed pair has a different slope
-in $c$. This rules out identical winning planes on open cells. It also
-rules out edges between planes of equal product, which would have
-constant $v$. We can therefore cross any edge by decreasing $c$ at
-fixed $v$ through its relative interior. The winner changes from the
-smallest product among the ties to the largest, hence from the two
-nearest contacts to the two farthest. If the zero option is tied,
-it gives the smallest product.
-
-Orient the jump towards larger product. The unit normal in $(v,c)$
-coordinates is proportional to $(\Delta d_1,-\sigma\Delta y)$.
-The distributional derivatives of the cell values are the jumps
-times the corresponding normal components times edge length measure.
-Consequently (21) gives
+At a fixed $(v,c)$ write $h=\sigma M_c(v)$. For the two centered paths
+$X_0,Y_0$ put $Z_-(u)=\sigma X_0(u)+vD(u)-\sigma cu^2$ and
+$Z_+(w)=\sigma Y_0(w)+vD(w)-\sigma cw^2$. Subtract $h$ from each
+chord and multiply by $(u+w)/(uw)$ to get
 $$
- \partial_v d_1\ \le\ -\sigma^{-1}\partial_c g_1.
+ \frac{Z_-(u)-h}{u}+\frac{Z_+(w)-h}{w}\le0 .
 $$
-Vertices give no mass, as one also sees by integrating by parts
-separately on the cells. Integrate against the normal density in $v$,
-using $-\phi'(v)=v\phi(v)$, and take expectation over the centered
-paths. In distributions on $c>0$,
+If a positive pair gives equality, each summand must be maximal on
+its own grid. Conversely every combination of maximizers then gives
+equality. The Cartesian product restriction is essential here.
+
+Among tied pairs the smallest product $y$ therefore comes from the two
+nearest contacts (or the zero chord if tied), and the largest from the
+two farthest. These extreme pairs are ordered even if some other tied
+pairs are incomparable. Both extremes are unique. At a multiple tie the extreme
+products differ, so increasing $c$ slightly at fixed $v$ selects
+the smallest, and decreasing it selects the largest. Indeed the slopes
+in $c$ are $-\sigma y$ and all nonwinning candidates have a strict gap on
+this finite grid. This also excludes ties throughout an open cell
+or along a segment of constant $v$.
+
+Record the winning $d_1,g_1,y$ on each open cell. Each edge is a graph
+$c=b(v)$. Take jumps from above the graph to below it, so $\Delta y>0$.
+Equating the two winning planes along the edge gives
+$b'=\Delta d_1/(\sigma\Delta y)$. Locally the jump term of $d_1$ is
+$\Delta d_1\mathbf 1_{\{c<b(v)\}}$. Hence with respect to the measure
+$\delta_{b(v)}(dc)\,dv$ the edge contributions to $\partial_v d_1$
+and $-\sigma^{-1}\partial_c g_1$ have respective densities
+$$
+ \Delta d_1\, b'=\frac{(\Delta d_1)^2}{\sigma\Delta y}
+ \ \le\ \frac{\Delta g_1}{\sigma}
+$$
+by (21) for the two extreme pairs. This includes horizontal edges.
+Integrating by parts on each polygonal cell gives no mass at vertices.
+Test $\partial_v d_1\le-\sigma^{-1}\partial_c g_1$ against
+$\phi(v)\psi(c)$ for nonnegative smooth
+$\psi$ compactly supported in $(0,\infty)$. The grid values are bounded,
+so we can first cut off the normal density and then remove the cutoff.
+Using $-\phi'(v)=v\phi(v)$ and averaging over the centered paths gives,
+in distributions on $c>0$,
 $$
  \mathbb E[N d_1(N,c)]\le -\sigma^{-1}
                    \frac{d}{dc}\mathbb E g_1(N,c). \tag{22}
 $$
 
-At $N$ the paths are restored Brownian motions. Increase the grids to
-dense sets containing distance one. At fixed $c$ the maximizing pairs
-converge almost surely to the unique contacts of section 3c. Indeed
-the supporting slopes and distances obey the same compact bounds as
-there, by testing distance one and bounding both paths by their
-zero-slope maxima after subtracting the parabola. The limiting maximum
-is positive, excluding a zero endpoint. Since $d_1$ is bounded and
-$g_1=O(uw)$, the moment bounds of section 3c give dominated convergence
-in (22) against compactly supported tests. The left side is continuous
-by uniqueness at each fixed curvature and the same compactness argument.
+At $v=N$ we restore both paths with the **same** independent normal.
+The restored pair has the Brownian law of section 3c, though it need
+not be independent of $N$. Increase the two grids to dense sets, keeping
+distance one in each. At a positive winning pair the two maxima in the
+display for $Z_-,Z_+$ are opposite, giving the supporting slope after
+division by $\sigma$. Testing distance one on either side thus gives
+the bounds of section 3c uniformly over the grids and over compact
+curvature intervals. The distances are dominated by a random variable
+with all moments. At each fixed $c$ the increasing maxima tend to
+$\sigma F_c>0$, so no subsequential limit has a zero endpoint.
+Uniqueness at that $c$ gives almost sure convergence of the contacts.
+
+Now $|Nd_1|\le |N|\|D\|_\infty$ and
+$0\le g_1\le uw\|a_0\|_\infty^2$. Dominated convergence passes (22)
+to the full supremum against the same tests. The left side is continuous
+by the same compactness argument for any sequence of curvatures converging
+to a fixed $c$, using uniqueness only at the limit.
 On the right, Brownian scaling gives $\mathbb E g_1=\mathbb E G(s)$
-for $s=c^{-2/3}S$ with $S$ from section 3h. Since $G'(s)=O(s)$ this
-is continuously differentiable. We obtain at every fixed curvature
+for $s=c^{-2/3}S$ with $S$ from section 3h. Since $G'(s)=O(s)$ and
+$\mathbb E S^2<\infty$, we may differentiate under the expectation
+using $ds/dc=-2s/(3c)$. Both sides of (22) are now continuous, so
+we obtain at every fixed curvature
 $$
  \mathbb E[N d_1(N,c)]\le\frac{2}{3\sigma c}\mathbb E[sG'(s)].
 $$
@@ -1800,12 +1821,15 @@ $$
 $$
 For the last identity use reflection to replace $D$ by $A(0)$
 in the covariance, then integrate $-R'(u)$ from zero to $l$.
-The second derivatives of these three functions are bounded in
+The second derivatives of these three functions are bounded almost everywhere in
 absolute value by $\tau^2/2$, $4H(0)+2V$ and $.26+\sigma^2$,
 respectively. Indeed $R^{(4)}$ is the autocorrelation of $H''$
 by integration by parts in distributions, and is continuous by
 translation continuity in $L^2$. Similarly $-R''$ is the autocorrelation
-of $H'$.
+of $H'$. At the kernel join $H'$ is continuous and piecewise has
+derivative bounded by $.26$ in absolute value. Thus $z_l$ has a
+Lipschitz first derivative and the interpolation bound also holds
+on intervals crossing the join.
 
 For $l\le1/64$, bound the reward by $|DX|$ and apply Cauchy–Schwarz.
 The standard deviations are at most $l\tau/2$ and $\sqrt l+l\sqrt V$
