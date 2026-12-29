@@ -4420,9 +4420,9 @@ $V(C)=2d(C-b)$. For the [local tests](#testing-every-triple) and
 the [32 levels](#how-much-do-crossings-contribute),
 $$
  \begin{aligned}
- E U&>0.324147,& E N&>0.2291408,\\
- \Pr\{V(Q_2)>1/4\}&>0.1217518,&
- \Pr\{V(Q_2)>1/2\}&>0.0541611,\\
+ E U&>0.324147,& E N&>0.2608108,\\
+ \Pr\{V(Q_2)>1/4\}&>0.1394027,&
+ \Pr\{V(Q_2)>1/2\}&>0.0630640,\\
  \Pr\{U>r_*\}&>0.0008994.
  \end{aligned}
 $$
@@ -4648,7 +4648,7 @@ The eighth level exceeds $r_*$ in loss units. Including levels
 **Lemma (Computer-assisted).** For the same central test, the first
 three probabilities for $U$ have lower bounds in billionths
 $$
- 121002789,\qquad 54039908,\qquad 25178362.
+ 126716386,\qquad 57042479,\qquad 26609433.
 $$
 This uses two independent **one-sided** random variables, each
 including a charge for the loss in the neighbouring bin. Neither
@@ -4734,7 +4734,11 @@ positivity back to $13/16$, then work backwards through the near
 panels. Add the dip transition for a marked panel to the survival
 transition for the same pattern with that mark cleared. These
 events are disjoint. Use the [same transition bounds](#two-increments-at-a-common-cut)
-with shifted observation heights in $[-2,6)$.
+with shifted observation heights in $[-2,6)$. Use mode `dense`
+for the stated bounds. It divides each observation cell into
+three, so that integration uses height step $1/144$. The
+barriers, starting heights and convolution stay at step $1/48$.
+Mode `dual` uses the original mesh throughout for a faster check.
 
 The vector at zero supplies lower bounds on $\Pr(M_X>h)$ at
 starting heights $-h$. Take the running maximum with increasing
@@ -4753,6 +4757,163 @@ $$
 $$
 This uses the survival bounds only, without treating a difference
 of lower bounds as a lower bound for the true band probability.
+
+#### Where the two cheapest endpoints can lie
+
+**Lemma (Computer-assisted).** The [neighbour calculation](#charging-the-neighbour-on-each-side)
+can keep the locations where each side first falls short. This
+excludes further paths even when the two scalar thresholds alone
+are insufficient. The [location checker](../sim/homogeneous/check-local-locations.hpp)
+uses the same $v,\gamma,c,k,K$ and the same $1/48$ barriers as (LB).
+This argument and the checker have not had independent AI review. No
+human has read this.
+
+**A threshold per panel.** Assign $0\le s<1$ to panel
+$i=\lfloor16s\rfloor$ and $1\le s\le H(v)$ to panel 16.
+Require the barriers on the corresponding closed intervals.
+Write $T_i$ for the greatest integer $h$ at which the following
+test succeeds on $X-h/48$.
+
+* On a panel $0\le i<13$ either stay positive there or pass
+  the far barriers from its far start onwards. In the latter
+  case use the maximum through index $i$ of all barriers (FB)
+  still in range, exactly as for (LB).
+* For $13\le i<16$ stay positive on that panel.
+* For panel 16 use the late barrier from the same calculation.
+
+The tests are monotone in $h$. In the first case, either alternative
+gives a strict lower bound of $h/48$ on the [neighbour
+expression](#charging-the-neighbour-on-each-side) throughout that panel
+whenever the neighbouring bin is affordable. All thresholds exist
+by boundedness of the path and finiteness of the panels. Ignore
+the null set of equalities to fixed step barriers, as before.
+Put $T=\min_i T_i$ on each side, using subscripts $X,Y$ for
+the two copies. At a common threshold the tests together
+are exactly the marked-panel conditions used for (LB). A later
+mark reinstates every earlier barrier still in range, so retaining
+the most recent mark suffices. In particular
+the earlier convolution gives a lower bound on the probability of
+$T_X+T_Y\ge K$, even if the half-path integration discarded
+some paths there. Henceforth use only the disjoint events
+$$
+ g=K-T_X-T_Y\in\{1,\ldots,32\}.
+$$
+Group $g$ with upper endpoints $b=3,7,12,20,32$, using $b$ here
+for the group endpoint. Call a panel
+low if $T_i<T+b$, with $T$ the minimum on its own side.
+There is always at least one low panel per side. A cheap list
+must use **two low panels** for its bin through zero. If
+either threshold is at least $T+b$, the other side's minimum
+already makes the sum at least $K$.
+
+**Width restrictions.** Write $u=\min(1,s)+\min(1,t)$, the
+central overlap. It is in $[1,2]$. Besides the width charge
+$Au(u^2-1)\le v$, the thresholds at the chosen panels $i,l$ must obey
+$$
+ (T_i^X+T_l^Y)/48+G(u)< k,\qquad
+ G(u)=\gamma A u(u^2-1)-(u-1)/(4\gamma).
+$$
+Indeed for $p=s+t$ the square completion with actual overlap
+$u$ charges $\gamma A u(p^2-1)-[p^2/u-1]/(4\gamma)$ on the
+left. When $s,t\le1$ this is $G(u)$. If $s\ge1$, subtract
+$c(s^2-1)$ already paid in the late test. The remainder increases
+with $s$ at fixed $t$ since $up\ge s$ and $s\ge p/u$. Its value
+at one is $G(1+t)$. The other side is symmetric. Strictness
+comes from the panel tests.
+
+Let $R$ be the least $r\in\{17,\ldots,32\}$ with
+$A(r/16)((r/16)^2-1)>v$ or $48G(r/16)\ge b$, using 33 if none.
+Both functions increase above one since $c>0$. Two disjoint situations
+therefore rule out a cheap list.
+
+1. The **largest** low indices have sum at most 14. Then any
+   pair of low panels gives $s+t<1$ by the half-open assignment.
+2. The **smallest** low indices have sum at least $R$. Then
+   $u\ge R/16$, which contradicts the width charge or the last
+   displayed inequality.
+
+To keep the two signs and the score additions disjoint at each
+level, impose one additional test in the second case.
+At distance one require each shifted height $48X(1)-T_X$ and
+$48Y(1)-T_Y$ to be at least
+$\max(0,\lceil(\lceil48\sqrt v\rceil+b-K)/2\rceil)$.
+This gives $X(1)+Y(1)\ge\sqrt v$ at the current level. In
+the first situation panel 16 is high on both sides, so this
+holds already. In particular the extra events stay disjoint
+from the score additions grouped at one.
+
+**Computing a difference of events.** For a split index $a$ and an
+integer $h$ bound the mass with $T=h$ and all low panels before
+$a$ (case 1) or from $a$ onwards (case 2). On the allowed panels
+require threshold at least $h$, elsewhere at least $h+b$.
+Subtract the same event with $h+1$ on the allowed panels while
+retaining $h+b$ elsewhere. In both events impose the same height
+condition at one, using $h$ as the reference throughout. In
+the early case require only nonnegative shifted height there,
+already implied by the panel 16 barrier. As usual translate by $h/48$, so one calculation
+covers every retained starting height.
+
+Subtracting two arbitrary lower bounds would fail. Instead form
+one measure giving **lower weights to individual disjoint boxes**,
+and subtract inside that measure. Observe the path at every near
+panel endpoint and every start, end or change of a far or late
+barrier. Partition the minimum over each time step at all possible
+barrier heights for either event and every pattern of marks.
+After time one discard paths dipping below the lowest retained
+height $-2$. Keep observation heights in $[-2,6)$ on the $1/48$ mesh. These common
+truncations are legitimate for a lower bound on the difference.
+
+Use the [Jensen weights](#two-increments-at-a-common-cut) for
+each band of the minimum. For a band $[0,w)$ the density when
+$x,y>w$ is $\phi(x+y-2w)-\phi(x+y)$. The same proof uses
+$z=2w(x+y-w)/\tau$ and the distance $x+y-w$ in the correction
+factor. If either height is below $w$ use survival above zero.
+The extreme bands use survival or a dip. Thus each box of
+heights and minimum bands has a lower mass given by the product
+of the step weights. Sum the **same** band weights for the two
+events, including at a step where only one test makes a cut
+between bands. No subtractions between different meshes are used.
+
+For each mask of near dips, propagate the required maximum far
+barrier backwards. Equal current barriers with identical
+continuations share a vector. Then match the near panels
+backwards, adding the dip and survival alternatives one panel
+at a time. The checker rounds products down in billionths.
+For the subtracted probability add an error in billionths of
+the number of far observation times plus twice the number of near
+panels. Indeed a far step costs at most one rounding unit, and a
+near step at most two. The combined row sum is at most one
+since its entries come from disjoint minimum bands. Thus errors
+from the next step enter at most once. Taking the positive part
+after subtracting gives a lower bound on the desired mass.
+
+**Pairing the splits.** For the early case try splits
+$2,5,8,11,14$, increasing in that order. The opposite split is
+$16-a$. For the late case use $16,13,\lceil R/2\rceil$ and their
+complements $R-a$, deleting duplicates and going in decreasing
+order. The two early conditions imply a largest index sum at most
+$16-2$, and the two late conditions imply a smallest index sum at
+least $R$.
+
+Fix a case, group and $h$. The events just bounded are nested,
+from strongest to weakest, so take running maxima $p_i$ of the
+bounds, starting with $p_0=0$. Allocate mass $p_i-p_{i-1}$ to
+the $i$th event, disjoint from all earlier allocations. This is
+possible since the whole event has probability at least $p_i$.
+As in (LB), split ties by an auxiliary uniform variable if needed.
+For each exact $g$ pair this mass with the bound at the opposite
+split for the other half at $K-g-h$. The product is valid by
+independence. Sum over the first side's allocations, $h$ and $g$.
+There is no overlap between the two cases since both use the
+same nonempty sets of low panels for each group. Double for the
+two signs and round each case down in billionths per group.
+
+With the [half-path program](../sim/homogeneous/check-local-halves.cpp)
+in mode `locations` this adds the following lower bounds to
+the three neighbour probabilities, in billionths.
+$$
+ 11937311,\qquad 5900387,\qquad 3684997 .
+$$
 
 #### Other disjoint paths and the combined sum
 
@@ -5048,14 +5209,15 @@ billionths.
 | 3 | 4671 | 6094 |
 
 Replace the **whole** of each of the first three rows by the
-corresponding (LB) probability and the last column here. Keep
+corresponding (LB) probability, its [location addition](#where-the-two-cheapest-endpoints-can-lie)
+and the last column here. Keep
 the original central rows from level four onwards, including the
 41 billionths from the fourth score event. The score-free sum
-for $U$ is at least $0.228264476$. Including the score events
-gives $E N(D_{\rm cut})\ge0.229140846$ by the same choice of
+for $U$ is at least $0.259934410$. Including the score events
+gives $E N(D_{\rm cut})\ge0.260810780$ by the same choice of
 marked triple. Hence by [the first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
 $$
- E N(Q_{23})\ge E N(H_2)>0.229140885 .
+ E N(Q_{23})\ge E N(H_2)>0.260810819 .
 $$
 Here the reversal is disjoint from the entire first-level
 contribution for $D_{\rm cut}$ since $V(H_1)<0.24$. The 500
@@ -5456,6 +5618,86 @@ three with probability above $1.4785/30$. Crossing three levels
 costs more than $2/(8d)$. These are necessary conditions for this
 particular sum. This deduction has had no independent review.
 No human has read this.
+
+#### How high the score tests must reach
+
+**Proposition (Computer-assisted).** At $d=1.9$ and zero price,
+in the continuous radius-six test define
+$$
+ T_r=r+E(N(Q_3)-r)_+ .
+$$
+Here $Q_3$ keeps every three-to-three test. Giving full credit to
+the first $r$ levels and using $Q_3$ for the rest yields at most
+
+| $r$ | 4 | 5 | 6 |
+|--:|--:|--:|--:|
+| Upper bound on $T_r$ | 6.186185 | 6.805273 | 7.492734 |
+
+In particular, reaching eight requires at least $0.507266$
+expected levels from **three-to-two comparisons above level six**.
+Indeed
+$$
+ E N(Q_{23})\le T_6+
+ \sum_{j=7}^{32}\Pr\{N(Q_3)<j\le N(Q_{23})\}.
+$$
+Thus at least one such crossing is needed on paths of total
+probability at least $0.507266/26>0.0195$. The proof and the
+[checker](../sim/homogeneous/check-local-halves.cpp) have had no
+independent AI review. No human has read this.
+
+**Two phases on the same path.** Use the two unit lattices from
+[the moving-cut bound](#why-moving-the-cuts-alone-cannot-suffice).
+Each passes all three-to-three tests, since every replacement
+has the same cuts. With the same six standard normals $Z_i$,
+the two values of $8d(C_d-b)$ are
+$$
+ \begin{aligned}
+ A &= 2(Z_2+Z_3)^2+2(Z_4+Z_5)^2,\\
+ B &= (Z_1+Z_2)^2+2(Z_3+Z_4)^2+(Z_5+Z_6)^2 .
+ \end{aligned}
+$$
+For a level $j$ to count for $Q_3$, both must exceed $j$.
+To integrate, split these correlated costs into a sum of
+**two independent pairs**. Let $x,y,e,v,f$ be projections of
+the vector of normals onto the following rows, each normalised
+to length one.
+$$
+ \begin{pmatrix}
+ 1&1&0&0&1&1\\
+ 0&0&1&1&0&0\\
+ -1&1&0&0&1&-1\\
+ 1&1&0&0&-1&-1\\
+ -1&1&2&-2&-1&1
+ \end{pmatrix}
+$$
+The rows are orthogonal. Adding and subtracting the linear
+forms in the first cost gives
+$$
+ (A,B)=\big((x+\sqrt2 y+e)^2,2x^2+4y^2\big)
+       +\big((v+\sqrt3 f)^2,2v^2\big).
+$$
+
+**Counting failures.** In mode `ceiling`, partition each independent
+coordinate on $[-5,5]$ into intervals of width $h=1/96$. On each
+cell take the [density lower bound](#two-increments-at-a-common-cut)
+at the midpoint, already multiplied by $h$, and multiply by
+$1-h^2/24$. This follows from Jensen applied to the log density
+since the variance within a uniform cell is $h^2/12$. Round down
+in units of $10^{-7}$. On a box use the product of the cell masses.
+Keep the two blocks separate, doubling half the boxes by simultaneous
+sign reversal in a block.
+
+Bound both costs of each block above by interval arithmetic, enclosing
+$\sqrt2,\sqrt3$ between adjacent multiples of $10^{-4}$ by squaring.
+Round up to units of $1/64$ with a final class for values above 32.
+Group each block by these two integers. For each level $j$ and each
+class of the first block, a two-dimensional suffix sum counts the
+classes of the second block where **both** upper sums exceed $j$.
+The remaining classes certify failure at that level. Subtract only
+the lower mass of those failures from one. This charges all omitted
+tails and rounding losses as successes. Sum the resulting bounds
+above $r$ and add $r$. In units of $10^{-35}$ even the sum over all
+levels is at most $32\cdot10^{35}$, within signed 128-bit arithmetic.
 
 ### Where the two-bin test can still win
 
@@ -7021,10 +7263,13 @@ python3 oracle/verify_gap.py full
 
 * **Quick** is the default. It checks the entries, builds all three
   local binaries, runs the score and geometry checks and the first
-  central row and the three neighbour charges, and reproduces the 8-step lattice batch. It also replays
+  central row and the three neighbour charges on the coarser
+  mesh, and reproduces the 8-step lattice batch. It also replays
   the [global test](global-risk.md#rechecking) and checks that invalid
   inputs, insufficient evidence and disabled assertions cause failures.
-* **Full** includes all 18 central and 74 pair rows, the remaining local
+* **Full** includes all 18 central and 74 pair rows, the finer neighbour
+  integration, all 15 location groups, the [upper bounds](#how-high-the-score-tests-must-reach)
+  with only three-to-three tests, the remaining local
   checks below, the [width and price checks](homogeneous-gap.md#where-to-resume)
   and the global recurrence regression. It recomputes the two combined
   bounds from the emitted rows. It runs both lattice modes on all four
@@ -7042,7 +7287,10 @@ checks serially. The default is four workers.
 To isolate a single inequality, use the linked checker. For example,
 compile the [half-path sums](../sim/homogeneous/check-local-halves.cpp)
 with `g++ -std=c++17 -O3 -march=native` and pass `central 1 1` or `dual`.
-The two row numbers after `central` or `pair` are inclusive. Omit both
+Use `dense` for the finer integration or `locations` for the restriction
+on the two low panels. Use `ceiling` for the upper tail with three-to-three tests.
+The two row numbers after `central`, `pair` or
+`locations` are inclusive. Omit both
 numbers for the entire range. Keep assertions enabled and use
 `-fsanitize=undefined -fno-sanitize-recover=all` for the strip calculation.
 
@@ -7060,7 +7308,7 @@ In the first seven rows each filename begins with `check-local-`.
 |:--|:--|:--|
 | [Height boxes](#bounding-the-joint-minimum-on-a-height-box) and [central peaks](#checks-on-paths-with-a-central-peak) | [score.js](../sim/homogeneous/check-local-score.js) | **Computer-assisted** checks on individual boxes and the recursion |
 | [Score-free benchmark](#a-benchmark-without-the-score) and [paired points](#pairing-points-one-bin-apart) | [geometry.js](../sim/homogeneous/check-local-geometry.js), [pairs.py](../sim/homogeneous/check-local-pairs.py) | **Computer-assisted** bounds and the [limit of using total increments](#what-the-total-increment-can-certify) |
-| [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) `central` and `dual` and [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** lower sum for the level count, with disjoint additions at levels 1 to 4 |
+| [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) `central`, `dense` and `locations`, plus [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** lower sum for the level count, with disjoint additions at levels 1 to 4 |
 | [First-level crossing](#an-explicit-crossing-at-the-first-level) | [sharing.py](../sim/homogeneous/check-local-sharing.py) | **Computer-assisted** first-level crossings from sharing both bins and [adding the second triple](#a-first-level-crossing-from-a-dip-between-possible-cuts), plus disjoint contributions for $U$ and $H_2$ |
 | [Point pairs with a neighbouring bin](#one-new-cut-in-place-of-two) | `halves.cpp pair` and [replacement.py](../sim/homogeneous/check-local-replacement.py) | **Computer-assisted** lower bound for the mean loss, with additions at pair indices 1 to 40 |
 | [Four phases](#why-moving-the-cuts-alone-cannot-suffice), [narrow strips](#overlapping-triples-in-narrow-strips) and the [small-loss ratio](#a-bound-on-the-small-loss-ratio) | [phases.py](../sim/homogeneous/check-local-phases.py), [strips.cpp](../sim/homogeneous/check-local-strips.cpp) | **Computer-assisted** restrictions on possible cheap lists |
@@ -7095,10 +7343,14 @@ the [32-level test](#how-much-do-crossings-contribute). The
 rules out reaching eight by refining the outward maxima alone.
 The [two-increment bound](#two-increments-at-a-common-cut)
 retains the common cut height. [Charging both neighbours](#charging-the-neighbour-on-each-side)
-strengthens the first three levels. Most of its contribution already
+strengthens the first three levels. The [location test](#where-the-two-cheapest-endpoints-can-lie)
+also excludes pairs that cannot span a legal central bin.
+Most of this sum already
 holds for $U$. The first four levels also use a three-to-two
 test with a cut chosen over a whole interval. The same cut
 defeats all cheap lists there, but these paths are rare.
+[Even full credit through level six](#how-high-the-score-tests-must-reach)
+requires three-to-two gains higher up to reach eight.
 
 **2. Join the two extensions.** Combine the [left and right tests](#sharing-two-bins-between-neighbouring-triples)
 at the same three cuts $i,t,k$ of the common pair. Agreement at the

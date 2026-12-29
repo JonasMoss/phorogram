@@ -1,6 +1,8 @@
 // Lower sums for "Two increments at a common cut" in knot-noise.md.
-// With no arguments, run all bounds. Use "dual" for the three Lagrange bounds.
-// Select one calculation with "central" or "pair", optionally followed by
+// With no arguments, run the central, pair and dual bounds. Use
+// "dense" and "locations" separately for the slower lower bounds.
+// Use "ceiling" for the upper bounds with only three-to-three tests.
+// Select "central", "pair" or "locations", optionally followed by
 // first and last row numbers (inclusive).
 // Build with assertions. Requires __int128.
 #ifdef NDEBUG
@@ -95,14 +97,14 @@ struct Limits {
 // Cell width times the Gaussian density at a midpoint difference of
 // i half steps. Enclose the exponential by repeated squaring.
 struct Bounds {Z lo,hi;};
-Bounds density(int time, int i) {
+Bounds density(int time, int i, int divisions) {
     constexpr Z pi_lo=3141592653589, pi_hi=pi_lo+1;
     constexpr Z unit=S*S, N=Z(1)<<28;
-    Big den=Big(time)*8*grid*grid*N;
+    Big den=Big(time)*8*divisions*divisions*N;
     Big num=Big(i)*i*clock_rate;
     Big pref=Big(unit)*clock_rate*1000000000000LL;
-    Z a=root(pref/(Big(2)*pi_hi*time*grid*grid))-1;
-    Z b=root(pref/(Big(2)*pi_lo*time*grid*grid))+1;
+    Z a=root(pref/(Big(2)*pi_hi*time*divisions*divisions))-1;
+    Z b=root(pref/(Big(2)*pi_lo*time*divisions*divisions))+1;
     Z lo=unit-up(unit*num,den), hi=up(unit*den,den+num);
     assert(lo>=0);
     for(int j=0;j<28;++j) {
@@ -120,9 +122,14 @@ struct Matrix {
     vector<int> first,last;
     Matrix(int size):n(size),w(size*size),first(size,size),last(size) {}
 };
-struct Kernels {
+// Refine the observation heights without moving the test barriers.
+template<int scale>
+struct Transitions {
+    static constexpr int grid=scale*::grid, bottom=scale*::bottom;
+    static constexpr int top=scale*::top, count_h=scale*::count_h;
+    using Vec=array<uint32_t,count_h>;
     map<int,vector<Bounds>> phi;
-    map<array<int,4>,Matrix> cache;
+    map<array<int,5>,Matrix> cache;
 
     // Penalty for log of a positive distance in a uniform cell.
     Z penalty(int x) {
@@ -132,21 +139,17 @@ struct Kernels {
     }
     // Apply lower weights for the geometric mean on each box.
     // The first height is a point for the initial step only.
-    Vec apply(const Vec &p,int time,Kind kind,int bar,bool initial=false) {
-        int base=(kind==Cross || kind==Free) ? bottom : bar;
-        if(base>=top) return Vec{};
-        assert(base>=bottom);
-        assert(time>0 && (!initial || kind==Stay || kind==Cross));
-        int size=top-base;
+    const Matrix &kernel(int time, Kind kind, int bar, bool initial, int band=1) {
+        assert(time>0 && band>0 && (!initial || kind!=Free));
         // Store a single translation-invariant kernel for noninitial
         // steps above a lower barrier, shifting the active submatrix.
         int dim=count_h;
-        auto key=array<int,4>{time,int(kind),initial,kind==Cross ? bar : 0};
+        auto key=array<int,5>{time,int(kind),initial,kind==Cross ? bar : 0,band};
         auto [it,fresh]=cache.try_emplace(key,dim);
         Matrix &m=it->second;
         if(fresh) {
             auto &g=phi[time];
-            if(g.empty()) for(int i=0;i<=4*count_h;++i) g.push_back(density(time,i));
+            if(g.empty()) for(int i=0;i<=4*count_h;++i) g.push_back(density(time,i,grid));
             for(int i=0;i<dim;++i) {
                 Z row_sum=0;
                 for(int j=0;j<dim;++j) {
@@ -158,9 +161,9 @@ struct Kernels {
                     else if(kind==Cross) {
                         mass=g[x>0 && y>0 ? x+y : abs(x-y)].lo;
                     } else if(x>0 && y>0) {
-                        if(kind==Band && x>2 && y>2) {
-                            mass=max(Z(0),g[x+y-4].lo-g[x+y].hi);
-                            int d=x+y-2;
+                        if(kind==Band && x>2*band && y>2*band) {
+                            mass=max(Z(0),g[x+y-4*band].lo-g[x+y].hi);
+                            int d=x+y-2*band;
                             mass=mass*(S-up(S,3*(d*d-4)))/S;
                         } else {
                             mass=max(Z(0),g[abs(x-y)].lo-g[x+y].hi);
@@ -179,6 +182,14 @@ struct Kernels {
                 assert(row_sum<=S);
             }
         }
+        return m;
+    }
+    Vec apply(const Vec &p,int time,Kind kind,int bar,bool initial=false) {
+        int base=(kind==Cross || kind==Free) ? bottom : bar;
+        if(base>=top) return Vec{};
+        assert(base>=bottom);
+        const auto &m=kernel(time,kind,bar,initial);
+        int size=top-base;
         assert(size<=m.n && size>=0);
         // Each row sums to at most S, hence the dot product fits in S^2.
         Vec ans{};
@@ -198,8 +209,10 @@ struct Kernels {
     }
 };
 
-void add(Vec &a,const Vec &b) {
-    for(int i=0;i<count_h;++i) {
+using Kernels=Transitions<1>;
+template<size_t n>
+void add(array<uint32_t,n> &a,const array<uint32_t,n> &b) {
+    for(size_t i=0;i<n;++i) {
         a[i]+=b[i];
         assert(a[i]<=S);
     }
@@ -389,7 +402,9 @@ struct Dual {
     }
 };
 
-Vec survival(const Dual &l, Kernels &bank) {
+template<int scale>
+auto survival(const Dual &l, Transitions<scale> &bank) {
+    using Vec = typename Transitions<scale>::Vec;
     vector<Vec> vec(1 << used);
     // Between two marked starts require the late barrier and the
     // maximum of all far barriers through the last mark (even unmarked
@@ -416,7 +431,7 @@ Vec survival(const Dual &l, Kernels &bank) {
         }
         for (auto i = spans.rbegin(); i != spans.rend(); ++i) {
             auto [z, t] = *i;
-            p = bank.apply(p, t, z < bottom ? Free : Stay, z);
+            p = bank.apply(p, t, z < bottom ? Free : Stay, scale*z);
         }
     };
     // Strip the first mark. Store a suffix probability, indexed by
@@ -439,9 +454,13 @@ Vec survival(const Dual &l, Kernels &bank) {
         }
     return vec[0];
 }
-Z dual(int j, int L, Kernels &bank) {
+template<int scale>
+Z dual(int j, int L, Transitions<scale> &bank) {
     Dual l(j, L);
-    auto v = survival(l, bank);
+    auto fine = survival(l, bank);
+    Vec v;
+    for (int i = 0; i < count_h; ++i)
+        v[i] = fine[i*scale];
     Z result = 0;
     // Larger initial height means a lower threshold. Take the best
     // bound already proved and convolve the two lower survival laws.
@@ -454,14 +473,93 @@ Z dual(int j, int L, Kernels &bank) {
     return 2 * result / S;
 }
 
+constexpr int multiplier[] = {1640, 1147, 1000};
 void check_dual() {
-    constexpr int multiplier[] = {1640, 1147, 1000};
     constexpr Z lower[] = {121002789, 54039908, 25178362};
     Kernels bank;
     for (int j = 1; j <= 3; ++j) {
         Z prob = dual(j, multiplier[j - 1], bank);
         assert(prob >= lower[j - 1]);
         cout << "dual " << j << " in billionths " << prob << endl;
+    }
+}
+
+void check_dense() {
+    Transitions<3> bank;
+    for (int j = 1; j <= 3; ++j) {
+        Z prob = dual(j, multiplier[j-1], bank);
+        cout << "dense " << j << " in billionths " << prob << endl;
+    }
+}
+
+#include "check-local-locations.hpp"
+
+// Two fixed phases. Upper-bound each loss on the same boxes. The
+// two independent blocks contribute to BOTH costs on each path.
+void check_ceiling() {
+    constexpr int mesh = 96, extent = 5 * mesh, units = 64;
+    constexpr int cap = 32 * units + 1, n = cap + 2;
+    constexpr Z den = 10000000;
+    constexpr Big total = Big(den) * den * den * den * den;
+    vector<Z> mass(2 * extent);
+    for (int i = -extent; i < extent; ++i) {
+        auto f = density(clock_rate, abs(2 * i + 1), mesh);
+        // Jensen on the normal density. Round down in 1/den.
+        mass[i + extent] = f.lo * (24 * mesh * mesh - 1) / (24 * mesh * mesh) / (S / den);
+    }
+    auto norm = [&](int i) { return mass[i + extent]; };
+    auto square = [](int i) { return max(i * i, (i + 1) * (i + 1)); };
+    // (x + sqrt(k)*y)^2, with x spanning 'width' cells.
+    auto cost = [](int x, int width, int y, Z q) {
+        constexpr Z scale = 10000, d = scale * mesh * scale * mesh;
+        Z lo = x * scale + y * (q + (y < 0));
+        Z hi = (x + width) * scale + (y + 1) * (q + (y >= 0));
+        Z a = max(-lo, hi);
+        return int(min<Z>(cap, (a * a * units + d - 1) / d));
+    };
+    static_assert(14142LL * 14142 < 200000000 && 14143LL * 14143 > 200000000);
+    static_assert(17320LL * 17320 < 300000000 && 17321LL * 17321 > 300000000);
+    auto other = [=](int x) { return min(cap, (x * units + mesh * mesh - 1) / (mesh * mesh)); };
+    vector<Big> a(n * n);
+    vector<Z> b(n * n);
+    // Reversing all signs in a block preserves both upper costs.
+    // Tables are transposed relative to one another for locality.
+    for (int i = 0; i < extent; ++i)
+        for (int j = -extent; j < extent; ++j) {
+            Z w = 2 * norm(i) * norm(j);
+            b[cost(i, 1, j, 17320) * n + other(2 * square(i))] += w;
+            int h = other(2 * square(i) + 4 * square(j));
+            for (int k = -extent; k < extent; ++k)
+                a[h * n + cost(i + k, 2, j, 14142)] += Big(w) * norm(k);
+        }
+    Big total_a = 0;
+    for (auto p : a)
+        total_a += p;
+    Z retained = 0;
+    for (auto p : mass)
+        retained += p;
+    assert(retained <= den && Big(retained) * retained * retained == total_a);
+    // Suffix sums on block B. Subtract only boxes certified to FAIL.
+    for (int i = cap; i >= 0; --i)
+        for (int j = cap; j >= 0; --j)
+            b[i * n + j] += b[i * n + j + 1] + b[(i + 1) * n + j] - b[(i + 1) * n + j + 1];
+    assert(b[0] == retained * retained);
+    Big tail = 0;
+    for (int j = 32; j >= 5; --j) {
+        Big miss = 0;
+        for (int x = 0; x <= cap; x++)
+            for (int y = 0; y <= cap; y++) {
+                int u = max(0, j * units + 1 - x), v = max(0, j * units + 1 - y);
+                miss += a[y * n + x] * (b[0] - b[u * n + v]);
+            }
+        assert(0 <= miss && miss <= total);
+        tail += total - miss;
+        if (j <= 7) {
+            constexpr Z bounds[] = {6186185, 6805273, 7492734};
+            Z upper = (j - 1) * 1000000 + up(tail, total / 1000000);
+            assert(upper <= bounds[j - 5]);
+            cout << "ceiling after " << j - 1 << " in millionths " << upper << endl;
+        }
     }
 }
 
@@ -500,21 +598,34 @@ int main(int argc,char **argv) {
     }
     string mode=argv[1];
     if(argc==2 && mode=="dual") {
+        check_weights();
         check_dual();
         return 0;
     }
-    bool pair=mode=="pair";
-    int rows=pair ? 74 : 18, first=1, last=rows;
+    if(argc==2 && mode=="dense") {
+        check_dense();
+        return 0;
+    }
+    if(argc==2 && mode=="ceiling") {
+        check_ceiling();
+        return 0;
+    }
+    bool pair=mode=="pair", locations=mode=="locations";
+    int rows=locations ? 3 : pair ? 74 : 18, first=1, last=rows;
     auto parse=[](const string& text,int& value) {
         auto end=text.data()+text.size();
         auto result=from_chars(text.data(),end,value);
         return result.ec==errc{} && result.ptr==end;
     };
-    if((!pair && mode!="central") || (argc!=2 && argc!=4) ||
+    if((!locations && !pair && mode!="central") || (argc!=2 && argc!=4) ||
        (argc==4 && (!parse(argv[2],first) || !parse(argv[3],last))) ||
        first<1 || first>last || last>rows) {
-        cerr<<"usage: check-local-halves [dual|central|pair [FIRST LAST]]\n";
+        cerr<<"usage: check-local-halves [dual|dense|ceiling|central|pair|locations [FIRST LAST]]\n";
         return 2;
     }
-    check(pair,first,last);
+    if(locations) {
+        check_weights();
+        for(int j=first;j<=last;j++) check_locations(j);
+    } else check(pair,first,last);
+    return 0;
 }

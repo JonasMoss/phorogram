@@ -78,7 +78,9 @@ def guard_tests(tmp):
     for cmd in ("local-triples --overlap 128 2", "local-triples 8a", "local-triples 8 1",
                 "local-triples --levels keep.csv 8 2 extra", "local-triples --levels --overlap",
                 "check-local-halves pair 1 0", "check-local-halves central 1 19",
-                "check-local-halves pair 1 2x", "check-local-halves dual 1 1", "check-local-strips extra"):
+                "check-local-halves pair 1 2x", "check-local-halves dual 1 1",
+                "check-local-halves dense 1 3", "check-local-halves ceiling 1 3",
+                "check-local-halves locations 1 4", "check-local-strips extra"):
         exe, *args = cmd.split()
         if run(tmp / exe, *args, cwd=tmp, status=2, diagnostic=b"usage:"):
             raise RuntimeError(f"unexpected output for invalid command {cmd}")
@@ -132,8 +134,33 @@ def check_sums(output):
 
     central = halves("central", 18)
     dual = halves("dual", 3)
+    dense = halves("dense", 3)
+    if any(hi < lo for hi, lo in zip(dense, dual)):
+        raise RuntimeError("refinement lost mass")
+    locations = halves("locations", 3)
+    panels = [s.split() for s in output["locations"].decode().splitlines()
+              if s.startswith("level ")]
+    if len(panels) != 15:
+        raise RuntimeError("incomplete location groups")
+    for j, bound in enumerate(locations, 1):
+        first, total = 1, 0
+        for index, last in enumerate((3, 7, 12, 20, 32)):
+            row = panels[5*(j-1)+index]
+            if len(row) != 8 or row[:5] != ["level", str(j), "gap", str(first), str(last)]:
+                raise RuntimeError("wrong location group")
+            early, late, running = map(int, row[5:])
+            total += early + late
+            if min(early, late) < 0 or total != running:
+                raise RuntimeError("wrong location sum")
+            first = last + 1
+        if total != bound:
+            raise RuntimeError("wrong location total")
     unit = rows("groups", "At one, level, cut at zero", 3)
     reversals = rows("sharing", "Second-triple reversals, lower bound in trillionths:", 1)
+    sides = rows("sharing", "Positive and negative shifts in trillionths:", 2)
+    if (len(sides) != 1 or sides[0][0] < 19490 or sides[0][1] < 19726 or
+            len(reversals) != 1 or reversals[0][0] - sum(sides[0]) not in (0, 1)):
+        raise RuntimeError("invalid shift decomposition")
     pair = halves("pair", 74)
     groups = rows("groups", "Level, cut at zero", 3)
     falling = rows("sharing", "Falling paths, additional first-level billionths:", 1)
@@ -162,12 +189,18 @@ def check_sums(output):
     # Replace the first three rows, including their disjointness tests.
     # The fourth row still uses heights at one half. The entire reversal
     # event lies outside H1 at level one, so add it exactly once.
-    lower = sum(dual) + sum(central[3:])
+    for values, minima in [(dual, (121002789, 54039908, 25178362)),
+                           (dense, (126716386, 57042479, 26609433)),
+                           (locations, (11937311, 5900387, 3684997))]:
+        if any(a < b for a, b in zip(values, minima)):
+            raise RuntimeError("neighbour or location bounds too low")
+    initial = [a + b for a, b in zip(dense, locations)]
+    lower = sum(initial) + sum(central[3:])
     combined = lower + sum(t for _, _, t in unit) + groups[3][2]
-    if (lower < 228264476 or combined < 229140846 or
-            combined + reversals[0][0]//1000 < 229140885 or
-            dual[0]+unit[0][2] < 121751824 or dual[1]+unit[1][2] < 54161108):
-        raise RuntimeError("Lagrange bounds too low")
+    if (lower < 259934410 or combined < 260810780 or
+            combined + reversals[0][0]//1000 < 260810819 or
+            initial[0]+unit[0][2] < 139402732 or initial[1]+unit[1][2] < 63064066):
+        raise RuntimeError("combined level bounds too low")
     weighted = sum(pair[:40]) + 4 * sum(pair[40:62]) + 8 * sum(pair[62:])
     weighted += sum((b - a + 1) * mass for a, b, mass in extra)
     mean = Fraction(361, 1200) + Fraction(weighted, 304 * 10**9)
@@ -206,6 +239,9 @@ def verify(tmp, pool, quick, jobs):
                                      diagnostic=b"central 1 in billionths")
     else:
         tasks["pair"] = partial(run, halves, "pair")
+        tasks["ceiling"] = partial(run, halves, "ceiling", diagnostic=b"ceiling after 4 in millionths")
+        tasks["dense"] = partial(run, halves, "dense")
+        tasks["locations"] = partial(run, halves, "locations")
         tasks["strips"] = partial(run, tmp / "check-local-strips")
         for name in BOUNDS:
             tasks[name] = partial(run, PYTHON, f"check-{name}.py")
