@@ -77,6 +77,7 @@ public import HistogramAIC.LikelihoodLocalSlack
 public import HistogramAIC.LikelihoodStripCost
 public import HistogramAIC.LikelihoodSpacingWitness
 public import HistogramAIC.LikelihoodLongGrid
+public import HistogramAIC.LikelihoodLongTransfer
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable

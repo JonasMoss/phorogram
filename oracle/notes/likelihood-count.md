@@ -4185,9 +4185,28 @@ inwards, losing at most one step at either end.
 [<code>Short.LongGrid.path</code>](../lean/HistogramAIC/LikelihoodLongGrid.lean)
 and [<code>Short.LongGrid.across</code>](../lean/HistogramAIC/LikelihoodLongGrid.lean)
 charge each hit by its right endpoint at most once across the
-partition and blocks. Transferring large deviance to the rounded
-interval remains open.
+partition and blocks.
 Build with <code>lake build HistogramAIC.LikelihoodLongGrid</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.LongGrid.uniform</code>](../lean/HistogramAIC/LikelihoodLongTransfer.lean)
+transfers the grid bound to data-dependent long bins. For each
+fixed $W\ge1$ and all sufficiently large $n$, outside a measurable
+set of iid probability at most $L^{-4}$, the global interval scan
+implies the following simultaneously for all families of paths
+on the equal blocks with the menu cap. At most
+$\mathrm{scale}(n)/L^{10}$ bins with expected count $Y\ge2nw_0$
+have deviance above $2304\cdot48\log L$.
+
+[<code>Short.LongGrid.transfer</code>](../lean/HistogramAIC/LikelihoodLongTransfer.lean)
+uses $T=48\log L$. If the inner grid bin has deviance at most
+$T$, its absolute centred count is at most $16\sqrt{TY}$.
+The same bound holds on each removed strip by the global scan,
+since each strip lies in an interval one mesh step wide.
+Adding and using $A\le(k-Y)^2/Y$ for positive count $k$ gives
+$A\le48^2T$ for the original bin. This deliberately loose constant
+suffices for the long-neighbour test.
+Build with <code>lake build HistogramAIC.LikelihoodLongTransfer</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
