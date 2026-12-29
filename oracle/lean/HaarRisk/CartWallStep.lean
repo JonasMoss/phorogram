@@ -625,4 +625,39 @@ theorem location_band {ι : Type*} (s : Finset ι) (g b d : ι → ℝ)
   apply le_of_mul_le_mul_left _ hD
   linarith [mul_nonneg hP price]
 
+/-- The retained fractions of the two arms of a signed pin multiply.
+In cart-walls.md (R), L and R are lower bounds on the child
+numerators, after applying the reference mass conversions. -/
+theorem retained_pin {x y d l r L R a b : ℝ}
+    (hx : 0 ≤ x) (hy : 0 ≤ y) (hl : L ≤ x*l) (hr : R ≤ y*r)
+    (h : b ≤ x*y*(d-a) + y*L + x*R) :
+    a*(x*y) + b ≤ x*y*(d+l+r) := by
+  linarith [mul_le_mul_of_nonneg_left hl hy, mul_le_mul_of_nonneg_left hr hx]
+
+/-- Test the four corners of a rectangle of affine child prices.
+The interpolation parameters may include either endpoint. -/
+theorem retained_corners {A B C D b u v : ℝ}
+    (hu : 0 ≤ u) (hu' : u ≤ 1) (hv : 0 ≤ v) (hv' : v ≤ 1)
+    (h₀ : b ≤ A) (h₁ : b ≤ A+B) (h₂ : b ≤ A+C)
+    (h₃ : b ≤ A+B+C+D) :
+    b ≤ A+B*u+C*v+D*u*v := by
+  have hu₁ := sub_nonneg.mpr hu'
+  have hv₁ := sub_nonneg.mpr hv'
+  linarith [mul_le_mul_of_nonneg_left h₀ (mul_nonneg hu₁ hv₁),
+    mul_le_mul_of_nonneg_left h₁ (mul_nonneg hu hv₁),
+    mul_le_mul_of_nonneg_left h₂ (mul_nonneg hu₁ hv),
+    mul_le_mul_of_nonneg_left h₃ (mul_nonneg hu hv)]
+
+/-- An affine lower price for each retained mass follows by
+integration. The hypotheses include the probability comparison. -/
+theorem retained_mean {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {mass price floor : Ω → ℝ} {a : ℝ}
+    (hm : Integrable mass μ) (hf : Integrable floor μ)
+    (hp : Integrable price μ)
+    (h : ∀ᵐ x ∂μ, a * mass x + floor x ≤ price x) :
+    a * (∫ x, mass x ∂μ) + (∫ x, floor x ∂μ) ≤ ∫ x, price x ∂μ := by
+  have k := integral_mono_ae ((hm.const_mul a).add hf) hp h
+  simp only [Pi.add_apply] at k
+  rwa [integral_add (hm.const_mul a) hf, integral_const_mul] at k
+
 end OracleCount.Cart.WallStep

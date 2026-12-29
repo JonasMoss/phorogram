@@ -3,6 +3,7 @@ from fractions import Fraction as F
 from itertools import product
 import unittest
 
+from witness_price import retained_arm, retained_price
 from witness_price import aggregate, height_fold, height_surplus, location_price, pointwise_limit, price
 
 
@@ -100,6 +101,40 @@ class HeightOrder(unittest.TestCase):
         self.assertEqual(height_surplus([((1,1),(2,5),2,1,2)]),F(2,5))
         with self.assertRaises(ValueError):
             height_fold([1],[2])
+
+
+
+class RetainedPrice(unittest.TestCase):
+    def test_two_generations(self):
+        leaf = [(0,0),(1,0)]
+        c = retained_price([(F(1,2),i,leaf,leaf) for i in (0,4)])
+        d = retained_price([(F(1,4),0,leaf,leaf),(F(3,4),2,leaf,leaf)])
+        self.assertEqual(c,[(0,0),(F(1,2),0),(1,2)])
+        self.assertEqual(d,[(0,0),(F(1,4),0),(1,F(3,2))])
+        arm = retained_arm(c,F(3,4))
+        self.assertEqual(arm,[(0,0),(F(2,3),0),(1,F(4,3))])
+        cases = [(F(1,2),0,arm,d),(F(1,2),2,c,[(0,0),(1,1)])]
+        out = retained_price(cases)
+        self.assertEqual(out,[(0,0),(F(1,12),0),(F(1,3),F(1,2)),
+                              (F(7,12),F(5,4)),(F(3,4),F(13,6)),(1,F(47,12))])
+        def options(p,price,left,right):
+            for (x,v),(y,w) in product(left,right):
+                yield p*x*y,p*(x*y*price+v*y+x*w)
+        points = {(x+y,v+w) for (x,v),(y,w) in product(*(options(*r) for r in cases))}
+        # Attainability at all vertices and a supporting line along
+        # each edge certify the whole convex envelope.
+        self.assertTrue(all(pt in points for pt in out))
+        for (x,v),(y,w) in zip(out,out[1:]):
+            self.assertTrue(all((t-v)*(y-x)>=(w-v)*(s-x) for s,t in points))
+
+    def test_validity(self):
+        for a in [0,-1,2]:
+            with self.assertRaises(ValueError):
+                retained_arm([(0,0),(1,1)],a)
+        with self.assertRaises(ValueError):
+            retained_price([(F(1,2),1,[(0,0),(1,0)],[(0,0),(1,0)])])
+        with self.assertRaises(ValueError):
+            retained_arm([(0,0),(1,1),(1,2)],1)
 
 
 if __name__ == '__main__':

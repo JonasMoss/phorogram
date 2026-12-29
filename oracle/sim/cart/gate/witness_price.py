@@ -288,3 +288,69 @@ def location_price(initial, bands):
                 den += mass
         v = num/den
     return v
+
+
+def _lower_hull(points):
+    """Lower convex envelope, keeping extreme abscissae."""
+    hull = []
+    for x,y in sorted(points):
+        if hull and hull[-1][0]==x:
+            continue
+        while len(hull)>=2:
+            a,b = hull[-2]
+            c,d = hull[-1]
+            if (d-b)*(x-c)<(y-d)*(c-a):
+                break
+            hull.pop()
+        hull.append((x,y))
+    return hull
+
+
+def retained_arm(curve, fraction):
+    """Restrict a normalized child curve to an inherited upper test.
+
+    The fraction is the mass passing this test under the child reference.
+    Coordinates are retained probability and unnormalized payment.
+    """
+    a = F(fraction)
+    rows = [(F(x),F(y)) for x,y in curve]
+    if not 0<a<=1 or not rows or rows[0]!=(0,0) or rows[-1][0]!=1:
+        raise ValueError("expected positive fraction and curve from (0,0) to mass 1")
+    if any(x>=w for (x,_),(w,_) in zip(rows,rows[1:])):
+        raise ValueError("mass coordinates must increase")
+    result = []
+    for (x,y),(w,z) in zip(rows,rows[1:]):
+        result.append((x/a,y/a))
+        if w>=a:
+            result.append((F(1),(y+(a-x)*(z-y)/(w-x))/a))
+            break
+    return result
+
+
+def retained_price(rows):
+    """Exact convex lower curve for a finite pin law in cart-walls.md.
+
+    Each row supplies (probability, local mean floor, left, right).
+    The two arm curves must already be in the pin's normalization.
+    """
+    edges = []
+    for probability,local,left,right in rows:
+        p,d = F(probability),F(local)
+        if p<0:
+            raise ValueError("negative pin mass")
+        if p==0:
+            continue
+        left = retained_arm(left,1)
+        right = retained_arm(right,1)
+        hull = _lower_hull((x*y,x*y*d+y*l+x*r) for x,l in left for y,r in right)
+        for (x,v),(z,w) in zip(hull,hull[1:]):
+            edges.append(((w-v)/(z-x),p*(z-x)))
+    x = y = F(0)
+    curve = [(x,y)]
+    for slope,width in sorted(edges):
+        x += width
+        y += slope*width
+        curve.append((x,y))
+    if x!=1:
+        raise ValueError("pin masses must sum to one")
+    return _lower_hull(curve)

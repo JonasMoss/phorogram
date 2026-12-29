@@ -436,3 +436,56 @@ $$
                D(t)\le 2\sqrt{t/(1-t)}(H+A-(1-\kappa)At)
 $$
 at inward fraction $t=u/4$ in the search. Its derivative has the sign of $H+A-(1-\kappa)At(3-2t)$. On portions without the required monotonicity one can raise the bound to its running maximum for a looser reference. This does not enlarge the original support.
+
+## Carrying the surviving mass down the tree
+
+**Paper.** The [common denominator](#one-bound-across-all-winning-locations) controls growth within one search. There is a second constraint **between successive searches**. A cheap continuation obtained by imposing extra tests may describe only a small part of a child's reference law. That same fraction enters the parent integral. We can retain this information without keeping the forgotten tests as state variables. This argument has not had independent AI review. No human has read this.
+
+### A curve in place of one price
+
+Use a reference history $V$ of upper tests as in (1). Compare with any tighter history $U$ **with the same contact types** at the outer ends. This includes discarding interior tests while keeping both endpoint constraints with their actual domains. Use common inward pins and entrance normalizations. Write $Z_U,Z_V$ for total masses before dividing to probability laws. Then $s=Z_U/Z_V$ lies in $[0,1]$. If a contact is forgotten altogether this ratio need not make sense. In that case use a uniform conditional bound for that child.
+
+Seek a lower curve $P_V$ with $P_V(0)=0$ and
+$$
+                 P_V(s)\le s\,E_U[\text{residual cost}].
+$$
+The residual excludes the common endpoint increment. A uniform lower price $l$ gives the line $P_V(s)=ls$. Conversely a verified curve gives $P_V(1)$ for the reference law itself. In particular the root always uses mass one. Curves can be maximized pointwise.
+
+Use (1) under $V$ and denote the resulting **probability** law of the signed pin by $\pi$. On each arm $j=L,R$ let $V_j$ be the exact tests after this pin, including the new ceiling. Choose a computable reference $W_j$ looser than $V_j$, preserving the contact types. For example retain the new ceiling and the constraint from the continuing endpoint and forget the departing endpoint's constraint. Use the exterior data only. Define
+$$
+ a_j=Z_{V_j}/Z_{W_j},\qquad
+ Q_j(x)=P_{W_j}(a_jx)/a_j .
+$$
+These ratios compare masses with the same endpoints and normalizations. They are positive for $\pi$-almost every pin. If $P$ is convex a positive lower bound for $a_j$ can be used, since $P(t)/t$ is nondecreasing. Where the lower bound vanishes use a uniform line.
+
+Let $d$ be a lower bound on the **conditional mean local payment** at the signed pin for all tighter histories. The crossing comparison under $V$ gives such a bound. Use the same two signed children regardless of the negative test. For any real $\lambda$ put
+$$
+ B_\lambda=\min_{0\le x,y\le1}
+       \{xy(d-\lambda)+yQ_L(x)+xQ_R(y)\}.
+$$
+For continuous piecewise affine input curves and measurable data we can take
+$$
+             P_V(s)=\sup_\lambda\left\{\lambda s+
+                                \int B_\lambda\,d\pi\right\}.     \tag{R}
+$$
+Any finite set of slopes including zero suffices for a lower bound with nonnegative inputs and payments. Use finite expected costs, for instance with curves between zero and the corresponding bias times the retained fraction.
+
+### Proof and two consequences
+
+Given a pin passing $U$, write $x=Z_{U_L}/Z_{V_L}$ and $y=Z_{U_R}/Z_{V_R}$. At excluded pins set both to zero. By (1) the unnormalized pin measure for $U$, divided by $Z_V$, is exactly $xy\,d\pi$, so $\int xy\,d\pi=s$. Each child contributes at least its $Q$ at the corresponding fraction times the **other** fraction. This uses the product law under the signed pin. The negative crossing is not imposed on either child. Subtract $\lambda xy$, minimize, integrate and add $\lambda s$. This proves (R), including for a selected child by the same pin disintegration at its parent. For full pruning the induction may start at zero below any chosen length, since both children are shorter by a factor at most $3/4$ and residuals are nonnegative.
+
+* On any rectangle of affine pieces the minimized expression is bilinear plus affine terms. Its minimum is at one of the four corners by interpolation in each coordinate. Thus each pin gives the lower convex envelope of the points $(xy,xyd+yQ_L(x)+xQ_R(y))$ over pairs of breakpoints. For finite $\pi$, scale each polygon's edge widths by its probability and sort all edges by increasing slope. This gives (R) exactly. Indeed at a fixed $\lambda$ the minimizing vertex includes just the edges with slopes below $\lambda$, allowing partial use of tied edges. The optimizing assignments of this convex relaxation need not be realizable by a single CART history.
+* At $s=1$ the result is precisely $\int(d+Q_L(1)+Q_R(1))\,d\pi$. This follows directly since $xy=1$ almost surely. For (R) itself let $\lambda\to+\infty$. The integrand $\lambda+B_\lambda$ increases to this value pointwise before integration by compactness and continuity, and is nonnegative for nonnegative inputs and $\lambda\ge0$. Consequently when both exact child laws are retained, full-mass values average over the whole reference law at every step. A tight cap cannot be imposed anew for free. If $P(t)=\max(lt,vt-b(1-t))$, the loss from a missing test at full parent mass is at most $\min(v-l,b(1/a-1))$ for $v\ge l$, $b\ge0$.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the pin inequality, the corner test and integration in `WallStep.retained_pin`, `WallStep.retained_corners` and `WallStep.retained_mean`. The mass identities, probability estimates and integrability remain hypotheses.
+
+### A finite check and the remaining integral
+
+[The rational implementation](../sim/cart/gate/witness_price.py) with [tests](../sim/cart/gate/test_witness_price.py) gives the following example. Let $C(t)=4(t-1/2)_+$ and $D(t)=2(t-1/4)_+$. There are two equiprobable pins. The first pays zero with child curves $C,D$, retaining $3/4$ of the first child's reference and all of the second. The other pays 2 with curves $C,t\mapsto t$ and loses no mass. The output vertices are
+$$
+ (0,0),\ (1/12,0),\ (1/3,1/2),\ (7/12,5/4),\
+ (3/4,13/6),\ (1,47/12).
+$$
+The test exhausts all 54 joint vertex assignments and checks every supporting segment. At full mass the loss from the discarded test is $1/3$ after averaging. This is an arithmetic example only.
+
+For a continuous calculation, integrate upper bounds on the negative part of $B_\lambda$ using the two arm kernels. It is always nonpositive because one may set both fractions to zero. Divide by a **lower** reference mass. The important additional inputs are lower bounds on the ratios $a_j$. Try keeping both endpoint ceilings with their actual reaches, using one extra ceiling where the departing endpoint matters. Compare the accumulated loss in (R) with the price of simply dropping the affected child. No uniform numerical bound for those fractions or for (R) at the terminal contact states has been established.
