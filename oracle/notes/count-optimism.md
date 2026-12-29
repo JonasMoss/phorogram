@@ -3140,8 +3140,9 @@ minimax claim over all of $\ell^2$.
   with a grid conversion from observed counts. The uniform deviance
   scan and simultaneous one-bin bounds are **Lean**. The two price
   tests are **Lean, conditional** on the remaining budgets. Next
-  improve the aggregate tail or work in mean, check the factorial
-  budgets, then tackle the low-price trial and the two motions.
+  check the factorial budgets, then tackle the low-price trial and the
+  two motions. The aggregate grid and residual tail is **Lean** at
+  order $(\log n)^{-4}$ for $nh^3\ge\log n$.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

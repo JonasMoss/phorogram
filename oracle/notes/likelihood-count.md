@@ -3407,10 +3407,10 @@ No human has read this proof.
 
 **Lean.** For $n$ iid draws from $f(x)=1/2+x$ on $[0,1]$, write $G$
 for its CDF. Let $h=1/k$ for an integer $k\ge4$, with $2nh\ge1$.
-There is an absolute $M$ and a random nondecreasing function $U$ with
-$U(1)-U(0)$ integrable and
+For each positive integer $q$ there is a constant $M_q$ and a random
+nondecreasing function $U$ with integrable $q$th power of the total increment and
 $$
- E[U(1)-U(0)]\le M\sqrt{2nh}.
+ E[(U(1)-U(0))^q]\le M_q(\sqrt{2nh})^q.
 $$
 Almost surely, simultaneously for occupied bins $I=(u,v]$ with both
 ends observed, $v-u\ge1/n$ and $G(v)-G(u)\le h$,
@@ -3431,12 +3431,16 @@ of $\log f$ controls the random remainder.
 inequality in a CDF window of length $2h$, allowing one observation
 at the left cut. Overlap windows at step $h$ and integrate each
 window's error bound against twice the CDF increment inside it.
-The sum gives $U$ since $f\ge1/2$.
+The sum gives $U$ since $f\ge1/2$. Its total increment is four
+times the average of the window bounds. Apply Jensen to that average
+and use [<code>OracleCount.fixed_sample_all</code>](../lean/Count/WindowMoment.lean)
+for the $q$th moment in each window. No independence between the
+overlapping windows is needed.
 
 **Lean.** Under the same sampling and mesh assumptions, for $T>0$,
 [<code>Rate.price_residual</code>](../lean/HistogramAIC/LikelihoodEnvelope.lean)
 gives a measurable exceptional set of probability at most
-$M\sqrt{2nh}/T$. Outside it one nondecreasing $U$ with
+$M_q(\sqrt{2nh}/T)^q$. Outside it one nondecreasing $U$ with
 $U(1)-U(0)\le T$ satisfies the observed-end residual inequality in
 <code>Rate.iid_block_pack</code> for the bins above, simultaneously for
 every integer $p\ge0$ and real $a,b$ admitting $\rho\ge0$ with
@@ -3490,7 +3494,7 @@ Here $K$ denotes the actual cap, twice the splitting cap in the bracket.
 * <code>Rate.bias_event</code> uses the grid bound and the mesh and
   slope hypotheses of <code>Rate.price_residual</code> with budget
   $T>0$. Outside a measurable set of probability at most
-  $Q+72/(nh^2)+D_0\sqrt{2nh}/T$ for an absolute $D_0$, take any
+  $Q+72/(nh^2)+D_q(\sqrt{2nh}/T)^q$ for a constant $D_q$ depending only on the positive integer $q$, take any
   contiguous grid of $J$ such blocks covering $[0,1]$. Assume
   $F_I+b|I|-a\le C$ on all eligible bins, $0\le C\le E$ and
   $T+2JC(m+2)\le JE$. Then the aggregate low-price test
@@ -3501,15 +3505,18 @@ The exceptional sets do not depend on the chosen blocks. The next one-bin compar
 error hypotheses to a deviance scan. No human has read these proofs. Build with
 <code>lake build HistogramAIC.LikelihoodBudget</code>.
 
-**Paper.** To see the size of the two additional probability terms,
-take $h$ of order $(\log n/n)^{1/3}$, rounding its reciprocal to an
-integer, with a large enough constant to accommodate the cap.
-For $T=\epsilon nh^2$ they are
-$72/(nh^2)$ and $D_0\sqrt{2}/(\epsilon\sqrt{nh^3})$.
-Thus $\epsilon=(\log n)^{-1/4}$ makes both vanish while
-$T=o(nh^2)$. The second bound alone does not give the
-$o((\log n)^{-3})$ failure probability used in the paper proof.
-No AI agent has refereed this calculation. No human has read it.
+**Lean.** The [aggregate bound](../lean/HistogramAIC/LikelihoodBudget.lean)
+<code>Rate.aggregate_tail</code> handles both terms in addition to $Q$.
+For all sufficiently large $n$, uniformly for $h>0$ with $nh^3\ge\log n$
+and $D\ge0$, put $L=\log n$ and $T=nh^2/L^{1/4}$. Then
+$$
+ \frac{72}{nh^2}+D\left(\frac{\sqrt{2nh}}{T}\right)^{16}
+ \le \frac{72+256D}{L^4}.
+$$
+Indeed $L^{10}\le n$ eventually, so $(nh^2)^3=n(nh^3)^2\ge L^{12}$.
+The sixteenth power equals $256L^4/(nh^3)^8$.
+This leaves the disjoint-pair term $Q$ to control separately.
+No human has read this proof.
 
 **Lean.** The [one-bin comparison](../lean/HistogramAIC/LikelihoodReward.lean)
 reduces both reward and local count bounds to one deviance scan. Take a
@@ -3563,9 +3570,8 @@ and $|1-v|\le3n$, costing at most one more unit. Sum the fixed
 test probabilities. No human has read these proofs. Build with
 <code>lake build HistogramAIC.LikelihoodUniform</code>.
 
-The factorial and trial budgets and a stronger aggregate tail or a
-direct estimate in mean remain. Concentration of the perturbed scores
-requires the independent blocks.
+The factorial and trial budgets remain. Concentration of the perturbed
+scores requires the independent blocks.
 
 #### Training comparison in Lean
 

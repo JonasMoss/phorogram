@@ -196,8 +196,9 @@ width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodArrival.lean	1590	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodIIDScan.lean	1208	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodPile.lean	3354	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodResidual.lean	1333	0
-width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodEnvelope.lean	2345	0
-width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodBudget.lean	1396	0
+width-and-price	proof	oracle/lean/Count/WindowMoment.lean	728	0
+width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodEnvelope.lean	2524	0
+width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodBudget.lean	1661	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodReward.lean	1793	0
 width-and-price	proof	oracle/lean/HistogramAIC/LikelihoodUniform.lean	2204	0
 width-and-price	keep	oracle/sim/lscount/rmg_bound.py	287	0
