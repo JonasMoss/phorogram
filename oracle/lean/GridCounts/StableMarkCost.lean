@@ -65,17 +65,14 @@ private theorem small_power {n : ℕ} (hε : 0 < ε) (hK : 0 < K) (hn : ε*t ≤
   rw [← Real.exp_natCast_mul,Real.exp_le_exp,← mul_div_assoc,div_le_iff₀ hε]
   linarith only [mul_le_mul_of_nonneg_left hn (show 0 ≤ 30*K+1 by positivity)]
 
-theorem mark_cost_centered (c : ℕ → ℝ) (ht : 0 < t) (hε : 0 < ε) (hK : 0 < K)
-    (ha : a = markCut K ε) (hj : 1 ≤ j) (hx : ∀ i < j, x i < x (i+1))
-    (hp : P ⊆ range (j-1)) (hk : markBudget t x j ≤ K*t)
+theorem mark_mass_bound (ht : 0 < t) (hε : 0 < ε) (hK : 0 < K)
+    (ha : a = markCut K ε) (hx : ∀ i < j, x i < x (i+1))
+    (hk : markBudget t x j ≤ K*t)
     (hm : ε*t ≤ ((P.card + (markTiny t a x j).card:ℕ):ℝ)) :
-    lineLaw.real {p | ∀ i < j-1,
-      |edgeTurn (linePath p) (x i) (x (i+1)) (x (i+2)) - c i| ≤ markBound t a P x i} ≤
+    t^3 * 10^j * a^P.card * (∏ i ∈ range j,
+      ((1+markWidth t x i)^6 * markMass t (markWidth t x i))) ≤
       t^3 * exp (-12*K*t-t) * ∏ i ∈ range j, markBoost t a (markWidth t x i) := by
   have ha' : 0 < a := ha.symm ▸ exp_pos _
-  have hs (i : ℕ) (hi : i < j-1) : 0 ≤ markBound t a P x i :=
-    (markBound_pos ht ha' (hx i (by omega)) (hx (i+1) (by omega))).le
-  refine (stable_slope_centered c hj hx hs).trans ((markBound_prod ht ha' hj hx hp).trans ?_)
   let S := ∑ i ∈ range j, log (1+markWidth t x i)
   let M := ∏ i ∈ range j, markBoost t a (markWidth t x i)
   have hM : 0 ≤ M := prod_nonneg fun i hi =>
@@ -98,6 +95,19 @@ theorem mark_cost_centered (c : ℕ → ℝ) (ht : 0 < t) (hε : 0 < ε) (hK : 0
       apply mul_le_mul_of_nonneg_left _ (by positivity)
       rw [Real.exp_le_exp]
       linarith only [hk,hjk,mul_pos hK ht,Nat.cast_nonneg (α:=ℝ) j]
+
+theorem mark_cost_centered (c : ℕ → ℝ) (ht : 0 < t) (hε : 0 < ε) (hK : 0 < K)
+    (ha : a = markCut K ε) (hj : 1 ≤ j) (hx : ∀ i < j, x i < x (i+1))
+    (hp : P ⊆ range (j-1)) (hk : markBudget t x j ≤ K*t)
+    (hm : ε*t ≤ ((P.card + (markTiny t a x j).card:ℕ):ℝ)) :
+    lineLaw.real {p | ∀ i < j-1,
+      |edgeTurn (linePath p) (x i) (x (i+1)) (x (i+2)) - c i| ≤ markBound t a P x i} ≤
+      t^3 * exp (-12*K*t-t) * ∏ i ∈ range j, markBoost t a (markWidth t x i) := by
+  have ha' : 0 < a := ha.symm ▸ exp_pos _
+  have hs (i : ℕ) (hi : i < j-1) : 0 ≤ markBound t a P x i :=
+    (markBound_pos ht ha' (hx i (by omega)) (hx (i+1) (by omega))).le
+  refine (stable_slope_centered c hj hx hs).trans ((markBound_prod ht ha' hj hx hp).trans ?_)
+  exact mark_mass_bound ht hε hK ha hx hk hm
 
 theorem mark_cost (ht : 0 < t) (hε : 0 < ε) (hK : 0 < K)
     (ha : a = markCut K ε) (hj : 1 ≤ j) (hx : ∀ i < j, x i < x (i+1))
