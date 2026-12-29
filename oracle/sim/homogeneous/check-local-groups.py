@@ -1,5 +1,6 @@
 """Integer lower sums in knot-noise.md for 'Grouping paths by height barriers'
-and the score contribution in 'Two increments at a common cut'.
+and the score contributions in 'Two increments at a common cut'
+and 'A single split can cross all 32 levels'.
 Also check the arithmetic for the two shared bins in (SC).
 
 Run with Python 3, no packages. Heights and times are in hundredths.
@@ -426,7 +427,88 @@ def shared_cut_checks():
     assert (A*(1+w*w)+q*q+(p-delta+delta/w-lo*w/2)**2)/(2*d) < Q('.81')
 
 
+def plateau_score(v, L):
+    """One cut at zero beats all affordable central triples."""
+    low, high = Q('2.618'), Q('2.619')
+    assert low**2 < Q('6.859') < high**2
+    assert Q('.571') < Q('6.859')/12 < Q('1.715')/3
+
+    def wins(early, box):
+        # Lower and upper endpoints. By reflection s <= p-s = t.
+        (s, S), (p, P), (a, A), (c, C) = box
+        if 2*s > P:
+            return True
+        t, T = max(p-S, p/2), P-s
+        overlap = s + min(1, t)
+        left, right = S+A, T+C
+        room = v - Q('.571')*(overlap*(p*p-1) + (1-S)*(a*a-1) + max(1-T, 0)*(c*c-1))
+        if room < 0:
+            return True
+        gain = L*L*(1/left+1/right) + low*(a+p+c)*L
+        gain -= Q('1.715')*(S*A*left+T*C*right-s*t*p)
+        gain -= 2*(max(0, high*S-2*L/left)+max(0, high*T-2*L/right))
+        if not early:
+            return gain > 4*(1/p+1/a+1/c)
+        gain -= max(A/(1-S), P/overlap)*room + 4/c
+        return gain > 0 and gain**2*overlap > (high*(P+A)*P)**2*room
+
+    for early in (True, False):
+        s = (Q(0), Q(1, 2)) if early else (Q(1, 2), Q(1))
+        todo = [[s] + [(Q(1), Q(2))]*3]
+        while todo:
+            box = todo.pop()
+            if wins(early, box):
+                continue
+            i = max(range(4), key=lambda i: box[i][1]-box[i][0])
+            x, y = box[i]
+            assert y-x > Q(1, 256), (v, L, box)
+            mid = (x+y)/2
+            for span in ((x, mid), (mid, y)):
+                todo.append(box[:i]+[span]+box[i+1:])
+
+
+def plateau_mass(L):
+    """A common band of width .32 for four observed heights."""
+    scale = 10**50
+
+    def lower(x):
+        val = (1-x/65536)*scale//1
+        assert val > 0
+        for _ in range(16):
+            val = val*val//scale
+        return Q(val, scale)
+
+    # Lower bounds for the first sine term and upper bounds for the tail.
+    assert Q('1.233') < Q('3.14159')**2/8 < Q('3.14160')**2/8 < Q('1.234')
+    assert lower(Q('1.234')) > Q('.29') and lower(Q('3.085')) > Q('.045')
+    assert (1+Q('4.932')/1024)**1024 > 125
+    assert (1+Q('6.165')/1024)**1024 > 300
+    assert (1+Q('12')/1024)**1024 > 10000
+    assert Q('.29')-4*Q('.008')/(1-Q('.01')) > Q('.25')
+    assert 4/Q('3.14160')*(Q('.045')-Q('.0001')/(1-Q('.01'))) > Q('.05')
+    assert Q('.56')**2*Q('3.14160') < 1
+    x, y = [], []
+    for i in range(100):
+        h = Q(i, 100)
+        sine = min(Q('1.4')*h, Q('.4')+Q('.6')*h)
+        x.append(Q('.56')*lower((L+h+Q('.01'))**2)*sine/100)
+        y.append(sine*sine/100)
+
+    def both(a, b):
+        return (sum(x[a:b], Q(0))*sum(y[a:b])/80)**2
+
+    return sum(both(i, i+32)-both(i+1, i+32) for i in range(100))
+
+
 if __name__ == '__main__':
+    for j, height, digits, minimum in ((7, 27, 18, 308), (8, 29, 19, 234),
+                                        (16, 37, 24, 180), (32, 48, 33, 335)):
+        L = Q(height, 10)
+        plateau_score(Q(j, 4), L)
+        bound = plateau_mass(L)
+        assert isinstance(bound, Q) and bound*10**digits > minimum
+        print('Plateau crossing up to level, digits, lower bound:',
+              j, digits, bound*10**digits//1)
     shared_cut_checks()
     score_checks()
     check_small_grid()

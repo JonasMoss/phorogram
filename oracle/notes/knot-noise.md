@@ -43,6 +43,8 @@ which pair to test. [Keeping both increments at the shared cut](#two-increments-
 gives a lower mean above $0.324147$ for a common list and bounds
 the first 18 loss levels. Choosing a replacement cut over an interval
 adds disjoint contributions at the first four levels.
+[One split](#a-single-split-can-cross-all-32-levels) can also
+reverse all 32 decisions after every three-to-three test passes.
 For [two neighbouring triples](#sharing-two-bins-between-neighbouring-triples),
 agreement on both bins can reverse the decision at each of the
 32 loss levels, even when the nearest cut already agrees.
@@ -5222,7 +5224,10 @@ $$
 Here the reversal is disjoint from the entire first-level
 contribution for $D_{\rm cut}$ since $V(H_1)<0.24$. The 500
 and 8 billionths from the calculation at half a unit are not
-added to this sum.
+added to this sum. The [plateau event](#a-single-split-can-cross-all-32-levels)
+in the last row there gives another disjoint contribution at levels
+5 through 32, since it has $V(U)\le0.2048$ and those rows here
+use only $U$. It does not affect the displayed precision.
 
 **A crossing on the same path.** In the first row take $z=0$,
 impose the fixed early upper bound $L-G$ and insert time $1.5$.
@@ -5698,6 +5703,110 @@ the lower mass of those failures from one. This charges all omitted
 tails and rounding losses as successes. Sum the resulting bounds
 above $r$ and add $r$. In units of $10^{-35}$ even the sum over all
 levels is at most $32\cdot10^{35}$, within signed 128-bit arithmetic.
+
+#### A single split can cross all 32 levels
+
+**Proposition (Computer-assisted).** In the same continuous test put
+$V(C)=2d(C-b)$. For each row the event
+$$
+ V(Q_3)\le0.2048,\qquad
+ \min\{V(Q_2),V(D_{\rm cut})\}>j/4
+$$
+has probability greater than the last column. On the paths used
+for this bound the cut at zero
+defeats every list with $V\le j/4$ on the central triple. In
+particular the last row crosses all 32 levels on the same paths.
+
+| $j$ | Height $L$ | Lower bound |
+|--:|--:|--:|
+| 7 | 2.7 | $3.08\cdot10^{-16}$ |
+| 8 | 2.9 | $2.34\cdot10^{-17}$ |
+| 16 | 3.7 | $1.80\cdot10^{-22}$ |
+| 32 | 4.8 | $3.35\cdot10^{-31}$ |
+
+This covers the [higher levels](#how-high-the-score-tests-must-reach)
+but supplies very little probability there. The estimates should not be added at one level.
+The proof and [checker](../sim/homogeneous/check-local-groups.py)
+have had no independent AI review. No human has read this.
+
+**The event.** On both sides keep $B(\pm r)$ in $[L,L+2]$ for
+$1/2\le r\le4$. Require the four heights at $\pm1/2,\pm3/2$ to be
+in $[L,L+1]$ with range at most $0.32$. The unit lattice from
+$-4.5$ to $4.5$ passes every three-to-three test by rigidity.
+Its three central increments have magnitude at most $0.32$, so
+$V\le2(0.32)^2$. This proves the bound for $Q_3$.
+
+**The split.** Use the [central triple notation](#other-disjoint-paths-and-the-combined-sum).
+For clarity its cuts are $-u,-s,t,w$, where $0\le s\le t$ by
+reflection, $p=s+t$, $u=s+a$ and $w=t+c$. The three widths
+$a,p,c$ are in $[1,2]$. Let $P,M,N,D$ be the corresponding noise
+heights, $X=P-M$, $Z=N-M$ and $Y=D-N$. Only $M$ can lie outside
+the band, since $t\ge1/2$. Write $o=s+\min(1,t)$ and
+$$
+ W=j/4-A[o(p^2-1)+(1-s)(a^2-1)+(1-t)_+(c^2-1)] .
+$$
+A cheap list needs $W\ge(1-s)X^2/a^2+oZ^2/p^2$.
+The split at zero is legal since $u,w\ge1$. Its score gain is
+$$
+ \begin{aligned}
+ &P^2/u+D^2/w-Q-3A(sau+tcw-stp)\\
+ &\qquad+T[(u+t)M+(w+s)N-sP-tD],\qquad Q=X^2/a+Z^2/p+Y^2/c .
+ \end{aligned}
+$$
+This follows by expanding the five chords with signal $Tr^2/2$.
+Bound $P^2\ge L^2+2L(P-L)$, and likewise for $D$. The gain is
+at least
+$$
+ \begin{aligned}
+ &L^2(1/u+1/w)+T(a+p+c)L-3A(sau+tcw-stp)\\
+ &\quad-2[(Ts-2L/u)_++(Tt-2L/w)_+]-T(p+a)z-q ,
+ \end{aligned}
+$$
+where $M\ge L-z$ and $Q\le q$. For $s\ge1/2$ use
+$z=0$, $q=4(1/a+1/p+1/c)$. For $s\le1/2$ use
+$$
+ z=p\sqrt{W/o},\qquad q=W\max\{a/(1-s),p/o\}+4/c .
+$$
+Indeed $N\ge L$, $|Y|\le2$ and the first two terms in $Q$ use
+only the displayed noise budget. The lower bound is strictly
+positive in both cases by `plateau_score`. Thus no cheap list
+passes this central test. This also rules out the pair of lists
+for $D_{\rm cut}$ by choosing the tested side from the sign of
+the common mark as [before](#other-disjoint-paths-and-the-combined-sum).
+
+**Rational check.** Bisect the longest interval in $(s,p,a,c)$,
+starting from each half of $[0,1]$ for $s$ and $[1,2]$ for each
+width. Discard boxes with $2s>p$ throughout or negative upper
+bound on $W$. Use the interval for $p-s$ with lower endpoint
+raised to at least the lower bound on $p/2$. Use $A>0.571$ for
+the budget, $3A<1.715$ for the charge and $2.618<T<2.619$.
+The charge is nonnegative since $sau+tcw\ge s^2+t^2\ge stp$.
+Take termwise worst endpoints. Before squaring to handle $z$,
+check positivity of the part independent of $z$.
+
+**Probability.** For heights $L+x,L+y$ at distances $1/2,3/2$
+with $x,y\in[0,1]$, let $S(x)=\sin(\pi x/2)$ and $k=\pi^2/8$.
+On the strip of width two the killed density over one unit is
+at least $S(x)S(y)/4$, and survival from $y$ for another $5/2$
+units is at least $S(y)/20$. Indeed in the sine series use
+$|\sin(nz)|\le n\sin z$ on $[0,\pi]$. After removing the
+sine factors the two lower bounds are
+$$
+ e^{-k}-\sum_{n\ge2} n^2 e^{-kn^2}>1/4,\qquad
+ \frac4\pi\left(e^{-5k/2}-\sum_{n\ge3}e^{-5kn^2/2}\right)>1/20.
+$$
+Both tails have successive ratios below $0.01$. Multiply by
+the free density $e^{-(L+x)^2}/\sqrt\pi$ at the first time.
+
+The checker `plateau_mass` uses hundredths, bounding $S(x)$ below
+by $\min(1.4x,0.4+0.6x)$ by concavity. Use left endpoints there
+and the right endpoint in the free density. For $e^{-r}$ take
+$(1-r/2^{16})^{2^{16}}$ rounding down in units of $10^{-50}$.
+For an upper bound use $(1+r/1024)^{-1024}$. On the product of
+the two independent halves sum the resulting lower weights for
+cells whose largest and smallest indices differ by at most 31.
+Group by the smallest index, subtracting within this same table
+of lower weights.
 
 ### Where the two-bin test can still win
 
@@ -7351,6 +7460,8 @@ test with a cut chosen over a whole interval. The same cut
 defeats all cheap lists there, but these paths are rare.
 [Even full credit through level six](#how-high-the-score-tests-must-reach)
 requires three-to-two gains higher up to reach eight.
+[A split at zero](#a-single-split-can-cross-all-32-levels) can
+supply them on a single path. Its probability bound is tiny.
 
 **2. Join the two extensions.** Combine the [left and right tests](#sharing-two-bins-between-neighbouring-triples)
 at the same three cuts $i,t,k$ of the common pair. Agreement at the
