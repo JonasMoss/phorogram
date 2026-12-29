@@ -46,9 +46,9 @@ theorem slopeRow_overlap (hn : n < m)
       (fun _ _ => mul_nonneg (le_max_left _ _) (sq_nonneg _)) (mem_range.mpr hn))
 
 theorem Route.unmatched_energy (hx : Route S l r x j) (hy : Route S l r y m)
-    (hi : i ∈ unmatched x j y m) (ha : 0 < a) (hB : 0 < B) (hb : a^2/(2*B) ≤ b)
+    (hi : i ∈ unmatched x j y m) (ha : 0 < a) (hB : 0 < B) (hb : 0 ≤ b)
     (hgood : i ∉ badTriple W B a x j) :
-    a^2/(2*B) ≤ min b (slopeRow W x i y m) + min b (slopeRow W x (i+1) y m) := by
+    min b (a^2/(2*B)) ≤ min b (slopeRow W x i y m) + min b (slopeRow W x (i+1) y m) := by
   have hi' := (mem_filter.mp hi).1
   have hi₀ := mem_range.mp hi'
   have hl := hx.inc i (by omega)
@@ -63,15 +63,15 @@ theorem Route.unmatched_energy (hx : Route S l r x j) (hy : Route S l r y m)
     exact le_min (by linarith) (by linarith)
   have h := (chord_energy hl hr ha hB hw hc (edgeSlope W (y n) (y (n+1)))).trans
     (add_le_add (slopeRow_overlap (W:=W) hn h₃) (slopeRow_overlap (W:=W) (i:=i+1) hn h₄))
-  have hb' := (by positivity : 0 ≤ a^2/(2*B)).trans hb
+  have hb' := min_le_left b (a^2/(2*B))
   rcases le_total b (slopeRow W x i y m) with h₅|h₅
   · rw [min_eq_left h₅]
-    exact hb.trans (le_add_of_nonneg_right (le_min hb' slopeRow_nonneg))
+    exact hb'.trans (le_add_of_nonneg_right (le_min hb slopeRow_nonneg))
   rw [min_eq_right h₅]
   rcases le_total b (slopeRow W x (i+1) y m) with h₆|h₆
   · rw [min_eq_left h₆]
-    exact hb.trans (le_add_of_nonneg_left slopeRow_nonneg)
+    exact hb'.trans (le_add_of_nonneg_left slopeRow_nonneg)
   rw [min_eq_right h₆]
-  exact h
+  exact (min_le_right _ _).trans h
 
 end OracleCount.GridCone
