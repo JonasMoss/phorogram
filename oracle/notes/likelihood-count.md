@@ -3497,9 +3497,8 @@ Here $K$ denotes the actual cap, twice the splitting cap in the bracket.
   <code>BiasScan</code> holds. Each block pays its own increment of
   $U$, so the total charge for these increments is at most $T$.
 
-The exceptional sets do not depend on the chosen blocks. The reward
-and local count error hypotheses remain to be verified with suitable
-constants. No human has read these proofs. Build with
+The exceptional sets do not depend on the chosen blocks. The next one-bin comparison reduces the reward and local count
+error hypotheses to a deviance scan. No human has read these proofs. Build with
 <code>lake build HistogramAIC.LikelihoodBudget</code>.
 
 **Paper.** To see the size of the two additional probability terms,
@@ -3512,10 +3511,38 @@ $T=o(nh^2)$. The second bound alone does not give the
 $o((\log n)^{-3})$ failure probability used in the paper proof.
 No AI agent has refereed this calculation. No human has read it.
 
-It remains to control the one-bin rewards and local count errors,
-check the factorial and trial budgets, and obtain the stronger tail
-or a direct estimate in mean. Concentration of the perturbed scores
-also requires the independent blocks.
+**Lean, conditional.** The [one-bin comparison](../lean/HistogramAIC/LikelihoodReward.lean)
+reduces both reward and local count bounds to one deviance scan. Take a
+sample of $n\ge1$ distinct points in $(0,1)$, an integer $K\ge0$ and
+$J\ge0$. Assume <code>Rate.Scan</code>, meaning $A_I\le J$ on every
+interval in $[0,1]$ of width at least $1/n$ and count at most $K$,
+including empty intervals with $A_I=nP(I)$. Put
+$$
+ D=2\sqrt{JK}+J+2,\qquad w_*=2(K+D)/n,\qquad
+ C=J+4Dw_*+nw_*^3/2 .
+$$
+For every occupied such interval $I=(u,v]$,
+<code>Rate.Scan.prefix</code> gives the open count bound with this
+$D$ simultaneously for $u<t\le v$, and <code>Rate.Scan.reward</code>
+gives $|F_I|\le C$.
+
+Indeed <code>Rate.dev_error</code> uses
+$(\sqrt{N_I}-\sqrt{nP(I)})^2\le A_I$ to control the count error.
+For prefixes shorter than $1/n$ extend to $1/n$, adding at most
+$3/2$ in expected count. At a longer prefix the open right endpoint
+can remove at most one observation. Also $n|I|/2\le nP(I)\le K+D$.
+For the lower bound, integrate prefix counts to bound
+$\sum_{X_i\in I}(v-X_i)$ from below and apply the tangent inequality
+for the logarithm at the bin midpoint density.
+<code>Rate.residual_lower</code> gives
+$F_I-A_I\ge-n|I|^3/2-3D|I|$. Combine with the upper bound above.
+No human has read these proofs. Build with
+<code>lake build HistogramAIC.LikelihoodReward</code>.
+
+The remaining probability step here is the uniform deviance scan with
+$J$ of order $\log n$. The factorial and trial budgets and a stronger
+aggregate tail or a direct estimate in mean also remain. Concentration
+of the perturbed scores requires the independent blocks.
 
 #### Training comparison in Lean
 
