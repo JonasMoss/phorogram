@@ -95,6 +95,13 @@ open OracleCount.GridCone
 #print escapeGap
 #print StableEscape
 #check noJump_iff_stableEscape
+#print closeReturn
+#check splice_returns
+#print wideOutside
+#check stable_wide_outside
+#print wideAt
+#print returnControl
+#check stable_returns
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -586,3 +593,12 @@ open OracleCount.GridCone
 #print axioms StableEscape.stableWindow
 #print axioms NoJump.stableEscape
 #print axioms noJump_iff_stableEscape
+
+-- Splicing at returns and compulsory turns
+#print axioms closeReturn.cost
+#print axioms closeReturn.excess
+#print axioms splice_connect
+#print axioms splice_returns
+#print axioms stable_wide_outside
+#print axioms wideOutside.returns
+#print axioms stable_returns
