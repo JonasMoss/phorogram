@@ -22,7 +22,7 @@ open OracleCount.Penalised.Local
 
 variable {R u ε q C T : ℝ} {k : ℕ}
 
-private theorem width_tail (hε : 0 < ε) (he : C * √T ≤ ε/2*(q/2))
+theorem stable_width_tail (hε : 0 < ε) (he : C * √T ≤ ε/2*(q/2))
     (h : ∃ V : Path × Path → ℝ, Integrable V lineLaw ∧ (∫ p, V p ∂lineLaw) ≤ C * √T ∧
         ∀ᵐ p ∂lineLaw, 0 ≤ V p ∧ ∀ ⦃x : ℕ → ℝ⦄ ⦃j : ℕ⦄,
           turnNear (latticeSites 0 u) 0 (u*k) (1/4) (linePath p) x j →
@@ -80,7 +80,7 @@ theorem stable_subset_variation (hR : 1 ≤ R) :
     unfold s
     field_simp
     linarith
-  obtain ⟨E,hE,hb⟩ := width_tail hε he (h k hk hl hr _ hT hT')
+  obtain ⟨E,hE,hb⟩ := stable_width_tail hε he (h k hk hl hr _ hT hT')
   let L := (k:ℝ)*u
   let γ := c*q^6*ε^5*L*u
   have hγ : γ ≤ 1/4 := by
