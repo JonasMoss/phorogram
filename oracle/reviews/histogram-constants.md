@@ -341,3 +341,85 @@ The quadrature and second implementation are numerical cross-checks.
 The certificates use Arb for the kernel integrals and the normal
 rewards, then exact integer and rational arithmetic for the tracking
 comparison.
+
+## Self-audit of the upper bound from hull contacts
+
+**Computer-assisted.** These are checks by the AI author of
+[sections 3m and 3n](../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts).
+No independent referee has reviewed them. No human has read this.
+The tests below check formulas and implementations. Only the
+[certificate](../sim/constc/verify.py) supplies the numerical bounds.
+
+* **Density and decision rule.** In (27) the starting length has
+  power $-3/2$ after division by the duration. For a split of length
+  $d=a+b$ the factor $d^{3/2}/\sqrt{u(1-u)}$ times
+  $|\partial(d,u)/\partial(a,b)|$ equals $d^{3/2}/\sqrt{ab}$.
+  This cancels the first power and leaves a factor $d$ at each later
+  split. In (28) the comparison for an ancestor uses only information
+  already revealed at that stage. Recomputing it from the terminal
+  conditional law would change the decision rule.
+* **Area penalty.** In the comparison after (29), the threshold
+  $8c$ can be strictly below the zero $S_*$ of $Y-L$. The correct
+  comparison factor is $g(S_*)$. Between $8c$ and $S_*$ the factor
+  $g$ is below one and the difference is negative, so comparison
+  with one throughout would give the wrong sign.
+* **Integration.** The [chain tests](../sim/constc/test_chain.py)
+  replace each random function by a random constant, build the
+  parabolas in duration coordinates and integrate the charges with a
+  polynomial rule on intervals and triangles. This checks the
+  compiled calculation on synthetic inputs at all five depths.
+  A separate test integrates powers in the square-root coordinate
+  to check the two length rules, including a cell starting at zero.
+  For a check with nonzero cell widths, set the excursion remainders
+  to zero and use a single parabolic split with $0<a,b<1/2$ and
+  $0<z<2$. Then $t=a+b$, $P=zQ_{[0,t]}$ and
+  $$
+    W=z^2(t^3/24+t^5/120+t^6/288+17t^7/40320).
+  $$
+  This follows by integrating the polynomial and its centered
+  primitive in (1) and adding the derivative energy in (27). The
+  signed saving is positive throughout. With $4,8,16,32,64$ equal
+  cells per coordinate the lower sums increase towards the direct
+  numerical integral. At 64 the relative difference is below $0.0001$.
+* **Nested splits.** Keep zero excursion remainders and take three
+  lengths $a,b,c$ between zero and $1/4$. Split off $c$ on the right,
+  then split $d=a+b$ into $a,b$. Both signed gains are positive for
+  $0<z_1<z_2<2$, since the squared charge at either split is at most
+  $(2+2(3/4)^2/8)^2<(7/4)^3$. To check the depth-two contribution
+  integrate in $\sqrt a,\sqrt b,\sqrt c,z_1/z_2,z_2$. The length
+  factors of (27) and (28) give $8ab d^2$ in these coordinates,
+  apart from constants. The curvature Jacobian is $z_2$. At fixed
+  lengths $W$ is quadratic in the curvatures. The test recovers it
+  from direct polynomial integration at $(1,0),(0,1),(1,1)$.
+  With $4,8,16,32$ cells per coordinate the lower sums increase
+  towards the numerical reference, ending within $0.06\%$.
+* **Compiler settings.** With GCC 14.2, rebuilding the integrator
+  at `-O2 -ffp-contract=off -frounding-math -D_GLIBCXX_ASSERTIONS`
+  and running with three OpenMP threads gave the same five integer
+  totals as the default build. The undefined behavior, floating-point
+  division and floating-point cast sanitizers also passed on the
+  synthetic inputs and a smaller five-level mesh.
+* **Harmonic moments.** The same tests compare the tables to numerical
+  quadrature at frequencies $0,1.5,5.5$, using the exact two-radius
+  mean for standard Gaussian triples with coordinate correlation $r$,
+  $$
+    \frac{2}{\pi}\left((1+2r^2)\frac{\arcsin r}{r}
+                      +3\sqrt{1-r^2}\right).
+  $$
+  This formula follows by angular integration of the joint Gaussian
+  density and expansion of $\sinh$ in the radial integral. At zero
+  frequency the computed area second moment agrees with $5/12$
+  to twelve decimal places.
+* **Long gaps.** The [kernel test](../sim/constc/test_longgap.py)
+  expands $A K_y A$ in (30) and directly integrates each product
+  with the Green kernels, splitting at their kinks. It checks the
+  factored expression at 18 points including the diagonal, boundary
+  and both sides of the midpoint. It also integrates the exact
+  two-radius mean on the ordered triangle and checks the resulting
+  log estimate against the upper enclosure at three durations.
+
+The numerical comparisons above use ordinary floating point.
+Independent review should check the change of measure at the
+minimum, association in the noise comparison, the ordered-cell
+variance allowance, the binary64 error budget and the passage
+from finite positive grids to (30).

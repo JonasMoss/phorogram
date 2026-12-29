@@ -28,7 +28,9 @@ struct Moment {
 Moment table[1025];
 
 struct Length {
-    double lo, hi, mass, mean_lo, mean_hi, geo, variance, p2, p3, p5, p8;
+    double lo, hi, mass, mean_lo, mean_hi, geo, variance, p2, p3, p4, p5, p8;
+    // Within-piece RMS factors in the ordinary and kernel terms.
+    double excess1, arc1, random1, excess2, arc2, random2, coordinate;
     double tilted[4];
 };
 
@@ -43,7 +45,9 @@ vector<Length> lengths(int count) {
     double end = 0;
     for (auto& s : mesh) {
         for (auto p : {&s.lo, &s.hi, &s.mass, &s.mean_lo, &s.mean_hi, &s.geo,
-                       &s.variance, &s.p2, &s.p3, &s.p5, &s.p8}) read(*p);
+                       &s.variance, &s.p2, &s.p3, &s.p4, &s.p5, &s.p8,
+                       &s.excess1, &s.arc1, &s.random1, &s.excess2, &s.arc2,
+                       &s.random2, &s.coordinate}) read(*p);
         for (double& x : s.tilted) read(x);
         if (s.lo != end || !(s.lo < s.hi && s.hi <= 4 && s.mass > 0)) std::abort();
         end = s.hi;
@@ -74,13 +78,13 @@ Noise compare(double a, double b, double A, double B) {
 }
 
 // Cumulative heights are ordered within each bin. Store increments between
-// consecutive RMS heights and increments between consecutive upper endpoints.
+// consecutive means, RMS heights, upper endpoints and lower endpoints.
 template<int J>
 struct Integral {
     using Vec = array<double, J+1>;
     using Cells = array<Length, J+1>;
     struct Height {
-        Vec delta, upper, lower;
+        Vec delta, rms, upper, lower;
         double mass, last;
     };
     vector<Height> heights;
@@ -88,7 +92,7 @@ struct Integral {
     vector<Length> terminal, detached;
     int left[J], right[J], side[J];
 
-    void generate(Height row, int used, int start, double prev, double prev_hi) {
+    void generate(Height row, int used, int start, double prev, double prev_rms, double prev_hi) {
         if (used == J) {
             row.last = prev;
             heights.push_back(row);
@@ -100,18 +104,21 @@ struct Integral {
             double volume = row.mass;
             for (int r = 1; r <= J-used; ++r) {
                 row.mass *= step/r;
-                double z = prev, upper = prev_hi;
+                double z = prev, rms = prev_rms, upper = prev_hi;
                 for (int i = 1; i <= r; ++i) {
+                    double mean = lo+step*i/(r+1);
                     double a = std::sqrt(sq(lo)+2*lo*step*i/(r+1)
                               +sq(step)*i*(i+1)/((r+1)*(r+2)));
                     row.lower[used+i-1] = std::max(0., lo-(used+i == 1 ? 0 : prev_hi-step)-0x1p-42);
                     if (i > 1) row.lower[used+i-1] = 0;
-                    row.delta[used+i-1] = a-z+0x1p-42;
+                    row.delta[used+i-1] = mean-z+0x1p-42;
+                    row.rms[used+i-1] = a-rms+0x1p-42;
                     row.upper[used+i-1] = lo+step-upper+0x1p-42;
-                    z = a;
+                    z = mean;
+                    rms = a;
                     upper = lo+step;
                 }
-                generate(row, used+r, k+1, z, upper);
+                generate(row, used+r, k+1, z, rms, upper);
             }
             row.mass = volume;
         }
@@ -130,25 +137,23 @@ struct Integral {
     }
 
     struct Piece { double H, K, Z; };
-    struct Shape { Piece piece[J+1]; double energy; };
+    struct Shape { Piece piece[J+1]; };
 
     // Add each incremental parabola on its own interval.
-    Shape shape(const Vec& d, const Vec& z) const {
+    Shape shape(const Vec& d, const Vec& excess, const Vec& z) const {
         Shape s = {};
-        double cur = 0;
         for (int i = 0; i < J; ++i) {
             double a = 0, b = 0;
             for (int k = left[i]; k <= right[i]; ++k) b += d[k];
-            s.energy += z[i]*(2*cur+z[i])*cube(b)/24;
-            cur += z[i];
             for (int k = left[i]; k <= right[i]; ++k) {
                 Piece& p = s.piece[k];
                 p.Z += z[i];
-                p.H += z[i]*a*b/2;
+                // Only the length of the piece itself uses the larger factor.
+                p.H += z[i]*a*(b+excess[k])/2;
                 a += d[k];
                 b = 0;
                 for (int m = k+1; m <= right[i]; ++m) b += d[m];
-                p.K += z[i]*a*b/2;
+                p.K += z[i]*(a+excess[k])*b/2;
             }
         }
         return s;
@@ -190,25 +195,35 @@ struct Integral {
 
     struct Box {
         Response leg[2];
-        Vec mean, d2, d3, d5, d8;
+        Vec mean, d2, d4, excess1, excess2, arc1, arc2, random1, random2;
+        Vec coordinate, tilt, energy, base;
         Noise noise[J];
         Vec coeff[J];
-        double mass, inverse, t;
+        double mass, inverse, t, cost_variance, noise_variance;
     };
 
     Box geometry(const Cells& cells) const {
         Box g = {};
         Vec high, tilted;
-        double var = 0, mean_hi = 0;
+        double var = 0, mean_hi = 0, t5 = 0, t8 = 0;
         g.mass = 1;
         for (int k = 0; k <= J; ++k) {
             const auto& s = cells[k];
             g.mean[k] = s.mean_lo;
+            g.base[k] = s.mean_hi;
             high[k] = s.hi;
             g.d2[k] = s.p2;
-            g.d3[k] = s.p3;
-            g.d5[k] = s.p5;
-            g.d8[k] = s.p8;
+            g.d4[k] = s.p4;
+            g.excess1[k] = s.excess1;
+            g.excess2[k] = s.excess2;
+            g.arc1[k] = s.arc1;
+            g.arc2[k] = s.arc2;
+            g.random1[k] = s.random1;
+            g.random2[k] = s.random2;
+            g.coordinate[k] = s.coordinate;
+            g.tilt[k] = std::sqrt(s.mean_hi)*s.p2;
+            t5 += s.p5;
+            t8 += s.p8;
             g.mass *= s.mass;
             var += s.variance;
             g.t += s.mean_lo;
@@ -230,8 +245,14 @@ struct Integral {
         }
         for (int i = 0; i < J; ++i) {
             double a = 0, A = 0, b = 0, B = 0, v = 0;
+            double first = 0, second = 0, third = 0;
             for (int k = left[i]; k <= right[i]; ++k) {
-                v += cells[k].geo;
+                // Exact third moment of d_i for independent lengths.
+                const auto& c = cells[k];
+                third += cube(c.p3)+3*(first*sq(c.p2)+second*c.mean_hi);
+                second += sq(c.p2)+2*first*c.mean_hi;
+                first += c.mean_hi;
+                v += c.geo;
                 if (k == (i+1 == J ? left[i] : side[i])) {
                     a += cells[k].lo;
                     A += cells[k].hi;
@@ -240,11 +261,17 @@ struct Integral {
                     B += cells[k].hi;
                 }
             }
+            g.energy[i] = third/24;
             if (i > 0) g.mass *= v;
             if (i+1 == J) g.mass *= v;
             g.noise[i] = compare(a,b,A,B);
             g.coeff[i] = coefficients(i, i+1 == J ? tilted : high);
         }
+        // Variance of each ordered curvature is at most step^2 / 12.
+        double v = 1./(3*bins*bins);
+        g.cost_variance = v*(cube(t5)*sq(t5)/120+sq(cube(t8))*(4+t8)/1152);
+        g.noise_variance = v*sq(g.coeff[J-1][0]);
+
         // Lower bound on each reduction throughout the cell.
         int last = left[J-1];
         double a = cells[last].lo, b = cells[last+1].lo;
@@ -300,41 +327,45 @@ struct Integral {
         double correction = g.leg[0].reduction(row.lower)+g.leg[1].reduction(row.lower);
         double u = g.noise[J-1].mean-correction+guard;
         for (int k = 0; k < J; ++k) u += g.coeff[J-1][k]*row.delta[k];
-        double saving = h3-(sq(u)+g.noise[J-1].variance)*(1+guard);
+        double saving = h3-(sq(u)+g.noise[J-1].variance+g.noise_variance)*(1+guard);
         if (saving <= guard) return 0;
         for (int i = J-2; i >= 0; --i)
             if (gain(g, i, row.upper) <= guard) return 0;
 
-        auto s3 = shape(g.d3, row.delta);
-        auto s5 = shape(g.d5, row.delta);
-        auto s8 = shape(g.d8, row.delta);
-        double area = estimate(g, s5);
-        double cost = s3.energy, kernel = 0, prefix = 0, X = 2;
+        double cost = g.cost_variance, cur = 0;
+        for (int i = 0; i < J; ++i) {
+            cost += row.rms[i]*(2*cur+row.rms[i])*g.energy[i];
+            cur += row.rms[i];
+        }
+        auto plain = shape(g.d2, g.excess1, row.delta);
+        auto weighted = shape(g.d4, g.excess2, row.delta);
+        double area = estimate(g, plain);
+        double kernel = 0, prefix = 0, X = 2;
         for (int k = 0; k <= J; ++k) {
-            const auto& m = trial(g.mean[k], s5.piece[k], area);
-            auto [H,K,Z] = s5.piece[k];
-            double D = g.d5[k], P = (H+K)/2, B = Z*D*D/2;
-            cost += m.entropy+sq(g.d2[k])*m.trace+Z*g.d3[k]*std::sqrt(g.d3[k])*m.mean;
-            cost += D*((H*H+K*K+H*K)/3+P*B/3+B*B/30+2*std::sqrt(D)*(P*m.mean+B*m.mp));
+            const auto& m = trial(g.mean[k], plain.piece[k], area);
+            auto [H,K,Z] = plain.piece[k];
+            double P = (H+K)/2, B = Z*g.arc1[k]/2;
+            cost += m.entropy+sq(g.d2[k])*m.trace+Z*g.tilt[k]*m.mean;
+            cost += g.base[k]*((H*H+K*K+H*K)/3+P*B/3+B*B/30
+                              +2*g.random1[k]*(P*m.mean+B*m.mp));
 
-            // Within-piece integrals against 1, min, 1-max and min*(1-max).
-            H = s8.piece[k].H;
-            K = s8.piece[k].K;
-            D = g.d8[k];
+            // Separate RMS factors for each monomial of D times the path.
+            H = weighted.piece[k].H;
+            K = weighted.piece[k].K;
             P = (H+K)/2;
-            B = Z*D*D/2;
+            B = Z*g.arc2[k]/2;
+            double f = g.random2[k], u = f*m.mean, D = g.coordinate[k];
             double Y = 2;
-            for (int i = k+1; i <= J; ++i) Y += g.d8[i];
+            for (int i = k+1; i <= J; ++i) Y += g.d4[i];
             double I = P+B/6, L = (H+2*K)/6+B/12, R = (K+2*H)/6+B/12;
-            double u = std::sqrt(D)*m.mean;
             double F = (16*(H*H+K*K)+28*H*K)/720+P*B/30+17*B*B/5040
-                       +std::sqrt(D)*(P*m.mp+B*(m.mp+m.mpp)/6);
-            kernel += D*D*(X*Y*(I*I+2*I*u+D*m.A)
-                        +D*(Y*(L*L+L*u)+X*(R*R+R*u)+(X+Y)*(F+D*m.B/2))
-                        +D*D*(F+D*m.G));
-            kernel += 2*prefix*D*(Y*(I+u)+D*(R+u/2));
-            prefix += D*(X*(I+u)+D*(L+u/2));
-            X += D;
+                       +f*(P*m.mp+B*(m.mp+m.mpp)/6);
+            kernel += sq(g.d2[k])*(X*Y*(I*I+2*I*u+sq(f)*m.A)
+                        +D*(Y*(L*L+L*u)+X*(R*R+R*u)+(X+Y)*(F+sq(f)*m.B/2))
+                        +D*D*(F+sq(f)*m.G));
+            kernel += 2*prefix*g.d2[k]*(Y*(I+u)+D*(R+u/2));
+            prefix += g.d2[k]*(X*(I+u)+D*(L+u/2));
+            X += g.d4[k];
         }
         cost += kernel*g.inverse/2;
         if (cost > 48) return 0;
@@ -369,7 +400,7 @@ struct Integral {
         bins = q;
         Height initial = {};
         initial.mass = 1;
-        generate(initial, 0, 0, 0, 0);
+        generate(initial, 0, 0, 0, 0, 0);
         if (heights.size() > 100000) std::abort();
         std::sort(heights.begin(), heights.end(), [](auto& a, auto& b) { return a.last < b.last; });
 
@@ -413,6 +444,7 @@ int main() {
             case 2: Integral<2>().run(n,m,q); break;
             case 3: Integral<3>().run(n,m,q); break;
             case 4: Integral<4>().run(n,m,q); break;
+            case 5: Integral<5>().run(n,m,q); break;
             default: std::abort();
         }
     }

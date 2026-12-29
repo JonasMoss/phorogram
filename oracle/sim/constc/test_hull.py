@@ -2,8 +2,11 @@
 # requires-python = ">=3.10"
 # dependencies = ["python-flint==0.9.0"]
 # ///
-"""Cross-check four recorded batches. These floating-point estimates are diagnostic."""
+"""Check the exact endpoints and compare four batches with a direct calculation."""
 
+from contextlib import redirect_stdout
+from fractions import Fraction as F
+from io import StringIO
 from math import asinh, erfc, exp, hypot, log, pi, sqrt
 from statistics import NormalDist
 from pathlib import Path
@@ -94,7 +97,24 @@ def path(row, k, b):
     )
 
 
+def check_confidence():
+    # Each path credits 1/32, so each stratified batch credits 1/8.
+    rows = [[n * 2**35 for n in hull.STRATA]] * hull.GROUPS
+    base = F(9, 5)**2 * F("0.062293") + F(5, 9) * F("0.219174")
+    with redirect_stdout(StringIO()):
+        saving = base - hull.confidence(rows)
+        rows[-1] = [0] * len(hull.STRATA)
+        assert hull.confidence(rows) == base
+    step = F(1, 10**6)
+    assert saving == 123324 * step
+    assert (8 * saving)**2048 <= F(1, 10**12) < (8 * (saving + step))**2048
+    original = base - F("0.085556")
+    assert original == F(17852749, 75000000)
+    assert hull.refined_endpoint(original) == F(71330563, 300000000)
+
+
 def main():
+    check_confidence()
     seed = (hull.HERE / "hull-seed.bin").read_bytes()[: 4 * 376 * 4]
     with TemporaryDirectory() as tmp:
         exe = Path(tmp) / "hull"
