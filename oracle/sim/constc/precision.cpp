@@ -61,7 +61,11 @@ double horizontal(const vector<Site>& w, int i, int dir, double x,
     int last=i;
     double cost=0;
     for (int k=i+dir; ; k+=dir) {
-        if (k!=end && !(w[k].lo<=x && x<=w[k].hi)) continue;
+        if (k!=end && !(w[k].lo<=x && x<=w[k].hi)) {
+            if ((k&15)==0 && cost+cube(abs(w[k].t-w[last].t))>=cutoff)
+                return cutoff;
+            continue;
+        }
         double gap=abs(w[k].t-w[last].t);
         cost+=cube(gap);
         if (last==i) first=gap;
@@ -70,33 +74,40 @@ double horizontal(const vector<Site>& w, int i, int dir, double x,
     }
 }
 
-Result sweep(const vector<Site>& w, double burn, bool free_ends) {
+// Both boundary conditions can use the same slope intervals. Carry the
+// difference of the two source prices through the straight run. A common
+// interval can only be discarded when neither optimum needs it.
+template<bool both>
+Result joint(const vector<Site>& w, double burn, double& answer) {
     const int n=w.size();
     Suffix<false> lower(w);
     Suffix<true> upper(w);
-    vector<State> dp(2*n);
+    vector<State> dp(2*n), free_dp(both ? 2*n : 0);
     dp[0].cost=0;
     vector<Region> work, next;
-    double answer=cube(w.back().t);
-    for (int i=free_ends; i<n-1; ++i) for (int a=0; a<=int(w[i].lo!=w[i].hi); ++a) {
+    answer=cube(w.back().t);
+    for (int i=0; i<n-1; ++i) for (int a=0; a<=int(w[i].lo!=w[i].hi); ++a) {
         State& s=dp[2*i+a];
         double x=a ? w[i].hi : w[i].lo;
-        if (free_ends) {
+        State& f=both && i ? free_dp[2*i+a] : s;
+        if (both && i) {
             double first=0;
-            double start=horizontal(w,i,-1,x,s.cost,first);
-            if (start<s.cost) s={start,0,first,0};
-            if (s.cost<answer)
-                answer=min(answer,s.cost+horizontal(w,i,1,x,answer-s.cost,first));
+            double start=horizontal(w,i,-1,x,f.cost,first);
+            if (start<f.cost) f={start,0,first,0};
+            if (f.cost<answer)
+                answer=min(answer,f.cost+horizontal(w,i,1,x,answer-f.cost,first));
         }
-        if (!isfinite(s.cost)) throw runtime_error("unreachable range endpoint");
+        if (!isfinite(s.cost) || !isfinite(f.cost)) throw runtime_error("unreachable range endpoint");
         double t=w[i].t, p=s.slope;
         bool bend=w[i].lo!=w[i].hi;
-        double lo=bend && a ? p-pad : -inf, hi=bend && !a ? p+pad : inf;
+        double lo=bend && a ? min(p,f.slope)-pad : -inf;
+        double hi=bend && !a ? max(p,f.slope)+pad : inf;
+        double offset=f.cost-s.cost;
         work.clear();
         work.push_back({lo,hi,t,s.cost});
         int kl=i, ku=i;
         double min_slope=0, max_slope=0;
-        for (int j=i+1; j<n-int(free_ends) && !work.empty(); ++j) {
+        for (int j=i+1; j<n && !work.empty(); ++j) {
             double d=w[j].t-t, dt=w[j].t-w[j-1].t;
             double L=(w[j].lo-x)/d, U=(w[j].hi-x)/d;
             if (kl<j) {
@@ -137,8 +148,9 @@ Result sweep(const vector<Site>& w, double burn, bool free_ends) {
                 double l=v.lo, r=v.hi;
                 if (v.prev==t && i) {
                     double jump=(s.last+d)/2+pad;
-                    l=max(l,p-jump);
-                    r=min(r,p+jump);
+                    double fjump=(f.last+d)/2+pad;
+                    l=max(l,min(p-jump,f.slope-fjump));
+                    r=min(r,max(p+jump,f.slope+fjump));
                 }
                 if (r<l || r<L || l>U) continue;
                 double B=v.price+cube(gap);
@@ -146,19 +158,25 @@ Result sweep(const vector<Site>& w, double burn, bool free_ends) {
                     double c=B+d*m*m;
                     auto& best=dp[2*j+k];
                     if (c<best.cost) best={c,m,gap,2*i+a};
+                    if (both && i) {
+                        auto& alt=free_dp[2*j+k];
+                        if (c+offset<alt.cost) alt={c+offset,m,gap,2*i+a};
+                    }
                 };
                 if (l<=L) record(0,L);
                 if (r>=U) record(1,U);
                 l=max(l,L);
                 r=min(r,U);
-                if (l<r && !dominated(dp[2*j],L,d,B,l,r)
-                        && !dominated(dp[2*j+1],U,d,B,l,r))
+                auto beaten=[&](const vector<State>& states, double cost) {
+                    return dominated(states[2*j],L,d,cost,l,r)
+                        || dominated(states[2*j+1],U,d,cost,l,r);
+                };
+                if (l<r && (!beaten(dp,B) || (both && i && !beaten(free_dp,B+offset))))
                     next.push_back({l,r,w[j].t,B});
             }
             work.swap(next);
         }
     }
-    if (free_ends) return {answer,0,0,0};
     double tv=0, central=0, longest=0;
     for (int j=2*(n-1); j>0; j=dp[j].prev) {
         int i=dp[j].prev;
@@ -171,6 +189,13 @@ Result sweep(const vector<Site>& w, double burn, bool free_ends) {
             central+=abs(dp[j].slope-dp[i].slope);
     }
     return {dp[2*(n-1)].cost,tv,central,longest};
+}
+
+Result sweep(const vector<Site>& w, double burn, bool free_ends) {
+    double answer;
+    if (!free_ends) return joint<false>(w,burn,answer);
+    joint<true>(w,burn,answer);
+    return {answer,0,0,0};
 }
 
 struct Path {
@@ -233,7 +258,8 @@ int check() {
         compare(a.cost,b.cost);
         compare(a.tv,b.tv);
         compare(a.central,b.central);
-        double c=sweep(w,0,true).cost;
+        double c;
+        compare(b.cost,joint<true>(w,.5,c).cost);
         if (c<0 || c>b.cost+1e-8) throw runtime_error("free cost");
         double T=w.back().t;
         reverse(w.begin(),w.end());
@@ -252,8 +278,8 @@ void trial_row(int seed, int T, int R, int low, bool both, bool nested) {
         double initial=sweep(path.sites(10,r),0,false).cost;
         for (int t=nested ? T/2 : T; t<=T; t*=2) {
             auto w=path.sites(t,r);
-            auto p=sweep(w,5,false);
-            double f=both ? sweep(w,0,true).cost : 0;
+            double f=0;
+            auto p=both ? joint<true>(w,5,f) : sweep(w,5,false);
             double change=(p.cost-initial)/(t-10);
             double anchor=(point(path.grid,t)-base)/(t-10);
             if (!(f>=0 && f<=p.cost+1e-9 && isfinite(p.cost)))

@@ -3059,6 +3059,70 @@ The numerical check against the original optimizer used 36 paths at
 the earlier resolution and eight at the new resolution, with offset
 721000. The costs agreed to the 12 significant digits saved for each.
 
+### Paired confidence limits without extrapolation
+
+**Paper.** No independent referee has checked this argument. No human
+has read this. Suppose paths are independent standard Brownian motions,
+the ranges are exact and the optimizations and arithmetic exact. Use
+one horizon $T$, with separate free and pinned costs per unit time
+$R_r$ at resolution $r$ and $U$ in the continuum. By section 1,
+$E U_{\\rm free}\\le C\\le E U_{\\rm pinned}$.
+
+On the same path $|\\sqrt{R_r}-\\sqrt{R_{r/2}}|\\le 1/r$. Move each pair
+of neighboring midpoints to its common center, a distance $1/(2r)$,
+and use section 4. Their ranges intersect at the value of the path at
+the shared boundary, so their union is exactly the coarser range.
+For $g(x)=\\min(x,H^2)$ this gives $|g(R_r)-g(R_{r/2})|\\le 2H/r$.
+
+Use independent batches at successive doublings. Each observation
+$X_{ij}$ at level $i$ is $g(R_r)-g(R_{r/2})$ on one path, except at
+the base where it is $g(R_{r_0})$. Thus $\\sum_i E X_{i1}=E g(R_{r_*})$
+at the final resolution $r_*$. Take $s=1$ for free, $s=-1$ for pinned.
+Fix $a_i,\\lambda>0$ in advance (the centers $a_i$ may also be zero).
+With $n_i$ paths at each level require every factor below to be positive
+throughout its support. By independence and $1+x\\le e^x$,
+$$
+ P_s=\\prod_{i,j}\\left(1+\\frac{s\\lambda(X_{ij}-a_i)}{n_i}\\right),
+ \\qquad
+ E P_s\\le\\exp\\left(s\\lambda\\left[E g(R_{r_*})-\\sum_i a_i\\right]\\right).
+$$
+Markov's inequality gives a lower limit $L$ for free and an upper
+limit $A$ for pinned, each of the form
+$\\sum_i a_i+s(\\log P_s+\\log\\alpha)/\\lambda$ with error probability
+at most $\\alpha$. A union bound covers both tails, even using the same
+paths for both boundary conditions.
+
+The clipped root is a contraction of the root. Section 4 and the
+triangle inequality in $L^2$ therefore give a lower limit
+$(\\sqrt{L_+}-1/r_*)_+^2$ for $C$, and an upper limit
+$b=\\sqrt{A_+}+1/r_*$ for $\\sqrt{E g(U_{\\rm pinned})}$. To remove
+the upper clip write $Z=\\sqrt{U_{\\rm pinned}}$, $\\mu=EZ$ and fix
+$0<m<H$. Put
+$$
+ q=\\frac{\\exp[-T(H-m)^2/2]}{T(H-m)}.
+$$
+If $b<m-q$, then $\\mu<m$ on the coverage event. Indeed, if $\\mu\\ge m$,
+$E\\min(Z,H)\\ge E\\min(Z-\\mu+m,H)\\ge m-q$ by integrating the
+Gaussian upper tail in section 5 from $H-m$ to infinity. This
+contradicts $E\\min(Z,H)\\le b$. Integrating once more gives
+$$
+ E(Z^2-H^2)_+\\le 2\\int_H^\\infty z e^{-T(z-m)^2/2}\\,dz
+ \\le 2Hq.
+$$
+Thus use $b^2+2Hq$ as the upper limit for $C$ when the check passes,
+and $+\\infty$ otherwise.
+
+**Simulation.** The [fixed design](../sim/constc/bracket.py) uses
+$T=1024$, $H=0.625$, $m=0.49$, $\\lambda=6450$ and $\\alpha=0.025$.
+Use 4096 independent paths at $r=16$ with centers 0.217 (free) and
+0.219 (pinned), then $8192/r$ independent pairs at each doubling
+through $r=1024$, with centers zero. The largest possible adverse
+change times $\\lambda$ is strictly below the sample count at each
+level. Use the [continuous-height optimizer](constant-c.md#finer-grids-and-longer-windows)
+with both boundary prices in one sweep, keeping any slope interval
+needed by either. The floating-point sampler and solver are numerical
+approximations to the ideal experiment.
+
 ## 7. A multilevel estimate
 
 Write $C=\varphi(2)-\sum_{k\ge1}(\varphi(2^k)-\varphi(2^{k+1}))$, where $\varphi(r)$ is the least cost per unit length with knots in $\frac1r\mathbb Z$. Each difference is estimated on common paths, so its variance is small, and coarse meshes are cheap. The boundary term at the start is removed by a difference of two costs on the same path.

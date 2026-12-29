@@ -73,6 +73,11 @@ def checked(data, args):
         raise ValueError('paired paths disagree at the control grid')
     if not ((x[...,8]>0) & (x[...,9]>=0) & (x[...,9]<=x[...,8]+1e-10)).all():
         raise ValueError('invalid boundary costs')
+    if fine == 2*coarse and np.any(
+            np.abs(np.diff(np.sqrt(x[...,8:10]),axis=2)) > 1/fine + 1e-10):
+        raise ValueError('change exceeds the midpoint displacement bound')
+    if both and np.any(x[...,9] <= 0):
+        raise ValueError('missing free cost')
     if not both and np.any(x[...,9] != 0):
         raise ValueError('unexpected free cost')
     for col, trim in [(6,10),(7,20)]:
@@ -85,10 +90,34 @@ def checked(data, args):
     return x
 
 
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('executable', type=Path)
-    parser.add_argument('folder', type=Path)
+def load(path, design=RUNS):
+    """Recheck the entire packed file, including ordering and trailing rows."""
+    header, *rows = gzip.decompress(path.read_bytes()).splitlines()
+    blocks = []
+    pos = 0
+    for args in design:
+        n, _, _, fine, coarse, _, nested = args
+        end = pos+n*(1+nested)*(1+(fine!=coarse))
+        blocks.append(checked(b'\n'.join([header, *rows[pos:end]]), args))
+        pos = end
+    if pos != len(rows):
+        raise ValueError('unexpected rows')
+    return blocks
+
+
+def dataset(name, design, doc):
+    parser = argparse.ArgumentParser(description=doc)
+    parser.add_argument('executable', nargs='?', type=Path)
+    parser.add_argument('folder', nargs='?', type=Path)
     args = parser.parse_args()
-    output = reproduce(args.executable.resolve(),args.folder)
-    (args.folder / 'precision.csv.gz').write_bytes(output)
+    if (args.executable is None) != (args.folder is None):
+        parser.error('supply both executable and output folder, or neither')
+    path = HERE / name
+    if args.executable is not None:
+        path = args.folder / name
+        path.write_bytes(reproduce(args.executable.resolve(), args.folder, design))
+    return load(path, design)
+
+
+if __name__ == '__main__':
+    dataset('precision.csv.gz', RUNS, __doc__)
