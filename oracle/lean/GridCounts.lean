@@ -36,6 +36,7 @@ public import GridCounts.LLNBad
 public import GridCounts.LLNBadGaussian
 public import GridCounts.LLNReflected
 public import GridCounts.RatioOne
+public import GridCounts.PriceRatio
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -139,6 +140,12 @@ the reflected pilot on the smaller polynomial grid range. RatioWindows
 compares every tied fit to one Gaussian reference sum. RatioClose uses
 Corollary 3 to pass to occupied counts, and RatioNormalize uses the
 oracle lower bound from GridH1. See GridRatioCheck.lean.
+
+PriceRatio proves Theorem 2 for the reflected pilot conditional on
+NoJump. PricePsi identifies the stationary knot event. PriceUnit
+and PriceMean compare the constrained Gaussian mean with the stationary
+count in (3.2). PriceWindows treats signed prices and PriceSpreadLimit
+uses NoJump to close the comparison. See GridPriceCheck.lean.
 
 Plan.
 
