@@ -5,15 +5,15 @@
 Start at [oracle loss](../../entries/oracle-loss.md). Uppercase $C$ is the
 limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/constant-c.md).
 
-* **Computer-assisted.** [Sections 3b–3k](../../notes/brownian-constant.md#3b-the-cost-between-successive-contacts)
-  give $0.172709<C<0.24499$. The [lower bound](../../notes/brownian-constant.md#3k-comparing-two-times)
+* **Computer-assisted.** [Sections 3b–3m](../../notes/brownian-constant.md#3b-the-cost-between-successive-contacts)
+  give $0.172709<C<0.23949$. The [lower bound](../../notes/brownian-constant.md#3k-comparing-two-times)
   compares heights at two times, even across knots. It uses the [bin test](../../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin)
   and a [second derivative estimate](../../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts)
   for the chord height. The upper construction uses contacts with an
-  exponential smoother, a quartic split, then one more knot on each side.
+  exponential smoother and four levels of parabolic splits.
 * **Computer-assisted.** The [averaged test](../../notes/constant-c.md#averaging-the-bounded-test)
   and [Proposition 12](../../notes/constant-c.md#an-explicit-gap-below-the-upper-bound)
-  give $0.033050<c<1.16487$. The lower bound uses the second derivative
+  give $0.034076<c<1.16477$. The lower bound uses the second derivative
   estimate from section 3i. The upper bound uses ground state uniqueness
   and compares the ground state to a curve minimizing derivative energy
   plus twice the absolute tracking error.
@@ -35,14 +35,14 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
   separations in (24), bound the total weight spent at each time by
   $|p'|$ and charge the square of the sum of the interval integrals.
   Adding the individual gains would count the same error repeatedly.
-* **Upper bound to improve.** The [hull calculation](../../notes/brownian-constant.md#3l-integrating-the-supporting-slopes)
-  gives a statistical upper endpoint of $0.238037$. A deterministic
-  $C<0.24$ remains open. It suffices to prove that the expected
-  saving in (26) is at least $0.083593$.
+* **Upper bound to check.** Review the [recursive calculation](../../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts),
+  especially the ordered curvature cells and the change of measure in
+  the noise estimate. The [supporting-slope calculation](../../notes/brownian-constant.md#3l-integrating-the-supporting-slopes)
+  gives a separate statistical endpoint of $0.238037$. Both await review.
 
 ## Verify the bounds
 
-With Node.js on `PATH` and [uv](https://docs.astral.sh/uv/) installed, run
+With Node.js, a C++17 compiler with OpenMP (`g++` by default) and [uv](https://docs.astral.sh/uv/) installed, run
 this from the repository root.
 
 ```sh
@@ -54,7 +54,7 @@ uv installs `python-flint==0.9.0` in an isolated environment. Use
 or a read-only cache. With the pinned package already installed, run
 `python3 oracle/sim/constc/verify.py` directly. Keep assertions enabled.
 
-Allow about ten minutes for the [verifier](verify.py) on one CPU core
+Allow about fifteen minutes for the [verifier](verify.py) on four CPU cores
 (tested with Python 3.12 and Node.js 24). Each run uses a fresh Python
 bytecode cache and needs no simulation files. It prints each stage and
 stops with a nonzero exit status at the first failure. Check for
@@ -66,6 +66,11 @@ stops with a nonzero exit status at the first failure. Check for
   [first split](split.py). [The second split](children.js) returns integer
   credits. Python checks the common scale $h=13/8$, the rounding of the
   constants involving $\pi$ and the combined cost using exact fractions.
+* [The chain calculation](chain.py) uses the same excursion cost bounds at
+  $h=7/4$. It computes moment tables with Arb and [integrates](chain.cpp)
+  four levels of splits. Set `CXX` to choose the compiler or `OMP_NUM_THREADS`
+  to change the default of four workers. Run this stage by itself with
+  `uv run oracle/sim/constc/chain.py`.
 * [The tracking calculation](tracking.js) checks the gain from a finite
   set of piecewise linear tests. Python rounds the Gaussian rewards
   down with Arb and combines the integer result with the upper bound on $C$.

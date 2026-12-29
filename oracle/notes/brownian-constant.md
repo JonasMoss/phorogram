@@ -12,7 +12,7 @@ Write A(T) for the expectation of the infimum for standard Brownian motion
 and D(T) for the free version omitting the first and last Q charges (once
 if there is only one piece). The constant C in the histogram theorem satisfies
 
-    0.172709 < C < 0.24499 .
+    0.172709 < C < 0.23949 .
 
 Both endpoints are **Computer-assisted**. Section 3k compares the
 polygon at two times using the squared error left over from the
@@ -21,13 +21,14 @@ of a normal shift by following how the endpoints of the maximizing chord
 move with the curvature. It uses the contact law of section 3c, the slope
 tests of sections 3f and 3g and the shift argument of section 3h.
 Section 3b evaluates the chords
-between contacts with an exponential smoother. Section 3d inserts one
-extra knot when it saves cost. Section 3e allows one more knot on each
-side of that split. Section 3a gives analytic bounds (**Paper**).
+between contacts with an exponential smoother. [Section 3m](#3m-following-one-chain-of-hull-contacts)
+integrates the savings from four levels of recursive parabolic splits.
+Sections 3d and 3e give the quartic rule and the minimum law used in
+the recursion. Section 3a gives analytic bounds (**Paper**).
 AI agents [reviewed sections 3a through 3h](../reviews/histogram-constants.md)
 and accepted them. Sections 3i through 3k have a
 [self-audit](../reviews/histogram-constants.md#self-audit-of-the-lower-bounds)
-and await independent review.
+and await independent review. Sections 3l and 3m also await review.
 No human has read this.
 
 **Paper.** Sections 1, 2 and 4 give the scaling and boundary arguments,
@@ -1874,7 +1875,7 @@ the cap on all 761 final intervals.
 
 **Simulation.** At one-sided error probability $10^{-12}$ under the
 independent uniform seed model, the [test below](#a-statistical-test-with-integer-credits)
-gives $C<0.238037$. The deterministic upper endpoint remains $0.24499$.
+gives $C<0.238037$. For the deterministic bound see [section 3m](#3m-following-one-chain-of-hull-contacts).
 
 **Paper.** The inequality below is deterministic. It reduces the upper
 bound to one finite expectation. The numerical test of that expectation
@@ -2155,16 +2156,21 @@ a direct double sum and the bin costs on the first four batches.
 Their direct estimates exceeded the interval credits by between
 $1.2\cdot10^{-6}$ and $2.6\cdot10^{-6}$. This is a diagnostic only.
 
-**What remains.** For a deterministic $C<0.24$, it suffices to bound
-the integral in (26) below by $0.083593$. One possible reduction is to
-use the contact selected at a single slope in (25), with $r_*$ in
-place of $r$. The conditional variance charge in (26) is independent
-of the slope and can be subtracted once outside the positive part.
-One must retain the dependence of the minimizing site on the whole
-conditional mean curve and on the exponential weight. The product
-test does not supply a deterministic estimate of that integral.
+A direct enclosure of (26) remains open. Section 3m gives a different
+integral by following the contacts as the curvature changes.
 
 ## 3m. Following one chain of hull contacts
+
+**Computer-assisted.** $C<0.23949$. With $h=7/4$ the four depth
+contributions in the [calculation below](#mesh-and-rounding) sum to
+more than $0.076527$. Section 3b therefore gives
+$$
+ C<(7/4)^2(0.062293)+(4/7)(0.219174)-0.076527
+   =26822611/112000000<0.23949 .
+$$
+The comparison in section 3d and the gap law of section 3b are needed.
+No random inputs enter this bound. No independent referee has checked
+the calculation. No human has read this.
 
 **Paper.** The saving from a finite tree of candidate splits admits a
 deterministic lower bound. At depth $j$ it needs only $2j+1$ integration
@@ -2265,8 +2271,214 @@ $$
  \exp\left(-\mathbb E_* W+
  \sum_k[\log N_{x_k}+x_k^2 T_{x_k}/2]\right).
 $$
-Only one- and two-point moments enter. At $h=7/4$ it suffices to bound
-the sum of the integrals below by $0.076015$ to obtain $C<0.24$.
+Only one- and two-point moments enter.
+
+### Integrating a cell
+
+We explain the [cell bounds](../sim/constc/chain.cpp). Include $ab$ from
+(28) in the product of length powers in (27). On a rectangle give each
+length $D$ density proportional to $D^{1/2}$ for the two final children
+and $D^{-1/2}$ for all other pieces. Partition the ordered curvatures into
+bins. If $r$ successive curvatures share a bin of width $\delta$, use
+$r$ ordered independent uniforms there and multiply the cell volume by
+$\delta^r/r!$. Different bins and lengths are independent. Write $\mathcal E$
+for this base average, $A=\mathbb E_*W$ and
+$$
+ R=\frac{e^{t-A}}{\sqrt{1+t/4}}\,d_j\prod_{i=2}^j d_i .
+$$
+The frequencies for $\mathbb E_*$ are fixed on each cell, in unit
+coordinates. We need a lower bound on $\mathcal E R$ and an upper
+bound on the mean of $B_j$ under the normalized density $R$.
+Keep only cells on which all ancestor tests hold everywhere.
+
+**Mass.** Take the exponential of $\mathcal E\log R$. Use
+$\log(1+\mathcal E t/4)$ for the subtracted log, and for each $d_i$
+use $\exp(\mathcal E\log d_i)\ge\sum_{D\subset I_i}\exp(\mathcal E\log D)$
+by convexity of log-sum-exp. To bound $\mathcal E A$ above, expand in
+lengths and **cumulative** curvatures. All coefficients are nonnegative
+after removing the denominator $4+t$ in the kernel term. Indeed on each
+piece, at a fixed fractional position, $P$ has coefficients
+$Q_{I_i}-Q_{I_{i+1}}$ in $z_i$, with the last subtracted parabola zero.
+These differences have nonnegative length coefficients by nesting.
+The same holds for $d_i^3-d_{i+1}^3$ in the energy. The unit excursion
+is multiplied by $\sqrt D$. The numerator of the kernel uses sums of
+lengths with nonnegative coefficients in each ordering.
+
+Replace each $z_i$ by its root mean square by Cauchy–Schwarz, since
+curvature degree is at most two. For rank $k$ in a group of size $r$
+the first two moments of its fraction across the bin are $k/(r+1)$
+and $k(k+1)/((r+1)(r+2))$ by the beta integral.
+Replace each length by the power mean $(\mathcal E D^p)^{1/p}$
+using $p=3$ for the energy and linear tilt, $2$ for $\int F^2$,
+$5$ for the other terms of $\int E^2$, and $8$ for the kernel
+numerator. These powers bound the individual length exponents, so the
+power mean inequality and independence suffice. The increasing numerator
+has nonpositive covariance with $1/(4+t)$ by product association.
+Bound the latter's mean by
+$$
+ \frac1{4+\mathcal E t}+
+ \frac{\operatorname{Var}(t)}{4(4+\mathcal E t)^2}
+$$
+by expanding once with exact quadratic remainder.
+
+**Noise.** On an interval split into lengths $a,b$ the deterministic
+part $z_i+\int T P$ has coefficient
+$$
+ 1+(a^2+3ab+b^2)/12+
+ [AB+A(a+2b)/3+B(2a+b)/3]/2
+$$
+in the increment $z_k-z_{k-1}$, $k\le i$. Here $A,B$ are the lengths
+outside that interval on the left and right within $I_k$. This follows
+by averaging the parabola under the triangular density. These coefficients
+decrease with $k$, so in cumulative coordinates they give nonnegative
+polynomials too.
+
+For the random part decrease the unit frequencies to multiples of $1/64$
+below $\sqrt2$ times the minimum lengths. This increases the second
+moment of the sum by association. With $m_a$ an upper bound for the
+unit excursion mean area and $r_a$ an upper bound for its second moment
+against weight $2s$ (and likewise on the other side), add to the
+deterministic part the mean
+$$
+ \frac{a^{3/2}m_a+b^{3/2}m_b}{a+b}
+$$
+and after squaring add the variance
+$$
+ \frac{a^3(r_a-m_a^2)+b^3(r_b-m_b^2)}{(a+b)^2}.
+$$
+This substitution is valid by expanding before increasing the moments,
+using reflection and independence. Maximize each fraction separately
+at the four corners, omitting $(0,0)$ where the limit is zero.
+In either variable the derivative has the sign of an increasing
+function, by the quotient rule. For the ancestor tests take all lengths
+and curvatures at their upper endpoints.
+
+For the current test use the following comparison to average the
+deterministic part under $R$. Increasing any curvature decreases $R$.
+For one length $D$ let $l,r$ be the sums of upper lengths strictly to its
+left and right, $d$ its own upper endpoint and $y=(l+d+r)^2/4$.
+Throughout a cell with $z_j\le2$,
+$$
+ D\,\partial_D\log R\le j+d\left(1+
+ \frac{lr}4(y+0.63\sqrt l)(y+0.63\sqrt r)\right).
+$$
+Indeed the length factors cost at most $j$ and $e^t$ costs $D$.
+In $A$ the only terms that could decrease are kernel interactions
+between opposite sides of this piece. Same-side kernels increase,
+and interactions involving the piece itself contain $D/(4+t)$ times
+a nondecreasing factor. For opposite sides differentiation of the
+denominator costs at most $D/4$ times the product of the two mean
+areas, since $M/(4+t)\le1/4$. The pieces are independent under the
+trial law. Use $P\le 2Q_{I_1}\le y$ and the ordinary excursion mean
+area $\sqrt{\pi/8}<0.63$.
+
+Choose $p_D$ from $4,8,16,32$ above this bound. Tilting each independent
+length by $D^{p_D}$ gives a law dominating the normalized $R$ law for
+increasing functions. The likelihood ratio $R/\prod D^{p_D}$ is
+decreasing, and the tilted law is associated since sorting within
+each group is coordinatewise increasing. One may first truncate the
+ratio and then take limits. If no listed power suffices use the upper
+endpoint in the test and integrate that length out of $R$ before the
+comparison. Thus for the squared charge we may again use root mean
+square curvatures and fourth power means of the tilted lengths. Apply
+the positive part after averaging.
+
+### Evaluating the moments
+
+On a piece of length $D$ put $p(s)=s(1-s)$ and
+$P=H(1-s)+K s+B p(s)$ in unit coordinates, $B=ZD^2/2$.
+Use the [Arb tables](../sim/constc/chain.py) from (4a) on the
+quadratic mesh of section 3d with $m=80$. Write $m_i$ for upper means
+against $p^i$, $i=0,1,2$, obtained by weighted Jensen for $\sigma$.
+Put $P_0=(H+K)/2$, $I=P_0+B/6$, $L=(H+2K)/6+B/12$,
+$R_0=(K+2H)/6+B/12$, $v=\sqrt D\,m_0$. For the kernel numerator
+within this piece use
+$$
+ F_0=\frac{16(H^2+K^2)+28HK}{720}+\frac{P_0B}{30}+
+ \frac{17B^2}{5040}+\sqrt D(P_0m_1+B(m_1+m_2)/6).
+$$
+This bounds the terms of $\langle E,G E\rangle$ involving $P$
+in unit coordinates, by $G1=p/2$ and $Gp=p(1+p)/12$.
+The remaining term is bounded by $D D_x$ from (4a).
+For the two factors $\min(s,u)$ and $1-\max(s,u)$ use
+$G(s,u)+su$ and $G(s,u)+(1-s)(1-u)$. Thus upper bounds for the four
+unit pair integrals against $1,\min,1-\max,G$ are respectively
+$$
+ I^2+2Iv+D A_x,\quad
+ L^2+Lv+F_0+D B_x/2,\quad
+ R_0^2+R_0v+F_0+D B_x/2,\quad F_0+D D_x .
+$$
+Between pieces use independence and the two linear factors of $M$.
+
+### Mesh and rounding
+
+Run `uv run oracle/sim/constc/chain.py` with a C++17 compiler and OpenMP.
+Choose $h=7/4$ and sum the first four depths. Reflection allows us to
+fix the first direction when $j>1$ and double the answer. Keep the
+following meshes. The two terminal lengths use endpoints $4i/n$,
+the others $(3i/(2m))^2$, each rounded down to a multiple of $2^{-20}$.
+Use $q$ equal curvature bins on $[0,2]$. We may discard cells arbitrarily
+since every credit is nonnegative. In particular we skip cells with
+lower total length at least $4.5$ and skip some unprofitable or very
+small terms.
+
+| Depth | $n$ | $m$ | $q$ | Saving below the computed lower sum |
+|---:|---:|---:|---:|---:|
+| 1 | 1024 | — | 256 | 0.055391 |
+| 2 | 192 | 56 | 48 | 0.016535 |
+| 3 | 64 | 22 | 20 | 0.003933 |
+| 4 | 32 | 12 | 12 | 0.000668 |
+
+The [driver](../sim/constc/chain.py) uses Arb at 120 bits. Integrate
+powers and log powers against the base length densities exactly up to
+ball rounding. Pass lower mass, lower geometric mean, both arithmetic
+mean endpoints, upper variance and upper power means. Pass upper
+moments and upper entropy cost $-\log N_x-x^2T_x/2$ at $x=i/64$,
+$0\le i\le1024$. For the noise variance use the rounded-up $m_a$ in
+both terms as above. All transmitted numbers are integers below $2^{53}$
+in units of $2^{-46}$. Frequency choices for Jensen need no accuracy.
+The comparison frequencies are checked by squaring with dyadic lengths.
+
+The [integrator](../sim/constc/chain.cpp) uses binary64 round to nearest,
+including square root, without reassociation. Here are error details.
+Use $g=2^{-22}$.
+
+* The lengths and their endpoint sums are exact. In generating ordered
+  curvatures, each square root of a second moment or upper bin endpoint
+  has absolute error below $2^{-46}$ by fewer than 30 positive operations
+  on values with final result at most two. Add $2^{-42}$ after taking
+  each difference, so all increments used are upper bounds. The
+  deterministic quantities increase with the increments.
+* With a fixed choice of indices, the expressions for the costs, the
+  slope bound, the squared noise and the positive volume factors use
+  positive sums, products, quotients, maxima and square roots. Each has
+  relative error below $2^{-32}$. For detail, count one unit for rounding,
+  take the larger input count for addition or maximum, add the counts
+  for products or quotients, and retain the input count for square roots.
+  This bounds the absolute log error in units $2^{-52}$. Sums of up
+  to five lengths cost at most five units. Each piece height or curvature
+  costs below 32 units, including the four increments. Each local term
+  for the kernel costs below 512 units (at most two height factors),
+  including the prefix sum. The kernel sum, inverse factor, energy,
+  trace and linear terms together cost below 4096 units by the same
+  rules. The volume and test calculations also fit this budget.
+  Nonzero factors are far from underflow. For instance the length and
+  moment inputs are at least $2^{-46}$ when positive, nonzero curvature
+  increments exceed $2^{-44}$, and at most five length masses, four
+  length sums and four bin widths occur in a volume. All quantities
+  before exponentiation are bounded using $D\le4$, $t\le20$ and
+  $z_j\le2$ up to the increment allowances.
+* Compare the slope plus $g$ with the next tilt power, inflate squared
+  noise by $1+g$ and subtract another $g$ from any retained profit.
+  For computed cost $c\le48$ and lower mean duration $s$ use
+  $(1+(s-c-g)/2^{26})^{2^{26}}$. The shift covers the input errors
+  ($68\cdot 2^{-32}$), subtractions, rounding of the base and repeated
+  squaring (combined log error below $2^{27}2^{-52}$ for the last two).
+  Apply $1+x\le e^x$. The sum uses at most 100,000 heights per cell
+  and fewer than 12,000 further additions along any summand's path.
+  Multiply by $1-g$ before truncation to units of $2^{-38}$.
+  Finally apply reflection and the factors $1/(4\pi h(2\sqrt{2\pi})^j)$
+  in Arb.
 
 ## 4. How to approximate the continuum without a guessed error exponent
 

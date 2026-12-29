@@ -15,12 +15,13 @@ NOISE = "0.219174"
 SAVING = "0.049602"
 SCALE = F(13, 8)
 LOWER = "0.172709"
-UPPER = "0.24499"
+SPLIT_UPPER = "0.24499"
+UPPER = "0.23949"
 GAMMA = "0.58259"
 # The fitted-risk premise is separate. check-dilation.py checks it against
 # the zero-price row of the homogeneous gap calculation.
 FITTED_LOWER = "0.587"
-FITTED_RATIO = "2.39"
+FITTED_RATIO = "2.45"
 
 
 class Grid(NamedTuple):
@@ -33,10 +34,10 @@ class Grid(NamedTuple):
 
 
 GRID = Grid("0.1943746902", "0.15374695", "0.00684450", "1.596611",
-            "0.027079", "0.031551")
+            "0.0278895", "0.032496")
 
-AVERAGED = GRID._replace(error="0.00731566", norm="1.484333", beta="0.0283649",
-                         correction="0.033050")
+AVERAGED = GRID._replace(error="0.00731566", norm="1.484333", beta="0.0292454",
+                         correction="0.034076")
 
 R=10**20
 def up(x): return F(isqrt(x.numerator*R*R//x.denominator)+1,R)      # sqrt, rounded up
@@ -117,8 +118,8 @@ def refined_upper(cubic, noise, saving, *, eighths, credits, units,
     extra = F("0.00477691")
     assert F(credits, units) > extra, "insufficient second split saving"
     cost = F(cubic)*SCALE**2 + F(noise)/SCALE - F(saving) - extra
-    assert 0 < cost < F(UPPER), "combined split cost exceeds the claimed upper bound"
-    return UPPER
+    assert 0 < cost < F(SPLIT_UPPER), "combined split cost exceeds the claimed upper bound"
+    return SPLIT_UPPER
 
 
 def tracking_upper(upper, gain, units):
@@ -132,11 +133,11 @@ def tracking_upper(upper, gain, units):
     tail = F("0.000121")
     assert 1066*expup(F(16)) + up(long_second) < tail
     gap = down(tracking/3)-up(F(upper))
-    deficit = F("0.000286")
+    deficit = F("0.000371")
     assert gap > 0 and gap**2 > 6*deficit+tail, "insufficient kink deficit"
     assert 2*gamma_hi < F("1.1652")
-    assert F("1.1652")*(1-deficit) < F("1.16487")
-    print(f"Two-step gain {gain}/{units}, D > 0.8678, beta < 0.999714, c < 1.16487")
+    assert F("1.1652")*(1-deficit) < F("1.16477")
+    print(f"Two-step gain {gain}/{units}, D > 0.8678, beta < 0.999629, c < 1.16477")
 
 
 def consequences(chord_k, lower, upper, grid):
@@ -155,11 +156,11 @@ def consequences(chord_k, lower, upper, grid):
     numerator = k-(cost+hi/3)/2-up(2*hi*error/3)
     assert numerator/norm > beta_lo, "rounded grid bounds do not establish beta"
     assert 2*gamma_lo*beta_lo > correction, "gamma and beta do not establish c"
-    assert 16*F("6.18")**2*hi**3 < 9 < 16*F("10.45")**2*lo**3, "sample-size factor"
+    assert 16*F("6.39")**2*hi**3 < 9 < 16*F("10.45")**2*lo**3, "sample-size factor"
     assert F(FITTED_RATIO)*hi < F(FITTED_LOWER)
     print("Proposition 9 with the two-time comparison: c >", float(factor*down(lo**3)))
     print(f"{lower} < C < {upper}, c > {grid.correction}")
-    print("Sample-size factor between 6.18 and 10.45")
+    print("Sample-size factor between 6.39 and 10.45")
     print(f"Given the separate result K_* > {FITTED_LOWER}, "
           f"the fitted risk ratio exceeds {FITTED_RATIO}")
 
