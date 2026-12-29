@@ -13,10 +13,10 @@ variable {n : ℕ} {l r v : ℝ}
 
 def tilt (v k y : ℝ) := k*log v + (1-v)*y
 
-private def hit (n : ℕ) (l r v s : ℝ) := {X : Sample n |
+def hit (n : ℕ) (l r v s : ℝ) := {X : Sample n |
   s ≤ tilt v (binCount X l r) (n*linearLaw.real (Ioc l r))}
 
-private theorem hit_prob (n : ℕ) (l r s : ℝ) (hv : 0 < v) :
+theorem hit_prob (n : ℕ) (l r s : ℝ) (hv : 0 < v) :
     (iid n).real (hit n l r v s) ≤ exp (-s) := by
   let p := linearLaw.real (Ioc l r)
   let f := fun x : ℝ => (Ioc l r).indicator (fun _ => v-1) x + 1

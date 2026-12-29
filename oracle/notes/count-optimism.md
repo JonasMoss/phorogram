@@ -3223,8 +3223,23 @@ minimax claim over all of $\ell^2$.
   [<code>Broad.long_event</code>](../lean/HistogramAIC/LikelihoodBroadComparison.lean)
   checks the height condition and compares the moving derivative with
   the centered gap (**Lean** with explicit error for all long bins).
-  Next show that <code>longCost</code> tends to zero. Initial
-  exception bounds and the change of law remain open.
+  [<code>Broad.long_uniform</code>](../lean/HistogramAIC/LikelihoodBroadLimit.lean)
+  gives vanishing error (**Lean** with rate $O((\log n)^{-40})$).
+  [<code>Broad.tiny_uniform</code>](../lean/HistogramAIC/LikelihoodBroadTiny.lean)
+  gives a vanishing broad derivative for $y\le n^p$ (**Lean** for
+  fixed $0<p<1/3$).
+  [<code>Broad.speed_event</code>](../lean/HistogramAIC/LikelihoodBroadBound.lean)
+  supplies the logarithmic bound and <code>Speed</code> on every block
+  (**Lean** under the path count cap).
+  [<code>Short.scheduled</code>](../lean/HistogramAIC/LikelihoodCellSchedule.lean)
+  checks the short motion's cell counts, speed and price margin
+  (**Lean** on the decoded iid blocks).
+  [<code>Rate.Insert.pairs_bound</code>](../lean/HistogramAIC/LikelihoodInsertion.lean)
+  bounds the expected number of high pairs starting in any fixed
+  measurable region (**Lean**). Next specialise to cell boundaries
+  and bound the width and competitor exceptions to
+  <code>Rule.Initial</code>. Poisson block tests and the change of law
+  remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

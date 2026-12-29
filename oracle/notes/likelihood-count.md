@@ -3671,8 +3671,67 @@ the width floor, count cap $2\lceil 4WH\rceil$ and expected count
 at least $H/(\log n)^8$. Since $f\le2$ this gives physical width
 at least $H/(2(\log n)^8)$, sufficient for
 <code>Broad.long_height</code> by the group size bound.
-The convergence of <code>longCost</code> to zero remains to be proved in Lean.
 Build with <code>lake build HistogramAIC.LikelihoodBroadComparison</code>.
+No human has read this proof.
+
+**Lean.** [<code>Broad.Growth.long_rate</code>](../lean/HistogramAIC/LikelihoodBroadLimit.lean)
+gives $\mathrm{longCost}=O((\log n)^{-40})$ for every fixed $W\ge1$.
+Writing $L=\log n$, the local bound $R_*$ is $O(n^{-2/3}L^{-49})$
+and the relative height bound is $O(n^{-1/3}L^9)$. In the endpoint
+term the factor $n$ cancels both powers of $n$, leaving $L^{-40}$.
+The estimates include rounding in the group size, block count and
+count cap. [<code>Broad.long_uniform</code>](../lean/HistogramAIC/LikelihoodBroadLimit.lean)
+therefore gives error at most any fixed $\varepsilon>0$ for all
+sufficiently large $n$, simultaneously on the long bins and times
+above, with the same $2/n^4$ failure bound. This handles the long-bin
+part of the broad derivative comparison.
+Build with <code>lake build HistogramAIC.LikelihoodBroadLimit</code>.
+No human has read this proof.
+
+**Lean.** [<code>Broad.tiny_uniform</code>](../lean/HistogramAIC/LikelihoodBroadTiny.lean)
+gives a vanishing broad reward derivative on every eligible bin
+of expected count $y\le n^p$ for fixed $0<p<1/3$, uniformly over
+blocks and signed times, with failure probability at most $2/n^4$
+eventually. There is no extra count cap in this result.
+[<code>Broad.polylog_uniform</code>](../lean/HistogramAIC/LikelihoodBroadTiny.lean)
+gives the paper's case $y\le (\log n)^P$ for any fixed real $P$
+on the same scan and activation event as the long-bin comparison.
+
+For $y\le M$ the initial width is at most $2M/n$, so the scan bounds
+the count by $6M+6J$ and the moving width is at most $4M/n$.
+[<code>Broad.Initial.tiny</code>](../lean/HistogramAIC/LikelihoodBroadTiny.lean)
+bounds the absolute derivative by
+$$
+ (6M+6J)Q+4M(2Q+2B)+(6M+6J)4B.
+$$
+Here $Q=O(n^{-1/3}(\log n)^{51})$ controls the relative width speed
+and $2B$ controls the velocity. This bound concerns only the broad
+motion. The short motion still has to recover the gap on selected bins.
+Build with <code>lake build HistogramAIC.LikelihoodBroadTiny</code>.
+No human has read this proof.
+
+**Lean.** [<code>Broad.speed_event</code>](../lean/HistogramAIC/LikelihoodBroadBound.lean)
+proves the logarithmic bound for every occupied admissible bin under
+the path count cap, including the intermediate short bins. For fixed
+$W\ge1$, eventually outside a measurable event of iid probability at
+most $2/n^4$, the absolute broad derivative is at most $C_W\log n$
+per bin throughout the signed time interval in every block.
+Summing gives <code>Speed</code> with unit charge $C_W\log n$ and
+zero fixed charge.
+
+[<code>Broad.Window.slope_le</code>](../lean/HistogramAIC/LikelihoodBroadBound.lean)
+uses the initial coordinates. Put $D=|k-y|$, $V=|v(r)-v(l)|$ and
+$w=r-l$. The difficult product is $DV/w$. The scan gives either
+$D\le19J$ or $D^2\le49Jnw$. The first case uses $V\le2Qw$.
+In the second, combine this speed bound with $V\le2(R_*+D/n)$
+and $(nV-2D)^2\ge0$ to get
+$$
+ DV/w\le 2D^2/(nw)+2nQR_* .
+$$
+[<code>Broad.Growth.broad_rate</code>](../lean/HistogramAIC/LikelihoodBroadBound.lean)
+uses the sharper bounds $Q=O(n^{-1/3}L^{151/3})$ and
+$R_*=O(n^{-2/3}L^{-148/3})$ so $nQR_*=O(L)$.
+Build with <code>lake build HistogramAIC.LikelihoodBroadBound</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.total_lip</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
@@ -3708,10 +3767,61 @@ No human has read this proof.
 **Lean, conditional.** [<code>Rule.path_speed</code>](../lean/HistogramAIC/LikelihoodCellAgreement.lean)
 and [<code>Rule.Initial.path_error</code>](../lean/HistogramAIC/LikelihoodCellAgreement.lean)
 now give the preceding short speed and slope estimates for the
-constructed motion. Speed still requires the count scan for the
+constructed motion. The speed lemma uses the count scan for the
 block, $J\ge0$ and $0<\tau\le1$. The slope estimate requires
 the initial margins, $n\delta\le1$ and
 $4(2P+1)\tau\,\mathrm{radius}(P)\le n\delta$.
+No human has read this proof.
+
+**Lean.** [<code>Short.scheduled</code>](../lean/HistogramAIC/LikelihoodCellSchedule.lean)
+supplies the scan and numerical margins for the short motion on the
+decoded iid blocks. Write $L=\log n$. Take fixed natural exponents
+$D,P,E$ with $E\ge2$, cell target $U=L^E$, rank cap
+$\lfloor L^{D+2}\rfloor$, scaled length cap $L^{D+4}$, cell count
+limit $\lfloor4U\rfloor$, original tolerance $1/(nL^P)$ and score
+threshold $\theta-L^{-P}$. Divide each block of original width $b$
+into $\lfloor nb/U\rfloor$ equal cells. Their scaled lengths lie in
+$[U,1.1U]$ eventually. The scan gives at most $3.3U+6J\le4U$
+observations per cell. For $D\ge1$,
+[<code>Short.Scale.small_pair</code>](../lean/HistogramAIC/LikelihoodCellSchedule.lean)
+also checks the rank and length bounds on legal bins with $y\le L^D$.
+
+Outside one event of iid probability at most $2/n^4$, all blocks
+satisfy <code>Speed</code> for every path count cap, width stability
+and the scheduled price margin, simultaneously for every $\theta$.
+This holds eventually for fixed positive $M,\gamma$. The time step
+is $n^{-3/50}$. The iid bound does not give a failure probability
+under the unconditioned Poisson law.
+
+**Lean, conditional.** [<code>Short.Scale.controlled</code>](../lean/HistogramAIC/LikelihoodCellSchedule.lean)
+also gives vanishing derivative error uniformly in signed time on
+pairs satisfying <code>Rule.Initial</code>. The score, competitor,
+edge and width margins in that condition still need exception bounds.
+Build with <code>lake build HistogramAIC.LikelihoodCellSchedule</code>.
+No human has read this proof.
+
+**Lean.** [<code>Rate.Insert.anchored</code>](../lean/HistogramAIC/LikelihoodInsertion.lean)
+gives a fixed-sample alternative to the inserted-anchor estimate.
+Fix up to $d$ observation labels including both endpoints. Impose a
+measurable restriction $G$ on those coordinates. For $1\le K\le M$,
+the probability of $G$ and a pair with count in $[1,K]$, mass length
+in $[1/2,M]$ and excess at least $s$ is at most
+$P(G)K(2M)^d e^{-s}$. Indeed, complete the fixed coordinates with a
+fresh iid sample. Compared with using that entire fresh sample, at
+most $d$ counts change. At each of the $K$ possible likelihood tilts
+the log likelihood ratio changes by at most $d\log(2M)$.
+
+[<code>Rate.Insert.pairs_bound</code>](../lean/HistogramAIC/LikelihoodInsertion.lean)
+sums over ordered labels. For a deterministic measurable left-end
+region $T$, the expected number of such pairs of length at most
+$2M/n$ is at most $16nP(T)KM^3e^{-s}$ for $n>0$. The same bound
+controls $t$ times the probability of at least $t$ pairs.
+[<code>Rate.Insert.mem_witness</code>](../lean/HistogramAIC/LikelihoodInsertion.lean)
+checks that the length cutoff and lower mass bound are automatic for
+legal bins with mass length at most $M$ on regular samples.
+Taking $T$ to be a union of boundary strips still requires a bound
+on their total mass. No separation of competing scores is claimed.
+Build with <code>lake build HistogramAIC.LikelihoodInsertion</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
