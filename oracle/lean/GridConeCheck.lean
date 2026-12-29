@@ -2,6 +2,8 @@ import GridCounts.ConeGaussianModel
 import GridCounts.ConeWeakTrial
 import GridCounts.ConeHistogramTrial
 import GridCounts.ConeSampleExample
+import GridCounts.WindowComparison
+import GridCounts.WindowTail
 
 open OracleCount.GridCone
 
@@ -341,3 +343,151 @@ open OracleCount.GridCone
 #print axioms latticeNoise_indep
 #print axioms latticeNoise_law
 #print axioms latticeWalk_cost
+
+-- oracle/notes/ratio-one-general.md, §3, Corollary 3 and Lemma 2(i).
+#check optimalCounts
+#check windowCharge
+#check windowConstant
+#check windowDepth
+#check flankMiss
+#check cellMiss
+#check windowCell
+#check windowFee
+#check WindowFit
+#check WindowEnvelope
+#check WindowBounds
+#check cellCounts
+#check cellMax
+#check sampleBoundary
+#check windowRMS
+#check windowError
+#check SampleWindow
+#check SampleWindow.cells
+#check SampleWindow.counts
+#check WindowComparison
+#check LevelChain
+#check chainLevel
+#check chainState
+#check chainProduct
+#check DyadicRows
+#check chainMass
+#check transitionBound
+#check transitionRadius
+#check GridTransitions
+#check slopePass
+#check ChainBins
+#check ChainBins.region
+#check ChainBins.rate
+#check ChainBins.slope
+#check ChainBins.allowed
+#check ChainBins.hitEvent
+#check poissonChainStep
+#check chainEvent
+#check ChainBins.starts
+#check ChainBins.realized
+#check chordSlope
+#check binMean
+#check BoundedSlope
+#check naturalChord
+#check ChainBins.Records
+#check ChainBins.runEvent
+#check GridBinLabel
+#check SampleChainGrid
+#check SampleChainGrid.bins
+#check SampleChainGrid.RunCutoff
+#check BestPath.window_sandwich
+#check SampleRate.window
+#check SampleRate.windows
+#check BestPath.adjacent_natural
+#check ChainBins.iid_chains
+#check sample_run_tail
+
+#print axioms BestPath.splice_path
+#print axioms measurable_grid_event
+#print axioms BestPath.replace_between
+#print axioms BestPath.knots_subset
+#print axioms optimalCounts_bdd
+#print axioms optimalCounts_attained
+#print axioms BestPath.splice_count
+#print axioms BestPath.window_sandwich
+#print axioms windowConstant_nonneg
+#print axioms cell_moment
+#print axioms distance_sum
+#print axioms window_moment
+#print axioms ncard_le_windowCharge
+#print axioms BestPath.window_charge
+#print axioms windowDepth_sub_card
+#print axioms windowDepth_card
+#print axioms flanks_moment
+#print axioms flankMiss_meas
+#print axioms SampleRate.window_moment
+#print axioms NaturalSite.enlarge
+#print axioms windowCell_cover
+#print axioms cellMiss_bracket
+#print axioms WindowFit.mem
+#print axioms WindowEnvelope.bounds
+#print axioms cellMax_nonneg
+#print axioms cellMax_envelope
+#print axioms cellMax_meas
+#print axioms cellMax_memLp
+#print axioms sampleBoundary_nonneg
+#print axioms cell_rms_le
+#print axioms SampleRate.window
+#print axioms window_disjoint_Ioc
+#print axioms window_card
+#print axioms BestPath.closed_windows
+#print axioms BestPath.windows_cover
+#print axioms BestPath.window_sum
+#print axioms windowError_moment
+#print axioms windowError_scaled
+#print axioms SampleRate.windows
+#print axioms chainProduct_sum
+#print axioms chainProduct_nonneg
+#print axioms DyadicRows.weighted_chains
+#print axioms DyadicRows.chain_bound
+#print axioms DyadicRows.chain_exp
+#print axioms weighted_transition_sum
+#print axioms weighted_transition_row
+#print axioms weighted_level_row
+#print axioms weighted_level_cutoff
+#print axioms weighted_level_eventually
+#print axioms mem_transition_interval
+#print axioms weighted_natural_eventually
+#print axioms chain_exp_eventually
+#print axioms poisson_transition_bound
+#print axioms weighted_poisson_eventually
+#print axioms weighted_sample_eventually
+#print axioms ChainBins.group_hits
+#print axioms poissonChainStep_nonneg
+#print axioms measurableSet_chainEvent
+#print axioms chainState_disjoint
+#print axioms poisson_chain_product
+#print axioms poisson_chain_mass
+#print axioms ChainBins.transitions
+#print axioms ChainBins.poisson_chains
+#print axioms ChainBins.first_labels
+#print axioms poisson_chain_start
+#print axioms countField_iid_transfer
+#print axioms chainEvent_countField
+#print axioms chainEvent_iid_transfer
+#print axioms ChainBins.realized_countField
+#print axioms ChainBins.realized_poisson
+#print axioms ChainBins.iid_chains
+#print axioms histogramFee_merge
+#print axioms BestPath.no_merge
+#print axioms BoundedSlope.mean_contrast
+#print axioms adjacent_height_bound
+#print axioms BestPath.adjacent_chord
+#print axioms naturalChord_eq
+#print axioms BestPath.adjacent_natural
+#print axioms ChainBins.allowed_of_fit
+#print axioms ChainBins.runEvent_meas
+#print axioms ChainBins.runEvent_of_fit
+#print axioms SampleChainGrid.rate_lower
+#print axioms SampleChainGrid.starts_le
+#print axioms SampleChainGrid.region_subset
+#print axioms SampleChainGrid.natural_length
+#print axioms SampleChainGrid.exists_label
+#print axioms SampleChainGrid.records
+#print axioms SampleChainGrid.detect
+#print axioms sample_run_tail
