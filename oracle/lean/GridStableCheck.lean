@@ -48,6 +48,17 @@ open OracleCount.GridCone
 #print StableEnergy
 #check StableEnergy.stableWindow
 #check StableEnergy.noJump
+#print heightOff
+#check stable_height
+#print sideContact
+#check side_bridge
+#check side_rare
+#check stable_side
+#check stable_separation
+#print openCross
+#print crossingBins
+#check stable_crossings
+#check stable_cross_both
 
 -- Selection at one site
 #print axioms splitShell_congr
@@ -104,7 +115,10 @@ open OracleCount.GridCone
 #print axioms edgeExcess_split
 #print axioms edgeExcess_swap
 #print axioms edgeExcess_cross
+#print axioms nested_eq
+#print axioms nestedCross.excess_bias
 #print axioms nestedCross.excess
+#print axioms nestedCross.excess_length
 #print axioms cross_band_left
 #print axioms cross_band_right
 #print axioms mem_crossBins
@@ -207,6 +221,7 @@ open OracleCount.GridCone
 #print axioms mark_union
 #print axioms markBudget_ge
 #print axioms mark_pow
+#print axioms mark_mass_bound
 #print axioms mark_cost_centered
 #print axioms mark_cost
 #print axioms mark_centered_event
@@ -366,3 +381,53 @@ open OracleCount.GridCone
 #print axioms stable_energy_reduction
 #print axioms StableEnergy.stableWindow
 #print axioms StableEnergy.noJump
+
+-- Vertical discrepancies
+#print axioms Route.height_pack
+#print axioms Route.height_charge
+#print axioms height_gain
+#print axioms Route.unmatched_height
+#print axioms turnNear.height_inside
+#print axioms turnNear.count_height
+#print axioms stable_height
+#print axioms Route.height_ends
+#print axioms Route.height_miss
+#print axioms Route.lowSites_mem
+#print axioms Route.heightOff_sub
+
+-- Bridge estimates and near contacts
+#print axioms sideDeviation_law
+#print axioms sideDeviation_indep
+#print axioms side_bridge_law
+#print axioms side_bridge
+#print axioms side_sum
+#print axioms measurableSet_sideContact
+#print axioms side_contact_bound
+#print axioms measurableSet_sidePrefix
+#print axioms sideContact_trace
+#print axioms sidePrefix_trace
+#print axioms side_step_bound
+#print axioms side_product
+#print axioms side_cost
+#print axioms side_event
+#print axioms side_rare
+#print axioms sideBins_le
+#print axioms stable_side
+#print axioms sideBins_mono
+#print axioms stable_separation
+
+-- All crossing bins
+#print axioms Route.hitBins_le
+#print axioms interleave_close
+#print axioms nested_close
+#print axioms openCross.charge
+#print axioms Route.lowSites_le
+#print axioms crossSites_le
+#print axioms Route.crossing_cover
+#print axioms turnNear.crossing_count
+#print axioms stable_crossings
+#print axioms openCross.symm
+#print axioms crossingEnds_le
+#print axioms openCross.inner
+#print axioms turnNear.crossing_reverse
+#print axioms stable_cross_both

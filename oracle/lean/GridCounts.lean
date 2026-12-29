@@ -50,6 +50,7 @@ public import GridCounts.StableThinSegment
 public import GridCounts.StableNested
 public import GridCounts.StableSlopes
 public import GridCounts.StableEnergyCriterion
+public import GridCounts.StableOpenBoth
 
 /-! # The number of bins on a uniform grid with G cells
 
