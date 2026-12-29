@@ -142,18 +142,31 @@ bool range(Path &path, const Seed &seed) {
         if (abs(w[i + 1]) > 28)
             return false;
     }
+#ifdef REFINE
+    if (uncertainty / 128 > .001)
+        return false;
+    const int err = uncertainty / 128 > .00010 ? 1120 : 112;
+    const int pad = err + 80;
+#else
     if (uncertainty / 128 > .00010)
         return false;
-    // Standard normal linear functional of six grid heights.
-    // Bound its clipped square upwards, allowing 112 height units
-    // for the error at each of the six points.
+    constexpr int err = 112, pad = 192;
+#endif
+    // Upper bounds on two clipped squares using the grid error above.
+    auto at = [&](int k) -> I { return int(H * w[6 * n + k * n / 2]); };
+    auto clipped = [&](I z, int count, int variance) {
+        I a = abs(z) + count * err;
+        I den = variance * (I(1) << 23);
+        return int(min<I>(12 * U, (a * a + den - 1) / den));
+    };
     I z = 0;
     for (int k = 1; k <= 3; k++)
-        z += int(H * w[6 * n + k * n / 2]) - int(H * w[6 * n - k * n / 2]);
-    I a = abs(z) + 6 * 112;
-    constexpr I den = 14 * (I(1) << 23);
-    path.control = int(min<I>(12 * U, (a * a + den - 1) / den));
-    constexpr int pad = 192;
+        z += at(k) - at(-k);
+    path.control = clipped(z, 6, 14);
+#ifdef REFINE
+    I y = at(3) + at(-3) + at(2) + at(-2) - at(1) - at(-1) - 2 * at(0);
+    path.control = 2 * path.control + clipped(y, 8, 6);
+#endif
     path.end = Cut(6 * U, 0, int(w.back() * H), pad);
     constexpr int block = n / finest;
     path.bands.reserve(12 * finest);

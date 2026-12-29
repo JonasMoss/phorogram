@@ -104,7 +104,11 @@ struct Index {
     int lo, hi;
 };
 struct Path {
+#ifdef REFINE
+    int control = 36 * U; // 2J + J2, including on a dropped grid
+#else
     int control = 12 * U;
+#endif
     vector<Band> bands;
     vector<vector<Index>> range;
     Cut end;
@@ -151,11 +155,48 @@ struct Vertex {
     int start, len, value;
     bool alive;
     int sub[8];
+    Edge left, right;
 };
 struct Graph {
     vector<Vertex> v;
     vector<int> arcs;
     int m = 0, value = inf;
+
+#ifdef REFINE
+    // Only remove paths that already cost more than cap. Save a lower bound
+    // for the removed paths, to limit the credit at every finer resolution.
+    int prune(int cap) {
+        int bound = inf;
+        vector<int> tail(v.size(), inf);
+        for (int i = int(v.size()) - 1; i >= 0; --i) {
+            auto &x = v[i];
+            if (!x.alive)
+                continue;
+            if (x.k >= 10 * m)
+                tail[i] = 0;
+            int end = x.start;
+            for (int j = x.start; j < x.start + x.len; j++) {
+                int k = arcs[j];
+                auto &y = v[k];
+                if (!y.alive)
+                    continue;
+                int z = tail[k] + y.right.cost;
+                if (x.value + z > cap) {
+                    bound = min(bound, x.value + z);
+                    continue;
+                }
+                arcs[end++] = k;
+                tail[i] = min(tail[i], z);
+            }
+            x.len = end - x.start;
+            if (x.value + tail[i] > cap) {
+                bound = min(bound, x.value + tail[i]);
+                x.alive = false;
+            }
+        }
+        return bound;
+    }
+#endif
     void trim() {
         // A finite prefix value already guarantees forward reachability.
         for (int a = int(v.size()) - 1; a >= 0; a--) {
@@ -182,7 +223,11 @@ struct Bound {
     I id = -1;
     Rival top;
 };
+#ifdef REFINE
+constexpr int cachebits = 14;
+#else
 constexpr int cachebits = 15;
+#endif
 #ifdef JOINT
 constexpr int npair = 8, ntriple = 5;
 #else
@@ -199,6 +244,10 @@ struct Test {
     Test(int m, const Path &p)
         : p(p), m(m), n(12 * m), g(finest / m), cache2(1 << cachebits), cache3(1 << cachebits) {
         result.m = m;
+#ifdef REFINE
+        result.v.reserve(65536);
+        result.arcs.reserve(1 << 17);
+#endif
         cells.reserve(n + 1);
         for (int i = 0; i <= n; i++)
             cells.push_back(p.cell(i, m));
@@ -291,7 +340,7 @@ struct Test {
         if (r >= budget)
             throw Limit{};
         result.v.push_back(
-            {i, j, k, 0, 0, i <= 2 * m ? min(inf, a.cost + b.cost) : inf, false, {}});
+            {i, j, k, 0, 0, i <= 2 * m ? min(inf, a.cost + b.cost) : inf, false, {}, a, b});
         return r;
     }
     void link(int r, int s) {
@@ -300,7 +349,7 @@ struct Test {
         auto &a = result.v[r];
         auto &b = result.v[s];
         assert(a.j == b.i && a.k == b.j && r < s);
-        Edge x(cells[a.i], cells[a.j]), y(cells[a.j], cells[a.k]), z(cells[b.j], cells[b.k]);
+        const auto &x = a.left, &y = a.right, &z = b.right;
         I sum = x.score + y.score + z.score + cells[a.j].change(x.slope, y.slope) +
                 cells[a.k].change(y.slope, z.slope);
         if (best(a.i, b.k, true).beats(cells[a.i], cells[b.k], sum, x.slope, z.slope))
@@ -492,10 +541,16 @@ Row solve(const Path &path) {
     Row out;
     out.completed = 0;
     out.control = path.control;
+#ifdef REFINE
+    int limit = inf;
+#endif
     for (int i = 0; i < levels; i++) {
         try {
             Test test(base << i, path);
             test.go(last);
+#ifdef REFINE
+            test.result.value = min(test.result.value, limit);
+#endif
             last = std::move(test.result);
             out.count[i] = min(32, max(0, 4 * last.value - 1) / U);
             if (i)
@@ -505,6 +560,29 @@ Row solve(const Path &path) {
             out.value = max(out.value, min(48 * U, 4 * last.value));
             if (out.value == 48 * U)
                 break;
+#ifdef REFINE
+            if (out.value >= 4 * limit)
+                break;
+            if (test.m >= 2048 && test.m < finest) {
+                auto alive = [&]() {
+                    int count = 0;
+                    for (const auto &v : last.v)
+                        count += v.alive;
+                    return count;
+                };
+                // Start only when the previous protocol would have stopped.
+                if (alive() > (test.m == 2048 ? 30000 : 12000)) {
+                    for (int slack : {16, 8, 4, 2, 1}) {
+                        int cap = min(limit, min(12 * U, last.value + slack * U / 64));
+                        limit = min(limit, last.prune(cap));
+                        if (alive() <= 12000)
+                            break;
+                    }
+                    if (alive() > 18000)
+                        break;
+                }
+            }
+#else
             if (test.m >= 2048) {
                 int alive = 0;
                 for (auto &a : last.v)
@@ -512,6 +590,7 @@ Row solve(const Path &path) {
                 if (alive > (test.m == 2048 ? 30000 : 12000))
                     break;
             }
+#endif
 #else
             if (out.count[i] == 32)
                 break;
@@ -633,6 +712,35 @@ void plateau_checks() {
     }
 }
 
+#ifdef REFINE
+// On the complete unpruned graph, find the cheapest path touching
+// any vertex or arc dropped by the reverse pass.
+void check_pruning(const Graph &g, int cap) {
+    Graph kept = g;
+    int bound = kept.prune(cap), first = inf;
+    vector<int> suffix(g.v.size(), inf);
+    for (int i = int(g.v.size()) - 1; i >= 0; --i) {
+        const auto &a = g.v[i], &b = kept.v[i];
+        if (!a.alive)
+            continue;
+        if (a.k >= 10 * g.m)
+            suffix[i] = 0;
+        auto start = kept.arcs.begin() + b.start, end = start + b.len;
+        for (int j = a.start; j < a.start + a.len; j++) {
+            int k = g.arcs[j];
+            assert(k > i);
+            int loss = g.v[k].right.cost + suffix[k];
+            suffix[i] = min(suffix[i], loss);
+            if (std::find(start, end, k) == end)
+                first = min(first, a.value + loss);
+        }
+        if (!b.alive)
+            first = min(first, a.value + suffix[i]);
+    }
+    assert(first == bound && (first == inf || first > cap));
+}
+#endif
+
 void checks() {
     score_checks();
     plateau_checks();
@@ -641,6 +749,13 @@ void checks() {
     p[0] = 0;
     assert(credit(p).completed == -1);
     p[0] = prime / 2;
+#ifdef REFINE
+    // The wider padding must cover an otherwise rejected Gaussian word.
+    Path large;
+    p[n] = 1;
+    assert(range(large, p) && large.end.e == 1200);
+    p[n] = prime / 2;
+#endif
 #ifdef JOINT
     p[cells] = prime - 1;
 #else
@@ -672,6 +787,12 @@ void checks() {
         second.go(first.result);
         assert(direct(first, nullptr) == first.result.value);
         assert(direct(second, &first) == second.result.value);
+#ifdef REFINE
+        for (int k : {0, 1, 4, 16, 48}) {
+            check_pruning(first.result, k * U / 4);
+            check_pruning(second.result, k * U / 4);
+        }
+#endif
     }
 }
 

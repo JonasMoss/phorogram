@@ -3160,6 +3160,95 @@ small cases, the bridge tables and the secondary calculations
 **assuming** the printed endpoint. Only the long run recomputes
 that endpoint.
 
+#### Refine only the affordable continuations
+
+**Simulation. Fixed protocol.** At $d=1.9$, price zero and radius
+six, use one new sample for two lower endpoints, one for $E N(Q_{23})$
+and one for $E[4V(Q_{23})]$. Report both at one-sided error $10^{-12}$
+each and at $10^{-6}$ each. Also report upper p-value bounds at
+eight and at $7.974657$ from the same two products. A test of the
+latter threshold suffices for the [equal-bin comparison](#what-the-loss-sample-says-about-equal-bins).
+Use the [driver](../sim/homogeneous/local-continuous.py) with
+`--refine`. This calculation has had no independent AI review.
+No human has read this.
+
+Use $M=14336$, $n=16384$, $D=36n$ and one fresh seed of
+$D+4(M-1)$ independent uniform field elements from the same
+mask-and-reject procedure as [before](#a-statistical-test-for-continuous-cuts).
+Use the same two-step walk and [joint bridge sampler](#using-both-extrema-and-the-unrounded-loss).
+Include every row with zero credit on failure. No early stopping
+of the sample, seed selection or pooling. The preceding sample was
+used to develop the settings. All path budgets, trial panels and
+resolutions are as in the joint test except as follows.
+
+**Pruning by loss.** At either stop for too many surviving vertices
+($30000$ at $2048$, $12000$ at $4096$), try to continue with a
+smaller graph. Let $v$ be the current lower bound on $V$ at this
+resolution and $L$ the least bound saved from previous removals,
+initially $64$. In turn try cost caps
+$$
+ c=\min(12,L,v+i/64),\qquad i=16,8,4,2,1 .
+$$
+Stop pruning at $12000$ or fewer surviving vertices. If more than
+$18000$ remain after the last pass, stop refining this path.
+
+The [reverse pass](../sim/homogeneous/local-continuous.cpp) starts
+with the prefix costs from the forward pass, including both bins of
+the vertex. Give terminal vertices suffix cost zero. In reverse
+order remove links to deleted vertices. For a link to a retained
+vertex add the source prefix, the cost of the new bin and the
+destination suffix. Remove the link if the result exceeds $c$,
+lowering $L$ to the result if smaller. Keep the minimum suffix
+through the remaining links, charging just the new bin and the
+destination suffix. Remove a vertex with no continuation or whose
+prefix plus suffix exceeds $c$, saving the latter bound as well.
+
+Every previously surviving list either survives the pass or costs
+at least the updated $L$. Follow the list **backwards** until its
+first removal. Its actual suffix still occurs in the suffix
+calculation there and its prefix costs at least the stored minimum,
+even if that minimum used a link removed in a prior pass. Costs
+from the coarser graph remain lower bounds on the actual list.
+Cap each later resolution's credit for $V$ by $L$, taking the best
+completed credit as before. Stop if the accumulated credit reaches
+$L$ or 12. The check mode also computes the cheapest original path
+touching a removed vertex or link on small unpruned graphs and
+checks the saved bound at five budgets.
+
+**Grid and controls.** For total Gaussian error charge between
+$0.00010$ and $0.001$ retain the row and raise the grid allowance
+from 112 to 1120 height units and the bridge padding from 192 to
+1200. Indeed $2^{20}(0.001+10^{-7})+1<1120$ and the extra
+80 units still cover endpoint-gap rounding. Reject larger errors.
+In addition to $Z$ from the joint test, use
+$$
+ Y=\frac{1}{\sqrt6}\left(
+ \sum_{s=\pm1}[B(1.5s)+B(s)-B(0.5s)]-2B(0)\right).
+$$
+The outward half-unit increments have coefficients $1,2,1$ on
+each side before normalisation. Thus $Y$ is standard normal.
+Form upper bounds $J,J_2$ on the squares of $Z,Y$ clipped at
+12, adding respectively six and eight grid allowances to the
+absolute unnormalised numerators before squaring and rounding
+up. Use 12 for both on grid failure. The [normal tail bound](#what-the-loss-sample-says-about-equal-bins)
+gives $E J,E J_2\ge0.9989$.
+
+**Two products.** Let $C$ be the count credit or the unrounded
+loss credit for $4V$ capped at 48, with respective caps $b'=32,48$.
+Use
+$$
+ f=96+C-3J-1.5J_2,\qquad
+ a=96-4.5(0.9989)+(96+b')((D-1)/p)^2.
+$$
+Since $42\le f\le96+b'$, the [product bound](#a-statistical-test-for-continuous-cuts)
+gives the lower endpoint $(\alpha\prod_i f_i)^{1/M}-a$ at error
+$\alpha$. Round the root and the negative offset down separately
+in millionths. For a null mean at most $u$ round the upper p-value
+bound $\min(1,(a+u)^M/\prod_i f_i)$ up to a power of ten.
+The two endpoints at any one error rate have combined error at
+most twice that rate. All error guarantees assume uniform independent
+seed words and the stated arithmetic enclosures.
+
 ### Cost of the direct calculation at radius six
 
 **Proposition (Paper).** At $d=1.9$, $H=6d$, $u=d$, $\lambda=0$,

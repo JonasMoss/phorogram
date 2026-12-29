@@ -218,16 +218,89 @@ def joint_confidence(rows):
     loss_diagnostics(loss_endpoint)
 
 
+REFINED_ROWS = 14336
+REFINED_SEED = HERE / 'local-refined-seed.bin'
+
+
+def geometric(product, n, units, alpha_den):
+    """Floor of the discounted geometric mean, in millionths."""
+    numerator = product * UNITS**n
+    denominator = alpha_den * units**n
+    lo, hi = 0, 145*UNITS
+    while hi-lo > 1:
+        mid = (lo+hi)//2
+        if denominator*mid**n <= numerator:
+            lo = mid
+        else:
+            hi = mid
+    assert denominator*lo**n <= numerator < denominator*(lo+1)**n
+    return lo
+
+
+def refined_checks():
+    assert not any(P % j == 0 for j in range(2, isqrt(P)+1))
+    assert Q('3.465')**2 > 12 and Q('.4')**2*2*Q('3.14') > 1
+    assert (1+Q(6, 4096))**4096 > 400
+    assert 4*Q('3.465')*Q('.4')/(400*13) < Q('.0011')
+    assert (Q(361, 1200)+Q('7.974657')/Q('15.2'))**3 > Q(9, 16)
+    for size in [1, 2, 3, 6, 12]:
+        assert geometric((100*SCALE)**size, size, SCALE, 10**size) == 10*UNITS
+
+
+def refined_confidence(rows):
+    n = REFINED_ROWS
+    assert len(rows) == n
+    assert all(len(r) == 14 and -1 <= r[0] <= 11 and
+               0 <= r[1] <= 36*SCALE and 0 <= r[2] <= 48*SCALE and
+               0 <= r[3] <= 32 and all(a <= b <= 32 for a, b in zip(r[3:], r[4:]))
+               and r[-1] == min(32, max(0, r[2]-1)//SCALE)
+               and (r[0] >= 0 or r[2] == 0) for r in rows)
+    print('Cumulative level totals at 8 through 8192 cells per unit:',
+          *(sum(r[j] for r in rows) for j in range(3, 14)))
+    print('Rows dropped:', sum(r[0] < 0 for r in rows))
+    print('Completed resolutions histogram:',
+          *(sum(r[0] == i for r in rows) for i in range(12)))
+    print('Sum of 2J + J2 in units of 1/131072:', sum(r[1] for r in rows))
+    eta = Q(JOINT_WORDS-1, P)**2
+    for name, cap in [('Count', 32), ('Loss', 48)]:
+        raw = [r[-1]*SCALE if cap == 32 else r[2] for r in rows]
+        units = 2*SCALE
+        product = prod(96*units + 2*x - 3*r[1] for x, r in zip(raw, rows))
+        offset = 96 - Q('4.5')*Q('.9989') + (96+cap)*eta
+        print(name, 'raw total in units of 1/131072:', sum(raw))
+        print(name, 'mean credit:', sum(raw)/(n*SCALE))
+        for e in (12, 6):
+            disc = geometric(product, n, units, 10**e)
+            lower = max(0, disc + (-offset*UNITS // 1))
+            print(name, f'endpoint at 1e-{e}: {lower//UNITS}.{lower%UNITS:06d}')
+        for target in (Q(8), Q('7.974657')):
+            x = (offset+target)*units
+            a, b = x.numerator**n, product*x.denominator**n
+            e = 0
+            while a*10 <= b:
+                e += 1
+                a *= 10
+            print(name, f'p-value upper bound at {float(target)}: 10^(-{e})')
+    print('One-sided errors for each endpoint under independent uniform seed words.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='tables and small tests only')
-    parser.add_argument('--joint', action='store_true', help='separate two-extrema test')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--refine', action='store_true', help='fixed test with late cost pruning')
+    mode.add_argument('--joint', action='store_true', help='separate two-extrema test')
     args = parser.parse_args()
+    if args.refine:
+        args.joint = True
     if not __debug__ or sys.byteorder != 'little':
         sys.exit('Enable assertions and use a little-endian host.')
     with TemporaryDirectory() as tmp:
         binary = Path(tmp)/'continuous'
         flags = ['-fsanitize=undefined', '-fno-sanitize-recover=all'] if args.check else []
+        if args.refine:
+            refined_checks()
+            flags += ['-DREFINE']
         if args.joint:
             flags += ['-DJOINT']
         subprocess.run(['g++', '-std=c++17', '-O3', '-fopenmp', '-fno-fast-math',
@@ -241,9 +314,15 @@ def main():
             check_series(examples.splitlines())
         print('Passed small tests', flush=True)
         if args.check:
-            if args.joint:
+            if args.joint and not args.refine:
                 print('Arithmetic only, assuming the published loss endpoint 7.735609:')
                 loss_diagnostics(7735609)
+            return
+        if args.refine:
+            seed = REFINED_SEED.read_bytes()
+            assert len(seed) == 4*(JOINT_WORDS+4*(REFINED_ROWS-1))
+            result = subprocess.check_output([binary, str(REFINED_ROWS)], input=data+seed, env=env)
+            refined_confidence([list(map(int, line.split())) for line in result.splitlines()])
             return
         if args.joint:
             seed = JOINT_SEED.read_bytes()
