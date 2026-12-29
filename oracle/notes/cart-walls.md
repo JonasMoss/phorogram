@@ -1565,3 +1565,92 @@ $$
 For $v\le1$, this works since $|z|\ge d(x)$ everywhere in the box. If $D=0$ throughout the search one may keep the same price. This test uses a whole band of possible pins, including both signs of their noise.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the pin inequality, the absolutely continuous comparison and the last affine interpolation step in `WallStep.profile_pin`, `WallStep.profile_band` and `WallStep.profile_interpolate`. The mass and derivative inequalities, the trial function's differential equation, and the convexity and concavity estimates are hypotheses. The Gaussian arguments are on paper.
+
+## Combining the two density orders
+
+**Paper.** There is a sharp lower price for the joint relaxation given by (2) and (12), both on a finite table and over continuous heights. It carries unused positive surplus forward **at each location**. In a two-band example this changes the answer from $21/8$ to $13/4$. The attaining ratios need not come from a Brownian history. This argument has not had independent AI review. No human has read this.
+
+### Finite heights
+
+Start with loose mass $D_0>0$ at price $v_0$ and arbitrary positive initial mass ratio $H_0$. At step $i$ let $b_{ij}\ge0$ be added loose masses at locations $j$ and $d_{ij}$ the prices there. Put $D_i=D_{i-1}+\sum_j b_{ij}$. The actual masses added are $g_{ij}b_{ij}$. Put $g_{0j}=H_0$ and write $H_i$ for total actual mass divided by $D_i$. The constraints are
+$$
+          0\le g_{ij}\le\min(g_{i-1,j},H_{i-1}).
+$$
+Initialize $S_{0j}=0$. In increasing order of $i$ solve
+$$
+ \begin{aligned}
+  D_{i-1}(v_{i-1}-v_i)&=\sum_j(-X_{ij})_+ ,\\
+  X_{ij}&=S_{i-1,j}+b_{ij}(d_{ij}-v_i),\qquad S_{ij}=(X_{ij})_+ .
+ \end{aligned}                                                     \tag{52}
+$$
+This is (13) with $S_{i-1,j}/b_{ij}$ added to each positive-mass price. The left side decreases strictly in $v_i$ and the right side increases weakly, giving a unique solution at or below $v_{i-1}$.
+
+Let $Q_i$ be actual price integrated through step $i$. Then $Q_i-D_iH_iv_i\ge\sum_j g_{ij}S_{ij}$. Indeed the change in trial price releases $H_{i-1}$ times the left side of (52). For each column,
+$$
+ g_{i-1,j}S_{i-1,j}+g_{ij}b_{ij}(d_{ij}-v_i)
+        \ge g_{ij}S_{ij}-H_{i-1}(-X_{ij})_+ .
+$$
+Use $g_{i-1,j}\ge g_{ij}$ on the previous balance and $g_{ij}\le H_{i-1}$ on the shortfall. This proves the induction.
+
+For attainment at step $n$, normalize $H_n=1$ and put $g_{n+1,j}=0$. Work backwards with $J=\{j:S_{ij}>0\}$,
+$$
+ H_{i-1}=\frac{D_i H_i-\sum_{j\in J} b_{ij}g_{i+1,j}}
+                  {D_i-\sum_{j\in J} b_{ij}},\qquad
+ g_{ij}=\begin{cases}
+         g_{i+1,j}&j\in J,\\
+         H_{i-1}&j\notin J .
+        \end{cases}                                               \tag{53}
+$$
+Each denominator is at least $D_{i-1}$. The next ratios are bounded by $H_i$, so $H_{i-1}\ge H_i$. These choices satisfy the total mass identity and both orders. Equality holds at every use of the previous balance and every use of the shortfall inequality. Final positive balances have zero ratio. Thus $v_n$ is attained, and one may rescale all ratios by a common positive factor.
+
+For example take unit masses, initial price 5 and the two rows $(6,2)$ and $(0,6)$. Both rules give $7/2$ after the first row. The balance in column one is $5/2$ and the other is zero. Thus (52) gives $13/4$, compared with $21/8$ from (13). [The rational implementation](../sim/cart/gate/witness_price.py) returns the attaining ratios as well as the price. [The test](../sim/cart/gate/test_witness_price.py) checks feasibility, normalization and equality on 729 arrays with three rows, including a null cell.
+
+### Continuous heights
+
+On $[a,b]$ take loose density $f(x,t)\ge0$ of finite integral, bounded nonnegative pin prices $d(x,t)$ and initial $D(a)>0,v(a)\ge0$. All data are measurable. Write $D'(t)=\int f(x,t)\,dx$. In the relaxation let $g(x,t)$ be the actual to loose density ratio, nonincreasing in $t$ at each location and bounded between zero and $H(t)$, the cumulative mass ratio. Thus $(DH)'=\int gf\,dx$ with $H(a)>0$ finite. Use absolutely continuous cumulative masses. The [fixed-location order](#the-two-comparisons) and the [location comparison](#one-bound-across-all-winning-locations) give exactly these inequalities on positive support for the straight-line references. Null sets may be ignored. No averaging of the first order across different $x$ is needed.
+
+For continuous $v$ define the running shortfall $L_x$ and unused balance $S_x$ by
+$$
+  I_x(t)=\int_a^t f(x,s)(d(x,s)-v(s))\,ds,\qquad
+  L_x(t)=\max_{a\le u\le t}(-I_x(u)),\qquad S_x=I_x+L_x .
+$$
+Use the unique solution of
+$$
+          v(t)=v(a)-\int_a^t\frac{L'(s)}{D(s)}\,ds,\qquad
+                          L(t)=\int L_x(t)\,dx .                  \tag{54}
+$$
+Indeed $L_x$ is absolutely continuous with derivative bounded by $|I'_x|$ and increases only where $S_x=0$. These claims follow by bounding its increment on each interval by the variation of $I_x$ there and using continuity where $S_x>0$. The running maxima are measurable by rational approximation. Fubini gives absolute continuity after integration over $x$. For two candidates the difference of the running shortfalls after integration is bounded through $t$ by $\int_a^t D'(s)|v_1(s)-v_2(s)|\,ds$. Integration by parts against $1/D$ therefore bounds the difference of the two right sides of (54) by this last quantity divided by $D(a)$. Iteration gives a uniformly convergent series of successive differences by the exponential series, and the same factorial estimate gives uniqueness.
+
+Let $Q$ be the actual accumulated cost with initial price $v(a)$. The change in $Q-DHv$ is the integral over locations of
+$$
+              g(x,t)\,dS_x(t)+(H(t)-g(x,t))\,dL_x(t).
+$$
+The second term is nonnegative. The integral of the first is at least $g(x,b) S_x(b)$ by integration by parts. This proves the lower bound.
+
+For the reverse construction let $\tau_x(t)$ be the first zero of $S_x$ in $[t,b]$, or $+\infty$ if there is none. It is measurable by taking minima on compact subintervals with rational approximation. Set $H(+\infty)=0$ and solve backwards
+$$
+ H(t)=1+\int_t^b\frac{\int f(x,s)(H(s)-H(\tau_x(s)))\,dx}{D(s)}\,ds .
+$$
+Start the iteration with one on the finite interval. It preserves nonnegative nonincreasing functions there. The backwards factorial estimate with $2D'/D(a)$ gives uniform convergence and uniqueness. Set $g(x,t)=H(\tau_x(t))$. This gives both orders, since $\tau_x(t)$ is nondecreasing and at least $t$. Differentiating gives the required mass identity. The ratio equals $H$ where $L_x$ increases and is constant on every open interval of positive balance. At the right end $g(x,b) S_x(b)=0$. Thus both integrated terms vanish, including any jumps of $g$ at zeros of $S_x$. This proves attainment of (54) in the relaxation.
+
+### Using box enclosures
+
+For a finite band keep $S(x)$ **per unit location** and a nonnegative global reserve $Z$ with
+$$
+     Q-DHv\ \ge\ H Z +\int g_{\rm old}(x)S(x)\,dx .
+$$
+Here $g_{\rm old}$ can be the left limit at the band entrance, and the initial reserves are zero. Spread $S(x)$ uniformly over the band width $\delta$. At trial $w\le v$ use
+$$
+ X=S(x)/\delta+f(d-w),\quad S_{\rm new}(x)=\int_{\rm band} X_+\,dt,\quad
+ Z_{\rm new}=Z+D(v-w)-\iint_{\rm band}(-X)_+\,dt\,dx .
+$$
+When $Z_{\rm new}\ge0$ the invariant holds again. Indeed $g_{\rm old}$ dominates $g$ within the band, which dominates its value at the exit and is at most the preceding $H$. Apply the column inequality pointwise. The total ratio cannot increase. This permits any smaller nonnegative stored local balances.
+
+Suppose a location box has uniform [atom bounds](#using-the-cumulative-mass-at-both-edges) $F,B,e$, with common box area absorbed in the masses. Let $s$ be the previous uniform lower balance per unit location times the box width in location. For $B>0$ replace $e$ by $e'=e+s/B$ in (13) and (17), allowing downward rounding. Indeed for a center $y\le w$ the lower bound on $s+f(d-y)$ in these area units is
+$\min(F(e'-y),B(e'-y))$, by adding $s$ to the original estimate. In the expression for $Z_{\rm new}+D_{\rm new}(w-y)$ the band contribution is the minimum of $f(w-y)$ and $s+f(d-y)$, giving (17) with the shifted price. This expression is nondecreasing in $w$. Thus the same division by the upper cumulative mass can raise the trial price, up to $v$, keeping $Z_{\rm new}\ge0$. The center quantity to carry is now a lower bound for $Z_{\rm new}+D_{\rm new}(w-y)$. A valid local balance for the next band is
+$$
+          \max(0,s+F(e-v)_+-B(v-e)_+).
+$$
+This uses the **unshifted** price and the previous upper limit $v$ on the trial. Null atoms need no shift. The argument requires a common location coordinate and a fixed reference across heights. It does not authorize pooling two orientations with distinct histories.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the column inequality, backward mass calculation and price shift in `WallStep.joint_column`, `WallStep.joint_backward` and `WallStep.joint_shift`. The ratio orders, balance conditions and original atom inequality are inputs. The continuous argument and finite induction are on paper.

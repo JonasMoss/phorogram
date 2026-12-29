@@ -408,6 +408,9 @@ open OracleCount.Cart
 #print axioms WallStep.profile_pin
 #print axioms WallStep.profile_band
 #print axioms WallStep.profile_interpolate
+#print axioms WallStep.joint_column
+#print axioms WallStep.joint_backward
+#print axioms WallStep.joint_shift
 #print axioms Wedge.partial_credit
 #print axioms Wedge.compensate_switch
 #print axioms Wedge.envelope

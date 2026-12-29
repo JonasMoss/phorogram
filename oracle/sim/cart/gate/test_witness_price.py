@@ -11,6 +11,30 @@ from witness_price import aggregate, height_fold, height_surplus, location_price
 
 
 class WitnessPrice(unittest.TestCase):
+    def test_joint_price(self):
+        from witness_price import joint_price
+        rows=[[(1,6),(1,2)],[(1,0),(1,6)]]
+        self.assertEqual(location_price(5,[(1,rows[0]),(3,rows[1])]),F(21,8))
+        self.assertEqual(joint_price(5,1,rows)[0],F(13,4))
+        # Check feasibility, normalization and equality independently.
+        for prices in product((0,2,7),repeat=6):
+            cells=list(zip((1,2,3,0,2,4),prices))
+            rows=[cells[i:i+2] for i in range(0,6,2)]
+            v,h,ratios=joint_price(5,1,rows)
+            den,actual,cost=1,h,5*h
+            prev=[h,h]
+            for row,g in zip(rows,ratios):
+                for x,y in zip(prev,g):
+                    self.assertTrue(0<=y<=min(x,actual/den))
+                den+=sum(b for b,d in row)
+                actual+=sum(y*b for y,(b,d) in zip(g,row))
+                cost+=sum(y*b*d for y,(b,d) in zip(g,row))
+                prev=g
+            self.assertEqual((actual,cost),(den,v*den))
+        for mass,rows in [(0,[]),(1,[[],[(1,2)]]),(1,[[(-1,1)]])]:
+            with self.assertRaises(ValueError):
+                joint_price(0,mass,rows)
+
     def test_pressure(self):
         with Path(__file__).with_name('pressure.txt').open() as f:
             boxes=pressure_data(f)

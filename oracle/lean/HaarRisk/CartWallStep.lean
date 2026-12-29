@@ -1245,4 +1245,41 @@ theorem profile_interpolate {p q a b f g t c d : ℝ}
   linarith [mul_le_mul_of_nonneg_left ha (sub_nonneg.mpr hu),
     mul_le_mul_of_nonneg_left hb ht]
 
+/-- One column of (52) in cart-walls.md. A credited positive
+balance uses the smaller current ratio. An uncovered loss can be
+charged at the previous total ratio. -/
+theorem joint_column {p g h s x : ℝ} (hp : g ≤ p) (hh : g ≤ h)
+    (hs : 0 ≤ s) :
+    g*max 0 (s+x)-h*max 0 (-(s+x)) ≤ p*s+g*x := by
+  have h1 := mul_le_mul_of_nonneg_right hp hs
+  rcases le_total 0 (s+x) with hu|hu
+  · rw [max_eq_right hu, max_eq_left (by linarith : -(s+x) ≤ 0)]
+    linarith
+  · rw [max_eq_left hu, max_eq_right (by linarith : 0 ≤ -(s+x))]
+    linarith [mul_le_mul_of_nonpos_right hh hu]
+
+/-- Backward choice of the preceding total ratio in (53). Here
+m is the loose mass of columns with positive balance, and y their
+mass weighted by the ratios copied from the next row. -/
+theorem joint_backward {d m y h r : ℝ} (hm : m < d) (hy : y ≤ m*h)
+    (hr : (d-m)*r = d*h-y) :
+    h ≤ r ∧ d*h = (d-m)*r + y := by
+  constructor
+  · apply le_of_mul_le_mul_left _ (sub_pos.mpr hm)
+    linarith
+  · linarith
+
+/-- Carrying a balance s shifts the adverse price from e to t.
+The weaker conditional estimate with F applies above the center. -/
+theorem joint_shift {e t s F B z y : ℝ} (he : e ≤ t) (hf : F ≤ B)
+    (hs : B*(t-e) ≤ s)
+    (hz : min (F*(e-y)) (B*(e-y)) ≤ z) :
+    min (F*(t-y)) (B*(t-y)) ≤ s+z := by
+  have a := mul_le_mul_of_nonneg_right hf (sub_nonneg.mpr he)
+  rcases le_total (F*(e-y)) (B*(e-y)) with h|h
+  · rw [min_eq_left h] at hz
+    exact (min_le_left _ _).trans (by linarith)
+  · rw [min_eq_right h] at hz
+    exact (min_le_right _ _).trans (by linarith)
+
 end OracleCount.Cart.WallStep

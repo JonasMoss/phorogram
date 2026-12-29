@@ -290,6 +290,42 @@ def location_price(initial, bands):
     return v
 
 
+def joint_price(initial, mass, bands):
+    """Sharp joint relaxation of (2) and (12) for a rectangular array.
+
+    Each cell is an exact pair (loose mass, conditional price). Return the
+    minimum, the initial density ratio and the attaining ratio array,
+    normalized to have overall mass ratio one. See cart-walls.md (52).
+    """
+    v,den=F(initial),F(mass)
+    rows=[[(F(b),F(d)) for b,d in row] for row in bands]
+    n=len(rows[0]) if rows else 0
+    if den<=0 or any(len(row)!=n for row in rows):
+        raise ValueError('positive seed mass and a rectangular array required')
+    balance=[F(0)]*n
+    history=[]
+    for row in rows:
+        if any(b<0 for b,d in row):
+            raise ValueError('negative mass')
+        cells=[(b,d+s/b) for s,(b,d) in zip(balance,row) if b]
+        v=location_price(v,[(den,cells)])
+        balance=[max(F(0),s+b*(d-v)) for s,(b,d) in zip(balance,row)]
+        den+=sum(b for b,d in row)
+        history.append((den,balance))
+
+    # Keep the next ratio on each column with a positive balance. Set
+    # every other column to the preceding total ratio, solving for it.
+    h=F(1)
+    g=[F(0)]*n
+    witness=[]
+    for (den,balance),row in zip(reversed(history),reversed(rows)):
+        active=[(b,y) for s,(b,d),y in zip(balance,row,g) if s>0]
+        h=(den*h-sum(b*y for b,y in active))/(den-sum(b for b,y in active))
+        g=[y if s>0 else h for s,y in zip(balance,g)]
+        witness.append(g)
+    return v,h,witness[::-1]
+
+
 def _lower_hull(points):
     """Lower convex envelope, keeping extreme abscissae."""
     hull = []
