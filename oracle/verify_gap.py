@@ -458,6 +458,8 @@ def verify(tmp, pool, quick, jobs):
             tasks[name] = partial(run, PYTHON, f"check-local-{name}.py")
         tasks["central"] = partial(run, halves, "central")
         tasks["global regression"] = partial(run, PYTHON, "global-regression.py")
+    tasks["displacement"] = partial(run, PYTHON, "check-displacement.py",
+                                    diagnostic=b"Signed displacement check passed")
     tasks["tilted dips"] = partial(run, PYTHON, "check-local-slopes.py",
                                    diagnostic=b"Tilted sum from 8")
     tasks["three rigid phases"] = partial(run, PYTHON, "check-local-mixture.py", "--thirds",

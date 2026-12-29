@@ -43,7 +43,12 @@ No human has read this.
 
 The [independent refit](knot-noise.md#a-uniform-gap-for-independent-refitting)
 has a uniform strict gap. This leaves the effect of reusing the data
-to fit the heights on the selected bins. For menus of tree prunings,
+to fit the heights on the selected bins. The [width variation
+bound](#how-unequal-the-widths-must-be) quantifies how much
+the noise would have to fall in any counterexample. The
+[resampling comparison](#resampling-the-bin-heights-at-an-area-maximiser)
+gives a sharp finite-horizon restriction for cuts selected by
+the area objective. For menus of tree prunings,
 a [joint bound on width cost and noise](knot-stein.md#how-much-width-cost-must-remain)
 is cubic in the width cost for small costs, and this power is sharp.
 A [fitting-score bound](knot-stein.md#why-preassigned-trees-miss-the-free-optimum)
@@ -247,9 +252,8 @@ There is also a lower bound for the selected noise,
 $$
  E N_{\pi_t}\ge E m_{\pi_t}-\tfrac12(t-8\lambda/L^3) E C_{\pi_t}. \tag{RN}
 $$
-An independent AI agent checked the interpolation and zero-price
-inequality. The price correction and sharpness argument await
-independent review. No human has read this.
+AI agents independently checked the interpolation, price correction
+and sharpness arguments. No human has read this.
 
 **Interpolation.**
 
@@ -2955,6 +2959,342 @@ convergent subsequence of parameters. Continuity of $R,\mu$ and
 closedness of the violation conditions would contradict the theorem
 at the limit. An independent AI agent checked this deduction from the
 computer-assisted bounds. No human has read this.
+
+### How unequal the widths must be
+
+**Theorem (Computer-assisted).** In the unit-slope experiment suppose
+$R(d,\lambda)\le0.8255$. Let $l$ be the length of the fitted bin at
+zero under the [stationary law](knot-noise.md#looking-from-a-uniform-location)
+and $\mu=E(1/l)$. Then
+$$
+ \min_{A\ge0} E\big|1-A/l\big|>0.027. \tag{14}
+$$
+This is mean absolute deviation from the best single width, divided
+by the mean width, with bins counted equally. In particular, even
+using the best width after seeing the fit,
+$$
+ \Pr\left\{\min_{A\ge0}\sum_I\bigl\lvert |I|-A\bigr\rvert>0.027L\right\}\to1
+$$
+for fits with empirical heights and expected score deficits $o(L)$.
+Also $n=E[(\Delta W_I/l)^2]$, the
+stationary noise per length, satisfies
+$$
+ R\le r_*\quad\Longrightarrow\quad n<\mu-0.00060. \tag{15}
+$$
+Thus a comparison allowing some negative excess noise would still
+suffice. The sign of the excess remains open.
+
+An independent AI agent checked the three lemmas below and the
+comparison with (13), including the arithmetic in the
+[checker](../sim/homogeneous/check-displacement.py).
+The median argument for (15) awaits independent review.
+No human has read this.
+
+The idea is to compare the cuts with an arithmetic progression of
+any spacing $A$. The displacements can now move both ways, extending the
+[ordered comparison](#ordered-cuts-and-little-spare-length). We bound their search by
+iterating a Brownian maximum on the line. A single exponential tent
+attains the worst ratio for one iteration.
+
+#### A signed displacement bound
+
+**Lemma (Paper).** Fix $b>|u|$, let $c(x)=b|x|+ux$ and define
+$$
+ \kappa=1+4b,\qquad \nu_z=\tfrac12+\sqrt{\tfrac14+2z},\qquad
+ w_z=\frac{\nu_z-1}{\nu_z-1+\kappa}.
+$$
+With $\nu=\nu_z$ and $w=w_z$ write
+$$
+ J(z)=\frac{\nu}{\nu-1}\left(1+\frac w{\kappa-1}\right)
+ +\frac{\nu}{(\kappa-1)(\nu+\kappa-1)}
+ \left(1-\frac{w(\kappa-1)}{2\kappa-1}\right),\qquad
+ K=\frac{(b-u)J(b+u)+(b+u)J(b-u)}{2b}.
+$$
+For independent two-sided Brownian motions $B_i$ put
+$Y_i(x)=\exp(B_i(x)-|x|/2)$. With $s_0=0$ and arbitrary fixed $s_m$,
+$$
+ E\sup_{s_1,\dots,s_{m-1}\in\mathbb R}
+ \exp\left(-\sum_{i=1}^m c(s_i-s_{i-1})\right)
+ \prod_{i=1}^{m-1}Y_i(s_i)\le K^{m-1}. \tag{16}
+$$
+
+**Proof.** Start with $F_0(x)=\exp(-c(x))$, then apply
+$$
+ T F(x)=\sup_y e^{-c(x-y)}Y(y)F(y)
+$$
+using the next independent $Y_i$ each time. Every resulting function
+has $F(x)\ge e^{-c(x-y)}F(y)$ for all $x,y$. In particular its
+integral is at least $F(s_m)\int F_0$.
+For each deterministic nonnegative integrable $F$ satisfying this
+inequality, we claim $E\int TF\le K\int F$, with equality for $F_0$.
+
+Assume equality for $F_0$ temporarily. It holds for every translated
+multiple because tilting the law by $Y(p)$ gives
+$Y(p+\cdot)/Y(p)$ the original law of $Y$. Indeed the logarithmic
+increments retain their Brownian covariance, and the shift of their
+means by the covariance with $B(p)$ leaves drift $-|\cdot|/2$.
+Approximate $F$ increasingly by finite maxima of such tents, using
+the heights $F(y)$ at a countable dense set of centres. The displayed
+inequality gives continuity or $F\equiv0$. For each finite maximum
+remove tents dominated by another and process the rest in increasing
+order of centre. If $G$ is the previous maximum and $H$ the new
+tent then $\min(G,H)$ is a single tent. To the left of the rightmost
+old centre, $H$ is below the old tent at that centre, by comparison
+of their heights there and the common left slope of the logarithms.
+From that centre on, $G$ is a single decreasing exponential that
+crosses $H$ between the centres. This proves the assertion.
+Now $T$ preserves maxima and $T(\min(G,H))\le\min(TG,TH)$.
+Integration and subtraction of the single-tent equality prove the
+claim by induction and monotone convergence. Iteration also proves
+finiteness and (16).
+
+To calculate the ratio for $F_0$, on $x\ge0$ divide $TF_0(x)$ by
+$F_0(x)$. The result is
+$$
+ \sup_{y\in\mathbb R} Y(y)\exp(-2b\,\mathrm{dist}(y,[0,x])).
+$$
+Average with $x$ an independent exponential time of rate $z=b+u$.
+Before zero and after $x$ the additional log maxima above the two
+endpoints are independent exponentials $A_-,A_+$ of rate $\kappa$
+by the Brownian drift formula. They are independent of the middle
+path. On $[0,x]$ let $M$ be the maximum of $\log Y$ and $D$ its
+drop from the maximum to the endpoint. They are independent
+exponentials of rates $\nu_z$ and $\nu_z-1$. Indeed at fixed time
+$t$ their density on $m,h>0$ is
+$$
+ e^{-(m-h)/2-t/8}\frac{2(m+h)}{\sqrt{2\pi t^3}}
+ e^{-(m+h)^2/(2t)}
+$$
+by reflection and a drift change. Mixing against $ze^{-zt}$ and
+using the Brownian first-passage Laplace transform gives
+$2z\exp(-\nu_z m-(\nu_z-1)h)$ as claimed.
+
+The ratio averaged over this half-line is therefore
+$E\max(e^{A_-},e^H)$ for $H=M+(A_+-D)_+$.
+The positive part is zero with probability $1-w_z$ and otherwise
+exponential of rate $\kappa$, independently of $M$. Integrating out
+$A_-$ gives $E[e^H+e^{-(\kappa-1)H}/(\kappa-1)]=J(z)$.
+The other half-line uses $z=b-u$. The two halves of $F_0$ have
+masses proportional to $(b+u)^{-1},(b-u)^{-1}$, giving $K$.
+
+#### Ramps on short and long bins
+
+**Lemma (Paper).** On an interval $I=[p,q]$ of length $h$ define
+$f_I(x)=\operatorname{mid}_I-x$ if $h\le1$. Otherwise keep
+the ramp $1/2-(x-p)$ on its left half-unit and
+$(q-x)-1/2$ on its right half-unit, setting it to zero in the middle.
+Concatenate these functions to get $f_\pi$. For any two partitions
+of $[0,D]$ with the same count $m$, with respective endpoints
+$x_i,x_i'$ in increasing order,
+$$
+ \|f_\pi\|^2\le m/12,\qquad
+ \|f_\pi-f_{\pi'}\|^2\le\sum_{i=1}^{m-1}|x_i-x_i'|. \tag{17}
+$$
+There is no minimum width in this lemma.
+
+**Proof.** Each bin contributes $\min(h,1)^3/12$ to the norm
+squared. For the difference, first charge $1/2$ on each part of
+each bin outside its overlap with the bin of equal index in the
+other partition. At points of differing index this charges one,
+no more than the number of endpoint displacements crossing there.
+The squared difference there is at most $2f_\pi^2+2f_{\pi'}^2$.
+The unused amounts $1/2-2f_I^2$ pay for all equal-index overlaps
+as follows.
+
+For a nonempty overlap $O$, interpolate the two sets of endpoints
+linearly in time $t\in[0,1]$. At each point of $O$ the ramp is
+continuous and piecewise linear in $t$. While the interpolated
+interval is short, the derivative is the average of the two
+endpoint velocities. Its square is at most their mean square.
+On a long interval each velocity applies only on its corresponding
+half-unit. For a given endpoint let $\delta$ be its absolute
+displacement. For that endpoint orient time so that the distance
+to the overlap is $t\delta$. The length of $O$ in a short interval
+is at most $(1-t\delta)_+$, and the part of $O$ in the corresponding
+end of a long interval has length at most $(1/2-t\delta)_+$.
+By Jensen in time, the contribution of this endpoint to the squared
+difference on $O$ is thus at most
+$$
+ \frac{\delta^2}{2}\int_0^1(1-t\delta)_+\,dt .
+$$
+Its unmatched tail has length $\delta$. The integral of $1/2-2f_I^2$
+there is at least $\delta^2-2\delta^3/3$ for $\delta\le1$.
+On a short interval the difference from this lower bound is
+$\delta(1-h)(1+h-2\delta)/2\ge0$. On a long interval the absolute
+ramp on the first unit from either end is no greater than on a unit
+bin. For $\delta\ge1$ the integral is at least $\delta/2-1/6$
+by the norm bound. Both bounds cover the displayed contribution,
+which equals $\delta^2/2-\delta^3/4$ up through one and
+$\delta/4$ thereafter. Tails used at the two ends are disjoint.
+This proves (17).
+
+#### Score bound at any reference width
+
+**Lemma (Paper).** For $A>0$ put $e=1-A\mu$, $V=E|1-A/l|$, $t=A^{3/2}$ and
+$C=\theta/24+\log(K)/\theta$ with $\theta>0$.
+As in (10) let $T(t)=E(Y-y)_+$ where $Y$ is the sum of independent
+$N(0,1/4)$ and gamma of shape two and rate $2(t+1)$. Then
+$$
+ \frac{P-R+\lambda\mu}{2\sqrt A}
+ \le (1-e)C+\theta(bV+ue)
+  +\frac{V+e}{2}\left(y+\frac{3}{16t}\right)
+  +T(t)-\frac{t(1+2e)}{12}. \tag{18}
+$$
+
+**Proof.** In units of $A$, let $D=L/A$, write $h_i=x_i-x_{i-1}$
+for bin lengths and $s_i=x_i-i$. Apply the
+[exponential Gaussian comparison](#ordered-cuts-and-little-spare-length)
+to $\theta\int f_\pi\,dW$ for fixed count on the rescaled horizon,
+using (17). Compare with $\sum_{i=1}^{m-1}B_i(\theta^2 s_i)$.
+Include the deterministic log weight
+$-\theta^2\sum_i c(h_i-1)$ on both sides, which does not alter
+the interpolation proof. The expected maximum exponential,
+after subtracting half the variance from each log, is at most
+$K^{m-1}$ by (16) with last argument $\theta^2(D-m)$.
+Compact approximation is valid by integration by parts on the
+ramps and continuity in the endpoints with widths at least $d/A$.
+Subtract $m\log K$ as well and sum over at most $1+L/d$ counts.
+Taking logs and using Jensen gives for any selected partition
+$$
+ E\int f_\pi\,dW
+ \le C E m+\theta E\sum_i c(h_i-1)+O_{d,\theta}(\log(2+L)).
+$$
+
+Only the bins longer than one leave a remainder in $-X$.
+On them apply [the same gap estimate as in (10)](#ordered-cuts-and-little-spare-length).
+Indeed $B=D/12+(D-m)/6+\sum(s^2/4+s^3/12)$ where now
+$s=h_i-1$ on each bin. For $s\le0$ the summand is nonnegative.
+For $s>0$ the remaining Brownian area is the integral of
+$W(x)-(W(x_i)+W(x_{i-1}))/2$ on the middle gap of length $s$.
+Subtracting $t(s^2/4+s^3/12)$ bounds it by the integral there
+of the drift supremum used in (10), plus $3s/(16t)$. Charge $y$
+on the gaps, then pay the positive excess over the entire horizon.
+The expected total gap length divided by $D$ tends to $(V+e)/2$,
+since $\sum(h_i-1)_+=(\sum|h_i-1|+D-m)/2$ and
+$E\sum|h_i-1|/D\to V$ by the stationary law applied to the
+bounded continuous function $|1-A/l|$ for $l\ge d$.
+Converting $-X-tB$ back to score minus risk gives (18).
+
+#### Checking the comparison
+
+Assume $R\le0.8255$. Recall that
+$1.02<d<2.537$, $\lambda<1.48$, $\mu>0.3647$, $d\mu<0.962$.
+Use
+$$
+ a=1/\mu,\quad z=a^{3/2},\quad r=0.962,\quad p=1-r,\quad
+ \rho=\min(r,2.537/a),\quad D=\rho a.
+$$
+In particular $0.925<\rho\le r$, $D>d$, and $\rho<r$ implies
+$z>4$. Put $y=1.19$ in (18). Use the competitor from
+[(13)](#ordered-cuts-and-little-spare-length) at the right endpoint of
+the verified interval containing $D$. It gives
+$$
+ \frac{P+\lambda\mu-0.8255}{2\sqrt a}
+ \ge \sqrt\rho\,[H+T(\rho^{3/2}z)]
+ +\frac{3p}{16\rho z}
+ -\frac{z\rho^2(1+2p)}{12}
+ -\frac{0.74}{z}(r/\rho-1), \tag{19}
+$$
+where
+$$
+ H=r\left(2.73/24+\log(1.845)/2.73\right)
+    +p(2.73+y)>0.4742.
+$$
+Indeed for each $D$ the verified zero-price target per original
+length dominates the right side of (13) there at spare fraction
+$p$. With $D'\ge D$ the right endpoint of the verified interval,
+the competitor loses at most $r\lambda/D'\le r\lambda/D$
+per length at price $\lambda$,
+since every retained action had $r E H_{\rm action}\ge1$,
+and the same competitor is feasible at $d$. Adding $\lambda\mu$
+leaves the displayed price correction. This use of the target
+does not assume a count at floor $D$.
+
+Suppose $V\le v=0.027$ for some $A$. Then $|e|\le v$ and
+$\gamma=A/a=1-e$. Use (18) with
+$$
+ b=1.8,\qquad u=-0.013,\qquad \theta=2.5 .
+$$
+After multiplying its right side by $\sqrt\gamma$, the first
+three terms excluding the $3/(16t)$ payment are at most
+$$
+ \sqrt\gamma(\alpha+\beta e),\qquad
+ \alpha=C+\theta b v+yv/2,\qquad
+ \beta=y/2+\theta u-C.
+$$
+Here $\log K$ lies between $0.56089$ and $0.56091$,
+so $\alpha<0.466096$, $0.2339<\beta<0.234$ and
+$|\beta-\alpha/2|<0.001$.
+By $\sqrt\gamma\le1-e/2$ the product is at most
+$\alpha+(\beta-\alpha/2)^2/(2\beta)<0.46610$.
+For example the logarithm checks follow by enclosing each square
+root in $K$ to $10^{-8}$ by squaring, then bounding the exponential
+of the stated limits between its degree 12 Taylor sum and that sum
+plus twice the next term. The same check gives $H>0.4742$.
+
+To compare the tails let $T_\infty=E(N-y)_+$ for $N\sim N(0,1/4)$.
+The lower Mills bound $\bar\Phi(x)\ge x\varphi(x)/(1+x^2)$ gives
+$T_\infty\le\varphi(2y)/(2+8y^2)<0.002$.
+The function $T(t)$ is convex as a function of $1/(1+t)$ by
+scaling a fixed gamma variable. Interpolate it at $\gamma^{3/2}z$
+between $\rho^{3/2}z$ and infinity. As
+$\sqrt q/(1+q^{3/2}z)$ decreases for $q\ge\rho$,
+$$
+ \sqrt\gamma\,T(\gamma^{3/2}z)
+ \le \sqrt\rho\,T(\rho^{3/2}z)+0.002(\sqrt\gamma-\sqrt\rho).
+$$
+
+Thus (19) exceeds the upper bound from (18) unless the following
+quantity is nonpositive,
+$$
+ \sqrt\rho\,(0.4742+0.002)-0.46610-0.002\sqrt\gamma
+ +\frac1z\left[\frac{3p}{16\rho}
+   -0.74(r/\rho-1)-\frac{3(v+e)}{32\gamma}\right]
+ +\frac z{12}[\gamma^2(1+2e)-\rho^2(1+2p)] .
+$$
+If $\rho<r$ this decreases as $\rho$ increases to $r$, since
+the two positive parts of the derivative are at most
+$0.4762/(2\sqrt{0.925})$ and $0.74/(4\cdot0.925^2)$,
+whereas the negative part has magnitude at least
+$4\cdot0.925/6$. At $\rho=r$, use
+$\sqrt r>0.9808$, $\sqrt\gamma<1.014$ and
+$\gamma^2(1+2e)\ge1-3v^2-2v^3$. The quantity exceeds
+$$
+ -0.00108+0.00220/z+0.000166z>0
+$$
+by the arithmetic-geometric mean inequality. This contradiction
+establishes (14), since $V$ is continuous in $A$ and at least
+$|1-A\mu|$.
+
+The finite-horizon statement follows from the two-uniform-locations
+proof of [convergence of the realised averages](knot-noise.md#convergence-of-the-realised-averages),
+applied to $|1-A/l|$. On compact sets of $A$ the Lipschitz bound
+$1/d$ gives simultaneous convergence in probability. Larger $A$
+can be discarded using $|1-Am/L|$ and $m/L\to\mu>0$.
+The same extension on compact parameter boxes gives the
+[data-chosen version](#ordered-cuts-and-little-spare-length)
+for fits of deficit at most a deterministic $o(L)$ and realised
+loss at most $0.8255$ per length, by continuity and compactness
+as there.
+
+**Width cost.** Weight the law of $l$ by $1/(\mu l)$ to give
+equal weight per bin and write $E_b$ for the resulting expectation.
+The mean is $a=1/\mu$. Split this law at a median into halves,
+splitting any atom there as needed. If the conditional means are
+$a-h$ and $a+h$, then $h$ is the mean absolute deviation from
+the median. By (14), $h/a>v$. Jensen on each half gives
+$$
+ E_b l^3\ge a^3+3ah^2>a^3(1+3v^2).
+$$
+Thus the cost of width and count alone satisfies
+$$
+ E(l^2/12+1/l)=\mu(1+E_b l^3/12)
+ >\mu+\frac{1+3v^2}{12\mu^2}
+ \ge r_*(1+3v^2)^{1/3}>0.826083 .
+$$
+The last two steps minimise in $\mu$ and use $r_*^3=9/16$.
+Since $R=E(l^2/12)+n$, this proves (15). It also gives
+$n<\mu-0.00058$ under the weaker hypothesis $R\le0.8255$.
 
 ### Where to resume
 
