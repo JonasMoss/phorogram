@@ -46,19 +46,18 @@ private theorem thin_chord (W : ℝ → ℝ) (a b : ℝ) (hl : l < p) (hr : p < 
   exact h
 
 private theorem thin_div (hl : l < p) (hr : p < r)
-    (hp : 0 ≤ splitSurplus W a b p)
     (ht : |edgeTurn W l p r|+d ≤ (r-l)/2) :
-    d ≤ splitSurplus W a b l/(p-l) + splitSurplus W a b r/(r-p) := by
+    d ≤ (splitSurplus W a b l - splitSurplus W a b p)/(p-l) +
+      (splitSurplus W a b r - splitSurplus W a b p)/(r-p) := by
   have h₁ := sub_pos.mpr hl
   have h₂ := sub_pos.mpr hr
-  have h₃ := sub_pos.mpr (hl.trans hr)
   have he : (r-l)*splitRadius p a b =
       (r-p)*splitRadius l a b + (p-l)*splitRadius r a b + (p-l)*(r-p)*((r-l)/2) := by
     unfold splitRadius
     ring
   rw [div_add_div _ _ h₁.ne' h₂.ne',le_div_iff₀ (mul_pos h₁ h₂)]
-  unfold splitSurplus at hp ⊢
-  linarith only [mul_nonneg h₃.le hp,mul_le_mul_of_nonneg_left ht (mul_pos h₁ h₂).le,
+  unfold splitSurplus
+  linarith only [mul_le_mul_of_nonneg_left ht (mul_pos h₁ h₂).le,
     thin_chord W a b hl hr,he]
 
 private theorem thin_weight {A v : ℝ} (hs : 0 < s) (hA : s ≤ A) (hv : 0 ≤ v) :
@@ -70,9 +69,29 @@ theorem thin_surplus (hs : 0 < s) (hl : s ≤ p-l) (hr : s ≤ r-p)
     (h₁ : 0 ≤ splitSurplus W a b l) (hp : 0 ≤ splitSurplus W a b p)
     (h₂ : 0 ≤ splitSurplus W a b r) (ht : |edgeTurn W l p r|+d ≤ (r-l)/2) :
     s^2*d ≤ (p-l)*splitSurplus W a b l + (r-p)*splitSurplus W a b r := by
-  have h := thin_div (sub_pos.mp (hs.trans_le hl)) (sub_pos.mp (hs.trans_le hr)) hp ht
+  have h₃ := hs.trans_le hl
+  have h₄ := hs.trans_le hr
+  have h := (thin_div (a := a) (b := b) (sub_pos.mp h₃) (sub_pos.mp h₄) ht).trans
+    (add_le_add (div_le_div_of_nonneg_right (sub_le_self _ hp) h₃.le)
+      (div_le_div_of_nonneg_right (sub_le_self _ hp) h₄.le))
   refine (mul_le_mul_of_nonneg_left h (sq_nonneg s)).trans ?_
   rw [mul_add]
   exact add_le_add (thin_weight hs hl h₁) (thin_weight hs hr h₂)
+
+/-- If the coarse path is arbitrary, the middle surplus can be
+negative. Charge its absolute value to both incident edges. -/
+theorem thin_surplus_abs (a b : ℝ) (hs : 0 < s) (hl : s ≤ p-l) (hr : s ≤ r-p)
+    (ht : |edgeTurn W l p r|+d ≤ (r-l)/2) :
+    s^2*d ≤ (p-l)*(|splitSurplus W a b l|+|splitSurplus W a b p|) +
+      (r-p)*(|splitSurplus W a b p|+|splitSurplus W a b r|) := by
+  have h₁ := hs.trans_le hl
+  have h₂ := hs.trans_le hr
+  have hv (x y : ℝ) : x-y ≤ |x|+|y| := (le_abs_self _).trans (abs_sub _ _)
+  have h := (thin_div (a := a) (b := b) (sub_pos.mp h₁) (sub_pos.mp h₂) ht).trans
+    (add_le_add (div_le_div_of_nonneg_right (hv _ _) h₁.le)
+      (div_le_div_of_nonneg_right ((hv _ _).trans_eq (add_comm _ _)) h₂.le))
+  refine (mul_le_mul_of_nonneg_left h (sq_nonneg s)).trans ?_
+  rw [mul_add]
+  exact add_le_add (thin_weight hs hl (by positivity)) (thin_weight hs hr (by positivity))
 
 end OracleCount.GridCone
