@@ -3,10 +3,29 @@ from fractions import Fraction as F
 from itertools import product
 import unittest
 
-from witness_price import aggregate, height_fold, height_surplus, pointwise_limit, price
+from witness_price import aggregate, height_fold, height_surplus, location_price, pointwise_limit, price
 
 
 class WitnessPrice(unittest.TestCase):
+    def test_location_price(self):
+        # In the relaxed problem a band can keep or discard each site.
+        # Compare all two-band choices, including zeros and signed costs.
+        for x,y,z in product((-1,0,2),repeat=3):
+            rows = [[(1,x),(0,z),(2,y)],[(3,z),(5,x),(1,y)]]
+            bands = list(zip([1,4],rows))
+            values = [F(1)]
+            for d,pairs in bands:
+                def means(t):
+                    for keep in product((0,1),repeat=len(pairs)):
+                        cells = [(m,p) for (m,p),k in zip(pairs,keep) if k]
+                        yield (d*t+sum(m*p for m,p in cells))/(d+sum(m for m,_ in cells))
+                values = [w for t in values for w in means(t)]
+            self.assertEqual(location_price(1,bands),min(values))
+        with self.assertRaises(ValueError):
+            location_price(1,[(0,[(1,0)])])
+        with self.assertRaises(ValueError):
+            location_price(1,[(1,[(-1,0)])])
+
     def test_pointwise_limit(self):
         moment,mass = pointwise_limit()
         self.assertLess(moment,F('1.201'))

@@ -602,4 +602,27 @@ theorem pointwise_normalized {v L : ℝ} (hv : 0 ≤ v)
   have hp : (0:ℝ) < 2 ^ n := by positivity
   linarith [mul_le_mul_of_nonneg_right hL (show 0 ≤ v + 1 by linarith)]
 
+/-- In a height band the loose upper masses only need a common lower
+bound on the preceding loose mass. See cart-walls.md, 'One bound across
+all winning locations'. The likelihood inequality is a hypothesis. -/
+theorem location_band {ι : Type*} (s : Finset ι) (g b d : ι → ℝ)
+    {P D v w : ℝ} (hP : 0 ≤ P) (hD : 0 < D)
+    (hg : ∀ i ∈ s, 0 ≤ g i)
+    (mass : ∀ i ∈ s, D * g i ≤ P * b i)
+    (price : 0 ≤ D * (v-w) + ∑ i ∈ s, b i * min 0 (d i-w)) :
+    (P + ∑ i ∈ s, g i) * w ≤ P*v + ∑ i ∈ s, g i * d i := by
+  have hterm : ∀ i ∈ s, P * (b i * min 0 (d i-w)) ≤ D * (g i * (d i-w)) := by
+    intro i hi
+    rw [← mul_assoc, ← mul_assoc]
+    rcases le_total 0 (d i-w) with h|h
+    · rw [min_eq_left h, mul_zero]
+      exact mul_nonneg (mul_nonneg hD.le (hg i hi)) h
+    · rw [min_eq_right h]
+      exact mul_le_mul_of_nonpos_right (mass i hi) h
+  have hh := Finset.sum_le_sum hterm
+  rw [← Finset.mul_sum, ← Finset.mul_sum] at hh
+  simp only [mul_sub (g _) _ _, Finset.sum_sub_distrib, ← Finset.sum_mul] at hh
+  apply le_of_mul_le_mul_left _ hD
+  linarith [mul_nonneg hP price]
+
 end OracleCount.Cart.WallStep

@@ -344,6 +344,7 @@ open OracleCount.Cart
 #print axioms WallStep.height_passage
 #print axioms WallStep.height_min
 #print axioms WallStep.height_fold
+#print axioms WallStep.location_band
 #print axioms WallStep.pointwise_limit
 #print axioms WallStep.pointwise_normalized
 #print axioms Wedge.partial_credit

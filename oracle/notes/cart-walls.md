@@ -385,3 +385,54 @@ $$
 This includes any free-state prices at these lengths by the definition of the limsup. Hence $V_n+1.27\le 12.57\cdot 2^n$. Restoring the common unit and using $L<3.635$ gives the claimed obstruction. The missing information is substantial even when the price keeps both lines. In particular the ceiling $M\le A+c$ used in this proof can be imposed afresh at every length in the relaxation. The true tree has to inherit its ceilings from actual cuts.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) proves this last dyadic induction in `WallStep.pointwise_limit` and the final comparison in `WallStep.pointwise_normalized` assuming the stated price inequalities and the bounds on $L$ and the sign of the price. See the [reproduction commands](../sim/cart/gate/README.md#continuous-winning-heights) for the computer-assisted steps.
+
+## One bound across all winning locations
+
+**Paper.** A common denominator allows the Bellman test to average over locations even when the effect of older cuts is unknown. It uses a different ordering from (2). This is a way around the requirement in [the pointwise obstruction](#why-pointwise-prices-alone-cannot-reach-three). The comparison and its application to pricing have not had independent AI review. No human has read this.
+
+Use [the signed pin law](#the-measure-at-the-winning-cut) with two incoming upper walls $U\le V$. Let $F_U(t)$ be its total mass with $M\le t$, and $P_U(B;a,b)$ the mass with winner in a Borel set $B$ and $a<M\le b$. Use matching notation for $V$. One can normalize the two laws separately. For $a<b$,
+$$
+       F_V(a) P_U(B;a,b)\ \le\ F_U(a) P_V(B;a,b).                 \tag{12}
+$$
+In particular, relative to the mass already seen **across all locations**, every set of locations has at most its growth under the looser law. The denominator in (12) does not depend on the set $B$.
+
+### Proof of the location comparison
+
+First take finitely many test sites, positive slack at contacts and the same outer pins in both laws. For any $m$ impose the signed maxima cap $M\le m$ under $V$. The extra event of passing $U$ is decreasing in the ordinates. Its probability in this capped law is $F_U(m)/F_V(m)$, in a common unnormalized convention. This is nonincreasing in $m$ by association, since passing the smaller signed cap is another decreasing event.
+
+Now fix the ordinate at one search site $x$ to its largest allowed signed value $C_m(x)$. If this violates $V$ the site contributes nothing. Otherwise the chance of passing the extra restrictions at this pin is at most the preceding ratio. Indeed, conditional on the ordinate, the adjoining ordinates are tilted by increasing exponentials as the pin rises. Use association in their common upper box. The extra test on the pinned ordinate itself is decreasing too. Thus the largest possible pin gives the least chance of passing the extra tests. The conditional kernels at the top are understood as limits from within the box, apart from finitely many equality heights which do not affect the integral.
+
+The density for this site to win at height $m$ is exactly its ordinary pin density times the mass passing all other tests and the signed cap there. The ratio of the two winning densities is therefore at most $F_U(m)/F_V(m)$, hence at most $F_U(a)/F_V(a)$ on the band. Integrate over the band and sum over any set of sites. This argument uses the actual height of the maximum. It does not assume independent test sites.
+
+Pass to dense grids including all domain edges. With positive slack, the monitored events converge by continuity and the maximizing sites converge almost surely by uniqueness. One may first weight the site inequality by an arbitrary nonnegative continuous function of location. The height boundaries have zero mass by absolute continuity of the search law. At contacts take the common inward pin limits used for (2). Each normalization occurs once on each side of (12). Convergence of the laws on the search follows from the endpoint collar construction even when the contact types differ. The inequalities against continuous functions give domination on all Borel sets by regularity. This proves (12).
+
+### The band update
+
+Suppose a lower mean $v$ has been proved under $U$ through height $a$. For the next band, use a partition of locations and lower conditional payment bounds $d_j$ on its cells, including child prices if desired. Take
+$$
+      0<D\le F_V(a),\qquad B_j\ge P_V(\text{cell }j;a,b).
+$$
+Then any $w$ satisfying
+$$
+                D(v-w)+\sum_j B_j\min(0,d_j-w)\ge0                \tag{13}
+$$
+is a lower mean through $b$. Multiply (13) by $F_U(a)$. For negative differences use (12) and for positive ones use nonnegativity. This bounds $D$ times the true surplus through $b$ from below by zero. The argument works for signed prices, and one may change the reference wall between bands if each step uses a consistent normalization.
+
+For the largest $w$ in (13) start with mass $D$ and mean $v$. Process the $d_j$ in increasing order, adding the full mass $B_j$ at $d_j$ whenever that lowers the current mean. This gives equality in (13) because every included price is at most the final mean and every excluded price is at least that mean. Equivalently this is the sharp minimum when the rescaled band masses are constrained only to lie in $[0,B_j]$ independently. For example, with initial mean 1, $D=4$ and prices 0 and 2, each of upper mass 1, the lower mean is $4/5$. Replacing both prices by the worse one gives only $2/3$.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) proves the finite implication in `WallStep.location_band` assuming the mass comparison and (13). [The rational implementation](../sim/cart/gate/witness_price.py) uses the sorted update. [Its tests](../sim/cart/gate/test_witness_price.py) compare 27 two-band examples with all endpoint assignments.
+
+### Computing the reference masses
+
+With the common free bridge normalization the density per $dp\,dm$ from (4) is
+$$
+        \frac{\phi(z)F(g_z^L)F(g_z^R)}
+             {2\sqrt{pq(4p-1)(4q-1)}} .                          \tag{14}
+$$
+Indeed the free transition product divided by the return density contributes $\phi(z)/r$, the pin Jacobian and crossing factor give $r/2$, and each entrance scaling contributes the reciprocal square root of its arm length times its time factor. The length cancels when changing location to a fraction. For a first-quarter line on an arm replace its entrance coefficient by the weighted one with factor $(2\sqrt p H-z\sqrt q-\sqrt{4p-1}\,B(1))_+/(2\sqrt p)$, using the same convention throughout. Unlike a pointwise comparison, (12) needs the relative constants between locations. For either orientation put the shorter fraction equal to $(1+x^2)/4$, $0<x<1$. The geometric factor times $dp$ becomes $dx/(4\sqrt{pq(2-x^2)})$, removing both singularities.
+
+A more general simplification holds for an endpoint test written as an upper bound on $D$ inside the search, with support starting at that endpoint and a nondecreasing bound in inward distance. If the winning pin is in its support, the bound past the pin in the search is redundant. At those sites the winning height is already below it. If the pin lies beyond its support, no part reaches the other arm. Thus each such endpoint test can be imposed on its own arm when its support ends by the far edge of the search. In particular a ceiling $Y(u)\le Hu+\kappa A u^2/4$ on an initial segment gives the bound
+$$
+               D(t)\le 2\sqrt{t/(1-t)}(H+A-(1-\kappa)At)
+$$
+at inward fraction $t=u/4$ in the search. Its derivative has the sign of $H+A-(1-\kappa)At(3-2t)$. On portions without the required monotonicity one can raise the bound to its running maximum for a looser reference. This does not enlarge the original support.

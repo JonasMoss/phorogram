@@ -264,3 +264,27 @@ def pointwise_limit():
     assert F('1.201')+F('.054')+F('.0002')<F('1.27')
     assert F('3.635')**3>48 and F('3.635')*F('12.57')<16*F('2.856')
     return max(worst),min(least)
+
+
+def location_price(initial, bands):
+    """Lower mean across locations under a tighter unknown wall.
+
+    Each band supplies a positive lower bound for the loose mass BELOW
+    that band and (loose upper mass, lower payment) by location. The
+    initial price is valid under the tight law below the first band.
+    """
+    v = F(initial)
+    for lower, cells in bands:
+        den = F(lower)
+        if den<=0:
+            raise ValueError("positive starting mass required")
+        num = den*v
+        pairs = sorted((F(price),F(mass)) for mass,price in cells)
+        for price,mass in pairs:
+            if mass<0:
+                raise ValueError("negative upper mass")
+            if price*den<num:
+                num += mass*price
+                den += mass
+        v = num/den
+    return v
