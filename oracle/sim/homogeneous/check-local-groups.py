@@ -1,5 +1,8 @@
 """Integer lower sums in knot-noise.md for 'Grouping paths by height barriers'
-and the score contribution in 'Two increments at a common cut'.
+and the score contributions in 'Two increments at a common cut'
+and 'A single split can cross all 32 levels'.
+For the stepped walls floats only propose rational multipliers.
+Also check the arithmetic for the two shared bins in (SC).
 
 Run with Python 3, no packages. Heights and times are in hundredths.
 Every transition includes the destination cell width and has denominator D.
@@ -7,7 +10,7 @@ Every transition includes the destination cell width and has denominator D.
 from fractions import Fraction as Q
 from functools import lru_cache
 from itertools import product
-from math import isqrt
+from math import copysign, isqrt, sqrt
 
 if not __debug__:
     raise RuntimeError("Run with assertions enabled.")
@@ -254,22 +257,146 @@ def check_packing():
     assert transfer(a[::-1], pack(b), len(a)-1, 7) == expected
 
 
-def outer(R, shift, band):
+def stepped_score(row, walls, retain=False):
+    """A different minimum height for each outer distance."""
+    j, h, G, L, M, R, C = row
+    assert all(i % 5 == 0 for i in (L, *(z for _, z in walls)))
+    layers = [(R, L)] + walls
+    assert all(r < s and x >= y > 0 for (r, x), (s, y) in zip(layers, walls))
+    assert walls[-1][0] == 300
+    layers = [(Q(r, 100), Q(x, 100)) for r, x in layers]
+    h, G, M, R, C = (Q(i, 100) for i in (h, G, M, R, C))
+    v = Q(j, 4)
+    A, lo, hi = Q(6859, 12000), Q('2.6189'), Q('2.619')
+    assert lo**2 < 12*A < hi**2 and hi*h*h <= 2*C
+    assert R >= 1+h and A*M*(M**2-1) > v
+    if not retain:
+        assert M < 1+h and (R-h >= 2 or (1-h)*A*((R-h)**2-1) >= v)
+        assert ((1-h)*G**2 > v if G**2 <= A else 4*G**2*A > (v/(1-h)+A)**2)
+
+    def price(s, t, a, b, p, excess, cap, diff, value):
+        # Only nominate multipliers here. A rational check must pass below.
+        alpha, beta = a/(1-s), b/(1-t)
+        for factor in (1, .7, 1.5, .5, 2, .3, 3, .15, 5, .07, .03):
+            z = max(alpha, beta) + 6*factor/sqrt(max(1.e-9, excess))
+            x = a*alpha/(z-alpha)
+            y = b*beta/(z-beta)
+            w = p/(z-1)
+            den = x+y+w
+            g = (y*(2*t+b)+w*(t-s)-x*(2*s+a)+2*diff/2.619)/den
+            if abs(g) > cap:
+                n = a+b+p
+                g = (g*den+copysign(n*cap, g))/(den+n)
+            # Avoid testing every losing proposal on a wide box.
+            k = x*(2*s+a+g)**2 + y*(2*t+b-g)**2 + w*(t-s-g)**2
+            if value + 2.619*g*diff - z*excess > 1.71*k:
+                yield Q(round(1024*z), 1024), Q(round(1024*g), 1024)
+
+    def passes(small, length, left, right):
+        s, S = small
+        p, P = length
+        a, B = left
+        b, D = right
+        t, H = max(s, p-S), P-s
+        if retain:
+            H = min(H, 1-h)
+        if t > H:
+            return True
+        W = v-A*(p*(p*p-1)+(1-S)*(a*a-1)+(1-H)*(b*b-1))
+        if W < 0:
+            return True
+        u, U, w, V = s+a, S+B, t+b, H+D
+        n, N = a+p+b, B+P+D
+        x = next(val for end, val in layers if U <= end)
+        y = next(val for end, val in layers if V <= end)
+        m = (x+y)/2
+        cap = (u*u+w*w+4*m/hi)/N
+        value = 4*m*m/N + lo*m*n - 3*A*(S*B*U+H*D*V-s*t*p)
+        value -= max(0, 3*A*U*V-lo*m)*max(U-w, V-u)**2/n
+        for z, g in price(*map(float, (S, H, B, D, P, W, cap, x-y, value))):
+            if z*(1-S) <= B or z*(1-H) <= D or z <= 1:
+                continue
+            k = (B**2*max(abs(u+s+g), abs(U+S+g))**2/(z*(1-S)-B)
+                 + D**2*max(abs(w+t-g), abs(V+H-g))**2/(z*(1-H)-D)
+                 + P*max(abs(H-s-g), abs(max(0, t-S)-g))**2/(z-1))
+            slope = g*(x-y)
+            gain = value+(lo if slope >= 0 else hi)*slope-z*W
+            if gain > 3*A*(k+N*max(0, abs(g)-cap)**2):
+                return True
+        return False
+
+    todo = [[(h, M/2), (Q(1), M), (Q(1), Q(2)), (Q(1), Q(2))]]
+    while todo:
+        box = todo.pop()
+        if passes(*box):
+            continue
+        i = max(range(4), key=lambda i: box[i][1]-box[i][0])
+        x, y = box[i]
+        assert y-x > Q(1, 16384), (j, box)
+        mid = (x+y)/2
+        for span in ((x, mid), (mid, y)):
+            todo.append(box[:i]+[span]+box[i+1:])
+
+
+def rival_scores():
+    """Dual bounds for the six rows of check-local-rivals.cpp."""
+    for row, stairs in [
+            ((1, 20, 56, 105, 119, 145, 6), [(160, 95), (180, 85), (200, 50), (300, 10)]),
+            ((2, 31, 86, 125, 130, 182, 13), [(200, 95), (220, 70), (245, 35), (300, 15)]),
+            ((3, 41, 123, 145, 140, 221, 23), [(250, 95), (300, 45)]),
+            ((1, 16, 0, 115, 119, 145, 4), [(160, 105), (180, 95), (200, 60), (300, 20)]),
+            ((2, 18, 0, 150, 130, 182, 5), [(200, 120), (220, 95), (245, 60), (300, 40)]),
+            ((3, 18, 0, 175, 140, 221, 5), [(250, 125), (300, 75)])]:
+        stepped_score(row, stairs, retain=not row[2])
+        j, h, g, height, _, end, c = row
+        print("Rival profile", int(not g), j, h, c, end, height,
+              *(v for step in stairs for v in step))
+
+
+@lru_cache(None)
+def descending(steps):
+    """From R to 3 stay above the step wall, optionally hitting its first five cells."""
+    size = 780
+    time, drop = steps[-1]
+    phi = kernel(time)
+    integral = [0]
+    for i in range(size+drop+1):
+        integral.append(integral[-1]+2*phi(i+1)[0])
+    stay = integral[:size+drop]
+    hit = [v if i < 5 else integral[i+1]-integral[i-4] for i, v in enumerate(stay)]
+    for duration, old in reversed(steps[:-1]):
+        assert 0 <= old <= drop
+        g = kernel(duration)
+
+        def difference(k):
+            return max(0, g(k-10)[0]-g(k)[1])
+
+        new, marked = [], []
+        for x in range(size+old):
+            total = part = 0
+            for y in range(max(0, x-280), min(x+281, size+old)):
+                u = y+drop-old
+                keep = step(x, y, duration, 0)
+                total += keep*stay[u]
+                if x < 5 or y < 5:
+                    part += keep*stay[u]
+                else:
+                    part += min(difference(x+y), difference(x+y+2))*stay[u]
+                    part += step(x, y, duration, 5)*hit[u]
+            new.append(total//D)
+            marked.append(part//D)
+        stay, hit, drop = new, marked, old
+    return stay[drop:], hit[drop:]
+
+
+def outer(R, shift, band, unit=False, stairs=()):
     """Subtract m, the lower endpoint of the minimum cell on [1,R].
-    On [R,3] stay above -shift, optionally dipping below 5-shift.
+    On [R,3] stay above -shift minus any step drop, optionally visiting
+    the five cells above this boundary.
     """
     width = 400
-    phi = kernel(300-R)
-    integrals = [0]
-    for i in range(width+shift+1):
-        integrals.append(integrals[-1]+2*phi(i+1)[0])
-    tail = []
-    for i in range(shift, shift+width):
-        # Each difference is a sum of five lower rectangle weights.
-        if band and i >= 5:
-            tail.append(integrals[i+1]-integrals[i-4])
-        else:
-            tail.append(integrals[i])
+    tail = descending(stairs or ((300-R, 0),))[int(band)][shift:shift+width]
+    assert len(tail) == width
 
     # The earlier minimum must be in [0,5). Above the band the density
     # depends on x+y. Reverse the input to use sums instead of differences.
@@ -284,19 +411,24 @@ def outer(R, shift, band):
         # If either endpoint is in the band, survival above zero suffices.
         part = sum(step(i, j, R-100, 0)*tail[j] for j in range(width if i < 5 else 5))
         one[i] += part//D
+    if unit:
+        return one
     return transfer(one, free(50, range(width), range(-650, 350)), width-1, 1000)
 
 
-def score_mass(row):
+def score_mass(row, unit=False, walls=()):
     j, h, G, L, _, R, C = row
+    stairs = tuple((r-l, L-m) for (l, _), (r, m) in zip([(R, L)]+list(walls), walls))
     heights = range(5*(G//5+1), 351, 5)
     xs, ys = range(-250, 350), range(-300, 400)
     assert ys.start-heights[-1] >= -650 and ys.stop-heights.start <= 350
-    mid = free(50-h, xs, ys)
+    if unit:
+        ys = range(0, 750)
+    mid = free((100 if unit else 50)-h, xs, ys)
 
     @lru_cache(None)
     def far(shift, band):
-        return outer(R, shift, band)
+        return outer(R, shift, band, unit, stairs)
 
     @lru_cache(160)
     def early(m, z, event):
@@ -321,7 +453,7 @@ def score_mass(row):
         return transfer([weight(x) for x in xs], mid, len(xs)-1, len(ys))
 
     def sides(z, event):
-        # Group by the cell at 1/2. Separate attaining the minimum band
+        # Group by the cell at time 1/2 or 1. Separate attaining the minimum band
         # on [1,3] from staying above it. For z=0 only survival matters.
         hit, above = [0]*len(ys), [0]*len(ys)
         for m in heights:
@@ -331,8 +463,12 @@ def score_mass(row):
 
             def add(target, shift, band=False):
                 f = far(shift, band)
-                for i, y in enumerate(ys):
-                    target[i] += s[i]*f[y-m+650]
+                if unit:
+                    for i, p in enumerate(f):
+                        target[m+i] += s[m+i]*p
+                else:
+                    for i, y in enumerate(ys):
+                        target[i] += s[i]*f[y-m+650]
 
             # If m=L-z this half already reached the band before R.
             shift = m-L+z
@@ -344,7 +480,7 @@ def score_mass(row):
         return hit, above
 
     def match(left, right):
-        # The two heights at 1/2 must differ by less than sqrt(v).
+        # The two heights at the grouping time must differ by less than sqrt(v).
         gap = isqrt(2500*j)
         prefix = [0]
         for p in right:
@@ -389,7 +525,118 @@ def crossing_mass():
     return Q(both, D**10)
 
 
+def shared_cut_checks():
+    """Check the loss margins in (SC) with rational arithmetic."""
+    d = Q('1.9')
+    lo, hi = Q('2.6189'), Q('2.619')
+    A = d**3/12
+    assert lo**2 < d**3 < hi**2 and A < Q('.572')
+    assert 2*Q('.36')**2 < Q('.25')+Q('.011')
+    cut = Q('.7')
+    assert (lo+Q('1.5'))**2 > 4*cut*(hi+Q('1.5'))+4*cut**2
+    assert 2*(hi+Q('.01')) < 5*lo
+    assert Q('.011') - 5*Q('.01')**2 > Q('.01')
+    w = Q('1.05')
+    for row in [('1.5', '.36', '.1368', '.137', '.021097'),
+                ('.01', '.7', '.065', '.066', '.028014')]:
+        delta, q, low, high, saving = map(Q, row)
+        assert 0 < delta < lo/2+q
+        assert low < (w-1)*(lo/2+delta/w) < (w-1)*(hi/2+delta/w) < high
+        assert 2*q*low-high**2-Q('.572')*(w*w-1) == saving > Q('.011')+Q('.01')
+
+    # The wider separation at the equal-bin benchmark.
+    p, delta, w = Q('2.37'), Q('.1'), Q('1.4')
+    q = p-lo/2
+    error = (5*q*q+2*q*(hi+delta))*(delta/p)**2
+    assert d*d/12+(2*(p-hi/2)**2-error)/(2*d) > Q('.886')
+    assert p-delta+delta/w > hi*w/2
+    assert (A*(1+w*w)+q*q+(p-delta+delta/w-lo*w/2)**2)/(2*d) < Q('.81')
+
+
+def plateau_score(v, L):
+    """One cut at zero beats all affordable central triples."""
+    low, high = Q('2.618'), Q('2.619')
+    assert low**2 < Q('6.859') < high**2
+    assert Q('.571') < Q('6.859')/12 < Q('1.715')/3
+
+    def wins(early, box):
+        # Lower and upper endpoints. By reflection s <= p-s = t.
+        (s, S), (p, P), (a, A), (c, C) = box
+        if 2*s > P:
+            return True
+        t, T = max(p-S, p/2), P-s
+        overlap = s + min(1, t)
+        left, right = S+A, T+C
+        room = v - Q('.571')*(overlap*(p*p-1) + (1-S)*(a*a-1) + max(1-T, 0)*(c*c-1))
+        if room < 0:
+            return True
+        gain = L*L*(1/left+1/right) + low*(a+p+c)*L
+        gain -= Q('1.715')*(S*A*left+T*C*right-s*t*p)
+        gain -= 2*(max(0, high*S-2*L/left)+max(0, high*T-2*L/right))
+        if not early:
+            return gain > 4*(1/p+1/a+1/c)
+        gain -= max(A/(1-S), P/overlap)*room + 4/c
+        return gain > 0 and gain**2*overlap > (high*(P+A)*P)**2*room
+
+    for early in (True, False):
+        s = (Q(0), Q(1, 2)) if early else (Q(1, 2), Q(1))
+        todo = [[s] + [(Q(1), Q(2))]*3]
+        while todo:
+            box = todo.pop()
+            if wins(early, box):
+                continue
+            i = max(range(4), key=lambda i: box[i][1]-box[i][0])
+            x, y = box[i]
+            assert y-x > Q(1, 256), (v, L, box)
+            mid = (x+y)/2
+            for span in ((x, mid), (mid, y)):
+                todo.append(box[:i]+[span]+box[i+1:])
+
+
+def plateau_mass(L):
+    """A common band of width .32 for four observed heights."""
+    scale = 10**50
+
+    def lower(x):
+        val = (1-x/65536)*scale//1
+        assert val > 0
+        for _ in range(16):
+            val = val*val//scale
+        return Q(val, scale)
+
+    # Lower bounds for the first sine term and upper bounds for the tail.
+    assert Q('1.233') < Q('3.14159')**2/8 < Q('3.14160')**2/8 < Q('1.234')
+    assert lower(Q('1.234')) > Q('.29') and lower(Q('3.085')) > Q('.045')
+    assert (1+Q('4.932')/1024)**1024 > 125
+    assert (1+Q('6.165')/1024)**1024 > 300
+    assert (1+Q('12')/1024)**1024 > 10000
+    assert Q('.29')-4*Q('.008')/(1-Q('.01')) > Q('.25')
+    assert 4/Q('3.14160')*(Q('.045')-Q('.0001')/(1-Q('.01'))) > Q('.05')
+    assert Q('.56')**2*Q('3.14160') < 1
+    x, y = [], []
+    for i in range(100):
+        h = Q(i, 100)
+        sine = min(Q('1.4')*h, Q('.4')+Q('.6')*h)
+        x.append(Q('.56')*lower((L+h+Q('.01'))**2)*sine/100)
+        y.append(sine*sine/100)
+
+    def both(a, b):
+        return (sum(x[a:b], Q(0))*sum(y[a:b])/80)**2
+
+    return sum(both(i, i+32)-both(i+1, i+32) for i in range(100))
+
+
 if __name__ == '__main__':
+    for j, height, digits, minimum in ((7, 27, 18, 308), (8, 29, 19, 234),
+                                        (16, 37, 24, 180), (32, 48, 33, 335)):
+        L = Q(height, 10)
+        plateau_score(Q(j, 4), L)
+        bound = plateau_mass(L)
+        assert isinstance(bound, Q) and bound*10**digits > minimum
+        print('Plateau crossing up to level, digits, lower bound:',
+              j, digits, bound*10**digits//1)
+    rival_scores()
+    shared_cut_checks()
     score_checks()
     check_small_grid()
     large, small = masses()
@@ -407,6 +654,21 @@ if __name__ == '__main__':
         fixed, combined = score_mass(row)
         assert fixed >= Q(base, 10**9) and combined >= Q(total, 10**9)
         print('Level, cut at zero, full interval in billionths:',
+              row[0], fixed*10**9//1, combined*10**9//1)
+    unit_bounds = [(367267, 749035), (67943, 121200), (4671, 6094)]
+    for row, (base, total) in zip(ROWS, unit_bounds):
+        fixed, combined = score_mass(row, unit=True)
+        assert fixed >= Q(base, 10**9) and combined >= Q(total, 10**9)
+        print('At one, level, cut at zero, full interval in billionths:',
+              row[0], fixed*10**9//1, combined*10**9//1)
+    for row, walls in [
+            ((1, 20, 56, 105, 119, 145, 6), [(160, 95), (180, 85), (200, 50), (300, 10)]),
+            ((2, 31, 86, 130, 130, 182, 13), [(200, 100), (220, 75), (245, 40), (300, 20)]),
+            ((3, 41, 123, 150, 140, 221, 23), [(250, 100), (300, 50)])]:
+        stepped_score(row, walls)
+        fixed, combined = score_mass(row, unit=True, walls=walls)
+        assert fixed > 0 and combined >= fixed
+        print('Descending walls, level, fixed, interval in billionths:',
               row[0], fixed*10**9//1, combined*10**9//1)
     assert 188597301+sum(t for _, t in bounds) == 189340901
 
