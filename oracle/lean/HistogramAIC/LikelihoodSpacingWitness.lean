@@ -185,14 +185,14 @@ theorem event : ∀ᶠ n : ℕ in atTop,
   apply available s
   exact by_contra fun he => hX (subset_toMeasurable _ S he)
 
-theorem move [NeZero n] {W p δ : ℝ} (s : Size n) (h : Strip.Small n W 4)
+theorem candidate [NeZero n] (s : Size n)
     (w : Window X 0 1 (scanLevel n)) (av : Available X)
-    (hl : 0 ≤ l) (hr : r ≤ 1) (c : cap X (pathCap n W) l r)
+    (hl : 0 ≤ l) (hr : r ≤ 1)
     (f : Bin X l x) (e : Bin X x y) (g : Bin X y r)
     (short : Rate.mass n x y ≤ 2*n*longWidth n)
     (long : 2*n*longWidth n ≤ Rate.mass n y r)
-    (low : excess X x y + excess X l x + excess X y r + 1 + δ ≤ price n 14) :
-    Slack.improvesBy X (pathCap n W) p δ (l,x) (x,y) (y,r) := by
+    : ∃ a b, Bin X l a ∧ Bin X a b ∧ Bin X b r ∧ obs X a ∧ obs X b ∧
+        max y b - min x a ≤ 4*longWidth n ∧ price n 14 ≤ excess X a b := by
   have hn := s.base.pos
   have hj := s.base.level.1
   have hu : 0 < longWidth n := pos_of_mul_pos_right (by linarith [s.large] :
@@ -215,10 +215,20 @@ theorem move [NeZero n] {W p δ : ℝ} (s : Size n) (h : Strip.Small n W 4)
   have right := Bisect.filled w hj (l:=b) (by linarith [z.lt,f.lt]) hr
     (by linarith [s.large,mul_lt_mul_of_pos_left hb hn,mul_le_mul_of_nonneg_left hd hn.le,
       mul_lt_mul_of_pos_left e.lt hn])
-  apply h.move w hl hr c f e g left z right oa ob _ (low.trans hz)
+  refine ⟨a,b,left,z,right,oa,ob,?_,hz⟩
   rw [min_eq_left ha.le,sub_le_iff_le_add]
   exact max_le (by linarith) (by linarith)
 
+theorem move [NeZero n] {W p δ : ℝ} (s : Size n) (h : Strip.Small n W 4)
+    (w : Window X 0 1 (scanLevel n)) (av : Available X)
+    (hl : 0 ≤ l) (hr : r ≤ 1) (c : cap X (pathCap n W) l r)
+    (f : Bin X l x) (e : Bin X x y) (g : Bin X y r)
+    (short : Rate.mass n x y ≤ 2*n*longWidth n)
+    (long : 2*n*longWidth n ≤ Rate.mass n y r)
+    (low : excess X x y + excess X l x + excess X y r + 1 + δ ≤ price n 14) :
+    Slack.improvesBy X (pathCap n W) p δ (l,x) (x,y) (y,r) := by
+  obtain ⟨a,b,left,z,right,oa,ob,hu,hz⟩ := candidate s w av hl hr f e g short long
+  exact h.move w hl hr c f e g left z right oa ob hu (low.trans hz)
 
 open Slack
 

@@ -3287,8 +3287,12 @@ minimax claim over all of $\ell^2$.
   bounds the number of large grid deviances (**Lean**).
   [<code>Short.LongGrid.uniform</code>](../lean/HistogramAIC/LikelihoodLongTransfer.lean)
   transfers the bound to long bins on all capped paths under
-  the global scan (**Lean**). Next combine this with the spacing
-  deficit and control adjacent short runs.
+  the global scan (**Lean**).
+  [<code>Short.Isolated.Control.fitted</code>](../lean/HistogramAIC/LikelihoodIsolated.lean)
+  and [<code>Short.Isolated.Control.priced</code>](../lean/HistogramAIC/LikelihoodIsolated.lean)
+  bound isolated low-reward shorts (**Lean, conditional** on the
+  common event and retention or priced optimality). Next control
+  adjacent short runs and high-reward shorts above the tiny cutoff.
   Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for

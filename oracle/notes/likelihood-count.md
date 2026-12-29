@@ -4160,8 +4160,8 @@ bounds the sum of
 $(x-14\log L-1-A_1-A_2-A_3)_+$ over all such overlapping triples
 by $3\varepsilon$ for paths within $\varepsilon$ of the priced
 optimum. [<code>Short.Witness.winner</code>](../lean/HistogramAIC/LikelihoodSpacingWitness.lean)
-gives zero for a priced winner. Controlling the neighbouring
-deviances and runs of adjacent shorts remains open.
+gives zero for a priced winner. The next results control the neighbouring
+deviances.
 Build with <code>lake build HistogramAIC.LikelihoodSpacingWitness</code>.
 No human has read this proof.
 
@@ -4207,6 +4207,35 @@ Adding and using $A\le(k-Y)^2/Y$ for positive count $k$ gives
 $A\le48^2T$ for the original bin. This deliberately loose constant
 suffices for the long-neighbour test.
 Build with <code>lake build HistogramAIC.LikelihoodLongTransfer</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.Isolated.event</code>](../lean/HistogramAIC/LikelihoodIsolated.lean)
+combines the spacing and long-bin events. For fixed $W\ge1$ and
+all sufficiently large $n$, the extra exceptional probability on
+top of <code>Pair.Ready</code> is at most $2/L^4$.
+[<code>Short.Isolated.lower</code>](../lean/HistogramAIC/LikelihoodIsolated.lean)
+uses the two cuts from
+[<code>Short.Witness.candidate</code>](../lean/HistogramAIC/LikelihoodSpacingWitness.lean)
+at unchanged bin count. On a locally optimal triple with a short
+middle bin and a long right neighbour this forces
+$A_1+A_2+A_3+1\ge x-14\log L$. The strip error uses the span
+bound at $4W$, which covers any three consecutive capped bins.
+The replacement itself must satisfy the original optimisation cap.
+
+**Lean, conditional.** Count within-block triples with expected
+middle count at most $2nw_0$, both neighbouring expected counts
+at least $2nw_0$, and middle deviance below $x-C\log L$.
+Take $C\ge221200$ to cover the two loose long-bin bounds.
+On the combined event,
+[<code>Short.Isolated.Control.priced</code>](../lean/HistogramAIC/LikelihoodIsolated.lean)
+bounds this count by $3\,\mathrm{scale}(n)/L^{10}$ for priced
+winners satisfying the bisection price restriction.
+[<code>Short.Isolated.Control.fitted</code>](../lean/HistogramAIC/LikelihoodIsolated.lean)
+gives the same bound plus $12j$ on the split paths of a valid fit
+with the retention guarantee for $j$ joins. Retained triples use
+global optimality, so the split path needs no extra price comparison
+for this test. Runs of adjacent shorts remain open.
+Build with <code>lake build HistogramAIC.LikelihoodIsolated</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
