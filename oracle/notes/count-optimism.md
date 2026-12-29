@@ -3236,9 +3236,27 @@ minimax claim over all of $\ell^2$.
   (**Lean** on the decoded iid blocks).
   [<code>Rate.Insert.pairs_bound</code>](../lean/HistogramAIC/LikelihoodInsertion.lean)
   bounds the expected number of high pairs starting in any fixed
-  measurable region (**Lean**). Next specialise to cell boundaries
-  and bound the width and competitor exceptions to
-  <code>Rule.Initial</code>. Poisson block tests and the change of law
+  measurable region (**Lean**).
+  [<code>Short.Scale.tail</code>](../lean/HistogramAIC/LikelihoodCollar.lean)
+  bounds the boundary exceptions for the witness endpoints (**Lean**).
+  [<code>Short.Scale.edge_tail</code>](../lean/HistogramAIC/LikelihoodEdgeTest.lean)
+  covers the edge test for all cell points (**Lean**).
+  [<code>Short.Scale.width_tail</code>](../lean/HistogramAIC/LikelihoodWidthTest.lean)
+  covers widths near $1/n$ for every pair in the cell (**Lean**).
+  [<code>Short.Scale.tie_tail</code>](../lean/HistogramAIC/LikelihoodTieStrip.lean)
+  controls near ties with the witness (**Lean**).
+  [<code>Short.Scale.activate</code>](../lean/HistogramAIC/LikelihoodReplacement.lean)
+  gives the signed gap and <code>Rule.Initial</code> (**Lean, conditional**
+  on local optimality, scan and exception tests, legal flanks, cap
+  and neighbour error bounds).
+  [<code>Short.Flanks.fitted</code>](../lean/HistogramAIC/LikelihoodFlanks.lean)
+  verifies the flank and error bounds for long neighbours (**Lean,
+  conditional** on the scan and regularity).
+  [<code>Short.Flanks.winner</code>](../lean/HistogramAIC/LikelihoodBisection.lean)
+  discharges the three-bin cap for priced winners (**Lean, conditional**
+  on $W\ge600$ and $8\cdot10^6p\le W^3x$ under the schedule).
+  Next tighten the upper price bracket and handle the split fitted path.
+  Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.

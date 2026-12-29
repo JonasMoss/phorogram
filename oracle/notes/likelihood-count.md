@@ -3819,9 +3819,171 @@ controls $t$ times the probability of at least $t$ pairs.
 [<code>Rate.Insert.mem_witness</code>](../lean/HistogramAIC/LikelihoodInsertion.lean)
 checks that the length cutoff and lower mass bound are automatic for
 legal bins with mass length at most $M$ on regular samples.
-Taking $T$ to be a union of boundary strips still requires a bound
-on their total mass. No separation of competing scores is claimed.
 Build with <code>lake build HistogramAIC.LikelihoodInsertion</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.Scale.exceptions</code>](../lean/HistogramAIC/LikelihoodCollar.lean)
+specialises this estimate to the scheduled grid. Write $L=\log n$,
+$d=\mathrm{scale}(n)$ and $s_0=2L/3-C\log L$ for natural $C$.
+On a regular sample with the block scan bound, a legal observation
+pair with excess at least $s_0$ and mass length at most $L^D$,
+$D\ge1$, either has both endpoint margins required by
+<code>Rule.Initial</code> in one cell or is counted by <code>Short.bad</code>.
+This count uses $M=L^{D+2}$ and left anchors within $10L^{D+4}/n$
+of a cell boundary. There are at most $n/L^E$ cells.
+
+[<code>Short.Scale.boundary_bound</code>](../lean/HistogramAIC/LikelihoodCollar.lean)
+bounds the iid mean of this count by $1280d/L^q$ whenever
+$E\ge C+5D+13+q$ and the deterministic scale conditions hold.
+At $q=8$, [<code>Short.Scale.tail</code>](../lean/HistogramAIC/LikelihoodCollar.lean)
+bounds the probability of at least $d/L^4$ such pairs by $1280/L^4$.
+Build with <code>lake build HistogramAIC.LikelihoodCollar</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.Scale.edge_test</code>](../lean/HistogramAIC/LikelihoodEdgeTest.lean)
+handles the edge test on **all** observations of the cell. Under
+the same regularity, scan and pair conditions, once the two endpoint
+margins hold, failure gives a third label within $4/(nL^P)$ of a
+boundary. Its distance from the left anchor is at most $2L^E/n$.
+The factor $L^E$ here cancels the inverse cell size in the total
+boundary mass. Hold all three labels fixed in the likelihood estimate.
+[<code>Short.projection_le</code>](../lean/HistogramAIC/LikelihoodEdgeTest.lean)
+bounds the number of affected pairs by the number of triples.
+
+[<code>Short.Scale.edge_bound</code>](../lean/HistogramAIC/LikelihoodEdgeTest.lean)
+bounds the iid mean triple count by $16384d/L^q$ for
+$P\ge C+5D+11+q$ under the deterministic scale conditions.
+At $q=8$, [<code>Short.Scale.edge_tail</code>](../lean/HistogramAIC/LikelihoodEdgeTest.lean)
+bounds the probability of at least $d/L^4$ triples by $16384/L^4$.
+Build with <code>lake build HistogramAIC.LikelihoodEdgeTest</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.Scale.width_test</code>](../lean/HistogramAIC/LikelihoodWidthTest.lean)
+checks the width margin $4/(nL^P)$ around $1/n$ for every ordered
+observation pair strictly inside the cell, outside a set counted by
+<code>Short.widthCount</code>. The witness lies in the cell and
+satisfies the regularity, scan, excess and mass conditions above.
+For the witness itself, localise its right endpoint to a strip
+centred at its left endpoint plus $1/n$. For any other pair choose
+one endpoint outside the two witness labels. Given the other labels,
+this endpoint lies in one of two strips shifted by $\pm1/n$ if the
+test fails. [<code>Short.others_bound</code>](../lean/HistogramAIC/LikelihoodWidthTest.lean)
+sums over the remaining endpoint, allowing it to coincide with
+either witness label. The two coincidences contribute $2$ to the
+factor $8L^E+2$.
+
+[<code>Short.Scale.width_bound</code>](../lean/HistogramAIC/LikelihoodWidthTest.lean)
+bounds the iid mean number of exceptional witnesses by $20736d/L^q$
+for $P\ge C+E+6D+13+q$ under the deterministic scale conditions.
+At $q=8$, [<code>Short.Scale.width_tail</code>](../lean/HistogramAIC/LikelihoodWidthTest.lean)
+bounds the probability of at least $d/L^4$ by $20736/L^4$.
+Build with <code>lake build HistogramAIC.LikelihoodWidthTest</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.Tie.band_length</code>](../lean/HistogramAIC/LikelihoodTieStrip.lean)
+bounds the mass lengths giving a near tie. Write $A(r,y)$ for
+the excess at count $r$ and mass length $y$. Its supporting line
+at $y$ has slope $1-r/y$. Evaluating the line at $r$ shows that
+$B|1-r/y|\ge1$ if $0<r,y\le B$ and $A(r,y)\ge1$. On either side
+of $r$, the lengths at these levels with $|A(r,y)-t|<v$ have
+diameter at most $2Bv$. Thus a free endpoint has probability at most
+$16Bv/n$ per side. [<code>Short.Tie.event_bound</code>](../lean/HistogramAIC/LikelihoodTieStrip.lean)
+sums over the two orientations, the two sides and both possible
+counts, with $B=4L^E$ and $v=4/L^P$ in the scheduled application.
+
+[<code>Short.Scale.tie_bound</code>](../lean/HistogramAIC/LikelihoodTieStrip.lean)
+bounds the iid mean exceptional witness count by $655360d/L^q$
+for $E\ge D+2$ and $P\ge C+2E+8D+17+q$ under the deterministic
+scale conditions. At $q=8$, [<code>Short.Scale.tie_tail</code>](../lean/HistogramAIC/LikelihoodTieStrip.lean)
+bounds the probability of at least $d/L^4$ by $655360/L^4$.
+Under the same witness and scan conditions as the width test,
+with $s_0\ge1+4/L^P$, [<code>Short.Scale.tie_test</code>](../lean/HistogramAIC/LikelihoodTieStrip.lean)
+gives absolute score separation of at least $4/L^P$ from every
+other eligible pair outside this exception. Competitors may tie
+each other.
+Build with <code>lake build HistogramAIC.LikelihoodTieStrip</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.Replace.best_menu</code>](../lean/HistogramAIC/LikelihoodReplacement.lean)
+and [<code>Short.Replace.extract</code>](../lean/HistogramAIC/LikelihoodReplacement.lean)
+give fixed-count optimality of any three consecutive bins on a
+priced winning path. Their two inner cuts may be replaced while
+retaining the rest of the path. The price cancels.
+
+[<code>Short.Replace.compare</code>](../lean/HistogramAIC/LikelihoodReplacement.lean)
+bounds the change in training reward from below. Let $[A,B]$ be
+the cell, $N$ its count and $Q=4N+n(B-A)$. Suppose the old and new
+inner cuts lie in the cell, $B-A\le\varepsilon\le1/4$, and both
+old neighbour heights are within $\varepsilon$ of $f(A)$. The new
+three-bin reward minus the old one is at least the change in the
+middle bin's excess minus $2Q\varepsilon$. Indeed, use the old
+neighbour heights as trial heights for both triples. In the middle
+bin subtract its excess to leave the trial reward at its average
+density. Outside the cell these trial fits agree. Inside it, comparison
+with the constant height $f(A)$ costs at most $Q\varepsilon$ per
+triple by the log Lipschitz bound on $[1/4,\infty)$.
+
+**Lean, conditional.** [<code>Short.Scale.activate</code>](../lean/HistogramAIC/LikelihoodReplacement.lean)
+combines this comparison with the scan, endpoint margins and three
+exception tests above. Assume the triple's total count fits the cap,
+the two flanks outside the cell are legal bins and the neighbour
+bounds hold with $2Q\varepsilon<4/L^P$. A competitor ahead by
+$4/L^P$ would improve the fit. Absolute separation therefore gives
+the signed gap and all of <code>Rule.Initial</code>.
+Build with <code>lake build HistogramAIC.LikelihoodReplacement</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.flanks</code>](../lean/HistogramAIC/LikelihoodFlanks.lean)
+and [<code>Short.price_level</code>](../lean/HistogramAIC/LikelihoodFlanks.lean)
+verify the deterministic margins eventually for fixed $E\ge2$, $P$
+and $C$. If both neighbours have mass length at least
+$2n\,\mathrm{longWidth}(n)$, the scan guarantees occupied flanks
+after removing the cell. The height tolerance is the block count
+error divided by $n\,\mathrm{longWidth}(n)$ plus the block width.
+It is $O(n^{-1/5})$, enough for $2Q\varepsilon<4/L^P$.
+
+[<code>Short.Scale.excluded_tail</code>](../lean/HistogramAIC/LikelihoodFlanks.lean)
+combines the boundary, edge, width and tie tests on the iid sample.
+For $E\ge C+5D+21$ and $P\ge C+2E+8D+25$, under the deterministic
+grid conditions, the probability of at least $4d/L^4$ excluded
+ordered pairs is at most $693760/L^4$.
+
+**Lean, conditional.** [<code>Short.Flanks.fitted</code>](../lean/HistogramAIC/LikelihoodFlanks.lean)
+gives a cell satisfying <code>Rule.Initial</code> for each unexcluded
+short high pair on a fixed-count optimal block path with long
+neighbours, under regularity, the block scan and the deterministic
+margins. The total count in the three bins must still fit the
+path's single-bin cap. The block count bound alone need not give
+this for the smaller path cap.
+Build with <code>lake build HistogramAIC.LikelihoodFlanks</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.Bisect.split</code>](../lean/HistogramAIC/LikelihoodBisection.lean)
+proves that on a block with scan bound $J\ge1$, every legal bin
+of width $d$ with $nd^3\ge10^6J$ can be split at an observation
+in the middle third for a gain strictly above $J$. The scan bounds
+the count errors on the bin and its left piece by $nd^2/100$.
+If splitting earned at most $J$, the left count would also be
+within $nd^2/100$ of its prediction under the pooled height.
+The linear trend rules this out.
+
+[<code>Short.Bisect.short</code>](../lean/HistogramAIC/LikelihoodBisection.lean)
+applies the split to each bin of a priced winner with $p\le J$.
+Splitting respects the cap. With $d_0=W/\mathrm{scale}(n)$, take
+$J$ to be the larger of the price and the scan bound. When
+$8\cdot10^6J\le nd_0^3$, every winning width is below $d_0/2$.
+[<code>Short.Bisect.triple_cap</code>](../lean/HistogramAIC/LikelihoodBisection.lean)
+then uses the original scan to bound the count across any three
+consecutive bins by the scheduled single-bin cap.
+
+**Lean, conditional.** [<code>Short.Flanks.winner</code>](../lean/HistogramAIC/LikelihoodBisection.lean)
+removes the triple cap assumption in the activation result for
+priced menu winners with $W\ge600$ and $8\cdot10^6p\le W^3x$,
+$x=2\log n/3$. It retains the scan, regularity, schedule and
+isolated high short pair conditions above. The existing upper
+price in the bracket also depends on $W$. Coverage of the required
+price range and transfer to the split fitted path remain open.
+Build with <code>lake build HistogramAIC.LikelihoodBisection</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
