@@ -131,7 +131,7 @@ width-and-price	proof	oracle/notes/bin-response.md	1699	0
 width-and-price	keep	oracle/sim/homogeneous/check-count.py	494	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-arms.cpp	1353	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-arms.py	654	0
-width-and-price	keep	oracle/sim/homogeneous/check-local-groups.py	2715	0
+width-and-price	keep	oracle/sim/homogeneous/check-local-groups.py	3383	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-halves.cpp	2958	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-locations.hpp	1776	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-pairs.py	1349	0
@@ -152,7 +152,7 @@ width-and-price	keep	oracle/sim/homogeneous/local-overlap.csv	9	0
 width-and-price	keep	oracle/sim/homogeneous/local-refined-seed.bin	0	0
 width-and-price	keep	oracle/sim/homogeneous/local-triples.cpp	2497	0
 width-and-price	keep	oracle/sim/homogeneous/local-triples.csv	5	0
-width-and-price	keep	oracle/verify_gap.py	1708	0
+width-and-price	keep	oracle/verify_gap.py	1827	0
 width-and-price	keep	oracle/note/fixed-bin/.gitattributes	0	0
 width-and-price	keep	oracle/note/fixed-bin/README.md	7617	52
 width-and-price	keep	oracle/note/fixed-bin/check.py	400	0

@@ -196,16 +196,27 @@ def check_sums(output):
             raise RuntimeError("neighbour or location bounds too low")
     initial = [a + b for a, b in zip(dense, locations)]
     lower = sum(initial) + sum(central[3:])
+    # The new endpoint barriers replace the same three events at one.
+    steps = rows("groups", "Descending walls, level, fixed, interval", 3)
+    required = [(1, 842061, 1368011), (2, 137232, 184654), (3, 6846, 7327)]
+    if len(steps) != 3 or any(i != j or low < base or high < mass or high < low
+                              for (i, low, high), (j, base, mass) in zip(steps, required)):
+        raise RuntimeError("invalid descending wall contributions")
+    for (_, x, y), (a, b) in zip(unit, [(367267, 749035), (67943, 121200), (4671, 6094)]):
+        if x < a or y < b or y < x:
+            raise RuntimeError("invalid constant wall contributions at one")
+    if any(t < r for (_, _, t), (_, _, r) in zip(steps, unit)):
+        raise RuntimeError("descending walls lost mass")
     arms = rows("arms", "Movable dip, level and trillionths:", 2)
     minima = (4313436, 3189888, 2143514, 1331208, 771432, 419219, 214080,
               102708, 46190, 19389, 7548, 2701, 877)
     if [j for j, _ in arms] != list(range(4, 17)) or any(
             z < bound for (_, z), bound in zip(arms, minima)):
         raise RuntimeError("incomplete movable dip contributions")
-    combined = 1000*(lower + sum(t for _, _, t in unit)) + sum(z for _, z in arms)
-    if (lower < 260776858 or combined < 261665749190 or
-            combined + reversals[0][0] < 261665788406 or
-            initial[0]+unit[0][2] < 139877104 or initial[1]+unit[1][2] < 63313403):
+    combined = 1000*(lower + sum(t for _, _, t in steps)) + sum(z for _, z in arms)
+    if (lower < 260776858 or combined < 262349412190 or
+            combined + reversals[0][0] < 262349451406 or
+            initial[0]+steps[0][2] < 140496080 or initial[1]+steps[1][2] < 63376857):
         raise RuntimeError("combined level bounds too low")
     weighted = sum(pair[:40]) + 4 * sum(pair[40:62]) + 8 * sum(pair[62:])
     weighted += sum((b - a + 1) * mass for a, b, mass in extra)

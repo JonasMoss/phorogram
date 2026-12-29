@@ -4631,9 +4631,9 @@ $V(C)=2d(C-b)$. For the [local tests](#testing-every-triple) and
 the [32 levels](#how-much-do-crossings-contribute),
 $$
  \begin{aligned}
- E U&>0.324147,& E N&>0.2616657,\\
- \Pr\{V(Q_2)>1/4\}&>0.1398771,&
- \Pr\{V(Q_2)>1/2\}&>0.0633134,\\
+ E U&>0.324147,& E N&>0.2623494,\\
+ \Pr\{V(Q_2)>1/4\}&>0.1404960,&
+ \Pr\{V(Q_2)>1/2\}&>0.0633768,\\
  \Pr\{U>r_*\}&>0.0008994.
  \end{aligned}
 $$
@@ -5419,9 +5419,77 @@ billionths.
 | 2 | 67943 | 121200 |
 | 3 | 4671 | 6094 |
 
+**Lower walls at larger distances.** The following stronger
+bounds in billionths replace the three rows above for the
+combined sum. They still use just **one two-bin split** against
+every affordable central triple.
+
+| Level | Fixed at zero | In the interval | $L$ | End of step and new height |
+|---:|---:|---:|---:|:--|
+| 1 | 842061 | 1368011 | 105 | (160,95), (180,85), (200,50), (300,10) |
+| 2 | 137232 | 184654 | 130 | (200,100), (220,75), (245,40), (300,20) |
+| 3 | 6846 | 7327 | 150 | (250,100), (300,50) |
+
+Use hundredths as before. Retain $h,G,M,R,C$, the conditions on
+$m_\pm$, the visit requirement and the separation at one. Replace
+the common lower height $L$ on $[1,3]$ by a function $l$ equal to
+the new $L$ through $R$, then taking the indicated step values.
+For the joint minimum used to decide $z$, take the minimum of
+$B_\pm(x)+L-l(x)$ on both sides. The two outer noise heights
+therefore satisfy $P\ge x-z$, $D\ge y-z$ with $x=l(u)$ and $y=l(w)$.
+As before the early gap forces $s,t>h$ and the central width
+$\ell<M<1+h$.
+
+Write $m=(x+y)/2$ and $q=(u^2+w^2+4m/T)/n$. For any real $g$
+use the tangent to the squared chord sum divided by $n$ at
+$nT\max(q,|g|)/2$. Since the chord sum is at least
+$nTq/2+(P+z-x)+(D+z-y)$, the split scores at least
+$$
+ nT^2q^2/4-3An(|g|-q)_+^2-Tg(P-D)+Tg(x-y).
+$$
+Here the two chords are directed outwards from the dip. The
+penalty for a larger $|g|$ lets a high near endpoint compensate
+for a low far one.
+
+Now choose $\lambda>\max\{1,a/(1-s),c/(1-t)\}$.
+Completing a square in each of $X,Y,Z$ against its part of
+the noise budget gives
+$$
+ Q+T[J+g(P-D)]\le\lambda W+3A\left[
+ \frac{a^2(u+s+g)^2}{\lambda(1-s)-a}+
+ \frac{c^2(w+t-g)^2}{\lambda(1-t)-c}+
+ \frac{\ell(t-s-g)^2}{\lambda-1}\right].
+$$
+Subtracting, the terms of the gain outside this upper bound are
+$$
+ \frac{4m^2}{n}+Tmn+(Tm-3Auw)\frac{(u-w)^2}{n}
+ -3A(sau+tcw-st\ell)+Tg(x-y)-3An(|g|-q)_+^2 .
+$$
+In the [checker](../sim/homogeneous/check-local-groups.py)
+`stepped_score` bisects the same four dimensions as before.
+Use the lowest $x,y$ on the box, so the two bounds on $P,D$
+still hold. Use $2.6189<T<2.619$ and worst endpoints, dropping
+the positive part of the coefficient of $(u-w)^2$.
+Floating point proposes $\lambda,g$ in units of $1/1024$. A box
+passes only by rational comparisons, including positivity of all
+three denominators and of the resulting lower gain.
+
+For the mass calculation only the continuation from $R$ changes.
+Work backwards on the steps in coordinates above each lower wall.
+Carry the mass staying nonnegative and the portion also visiting
+$[0,.05)$ on at least one step. For this second mass either visit
+the band on the current step and keep all surviving continuations,
+or stay above $.05$ and require a later visit. Use the same reflected
+density differences as on $[1,R]$. Translate heights by each drop
+when passing to the next step. The function `descending` truncates
+the intermediate heights to the first 780 cells plus the cumulative
+drop in cells, omitting index changes greater than 280 within a step.
+On the last step use the same integrated survival and visit bounds
+as before. These events at a given level can overlap the old ones.
+
 Replace the **whole** of each of the first three rows by the
 corresponding (LB) probability, its [location addition](#where-the-two-cheapest-endpoints-can-lie)
-and the last column here. Keep
+and the interval column here. Keep
 the original central rows from level four onwards. The score-free
 sum for $U$ is at least $0.260776858$.
 
@@ -5429,10 +5497,10 @@ For levels 4 through 16 use the [movable dip](#a-movable-dip-with-a-choice-of-re
 On those events $V(U)\le V(Q_3)\le j/4$, so each addition is disjoint
 from the central test at its own level. Replace the 41 billionths
 from the fourth score event entirely. This gives $E N(D_{\rm cut})
-\ge0.261665749190$. Adding the [first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
+\ge0.262349412190$. Adding the [first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
 gives
 $$
- E N(Q_{23})\ge E N(H_2)>0.261665788406 .
+ E N(Q_{23})\ge E N(H_2)>0.262349451406 .
 $$
 Use all $39216$ trillionths from (D1). Strictness also follows
 from the positive gain at the step from $D_{\rm cut}$ to $H_1$.
@@ -7800,7 +7868,7 @@ short on each grid. Neither observation certifies a continuum probability.
 #### What remains to certify
 
 **Next calculation.** The [combined sum](#other-disjoint-paths-and-the-combined-sum)
-is below one. Of the amount credited there, less than $0.001$
+is below one. Of the amount credited there, less than $0.0016$
 comes from testing the score. Even estimating the first six levels
 perfectly cannot settle the sum without [higher crossings](#how-high-the-score-tests-must-reach).
 

@@ -1,6 +1,7 @@
 """Integer lower sums in knot-noise.md for 'Grouping paths by height barriers'
 and the score contributions in 'Two increments at a common cut'
 and 'A single split can cross all 32 levels'.
+For the stepped walls floats only propose rational multipliers.
 Also check the arithmetic for the two shared bins in (SC).
 
 Run with Python 3, no packages. Heights and times are in hundredths.
@@ -9,7 +10,7 @@ Every transition includes the destination cell width and has denominator D.
 from fractions import Fraction as Q
 from functools import lru_cache
 from itertools import product
-from math import isqrt
+from math import copysign, isqrt, sqrt
 
 if not __debug__:
     raise RuntimeError("Run with assertions enabled.")
@@ -256,22 +257,128 @@ def check_packing():
     assert transfer(a[::-1], pack(b), len(a)-1, 7) == expected
 
 
-def outer(R, shift, band, unit=False):
+def stepped_score(row, walls):
+    """A different minimum height for each outer distance."""
+    j, h, G, L, M, R, C = row
+    assert all(i % 5 == 0 for i in (L, *(z for _, z in walls)))
+    layers = [(R, L)] + walls
+    assert all(r < s and x >= y > 0 for (r, x), (s, y) in zip(layers, walls))
+    assert walls[-1][0] == 300
+    layers = [(Q(r, 100), Q(x, 100)) for r, x in layers]
+    h, G, M, R, C = (Q(i, 100) for i in (h, G, M, R, C))
+    v = Q(j, 4)
+    A, lo, hi = Q(6859, 12000), Q('2.6189'), Q('2.619')
+    assert lo**2 < 12*A < hi**2 and hi*h*h <= 2*C
+    assert R >= 1+h and (R-h >= 2 or (1-h)*A*((R-h)**2-1) >= v)
+    assert ((1-h)*G**2 > v if G**2 <= A else 4*G**2*A > (v/(1-h)+A)**2)
+    assert A*M*(M**2-1) > v and M < 1+h
+
+    def price(s, t, a, b, p, excess, cap, diff, value):
+        # Only nominate multipliers here. A rational check must pass below.
+        alpha, beta = a/(1-s), b/(1-t)
+        for factor in (1, .7, 1.5, .5, 2, .3, 3, .15, 5, .07, .03):
+            z = max(alpha, beta) + 6*factor/sqrt(max(1.e-9, excess))
+            x = a*alpha/(z-alpha)
+            y = b*beta/(z-beta)
+            w = p/(z-1)
+            den = x+y+w
+            g = (y*(2*t+b)+w*(t-s)-x*(2*s+a)+2*diff/2.619)/den
+            if abs(g) > cap:
+                n = a+b+p
+                g = (g*den+copysign(n*cap, g))/(den+n)
+            # Avoid testing every losing proposal on a wide box.
+            k = x*(2*s+a+g)**2 + y*(2*t+b-g)**2 + w*(t-s-g)**2
+            if value + 2.619*g*diff - z*excess > 1.71*k:
+                yield Q(round(1024*z), 1024), Q(round(1024*g), 1024)
+
+    def passes(small, length, left, right):
+        s, S = small
+        p, P = length
+        a, B = left
+        b, D = right
+        t, H = max(s, p-S), P-s
+        if s > H:
+            return True
+        W = v-A*(p*(p*p-1)+(1-S)*(a*a-1)+(1-H)*(b*b-1))
+        if W < 0:
+            return True
+        u, U, w, V = s+a, S+B, t+b, H+D
+        n, N = a+p+b, B+P+D
+        x = next(val for end, val in layers if U <= end)
+        y = next(val for end, val in layers if V <= end)
+        m = (x+y)/2
+        cap = (u*u+w*w+4*m/hi)/N
+        value = 4*m*m/N + lo*m*n - 3*A*(S*B*U+H*D*V-s*t*p)
+        value -= max(0, 3*A*U*V-lo*m)*max(U-w, V-u)**2/n
+        for z, g in price(*map(float, (S, H, B, D, P, W, cap, x-y, value))):
+            if z*(1-S) <= B or z*(1-H) <= D or z <= 1:
+                continue
+            k = (B**2*max(abs(u+s+g), abs(U+S+g))**2/(z*(1-S)-B)
+                 + D**2*max(abs(w+t-g), abs(V+H-g))**2/(z*(1-H)-D)
+                 + P*max(abs(H-s-g), abs(max(0, t-S)-g))**2/(z-1))
+            slope = g*(x-y)
+            gain = value+(lo if slope >= 0 else hi)*slope-z*W
+            if gain > 3*A*(k+N*max(0, abs(g)-cap)**2):
+                return True
+        return False
+
+    todo = [[(h, M/2), (Q(1), M), (Q(1), Q(2)), (Q(1), Q(2))]]
+    while todo:
+        box = todo.pop()
+        if passes(*box):
+            continue
+        i = max(range(4), key=lambda i: box[i][1]-box[i][0])
+        x, y = box[i]
+        assert y-x > Q(1, 16384), (j, box)
+        mid = (x+y)/2
+        for span in ((x, mid), (mid, y)):
+            todo.append(box[:i]+[span]+box[i+1:])
+
+
+@lru_cache(None)
+def descending(steps):
+    """From R to 3 stay above the step wall, optionally hitting its first five cells."""
+    size = 780
+    time, drop = steps[-1]
+    phi = kernel(time)
+    integral = [0]
+    for i in range(size+drop+1):
+        integral.append(integral[-1]+2*phi(i+1)[0])
+    stay = integral[:size+drop]
+    hit = [v if i < 5 else integral[i+1]-integral[i-4] for i, v in enumerate(stay)]
+    for duration, old in reversed(steps[:-1]):
+        assert 0 <= old <= drop
+        g = kernel(duration)
+
+        def difference(k):
+            return max(0, g(k-10)[0]-g(k)[1])
+
+        new, marked = [], []
+        for x in range(size+old):
+            total = part = 0
+            for y in range(max(0, x-280), min(x+281, size+old)):
+                u = y+drop-old
+                keep = step(x, y, duration, 0)
+                total += keep*stay[u]
+                if x < 5 or y < 5:
+                    part += keep*stay[u]
+                else:
+                    part += min(difference(x+y), difference(x+y+2))*stay[u]
+                    part += step(x, y, duration, 5)*hit[u]
+            new.append(total//D)
+            marked.append(part//D)
+        stay, hit, drop = new, marked, old
+    return stay[drop:], hit[drop:]
+
+
+def outer(R, shift, band, unit=False, stairs=()):
     """Subtract m, the lower endpoint of the minimum cell on [1,R].
-    On [R,3] stay above -shift, optionally dipping below 5-shift.
+    On [R,3] stay above -shift minus any step drop, optionally visiting
+    the five cells above this boundary.
     """
     width = 400
-    phi = kernel(300-R)
-    integrals = [0]
-    for i in range(width+shift+1):
-        integrals.append(integrals[-1]+2*phi(i+1)[0])
-    tail = []
-    for i in range(shift, shift+width):
-        # Each difference is a sum of five lower rectangle weights.
-        if band and i >= 5:
-            tail.append(integrals[i+1]-integrals[i-4])
-        else:
-            tail.append(integrals[i])
+    tail = descending(stairs or ((300-R, 0),))[int(band)][shift:shift+width]
+    assert len(tail) == width
 
     # The earlier minimum must be in [0,5). Above the band the density
     # depends on x+y. Reverse the input to use sums instead of differences.
@@ -291,8 +398,9 @@ def outer(R, shift, band, unit=False):
     return transfer(one, free(50, range(width), range(-650, 350)), width-1, 1000)
 
 
-def score_mass(row, unit=False):
+def score_mass(row, unit=False, walls=()):
     j, h, G, L, _, R, C = row
+    stairs = tuple((r-l, L-m) for (l, _), (r, m) in zip([(R, L)]+list(walls), walls))
     heights = range(5*(G//5+1), 351, 5)
     xs, ys = range(-250, 350), range(-300, 400)
     assert ys.start-heights[-1] >= -650 and ys.stop-heights.start <= 350
@@ -302,7 +410,7 @@ def score_mass(row, unit=False):
 
     @lru_cache(None)
     def far(shift, band):
-        return outer(R, shift, band, unit)
+        return outer(R, shift, band, unit, stairs)
 
     @lru_cache(160)
     def early(m, z, event):
@@ -533,6 +641,15 @@ if __name__ == '__main__':
         fixed, combined = score_mass(row, unit=True)
         assert fixed >= Q(base, 10**9) and combined >= Q(total, 10**9)
         print('At one, level, cut at zero, full interval in billionths:',
+              row[0], fixed*10**9//1, combined*10**9//1)
+    for row, walls in [
+            ((1, 20, 56, 105, 119, 145, 6), [(160, 95), (180, 85), (200, 50), (300, 10)]),
+            ((2, 31, 86, 130, 130, 182, 13), [(200, 100), (220, 75), (245, 40), (300, 20)]),
+            ((3, 41, 123, 150, 140, 221, 23), [(250, 100), (300, 50)])]:
+        stepped_score(row, walls)
+        fixed, combined = score_mass(row, unit=True, walls=walls)
+        assert fixed > 0 and combined >= fixed
+        print('Descending walls, level, fixed, interval in billionths:',
               row[0], fixed*10**9//1, combined*10**9//1)
     assert 188597301+sum(t for _, t in bounds) == 189340901
 
