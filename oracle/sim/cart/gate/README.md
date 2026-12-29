@@ -519,3 +519,27 @@ columns. The extension ran twice with identical output.
 2b014b957066811c758805a4216eb7b102206803ddb98f88fd173abfab8a598e  locations
 08f4165c01ac71fccd9248323ebad5127cdbd05fc38a292f8ce8d19628978f5a  extension
 ~~~
+
+### Two conditional height tests
+
+[The differential comparison](../../../notes/cart-walls.md#two-height-tests-on-the-brownian-density)
+uses the integer [pressure rows](pressure.txt). To check the rational
+bounds alone run
+
+~~~sh
+python3 -B -m unittest test_witness_price.WitnessPrice.test_pressure
+~~~
+
+To regenerate all the inputs from the height table, use the same build
+as for averaging locations and run
+
+~~~sh
+OMP_NUM_THREADS=4 python3 -B propagate_long.py --height /tmp/cart-height.txt \
+    --locations /tmp/cart-location --pressure
+~~~
+
+This option stops at length cell 1368 and compares the integer rows with
+the saved file. Each row gives the location index, the lower height index
+in units of 1/32 relative to the signal at the midpoint, the cap, the
+lower and adverse mass, the ordinary price and the two individual child
+increases. All prices are in millionths.

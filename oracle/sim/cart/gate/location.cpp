@@ -261,6 +261,23 @@ int selected(const Children &s,const Region &r){
     }
     return v;
 }
+// Additional child prices under the free parent at a specified pin.
+// Take minima of the two increases separately over possible lengths.
+void pressure_row(int j,int step,int top,const Children &s,const Region &r,
+                  Count F,Count B,int price){
+    Count l=amount(r.a.low[NS],4*r.p.h-1),h=amount(r.b.low[NS],3-4*r.p.l);
+    auto extra=[&](int i,int label,Count weight){
+        int base=s.tab[i][label][NS];
+        return improve(i,label,weight,base)-base;
+    };
+    int a=1000000000,b=a;
+    for(int u=s.lo;u<=s.hi;u++){
+        int t=s.i-u;
+        a=min(a,extra(u,s.first,l));
+        b=min({b,extra(t,s.second,h),extra(t-1,s.second,h)});
+    }
+    printf("%d %d %d %lld %lld %d %d %d\n",j,step,top,F,B,price,a,b);
+}
 // The fresh root has total probability one. Sum the two signed
 // parts about a separate center in each band and telescope using
 // the CDF at band edges. Both orientations coincide.
@@ -292,7 +309,7 @@ struct Root{
 
 Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
             vector<vector<Region>>&data,const History &tab,
-            const vector<vector<array<Ratios,2>>> &ratio, const vector<Matrix>&upper){
+            const vector<vector<array<Ratios,2>>> &ratio, const vector<Matrix>&upper,bool trace=false){
     Box A{signal(double(i)/n),signal(double(i+1)/n)};
     int top=1000000000,cap=1000000000;
     for(const auto &r:data.front()){
@@ -352,6 +369,8 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
                         for(int a=0;a<CRED;a++)if(money<fee.lambda[a])
                             fee.loss[k][a]+=Wide(fee.lambda[a]-money)*mass;
                     }else if(k==NS){
+                        if(trace && (j==36 || j==37))
+                            pressure_row(j,step,cap,kids[j],r,F,mass,money);
                         direct.add(j,money,F,mass);
                         fresh.add(j,d+boost+selected(kids[j],r),F,mass);
                     }
@@ -473,7 +492,8 @@ int extend(){
 }
 int main(int argc,char **argv){
     if(argc==2 && !strcmp(argv[1],"--extend"))return extend();
-    assert(argc==1);
+    bool trace=argc==2 && !strcmp(argv[1],"--pressure");
+    assert(argc==1 || trace);
     constexpr int n=16,m=64,k=32,pan=8,first=24,last=192,div=12;
     History table(last*div);
     for(auto &v:table){
@@ -509,7 +529,11 @@ int main(int argc,char **argv){
         }
         upper.back()=cumulative<true>(A.h,2.);
         for(int t=div*i;t<div*(i+1);t++){
-            table[t]=price(div*n,m,k,t,cdf,data,table,ratio,upper);
+            table[t]=price(div*n,m,k,t,cdf,data,table,ratio,upper,trace && t==1368);
+            if(trace){
+                if(t==1368)return 0;
+                continue;
+            }
             printf("%d",t);
             for(int j=0;j<=NS;j++)printf(" %d",table[t][j][j]);
             for(int j=0;j<NS;j++)printf(" %d",table[t][NS][j]);

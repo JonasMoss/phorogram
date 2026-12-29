@@ -1,15 +1,28 @@
 """Exact checks on height bands, signed prices and uncertain normalization."""
 from fractions import Fraction as F
 from itertools import product
+from pathlib import Path
 import unittest
 import math
 
 from witness_price import retained_arm, retained_price, retained_overlap, shifted_price
-from witness_price import height_rate, height_bracket, height_prefix
+from witness_price import height_rate, height_bracket, height_prefix, pressure_bands, pressure_data
 from witness_price import aggregate, height_fold, height_surplus, location_price, pointwise_limit, price
 
 
 class WitnessPrice(unittest.TestCase):
+    def test_pressure(self):
+        with Path(__file__).with_name('pressure.txt').open() as f:
+            boxes=pressure_data(f)
+        for j,credit,w,n in ((36,False,2954733,1),(36,True,2954733,1),
+                             (37,False,3005471,1),(37,True,3007644,128)):
+            def knots(v):
+                bands=pressure_bands(j,boxes[j],v,credit=credit)
+                return height_bracket(((d/n,c,a) for d,c,a in bands for _ in range(n)),
+                                      whole=True)
+            self.assertTrue(all(lo>=0 for lo,hi in knots(w)))
+            self.assertTrue(any(hi<0 for lo,hi in knots(w+1)))
+
     def test_height_prefix(self):
         first,second,last=height_prefix(F(1,2),[1,-3,5])
         self.assertEqual(first,(1,1))

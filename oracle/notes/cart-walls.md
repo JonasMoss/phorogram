@@ -1069,3 +1069,29 @@ $$
 for every strip endpoint $k$, after cancelling the positive integral over the first strip. [The checker](../sim/cart/gate/witness_price.py) in `height_prefix` takes $0<1.033d\le1$, brackets $r$ by the alternating sums of orders 23 and 24, and rounds the powers outward to multiples of $2^{-96}$. A negative **upper** endpoint rules out this choice of step data. For instance $d=1/2$ and $c=(1,-3,5)$ fail at the second strip even though the last sum is positive.
 
 Where this test survives, compute $v_j$ by (19) when available, retaining at least $l_j$. Enclose $fh_j$ and $h_j/\gamma_j$ from below for (28). A failure for coarse lower inputs alone need not persist with sharper data. To apply the result to a whole tree one still needs the tails, coverage of all locations and a recursion preserving the required credit at the next length. No assertion about those inputs follows from the arithmetic examples.
+
+### Two height tests on the Brownian density
+
+**Computer-assisted.** At lengths $1368/192\le\ell<1369/192$ fix the signed winning location, with shorter fraction $(1+x^2)/4$. For almost every such location with positive density, under any of the incoming upper histories in (1), the conditional mean residual cost has the following lower bounds. The first column of prices uses the uniform continuation on both children. The second adds the differential comparison (27). These are **raw** costs excluding the common noise. No human has read this and there has been no independent AI review.
+
+| Range of $x$ | Without (27) | With (27) |
+|---|---:|---:|
+| $36/64<x<37/64$ | 2.954733 | 2.954733 |
+| $37/64<x<38/64$ | 3.005471 | 3.007644 |
+
+The gain of 0.002173 in the second row comes from the child laws, with identical parent density bounds in both columns. For these step inputs and zero starting credit each price fails at the next millionth. This last statement concerns the certificate only. The unrestricted calculation averaging all locations in this length cell gives 2.984106. The two tests do not raise that bound. The first location box straddles $p=1/3$, so the shorter child gets no new quarter line there.
+
+Use the same [location atoms](#using-the-crossing-inside-a-location-cell) and uniform child table as before. At the free parent the two orientations are symmetric. In (27) use $m=A+T$ with $-129/32\le T\le2$. Both omitted tails cover the cap $4.505166$ by the [tail argument](#charging-for-a-missing-part-of-a-child-law). For a proposed price $w$ through the cap, take the ordinary free atom $F,B,e$, with both ordinary child prices in $e$. Use
+$$
+       c_i=F(e-w)_+-B(w-e)_+
+$$
+by the same two cases as (17). Here the density and prices are scaled as in [the location calculation](#length-height-and-location-cells). The factor scaling the density is constant across height. Multiplying $S$ by both scale factors leaves (27) valid with $\gamma_j$ expressed in the price units.
+
+On each arm use (19) at the free-parent pin. Take $h_j$ to be the smallest increase over that arm's ordinary line price among the feasible length cells. These minima are separate, so adding the increases to the minimum ordinary sum remains safe. Put $r$ equal to the lower endpoint of the **opposite** fraction and bound $\gamma_j$ above in millionths by
+$$
+    \frac{10^6}{12}\left(\frac{1369(1-r)}{192}\right)^3
+    \frac{153}{70}\sqrt{\frac{22}{56r}},
+$$
+rounding the square root upwards. This uses $\pi<22/7$. For the two terms of the minimum use $Fh_j$ and $h_j$ divided by this upper bound as coefficients. For the first column set $h_j=0$. All the inputs are constant within each height strip.
+
+[The rational test](../sim/cart/gate/test_witness_price.py) checks both signs using (28) on [the saved data](../sim/cart/gate/pressure.txt), rounding the two running values outwards to whole units after each step. Use 128 subdivisions per strip for the second row with (27), one otherwise. At each displayed price all lower estimates are nonnegative. At one millionth more an upper estimate is negative. The latter rules out every larger price by comparison since $c_i$ decreases weakly with $w$. See [reproduction](../sim/cart/gate/README.md#two-conditional-height-tests).

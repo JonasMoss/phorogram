@@ -457,11 +457,12 @@ def height_rate(bands, start=0):
     return knots
 
 
-def height_bracket(bands, start=0):
+def height_bracket(bands, start=0, *, whole=False):
     """Enclose the maximal trajectory for piecewise constant data of (27).
 
     Allow negative values to diagnose failure of the nonnegativity test.
     On each band explicit and implicit Euler bracket the exact endpoint.
+    With whole=True round both endpoints outwards to integers at each knot.
     """
     knots=[(F(start),F(start))]
     for band in bands:
@@ -475,7 +476,10 @@ def height_bracket(bands, start=0):
             return explicit,implicit
 
         lo,hi=knots[-1]
-        knots.append((min(euler(lo)),max(euler(hi))))
+        lo,hi=min(euler(lo)),max(euler(hi))
+        if whole:
+            lo,hi=F(lo//1),F(-((-hi)//1))
+        knots.append((lo,hi))
     return knots
 
 
@@ -505,3 +509,30 @@ def height_prefix(width, bases):
         weight_lo=F((scale*weight_lo*ratio_lo)//1,scale)
         weight_hi=F(-((-scale*weight_hi*ratio_hi)//1),scale)
     return result
+
+
+def pressure_data(lines):
+    """Integer inputs for the two location cells in cart-walls.md, parent 1368."""
+    boxes={36:[],37:[]}
+    for line in lines:
+        j,step,cap,f,b,e,h,k=map(int,line.split())
+        assert step==len(boxes[j])-129
+        assert 0<=f<=b and min(cap,e,h,k)>=0
+        boxes[j].append((cap,f,b,e,h,k))
+    assert all(len(rows)==193 for rows in boxes.values())
+    return boxes
+
+
+def pressure_bands(j, rows, price, *, credit=True):
+    """Scale S by the common mass unit and price it in millionths."""
+    p=F(1,4)+F(j,128)**2
+    q=F(3,4)-F(j+1,128)**2
+    def charge(r):
+        b=(F(1369,192)*(1-r))**3/12
+        return 10**6*b*F(153,70)*sqrt_bounds(F(22,56)/r)[1]
+    left,right=charge(q),charge(p)
+    for cap,f,b,e,h,k in rows:
+        assert 0<=price<=cap
+        c=(e-price)*(f if e>=price else b)
+        arms=[(f*h,h/left),(f*k,k/right)] if credit else []
+        yield F(1,32),c,arms

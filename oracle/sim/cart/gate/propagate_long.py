@@ -2,6 +2,7 @@
 from argparse import ArgumentParser
 from bisect import bisect_left
 from functools import partial
+from pathlib import Path
 from math import isqrt
 from subprocess import run
 
@@ -153,12 +154,17 @@ def extend_lines(program,one,large,updated):
         updated[j]=max(updated[j],cost*r.UNIT//SCALE)
 
 
-def locations(program,full,large):
+def locations(program,full,large,*,pressure=False):
     """Seed both-line states with the weaker unrestricted estimate."""
     assert r.N==192
     base=[v*SCALE//r.UNIT for v in full[:12*r.N]]
-    process=run([program],input="".join(f"{v}\n" for v in base),
-                text=True,stdout=-1,check=True)
+    raw="".join(f"{v}\n" for v in base)
+    if pressure:
+        result=run([program,"--pressure"],input=raw,text=True,stdout=-1,check=True)
+        assert result.stdout==Path(__file__).with_name("pressure.txt").read_text()
+        print("pressure rows match",flush=True)
+        return
+    process=run([program],input=raw,text=True,stdout=-1,check=True)
     rows=process.stdout.splitlines()
     assert len(rows)==12*r.N-288
     updated=full[:]
@@ -197,7 +203,7 @@ def locations(program,full,large):
     assert 36342*min(far[0],near[0])>36300*1613600
 
 
-def main(paired=None, *, tangents=False,pin=None,program=None):
+def main(paired=None, *, tangents=False,pin=None,program=None,pressure=False):
     if not __debug__:
         raise RuntimeError('enable assertions')
     checks()
@@ -214,7 +220,7 @@ def main(paired=None, *, tangents=False,pin=None,program=None):
     minimum,offset = (973821,325) if tangents else (973800,259)
     if pin is not None:
         minimum = 1057200
-    after = partial(locations,program) if program else None
+    after = partial(locations,program,pressure=pressure) if program else None
     result = r.full_bound(data,large,method,minimum,tighten=estimate,
                           offset=offset,pin=pin,after=after)
     if pin is not None:
@@ -236,8 +242,13 @@ if __name__=='__main__':
                         help="add the fixed-location test from height.cpp (16 32 64 6 16 128)")
     parser.add_argument("--locations",metavar="PROGRAM",
                         help="average over winning locations with the location.cpp executable")
+    parser.add_argument("--pressure",action="store_true",
+                        help="reproduce the two height tests at cell 1368 instead of the extension")
     args = parser.parse_args()
+    if args.pressure and not args.locations:
+        parser.error("--pressure requires --locations")
     if args.locations and not args.height:
         parser.error("--locations requires --height")
     main(tangents=args.tangents or bool(args.height),
-         pin=heights(args.height,16,32) if args.height else None,program=args.locations)
+         pin=heights(args.height,16,32) if args.height else None,program=args.locations,
+         pressure=args.pressure)
