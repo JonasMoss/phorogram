@@ -2569,6 +2569,137 @@ the full sum below eight on all grids. We chose the levels after
 exploring the samples. The small margins, sampling error and unknown
 grid error leave the continuous sum open. No human has read this.
 
+### Refining only triples with a continuation
+
+**Proposition (Paper).** At $d=1.9$ and zero price in the continuous
+radius-six window, suppose each cut cell has an enclosure for its
+whole Brownian path and enclosures for two points actually attained
+in it. The following adaptive search returns a lower bound on the
+[32-level count](#how-much-do-crossings-contribute) of $Q_{23}$ on
+every such path. The enclosures may be chosen after observing the
+path. This argument has had no independent AI review. No human has
+read this.
+
+The main saving comes from sharing cuts. Keep a vertex for three
+consecutive cut cells. A link to the next vertex shares the last
+two cells and tests one more bin. Retain only vertices and links
+with a continuation to both ends. On refinement, one link has at
+most sixteen children. We can skip every descendant of a discarded
+link.
+
+**Geometry.** Work in floor units, with $T=d^{3/2}$, $A=T^2/12$
+and $Y(t)=B(t)+Tt^2/2$. Anchor the Brownian path at $-6$, harmless
+since all tests use increments. For $m$ cells per unit assign $t$
+to cell $\lfloor m(t+6)\rfloor$, using a singleton at $6$.
+Trim the left end to the last cut at or below $-4$ and the right
+end to the first cut at or above $4$. This preserves the loss and
+can only drop tests. Thus in a vertex $(i,j,k)$ we need
+$2m\le j<10m$ and both gaps in $[m,2m]$. A list may start when
+$i\le2m$ and end when $k\ge10m$. These conditions include cells
+straddling the allowed limits.
+
+On each vertex try a better split of the two bins at their outside
+cuts. This is also a three-bin move by keeping an adjacent bin.
+On each link try two and three bins with the same ends. A trial
+uses observed points in the intervening cells. We check widths
+at least one for **all** positions in the stated enclosures.
+Heuristic choices of trials can only affect the strength of the
+bound. In particular a missed improvement leaves that link in place.
+
+**Bounding a comparison.** For each old or new edge choose a slope
+$s$ using its nominal endpoints. With width $l$ its exact score is
+$$
+ 2s\Delta Y-s^2 l+(\Delta Y-sl)^2/l .
+$$
+For the challenger drop the last term. For the old edge upper bound
+it by the largest possible squared residual since $l\ge1$.
+When summing the affine terms, keep a shared endpoint only once.
+In particular, if the two scores incident at a point use slopes
+$s,t$ with opposite signs in the sum, the error in their combined
+contribution is at most
+$$
+ 2|s-t|\,\sup|\delta Y-(s+t)\delta x/2|.
+$$
+At the two outside cuts these are the old and new slopes. This
+cancellation also applies when the endpoints have wide height ranges.
+Discard only with a strict win after all errors.
+
+Use the least overlap with $[-1,1]$ times
+$0.571(l_{\min}^2-1)+(\inf|\Delta B|/l_{\max})^2$ for a lower
+bound on the bin's $V$ contribution. The width interval is
+intersected with $[1,2]$. Use the cheapest prefix at each vertex
+and add only the last edge on extension. Remove vertices with no
+suffix by a backward pass. At twice the resolution the assignment
+to parent cells is exact by integer division by two. Every
+qualifying list survives inductively, with prefix cost no greater
+than its own. Rounding down and capping costs at 64 preserve the
+lower count, even if a prefix reaching the cap is discarded.
+Credit only levels strictly below the computed minimum. If the
+storage limit is reached, use the largest count from completed
+resolutions.
+
+#### A statistical test for continuous cuts
+
+**Simulation.** This is a one-sided confidence procedure for the
+continuous count. Its sampling assumption is independent uniform
+seed words in $\{0,\ldots,p-1\}$, $p=2^{31}-1$. It does not prove
+a deterministic bound on the integral. The proof of the error
+guarantee and both programs await independent review. No human
+has read this.
+
+**Fixed protocol.** Before drawing the seed, fix $M=12288$ paths,
+one-sided error $\alpha=10^{-12}$, offset 80, and nine dyadic
+resolutions $m=8,\ldots,2048$. Use the [path calculation](../sim/homogeneous/local-continuous.cpp)
+and [driver](../sim/homogeneous/local-continuous.py). Take one sample
+of $D+4(M-1)$ field elements by masking independent 32-bit words
+to 31 bits and rejecting $p$. Use every row, with zero for failed
+draws. Do not stop early or select a seed by its result.
+
+**Covering the bridges.** Take $n=65536$ per unit and $D=24n$.
+Each path uses $12n$ normal increments with variance $1/n$ and
+one further uniform per fine interval. Complete each field word
+$j$ to a uniform on $[j/p,(j+1)/p]$. Conditional on the grid and
+the first set of words, on a bridge with endpoints $x,y$ the
+minimum and maximum have the respective marginal laws
+$$
+ \tfrac12\big(x+y\mp\sqrt{(x-y)^2+2E/n}\big),\qquad
+ E=-\log U ,
+$$
+by reflection. Choose **one** extremum to sample per bridge using
+only the first set of words. Prefer the minimum when the endpoint
+average is below the midrange in the finest cut cell. Keep the
+opposite bound with $E=26$. The probability of any missed
+excursion is at most $12n e^{-26}<5\cdot10^{-6}$ by a union bound.
+No independence between a bridge's two extrema is used.
+This gives both an enclosure and actual challenger points.
+If $C$ is the credited count, allowing 32 on failure gives
+$$
+ E C\le E N(Q_{23})+32\cdot5\cdot10^{-6}.
+$$
+
+**Short seed.** Start with a uniform vector in $\mathbb F_p^D$.
+Between consecutive rows add two independent vectors of the form
+$a(1,b,\ldots,b^{D-1})$ with $a,b$ uniform independent field
+elements. Every row is marginally uniform. On any nonconstant
+Fourier character, averaging over $a$ leaves only roots $b$ of
+the nonzero polynomial of degree at most $D-1$ given by the
+character's coefficients. Thus for the two-step transition $P$
+and averaging projection $\Pi$,
+$\|P-\Pi\|_{2\to2}\le\eta=((D-1)/p)^2$.
+
+Write $f=80+C$ and let $G$ multiply by $\sqrt f$. Then
+$\|G P G\|\le E f+112\eta$ by the rank-one term $G\Pi G$.
+The expected product of the $M$ observed $f$ values is
+$\langle\sqrt f,(G P G)^{M-1}\sqrt f\rangle\le(E f+112\eta)^M$.
+Markov's inequality therefore gives a lower confidence endpoint
+$$
+ \left(\alpha\prod_{i=1}^M(80+C_i)\right)^{1/M}
+ -80-112\eta-32\cdot5\cdot10^{-6}.
+$$
+The driver rounds down using integer powers. Only the finest
+cumulative credit on each path enters this test. Replaying the
+seed repeats the same sample.
+
 ### Cost of the direct calculation at radius six
 
 **Proposition (Paper).** At $d=1.9$, $H=6d$, $u=d$, $\lambda=0$,
