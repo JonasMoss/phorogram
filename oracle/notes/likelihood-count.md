@@ -4690,6 +4690,31 @@ $n^{-3/200}$. The divergence estimate in (34) remains open in Lean.
 Build with <code>lake build HistogramAIC.LikelihoodMotionTests</code>.
 No human has read this proof.
 
+**Lean.** [<code>iid_density</code>](../lean/HistogramAIC/LikelihoodProductDensity.lean)
+identifies the labelled sample law with density $\prod_j(1/2+x_j)$
+on $(0,1]^m$. Freeze a transport and a choice of raw indices or
+padding for the decoder. Write $F_t^*$ for the resulting motion.
+[<code>BoundedField.locally</code>](../lean/HistogramAIC/LikelihoodFlow.lean)
+gives local Lipschitz dependence on initial conditions. Rademacher's
+theorem and the flow identity then give
+[<code>Transport.spatial</code>](../lean/HistogramAIC/LikelihoodFixedBranch.lean).
+For fixed $t,g$, one null set suffices for every transport code
+and index choice. Thus
+[<code>Short.ScorePair.MotionTest.spatial</code>](../lean/HistogramAIC/LikelihoodSpatial.lean)
+identifies the time derivative of $g(F_t X)$ with
+$D(g\circ F_t^*)(X)v(X)$ almost everywhere for either scheduled
+motion, taking the choices at $X$. The derivative on the right
+keeps these choices fixed.
+
+**Lean.** [<code>compact_derivative</code>](../lean/HistogramAIC/LikelihoodCompactDerivative.lean)
+shows that a compactly supported Lipschitz function has integrable
+directional derivative with integral zero. Differentiate the
+translation-invariant integral using the Lipschitz constant on an
+enlarged ball for domination. Applying this inside each region
+of fixed choices still requires control of the boundary terms.
+Build with <code>lake build HistogramAIC.LikelihoodSpatial HistogramAIC.LikelihoodCompactDerivative</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along

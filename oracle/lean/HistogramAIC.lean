@@ -97,6 +97,10 @@ public import HistogramAIC.LikelihoodScoreSecants
 public import HistogramAIC.LikelihoodScoreTests
 public import HistogramAIC.LikelihoodRecordTransfer
 public import HistogramAIC.LikelihoodMotionTests
+public import HistogramAIC.LikelihoodProductDensity
+public import HistogramAIC.LikelihoodFixedBranch
+public import HistogramAIC.LikelihoodSpatial
+public import HistogramAIC.LikelihoodCompactDerivative
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable
