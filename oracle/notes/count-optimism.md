@@ -3173,8 +3173,9 @@ minimax claim over all of $\ell^2$.
   [<code>Width.cells_speed</code>](../lean/HistogramAIC/LikelihoodCellSpeed.lean)
   gives the short speed bound (**Lean, conditional** on the cell
   trajectories, candidate caps and count scan), with its price margin
-  **Lean** for fixed log powers. The field construction, activation and
-  exception bounds remain open.
+  **Lean** for fixed log powers. The [short candidate](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
+  is measurable and supplies those caps (**Lean**). Trajectory construction,
+  persistence of activation, the broad speed and exception bounds remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

@@ -3186,6 +3186,47 @@ margin grows as $\gamma\log n/(1152M^3)$.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodCellSpeed</code>.
 
+**Lean.** [<code>Width.Rule.pick</code>](../lean/HistogramAIC/LikelihoodCellWinner.lean)
+implements the short candidate on one cell $(L,R)$ at the current
+sample. Fix a rank cap $k_0$, a scaled length cap $P\ge\max(1,k_0)$,
+a cell count limit, a score threshold $s_0$ and an original-coordinate
+tolerance $\delta>0$. Consider internal observation pairs of legal
+width with count at most $k_0$. Score a pair by $A$, using the count
+in its left-open, right-closed interval. Return zero amplitude on
+overflow, an empty menu or a tie for first place
+([<code>Rule.tie_off</code>](../lean/HistogramAIC/LikelihoodCellWinner.lean)).
+For a strict winner the switches use the transition $S$ above.
+
+* The score switch runs from $s_0-1$ to $s_0$. Each winning score
+  difference has its own switch from $n\delta$ to $2n\delta$.
+* The scaled distances of the two endpoints from the respective
+  cell ends have switches from $3P$ to $6P$. The scaled length
+  switch decreases from one at $P/2$ to zero at $P$.
+* For each point in the closed cell the distance to the nearer
+  end has a switch from $\delta$ to $2\delta$.
+
+[<code>Rule.coordinates</code>](../lean/HistogramAIC/LikelihoodCellWinner.lean)
+proves the two selected endpoints and the product amplitude measurable.
+[<code>Rule.valid</code>](../lean/HistogramAIC/LikelihoodCellWinner.lean)
+supplies the candidate bounds for cells in $[0,1]$.
+[<code>Rule.Clear.on</code>](../lean/HistogramAIC/LikelihoodCellWinner.lean)
+gives unit amplitude when a pair passes the count, eligibility and
+fully-on tests. Ties among its competitors are harmless.
+No human has read this proof.
+
+**Lean, conditional.** [<code>Rule.speed</code>](../lean/HistogramAIC/LikelihoodCellWinner.lean)
+gives the short speed and width bounds above with this selector,
+dropping the candidate hypothesis. Under the same cell geometry
+and trajectory conditions, with $n\delta\le1$,
+[<code>Rule.error</code>](../lean/HistogramAIC/LikelihoodCellWinner.lean)
+gives the displayed active-bin error for a fixed pair if it passes
+the fully-on tests throughout and every internal pair stays at
+least $2\delta$ from the width threshold. The latter condition
+operates through the separate width gate. These results leave
+trajectory construction and persistence of the tests open.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodCellWinner</code>.
+
 **Lean, conditional.** Given two block-local maps whose action on the
 decoded sample is measurable, [<code>Moves.family</code>](../lean/HistogramAIC/LikelihoodMotionScores.lean)
 uses the clipped baseline and the sum of the two separately clipped
