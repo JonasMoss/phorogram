@@ -1,9 +1,8 @@
 import GridCounts.GaussPlain
-import GridCounts.GaussMeans
-import GridCounts.GaussExample
+import GridCounts.GMomentExample
 
 /-! Statements and axiom checks for oracle/notes/ratio-one-general.md,
-§5, Step 2. The mean comparison (5.3) assumes two second moment bounds. -/
+§5, Step 2. Includes the two second moment bounds and (5.3). -/
 
 open OracleCount.GridCone
 
@@ -27,6 +26,15 @@ open OracleCount.GridCone
 #check MeanBracket
 #check mean_bracket
 #check ReflectedGridTV.means
+#check moment_bridge
+#check moment_fee
+#check drift_second
+#check lattice_second
+#check WindowMeans
+#check uniform_window_means
+#check ReflectedMeans
+#check reflected_means
+#check quadratic_means_both
 
 -- Independent normal laws and total variation
 #print axioms normal_sqrt_product
@@ -68,6 +76,7 @@ open OracleCount.GridCone
 #print axioms gauss_cut_slope
 #print axioms gauss_zero_limit
 #print axioms gauss_tolerance
+#print axioms uniform_grid_tv
 #print axioms reflected_grid_tv
 #print axioms reflected_plain_tv
 #print axioms quadratic_gauss_grid
@@ -101,4 +110,45 @@ open OracleCount.GridCone
 #print axioms binMoment_tv
 #print axioms mean_bracket
 #print axioms WindowGrid.read
+#print axioms GridComparison.means
 #print axioms ReflectedGridTV.means
+
+-- Bridge correction and Gaussian count in physical units
+#print axioms WindowGrid.coord
+#print axioms WindowGrid.width
+#print axioms WindowGrid.surj
+#print axioms WindowGrid.length_bound
+#print axioms WindowGrid.bin_bound
+#print axioms measurableSet_normalBox
+#print axioms normal_abs_tail
+#print axioms normalBox_tail
+#print axioms moment_tail
+#print axioms moment_clock
+#print axioms moment_clock_scaled
+#print axioms moment_bridge_mass
+#print axioms moment_bridge
+#print axioms BestPath.fee_of_linear
+#print axioms WindowGrid.centred
+#print axioms BestPath.leastBins_le
+#print axioms moment_fee
+#print axioms WindowGaussian.drift_law
+#print axioms WindowGrid.cells_le
+#print axioms moment_transfer
+#print axioms moment_mesh
+#print axioms drift_second
+
+-- Comparison on a box and centered lattice moment
+#print axioms moment_ratio
+#print axioms normalProduct_setIntegral
+#print axioms moment_compare_set
+#print axioms moment_compare
+#print axioms moment_cells
+#print axioms moment_box_rate
+#print axioms lattice_second
+
+-- Uniform mean comparisons
+#print axioms tv_to_means
+#print axioms uniform_window_means
+#print axioms reflected_means
+#print axioms quadratic_means
+#print axioms quadratic_means_both

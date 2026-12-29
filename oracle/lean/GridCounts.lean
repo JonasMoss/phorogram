@@ -28,8 +28,7 @@ public import GridCounts.CostAgreement
 public import GridCounts.CostSandwich
 public import GridCounts.CostExample
 public import GridCounts.GaussPlain
-public import GridCounts.GaussMeans
-public import GridCounts.GaussExample
+public import GridCounts.GMomentExample
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -113,8 +112,10 @@ GaussWindow proves the total variation bound (5.2) on every
 finite window grid and controls the change of scale. GaussPlain
 and GaussReflected prove the uniform limits for the reflected pilot.
 GaussExample checks the integer grids on the quadratic density.
-GaussMeans derives (5.3) given uniform bounds on the two second
-moments at the negative prices. See GridGaussCheck.lean.
+GMomentDrift transfers sample second moments to the drifted
+Gaussian grid, and GMomentLattice bounds the centered count by
+comparing the increment densities. GMomentReflected proves (5.3)
+for the fifth-root pilot. See GridGaussCheck.lean.
 
 Plan.
 
