@@ -35,6 +35,7 @@ public import GridCounts.LLNCover
 public import GridCounts.LLNBad
 public import GridCounts.LLNBadGaussian
 public import GridCounts.LLNReflected
+public import GridCounts.RatioOne
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -132,6 +133,12 @@ slopes on a common sample. LLNCover converts the rounded tiles of
 Corollary 3 into count windows. LLNExample checks adjacent windows on a
 growing integer grid. LLNReflected, LLNBad and LLNBadGaussian control
 the contribution of flagged windows. See GridLLNCheck.lean.
+
+RatioOne proves Theorem 1 of oracle/notes/ratio-one-general.md for
+the reflected pilot on the smaller polynomial grid range. RatioWindows
+compares every tied fit to one Gaussian reference sum. RatioClose uses
+Corollary 3 to pass to occupied counts, and RatioNormalize uses the
+oracle lower bound from GridH1. See GridRatioCheck.lean.
 
 Plan.
 
