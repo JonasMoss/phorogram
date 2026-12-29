@@ -53,7 +53,10 @@ theorem NoJump.window (hj : NoJump) : WindowNoJump := by
       (mul_le_mul_of_nonneg_right hku (by positivity))) hs
   linarith only [hmain,hbulk,mul_le_mul_of_nonneg_right hd hs]
 
-theorem WindowNoJump.noJump (hw : WindowNoJump) : NoJump := by
+/-- To deduce (J), control on arbitrarily large windows suffices. -/
+theorem noJump_of_window (hw : ∀ ε : ℝ, 0 < ε → ∃ᶠ R : ℝ in atTop,
+    ∀ᶠ h : ℝ in 𝓝[>] 0, ∀ᶠ u : ℝ in 𝓝[>] 0,
+      lineLaw.real {p | ε*R*(1/u)^((1:ℝ)/5) < lineBinsGap ⌈R/u⌉₊ u h p} ≤ ε) : NoJump := by
   obtain ⟨D,_,hm⟩ := lineBinsGap_mean
   obtain ⟨C,_,hc⟩ := lineBinsGap_control
   intro ε hε
@@ -61,7 +64,7 @@ theorem WindowNoJump.noJump (hw : WindowNoJump) : NoJump := by
     have ht : Continuous (fun δ : ℝ => δ + √δ*C) := by fun_prop
     exact (ht.continuousWithinAt.eventually (gt_mem_nhds (by simpa using half_pos hε)))
   obtain ⟨δ,hδ,hδ'⟩ := (hsmall.and self_mem_nhdsWithin).exists
-  obtain ⟨R,hp,hR,hD⟩ := ((hw δ hδ').and ((eventually_ge_atTop (1:ℝ)).and
+  obtain ⟨R,hp,hR,hD⟩ := ((hw δ hδ').and_eventually ((eventually_ge_atTop (1:ℝ)).and
     (eventually_ge_atTop (D/(ε/2))))).exists
   have hd := (div_le_iff₀' (half_pos hε)).mp hD
   have hr : Tendsto (fun θ : ℝ => θ^((1:ℝ)/3)) (𝓝[>] 0) (𝓝[>] 0) := by
@@ -90,6 +93,9 @@ theorem WindowNoJump.noJump (hw : WindowNoJump) : NoJump := by
   have ha := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hδ.le hR'.le) hs.le
   have hl := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hku hε.le) hs.le
   linarith only [hmain,hb,ha,hl,mul_le_mul_of_nonneg_right hd hs.le]
+
+theorem WindowNoJump.noJump (hw : WindowNoJump) : NoJump :=
+  noJump_of_window fun ε hε => (hw ε hε).frequently
 
 theorem noJump_iff_window : NoJump ↔ WindowNoJump :=
   ⟨NoJump.window,WindowNoJump.noJump⟩

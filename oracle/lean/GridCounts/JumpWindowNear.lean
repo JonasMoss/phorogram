@@ -71,12 +71,16 @@ theorem lineBinsGap_tail {ε : ℝ} (hε : 0 < ε) :
   unfold K
   field_simp
 
-theorem NearNoJump.window (hn : NearNoJump) : WindowNoJump := by
+/-- One positive tolerance for each of arbitrarily large lengths is
+enough. The tolerance may depend on both ε and R. -/
+theorem noJump_of_near (hn : ∀ ε : ℝ, 0 < ε → ∃ᶠ R : ℝ in atTop, ∃ δ > (0:ℝ),
+    ∀ᶠ u : ℝ in 𝓝[>] 0,
+      lineLaw.real (nearGap ⌈R/u⌉₊ u (δ*R*u) (ε*R*(1/u)^((1:ℝ)/5))) ≤ ε) : NoJump := by
+  apply noJump_of_window
   intro ε hε
   obtain ⟨K,hK,ht⟩ := lineBinsGap_tail (half_pos hε)
-  filter_upwards [hn (ε/2) (half_pos hε),eventually_ge_atTop (1:ℝ)] with R hn hR
-  obtain ⟨δ,hp,hδ⟩ := (hn.and self_mem_nhdsWithin).exists
-  change 0 < δ at hδ
+  refine ((hn (ε/2) (half_pos hε)).and_eventually (eventually_ge_atTop (1:ℝ))).mono ?_
+  rintro R ⟨⟨δ,hδ,hp⟩,hR⟩
   filter_upwards [Ioo_mem_nhdsGT (lt_min one_pos (div_pos hδ hK))] with h hh
   filter_upwards [hp,ht,Ioo_mem_nhdsGT one_pos] with u hp ht hu
   obtain ⟨hk,_⟩ := jump_window_length hR hu.1 hu.2.le
@@ -98,6 +102,15 @@ theorem NearNoJump.window (hn : NearNoJump) : WindowNoJump := by
     exact mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right ((lt_div_iff₀ hK).mp hhK).le (zero_le_one.trans hR)) hu.1.le
   exact Or.inr hhigh
+
+theorem NearNoJump.window (hn : NearNoJump) : WindowNoJump := by
+  apply NoJump.window
+  apply noJump_of_near
+  intro ε hε
+  refine ((hn ε hε).mono ?_).frequently
+  intro R hR
+  obtain ⟨δ,hp,hδ⟩ := (hR.and self_mem_nhdsWithin).exists
+  exact ⟨δ,hδ,hp⟩
 
 theorem noJump_iff_near : NoJump ↔ NearNoJump :=
   noJump_iff_window.trans ⟨WindowNoJump.near,NearNoJump.window⟩
