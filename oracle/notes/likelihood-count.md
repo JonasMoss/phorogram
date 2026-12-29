@@ -4165,6 +4165,31 @@ deviances and runs of adjacent shorts remains open.
 Build with <code>lake build HistogramAIC.LikelihoodSpacingWitness</code>.
 No human has read this proof.
 
+**Lean.** [<code>Short.LongGrid.tail</code>](../lean/HistogramAIC/LikelihoodLongGrid.lean)
+bounds the probability of positive count and deviance at least $s$
+by $2e^{-s}$ on a fixed interval of positive mass. On each side of
+the mean, take the qualifying count closest to the mean and use
+its likelihood ratio for the entire tail.
+[<code>Short.LongGrid.event</code>](../lean/HistogramAIC/LikelihoodLongGrid.lean)
+uses a physical mesh $w_0/L^6$, where $w_0=$ <code>longWidth</code>
+and $L=\log n$. For fixed $W\ge1$, index intervals by start and
+length up to the span bound for the menu cap. There are
+$O(\mathrm{scale}(n)L^{28})$ tests. At level $48\log L$,
+Markov's inequality gives at most $\mathrm{scale}(n)/L^{10}$
+hits outside a measurable set of iid probability at most $L^{-4}$
+for all sufficiently large $n$.
+
+[<code>Short.LongGrid.inward</code>](../lean/HistogramAIC/LikelihoodLongGrid.lean)
+rounds a bin of width between two mesh steps and the span bound
+inwards, losing at most one step at either end.
+[<code>Short.LongGrid.path</code>](../lean/HistogramAIC/LikelihoodLongGrid.lean)
+and [<code>Short.LongGrid.across</code>](../lean/HistogramAIC/LikelihoodLongGrid.lean)
+charge each hit by its right endpoint at most once across the
+partition and blocks. Transferring large deviance to the rounded
+interval remains open.
+Build with <code>lake build HistogramAIC.LikelihoodLongGrid</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along
