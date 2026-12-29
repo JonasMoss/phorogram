@@ -46,7 +46,8 @@ theorem NaturalKnot.selected {b : Batch} (h : NaturalKnot n b T G β₀ a A B L 
       (selectedSite n T G β₀ a A B L U σ (observedMass n b)) :=
   Classical.epsilon_spec h
 
-private theorem measurable_grid_event (hG : 0 < G) {E : Set (Fin n → ℝ)}
+/-- Any event determined by the cumulative masses on the lattice is measurable. -/
+theorem measurable_grid_event (hG : 0 < G) {E : Set (Fin n → ℝ)}
     (he : ∀ w v, EqOn (observedMass n (draw n w)) (observedMass n (draw n v))
       (latticeSites a (1/G)) → w ∈ E → v ∈ E) : MeasurableSet E := by
   classical
