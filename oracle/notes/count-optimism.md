@@ -3315,8 +3315,12 @@ minimax claim over all of $\ell^2$.
   and [<code>Short.Activation.rate</code>](../lean/HistogramAIC/LikelihoodActivation.lean)
   bound uncertified short bins by $O(d/L)$ for price winners and
   retained paths under the stated scan, damage and score bounds
-  (**Lean**). Next sharpen the short motion derivative estimate
-  on uncertified bins and bound its contribution on long bins.
+  (**Lean**).
+  [<code>Short.Pulse.leading</code>](../lean/HistogramAIC/LikelihoodTaperBound.lean)
+  controls the discrepancy times the short velocity difference
+  quotient on every legal bin (**Lean, conditional** on the interval
+  scan, layout and displacement budget). Next bound the density and
+  observed terms and obtain a vanishing estimate on long bins.
   Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for

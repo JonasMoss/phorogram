@@ -4376,6 +4376,37 @@ derivatives on bins without a certificate is a separate step.
 Build with <code>lake build HistogramAIC.LikelihoodActivation</code>.
 No human has read this proof.
 
+**Lean.** [<code>Short.Pulse.regular</code>](../lean/HistogramAIC/LikelihoodTaperBound.lean)
+gives a single spatial Lipschitz constant $C\ge1$ for the taper
+at every legal gap width by rescaling a compactly supported function.
+[<code>Short.Pulse.energy</code>](../lean/HistogramAIC/LikelihoodTaperBound.lean)
+shows $y\log^2(y/k)\le32B^2J$ for positive mass $y$ and count $k$
+if $A\le J$ and $|\log(y/k)|\le B$, $B\ge2$. For $y\le4k$
+use the pilot log-square inequality. For $y>4k$ the deviance
+already controls $y$.
+No human has read this proof.
+
+**Lean, conditional.** [<code>Short.Pulse.field</code>](../lean/HistogramAIC/LikelihoodTaperBound.lean)
+uses the interval scan at level $J$, cell layout and displacement
+budget <code>Short.Budget</code>. Take $B\ge2$ at least the log of
+twice the rule's cap. For both signs of time up to the scheduled
+duration, let $w$ be the moved distance between two points and
+$V$ the absolute difference of their short velocities in the original
+unit-interval coordinates. Then
+$$
+ V\le2CBw,\qquad nV^2\le512CB^2(J+1)w.
+$$
+The scan transfers to every moving winner at level $J+1$.
+Multiply the taper's increment bound by its amplitude bound and
+sum over at most two endpoint cells.
+[<code>Short.Pulse.leading</code>](../lean/HistogramAIC/LikelihoodTaperBound.lean)
+then gives $|k-y|V/w\le400CBJ$ for every initial legal bin at
+$J\ge1$, using the initial count and mass. This is the leading
+$O(L\log L)$ term at the scheduled cap and scan level. The
+density variation and observed sum in the derivative remain separate.
+Build with <code>lake build HistogramAIC.LikelihoodTaperBound</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along
