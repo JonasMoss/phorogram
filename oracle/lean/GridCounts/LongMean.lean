@@ -87,4 +87,62 @@ theorem SteepOn.mean_gap (h : SteepOn A B δ f)
     apply le_trans _ (le_abs_self _)
     simpa only [binMean,Pi.neg_apply,intervalIntegral.integral_neg,neg_div,neg_sub_neg] using hh
 
+variable {ρ D M : ℝ} {e : ℝ → ℝ}
+
+private theorem step_bound (h : BoundedSlope A B D e)
+    (ha : A ≤ a) (hab : a ≤ b) (hb : b ≤ B) :
+    |e b-e a| ≤ D*(b-a) := by
+  rcases hab.eq_or_lt with rfl|hlt
+  · simp
+  obtain ⟨t,ht,he⟩ := exists_deriv_eq_slope e hlt
+    (h.cont.mono (Icc_subset_Icc ha hb)) (h.diff.mono (Ioo_subset_Ioo ha hb))
+  have ht' := h.bound _ (Ioo_subset_Ioo ha hb ht)
+  rwa [he,abs_div,abs_of_pos (sub_pos.mpr hlt),div_le_iff₀ (sub_pos.mpr hlt)] at ht'
+
+private theorem deviation (h : BoundedSlope 0 1 M e) (hi : BoundedSlope ρ (1-ρ) D e)
+    (hρ : 0 ≤ ρ) (hρ' : ρ ≤ 1/2) {x : ℝ} (hx : x ∈ Icc (0:ℝ) 1) :
+    |e x - e ρ| ≤ M*ρ + D := by
+  have hc : ρ ≤ 1-ρ := by linarith
+  have hr : 1-ρ ≤ 1 := by linarith
+  have hi' (t : ℝ) (ht : ρ ≤ t) (hu : t ≤ 1-ρ) : |e t - e ρ| ≤ D :=
+    (step_bound hi le_rfl ht hu).trans (mul_le_of_le_one_right hi.nonneg (by linarith))
+  rcases le_total x ρ with hl|hl
+  · rw [abs_sub_comm]
+    refine (step_bound h hx.1 hl (hc.trans hr)).trans ?_
+    exact (mul_le_mul_of_nonneg_left (sub_le_self _ hx.1) h.nonneg).trans
+      (le_add_of_nonneg_right hi.nonneg)
+  rcases le_total x (1-ρ) with hu|hu
+  · exact (hi' x hl hu).trans (le_add_of_nonneg_left (mul_nonneg h.nonneg hρ))
+  refine (abs_sub_le _ (e (1-ρ)) _).trans (add_le_add ?_ (hi' _ hc le_rfl))
+  exact (step_bound h (hρ.trans hc) hu hx.2).trans
+    (mul_le_mul_of_nonneg_left (by linarith [hx.2]) h.nonneg)
+
+private theorem mean_deviation (h : BoundedSlope 0 1 M e) (hi : BoundedSlope ρ (1-ρ) D e)
+    (hρ : 0 ≤ ρ) (hρ' : ρ ≤ 1/2) (ha : 0 ≤ a) (hab : a < b) (hb : b ≤ 1) :
+    |binMean e a b - e ρ| ≤ M*ρ + D := by
+  have hpoint : ∀ x ∈ uIoc a b, ‖e x - e ρ‖ ≤ M*ρ + D := by
+    rw [uIoc_of_le hab.le]
+    intro x hx
+    rw [Real.norm_eq_abs]
+    exact deviation h hi hρ hρ' ⟨ha.trans hx.1.le,hx.2.trans hb⟩
+  have hbound := intervalIntegral.norm_integral_le_of_norm_le_const hpoint
+  have he := (h.cont.mono (Icc_subset_Icc ha hb)).intervalIntegrable_of_Icc
+    (μ := volume) hab.le
+  have hp := sub_pos.mpr hab
+  rw [intervalIntegral.integral_sub he intervalIntegrable_const,
+    intervalIntegral.integral_const,smul_eq_mul,Real.norm_eq_abs,abs_of_pos hp] at hbound
+  rw [binMean,div_sub' hp.ne',abs_div,abs_of_pos hp,div_le_iff₀ hp]
+  exact hbound
+
+/-- The contribution from the two end strips is controlled even if the
+derivative of the error there does not tend to zero. -/
+theorem long_mean_error (h : BoundedSlope 0 1 M e) (hi : BoundedSlope ρ (1-ρ) D e)
+    (hρ : 0 ≤ ρ) (hρ' : ρ ≤ 1/2) (ha : 0 ≤ a) (hab : a < b)
+    (hbc : b < c) (hc : c ≤ 1) : |binMean e a b - binMean e b c| ≤ 4*M*ρ+2*D := by
+  have hl := mean_deviation h hi hρ hρ' ha hab (hbc.le.trans hc)
+  have hr := mean_deviation h hi hρ hρ' (ha.trans hab.le) hbc hc
+  rw [abs_sub_comm] at hr
+  refine (abs_sub_le _ (e ρ) _).trans ?_
+  linarith only [hl,hr,mul_nonneg h.nonneg hρ]
+
 end OracleCount.GridCone
