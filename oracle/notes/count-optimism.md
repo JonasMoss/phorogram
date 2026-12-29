@@ -3255,7 +3255,9 @@ minimax claim over all of $\ell^2$.
   [<code>Short.Flanks.winner</code>](../lean/HistogramAIC/LikelihoodBisection.lean)
   discharges the three-bin cap for priced winners (**Lean, conditional**
   on $W\ge600$ and $8\cdot10^6p\le W^3x$ under the schedule).
-  Next tighten the upper price bracket and handle the split fitted path.
+  [<code>Short.MergePrice.bracket_event</code>](../lean/HistogramAIC/LikelihoodMergePrice.lean)
+  gives a common bracket within the bisection range (**Lean**).
+  Next handle the split fitted path.
   Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
