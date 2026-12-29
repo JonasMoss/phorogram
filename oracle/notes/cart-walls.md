@@ -988,3 +988,36 @@ using zero for $0/0$. The minimum of (26) with fixed $x_1$ is $x_1 V_1$. Indeed 
 [The rational implementation](../sim/cart/gate/witness_price.py) returns both the value at $x_1=1$ and a minimizing sequence. For $c=(1,-1/2,-3/4)$, $a_2=a_3=1/4$ and $b_2=b_3=3/4$, it gives $3/16$ at $(1,1,3/4)$. Without the second sum the minimum is $-1/4$. This is an arithmetic illustration. The [unit test](../sim/cart/gate/test_witness_price.py) also checks feasibility, attainment and all ordered eighths in 81 three-band cases.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) proves the scalar and summed lower inequalities in `WallStep.shifted_kink` and `WallStep.shifted_fold`. The Lean indexing attaches a bonus to the preceding band and can use a final dummy band with zero bonus. The inequalities require the ordered integrals and the numerical band comparison as inputs.
+
+### A differential inequality for a continuous height range
+
+**Paper.** There is a local version of (26). It avoids the ratio of free densities at different heights. Its effect is to let an earlier positive surplus finance further child credit, even where the extra restrictions have unknown mass. It has not had independent AI review. No human has read this.
+
+Keep the same fixed location and free reference. On each arm $j$ put
+$$
+   \gamma_j = \frac{153}{70}\sqrt{\frac{\pi}{8q_j}}\, b_j,
+$$
+where $q_j$ is the *opposite* fraction and $b_j$ the child bias. Write $R_j$ for the kernel ratio of that arm and $\rho_j=-(\log R_j)'$ on its positive support, almost everywhere. The loss in (22) is at most $\gamma_j\rho_j$ almost everywhere. Indeed the ratios are nonincreasing by the separate arm comparison proving (2). At a differentiability point $D_j/\delta\to\rho_j$ as $\delta\downarrow0$, and $\delta b_j\bar k_j\le\gamma_j$ by $e^x-1\ge x$ and the same integral as after (22). The term $D_j(b_j-v_j)$ vanishes. The two rates sum to $-R'/R$ where $R>0$.
+
+Let $h_j=v_j-l_j\ge0$ with the uniform and reference lower means of (25). Let $c(m)$ be a lower bound on the conditional surplus including both $l_j$, multiplied by the free pin density $f$. On a compact height interval $[a,b]$ with integrable inputs and bounded ratios, seek a nonnegative absolutely continuous function $S$, starting at zero, satisfying almost everywhere
+$$
+            S'\le c+\sum_{j=L,R} h_j\min(f,S/\gamma_j).         \tag{27}
+$$
+Then the actual integrated surplus through any height $t$ in the interval, starting at $a$, is at least $S(t)R(t+)$, with one-sided values taken from the interval. In particular every prefix has nonnegative surplus. A nonzero starting value works too if one first supplies the credit $S(a)R(a+)$.
+
+To see this, at a pin of positive density the true mean improves on the uniform child sum by at least $\sum_j(h_j-\gamma_j\rho_j)_+$. For each summand
+$$
+        h_j\min(f,S/\gamma_j)\le
+            f(h_j-\gamma_j\rho_j)_++S\rho_j .
+$$
+Use $S\ge f\gamma_j$ or $S\le f\gamma_j$ respectively. Thus the actual surplus density is at least $RS'+SR'$ almost everywhere, including beyond the support where $R=0$. The singular part of the derivative measure of $RS$ is nonpositive, since $S\ge0$ and $R$ is nonincreasing. Integrating proves the claim, even at abrupt cutoffs. At the last endpoint one may use the left limit of $R$.
+
+On a band of width $d$ use a constant lower bound for $c$, and replace each summand by $\min(A_j,B_j S)$ with $A_j,B_j$ nonnegative lower bounds on $fh_j,h_j/\gamma_j$. For a linear segment from $x$ to $y$ check
+$$
+ (y-x)/d\le c+\sum_j\min(A_j,B_j u),\quad u=x,y .
+$$
+These two inequalities suffice by concavity. The right side is the minimum of four affine functions $C+Du$. At $u=y$ each gives $(1-dD)y\le x+dC$, which can also give a **lower** limit on $y$. Intersect all constraints with $y\ge0$ and take the largest allowed value. This choice is optimal among continuous functions linear on each prescribed band. Increasing the starting value only relaxes both tests for a fixed end value. An empty intersection means this particular certificate failed.
+
+[The rational implementation](../sim/cart/gate/witness_price.py) and [tests](../sim/cart/gate/test_witness_price.py) include an arithmetic example. Build surplus one at rate one, then use two bands of width $1/2$ with $c=-11/10$ and one term $\min(1/2,S/2)$. The resulting endpoint values are $0,1,3/5,1/15$. Without the term the final value would be $-1/10$. The same input on a single band of width one fails the linear-segment test. These coefficients are illustrative. They do not certify the required Brownian integral.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) verifies the scalar inequality with $a=fh_j$, $g=f\gamma_j$ and the affine interpolation in `WallStep.height_rate` and `WallStep.height_segment`. The density comparison and the bounded variation argument remain on paper.

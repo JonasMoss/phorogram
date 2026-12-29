@@ -413,3 +413,41 @@ def shifted_price(bands):
     for t in reversed(steps):
         x.append(x[-1]*t)
     return v,x
+
+
+def height_rate(bands, start=0):
+    """Largest piecewise linear surplus at the knots of (27), or None.
+
+    Each row is (width, base, arms), with (absolute, slope) in arms.
+    Both endpoints must satisfy every affine upper bound on the rate.
+    """
+    from itertools import product
+    knots=[F(start)]
+    if start<0:
+        raise ValueError("negative initial surplus")
+    for width,base,arms in bands:
+        width,base=F(width),F(base)
+        prices=[(F(a),F(b)) for a,b in arms]
+        if width<=0 or any(min(a,b)<0 for a,b in prices):
+            raise ValueError("invalid height strip")
+        x=knots[-1]
+        lo,hi=F(0),x+width*(base+sum(min(a,b*x) for a,b in prices))
+        for modes in product((0,1),repeat=len(prices)):
+            c,d=base,F(0)
+            for (a,b),mode in zip(prices,modes):
+                if mode:
+                    d+=b
+                else:
+                    c+=a
+            # (1-width*d)*y <= x+width*c
+            left,right=1-width*d,x+width*c
+            if left>0:
+                hi=min(hi,right/left)
+            elif left<0:
+                lo=max(lo,right/left)
+            elif right<0:
+                return None
+        if lo>hi:
+            return None
+        knots.append(hi)
+    return knots

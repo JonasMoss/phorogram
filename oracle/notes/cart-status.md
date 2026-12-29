@@ -12,7 +12,7 @@
 
 **Computer-assisted.** The [two-line obstruction](cart-walls.md#why-pointwise-prices-alone-cannot-reach-three) rules out verifying a particular recursion separately at almost every winning location under arbitrary earlier upper restrictions. This still allows averaging over locations or keeping stronger information about the actual history.
 
-**Paper.** [The change of the parent height density](cart-walls.md#how-much-can-the-child-law-change-at-a-given-parent-height) bounds the cost of forgetting earlier tests on both full child trees. In particular a constant density ratio over a band leaves those conditional child laws unchanged. This gives an integral constraint for pricing consecutive searches. Its contribution to the long-root constant remains to be established.
+**Paper.** [The change of the parent height density](cart-walls.md#how-much-can-the-child-law-change-at-a-given-parent-height) bounds the cost of forgetting earlier tests on both full child trees. In particular a constant density ratio over a band leaves those conditional child laws unchanged. The [differential inequality](cart-walls.md#a-differential-inequality-for-a-continuous-height-range) turns this into a scalar test on each height range. Its contribution to the long-root constant remains to be established.
 
 ## What the bounds say
 

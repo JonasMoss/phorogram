@@ -854,4 +854,30 @@ theorem shifted_fold (n : ℕ) (x r a b w V : ℕ → ℝ)
   simp only [f, hend, mul_zero] at h
   linarith
 
+/-- One term of the continuous height update (27) in cart-walls.md.
+The unnormalized child improvement is a, and g is the density times
+the loss coefficient. A single current surplus s covers both arms
+because the two logarithmic derivatives add. -/
+theorem height_rate {s a g d : ℝ} (hs : 0 ≤ s)
+    (hg : 0 < g) (hd : 0 ≤ d) :
+    min a (a/g*s) ≤ max 0 (a-g*d) + s*d := by
+  rcases le_total g s with h|h
+  · linarith [min_le_left a (a/g*s), le_max_right 0 (a-g*d),
+      mul_le_mul_of_nonneg_right h hd]
+  · have hc := min_le_right a (a/g*s)
+    have he : a/g*s = a*s/g := by ring
+    rw [he] at hc ⊢
+    have hm := (le_div_iff₀ hg).mp hc
+    apply le_of_mul_le_mul_right _ hg
+    linarith [mul_le_mul_of_nonneg_right (le_max_right 0 (a-g*d)) hs,
+      mul_le_mul_of_nonneg_left h (le_max_left 0 (a-g*d))]
+
+/-- Directed Euler step at both ends of a linear segment. -/
+theorem height_segment {x y a b c h u : ℝ}
+    (hu : u ∈ Icc (0 : ℝ) 1)
+    (hx : h ≤ c + (a + b*x)) (hy : h ≤ c + (a + b*y)) :
+    h ≤ c + (a + b*((1-u)*x+u*y)) := by
+  linarith [mul_le_mul_of_nonneg_left hx (sub_nonneg.mpr hu.2),
+    mul_le_mul_of_nonneg_left hy hu.1]
+
 end OracleCount.Cart.WallStep

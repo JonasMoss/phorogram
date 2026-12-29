@@ -3,11 +3,32 @@ from fractions import Fraction as F
 from itertools import product
 import unittest
 
-from witness_price import retained_arm, retained_price, retained_overlap, shifted_price
+from witness_price import retained_arm, retained_price, retained_overlap, shifted_price, height_rate
 from witness_price import aggregate, height_fold, height_surplus, location_price, pointwise_limit, price
 
 
 class WitnessPrice(unittest.TestCase):
+    def test_height_rate(self):
+        arm = [(F(1,2),F(1,2))]
+        strip = (F(1,2),-F(11,10),arm)
+        self.assertEqual(height_rate([(1,1,[]),strip,strip]),
+                         [0,1,F(3,5),F(1,15)])
+        self.assertIsNone(height_rate([(1,1,[]),(1,-F(11,10),arm)]))
+        for x,c,b in product(range(3),range(-3,3),(0,1,2,4)):
+            arms=[(1,1),(2,b)]
+            knots=height_rate([(1,c,arms)],x)
+            def works(y):
+                rate=lambda t: c+sum(min(a,d*t) for a,d in arms)
+                return y-x<=min(rate(x),rate(y))
+            if knots:
+                y=knots[-1]
+                self.assertTrue(works(y) and y>=0)
+                self.assertFalse(works(y+F(1,100)))
+            for i in range(41):
+                z=F(i,4)
+                if works(z):
+                    self.assertTrue(knots and knots[-1]>=z)
+
     def test_shifted_price(self):
         rows=[(1,0,0),(-F(1,2),F(1,4),F(3,4)),(-F(3,4),F(1,4),F(3,4))]
         self.assertEqual(shifted_price(rows),(F(3,16),[1,1,F(3,4)]))
