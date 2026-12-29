@@ -119,6 +119,25 @@ open OracleCount.GridCone
 #print longSpan
 #print longExceptions
 #check stable_long_return
+#check slide_cost_of_error
+#print SlideSite
+#print slideReady
+#check slide_bridge_sum
+#check slideTrim_law
+#check slideView_move
+#print slideHit
+#print slideConflict
+#check SlidePlan.flag_bound
+#check stable_slide_limit
+#print slideEligible
+#print slideClear
+#print slideRival
+#print slideKnots
+#check stable_slide_knots
+#print slideOpt
+#print slideAlt
+#check stable_slide_return_rate
+#check stable_long_slide
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -689,3 +708,113 @@ open OracleCount.GridCone
 #print axioms longSpan_bound
 #print axioms longSpan_cost
 #print axioms stable_long_return
+
+-- The cost of an endpoint slide
+#print axioms fee_slide
+#print axioms slide_cost_of_error
+#print axioms slide_cost
+#print axioms segmentValue_triangle
+#print axioms slideValue_move
+#print axioms SlideSite.exclude
+#print axioms turnNear.slide_floor
+#print axioms turnNear.slideSite
+#print axioms measurableSet_slideFloor
+#print axioms measurableSet_slideEvent
+#print axioms slideFloor.trace
+#print axioms SlideSite.trace
+#print axioms SlideSite.observed
+
+-- Slope comparison and overlap
+#print axioms slide_swap
+#print axioms SlideSite.slope_le
+#print axioms measurableSet_slideBand
+#print axioms slideBand_cover
+#print axioms slideBand.cone
+#print axioms slideDir_spread
+#print axioms slideDir_span
+#print axioms slideLand_meas
+#print axioms slideLand_gain
+#print axioms slideLand_mass
+#print axioms measurableSet_slideReady
+#print axioms SlideSite.ready
+#print axioms slide_labels
+
+-- Transport on a single Gaussian bridge
+#print axioms measurable_outsideTrace
+#print axioms outsideTrace_of_le
+#print axioms outsideTrace_of_ge
+#print axioms outsideTrace_indep
+#print axioms slide_bridge_integrable
+#print axioms slide_bridge_mass
+#print axioms slide_variance
+#print axioms slideLaw_move
+#print axioms slide_pdf
+#print axioms slide_density
+#print axioms slide_mass
+#print axioms slide_card
+#print axioms measurable_slidePoint
+#print axioms slide_translate
+#print axioms slide_translate_prod
+#print axioms slide_section
+#print axioms measurableSet_slideSample
+#print axioms slide_bridge_sum
+
+-- Moving a whole Brownian segment
+#print axioms measurable_slideTrim
+#print axioms measurable_slidePiece
+#print axioms slideTrim_law
+#print axioms measurable_slideView
+#print axioms measurable_slideRestore
+#print axioms slideView_mass
+#print axioms slideView_move
+#print axioms slidePiece_height
+#print axioms measurableSet_slideCopy
+#print axioms slideCopy_mass
+#print axioms slideCopy_disjoint
+#print axioms slideCopy_hit
+#print axioms SlidePlan.mass
+#print axioms measurableSet_slideFlag
+#print axioms SlidePlan.flag_bound
+#print axioms SlidePlan.flag
+
+-- Counting forced visits
+#print axioms slideGain_hit
+#print axioms slideHit_card
+#print axioms measurableSet_slideHit
+#print axioms stable_slide_hit
+#print axioms stable_slide_tail
+#print axioms slide_exp
+#print axioms stable_slide_noise
+#print axioms slide_drift
+#print axioms slideOffsets_card
+#print axioms slideOffsets_mem
+#print axioms mem_slideSites
+#print axioms slide_grid
+#print axioms measurableSet_slideGridFlag
+#print axioms slideGridFlag_bound
+#print axioms slideGridFlag_of_conflict
+#print axioms stable_slide
+#print axioms slide_scale
+#print axioms slide_rate
+#print axioms stable_slide_limit
+
+-- Overlapping slide intervals
+#print axioms slide_osc_cover
+#print axioms slide_cover_card
+#print axioms stable_slide_shift_noise
+#print axioms slideHit_shift_card
+#print axioms stable_slide_shift_hit
+#print axioms stable_slide_shift_tail
+#print axioms slideEligible.position
+#print axioms slideIndex_occupied
+#print axioms slideRival.conflict
+#print axioms slideKnots_assign
+#print axioms stable_slide_shift
+#print axioms stable_slide_knots
+
+-- Long edges between returns
+#print axioms slide_return_count
+#print axioms stable_slide_return_rate
+#print axioms slide_span
+#print axioms longExceptions_union
+#print axioms stable_long_slide
