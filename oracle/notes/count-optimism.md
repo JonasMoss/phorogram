@@ -3152,7 +3152,10 @@ minimax claim over all of $\ell^2$.
   (**Lean**, [<code>Control.gap_path</code>](../lean/HistogramAIC/LikelihoodGapPath.lean)).
   Tuning the rank window and threshold proves the simultaneous bracket
   (**Lean**, [<code>Pair.bracket_event</code>](../lean/HistogramAIC/LikelihoodGapBudget.lean)).
-  Next tackle independent blocks and the two motions.
+  The [independent block records](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
+  give concentration for bounded measurable local scores (**Lean**).
+  Next represent clipped histogram scores by those records and bound
+  the two motions.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

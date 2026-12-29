@@ -2997,7 +2997,27 @@ $$
 The proof uses Hoeffding's lemma, both signs and a union bound.
 No human has read this proof.
 
-**Lean, conditional.** In the same file
+**Lean.** On the equal physical grid of $b$ blocks $(l_i,r_i]$,
+[<code>PoissonGrid.independent</code>](../lean/HistogramAIC/LikelihoodPoissonGrid.lean)
+proves independence of the entire records
+$t\mapsto N((l_i,\min(t,r_i)])$ under the Poisson mixture of the
+linear law with mean count $n$. Conditioning on size $n$ recovers
+the ordered iid sample exactly. The conditioning mass $\alpha$
+satisfies $1\le C\sqrt n\,\alpha$ for $n\ge1$.
+
+[<code>PoissonGrid.Family.concentrate</code>](../lean/HistogramAIC/LikelihoodPoissonGrid.lean)
+applies the mesh bound to any three families of measurable functions
+of the respective local records, bounded by $B$ on the mesh. Their
+centred summands have bound $R=2B$. The centres are sums of Poisson
+expectations. For each count the construction selects a deterministic
+minimiser of the expected baseline price objective $w(p)+pk$.
+The concentration bound uses no exceptional set for the representation.
+It remains to realise the actual clipped histogram scores as these
+functions and bound the clipping error and the two motions.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodPoissonGrid</code>.
+
+**Lean, conditional.** In [the mesh file](../lean/HistogramAIC/LikelihoodMesh.lean)
 <code>Mean.random_of_independent</code> gives the
 [one-sample limit](#consistency-of-the-random-correction)
 under <code>IndependentEvents</code>. This replaces the concentration
@@ -3794,8 +3814,8 @@ This supplies the trial in the reference-price theorem with $R=2/a^2$.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodGapBudget</code>.
 
-Concentration of the perturbed scores still requires the
-independent blocks and bounds for the two motions.
+Applying the [independent record bound](#concentration-on-the-price-mesh-in-lean)
+still requires local score representations and bounds for the two motions.
 
 #### Training comparison in Lean
 
