@@ -3371,7 +3371,10 @@ minimax claim over all of $\ell^2$.
   <code>Tuning.BroadTrace</code>).
   [<code>Rule.Change.Close.gated</code>](../lean/HistogramAIC/LikelihoodTentBound.lean)
   controls one short pulse given a bound on the gate change
-  (**Lean**). Next bound the selector and guard products.
+  (**Lean**).
+  [<code>Rule.Change.Close.velocity</code>](../lean/HistogramAIC/LikelihoodGateBound.lean)
+  controls the entire clipped short motion with fixed labels (**Lean**).
+  Next transfer this bound to the scheduled derivative.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

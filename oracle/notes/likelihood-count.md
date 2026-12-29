@@ -4938,8 +4938,28 @@ change is at most
 $$
  [kJw+12w+J(4+16S)]d,\qquad J=\log(3n)+H.
 $$
-The actual selector and guard still need a bound on $k$.
 Build with <code>lake build HistogramAIC.LikelihoodTentBound</code>.
+No human has read this proof.
+
+**Lean.** [<code>Rule.Change.Close.strength_diff</code>](../lean/HistogramAIC/LikelihoodGateBound.lean)
+and [<code>Rule.Change.Close.guard</code>](../lean/HistogramAIC/LikelihoodGateBound.lean)
+bound the selector and guard when the displacement $d\le\delta$.
+At most $L^2$ pairs compete in a cell with count limit $L$, and
+at most $L^2$ ordered cut pairs can affect its guard. The edge
+product uses the closed cell. If any observation equals its left
+endpoint, the corresponding factor stays zero. Otherwise the
+half-open count bounds the number of factors.
+
+**Lean.** [<code>Rule.Change.Close.velocity</code>](../lean/HistogramAIC/LikelihoodGateBound.lean)
+bounds the change of the clipped velocity by
+$L^2[kJw+12w+J(4+16S)]d$ for a common cell length $w/n$,
+where <code>gateCost</code> gives $k$ as a polynomial in
+$L,H,S,(n\delta)^{-1}$. The labels stay fixed and the evaluation
+point can also move by $d$. Each pulse vanishes within $1/n+\delta$
+of the boundary, so only the cell containing the initial evaluation
+point can contribute to either value. The estimate is independent of
+the number of cells.
+Build with <code>lake build HistogramAIC.LikelihoodGateBound</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
