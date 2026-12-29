@@ -29,6 +29,7 @@ public import GridCounts.CostSandwich
 public import GridCounts.CostExample
 public import GridCounts.GaussPlain
 public import GridCounts.GMomentExample
+public import GridCounts.TieExample
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -116,6 +117,10 @@ GMomentDrift transfers sample second moments to the drifted
 Gaussian grid, and GMomentLattice bounds the centered count by
 comparing the increment densities. GMomentReflected proves (5.3)
 for the fifth-root pilot. See GridGaussCheck.lean.
+
+TieUniform proves Step 3a for deterministic and reflected pilots. TieOracle
+puts the two comparisons on one window law. TieExample checks a nonempty
+window of the quadratic density. See GridTieCheck.lean.
 
 Plan.
 
