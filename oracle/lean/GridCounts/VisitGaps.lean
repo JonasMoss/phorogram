@@ -31,7 +31,7 @@ theorem visit_density_slope {f : ℝ → ℝ} (hf : ContDiffOn ℝ 1 f (Icc 0 1)
   rw [derivWithin_of_mem_nhds (Icc_mem_nhds hx.1 hx.2)] at he
   exact le_max_of_le_right he
 
-private theorem visit_mean {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+theorem visit_mean {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {V : Ω → ℝ} {Q : ℝ} (hQ : 0 ≤ Q) (hv : Measurable V)
     (hi : Integrable (fun z => V z ^ 2) P) (hm : (∫ z, V z ^ 2 ∂P) ≤ Q^2) :
     Integrable V P ∧ (∫ z, V z ∂P) ≤ Q := by
