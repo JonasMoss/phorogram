@@ -3342,8 +3342,11 @@ minimax claim over all of $\ell^2$.
   on <code>Tuning.Population</code>).
   [<code>Short.ScorePair.Tuning.population</code>](../lean/HistogramAIC/LikelihoodScoreSecants.lean)
   supplies it (**Lean, conditional** on <code>Tuning.Rare</code> and
-  <code>Tuning.Changes</code>). Next bound the two signed increments on
-  one Poisson block and the change of law for each motion.
+  <code>Tuning.Changes</code>).
+  [<code>Short.ScorePair.iid_jumps</code>](../lean/HistogramAIC/LikelihoodScoreTests.lean)
+  bounds the signed increments simultaneously on the iid sample (**Lean**).
+  Next prove <code>RecordTransfer</code> for a single block, then the
+  change of law for each motion.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

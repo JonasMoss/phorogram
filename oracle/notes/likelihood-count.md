@@ -4619,6 +4619,28 @@ eventually for each block and motion under the Poisson law.
 Build with <code>lake build HistogramAIC.LikelihoodScoreSecants</code>.
 No human has read this proof.
 
+**Lean.** [<code>Short.ScorePair.test_event</code>](../lean/HistogramAIC/LikelihoodScoreTests.lean)
+gives the decoded block tests and scan windows simultaneously outside
+an iid event of probability at most $2/n^4$. The local pair bound
+supplies the reserve for every competing path. This step needs no
+aggregate bias estimate. [<code>Short.ScorePair.iid_jumps</code>](../lean/HistogramAIC/LikelihoodScoreTests.lean)
+adds the broad speed event and uses the ordinary scan for the short
+motion. Outside a common iid event of probability at most $4/n^4$,
+both signed increments are bounded by $n^{3/100}$ for every block,
+motion and mesh price. The step times either speed charge times the
+larger of the winner and coarse count budgets is
+$O(n^{1/50}L^q)$ for a fixed $q$.
+
+**Lean, conditional.** [<code>Short.ScorePair.Tuning.rare</code>](../lean/HistogramAIC/LikelihoodScoreTests.lean)
+reduces the Poisson increment estimate to <code>RecordTransfer</code>.
+This asks that a measurable event of a single block record with iid
+probability at most $4/n^4$ have Poisson probability at most $n^{-1/8}$.
+[<code>Short.ScorePair.Tuning.of_transfer</code>](../lean/HistogramAIC/LikelihoodScoreTests.lean)
+gives consistency in mean assuming this comparison and
+<code>Tuning.Changes</code>.
+Build with <code>lake build HistogramAIC.LikelihoodScoreTests</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along
