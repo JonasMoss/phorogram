@@ -185,6 +185,19 @@ open OracleCount.GridCone
 #print highControl
 #check stable_high_match
 #check stable_fine_prune
+#print ramp
+#print rampHeight
+#print rampLoss
+#check rampLoss_mean
+#print rampCells
+#check stable_ramp
+#print rampFit
+#print rampFailures
+#check stable_ramp_return
+#check rampFit.slope
+#print rampRise
+#print rampRiseBad
+#check stable_ramp_prune
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1029,3 +1042,73 @@ open OracleCount.GridCone
 #print axioms stable_high_match
 #print axioms fine_allowance
 #print axioms stable_fine_prune
+
+-- Cost response to a Gaussian ramp
+#print axioms ramp_step
+#print axioms ramp_left
+#print axioms ramp_right
+#print axioms ramp_step_le
+#print axioms Route.ramp_sum
+#print axioms Route.rampQuad_bounds
+#print axioms Route.rampLin_bound
+#print axioms Route.rampTilt_cost
+#print axioms normalProduct_map_add
+#print axioms normalDensity_shift_set
+#print axioms normalDensity_shift_l1
+#print axioms normalProduct_shift_integral
+#print axioms rampSteps_cost
+#print axioms gridPath_rampSteps
+#print axioms rampSteps_integral
+#print axioms rampTilt_integral
+#print axioms measurable_rampValue
+#print axioms rampValue_congr
+#print axioms turnNear.rampValue_le
+#print axioms Route.rampLoss_floor
+#print axioms turnNear.rampLin_compare
+#print axioms rampValue_upper
+#print axioms rampValue_reverse
+#print axioms rampValue_bound
+#print axioms rampLoss_mean
+#print axioms Route.rampHeight_diff
+#print axioms Route.rampHeight_bin
+#print axioms Route.rampHeight_knot
+#print axioms Route.rampHeight_chord
+
+-- Height oscillation on arbitrary cells
+#print axioms ramp_grid
+#print axioms ramp_grid_quad
+#print axioms Route.rampQuad_sum
+#print axioms ramp_grid_in
+#print axioms Route.rampBad_le
+#print axioms stable_ramp_mean
+#print axioms ramp_chain
+#print axioms Route.rampHeight_chain
+#print axioms rampCells_cover
+#print axioms rampCells_card
+#print axioms ramp_series
+#print axioms ramp_subgrid
+#print axioms ramp_subgrid_cost
+#print axioms ramp_subgrid_mean
+#print axioms stable_ramp
+
+-- Simultaneous matching between returns
+#print axioms Route.rampStarts_three_le
+#print axioms Route.rampStarts_le
+#print axioms turnNear.ramp_adjacent
+#print axioms turnNear.ramp_exclude
+#print axioms turnNear.ramp_match
+#print axioms ramp_run_scale
+#print axioms ramp_run_budget
+#print axioms stable_ramp_starts
+#print axioms Route.rampHeight_piece
+#print axioms rampFit_of_piece
+#print axioms rampFit_at
+#print axioms returnPair.rampFit
+#print axioms Route.rampFailures_le
+#print axioms ramp_match_scale
+#print axioms ramp_match_budget
+#print axioms stable_ramp_return
+#print axioms Route.ramp_overlap
+#print axioms rampFit.slope
+#print axioms rampRiseBad_le
+#print axioms stable_ramp_prune
