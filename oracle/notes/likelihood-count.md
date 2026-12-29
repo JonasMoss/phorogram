@@ -5007,9 +5007,29 @@ $$
  N(D^2+2b B^2+4V^2).
 $$
 Only products in the same group survive, and each group has at
-most $2b$ spacings. Verifying these hypotheses for the broad
-motion on ordinary draws and controlling exceptional draws remain
-open. Build with <code>lake build HistogramAIC.LikelihoodSpacingTrace</code>.
+most $2b$ spacings. Build with <code>lake build HistogramAIC.LikelihoodSpacingTrace</code>.
+No human has read this proof.
+
+**Lean.** [<code>Choices.Spacing.Moves.earlier_jump</code>](../lean/HistogramAIC/LikelihoodSpacingShift.lean)
+shows that, with the activation factor unchanged, a shift in a later
+group leaves earlier velocity differences unchanged. A shift of size
+$t$ adds $t$ to one spacing and subtracts $t$ from the omitted last
+spacing. Hence at most two weights change, each by at most $Sn|t|$.
+For floor $d>0$ and initial bridge increment bound $D$,
+[<code>Choices.Spacing.Moves.ordinary</code>](../lean/HistogramAIC/LikelihoodSpacingShift.lean)
+uses <code>Broad.Initial</code> and unchanged activation to bound
+the change of velocity difference $i$ under shift $j$ by
+$$
+ \frac{|t|}{d}\left[18+D\left(Sn\mathbf 1_{i=j}+2Sn/d\right)\right].
+$$
+This includes the last group through the denominator term.
+[<code>Choices.Spacing.Moves.rough</code>](../lean/HistogramAIC/LikelihoodSpacingShift.lean)
+also covers varying activation. It uses the deterministic bounds
+$8$ for the bridge increment and $4S^2n/d$ for the change of
+activation per unit displacement. Both estimates compare ordered
+node arrays with the same rank plan. The connection to the raw
+sample and the averaging over exceptional draws remain to prove.
+Build with <code>lake build HistogramAIC.LikelihoodSpacingShift</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)

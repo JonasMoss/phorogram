@@ -3381,8 +3381,10 @@ minimax claim over all of $\ell^2$.
   <code>Tuning.BroadTrace</code>).
   [<code>Choices.Spacing.energy_bound</code>](../lean/HistogramAIC/LikelihoodSpacingTrace.lean)
   gives a deterministic trace bound in spacing coordinates (**Lean**).
-  Next prove the entry estimates for the broad velocity and bound
-  exceptional draws.
+  [<code>Choices.Spacing.Moves.ordinary</code>](../lean/HistogramAIC/LikelihoodSpacingShift.lean)
+  and [<code>Moves.rough</code>](../lean/HistogramAIC/LikelihoodSpacingShift.lean)
+  control broad velocity differences under one spacing shift (**Lean**).
+  Next connect shifts to raw labels and bound exceptional draws.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
