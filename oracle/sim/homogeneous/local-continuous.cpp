@@ -822,6 +822,9 @@ int rigid(const vector<double> &w, int err) {
 }
 #endif
 
+#ifdef UPPER
+#include "local-upper.hpp"
+#endif
 #ifdef COARSE
 #include "local-coarse.hpp"
 #endif
@@ -840,6 +843,9 @@ int main(int argc, char **argv) {
 #endif
     if (rows == 0) {
         checks();
+#ifdef UPPER
+        upper::checks();
+#endif
         return 0;
     }
     Seed state(words), moves(4 * (rows - 1));
@@ -861,7 +867,9 @@ int main(int argc, char **argv) {
     }
     return 0;
 #endif
-#ifdef COARSE
+#ifdef UPPER
+    vector<upper::Result> out(rows);
+#elif defined(COARSE)
     vector<Comparison> out(rows);
 #else
     vector<Row> out(rows);
@@ -885,7 +893,9 @@ int main(int argc, char **argv) {
             }
             if (i >= rows)
                 break;
-#ifdef COARSE
+#ifdef UPPER
+            out[i] = upper::bound(local);
+#elif defined(COARSE)
             out[i] = coarse(local, i == 0);
 #else
             out[i] = credit(local);
@@ -893,7 +903,9 @@ int main(int argc, char **argv) {
         }
     }
     for (auto &r : out) {
-#ifdef COARSE
+#ifdef UPPER
+        std::cout << r.value << " " << r.local;
+#elif defined(COARSE)
         for (int x : r.count)
             std::cout << x << " ";
 #else

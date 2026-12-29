@@ -4976,6 +4976,271 @@ have magnitude 20. By Jensen the integral of the exponential factor
 is at least $\exp(-(1600+0.16)/1.9)>e^{-843}$. Multiply by
 $(0.08186\cdot0.1569)^{24}$ as in the preceding check.
 
+### Certifying an upper bound on the same box
+
+**Proposition (Paper).** At $d=1.9$ and zero price the same
+[height boxes](#integrating-over-heights-instead-of-increments)
+give converging upper sums for $E Q_{23}$ and for the probabilities
+of all strict level crossings. On each box with $m$ fine
+cells per floor the extra work is $O(m^3\log m)$ operations and
+$O(m^2)$ storage. Combining with the lower sums gives a stopping
+test at any prescribed positive absolute error. These bounds
+do not estimate the number of boxes needed for a useful accuracy.
+An independent AI agent checked the argument. No human has read this.
+
+Use floor units with $T=d^{3/2}$ and
+$V=2d(Q_{23}-d^2/12)$. To use dyadic mesh sizes in the height
+calculation, work with the rescaled standard Brownian motion $B$
+in these units, taking $m$ a power of four, $h=1/m$ and
+$\sigma=\sqrt h$. Now $\sigma$ is rational and the product of
+standard normal densities in the box integral is unchanged.
+
+The distinction from certifying one fixed list matters. Requiring
+a prescribed cut to win against arbitrarily close moves would
+almost surely fail at a prescribed interior position with slack.
+Here the cuts can move inside their specified cells.
+
+**The certificate.** Take any coarser dyadic partition with $k\le m$
+cells per floor and assign each cut one closed coarse cell. Require
+the two outer cells to lie inside their strips and all choices from
+consecutive cells to give widths in $[1,2]$. On every four successive
+cells $A,B,C,D$ require the following. For each choice of the two
+outside positions in $A,D$, some split with interior cuts in $B,C$
+beats all two-bin replacements and all three-bin replacements with
+at least one interior cut outside its assigned cell. The inside split
+can depend on the outside positions and the triple.
+
+For every path satisfying this certificate, fix the outside ends
+of the whole list anywhere in their cells and maximise total score
+over the product of the internal cells. A triple challenger remaining
+in the cells cannot win by optimality. Any other challenger loses
+to some split within the cells, so cannot win either. Therefore an
+upper bound on the cost of all lists in the cells bounds $Q_{23}$
+from above. Sum upper bounds on the individual bin costs.
+
+**Computing the transitions.** Call the coarse index of a fine
+cell its label. At a shared endpoint a grid node can use either
+incident label, chosen consistently when computing the scores below.
+For moving endpoints in fine cells $i,l$ form the following bounds.
+
+* Let $L$ be the maximum lower score for three bins using two
+  fixed inner grid nodes feasible for all endpoint choices.
+* Let $U_2$ be an upper score for all two-bin splits. Use a moving
+  inner fine cell. For three-bin splits use two moving inner fine
+  cells $j,k'$ and group their upper scores by the ordered pair of
+  labels of $j,k'$. Keep the largest upper score in each group.
+
+Use the sum of edge bounds as in the lower calculation, reversing
+their roles. For upper scores allow every fine-cell gap where some
+width at least one is possible. For example divide the maximum
+squared data difference by the minimum possible width clipped
+below at one. For lower scores use the minimum squared difference
+and maximum width. For the candidate costs bound the bias,
+squared noise divided by squared width and central overlap
+separately from above. Let all rounding errors tend to zero.
+Use $-\infty$ for a missing maximum.
+
+Certify the best group if $L$ is finite and exceeds $U_2$ and
+the runner-up score from a different group. Indeed the split
+attaining $L$ is covered by the upper scores of its own group,
+so it belongs to the unique winning group. To certify a transition
+for coarse outside cells $A,D$, require that every fine endpoint
+pair in them certifies the same group $B,C$. This is sufficient
+even when an outside competitor touches a shared boundary, since
+its fine cells can be taken on the side outside the assigned cell
+if it actually leaves that cell.
+
+Only the best two **different** labels are needed when maximising
+the first two upper edges over $j$ at fixed $i,k'$. Adding the
+last edge leaves their order unchanged at fixed $k'$. Thus
+maximising over $k'$ with the best two distinct ordered pairs of
+labels suffices. The two-bin and fixed-node calculations also
+take $O(m^3)$ operations. For each coarse endpoint pair there
+is at most one certified transition. Join $(A,B,C)$ to $(B,C,D)$
+only for these transitions, enforcing the width bounds. Keep the
+cheapest upper cost from a start in the left strip to each vertex,
+charging the first two bins at a start and then one per transition.
+End in the right strip. There are $O(k^2)$ edges and incident
+vertices, sortable in increasing order of the last cut. All tables
+fit in $O(m^2)$ storage. Take the best certificate over the dyadic
+choices of $k$.
+
+**Convergence.** Take any
+[strict approximant](#removing-the-tolerance-for-joint-triples)
+on the actual path. All its internal cuts are sharp extrema of the
+noise, so almost surely none lies on a dyadic boundary. Choose
+coarse cells containing the cuts, keeping the two outside ones in
+their strips. For sufficiently large $k$ all choices respect the
+width bounds. For a triple, even moving its outside positions
+slightly keeps the old two interior positions optimal with strict
+wins against all different challengers. For nearby movements use
+the uniform single-cut sharpness argument in
+[the grid proof](#passing-to-the-grids), and for distant movements
+and two-bin challengers use compactness and strictness. Fix such a
+$k$. There is a positive uniform score margin to all two-bin
+challengers and to three-bin challengers with an inner cut outside
+the **interior** of its assigned cell, by compactness over the
+outside positions.
+
+For $m\to\infty$ on shrinking path enclosures the fixed-node lower
+scores can use nodes tending to the two old cuts, since there is
+uniform slack. All upper competitors in other groups have limits
+of the prohibited kind along converging subsequences. The positive
+margin therefore certifies the entire chain. Its cost bound can
+be made arbitrarily close to the approximant's cost by choosing
+$k$ large and then $m$ large. The margin persists on a sufficiently
+small uniform ball of paths, so this also proves almost sure
+continuity of the minimum under uniform path perturbations. The
+lower limit follows by closedness of the tests and compactness.
+
+For a strict crossing probability use the lower masses of boxes
+certifying cost below the threshold and subtract their sum from
+one. The bound converges by [absence of atoms](#strict-levels-also-converge).
+For a mean, first cap the scaled excess at $H$. Integrate a lower
+bound on $H$ minus the capped excess using the same lower masses,
+giving zero credit without a certificate. Subtract from $H$ and
+add a tail bound tending to zero. For instance
+$V\le 6(T^2/12)+8\sup|B|^2$, since some passing list always exists.
+Indeed the cost density in excess of the floor bias is bounded
+by $3T^2/12+4\sup|B|^2$ on widths in $[1,2]$, and its integral
+uses a central interval of length two.
+Use its squared upper bound in expectation divided by $H$, bounding
+the fourth moment of the supremum by reflection. First choose
+$H$ for the desired tail error, then refine the boxes with this
+cap fixed.
+
+#### Bracketing individual paths
+
+**Diagnostic (Simulation).** The
+[upper checker](../sim/homogeneous/local-upper.hpp) uses the
+[refined path enclosures](#refine-only-the-affordable-continuations)
+at $d=1.9$, zero price. It tries the same certificate on a smaller
+set of proposed chains. It can miss a chain at any resolution.
+An independent AI agent checked the argument and replayed the
+calculation. No human has read this.
+
+For each cut use a closed rectangle in time and noise height
+containing a witnessed path point. The allowed positions on the
+actual continuous path form a nonempty compact set. Check that
+every consecutive pair of time ranges enforces widths in $[1,2]$,
+and keep both end ranges inside their strips. For each triple
+with moving outside cuts, compare all two-bin replacements against
+the split at the two internal witnesses. For three-bin replacements
+use the following comparisons.
+
+* If both new cuts leave their respective rectangles, use the two
+  internal witnesses.
+* If only one leaves, replace it with its witness keeping the other
+  cut. This uses just the corresponding two bins.
+* If neither leaves, the constrained maximum inside the rectangles
+  already covers the replacement.
+
+Use the [integer score bounds](#a-statistical-test-for-continuous-cuts)
+with the challenger cells in the role of the list to be beaten.
+Start with 16 cells per floor and subdivide unresolved cases
+through 8192. A challenger cell that meets an old rectangle can
+supply an inside cut. For the outside part, if its time range is
+contained in the old one, take the portions of its height range
+above or below the old height range, rounding out. Otherwise
+allow the whole cell outside. Failure to resolve any required
+comparison rejects the proposed triple. Thus maximising total
+score over the allowed cuts gives some passing list, without
+requiring every witness to be a winning cut.
+
+Use as proposals the two extrema witnesses on each of 32 cells
+per floor. Compute the best two and three bins at nominal values
+and retain triples winning on this grid, joining on the two
+shared bins. Floating point and tie choices here can discard
+proposals. For internal cuts take time radii $1/k$ for
+$k=128,256,512,1024,2048$ and enlarge the witness height radius
+by $1/256$. Use a common $k$ on each chain, leaving the two
+outer witnesses unchanged. On certified transitions minimise the
+sum of upper bin costs by the same prefix recursion. For each bin
+round the scaled excess density up in units of $2^{-17}$, using
+the greatest width for bias, least width and greatest absolute
+noise difference for noise. Then charge the greatest overlap
+and round up again. The noise square uses 128 bits.
+
+**A fixed-end fallback.** If no proposed chain succeeds, use
+all lists with widths in $[1,2]$ between $-6,6$. Write $S$ for
+total score and $V$ for scaled excess. A global score maximiser
+over widths at least one can always be chosen with widths at
+most two by splitting. It passes all tests. Thus for $\theta>0$
+$$
+ V(Q_{23})\le
+ \frac{\max(S+\theta V)-\max S}{\theta}.
+$$
+For a lower bound on $\max S$ try both extrema witnesses in each
+of 128 cells per floor. Nominate a high scoring chain with widths
+certainly at least one, then use trial heights with the shared
+endpoint errors charged once. A zero lower bound is always valid.
+
+For the other maximum use $m=256$ cells per floor. Put $h=1/m$,
+$A=T^2/12$ and let $L$ be linear interpolation of the quadratic
+signal on the mesh. On each cell $z=Y-L$ lies between the lower
+noise bound minus $\epsilon=3h^2/8$ and the upper bound, since
+$0\le B-z\le Th^2/8$. Assign each original cut a cell. For a bin
+of length $l$ let $\alpha$ bound the overlap fraction with
+$[-1,1]$ over its two cells. Bound the bin's contribution by
+$$
+ \frac{(\Delta z+\Delta L)^2}{l}
+ +\theta\alpha\left[A(l^3-l)+
+                 \frac{(|\Delta z|+\epsilon)^2}{l}\right].
+$$
+For fixed cells this is jointly convex in times and $z$'s.
+The last quotient is the maximum of two quadratic perspectives.
+Round all times $x$ to $h\lfloor x/h+u\rfloor$ using **one**
+uniform $u\in[0,1)$. Both width bounds are preserved, each
+time stays within its cell and its mean is unchanged. By Jensen
+some such rounding gives at least the original sum of majorants.
+At any rounded endpoints $a,b$ the original cell pair admits
+the common fraction bound
+$$
+ \alpha\le\min\left(1,
+ \frac{|[a-h,b+h]\cap[-1,1]|}{b-a-2h}\right),
+$$
+where one may take $\alpha$ to be the exact maximum fraction
+on the original cells before rounding. Thus use the right side
+on each resulting edge.
+
+At an internal grid node allow the smallest lower and largest
+upper $z$ bounds from its incident cells. Maximising over these
+two values suffices by convexity. Use the endpoint noise bounds
+at the fixed ends, where $z=B$. Compute the maximum by a longest
+path recursion, once for each $\theta=2^{-k}$, $0\le k\le5$.
+This takes $O(m^2)$ work at upper resolution $m$.
+Round $\epsilon$ up to height units and allow four more height
+units in $|\Delta z+\Delta L|$ for the two signal values. Use
+upper rounding in units $2^{-26}$, rounding the lower score down
+from $2^{-41}$. The cubic bias numerator uses 128 bits. All
+$|z|\le32$ on the retained enclosures, so each score is at most
+$113^2$ and each cost at most $3.5+65^2$ before rounding. Twelve
+terms and even the factor 32 after subtraction fit below $2^{50}$
+in score units. Round the resulting $V$ up in units $2^{-17}$.
+Only an unusable path has to fall back to the caps $32$ on $N$
+and $48$ on $4V$.
+
+Run `uv run oracle/sim/homogeneous/local-continuous.py --upper`
+for the first 256 refined-seed paths, or append `--check` for the
+first eight with undefined behaviour checks. The small checks
+include equal thirds on flat noise on a span $27/8$ and rejection
+when a deep central dip is possible. For the fallback check
+$B(t)=t+6$, whose exact full winner has twelve unit bins by
+Jensen, score $12+143T^2$ and $V=2$. Compare with the saved lower
+credits on the same rows. All 256 paths were usable.
+
+| Subset | Paths | Lower count sum | Upper count sum | Exact counts | Width at most two | Total width for capped $4V$, in units of $2^{-17}$ |
+|:--|--:|--:|--:|--:|--:|--:|
+| All | 256 | 2006 | 2681 | 83 | 178 | 96691028 |
+| Local | 216 | 1664 | 2093 | 82 | 164 | 60413980 |
+| Fallback | 40 | 342 | 588 | 1 | 14 | 36277048 |
+
+The fixed-end calculation on the 40 paths without local chains
+reduced their upper count sum from the trivial 1280 to 588.
+The total bracket width dropped from 1367 levels to 675.
+These are exploratory brackets on the same paths, without a
+new confidence claim.
+
 ### A benchmark without the score
 
 **Proposition (Computer-assisted).** Let $G$ average over $[-d,d]$
