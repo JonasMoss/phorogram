@@ -13,7 +13,7 @@ import chain
 
 
 # For this test only, replace unit excursions by random constant paths.
-MEAN, VAR = 0.25, 1/64
+MEAN, VAR = 0.5, 1/64
 SECOND = MEAN**2+VAR
 TERMINAL = (0.25, 0.625)
 DETACHED = (0.0625, 0.375)
@@ -32,7 +32,7 @@ def synthetic():
     def line(row):
         return ' '.join(str(round(x*2**46)) for x in row)+'\n'
 
-    moment = [MEAN, MEAN/6, MEAN/30, SECOND, 2*SECOND/3, SECOND/12, VAR, SECOND, 0]
+    moment = [MEAN, MEAN/6, MEAN/30, SECOND, 2*SECOND/3, SECOND/12, VAR, SECOND, 0, sqrt(VAR)]
     text = line(moment)*1025
     for j in range(1, 5):
         text += f'{j} 2 2 {BINS}\n'
@@ -112,6 +112,29 @@ def moments(record, cells):
     return m, var
 
 
+def reduction(direction, cells, high, upper_width):
+    # Rebuild the lower endpoint chain. Integrate each parabola in the
+    # force and take the smaller of its two endpoint contributions.
+    low = [v-2/BINS for v in high]
+    record = intervals(direction, [c for _, _, c in cells])
+    l, cut, r = record[-1]
+    common = 3*((cut-l)**1.5+(r-cut)**1.5)/64
+    result = 0
+    for end in [l, r]:
+        force = common+low[-1]
+        old = 0
+        for (a, _, b), z in zip(record, low):
+            def arc(t):
+                return (z-old)*(t-a)*(b-t)/2
+            area = sum(w*arc(s) for s, w in nodes(a,b))
+            force += arc(cut)+min(arc(cut), arc(end))+4*area/(4+cells[-1][1])
+            old = z
+        scale = abs(cut-end)**1.5
+        change = force*scale*VAR/(1+force*scale*sqrt(VAR))
+        result += scale*min(MEAN-3/8, change)/upper_width
+    return result
+
+
 def cost(record, z, cells):
     t = record[0][2]
     # Direct integration in duration coordinates, including the cross
@@ -154,6 +177,8 @@ def direct(j):
                 for k in range(1,j+1):
                     m, var = moments(record[:k], cells)
                     value = noise(record[:k], (z if k == j else high)[:k])
+                    if k == j:
+                        m -= reduction(direction, cells, high, record[-1][2]-record[-1][0])
                     profit = 343/64-(value+m)**2-var
                     if profit <= 0:
                         break

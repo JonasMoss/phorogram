@@ -12,7 +12,7 @@ Write A(T) for the expectation of the infimum for standard Brownian motion
 and D(T) for the free version omitting the first and last Q charges (once
 if there is only one piece). The constant C in the histogram theorem satisfies
 
-    0.172709 < C < 0.23949 .
+    0.172709 < C < 0.23886 .
 
 Both endpoints are **Computer-assisted**. Section 3k compares the
 polygon at two times using the squared error left over from the
@@ -2161,12 +2161,12 @@ integral by following the contacts as the curvature changes.
 
 ## 3m. Following one chain of hull contacts
 
-**Computer-assisted.** $C<0.23949$. With $h=7/4$ the four depth
+**Computer-assisted.** $C<0.23886$. With $h=7/4$ the four depth
 contributions in the [calculation below](#mesh-and-rounding) sum to
-more than $0.076527$. Section 3b therefore gives
+more than $0.077161$. Section 3b therefore gives
 $$
- C<(7/4)^2(0.062293)+(4/7)(0.219174)-0.076527
-   =26822611/112000000<0.23949 .
+ C<(7/4)^2(0.062293)+(4/7)(0.219174)-0.077161
+   =26751603/112000000<0.23886 .
 $$
 The comparison in section 3d and the gap law of section 3b are needed.
 No random inputs enter this bound. No independent referee has checked
@@ -2247,12 +2247,9 @@ Indeed $E$ rises above its local chord by $z_j ab/2$ at the split and
 the contribution of $G_t E$ above its chord is $(ab/2)\int T E$.
 The two-chord identity gives the claim.
 
-For $B_j$ take the second moment of $z_j+\int T(P+F)$ under independent
-harmonic excursions of frequency $\sqrt2$ in duration coordinates.
-This bounds the conditional second moment under the normalized weight
-$e^{-W}$. After retaining $\exp(-\int F^2)$ the remaining tilt decreases
-with $F$, since $P,Z,M$ are nonnegative. Apply the association argument
-of section 3d. Compute each ancestor's $B_i$ at its own stage, before
+Write $B_j$ for the second moment of $z_j+\int T(P+F)$ under the
+normalized density $e^{-W}$ conditional on the splits in this chain.
+Compute each ancestor's $B_i$ at its own stage, before
 revealing the later splits. Credit
 $$
  \mathbf1_{\{B_i\le h^3,\ i<j\}}\frac{ab d_j}{4}[h^3-B_j]_+ . \tag{28}
@@ -2272,6 +2269,102 @@ $$
  \sum_k[\log N_{x_k}+x_k^2 T_{x_k}/2]\right).
 $$
 Only one- and two-point moments enter.
+
+### Retaining the linear tilt
+
+The conditional density discourages large excursions. We use part of
+this tilt to lower the estimate of the noise. Here are two facts needed
+for the calculation. Let $X$ be a unit harmonic excursion and $U,V$
+nonnegative linear functionals given by integration against continuous
+nonnegative weights. We may already have tilted the law by the
+exponential of a linear functional.
+
+1. Multiplication by $e^{-sU}$ and renormalization can only **decrease**
+   $\operatorname{Var} V$ for $s\ge0$.
+2. If $\operatorname{sd}_0 U\ge v$, then
+$$
+ \operatorname{sd}_s U\ge\frac{v}{1+sv},\qquad
+ \mathbb E_s U\le\mathbb E_0 U-\frac{s v^2}{1+sv}. \tag{29}
+$$
+
+For the first claim use two independent copies of the positively
+conditioned scalar bridges on a grid as in section 3b, including all
+linear tilts. Take half their sum and half their difference. Before
+the positivity restriction these are independent Gaussian vectors, the
+second centered. The restriction says that the first vector dominates
+the absolute value of the second, coordinate by coordinate. They are
+associated after taking that absolute value and imposing the restriction,
+by precisely the sign summation for the even tilt in section 3b. Given
+the magnitudes, the conditional second moment of $V$ applied to the
+difference increases with them. Indeed the sign correlation along
+each subchain is the product of hyperbolic tangents of the nonnegative
+couplings times adjacent magnitudes. Since the additional tilt
+decreases with the sum, the variance identity with two copies proves
+the claim. The same limits as in (13) apply, using uniform exponential
+moments to pass the first two moments to the limit.
+
+For (29) the scalar variable $U$ has a log-concave law by the
+Prékopa theorem applied to the constrained Gaussian densities, followed
+by weak convergence. The third centered moment is at most twice the
+cube of the standard deviation. To see this, standardize to mean zero
+and variance one and subtract the density of an exponential of mean
+one translated to mean zero. The difference has signs $+,-,+,-$
+in order, allowing empty intervals. Indeed above $-1$ the log density
+ratio is concave. Unless the densities agree, all three changes of sign
+are necessary by equality of the first three moments of orders $0,1,2$
+(multiply by a polynomial vanishing at the sign changes). Multiplying
+by the monic cubic with these three roots gives the bound. A point
+mass needs no argument. Now the derivative of the variance is minus
+the third centered moment. Thus the reciprocal standard deviation
+increases at rate at most one. Integrate once, then integrate the
+identity $(\mathbb E_s U)'=-\operatorname{Var}_s U$.
+
+Take $U=\int X$ and $V=\int 2s X(s)\,ds$ with the coordinate directed
+toward the split. Under the tilt $\exp(-aU)$ the means coincide by
+reflection and $\operatorname{Var} V\ge\operatorname{Var} U$ by the
+same symmetry. Apply (29) to $U$, then to $V$ under an additional
+tilt $\exp(-bV)$. The two reductions telescope. Thus for $a,b\ge0$
+the mean of $V$ drops by at least
+$(a+b)v^2/(1+(a+b)v)$ using the initial standard deviation bound
+for $U$. Its variance cannot increase.
+
+### Applying the tilt to the final pair
+
+On the two legs directed toward the last split let $H$ denote the
+outside height of $P$ on the leg, $K$ its height at the split and
+$H_0=\min(H,K)$. Write $D$ for a leg length and
+$S=\sum D^{3/2} V_D$ for the sum using the unit excursions on these
+two legs. Then $\int TF=S/d_j$. Take
+$$
+ c=\frac{3}{64}\sum D^{3/2},\qquad
+ a=D^{3/2}\left(z_j+2H_0+\frac{4\int P}{4+t}\right),\qquad
+ b=D^{3/2}(K-H_0+c).
+$$
+Use these tilts on the two independent harmonic excursions. They
+preserve association. We justify the extra $c$ in $b$ below.
+
+In the linear part of $W$ the coefficient on a leg is at least
+$z_j+2H_0+2s(K-H_0)+4\int P/(4+t)$ in its unit coordinate $s$ by
+concavity and positivity of the kernel. In the quadratic part retain
+$S^2/8$ from $\langle F,M F\rangle/2$. Indeed for points on these
+legs at unit coordinates $s,u$ one has $M\ge su$. Each linear factor
+of the kernel is at least its value at the split times the local
+coordinate, and the diagonal kernel at the split is at least one.
+Thus after removing this rank-one kernel the remaining kernel is
+pointwise nonnegative. The actual likelihood relative to the chosen
+product law is a constant times a decreasing factor times
+$\exp(cS-S^2/8)$. We may decrease the harmonic frequencies, or the
+coefficients $a$ and $b$ apart from $c$, since this just adds to the
+decreasing factor.
+
+Let $L$ be an upper bound on the mean of
+$(z_j+\int TP+S/d_j)^2$ under the product law, obtained from upper
+means of $V_D$ floored at $3/8$ and upper variances. For $S\le 8c$
+the squared quantity is at most $L$. Subtract $L$ from it and
+multiply by $\exp(cS-S^2/8)$. This can only lower the difference,
+using the sign on each side of $8c$. Integrate with the remaining
+decreasing factor. Association bounds the result by zero. So the same
+upper bound holds for the true conditional mean.
 
 ### Integrating a cell
 
@@ -2334,24 +2427,52 @@ decrease with $k$, so in cumulative coordinates they give nonnegative
 polynomials too.
 
 For the random part decrease the unit frequencies to multiples of $1/64$
-below $\sqrt2$ times the minimum lengths. This increases the second
-moment of the sum by association. With $m_a$ an upper bound for the
-unit excursion mean area and $r_a$ an upper bound for its second moment
-against weight $2s$ (and likewise on the other side), add to the
-deterministic part the mean
+below $\sqrt2$ times the minimum lengths. Start with harmonic excursions
+without the linear tilt. Use upper bounds $m_a$ on the mean unit area
+and $v_a$ on the variance against weight $2s$, and likewise for $b$.
+Add to the deterministic part the mean
 $$
  \frac{a^{3/2}m_a+b^{3/2}m_b}{a+b}
 $$
 and after squaring add the variance
 $$
- \frac{a^3(r_a-m_a^2)+b^3(r_b-m_b^2)}{(a+b)^2}.
+ \frac{a^3 v_a+b^3 v_b}{(a+b)^2}.
 $$
-This substitution is valid by expanding before increasing the moments,
-using reflection and independence. Maximize each fraction separately
-at the four corners, omitting $(0,0)$ where the limit is zero.
-In either variable the derivative has the sign of an increasing
-function, by the quotient rule. For the ancestor tests take all lengths
-and curvatures at their upper endpoints.
+Maximize each fraction separately at the four corners, omitting $(0,0)$
+where the limit is zero. In either variable the derivative has the sign
+of an increasing function, by the quotient rule. For the ancestor tests
+take all lengths and curvatures at their upper endpoints and stop here.
+This suffices since after retaining only the harmonic potential,
+the remaining density decreases with the excursions, as in section 3d.
+
+For the current test subtract the following lower bound on the decrease
+of the first fraction. On a leg $D$, the sum of the two tilt parameters
+in the preceding calculation is
+$$
+ w=D^{3/2}\left(z_j+K+\min(H,K)+\frac{4\int P}{4+t}+c\right).
+$$
+Use lower length and curvature endpoints throughout, except for an
+upper bound on $4+t$. This is valid by the same positive expansions
+as for the mass. In the minimum one can even take the smaller of the
+two endpoint contributions of **each** incremental parabola before
+summing. For this last operation first evaluate $H,K$ at the lower
+cumulative curvatures, then take the sum of the separate minima
+there. Use $\int P=\sum (z_i-z_{i-1})d_i^3/12$.
+
+For a lower bound $v$ on the initial standard deviation of the unit
+area, integrate the degree-two term of the covariance in section 3b.
+For $s<u$ the integrand is $\beta H_2(s)H_2(1-u)$, with the notation
+of (4a). Drop same-cell pairs, use the midpoint for each convex factor
+on distinct cells and double. Take the square root. For each leg
+subtract from the first fraction
+$$
+ \frac{D_{\min}^{3/2}}{a_{\max}+b_{\max}}
+ \min\left((m_D-3/8)_+,\frac{w v^2}{1+w v}\right).
+$$
+The table checks $m_D\ge3/8$ at all comparison frequencies for the final pair. This is
+(29) with the floor required in the comparison. The variance estimate
+is unchanged. Both the reduction and the upper random mean are constant
+on the cell, and their difference is nonnegative.
 
 For the current test use the following comparison to average the
 deterministic part under $R$. Increasing any curvature decreases $R$.
@@ -2415,8 +2536,9 @@ Between pieces use independence and the two linear factors of $M$.
 Run `uv run oracle/sim/constc/chain.py` with a C++17 compiler and OpenMP.
 Choose $h=7/4$ and sum the first four depths. Reflection allows us to
 fix the first direction when $j>1$ and double the answer. Keep the
-following meshes. The two terminal lengths use endpoints $4i/n$,
-the others $(3i/(2m))^2$, each rounded down to a multiple of $2^{-20}$.
+following meshes. The two terminal lengths use endpoints $20u/(11-6u)$
+at $u=i/n$, the others $(30u/(33-13u))^2$ at $u=i/m$. Round both down
+to multiples of $2^{-20}$.
 Use $q$ equal curvature bins on $[0,2]$. We may discard cells arbitrarily
 since every credit is nonnegative. In particular we skip cells with
 lower total length at least $4.5$ and skip some unprofitable or very
@@ -2424,18 +2546,19 @@ small terms.
 
 | Depth | $n$ | $m$ | $q$ | Saving below the computed lower sum |
 |---:|---:|---:|---:|---:|
-| 1 | 1024 | — | 256 | 0.055391 |
-| 2 | 192 | 56 | 48 | 0.016535 |
-| 3 | 64 | 22 | 20 | 0.003933 |
-| 4 | 32 | 12 | 12 | 0.000668 |
+| 1 | 960 | — | 192 | 0.055726 |
+| 2 | 176 | 48 | 44 | 0.016735 |
+| 3 | 56 | 20 | 18 | 0.004005 |
+| 4 | 28 | 11 | 11 | 0.000695 |
 
 The [driver](../sim/constc/chain.py) uses Arb at 120 bits. Integrate
 powers and log powers against the base length densities exactly up to
 ball rounding. Pass lower mass, lower geometric mean, both arithmetic
 mean endpoints, upper variance and upper power means. Pass upper
 moments and upper entropy cost $-\log N_x-x^2T_x/2$ at $x=i/64$,
-$0\le i\le1024$. For the noise variance use the rounded-up $m_a$ in
-both terms as above. All transmitted numbers are integers below $2^{53}$
+$0\le i\le1024$. For the noise variance subtract the square of a lower
+mean (integrate secants of the concave standard deviation) from the
+upper second moment. Round the area standard deviation bound down. All transmitted numbers are integers below $2^{53}$
 in units of $2^{-46}$. Frequency choices for Jensen need no accuracy.
 The comparison frequencies are checked by squaring with dyadic lengths.
 
@@ -2447,8 +2570,11 @@ Use $g=2^{-22}$.
   curvatures, each square root of a second moment or upper bin endpoint
   has absolute error below $2^{-46}$ by fewer than 30 positive operations
   on values with final result at most two. Add $2^{-42}$ after taking
-  each difference, so all increments used are upper bounds. The
-  deterministic quantities increase with the increments.
+  each difference for the upper estimates. For the reduction use
+  differences between consecutive lower bin endpoints, subtracting
+  $2^{-42}$ and clipping at zero. This covers also computing a lower
+  endpoint by subtracting one bin width from an upper endpoint.
+  The deterministic quantities increase with the increments.
 * With a fixed choice of indices, the expressions for the costs, the
   slope bound, the squared noise and the positive volume factors use
   positive sums, products, quotients, maxima and square roots. Each has
@@ -2462,6 +2588,11 @@ Use $g=2^{-22}$.
   including the prefix sum. The kernel sum, inverse factor, energy,
   trace and linear terms together cost below 4096 units by the same
   rules. The volume and test calculations also fit this budget.
+  For the mean reduction use the same counts, including minima,
+  applied to positive factors. The floor difference is exact by
+  Sterbenz's lemma. Both the uncorrected mean and the subtracted
+  amount are below two. Add $g$ to their difference before squaring
+  to cover those two errors and the subtraction.
   Nonzero factors are far from underflow. For instance the length and
   moment inputs are at least $2^{-46}$ when positive, nonzero curvature
   increments exceed $2^{-44}$, and at most five length masses, four

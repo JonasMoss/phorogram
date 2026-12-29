@@ -6,14 +6,14 @@ Start at [oracle loss](../../entries/oracle-loss.md). Uppercase $C$ is the
 limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/constant-c.md).
 
 * **Computer-assisted.** [Sections 3b–3m](../../notes/brownian-constant.md#3b-the-cost-between-successive-contacts)
-  give $0.172709<C<0.23949$. The [lower bound](../../notes/brownian-constant.md#3k-comparing-two-times)
+  give $0.172709<C<0.23886$. The [lower bound](../../notes/brownian-constant.md#3k-comparing-two-times)
   compares heights at two times, even across knots. It uses the [bin test](../../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin)
   and a [second derivative estimate](../../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts)
   for the chord height. The upper construction uses contacts with an
   exponential smoother and four levels of parabolic splits.
 * **Computer-assisted.** The [averaged test](../../notes/constant-c.md#averaging-the-bounded-test)
   and [Proposition 12](../../notes/constant-c.md#an-explicit-gap-below-the-upper-bound)
-  give $0.034076<c<1.16477$. The lower bound uses the second derivative
+  give $0.034193<c<1.16476$. The lower bound uses the second derivative
   estimate from section 3i. The upper bound uses ground state uniqueness
   and compares the ground state to a curve minimizing derivative energy
   plus twice the absolute tracking error.
@@ -36,8 +36,8 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
   $|p'|$ and charge the square of the sum of the interval integrals.
   Adding the individual gains would count the same error repeatedly.
 * **Upper bound to check.** Review the [recursive calculation](../../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts),
-  especially the ordered curvature cells and the change of measure in
-  the noise estimate. The [supporting-slope calculation](../../notes/brownian-constant.md#3l-integrating-the-supporting-slopes)
+  especially the [linear tilt](../../notes/brownian-constant.md#retaining-the-linear-tilt)
+  and the ordered curvature cells in the noise estimate. The [supporting-slope calculation](../../notes/brownian-constant.md#3l-integrating-the-supporting-slopes)
   gives a separate statistical endpoint of $0.238037$. Both await review.
 
 ## Verify the bounds
@@ -54,7 +54,7 @@ uv installs `python-flint==0.9.0` in an isolated environment. Use
 or a read-only cache. With the pinned package already installed, run
 `python3 oracle/sim/constc/verify.py` directly. Keep assertions enabled.
 
-Allow about fifteen minutes for the [verifier](verify.py) on four CPU cores
+Allow fifteen to twenty minutes for the [verifier](verify.py) on four CPU cores
 (tested with Python 3.12 and Node.js 24). Each run uses a fresh Python
 bytecode cache and needs no simulation files. It prints each stage and
 stops with a nonzero exit status at the first failure. Check for

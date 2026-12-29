@@ -362,13 +362,13 @@ oracle-loss	proof	oracle/notes/grid-excess-lower.md	2176	0
 oracle-loss	proof	oracle/notes/grid-excess-upper.md	2124	0
 oracle-loss	base	oracle/notes/bin-budget.md	6088	0
 oracle-loss	proof	oracle/notes/any-knots.md	1593	0
-oracle-loss	proof	oracle/notes/brownian-constant.md	23319	0
+oracle-loss	proof	oracle/notes/brownian-constant.md	24400	0
 oracle-loss	proof	oracle/notes/constant-c.md	8941	0
 oracle-loss	keep	oracle/reviews/histogram-constants.md	3980	0
 oracle-loss	keep	oracle/sim/constc/verify.py	443	0
-oracle-loss	keep	oracle/sim/constc/chain.py	588	0
-oracle-loss	keep	oracle/sim/constc/chain.cpp	1653	0
-oracle-loss	keep	oracle/sim/constc/test_chain.py	711	0
+oracle-loss	keep	oracle/sim/constc/chain.py	677	0
+oracle-loss	keep	oracle/sim/constc/chain.cpp	1880	0
+oracle-loss	keep	oracle/sim/constc/test_chain.py	827	0
 oracle-loss	keep	oracle/sim/constc/hull.cpp	756	0
 oracle-loss	keep	oracle/sim/constc/hull.py	390	0
 oracle-loss	keep	oracle/sim/constc/hull-seed.bin	0	0

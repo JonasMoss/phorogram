@@ -23,7 +23,7 @@ double sq(double x) { return x*x; }
 double cube(double x) { return x*x*x; }
 
 struct Moment {
-    double mean, mp, mpp, A, B, G, variance, trace, entropy;
+    double mean, mp, mpp, A, B, G, variance, trace, entropy, sd_lower;
 };
 Moment table[1025];
 
@@ -80,7 +80,7 @@ struct Integral {
     using Vec = array<double, J+1>;
     using Cells = array<Length, J+1>;
     struct Height {
-        Vec delta, upper;
+        Vec delta, upper, lower;
         double mass, last;
     };
     vector<Height> heights;
@@ -104,6 +104,8 @@ struct Integral {
                 for (int i = 1; i <= r; ++i) {
                     double a = std::sqrt(sq(lo)+2*lo*step*i/(r+1)
                               +sq(step)*i*(i+1)/((r+1)*(r+2)));
+                    row.lower[used+i-1] = std::max(0., lo-(used+i == 1 ? 0 : prev_hi-step)-0x1p-42);
+                    if (i > 1) row.lower[used+i-1] = 0;
                     row.delta[used+i-1] = a-z+0x1p-42;
                     row.upper[used+i-1] = lo+step-upper+0x1p-42;
                     z = a;
@@ -173,7 +175,21 @@ struct Integral {
         return out;
     }
 
+    // Constant and linear parts of the retained forcing on one leg.
+    struct Response {
+        Vec force;
+        double uniform, scale, sd, limit, fraction;
+
+        double reduction(const Vec& z) const {
+            double x = uniform;
+            for (int i = 0; i < J; ++i) x += force[i]*z[i];
+            double r = sd*x*scale;
+            return fraction*std::min(limit, sd*r/(1+r));
+        }
+    };
+
     struct Box {
+        Response leg[2];
         Vec mean, d2, d3, d5, d8;
         Noise noise[J];
         Vec coeff[J];
@@ -229,6 +245,30 @@ struct Integral {
             g.noise[i] = compare(a,b,A,B);
             g.coeff[i] = coefficients(i, i+1 == J ? tilted : high);
         }
+        // Lower bound on each reduction throughout the cell.
+        int last = left[J-1];
+        double a = cells[last].lo, b = cells[last+1].lo;
+        double t = 0;
+        for (double v : high) t += v;
+        double common = (3./64)*(a*std::sqrt(a)+b*std::sqrt(b));
+        for (int k = 0; k < 2; ++k) {
+            auto& u = g.leg[k];
+            double d = cells[last+k].lo;
+            const auto& m = comparison(d);
+            u.sd = m.sd_lower;
+            u.limit = std::max(0., m.mean-.375);
+            u.scale = d*std::sqrt(d);
+            u.fraction = u.scale/(high[last]+high[last+1]);
+            u.uniform = common;
+            for (int i = 0; i < J; ++i) {
+                double x = 0, y = 0;
+                for (int l = left[i]; l < last; ++l) x += cells[l].lo;
+                for (int l = last+2; l <= right[i]; ++l) y += cells[l].lo;
+                double peak = (x+a)*(y+b)/2;
+                double end = (k ? (x+a+b)*y : x*(y+a+b))/2;
+                u.force[i] = 1+cube(x+a+b+y)/(3*(4+t))+peak+std::min(peak,end);
+            }
+        }
         return g;
     }
 
@@ -257,7 +297,10 @@ struct Integral {
     }
 
     double evaluate(const Box& g, const Height& row) const {
-        double saving = gain(g, J-1, row.delta);
+        double correction = g.leg[0].reduction(row.lower)+g.leg[1].reduction(row.lower);
+        double u = g.noise[J-1].mean-correction+guard;
+        for (int k = 0; k < J; ++k) u += g.coeff[J-1][k]*row.delta[k];
+        double saving = h3-(sq(u)+g.noise[J-1].variance)*(1+guard);
         if (saving <= guard) return 0;
         for (int i = J-2; i >= 0; --i)
             if (gain(g, i, row.upper) <= guard) return 0;
@@ -306,7 +349,7 @@ struct Integral {
         if constexpr (I == J-1) {
             Box g = geometry(cells);
             for (const auto& row : heights) {
-                if (row.last+g.noise[J-1].mean > 2.32) break;
+                if (row.last*g.coeff[J-1][J-1]+g.noise[J-1].mean > 2.405) break;
                 s += evaluate(g, row);
             }
             return g.mass*s;
@@ -360,7 +403,7 @@ int main() {
     if (std::fegetround() != FE_TONEAREST) std::abort();
     for (auto& x : table) {
         for (auto p : {&x.mean, &x.mp, &x.mpp, &x.A, &x.B, &x.G, &x.variance,
-                       &x.trace, &x.entropy}) read(*p);
+                       &x.trace, &x.entropy, &x.sd_lower}) read(*p);
     }
     int j, n, m, q;
     while (std::scanf("%d%d%d%d", &j, &n, &m, &q) == 4) {

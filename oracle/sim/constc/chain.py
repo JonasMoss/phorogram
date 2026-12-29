@@ -20,7 +20,7 @@ if not __debug__:
 
 # (number of terminal length cells on [0,4], number of detached length
 # cells in the square-root coordinate on [0,1.5], number of curvature bins on [0,2])
-GRIDS = [(1024, 1, 256), (192, 56, 48), (64, 22, 20), (32, 12, 12)]
+GRIDS = [(960, 1, 192), (176, 48, 44), (56, 20, 18), (28, 11, 11)]
 
 
 def up(x):
@@ -57,11 +57,25 @@ def harmonic_table(m=80):
 
         mu, mp, mpp = (sum(w*mean(s) for w, s in rule) for rule in rules)
         A, B, G, R = moment_bounds(x, mesh, True)
+        mean_lo = sum((b-a)*(mean(a)+mean(b))/2 for a,b in zip(mesh,mesh[1:]))
+        S = (lambda y:(x*y).sinh()/x) if j else (lambda y:y)
+        def H(y):
+            return (S(y)**3/(S(1-y)*S(1))).sqrt()
+        # Integrate the degree-two covariance on distinct cells.
+        vals = [(b-a)*H((a+b)/2) for a,b in zip(mesh, mesh[1:])]
+        acc = v = arb(0)
+        for h, r in zip(vals, reversed(vals)):
+            v += acc*r
+            acc += h
+        sd = (8*v/(3*arb.pi())).sqrt()
+
         tr = 3*(x/x.tanh()-1)/(2*x*x) if j else arb(1)/2
         entropy = -(3*(x/x.sinh()).log()+x*x*tr)/2 if j else arb(0)
-        var = R-(arb(up(mu))/2**46)**2
+        var = R-mean_lo**2
+        if j <= 363:  # maximum comparison frequency for leg lengths up to four
+            assert mu >= arb(3)/8 and mu < arb(3)/4
         assert var > 0
-        yield [up(v) for v in (mu, mp, mpp, A, B, G, var, tr, entropy)]
+        yield [up(v) for v in (mu, mp, mpp, A, B, G, var, tr, entropy)] + [down(sd)]
 
 
 def length_cell(a, b, alpha):
@@ -86,7 +100,9 @@ def length_cell(a, b, alpha):
 
 def mesh(n, detached):
     def endpoint(i):
-        f = Fraction(3*i, 2*n)**2 if detached else Fraction(4*i, n)
+        u = Fraction(i, n)
+        # Concentrate cells near the short pieces.
+        f = (30*u/(33-13*u))**2 if detached else 20*u/(11-6*u)
         return int(2**20*f)
     return [length_cell(endpoint(i), endpoint(i+1), 1 if detached else 3)
             for i in range(n)]
@@ -120,7 +136,7 @@ def run(data):
 
 
 def combine(sums, cubic, noise):
-    floors = [55391, 16535, 3933, 668]
+    floors = [55726, 16735, 4005, 695]
     if len(sums) != len(floors) or any(type(v) is not int or not 0 < v < 2**53 for v in sums):
         raise ValueError("Invalid chain integrals")
     h = Fraction(7, 4)
