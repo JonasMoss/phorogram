@@ -1231,7 +1231,9 @@ $$
 $$
 where $U$ [drops all score tests](#paths-close-to-the-minimum-loss).
 Both local minima are limits almost surely and in mean of the grid
-minima below with a vanishing tolerance.
+minima below with a vanishing tolerance. For $Q_{23}$ see also
+[zero tolerance](#removing-the-tolerance-for-joint-triples) and
+[convergence at fixed levels](#strict-levels-also-converge).
 An independent AI agent checked this proof. No human has read this.
 
 For raw cumulative data $Y(x)=W(x)+x^2/2$ put
@@ -1275,8 +1277,938 @@ gives the lower limit claim. For existence on each grid, take
 a full winner between $-6d$ and $6d$ with the largest count among
 ties. A bin wider than $2d$ would admit a split with no score loss.
 For convergence of means use the [same integrable bound](#lattice-interpretation).
-The lower limit argument also works with **zero** tolerance. That
-direction alone cannot certify a continuum lower bound from a grid mean.
+The lower limit argument also works with **zero** tolerance. For
+$Q_{23}$ the [reverse inequality below](#removing-the-tolerance-for-joint-triples)
+gives convergence even in this case. Neither argument gives a
+continuum lower bound from a fixed grid mean.
+
+### Removing the tolerance for joint triples
+
+**Theorem (Paper).** For $Q_{23}$ in
+[the two-test window](#testing-every-triple), at each fixed $d>0$
+and zero price, the grid minima with **zero tolerance** converge to
+$Q_{23}$ almost surely and in mean. This uses the full grids with
+$n$ steps per floor, for candidates and challengers alike. It gives
+no error bound at a specified $n$.
+
+More precisely, work in floor units and trim a passing list down
+to its last cut at or before $-4$ and its first at or after $4$.
+Almost surely every such trimmed list is a limit of passing lists
+of the same count with rational outside cuts, widths strictly in
+$(1,2)$ and strict wins against every different two- or three-bin
+challenger on each triple. The approximants need only stay in
+the original endpoint strips. Trimming preserves the central cost.
+An independent AI agent checked the proof. No human has read this.
+
+The difficult lists have some widths equal to one, including the
+whole lattice with a phase selected from the data. We first show
+that even their immobilised cuts have nonzero jumps. A small change
+of the data can then make the comparisons stable under moving the
+outer endpoints. We use countably many possible changes to recover
+the density assertion on the original noise.
+
+#### A record cannot coincide with a zero second difference
+
+Use $Y(x)=B(x)+Tx^2/2$, $T=d^{3/2}$, on $[-6,6]$ with standard
+Brownian motion $B$ starting at the left. Write $J_i$ for the
+fitted slope to the left of $x_i$ minus that to its right. If a cut
+can move even one way, $J_i\ne0$ and it has a one-sided support
+$$
+ \sigma B(z)\le \sigma B(x_i)+M|z-x_i|,\qquad
+ \sigma=\operatorname{sign}J_i,
+$$
+on that side for some finite $M$, by the
+[fixed-height argument](noise-response.md#which-bins-can-attain-the-floor).
+These supports exclude all exact unit runs with slack on both
+sides by the two-record argument there. They also exclude an
+internal bin of width exactly two. Its two endpoints have inward
+supports at positions separated by two, giving the same two-record
+contradiction with the directions reversed. No deterministic
+position from a given countable set can have even one such
+support, by reflection with drift.
+
+Suppose $J_i=0$ at an immobilised cut $q=x_i$. The two adjacent
+unit bins merge with no score loss. Use a triple with one more bin
+on either side available. In the merged pair of bins the remaining
+cut at $q-1$ or $q+1$ can move towards $q$ through a positive
+distance. The two-bin test ensures that this pair wins against all
+such moves. Hence it has the one-sided support above. But also
+$$
+ Y(q-1)-2Y(q)+Y(q+1)=0. \tag{ZD}
+$$
+
+Here is why this coincidence is almost surely impossible, even
+with $q$ selected from the path. A coincidence with an endpoint
+of the horizon would give a deterministic $q$. Otherwise localise
+$q$ to the interior of a short rational interval on which the
+three translates by $-1,0,1$ are disjoint and interior. Use
+an integer slope bound and a sign for the support and make the
+interval short enough to have the support to the appropriate
+edge. Traverse the three translates synchronously, reversing time
+if necessary, so the support gives a running maximum of the
+signed noise on the chosen translate plus a linear drift. The
+three paths have joint law equivalent to independent Brownian
+motions with independent normal starting values. Indeed the
+connecting gaps contribute strictly positive transition densities,
+also in reverse by symmetry. Write $R$ for the signed path with
+drift and $Z$ for the left side of (ZD) divided by $\sqrt6$
+along the interval. Their increments have nonsingular Brownian
+covariance. We may discard their constant drifts by equivalence.
+
+Let $G(t)=\max_{s\le t}R(s)-R(t)$ and write
+$$
+ dG=dU+dK,\qquad dZ=\gamma\,dU+\sqrt{1-\gamma^2}\,dW,
+$$
+where $U,W$ are independent standard Brownian motions,
+$|\gamma|<1$, and $K$ is the nondecreasing running maximum,
+increasing only at $G=0$. Put $H=(Z-\gamma G)/\sqrt{1-\gamma^2}$,
+$\alpha=\gamma/\sqrt{1-\gamma^2}$. Then $(G,H)$ is planar
+Brownian motion reflected in direction $(1,-\alpha)$ on the
+boundary $G=0$. In polar coordinates on this half-plane take
+$-\pi/2\le\theta\le\pi/2$. The harmonic function
+$\log r-\alpha\theta$ has zero derivative in this reflection
+direction on the boundary away from zero. By Itô's formula it is
+a bounded martingale stopped between two positive radii. The start
+has nonzero radius almost surely. Before a fixed larger radius
+and the end of the interval, the chance of reaching $\epsilon$
+tends to zero by the logarithm, since the angular term is bounded.
+Let the larger radius tend to infinity. This rules out $G=Z=0$,
+proving simultaneously that all jumps in all passing lists are
+nonzero.
+
+The exclusions using only supports of $B$ still apply after
+adding any Lipschitz function to $Y$. In particular on any
+*rational* pair of outside cuts, if a passing list has some
+slack then no bin is exactly unit. A terminal unit run would put
+a one-sided support at an integer translate of a rational point,
+and a run between slacks is impossible as above.
+
+#### Changing the data on a countable family of lines
+
+Use directions $h$ vanishing at $-6$ with rational piecewise
+constant derivative on a finite rational subdivision. Suppose
+that from a path outside a Borel event $A$ one of these directions
+enters $A$ for all sufficiently small $t>0$, replacing $B$ by
+$B+th$. Almost surely no such path occurs. For each direction,
+condition on the independent bridges on its subdivision. The
+increments have a positive Gaussian density. On lines parallel
+to the increment vector of $h$, almost every point outside $A$
+is a right density point of the complement by Lebesgue
+differentiation and Fubini. Countably many directions suffice.
+
+We apply this twice, using any fixed count, any open rational box
+of cut positions, and existence in the box of a passing list with
+rational outside cuts and widths in $(1,2)$. First the comparisons
+can be weak, then we require strict wins. These are measurable
+events. For the weak test use compact projection, exhausting open
+bounds by closed ones. For the strict test it suffices to require
+in addition that each internal cut be a maximum or minimum of
+the noise on one of countably many rational panels, taking the
+leftmost such point. Indeed with both adjacent widths above one
+each cut is a strict local extremum by the two-sided support and
+[sharp contact](greedy-risk.md#3-continuity-on-a-fixed-brownian-interval).
+This remains true for any Lipschitz perturbation of the noise,
+since the support transfers to $B$ and its sharpness survives
+the perturbation. This extra requirement gives a Borel event by
+enumerating the panels and checking each resulting tuple.
+Strict wins can be tested on compact challenger sets keeping a
+distance at least $1/k$ from the current cuts, for all $k\ge1$.
+The fixed-width simplex parametrisation of the challengers
+gives measurability by compact projection.
+
+We now prove the needed deterministic perturbation assertion on
+the almost sure event above. Brownian motion is nowhere Lipschitz
+on an interval, so no Lipschitz change can introduce an affine
+interval. Write the trimmed list as
+$x_0<\cdots<x_m$. The width bound and the definitions of the
+trimming cuts give
+$$
+ -6<x_0\le-4<x_1,\qquad x_{m-1}<4\le x_m<6.
+$$
+The list has at least four bins. By the support exclusions its
+positive slacks, if any, are consecutive. Denote the corresponding
+bins by $p+1,\ldots,r$, where bin $i$ ends at $x_i$.
+Thus $0\le p<r\le m$ and the initial and final unit runs may be
+empty. Call $p<i<r$ the central cuts. They have two-sided supports.
+
+**Far comparisons.** Denote the fitted step function by $f$. On
+a triple with challenger fit $g$, let $S,S'$ be the old and new
+scores there. Replacing $Y$ by $Y+th$ changes the difference to
+$$
+ S-S'+2t\langle f-g,h'\rangle+O(t^2).
+$$
+This is uniform for bounded $h'$, by expanding the squares.
+At $h'=f$ on the triple, twice the inner product is
+$S-S'+\|f-g\|_2^2$. Since both jumps are nonzero, the same
+step function requires both of the old cuts. Thus for every
+fixed $\delta>0$ there is a strictly positive uniform lower
+bound on this derivative over all two-bin challengers and all
+three-bin challengers moving some cut by at least $\delta$.
+Use compactness and bounded slopes. This persists for $h'$
+sufficiently close to $f$ in $L^1$. Such comparisons are strict
+on the original list at $Y+th$ for all sufficiently small $t>0$.
+
+If the original list is all unit, there are no other comparisons.
+For each small $t>0$ move both terminal cuts slightly outwards to
+rational positions and maximise the score at the old count between
+them. The resulting widths are below two and tend uniformly to
+one as the movements tend to zero. These fits pass the three-bin
+tests by optimality and retain the strict two-bin comparisons by
+continuity. The total slack is positive, so the rational-endpoint
+exclusion proves that all widths exceed one. This gives the first
+perturbation assertion in this case.
+
+**Near comparisons when there is slack.** Choose rational outside
+cuts within $e$ of the original ones and maximise the perturbed
+score with the following extra constraints on the internal cuts
+$y_i$, besides the floor.
+$$
+ y_i\le x_i\ (1\le i\le p),\qquad
+ y_i=x_i\ (p<i<r),\qquad
+ y_i\ge x_i\ (r\le i<m). \tag{OC}
+$$
+At a terminal unit bin move the endpoint outwards. At a terminal
+bin of width two move it inwards. There is room in its strip,
+since equality at $-4$ or $4$ there would give a movable cut at
+$-2$ or $2$. If the terminal bin of width two carries the only
+slack, take this inward movement larger than the outward movement
+at the other end. In all remaining cases choose any sufficiently
+small rational endpoint change in the strip consistent with the
+stated directions. Here the resulting positions must be rational.
+The feasible set is nonempty by keeping the internal cuts fixed.
+Every feasible internal cut lies within $e$ of its original position
+by the floor on its unit run, or by (OC). For small $e$ every
+original positive slack stays positive and every width stays
+strictly below two, using also the exclusion of internal widths
+equal to two.
+
+For a three-bin challenger clip the two new cuts to (OC), leaving
+the other cuts as they were in the constrained fit. This preserves
+the floor. On a unit run the displacements relative to $x_i$ must
+be nondecreasing, which taking a minimum or maximum with zero
+preserves, including at the terminal endpoint moved outwards.
+Across the positive slacks all clipped cuts are within $e$ of the
+old ones. At each cut changed by clipping, the clipped position is
+$x_i$ itself. Write $z_i$ for the move from the clipped to the
+challenging position there, and set the other $z_i$ to zero.
+For challengers near the old cuts this same vector is feasible
+from the **original** list. Indeed it respects the order on the
+unit runs and is small compared to every positive slack.
+A nonzero component on the initial run must be a right move of
+$p$, possibly together with $p-1$, in which case
+$0<z_{p-1}\le z_p$. Symmetrically on the final run only $r$
+and possibly $r+1$ can move left. Ignore indices that are
+not internal cuts.
+
+Let $u_i,v_i$ be the old left and right slopes, $\mu_i=(u_i+v_i)/2$
+and $J_i=u_i-v_i$. Write
+$$
+ L_i=2J_i\,[Y(x_i+z_i)-Y(x_i)-\mu_i z_i].
+$$
+With $R$ the refitting gain, the old inequalities give
+$\sum L_i+R\le0$. Indeed the trial score with heights $f$ is
+additive in these cut changes. On bin $k$ of original length $l_k$
+and slope $f_k$ the refitting contribution is
+$$
+ R_k=\frac{(\Delta_k-f_k(z_k-z_{k-1}))^2}
+             {l_k+z_k-z_{k-1}},
+$$
+where $\Delta_k$ is the change in its data increment from moving
+the cuts. If each active cut can move alone, each $L_i\le0$.
+For the exceptional pair $p-1,p$ we have $L_p\le0$ and
+$L_{p-1}+L_p\le0$. The reversed assertion holds for $r,r+1$.
+At central cuts sharp contact gives $L_i\le-M|z_i|$ for any
+prescribed $M$ by taking the moves sufficiently small.
+
+Let $a_i,b_i$ denote the averages of $h'$ on the old bins left
+and right of $x_i$, with
+$\nu_i=(a_i+b_i)/2$ and $\lambda_i=(a_i-b_i)/J_i$.
+We use directions with $\|h'\|_\infty\le 2+2\|f\|_\infty$ and
+$$
+ 1/2\le\lambda_i\le2,\qquad
+ \lambda_{p-1}<\lambda_p,\qquad \lambda_{r+1}<\lambda_r \tag{JM}
+$$
+whenever the corresponding two-cut move on a unit run is present.
+For moving cuts of these runs, including a single $p$ or $r$,
+we also require, for $|z_i|\le1/4$ in the allowed direction,
+$$
+ 2J_i[h(x_i+z_i)-h(x_i)-\nu_i z_i]\le -J_i^2|z_i|/4.
+ \tag{SD}
+$$
+Such rational directions can approximate $f$ in derivative $L^1$
+arbitrarily closely. First prescribe a step function on the old
+bins with jumps $J_i$, increasing the jumps at the internal
+indices $p,r$ by the factor $1+\kappa$ for a small $\kappa>0$.
+Keep the first height unchanged. Shift its breaks very slightly
+to rational positions and approximate its heights by rationals.
+Shift to the left of each cut moving right and to the right of
+each cut moving left. Then on the required side for length $1/4$
+the derivative is as close as desired to the prescribed step
+height on that side. The averages also approach their prescribed
+values. At those values the left side of (SD) is
+$-\lambda_i J_i^2 |z_i|$. Taking the approximations sufficiently
+accurate for each fixed $\kappa$ preserves both (JM) and (SD).
+Finally let $\kappa$ decrease.
+
+**Why clipping wins.** Fix $h$ as above and $0<t\le1/4$. At the
+clipped configuration and data $Y+th$, the fitted jumps have
+ratios to the old jumps
+$$
+ \beta_i=1+t\lambda_i+o_e(1),
+$$
+and the fitted slope midpoints are $\mu_i+t\nu_i+o_e(1)$,
+uniformly as $e\to0$. Take $e$ small enough that all ratios are
+at least $1+t/3$ and have the strict ordering in (JM).
+Put $D=\max_i|z_i|>0$, $\omega=1+t/4$. Then
+$$
+ \sum_i\beta_i L_i
+ \le \omega\sum_i L_i-\frac{Mt}{12}\sum_{p<i<r}|z_i|.
+$$
+For example on the exceptional initial pair the extra term is
+$(\beta_{p-1}-\omega)(L_{p-1}+L_p)+(\beta_p-\beta_{p-1})L_p\le0$.
+The same argument applies on the final pair. Other movers have
+their individual inequalities.
+
+The perturbed trial gain from the clipped to the challenging
+positions equals $\sum\beta_i L_i$ plus
+$$
+ \sum_i 2t\beta_i J_i
+ [h(x_i+z_i)-h(x_i)-\nu_i z_i]+o_e(1)D .
+$$
+On unit runs use (SD). On central cuts the absolute contributions
+are at most $K t|z_i|$ with $K$ depending only on the original
+list and data, by the uniform derivative bound. Choose $M$ large
+enough. Thus the trial gain is at most
+$\omega\sum L_i-c t D+o_e(1)D$ for a fixed $c>0$.
+
+The new refitting gain is at most
+$$
+ (1+K e)R+K(t+o_e(1))D\,(\Omega(D)+D),
+$$
+with $\Omega$ the modulus of continuity of $Y$. Indeed in the
+formula for $R_k$ the final lengths differ by $O(e)$ and the
+terms being squared change by at most $K(t+o_e(1))D$. Every
+nonzero move starts at its original cut, so the data increment
+changes differ only by the Lipschitz perturbation. The original
+terms being squared are $O(\Omega(D)+D)$.
+
+Choose $\delta\le1/4$ sufficiently small for the central contact
+bounds, feasibility of the moves from the original list and
+$K(\Omega(\delta)+\delta)<c/4$. This choice uses only uniform
+bounds on the directions. Choose $h$ satisfying (JM),(SD) and
+close enough for the far comparisons at this $\delta$. Choose any
+sufficiently small $t>0$, then take $e$ sufficiently small, in
+particular $1+K e\le\omega$. For $0<D\le\delta$ the full gain is
+strictly negative by $\sum L_i+R\le0$. Thus a near challenger
+violating (OC) loses to clipping. A challenger respecting (OC)
+cannot beat the constrained maximum. The far comparisons and
+two-bin tests persist as $e\to0$ by strictness and compactness.
+This proves that the constrained fit passes all the tests. Its
+rational outside cuts and positive total slack exclude unit bins.
+It lies arbitrarily close to the original list.
+
+The line argument now proves the first density assertion with weak
+tests on the original noise. Apply it again starting from any
+passing positive-slack list with rational outside cuts and widths
+below two. All internal cuts now have sharp two-sided contact.
+At $Y+th$ the same list strictly beats every sufficiently near
+different challenger, uniformly for $\|h'\|_\infty\le2+2\|f\|_\infty$
+and small $t$. Indeed moving any single cut a sufficiently small
+nonzero distance decreases the score even when its neighbours are
+near their original positions. Its fitted jump keeps its sign and
+is bounded away from zero, so the trial loss dominates both the
+bounded terms linear in distance and the quadratic refitting gain
+by sharp contact. Apply this successively for the two cuts.
+For far comparisons take a rational direction as above approximating
+$f$ in derivative $L^1$. Thus the same list passes strictly after
+the perturbation. The second line argument gives strict approximants
+on the original noise. Countably many boxes give the simultaneous
+assertion.
+
+#### Passing to the grids
+
+Take a strict approximant. In a sufficiently small closed box
+about its internal cuts the total score, with outside cuts fixed,
+has a unique maximum at that list. This follows by the same
+single-cut sharpness argument, moving the cuts one at a time.
+Take the box small enough that all widths remain in $(1,2)$
+even for nearby outside cuts. Round the outside cuts to grid
+points in their strips. Maximise total score over internal grid
+cuts in the box. By compactness, density of the grids and the
+unique maximum, the resulting cuts converge to the approximant.
+For all sufficiently fine grids they pass the tests with zero
+tolerance. Three-bin challengers staying in the box cannot
+improve by optimality there. Otherwise infinitely many improving
+challengers would have a subsequential limit either outside the
+interior of the box or using two bins, contradicting strictness
+on the limiting triple.
+
+Taking strict approximants to a trimmed minimiser proves the
+upper limit for the grid minima. The reverse limit and integrable
+domination are as in [the original grid proof](#testing-every-triple).
+This proves the theorem.
+
+### Strict levels also converge
+
+**Corollary (Paper).** For every fixed $d>0$ at zero price,
+$Q_{23}$ has no atoms. Hence the zero-tolerance grid probabilities
+converge at every strict level, including all 32 in the
+[level test](#how-much-do-crossings-contribute). An independent AI agent checked
+the proof. No human has read this.
+
+Fix a level $v$ of the scaled excess $V=2d(C_d-d^2/12)$. For a list let $l_i$,
+$w_i$ and $z_i$ be the width, overlap with $[-1,1]$ and mean noise
+increment $\Delta B_i/l_i$ of bin $i$. Write
+$$
+ V=D+\sum w_i z_i^2,\qquad
+ D=\frac{T^2}{12}\sum w_i(l_i^2-1),\qquad C=\sum w_i z_i .
+$$
+Adding drift $a$ to the noise in floor units preserves every score comparison
+and adds $2aC+2a^2$ to $V$. On almost every path attaining
+the level, every minimising list must have $C=0$. Otherwise
+one of the two drift directions gives a strict decrease for all
+small positive movements, excluded by the
+[line argument](#changing-the-data-on-a-countable-family-of-lines).
+We will exclude **all** passing trimmed lists with $C=0,V=v$.
+
+**At least one positive slack.** Use the notation in the
+[proof of density](#changing-the-data-on-a-countable-family-of-lines)
+with $p+1,\ldots,r$ for the positive-slack bins. A cut contributing to
+a bin of positive overlap is strictly between $-3$ and $3$.
+For $p<i<r$ such cuts are strict local extrema of the noise.
+The remaining relevant cuts on each initial or final unit run
+are determined by one phase, $x_p$ or $x_r$, by integer shifts.
+Count a phase only if some cut in its run is relevant. In that
+case the run has at least two unit bins, since it reaches from
+an outer strip strictly into $(-3,3)$.
+
+Localise to fixed indices of the bins with positive overlap,
+with those overlaps bounded below by a positive constant, and
+use disjoint short rational intervals around the cuts. On
+intervals for the relevant central extrema, specify a unique
+maximum or minimum on a rational subinterval locating each one.
+On the two intervals at the inner end of each relevant run use
+the following additional restriction. For example at the initial
+run write $x=x_p$, so $x_{p-1}=x-1$. The single move of $x$ right
+and the simultaneous move of the two cuts right are available
+through some fixed $b>0$. With $X_1(t),X_2(t)$ the respective
+increments of $B$ from $x,x-1$ to the right, we must have
+$$
+ U_1(t)\ge0,\qquad U_1(t)+\eta U_2(t)\ge0,\qquad
+ U_j(t)=Mt-\sigma_j X_j(t),\qquad 0\le t\le b .
+$$
+Indeed use the trial gains, a sufficiently large integer slope
+bound $M$, the two jump signs $\sigma_j$ and any rational
+$0<\eta<|J_{p-1}|/|J_p|$. This is where the
+[nonzero jumps](#a-record-cannot-coincide-with-a-zero-second-difference)
+are needed. The final run gives the reversed test. Choose $b$
+small enough that these observations stay in the specified
+intervals, with some room to spare. All localisations are countable.
+
+For a phase panel of length $h$, the chance of these two supports
+somewhere in that panel is $O(h^{1/2+c})$ for some $c>0$ depending
+on the localisation. To see this for a right move, expose the
+increments within the panel and its translate. Start both tests at
+the right edges with common allowance $R$ equal to $Mh$ plus the
+sum of the two oscillations. If the supports hold anywhere then
+the continued motions starting at $(R,R)$ with drift $(M,M)$
+must stay in a wedge of angle $\theta=\pi-\arctan\eta$ through
+time $b/2$. Their increments are independent of the panels.
+Without drift this costs at most
+$$
+ K(R/h^\beta)^{\pi/\theta}+K e^{-c' b/h^{2\beta}}
+$$
+for any small fixed $\beta>0$, by the
+[sector and disk bounds](#why-the-first-moment-is-finite).
+Restoring the fixed drift raises the bound to any fixed power
+less than one and costs a constant by Hölder. Since
+$E R^q=O_q(h^{q/2})$ for $q>0$ and $\pi/\theta>1$, this proves
+the claim. Use independent increments in the separate intervals
+for the two phases.
+
+Now expose the increments within all the short intervals. For
+$k\le2$ relevant phases use one panel each, replacing each phase
+by a panel endpoint and translating its run accordingly. The
+other relevant cuts are known by the specified extrema. On paths
+with a fixed Hölder bound of order $1/2-\xi$, the relations
+$C=0,V=v$ then require, for the resulting nominal quantities,
+$$
+ \left|\sum w_i z_i\right|\le K h^{1/2-\xi},\qquad
+ \left|\sqrt{\sum w_i z_i^2}-\sqrt{(v-D)_+}\right|
+       \le K h^{1/2-\xi}.
+$$
+Use only the fixed indices of positive overlaps. Their weights
+stay bounded below and change by $O(h)$, as does $D$. Taking
+the norm before estimating the error gives this bound even
+when $v-D$ vanishes. The Hölder bound can be dropped after
+this implication.
+
+There are two or three such bins, since an internal bin cannot
+have width two. Their nominal increments each contain a separate
+unexposed Gaussian gap of variance bounded below. Thus the
+coordinates $\sqrt{w_i}z_i$ have bounded conditional joint
+density. The two displayed restrictions together have volume
+$O(h^{1-2\xi})$. Resolve the vector along $(\sqrt{w_i})$ and
+its orthogonal complement. The first component lies in an interval
+of this tolerance $O(h^{1/2-\xi})$, so the orthogonal norm also
+lies in a shell of that thickness and bounded radius, even in
+dimension one. Multiplying by the support bounds and summing
+over $O(h^{-k})$ choices gives
+$O(h^{1-2\xi-k/2+kc})$, tending to zero for small enough $\xi>0$.
+Use countably many Hölder bounds and exponents.
+
+**All bins unit.** A fixed phase is immediate by a normal
+density. For phase $s\in(0,1)$ the three unit increments $X_i$
+between $-2+s,-1+s,s,1+s$ have weights $s,1,1-s$. On compact
+subintervals of $(0,1)$ their joint process is equivalent to a
+three-dimensional Brownian motion with constant nonsingular
+covariance and a nonsingular normal starting law. Use four
+disjoint translates as for (ZD), then difference consecutive
+coordinates. It suffices to work with that Brownian motion.
+For $v>0$ the conditions $C=0,V=v$ describe a smoothly moving
+nondegenerate ellipse in three-space. Indeed in the coordinates
+$\sqrt{w_i}X_i$ this is a great circle of radius $\sqrt v$ with
+normal $(\sqrt{w_i})$.
+
+The expected time in its $\epsilon$-tube is $O(\epsilon^2)$ by
+bounded densities and a cover by $O(1/\epsilon)$ balls at each
+time. But a hit before a fixed interior cutoff gives conditional
+expected occupation at least $c\epsilon^2\log(1/\epsilon)$.
+At time $t$ after the first hit, for $\epsilon^2\le t\le t_0$
+with fixed small $t_0$, an arc of length comparable to $\sqrt t$
+on the new ellipse is within $K\sqrt t$ of the hit point by
+smooth motion. Its tube contains disjoint balls of radius
+$\epsilon/4$ with total volume at least $c\epsilon^2\sqrt t$
+by uniform nondegeneracy. The transition density there is at
+least $c t^{-3/2}$. Integrate by the strong Markov property.
+Letting $\epsilon$ decrease excludes the hit. For $v=0$ even
+two of the three coordinates must hit zero together, excluded
+by planar polarity. Countably many intervals and cutoffs suffice.
+This proves the corollary. In particular, for any fixed finite
+set of thresholds, all the corresponding decisions are eventually
+correct almost surely, by [convergence of the minima](#removing-the-tolerance-for-joint-triples).
+There is no rate in this assertion.
+
+### Counting interior cuts with movable neighbours
+
+**Theorem (Paper).** In floor units let $Y(t)=B(t)+Tt^2/2$ on
+$[-6,6]$, with $B$ standard Brownian motion from the left endpoint
+and $T=d^{3/2}$ for fixed $d>0$. Fix $0<\rho\le1$ and an integer
+$n\ge1$. Count the **distinct tuples** $x=(x_0,\ldots,x_n)$ for
+which some $y_-,y_+$ give an increasing list
+$$
+ y_-,x_0,\ldots,x_n,y_+
+$$
+in this interval with all widths in $[1,2]$, both outer widths
+at least $1+\rho$, and every triple passing both
+[score tests](#testing-every-triple) at zero price. The two outside
+cuts can depend on the entire path and the tuple. They do not
+contribute multiplicity. Write $s(x)=\min_{1\le i\le n}
+(x_i-x_{i-1}-1)$. Almost surely all these slacks are positive, and
+$$
+ E\sum_x (1+\log(1/s(x)))^p <\infty
+ \qquad (0\le p<4). \tag{IC}
+$$
+The count with any Borel restrictions on the path and tuple has the
+integral below. An independent AI agent checked the argument.
+No human has read this.
+
+This gives a first moment upper bound for existence. One can
+also [count just one cut per list](#projecting-a-list-onto-one-cut)
+and remove duplicate points, even with a loss budget. The assertion requires
+slack on **both** outside bins. It cannot count all lists with free
+endpoints. With positive probability even a continuum of translates
+of the unit lattice pass both tests, by the strict two-bin loss at
+zero noise and the absence of three-bin moves there.
+
+**The supports at a cut.** Let $J_i=u-v$ at $x_i$, where $u,v$
+are the fitted data slopes immediately to the left and right.
+A single cut can move to any $z$ preserving the floor. Keeping
+the two fitted slopes fixed gives trial gain
+$$
+ 2J_i\left[Y(z)-Y(x_i)-(u+v)(z-x_i)/2\right]. \tag{CS}
+$$
+This follows by writing the score on a bin as the maximum of
+$2f\Delta Y-lf^2$ over $f$. The gain must be nonpositive. Gains add
+when moving two consecutive cuts together in their triple. A movable
+cut has $J_i\ne0$ since otherwise refitting after every single move
+would force $Y$ affine on an interval. No exact unit gap occurs
+almost surely, by the
+[two-record argument](noise-response.md#which-bins-can-attain-the-floor).
+Indeed a maximal run of unit gaps here has two internal ends with
+outward moves by the exterior slack, precisely the two one-sided
+supports used to rule out such a run there. The argument is simultaneous
+over positions, signs and positive radii. Thus all $J_i$ are nonzero.
+
+Set $\Lambda=1+12T+2\sup|B|$. On $\Lambda\le C$, $C\ge1$,
+(CS) gives, with $\sigma_i=\operatorname{sign} J_i$,
+$$
+ V_i^\pm(t)=Ct-\sigma_i[B(x_i\pm t)-B(x_i)]\ge0
+$$
+for $t$ up to the slack on the respective side. The constant $C$
+bounds the sum of the absolute signal derivative and any absolute
+fitted slope. For two consecutive cuts displaced the same distance
+in the same direction, the weighted sum of the two $V$'s with
+weights $|J_i|$ is nonnegative whenever the move is feasible.
+This last test can continue after one single move ceases to be
+feasible.
+
+#### The integral for the expected count
+
+For deterministic $x$ choose a positive arm length on each side of
+each cut. The lengths may be Borel functions of $x$ bounded by the
+respective slacks, using $\rho$ on the two outer sides. The arms
+must have disjoint interiors. Restrict to $x$ geometrically possible
+with positive slacks. For each of the $2^{n+1}$ choices of signs
+use the following independent measures to build the path.
+
+* On an arm of length $a$ give $V$ the positive Brownian entrance
+  measure $H_C^a$ with drift $C$. At $t>0$ its entrance density
+  is $q_t^C(z)=2z\varphi_t(z-Ct)/t$ for $z>0$, followed by Brownian
+  motion with drift $C$ killed at zero until $a$. Here $\varphi_t$
+  is the centred normal density of variance $t$. At an intermediate
+  time the remaining survival weight is still to be included.
+  Recover the outward noise increment as $\sigma_i(Ct-V(t))$.
+* Use ordinary independent Brownian increments on all remaining
+  intervals. Concatenate the increments from the left endpoint,
+  traversing the left arms in reverse.
+
+Call the product measure $\mathcal H_{x,\sigma,C}$. Let $F$ be
+a nonnegative Borel function of $(B,x,\sigma)$ supported on paths
+and tuples satisfying all the displayed arm inequalities. Then
+$$
+ E\sum_{x,\sigma} F(B,x,\sigma)
+ = 2^{-(n+1)}\sum_\sigma
+   \int\!\!\int F(B,x,\sigma)\,d\mathcal H_{x,\sigma,C}(B)\,dx.
+ \tag{CI}
+$$
+On the left count only points satisfying the arm inequalities.
+One can take $F$ to impose $\Lambda\le C$, the existence of the
+two outside cuts with the score tests and indicated signs, and
+any further restrictions on the tuple and path. Existence is
+measurable by compact projection, taking a countable union of
+closed lower bounds on strict inequalities when needed. Different
+outside cuts cannot give different signs for the same tuple, by
+[sharp contact](greedy-risk.md#3-continuity-on-a-fixed-brownian-interval).
+The cutoff $C$ is deterministic. To remove it, sum (CI) on disjoint
+bands of $\Lambda$ with $C$ the upper endpoint of each band.
+
+**Proof of (CI).** First mark the ordinary maximum of Brownian
+motion on one deterministic interval. Its location is unique almost
+surely, by comparing the maxima on disjoint rational subintervals
+with a gap. With respect to location $dx$, the two downward paths
+from the maximum to the endpoints have joint measure
+$\tfrac12 H_0^a H_0^b$, with $a,b$ the distances to the endpoints.
+Here and below use increments on the interval, so the value at the
+maximum relative to the left endpoint is the end value on the
+left arm.
+
+To verify this, specify values at a finite subdivision including
+the right endpoint. For a subinterval of length $t$ from $u$ to
+$v$ the transition density below $m>\max(u,v)$ is
+$\varphi_t(v-u)-\varphi_t(2m-u-v)$ by reflection. For the maximum
+to be in a given subinterval at height in $dm$, differentiate
+only its factor in the product and multiply by $dm$. Its derivative
+is
+$$
+ \tfrac12\int_0^t q_s^0(m-u)q_{t-s}^0(m-v)\,ds,
+$$
+since $q_s^0(z)/2$ is the first passage density to $z$ and passage
+times convolve. The remaining factors are exactly the killed
+transitions on the two arms. Subdividing further localises the
+maximum and proves the formula on path space. The same holds for
+a minimum by reflection.
+
+Now partition the horizon into deterministic dyadic panels and
+temporarily require each $x_i$ to maximise $\sigma_i B$ in its
+panel. Also require that each arm reaches its panel edge, so all
+these panels are distinct up to endpoints. These extra requirements
+increase to the full count under refinement, since every two-sided
+cone point is a strict local extremum by sharp contact. There are
+almost surely no such points on panel edges. Apply the maximum
+formula independently on the selected panels, keeping independent
+noise outside. At fixed $x$ the only change from (CI) on an arm is
+as follows. Up to the panel edge at distance $\delta$, give $V(t)-Ct$
+measure $H_0^\delta$. Thereafter run $V$ with drift $C$ killed
+at zero through $a$.
+
+These finite measures increase as $\delta\downarrow0$, since imposing
+$V(t)\ge Ct$ up to the old edge recovers the old measure by the
+killed transition law. To identify the limit, the entrance density
+at $t>\delta$ before later survival is
+$$
+ \int_0^\infty q_\delta^0(z)
+  p_{t-\delta}^{C,+}(z+C\delta,y)\,dz,
+\quad p_v^{C,+}(u,y)=
+ e^{C(y-u)-C^2v/2}\big[\varphi_v(y-u)-\varphi_v(y+u)\big].
+$$
+It converges to the derivative in $u$ at zero of $p_t^{C,+}(u,y)$,
+namely $q_t^C(y)$. Indeed $\int z q_\delta^0(z)\,dz=1$ and
+$\int(\delta+z^2) q_\delta^0(z)\,dz=O(\sqrt\delta)$, and the first
+two derivatives are bounded for fixed $t,y,C$ and $\delta<t/2$.
+This identifies all finite dimensional measures by monotone
+convergence, including the finite total mass at time $a$. Monotone
+convergence over panels and locations proves (CI).
+
+As a check, count ordinary maxima with two fixed arm lengths $a,b$,
+using just one point, sign $+1$ and $C=0$. The integral gives
+intensity $1/(\pi\sqrt{ab})$ per unit length, since the two entrance
+masses are $\sqrt{2/(\pi a)}$ and $\sqrt{2/(\pi b)}$.
+
+#### Why the first moment is finite
+
+Write $s_i=x_i-x_{i-1}-1$ and
+$2^{-m_i-1}<s_i\le2^{-m_i}$ for $1\le i\le n$. Set
+$m_0=m_{n+1}=0$. Use arm lengths
+$$
+ a_i=r2^{-m_i},\qquad r=\min(\rho,1/16)/2.
+$$
+Here $a_i$ is used on both sides facing gap $i$, with $a_0,a_{n+1}$
+used once each at the outside. The product of inverse square roots of
+all arm lengths is $r^{-n-1}2^{\sum m_i}$. Its growth cancels the
+volume bound $12\cdot2^{-\sum m_i}$ for the tuple. This leaves a
+sum over the indices $m_i$, for which single moves alone give no
+saving.
+
+**A bound on each arm.** Below, constants can depend on $n,\rho,T$.
+An arm of length $a$ has mass
+$2\varphi_a(Ca)+2C\Phi(C\sqrt a)$, at most $K(1+C)/\sqrt a$.
+The mass with $\sup|V(t)-Ct|>u\sqrt a$ is at most
+$$
+ K(1+C)e^{-c u^2}/\sqrt a. \tag{AT}
+$$
+For drift zero the mass reaching $u\sqrt a/2$ before killing is at
+most $2/(u\sqrt a)$ by gambler's ruin. Start at positive time
+$\delta$, use $\int z q_\delta^0(z)\,dz=1$, and let $\delta$
+decrease to zero. Reaching twice that height by $a$ then costs
+at most $2e^{-u^2/8}$ by reflection. For positive drift first use
+this tail through $b=\min(a,C^{-2})$ with the density factor
+$e^{CV(b)-C^2 b/2}$ on $H_0^b$. Since $C\sqrt b\le1$, summing in
+unit ranges of $\sup V/\sqrt b$ retains a Gaussian tail on this
+scale. On the rest of the arm drop killing and use reflection.
+This proves (AT), since $1/\sqrt b\le(1+C)/\sqrt a$.
+
+Group the indices by $L\le\max_i m_i<2L$ for dyadic $L$ large.
+Fix $P=3n+30$. It suffices to work with $\Lambda\le C=A\sqrt{\log L}$
+for a sufficiently large constant $A$. Indeed on each further band
+$C'<\Lambda\le2C'$ use (CI) with slope $2C'$. One of the finitely
+many arms or independent gaps then has noise oscillation at least
+$c C'$ for $C'$ large. By (AT) and reflection, after the volume
+cancellation, the cost per index vector is at most a polynomial
+in $C'$ times $e^{-c'(C')^2}$. Summing over doubled cutoffs gives
+$O(L^{-P})$ per vector. The same argument gives a finite contribution
+for each bounded index vector. Below any fixed polynomial in
+$\log L$ is denoted by $(\log L)^{O(1)}$.
+
+**A large change of scale.** For a gap with a much shorter arm than
+its left neighbour, put $g=m_i-m_{i-1}>0$. Use the left arms from
+$x_{i-1},x_i$ of lengths $b=a_{i-1}$ and $a=a_i=b2^{-g}$. Moving
+both cuts left by any common distance through $b$ is allowed, since
+the first bin can shrink by $b$ and the shared width does not change.
+Suppose $|J_i|\ge\eta |J_{i-1}|$, $0<\eta\le1$. On $[0,b]$ write
+$V_1,V_2$ for the two processes in that order, continuing the
+second into the free noise after $a$. By (CS) we have
+$$
+ V_1\ge0,\qquad V_1+\eta V_2\ge0.
+$$
+Indeed these follow from $V_1\ge0$ and the actual weighted sum,
+regardless of the unknown ratio. The continuation is available
+independently, since $b$ stays clear of the opposite arm in gap $i$.
+The analogous constraints hold to the right when
+$g=m_i-m_{i+1}>0$, with $|J_{i-1}|\ge\eta |J_i|$.
+
+For $g\ge G=(\log L)^3$ the mass on these two arms with the indicated
+constraints is at most
+$$
+ (ab)^{-1/2}(\log L)^{O(1)}g^2\,2^{-g(\nu-1)/2},
+ \qquad \nu=\frac{\pi}{\pi-\arctan\eta}. \tag{WA}
+$$
+Here are the details. Start the two coordinates with $H_C^a$
+independently. After $a$ both have independent Brownian increments
+with drift $C$, required to remain in a wedge of angle $\pi/\nu$
+through $b$. Keep only a time $t=b/(g C^2)$ after $a$. Without
+drift, starting at $z$, survival costs at most
+$$
+ K(|z|/R)^\nu+K e^{-c t/R^2},\qquad
+ R^2=t/(D g).
+$$
+The second term bounds staying in the disk of radius $R$, by
+checking successive times $R^2$ apart. For the first term the
+probability of reaching the circle before the sides from polar
+coordinates $(s,\theta)$ in the wedge is
+$\tfrac4\pi\operatorname{Im}\operatorname{arctanh}
+((s/R)^\nu e^{i\nu\theta})$ for $s<R$. This bounded harmonic
+function has boundary values one on the arc and zero on the
+sides. The finitely many corners are polar for planar Brownian
+motion by the [log radius argument](noise-response.md#which-bins-can-attain-the-floor).
+The series for $s\le R/2$ and the trivial bound otherwise give the
+estimate. Restoring drift by Hölder raises the bound to $1-1/g$
+and costs a factor $\exp((g-1)C^2t)\le e$. By (AT), under
+$H_C^a H_C^a$ the moments of $|z|/\sqrt a$ through order two
+are bounded by $(1+C)^{O(1)}/a$. Thus the power term integrates
+to at most
+$$
+ a^{-1}(1+C)^{O(1)}g^2\,2^{-g\nu/2}.
+$$
+The exponential term is smaller for a sufficiently large fixed
+$D$. This proves (WA).
+
+Take $\eta=D_0\log L/g$ with a sufficiently large fixed $D_0$.
+Since $\nu-1\ge\eta/(2\pi)$, (WA) and the other arm masses cost
+$O(L^{-P})$ per index vector after volume cancellation. The
+conditions in (WA) involve only deterministic signs and $\eta$.
+There is no conditioning on a chosen pair of slopes.
+
+**Small jumps forced by the changes.** Record
+$$
+ g_j=\max(0,m_j-m_{j-1},m_{j+1}-m_{j+2})\qquad (0\le j\le n),
+$$
+omitting undefined terms. Outside events of total cost $O(L^{-P})$
+per index vector, every witnessing pair of outside cuts must have
+$$
+ |J_j|\le b_j=2C D_0\log L/g_j\quad\text{when }g_j\ge G .
+$$
+Indeed use the comparison giving that change and bound the other
+jump by $2C$. The possible bad events are covered by the finitely
+many arm tests (WA), even if different pairs witness different
+ratios.
+
+We can also exclude consecutive jumps both at most
+$\tau=\kappa/\sqrt{\log L}$ in magnitude at the same cost, for
+a sufficiently small fixed $\kappa>0$. On their triple all three
+slopes differ by at most $2\tau$, so the score above one bin is
+at most $24\tau^2$. The two-bin test by completing the square
+requires $Y$ within $6\tau$ of the outside chord throughout the
+middle bin. The interval from $1/4$ to $3/4$ into that bin is
+deterministic given $x$ and clear of all arms. In disjoint intervals
+of length $4096\tau^2$ there the midpoint deviations from their
+own chords are independent normals of variance $1024\tau^2$ with
+deterministic means. Each must be within $12\tau$ of zero, of
+probability below $1/2$. This costs $O(e^{-c/\tau^2})$ before
+the other arm factors. This reasoning applies also at either
+outer triple, since its middle bin is still known.
+
+For $L$ large the bounds $b_j$ above are below $\tau/2$. Thus no
+two consecutive $g_j$ are at least $G$, and neither endpoint can
+have $g_j\ge G$. Indeed $g_0\le m_1\le g_1$ and
+$g_n\le m_n\le g_{n-1}$. Mark each $j$ with $g_j\ge2G$. Then
+$$
+ 1\le j<n,\qquad m_j,m_{j+1}\ge g_j/2.
+$$
+For example if $g_j=m_j-m_{j-1}$, then $m_j\ge g_j$ and
+$m_j-m_{j+1}\le g_{j-1}<G$. The other case is symmetric.
+
+**Two more moves per mark.** Merge bins $j,j+1$ meeting at $x_j$.
+The score cost is at most $J_j^2$ by the weighted variance formula
+and the upper width bound. The merged fitted slope differs from
+either old slope by at most $b_j$. Move the cut at $x_{j-1}$
+right into the merged bin by any distance up to $1/8$, as a
+two-bin competitor on the triple ending at $x_{j+1}$. The new
+jump before moving has the old sign and magnitude at least
+$\tau/2$, since $|J_{j-1}|>\tau$. Applying (CS) to these trial
+slopes forces $V_{j-1}^+(t)\ge-b_j^2/\tau$ through $1/8$.
+The triple starting at $x_{j-1}$ likewise forces
+$V_{j+1}^-(t)\ge-b_j^2/\tau$ on the other side. The new arms
+extend the old ones facing gaps $j,j+1$. They stay disjoint over
+all marks since the pairs of gaps are disjoint.
+
+For one such arm with old length $a\le r2^{-g_j/2}$, conditional
+on its end value $z$, the chance of the continuation is at most
+$K(1+C)(z+b_j^2/\tau)$. Indeed survival for time $t$ from $u>0$
+with drift $C$ equals
+$\Phi((u+Ct)/\sqrt t)-e^{-2Cu}\Phi((Ct-u)/\sqrt t)$, here with
+$t\ge1/16$. By (AT) this gives at most
+$a^{-1/2}(\log L)^{O(1)}/g_j^2$ on each extended arm.
+Finally condition on all these pieces and expose the rest except
+the central half unit of gap $j$ for each mark. Each marked $J_j$
+depends on its own missing increment with coefficient at least
+$1/2$ in magnitude, and on no other missing increment. Independent
+normal densities give a further factor at most $K b_j$ per mark.
+The small jump restrictions are imposed **after** using their
+deterministic upper bounds for the continuation tolerances.
+Combining the estimates after volume cancellation costs at most
+$$
+ O(L^{-P})+(\log L)^{O(1)}\prod_{j\ {\rm marked}} g_j^{-5}
+$$
+per index vector.
+
+**Summing the indices.** For a marked $j$ let $w_j$ be the least
+power of two at least $g_j$, and give every unmarked position
+$w_j=2G$. There are $(\log L)^{O(1)}$ choices of marks and
+$w$'s. Each positive difference $m_i-m_{i-1}$ is bounded by $w_i$,
+and each negative one in absolute value by $w_{i-2}$. Thus each
+$w_j$ bounds at most two differences once their signs are fixed.
+The differences over $1\le i\le n+1$ sum to zero. One positive
+difference is at least $L/n$, so specify its position and recover
+it from the others. This gives at most
+$K L^{-1}\prod_j w_j^2$ index vectors for each choice. At least
+one marked $w_j$ is at least $L/n$. Summing, the expected count
+in this dyadic range of $\max m_i$ is at most
+$L^{-4}(\log L)^{O(1)}$. Summation over dyadic $L$ proves (IC).
+
+#### Projecting a list onto one cut
+
+**Corollary (Paper).** For $v$ fixed let $E_v$ be the event
+that some radius-six list passing both tests has $C_d\le v$.
+Fix $0<\rho\le1$ and distinguish the bins of width at least
+$1+\rho$ in floor units. Call $E_v^0$ the event that such a
+list exists with at most one distinguished bin. On each qualifying
+list with at least two distinguished bins select the cut nearest
+zero between the first and last of them, including the right end
+of the first and the left end of the last. Take the leftmost in
+a tie. Let $M_v$ count distinct selected points over all such lists.
+Then
+$$
+ \Pr(E_v)\le\Pr(E_v^0)+E M_v,\qquad E M_v<\infty.
+$$
+Only one location and its two arms are needed in (CI) for the
+second term. The indicator still has to check existence of an
+entire list. No numerical upper bound on this integral is claimed.
+This deduction awaits independent AI review. No human has read this.
+
+**Proof.** Two consecutive distinguished bins give just one
+intervening cut with support on both sides through distance $\rho$.
+For these cuts the one-point version of (CI) with fixed positive
+arms gives finite expectation by (AT), summing the same bands of
+$\Lambda$. Otherwise keep all the cuts between the two distinguished
+bins. They form a tuple in (IC), counting the two distinguished
+bins as its outer bins. Sum (IC) over the finitely many possible
+tuple sizes. This bounds the number of distinct selected points
+even with arbitrarily small slack next to them. Every selected
+point has positive slack on both sides by the two-record argument.
+For the one-point integral use equal arms of lengths $2^{-j}$
+for $j$ sufficiently large, with the event that a list selecting
+this point has at least this much slack on both sides. Take
+the increasing limit of these counts. Existence for each $j$
+is measurable by the same compact projection, using closed
+exhaustions also for ordering and tie breaking. This proves the
+claim by monotone convergence.
+
+**Passing to small outside slacks (Paper).** At any fixed $v$,
+one can also dispense with the exceptional term in a limit.
+For $j=1,2,\ldots$ let $A_j$ require a list with $C_d\le v$
+and **all** widths in $[1+2^{-j},2]$ in floor units. Then
+$$
+ \Pr(Q_{23}\le v)=\lim_{j\to\infty}\Pr(A_j).
+$$
+Indeed the events increase. Almost surely $Q_{23}<v$ whenever
+$Q_{23}\le v$, by [absence of atoms](#strict-levels-also-converge).
+The [density argument](#removing-the-tolerance-for-joint-triples)
+then supplies a list with positive slack in every bin.
+
+For a one-point formula at finite $j$, take the nearest-to-zero
+interior cut of each eligible list, breaking ties to the left.
+Of the possible points take the leftmost. There are finitely many
+almost surely by the preceding argument. This selection is measurable
+by the same compact exhaustions, testing existence also to the left
+of rational thresholds. Apply (CI) to the selected point with arms
+$2^{-j}$, summing signs and bands as before. The count is now
+exactly $1_{A_j}$. Omitting the leftmost selection gives an upper
+bound. Passing to the limit would require control of those upper
+bounds as the slacks shrink. This formula still tests for the
+existence of a completion. The argument awaits independent AI
+review. No human has read this.
+
 
 ### When the two tests require different cuts
 
@@ -9559,7 +10491,9 @@ a level count and a mean. The [pair integral](#one-new-cut-in-place-of-two)
 bounds the mean separately. Do not add the two integrals.
 At zero tolerance the simulated $H_3$ counts average
 above eight on each grid. At tolerance $n^{-1/3}$ even $H_4$ falls
-short on each grid. Neither observation certifies a continuum probability.
+short on each grid. The [limit at strict levels](#strict-levels-also-converge) gives no
+error bound for these fixed grids. Neither observation certifies
+a continuum probability.
 
 #### What remains to certify
 
