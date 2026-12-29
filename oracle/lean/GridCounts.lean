@@ -37,6 +37,9 @@ public import GridCounts.LLNBadGaussian
 public import GridCounts.LLNReflected
 public import GridCounts.RatioOne
 public import GridCounts.PriceRatio
+public import GridCounts.JumpEqui
+public import GridCounts.JumpModulus
+public import GridCounts.JumpCriterion
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -146,6 +149,12 @@ NoJump. PricePsi identifies the stationary knot event. PriceUnit
 and PriceMean compare the constrained Gaussian mean with the stationary
 count in (3.2). PriceWindows treats signed prices and PriceSpreadLimit
 uses NoJump to close the comparison. See GridPriceCheck.lean.
+
+For §8, JumpEqui proves the limsup and equicontinuity formulations
+of (J). JumpModulus bounds the rescaled gap for shrinking prices.
+JumpLLN controls fluctuations on long Gaussian windows. JumpCriterion
+reduces (J) to a positive probability of stability for nearly optimal
+paths at zero price. See GridJumpCheck.lean.
 
 Plan.
 
