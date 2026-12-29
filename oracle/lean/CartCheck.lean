@@ -192,6 +192,9 @@ open OracleCount.Cart
 #print axioms Layers.restore_tangents
 #print axioms Layers.restore_heights
 #print axioms Layers.restore_locations
+#print axioms Layers.restore_lines
+#print axioms Layers.restore_36
+#print axioms Layers.line_reserve
 #print axioms Depth.upper_nonneg
 #print axioms Depth.upper_le_bias
 #print axioms Depth.upper_step

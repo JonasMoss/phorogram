@@ -486,15 +486,26 @@ The driver sends 2,304 unrestricted prices in millionths to the executable.
 The executable uses length cells of width 1/192 on [1.5,12), two endpoint
 lines and both orientations of each location box. It returns 2,016 rows,
 each with the cell index and the thirteen diagonal prices ending at the
-unrestricted state, then two fresh-root prices. Only the unrestricted
-state is used for the continuation through 96. The fresh columns are
+unrestricted state, then twelve single-line prices in the same order of
+finite slopes, then two fresh-root prices. The fresh columns are
 residual prices before adding the common unit, first with uniform child
 prices and then also using selected child masses. The driver checks
 [the fresh-block comparisons](../../../notes/cart-walls.md#a-full-mass-calculation).
 At the matched block these columns are 2267632 and 2271687 in millionths.
 The minimum excess over the better of two and three equal bins on lengths
 3 through 5.25 is 35240 millionths.
-The reported minima from lengths 3 and 24 are (1242653, 576) and
-(1485785, 6157). With offset 0.325 from length 2 the minimum is
-(1520148, 12315). See the [mass calculation](../../../notes/cart-walls.md#averaging-the-two-line-prices)
+
+The driver calls the same executable with `--extend` for the continuation
+with one endpoint line. It sends 24 pairs of truncated payment bounds for
+lengths 12 to 35, then the thirteen single-line prices including the
+unrestricted one in each cell from length 3 up to 12. The 4,608 output
+rows give the cell and the unrestricted residual price for lengths from
+12 up to 36. Only this unrestricted price passes to the displacement
+recursion through length 96.
+
+The minima from lengths 3 and 24 are (1242653, 576) and (1579990, 4608).
+With offset 0.325 from length 2 the minimum is (1573761, 384), and
+from length 24 it is (1611741, 8751). Restoring the unit of common noise
+below length 24 gives (1725813, 4377) starting in cell 1.
+See the [mass calculation](../../../notes/cart-walls.md#averaging-the-two-line-prices)
 and [extension to arbitrary lengths](../../../notes/cart-propagation.md#8-one-long-root).

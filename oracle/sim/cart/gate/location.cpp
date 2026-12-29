@@ -414,7 +414,66 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
     assert(fee.selected<=int(cube(double(i+1)/n)*unit/12)+1);
     return out;
 }
-int main(){
+// Continue with one endpoint line. The input rows have the same slope
+// order as above. See cart-propagation.md §8, "Above the location table".
+int extend(){
+    constexpr int N=192,first=12*N,last=36*N;
+    vector<Pair> prices(last);
+    int caps[36][2]{};
+    for(int i=12;i<36;i++){
+        assert(scanf("%d%d",&caps[i][0],&caps[i][1])==2);
+        assert(0<=caps[i][0] && caps[i][0]<=caps[i][1] && caps[i][1]<unit);
+    }
+    for(int i=first/4;i<first;i++){
+        for(int &v:prices[i])assert(scanf("%d",&v)==1 && 0<=v && v<500*unit);
+        assert(is_sorted(prices[i].rbegin(),prices[i].rend()));
+    }
+    for(int i=first;i<last;i++){
+        // Same child floors for three different noise truncations.
+        Pair best[21];
+        for(auto &v:best)v.fill(1000000000);
+        Box A{signal(double(i)/N),signal(double(i+1)/N)};
+        for(int j=i/4;j<=i/2;j++){
+            int t=i-j;
+            Box p{max(.25,double(j)/(i+1)-1e-10),min(.5,double(j+1)/i+1e-10)};
+            Box q{1-p.h,1-p.l};
+            const auto &left=prices[j];
+            Pair right;
+            for(int h=0;h<=NS;h++)right[h]=min(prices[t][h],prices[t-1][h]);
+            int tail=left[NS]+right[NS];
+            for(int h=0;h<=NS;h++)best[20][h]=min(best[20][h],tail);
+            for(int w=-10;w<10;w++){
+                Box z{.25*w,.25*(w+1)};
+                int l=cut(p,z,A),r=cut(q,z,A);
+                for(int h=NS;h>=0;h--){
+                    int a=remote(p,z,h),b=remote(q,z,h);
+                    int value=min(left[min(l,a)]+right[r],left[l]+right[min(r,b)]);
+                    best[w+10][h]=min(best[w+10][h],value);
+                }
+            }
+        }
+        for(int h=0;h<=NS;h++){
+            int &v=prices[i][h];
+            for(int k:{0,4,7}){
+                int base=k?caps[i/N][k==7]:0;
+                int lo=best[20][h]+(100-k*k)*62500;
+                for(int w=-10;w<10;w++){
+                    int distance=max(w,-w-1);
+                    int reserve=max(0,distance*distance-k*k)*62500;
+                    lo=min(lo,best[w+10][h]+reserve);
+                }
+                v=max(v,base+lo);
+            }
+            assert(0<=v && v<500*unit);
+        }
+        assert(is_sorted(prices[i].rbegin(),prices[i].rend()));
+        printf("%d %d\n",i,prices[i][NS]);
+    }
+    return 0;
+}
+int main(int argc,char **argv){
+    if(argc==2 && !strcmp(argv[1],"--extend"))return extend();
+    assert(argc==1);
     constexpr int n=16,m=64,k=32,pan=8,first=24,last=192,div=12;
     History table(last*div);
     for(auto &v:table){
@@ -453,6 +512,7 @@ int main(){
             table[t]=price(div*n,m,k,t,cdf,data,table,ratio,upper);
             printf("%d",t);
             for(int j=0;j<=NS;j++)printf(" %d",table[t][j][j]);
+            for(int j=0;j<NS;j++)printf(" %d",table[t][NS][j]);
             printf(" %d %d\n",credits[t].direct,credits[t].selected);
         }
         fflush(stdout);

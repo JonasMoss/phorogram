@@ -125,6 +125,17 @@ class Payments(unittest.TestCase):
 
 
 class Heights(unittest.TestCase):
+    def test_line_caps(self):
+        # Reserves at 15/16 and 95/16 belong to the larger truncation.
+        scale=pl.r.UNIT
+        high=scale//4
+        caps=[(high,0,[]),(high,15*scale//16,[]),(high,95*scale//16,[])]
+        self.assertEqual(pl.line_caps(caps),[81632,250000])
+        caps.append((scale//8,5*scale//4,[]))
+        self.assertEqual(pl.line_caps(caps),[125000,250000])
+        caps.append((scale//6,3*scale,[]))
+        self.assertEqual(pl.line_caps(caps),[166666,250000])
+
     def test_orientation_and_relaxation(self):
         # Opposite arms prefer different relaxations at the same location.
         # Cost is in millionths. Zero children isolate the local payment.

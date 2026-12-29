@@ -124,6 +124,35 @@ def fresh_blocks(prices):
     assert result[0]>=35240
 
 
+def line_caps(caps):
+    """Lower truncated payments at 1 and 49/16 in millionths."""
+    high=caps[0][0]
+    assert caps[0][1]==0 and r.UNIT%16==0
+    # min(Q,1) >= 16/49 min(Q,49/16). Recover the direct price
+    # for truncation at one when stored in the displacement table.
+    low=16*high//49
+    for base,reserve,_ in caps[1:]:
+        if 4*reserve in (5*r.UNIT,12*r.UNIT):
+            low=max(low,base)
+    return [low*SCALE//r.UNIT,high*SCALE//r.UNIT]
+
+
+def extend_lines(program,one,large,updated):
+    """Use the same one-line prices above length 12, including both orientations."""
+    n=r.N
+    assert n==192 and r.UNIT==r.mid.UNIT
+    data=[line_caps(large[length]) for length in range(12,36)]
+    data.extend(one[i] for i in range(3*n,12*n))
+    raw="".join(" ".join(map(str,line))+"\n" for line in data)
+    process=run([program,"--extend"],input=raw,text=True,stdout=-1,check=True)
+    rows=process.stdout.splitlines()
+    assert len(rows)==24*n
+    for j,line in enumerate(rows,12*n):
+        index,cost=map(int,line.split())
+        assert index==j and 0<=cost<=((j+1)**3*SCALE)//(12*n**3)+1
+        updated[j]=max(updated[j],cost*r.UNIT//SCALE)
+
+
 def locations(program,full,large):
     """Seed both-line states with the weaker unrestricted estimate."""
     assert r.N==192
@@ -134,14 +163,20 @@ def locations(program,full,large):
     assert len(rows)==12*r.N-288
     updated=full[:]
     fresh={}
+    one={}
     for j,line in enumerate(rows,288):
         index,*data,direct,selected=map(int,line.split())
         fresh[j]=(direct,selected)
-        assert index==j and len(data)==13
+        assert index==j and len(data)==25
+        one[j]=data[13:]+[data[12]]
+        data=data[:13]
+        assert one[j]==sorted(one[j],reverse=True)
+        assert all(x<=y for x,y in zip(one[j],data))
         assert data==sorted(data,reverse=True) and data[-1]>=base[j]
         assert data[0]<=((j+1)**3*SCALE)//(12*r.N**3)+1
         updated[j]=max(updated[j],data[-1]*r.UNIT//SCALE)
     fresh_blocks(fresh)
+    extend_lines(program,one,large,updated)
     lower=[0]*len(full)
     for i in range(4,len(full)):
         if i>=7*r.N:
@@ -152,8 +187,14 @@ def locations(program,full,large):
     paid=[v+325*r.UNIT//1000 for v in updated]
     result=r.mid.stats(paid,2*r.N,len(full))
     print("locations with offset from 2",result,flush=True)
-    assert result[0]>=1520148
-    assert 36342*result[0]>36300*1521900
+    assert result[0]>=1573761
+    far=r.mid.stats(paid,24*r.N,len(full))
+    restored=[v+r.UNIT for v in updated]
+    near=r.mid.stats(restored,1,24*r.N)
+    print("large root",far,flush=True)
+    print("below length 24 from cell 1",near,flush=True)
+    assert far[0]>=1611741 and near[0]>=1725813
+    assert 36342*min(far[0],near[0])>36300*1613600
 
 
 def main(paired=None, *, tangents=False,pin=None,program=None):

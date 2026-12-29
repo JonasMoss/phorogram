@@ -253,4 +253,38 @@ theorem restore_locations {R L cost : ℝ} (hl : 3.6342 ≤ L) (hc : 0 ≤ cost)
   · linarith [hb h]
   · linarith
 
+/-- In the continuation above the location table in cart-propagation.md
+§8, q is the local payment, d a floor from the signed noise band, and
+k the level already priced by the midpoint test. -/
+theorem line_reserve {q d k u v : ℝ} (hq : d ≤ q)
+    (hu : u ≤ v + max 0 (d-k)) :
+    min q k + u ≤ q + v := by
+  rcases le_total d k with h|h
+  · rw [max_eq_left (sub_nonpos.mpr h)] at hu
+    linarith [min_le_left q k]
+  · rw [max_eq_right (sub_nonneg.mpr h)] at hu
+    linarith [min_le_right q k]
+
+/-- Two table ranges for the large-node extension. The long-range
+input assumes the 0.325 offset has been propagated beyond length 96. -/
+theorem restore_lines {R L cost s t : ℝ} (hr : 0 < R)
+    (hl : 3.6342 ≤ L) (hc : 0 ≤ cost) (ht : 3.63*t < 3.6342*s)
+    (hs : R < 24 → s*R ≤ 3.63*(cost+1))
+    (hb : 24 ≤ R → s*R ≤ 3.63*(cost+0.325)) :
+    t*R < L*(cost+1) := by
+  have h : s*R ≤ 3.63*(cost+1) := by
+    rcases lt_or_ge R 24 with h|h
+    · exact hs h
+    · linarith [hb h]
+  have hscale := mul_le_mul_of_nonneg_right hl (show 0 ≤ cost+1 by linarith)
+  linarith [mul_lt_mul_of_pos_right ht hr]
+
+/-- The two numerical inequalities of cart-propagation.md §8 are
+inputs. This proof also covers the scale conversion to 1.6136. -/
+theorem restore_36 {R L cost : ℝ} (hr : 0 < R) (hl : 3.6342 ≤ L) (hc : 0 ≤ cost)
+    (hs : R < 24 → 1.611741*R ≤ 3.63*(cost+1))
+    (hb : 24 ≤ R → 1.611741*R ≤ 3.63*(cost+0.325)) :
+    1.6136*R < L*(cost+1) :=
+  restore_lines hr hl hc (by norm_num) hs hb
+
 end OracleCount.Cart.Layers
