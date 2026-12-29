@@ -44,8 +44,8 @@ gives a lower mean above $0.324147$ for a common list and bounds
 the first 18 loss levels. Choosing a replacement cut over an interval
 adds disjoint contributions at the first four levels.
 For [two neighbouring triples](#sharing-two-bins-between-neighbouring-triples),
-agreeing on the nearest cut can still allow cheap fits that
-disappear when the two shared bins have to agree.
+agreement on both bins can reverse the decision at each of the
+32 loss levels, even when the nearest cut already agrees.
 After the three-bin tests, the [remaining two-bin challengers](#where-the-two-bin-test-can-still-win)
 use disjoint parts of the middle bins. Testing [overlapping triples](#overlapping-triples-in-narrow-strips)
 there rules out even a freely translated unit lattice on most paths.
@@ -1468,11 +1468,15 @@ $$
  \quad(\epsilon>0).
  \end{aligned}
 $$
-At $d=1.9$ we also have
+At $d=1.9$ put $V(M)=2d(M-b)$. For every fixed $v\ge1/4$,
 $$
- \Pr\{D_{\rm cut}<0.81,\ H_1>0.88\}>0 .
+ \Pr\{V(D_{\rm cut})<v-0.01,\ V(H_1)>v+0.01\}>0. \tag{SC}
 $$
-The two events use different examples. This proof has had no
+Thus **each** of the [32 levels](#how-much-do-crossings-contribute)
+$v=j/4$ has a strictly higher crossing probability for $H_1$ than
+for $D_{\rm cut}$. The paths may depend on the level. At the
+equal-bin benchmark we also have the wider separation
+$\Pr\{D_{\rm cut}<0.81,\ H_1>0.88\}>0$. This proof has had no
 independent AI review. No human has read this.
 
 **Joining the lists.** Given $i,t,k$, minimise the cost strictly
@@ -1528,49 +1532,100 @@ lattice, giving unique nearest cuts just inside $\pm.5$.
 The strict wins and the loss bounds persist in a uniform
 neighbourhood, which has positive probability by Brownian support.
 
-**Even with the same marked cut.** Now take $d=1.9$, $p=2.37$,
-$e=2.27$ and use the even cumulative path with slope $p$ on
-$(0,1)$ and $e$ further right. We first show $H_1>0.88$.
-Reflect to take $t\ge0$ and write $i=-x$, so $x\ge t$. If
-$x\ge1$, moving $t$ to zero improves the score unless $t=0$,
-by the [two active bin argument](#when-the-two-tests-require-different-cuts).
-At zero both outer ends of the central pair must be at the
-breaks. Otherwise trimming one to its break and expanding the
-pure neighbouring bin improves the corresponding triple.
-The loss is then $(A+(p-T/2)^2)/d>0.89$.
+**Even with the same marked cut.** At $d=1.9$ take the even
+cumulative data path with slopes $p=T/2+q$ on $(0,1)$ and
+$e=p-\delta$ further right, where $q>0$ and $0<\delta<p$.
+Write $C=T+\delta$. The proof compares a single list with two
+lists that can choose different outer ends of the central pair.
 
-If $x<1$, splitting the left triple at zero costs at most
-$2(p-e)^2$ in squared error, by fitting slopes $\pm e$.
-The mixed bin alone costs $4p^2xt/(x+t)\ge2p^2t$. Thus
-$t\le (1-e/p)^2<.002$. Also $k=1+t$, since any extra width
-there mixes in more of the exterior slope and can be trimmed
-by a three-bin replacement on the right. The two central bins
-have overlaps $x+t\ge1$ and $1-t$. Their mean slopes are
-$-p(x-t)/(x+t)$ and $p-(p-e)t$. Each differs in magnitude
-from its signal midpoint slope by more than $1.05$, using
-$2.6189<T<2.619$. Hence
-$$
- H_1\ge b+\frac{1.998\cdot1.05^2}{2d}>0.88 .
-$$
-Again the strict conclusion persists in a uniform neighbourhood.
+**What a single list must pay.** Reflect to take $t\ge0$ and
+write $i=-x$, so $x\ge t$. The left triple can slide $t$ back to
+$\max(0,1-x)$, keeping $i,k$ fixed. This strictly improves the
+score if the cut moves. Indeed the left mean slope is nonpositive
+and the right one belongs to $(0,p]$ along the slide, so the
+[derivative with respect to the cut](#when-the-two-tests-require-different-cuts)
+is negative. Thus either $t=0$ or $x=1-t$ with $0<t\le1/2$.
 
-Move the two outer breaks to $\pm c$ with $c>1$ sufficiently
-close to one. For the left test prescribe the span $[-2.1,w]$,
-$w=1.4$. Its unique best three-bin split has cuts $-c,0$.
+The right triple forces $k=1+t$. Any extra width mixes more of
+the exterior slope into the bin $[t,k]$. Trimming it and expanding
+the pure exterior bin reduces the fitting error strictly. At
+$t=0$ the left triple similarly forces $x=1$. The two central
+bins therefore have unit width and overlaps $1,1-t$. Their
+fitted slopes are $p(2t-1)$ and $p-\delta t$. Subtracting the
+signal at each midpoint gives squared noise slopes
+$q^2(1-2t)^2$ and $(q-Ct)^2$.
+
+Splitting the left triple at zero is feasible and costs at most
+$2\delta^2$ in squared fitting error, by fitting slopes $\pm e$.
+The mixed bin alone costs $4p^2t(1-t)\ge2p^2t$. Hence
+$t\le\delta^2/p^2$. Dropping the cost of the left neighbour gives
+$$
+ V(H_1)\ \ge\ 2q^2-(5q^2+2qC)\delta^2/p^2. \tag{SC1}
+$$
+Indeed the two central terms sum to at least
+$2q^2-(5q^2+2qC)t$ for every admissible list.
+
+**The remaining overlap.** For small $q$ we need the left
+neighbour as well. It covers the remaining length $t$ of $[-1,1]$.
+If its width is $l\ge1$, the difference between the magnitudes
+of the signal and fitted slopes is
+$$
+ T(1-t+l/2)-e-\delta t/l\ \ge\ C(1-t)-q .
+$$
+For $q<0.7$ and $\delta=1.5$ this is positive. Ignoring the
+nonnegative excess width cost, the scaled loss above $b$ is at least
+$$
+ \begin{aligned}
+ &q^2(1-2t)^2+(1-t)(q-Ct)^2+t\{q-C(1-t)\}^2\\
+ &\qquad =2q^2+t(1-t)(C^2-4Cq-4q^2)\ \ge\ 2q^2 ,
+ \end{aligned}
+$$
+since $C>4$. This bound uses the same $t$ in all three terms.
+
+**What the two lists can save.** Move the outer breaks to
+$\pm c$ with $c>1$ sufficiently close to one. Any strict lower
+bound just obtained for $H_1$ persists for all paths sufficiently
+close to the original path by compactness and closedness of the
+tests. Fix $1<w\le1.4$ and take $c<\min(w,1.1)$. For the left test
+prescribe the span $[-2.1,w]$. Its unique best three-bin split
+has cuts $-c,0$.
+
 Indeed the first cut lies in $[-1.1,-.6]$ and the second,
 say $y$, in $[-.1,.4]$. For $y<0$ the last bin adds a different
 slope to $[0,w]$, increasing its error. For $y>0$ the last bin
-saves at most $(p-e)^2y$ by the two-slope mixing formula, while
-the middle bin loses at least $4p^2(.6)y/(.6+y)$. For $y=0$
-the first two bins fit exactly only at $-c$. A two-bin split
-at any feasible $y\in[-1.1,.4]$ loses strictly by the same
+saves at most $\delta^2 y$ by the two-slope mixing formula, while
+the middle bin loses at least $4p^2(.6)y/(.6+y)$ on $[-.6,y]$.
+For $y=0$ the first two bins fit exactly only at $-c$. A two-bin
+split at any feasible $y\in[-1.1,.4]$ loses strictly by the same
 argument, with an error on the left even at $y=0$.
 Reflect for the right test. These triples extend to full lists
-by adding unit bins until the endpoint strips. Their losses tend,
-as $c\downarrow1$, to
+by adding unit bins until the endpoint strips. They agree at
+zero. Their scaled excesses tend, as $c\downarrow1$, to
 $$
- \frac{A(1+w^2)+(p-T/2)^2+(e+(p-e)/w-Tw/2)^2}{2d}<0.81 .
+ q^2+A(w^2-1)+(q-\rho)^2,\qquad
+ \rho=(w-1)(T/2+\delta/w).
 $$
+
+**Choosing the slopes.** Given $v\ge1/4$ set $2q^2=v+0.011$,
+so $q>0.36$. Take $w=1.05$. Use $\delta=1.5$ for $q<0.7$
+and $\delta=0.01$ otherwise. The single-list bound in the first
+case is $2q^2$. In the second, (SC1) loses at most $5\delta^2$
+since $2C<5T$. Both bounds exceed $v+0.01$.
+
+For the two lists the saving from $2q^2$ exceeds $0.021$ in
+both cases. Indeed $2.6189<T<2.619$, $A<0.572$ and
+$\rho=T/40+\delta/21$. With $q\ge q_-$ and $\rho_-<\rho<\rho_+$
+the last column is $2q_-\rho_- - \rho_+^2-0.572(0.1025)$.
+
+| $\delta$ | $q_-$ | $\rho_-$ | $\rho_+$ | Lower bound on saving |
+|---:|---:|---:|---:|---:|
+| 1.5 | 0.36 | 0.1368 | 0.137 | 0.021097 |
+| 0.01 | 0.7 | 0.065 | 0.066 | 0.028014 |
+
+Thus the two excesses are below $v-0.01$ for $c$ sufficiently
+close to one. For the wider separation at $r_*$ take $p=2.37$,
+$\delta=0.1$, $w=1.4$. Then (SC1) gives $H_1>0.886$, and
+the limiting loss of either list is below $0.810$.
 
 **Keeping the mark common under perturbations.** Fix such a $c$.
 On nearby paths every three-bin maximiser on either span is
@@ -1586,6 +1641,7 @@ holding the other cut fixed. This is feasible by the strict
 width margins. Along the line segment between the two cut
 locations and heights the adjacent chord slopes $v_L,v_R$
 satisfy $v_L<v_R$ and $|v_L+v_R|<1$ by proximity to the model.
+Indeed at the model split the absolute sum is $\delta(1-c/w)<1$.
 If $y\ne t$, the score derivative from $t$ towards $y$ in
 the segment parameter is
 $$
@@ -1613,7 +1669,10 @@ Brownian support around a radial path interpolating to $ps$
 inside the allowed band. Take the minimum time sufficiently
 near zero, undo the recentering by pinning at zero, and
 extend on both sides by independent increments with full
-support. This proves the common-cut assertion.
+support. This proves the common-cut assertion. In particular
+(SC) gives a strict gain in expected level count by summing the
+32 probability differences. It gives no numerical lower bound
+on the mass of these crossings.
 
 ### Testing three consecutive bins against two on the lattice
 
@@ -3614,9 +3673,19 @@ Each coefficient is at most $1500\cdot10^{20}<2^{80}$, so no
 carry reaches another coefficient.
 
 Add only the last column to the corresponding central lower sums.
-Since $Q_{23}\ge Q_2\ge U$, this gives $E N\ge0.189340901$.
-Different levels may count the same path. These additions to the
-lower sums do not bound the probability differences between minima.
+In fact this sum already works with $D_{\rm cut}$ in the
+[32-level count](#how-much-do-crossings-contribute). The central
+test uses $U\le D_{\rm cut}$. For the additions, if the common
+mark $\tau$ is nonnegative take the list testing the left triple
+$(a,i,\tau,k)$. Its middle bin contains zero and the test above
+applies to exactly this triple. For $\tau<0$ use the right triple
+of the other list. Thus, writing $N(M)$ for the count at $M$,
+$$
+ E N=E N(Q_{23})\ \ge\ E N(H_1)\ >\ E N(D_{\rm cut})\ \ge\ 0.189340901 .
+$$
+The strict step uses [the shared-cut crossings (SC)](#sharing-two-bins-between-neighbouring-triples).
+Different levels may count the same path. The numerical additions
+to the lower sums do not bound the probability differences between minima.
 
 **A crossing on the same path.** In the first row take $z=0$,
 impose the fixed early upper bound $L-G$ and insert time $1.5$.
@@ -5652,9 +5721,11 @@ test with a cut chosen over a whole interval. The same cut
 defeats all cheap lists there, but these paths are rare.
 
 **2. Join the two extensions.** Combine the [left and right tests](#sharing-two-bins-between-neighbouring-triples)
-at the same three cuts $i,t,k$ of the common pair. Even agreement at the marked
-cut can miss a crossing. For a given pair, first propagate feasible
-extensions from each side and only then minimise the sum of costs.
+at the same three cuts $i,t,k$ of the common pair. Agreement at the
+marked cut alone misses positive mass at every level by (SC). The
+size of that mass is still unknown. For a given pair, first propagate
+feasible extensions from each side and only then minimise the sum of
+costs.
 The [lattice comparison](#testing-three-consecutive-bins-against-two-on-the-lattice)
 suggests trying $H_3$ first. With $t$ fixed this needs at most
 three tests per side. The fourth can matter only towards the more
