@@ -182,3 +182,23 @@ end
 #print axioms uniform_tail
 #print axioms uniform_tail_one
 #print axioms uniform_tests
+
+#check uniform_noise_rate
+#check uniform_bias
+#check kernel_uniform_rate
+#check kernel_fifth_scaled
+#check fifth_rate_power
+
+#print axioms fifth_rate
+#print axioms fifth_rate_power
+#print axioms first_sine_lip
+#print axioms kernel_fifth_scaled
+#print axioms kernel_uniform_rate
+#print axioms refKernel_first_moment
+#print axioms sineKernel_lip_error
+#print axioms sineKernel_mass_rate
+#print axioms slope_rate_scale
+#print axioms uniform_bias
+#print axioms uniform_noise_rate
+#print axioms uniform_tail_bound
+#print axioms weight_first_rate

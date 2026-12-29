@@ -809,3 +809,9 @@ open OracleCount.GridCone
 #print axioms quadratic_reflected_slopes
 #print axioms quadratic_reflected_not_global
 #print axioms quadratic_reflected_windows
+
+#check quadratic_slope_lipschitz
+#check quadratic_reflected_scaled
+
+#print axioms quadratic_slope_lipschitz
+#print axioms quadratic_reflected_scaled

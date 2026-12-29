@@ -31,6 +31,7 @@ theorem uniform_tail_bound {n : ℕ} (hn : 0 < n) {V : ℝ} (hV : 1 ≤ V)
   rcases lt_abs.mp hX.out with h|h
   · exact .inl h
   · exact .inr (by rw [mem_ofPred_eq]; linarith)
+
 theorem uniform_tail {ε : ℝ} (he : 0 < ε) :
     ∃ c : ℝ, 0 < c ∧ ∀ {n : ℕ}, 0 < n → ∀ {V : ℝ}, 1 ≤ V → ∀ {Y : ℝ → ℝ},
       Continuous Y → (∀ t, |Y t| ≤ V) → (∫ t, (Y t)^2 ∂P) ≤ V →

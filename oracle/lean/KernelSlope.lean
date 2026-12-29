@@ -3,7 +3,7 @@ module
 public import KernelSlope.Condition
 public import KernelSlope.Cuts
 public import KernelSlope.UniformGlobal
-public import KernelSlope.UniformFifth
+public import KernelSlope.UniformRate
 
 /-! # Kernel pilots: Corollary 3 of notes/grid-pilots.md
 
@@ -26,5 +26,7 @@ t + 2m and -t + 2m, m in ℤ, for each observation t (`refKernel`, `kernelPilot`
 For oracle/notes/ratio-one-general.md, §1, `kernel_uniform_slope` gives a global bound
 and uniform interior slope consistency for deterministic b → 0 with n b³ / log n → ∞.
 `kernel_global_iff` characterizes convergence on the entire closed interval.
+For Lipschitz slopes, `kernel_uniform_rate` bounds the interior error by a constant times
+b + √(log n / (n b³)). `kernel_fifth_scaled` checks the scaled condition when b = n^(-1/5).
 
 That cross-validation stays in such a range is proved in `PilotCv`. -/
