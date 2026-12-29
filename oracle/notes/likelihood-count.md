@@ -3358,6 +3358,51 @@ exceptional set $g-g\circ T=G+H-2F$. On it the discrepancy is
 at most $8B$ since $|g|\le2B$. Apply the test bound to $g/L$.
 No human has read this proof.
 
+**Lean.** [<code>BoundedField.flow</code>](../lean/HistogramAIC/LikelihoodFlow.lean)
+constructs a global signed flow for a bounded locally Lipschitz
+autonomous field on a finite-dimensional real normed space.
+For any finite time horizon the speed bound gives a large enough
+closed ball for Picard–Lindelöf. Local Lipschitz continuity gives a
+single Lipschitz constant on that compact ball. Uniqueness makes
+the solutions agree on overlapping intervals and gives the flow
+law. At fixed time the solution depends continuously on the initial
+point.
+
+For a bounded locally Lipschitz scalar velocity $v(X,z)$ on
+$\mathbb R^n\times\mathbb R$, move each observation by
+$X_i'=v(X,X_i)$ and an extra point by $z'=v(X,z)$.
+[<code>Transport.sample_eq</code>](../lean/HistogramAIC/LikelihoodFlow.lean)
+identifies moving the sample with applying the extra point map
+to each observation. [<code>Transport.mono</code>](../lean/HistogramAIC/LikelihoodFlow.lean)
+gives strict increase at every signed time. Two trajectories from
+distinct points cannot meet since reversing time would recover
+both from one point. [<code>Transport.family</code>](../lean/HistogramAIC/LikelihoodFlow.lean)
+constructs the measurable pair of block motions from such fields,
+a nonempty finite mesh, positive step and nonnegative clipping level.
+
+Assume also that the velocity vanishes at the two block ends and
+at the padding value $2$ for every sample. Apply the map determined
+by a decoded block record to every point of a Poisson batch.
+[<code>Transport.decode_shift</code>](../lean/HistogramAIC/LikelihoodFlow.lean)
+shows that decoding the resulting record gives the moved sample,
+including when the record has fewer or more than $n$ points.
+Sorting, padding and retaining the first $n$ values commute with
+the increasing map. Thus [<code>Transport.shift_inverse</code>](../lean/HistogramAIC/LikelihoodFlow.lean)
+recovers the original batch by the opposite signed shift.
+No human has read this proof.
+
+**Lean, conditional.** [<code>Moves.comparison_of_flow</code>](../lean/HistogramAIC/LikelihoodFlow.lean)
+supplies the two score identities and measurability in the finite
+difference comparison above for such a field. It requires the
+stated expectation change bound for the backward shift, and the
+<code>Moves.increment</code> hypotheses off a measurable event of
+probability at most $\eta$, with $\tau(U\max(B,N)+V)\le L$.
+Here $B$ denotes the winner count bound. The construction still
+requires verifying field regularity, in particular near coinciding
+observations where ranks enter the short rule. Build with
+<code>lake build HistogramAIC.LikelihoodFlow</code>.
+No human has read this proof.
+
 **Lean, conditional.** [<code>Moves.smooth</code>](../lean/HistogramAIC/LikelihoodSecant.lean)
 applies this comparison to the actual clipped score definitions.
 For each mesh price require the preceding hypotheses for each motion
@@ -3366,7 +3411,7 @@ The resulting absolute second difference bound gives
 <code>SmoothAt</code> by using the two constant secant slopes on the
 two half intervals, centred at their midpoint. In particular the
 exceptional-set cost is charged at the full clipping scale. Verifying
-the inverse, increment and law-change bounds for the concrete fields
+the field regularity, increment and law-change bounds for the concrete fields
 and their numerical budget remains open.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodSecant</code>.

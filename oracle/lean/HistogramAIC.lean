@@ -44,6 +44,7 @@ public import HistogramAIC.LikelihoodWidthFlow
 public import HistogramAIC.LikelihoodCellSpeed
 public import HistogramAIC.LikelihoodCellWinner
 public import HistogramAIC.LikelihoodCellPersist
+public import HistogramAIC.LikelihoodFlow
 public import HistogramAIC.LikelihoodSearch
 public import HistogramAIC.LikelihoodOccupied
 public import HistogramAIC.LikelihoodPilot
