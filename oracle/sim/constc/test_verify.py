@@ -49,7 +49,7 @@ class Handoffs(unittest.TestCase):
 
     def test_reject_unproved_consequences(self):
         for change, message in ((dict(cost="0.15374795"), "beta"),
-                                (dict(correction="0.03261"), "establish c")):
+                                (dict(correction="0.03265"), "establish c")):
             grid = bound.GRID._replace(**change)
             with self.subTest(change=change), redirect_stdout(StringIO()):
                 with self.assertRaisesRegex(AssertionError, message):
@@ -59,7 +59,7 @@ class Handoffs(unittest.TestCase):
         with redirect_stdout(StringIO()):
             bound.consequences(bound.CHORD_K, bound.LOWER, bound.UPPER, bound.AVERAGED)
             for change, message in ((dict(error="0.007316"), "beta"),
-                                    (dict(correction="0.03420"), "establish c")):
+                                    (dict(correction="0.03425"), "establish c")):
                 grid = bound.AVERAGED._replace(**change)
                 with self.subTest(change=change), self.assertRaisesRegex(AssertionError, message):
                     bound.consequences(bound.CHORD_K, bound.LOWER, bound.UPPER, grid)

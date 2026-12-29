@@ -95,7 +95,7 @@ motion with slope 1, least width $\delta$ and price $\lambda$, so $K_*=\min R$.
 | What is known | Status |
 |:--|:--|
 | $K_*\ge0.83$ at 99 percent confidence. The minimum in simulations is above 1 | Simulation, [test](../notes/global-risk.md), [minimum](../sim/fixed_width/README.md) |
-| $K_*>0.587$, which is over 2.45 times the constant of an oracle that places cuts by true loss | Computer-assisted, [bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region) |
+| $K_*>0.587$, which is over 2.46 times the constant of an oracle that places cuts by true loss | Computer-assisted, [bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region) |
 | $R>0.8255>r_*$ at every price for $\delta\le1.02$, at every width for $\lambda\ge1.48$, and in parts of the interior. At price two $R>0.884$ | Computer-assisted, [exclusions](../notes/homogeneous-gap.md#price-and-width-exclusions) |
 | Equal bins win when the price is at least two and $I/J^{1/3}\ge0.935$. For $\frac12+x$ they win at every price from $1.6$ on | Computer-assisted, [proof](../notes/universal-heterogeneity.md#equal-bins-at-price-two) |
 | At price zero $R>0.828$ for $\delta\le1.17$. At prices up to $0.016$, $R>r_*$ for $\delta\le1.16$ | Computer-assisted, [isotonic comparison](../notes/homogeneous-gap.md#isotonic-comparison-at-low-prices) |

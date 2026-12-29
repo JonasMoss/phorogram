@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 
 from flint import arb, ctx
 
-from bound import CUBIC, NOISE, UPPER
+from bound import CHAIN_CUBIC, NOISE, UPPER
 from excursion import moment_bounds
 
 if not __debug__:
@@ -152,7 +152,7 @@ def combine(sums, cubic, noise):
     return UPPER
 
 
-def certify(cubic=CUBIC, noise=NOISE):
+def certify(cubic=CHAIN_CUBIC, noise=NOISE):
     with ctx.workprec(120):
         return combine(run(inputs(GRIDS)), cubic, noise)
 

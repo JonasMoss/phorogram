@@ -5,15 +5,15 @@
 Start at [oracle loss](../../entries/oracle-loss.md). Uppercase $C$ is the
 limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/constant-c.md).
 
-* **Computer-assisted.** [Sections 3b–3m](../../notes/brownian-constant.md#3b-the-cost-between-successive-contacts)
-  give $0.172709<C<0.23886$. The [lower bound](../../notes/brownian-constant.md#3k-comparing-two-times)
+* **Computer-assisted.** [Sections 3b–3n](../../notes/brownian-constant.md#3b-the-cost-between-successive-contacts)
+  give $0.172709<C<0.23861$. The [lower bound](../../notes/brownian-constant.md#3k-comparing-two-times)
   compares heights at two times, even across knots. It uses the [bin test](../../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin)
   and a [second derivative estimate](../../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts)
   for the chord height. The upper construction uses contacts with an
   exponential smoother and four levels of parabolic splits.
 * **Computer-assisted.** The [averaged test](../../notes/constant-c.md#averaging-the-bounded-test)
   and [Proposition 12](../../notes/constant-c.md#an-explicit-gap-below-the-upper-bound)
-  give $0.034193<c<1.16476$. The lower bound uses the second derivative
+  give $0.034240<c<1.16476$. The lower bound uses the second derivative
   estimate from section 3i. The upper bound uses ground state uniqueness
   and compares the ground state to a curve minimizing derivative energy
   plus twice the absolute tracking error.
@@ -37,7 +37,9 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
   Adding the individual gains would count the same error repeatedly.
 * **Upper bound to check.** Review the [recursive calculation](../../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts),
   especially the [linear tilt](../../notes/brownian-constant.md#retaining-the-linear-tilt)
-  and the ordered curvature cells in the noise estimate. The [supporting-slope calculation](../../notes/brownian-constant.md#3l-integrating-the-supporting-slopes)
+  and the ordered curvature cells in the noise estimate. Check the
+  [long-gap comparison](../../notes/brownian-constant.md#3n-an-upper-estimate-for-the-long-gaps)
+  in (30). The [supporting-slope calculation](../../notes/brownian-constant.md#3l-integrating-the-supporting-slopes)
   gives a separate statistical endpoint of $0.238037$. Both await review.
 
 ## Verify the bounds
@@ -66,8 +68,11 @@ stops with a nonzero exit status at the first failure. Check for
   [first split](split.py). [The second split](children.js) returns integer
   credits. Python checks the common scale $h=13/8$, the rounding of the
   constants involving $\pi$ and the combined cost using exact fractions.
-* [The chain calculation](chain.py) uses the same excursion cost bounds at
-  $h=7/4$. It computes moment tables with Arb and [integrates](chain.cpp)
+* [The chain calculation](chain.py) uses the same noise estimate and a
+  [sharper cubic estimate](longgap.py) at $h=7/4$. The [kernel test](test_longgap.py)
+  compares the factorization in (30) with direct numerical integration.
+  Run it with `uv run oracle/sim/constc/test_longgap.py`.
+  The chain calculation computes moment tables with Arb and [integrates](chain.cpp)
   four levels of splits. Set `CXX` to choose the compiler or `OMP_NUM_THREADS`
   to change the default of four workers. Run this stage by itself with
   `uv run oracle/sim/constc/chain.py`. The [cross-check](test_chain.py)

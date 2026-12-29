@@ -196,11 +196,16 @@ class TestChain(TestCase):
             self.assertLess(raw/2**38, reference)
             self.assertGreater(raw/2**38, reference*(1-1e-5))
 
+    def test_weaker_cubic_is_insufficient(self):
+        from bound import CUBIC
+        with redirect_stdout(StringIO()), self.assertRaisesRegex(AssertionError, "rounded savings"):
+            chain.combine([2**42]*4, CUBIC, chain.NOISE)
+
     def test_incomplete_or_short_receipt(self):
         with self.assertRaises(ValueError):
-            chain.combine([1,2,3], chain.CUBIC, chain.NOISE)
+            chain.combine([1,2,3], chain.CHAIN_CUBIC, chain.NOISE)
         with redirect_stdout(StringIO()), self.assertRaisesRegex(AssertionError, "depth 4"):
-            chain.combine([2**42]*3+[1], chain.CUBIC, chain.NOISE)
+            chain.combine([2**42]*3+[1], chain.CHAIN_CUBIC, chain.NOISE)
 
 
 if __name__ == '__main__':

@@ -1,4 +1,4 @@
-"""Arb certificate for the unrefined upper bound in brownian-constant.md §3b.
+"""Arb certificate for the unrefined upper bound in brownian-constant.md §§3b and 3n.
 
 Requires python-flint (tested with 0.9.0). Each subinterval is enclosed
 by an Arb ball including its endpoints or bounded using monotonicity.
@@ -6,7 +6,8 @@ by an Arb ball including its endpoints or bounded using monotonicity.
 
 from flint import arb, ctx
 
-from bound import CUBIC, NOISE
+from bound import CHAIN_CUBIC, CUBIC, NOISE
+import longgap
 
 if not __debug__:
     raise RuntimeError("Run without -O to enable all certificate checks.")
@@ -179,8 +180,10 @@ def certify(n, groups=512, m=96):
     assert -arb.airy_ai_zero(1) > arb("2.338")
     assert -arb.airy_ai_zero(2) > arb("3.9")
     assert n % groups == n % 32 == 0
-    # Both subtractions use t=4s^2, so the bias cutoff is a cell boundary.
+    # Both cubic cutoffs are cell boundaries in the t=4s^2 coordinate.
     cut = 4 * (arb(29) / 32) ** 2
+    chain_cut = 4 * (arb(27) / 32) ** 2
+    chain_gain = arb(0)
     bias_gain = noise_gain = simple_gain = tail = arb(0)
     for j, coeff in enumerate(moments(groups, m)):
         d = variance_bound(
@@ -190,6 +193,8 @@ def certify(n, groups=512, m=96):
             cell = arb(2 * i + 1, 1) / (2 * n)
             t = 4 * cell**2
             f = lower(t, 4 * (arb(i + 1) / n) ** 2, coeff)
+            if i < 27 * n // 32:
+                chain_gain += (chain_cut**2 - t*t) * f
             if i < 29 * n // 32:
                 bias_gain += (cut * cut - t * t) * f
             gain = one / 4 - 1 / (4 + t) - t**3 * d / (1 + t / 4) ** 2
@@ -206,10 +211,18 @@ def certify(n, groups=512, m=96):
         + (14 - cut) * tail / (12 * pi * k)
         + 63 * (-arb(20)).exp() / 4
     )
+    chain_b = (
+        chain_cut**2 / 12
+        - chain_gain / (3 * pi * n)
+        + longgap.integral(chain_cut, upper)
+        + 63 * (-arb(20)).exp() / 4
+    )
     q0 = one / 4 - 4 * simple_gain / (pi * n)
     q = one / 4 - 4 * noise_gain / (pi * n)
     c = 3 * (b * q * q / 4).root(3)
     print("Cubic cost <=", b.upper())
+    print("Cubic cost using (30) <=", chain_b.upper())
+    assert 0 < chain_b < arb(CHAIN_CUBIC), "cubic cost exceeds the chain input"
     print("Noise before reflection <=", q0.upper())
     assert q0 < arb("0.219699")
     print("Noise <=", q.upper())
@@ -217,13 +230,14 @@ def certify(n, groups=512, m=96):
     assert 0 < b < arb(CUBIC), "cubic cost exceeds the split input"
     assert 0 < q < arb(NOISE), "noise exceeds the split input"
     assert c < arb("0.272338")
-    return b.upper(), q.upper()
+    return b.upper(), q.upper(), chain_b.upper()
 
 
 def split_inputs():
-    cubic, noise = certify(2**20, 512, 256)
+    cubic, noise, chain_cubic = certify(2**20, 512, 256)
     assert cubic < arb(CUBIC) and noise < arb(NOISE)
-    return CUBIC, NOISE
+    assert chain_cubic < arb(CHAIN_CUBIC)
+    return CUBIC, NOISE, CHAIN_CUBIC
 
 
 if __name__ == "__main__":

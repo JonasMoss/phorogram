@@ -12,7 +12,7 @@ Write A(T) for the expectation of the infimum for standard Brownian motion
 and D(T) for the free version omitting the first and last Q charges (once
 if there is only one piece). The constant C in the histogram theorem satisfies
 
-    0.172709 < C < 0.23886 .
+    0.172709 < C < 0.23861 .
 
 Both endpoints are **Computer-assisted**. Section 3k compares the
 polygon at two times using the squared error left over from the
@@ -23,12 +23,13 @@ tests of sections 3f and 3g and the shift argument of section 3h.
 Section 3b evaluates the chords
 between contacts with an exponential smoother. [Section 3m](#3m-following-one-chain-of-hull-contacts)
 integrates the savings from four levels of recursive parabolic splits.
+[Section 3n](#3n-an-upper-estimate-for-the-long-gaps) sharpens the cubic cost for long gaps.
 Sections 3d and 3e give the quartic rule and the minimum law used in
 the recursion. Section 3a gives analytic bounds (**Paper**).
 AI agents [reviewed sections 3a through 3h](../reviews/histogram-constants.md)
 and accepted them. Sections 3i through 3k have a
 [self-audit](../reviews/histogram-constants.md#self-audit-of-the-lower-bounds)
-and await independent review. Sections 3l and 3m also await review.
+and await independent review. Sections 3l through 3n also await review.
 No human has read this.
 
 **Paper.** Sections 1, 2 and 4 give the scaling and boundary arguments,
@@ -2161,12 +2162,13 @@ integral by following the contacts as the curvature changes.
 
 ## 3m. Following one chain of hull contacts
 
-**Computer-assisted.** $C<0.23886$. With $h=7/4$ the four depth
+**Computer-assisted.** $C<0.23861$. With $h=7/4$ the four depth
 contributions in the [calculation below](#mesh-and-rounding) sum to
-more than $0.077161$. Section 3b therefore gives
+more than $0.077161$. Use the noise estimate of section 3b and
+the [cubic bound of section 3n](#3n-an-upper-estimate-for-the-long-gaps) to get
 $$
- C<(7/4)^2(0.062293)+(4/7)(0.219174)-0.077161
-   =26751603/112000000<0.23886 .
+ C<(7/4)^2(0.062213)+(4/7)(0.219174)-0.077161
+   =26724163/112000000<0.23861 .
 $$
 The comparison in section 3d and the gap law of section 3b are needed.
 No random inputs enter this bound. No independent referee has checked
@@ -2614,6 +2616,149 @@ Use $g=2^{-22}$.
   Multiply by $1-g$ before truncation to units of $2^{-38}$.
   Finally apply reflection and the factors $1/(4\pi h(2\sqrt{2\pi})^j)$
   in Arb.
+
+## 3n. An upper estimate for the long gaps
+
+**Computer-assisted.** The cubic cost in section 3b satisfies
+$b<0.062213$. The [calculation](../sim/constc/longgap.py) uses the
+harmonic excursion from (4) for an upper estimate as well. No
+independent referee has checked this argument. No human has read this.
+
+### Comparing the two quadratic weights
+
+Work on the unit interval. Write $b_1(s)=1/2-s$ and use (1) with
+$$
+ T=t^3,\qquad r=\frac{t}{1+t/4},\qquad
+ M=1\otimes1+tG+r b_1\otimes b_1 .
+$$
+Thus $M$ is positive semidefinite. Fix $t>0$, take $\eta>0$,
+$y=\sqrt2t$, $x^2=y^2+T\eta$ and $A=\eta I-M$. Put
+$P(e)=T\langle e,Ae\rangle/2$. With the notation of (4),
+$$
+ \begin{split}
+ \log(f(t)\sqrt{1+t/4})-t
+   &=\tfrac32\log(x/\sinh x)+\log\mathbb E_x e^{P(e)},\\
+ \log\mathbb E_x e^{P(e)}
+   &\le \tfrac T2\mathbb E_x\langle e,(A+T A K_y A)e\rangle .
+ \end{split}\tag{30}
+$$
+
+To prove the inequality, start with the scalar harmonic bridge of
+frequency $x$ between endpoints $\varepsilon>0$. On a finite grid
+condition on positivity, with resulting density $\rho$ and precision
+matrix $B$ of the unrestricted Gaussian. Interpolate values $u$ by the
+function $f_u$ solving $-f_u''+x^2 f_u=0$ on each open mesh interval.
+For $d=f_v-f_u$,
+$$
+ \|v-u\|_B^2=\int (d'^2+x^2d^2).
+$$
+Indeed on an interval of length $a$ with endpoint differences $p,q$,
+both the Gaussian transition precision (up to telescoping boundary
+terms) and the integral by parts give
+$x((p^2+q^2)\cosh(xa)-2pq)/\sinh(xa)$.
+
+Put $p(u)=P(f_u)$ and for small $\lambda>0$ set
+$$
+ Q_\lambda(u)=\sup_v\left[p(v)-(1-\lambda)\|v-u\|_B^2/2\right].
+$$
+At $\lambda=0$ the expression inside the supremum equals
+$$
+ p(u)+T\langle d,A f_u\rangle
+ -\tfrac12\int(d'^2+y^2d^2)-\tfrac T2\langle d,Md\rangle .
+$$
+The negative quadratic term remains definite for
+$\lambda<y^2/x^2$. Thus the suprema are finite quadratic polynomials
+continuous in $\lambda$ at zero. Completing the square over all
+zero-boundary differences gives
+$Q_0(u)\le p(u)+T^2\langle A f_u,K_y A f_u\rangle/2$.
+
+By convexity of the support and the exact Gaussian exponent,
+$$
+ \rho((1-\lambda)u+\lambda v)\ge
+ [\rho(u)e^{-\lambda Q_\lambda(u)/(1-\lambda)}]^{1-\lambda}
+ [\rho(v)e^{p(v)}]^\lambda .
+$$
+Apply Prékopa–Leindler and then Jensen to the first integral on the
+right. This gives $\log\mathbb E_\rho e^p\le\mathbb E_\rho Q_\lambda$.
+One may truncate both right-hand factors first and increase the
+truncations to infinity. Send $\lambda$ to zero using Gaussian moments.
+
+Now increase nested grids to a dense set. At fixed $\varepsilon$ the
+positivity event has positive limiting probability. Interpolants
+converge uniformly for continuous paths and are bounded by the supremum
+of the path in absolute value. Use Fatou on the exponential and
+dominated convergence for the quadratic upper estimate. Finally send
+$\varepsilon$ to zero. As in section 3b the positive bridges converge
+to excursion with bounded moments of the supremum of every fixed
+order, and the bounded harmonic weight preserves these limits.
+Lower semicontinuity for the exponential proves (30).
+
+### Computing the expectation
+
+Let $C_x(s,u)=\mathbb E_x e(s)e(u)$ and $L=-M+T A K_y A$. The
+expectation on the right of (30) is
+$3\eta\operatorname{tr}K_x+\iint L(s,u)C_x(s,u)\,ds\,du$.
+Keep the terms of degrees zero through six of the Hermite expansion
+in (4a). The remainder is a positive semidefinite kernel, being the
+second moment of the residual after orthogonal projection. Its trace
+is $(3-8/\pi-\beta-\gamma-\delta)\operatorname{tr}K_x$. At every
+knot we check $\|M\|\le1+t/\pi^2+r/12<2\eta$. Thus $\|A\|\le\eta$
+and $L\le T\eta^2 I/(\pi^2+y^2)$. Multiply the residual trace by
+this last scalar for an upper bound on its contribution.
+
+Here are details for the retained terms. Set $k=y^2$, $d=\eta+t/k$
+and $D=\eta I-tG$. The resolvent identity gives
+$$
+ DK_yD=d^2 K_y+(t^2/k)G^2-(2\eta t/k+t^2/k^2)G.
+$$
+On $s\le u$ write $v=1-u$. Then $G^2(s,u)=sv(1-s^2-v^2)/6$ by
+integrating the two Green kernels. Start $L$ with $-tG+T DK_yD$.
+For each $(f,\rho)=(1,1),(b_1,r)$ add
+$$
+ (T\rho^2\langle f,K_y f\rangle-\rho) f\otimes f
+ -T\rho(q_f\otimes f+f\otimes q_f),\qquad
+ q_f=dK_y f-(t/k)Gf .
+$$
+The mixed rank terms vanish by reflection. Writing $p=s(1-s)$,
+we have $G1=p/2$, $Gb_1=p b_1/6$ and
+$$
+ \begin{array}{ll}
+ kK_y1=1-\cosh(yb_1)/\cosh(y/2),&
+ k\langle1,K_y1\rangle=1-2\tanh(y/2)/y,\\
+ kK_y b_1=b_1-\sinh(yb_1)/(2\sinh(y/2)),&
+ k\langle b_1,K_y b_1\rangle=1/12-\coth(y/2)/(2y)+1/k .
+ \end{array}
+$$
+These follow by solving the two Dirichlet equations. This makes $L$
+a bilinear form in $1,b_1,\sinh(ys),s,s^3,q_1,q_{b_1}$ evaluated
+at $s$ and $v$, with signs reversed at $v$ for the odd functions.
+
+Use the reflected quadratic mesh of (4a) with $m=256$. On distinct
+cells integrate these factors against $\sigma,H_2,H_4,H_6$ and use
+prefix sums. For a cell of width $w$ enclose the mean of a basis
+function by its midpoint value with error $w^2\sup |f''|/24$.
+The mean of each weight lies between its midpoint value and the
+average at the endpoints by convexity or concavity. For the mean of
+the product allow a further error of one quarter the product of
+oscillations by Cauchy–Schwarz. All weights are monotone on each
+cell, and the singular endpoint at one is never needed. On a single
+cell multiply the positive part of the upper bound on $L$ by
+$3\max\sigma^2$ and the cell area. This is valid since the retained
+kernel has nonnegative entries bounded by $3\sigma(s)\sigma(u)$.
+
+### Integrating over durations
+
+Use the subtraction of section 3b with $b_0=4(27/32)^2$, keeping its
+lower estimate below this cutoff. Bound (30) at $b_0$ and $i/16$,
+$46\le i\le80$, with $\eta=0.950+0.096t$. Between knots use the
+secant in $t^4$ for the first line of (30). Indeed $t^2,t^3,t^4$
+and $t^4/(1+t/4)$ are concave in $t^4$ (differentiate twice).
+The log of the integrand after removing $e^t/\sqrt{1+t/4}$ in (1)
+is therefore convex in $t^4$. Hölder preserves this log-convexity
+after integration. Use 512 equal cells in $t$ between each pair of
+knots. On $[5,14]$ use (5) on 8192 equal cells, and above 14 use
+the same tail estimate as in section 3b. The [driver](../sim/constc/excursion.py)
+checks both cubic bounds at 100 bits with Arb.
 
 ## 4. How to approximate the continuum without a guessed error exponent
 
