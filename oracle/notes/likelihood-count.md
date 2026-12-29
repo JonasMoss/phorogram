@@ -4403,8 +4403,37 @@ sum over at most two endpoint cells.
 then gives $|k-y|V/w\le400CBJ$ for every initial legal bin at
 $J\ge1$, using the initial count and mass. This is the leading
 $O(L\log L)$ term at the scheduled cap and scan level. The
-density variation and observed sum in the derivative remain separate.
+next estimate includes density variation and the observed sum.
 Build with <code>lake build HistogramAIC.LikelihoodTaperBound</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.Pulse.uniform</code>](../lean/HistogramAIC/LikelihoodPulseSlope.lean)
+bounds the full short-motion derivative. Fix $W\ge1$ and the three
+exponents $D,E,P$. There is a constant $A>0$ such that for every
+$\varepsilon>0$, eventually on any scheduled cell grid and any
+block satisfying the interval scan, uniformly in the score threshold
+index, capped legal bin and $|t|\le\tau$,
+
+* the absolute derivative is at most $A L\log L$,
+* on long bins it is at most $\varepsilon$,
+* on bins with the activation certificate it differs from the
+  initial <code>binGap</code> by at most $\varepsilon$.
+
+[<code>Short.Pulse.estimate</code>](../lean/HistogramAIC/LikelihoodPulseSlope.lean)
+uses the exact linear-density identity. With $w$ the moved width,
+$V$ the absolute velocity increment and $y$ the initial expected
+count, the absolute derivative is at most
+$$
+ (|k-y|+1)V/w + 2\,\mathrm{span}\,Q+2KQ/n,
+$$
+where $K$ caps the count, $\mathrm{span}$ bounds the initial
+width and $Q/n$ bounds absolute velocity. The unit allowance
+covers the change of expected count. For long bins use
+$V\le2Q/n$ and $w\ge\mathrm{longWidth}(n)/2$.
+[<code>Short.Pulse.limits</code>](../lean/HistogramAIC/LikelihoodPulseSlope.lean)
+shows that the last two terms vanish on all capped bins and that
+the full long-bin bound vanishes at every fixed log-power cap.
+Build with <code>lake build HistogramAIC.LikelihoodPulseSlope</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)

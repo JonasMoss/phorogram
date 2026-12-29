@@ -3319,8 +3319,11 @@ minimax claim over all of $\ell^2$.
   [<code>Short.Pulse.leading</code>](../lean/HistogramAIC/LikelihoodTaperBound.lean)
   controls the discrepancy times the short velocity difference
   quotient on every legal bin (**Lean, conditional** on the interval
-  scan, layout and displacement budget). Next bound the density and
-  observed terms and obtain a vanishing estimate on long bins.
+  scan, layout and displacement budget).
+  [<code>Short.Pulse.uniform</code>](../lean/HistogramAIC/LikelihoodPulseSlope.lean)
+  gives the full short-motion derivative bound under the block scan,
+  including a vanishing bound on long bins (**Lean**). Next combine
+  both derivatives with the gap and exceptional-bin counts.
   Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
