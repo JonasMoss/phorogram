@@ -3262,7 +3262,12 @@ minimax claim over all of $\ell^2$.
   [<code>Short.Flanks.retained</code>](../lean/HistogramAIC/LikelihoodRetained.lean)
   transfers activation to retained triples (**Lean, conditional** on
   the pricing, scan and isolated high tiny bin hypotheses).
-  Next bound the number of short bins failing these conditions.
+  [<code>Short.Bisect.window_cap</code>](../lean/HistogramAIC/LikelihoodFitWidth.lean)
+  bounds the original fitted bin counts by the splitting cap
+  (**Lean, conditional** on validity, the scan and geometry with
+  $Vc\ge4$ and $W\ge20000V$).
+  Next bound the number of short bins failing the isolation and
+  reward tests.
   Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for

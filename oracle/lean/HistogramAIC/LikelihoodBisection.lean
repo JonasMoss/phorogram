@@ -146,9 +146,9 @@ theorem priced_menu {b : ℕ} {F G : Fin b → ℝ} {i : Fin b}
   rw [hs] at hu
   exact hu
 
-theorem short (w : Window X A B J) (hJ : 1 ≤ J) (hp : p ≤ J)
+theorem one_extra (w : Window X A B J) (hJ : 1 ≤ J) (hp : p ≤ J)
     (hl : A ≤ l) (hr : r ≤ B)
-    (path : Chain X K l r m s bins) (opt : Priced X K p l r m s) :
+    (path : Chain X K l r m s bins) (opt : ∀ t, Seg X (cap X K) (gain X) l r (m+1) t → t ≤ s + p) :
     ∀ z ∈ bins, (n:ℝ)*(z.2-z.1)^3 < 1000000*J := by
   have single {a b : ℝ} (ha : A ≤ a) (hb : b ≤ B) (e : Bin X a b) (c : cap X K a b)
       (h : ∀ t, Seg X (cap X K) (gain X) a b 2 t → t ≤ gain X a b + p) :
@@ -164,24 +164,33 @@ theorem short (w : Window X A B J) (hJ : 1 ≤ J) (hp : p ≤ J)
     intro z hz
     obtain rfl := List.mem_singleton.mp hz
     refine single hl hr e c (fun t q => ?_)
-    have := opt _ _ q
-    norm_num at this
-    linarith
+    exact opt _ q
   | @cons a b r k v tail e c cut q ih =>
     intro z hz
     rcases List.mem_cons.mp hz with he|ht
     · subst z
       refine single hl (q.lt.le.trans hr) e c (fun t f => ?_)
-      have := opt _ _ (f.append cut q.seg)
-      push_cast at this
+      have z := f.append cut q.seg
+      rw [Nat.add_comm 2] at z
+      have := opt _ z
       linarith
     apply ih (hl.trans e.lt.le) hr _ z ht
-    intro j t f
-    have := opt _ _ (.cons e c cut f)
-    push_cast at this
+    intro t f
+    have := opt _ (.cons e c cut f)
     linarith
 
 
+
+
+theorem short (w : Window X A B J) (hJ : 1 ≤ J) (hp : p ≤ J)
+    (hl : A ≤ l) (hr : r ≤ B)
+    (path : Chain X K l r m s bins) (opt : Priced X K p l r m s) :
+    ∀ z ∈ bins, (n:ℝ)*(z.2-z.1)^3 < 1000000*J := by
+  apply one_extra w hJ hp hl hr path
+  intro t q
+  have h := opt _ _ q
+  push_cast at h
+  linarith
 
 variable {pre post : List (ℝ × ℝ)}
 

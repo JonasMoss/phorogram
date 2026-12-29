@@ -4031,6 +4031,27 @@ remains open.
 Build with <code>lake build HistogramAIC.LikelihoodRetained</code>.
 No human has read this proof.
 
+**Lean, conditional.** [<code>Short.Bisect.extra_bound</code>](../lean/HistogramAIC/LikelihoodFitWidth.lean)
+bounds the improvement from adding one bin to a valid global fit
+with $j$ cuts. If $2/H\le j$ and every bin of width at most $2H$
+has absolute centred reward at most $C$, the extra bin earns at most
+$3C$. Indeed, merge a cheap adjacent pair on the competing path
+and compare at the original count.
+[<code>Short.Bisect.fit_width</code>](../lean/HistogramAIC/LikelihoodFitWidth.lean)
+then gives $n(r-l)^3<10^6J$ for every fitted bin under the global
+interval scan at level $J\ge\max(1,3C)$, since bisection would
+otherwise beat this bound.
+
+[<code>Short.Bisect.window_cap</code>](../lean/HistogramAIC/LikelihoodFitWidth.lean)
+uses $H=V/\mathrm{scale}(n)$ with $V\ge1$, $Vc\ge4$ and
+$W\ge20000V$. For $j+1\ge c\,\mathrm{scale}(n)\ge2$ this ensures
+$2/H\le j$. Under <code>Sizes</code>, the geometry at $V$,
+<code>Pair.Ready</code> at $W$ and validity, every fitted bin
+has count at most $\lceil4nW/\mathrm{scale}(n)\rceil$.
+This is the <code>Good.small</code> hypothesis for splitting.
+Build with <code>lake build HistogramAIC.LikelihoodFitWidth</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along
