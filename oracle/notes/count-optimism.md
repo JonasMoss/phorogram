@@ -3345,8 +3345,11 @@ minimax claim over all of $\ell^2$.
   <code>Tuning.Changes</code>).
   [<code>Short.ScorePair.iid_jumps</code>](../lean/HistogramAIC/LikelihoodScoreTests.lean)
   bounds the signed increments simultaneously on the iid sample (**Lean**).
-  Next prove <code>RecordTransfer</code> for a single block, then the
-  change of law for each motion.
+  [<code>Short.ScorePair.record_transfer</code>](../lean/HistogramAIC/LikelihoodRecordTransfer.lean)
+  transfers the bound to a single Poisson block (**Lean**).
+  <code>Tuning.of_changes</code> now gives consistency in mean
+  (**Lean, conditional** on <code>Tuning.Changes</code>). Next prove
+  the change of law for each backward motion.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

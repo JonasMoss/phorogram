@@ -4641,6 +4641,32 @@ gives consistency in mean assuming this comparison and
 Build with <code>lake build HistogramAIC.LikelihoodScoreTests</code>.
 No human has read this proof.
 
+**Lean.** [<code>Short.ScorePair.record_transfer</code>](../lean/HistogramAIC/LikelihoodRecordTransfer.lean)
+proves <code>RecordTransfer</code>. Let $b$ be one block's width and
+$\lambda$ its expected count. Under the Poisson law the count has
+variance $\lambda$, so the probability of a deviation greater than
+$\sqrt n$ is at most $\lambda/n\le 2b$. For each remaining count $k$,
+the outside count is independent of the whole block record and has
+mean $r=n-\lambda$. For large $n$, $b\le1/4$, $k<n$ and
+$(n-k-r)^2\le n\le 2r$. By
+[<code>Short.ScorePair.Transfer.near_atom</code>](../lean/HistogramAIC/LikelihoodRecordTransfer.lean)
+the outside probability of $n-k$ is at least $e^{-2}$ times the
+central Poisson atom at $n-k$, hence at least a constant times
+$n^{-1/2}$. Intersecting with total count $n$ therefore bounds
+each such slice by $O(\sqrt n)$ times the iid event probability.
+Summing at most $n$ slices gives $2b+O(n^{-5/2})\le n^{-1/8}$
+when the iid probability is at most $4/n^4$.
+[<code>Short.ScorePair.Tuning.poisson_increments</code>](../lean/HistogramAIC/LikelihoodRecordTransfer.lean)
+applies this to the signed score increments. The estimate is per
+block, motion and price, as required for the expectation comparison.
+
+**Lean, conditional.** [<code>Short.ScorePair.Tuning.of_changes</code>](../lean/HistogramAIC/LikelihoodRecordTransfer.lean)
+gives uniform consistency in mean for $0<c\le M$ assuming only
+<code>Tuning.Changes</code> for the fixed admissible tuning. The
+change of law for the two backward transports remains open.
+Build with <code>lake build HistogramAIC.LikelihoodRecordTransfer</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along
