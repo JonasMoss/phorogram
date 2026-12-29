@@ -1,6 +1,7 @@
 module
 public import GridCounts.JumpWindowMean
 public import GridCounts.GaussPrice
+public import GridCounts.TieMeasurable
 import Mathlib.Tactic
 
 /-! # Counts of nearly optimal routes at zero price
@@ -77,5 +78,40 @@ theorem lineBinsGap_of_nearGap (hk : 0 < k) (hu : 0 < u) (hh : 0 < h)
   have hv : 0 < linePrice u h := by unfold linePrice; positivity
   linarith only [hc,hxd,hyd,lineZeroMin_le (p := p) hu ha,lineZeroMin_le (p := p) hu hb,
     mul_lt_mul_of_pos_left ht hv]
+
+/-- For a fixed count it suffices to test the cheapest route with that count. -/
+theorem measurableSet_lineNearCount (k : ℕ) (hu : 0 < u) (d : ℝ) (j : ℕ) :
+    MeasurableSet {p | lineNearCount k u d j p} := by
+  by_cases hx : ∃ x, Route (latticeSites 0 u) 0 (u*k) x j
+  · obtain ⟨x,hx⟩ := hx
+    let P := fun (_ : ℕ → ℝ) (m : ℕ) => m = j
+    let F := fun p => fee (linePath p) id 0
+    have hs := sampleSites_finite 0 0 (u*k) hu
+    have hm := measurable_routeMinimum (F := F) hs
+      (fun _ _ _ _ _ => by unfold F fee energy linePath; fun_prop)
+    have hiff (p) : lineNearCount k u d j p ↔
+        sInf (routeCosts (latticeSites 0 u) 0 (u*k) P (F p)) ≤ lineZeroMin k u p + d := by
+      have hmin := hx.minimum (P := P) rfl hs (F p)
+      constructor
+      · rintro ⟨y,hy,hc⟩
+        exact (hmin.2 (mem_routeCosts.mpr ⟨y,j,hy,rfl,rfl⟩)).trans hc
+      · intro hc
+        obtain ⟨y,m,hy,hm,he⟩ := mem_routeCosts.mp hmin.1
+        change m = j at hm
+        subst m
+        exact ⟨y,hy,he.trans_le hc⟩
+    simp_rw [hiff]
+    exact measurableSet_le (hm P) ((hm (fun _ _ => True)).add measurable_const)
+  have he : {p | lineNearCount k u d j p} = ∅ :=
+    eq_empty_iff_forall_notMem.mpr fun _ ⟨x,hx',_⟩ => hx ⟨x,hx'⟩
+  rw [he]
+  exact MeasurableSet.empty
+
+theorem measurableSet_nearGap (k : ℕ) (hu : 0 < u) (d t : ℝ) :
+    MeasurableSet (nearGap k u d t) := by
+  simp only [nearGap,ofPred_exists]
+  exact MeasurableSet.iUnion fun j => MeasurableSet.iUnion fun m =>
+    (MeasurableSet.const _).inter
+      ((measurableSet_lineNearCount k hu d j).inter (measurableSet_lineNearCount k hu d m))
 
 end OracleCount.GridCone
