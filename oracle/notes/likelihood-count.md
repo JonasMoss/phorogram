@@ -2220,6 +2220,30 @@ risk estimate. The spacing scans and moving-cut lower bound remain
 paper inputs. Neither asymptotic claim for the modified RMG penalty
 has an end-to-end Lean proof.
 
+#### A lower bound for hindsight
+
+**Lean.** The [comparison with squared loss](../lean/HistogramAIC/LikelihoodFloor.lean)
+holds simultaneously over all entries on any sample of distinct
+interior observations. Write $g$ for the occupied fit and
+$D=n\,{\rm KL}(f\Vert g)$. With the same cuts let $g_-$ allocate
+observations at cuts to the right, as in the squared-loss library.
+Then <code>Search.entry_bound</code> in the likelihood pilot namespace
+gives an admissible squared-loss partition with
+$$
+ n\int_0^1(g_- - f)^2\le 4+24D+8D^2 .
+$$
+The proof includes unavailable counts, which use the one-bin fit.
+
+Write $v=g/f$ and $d=f(v-1-\log v)$. The integral of $d$ is $D/n$.
+The pointwise bounds $g\le2d+4$ and $(g-f)^2\le2(g+f)d$ follow
+from $v-1-\log v\ge(\sqrt v-1)^2$. Integrating the first bound on
+a bin of width at least $1/n$ gives $g\le2D+4$
+(<code>Occupied.height_bound</code>). For an interior bin the two
+endpoint conventions exchange one observation for another. Only
+the first and last bins can change height. Each contributes at
+most one to $n\int(g_--g)^2$ by the width floor. Applying
+$(a+b)^2\le2a^2+2b^2$ gives the displayed bound.
+
 #### A ratio guarantee with reference samples
 
 **Paper.** If the benchmark law is available for simulation, average
