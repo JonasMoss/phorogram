@@ -3070,6 +3070,30 @@ estimate against the optimism gap still requires the specific fields.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodVariation</code>.
 
+**Lean, conditional.** Given two block-local maps whose action on the
+decoded sample is measurable, [<code>Moves.family</code>](../lean/HistogramAIC/LikelihoodMotionScores.lean)
+uses the clipped baseline and the sum of the two separately clipped
+maxima at each signed time. With clipping level $B$, the three scores
+have common bound $2B$ per block before centring. This construction
+uses the concentration theorem above and the same deterministic
+baseline price for both motions.
+
+[<code>Moves.test</code>](../lean/HistogramAIC/LikelihoodMotionScores.lean)
+proves the fixed-path <code>Motion</code> test under the following
+conditions on the split paths. Both maps start at the identity,
+are strictly increasing, fix block ends and preserve the width
+floor on the chosen paths. The coordinate derivatives must exist
+throughout the time interval. Each transported path's priced block
+score must be at most $B$, and the summed derivative over both
+motions must be within $e$ of the optimism gap throughout. For the
+endpoint comparison, clipping below can only help and clipping above
+leaves the maximum at least the transported path's value. This
+one-sided argument does not control the second difference of the
+expectations. That bound and verification for the two concrete
+fields remain open.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodMotionScores</code>.
+
 **Lean, conditional.** In [the mesh file](../lean/HistogramAIC/LikelihoodMesh.lean)
 <code>Mean.random_of_independent</code> gives the
 [one-sample limit](#consistency-of-the-random-correction)
@@ -3868,7 +3892,7 @@ No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodGapBudget</code>.
 
 Applying the [independent record bound](#concentration-on-the-price-mesh-in-lean)
-still requires local representations and bounds for the two moved scores.
+still requires the estimates for the two concrete motions.
 
 #### Training comparison in Lean
 

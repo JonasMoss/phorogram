@@ -34,6 +34,7 @@ public import HistogramAIC.LikelihoodPoissonGrid
 public import HistogramAIC.LikelihoodDecode
 public import HistogramAIC.LikelihoodLocalScore
 public import HistogramAIC.LikelihoodVariation
+public import HistogramAIC.LikelihoodMotionScores
 public import HistogramAIC.LikelihoodSearch
 public import HistogramAIC.LikelihoodOccupied
 public import HistogramAIC.LikelihoodPilot
