@@ -28,7 +28,7 @@ def slideEligible (D h L : ℝ) (v : ℕ → (ℝ → ℝ) → ℤ)
     (w : Path × Path) (x : ℕ → ℝ) (i : ℕ) : Prop :=
   let b := slideIndex h (x (i+1))*h
   let a := v (slideIndex h (x (i+1))) (outsideTrace b (b+L) w)
-  3*h ≤ x (i+1)-x i ∧ x (i+1)-x i ≤ D/4 ∧ D ≤ x (i+2)-x (i+1) ∧
+  3*h ≤ x (i+1)-x i ∧ x (i+1)-x i + 3*D/4 ≤ x (i+2)-x (i+1) ∧ D ≤ x (i+2)-x (i+1) ∧
     |slideDir D a| * √L ≤ 1 ∧ edgeSlope (linePath w) (x (i+1)) (x (i+2)) ∈ slideBand D a
 
 def slideClear (h L p : ℝ) (y : ℕ → ℝ) (m : ℕ) : Prop :=
@@ -70,7 +70,7 @@ theorem slideEligible.position (he : slideEligible D h L v w x i)
   have hr' : a*h+L ≤ r := by linarith only [hm,he.2.2.1,hr,hD,hh]
   refine ⟨ha,hm,by linarith only [hn],mem_filter.mpr ⟨mem_range.mpr ?_,hr'⟩⟩
   exact Nat.lt_succ_of_le (Nat.le_floor ((le_div_iff₀ hh).mpr
-    (by linarith only [hm,he.2.2.1,hr,hh,he.2.1,he.1])))
+    (by linarith only [hm,(hx.site (show i+1 ≤ j by omega)).2.2,hh])))
 
 theorem slideIndex_occupied (hi : i+2 ≤ j)
     (ha : slideIndex h (x (i+1)) + 2 = ⌊x (i+1)/h⌋₊) (hL : L = N*h) :

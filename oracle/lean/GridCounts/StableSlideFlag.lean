@@ -46,7 +46,7 @@ def slideConflict (T : Set ℝ) (r D γ b e : ℝ) (I : Finset ℝ)
     (v : (ℝ → ℝ) → ℤ) (w : Path × Path) : Prop :=
   ∃ x y j m i, turnNear T 0 r γ (linePath w) x j ∧ turnNear T 0 r γ (linePath w) y m ∧
     Route (T \ Set.Ioo b e) 0 r y m ∧ i+2 ≤ j ∧ x (i+1) ∈ I ∧
-    (∀ n ≤ j, n ≠ i+1 → x n ∉ Set.Ioo b e) ∧ x (i+1)-x i ≤ D/4 ∧
+    (∀ n ≤ j, n ≠ i+1 → x n ∉ Set.Ioo b e) ∧ x (i+1)-x i + 3*D/4 ≤ x (i+2)-x (i+1) ∧
     D ≤ x (i+2)-x (i+1) ∧
     edgeSlope (linePath w) (x (i+1)) (x (i+2)) ∈ slideBand D (v (outsideTrace b e w))
 

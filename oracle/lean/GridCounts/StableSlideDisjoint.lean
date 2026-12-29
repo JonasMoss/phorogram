@@ -52,7 +52,7 @@ theorem slideCopy_hit (hf : (T ∩ Icc 0 r).Finite) (hbc : b < c+H)
       (by linarith only [hq',hH] : q ≤ z+H)]
     simp only [slideReadHeight,slideView,hq,hq']
     ring
-  have hm := (slideValue_move (Y := linePath w q-linePath w 0) h.before h.short h.long hD
+  have hm := (slideValue_move_gap (Y := linePath w q-linePath w 0) h.before h.gap h.long hD
     h.slope h₀ (hq.trans_le hd) (slideBand.cone hs h₀ hy)).trans h.cost
   have hl := hF j h.left k h.right (h.before.trans h₀)
     (show q < k by linarith only [h.long,hq,hd,hD])

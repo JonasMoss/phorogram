@@ -74,7 +74,7 @@ theorem turnNear.slide_floor (hf : (T ∩ Icc l r).Finite) (hsub : S ⊆ T)
 theorem turnNear.freeSlide (hD : 0 < D) (hf : (T ∩ Icc l r).Finite) (hsub : S ⊆ T)
     (hx : turnNear T l r γ W x j) (hy : turnNear T l r γ W y m) (hys : Route S l r y m)
     (hi : i+2 ≤ j) (hxS : ∀ n ≤ j, n ≠ i+1 → x n ∈ S)
-    (ha : x (i+1)-x i ≤ D/4) (hb : D ≤ x (i+2)-x (i+1)) :
+    (ha : x (i+1)-x i + 3*D/4 ≤ x (i+2)-x (i+1)) (hb : D ≤ x (i+2)-x (i+1)) :
     FreeSlide S l r D γ W (x (i+1)) (W (x (i+1))) (x i) (x (i+2))
       (edgeSlope W (x (i+1)) (x (i+2))) := by
   have h₀ := hx.1.inc i (by omega)
@@ -108,8 +108,8 @@ theorem turnNear.slideSite (hD : 0 < D) (hf : (T ∩ Icc l r).Finite) (hsub : S 
     (ht : |edgeTurn W (x i) (x (i+1)) (x (i+2))| ≤ D) :
     SlideSite S l r D γ W (x (i+1)) (W (x (i+1))) (x i) (x (i+2))
       (edgeSlope W (x (i+1)) (x (i+2))) := by
-  have hf' := hx.freeSlide hD hf hsub hy hys hi hxS ha hb
-  refine hf'.slideSite hb' ?_
+  have hf' := hx.freeSlide hD hf hsub hy hys hi hxS (by linarith only [ha,hb]) hb
+  refine hf'.slideSite ha hb' ?_
   have h₀ := hf'.before
   unfold edgeTurn at ht
   rw [abs_sub_comm] at ht

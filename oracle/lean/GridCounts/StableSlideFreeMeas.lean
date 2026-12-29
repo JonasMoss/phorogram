@@ -25,7 +25,7 @@ theorem measurableSet_freeSlideEvent {S : Set ℝ} {l r : ℝ} (hf : (S ∩ Icc 
   let f (b : ℝ) (w : (ℝ → ℝ) × ℝ) := (w.1 b-w.2)/(b-p)
   have he : freeSlideEvent S l r D γ p V =
       ⋃ a ∈ S ∩ Icc l r, ⋃ b ∈ S ∩ Icc l r, {w : (ℝ → ℝ) × ℝ |
-        (a < p ∧ p-a ≤ D/4 ∧ D ≤ b-p) ∧ slideValue S l r w.1 a b p w.2 ≤ γ ∧
+        (a < p ∧ p-a + 3*D/4 ≤ b-p ∧ D ≤ b-p) ∧ slideValue S l r w.1 a b p w.2 ≤ γ ∧
         slideFloor S l r γ w.1 p w.2 ∧ f b w ∈ V} := by
     ext w
     simp only [freeSlideEvent,mem_ofPred_eq,mem_iUnion]
@@ -33,7 +33,7 @@ theorem measurableSet_freeSlideEvent {S : Set ℝ} {l r : ℝ} (hf : (S ∩ Icc 
     · rintro ⟨a,b,s,h,hs⟩
       have hs' : f b w = s := (div_eq_iff (hD.trans_le h.long).ne').mpr
         (h.slope.trans (mul_comm _ _))
-      exact ⟨a,h.left,b,h.right,⟨h.before,h.short,h.long⟩,h.cost,h.lower,hs' ▸ hs⟩
+      exact ⟨a,h.left,b,h.right,⟨h.before,h.gap,h.long⟩,h.cost,h.lower,hs' ▸ hs⟩
     · rintro ⟨a,ha,b,hb,⟨h₀,h₁,h₂⟩,hc,hl,hs⟩
       exact ⟨a,b,f b w,⟨ha,hb,h₀,h₁,h₂,(mul_div_cancel₀ _ (hD.trans_le h₂).ne').symm,
         hc,hl⟩,hs⟩

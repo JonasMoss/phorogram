@@ -21,7 +21,7 @@ open OracleCount.Penalised.Local
 def isolatedAlt (W : ℝ → ℝ) (D b ρ C H s : ℝ) (M : ℕ)
     (x : ℕ → ℝ) (j : ℕ) (y : ℕ → ℝ) (m : ℕ) :=
   (range m).filter fun i => i+2 ≤ m ∧
-    b ≤ y (i+1)-y i ∧ y (i+1)-y i ≤ D/4 ∧
+    b ≤ y (i+1)-y i ∧ y (i+1)-y i + 3*D/4 ≤ y (i+2)-y (i+1) ∧
     D ≤ y (i+2)-y (i+1) ∧
     (∀ k ≤ j, x k ∉ Set.Ioo (y (i+1)-b) (y (i+1)+ρ)) ∧
     ∃ a f c d, returnPair W H s x j y m a f c d ∧ c ≤ i ∧ i+2 ≤ d ∧
@@ -41,7 +41,7 @@ theorem isolatedAlt.missed (hb : 0 < b) (hr : 0 < ρ)
   rintro ⟨k,hk,he⟩
   exact hgap k hk ⟨by linarith only [hb,he],by linarith only [hr,he]⟩
 
-theorem isolatedAlt.cover (hb : 0 < b) (hr : 0 < ρ) (ht : T ≤ D) :
+theorem isolatedAlt.cover (hb : 0 < b) (hr : 0 < ρ) (hD : 0 ≤ D) (ht : T ≤ D) :
     isolatedAlt W D b ρ C H s M x j y m ⊆
       returnAlt W T b H s M x j y m ∪ gentleAlt W D b ρ C H s M x j y m := by
   intro i hi
@@ -50,7 +50,7 @@ theorem isolatedAlt.cover (hb : 0 < b) (hr : 0 < ρ) (ht : T ≤ D) :
   · exact Or.inr (mem_filter.mpr ⟨hi,he⟩)
   obtain ⟨_,_,hl,hu,hl',_,a,f,c,d,hp,hc,hd,hm,_⟩ := mem_filter.mp hi
   exact Or.inl (mem_filter.mpr ⟨isolatedAlt.missed hb hr hi,
-    ⟨hl,by linarith only [hl,hu,hl',hb],ht.trans he⟩,a,f,c,d,hp,hc,hd,hm⟩)
+    ⟨hl,by linarith only [hl,hu,hD],ht.trans he⟩,a,f,c,d,hp,hc,hd,hm⟩)
 
 theorem isolatedAlt.bracket {S : Set ℝ} {r : ℝ} (hb : 0 < b) (hr : 0 < ρ)
     (hx : Route S 0 r x j) (hy : Route S 0 r y m)

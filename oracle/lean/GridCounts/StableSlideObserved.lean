@@ -62,7 +62,7 @@ theorem slideFloor.trace (hx : slideFloor S 0 r γ (linePath w) p (linePath w p)
 theorem FreeSlide.trace (hx : FreeSlide S 0 r D γ (linePath w) p (linePath w p) a d s)
     (hbc : b < c) (hout : ∀ v ∈ S ∩ Icc 0 r, v ≤ b ∨ c ≤ v) :
     FreeSlide S 0 r D γ (outsideTrace b c w) p (linePath w p - linePath w 0) a d s := by
-  refine ⟨hx.left,hx.right,hx.before,hx.short,hx.long,?_,?_,hx.lower.trace hbc hout⟩
+  refine ⟨hx.left,hx.right,hx.before,hx.gap,hx.long,?_,?_,hx.lower.trace hbc hout⟩
   · rw [trace_center hbc hout w _ hx.right,sub_sub_sub_cancel_right]
     exact hx.slope
   · rw [slideValue_trace hbc hout hx.left hx.right]
@@ -71,7 +71,7 @@ theorem FreeSlide.trace (hx : FreeSlide S 0 r D γ (linePath w) p (linePath w p)
 theorem SlideSite.trace (hx : SlideSite S 0 r D γ (linePath w) p (linePath w p) a d s)
     (hbc : b < c) (hout : ∀ v ∈ S ∩ Icc 0 r, v ≤ b ∨ c ≤ v) :
     SlideSite S 0 r D γ (outsideTrace b c w) p (linePath w p - linePath w 0) a d s := by
-  refine (hx.freeSlide.trace hbc hout).slideSite hx.upper ?_
+  refine (hx.freeSlide.trace hbc hout).slideSite hx.short hx.upper ?_
   rw [trace_center hbc hout w _ hx.left,sub_sub_sub_cancel_right]
   exact hx.turn
 

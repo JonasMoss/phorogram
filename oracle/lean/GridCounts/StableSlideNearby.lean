@@ -22,7 +22,7 @@ namespace OracleCount.GridCone
 def nearbyAlt (W : ℝ → ℝ) (D b ρ H s : ℝ) (M : ℕ)
     (x : ℕ → ℝ) (j : ℕ) (y : ℕ → ℝ) (m : ℕ) :=
   (range m).filter fun i => i+2 ≤ m ∧
-    b ≤ y (i+1)-y i ∧ y (i+1)-y i ≤ D/4 ∧
+    b ≤ y (i+1)-y i ∧ y (i+1)-y i + 3*D/4 ≤ y (i+2)-y (i+1) ∧
     D ≤ y (i+2)-y (i+1) ∧
     (∀ k ≤ j, x k ∉ Set.Ioo (y (i+1)-b) (y (i+1)+ρ)) ∧
     ∃ a f c d, returnPair W H s x j y m a f c d ∧ c ≤ i ∧ i+2 ≤ d ∧ d-c ≤ M
