@@ -2841,7 +2841,9 @@ widths. For the [stationary fit](knot-noise.md#very-low-loss-for-the-stationary-
 those moves and the three-to-two tests give a stronger lower-tail
 bound than in a fixed window. Bounding the mean of the
 [joint minimum](knot-noise.md#testing-every-triple) remains open.
-For the next computation, [test the extensions at level seven](knot-noise.md#what-remains-to-certify).
+The [extension comparison](knot-noise.md#a-movable-dip-with-a-choice-of-replies)
+covers levels 4 through 16. Its [probability bound](knot-noise.md#what-remains-to-certify)
+is still small.
 The [secondary statistical comparison](knot-noise.md#what-the-loss-sample-says-about-equal-bins)
 uses a larger error rate than the fixed test.
 A bound at this pair would still leave the other widths and prices to check.

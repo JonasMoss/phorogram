@@ -4542,7 +4542,7 @@ $V(C)=2d(C-b)$. For the [local tests](#testing-every-triple) and
 the [32 levels](#how-much-do-crossings-contribute),
 $$
  \begin{aligned}
- E U&>0.324147,& E N&>0.2616532,\\
+ E U&>0.324147,& E N&>0.2616657,\\
  \Pr\{V(Q_2)>1/4\}&>0.1398771,&
  \Pr\{V(Q_2)>1/2\}&>0.0633134,\\
  \Pr\{U>r_*\}&>0.0008994.
@@ -5333,23 +5333,26 @@ billionths.
 Replace the **whole** of each of the first three rows by the
 corresponding (LB) probability, its [location addition](#where-the-two-cheapest-endpoints-can-lie)
 and the last column here. Keep
-the original central rows from level four onwards, including the
-41 billionths from the fourth score event. The score-free sum
-for $U$ is at least $0.260776858$. Including the score events
-gives $E N(D_{\rm cut})\ge0.261653228$ by the same choice of
-marked triple. Hence by [the first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
+the original central rows from level four onwards. The score-free
+sum for $U$ is at least $0.260776858$.
+
+For levels 4 through 16 use the [movable dip](#a-movable-dip-with-a-choice-of-replies).
+On those events $V(U)\le V(Q_3)\le j/4$, so each addition is disjoint
+from the central test at its own level. Replace the 41 billionths
+from the fourth score event entirely. This gives $E N(D_{\rm cut})
+\ge0.261665749190$. Adding the [first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
+gives
 $$
- E N(Q_{23})\ge E N(H_2)>0.261653267216 .
+ E N(Q_{23})\ge E N(H_2)>0.261665788406 .
 $$
 Use all $39216$ trillionths from (D1). Strictness also follows
 from the positive gain at the step from $D_{\rm cut}$ to $H_1$.
 The reversal is disjoint from the entire first-level
 contribution for $D_{\rm cut}$ since $V(H_1)<0.24$. The 500
 and 8 billionths from the calculation at half a unit are not
-added to this sum. The [plateau event](#a-single-split-can-cross-all-32-levels)
-in the last row there gives another disjoint contribution at levels
-5 through 32, since it has $V(U)\le0.2048$ and those rows here
-use only $U$. It does not affect the displayed precision.
+added to this sum. Above level 16 the last [plateau event](#a-single-split-can-cross-all-32-levels)
+adds a further amount below the displayed precision, since it
+has $V(U)\le0.2048$ and those rows use only $U$.
 
 **A crossing on the same path.** In the first row take $z=0$,
 impose the fixed early upper bound $L-G$ and insert time $1.5$.
@@ -5929,6 +5932,157 @@ the two independent halves sum the resulting lower weights for
 cells whose largest and smallest indices differ by at most 31.
 Group by the smallest index, subtracting within this same table
 of lower weights.
+
+#### A movable dip with a choice of replies
+
+**Proposition (Computer-assisted).** In the continuous radius-six
+test at $d=1.9$ and price zero put $V(C)=2d(C-d^2/12)$. The table
+gives lower bounds in trillionths for
+$$
+ \Pr\{V(Q_3)\le j/4,\quad V(D_{\rm cut})>j/4\}.
+$$
+They also hold with $Q_{23}$ in place of $D_{\rm cut}$.
+
+| $j$ | Lower bound | $j$ | Lower bound |
+|--:|--:|--:|--:|
+| 4 | 4313436 | 11 | 102708 |
+| 5 | 3189888 | 12 | 46190 |
+| 6 | 2143514 | 13 | 19389 |
+| 7 | 1331208 | 14 | 7548 |
+| 8 | 771432 | 15 | 2701 |
+| 9 | 419219 | 16 | 877 |
+| 10 | 214080 |  |  |
+
+At level seven this is a crossing with probability above
+$1.33\cdot10^{-6}$. The [single split](#a-single-split-can-cross-all-32-levels)
+gives a stronger separation of the losses on a much smaller event.
+Here the challenger can depend on the three old widths. The
+[score calculation](../sim/homogeneous/check-local-arms.cpp) and
+[probability calculation](../sim/homogeneous/check-local-arms.py)
+have had no independent AI review. No human has read this.
+
+**Centred at a dip.** Work in floor units. Let $r$ be the time of
+the Brownian minimum on $[-h,h]$ with $h=0.16$ and put
+$B(x)=W(r+x)-W(r)$. Subtracting an affine function from the data
+changes scores at common endpoints by the same amount. Thus the
+signal is still $Tx^2/2$, $T=d^{3/2}$, $A=T^2/12$.
+On each side impose the same step bounds on $B(\pm x)$ from
+zero to three. The function `walls` specifies the bounds in
+thousandths, with each row giving the start time, lower and upper
+walls. At distance one impose the additional cap $J$ it returns.
+
+Consider any central triple with middle bin $[-s,t]$ containing
+the dip. This suffices for $D_{\rm cut}$. Indeed the two cuts
+adjacent to a common nearest cut $\tau$ in original coordinates
+are respectively at most $-1/2$ and at least $1/2$, by the
+unit floor and the mark condition. If $r\le\tau$ take the list
+testing the left triple, otherwise the one testing the right.
+Its tested middle bin contains $r$.
+
+Reflect including the sign of $r$ so $0\le s\le t$. Use the
+[previous notation](#a-single-split-can-cross-all-32-levels)
+$-u,-s,t,w$ for the cuts, $P,M,N,D$ for their noise heights,
+$a,p,c$ for the widths. Write
+$$
+ \begin{aligned}
+ G(s,a,M,P)&=P^2/u-(P-M)^2/a+T(aM-sP)-3Asau,\\
+ I&=3Astp-(N-M)^2/p .
+ \end{aligned}
+$$
+The split at zero has gain
+$$
+ G(s,a,M,P)+G(t,c,N,D)+I+Tp(M+N).
+$$
+This follows by expanding the chord scores. We use two cases.
+
+* If $t\ge1$, keep the cut at $t$ and replace $-s$ by zero.
+  The right bin cancels. The gain is
+  $G(s,a,M,P)+I+T(pM+sN)+N^2/t$. No bound on $D$ is needed.
+* If $t<1$, both $u,w$ are below three. Use the split at zero,
+  optionally inserting **one** further cut. When $u\ge2$ the
+  insertion at $-1$ adds at least
+  $$
+   F(u,P)=\frac u{u-1}\left(T(u-1)/2+P/u-J\right)_+^2 .
+  $$
+  This is the squared deviation from the new left chord times
+  $u/(u-1)$, using $B(-1)\le J$. Put $F=0$ for $u<2$.
+  The corresponding option on the right adds at least $F(w,D)$.
+  Use the larger of the two guarantees.
+
+**Joining extensions.** Test $V\le j/4$. Use just the three bins
+above, dropping the last when $t\ge1$. Their overlaps with the
+original loss interval are at least
+$$
+ [1+r-s]_0^1,\quad \min(s,1+r)+\min(t,1-r),\quad [1-r-t]_0^1,
+$$
+where brackets clip to $[0,1]$. Multiply each by
+$A(l^2-1)+(\Delta B/l)^2$ for its width $l$. After subtracting
+the lower cost of the common middle bin, let $b'$ be the remaining
+budget. For a left budget $z$ keep lower bounds $g_L(z),f_L(z)$
+on the minima of $G,G+F$ over all left extensions of cost at most
+$z$. Do the same on the right. For $t<1$ add to the middle gain
+the following lower bound, minimised over budget splits
+$z+z'=b'$ with two nonempty tables,
+$$
+ \max\{g_L(z)+f_R(z'),\ f_L(z)+g_R(z')\}.
+$$
+Only the left table at $b'$ is needed for $t\ge1$, using $g_L$.
+The tables may attain their minima at different extensions. The
+bound still holds for every actual pair at its own budget split.
+Both tables are nonincreasing, so try only left budgets where an
+entry first appears or decreases. Rounding costs down to integers
+allows extra extensions. Every nonempty case gives strict gain.
+
+**Integer check.** Use units of $1/12800$ and four equal panels
+for $r$. Start with half-open distance cells of width $1/16$ for
+$s,t$, including the final endpoints one and two respectively.
+Use closed height cells of width at most $1/8$ for $M,N$. Whenever
+the comparison is inconclusive, bisect all four ranges, using
+integer midpoints and keeping both children at a height boundary.
+Intersect with the walls on each new distance cell. All comparisons
+finish by distance step $1/128$. At distance step $e$, build
+each extension table afresh with widths in steps of $e$ and
+heights in steps of $2e$, shortening the last cell as needed.
+
+Use $2.6189<T<2.619$, $0.5715<A$ and $1.714<3A<1.715$.
+For cost take the smallest height difference in absolute value
+and round the overlap and each rate term down. For $G$ take
+worst width endpoints first, using nonnegativity of the heights.
+The result is separately concave in $M,P$ since the positive
+square uses a denominator at least as large as that of the negative
+square. Try the four corners. Bound the insertion term separately
+using the lower height and lower bounds on each positive factor.
+For the middle gain bound $N^2/t$ separately when present. Again
+the remaining expression is separately concave in each height.
+All score bounds are rounded down. Products involving three
+position factors or a squared height use signed 64-bit integers.
+Even $1715\cdot(3\cdot12800)^3$ is below $10^{17}$.
+
+**Mass and a cheap lattice.** Take the unit lattice from $r-4.5$
+to $r+4.5$, which passes every three-bin test by rigidity. Write
+$X_\pm=B(\pm0.5)$ and $Y_\pm=B(\pm1.5)$. Require
+$$
+ (X_+-X_-)^2+(0.5+r)(Y_--X_-)^2+(0.5-r)(Y_+-X_+)^2\le j/4
+$$
+at both $r=\pm h$. This bounds $V(Q_3)$ for every allowed shift.
+
+Use the [meander calculation](#a-first-level-crossing-from-a-dip-between-possible-cuts)
+with the entrance strip of width four up to time $0.22$.
+In the derivative lower bound replace $3-y$ by $8-y$.
+Since the walls enforce positivity throughout both meander
+lengths, the joint weight is $dr/2$ times the product of the two
+entrance measures with the subsequent killed transitions. This
+gives the factor $h$ after integrating over the shift.
+Use cells of width at most $0.01$ at each wall change and the
+[transition bounds](#an-explicit-crossing-at-the-first-level)
+rounded down in units of $10^{-60}$. Group six consecutive cells
+at $0.5$, retaining a separate forward sum for each group through
+time $1.5$. Multiply by the backward weights from time three.
+For a pair of groups use the largest possible middle difference.
+Sort each group's outer cells by the largest possible squared
+difference from that group. For each left cell both lattice
+inequalities then select an initial segment on the right. Sum
+the products only over these pairs.
 
 ### Where the two-bin test can still win
 
@@ -7492,10 +7646,10 @@ python3 oracle/verify_gap.py quick
 python3 oracle/verify_gap.py full
 ```
 
-* **Quick** is the default. It checks the entries, builds all three
-  local binaries, runs the score and geometry checks and the first
-  central row and the three neighbour charges on the coarser
-  mesh, and reproduces the 8-step lattice batch. It also replays
+* **Quick** is the default. It checks the entries, builds the local
+  binaries and runs the score and geometry checks including the movable dip.
+  It checks the first central row and the three neighbour charges on the
+  coarser mesh and reproduces the 8-step lattice batch. It also replays
   the [global test](global-risk.md#rechecking) and checks that invalid
   inputs, insufficient evidence and disabled assertions cause failures.
 * **Full** includes all 18 central and 74 pair rows, the finer neighbour
@@ -7533,13 +7687,14 @@ allows a smaller minimum. The [shared cuts](#sharing-two-bins-between-neighbouri
 give $H_3\le H_4=Q_{23}\le Z_{6d,d}$. The [32 levels](#how-much-do-crossings-contribute)
 give one sufficient test for the mean. These are **Paper** arguments.
 The table identifies the numerical steps and what each one supplies.
-In the first seven rows each filename begins with `check-local-`.
+In the first eight rows each filename begins with `check-local-`.
 
 | Input and use | Checker | Scope |
 |:--|:--|:--|
 | [Height boxes](#bounding-the-joint-minimum-on-a-height-box) and [central peaks](#checks-on-paths-with-a-central-peak) | [score.js](../sim/homogeneous/check-local-score.js) | **Computer-assisted** checks on individual boxes and the recursion |
 | [Score-free benchmark](#a-benchmark-without-the-score) and [paired points](#pairing-points-one-bin-apart) | [geometry.js](../sim/homogeneous/check-local-geometry.js), [pairs.py](../sim/homogeneous/check-local-pairs.py) | **Computer-assisted** bounds and the [limit of using total increments](#what-the-total-increment-can-certify) |
 | [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) `central`, `dense` and `locations`, plus [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** lower sum for the level count, with disjoint additions at levels 1 to 4 |
+| [Movable dip](#a-movable-dip-with-a-choice-of-replies) | [arms.cpp](../sim/homogeneous/check-local-arms.cpp) and [arms.py](../sim/homogeneous/check-local-arms.py) | **Computer-assisted** score additions at levels 4 through 16, with passing three-bin lists on the same paths |
 | [First-level crossing](#an-explicit-crossing-at-the-first-level) | [sharing.py](../sim/homogeneous/check-local-sharing.py) | **Computer-assisted** first-level crossings from sharing both bins and [adding the second triple](#a-first-level-crossing-from-a-dip-between-possible-cuts), plus disjoint contributions for $U$ and $H_2$ |
 | [Point pairs with a neighbouring bin](#one-new-cut-in-place-of-two) | `halves.cpp pair` and [replacement.py](../sim/homogeneous/check-local-replacement.py) | **Computer-assisted** lower bound for the mean loss, with additions at pair indices 1 to 40 |
 | [Four phases](#why-moving-the-cuts-alone-cannot-suffice), [narrow strips](#overlapping-triples-in-narrow-strips) and the [small-loss ratio](#a-bound-on-the-small-loss-ratio) | [phases.py](../sim/homogeneous/check-local-phases.py), [strips.cpp](../sim/homogeneous/check-local-strips.cpp) | **Computer-assisted** restrictions on possible cheap lists |
@@ -7557,23 +7712,18 @@ short on each grid. Neither observation certifies a continuum probability.
 
 **Next calculation.** The [combined sum](#other-disjoint-paths-and-the-combined-sum)
 is below one. Of the amount credited there, less than $0.001$
-comes from testing the score. The main loss is requiring a single
-challenger to beat every cheap list on a highly restricted family
-of paths. Even estimating the first six levels perfectly cannot
-settle the sum without [higher crossings](#how-high-the-score-tests-must-reach).
+comes from testing the score. Even estimating the first six levels
+perfectly cannot settle the sum without [higher crossings](#how-high-the-score-tests-must-reach).
 
-Start at level seven with $V\le7/4$. Use the [adaptive graph](#refining-only-triples-with-a-continuation)
-to keep the cells of all three shared cuts. For each surviving
-vertex, first list the allowable extensions on each side. On a
-fixed path box, combine the two minimum extension costs at that
-vertex, charging the common pair once. Discard a vertex only
-if one side is impossible or the combined lower cost is too high.
-A different rival can rule out each extension. Credit a box
-only after every vertex fails. Start by checking against the
-[plateau event](#a-single-split-can-cross-all-32-levels), where one
-rival works throughout. To add mass to the current seventh row,
-partition the boxes by the existing central test and use only the
-part it missed. Otherwise take the larger of the two bounds.
+The [movable dip](#a-movable-dip-with-a-choice-of-replies) joins
+the two extensions at level seven and on twelve neighbouring rows.
+It still requires both half paths to clear the same high walls.
+Try separate walls indexed by the two observed heights at distance
+one. Keep disjoint height cells, use each cell's own cap for the
+extra cut and join the cost tables at the same middle bin.
+For more than one triple, use the [adaptive graph](#refining-only-triples-with-a-continuation)
+to keep the three shared cuts. Use a passing unit lattice or
+separate the height events before adding to the central test.
 
 For the [continuous samples](#using-both-extrema-and-the-unrounded-loss),
 keep the count and unrounded loss separate. The planned endpoints
@@ -7604,9 +7754,9 @@ The [two-increment bound](#two-increments-at-a-common-cut)
 retains the common cut height. [Charging both neighbours](#charging-the-neighbour-on-each-side)
 strengthens the first three levels. The [location test](#where-the-two-cheapest-endpoints-can-lie)
 also excludes pairs that cannot span a legal central bin.
-Most of this sum already holds for $U$. The first four levels also use a three-to-two
-test with a cut chosen over a whole interval. The same cut
-defeats all cheap lists there, but these paths are rare.
+Most of this sum already holds for $U$. The first three levels also
+use one split chosen over an interval. The [next thirteen](#a-movable-dip-with-a-choice-of-replies)
+allow the reply to depend on the extensions of the middle bin.
 [Even full credit through level six](#how-high-the-score-tests-must-reach)
 requires three-to-two gains higher up to reach eight.
 [A split at zero](#a-single-split-can-cross-all-32-levels) can
