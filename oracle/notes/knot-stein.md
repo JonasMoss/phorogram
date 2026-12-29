@@ -27,8 +27,10 @@ switching surface. Negative terms can occur where two such
 surfaces meet a switch involving several cuts.
 On a [fixed span of three minimum widths](#three-bins-against-a-free-cut-on-a-fixed-span)
 a free cut competes against three equal bins. This comparison gives a
-strict gap in risk even with a data-chosen price. The unrestricted
-long-interval risk comparison remains open.
+strict gap in risk even with a data-chosen price. At floor $1.9$
+[the noise excess changes sign with the span](#noise-on-three-minimum-widths-with-moving-endpoints)
+for each fixed price in $(0,1.48]$. The unrestricted long-interval
+risk comparison remains open.
 
 ## One movable knot, including the option to reject it
 
@@ -231,6 +233,273 @@ values in $t,z$ and subtract $3/(8\cdot64^2)$ for the interpolation
 error in $z$. The checker rounds outwards on denominator $10^9$
 for masses, $t$ and lengths, then uses integer products and exact
 fractions, taking the largest denominator $3d$ in each width panel.
+
+### Noise on three minimum widths with moving endpoints
+
+**Theorem (Computer-assisted).** Let $0<d\le2.1$, $b=(3d)^{3/2}/4$
+and $0\le\lambda\le(b+1)^2$. On a deterministic interval of length
+$3d$ maximise penalised energy over all feasible partitions. Then
+$$
+ E(N-m)>
+ \begin{cases}
+ 0.11 & 0<d\le1.9,\\
+ 0.02 & 1.9<d\le2.1.
+ \end{cases}
+$$
+The price, tie breaking, and even the decision whether to **allow**
+the equal triple may all depend on the path.
+
+More generally, allow both endpoints to depend on the path,
+converging in probability to preassigned locations $3d$ apart.
+Use continuous cuts or meshes, possibly random, with maximum
+step tending to zero in probability. Require score deficit tending
+to zero in probability and uniformly bounded interval lengths.
+The liminf of the expected excess is strictly above the same bound.
+A long fit can select endpoints far from the prescribed sites,
+so its sign remains open. An independent AI agent checked the
+argument and the arithmetic. No human has read this.
+
+**Proof.** Use the variables $t,z,y,Q,C(s),g,M$ of the
+[three-bin comparison](#three-bins-against-a-free-cut-on-a-fixed-span).
+Here $b$ denotes the largest signal contrast to keep $m$ for the count.
+The estimates below depend only on $|y|$, since reflecting
+the middle bridge in time reverses the sign of $y$ in the
+contrast formula. Use $y\ge0$ with the half-normal law.
+Conditionally on $z,y$, for $w\ge0$ we have
+$$
+ P(M>w\mid z,y)\ge L(w):=\exp\big[-(2u^2-y^2/3)_+\big],
+$$
+$$
+ u=\left(\max\{a_0w-t,a_1w-9t/8\}-z\right)_+,\qquad
+ a_0=\sqrt{2/3},\qquad a_1=17a_0/16 .
+$$
+Indeed if the tilted bridge maximum $v$ in that proof exceeds $u$,
+the positive contrast there exceeds $w$ by the tangent bound on $g$.
+Use the conditional bridge tail above.
+
+**Accounting for the count.** Write $\Delta$ for the change in noise
+excess from the equal triple, whose own mean excess is zero. Put
+$$
+ q=\sqrt Q,\qquad A=1-2z^2-y^2,\qquad U=A+(M-b)_+^2 .
+$$
+Pointwise,
+$$
+ \Delta\ge \min(0,U) + 1_{\{M>q\}} U_+ . \tag{N}
+$$
+With two bins the gain in count is one and the selected squared
+noise contrast is at least $(M-b)_+^2$, so $\Delta\ge U$.
+With one bin the gain in count is two and
+$M\le\sqrt\lambda\le b+1$, again giving $\Delta\ge U$.
+If the triple wins, $M\le q$, so the right side is nonpositive.
+The same bound therefore covers both menus on the same path.
+
+Put $\sigma=\sqrt{(-A)_+}$ and $\tau=(q-b)_+$. As a function of
+$M$, the right side of (N) starts at $\min(0,A)$, jumps by
+$(A+\tau^2)_+$ just above $q$, and has derivative $2r$ at
+$M=b+r$ for $r>0$ outside $(\sigma,\tau)$, zero elsewhere
+apart from breakpoints. Take the excluded interval empty when
+$\sigma\ge\tau$. Thus the conditional mean gain is at least
+$$
+ \min(0,A)+(A+\tau^2)_+L(q)
+   +\int_{[0,\infty)\setminus(\sigma,\tau)} 2rL(b+r)\,dr .
+$$
+
+**Uniformity in the floor.** Couple the experiments in floor
+units using the same $B$ on $[0,3]$. Regard $M,q,b$ as functions
+of $t=d^{3/2}$, so $b(t)=\sqrt{27}\,t/4$. Each signed candidate
+for $M$ is affine in $t$ with slope at most $\sqrt{27}/4$, by
+the signal contrast formula. Thus $M(t)-b(t)$ is nonincreasing.
+Also $q(t)-b(t)$ is convex, since $q(t)$ is the Euclidean norm
+of $(\sqrt2(t+z),y)$. Over a range $t_0\le t\le t_1$ the
+right side of (N) is therefore bounded below by its value at
+$$
+ M=M(t_1),\qquad b=b(t_1),\qquad
+ q=\max\{q(t_1),q(t_0)+b(t_1)-b(t_0)\}.
+$$
+Indeed it is nondecreasing in $M-b$ and nonincreasing in $q-b$,
+so we may use the worst of each separately. Use $t_1$ also
+in the lower tail function $L$. The endpoint $t_0=0$ here is
+only a value in the contrast formulas.
+
+**Quadrature.** The [integer check](../sim/homogeneous/check-three-noise.py)
+uses the rectangle $[-3,3]\times[0,4]$ in $z,y$.
+Its density is $\sqrt2\exp(-z^2-y^2/2)/\pi$.
+Outside that rectangle the gain is at least $1-2z^2-y^2$,
+since $2z^2+y^2\ge16$. Either $|\sqrt2 z|$ or $y$ exceeds four,
+so by independence the total loss is at most
+$4(4\varphi(4)+\bar\Phi(4))<0.0024$.
+
+Use squares of side $1/n$. Round $q,b$ up and $A$ down in (N),
+then calculate the jump and integration limits from these
+replacements. This is valid since the right side of (N) is
+nondecreasing in $A$ and nonincreasing in $q,b$. For $L$ take
+the least $z,y$. If the resulting credit is negative, multiply by
+the largest density factor on the cell, otherwise by the smallest.
+
+For the integral use full panels $[(j-1)/R,j/R]$ avoiding the open
+excluded interval, truncated at four. Use the right endpoint in
+$L$ with exact weight $(2j-1)/R^2$. The checker precomputes tail
+sums for each $z$ cell. Specifically let $u_j$ be the rounded upper
+bound for $u$ at the right endpoint. Up to $6u_j^2\le y_{\rm low}^2$
+the probability bound is one. Afterwards sum $(2j-1)e^{-2u_j^2}$
+and divide by $R^2 e^{-y_{\rm low}^2/3}$. The same rounded terms
+are used throughout, so subtracting two tail sums gives exactly the
+sum of the individual lower bounds between the two starts, before
+division.
+
+Use scale $2^{30}$ for height enclosures. Compute square roots by
+integer square roots and directed rounding. For $e^{-v}$ use
+monotonicity on a grid of step $1/4096$ up through $30$, enclosing
+the one-step multiplier between its degree three and two Taylor
+sums. Iterate with outward rounding at scale $10^{14}$.
+Above $30$ use zero and the upper bound at $30$. All signs in the
+mass calculation are decided before applying the common factor
+$\sqrt2/\pi>0.45$ to the positive final sum. Take $n=R=64$
+for $d$ from zero through one, and
+$n=R=128$ for $[1,1.9]$ and $[1.9,2.1]$. After the tail
+deduction the lower bounds exceed $0.204,0.113,0.023$
+respectively.
+
+**Moving endpoints.** Pass to a subsequence realising the liminf,
+then one with convergence of endpoints, mesh sizes and deficits
+almost surely. Eventually there are at most three bins on each
+such path. Take further pathwise subsequences along which the bin
+count is constant and the cuts and price converge, possible by
+compactness. Noise and scores then pass to the limit by continuity.
+Every two-bin placement in the limiting window can be approximated
+on the moving interval, since the admissible cut range has limiting
+length $d>0$ and the mesh size tends to zero. Any limiting triple
+is the equal triple. Thus (N) holds for every limiting fit, using
+only competition with every two-bin placement. The liminf of the
+realised noise excess has this same lower bound relative to the
+equal triple on the preassigned interval. Fatou's lemma now applies
+since $N-m$ is bounded below by minus the length divided by $d$.
+
+**Sign change (Paper).** At $d=1.9$ fix any $0<\lambda\le1.48$.
+With all cuts allowed, on deterministic intervals shrinking to
+$2d$ from above the mean excess tends to
+$$
+ G(a+\sqrt\lambda)-G(a-\sqrt\lambda)<0,\qquad
+ a=(2d)^{3/2}/4,\quad G(u)=u\varphi(u).
+$$
+Indeed the split window shrinks to a point. Its limiting
+standard normal noise contrast $Z$ earns the split when
+$|Z+a|>\sqrt\lambda$. Ties have probability zero, and the
+squared Brownian supremum on a fixed compact interval dominates
+the noise up to a constant. Integrate $(Z^2-1)$ over this event.
+The sign follows as $G$ decreases above one. If
+$a-\sqrt\lambda<1$, it is still above $0.63$, and
+$G(0.63)>G(2.7)\ge G(a+\sqrt\lambda)$. Thus even the full
+continuum menu, at a fixed floor and positive price in this
+range, gives both signs on different deterministic spans.
+An independent AI agent checked the two-bin calculation.
+No human has read this.
+
+#### A finite allowance for moving the two ends
+
+**Corollary (Computer-assisted).** For $0<d\le1.9$ under the
+same price ceiling,
+start with two fixed sites $3d$ apart. Let either end move by
+at most $10^{-6}d$ in either direction, using the whole path
+to decide. With continuous locations and an exact optimum on
+the resulting interval,
+$$
+ E(N-m)>0.025.
+$$
+Allowing three bins whenever feasible is optional. This is an
+unconditional bound, so it gives no bound after conditioning
+on special behaviour of the path near the ends. An independent AI
+agent checked the perturbation bounds. No human has read this.
+
+Work in floor units about $0,3$. Put $\epsilon=10^{-6}$,
+$M_0=\min(M,12)$ and
+$$
+ D=\max_{j=0,1,2,3}\ \sup_{|h|\le\epsilon}|B(j+h)-B(j)|.
+$$
+Use a two-sided Brownian motion. Call the event $D\le0.005$,
+$\max_i|A_i|\le6$ good. On this event we compare the moving
+contest with (N) using the modified parameters
+$$
+ \widetilde M=M_0,\qquad
+ \widetilde b=b+0.020,\qquad \widetilde q=q+0.037 .
+$$
+
+**Two bins.** The maximum absolute data contrast $M'$ on the
+moving interval is at least $M_0-0.019$. To see this, move the
+cut attaining $M$ to the nearest point of the new feasible
+interval. It stays put or moves within $\epsilon$ of one of
+$1,2$. The two lengths $u,v$ each change by at most $2\epsilon$.
+The coefficient $u/(u+v)$ of the right endpoint in the chord
+changes by at most $2\epsilon/(3-2\epsilon)$ by differentiation.
+The noise chord height relative to the cut thus changes by at
+most $3D+13\epsilon$, using $|B(3)-B(0)|\le18$. The signal part
+$tuv/2$ changes by at most $11\epsilon$. The normalising factor
+$\sqrt{uv/(u+v)}$ stays above $0.8$ and changes by at most
+$2.5\epsilon$ since both partial derivatives of its square
+are at most one. The contrast can therefore fall below $M_0$
+by at most
+$$
+ (3D+24\epsilon+12\cdot2.5\epsilon)/0.8 < 0.019 .
+$$
+The signal contrast on the moving interval is at most
+$t(3+2\epsilon)^{3/2}/4\le b+4\epsilon$. Thus a two-bin winner
+has squared noise contrast at least $(M_0-\widetilde b)_+^2$.
+For a one-bin winner $M'\le b+1$ so the same quantity is at most one.
+
+**Three bins.** Every cut of a feasible triple is within
+$\epsilon$ of its corresponding integer. Subtract the common
+signal height $1.5t$. The three normalised data increments
+have the form
+$$
+ A_i'/\sqrt{l_i}+t\sqrt{l_i}(x_i-1.5)
+$$
+with noise increments $A_i'$, widths $1\le l_i\le1+2\epsilon$
+and bin midpoints $x_i$. Subtract also the mean of the three old
+noise increments times $\sqrt{l_i}$ in each coordinate. The new
+Euclidean norm bounds the contrast norm from above, by projection.
+At the old triple it equals $q$. Each coordinate changes by at
+most $2D+18\epsilon$, using $|x_i-(i-1/2)|\le\epsilon$.
+Consequently a winning triple implies
+$M_0\le M'+0.019\le q+\sqrt3(2D+18\epsilon)+0.019<\widetilde q$.
+
+**Loss of accuracy.** In the three-bin comparison the noise
+sum can fall below $\sum A_i^2$ by at most
+$$
+ E_0=4D\sum |A_i|+2\epsilon\sum A_i^2 ,
+$$
+since $|A_i'-A_i|\le2D$. The same error covers the fall in
+the squared total noise increment divided by interval length
+for the other two counts, by applying the same estimate to
+$\sum A_i$ with denominator at most $3+2\epsilon$.
+Thus on the good event the excess is at least
+$\sum_i A_i^2-3$ plus the modified right side of (N) less $E_0$.
+
+The [checker](../sim/homogeneous/check-three-noise.py) lower
+bounds the mean of the modified right side by $0.0628$.
+Use the same first two floor ranges as before. The cap preserves
+monotonicity of $M_0(t)-b(t)$ since it is the minimum of two
+nonincreasing functions. The shifts of $b,q$ are constant in $t$.
+Apply the same endpoint comparison, then the shifts. On the
+integration rectangle $\widetilde q$ and
+$\widetilde b+4$ are below $12$, so the cap on $M$ affects
+none of the probabilities used. Off the rectangle the preceding
+tail deduction still applies.
+
+Reflection gives $\Pr(D>u)\le32\bar\Phi(u/\sqrt\epsilon)$.
+Use $16e^{-u^2/(2\epsilon)}$ for this bound above
+$u=\sqrt{6\epsilon}$ and one below. Hence
+$E D^2\le(6+32e^{-3})\epsilon<8\epsilon$ and
+$E E_0\le12\sqrt{8\epsilon}+6\epsilon<0.034$.
+Mills' inequality gives bad probability
+$p\le32\bar\Phi(5)+6\bar\Phi(6)<10^{-5}$.
+On this exceptional set the actual excess is at least $-3$.
+The modified right side of (N) is at most $145$, since $M_0\le12$
+and $A\le1$. Thus the expected cost of discarding the set
+is at most
+$$
+ (145+108)p+6(6\varphi(6)+\bar\Phi(6))<0.003 ,
+$$
+by truncating each $A_i^2$ at 36. These estimates give the claim.
 
 ## Why a general equal-rank Stein argument can fail
 

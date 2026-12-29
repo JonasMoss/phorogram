@@ -151,6 +151,7 @@ width-and-price	keep	oracle/sim/homogeneous/check-local-slopes.py	507	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-strips.cpp	1520	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-triples.py	521	0
 width-and-price	keep	oracle/sim/homogeneous/check-three-bin.py	421	0
+width-and-price	keep	oracle/sim/homogeneous/check-three-noise.py	876	0
 width-and-price	keep	oracle/sim/homogeneous/local-coarse.hpp	412	0
 width-and-price	keep	oracle/sim/homogeneous/local-continuous-seed.bin	0	0
 width-and-price	keep	oracle/sim/homogeneous/local-continuous.cpp	4909	0
@@ -164,7 +165,7 @@ width-and-price	keep	oracle/sim/homogeneous/local-refined-seed.bin	0	0
 width-and-price	keep	oracle/sim/homogeneous/local-triples.cpp	2497	0
 width-and-price	keep	oracle/sim/homogeneous/local-triples.csv	5	0
 width-and-price	keep	oracle/sim/homogeneous/local-upper.hpp	2798	0
-width-and-price	keep	oracle/verify_gap.py	3079	0
+width-and-price	keep	oracle/verify_gap.py	3092	0
 width-and-price	keep	oracle/note/fixed-bin/.gitattributes	0	0
 width-and-price	keep	oracle/note/fixed-bin/README.md	7617	52
 width-and-price	keep	oracle/note/fixed-bin/check.py	400	0

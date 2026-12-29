@@ -10671,7 +10671,8 @@ python3 oracle/verify_gap.py full
 ```
 
 * **Quick** is the default. It checks the entries, builds the local
-  binaries and runs the score and geometry checks including the
+  binaries and verifies the [noise excess on three minimum widths](knot-stein.md#noise-on-three-minimum-widths-with-moving-endpoints).
+  It runs the score and geometry checks including the
   movable dip at level eight and direct enumeration of the weighted
   lattice sums on a small array. It checks the
   [shared bridge sum](#integrating-shared-bridge-tests-on-a-graph)

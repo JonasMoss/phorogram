@@ -68,7 +68,7 @@ def global_reports(tmp):
 
 def guard_tests(tmp):
     guarded = ["global-check", "global-regression", "check-response", "check-exclusions",
-               "check-fractional", "check-half-bridge"]
+               "check-fractional", "check-half-bridge", "check-three-noise"]
     guarded.extend("check-" + name for name in BOUNDS)
     guarded.extend("check-local-" + name for name in (*LOCAL, "mixture", "slopes"))
     for stem in guarded:
@@ -458,6 +458,8 @@ def verify(tmp, pool, quick, jobs):
             tasks[name] = partial(run, PYTHON, f"check-local-{name}.py")
         tasks["central"] = partial(run, halves, "central")
         tasks["global regression"] = partial(run, PYTHON, "global-regression.py")
+    tasks["three-bin noise"] = partial(run, PYTHON, "check-three-noise.py",
+                                       diagnostic=b"Noise excess lower bound in millionths")
     tasks["displacement"] = partial(run, PYTHON, "check-displacement.py",
                                     diagnostic=b"Signed displacement check passed")
     tasks["tilted dips"] = partial(run, PYTHON, "check-local-slopes.py",
