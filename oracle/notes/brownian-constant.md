@@ -1868,6 +1868,257 @@ reward is increasing and convex in $X$, so its conditional expectation
 can only increase. Decreasing $B$ helps as well. The certificate checks
 the cap on all 761 final intervals.
 
+## 3l. Integrating the supporting slopes
+
+**Paper.** The inequality below is deterministic. It reduces the upper
+bound to one finite expectation. The numerical test of that expectation
+is statistical. No independent referee has checked this section. No human
+has read this.
+
+### One slope at a time
+
+Use the contact gaps of [section 3b](#3b-the-cost-between-successive-contacts).
+At scale $h$, a gap of physical length $L=ht$ has normalized chord height
+$r=e+t^2Ge$ on $[0,1]$, after orienting the sign and dividing by $\sqrt L$
+as in (12). Put $q(x)=L^{3/2}x(1-x)/2$. On a finite grid including the
+ends take the greatest convex minorant $U$ of the values $r-q$. Use
+its vertices as knots. With $x_m$ any minimizer of $r(x)-q(x)-mx$
+over the grid, the saving on the whole gap is
+$$
+ S=\sum_{x\text{ interior vertex}} (q(x)+r(x))\,\Delta U'(x)
+   =\int_{-L^{3/2}/2}^{L^{3/2}/2}(q+r)(x_m)\,dm . \tag{25}
+$$
+A long gap can make many contributions. Every contribution is nonnegative.
+
+Indeed, let $P$ interpolate linearly at the chosen knots. The bias
+saving is $\|(Pq)'\|_2^2$ since on an interval of width $d$ the squared
+deviation of $q'$ from its mean integrates to $L^3d^3/12$. The noise
+increase is $\|(Pr)'\|_2^2$ since the full chord contributes no cross
+term. Factor the difference of the squares and integrate by parts using
+$U=P(r-q)$. This proves the sum identity even for an arbitrary subset,
+with signed jumps. For hull vertices the interval of slopes selecting a
+vertex has length $\Delta U'$. Also $U\ge-q$ by convexity of $-q$
+and $U=0$ at both ends, giving the displayed slope limits. Ties occur
+at finitely many slopes. Equivalently the cost apart from the full
+chord noise is $\|(U+q)'\|_2^2$, by orthogonality on each segment.
+
+### A finite lower bound for the saving
+
+Use the *untilted* unit excursion as reference, with the weight in
+(1) included in the integrand. Fix a grid of $n$ equal cells and
+reveal the excursion heights. In every cell with positive endpoints
+also reveal its minimum and the time of that minimum. Use all these
+sites as the grid for (25). Conditional on this information, write
+$\mu$ for the mean path. The pieces between sites are independent.
+Each is a constant plus a three-dimensional Bessel bridge from zero
+to a known height, possibly reversed.
+
+Here are details of the sampling law. On the original grid take the
+norm of three independent standard Brownian bridges. Each interior
+cell of width $d$ and endpoint heights $x,y$ has the Brownian bridge
+law conditioned to stay positive, by cancellation of the radial
+transition factors. By reflection its minimum $a$ has survival
+$(1-\exp(-2(x-a)(y-a)/d))/(1-\exp(-2xy/d))$ on $[0,\min(x,y)]$.
+Put $b=x-a,c=y-a$. Given $a$, the density of the elapsed time $v$
+to the minimum is proportional to $f_v(b) f_{d-v}(c)$ with the
+first passage densities from section 3b. This follows by differentiating
+the killed bridge kernel in the barrier height. For a single transition
+the negative derivative is $2f_d(b+c)=2\int f_v(b)f_{d-v}(c)\,dv$ by
+reflection and first passage convolution. Applying the product rule with
+intermediate observations inserts the minimum in the differentiated
+transition, with no boundary terms because the killed kernels vanish
+there. This gives the stated independent first passage bridges on its
+sides, or Bessel bridges by reversal. The outer cells already have
+the required form by the radial bridge representation.
+
+For a standard normal $Z$ set $p=dZ^2/(4bc)$ and
+$s=(\sqrt{1+p}+\sqrt p)^2$. Use
+$$
+ \frac v{d-v}=\frac b{cs}\quad\text{with probability}\quad
+ \frac{cs+b}{(b+c)(s+1)},\qquad
+ \frac v{d-v}=\frac{bs}c\quad\text{otherwise}.
+$$
+Indeed, for $z=cv/(b(d-v))$ the target density is proportional to
+$(c+bz)z^{-3/2}\exp[-bc(z+1/z-2)/(2d)]$.
+Folding at one by $z\mapsto1/z$ gives the stated weights and
+$\sqrt{bc/d}(\sqrt s-1/\sqrt s)$ has the half-normal law.
+
+For a piece of width $D$, minimum $a$ and rise $b$ write
+$M(x)=\Phi(-x)/\phi(x)$ for the normal Mills ratio. The mean area
+in excess of the straight segment is
+$$
+ F=\tfrac12 D^{3/2} M(b/\sqrt D).
+$$
+To verify this, scale to length one with rise $x$ and minimum zero.
+At time $s$ the mean is $s H((1-s)/s,x)$ where
+$H(u,x)=\mathbb E|x\mathbf e_1+\sqrt u\,N|$ for a standard Gaussian
+triple $N$. Thus the area is $f(x)=\int_0^\infty H(u,x)(1+u)^{-3}\,du$.
+The heat equation and $2uH_u=H-xH_x$ give
+$f''+2f'/x=3f+xf'-2x$ by integration by parts. For instance,
+$\int H_u/(1+u)^3=-x+3\int H/(1+u)^4$ and
+$2\int uH_u/(1+u)^3=f-xf'$. Differentiation is justified by
+$|H_x|\le1$ and a Gaussian convolution bound $|H_{xx}|=O(u^{-1/2})$.
+The solution $(x+M(x))/2$ satisfies this equation by $M'=xM-1$.
+Both solutions equal $\sqrt{\pi/8}$ at zero by the bridge mean and
+both differ from $x/2$ by a quantity tending to zero by dominated
+convergence and the triangle inequality. Their difference has no
+positive maximum or negative minimum in the interior by the equation.
+The excess mean height is pointwise nonnegative by convexity of the norm.
+The piece contributes
+$D(a^2+ab+b^2/3+D/2)+2aF$ to the conditional mean of $V$ by the
+second moment of the Gaussian triple.
+
+For the first moment in the direction from the minimum to the other
+endpoint we also need $f_1(x)=\int H(u,x)/(1+u)^4\,du$.
+The same identities give
+$$
+ f_1=(3f+xf')/6=x/4+(3+x^2)M(x)/12 .
+$$
+Thus the mean integral against distance from the minimum is
+$D^2(a/2+\sqrt D f_1(b/\sqrt D))$.
+
+Use the three integrals of $\mu$ over each piece
+against $1,s,1-s$, respectively, where $s$ is now the coordinate on the
+whole gap. Call these $A_i,X_i,Y_i$. Put
+$$
+ \begin{aligned}
+ B_i&=2A_i+tX_i,\quad D_i^*=2A_i+tY_i,\quad
+ \delta=\sum_i D_i^3/6,\\
+ Q_*&=\frac{\sum_i D_i^*(B_i+2\sum_{j<i} B_j)}{4+t}
+              +\frac{4+t}{4}\delta,\\
+ r_*(s)&=e(s)+t^2\left((1-s)\sum_{i\text{ left of }s}X_i+
+                     s\sum_{i\text{ right of }s}Y_i\right)
+ \end{aligned}
+$$
+at revealed sites, where $D_i$ denotes piece width. Define $V_*$
+by summing the piece estimates for the second moment. Choose any
+subset including both ends using only the revealed data, and let $S_*$
+be the signed sum in (25) with $r_*$ replacing $r$. Then
+$$
+ C\le h^2 b+q_{\rm noise}/h-\int_0^4\mathbb E\,Y(t)\,dt,\quad
+ Y(t)=\frac{e^{t-t^2 V_*-t^3 Q_*/2}}
+            {\pi\sqrt t\,L\sqrt{1+t/4}}\,
+       [S_*-t^4\delta/4]_+. \tag{26}
+$$
+Here $b,q_{\rm noise}$ are the two costs called $b,q$ in section 3b.
+
+**Proof.** Within piece $i$ the variance at fractional position $v$
+is at most $D_i v(1-v)$ by Gaussian Poincaré for the norm. Thus the
+integral of absolute covariance over all pairs of points is at most
+$\delta$ by independence and Cauchy–Schwarz. The quadratic form with
+kernel $M_t$ of section 3d has conditional mean bounded by $Q_*$.
+For the mean product, the kernel separates on ordered pieces. On one
+piece use $(2+ts)(2+t(1-u))/(4+t)$ as an upper bound for $M_t(s,u)$
+even when $s>u$. The covariance costs at most $(4+t)\delta/4$ by
+the maximum of the kernel. Hence Jensen bounds the conditional mean
+of the exponential in (1) from below by the exponential in (26).
+
+For the noise, expand $\|(P(e+t^2Ge))'\|_2^2$. Its three terms are
+$$
+ \|(Pe)'\|_2^2,\quad 2t^2\int (Pe)e,\quad
+ t^4\iint e(s)\,(P_sP_uG)(s,u)\,e(u)\,ds\,du .
+$$
+This follows by the energy projection property of linear interpolation
+and the Green identity. The nodal values of $Pe$ are fixed. The other
+weights and the interpolated kernel are nonnegative, the latter at
+most $1/4$. Replacing the random path inside
+the integrals by $\mu$ gives exactly the noise for the nodal heights
+$r_*$, because each Green function with pole at a selected knot is
+affine on each revealed piece. The leftover covariance in the last
+term costs at most $t^4\delta/4$.
+
+Conditional on the revealed data both the exponential weight and the
+positive part of the actual saving decrease in the unrevealed path.
+The latter follows from the same expansion since $Pe$ is fixed and
+nonnegative. Their conditional covariance is therefore nonnegative.
+Indeed each piece is a limit of Brownian bridges conditioned above
+a constant floor, with endpoints first strictly above the floor.
+On finite grids the Gaussian transition kernels have positive mixed
+derivative of their logarithms. The product density restricted above
+the floor is log-supermodular, giving association by FKG. Pass to
+dense grids and then to first passage bridges as in section 3b.
+The two functionals are bounded and continuous for fixed revealed
+data and fixed choice of knots. Independent pieces preserve association.
+Thus we may multiply the two lower estimates, taking the positive
+part after the conditional expectation of the saving. Retaining the
+old chord whenever the actual saving is negative implements this rule.
+Divide by $L$ and use (1) and the finite approximation in (12), dropping
+the nonnegative savings above $t=4$, to obtain (26). $\square$
+
+### A statistical test with integer credits
+
+**Simulation.** Take $h=9/5$ and $n=64$. The test uses the rounded
+inputs of section 3b. It fixes 2048 batches and a one-sided error
+probability of $10^{-12}$ before drawing the seed. The statistical
+hypothesis is that the seed consists of independent uniform 32-bit
+words. A replay of the same seed repeats one test.
+
+In each batch, divide $[0,4]$ into sixteen equal strata and use
+$1,3,6,10,15,21,25,28,29,28,26,22,17,12,8,5$ paths respectively.
+Each path takes $t$ uniform in its stratum. Every path needs 376
+independent uniforms including this first one. For each batch use
+a fresh vector of 376 words. Each path in that batch takes the
+bitwise exclusive OR of the vector with its own fixed vector of
+offsets. This preserves the uniform product law for each path.
+Dependence between paths in a batch can be arbitrary.
+
+Interpret each word $j$ as the full interval
+$[j2^{-32},(j+1)2^{-32}]$. The implementation credits only a lower
+bound valid for every completion of those uniforms. To see why a
+single hull proposal suffices, take the maximum of the right-hand
+credit in (26) over all subsets as the reference variable. It has
+the same deterministic guarantee by measurable finite maximization.
+Any proposed subset gives a lower bound for this maximum, even if
+the slope comparisons use approximate arithmetic. The program uses
+the midpoint hull, evaluates the signed sum in (25), and checks
+interval overlap with the direct difference of costs. It assigns
+zero credit to unresolved sampling decisions or tiny denominators.
+
+Let $Y_j$ be the sum of the sixteen stratum means of these credits
+divided by four in batch $j$, and $B=h^2 b_{\rm upper}+q_{\rm upper}/h$.
+Then $\mathbb E Y_j\le B-C$ by (26). For $m=2048$ independent batches
+and $\alpha=10^{-12}$, Markov's inequality gives
+$$
+ \Pr\left\{C>B-\left(\alpha\prod_{j=1}^m Y_j\right)^{1/m}\right\}\le\alpha .
+$$
+The nonnegative product is essential here. No normal approximation,
+sample variance estimate or independence within a batch is used.
+
+**Arithmetic.** [The driver](../sim/constc/hull.py) builds tables with
+Arb and computes the product and final rounding with integers.
+[The path calculation](../sim/constc/hull.cpp) assumes IEEE binary64
+round-to-nearest with contraction disabled and correctly rounded square
+root. As in section 3e, enlarge each computed endpoint $y$ by
+$2^{-50}|y|+2^{-900}$ outwards, covering rounding of both operation
+and allowance. Power-of-two changes of scale on the table grids are exact.
+
+* For a normal draw use the smaller tail probability $p$ and reflect.
+  On each dyadic band $[a,2a]$ down to $a=2^{-30}$ interpolate
+  $z(p)=\Phi^{-1}(1-p)$ on 8192 equal cells. The secant is above
+  $z$ and the excess is at most $1/(4\cdot8192^2)$ since
+  $z''=z M(z)^2/p^2\le2/a^2$ by $zM(z)\le1$ and $M(0)<2$.
+  Drop smaller tails. The table error is below $2^{-45}$, and
+  $2^{-40}$ covers this and the subtraction, multiplication and
+  addition interpolating entries in $[0,7]$.
+* Interpolate $M$ up to 16 on steps of $1/512$. Its integral
+  representation in section 3i with reversed sign gives
+  $0\le M''\le\sqrt{\pi/2}$. Subtract $2^{-20}$ from the secant
+  for a lower bound. Table values exceed the exact values by less
+  than $2^{-45}$ and interpolation uses entries in $[0,2]$, so
+  adding $2^{-44}$ suffices for the upper bound. For larger
+  arguments use monotonicity and bound the first moment of excess
+  height by its area on the unit interval.
+* For $-4\le x\le64$ evaluate $\exp(-x/256)$ through degree twelve
+  with remainder at most $2^{-56}$ and square eight times. For
+  $x>64$ use $[0,2^{-90}]$. For the negative logarithm reduce the
+  argument to $f\in[1/2,1)$ and sum the series for twice the inverse
+  hyperbolic tangent of $(1-f)/(1+f)$ through degree 33. The tail
+  is at most $2\cdot3^{-35}/(35(1-1/9))<2^{-55}$.
+* Each path credit is rounded down in units of $2^{-40}$. Dropping
+  credits above 100 keeps every sum in unsigned 64-bit range.
+  The driver rounds the final lower confidence bound for the saving
+  down to six decimal places.
+
 ## 4. How to approximate the continuum without a guessed error exponent
 
 Consider finitely many optional sites (time, height), with fixed endpoints
