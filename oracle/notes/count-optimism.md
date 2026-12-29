@@ -3327,8 +3327,12 @@ minimax claim over all of $\ell^2$.
   combines the two derivatives on decoded blocks within
   $o(n^{1/3})$ of the unsplit gap (**Lean, conditional** on
   <code>Pair.Ready</code>, validity and the split path, gap, damage
-  and score assumptions). Next supply this comparison to
-  <code>Moves.test</code> with the scheduled maps and clipping bounds.
+  and score assumptions).
+  [<code>Short.ScorePair.test</code>](../lean/HistogramAIC/LikelihoodScorePair.lean)
+  tests the measurable paired scores (**Lean, conditional** on the chains,
+  upper clipping and combined derivative comparison). Next instantiate
+  <code>ScorePair.clip</code> with the scheduled speed bounds and block
+  budgets, then apply the test to both families of paths.
   Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for

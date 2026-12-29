@@ -4471,6 +4471,29 @@ $d=n^{1/3}/(2L/3)^{1/3}$.
 Build with <code>lake build HistogramAIC.LikelihoodDecodedMotion</code>.
 No human has read this proof.
 
+**Lean.** [<code>Short.ScorePair.scores</code>](../lean/HistogramAIC/LikelihoodScorePair.lean)
+constructs measurable scores from the two motions of the decoded
+block record. The controls for the short motion, the nonempty mesh,
+the positive time step and the nonnegative clipping height are parameters.
+[<code>Short.ScorePair.stable</code>](../lean/HistogramAIC/LikelihoodScorePair.lean)
+transfers width preservation back to every pair of allowed original cuts.
+[<code>Short.ScorePair.sum_eq</code>](../lean/HistogramAIC/LikelihoodScorePair.lean)
+identifies the derivative sum with the preceding comparison at equal
+times, using uniqueness of the derivative for the short field.
+
+**Lean, conditional.** [<code>Short.ScorePair.test</code>](../lean/HistogramAIC/LikelihoodScorePair.lean)
+gives the fixed-path motion test given the block chains, the upper
+clipping bound for each moved chain and the combined derivative error.
+[<code>Short.ScorePair.clip</code>](../lean/HistogramAIC/LikelihoodScorePair.lean)
+supplies that upper bound from the original block test and a decoded
+speed bound $U$ with zero fixed charge, when the price is at least
+$p$, the step times $U$ is at most $p-b$ and the clipping height is
+at least $(p-b)B$. Here $b$ is the per-bin allowance and $B$ is the
+count budget in the block test. The transfer preserves the chain's
+actual edges, so the very same path is tested after decoding.
+Build with <code>lake build HistogramAIC.LikelihoodScorePair</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along
