@@ -103,14 +103,11 @@ theorem oracle_count_lower (hf : H1Density f) (h0 : ∀ x ∈ Icc (0:ℝ) 1, 0 <
 
 /-- Discard the event where some oracle denominator is small. On its complement
 an error greater than ε in any ratio costs more than ε c J bins. -/
-theorem CountClose.ratioOne (h : CountClose f g G) (hf : H1Density f)
+theorem CountClose.ratioOne_of_upper (h : CountClose f g G) (hf : H1Density f)
     (h0 : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
-    (hG : SampleRegime cubeTime (fun n => G n)) {a : ℝ} (ha : a < 22/51)
-    (hGa : ∀ᶠ n in atTop, (G n:ℝ) ≤ (n:ℝ)^a) : RatioOne f g G := by
+    (hG : SampleRegime cubeTime (fun n => G n))
+    (hu : ∀ᶠ n in atTop, (G n:ℝ) ≤ (n:ℝ)^(3/4:ℝ)) : RatioOne f g G := by
   have := hf.prob
-  have hu : ∀ᶠ n in atTop, (G n:ℝ) ≤ (n:ℝ)^(3/4:ℝ) := by
-    filter_upwards [hGa,(tendsto_natCast_atTop_atTop (R := ℝ)).eventually_ge_atTop 1] with n hle hn
-    exact hle.trans (rpow_le_rpow_of_exponent_le hn (by linarith))
   intro ε hε
   refine tendsto_order.mpr ⟨fun x hx => .of_forall fun _ => hx.trans_le measureReal_nonneg,?_⟩
   intro η hη
@@ -128,5 +125,14 @@ theorem CountClose.ratioOne (h : CountClose f g G) (hf : H1Density f)
   rw [div_sub_one hb.ne',abs_div,abs_of_pos hb,lt_div_iff₀ hb] at hbad
   rw [mul_assoc]
   exact (mul_le_mul_of_nonneg_left hlow hε.le).trans_lt hbad
+
+theorem CountClose.ratioOne (h : CountClose f g G) (hf : H1Density f)
+    (h0 : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
+    (hG : SampleRegime cubeTime (fun n => G n)) {a : ℝ} (ha : a < 22/51)
+    (hGa : ∀ᶠ n in atTop, (G n:ℝ) ≤ (n:ℝ)^a) : RatioOne f g G := by
+  have hu : ∀ᶠ n in atTop, (G n:ℝ) ≤ (n:ℝ)^(3/4:ℝ) := by
+    filter_upwards [hGa,(tendsto_natCast_atTop_atTop (R := ℝ)).eventually_ge_atTop 1] with n hle hn
+    exact hle.trans (rpow_le_rpow_of_exponent_le hn (by linarith))
+  exact h.ratioOne_of_upper hf h0 hne hG hu
 
 end OracleCount.GridCone
