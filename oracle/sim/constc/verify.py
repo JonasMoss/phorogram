@@ -95,7 +95,9 @@ def main():
         height = stage("chord.py (3f)", chord.conditional)
         cubic, noise = stage("excursion.py (3b)", excursion.split_inputs)
         saving = stage("split.py (3d)", split.certify_splits, cubic, noise)
-        upper = stage("children.js (3e)", refinement, node, cubic, noise, saving)
+        split_upper = stage("children.js (3e)", refinement, node, cubic, noise, saving)
+        import chain
+        upper = stage("chain.py (3m)", chain.certify, cubic, noise)
 
     with flint.ctx.workprec(150):
         stage("tracking.js (Proposition 12)", tracking, node, upper)
@@ -106,7 +108,7 @@ def main():
         stage("curvature.py (3g)", curvature.certify)
         stage("conditional_shift.py (3h)", conditional_shift.brownian, height)
         stage("conditional_shift.py (Proposition 11)", conditional_shift.grid_correction,
-              height, upper)
+              height, split_upper)
         stage("second_order.py (3i)", second_order.brownian, height)
         grid = stage("second_order.py (grid corollary)", second_order.grid_correction,
                      height, upper)

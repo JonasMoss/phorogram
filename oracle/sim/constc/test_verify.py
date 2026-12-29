@@ -28,7 +28,7 @@ class Handoffs(unittest.TestCase):
             return verify.refinement("node", bound.CUBIC, bound.NOISE, saving)
 
     def test_combination_uses_both_savings(self):
-        self.assertEqual(self.refinement(), bound.UPPER)
+        self.assertEqual(self.refinement(), bound.SPLIT_UPPER)
         with self.assertRaisesRegex(AssertionError, "combined split"):
             self.refinement(saving="0.049601")
         with self.assertRaisesRegex(AssertionError, "second split"):
@@ -49,7 +49,7 @@ class Handoffs(unittest.TestCase):
 
     def test_reject_unproved_consequences(self):
         for change, message in ((dict(cost="0.15374795"), "beta"),
-                                (dict(correction="0.03156"), "establish c")):
+                                (dict(correction="0.03261"), "establish c")):
             grid = bound.GRID._replace(**change)
             with self.subTest(change=change), redirect_stdout(StringIO()):
                 with self.assertRaisesRegex(AssertionError, message):
@@ -59,7 +59,7 @@ class Handoffs(unittest.TestCase):
         with redirect_stdout(StringIO()):
             bound.consequences(bound.CHORD_K, bound.LOWER, bound.UPPER, bound.AVERAGED)
             for change, message in ((dict(error="0.007316"), "beta"),
-                                    (dict(correction="0.033051"), "establish c")):
+                                    (dict(correction="0.03420"), "establish c")):
                 grid = bound.AVERAGED._replace(**change)
                 with self.subTest(change=change), self.assertRaisesRegex(AssertionError, message):
                     bound.consequences(bound.CHORD_K, bound.LOWER, bound.UPPER, grid)

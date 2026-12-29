@@ -21,7 +21,7 @@ This argument awaits independent AI review. No human has read this.
 
 **Computer-assisted.** At all widths and prices the [lower bound
 on risk](#a-lower-bound-inside-the-unresolved-region) gives
-$K_*>0.587$. In particular even hindsight tuning costs over $2.39$
+$K_*>0.587$. In particular even hindsight tuning costs over $2.45$
 times the risk of placing the cuts by true loss.
 The [dilation test](#price-and-width-exclusions)
 and [jump plateau bound](bin-response.md#8-averaging-on-the-jump-plateaux)
@@ -2462,10 +2462,10 @@ Expected score deficits $o(L)$ are allowed.
 The [attained minimum](knot-noise.md#hindsight-over-all-widths-and-prices)
 therefore satisfies
 $$
- K_*>0.587>\tfrac23 r_*,\qquad K_*>2.39\,C,
+ K_*>0.587>\tfrac23 r_*,\qquad K_*>2.45\,C,
 $$
-where $C<0.24499$ by [two levels of splits](brownian-constant.md#3e-refining-both-sides-of-the-quartic-split).
-The [arithmetic check](../sim/constc/bound.py) uses $2.39(0.24499)<0.587$.
+where $C<0.23886$ by [recursive hull contacts](brownian-constant.md#3m-following-one-chain-of-hull-contacts).
+The [arithmetic check](../sim/constc/bound.py) uses $2.45(0.23886)<0.587$.
 Thus even hindsight choice of both tuning parameters leaves a
 strict gap to the oracle placing cuts by true loss. The comparison
 with equal bins remains open. An independent AI agent checked the
