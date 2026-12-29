@@ -3980,10 +3980,31 @@ consecutive bins by the scheduled single-bin cap.
 removes the triple cap assumption in the activation result for
 priced menu winners with $W\ge600$ and $8\cdot10^6p\le W^3x$,
 $x=2\log n/3$. It retains the scan, regularity, schedule and
-isolated high short pair conditions above. The existing upper
-price in the bracket also depends on $W$. Coverage of the required
-price range and transfer to the split fitted path remain open.
+isolated high short pair conditions above.
 Build with <code>lake build HistogramAIC.LikelihoodBisection</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.MergePrice.upper</code>](../lean/HistogramAIC/LikelihoodMergePrice.lean)
+gives an upper price test using a smaller count threshold $H$.
+Suppose the absolute reward of each bin with at most $H$ observations
+is bounded by $C_H$, and the menu cap is at least $H$. At a price
+above $3C_H$ any two adjacent bins with combined count at most $H$
+could be merged profitably. Pairing consecutive bins within each
+of $b$ blocks gives $H$ times the total winning count at most
+$2n+bH$, allowing one unpaired bin per block.
+
+[<code>Short.MergePrice.bracket_event</code>](../lean/HistogramAIC/LikelihoodMergePrice.lean)
+takes $V\ge1$, $Vc\ge1$, $W\ge20000V$ and uses the trial and
+low-price hypotheses of <code>Pair.bracket_event</code>. With
+$H=2\lceil4nV/\mathrm{scale}(n)\rceil$, the merge test bounds
+the total count by $\mathrm{scale}(n)/V$ at prices within one
+mesh step below $400000V^3x$ or higher.
+[<code>Short.MergePrice.trim</code>](../lean/HistogramAIC/LikelihoodMergePrice.lean)
+discards prices above that ceiling and preserves the bracket for
+every target in the count window, with the same spacing, winner
+bound and exceptional event. Every remaining price satisfies the
+bisection condition. Transfer to the split fitted path remains open.
+Build with <code>lake build HistogramAIC.LikelihoodMergePrice</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
