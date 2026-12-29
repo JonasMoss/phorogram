@@ -40,7 +40,7 @@ leaves the mean too low to prove the comparison.
 [Replacing two interior cuts by one](#one-new-cut-in-place-of-two)
 strictly raises the mean over the common list minimum. Including
 the neighbours of the central bin gives a mean lower bound
-above $0.3297687$ at $d=1.9$ and zero price with the two-bin tests.
+above $0.3297974$ at $d=1.9$ and zero price with the two-bin tests.
 [Using only the total noise increment](#what-the-total-increment-can-certify)
 for a pair leaves too much freedom even if the path determines
 which pair to test. [Keeping both increments at the shared cut](#two-increments-at-a-common-cut)
@@ -4820,9 +4820,9 @@ $V(C)=2d(C-b)$. For the [local tests](#testing-every-triple) and
 the [32 levels](#how-much-do-crossings-contribute),
 $$
  \begin{aligned}
- E U&>0.3297474,& E N&>0.3367340,\\
- \Pr\{V(Q_2)>1/4\}&>0.1628988,&
- \Pr\{V(Q_2)>1/2\}&>0.0801248,\\
+ E U&>0.3297474,& E N&>0.3392324,\\
+ \Pr\{V(Q_2)>1/4\}&>0.1642380,&
+ \Pr\{V(Q_2)>1/2\}&>0.0804396,\\
  \Pr\{U>r_*\}&\ge0.0020433.
  \end{aligned}
 $$
@@ -5709,9 +5709,9 @@ billionths.
 | 2 | 67943 | 121200 |
 | 3 | 4671 | 6094 |
 
-**Lower walls at larger distances.** The following stronger
-bounds in billionths replace the three rows above for the
-combined sum. They still use just **one two-bin split** against
+**Lower walls at larger distances.** These stronger
+bounds in billionths replace the three rows above before
+the short-cut refinement below. They still use just **one two-bin split** against
 every affordable central triple.
 
 | Level | Fixed at zero | In the interval | $L$ | End of step and new height |
@@ -5777,22 +5777,231 @@ drop in cells, omitting index changes greater than 280 within a step.
 On the last step use the same integrated survival and visit bounds
 as before. These events at a given level can overlap the old ones.
 
-For $U$ use (LB) with the [location additions](#where-the-two-cheapest-endpoints-can-lie)
+**Separating short cuts from the score walls (Computer-assisted).**
+The table bounds $\Pr\{V(Q_2)>j/4\}$ and
+$\Pr\{V(D_{\rm cut})>j/4\}$ from below in trillionths on events
+disjoint from the credited paths for $U$. These rows replace
+the descending-wall credits. Use one row per level. The second
+test can retain one old cut and move the other.
+The [score checker](../sim/homogeneous/check-local-groups.py)
+and [barrier sums](../sim/homogeneous/check-local-rivals.cpp)
+were reviewed by a separate AI agent. The review included
+independent summation using the same transition kernels and
+cross-checks of the strip probabilities. No human has read this.
+
+| Test | $j$ | Mass | $h$ | $C$ | End of step and height |
+|:--|--:|--:|--:|--:|:--|
+| $Q_2$ | 1 | 2707294252 | 20 | 6 | (145,105), (160,95), (180,85), (200,50), (300,10) |
+| $Q_2$ | 2 | 499473385 | 31 | 13 | (182,125), (200,95), (220,70), (245,35), (300,15) |
+| $Q_2$ | 3 | 53261373 | 41 | 23 | (221,145), (250,95), (300,45) |
+| $D_{\rm cut}$ | 1 | 2806169896 | 16 | 4 | (145,115), (160,105), (180,95), (200,60), (300,20) |
+| $D_{\rm cut}$ | 2 | 926578855 | 18 | 5 | (182,150), (200,120), (220,95), (245,60), (300,40) |
+| $D_{\rm cut}$ | 3 | 325695677 | 18 | 5 | (221,175), (250,125), (300,75) |
+
+**The path conditions.** Read the parameters in hundredths. Use
+the same $v=j/4$, $B_\pm$ and $T,A$ as above. Let $z$ be the
+joint maximum of $-B_\pm(x)-Cx/h$ on $[0,h]$, rounded down to
+a multiple of $.05$. On each half path use a separate upper bound
+$b$ on $B_\pm$ there. Since $Th^2/2\le C$, some $|r|\le h$
+satisfies $F(r)\le-z$. Require the displayed lower steps $l$ on
+$B_\pm+z$ starting only at $1+h$. Additional lower walls on
+$[1,3]$ depend on $d'=b+z$ and will exclude the short cuts.
+
+Use $|B_+(1)-B_-(1)|<\sqrt{2v}$ for separation. The
+[time-one argument](#where-the-two-cheapest-endpoints-can-lie)
+applies to both orientations of the central calculation.
+
+**Which reply to use.** Keep the central triple with cuts
+$-u,-s,t,w$, $u=s+a$, $p=s+t$, $w=t+c$, and heights $P,M,N,D$
+as above. Reflect so $s\le t$. If $s,t>h$ for the first test,
+or if $t\le1-h$ for the second test, use the two-bin challenger
+at $r$. In the first case the old bound on $p$ gives $t<1$.
+In the second $s\ge1-t\ge h$. Hence both outside cuts have
+distance at least $1+h$ and the same [descending-wall calculation](#other-disjoint-paths-and-the-combined-sum)
+applies. The function `rival_scores` uses $p<1.19,1.30,1.40$
+respectively, verified by the middle width cost. For the second
+test it intersects the range of $t$ with $t\le1-h$.
+
+Write $q=(1-t)_+$ on the remaining triples. When $q>0$ we
+have $w\ge2-h\ge1+h$, so $D\ge l(w)-z$. A step beginning at
+$x$ requires $c\ge\max(1,x-1+q)$. For either test put
+$$
+ \rho(f,g,S)=\min_{a\ge f}\{.5715(a^2-1)+g^2/(a^2+S)\}.
+$$
+Evaluate at $f$ if $.5715(f^2+S)^2\ge g^2$, otherwise use
+$2g\sqrt{.5715}-.5715(1+S)$ for $g\ge0$.
+
+**First test, $s\le h$.** The left endpoint distance $u$
+cannot exceed the first step end by the left width cost,
+as checked in `short_cut`. Suppose $M\le b$ and $(P-M)^2\ge g^2$,
+$g\ge0$. The total loss in excess units is at least
+$$
+ (1-s)\rho(f,g,0)+1.143(s-q)
+ +q\min_x \rho\big(\max(1,x-1+q),(l_x-d')_+,s\big),
+$$
+where $f$ is any lower bound on $a$ at least one and $l_x$
+is the height of the step starting at $x$. Indeed $p\ge1+s-q$
+and its overlap is at least one. For $q>0$ the overlap is $p$
+and $pq\le s$. By Cauchy the increments from $-s$ to $w$ cost
+at least $q(D-M)^2/(pq+c^2)$. For $q=0$ omit the last term.
+
+Use cells of width $.001$ for $s$ and $.01$ for $q$ and $u$.
+For each cell of $u$, raise the wall on $P+z$ until taking $g$
+to be the positive part of that wall minus $d'$ makes the lower
+cost exceed $v$ for all compatible cells. Indeed $(P-M)^2\ge g^2$
+follows from the two walls for $g>0$ and always holds for $g=0$.
+Use $s\le u-1$, $f=\max(1,u-s)$, worst endpoints and round $f$ down to hundredths.
+
+**Second test, $q\le h$.** Retain $t$ and move $-s$ to $-q$.
+Put $\delta=s-q$, $o=1+\delta$ and $e=1-s$. The middle overlap
+is $o$, and $p\ge o$ so $Ao(o^2-1)\le v$, giving
+$\delta<.40$ and $e\ge.40$. Write
+$$
+ \alpha=(P-M)/a,\qquad \beta=(N-M)/p,\qquad \gamma=(D-N)/c.
+$$
+The two old slopes directed outwards are
+$L=\alpha+T(u+s)/2$ and $R=\beta+T(t-s)/2$. Their sum is positive,
+since $|\alpha+\beta|\le\sqrt{v(1/e+1/o)}<T$.
+Both outward increments increase by $M-B_-(q)+T(s^2-q^2)/2$,
+and the widths change by $\delta,-\delta$. The tangent
+$X^2/y\ge 2LX-L^2y$ and its counterpart for $R$ therefore bound
+the gain below by
+$$
+ (L+R)\{2(M-B_-(q))+\delta[T(s+q)-L+R]\}.
+$$
+A nonpositive gain implies
+$$
+ M\le b+\delta(\alpha-\beta)/2+K,\qquad
+ K=T\delta(a+\delta-1)/4
+$$
+since $s-t-2q\le\delta-1$. This is also valid for a move
+of length zero.
+
+Let $W=v-.5715[o(o^2-1)+e(a^2-1)]$. For $q>0$ the vector
+$Z=(\sqrt e\,\alpha,\sqrt o\,\beta,\sqrt q\,\gamma)$ has squared
+norm at most $W-.5715q(c^2-1)$. Since then $p=o$,
+$$
+ P-b-K\le U\cdot Z,\qquad D-b-K\le V\cdot Z,
+$$
+where
+$$
+ U=\left(\frac{a+\delta/2}{\sqrt e},\frac{-\delta/2}{\sqrt o},0\right),
+ \qquad
+ V=\left(\frac{\delta/2}{\sqrt e},\frac{1+\delta/2}{\sqrt o},\frac c{\sqrt q}\right).
+$$
+The projection of $Z$ on $U$ contributes at most
+$$
+ J=\frac\delta2\sqrt{W/e}
+     \left(1-\frac e{o(a+\delta/2)}\right)
+$$
+to $V\cdot Z$. Indeed $U\cdot V\ge0$ and
+$\|U\|\ge(a+\delta/2)/\sqrt e$. Also
+$q\|V\|^2=c^2+S$ where
+$S=q[1+(\delta^2/4)(1/e+1/o)]$. Cauchy applied to the
+orthogonal component therefore gives
+$$
+ \begin{aligned}
+ W'&=W-q\min_x\rho\big(\max(1,x-1+q),(l_x-d'-K-J)_+,S\big)\ge0,\\
+ P+z&\le d'+K+\|U\|\sqrt{W'} .
+ \end{aligned}
+$$
+For $q=0$ retain just the first two coordinates of $U,Z$
+and take $W'=W$, giving the same last bound.
+
+The function `retain_cut` takes cells of width $.01$ for
+$q,\delta$ and $.02$ for $a$. Raise the left wall strictly
+above this last bound on every resulting interval of $u$.
+For $K,\|U\|^2,J,S,W,W'$ use upper bounds by taking worst
+endpoints in the displayed formulas. Negative upper budgets
+exclude a cell. The checker rounds rates down to millionths
+using $\sqrt{.5715}>.75595$. It rounds $K,\|U\|^2,J$ up to
+millionths, $S$ up to thousandths and the budgets up to
+billionths. For both tests take the maximum wall on each $.05$
+panel starting at one, restarting the panels at $1+h$. Impose
+both walls at each break. This rules out every cheap list in
+the first test and every cheap pair with the same mark in
+the second, choosing the tested list by the sign of that mark
+as before. The [verifier](../verify_gap.py) compares the level,
+choice of reply, $h,C$ and every wall step used in the two
+programs before summing their results.
+
+**Bridge sums.** Keep $z=0,.05,\ldots,1$ and use $b=.05,.10,
+\ldots,2.50$. For each early endpoint $x=B_\pm(h)$ calculate
+the conditional probability of staying between $-z-Ct/h$ and
+$b$ up to $h$. Put $a=z+b$, $a'=a+C$. For $z>0$ and an interior
+endpoint the probability is
+$$
+ \sum_{k\in\mathbb Z}
+ \left[e^{-2k(kaa'+ax+Cb)/h}-
+ e^{-2(z+ka)(x+z+C+ka')/h}\right].
+$$
+Indeed subtract the lower boundary and divide by the strip width
+$a+Ct/h$. In time $ta'/(ha+Ct)$ the resulting bridge goes from
+$z/a$ to $(x+z+C)/a'$ with variance parameter $h/(aa')$, by its
+mean and covariance. Apply the ordinary image formula on $[0,1]$,
+dividing by the free density. For $z=0$ survival is zero.
+Use $|k|\le m$ with $2m(m-1)aa'/h\ge32$. Each omitted term
+is bounded in magnitude by $e^{-2(|k|-1)^2aa'/h}$ for each of
+its two images. The geometric tail from either end has ratio
+below $.8$ since $a\ge.10$ and $h\le.41$, so one billionth
+covers the sum of both tails.
+
+For each $.01$ cell of $x$ bound the survival probability and
+distinguish depth below $z$, in $[z,z+.05)$, or below $z+.05$.
+For this step write the survival probability as
+$$
+ 1-L_z(x)-U(x)+R_z(x),\qquad
+ L_z(x)=e^{-2z(x+z+C)/h},\qquad U(x)=e^{-2b(b-x)/h}.
+$$
+These first terms use the direct image at $k=0$ and the reflected
+images at $k=0,-1$. Bound each term of $R_z$ at its worst endpoint.
+For survival use the larger endpoint value of $L_z+U$ by convexity.
+For the band put $e=z+.05$ and subtract the two survivals.
+The upper hit $U$ cancels. Use the lower bound on $R_e$ minus
+the upper bound on $R_z$. For $L_z-L_e$ use the smaller endpoint
+value since
+$$
+ L_z-L_e=L_z(1-e^{-2(e-z)(x+z+e+C)/h})
+$$
+is log concave on $x\ge-z-C$. If the shallower survival is zero
+throughout the cell, simply use survival at $e$ for the band.
+For each of these three events take running maxima over increasing
+$b$. Allocate each
+increase disjointly to that value of $b$, possible conditionally
+at every $x$ in the cell since the events are nested in $b$.
+Use the resulting weights with the free density to $h$, a
+free step to one and the required lower walls from one to three.
+The [Jensen bounds](#two-increments-at-a-common-cut) apply on
+each box of observation heights. Keep $[-2.5,2.5)$ at $h$ and
+$[0,5)$ at one. Beyond one use coordinates translated up by $z$,
+keeping $[0,7)$ at wall changes and at three. The backward
+calculation depends only on $d'$.
+
+Use the same exponential and $\pi$ enclosures as there, bounding
+$e^{-y}$ above by one billionth for $y\ge32$. Round transitions
+and backward masses down to billionths. Match original cells at
+one whose largest separation is at most $\sqrt{2v}$, ignoring
+null boundaries. For each $z$ take the left depth in its band
+and the right below $z+.05$, then the left below $z$ and the
+right in its band. These choices are disjoint over all $z$.
+
+**Combined count.** For $U$ use (LB) with the [location additions](#where-the-two-cheapest-endpoints-can-lie)
 through level nine and the scalar test alone at levels 10 to 20.
 At level eight, $b+2/(2d)>r_*$, giving the stated probability
 for $U$ above the equal-bin benchmark.
 This gives a score-free sum of at least $0.335153606$.
-For $D_{\rm cut}$ add the interval column of the descending walls
-at levels one through three.
+Use the first three short-cut rows for $Q_2$. For $D_{\rm cut}$
+replace them by the other three rows. The two tests can count
+the same paths.
 
 For levels 4 through 16 use the [movable dip](#a-movable-dip-with-a-choice-of-replies).
 On those events $V(U)\le V(Q_3)\le j/4$, so each addition is disjoint
 from the central test at its own level. Replace the 41 billionths
 from the fourth score event entirely. This gives $E N(D_{\rm cut})
-\ge0.336734005953$. Adding the [first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
+\ge0.339232458381$. Adding the [first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
 gives
 $$
- E N(Q_{23})\ge E N(H_2)>0.336734045169 .
+ E N(Q_{23})\ge E N(H_2)>0.339232497597 .
 $$
 Use all $39216$ trillionths from (D1). Strictness also follows
 from the positive gain at the step from $D_{\rm cut}$ to $H_1$.
@@ -5806,7 +6015,7 @@ has $V(U)\le0.2048$ and those rows use only $U$.
 **Integrating the central bounds (Computer-assisted).** With the
 same assumptions the mean bounds are
 $$
- E U>0.3297474,\quad E Q_2>0.3297687,\quad E Q_{23}\ge E H_2>0.3297695 .
+ E U>0.3297474,\quad E Q_2>0.3297974,\quad E Q_{23}\ge E H_2>0.3298157 .
 $$
 The [neighbour calculation](#charging-the-neighbour-on-each-side)
 works at any positive budget $v$ used here. Run it on the coarser
@@ -5820,9 +6029,9 @@ $$
  \end{cases}
 $$
 Keep the 109 distinct values. At $x=3000j$ through $j=20$
-also include the bounds above for $U$. For $Q_2$ add the three
-descending-wall contributions to those bounds. For $H_2$ include
-the movable dip and (D1) as well. Use the larger of the two
+also include the bounds above for $U$. For $Q_2$ add its three
+short-cut rows. For $H_2$ instead use the three joint rows,
+the movable dip and (D1). Use the larger of the two
 bounds wherever a budget repeats. For each of these three tables
 write $p_x$ for the running maximum from the largest $x$ down,
 in trillionths. The [verifier](../verify_gap.py) uses
@@ -5835,7 +6044,7 @@ endpoints, since $2d\cdot12000=45600$. No disjointness between
 different levels is needed. The integration and code have had no
 independent AI review. No human has read this.
 
-**A crossing on the same path.** In the first row take $z=0$,
+**A crossing on the same path.** In the first half-unit row take $z=0$,
 impose the fixed early upper bound $L-G$ and insert time $1.5$.
 Require all three unit increments between $-1.5,-.5,.5,1.5$
 to have magnitude at most $.32$, keeping cell indices differing
@@ -8300,11 +8509,14 @@ python3 oracle/verify_gap.py full
   coarser mesh and compares both convolution meshes with direct sums
   of discrete masses. It enumerates the two ways to witness a minimum
   band on a five-panel model and checks both location sums in the
-  first gap group at level one. It reproduces the 8-step lattice batch and replays
+  first gap group at level one. It checks the joint short-cut
+  mass at level three, leaving its rational score checks for Full.
+  It reproduces the 8-step lattice batch and replays
   the [global test](global-risk.md#rechecking) and checks that invalid
   inputs, insufficient evidence and disabled assertions cause failures.
 * **Full** includes all 18 central and 74 pair rows, the finer neighbour
   integration, the 109 budgets for the mean, all 54 location groups,
+  the six short-cut probabilities and their matching score profiles,
   the [upper bounds](#how-high-the-score-tests-must-reach)
   with only three-to-three tests, the remaining local
   checks below, the [width and price checks](homogeneous-gap.md#where-to-resume)
@@ -8348,7 +8560,7 @@ In the first nine rows each filename begins with `check-local-`.
 |:--|:--|:--|
 | [Height boxes](#bounding-the-joint-minimum-on-a-height-box) and [central peaks](#checks-on-paths-with-a-central-peak) | [score.js](../sim/homogeneous/check-local-score.js) | **Computer-assisted** checks on individual boxes and the recursion |
 | [Score-free benchmark](#a-benchmark-without-the-score) and [paired points](#pairing-points-one-bin-apart) | [geometry.js](../sim/homogeneous/check-local-geometry.js), [pairs.py](../sim/homogeneous/check-local-pairs.py) | **Computer-assisted** bounds and the [limit of using total increments](#what-the-total-increment-can-certify) |
-| [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) `central`, `dense`, `locations` and `integral`, plus [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** central count and mean, with location additions through level nine and descending walls through level three |
+| [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) `central`, `dense`, `locations` and `integral`, plus [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** central count and mean, with location additions through level nine and [short-cut probabilities](../sim/homogeneous/check-local-rivals.cpp) through level three |
 | [How high the score tests must reach](#how-high-the-score-tests-must-reach) | [mixture.py](../sim/homogeneous/check-local-mixture.py), [mixture.cpp](../sim/homogeneous/check-local-mixture.cpp) and `halves.cpp ceiling` | **Computer-assisted** upper bounds from rigid lists |
 | [Movable dip](#a-movable-dip-with-a-choice-of-replies) | [arms.cpp](../sim/homogeneous/check-local-arms.cpp) and [arms.py](../sim/homogeneous/check-local-arms.py) | **Computer-assisted** score additions at levels 4 through 16, with passing three-bin lists on the same paths |
 | [First-level crossing](#an-explicit-crossing-at-the-first-level) | [sharing.py](../sim/homogeneous/check-local-sharing.py) | **Computer-assisted** first-level crossings from sharing both bins and [adding the second triple](#a-first-level-crossing-from-a-dip-between-possible-cuts), plus disjoint contributions for $U$ and $H_2$ |
@@ -8368,7 +8580,7 @@ short on each grid. Neither observation certifies a continuum probability.
 #### What remains to certify
 
 **Next calculation.** The [combined sum](#other-disjoint-paths-and-the-combined-sum)
-is below one. Of the amount credited there, less than $0.0016$
+is below one. Of the amount credited there, less than $0.0041$
 comes from testing the score. Even estimating the first seven levels
 perfectly cannot settle the sum without [higher crossings](#how-high-the-score-tests-must-reach).
 
@@ -8423,7 +8635,7 @@ retains the common cut height. [Charging both neighbours](#charging-the-neighbou
 strengthens the first twenty levels. The [location test](#where-the-two-cheapest-endpoints-can-lie)
 also excludes pairs that cannot span a legal central bin.
 Most of this sum already holds for $U$. The first three levels also
-use one split chosen over an interval. The [next thirteen](#a-movable-dip-with-a-choice-of-replies)
+allow a split near zero or a move retaining the other cut. The [next thirteen](#a-movable-dip-with-a-choice-of-replies)
 allow the reply to depend on the extensions of the middle bin.
 [Even full credit through level seven](#how-high-the-score-tests-must-reach)
 requires three-to-two gains higher up to reach eight.

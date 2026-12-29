@@ -257,7 +257,7 @@ def check_packing():
     assert transfer(a[::-1], pack(b), len(a)-1, 7) == expected
 
 
-def stepped_score(row, walls):
+def stepped_score(row, walls, retain=False):
     """A different minimum height for each outer distance."""
     j, h, G, L, M, R, C = row
     assert all(i % 5 == 0 for i in (L, *(z for _, z in walls)))
@@ -269,9 +269,10 @@ def stepped_score(row, walls):
     v = Q(j, 4)
     A, lo, hi = Q(6859, 12000), Q('2.6189'), Q('2.619')
     assert lo**2 < 12*A < hi**2 and hi*h*h <= 2*C
-    assert R >= 1+h and (R-h >= 2 or (1-h)*A*((R-h)**2-1) >= v)
-    assert ((1-h)*G**2 > v if G**2 <= A else 4*G**2*A > (v/(1-h)+A)**2)
-    assert A*M*(M**2-1) > v and M < 1+h
+    assert R >= 1+h and A*M*(M**2-1) > v
+    if not retain:
+        assert M < 1+h and (R-h >= 2 or (1-h)*A*((R-h)**2-1) >= v)
+        assert ((1-h)*G**2 > v if G**2 <= A else 4*G**2*A > (v/(1-h)+A)**2)
 
     def price(s, t, a, b, p, excess, cap, diff, value):
         # Only nominate multipliers here. A rational check must pass below.
@@ -297,7 +298,9 @@ def stepped_score(row, walls):
         a, B = left
         b, D = right
         t, H = max(s, p-S), P-s
-        if s > H:
+        if retain:
+            H = min(H, 1-h)
+        if t > H:
             return True
         W = v-A*(p*(p*p-1)+(1-S)*(a*a-1)+(1-H)*(b*b-1))
         if W < 0:
@@ -333,6 +336,21 @@ def stepped_score(row, walls):
         mid = (x+y)/2
         for span in ((x, mid), (mid, y)):
             todo.append(box[:i]+[span]+box[i+1:])
+
+
+def rival_scores():
+    """Dual bounds for the six rows of check-local-rivals.cpp."""
+    for row, stairs in [
+            ((1, 20, 56, 105, 119, 145, 6), [(160, 95), (180, 85), (200, 50), (300, 10)]),
+            ((2, 31, 86, 125, 130, 182, 13), [(200, 95), (220, 70), (245, 35), (300, 15)]),
+            ((3, 41, 123, 145, 140, 221, 23), [(250, 95), (300, 45)]),
+            ((1, 16, 0, 115, 119, 145, 4), [(160, 105), (180, 95), (200, 60), (300, 20)]),
+            ((2, 18, 0, 150, 130, 182, 5), [(200, 120), (220, 95), (245, 60), (300, 40)]),
+            ((3, 18, 0, 175, 140, 221, 5), [(250, 125), (300, 75)])]:
+        stepped_score(row, stairs, retain=not row[2])
+        j, h, g, height, _, end, c = row
+        print("Rival profile", int(not g), j, h, c, end, height,
+              *(v for step in stairs for v in step))
 
 
 @lru_cache(None)
@@ -617,6 +635,7 @@ if __name__ == '__main__':
         assert isinstance(bound, Q) and bound*10**digits > minimum
         print('Plateau crossing up to level, digits, lower bound:',
               j, digits, bound*10**digits//1)
+    rival_scores()
     shared_cut_checks()
     score_checks()
     check_small_grid()

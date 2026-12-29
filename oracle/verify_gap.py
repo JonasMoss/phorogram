@@ -74,7 +74,7 @@ def guard_tests(tmp):
     for stem in guarded:
         run(PYTHON, "-O", stem + ".py", status=1, diagnostic=b"assertions")
     for stem in ("check-half-bridge", "check-local-halves", "check-local-strips",
-                 "check-local-arms", "check-local-mixture"):
+                 "check-local-arms", "check-local-rivals", "check-local-mixture"):
         run("g++", "-std=c++17", "-DNDEBUG", "-E", stem + ".cpp", "-o", "/dev/null",
             status=1, diagnostic=b"assertions required")
     for cmd in ("local-triples --overlap 128 2", "local-triples 8a", "local-triples 8 1",
@@ -83,7 +83,7 @@ def guard_tests(tmp):
                 "check-local-halves pair 1 2x", "check-local-halves dual 1 1",
                 "check-local-halves dense 1 3", "check-local-halves integral 1 3",
                 "check-local-halves ceiling 1 3", "check-local-halves locations 1 10",
-                "check-local-strips extra"):
+                "check-local-rivals extra", "check-local-strips extra"):
         exe, *args = cmd.split()
         if run(tmp / exe, *args, cwd=tmp, status=2, diagnostic=b"usage:"):
             raise RuntimeError(f"unexpected output for invalid command {cmd}")
@@ -211,7 +211,7 @@ def check_sums(output):
     if any(a < b for a, b in zip(dense, central)):
         raise RuntimeError("neighbour calculation lost mass")
     lower = sum(dense) + sum(locations)
-    # The new endpoint barriers replace the same three events at one.
+    # Recheck the two coarser score bounds independently of the new credit.
     steps = rows("groups", "Descending walls, level, fixed, interval", 3)
     required = [(1, 842061, 1368011), (2, 137232, 184654), (3, 6846, 7327)]
     if len(steps) != 3 or any(i != j or low < base or high < mass or high < low
@@ -222,16 +222,38 @@ def check_sums(output):
             raise RuntimeError("invalid constant wall contributions at one")
     if any(t < r for (_, _, t), (_, _, r) in zip(steps, unit)):
         raise RuntimeError("descending walls lost mass")
+
+    # Reconcile the walls used for score feasibility and probability.
+    def profiles(name):
+        return [s for s in output[name].splitlines() if s.startswith(b"Rival profile ")]
+
+    labels = profiles("rivals")
+    if (len(labels) != 6 or labels != profiles("groups") or
+            [s.split()[2:4] for s in labels] !=
+            [[str(i).encode(), str(j).encode()] for i in range(2) for j in range(1, 4)]):
+        raise RuntimeError("inconsistent short-cut walls")
+
+    def short_rows(name, floors):
+        lines = [s for s in output["rivals"].decode().splitlines() if s.startswith(name + " level ")]
+        weights = [int(s.split()[-1]) for s in lines]
+        if len(lines) != len(floors) or any(
+                line != f"{name} level {j} in trillionths {value}" or value < floor
+                for j, (line, value, floor) in enumerate(zip(lines, weights, floors), 1)):
+            raise RuntimeError("invalid short-cut contributions")
+        return weights
+
+    two = short_rows("Two", (2707294252, 499473385, 53261373))
+    joint = short_rows("Joint", (2806169896, 926578855, 325695677))
     arms = rows("arms", "Movable dip, level and trillionths:", 2)
     minima = (7053960, 5179652, 3464132, 2147047, 1244580, 677553, 347163,
               167354, 75756, 32074, 12611, 4567, 1504)
     if [j for j, _ in arms] != list(range(4, 17)) or any(
             z < bound for (_, z), bound in zip(arms, minima)):
         raise RuntimeError("incomplete movable dip contributions")
-    combined = 1000*(lower + sum(t for _, _, t in steps)) + sum(z for _, z in arms)
-    if (lower < 335153606 or combined < 336734005953 or
-            combined + reversals[0][0] < 336734045169 or
-            initial[0]+steps[0][2] < 162898810 or initial[1]+steps[1][2] < 80124801):
+    combined = 1000*lower + sum(joint) + sum(z for _, z in arms)
+    if (lower < 335153606 or combined < 339232458381 or
+            combined + reversals[0][0] < 339232497597 or
+            1000*initial[0]+two[0] < 164238093252 or 1000*initial[1]+two[1] < 80439620385):
         raise RuntimeError("combined level bounds too low")
     weighted = sum(pair[:40]) + 4 * sum(pair[40:62]) + 8 * sum(pair[62:])
     weighted += sum((b - a + 1) * mass for a, b, mass in extra)
@@ -272,14 +294,16 @@ def check_sums(output):
     for i, p in enumerate(locations):
         levels[i] += 1000*p
     bounds = [integrate(levels)]
-    for j, _, p in steps:
-        levels[j-1] += 1000*p
-    bounds.append(integrate(levels))
+    two_levels = levels.copy()
+    for j, (a, b) in enumerate(zip(two, joint)):
+        two_levels[j] += a
+        levels[j] += b
+    bounds.append(integrate(two_levels))
     for j, p in arms:
         levels[j-1] += p
     levels[0] += reversals[0][0]
     bounds.append(integrate(levels))
-    if any(x <= Fraction(y) for x, y in zip(bounds, ('0.3297474', '0.3297687', '0.3297695'))):
+    if any(x <= Fraction(y) for x, y in zip(bounds, ('0.3297474', '0.3297974', '0.3298157'))):
         raise RuntimeError(f"insufficient integrated means {bounds}")
 
 
@@ -301,6 +325,7 @@ def batch(pool, tasks):
 def verify(tmp, pool, quick, jobs):
     flags = {"check-local-halves": ["-march=native"],
              "check-local-strips": ["-fsanitize=undefined", "-fno-sanitize-recover=all"],
+             "check-local-rivals": ["-Wall", "-Wextra"],
              "local-triples": ["-Wall", "-Wextra"]}
     builds = {"build " + stem: partial(run, "g++", "-std=c++17", "-O3", *options,
                                       stem + ".cpp", "-o", tmp / stem)
@@ -310,11 +335,14 @@ def verify(tmp, pool, quick, jobs):
     halves = tmp / "check-local-halves"
     tasks = {"dual": partial(run, halves, "dual", diagnostic=b"dual 3 in billionths")}
     if quick:
+        tasks["short-cut sample"] = partial(run, tmp / "check-local-rivals", "--third",
+                                             diagnostic=b"Joint level 3 in trillionths 325695677")
         tasks["movable dip scores"] = partial(run, PYTHON, "check-local-arms.py", "--geometry",
                                             diagnostic=b"All score comparisons passed")
         tasks["central 1"] = partial(run, halves, "central", "1", "1",
                                      diagnostic=b"central 1 in billionths")
     else:
+        tasks["rivals"] = partial(run, tmp / "check-local-rivals")
         tasks["pair"] = partial(run, halves, "pair")
         tasks["ceiling"] = partial(run, halves, "ceiling", diagnostic=b"ceiling after 4 in millionths")
         tasks["integral"] = partial(run, halves, "integral")
