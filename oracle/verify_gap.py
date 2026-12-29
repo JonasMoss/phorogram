@@ -157,7 +157,7 @@ def check_sums(output):
     added = dips[0][0] + shifts[0][0]
     if first + groups[0][2] + added < 91647048 or levels + added < 189344603:
         raise RuntimeError("second-triple bounds too low")
-    if [i for i, _, _ in unit] != [1, 2, 3] or len(reversals) != 1 or reversals[0][0] < 27200:
+    if [i for i, _, _ in unit] != [1, 2, 3] or len(reversals) != 1 or reversals[0][0] < 39216:
         raise RuntimeError("missing unit-height contributions or reversals")
     # Replace the first three rows, including their disjointness tests.
     # The fourth row still uses heights at one half. The entire reversal
@@ -165,7 +165,7 @@ def check_sums(output):
     lower = sum(dual) + sum(central[3:])
     combined = lower + sum(t for _, _, t in unit) + groups[3][2]
     if (lower < 228264476 or combined < 229140846 or
-            combined + reversals[0][0]//1000 < 229140873 or
+            combined + reversals[0][0]//1000 < 229140885 or
             dual[0]+unit[0][2] < 121751824 or dual[1]+unit[1][2] < 54161108):
         raise RuntimeError("Lagrange bounds too low")
     weighted = sum(pair[:40]) + 4 * sum(pair[40:62]) + 8 * sum(pair[62:])

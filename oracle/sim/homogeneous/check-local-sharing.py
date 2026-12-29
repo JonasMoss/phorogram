@@ -444,7 +444,7 @@ def entrance(t, cell):
     return 2*(b-a)*max(0, lead-loss)//t
 
 
-def unit_prefix(right, separate=False):
+def unit_prefix(right, separate=False, negative=False):
     """From the minimum to distance one. Work with entrance derivatives."""
     if separate:
         # For shifts >= .04, this keeps B(0)-B(t) above .14.
@@ -461,14 +461,25 @@ def unit_prefix(right, separate=False):
         keep = [(x, p) for x, p in zip(at, w) if x[0] >= lo]
         return mid, forward(*zip(*keep), mid, mass(500000, lo, 1500))
 
+    @lru_cache(None)
+    def to_right_panel(lo, late):
+        # A negative shift can move the wall at time .70 to distance .81.
+        mid, v = to_middle(lo)
+        level = max(late, -160)
+        keep = [(x, p) for x, p in zip(mid, v) if x[0] >= level]
+        dest = grid(level, 1500)
+        return dest, forward(*zip(*keep), dest, mass(110000, level, 1500))
+
     dest, weights, start = [], [], -400
     for end, low, late in BANDS:
-        mid, v = to_middle(max(low, -140 if right else -270))
+        lo = max(low, -140 if right else -270)
+        mid, v = to_right_panel(lo, late) if negative else to_middle(lo)
         keep = [(x, p) for x, p in zip(mid, v) if x[0] >= late]
         part = grid(start, end)
         assert late <= start
         dest.extend(part)
-        weights.extend(forward(*zip(*keep), part, mass(300000, late, 1500)))
+        time = 190000 if negative else 300000
+        weights.extend(forward(*zip(*keep), part, mass(time, late, 1500)))
         start = end
     return dest, weights
 
@@ -539,11 +550,71 @@ def fresh_prefix():
     return dest, forward(mid, w, dest, mass(300000, -400, 1500))
 
 
+def negative_dip(suffix):
+    """Minimum t=-r, .002 <= r <= .110. Return mass in units of S.
+
+    X_+(2) now has time 2-r between the hit and the former observation
+    at 2. Its increment from X_+(1) appears in the lattice loss.
+    """
+    left, p = unit_prefix(False)
+    right, q = unit_prefix(True, negative=True)
+    far = grid(-350, 1500)
+    tail = backward(left, far, [S]*len(far), mass(1000000, -DIP, None))
+    order = sorted((max(a*a, b*b), x*y//S) for (a, b), x, y in zip(left, p, tail))
+    squares, sums = [], [0]
+    for d, w in order:
+        squares.append(d)
+        sums.append(sums[-1]+w)
+
+    one, early = grid(-400, 1500), grid(-760, 1500)
+    late = []
+    for a, b, after in suffix:
+        for s in range(a, b, 6):
+            t = min(s+6, b)
+            visit = [min((y+DIP)*free(1000*u, y+DIP)//u for y in cell for u in (s, t))
+                     for cell in one]
+            restart = [(j-i)*min(free((700-u)*1000, y+DIP) for u in (s, t) for y in (i, j))
+                       for i, j in early]
+            late.append((t-s, visit, restart, after))
+
+    def dots(rows, vector):
+        return [sum(i*j for i, j in zip(row, vector))//S for row in rows]
+
+    total = 0
+    for a in range(2, 110, 6):
+        b = a+6
+        decay.cache_clear()
+        # From 1-r to 1, from 1.70 to 2-r, then from 2-r to 2.
+        step = mass(b*1000, -400, 1500, shortest=a*1000)
+        to_one = [[step(x, y) for y in one] for x in right]
+        step = mass((300-a)*1000, -760, 1500, shortest=(300-b)*1000)
+        before = [[step(x, y) for x in early] for y in far]
+        step = mass(b*1000, -760, 1500, shortest=a*1000)
+        onward = [[step(x, y) for y in far] for x in far]
+
+        def allowed(x, y):
+            room = 240*10**6-1000*max(z*z for z in x)
+            jump = max((x[0]-y[1])**2, (x[1]-y[0])**2)
+            cap = min((room-r*jump-1)//(1000-r) for r in (a, b))
+            return sums[bisect_right(squares, cap)]
+
+        join = [[allowed(x, y) for y in far] for x in right]
+        for width, visit, restart, after in late:
+            hit = dots(to_one, visit)
+            first = dots(before, restart)
+            last = dots(onward, after)
+            rem = dots(join, [x*y//S for x, y in zip(first, last)])
+            # The factor 1/2 cancels by reflection as for positive shifts.
+            total += width*(b-a)*sum(x*y*z for x, y, z in zip(hit, q, rem))//(1000*S*S)
+    return total
+
+
 def dip_masses():
     """Same right-hand continuation for the crossing and the disjoint count."""
     panels = shifted_prefixes()
     at, weights = fresh_prefix()
-    reversal = separate = fresh = 0
+    reversal = separate = fresh = positive = 0
+    suffix = []
 
     # Backwards from 4.50 to 3.50, then u+1, 2 and 1.70.
     end, outer = grid(-1500, 2600), grid(-1500, 1500)
@@ -555,6 +626,7 @@ def dip_masses():
         w = backward(at_hit_plus_one, outer, tail, step)
         step = mass(b*1000, -350, 1500, shortest=a*1000)
         w = backward(two, at_hit_plus_one, w, step)
+        suffix.append((a, b, w))
         w = backward(early, two, w, mass(300000, -760, 1500))
         # First hit of -DIP after time 1 in [1+s/1000, 1+t/1000].
         for s in range(a, b, 2):
@@ -577,9 +649,11 @@ def dip_masses():
                 # Reflection cancels the 1/2 from the minimum decomposition.
                 # visit is per thousandth of time, shift density per unit.
                 scale = (t-s)*(hi-lo)*after
+                if hi <= 90:
+                    positive += hit*scale//(1000*S**2)
                 reversal += hit*scale//(1000*S**2)
                 separate += bonus*scale//(1000*S**2)
-    return reversal, separate, fresh
+    return reversal, separate, fresh, positive, negative_dip(suffix)
 
 
 def falling_geometry():
@@ -682,10 +756,14 @@ if __name__ == '__main__':
           side**2 * 10**47 // (1000*S*S))
     unit_lattice()
     dip_geometry()
-    change, separate, fresh = dip_masses()
-    assert change*10**12 > 27200*S
+    change, separate, fresh, positive, negative = dip_masses()
+    assert positive*10**12 >= 19490*S and negative*10**12 >= 19726*S
+    assert (positive+negative)*10**12 > 39200*S
+    assert change*10**12 >= 27270*S and positive <= change
     assert fresh*10**9 > 500*S and separate*10**9 > 8*S and separate <= change
-    print('Second-triple reversals, lower bound in trillionths:', change*10**12//S)
+    print('Positive and negative shifts in trillionths:',
+          positive*10**12//S, negative*10**12//S)
+    print('Second-triple reversals, lower bound in trillionths:', (positive+negative)*10**12//S)
     print('Second-triple additions, first-level billionths:', fresh*10**9//S)
     print('Disjoint shifted reversals, first-level billionths:', separate*10**9//S)
     falling_geometry()

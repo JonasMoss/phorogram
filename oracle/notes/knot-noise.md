@@ -2007,7 +2007,7 @@ also checks the elementary inequalities in this proof.
 **Proposition (Computer-assisted).** In the [continuous radius-six window](#sharing-two-bins-between-neighbouring-triples)
 at $d=1.9$ and price zero, with $V(M)=2d(M-d^2/12)$,
 $$
- \Pr\{V(H_1)<0.24,\ V(H_2)>0.26\}>2.72\cdot10^{-8}. \tag{D1}
+ \Pr\{V(H_1)<0.24,\ V(H_2)>0.26\}>3.92\cdot10^{-8}. \tag{D1}
 $$
 The [checker](../sim/homogeneous/check-local-sharing.py) uses rational
 score comparisons and integer lower sums. There has been no independent
@@ -2157,9 +2157,11 @@ gain. Thus no list with $V\le0.26$ passes $H_2$.
 
 **A unit lattice centred at a minimum.** For (D1) take $t$ to be
 the time of the minimum of the original Brownian path $W$ over
-$[0,0.20]$. Write $B(r)=W(r)-W(t)$ in the preceding conditions.
-Mark $t$ on the unit lattice from $t-5$ to $t+4$. In coordinates
-about this mark put
+$[-0.11,0.09]$. Keep $0\le t\le0.09$ or $-0.11\le t\le-0.002$.
+These are disjoint by uniqueness of the minimum. Write
+$B(r)=W(r)-W(t)$ in the preceding conditions. Mark $t$ on the
+unit lattice from $t-5$ to $t+4$ for positive shifts, or $t-4$
+to $t+5$ for negative shifts. In coordinates about this mark put
 $$
  X_\pm(r)=B(t\pm r),\qquad F(y)=B(t+y)+Ty^2/2.
 $$
@@ -2174,19 +2176,28 @@ $[0.20,0.70]$ and $[0.70,1]$. Each row gives the upper edge of
 a band of width $0.05$ for $X_\pm(1)$ and the two lower walls,
 all in thousandths. On the first of these intervals raise the
 lower wall to at least $-0.14$ on the right and $-0.27$ on the left.
-These bounds imply the required walls about zero through time
+For $t<0$ also raise the right lower wall to at least
+$-0.16$ on $[0.70,0.81]$ and keep the right path between
+$-0.40$ and $1.50$ from distance one to $1-t$. This covers the
+wall at original time $0.70$ even at the most negative shift.
+The bounds imply all required walls about zero through time
 $1$ on the right and $0.21$ on the left. In particular $B>-D$
-up to time $1+t$ on the right.
+up to time $1+\max(t,0)$ on the right.
 
 Keep $X_-$ above $-D$ between distances one and two and require
-$X_-(2)\in[-0.35,1.50]$. On the right the previous walls already
-put $X_+(2)$ in this interval since $2+t<u+1$. For
-$L=X_-(1)$, $R_0=X_+(1)$ and $K=X_-(2)$, keep only
+$X_-(2)\in[-0.35,1.50]$. Require the same interval for $X_+(2)$.
+For $t\ge0$ this already follows from $2\le2+t<u+1$. For
+$t<0$ it is an extra condition at $2+t$. With
+$L=X_-(1)$ and $R_0=X_+(1)$ require the exact lattice loss
 $$
- t(K-L)^2+L^2+(1-t)R_0^2<0.24 .
+ V=\begin{cases}
+ t(X_-(2)-L)^2+L^2+(1-t)R_0^2,& t\ge0,\\
+ (1-r)L^2+R_0^2+r(X_+(2)-R_0)^2,& t=-r<0
+ \end{cases}
+ \quad <0.24 .
 $$
-This is the loss $V$ of the lattice. The extra term at the left
-end pays for the part of the third bin exposed by the shift.
+The third bin overlaps the left edge for a positive shift and
+the right edge for a negative shift.
 
 Three-bin replacements are rigid. On $[-1,2]$ about the mark write
 $P=F(-1)$, $R=F(1)$, $Z=F(2)$ and $J=F(y)$ for a split at
@@ -2212,8 +2223,9 @@ $$
 $$
 On the left take $B(-0.50)\in[-0.64,2]$, $B(-1.50)\in[-1.50,3.50]$
 and stay above $-D$ between them. This gives $V(H_2)>0.26$.
-Second, use the subset of the shifted reversals with $t\ge0.04$
-and $X_->0.14$ over $[0.04,0.20]$. Then $W(t)=-X_-(t)<-0.14$,
+Second, for this separate addition take the minimum on
+$[0,0.20]$, use the positive-shift conditions above and keep
+$t\ge0.04$ and $X_->0.14$ over $[0.04,0.20]$. Then $W(t)=-X_-(t)<-0.14$,
 excluded by the first event on $[0,0.50]$.
 
 In either construction the minimum of $W$ over $[1,1.50]$ is
@@ -2231,8 +2243,9 @@ allowed difference up to null boundaries.
 
 For the shifted lattice decompose at the minimum as in the
 [earlier crossing](#an-explicit-crossing-at-the-first-level).
-The two meanders have lengths $t,0.20-t$. The walls enforce
-positivity over both these lengths, so the joint weight is
+The two meanders have lengths $0.11+t,0.09-t$ for (D1) and
+$t,0.20-t$ for the separate addition. In either case the
+walls enforce positivity over both these lengths, so the joint weight is
 $dt/2$ times the product of the two entrance derivatives, followed
 by ordinary Brownian transitions. This remains true for joint
 constraints on the two sides by integration over endpoint cells.
@@ -2249,15 +2262,18 @@ the first term and the smaller distance for the subtracted term.
 For the disjoint subset enter at $0.04$ and use the raised wall
 from there to $0.20$.
 
-Use shift panels of width $0.01$. Check the lattice loss at both
-ends since it is affine in $t$. Use the largest possible absolute
+Use shift panels of width $0.01$ for positive shifts and $0.006$
+for negative shifts. Check the lattice loss at both ends since it
+is affine in $t$ on either side of zero. Use the largest possible absolute
 increments on each triple of cells. For each $L$ cell the function
 `shifted_prefixes` sorts the $K$ cells by the bound on $(K-L)^2$
 and takes prefix sums. Then each $R_0$ cell and shift panel
 determines how many of these terms to keep.
 
 On the right put $s=u-1$, $x=B(1+t)$ and $y=B(1.70)$, taking
-$t=0$ for the unshifted addition. Given the path so far the joint
+$t=0$ for the unshifted addition. For $t<0$ instead start the
+passage at $x=B(1)$ and use $t=0$ in the passage formula, having
+already imposed the extra wall up to one. Given the path so far the joint
 density of $s,y$ is
 $$
  \frac{x+D}{s-t}\phi_{s-t}(x+D)\,\phi_{0.70-s}(y+D)
@@ -2265,7 +2281,8 @@ $$
 by the first passage formula and the strong Markov property.
 Use panels of length $0.002$ for $0.21\le s\le0.50$. Each
 factor separately has its minimum at a corner of its duration and
-height rectangle by unimodality in each variable. In particular
+height rectangle by unimodality in each variable. For the negative
+shift use panels of length at most $0.006$ instead. In particular
 $s-t\ge0.01$. Multiply the lower bounds and integrate over the
 panels and height cells.
 
@@ -2276,9 +2293,21 @@ $1.50-s$. Use the smaller free density at the two extreme durations
 and the bridge losses at the longest duration. For a sine bound
 use the leading term at the longest duration, the smaller signed
 correction at the two extremes and the error at the shortest.
-Finally double for the disjoint reflection. The lower sums rounded
-down are $27270$ trillionths for (D1), $500$ billionths for the
-unshifted addition and $8$ billionths for the disjoint subset.
+For $t=-r<0$ split the transition from $1.70$ to 2 at $2-r$.
+Keep the same lower wall $-0.76$ on both pieces and the stricter
+height range at the inserted point. The function `negative_dip`
+uses the same bounds over varying durations $0.30-r,r$ here
+and $r$ between $1-r$ and one. Join the cells at $1-r$ and
+$2-r$ by summing over all allowed $L$ cells, including their
+continuations to $X_-(2)$. The cap on $L^2$ uses both endpoints
+of the shift panel.
+
+Finally double for the disjoint reflection. The positive and
+negative parts of (D1) give at least $19490$ and $19726$
+trillionths. On the separate interval $[0,0.20]$ the positive
+shifts give $27270$ trillionths before the extra wall. The
+unshifted addition and the disjoint subset give $500$ and $8$
+billionths. Use these last two only in the half-unit sum below.
 
 ### Testing three consecutive bins against two on the lattice
 
@@ -2637,6 +2666,101 @@ lower count, even if a prefix reaching the cap is discarded.
 Credit only levels strictly below the computed minimum. If the
 storage limit is reached, use the largest count from completed
 resolutions.
+
+#### What the adaptive search converges to
+
+**Proposition (Paper).** In the preceding setting, on any continuous
+path with a qualifying list, consider the search in exact arithmetic
+without storage limits or cost caps. Use $A$ itself in the loss bound.
+Suppose the maximum width $w$ of the noise enclosures tends to zero
+with the cut-cell mesh $\delta=1/m$. Suppose also that the number
+of panels used to nominate each kind of challenger tends to
+infinity, with the nomination rule below. Intersect each witness
+enclosure with its cell enclosure and use the centres for nominal
+times and noise heights.
+Then the computed minimum of $V$ converges to $V(Q_{23})$. In
+particular the lower level counts converge pathwise and in mean.
+No rate of decay for the measure of near ties is required.
+This argument has had no independent AI review. No human has read this.
+
+Here is a quantitative version. At each step use the nominal chord
+slopes, with exact time and noise radii as in the [integer
+comparison](#a-statistical-test-for-continuous-cuts) before rounding.
+Let $P\ge2$ be the smaller number of trial panels. Take
+$$
+ R=1+\max(\|B\|_\infty,\|Y\|_\infty),\quad
+ e=4\delta+8/P,\qquad
+ D=w+6T\delta+\omega_Y(e)+4Re ,
+$$
+where $T=d^{3/2}$ and $\omega_Y$ is the uniform modulus of
+continuity. Assume $w\le1$, $\delta\le1/8$. Write $V_\epsilon$
+for the minimum on the same continuous window allowing the challenger
+to win by at most $\epsilon$ on each triple. If $L_m$ is the
+computed lower cost, then
+$$
+ V_{192RD+12D^2}-(88A+128R^2)\delta-16Rw
+ \le L_m\le V(Q_{23}).
+$$
+
+**Rounding the old list.** Choose a minimising chain of surviving
+links and place every cut at its cell's left edge. The integer
+gap bounds give widths in $[1,2]$ and the terminal conditions give
+the correct endpoint strips. In each bin the overlap can exceed
+its lower bound by at most $2\delta$. Use $3A+4R^2$ for the
+largest loss rate above baseline. The width bounds miss the true
+width by at most $2\delta$, and the lower absolute increment misses
+by at most $2w$. Thus the rate error is at most
+$8A\delta+8Rw+16R^2\delta$, using $|(1/l^2)'|\le2$.
+There are at most twelve bins and the overlaps sum to two, giving
+the stated loss error.
+
+**Covering the challengers.** For outside cuts $a,b$ on this
+rounded list and $q=2$ or 3 new bins, put $s=b-a-q$. The inside
+cuts are $a+i+u_i$, with ordered offsets in $[0,s]$. For two new
+bins the slack is at least one. For three, if $s\le3\delta$ the
+old cuts are already within $3\delta$ of every possible new cut
+at the same index. Otherwise divide $[\delta,s]$ into the trial
+panels, rounding division points down to cell boundaries and
+skipping empty panels. The maximum panel length is at most
+$4/P+\delta$. For three bins use the same panels for both
+offsets. Retain at least one witness per nonempty panel for each
+offset and try all strictly ordered panel pairs. If both desired
+offsets would use the same panel, take a neighbouring panel as
+well. At least two nonempty panels exist in this case. Hence
+there is a trial within $e$ of every desired replacement, allowing
+also for clipping offsets below $\delta$. Its widths are legal
+throughout the enclosures. Only the outside cut at $a$ needs the
+extra offset $\delta$ since the outside cut at $b$ can only move
+right.
+
+**Error in the score.** Use the maximum nominal score for each
+kind of replacement before charging its uncertainties. The same
+bound holds if the winner between the two kinds is chosen after
+charging the internal points. Nominal ordinates have absolute
+value at most $R$ and nominal widths are at least $1/2$. Thus
+absolute slopes are at most $4R$. At a shared point the error
+inside the supremum in the [comparison](#refining-only-triples-with-a-continuation)
+is at most $D$. There are at most six points in the difference,
+so charge $96RD$ for affine terms and $12D^2$ for the three
+old squared residuals. A surviving link admits no greater nominal
+gain. Moving from nominal positions to the rounded old list and
+the desired replacement costs at most another $96RD$. Indeed
+each of at most six chords changes by at most $16RD$ by taking
+the difference of squares and then of reciprocal widths. This
+also covers the case with three nearly rigid widths by comparing
+directly to the old list. This proves the inequality.
+
+For the latter estimate, use the actual width in the term
+from changing the numerator, costing at most $8RD$. The change
+in reciprocal widths costs at most $16R^2e$ after multiplication
+by the nominal squared increment.
+
+As $\epsilon\downarrow0$, compactness and continuity of the triple
+maxima give $V_\epsilon\uparrow V(Q_{23})$. The strict level
+indicators converge even at equality by the one-sided bound.
+Apply bounded convergence to the count. The finite experiments
+below fix the trial counts and stop at budgets, so this argument
+does not give them a bound on the missing credit.
 
 #### A statistical test for continuous cuts
 
@@ -4882,7 +5006,7 @@ The step from $D_{\rm cut}$ to $H_1$ gains more than $3.4\cdot10^{-45}$ by the
 Those paths have $V(D_{\rm cut})<0.24$ so they are outside the
 first-level contributions just counted. For the next step
 [(D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts) gives
-$E[N(H_2)-N(H_1)]>2.72\cdot10^{-8}$ from the first level alone.
+$E[N(H_2)-N(H_1)]>3.92\cdot10^{-8}$ from the first level alone.
 The [tube in (D2)](#the-second-triple-can-change-all-32-decisions-at-once)
 adds 32 times its probability. These two path events are disjoint
 since the tube has $W(\pm r)>-1.50$ throughout $[1.21,1.50]$
@@ -4931,7 +5055,7 @@ for $U$ is at least $0.228264476$. Including the score events
 gives $E N(D_{\rm cut})\ge0.229140846$ by the same choice of
 marked triple. Hence by [the first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
 $$
- E N(Q_{23})\ge E N(H_2)>0.229140873 .
+ E N(Q_{23})\ge E N(H_2)>0.229140885 .
 $$
 Here the reversal is disjoint from the entire first-level
 contribution for $D_{\rm cut}$ since $V(H_1)<0.24$. The 500
