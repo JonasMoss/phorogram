@@ -61,11 +61,16 @@ def show(label, mean, var):
     print(f"{label:>12}", *(f"{m:.7f} ({s:.7f})" for m, s in zip(mean, np.sqrt(var))))
 
 
-def analyze(blocks):
+def anchor():
     anchors = np.loadtxt(HERE.parent / "placement" / "multilevel.txt")[:4]
     assert np.array_equal(anchors[:, 0], [2, 4, 8, 16])
     phi = anchors[0, 1]-anchors[1:, 1].sum()
     phi_var = (anchors[:, 2]**2).sum()
+    return phi, phi_var
+
+
+def analyze(blocks):
+    phi, phi_var = anchor()
     print(f"phi(16) = {phi:.7f} ({phi_var**.5:.7f})")
     print("columns: contrast with point grid, unadjusted cost, beta, central beta")
     base, *levels, longer = blocks
