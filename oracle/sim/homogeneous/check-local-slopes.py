@@ -104,11 +104,13 @@ def bounds(j, cdf):
 def main():
     assert convolution([3, 0, 5, 1]) == [9, 0, 30, 6, 25, 10, 1]
     cdf = normal_table()
-    values = {j: bounds(j, cdf) for j in range(4, 33)}
+    values = {j: bounds(j, cdf) for j in range(1, 33)}
     for j, p in values.items():
         print("Tilted dip, level and ten-billionths:", j, p)
-    assert values[8] < 441470000
-    for j, limit in ((4, 5085990000), (5, 4163000000), (8, 2205850000)):
+    assert values[1] < 1502850000 and values[3] < 1092620000
+    assert values[5] < 774850000 and values[8] < 441470000
+    for j, limit in ((1, 8966830000), (4, 5085990000),
+                     (5, 4163000000), (8, 2205850000)):
         total = sum(values[k] for k in range(j, 33))
         assert total < limit
         print("Tilted sum from", j, total)

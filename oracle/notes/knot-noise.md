@@ -3415,6 +3415,20 @@ is much smaller than the statistical estimate. These lower
 bounds on **differences** cannot be added to an upper bound
 on $E N_3$ to prove the target for $E N$.
 
+**Where the crossings occur (Simulation).** Under the same
+assumptions and error allowance, the [tilted wall bounds](#letting-the-path-choose-a-slope)
+localise part of this gain. At levels three and eight the lower
+probability endpoints for a crossing outside $\mathcal A_j$ are
+$0.45366$ and $0.27059$. Subtract $0.0341$ and the respective wall
+bound from $8559/14336$ and $5001/14336$. For the **number** of
+crossings outside their own walls the lower mean endpoints are
+$5.641279-0.896683=4.744596$ over all levels and
+$2.072255-0.220585=1.851670$ starting at eight. Even excluding
+every path in $\mathcal A_1$, the lower endpoint for any crossing
+is above $0.9253-0.150285>0.7750$. These deductions use no
+additional sampled statistics. The [direct lower bounds](#crossings-outside-all-the-tilted-walls)
+are much smaller.
+
 **Simultaneous error.** For each $L_j$ use the [count product](#refine-only-the-affordable-continuations)
 with $L_j$ in place of $C$, cap $33-j$ and
 $\alpha=10^{-12}/128$. For any one indicator $I$, subtract
@@ -7247,26 +7261,37 @@ $$
 For this enlarged event,
 $$
  \begin{aligned}
- \Pr(\mathcal A_8)&<0.044147,\\
- \sum_{j=4}^{32}\Pr(\mathcal A_j)&<0.508599,\qquad
- \sum_{j=5}^{32}\Pr(\mathcal A_j)<0.416300,\qquad
- \sum_{j=8}^{32}\Pr(\mathcal A_j)<0.220585 .
+ \Pr(\mathcal A_1)&<0.150285,&\Pr(\mathcal A_3)&<0.109262,\\
+ \Pr(\mathcal A_5)&<0.077485,&\Pr(\mathcal A_8)&<0.044147,\\
+ \sum_{j=1}^{32}\Pr(\mathcal A_j)&<0.896683,&
+ \sum_{j=4}^{32}\Pr(\mathcal A_j)&<0.508599,\\
+ \sum_{j=5}^{32}\Pr(\mathcal A_j)&<0.416300,&
+ \sum_{j=8}^{32}\Pr(\mathcal A_j)&<0.220585 .
  \end{aligned}
 $$
-Thus even a free choice of slope with the same height requirements
-on rows 4 to 32 would keep the [combined count credit](#other-disjoint-paths-and-the-combined-sum)
-below $0.87$ with all other contributions fixed. If the continuous
-radius-six count at $d=1.9$ and price zero reaches eight in expectation,
-the [four-phase ceilings](#how-high-the-score-tests-must-reach)
+Thus even giving credit for **every** such path on each of the
+32 rows would yield less than one expected level. With a free
+choice of slope on rows 4 to 32 the [combined count credit](#other-disjoint-paths-and-the-combined-sum)
+would still be below $0.90$ with the other contributions fixed.
+
+If the continuous radius-six count at $d=1.9$ and price zero
+reaches eight in expectation, the [four-phase ceilings](#how-high-the-score-tests-must-reach)
 require
 $$
- \sum_{j=5}^{32}\Pr(C_j\setminus\mathcal A_j)>2.236971,\qquad
- \sum_{j=8}^{32}\Pr(C_j\setminus\mathcal A_j)>0.074060 .
+ \sum_{j=m}^{32}\Pr(C_j\setminus\mathcal A_j)>
+ \begin{cases}
+  3.641590 & m=1,\\
+  2.236971 & m=5,\\
+  0.074060 & m=8 .
+ \end{cases}
 $$
-These bounds concern the specified walls. They give no upper
-bound on the score gain from paths failing them. An independent
-AI agent checked the argument and interval arithmetic. No human
-has read this.
+Indeed subtract the corresponding upper sums from $8-T_{m-1}$.
+Even outside the **union** of all the walls on rows 5 through 32,
+a crossing on one of those rows must have probability greater than
+$0.01727$. The events are nested, so subtract $\Pr(\mathcal A_5)$
+from $(8-T_4)/28$. These restrictions concern the specified walls.
+An independent AI agent checked the argument and interval arithmetic
+for the calculation starting at level four. No human has read this.
 
 **An integral for an upper bound.** Fix $H>0$ and $u=3/4$.
 Write $h(y)$ for the density at time one of the entrance

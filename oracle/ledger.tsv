@@ -143,7 +143,7 @@ width-and-price	keep	oracle/sim/homogeneous/check-local-replacement.py	1347	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-rivals.cpp	2520	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-score.js	2608	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-sharing.py	3906	0
-width-and-price	keep	oracle/sim/homogeneous/check-local-slopes.py	493	0
+width-and-price	keep	oracle/sim/homogeneous/check-local-slopes.py	507	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-strips.cpp	1520	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-triples.py	521	0
 width-and-price	keep	oracle/sim/homogeneous/check-three-bin.py	421	0
