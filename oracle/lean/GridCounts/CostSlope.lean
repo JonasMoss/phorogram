@@ -21,13 +21,18 @@ open KernelSlope
 
 variable {f : ℝ → ℝ} [IsProbabilityMeasure (densLaw f)] {L : ℝ≥0} {b : ℕ → ℝ} {ζ R : ℝ}
 
-private theorem step_support (f : ℝ → ℝ) [IsProbabilityMeasure (densLaw f)] (n : ℕ) :
-    ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ i, X i ∈ Icc (0:ℝ) 1 := by
+/-- Discard samples outside the unit interval at zero cost in probability. -/
+theorem step_support (f : ℝ → ℝ) [IsProbabilityMeasure (densLaw f)] (n : ℕ) :
+    ∃ Z : Set (Fin n → ℝ), MeasurableSet Z ∧ (iidLaw (densLaw f) n).real Z = 0 ∧
+      ∀ X ∉ Z, ∀ i, X i ∈ Icc (0:ℝ) 1 := by
   have hs : ∀ᵐ t ∂densLaw f, t ∈ Ioc (0:ℝ) 1 :=
     (withDensity_absolutelyContinuous _ _).ae_le (ae_restrict_mem measurableSet_Ioc)
-  exact ae_all_iff.mpr fun i =>
-    (measurePreserving_eval (fun _ : Fin n => densLaw f) i).quasiMeasurePreserving.ae
-      (hs.mono fun _ ht => Ioc_subset_Icc_self ht)
+  have h : ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ i, X i ∈ Icc (0:ℝ) 1 :=
+    ae_all_iff.mpr fun i =>
+      (measurePreserving_eval (fun _ : Fin n => densLaw f) i).quasiMeasurePreserving.ae
+        (hs.mono fun _ ht => Ioc_subset_Icc_self ht)
+  obtain ⟨Z,hZ,hm,h0⟩ := exists_measurable_superset_of_null (ae_iff.mp h)
+  exact ⟨Z,hm,by simp [measureReal_def,h0],fun _ hx => by_contra fun hu => hx (hZ hu)⟩
 
 theorem step_pilot_slopes (hf : ContDiffOn ℝ 1 f (Icc 0 1))
     (hp : ∀ x ∈ Icc (0:ℝ) 1, 0 ≤ f x)
@@ -52,15 +57,13 @@ theorem step_pilot_slopes (hf : ContDiffOn ℝ 1 f (Icc 0 1))
   have ht : 0 < cubeTime n := by unfold cubeTime; positivity
   obtain ⟨U,hu,hpu,hu'⟩ := hg'
   obtain ⟨V,hv,hpv,hv'⟩ := ho'
-  obtain ⟨Z,hZ,hmZ,hZ0⟩ := exists_measurable_superset_of_null (ae_iff.mp (step_support f n))
-  have hz0 : (iidLaw (densLaw f) n).real Z = 0 := by simp [measureReal_def,hZ0]
+  obtain ⟨Z,hmZ,hz0,hZ⟩ := step_support f n
   refine ⟨hsmall.le,U ∪ V ∪ Z,(hu.union hv).union hmZ,?_,?_⟩
   · refine (measureReal_union_le _ _).trans ?_
     rw [hz0,add_zero]
     exact (measureReal_union_le _ _).trans ((add_le_add hpu hpv).trans_eq (by ring))
   intro X hX x l r χ hx hc hl' _ hr' hw₁ hw₂
-  have hsup : ∀ i, X i ∈ Icc (0:ℝ) 1 := by_contra fun h => hX (.inr (hZ h))
-  have htr := hcut hx hc X hsup
+  have htr := hcut hx hc X (hZ X (fun h => hX (.inr h)))
   have hbound := (hu' X (fun h => hX (.inl (.inl h)))).1
   have hstrip : Icc ζ (1-ζ) ⊆ Icc (0:ℝ) 1 := Icc_subset_Icc hz.le (sub_le_self _ hz.le)
   have hw : Ioo l r ⊆ Icc ζ (1-ζ) := Ioo_subset_Icc_self.trans (Icc_subset_Icc hl' hr')
