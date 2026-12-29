@@ -2976,12 +2976,60 @@ including reduced price is uniformly $o(n^{1/3})$ in mean
 supremum by $D_k=O(T\log L)$ on the scan event. Divide by the
 [uniform lower bound](#a-lower-bound-on-perfect-optimism).
 
+#### Training comparison in Lean
+
+**Lean, conditional.** The [one-sample limit](#consistency-of-the-random-correction)
+follows from <code>BlockBounds</code> alone. See
+[the formal proof](../lean/HistogramAIC/LikelihoodTrial.lean)
+<code>OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.random_of_blocks</code>.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodTrial</code>.
+The [block hypothesis](#uniform-transfer-in-lean) still includes
+the two perturbations and the comparison with block maxima.
+This route bypasses the separate loss scan in the pilot step.
+
+**Lean.** The unconditional training estimate is
+<code>Mean.training_small</code>. Write $H=2+\log n$ and
+$U_k=\ell(\hat f_k)-\ell(f)$ for the training gain. Uniformly
+over the same window, $(-U_k)_+/H$ has a common nonnegative
+integrable majorant of expectation $o(n^{1/3})$.
+No human has read this proof.
+
+Indeed, on the optimal population grid the single-observation
+log ratio has absolute value at most $6/k$ by the width bound.
+Thus the trial training gain has variance at most $V_k=36n/k^2$
+by independence (<code>Grid.variance_trial</code>). Its mean is
+at least $-2n/k^2$. For its centred fluctuation $Y_k$ use
+$-Y_k\le V_k+Y_k^2/V_k$. Snapping the grid costs at most $8H$
+on the good event. On failure use $-U_k\le nH$ with failure
+probability at most $4/n^3$. Together these give
+$$
+ -U_k\le 8H+38n/k^2+B_k,\qquad B_k\ge0,\qquad E B_k\le13
+$$
+almost surely (<code>Grid.deficit</code>). Since $n/k^2\le Hk/c^3$
+in the window, divide by $H$ and sum only the random remainders
+over at most $Md$ counts. The resulting envelope has expectation
+$O_{c,M}(d)$.
+
+To see why one side suffices, let $P$ bound the part of the pilot
+error outside $D_k/H$ and let $G$ bound $|Z_k-C_n(k)|$. Since
+$D_k=Z_k-U_k$, <code>Mean.relative_budget</code> gives
+$$
+ |\widehat C_k-C_n(k)|
+ \le P+2G+(-U_k)_+/H+C_n(k)/H .
+$$
+After division the last term is exactly $1/H$. The first three
+terms use the uniform lower bound on perfect optimism. This
+explains why controlling the upper tail of the fitted loss
+separately is unnecessary here.
+
 #### Uniform transfer in Lean
 
 **Lean, conditional.** [The formal transfer](../lean/HistogramAIC/LikelihoodRandom.lean)
 <code>OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.random_consistency</code>
 gives the [one-sample limit](#consistency-of-the-random-correction)
-under two hypotheses. No human has read this proof. Build with
+under two hypotheses. The [training comparison](#training-comparison-in-lean)
+removes the second. No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodRandom</code>.
 Here $n=m+1$, $k=j+1$, and <code>worst</code> takes the maximum
 of the absolute relative errors over $1\le k\le n$ in the window,
@@ -3029,7 +3077,7 @@ $D_k\le K H d\log a$ almost surely throughout the window.
 This is the $O(T\log L)$ rate above. The proof uses the unconditional
 bound $D_k\le nH$ in <code>loss_ceiling</code>. The expected
 envelope for $D_k/H$ is at most $K d\log a+K=o(n^{1/3})$.
-The implication leaves the event itself to be proved. No human
+The event itself remains unformalised and is optional for consistency. No human
 has read this proof.
 
 #### A ratio guarantee with reference samples

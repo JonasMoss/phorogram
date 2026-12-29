@@ -271,9 +271,12 @@ theorem pilot_budget (hM : 0 < M) {ρ C : ℝ} (hC : 0 ≤ C)
 def LossScan (c M : ℝ) : Prop :=
   SmallOn c M (fun n _ j X => ((n:ℝ)*loss (fitAt n j) X)/H n)
 
-theorem pilot_small (hM : 0 < M) (h : LossScan c M) :
-    SmallOn c M (fun _ _ j X => estimate j X - gap j X) := by
-  intro ε he
+theorem eventual_pilot (c : ℝ) (hM : 0 < M) {ε : ℝ} (he : 0 < ε) :
+    ∀ᶠ m : ℕ in atTop, let n := m+1
+      ∃ B : Sample n → ℝ, Integrable B (iid n) ∧
+        (∫ X, B X ∂iid n) ≤ ε/2*root n ∧
+        ∀ᵐ X ∂iid n, 0 ≤ B X ∧ ∀ j, windowAt c M n j →
+          |estimate j X-gap j X| ≤ B X + ((n:ℝ)*loss (fitAt n j) X)/H n := by
   obtain ⟨ρ,C,hr,hC,hA⟩ := Blocks.block_count (by norm_num : (0:ℝ)<1)
   have hall : ∀ᶠ n : ℕ in atTop, 1 ≤ Real.log n ∧ M*scale n ≤ ρ*n ∧
       M*scale n ≤ n ∧ 29*M*scale n+(111+2*C)*H n^2 ≤ ε/2*root n := by
@@ -294,10 +297,16 @@ theorem pilot_small (hM : 0 < M) (h : LossScan c M) :
       linarith [mul_le_mul_of_nonneg_right hf ht.le]
     rw [div_lt_div_iff₀ ht (by positivity)] at hs
     linarith
-  filter_upwards [h (ε/2) (by positivity),
-    (tendsto_add_atTop_nat 1).eventually (hall.and hA)] with m hm ha
+  filter_upwards [(tendsto_add_atTop_nat 1).eventually (hall.and hA)] with m ha
   obtain ⟨⟨hl,hu,hv,hb⟩,A,hme,hprob,hx⟩ := ha
   obtain ⟨B,hi,ht,hB⟩ := pilot_budget (c:=c) hM hC hl hu hv hme hprob hx
+  exact ⟨B,hi,ht.trans hb,hB⟩
+
+theorem pilot_small (hM : 0 < M) (h : LossScan c M) :
+    SmallOn c M (fun _ _ j X => estimate j X - gap j X) := by
+  intro ε he
+  filter_upwards [h (ε/2) (by positivity),eventual_pilot c hM he] with m hm ha
+  obtain ⟨B,hi,ht,hB⟩ := ha
   obtain ⟨R,hr',hs,hR⟩ := hm
   refine ⟨_,hi.add hr',?_,?_⟩
   · rw [integral_add' hi hr']
