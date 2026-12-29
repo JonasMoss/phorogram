@@ -6,14 +6,15 @@ import Mathlib.Tactic
 /-! # Slope cost on one edge of a refinement
 
 For oracle/notes/ratio-one-general.md §8, the zero-price stability
-criterion. Retain the full squared increment before folding the\npath at the chord. The folded increment is bounded by the absolute\noriginal increment, leaving a square comparing two absolute slopes.
+criterion. Retain the full squared increment before folding the
+path at the chord. The folded increment is bounded by the absolute
+original increment, leaving a square comparing two absolute slopes.
 -/
 
 open Set Real
 noncomputable section
 @[expose] public section
 namespace OracleCount.GridCone
-
 
 variable {a b p q : ℝ}
 
