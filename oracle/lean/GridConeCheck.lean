@@ -4,7 +4,8 @@ import GridCounts.ConeHistogramTrial
 import GridCounts.ConeSampleExample
 import GridCounts.WindowComparison
 import GridCounts.WindowCountTail
-import GridCounts.VisitWindow
+import GridCounts.VisitCover
+import GridCounts.VisitExample
 
 open OracleCount.GridCone
 
@@ -603,3 +604,19 @@ open OracleCount.GridCone
 #print axioms SampleRegime.visit_mass
 #print axioms sample_window_rms
 #print axioms sample_windows
+
+#check sample_count_interval
+#check sample_gap_count
+#check sample_windows_cover
+#check visitGrid
+#check linear_count_interval
+
+#print axioms windowCell_grid
+#print axioms BoundedSlope.restrict
+#print axioms visit_tiling
+#print axioms sample_count_interval
+#print axioms visit_density_slope
+#print axioms sample_gap_count
+#print axioms sample_windows_cover
+#print axioms integer_sample_small
+#print axioms linear_count_interval

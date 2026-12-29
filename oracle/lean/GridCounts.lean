@@ -9,7 +9,8 @@ public import GridCounts.ConeHistogramTrial
 public import GridCounts.ConeSampleExample
 public import GridCounts.WindowComparison
 public import GridCounts.WindowCountTail
-public import GridCounts.VisitWindow
+public import GridCounts.VisitCover
+public import GridCounts.VisitExample
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -44,10 +45,11 @@ GridCounts.ConeSampleSelect chooses a measurable site from the counts.
 GridCounts.ConeSampleExample checks the linear law and an integer grid.
 GridCounts.WindowComparison proves the two-knot comparison.
 GridCounts.WindowCountTail bounds the count tail by visits to cells.
-GridCounts.VisitPhysical and GridCounts.VisitCount prove the fixed-sample
-second moments for visits and maximal counts on bounded intervals.
-GridCounts.VisitWindow uses these estimates in the window sum, with
-an explicit remainder for knots outside the windows.
+GridCounts.VisitPhysical bounds the second moment of visits on bounded
+intervals. GridCounts.VisitLength handles maximal counts on arbitrary
+intervals. GridCounts.VisitCover bounds the error in the sample window
+sum by the window size and the lengths and number of gaps.
+GridCounts.VisitExample checks the count bound on an integer grid.
 See GridConeCheck.lean for the statements and assumptions.
 
 Plan.
