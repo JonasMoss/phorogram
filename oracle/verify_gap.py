@@ -190,16 +190,16 @@ def check_sums(output):
     # The fourth row still uses heights at one half. The entire reversal
     # event lies outside H1 at level one, so add it exactly once.
     for values, minima in [(dual, (121002789, 54039908, 25178362)),
-                           (dense, (126716386, 57042479, 26609433)),
+                           (dense, (127190758, 57291816, 26728172)),
                            (locations, (11937311, 5900387, 3684997))]:
         if any(a < b for a, b in zip(values, minima)):
             raise RuntimeError("neighbour or location bounds too low")
     initial = [a + b for a, b in zip(dense, locations)]
     lower = sum(initial) + sum(central[3:])
     combined = lower + sum(t for _, _, t in unit) + groups[3][2]
-    if (lower < 259934410 or combined < 260810780 or
-            combined + reversals[0][0]//1000 < 260810819 or
-            initial[0]+unit[0][2] < 139402732 or initial[1]+unit[1][2] < 63064066):
+    if (lower < 260776858 or combined < 261653228 or
+            1000*combined + reversals[0][0] < 261653267216 or
+            initial[0]+unit[0][2] < 139877104 or initial[1]+unit[1][2] < 63313403):
         raise RuntimeError("combined level bounds too low")
     weighted = sum(pair[:40]) + 4 * sum(pair[40:62]) + 8 * sum(pair[62:])
     weighted += sum((b - a + 1) * mass for a, b, mass in extra)

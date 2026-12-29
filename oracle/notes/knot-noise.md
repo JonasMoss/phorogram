@@ -4508,9 +4508,9 @@ $V(C)=2d(C-b)$. For the [local tests](#testing-every-triple) and
 the [32 levels](#how-much-do-crossings-contribute),
 $$
  \begin{aligned}
- E U&>0.324147,& E N&>0.2608108,\\
- \Pr\{V(Q_2)>1/4\}&>0.1394027,&
- \Pr\{V(Q_2)>1/2\}&>0.0630640,\\
+ E U&>0.324147,& E N&>0.2616532,\\
+ \Pr\{V(Q_2)>1/4\}&>0.1398771,&
+ \Pr\{V(Q_2)>1/2\}&>0.0633134,\\
  \Pr\{U>r_*\}&>0.0008994.
  \end{aligned}
 $$
@@ -4736,7 +4736,7 @@ The eighth level exceeds $r_*$ in loss units. Including levels
 **Lemma (Computer-assisted).** For the same central test, the first
 three probabilities for $U$ have lower bounds in billionths
 $$
- 126716386,\qquad 57042479,\qquad 26609433.
+ 127190758,\qquad 57291816,\qquad 26728172.
 $$
 This uses two independent **one-sided** random variables, each
 including a charge for the loss in the neighbouring bin. Neither
@@ -4824,7 +4824,7 @@ transition for the same pattern with that mark cleared. These
 events are disjoint. Use the [same transition bounds](#two-increments-at-a-common-cut)
 with shifted observation heights in $[-2,6)$. Use mode `dense`
 for the stated bounds. It divides each observation cell into
-three, so that integration uses height step $1/144$. The
+five, so that integration uses height step $1/240$. The
 barriers, starting heights and convolution stay at step $1/48$.
 Mode `dual` uses the original mesh throughout for a faster check.
 
@@ -5301,13 +5301,15 @@ corresponding (LB) probability, its [location addition](#where-the-two-cheapest-
 and the last column here. Keep
 the original central rows from level four onwards, including the
 41 billionths from the fourth score event. The score-free sum
-for $U$ is at least $0.259934410$. Including the score events
-gives $E N(D_{\rm cut})\ge0.260810780$ by the same choice of
+for $U$ is at least $0.260776858$. Including the score events
+gives $E N(D_{\rm cut})\ge0.261653228$ by the same choice of
 marked triple. Hence by [the first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
 $$
- E N(Q_{23})\ge E N(H_2)>0.260810819 .
+ E N(Q_{23})\ge E N(H_2)>0.261653267216 .
 $$
-Here the reversal is disjoint from the entire first-level
+Use all $39216$ trillionths from (D1). Strictness also follows
+from the positive gain at the step from $D_{\rm cut}$ to $H_1$.
+The reversal is disjoint from the entire first-level
 contribution for $D_{\rm cut}$ since $V(H_1)<0.24$. The 500
 and 8 billionths from the calculation at half a unit are not
 added to this sum. The [plateau event](#a-single-split-can-cross-all-32-levels)

@@ -485,7 +485,7 @@ void check_dual() {
 }
 
 void check_dense() {
-    Transitions<3> bank;
+    Transitions<5> bank;
     for (int j = 1; j <= 3; ++j) {
         Z prob = dual(j, multiplier[j-1], bank);
         cout << "dense " << j << " in billionths " << prob << endl;
