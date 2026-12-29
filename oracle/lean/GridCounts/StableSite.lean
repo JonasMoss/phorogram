@@ -40,7 +40,7 @@ def splitUsed (S : Set ℝ) (l r p : ℝ) (W : ℝ → ℝ) : Prop :=
 
 variable {S : Set ℝ} {l r p D η c : ℝ} {W W' : ℝ → ℝ}
 
-private theorem best_shift {x : ℕ → ℝ} {j : ℕ} (hx : Route S l r x j)
+theorem Route.best_height_shift {x : ℕ → ℝ} {j : ℕ} (hx : Route S l r x j)
     (he : ∀ a ∈ S ∩ Icc l r, W' a = W a + c) :
     BestPath S (fee W id 0) x j → BestPath S (fee W' id 0) x j := by
   have hh (a) (ha : a ∈ S ∩ Icc l r) (b) (hb : b ∈ S ∩ Icc l r) (_ : a < b) :
@@ -61,7 +61,7 @@ private theorem shell_shift (he : ∀ a ∈ S ∩ Icc l r, W' a = W a + c) :
   have hi : ∀ a ∈ S ∩ Icc l r, W a = W' a + (-c) := by
     intro a ha
     rw [he _ ha]; ring
-  obtain ⟨i,hij,h⟩ := hs.2 hx (best_shift hx hi hb)
+  obtain ⟨i,hij,h⟩ := hs.2 hx (Route.best_height_shift hx hi hb)
   have hp : p ∈ S ∩ Icc l r := ⟨hs.1.1,Ioo_subset_Icc_self hs.1.2⟩
   have hh : W' p - splitChord W' p (x i) (x (i+1)) =
       W p - splitChord W p (x i) (x (i+1)) := by
@@ -83,8 +83,8 @@ theorem splitUsed_congr (he : ∀ a ∈ S ∩ Icc l r, W' a = W a + c) :
     rw [he _ ha]; ring
   constructor
   · intro h x j hx hb
-    exact h hx (best_shift hx hi hb)
+    exact h hx (Route.best_height_shift hx hi hb)
   · intro h x j hx hb
-    exact h hx (best_shift hx he hb)
+    exact h hx (Route.best_height_shift hx he hb)
 
 end OracleCount.GridCone

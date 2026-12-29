@@ -18,7 +18,7 @@ namespace OracleCount.GridCone
 variable {S : Set ℝ} {l r : ℝ}
   {Ω : Type*} [MeasurableSpace Ω] {W : Ω → ℝ → ℝ}
 
-private theorem measurable_optimal_edges (hs : (S ∩ Icc l r).Finite)
+theorem measurable_optimal_edges (hs : (S ∩ Icc l r).Finite)
     (hw : ∀ a ∈ S ∩ Icc l r, Measurable (fun ω => W ω a))
     (P : (ℕ → ℝ) → ℕ → Prop) {Q : Ω → Finset (ℝ × ℝ) → Prop}
     (hq : ∀ E ∈ edgeFamily S l r P, MeasurableSet {ω | Q ω E}) :
