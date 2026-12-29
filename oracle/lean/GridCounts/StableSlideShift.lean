@@ -32,7 +32,7 @@ private theorem slide_union_weight {n t : ℝ} (hn : 0 < n) (ht : 0 ≤ t)
   rw [sum_const,nsmul_eq_mul,mul_comm t,add_mul,one_mul]
   exact le_add_of_nonneg_right ht
 
-theorem stable_pair_shift_many {R q : ℝ} (hR : 1 ≤ R) (hq : 0 < q) :
+theorem stable_pair_shift_many_max {R q : ℝ} (hR : 1 ≤ R) (hq : 0 < q) :
     ∃ K > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ, 0 < k →
       1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R → ∀ {L D g γ h : ℝ} {J n m N f : ℕ},
       0 < g → 0 ≤ γ → 0 < n → g = m*u → h = n*g → 3 ≤ N → L = N*h → f*h ≤ L/4 →
@@ -46,8 +46,8 @@ theorem stable_pair_shift_many {R q : ℝ} (hR : 1 ≤ R) (hq : 0 < q) :
               ∀ hu : 0 < u, pairConflict (latticeSites 0 u) (u*k) D γ (i*h) (i*h+L)
                 (slideSites hu (i*h+2*h) (i*h+3*h+f*h)) (fun W => v i W + a) w → i ∈ I) ∧
               (I.card:ℝ) ≤
-              (K*(A.card+1))*N/(n*√L) + (K*(A.card+1))*N/(2^J*√L) := by
-  obtain ⟨C,hC,h₁⟩ := stable_slide_shift_tail_real hR (half_pos hq)
+              (K*(A.card+1))*N/(n*max (√L) (1/((1/u)^((1:ℝ)/5)))) + (K*(A.card+1))*N/(2^J*√L) := by
+  obtain ⟨C,hC,h₁⟩ := stable_slide_shift_tail_real_max hR (half_pos hq)
   obtain ⟨B,hB,h₂⟩ := stable_slide_shift_noise hR (half_pos hq)
   refine ⟨C+B,by positivity,?_⟩
   filter_upwards [h₁,h₂,self_mem_nhdsWithin] with u h₁ h₂ hu k hk hl hr L D g γ h J n m N f
@@ -108,6 +108,35 @@ theorem stable_pair_shift_many {R q : ℝ} (hR : 1 ≤ R) (hq : 0 < q) :
     (le_add_of_nonneg_left hC.le).trans (le_mul_of_one_le_right (by positivity)
       (le_add_of_nonneg_left (Nat.cast_nonneg _)))
   gcongr
+
+theorem stable_pair_shift_many {R q : ℝ} (hR : 1 ≤ R) (hq : 0 < q) :
+    ∃ K > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ, 0 < k →
+      1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R → ∀ {L D g γ h : ℝ} {J n m N f : ℕ},
+      0 < g → 0 ≤ γ → 0 < n → g = m*u → h = n*g → 3 ≤ N → L = N*h → f*h ≤ L/4 →
+      1024*(100*((J:ℝ)+1))^2*h ≤ L → 8*h ≤ D → L ≤ D → 32*γ < D^2*g → L*2^(2*J) ≤ 1 →
+      ∀ A : Finset ℤ, ∀ v : ℕ → (ℝ → ℝ) → ℤ, (∀ i, Measurable (v i)) →
+        ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ w ∉ E,
+          ∀ ⦃x : ℕ → ℝ⦄ ⦃j : ℕ⦄, turnNear (latticeSites 0 u) 0 (u*k) (1/4) (linePath w) x j →
+            ∃ I : Finset ℕ, (∀ a ∈ A, ∀ i ∈ slideInterior (u*k) h L,
+              (i+2)/N ∈ occupiedCells L x j →
+              |slideDir D (v i (outsideTrace (i*h) (i*h+L) w) + a)| * √L ≤ 1 →
+              ∀ hu : 0 < u, pairConflict (latticeSites 0 u) (u*k) D γ (i*h) (i*h+L)
+                (slideSites hu (i*h+2*h) (i*h+3*h+f*h)) (fun W => v i W + a) w → i ∈ I) ∧
+              (I.card:ℝ) ≤
+              (K*(A.card+1))*N/(n*√L) + (K*(A.card+1))*N/(2^J*√L) := by
+  obtain ⟨K,hK,h⟩ := stable_pair_shift_many_max hR hq
+  refine ⟨K,hK,?_⟩
+  filter_upwards [h] with u hu k hk hl hr L D g γ h J n m N f
+    hg hγ hn hm hh hN hL hf hs hd hD hgap hJ A v hv
+  have hN' : 0 < N := by omega
+  have hL₀ : 0 < L := by rw [hL,hh]; positivity
+  obtain ⟨E,hE,he⟩ := hu k hk hl hr hg hγ hn hm hh hN hL hf hs hd hD hgap hJ A v hv
+  refine ⟨E,hE,?_⟩
+  intro w hw x j hx
+  obtain ⟨I,hI,hc⟩ := he w hw hx
+  refine ⟨I,hI,hc.trans (add_le_add ?_ le_rfl)⟩
+  exact div_le_div_of_nonneg_left (by positivity) (by positivity)
+    (mul_le_mul_of_nonneg_left (le_max_left _ _) (by positivity))
 
 theorem stable_slide_shift_many {R q : ℝ} (hR : 1 ≤ R) (hq : 0 < q) :
     ∃ K > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ, 0 < k →
