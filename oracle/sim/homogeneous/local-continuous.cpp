@@ -604,8 +604,38 @@ void walk_step(Seed &state, const uint32_t *a) {
     }
 }
 
+// Compare the graph and direct recurrence on exact piecewise-linear
+// paths. In the plateau example the half-shifted lattice has zero
+// excess but a single two-bin split defeats every cheap list.
+void plateau_checks() {
+    static_assert(U % finest == 0 && H % U == 0);
+    for (int height : {0, 5}) {
+        Path path;
+        auto at = [=](int t) {
+            int noise = height * min(2 * abs(t), U) * (H / U);
+            return Cut(t, 0, noise, 0);
+        };
+        for (int i = 0; i < 12 * finest; ++i) {
+            Cut a = at(i * (U / finest) - 6 * U);
+            Cut b = at((i + 1) * (U / finest) - 6 * U);
+            if (a.h > b.h)
+                std::swap(a, b);
+            path.bands.push_back({a, b, a.h, b.h});
+        }
+        path.end = at(6 * U);
+        path.build();
+        Graph empty;
+        Test first(base, path);
+        first.go(empty);
+        int cost = first.result.value;
+        assert(cost == direct(first, nullptr));
+        assert(height ? cost > 8 * U : cost == 0);
+    }
+}
+
 void checks() {
     score_checks();
+    plateau_checks();
     Seed p(words, prime / 2);
     assert(credit(p).count[levels - 1] == 0);
     p[0] = 0;

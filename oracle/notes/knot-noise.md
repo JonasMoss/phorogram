@@ -2912,8 +2912,11 @@ as little-endian 32-bit words. Run from the repository root with
 behaviour checks. These compare the first two refinements with
 a direct enumeration on five paths, check 30000 comparisons
 against chord scores and losses, and test modular arithmetic
-and rejection. Neither replay nor these checks supply an
-independent sample.
+and rejection. The current checker also compares both recurrences
+at eight cells per unit on the zero path and on
+$B(x)=5\min(2|x|,1)$. These give zero and all 32 levels respectively.
+The latter is an exact example of the [plateau event](#a-single-split-can-cross-all-32-levels).
+Neither replay nor these checks supply an independent sample.
 
 **Result (Simulation).** The fixed run credited 92707 levels
 over 12288 paths, for a sample mean of $7.544515$ rounded to six
