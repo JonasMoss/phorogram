@@ -18,8 +18,8 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 
-private theorem pairRoom_span :
-    ∀ᶠ d : ℕ in atTop, 4*(slideSpan (17*d):ℝ) ≤ 2^(72*d) := by
+theorem fine_length :
+    ∀ᶠ d : ℕ in atTop, 4*(slideSpan (17*d):ℝ) ≤ 2^(69*d) := by
   filter_upwards [eventually_ge_atTop (1:ℕ),
     (tendsto_pow_const_div_const_pow_of_one_lt 5 (by norm_num : (1:ℝ) < 2)).eventually
       (ge_mem_nhds (by norm_num : (0:ℝ) < 1/(4*69^5)))] with d hd h
@@ -27,13 +27,17 @@ private theorem pairRoom_span :
   have h₁ : (d:ℝ)^5 ≤ 1/(4*69^5)*2^d := (div_le_iff₀ (by positivity)).mp h
   have h₂ := pow_le_pow_left₀ (by positivity : 0 ≤ 4*(17*(d:ℝ))+1)
     (show 4*(17*(d:ℝ))+1 ≤ 69*d by linarith only [hd']) 5
-  have h₃ : 4*(4*(17*(d:ℝ))+1)^5 ≤ 2^(4*d) := by
-    refine le_trans ?_ (pow_le_pow_right₀ (by norm_num) (show d ≤ 4*d by omega))
+  have h₃ : 4*(4*(17*(d:ℝ))+1)^5 ≤ 2^d := by
     linarith only [h₁,h₂]
   unfold slideSpan longSpan
   push_cast
-  rw [show 72*d = 4*d+4*(17*d) by omega,pow_add]
+  rw [show 69*d = d+4*(17*d) by omega,pow_add]
   exact le_trans (le_of_eq (by ring)) (mul_le_mul_of_nonneg_right h₃ (by positivity))
+
+private theorem pairRoom_span :
+    ∀ᶠ d : ℕ in atTop, 4*(slideSpan (17*d):ℝ) ≤ 2^(72*d) := by
+  filter_upwards [fine_length] with d hd
+  exact hd.trans (pow_le_pow_right₀ (by norm_num) (by omega))
 
 theorem pairRoom {G : ℝ} :
     ∀ᶠ d : ℕ in atTop, ∀ {t h : ℝ}, 0 < t →
