@@ -73,6 +73,7 @@ public import HistogramAIC.LikelihoodMergePrice
 public import HistogramAIC.LikelihoodRetained
 public import HistogramAIC.LikelihoodFitWidth
 public import HistogramAIC.LikelihoodGoodBlocks
+public import HistogramAIC.LikelihoodLocalSlack
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable

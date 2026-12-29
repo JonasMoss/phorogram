@@ -3269,8 +3269,11 @@ minimax claim over all of $\ell^2$.
   [<code>Short.Blocks.event</code>](../lean/HistogramAIC/LikelihoodGoodBlocks.lean)
   verifies validity and all the splitting and joining hypotheses on
   the common bracket event throughout the count window (**Lean**).
-  Next bound the number of short bins failing the isolation and
-  reward tests.
+  [<code>Short.Slack.count</code>](../lean/HistogramAIC/LikelihoodLocalSlack.lean)
+  bounds the number of overlapping triples admitting priced gains
+  of $\delta$ by $3\varepsilon/\delta$ for paths within $\varepsilon$
+  of optimality (**Lean**). Next construct profitable replacements
+  for short runs and low-reward isolated bins.
   Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for

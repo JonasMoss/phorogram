@@ -4073,6 +4073,35 @@ bounds the resulting per-bin cost by $O(\log n)$.
 Build with <code>lake build HistogramAIC.LikelihoodGoodBlocks</code>.
 No human has read this proof.
 
+**Lean.** [<code>Short.Slack.overlap</code>](../lean/HistogramAIC/LikelihoodLocalSlack.lean)
+bounds the total gain from testing overlapping triples. For a fixed
+block with right endpoint $B$, let $V(l)$ be the best priced score
+on $(l,B]$ with the menu cap, and set $V(B)=0$. Give each path bin
+$(l,r]$ the charge
+$$
+ V(l)-V(r)-(\mathrm{gain}(l,r)-p).
+$$
+It is nonnegative by appending an optimal suffix, and the charges
+telescope to the loss against the priced optimum. Any admissible
+replacement of three consecutive bins, even with a different bin
+count, gains at most the sum of their charges. Each bin belongs
+to at most three triples.
+
+[<code>Short.Slack.count</code>](../lean/HistogramAIC/LikelihoodLocalSlack.lean)
+therefore bounds the number of within-block triples admitting a
+priced improvement of at least $\delta>0$ by $3\varepsilon/\delta$
+when the paths together are within $\varepsilon$ of the menu value.
+This applies to the near-optimal paths in <code>Retain.priced_damage</code>.
+[<code>Short.Slack.merge</code>](../lean/HistogramAIC/LikelihoodLocalSlack.lean)
+and [<code>Short.Slack.trial</code>](../lean/HistogramAIC/LikelihoodLocalSlack.lean)
+give the tests for merging to one bin and moving both cuts, respectively.
+[<code>Short.Slack.winner</code>](../lean/HistogramAIC/LikelihoodLocalSlack.lean)
+gives zero upper bound for an exact priced winner. It remains to show
+that the short runs and low-reward isolated bins supply enough
+profitable replacements.
+Build with <code>lake build HistogramAIC.LikelihoodLocalSlack</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along
