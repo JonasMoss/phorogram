@@ -99,12 +99,12 @@ theorem grid_cap (hn : 0 < n) (hh : 0 < h) (hg : (k:ℝ)*h = 1)
   nlinarith
 
 /-- The potential is paid once across all blocks, even for data-dependent endpoints. -/
-theorem bias_event :
+theorem bias_event (q : ℕ) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ (n : ℕ) [NeZero n] (k K M p m N : ℕ) (h T δ : ℝ),
       0 < h → (k:ℝ)*h = 1 → 2*h ≤ 1/2 → 1 ≤ (n:ℝ)*(2*h) →
       (K:ℝ) ≤ n*h/12 → 0 < T → 0 < δ → δ ≤ 1 → log (2*(n:ℝ)*n) ≤ M*δ →
       ∃ F : Set (Sample n), MeasurableSet F ∧
-        (iid n).real F ≤ 72/(n*h^2) + D*√((n:ℝ)*(2*h))/T +
+        (iid n).real F ≤ 72/(n*h^2) + D*√((n:ℝ)*(2*h))^q/T^q +
           ((n:ℝ)+1)*(exp 1 * √(n:ℝ) * (((N:ℝ)*charge p M δ)^(m+1) / (m+1).factorial)) ∧
         ∀ X ∉ F, ∀ {j : ℕ} {L R : Fin (j+1) → ℝ} {a b ρ C E : ℝ},
           Grid.Ok L R → (∀ i, binCount X (L i) (R i) ≤ N) →
@@ -113,7 +113,7 @@ theorem bias_event :
           (∀ {u v}, 0 ≤ u → v ≤ 1 → Bin X u v → cap X K u v →
             gain X u v + b*(v-u) - a ≤ C) →
           BiasScan X L R K a b E := by
-  obtain ⟨D,hD,H⟩ := price_residual
+  obtain ⟨D,hD,H⟩ := price_residual q
   refine ⟨D,hD,?_⟩
   intro n inst k K M p m N h T δ hh hg hs hn hk hT hd hu size
   obtain ⟨A,ha,hA,capA⟩ := grid_cap (NeZero.pos n) hh hg hk
@@ -165,5 +165,41 @@ theorem local_event [NeZero n] {M : ℕ} {δ : ℝ} (hd : 0 < δ) (hu : δ ≤ 1
   have he := residual_upper (hl.trans hu) (hv.trans hr) e hD (dev hu hv e c)
   have hw := sub_nonneg.mpr e.lt.le
   linarith [show 0 ≤ (n:ℝ)*(v-u)^3 by positivity]
+
+open Filter Asymptotics
+
+/-- The sixteenth moment gives a fourth-power tail with a vanishing
+fraction of the scale n h². The estimate is uniform over admissible h. -/
+theorem aggregate_tail :
+    ∀ᶠ n : ℕ in atTop, ∀ h D : ℝ, 0 < h → 0 ≤ D → log n ≤ n*h^3 →
+      72/((n:ℝ)*h^2) + D*√((n:ℝ)*(2*h))^16 / ((n:ℝ)*h^2/√(√(log n)))^16 ≤
+        (72+256*D)/(log n)^4 := by
+  have grow := ((isLittleO_log_rpow_rpow_atTop (10:ℝ) (show (0:ℝ) < 1 by norm_num)).comp_tendsto
+    tendsto_natCast_atTop_atTop).bound (show (0:ℝ) < 1 by norm_num)
+  filter_upwards [grow, eventually_gt_atTop 1] with n hn hn1
+  have h1 : (1:ℝ) < n := by exact_mod_cast hn1
+  have hp : 0 < (n:ℝ) := by linarith
+  have hl := log_pos h1
+  have h10 : (log n)^10 ≤ (n:ℝ) := by
+    simpa only [Function.comp_apply,show (10:ℝ) = ((10:ℕ):ℝ) by norm_num, rpow_natCast,
+      rpow_one,one_mul,Real.norm_of_nonneg hp.le,Real.norm_of_nonneg (pow_nonneg hl.le 10)] using hn
+  intro h D hh hd hc
+  have h4 : (log n)^4 ≤ (n:ℝ)*h^2 := by
+    apply le_of_pow_le_pow_left₀ (by norm_num : (3:ℕ) ≠ 0) (by positivity)
+    calc
+      _ = (log n)^10 * (log n)^2 := by ring
+      _ ≤ (n:ℝ)*(n*h^3)^2 := by gcongr
+      _ = _ := by ring
+  rw [add_div]
+  apply add_le_add (by gcongr)
+  have eq : √(√(log n))^16 = (log n)^4 := by
+    rw [show 16 = 2*(2*4) by norm_num,pow_mul,sq_sqrt (sqrt_nonneg _),pow_mul,sq_sqrt hl.le]
+  have he : √((n:ℝ)*(2*h))^16 = ((n:ℝ)*(2*h))^8 := by
+    rw [show 16 = 2*8 by norm_num,pow_mul,sq_sqrt (by positivity)]
+  rw [div_pow,eq,he]
+  calc
+    _ = 256*D*(log n)^4 / ((n:ℝ)*h^3)^8 := by field_simp; ring
+    _ ≤ 256*D*(log n)^4 / (log n)^8 := by gcongr
+    _ = _ := by field_simp
 
 end OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.Segment.Rate

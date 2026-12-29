@@ -3137,11 +3137,34 @@ minimax claim over all of $\ell^2$.
   is **Lean** for disjoint large-deviance pairs, uniformly over blocks.
   Its application to centred gain is **Lean, conditional**. The
   [residual bound](likelihood-count.md#residual-bounds-in-lean) is **Lean**
-  with a grid conversion from observed counts. The uniform deviance
-  scan and simultaneous one-bin bounds are **Lean**. The two price
-  tests are **Lean, conditional** on the remaining budgets. Next
-  improve the aggregate tail or work in mean, check the factorial
-  budgets, then tackle the low-price trial and the two motions.
+  with a grid conversion from observed counts. The [two scans and
+  simultaneous one-bin bounds](likelihood-count.md#explicit-pair-budgets-in-lean)
+  are **Lean** with total failure probability of order $(\log n)^{-4}$.
+  The [common grid and prices](likelihood-count.md#a-common-grid-across-counts-in-lean)
+  reduce the bracket to one low-price trial (**Lean, conditional**).
+  The split and scan costs are negligible (**Lean**). An empty cdf
+  interval gives a legal short bin with a gain bound (**Lean**,
+  [<code>Rate.empty_trial</code>](../lean/HistogramAIC/LikelihoodGapTrial.lean)).
+  Every rank window of length at least $\alpha n/D_n$ contains
+  such a gap with high probability (**Lean**,
+  [<code>Pair.windows_event</code>](../lean/HistogramAIC/LikelihoodGapWindows.lean)).
+  The intervening long bins and the alternating path are proved
+  (**Lean**, [<code>Control.gap_path</code>](../lean/HistogramAIC/LikelihoodGapPath.lean)).
+  Tuning the rank window and threshold proves the simultaneous bracket
+  (**Lean**, [<code>Pair.bracket_event</code>](../lean/HistogramAIC/LikelihoodGapBudget.lean)).
+  The [independent block records](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
+  give concentration for bounded measurable local scores (**Lean**).
+  The clipped baseline has this representation (**Lean**,
+  [<code>PoissonGrid.clipped_sum</code>](../lean/HistogramAIC/LikelihoodLocalScore.lean)).
+  The [two moved scores and fixed-path test](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
+  are **Lean, conditional** on the local maps and their path estimates.
+  [<code>Moves.smooth</code>](../lean/HistogramAIC/LikelihoodSecant.lean)
+  controls the expected second difference (**Lean, conditional** on
+  inverse, increment, law-change and budget bounds). The short-bin
+  derivative estimate holds throughout the motion (**Lean, conditional**
+  on active dilation and caps,
+  [<code>Variation.active_error</code>](../lean/HistogramAIC/LikelihoodDilation.lean)).
+  The field construction, activation and exception bounds remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

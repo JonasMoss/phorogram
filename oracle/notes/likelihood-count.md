@@ -2997,7 +2997,168 @@ $$
 The proof uses Hoeffding's lemma, both signs and a union bound.
 No human has read this proof.
 
-**Lean, conditional.** In the same file
+**Lean.** On the equal physical grid of $b$ blocks $(l_i,r_i]$,
+[<code>PoissonGrid.independent</code>](../lean/HistogramAIC/LikelihoodPoissonGrid.lean)
+proves independence of the entire records
+$t\mapsto N((l_i,\min(t,r_i)])$ under the Poisson mixture of the
+linear law with mean count $n$. Conditioning on size $n$ recovers
+the ordered iid sample exactly. The conditioning mass $\alpha$
+satisfies $1\le C\sqrt n\,\alpha$ for $n\ge1$.
+
+[<code>PoissonGrid.Family.concentrate</code>](../lean/HistogramAIC/LikelihoodPoissonGrid.lean)
+applies the mesh bound to any three families of measurable functions
+of the respective local records, bounded by $B$ on the mesh. Their
+centred summands have bound $R=2B$. The centres are sums of Poisson
+expectations. For each count the construction selects a deterministic
+minimiser of the expected baseline price objective $w(p)+pk$.
+The concentration bound uses no exceptional set for the representation.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodPoissonGrid</code>.
+
+**Lean.** The record recovers the exact local menu.
+[<code>PoissonGrid.decode_meas</code>](../lean/HistogramAIC/LikelihoodDecode.lean)
+decodes coordinate $k$ (starting at zero) as the supremum of rationals
+$q<2$ with record count at most $k$, including zero in the supremum.
+On a sample of size $n$ this returns the sorted local observations
+with multiplicity, padded to length $n$ with the value 2. The padding
+retains the original sample size in the width and likelihood formulas.
+[<code>Match.paths</code>](../lean/HistogramAIC/LikelihoodDecode.lean)
+shows that every capped path has the same count and gain before and
+after decoding. Outside observations cancel in the difference of
+the centring offsets. No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodDecode</code>.
+
+**Lean.** The clipped baseline is a measurable sum of local scores.
+[<code>PoissonGrid.best_meas</code>](../lean/HistogramAIC/LikelihoodLocalScore.lean)
+proves measurability of the priced maximum by following each possible
+observation cut recursively. The empty menu contributes zero.
+[<code>clipped_sum</code>](../lean/HistogramAIC/LikelihoodLocalScore.lean)
+gives the independent representation for the sum of maxima clipped
+to $[-B,B]$, centred at the sum of their Poisson expectations, with
+summand bound $2B$ after centring. The decoder uses the smallest $n$
+local observations when more than $n$ occur under the Poisson law.
+
+If $C$ bounds absolute one-bin gains and $H$ bounds the winning block
+counts in the bracket, [<code>bracket_bound</code>](../lean/HistogramAIC/LikelihoodLocalScore.lean)
+bounds each maximum by $H(C+|p|)$ in absolute value at mesh price $p$.
+For $B$ at least this large,
+[<code>clipped_eq</code>](../lean/HistogramAIC/LikelihoodLocalScore.lean)
+recovers the original sum $W_0(p)$ exactly on that event. This
+baseline bound alone does not justify truncation along the motions
+or the comparison of the Poisson expectations.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodLocalScore</code>.
+
+**Lean.** The finite-sum form of (33) holds for each fixed path.
+Write $y_z=\phi_t(z)$ in the original coordinates on $[0,1]$ and
+$v_z=\partial_t\phi_t(z)$. For a bin $(l,r]$ with count $k$ the
+derivative of its reward with fixed membership is
+$$
+ -k\frac{v_r-v_l}{y_r-y_l}
+ +n\{f(y_r)v_r-f(y_l)v_l\}
+ -\sum_{l<X_i\le r}\frac{v_{X_i}}{f(y_{X_i})}.
+$$
+[<code>Variation.Chain.deriv</code>](../lean/HistogramAIC/LikelihoodVariation.lean)
+sums this expression over the original cuts when the map is strictly
+increasing at the time in question, the moved left endpoint is
+nonnegative and the time derivatives exist throughout the block.
+[<code>Chain.transport</code>](../lean/HistogramAIC/LikelihoodVariation.lean)
+identifies the reward with that of an admissible moved path when
+the endpoints remain in $[0,1]$ and every moved width is at least $1/n$.
+The original path can be stored once for both motions. The derivative
+estimate against the optimism gap still requires the specific fields.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodVariation</code>.
+
+**Lean.** For one occupied legal bin $(l,r]$ inside $[0,1]$ let
+$k$ be its count, $y=n(F(r)-F(l))$ its expected count and
+$g=k/(n(r-l))$. Write $Z_I$ for the empirical sum of $\log(g/f)$
+in the bin less $n$ times its population integral there.
+[<code>Variation.gap_bound</code>](../lean/HistogramAIC/LikelihoodDilation.lean)
+and [<code>leading_eq</code>](../lean/HistogramAIC/LikelihoodDilation.lean)
+give
+$$
+ |Z_I-(y-k)\log(y/k)|\le(k+y)(r-l),\qquad
+ (y-k)\log(y/k)=A+J.
+$$
+Indeed the log density differs from the log of its bin average
+by at most $r-l$. For velocity $(z-l)\log(y/k)$ on the bin,
+[<code>dilation_bound</code>](../lean/HistogramAIC/LikelihoodDilation.lean)
+bounds the absolute difference between the reward derivative and
+$A+J$ by $[n(r-l)^2/2+2k(r-l)]|\log(y/k)|$.
+No human has read this proof.
+
+**Lean, conditional.** [<code>Variation.active_error</code>](../lean/HistogramAIC/LikelihoodDilation.lean)
+compares the derivative at any $|t|\le\tau$ with the **initial** $Z_I$.
+Assume a strictly increasing motion starting at the identity with
+time derivatives on the bin. Throughout the interval the moved bin
+must stay legal in $[0,1]$, its count and $n$ times its width must
+be at most $P$, and the velocity must be the displayed dilation
+evaluated at the current configuration. Then the error is at most
+$$
+ \frac{3P^2(1+\log(2P))+6P^2}{n}+16P^2\log(2P)\tau .
+$$
+The expected count changes at speed at most $2P\log(2P)$ and the
+leading expression is $8P$-Lipschitz in that count on the stated
+range. Activation of the field and the number of exceptions still
+need proof. No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodDilation</code>.
+
+**Lean, conditional.** Given two block-local maps whose action on the
+decoded sample is measurable, [<code>Moves.family</code>](../lean/HistogramAIC/LikelihoodMotionScores.lean)
+uses the clipped baseline and the sum of the two separately clipped
+maxima at each signed time. With clipping level $B$, the three scores
+have common bound $2B$ per block before centring. This construction
+uses the concentration theorem above and the same deterministic
+baseline price for both motions.
+
+[<code>Moves.test</code>](../lean/HistogramAIC/LikelihoodMotionScores.lean)
+proves the fixed-path <code>Motion</code> test under the following
+conditions on the split paths. Both maps start at the identity,
+are strictly increasing, fix block ends and preserve the width
+floor on the chosen paths. The coordinate derivatives must exist
+throughout the time interval. Each transported path's priced block
+score must be at most $B$, and the summed derivative over both
+motions must be within $e$ of the optimism gap throughout. For the
+endpoint comparison, clipping below can only help and clipping above
+leaves the maximum at least the transported path's value. This
+one-sided argument does not control the second difference of the
+expectations. The next comparison reduces that bound to estimates for
+the two concrete fields.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodMotionScores</code>.
+
+**Lean.** A finite difference argument avoids differentiating the
+winning maximum. Let $F,G,H$ be the baseline, forward and backward
+scores on one probability space, all measurable and bounded by $B$
+in absolute value. Suppose a measurable backward map $T$ changes
+expectations of measurable tests bounded by one by at most $\delta$.
+Outside a measurable set of probability at most $\eta$, suppose
+$G\circ T=F$, $F\circ T=H$ and both $|G-F|,|F-H|\le L$ for $L>0$.
+Then [<code>Variation.second_bound</code>](../lean/HistogramAIC/LikelihoodSecant.lean)
+gives
+$$
+ |E G+E H-2E F|\le L\delta+8B\eta.
+$$
+Indeed clip $G-F$ to $[-L,L]$ and call the result $g$. Off the
+exceptional set $g-g\circ T=G+H-2F$. On it the discrepancy is
+at most $8B$ since $|g|\le2B$. Apply the test bound to $g/L$.
+No human has read this proof.
+
+**Lean, conditional.** [<code>Moves.smooth</code>](../lean/HistogramAIC/LikelihoodSecant.lean)
+applies this comparison to the actual clipped score definitions.
+For each mesh price require the preceding hypotheses for each motion
+and each of $b$ blocks, with $2b(L\delta+8B\eta)\le\tau e$.
+The resulting absolute second difference bound gives
+<code>SmoothAt</code> by using the two constant secant slopes on the
+two half intervals, centred at their midpoint. In particular the
+exceptional-set cost is charged at the full clipping scale. Verifying
+the inverse, increment and law-change bounds for the concrete fields
+and their numerical budget remains open.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodSecant</code>.
+
+**Lean, conditional.** In [the mesh file](../lean/HistogramAIC/LikelihoodMesh.lean)
 <code>Mean.random_of_independent</code> gives the
 [one-sample limit](#consistency-of-the-random-correction)
 under <code>IndependentEvents</code>. This replaces the concentration
@@ -3134,6 +3295,27 @@ For sufficient conditions on the bracket see the
 [endpoint tests](#bracketing-histogram-prices-in-lean). The two motions,
 mean smoothness estimates and probability bounds remain open in Lean. The path existence proof alone gives no probability estimate.
 No human has read this proof.
+
+**Lean.** For any valid fitted path,
+[<code>Variation.gap_sum</code>](../lean/HistogramAIC/LikelihoodGapSum.lean)
+identifies $Z_{j+1}$ exactly with the sum of the bin gaps used in
+the dilation estimate. Each observed log ratio is counted once
+and the population integral splits over the same right-closed bins.
+
+[<code>Variation.paired_split</code>](../lean/HistogramAIC/LikelihoodGapSum.lean)
+uses the hypotheses of <code>Good</code> above and a bound $D$ on
+absolute bin gaps for legal bins with count at most $2K$. It gives
+one split with $j+1-m$ bins, training gain at least $T-9mC$ and
+summed bin gap within $9mD$ of $Z_{j+1}$. To see why the same split
+works for both scores, run the splitting lemma with reward one on
+original bins and zero elsewhere. At least $j+1-5m$ original bins
+survive and at most $4m$ new bins occur. For any bin score $f$ with
+$|f|\le C$, the proof accounts for each retained bin by summing
+$C-f$ over original right endpoints up to each cut. These cumulative
+sums telescope across blocks. Applying the bound to both signs of
+the gap gives the stated absolute error.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodGapSum</code>.
 
 #### Bracketing histogram prices in Lean
 
@@ -3407,10 +3589,10 @@ No human has read this proof.
 
 **Lean.** For $n$ iid draws from $f(x)=1/2+x$ on $[0,1]$, write $G$
 for its CDF. Let $h=1/k$ for an integer $k\ge4$, with $2nh\ge1$.
-There is an absolute $M$ and a random nondecreasing function $U$ with
-$U(1)-U(0)$ integrable and
+For each positive integer $q$ there is a constant $M_q$ and a random
+nondecreasing function $U$ with integrable $q$th power of the total increment and
 $$
- E[U(1)-U(0)]\le M\sqrt{2nh}.
+ E[(U(1)-U(0))^q]\le M_q(\sqrt{2nh})^q.
 $$
 Almost surely, simultaneously for occupied bins $I=(u,v]$ with both
 ends observed, $v-u\ge1/n$ and $G(v)-G(u)\le h$,
@@ -3431,12 +3613,16 @@ of $\log f$ controls the random remainder.
 inequality in a CDF window of length $2h$, allowing one observation
 at the left cut. Overlap windows at step $h$ and integrate each
 window's error bound against twice the CDF increment inside it.
-The sum gives $U$ since $f\ge1/2$.
+The sum gives $U$ since $f\ge1/2$. Its total increment is four
+times the average of the window bounds. Apply Jensen to that average
+and use [<code>OracleCount.fixed_sample_all</code>](../lean/Count/WindowMoment.lean)
+for the $q$th moment in each window. No independence between the
+overlapping windows is needed.
 
 **Lean.** Under the same sampling and mesh assumptions, for $T>0$,
 [<code>Rate.price_residual</code>](../lean/HistogramAIC/LikelihoodEnvelope.lean)
 gives a measurable exceptional set of probability at most
-$M\sqrt{2nh}/T$. Outside it one nondecreasing $U$ with
+$M_q(\sqrt{2nh}/T)^q$. Outside it one nondecreasing $U$ with
 $U(1)-U(0)\le T$ satisfies the observed-end residual inequality in
 <code>Rate.iid_block_pack</code> for the bins above, simultaneously for
 every integer $p\ge0$ and real $a,b$ admitting $\rho\ge0$ with
@@ -3490,7 +3676,7 @@ Here $K$ denotes the actual cap, twice the splitting cap in the bracket.
 * <code>Rate.bias_event</code> uses the grid bound and the mesh and
   slope hypotheses of <code>Rate.price_residual</code> with budget
   $T>0$. Outside a measurable set of probability at most
-  $Q+72/(nh^2)+D_0\sqrt{2nh}/T$ for an absolute $D_0$, take any
+  $Q+72/(nh^2)+D_q(\sqrt{2nh}/T)^q$ for a constant $D_q$ depending only on the positive integer $q$, take any
   contiguous grid of $J$ such blocks covering $[0,1]$. Assume
   $F_I+b|I|-a\le C$ on all eligible bins, $0\le C\le E$ and
   $T+2JC(m+2)\le JE$. Then the aggregate low-price test
@@ -3501,15 +3687,18 @@ The exceptional sets do not depend on the chosen blocks. The next one-bin compar
 error hypotheses to a deviance scan. No human has read these proofs. Build with
 <code>lake build HistogramAIC.LikelihoodBudget</code>.
 
-**Paper.** To see the size of the two additional probability terms,
-take $h$ of order $(\log n/n)^{1/3}$, rounding its reciprocal to an
-integer, with a large enough constant to accommodate the cap.
-For $T=\epsilon nh^2$ they are
-$72/(nh^2)$ and $D_0\sqrt{2}/(\epsilon\sqrt{nh^3})$.
-Thus $\epsilon=(\log n)^{-1/4}$ makes both vanish while
-$T=o(nh^2)$. The second bound alone does not give the
-$o((\log n)^{-3})$ failure probability used in the paper proof.
-No AI agent has refereed this calculation. No human has read it.
+**Lean.** The [aggregate bound](../lean/HistogramAIC/LikelihoodBudget.lean)
+<code>Rate.aggregate_tail</code> handles both terms in addition to $Q$.
+For all sufficiently large $n$, uniformly for $h>0$ with $nh^3\ge\log n$
+and $D\ge0$, put $L=\log n$ and $T=nh^2/L^{1/4}$. Then
+$$
+ \frac{72}{nh^2}+D\left(\frac{\sqrt{2nh}}{T}\right)^{16}
+ \le \frac{72+256D}{L^4}.
+$$
+Indeed $L^{10}\le n$ eventually, so $(nh^2)^3=n(nh^3)^2\ge L^{12}$.
+The sixteenth power equals $256L^4/(nh^3)^8$.
+See the [explicit budgets](#explicit-pair-budgets-in-lean) for the separate term $Q$.
+No human has read this proof.
 
 **Lean.** The [one-bin comparison](../lean/HistogramAIC/LikelihoodReward.lean)
 reduces both reward and local count bounds to one deviance scan. Take a
@@ -3563,9 +3752,232 @@ and $|1-v|\le3n$, costing at most one more unit. Sum the fixed
 test probabilities. No human has read these proofs. Build with
 <code>lake build HistogramAIC.LikelihoodUniform</code>.
 
-The factorial and trial budgets and a stronger aggregate tail or a
-direct estimate in mean remain. Concentration of the perturbed scores
-requires the independent blocks.
+#### Explicit pair budgets in Lean
+
+**Lean.** For $n\ge1$, write $L=2+\log n$, $x=2\log n/3$ and take
+$$
+ p=\lceil x+7\log L+26\rceil,\quad A=(p+1)/2,\quad
+ \delta=1/(p+1),\quad M=\lceil 3L(p+1)\rceil,\quad
+ m=\lceil 8L+N e^{-x}/L^2\rceil .
+$$
+For every integer $N\ge0$ the [fixed-sample block bound](#fixed-sample-spacings-in-lean)
+$Q$ for $m+1$ pairs is at most $n^{-4}$.
+See [<code>Pair.pair_tail</code>](../lean/HistogramAIC/LikelihoodPairs.lean).
+The mesh covers the required log rates. In the formula for $q$ use
+$p+1\le24L$, $M+1\le73L^2$ and $\delta p\le1$ to get
+$e^2q\le e^{-x}/L^2$. For $z=Nq$ and $r=m+1$ the exponential
+series gives $e^{2r} z^r/r!\le\exp(e^2z)\le e^r$.
+The remaining $e^{-r}$ absorbs both the conditioning cost and the
+union over starting ranks. No human has read this proof.
+
+**Lean.** In the same file <code>Pair.control_event</code> combines
+both price scans and the one-bin bounds. For all sufficiently large
+$n$ take any $h=1/k$ with $k\ge4$, $2nh\ge1$, $nh^3\ge\log n$,
+an integer count cap $K\le nh/12$ and an integer block count limit $N$.
+For the iid linear density, outside one measurable set of probability
+at most $C_0/(\log n)^4$ for an absolute $C_0$, the sample is regular
+and satisfies the [uniform scan](#residual-bounds-in-lean) with the
+stated $J=2+\log(507n^{10})$. Use its $C,D,w_*$ for cap $K$.
+Then $|F_I|\le C$ on eligible bins and the following hold simultaneously.
+
+* Every block of length $s$ with at most $N$ observations has
+  $D(A,0)\le4Ds+2C(m+2)$.
+* On every contiguous grid of $j+1$ such blocks covering $[0,1]$, take
+  any $\rho\ge0$, $b=n\rho^2/96$ and $a=A+b\rho$.
+  The aggregate low-price test holds with
+  $$
+  E=\frac{nh^2}{(j+1)(\log n)^{1/4}}+2(C+bw_*)(m+2).
+  $$
+  Indeed $F_I+b|I|-a\le C+bw_*$. Apply the sixteenth-moment bound,
+  paying for both pair scans and the one-bin event only once.
+
+Also <code>Pair.Control.counts</code> gives, on this event, for
+any interval in $[0,1]$ of length $s\ge1/n$,
+$ns/4-J\le N_I\le3ns+6J$. This follows by absorbing the square-root
+error in <code>Rate.dev_error</code> into the count.
+No human has read these proofs.
+
+**Lean.** <code>Pair.Control.tests</code> in the
+[same file](../lean/HistogramAIC/LikelihoodPairs.lean) supplies
+<code>Tests</code> for the [bracket](#bracketing-histogram-prices-in-lean)
+under deterministic grid and budget conditions. Here use $2K$ as
+the block cap in the preceding result and $K$ as the trial cap.
+Take $0<d\le1/2$, $1/n\le d/4$, $J<nd/16$, $6nd+6J\le2K$.
+On a contiguous grid covering $[0,1]$ require, for each block length $s$,
+$$
+ s\ge d/2,\qquad 6K<ns/4-J,\qquad 3ns+6J\le N,\qquad s/d+1\le S.
+$$
+With $A,a,b,E$ as above choose prices $A<p_0\le a$, $P>C$,
+target count $T$ and block winner cap $B$ satisfying
+$$
+ 4Ds+2C(m+2)+C+|A|+(C+p_0)S\le(p_0-A)B,\qquad
+ (j+1)(C+P)S\le(P-C)T.
+$$
+For the spacing condition the count lower bound forces every interval
+of length $d/4$ to contain a point. For the short-bin cap extend to
+length $2d$ within the unit interval and use the count upper bound.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodPairs</code>.
+
+#### A common grid across counts in Lean
+
+**Lean.** In the same iid experiment take a fixed $W\ge1$. Write
+$D_n=(n/(\tfrac23\log n))^{1/3}$ for the count scale. Use
+$$
+ d=W/D_n,\quad j=\lfloor D_n/n^{2/25}\rfloor,\quad s=1/(j+1),
+ \quad K=\lceil4nd\rceil,\quad N=\lceil4ns\rceil,\quad
+ h=1/\lfloor1/(128d)\rfloor .
+$$
+Take $j+1$ equal blocks of width $s$. For all sufficiently large $n$,
+[<code>Pair.scheduled_event</code>](../lean/HistogramAIC/LikelihoodSchedule.lean)
+gives the preceding simultaneous control with block cap $2K$, block
+count limit $N$ and scan window parameter $h$, outside a measurable
+set of probability at most $C_0/(\log n)^4$.
+In fact $d\le1/1024$, $128d\le s$, $128d\le h\le256d$ and
+$4nd\le K\le5nd$. The identity $nd^3=W^3(2\log n/3)$ ensures
+the grid and density conditions in <code>Pair.Geometry</code>.
+No human has read this proof.
+
+**Lean, conditional.** On this event let $0<c\le M$, $Wc\ge4$ and
+$0<\gamma\le1$. In the [explicit pair budgets](#explicit-pair-budgets-in-lean)
+use the actual block cap $2K$ to compute $C,D,E$. Put
+$$
+ \rho=1/(2MD_n),\quad b=n\rho^2/96,\quad
+ p_0=A+\gamma b\rho,\quad P=3C+2p_0,\quad S=s/d+1.
+$$
+Choose $B$ by equality in the preceding block winner inequality. Use
+the mesh $\min(P,p_0+i/n^2)$ for $0\le i\le\lceil Pn^2\rceil$.
+[<code>Pair.Ready.common_bracket</code>](../lean/HistogramAIC/LikelihoodSchedule.lean)
+proves the [price bracket](#bracketing-histogram-prices-in-lean)
+simultaneously for every target $cD_n\le T\le MD_n$, provided there
+is **one** global observation-cut path with occupied bins of width at
+least $1/n$, counts at most $K$, bin number $k$ and reward $v$ such that
+$$
+ v-p_0 k > 5jC+2(j+1)E-b/2.
+$$
+Indeed $T\ge4/d$ and $(j+1)S\le2/d$ give the high-price test.
+The low-price test uses $(a-p_0)T\le b\rho T\le b/2$.
+The same trial and the same price mesh serve every count.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodSchedule</code>.
+
+**Lean.** For fixed $W\ge1$ and the schedule above,
+[<code>Pair.overhead_small</code>](../lean/HistogramAIC/LikelihoodOverhead.lean)
+gives, uniformly in $0\le\rho\le d$,
+$$
+ 5jC+2(j+1)E=o(nd^2).
+$$
+In detail, <code>Pair.Geometry.bin_costs</code> bounds both $C$ and
+$C+bw_*$ by $10^5nd^3$ eventually. Multiply the count error by $d$
+before applying $2d\sqrt{2KJ}\le J+2Kd^2$ to keep the cubic rate.
+With $L=2+\log n$, <code>Pair.Geometry.pair_fraction</code> gives
+$$
+ (j+1)d(m+2)\le
+ 10W\left(\frac{L}{n^{2/25}}+\frac{L^2}{n^{1/3}}\right)+\frac{5W}{L}.
+$$
+Here $(j+1)N\le5n$ and $ne^{-x}=n^{1/3}$ for $x=\tfrac23\log n$.
+The remaining aggregate charge divided by $nd^2$ is at most
+$131072/(\log n)^{1/4}$ since $h\le256d$.
+No human has read this proof.
+
+**Lean, conditional.** The simpler trial target in
+[<code>Pair.reference_bracket</code>](../lean/HistogramAIC/LikelihoodOverhead.lean)
+uses the reference price $x/2$. Keep the same $c,M,W,\gamma$ as above
+and fix $R>0$ with $4\gamma R\le M$. For all sufficiently large $n$
+on the scheduled event, the common bracket follows from a single
+admissible global path as above satisfying
+$$
+ k\le R D_n,\qquad v-\tfrac{x}{2}k\ge -\frac{D_n x}{6144M^2}.
+$$
+Indeed $b=D_n x/(384M^2)$. The displayed loss and the extra charge
+$(A-x/2)k$ each cost at most $b/16$ eventually, since
+$A-x/2=o(x)$. The tilt $\gamma b\rho k$ costs at most $b/8$,
+and splitting and scanning cost at most $b/8$ eventually.
+Their sum is strictly below $b/2$.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodOverhead</code>.
+
+**Lean.** A short bin can exploit an empty interval. Write $F$ for
+the true cdf. Suppose the observations are distinct and interior,
+$(u,v]$ contains no $F(X_i)$, and $F(X_a)\le u\le v<F(X_b)$.
+If $2\le t\le n(v-u)$,
+[<code>Rate.empty_trial</code>](../lean/HistogramAIC/LikelihoodGapTrial.lean)
+finds consecutive observations $X_a\le l<r\le X_b$ giving a legal
+bin $(l,r]$ with gain at least $t-\log t-3$. The observation at $r$
+makes the bin occupied. Its expected count $y$ is at least $t$,
+so its width exceeds $1/n$ by the density upper bound. Its deviance
+$y-1-\log y$ is increasing here and the centring residual is at
+least $-2$, by the density ratio bound. Thus taking $t=(1-\delta)x$
+for fixed $0<\delta<1$ leaves at most $\delta x+\log t+3$ to pay
+against the reference price of two bins, before counting the gain
+of the adjoining long bin. The true cdf is used only to exhibit
+a competitor in the proof.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodGapTrial</code>.
+
+**Lean.** There are enough large gaps in rank order. Fix $\alpha>0$
+and $0<\delta<1$, and put $t=(1-\delta)x$. For sufficiently large
+$n$ and any integer $m\ge\alpha n/D_n$,
+[<code>Pair.windows_event</code>](../lean/HistogramAIC/LikelihoodGapWindows.lean)
+gives failure probability at most $n^{-4}$ for the following simultaneous
+statement. Between any two observations whose ranks differ by at least
+$m$, some consecutive pair has cdf spacing greater than $t/n$.
+On the regular event of probability one,
+[<code>Windows.trial</code>](../lean/HistogramAIC/LikelihoodGapWindows.lean)
+gives a legal singleton bin between those ranks with gain at least
+$t-\log t-3$.
+
+For $m$ independent unit exponentials the miss probability is
+$(1-e^{-t})^m\le\exp(-m e^{-t})$. The fixed-sample comparison and a
+union bound over rank endpoints give at most
+$n^2 e\sqrt n\exp(-m e^{-t})$. Since $ne^{-x}=n^{1/3}\ge D_n$
+eventually, $m e^{-t}\ge\alpha n^{2\delta/3}\ge 8\log n$ eventually.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodGapWindows</code>.
+
+**Lean.** On the control and rank-window events, put
+$J=\operatorname{scanLevel}(n)$ and take $3+6J<m\le n$, $t\ge2$.
+[<code>Control.gap_path</code>](../lean/HistogramAIC/LikelihoodGapPath.lean)
+constructs an observation-cut path with cap $4m$ or larger, $2q+1$
+bins, $(q+1)m\le n$ and gain
+$$
+ v\ge q(t-\log t-3)-L,\qquad
+ L=\frac n2(20m/n)^2+3(2\sqrt J\sqrt{4m}+J+2).
+$$
+After rank $i$, stop with one long bin if at most $4m$ observations
+remain. Otherwise find the next singleton between ranks $i+m+1$
+and $i+2m+1$. This leaves at least $m$ observations for the tail.
+Each long bin has between $m$ and $4m$ observations. The count scan
+forces its width into $[1/n,20m/n]$, since even an interval extended
+to width $1/n$ contains at most $3+6J$ observations. The lower
+residual bound charges at most $L$ times its width, and the widths
+sum to at most one. No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodGapPath</code>.
+
+**Lean.** The common bracket now follows on the fixed sample.
+[<code>Pair.bracket_event</code>](../lean/HistogramAIC/LikelihoodGapBudget.lean)
+takes $0<c\le M$, $W\ge1$, $Wc\ge4$. Choose $0<a\le1/2$ with
+$1200a\le1/(6144M^2)$, then $0<\gamma\le1$ with
+$8\gamma/a^2\le M$. For all sufficiently large $n$, outside one
+measurable exceptional set of probability $O((\log n)^{-4})$, the
+scheduled control and the bracket above hold for **every**
+$T\in[cD_n,MD_n]$.
+
+Take $m=\lceil(aD_n)^2x\rceil$, $t=(1-a^3)x$. Since $D_n^3x=n$,
+the rank-window result applies with $\alpha=a^2$ and the cap $4m$
+fits the trial cap. Eventually $J\le100x$ and $m\le2(aD_n)^2x$,
+giving $L\le1100aD_nx$. Also $q+1\le D_n/a^2$ and
+$\log x+3\le a^3x$. Thus each singleton falls short of the price
+of two bins by at most $2a^3x$. Including the final bin gives
+$$
+ k\le (2/a^2)D_n,\qquad v-(x/2)k\ge-1200aD_nx.
+$$
+This supplies the trial in the reference-price theorem with $R=2/a^2$.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodGapBudget</code>.
+
+Applying the [independent record bound](#concentration-on-the-price-mesh-in-lean)
+still requires the estimates for the two concrete motions.
 
 #### Training comparison in Lean
 

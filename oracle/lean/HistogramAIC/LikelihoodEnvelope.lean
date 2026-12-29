@@ -1,7 +1,7 @@
 module
 public import HistogramAIC.LikelihoodResidual
 public import HistogramAIC.LikelihoodBracket
-import Count.WindowMax
+import Count.WindowMoment
 import Count.WindowKnot
 import Mathlib.Tactic
 
@@ -34,32 +34,34 @@ private theorem boundary (reg : Regular X) (hl : 0 ≤ l) (hlt : l < t) (ht : t 
   push Not at h
   simp [h]
 
-theorem window_residual :
+theorem window_residual (q : ℕ) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ (n : ℕ) (a b : ℝ), 0 ≤ a → 0 < b → a+b ≤ 1 →
       b ≤ 1/2 → 1 ≤ (n:ℝ)*b →
-      ∃ D : Sample n → ℝ, Measurable D ∧ (∀ X, 0 ≤ D X) ∧ Integrable D (iid n) ∧
-        (∫ X, D X ∂iid n) ≤ M*√((n:ℝ)*b) ∧
+      ∃ D : Sample n → ℝ, Measurable D ∧ (∀ X, 0 ≤ D X) ∧ Integrable (fun X => D X ^ q) (iid n) ∧
+        (∫ X, D X ^ q ∂iid n) ≤ M*√((n:ℝ)*b)^q ∧
         ∀ᵐ X ∂iid n, ∀ {l r : ℝ}, 0 ≤ l → r ≤ 1 → a < cdf l → cdf r ≤ a+b →
           Bin X l r → gain X l r - excess X l r ≤ D X*(r-l) - n*(r-l)^3/96 := by
-  obtain ⟨M,hM,H⟩ := fixed_sample_max
-  refine ⟨12*(1+M), by positivity, ?_⟩
+  obtain ⟨M,hM,H⟩ := fixed_sample_all
+  refine ⟨12^q*M q, by have := hM q; positivity, ?_⟩
   intro n a b ha hb hu hs hn
   have hp : 0 < (n:ℝ)*b := lt_of_lt_of_le zero_lt_one hn
   have hn' : 0 < n := by exact_mod_cast pos_of_mul_pos_left hp hb.le
   let s := √((n:ℝ)*b)
   have h1 : 1 ≤ s := Real.one_le_sqrt.mpr hn
   have h0 := zero_lt_one.trans_le h1
-  obtain ⟨K,hk,hk0,hi,he,hw⟩ := H n hn' a b (1/s) ha hb hu hs (by positivity)
+  obtain ⟨K,hk,hk1,mom,hw⟩ := H n hn' a b (1/s) ha hb hu hs (by positivity)
     (one_div_le_one_div_of_le zero_lt_one h1 |>.trans (by norm_num))
     (by unfold s; rw [div_pow,one_pow,sq_sqrt hp.le,one_div_one_div])
-  change Integrable K (iid n) at hi
-  change (∫ X, K X ∂iid n) ≤ M at he
-  refine ⟨fun X => 12*s*(1+K X), by fun_prop, fun X => by specialize hk0 X; positivity,
-    ((integrable_const _).add hi).const_mul _, ?_, ?_⟩
-  · rw [integral_const_mul,integral_add (integrable_const _) hi,integral_const]
-    simp only [probReal_univ,one_smul]
-    change _ ≤ _ * s
-    nlinarith
+  have hk0 (X) := zero_le_one.trans (hk1 X)
+  obtain ⟨hi,he⟩ := mom q
+  change Integrable (fun X => K X ^ q) (iid n) at hi
+  change (∫ X, K X ^ q ∂iid n) ≤ M q at he
+  refine ⟨fun X => 12*s*K X, by fun_prop, fun X => by have := hk0 X; positivity, ?_, ?_, ?_⟩
+  · simp only [mul_pow]
+    exact hi.const_mul _
+  · simp only [mul_pow,integral_const_mul]
+    change _ ≤ _ * s^q
+    exact (mul_le_mul_of_nonneg_left he (by positivity : 0 ≤ (12:ℝ)^q*s^q)).trans_eq (by ring)
   filter_upwards [regular_ae n,hw] with X reg maxB
   intro l r hl hr hal har e
   have hiX : Function.Injective (sampleTimes n X).2 := by
@@ -68,18 +70,16 @@ theorem window_residual :
       (Ioo_subset_Icc_self (reg.inside j)) hij)
   let A := (∑ i, if (sampleTimes n X).2 i ≤ a then (1:ℝ) else 0) - (n:ℝ)*a
   have bd (u : ℝ) (h : u ∈ Ioc a (a+b)) :
-      |before (sampleTimes n X) u - n*u - A| ≤ (1+K X)*s := by
+      |before (sampleTimes n X) u - n*u - A| ≤ K X*s := by
     have ht : (u-a)/b ∈ Icc (0:ℝ) 1 :=
       ⟨div_nonneg (sub_nonneg.mpr h.1.le) hb.le, (div_le_iff₀ hb).mpr (by linarith [h.2])⟩
     have hq := maxB _ ht
     erw [window_preState hiX hb hn h] at hq
-    change ((before (sampleTimes n X) u - n*u - A)/s)^2 ≤ K X at hq
-    rw [← div_le_iff₀ h0, show |before (sampleTimes n X) u - n*u - A|/s =
-      |(before (sampleTimes n X) u - n*u - A)/s| by rw [abs_div,abs_of_pos h0]]
-    generalize (before (sampleTimes n X) u - n*u - A)/s = z at *
-    exact abs_le.mpr ⟨by nlinarith [sq_nonneg (z+1)], by nlinarith [sq_nonneg (z-1)]⟩
-  have hk1 : 1 ≤ (1+K X)*s := one_le_mul_of_one_le_of_one_le (by linarith [hk0 X]) h1
-  apply le_trans (residual_upper (D:=3*((1+K X)*s)) hl hr e (by linarith) ?_)
+    change |(before (sampleTimes n X) u - n*u - A)/s| ≤ K X at hq
+    rw [abs_div,abs_of_pos h0] at hq
+    exact (div_le_iff₀ h0).mp hq
+  have hKs : 1 ≤ K X*s := one_le_mul_of_one_le_of_one_le (hk1 X) h1
+  apply le_trans (residual_upper (D:=3*(K X*s)) hl hr e (by linarith) ?_)
   · exact le_of_eq (by ring)
   intro t ht
   have ht1 := ht.2.trans hr
@@ -119,21 +119,21 @@ private theorem ramp_mono (a b : ℝ) : Monotone (ramp a b) := by
   have hxy : max 0 x ≤ max 0 y := max_le_max le_rfl h
   gcongr
 
-theorem mesh_residual :
+theorem mesh_residual (q : ℕ) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ (n k : ℕ) (h : ℝ), 0 < h → (k:ℝ)*h = 1 →
       2*h ≤ 1/2 → 1 ≤ (n:ℝ)*(2*h) →
       ∃ U : Sample n → ℝ → ℝ, (∀ X, Monotone (U X)) ∧
-        Integrable (fun X => U X 1 - U X 0) (iid n) ∧
-        (∫ X, U X 1 - U X 0 ∂iid n) ≤ M*√((n:ℝ)*(2*h)) ∧
+        Integrable (fun X => (U X 1 - U X 0)^q) (iid n) ∧
+        (∫ X, (U X 1 - U X 0)^q ∂iid n) ≤ M*√((n:ℝ)*(2*h))^q ∧
         ∀ᵐ X ∂iid n, ∀ {l r : ℝ}, obs X l → obs X r → Bin X l r → trend l r ≤ h →
           gain X l r - excess X l r ≤ U X r - U X l - n*(r-l)^3/96 := by
-  obtain ⟨M,hM,H⟩ := window_residual
-  refine ⟨4*M,by positivity,?_⟩
+  obtain ⟨M,hM,H⟩ := window_residual q
+  refine ⟨4^q*M,by positivity,?_⟩
   intro n k h hh hk hs hn
   have ha (i : Fin k) : 0 ≤ start h i := le_min (by positivity) (by linarith)
   have he (i : Fin k) : start h i + 2*h ≤ 1 := by
     linarith [show start h i ≤ 1-2*h from min_le_right _ _]
-  choose D _hd hd0 hi hd hw using fun i : Fin k =>
+  choose D measD hd0 hi hd hw using fun i : Fin k =>
     H n (start h i) (2*h) (ha i) (by positivity) (he i) hs hn
   let V := fun (X : Sample n) (i : Fin k) (t : ℝ) => 2*D i X*ramp (start h i) (2*h) t
   have hm (X i) : Monotone (V X i) := (ramp_mono _ _).const_mul (by have := hd0 i X; positivity)
@@ -148,16 +148,31 @@ theorem mesh_residual :
       max_eq_right (by linarith [he i] : 0 ≤ 1-start h i),min_eq_left (by linarith [he i])]
     ring
   simp only [eq]
-  have hI (i) (_ : i ∈ Finset.univ) := (hi i).const_mul (4*h)
-  refine ⟨integrable_finsetSum _ hI,?_,?_⟩
+  -- Jensen only uses the marginal window moments. Windows can overlap.
+  have major (X : Sample n) :
+      (∑ i, 4*h*D i X)^q ≤ ∑ i, h*4^q*(D i X)^q := by
+    have hw : ∑ _i : Fin k, h = 1 := by simpa using hk
+    have hj := (convexOn_pow (𝕜:=ℝ) q).map_sum_le (p:=fun i => 4*D i X)
+      (fun _ _ => hh.le) hw (fun i _ => mul_nonneg (by norm_num) (hd0 i X))
+    simp only [smul_eq_mul,mul_pow] at hj
+    simpa only [mul_left_comm,mul_comm,mul_assoc] using hj
+  have hI (i) (_ : i ∈ Finset.univ) := (hi i).const_mul (h*4^q)
+  have hint := integrable_finsetSum _ hI
+  have hpow : Integrable (fun X => (∑ i, 4*h*D i X)^q) (iid n) :=
+    hint.mono_nonneg (by fun_prop) (ae_of_all _ fun X =>
+      pow_nonneg (Finset.sum_nonneg fun i _ => mul_nonneg (by positivity) (hd0 i X)) _)
+      (ae_of_all _ major)
+  refine ⟨hpow,(integral_mono hpow hint major).trans ?_,?_⟩
   · rw [integral_finsetSum _ hI]
     calc
-      _ ≤ ∑ _i : Fin k, 4*h*(M*√((n:ℝ)*(2*h))) := by
+      _ ≤ ∑ _i : Fin k, h*4^q*(M*√((n:ℝ)*(2*h))^q) := by
         apply Finset.sum_le_sum
         intro i _
         rw [integral_const_mul]
         exact mul_le_mul_of_nonneg_left (hd i) (by positivity)
-      _ = _ := by simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]; linear_combination 4*M*√((n:ℝ)*(2*h))*hk
+      _ = _ := by
+        simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
+        linear_combination (4:ℝ)^q*M*√((n:ℝ)*(2*h))^q*hk
   filter_upwards [regular_ae n,ae_all_iff.mpr hw] with X reg hX
   intro l r hl hr e ht
   have h0 := (reg.mem hl).1
@@ -179,25 +194,28 @@ theorem mesh_residual :
   linarith [mul_le_mul_of_nonneg_left hlr (hd0 i X)]
 
 /-- A single exceptional set works for all prices satisfying the two scalar tests. -/
-theorem price_residual :
+theorem price_residual (q : ℕ) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ (n k : ℕ) (h T : ℝ), 0 < h → (k:ℝ)*h = 1 →
       2*h ≤ 1/2 → 1 ≤ (n:ℝ)*(2*h) → 0 < T →
       ∃ E : Set (Sample n), MeasurableSet E ∧
-        (iid n).real E ≤ M*√((n:ℝ)*(2*h))/T ∧
+        (iid n).real E ≤ M*√((n:ℝ)*(2*h))^q/T^q ∧
         ∀ X ∉ E, ∃ U : ℝ → ℝ, Monotone U ∧ U 1 - U 0 ≤ T ∧
           ∀ (p : ℕ) {a b ρ l r : ℝ}, 0 ≤ ρ → b ≤ n*ρ^2/96 →
             b*ρ ≤ a-((p:ℝ)+1)/2 → 0 ≤ a-((p:ℝ)+1)/2 →
             obs X l → obs X r → Bin X l r → trend l r ≤ h →
             gain X l r - excess X l r + b*(r-l) ≤ a-((p:ℝ)+1)/2 + (U r-U l) := by
-  obtain ⟨M,hM,H⟩ := mesh_residual
+  obtain ⟨M,hM,H⟩ := mesh_residual q
   refine ⟨M,hM,?_⟩
   intro n k h T hh hk hs hn hT
   obtain ⟨U,hm,hi,hb,hw⟩ := H n k h hh hk hs hn
   let A := {X : Sample n | T ≤ U X 1 - U X 0}
-  have ht : (iid n).real A ≤ M*√((n:ℝ)*(2*h))/T := by
-    rw [le_div_iff₀ hT,mul_comm]
-    exact (mul_meas_ge_le_integral_of_nonneg
-      (Filter.Eventually.of_forall (fun X => sub_nonneg.mpr (hm X zero_le_one))) hi T).trans hb
+  have ht : (iid n).real A ≤ M*√((n:ℝ)*(2*h))^q/T^q := by
+    rw [le_div_iff₀ (pow_pos hT q),mul_comm]
+    have hsub : A ⊆ {X | T^q ≤ (U X 1 - U X 0)^q} :=
+      fun _ hx => pow_le_pow_left₀ hT.le hx q
+    refine (mul_le_mul_of_nonneg_left (measureReal_mono hsub) (pow_pos hT q).le).trans ?_
+    exact (mul_meas_ge_le_integral_of_nonneg (Filter.Eventually.of_forall
+      (fun X => pow_nonneg (sub_nonneg.mpr (hm X zero_le_one)) q)) hi _).trans hb
   let B := {X : Sample n | ¬ (∀ {l r : ℝ}, obs X l → obs X r → Bin X l r → trend l r ≤ h →
           gain X l r - excess X l r ≤ U X r - U X l - n*(r-l)^3/96)}
   have hz : iid n B = 0 := hw
