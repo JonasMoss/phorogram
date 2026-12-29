@@ -279,6 +279,12 @@ def check_sums(output):
             raise RuntimeError("incomplete movable dip contributions")
     if len(simultaneous) != 1 or simultaneous[0][0] < 5829:
         raise RuntimeError("missing simultaneous crossing")
+    low_caps = rows("low_caps", "Outside all tilted walls, level and units of 1e-18:", 2)
+    floors = (10346, 91394, 76565, 184084, 96161, 336168, 414103, 278009, 67518,
+              13876, 47082, 11695, 3354)
+    if [j for j, _ in low_caps] != list(range(1, 14)) or any(
+            z < bound for (_, z), bound in zip(low_caps, floors)):
+        raise RuntimeError("missing crossings outside the tilted walls")
     weighted = sum(pair[:40]) + 4 * sum(pair[40:62]) + 8 * sum(pair[62:])
     weighted += sum((b - a + 1) * mass for a, b, mass in extra)
     mean = Fraction(361, 1200) + Fraction(weighted, 304 * 10**9)
@@ -318,8 +324,10 @@ def check_sums(output):
     lower = sum(initial)
     # The all-level witness is already counted on row 32.
     combined = 1000*lower + sum(joint) + sum(z for _, z in arms + outside)
-    if (lower < 355832707 or combined < 362493306663 or
-            combined + reversals[0][0] < 362493345879 or
+    # Add at the original precision, then round down to trillionths.
+    combined += sum(p for _, p in low_caps) // 10**6
+    if (lower < 355832707 or combined < 362493306664 or
+            combined + reversals[0][0] < 362493345880 or
             1000*initial[0]+two[0] < 164238093252 or 1000*initial[1]+two[1] < 83172605385):
         raise RuntimeError("combined level bounds too low")
 
@@ -386,6 +394,7 @@ def verify(tmp, pool, quick, jobs):
         tasks["central 1"] = partial(run, halves, "central", "1", "1",
                                      diagnostic=b"central 1 in billionths")
     else:
+        tasks["low_caps"] = partial(run, PYTHON, "check-local-arms.py", "--outside")
         tasks["rivals"] = partial(run, tmp / "check-local-rivals")
         tasks["pair"] = partial(run, halves, "pair")
         tasks["ceiling"] = partial(run, halves, "ceiling", diagnostic=b"ceiling after 4 in millionths")

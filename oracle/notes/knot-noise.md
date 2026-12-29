@@ -6125,11 +6125,13 @@ central test at their own level. The seven extra rows contribute
 $0.000469676121$ outside the cells of that table. They require
 $|W(1)-W(-1)|<\sqrt{2v}$, whereas the central test requires at
 least $\sqrt{2v}$. Omit the 41 billionths from the fourth
-short-cut row. This gives $E N(D_{\rm cut})\ge0.362493306663$.
+short-cut row. The [crossings outside every tilted wall](#crossings-outside-all-the-tilted-walls)
+add $1630355$ units of $10^{-18}$, rounded down to one trillionth
+after summing. This gives $E N(D_{\rm cut})\ge0.362493306664$.
 Adding the [first-level reversal (D1)](#a-first-level-crossing-from-a-dip-between-possible-cuts)
 gives
 $$
- E N(Q_{23})\ge E N(H_2)>0.362493345879 .
+ E N(Q_{23})\ge E N(H_2)>0.362493345880 .
 $$
 Use all $39216$ trillionths from (D1). Strictness also follows
 from the positive gain at the step from $D_{\rm cut}$ to $H_1$.
@@ -6158,7 +6160,8 @@ Keep the 109 distinct values. At each take the larger of the
 original and two-depth scalar bounds. At $x=3000j$ through $j=20$
 also include the bounds above for $U$. For $Q_2$ add its three
 short-cut rows. For $H_2$ instead use the three joint rows,
-both movable dip tables through $j=32$ and (D1). Use the larger of the two
+both movable dip tables through $j=32$ and (D1). Omit the
+smaller additions outside the tilted walls for the mean. Use the larger of the two
 bounds wherever a budget repeats. For each of these three tables
 write $p_x$ for the running maximum from the largest $x$ down,
 in trillionths. The [verifier](../verify_gap.py) uses
@@ -7205,8 +7208,8 @@ $$
 $$
 The two last lines distinguish failing the wall at the level being
 tested from failing even the lowest wall among those levels.
-The [movable dip](#a-movable-dip-with-a-choice-of-replies)
-uses only $M_3\cap A_j$ on row $j$, including the additional paths.
+The two tables in the [movable dip calculation](#a-movable-dip-with-a-choice-of-replies)
+use only $M_3\cap A_j$ on row $j$, including the additional paths.
 Even exact integration of all those walls could add less than
 $0.154$ in total to the credit from other methods if used from
 level four on. The deduction was checked by an independent AI agent.
@@ -7398,6 +7401,90 @@ using $2^{42}$ steps with outward rounding to $10^{-32}$,
 then enclose all these factors to $10^{-10}$ with the same
 bounds on $\pi$. Round each integral over the square and its
 tail allowance up separately to $10^{-10}$.
+
+#### Crossings outside all the tilted walls
+
+**Proposition (Computer-assisted).** In the same continuous
+radius-six test at $d=1.9$ and price zero, the table gives lower
+bounds in units of $10^{-18}$ on
+$$
+ \Pr\left(\{V(Q_3)\le j/4,\quad V(D_{\rm cut})>j/4\}
+            \setminus\mathcal A_j\right).
+$$
+In particular these are crossings outside the [tilted walls](#letting-the-path-choose-a-slope)
+even when both the slope and the location are chosen from the
+observed path. The credited paths are also disjoint from the
+other contributions in the [combined count](#other-disjoint-paths-and-the-combined-sum)
+at each level.
+
+| $j$ | Lower bound | $j$ | Lower bound | $j$ | Lower bound |
+|--:|--:|--:|--:|--:|--:|
+| 1 | 10346 | 6 | 336168 | 11 | 47082 |
+| 2 | 91394 | 7 | 414103 | 12 | 11695 |
+| 3 | 76565 | 8 | 278009 | 13 | 3354 |
+| 4 | 184084 | 9 | 67518 | | |
+| 5 | 96161 | 10 | 13876 | | |
+
+A separate AI agent checked the geometric argument at levels
+three and eight and the modified entrance weights. The complete
+numerical table has had no independent review. No human has read this.
+
+**Two observations.** Again take the minimum $r$ on $[-1/2,1/2]$
+with no tilt and write $B(t)=W(r+t)-W(r)$. Retain $|r|\le1/4$.
+With $q=13/16$ and $H=H_j$, require on each side
+$$
+ B(\pm q)<H,\qquad B(\pm t)\ge tH/q\qquad(1/16\le t\le3/4).
+$$
+Suppose a tilted wall is possible at $r'=r+e\delta$ with
+$0\le\delta\le3/4$ and $e=\pm1$. If $\delta>0$, support at
+the old dip forces $ez\ge B(e\delta)/\delta\ge0$. For $\delta=0$
+choose the sign making $ez\ge0$. At the point $r+eq$, the new
+height condition for $\delta\le1/16$ requires
+$$
+ B(eq)\ge B(e\delta)+ez(q-\delta)+H\ge H.
+$$
+For $\delta>1/16$ support alone gives
+$B(eq)\ge q B(e\delta)/\delta\ge H$. Both contradict the observations.
+
+**Score and mass.** Use the [movable dip comparison](#a-movable-dip-with-a-choice-of-replies)
+and its passing lattice, now with positive shift intervals
+$[0,.10],[.10,.20],[.20,.25]$ and their reflections. For the
+first three rows use just the last interval and its reflection.
+In the [checker](../sim/homogeneous/check-local-arms.cpp) start
+from the same function of the level and shift index, then make
+the following changes before the score comparisons. Use one
+common cap $J$ at one, rounded down to a multiple of $1/64$.
+With $R$ a parameter for the outer walls, use
+$$
+ (J,R)=
+ \begin{cases}
+ (1.15,1.80) & j=1,\\
+ (1.50,1.80) & j=2,\\
+ (1.50,1.90) & j=3,\\
+ (1.10+0.10j,1.70+0.10j) & 4\le j\le13 .
+ \end{cases}
+$$
+Number sixteenths from $i=0$. Set the lower wall on $12\le i\le16$
+to $H-1/4$. For $1\le i\le11$ take the maximum with
+$(i+1)H/13$ rounded up to a multiple of $1/12800$, and for
+$1\le i\le8$ also with $\min(0.85H,(i+1)/9)$ rounded down on
+the same grid. From $i=16$ onwards set the upper wall to the
+larger of the initial lower wall plus $1/16$ and
+$R+0.07(i-32)_+$. Let the comparison raise lower walls as before.
+The first entrance now ends at $1/16$ in a strip of width four.
+Include the observation at $q$ with upper cap $H$ rounded down to
+the height grid, omitting null ties. Run the [driver](../sim/homogeneous/check-local-arms.py)
+with `--outside` to calculate the table.
+
+For separation from the [short-cut rows](#other-disjoint-paths-and-the-combined-sum)
+at $j\le3$, use the side in the direction of $r$. On the short-cut
+event $W(r)\le-z$ by the early minimum, with $z$ from that test.
+The point one unit farther out has absolute time between $1.20$
+and $1.25$, so its original height is at least $J-z$ by the first
+lower step. This contradicts the cap at one relative to $W(r)$.
+From level four the earlier score paths lie in $\mathcal A_j$.
+On every row the passing lattice separates these paths from the
+central test.
 
 ### Where the two-bin test can still win
 
@@ -8980,7 +9067,8 @@ python3 oracle/verify_gap.py full
   integration, the 109 budgets for the mean at both depths, all 54 location groups,
   the finer two-depth sums through level eleven and 45 early groups,
   the six short-cut probabilities and their matching score profiles,
-  all 29 movable dip rows and seven disjoint additions,
+  all 29 movable dip rows, seven additions beyond the lattice cells,
+  all 13 crossings outside the tilted walls,
   the [upper bounds](#how-high-the-score-tests-must-reach)
   with only three-to-three tests, the remaining local
   checks below, the [width and price checks](homogeneous-gap.md#where-to-resume)
@@ -9028,7 +9116,7 @@ In the first nine rows each filename begins with `check-local-`.
 | [Score-free benchmark](#a-benchmark-without-the-score) and [paired points](#pairing-points-one-bin-apart) | [geometry.js](../sim/homogeneous/check-local-geometry.js), [pairs.py](../sim/homogeneous/check-local-pairs.py) | **Computer-assisted** bounds and the [limit of using total increments](#what-the-total-increment-can-certify) |
 | [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) with [one](../sim/homogeneous/check-local-locations.hpp) or [two](../sim/homogeneous/check-local-depth.hpp) depths, plus [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** central count and mean, with location additions through level nine and [short-cut probabilities](../sim/homogeneous/check-local-rivals.cpp) through level three |
 | [How high the score tests must reach](#how-high-the-score-tests-must-reach) | [mixture.py](../sim/homogeneous/check-local-mixture.py), [mixture.cpp](../sim/homogeneous/check-local-mixture.cpp) and `halves.cpp ceiling` | **Computer-assisted** upper bounds from rigid lists |
-| [Movable dip](#a-movable-dip-with-a-choice-of-replies) | [arms.cpp](../sim/homogeneous/check-local-arms.cpp) and [arms.py](../sim/homogeneous/check-local-arms.py) | **Computer-assisted** crossings at levels 4 through 32 and disjoint additions through level 10. [slopes.py](../sim/homogeneous/check-local-slopes.py) bounds the [enlarged event](#letting-the-path-choose-a-slope) |
+| [Movable dip](#a-movable-dip-with-a-choice-of-replies) | [arms.cpp](../sim/homogeneous/check-local-arms.cpp) and [arms.py](../sim/homogeneous/check-local-arms.py) | **Computer-assisted** crossings at levels 4 through 32 and disjoint additions through level 10. Use `--outside` for the [other crossings](#crossings-outside-all-the-tilted-walls). [slopes.py](../sim/homogeneous/check-local-slopes.py) bounds the [enlarged event](#letting-the-path-choose-a-slope) |
 | [First-level crossing](#an-explicit-crossing-at-the-first-level) | [sharing.py](../sim/homogeneous/check-local-sharing.py) | **Computer-assisted** first-level crossings from sharing both bins and [adding the second triple](#a-first-level-crossing-from-a-dip-between-possible-cuts), plus disjoint contributions for $U$ and $H_2$ |
 | [Point pairs with a neighbouring bin](#one-new-cut-in-place-of-two) | `halves.cpp pair` and [replacement.py](../sim/homogeneous/check-local-replacement.py) | **Computer-assisted** lower bound for the mean loss, with additions at pair indices 1 to 40 |
 | [Four phases](#why-moving-the-cuts-alone-cannot-suffice), [narrow strips](#overlapping-triples-in-narrow-strips) and the [small-loss ratio](#a-bound-on-the-small-loss-ratio) | [phases.py](../sim/homogeneous/check-local-phases.py), [strips.cpp](../sim/homogeneous/check-local-strips.cpp) | **Computer-assisted** restrictions on possible cheap lists |
@@ -9060,8 +9148,8 @@ one full expected level over all 32 rows.
 The [movable dip](#a-movable-dip-with-a-choice-of-replies) now
 uses separate walls for five height intervals on each side at one.
 Even perfect integration of the same family would fall short of
-one with the other credits held fixed, even with a [free choice of slope](#letting-the-path-choose-a-slope). Look for crossings
-[outside the height condition](#how-much-a-dip-can-certify).
+one with the other credits held fixed, even with a [free choice of slope](#letting-the-path-choose-a-slope). The [two observations](#crossings-outside-all-the-tilted-walls) give
+positive mass outside these walls, still far too little.
 For more than one triple, use the [adaptive graph](#refining-only-triples-with-a-continuation)
 to keep the three shared cuts. Use a passing unit lattice or
 separate the height events before adding to the central test.

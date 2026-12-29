@@ -369,7 +369,7 @@ I gap(R a, R b) {
     return sq(max(a.h - b.l, b.h - a.l));
 }
 using Side = vector<RowData>;
-Side paths(Walls walls) {
+Side paths(Walls walls, int cap13 = 0) {
     for (int i = 0; i < count_bands; i++) {
         walls.base[i].h = walls.base[i].h / step * step;
         for (int &f : walls.floor[i])
@@ -390,7 +390,8 @@ Side paths(Walls walls) {
                 ok = false;
                 break;
             }
-            if (i == 0 || i == 8 || i == 16 || i == 24 || v.back().l != z.l || v.back().h != z.h) {
+            if (i == 0 || i == 8 || (cap13 && i == 13) || i == 16 || i == 24 ||
+                v.back().l != z.l || v.back().h != z.h) {
                 t.push_back(i * K / grid);
                 v.push_back(z);
             }
@@ -402,6 +403,8 @@ Side paths(Walls walls) {
         c.emplace_back();
         for (int i = 1; i < int(t.size()); i++) {
             int lo = max(v[i - 1].l, v[i].l), hi = min(v[i - 1].h, v[i].h);
+            if (cap13 && t[i] == 13 * K / grid)
+                hi = min(hi, cap13 / step * step);
             if (t[i] == K) {
                 lo = max(lo, label ? walls.cap[label - 1] : 0);
                 hi = min(hi, walls.cap[label]);
@@ -630,15 +633,62 @@ I calculate(int j, bool scores_only) {
     return mass::Big(total) * 1000000000000LL >> mass::joint_bits;
 }
 
+// Disjoint crossings outside every tilted inner wall. Retain one
+// cap at time one and observe a second cap at 13/16 on both arms.
+I outside(int j) {
+    assert(1 <= j && j <= 13);
+    I total = 0;
+    int H = K * (j + 19) / 20;
+    int cap = j == 1 ? 1150 : j < 4 ? 1500 : 1100 + 100 * j;
+    int top = j <= 2 ? 1800 : j == 3 ? 1900 : 1700 + 100 * j;
+    for (int i = j < 4 ? 2 : 0; i <= 2; i++) {
+        int a = i * K / 10, b = min(K / 4, (i + 1) * K / 10);
+        Walls x = walls(j, i);
+        for (int t = 0; t < count_bands; t++) {
+            auto &w = x.base[t];
+            if (t >= 12 && t <= 16)
+                w.l = H - K / 4;
+            if (1 <= t && t < 12)
+                w.l = max(w.l, (H * (t + 1) + 12) / 13);
+            if (1 <= t && t <= 8)
+                w.l = max(w.l, min(H * 85 / 100, (t + 1) * K / 9));
+            if (t >= 16)
+                w.h = max(w.l + K / 16, K * (top + max(0, t - 32) * 70) / 1000);
+            assert(0 <= w.l && w.l < w.h && w.h <= 6 * K);
+            if (1 <= t && t < 12)
+                assert(13 * w.l >= H * (t + 1));
+            x.floor[t].fill(w.l);
+        }
+        x.cap.fill(K * cap / 1000 / mass::step * mass::step);
+        Walls y = x;
+        derive(j, {a, b}, x, y);
+        derive(j, {-b, -a}, y, x);
+        auto left = mass::paths(x, H), right = mass::paths(y, H);
+        I gain = mass::crossing(j * sq(K) / 4, a, b, left, right);
+        assert(gain > 0);
+        total += gain;
+    }
+    return (mass::Big(total) * 1000000000000000000LL) >> mass::joint_bits;
+}
+
 int main() {
     static_assert(26189 * 26189 < 685900000 && 685900000 < 26190 * 26190);
     static_assert(5715 * 12 < 68590 && 1714 * 4 < 6859 && 6859 < 1715 * 4);
     static_assert(7560LL * 7560 * 12 < 685900000 && 685900000 < 7561LL * 7561 * 12);
     int a = 0, b = 0, scores = 0;
     cin >> a >> b >> scores;
-    assert(cin && 4 <= a && a <= b && b <= 32);
+    assert(cin && ((scores == 2 && a == 1 && b == 13) ||
+                   (scores != 2 && 4 <= a && a <= b && b <= 32)));
     cin >> ws;
     assert(cin.eof());
+    if (scores == 2) {
+        for (int j = a; j <= b; j++) {
+            I p = outside(j);
+            assert(p > 0);
+            cout << "Outside all tilted walls, level and units of 1e-18: " << j << " " << p << endl;
+        }
+        return 0;
+    }
     assert(scores == 0 || (scores == 1 && a == 8 && b == 8));
     for (int j = a; j <= b; j++) {
         I q = calculate(j, scores);

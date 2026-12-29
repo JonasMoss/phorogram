@@ -15,8 +15,12 @@ def main():
                       help='construct the score walls at level 8 without integrating')
     mode.add_argument('--level', type=int, choices=range(4, 33),
                       help='check one level, including its probability')
+    mode.add_argument('--outside', action='store_true',
+                      help='crossings outside all tilted walls, levels 1 through 13')
     args = parser.parse_args()
-    if args.geometry:
+    if args.outside:
+        a, b = 1, 13
+    elif args.geometry:
         a = b = 8
     elif args.level is not None:
         a = b = args.level
@@ -27,7 +31,7 @@ def main():
         binary = Path(work) / 'arms'
         run(['g++', '-std=c++17', '-O3', '-Wall', '-Wextra', '-fsanitize=undefined',
              '-fno-sanitize-recover=all', source, '-o', binary], check=True)
-        run([binary], input=f'{a} {b} {int(args.geometry)}\n', text=True, check=True)
+        run([binary], input=f'{a} {b} {2 if args.outside else int(args.geometry)}\n', text=True, check=True)
 
 
 if __name__ == '__main__':
