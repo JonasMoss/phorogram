@@ -4453,8 +4453,8 @@ $$
 $$
 Here <code>Combined</code> sums fixed-path reward derivatives for
 the broad motion at $s$ and the short motion at $t$. The gap is
-for the original unsplit fit. The score and split assumptions
-still have to be supplied when applying the block test.
+for the original unsplit fit. The block test below supplies the score and split assumptions
+under two deterministic budget inequalities.
 
 [<code>Short.LocalData.initial</code>](../lean/HistogramAIC/LikelihoodDecodedMotion.lean)
 transfers the initial certificate through the sorting permutation.
@@ -4469,6 +4469,587 @@ $q_i$. The exceptional bins cost $O(d\log L)$ by
 and the two velocity bounds. This is $o(n^{1/3})$ since
 $d=n^{1/3}/(2L/3)^{1/3}$.
 Build with <code>lake build HistogramAIC.LikelihoodDecodedMotion</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.ScorePair.scores</code>](../lean/HistogramAIC/LikelihoodScorePair.lean)
+constructs measurable scores from the two motions of the decoded
+block record. The controls for the short motion, the nonempty mesh,
+the positive time step and the nonnegative clipping height are parameters.
+[<code>Short.ScorePair.stable</code>](../lean/HistogramAIC/LikelihoodScorePair.lean)
+transfers width preservation back to every pair of allowed original cuts.
+[<code>Short.ScorePair.sum_eq</code>](../lean/HistogramAIC/LikelihoodScorePair.lean)
+identifies the derivative sum with the preceding comparison at equal
+times, using uniqueness of the derivative for the short field.
+
+**Lean, conditional.** [<code>Short.ScorePair.test</code>](../lean/HistogramAIC/LikelihoodScorePair.lean)
+gives the fixed-path motion test given the block chains, the upper
+clipping bound for each moved chain and the combined derivative error.
+[<code>Short.ScorePair.clip</code>](../lean/HistogramAIC/LikelihoodScorePair.lean)
+supplies that upper bound from the original block test and a decoded
+speed bound $U$ with zero fixed charge, when the price is at least
+$p$, the step times $U$ is at most $p-b$ and the clipping height is
+at least $(p-b)B$. Here $b$ is the per-bin allowance and $B$ is the
+count budget in the block test. The transfer preserves the chain's
+actual edges, so the very same path is tested after decoding.
+Build with <code>lake build HistogramAIC.LikelihoodScorePair</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.ScorePair.event</code>](../lean/HistogramAIC/LikelihoodScoreBudget.lean)
+sets the clipping height to $|B|\,|C_0+P|$, with $B$ the scheduled
+winner count bound, $C_0$ the reward bound at the path cap and $P$
+the untrimmed top price. Under the mesh conditions in the declaration,
+outside a measurable set of iid probability at most $2/n^4$,
+<code>Pair.Ready</code> implies the following simultaneous guarantees.
+At every mesh price the unperturbed score is exact whenever the menu
+has the stated bracket. Every capped chain in every block stays below
+the upper clipping height for either motion at all times in
+$[-\tau,\tau]$. This includes the split fitted chain even if it does
+not win at that price.
+
+**Lean, conditional.** [<code>Short.ScorePair.local_event</code>](../lean/HistogramAIC/LikelihoodScoreBudget.lean)
+gives <code>BlocksAt.Local</code> for these scores simultaneously over
+$cd\le k+1\le Md$, with error $e=\varepsilon n^{1/3}$ and exceptional
+iid probability $O(L^{-4})$. Keep the parameters of
+<code>Blocks.event</code> and the exponents of <code>LocalData.fitted</code>.
+The two remaining hypotheses for this local comparison are
+$$
+ 3jC+3C(B+j)+9jC+Pj+\delta(j+1)B\le\tau e,
+ \qquad Pj\le\tau e,
+$$
+where $j$ counts joins, $C$ is <code>Blocks.cost</code> and
+$\delta=n^{-2}$. The theorem uses the retained split paths and
+[<code>Short.ScorePair.slack</code>](../lean/HistogramAIC/LikelihoodScoreBudget.lean)
+to put their price deficit within $d/L$. It does not yet establish
+concentration or the change of law.
+Build with <code>lake build HistogramAIC.LikelihoodScoreBudget</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.ScorePair.fitted</code>](../lean/HistogramAIC/LikelihoodScoreRates.lean)
+discharges both overhead inequalities. For fixed admissible window,
+mesh and motion parameters and each $\varepsilon>0$, the scheduled
+scores satisfy <code>BlocksAt.Local</code> with $e=\varepsilon n^{1/3}$
+simultaneously for $cd\le k+1\le Md$ outside a measurable iid event
+of probability $O(L^{-4})$.
+
+The price premium is $\gamma L/(1152M^3)$. The pair allowance plus two
+is eventually bounded by the block width times $d$, by the pair
+fraction estimate at $W=1$. This gives $B=O(n^{2/25})$ in
+[<code>Short.ScorePair.count_rate</code>](../lean/HistogramAIC/LikelihoodScoreRates.lean)
+and clipping height $O(n^{2/25}L)$ in
+[<code>Short.ScorePair.height_rate</code>](../lean/HistogramAIC/LikelihoodScoreRates.lean).
+By [<code>Short.ScorePair.overhead_rate</code>](../lean/HistogramAIC/LikelihoodScoreRates.lean)
+both left sides are $O(n^{1/3-2/25}L^{2/3})$. Dividing by
+$\tau n^{1/3}$ leaves $O(n^{-1/50}L^{2/3})=o(1)$.
+This proves the fitted local comparison. The mesh concentration and
+population secant comparisons are separate steps.
+Build with <code>lake build HistogramAIC.LikelihoodScoreRates</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.ScorePair.concentration</code>](../lean/HistogramAIC/LikelihoodScoreTail.lean)
+applies the independent Poisson block bound to these scores. For
+$e=\varepsilon n^{1/3}$, fixed $\varepsilon>0$ and all large $n$,
+outside a measurable iid event of probability at most $n^{-4}$,
+simultaneously at every trimmed price, the base score differs from its
+Poisson mean by at most $\tau e$ and each signed score is at most
+its Poisson mean plus $\tau e$.
+
+Indeed the denominator in the exponential tail is
+$O(n^{1/3+2/25}L^{5/3})$ by the block count and clipping height bounds.
+Its product with $10L$ is eventually at most $(\tau e)^2$.
+[<code>Short.ScorePair.tail</code>](../lean/HistogramAIC/LikelihoodScoreTail.lean)
+absorbs the $O(n^2 L)$ prices and the $O(\sqrt n)$ cost of conditioning
+on exactly $n$ observations into the resulting $n^{-10}$ bound.
+[<code>Short.ScorePair.joint</code>](../lean/HistogramAIC/LikelihoodScoreTail.lean)
+combines this with <code>ScorePair.fitted</code> on one iid event with
+failure probability $O(L^{-4})$. The population secants and the mean
+contribution from exceptional samples still need control.
+Build with <code>lake build HistogramAIC.LikelihoodScoreTail</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.ScorePair.ordinary</code>](../lean/HistogramAIC/LikelihoodScoreExceptions.lean)
+bounds the absolute optimism gap by $U=K n^{1/3}L^2$ simultaneously
+over the window outside a measurable set $A$ of probability at most
+$n^{-4}$. The fitted width argument
+[<code>Short.Bisect.scan_window_cap</code>](../lean/HistogramAIC/LikelihoodFitWidth.lean)
+and validity argument
+[<code>Short.Blocks.basic_valid</code>](../lean/HistogramAIC/LikelihoodGoodBlocks.lean)
+use just regularity and the ordinary scan for the random sample.
+Thus $U$ still applies when the pair or bias scans fail outside $A$.
+[<code>Short.ScorePair.budget</code>](../lean/HistogramAIC/LikelihoodScoreExceptions.lean)
+charges the global bound on $A$ and $U$ on the $O(L^{-4})$ exceptional
+set of <code>ScorePair.joint</code> outside $A$. Together these
+contributions are $o(n^{1/3})$.
+[<code>Short.ScorePair.Tuning.choose</code>](../lean/HistogramAIC/LikelihoodScoreExceptions.lean)
+gives admissible fixed parameters for every $0<c\le M$.
+
+**Lean, conditional.** [<code>Short.ScorePair.Tuning.consistency</code>](../lean/HistogramAIC/LikelihoodScoreExceptions.lean)
+gives convergence to zero of the expected maximum absolute relative
+error of the one-sample correction on this window, assuming
+[<code>Short.ScorePair.Tuning.Population</code>](../lean/HistogramAIC/LikelihoodScoreExceptions.lean).
+This is the remaining population secant condition for the scheduled
+scores. For every fixed $\varepsilon>0$, eventually at every mesh
+price, the three Poisson means must satisfy <code>SmoothAt</code>
+with step $\tau$ and error $\varepsilon n^{1/3}$.
+[<code>Short.ScorePair.Tuning.prices</code>](../lean/HistogramAIC/LikelihoodScoreExceptions.lean)
+combines that condition with the two exceptional sets to obtain
+<code>PriceEvents</code>.
+Build with <code>lake build HistogramAIC.LikelihoodScoreExceptions</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.ScorePair.inverse</code>](../lean/HistogramAIC/LikelihoodScoreSecants.lean)
+and [<code>Short.ScorePair.after</code>](../lean/HistogramAIC/LikelihoodScoreSecants.lean)
+identify the inverse and the changed clipped score on every batch for
+both scheduled motions. [<code>Short.ScorePair.secant_budget</code>](../lean/HistogramAIC/LikelihoodScoreSecants.lean)
+uses increment limit $I=n^{3/100}$, variation limit $\delta=n^{-3/200}$
+and exceptional probability $\eta=n^{-1/8}$. With $B_*$ the clipping
+height, $2(j+1)(I\delta+8B_*\eta)=o(\tau n^{1/3})$.
+The first term divided by $\tau n^{1/3}$ has power $-1/200$ in $n$.
+
+**Lean, conditional.** [<code>Short.ScorePair.Tuning.population</code>](../lean/HistogramAIC/LikelihoodScoreSecants.lean)
+proves <code>Tuning.Population</code> under the following two bounds,
+eventually for each block and motion under the Poisson law.
+
+* <code>Tuning.Changes</code> bounds the change in expectation of every
+  measurable test of absolute value at most one by $\delta$ under
+  the backward motion.
+* <code>Tuning.Rare</code> bounds by $\eta$, for each mesh price,
+  the probability that either signed clipped increment exceeds $I$
+  in absolute value. The event is measurable in the block record alone.
+
+Build with <code>lake build HistogramAIC.LikelihoodScoreSecants</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.ScorePair.test_event</code>](../lean/HistogramAIC/LikelihoodScoreTests.lean)
+gives the decoded block tests and scan windows simultaneously outside
+an iid event of probability at most $2/n^4$. The local pair bound
+supplies the reserve for every competing path. This step needs no
+aggregate bias estimate. [<code>Short.ScorePair.iid_jumps</code>](../lean/HistogramAIC/LikelihoodScoreTests.lean)
+adds the broad speed event and uses the ordinary scan for the short
+motion. Outside a common iid event of probability at most $4/n^4$,
+both signed increments are bounded by $n^{3/100}$ for every block,
+motion and mesh price. The step times either speed charge times the
+larger of the winner and coarse count budgets is
+$O(n^{1/50}L^q)$ for a fixed $q$.
+
+**Lean, conditional.** [<code>Short.ScorePair.Tuning.rare</code>](../lean/HistogramAIC/LikelihoodScoreTests.lean)
+reduces the Poisson increment estimate to <code>RecordTransfer</code>.
+This asks that a measurable event of a single block record with iid
+probability at most $4/n^4$ have Poisson probability at most $n^{-1/8}$.
+[<code>Short.ScorePair.Tuning.of_transfer</code>](../lean/HistogramAIC/LikelihoodScoreTests.lean)
+gives consistency in mean assuming this comparison and
+<code>Tuning.Changes</code>.
+Build with <code>lake build HistogramAIC.LikelihoodScoreTests</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.ScorePair.record_transfer</code>](../lean/HistogramAIC/LikelihoodRecordTransfer.lean)
+proves <code>RecordTransfer</code>. Let $b$ be one block's width and
+$\lambda$ its expected count. Under the Poisson law the count has
+variance $\lambda$, so the probability of a deviation greater than
+$\sqrt n$ is at most $\lambda/n\le 2b$. For each remaining count $k$,
+the outside count is independent of the whole block record and has
+mean $r=n-\lambda$. For large $n$, $b\le1/4$, $k<n$ and
+$(n-k-r)^2\le n\le 2r$. By
+[<code>Short.ScorePair.Transfer.near_atom</code>](../lean/HistogramAIC/LikelihoodRecordTransfer.lean)
+the outside probability of $n-k$ is at least $e^{-2}$ times the
+central Poisson atom at $n-k$, hence at least a constant times
+$n^{-1/2}$. Intersecting with total count $n$ therefore bounds
+each such slice by $O(\sqrt n)$ times the iid event probability.
+Summing at most $n$ slices gives $2b+O(n^{-5/2})\le n^{-1/8}$
+when the iid probability is at most $4/n^4$.
+[<code>Short.ScorePair.Tuning.poisson_increments</code>](../lean/HistogramAIC/LikelihoodRecordTransfer.lean)
+applies this to the signed score increments. The estimate is per
+block, motion and price, as required for the expectation comparison.
+
+**Lean, conditional.** [<code>Short.ScorePair.Tuning.of_changes</code>](../lean/HistogramAIC/LikelihoodRecordTransfer.lean)
+gives uniform consistency in mean for $0<c\le M$ assuming only
+<code>Tuning.Changes</code> for the fixed admissible tuning. The
+change of law for the two backward transports remains open.
+Build with <code>lake build HistogramAIC.LikelihoodRecordTransfer</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.ScorePair.MotionTest.change</code>](../lean/HistogramAIC/LikelihoodMotionTests.lean)
+reduces the change of law to a bound on derivatives of smooth test
+expectations. Fix the total Poisson count $m$ and keep the original
+sample labels. Write $F_t$ for the flow of either scheduled motion
+on one block. The group law holds even when $m$ differs from the
+decoder length $n$. For $C^1$ tests $|g|\le 2$,
+[<code>interchange</code>](../lean/HistogramAIC/LikelihoodMotionTests.lean)
+differentiates $E_m g(F_t X)$ under the integral. If the absolute
+derivative is at most $B_m$ throughout $[-\tau,0]$, the mean value
+bound costs $\tau B_m$ at this count.
+[<code>smooth_test</code>](../lean/HistogramAIC/LikelihoodMotionTests.lean)
+extends the comparison to measurable tests bounded by one by
+approximation under the sum of the two laws. Averaging gives cost
+$\tau\sum_m P(N=m)B_m$.
+
+**Lean, conditional.** [<code>Short.ScorePair.Tuning.of_flux</code>](../lean/HistogramAIC/LikelihoodMotionTests.lean)
+gives uniform consistency in mean assuming <code>Tuning.FluxBudget</code>.
+The required Poisson average of $B_m$ is at most $n^{9/200}$ for
+each block and motion, since $\tau=n^{-3/50}$ gives cost at most
+$n^{-3/200}$. The divergence estimate in (34) remains open in Lean.
+Build with <code>lake build HistogramAIC.LikelihoodMotionTests</code>.
+No human has read this proof.
+
+**Lean.** [<code>iid_density</code>](../lean/HistogramAIC/LikelihoodProductDensity.lean)
+identifies the labelled sample law with density $\prod_j(1/2+x_j)$
+on $(0,1]^m$. Freeze a transport and a choice of raw indices or
+padding for the decoder. Write $F_t^*$ for the resulting motion.
+[<code>BoundedField.locally</code>](../lean/HistogramAIC/LikelihoodFlow.lean)
+gives local Lipschitz dependence on initial conditions. Rademacher's
+theorem and the flow identity then give
+[<code>Transport.spatial</code>](../lean/HistogramAIC/LikelihoodFixedBranch.lean).
+For fixed $t,g$, one null set suffices for every transport code
+and index choice. Thus
+[<code>Short.ScorePair.MotionTest.spatial</code>](../lean/HistogramAIC/LikelihoodSpatial.lean)
+identifies the time derivative of $g(F_t X)$ with
+$D(g\circ F_t^*)(X)v(X)$ almost everywhere for either scheduled
+motion, taking the choices at $X$. The derivative on the right
+keeps these choices fixed.
+
+**Lean.** [<code>compact_derivative</code>](../lean/HistogramAIC/LikelihoodCompactDerivative.lean)
+shows that a compactly supported Lipschitz function has integrable
+directional derivative with integral zero. Differentiate the
+translation-invariant integral using the Lipschitz constant on an
+enlarged ball for domination.
+Build with <code>lake build HistogramAIC.LikelihoodSpatial HistogramAIC.LikelihoodCompactDerivative</code>.
+No human has read this proof.
+
+**Lean.** [<code>DistanceCutoff.cancel</code>](../lean/HistogramAIC/LikelihoodDistanceCutoff.lean)
+proves $\int_U\mathrm{div}\,v=0$ for a locally Lipschitz field on
+the ambient sample space when $U$ is bounded and open with nonempty
+complement $S$ and every $y\in S$ admits a two-sided path in $S$
+with initial velocity $v(y)$. Use $r_k(x)=\min(1,k\,d(x,S))$.
+For a nearest $y\in S$, translating $x$ by the displacement of
+that path cannot increase $r_k(x)$. Hence $Dr_k(x)v(y)=0$ at
+differentiability points. In the transition region,
+$$
+ |Dr_k(x)v(x)|\le k\|v(x)-v(y)\|\le K k\,d(x,S)\le K
+$$
+for one Lipschitz constant on an enlarged ball. This term tends
+to zero pointwise almost everywhere. Dominated convergence applied
+to $\mathrm{div}(r_k v)$ proves the claim, including at corners.
+
+[<code>DistanceCutoff.branch_parts</code>](../lean/HistogramAIC/LikelihoodDistanceCutoff.lean)
+applies the identity to $\rho(g\circ F_t^*)v$ with the labelled
+product density. If the fixed branch fixes the padding value and
+preserves $U$ for both signs of time, its inverse ensures the
+required paths stay in $S$. This proves the first integration by
+parts on such a region. Build with <code>lake build HistogramAIC.LikelihoodDistanceCutoff</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.ScorePair.MotionTest.Choices.cover</code>](../lean/HistogramAIC/LikelihoodLocalChoices.lean)
+gives the open regions for both scheduled motions. Take the
+interior of each set of distinct samples in $(0,1)^m$ having
+specified decoder indices and transport. Sorting, counts, cell
+membership and the width test use finitely many affine comparisons.
+Each equality either holds identically or lies on a null affine
+subspace. Thus the interiors cover almost every sample, including
+cases where the decoder repeats its padding value. Distinct labels
+give disjoint regions. Separability makes the nonempty family
+countable. [<code>invariant</code>](../lean/HistogramAIC/LikelihoodLocalChoices.lean)
+uses restart and the continuous inverse of each fixed branch to
+show that the interior is preserved at every signed time.
+
+[<code>Choices.identity</code>](../lean/HistogramAIC/LikelihoodLocalChoices.lean)
+sums the integration-by-parts identity over these regions. For the
+actual labelled velocity $v$, put $W=\mathrm{div}(\rho v)/\rho$.
+Assuming $W$ integrable at fixed $m$, for $|t|\le 1$ and $C^1$
+tests bounded by two the result is
+$$
+ \frac{d}{dt} E_m g(F_t X)=-E_m[g(F_t X)W(X)].
+$$
+At $m=0$ both sides vanish directly.
+[<code>Choices.flux</code>](../lean/HistogramAIC/LikelihoodLocalChoices.lean)
+therefore allows $B_m=2 E_m|W|$. The quantitative bound after
+Poisson averaging remains open. Build with
+<code>lake build HistogramAIC.LikelihoodLocalChoices</code>.
+No human has read this proof.
+
+**Lean.** [<code>Choices.finite_index</code>](../lean/HistogramAIC/LikelihoodDivergenceMoment.lean)
+strengthens countability to finiteness for fixed $n,m$. The code
+can store every decoded count in $\{0,\ldots,n\}$. On each region
+the weighted field $\rho v$ has a Lipschitz bound on the ball of
+radius two, and $\rho\ge 2^{-m}$ on the sample cube.
+[<code>Choices.integrable</code>](../lean/HistogramAIC/LikelihoodDivergenceMoment.lean)
+and [<code>Choices.square</code>](../lean/HistogramAIC/LikelihoodDivergenceMoment.lean)
+give integrability of $W$ and $W^2$ at every count, discharging
+the integrability assumption above. These bounds depend on $m$.
+
+**Lean, conditional.** [<code>Short.ScorePair.Tuning.of_moment</code>](../lean/HistogramAIC/LikelihoodDivergenceMoment.lean)
+proves uniform consistency in mean for $0<c\le M$ assuming
+<code>Tuning.MomentBudget</code>. For each block and both motions
+the remaining condition is eventual convergence of the series with
+the bound
+$$
+ 4\sum_{m\ge0} P(N=m) E_m W^2 \le n^{9/100},\qquad N\sim\mathrm{Poisson}(n).
+$$
+Indeed with $L=n^{9/200}$, the inequality
+$2|W|\le L/2+2W^2/L$ supplies the required average of the
+smooth test derivative bounds. The determinant argument below gives the reduction to Jacobians.
+Build with <code>lake build HistogramAIC.LikelihoodDivergenceMoment</code>.
+No human has read this proof.
+
+**Lean.** [<code>Choices.Euler.mass_bound</code>](../lean/HistogramAIC/LikelihoodEulerStep.lean)
+provides another route to the upper bound in (34). On a fixed
+open region $U$ write $v$ for the corresponding branch velocity
+and $H_t(x)=x+t v(x)$. For all sufficiently small signed $t$,
+$$
+ \int_U \left|\det(I+tDv(x))\frac{\rho(H_t(x))}{\rho(x)}\right|
+ \,dP_m(x)\le P_m(U).
+$$
+The permitted neighbourhood of zero can depend on the region
+and on both sample sizes. Local Lipschitz continuity on a compact
+ball gives injectivity. The scalar step preserves order and fixes
+the block endpoints. For the short rule it also fixes cell endpoints.
+If an allowed gap is within $\delta$ of $1/n$, the guard freezes
+both cuts. Otherwise displacements bounded by $\delta/2$ preserve
+the width comparison. Thus the step keeps the decoder indices and
+transport choice. The image may be bounded in mass by the whole set
+with these choices, which differs from $U$ by a null set. The
+change of variables is applied on the differentiability set of $v$.
+Build with <code>lake build HistogramAIC.LikelihoodEulerStep</code>.
+No human has read this proof.
+
+**Lean.** [<code>Choices.Determinant.square_compare</code>](../lean/HistogramAIC/LikelihoodDeterminant.lean)
+extracts the needed inequality from the mass bound. For a matrix
+$A$, put $p(t)=\det(I+tA)$ and $q(t)=(p(t)-1)/t$ for $t\ne0$.
+Since $p(t)p(-t)=\det(I-t^2 A^2)$,
+$$
+ \frac{p(t)+p(-t)-2}{t^2}
+ =q(t)q(-t)-\frac{\det(I-t^2 A^2)-1}{-t^2}
+ \longrightarrow (\mathrm{tr}\, A)^2-\mathrm{tr}(A^2).
+$$
+The first divided differences are uniformly bounded for $A$ in a
+compact set and $0<|t|\le1$ by local Lipschitz continuity of the
+determinant. Dominated convergence gives a nonpositive integral
+of the limit whenever the integrals of $|p(\pm t)|$ are bounded
+by the mass of the region for small $t$.
+
+**Lean.** [<code>Choices.Trace.moment_le</code>](../lean/HistogramAIC/LikelihoodTrace.lean)
+takes the block diagonal matrix with blocks $Dv$ and
+$\mathrm{diag}(v_j/(1/2+x_j))$. Its determinant polynomial is
+the signed Jacobian times the density ratio above, and its trace
+equals $W$ almost everywhere. On each region the matrices are
+bounded since the branch is locally Lipschitz on the ambient
+space and $1/2+x_j\ge1/2$. Summing over regions gives, for both
+scheduled velocities and every fixed count,
+$$
+ E_m W^2 \le E_m\left[\mathrm{tr}((Dv)^2)
+   +\sum_j \left(\frac{v_j}{1/2+X_j}\right)^2\right].
+$$
+This proves the upper bound needed from the second integration
+by parts in (34). It uses only first derivatives. The equality
+in the paper argument is stronger.
+
+**Lean, conditional.** [<code>Short.ScorePair.Tuning.of_trace</code>](../lean/HistogramAIC/LikelihoodTrace.lean)
+gives uniform consistency in mean under <code>Tuning.TraceBudget</code>.
+The remaining estimate bounds every finite Poisson-weighted sum
+of the right-hand expectations by $n^{9/100}/4$, eventually for each
+scheduled motion and block uniformly. Build with
+<code>lake build HistogramAIC.LikelihoodTrace</code>.
+No human has read this proof.
+
+**Lean.** [<code>Choices.Sparse.scheduled</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+shows that almost surely every zero velocity coordinate has a zero
+Jacobian row. On a fixed branch both the coordinate and its absolute
+value are differentiable almost everywhere. At a zero the absolute
+value and its difference with the coordinate both attain a minimum.
+Consequently [<code>Choices.Sparse.energy_le</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+bounds the integrand on the right above by the number of moving
+observations times $K^2+4B^2$ when the derivative has operator norm
+at most $K$ in the sup norm and each speed is at most $B$.
+
+**Lean.** [<code>Choices.Sparse.count</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+recovers all within-block interval counts from the length-$n$ decoder
+when the block contains at most $n$ points, even for a total draw
+of size $m\ne n$. Under this same count condition
+[<code>Choices.Sparse.support</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+bounds the number moving under the short motion by the cell count
+limit times the number of ordered observed pairs passing the width
+and rank restrictions with score at least the rule threshold minus
+one. The mass in this score uses $n$. A nonzero pulse supplies such
+a pair, and its left endpoint identifies a unique cell.
+
+**Lean.** [<code>Rate.Insert.fixed_shift</code>](../lean/HistogramAIC/LikelihoodInsertion.lean)
+allows the score to use nominal mass $y=np$ while drawing $m$
+points. At tilt $k/y$ the change of the compensator is
+$(y-k)(n-m)/n$. Thus for $1\le k\le M$, $1/2\le y\le M$ the cost
+is at most $M|n-m|/n$ in the exponent, in addition to the cost of
+holding the labels fixed. Write $H$ for the rule's width cap,
+$R$ for its rank cap, $L$ for its cell count limit, $t$ for its
+threshold and $p_B$ for the block probability. When
+$2H|n-m|\le n$,
+[<code>Choices.Sparse.pairs_mean</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+bounds the expected number of qualifying ordered pairs by $m^2 b$,
+where $b=p_B(2H/n)R(4H)^2\exp(2-t)$. One unit in the exponent
+comes from the smooth score switch and one from changing the mass.
+For $p_B\le1/8$ these draws have $mp_B\le n/4$, so
+[<code>Choices.Sparse.overflow_bound</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+bounds the probability of decoder overflow by $\exp(-n/4)$.
+
+**Lean, conditional.** [<code>Choices.Sparse.weighted_energy</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+assumes $p_B\le1/8$ and a common almost sure derivative bound $K$
+for the short velocity at every draw size. With speed cap $B$ from
+the transport, every finite Poisson sum in the short part of
+<code>TraceBudget</code> is at most
+$$
+ (L(2n)^2 b+8+8H^2)(K^2+4B^2).
+$$
+For the remaining draws $2H|n-m|>n$, charge all $m$ observations
+and use $mn\le8H^2(m-n)^2$ and the Poisson variance.
+Build with <code>lake build HistogramAIC.LikelihoodSparse</code>.
+No human has read this proof.
+
+**Lean.** [<code>Choices.Sparse.eventual</code>](../lean/HistogramAIC/LikelihoodSparseRate.lean)
+proves the block probability condition eventually, uniformly in the
+block, and compares the bound with $n^{9/100}/4$. Indeed, $p_B$
+is at most twice the block length. The first factor above is
+$O(n^{17/200})$ since the pair term costs $n^{2/25}$ times powers
+of $\log n$. For any $K=O((\log n)^q)$ with fixed real $q$, the
+second factor is $O(n^{1/400})$. The sum of these exponents is
+$7/80<9/100$.
+
+**Lean, conditional.** [<code>Tuning.of_split</code>](../lean/HistogramAIC/LikelihoodSparseRate.lean)
+gives uniform consistency in mean under
+<code>Tuning.ShortDerivative</code> and <code>Tuning.BroadTrace</code>.
+The former requires a common polylogarithmic operator norm bound
+almost surely at each draw size, uniformly over blocks for all
+large $n$. The latter is the broad part of the trace budget.
+Build with <code>lake build HistogramAIC.LikelihoodSparseRate</code>.
+No human has read this proof.
+
+**Lean.** [<code>Rule.Change.tent_change</code>](../lean/HistogramAIC/LikelihoodTentBound.lean)
+bounds the change of the short tent by $(4+16S)d$ when both endpoints
+and the evaluation point move by at most $d$. Here $S$ is a global
+Lipschitz constant of the smooth transition. For the switch with
+variable denominator $a=\max(1/n,\text{width})$, clip each argument
+to $[0,1]$ before comparing. Multiplying the switch difference by
+$a$ cancels the inverse width, and the tent height is at most $a$.
+
+**Lean.** [<code>Rule.Change.Close.value_diff</code>](../lean/HistogramAIC/LikelihoodTentBound.lean)
+bounds the fixed-label score change by $(12H+6)nd$ for an eligible
+pair and samples in $[0,2]^n$, including padding.
+[<code>Rule.Change.Gate.prod</code>](../lean/HistogramAIC/LikelihoodTentBound.lean)
+adds the change bounds for factors of absolute value at most one.
+[<code>Rule.Change.Close.gated</code>](../lean/HistogramAIC/LikelihoodTentBound.lean)
+handles the product of the tent, the fixed-rank log ratio and a gate
+changing by at most $knd$. For a cell of length $w/n$ the resulting
+change is at most
+$$
+ [kJw+12w+J(4+16S)]d,\qquad J=\log(3n)+H.
+$$
+Build with <code>lake build HistogramAIC.LikelihoodTentBound</code>.
+No human has read this proof.
+
+**Lean.** [<code>Rule.Change.Close.strength_diff</code>](../lean/HistogramAIC/LikelihoodGateBound.lean)
+and [<code>Rule.Change.Close.guard</code>](../lean/HistogramAIC/LikelihoodGateBound.lean)
+bound the selector and guard when the displacement $d\le\delta$.
+At most $L^2$ pairs compete in a cell with count limit $L$, and
+at most $L^2$ ordered cut pairs can affect its guard. The edge
+product uses the closed cell. If any observation equals its left
+endpoint, the corresponding factor stays zero. Otherwise the
+half-open count bounds the number of factors.
+
+**Lean.** [<code>Rule.Change.Close.velocity</code>](../lean/HistogramAIC/LikelihoodGateBound.lean)
+bounds the change of the clipped velocity by
+$L^2[kJw+12w+J(4+16S)]d$ for a common cell length $w/n$,
+where <code>gateCost</code> gives $k$ as a polynomial in
+$L,H,S,(n\delta)^{-1}$. The labels stay fixed and the evaluation
+point can also move by $d$. Each pulse vanishes within $1/n+\delta$
+of the boundary, so only the cell containing the initial evaluation
+point can contribute to either value. The estimate is independent of
+the number of cells.
+Build with <code>lake build HistogramAIC.LikelihoodGateBound</code>.
+No human has read this proof.
+
+**Lean.** [<code>Tuning.LocalBound.derivative</code>](../lean/HistogramAIC/LikelihoodShortDerivative.lean)
+transfers the fixed-label estimate to the scheduled velocity. Almost
+every draw has a neighbourhood where the decoder selects the same
+coordinates, with constant padding, and the transport is unchanged.
+The selection is nonexpansive in the sup norm. The local difference
+quotient bound therefore controls the operator norm of the derivative
+for every draw size, even when the decoder truncates a block.
+[<code>Tuning.short_derivative</code>](../lean/HistogramAIC/LikelihoodShortDerivative.lean)
+proves <code>ShortDerivative</code> since $L,H,w,(n\delta)^{-1}$
+are bounded by fixed powers of the logarithm. This closes the
+short-motion part of (34).
+
+**Lean, conditional.** [<code>Tuning.of_broad_trace</code>](../lean/HistogramAIC/LikelihoodShortDerivative.lean)
+gives uniform consistency in mean with only <code>Tuning.BroadTrace</code>
+left to prove for the scheduled perturbations. This hypothesis bounds
+the finite Poisson sums of the broad Jacobian and density terms by
+$n^{9/100}/4$ uniformly in the block for all large $n$.
+Build with <code>lake build HistogramAIC.LikelihoodShortDerivative</code>.
+No human has read this proof.
+
+**Lean.** [<code>Choices.Spacing.square_trace</code>](../lean/HistogramAIC/LikelihoodSpacingTrace.lean)
+takes an injection from $N$ ranks to the raw observation labels.
+Write $U$ for the matrix whose column $j$ shifts ranks $j$ and
+higher by one, and $F$ for successive differences from a fixed
+left endpoint. When the velocity is supported on these labels
+and zero coordinates have zero derivative rows, telescoping gives
+$Dv=UF Dv$. Cyclicity then gives
+$\operatorname{tr}((Dv)^2)=\operatorname{tr}((F Dv U)^2)$.
+The rectangular matrices leave out the last spacing and all
+observations outside the block.
+[<code>Choices.Spacing.entry_bound</code>](../lean/HistogramAIC/LikelihoodSpacingTrace.lean)
+bounds an entry of $F Dv U$ by a local difference bound along
+one such shift.
+
+**Lean.** [<code>Choices.Spacing.energy_bound</code>](../lean/HistogramAIC/LikelihoodSpacingTrace.lean)
+is a deterministic estimate for the project's rank groups. Suppose
+$N$ is within the count cutoff and $1\le b\le N+1$ is the group
+size parameter. If $F Dv U$ vanishes above the diagonal groups, its
+diagonal entries have absolute value at most $D$ and the other
+entries within each diagonal group at most $B$, the energy for
+nonnegative observations and speed bound $V$ is at most
+$$
+ N(D^2+2b B^2+4V^2).
+$$
+Only products in the same group survive, and each group has at
+most $2b$ spacings. Build with <code>lake build HistogramAIC.LikelihoodSpacingTrace</code>.
+No human has read this proof.
+
+**Lean.** [<code>Choices.Spacing.Moves.earlier_jump</code>](../lean/HistogramAIC/LikelihoodSpacingShift.lean)
+shows that, with the activation factor unchanged, a shift in a later
+group leaves earlier velocity differences unchanged. A shift of size
+$t$ adds $t$ to one spacing and subtracts $t$ from the omitted last
+spacing. Hence at most two weights change, each by at most $Sn|t|$.
+For floor $d>0$ and initial bridge increment bound $D$,
+[<code>Choices.Spacing.Moves.ordinary</code>](../lean/HistogramAIC/LikelihoodSpacingShift.lean)
+uses <code>Broad.Initial</code> and unchanged activation to bound
+the change of velocity difference $i$ under shift $j$ by
+$$
+ \frac{|t|}{d}\left[18+D\left(Sn\mathbf 1_{i=j}+2Sn/d\right)\right].
+$$
+This includes the last group through the denominator term.
+[<code>Choices.Spacing.Moves.rough</code>](../lean/HistogramAIC/LikelihoodSpacingShift.lean)
+also covers varying activation. It uses the deterministic bounds
+$8$ for the bridge increment and $4S^2n/d$ for the change of
+activation per unit displacement. Both estimates compare ordered
+node arrays with the same rank plan. Build with <code>lake build HistogramAIC.LikelihoodSpacingShift</code>.
+No human has read this proof.
+
+**Lean.** [<code>Choices.Spacing.label_ae</code>](../lean/HistogramAIC/LikelihoodSpacingLabels.lean)
+identifies the decoded ranks with distinct raw labels on a
+neighbourhood of almost every draw when the decoded count $N<n$.
+The labels exhaust the observations in the block. Shifting a suffix
+of those labels therefore implements exactly the spacing perturbation.
+[<code>Choices.Spacing.Moves.active</code>](../lean/HistogramAIC/LikelihoodSpacingLabels.lean)
+keeps activation equal to one for $|t|\le 1/n$ under the witness
+condition, since spacings of width at least $4/n$ stay at least $3/n$.
+
+**Lean.** [<code>Choices.Spacing.scheduled_energy</code>](../lean/HistogramAIC/LikelihoodSpacingLabels.lean)
+gives two almost sure bounds at every draw size for the actual broad
+velocity when the count cutoff is below $n$. The bound
+<code>ordinaryCost</code> uses the initial bridge and witness conditions.
+The bound <code>roughCost</code> treats all ranks as a single group,
+uses the unrestricted shift estimate, and needs neither condition.
+If the count exceeds the cutoff or there are too few spacings,
+the field vanishes and so does its energy almost surely. This
+includes decoder overflow. The remaining steps are to average
+the bounds over Poisson draws and compare rates.
+Build with <code>lake build HistogramAIC.LikelihoodSpacingLabels</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)

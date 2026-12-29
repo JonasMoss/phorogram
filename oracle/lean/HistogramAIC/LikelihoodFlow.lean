@@ -41,7 +41,7 @@ theorem unique {f g : ℝ → E} {T : ℝ} (ht : 0 < T)
 theorem patch (x : E) (T : ℝ) (ht : 0 < T) :
     ∃ F : E → ℝ → E, (∀ y ∈ closedBall x 1, F y 0 = y ∧
       ∀ t ∈ Icc (-T) T, HasDerivAt (F y) (V (F y t)) t) ∧
-      ∀ t ∈ Icc (-T) T, ContinuousAt (fun y => F y t) x := by
+      ∃ C, ∀ t ∈ Icc (-T) T, LipschitzOnWith C (fun y => F y t) (closedBall x 1) := by
   let := FiniteDimensional.proper ℝ E
   obtain ⟨M,hm⟩ := h.bounded
   let a : ℝ≥0 := ⟨M*(T+1)+1,by positivity⟩
@@ -61,9 +61,7 @@ theorem patch (x : E) (T : ℝ) (ht : 0 < T) :
     obtain ⟨eq,df⟩ := hF y (by simpa using hy)
     exact ⟨eq,fun t hu => (df t (Ioo_subset_Icc_self (sub hu))).hasDerivAt
       (Icc_mem_nhds (sub hu).1 (sub hu).2)⟩
-  intro t hu
-  exact (hC t (Ioo_subset_Icc_self (sub hu))).continuousOn.continuousAt
-    (closedBall_mem_nhds _ (by simp))
+  exact ⟨C,fun t hu => by simpa using hC t (Ioo_subset_Icc_self (sub hu))⟩
 
 def flow (h : BoundedField V) (x : E) (t : ℝ) :=
   (h.patch x (|t|+1) (by positivity)).choose x t
@@ -91,13 +89,18 @@ theorem deriv (x : E) (t : ℝ) : HasDerivAt (h.flow x) (V (h.flow x t)) t := by
     (gt_mem_nhds (by linarith : |t|+1 < |t|+2))] with u hu
   exact h.eq_patch ht hx (le_of_lt hu)
 
-theorem continuous (t : ℝ) : Continuous (fun x => h.flow x t) := by
-  apply continuous_iff_continuousAt.mpr
+theorem locally (t : ℝ) : LocallyLipschitz (fun x => h.flow x t) := by
   intro x
   have ht : 0 < |t|+1 := by positivity
-  apply ((h.patch x _ ht).choose_spec.2 t (abs_le.mp (by linarith))).congr
-  filter_upwards [closedBall_mem_nhds x (by norm_num : (0:ℝ) < 1)] with y hy
-  exact (h.eq_patch ht hy le_rfl).symm
+  obtain ⟨C,hC⟩ := (h.patch x _ ht).choose_spec.2
+  refine ⟨C,closedBall x 1,closedBall_mem_nhds x (by norm_num),?_⟩
+  intro y hy z hz
+  dsimp only
+  rw [h.eq_patch ht hy le_rfl,h.eq_patch ht hz le_rfl]
+  exact hC t (abs_le.mp (by linarith)) hy hz
+
+theorem continuous (t : ℝ) : Continuous (fun x => h.flow x t) :=
+  (h.locally t).continuous
 
 theorem solve {f : ℝ → E} (df : ∀ t, HasDerivAt f (V (f t)) t) (t : ℝ) :
     f t = h.flow (f 0) t :=

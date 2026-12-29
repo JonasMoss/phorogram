@@ -3327,10 +3327,66 @@ minimax claim over all of $\ell^2$.
   combines the two derivatives on decoded blocks within
   $o(n^{1/3})$ of the unsplit gap (**Lean, conditional** on
   <code>Pair.Ready</code>, validity and the split path, gap, damage
-  and score assumptions). Next supply this comparison to
-  <code>Moves.test</code> with the scheduled maps and clipping bounds.
-  Poisson block tests and the change of law
-  remain open.
+  and score assumptions).
+  [<code>Short.ScorePair.test</code>](../lean/HistogramAIC/LikelihoodScorePair.lean)
+  tests the measurable paired scores (**Lean, conditional** on the chains,
+  upper clipping and combined derivative comparison).
+  [<code>Short.ScorePair.local_event</code>](../lean/HistogramAIC/LikelihoodScoreBudget.lean)
+  supplies clipping and the fitted local comparison (**Lean, conditional**
+  on two deterministic overhead inequalities). [<code>Short.ScorePair.fitted</code>](../lean/HistogramAIC/LikelihoodScoreRates.lean)
+  discharges both inequalities (**Lean**).
+  [<code>Short.ScorePair.joint</code>](../lean/HistogramAIC/LikelihoodScoreTail.lean)
+  adds simultaneous concentration on the price mesh (**Lean**). The
+  [exceptional sample bounds](../lean/HistogramAIC/LikelihoodScoreExceptions.lean)
+  now give <code>Short.ScorePair.Tuning.consistency</code> (**Lean, conditional**
+  on <code>Tuning.Population</code>).
+  [<code>Short.ScorePair.Tuning.population</code>](../lean/HistogramAIC/LikelihoodScoreSecants.lean)
+  supplies it (**Lean, conditional** on <code>Tuning.Rare</code> and
+  <code>Tuning.Changes</code>).
+  [<code>Short.ScorePair.iid_jumps</code>](../lean/HistogramAIC/LikelihoodScoreTests.lean)
+  bounds the signed increments simultaneously on the iid sample (**Lean**).
+  [<code>Short.ScorePair.record_transfer</code>](../lean/HistogramAIC/LikelihoodRecordTransfer.lean)
+  transfers the bound to a single Poisson block (**Lean**).
+  [<code>Choices.identity</code>](../lean/HistogramAIC/LikelihoodLocalChoices.lean)
+  gives the first integration by parts for both scheduled motions
+  (**Lean**, with fixed-count integrability proved in
+  [<code>Choices.integrable</code>](../lean/HistogramAIC/LikelihoodDivergenceMoment.lean)).
+  [<code>Tuning.of_moment</code>](../lean/HistogramAIC/LikelihoodDivergenceMoment.lean)
+  gives consistency in mean (**Lean, conditional** on
+  <code>Tuning.MomentBudget</code>).
+  [<code>Choices.Trace.moment_le</code>](../lean/HistogramAIC/LikelihoodTrace.lean)
+  bounds that moment by the Jacobian and density terms in (34)
+  (**Lean**).
+  [<code>Choices.Sparse.support</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+  charges moving short coordinates to observed high-score pairs
+  when the block fits in the decoder (**Lean**).
+  [<code>Choices.Sparse.weighted_energy</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+  sums the pair and overflow bounds (**Lean, conditional** on a common
+  derivative bound and block probability at most $1/8$).
+  [<code>Choices.Sparse.eventual</code>](../lean/HistogramAIC/LikelihoodSparseRate.lean)
+  closes the probability and rate estimates (**Lean**). Next prove
+  the two hypotheses of
+  [<code>Tuning.of_split</code>](../lean/HistogramAIC/LikelihoodSparseRate.lean)
+  (**Lean, conditional** on <code>Tuning.ShortDerivative</code> and
+  <code>Tuning.BroadTrace</code>).
+  [<code>Rule.Change.Close.gated</code>](../lean/HistogramAIC/LikelihoodTentBound.lean)
+  controls one short pulse given a bound on the gate change
+  (**Lean**).
+  [<code>Rule.Change.Close.velocity</code>](../lean/HistogramAIC/LikelihoodGateBound.lean)
+  controls the entire clipped short motion with fixed labels (**Lean**).
+  [<code>Tuning.short_derivative</code>](../lean/HistogramAIC/LikelihoodShortDerivative.lean)
+  proves the scheduled derivative bound (**Lean**).
+  [<code>Tuning.of_broad_trace</code>](../lean/HistogramAIC/LikelihoodShortDerivative.lean)
+  gives consistency in mean (**Lean, conditional** on
+  <code>Tuning.BroadTrace</code>).
+  [<code>Choices.Spacing.energy_bound</code>](../lean/HistogramAIC/LikelihoodSpacingTrace.lean)
+  gives a deterministic trace bound in spacing coordinates (**Lean**).
+  [<code>Choices.Spacing.Moves.ordinary</code>](../lean/HistogramAIC/LikelihoodSpacingShift.lean)
+  and [<code>Moves.rough</code>](../lean/HistogramAIC/LikelihoodSpacingShift.lean)
+  control broad velocity differences under one spacing shift (**Lean**).
+  [<code>Choices.Spacing.scheduled_energy</code>](../lean/HistogramAIC/LikelihoodSpacingLabels.lean)
+  bounds the actual broad energy on ordinary and exceptional draws
+  (**Lean**). Next average these estimates and compare rates.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
