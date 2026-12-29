@@ -3214,7 +3214,10 @@ minimax claim over all of $\ell^2$.
   [<code>Broad.approximation_event</code>](../lean/HistogramAIC/LikelihoodBroadApprox.lean)
   controls the broad velocity along the motion uniformly by the initial
   bridge with error $D+18B\tau$ (**Lean** on the same event).
-  Next bound the broad reward derivative. Initial
+  [<code>Broad.Ready.freeze</code>](../lean/HistogramAIC/LikelihoodBroadDerivative.lean)
+  bounds the cost of evaluating widths and densities at the initial
+  coordinates in the broad reward derivative (**Lean** on that event).
+  Next compare the resulting expression with the centered bin gap. Initial
   exception bounds and the change of law remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.

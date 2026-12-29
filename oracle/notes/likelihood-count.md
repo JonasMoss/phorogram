@@ -3595,6 +3595,27 @@ at most $9\cdot 2B\tau$. No scan of the transported sample is needed.
 Build with <code>lake build HistogramAIC.LikelihoodBroadApprox</code>.
 No human has read this proof.
 
+**Lean.** [<code>Broad.Ready.freeze</code>](../lean/HistogramAIC/LikelihoodBroadDerivative.lean)
+compares the likelihood reward derivative on each bin with its
+expression at the initial coordinates. Keep the actual velocity
+$v_s(x)=\partial_s\phi_s(x)$ in both expressions. Write $S(\phi,v)$
+for <code>Variation.slope</code> at time $s$, $k$ for the bin count
+and $Q=n(D+36B\tau)/(2d)$. On the event above, for every ordered
+pair of admissible cuts in a block and $|s|\le\tau$,
+$$
+ |S(\phi,v)-S(\mathrm{id},v)|\le 2kQ^2\tau+24nB^2\tau .
+$$
+For the width $w_s$ between the cuts,
+[<code>Broad.Initial.cut_change</code>](../lean/HistogramAIC/LikelihoodBroadDerivative.lean)
+uses $|w'_s|\le Qw_s$ and $Q\tau\le 1/2$ to bound the maximum width
+by $2w_0$. Thus $|w_s-w_0|\le 2Q\tau w_0$, which controls the change
+of denominator even at the width floor. The remaining terms use
+$|v_s|\le 2B$, displacement at most $2B\tau$ and $f\ge 1/2$.
+The comparison with the centered log likelihood gap still requires
+a bound on the expression at the initial coordinates.
+Build with <code>lake build HistogramAIC.LikelihoodBroadDerivative</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.total_lip</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
 gives a locally Lipschitz extension for each fixed initial sample,
 $n>0$. Freeze the rank counts, eligibility tests and representatives
