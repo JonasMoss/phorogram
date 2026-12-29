@@ -3089,10 +3089,40 @@ motions must be within $e$ of the optimism gap throughout. For the
 endpoint comparison, clipping below can only help and clipping above
 leaves the maximum at least the transported path's value. This
 one-sided argument does not control the second difference of the
-expectations. That bound and verification for the two concrete
-fields remain open.
+expectations. The next comparison reduces that bound to estimates for
+the two concrete fields.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodMotionScores</code>.
+
+**Lean.** A finite difference argument avoids differentiating the
+winning maximum. Let $F,G,H$ be the baseline, forward and backward
+scores on one probability space, all measurable and bounded by $B$
+in absolute value. Suppose a measurable backward map $T$ changes
+expectations of measurable tests bounded by one by at most $\delta$.
+Outside a measurable set of probability at most $\eta$, suppose
+$G\circ T=F$, $F\circ T=H$ and both $|G-F|,|F-H|\le L$ for $L>0$.
+Then [<code>Variation.second_bound</code>](../lean/HistogramAIC/LikelihoodSecant.lean)
+gives
+$$
+ |E G+E H-2E F|\le L\delta+8B\eta.
+$$
+Indeed clip $G-F$ to $[-L,L]$ and call the result $g$. Off the
+exceptional set $g-g\circ T=G+H-2F$. On it the discrepancy is
+at most $8B$ since $|g|\le2B$. Apply the test bound to $g/L$.
+No human has read this proof.
+
+**Lean, conditional.** [<code>Moves.smooth</code>](../lean/HistogramAIC/LikelihoodSecant.lean)
+applies this comparison to the actual clipped score definitions.
+For each mesh price require the preceding hypotheses for each motion
+and each of $b$ blocks, with $2b(L\delta+8B\eta)\le\tau e$.
+The resulting absolute second difference bound gives
+<code>SmoothAt</code> by using the two constant secant slopes on the
+two half intervals, centred at their midpoint. In particular the
+exceptional-set cost is charged at the full clipping scale. Verifying
+the inverse, increment and law-change bounds for the concrete fields
+and their numerical budget remains open.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodSecant</code>.
 
 **Lean, conditional.** In [the mesh file](../lean/HistogramAIC/LikelihoodMesh.lean)
 <code>Mean.random_of_independent</code> gives the

@@ -3158,7 +3158,10 @@ minimax claim over all of $\ell^2$.
   [<code>PoissonGrid.clipped_sum</code>](../lean/HistogramAIC/LikelihoodLocalScore.lean)).
   The [two moved scores and fixed-path test](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
   are **Lean, conditional** on the local maps and their path estimates.
-  Next verify the concrete fields and control their expectations.
+  [<code>Moves.smooth</code>](../lean/HistogramAIC/LikelihoodSecant.lean)
+  controls the expected second difference (**Lean, conditional** on
+  inverse, increment, law-change and budget bounds). Next verify
+  these estimates for the concrete fields.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
