@@ -139,7 +139,8 @@ width-and-price	keep	oracle/sim/homogeneous/check-local-strips.cpp	1158	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-triples.py	521	0
 width-and-price	keep	oracle/sim/homogeneous/check-three-bin.py	421	0
 width-and-price	keep	oracle/sim/homogeneous/local-levels.csv	129	0
-width-and-price	keep	oracle/sim/homogeneous/local-triples.cpp	1473	0
+width-and-price	keep	oracle/sim/homogeneous/local-overlap.csv	9	0
+width-and-price	keep	oracle/sim/homogeneous/local-triples.cpp	2234	0
 width-and-price	keep	oracle/sim/homogeneous/local-triples.csv	5	0
 width-and-price	keep	oracle/note/fixed-bin/.gitattributes	0	0
 width-and-price	keep	oracle/note/fixed-bin/README.md	4709	0

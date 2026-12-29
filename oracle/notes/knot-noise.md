@@ -1715,6 +1715,74 @@ Sampling errors cover neither arithmetic nor the passage to continuous
 cuts, and none of the lattice means certifies the continuum comparison.
 No human has read this.
 
+**How many overlapping triples? (Simulation)** Use the same samples
+and both kinds of challenger. Mark a nearest cut, allowing either
+mark at a tie, and use the [two shared bins](#sharing-two-bins-between-neighbouring-triples).
+First allow separate lists for the two nearest triples, then match
+their marked cut, then require the same two bins. Continue outwards
+to $j$ triples on each side. Here are the mean losses with zero
+tolerance. Parentheses give standard errors.
+
+| $n$ | $D_{\rm sep}$ | $D_{\rm cut}$ | $H_1$ | $H_2$ | $H_3$ | $H_4=Q_{23}$ |
+|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 0.622 (0.010) | 0.664 (0.010) | 0.669 (0.011) | 0.824 (0.014) | 0.875 (0.014) | 0.880 (0.014) |
+| 16 | 0.603 (0.009) | 0.649 (0.010) | 0.654 (0.010) | 0.850 (0.015) | 0.914 (0.016) | 0.918 (0.016) |
+| 32 | 0.586 (0.015) | 0.628 (0.016) | 0.638 (0.016) | 0.817 (0.023) | 0.883 (0.024) | 0.888 (0.024) |
+| 64 | 0.577 (0.021) | 0.614 (0.022) | 0.627 (0.023) | 0.818 (0.034) | 0.886 (0.034) | 0.902 (0.034) |
+
+At 64 steps, using the same bins raises the mean by $0.051$
+(paired standard error $0.008$) over separate lists and by
+$0.013$ ($0.004$) over matching the mark alone. On 10 of 192
+paths $D_{\rm sep}\le r_*<H_1$. One of those also has
+$D_{\rm cut}\le r_*$. Even testing all other triples while
+omitting one of the two nearest gives $D_{\rm omit}\le r_*<H_1$
+on two paths. Over all paths the mean of $Q_{23}-D_{\rm omit}$
+is $0.056$ ($0.011$).
+
+The largest increase comes from the second triple on each side.
+For the [32-level count](#how-much-do-crossings-contribute), three
+per side clear eight levels on average at all four resolutions at
+zero tolerance. At tolerance $n^{-1/3}$ all four averages are below
+eight, even with every triple. These comparisons are exploratory.
+
+| $n$ | $H_1$ levels | $H_2$ levels | $H_3$ levels | $H_3$ levels with tolerance |
+|---:|---:|---:|---:|---:|
+| 8 | 5.08 (0.16) | 7.34 (0.19) | 8.10 (0.19) | 7.16 (0.18) |
+| 16 | 4.88 (0.15) | 7.71 (0.20) | 8.62 (0.21) | 7.69 (0.20) |
+| 32 | 4.61 (0.24) | 7.20 (0.32) | 8.20 (0.34) | 7.44 (0.32) |
+| 64 | 4.45 (0.34) | 7.26 (0.48) | 8.25 (0.47) | 7.70 (0.47) |
+
+Run the same executable with
+
+```sh
+./local-triples --overlap >local-overlap.csv
+```
+
+The [output](../sim/homogeneous/local-overlap.csv) uses tolerance
+factors zero and one. The last four columns count crossings of
+$r_*$ from $D_{\rm sep}$ to $H_1$, $D_{\rm cut}$ to $H_1$,
+$D_{\rm omit}$ to $H_4$ and $D_{\rm omit}$ to $H_1$ respectively.
+
+For a given $i,t,k$ store the cheapest extension left of $i$
+with up to $j$ successive triples tested. At $j=0$ use an
+unrestricted prefix. At $j>0$ try each preceding cut $a$,
+check the triple $(a,i,t,k)$ and add the cost of $(a,i)$ to
+the stored value at $(a,i,t)$ with $j-1$ tests. Stopping in
+a strip costs zero. Run the same recursion backwards from the
+right. For $D_{\rm omit}$ skip only the first comparison on
+the relevant side. If this leaves a single exterior bin before
+the strip, that untested pair need not be an optimal split.
+
+For $H_j$ join the two extensions at the same $i,t,k$.
+For a one-sided test use an unrestricted extension on the
+other side. Minimise each one-sided cost at fixed $t$ before
+taking the maximum for $D_{\rm cut}$, or minimise over $t$
+as well before taking the maximum for $D_{\rm sep}$. The code
+checks all minima by enumeration on tiny grids, including
+reflection and both tolerances. For every sampled path at zero
+tolerance it checks $H_4$ against the full forward recursion.
+No human has read this.
+
 ### How much do crossings contribute?
 
 **Simulation.** On the [same grids](#testing-three-consecutive-bins-against-two-on-the-lattice)
@@ -5445,6 +5513,11 @@ Join the [left and right tests](#sharing-two-bins-between-neighbouring-triples)
 at all three cuts of the common pair. Even agreement at the marked
 cut can miss a crossing. For a given pair, first propagate feasible
 extensions from each side and only then minimise the sum of costs.
+The [lattice comparison](#testing-three-consecutive-bins-against-two-on-the-lattice)
+suggests trying $H_3$ first. With $t$ fixed this needs at most
+three tests per side. The fourth can matter only towards the more
+distant strip, and only if four bins there have total spare length
+below $|t|$.
 For a box of cuts expose the path outside the [disjoint intervals](#where-the-two-bin-test-can-still-win)
 and first discard lists that are too expensive or fail a three-bin
 test. Bound the widened bands (B) only for the surviving lists.

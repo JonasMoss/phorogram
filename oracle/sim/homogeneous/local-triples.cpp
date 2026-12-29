@@ -1,6 +1,7 @@
 // Local count changes in the Brownian lattice window at d=1.9 and price zero.
 // Build: c++ -O3 -std=c++17 local-triples.cpp -o local-triples
 // Run: ./local-triples --levels local-levels.csv >local-triples.csv
+//      ./local-triples --overlap >local-overlap.csv
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -47,6 +48,28 @@ struct Table {
     vector<double> data;
     Table(int n, double v=-inf) : size(n+1), data(size*size,v) {}
     double *operator[](int i) {return data.data()+i*size;}
+};
+
+// Two central bins [i,j],[j,k] with j nearest the origin. Left and
+// right tests add one neighbouring bin at a time, moving outwards.
+// Stop on first reaching an endpoint strip. From a marked cut in [-1,1]
+// at most five bins per side are needed, hence at most four triples.
+constexpr int depth=4;
+struct Overlap {
+    double separate=inf, cut=inf, omit=inf;
+    std::array<double,depth> chain;
+    Overlap() {chain.fill(inf);}
+    void check() const {
+        require(separate<=cut+1e-10 && cut<=chain.front()+1e-10);
+        require(separate<=omit+1e-10 && omit<=chain.back()+1e-10);
+        require(std::isfinite(chain.back()));
+        for (int i=1; i<depth; ++i) require(chain[i-1]<=chain[i]+1e-10);
+    }
+    void compare(const Overlap& other) const {
+        require(std::abs(separate-other.separate)<1e-9 && std::abs(cut-other.cut)<1e-9);
+        require(std::abs(omit-other.omit)<1e-9);
+        for (int i=0; i<depth; ++i) require(std::abs(chain[i]-other.chain[i])<1e-9);
+    }
 };
 
 struct Window {
@@ -152,7 +175,7 @@ struct Window {
                         update(dp[j*(n+1)+l],src,cost[k][l],pair[i][k]+score[k][l]>=pair[i][l]);
             }
     }
-    void local(Result& r) {
+    Table local_scores(Result& r) {
         Table joint(n);
         // Require every triple to beat all three-bin replacements.
         // On [a,l] maximise first over j (the precomputed pair),
@@ -184,6 +207,10 @@ struct Window {
                     r[Local]=min(r[Local],dst.combined);
                 }
             }
+        return joint;
+    }
+    void local(Result& r) {
+        auto joint=local_scores(r);
         // With tolerance there may be many admissible interior
         // cuts. Keep both previous bins, even for the same-count test.
         double tol=1./std::cbrt(m);
@@ -236,6 +263,96 @@ struct Window {
         }
     }
 
+    Overlap overlap(Table& joint, double tolerance) {
+        // Any pair in a tested triple is within tolerance of the best
+        // single split. A pair may have several admissible middle cuts.
+        struct State {
+            int i,j,k;
+            std::array<double,depth> left,right;
+        };
+        vector<State> states;
+        int side=m+1;
+        vector<int> index((n+1)*side*side,-1);
+        auto id=[&](int i,int j,int k)->int& {
+            return index[(i*side+j-i-m)*side+k-j-m];
+        };
+        for (int i=0; i+2*m<=n; ++i)
+            for (int j=i+m; j<=i+2*m; ++j)
+                for (int k=j+m; k<=min(n,j+2*m); ++k)
+                    if (score[i][j]+score[j][k]+tolerance>=pair[i][k]) {
+                        id(i,j,k)=int(states.size());
+                        states.push_back({i,j,k,{},{}});
+                    }
+
+        // Costs outside the two bins, before testing any triples.
+        vector<double> prefix(n+1,inf), suffix(n+1,inf);
+        for (int i=0; i<=n; ++i) {
+            if (i<=2*m) prefix[i]=suffix[n-i]=0.;
+            for (int x=max(0,i-2*m); x<=i-m; ++x) {
+                prefix[i]=min(prefix[i],prefix[x]+cost[x][i]);
+                suffix[n-i]=min(suffix[n-i],suffix[n-x]+cost[n-i][n-x]);
+            }
+        }
+        // Before [i,j] or after [j,k], test every triple beyond
+        // the nearest one. Stopping in a strip needs no tested pair.
+        Table skipL(n,inf), skipR(n,inf);
+        // If x is already in the strip then this last bin has zero
+        // central overlap: it ends at i <= 4m, before the start at 5m.
+        for (int i=m; i<=4*m; ++i)
+            for (int j=i+m; j<=i+2*m; ++j)
+                skipL[i][j]=skipR[n-j][n-i]=0.;
+
+        auto extend=[](auto& dst, const auto& src, double free, double bin) {
+            dst[0]=min(dst[0],free+bin);
+            for (int h=1; h<depth; ++h) dst[h]=min(dst[h],src[h-1]+bin);
+        };
+        auto passes=[&](int a,int b,int c,int e) {
+            return score[a][b]+score[b][c]+score[c][e]+tolerance>=joint[a][e];
+        };
+        // States are sorted by i. Every predecessor has a smaller i.
+        for (auto& s:states) {
+            int i=s.i,j=s.j,k=s.k;
+            s.left.fill(i<=2*m ? 0. : inf);
+            for (int x=max(0,i-2*m); x<=i-m; ++x) {
+                int p=id(x,i,j);
+                if (p>=0 && passes(x,i,j,k))
+                    extend(s.left,states[p].left,prefix[x],cost[x][i]);
+            }
+            skipL[j][k]=min(skipL[j][k],s.left.back()+cost[i][j]);
+        }
+        for (auto it=states.rbegin(); it!=states.rend(); ++it) {
+            int i=it->i,j=it->j,k=it->k;
+            it->right.fill(k>=n-2*m ? 0. : inf);
+            for (int x=k+m; x<=min(n,k+2*m); ++x) {
+                int p=id(j,k,x);
+                if (p>=0 && passes(i,j,k,x))
+                    extend(it->right,states[p].right,suffix[x],cost[k][x]);
+            }
+            skipR[i][j]=min(skipR[i][j],it->right.back()+cost[j][k]);
+        }
+
+        Overlap ans;
+        vector<double> left(n+1,inf), right(n+1,inf);
+        double omitL=inf, omitR=inf;
+        for (auto& s:states) {
+            int i=s.i,j=s.j,k=s.k;
+            if (i+j>n || j+k<n) continue;
+            double v=cost[i][j]+cost[j][k];
+            left[j]=min(left[j],s.left.front()+v+suffix[k]);
+            right[j]=min(right[j],prefix[i]+v+s.right.front());
+            for (int h=0; h<depth; ++h)
+                ans.chain[h]=min(ans.chain[h],s.left[h]+v+s.right[h]);
+            omitL=min(omitL,skipL[i][j]+v+s.right.back());
+            omitR=min(omitR,s.left.back()+v+skipR[j][k]);
+        }
+        ans.omit=max(omitL,omitR);
+        ans.separate=max(*std::min_element(left.begin(),left.end()),
+                         *std::min_element(right.begin(),right.end()));
+        for (int j=0; j<=n; ++j) ans.cut=min(ans.cut,max(left[j],right[j]));
+        ans.check();
+        return ans;
+    }
+
     Result run() {
         Result r;
         r.fill(inf);
@@ -254,9 +371,50 @@ struct Window {
     }
 };
 
+// Tiny-grid control. Mark each possible nearest cut in each complete
+// list, checking the raw score gains stored in order of triple starts.
+struct Direct {
+    int m;
+    double tolerance;
+    Overlap best;
+    vector<double> left,right;
+    double omitL=inf, omitR=inf;
+    Direct(int m,double tol):m(m),tolerance(tol),left(12*m+1,inf),right(left) {}
+
+    void add(const vector<int>& cuts,const vector<double>& gains,double v) {
+        require(cuts.size()==gains.size()+3);
+        for (int j=2; j+2<int(cuts.size()); ++j) {
+            int t=cuts[j];
+            if (t+cuts[j-1]>12*m || t+cuts[j+1]<12*m) continue;
+            int L=j-2, R=j-1;
+            bool skipL=true,skipR=true;
+            int distance=depth+1;
+            for (int h=0; h<int(gains.size()); ++h) {
+                if (gains[h]<=tolerance+1e-10) continue;
+                if (h!=L) skipL=false;
+                if (h!=R) skipR=false;
+                distance=min(distance,h<=L ? L-h+1 : h-R+1);
+            }
+            if (skipL) omitL=min(omitL,v);
+            if (skipR) omitR=min(omitR,v);
+            if (gains[L]<=tolerance+1e-10) left[t]=min(left[t],v);
+            if (gains[R]<=tolerance+1e-10) right[t]=min(right[t],v);
+            for (int h=1; h<distance; ++h) best.chain[h-1]=min(best.chain[h-1],v);
+        }
+    }
+
+    Overlap finish() {
+        best.separate=max(*std::min_element(left.begin(),left.end()),
+                          *std::min_element(right.begin(),right.end()));
+        for (int j=0; j<=12*m; ++j) best.cut=min(best.cut,max(left[j],right[j]));
+        best.omit=max(omitL,omitR);
+        return best;
+    }
+};
+
 // Independent tiny-grid check using raw chord energies. Enumerate
 // all lists, even those with bins wider than twice the floor.
-Result brute(int m, const vector<double>& w) {
+Result brute(int m, const vector<double>& w, Direct& exact, Direct& loose) {
     Result ans;
     ans.fill(inf);
     double dx=d/m;
@@ -269,6 +427,7 @@ Result brute(int m, const vector<double>& w) {
             struct Entry { double score,cost; int count; bool capped,t,l,p; double regret; };
             vector<Entry> all;
             vector<int> cuts{a};
+            vector<double> gains;
             auto visit=[&](auto&& self, int i, double s, bool capped, bool t, bool l, bool p, double regret)->void {
                 if (i==b) {
                     double v=0.;
@@ -278,12 +437,16 @@ Result brute(int m, const vector<double>& w) {
                         double len=(y-x)*dx, z=(w[y]-w[x])/len;
                         v+=len*len/12+z*z;
                     }
+                    if (capped) {
+                        exact.add(cuts,gains,v/(2*m));
+                        loose.add(cuts,gains,v/(2*m));
+                    }
                     all.push_back({s,v/(2*m),int(cuts.size()-1),capped,t,l,p,regret});
                     return;
                 }
                 for (int j=i+m; j<=b; ++j) {
                     bool two=t,local=l,pair=p;
-                    double worst=regret;
+                    double newest=0.;
                     if (cuts.size()>=2) {
                         int h=cuts[cuts.size()-2];
                         double base=raw(h,i)+raw(i,j);
@@ -296,17 +459,19 @@ Result brute(int m, const vector<double>& w) {
                         for (int x=h+m; x<=j-m; ++x) {
                             double twoGain=raw(h,x)+raw(x,j)-triple;
                             if (twoGain>1e-10) two=false;
-                            worst=max(worst,twoGain);
+                            newest=max(newest,twoGain);
                             for (int y=x+m; y<=j-m; ++y) {
                                 double gain=raw(h,x)+raw(x,y)+raw(y,j)-triple;
                                 if (gain>1e-10) local=false;
-                                worst=max(worst,gain);
+                                newest=max(newest,gain);
                             }
                         }
                     }
+                    if (cuts.size()>=3) gains.push_back(newest);
                     cuts.push_back(j);
-                    self(self,j,s+raw(i,j),capped && j-i<=2*m,two,local,pair,worst);
+                    self(self,j,s+raw(i,j),capped && j-i<=2*m,two,local,pair,max(newest,regret));
                     cuts.pop_back();
+                    if (cuts.size()>=3) gains.pop_back();
                 }
             };
             visit(visit,a,0.,true,true,true,true,0.);
@@ -336,13 +501,30 @@ void selftest() {
     Random rng{1701};
     for (int m : {1,2,2,4,8,16}) {
         auto w=rng.path(m,6);
-        Result x=Window(m,w).run();
+        double tol=1./std::cbrt(m);
+        Window a(m,w);
+        Result x=a.run();
+        Result check;
+        check.fill(inf);
+        auto joint=a.local_scores(check);
+        auto exact=a.overlap(joint,0.);
+        auto loose=a.overlap(joint,tol);
+        require(std::abs(exact.chain.back()-x[Local])<1e-9);
+        require(std::abs(loose.chain.back()-x[Loose])<1e-9);
         if (m<=2) {
-            Result y=brute(m,w);
+            Direct plain(m,0.),relaxed(m,tol);
+            Result y=brute(m,w,plain,relaxed);
+            exact.compare(plain.finish());
+            loose.compare(relaxed.finish());
             for (int i=0; i<Count; ++i) require(std::abs(x[i]-y[i])<1e-9);
         }
         std::reverse(w.begin(),w.end());
-        Result y=Window(m,w).run();
+        Window b(m,w);
+        Result y=b.run();
+        check.fill(inf);
+        auto reflected=b.local_scores(check);
+        exact.compare(b.overlap(reflected,0.));
+        loose.compare(b.overlap(reflected,tol));
         for (int i=0; i<Count; ++i) require(std::abs(x[i]-y[i])<1e-9);
     }
 }
@@ -362,13 +544,14 @@ struct Levels {
     static constexpr int count=32;
     std::array<int,count> hits{};
     Moment number;
-    void add(double cost) {
+    static int cleared(double cost) {
         int n=0;
-        for (int j=1; j<=count; ++j)
-            if (8*d*(cost-d*d/12)>j) {
-                ++hits[j-1];
-                ++n;
-            }
+        for (int j=1; j<=count; ++j) n+=8*d*(cost-d*d/12)>j;
+        return n;
+    }
+    void add(double cost) {
+        int n=cleared(cost);
+        for (int j=0; j<n; ++j) ++hits[j];
         number.add(n);
     }
     void check() const {
@@ -440,17 +623,60 @@ void sample(Batch b, std::ofstream& levels) {
     std::fflush(stdout);
 }
 
-int main(int argc,char** argv) {
-    selftest();
-    std::ofstream levels;
-    if (argc>1 && std::string(argv[1])=="--levels") {
-        require(argc>=3);
-        levels.exceptions(std::ios::badbit | std::ios::failbit);
-        levels.open(argv[2]);
-        levels << "steps,paths,seed,level,exact,small_tolerance,large_tolerance\n";
-        argc-=2;
-        argv+=2;
+void overlaps(Batch b) {
+    constexpr int modes=2;
+    static_assert(depth==4);
+    struct Record {
+        Moment separate,cut,omit,chain[depth],levels[depth],gain,extra,skip;
+        int crosses=0, shared=0, missed=0, both=0;
+        void add(const Overlap& a) {
+            double target=1.5/std::cbrt(6.);
+            double one=a.chain.front(), all=a.chain.back();
+            separate.add(a.separate);
+            cut.add(a.cut);
+            omit.add(a.omit);
+            gain.add(one-a.separate);
+            extra.add(one-a.cut);
+            skip.add(all-a.omit);
+            crosses+=a.separate<=target && target<one;
+            shared+=a.cut<=target && target<one;
+            missed+=a.omit<=target && target<all;
+            both+=a.omit<=target && target<one;
+            for (int i=0; i<depth; ++i) {
+                chain[i].add(a.chain[i]);
+                levels[i].add(Levels::cleared(a.chain[i]));
+            }
+        }
+    } out[modes];
+    Random rng{uint32_t(b.seed)};
+    for (int q=0; q<b.n; ++q) {
+        Window w(b.m,rng.path(b.m,b.radius));
+        Result r;
+        r.fill(inf);
+        Table joint=w.local_scores(r);
+        auto exact=w.overlap(joint,0.);
+        auto loose=w.overlap(joint,1./std::cbrt(b.m));
+        require(std::abs(exact.chain.back()-r[Local])<1e-9);
+        require(w.unconstrained()<=loose.separate+1e-10);
+        require(loose.cut<=exact.cut+1e-10 && loose.separate<=exact.separate+1e-10);
+        require(loose.omit<=exact.omit+1e-10);
+        for (int h=0; h<depth; ++h) require(loose.chain[h]<=exact.chain[h]+1e-10);
+        out[0].add(exact);
+        out[1].add(loose);
     }
+    for (int i=0; i<modes; ++i) {
+        auto& r=out[i];
+        std::printf("%d,%d,%d,%d",b.m,b.n,b.seed,i);
+        for (auto x:{r.separate,r.cut,r.omit}) x.print(b.n);
+        for (auto x:r.chain) x.print(b.n);
+        for (auto x:r.levels) x.print(b.n);
+        for (auto x:{r.gain,r.extra,r.skip}) x.print(b.n);
+        std::printf(",%d,%d,%d,%d\n",r.crosses,r.shared,r.missed,r.both);
+        std::fflush(stdout);
+    }
+}
+
+void print_header() {
     std::printf("steps,paths,seed");
     for (auto name:{"free","triple","pair","pair_triple","same","local","more","both","full",
                     "joint_small_tolerance","joint_large_tolerance",
@@ -462,13 +688,39 @@ int main(int argc,char** argv) {
                     "levels","levels_small_tolerance","levels_large_tolerance"})
         std::printf(",%s,%s_se",name,name);
     std::puts("");
+}
+
+int main(int argc,char** argv) {
+    selftest();
+    std::ofstream levels;
+    if (argc>1 && std::string(argv[1])=="--levels") {
+        require(argc>=3);
+        levels.exceptions(std::ios::badbit | std::ios::failbit);
+        levels.open(argv[2]);
+        levels << "steps,paths,seed,level,exact,small_tolerance,large_tolerance\n";
+        argc-=2;
+        argv+=2;
+    }
+    const bool overlap=argc>1 && std::string(argv[1])=="--overlap";
+    if (overlap) {
+        require(!levels.is_open());
+        --argc;
+        ++argv;
+        std::printf("steps,paths,seed,tolerance_factor");
+        for (auto name:{"separate","cut","omit","h1","h2","h3","h4",
+                        "levels1","levels2","levels3","levels4",
+                        "gain","extra","skip"})
+            std::printf(",%s,%s_se",name,name);
+        std::puts(",crosses,shared,missed,both");
+    } else print_header();
     std::array<Batch,4> jobs={{{8,1024,19001,32},{16,1024,19002,12},
                              {32,384,19003,8},{64,192,19004,8}}};
     for (Batch b:jobs) {
         if (argc>1 && b.m!=std::atoi(argv[1])) continue;
         if (argc>2) b.n=std::atoi(argv[2]);
         require(b.n>1);
-        sample(b,levels);
+        if (overlap) overlaps(b);
+        else sample(b,levels);
     }
     if (levels.is_open()) levels.close();
 }
