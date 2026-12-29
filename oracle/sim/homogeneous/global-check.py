@@ -128,6 +128,9 @@ if __name__=='__main__':
     parser.add_argument('--partial',action='store_true')
     parser.add_argument('--report',action='store_true')
     args=parser.parse_args()
+    for name in args.groups:
+        if name not in scale:
+            parser.error('unknown group: '+name)
     geometry()
     runpy.run_path('global-tail.py')['verify'](inputs,scale)
     success=all([check(g,args.partial,args.report) for g in args.groups or scale])
@@ -139,3 +142,5 @@ if __name__=='__main__':
         assert F('.8254818122')+F('.003')*F('1.1696')/F('.65')>F('.83')
         print('Focus passes at 0.83')
         print('All groups pass' if success else 'No global rejection')
+    if not success:
+        raise SystemExit(1)

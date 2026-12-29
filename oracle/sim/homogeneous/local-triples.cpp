@@ -7,7 +7,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
-#include <cstdlib>
+#include <charconv>
 #include <fstream>
 #include <limits>
 #include <stdexcept>
@@ -691,21 +691,34 @@ void print_header() {
 }
 
 int main(int argc,char** argv) {
+    const std::array<Batch,4> jobs={{{8,1024,19001,32},{16,1024,19002,12},
+                                     {32,384,19003,8},{64,192,19004,8}}};
+    const char* usage="usage: local-triples [--levels FILE | --overlap] [8|16|32|64 [PATHS>=2]]\n";
+    const std::string mode=argc>1 ? argv[1] : "";
+    const bool overlap=mode=="--overlap", save_levels=mode=="--levels";
+    int start=save_levels ? 3 : overlap ? 2 : 1;
+    int grid=0, paths=0;
+    auto parse=[](const std::string& text,int& value) {
+        auto end=text.data()+text.size();
+        auto result=std::from_chars(text.data(),end,value);
+        return result.ec==std::errc{} && result.ptr==end;
+    };
+    if (argc<start || argc>start+2 ||
+        (save_levels && (!*argv[2] || argv[2][0]=='-')) ||
+        (argc>start && (!parse(argv[start],grid) ||
+            std::none_of(jobs.begin(),jobs.end(),[&](Batch b){return b.m==grid;}))) ||
+        (argc>start+1 && (!parse(argv[start+1],paths) || paths<2))) {
+        std::fputs(usage,stderr);
+        return 2;
+    }
     selftest();
     std::ofstream levels;
-    if (argc>1 && std::string(argv[1])=="--levels") {
-        require(argc>=3);
+    if (save_levels) {
         levels.exceptions(std::ios::badbit | std::ios::failbit);
         levels.open(argv[2]);
         levels << "steps,paths,seed,level,exact,small_tolerance,large_tolerance\n";
-        argc-=2;
-        argv+=2;
     }
-    const bool overlap=argc>1 && std::string(argv[1])=="--overlap";
     if (overlap) {
-        require(!levels.is_open());
-        --argc;
-        ++argv;
         std::printf("steps,paths,seed,tolerance_factor");
         for (auto name:{"separate","cut","omit","h1","h2","h3","h4",
                         "levels1","levels2","levels3","levels4",
@@ -713,14 +726,12 @@ int main(int argc,char** argv) {
             std::printf(",%s,%s_se",name,name);
         std::puts(",crosses,shared,missed,both");
     } else print_header();
-    std::array<Batch,4> jobs={{{8,1024,19001,32},{16,1024,19002,12},
-                             {32,384,19003,8},{64,192,19004,8}}};
     for (Batch b:jobs) {
-        if (argc>1 && b.m!=std::atoi(argv[1])) continue;
-        if (argc>2) b.n=std::atoi(argv[2]);
-        require(b.n>1);
+        if (grid && b.m!=grid) continue;
+        if (paths) b.n=paths;
         if (overlap) overlaps(b);
         else sample(b,levels);
     }
     if (levels.is_open()) levels.close();
+    if (std::fflush(stdout) || std::ferror(stdout)) return 1;
 }

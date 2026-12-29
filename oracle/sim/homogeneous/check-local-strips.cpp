@@ -1,5 +1,8 @@
 // Overlapping triples in narrow strips, knot-noise.md.
 // Compile with assertions and -fsanitize=undefined -fno-sanitize-recover=all.
+#ifdef NDEBUG
+#error "assertions required"
+#endif
 #include <algorithm>
 #include <array>
 #include <cassert>
@@ -283,7 +286,11 @@ Runs compute(Z h) {
     return totals;
 }
 
-int main() {
+int main(int argc, char **) {
+    if (argc!=1) {
+        cerr << "usage: check-local-strips\n";
+        return 2;
+    }
     cout << "S " << S << ", H " << H << endl;
     check_lines();
     for (Z h : {Z(0),45*S/100000,2*S/1000}) {

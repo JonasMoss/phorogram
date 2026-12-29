@@ -1,4 +1,7 @@
 """Rational checks for gap-analytic.md. No random sampling or external libraries."""
+if not __debug__:
+    raise RuntimeError("assertions required")
+
 from fractions import Fraction as F
 from math import isqrt
 

@@ -3,12 +3,15 @@
 // Select one calculation with "central" or "pair", optionally followed by
 // first and last row numbers (inclusive).
 // Build with assertions. Requires __int128.
+#ifdef NDEBUG
+#error "assertions required"
+#endif
 #include <algorithm>
 #include <array>
 #include <cassert>
 #include <cstdint>
 #include <cmath>
-#include <cstdlib>
+#include <charconv>
 #include <iostream>
 #include <map>
 #include <string>
@@ -353,7 +356,6 @@ int endpoint(int i) {
 
 void check(bool pair,int first,int last) {
     int rows=pair ? 74 : 18;
-    if(!last) last=rows;
     assert(1<=first && first<=last && last<=rows);
     constexpr Z central[]={
         91009062,44736549,24808273,13542972,7257109,3742537,1879293,899485,
@@ -375,11 +377,21 @@ int main(int argc,char **argv) {
     if(argc==1) {
         check(false,1,18);
         check(true,1,74);
-    } else {
-        assert(argc==2 || argc==4);
-        string mode=argv[1];
-        assert(mode=="pair" || mode=="central");
-        check(mode=="pair",argc==2 ? 1 : atoi(argv[2]),argc==2 ? 0 : atoi(argv[3]));
+        return 0;
     }
-    return 0;
+    string mode=argv[1];
+    bool pair=mode=="pair";
+    int rows=pair ? 74 : 18, first=1, last=rows;
+    auto parse=[](const string& text,int& value) {
+        auto end=text.data()+text.size();
+        auto result=from_chars(text.data(),end,value);
+        return result.ec==errc{} && result.ptr==end;
+    };
+    if((!pair && mode!="central") || (argc!=2 && argc!=4) ||
+       (argc==4 && (!parse(argv[2],first) || !parse(argv[3],last))) ||
+       first<1 || first>last || last>rows) {
+        cerr<<"usage: check-local-halves [central|pair [FIRST LAST]]\n";
+        return 2;
+    }
+    check(pair,first,last);
 }
