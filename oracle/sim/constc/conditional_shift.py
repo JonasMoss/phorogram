@@ -7,10 +7,12 @@ from math import comb, factorial
 
 from flint import arb
 
+from bound import GAMMA, HEIGHT, UPPER
 from curvature import density, expectation, interpolation, kernel, one, root2
 
 
-def shift_nodes(sigma, eta, loss, limits, derivatives, initial, floor, X, J, window=None):
+def shift_nodes(sigma, eta, loss, limits, derivatives, initial, floor, X, J, window=None,
+                *, height=HEIGHT):
     """Return the constant cost and the coefficients of D(q S) and q S G'(q S).
 
     If supplied, window gives the start and end of the second-order rule
@@ -18,7 +20,7 @@ def shift_nodes(sigma, eta, loss, limits, derivatives, initial, floor, X, J, win
     """
     bound_L, _ = limits
     second_L, second_D = derivatives
-    height = arb("0.52712")
+    height = arb(height)
     assert 0 < 4*sigma < eta and 2*bound_L+2*sigma*height < 1
     stride, ns = (16, 512) if window else (8, 128)
     if window:
@@ -74,8 +76,9 @@ def shift_nodes(sigma, eta, loss, limits, derivatives, initial, floor, X, J, win
     return constant, shifted
 
 
-def charge(sigma, eta, loss, limits, derivatives, initial, floor, X, J, poly):
-    constant, nodes = shift_nodes(sigma, eta, loss, limits, derivatives, initial, floor, X, J)
+def charge(sigma, eta, loss, limits, derivatives, initial, floor, X, J, poly, *, height=HEIGHT):
+    constant, nodes = shift_nodes(sigma, eta, loss, limits, derivatives, initial, floor, X, J,
+                                  height=height)
     shifted = [(w, q) for w, q, _ in nodes]
     multiplier = sum(w for w, _ in shifted)
     bound_D, second_D = limits[1], derivatives[1]
@@ -108,7 +111,7 @@ def charge(sigma, eta, loss, limits, derivatives, initial, floor, X, J, poly):
     return constant, expectation(poly, endpoint=True)
 
 
-def brownian():
+def brownian(height=HEIGHT):
     m, d, b, z, a, k, j = map(arb, (
         "0.1667", "0.6807", "0.6713", "0.2837", "1.017", "0.4999", "0.007923"))
     alpha = m*(b-z)/(2*d)
@@ -150,7 +153,8 @@ def brownian():
         return L, L+j*a*a*(1-x)**2*(1-k*x)
 
     cost, poly_cost = charge(sigma, eta, loss, (p0, p0+j*a*a),
-                             (arb("0.1"), arb("0.22")), alpha, arb("0.003"), X, J, poly)
+                             (arb("0.1"), arb("0.22")), alpha, arb("0.003"), X, J, poly,
+                             height=height)
     print("Constant and polynomial costs", cost, poly_cost)
     print("Section 3h lower bound", (base-cost-poly_cost).lower())
     assert base > arb("0.27844314") and cost < arb("0.09716620")
@@ -186,7 +190,7 @@ def polynomial_grid_norms(b, d, H, K, ell):
     return sigma, error, bound
 
 
-def grid_correction():
+def grid_correction(height=HEIGHT, upper=UPPER):
     """Use a bounded function of filtered white noise to test the slope jumps."""
     b, d, k, e, a, z, ell = map(arb, (
         "0.53026", "0.53931", "0.19515", "0.04731", "0.18975", "0.10482", "2.39635"))
@@ -225,17 +229,18 @@ def grid_correction():
     )))
 
     linear, polynomial = charge(sigma, one, loss, (limit, limit),
-                                 (second, second), c0/2, arb("0.004"), X, J, poly)
+                                 (second, second), c0/2, arb("0.004"), X, J, poly, height=height)
     cost = linear+polynomial
-    upper = arb("0.24499")
+    upper = arb(upper)
     beta = (k-(cost+upper/3)/2-(2*upper*error/3).sqrt())/bound
     print("Grid charge, squared error and uniform bound", cost, error, bound)
     print("kinkLim lower bound", beta.lower())
-    print("Grid correction lower bound", (arb("1.16518")*beta).lower())
+    correction = 2*arb(GAMMA)*beta
+    print("Grid correction lower bound", correction.lower())
 
     assert cost < arb("0.15595590") and error < arb("0.00638748")
     assert 0 < bound < arb("1.699901") and beta > arb("0.025907")
-    assert arb("1.16518")*beta > arb("0.03018")
+    assert correction > arb("0.03018")
 
 
 if __name__ == "__main__":

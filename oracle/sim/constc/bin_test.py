@@ -3,6 +3,7 @@ from math import factorial
 
 from flint import acb, arb, fmpz_mpoly_ctx
 
+from bound import HEIGHT, LOWER
 from conditional_shift import shift_nodes
 from curvature import density, one, root2
 from second_order import charge
@@ -188,7 +189,7 @@ def pair_gain(m, d, b, z, g, f, a, limit, k, eta, sig2, tau2, V):
     return gain-penalty
 
 
-def brownian():
+def brownian(height=HEIGHT):
     chord()
     m, d, b, z, g, f, k, allowance = map(arb, (
         "0.17774", "0.6531", "0.7329", "0.35365", "-0.00752", "-0.01032", "1.627", "0.45"))
@@ -257,7 +258,7 @@ def brownian():
     )))
     first, nodes = shift_nodes(sig2.sqrt(), eta, lambda x: data(x)[:2], (limit, limit),
                                (arb("0.30"), arb("0.26")), a-sig2/4, arb("0.0032"),
-                               X, J, (6, 27))
+                               X, J, (6, 27), height=height)
     print("Constant cost", first, flush=True)
     second = charge(nodes, data, limit, a, d, poly)
     print("Section 3j lower bound", (base-first-second).lower())
@@ -265,7 +266,8 @@ def brownian():
     assert base > arb("0.28706558") and first < arb("0.09612055")
     assert second < arb("0.01837734") and base-first-second > arb("0.17256770")
     print("Section 3k lower bound", (base-first-second+gain).lower())
-    assert base-first-second+gain > arb("0.172709")
+    assert base-first-second+gain > arb(LOWER), "two-time estimate misses the lower bound"
+    return LOWER
 
 
 if __name__ == "__main__":

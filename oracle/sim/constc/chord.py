@@ -7,6 +7,8 @@ from math import comb, prod
 
 from flint import acb, acb_poly, arb, ctx
 
+from bound import CHORD_K, HEIGHT
+
 if not __debug__:
     raise RuntimeError("Run without -O to enable all certificate checks.")
 
@@ -87,13 +89,14 @@ def certify():
     tail = mass.real*factor/(11*radius**11*d.real**2)
     assert 0 < tail < arb("1e-10")
     K = h+2*(2/c)**2/(2*arb.pi())*(main.real+tail)
-    assert 0 < K < arb(53)/32
+    assert 0 < K < arb(CHORD_K.numerator)/CHORD_K.denominator
     C = (27/(8192*K)).root(3)
     assert C > arb("0.125781")
     print("Integral on [0, 32]", main.real)
     print("Absolute tail at most", tail.upper())
     print("Chord remainder at most", K.upper())
     print("Section 3c: C at least", C.lower())
+    return CHORD_K
 
 
 def height_transform(t, analytic):
@@ -114,7 +117,7 @@ def mean_height():
     tail = height_transform(acb(0), False).real*factor/(11*32**11)
     assert main.is_finite() and 0 < tail < arb("1e-10")
     result = (2/c)**2/(2*arb.pi()) * (main.real+tail)
-    assert 0 < result < arb("0.52712")
+    assert 0 < result < arb(HEIGHT), "mean crossing height exceeds the shift input"
     print("Mean crossing height at most", result.upper())
     return result.upper()
 
@@ -124,7 +127,8 @@ def conditional():
     from math import exp
 
     b, k = arb(794)/1000, arb(469)/1000
-    D = 4*(mean_height()/3).root(4)**3 * k*(b**3/2).sqrt()
+    height = mean_height()
+    D = 4*(height/3).root(4)**3 * k*(b**3/2).sqrt()
     assert 0 < D < 1 and k*b < arb("0.38")
 
     def upper(r):
@@ -165,6 +169,7 @@ def conditional():
     print("Expected charge at most", total.upper())
     print("Conditional lower bound on C", lower.lower())
     assert lower > arb("0.16386")
+    return HEIGHT
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@ from math import comb, factorial
 
 from flint import arb, arb_poly
 
+from bound import GAMMA, GRID, HEIGHT, UPPER
 from conditional_shift import differentiate, polynomial_grid_norms, shift_nodes
 from curvature import expectation, kernel, one
 
@@ -83,7 +84,7 @@ def charge(nodes, data, limit, alpha, joint, poly):
     return result
 
 
-def brownian():
+def brownian(height=HEIGHT):
     m, d, b, z, a, k, j = map(arb, (
         "0.173", "0.5856", "0.6834", "0.3106", "1.01", "0.4999", "0.008243"))
     alpha = m*(b-z)/(2*d)
@@ -133,15 +134,15 @@ def brownian():
     )))
     first, nodes = shift_nodes(sigma, eta, lambda x: data(x)[:2], (p0, p0+j*a*a),
                                (arb("0.12"), arb("0.30")), alpha, arb("0.003"),
-                               X, J, (7, 27))
+                               X, J, (7, 27), height=height)
     second = charge(nodes, data, p0+j*a*a, alpha+j*(1-k), d, poly)
     print("Section 3i constant cost and lower bound", first, (base-first-second).lower())
     assert base > arb("0.28384618") and first < arb("0.09392880")
     assert second < arb("0.01765371") and base-first-second > arb("0.172263")
 
 
-def grid_correction():
-    b, ell, k = map(arb, ("0.85", "2.35684178", "0.1943746902"))
+def grid_correction(height=HEIGHT, upper=UPPER):
+    b, ell, k = map(arb, ("0.85", "2.35684178", GRID.k))
     H = [k, k*b]+list(map(arb, (
         "0.005850093458", "-0.05304583771", "0.03135338653", "-0.01058154989",
         "0.001674981621", "-0.0001412371857", "4.344566984e-06"
@@ -198,16 +199,18 @@ def grid_correction():
     )))
     first, nodes = shift_nodes(sigma, one, lambda x: data(x)[:2], (limit, limit),
                                (arb("0.30"), arb("0.30")), alpha, arb("0.004"),
-                               X, J, (6, 27))
+                               X, J, (6, 27), height=height)
     cost = first+charge(nodes, data, limit, alpha, None, poly)
-    upper = arb("0.24499")
+    upper = arb(upper)
     beta = (k-(cost+upper/3)/2-(2*upper*error/3).sqrt())/bound
     print("Grid charge, squared error and uniform bound", cost, error, bound)
     print("kinkLim lower bound", beta.lower())
-    print("Grid correction lower bound", (arb("1.16518")*beta).lower())
-    assert cost < arb("0.15374695") and 0 < error < arb("0.00684450")
-    assert 0 < bound < arb("1.596611") and beta > arb("0.027079")
-    assert arb("1.16518")*beta > arb("0.031551")
+    correction = 2*arb(GAMMA)*beta
+    print("Grid correction lower bound", correction.lower())
+    assert cost < arb(GRID.cost) and 0 < error < arb(GRID.error)
+    assert 0 < bound < arb(GRID.norm) and beta > arb(GRID.beta)
+    assert correction > arb(GRID.correction)
+    return GRID
 
 
 if __name__ == "__main__":

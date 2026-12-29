@@ -30,28 +30,52 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
   suggesting only about 0.004 remains to gain by tightening its certificate. Going further needs another rule.
   A deterministic $C<0.24$ remains open.
 
-From a fresh checkout, run these commands at the repository root with
-Python 3, NumPy, `python-flint==0.9.0` and Node.js. They read the stored
-data without regenerating it.
+## Verify the bounds
+
+With Node.js on `PATH` and [uv](https://docs.astral.sh/uv/) installed, run
+this from the repository root.
 
 ```sh
-python3 oracle/check_entries.py
-cd oracle/sim/constc
-python3 chord.py
-python3 curvature.py
-python3 excursion.py
-python3 split.py
-node children.js
-python3 conditional_shift.py
-python3 second_order.py
-python3 bin_test.py
-python3 bound.py
-python3 ranges.py
-node pilot.js
+uv run oracle/sim/constc/verify.py
 ```
 
-Expect the first split to save more than $0.049602$ and the next level
-to add more than $0.00477691$ to the certified saving at $h=13/8$.
+uv installs `python-flint==0.9.0` in an isolated environment. Use
+`uv run --no-cache oracle/sim/constc/verify.py` for a fresh environment
+or a read-only cache. With the pinned package already installed, run
+`python3 oracle/sim/constc/verify.py` directly. Keep assertions enabled.
+
+Allow about ten minutes for the [verifier](verify.py) on one CPU core
+(tested with Python 3.12 and Node.js 24). Each run uses a fresh Python
+bytecode cache and needs no simulation files. It prints each stage and
+stops with a nonzero exit status at the first failure. Check for
+`All numerical certificates passed` at the end.
+
+* [The chord calculation](chord.py) checks the mean height used in the
+  three shift tests. The two-time comparison supplies the lower bound on $C$.
+* [Excursions](excursion.py) supply the two cost bounds for the
+  [first split](split.py). [The second split](children.js) returns integer
+  credits. Python checks the common scale $h=13/8$, the rounding of the
+  constants involving $\pi$ and the combined cost using exact fractions.
+* Both grid tests use that upper bound on $C$. [The arithmetic check](bound.py)
+  verifies the bounds on $\gamma$, recomputes the corollary with the rounded
+  grid estimates and checks the sample-size factor. The fitted risk comparison
+  assumes the [separate bound on $K_*$](../../notes/homogeneous-gap.md).
+
+Running an individual script checks its step assuming its inputs.
+The full run checks the numerical implications of the written arguments.
+It does not review those arguments or build Lean.
+Run `python3 oracle/sim/constc/test_verify.py` for fast tests of the
+handoffs and `python3 oracle/check_entries.py` to check the entries.
+
+## Replay the simulations
+
+The following commands use NumPy and Node.js. They leave the stored data intact.
+
+```sh
+python3 oracle/sim/constc/ranges.py
+node oracle/sim/constc/pilot.js
+```
+
 [The pilot](pilot.js) separately replays one approximate path at 256
 cells per unit, duration 12,000 and seed 921. At $h=1.75$ the two-level
 heuristic costs about $0.23948$. It uses a child quartic candidate,
@@ -69,9 +93,10 @@ The original point-grid runs are summarized in `constc.txt`.
 | `combine.py` | two level estimate from all runs, both routes, all fits of section 3 |
 | `check_small.py` | `adapt` against all $2^{13}$ partitions of 40 short paths |
 | `tol.py` | `adapt` with two tolerances on the same paths, and against the optimum over all mesh points |
-| `bound.py` | arithmetic for section 4 and the smoothing bounds for $C$ |
-| `chord.py` | [Lower bounds for $C$, sections 3c and 3f](../../notes/brownian-constant.md). Run `python3 chord.py` with `python-flint==0.9.0` before using the conditional estimates in `bound.py` |
-| `curvature.py` | [Lower bound with variable curvature, section 3g](../../notes/brownian-constant.md#3g-choosing-curvature-after-seeing-the-path). Run `python3 curvature.py` with the same dependency before `bound.py` |
+| [`verify.py`](verify.py) | Run all numerical certificates in dependency order |
+| [`bound.py`](bound.py) | Shared rounding thresholds and exact arithmetic for section 4 and the smoothing bounds for $C$ |
+| `chord.py` | [Lower bounds for $C$, sections 3c and 3f](../../notes/brownian-constant.md) |
+| `curvature.py` | [Lower bound with variable curvature, section 3g](../../notes/brownian-constant.md#3g-choosing-curvature-after-seeing-the-path) |
 | `conditional_shift.py` | [Conditional shift, section 3h](../../notes/brownian-constant.md#3h-conditioning-and-shifting-the-chord) and [Proposition 11](../../notes/constant-c.md#a-bounded-test-for-the-slope-changes). Uses the mean height from section 3f and the upper bound from the three upper certificates |
 | `second_order.py` | [Second derivative of the chord height, section 3i](../../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts) and [grid corollary](../../notes/constant-c.md#using-the-second-derivative). Uses the same inputs as the conditional shift |
 | `bin_test.py` | [Bin test, section 3j](../../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin) and [two-time comparison, section 3k](../../notes/brownian-constant.md#3k-comparing-two-times). Uses the mean height from `chord.py` and the interpolation routines in `conditional_shift.py` and `second_order.py` |

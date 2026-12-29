@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from flint import arb, ctx
+from bound import CUBIC, NOISE, SAVING, SCALE
 from excursion import moment_bounds
 
 ctx.prec = 100
@@ -239,7 +240,7 @@ def integrate(X, G, left, right):
     return sum(p * i for p, i in zip(P, I)).max(zero)
 
 
-def certify(n, m, h, saving, ceiling):
+def certify(n, m, h, saving, ceiling, cubic=CUBIC, noise=NOISE):
     dt, du = arb(2) / n, one / (4 * m)
     bounds = [zero, one / 4, one / 2, one, 2 * one, 4 * one]
     total = zero
@@ -263,12 +264,18 @@ def certify(n, m, h, saving, ceiling):
                 X[0] += log
                 total += integrate(X, G, left, right)
     save = total * 8 * dt * du / (h * pi * (2 * pi).sqrt())
-    upper = arb("0.062293") * h * h + arb("0.219174") / h - save
+    upper = arb(cubic) * h * h + arb(noise) / h - save
     assert save > arb(saving)
     assert upper < arb(ceiling)
     print(n, m, "h", h, "savings", save.lower(), "upper", upper.upper())
+    return saving
+
+
+def certify_splits(cubic=CUBIC, noise=NOISE):
+    certify(192, 96, arb(3)/2, "0.0374928", "0.24879", cubic, noise)
+    h = arb(SCALE.numerator)/SCALE.denominator
+    return certify(192, 96, h, SAVING, "0.249767", cubic, noise)
 
 
 if __name__ == "__main__":
-    certify(192, 96, arb(3)/2, "0.0374928", "0.24879")
-    certify(192, 96, arb(13)/8, "0.049602", "0.249767")
+    certify_splits()

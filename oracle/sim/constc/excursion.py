@@ -6,6 +6,8 @@ by an Arb ball including its endpoints or bounded using monotonicity.
 
 from flint import arb, ctx
 
+from bound import CUBIC, NOISE
+
 if not __debug__:
     raise RuntimeError("Run without -O to enable all certificate checks.")
 
@@ -212,11 +214,17 @@ def certify(n, groups=512, m=96):
     assert q0 < arb("0.219699")
     print("Noise <=", q.upper())
     print("C <=", c.upper())
-    assert b < arb("0.062293")
-    assert q < arb("0.219174")
+    assert 0 < b < arb(CUBIC), "cubic cost exceeds the split input"
+    assert 0 < q < arb(NOISE), "noise exceeds the split input"
     assert c < arb("0.272338")
     return b.upper(), q.upper()
 
 
+def split_inputs():
+    cubic, noise = certify(2**20, 512, 256)
+    assert cubic < arb(CUBIC) and noise < arb(NOISE)
+    return CUBIC, NOISE
+
+
 if __name__ == "__main__":
-    certify(2**20, 512, 256)
+    split_inputs()

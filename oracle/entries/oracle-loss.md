@@ -70,6 +70,9 @@ condition on the tails, and the integral is finite in all these cases.
 | $0.2075\le C\le0.2262$ with 95 percent confidence, no extrapolation | Simulation ([section 6](../notes/brownian-constant.md)) |
 | The bias is $\frac13$ of $C$ and the noise $\frac23$ | Paper, by scaling (same note, section 7) |
 
+[One command](../sim/constc/README.md#verify-the-bounds) checks the numerical
+certificates for $C$, the grid correction $c$ and the sample-size comparison below.
+
 **Before and after the data.** The best partition fixed before the data has the limit $r_*\int(f|f'|)^{2/3}$ (classical, not in Lean). The ratio
 $C/r_*\approx0.27$ is the same for all $f$. In terms of sample size, let $N(n)$ be the least $N$ at which the best partition fixed in advance does as well with $N$
 observations as hindsight does with $n$:
