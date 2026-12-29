@@ -109,7 +109,7 @@ struct Locations {
     Weights &b;
     vector<int> ticks;
     int f[used][3 * clock_rate]{};
-    Locations(int j, int l, Weights &b) : d(j, l), b(b) {
+    Locations(int j, Weights &b) : d(3000 * j), b(b) {
         // A marked panel enforces the maximum through its index
         // from its own start, even for earlier unmarked panels.
         for (int t = clock_rate; t < 3 * clock_rate; t++) {
@@ -220,22 +220,28 @@ struct Locations {
     }
 };
 
-// Least sum of panel indices forced out by the width charge alone
-// or by that charge and the residual term after completing the square.
-int far_sum(int j, Z L, int gap) {
+// First excluded sum of panel indices by the width charge or G(u).
+// At u=r/16, z0=min(v,A*u^3). Use units 1/(12000*16^3) for loss.
+int far_sum(int j, int gap) {
     for (Z r = 17; r <= 32; ++r) {
-        Z h = r * (r * r - 256);
-        if (6859 * h > 3000 * j * 4096)
+        constexpr Z D = 16, U = D * D * D, A = 6859 * U;
+        Z h = r * (r * r - D * D), v = 3000 * j * U;
+        if (6859 * h > v)
             return int(r);
-        Big lower = Big(6859) * L * L * h - Big(3000000000LL) * 256 * (r - 16);
-        if (lower * 48 >= Big(gap) * 12000000 * L * 4096)
+        Z z = min(v, 6859 * r * r * r);
+        // Round k(z0) down and sqrt(u*z0 - A*u^2*(u^2-1)) up.
+        constexpr Z scale = 1000000;
+        constexpr Big f = Big(scale) * scale, q = 12000 * U;
+        Big k2 = z <= A ? z * f / q : f * (z + A) * (z + A) / (4 * A * q);
+        Z upper = root(up(f * r * (z - 6859 * h), D * q));
+        if (grid * (root(k2) - 1 - upper) >= gap * scale)
             return int(r);
     }
     return 33;
 }
 
-Z extra(Locations &loc, int j, int L, int start, int end, bool early) {
-    int sum = early ? 16 : far_sum(j, L, end);
+Z extra(Locations &loc, int j, int start, int end, bool early) {
+    int sum = early ? 16 : far_sum(j, end);
     if (sum > 32)
         return 0;
     int need = max(0, int(root(576 * j)) + end - loc.d.k);
@@ -275,15 +281,14 @@ Z extra(Locations &loc, int j, int L, int start, int end, bool early) {
 }
 
 void check_locations(int j) {
-    assert(1 <= j && j <= 3);
-    int L = multiplier[j - 1];
+    assert(1 <= j && j <= 9);
     Weights bank;
-    Locations loc(j, L, bank);
+    Locations loc(j, bank);
     Z total = 0;
     int lo = 1;
     for (int hi : {3, 7, 12, 20, 32}) {
-        Z a = extra(loc, j, L, lo, hi, true);
-        Z b = extra(loc, j, L, lo, hi, false);
+        Z a = extra(loc, j, lo, hi, true);
+        Z b = extra(loc, j, lo, hi, false);
         total += a + b;
         cout << "level " << j << " gap " << lo << " " << hi << " " << a << " " << b << " " << total
              << endl;

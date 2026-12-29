@@ -1,6 +1,7 @@
 // Lower sums for "Two increments at a common cut" in knot-noise.md.
 // With no arguments, run the central, pair and dual bounds. Use
 // "dense" and "locations" separately for the slower lower bounds.
+// Use "integral" to add intermediate thresholds for the mean.
 // Use "ceiling" for the upper bounds with only three-to-three tests.
 // Select "central", "pair" or "locations", optionally followed by
 // first and last row numbers (inclusive).
@@ -360,45 +361,60 @@ Z prob(int x,bool pair) {
     }
     return Z(2*total/S);
 }
-// Lagrange bound, time in 1/64, heights in 1/grid, lambda in 1/1000.
+// Concave height allowance, with time in 1/64 and heights in 1/grid.
 constexpr int ds = 4, divs = clock_rate / ds, used = divs - 3;
 static_assert(used == 13);
 struct Dual {
     int k, H, f[used][3 * clock_rate]{}, end[used], late[2 * clock_rate]{};
-    Dual(int j, Z L) {
-        // v=j/4, A=6859/12000.
-        assert(L >= 662 && L <= 5000 && 1 <= j && j <= 3);
-        constexpr Z rate = clock_rate, R = rate * rate;
-        constexpr Z D = divs;
+    explicit Dual(int x) {
+        constexpr Z D = divs, rate = clock_rate, R = rate * rate, scale = 10000000;
+        static_assert(4 * 6859 * 662LL * 662 >= 12000000000LL);
+        assert(1 <= x && x <= 28000);
+        // k(v)^2 for v=x/12000, in the two regimes v<=A and v>A.
+        Z t = x + 6859;
+        Z num = x <= 6859 ? x : t * t;
+        Z den = x <= 6859 ? 12000 : 4LL * 6859 * 12000;
+        k = int(root(up(Big(grid) * grid * num, den)));
+        Z lower = root(up(Big(scale) * scale * num, den)) - 1;
+        auto height = [=](Big a, Big b) {
+            // Round grid*(a/b-k(v)) up, including signed numerators.
+            a = grid * (a * scale - b * lower);
+            b *= scale;
+            return max(bottom, int(a <= 0 ? a / b : up(a, b)));
+        };
         auto horizon = [=](int b) {
-            return int(min(Z(2 * rate), root(up(Big(R) * (6859 * b + 3000 * j * D), 6859 * b))));
+            return int(min(2 * rate, root(up(Big(R) * (6859 * b + x * D), 6859 * b))));
         };
         H = horizon(D);
-        k = up(Big(grid) * (L * L * j + 1000000), 4000 * L);
-        for (int t = clock_rate; t < H; t++) {
-            Z m = t / 2 * 2;
-            late[t] = -int(Big(grid) * (6859 * L * L - 3000000000LL) * (m * m - R) /
-                           (Big(12000000) * L * R));
-        }
         for (int i = 0; i < used; i++) {
-            Z b = D - i - 1;
-            end[i] = horizon(b) + (i + 1) * ds;
-            for (int t = clock_rate + i * ds; t < end[i]; t++) {
-                Z m = max(rate, Z(t / 2 * 2) - (i + 1) * ds);
-                Z M = max(L, up(662 * D, b));
-                // (mu-lambda)v + m^2/(4 mu w) - mu w A(m^2-1)
-                auto value = [=](Z u) {
-                    Big den = Big(12000000) * u * b * D * R;
-                    Big num = Big(u - L) * j * 3000 * u * b * D * R +
-                              Big(3000000000LL) * m * m * D * D -
-                              Big(u) * u * b * b * 6859 * (m * m - R);
-                    return max(bottom, int(num >= 0 ? up(grid * num, den) : num * grid / den));
-                };
-                f[i][t] = value(M);
-                for (int w = 11; w <= 120; w++)
-                    f[i][t] = min(f[i][t], value(M * w / 10));
+            end[i] = horizon(D - i - 1) + (i + 1) * ds;
+            fill(f[i], f[i] + 3 * clock_rate, top + 1);
+        }
+        // Every mu=m/1000 gives an upper bound. Minimise separately
+        // at every time, using the appropriate end of the width range.
+        for (Z m = 662; m <= 40000; m += (m < 2000 ? 4 : m / 100)) {
+            Z p = m * m * x + 3000000000LL;
+            for (int t = clock_rate; t < H; t++) {
+                Z h = t / 2 * 2;
+                Big a = Big(p) * R - Big(6859 * m * m - 3000000000LL) * (h * h - R);
+                late[t] = min(late[t], height(a, 12000000 * m * R));
+            }
+            for (int i = 0; i < used; i++) {
+                Z b = D - i - 1;
+                bool increasing = 6859 * m * m * b * b < 3000000000LL * D * D;
+                for (int t = clock_rate + i * ds; t < end[i]; t++) {
+                    Z h = increasing ? min(2 * rate, Z((t / 2 + 1) * 2) - i * ds)
+                                     : max(rate, Z(t / 2 * 2) - (i + 1) * ds);
+                    Big n = Big(p) * b * D * R + Big(3000000000LL) * h * h * D * D -
+                            Big(6859) * m * m * b * b * (h * h - R);
+                    int a = height(n, Big(12000000) * m * b * D * R);
+                    f[i][t] = min(f[i][t], a);
+                }
             }
         }
+        for (int i = 0; i < used; i++)
+            for (int t = clock_rate + i * ds; t < end[i]; t++)
+                assert(f[i][t] <= top);
     }
 };
 
@@ -455,8 +471,8 @@ auto survival(const Dual &l, Transitions<scale> &bank) {
     return vec[0];
 }
 template<int scale>
-Z dual(int j, int L, Transitions<scale> &bank) {
-    Dual l(j, L);
+Z dual(int x, Transitions<scale> &bank) {
+    Dual l(x);
     auto fine = survival(l, bank);
     Vec v;
     for (int i = 0; i < count_h; ++i)
@@ -473,21 +489,38 @@ Z dual(int j, int L, Transitions<scale> &bank) {
     return 2 * result / S;
 }
 
-constexpr int multiplier[] = {1640, 1147, 1000};
 void check_dual() {
-    constexpr Z lower[] = {121002789, 54039908, 25178362};
+    constexpr Z lower[] = {125789720, 59212021, 29587671};
     Kernels bank;
     for (int j = 1; j <= 3; ++j) {
-        Z prob = dual(j, multiplier[j - 1], bank);
+        Z prob = dual(3000 * j, bank);
         assert(prob >= lower[j - 1]);
         cout << "dual " << j << " in billionths " << prob << endl;
     }
 }
 
+void check_integral() {
+    // Include integer levels and one budget near each change of k.
+    // The validity of the sum only needs the actual positive budgets.
+    Kernels bank;
+    vector<int> points;
+    for (int k = 1; k <= 90; k++) {
+        int x = 6859 * 48 * 48LL >= 12000 * k * k ?
+                (12000 * k * k) / (48 * 48) :
+                int(root(Big(4) * 6859 * 12000 * k * k / (48 * 48))) - 1 - 6859;
+        points.push_back(x);
+    }
+    for (int j = 1; j <= 9; j++) points.push_back(3000 * j);
+    sort(points.begin(), points.end());
+    points.erase(unique(points.begin(), points.end()), points.end());
+    for (int x : points)
+        cout << "integral " << x << " in billionths " << dual(x, bank) << endl;
+}
+
 void check_dense() {
     Transitions<5> bank;
-    for (int j = 1; j <= 3; ++j) {
-        Z prob = dual(j, multiplier[j-1], bank);
+    for (int j = 1; j <= 9; ++j) {
+        Z prob = dual(3000 * j, bank);
         cout << "dense " << j << " in billionths " << prob << endl;
     }
 }
@@ -602,6 +635,10 @@ int main(int argc,char **argv) {
         check_dual();
         return 0;
     }
+    if(argc==2 && mode=="integral") {
+        check_integral();
+        return 0;
+    }
     if(argc==2 && mode=="dense") {
         check_dense();
         return 0;
@@ -611,7 +648,7 @@ int main(int argc,char **argv) {
         return 0;
     }
     bool pair=mode=="pair", locations=mode=="locations";
-    int rows=locations ? 3 : pair ? 74 : 18, first=1, last=rows;
+    int rows=locations ? 9 : pair ? 74 : 18, first=1, last=rows;
     auto parse=[](const string& text,int& value) {
         auto end=text.data()+text.size();
         auto result=from_chars(text.data(),end,value);
@@ -620,7 +657,7 @@ int main(int argc,char **argv) {
     if((!locations && !pair && mode!="central") || (argc!=2 && argc!=4) ||
        (argc==4 && (!parse(argv[2],first) || !parse(argv[3],last))) ||
        first<1 || first>last || last>rows) {
-        cerr<<"usage: check-local-halves [dual|dense|ceiling|central|pair|locations [FIRST LAST]]\n";
+        cerr<<"usage: check-local-halves [dual|dense|integral|ceiling|central|pair|locations [FIRST LAST]]\n";
         return 2;
     }
     if(locations) {

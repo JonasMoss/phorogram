@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from fractions import Fraction
 from functools import partial
 from itertools import zip_longest
+from math import isqrt
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
@@ -80,8 +81,9 @@ def guard_tests(tmp):
                 "local-triples --levels keep.csv 8 2 extra", "local-triples --levels --overlap",
                 "check-local-halves pair 1 0", "check-local-halves central 1 19",
                 "check-local-halves pair 1 2x", "check-local-halves dual 1 1",
-                "check-local-halves dense 1 3", "check-local-halves ceiling 1 3",
-                "check-local-halves locations 1 4", "check-local-strips extra"):
+                "check-local-halves dense 1 3", "check-local-halves integral 1 3",
+                "check-local-halves ceiling 1 3", "check-local-halves locations 1 10",
+                "check-local-strips extra"):
         exe, *args = cmd.split()
         if run(tmp / exe, *args, cwd=tmp, status=2, diagnostic=b"usage:"):
             raise RuntimeError(f"unexpected output for invalid command {cmd}")
@@ -135,13 +137,13 @@ def check_sums(output):
 
     central = halves("central", 18)
     dual = halves("dual", 3)
-    dense = halves("dense", 3)
+    dense = halves("dense", 9)
     if any(hi < lo for hi, lo in zip(dense, dual)):
         raise RuntimeError("refinement lost mass")
-    locations = halves("locations", 3)
+    locations = halves("locations", 9)
     panels = [s.split() for s in output["locations"].decode().splitlines()
               if s.startswith("level ")]
-    if len(panels) != 15:
+    if len(panels) != 5*len(locations):
         raise RuntimeError("incomplete location groups")
     for j, bound in enumerate(locations, 1):
         first, total = 1, 0
@@ -187,16 +189,20 @@ def check_sums(output):
         raise RuntimeError("second-triple bounds too low")
     if [i for i, _, _ in unit] != [1, 2, 3] or len(reversals) != 1 or reversals[0][0] < 39216:
         raise RuntimeError("missing unit-height contributions or reversals")
-    # Replace the first three rows, including their disjointness tests.
+    # Replace the first nine central rows. Add location credits only where checked.
     # A passing unit lattice separates the movable dip from the central
     # rows. Replace the previous level-four score credit entirely.
-    for values, minima in [(dual, (121002789, 54039908, 25178362)),
-                           (dense, (127190758, 57291816, 26728172)),
-                           (locations, (11937311, 5900387, 3684997))]:
+    for values, minima in [(dual, (125789720, 59212021, 29587671)),
+                           (dense, (132302032, 62967072, 31537275, 16027974,
+                                    8275610, 4248645, 2163319, 1084335, 533401)),
+                           (locations, (12542121, 6488106, 4533698, 2681776,
+                                        1676552, 1057082, 620490, 343408, 183338))]:
         if any(a < b for a, b in zip(values, minima)):
             raise RuntimeError("neighbour or location bounds too low")
     initial = [a + b for a, b in zip(dense, locations)]
-    lower = sum(initial) + sum(central[3:])
+    if any(a < b for a, b in zip(dense, central)):
+        raise RuntimeError("neighbour calculation lost mass")
+    lower = sum(dense) + sum(locations) + sum(central[len(dense):])
     # The new endpoint barriers replace the same three events at one.
     steps = rows("groups", "Descending walls, level, fixed, interval", 3)
     required = [(1, 842061, 1368011), (2, 137232, 184654), (3, 6846, 7327)]
@@ -215,15 +221,57 @@ def check_sums(output):
             z < bound for (_, z), bound in zip(arms, minima)):
         raise RuntimeError("incomplete movable dip contributions")
     combined = 1000*(lower + sum(t for _, _, t in steps)) + sum(z for _, z in arms)
-    if (lower < 260776858 or combined < 262357257953 or
-            combined + reversals[0][0] < 262357297169 or
-            initial[0]+steps[0][2] < 140496080 or initial[1]+steps[1][2] < 63376857):
+    if (lower < 289568560 or combined < 291148959953 or
+            combined + reversals[0][0] < 291148999169 or
+            initial[0]+steps[0][2] < 146212164 or initial[1]+steps[1][2] < 69639832):
         raise RuntimeError("combined level bounds too low")
     weighted = sum(pair[:40]) + 4 * sum(pair[40:62]) + 8 * sum(pair[62:])
     weighted += sum((b - a + 1) * mass for a, b, mass in extra)
     mean = Fraction(361, 1200) + Fraction(weighted, 304 * 10**9)
     if levels < 189344095 or mean <= Fraction(".3241803"):
         raise RuntimeError(f"combined bounds too low ({levels} billionths, mean {mean})")
+
+    # Integrate lower tail bounds in decreasing order. A surviving mass
+    # at a larger budget also works at every smaller budget.
+    budgets = {3000*j for j in range(1, 10)}
+    for k in range(1, 91):
+        w = 12000*k*k
+        budgets.add(w//48**2 if w <= 6859*48**2 else isqrt(4*6859*w//48**2-1)-6859)
+    grid = [r.split() for r in output["integral"].decode().splitlines()]
+    if (len(grid) != len(budgets) or
+            any(len(r) != 5 or r[:4] != ["integral", str(x), "in", "billionths"]
+                for x, r in zip(sorted(budgets), grid))):
+        raise RuntimeError("invalid integration budgets")
+    values = {int(r[1]): int(r[-1]) for r in grid}
+    if (not all(0 < p <= 10**9 for p in values.values()) or
+            any(values[3000*j] != p for j, p in enumerate(dual, 1))):
+        raise RuntimeError("invalid integral probabilities")
+
+    def integrate(levels):
+        table = {x: 1000*p for x, p in values.items()}
+        for j, p in enumerate(levels, 1):
+            table[3000*j] = max(p, table.get(3000*j, 0))
+        weight = mass = 0
+        for x in sorted(table, reverse=True):
+            # Each increase is credited throughout [0,x] in grid units.
+            if table[x] > mass:
+                weight += x*(table[x]-mass)
+                mass = table[x]
+        return Fraction(361, 1200) + Fraction(weight, 45600 * 10**12)
+
+    levels = [1000*p for p in dense + central[len(dense):]]
+    for i, p in enumerate(locations):
+        levels[i] += 1000*p
+    bounds = [integrate(levels)]
+    for j, _, p in steps:
+        levels[j-1] += 1000*p
+    bounds.append(integrate(levels))
+    for j, p in arms:
+        levels[j-1] += p
+    levels[0] += reversals[0][0]
+    bounds.append(integrate(levels))
+    if any(x <= Fraction(y) for x, y in zip(bounds, ('0.3258312', '0.3258565', '0.3258571'))):
+        raise RuntimeError(f"insufficient integrated means {bounds}")
 
 
 def batch(pool, tasks):
@@ -260,6 +308,7 @@ def verify(tmp, pool, quick, jobs):
     else:
         tasks["pair"] = partial(run, halves, "pair")
         tasks["ceiling"] = partial(run, halves, "ceiling", diagnostic=b"ceiling after 4 in millionths")
+        tasks["integral"] = partial(run, halves, "integral")
         tasks["dense"] = partial(run, halves, "dense")
         tasks["locations"] = partial(run, halves, "locations")
         tasks["strips"] = partial(run, tmp / "check-local-strips")

@@ -2824,9 +2824,10 @@ gains on paths that stay on one side of the benchmark. The
 [total increment ceiling](knot-noise.md#what-the-total-increment-can-certify)
 shows why the heights at the interior cuts matter. [Keeping two
 increments](knot-noise.md#two-increments-at-a-common-cut) gives a
-mean bound for a common list by integrating over point pairs.
-The same calculation gives bounds through level 18. A new cut
-chosen over an interval adds to the first four levels.
+mean bound for a common list and probabilities through level 18.
+The [combined sum](knot-noise.md#other-disjoint-paths-and-the-combined-sum)
+adds score contributions through level 16. The [phase bounds](knot-noise.md#how-high-the-score-tests-must-reach)
+show why the two-bin test needs to contribute above level seven.
 For [neighbouring triples](knot-noise.md#sharing-two-bins-between-neighbouring-triples),
 sharing both bins reverses the decision on a set of positive
 probability at each of the 32 levels, even with agreement on the
