@@ -194,11 +194,13 @@ trims. No rate is assumed for variation.
 **Simulation.** As a follow-up, the first batch showed a paired
 change of $0.0001322$ (SE $0.0000576$) in the base contrast on
 doubling $T$ from 128 to 256. Repeat this comparison on the 4096
-independent base paths of the [confidence experiment](brownian-constant.md#paired-confidence-limits-without-extrapolation)
+independent [base paths](../sim/constc/prefix.csv.gz) of the [confidence experiment](brownian-constant.md#paired-confidence-limits-without-extrapolation)
 and compare their 256 and 1024 windows too. Use its longer paths for
 a separate estimate with the same grid control, and report the sum of
 paired changes for $c$ alongside the direct estimates. These diagnostics
-do not enter the confidence limits.
+do not enter the confidence limits. In this repeat the 128 to 256
+change was $0.0000316$ (SE $0.0000571$). Its sign agrees, but its
+size is consistent with sampling noise.
 
 **Paper.** The [slope sweep](../sim/constc/precision.cpp) implements the
 same minimum. No independent referee has checked this argument. No human
