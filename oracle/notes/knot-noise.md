@@ -4825,6 +4825,82 @@ tail case $d/25$ and the cylinder counts.
 An independent AI agent checked the constants and the
 integer calculation. No human has read this.
 
+#### Trying the pooled loss against unknown endpoints
+
+**Proposition (Paper).** At zero price use the lists passing
+[both triple tests](#testing-every-triple) in the radius-six
+window. At $a\in[-d,d]$ evaluate the [lowest-cut test](knot-stein.md#a-local-test-using-the-lowest-selected-cut)
+$r_{2d}(a)$ on that list in original units. For each interior
+cut $x_i$ let $X_i$ be the left fitted height minus the right
+one, with incident lengths $l_i,l_{i+1}$. Put
+$$
+ F=\frac1{2d}\left(\int_{-d}^d r_{2d}(a)\,da+
+       \sum_{|x_i|<d,\ X_i>0}(1+l_i l_{i+1}X_i/2)\right).
+$$
+If $C_d$ is the original central loss of the same list, then
+for each fixed $0\le z\le1$,
+$$
+ R(d,0)\ge E\min_{\rm passing\ lists}[(1-z) C_d+z F].
+$$
+This proof has had no independent AI review. No human has read this.
+
+Indeed translate the window to each centre at least $6d$
+from the two ends of a finite fit and restrict the actual
+winner to the cuts in that window. It gives a passing list.
+The short search uses only cuts within $3d$ of the centre.
+Subtracting the linear term from the translation of the signal
+preserves both the search and the drops in fitted height.
+Integrating over centres counts each contribution to either
+the original loss or (LC) with weight at most one. Take
+expectations, divide by $L$ and let $L$ tend to infinity.
+The weight $z$ must be fixed in this argument, since (LC)
+holds in expectation. The minimum exists and is measurable.
+The integral is continuous in the path and cuts by bounded
+convergence away from finitely many slopes of ties and window
+entries. Each jump charge is lower semicontinuous, since both
+inequalities in its test are strict. Use compactness of the
+cut simplices and the closed score conditions.
+
+**Four consecutive cuts suffice.** For $a$ between $j$ and $k$
+in the triple of bins with cuts $i,j,k,l$, all other cuts
+are more than $2d$ away apart from endpoints of measure zero.
+To integrate over this bin, break at $i+2d$ and $l-2d$ if
+interior. On each piece the set of eligible cuts is fixed.
+For each such cut, intersect the piece with the linear
+inequalities in $a$ for that cut to attain the minimum.
+Integrate its squared distance over the resulting interval.
+Add any drop charge at $j$. Each bin meeting the central
+interval in positive length has both neighbours. Thus the
+existing recursion on triples can assign this cost to the
+middle bin without keeping an extra cut.
+
+**Diagnostic (Simulation).** At $d=1.9$ the original loss gave
+the largest sample mean of the five weights on the first three of the
+[existing grid samples](#testing-three-consecutive-bins-against-two-on-the-lattice).
+On the finest grid the quarter weight led by 0.001562.
+The mean at $z=1$ trailed $z=0$ but exceeded $r_*$ on all four. These
+samples give no continuum error bound or confidence claim.
+No human has read this.
+
+| Steps per floor | Paths | $z=0$ | $1/4$ | $1/2$ | $3/4$ | $1$ | SE at $1$ |
+|--:|--:|--:|--:|--:|--:|--:|--:|
+| 8 | 1024 | 0.879664 | 0.877605 | 0.873190 | 0.866722 | 0.857750 | 0.015100 |
+| 16 | 1024 | 0.918256 | 0.916538 | 0.912274 | 0.905796 | 0.896767 | 0.016229 |
+| 32 | 384 | 0.887851 | 0.886118 | 0.882010 | 0.874349 | 0.864497 | 0.025560 |
+| 64 | 192 | 0.902021 | 0.903583 | 0.901721 | 0.896971 | 0.889633 | 0.036556 |
+
+Build the [replay](../sim/homogeneous/local-pooling.cpp) in
+the simulation directory with
+~~~sh
+g++ -O3 -std=c++17 local-pooling.cpp -o /tmp/local-pooling
+/tmp/local-pooling
+~~~
+It uses the unique best same-count triple on the grid for
+each pair of outer cuts. It checks the original column against
+the original recursion on every path, concavity in $z$, the
+coverage of the slope intervals, and reflection on the first
+five paths at each resolution.
+
 ### Cost of the direct calculation at radius six
 
 **Proposition (Paper).** At $d=1.9$, $H=6d$, $u=d$, $\lambda=0$,

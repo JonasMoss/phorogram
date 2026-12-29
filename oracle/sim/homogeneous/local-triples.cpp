@@ -753,6 +753,7 @@ void print_header() {
     std::puts("");
 }
 
+#ifndef TRIPLE_LIBRARY
 int main(int argc,char** argv) {
     const std::array<Batch,4> jobs={{{8,1024,19001,32},{16,1024,19002,12},
                                      {32,384,19003,8},{64,192,19004,8}}};
@@ -805,3 +806,4 @@ int main(int argc,char** argv) {
     if (levels.is_open()) levels.close();
     if (std::fflush(stdout) || std::ferror(stdout)) return 1;
 }
+#endif
