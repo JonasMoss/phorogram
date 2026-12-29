@@ -514,4 +514,72 @@ theorem cap_credit {p c e a b : ℝ} (hp : p ∈ Icc (0 : ℝ) 1)
   have k := mul_le_mul_of_nonneg_left (min_le_right c e) (sub_nonneg.mpr hp.2)
   linarith
 
+/-! See oracle/notes/cart-walls.md, "Winning heights between ordered walls".
+All comparisons here are at a fixed winning location. The Gaussian
+likelihood inequalities for the two side kernels are inputs. -/
+
+/-- Both sides of a pin preserve the same cross-product comparison. -/
+theorem height_product {a b c d A B C D : ℝ}
+    (h : a*d ≤ b*c) (k : A*D ≤ B*C) (hp : 0 ≤ A*D) (hq : 0 ≤ b*c) :
+    a*A*(d*D) ≤ b*B*(c*C) := by
+  linarith [mul_le_mul h k hp hq]
+
+/-- Aggregate a likelihood ratio comparison over disjoint ordered bands.
+The cross-product form does not require a positive lower mass. -/
+theorem height_bands {ι : Type*} (s t : Finset ι) (g b : ι → ℝ)
+    (h : ∀ i ∈ s, ∀ j ∈ t, b i * g j ≤ g i * b j) :
+    (∑ i ∈ s, b i)*(∑ j ∈ t, g j) ≤ (∑ i ∈ s, g i)*(∑ j ∈ t, b j) := by
+  simp only [Finset.sum_mul, Finset.mul_sum]
+  exact Finset.sum_le_sum fun j hj => Finset.sum_le_sum fun i hi => h i hi j hj
+
+/-- Within one height band, reweighting towards smaller heights decreases
+the average of an increasing probability of avoiding a negative switch. -/
+theorem height_passage {ι : Type*} [LinearOrder ι] (s : Finset ι) (g b v : ι → ℝ)
+    (hr : ∀ i ∈ s, ∀ j ∈ s, i ≤ j → b i * g j ≤ g i * b j)
+    (hv : MonotoneOn v (s : Set ι)) :
+    (∑ i ∈ s, g i*v i)*(∑ j ∈ s, b j) ≤ (∑ i ∈ s, g i)*(∑ j ∈ s, b j*v j) := by
+  have pair (i j : ι) (hi : i ∈ s) (hj : j ∈ s) :
+      g i*v i*b j + g j*v j*b i ≤ g i*(b j*v j) + g j*(b i*v i) := by
+    rcases le_total i j with h|h
+    · linarith [mul_nonneg (sub_nonneg.mpr (hr i hi j hj h))
+        (sub_nonneg.mpr (hv hi hj h))]
+    · linarith [mul_nonneg (sub_nonneg.mpr (hr j hj i hi h))
+        (sub_nonneg.mpr (hv hj hi h))]
+  have h := Finset.sum_le_sum (s := s) fun i hi =>
+    Finset.sum_le_sum (s := s) fun j hj => pair i j hi hj
+  simp only [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul] at h
+  linarith
+
+/-- Select the less expensive endpoint for the multiplier of a signed
+continuation value. -/
+theorem height_min {x y r : ℝ} (hx : 0 ≤ x) (lo : r*x ≤ y) (hi : y ≤ x) (v : ℝ) :
+    x*min v (r*v) ≤ y*v := by
+  rcases le_total 0 v with h|h
+  · exact (mul_le_mul_of_nonneg_left (min_le_right _ _) hx).trans (by
+      linarith [mul_le_mul_of_nonneg_right lo h])
+  · exact (mul_le_mul_of_nonneg_left (min_le_left _ _) hx).trans
+      (mul_le_mul_of_nonpos_right hi h)
+
+/-- A backward pass certifies a lower sum even when some bands have
+negative surplus. x is the unknown mass divided by the loose mass.
+w includes the loose mass, and V n is zero beyond the last band. -/
+theorem height_fold (n : ℕ) (x r w V : ℕ → ℝ)
+    (hx : ∀ i < n, 0 ≤ x i)
+    (lo : ∀ i < n, r i * x i ≤ x (i+1)) (hi : ∀ i < n, x (i+1) ≤ x i)
+    (hend : V n = 0)
+    (step : ∀ i < n, V i ≤ w i + min (V (i+1)) (r i * V (i+1))) :
+    x 0 * V 0 ≤ ∑ i ∈ Finset.range n, x i * w i := by
+  let f := fun i => x i * V i
+  have h : (∑ i ∈ Finset.range n, (f (i+1) - f i)) ≥
+      ∑ i ∈ Finset.range n, -(x i * w i) := by
+    apply Finset.sum_le_sum
+    intro i hm
+    have he := Finset.mem_range.mp hm
+    dsimp [f]
+    linarith [height_min (hx i he) (lo i he) (hi i he) (V (i+1)),
+      mul_le_mul_of_nonneg_left (step i he) (hx i he)]
+  rw [Finset.sum_range_sub, Finset.sum_neg_distrib] at h
+  simp only [f, hend, mul_zero] at h
+  linarith
+
 end OracleCount.Cart.WallStep

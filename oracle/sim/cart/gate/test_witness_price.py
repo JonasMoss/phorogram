@@ -1,8 +1,9 @@
 """Exact checks on height bands, signed prices and uncertain normalization."""
 from fractions import Fraction as F
+from itertools import product
 import unittest
 
-from witness_price import aggregate, price
+from witness_price import aggregate, height_fold, height_surplus, price
 
 
 class WitnessPrice(unittest.TestCase):
@@ -39,6 +40,42 @@ class WitnessPrice(unittest.TestCase):
         self.assertEqual(p.total,F(27,32))
         self.assertEqual(p.upper,F(81,64))
         self.assertGreater(p.total,p.winner+p.bonus)
+
+
+class HeightOrder(unittest.TestCase):
+    def test_vertices(self):
+        # Exhaust the endpoint choices of all four multipliers.
+        steps = [F(3,4),F(1,2),F(1,3),0]
+        for w in product((-2,0,3),repeat=len(steps)):
+            def cost(p):
+                value,x = 0,1
+                for r,u in zip(p,w):
+                    x *= r
+                    value += x*u
+                return value
+            choices = product(*[(s,1) for s in steps])
+            self.assertEqual(height_fold(w,steps),min(map(cost,choices)))
+
+    def test_sign(self):
+        # Separate mass intervals with the same crossing rate give -3/4.
+        # The ordered comparison gives a positive lower surplus.
+        bands = [((3,3),(4,4),1,0,1),((2,2),(4,4),4,-1,-1),
+                 ((1,1),(3,3),0,0,1)]
+        self.assertEqual(height_surplus(bands),F(3,4))
+
+    def test_missing_tail(self):
+        rows = [((1,1),(2,2),2,1,1),((0,0),(3,3),1,-1,0),
+                ((0,0),(1,1),0,0,4),((0,0),(0,0),0,-1,1)]
+        self.assertEqual(height_surplus(rows),F(1,2))
+        # If all tight masses vanish, include the empty prefix.
+        self.assertEqual(height_surplus(rows[1:]),-1)
+
+    def test_intervals(self):
+        # Worst loose mass is in the interior at the kink of the price.
+        self.assertEqual(height_surplus([((1,1),(2,5),3,-2,2)]),-6)
+        self.assertEqual(height_surplus([((1,1),(2,5),2,1,2)]),F(2,5))
+        with self.assertRaises(ValueError):
+            height_fold([1],[2])
 
 
 if __name__ == '__main__':

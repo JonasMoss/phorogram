@@ -185,3 +185,45 @@ def aggregate(length, bands, denominator=(1,1)):
     return Price(ratio(rows,d,floor=True), ratio(rows,d), low/hi,
                  ratio(rows,d,credit=low), ratio(rows,d,credit=high,upper=True),
                  ratio(rows,d,floor=True,upper=True), ratio(rows,d,upper=True), None)
+
+
+def height_fold(weights, steps):
+    """Minimum signed sum for x[0] in [steps[0],1], then
+    steps[i]*x[i-1] <= x[i] <= x[i-1]. See cart-walls.md.
+    """
+    if len(weights) != len(steps):
+        raise ValueError("one multiplier per band")
+    value = F(0)
+    for w,r in zip(reversed(weights),reversed(steps)):
+        if not 0 <= r <= 1:
+            raise ValueError("invalid likelihood multiplier")
+        value += F(w)
+        value = min(value,F(r)*value)
+    return value
+
+
+def height_surplus(bands):
+    """Unnormalized lower surplus for ordered walls at ONE winner location.
+
+    Rows in increasing height order give (tight, loose, missed, low, high).
+    The first two enclose band masses as pairs, missed bounds the loose
+    noncrossing mass above. low is a signed surplus floor without a
+    crossing, high with one. Returns a bound including the mass factor.
+    """
+    weights,steps = [],[]
+    prev_a = prev_b = F(1)
+    for tight,loose,missed,low,high in bands:
+        a,A = map(F,tight)
+        b,B = map(F,loose)
+        c,d,e = map(F,(missed,low,high))
+        if not (0 <= a <= A and 0 <= b <= B and a <= B and 0 <= c and d <= e):
+            raise ValueError("inconsistent height bounds")
+        if B == 0:
+            continue
+        # Lower bound on (a_i/b_i)/(a_{i-1}/b_{i-1}). After loss
+        # of tight support only the upper multiplier remains available.
+        steps.append(a*prev_b/(B*prev_a) if prev_a else F(0))
+        prev_a,prev_b = A,b
+        # Minimum of a piecewise linear function over the loose interval.
+        weights.append(min(x*e-min(c,x)*(e-d) for x in (b,B,min(B,max(b,c)))))
+    return height_fold(weights,steps)

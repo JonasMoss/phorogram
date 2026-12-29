@@ -338,6 +338,11 @@ open OracleCount.Cart
 #print axioms WallStep.peakStep_le
 #print axioms WallStep.escape_noise
 #print axioms WallStep.cap_credit
+#print axioms WallStep.height_product
+#print axioms WallStep.height_bands
+#print axioms WallStep.height_passage
+#print axioms WallStep.height_min
+#print axioms WallStep.height_fold
 #print axioms Wedge.partial_credit
 #print axioms Wedge.compensate_switch
 #print axioms Wedge.envelope
