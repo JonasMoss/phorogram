@@ -2167,13 +2167,58 @@ Thus the mean pilot remainder is $O(L^2)$ and the trial price
 is $O(d)$, both negligible beside $T$. This gives another route
 to the selection limit. No human has read this argument.
 
-Build with <code>lake build HistogramAIC.LikelihoodOccupied</code>.
-The next Lean step is to construct the measurable list of exact
-observation-cut likelihood fits, including the one-bin fallback,
-and verify the score comparison for the selected count.
-The spacing scans, the moving-cut lower bound and the sharp oracle
-and trial estimates are still paper inputs. Neither statistical
-limit above has an end-to-end Lean proof.
+#### Exact selection and hindsight in Lean
+
+**Lean.** The [search module](../lean/HistogramAIC/LikelihoodSearch.lean)
+constructs the list, selects a count and compares its expected KL
+to hindsight. Build with <code>lake build HistogramAIC.LikelihoodSearch</code>.
+Declarations here are in
+<code>OracleCount.HistogramAIC.LikelihoodPilot.Search</code>.
+
+For $n>0$ index the list by $i=0,\ldots,n-1$, requesting $i+1$ bins.
+A cut vector is a map from $i$ labels to the $n$ observation indices.
+The width test orders the cuts. The bins must cover $(0,1]$ and
+contain observations, including the last bin. Thus the sample
+maximum cannot serve as a cut. Conversely every admissible list of
+observation cuts can be specified by its labels. There are at most
+$n$ occupied bins.
+
+* <code>finite_min</code> breaks ties by the first minimiser in a
+  fixed enumeration. <code>exact_mle</code> and <code>entry_exact</code>
+  maximise the sum of log fitted heights over valid vectors for the
+  given count. The cost is minus the exponential of the log likelihood
+  on valid vectors and zero elsewhere. This is an existence proof
+  over real numbers, not a floating-point algorithm.
+* <code>fallback</code> duplicates the one-bin fit at its own price
+  when a count is unavailable. <code>valid_one</code> covers samples
+  in $(0,1]$. <code>meas_selected_count</code> and
+  <code>meas_selected_hist</code> give measurability of the returned
+  count and joint measurability of the density in sample and location.
+* <code>wins</code> compares pilot scores. The true density inside
+  $\log(g/f)$ only adds a common term. <code>best_le</code> compares
+  true losses on the same list. <code>search_oracle</code> proves the
+  preceding expected inequality for the selected fit against **any**
+  measurable index and nonnegative count price, including the
+  integrability checks. <code>reduced_oracle</code> uses
+  $\rho_k=p(k)/(n\log n)$ and charges the price of the hindsight fit.
+  <code>unpriced_oracle</code> sets all prices to zero.
+
+**Lean, conditional.** Let $H_n$ be the expected minimum forward KL
+per observation on this list. For the pilot alone,
+<code>unpriced_attainment</code> proves that the selected expected
+loss divided by $H_n$ tends to one if $H_n$ is eventually positive
+and $(2+\log n)/(nH_n)\to0$. In the inequality take
+$\epsilon=\sqrt{(2+\log n)/(nH_n)}$. Both the slack and the
+remainder divided by $H_n$ then vanish.
+
+**Paper.** The [all-count lower bound](#the-count-oracle-beyond-twice-the-critical-count)
+already implies these rate hypotheses in the linear experiment.
+The next Lean target is just $nH_n/\log n\to\infty$ for this list.
+The sharp oracle constant is unnecessary for that step. For the
+reduced price, the critical trial comparison above still needs its
+risk estimate. The spacing scans and moving-cut lower bound remain
+paper inputs. Neither asymptotic claim for the modified RMG penalty
+has an end-to-end Lean proof.
 
 #### A ratio guarantee with reference samples
 

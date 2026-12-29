@@ -1,4 +1,5 @@
 module
+public import HistogramAIC.LikelihoodSearch
 public import HistogramAIC.LikelihoodOccupied
 public import HistogramAIC.LikelihoodPilot
 public import HistogramAIC.Calibration
