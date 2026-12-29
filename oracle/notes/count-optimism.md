@@ -3124,11 +3124,14 @@ minimax claim over all of $\ell^2$.
   and [attainment with reduced RMG](likelihood-count.md#trading-cuts-for-a-long-gap)
   are in **Lean**. The [mean optimism comparison](likelihood-count.md#a-pilot-correction-with-a-smaller-rmg-penalty)
   is also in **Lean**. The [random correction](likelihood-count.md#consistency-of-the-random-correction)
-  has a uniform one-sample ratio guarantee (**Paper**,
-  [AI-refereed](../reviews/growing-count-cic-referee.md#random-correction-at-2a894876)).
+  is uniformly consistent in mean on every fixed growing window
+  $[cd,Md]$ with $0<c\le M$ and $d=(n/(\frac23\log n))^{1/3}$
+  (**Lean**, [<code>Mean.cic_consistency</code>](../lean/HistogramAIC/LikelihoodCICConsistency.lean)).
+  The [referee report](../reviews/growing-count-cic-referee.md#random-correction-at-2a894876)
+  covers the paper argument. No human has read the Lean proof.
   The [training comparison](likelihood-count.md#training-comparison-in-lean)
-  removes the separate loss scan. The limit is **Lean, conditional**
-  on the block and perturbation bounds. The [finite price argument](likelihood-count.md#pricing-finite-block-paths-in-lean)
+  removes the separate loss scan. The conditional results below
+  describe intermediate steps in the proof. The [finite price argument](likelihood-count.md#pricing-finite-block-paths-in-lean)
   and [conditional concentration bound](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
   are in **Lean**, as are the [histogram menus and boundary edits](likelihood-count.md#histogram-block-paths-in-lean).
   The [spacing bound and price endpoint tests](likelihood-count.md#bracketing-histogram-prices-in-lean)
@@ -3364,8 +3367,7 @@ minimax claim over all of $\ell^2$.
   sums the pair and overflow bounds (**Lean, conditional** on a common
   derivative bound and block probability at most $1/8$).
   [<code>Choices.Sparse.eventual</code>](../lean/HistogramAIC/LikelihoodSparseRate.lean)
-  closes the probability and rate estimates (**Lean**). Next prove
-  the two hypotheses of
+  closes the probability and rate estimates (**Lean**). The last two estimates enter through
   [<code>Tuning.of_split</code>](../lean/HistogramAIC/LikelihoodSparseRate.lean)
   (**Lean, conditional** on <code>Tuning.ShortDerivative</code> and
   <code>Tuning.BroadTrace</code>).
@@ -3389,7 +3391,9 @@ minimax claim over all of $\ell^2$.
   (**Lean**).
   [<code>Choices.Spacing.poisson_energy</code>](../lean/HistogramAIC/LikelihoodSpacingTail.lean)
   averages the estimates with an exceptional probability of order
-  $n^{-5/2}$ (**Lean**). Next compare the two rates to the budget.
+  $n^{-5/2}$ (**Lean**). [<code>Mean.broad_trace</code>](../lean/HistogramAIC/LikelihoodCICConsistency.lean)
+  puts the resulting sum below $n^{9/100}/4$ eventually (**Lean**).
+  This discharges the last hypothesis of the one-sample theorem.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
