@@ -4734,9 +4734,35 @@ applies the identity to $\rho(g\circ F_t^*)v$ with the labelled
 product density. If the fixed branch fixes the padding value and
 preserves $U$ for both signs of time, its inverse ensures the
 required paths stay in $S$. This proves the first integration by
-parts on such a region. It remains to cover almost every sample
-by regions of fixed choices and bound the weighted divergence
-in (34). Build with <code>lake build HistogramAIC.LikelihoodDistanceCutoff</code>.
+parts on such a region. Build with <code>lake build HistogramAIC.LikelihoodDistanceCutoff</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.ScorePair.MotionTest.Choices.cover</code>](../lean/HistogramAIC/LikelihoodLocalChoices.lean)
+gives the open regions for both scheduled motions. Take the
+interior of each set of distinct samples in $(0,1)^m$ having
+specified decoder indices and transport. Sorting, counts, cell
+membership and the width test use finitely many affine comparisons.
+Each equality either holds identically or lies on a null affine
+subspace. Thus the interiors cover almost every sample, including
+cases where the decoder repeats its padding value. Distinct labels
+give disjoint regions. Separability makes the nonempty family
+countable. [<code>invariant</code>](../lean/HistogramAIC/LikelihoodLocalChoices.lean)
+uses restart and the continuous inverse of each fixed branch to
+show that the interior is preserved at every signed time.
+
+[<code>Choices.identity</code>](../lean/HistogramAIC/LikelihoodLocalChoices.lean)
+sums the integration-by-parts identity over these regions. For the
+actual labelled velocity $v$, put $W=\mathrm{div}(\rho v)/\rho$.
+Assuming $W$ integrable at fixed $m$, for $|t|\le 1$ and $C^1$
+tests bounded by two the result is
+$$
+ \frac{d}{dt} E_m g(F_t X)=-E_m[g(F_t X)W(X)].
+$$
+At $m=0$ both sides vanish directly.
+[<code>Choices.flux</code>](../lean/HistogramAIC/LikelihoodLocalChoices.lean)
+therefore allows $B_m=2 E_m|W|$. The quantitative bound after
+Poisson averaging remains open. Build with
+<code>lake build HistogramAIC.LikelihoodLocalChoices</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
