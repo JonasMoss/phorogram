@@ -56,44 +56,55 @@ theorem mark_chord (ht : 0 < t) (ha : 0 < a) {l p r : ℝ} (hl : l < p) (hr : p 
   exact le_trans (by apply le_of_eq; ring) (mul_le_mul hm h₃.le (by positivity)
     ((show 0 ≤ a^2/2/t^2 by positivity).trans hm))
 
-theorem nearKnots_bound (ht : 0 < t) (ha : 0 < a) (hx : ∀ i < j, x i < x (i+1))
-    (W : ℝ → ℝ) (B : ℝ) (M : ℕ) (y : ℕ → ℝ) (m : ℕ) :
+def badTriple (W : ℝ → ℝ) (s R : ℝ) (x : ℕ → ℝ) (j : ℕ) :=
+  (range (j-1)).filter fun i => ¬(x (i+1)-x i ≤ s ∧
+    R ≤ |W (x (i+1)) - splitChord W (x (i+1)) (x i) (x (i+2))|)
+
+theorem nearKnots_bound (W : ℝ → ℝ) (s R : ℝ) (M : ℕ) (x : ℕ → ℝ) (j : ℕ)
+    (y : ℕ → ℝ) (m : ℕ) :
     (nearKnots M x j y m).card ≤
-      (localDisputed W (B/t^2) ((a^3/2)/t^4) M x j y m).card + (longBins x j (B/t^2)).card +
+      (localDisputed W s R M x j y m).card + (badTriple W s R x j).card := by
+  refine (Finset.card_le_card ?_).trans (Finset.card_union_le _ _)
+  intro i hi
+  obtain ⟨hi',hne⟩ := mem_filter.mp hi
+  obtain ⟨_,hi₂,hmiss⟩ := mem_filter.mp hi'
+  by_cases h : x (i+1)-x i ≤ s ∧ R ≤ |W (x (i+1)) - splitChord W (x (i+1)) (x i) (x (i+2))|
+  · exact mem_union_left _ (mem_localDisputed.mpr ⟨hi₂,hmiss,h.1,h.2,hne⟩)
+  exact mem_union_right _ (mem_filter.mpr ⟨mem_range.mpr (by omega),h⟩)
+
+theorem badTriple_bound (ht : 0 < t) (ha : 0 < a) (hx : ∀ i < j, x i < x (i+1))
+    (W : ℝ → ℝ) (B : ℝ) :
+    (badTriple W (B/t^2) ((a^3/2)/t^4) x j).card ≤ (longBins x j (B/t^2)).card +
         (markFlat W t a x j).card + 2*(markTiny t a x j).card := by
   let T := markTiny t a x j
-  let D := localDisputed W (B/t^2) ((a^3/2)/t^4) M x j y m
   let L := longBins x j (B/t^2)
   let F := markFlat W t a x j
-  have hs : nearKnots M x j y m ⊆ D ∪ L ∪ F ∪ (T ∪ T.image Nat.pred) := by
+  have hs : badTriple W (B/t^2) ((a^3/2)/t^4) x j ⊆ L ∪ F ∪ (T ∪ T.image Nat.pred) := by
     intro i hi
-    obtain ⟨hi',hne⟩ := mem_filter.mp hi
-    obtain ⟨hj,hi₂,hmiss⟩ := mem_filter.mp hi'
+    obtain ⟨hij,hbad⟩ := mem_filter.mp hi
+    have hi₂ := mem_range.mp hij
+    have hj : i ∈ range j := mem_range.mpr (by omega)
     by_cases hl : B/t^2 < x (i+1)-x i
-    · exact mem_union_left _ (mem_union_left _ (mem_union_right _ (mem_filter.mpr ⟨hj,hl⟩)))
+    · exact mem_union_left _ (mem_union_left _ (mem_filter.mpr ⟨hj,hl⟩))
     by_cases hf : |edgeTurn W (x i) (x (i+1)) (x (i+2))| ≤ a/t^2
-    · exact mem_union_left _ (mem_union_right _ (mem_filter.mpr ⟨mem_range.mpr (by omega),hf⟩))
+    · exact mem_union_left _ (mem_union_right _ (mem_filter.mpr ⟨hij,hf⟩))
     by_cases hs : markWidth t x i ≤ a^2
     · exact mem_union_right _ (mem_union_left _ (mem_filter.mpr ⟨hj,hs⟩))
     by_cases hs' : markWidth t x (i+1) ≤ a^2
     · exact mem_union_right _ (mem_union_right _ (mem_image.mpr
         ⟨i+1,mem_filter.mpr ⟨mem_range.mpr (by omega),hs'⟩,rfl⟩))
-    have hc := mark_chord ht ha (hx i (by omega)) (hx (i+1) (by omega))
-      (lt_of_not_ge hs) (lt_of_not_ge hs') (lt_of_not_ge hf)
-    exact mem_union_left _ (mem_union_left _ (mem_union_left _ (mem_localDisputed.mpr
-      ⟨hi₂,hmiss,le_of_not_gt hl,hc,hne⟩)))
+    exact (hbad ⟨le_of_not_gt hl,mark_chord ht ha (hx i (by omega)) (hx (i+1) (by omega))
+      (lt_of_not_ge hs) (lt_of_not_ge hs') (lt_of_not_ge hf)⟩).elim
   rw [two_mul]
   exact (Finset.card_le_card hs).trans ((Finset.card_union_le _ _).trans (Nat.add_le_add
-    ((Finset.card_union_le _ _).trans (Nat.add_le_add_right (Finset.card_union_le _ _) _))
+    (Finset.card_union_le _ _)
     ((Finset.card_union_le _ _).trans (Nat.add_le_add_left Finset.card_image_le _))))
 
-theorem nearKnots_mark (ht : 0 < t) (ha : 0 < a) (hK : 0 < K) (hε : 0 < ε)
+theorem badTriple_mark (ht : 0 < t) (ha : 0 < a) (hK : 0 < K) (hε : 0 < ε)
     (hx : ∀ i < j, x i < x (i+1)) (hb : markBudget t x j ≤ K*t)
-    (hf : (((markFlat W t a x j).card+(markTiny t a x j).card:ℕ):ℝ) < ε*t)
-    (M : ℕ) (y : ℕ → ℝ) (m : ℕ) :
-    ((nearKnots M x j y m).card:ℝ) ≤
-      (localDisputed W (exp (K/ε)/t^2) ((a^3/2)/t^4) M x j y m).card + 3*ε*t := by
-  have hc := nearKnots_bound ht ha hx W (exp (K/ε)) M y m
+    (hf : (((markFlat W t a x j).card+(markTiny t a x j).card:ℕ):ℝ) < ε*t) :
+    ((badTriple W (exp (K/ε)/t^2) ((a^3/2)/t^4) x j).card:ℝ) ≤ 3*ε*t := by
+  have hc := badTriple_bound ht ha hx W (exp (K/ε))
   have hc' := Nat.cast_le (α:=ℝ) |>.mpr hc
   push_cast at hc' hf
   linarith only [hc',hf,mark_long ht hK hε hx hb,
