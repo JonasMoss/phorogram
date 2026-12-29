@@ -1,5 +1,11 @@
 # AIC for irregular histograms and the cube root information criterion
 
+**What can a correction fix?** A CIC can only return a fit that
+survived the first search. The [general definitions](#definition-and-a-sufficient-condition-for-cic-attainment)
+separate correction accuracy, attainment and efficiency.
+[Two nested sieves](#is-this-a-sieve-problem) illustrate why even
+the order in which coordinates enter can determine the risk rate.
+
 **To select a count from one sample at any width**, score each fitted
 histogram against the same cross-validated spline. This [feasible
 correction](#10-one-feasible-score-for-every-width) matches hindsight
@@ -118,22 +124,188 @@ definition of each candidate.
 
 ### Definition and a sufficient condition for CIC attainment
 
-Fix the rule generating a nonempty finite list of fitted candidates
-**before** specifying the correction. The list and its partitions may
-depend measurably on the sample. Usually each index is a feasible count
-at a given width.
-Write $T_k=R_n(\hat g_k)$ and $\Delta_k=R(\hat g_k)-T_k$.
-A **CIC procedure** here selects a measurable minimiser of
+Here CIC retains its historical name, cube root information criterion.
+The general definition requires no particular rate. An index can be
+a number of variables, a sieve dimension or a tuning parameter. Use the same units for training and testing.
+For a fixed action $g$ let $R_n(g)$ be a random training contrast
+with $E R_n(g)=R(g)$, the population contrast. Let $R(f)$ be
+the optimal population value. A procedure first generates a
+nonempty finite list of measurable fits $\hat g_k$ from the data.
+The rule for generating the list, including any search at fixed $k$,
+is specified before the correction. It can use any fitting method.
+Write
 $$
- C_k=T_k+p_k
+ T_k=R_n(\hat g_k),\qquad L_k=R(\hat g_k)-R(f)\ge0,\qquad
+ \Delta_k=R(\hat g_k)-T_k .
 $$
-and returns that same $\hat g_k$. The correction $p_k$ targets the
-training gap, with a common additive term immaterial. Specify the
-target with the rule. Perfect CIC uses fixed candidate indices with
-integrable gaps and takes $p_k=E\Delta_k$ exactly.
-A feasible rule uses only the sample and known design. It may estimate
-the mean corrections or the realised differences $\Delta_j-\Delta_k$.
-A penalty used to refit cuts within a count changes the list.
+A **CIC procedure** chooses a measurable minimiser $\hat k_C$ of
+$C_k=T_k+p_k$ and returns the original $\hat g_{\hat k_C}$.
+Specify which gap the correction $p_k$ targets.
+
+* **Ideal** uses the realised gap $\Delta_k$, as in
+  [Arlot's terminology](#connections-with-model-selection).
+  It recovers the best loss on this list for this sample.
+* **Perfect** uses the expected optimism $O_k=E\Delta_k$ at each
+  fixed index. Then $E C_k=E L_k+R(f)$.
+* **Feasible** uses only the observations, known design and any
+  auxiliary randomness. It may estimate $O_k$ or the realised
+  differences $\Delta_j-\Delta_k$. Feasibility describes access
+  to information. A perfect correction can also be feasible.
+
+Use measurable tie rules throughout. For means and ratios use a
+deterministic finite index set $\mathcal K_n$, allowed to grow, with
+integrable losses, contrasts and penalties. If availability is random,
+specify a fallback for fixed-index expectations and say which indices
+enter the minimisation. The comparisons below using a best fixed index
+assume the entire list is available.
+
+### Which properties belong to the correction?
+
+Fix the centring of $p_k$ and $O_k$. On a specified deterministic
+window $W_n\subseteq\mathcal K_n$ with $O_k>0$, call
+$$
+ \max_{k\in W_n}|E p_k/O_k-1|\to0
+ \quad\text{mean calibration},\qquad
+ E\max_{k\in W_n}|p_k/O_k-1|\to0
+ \quad\text{correction consistency}.
+$$
+At a zero target use absolute error on a stated scale or remove
+that index from the ratio. Adding a common random offset to the
+penalties can change both properties while preserving every ranking.
+In particular, a good estimate of realised *differences* need not
+estimate the levels. These definitions concern penalties. Consistency
+of a fit usually means its loss tends to zero.
+
+### Which properties belong to the search?
+
+Specify a larger list or family $\mathcal G_n(X)$ of admissible
+outputs containing all $\hat g_k$. For example one could keep every
+subset least-squares fit before retaining only the training winner
+of each size. Require a measurable infimum. Define
+$$
+ B_n=E\inf_{g\in\mathcal G_n(X)}[R(g)-R(f)],\qquad
+ H_n=E\min_k L_k,\qquad F_n=\min_k E L_k,\qquad
+ R_C=E L_{\hat k_C}.
+$$
+For each index imagine a row of candidate fits. Training keeps
+one winner per row and discards the rest. The larger oracle can
+choose any retained or discarded output.
+Hindsight can choose among the fitted outputs after seeing the data.
+The fixed oracle must choose the index in advance. Thus $B_n\le H_n
+\le F_n$ and $H_n\le R_C$. Specify the larger family carefully.
+Allowing all parameter values, including the truth, can make
+$B_n=0$ even when every data-based fit has positive risk.
+
+**Paper.** With positive finite denominators,
+$$
+ \frac{R_C}{B_n}
+ =\underbrace{\frac{R_C}{H_n}}_{\text{selection cost}}
+  \underbrace{\frac{H_n}{B_n}}_{\text{cost of fitting first}} .
+$$
+Call $R_C/H_n\to1$ **attainment** and $H_n/B_n\to1$
+**path efficiency** relative to $\mathcal G_n(X)$.
+**Overall efficiency** relative to that family is equivalent to
+both together, since both factors are at least one. With zero
+denominators use the additive decomposition
+$R_C-B_n=(R_C-H_n)+(H_n-B_n)$ on a stated scale. All these are
+comparisons of expected losses. No AI agent has refereed this
+general argument and no human has read it.
+
+### When does correction accuracy suffice?
+
+**Paper.** Correction consistency implies mean calibration by
+Jensen's inequality. To connect either property with selection,
+write $\operatorname{osc}(u)=\max_k u_k-\min_k u_k$ over the
+whole list. For any correction,
+$$
+ 0\le R_C-H_n
+ \le E\operatorname{osc}(p-\Delta)
+ \le E\operatorname{osc}(p-O)+E\operatorname{osc}(\Delta-O).
+$$
+Indeed, for a hindsight minimiser $i$, compare $C_{\hat k_C}$
+with $C_i$. The upper bound on realised regret is
+$(p_i-\Delta_i)-(p_{\hat k_C}-\Delta_{\hat k_C})$. Take expectations
+and apply subadditivity. Thus the mean correction works if the
+second oscillation is $o(H_n)$ in expectation. For the estimated
+correction it then suffices to have consistency over the whole
+list and $\max_k O_k=O(H_n)$ with all $O_k>0$, since the first
+oscillation is bounded by twice the largest absolute error.
+A guarantee confined to a window needs additional control
+of regret when either minimiser escapes.
+
+There is also a route using only mean calibration and a bound on
+the bias **after** tuning. Put $X_C=E[\Delta_{\hat k_C}-p_{\hat k_C}]$,
+the expected shortfall of the reported score. For any fixed $j$,
+$$
+ R_C=X_C+E\min_k C_k-R(f)
+ \le X_C+E L_j+E p_j-O_j.
+$$
+Taking $j$ to minimise expected loss shows that $F_n/H_n\to1$,
+$X_C\le o(H_n)$ and $|E p_j-O_j|=o(H_n)$ suffice. Mean calibration
+at $j$ gives the last bound when $O_j=O(H_n)$. For perfect CIC
+this shortfall is the [excess optimism](#connections-with-model-selection)
+from tuning. No AI agent has refereed these comparisons and no
+human has read them.
+
+### Which implications can fail?
+
+**Paper.** The following table summarises the logical relations for positive
+optimisms and positive finite benchmarks, with correction accuracy
+evaluated over the entire list.
+
+| Property | What it forces without further assumptions |
+|---|---|
+| Mean calibration | None of the other properties |
+| Correction consistency | Mean calibration |
+| Attainment | No correction or efficiency guarantee |
+| Path efficiency | No correction or selection guarantee |
+| Overall efficiency | Attainment and path efficiency, which together also suffice |
+
+All $3\times2\times2$ combinations allowed by these statements
+occur even for two sizes and a search between two projections. This
+argument has had no independent AI review and no human has read it.
+
+**Proof.** Observe $Y=\theta+n^{-1/2}(s_1\sqrt U,s_2\sqrt V,s_3\sqrt W)$
+in a three-dimensional location experiment. The signs are mutually independent,
+fair and independent of the positive squared amplitudes. Their law
+and the amplitude law are known. Use the quadratic contrast
+$T(g)=\|g\|^2-2Y^\top g$, so the excess loss is $\|g-\theta\|^2$.
+At size one fit either coordinate 1 or coordinate 2. At size two
+add coordinate 3 to either choice. Each fit keeps the observed values
+on the chosen coordinates and sets the rest to zero. The full benchmark
+uses all four fits. Training keeps the larger of $|Y_1|,|Y_2|$ at
+both sizes, breaking ties in favour of the first.
+
+Evaluate at $\theta=0$. Put $A=\max(U,V)$ and $B=\min(U,V)$.
+The two training winners have losses $A/n$ and $(A+W)/n$, so the
+path and full hindsight risks are $EA/n$ and $EB/n$ respectively.
+The training scores are the negatives of those losses. Take $EW=1$.
+The perfect penalties are therefore $2EA/n$ and $(2EA+2)/n$.
+
+Three choices control the properties separately.
+
+* **Path efficiency.** Take $U=V=1$ for efficiency. For inefficiency
+  take $U,V$ independent, each equally likely to be $1/2$ or $3/2$.
+  The ratio of path to full risk is then $(5/4)/(3/4)=5/3$.
+* **Calibration and consistency.** Use $p_1=2EA/n$ and $p_2=p_1+d/n$.
+  Choose $d=2$ for perfect correction, $d=2+\operatorname{sign}(Y_1)/2$
+  for exact calibration without consistency, or $d=3$ for neither.
+  The second choice has constant absolute relative error
+  $1/(4EA+4)$ at size two. All formulas use only data and the
+  known noise law. The deviations change the penalty difference.
+* **Attainment.** Size two wins exactly when $W>d$. Take $W=1$
+  for attainment. For failure take $W=5$ with probability $1/9$
+  and $W=1/2$ otherwise, independently of $U,V$. Either way
+  $EW=1$. In the latter experiment every correction above has
+  selected risk $(EA+5/9)/n$ and fails to attain path hindsight.
+
+In particular perfect correction can fail on an efficient path, and
+a miscalibrated correction can achieve overall efficiency. The example
+concerns efficiency relative to the four specified fits. Allowing an
+empty fit at the null would make the full benchmark zero.
+
+### Comparing realised gaps on the root loss scale
+
 
 The score form alone imposes little restriction. Any ranking can be
 written this way. Here is a check on a proposed correction that does
@@ -2373,10 +2545,8 @@ The latter keeps empirical heights but can move every cut using $f$.
 
 Thus when perfect CIC fails to attain the count oracle, even the best
 selection on this list fails to be consistent along some subsequence.
-For any selector on the list, its risk relative to the partition oracle factors as
-$$
- \frac{R_C}{B_n}=\frac{R_C}{H_n}\frac{H_n}{B_n}.
-$$
+In the [general factorisation](#which-properties-belong-to-the-search)
+the selection cost can approach one while the cost of fitting first diverges.
 For example take $f(x)=1/2+x$ and $w=n^{-3/2}$. By the
 [power law in section 8](#8-the-threshold-for-perfect-cic),
 $R_{\rm perf}\sim S_n\sim H_n\sim (24^{2/3}/12)n^{-1/3}$.
@@ -2825,6 +2995,115 @@ C\sum_{k\ge1}m_k e^{-c m_k}=o(1)$.
 Minkowski now proves perfect attainment. Adding just the pair
 fit to the list lets the pilot score return $q$ itself, removing
 the logarithmic gap without changing its correction formula.
+
+### Is this a sieve problem?
+
+A sieve approximates the parameter space by simpler spaces on which
+one can optimise the empirical criterion. See [Chen's survey](https://doi.org/10.1016/S1573-4412(07)06076-X).
+For nested sieves, increasing the index allows more fits. It need
+not preserve a particular fit as a training winner. A penalty
+constant within each sieve can only choose among those winners.
+
+In fact, suppose row $k$ contains fits $g_{ku}$ indexed by
+structure $u$, and training retains the smallest $T_{ku}$.
+Then even with data-dependent $p_k$,
+$$
+ \min_k\{\min_u T_{ku}+p_k\}=\min_{k,u}\{T_{ku}+p_k\}.
+$$
+Computing the two minima in sequence costs nothing. The restriction
+is that the correction cannot change the ranking **within** a row.
+To preserve a promising runner-up one can keep more candidates,
+split a row into finer indices, or change the fitting objective.
+
+There are two possible losses here. In the [pair example](#best-subsets-can-miss-a-detectable-pair)
+the sieves $\{g:\|g\|_0\le k\}$ are nested. The pair fit is
+already the least-squares fit on one two-coordinate support.
+With high probability it disappears when we keep just the training
+winner over supports of size two. In a single chain of linear subspaces, retaining one
+projection per dimension discards no competing subspace at that
+dimension. The chain itself can still be badly ordered.
+
+**Paper.** Even two dense nested linear sieves with the *same union*
+can have very different hindsight risks. This argument is unrefereed.
+No human has read it. Observe independent
+$Y_i=\theta_i+Z_i/\sqrt n$, $i\ge1$, with $Z_i$ standard normal
+and $\theta\in\ell^2$. Fix two coordinate orders in advance.
+
+* A uses the natural order.
+* B alternates the powers of two starting at 1 with the remaining
+  positive integers, each group in increasing order.
+
+At sample size $n$ restrict each order to $\{1,\dots,n\}$ before
+taking prefixes of length $1\le k\le n$. Each fit keeps the
+observations in the prefix and sets the rest to zero. Both paths
+use the same $n$ observations, have the same terminal space, and
+contain every fixed prefix of their infinite order eventually.
+The union of either infinite chain is the set of finitely supported
+sequences.
+
+Use squared error and $T(g)=\|g\|^2-2Y^\top g$. For either order
+the perfect correction is the feasible $2k/n$ by direct expectation.
+For any fixed signal with $\theta_{2^j}=\pm 2^{-j/2}$ for $j\ge0$
+and all other coordinates zero, the expected hindsight losses satisfy
+$$
+ H_A\asymp n^{-1/2},\qquad H_B\asymp (\log n)/n .
+$$
+Perfect CIC attains hindsight separately on A, on B and on their
+combined list. Thus even hindsight on A loses a factor of order
+$\sqrt n/\log n$ to a feasible procedure searching both orders.
+The latter uses neither the signs nor an indication of which order
+is better.
+
+**Proof.** For a prefix $I$ of length $k$, put
+$b_I=\sum_{i\notin I}\theta_i^2$ and $r_I=b_I+k/n$. This is its
+mean loss. In A the omitted energy is of order $1/k$. In B it is
+$2^{1-\min(\lceil k/2\rceil,1+\lfloor\log_2 n\rfloor)}$ for
+large $n$. The restriction only matters after the last available
+power of two has entered. For $k<\log_2 n$ this bias is at least
+of order $n^{-1/2}$, and at $k=2(1+\lfloor\log_2 n\rfloor)$
+it is $O(1/n)$. Minimising $r_I$ gives the displayed
+orders for the best fixed fits.
+
+To compare with hindsight let $J=\{1,\ldots,n\}$.
+Write $S_I=\sum_{i\in I}(Z_i^2-1)$ and
+$U_I=\sum_{i\in J\setminus I}\theta_i Z_i$. The realised loss is
+$r_I+S_I/n$. Adding the common term
+$\|\theta\|^2+2\sum_{i\in J}\theta_iZ_i/\sqrt n$ to the
+corrected score gives $r_I-S_I/n+2U_I/\sqrt n$.
+
+For $0<\delta<1$ both quantities differ from $r_I$ by at most
+$\delta r_I+W/n$ simultaneously with $E W\le C/\delta$.
+Indeed $\log E e^{t(Z_i^2-1)}\le 2t^2$ for $|t|\le1/4$.
+Take $t=\delta/4$ and apply the exponential supermartingale
+maximal inequality to the partial sums $\pm S_I-\delta k$.
+In reverse order, starting with the empty tail, apply it to $\pm2\sqrt n U_I-\delta n b_I$.
+The Gaussian log moment generating function for each added term
+before subtracting the drift is $2t^2n\theta_i^2$ and $b_I$
+includes all the omitted energy. Each maximum has upper tail at
+most $e^{-tx}$ at $x>0$. Sum their positive parts over both signs
+and both orders to obtain $W$.
+
+On any of the three lists, with $r_*=\min_I r_I$, hindsight is
+at least $(1-\delta)r_*-W/n$ samplewise. Score minimisation gives
+$(1-\delta)r_{\hat I}\le(1+\delta)r_*+2W/n$.
+Apply the simultaneous loss bound at $\hat I$ and take expectations
+with $\delta=(nr_*)^{-1/2}$. Since $nr_*\to\infty$, both expected
+losses are asymptotic to $r_*$.
+
+For A alone the larger benchmark here is hindsight over both
+orders. It is exactly the same benchmark against which the combined
+selector attains. Thus the loss comes from restricting the path
+to A. There is no within-dimension search cost on A itself.
+As a check, if the benchmark contains only the unique fitted
+projection in each space of a single chain, $B_n=H_n$ identically.
+
+The example illustrates why the choice of models matters alongside
+the penalty, a theme in [Birgé and Massart](https://ems.press/journals/jems/articles/125).
+The within-order comparison belongs to the setting of
+[Kneip's ordered linear smoothers](https://doi.org/10.1214/aos/1176325498).
+The rate gap concerns this structured signal family. It makes no
+minimax claim over all of $\ell^2$.
+
 
 ## Where to resume
 

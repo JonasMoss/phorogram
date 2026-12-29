@@ -248,6 +248,12 @@ So $T_n(\hat g_k)+O_k$ estimates the loss without bias, up to a constant. That i
 * **Perfect AIC** uses the exact $O_k$. For fitted cuts the notes call it CIC, for *cube root information criterion*.
 * **Hindsight** sees $f$ and takes the $k$ with the least $L_k$.
 
+The [general CIC definition](../notes/count-optimism.md#definition-and-a-sufficient-condition-for-cic-attainment)
+also covers variable selection. See the [implication table](../notes/count-optimism.md#which-implications-can-fail)
+and [nested sieve example](../notes/count-optimism.md#is-this-a-sieve-problem)
+for the distinction between choosing the count and choosing which fits to retain
+(**Paper**, unrefereed).
+
 **How large is the optimism?** Fix $k\ge2$ and $w<\frac1k$ as $n\to\infty$. Let $f$ be positive and $C^1$, and let the best histogram with $k$ bins be unique,
 with positive definite curvature, bins wider than $w$ and different neighbouring heights. Let $L_k^*$ be its loss. Then
 $$n^{2/3}(\mathbb E L_k-L_k^*)\to m,\qquad n^{2/3}\,O_k\to4m,$$
