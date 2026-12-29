@@ -376,6 +376,8 @@ open OracleCount.Cart
 #print axioms WallStep.partial_tail
 #print axioms WallStep.partial_normalize
 #print axioms WallStep.partial_price
+#print axioms WallStep.stopped_hinge
+#print axioms WallStep.stopped_moment
 #print axioms WallStep.pointwise_limit
 #print axioms WallStep.pointwise_normalized
 #print axioms Wedge.partial_credit

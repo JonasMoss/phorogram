@@ -970,4 +970,29 @@ theorem partial_price {X : Type*} [MeasurableSpace X]
   rw [integral_indicator_const _ (ha j), smul_eq_mul]
   exact mul_le_mul_of_nonneg_right (hp j) (hd j)
 
+/-- The stopped/killed reflection identity (31) of cart-walls.md.
+x is the unrestricted Brownian endpoint from a, y the evaluation
+point of the hinge and b the outer ceiling. -/
+theorem stopped_hinge {b y : ℝ} (x : ℝ) (hy : y ≤ b) :
+    max 0 (x-y) - max 0 (x-2*b+y) =
+      if x ≤ b then max 0 (x-y) else 2*(b-y)-max 0 (2*b-x-y) := by
+  split
+  · rw [max_eq_left (show x-2*b+y ≤ 0 by linarith)]
+    ring
+  · rw [max_eq_right (show 0 ≤ x-y by linarith)]
+    rcases le_total x (2*b-y) with h|h
+    · rw [max_eq_left (show x-2*b+y ≤ 0 by linarith),
+        max_eq_right (show 0 ≤ 2*b-x-y by linarith)]
+      ring
+    · rw [max_eq_right (show 0 ≤ x-2*b+y by linarith),
+        max_eq_left (show 2*b-x-y ≤ 0 by linarith)]
+      ring
+
+/-- Upper bound for the reflected contribution to the first
+tail moment after (31). The last input is the normal Mills bound. -/
+theorem stopped_moment {c y q r : ℝ} (hc : c ≤ y)
+    (hq : 0 ≤ q) (hr : y*q ≤ r) :
+    2*c*q-r ≤ r := by
+  linarith [mul_le_mul_of_nonneg_right hc hq]
+
 end OracleCount.Cart.WallStep

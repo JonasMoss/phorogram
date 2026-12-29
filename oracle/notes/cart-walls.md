@@ -1156,3 +1156,35 @@ The shorter child uses (29) with its received remote slope as $K$. For a length 
 Use (30) with $10^{-8}$ added to the computed upper slope before the zero cutoff and to the standard deviation. Here $p_-$ is dyadic, and $1/r-1$ is between 0.03 and 0.34 on the boxes used. Divide the first tail estimate by $\max(x,1/2)$ when forming the $0.4/x$ term, which has no effect inside the minimum. With $0\le H\le t\le2$, $x<12$ and $\max(H,0.345+H/2)\ge0.345$, the same absolute elementary rounding allowance of $10^{-9}$ suffices. The exponential has absolute error at most $10^{-10}$ by the earlier estimates. Subtract $10^{-8}$ from the probability lower bound, round down to millionths and clip below at zero. The price differences telescope, so multiplying by these integer weights and summing fits a signed 64-bit integer.
 
 In [pressure mode](../sim/cart/gate/README.md#two-conditional-height-tests) retain the old table and compute a ninth column with (29) **only** at the final parent. In the affected box the extra short-arm term from (19) was zero. In the other box the price does not change. Keep all the other columns fixed in the rational check. This isolates the change at a single generation.
+
+
+## A slope mixture for curved constraints
+
+**Paper.** The mixture in (29) has an extension that remembers more than one line. For instance, suppose the history implies a line of slope $a$ up to $r$, then one of slope $b\ge a$ up to the first search point, with $r\ge3/4$. Keep the formula (29), replacing $H$ by $a$ and $T$ by the value after time $1/r-1$ of Brownian motion started at $a$ and **stopped on hitting $b$**. In particular $T\le b$. This choice combines the advantage of the smaller slope near the endpoint with the unconditional limit on how weak the line can become. This argument has not had independent AI review. No human has read this.
+
+### The dual transition
+
+In the exterior unit interval conditional on $Y(1)=y$, write $s=1/u-1$. Then $Y(u)/u=y+W(s)$ for standard Brownian motion $W$, by the covariance. The two slopes give constant ceilings in these coordinates. Starting at the search edge, run below $b$ for time $d=1/r-1$ and assign terminal weight $w_a$ for the remaining line at the contact. This last weight follows from reflection on the original interval $[0,r]$, as for (29). Conditioning on that interval's far value does not change the law of the rest of the path. In the entrance limit the initial inward slack has vanished on $[r,1]$.
+
+Write $K_d^b$ for the transition density killed at $b$, extended by zero for a starting value at or above $b$, and $Q_d^b$ for the transition probability stopped there. For $a\le b$,
+$$
+        \int_{z<b} K_d^b(y,z)w_a(z)\,dz
+               = \int_{t\le b} w_t(y)\,Q_d^b(a,dt).             \tag{31}
+$$
+For $y\ge b$ both sides vanish. For $y<b$ use $K_d^b(y,z)=\phi_d(y-z)-\phi_d(y+z-2b)$ with $\phi_d$ the centered normal density of variance $d$. The left side is the expectation of
+$$
+          (X-y)_+-(X-2b+y)_+,\qquad X\sim N(a,d).
+$$
+Indeed extend $w_a$ by zero for $z\ge b$ and use normal symmetry in the two terms. For $X\le b$ the difference is $w_X(y)$. For $X>b$ it equals $2(b-y)-w_{2b-X}(y)$. Thus the positive contribution uses the free density below $b$ and the atom of mass $2\Pr(X>b)$ at $b$. Subtracting the reflected density gives exactly the right side by reflection of Brownian motion from $a$. This includes $a=b$. Dropping the outer ceiling gives the Gaussian case.
+
+For several consecutive intervals in $u$ ending at $0<r_1<\cdots<r_n=1$, take nondecreasing upper slopes $a_1,\ldots,a_n$. Start the slope at $a_1$. Run successive stopped transitions, with durations $1/r_{i-1}-1/r_i$ and ceilings $a_i$, $i=2,\ldots,n$. Restart at the preceding value after each interval, even after a hit. The expectation of $w_T(y)$ at the resulting slope $T$ gives the exact weight at the search edge. Indeed (31) applies at each stage by conditioning on the current slope, which never exceeds the next ceiling. For the transmitted old constraint use the largest slope needed through $u=3/4$ in place of $H$ in $h(T)$. A curved test can use the running maximum of upper bounds for $Y(u)/u$ on the intervals. This is a relaxation to which the proof of (29) applies. There is no need to assume the true ratio increases.
+
+### A bound without an additional integration
+
+For the two-line case take $a\ge0$ and $a\le t<b$. Put $x=(t-a)/\sqrt d$, $c=(b-a)/\sqrt d$ and $y=2c-x$. In the stopped law the tail probability is $\bar\Phi(x)+\bar\Phi(y)$. The mean of $(T-a)/\sqrt d$ on that tail **before** normalization is
+$$
+          \phi(x)-\phi(y)+2c\bar\Phi(y)\le\phi(x)+\phi(y).
+$$
+Both identities follow from the reflected density and the atom above, and the bound uses $c\le y$ and $y\bar\Phi(y)\le\phi(y)$. The stopped mean is $a$. Therefore the tilted upper tail in (29) is bounded by the **sum** of the two expressions on the right of (30), one at $x$ and one at $y$, with $H=a$ and $\sigma=\sqrt d$. For $t\ge b$ the upper tail is zero. This gives a single price at least as high as rounding $b$ up directly. More than one entrance slope is useful only if some price difference is present in the intervening range.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) proves the reflected hinge identity and the first moment estimate from the Mills bound in `WallStep.stopped_hinge` and `WallStep.stopped_moment`. The transition laws and the mixture argument are on paper.
