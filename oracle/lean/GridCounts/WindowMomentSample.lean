@@ -67,4 +67,71 @@ theorem SampleRate.window_moment {P : Measure ℝ} [IsProbabilityMeasure P]
   · rw [add_sub_cancel_left,mul_div_cancel₀ _ ht.ne']
   · rw [sub_sub_cancel,mul_div_cancel₀ _ ht.ne']
 
+theorem NaturalSite.enlarge {F : ℝ → ℝ} {l u t : ℝ}
+    (h : NaturalSite n F T G β₀ a A B l u σ t) (hl : L ≤ l) (hu : u ≤ U) :
+    NaturalSite n F T G β₀ a A B L U σ t := by
+  refine ⟨h.1, Icc_subset_Icc hl hu h.2.1,?_⟩
+  intro q β x j hq hβ hx hx₀ hxj fit
+  refine h.2.2 hq hβ hx (hx₀.trans hl) (hu.trans hxj) ?_
+  exact fit.imp_right fun ⟨h₁,h₂,h₃⟩ => ⟨h₁.trans hl,hu.trans h₂,h₃⟩
+
+/-- Unit cells clipped to the window. Both endpoints count. -/
+def windowCell (T L U : ℝ) (i : Fin r) :=
+  Icc (L+i.val/T) (min U (L+((i.val:ℝ)+1)/T))
+
+theorem windowCell_cover (ht : 0 < T) (hr : 0 < r) (h : T*(U-L) ≤ r) :
+    Icc L U ⊆ ⋃ i : Fin r, windowCell T L U i := by
+  rintro x ⟨hx,hx'⟩
+  let y := T*(x-L)
+  have hy : 0 ≤ y := mul_nonneg ht.le (sub_nonneg.mpr hx)
+  have hy' : y ≤ r := (mul_le_mul_of_nonneg_left (sub_le_sub hx' (le_refl L)) ht.le).trans h
+  let i : Fin r := ⟨min ⌊y⌋₊ (r-1),by omega⟩
+  have hi : (i.val:ℝ) ≤ y :=
+    (Nat.cast_le.mpr (min_le_left _ _)).trans (Nat.floor_le hy)
+  have hi' : y ≤ (i.val:ℝ)+1 := by
+    rcases le_total ⌊y⌋₊ (r-1) with hf|hf
+    · simpa [i,min_eq_left hf] using (Nat.lt_floor_add_one y).le
+    · refine hy'.trans_eq ?_
+      dsimp [i]
+      rw [min_eq_right hf]
+      exact_mod_cast (by omega : r = r-1+1)
+  refine mem_iUnion.mpr ⟨i,?_,le_min hx' ?_⟩
+  · exact le_sub_iff_add_le'.mp ((div_le_iff₀' ht).mpr hi)
+  · exact sub_le_iff_le_add'.mp ((le_div_iff₀' ht).mpr hi')
+
+/-- Every uncharged closed cell is strictly between two sites
+common to all eligible fits on the full window. -/
+theorem cellMiss_bracket {i : Fin r} {z : Fin n → ℝ}
+    (ht : 0 < T) (hlen : (r:ℝ)-1 < T*(U-L))
+    (h : z ∉ cellMiss n T G β₀ a A B L U σ i) :
+    ∃ c d, NaturalSite n (observedMass n (draw n z)) T G β₀ a A B L U σ c ∧
+      NaturalSite n (observedMass n (draw n z)) T G β₀ a A B L U σ d ∧
+      c < d ∧ windowCell T L U i ⊆ Icc c d := by
+  have hi : 1 < windowDepth i := by
+    by_contra! hs
+    exact h (Or.inl (by simp [flankMiss,hs]))
+  simp only [cellMiss,flankMiss,ite_eq_right hi.not_ge,mem_union,mem_ofPred,not_or,not_not] at h
+  obtain ⟨⟨c,hc⟩,⟨d,hd⟩⟩ := h
+  let k : ℝ := ((windowDepth i - 1:ℕ):ℝ)
+  have kl : k < i.val := by
+    dsimp [k]
+    exact_mod_cast (by unfold windowDepth at *; omega : windowDepth i - 1 < i.val)
+  have kr : (i.val:ℝ)+1+k ≤ (r:ℝ)-1 := by
+    rw [le_sub_iff_add_le]
+    dsimp [k]
+    exact_mod_cast (by unfold windowDepth at *; omega : i.val+1+(windowDepth i - 1)+1 ≤ r)
+  have hl := div_lt_div_of_pos_right kl ht
+  have hu : L+((i.val:ℝ)+1)/T < U-k/T := by
+    have hf := (div_lt_iff₀' ht).mpr (kr.trans_lt hlen)
+    rw [add_div] at hf
+    linarith
+  have hgap : L+k/T ≤ U := by
+    linarith [div_nonneg (by positivity : 0 ≤ (i.val:ℝ)+1) ht.le]
+  have hleft := hc.2.1.2.trans_lt (add_lt_add_right hl L)
+  have hright := hu.trans_le hd.2.1.1
+  have hcd : c < d := by
+    linarith [div_lt_div_of_pos_right (lt_add_one (i.val:ℝ)) ht]
+  exact ⟨c,d,hc.enlarge le_rfl hgap,hd.enlarge (by change L ≤ U-k/T; linarith) le_rfl,
+    hcd,Icc_subset_Icc hleft.le ((min_le_right _ _).trans hright.le)⟩
+
 end OracleCount.GridCone
