@@ -3671,8 +3671,21 @@ the width floor, count cap $2\lceil 4WH\rceil$ and expected count
 at least $H/(\log n)^8$. Since $f\le2$ this gives physical width
 at least $H/(2(\log n)^8)$, sufficient for
 <code>Broad.long_height</code> by the group size bound.
-The convergence of <code>longCost</code> to zero remains to be proved in Lean.
 Build with <code>lake build HistogramAIC.LikelihoodBroadComparison</code>.
+No human has read this proof.
+
+**Lean.** [<code>Broad.Growth.long_rate</code>](../lean/HistogramAIC/LikelihoodBroadLimit.lean)
+gives $\mathrm{longCost}=O((\log n)^{-40})$ for every fixed $W\ge1$.
+Writing $L=\log n$, the local bound $R_*$ is $O(n^{-2/3}L^{-49})$
+and the relative height bound is $O(n^{-1/3}L^9)$. In the endpoint
+term the factor $n$ cancels both powers of $n$, leaving $L^{-40}$.
+The estimates include rounding in the group size, block count and
+count cap. [<code>Broad.long_uniform</code>](../lean/HistogramAIC/LikelihoodBroadLimit.lean)
+therefore gives error at most any fixed $\varepsilon>0$ for all
+sufficiently large $n$, simultaneously on the long bins and times
+above, with the same $2/n^4$ failure bound. This handles the long-bin
+part of the broad derivative comparison.
+Build with <code>lake build HistogramAIC.LikelihoodBroadLimit</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.total_lip</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)

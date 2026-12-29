@@ -57,6 +57,7 @@ public import HistogramAIC.LikelihoodBroadApprox
 public import HistogramAIC.LikelihoodBroadDerivative
 public import HistogramAIC.LikelihoodBroadMoment
 public import HistogramAIC.LikelihoodBroadComparison
+public import HistogramAIC.LikelihoodBroadLimit
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable
