@@ -138,6 +138,14 @@ open OracleCount.GridCone
 #print slideAlt
 #check stable_slide_return_rate
 #check stable_long_slide
+#print slidePredict
+#check slidePredict_eq
+#check returnPair.slope_le
+#print isolatedAlt
+#print gentleAlt
+#check gentleAlt.predict
+#check stable_gentle_alt
+#check stable_long_isolated
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -818,3 +826,19 @@ open OracleCount.GridCone
 #print axioms slide_span
 #print axioms longExceptions_union
 #print axioms stable_long_slide
+
+-- Predicting the crossing slope from outside the interval
+#print axioms measurable_slidePredict
+#print axioms slidePredict_eq
+#print axioms returnPair.slope_le
+#print axioms stable_slide_return_family
+#print axioms isolatedAlt.missed
+#print axioms isolatedAlt.cover
+#print axioms isolatedAlt.bracket
+#print axioms mem_slideLabels
+#print axioms slideDir_small
+#print axioms slideIndex_interval
+#print axioms gentleAlt.predict
+#print axioms stable_gentle_alt
+#print axioms longExceptions_mono
+#print axioms stable_long_isolated

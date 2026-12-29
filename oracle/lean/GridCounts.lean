@@ -61,6 +61,7 @@ public import GridCounts.StableReturnWindow
 public import GridCounts.StableRim
 public import GridCounts.StableLongReturn
 public import GridCounts.StableLongSlide
+public import GridCounts.StableLongIsolated
 
 /-! # The number of bins on a uniform grid with G cells
 
