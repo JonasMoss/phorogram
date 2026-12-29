@@ -1960,9 +1960,9 @@ $$
  E(R_\pi-R_\nu)\ge ED+EA,\qquad EA\ge\gamma EH.
  \tag{PR}
 $$
-If $d\ge1$ and $\alpha\le\mu$, we also have
+If $d\ge1$, at every price we also have
 $$
- E(R_\pi-R_\nu)\ge ED+\beta EP,\qquad
+ E(R_\pi-R_\nu)\ge ED+\min(\beta,d^3) EP,\qquad
  E(N_\pi-N_\nu)\ge (1+\mu^2+\min(\beta,d^3))ED.
  \tag{PP}
 $$
@@ -2201,6 +2201,12 @@ at least $(k-1)\mu^2+(k-2)d^3$, so adding the credit $\beta$
 pays at least $(k-1)(\mu^2+\min(\beta,d^3))$. Add
 $E(B_\nu-B_\pi)$ to the loss bound.
 
+If $\alpha>\mu$, keep the actual price in the selection and
+in (ST). Apply the same ceiling proof with the weaker merge
+threshold $\mu\sqrt{\theta_i}$, taking $\alpha=\mu$ in the
+ceiling parameters only. For either threshold $\beta>3\mu^2>d^3$
+since $b\ge2\mu$ and $\rho_b>b$. Thus (PP) is unchanged.
+
 For $L=2d$ the candidate split has right minus left empirical
 height $\sqrt{2/d}(Z+\mu)$ for standard normal $Z$. It wins
 with a downward jump exactly on $Z<-b$, when $D=P=H=1$.
@@ -2277,6 +2283,56 @@ has probability zero, since one of those gap increments has a
 nonzero coefficient. Countably many localisations suffice.
 The argument also excludes any fixed deterministic offset
 depending on the positions in that equality.
+
+### Strictness of the pooling cost on long intervals
+
+**Corollary (Paper).** At each fixed $d\ge1$, $\lambda\ge0$,
+put $c=\mu^2+\min(\beta,d^3)$ with the notation of (PP). Then
+$$
+ \liminf_{L\to\infty} ED/L>0,\qquad
+ \liminf_{L\to\infty}
+ \frac{E(N_\pi-N_\nu)-(1+c)ED}{L}>0 .
+$$
+Both lower limits are bounded away from zero on compact
+parameter sets. This proof has had no independent AI review.
+No human has read this.
+
+**Proof.** For a pool of $k\ge4$ bins, the width increase alone
+has an additional margin in the calculation after (PP). Indeed
+$$
+ d^3(k^3-k)/12-(k-1)\mu^2-(k-2)d^3
+ =(k-2)d^3((k+3)(k-1)/12-1)\ge (k-1)d^3/2 .
+$$
+It suffices to force three consecutive downward jumps on a
+positive fraction of disjoint deterministic blocks. Each such
+jump is internal to a pool by positivity of the residual
+primitive at that cut. Hence every run uses three distinct
+deleted cuts in a pool of at least four bins. Multiple runs in
+one pool still use distinct cuts.
+
+Use blocks of length $20d$. In floor units the cumulative data,
+up to an affine term, are $W(x)+d^{3/2}x^2/2$ on $[0,20]$
+with $W$ standard Brownian motion. Fix a compact parameter
+set, choose $U>1+\sqrt{6\max\lambda}$ and require these data
+to be within $1/8$ uniformly of $-Ux^2/2$. This event has
+probability bounded below uniformly by Brownian full support
+and compactness of the family of target noise paths. Indeed
+cover that family by finitely many balls of radius $1/16$
+centred on it and take the smallest probability of those balls.
+
+Each of the five consecutive intervals of length four must
+have a fitted cut in its interior. Otherwise insert the three
+inner unit marks of that interval into its single covering bin.
+The two middle unit bins have empirical heights differing by
+at least $U-1/2$. Refitting just these two heights gains at
+least $(U-1/2)^2/2>3\lambda$ against the old common height.
+All new widths are legal. This contradicts optimality.
+
+Between the first and last of these cuts are at least four
+consecutive whole bins. Their heights strictly decrease, since
+the ideal adjacent averages fall by at least $U$ and each
+height error is at most $1/4$. This forces the claimed run.
+Summing over the disjoint blocks proves both inequalities.
 
 ### How the number of pools changes with the slope
 

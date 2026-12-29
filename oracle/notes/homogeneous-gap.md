@@ -3607,6 +3607,21 @@ The last two steps minimise in $\mu$ and use $r_*^3=9/16$.
 Since $R=E(l^2/12)+n$, this proves (15). It also gives
 $n<\mu-0.00058$ under the weaker hypothesis $R\le0.8255$.
 
+**Consequence for the pooled fit (Computer-assisted).** If
+$R(d,\lambda)\le r_*$, take the original winner $\pi$ and its
+[nondecreasing coarsening](knot-stein.md#the-cost-of-pooling-downward-jumps)
+$\nu$. Use $D$ for the number of cuts removed and $c$ from
+[the strict pooling bound](knot-stein.md#strictness-of-the-pooling-cost-on-long-intervals).
+Then
+$$
+ \limsup_{L\to\infty} L^{-1}E[N_\nu-m_\nu+cD]<-0.00060.
+$$
+Indeed the exterior exclusions give $d>1$, so subtract the
+pooling cost from (15) using convergence of the original
+counts and noise. Thus a possible noise saving must survive
+paying for every downward jump. This consequence has had no
+independent AI review. No human has read this.
+
 ### Where to resume
 
 The [entry](../entries/width-and-price.md) summarises the comparison.
