@@ -307,4 +307,29 @@ theorem Ordered.boundary_count (h : Ordered X l) (hm : 0 < m)
   have hx := (h.rank u (X b)).mp hu
   exact hx.not_gt (strict b u (show b.val < b.val+1 by omega) (hx.trans hr))
 
+
+/-- In physical units dM is intensity minus the counting measure. -/
+theorem residual_eq (a : ℕ) (l : ℝ) {x : ℝ} (hx : 0 ≤ x) :
+    n * residual l n a x = (Rate.mass n l x - a) / density x := by
+  have hn : (n:ℝ) ≠ 0 := by exact_mod_cast NeZero.ne n
+  rw [residual,max_eq_right (show 1/2 ≤ density x by unfold density; linarith),
+    ← mul_div_assoc,mul_sub,mul_div_cancel₀ _ hn,Rate.mass]
+
+theorem Ordered.bridge_eq (h : Ordered X l) (hl : 0 ≤ l) (hlr : l ≤ r) (hm : 0 < m)
+    (strict : ∀ a b, a < b → X b ≤ r → X a < X b)
+    (a : Fin (splits (binCount X l r) m c)) :
+    let p := plan n (binCount X l r) m c
+    let x := atNode l r X (p.boundary a)
+    n * bridge p l r X a =
+      (Rate.mass n l x - binCount X l x) / density x -
+      (x-l)/(r-l)*((Rate.mass n l r - binCount X l r) / density r) := by
+  let p := plan n (binCount X l r) m c
+  let x := atNode l r X (p.boundary a)
+  have hx : 0 ≤ x := hl.trans (node_mem hlr X _).1
+  have he : binCount X l x = p.rank a := h.boundary_count hm strict a
+  change (n:ℝ) * (residual l n (p.rank a) x - (x-l)/(r-l)*residual l n p.count r) = _
+  rw [mul_sub,mul_left_comm (n:ℝ) ((x-l)/(r-l)),residual_eq _ _ hx,
+    residual_eq _ _ (hl.trans hlr),← he]
+  rfl
+
 end OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.Segment.Variation.Width.Broad

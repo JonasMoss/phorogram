@@ -3438,6 +3438,10 @@ or $N+1<m$. For distinct in-block observations,
 [<code>Broad.Ordered.boundary_count</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
 identifies the rank used by the bridge with the actual count
 through each internal boundary.
+[<code>Broad.Ordered.bridge_eq</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
+checks the sign and scale at that boundary. Multiplying the bridge
+by $n$ gives $V$ above with $M(u)$ equal to **expected mass minus
+observed count**, as required by (33).
 
 [<code>Broad.selected_stable</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
 proves width stability on every finite batch with $n>0$ decoded

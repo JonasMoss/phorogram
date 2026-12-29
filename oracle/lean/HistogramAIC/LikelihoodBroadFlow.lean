@@ -47,7 +47,7 @@ def enable (X : Sample n) :=
   ∏ i, smoothTransition ((mass p l r X i-2*d)/d)
 
 def residual (n a : ℕ) (x : ℝ) :=
-  ((a:ℝ)/n - (cdf x - cdf l)) / max (1/2) (density x)
+  ((cdf x - cdf l) - (a:ℝ)/n) / max (1/2) (density x)
 
 def bridge (X : Sample n) (j : Fin k) :=
   let x := atNode l r X (p.boundary j)
@@ -106,7 +106,7 @@ private theorem bridge_lip (j : Fin k) :
   refine LocallyLipschitz.sub ?_ (Lip.mul (divConst (hx.sub (const _)) _) (const _))
   unfold residual
   simp only [div_eq_mul_inv]
-  exact Lip.mul ((const _).sub (hf.sub (const _)))
+  exact Lip.mul ((hf.sub (const _)).sub (const _))
     (Lip.inv ((const _).max hv) fun _ => by positivity)
 
 theorem field_lip [NeZero n] (hd : 0 < d) : LocallyLipschitz (field p l r d) := by
