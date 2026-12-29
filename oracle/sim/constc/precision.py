@@ -8,6 +8,8 @@ from time import monotonic
 
 import numpy as np
 
+import ranges
+
 HERE = Path(__file__).resolve().parent
 HEADER = 'seed,T,R,r,cost,anchor,beta,central,pinned,free'
 # Paths, first seed, full horizon, finest and coarsest resolution, free, nested.
@@ -105,19 +107,93 @@ def load(path, design=RUNS):
     return blocks
 
 
-def dataset(name, design, doc):
+def datasets(doc, *plans):
     parser = argparse.ArgumentParser(description=doc)
     parser.add_argument('executable', nargs='?', type=Path)
     parser.add_argument('folder', nargs='?', type=Path)
     args = parser.parse_args()
     if (args.executable is None) != (args.folder is None):
         parser.error('supply both executable and output folder, or neither')
-    path = HERE / name
-    if args.executable is not None:
-        path = args.folder / name
-        path.write_bytes(reproduce(args.executable.resolve(), args.folder, design))
-    return load(path, design)
+    for name, design in plans:
+        path = HERE / name
+        if args.executable is not None:
+            path = args.folder / name
+            cache = args.folder / name.split('.')[0]
+            path.write_bytes(reproduce(args.executable.resolve(), cache, design))
+        yield load(path, design)
+
+
+def contributions(blocks):
+    """Columns for full and half horizons, their paired difference and no control."""
+    base, *levels = blocks
+    control = base[:,:,0,4]-base[:,:,0,5]
+    terms = [np.column_stack((control[:,-1], control[:,0],
+                              control[:,-1]-control[:,0], base[:,-1,0,4]))]
+    for block in levels:
+        delta = block[:,:,1,4]-block[:,:,0,4]
+        terms.append(np.column_stack((delta[:,-1], delta[:,0],
+                                      delta[:,-1]-delta[:,0], delta[:,-1])))
+    return terms
+
+
+def combine(terms, phi, phi_var, power=None):
+    # Each batch contributes one independent vector of sample means.
+    # A repeated final change must be scaled *before* taking its variance.
+    weights = np.ones(len(terms))
+    if power is not None:
+        weights[-1] += 1/(2**power-1)
+    mean = np.array([phi, phi, 0., 0.])
+    var = np.array([phi_var, phi_var, 0., 0.])
+    for w, term in zip(weights, terms):
+        m, v = ranges.estimate(term)
+        mean += w*m
+        var += w*w*v
+    return mean, var
+
+
+def prediction(held, prior, power):
+    """Residual quadratic with a shared, independently estimated change to 128."""
+    mean, var = np.array([ranges.estimate(x) for x in held]).T
+    m, v = ranges.estimate(prior)
+    w = 2.**(-power*np.arange(1, len(held)+1))
+    residual = mean-m*w
+    covariance = np.diag(var)+v*np.outer(w, w)
+    return m*w, residual @ np.linalg.solve(covariance, residual)
+
+
+def analyze(blocks):
+    phi, phi_var = ranges.anchor()
+    terms = contributions(blocks)
+    old = ranges.load(HERE / 'ranges.csv.gz')[3]
+    prior = old[1][:,1]-old[0][:,1]
+    held = [x[:,0] for x in terms[-3:]]
+    print(f'phi(16) {phi:.7f} ({phi_var**.5:.7f})')
+    print('base contrast then changes, full / half / paired difference / no control')
+    for args, term in zip(RUNS, terms, strict=True):
+        ranges.show(f'r={args[3]}', *ranges.estimate(term))
+    print('held-out forecasts at r=256,512,1024 and joint residual quadratic (3 df)')
+    for power in POWERS:
+        preds, q = prediction(held, prior, power)
+        print(f'p={power:4.2f}', *(f'{v:.7f}' for v in preds), f'{q:.3f}')
+    print('C, full / half / paired difference / no control, sampling SE only')
+    ranges.show('r=1024', *combine(terms, phi, phi_var))
+    for power in POWERS:
+        ranges.show(f'p={power:g}', *combine(terms, phi, phi_var, power))
+    print('direct c at fine resolution, trims 5 / 10 / difference / full minus half (5)')
+    for args, block in zip(RUNS, blocks, strict=True):
+        tv = block[:,:,-1,6:8]*2*ranges.GAMMA
+        x, y = tv[:,1,:].T
+        ranges.show(f'r={args[3]}', *ranges.estimate(
+            np.column_stack((x, y, x-y, x-tv[:,0,0]))))
+    print('paired changes of c (trim 5) and their cumulative estimate, exploratory')
+    m = v = 0.
+    for args, block in zip(RUNS, blocks, strict=True):
+        z = block[:,1,:,6]*2*ranges.GAMMA
+        dm, dv = ranges.estimate(z[:,0] if z.shape[1] == 1 else z[:,1]-z[:,0])
+        m += dm
+        v += dv
+        ranges.show(f'r={args[3]}', [dm, m], [dv, v])
 
 
 if __name__ == '__main__':
-    dataset('precision.csv.gz', RUNS, __doc__)
+    analyze(*datasets(__doc__, ('precision.csv.gz', RUNS)))

@@ -3,7 +3,8 @@ from math import exp, fsum, log, log1p, sqrt
 
 import numpy as np
 
-from precision import dataset
+import precision
+import ranges
 
 T = 1024
 H = 0.625
@@ -15,6 +16,11 @@ RUNS = [(4096, 26100000, T, 16, 16, 1, 0)] + [
     (8192//r, 26200000+i*100000, T, r, r//2, 1, 0)
     for i, r in enumerate((32, 64, 128, 256, 512, 1024))
 ]
+
+
+# An independent repeat of the 128-to-256 horizon comparison, using
+# prefixes of these same long base paths. Excluded from the interval.
+PREFIX = [(RUNS[0][0], RUNS[0][1], 256, 16, 16, 0, 1)]
 
 
 def check_design():
@@ -78,6 +84,38 @@ def analyze(blocks):
     return lo, hi
 
 
+def diagnostics(blocks, prefix):
+    """Independent replication of the horizon check, then the longer contrast."""
+    long = blocks[0][:,0,0,:]
+    short = prefix[0][:,:,0,:]
+    paths = np.column_stack((short[:,:,0], long[:,0]))
+    start = lambda x: x[...,1]*x[...,8] - (x[...,1]-10)*x[...,4]
+    if np.any(paths != paths[:,:1]) or not np.allclose(
+            start(short), start(long)[:,None], rtol=0, atol=1e-9):
+        raise ValueError('long and short paths have different prefixes')
+    contrast = np.column_stack((short[:,:,4]-short[:,:,5], long[:,4]-long[:,5]))
+    ranges.show('base 128/256/1024', *ranges.estimate(contrast))
+    ranges.show('paired changes', *ranges.estimate(np.diff(contrast, axis=1)))
+    print('T=1024 diagnostics. Sampling SE only. The adjusted cost shares phi(16).')
+    terms = precision.contributions(blocks)
+    for power in (None, 1.):
+        m, v = precision.combine(terms, *ranges.anchor(), power=power)
+        ranges.show('grid' if power is None else 'p=1', m[[0,3]], v[[0,3]])
+    print('c, direct trims 5 and 10, paired increment (5), cumulative (5)')
+    m = v = 0.
+    for args, block in zip(RUNS, blocks, strict=True):
+        tv = block[:,0,:,6:8]*2*ranges.GAMMA
+        direct, var = ranges.estimate(tv[:,-1,:])
+        dm, dv = ranges.estimate(tv[:,-1,0] if tv.shape[1] == 1 else
+                                 tv[:,1,0]-tv[:,0,0])
+        m += dm
+        v += dv
+        ranges.show(f'r={args[3]}', [*direct, dm, m], [*var, dv, v])
+
+
 if __name__ == '__main__':
     check_design()
-    analyze(dataset('bracket.csv.gz', RUNS, __doc__))
+    blocks, prefix = precision.datasets(__doc__, ('bracket.csv.gz', RUNS),
+                                        ('prefix.csv.gz', PREFIX))
+    analyze(blocks)
+    diagnostics(blocks, prefix)
