@@ -4918,6 +4918,30 @@ large $n$. The latter is the broad part of the trace budget.
 Build with <code>lake build HistogramAIC.LikelihoodSparseRate</code>.
 No human has read this proof.
 
+**Lean.** [<code>Rule.Change.tent_change</code>](../lean/HistogramAIC/LikelihoodTentBound.lean)
+bounds the change of the short tent by $(4+16S)d$ when both endpoints
+and the evaluation point move by at most $d$. Here $S$ is a global
+Lipschitz constant of the smooth transition. For the switch with
+variable denominator $a=\max(1/n,\text{width})$, clip each argument
+to $[0,1]$ before comparing. Multiplying the switch difference by
+$a$ cancels the inverse width, and the tent height is at most $a$.
+
+**Lean.** [<code>Rule.Change.Close.value_diff</code>](../lean/HistogramAIC/LikelihoodTentBound.lean)
+bounds the fixed-label score change by $(12H+6)nd$ for an eligible
+pair and samples in $[0,2]^n$, including padding.
+[<code>Rule.Change.Gate.prod</code>](../lean/HistogramAIC/LikelihoodTentBound.lean)
+adds the change bounds for factors of absolute value at most one.
+[<code>Rule.Change.Close.gated</code>](../lean/HistogramAIC/LikelihoodTentBound.lean)
+handles the product of the tent, the fixed-rank log ratio and a gate
+changing by at most $knd$. For a cell of length $w/n$ the resulting
+change is at most
+$$
+ [kJw+12w+J(4+16S)]d,\qquad J=\log(3n)+H.
+$$
+The actual selector and guard still need a bound on $k$.
+Build with <code>lake build HistogramAIC.LikelihoodTentBound</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along
