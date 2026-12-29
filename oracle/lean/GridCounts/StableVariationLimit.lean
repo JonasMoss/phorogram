@@ -46,14 +46,14 @@ private theorem width_tail (hε : 0 < ε) (he : C * √T ≤ ε/2*(q/2))
   have hV' : V p < ε/2 := not_le.mp fun hv => hp (Or.inl hv)
   linarith only [(not_not.mp hp') hx,hV']
 
-theorem stable_variation (hR : 1 ≤ R) :
+theorem stable_subset_variation (hR : 1 ≤ R) :
     ∃ c > (0:ℝ), ∀ q : ℝ, 0 < q → q ≤ 1 → ∀ᶠ u in 𝓝[>] (0:ℝ),
       ∀ k : ℕ, 0 < k → 1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R → ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
         let L := (k:ℝ)*u
         let S := latticeSites 0 u
         ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E,
-          ∀ ⦃x y : ℕ → ℝ⦄ ⦃j m : ℕ⦄, Route S 0 (u*k) x j →
-          BestPath S (fee (linePath p) id 0) x j →
+          ∀ ⦃x y : ℕ → ℝ⦄ ⦃j m : ℕ⦄, turnNear S 0 (u*k) (c*q^6*ε^5*L*u) (linePath p) x j →
+          ∀ ⦃A : Set ℝ⦄, BestPath A (fee (linePath p) id 0) x j →
           turnNear S 0 (u*k) (c*q^6*ε^5*L*u) (linePath p) y m →
           missedTurn (linePath p) x j y m ≤ ε := by
   obtain ⟨C,hC,h⟩ := stable_variation_width R hR
@@ -61,8 +61,13 @@ theorem stable_variation (hR : 1 ≤ R) :
   let c := D/(2*(1+4*C)^5)
   have hc : 0 < c := by unfold c; positivity
   refine ⟨c,hc,fun q hq hq' => ?_⟩
-  filter_upwards [h,ha (q/2) (half_pos hq) (by linarith),self_mem_nhdsWithin]
-    with u h ha hu k hk hl hr ε hε hε'
+  have hu₀ : ∀ᶠ u in 𝓝[>] (0:ℝ), c*R*u ≤ 1/4 := by
+    have hl := (show Tendsto (fun u : ℝ => u) (𝓝[>] 0) (𝓝 0) from
+      tendsto_id.mono_left nhdsWithin_le_nhds).const_mul (c*R)
+    rw [mul_zero] at hl
+    exact hl.eventually (ge_mem_nhds (by norm_num))
+  filter_upwards [hu₀,h,ha (q/2) (half_pos hq) (by linarith),self_mem_nhdsWithin]
+    with u hu₀ h ha hu k hk hl hr ε hε hε'
   change 0 < u at hu
   let s := q*ε/(1+4*C)
   have hs : 0 < s := by unfold s; positivity
@@ -78,7 +83,10 @@ theorem stable_variation (hR : 1 ≤ R) :
   obtain ⟨E,hE,hb⟩ := width_tail hε he (h k hk hl hr _ hT hT')
   let L := (k:ℝ)*u
   let γ := c*q^6*ε^5*L*u
-  have hγ : 0 ≤ γ := by unfold γ L; positivity
+  have hγ : γ ≤ 1/4 := by
+    have hh : c*q^6*ε^5 ≤ c := (mul_le_of_le_one_right (by positivity)
+      (pow_le_one₀ hε.le hε')).trans (mul_le_of_le_one_right hc.le (pow_le_one₀ hq.le hq'))
+    exact (mul_le_mul_of_nonneg_right (mul_le_mul hh hr (zero_le_one.trans hl) hc.le) hu.le).trans hu₀
   have heq : D*(q/2)*((s^2)^2*√(s^2))*L*u = γ := by
     rw [sqrt_sq hs.le]
     unfold γ s c
@@ -88,13 +96,31 @@ theorem stable_variation (hR : 1 ≤ R) :
   rw [heq] at hf
   let F := {p | ¬commonTurns k u (s^2) γ p}
   refine ⟨E ∪ F,(measureReal_union_le _ _).trans ((add_le_add hE hf).trans_eq (add_halves q)),?_⟩
-  intro p hp x y j m hx hbest hy
+  intro p hp x y j m hx A hbest hy
   have ht : commonTurns k u (s^2) γ p := Classical.byContradiction fun h => hp (Or.inr h)
-  have hfin := sampleSites_finite 0 0 (u*k) hu
   refine (hbest.missedTurn_le hT ?_).trans (hb p (fun h => hp (Or.inl h))
-    (hx.turnNear_of_best hfin hbest (by norm_num)))
+    (hx.mono hγ))
   intro i hi
   obtain ⟨_,hi,hmiss⟩ := Finset.mem_filter.mp hi
-  exact le_of_not_ge fun hlt => hmiss (ht (hx.turnNear_of_best hfin hbest hγ) hy i hi hlt)
+  exact le_of_not_ge fun hlt => hmiss (ht hx hy i hi hlt)
+
+theorem stable_variation (hR : 1 ≤ R) :
+    ∃ c > (0:ℝ), ∀ q : ℝ, 0 < q → q ≤ 1 → ∀ᶠ u in 𝓝[>] (0:ℝ),
+      ∀ k : ℕ, 0 < k → 1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R → ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+        let L := (k:ℝ)*u
+        let S := latticeSites 0 u
+        ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E,
+          ∀ ⦃x y : ℕ → ℝ⦄ ⦃j m : ℕ⦄, Route S 0 (u*k) x j →
+          BestPath S (fee (linePath p) id 0) x j →
+          turnNear S 0 (u*k) (c*q^6*ε^5*L*u) (linePath p) y m →
+          missedTurn (linePath p) x j y m ≤ ε := by
+  obtain ⟨c,hc,h⟩ := stable_subset_variation hR
+  refine ⟨c,hc,fun q hq hq' => ?_⟩
+  filter_upwards [h q hq hq',self_mem_nhdsWithin] with u h hu k hk hl hr ε hε hε'
+  change 0 < u at hu
+  obtain ⟨E,hE,he⟩ := h k hk hl hr ε hε hε'
+  refine ⟨E,hE,?_⟩
+  intro p hp x y j m hx hb hy
+  exact he p hp (hx.turnNear_of_best (sampleSites_finite _ _ _ hu) hb (by positivity)) hb hy
 
 end OracleCount.GridCone
