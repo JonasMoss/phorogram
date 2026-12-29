@@ -39,11 +39,11 @@ structure SlideSite (S : Set ℝ) (l r D γ : ℝ) (W : ℝ → ℝ) (p y a b s 
 
 variable {S : Set ℝ} {l r D γ p y a b s z Y : ℝ} {W : ℝ → ℝ}
 
-theorem slideValue_move (ha : a < p) (ha' : p-a ≤ D/4)
+theorem slideValue_move_gap (ha : a < p) (ha' : p-a + 3*D/4 ≤ b-p)
     (hb : D ≤ b-p) (hD : 0 < D) (hs : W b-y = (b-p)*s)
     (hpz : p < z) (hz : z-p ≤ D/4) (hY : |Y-y-(z-p)*s| ≤ D*(z-p)/8) :
     slideValue S l r W a b z Y + D^2*(z-p)/16 ≤ slideValue S l r W a b p y := by
-  have h := slide_cost_of_error (X := y-W a) (s := s)
+  have h := slide_cost_of_error_gap (X := y-W a) (s := s)
     (sub_pos.mpr ha) hb hD ha' (sub_pos.mpr hpz) hz hY
   rw [show p-a+(z-p) = z-a by ring,
       show y-W a+(z-p)*s+(Y-y-(z-p)*s) = Y-W a by ring,
@@ -51,6 +51,12 @@ theorem slideValue_move (ha : a < p) (ha' : p-a ≤ D/4)
       show b-p-(z-p) = b-z by ring,← hs] at h
   simp only [slideValue]
   linarith only [h]
+
+theorem slideValue_move (ha : a < p) (ha' : p-a ≤ D/4)
+    (hb : D ≤ b-p) (hD : 0 < D) (hs : W b-y = (b-p)*s)
+    (hpz : p < z) (hz : z-p ≤ D/4) (hY : |Y-y-(z-p)*s| ≤ D*(z-p)/8) :
+    slideValue S l r W a b z Y + D^2*(z-p)/16 ≤ slideValue S l r W a b p y :=
+  slideValue_move_gap ha (by linarith only [ha',hb]) hb hD hs hpz hz hY
 
 theorem SlideSite.exclude (h : SlideSite S l r D γ W p y a b s)
     (hD : 0 < D) (hpz : p < z) (hz : z-p ≤ D/4) (hγ : 32*γ < D^2*(z-p))
