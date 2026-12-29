@@ -239,7 +239,64 @@ def direct(j):
     return result
 
 
+def parabola_integral(panels):
+    """One split with zero excursion remainder, on 0 <= a,b <= 1/2."""
+
+    def grid(end):
+        return [pair for k in range(panels)
+                for pair in nodes(end*k/panels, end*(k+1)/panels)]
+
+    # P = z Q on the entire interval. Integrating the polynomials in
+    # (27) gives W = z^2 (t^3/24 + t^5/120 + t^6/288 + 17t^7/40320).
+    lengths = [(x*x, 2*x*x*w) for x, w in grid(sqrt(0.5))]
+    slopes = grid(2)
+    total = 0.0
+    for a, wa in lengths:
+        for b, wb in lengths:
+            t = a+b
+            charge = t**3/24+t**5/120+t**6/288+17*t**7/40320
+            noise = 1+(t*t+a*b)/12
+            gain = sum(w*exp(-z*z*charge)*(343/64-(z*noise)**2) for z, w in slopes)
+            total += wa*wb*t*exp(t)*gain/sqrt(1+t/4)
+    return total
+
+
+def parabola_cells(steps):
+    # Zero moments switch off the random terms, area reduction and entropy.
+    # All terminal length cells have positive width and use the real tables.
+    from flint import ctx
+    with ctx.workprec(120):
+        data = ('0 '*9+'0\n')*1025
+        for n in steps:
+            assert 2**19 % n == 0
+            data += f'1 {n} 1 {n}\n'
+            delta = 2**19//n
+            for j in range(n):
+                row = chain.length_cell(j*delta, (j+1)*delta, 3)
+                data += ' '.join(map(str, row))+'\n'
+            # The detached mesh is consumed but unused at depth one.
+            data += ' '.join(map(str, chain.length_cell(0, 2**19, 1)))+'\n'
+        return data
+
+
 class TestChain(TestCase):
+    def test_finite_width_cells(self):
+        # With zero remainders the whole integrand is explicit. This
+        # exercises the averaged lengths and curvatures together, including
+        # the first cells at length zero. The reference is numerical only.
+        reference = parabola_integral(12)
+        self.assertAlmostEqual(parabola_integral(8), reference, delta=2e-12)
+        steps = [4, 8, 16, 32, 64]
+        sums = chain.run(parabola_cells(steps))
+        self.assertEqual(len(sums), len(steps))
+        previous = 0
+        for n, raw in zip(steps, sums):
+            with self.subTest(n=n):
+                self.assertLess(previous, raw/2**38)
+                self.assertLess(raw/2**38, reference)
+                previous = raw/2**38
+        self.assertGreater(previous, 0.9999*reference)
+
     def test_polynomial_integrals(self):
         sums = chain.run(synthetic())
         self.assertEqual(len(sums), 5)

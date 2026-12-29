@@ -370,7 +370,18 @@ The tests below check formulas and implementations. Only the
   compiled calculation on synthetic inputs at all five depths.
   A separate test integrates powers in the square-root coordinate
   to check the two length rules, including a cell starting at zero.
-  For the harmonic moments it compares the tables to numerical
+  For a check with nonzero cell widths, set the excursion remainders
+  to zero and use a single parabolic split with $0<a,b<1/2$ and
+  $0<z<2$. Then $t=a+b$, $P=zQ_{[0,t]}$ and
+  $$
+    W=z^2(t^3/24+t^5/120+t^6/288+17t^7/40320).
+  $$
+  This follows by integrating the polynomial and its centered
+  primitive in (1) and adding the derivative energy in (27). The
+  signed saving is positive throughout. With $4,8,16,32,64$ equal
+  cells per coordinate the lower sums increase towards the direct
+  numerical integral. At 64 the relative difference is below $0.0001$.
+* **Harmonic moments.** The same tests compare the tables to numerical
   quadrature at frequencies $0,1.5,5.5$, using the exact two-radius
   mean for standard Gaussian triples with coordinate correlation $r$,
   $$
