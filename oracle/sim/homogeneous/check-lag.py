@@ -1,6 +1,7 @@
 """Rational checks for the lag and jump test in bin-response.md."""
 from fractions import Fraction as Q
-from math import comb, isqrt
+from math import comb, isqrt, factorial
+from functools import lru_cache
 
 if not __debug__:
     raise RuntimeError('Use Python with assertions enabled.')
@@ -90,9 +91,8 @@ def kernels(d, l, t):
     return a, b
 
 
-def bernstein(f, a, b):
-    # Degree 7 interpolation from eight equidistant nodes on [a,b].
-    n = 7
+def bernstein(f, a, b, n=7):
+    # Interpolate from n+1 equidistant nodes on [a,b].
     p = [Q(0)]*(n+1)
     for i in range(n+1):
         v = [f(a+(b-a)*i/n)]
@@ -167,3 +167,152 @@ for row in [
     '2.5 0.808 6.168442 0.941287 0.946516 0.999999 2.5 1.0 1.460812 2.536938 1.083065 3.746781 0.173522',
 ]:
     check(*map(Q,row.split()))
+
+
+# One continuous test through the gap and both adjacent half plateaux.
+@lru_cache(None)
+def moments(z):
+    # Integrals of 1 and x against exp(-x^2/2) from 0 to z.
+    assert 0 <= z <= 6
+    a, b, v = Q(1), Q(1), Q(1)
+    for i in range(1, 101):
+        v *= -z*z/(2*i)
+        a += v/(2*i+1)
+        b += v
+    scale = 10**18
+    return tuple(Q(x*scale//1+k, scale) for k,x in
+                 [(0,z*(a-v/201)), (1,z*a), (0,1-b), (1,1-b+v)])
+
+
+def common_charge(var, k, c, r, y, h, yp, hp, n):
+    assert 0 < k <= 1 and 0 < var < 1 and 0 < r < c < 4
+    assert min(y,yp) >= 0 and min(h,hp) >= Q(1,10)
+    scale = 10**10
+    sd = Q(isqrt(int(scale**2*var)),scale)
+    up = sd+Q(1,scale)
+
+    def value(z):
+        low = max(0, c-k*up*z, k*sd*z-c)
+        gap = (r*r-low**2)/6+max(0,up*z-y)**2/(2*h)
+        plateau = max(0,(1-k)*up*z-yp)**2/(2*hp)
+        return max(gap,plateau)
+
+    total = 0
+    a,b,u,v = moments(Q(0))
+    left = value(Q(0))
+    for i in range(1,6*n+1):
+        z = Q(i,n)
+        A,B,U,V = moments(z)
+        right = value(z)
+        total += left*(i*(B-a)-n*(U-v))+right*(n*(V-u)-(i-1)*(A-b))
+        a,b,u,v,left = A,B,U,V,right
+    density = Q('.398942281')
+    assert density**2 * 2 * Q('3.14159265') > 1
+    # Add curvature allowance and the normal tail.
+    assert 10*Q(37,6)*density*(1-u) < Q(1,10**6)
+    cost = total*density+Q(1,24*n*n)+Q(1,10**6)
+    return Q(int(scale*cost)+1,scale)
+
+
+def joined(d, target, m, p, k, c, r, y, h, yp, hp, *, capped=False, loss=Q(0)):
+    assert 1 < m < 2 and 0 < p < 1
+    t = Q(isqrt(int(10**20*d**3)),10**10)
+    assert 0 < y < t and d**3 < c*c
+
+    def av(l):
+        a,b = kernels(Q(1),l,Q(1))
+        u,v = kernels(Q(1),l,m)
+        return p*a+(1-p)*u,p*b+(1-p)*v
+
+    u,v = av(Q(1))
+    a,b = av(m)
+    U,V = p*u+(1-p)*a,p*v+(1-p)*b
+    cost = common_charge(6*V,k,c,r,y,h,yp,hp,256 if loss else 64)
+
+    @lru_cache(None)
+    def polys(s):
+        l = 1+s
+        a,b = av(l)
+        base = 2*a-U+2*k*b-k*k*V+d**3/12-(t-c)**2/6-cost-d*target
+        base += d*loss*max(0,s-Q("2.625"))
+        W = l*l*base+l*r*r*s/6
+        g = (t-y)*s+(t-c-yp)/2
+        j = (t-y)*s*2/3
+        D = h*s/2+Q(3,2)+hp/6
+        E = 4*h*s*s/15+Q(4,3)
+        C = h*s/3
+        return (4*E*W+l*s*j*j, E*g-s*C*j,
+                4*(D*E-s*C*C)*W+l*(E*g*g-2*s*C*g*j+s*D*j*j))
+
+    def verify(coeff, depth=16):
+        if min(coeff[0]) > 0 or (min(coeff[1]) >= 0 and min(coeff[2]) > 0):
+            return
+        assert depth > 0
+        left, right = [], []
+        for row in coeff:
+            a,b = [],[]
+            while row:
+                a.append(row[0])
+                b.append(row[-1])
+                row = [(x+y)/2 for x,y in zip(row,row[1:])]
+            left.append(a)
+            right.append(b[::-1])
+        verify(left,depth-1)
+        verify(right,depth-1)
+
+    nodes = [0,m-1,1]
+    if not capped:
+        nodes += [m,Q("2.625"),128] if loss else [m,128]
+    for lo,hi in zip(nodes,nodes[1:]):
+        verify([bernstein(lambda s: polys(s)[i],lo,Q(hi),8) for i in range(3)])
+    if capped:
+        print("Joined test at price zero: floor, risk", d,target,flush=True)
+        return
+    # The linear allowance on long bins raises the final degree by one.
+    for i,n in [(1,3),(2,6 if loss else 5)]:
+        def tail(z):
+            if z == 1:
+                # Leading coefficient by the nth forward difference.
+                return sum((-1)**(n-j)*comb(n,j)*polys(Q(128+j))[i]
+                           for j in range(n+1))/factorial(n)
+            return (1-z)**n*polys(128+z/(1-z))[i]
+        assert min(bernstein(tail,Q(0),Q(1),n)) > 0
+    print("Joined test: floor, risk", d,target,flush=True)
+
+
+for row in [
+    '1.539 .587 1.89414655 0.40732946 0.79405475 2.06725059 1.59362961 0.60788217 1.25757516 0.01804696 0.65761508',
+    '1.6 .596 1.8525809 0.4388484 0.81013486 2.16986565 1.63203943 0.66629626 1.35648747 0.02401934 0.64297087',
+    '1.7 .613 1.78809638 0.49066104 0.83415465 2.34358622 1.69243695 0.77301242 1.51541344 0.03237487 0.62234677',
+    '1.8 .631 1.73174346 0.54356094 0.85817626 2.52316297 1.74819656 0.88791414 1.67845573 0.03893723 0.58421398',
+    '1.9 .6509 1.68115637 0.59633461 0.8797289 2.70975007 1.79861232 1.01218902 1.84206474 0.04350547 0.54348165',
+    '2 .672 1.63641777 0.64924806 0.90010172 2.90286282 1.844672 1.1472691 2.0015674 0.04583725 0.49421245',
+    '2.1 .695 1.59689408 0.7019603 0.91912948 3.10256762 1.88683097 1.2955604 2.14976374 0.04584316 0.438249',
+    '2.2 .7198 1.56193098 0.75301481 0.93687698 3.30891322 1.92349167 1.45270697 2.29321632 0.04350888 0.37165878',
+]:
+    joined(*map(Q,row.split()))
+
+# Stronger results at 1.9 using the score of a split.
+zero_row = ("1.9 .6513 1.74613012 .62730558 .87549393 2.7103565 "
+            "1.78669778 .87035604 2.60842456 .04750452 .56070056")
+joined(*map(Q,zero_row.split()), capped=True)
+tail_row = ("1.9 .651211 1.69966859 0.60875054 0.87690314 2.70971637 "
+            "1.79294132 0.94255095 2.22899037 0.04544388 0.55626553")
+deduction = Q(".0047")
+joined(*map(Q,tail_row.split()), loss=deduction)
+
+# Split test uniform tail correction.
+d, p, alpha, L = map(Q, ("1.9", ".801", ".12", "3.625"))
+a = (1-alpha)*(d*L)**3/16
+b = p/(1+alpha)
+z0, slope = Q("3.39"), Q("1.75")
+assert a-b-z0**2 > 0 and (a-b-z0**2)**2 > 4*b*z0**2
+assert 9*a > 4*slope**2*L**2
+density = Q(".399")
+assert 2*Q('3.14159')*density**2 > 1
+phi = density/sum((z0*z0/2)**j/factorial(j) for j in range(41))
+loss = 4*deduction*phi/(alpha*slope*z0*z0)
+assert loss < Q(".000011")
+assert (1-alpha)*L/2 > 2/d
+assert Q(".651211")-Q(".000011") == Q(".6512")
+print("Length cap correction",float(loss))

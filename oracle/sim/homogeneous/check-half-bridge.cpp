@@ -2,6 +2,9 @@
 // Input supplied by check-half-bridge.py. Use the UBSan flags in the driver.
 // Both interval values and probability masses have denominator S.
 // Signed overflow traps, including in products accumulated in __int128.
+#ifdef NDEBUG
+#error "assertions required"
+#endif
 #include <algorithm>
 #include <cassert>
 #include <cstdint>

@@ -95,13 +95,25 @@ motion with slope 1, least width $\delta$ and price $\lambda$, so $K_*=\min R$.
 | What is known | Status |
 |:--|:--|
 | $K_*\ge0.83$ at 99 percent confidence. The minimum in simulations is above 1 | Simulation, [test](../notes/global-risk.md), [minimum](../sim/fixed_width/README.md) |
-| $K_*>0.581$, which is over 1.352 times the constant of an oracle that places cuts by true loss | Computer-assisted, [bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region) |
-| $R>0.8255>r_*$ at every price for $\delta\le0.94$, at every width for $\lambda\ge1.58$, and in parts of the interior. At price two $R>0.87$ | Computer-assisted, [exclusions](../notes/homogeneous-gap.md#price-and-width-exclusions) |
-| So equal bins win when the price is at least two and $I/J^{1/3}\ge0.95$, for example on $\frac12+x$ | Computer-assisted, [proof](../notes/universal-heterogeneity.md#equal-bins-at-price-two) |
+| $K_*>0.587$, which is over 2.46 times the constant of an oracle that places cuts by true loss | Computer-assisted, [bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region) |
+| $R>0.8255>r_*$ at every price for $\delta\le1.02$, at every width for $\lambda\ge1.48$, and in parts of the interior. At price two $R>0.884$ | Computer-assisted, [exclusions](../notes/homogeneous-gap.md#price-and-width-exclusions) |
+| Equal bins win when the price is at least two and $I/J^{1/3}\ge0.935$. For $\frac12+x$ they win at every price from $1.6$ on | Computer-assisted, [proof](../notes/universal-heterogeneity.md#equal-bins-at-price-two) |
 | At price zero $R>0.828$ for $\delta\le1.17$. At prices up to $0.016$, $R>r_*$ for $\delta\le1.16$ | Computer-assisted, [isotonic comparison](../notes/homogeneous-gap.md#isotonic-comparison-at-low-prices) |
-| At every price $R>0.647$ for $\delta\ge1.9$, and $R>0.8256>r_*$ for $\delta\ge2.539$ | Computer-assisted, [jump bound](../notes/bin-response.md#7-a-lag-shorter-than-every-bin), [wide bins](../notes/bin-response.md#8-averaging-on-the-jump-plateaux) |
+| At every price $R>0.6512$ for $\delta\ge1.9$, and $R>0.8256>r_*$ for $\delta\ge2.537$. At $\delta=1.9$ and zero price $R>0.6513$ | Computer-assisted, [split test](../notes/bin-response.md#using-the-score-of-a-split), [wide bins](../notes/bin-response.md#8-averaging-on-the-jump-plateaux) |
+| At any width and price, risk at most $0.8255$ requires a limiting bin count per unit length in $(0.3647,0.962/\delta)$. At $\delta=1.9$ the upper endpoint drops to $0.955/1.9$ and at zero price to $0.954/1.9$ | Computer-assisted, [ordered cuts](../notes/homogeneous-gap.md#ordered-cuts-and-little-spare-length) |
 
-At price zero the comparison is open for $1.17<\delta<2.539$.
+At price zero the comparison is open for $1.17<\delta<2.537$.
+At $\delta=1.9$ the [local test](../notes/knot-noise.md#how-many-paths-must-the-score-comparison-cover)
+cannot settle it by checking the score on only $7.5\%$ of paths
+and using the cheapest bin at each point elsewhere (Paper, checked by
+an independent AI agent). A [four-lattice bound](../notes/knot-noise.md#why-moving-the-cuts-alone-cannot-suffice)
+also rules out relying on comparisons at the same or higher bin count
+alone (Computer-assisted).
+
+The [proof dependencies](../notes/homogeneous-gap.md#where-to-resume)
+separate the global bounds from the open test at one width and price.
+See the [verification commands](../notes/knot-noise.md#how-to-recheck-the-calculation)
+for the numerical checks.
 
 **The minimum itself** (Paper, checked by an independent AI agent). It
 [is attained](../notes/knot-noise.md#hindsight-over-all-widths-and-prices). Even choosing the width and price after
@@ -126,6 +138,18 @@ shown in cases that come close to the original fit:
   At the number that the price selects there is a [noise bound](../notes/knot-tilt.md#positive-excess-at-the-penalised-count)
   for some widths and prices. The sign in general is open, and
   [switching identities](../notes/knot-stein.md#switching-between-unrestricted-partitions) show why conditioning on one bridge can fail.
+* *Three bins against two* (Computer-assisted). On a
+  [fixed span of three minimum widths](../notes/knot-stein.md#three-bins-against-a-free-cut-on-a-fixed-span),
+  choosing between three equal bins and two bins with a free cut costs
+  strictly more than equal bins at their best width, even with a data-chosen price.
+  With moving endpoints the same comparison [raises the local lower bound](../notes/knot-noise.md#one-new-cut-in-place-of-two)
+  and [forces spare length](../notes/knot-noise.md#replacing-three-bins-near-the-maximum-count)
+  at minimum width $1.9$. The first result uses zero price, the second any nonnegative price.
+* *Testing both two and three bins* (Paper). At zero price the
+  [two local tests together](../notes/knot-noise.md#when-the-two-tests-require-different-cuts)
+  force a higher mean loss than taking the better bound separately on each path.
+  Their joint mean at width $1.9$ is above $r_*$ on
+  [four grids](../notes/knot-noise.md#testing-three-consecutive-bins-against-two-on-the-lattice) (Simulation).
 * *Prunings of a fixed tree* (Lean, Gaussian Haar coordinates). The [risk](../notes/knot-stein.md#selection-from-a-fixed-tree)
   is at least the best fixed cost among common refinements ([`SplitTree.tree_oracle`](../lean/HaarRisk/KnotPruning.lean)).
   On a straight line the excess over $r_*$ has a [cubic lower bound](../notes/knot-stein.md#how-much-width-cost-must-remain)

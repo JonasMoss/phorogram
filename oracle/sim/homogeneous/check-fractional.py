@@ -1,4 +1,7 @@
 """Independent lattice check of chord arithmetic, not of expectation signs."""
+if not __debug__:
+    raise RuntimeError("assertions required")
+
 import sys, csv
 import numpy as np
 from fractional import cells,load,R,correction,two_edge

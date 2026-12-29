@@ -1,0 +1,229 @@
+"""Recheck the Brownian gap calculation. See knot-noise.md, 'Resuming the radius-six calculation'."""
+import argparse
+import csv
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from fractions import Fraction
+from functools import partial
+from itertools import zip_longest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import monotonic
+
+ORACLE = Path(__file__).resolve().parent
+SIM = ORACLE / "sim" / "homogeneous"
+PYTHON = sys.executable
+LOCAL = ("groups", "replacement", "pairs", "phases", "triples")
+# Reproduction list from homogeneous-gap.md, sections 10 and 11.
+BOUNDS = ("dilation", "signed-bridge", "jump-plateau", "lag", "isotonic", "count")
+
+
+def run(*args, cwd=SIM, status=0, diagnostic=b""):
+    p = subprocess.run(args, cwd=cwd, capture_output=True)
+    if p.returncode != status or diagnostic not in p.stderr + p.stdout:
+        command = " ".join(map(str, args))
+        tail = (p.stdout[-700:] + p.stderr[-2000:]).decode(errors="replace")
+        raise RuntimeError(f"{command} exited {p.returncode}, expected {status} {diagnostic!r}\n{tail}")
+    return p.stdout
+
+
+def compare(name, actual, *, quick=False):
+    expected = (SIM / name).read_bytes().splitlines(keepends=True)
+    if quick:  # Keep the header and the complete 8-step batch.
+        expected = expected[:1] + [line for line in expected[1:] if line.startswith(b"8,")]
+    for i, (old, new) in enumerate(zip_longest(expected, actual.splitlines(keepends=True)), 1):
+        if old != new:
+            raise RuntimeError(f"{name} line {i} differs\n  saved {old!r}\n  built {new!r}")
+
+
+def global_reports(tmp):
+    # Start without any reports. A missing output must never pass by reading a stale copy.
+    for name in ("global-mesh.py", "global-tail.py", "tess-check.py", "tess-tail-check.py",
+                 "tess-validation.txt"):
+        shutil.copyfile(SIM / name, tmp / name)
+    meshes = sorted(SIM.glob("global-*.in"))
+    for mesh in meshes:
+        for path in (mesh, mesh.with_suffix(".txt")):
+            shutil.copyfile(path, tmp / path.name)
+    checker = SIM / "global-check.py"
+    compare("global-results.txt", run(PYTHON, checker, "--report", cwd=tmp))
+    reports = {p.stem + "-faces.csv" for p in meshes}
+    for directory in (SIM, tmp):
+        found = {p.name for p in directory.glob("global-*-faces.csv")}
+        if not reports or found != reports:
+            raise RuntimeError(f"unexpected report set in {directory}: {found ^ reports}")
+    for name in sorted(reports):
+        compare(name, (tmp / name).read_bytes())
+
+    # One valid block gives insufficient evidence. Exercise both exit paths.
+    scores = tmp / "global-small.txt"
+    n = len(scores.with_suffix(".in").read_bytes().splitlines())
+    scores.write_bytes(b"".join(scores.read_bytes().splitlines(keepends=True)[:n]))
+    run(PYTHON, checker, cwd=tmp, status=1, diagnostic=b"No global rejection")
+    run(PYTHON, checker, "small", cwd=tmp, status=1, diagnostic=b"faces 0 / 11")
+
+
+def guard_tests(tmp):
+    guarded = ["global-check", "global-regression", "check-response", "check-exclusions",
+               "check-fractional", "check-half-bridge"]
+    guarded.extend("check-" + name for name in BOUNDS)
+    guarded.extend("check-local-" + name for name in LOCAL)
+    for stem in guarded:
+        run(PYTHON, "-O", stem + ".py", status=1, diagnostic=b"assertions")
+    for stem in ("check-half-bridge", "check-local-halves", "check-local-strips"):
+        run("g++", "-std=c++17", "-DNDEBUG", "-E", stem + ".cpp", "-o", "/dev/null",
+            status=1, diagnostic=b"assertions required")
+    for cmd in ("local-triples --overlap 128 2", "local-triples 8a", "local-triples 8 1",
+                "local-triples --levels keep.csv 8 2 extra", "local-triples --levels --overlap",
+                "check-local-halves pair 1 0", "check-local-halves central 1 19",
+                "check-local-halves pair 1 2x", "check-local-strips extra"):
+        exe, *args = cmd.split()
+        if run(tmp / exe, *args, cwd=tmp, status=2, diagnostic=b"usage:"):
+            raise RuntimeError(f"unexpected output for invalid command {cmd}")
+    if (tmp / "keep.csv").exists():
+        raise RuntimeError("invalid run opened its output file")
+
+
+def lattice(tmp, quick, overlap):
+    grid = ["8"] if quick else []
+    if overlap:
+        data = run(tmp / "local-triples", "--overlap", *grid, cwd=tmp)
+        compare("local-overlap.csv", data, quick=quick)
+    else:
+        levels = tmp / "local-levels.csv"
+        data = run(tmp / "local-triples", "--levels", levels, *grid, cwd=tmp)
+        compare("local-triples.csv", data, quick=quick)
+        compare(levels.name, levels.read_bytes(), quick=quick)
+    return list(csv.DictReader(data.decode().splitlines()))
+
+
+def check_depth_four(triples, overlap, quick):
+    """Both simulation modes use the same paths and must agree at depth four."""
+    grids = ["8"] if quick else ["8", "16", "32", "64"]
+    if [r["steps"] for r in triples] != grids or len(overlap) != 2 * len(grids):
+        raise RuntimeError("incomplete lattice batches")
+    for i, row in enumerate(overlap):
+        t = triples[i // 2]
+        loose = i % 2
+        if row["tolerance_factor"] != str(loose) or any(
+                row[k] != t[k] for k in ("steps", "paths", "seed")):
+            raise RuntimeError(f"unmatched overlap row {i + 2}")
+        for key, other in (("h4", "joint_large_tolerance" if loose else "local"),
+                           ("levels4", "levels_large_tolerance" if loose else "levels")):
+            for suffix in ("", "_se"):
+                if row[key + suffix] != t[other + suffix]:
+                    raise RuntimeError(f"overlap row {i + 2} disagrees on {key + suffix}")
+
+
+def check_sums(output):
+    """Recombine the actual integer rows, including terms computed by other programs."""
+    def rows(name, prefix, width):
+        return [tuple(map(int, line.split()[-width:])) for line in output[name].decode().splitlines()
+                if line.startswith(prefix)]
+
+    def halves(name, n):
+        values = [line.split() for line in output[name].decode().splitlines()
+                  if line.startswith(name + " ")]
+        if [int(v[1]) for v in values] != list(range(1, n + 1)):
+            raise RuntimeError(f"incomplete {name} rows")
+        return [int(v[-1]) for v in values]
+
+    central = halves("central", 18)
+    pair = halves("pair", 74)
+    groups = rows("groups", "Level, cut at zero", 3)
+    extra = rows("replacement", "First and last pair index", 3)
+    if [i for i, _, _ in groups] != list(range(1, 5)) or [
+            i for a, b, _ in extra for i in range(a, b + 1)] != list(range(1, 41)):
+        raise RuntimeError("incomplete score contributions")
+    levels = sum(central) + sum(mass for _, _, mass in groups)
+    weighted = sum(pair[:40]) + 4 * sum(pair[40:62]) + 8 * sum(pair[62:])
+    weighted += sum((b - a + 1) * mass for a, b, mass in extra)
+    mean = Fraction(361, 1200) + Fraction(weighted, 304 * 10**9)
+    if levels < 189340901 or mean <= Fraction(".3241803"):
+        raise RuntimeError(f"combined bounds too low ({levels} billionths, mean {mean})")
+
+
+def batch(pool, tasks):
+    def timed(name, task):
+        start = monotonic()
+        result = task()
+        print(f"  ok  {name}  {monotonic() - start:.1f}s", flush=True)
+        return result
+
+    pending = {pool.submit(timed, name, task): name for name, task in tasks.items()}
+    try:
+        return {pending[f]: f.result() for f in as_completed(pending)}
+    finally:
+        for future in pending:
+            future.cancel()
+
+
+def verify(tmp, pool, quick, jobs):
+    flags = {"check-local-halves": ["-march=native"],
+             "check-local-strips": ["-fsanitize=undefined", "-fno-sanitize-recover=all"],
+             "local-triples": ["-Wall", "-Wextra"]}
+    builds = {"build " + stem: partial(run, "g++", "-std=c++17", "-O3", *options,
+                                      stem + ".cpp", "-o", tmp / stem)
+              for stem, options in flags.items()}
+    batch(pool, {"entries": partial(run, PYTHON, ORACLE / "check_entries.py"), **builds})
+
+    halves = tmp / "check-local-halves"
+    tasks = {}
+    if quick:
+        tasks["central 1"] = partial(run, halves, "central", "1", "1",
+                                     diagnostic=b"central 1 in billionths")
+    else:
+        tasks["pair"] = partial(run, halves, "pair")
+        tasks["strips"] = partial(run, tmp / "check-local-strips")
+        for name in BOUNDS:
+            tasks[name] = partial(run, PYTHON, f"check-{name}.py")
+        for name in LOCAL:
+            tasks[name] = partial(run, PYTHON, f"check-local-{name}.py")
+        tasks["central"] = partial(run, halves, "central")
+        tasks["global regression"] = partial(run, PYTHON, "global-regression.py")
+    tasks["overlap"] = partial(lattice, tmp, quick, True)
+    tasks["triples and levels"] = partial(lattice, tmp, quick, False)
+    for name in ("score", "geometry"):
+        tasks[name] = partial(run, "node", f"check-local-{name}.js")
+    tasks["global reports and negative controls"] = partial(global_reports, tmp)
+    tasks["assertions and invalid inputs"] = partial(guard_tests, tmp)
+    results = batch(pool, tasks)
+    check_depth_four(results["triples and levels"], results["overlap"], quick)
+    if not quick:
+        check_sums(results)
+        # This driver shares its expensive setup across seven independent cases.
+        print(f"Checking half-window bounds with {jobs} workers", flush=True)
+        cmd = [PYTHON, "check-half-bridge.py", "--jobs", str(jobs)]
+        count = 0
+        with subprocess.Popen(cmd, cwd=SIM, stdout=subprocess.PIPE, text=True) as process:
+            for line in process.stdout:
+                if line.startswith("Half-window comparison"):
+                    count += 1
+                    print(f"  half-bridge {count}/7  {line.strip()}", flush=True)
+        if process.returncode or count != 7:
+            raise RuntimeError(f"half-bridge exited {process.returncode} after {count} cases")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=["quick", "full"], nargs="?", default="quick")
+    parser.add_argument("--jobs", type=int, default=4, help="parallel checks (default 4)")
+    args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error("--jobs must be positive")
+    if not __debug__:
+        parser.error("assertions required, run without -O or PYTHONOPTIMIZE")
+    start = monotonic()
+    print(f"Brownian gap {args.mode} checks with {args.jobs} workers", flush=True)
+    try:
+        with TemporaryDirectory(prefix="verify-gap-") as tmp, ThreadPoolExecutor(args.jobs) as pool:
+            verify(Path(tmp), pool, args.mode == "quick", args.jobs)
+    except (RuntimeError, OSError) as error:
+        sys.exit(f"FAILED  {error}")
+    print(f"Passed {args.mode} checks in {monotonic() - start:.1f}s")
+
+
+if __name__ == "__main__":
+    main()

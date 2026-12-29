@@ -1,0 +1,334 @@
+# Matching the oracle from the sample
+
+*Written by an AI agent. No human has read this. The literature check is incomplete.*
+
+## The answer
+
+**Use the sample twice.** First estimate the density. Then choose the partition whose histogram comes
+closest to that estimate in squared distance. Use the original counts for every bin height. The first
+estimate, called the *pilot*, guides only the choice of edges.
+
+* **Risk.** If the pilot has mean squared $L^2$ error $o(n^{-2/3})$, a sufficiently close fit matches the [oracle](oracle-loss.md)
+  to first order. On $[0,1]$ one cross-validated linear spline works for every density in $H^1$. It
+  even works if we limit the partitions in advance, for example to trees, and compare with the oracle
+  under the same restriction.
+* **Computation.** One can match the risk in linear time. At a million observations the algorithm
+  below considers all mergers of just 448 consecutive cells.
+* **Bin count.** For nonuniform densities the fast rule has too few bins to reproduce the free oracle's count. A fit to the
+  same spline with free edges and a small tolerance can reproduce both the count and the distribution
+  of the number of observations per occupied bin.
+* **Jumps.** A different first estimate gives the oracle risk to first order for every density of
+  bounded variation, even on the whole line. How soon it does so depends greatly on the density.
+
+## Setting
+
+Draw $X_1,\ldots,X_n$ independently with density $f$. Unless stated otherwise the domain is $[0,1]$
+and $f\in H^1[0,1]$, meaning that $f$ is absolutely continuous with square integrable derivative.
+A partition $P$ divides $[0,1)$ into finitely many half-open intervals $I$. Write
+$$
+H_P|_I=\frac{N_I}{n|I|},\qquad N_I=\#\{i:X_i\in I\},\qquad
+L(H)=\|H-f\|_2^2,\qquad L_*=\inf_P L(H_P).
+$$
+The oracle knows both $f$ and the observations. We use an infimum because it can fail to have a minimizer.
+Risk is mean loss over the sample. A rule *attains* the free oracle risk if
+$$
+n^{2/3}\mathbb E_f[L(\widehat H)-L_*]\to0.
+$$
+By the [oracle limit](oracle-loss.md#1-the-least-loss) this means that $n^{2/3}\mathbb E_f L(\widehat H)$ tends to
+$$
+O(f)=C\int(f|f'|)^{2/3}.
+$$
+Where $O(f)>0$ the two risks therefore have ratio tending to one. For $f=1$ one bin gives $L_*=0$
+almost surely, so we use the difference. All limits are for a fixed density unless stated otherwise.
+
+## 1. How accurate must the pilot be?
+
+**Lean** ([`PilotNear.attain`](../lean/GeneralPilot/Compact.lean), [`compact_excess`](../lean/GeneralPilot/Excess.lean)).
+Let $g=g_n$ be jointly measurable in the sample and the argument, with $g\in L^2$ for every sample.
+Choose a partition with measurable loss such that, almost surely,
+$$
+\|\widehat H-g\|_2^2\le\inf_P\|H_P-g\|_2^2+\tau_n
+$$
+for a deterministic $\tau_n\ge0$. Then on that sample
+$$
+\sqrt{L_*}\le\|\widehat H-f\|_2\le\sqrt{L_*}+2\|g-f\|_2+\sqrt{\tau_n}.
+$$
+Consequently the rule attains the free oracle risk whenever
+$$
+\mathbb E_f\|g-f\|_2^2=o(n^{-2/3}),\qquad \tau_n=o(n^{-2/3}). \tag{1}
+$$
+
+**Why.** Compare with any $P$. Going from $f$ to $g$ costs at most $\|g-f\|_2$. Optimality up to
+tolerance costs at most $\sqrt{\tau_n}$ in norm. Going back to $f$ costs another $\|g-f\|_2$. Take
+the infimum over $P$, then the $L^2$ norm over samples. The root risk of the oracle is $O(n^{-1/3})$,
+so squaring gives the result. No independence enters the comparison.
+
+**Which features matter?** Consider ten observations with counts $2,3,5$ in the three thirds. Allow
+just one cut, at $1/3$ or $2/3$. A pilot $g(x)=c+sx$ chooses between two histograms.
+
+| Cut | Heights | $\int H^2$ | $\int xH$ |
+|---|---|---:|---:|
+| $1/3$ | $0.6,1.2$ | $1.080$ | $17/30$ |
+| $2/3$ | $0.75,1.5$ | $1.125$ | $7/12$ |
+
+**Paper** (calculation from [implied pilots](../notes/implied-pilots.md), reviewed in its first version
+by an AI agent). The second squared distance minus the first is $0.045-s/30$. Every slope above $1.35$
+gives the second cut, whatever $c$ is. Adding a constant to any pilot leaves all comparisons unchanged
+because each histogram integrates to one. Thus (1) is sufficient and can be stronger than needed.
+See [ranking two pilots](../notes/pilot-ranking.md) and [averaging](../notes/pilot-averaging.md).
+
+## 2. One pilot for many partition classes
+
+**Lean** ([`cvSpline_risk`](../lean/GeneralPilot/Spline.lean), [`data_driven_histogram`](../lean/GeneralPilot/Spline.lean)).
+Put $M=2^k$, the largest power of two with $M^3\le n$. For $J=1,2,4,\ldots,M$ take the empirical
+projection onto the continuous linear splines on $J$ equal intervals. With projection kernel $K_J$,
+this is $g_J(x)=n^{-1}\sum_i K_J(x,X_i)$. For $n\ge2$ choose a measurable minimizer of
+$$
+\operatorname{CV}(J)=\int g_J^2-\frac{2}{n(n-1)}\sum_{i\ne j}K_J(X_i,X_j).
+$$
+Use $J=1$ for $n=1$. The selected pilot satisfies the risk condition in (1) for every $H^1$ density.
+A measurable free fit with $\tau_n=n^{-3}$ exists and attains the oracle risk.
+
+**Why.** The squared approximation error of linear splines is $o(J^{-2})$ for fixed $f$. On each
+interval the interpolating line has slope equal to the mean derivative there, and these means converge
+to $f'$ in $L^2$. Estimating the coefficients costs $O_f(J/n)$. Take $J$ a small fixed fraction of
+$n^{1/3}$, rounded down to a power of two, then let that fraction decrease to zero. The best candidate
+beats $n^{-2/3}$. The [`cv_risk`](../lean/GeneralPilot/CV.lean) bound charges at most four times
+that risk plus $O_f((k+1)/n)$.
+
+**Lean** ([`class_data_driven`](../lean/ClassRule/Trees.lean), [`exists_near`](../lean/ClassRule/Basic.lean)).
+Let $\mathcal P_n$ be any deterministic nonempty countable family of partitions, possibly changing
+with $n$. Replace the free infimum by the one over $\mathcal P_n$ both for the fit and for the oracle
+$L_{\mathcal P_n}$. Any measurable choice within $n^{-3}$ of the best squared distance to the selected
+spline on every sample satisfies
+$$
+0\le\sqrt{\mathbb E_fL(\widehat H)}-\sqrt{\mathbb E_fL_{\mathcal P_n}}=o(n^{-1/3}).
+$$
+For nonuniform $f$ the ratio of these risks tends to one. The error bound is independent of the class.
+Indeed the comparison in section 1 uses only competitors in the class, and the free risk bounds the
+denominator from below. In an enumeration take the first sufficiently close fit. This covers [recursive partitions](../notes/class-rule.md)
+with any fixed nonempty finite menu of split patterns ([`tree_rule`](../lean/ClassRule/Trees.lean)).
+
+**Lean** ([`MenuOK.finite`](../lean/SharpRisk/PooledFinite.lean)).
+One can choose the pilot family as well. For each $n$ take a deterministic list of $m=m_n\ge1$ measurable
+kernels with $m=o(n^{1/3})$. Each column must be in $L^2[0,1]$, with squared norm at most $Dn$ for
+arguments in $(0,1]$. The operators and their transposes must have squared $L^2$ operator norms at most $A$, with $A,D$ fixed. Form the linear estimates and minimize the same score measurably. For $n\ge2$,
+$$
+\sqrt{\mathbb E_f\|g_{\rm CV}-f\|_2^2}
+\le \sqrt{\mathbb E_f\min_j\|g_j-f\|_2^2}+C_{f,A,D}\sqrt{m/n}.
+$$
+The minimum is *inside* the expectation, so the benchmark can use the best estimate for each sample.
+The [proof](../notes/pooled-pilot-sharp.md) bounds the fluctuations of both score and loss around
+their respective means simultaneously over the list. A list containing the spline candidates inherits
+their rate. See the five-family construction [`five_sharp`](../lean/SharpRisk/FivePilots.lean) and
+[larger lists](../notes/large-pilot-class.md).
+
+## 3. A linear-time fit
+
+**Lean** ([`linear_time_sharp`](../lean/LinearTime/Theorem.lean), [`square_bound`](../lean/LinearTime/Work.lean)).
+Keep the spline above and allow histogram edges on the regular grid of $G=(k+1)M$ cells. An exact
+closest grid histogram attains the **free** oracle risk for every $H^1[0,1]$ density. The [algorithm](../notes/linear-time-sharp.md)
+uses at most $161n$ units of table work for $n\ge1$, counting updates, kernel queries and predecessor
+comparisons with unit-cost arithmetic.
+
+1. Count observations on the histogram grid. On each spline cell of the finest level store sums of
+   $1,x,x^2$ or equivalent interpolation weights. They suffice for all the scores because the kernels
+   are affine in each argument on each cell and quadratic on the diagonal.
+2. For each possible last bin $I=[i/G,j/G)$ compute its cost from prefix sums. With $p=N_I/n$ and $u=\int_I g$, it is $c(i,j)=\int_I g^2+(p^2-2pu)/|I|$.
+3. Set $d_0=0$ and $d_j=\min_{i<j}\{d_i+c(i,j)\}$. Follow the minimizing predecessors back from $G$.
+
+There are $G(G+1)/2$ candidate last bins and $G^2\le4n$. At the same time $G/n^{1/3}\to\infty$, so
+the grid oracle has the free risk to first order. This last argument works for **any** deterministic
+regular grid of positive size with that limit and any pilot satisfying (1), given an exact grid fit
+with measurable loss ([`grid_pilot_sharp`](../lean/SharpRisk/FewBins.lean)).
+
+**Paper** ([freedom of choice](../notes/two-theorems.md)). For any integers $p_n\ge1$ with $\log p_n=o(n^{1/3})$,
+on $[0,1]$ a rule using only grid counts can produce a finite family with at least $p_n$ distinct
+histogram functions with probability tending to one, for each $H^1$ density. Even the expected *maximum*
+loss in the family has scaled limit $O(f)$. On a dyadic grid of order $n^{5/12}$, adding one cut
+cannot increase squared bias and adds at most twice the largest interval noise. That maximum costs
+$O_f(\log n/n)$ in mean. Isolating and bisecting pairs of cells with unequal counts gives many choices
+for few extra cuts. An [AI referee](../reviews/full-sample-007.md) checked the [pilot](../notes/full-sample-counts.md)
+and supplied the refinement and counting arguments. The combined claim with a prescribed bin budget
+awaits review.
+
+## 4. Risk and bin counts answer different questions
+
+**Lean** ([`uniform_rule`](../lean/Uniform/Rule.lean), [`FittedRule`](../lean/SharpCount/ContentsRules.lean)).
+Choose a free fit to the cross-validated spline within $n^{-3}$. One such rule works for every fixed
+$H^1[0,1]$ density and gives the following limits almost surely along an iid sequence.
+$$
+n^{2/3}L(\widehat H)\to O(f),\qquad
+\frac{m(\widehat H)}{n^{2/3}}\to\kappa\int_0^1(f|f'|)^{1/3}.
+$$
+Here $m$ counts occupied bins and [`countC_pos`](../lean/SharpCount/KappaConst.lean) gives $\kappa>0$.
+For nonuniform $f$ the proportions of occupied bins containing $j$ observations converge in total
+variation to $e^{-j}j^{j-1}/j!$, $j\ge1$. The proof counts contacts of the empirical and fitted distribution
+functions. Small changes in loss alone cannot control how many contacts are missed. See [the count argument](../notes/attainment.md)
+and the [Lean proof guide](../lean/SharpCount.lean).
+
+**Lean** ([`oracle_count_ae`](../lean/AlmostSure/FinalMain.lean), [`oracle_contents_ae`](../lean/AlmostSure/FinalMain.lean)).
+The same count and contents limits hold almost surely for every sequence of partitions within deterministic
+tolerance $0\le\tau_n=o(n^{-7/3})$ of $L_*$, again requiring nonuniformity for the contents. The
+tolerance is on the loss against $f$. For the spline rule the tolerance is on the squared distance
+to the spline.
+
+**Lean** ([`projected_pilot`](../lean/GeneralPilot/Pilot.lean), [`sharp_count_mean`](../lean/SharpCount/SharpMean.lean)).
+Start with any pilot as in section 1 satisfying the risk condition in (1). Project it once onto continuous
+linear splines with $\lceil n^{1/3}\rceil$ equal intervals. This preserves the risk condition and
+controls the slope error on short windows. With $0\le\tau_n=o(n^{-7/3})$ for the free fit to the
+projection, the absolute error in the displayed count limit is bounded for all near fits at once
+by a random variable of mean tending to zero. Only the pilot uses the spline grid.
+
+**Example.** For $f(x)=1/2+x$ the integral in the count limit is strictly positive. The fast grid
+rule has at most $2\sqrt n$ bins. Its count divided by $n^{2/3}$ must therefore tend to zero, even
+though it reaches the same risk. This example separates the two requirements.
+
+**Paper** ([grid counts](../notes/ratio-one-general.md), reviewed by AI agents with the final repairs
+awaiting a reread). A different comparison puts *both* fits on the same regular grid. For nonconstant
+$f\in C^{1,1}[0,1]$ bounded away from zero, use the same-sample reflected Gaussian pilot with deterministic
+bandwidth $b\asymp n^{-1/5}$. If $G/n^{1/3}\to\infty$ and $G\le n^{22/51-\epsilon}$ for fixed $\epsilon>0$,
+write $m_g$ and $m_f$ for occupied counts of grid fits to the pilot and the density respectively.
+Under its quoted estimates the note gives $m_g/m_f\to1$ in probability for all minimizing choices. Its Lemma 1 forces shared
+knots so that counts can be compared in windows. The [cone estimate](../lean/GridCounts/ConeSample.lean)
+and [final replacement](../lean/GridCounts/ConeReplace.lean) are proved in Lean. The full lemma remains
+on paper. None of the risk arguments above requires it.
+
+## 5. Tails and jumps
+
+On $\mathbb R$ and $[0,\infty)$ use finitely many disjoint bounded bins covering all observations, with height zero outside. The bins must lie in the domain. In each case $L_*$ ranges over those fits and $O(f)$ integrates over that domain.
+
+**Lean** ([`gauss_cv_rule`](../lean/KernelCv/Kernels.lean), [`half_cv_rule`](../lean/HalfRisk/Rule.lean)).
+For $f\in H^1$ on the line or half-line, take a Gaussian kernel estimate with bandwidth $2^{-j}$
+chosen by least-squares cross-validation over $0\le j\le\lfloor\log_2 n\rfloor$. On the half-line
+reflect the kernel at zero. In each case, for every positive deterministic $\tau_n=o(n^{-2/3})$,
+a rule fitting this estimate to tolerance $\tau_n$ attains the oracle risk for every such density.
+Symmetry cancels the first-order bias and translation continuity of $f'$ makes the squared bias $o(b^2)$
+at bandwidth $b$. Selection balances this with a variance of order at most $1/(nb)$. The [bandwidth calculation](../lean/KernelCv.lean)
+is specific to the selector. See the [Sheather–Jones example](../notes/sj-cusp.md) for a different
+selector and the [expanding core](../notes/linear-time-line.md) for a computational approach.
+
+**Lean** ([`oneRule`](../lean/JumpRisk/Main.lean), [`halfOneRule`](../lean/JumpRisk/LineMain.lean),
+[`lineOneRule`](../lean/JumpRisk/LineMain.lean)).
+On each of $[0,1]$, $[0,\infty)$ and $\mathbb R$ there is one sample rule for which
+$$
+n^{2/3}\mathbb E_f L(\widehat H)\to O(f)
+$$
+for every density of bounded variation, without a moment assumption. This is the [oracle limit on the interval](../lean/JumpRisk/Oracle/Main.lean)
+and [on both unbounded domains](../lean/JumpRisk/Line/Main.lean). The derivative in the integral
+exists almost everywhere. A step density gives zero, so this asserts $o(n^{-2/3})$ risk there without
+specifying the next term.
+
+**Why.** Use three disjoint parts of the sample to fit clipped lines on dyadic trees, select the
+tree and choose the clipping height. Then fit a histogram with **all** the observations to tolerance
+$1/(n+1)$. Where the density is differentiable, a line can approximate it on a short interval to
+first order. Finer branches handle jumps. Total variation bounds the number of extra pieces, and
+on the line the bounds for scaled risk on successive unit intervals are summable. This gives one
+pilot ([`lineOnePilot`](../lean/JumpRisk/LineTree/Main.lean)) satisfying (1). See the [bounded variation proof](../notes/bounded-variation.md).
+
+**Paper** ([kernel pilots at jumps](../notes/pilot-jumps.md), AI-refereed subject to the quoted local
+estimates, last repairs not reread). Suppose instead that $f$ is piecewise $H^1$ on finitely many
+pieces of $[0,1]$ with at least one interior jump. Take the reflected Gaussian pilot on this interval,
+with deterministic $b\to0$ and $b\ge n^{-1+\delta}$ for fixed $\delta>0$. Here the fit is an exact
+free minimizer and an observation at a cut may go to either side. The mean loss has order
+$$
+\frac1{nb}+b\sum_j\Delta_j^2,
+$$
+where $\Delta_j$ are the jumps. Smoothing turns a jump into a ramp. A bin straddling the jump then
+costs order $b$ in squared error. Even balancing the two terms gives only order $n^{-1/2}$.
+
+## 6. Other ways to attain the risk
+
+**Lean** ([`histLoss_slope`](../lean/SlopeRule/Basic.lean), [`slope_sharp_grow`](../lean/SlopeRule/Main.lean)).
+For the unit interval put $G_H(x)=F_n(x)-\int_0^x H$, with $F_n$ the empirical distribution function.
+Integration by parts gives, almost surely,
+$$
+L(H)=K_{f'}(H)+\int f^2-\frac2n\sum_i f(X_i),\qquad
+K_s(H)=\int H^2-2\int G_Hs.
+$$
+Thus one can estimate the slope directly. Let $\beta_n\to\infty$ be deterministic and let $s_n$ be
+a sample estimate in $L^2$ with integrable squared error satisfying $\beta_n^4\mathbb E_f\|s_n-f'\|_2^2\to0$.
+Minimize $K_{s_n}$ to deterministic tolerance $o(n^{-2/3})$ with all bin lengths at most $\beta_n n^{-1/3}$.
+Every such rule with measurable loss attains the free oracle risk. The width bound controls $\|G_H\|_2$
+for all competitors and hence the effect of the slope error. Without the cap, even a consistent slope
+can fail for $f(x)=2x$ ([`cap_needed`](../lean/SlopeRule/CapNeeded.lean)). See [slope fits](../notes/knot-density-slope.md),
+[series estimates](../notes/slope-series.md) and [bin budgets](../notes/slope-budget.md).
+
+**Lean** ([`penalized_sharp`](../lean/FrequencyRule/Rule.lean)).
+Select the number $m$ of cosine frequencies by least-squares cross-validation over powers of two
+up to $n^{1/3}$. Put $a=n^{1/3}/m$ and let $P_m$ project onto the constant and the first $m$ cosines.
+For any deterministic $\tau_n>0$ of order $o(n^{-2/3})$ there is a rule attaining the free oracle
+risk by minimizing
+$$
+\int H^2-\frac2n\sum_i H(X_i)+4a\|H-P_mH\|_2^2
+$$
+within $\tau_n$, with bin lengths at most $a^{1/4}n^{-1/3}$. The [penalty](../notes/penalized-sharp.md)
+charges the part of the histogram that its own smooth approximation misses. Compare with a [price per bin](width-and-price.md).
+
+**Lean** ([`attainment`](../lean/IntrinsicBudget/Sharp.lean)).
+For fixed $\lambda>0$ let $B=\max(1,\lfloor\lambda n^{1/3}\rfloor)$ and let $L_B$ be the free oracle
+loss under a cap of $B$ bins, including empty bins. One rule based on counts alone uses at most $B$
+bins and has $n^{2/3}\mathbb E_f[L(\widehat H)-L_B]\to0$ for every $H^1[0,1]$ density. It minimizes
+the residual from [the histogram's own blockwise lines](../notes/intrinsic-histogram.md) on a grid
+with prescribed cuts. The prescribed cuts fix the mass of each subblock, so a flat fit across a whole
+block is possible only if its subblocks have matching empirical heights. The [budget construction](../notes/intrinsic-budget.md)
+has a regular fallback when the required cuts would exceed the budget.
+
+## 7. Can one sample size work for a whole class?
+
+Here uniform attainment means that the ratio of the rule's risk to the free oracle risk tends to
+one uniformly over the densities. The denominator must be positive.
+
+**Lean** ([`uniform_rule`](../lean/Uniform/Rule.lean)).
+The free spline rule of section 4 can be chosen to attain uniformly on every compact subset of $H^1[0,1]$
+consisting of densities and excluding the uniform density. The same rule works uniformly for fixed
+$\alpha,L,\eta>0$ on differentiable densities with
+$$
+|f'|\le L,\qquad |f'(x)-f'(y)|\le L|x-y|^\alpha,\qquad \max f\ge1+\eta.
+$$
+Compactness makes spline approximation uniform. Staying away from the uniform density keeps the scaled
+oracle risk bounded below.
+
+**Lean** ([`no_uniform_mean`](../lean/NoUniform/Main.lean), [`no_uniform_ball_mean`](../lean/NoUniform/BallMain.lean)).
+For each $L>0$ there exists $\eta>0$ such that at all large $n$, every measurable histogram rule
+has risk at least $1+c$ times the positive oracle risk at some $L$-Lipschitz density with $f\ge1/2$
+and $\max f\ge1+\eta$. Here $c>0$ is absolute. For every $H^1$ density $f_0$ and every $\delta>0$,
+the corresponding factor on the closed $H^1$ ball of radius $\delta$ about $f_0$ is at least $1+c(f_0)\min(\delta^2,1)$
+with $c(f_0)>0$. The hard densities have small local perturbations whose signs affect the best partition
+but are difficult to learn from the data. See [uniformity](../notes/uniformity.md).
+
+**Paper** ([weak trends](../notes/weak-trends.md), two AI reviews). Take the two densities $1\pm b_n(x-1/2)$
+with $b_n>0$ and $\sqrt n b_n\to0$. For free cuts the best worst-case risk ratio to the corresponding
+oracle tends to five, even allowing arbitrary estimators. One bin attains that limit. The signs become
+indistinguishable. In the limit the oracle can split at the zeros of a Brownian bridge.
+
+## Finite samples and open questions
+
+**Simulation.** The [spline benchmark](../notes/linear-time-benchmarks.md) used 200 paired samples
+for each density. On $1+0.7\cos(8\pi x)$ the mean squared loss at $n=500$ fell from $0.24920$ to
+$0.05016$ when the finest spline went from four to eight intervals on the same 32-cell histogram
+grid. Adding twelve observations then gave $0.04952$. The wave completes a whole cycle on each quarter
+and its inner product with every line there is zero.
+
+**Paper** ([tree averaging](../notes/practical-first-estimate.md), [AI review](../reviews/practical-first-estimate-referee.md)).
+On $[0,1]$ the note's pilot averages dyadic trees of constants and lines using likelihood raised
+to a fixed power $0<\alpha<1$. It uses a fixed uniform mixture weight $0<\theta<1$, a fixed positive
+number of shifts and $n\le2^J\le4n$ cells. With the prior and clipping rule in that note, the pilot
+satisfies the risk condition in (1) for every density of bounded variation. The proof compares the
+mixture with a good approximating tree and bounds the cost of concentrating the prior near it.
+
+**Simulation.** For a line with two jumps the mean loss of the tree averaging rule was about 7.9
+times the best fine-grid loss at $10^3$ observations and 4.3 times at $10^6$. The latter comparison
+used only eight samples. The program uses numerical integration and a restricted grid.
+
+* Can a rule with the bounded variation guarantee bring the excess down appreciably at jumps in this
+  range of sample sizes?
+* What is the best uniform excess on small $H^1$ balls as the radius shrinks?
+* How far can the grid count comparison of section 4 extend without further hypotheses on the lattice problem?
+
+## Earlier work
+
+Least-squares cross-validation for density estimation goes back to Rudemo (1982) and [Bowman (1984)](https://doi.org/10.1093/biomet/71.2.353),
+listed in the [bibliography](../note/histograms.bib). Here the score chooses the first estimate.
+The second step searches over partitions with empirical bin heights. The [general pilot notes](../notes/general-pilots.md)
+discuss other choices of the first estimate.

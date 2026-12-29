@@ -1,6 +1,9 @@
 """Compare batched recurrences with scalar long-double recurrences.
 The input word stream is deterministic for this regression only.
 """
+if not __debug__:
+    raise RuntimeError("assertions required")
+
 from pathlib import Path
 import tempfile, subprocess, os, random
 root=Path.cwd()

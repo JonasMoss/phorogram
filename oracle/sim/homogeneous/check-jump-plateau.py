@@ -10,9 +10,9 @@ if not __debug__:
 bounds = run_path(str(Path(__file__).with_name("check-bin-response.py")))
 I, pi, rho = bounds["I"], bounds["pi"], bounds["rho"]
 S = I.S
-d, c, r, q, h, z = map(I, ("2.539", "4.115", "2.143", "2.505", "4.08", ".375"))
+d, c, r, q, h, z = map(I, ("2.537", "4.1036", "2.042", "2.533", "3.85", ".385"))
 t = (d*d*d).sqrt()
-a0, a2, a6 = map(I, (".803", ".136", "-.604"))
+a0, a2, a6 = map(I, (".8184", ".144", "-.615"))
 assert rho.lo == rho.hi == I(".99").lo
 assert (a0+a6).lo > 0 and (a0+a2).hi < S
 
@@ -93,7 +93,16 @@ def check():
     threshold = Q(((t-q)/var.sqrt()).lo*10000//S, 10000)
     e, f = bounds["gauss_tail"](threshold)
     K = var*((1+I(threshold)*threshold)*f-e*threshold)/(4*h*bounds["half_normal"])
-    base = t*t/12-U-K-(total+(t-c)*(t-c)+C)/6
+    width = I(".344")
+    penalty = I("1.96")
+    # Norm and one-step correlation of the derivative of the filter.
+    first, second = Q(37, 40), Q(1, 40)
+    variance = 2*(first*first+second*second)
+    covariance = 2*first*second-first*first
+    deriv = I(2*(variance-covariance))
+    assert deriv.lo == deriv.hi == I("5.04375").lo
+    extra_cost = width*width*width*deriv/(210*penalty)
+    base = -extra_cost+t*t/12-U-K-(total+(t-c)*(t-c)+C)/6
     a = h/5
     coeff = moments()
     target = d*I(".8256")
@@ -108,8 +117,22 @@ def check():
     # Bound the linear interpolation error on [1,6].
     curvature = (I(8)/6+(I(80)/6+2*r*r)/6+
                  q*q/12*(I(2)/a+I(2)/a.sqrt()+2))
-    rate = 200
-    lower = min(test(Q(i, rate)).lo for i in range(rate, 6*rate+1))
+    # Minimise the additional gain separately on each panel.
+    def extra(g):
+        E = I(2)/width+penalty
+        weight = 1+h*g*g/5
+        linear = q*g*(1+h*g*g/30)
+        return linear*linear/(4*(1+g)*weight*(E*weight+h*g*(I(".5")+h*g*g/60)))
+
+    rate = 500
+    old = test(Q(1))
+    lower = None
+    for i in range(rate, 6*rate):
+        new = test(Q(i+1, rate))
+        gap = I(I(Q(i-rate, rate)).lo, I(Q(i+1-rate, rate)).hi)
+        val = min(old.lo, new.lo)+extra(gap).lo
+        lower = val if lower is None else min(lower, val)
+        old = new
     lower -= (curvature/(8*rate*rate)).hi
     assert lower > target.hi, (lower, target.hi)
     # Beyond 6, drop the nonnegative trace and use 2U_l >= 2/l - 2/l^2.

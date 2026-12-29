@@ -13,6 +13,9 @@ would therefore give a uniform gap. The [score derivatives](#risk-from-the-width
 give a strict lower bound for risk. The [curvature inequality](#curvature-along-rays-of-prices)
 forces the bias to exceed a third of the risk at any minimiser.
 
+See [the verification commands and proof dependencies](#resuming-the-radius-six-calculation)
+for the current calculation at width $1.9$ and price zero.
+
 The [window bounds](#finite-windows-with-unknown-endpoints) let the
 outer cuts vary and converge to the risk on compact parameter boxes.
 A [lattice experiment](#how-large-a-window-at-zero-price) tests this
@@ -20,9 +23,49 @@ at floor $1.9$ and price zero. At radius six, [increment boxes](#cost-of-the-dir
 can lose the entire improvement over the bias. [Boxes in the mesh heights](#integrating-over-heights-instead-of-increments)
 avoid this obstruction. A [comparison of three bins with two](#grouping-paths-by-height-barriers)
 gives a common bound on many height boxes and quantifies the gain over
-the pointwise minimum without the score constraint. Whether the mean at
-this radius exceeds $r_*$ is open. [Dropping the score](#a-benchmark-without-the-score)
-puts the mean minimum below $0.702$. See [how to resume the calculation](#resuming-the-radius-six-calculation).
+the pointwise minimum without the score constraint. The [tent bound](#a-tent-of-arbitrary-height)
+grows quadratically on large peaks. The [tail probabilities](#how-often-a-large-loss-is-forced)
+have matching upper and lower bounds up to constants.
+At $d=1.9$ the [pointwise benchmark](#how-many-paths-must-the-score-comparison-cover)
+has mean below $0.325$. Even using the full score comparison on
+any $7.5\%$ of paths and that benchmark elsewhere falls short.
+For a common list the [lower tail](#paths-close-to-the-minimum-loss)
+has order $\sqrt v$ for excess $v$ near zero. Even allowing
+[all competing lists with as many or more bins](#why-moving-the-cuts-alone-cannot-suffice)
+leaves the mean too low to prove the comparison.
+[Replacing two interior cuts by one](#one-new-cut-in-place-of-two)
+strictly raises the mean over the common list minimum. Including
+a neighbour of the two bins containing a pair of points gives a
+mean lower bound above $0.3241803$ at $d=1.9$ and zero price.
+[Using only the total noise increment](#what-the-total-increment-can-certify)
+for a pair leaves too much freedom even if the path determines
+which pair to test. [Keeping both increments at the shared cut](#two-increments-at-a-common-cut)
+gives a lower mean above $0.324147$ for a common list and bounds
+the first 18 loss levels. Choosing a replacement cut over an interval
+adds disjoint contributions at the first four levels.
+For [two neighbouring triples](#sharing-two-bins-between-neighbouring-triples),
+agreeing on the nearest cut can still allow cheap fits that
+disappear when the two shared bins have to agree.
+After the three-bin tests, the [remaining two-bin challengers](#where-the-two-bin-test-can-still-win)
+use disjoint parts of the middle bins. Testing [overlapping triples](#overlapping-triples-in-narrow-strips)
+there rules out even a freely translated unit lattice on most paths.
+[Conditioning on very low loss](#which-very-cheap-lists-pass-both-tests)
+forces the lattice all the way to the outer strips in the limit.
+This gives a [small-loss ratio](#a-bound-on-the-small-loss-ratio)
+for the joint and separate tests. In the [stationary fit](#very-low-loss-for-the-stationary-fit)
+the lower tail decays faster than the square-root law in a fixed window.
+[Testing both two and three bins](#testing-three-consecutive-bins-against-two-on-the-lattice)
+on every triple clears $r_*$ in sample means on four grids (**Simulation**).
+There are [paths crossing the benchmark](#when-the-two-tests-require-different-cuts)
+only when both tests use the same list. In the [same samples](#how-much-do-crossings-contribute)
+even the full gain on those paths leaves the mean short if one uses
+the separate minima elsewhere (**Simulation**). The [gain over the common
+list without score tests](#the-gain-from-applying-both-tests) then has
+the same upper tail order as with full score optimisation.
+On long intervals, [replacing disjoint triples](#replacing-three-bins-near-the-maximum-count)
+forces a positive fraction of spare length at every price at $d=1.9$.
+Whether the full window mean exceeds $r_*$ is open.
+See [how to resume the calculation](#resuming-the-radius-six-calculation).
 
 The [independent refit](#a-uniform-gap-for-independent-refitting) has a strict
 gap at all floors and prices. Reusing the data increases the mean noise
@@ -169,6 +212,319 @@ The last bound matters when applying the [many-cut noise
 comparison](knot-tilt.md#many-movable-knots-near-the-largest-count).
 That result concerns small positive spare length per bin. Neither
 argument locates its threshold relative to the typical penalised count.
+
+## Replacing three bins near the maximum count
+
+### A count bound using only three bins against two
+
+**Proposition (Computer-assisted).** At floor $d=1.9$, the following
+holds with probability at least $1-\exp(-cL)$ for all sufficiently
+large $L$, with an absolute $c>0$. Use $L$ for the horizon in
+units of $d$. Every list of $m$ bins of widths at least $d$ with
+$$
+ 1-m/L\le1/150
+$$
+admits more than $10^{-8}\lfloor149L/450\rfloor$ disjoint triples
+of consecutive bins on which a replacement by two bins with the same
+outer endpoints increases the unpriced score by more than $0.01$.
+The two new widths can be taken strictly above the floor. Thus such
+lists have score deficit above $3\cdot10^{-11}L$ at every nonnegative
+price. This bound uses no assumption on loss. The
+[ordered-cut bound](homogeneous-gap.md#ordered-cuts-and-little-spare-length)
+gives a stronger count restriction under a loss bound.
+An independent AI agent checked this proof and the program. No human has read this.
+
+**A search from left to right.** In floor units the cumulative data
+are $Y(x)=W(x)+Tx^2/2$, $T=d^{3/2}$, with standard Brownian $W$
+extended to the half line. Scores are unchanged. Starting at $x$,
+consider for $0\le h\le0.15$ all four cuts
+$$
+ x+j+u_j,\qquad j=0,1,2,3,\qquad 0\le u_0\le u_1\le u_2\le u_3\le h.
+$$
+Call a triple admissible if no two-bin competitor with a single
+interior cut in $[x+1+h,x+2]$ improves unpriced score by more
+than $0.01$. The whole interval is feasible. A strict improvement
+above this threshold persists at an interior point, with both new
+widths strict. Let $S(x)$ be the least $h$ admitting any triple,
+or $0.15$ if none exists. We will show
+$$
+ E S(0)>0.0203. \tag{T3}
+$$
+Existence at one $h$ implies existence at every larger $h$ in the
+range. The comparison is continuous in the cuts, $h$ and the path
+on compact intervals. By compactness the existence test at $h$ is
+closed and uses only the path through $x+3+h$. Thus whenever $x$
+is a stopping time so is $x+3+S(x)$. By the strong Markov property
+$S(x)$ has the starting law independently of the path up to $x$,
+since adding an affine function does not change score differences.
+
+Put $n=\lfloor149L/450\rfloor$. Fix a subset of at most $10^{-8}n$
+indices among $0,\ldots,n-1$. Starting at $x_0=0$, advance by three
+at these indices and by $3+S(x_i)$ at the others. If a list has at
+least $3n$ bins and its disjoint triples beginning at bins $3i+1$
+have no improvement above $0.01$ except possibly at the chosen
+indices, its cut after bin $3i$ is at least $x_i$ by induction.
+Indeed in a tested triple the shifts measured from $x_i$ are
+nonnegative and ordered. If the last shift is below $0.15$ then
+the triple is admissible there. Thus $x_n\le L$.
+
+But $(L-3n)/n\to3/149<0.02014$. For each fixed subset the $n$
+increments beyond three are independent, lie in $[0,0.15]$ and
+by (T3) have average expectation above $0.02029$. Hoeffding's
+inequality gives $P(x_n\le L)\le\exp(-2\cdot10^{-6}n)$ for large
+$L$. There are at most $\exp(2\cdot10^{-7}n)$ subsets, by the
+binomial entropy bound $H(p)\le p(1-\log p)$ at $p=10^{-8}$.
+This proves the claim from (T3). All the replacements can be made
+together, each also saving one price.
+
+**Three gaps and four strips.** Take $x=0$ and fix $0<h\le0.15$.
+Write $g=1-h$. The incumbent has three bins, each containing one
+whole gap of length $g$ between the strips $[j,j+h]$.
+Subtract the common affine slope $T(3+h)/2$ from the data. Also
+subtract the average Brownian slope $m_0$ across the three gaps
+combined. The remaining slopes across the gaps are
+$$
+ z_1=-a-w/2,\qquad z_2=w,\qquad z_3=a-w/2.
+$$
+By taking orthogonal contrasts of the three increments,
+$m_0,a,w$ are independent normals with means $0,T,0$ and
+variances $1/(3g),1/(2g),2/(3g)$ respectively. Condition on
+$a,w$. The middle gap has, in addition to its chord, a standard
+Brownian bridge scaled by $\sqrt g$ and the deterministic term
+$-Tg^2u(1-u)/2$ at fraction $u$ of the gap. Let $B$ be the
+negative of this standard bridge. It is independent of $m_0$ and
+the paths of increments on the strips.
+
+Take trial heights $-r,r$ for the challenger, $r>0$ chosen using
+$a,w$. For a constant height $f$ on a segment with detrended
+increment $X$ and length $l$, use score $2fX-lf^2$. Replacing it
+by the empirical height gains $(X-fl)^2/l$. Use trial heights $z_i$
+for the incumbent. By direct integration on the gaps the challenger's
+trial advantage there is
+$$
+ 4r\sqrt g\left[B(u)+\sqrt g\,w(1/2-u)+Tg^{3/2}u(1-u)/2\right]
+ -g[r^2+2(a-r)^2+3w^2/2].
+$$
+On the strips there are six possible pieces. List the challenger
+height $f$, incumbent height $z$ and deterministic slope $b$ at
+the strip centre for each piece,
+$$
+ (-r,z_1,-3T/2),\ (-r,z_1,-T/2),\ (-r,z_2,-T/2),\
+ (r,z_2,T/2),\ (r,z_3,T/2),\ (r,z_3,3T/2).
+$$
+Every piece is a prefix or suffix of its strip. Its adverse trial
+score difference is bounded simultaneously over all endpoints
+by a nonnegative variable with conditional expectation at most
+$$
+ h[(f-b)^2-(z-b)^2]_+
+ +|f-z|\left[2\sqrt{2h/\pi}+h\sqrt{2/\pi}\,\sigma+Th^2/4\right],
+ \qquad \sigma=1/\sqrt{3g}.
+$$
+Indeed take separate positive maxima for the constant term at
+the centre, the signed Brownian increment, the term in $m_0$
+and the residual linear drift. Reflection gives the Brownian
+mean, $E(m_0)_+=\sigma/\sqrt{2\pi}$ and a prefix or suffix
+has absolute first moment about the centre at most $h^2/8$.
+
+For the incumbent's empirical gain write
+$\mu_i=(i-2)T$, $i=1,2,3$. Each bin length is at least one
+and the gap contributes zero residual at $z_i$. Its two strip
+residuals together have absolute supremum with conditional $L^2$
+norm at most
+$$
+ D_i=2\sqrt{h(1+2/\pi)}+Th/2+
+                 2h\sqrt{\sigma^2+(z_i-\mu_i)^2}.
+$$
+For the noise, bound the positive supremum by the sum of two
+independent absolute normals of variance parameter $h$, and
+likewise for the negative supremum. The square of the larger is
+at most the sum of the squares. Relative to $\mu_i$ the deterministic
+drift has opposite signs on the strips and integrates in absolute
+value to $Th/2$ on each full strip. The last term bounds the
+constant offset on length at most $2h$. Apply the triangle
+inequality in $L^2$.
+
+Let $v$ be the sum of $0.01$, the gap deduction, the six strip
+bounds and $\sum_i D_i^2$, divided by $2r\sqrt g$. The same
+expression using the underlying random upper bounds defines a
+nonnegative random threshold $V$ independent of $B$ conditionally
+on $a,w$, with conditional mean at most $v$. Every triple is
+defeated at once if
+$$
+ 2\max_{0\le u\le1}
+ \left[B(u)+\sqrt g\,w(1/2-u)+Tg^{3/2}u(1-u)/2\right]> V.
+$$
+
+**A crossing probability.** Write $b=\sqrt g\,w$ and
+$M=\max_u[B(u)+b(1/2-u)]$. For a fixed threshold $v>0$ put
+$D=(v^2-b^2)_+$ and $R(v)=\bar\Phi(v)/\varphi(v)$. For any
+$0\le\beta\le 2.05\le Tg^{3/2}$ the crossing probability at $v$
+is at least
+$$
+ \exp\left[-D/2+\beta D R(v)/4-\beta^2/24\right]. \tag{C3}
+$$
+When $v\le |b|$ the crossing has probability one by reflection.
+Otherwise $P(2M>v)=\exp(-D/2)$ and
+$$
+ E\left[\int_0^1 B(u)\,du\ \middle|\ 2M>v\right]=D R(v)/4.
+$$
+To see this let $I=\int B$, which has variance $1/12$ and
+$\operatorname{Cov}(I,B(u))=u(1-u)/2$. Exponential tilting by
+$\exp(\beta I-\beta^2/24)$ adds $\beta u(1-u)/2$ to the
+bridge. Differentiating at zero for a smooth bounded function
+$F(2M)$ with bounded derivative gives
+$$
+ E[I F(2M)]=E[F'(2M)U(1-U)],
+$$
+where $U$ is the unique maximising time. This follows by testing
+the two maximisers in each other's path and using uniqueness and
+compactness. Approximate the step at $v$ by smooth transitions with
+derivatives of mass one on shrinking intervals. By the
+[conditional time formula](homogeneous-gap.md#the-joint-law-needed-for-the-decision)
+for bridge endpoint $-b$, the conditional mean of $U(1-U)$ at
+$2M=v$ is $D R(v)/(4v)$. It is continuous there, and $2M$ has
+density $v\exp(-D/2)$. This proves the conditional identity.
+Now tilt at $\beta$ and use Jensen conditional on crossing by
+the untilted process. Increasing the added parabola can only help,
+proving (C3).
+
+**Integer calculation.** The
+[checker](../sim/homogeneous/check-local-triples.py) uses a
+rectangular grid on $0\le a\le6$, $0\le |w|\le3$ of step $1/20$.
+The joint density in these variables is
+$$
+ \frac{\sqrt3\,g}{\pi}
+ \exp[-g(a-T)^2-3g w^2/4].
+$$
+Use $\sqrt3/\pi>0.55132$ and bound each squared deviation from above
+on its cell. Each cell tries $r$ equal to $0.8,0.9,1$ times its
+$a$ midpoint, raised to $0.5$ if necessary. Take the smallest upper
+bound on $v$. Bound squares of linear combinations by endpoint
+bounds, reversing for subtracted squares. In particular use
+$\sum|f-z|=4\max(|r-a|,|w|/2)+2\max(r,|w|)$ for the six pieces.
+Both this sum and the total deductions are unchanged by reflecting
+$w$ and swapping left and right.
+
+To integrate over the random $V$ use affine minorants of (C3).
+Round $|b|$ down to a multiple of $0.1$ at the smallest value in
+the cell, capped at $2.5$. At $v=i/1000$, $1\le i\le6000$, use
+$$
+ R_0=\frac{v(v^2+5)}{v^4+6v^2+3}\le R(v)
+$$
+by integrating $(x-v)^4\varphi(x)$ over $x>v$. Use the rounded
+$|b|$ to compute $D$ and round $\min(2.05,3D R_0)$ down at
+$10^{-4}$ for $\beta$. Check $\beta R_0\le2$, so rounding
+$|b|$ down is safe. For a slope $-j/1000$ with
+$j=1,11,\ldots,691$ use as intercept the minimum of $6j/1000$
+and all the right-end probability bounds plus $j(i-1)/10^6$.
+Monotonicity of the true crossing probability in the threshold
+proves the line valid on each interval and it is nonpositive beyond
+six. Take expectations first, then maximise over the lines and
+zero at the upper bound on $E[V\mid a,w]$ rounded up at $0.001$.
+
+The program uses $2.618969<T<2.618970$,
+$\sqrt{2/\pi}<0.798$ and $1+2/\pi<1.637$. In units of $10^{-6}$
+it adds two units to the radius $3/80$ for combinations of $a,w$
+involving a rounded deterministic slope. Square roots round by
+integer square root, adding one unit for upper bounds. Exponentials
+$e^{-z}$ are bounded below by $(1-z/2^{32})^{2^{32}}$, rounding
+down at $10^{-16}$ at the start and each squaring. Round the final
+probability at each $h$ down to millionths.
+The right sums at $h=i/400$, $1\le i\le60$, give
+$E S(0)\ge0.020316765$. Indeed the events used at each $h$ imply
+$S(0)\ge h$, which includes the possible atom at the cap.
+
+### The score recovered at nearly maximal counts
+
+**Proposition (Computer-assisted).** At $d=1.9$ group a list into consecutive
+disjoint triples starting at its left end, dropping at most two
+bins. In each triple take the positive part of the best unpriced
+score gain from keeping the outside cuts and replacing both inside
+cuts by one new cut. Write $G_L$ for the sum and use floor units
+for the horizon $L$. Almost surely, simultaneously for every
+sequence of feasible lists with $L\to\infty$ and $m/L\to1$,
+$$
+ \liminf G_L/(1.9L)>0.402 .
+$$
+The denominator is length in original units. The same lower bound
+holds for the score deficit at any nonnegative price since all the
+replacements can be made together. There is no loss hypothesis.
+An independent AI agent checked the proof and arithmetic. No human has read this.
+
+**One triple.** Use three deterministic unit bins, the notation
+$a,w,T$ of the preceding calculation at $h=0$, and again centre
+the data so the increment over the three bins vanishes. The old
+score is $2a^2+3w^2/2$. For the new cut use the maximiser $U$
+of the negative middle Brownian bridge and call its height $M$.
+The two increments are $-Z,Z$ with
+$$
+ Z=a+(1/2-U)w+TU(1-U)/2+M.
+$$
+The new score is $3Z^2/(2+C)$, $C=U(1-U)$, because the widths
+are $1+U,2-U$. They are strict almost surely.
+
+For an event $E$ determined by $M$, write
+$p=P(E)$, $m_E=E[M;E]$, $c=E[C;E]$ with $p>0$. Conditional on
+the bridge, $Z$ has mean $T(1+C/2)+M$ and variance
+$1/2+(2/3)(1/4-C)$. Use Cauchy on the conditional mean squared
+divided by $2+C$ and use $2+C\le9/4$ for the variance term.
+The expected gain counting only $E$ is at least
+$$
+ \frac{3[T(p+c/2)+m_E]^2}{2p+c}+\frac89(p-c)-(2T^2+2)p.
+$$
+
+For $E=\{2M>x\}$ with $x\ge0$ put $P_x=e^{-x^2/2}$,
+$J_x=\int_x^\infty e^{-v^2/2}\,dv$. The three inputs are
+$$
+ (p,m_E,c)=\left(P_x,\frac{xP_x+J_x}2,
+                    \frac{(x^2+2)P_x-x^3J_x}{12}\right).
+$$
+Indeed $2M$ has density $v e^{-v^2/2}$, and the conditional time
+formula gives $E[C\mid 2M=v]=v J_v/(4P_v)$. Integrate by parts.
+For $1<2M\le2$ and $2M>2$ the triples of inputs in units of
+$10^{-5}$ lie between
+$(47119,33826,8884)$ and that triple plus two in each coordinate,
+and between $(13533,16384,2965)$ and that triple plus two.
+Use the degree 15 and 16 Taylor sums for $e^{-z}$ at
+$z=v^2/2$ on $[0,2]$, also integrating them to subtract from
+$1.25331413<\sqrt{\pi/2}<1.25331415$. Substituting the adverse
+endpoints with $T>2.61896$ and $T^2=6.859$ gives lower bounds
+$1.228$ and $1.066$. Thus the mean positive gain from the best
+new cut exceeds $2.294$. The [same checker](../sim/homogeneous/check-local-triples.py)
+verifies these two substitutions.
+
+**Uniformity over lists.** Fix $0<\epsilon<1/2$ and a cap $K>0$.
+Let $F(x)$ be the minimum of the positive gain capped at $K$ over
+triples with cuts $x+j+u_j$, $j=0,1,2,3$, and
+$0\le u_0\le u_1\le u_2\le u_3\le2\epsilon$.
+This is a continuous functional of Brownian increments on
+$[x,x+3+2\epsilon]$. The interval of feasible new cuts varies
+continuously, has length at least one and strict cuts are dense.
+Translation of the deterministic signal adds a common affine
+term and leaves all gains unchanged.
+
+Write the actual cuts as $i+s_i$ with nondecreasing $s_i$ and
+$n=\lfloor m/3\rfloor$. Put $k_j=\lfloor s_{3j}/\epsilon\rfloor$
+for $0\le j<n$. Since $s_m=L-m=o(n)$, all but $o(n)$ triples
+have $s_{3j+3}-s_{3j}\le\epsilon$. For those triples the actual
+positive gain dominates $F(3j+\epsilon k_j)$. For any deterministic
+nondecreasing integer labels $0\le k_j\le\eta n$, these variables
+have the same expectation as $F(0)$ and are independent on each
+parity by disjointness of the intervals of increments. For each
+fixed tolerance the probability their mean falls below its
+expectation by that tolerance is exponentially small in $n$, by
+Hoeffding on each parity. The number of label sequences is
+$\binom{n+\lfloor\eta n\rfloor}{n}$, whose exponential rate
+tends to zero with $\eta$. Choose $\eta>0$ sufficiently small and
+apply a union bound and Borel–Cantelli. Almost surely all the
+actual labels are covered eventually, and ignoring $o(n)$ terms
+of size at most $K$ costs $o(n)$.
+
+Using countable tolerances gives $\liminf G_L/n\ge E F(0)$.
+Now send $\epsilon$ down to zero and $K$ up to infinity along
+sequences. Continuity and monotone convergence recover the
+fixed-triple mean. Since $n/(1.9L)\to1/5.7$ and
+$2.294/5.7>0.402$, the result follows.
 
 ## The original fit with data-chosen width and price
 
@@ -728,7 +1084,7 @@ pairs.
 **Corollary (Paper).** For rational $a_0,b_0,p,u$, strict comparison
 $\min_K R>r_*$ holds if and only if some finite set of rational lower
 sums in the construction below clears $r_*$ throughout $K$. In
-particular one can use $[0.94,2.539]\times[0,1.58]$ with the
+particular one can use $[1.02,2.537]\times[0,1.48]$ with the
 [exterior bounds](homogeneous-gap.md) and attainment (H).
 This is an existence result for certificates. No such calculation
 on the whole box is claimed. No human has read this.
@@ -845,8 +1201,654 @@ bins, checks reflection symmetry, and tests nesting for the point and
 fixed central interval on every path. It uses floating point. Distinct
 partitions at fixed grid endpoints tie with probability zero.
 The sampling errors cover neither discretisation nor arithmetic.
-The following bounds address continuous cuts and the cost of
-integrating over paths at radius $6d$.
+
+### Testing every triple
+
+**Proposition (Paper).** Fix $d>0$, price zero and the [window](#finite-windows-with-unknown-endpoints)
+with $H=6d$, $u=d$. Let $Q_2$ be the minimum of $C_d$ over the
+same lists as for $Z_{6d,d}$, replacing the score test by the
+following condition. Every run of three consecutive bins must beat or
+tie **all** two-bin replacements at its own outside cuts, with each
+new width at least $d$. Write $Q_{23}$ for the minimum when each run
+must also beat or tie every three-bin replacement. Then
+$$
+ U\le Q_2\le Q_{23}\le Z_{6d,d},
+$$
+where $U$ [drops all score tests](#paths-close-to-the-minimum-loss).
+Both local minima are limits almost surely and in mean of the grid
+minima below with a vanishing tolerance.
+An independent AI agent checked this proof. No human has read this.
+
+For raw cumulative data $Y(x)=W(x)+x^2/2$ put
+$$
+ F_1(a,b)=\frac{(Y(b)-Y(a))^2}{b-a},\qquad
+ F_j(a,b)=\max_{a+d\le x\le b-(j-1)d}
+   \{F_1(a,x)+F_{j-1}(x,b)\}.
+$$
+The local conditions compare the sum of the three old scores to
+$F_2$ and, for $Q_{23}$, to $F_3$. No upper bound applies to the
+new widths. The three-bin test includes moving either individual cut.
+For the last inequality use [restriction](#finite-windows-with-unknown-endpoints).
+A better replacement has spare length, since in the only exceptional
+case $j=3$, $b-a=3d$ there is only one such list. Mixing with equal
+widths makes the challenger strict. The tests are closed by continuity
+of $F_j$, so the minima exist by compactness.
+
+To see continuity, write the $j$ widths as
+$d+(b-a-jd)t_i$ with $(t_i)$ in the closed unit simplex. Moving both
+endpoints by at most $h$ moves each cut by at most $h$ for fixed
+proportions, even when all the spare length disappears. This also
+works in reverse. On a compact window Brownian paths are almost surely
+Hölder of order $2/5$. Since widths are bounded below, all score changes
+are then $O_W(h^{2/5})$ for fixed $d$.
+
+Use grid step $h=d/n$ and grid cuts for candidates and challengers.
+Allow a challenger to improve the triple score by at most $c n^{-1/3}$
+for any fixed $c>0$.
+For the upper limit round down every cut of a continuum minimiser.
+The endpoints stay in the strips, and the widths stay in $[d,2d]$
+since the strip edges and width limits are grid multiples. The
+score changes, including those in $F_j$, are eventually smaller
+in total than the tolerance. The rounded cost tends to the minimum.
+
+For the lower limit take any converging subsequence of minimising
+lists at constant count. The grid challenger maxima differ from
+the continuous ones by $O_W(h^{2/5})$ by rounding down their internal
+cuts. Every limit list therefore passes the continuous tests. Its cost
+is the subsequential limit, since overlaps are continuous. Compactness
+gives the lower limit claim. For existence on each grid, take
+a full winner between $-6d$ and $6d$ with the largest count among
+ties. A bin wider than $2d$ would admit a split with no score loss.
+For convergence of means use the [same integrable bound](#lattice-interpretation).
+The lower limit argument also works with **zero** tolerance. That
+direction alone cannot certify a continuum lower bound from a grid mean.
+
+### When the two tests require different cuts
+
+**Theorem (Paper).** At zero price, radius $6d$ and central half-width
+$d$, use [the local minima](#testing-every-triple). Let
+$Q_3$ impose just the three-bin replacements and let
+$S=\max(Q_2,Q_3)$. The two minima in $S$ may use different lists on
+the same path. Let $J$ impose all three-to-two replacements and allow
+any **single** cut to move between its neighbours, meaning that the
+list must also win every two-to-two comparison. Then
+$$
+ Q_2\le J\le Q_{23},\qquad S\le Q_{23}.
+$$
+At $d=1.9$ and zero price,
+$$
+ \Pr\{S<0.71,\ J>0.92\}>0.
+$$
+Thus even the decisions at $r_*$ can differ. The strict mean gain
+$E(Q_{23}-S)>0$ holds at **every** floor by the
+[large peak comparison](#the-gain-from-applying-both-tests).
+This proof has had no independent AI review. No human has read this.
+
+In floor units put $T=d^{3/2}$, $A=T^2/12$ and
+$Y=B+Tx^2/2$, with $B$ standard Brownian motion. A bin of width $l$
+with mean data slope $v$ and midpoint $m$ has scaled loss density
+$A l^2+(v-Tm)^2$. All local tests use chord scores $l v^2$.
+The inequalities follow by inclusion, since every pair belongs
+to a triple. The compactness proof for $Q_{23}$ applies to $J,Q_3$ too.
+
+**Forcing the central cuts.** Consider a deterministic cumulative
+data path with $Y(0)=0$ and slopes
+$$
+ -e,\quad -p,\quad p,\quad e
+ \qquad\text{between the breaks }-1,0,1,\qquad 0\le e<p.
+$$
+Every list passing the tests for $J$ has cuts at all three breaks.
+In fact there is a quantitative version. Let $D$ be the squared
+$L^2$ error of averaging this slope on a candidate list. Some
+allowed comparison gains at least $cD$ in score, for a constant
+$c>0$ depending on the slopes. This remains true when the four slopes
+are perturbed slightly with the breaks fixed and the exterior slopes
+constant on each side. An unchanged cut is allowed. A score gain is
+exactly the decrease in squared error.
+
+Call bins meeting $[-1,1]$ in positive length active. There are
+inactive neighbours on both sides. One active bin must equal
+$[-1,1]$. Replacing it and its two neighbours by a split at zero
+strictly improves the score, since its error $2p^2$ exceeds that of
+the two mixed bins, each costing less than $(p-e)^2$.
+
+For two active bins write the cuts as $-1-\alpha,y,1+\beta$,
+reflecting so $y\ge0$. Sliding $y$ to zero strictly improves the
+score if $y>0$. Indeed on moving the cut from zero towards $y$, the
+left mean $v_L$ is nonpositive and the right mean $v_R$ is in $(0,p]$.
+The derivative of the sum of scores is
+$(v_L-v_R)(2p-v_L-v_R)<0$. With $y=0$ any excess on either outside
+bin can be trimmed by moving its outer cut to the break, expanding
+the inactive neighbour. This strictly improves the score.
+
+For three active bins write the inside cuts as $-x,y$ with
+$0<y\le x<1$, $x+y\ge1$. Put $s=1-x$, $t=1-y$ and let
+$\alpha,\beta$ be the lengths outside $[-1,1]$ on the two ends.
+The three errors sum to
+$$
+ D=(p-e)^2\left(\frac{s\alpha}{s+\alpha}
+                +\frac{t\beta}{t+\beta}\right)
+     +4p^2\frac{xy}{x+y}.
+$$
+If a split at zero does not improve this, then
+$$
+ \frac{4xy}{x+y}\le k^2\left(
+ \frac{x\alpha^2}{(1+\alpha)(s+\alpha)}
+ +\frac{y\beta^2}{(1+\beta)(t+\beta)}\right)
+ \le\frac23 k^2(x+y),\qquad k=1-e/p.
+$$
+Indeed the split has error $(p-e)^2[\alpha/(1+\alpha)+
+\beta/(1+\beta)]$, and $\alpha,\beta\le2$.
+Consequently $y/x\le2-\sqrt3$, so $s\le y<0.27$.
+Now replace the first two active bins and the preceding inactive
+one by a split at $-1$. The score gain is
+$$
+ s\left((p-e)^2\frac{\alpha}{s+\alpha}
+        -4p^2\frac{y^2}{(x+y)(1+y)}\right).
+$$
+Here $\alpha/(s+\alpha)\ge1-s>0.73$. The preceding inequality gives
+$y/(x+y)\le k^2/3$ since $x/(x+y)\ge1/2$. Hence
+$4y^2/((x+y)(1+y))\le4k^2 y/3<0.36k^2$, as required.
+
+**Uniformity near the breaks.** If the ratio of the
+maximum gain to $D>0$ tended to zero along lists with slopes tending
+to the displayed ones, every limit list would pass both tests, by
+continuity. Thus it would contain the three breaks. Pass to a fixed
+number of active bins and a fixed orientation. With two active bins
+we have $y,\alpha,\beta\to0$. Sliding $y$ to zero, trimming the left
+end to $-1$ and trimming the right end to $1+y$ give separate gains
+bounded below by positive constants times $y,\alpha,\beta-y$
+respectively. These are comparisons with the original list. The
+derivatives per unit moved tend to $4p^2,(p-e)^2,(p-e)^2$.
+The error is $O(y+\alpha+\beta)$.
+
+With three active bins we have $s,y,\beta\to0$. The comparison at
+$-1$ gains at least a constant times $s$. Moving $y$ to $s$
+gains at least a constant times $y-s$, and trimming the last end
+to $1+y$ gains at least a constant times $\beta-y$. The limiting
+rates are $(p-e)^2,4p^2,(p-e)^2$ respectively. In the first comparison
+the two scores coincide at $s=0$ for all the perturbed slopes, since
+the two exterior bins then have the same slope. In all these moves
+the rates follow by differentiating squared increments divided by
+length on the indicated pieces, with denominators bounded away from
+zero. The error is $O(s+y+\beta)$. Both cases contradict a ratio
+tending to zero, proving the quantitative assertion.
+
+**A crossing at ordinary heights.** Set $d=1.9$, $p=2.4$, $e=0.4$.
+For this path all lists passing the joint tests have
+$$
+ J=Q_{23}=\frac{A+(p-T/2)^2}{d}>0.926.
+$$
+The unit lattice with cuts at half integers passes the three-to-three
+test, since every triple is rigid. It gives
+$$
+ Q_3\le\frac{A+((p+e)/2-T)^2/2}{d}<0.693.
+$$
+Use endpoints $-4.5,4.5$ for this lattice.
+
+For $Q_2$, fix a cut at $-s$, $s=1/16$, and take exact unpriced
+winners separately on $[-5,-s]$ and $[-s,5]$, choosing the largest
+count in a tie to ensure widths at most two. The last left bin
+has width one. Its error is minimised uniquely at that width by
+the formula for mixing two slopes, and the remaining bins are pure.
+The first right bin ends at 1. To see this, let its end be $v$.
+For $v>1$ mixing in the exterior strictly increases the error, since
+$e\ne p(1-s)/(1+s)$. For $1-s\le v<1$ the saving in this bin over
+ending at 1 is
+$$
+ \frac{4p^2s^2(1-v)}{(s+v)(s+1)}.
+$$
+The next bin loses at least $(p-e)^2(1-v)(1-s)$, which is larger.
+All other bins can be pure when $v=1$.
+
+The two bins meeting at $-s$ have total error
+$$
+ (p-e)^2s(1-s)+4p^2s/(1+s)<(p-e)^2/2 .
+$$
+Each triple straddling this cut contains either $[-2,1]$ or
+$[-1,2]$. On either subinterval even an unrestricted single cut
+leaves error at least $(p-e)^2/2$. Indeed the chord score is convex
+between breaks as a function of the cut, so test the two breaks
+and no cut. Restriction to the subinterval can only reduce the error
+after refitting. Thus both straddling triples win strictly, and the
+other triples pass by construction. The two central overlaps are
+$1-s,1+s$. With $w=T(1/2+s)-p(1-s)-es$ and
+$z=p(1-s)/(1+s)-T(1-s)/2$ we get
+$$
+ Q_2\le\frac{(1-s)(A+w^2)+(1+s)(A(1+s)^2+z^2)}{2d}<0.703 .
+$$
+The displayed numerical comparisons follow from $2.6189<T<2.619$.
+
+These bounds persist with the slack in the theorem on a uniform
+neighbourhood of the cumulative data. Indeed every limit of passing
+lists still passes, so $J$ cannot jump down. The rigid lattice is
+always available for $Q_3$. For $Q_2$ the separate winners have
+only winning limits at their fixed endpoints and hence the same two
+central bins in the limit. The strict straddling inequalities persist
+uniformly by compactness. Brownian motion has full support on the
+continuous paths pinned at zero, giving positive probability.
+
+### Sharing two bins between neighbouring triples
+
+**Theorem (Paper).** In the [radius-six window](#testing-every-triple)
+at price zero, agreement on the cut nearest zero need not suffice.
+At $d=1.9$, requiring agreement on **both bins** meeting there can
+reverse the decision at $r_*$. This holds for continuous cuts.
+
+Work in floor units. Mark a cut $t$ nearest zero, allowing either
+choice at a tie. Write the five consecutive cuts around it as
+$a,i,t,k,b'$. Thus $i+t\le0\le t+k$. There are always two bins
+on each side since $|t|\le1$ and the endpoint strips start at
+distance four. The left and right triples are
+$$
+ (a,i,t,k),\qquad(i,t,k,b').
+$$
+A tested triple must beat or tie every two-bin and every three-bin
+replacement at its own endpoints. Use the usual loss $C_d$ on
+$[-1,1]$ in floor units. Define the following minima on one path.
+
+* $D_{\rm sep}$ takes the larger of two minima, one testing just
+  the left triple and one just the right. Each chooses a full list.
+* $D_{\rm cut}$ minimises the larger of the two losses over such
+  pairs of lists with a common marked $t$.
+* $H_j$ minimises over one list. Test the first $j$ triples on
+  each side, starting with the displayed triples and moving out
+  one bin at a time. Stop at the end of the list if reached sooner.
+  Write $H_1^{(2)}$ for $H_1$ with only the two-bin challengers.
+* $D_{\rm omit}$ takes the larger of two minima, each testing
+  **every** triple except one of the two displayed triples,
+  omitting the left in one list and the right in the other.
+
+For every $d>0$ with $b=d^2/12$,
+$$
+ \begin{aligned}
+ b\le U\le D_{\rm sep}\le D_{\rm cut}\le H_1\le H_2\le H_3\le H_4=Q_{23},\\
+ D_{\rm sep}\le D_{\rm omit}\le Q_{23},\qquad
+ \Pr\{D_{\rm omit}<b+\epsilon,\ H_1^{(2)}>3b-\epsilon\}>0
+ \quad(\epsilon>0).
+ \end{aligned}
+$$
+At $d=1.9$ we also have
+$$
+ \Pr\{D_{\rm cut}<0.81,\ H_1>0.88\}>0 .
+$$
+The two events use different examples. This proof has had no
+independent AI review. No human has read this.
+
+**Joining the lists.** Given $i,t,k$, minimise the cost strictly
+to the left of $i$ subject to the required left tests. Do the same
+on the right of $k$ with the right tests. Add these two minima and
+the two central bin costs, then minimise over $i,t,k$ satisfying
+the width and nearest-cut conditions. This gives $H_j$ exactly.
+The two extensions can be joined because no left test uses a cut
+beyond $k$, and no right test uses one before $i$. The extensions
+can therefore be optimised separately only **after** fixing these
+three cuts. The four displayed bins cover the loss interval, so
+more distant bins affect only feasibility.
+
+All minima exist by the [compactness argument](#testing-every-triple),
+since the marked-cut constraints are closed. The inequalities follow
+by inclusion. For $H_4=Q_{23}$ trim each end as soon as it reaches
+its strip. This preserves the loss and the mark and only drops
+tests. On either side five bins from $t$ already reach distance
+at least four from zero, leaving at most four triples on that side.
+On the side opposite the sign of $t$ four bins suffice, so only
+one fourth test can ever be needed.
+
+**Omitting either triple.** Put $T=d^{3/2}$ and $A=T^2/12$.
+Consider cumulative data $Y(x)=T|x|$. If $t\ge0$, the left triple
+can split at zero since $a\le t-2\le-1$ and $k\ge1$. This fits
+the two slopes perfectly. Unless $t=0$, some old bin mixes the
+two slopes, so the split wins strictly. Reflect for $t\le0$.
+Thus $H_1^{(2)}$ forces $t=0$. Each of the two central bins
+of width $l$ has scaled loss density
+$$
+ A l^2+(T-Tl/2)^2=T^2[1/4+(l-3/2)^2/3].
+$$
+Consequently $H_1^{(2)}\ge T^2/(4d)=3b$. The bound with any
+positive slack persists under small uniform perturbations of $Y$,
+by taking convergent subsequences of minimisers.
+
+Use the unit lattice from $-4.5$ to $4.5$. Its loss is $b$ since
+the three central noise increments vanish. Marking $t=.5$ and
+omitting the left triple, or marking $t=-.5$ and omitting the
+right, removes the same triple $(-1.5,-.5,.5,1.5)$. To make
+the other wins strict against two bins, increase the slope on
+the positive side by a small $\eta>0$ at each of $1.5,2.5,3.5$
+and reflect the path evenly. Every tested triple outside the
+central flat-chord bin has three distinct consecutive slopes
+and zero fitting error. On $[-.5,2.5]$ the feasible split runs
+from $.5$ to $1.5$. Its score is convex between those endpoints
+since each chord energy is a squared affine function divided by
+a positive affine length. Either endpoint merges two bins with
+different mean slopes, losing strictly. Reflect on the left.
+All three-bin tests are rigid. For small enough $\eta$ these
+two witnesses even allow small opposite translations of the
+lattice, giving unique nearest cuts just inside $\pm.5$.
+The strict wins and the loss bounds persist in a uniform
+neighbourhood, which has positive probability by Brownian support.
+
+**Even with the same marked cut.** Now take $d=1.9$, $p=2.37$,
+$e=2.27$ and use the even cumulative path with slope $p$ on
+$(0,1)$ and $e$ further right. We first show $H_1>0.88$.
+Reflect to take $t\ge0$ and write $i=-x$, so $x\ge t$. If
+$x\ge1$, moving $t$ to zero improves the score unless $t=0$,
+by the [two active bin argument](#when-the-two-tests-require-different-cuts).
+At zero both outer ends of the central pair must be at the
+breaks. Otherwise trimming one to its break and expanding the
+pure neighbouring bin improves the corresponding triple.
+The loss is then $(A+(p-T/2)^2)/d>0.89$.
+
+If $x<1$, splitting the left triple at zero costs at most
+$2(p-e)^2$ in squared error, by fitting slopes $\pm e$.
+The mixed bin alone costs $4p^2xt/(x+t)\ge2p^2t$. Thus
+$t\le (1-e/p)^2<.002$. Also $k=1+t$, since any extra width
+there mixes in more of the exterior slope and can be trimmed
+by a three-bin replacement on the right. The two central bins
+have overlaps $x+t\ge1$ and $1-t$. Their mean slopes are
+$-p(x-t)/(x+t)$ and $p-(p-e)t$. Each differs in magnitude
+from its signal midpoint slope by more than $1.05$, using
+$2.6189<T<2.619$. Hence
+$$
+ H_1\ge b+\frac{1.998\cdot1.05^2}{2d}>0.88 .
+$$
+Again the strict conclusion persists in a uniform neighbourhood.
+
+Move the two outer breaks to $\pm c$ with $c>1$ sufficiently
+close to one. For the left test prescribe the span $[-2.1,w]$,
+$w=1.4$. Its unique best three-bin split has cuts $-c,0$.
+Indeed the first cut lies in $[-1.1,-.6]$ and the second,
+say $y$, in $[-.1,.4]$. For $y<0$ the last bin adds a different
+slope to $[0,w]$, increasing its error. For $y>0$ the last bin
+saves at most $(p-e)^2y$ by the two-slope mixing formula, while
+the middle bin loses at least $4p^2(.6)y/(.6+y)$. For $y=0$
+the first two bins fit exactly only at $-c$. A two-bin split
+at any feasible $y\in[-1.1,.4]$ loses strictly by the same
+argument, with an error on the left even at $y=0$.
+Reflect for the right test. These triples extend to full lists
+by adding unit bins until the endpoint strips. Their losses tend,
+as $c\downarrow1$, to
+$$
+ \frac{A(1+w^2)+(p-T/2)^2+(e+(p-e)/w-Tw/2)^2}{2d}<0.81 .
+$$
+
+**Keeping the mark common under perturbations.** Fix such a $c$.
+On nearby paths every three-bin maximiser on either span is
+close to the indicated unique one. Its widths remain strictly
+between one and two, and it beats all two-bin replacements.
+To align the two middle cuts require a point $t$ close to zero
+with
+$$
+ Y(y)-Y(t)\ge |y-t|\qquad (|y|\le .1).
+$$
+For either maximiser replace its near-zero cut $y$ by $t$,
+holding the other cut fixed. This is feasible by the strict
+width margins. Along the line segment between the two cut
+locations and heights the adjacent chord slopes $v_L,v_R$
+satisfy $v_L<v_R$ and $|v_L+v_R|<1$ by proximity to the model.
+If $y\ne t$, the score derivative from $t$ towards $y$ in
+the segment parameter is
+$$
+ (v_L-v_R)[2(Y(y)-Y(t))-(v_L+v_R)(y-t)]<0 .
+$$
+This contradicts maximality, so both lists use $t$, uniquely
+nearest zero. Their other cuts need not agree.
+
+The extra condition has positive probability in arbitrarily
+small uniform neighbourhoods of the model. On $[-.1,.1]$
+subtract the value at the left end. The smooth signal drift
+does not affect null sets by Cameron–Martin. For Brownian
+motion the time of the minimum has positive density near zero.
+Given that time the two rises from the minimum are independent
+meanders, equivalent in law to three-dimensional Bessel
+processes on the corresponding lengths, by the
+[decomposition at an extremum](limit-constants.md#7-the-structure-of-the-free-optimum).
+Each can stay above $s$ and arbitrarily close to $ps$ at all
+elapsed times $s$. Indeed for a three-dimensional Brownian
+motion $Z$, $|Z(s)|/s\to\infty$ almost surely at zero by time
+inversion and transience. On a sufficiently short initial
+interval the two requirements therefore hold with positive
+probability, with strict margins at its end. From there use
+Brownian support around a radial path interpolating to $ps$
+inside the allowed band. Take the minimum time sufficiently
+near zero, undo the recentering by pinning at zero, and
+extend on both sides by independent increments with full
+support. This proves the common-cut assertion.
+
+### Testing three consecutive bins against two on the lattice
+
+**Simulation.** Use the [same paths](#how-large-a-window-at-zero-price)
+at $d=1.9$, price zero and radius $6d$. Impose the [local tests](#testing-every-triple)
+on the grid with zero tolerance. Minimise $C_d$ over a single
+list with both endpoints free in the strips and all widths in $[d,2d]$.
+Each $i\to j$ test requires **every** run of $i$ consecutive bins to
+beat or tie every $j$-bin replacement between the same outer cuts.
+The replacement widths are at least $d$ with no upper bound. Thus
+$3\to2$ allows the new cut to be anywhere feasible, including between
+the two old interior cuts. The final column tests all counts over the
+whole list. Parentheses show Monte Carlo standard errors.
+
+| Steps per $d$ | Paths | No test | $3\to2$ | $3\to2$ and $2\to2$ | $3\to2$ and $3\to3$ | Full |
+|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 1024 | 0.456 (0.006) | 0.630 (0.009) | 0.823 (0.013) | 0.880 (0.014) | 0.939 (0.015) |
+| 16 | 1024 | 0.436 (0.005) | 0.619 (0.008) | 0.849 (0.014) | 0.918 (0.016) | 0.983 (0.017) |
+| 32 | 384 | 0.418 (0.008) | 0.597 (0.013) | 0.819 (0.022) | 0.888 (0.024) | 0.968 (0.026) |
+| 64 | 192 | 0.423 (0.012) | 0.599 (0.021) | 0.829 (0.034) | 0.902 (0.034) | 0.986 (0.039) |
+
+At 16 steps the $3\to2$ test alone raises the minimum by more than
+$10^{-10}$ on $96\%$ of paths. The mean increase is $0.182$ over **all** paths (paired standard
+error $0.005$). The mean after this test stays below $r_*$ at all four resolutions.
+The $3\to3$ test alone gives $0.486$ at 16 steps. Combining the
+two local tests raises the sample mean above $r_*$ at every resolution.
+At 16 steps the combined mean is $0.064$ below that of full winners
+(paired standard error $0.006$).
+
+**Sensitivity to the score tolerance (Simulation).** For the two
+tests together, allow each replacement to improve the score by at
+most $c n^{-1/3}$, for $n$ steps per floor. Use the same paths.
+
+| $n$ | $c=0.1$ | $c=1$ |
+|---:|---:|---:|
+| 8 | 0.871 (0.014) | 0.813 (0.013) |
+| 16 | 0.911 (0.015) | 0.853 (0.014) |
+| 32 | 0.882 (0.023) | 0.833 (0.022) |
+| 64 | 0.899 (0.034) | 0.854 (0.031) |
+
+With $c=1$ the coarsest grid falls below $r_*$. The [limit](#testing-every-triple)
+is the same for both positive constants. The proof gives no error
+estimate at these resolutions.
+
+**Requiring the same cuts (Simulation).** On each path compare the
+[joint and separate tests](#when-the-two-tests-require-different-cuts).
+Here $S$ takes the larger of the two minima on that path, before
+averaging. The gain column uses paired standard errors. The last two
+columns count paths with $S\le r_*$ but no list of cost at most $r_*$
+passing both tests. The last column gives the joint test tolerance
+$n^{-1/3}$ while keeping the separate tests exact.
+
+| $n$ | $S$ | $Q_{23}-S$ | Crossings | With tolerance |
+|---:|---:|---:|---:|---:|
+| 8 | 0.638 (0.009) | 0.242 (0.008) | 279/1024 | 203/1024 |
+| 16 | 0.625 (0.008) | 0.293 (0.011) | 319/1024 | 251/1024 |
+| 32 | 0.604 (0.014) | 0.284 (0.015) | 110/384 | 95/384 |
+| 64 | 0.601 (0.021) | 0.301 (0.020) | 60/192 | 52/192 |
+
+At 64 steps $Q_{23}-S>10^{-10}$ on 190 of 192 paths.
+Most of the mean gain is already present when only single cuts can
+move in the same-count test. Allowing both cuts to move together
+adds $0.073$ (paired standard error $0.009$) above that weaker
+joint test. Even allowing the larger tolerance for both tests, the
+sample mean gain over separate minima is at least $0.253$ to three
+decimals (paired standard error $0.016$). For this last estimate
+take the positive part of the relaxed joint cost minus the exact
+$S$ on each path. This bounds the gain from below since both
+separate minima can only decrease with tolerance.
+
+The [full check](#how-to-recheck-the-calculation) compares all three tables.
+To run only the [lattice program](../sim/homogeneous/local-triples.cpp),
+start in the [simulation directory](../sim/homogeneous/) and save the
+results in a fresh directory.
+
+```sh
+out=$(mktemp -d) &&
+c++ -O3 -std=c++17 local-triples.cpp -o "$out/local-triples" &&
+"$out/local-triples" --levels "$out/local-levels.csv" >"$out/local-triples.csv"
+```
+
+For $3\to2$, tabulate the best split of each possible triple span.
+Keep the cheapest prefix for each last two bins. Appending a bin
+requires testing only the newly completed triple. For $2\to2$ the
+best split fixes the shared cut of the last two bins. For $3\to3$ at
+zero tolerance one can try just the highest-scoring three-bin split on each span,
+since distinct lists at the same endpoints tie with probability zero.
+Each of its two overlapping pairs must also be optimal.
+With positive tolerance keep **all** admissible pairs of last bins,
+testing the newest triple against the larger of $F_2$ and $F_3$.
+Discard a pair already losing more than the tolerance to a single
+moved cut, since this also improves any triple containing the pair.
+
+The [CSV](../sim/homogeneous/local-triples.csv) includes a test against
+all challengers with at least the count of the candidate (`more`),
+and that test combined with $3\to2$ (`both`). For these columns use the
+best score at each count and fixed endpoints, then compare to all higher
+counts. In this step restricting widths to $2d$ loses nothing since
+a wider bin admits an improving split almost surely.
+
+The program checks exhaustive enumeration on tiny grids, reflection
+and nesting of the tests. The full means agree with the earlier
+radius-six table to six decimals. The calculations use floating point.
+Sampling errors cover neither arithmetic nor the passage to continuous
+cuts, and none of the lattice means certifies the continuum comparison.
+No human has read this.
+
+**How many overlapping triples? (Simulation)** Use the same samples
+and both kinds of challenger. Mark a nearest cut, allowing either
+mark at a tie, and use the [two shared bins](#sharing-two-bins-between-neighbouring-triples).
+First allow separate lists for the two nearest triples, then match
+their marked cut, then require the same two bins. Continue outwards
+to $j$ triples on each side. Here are the mean losses with zero
+tolerance. Parentheses give standard errors.
+
+| $n$ | $D_{\rm sep}$ | $D_{\rm cut}$ | $H_1$ | $H_2$ | $H_3$ | $H_4=Q_{23}$ |
+|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 0.622 (0.010) | 0.664 (0.010) | 0.669 (0.011) | 0.824 (0.014) | 0.875 (0.014) | 0.880 (0.014) |
+| 16 | 0.603 (0.009) | 0.649 (0.010) | 0.654 (0.010) | 0.850 (0.015) | 0.914 (0.016) | 0.918 (0.016) |
+| 32 | 0.586 (0.015) | 0.628 (0.016) | 0.638 (0.016) | 0.817 (0.023) | 0.883 (0.024) | 0.888 (0.024) |
+| 64 | 0.577 (0.021) | 0.614 (0.022) | 0.627 (0.023) | 0.818 (0.034) | 0.886 (0.034) | 0.902 (0.034) |
+
+At 64 steps, using the same bins raises the mean by $0.051$
+(paired standard error $0.008$) over separate lists and by
+$0.013$ ($0.004$) over matching the mark alone. On 10 of 192
+paths $D_{\rm sep}\le r_*<H_1$. One of those also has
+$D_{\rm cut}\le r_*$. Even testing all other triples while
+omitting one of the two nearest gives $D_{\rm omit}\le r_*<H_1$
+on two paths. Over all paths the mean of $Q_{23}-D_{\rm omit}$
+is $0.056$ ($0.011$).
+
+The largest increase comes from the second triple on each side.
+For the [32-level count](#how-much-do-crossings-contribute), three
+per side clear eight levels on average at all four resolutions at
+zero tolerance. At tolerance $n^{-1/3}$ all four averages are below
+eight, even with every triple. These comparisons are exploratory.
+
+| $n$ | $H_1$ levels | $H_2$ levels | $H_3$ levels | $H_3$ levels with tolerance |
+|---:|---:|---:|---:|---:|
+| 8 | 5.08 (0.16) | 7.34 (0.19) | 8.10 (0.19) | 7.16 (0.18) |
+| 16 | 4.88 (0.15) | 7.71 (0.20) | 8.62 (0.21) | 7.69 (0.20) |
+| 32 | 4.61 (0.24) | 7.20 (0.32) | 8.20 (0.34) | 7.44 (0.32) |
+| 64 | 4.45 (0.34) | 7.26 (0.48) | 8.25 (0.47) | 7.70 (0.47) |
+
+In the same shell, run the overlap calculation with
+
+```sh
+"$out/local-triples" --overlap >"$out/local-overlap.csv"
+```
+
+The [output](../sim/homogeneous/local-overlap.csv) uses tolerance
+factors zero and one. The last four columns count crossings of
+$r_*$ from $D_{\rm sep}$ to $H_1$, $D_{\rm cut}$ to $H_1$,
+$D_{\rm omit}$ to $H_4$ and $D_{\rm omit}$ to $H_1$ respectively.
+
+For a given $i,t,k$ store the cheapest extension left of $i$
+with up to $j$ successive triples tested. At $j=0$ use an
+unrestricted prefix. At $j>0$ try each preceding cut $a$,
+check the triple $(a,i,t,k)$ and add the cost of $(a,i)$ to
+the stored value at $(a,i,t)$ with $j-1$ tests. Stopping in
+a strip costs zero. Run the same recursion backwards from the
+right. For $D_{\rm omit}$ skip only the first comparison on
+the relevant side. If this leaves a single exterior bin before
+the strip, that untested pair need not be an optimal split.
+
+For $H_j$ join the two extensions at the same $i,t,k$.
+For a one-sided test use an unrestricted extension on the
+other side. Minimise each one-sided cost at fixed $t$ before
+taking the maximum for $D_{\rm cut}$, or minimise over $t$
+as well before taking the maximum for $D_{\rm sep}$. The code
+checks all minima by enumeration on tiny grids, including
+reflection and both tolerances. For every sampled path at zero
+tolerance it checks $H_4$ against the full forward recursion.
+No human has read this.
+
+### How much do crossings contribute?
+
+**Simulation.** On the [same grids](#testing-three-consecutive-bins-against-two-on-the-lattice)
+let $D=Q_{23}-S$ and $F=\{S\le r_*<Q_{23}\}$. Credit the **whole**
+gain on every crossing, including the part below $r_*$. This gives
+sample means below $r_*$ at all four resolutions. Each gain column
+averages over all paths, assigning zero outside its event. Parentheses
+are paired standard errors.
+
+| $n$ | $D$ on $Q_{23}\le r_*$ | $D$ on $F$ | $D$ on $S>r_*$ | $S+D1_F$ |
+|---:|---:|---:|---:|---:|
+| 8 | 0.068 (0.003) | 0.107 (0.006) | 0.067 (0.007) | 0.744 (0.011) |
+| 16 | 0.071 (0.003) | 0.137 (0.009) | 0.086 (0.009) | 0.762 (0.012) |
+| 32 | 0.082 (0.005) | 0.132 (0.014) | 0.069 (0.011) | 0.737 (0.020) |
+| 64 | 0.086 (0.008) | 0.132 (0.016) | 0.082 (0.019) | 0.733 (0.027) |
+
+Crossings account for $44$ to $47\%$ of the sample gain. At 64 steps
+either of the other columns alone almost fills the remaining shortfall.
+These comparisons use zero tolerance. No human has read this.
+
+**A sufficient sum of probabilities (Paper).** At $d=1.9$ and price
+zero set $b=d^2/12$, $v=d(Q_{23}-b)$ for the continuous window, and
+$$
+ N=\sum_{j=1}^{32}1_{\{8v>j\}} .
+$$
+If $\sum_{j=1}^{32}\Pr(8v>j)\ge8$, then $R(1.9,0)>r_*$.
+Indeed $N\le 8v$ on every path. By [restriction](#testing-every-triple),
+$$
+ R(1.9,0)\ge E Q_{23}\ge b+\frac{E N}{8d}
+ \ge b+\frac1d>0.8271>r_* .
+$$
+This discards excess above four in scaled units. The eighth level
+is just above $r_*$. The [height box recursion](#bounding-the-joint-minimum-on-a-height-box)
+can bound all 32 probabilities at once. Credit each box its lower
+mass times the number of levels strictly below its lower cost bound
+in the same units. The resulting sums converge to $E N$ under the
+refinement there. Indeed the lower costs converge from below on
+the admitted paths, so even at a tie the strict indicator is eventually
+correct. The counts are bounded and the discarded probability tends to
+zero. There is no need for an assumption on atoms. This argument
+has had no independent AI review. No human has read this.
+
+**Simulation.** The [counts at each level](../sim/homogeneous/local-levels.csv)
+give these sample means of $N$ using the grid version of $Q_{23}$.
+The tolerance is $c n^{-1/3}$ in the score test. Compute standard
+errors from the count per path, since the 32 events are nested.
+
+| $n$ | $c=0$ | $c=0.1$ | $c=1$ |
+|---:|---:|---:|---:|
+| 8 | 8.16 (0.19) | 8.04 (0.19) | 7.20 (0.18) |
+| 16 | 8.68 (0.21) | 8.57 (0.21) | 7.74 (0.20) |
+| 32 | 8.28 (0.34) | 8.20 (0.33) | 7.51 (0.32) |
+| 64 | 8.49 (0.48) | 8.43 (0.48) | 7.89 (0.47) |
+
+At 64 steps and zero tolerance the four successive groups of eight
+levels contribute $5.81,1.90,0.56,0.22$. The first sixteen alone
+fall short at every resolution. The larger tolerance leaves even
+the full sum below eight on all grids. We chose the levels after
+exploring the samples. The small margins, sampling error and unknown
+grid error leave the continuous sum open. No human has read this.
 
 ### Cost of the direct calculation at radius six
 
@@ -1172,6 +2174,115 @@ half-integer multiples of $d$ has nominal noise zero at every
 knot. On the entire second event this list has central cost at
 most $b+(0.2/d)^2$.
 
+### Bounding the joint minimum on a height box
+
+**Proposition (Paper).** With the same [height boxes](#integrating-over-heights-instead-of-increments)
+one can form converging lower sums for $E Q_2$, $E J$ and $E Q_{23}$
+at zero price and $d=1.9$. For $m$ cut steps per floor, each box
+uses $O(m^4)$ operations and $O(m^3)$ storage, independent of the
+number of cost levels in the [whole-list calculation](#a-score-test-on-continuous-paths).
+This proof has had no independent AI review. No human has read this.
+
+Use the same edge scores and integer costs as in that calculation.
+For each pair of moving endpoint cells $i,l$, compute two lower
+bounds on challenger scores. One allows two bins. The other takes
+the maximum for two or three bins. Use fixed interior grid nodes,
+requiring index gaps at least $m+1$ for the first edge and $m$
+thereafter. Indeed only the left endpoint can move towards the first
+interior cut. Equality at the floor is allowed in the local tests.
+If there is no such split, skip that comparison. To compute the
+three-bin bound, tabulate the two-bin lower scores with the right
+endpoint at a fixed grid node, then maximise over the last interior
+node. This takes $O(m^3)$ operations.
+
+Keep the cheapest prefix for each triple of cut cells $i,j,k$ of
+its last two bins. Start with all two-bin prefixes starting in the
+left strip. Append a bin ending at $l$, using gaps from $m$ through
+$2m$ for all candidate edges. Reject the extension if the sum of
+the three upper edge scores is below the challenger bound for $i,l$.
+Use the two-bin bound for $Q_2,J$ and the combined bound for $Q_{23}$.
+For $J,Q_{23}$ also check every newly formed pair, including the
+initial pair, against two bins. Retain the minimum cost at $j,k,l$.
+End in the right strip and use the same cost cap and conversion
+$b+k/q$ as before. There are $O(m^3)$ states with $O(m)$ extensions
+each. This gives the asserted operation and storage bounds.
+
+Every actual passing list survives in its floor cells, possibly
+represented by a cheaper prefix. All future tests depend only on
+the last two bins. In particular, having different possible heights
+at a shared cut in the separate edge bounds is safe. Conversely,
+on shrinking boxes and tubes the edge bounds along any converging
+sequence of cuts tend to the true scores and costs. If a limiting
+triple lost to some replacement, that replacement could be made
+strict by mixing with equal widths. With zero spare length the only
+possible equal-count replacement is the original one. The same
+reasoning applies to pairs. The strict replacement would be detected
+on all fine grids by rounding its internal cuts. Thus any limit list
+passes the continuous tests. Use the same cost rounding, truncation,
+box masses and domination as in the whole-list calculation.
+
+**Checks (Computer-assisted).** The [integer program](../sim/homogeneous/check-local-score.js)
+compares the three recursions with exhaustive list and replacement
+enumeration on small grids. There has been no independent review.
+No human has read this.
+
+* On the [deterministic crossing path](#when-the-two-tests-require-different-cuts)
+  use 16 steps per floor and restrict **all** cuts to nodes. No
+  extra step is needed for the first gap. The grid minimum for
+  $Q_2$ lies in $[0.701529,0.701536]$, and both $J,Q_{23}$ give
+  values in $[0.926740,0.926746]$. Many splits tie on the linear
+  pieces, so use the raw rational scores with common denominator
+  after scaling, keeping all ties. The checker rounds edge costs
+  outwards to millionths with $2.618969<T<2.618970$. This checks
+  the construction on a grid. The continuous crossing follows from
+  the separate argument above.
+* On the preceding height box with peak 8, divide each observation
+  step into nine cut steps. At $q=K=100$ the lower bounds above $b$
+  are respectively $0.17,0.18,0.81$. Hence the joint test alone
+  certifies $Q_{23}>1.11$ there. The differences of the lower bounds
+  do not estimate the differences of the minima.
+* To separate the minima themselves, use the same height errors
+  and bridge tube with a tent of height 40 on $[-d,d]$. Take 16
+  cut steps per observation step and $q=100,K=20000$. The joint
+  test gives $Q_{23}\ge b+128.32$. On the entire box
+  $S<113.12$, so $Q_{23}-S>15.5$. This is a check on a rare event,
+  far too small to establish the mean target.
+
+Here is the upper bound on $S$. In floor units take the four bins
+with cuts $-4,-2,0,2,4$ for $Q_2$. The rescaled peak height is
+$L=40/\sqrt d\in(29,29.1)$. On either triple write
+$r=(x-a)(b'-x)$ for a trial cut $x$ between the endpoints $a,b'$.
+Thus $5\le r\le9$. Up to sign, the normalised two-bin contrast is
+$$
+ \sqrt{6/r}\,[L f(x)-Tr/2+\xi],\qquad
+ f(x)=(1-|x|)_+,\quad T=d^{3/2},\quad |\xi|\le0.8/\sqrt d .
+$$
+The error allows $0.7$ at the cut and $0.1$ at the outer chord in
+original units. We have $f(x)/\sqrt r\le1/\sqrt8$ by concavity
+of $\sqrt r$ on each half of the tent. The absolute contrast is
+therefore at most
+$$
+ \max\{\sqrt{3/4}\,L-\sqrt{15/2}\,T,\ 3\sqrt{3/2}\,T\}
+       +\sqrt{6/5}\,0.8/\sqrt d <19.
+$$
+In the old triple the split of the two bins on one side of zero
+has absolute contrast at least $L/2+2T-0.2/\sqrt d>19$. Since
+squared contrasts add under successive splits, the triple wins.
+For $Q_3$ use the rigid half-integer lattice. Looking only at
+observation nodes gives
+$$
+ Q_2\le 4b+(40.2/(2d))^2,\qquad
+ Q_3\le b+(20.2^2+0.2^2)/(2d^2).
+$$
+
+The wide box with its tubes has mass above $10^{-412}$. In the
+height integral use independent uniform errors on $[-0.1,0.1]$
+with initial error zero. Their differences have mean zero and
+expected sum of squares below $0.16$. Four nominal increments
+have magnitude 20. By Jensen the integral of the exponential factor
+is at least $\exp(-(1600+0.16)/1.9)>e^{-843}$. Multiply by
+$(0.08186\cdot0.1569)^{24}$ as in the preceding check.
+
 ### A benchmark without the score
 
 **Proposition (Computer-assisted).** Let $G$ average over $[-d,d]$
@@ -1179,38 +2290,20 @@ the cheapest density $c(I)$ among **all** bins $I$ of length in
 $[d,2d]$ containing the point, allowing a different bin at each
 point. At $d=1.9$ we have
 $$
- 0.3049 < E G \le E Z_{6d,d},\qquad E G < 0.702 .
+ 0.3049 < E G \le E Z_{6d,d}.
 $$
 This is a separate baseline for the local problem. The
-[global risk bound](bin-response.md#7-a-lag-shorter-than-every-bin)
-$R(1.9,0)>0.647$ does not give the same lower bound for the smaller
-local minimum. The upper bound here applies even if one insists on
-a single partition across the test interval but drops the score
-condition. No independent review has been made. No human has read this.
+[global risk bound](bin-response.md#using-the-score-of-a-split)
+$R(1.9,0)>0.6513$ does not give the same lower bound for the smaller
+local minimum. The [sharper upper bound below](#how-many-paths-must-the-score-comparison-cover)
+uses different bins at each point. The computer-assisted lower bound
+awaits independent review. No human has read this.
 
-**Upper bound.** Try two partitions with width $d$, one with a cut
-at the origin and one shifted by half a bin. Both fit the endpoint
-strips. Let $J_0,J_1$ denote their central noise costs multiplied by
-$d$. Each has mean one. Use two independent standard normal coordinates
-$X,Y$ of the white noise given by the step functions on the four
-consecutive half bins of $[-d,d]$ with values
-$$
- (1,1,-1,-1)/\sqrt{2d},\qquad (-1,1,1,-1)/\sqrt{2d},
-$$
-zero elsewhere. Projecting the bin indicators gives
-$$
- E[J_0-J_1\mid X,Y]=
- \tfrac7{16}(X^2-1)-\tfrac5{16}(Y^2-1).
-$$
-Indeed the unshifted bins have weights $1/2,1/2$ and give quadratic
-coefficients $1/2,0$. The shifted bins have weights $1/4,1/2,1/4$
-and give $1/16,5/16$, with cross terms cancelling by reflection.
-Test the difference against the sign of $X^2-Y^2$. By symmetry and
-$E|X^2-Y^2|=4/\pi$, this gives $E|J_0-J_1|\ge3/(2\pi)$.
-Thus the mean of the cheaper cost is at most
-$d^2/12+(1-3/(4\pi))/d<0.702$.
+For the minimum over a single list $U$, see the [lower tail](#paths-close-to-the-minimum-loss),
+the [pair bound](#pairing-points-one-bin-apart) and the
+[upper bound using four lattices](#why-moving-the-cuts-alone-cannot-suffice).
 
-**Lower bound.** Fix a point. In units of $d$, read independent
+**Lower bound for $E G$ (Computer-assisted).** Fix a point. In units of $d$, read independent
 standard Brownian increments $B_1,B_2$ on the left and right,
 oriented so their sum is the increment across the bin divided by
 $\sqrt d$. For left and right lengths $s,t$, put $l=s+t$,
@@ -1279,12 +2372,14 @@ still requires a bound over much more of the Brownian law.
 $Z=Z_{6d,d}$, $b=d^2/12$ and take $G$ from the
 [benchmark without the score](#a-benchmark-without-the-score). Then
 $$
- P(Z\ge b+1/190)>0.0013,\qquad
- P(Z\ge b+1/190,\ G=b)>10^{-8},\qquad
- E Z>E G+5\cdot10^{-11}.
+ P(\mathrm{V})>0.0013,\qquad
+ P(\mathrm{V}\text{ and }\mathrm{ZC})>10^{-8}.
 $$
-The first probability includes the second. The gain in the mean
-uses only the second event. A common score comparison handles all
+On the event (V) below $Z\ge b+1/190$. With (ZC) as well, $G=b$.
+For larger gains see the [centred pair](#one-new-cut-in-place-of-two).
+For a larger probability at a smaller gain see the
+[lower tail](#paths-close-to-the-minimum-loss).
+A common score comparison handles all
 cut positions, and reflection integrates over the paths between
 observations. An independent AI agent refereed the proof and the program,
 recomputed both probabilities and found no error. No human has read this.
@@ -1405,7 +2500,3057 @@ cell width is $\exp(-k^2/(200t))/\sqrt{200\pi t}$. Bound it using
 $3.141592<\pi<3.141593$, integer square roots, and the cubic and
 quadratic Taylor bounds at $1/(200t)$ raised to the power $k^2$
 with outward rounding to $10^{-18}$. Subsequent products and sums
-are exact. Finally use $Z\ge G$ everywhere to get the mean bound.
+are exact.
+
+### How many paths must the score comparison cover?
+
+**Proposition (Paper).** At zero price let $Z=Z_{6d,d}$ and $b=d^2/12$
+for $d>0$. For the pointwise benchmark $G$,
+$$
+ E G\le b+\frac{1-3/\pi}{d}.
+$$
+At $d=1.9$ this is below $0.325$. For **every** path event $F$
+of probability at most $0.075$,
+$$
+ E G+E[(Z-G)1_F]<0.82<r_* .
+$$
+Thus even exact evaluation on the most favourable $7.5\%$ of paths
+cannot certify the comparison if one uses only $G$ on the rest.
+This does not preclude using stronger bounds on those paths.
+An independent AI agent checked these bounds. No human has read this.
+
+**All translates of a unit bin.** In the units of the
+[height barriers](#grouping-paths-by-height-barriers), fix a point $x$.
+The noise increments
+$X(s)=B(x+s)-B(x+s-1)$, $0\le s\le1$, have covariance $1-|s-t|$.
+Given their two independent standard normal endpoints, this is a
+linear interpolation plus a standard bridge multiplied by $\sqrt2$,
+as follows by subtracting the endpoint covariances.
+With $Q=\bar\Phi$ and $\varphi$ the standard normal density, reflection
+on the bridge gives, for $y\ge0$,
+$$
+ \begin{aligned}
+ \Pr\{\min_s X(s)>y\}
+ &=Q(y)^2-\int_{a,b'>0}\varphi(y+a)\varphi(y+b')e^{-ab'}\,da\,db'\\
+ &=Q(y)^2-\varphi(y)[\varphi(y)-yQ(y)] .
+ \end{aligned}
+$$
+In the integral put $v=a+b'$ to get
+$\varphi(y)\int_0^\infty v\varphi(y+v)\,dv$.
+The probability for $\min_s|X(s)|>y$ is twice this by continuity
+and symmetry. Integration by parts gives
+$$
+ \int_0^\infty yQ(y)^2\,dy
+ =\int_0^\infty y^2\varphi(y)Q(y)\,dy
+ =1/8-1/(4\pi),\qquad
+ \int_0^\infty y\varphi(y)^2\,dy=1/(4\pi).
+$$
+Hence $E\min_s X(s)^2=1-3/\pi$. Every point may use its own
+translate, giving the bound for $E G$ by integration.
+
+**The cost on a rare event.** Still at a fixed point, let $H$
+be the largest excess over $A$ of the scaled loss density among
+bins containing that point of lengths $1\le l\le2$. For $v\ge10$
+and $d=1.9$, a bin attaining $H>v$ must have
+$$
+ |\Delta B|>l\sqrt{v-A(l^2-1)}\ge \sqrt v\,(1+l)/2 .
+$$
+For the second inequality square both sides and use
+$4A l^2(l+1)/(3l+1)\le 12A<10$.
+For a positive increment the sum of two independent Brownian suprema
+with drift $-\sqrt v/2$, one on each side, must therefore exceed
+$\sqrt v/2$. Each is exponential of rate $\sqrt v$. Allowing both
+signs gives $\Pr(H>v)\le2(1+v/2)e^{-v/2}$.
+At every point pay 10 on $F$ and the excess over 10 everywhere.
+Averaging and using $G\ge b$ gives
+$$
+ d E[(Z-G)1_F]\le 10\Pr(F)+28e^{-5}.
+$$
+Since $e^5>148$ by its Taylor sum through degree 12 and
+$\pi<3.14160$, the two bounds give the claim.
+
+### Paths close to the minimum loss
+
+**Theorem (Paper).** At zero price take $d>0$, $b=d^2/12$ and
+$Z=Z_{6d,d}$. Write $U$ for the minimum of $C_d$ in the same window
+with the same endpoint strips and width bounds, dropping the score test.
+Then $b\le G\le U\le Z\le Z^{\rm ex}_{6d,d}$. The distinction
+between choosing each bin separately and choosing a common list
+persists at every floor,
+$$
+ \Pr(G=b)\ge 1/2-1/\pi>0.1816,\qquad
+ \Pr\{2d(U-b)\le v\}\asymp_d\sqrt v\quad(v\downarrow0).
+$$
+The same order holds with either version of $Z$ in place of $U$.
+At $d=1.9$ we have
+$$
+ \Pr\{2d(U-b)\le v\}\le 17\sqrt v\quad(0<v\le1/8000),\qquad
+ E(U-G)>1.8\cdot10^{-6}.
+$$
+In particular on more than $11\%$ of paths $G=b$ and
+$2d(Z-b)>1/62500$. The improvement covers enough paths to pass
+the [necessary probability test](#how-many-paths-must-the-score-comparison-cover),
+but its guaranteed size is small. An independent AI agent checked the proof and constants.
+No human has read this.
+
+**Why the pointwise minimum has an atom.** Measure length in units
+of $d$ and translate the central interval to $[0,2]$. For standard
+Brownian motion $B$ in these units put $X(t)=B(t+1)-B(t)$.
+At $x$ the cheapest density equals $b$ exactly when $X$ has a zero
+on $[x-1,x]$. This uses compactness, and the minimum depends
+continuously on $x$ by translating bins. Thus $G>b$ exactly when
+some such interval is free of zeros.
+
+Let $p(h)$ be the probability of no zero on $[0,h]$. For $0<h\le1$
+the covariance $1-|s-t|$ gives a bridge of variance rate two given
+the endpoints, now of correlation $1-h$. As in the
+[unit-bin calculation](#how-many-paths-must-the-score-comparison-cover),
+$$
+ p(h)=\tfrac12+\frac{\arcsin(1-h)}\pi
+          -\frac{\sqrt{h(2-h)}}\pi .
+$$
+Indeed the first two terms give the probability of like signs by
+the normal angle formula. For positive endpoints $a,c$ the crossing
+probability $e^{-ac/h}$ times their density is
+$\exp[-(a+c)^2/(2h(2-h))]/(2\pi\sqrt{h(2-h)})$.
+Integrate in $a+c$ and double for the two signs.
+
+Test $x$ on a mesh $\eta=2/n$. The probability of any zero-free
+window is bounded on this mesh by $p(1)+n[p(1)-p(1+\eta)]$,
+counting the first window and transitions into a zero-free window.
+But $p(1)-p(1+\eta)\le p(1-\eta)-p(1)$, since one may shorten
+the required zero-free part from $[0,1]$ to $[\eta,1]$ while still
+requiring a zero on $[1,1+\eta]$. A zero-free window persists
+under small translations. Letting the mesh decrease to zero gives
+$\Pr(G>b)\le p(1)-2p'(1-)=1/2+1/\pi$.
+
+**Moving endpoints.** Put $A=d^3/12$, $h=1/(2A)$. If
+$2d(C_d-b)\le v$, the widths $l_i$ and positive overlap lengths
+$w_i$ with $[0,2]$ satisfy
+$$
+ \sum_i w_i[A(l_i^2-1)+(\Delta B_i/l_i)^2]\le v,\qquad
+ l_i\le1+hv/w_i,\qquad |\Delta B_i|\le l_i\sqrt{v/w_i}.
+$$
+We use the following bound for $k$ consecutive bins. Suppose their
+$k+1$ endpoints lie in ordered disjoint deterministic intervals of
+lengths $v t_j$ with gaps at least $g>0$. The probability that all
+increments can have absolute values at most $r_i\sqrt v$ is bounded by
+$$
+ \left(\frac v{2\pi g}\right)^{k/2}
+ \det\left(\operatorname{diag}(2r_i)+D\operatorname{diag}(a_j)D^t\right),
+ \qquad a_j=\sqrt{8t_j/\pi},
+$$
+where $D$ takes successive differences of $k+1$ coordinates.
+
+To see this, expose the Brownian increments within the endpoint
+intervals. The independent Gaussian increments in the gaps have
+joint density bounded by $(2\pi g)^{-k/2}$. Their allowed region
+is contained in a translate of the sum of a box of sides
+$2r_i\sqrt v$ and segments along the columns of $D$, each scaled by
+the corresponding Brownian range. The volume of a sum of segments
+is the sum of absolute determinants of all choices of $k$ segments.
+Indeed adding a segment increases volume by its length times the
+perpendicular projected volume, giving the formula by induction.
+Each range occurs at most once per term, so independence lets us
+replace it by its mean $a_j\sqrt v$ by reflection. Every square
+minor of $[I\ D]$ is $0$ or $\pm1$ by expansion along sparse columns
+(if none, the rows sum to zero). Thus absolute minors equal their
+squares and Cauchy–Binet gives the determinant. This also proves
+monotonicity in all $r_i,a_j$.
+
+**Covering the cuts.** For sufficiently small $v$ there are two or
+three bins with positive overlap. A single bin would need width at least two,
+and four bins would put two whole bins strictly inside the interval.
+With two, one overlap is at least one, so the other is at least
+$1-hv$. Both widths are at most $1+2hv$. The three endpoints are
+within $O_d(v)$ of $0,1,2$. With three, reflect if necessary to
+write the overlaps as $s,1+e,r$ with $s\le r$ and $0\le e\le hv$.
+If $s\le12v$, the last two bins again have endpoints within $O_d(v)$
+of $0,1,2$. These cases cost $O_d(v)$ in probability by the bound
+with $k=2$.
+
+Otherwise cover $s\le1/2$ by panels $[u,u+12v]$, $u=12jv$,
+$j\ge1$. Put $r_0=(1-hv)/2\le r$. The four endpoint intervals are
+$$
+ \begin{aligned}
+ &[u-1-hv/u,u-1+12v], &&[u,u+12v],\\
+ &[u+1,u+1+(12+h)v], &&[u+2,u+2+(12+h+h/r_0)v].
+ \end{aligned}
+$$
+Take $g=1-(12+h)v$ and
+$(r_1,r_2,r_3)=((1+hv/u)/\sqrt u,1+hv,(1+hv/r_0)/\sqrt{r_0})$.
+Only $r_1$ and $a_0$ can grow with $1/\sqrt u$. Both multiply the
+same coordinate direction so they never occur together. This gives
+$O_d(v^{3/2}/\sqrt u)$ per panel. Summing and allowing for reflection
+gives $O_d(\sqrt v)$.
+
+**Constants at $d=1.9$.** Here $h<0.875$ and $v\le1/8000$.
+For the two-bin estimate above use $[-3v,12v]$, $[1-v,1+13v]$,
+$[2,2+15v]$ and their reflections, since in the small-$s$ case
+$r\ge1-13v$. Take $r_i=1.002$, $a_j\le6.2$, $g=1-14v$.
+The determinant is at most $(2.004+12.4)^2-6.2^2<170$,
+so these cases cost at most $55v\le0.62\sqrt v$.
+
+On the remaining panels $r_0>0.499$, $(2\pi g)^{-3/2}<0.064$
+and entrywise upper bounds are
+$$
+ (2r_i)\le(2.146/\sqrt u,2.001,2.837),\qquad
+ (a_j)\le(5.53+1.494/\sqrt u,5.53,5.73,6.11).
+$$
+With $D_2=2.001+5.53+5.73$ and $D_3=2.837+5.73+6.11$, the
+tridiagonal determinant is at most
+$(11.06+3.64/\sqrt u)(D_2D_3-5.73^2)-5.53^2D_3$.
+Since $12v\sum_{u\le1/2}u^{-1/2}\le\sqrt2$ the total coefficient of
+$\sqrt v$ is at most
+$$
+ 0.62+\frac{2(0.064)}{12}
+ \left[(5.53+3.64\sqrt2)(D_2D_3-5.73^2)-5.53^2D_3/2\right]<17.
+$$
+Integrating $0.1816-17\sqrt v$ up to its zero and dividing by
+$2d$ yields $E(U-G)\ge 0.1816^3/(6d\cdot17^2)$ by restricting
+to $G=b$.
+
+**Why the exponent is sharp even for exact winners.** Return to
+$[-1,1]$. Try ten unit bins on $[-5+s,5+s]$, $1/4\le s\le3/4$.
+For $\|B\|_{\infty,[-6,6]}\le c_d$ with $c_d>0$ sufficiently small
+each list wins at its endpoints. Ten is the largest feasible count
+and forces these cuts. At zero noise any lower count loses at least
+$A(10^3/9^2-10)$ in score by convexity of the cubic. The score
+perturbation is uniformly $O_d(c_d+c_d^2)$ since every width is at
+least one.
+
+Set $\epsilon=\sqrt{v/2}$ and let $Y$ be the length of phases $s$
+where this small supremum condition holds and the three increments
+meeting $[-1,1]$ have absolute values at most $\epsilon$.
+Then $E Y\ge c\epsilon^3$ for small $\epsilon$, with $c>0$
+depending on $d$. Indeed subtract the conditional mean path given
+these three independent standard normals. It is the integral from
+zero of their values on the corresponding unit intervals and zero
+elsewhere. The residual is independent of the normals and has a
+uniformly positive chance of supremum at most $c_d/2$, since this
+holds whenever the original supremum is below $c_d/14$.
+
+For phases distance $t\in(0,1/2]$ apart, condition on the first
+three increments. The next three equal those increments plus
+successive differences of four prefix increments of length $t$.
+Conditionally the prefixes are independent with variances
+$t(1-t),t(1-t),t(1-t),t$. The difference matrix has full row rank,
+so the conditional density is bounded by a constant times $t^{-3/2}$.
+Ignoring the supremum in this upper bound,
+$$
+ E Y^2\le C\epsilon^3\int_0^{1/2}\min(1,\epsilon^3 t^{-3/2})\,dt
+ \le C'\epsilon^5.
+$$
+Thus $\Pr(Y>0)\ge(E Y)^2/E Y^2\ge c'\epsilon$. Each such path
+admits an exact winner with total excess at most $2\epsilon^2=v$,
+as required.
+
+### Pairing points one bin apart
+
+**Proposition (Computer-assisted).** At $d=1.9$ the
+[common list minimum](#paths-close-to-the-minimum-loss) satisfies
+$$
+ E U>0.321047,\qquad \Pr\{U>r_*\}>0.000125.
+$$
+At zero price the same bounds hold for $Q_2,J,Q_{23},Z_{6d,d}$.
+For stronger bounds on the mean and loss probabilities see
+[two increments at a common cut](#two-increments-at-a-common-cut).
+An independent AI agent checked the original pair and last-passage
+arguments. The width charges, first-visit argument and revised
+numerical bounds have had no independent review. No human has read this.
+
+**The total increment.** In units of $d$ let $B$ be the rescaled
+Brownian motion and $A=d^3/12$. Pair $x$ with $x+1$ for $-1<x<0$.
+For any one list, away from its finitely many cuts the two points
+are in the same bin or adjacent bins. Suppose their average scaled
+excess over $A$ is at most $v$. The union of their bins must then
+be $[x-s,x+1+t]$ with $s,t\in[0,L]$, where
+$L=\min(2,\sqrt{1+2v/A})$. The total noise increment across this
+span has magnitude at most
+$$
+ k=\begin{cases}2\sqrt v,&v\le A,\\(v+A)/\sqrt A,&v>A.\end{cases}
+$$
+Indeed put $e=\sum_i(l_i^2-1)$ for the two widths. Cauchy bounds
+the squared sum of the increments by $(2+e)(2v-Ae)\le k^2$.
+For a single bin count it twice, which even gives $k/2$.
+
+Hence the following event excludes every such pair. The increment
+$B(x+1)-B(x)$ exceeds $k$ plus the sum of the two suprema of
+$B(x-s)-B(x)$ and $B(x+1)-B(x+1+t)$ for $s,t\in[0,L]$.
+Use both signs, which are disjoint. By reflection and independence
+on disjoint intervals their combined probability is
+$$
+ p(v)=2\Pr\{N>k+\sqrt L(|N_1|+|N_2|)\}
+ =8\int_0^\infty(2\Phi(y)-1)\varphi(y)
+            \bar\Phi(k+\sqrt{2L}y)\,dy
+$$
+for independent standard normals. The last step rotates $N_1,N_2$
+through $45$ degrees to express their absolute sum as $\sqrt2$
+times the larger rotated absolute value. Integrate these event
+indicators over $x$ and the layers $v$ before minimising. This is a
+simultaneous lower bound for every list, since the exceptional pairs
+for each list have measure zero. Thus
+$$
+ E U\ge \frac{A+\int_0^\infty p(v)\,dv}{d}.
+$$
+
+**Using the minimum span.** We can also charge for the distance
+between the two outer cuts. Let $M_i$ be the two suprema and $N$ the
+unit increment in the preceding proof. For each outward Brownian
+motion let $T_i(h)$ be the last time in $[0,L]$ at which it is
+at least $M_i-h$. There is another disjoint event excluding cheap pairs,
+$$
+ h=k+M_1+M_2-N\in(0,k/2),\qquad T_1(h)+T_2(h)<1 .
+$$
+Indeed a single bin could contribute at most $k/2$ in absolute noise.
+Adjacent bins require $s+t\ge1$, yet both outward paths must be
+within $h$ of their maxima to keep the total noise at most $k$.
+Again use both signs, disjoint since the displayed event forces $N>0$.
+
+Write $\varphi_t$ for the centred normal density of variance $t$,
+$Q=\bar\Phi$ and $g_z(t)=z\varphi_t(z)/t$ for the first passage
+density at $z>0$. For fixed $h>0$, $m>0$ and $0<a<L$, reflection
+up to $a$ and independence afterwards give
+$$
+ \begin{aligned}
+ \Pr\{M\in dm,T(h)<a\}/dm
+ &=2\int_h^\infty g_{m+w}(a)
+       [2\Phi((w-h)/\sqrt{L-a})-1]dw\\
+ &=4\varphi_L(m+h)Q((m+h)\sqrt{1/a-1/L}).
+ \end{aligned}
+$$
+Here $w$ is the fall from the maximum at time $a$. The second step
+integrates by parts and completes the square. Differentiating in $a$
+gives joint density $\sqrt{2/\pi}\,g_{m+h}(a)/\sqrt{L-a}$ on
+the open strip. Any atom at $L$ is irrelevant.
+
+Integrate over $N$ first, substituting $h=k+M_1+M_2-N$.
+Set $y=m_1+m_2$, $z=y+2h$ and $u=a_1+a_2$.
+Use $\sqrt{(L-a_1)(L-a_2)}\le L-u/2$ and
+$g_{m_1+h}*g_{m_2+h}=g_z$ by the strong Markov property.
+Integrating $m_1$ over $[0,y]$ gives the following lower bound
+on the additional probability including both signs,
+$$
+ \frac4\pi\int_0^{k/2}\int_0^\infty y\varphi(k+y-h)
+   \int_0^1 \frac{g_z(u)}{L-u/2}\,du\,dy\,dh .
+$$
+
+**Charging for width on the two sides.** The following refinement
+keeps the same two probability formulas but allows a shorter horizon
+$L$ in both. Use $D$ for either outward Brownian motion. In place of
+its ordinary maximum use
+$$
+ M=\sup_{r\ge0}\{D(r)-c(r-b_0)_+\},\qquad b_0\ge1,\quad c>0,
+$$
+and use the last passage of this penalised process in the second
+event. Extend the Brownian paths independently if necessary.
+To see how much we can charge, put
+$$
+ f_v(e)=\sqrt{(2+e)(2v-Ae)},\qquad
+ g_v(e)= k-f_v(\max(e,v/A-1)),\qquad 0\le e\le2v/A .
+$$
+Then $g_v$ is convex, increasing in the weak sense and zero at zero.
+It is therefore superadditive. For adjacent bins the extra lengths
+$s,t$ beyond the two test points satisfy
+$(s^2-1)_++(t^2-1)_+\le e$, since each extension is inside its
+respective bin. Thus the sum of the two charges cannot exceed
+$k-f_v(e)$ if
+$$
+ c(r-b_0)_+\le g_v((r^2-1)_+).
+$$
+A single bin has $s+t\le1$, so it incurs no charge. These properties
+prove both exclusions as before. In the second event, each penalised
+outward value must be within $h$ of its maximum if the pair is cheap.
+
+The right hand side is convex in $r$. Take its tangent at any
+$r>1$ with $z=r^2-1<2v/A$ and $Ar^2>v$. Its positive part gives
+admissible parameters
+$$
+ c=2r(Ar^2-v)/f_v(z),\qquad b_0=r-(k-f_v(z))/c\ge1.
+$$
+One may also use parameters from a higher layer. For fixed $e$ the
+function $g_v(e)$ decreases until it reaches zero, since where it
+is positive $\partial_v f_v=(2+e)/f_v\ge dk/dv$.
+
+**Why the horizon shortens.** Beyond $b_0$, the additional maximum
+above $D(b_0)$ has exponential law of rate $2c$, independently of
+the path so far. This follows by stopping the exponential martingale
+at an upper level or a lower level and sending the lower one to
+$-\infty$. It has the same law as the maximum of a fresh Brownian
+motion up to an independent exponential time $V$ of rate $2c^2$,
+by the Brownian hitting time transform. For the first event we need
+only the maximum. For the second, we can discard the outcome as soon
+as either last passage is at or beyond one. Consequently the path
+up to $b_0$ and the additional maximum determine both event indicators.
+We may replace each penalised process by an ordinary one over
+$[0,b_0+V]$, using independent times on the two sides.
+
+Condition on these horizons $L_i$. The first probability is twice
+the expectation of $Q(k+\sqrt{L_1}|N_1|+\sqrt{L_2}|N_2|)$. This
+is convex in the horizons since $Q$ is convex and decreasing on
+the positive half-line. In the last-passage density the factors
+$(L_i-a_i)^{-1/2}$ are convex as well. Apply Jensen separately
+before convolving in $a_i$. Thus both lower bounds work with
+$$
+ L=b_0+1/(2c^2).
+$$
+Use the smaller of this and the original horizon by choosing the
+corresponding test for the layer. This comparison concerns probabilities.
+It does not require that the original endpoints lie in the shorter
+interval.
+
+**First visits that come too late.** There is a third disjoint
+event. If both outward paths only approach their maxima late, the
+bins would need too much width. We can still charge for the part
+of each excursion beyond time one.
+
+Use the same penalised maxima and $h=k+M_1+M_2-N$ as above. Write
+$F_i(h)$ for the first time the corresponding path reaches $M_i-h$
+or higher, stopped at time one. Put
+$$
+ e_*=v/A-1,\qquad
+ D(h)=e_*+\sqrt{\min(e_*,0)^2+(2k-h)h/A},\qquad
+ u(h)=2\sqrt{1+D(h)/2}-1 .
+$$
+Include both signs of the event
+$$
+ 0<h<k/2,\qquad F_1(h)+F_2(h)>u(h).
+$$
+Here $u(h)\ge1$, so the event cannot occur with the last-passage
+event. A single bin is excluded as before. For adjacent bins write
+the widths as $s+y,t+1-y$, $0\le y\le1$. Put $s'=s\wedge1$,
+$t'=t\wedge1$. Truncating $s,t$ and then using Cauchy gives
+$$
+ e\ge (s^2-1)_+ +(t^2-1)_+ +
+        \left[(1+s'+t')^2/2-2\right]_+ .
+$$
+Indeed removing an extension beyond one reduces the squared
+width by at least the corresponding difference of squares.
+The truncated widths are still at least one each.
+
+For a cheap pair the total increment over the span is at least
+$k-h$ minus the two charges. Hence $g_v(e)$ is at most $h$ plus
+those charges. By superadditivity the shortfall at the last term
+in brackets is at most $h$. Solving $g_v(D)=h$ gives the displayed
+$D(h)$, so $s'+t'\le u(h)$. Yet both visits must be within $h$ of
+their maxima, implying $s'+t'\ge F_1(h)+F_2(h)$. This proves the
+exclusion. The same reasoning works with the ordinary horizon and
+no charges.
+
+**Integrating the first visits.** It suffices to observe the paths
+up to one and their full maxima. Thus the random horizon
+representation applies again. Denote a single horizon by $\ell$,
+with $\ell\ge B_0\ge1$ surely and $E\ell\le L$. For the ramp use
+$B_0=b_0$ and for the ordinary test use the fixed horizon for both
+bounds. For fixed $h>0$ write $M=z+h$. Both maxima must exceed $h$
+on the event. Conditional on $\ell$, the joint density in $z>0$
+and the **uncapped** first visit time $0<a<\ell$ is
+$$
+ g_z^{\rm hit}(a)\,2\varphi_{\ell-a}(h).
+$$
+Indeed, at fixed $z$ stop on first hitting $z$ and use reflection
+for the further maximum. To evaluate at the moving level $M-h$,
+one can first integrate this density up to time $t<\ell$.
+It gives the density at $M=z+h$ with the maximum up to $t$ at least
+$z$, by continuity of the joint density off the diagonal. This
+also justifies substituting $h$ after integrating over $N$.
+
+For $p=k+h$, the density of $N$ in this substitution is bounded by
+$$
+ \varphi(p+z_1+z_2)\ge
+ \varphi(p)\prod_{i=1}^2\exp(-p z_i-z_i^2).
+$$
+Set $x=a/\ell$ and integrate each $z$ from zero to infinity. With
+$z=\sqrt a\,r$, each side contributes
+$$
+ \frac{dx}{\pi\sqrt{x(1-x)}}\,
+ \exp\left(-\frac{h^2}{2\ell(1-x)}\right) J_p(\ell x),
+ \qquad J_p(t)=\int_0^\infty r e^{-r^2/2-p\sqrt t\,r-tr^2}\,dr .
+$$
+Keep only pairs with
+$\min(1,B_0 x_1)+\min(1,B_0 x_2)>u(h)$ and replace $\ell$ in
+the exponential by $B_0$. The function $J_p$ is decreasing and
+convex by its integrand. Average over the independent horizons
+using Jensen to replace each $J_p(\ell x)$ by $J_p(Lx)$ from below.
+The integral of the product times $2\varphi(p)\,dh$ is now a lower
+bound for the extra probability. Completing the square gives
+$$
+ J_p(t)=\frac{1-\beta Q(\beta)/\varphi(\beta)}{1+2t},\qquad
+ \beta=p\sqrt{t/(1+2t)} .
+$$
+The numerator is decreasing since it equals
+$\int_0^\infty r\exp(-r^2/2-\beta r)\,dr$.
+
+**Computing the three integrals.** The
+[integer checker](../sim/homogeneous/check-local-pairs.py) uses
+$x=k/2$ on $[0,2]$ with step $1/n$, $n=600$. Here $v=x^2$ up to
+$\sqrt A$ and $v=2\sqrt A\,x-A$ afterwards. Use the upper layer
+of each panel to choose the tangent and bound the first probability
+from below. Try fractions $0.69,0.73,\ldots,0.97$ of the distance
+from one to the original horizon. Round $v$ up for tangent selection,
+using $2x$ as a lower bound on the corresponding $k$ in $b_0$.
+The first integral uses $0\le y\le3$, mesh $1/(4n)$, bounding each
+factor at its worse endpoint.
+
+For the second integral substitute $z=y+2h$, truncate at $z=3$
+and take the same panels in $z$ as in $x$. Expand $1/(L-u/2)$
+through the fifth power of $u/(2L)$. The required moments are
+$$
+ I_j(z)=\int_0^1 u^j g_z^{\rm hit}(u)\,du,\qquad
+ I_0=2Q(z),\qquad
+ I_j=\frac{2z\varphi(z)-z^2 I_{j-1}}{2j-1}\quad (j\ge1),
+$$
+where $g_z^{\rm hit}$ is the first passage density above. Integrate
+by parts to get the recursion. Use the right endpoint for $I_0$
+and for $I_j(z)/z$, both decreasing. For a rectangle with endpoints
+$x_\pm,z_\pm$ integrate the remaining factors from $h=0$ through
+$H=\min(x_-,z_-/2)$. With $a=2x_++z_+$ and $b'=a-3H$, a lower
+bound is
+$$
+ \int_0^H (z_--2h)\varphi(a-3h)\,dh
+ =\frac{(3z_--2a)(\Phi(a)-\Phi(b'))+
+         2(\varphi(b')-\varphi(a))}{9}.
+$$
+This uses $2x+z-3h\ge0$ throughout the integration.
+
+For the first visits use steps of $1/120$ in $h$ up to
+$\min(1/2,x_-)$, where $x_-$ is the lower endpoint in $k/2$.
+The required span $u(h)$ increases with $h$ and weakly with $v$
+by the monotonicity of the shortfall. Round both up, along with
+$p$. Use $x=i^2/[i^2+(m-i)^2]$ for the fractions of the horizon,
+$m=128$ here, omitting the last panel. With $q_i=i^2+(m-i)^2$ the
+arcsine mass on a panel is at least
+$2m/(\pi\max(q_i,q_{i+1}))$ by differentiating the arctangent.
+Use left endpoints for the visit times and right endpoints for
+the decreasing factors. Sum the weights on the other side above
+the required time by maintaining a suffix sum. The checker also
+compares this step with direct summation on selected panels.
+
+Normal densities are enclosed by raising $1-y/2^{42}$ and
+$(1+y/2^{42})^{-1}$ to the power $2^{42}$ for $e^{-y}$.
+Normal integrals use trapezoids with error at most
+$w/(24(4n)^2)$ on $[0,w]$, since $|\varphi''|\le1/2$.
+The checker rounds outwards at $10^{-12}$, using $10^{-24}$ for
+the repeated squaring. The first event alone gives $E U>0.31455$.
+With last passages the lower sum rounded down to millionths is
+$0.320471$, rising to $0.321047$ with first visits as well.
+
+**What the centred pair forces.** For $w=j/8$, $j=1,\ldots,8$, we
+want to rule out $d(C_d-b)\le w$, where $b=d^2/12$. Use the points
+$-1/2,1/2$ in floor units. At a cut use the bin towards the other
+point. For two distinct bins the shared cut is between the points.
+Both bins overlap $[-1,1]$ by at least $1/2$ and one by at least one,
+according to the sign of the cut. Call the latter bin number two.
+Writing $\alpha_i$ for the noise increments, a cheap list must have
+$$
+ \frac{\alpha_1^2}{l_1^2}+\frac{2\alpha_2^2}{l_2^2}\le4w-Ae,
+ \qquad e=l_1^2+l_2^2-2.
+$$
+Thus for adjacent bins use
+$$
+ (\alpha_1+\alpha_2)^2\le (3/2+e)(4w-Ae)
+ \le k^2=6w+(2w-3A/4)_+^2/A.
+$$
+Cauchy gives the first inequality since $l_1^2+l_2^2/2\le3/2+e$.
+The second maximises the quadratic for $e\ge0$. All three probability
+calculations use this $k$ and the cutoffs below. For the width
+charge replace
+$2+e$ by $3/2+e$ and $v$ by $2w$ in $f_v$. Its maximum occurs at
+$(2w/A-3/4)_+$, so take the constant part of the shortfall up to
+that point and the tangent as above on the decreasing side of $f_v$.
+
+A single bin of width $l$ has overlap at least $\min(l,3/2)$.
+Its squared noise increment is therefore at most
+$$
+ k_s^2=\max\left\{2w+\frac{(w-A)_+^2}{3A},
+                       \frac{(2w/3+A/2)^2}{A}\right\}.
+$$
+Indeed for $l=1+t\le3/2$ it is bounded by
+$l[2w-A(l^2-1)]\le 2w+2(w-A)t-3At^2$.
+For $l\ge3/2$ maximise $l^2[4w/3-A(l^2-1)]$.
+Consequently both passage tests can use $0<h<k-k_s$.
+Use $e_*=2w/A-3/4$ for first visits, with $480$ panels for
+the horizon fractions and step $1/600$ in $h$ up to
+$\min(1/2,k-k_s)$.
+The checker rounds both $k,k_s$ up to multiples of $1/2400$,
+using their rounded difference for the cutoff. In either event even
+after subtracting both outward maxima the remaining increment
+exceeds the rounded $k_s$, excluding a single bin. For adjacent
+bins the visits still have to be within $h$ of the maxima.
+
+The resulting lower bounds on $\Pr\{d(U-b)>j/8\}$, in millionths
+rounded down, are
+$$
+ 60164,\quad27120,\quad12504,\quad5507,\quad2248,\quad921,\quad352,\quad125 .
+$$
+Their sum alone gives $E N>0.10894$ in the
+[32-level test](#how-much-do-crossings-contribute) by $U\le Q_{23}$.
+The last probability exceeds $125$ millionths before rounding, and
+$b+1/d>r_*$. These are separate consequences of the pair test.
+Adding them to the integrated pair bound would count paths twice.
+
+### What the total increment can certify
+
+**Proposition (Paper).** In the [pair calculation](#pairing-points-one-bin-apart)
+suppose we try to exclude a cheap pair at $x,x+1$ using only the
+outer cuts, widths, overlaps and **sum** of the two noise increments.
+In particular, when testing two adjacent bins, allow any split of
+that sum between them, and let other bins pay only the baseline.
+This relaxation gives a ceiling on all three paired events above,
+even if their passage tests are sharpened. It need not apply when
+checking the noise height at the common cut, enforcing consistency
+across pairs or [comparing scores](#one-new-cut-in-place-of-two).
+
+In floor units put
+$$
+ X(a)=B(a+2)-B(a),\qquad
+ V_x=\min_{x-1\le a\le x} X(a)^2/4,\qquad
+ V_*=\max_{-1\le x\le0} V_x .
+$$
+The scaled excess one can certify this way at $x$ is at most $V_x$,
+both for the average at the pair and for the central loss. In fact
+$$
+ E V_x=\frac12-\frac{3\sqrt3}{4\pi},\qquad
+ E V_*=\frac13-\frac{\sqrt3}{4\pi}.
+$$
+Thus at $d=1.9$, integrating the pair bounds over $x$ can give at
+most $b+E V_x/d<0.3464$. Even choosing the best pair for the
+central loss on each path gives at most $b+E V_*/d<0.4038$.
+This proof has had no independent AI review. No human has read this.
+
+**Why two unit bins suffice for the ceiling.** Use
+$[a,a+1],[a+1,a+2]$ with $x-1<a<x$. They cover the respective
+points, and one can extend the unit lattice into both endpoint
+strips. Allowing each increment to equal $X(a)/2$ gives the same
+scaled excess at both points. The two central overlaps sum to at
+most two, so their contribution to the central average is at most
+that same excess. Take limits at the ends of the range for $a$.
+The relaxed assignment may disagree with $B(a+1)$. Consequently
+these ceilings only limit the proof method. The actual minima $U$
+and $Q_{23}$ can exceed them.
+
+**Moving the pair.** For $0<h\le2$ let $G(h)$ be the mean of the
+minimum of $X^2/4$ on an interval of length $h$. Write $P_h(c)$
+for the probability that $|X|>c$ throughout such an interval,
+where $c\ge0$.
+On a mesh of $n+1$ pair positions from $-1$ to zero, successful
+positions at any given threshold are consecutive. Indeed any two
+unit windows of starting points overlap or touch. Success on both
+implies success on their union. Counting the first position and
+transitions from failure to success gives
+$$
+ \Pr\{\max_{\rm mesh} V_x>c^2/4\}
+ =P_1(c)+n[P_1(c)-P_{1+1/n}(c)] .
+$$
+The identical formula holds for the mean with $G$ in place of
+$P$. Pass to dyadic refinements by continuity and monotone
+convergence. Thus $E V_*=G(1)-G'(1)$ and the tail likewise uses
+the value minus the derivative in $h$ at one.
+
+**Computing the mean.** The covariance on $[0,h]$ is $2-|s-t|$.
+Given endpoints $u+v,u-v$, the process is linear interpolation
+plus a bridge of variance rate two, by subtracting covariances.
+Here $u,v$ are independent centred normals of variances
+$R=2-h/2$, $L=h/2$ respectively. By reflection, conditional survival
+above $c$ has probability
+$$
+ 1_{\{u>c+|v|\}}\left(1-e^{-((u-c)^2-v^2)/h}\right).
+$$
+Integrate against $c\,dc$ over $c>0$, accounting for both signs
+and the factor $1/4$. For $\alpha=\arctan\sqrt{R/L}$, the first
+term gives
+$$
+ \tfrac12 E(u-|v|)_+^2
+ =\frac1\pi\int_0^\alpha
+   (\sqrt R\cos t-\sqrt L\sin t)^2\,dt
+ =\frac{\alpha-\sqrt{RL}/2}{\pi}
+$$
+in polar coordinates of the standardised variables.
+In the subtracted term the factor in $v$ cancels its normal
+exponential. Put $r=u-c$, integrate over $|v|<r$, then use polar
+coordinates of $u/\sqrt R,r/\sqrt L$. This gives
+$$
+ \frac1{\pi\sqrt{RL}}\int_{u>r>0}(u-r)r
+           e^{-u^2/(2R)-r^2/(2L)}\,du\,dr
+ =\frac{\sqrt{RL}-L\alpha}{\pi}.
+$$
+Subtracting gives $G(h)=((1+L)\alpha-3\sqrt{RL}/2)/\pi$
+and $G'(h)=(\alpha-\sqrt{R/L})/(2\pi)$.
+
+**Consequences for the 32 levels (Computer-assisted).** For
+$N(v)=\sum_{j=1}^{32}1_{\{8v>j\}}$ the [integer checker](../sim/homogeneous/check-local-pairs.py)
+gives
+$$
+ 0.5519<E N(V_x)<0.5531,\qquad
+ 1.3059<E N(V_*)<1.3093.
+$$
+So a [sum of eight](#how-much-do-crossings-contribute) requires
+other information on more than $20.9\%$ of paths. Indeed if the
+method credits at most $N(V_*)$ levels off an event $F$, its mean
+credit is below $1.3093+32\Pr(F)$. This permits choosing a fresh
+pair for each level. The calculation has had no independent AI
+review. No human has read this.
+
+To reproduce the bounds, write $\varphi,\Phi$ for the standard
+normal density and distribution function. For independent standard
+Brownian motions $W_1,W_2$, let
+$$
+ F(z)=\Pr\{\max_{0\le t\le1}(W_1(t)+W_2(1-t))\le z\}
+ =\Phi(z)^2-\varphi(z)[\varphi(z)+z\Phi(z)] .
+$$
+Condition on the two independent endpoints and reflect the bridge
+as in the [unit-bin formula](#how-many-paths-must-the-score-comparison-cover).
+The common increment on $[h,2]$ has variance $2-h$. The remaining
+parts have the law of the two motions in $F$ scaled by $\sqrt h$.
+Thus
+$$
+ \begin{aligned}
+ P_h(c)&=2\int_{\mathbb R}\varphi(y)
+ F\left(\frac{\sqrt{2-h}\,y-c}{\sqrt h}\right)dy,\\
+ \Pr\{V_*>c^2/4\}
+ &=\int_{\mathbb R} y(2y-c)\varphi(y)F(y-c)\,dy .
+ \end{aligned}
+$$
+For the second line differentiate in $h$ at one and integrate by
+parts in $y$. The bounded derivative of $F$ gives Gaussian
+domination in a neighbourhood of one.
+
+Round each $c=\sqrt{j/2}$ either way on the grid of step $1/2400$,
+using monotonicity of the probabilities. On $[-8,8]$ use this same
+mesh for $y$. Enclose $F$ by its endpoint values, $\varphi$ by
+distance from zero, and the quadratic by its endpoints and any
+interior vertex. Reverse bounds on the positive factors for a
+negative multiplier. The two omitted tails together cost at most
+$41\varphi(8)$ per level by integration by parts. Use the normal
+tables of the [paired integral](#pairing-points-one-bin-apart).
+
+### Two increments at a common cut
+
+**Proposition (Computer-assisted).** In the continuous radius-six
+window at $d=1.9$ and zero price put $b=d^2/12$ and
+$V(C)=2d(C-b)$. For the [local tests](#testing-every-triple) and
+the [32 levels](#how-much-do-crossings-contribute),
+$$
+ \begin{aligned}
+ E U&>0.324147,& E N&>0.1893409,\\
+ \Pr\{V(Q_2)>1/4\}&>0.091643,&
+ \Pr\{V(Q_2)>1/2\}&>0.044840,\\
+ \Pr\{U>r_*\}&>0.0008994.
+ \end{aligned}
+$$
+The bounds on $U$ and $Q_2$ carry over to $Q_{23}$ and $Z_{6d,d}$.
+Even after testing all three-bin replacements, a two-bin
+challenger can move the minimum across the first level. With
+$Q_3$ imposing only the three-bin tests,
+$$
+ \Pr\{V(Q_3)\le0.2048,\ V(Q_2)>1/4\}>2.52\cdot10^{-8}.
+$$
+This proof and the programs for these bounds have had no
+independent AI review. No human has read this.
+
+**Two ways to use the loss budget.** Work in floor units. For
+the central test put $v=j/4$ and suppose $V(C_d)\le v$ for a
+common list. For the mean, instead test a pair $x,x+1$,
+$-1<x<0$, translated so the points become $-1/2,1/2$.
+Let $v$ bound the **sum** of the two scaled pointwise excesses
+over $A=d^3/12$. Each is $A(p^2-1)+(\Delta B/p)^2$ in a bin
+of width $p$. Ignore pairs that meet a cut, a null set of $x$
+for each list. In either test centre the rescaled Brownian
+motion at the origin of the test and write $X(r)=-B(-r)$,
+$Y(r)=B(r)$ for its independent halves.
+
+Take a bin $[-s,t]$ containing zero, either one at a cut.
+Its width $p=s+t$ is at least one. In the central test its
+overlap with $[-1,1]$ is at least one. In the pair test it
+contains at least one of the two points. Hence in both tests
+$$
+ \begin{aligned}
+ p&\le H(v)=\min(2,\sqrt{1+v/A}),\\
+ z^2&=(X(s)+Y(t))^2\le p^2[v-A(p^2-1)]\le k(v)^2
+ =v+\frac{(v-A)_+^2}{4A}.
+ \end{aligned}
+$$
+At least one endpoint has distance at least $1/2$ from zero.
+If both do, replace $v$ here by $v_0$, equal to $v$ for the
+central test and $v/2$ for the pair test. Indeed both points
+then belong to this bin.
+
+Suppose instead that $s$ is in a short panel
+$[u,q]=[i/8,(i+1)/8]$, $i=0,1,2,3$, with $s<1/2$.
+Now $t\ge1/2$. The left neighbour exists by the endpoint
+strips. It has weight at least $w=1-q$ in the central test
+by overlap, and $w=1$ in the pair test since it contains
+$-1/2$. Its width $a$ is at most $H(v/w)$ and its noise increment
+is $\alpha=X(s+a)-X(s)$. With $e=p^2-1+w(a^2-1)$, Cauchy gives
+$$
+ [X(s+a)+Y(t)]^2=(z+\alpha)^2
+ \le(p^2+a^2/w)(v-Ae)
+ \le(1+1/w+e/w^2)(v-Ae).
+$$
+At $r=s+a$ the neighbour must be wide enough to reach $r$.
+Use $m=\max(1,\lfloor 8(r-q)\rfloor/8)$, so $e\ge w(m^2-1)$.
+Let $K_i(r)^2$ be the larger of $k(v)^2$ and the maximum of the last
+quadratic over this half-line. Evaluate the quadratic at
+$$
+ e=\max\{w(m^2-1),\ (v/A-w(w+1))/2\}.
+$$
+Interchange $X,Y$ when $t$ is short. In the pair test reflection
+reverses the direction of the increments without affecting their
+squared costs.
+
+**Charging for the long endpoint.** We can lower both $k(v)$
+and $K_i(r)$ by the same amount when $t>1$. Put
+$$
+ f(j)=\sqrt{(1+j)(v-Aj)},\qquad q_*=(v/A-1)_+/2 .
+$$
+For $n=\lfloor16t\rfloor/16>1$ and $q_0=n^2-1>q_*$ use the drop
+$k(v)-f(q_0)$, and use zero otherwise. Indeed $p^2-1\ge q_0$.
+For the bound on the sum of the increments keep $a$ fixed.
+The first Cauchy bound has square root
+$$
+ g(j)=\sqrt{(1+j+a^2/w)[v-Aw(a^2-1)-Aj]},\qquad j=p^2-1 .
+$$
+In the interior, $g'\le f'$ because the derivative is
+$(1/\sqrt R-A\sqrt R)/2$ for $R$ the ratio of the two factors,
+and the ratio is larger for $g$. From $q_*$ to $j$ this costs
+at least $f(q_*)-f(q_0)$. Also $g(q_*)\le K_i(r)$ by the same
+quadratic bound. The derivative argument works as well for
+$k(v_0)$ when both ends are long, since replacing $v$ by $v_0$
+also increases the ratio. Take endpoint values by continuity.
+At most one end can exceed one.
+
+Round all horizons up in units of $1/64$. Write $k,k_0,K_i$
+for the height caps rounded up in units of $\Delta=1/48$,
+as integer indices. For a positive drop use
+$\rho(t)=\max(0,k-1-\lceil f(q_0)/\Delta\rceil)$, otherwise zero.
+This rounds the credit down. Use each step value on the closed
+time segment where it applies, imposing both conditions at a jump.
+
+**Splitting at three quarters.** On side $X$ let $A_X$ be the
+floor of the minimum of $X/\Delta$ on $[1/2,3/4]$ and $L_X$ the
+floor of the minimum of $X/\Delta+\rho$ on $[3/4,H(v)]$. Put
+$$
+ h_X=\min(A_X,L_X),\qquad
+ d_X=\min(2,\lfloor(L_X-h_X)/12\rfloor).
+$$
+Use the same definitions for $Y$. If $s\le1/4$ then $t\ge3/4$,
+so the last minimum alone suffices. For panel $i$ put
+$y_i=h_Y+12d_Y$ if $i<2$, and $y_i=h_Y$ otherwise.
+For each panel require at least one of
+$$
+ \begin{aligned}
+ X(r)/\Delta+y_i&\ge k &&(u\le r\le q),\\
+ X(r)/\Delta+y_i&\ge K_i(r) &&(1+u\le r\le H(v/w)+q).
+ \end{aligned}
+$$
+Require the same after exchanging the halves. If $s$ is short
+these tests contradict the central increment or the sum of the
+two increments. The actual adjusted minimum on the opposite side
+strictly exceeds its floor almost surely. Each minimum is taken
+over finitely many intervals starting at positive times, with a
+constant shift on each, so it has no atoms.
+
+To exclude the case of two long ends put $c=h_X+h_Y$. If
+$c\ge k_0$ this case is already impossible. Otherwise
+use the following sufficient conditions.
+
+* If $H(v_0)\le5/4$, both ends must lie in $[1/2,3/4]$.
+  Require $A_X+h_Y\ge k_0$ or $A_Y+h_X\ge k_0$.
+* If $5/4<H(v_0)\le3/2$, at least one end lies in that interval.
+  Require both inequalities.
+* For larger $H(v_0)$ discard $c<k_0$.
+
+Include both signs of $(X,Y)$, disjoint by the sign of
+$X(1/2)+Y(1/2)$. All these exclusions concern continuous cuts.
+The time mesh only sets the barriers.
+
+**Summing over minima.** Fix $h_X,h_Y,d_X,d_Y$. Shift $X/\Delta$
+up by $h_Y$. The path starts at $h_Y$, the smaller of its two
+minimum indices is $c$, and the barriers for the first two
+panels are reduced by $12d_Y$. The analogous shift on the
+other side is $h_X$. Multiply the two probabilities by independence
+and sum over disjoint index choices. The
+[checker](../sim/homogeneous/check-local-halves.cpp) keeps only
+$-24\le c<287$ and shifted observation heights, including
+starting points, in $[-96,288)$.
+
+Mark the short panels where the near barrier fails. For each
+of the 16 patterns take the maximum of the required far barriers
+at every time. Work backwards from their last endpoint or $H(v)$,
+whichever is later. For each possible shifted late index $m$,
+impose also the barrier $m-\rho$ on $[3/4,H(v)]$. Keep two masses,
+one for all surviving paths and one requiring a dip below
+$m+1-\rho$ on that interval. If the far barrier reaches $m+1-\rho$,
+propagate both with the far barrier. Otherwise either the step
+contains a dip and allows all surviving continuations, or it
+stays above $m+1-\rho$ and requires a dip later. This produces
+tables for a late index at least $m$ and exactly $m$.
+
+Combine with the step on $[1/2,3/4]$. Either the shifted late
+index is $c$ and the early index at least $c$, or the early index
+is $c$ and the late index is higher. Sum late indices in the
+required class $d_X$, using the survival table for the last class.
+Before $1/2$ sum over marks one panel at a time using the dip
+transition on marked panels and survival on the others.
+
+When $c<k_0$, a side whose shifted early index reaches $k_0$
+has late index $c$ and offset zero. When just one such side is
+required, count it on the left with the right unrestricted.
+For the reverse order keep only paths with shifted early index
+exactly $c$ on the left. This may discard paths but cannot count
+any twice.
+
+**Integrating between observations.** For duration $\tau$ let
+$\phi$ be the centred Gaussian density of variance $\tau$. By
+reflection the free density is $\phi(y-x)$ and, for heights $x,y$
+relative to a barrier, the density for a dip is $\phi(x+y)$ if
+both are positive and the free density otherwise. For survival
+subtract the dip density from the free one. To require a minimum
+in $[0,\Delta)$ use survival above zero if either endpoint is
+below $\Delta$, and otherwise use
+$\phi(x+y-2\Delta)-\phi(x+y)$.
+
+Each box integral is at least its volume times the exponential
+of the average log of the product of these densities. The average
+uses independent uniforms in the height cells, with the initial
+height fixed. The logs add even where consecutive steps share an
+endpoint. This gives one factor per step by Jensen. The cells do
+not straddle any barrier, so a density that vanishes in the
+interior of a box vanishes throughout its interior. Drop such boxes.
+
+* For a Gaussian factor use the density at the midpoints times
+  $1-\Delta^2/(12\tau)$. Indeed taking the average log costs the
+  variance of the argument divided by $2\tau$, and the variance
+  is at most $\Delta^2/6$.
+* A positive difference of densities is its first term times
+  $1-e^{-z}$, with $z=2xy/\tau$ for survival or
+  $2\Delta(x+y-\Delta)/\tau$ for the band with both endpoints
+  above it. Since $\log((1-e^{-z})/z)=\log\int_0^1 e^{-tz}\,dt$
+  is convex by Hölder and $E z$ is the midpoint value, use the
+  midpoint difference with an extra factor for each variable
+  distance in $z$. In detail the correction is bounded below by
+  $\exp(E\log z)/E z$, which splits into one factor for each
+  distance since the two endpoints are independent under the
+  uniform box measure.
+* For a distance $M+R$ with symmetric offset $|R|\le r<M$,
+  averaging $\log(1-R^2/M^2)/2$ gives
+  $\exp E\log(1+R/M)\ge1-E R^2/[2(M^2-r^2)]$.
+  For $x$ or $y$ with midpoint $i\Delta/2$ use
+  $1-1/[6(i^2-1)]$, except in the first cell where the exact
+  factor $2/\mathrm e$ exceeds $0.735$. For $x+y-\Delta$ with
+  midpoint $i\Delta/2$ use $1-1/[3(i^2-4)]$.
+
+The checker includes one cell width per transition and rounds
+weights and propagated masses down in billionths. It brackets
+$\pi$ between $3.141592653589$ and $3.141592653590$, uses integer
+square comparisons and encloses $e^{-x}$ between
+$(1-x/2^{28})^{2^{28}}$ and $(1+x/2^{28})^{-2^{28}}$ with outward
+rounding in units of $10^{-18}$. The lower base is nonnegative
+throughout. The first eight lower bounds on $\Pr\{V(U)>j/4\}$,
+in billionths, are
+$$
+ 91009062,\quad44736549,\quad24808273,\quad13542972,\quad
+ 7257109,\quad3742537,\quad1879293,\quad899485.
+$$
+The eighth level exceeds $r_*$ in loss units. Including levels
+9 through 18 gives a sum of at least $0.188597301$.
+
+**Averaging the pairs.** For any list, $V(C_d)$ is the integral
+over $-1<x<0$ of the sum of the two scaled pointwise excesses.
+Use the pair test at 74 right endpoints $v_i$. Start at zero,
+take 40 steps of $1/80$, 22 steps of $1/20$ and 12 steps of
+$1/10$. If the test excludes every cheap pair at $v_i$, credit
+$v_i-v_{i-1}$ to the integrand. Even if several tests succeed,
+the credit is at most the largest such $v_i$. For each list
+this holds away from its finitely many cuts and their translates.
+Thus the integrated credit is valid simultaneously for all lists.
+Its expectation uses just the probability $p_i$ at one location
+by stationarity of the increments and Tonelli. The lower sum is
+$$
+ 2d(E U-b)\ge\sum_i(v_i-v_{i-1})p_i
+ \ge\frac{7087379159}{80\cdot10^9}.
+$$
+The central levels and this integrated claim are separate
+consequences. They may use the same paths.
+
+**One cut chosen anywhere in an interval.** For $v=j/4$ use the
+following parameters in hundredths. Each of the last two columns
+is a probability lower bound in billionths, first with the new cut
+fixed at zero, then allowing the whole interval $[-h,h]$.
+$$
+ \begin{array}{c|rrrrrr|rr}
+ j&h&G&L&M&R&C&0&[-h,h]\\\hline
+ 1&20&56&115&119&145&6&302553&634284\\
+ 2&31&86&145&130&182&13&57317&103937\\
+ 3&41&123&165&140&221&23&4085&5338\\
+ 4&49&168&185&148&249&32&39&41
+ \end{array}
+$$
+Write $B_\pm(r)=B(\pm r)$. Round the minimum of each $B_\pm$ on
+$[1,R]$ down to a multiple $m_\pm$ of $.05$. Require
+$$
+ m_\pm>G,\qquad \max_{[0,h]}B_\pm\le m_\pm-G,\qquad
+ |B_+(.5)-B_-(.5)|<\sqrt v .
+$$
+The last condition separates these paths from **both** signs of
+the central test at this level. Indeed $A_X+h_Y$ and $A_Y+h_X$
+are each at most $(X(.5)+Y(.5))/\Delta$ and $k_0\Delta\ge\sqrt v$.
+This rules out even the case where just one inequality suffices.
+
+For $z=0$ require the joint minimum on the two copies of $[1,3]$
+to be at least $L$. For $z=.05,.10,\ldots,L$ require it to lie
+in $[L-z,L-z+.05)$ and require at least one half to visit
+$-z-C$ or lower by time $h$. These cases are disjoint. In each,
+with $T=d^{3/2}$ and $F(x)=B(x)+Tx^2/2$, there is a cut
+$r\in[-h,h]$ with $F(r)\le-z$, since $Th^2/2\le C$. Use $r=0$
+in the first case. One such cut works for every cheap list.
+
+**Comparing scores.** Suppose $V(C_d)\le v$. Write $[-s,t]$ for
+the bin containing zero, $\ell=s+t$, $a,c$ for the adjacent
+widths, $u=s+a$, $w=t+c$ and $n=u+w$. If $s\le h$, the left
+neighbour has overlap at least $1-h$. Its width is at most
+$\min(2,\sqrt{1+v/[A(1-h)]})\le R-h$, so $B_-(u)\ge m_-$.
+That neighbour alone spends at least
+$$
+ (1-h)[A(a^2-1)+G^2/a^2]>v.
+$$
+When $G^2\le A$ the bracket is smallest at one, and otherwise
+it is at least $2G\sqrt A-A$. Thus $s,t>h$ by symmetry.
+If $\ell\ge M$, the central overlap is at least $M$ since
+$M<1+h$, and $AM(M^2-1)>v$. Hence $\ell<M$, $s,t<1$ and
+the three overlaps are $1-s,\ell,1-t$.
+
+Set $P=B_-(u)$ and $D=B_+(w)$. Both are at least $L-z$ since
+$1<u,w<3$. Write $X=P-B_-(s)$, $Y=D-B_+(t)$ and
+$Z=B_+(t)-B_-(s)$, so $P-D=X-Y-Z$. By the
+[score expansion](#grouping-paths-by-height-barriers) the old
+score is
+$$
+ \begin{aligned}
+ &3A(u^3+w^3)+3A(sau+tcw-st\ell)+Q+TJ,\\
+ &Q=X^2/a+Z^2/\ell+Y^2/c,\qquad
+ J=(u+s)X+(t-s)Z+(w+t)Y .
+ \end{aligned}
+$$
+Both new widths $u+r,w-r$ exceed one. Put
+$p=[T(u^2+w^2)/2+2L]/n$. Cauchy's inequality on the two
+chords gives a lower bound on their total score, for any
+$|g|\le1.9$,
+$$
+ \frac{(F(-u)+F(w)-2F(r))^2}{n}
+ \ge np^2+2p(P+D+2z-2L)\ge np^2-Tg(P-D).
+$$
+Indeed $P+D+2z-2L\ge|P-D|$, and $2p/T\ge n/2+4L/(nT)\ge1.9$
+by $n\ge3$ and $8L<9T$. The free choice of $g$ lets us reduce
+the cost of bounding the old linear term.
+
+The remaining noise budget is
+$$
+ W=v-A[\ell(\ell^2-1)+(1-s)(a^2-1)+(1-t)(c^2-1)]
+ \ge (1-s)X^2/a^2+Z^2/\ell+(1-t)Y^2/c^2 .
+$$
+Thus $Q\le W\max\{a/(1-s),c/(1-t)\}$ and
+$(J+g(P-D))^2\le W K_g$ with
+$$
+ K_g=\frac{a^2(u+s+g)^2}{1-s}+\frac{c^2(w+t-g)^2}{1-t}
+       +\ell(t-s-g)^2 .
+$$
+Subtracting, the gain is at least
+$$
+ \frac{4L^2}n+TLn+(TL-3Auw)\frac{(u-w)^2}n
+ -3A(sau+tcw-st\ell)-W\max\{a/(1-s),c/(1-t)\}-T\sqrt{WK_g}.
+$$
+The [checker](../sim/homogeneous/check-local-groups.py) proves
+strict positivity by rational bisection in $(s,\ell,a,c)$ on
+$[h,M/2]\times[1,M]\times[1,2]^2$, using symmetry to take $s\le t$.
+Discard boxes with $t<s$ or $W<0$. Choose one $g$ per box by
+minimising the quadratic with the weights and the three offsets
+$u+s,w+t,t-s$ at their upper bounds, clipping to $[-1.9,1.9]$.
+For this same $g$ use the worse of both endpoints for each
+square. Take worst endpoints in the remaining terms, dropping
+any positive contribution from the $(u-w)^2$ term. Use
+$2.618<T<2.620$ and square only after checking the sign.
+This excludes every such list by a strict three-to-two win.
+
+**Counting paths.** Use the [reflection sums](#grouping-paths-by-height-barriers)
+in hundredths. Keep $m_\pm\le3.50$. On each half keep heights in
+$[-2.5,3.5]$ at $h$ and $[-3,4]$ at $.5$. At $1,R$ subtract the
+corresponding $m_\pm$ and keep both translated heights in $[0,4]$.
+
+* On $[0,h]$ enforce the upper barrier. For $z>0$ distinguish a
+  required visit to $-z-C$, no visit, or no extra condition.
+  To require a visit with the endpoint above that level, reflect
+  in the lower level and subtract the two densities for hitting
+  both levels in either order. Two reflections shift the endpoint
+  by twice the barrier separation, once with each sign. To forbid
+  the visit subtract both single reflections from the free density.
+  Take positive parts after taking worst endpoints.
+* On $[1,R]$ require a translated minimum in $[0,.05)$. If either
+  endpoint is in the band, survival above zero suffices. Otherwise
+  the density is $\phi(x+y-.10)-\phi(x+y)$ for translated heights
+  $x,y$ and the centred normal density of variance $R-1$. Use the
+  lesser endpoint value in $x+y$. The difference is log concave,
+  being a Gaussian times $1-\exp[-.10(x+y-.05)/(R-1)]$.
+* On $[R,3]$ with starting height $y$ above the required barrier,
+  survival has probability $2\int_0^y\phi$ with variance $3-R$.
+  For a minimum within $.05$ of the barrier the lower limit becomes
+  $(y-.05)_+$. This probability increases up to $.05$ and decreases
+  thereafter. Use the worse endpoint and right rectangle sums.
+  For $z>0$ separate a minimum in the joint band from one above it.
+  If $m_\pm=L-z$ that half already hit the band by time $R$.
+
+Group the half-path masses by the cell at $.5$ and pair only cells
+whose greatest separation is at most $\sqrt v$, ignoring null
+boundaries. For $z>0$ count a visit on the left with the right
+unrestricted, then a visit on the right with none on the left.
+In each case count both orders for one outer minimum in the band
+and one above, and one order for both in the band.
+
+The checker evaluates free transitions by convolution and the
+$x+y$ kernel by reversing one vector first. Round both inputs
+down to multiples of $10^{-10}$, multiply the polynomials as
+integers in base $2^{80}$, then round down to $10^{-18}$.
+Each coefficient is at most $1500\cdot10^{20}<2^{80}$, so no
+carry reaches another coefficient.
+
+Add only the last column to the corresponding central lower sums.
+Since $Q_{23}\ge Q_2\ge U$, this gives $E N\ge0.189340901$.
+Different levels may count the same path. These additions to the
+lower sums do not bound the probability differences between minima.
+
+**A crossing on the same path.** In the first row take $z=0$,
+impose the fixed early upper bound $L-G$ and insert time $1.5$.
+Require all three unit increments between $-1.5,-.5,.5,1.5$
+to have magnitude at most $.32$, keeping cell indices differing
+by at most 31. This also ensures the condition at $.5$.
+The lower mass is at least $25257$ trillionths. On the unit
+lattice from $-4.5$ to $4.5$ every triple has only one possible
+three-bin partition. Hence $V(Q_3)\le2\cdot.32^2$ even though
+the two-bin challenger forces $V(Q_2)>1/4$.
+
+### One new cut in place of two
+
+**Proposition (Computer-assisted).** At $d=1.9$ and zero price,
+$$
+ E Z_{6d,d}\ge E Q_{23}\ge E Q_2>0.3241803 .
+$$
+Here $Q_2$ uses [only three bins against two](#testing-every-triple).
+The proof adds a comparison with a neighbouring bin to the
+[two-increment calculation](#two-increments-at-a-common-cut).
+There is also a strict gain over $U$ on the same paths, with
+$$
+ E(Q_2-U)>6.9\cdot10^{-9},\qquad
+ \Pr(Q_2-U\ge0.01)>3\cdot10^{-7}.
+$$
+An independent AI agent checked the original replacement proof
+and program. The combination with the two-increment test and the
+added computations have had no independent review. No human has read this.
+
+Translate each [pair](#pairing-points-one-bin-apart) to $0,1$ in
+floor units and start the rescaled Brownian motion $B$ at zero. Translation and reflection add
+only affine changes to the cumulative signal, harmless at fixed
+outside cuts. Write $T=d^{3/2}$, $A=T^2/12$. For $j=1,\ldots,10$ put
+$u=j/20$, $v=u^2$. Use the following $L,s,p,\rho$ in **hundredths**,
+one row per $j$ in order.
+$$
+ \begin{array}{rrrr}
+ L&s&p&\rho\\\hline
+ 101&1&8&108\\
+ 102&1&15&116\\
+ 104&2&22&124\\
+ 107&4&29&132\\
+ 111&6&36&140\\
+ 115&8&43&151\\
+ 120&11&50&163\\
+ 125&14&57&174\\
+ 131&17&64&186\\
+ 137&20&71&198
+ \end{array}
+$$
+Let $m$ run over positive multiples of $0.05$ with $p<m\le3$.
+The event on the right of zero is
+$$
+ \begin{aligned}
+ \max_{[0,.5]} B &< m-p,& \min_{[0,.3]} B&\le m-\rho,\\
+ \min_{[1,1+L]} B&\ge m,& \min_{[1,2]} B&\le m+.05.
+ \end{aligned}
+$$
+On the left put $D(t)=B(-t)$ and require
+$$
+ \begin{aligned}
+ \max_{[0,s]} D&<m-u,& \max_{[0,L-.5]} D&\le m+.6,\\
+ \max_{[L-.5,1]} D&\ge m+.05-(u-.05),\\
+ m-2\le D(t)&\le m+2.2-2u &&(1\le t\le L+1.5).
+ \end{aligned}
+$$
+Different $m$ give disjoint events up to null boundaries by the
+minimum on $[1,2]$. Include also the reflection about $1/2$, disjoint
+by the sign of $B(1)$. On every layer $w\in((u-.05)^2,u^2]$
+these events are disjoint from all three paired tests at level $w$.
+Indeed in the positive orientation the two outward maxima in those
+tests sum to at least $B(1)-(u-.05)$, while all three tests require
+$B(1)$ to exceed that sum by at least $\sqrt w$.
+The two visits giving this lower bound on the sum occur within one
+unit on each side, where the width charges vanish. Use the actual
+penalised maxima in this disjointness argument, before Jensen.
+
+**The new cut.** Suppose the average scaled excess of the pair is at
+most $v$. A single bin would have width at most $1+s$ and noise
+increment at most $u$ in absolute value, impossible by the barriers.
+For adjacent bins both widths are at most $L$, and each noise
+increment has magnitude at most $\sqrt{2v}<p$. Indeed for width $l$
+the squared increment is at most $l^2[2v-A(l^2-1)]\le2v$ since
+$2v<A$, and similarly with $v$ for a single bin. The sum of the
+two increments has magnitude at most $2u$ by the paired estimate.
+The old internal cut $y$ therefore exceeds $1/2$, since the old right
+endpoint has height at least $m$.
+
+Read the bins from right to left, adjoining one further bin on
+the left. It exists since the pair was inside the central interval
+and the outer endpoint strip is at least three units further out.
+Write $a,b,c$ for the three widths and $\alpha,\beta,\gamma$ for
+their successive noise increments in this order. In particular
+$\alpha=B(y)-B(y+a)$. We have
+$$
+ 1\le a,b\le L,\quad 1\le c\le2,\qquad
+ -2.6\le\gamma\le2.2 .
+$$
+Indeed $B(y-b)$ lies between $m-2u$ and $m+.6$, and
+$1\le b+c-y\le L+1.5$.
+
+Keep the outside cuts $y+a,y-b-c$. Replace the two inside cuts by
+a minimiser $r$ of $B$ on $[0,.3]$. Set $h=y-r$, $n=a+b+c$,
+$\eta=B(y+a)-B(r)$. Thus $.2\le h<1$ and $\eta\ge\rho$.
+Both new widths $a+h,b+c-h$ are strictly above one.
+Expanding the squares of the data increments divided by the widths,
+the new score minus the old is
+$$
+ \begin{aligned}
+ &T[n\eta+(n+h)\alpha+(c+h)\beta-(b-h)\gamma]-C\\
+ &\quad+\frac{\eta^2}{a+h}
+ +\frac{(\eta+\alpha+\beta+\gamma)^2}{b+c-h}
+ -\frac{\alpha^2}a-\frac{\beta^2}b-\frac{\gamma^2}c,\\
+ C&=A[(a+h)^3+(b+c-h)^3-a^3-b^3-c^3].
+ \end{aligned}
+$$
+
+This gain is concave in $\gamma$, so test both endpoints $g$.
+Put $W=2v-A(a^2+b^2-2)\ge\alpha^2/a^2+\beta^2/b^2$ and
+$F=2(\rho+g)/(b+c-h)$. Support the two positive squares by their
+tangents at $\eta=\rho,\alpha=\beta=0$. The coefficient of
+$\eta-\rho$ is positive, as are $T(n+h)+F$ and $T(c+h)+F$,
+since $1.2T+2(\rho-2.6)>0$. Cauchy gives the lower bound
+$$
+ \begin{aligned}
+ J&-\sqrt{W\{a^2[T(n+h)+F]^2+b^2[T(c+h)+F]^2\}},\\
+ J&=T[n\rho-(b-h)g]-C+
+ \frac{\rho^2}{a+h}+\frac{(\rho+g)^2}{b+c-h}
+ -\frac{g^2}c-\max(a,b)W .
+ \end{aligned}
+$$
+[check-local-replacement.py](../sim/homogeneous/check-local-replacement.py)
+proves strict positivity by bisecting the longest side of boxes
+in $a,b,c,h$. Drop boxes with $W<0$, take worst endpoints for
+each term, and test after squaring with $J>0$. Use that $C$ is
+increasing in each width and convex in $h$. This excludes the
+candidate by a single three-bin test.
+
+**Probabilities.** The checker translates heights by $-m$ and uses
+the [height kernels](#grouping-paths-by-height-barriers) on cells of
+width $0.01$. It sums backwards on each half-line, discarding
+unlisted cells. To require a visit to a level, use the free transition
+density if the starting or ending height already qualifies, and
+otherwise reflect the destination in the level. For a forbidden level
+subtract the corresponding reflected density, using both subtractions
+on the last left interval. On $[1,2]$ every hit of the forbidden
+level also visits the required level. On $[0,.3]$ when both endpoints
+are above the required lower level and below the forbidden upper level,
+subtract instead the two densities for visiting both levels in either
+order. Two reflections give the free densities at the endpoint
+difference plus or minus twice the separation. As before take the
+lowest density for each positive term and the highest for each
+subtraction, then the positive part. The two half-line probabilities
+multiply by independence.
+
+Let $p_j$ denote the resulting probability bound including both
+orientations. Integrate over paired locations and layers before
+minimising. The exceptional locations at cuts are null for each
+list. The checker gives
+$$
+ \sum_{j=1}^{10}\frac{2j-1}{400d}p_j>0.000248 .
+$$
+This adds to the [outward maxima bound](#pairing-points-one-bin-apart).
+The following calculation instead combines the score comparison
+with the stronger two-increment bound.
+
+**Which pairs the two-increment test misses.** Use its first
+40 right endpoints $w_i=i/80$ for the **sum** of the two
+excesses. Group them by the unique $j$ with
+$2(u-.05)^2<w_i\le 2u^2$ and put $w$ equal to the least $w_i$
+in the group. Keep all the score barriers in the row for $j$.
+Replace the two visits on $[1,2]$ and $[L-.5,1]$, which were
+used only for disjointness, as follows.
+
+Write $a(q)$ for $\sqrt q$ rounded up in units of $1/48$, then
+down in hundredths. Set
+$$
+ e=\min(.56,L-.5,\lfloor100\sqrt{1+w/A}\rfloor/100-.5),\qquad
+ r=\min(.24,\lfloor100\sqrt{1+w/A}\rfloor/100-.88).
+$$
+Require both visits in at least one row of the table.
+$$
+ \begin{array}{c|cc}
+ &\text{right}&\text{left}\\\hline
+ \text{early}&\min_{[1,1.25]}B\le m+.05&
+           \max_{[0,.25]}D\ge m+.05-a(w/2)\\
+ \text{late}&\min_{[1.5,1.5+r]}B\le m+.05&
+           \max_{[.25,e]}D\ge m+.05-a(2w)
+ \end{array}
+$$
+The minimum over the two right intervals lies in $[m,m+.05]$,
+separating different $m$ up to null boundaries. Again $B(1)>0$
+fixes the sign. In coordinates centred at $.5$ the positive test
+uses $X(t)=B(.5)-B(.5-t)$ and $Y(t)=B(.5+t)-B(.5)$.
+The following arguments apply to every $w_i$ in the group.
+
+* With both early visits the sum of the two minima on
+  $[.5,.75]$ in these coordinates is below $a(w/2)$ almost surely.
+  This is at most the rounded cap $k_0\Delta$ for two long ends.
+  Hence both $A_X+h_Y$ and $A_Y+h_X$ fall short of $k_0$.
+* With both late visits consider the first short panel on $Y$.
+  The left visit occurs at distance in $[.75,.5+e]$, within
+  $[.75,H(w_i)]$ and below $17/16$. In this interval
+  $\rho(t)=0$ in the [width credit](#two-increments-at-a-common-cut).
+  Thus the allowed offset $(h_X+12d_X)\Delta$ is at most
+  $B(.5)-m-.05+a(2w)$. At zero the near test fails since
+  $B(.5)<m-p$ and $a(2w)-.05-p<a(w)$. The right visit has
+  distance in $[1,1+r]$, inside the far test since
+  $1+r\le H(w_i)+1/8$. On this interval the minimum width
+  used for the neighbour is one, so the quadratic at zero
+  gives $K_0(t)\Delta\ge a(2w)$. The visit makes the far
+  sum strictly smaller, again ignoring null boundaries.
+
+Count both early visits first. For both late visits count the
+cases where the early right visit fails, or where it succeeds
+and the early left visit fails. These are products of half-line
+events. The same reflection sums apply. On the left the required
+levels are below $m+.6$, so every visit to the forbidden upper
+level on the same interval also makes the required visit.
+Include the reflected orientation. The resulting lower bounds in
+billionths for $j=2,\ldots,10$, in order, are
+$$
+ 1051419,\quad812831,\quad617487,\quad489268,\quad341014,\quad
+ 192660,\quad106775,\quad59066,\quad30183.
+$$
+Weight each by its number of indices $i$, respectively
+$1,2,3,4,4,5,6,7,8$. The other 34 endpoints keep their original
+credits. Integrating over locations before minimising as in the
+[two-increment proof](#two-increments-at-a-common-cut) gives
+$$
+ E Q_2\ge b+\frac{7087379159+10109546}{80(2d)\cdot10^9}.
+$$
+The addition to the lower sum exceeds $0.00003325$. Comparing
+the minima on the same path requires another step.
+
+**A centred pair.** With $b=d^2/12$, the fourth and tenth rows give
+$$
+ \Pr(Q_2\ge b+0.02/d)>0.0044,\qquad
+ \Pr(Q_2\ge b+0.125/d)>0.000277.
+$$
+Centre the pair, so $[-.5,1.5]$ is the tested interval. At a cut
+choose the bin towards the other point, in which case both points
+belong to a single bin since widths are at least one. Distinct bins
+at the pair have overlap at least $1/2$ each, and a shared bin has
+overlap at least one. Thus the scaled central excess is at least
+half the paired excess. The two events force paired excess above
+$0.2^2$ and $0.5^2$ respectively.
+
+**Separating the two minima.** Use $j=6$ and $m=\rho=1.51$.
+Take the replacement cut at $r=0$.
+Require $B<m-p$ up to time $.2$, so any old cut $y$ must exceed
+$.2$ and we still have $h\ge.2$. Keep the lower barrier on
+$[1,1+L]$ and the early one on $[0,s]$ on the left. Extend the
+upper barrier $D\le m+.6$ through $L-.2=.95$ and the two-sided
+barrier through $L+1.8=2.95$, to allow for the new range of $y$.
+Drop the two visits used only for disjointness in the layered sum.
+The same score proof forces $d(Q_2-b)\ge.045$.
+A unit lattice with a cut at $.5$ fits the endpoint strips, giving
+$$
+ d(Q_2-U)\ge
+ \left(.045-\tfrac12[(B(.5)-B(-.5))^2+
+                       (B(1.5)-B(.5))^2]\right)_+ .
+$$
+The checker retains the three height
+cells in this expression and integrates over the intervening pieces
+with the same kernels. Cell-to-cell lower bounds are symmetric
+under time reversal, so they also propagate the initial masses
+forward. Use the greatest possible distances between cells, sum
+the positive parts and count the cases attaining at least $.019$
+in scaled units. Double by reflection about $.5$, disjoint by the
+sign of the unit increment.
+
+### Why moving the cuts alone cannot suffice
+
+**Proposition (Paper).** Take zero price and radius $6d$. In the
+[window problem](#finite-windows-with-unknown-endpoints), keep the endpoint
+strips and require a list with $m$ bins to beat or tie
+
+* every challenger at the same endpoints with **at least** $m$ bins,
+* every coarsening of any such challenger, and
+* every replacement of one or two consecutive bins by any feasible
+  partition of their span.
+
+Even requiring all candidate widths strictly between $d$ and $2d$,
+the mean infimum of the central loss $C_d$ is at most
+$$
+ \frac{d^2}{12}+\frac{1-S(3/5)^{3/2}}d,\qquad
+ S=\frac{8947}{12152}.
+$$
+At $d=1.9$ this is below $0.6471$. In particular an argument for
+the local minimum using just these tests cannot reach $r_*$.
+An independent AI agent checked the proof and the four-phase calculation
+below, including the program. No human has read this.
+
+**Proof.** In units of $d$, use either of the spans $[-5,5]$ and
+$[-4.5,5.5]$. Increase its right endpoint by $1/n$ for integers
+$n\ge3$ and take a score maximiser at count ten. Every width is
+at most $1+1/n$ and almost surely all are strictly above one by
+[the fixed-count theorem](noise-response.md#which-bins-can-attain-the-floor),
+applied on countably many deterministic spans. Translation of the
+signal changes fixed-endpoint scores by a common term. No higher
+count is feasible. Coarsening cannot improve score by Cauchy–Schwarz.
+Two consecutive bins have total length below three, so a challenger
+on their span can only move the cut or merge the bins. Thus all tests
+hold. Every cut lies within $1/n$ of its position on the corresponding
+unit lattice. By continuity the central cost converges to that of the
+lattice. The infimum is at most the cheaper of the two limits on
+almost every path.
+
+For the two lattices let $J_0,J_1$ be the central noise costs
+multiplied by $d$. Both have mean one. Write $Z_1,\ldots,Z_6$
+for the independent standard normal increments on the consecutive
+half bins of $[-3/2,3/2]$, each standardised to variance one. Then
+$$
+ 4(J_0-J_1)=(Z_2+Z_3)^2+(Z_4+Z_5)^2
+ -\tfrac12(Z_1+Z_2)^2-(Z_3+Z_4)^2-\tfrac12(Z_5+Z_6)^2 .
+$$
+The alternating direction is null. In its orthogonal complement
+take the plane spanned by the two orthogonal vectors
+$(2,-6,-3,-3,-6,2)$ and $(-1,5,6,-6,-5,1)$.
+The trace of $J_0-J_1$ on this plane is
+$110/392+226/496=S$. On the remaining three directions the trace
+is $-S$. Condition on the squared radii $U,V$ in the plane and
+the remaining three directions. They are independent chi-squares
+with two and three degrees of freedom. By rotational symmetry,
+$$
+ E[J_0-J_1\mid U,V]=S(U/2-V/3).
+$$
+Since $U/2$ is exponential of mean one, Jensen gives
+$$
+ E|J_0-J_1|\ge S E|U/2-V/3|
+ =2S E e^{-V/3}=2S(3/5)^{3/2}.
+$$
+Use $E\min(J_0,J_1)=1-E|J_0-J_1|/2$ to conclude.
+
+Any number of deterministic phases can be tested simultaneously.
+A comparison with **fewer** bins and new knot positions, such as
+[three bins against two](#one-new-cut-in-place-of-two), escapes
+this obstruction. So can a separate quantitative constraint on spare
+length. The proposition concerns only the finite window with free endpoints.
+
+**Pointwise version.** With the same tests but a fresh list for
+each test point, the mean infimum of the density at that point is
+at most $d^2/12+(1-3/\pi)/d$, below $0.325$ at $d=1.9$. Indeed,
+take all rational phases $q\in[0,1)$ on the spans
+$[-5+q,5+q+1/n]$, using sufficiently large $n$ for each. At a
+fixed test point take phases avoiding a cut there. The resulting
+unit bins are dense among all the unit bins containing the point,
+and the claim follows from
+[the unit-bin minimum](#how-many-paths-must-the-score-comparison-cover).
+
+**Four phases (Computer-assisted).** At $d=1.9$ the mean infimum
+for one list over the whole central interval is below $0.5983$. Use the four lattices with cuts at
+$k+q/4$ for $k\in\mathbb Z$, $q=0,1,2,3$. As before one can
+approach each using the spans $[-5+q/4,5+q/4+1/n]$.
+
+Take the ten independent standardised quarter-bin increments
+on $[-5/4,5/4]$. Partition the eight central normals at
+$\pm3/8,\pm9/8$ and the other two at $\pm3/5$, giving
+$5^8\times3^2$ boxes. Conditional on each box, all quarter
+increments are still independent. Let $S_j$ be the conditional
+second moment of the sum of the four standardised increments
+starting at $j/4$, using ordinary unconditioned normals outside
+the ten observed. The four conditional central noise costs,
+multiplied by $32d$, are
+$$
+ qS_{q-8}+4S_{q-4}+(4-q)S_q,\qquad q=0,1,2,3.
+$$
+Use the cheapest conditional choice in each box, weight by
+the box probabilities and add $d^2/12$.
+
+Run [check-local-phases.py](../sim/homogeneous/check-local-phases.py) with Python 3. The checker uses the degree
+19 and 20 Taylor bounds in $x^2/2$ for $e^{-x^2/2}$ to integrate
+the first three normal moments on the bounded positive intervals.
+Obtain tails by subtraction, reflect for negative intervals, and
+round probabilities and conditional moments outwards at $10^{-8}$.
+All subsequent arithmetic is exact. The resulting upper bound,
+rounded upwards, is $0.598257$.
+
+**Necessary contribution from three bins against two (Computer-assisted).**
+If the [32-level sum](#how-much-do-crossings-contribute) reaches
+eight at $d=1.9$ and price zero, then
+$$
+ \Pr(Q_{23}>Q_3)>0.1087,\qquad
+ \Pr(Q_{23}-Q_3>0.1315)>0.0492 .
+$$
+Indeed the four unit lattices all pass the three-to-three test
+by rigidity. With $N_3$ the count of levels cleared by $Q_3$, the
+four-phase bound gives $E N_3\le8d(E Q_3-b)<4.5215$.
+Thus $E(N-N_3)>3.4785$. The difference lies in $[0,32]$,
+so it is positive with probability above $3.4785/32$ and at least
+three with probability above $1.4785/30$. Crossing three levels
+costs more than $2/(8d)$. These are necessary conditions for this
+particular sum. This deduction has had no independent review.
+No human has read this.
+
+### Where the two-bin test can still win
+
+**Proposition (Paper).** Work in floor units at any $d>0$ and zero
+price, with $Y(x)=W(x)+Tx^2/2$, $T=d^{3/2}$. For a list passing
+[the three-bin test](#testing-every-triple), a triple with cuts
+$a,j,k,b$ needs the two-bin comparison only at
+$$
+ x\in I=(b-2,a+2)\subseteq (j,k).
+$$
+Take $I$ empty if the span is at least four. These intervals are
+disjoint for different triples. **None** of the three-bin tests
+on the list needs any path value in their interiors.
+
+Indeed any challenger with one width at least two can split that
+bin without losing score. Both widths are below two precisely on
+$I$, where both exceed one since $b-a\ge3$. A three-bin challenger
+must have its first cut at most $b-2$ and its second at least $a+2$.
+Every triple to the left ends at or before $k$, so all its feasible
+interior cuts are at most $k-1\le b-2$. The same argument on the
+right excludes cuts below $a+2$. This also excludes the two-bin
+tests from neighbouring triples.
+
+Write $S$ for the total score of the old three bins and $L_{ab}$ for
+the line joining the two data values at $a,b$. Completing the square,
+the test at $x$ is exactly
+$$
+ |Y(x)-L_{ab}(x)|\le
+ \sqrt{\frac{(x-a)(b-x)}{b-a}
+       \left(S-\frac{(Y(b)-Y(a))^2}{b-a}\right)}. \tag{B}
+$$
+For a deterministic list, expose the path outside the intervals $I$.
+Use increments from the left edge of the window throughout, so that
+pinning the original noise at zero gives no extra observation inside
+an interval. Conditional on the exposed path, the three-bin tests
+and the loss are known. If those tests pass, the probability of
+passing the two-bin tests is the product of the probabilities of
+(B) on the separate intervals. On each interval the remaining data
+are the chord between **its own** endpoints, plus an independent
+Brownian bridge and the quadratic signal minus its chord there.
+
+**Moving cuts.** A product bound also works for a whole deterministic
+box of cuts. Give cut $i$ the range $[l_i,r_i]$ and hide just
+$$
+ I_i^0=(r_{i+3}-2,l_i+2)
+$$
+for the triple beginning there. Discard geometrically impossible
+boxes first. Each nonempty interval lies inside the corresponding
+$I$ for every list in the box. Expose the rest as before. Retain all
+lists meeting a given upper bound on loss, all three-bin tests and
+all two-bin tests outside the hidden intervals. These conditions use
+only exposed data. For (B) on each $I_i^0$ take the least lower edge
+and greatest upper edge over the retained lists at each $x$. If
+there is no retained list, the box fails. Otherwise the product of
+the conditional probabilities of staying between these widened
+edges bounds from above the chance of any qualifying list. This
+allows different lists at different points. It avoids conditioning
+on cuts selected using the unseen bridges.
+
+In fact the pathwise test using the widened edges converges as the
+maximum box diameter goes to zero. A qualifying list always passes.
+Conversely, take a sequence of passing boxes and a converging
+subsequence of retained lists of fixed count. The three-bin tests
+and the loss bound are closed. Every $x$ in a limiting open $I$ is
+eventually in $I_i^0$. The two edges there converge to (B) for the
+limiting list by continuity, since all lists in a box approach the
+same limit. This proves the converse. For measurability, outside
+the hidden intervals one can impose (B) throughout the closed
+interval $[b-2,a+2]$ when $b-a\le4$, including its endpoints
+where splitting is available. The exposed portions have endpoints
+varying continuously until a portion disappears, with the test
+automatic at a collapsed span of four. Thus retained sets are
+compact, and the extrema in the widened edges are measurable by
+compact projection. Testing them on a countable dense set suffices
+by continuity in $x$. This proof has had no independent AI review.
+No human has read this.
+
+### Overlapping triples in narrow strips
+
+**Proposition (Computer-assisted).** At $d=1.9$ use the radius-six
+window with outer cuts in $[-6,-4]$ and $[4,6]$ in floor units. Allow
+all lists with widths $w_i$ at least one and total spare length
+$\sum_i(w_i-1)\le\sigma$. The following are lower bounds on the
+probability that **every** such list admits a replacement of three
+consecutive bins by two, with both widths strictly above one and
+unpriced score gain strictly above $0.01$.
+
+| $\sigma$ | Lower probability |
+|---:|---:|
+| 0 | 0.862 |
+| 0.0001 | 0.823 |
+| 0.0005 | 0.701 |
+| 0.001 | 0.552 |
+
+In particular the first line allows the lattice phase to depend on
+the whole path. The [four particular phases](#why-moving-the-cuts-alone-cannot-suffice)
+on the ten-bin spans are all defeated with probability above
+$0.9999896$. Even allowing every cut on those spans, including the
+two outer ones, to move right by up to $0.002$ while respecting the
+floor, the probability is above $0.9994$. No three-bin optimality
+assumption is needed. A price $\lambda\ge0$ adds $\lambda$ to the gain.
+This excludes nearly rigid witnesses for the cheap three-bin fits.
+A different list could still have equally low loss. This proof and
+the program have had no independent AI review. No human has read this.
+
+**Covering all phases.** Let $P_m(h)$ bound the probability that
+some list of $m$ consecutive bins, with cut $j$ in the strip
+$[x+j,x+j+h]$ for $0\le j\le m$, escapes all such improvements.
+The bound is uniform in deterministic $x$ by affine invariance.
+For $0<h<1$, $2\sigma\le h$, the failure probability in the table
+is at most
+$$
+ P_8(h)+\left\lceil\frac{1+\sigma}{h-\sigma}\right\rceil P_9(h). \tag{S}
+$$
+Indeed there are at least eight bins. With eight, every cut is
+within $\sigma$ of $-4+j$. Otherwise take the last cut at or before
+$-4$. It lies in $[-5-\sigma,-4]$ and has at least eight bins
+following it. If there are only eight, those bins give the previous
+case. If there are at least nine, cover the starting cut by intervals
+of width $h-\sigma$. The next nine cuts have accumulated at most
+$\sigma$ additional displacement. Brownian motion can be extended
+beyond the window for this cover.
+
+**One bridge per triple.** Fix the strips and write $g=1-h$.
+Use $g$ as the length unit and $\sqrt g$ as the vertical unit,
+preserving scores. Each gap between successive strips now has
+length one. The strips have length $s=h/g$. Expose the independent
+standard normal noise increments of all the gaps. The strips still
+carry independent Brownian motions, independent also of the bridges
+inside the gaps. A strip of length zero contributes zero throughout.
+
+For one triple call its three gap increments $X_1,X_2,X_3$ and their
+mean $\bar X$. Subtract a common affine slope to centre the data
+increments on these gaps. With $F=T\sqrt g$, the new gap increments
+and the drift slopes at the four strip centres are
+$$
+ z_i=X_i-\bar X+(i-2)F,\qquad
+ \mu_j=(j-3/2)F-\bar X\quad (0\le j\le3).
+$$
+The drift on each strip differs from its centre by at most
+$\delta=Fh/2$. At fraction $u$ of the middle gap the data are its
+chord minus $B(u)+Fg\,u(1-u)/2$, with $B$ a standard bridge. This
+whole gap is available for the new cut. Its interior gives both
+widths strictly above the floor. Continuity extends a necessary
+inequality for escape to both ends.
+
+Use the [trial score](#a-count-bound-using-only-three-bins-against-two)
+$2f\Delta Y-lf^2$ at height $f$ on length $l$. Use $z_i$ on the old
+bins and take the two new heights
+$$
+ f_L=-(2-u)D/3,\qquad f_R=(1+u)D/3,
+$$
+with $D>0$ chosen from the gap increments. On each old bin add the
+empirical gain $R_i=(\Delta Y-lz_i)^2/l$ to its trial score. The new
+trial score on the gaps is
+$$
+ -2D[z_1+u z_2-B(u)-Fg\,u(1-u)/2]-D^2(1+u)(2-u)/3.
+$$
+Thus escape requires
+$$
+ B(u)+C u(1-u)/2\le (1-u)(K+z_1)+u(K-z_3)+V(u),
+$$
+where
+$$
+ C=Fg-D/3,\qquad K=\frac{\sum z_i^2+0.01}{2D}+D/3.
+$$
+Here $2D V(u)$ is the old minus new trial score on the strip pieces
+plus $\sum R_i$. Both $K+z_1$ and $K-z_3$ are nonnegative since
+$\sum z_i^2\ge3z_j^2/2$ for each $j$. For fixed old cuts $V$ is
+convex in $u$ because the new heights are affine. Bound it by its
+endpoint interpolation and add $(-C)_+/8$ to both ends to replace
+$C$ by $C_+$. We next bound both endpoints simultaneously over all
+choices of old cuts.
+
+**The strip errors.** At $t=0,1$ evaluate $f_L,f_R$ at $u=t$.
+Let $a_t$ denote $K+z_1$ or $K-z_3$ respectively plus the curvature
+allowance $(-C)_+/8$. Put $q_{iL}=(z_i-f_L)/D$ and likewise for
+$R$. The noise part of the strip trial difference divided by $2D$
+is bounded by a random variable $U_t$. On the first strip take the
+supremum of the suffix increment times $q_{1L}$, and on the last
+the supremum of the prefix increment times $q_{3R}$. On the second
+strip maximise the sum of prefix and suffix increments weighted by
+$q_{1L},q_{2L}$ at a common cut. On the third use $q_{2R},q_{3R}$.
+Add the four suprema. Reflection gives the mean, since a weighted
+prefix and suffix sum equals a multiple of the whole increment
+plus a multiple of the prefix. Thus
+$$
+ m_t=E U_t=\sqrt{2s/\pi}
+ (|q_{1L}|+|q_{1L}-q_{2L}|+|q_{2R}-q_{3R}|+|q_{3R}|).
+$$
+On a finite grid of possible cuts $U_t$ is a maximum of linear
+forms in independent standard normals. The squared Euclidean
+norms of their coefficient vectors are at most
+$$
+ \tau_t^2=s[q_{1L}^2+\max(q_{1L}^2,q_{2L}^2)
+                  +\max(q_{2R}^2,q_{3R}^2)+q_{3R}^2].
+$$
+For $p=8,12$ this gives
+$$
+ \|a_t+U_t\|_p\le\sqrt{(a_t+m_t)^2+(p-1)\tau_t^2}.
+$$
+
+Here is a proof of this moment bound. For a $\tau$-Lipschitz
+function $U$ of a standard normal vector and increasing smooth
+$\psi$ with polynomially bounded derivative,
+$\operatorname{Cov}(U,\psi(U))\le\tau^2 E\psi'(U)$.
+Indeed interpolate the correlation of two normal vectors from
+zero to one. Differentiating $E[U(X)\psi(U(Y))]$ in the correlation
+gives $E[\nabla U(X)\cdot\nabla U(Y)\psi'(U(Y))]$ by Gaussian
+integration by parts. Smooth the maximum first and pass to the
+limit. For independent standard normal $Z$ interpolate
+$$
+ a+E U+\sqrt v(U-E U)+\sqrt{1-v}\,\tau Z.
+$$
+Writing $J$ for this expression, the derivative of $E J^p$ is
+$$
+ \frac{p}{2\sqrt v}E[(U-E U)J^{p-1}]
+ -\frac{p(p-1)}2\tau^2 E J^{p-2}\le0
+$$
+by integration by parts in $Z$ and the covariance bound conditional
+on $Z$. At zero
+the normal moment is at most $((a+E U)^2+(p-1)\tau^2)^{p/2}$
+by the binomial expansion, since
+$\binom p{2j}(2j-1)!!\le\binom{p/2}j(p-1)^j$.
+Dense grids give the claim by continuity and domination by strip
+suprema with all moments finite.
+
+For the drift part use $(f-\mu)^2-(z-\mu)^2\le(f-\mu)^2$ at the
+actual drift $\mu$. Assign $f_j=f_L$ for $j=0,1$ and $f_R$ otherwise.
+For $R_i$ the gap has zero residual and $l\ge1$. The noise residual
+on the two adjacent strips has absolute supremum with $L^{2p}$ norm
+at most $k_p\sqrt s$, where
+$$
+ k_p=\sqrt2\,[4(2p-1)!!]^{1/(2p)},\qquad k_8<3.83,\quad k_{12}<4.52 .
+$$
+Indeed the positive supremum is bounded by the sum of two independent
+absolute normals of variance parameter $s$, by reflection. Its
+$2p$th moment is bounded by twice the moment of the sum of the
+signed normals, by symmetry of the two same-sign quadrants. Double
+again for the negative supremum. The drift residual is at most
+$s[2\max(|X_i|,F/2)+2\delta]$ since $\mu_{i-1}-z_i$ and
+$\mu_i-z_i$ equal $-X_i\mp F/2$.
+
+Take the positive part after adding the drift bound and the suprema
+of the empirical gains divided by $2D$ to $a_t+U_t$. This gives nonnegative random
+endpoints $A,B'$ for the upper line on the bridge, depending only
+on strips and gap totals. By the triangle inequality their respective
+$p$-norms are at most $A_p,B_p$ given at $t=0,1$ by
+$$
+ \sqrt{(a_t+m_t)^2+(p-1)\tau_t^2}
+ +\frac{s\sum_j(|f_j-\mu_j|+\delta)^2+
+ \sum_i(k_p\sqrt s+s[2\max(|X_i|,F/2)+2\delta])^2}{2D}.
+$$
+
+**Combining overlapping tests.** Given the gap totals and strips,
+let $P$ be the probability that the middle bridge plus
+$C_+u(1-u)/2$ stays below the line from $A$ to $B'$. Use
+[(C3)](#a-count-bound-using-only-three-bins-against-two) with
+$v=A+B'$, $b=B'-A$ and any $0\le\beta\le C_+$. Its tilting
+proof only requires the added coefficient to be at least $\beta$.
+For zero endpoints use continuity or reflection. For any line
+$c-ev\le R(v)$ on $v\ge0$ with $e\ge0$ and $\beta c\le2$,
+$$
+ P\le1-e^{-Z},\qquad
+ Z=(2-\beta c)AB'+\beta e AB'(A+B')+\beta^2/24 .
+$$
+Taking norms over the strips given the gap totals, Hölder gives
+$$
+ \|Z\|_4\le W=(2-\beta c)A_8 B_8+
+ \beta e A_{12}B_{12}(A_{12}+B_{12})+\beta^2/24.
+$$
+Then $\|P\|_4\le1-e^{-W}$ by Jensen since
+$x\mapsto (1-\exp(-x^{1/4}))^4$ is increasing and concave.
+Its derivative at $x=y^4$ is $e^{-y}[(1-e^{-y})/y]^3$.
+
+Escape for the entire list requires all these bridge events
+simultaneously. Their conditional probabilities multiply because
+each uses a different middle gap. To average the product over
+strips, group the triples by starting index modulo four. Apply
+Hölder with exponent four to the four groups. Within each group
+the sets of four strips are disjoint. This bounds the probability
+given the gap totals by the product of the individual $1-e^{-W}$
+bounds. The argument covers even cuts selected using **all** the
+bridges, since each upper line works simultaneously for its
+whole family of triples.
+
+**Integer calculation.** The [checker](../sim/homogeneous/check-local-strips.cpp)
+divides $[-6,6]$ into cells of width $1/50$ for the independent
+standard normal gap increments. For three successive cell indices
+$i,j,k$ let $w_{ijk}$ be the resulting upper bound on $1-e^{-W}$
+and $p_i$ an upper cell mass. Start with $M_{ij}=p_i p_j$.
+Each additional bin replaces the array by
+$$
+ M'_{jk}=p_k\sum_i M_{ij}w_{ijk}.
+$$
+Sum the entries and add $2.1\cdot10^{-9}$ per bin for the tails,
+using $2\varphi(6)/6$ as an upper bound. The following upper
+bounds, rounded up, give the table by (S) and the four fixed
+phases by a union bound.
+
+| $h$ | $P_8$ | $P_9$ | $P_{10}$ |
+|---:|---:|---:|---:|
+| 0 | 0.00006377 | 0.000012834 | 0.000002597 |
+| 0.00045 | 0.00024685 | 0.000061777 | 0.000015473 |
+| 0.002 | 0.00133904 | 0.000445306 | 0.000148102 |
+
+The program uses the following enclosures.
+
+* The centred slopes use only the two differences of cell indices.
+  For the remaining terms bound $|\bar X|$ by the first of
+  $0.5,1,1.5,6$ covering the three cells' mean range. Maximise
+  the convex drift sum at the two ends of this symmetric interval.
+  Bound $|X_i|$ by this mean bound plus the maximum deviation of
+  $X_i$ from the mean.
+* Try $D$ close to $0.96$ and $1$ times
+  $\sqrt{3\sum z_i^2/2}$ at the cell centres, raised to at least
+  one. Keep the smaller probability bound. For each trial the two
+  expressions $K+z_1,K-z_3$ are convex, so use the eight vertices
+  in the increments, enlarging the two outside cells for rounding
+  of $F$. A centred increment has uncertainty at most two thirds
+  of a cell width and a pair difference at most one width, before
+  that rounding.
+* The Mills ratio is the integral of $\exp(-vu-u^2/2)$ over
+  $u\ge0$. It is convex with derivative $vR(v)-1$. Use lines
+  below its tangents at $1/2,3/4,1,3/2$. The checker verifies
+  each intercept and slope by integrating the degree 15 and 16
+  Taylor bounds on $\exp(-vu)$ there, starting with
+  $1.2533141<\sqrt{\pi/2}<1.2533142$. For each line try the
+  quadratic minimiser in $\beta$ rounded up and clipped to the
+  allowed range, also allowing zero.
+* Use scales $10^9$ for the cell calculations and $10^{18}$ for
+  the array. Products and quotients round outwards. Square roots
+  use integer comparisons to correct floating point guesses.
+  Use $\sqrt{2/\pi}<0.798$ for the mean strip errors.
+  For normal masses use 32 midpoint panels per cell,
+  $1/\sqrt{2\pi}<0.398942281$ and $|\varphi''|\le1/2$.
+  For $0\le x<24$ bound $e^{-x}$ by $(1-x/N)^N$ and
+  $(1+x/N)^{-N}$ with $N=2^{24}$, rounding outwards at
+  $10^{-18}$ at the start and each squaring. Beyond this range
+  use $[0,10^{-9}]$.
+
+### Which very cheap lists pass both tests?
+
+**Theorem (Paper).** Use the [radius-six window](#testing-every-triple)
+at any $d>0$ and zero price. Keep the full width range $[1,2]$ in
+floor units. No bound on total spare length is needed. Put $b=d^2/12$
+and abbreviate $\{2d(M-b)\le v\}$ by $M_v$ for each minimum $M$.
+Let $U$ drop the score tests and let $L$ restrict $U$ to translates
+of the unit lattice. Let $M$ be either $J$ or $Q_{23}$, so that
+[the same list](#when-the-two-tests-require-different-cuts) has to
+pass both the three-to-two test and at least the single-cut moves.
+
+There is a constant $0<p_d<1$ such that as $v\downarrow0$,
+$$
+ \Pr(M_v\mid L_v)\longrightarrow p_d,\qquad
+ \Pr(M_{w(v)}\mid U_v)\longrightarrow p_d
+ \quad\text{if }w(v)\to0,\quad w(v)/v\to\infty. \tag{P9}
+$$
+In particular $\limsup\Pr(M_v)/\Pr(U_v)\le p_d$. At the same
+threshold this last comparison is only an upper bound. Also, for
+some fixed $\eta_d>0$,
+$$
+ \Pr(S_v,\ J>b+\eta_d)\asymp_d\sqrt v,
+ \qquad S=\max(Q_2,Q_3).
+$$
+Thus the gain from requiring the same list persists on a positive
+fraction of paths where the separate tests allow very low loss.
+This proof has had no independent AI review. No human has read this.
+
+**The probability in (P9).** Use nine consecutive unit bins. In
+each of the middle three bins replace the Brownian noise by an
+independent standard bridge with zero increment. Use ordinary
+independent Brownian increments and paths on the other six.
+Add the usual signal $Tx^2/2$, $T=d^{3/2}$, to the cumulative
+noise. Then $p_d$ is the probability that all seven triples beat or tie
+every two-bin replacement. It is positive by taking the noise
+uniformly small, since at zero noise equal thirds strictly beat
+the best split. It is below one because a high enough excursion
+inside the central bin defeats the middle triple.
+
+Here is why the outside bins enter the answer. Very low loss almost
+always puts three nearly unit bins across the centre. Under this
+conditioning the limiting path looks like ordinary noise with the
+three corresponding unit increments set to zero. A wider neighbour
+would allow a profitable single-cut move at one of these prescribed
+positions. Repeating the argument forces the unit lattice all the
+way to both endpoint strips. Its shortest possible span has nine
+bins. We prove the conditioning step first because a cut selected
+from the path need not have the oscillations of a fixed point.
+
+**Locating the three bins.** Write $B$ for the noise in floor units,
+using increments from $-6$. For $0\le s\le1$ put
+$$
+ t_i(s)=-2+s+i\quad(0\le i\le3),\qquad
+ X_i(s)=B(t_i(s))-B(t_{i-1}(s))\quad(1\le i\le3).
+$$
+The scaled excess for this lattice is
+$$
+ g(s)=sX_1(s)^2+X_2(s)^2+(1-s)X_3(s)^2,\qquad
+ 2d(L-b)=\min_s g(s).
+$$
+Every phase extends to the cuts $-5+s,\ldots,4+s$.
+By the [small-loss proof](#paths-close-to-the-minimum-loss),
+$\Pr(U_v)\asymp_d\Pr(L_v)\asymp_d\sqrt v$. Its lower bound already
+uses unit bins. We condition on either event, denoted by $E_v$.
+
+Call a phase eligible for $U_v$ if three bins meeting $[-1,1]$
+in positive length have first interior cut $-1+s$ and together cost
+at most $v$ in scaled excess. For $L_v$ require unit widths.
+Any such triple extends to a list by adding unit bins up to the
+endpoint strips. Fix $0<\epsilon<1/2$. Except on a set of
+unconditional probability $O_d(\sqrt{\epsilon v}+v)$, every cheap
+list has three such bins with $s\in[\epsilon,1-\epsilon]$.
+Indeed the two-bin cases and smaller end overlap at most $12v$
+cost $O_d(v)$ in the small-loss proof. Otherwise sum its panel
+bounds $O_d(v^{3/2}/\sqrt u)$ only up to smaller overlap
+$u\le\epsilon$. If $s>1-\epsilon$, the right overlap is below
+$\epsilon$. On the remaining compact phase interval the budget
+forces all three widths to be $1+O_{d,\epsilon}(v)$ and all three
+noise increments to be $O_{d,\epsilon}(\sqrt v)$.
+For the right overlap use $1-s-O_d(v)$ since the middle bin is
+wholly inside the interval.
+
+Choose an eligible phase $s_v$ measurably, for example by taking
+the leftmost one in the first nonempty compact range
+$[1/k,1-1/k]$, $k=2,3,\ldots$, with both end overlaps at least
+$1/k$. Use $1/2$ if no such phase exists. The sets used for this
+choice are compact by continuity. In what follows constants in
+panel estimates can depend on $d,\epsilon$.
+
+**Conditioning on the existence of a cheap phase.** Under $E_v$ the
+joint laws of $(s_v,B)$ are tight. Every weak limit has phase in
+$(0,1)$ and, given phase $s$, has the law of $B$ with the three
+$X_i(s)$ pinned to zero. Also $g(s_v)/v$ is tight as $v\downarrow0$.
+Here are details that account for the freedom to choose the phase.
+
+1. Cover $[\epsilon,1-\epsilon]$ by panels of length at most $v$,
+   using a regular mesh. For a panel with left end $q$, all four
+   cuts lie within $C v$ of the $t_i(q)$ for a fixed $C$. Expose
+   the noise increments within these four strips. If their ranges
+   sum to $R$, the three independent Gaussian gap increments must
+   each be bounded in magnitude by $C\sqrt v+2R$. Their variances
+   are bounded below. The conditional probability of this necessary
+   event is at most $C'(\sqrt v+R)^3$. The variable $R/\sqrt v$
+   has uniformly bounded moments of every order. This gives
+   $O(v^{3/2})$ per panel and the same bound weighted by
+   $(1+R/\sqrt v)^k$ for any fixed positive integer $k$.
+   The three lattice increments at any eligible phase there are
+   also bounded by $C\sqrt v+2R$. Sum over the panels and divide
+   by $\Pr(E_v)$ to get tightness of $g(s_v)/v$ on this compact
+   range.
+2. The same $O(v^{3/2})$ panel estimate holds weighted by the
+   Hölder norm of $B$ of order $2/5$. Indeed decompose into
+   strip paths, the three linear interpolations across the gaps,
+   their bridges and the two exterior paths. On the necessary
+   event the interpolation slopes are bounded by $C'(\sqrt v+R)$.
+   The bridges and exterior increments are independent of that
+   event. The strip Hölder seminorms have uniformly bounded
+   moments by Brownian scaling, and the seminorm of the concatenation
+   is bounded by the sum of the seminorms. Summing gives tightness
+   in the uniform norm. In both steps let $\epsilon$ decrease to zero
+   using the end-overlap estimate.
+3. For a fixed finite partition of this compact phase range into
+   intervals, the probability that two different intervals contain
+   eligible phases is $o(\sqrt v)$. For phases separated by at least
+   $a>0$ the eight strips of two fine panels have gaps bounded below
+   in terms of $a,\epsilon$ for small $v$. After exposure, the six
+   increments across pairs of strips have a bounded joint density.
+   Indeed their linear map on the seven successive gap increments
+   has rank six. In the coordinates of the eight strip heights
+   modulo constants it takes differences along two disjoint chains.
+   There are only finitely many orders. Thus each pair of panels
+   costs $O_{a,\epsilon}(v^3)$ by the range estimate, giving $O(v)$
+   in total for fixed $a$. For phases closer together, a phase must
+   lie within $a$ of a partition boundary. Step 1 bounds this by
+   $O(a\sqrt v+v^{3/2})$ per boundary. Let $a$ decrease to zero.
+4. For a partition interval of length at most $\rho$, choose a
+   representative $q$. Enclose the four possible cut locations
+   in strips covering the $t_i(s)$ there with $Cv$ padding.
+   Existence of an eligible phase in the interval uses only the
+   strip increments and the three gap totals. In particular the
+   gap bridges and the exterior increments retain their original
+   laws under this conditioning. Construct a path pinned at $q$
+   by rescaling each gap bridge to the corresponding whole unit
+   interval, multiplying heights by the inverse square root of the
+   gap length. Keep the exterior increments beyond the strips,
+   filling the two short missing exterior parts with independent
+   Brownian increments. Anchor the result at $-6$. This gives
+   exactly the pinned law.
+
+   The uniform distance to the original path tends to zero in
+   conditional probability, summed over the partition intervals
+   with their conditional weights, as first $v\downarrow0$ and
+   then $\rho\downarrow0$. Indeed each gap total is bounded by
+   $C\sqrt v$ plus twice the modulus of continuity at $\rho+2Cv$.
+   Rescaling the gap changes the time by at most $2(\rho+2Cv)$
+   and the height multiplier by $O(\rho+v)$. The new exterior
+   pieces have suprema tending to zero in probability. Apply
+   tightness from step 2. Step 3 allows summing the probabilities
+   of interval events in place of selecting one of them for any
+   fixed partition. Phases outside the compact range contribute
+   at most $O_d(\sqrt\epsilon)$ in the limit.
+
+Testing against bounded Lipschitz functions proves the stated
+conditional law. Indeed the pinned law varies continuously with
+$q$ by subtracting the three linear increment contributions from
+a single Brownian path. The distribution of the limiting phase
+itself is immaterial.
+
+**Propagation to the outer cuts.** Fix $0<s<1$ under the pinned
+law. Almost surely the only way to have central loss $b$ uses
+the three prescribed bins. Every bin of positive overlap must
+have width one and zero noise increment. The two-bin option
+requires the increments on $[-1,0]$ and $[0,1]$ to vanish, a null
+event. At any other phase $q$ the three lattice increments have a
+bounded joint density uniformly on closed sets away from $s$.
+This follows by the same rank argument as in step 3, now conditioning
+on the three increments at $s$. On paths with Hölder norm at most
+$K$ a simultaneous zero requires all three values at a mesh point
+of spacing $h$ to be $O(K h^{2/5})$. The union bound costs
+$O(K^3 h^{6/5-1})$. Let $h$ tend to zero and exhaust the ranges
+of $K$ and $q$.
+
+At every prescribed lattice position in the interior of the window
+the path almost surely oscillates on each side above and below
+every line through that point, arbitrarily close to it. This is
+the fixed-time Brownian oscillation property, unchanged by the
+piecewise linear correction for pinning or the smooth signal.
+Suppose a bin of width one abuts a wider bin there. Move the cut
+a short distance into the wider bin. With old slopes $f,g$ from
+left to right the trial score gain at displacement $h$ is
+$$
+ 2(f-g)\{Y(x+h)-Y(x)-(f+g)h/2\}.
+$$
+Some such move improves the score if $f\ne g$. If $f=g$, a move
+off their common chord strictly improves the empirical score.
+Both cases violate the single-cut test. Starting with the three
+prescribed bins and repeating proves that the list is all unit
+bins. The endpoint strips then require at least the nine bins
+from $-5+s$ to $4+s$.
+
+Consequently under the pinned law $J=b$ is equivalent almost surely
+to survival of those nine bins. They themselves are allowed, and
+all three-to-three tests are automatic on them, so this is also
+equivalent to $Q_{23}=b$. Ties against the best two-bin replacement
+have probability zero. Given all bin increments, the [band (B)](#where-the-two-bin-test-can-still-win)
+for a unit triple is tested on the full middle bridge. A bridge
+touching either smooth boundary in the interior crosses it almost
+surely, by Brownian absolute continuity before the final time and
+the strong Markov property at first contact. At either endpoint a
+tie would require equal slopes on the two bins merged there, a
+null event or impossible for adjacent pinned bins.
+
+**Passing to probabilities.** Along any subsequential conditional
+limit, closedness of $\{J\le b+\delta\}$ for each fixed $\delta>0$
+bounds the upper limit in (P9) by $p_d$ on sending $\delta$ to zero.
+This closedness follows by the [compactness of the local tests](#testing-every-triple).
+Conversely, strict survival of the nine bins at the selected phase
+is open in phase and path by continuity of the challenger maxima.
+Its limiting probability is $p_d$, independent of the phase by
+translation and affine invariance. The lattice cost meets the
+threshold on $L_v$ except for negligible exceptional cases, and on
+$U_v$ it meets the enlarged threshold with conditional probability
+tending to one by tightness of $g(s_v)/v$. This gives both lower
+limits. Since $M_v\subseteq U_v$, using $w(v)=\sqrt v$ gives the
+upper bound on the ratio.
+
+**Two lists can still be cheaper.** Condition on $L_v$. Keep the
+first six unit bins of the selected lattice and divide the last
+three units into two bins of width $3/2$. There is positive
+probability in every pinned limit that this list strictly passes
+all three-to-two tests while the original last triple strictly
+fails. To see this, take cumulative data linear on each bin of
+the modified list, with different adjacent slopes. Prescribe the
+slopes on the three pinned bins to be those of the quadratic
+chords. This meets all three increment constraints. On each
+modified triple a two-bin approximation has strictly positive
+squared error for the piecewise constant derivative, whereas
+the original last triple loses to the split at its midpoint.
+Both strict conditions persist on a uniform neighbourhood, which
+has positive probability by the support of independent Brownian
+motions and bridges.
+
+On this open event the limiting $J$ is strictly above $b$ almost
+surely by propagation. Back on $L_v$ the modified list has unchanged
+central loss, and the original list passes all three-to-three
+tests. Thus both separate minima qualify. For some $\eta_d>0$ the
+conditional probability of $S_v$ and $J>b+\eta_d$ stays bounded
+away from zero. Otherwise take a sequence $v\downarrow0$ with that
+probability tending to zero for margins decreasing to zero. In a
+subsequential limit the open event just constructed still has
+positive probability with $J>b+\eta$ for some fixed $\eta>0$,
+a contradiction by openness. Multiply by $\Pr(L_v)$ for the lower
+bound. The upper bound follows from $S_v\subseteq U_v$.
+
+### How far the overlap matters at very low loss
+
+**Corollary (Paper).** Use the same hypotheses and notation as
+[(P9)](#which-very-cheap-lists-pass-both-tests). For the
+[overlapping triples](#sharing-two-bins-between-neighbouring-triples)
+both limits in (P9) hold with the following constants. In the
+nine-bin experiment let $c$ be the probability that the middle
+triple passes. Let $f_j$ be the probability that the next $j$
+triples on the right all pass, starting next to the middle,
+and put $f_0=1$.
+
+| Minimum $M$ | Limit of $\Pr(M_v\mid L_v)$ and $\Pr(M_{w(v)}\mid U_v)$ |
+|---|---:|
+| $D_{\rm sep},D_{\rm cut},H_1$ | $q_1=c f_1$ |
+| $H_2$ | $q_2=c f_1 f_2$ |
+| $H_3$ | $q_3=c f_2 f_3$ |
+| $D_{\rm omit},H_4$ | $q_4=c f_3^2=p_d$ |
+
+Here $w(v)\to0$ and $w(v)/v\to\infty$. Each step gives a
+strict decrease. In fact for each $j=1,2,3$ some $\eta>0$ gives
+$$
+ \Pr\{(H_j)_v,\ H_{j+1}>b+\eta\}\asymp_d\sqrt v .
+$$
+In contrast, for every fixed $\eta>0$,
+$$
+ \Pr\{(D_{\rm sep})_v,\ H_1>b+\eta\}
+ +\Pr\{(D_{\rm omit})_v,\ Q_{23}>b+\eta\}=o_d(\sqrt v).
+$$
+Thus the effect of sharing cuts at a fixed positive loss gap
+becomes rare among very cheap fits. Extending the chain still
+matters on a positive fraction of them. This proof has had no
+independent AI review. No human has read this.
+
+**Counting from the mark.** Use the conditional law in the proof
+of (P9). The phase $s$ has no atom at $1/2$ in any limit. The
+panel estimate there puts conditional mass $O(a+v)$ in an open
+interval of radius $a<1/4$ about $1/2$. By reflection take
+$0<s<1/2$. Number the unit bins from the left endpoint $-5+s$.
+Attaining loss $b$ forces bins 4, 5 and 6, the three with pinned
+increments. The nearest cut is $s$, between bins 5 and 6. The
+first left test uses bins 4 through 6 and the first right test
+uses bins 5 through 7.
+
+The single-cut moves in the tested triples force consecutive
+unit widths by the oscillation argument in (P9). In detail,
+the first right test forces bin 7, then each further test
+forces the next bin on its side. The list cannot stop before
+the strip, first reached after five bins to the left of $s$
+and four to the right. Thus $H_j=b$ requires the middle test,
+$j-1$ more on the left and $\min(j,3)$ on the right. The same
+tests suffice by extending with untested unit bins. The first
+two tests are forced even on separate lists since the phase
+is almost surely unique at loss $b$. Conversely their success
+allows a single unit lattice for both.
+
+For either omission the skipped triple is interior. Indeed the
+three pinned bins lie strictly inside $[-2,2]$ and the endpoints
+are at least four units from zero. Even if bin 7 has width two,
+its right end is below four. Thus every adjacent pair still
+belongs to a tested triple, so the single-cut moves force the
+whole unit lattice in both lists. Between them the two lists
+test every triple on the shortest span. This gives exactly
+the survival event for $H_4$.
+
+The middle, left and right groups use independent bridges and
+independent unpinned increments. The pinned increments are fixed
+at zero. This gives the products in the table. As in (P9),
+strict survival on the selected phase gives the lower limits,
+and compactness gives the upper limits. The mark is locally
+constant as a choice of index off the null phase $1/2$.
+
+**Strict losses from extending the chain.** The probabilities
+satisfy $1>f_1>f_2>f_3>0$ and $c>0$. Small noise suffices for
+survival. To fail just the next test keep all increments small
+and insert a sufficiently high excursion in its middle bridge.
+This leaves the earlier tests unchanged and describes an event
+of positive probability. For the lower bound on a fixed gap,
+condition on $L_v$. In every pinned limit, strict survival for
+$H_j$ and failure for $H_{j+1}$ have joint probability
+$q_j-q_{j+1}>0$. On that event $H_{j+1}>b$ by propagation
+and compactness. Use openness with a positive margin as in
+the proof of (P9), or take a contradicting subsequence with
+margins decreasing to zero. The upper bound follows from $U_v$.
+For the two little-oh bounds, condition on $U_v$, enlarge the
+threshold to $w(v)=\sqrt v$ and subtract the corresponding
+nested probabilities in the same row. Their limits agree and
+$\Pr(U_v)=O_d(\sqrt v)$.
+
+### A bound on the small-loss ratio
+
+**Corollary (Computer-assisted).** At $d=1.9$ and zero price the
+[limits by depth](#how-far-the-overlap-matters-at-very-low-loss)
+satisfy
+$$
+ q_1<0.050452,\qquad q_2<0.0022114,\qquad q_3<0.000081923,\qquad
+ q_4=p_d<0.0000156.
+$$
+In particular, for the [full tests](#which-very-cheap-lists-pass-both-tests),
+$$
+ \limsup_{v\downarrow0}\Pr(J_v\mid U_v)<1/64000,\qquad
+ \limsup_{v\downarrow0}\Pr(J_v\mid (Q_3)_v)<1/1500.
+$$
+Both inequalities also hold for $Q_{23}$ in place of $J$. The
+second conditioning requires beating all three-bin replacements.
+For $J$ the two minima in the conditional probability may
+use different lists. For $Q_{23}$ one list must pass both tests.
+The bound gives no numerical cutoff for $v$.
+This calculation has had no independent AI review. No human has
+read this.
+
+**The seven tests.** Use the [strip checker](../sim/homogeneous/check-local-strips.cpp)
+at $h=0$, keeping the allowance of $0.01$ for a challenger.
+Write $w(x,y,z)$ for the [cell bound](#overlapping-triples-in-narrow-strips)
+for one triple's survival given the three increments. For a
+pinned zero use the smaller bound from the two adjacent closed cells,
+minimising over all assignments if several zeros occur. At zero
+strip width all mean buckets give the same bound. The middle triple
+uses a separate bridge. The three triples on the right use, in
+order, the increment vectors $(0,0,X),(0,X,Y),(X,Y,Z)$ with
+independent standard normals $X,Y,Z$. Their bridges are distinct.
+The left three have the same law by reflection and use independent
+increments and bridges. Hence
+$$
+ p_d\le w(0,0,0)
+ \left(E[w(0,0,X)w(0,X,Y)w(X,Y,Z)]\right)^2.
+$$
+For $f_1,f_2$ stop the product after one or two factors.
+The program sums over the included variables in reverse order
+with upper cell masses, rounding up at $10^{-9}$ after each sum.
+It adds $7\cdot10^{-9}$ for up to three omitted tails on each
+side. The upper bounds on $(c,f_1,f_2,f_3)$ in billionths are
+$(224660306,224567938,43831141,8319468)$. Multiply these bounds
+as in the table, rounding up at $10^{-18}$.
+
+**How often a lattice is cheap.** For the second ratio we use
+$$
+ \liminf_{v\downarrow0}v^{-1/2}\Pr(L_v)\ge 1/\sqrt{2\pi}.
+$$
+Indeed $L_v\subseteq (Q_3)_v$ and the [small-loss estimate](#paths-close-to-the-minimum-loss)
+gives $\Pr(U_v)\le17\sqrt v$. By (P9),
+$\Pr(J_v)\le(p_d+o(1))\Pr(U_v)$, and
+$17\sqrt{2\pi}\cdot0.0000156<1/1500$.
+
+To prove the lattice bound, restrict $s$ to $I=[\epsilon,1-\epsilon]$
+and put $D_s=\operatorname{diag}(s,1,1-s)$. Let $f_s$ be the
+density of $D_s^{-1/2}V$, with $V$ uniform in the spherical shell
+$1-\delta\le |V|\le1$, $0<\delta<1$. For the three lattice
+increments $X(s)$ in (P9) set
+$$
+ Y_v=\int_I f_s(X(s)/\sqrt v)\,ds .
+$$
+Positivity implies $L_v$. With $c=(2\pi)^{-3/2}$,
+$E Y_v\sim c |I| v^{3/2}$. Given $X(s)$ the covariance of
+$X(s+t)$ is $t M+O(t^2)$ with
+$$
+ M=\begin{pmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{pmatrix},
+ \qquad \det M=4.
+$$
+Indeed the change is the vector of successive differences of
+four independent prefixes conditional on the old totals. Three
+have variance $t(1-t)$ and mean $t$ times the corresponding old
+increment. The last has variance $t$ and mean zero. In particular
+the covariance dominates $2\epsilon t M$ for $s,s+t\in I$.
+
+Integrating over ordered pairs of phases and setting $t=vu$ gives
+$$
+ \lim_{v\downarrow0}\frac{E Y_v^2}{v^{5/2}}=
+ 2c\int_I\iint f_s(x)f_s(y)
+ \frac{dx\,dy}{4\pi |M^{-1/2}(x-y)|}\,ds .
+$$
+To see the limit, given $X(s)=\sqrt v x$, the later rescaled
+vector tends to $N(x,uM)$. The conditional expectation of the
+later density is bounded by $C_{\epsilon,\delta}\min(1,u^{-3/2})$
+by boundedness and the covariance estimate. Apply dominated
+convergence and integrate the Gaussian transition density over
+$0<u<\infty$ to obtain the displayed kernel.
+
+For independent copies $V,V'$ the difference is isotropic.
+Averaging $1/|V-V'|$ over directions at fixed radii gives the
+reciprocal of the larger radius by direct integration of the
+uniform cosine on $[-1,1]$. This is at most $1/(1-\delta)$.
+For a uniform unit vector $e$ and $F=M^{-1/2}D_s^{-1/2}$, the
+remaining angular factor satisfies
+$$
+ E|Fe|^{-1}\le(E|Fe|^{-3})^{1/3}
+ =|\det F|^{-1/3}=(4s(1-s))^{1/6}\le1,
+$$
+by computing the volume of $\{x:|Fx|\le1\}$ in polar coordinates.
+Thus $\Pr(L_v)\ge(E Y_v)^2/E Y_v^2$ gives a lower coefficient
+$2\pi c |I|(1-\delta)$. Send $\epsilon,\delta$ to zero.
+
+### Very low loss for the stationary fit
+
+**Theorem (Paper).** Fix $d>0$ and zero price. For the [stationary
+partition](#the-original-fit-with-data-chosen-width-and-price) $\Pi$,
+let $V=2d(C_d(\Pi)-d^2/12)$, using the average loss on $[-d,d]$.
+There is $\alpha_d>1/2$ such that
+$$
+ \Pr(V\le v)=O_d(v^{\alpha_d})\qquad(v\downarrow0).
+$$
+The same bound holds with $\Pi$ replaced by the cheapest list
+passing just the [tests for $J$](#when-the-two-tests-require-different-cuts)
+in a window of radius at least $6+2\lceil\log(1/v)\rceil$ in floor
+units, with the usual endpoint strips. Thus a logarithmically growing
+window already improves on the [square-root order](#paths-close-to-the-minimum-loss)
+at radius six. This proof has had no independent AI review.
+No human has read this.
+
+**Exponent at $d=1.9$ (Computer-assisted).** Here one can take
+$\alpha_d>7/6$. In particular
+$$
+ E\left[(C_d(\Pi)-d^2/12)^{-7/6}\right]<\infty .
+$$
+This uses the ten-bin calculation in [overlapping triples](#overlapping-triples-in-narrow-strips).
+The deduction has had no independent AI review. No human has read this.
+
+**Why the window size matters.** A very cheap centre nearly fixes
+several successive cuts. A wider next bin must allow the preceding
+cut to move without finding a better score. This restricts how fast
+the uncertainty in the cuts can grow. While it stays small, every
+ten further bins must survive all their three-to-two comparisons.
+We keep these two probability estimates independent by reserving
+short intervals near the predicted cuts for the single-cut tests.
+
+Work in floor units, with noise $B$ and cumulative signal $Tx^2/2$
+as before. Put
+$$
+ m=\lceil\log(1/v)\rceil,\qquad r=m^{-6}.
+$$
+We need at most $m$ further bins in each direction from the centre.
+These exist in the stated window since the starting cuts (ends of
+the bins meeting the centre) are within three units of zero, every
+width is at most two and the outer cuts are at distance at least
+$4+2m$. The stationary partition satisfies
+the same width and score tests by [local optimality](#looking-from-a-uniform-location).
+
+Outside an event smaller than any power of $v$, throughout
+$[-3m-20,3m+20]$ the noise oscillation on every interval of length
+at most four is at most $m$, and on every interval of length at
+most $2r$ is at most $m^{-2}$. For each length cover by intervals
+of twice the length with half overlap and apply reflection and a
+union bound. Both tail estimates are a polynomial in $m$ times
+$O(\exp(-c m^2))$. We use these oscillation bounds for pathwise
+implications only. All probability estimates for the resulting
+necessary events use ordinary Brownian motion without conditioning
+on the oscillation bounds.
+
+**Following a cut outwards.** Use the coordinate pointing outwards
+on either side, subtracting any affine trend from the data.
+Suppose a cut lies in $[x,x+h]$, $0<h<r$. The next cut is at
+least $x+1$. If it is at $x+1+z$, the current cut may move out
+as far as $x+z$ by the width constraint. The two-bin challenger
+has no upper width limit. By the [trial score for
+a moving cut](#which-very-cheap-lists-pass-both-tests), for one
+sign the process
+$$
+ D_\pm(t)=\pm[B(x+t)-B(x)]+H t,\qquad H=m+3T+1,
+$$
+cannot fall below its value at the current cut during this move,
+up to time $2r$. Indeed the two old slopes relative to the signal
+slope at the cut have magnitudes at most $m+T$, and the further
+quadratic correction per unit displacement is at most $Tr$. Equal
+slopes would require the data to stay on their common line over
+the whole move.
+
+Define $\tau$ as the largest $t\in[0,r]$ for which at least one
+sign satisfies
+$$
+ \min_{h\le u\le h+t}D_\pm(u)\ge\min_{0\le u\le h}D_\pm(u).
+$$
+If $z>h$, the test must hold up to $t=\min(z-h,r)$. Thus
+$h'=h+\tau$ bounds $z$ whenever $h'<r$. Otherwise we stop
+tracking the cut. This rule depends only on increments on
+$[x,x+2r]$. Start at a deterministic strip $[x_0,x_0+h_0]$ and
+repeat at $x_i=x_0+i$ with the successive random widths $h_i$.
+Stop at the first index $K$ with $h_K\ge r$, or continue to $m$
+if there is no such index. At each step the new strip is
+independent of all strips used so far, since $2r<1$.
+
+**One step in moments.** For $0<\gamma<1/2$, uniformly in
+$0<h<r$ as $v\downarrow0$,
+$$
+ E[(h'/h)^\gamma]\le A_\gamma+o(1),\qquad
+ A_\gamma=\frac4\pi\int_0^{\pi/4}(\sin t)^{-2\gamma}\,dt.
+$$
+For a fixed sign without drift, the test at $t=hy$ is that the
+minimum up to $h(1+y)$ occurs by $h$. By the arcsine law this
+has probability $(2/\pi)\arctan(1/\sqrt y)$. The union bound for
+both signs, capped at one, is the tail of $\cot^2 U$ for $U$
+uniform on $[0,\pi/4]$. Adding the drift changes the bound by
+$o(1)$ for each $y$, since $H^2 r\to0$. More precisely, when
+$hy\le r$, Hölder with exponent $k>1$ on the Gaussian drift
+likelihood bounds each probability by its driftless value to
+power $1-1/k$ times $\exp((k-1)H^2r)$. For $hy>r$ the tail is
+zero. Take $(1-1/k)/2>\gamma$ and integrate tails with weight
+$\gamma(1+y)^{\gamma-1}$. This proves the uniform bound and
+also gives bounded moments at every slightly larger exponent
+below $1/2$.
+
+**Independent tests away from the cuts.** Consider blocks of ten
+bins starting at indices $0,10,20,\ldots$ on this side. For each
+nominal unit interval $[x_i,x_i+1]$ erase the noise increments on
+$[x_i,x_i+2r]$, leaving the rest unchanged. That is, keep the
+noise constant on the erased part, then add the original increments
+from its right endpoint. Concatenate these paths and restore the
+quadratic signal. At the right end of each block extend its noise
+constantly another $r$ units. The resulting block paths, anchored
+at their respective starts, are independent of one another and
+of **all** the increments used in tracking cuts.
+
+If tracking continues through the end of a block, all its cuts
+are within $r$ to the right of their nominal locations. The original
+and modified noises, anchored at block start, differ by at most
+$11m^{-2}$ on the extended block by the oscillation bounds. Hence
+on the modified path some such list must pass the three-to-two
+tests with tolerance $c_1/m$ in score. Indeed after subtracting
+the signal slope at block start, all increments being scored are
+$O_d(m)$ by covering the block with intervals of length four, and
+lengths are at least one. This comparison uses the same cuts on
+both paths. In particular it holds for every possible choice of
+the cuts, even one using the erased increments.
+
+As $v\downarrow0$ the upper limit of the probability of this
+modified block event is at most the probability $p$ that ten fixed
+unit bins pass all three-to-two tests under ordinary Brownian noise.
+Couple on a single path. Erasing the short initial pieces changes
+the path uniformly by $o(1)$ by continuity, and any passing lists
+converge to the fixed lattice. Use closedness of the tests. We have
+$p<1$ at every $d$, since an excursion inside one bin can beat
+its triple while the values at all cuts stay bounded. At $d=1.9$
+the [ten-bin bound](#overlapping-triples-in-narrow-strips) gives
+$p\le0.000002597$, even allowing gain $0.01$.
+
+**Combining the two requirements.** Choose constants
+$$
+ p<q<1,\qquad A_\gamma<a,\qquad a^{10}q<1 .
+$$
+Such a $\gamma>0$ exists because $A_\gamma\to1$ as $\gamma\downarrow0$.
+At $d=1.9$ take $q=0.0000027$, $a=3.6$ and $\gamma$ slightly
+above $1/3$. Indeed $3.6^{10}q<1$ and
+$$
+ A_{1/3}\le\frac4\pi (\pi/4)^{1/3}
+ \left(3+\frac3{49}(\pi/4)^2\right)<3.58 .
+$$
+Here $(\sin t/t)^{-2/3}\le(1-t^2/6)^{-2/3}\le1+t^2/7$ for
+$0\le t\le\pi/4$, by convexity in $t^2$ and checking the endpoints.
+Both numerical inequalities follow using $3.14<\pi<22/7$.
+Use continuity in $\gamma$.
+
+For sufficiently small $v$, each block event has probability at
+most $q$ and the one-step moment is at most $a$. Let $F$ require
+the block events for every complete block tracked before stopping,
+up to step $m$. Write $R_0$ for the noise range in the initial
+strip of length $h_0$, and $W_0=1+R_0/\sqrt{h_0}$. Then
+$$
+ E[W_0 1_F]\le C\left[(h_0/r)^\gamma+q^{\lfloor m/10\rfloor}\right].
+ \tag{R10}
+$$
+For $h_0\ge r$ take $F$ certain and use boundedness of $E W_0$.
+Otherwise, at the first step
+$E[W_0 h_1^\gamma]\le C h_0^\gamma$ by Hölder, using the slightly
+higher moment and all moments of the standard Brownian range.
+Iteration on paths still tracked gives
+$$
+ E[W_0 1_{\{K=j\}}]\le C (h_0/r)^\gamma a^{j-1},
+ \qquad 1\le j\le m .
+$$
+On this event at least $\lfloor(j-1)/10\rfloor$ blocks must pass
+for $F$. Their tests are independent of the weight and the stopping
+index. Multiply by $q^{\lfloor(j-1)/10\rfloor}$ and sum, using
+$a^{10}q<1$. When there is no stop all $\lfloor m/10\rfloor$
+blocks must pass. This proves (R10).
+
+**The central cost.** Use the [covering of the central cuts](#paths-close-to-the-minimum-loss),
+translated to $[0,2]$. Put $\theta=\min(\gamma,-(\log q)/10)>0$.
+For $v\le h_0<r$, (R10) gives $E[W_0 1_F]=O((h_0/r)^\theta)$
+since $q^{\lfloor m/10\rfloor}\le q^{-1} v^\theta$. The same
+estimate is trivial for $h_0\ge r$.
+For three active bins with smaller end overlap in $[u,u+12v]$,
+$u=12jv$, $j\ge1$, reflect so this is on the left. The two end
+strips have lengths $h_L=O_d(v/u)$ and $h_R=O_d(v)$, both at
+least $v$. Track outwards from the inner edge of each. Conditional
+on both exterior paths including those strips, the probability
+that the central increments can meet the budget is at most
+$$
+ c_2\frac{v^{3/2}}{\sqrt u}\,W_L W_R ,
+$$
+with the weights from (R10). Indeed expose also the two internal
+strips, of lengths $O_d(v)$. The three independent gap increments
+have bounded densities. Their allowable interval lengths are at most
+twice the noise budgets $O_d(\sqrt{v/u}),O_d(\sqrt v),O_d(\sqrt v)$
+in absolute increment, plus twice the ranges of the adjacent strips.
+Multiply and average over the two internal strips. Each end range
+occurs in only one factor. For two active bins or smaller end overlap
+at most $12v$, use just the two bins covering all but at most $12v$
+of the centre. Their three cut strips have lengths $O_d(v)$, which
+we can enlarge to at least $v$, and the same argument gives
+$O_d(v) W_L W_R$.
+
+In each case the two exterior requirements use independent paths.
+Apply (R10) on each side, then sum over the panels. The result,
+apart from the negligible oscillation exception, is bounded by
+$$
+ c_3(v/r)^{2\theta}\left[v+
+ v^{3/2}\sum_{u=12jv\le1/2}u^{-1/2-\theta}\right]
+ =O_d\left(\sqrt v\,(v/r)^{2\theta}\right)
+$$
+since $\theta<1/2$. The logarithmic factor from $r$ permits any
+exponent strictly below $1/2+2\theta$. At $d=1.9$ we have
+$\theta>1/3$, proving the claim. Integrating the tail of the
+negative power gives the moment bound.
+
+### A tent of arbitrary height
+
+**Proposition (Paper).** Use the units and notation of [the height barriers](#grouping-paths-by-height-barriers).
+Fix any $d>0$ at zero price, $Z=Z_{6d,d}$, $b=d^2/12$ and
+$G$ as in the [pointwise benchmark](#a-benchmark-without-the-score).
+Put $f(x)=(1-|x|)_+$ and
+$$
+ a=B(0)-[B(-1)+B(1)]/2,\quad E=B-af,\quad
+ R=\operatorname{osc}_{[-4,4]} E.
+$$
+At zero price, for every continuous path and $a\ne0$,
+$$
+ d(Z-b)\ge
+ \left(|a|-T-R-\frac{3R^2+7TR+6A}{|a|}\right)_+^2,
+ \qquad d(G-b)\le 3A+R^2 .
+ \tag{P}
+$$
+The first bound is sharp to leading order for bounded $R$ as $|a|$ grows.
+It covers peaks and troughs, including bins that barely enter the test interval.
+An independent AI agent checked this argument. No human has read this.
+
+**Proof.** For any continuous path an exact maximiser exists at fixed
+endpoints by compactness. Split bins longer than two as needed, which
+cannot decrease the score at zero price. Restrict a candidate
+between the nearest cuts strictly to the left of $-2$ and strictly to the right of $2$. They exist, lie in $[-4,4]$
+and leave at most five inner cuts by spacing. Compare to a list with
+knots $-1,0,1$, filling each remaining span $1<r\le3$ by
+$\lceil r\rceil-1$ equal bins. There is spare length, so the
+[restriction argument](#finite-windows-with-unknown-endpoints)
+covers even the relaxed test. The increase of the sum of cubed lengths
+is at most $12$. Subtract the common span and use
+$r[(r/(\lceil r\rceil-1))^2-1]\le6$ per side.
+
+Let $P$ denote averaging on candidate bins, $Q$ averaging on challenger
+bins, $u=f'$, $z=PB'$ and $y=\langle u,z\rangle$. Averages of path
+derivatives mean increments over lengths. The noise part of the central
+loss in scaled units is $\tfrac12\int_{-1}^1 z^2\ge y^2/4$. Outside
+that integral use the entire restricted span. Since $Qu=u$ and
+$\langle u,E'\rangle=0$,
+$$
+ \|QB'\|^2\ge 2a^2,\qquad
+ \|z\|^2=ay+a\langle Pu,E'\rangle+\|PE'\|^2
+       \le ay+2|a|R+6R^2 .
+$$
+Indeed $\|Pu\|_1\le2$, all lengths are at least one and there
+are at most six bins.
+
+Two estimates control the cross term with the line.
+First $|\langle x,(P-Q)u\rangle|\le1$.
+On each unit half of the tent the integral of $x-Px$ has magnitude
+at most $1/2$. If the unit lies within a single bin, compare midpoints.
+If split at a cut, the two integrals have opposite signs, and a
+piece of length $p$ contributes magnitude at most $p(2-p)/2$.
+Second $|\langle x,(P-Q)E'\rangle|\le7R$.
+Integrate by parts to compare the integrals of the two linear
+interpolants of $E$. Both are positive sums of ordinates of total
+weight at most eight, with at least a half at each common endpoint.
+Cancel these two half masses first.
+
+The score of the first list up to common terms is
+$\|z\|^2+2T\langle x,z\rangle-A\sum l^3$.
+Thus $ay+2|a|R+6R^2\ge 2a^2-2T|a|-14TR-12A$.
+Use $d(Z-b)\ge\inf y^2/4$ to finish the first claim. For $G$ at
+$x\in[-1,1]$ take the symmetric bin of radius $\max(1/2,|x|)$,
+on which the tent increment is zero. Conversely every candidate has
+$dC_d\le 4A+(\sqrt2|a|+\sqrt6 R)^2/2$ by the norm bound on $PE'$
+and $\|Pu\|\le\sqrt2$.
+
+**Conditioning.** Under Brownian motion $a\sim N(0,1/2)$ is independent
+of $E-E(0)$ by Gaussian projection, since
+$\operatorname{Cov}(B(x),a)=(f(x)-1)/2$.
+For any $r>0$ put $D_r=3r^2+7Tr+6A$ and
+$$
+ L_r(v)=\tfrac12\left(T+r+\sqrt v+
+       \sqrt{(T+r+\sqrt v)^2+4D_r}\right).
+$$
+Then, writing $\bar\Phi$ for the standard normal tail, for $v\ge0$,
+$$
+ \Pr\{d(Z-G)>v\}\ge
+ 2\Pr\{R\le r\}\,\bar\Phi\big(\sqrt2\,L_r(v+3A+r^2)\big).
+$$
+The probability factor is positive. For instance $\sup_{[-4,4]}|B|\le r/3$
+implies $R\le r$ since $B(0)=0$.
+
+### How often a large loss is forced
+
+**Theorem (Paper).** Fix any $d>0$, zero price, radius $6d$ and
+central half-width $d$. Use $Z=Z_{6d,d}$ and the pointwise benchmark
+$G$ above. As $z$ tends to infinity,
+$$
+ \begin{aligned}
+ \Pr\{dZ>z\}&\asymp z^{3/2}e^{-z},\\
+ \Pr\{d(Z-G)>z\}&\asymp z^{-1/3}e^{-z}.
+ \end{aligned} \tag{T6}
+$$
+Here $\asymp$ bounds the ratio above and below by positive constants
+depending only on $d$. Below, $c,C$ denote positive constants that
+can change from line to line. The same conclusions hold for $Z^{\rm ex}_{6d,d}$.
+In particular the exponential moments of either scaled variable are
+finite precisely at exponents below one. Two independent AI agents
+checked this proof. No human has read this.
+
+A large increment on a bin inside the central interval can force a
+large loss. There are two endpoints to choose. To force a large
+**difference** from the pointwise benchmark at the leading probability
+scale, two adjacent bins must cover almost exactly $[-1,1]$. The two increments can nearly
+cancel on a longer interval. The freedom left in their relative sizes
+accounts for the second power of $z$.
+
+**A bound uniform in the outside cuts.** Continue in units of $d$.
+Use either of the following deterministic step functions $h$ supported
+on $[-1,1]$, with $a=\|h\|_2$ large.
+
+* Take height $a/\sqrt{|I|}$ on one interval $I\subset[-1,1]$ of
+  length at least one and zero elsewhere.
+* Take opposite signed heights on the two unit halves, with both
+  magnitudes at least $a/3$.
+
+Write $B'=h+E'$ in the sense of increments. Require zero residual
+increment on each prescribed interval, so $\langle h,E'\rangle=0$.
+Assume $\operatorname{osc}_{[-6,6]}E\le M$ and, at each endpoint $k$
+of those intervals,
+$$
+ |E(x)-E(k)|\le M/a+\epsilon a|x-k|\quad(-6\le x\le6)
+ \tag{C6}
+$$
+for a fixed small $\epsilon>0$. Then
+$$
+ 2d(Z-b)\ge a^2-O(1).
+ \tag{L6}
+$$
+The constant can depend on $M,d$, uniformly over the templates.
+It is important here to lose only a bounded amount of squared norm.
+
+Indeed, for any allowed endpoints use the challenger with the prescribed
+intervals and the two remaining outside bins. Those bins have lengths
+at least three. The challenger has spare length, and strict competitors
+approximate its score. Let $P$ average on a candidate list, $r=h-Ph$
+and $D=\|r\|^2$. The values of $h$ are separated by at least $a/3$
+when different. On each bin compare two independent uniform positions.
+Jensen and $|h(x)-h(y)|\le 3(h(x)-h(y))^2/a$ give
+$\|r\|_1\le 6D/a$ after summing. Split bins at the template endpoints.
+On each piece either (C6) applies or the piece is a whole bin, of length
+at least one, where $M\le\epsilon a$ for large $a$. There are at most
+15 pieces and $|r|\le2a$. Thus
+$$
+ |\langle r,E'\rangle|\le30M+6\epsilon D.
+$$
+Set $v=E'+Tx$. The candidate score is
+$a^2-D+2\langle h-r,v\rangle+\|Pv\|^2$. The challenger scores at
+least $a^2+2\langle h,v\rangle$ since it represents $h$ exactly.
+Here $\|Pv\|^2=O(1)$ by the width floor and the bound on $E$,
+and $|\langle r,Tx\rangle|=O(\sqrt D)$. Hence $D=O(1)$ on taking
+$12\epsilon<1$. Testing the central noise square against $h$ gives
+$$
+ \int_{-1}^1(PB')^2\ge 2\langle h,PB'\rangle-a^2
+ =a^2-2D-2\langle r,E'\rangle.
+$$
+This proves (L6) for every candidate.
+
+For a fixed choice of intervals condition on the standardised increments,
+taking $h$ equal to the observed average noise there. The conditional
+residual satisfies the required bounds with probability at least $1/2$
+for $M$ large enough, uniformly for large $a$. Indeed it has the law
+of a fresh Brownian motion with the corresponding average slopes
+subtracted on the prescribed intervals. Bound the fresh oscillation by
+$M/2$ and each absolute average slope by $\epsilon a/2$. The subtracted primitive is the linear
+interpolant on the prescribed block, constant on either side, so its
+oscillation is at most the fresh oscillation. For each
+endpoint and each direction and sign, the probability of crossing
+$M/a+\epsilon a s/2$ at distance $s$ is at most $e^{-\epsilon M}$
+by the Brownian hitting formula. A union bound suffices.
+
+**Lower bounds in (T6).** Write $u=\sqrt{2z}$ and choose $a$ in
+$[u+K/u,u+(K+1)/u]$ for a sufficiently large fixed $K$.
+For a single interval the probability of this event with positive
+increment and the residual bounds is at least $c e^{-z}/u$, with
+$c>0$ independent of the interval. Take both endpoints on a grid
+of spacing $H/u^2$ in $[-1,-3/4]$ and $[3/4,1]$ respectively.
+Two distinct standardised increments have correlation $\rho$ with
+$1-\rho$ at least a constant times the sum of the endpoint distances.
+Indeed twice this deficit is the squared norm of the difference of
+the normalised indicators. If both exceed $u$, the standardised sum
+exceeds $u\sqrt{2/(1+\rho)}$. By the Gaussian tail bound the joint
+probability is at most
+$$
+ C u^{-1}e^{-z}\exp[-u^2(1-\rho)/4].
+$$
+For each grid pair the sum over the others is below $c e^{-z}/(2u)$
+if $H$ is large, by two geometric series. Inclusion and exclusion
+through pairs over order $u^4$ intervals now gives the first lower bound.
+
+For the two halves use polar coordinates on the two standard normals.
+Take opposite signs with difference $\Delta$ of their magnitudes
+at most $u^{1/3}$. This permits angular length of order $u^{-2/3}$.
+The radial interval has probability comparable to $e^{-z}$.
+On the residual event we have $dG=O(1)$. Indeed if the larger magnitude
+is $p$ on the left and the smaller $q$ on the right, the bin
+$[-q/p,1]$ cancels the prescribed increment. On the remaining part
+of length $\Delta/p$ take $[-1,1]$ at a cost $O(1+\Delta^2)$ per unit.
+Reflection covers the other order. Thus the average is bounded since
+$\Delta^3/p=O(1)$. Increasing $K$ if necessary proves the second lower bound.
+
+**Upper bound for the full loss.** We bound the largest central cost
+over all lists, even ignoring the score. Write $I_i$ for the bins
+meeting $[-1,1]$ in positive length, $l_i$ for their lengths,
+$w_i=|I_i\cap[-1,1]|/l_i$ and $X_i=\Delta B_i/\sqrt{l_i}$.
+There are at most three. A necessary condition for $dC_d>z$ is
+$$
+ \sum_i w_i X_i^2>u^2-8A,
+ \tag{U}
+$$
+since scaled bias is at most $4A$. Designate the middle bin for three
+bins, the one with larger overlap for two, or the only bin otherwise.
+It has overlap at least one. Its endpoints $x,y$ lie in $[-3,3]$ and
+the remaining overlaps are $(1+x)_+,(1-y)_+$, with sum at most one.
+
+Cover each endpoint by a grid cell of size $\eta=u^{-2}$. For a given
+pair of cells, bound the Euclidean norm on the left of (U) after
+taking its square root by
+$$
+ \sqrt{X^2+m_1 Y_1^2+m_2 Y_2^2}+V/u .
+ \tag{N}
+$$
+Here $X$ is the standardised increment between the cells, $m_i$ the
+largest remaining overlaps on their respective cells, capped at one,
+and $Y_i=\sup_{s\ge1-\eta}|B_i(s)|/s$ for Brownian increments
+starting at the outer cell edges and going outwards.
+Indeed delete the parts of the increments inside the cells, keeping
+the original denominators. For an outside bin the remaining length
+$s$ is at least $1-\eta$ and at most its original length. The deleted
+parts cost at most twice the sum of the cell oscillations, giving
+$V$ after multiplication by $u$. The four variables $X,Y_1,Y_2,V$
+are independent and $V$ has a uniform Gaussian tail by reflection.
+
+By time inversion and reflection each $Y_i$ has tails bounded by twice
+those of $|N(0,1)|/\sqrt{1-\eta}$. This costs a factor four in
+probability for the increasing event. Write $m=\max(m_1,m_2)$.
+As $m_1+m_2\le1+2\eta$, the resulting squared norm without $V/u$
+is bounded in this comparison by
+$$
+ (X^2+mY^2+0.6 Z_0^2)/(1-\eta)
+$$
+for independent standard normals. At threshold $v$ for the norm
+of the numerator, the probability is bounded by
+$$
+ C e^{-v^2/2}/\sqrt{1+v^2(1-m)} .
+$$
+Indeed for the first two normals condition on polar angle $\theta$.
+The radial tail is at most $e^{-v^2/2}\exp[-v^2(1-m)\sin^2\theta/2]$,
+whose angular integral gives this bound. When $0.6Z_0^2\le v^2/2$,
+replace $v^2$ by $v^2-0.6Z_0^2$ and integrate. On the complementary
+event use the radial exponential bound without the angular factor,
+integrating $e^{0.3Z_0^2}$ on that tail, which is exponentially small.
+Taking $v=\sqrt{1-\eta}(\sqrt{u^2-8A}-V/u)$ on $V\le u^2/2$
+costs only a constant on averaging, since $V$ has all exponential
+moments. Larger $V$ has probability $O(e^{-c u^4})$.
+
+Summing over the cell pairs costs $O(u^3)$ times $e^{-z}$.
+Indeed for the left overlap there are $O(u^2)$ choices of the other
+endpoint, and summing $(1+u^2(1-m_1))^{-1/2}$ over the first endpoint
+costs $O(u)$ by summing $(1+j)^{-1/2}$ from the origin back to $-1$
+and using $O(1/u)$ farther left. Here $x\le0$ by the overlap condition.
+The right overlap gives the same bound. This proves the first upper
+estimate in (T6).
+
+**Upper bound for the gain.** Suppose $d(C_d-G)>z$. Fix a small
+$\gamma>0$. Outside an event of probability $O(e^{-(1+c)z})$,
+$c>0$, all such lists satisfy
+$$
+ \sum X_i^2\le(1+\gamma^2)u^2,\qquad
+ \operatorname{osc}_{[-3,3]}(B-\textstyle\int h_0)\le\gamma u .
+ \tag{R6}
+$$
+Here $h_0$ is the average noise on the listed bins and zero off them.
+Append to the $X_i$ any one residual increment in $[-3,3]$ divided
+by $\sqrt6$. At fixed intervals the resulting Gaussian vector has
+diagonal covariance bounded by the identity by orthogonal projection.
+Take all unit linear combinations over all positions. This separable
+Gaussian process has finite expected supremum by continuity, the
+width floor and the Brownian maximum bound. Borell's inequality
+gives (R6) since by (U) either failure requires squared norm at least
+$u^2(1+\gamma^2/6)-8A$.
+
+Two $|X_i|$ must exceed $\epsilon_0 u$ for some small $\epsilon_0>0$,
+taking $\gamma$ sufficiently small afterwards. Otherwise (U) gives
+one $|X_i|\ge u/2$ with overlap at least $3/4$ by (R6) and
+$$
+ \sum (1-w_i)X_i^2+2d(G-b)\le\gamma^2 u^2+8A .
+ \tag{D6}
+$$
+Trim a quarter from each end of that overlap. At each remaining
+point every trial bin for $G$ meets the large bin in length at least
+$1/4$. Its absolute increment is at least
+$u/(8\sqrt2)-2\sqrt2\epsilon_0 u-\gamma u$ by (R6). Thus $d(G-b)$
+is at least a fixed positive multiple of $u^2$ for small
+$\epsilon_0,\gamma$, contradicting (D6).
+
+The two large bins must be adjacent since (D6) forces both overlaps
+close to one. Let $s$ be the largest distance of their ordered
+endpoints from $-1,0,1$ respectively. If $D_*$ is the sum of their
+two deficits $1-w_i$, their total overlap is at least $2-D_*$
+and their total length outside is at most $2D_*$. Thus $s\le3D_*$
+by the length floor, and $s$ is arbitrarily small for small $\gamma$.
+Any third overlap is at most $D_*$, so the third $X_i^2$ is at most
+$2(\gamma^2u^2+8A)$ by (D6). Absorb its weighted contribution into
+the two large deficits, which cost at least $\epsilon_0^2 u^2 D_*$.
+Relabelling the large pair as 1 and 2 gives
+$$
+ X_1^2+X_2^2\ge u^2+c u^2s+2d(G-b)-8A.
+ \tag{A6}
+$$
+
+Grid the three endpoints as before. Let $j$ be the integer part of
+$u^2$ times the smallest possible $s$ in the cell triple. There are
+$O((1+j)^3)$ triples at this index. Let $p,q$ be the two signed
+standardised increments on the intervals between the cells, and
+$r^2=p^2+q^2$. They are independent standard normals. The residual
+after removing these two averages is independent of them.
+Let $V$ be twice $u$ times the sum of the three cell oscillations and
+let $M$ be the residual oscillation on $[-3,3]$. Both have uniformly
+Gaussian tails and are jointly independent of $p,q$ since the
+subtracted primitive is constant on each cell. As in (N), $\sqrt{X_1^2+X_2^2}\le r+V/u$.
+We can discard $r>2u$ or $V>u^2/4$ even after summing over all
+triples, at an exponentially smaller cost. Consequently $r\ge u/2$ and
+$$
+ r^2\ge u^2+c j+2d(G-b)-C(1+V).
+ \tag{J6}
+$$
+
+One more restriction concerns the angle of $(p,q)$. Put
+$\Delta=\big||p|-|q|\big|$. Up to an error in every increment of at most
+$D=M+C(1+j)/u$, the path has slopes $p,q$ on the two unit halves
+and zero elsewhere. Indeed the two lengths differ from one and their
+endpoints from $-1,0,1$ by $O((1+j)/u^2)$, and $r\le2u$.
+Suppose $|p|\ge|q|$ and $\Delta>0$. For
+$$
+ -1+\Delta/(4|p|)\le x\le -1+\Delta/(2|p|)
+$$
+a bin containing $x$ and staying on the left meets $[-1,0]$ in length
+at least $\Delta/(4|p|)$. If it crosses zero the contribution from
+the left has magnitude at least $|p|-\Delta/2$ and that from the
+right at most $|q|$. Thus in both cases the absolute noise increment
+is at least $\Delta/4-D$. Use reflection for the other order.
+Averaging over this strip gives
+$$
+ 2d(G-b)\ge c(\Delta-4D)_+^3/u .
+$$
+Condition on the residual. For $u/2\le r\le 2u$, $\Delta$ is at
+least $c u$ times the angular distance to the nearest diagonal.
+In (J6) integrate the radial tail at each angle using this last
+lower bound. The angular factor is at most
+$C(D/u+u^{-2/3})$, by integrating $\exp[-c u^2 x^3]$ beyond
+angular distance $C D/u$. The probability for the triple is at most
+$$
+ C e^{-z-c'j} E\left[e^{CV}(D/u+u^{-2/3})\right]
+ \le C' e^{-z-c'j}(1+j)u^{-2/3}
+$$
+with $c'>0$. The sum over triples proves the second upper estimate.
+The upper bounds apply to arbitrary lists and the lower bounds to
+every relaxed winner. This proves (T6).
+
+**The full loss with only three bins against two (Paper).** For both
+[local minima](#testing-every-triple) we have
+$$
+ \Pr\{d Q_2>z\}\asymp\Pr\{d Q_{23}>z\}\asymp z^{3/2}e^{-z}.
+$$
+This concerns the first line of (T6) only. An independent AI agent
+checked the argument. No human has read this.
+
+The upper bound follows by comparison to $Z$. For the lower bound it
+suffices to recover (L6) for $Q_2$ for a single interval $I=[p,q]$.
+Restrict the grid above to $-.95\le p\le-.8$ and $.8\le q\le.95$.
+This preserves the order of its size and gives $l=q-p\ge1.5$.
+For a triple of consecutive bins let $P$ be its averaging operator
+and $H$ that of a two-bin replacement. Put $D_P=\|h-Ph\|^2$ on
+the triple, and similarly for $H$. The same residual estimate under
+(C6), applied to both lists on this span, gives
+$$
+ D_P\le D_H+O(1+\sqrt{D_P}+\sqrt{D_H})+12\epsilon(D_P+D_H).
+$$
+Indeed the common terms involving $h$ cancel on this span. Taking
+$\epsilon=1/200$ shows $D_P=O(1)$ whenever $D_H=O(1)$ or
+$D_H\le 4D_P/5$.
+
+Call a bin active if it overlaps $I$ in positive length. For overlap
+$s$ and excess width $\alpha$ outside $I$ its contribution to the
+deficit, in units of the squared pulse height $a^2/l$, is
+$f(s,\alpha)=s\alpha/(s+\alpha)$. There are at most three active
+bins. There is at least one inactive neighbour on either side by
+the endpoint strips and the width cap. If the first overlap is at
+least one, its bin starts at or to the right of $p-1>-2$ and has
+at least two predecessors. The same holds on the right by reflection.
+
+* For three active bins, take the first two and their left neighbour.
+  Splitting at $p$ represents the pulse exactly there, as the second
+  bin is wholly inside $I$. Reflect for the last two.
+* For one active bin, write $\alpha,\beta$ for its left and right
+  excesses. Use either two predecessors and a cut at $p$, or two
+  successors and a cut at $q$. The smaller deficit in the stated
+  units is $f(l,\min(\alpha,\beta))\le(2/3)f(l,\alpha+\beta)$,
+  since $l+\alpha+\beta\le2$.
+* For two active bins write $s,r$ for the overlaps and $\alpha,\beta$
+  for the respective excesses. If $s\ge1$, use the first and two
+  predecessors and cut at $p$. Exact representation forces
+  $\alpha=O(a^{-2})$. Now take the two active bins and a right
+  neighbour and cut at $q$. The replacement deficit in the stated
+  units is $f(l,\alpha)=O(a^{-2})$. Reflect if $r\ge1$.
+  Otherwise $s,r\ge1/2$. Suppose $\alpha\le\beta$ by reflection.
+  Use both active bins and a right neighbour and split at $q$. Then
+  $$
+   f(s,\alpha)+f(r,\beta)\ge f(s,\alpha)+f(r,\alpha)
+      \ge(5/4)f(l,\alpha).
+  $$
+  Indeed $(l+\alpha)/(s+\alpha)\ge5/4$ and likewise with $r$ since
+  $s+\alpha,r+\alpha\le2$.
+
+Thus every active bin has bounded deficit in original score units.
+Their sum gives the required $D=O(1)$ on the whole list, and the
+central noise estimate and grid probability calculation apply unchanged.
+
+### The gain from applying both tests
+
+**Theorem (Paper).** Fix $d>0$ at price zero. Use [the local tests](#when-the-two-tests-require-different-cuts)
+and put $M=J$ or $Q_{23}$. As $z\to\infty$,
+$$
+ \Pr\{d(M-U)>z\}\asymp\Pr\{d(M-G)>z\}\asymp z^{-1/3}e^{-z}.
+$$
+In fact the same holds for $M=Z,Z^{\rm ex}$. For some
+$c>0$ and all large $z$,
+$$
+ \Pr\{d(S-G)>z\}\le e^{-(1+c)z},\qquad
+ e^{-1.34z}\le \Pr\{d(Q_{23}-S)>z\}\le e^{-(1+c)z}.
+$$
+Here $S$ allows a different list for each test. In particular their
+joint use gives unbounded gains over the stronger of the two separate
+bounds on a path. This proof has had no independent AI review.
+No human has read this.
+
+**The sharp order.** The upper bound is (T6) by inclusion. Use the
+two opposite slopes in its lower bound, writing $a$ for their
+Euclidean norm. Their magnitudes divided by $a$ tend to $1/\sqrt2$.
+By the [quantitative comparison](#when-the-two-tests-require-different-cuts),
+applied to the template $h$ alone with exterior slopes zero and
+after changing sign if necessary, there is a permitted move for $J$
+decreasing its total squared error $D$ by at least $c_0 D$.
+This is uniform for large $a$ by homogeneity. Call the two averaging
+operators $P,H$, including the unchanged bins. On the residual event
+(C6), the calculation for (L6) bounds the difference between the
+actual and template score gains by
+$$
+ O(1+\sqrt D)+24\epsilon D .
+$$
+Indeed both projection errors are at most $D$ in squared norm,
+and the common term involving $h$ cancels. There are boundedly many
+bins, also after a move. Hence for a passing list $D=O(1)$ on
+choosing $24\epsilon<c_0$. The central noise estimate gives (L6).
+
+On these same paths even $dU=O(1)$. With the larger magnitude $p$
+on the left and the smaller $q$ on the right, take $[-q/p,1]$ and
+four unit bins on either side. The middle increment of the template
+is zero. Only the unit bin on its left also meets the central interval,
+in length $\Delta/p$ with $\Delta=p-q$. Its increment is bounded
+by $\Delta+O(1)$, so its contribution is bounded since
+$\Delta^3/p=O(1)$. Reflect for the other order. The polar probability
+calculation in (T6) now gives the lower bound for $J-U$.
+
+**What the separate tests miss.** Suppose $B/L$ tends uniformly,
+up to a constant, to the tent $f=(1-|x|)_+$ or its negative,
+$L\to\infty$. Then
+$$
+ d Q_{23}/L^2\to1,\qquad
+ \limsup d Q_2/L^2\le1/4,\qquad \limsup d Q_3/L^2\le1/8 .
+$$
+The first follows by compactness and the forced cuts for the pure
+tent, since $Y/L$ has the same limit up to a constant.
+For $Q_2$ use just $-4,-2,0,2,4$. Each triple has limiting score
+one after division by $L^2$. Its best single cut scores $3/4$,
+by testing the breaks and the feasible extremes. Thus the strict
+comparison persists. For $Q_3$ use the rigid half-integer lattice.
+Both cost bounds follow by summing squared mean increments times
+overlaps and dividing by two.
+
+In the [tent decomposition](#a-tent-of-arbitrary-height), take the
+coefficient in $[L,L+1]$ with $L^2=1.339z$ and bound the independent
+residual oscillation on $[-6,6]$ by a fixed large constant. The same
+covariance identity holds on this larger interval. The probability
+is $\exp(-1.339z+o(z))$ and $1.339(1-1/4)>1$. This proves the
+lower bound for $Q_{23}-S$.
+
+**Excluding the rate one.** Put $u=\sqrt{2z}$ and consider paths
+$B/u$ in the uniform norm. The unit energy ball consists of paths
+$F$ pinned at zero, absolutely continuous with $\int_{-6}^6(F')^2
+\le1$. Both events in the second display stay a positive distance
+from this compact ball for all large $u$. Otherwise pass to a
+subsequence with $B/u\to F$ in the ball. In either event
+$d(Z-G)>z$. The scaled bias divided by $u^2$ vanishes. For the list
+attaining $Z$, pass to a limiting list at constant count. With
+$P$ its averaging operator,
+$$
+ \int_{-1}^1(PF')^2\le\int_{-6}^6(F')^2\le1.
+$$
+Both inequalities must be equalities and $dG/u^2\to0$.
+The latter limit is the average of the minimum squared slopes of
+$F$ on allowed bins at each point, by uniform convergence and the
+width floor. Equality forces $F'$ to be zero except on whole bins
+inside $[-1,1]$, constant on each. A single nonzero bin makes the
+pointwise minimum positive in its interior. With two nonzero bins
+they must be the two unit halves with opposite equal slopes. Indeed
+if the larger magnitude strictly exceeds the other, points just
+inside its outer end admit no cancelling bin, and same signs
+cannot cancel either. Thus $F$ is a signed tent of height $1/\sqrt2$
+up to a constant.
+
+The separate bounds above already contradict the event for $S-G$.
+For $Q_{23}-S$, equality also forces $dQ_2/u^2\to0$. But any
+limiting list for $Q_2$ would then cover $[-1,1]$ by bins of zero
+tent increment. Chaining their endpoint heights forces them all
+to be zero, since the outer endpoints lie outside the open support.
+Thus $[-1,1]$ itself is a bin. Replacing it and its two neighbours
+by a split at zero strictly improves the score, a contradiction.
+
+Finally the probability of staying a fixed distance $\rho>0$
+from the unit ball is at most $e^{-(1+c)z}$ for some $c>0$.
+For example interpolate $B/u$ on a fixed fine mesh containing zero.
+By reflection for each bridge the probability of uniform error
+above $\rho/2$ is at most $2N\exp(-\rho^2u^2/(2h))$ for $N$
+steps of length at most $h$. Otherwise the interpolant has energy
+above $1+\delta$ for some $\delta>0$ by scaling it into the unit
+ball and using $\|F\|_\infty\le\sqrt6$ there. Its energy times
+$u^2$ is chi-squared with $N$ degrees of freedom. Taking $h$ small,
+both bounds give the claimed exponential improvement.
 
 ### Resuming the radius-six calculation
 
@@ -1416,32 +5561,135 @@ The central average is over $[-d,d]$. The outer cuts may vary on each
 path. By (W) this would imply $R(1.9,0)>r_*$. The
 [comparison over all pairs](homogeneous-gap.md) would still be open.
 
-From the repository root run the three checks with Node.js and
-Python 3, without extra packages or saved simulation output.
+#### How to recheck the calculation
+
+Run the [verifier](../verify_gap.py) from the repository root in a Git
+checkout. Use Python 3.10 or newer, Node.js with BigInt and GNU C++17
+with `__int128`, UBSan and OpenMP. The full regression uses x86-64
+compiler flags. No third-party Python or Node packages are needed.
 
 ```sh
-node oracle/sim/homogeneous/check-local-score.js
-node oracle/sim/homogeneous/check-local-geometry.js
-python3 oracle/sim/homogeneous/check-local-groups.py
+python3 oracle/verify_gap.py quick
+python3 oracle/verify_gap.py full
 ```
 
-Read the [peak example](#checks-on-paths-with-a-central-peak) for
-the score units and the [geometry bound](#a-benchmark-without-the-score)
-for the weighted sum. The [lattice results](#how-large-a-window-at-zero-price)
-are simulation evidence only.
+* **Quick** is the default. It checks the entries, builds all three
+  local binaries, runs the score and geometry checks and the first
+  central row, and reproduces the 8-step lattice batch. It also replays
+  the [global test](global-risk.md#rechecking) and checks that invalid
+  inputs, insufficient evidence and disabled assertions cause failures.
+* **Full** includes all 18 central and 74 pair rows, the remaining local
+  checks below, the [width and price checks](homogeneous-gap.md#where-to-resume)
+  and the global recurrence regression. It recomputes the two combined
+  bounds from the emitted rows. It runs both lattice modes on all four
+  grids and checks their depth-four means and standard errors on the
+  same paths at both shared tolerances.
 
-**More groups of this kind will not reach the target.** The mean must rise
+Both modes use temporary directories and compare the regenerated output
+byte for byte with the saved rows of `local-triples.csv`, `local-levels.csv`
+and `local-overlap.csv`, the full `global-results.txt` and all seven
+`global-*-faces.csv` files. On a mismatch, inspect the first differing
+line before changing any saved file. A different compiler or maths
+library can affect floating-point output. Add `--jobs 1` to run the
+checks serially. The default is four workers.
+
+To isolate a single inequality, use the linked checker. For example,
+compile the [half-path sums](../sim/homogeneous/check-local-halves.cpp)
+with `g++ -std=c++17 -O3 -march=native` and pass `central 1 1`.
+The two row numbers after `central` or `pair` are inclusive. Omit both
+numbers for the entire range. Keep assertions enabled and use
+`-fsanitize=undefined -fno-sanitize-recover=all` for the strip calculation.
+
+#### Proof dependencies
+
+The [window bound (W)](#finite-windows-with-unknown-endpoints) transfers
+a lower bound on the expected minimum central loss to risk. [Testing every triple](#testing-every-triple)
+allows a smaller minimum. The [shared cuts](#sharing-two-bins-between-neighbouring-triples)
+give $H_3\le H_4=Q_{23}\le Z_{6d,d}$. The [32 levels](#how-much-do-crossings-contribute)
+give one sufficient test for the mean. These are **Paper** arguments.
+The table identifies the numerical steps and what each one supplies.
+In the first six rows each filename begins with `check-local-`.
+
+| Input and use | Checker | Scope |
+|:--|:--|:--|
+| [Height boxes](#bounding-the-joint-minimum-on-a-height-box) and [central peaks](#checks-on-paths-with-a-central-peak) | [score.js](../sim/homogeneous/check-local-score.js) | **Computer-assisted** checks on individual boxes and the recursion |
+| [Score-free benchmark](#a-benchmark-without-the-score) and [paired points](#pairing-points-one-bin-apart) | [geometry.js](../sim/homogeneous/check-local-geometry.js), [pairs.py](../sim/homogeneous/check-local-pairs.py) | **Computer-assisted** bounds and the [limit of using total increments](#what-the-total-increment-can-certify) |
+| [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) `central` and [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** lower sum for the level count, with disjoint additions at levels 1 to 4 |
+| [Point pairs with a neighbouring bin](#one-new-cut-in-place-of-two) | `halves.cpp pair` and [replacement.py](../sim/homogeneous/check-local-replacement.py) | **Computer-assisted** lower bound for the mean loss, with additions at pair indices 1 to 40 |
+| [Four phases](#why-moving-the-cuts-alone-cannot-suffice), [narrow strips](#overlapping-triples-in-narrow-strips) and the [small-loss ratio](#a-bound-on-the-small-loss-ratio) | [phases.py](../sim/homogeneous/check-local-phases.py), [strips.cpp](../sim/homogeneous/check-local-strips.cpp) | **Computer-assisted** restrictions on possible cheap lists |
+| [Long intervals near maximum count](#replacing-three-bins-near-the-maximum-count) | [triples.py](../sim/homogeneous/check-local-triples.py) | **Computer-assisted** spare length and score bounds for the long fit |
+| [Depth and tolerance comparisons](#testing-three-consecutive-bins-against-two-on-the-lattice) | [local-triples.cpp](../sim/homogeneous/local-triples.cpp) | **Simulation** on fixed path streams |
+
+The [central sum](#two-increments-at-a-common-cut) counts levels. The
+[pair integral](#one-new-cut-in-place-of-two) bounds the mean loss directly.
+Keep them separate. At zero tolerance the simulated $H_3$ counts average
+above eight on each grid. At tolerance $n^{-1/3}$ even $H_4$ falls
+short on each grid. Neither observation certifies a continuum probability.
+
+#### What remains to certify
+
+**Why the existing height barriers fall short.** The mean must rise
 by $r_*-b\approx0.525$ above the trivial bound $b$. The barriers (V) prove
 at most $0.0014/190$ of it. Their probability is only about $0.0016$
 (**Simulation**). On some such paths $d(C_d-b)$ goes down to $0.034$ in a
-[grid search](../sim/homogeneous/group-search.c) (**Simulation**), so the uniform bound $0.01$ cannot improve much. The proof also needs all central
-widths to be near $d$. At the size of gain required they can be as large as
-$2d$, and the comparison of three bins with two gives nothing.
+[grid search](../sim/homogeneous/group-search.c) (**Simulation**), so the uniform bound $0.01$ cannot improve much. The proof of (V)
+also needs all central widths near $d$. They can reach $2d$ at the
+size of gain required. The [paired test](#one-new-cut-in-place-of-two)
+uses a movable cut and proves a strict gain over $U$, still small.
+For a pair in distinct bins it tests those bins with a third on
+one side. It leaves the other neighbouring triple untested.
 
-**Next step.** Find a lower bound on $C_d$ that grows with the path, or use
-several kinds of replacement for wider bins. The mean itself looks
-large enough. The [lattice table](#how-large-a-window-at-zero-price) has
-0.94 to 0.99 at radius $6d$, against $r_*\approx0.8255$ (**Simulation**).
+**1. Bound the level count.** To show $E Q_{23}>r_*$, use the [two tests on every
+triple](#testing-every-triple). The [joint recursion](#bounding-the-joint-minimum-on-a-height-box)
+already checks one height box at a time. Aim for a sum of eight in
+the [32-level test](#how-much-do-crossings-contribute). The
+[total increment ceiling](#what-the-total-increment-can-certify)
+rules out reaching eight by refining the outward maxima alone.
+The [two-increment bound](#two-increments-at-a-common-cut)
+retains the common cut height. Most of its contribution already
+holds for $U$. The first four levels also use a three-to-two
+test with a cut chosen over a whole interval. The same cut
+defeats all cheap lists there, but these paths are rare.
+
+**2. Join the two extensions.** Combine the [left and right tests](#sharing-two-bins-between-neighbouring-triples)
+at the same three cuts $i,t,k$ of the common pair. Even agreement at the marked
+cut can miss a crossing. For a given pair, first propagate feasible
+extensions from each side and only then minimise the sum of costs.
+The [lattice comparison](#testing-three-consecutive-bins-against-two-on-the-lattice)
+suggests trying $H_3$ first. With $t$ fixed this needs at most
+three tests per side. The fourth can matter only towards the more
+distant strip, and only if four bins there have total spare length
+below $|t|$.
+
+**3. Bound survival at a finite level.** For a box of cuts expose the path
+outside the [disjoint intervals](#where-the-two-bin-test-can-still-win)
+and first discard lists that are too expensive or fail a three-bin
+test. Bound the widened bands (B) only for the surviving lists.
+The [strip calculation](#overlapping-triples-in-narrow-strips) handles
+tiny total spare length, with no loss cutoff. The [small-loss
+limit](#which-very-cheap-lists-pass-both-tests) needs no restriction
+on outer widths beyond the window rules. Its [ratio](#a-bound-on-the-small-loss-ratio)
+controls [every depth](#how-far-the-overlap-matters-at-very-low-loss)
+as the excess tends to zero. A bound at the first level
+$2d(C_d-b)=1/4$ still needs a finite-threshold argument.
+The [stationary bound](#very-low-loss-for-the-stationary-fit) separates
+the single-cut and three-to-two tests by the parts of the path
+they use. For a finite level, charge explicitly for the noise erased
+near each cut and use the loss cutoff to narrow the bands.
+
+**4. Combine probability bounds.** Several boxes may pass on the same
+path. The [four-phase bound](#why-moving-the-cuts-alone-cannot-suffice) concerns the gain
+in the minimum, which need not rise when one list fails. Take the
+larger of the [barrier sum](#two-increments-at-a-common-cut) and
+a box sum at each level unless disjointness is proved. The [rare-event bound](#how-many-paths-must-the-score-comparison-cover)
+rules out relying on large peaks alone.
+
+**5. Check the scope and review the proof.** Even a sum of eight would
+settle only this width and price. For the global claim, cover the
+[remaining parameters](homogeneous-gap.md#where-to-resume), for example
+by the [finite test on boxes](#a-finite-test-with-a-converse).
+The shared-cut proof, the 32-level implication and the combined
+numerical bounds still need independent review. No human has read this.
 
 ## Risk from the width and price derivatives
 
@@ -1958,6 +6206,9 @@ Standard errors range from 0.0082 to 0.0121.
   bounds add on blocks with forced boundaries. Conditioning on neighbours
   selected by a global fit would change the noise law. The same note
   gives a restricted three-bin menu where expected excess is negative.
+* [Three equal bins against a moving cut](knot-stein.md#three-bins-against-a-free-cut-on-a-fixed-span)
+  gives a strict risk gap on a deterministic block even if the price is
+  chosen from the data (Computer-assisted).
 * **Lean.** [Selection from a fixed tree](knot-stein.md#selection-from-a-fixed-tree)
   in Gaussian Haar coordinates gives a joint lower bound even when $E(N-m)<0$
   ([`SplitTree.tree_cubic`](../lean/HaarRisk/KnotPruning.lean)). The
