@@ -1,6 +1,6 @@
 """Exact arithmetic for constant-c.md §4. Run verify.py to establish the inputs."""
 from fractions import Fraction as F
-from math import exp, isqrt, sqrt
+from math import isqrt
 from typing import NamedTuple
 
 if not __debug__:
@@ -65,10 +65,6 @@ def chains():
         assert N*h > F(1,4) and b > F(target)
         print(name, "beta >", float(b), "at h,M =", h, float(m), " c >", float(2*gam*b))
 
-
-def fl(C,CU=.2262):
-    N=2*C/3
-    return max(((N-sqrt(N/h))/sqrt(h)-(exp(-2*M*M)/(2*M)+sqrt(4*CU)*exp(-M*M)/(2*M)/h))/M for h in range(5,200) for M in [x/50 for x in range(50,150)])
 
 # Smoothing bounds and Proposition 9. Decimal enclosures for pi and log(2)
 # from Machin's identity and the series for 2 atanh(1/3).
@@ -169,8 +165,5 @@ def consequences(chord_k, lower, upper, grid):
 
 if __name__ == "__main__":
     chains()
-    assert factor*down(F('0.2075')**3) > F('0.0233')
-    b = fl(.2075)
-    print("with 0.2075 <= C <= 0.2262 (95% interval, not a proof): beta >",b," c >",2*.5825*b)
     print("Arithmetic only. The following assumes the inputs checked by verify.py.")
     consequences(CHORD_K, LOWER, UPPER, AVERAGED)
