@@ -22,7 +22,7 @@ open OracleCount.Penalised.Local
 
 variable {k : ℕ} {u D H η : ℝ}
 
-private theorem stable_read (hu : 0 < u) (Q : (ℝ → ℝ) → Prop)
+theorem stable_read (hu : 0 < u) (Q : (ℝ → ℝ) → Prop)
     (hQ : MeasurableSet {v : Fin k → ℝ | Q (readGrid (1/u) (gridPath v))})
     (hc : ∀ {W W' : ℝ → ℝ} {c : ℝ},
       (∀ a ∈ latticeSites 0 u ∩ Icc 0 (u*k), W' a = W a + c) → (Q W ↔ Q W')) :
