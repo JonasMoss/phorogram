@@ -108,4 +108,47 @@ theorem lln_average_packed (hη : 0 < η) (he : 0 ≤ e)
       (B * ((2 * ζ + d) / c) + e) / η ^ 2 :=
   lln_average hη he (lln_near_share hζ hd hc hlen hsep) hm hi hb hfar
 
+/-- A uniform first absolute moment controls the average without any
+assumption on the dependence between windows. -/
+theorem lln_average_l1 (hη : 0 < η)
+    (hi : ∀ i, Integrable (U i) P) (ht : ∀ i, ∫ ω, |U i ω| ∂P ≤ t) :
+    P.real {ω | η < |(∑ i, U i ω) / Fintype.card ι|} ≤ t / η := by
+  have hn : 0 < (Fintype.card ι : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
+  have hint := integrable_finsetSum Finset.univ (fun i _ => (hi i).abs)
+  have hb : (∫ ω, (∑ i, |U i ω|) / Fintype.card ι ∂P) ≤ t := by
+    rw [integral_div, integral_finsetSum _ (fun i _ => (hi i).abs), div_le_iff₀ hn]
+    refine (Finset.sum_le_card_nsmul _ _ _ (fun i _ => ht i)).trans_eq ?_
+    rw [nsmul_eq_mul, Finset.card_univ, mul_comm]
+  rw [le_div_iff₀ hη, mul_comm]
+  refine le_trans (mul_le_mul_of_nonneg_left (measureReal_mono ?_) hη.le)
+    ((mul_meas_ge_le_integral_of_nonneg
+      (ae_of_all _ fun ω => div_nonneg (Finset.sum_nonneg fun i _ => abs_nonneg _) hn.le)
+      (hint.div_const _) _).trans hb)
+  intro ω hω
+  change η < |(∑ i, U i ω) / Fintype.card ι| at hω
+  rw [abs_div, abs_of_pos hn] at hω
+  exact hω.le.trans (div_le_div_of_nonneg_right (Finset.abs_sum_le_sum_abs _ _) hn.le)
+
+/-- Remove clipping at cost `t / η` if the mean absolute change in each
+centred variable is at most `t`. -/
+theorem lln_average_transfer (hη : 0 < η) (he : 0 ≤ e)
+    (hζ : 0 < ζ) (hd : 0 < d) (hc : 0 < c) (hlen : c ≤ Fintype.card ι * d)
+    (hsep : ∀ i j, i ≠ j → d ≤ |x i - x j|)
+    (hm : ∀ i, Measurable (Z i))
+    (hi : ∀ i, Integrable (fun ω => Z i ω ^ 2) P)
+    (hb : ∀ i, ∫ ω, Z i ω ^ 2 ∂P ≤ B)
+    (hfar : ∀ i j, ζ ≤ |x i - x j| → |∫ ω, Z i ω * Z j ω ∂P| ≤ e)
+    (hu : ∀ i, Integrable (fun ω => U i ω - Z i ω) P)
+    (ht : ∀ i, ∫ ω, |U i ω - Z i ω| ∂P ≤ t) :
+    P.real {ω | 2 * η < |(∑ i, U i ω) / Fintype.card ι|} ≤
+      (B * ((2 * ζ + d) / c) + e) / η ^ 2 + t / η := by
+  have h₁ := lln_average_packed hη he hζ hd hc hlen hsep hm hi hb hfar
+  have h₂ := lln_average_l1 (U := fun i ω => U i ω - Z i ω) hη hu ht
+  refine (measureReal_mono ?_).trans ((measureReal_union_le _ _).trans (add_le_add h₁ h₂))
+  intro ω hω
+  simp only [Set.mem_union, Set.mem_ofPred_eq, Finset.sum_sub_distrib, sub_div] at hω ⊢
+  by_contra! h
+  linarith [abs_sub_abs_le_abs_sub ((∑ i, U i ω) / Fintype.card ι)
+    ((∑ i, Z i ω) / Fintype.card ι)]
+
 end OracleCount.GridCone
