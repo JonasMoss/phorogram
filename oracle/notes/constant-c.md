@@ -175,6 +175,55 @@ Here $r=1/h$ counts **ranges** per unit. The loss column uses the range problem.
 
 I would use **$C\approx0.220$ and $c\approx0.153$**. The cost changes support a nearly linear correction over this range. The last two changes of variation are too noisy to fit its rate. Neither the finite horizon bias nor the remaining discretization error is included in the standard errors. The earlier $0.152\pm0.005$ remains a reasonable working range for $c$. The two methods use different optimizers and paths. For $C$ they share the estimate of $\varphi(16)$.
 
+### Finer grids and longer windows
+
+**Simulation.** The [fixed design](../sim/constc/precision.py) uses new
+seeds disjoint from the preceding experiment. The primary estimate of
+$C$ uses the archived $\varphi(16)$, a fresh range-minus-grid contrast
+at $T=256$, then independent paired changes up to $r=1024$ at $T=64$.
+Use the same ten-unit subtraction as above. Add the last change once
+more for the linear extrapolation, and report sensitivity to
+$p=0.5,0.75,1,1.25,1.5$. For each power predict changes to 256, 512
+and 1024 from the preceding experiment's change to 128 multiplied by
+$2^{-p},2^{-2p},2^{-3p}$. These predictions share the uncertainty in
+the change to 128. Compare the primary calculation to the one using the
+first half of each path, retaining the pairing. For $c$ report the direct
+estimate from variation on the fine side of each pair and compare both
+trims. No rate is assumed for variation.
+
+**Paper.** The [slope sweep](../sim/constc/precision.cpp) implements the
+same minimum. No independent referee has checked this argument. No human
+has read this. From each fixed height $x$ at time $a$, sweep future
+cells in increasing time. Split the possible slopes $m$ into intervals
+according to which cells the line hits. At time $t$ the noise since $a$
+is $(t-a)m^2$, regardless of the hits. Add the cubic charge at each hit
+and offer the resulting price to both range endpoints that are reached.
+A line can end only between the extreme slopes to the remaining cells.
+Tangents to their lower and upper convex hulls give these extremes.
+
+Apply the sign and merge tests at the source and its first hit as above.
+After a miss at $s$ preceded by a hit at $u$, a line below the cell
+must satisfy
+$$
+ x+m(s-a)\le\mathrm{lo}(s)-(s-u)(t-s)/2
+$$
+if the next hit comes at or after $t$. Reverse the inequality and use
+the high endpoint plus the allowance for a line above the cell. Keeping
+one such affine constraint per side suffices for pruning. At a hit,
+a known path to a range endpoint with last slope $p$ and gap $d$ can
+move its final height by $v$ at extra cost at most $2pv+v^2/d$.
+Discard a slope interval if a competitor beats it throughout, testing
+the quadratic difference at both ends and any interior minimum.
+
+For free ends the path is horizontal from the first selected knot up
+to the first bend, by differentiation at each flexible height. Use the
+same argument from the right. A path with only flexible heights can
+translate until one reaches an endpoint. Thus one can price both tails
+by including all hits of the horizontal line through a fixed height,
+charging all cubic gaps including those at the boundaries. Also test
+the single free gap. The implementation uses floating point and the
+range sampler of [section 5](brownian-constant.md#5-numerical-experiment-and-its-uncertainty).
+
 ## 4. Proved bounds
 
 **Theorem 4.** $3.3\cdot10^{-4}<c<2\gamma<1.1652$.

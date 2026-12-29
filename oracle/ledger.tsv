@@ -363,7 +363,7 @@ oracle-loss	proof	oracle/notes/grid-excess-upper.md	2124	0
 oracle-loss	base	oracle/notes/bin-budget.md	6088	0
 oracle-loss	proof	oracle/notes/any-knots.md	1593	0
 oracle-loss	proof	oracle/notes/brownian-constant.md	26043	0
-oracle-loss	proof	oracle/notes/constant-c.md	8941	0
+oracle-loss	proof	oracle/notes/constant-c.md	9392	0
 oracle-loss	keep	oracle/reviews/histogram-constants.md	4707	0
 oracle-loss	keep	oracle/sim/constc/verify.py	448	0
 oracle-loss	keep	oracle/sim/constc/chain.py	890	0
@@ -388,9 +388,11 @@ oracle-loss	keep	oracle/sim/constc/split.py	1627	0
 oracle-loss	keep	oracle/sim/constc/children.js	1283	0
 oracle-loss	keep	oracle/sim/constc/children-mc.cpp	235	0
 oracle-loss	keep	oracle/sim/constc/pilot.js	917	0
-oracle-loss	keep	oracle/sim/constc/ranges.cpp	892	0
+oracle-loss	keep	oracle/sim/constc/ranges.cpp	954	0
 oracle-loss	keep	oracle/sim/constc/ranges.csv.gz	0	0
 oracle-loss	keep	oracle/sim/constc/ranges.py	494	0
+oracle-loss	keep	oracle/sim/constc/precision.cpp	966	0
+oracle-loss	keep	oracle/sim/constc/precision.py	398	0
 oracle-loss	proof	oracle/notes/limit-constants.md	11446	0
 oracle-loss	proof	oracle/notes/many-knots-rate.md	6880	0
 oracle-loss	proof	oracle/notes/mesh-excess.md	5723	1
