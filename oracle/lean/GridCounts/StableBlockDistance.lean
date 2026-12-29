@@ -8,9 +8,9 @@ import Mathlib.Tactic
 /-! # Propagating height bounds on a stretch of missed knots
 
 For oracle/notes/ratio-one-general.md §8, the zero-price test for (J).
-A best path stays within the square of its span of its first edge
-extended as a line. Compare the two lines using either heights at
-both ends of the stretch or a height and a slope at the start.
+On a best path, the error from extending its first edge as a line is
+at most the square of its span. Compare the two lines using either
+heights at both ends of the stretch or a height and a slope at the start.
 -/
 
 open Finset
@@ -20,7 +20,7 @@ noncomputable section
 namespace OracleCount.GridCone
 
 variable {W : ℝ → ℝ} {S T U : Set ℝ} {l r : ℝ} {x y : ℕ → ℝ}
-  {a b c d i j m M n : ℕ} {A B X Y H : ℝ}
+  {a b c d i j m M : ℕ} {A B X Y H : ℝ}
 
 private theorem BestPath.slope_span (hx : BestPath S (fee W id 0) x j)
     (hai : a ≤ i) (hij : i < j) :
@@ -103,5 +103,110 @@ theorem BestPath.chord_distance (hx : BestPath S (fee W id 0) x j)
   · rw [show splitChord W (x (i+1)) (x i) (x (i+1)) = W (x (i+1)) by
       simp [splitChord,(sub_pos.mpr (hx.inc i hij)).ne']]
     exact hx.knot_distance (by omega) hij hX
+
+private theorem gap_three {p q s t K : ℝ} (hp : |p-q| ≤ X^2)
+    (hq : |q-s| ≤ K) (ht : |t-s| ≤ Y^2) (hH : K+X^2+Y^2 ≤ H) :
+    |p-t| ≤ H := by
+  rw [abs_sub_comm] at ht
+  rw [add_comm K] at hH
+  exact (abs_sub_le _ s _).trans ((add_le_add
+    ((abs_sub_le _ q _).trans (add_le_add hp hq)) ht).trans hH)
+
+private theorem Route.stripRun_of_lines (hx : Route S l r x j) (hy : Route S l r y m)
+    (hx' : BestPath T (fee W id 0) x j) (hy' : BestPath U (fee W id 0) y m)
+    (hb : b ≤ j) (hc : c < m) (hd : d < m) (h₀ : y c < x a) (h₁ : x b < y (d+1))
+    (hX : x b - x a ≤ X) (hY : y (d+1) - y c ≤ Y)
+    (hm : ∀ k, a ≤ k → k ≤ b → ∃ n < m, y n < x k ∧ x k < y (n+1))
+    {K : ℝ} (hl : ∀ z, x a ≤ z → z ≤ x b →
+      |splitChord W z (x a) (x (a+1)) - splitChord W z (y c) (y (c+1))| ≤ K)
+    (hH : K+X^2+Y^2 ≤ H) :
+    stripRun H W x a b y m := by
+  have hx₀ (k : ℕ) (ha : a ≤ k) (hk : k ≤ b) : x a ≤ x k :=
+    hx.mono.monotoneOn ((ha.trans hk).trans hb) (hk.trans hb) ha
+  have hx₁ (k : ℕ) (hk : k ≤ b) : x k ≤ x b :=
+    hx.mono.monotoneOn (hk.trans hb) hb hk
+  have hy₁ (n : ℕ) (hn : n ≤ d+1) : y n - y c ≤ Y :=
+    (sub_le_sub (hy.mono.monotoneOn (hn.trans hd) (show d+1 ≤ m from hd) hn) le_rfl).trans hY
+  constructor
+  · intro k hak hkb
+    obtain ⟨n,hn,hn₀,hn₁⟩ := hm k hak hkb
+    have hcn : c < n+1 := (hy.mono.lt_iff_lt hc.le (show n+1 ≤ m from hn)).mp
+      ((h₀.trans_le (hx₀ k hak hkb)).trans hn₁)
+    have hnd : n < d+1 := (hy.mono.lt_iff_lt hn.le (show d+1 ≤ m from hd)).mp
+      ((hn₀.trans_le (hx₁ k hkb)).trans h₁)
+    refine ⟨n,hn,hn₀,hn₁,gap_three ?_ (hl _ (hx₀ k hak hkb) (hx₁ k hkb)) ?_ hH⟩
+    · exact hx'.knot_distance hak (hkb.trans hb) ((sub_le_sub (hx₁ k hkb) le_rfl).trans hX)
+    · exact hy'.chord_distance (by omega) hn (hy₁ _ hnd) hn₀.le hn₁.le
+  · intro k hak hkb n hn hn₀ hn₁
+    have hleft := (hx₀ k hak hkb.le).trans_lt hn₀
+    have hright := hn₁.trans_le (hx₁ (k+1) hkb)
+    have hcn : c < n := (hy.mono.lt_iff_lt hc.le hn).mp (h₀.trans hleft)
+    have hnd : n < d+1 := (hy.mono.lt_iff_lt hn (show d+1 ≤ m from hd)).mp (hright.trans h₁)
+    rw [abs_sub_comm]
+    exact gap_three (hx'.chord_distance hak (hkb.trans_le hb)
+      ((sub_le_sub (hx₁ _ hkb) le_rfl).trans hX) hn₀.le hn₁.le)
+      (hl _ hleft.le hright.le) (hy'.knot_distance hcn.le hn (hy₁ n hnd.le)) hH
+
+private theorem Route.bounded_of_lines (hx : Route S l r x j) (hy : Route S l r y m)
+    (hx' : BestPath T (fee W id 0) x j) (hy' : BestPath U (fee W id 0) y m)
+    (hmiss : ∀ k, i ≤ k → k ≤ i+M → k ∈ missedKnots x j y m)
+    (hc : c < m) (hd : d < m) (hc₀ : y c < x (i+1)) (hd₁ : x (i+1+M) < y (d+1))
+    (hX : x (i+1+M)-x (i+1) ≤ X) (hY : y (d+1)-y c ≤ Y)
+    {K : ℝ} (hl : ∀ z, x (i+1) ≤ z → z ≤ x (i+1+M) →
+      |splitChord W z (x (i+1)) (x (i+2)) - splitChord W z (y c) (y (c+1))| ≤ K)
+    (hH : K+X^2+Y^2 ≤ H) : i ∈ boundedStarts W H M x j y m := by
+  have hj := (mem_filter.mp (hmiss (i+M) (by omega) le_rfl)).2.1
+  refine mem_filter.mpr ⟨mem_range.mpr (by omega),by omega,
+    hx.stripRun_of_lines hy hx' hy' (by omega) hc hd hc₀ hd₁ hX hY ?_ hl hH⟩
+  intro k h₀ h₁
+  obtain ⟨k,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show k ≠ 0 by omega)
+  exact hy.missing_bracket hx (hmiss k (by omega) (by omega))
+
+/-- Comparing the heights just at the two ends suffices. Neither
+the number of intervening y bins nor a minimum spacing is needed. -/
+theorem Route.bounded_of_endpoints (hx : Route S l r x j) (hy : Route S l r y m)
+    (hx' : BestPath T (fee W id 0) x j) (hy' : BestPath U (fee W id 0) y m)
+    (hmiss : ∀ k, i ≤ k → k ≤ i+M → k ∈ missedKnots x j y m)
+    (hc : c < m) (hd : d < m)
+    (hc₀ : y c < x (i+1)) (hd₀ : y d < x (i+1+M)) (hd₁ : x (i+1+M) < y (d+1))
+    (hX : x (i+1+M)-x (i+1) ≤ X) (hY : y (d+1)-y c ≤ Y)
+    (h₀ : |W (x (i+1))-splitChord W (x (i+1)) (y c) (y (c+1))| ≤ A)
+    (h₁ : |W (x (i+1+M))-splitChord W (x (i+1+M)) (y d) (y (d+1))| ≤ A)
+    (hH : A+2*(X^2+Y^2) ≤ H) : i ∈ boundedStarts W H M x j y m := by
+  refine hx.bounded_of_lines hy hx' hy' hmiss hc hd hc₀ hd₁ hX hY
+    (K := A+X^2+Y^2) ?_ (by linarith only [hH])
+  intro z hz₀ hz₁
+  have hj := (mem_filter.mp (hmiss (i+M) (by omega) le_rfl)).2.1
+  have hcd : c < d+1 := (hy.mono.lt_iff_lt hc.le (show d+1 ≤ m from hd)).mp
+    ((hc₀.trans_le (hz₀.trans hz₁)).trans hd₁)
+  refine chord_between ?_ ?_ hz₀ hz₁
+  · rw [show splitChord W (x (i+1)) (x (i+1)) (x (i+2)) = W (x (i+1)) by simp [splitChord]]
+    exact h₀.trans (by linarith only [sq_nonneg X,sq_nonneg Y])
+  · have hₓ := hx'.knot_distance (Nat.le_add_right (i+1) M) (by omega) hX
+    have hᵧ := hy'.chord_distance (show c ≤ d by omega) hd hY hd₀.le hd₁.le
+    rw [abs_sub_comm] at hₓ hᵧ
+    exact gap_three hₓ h₁ hᵧ le_rfl
+
+/-- Alternatively, control the initial height gap and the discrepancy
+of the two initial slopes. The height cost of the latter is linear
+in the span of the stretch. -/
+theorem Route.bounded_of_slope (hx : Route S l r x j) (hy : Route S l r y m)
+    (hx' : BestPath T (fee W id 0) x j) (hy' : BestPath U (fee W id 0) y m)
+    (hmiss : ∀ k, i ≤ k → k ≤ i+M → k ∈ missedKnots x j y m)
+    (hc : c < m) (hd : d < m)
+    (hc₀ : y c < x (i+1)) (hd₁ : x (i+1+M) < y (d+1))
+    (hX : x (i+1+M)-x (i+1) ≤ X) (hY : y (d+1)-y c ≤ Y)
+    (h₀ : |W (x (i+1))-splitChord W (x (i+1)) (y c) (y (c+1))| ≤ A)
+    (h₁ : |edgeSlope W (x (i+1)) (x (i+2)) - edgeSlope W (y c) (y (c+1))| ≤ B)
+    (hH : A+B*X+X^2+Y^2 ≤ H) : i ∈ boundedStarts W H M x j y m := by
+  refine hx.bounded_of_lines hy hx' hy' hmiss hc hd hc₀ hd₁ hX hY ?_ hH
+  intro z hz₀ hz₁
+  rw [splitChord_shift W (x (i+1)),splitChord_shift W (x (i+1)) z,
+    show splitChord W (x (i+1)) (x (i+1)) (x (i+2)) = W (x (i+1)) by simp [splitChord],
+    add_sub_add_comm,← sub_mul]
+  refine (abs_add_le ..).trans (add_le_add h₀ ?_)
+  rw [abs_mul,abs_of_nonneg (sub_nonneg.mpr hz₀)]
+  exact mul_le_mul h₁ ((sub_le_sub hz₁ le_rfl).trans hX)
+    (sub_nonneg.mpr hz₀) ((abs_nonneg _).trans h₁)
 
 end OracleCount.GridCone
