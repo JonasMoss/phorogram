@@ -184,6 +184,26 @@ def lower_test():
         margin = constant-linear**2/(4*quadratic)
         assert margin > 0
         print("Block", k, "quadratic margin in millionths at least", (margin*10**6).__floor__())
+    # For residues 2 and 3, two adjacent lengths can be swapped
+    # between neighbours of lengths a and a+1. Use the log gain
+    # (1/5) min(theta, 1) from the sign of the earlier split cell.
+    assert k == 6
+    weights = [F(".90")**i for i in range(81)]
+    gain = sum(x for i, x in enumerate(weights) if i % 5 in (2, 3))/sum(weights)/30
+    assert 15**2*H**3 > F(".61")**2
+    delta = F(".398")*(F(".61")-F(".61")**3/6)
+    assert F(".398")**2 * 2 * F("3.14160") < 1
+    assert delta-delta**2/2 > F(".20")
+    threshold = F(".872")*d*H+a
+    for extra_slope, extra_constant in [(gain, 0), (0, gain)]:
+        aa = slope+extra_slope
+        quadratic = 6*c*d-threshold**2
+        linear = 2*threshold*aa-12*c*d/t
+        constant = 4*c*(combined+intercept+extra_constant)-aa**2-6*c*d-12*c*d*(log_hi(t)-1)
+        assert quadratic > 0
+        margin = constant-linear**2/(4*quadratic)
+        print("Swap margin in millionths at least", (margin*10**6).__floor__())
+        assert margin > 0
     assert k == len(bounds)
 
 

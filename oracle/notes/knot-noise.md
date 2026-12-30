@@ -4610,6 +4610,65 @@ quadratic test works. For $k=5,6$ respectively, take
 secants at $0.81,0.77$ with the same step as before, and
 log tangents at $1.030,1.027$.
 
+**A second split at six bins (Computer-assisted).** In fact
+$z_6>0.872$ for the same test. An independent AI agent
+checked the proof and code. No human has read this.
+
+In the six-bin trial, consider $S=5a+b$ with $b=2,3$.
+Where the first five durations change from $a$ to $a+1$,
+the list contains four consecutive durations
+$$
+ a,\ a,\ a+1,\ a+1 .
+$$
+Swap the middle two. This gives another tuple for the same
+label, including the same last duration. Its product of
+matrix entries divided by the original one is
+$$
+ \frac{M_{a,a+1}(\theta)^2}
+      {M_{a,a}(\theta) M_{a+1,a+1}(\theta)}\ge1 .
+$$
+Indeed under the cell law tilted by
+$\exp[\theta ha(D+Y)]$, the increasing functions
+$e^{\theta hD},e^{\theta hY}$ have nonpositive covariance.
+To see this, the log joint density is a concave function
+of $D+Y$, up to an additive constant. Thus as $D$ increases
+the conditional density of $Y$ has decreasing likelihood
+ratio with respect to the previous one. Its conditional
+exponential moment decreases. Taking covariance with the
+increasing function of $D$ proves the inequality using
+symmetry.
+
+Look at the cell of the original middle junction. Use the
+original tuple if $Y-D>0$ there and the swapped tuple
+otherwise. For each tuple the exponential integral on its
+event equals its product of entries times the probability
+of that event under its own normalised exponential weight.
+This follows from the same independent-cell factorisation
+as in the single-duration test. Under the original weight
+the probability is at least $1/2$ by symmetry before
+tilting and the larger coefficient on the rise. Under the
+swapped weight this site is a continuation at age $a$
+in a bin of duration $a+1$. Its coefficient on $Y-D$ is
+$(1-a)h$. After the common rescaling this gives probability
+$\Phi(\theta(a-1)h^{3/2})$ for the nonpositive sign.
+
+Consequently the log summand gains at least
+$$
+ \log(1/2+\Phi(0.61\theta))
+ \ \ge\ 0.20\min(\theta,1),
+$$
+since $15h^{3/2}>0.61$. Use monotonicity and concavity on
+the positive axis. At one, bound the excess of $\Phi(0.61)$
+over $1/2$ below by $x=0.398(0.61-0.61^3/6)$ and use
+$\log(1+x)\ge x-x^2/2$.
+
+Thus in the quadratic check one can add
+$\Pr(b\in\{2,3\})/30$ to the slope for $\theta\le1$
+and to the intercept for $\theta\ge1$. The checker tests
+the two resulting quadratics separately at the claimed
+threshold. This rules out six bins for that upper-score
+budget, without deciding the value of $P_G$.
+
 #### All tilts from cell extrema
 
 **Theorem (Paper).** Both sides of [(EX)](#measuring-what-one-extra-interval-contributes)
@@ -17188,10 +17247,11 @@ a smaller one using the [height menu](#reading-one-cell-at-a-time).
 The matrix retains only the preceding duration. Before
 integrating any random maxima, strengthen the lower test on
 the best attainable matrix bound at each group size. The
-rational checks exclude groups of one through five for this
-budget. Start at six. The lower obstruction there is already
-above $0.869$. Try a distribution on the group span and
-last duration depending on the preceding duration, with
+rational checks exclude groups of one through six for this
+budget. Start at seven. Try several feasible orders at the
+same span using the sign test above or simultaneous tests
+on disjoint cells. Try a distribution on the group span
+and last duration depending on the preceding duration, with
 stationary last-duration marginal. In the Jensen argument
 use the conditional entropy of those two labels given the
 preceding duration. If this necessary bound exceeds $0.872$,
