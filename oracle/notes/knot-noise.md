@@ -7341,6 +7341,83 @@ $\exp(-\beta h(z-z_0)u)$. The anchor durations sum to
 the common span. These additional factors use the same
 outward interval arithmetic as the original transfer.
 
+#### Lower bounds with only the span recorded
+
+**Result (Computer-assisted).** At $m=16,d=1.9$ the
+[scalar count test](#keeping-only-the-span-for-a-fixed-count)
+cannot reach $0.872$ with any $k\le17$, even with arbitrary
+prices and both tilts free. In particular
+$$
+ z_7^\circ>0.992,\qquad z_{17}^\circ>0.87205 .
+$$
+The [integer and rational checker](../sim/homogeneous/check-local-pressure.py)
+gives these strict lower bounds. The underlying window
+argument had an independent AI review. The extension to
+scalar prices has not had a separate review.
+No human has read this.
+
+| $k$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| lower bound | 1.468 | 1.24 | 1.15 | 1.09 | 1.03 | 1.00 | .992 | .965 | .938 |
+
+| $k$ | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
+|---|---|---|---|---|---|---|---|---|
+| lower bound | .912 | .905 | .899 | .894 | .888 | .883 | .877 | .87205 |
+
+**One free duration.** For $k=1$, the scalar sum dominates
+every row sum of the one-bin matrix conjugated by the
+diagonal with entries $e^{\beta g_p}$. Thus the original
+lower bound applies. For $k\ge2$ use the
+[moving windows](#a-window-measured-from-the-preceding-cut)
+for the first $n=k-1$ cuts. Leave only $q$ free. All
+windows fit because the last bin has at least 16 sites.
+At each fixed span the windows determine a unique prefix
+from the observed paths, so $q$ too is determined.
+More precisely, for any two feasible lists of that span,
+the conditions for selecting their first differing window
+outcomes are disjoint. The auxiliary Brownian paths within
+cells may be used exactly as in the matrix argument.
+
+Take an independent incoming duration $p$ with the same
+trial law $\tau$ as $q$. The scalar maximum dominates
+the average over $p$. Integrate the initial cut cell at
+fixed $p,b_1$ and apply Jensen to the remaining trial as
+in the window construction. The prices contribute
+$\beta E(g_q-g_p)=0$. Write $A,D_0$ for the mean cubic
+cost and duration under $(n\nu+\tau)/k$. The same
+necessary inequality holds with the following changes.
+
+* Use $H(\tau)$ in place of $2H(\tau)$ because only one
+  free duration remains.
+* Use $E\log M_{p,b_1}(\theta)$ for the one uncovered cut
+  cell, with $b_1\sim\nu$ independent of $p$.
+* For the uncovered continuation variance use the first
+  bin, $n-1$ transitions between windows and one final
+  transition into the free bin. There is no further bin.
+
+This does not give extra entropy for $p$ or the window
+choices. As in the matrix case the positive quadratic
+margins persist on a neighbourhood of each reported
+target, uniformly over all prices.
+
+**Covering the radial parameter.** For $k=2,\ldots,4$
+use the short trial, for $5,\ldots,9$ the middle trial and
+for $10,\ldots,17$ the long trial of the matrix test.
+At 7 and 17 use those trials only for $w=\sqrt v\ge1.1$.
+The checker verifies that the quadratic is increasing
+on this half-line and positive at its left endpoint.
+For $0<w\le1.1$ use the separate window weights, endpoint
+scales, drifts and secant points given in the checker,
+with 12 time parts at 7 and 24 at 17. Strengthen the
+logarithm tangent at $t\le1.1$ to
+$$
+ \log w\le\log t+(w-t)/t-(w-t)^2/(2\cdot1.1^2).
+$$
+This follows by the second derivative on the segment
+between $w,t$. The resulting quadratics are positive
+on the whole real line. The split is needed here since
+a plain tangent can leave a negative leading coefficient.
+
 #### Balancing the two duration choices
 
 **Proposition (Paper).** For $m=16,d=1.9$, take either the
@@ -7418,8 +7495,9 @@ $$
 $$
 at joint error level $10^{-12}$ under the independent uniform
 bit model. The scalar log product lower bound was 85.702005
-against a threshold of 33. This comparison by itself does not
-establish whether the scalar rule reaches $0.872$.
+against a threshold of 33. The separate
+[window bound](#lower-bounds-with-only-the-span-recorded)
+rules out reaching $0.872$ with this count.
 
 **Protocol.** Fix $z=1.195$. Use the same lattice, $\beta,v,\tau$,
 rounding rules and cell proposal as in that upper test.
@@ -20949,7 +21027,9 @@ a smaller one using the [height menu](#reading-one-cell-at-a-time).
 The [moving windows](#a-window-measured-from-the-preceding-cut)
 exclude all sizes up to 33 for the original matrix. The
 [priced span rule](#a-statistical-comparison-at-the-same-count)
-performs better at seven bins (**Simulation**).
+performs better at seven bins (**Simulation**) but
+[still fails up to 17 bins](#lower-bounds-with-only-the-span-recorded)
+(**Computer-assisted**).
 A [statistical test](#testing-many-group-sizes-at-once)
 gives evidence against the original matrix through 3,072 bins (**Simulation**).
 The [direct score test](#direct-confidence-bound-for-the-upper-pressure)

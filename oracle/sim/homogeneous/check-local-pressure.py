@@ -210,14 +210,27 @@ def tuple_ceiling():
             print("Six-bin ratio in millionths at most", (row(5)*10**6).__ceil__())
 
 
-def quadratic_margin(name, threshold, c, d, t, slope, offset):
+def quadratic_margin(name, threshold, c, d, t, slope, offset, region="all"):
     """Use the tangent at t as an upper bound on log(w)."""
     assert c > 0 and slope > 0 and offset > 0
     quadratic = 6*c*d-threshold**2
     linear = 2*threshold*slope-12*c*d/t
     constant = 4*c*offset-slope**2-6*c*d-12*c*d*(log_hi(t)-1)
+    # Split the radial variable at 1.1 if two different trials are used.
+    cut = F("1.1")
+    assert region in ("all", "left", "right")
+    if region == "left":
+        assert 0 < t <= cut
+        coeff = 6*c*d/cut**2
+        quadratic += coeff
+        linear -= 2*coeff*t
+        constant += coeff*t*t
     assert quadratic > 0
-    margin = constant-linear**2/(4*quadratic)
+    if region == "right":
+        assert 2*quadratic*cut+linear >= 0
+        margin = constant+linear*cut+quadratic*cut**2
+    else:
+        margin = constant-linear**2/(4*quadratic)
     assert margin > 0
     print(name, "quadratic margin in millionths at least", (margin*10**6).__floor__())
 
@@ -415,7 +428,7 @@ def extra(side, lam=F(0), avg=F(16), moments=(F(0),)*3):
               +(2*u4+6*u2*b2+b4)/(4*s**3*lower))
 
 
-def refined_windows(rows, terminal, mu, bridge, rate, eta1, eta2, kappa, N, theta, goals):
+def refined_windows(rows, terminal, mu, bridge, rate, eta1, eta2, kappa, N, theta, goals, spans=()):
     L = len(rows)
     draws = window_trials(rows, bridge, eta1, eta2, N)
     tail = [F(w, sum(terminal)) for w in terminal]
@@ -467,33 +480,45 @@ def refined_windows(rows, terminal, mu, bridge, rate, eta1, eta2, kappa, N, thet
                 result += x*y*sum((16+j-2*a)**2 for a in range(first, last))
         return result*H**3/2
 
-    def g(theta, upper=False):
+    @cache
+    def g(theta, upper, following_window):
+        # One uncovered starting cut. Add a second cut in the matrix test.
         c = coefficients(H**3*theta**2, upper)
         result = F(0)
         for i, x in enumerate(tail):
-            for law in (cuts, tail):
-                for j, y in enumerate(law):
-                    m = moment(c, 16+i, 16+j)
-                    result += x*y*(log_hi(up(m)) if upper else log_lo(down(m)))
+            for j, y in enumerate(cuts if following_window else tail):
+                m = moment(c, 16+i, 16+j)
+                result += x*y*(log_hi(up(m)) if upper else log_lo(down(m)))
         return result
 
     delta = F(".00001")
-    mid = g(theta)
-    slope = (mid-g(theta-delta, True))/delta
-    intercept = mid-theta*(g(theta+delta, True)-mid)/delta
-    for k, z, t in goals:
-        assert k >= 3
-        n = k-2
-        t, z = F(t), F(z)
-        a = (slope+sqrt_lo(H**3)*((n-1)*score[0]+score[1]))/k
-        b = (2*entropy(tail)-n*cost+intercept-(n-1)*extra_cost[0]-extra_cost[1])/k
-        d = (n*p+2*q)/k
-        c = (gap(start, cuts)+(n-1)*gap(cuts, cuts)+gap(cuts, tail)+gap(start, tail))/k
-        c += H**3*((n-1)*square[0]+square[1])/k
-        A = sum(mult*sum(x*cubic(16+i) for i, x in enumerate(law))
-                for mult, law in [(n, cuts), (2, tail)])/k
-        B = z*d*H+A
-        quadratic_margin(f"Refined windows {k}", B, c, d, t, a, b)
+    for free, targets in ((2, goals), (1, spans)):
+        if not targets:
+            continue
+
+        def moment_sum(value, upper=False):
+            return g(value, upper, True)+(g(value, upper, False) if free == 2 else 0)
+
+        mid = moment_sum(theta)
+        slope = (mid-moment_sum(theta-delta, True))/delta
+        intercept = mid-theta*(moment_sum(theta+delta, True)-mid)/delta
+        first = gap(start, cuts)+gap(cuts, tail)+(free-1)*gap(start, tail)
+        inner = gap(cuts, cuts)
+        for k, z, t, *region in targets:
+            n = k-free
+            assert n >= 1
+            t, z = F(t), F(z)
+            a = (slope+sqrt_lo(H**3)*((n-1)*score[0]+score[1]))/k
+            b = (free*entropy(tail)-n*cost+intercept-(n-1)*extra_cost[0]-extra_cost[1])/k
+            d = (n*p+free*q)/k
+            c = (first+(n-1)*inner+H**3*((n-1)*square[0]+square[1]))/k
+            A = sum(mult*sum(x*cubic(16+i) for i, x in enumerate(law))
+                    for mult, law in [(n, cuts), (free, tail)])/k
+            B = z*d*H+A
+            label = "Refined windows" if free == 2 else "Scalar span"
+            if region:
+                label += " "+region[0]
+            quadratic_margin(f"{label} {k}", B, c, d, t, a, b, *region)
 
 
 def adaptive_test():
@@ -503,7 +528,9 @@ def adaptive_test():
                     [(3, "1.31", "1.049"), (4, "1.24", "1.043"),
                      (5, "1.19", "1.039"), (6, "1.15", "1.034"),
                      (7, "1.123", "1.030"), (8, "1.09", "1.025"),
-                     (9, "1.06", "1.020")])
+                     (9, "1.06", "1.020")],
+                    [(2, "1.24", "1.0443"), (3, "1.15", "1.035"),
+                     (4, "1.09", "1.026")])
     middle = [row[:3]+tuple(1000+F(7, 10)*(s-1000) for s in row[3:]) for row in SHORT]
     refined_windows(middle, SHORT_TAIL, F(".155"), (F(".145"), F(".08")),
                     F(".032"), F(".15"), F(".39"), F(".9"), 12, F(".55"),
@@ -511,7 +538,10 @@ def adaptive_test():
                      (12, "1.00", "1.027"), (13, ".99", "1.025"),
                      (14, ".98", "1.023"), (15, ".97", "1.020"),
                      (16, ".96", "1.017"), (17, ".95", "1.014"),
-                     (18, ".93", "1.011")])
+                     (18, ".93", "1.011")],
+                    [(5, "1.03", "1.032"), (6, "1.00", "1.028"),
+                     (7, ".992", "1.0231", "right"), (8, ".965", "1.018"),
+                     (9, ".938", "1.011")])
     refined_windows(LONG, LONG_TAIL, F(".2008"), (F(".1084"), F(".0667")),
                     F(".0219"), F(".0193"), F(".3915"), F(".91"), 12, F(".36"),
                     [(19, ".916", "1.031"), (20, ".913", "1.030"),
@@ -521,7 +551,26 @@ def adaptive_test():
                      (27, ".891", "1.022"), (28, ".888", "1.021"),
                      (29, ".885", "1.020"), (30, ".882", "1.018"),
                      (31, ".879", "1.017"), (32, ".876", "1.015"),
-                     (33, ".8727", "1.013")])
+                     (33, ".8727", "1.013")],
+                    [(10, ".912", "1.031"), (11, ".905", "1.029"),
+                     (12, ".899", "1.027"), (13, ".894", "1.024"),
+                     (14, ".888", "1.022"), (15, ".883", "1.019"),
+                     (16, ".877", "1.016"), (17, ".87205", "1.012", "right")])
+    seven = [tuple((625+i)*x for x in row[:3])+
+             tuple(1000+F(".776")*(x-1000) for x in row[3:])
+             for i, row in enumerate(SHORT)]
+    tail = [F("1.0276")**i*x for i, x in enumerate(SHORT_TAIL)]
+    refined_windows(seven, tail, F(".14146"), (F(".1075"), F(".06854")),
+                    F(".03106"), F(".21409"), F(".42275"), F("1.07155"), 12, F(".518"),
+                    [], [(7, ".992", "1.0209", "left")])
+    # Modify the long window slightly for a single free terminal duration.
+    last = [tuple((500+i)*x for x in row[:3])+
+            tuple(1000+F("1.048")*(x-1000) for x in row[3:])
+            for i, row in enumerate(LONG)]
+    tail = [(10000+27*i)*x for i, x in enumerate(LONG_TAIL)]
+    refined_windows(last, tail, F(".20467"), (F(".09954"), F(".06296")),
+                    F(".02248"), F(".02439"), F(".4003"), F("1.1246"), 24, F(".335"),
+                    [], [(17, ".87205", "1.01284", "left")])
 
 
 if __name__ == "__main__":
