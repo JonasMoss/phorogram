@@ -503,6 +503,7 @@ split-trees	proof	oracle/lean/HaarRisk/PathLaw.lean	339	0
 split-trees	proof	oracle/lean/Patterns/Finite.lean	340	0
 split-trees	proof	oracle/lean/Patterns/Homogeneous.lean	3374	0
 split-trees	proof	oracle/lean/Patterns/WindowProfile.lean	1237	0
+split-trees	proof	oracle/lean/Patterns/GroupWindow.lean	632	0
 taut-string	base	oracle/notes/taut-string.md	1290	0
 taut-string	proof	oracle/notes/string-pilot-k.md	1401	0
 taut-string	proof	oracle/notes/string-pilot-samples.md	2189	0

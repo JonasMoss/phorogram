@@ -245,14 +245,21 @@ noise, an integrable random variable divided by $L$. This holds on
 each path. At every $x$, any two limits along $L=2^j e^x$ agree
 (`Grouping.same_phase`).
 
-**Paper.** There are $2+5+14=21$ old patterns. A nontrivial midpoint
-partition determines its tree by recursion on the halves. Brownian
-scaling identifies the normalized model above with section 2. Both
-menus contain a pattern with a half, so Proposition 6 supplies the two
-limits with values $P_S(x),P_T(x)$. Thus the profiles agree everywhere.
+**Lean.** [GroupWindow](../lean/Patterns/GroupWindow.lean) checks
+the [window test](#71-equality) directly. Although the inclusion is
+strict (`Grouping.strict_inclusion`), every enlarged partition
+appears exactly in an old window (`Grouping.exact_window`).
+For the missing two halves, take four quarters of $[0,2]$ and keep
+$[0,1]$. For $x$ in the window, charge one for each cell containing
+$x$ in its interior. The sum vanishes exactly at knots. This makes
+the replacement argument above apply to knot sets and proves
+`Grouping.sees_enlarged`. Hence both menus share a Brownian profile
+(`Grouping.shared_profile`). No human has read this proof.
 
-In fact if $D_j$ is the total cost of $j$ equal cells and $V_S,V_T$
-the infima on $[0,L]$, then $V_T=\min(V_S,D_2)$ and $V_S\le D_4$.
+**Paper.** There are $2+5+14=21$ old patterns. A nontrivial midpoint
+partition determines its tree by recursion on the halves. We can also
+bound the gain at finite length. If $D_j$ is the total cost of $j$
+equal cells and $V_S,V_T$ the infima on $[0,L]$, then $V_T=\min(V_S,D_2)$ and $V_S\le D_4$.
 The two independent standardized midpoint contrasts in the halves
 give $D_4-D_2=Z-L^3/64$ with $Z\sim\chi^2_2$. Hence
 $$

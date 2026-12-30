@@ -16,6 +16,7 @@ public import Patterns.WindowMove
 public import Patterns.WindowGrid
 public import Patterns.WindowUniform
 public import Patterns.WindowProfile
+public import Patterns.GroupWindow
 
 /-! # The recursive oracle that cuts into several pieces
 
@@ -47,6 +48,7 @@ The files are:
 * `WindowScale`, `WindowLaplace`, `WindowTail`: the split recursion amplifies fixed-interval lower bounds.
 * `WindowClock`, `WindowMove`, `WindowGrid`, `WindowUniform`: one unit-interval lower bound controls all roots.
 * `Group`, `GroupRisk`: adding a missing split can have vanishing mean advantage.
+* `GroupWindow`: the missing midpoint split is visible in a double-length interval.
 * `Prune`, `Value`: short nodes can be pruned, wide bins can be cut, and few trees remain.
 * `Transfer`: the risk changes little if the signal and the noise change little.
 * `Renewal`: a function below a two-term mean of its earlier values follows a periodic profile.
