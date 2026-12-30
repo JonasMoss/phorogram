@@ -98,7 +98,7 @@ regular	proof	oracle/lean/RegularSecond/AIC/LogBridgePeak.lean	1021	0
 regular	proof	oracle/lean/RegularSecond/AIC/LogSamplePeak.lean	1517	0
 regular	proof	oracle/lean/RegularSecond/AIC/LogBiasCell.lean	1724	0
 regular	proof	oracle/lean/RegularSecond/AIC/LogBias.lean	384	0
-regular	proof	oracle/lean/RegularSecond/AIC/LogCurve.lean	1124	0
+regular	proof	oracle/lean/RegularSecond/AIC/LogCurve.lean	1150	0
 regular	proof	oracle/notes/regular-second-order-lean.md	2006	0
 regular	proof	oracle/notes/regular-second-order-line.md	3582	0
 regular	proof	oracle/notes/regular-second-order-tails.md	2865	0

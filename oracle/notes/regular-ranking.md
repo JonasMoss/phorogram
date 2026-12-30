@@ -1808,7 +1808,7 @@ No human has read this proof.
 **Lean.** [<code>LogScore.sample_peak</code>](../lean/RegularSecond/AIC/LogSamplePeak.lean)
 transfers the formula to iid data under <code>UnitH1</code> with
 $f\ge c>0$ on $(0,1]$. Take $a_n=(nJ/6)^{1/3}$ and the same band,
-reference count and sign as above. Fix $|t|\le1$. Let $S_m$ be
+reference count and sign as above. Fix any real $t$. Let $S_m$ be
 classical AIC or either perfect likelihood score from section 15,
 $L_m$ the forward KL loss there and $T_m=S_m-tL_m$. Then
 $$
@@ -1818,8 +1818,8 @@ $$
 [<code>LogScore.rounded_mem</code>](../lean/RegularSecond/AIC/LogSamplePeak.lean)
 allows $k_n=\lceil a_n\rceil$. The entire band eventually lies in
 the menu of section 15.5. On the coupling event the absolute error
-is at most $31n^{-7/8}$ per tilted score, hence at most
-$62n^{-7/8}=o(g_n)$ per difference. Apply the transfer bound to
+is at most $(27+4|t|)n^{-7/8}$ per tilted score, hence at most
+$2(27+4|t|)n^{-7/8}=o(g_n)$ per difference. Apply the transfer bound to
 the event that the maximum misses its target interval.
 This controls fluctuations in probability. Selecting a minimizer
 also requires the deterministic curve, and expected loss requires
@@ -1869,6 +1869,6 @@ $$
     =\sqrt{4+2t+t^2}\,g_n+o_p(g_n).
 $$
 The preceding bound absorbs the deterministic difference for
-$|t|\le1$. This statement concerns a restricted search in probability.
+each fixed $t$. This statement concerns a restricted search in probability.
 Build both results with <code>lake build RegularSecond.AIC.LogCurve</code>.
 No human has read these proofs.

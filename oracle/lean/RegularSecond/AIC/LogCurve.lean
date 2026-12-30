@@ -115,7 +115,7 @@ theorem critical_flat (hf : UnitDensity f f') (hc : 0 < c)
 
 theorem critical_peak (hf : UnitDensity f f') (hc : 0 < c)
     (hb : ∀ x ∈ Set.Ioc (0:ℝ) 1, c ≤ f x) (r : Option Bool)
-    {s t : ℝ} (hs : s ^ 2 = 1) (ht : |t| ≤ 1)
+    {s : ℝ} (hs : s ^ 2 = 1) (t : ℝ)
     {k : ℕ → ℕ} (hk : ∀ᶠ n in atTop, k n ∈ band (optimum f f') (3/4) n)
     {ε : ℝ} (he : 0 < ε) :
     Tendsto (fun n => sampleLaw f n
@@ -124,11 +124,13 @@ theorem critical_peak (hf : UnitDensity f f') (hc : 0 < c)
         (√(4+2*t+t^2) * gainScale (optimum f f') n) (ε * gainScale (optimum f f') n)})
       atTop (𝓝 0) := by
   have lim := sample_peak hf.toUnitH1 hc hb r (p := 3/4) (by norm_num) (by norm_num)
-    hs ht hk (half_pos he)
+    hs t hk (half_pos he)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds lim
     (Eventually.of_forall fun _ => bot_le) ?_
-  filter_upwards [critical_flat hf hc hb (show 0 < ε/8 by positivity),hk]
-    with n flat ref
+  let d := ε/(4*(1+|1-t|))
+  have dp : 0 < d := by unfold d; positivity
+  filter_upwards [critical_flat hf hc hb dp,hk,gain_pos (optimum_top (fisher_pos hf.toUnitH1 hc hb))]
+    with n flat ref gp
   apply measure_mono
   intro X bad good
   apply bad
@@ -144,10 +146,14 @@ theorem critical_peak (hf : UnitDensity f f') (hc : 0 < c)
     show |s| = 1 by rw [← sqrt_sq_eq_abs,hs,sqrt_one],one_mul]
   change |(1-t)*(curve f n m - curve f n (k n))| ≤ _
   rw [abs_mul]
-  have u : |1-t| ≤ 2 := by rw [abs_le]; constructor <;> linarith [abs_le.mp ht]
+  have u : |1-t| ≤ 1+|1-t| := by linarith
   refine (mul_le_mul_of_nonneg_right u (abs_nonneg _)).trans ?_
   have w := (abs_sub_le (curve f n m) (floorValue (optimum f f') n) (curve f n (k n)))
   rw [abs_sub_comm (floorValue _ _)] at w
-  linarith [flat m hm,flat _ ref]
+  have b := w.trans (add_le_add (flat m hm) (flat _ ref))
+  refine (mul_le_mul_of_nonneg_left b (by positivity : 0 ≤ 1+|1-t|)).trans ?_
+  unfold d
+  field_simp
+  linarith
 
 end OracleCount.RegularSecond.AIC.LogScore

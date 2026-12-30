@@ -38,12 +38,12 @@ theorem band_menu (h : 0 < fisher f f') {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
       mul_le_mul_of_nonneg_right b.1 (show 0 ≤ log n by linarith [hf.1])]
   · nlinarith [mul_le_mul_of_nonneg_left v xp.le]
 
-theorem coupling_small (h : 0 < fisher f f') {ε : ℝ} (he : 0 < ε) :
-    ∀ᶠ n : ℕ in atTop, 62*(n:ℝ)^(-(7/8):ℝ) ≤ ε * gainScale (optimum f f') n := by
+theorem coupling_small (D : ℝ) (h : 0 < fisher f f') {ε : ℝ} (he : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop, D*(n:ℝ)^(-(7/8):ℝ) ≤ ε * gainScale (optimum f f') n := by
   set C := (fisher f f'/6)^(1/3:ℝ)
   have cp : 0 < C := by unfold C; positivity
   filter_upwards [(tendsto_natCast_rpow (show (0:ℝ)<1/24 by norm_num)).eventually_ge_atTop
-      (124/(ε*√C)), (tendsto_log_atTop.comp (optimum_top h)).eventually_ge_atTop 1,
+      ((2*D)/(ε*√C)), (tendsto_log_atTop.comp (optimum_top h)).eventually_ge_atTop 1,
       eventually_gt_atTop 0] with n u v hn
   have np : (0:ℝ) < n := by positivity
   have eq : optimum f f' n = C*(n:ℝ)^(1/3:ℝ) := by
@@ -60,7 +60,7 @@ theorem coupling_small (h : 0 < fisher f f') {ε : ℝ} (he : 0 < ε) :
   refine le_trans ?_ (mul_le_mul_of_nonneg_left l he.le)
   rw [div_le_iff₀ (by positivity)] at u
   calc
-    _ = 124 * (n:ℝ)^(1/8:ℝ) := by
+    _ = (2*D) * (n:ℝ)^(1/8:ℝ) := by
       rw [show (1/8:ℝ) = -(7/8)+1 by norm_num, rpow_add_one np.ne']
       ring
     _ ≤ ((n:ℝ)^(1/24:ℝ)*(ε*√C)) * (n:ℝ)^(1/8:ℝ) := by gcongr
@@ -106,12 +106,12 @@ theorem measurable_failure {Ω : Type} [MeasurableSpace Ω] {x : Ω → ℕ → 
       · simp [hi])
 
 theorem tracks_observed {X : Fin n → ℝ} {H : ℕ → ℝ} (u : tracks f M X H)
-    (hm : m ∈ menu n) (r : Option Bool) (ht : |t| ≤ 1) :
+    (hm : m ∈ menu n) (r : Option Bool) (t : ℝ) :
     |observed f r t m X - (bridgeScore f n M m H - t * bridgeLoss f n M m H)| ≤
-      31*(n:ℝ)^(-(7/8):ℝ) := by
+      (27 + 4*|t|)*(n:ℝ)^(-(7/8):ℝ) := by
   obtain ⟨a,b,d⟩ := u m hm
-  have v := mul_le_mul ht a (abs_nonneg _) zero_le_one
-  rw [← abs_mul,one_mul,mul_sub] at v
+  have v := mul_le_mul_of_nonneg_left a (abs_nonneg t)
+  rw [← abs_mul,mul_sub] at v
   unfold observed
   cases r with
   | none =>
@@ -125,7 +125,7 @@ theorem tracks_observed {X : Fin n → ℝ} {H : ℕ → ℝ} (u : tracks f M X 
 
 theorem sample_peak (hf : UnitH1 f f') (hc : 0 < c)
     (hb : ∀ x ∈ Set.Ioc (0:ℝ) 1, c ≤ f x) (r : Option Bool)
-    {p : ℝ} (hp : 0 < p) (hp1 : p < 1) (hs : s ^ 2 = 1) (ht : |t| ≤ 1)
+    {p : ℝ} (hp : 0 < p) (hp1 : p < 1) (hs : s ^ 2 = 1) (t : ℝ)
     {k : ℕ → ℕ} (hk : ∀ᶠ n in atTop, k n ∈ band (optimum f f') p n)
     {ε : ℝ} (he : 0 < ε) :
     Tendsto (fun n => sampleLaw f n
@@ -143,7 +143,7 @@ theorem sample_peak (hf : UnitH1 f f') (hc : 0 < c)
   obtain ⟨A,hA,tr⟩ := transfer hf hc hb
   refine ennreal_add_zero (C := A) (w := fun n =>
     normalLaw (Fin n.factorial) (gcum f n n.factorial ⁻¹' S n)) ?_ ?_ lim
-  · filter_upwards [tr,menu_facts,hk,band_menu h hp hp1,coupling_small h (half_pos he),
+  · filter_upwards [tr,menu_facts,hk,band_menu h hp hp1,coupling_small (2*(27+4*|t|)) h (half_pos he),
       eventually_ge_atTop 1] with n trn facts hkn sub err hn
     have hd (m) (hm : m ∈ menu n) : m ∣ n.factorial :=
       Nat.dvd_factorial (facts.2 m hm).1 (facts.2 m hm).2
@@ -167,8 +167,8 @@ theorem sample_peak (hf : UnitH1 f f') (hc : 0 < c)
         ε/2 * gainScale a n + ε/2 * gainScale a n by unfold a; ring]
       apply good.move
       intro m hm
-      have v := tracks_observed u (sub m hm) r ht
-      have w := tracks_observed u (sub _ hkn) r ht
+      have v := tracks_observed u (sub m hm) r t
+      have w := tracks_observed u (sub _ hkn) r t
       rw [← mul_sub,abs_mul,show |s| = 1 by rw [← sqrt_sq_eq_abs,hs,sqrt_one],one_mul]
       unfold tiltedGap
       refine le_trans ?_ err
