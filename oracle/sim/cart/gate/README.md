@@ -43,10 +43,10 @@ CASES
 
 The last four arguments are knots per unit, spatial steps per unit, search
 sites per unit and draws. The output gives the nine inputs, seed, the two
-endpoint charges, target after multiplying by $L/l$, absolute optimum and
+endpoint charges, targets (8) and (14) after multiplying by $L/l$, absolute optimum and
 standard error, and the eight-step signed score and its standard error.
 Both use the old forced stop at 0.67. The signed score is the first
-column of the three-wall comparison before dropping any child. The target
+column of the three-wall comparison before dropping any child. The charge calculation
 samples the secant infimum at 513 evenly spaced points including the
 limiting tangent. The two incoming domains must end on knots.
 
@@ -57,6 +57,45 @@ These are selected inputs, mostly near the weaker prices. Within a
 length the same seed is reused. This leaves the polygon, mesh, quadrature,
 cutoff and sampling errors as well as interpolation over the other states
 uncontrolled. The old 32 to 96 examples below use different walls.
+
+### More distant cuts
+
+**Simulation.** Two optional final arguments give the length of the arm created by the older cut and its chord shift $u'$. They are also printed just before the seed. These are separate inputs to the [test using the parent pin](../../../notes/cart-gate.md#using-the-parent-pin-in-the-terminal-test). This probes the enlarged family in the test. It does not establish reachability on an actual tree.
+
+~~~sh
+while read -r l e j
+do
+    for old in '0 0 .25' '4 6 -1.5' '-4 -6 2' '0 8 -.7' '-8 8 3.5'
+    do
+        set -- $old
+        /tmp/cart-pilot --gate48 "$l" "$e" "$j" "$1" "$2" 4 12 512 1536 160 "$3"
+    done
+done <<'CASES'
+18 6 -8
+20 4 -8
+24 0 1
+28 0 1
+30 1 -1
+32 1 -1
+34 0 1
+36 1 0
+40 1 0
+46 1 0
+CASES
+/tmp/cart-pilot --gate48 28 0 1 4 6 8 24 2048 8192 160 -1.5
+/tmp/cart-pilot --gate48 28 0 1 0 0 8 24 2048 8192 160 .25
+/tmp/cart-pilot --gate48 32 1 -1 0 0 8 24 2048 8192 160 .25
+~~~
+
+The smallest signed margin over (8) in these fifty cases was 0.07477, at $(28,0,1,4,6)$ with older shift $-1.5$. The three finer runs give these normalized quantities.
+
+| Length | Older shift | Target (14) | Signed mean | Standard error | Optimum mean |
+|---:|---:|---:|---:|---:|---:|
+| 28 | −1.5 | 2.93040 | 3.07744 | .00689 | 3.08247 |
+| 28 | .25 | 2.93040 | 3.07509 | .00683 | 3.07850 |
+| 32 | .25 | 2.92998 | 3.10390 | .00645 | 3.10819 |
+
+With (14) the lowest signed margin at the coarser resolution was 0.10317 among the twenty consecutive cases and 0.10672 among the fifty with the longer arm. Both were at length 24 with zero displacement at the most recent cut. All cases with the same length share a seed. The shift between resolutions includes both sampling noise and discretization. These numbers cannot be used as a uniform price.
 
 ## Recorded results
 

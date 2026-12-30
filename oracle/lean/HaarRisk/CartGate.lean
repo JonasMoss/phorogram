@@ -355,4 +355,37 @@ theorem steep_target {l D cost P Q : ℝ} (hl : l ≤ 48) (hd : 34.54 ≤ D)
     0.826*l + 0.48*(P+Q) < cost := by
   linarith
 
+/-- In the two-tip case the displacements at the two ends of the
+same cut have opposite signs. X is the surplus over the cap. -/
+theorem parent_pair {a X d : ℝ} :
+    let g := 1.992 - 136/(3*a) + X
+    1.087*((g/(2*1.087)+d/40)+(g/(2*1.087)-d/40)) =
+      provision a + (0.996-34/a) + X := by
+  dsimp [provision]
+  rw [show 136/(3*a) = (136/3)*(1/a) by ring,
+      show 34/(3*a) = (34/3)*(1/a) by ring, show 34/a = 34*(1/a) by ring]
+  ring
+
+theorem parent_single {a y X : ℝ} :
+    1.087*((0.996-136/(3*a)+34/(3*y)+X)/1.087) + provision y =
+      provision a + (0.996-34/a) + X := by
+  unfold provision
+  rw [show 136/(3*a) = (136/3)*(1/a) by ring,
+      show 34/(3*a) = (34/3)*(1/a) by ring, show 34/a = 34*(1/a) by ring]
+  ring
+
+/-- Endpoint pressure is paid only at inherited ends. P is the sum
+of the terminal charges each multiplied by its own coefficient. -/
+theorem parent_gate {R L F P Z B X K e u v w J : ℝ}
+    (hr : 0 < R) (hl : L ≤ 3.635) (hp : 0 < L)
+    (hF : 1.087*F ≤ B + X + 0.996 + e)
+    (hZ : B + X ≤ 1.087*Z + 1.087*P + u)
+    (hK : 3.001*R/L - F + P ≤ K + v)
+    (hJ : 1 + Z + K ≤ J + w)
+    (he : e+u+1.087*(v+w) ≤ 1.087*0.0091*R/48) :
+    3.0003*R < L*J := by
+  have ht : 3.001*R/L < J + 0.0091*R/48 := by linarith
+  rw [div_lt_iff₀ hp] at ht
+  nlinarith [mul_le_mul_of_nonneg_right hl hr.le]
+
 end OracleCount.Cart.Gate

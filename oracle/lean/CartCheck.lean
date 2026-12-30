@@ -158,6 +158,9 @@ open OracleCount.Cart
 #print axioms Gate.steep_crossing
 #print axioms Gate.steep_release
 #print axioms Gate.steep_target
+#print axioms Gate.parent_pair
+#print axioms Gate.parent_single
+#print axioms Gate.parent_gate
 #print axioms Gate.contact_change
 #print axioms Gate.last_pair
 #print axioms Gate.last_single

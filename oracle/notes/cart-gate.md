@@ -141,7 +141,7 @@ The factor 2800 only multiplies disagreement. Discarded modified intervals are c
 $$
                        LC(R)>3.0003\quad(R\ge48).                 \tag{6}
 $$
-The inequality (8) below remains open. The proof of the reduction has not had independent AI review. No human has read this.
+Both (8) and [the alternative (14)](#using-the-parent-pin-in-the-terminal-test) remain open. The proof of the reduction has not had independent AI review. No human has read this.
 
 ### The terminal test
 
@@ -300,6 +300,55 @@ $$
 For $d=3.8$ we may take $n=4$, and $B(d,l)>34.54$. If neither derivative is below $-4.5$, both charges are at most 5.2. Even omitting $f(l)$, (12) clears $.826 l+.48(5.2+5.2)$ throughout $16\le l\le48$. Since $.826>3.001/L$, this proves the stated part of (8).
 
 **Lean, conditional.** [CartGate.lean](../lean/HaarRisk/CartGate.lean) checks summation by parts, the energy comparison given the pairing, the crossing and release inequalities and the final target in `Gate.steep_knots`, `Gate.steep_energy`, `Gate.steep_crossing`, `Gate.steep_release` and `Gate.steep_target`. The wall calculus, partition argument, tree conditioning and numerical inputs are outside Lean. See [the rational checks](../sim/cart/gate/test_cut_pressure.py) for the constants.
+
+### Using the parent pin in the terminal test
+
+**Computer-assisted, conditional.** Here is a second sufficient test for (6). It removes the entire charge at the newest endpoint, shares the parent's payment between siblings, and rules out large winning noises. The new inequality remains open. The calculation has not had independent AI review. No human has read this.
+
+Use the same states as (8). With $a,e,M$ at the newest end let $y=a-l$ be the sibling length. Write
+$$
+ z=\frac{a^{3/2}}4(M-h(0)),\quad X=(z^2-10.24)_+,\quad
+ G=1.992-\frac{136}{3a}+X.
+$$
+The two inward tangent slopes at this cut on its immediate children, after subtracting their chords, are $e/2+z/(\sqrt a\,h(0))$ and $-e/2+z/(\sqrt a\,h(0))$ by (7). Define the following **raw** allowance and charge.
+$$
+ F=\begin{cases}
+   G/(2\cdot1.087)+e/40 &y<48,\\
+   (G-D(y))/1.087 &y\ge48,
+ \end{cases}
+ \qquad
+ Q=\begin{cases}
+   0 &\text{no older wall},\\
+   9.2 P_{\rm old}/a &\text{consecutive cuts},\\
+   23 P_{\rm old}/a &\text{otherwise}.
+ \end{cases}                                                       \tag{13}
+$$
+Here $D(y)=.996-34/(3y)$ and the old charge uses its whole creating arm as in (7). It suffices to prove
+$$
+                  E K \ge 3.001 l/L - F + Q .                        \tag{14}
+$$
+The length-only test (8) and this test are separate sufficient conditions. Some short leaves have less allowance under (13), others have more.
+
+**Proof.** Use the same two-curve comparison, internal windows and transfer of squared chord changes. In (9) add the expected sum of the $X$'s on the left, since the window estimate was for the winning noise square **truncated** at 10.24. The larger truncation for the true payment has already been included in the errors.
+
+An endpoint of a terminal can be charged in the transfer from an internal node only if the endpoint was present **before** that internal split. Thus its newest end contributes nothing. The chain for its older end starts at length $a$. For consecutive cuts that is the only member. Otherwise the sum of $10/b$ along it is at most $25/a$ subject to the very same exceptional displacement charge as above. Since $1.087\cdot9.2>10$ and $1.087\cdot23>25$, use $1.087 E\sum_I Q$ in place of $(25/48)P_*$ in (9).
+
+At a regular split with at least one terminal child, the assigned values now add to exactly $D(a)+W(a)+X$. Indeed in the two-terminal case their displacements sum to zero. In the other case reserve $D(y)$ for the internal child. These assignments are nonnegative. For two terminal children the allowance is above .28 since $a\ge48$ and $|e|\le8$. For one, $a\ge80$ because $y-l\le16$, and again $F>.28$. At an irregular parent assign zero to any terminal. An internal child alone costs at most its parent's $D$, so this causes no new loss. At an exceptional terminal still charge at most 53 for the missing lower bound. The assigned $Q$ can use the same capped charge even at exceptional states. This proves (6) with the same error budget.
+
+**Smaller domain.** The [steep wall proof](#steep-incoming-walls-already-pass) applies unchanged, since it needed only nonnegative allowance and charges bounded by $.48(P_{\rm left}+P_{\rm right})$. On the remaining states $P_{\rm old}\le4.5$. The unrestricted price $.57l-1$ alone establishes (14) in each of the following cases.
+
+| Sibling and ancestry | Sufficient $\lvert z\rvert$ |
+|---|---:|
+| Terminal sibling, any ancestry | $\ge6.6$ |
+| Terminal sibling, consecutive or no older wall | $\ge6.4$ |
+| Internal sibling | $\ge5.1$ |
+
+Indeed $F$ must cover at most $1+.256\cdot48+4.5c$ where $c=23/48,9.2/48,23/80$ respectively. Use (13) with $a\ge48$ or $a\ge80$ as above. More generally, one can charge the right sides of (14) **jointly at siblings** whenever both children are good terminals. The sum of their conditional expectations is evaluated at the same pin. Any loss relative to individual prices has to be covered there, before integrating over the pin.
+
+**Lean, conditional.** [CartGate.lean](../lean/HaarRisk/CartGate.lean) checks the two allocations and aggregate implication in `Gate.parent_pair`, `Gate.parent_single` and `Gate.parent_gate`. The assignment of histories and the stochastic bounds remain outside Lean. The [rational checks](../sim/cart/gate/test_cut_pressure.py) include the three noise cutoffs.
+
+
+**Simulation.** [Seventy selected states](../sim/cart/gate/README.md#more-distant-cuts) cleared their individual targets on a mesh with the eight-step signed score. The smallest margin was near length 24. There is no bound here on the bias of this calculation, the cutoff or the states between the probes.
 
 ## Checks and scope
 

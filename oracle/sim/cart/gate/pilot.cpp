@@ -554,7 +554,7 @@ void controls() {
             throw std::logic_error("midpoint moment");
     }
 }
-// Two consecutive creating cuts, cart-gate §5. Inward displacement d
+// Two creating cuts, cart-gate §5. Inward displacement d
 // means the current length is a/2-d. j is a times the relative excess
 // of the signed maximum above the midpoint signal.
 Wall contact48(double l, double d, double j, double shift) {
@@ -575,8 +575,21 @@ double debit48(const Wall& u) {
     return std::clamp(-0.3-r,0.,13.);
 }
 
+// Give each leaf an allowance at its own parent. A pressure
+// charge is needed only on the inherited side.
+double reducedTarget(const State& st, double older, bool consecutive) {
+    const double a=st.left.length, y=a-st.s;
+    const double z=st.left.z;
+    const double extra=std::max(0., z*z-10.24);
+    const double pool=1.992-136/(3*a)+extra;
+    const double share=y<48 ? pool/(2*1.087)+st.left.d/40 :
+        (pool-.996+34/(3*y))/1.087;
+    const double rate=(consecutive ? 9.2 : 23.)/a;
+    return 3.001+L/st.s*(older*rate-share);
+}
+
 int gate48(int argc, char** argv) {
-    if (argc!=11) return 1;
+    if (argc!=11 && argc!=13) return 1;
     const int s=std::stoi(argv[2]), rate=std::stoi(argv[7]), space=std::stoi(argv[8]);
     const int mesh=std::stoi(argv[9]), reps=std::stoi(argv[10]);
     const double d=std::stod(argv[3]), j=std::stod(argv[4]);
@@ -584,7 +597,14 @@ int gate48(int argc, char** argv) {
     if (s<16 || s>=48 || s+d<24 || rate<1 || rate>32 || space<4 || space>128 ||
         mesh<16 || mesh>8192 || mesh%rate || reps<2) return 1;
     for (double x : {d,j,e,k}) if (!(std::abs(x)<=8)) return 1;
-    const auto left=contact48(s,d,j,0), right=contact48(left.length,e,k,left.beta);
+    const auto left=contact48(s,d,j,0);
+    auto right=contact48(left.length,e,k,left.beta);
+    if (argc==13) {
+        const double arm=std::stod(argv[11]), offset=std::stod(argv[12]);
+        if (!(arm>left.length && arm<=1.e6 && std::abs(offset)<=4)) return 1;
+        right=contact48(arm,e,k,0);
+        right.beta=offset;
+    }
     for (auto u : {left,right}) {
         const double end=(u.length/4-u.d)*rate;
         if (std::round(end)!=end || std::abs(u.beta)>4 || u.value(s)<=0) return 1;
@@ -596,8 +616,10 @@ int gate48(int argc, char** argv) {
     const auto a=debit48(left), b=debit48(right);
     const double target=3.001+L/s*(.48*(a+b)-std::max(0.,1.68-.05*s));
     std::cout<<s<<','<<d<<','<<j<<','<<e<<','<<k<<','<<rate<<','<<space<<','<<mesh
-             <<','<<reps<<','<<seed<<std::fixed<<std::setprecision(7)
-             <<','<<a<<','<<b<<','<<target;
+             <<','<<reps;
+    if (argc==13) std::cout<<','<<argv[11]<<','<<argv[12];
+    std::cout<<','<<seed<<std::fixed<<std::setprecision(7)
+             <<','<<a<<','<<b<<','<<target<<','<<reducedTarget(state,b,argc==11);
     paired_trial<2>(state,bridge,path,mesh,reps,[&] {
         const double score=Tree{mesh,path}.visit(0,s*mesh,bias(s),0).optimum;
         const double signedScore=Memory{mesh,path}.visit(0,s*mesh,8,

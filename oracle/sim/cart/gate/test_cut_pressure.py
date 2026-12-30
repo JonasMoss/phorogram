@@ -136,6 +136,23 @@ class CutPressure(unittest.TestCase):
         self.assertLess(total,9100)
         self.assertLess(9100*F(3635,1000)/48,700)
 
+    def test_parent_gate(self):
+        """Bounds on the parent-dependent target (14) of cart-gate."""
+        c=F(1087,1000)
+        self.assertGreater(23*c,25)
+        self.assertGreater(F(92,10)*c,10)
+        self.assertLess(F(23,48),F(48,100))
+        # Minimum allowance with both children terminal, then with one.
+        pair=(F(1992,1000)-F(136,3*48))/(2*c)-F(8,40)
+        single=(F(996,1000)-F(136,3*80))/c
+        self.assertGreater(pair,F(28,100))
+        self.assertGreater(single,F(28,100))
+        for z,rate,share,base in ((F(66,10),F(23,48),2,pair),
+                                  (F(64,10),F(92,480),2,pair),
+                                  (F(51,10),F(23,80),1,single)):
+            reserve=(z*z-F(1024,100))/(share*c)
+            self.assertGreater(reserve+base,1+F(256,1000)*48+rate*F(45,10))
+
     def test_steep_contact(self):
         """Obstacle bound at a single endpoint in cart-gate §5."""
         small,large=F(866,1000),F(942,1000)
