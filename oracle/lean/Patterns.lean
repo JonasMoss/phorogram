@@ -21,6 +21,11 @@ public import Patterns.WindowStage
 public import Patterns.WindowEnvelope
 public import Patterns.WindowBridge
 public import Patterns.WindowPatch
+public import Patterns.WindowCheap
+public import Patterns.WindowPlace
+public import Patterns.WindowDebit
+public import Patterns.WindowCharge
+public import Patterns.WindowStrict
 
 /-! # The recursive oracle that cuts into several pieces
 
@@ -35,8 +40,9 @@ pattern of the menu. It knows the density and the sample.
   of the free oracle.
 * `pattern_gap`: every finite menu loses to the free oracle by a fixed margin.
 * `half_third_sixth`: an example with one constant.
-* `Window.common_profile`: nested finite nonempty menus have a common Brownian profile
-  if every enlarged tree is visible from the old menu.
+* `Window.dichotomy` proves that for nested finite menus, visibility decides between equal Brownian
+  profiles and a uniform strict gain. `Window.third_gain` applies the strict case to halving
+  with an additional cut at one third.
 
 The files are:
 
@@ -51,10 +57,13 @@ The files are:
 * `WindowMean`: visibility transfers the mean profile under simultaneous block bounds.
 * `WindowScale`, `WindowLaplace`, `WindowTail`: the split recursion amplifies fixed-interval lower bounds.
 * `WindowClock`, `WindowMove`, `WindowGrid`, `WindowUniform`: one unit-interval lower bound controls all roots.
-* `WindowStage`: a uniform probability of saving on one graft implies a gap at every phase.
-* `WindowEnvelope`: a linear bound around any Brownian time has uniformly positive probability.
-* `WindowBridge`: resampling a bridge preserves the law and gives a finite union bound.
-* `WindowPatch`: pathwise gains on a tent neighborhood imply a uniform trial probability.
+* `WindowStage` shows that a uniform probability of saving on one graft implies a gap at every phase.
+* `WindowEnvelope` proves that a linear bound around any Brownian time has uniformly positive probability.
+* `WindowBridge` proves that resampling a bridge preserves the law.
+* `WindowPatch` shows that pathwise gains on a tent neighborhood imply a uniform trial probability.
+* `WindowCheap` and `WindowPlace` control replacement costs and find a node for the target.
+* `WindowDebit` and `WindowCharge` charge the gap to every old competitor, at most one per leaf.
+* `WindowStrict` proves that an invisible tree forces a uniform saving at every phase.
 * `Group`, `GroupRisk`: adding a missing split can have vanishing mean advantage.
 * `GroupWindow`: the missing midpoint split is visible in a double-length interval.
 * `Prune`, `Value`: short nodes can be pruned, wide bins can be cut, and few trees remain.

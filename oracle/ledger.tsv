@@ -508,6 +508,11 @@ split-trees	proof	oracle/lean/Patterns/WindowStage.lean	2041	0
 split-trees	proof	oracle/lean/Patterns/WindowEnvelope.lean	1503	0
 split-trees	proof	oracle/lean/Patterns/WindowBridge.lean	1366	0
 split-trees	proof	oracle/lean/Patterns/WindowPatch.lean	1131	0
+split-trees	proof	oracle/lean/Patterns/WindowCheap.lean	1136	0
+split-trees	proof	oracle/lean/Patterns/WindowPlace.lean	1162	0
+split-trees	proof	oracle/lean/Patterns/WindowDebit.lean	1120	0
+split-trees	proof	oracle/lean/Patterns/WindowCharge.lean	1853	0
+split-trees	proof	oracle/lean/Patterns/WindowStrict.lean	684	0
 taut-string	base	oracle/notes/taut-string.md	1290	0
 taut-string	proof	oracle/notes/string-pilot-k.md	1401	0
 taut-string	proof	oracle/notes/string-pilot-samples.md	2189	0

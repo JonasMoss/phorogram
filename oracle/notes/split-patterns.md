@@ -43,7 +43,7 @@ So the oscillation is not always small. For halving it is $\pm0.28$ percent of $
 
 So adding $(\frac12,\frac14,\frac14)$ to halving changes nothing, and adding $(\frac14,\frac12,\frac14)$ helps. In a [simulation](../sim/splitconst/add_pattern.txt) the cost falls from about $0.72$ to $0.61$. The two patterns have the same profile when each is used alone (Proposition 8).
 
-For several old patterns, [one missing partition can be harmless](#6-a-missing-partition-with-no-limiting-gain). [Theorem 10](#7-which-additions-lower-the-profile) gives the general criterion (**Paper**). The [equality direction for finite menus](#71-equality) is **Lean**.
+For several old patterns, [one missing partition can be harmless](#6-a-missing-partition-with-no-limiting-gain). [Theorem 10](#7-which-additions-lower-the-profile) gives the general criterion (**Paper**). Both directions for finite menus are **Lean** ([WindowStrict](../lean/Patterns/WindowStrict.lean), `Window.dichotomy`).
 
 ## 2. The profile
 
@@ -277,13 +277,9 @@ arguments. No human has read this section.
 
 ## 7. Which additions lower the profile?
 
-**Paper.** The test is local. Look at the knots that can occur in a
-window of a larger old tree. A difference at the root can disappear
-in the limit, as in section 6. A partition that cannot even be
-approximated inside a window gives a uniform gain. Two AI agents
-[independently reviewed both directions](../reviews/split-patterns-referee.md#independent-reviews-of-theorem-10)
-and found no substantive gap. For the formal proof of the finite-menu
-equality direction, see [section 7.1](#71-equality). No human has read this section.
+The test is local. Look at the knots that can occur in a window of a
+larger old tree. A difference at the root can disappear in the limit,
+as in [section 6](#6-a-missing-partition-with-no-limiting-gain).
 
 Write $S\subseteq T$ for nonempty menus satisfying (0) with a common
 $\eta$. Include both endpoints in the knot set of a partition. Call a
@@ -301,6 +297,17 @@ on any other window is by affine rescaling.
 then $P_T=P_S$. Otherwise some $\kappa>0$ satisfies
 $P_T(x)\le P_S(x)-\kappa$ for every $x$.
 
+**Lean.** For finite nonempty menus, [WindowStrict](../lean/Patterns/WindowStrict.lean),
+`Window.dichotomy`, proves both directions for the Brownian profiles
+of section 2. The only assumption beyond finiteness and nonemptiness
+is menu inclusion. See [equality](#71-equality) and the
+[proof of strict gain](#finite-menus-in-lean). No human has read
+the formal proof.
+
+**Paper.** For general menus satisfying (0), two AI agents
+[independently reviewed both directions](../reviews/split-patterns-referee.md#independent-reviews-of-theorem-10)
+and found no substantive gap. No human has read this section.
+
 **Why test whole trees?** Let $S$ allow only halving and let $T$ also
 allow a cut at one third. That cut alone is visible. Halve $[-1/3,1]$
 and clip to $[0,1]$. Now make four quarters of $[0,1]$ and split the
@@ -308,7 +315,11 @@ second at one third. Two interior cells have lengths $1/12$ and $1/4$.
 Their ratio $1/3$ cannot be a limit of integer powers of two. This
 rules out visibility by the interior cell argument in section 7.1.
 
-**Reduction.** We use the Brownian profiles of section 2.
+**Lean.** The same example gives a strict improvement at every phase
+([WindowStrict](../lean/Patterns/WindowStrict.lean), `Window.third_gain`).
+Lean checks failure of visibility via the delay group, as explained below.
+
+**Paper. Reduction for general menus.** We use the Brownian profiles of section 2.
 It suffices to consider countable menus. In each arity take countable
 dense subsets, keep the inclusion and one fixed old pattern, and retain
 the finitely many patterns of a witness to failure if there is one. The
@@ -785,7 +796,9 @@ Proposition 6 along any common period gives the claim with
 $\kappa=4dq/(6D)$.
 $\square$
 
-**Lean, conditional.** [WindowStage](../lean/Patterns/WindowStage.lean)
+### Finite menus in Lean
+
+**Lean.** [WindowStage](../lean/Patterns/WindowStage.lean)
 reduces the finite-menu strict gain to one uniform probability bound.
 Take nonempty finite $S\subseteq T$ and fix one $T$-tree $u$. Use
 total costs on $[0,L]$. At stage $n$ optimize over $S$-trees, allowing
@@ -795,7 +808,7 @@ is the old optimum, and every stage costs at least the unrestricted
 new optimum (`Window.unrestricted_le`). The infima are measurable
 and integrable.
 
-The remaining hypothesis `Window.Trials` asks for $g,q>0$ such that
+The intermediate bound `Window.Trials` asks for $g,q>0$ such that
 whenever $12(n+1)\le L$, going from $n$ to $n+1$ saves at least $g$
 with probability at least $q$ under Wiener measure.
 `Window.telescope_gain` sums expectations without independence.
@@ -849,19 +862,67 @@ the original probability of a saving, so $q=pr/N$ works. This is
 `Window.resample`. The choice of window need not be measurable.
 No human has read these proofs.
 
+**Lean. The pathwise comparison.** Here is how
+[WindowStrict](../lean/Patterns/WindowStrict.lean), `Window.forces`,
+proves the premise of the probability argument for each invisible
+target $u$. Fix an old piece floor $\eta>0$. Let $E_n(w)$ be the
+stage value on a base path $w$. Write $v$ for any allowed path
+replacement and $C_u(v,J)$ for the target cost on the chosen window.
+
+1. **Make the base cost small.** For any $k>0$ take the envelope
+   tolerance small enough that on every interval of length $b\ge\eta$
+   meeting $[c-1,c+1]$ the base cost is at most $kb^3$
+   ([WindowCheap](../lean/Patterns/WindowCheap.lean), `Window.cheap`).
+   Divide lengths by $b$ and centered path heights by $b^2$. This
+   divides both terms of the cost by $b^3$. The normalized path is
+   bounded by $\varepsilon(b+2)/b^2$, uniformly small. One fixed
+   fine tree has small bias, and its shortest cell has positive width,
+   so its noise is small too.
+2. **Place the target.** Take $k\le1/24$. A leaf longer than one
+   containing $c$ costs at least $b^3/12$ and can be replaced at a
+   saving above $1/24$. On a stage-$n$ tree within $\min(1/24,h/4)$ of
+   $E_n(w)$, descend along the branch through $c$ to the first node
+   $J$ of length at most one. Its length is at least $\eta$.
+   Siblings see unchanged increments. Grafting $u$ on $J$ gives
+   $E_{n+1}(v)\le E_n(w)+C_u(v,J)+h/4$
+   ([WindowPlace](../lean/Patterns/WindowPlace.lean), `Window.place`).
+3. **Charge the old competitor.** Charge each leaf meeting the
+   interior of $J$ the smaller of one and its cost on $v$. Let $D$
+   be the sum. The stage-$n$ cost of this competitor on $v$ is at
+   least $E_n(w)+D-160k$
+   ([WindowDebit](../lean/Patterns/WindowDebit.lean), `Window.recover`).
+   Indeed, stop on first reaching width at most four. A longer terminal
+   leaf pays the full unit from the bias saved on replacement. Each
+   stopped subtree meeting the interior has width $b\ge\eta$ and
+   costs at most $kb^3\le16kb$ to replace on $w$. Those subtrees
+   lie in $[c-5,c+5]$, giving total expense at most $160k$. Earlier
+   offers are disjoint from $J$.
+4. **Bound the charge.** [WindowCharge](../lean/Patterns/WindowCharge.lean),
+   `Window.capped_gap`, gives a tent of height 12, a tolerance and
+   $h>0$ such that $D\ge C_u(v,J)+h$ for all competitors. The capped
+   charge covers the bias of each clipped leaf. If there is a distant
+   mark instead, use the noise inequality from `Window.separate`.
+   In physical coordinates, for $J=[a,a+s]$ and distant mark $z$,
+   take a function equal to zero up to $a$, one from $z$ onwards
+   and otherwise equal to
+   $2(v(x)-w(c)-1)-(x-a+4)$ clipped to $[0,1]$.
+   Its increase on each leaf is at most the charge. For width above
+   four the bias suffices. For shorter leaves ending at or before $z$,
+   use $2\Delta v-b\le(\Delta v)^2/b$ and the small exterior values
+   just left of $a$. At $z$ the unclipped expression exceeds one.
+   Summing gives $D\ge1$, enough to pay the target and its margin.
+
+Choose $h$ from step 4 first and $k\le\min(1/24,h/640)$. After the
+two errors, the saving is at least $h/2$. Thus `Window.invisible_trials`
+supplies the uniform probability bound and `Window.strict_gain` proves
+the strict direction of Theorem 10. No human has read these proofs.
+
 ### Lean work remaining
 
-[Section 7.1](#71-equality) settles equality for finite menus in Lean.
-Two parts of Theorem 10 still rely on the paper proof reviewed by
-two AI agents. No human has read it.
-
-* **Strict gain.** Prove the pathwise statement `Window.Forces`.
-  Use the envelope to bound the replacement cost at nodes meeting
-  the target, choose the first node of length at most one on a
-  branch through the center, and charge the excess shifted cost.
-* **General menus.** The countable reduction at the start of section 7
-  and the extension of the Brownian profile argument beyond finite
-  menus are still on paper.
+**Paper.** The extension of Theorem 10 to infinite menus satisfying
+(0) still needs the countable reduction and the Brownian profile and
+interval bounds beyond finite menus. Two AI agents reviewed the paper
+argument. No human has read it.
 
 ## 8. A finite test for templates of one pattern
 
@@ -966,4 +1027,4 @@ for $z>1/4$. Some tree is therefore missing, and Proposition 11 applies.
 * **Is the profile nonconstant for every discrete group?** Proved for $k$ equal pieces, for every $k\ge2$.
 * **Menus without (0).** For each finite submenu $\mathcal S'$ the risk is asymptotically at most the integral in (1) with $P_{\mathcal S'}$. With arbitrarily small pieces the lower bound needs a new way to handle very thin cells, and that a profile exists is itself open.
 * **Is halving the best single pattern?**
-* **Lean.** Formalization remains open for almost sure convergence, infinite menus with (0), Theorems 5 and 9, [parts of Theorem 10](#lean-work-remaining), and Proposition 11.
+* **Lean.** Formalization remains open for almost sure convergence, infinite menus with (0), Theorems 5 and 9, [Theorem 10 for infinite menus](#lean-work-remaining), and Proposition 11.
