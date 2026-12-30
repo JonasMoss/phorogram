@@ -9,6 +9,33 @@ import unittest
 
 
 class CutPressure(unittest.TestCase):
+    def test_window_average(self):
+        """Central Gaussian and weighted exceptions, cart-propagation §8."""
+        def decay(x):
+            return 1/sum(x**k/math.factorial(k) for k in range(51))
+
+        b, slope, cut = F(19,2), F(35,100), F(83,100)
+        self.assertLess(F(19,360),F(53,1000))
+        self.assertGreater(F(23,100)*28-F(46,100)*b-F(2,100)*b*b/28
+                           -F(10,3)*slope,cut)
+        self.assertLess(2*F(2,5)*(4+F(1,4))*decay(F(8)),F(12,10000))
+        self.assertLess(F(529,100)**2,28)
+        self.assertLess(16*4*F(2,5)*decay(cut**2*14)/(cut*F(529,100)),F(4,10000))
+
+        def weights(t):
+            self.assertTrue(0 < t < 1)
+            return 21/(1-t)+2*t/(1-t)**2
+
+        x = slope*slope*360/F(5,2)
+        self.assertLess(36*decay(x)*weights(F(8,9)*decay(x/8)), F(19,10**6))
+        c = F(1675,1000)
+        self.assertLess(F(308,100)**2,b)
+        self.assertLess(4*F(2,5)*decay(c*c*b/2)*weights(F(3,4))/(c*F(308,100)),
+                        F(55,10**6))
+        self.assertLess(16*3*750*4*2*decay(F(27,100000)*90**3), F(1,10**8))
+        self.assertGreater(F(2077220,10**6)-F(3634242,10**6)/360/10000,
+                           F(2077218,10**6))
+
     def test_pin_images(self):
         """Common envelope and two arm integrals, cart-signed §8."""
         def root(x, upper=False):

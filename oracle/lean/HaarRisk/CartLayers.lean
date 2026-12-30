@@ -570,4 +570,41 @@ theorem signed_cutoff_cap {g w n R score L m D Ω : ℝ}
   have h := mul_le_mul_of_nonneg_left hb hp
   linarith [mul_le_mul_of_nonneg_right hl hr.le]
 
+/-- Energy of the two linear ramps plus an upper bound for the central
+arc. The reciprocal of this energy is the shared variance. -/
+theorem window_energy {δ η : ℝ} (hd : 0 ≤ δ) (hu : δ ≤ 0.053)
+    (he : 0 ≤ η) (hf : η < 1) :
+    (1-δ^2)/(1-η) + δ^3/(1-δ^2) ≤ 1/(1-η) := by
+  have h : 0 < 1-δ^2 := by nlinarith
+  have a : δ^3/(1-δ^2) ≤ δ^2 := by
+    rw [div_le_iff₀ h]
+    nlinarith [mul_le_mul_of_nonneg_right (show δ ≤ 1-δ^2 by nlinarith) (sq_nonneg δ)]
+  refine le_trans (add_le_add le_rfl a) ?_
+  rw [← le_sub_iff_add_le, div_sub' (by linarith : 1-η ≠ 0),
+    div_le_div_iff_of_pos_right (by linarith)]
+  nlinarith [mul_nonneg (sq_nonneg δ) he]
+
+/-- A displacement beyond the central window forces a crossing on one
+half bridge if the midpoint slope is bounded below. -/
+theorem window_crossing {y d : ℝ} (hy : 0 ≤ y) (hu : y ≤ 0.27)
+    (hd : 9.5 ≤ d) : 1.675 ≤ (1-y^2)*d/4 - (1-y)*0.7 := by
+  nlinarith [mul_le_mul_of_nonneg_right hd (show 0 ≤ 1-y^2 by nlinarith)]
+
+/-- Amortize the variance lost on the ramps down to the frontier. -/
+theorem window_reciprocals {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    75/(x+y) ≤ 25/x + 25/y - 25/(x+y) := by
+  field_simp
+  nlinarith [sq_nonneg (x-y)]
+
+/-- Sum of prices plus the common unit, after charging exceptions.
+The count and reciprocal sums can be expectations. -/
+theorem window_lower {d n i j R score L : ℝ}
+    (hr : 0 < R) (hl : L ≤ 3.634242) (hp : 0 ≤ L)
+    (ha : 75*i ≤ 25*j)
+    (hb : 2.077220*R ≤ L*(d + 0.998*n - 25*j))
+    (hs : d + 0.998*(n-1) - 75*i - 0.0001*R/360 + 1 ≤ score) :
+    2.077218*R < L*score := by
+  have hx : d+0.998*n-25*j-0.0001*R/360 ≤ score := by linarith
+  linarith [mul_le_mul_of_nonneg_left hx hp, mul_le_mul_of_nonneg_right hl hr.le]
+
 end OracleCount.Cart.Layers

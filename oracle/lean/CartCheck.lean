@@ -222,6 +222,10 @@ open OracleCount.Cart
 #print axioms Layers.displacement_children
 #print axioms Layers.extra_leaves
 #print axioms Layers.signed_cutoff_cap
+#print axioms Layers.window_energy
+#print axioms Layers.window_crossing
+#print axioms Layers.window_reciprocals
+#print axioms Layers.window_lower
 #print axioms Layers.past_knots
 #print axioms Layers.knot_cell
 #print axioms Layers.line_reserve

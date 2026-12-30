@@ -126,10 +126,10 @@ The first checks include the free zero-cap probability, a comparison with the on
 
 **Computer-assisted.** For perfect pruning of middle-half CART in the Brownian model, including the common root noise, the calculation gives
 $$
- LC(R)>2.070217\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge2.070217,
+ LC(R)>2.077218\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge2.077218,
  \qquad L=2\sqrt[3]6 .
 $$
-Here $R$ is the length of the original root and $C(R)$ is expected cost per unit length. The equal-bin benchmark is 3. This calculation uses no cutoff at 0.67, finite depth, empirical frequency or assumption that one of the four examples occurs. The calculation with continuous winning heights has not had independent AI review. No human has read this.
+Here $R$ is the length of the original root and $C(R)$ is expected cost per unit length. The equal-bin benchmark is 3. This calculation uses no cutoff at 0.67, finite depth, empirical frequency or assumption that one of the four examples occurs. The [window argument](#a-gaussian-component-shared-by-a-central-window) improves the earlier scalar extension below. Neither this argument nor the calculation with continuous winning heights has had independent AI review. No human has read this.
 
 Use the [82 signed noise ranges](cart-ranges.md) and their existing 192 cells per length unit. In $[2.5,4.25)$ compare each incoming state with a second complete estimate. For this estimate keep the available first-quarter line of the incoming state (or no line) and use §§3–5. The slope grid contains all twelve slopes exactly. Take $B_0$ to be the minimum unrestricted child sum and $B_1$ the minimum unrestricted sum plus the corresponding gain, minimizing over pairs as in [the shape calculation](cart-shape.md). On bands where $C(w)\le0$ raise $B_1$ to the lower bias. The code checks $B_0\le g_i$ and $B_1\le b_i$ in the units of the original table. This version needs no new outgoing state. Its two child entries use the updated unrestricted values for smaller lengths.
 
@@ -316,6 +316,65 @@ $$
 Induct using halves. For the almost-everywhere version, induct on the entire open interval of $r$ at once. All fractions sufficiently close to one half keep both lengths in the preceding open interval. The driver also checks equality of the offset prices at cells 4667 and 2333 after doubling the latter. Divide by $2^n r$, restore the one common unit, let $n\to\infty$, then let $r$ tend to the right endpoint. This bounds the liminf of $L(P(R)+1)/R$ for the specified continuation. The actual risk remains unrestricted from above by this calculation. To do better one must improve prices entering the continuation, the split payment, or the use of information about the children.
 
 **Lean, conditional.** [Layers.scalar_repeat](../lean/HaarRisk/CartLayers.lean) checks the induction given the one-step doubling inequalities and the initial price. The numerical input and limiting argument are outside Lean.
+
+### A Gaussian component shared by a central window
+
+**Computer-assisted.** Averaging the payment above length 360 breaks the preceding scalar limit with the same table. We obtain $LC(R)>2.077218$ for every $R>0$. The small gain is limited by the price at cell 2333. This draft has not had independent AI review. No human has read this.
+
+Use the genuine signed tree down to first length below 360. Write $I$ for its internal nodes and $J$ for the leaves. When $R\ge360$ the leaf lengths lie in $[90,360)$. The [signed-tree inequality](cart-walls.md#a-capped-payment-on-the-signed-tree) allows $Q=\min(16,Z_*^2)$ at each internal node in addition to the two child costs. Here $Z_*$ is the standardized noise at the signed winner. We prove
+$$
+ E\sum_I Q\ \ge\ E\left[\sum_I(0.998-75/l)
+                     +\sum_J {\bf1}_{l<170}\right]-0.0001R/360 .       \tag{W}
+$$
+The indicator reserves a unit of extra credit per short leaf, charged to the exceptional events below.
+
+**Preserve the location while shifting all candidate scores.** At a reached node of length $l\ge360$, take the signed winner on $|t-l/2|\le9.5$ and denote its truncated noise square by $Q_w$. Provisionally keep only the restrictions outside the open core $(28,l-28)$. Put $r(t)=\sqrt{t(l-t)/l}$. Take $f=r$ on the window, join linearly to zero at each core edge, and put $f=0$ elsewhere. A free bridge decomposes as $fG+B^\perp$ with $G$ a centered normal of variance $\sigma^2=1/\int_0^l(f')^2$ independent of $B^\perp$. Indeed take $G=\sigma^2\int f'\,dW$ in the Brownian representation and compute the covariance. The exterior tests involve only $B^\perp$, including in the contact limit.
+
+Every standardized score in the window shifts by $G$. Given $B^\perp$ the maximizing location is unchanged and the selected noise is a translate of $G$. Also $\sigma^2\le1$ by evaluating at the midpoint. Write $\delta=19/l,\ \eta=75/l$. The ramps contribute the first term below and the arc the integral, so
+$$
+ \sigma^{-2}=\frac{1-\delta^2}{1-\eta}+
+          \int_0^\delta\frac{u^2}{1-u^2}\,du
+       \le\frac{1-\delta^2}{1-\eta}+\frac{\delta^3}{1-\delta^2}
+       \le\frac1{1-\eta}.
+$$
+Translation can only increase the probability of leaving a centered interval. Thus $E Q_w\ge\sigma^2 E\min(16,N^2)$ for $N$ standard normal. The lost second moment is at most $2(4+1/4)\phi(4)<0.0012$.
+
+**Put back the restrictions.** We use expectations at the genuine histories **before** observing the current pin. First keep just the incident ancestral curves (at most one per endpoint). Call this history good if every applicable incident ceiling in the core is at least $0.83v$ above the current chord, where $v$ is distance from its incident end. Under the exterior restrictions, violation in the core has probability at most $4\bar\Phi(0.83\sqrt{28})$ on good histories. Indeed the event of exceeding either line is increasing, so use association and the free bridge. The bridge divided by $v$ has the covariance of Brownian motion at $1/v-1/l$, so apply reflection from both ends. Restoring the core costs at most 16 times this probability, below $0.0004$. The estimates hold first for positive slacks at the contacts and then by passage to the conditional pin law as in [the signed displacement argument](#a-ceiling-at-first-length-below-48). This gives $0.998-75/l$ on good histories. Charge one unit per bad history.
+
+For the remaining curves use the [simultaneous estimate of discarded mass](cart-barrier.md#a-simultaneous-estimate-of-the-discarded-mass). In $[4s,8s)$, $s=90\cdot2^j$, take separately the first, second and third visit on each branch, which exhaust the range since $(3/4)^3<1/2$. Each collection is disjoint, every strict ancestor has length at least $4s$ and every nonincident cut has distance at least $4s/3$. The expected sum of total variations per collection is at most $750(R/s)e^{-0.00027s^3}$. Multiplying by 16 and summing costs less than $10^{-8}R/360$. Only $Q_w$ is compared under these laws. No changed law is propagated to the children.
+
+**Count the exceptions on the true path.** Restore an independent common increment, so $W$ is Brownian motion. Mark an internal node if $\operatorname{osc} W>0.35l$ on it or if its physical displacement $d$ exceeds $9.5$. A bad history requires a mark at that node or at an incident ancestor. To see this, start at the incident pin, where the wall meets the noise. In the [physical wall formula](cart-barrier.md#a-simultaneous-estimate-of-the-discarded-mass) the signal term at distance $|x|$ from the ancestor midpoint lies between $0.23x^2$ and $0.25x^2$. The remaining derivative apart from the ancestor chord is at most $(4/3)0.35$ in magnitude. Each of the ancestor and current chord slopes has magnitude at most $0.35$. The gap divided by $v\ge28$ is consequently at least
+$$
+       0.23v-0.46d-0.02d^2/v-(10/3)0.35>0.83
+$$
+for ancestor displacement $d\le9.5$. Badness itself depends only on the history. The oscillation test is used solely to count it.
+
+Charge 16 for a window mismatch, one for the history and one for each leaf below 170 (its parent necessarily has $d>9.5$). A mark can also spoil at most two incident histories per subsequent depth since the cut must remain an endpoint. In either shell $[q,q\rho)$, $q=360\rho^j$, $\rho=4/3$ or $9/8$, there are at most $j$ further internal generations. Thus weight $21+2j$ per mark suffices for all these charges.
+
+* For oscillations use $\rho=9/8$ and the [deterministic enlarged cells](cart-barrier.md#paying-for-the-three-failures) of length $5q/4$ spaced $q/8$ apart. Nodes in a shell are disjoint. There is at most one left end per cell of width $q/8$. With $x=0.35^2\cdot360/2.5=17.64$, the expected weighted count in units $R/360$ is at most
+$$
+          36e^{-x}\sum_{j\ge0}(21+2j)\big((8/9)e^{-x/8}\big)^j<0.000019 .
+$$
+* For displacement with oscillation at most $0.35l$, use $\rho=4/3$. The standardized midpoint noise satisfies $Z_0/\sqrt l\ge-0.70$. By [comparison with the midpoint](#a-ceiling-at-first-length-below-48) on a half bridge $U$, a displacement above $9.5$ requires
+$$
+      U(d)/d\ge (1-y^2)d/4-(1-y)0.70\ge1.675,\qquad 0\le y\le0.27 .
+$$
+Given the midpoint, bound the increasing crossing event by association **without conditioning on the oscillation test**. Reflection as above gives at most $4\bar\Phi(1.675\sqrt{9.5})$. There are at most $R/q$ nodes in this shell, with membership decided before the pin. The weighted bound in units $R/360$ is at most $4\bar\Phi(1.675\sqrt{9.5})\sum_{j\ge0}(21+2j)(3/4)^j<0.000055$.
+
+This proves (W) with the short-leaf charge. See the [rational checks](../sim/cart/gate/test_cut_pressure.py) for the constants.
+
+**Sum to the frontier.** Write $D(l)$ for the unrestricted residual table price. The [driver](../sim/cart/gate/propagate_long.py) checks
+$$
+ \begin{aligned}
+ L(D(l)+1)/l&\ge2.079653 &&(12\le l<360),\\
+ L(D(l)+0.998-25/l+{\bf1}_{l<170})/l&\ge2.077220 &&(90\le l<360).
+ \end{aligned}
+$$
+Use $3.634241$ for $L$, the left endpoint in the reciprocal debit and the right endpoint in the denominator. The minima in the second line below and above 170 are 2108576 and 2077224 in millionths. Below 12 use the earlier table and the common unit alone on the initial cell.
+
+At $l=x+y$ one has $1/x+1/y-1/l\ge3/l$. Thus $75\sum_I 1/l\le25\sum_J 1/l-25/R$. Add the one common unit to (W), use $|I|=|J|-1$ and take conditional expectations of the true leaf costs. The second line gives $LC(R)\ge2.077220-0.0001L/360>2.077218$ for $R\ge360$.
+
+**Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the energy, crossing, reciprocal and final inequalities in `Layers.window_energy`, `Layers.window_crossing`, `Layers.window_reciprocals` and `Layers.window_lower`. The probability estimates, summation over trees and table bounds are outside Lean.
 
 ### Even exact averaging above a stopping length
 

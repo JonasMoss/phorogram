@@ -222,6 +222,24 @@ def frontier_caps(prices):
     print("signed frontier 48 at 35 * 2^k upper bound",2973308,flush=True)
 
 
+def window_frontier(rows):
+    """Lower prices on first crossing 360 with a shared Gaussian on the window."""
+    actual=[(n,i,cost) for n,i,cost,*_ in (map(int,row.split()) for row in rows)]
+    assert [(n,i) for n,i,_ in actual]==[
+        (n,i) for n,a,b in ((48,12,96),(12,96,384)) for i in range(a*n,b*n)]
+    assert 3634241**3 < 48*SCALE**3
+    direct,cell = min((3634241*n*(c+SCALE)//(SCALE*(i+1)),i)
+                      for n,i,c in actual if i<360*n)
+    assert direct>=2079653
+    print("common unit below 360",direct,cell,flush=True)
+    # For a leaf with l < 170 the parent displacement exceeds 9.5.
+    for a,b,extra in ((90,170,SCALE),(170,360,0)):
+        bound,cell=min((3634241*n*(i*(c+998000+extra)-25*n*SCALE)//(SCALE*i*(i+1)),i)
+                       for n,i,c in actual if a*n<=i<b*n)
+        assert bound>=2077220
+        print("window frontier",a,b,bound,cell,flush=True)
+
+
 def extend_slopes(program,pairs,large):
     """Use physical endpoint slopes in both orientations through length 384."""
     assert r.N==192 and r.UNIT==r.mid.UNIT
@@ -229,6 +247,7 @@ def extend_slopes(program,pairs,large):
     data.extend(pairs[i] for i in range(3*r.N,12*r.N))
     raw="".join(" ".join(map(str,line))+"\n" for line in data)
     process=run([program,"--frontier"],input=raw,text=True,stdout=-1,check=True)
+    window_frontier(process.stdout.splitlines())
     rows=iter(process.stdout.splitlines())
     results=[]
     coarse={}
