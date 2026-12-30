@@ -6055,6 +6055,68 @@ $(r^3/2+3r/4+3/(8r))e^{-r^2}$ by parts. The stated bounds
 follow from $\sqrt\pi>1.77$ and $e^{r^2}>3\cdot10^{14},945$
 respectively, for instance by the Taylor sum through degree 50.
 
+**One global endpoint (Paper).** Each summand in the half-floor
+theorem may additionally use the full-window increment
+$G=B(6)-B(-6)$, with the same restrictions on the local arcs.
+Then the corresponding upper bounds are
+$$
+ EF\le b+1/(12d)+10^{-7}\quad\text{for }Q_{23},
+ \qquad EF<0.75\quad\text{for }Z^{\rm ex}_{6d,d}.
+$$
+This allows arbitrary dependence of each local function on
+$G$, even with an almost sure lower-bound convention.
+An independent AI agent checked the proof and numerical bounds.
+No human has read this.
+
+In the preceding construction write $A$ for the antiperiodic
+path. Independently take a standard Brownian bridge on
+$[0,1/2]$ and repeat it periodically to obtain $C$. Take
+$G\sim N(0,12)$ independent of both. Use the anchored path
+$$
+ W(t)=P(t)+(t+6)G/12,\qquad
+ P=\sqrt{23/24}\,A+\sqrt{1/24}\,C .
+$$
+Both $A,C$ vanish at $-6,6$. On any disjoint projected arcs
+the increments of $A$ are Brownian. Those of $C$ have the
+Brownian covariance minus twice the product of the lengths
+of the two increments. Thus $P$ has the local covariance
+conditional on $G$, and $W$ gives exactly the required joint
+law. For the regularisation use the same mesh proof as before
+applied to $W$, adding scaled independent Brownian motion
+with its own full increment. Each local function and the
+endpoint still have their correct joint law, since the
+independent bridges used to fill each cell are independent
+of the whole increment under the true law.
+
+Let $R,R_A,R_C$ be the oscillations of $P,A,C$. On
+$R_A,R_C\le r$ we have $R<1.184r$. For $Q_{23}$ take $r=4.89$,
+and for the exact score take $r=2.2$. In either case the
+preceding lattice still works, since adding an affine function
+preserves all comparisons. Its cost is $b+U^2/d$, $U=G/12$.
+On the exceptional event $E$ the limiting upper cost is
+at most
+$$
+ 4b+(R+|U|)^2/d\le4b+(5R^2/4+5U^2)/d .
+$$
+As in the original proof these are upper limits along
+uniformly convergent regularisations. Thus the excess of the
+mean above $b+1/(12d)$ is at most
+$$
+ (3b+1/(3d))\Pr(E)+\frac5{4d} E[R^2 1_E].
+$$
+Here $R^2\le R_A^2+R_C^2$. By the reflection density above,
+$\Pr(R_A>r)$ and $E[R_A^2 1_{\{R_A>r\}}]$ are bounded by the
+same two tail integrals for $z^2,z^4$, including the factor
+$8/\sqrt\pi$. For $R_C$ use $\Pr(R_C>r)\le2e^{-r^2}$ by the
+two one-sided bridge tails at $r/2$, giving a second-moment
+tail at most $2(r^2+1)e^{-r^2}$. Also $E R_A^2\le3$ and
+$E R_C^2\le2$. By independence, at $r=2.2$ we obtain
+$\Pr(E)<0.061$ and
+$E[R^2 1_E]<0.5$, and at $r=4.89$ these bounds become
+$10^{-9},2\cdot10^{-8}$. For example use $\sqrt\pi>1.77$
+and $e^{r^2}>125,2\cdot10^{10}$ respectively by the Taylor
+sum through degree 50.
+
 #### A full floor of increments still falls short
 
 **Theorem (Paper).** At $d=1.9$ and zero price let
@@ -6470,8 +6532,7 @@ $$
  M(H)\le\liminf 2d(A_{k,m}-b)
  \le\limsup 2d(A_{k,m}-b)\le M_{\rm ac}(H).
 $$
-This argument has had no independent AI review.
-No human has read this.
+An independent AI agent checked the proof. No human has read this.
 
 The flow dual minimises over laws with all $k$-sign blocks
 uniform. Their interpolations are tight by the invariance
@@ -6513,6 +6574,123 @@ by the squared range bound plus a constant, integrable by
 covering with finitely many Brownian intervals. For $H=12$
 use the original Brownian law and independent signs for the
 upper bound.
+
+#### Lower bounds that may fail on null sets
+
+**Theorem (Paper).** Keep the [local observation problem](#how-far-a-sum-of-local-credits-can-go).
+Write $D(H)$ for the supremum of the Brownian means of finite
+sums of bounded measurable functions of increments on deterministic
+intervals of length at most $H$, now imposing the inequality
+against $V$ only almost surely under Brownian motion. Then
+$$
+ M(H)\le D(H)\le M_{\rm ac}(H)=D(H+) \qquad (0<H<12).
+$$
+Here the last term is the limit from larger lengths. In particular
+the middle inequality is an equality except possibly at countably
+many lengths. It is also an equality at $12$. We do not conclude
+that $M$ and $M_{\rm ac}$ agree. An independent AI agent
+checked the proof. No human has read this.
+
+**Fixed blocks.** Divide the interval into $n$ equal cells
+and impose the Brownian marginal on each of the $n-k+1$
+blocks of $k$ consecutive cells, $1\le k\le n$. Among
+absolutely continuous laws with these marginals the infimum
+of the mean of $V$ equals the best almost sure additive bound
+using these blocks. A block observes the entire reanchored
+path on it. The result is the same for $C=\min(V,A)$,
+$0<A<\infty$, and in this bounded case a best sum exists
+with each term in $[-A,A]$.
+
+To prove the bounded case use the product of the Brownian
+laws on individual cells. Take increasing finite partitions
+of each cell path space generating its Borel sets, ignoring
+null atoms. On the product of the finite alphabets use as
+cost the conditional mean of $C$ given the word. Minimise
+over probability tables with every block marginal equal to
+the true product marginal. Lifting any table by independently
+filling in each cell from its conditional law gives an
+absolutely continuous path law with exactly the required
+block marginals. Its mean cost equals the objective. Hence
+each minimum bounds the continuous infimum from above.
+Refining the alphabets can only decrease the minimum, by
+the same independent filling argument.
+
+Finite linear programming duality gives an optimal sum of
+block functions below the conditional cost. We can keep its
+terms bounded uniformly. In order from the last block back
+to the second, subtract from its function the maximum over
+its last letter, transferring that amount to the preceding
+block. This is possible because the remaining letters are
+shared. Thus each such term has maximum zero given all but
+its last letter. The first term is at most $A$ everywhere
+since one can extend any first word making all later terms
+zero in turn. Raise the first term to zero wherever negative,
+then raise each later term to $-A$ wherever smaller.
+The sum is still feasible, since after any such change it is
+at most zero on the affected words. Optimality is preserved.
+
+Take a weakly convergent subsequence in the product of
+the block $L^2$ spaces. Each limit is a function of its block
+in the same bounds. The conditional costs converge in $L^2$
+to $C$ by martingale convergence. The inequality passes to
+the limit by testing against nonnegative bounded functions
+of the whole path, and the means converge by testing against
+one. This proves the bounded assertion since every eligible
+law preserves the expectation of each term and respects
+Brownian almost sure inequalities.
+
+Let $A\to\infty$. The clipping error is uniformly small under
+the block constraints, since $V$ is at most a constant times
+one plus the squared path range. Its second moment is bounded
+uniformly by the fourth moments of the ranges on individual
+cells. This proves the fixed-block equality for $V$.
+
+**Lengths.** The first two inequalities follow by inclusion
+and absolute continuity. With cell length $h=12/n$ and
+$k=\lceil H/h\rceil+1\le n$, each interval of length $H$
+lies in a whole block. The infimum with the fixed blocks
+is therefore at least $M_{\rm ac}(H)$ and at most $D(kh)$
+by the fixed-block result. Conversely $M_{\rm ac}$ is right
+continuous by the time stretch in the [binary comparison](#how-far-a-sum-of-local-credits-can-go).
+Indeed stretch any one nearly optimal absolutely continuous
+law, then take the stretch factor down to one. This proves
+the equality with $D(H+)$, and monotonicity gives the countable
+exception. At $12$ use the whole path and let the clipping
+level increase.
+
+**A single sequence from above (Paper).** Use the same $h,k$.
+For each $n$, on each cell observe just the increment divided
+by $\sqrt h$, rounded down to multiples of $1/n$ inside
+$[-n,n]$, with two overflow symbols. In the finite program
+use conditional means of $V$ itself. The minima converge to
+$M_{\rm ac}(H)$ from above, with no monotonicity claim.
+For $H=12$ take $k=n$. An independent AI agent
+checked the proof. No human has read this.
+
+Independent conditional filling again proves the upper bound.
+For the opposite limit take any absolutely continuous competitor
+at length $H$. Stretch it first by a fixed factor greater than
+one if $H<12$. Its word table satisfies all block constraints
+eventually. Fill that table as before. On the original Brownian
+law the filled path converges in probability in uniform distance
+to the input. Indeed overflow has probability at most
+$2n\overline\Phi(n)$, and without overflow the accumulated
+endpoint error is at most $n\sqrt h/n$. Both paths are then
+controlled between endpoints by their moduli of continuity,
+since each unconditionally has the Brownian law. Convergence
+in probability transfers to the fixed stretched law by absolute
+continuity, using the same conditional sampling kernel.
+At almost every input under this law $V$ is continuous by
+the [strict cut approximation](#passing-to-the-grids).
+The second moments of $V$ for the filled laws are uniformly
+bounded by covering the window with a fixed number of intervals
+of length $H$. Thus their means converge to the stretched mean.
+Let the stretch tend to one and take the infimum.
+
+These upper programs still require conditional Brownian
+integrals. Substituting the loss of the polygonal path could
+destroy the upper bound. In contrast, the [lower programs](#how-far-a-sum-of-local-credits-can-go)
+only use word probabilities and outward enclosures.
 
 #### Trying the pooled loss against unknown endpoints
 
