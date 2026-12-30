@@ -8013,6 +8013,227 @@ statistic $U$, its conditional means on the four products
 satisfy $U_{11}+U_{00}>U_{01}+U_{10}$. Hence the perturbation
 strictly reduces all three expectations.
 
+#### Choosing signs after seeing a Brownian period
+
+**Proposition (Paper).** In floor units take $P=13/8$, $H=3/2$,
+$d=1.9$ and zero price. For a finite sum $F$ of integrable
+functions of increments on deterministic intervals of length
+at most $H$, there is a strict improvement over the upper
+bound from repeating a Brownian path with alternating signs.
+The strict improvement by itself need not cross $r_*$.
+An independent AI agent checked the proof. No human has read this.
+
+Here are the two versions. Write $Q=Q_{23}$ in cost units and
+$Q^+(B)=\limsup_{B'\to B}Q(B')$ in uniform norm, including the
+path itself. Let $X$ be Brownian motion on one period. Starting
+at $-6$, fill $[-6,6]$ by copying the increments of $X$ with
+sign $(-1)^j$ on period $j=0,\ldots,7$, stopping at $6$.
+Call the result $A_X$. Split $X$ into thirteen blocks of length
+$1/8$. Mark the block with largest absolute increment. For
+$\sigma\in\{-1,1\}^8$, multiply the increments of the marked
+block on each copy by the further sign $\sigma_j$, and denote
+the resulting continuous path by $A_X^\sigma$. Define
+$$
+ L(U)=E_X\min_\sigma\tfrac12
+ \left[U(A_X^\sigma)+U(A_X^{-\sigma})\right].
+$$
+Then
+$$
+ \begin{array}{ll}
+ F\le Q\text{ on every path} &\Longrightarrow
+ E F\le L(Q)<E Q(A_X),\\
+ F\le Q\text{ almost surely} &\Longrightarrow
+ E F\le L(Q^+)<E Q^+(A_X).
+ \end{array}
+$$
+
+**Why selection is allowed.** Negating all increments on the
+marked block preserves the law of $X$ and its mark. Indeed
+every fixed block reflection preserves Brownian law and the
+event on which that block is marked. Hence using the constant
+signs already gives the original expectation. On each realised
+$X$ choose a minimising sign vector measurably and toss one
+fair coin between it and its negative. Every interval of length
+at most $H$ sees increments from at most one marked copy, since
+the gap between copies is $P-1/8=H$. Conditional on $X$ the
+interval therefore sees the very same pair of possibilities
+as with the two constant signs, each with probability $1/2$.
+Unconditionally its increment law is Brownian, since on the
+original alternating path it uses disjoint portions of $X$. This proves the
+weak inequalities for every-path bounds. The same construction
+works with any $P>H$ and a fixed finite partition of the period
+into blocks of length at most $P-H$, using any marking rule
+invariant under reflection on the selected block.
+
+For almost-sure bounds, first dilate the resulting law in time by
+$1+\epsilon$ about zero, multiplying heights by
+$\sqrt{1+\epsilon}$ and anchoring at $-6$. The local Brownian
+property now holds to $(1+\epsilon)H$. Take a mesh of width less
+than $\epsilon H/2$, so even the union of cells hit by a test
+interval lies in that range. Mix the mesh increments with fresh
+independent Brownian increments with respective factors
+$\sqrt{1-\epsilon^2},\epsilon$, then fill independent bridges.
+Each test retains its law and the full law is absolutely
+continuous by the nonsingular fresh density. Use a single fresh
+Brownian path for the increments and bridge residuals as the
+mesh shrinks. The paths converge uniformly almost surely, with
+suprema bounded by a fixed multiple of the fresh Brownian
+supremum and the supremum of $X$.
+The bound $Q\le4b+\operatorname{osc}(B)^2/d$ gives domination.
+Taking upper limits proves the claim with $Q^+$.
+
+**A strict gain.** Take a pulse of height $R=2.5$ at
+$\tau=1/2000$ with half-width $\eta=1/10000$, linear on each
+side and zero elsewhere. Place a copy at each $\tau+jP$ in
+the horizon. The copy at $\tau$ lies strictly inside one block
+because zero is a block boundary. Consider four paths, with
+pulse signs alternating in either order or all the same in
+either order. Write $T=d^{3/2}$ and $A=T^2/12$.
+
+On the all-positive path, unit cuts at $\tau+1/16+i$,
+$-5\le i\le4$, avoid the pulses. Thus $Q^+=b$.
+On the all-negative path, take seven cuts at the pulse centres
+$\tau+jP$, $-3\le j\le3$. Then $Q^+\le bP^2<0.795$.
+Indeed in each case shift the noise vertically to be zero at
+all cuts and between zero and $R$ elsewhere. In the chord score
+with fixed-end terms removed, each bin of width $l$ with noise
+heights $x,y$ contributes
+$$
+ (y-x)^2/l-A l^3-Tl(x+y)\le-A l^3
+$$
+since $R<T$ and $l\ge1$. Equal widths maximise the deterministic
+part uniquely at a fixed count. Two-bin challengers to each triple
+lose strictly. On nearby paths keep the unit lattice in the
+first case. In the second case maximise over six bins at the
+given outer endpoints with widths at least one. By compactness
+and uniqueness these widths tend to $P$, hence stay below two.
+This gives the three-bin comparisons by optimality and keeps
+the strict two-bin wins by compactness.
+
+It remains to prove $Q>0.8$ when the central pulse is negative.
+The opposite alternating path has $Q\ge b$. These bounds persist
+in the required directions on a sufficiently small uniform
+neighbourhood, by lower semicontinuity of $Q$ and upper
+semicontinuity of $Q^+$. Thus the two constant signs are strictly
+worse together than the two choices giving pulses all of one
+sign. This occurs with positive probability for $X$. Start with
+the pulse on its marked phase and zero elsewhere. Give that
+block a sufficiently small nonzero net increment by adding a
+short ramp and continuing at the new level. A whole open ball
+now has that mark and gives the strict gain, by continuity of
+copying with fixed signs and full Brownian support.
+
+**The negative central pulse.** Suppose a passing list costs at
+most $0.8$. Translate the time origin to $\tau$, leaving the
+cost window shifted accordingly. Choose a bin $[-s,t]$ covering
+zero, of length $l=s+t$, with neighbouring widths $p,q$.
+Write $a,c$ for the noise values at $-p-s,t+q$. We show that
+splitting these three bins into two at zero beats them. The
+split is feasible since $p+s,t+q\ge1$.
+
+If an old inner height is negative, say $-z$ at $-s$, then
+$s\le\eta$. Its two neighbours have nonnegative heights and
+the two incident bins cover at least $2-\tau-\eta$ of the cost
+window. Each incident bin of width $w$ costs at least
+$(A w^2+z^2/w^2)/(2d)\ge\sqrt A z/d$ per unit of overlap.
+Thus $z\le0.8d/((2-\tau-\eta)\sqrt A)<1.01$.
+The same bound applies on the other side.
+
+Replacing a positive old inner height by zero can only raise
+the old score for this comparison. To see this at $-s$,
+$s\ge P-\eta$, hence $l\ge P-\eta$. Dividing the score gain
+from using the positive height instead of zero by that height
+gives at most
+$$
+ R(1/p+1/l)+2R\,1_{\{a<0\}}/p+2.02/l-T(p+l).
+$$
+If $a<0$ then $p\ge P-2\eta$. The display is negative both with
+this bound when $a<0$ and with $p\ge1$ otherwise. The case
+at $t$ is symmetric. Both inner heights cannot be positive.
+
+With zero inner heights, the score advantage of the split is
+$$
+ \begin{aligned}
+ D={}&TR(p+q+l)-3A\big[p s(p+s)+q t(q+t)-lst\big]\\
+    &+G(p,s,a)+G(q,t,c),\\
+ G(r,u,h)={}&(R+h)^2/(r+u)-h^2/r-Tuh.
+ \end{aligned}
+$$
+Both $G$ terms are nonnegative. By concavity in $h$ it suffices
+to check zero and the extreme of the relevant sign. For a
+negative height one has $r+u\ge2P-\eta$, hence
+$G(r,u,-R)\ge TR(2P-\eta-2)-R^2>0$. For a positive height,
+$r+u\le4<3P-\eta$ forces $r+u\le P+\eta$, so
+$G(r,u,R)\ge4R^2/(P+\eta)-R^2-TR(P+\eta-1)>0$.
+Also
+$$
+ p s(p+s)+q t(q+t)\le4\max(p+s,q+t)\le16(p+q+l)/5.
+$$
+This gives $D\ge (TR-0.8T^2)(p+q+l)>0$, settling the case
+without a negative inner height.
+
+Finally take the negative inner height $-z$ at $-s$, reversing
+sides if needed. Then $a\ge0$. The additional old score is
+$$
+ z^2(1/p+1/l)+2za/p+Tz(p+l).
+$$
+Here $G(p,s,a)-2za/p\ge R^2/(p+s)$ since
+$(2R-2z)/p-(2R+a)s/(p(p+s))-Ts>0$. Using $s\le\eta$, $t\le l$
+and the arithmetic-geometric mean inequality for
+$T(R-z)(p+s)+R^2/(p+s)$, the new advantage is at least
+$$
+ \begin{aligned}
+ &2R\sqrt{T(R-z)}-TR\eta-6A\eta(2+\eta)\\
+ &\qquad+TR(q+l)-3Aql(q+l)-2z^2-Tzl.
+ \end{aligned}
+$$
+The first line exceeds $9.86$. The second exceeds $-8.60$ by
+substituting $z=1.01$ and checking $q,l\in\{1,2\}$ by separate
+concavity, using $2.618<T<2.620$. This proves the strict win
+and the claimed improvement.
+
+**Full scores (Paper).** Both conclusions remain true replacing $Q$
+throughout by either $Z_{6d,d}$ or $Z^{\rm ex}_{6d,d}$ from
+[the unknown-endpoint window](#finite-windows-with-unknown-endpoints).
+The measurable infima there have the same oscillation bound,
+using an exact fixed-end winner split at any width above two.
+An independent AI agent checked the proof. No human has read this.
+The lower estimates on the alternating paths already follow
+from $Q_{23}\le Z_{6d,d}\le Z^{\rm ex}_{6d,d}$.
+
+For the upper estimates the two proposed lists are unique
+full-score winners at their respective fixed endpoints. For
+the all-positive pulses, at most nine bins are possible, so
+the deterministic comparison suffices. For the all-negative
+pulses the same argument treats up to six bins on the span
+$6P$. With more bins, some two consecutive cuts must both be
+off the pulses. Indeed otherwise successive cuts on pulses,
+including the two fixed endpoints, delimit at most two bins.
+If their pulse centres are only one period apart they delimit
+just one bin since $P+2\eta<2$. Distinct cuts on pulses use
+distinct pulses. Summing gives at most six bins. But an edge
+with both shifted heights equal to $R$ loses at least $2TR>13$
+in addition to its deterministic cost in the score. The
+possible gain in the deterministic part over the whole span is
+at most $6PA(P^2-1)<10$, since each width is at least one.
+At fixed endpoints the feasible lists form a compact set over
+finitely many counts. On nearby paths the exact winners thus
+converge to the indicated lists, with widths below two,
+giving the required upper limits.
+
+**Simulation.** [The lattice check](../sim/homogeneous/local-antiphase.cpp)
+uses the same $P,H$ on the $m=8$ grid. Restrict the minimum
+to eight sign vectors and their complements. Start with three
+positive multipliers, allow any choices on copies $3,4,5$ and
+repeat the last choice on copies $6,7$. To break score ties,
+add the same independent walk times $10^{-6}$ throughout a
+trial, leaving the variance factor $1+10^{-12}$ uncorrected.
+The mean of the two constant choices was $0.779826$ over
+384 trials. The mean after selection was $0.728130$,
+a paired reduction of $0.051696$ with descriptive standard
+error $0.006629$. These are lattice diagnostics without
+a continuous error bound or confidence claim. No human has read this.
+
 #### Trying the pooled loss against unknown endpoints
 
 **Proposition (Paper).** At zero price use the lists passing
