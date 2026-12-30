@@ -274,6 +274,11 @@ open OracleCount.GridCone
 #check stable_toll_sparse
 #check stable_toll_atoms
 #check stable_toll_rate
+#check stable_toll_light
+#check stable_toll_short
+#check Route.toll_barrier_avoid
+#check stable_toll_barriers
+#check stable_toll_barrier_rate
 #check Route.tollSpan_strip
 #print scaleLoss
 #print priceGain
@@ -2327,3 +2332,32 @@ open OracleCount.GridCone
 #print axioms toll_switch_prob
 #print axioms Route.toll_window
 #print axioms stable_toll_window
+
+#print axioms Route.toll_local_mono
+#print axioms Route.toll_barrier_le
+#print axioms Route.toll_barrier_avoid
+#print axioms Route.toll_gain_pair
+#print axioms stable_toll_barrier_rate
+#print axioms tollShort.barrier_tail
+#print axioms stable_toll_barriers
+#print axioms tollBlock.start
+#print axioms tollBlock.family
+#print axioms tollShort.three
+#print axioms tollShort.first
+#print axioms Route.toll_local_le
+#print axioms visitTurnCover.toll_local
+#print axioms tollFamily.cost
+#print axioms tollFamily.subset
+#print axioms tollFamily.disjoint
+#print axioms tollFamily.sum
+#print axioms tollFamily.local_sum
+#print axioms Route.toll_light_near
+#print axioms stable_toll_light
+#print axioms visitTurnCover.toll_light
+#print axioms visitTurnCover.toll_missing
+#print axioms visitTurnCover.toll_count
+#print axioms Route.toll_obstacles
+#print axioms tollFamily.project
+#print axioms tollFamily.pack
+#print axioms tollLight.short
+#print axioms stable_toll_short

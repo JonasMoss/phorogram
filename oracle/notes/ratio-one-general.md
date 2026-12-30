@@ -1102,6 +1102,41 @@ $$
 $$
 The price is fixed before sampling. The uniform count estimate gives $N_{mk}(-h)-N_{mk}(h)>4\epsilon Lt$. The [supporting line at $h$](../lean/GridCounts/StableScaleLoss.lean) bounds the gain at $2h$ below by $(v/2)$ times this count difference, since the gain at $h$ is nonnegative. Apply the last two results at $2h$.
 
+**Local savings over many knots (Lean).** For a zero-price optimum $x$ write $C_v(x_{a:b})$ for the cost of its segment at fee $v$ and set
+$$
+ D_v(a,b)=C_v(x_{a:b})-V_v(x_a,x_b).
+$$
+Fix $R\ge1$ and $\epsilon,q>0$. There is a $c>0$ such that on every sufficiently fine mesh and each $1\le L=nu\le R$, outside probability at most $q$, [`stable_toll_short`](../lean/GridCounts/StableTollShortProb.lean) gives
+$$
+ \sum_{[a,b]} D_v(a,b)\le\epsilon Lt\,|v|,\qquad v=\beta w^3 .
+$$
+This holds simultaneously for every $x$, every $K\in\mathbb N$, every $\beta$ with $(K+1)|\beta|\le c$, and every family of **disjoint closed** index intervals $[a,b]\subset[0,j]$ with $0<b-a\le K$. The width in time is unrestricted.
+
+*Why this works.* First [drop the length bound](../lean/GridCounts/StableTollLight.lean) and instead require $D_{2v}(a,b)\le g w^3$ on each interval. In `stable_toll_light` the positive constants $g$ and the price cap are fixed before the mesh. Minimize at $v$ through all interval endpoints, obtaining one path $y$. On each interval its cost at zero is at most $g w^3$ above that of $x$. Indeed, if $d(p)$ denotes the cost of the reference segment minus that of the rival at $p$, then $-d(0)=d(2v)-2d(v)\le D_{2v}(a,b)$. [Substitute this segment alone](../lean/GridCounts/StableTollMissing.lean) into $x$. Apply the zero-price turn estimate to the two whole paths. Each missing interior knot lies in the exceptional set or comes from a bad triple, and lies inside this interval. The [local saving](../lean/GridCounts/StableTollDouble.lean) is at most $|v|$ times the absolute count change. [Sum over the intervals](../lean/GridCounts/StableTollLightSum.lean), using only the exceptional set and the bad triples of $x,y$. The same affine identity for whole paths bounds the zero-price excess of $y$ by $G_{2v}(j)$, small enough to use the triple estimate.
+
+For the remaining intervals the [sum of doubled-price savings](../lean/GridCounts/StableTollIntervals.lean) is at most $G_{2v}(j)$, hence their number is at most $2B_1|\beta|t/g$. They contain at most $2B_1ct/g$ reference knots. For a signed optimum through their endpoints [charge its starts](../lean/GridCounts/StableTollProject.lean) to nearby reference knots. If the nearby knot lies outside the interval, its nearer endpoint is at least as close to the start. The time localization and clipping estimates below give one small error plus a fixed multiple of the number of reference knots. This controls the [cost even at a negative price](../lean/GridCounts/StableTollIntervalCost.lean). [Choose $c$ last](../lean/GridCounts/StableTollShort.lean).
+
+**Whole blocks with costly returns (Lean).** Take $K\ge1$. Write $b_i=\min((i+1)K,j)$ and for $0\le i<\lfloor j/K\rfloor$ put
+$$
+ B_i(v)=G_v(b_{i+1})-G_v(b_i)-D_v(iK,b_{i+2}),\qquad
+ T_v(H)=\sum_i (B_i(v)-H)_+ .
+$$
+The middle block may end at $j$. For every $iK\le a\le b_i$ and $b_{i+1}\le d\le b_{i+2}$ the extra cost of requiring $x_a$ on the prefix to $x_d$ is at least $B_i(v)$. Indeed it is $G_v(d)-G_v(a)-D_v(a,d)$. The savings $G_v$ are nondecreasing and enlarging the interval can only increase $D_v$. Thus if $B_i(v)>H$, [`Route.toll_barrier_avoid`](../lean/GridCounts/StableTollBarrier.lean) excludes **all** these earlier knots on every such prefix within $H$ of its minimum.
+
+For $R\ge1$ and $\epsilon,q,A,\eta>0$ there exists $c>0$ such that for every sufficiently fine mesh, each $1\le L=nu\le R$ and each assigned $K\ge1,\ K|\beta|\le c$, [`stable_toll_barriers`](../lean/GridCounts/StableTollBarriers.lean) gives, except with probability at most $q$, for every $x$,
+$$
+ K\,\#\{i:B_i(v)>0\}\le\eta Lt,\qquad
+ 0\le G_v(j)-T_v(AK|v|)\le\epsilon Lt\,|v|.
+$$
+Indeed the [first block](../lean/GridCounts/StableTollBlocks.lean) costs one copy of the local error. Group enlarged intervals by $i$ modulo four. The intervals in each class are disjoint, costing four more copies. A positive barrier puts the [entire preceding block](../lean/GridCounts/StableTollObstacles.lean) in the exceptions to the forced prefix test with horizon $3K$. Those blocks are disjoint. [Truncation](../lean/GridCounts/StableTollBarrierTail.lean) costs at most $AK|v|$ per positive barrier. Use the local estimate with error $\epsilon/10$ and the prefix estimate with error $\min(\eta,\epsilon/(2A))$.
+
+For $\epsilon,q>0$, all sufficiently large integers $m$, each $R\ge1$ and $A,\eta>0$, [`stable_toll_barrier_rate`](../lean/GridCounts/StableTollBarrierRate.lean) gives $a>0$ before the mesh. Take any sufficiently small $u>0$, any $k$ with $ku\ge m$ and $L=mku\le R$, and any assigned $0<h\le a$ with $D(u^3,h)>6\epsilon$, where $D$ is the rate difference in the zero-price test. Put $K=\lceil a/h\rceil$, so $a\le Kh\le2a$. Except with probability at most $q$, on every zero-price optimum **one sign** $v=\pm 2hw^3$ satisfies
+$$
+ K\,\#\{i:B_i(v)>0\}\le\eta Lt,\qquad
+ T_v(AK|v|)>(\epsilon/2)Lt\,|v|.
+$$
+The threshold is at least $2Aa w^3$ even as $h$ decreases. Use the count estimate and the supporting line at $h$ as in the sparse charge argument. The sum of both gains at the doubled price exceeds $2\epsilon Lt\,|v|$. Apply the barrier estimate with error $\epsilon/2$ at each sign.
+
 **Height exclusion for a costly return (Lean).** On a finite grid, suppose $H>0$, $-H\le v\le H/2$ and $M_v(z)>H$. For any allowed $(s,e)$ take a prefix to $e$ costing at most $V_v(0,e)+H/4$. Suppose $s$ is strictly inside one of its bins $[l,r]$, of width $B_1$, and that bin has immediate neighbours of widths $A_1,C_1$. With $Z$ the prefix polygon, [`Route.tollSpan_strip`](../lean/GridCounts/StableTollGeometryStrip.lean) gives
 $$32|W(s)-Z(s)|>\min\{A_1B_1,B_1C_1,H/(A_1+B_1+C_1)\}.$$
 There is no lower bound on the distance from $s$ to $l$ or $r$. Inserting $s$ costs
@@ -1658,7 +1693,7 @@ So one must restrict the data to those that occur and prove that most boxes have
 
 **Lean.** To check the first row run `lake build KernelSlope GridCounts` and `lake env lean oracle/lean/GridRatioCheck.lean` from the repository root. [GridRatioCheck](../lean/GridRatioCheck.lean) displays the statements and audits the axioms, including the quadratic example. For the conditional theorem run `lake env lean oracle/lean/GridPriceCheck.lean`. [GridPriceCheck](../lean/GridPriceCheck.lean) prints the hypothesis and audits the Gaussian comparison, both price bounds and the final theorem. Run `lake env lean oracle/lean/GridJumpCheck.lean` for [the bounds and equivalences in §8](../lean/GridJumpCheck.lean). Run `lake env lean oracle/lean/GridStableCheck.lean` for [the stability estimates and shrinking-price limit](../lean/GridStableCheck.lean). For the earlier steps run `lake env lean` on each of [KernelSlopeCheck](../lean/KernelSlopeCheck.lean), [GridConeCheck](../lean/GridConeCheck.lean), [GridCountsCheck](../lean/GridCountsCheck.lean), [GridLocalCheck](../lean/GridLocalCheck.lean), [GridPathCheck](../lean/GridPathCheck.lean), [GridCostCheck](../lean/GridCostCheck.lean), [GridGaussCheck](../lean/GridGaussCheck.lean), [GridTieCheck](../lean/GridTieCheck.lean) and [GridLLNCheck](../lean/GridLLNCheck.lean).
 
-**Conjecture.** Prove [`StableTollTail`](../lean/GridCounts/StableTollCriterion.lean) in [§8](#8-on-j-and-h). A jump would force [large charges on sparse sites](../lean/GridCounts/StableTollRate.lean) even when prescribing every knot. The [prefix theorem](../lean/GridCounts/StableTollWindow.lean) forces all but a small fraction of reference knots on near-optimal prefixes to any of the next $K$ knots when $(K+1)|\beta|$ is small. What is missing is a bound on the **sum** of the exceptional charges. In particular the saving $G$ can increase by more than the local tolerance in a single step. The sliding sum controls the number of such steps. Try to bound the mass on these steps using the [earlier and later returns](../lean/GridCounts/StableTollFamily.lean) and the [price interval estimate](../lean/GridCounts/StableScaleProfile.lean). The prefix may be much longer than the selected bin. The endpoint rule may read all later zero-price knots, but must be assigned before sampling. Keep the lower price bound independent of the mesh.
+**Conjecture.** Prove [`StableTollTail`](../lean/GridCounts/StableTollCriterion.lean) in [§8](#8-on-j-and-h). A jump would force [costly returns across whole blocks](../lean/GridCounts/StableTollBarrierRate.lean). The number of positive barriers times the block size is small, yet their total above a fixed microscopic cost would be large. Try to bound that sum by finding a cheap return from **any** of the preceding block's knots to **any** endpoint in the following block. The last endpoint may be the end of the window. Use the [height exclusion](../lean/GridCounts/StableTollGeometryStrip.lean) and [Gaussian visits](../lean/GridCounts/StableVisitFar.lean). A signed prefix need not be part of the signed optimum on the whole window, and a separate prefix may be needed for each block. A count of bad blocks alone leaves their total cost uncontrolled. Keep the lower price bound independent of the mesh.
 
 The [`StableBridge`](../lean/GridCounts/StableBridgeCriterion.lean) test uses two samples. Compare the clipped duration rewards of a negative-price and an independent positive-price optimum. A positive chance of the one-sided bound suffices, even with prices and cutoff chosen from the samples in a fixed interval $[d,a]$. [Concentration around each price's own rate](../lean/GridCounts/StableBridgeProfile.lean) is proved. To make progress one needs a comparison between the two prices that keeps $d>0$ independent of the mesh. The [microscopic bridge criterion](micro-bridge.md) addresses a zero-price Poisson model. Its concentration hypothesis alone gives no such comparison.
 
