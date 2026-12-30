@@ -291,6 +291,87 @@ void check_two_records(const Graph& g) {
     assert(false);
 }
 
+// Upper tests by pair- and triple-uniform laws on sign words.
+void parity_upper(const Graph& g, vector<int> masks, int order, int ceiling) {
+    assert(order == 2 || order == 3);
+    assert(masks.size() == g.rows.size());
+    std::set<int> used;
+    for (int k : masks) {
+        assert(1 <= std::abs(k) && std::abs(k) < 64);
+        assert(used.insert(std::abs(k)).second);
+    }
+    I sum = 0;
+    int count = 1 << (4 + order);
+    for (int u = 0; u < count; u++) {
+        int v = 0;
+        sum += g.offset;
+        for (size_t i = 0; i < masks.size(); i++) {
+            int k = masks[i];
+            int b = (k < 0) ^ (u >= 64) ^ __builtin_parity(u & std::abs(k));
+            const auto& e = g.rows[i][v];
+            sum += e.cost[b];
+            v = e.next[b];
+        }
+    }
+    assert(__int128(1000000) * sum < __int128(ceiling) * count * g.scale);
+    std::printf("m=%zu degree=%d upper=%.9Lf\n", masks.size() / 12, order,
+                (long double)sum / count / g.scale);
+}
+
+// The lower certificate is a polynomial on the middle eight signs.
+// A decimal index names the signs in a product, one-based.
+int cubic_lower(int word) {
+    constexpr int terms[][2] = {
+        {1,308}, {2,371}, {3,217}, {4,154}, {12,-133}, {13,-133},
+        {23,545}, {24,-246}, {34,916}, {35,-379}, {45,1091}, {123,308},
+        {124,-175}, {134,-175}, {234,196}, {235,-266}, {245,-266}, {345,-112}
+    };
+    int value = 8269;
+    for (const auto& term : terms) {
+        int a = 1, b = 1;
+        for (int i = term[0]; i; i /= 10) {
+            int j = i % 10 - 1;
+            a *= 2 * ((word >> j) & 1) - 1;
+            b *= 1 - 2 * ((word >> (7 - j)) & 1);
+        }
+        if (term[0] == 45)
+            b = 0; // Already fixed by reversal and sign flip.
+        value += term[1] * (a + b);
+    }
+    return value;
+}
+
+void check_cubic(const Graph& g) {
+    assert(g.rows.size() == 24);
+    int total = 0;
+    for (int i = 0; i < 256; i++)
+        total += cubic_lower(i);
+    assert(total == 256 * 8269);
+    // Verify that signs outside the middle 14 are irrelevant.
+    for (int i = 0; i < 24; i++)
+        if (i < 5 || i >= 19)
+            for (const auto& v : g.rows[i])
+                assert(v.cost[0] == v.cost[1] && v.next[0] == v.next[1]);
+    for (int w = 0; w < (1 << 14); w++) {
+        int v = 0;
+        I cost = g.offset;
+        for (int i = 0; i < 24; i++) {
+            int b = ((w << 5) >> i) & 1;
+            const auto& e = g.rows[i][v];
+            cost += e.cost[b];
+            v = e.next[b];
+        }
+        assert(__int128(10000) * cost >= __int128(g.scale) * cubic_lower((w >> 3) & 255));
+    }
+    parity_upper(g, {16,17,18,19,20, -15,8,13,-7,3,-4,14,6,12,9,-5,-10,-2,-11,
+                     21,22,23,24,25}, 2, 785926);
+}
+
+void check_three_way(const Graph& g) {
+    parity_upper(g, {19,50,26,33,60,-6,21,23,-58,-39,-32,51,8,-13,-56,3,43,-37,
+                     -45,54,35,62,-48,1,-9,-7,20,24,-16,-30,34,-25,59,27,-2,18},
+                 3, 776945);
+}
 int main(int argc, char** argv) {
     bool small = argc == 2 && std::string(argv[1]) == "--small";
     if (argc != 1 && !small)
@@ -298,8 +379,10 @@ int main(int argc, char** argv) {
     const auto first = graph<2>();
     check(first, 3, 835290);
     check_two_records(first);
+    check_cubic(first);
     const auto g = graph<3>();
     check(g, 22, 825537);
+    check_three_way(g);
     check(g, 24, 835492);
     check(g, 32, 859471);
     if (!small) {

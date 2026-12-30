@@ -6079,6 +6079,41 @@ at most 25 terms of size below four including the offset,
 with $D<10^9$, so cost numerators fit in signed 64 bits.
 The final comparisons use signed 128 bits.
 
+**How many signs per term (Computer-assisted).** On the
+$m=2$ walk, three signs per term are necessary and sufficient
+to exceed $r_*$ with an additive lower bound. Here each term
+can use its own deterministic subset of signs, however far
+apart. At $m=3$ even three signs per term fail. This is also
+a statement about polynomial degree, since each function on
+a set of signs is a multilinear polynomial in those signs.
+It concerns the binary walks. An independent AI agent checked the
+calculation. No human has read this.
+
+The [same checker](../sim/homogeneous/local-predict.cpp)
+uses small explicit distributions on sign words. Read in
+the diagram order, take six independent fair bits and form
+each output bit by parity on the subset specified by the
+absolute value of a signed mask, flipping the result for
+a negative mask. The nonempty subsets are distinct, hence
+every two outputs are independent and fair. At $m=3$ also
+add a common independent seventh bit modulo two. Every three
+outputs then have the correct joint law, since the new
+binary vectors have final coordinate one, so no odd number
+can sum to zero. Under the masks in the checker the mean
+costs are below $0.785926$ and $0.776945$ respectively.
+These also bound the means of the stated additive certificates,
+since the alternative distribution preserves each term's mean.
+
+For sufficiency at $m=2$ the checker exhibits a polynomial
+with constant term $0.8269$ on the middle eight signs. Each
+other monomial uses at most three distinct signs lying within
+four consecutive positions, so its mean vanishes. The checker
+tests the inequality on all $2^{14}$ relevant words after
+checking irrelevance of the five signs at each end.
+Both tests run with `--small` too. The parity sums use at most
+$128\cdot37$ integer scores below $4D$ each, fitting signed
+64 bits. Comparisons after rescaling use signed 128 bits.
+
 #### The number of histories needed for exact grouping
 
 **Theorem (Paper).** At $d=1.9$ and zero price use $m\ge4$
@@ -7106,6 +7141,115 @@ covering with finitely many Brownian intervals. For $H=12$
 use the original Brownian law and independent signs for the
 upper bound.
 
+#### How many words to enclose the path
+
+**Proposition (Paper).** In the [local credit problem](#how-far-a-sum-of-local-credits-can-go)
+at fixed $H>0$, the lower programs can use $\exp(O(g^2))$
+words to enclose successful paths uniformly to $3/g$ and
+converge to $M(H)$. The discarded probability is exponentially
+small in $g^2$. Conversely any code giving that uniform
+accuracy on a set of Brownian probability bounded away from
+zero needs $\exp(\Omega(g^2))$ words. This is a statement
+about recording the **path**, which need not be necessary
+for estimating its loss. It gives no convergence rate for
+the lower bound. An independent AI agent
+checked this proof. No human has read this.
+
+**Trees.** Put $m=g^2$ and use the same $n,k,U$ as in the
+rounding program. In each cell bisect recursively whenever
+the path on a piece differs from its value at the left
+endpoint by more than $1/g$ somewhere. Uniform continuity
+makes each tree finite. Record the tree and, at the leaves
+in time order, the changes of $\lfloor gB+U\rfloor$.
+Every change is ternary. The polygonal path through the
+rounded leaf endpoints divided by $g$ differs from $B$
+by at most $3/g$. The code of any block of $k$ cells has
+a known distribution, since bisection uses only increments
+and the incoming fractional part is uniform independently
+of the path.
+
+The number $S$ of splits per cell has
+$\log E\exp(S/8)<2$. Indeed it is at most the sum over
+depths $j\ge0$ of the numbers $N_j$ of bad dyadic pieces
+at that depth, counting even pieces whose ancestors stopped.
+At fixed $j$ these counts are binomial with $2^j$ trials and
+probability at most $2\exp(-2^j/2)$ by reflection and the
+Gaussian tail bound. Use Hölder with weights $w_j=2^{-j-1}$,
+then monotone convergence, to get
+$$
+ \log E e^{S/8}
+ \le\sum_j w_j\log E e^{N_j/(8w_j)}
+ \le\sum_{j\ge0} e^{-2^j/4}<2 .
+$$
+For the last step sum through $j=3$ and bound the rest by
+$e^{-4}/(1-e^{-4})$.
+
+Divide the $n$ cells into $q=\lceil n/k\rceil$ consecutive
+groups of nearly equal size. In a group of $s\le k$ cells
+require at most $24s$ splits. Under each admissible law the
+counts in the group are independent. Thus the group fails
+with probability at most $e^{-s}$ by the exponential bound.
+This gives the failure charge
+$\delta=q\exp(-\lfloor n/q\rfloor)$. A retained word has at
+most $24n$ splits overall. Writing one bit per tree vertex in
+preorder and a ternary letter per leaf gives at most
+$\sum_{j=0}^{24n} 2^{2j+n}3^{j+n}<12^{25n}$ words.
+
+**Program.** Use these words with the same block capacities,
+now for tree codes. A tree and its leaf letters here form one
+cell symbol. In the lower cost use the original uniform time
+cells. Enclose the noise on each by the range of the coded
+polygon there enlarged by $3/g$ in either direction, and at
+each grid point by the polygon value with the same allowance.
+All other bounds and tests are unchanged. In the dual, deduct
+$\lambda$ per failed group, with missing debits set to zero.
+Group tests are local. Averaging in $U$ makes each debit local
+as before. This gives the same convergence argument. The lower
+limit inequality uses the shrinking cell enclosures along
+uniformly convergent polygons, and on a block the reanchored
+polygon differs from the true reanchored path by at most $6/g$.
+
+For the converse, a single polygon, or any fixed reconstruction,
+covers Brownian probability at most $\Pr(|N(0,1)|\le3)^n$ at
+this accuracy. Indeed at each of the $n$ right cell endpoints
+conditional on the past through the cell's start, the chance
+of fitting within $3/g$ is at most this one-step probability.
+A union bound suffices even for randomised encoders with
+a fixed finite set of reconstructions.
+
+**Computability.** To bound a block probability, integrate
+over the initial uniform and the noise heights at all leaf
+endpoints, anchoring at zero. Require the given rounded
+increments and all leaf stays within $1/g$ of the left height.
+Expand the internal nonstay tests by inclusion and exclusion.
+Each term adds stay tests at some ancestors. On a leaf take
+the intersection of all required bands covering that leaf.
+Their centres are among the integration variables. The
+density factor is the Brownian transition density killed
+at the ends of that intersection, or zero for an empty
+intersection. This follows by conditioning on the endpoints
+and using independent bridges. Touching a specified band
+boundary without crossing can be ignored because each node's
+maximum displacement from its own start has no atom there.
+
+The domain is bounded since each leaf increment has magnitude
+at most $1/g$. For a leaf of length $t$ and an intersection
+$(a,a+L)$ use the usual killed kernel
+$$
+ \frac2L\sum_{j\ge1}
+ e^{-\pi^2j^2 t/(2L^2)}
+ \sin(\pi j(x-a)/L)\sin(\pi j(y-a)/L)
+$$
+inside the interval, extended by zero outside. It admits
+uniform truncation at fixed $t>0$, $0<L\le2/g$, and tends
+uniformly to zero with $L$.
+Indeed $L^{-1}\exp(-\pi^2j^2t/(4L^2))\le 1/\sqrt t$ and
+the remaining exponential is at most
+$\exp(-\pi^2j^2tg^2/16)$. Hence ordinary box enclosures
+give arbitrarily small rational errors, with only finitely
+many rounding hyperplanes as discontinuities. This estimates
+word count. The cost of integrating one probability is separate.
+
 #### Lower bounds that may fail on null sets
 
 **Theorem (Paper).** Keep the [local observation problem](#how-far-a-sum-of-local-credits-can-go).
@@ -7222,6 +7366,119 @@ These upper programs still require conditional Brownian
 integrals. Substituting the loss of the polygonal path could
 destroy the upper bound. In contrast, the [lower programs](#how-far-a-sum-of-local-credits-can-go)
 only use word probabilities and outward enclosures.
+
+#### When long observations give the same answer
+
+**Theorem (Paper).** For $11\le H\le12$, the function $V$
+is continuous in uniform norm almost surely under **every**
+law in $\mathcal P_H$, including singular ones. Consequently
+$$
+ M(H)=D(H)=M_{\rm ac}(H)
+       =\lim_{k/m\to H,\ m\to\infty}2d(A_{k,m}-b).
+$$
+In particular $M$ is continuous on $[11,12]$. An independent AI agent
+checked this proof. No human has read this.
+
+We use just the Brownian increment marginals on $[-6,5]$
+and $[-5,6]$. Almost surely every trimmed passing list is
+a limit of passing lists with strict wins, rational outside
+cuts and all widths in $(1,2)$, as in
+[the proof for Brownian paths](#removing-the-tolerance-for-joint-triples).
+This already follows on either window for lists lying
+in its interior. Indeed extend each window to a
+Brownian path on the full interval by independent increments.
+The same list passes for that extension because its comparisons
+use only increments inside the window, and sufficiently close
+approximants also stay inside. For each realised window with a
+good extension this holds simultaneously for all such lists.
+Recall that trimming and the width bound give
+$$
+ -6<x_0\le-4<x_1,\qquad x_{m-1}<4\le x_m<6 .
+$$
+Here $m$ denotes the number of bins.
+
+It remains to handle trimmed lists reaching both outside
+portions, with $x_0\le-5$ and $x_m\ge5$. Both terminal widths
+are then strictly above one. If there were any unit bin,
+a maximal unit run would lie between two slacks. Its two
+end supports are impossible since the internal cuts all lie
+in $(-4,4)$ with jointly Brownian increments there. Likewise
+there is no internal width two. Thus each internal cut has
+two-sided support, nonzero jump and sharp contact. It is the
+unique maximum or minimum of the noise on some short rational
+panel in $(-4,4)$ containing it in its interior. Use disjoint
+panels. This gives countably many specifications of the inner
+cuts visible in **both** windows.
+
+For each panel specification fix the labels of the cuts
+by those extrema, breaking ties to the left.
+On the left window consider the event
+that a specified nonterminal triple wins strictly against
+all different challengers. For the initial triple instead
+ask that there exist a rational initial endpoint in a given
+open rational neighbourhood, in its strip and giving a first
+width in $(1,2)$, for which that triple wins strictly.
+Use the corresponding event on the right window for the
+last triple. These are separate Borel tests, by the compact
+challenger checks in the original proof. Each depends only
+on its own increment marginal.
+
+We claim that each test holds at the cut specification of
+the passing list, using any stated neighbourhood containing
+the corresponding endpoint. Apply the
+[countable line argument](#changing-the-data-on-a-countable-family-of-lines)
+on the test's window. Indeed the event can be attained for
+all sufficiently small positive perturbations along a single
+rational piecewise linear direction in that window. Use a
+direction with derivative close in $L^1$ to the fitted step
+function on the triple, bounded as in the original proof.
+All specified extrema stay at exactly the original points
+under small Lipschitz perturbations, by sharp contact nearby
+and uniqueness on the rest of each panel. For nearby different
+challengers the strict single-cut decrease applies one cut at
+a time, uniformly over small perturbations and small changes
+in a terminal endpoint. This uses the nonzero jumps and
+sharp contact with both adjacent widths above one. For far
+challengers, including all two-bin proposals, the derivative
+test with the fitted step function makes the wins strict at
+the original endpoints. For any such fixed perturbation this
+persists on moving a terminal endpoint sufficiently little
+by compactness. A rational choice is possible even from
+width two, by moving the initial endpoint right or the
+final endpoint left. There is room because $x_0\le-5$
+or $x_m\ge5$ on the corresponding side.
+
+Thus no test required by a passing list fails outside a
+countable union of null sets for the two marginals. The two endpoint choices combine
+because no triple uses both endpoints and the inner cuts
+are unchanged. This includes equality at $-5$ or $5$.
+The resulting strict approximants give continuity at the
+original path. Indeed for any uniformly convergent perturbation
+maximise over the internal cuts in a small closed box as in
+[the grid argument](#passing-to-the-grids), now without the
+grid constraint. The maximisers converge to the given strict
+approximant by uniqueness, and pass eventually by compactness
+of the challenger sets. This proves the upper limit inequality,
+and lower semicontinuity gives the reverse.
+
+For $H<12$ take any law in $\mathcal P_H$ and stretch it
+by factors $a\downarrow1$ as in the binary comparison.
+On cells of length $h=12/n$ with $2h<(a-1)H$, round each
+increment divided by $\sqrt h$ down to a multiple of $1/n$.
+Refill independently from the Brownian law in each cell
+conditioned on its rounded increment. The result is absolutely
+continuous as a countable mixture of conditional product laws.
+Every interval of length at most $H$ is covered by whole
+cells of total length below $aH$, so has its exact Brownian
+increment law. As $a\downarrow1$ the filled paths converge
+in probability uniformly to the original path. Endpoint errors
+sum to at most $\sqrt h$, while both stretched and filled
+laws have tight moduli of continuity. By the continuity
+just proved and the uniform second-moment bound, the mean
+cost converges to the original mean. This gives $M_{\rm ac}=M$.
+At $12$ the equality is immediate. The conclusions follow
+from the two comparisons above and the one-sided continuity
+statements.
 
 #### Trying the pooled loss against unknown endpoints
 
