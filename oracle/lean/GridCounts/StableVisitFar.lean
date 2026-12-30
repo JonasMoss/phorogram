@@ -1,6 +1,7 @@
 module
 public import GridCounts.StableVisitWindow
 public import GridCounts.StableVisitPack
+public import GridCounts.StableSignedVisitMesh
 import Mathlib.Tactic
 
 /-! # Time localization of nearly all knots
@@ -49,38 +50,21 @@ theorem stable_visit_far_at {R ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0
         ∀ ⦃y : ℕ → ℝ⦄ ⦃m : ℕ⦄, turnNear (latticeSites 0 u) 0 (u*k) (δ*L*u) (linePath p) y m →
           ((farVisitAt u (u*k) (B/t^2) (linePrice u β) (linePath p) y m).card:ℝ) ≤ ε*L*t := by
   obtain ⟨d,hd,g,hg,hclip⟩ := stable_bridge_clip hR (half_pos hε) (half_pos hq)
-  obtain ⟨H,hH,h⟩ := stable_signed_visit_range hR (half_pos hq)
+  obtain ⟨H,hH,h⟩ := stable_signed_visit_mesh hR (half_pos hq)
   obtain ⟨T,hT,hT',he⟩ := (eventually_ge_atTop (1:ℝ) |>.and
     ((eventually_ge_atTop ((1+2/d)*H/(ε/2))).and h)).exists
-  obtain ⟨a,ha,δ,hδ,κ,hκ,M,hM,hm,hf⟩ := he
+  obtain ⟨a,ha,δ,hδ,hf⟩ := he
   have ht₀ := zero_lt_one.trans_le hT
   have hR' := zero_lt_one.trans_le hR
   let c := min g (δ/R)
-  refine ⟨2*T^6,by positivity,min a (1/4),by positivity,c,by unfold c; positivity,?_⟩
-  filter_upwards [hf,visit_scale_mesh_rate hκ hM (one_le_pow₀ hT) hm,hclip,
-    self_mem_nhdsWithin] with u hf hs hclip hu k hk hl hr β hβ t L
+  refine ⟨2*T^6,by positivity,a,ha,c,by unfold c; positivity,?_⟩
+  filter_upwards [hf,hclip,
+    self_mem_nhdsWithin] with u hf hclip hu k hk hl hr β hβ t L
   change 0 < u at hu
   have ht : 0 < t := by unfold t; positivity
   let D := (⌈(T^6/t^2)/u⌉₊ : ℝ)*u
-  have hn : 1 ≤ (⌈(T^6/t^2)/u⌉₊ : ℝ) := Nat.one_le_cast.mpr (Nat.ceil_pos.mpr (by positivity))
-  have hd' : u ≤ D := le_mul_of_one_le_left hu.le hn
-  have hD := hu.trans_le hd'
-  obtain ⟨h₁,h₂,h₃,h₄,h₅⟩ := hs
-  obtain ⟨hβ,hβ'⟩ := le_min_iff.mp hβ
-  have hv : linePrice u β ≤ D^3/4 := by
-    obtain ⟨ht₁,ht₂,_⟩ := jump_units hu (show t = _ from rfl)
-    have hw : (u^3)^((2:ℝ)/5) = 1/t^6 := by
-      apply (eq_div_iff (by positivity)).mpr
-      rw [← ht₂] at ht₁
-      convert ht₁ using 1
-      ring
-    have h₀ : 1/t^2 ≤ D := (div_le_div_of_nonneg_right (one_le_pow₀ hT)
-      (sq_nonneg t)).trans h₁
-    rw [linePrice,hw]
-    refine (mul_le_mul_of_nonneg_right ((le_abs_self β).trans hβ') (by positivity : 0 ≤ 1/t^6)).trans ?_
-    exact (show 1/4*(1/t^6) = (1/t^2)^3/4 by ring).trans_le
-      (div_le_div_of_nonneg_right (pow_le_pow_left₀ (by positivity) h₀ 3) (by norm_num))
-  obtain ⟨E,hE,he⟩ := hf k hk hl hr hd' rfl h₃ h₄ h₅ β hβ hv
+  obtain ⟨h₁,h₂,E,hE,he⟩ := hf k hk hl hr β hβ
+  have hD : 0 < D := lt_of_lt_of_le (by positivity : 0 < T^6/t^2) h₁
   obtain ⟨F,hF,hf⟩ := hclip k hk hl hr
   refine ⟨E ∪ F,(measureReal_union_le _ _).trans ((add_le_add hE hF).trans_eq
     (add_halves q)),?_⟩
