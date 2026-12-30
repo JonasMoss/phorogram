@@ -80,7 +80,7 @@ theorem longBridge_weight_sum (hu : 0 < u) (hr : 0 ≤ r) (hη : 0 < η)
   linarith only [mul_le_mul_of_nonneg_right hc (sqrt_nonneg (N:ℝ)),
     congrArg (fun s : ℝ => 2*η*r*s) (sq_sqrt hn'.le)]
 
-private theorem chord_drift {v d : ℝ} (W : ℝ → ℝ) (hbc : b < c) (hu : 0 < u)
+theorem longBridge_drift {v d : ℝ} (W : ℝ → ℝ) (hbc : b < c) (hu : 0 < u)
     (hr : 0 ≤ r) (hη : 0 < η) (hv : u ≤ v) (hv' : v ≤ c-b) (hv'' : v ≤ d)
     (h₁ : (|splitChord W b A B - W b| + r)^2 ≤ η/4*u)
     (h₂ : (splitChord W c A B - W c)^2*d ≤ η/4*(c-b)^2) :
@@ -133,7 +133,7 @@ theorem longBridge_chord_visit (hf : (S ∩ Icc 0 L).Finite)
   have ht : N*u < c-b := hN.trans_lt
     (mul_lt_of_lt_one_left (sub_pos.mpr hbc) (by linarith only [hη']))
   have hv := longBridge_visit hb hu hr he hm hη hη' hN
-    (fun i hi W hw => chord_drift W hbc hu hr hη
+    (fun i hi W hw => longBridge_drift W hbc hu hr hη
       (le_mul_of_one_le_left hu.le (by simp)) ((hk i hi).trans ht.le)
       (hk i hi) (h₁ W hw) (h₂ W hw)) (longBridge_weight_sum hu hr hη hn hc)
   intro U V
