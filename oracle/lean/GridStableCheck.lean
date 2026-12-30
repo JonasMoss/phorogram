@@ -294,6 +294,21 @@ open OracleCount.GridCone
 #check visitPair_attained
 #check stable_visit_pair
 #check stable_visit_profile
+#print signedHit
+#check stable_signed_hit_budget
+#check signed_cell_bound
+#check stable_signed_visit_mesh
+#check stable_visit_far_at
+#check stable_visit_mass_bound
+#check stable_visit_mass_pair
+#check stable_visit_clip
+#print visitDomination
+#check stable_visit_domination
+#print visitExceptions
+#check stable_visit_comparable
+#print visitBalance
+#print visitRemainder
+#check stable_visit_balance
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1447,3 +1462,58 @@ open OracleCount.GridCone
 #print axioms visit_scale_mesh
 #print axioms stable_visit_window
 #print axioms stable_visit_signed
+
+#print axioms longBridge_drift
+#print axioms Route.longBridgeMass_compl
+#print axioms signed_cell_bound
+#print axioms Route.best_height_shift_signed
+#print axioms signedCross.hit
+#print axioms signed_chord_visit
+#print axioms Route.signed_contact
+#print axioms measurableSet_signed_best
+#print axioms measurableSet_signedHit
+#print axioms signedHit_near
+#print axioms signedHit_card
+#print axioms stable_signed_hit_budget
+#print axioms stable_signed_visit_budget
+#print axioms stable_signed_visit_mesh
+#print axioms visitBalance_error
+#print axioms visitDomination.remainder
+#print axioms stable_visit_balance
+#print axioms visitBlocks_le
+#print axioms stable_visit_blocks
+#print axioms Route.visit_charge
+#print axioms stable_visit_clip
+#print axioms stable_visit_comparable
+#print axioms visit_cover_by
+#print axioms stable_visit_domination
+#print axioms stable_visit_far_at
+#print axioms visitLoad_sum
+#print axioms visitLoad_total
+#print axioms visitDomination.blocks
+#print axioms measurableSet_visitMassSet
+#print axioms volume_visitMassSet_ne_top
+#print axioms Route.visitMassSet_real
+#print axioms Route.visitMassSet_expand
+#print axioms Route.visitMass_diff
+#print axioms stable_visit_mass_bound
+#print axioms Route.visit_mass_cover
+#print axioms stable_visit_mass_pair
+#print axioms visit_mass_scale_root
+#print axioms visit_mass_scale
+#print axioms visitDomination.multiplicity
+#print axioms visit_boundary_sum
+#print axioms visit_offset
+#print axioms visit_offset_pair
+#print axioms visitBlock_eq
+#print axioms Route.farVisitAt_cell
+#print axioms Route.visit_pack_of_cells
+#print axioms Route.visit_pack_at
+#print axioms stable_signed_visit_range
+#print axioms Route.visit_ratio
+#print axioms Route.visit_reverse_ratio
+#print axioms Route.sparseVisit_card
+#print axioms stable_visit_sparse
+#print axioms visit_surplus
+#print axioms visit_surplus_lower
+#print axioms visit_tail
