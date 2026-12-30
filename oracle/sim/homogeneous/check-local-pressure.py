@@ -1,6 +1,7 @@
 """Rational bounds for the exponential test for the upper cell graph."""
 from fractions import Fraction as F
 from functools import cache
+from itertools import product
 from math import factorial, isqrt
 
 H = F(19, 160)
@@ -107,6 +108,11 @@ def entropy(law):
     return -sum(p*log_hi(p) for p in law)
 
 
+def geometric(n, ratio):
+    weights = [ratio**i for i in range(n)]
+    return [x/sum(weights) for x in weights]
+
+
 def trials():
     frequencies = [1454727, 1267627, 1103350, 959265, 833029, 722554,
                    625983, 541663, 468129, 404077, 348352, 299934,
@@ -123,10 +129,6 @@ def trials():
             for j, q in enumerate(law):
                 new[i+j] += p*q
         totals = new
-
-    def geometric(n, ratio):
-        weights = [ratio**i for i in range(n)]
-        return [x/sum(weights) for x in weights]
 
     # Independent labels. Balance the first k-1 durations at their given sum.
     for k in (5, 6):
@@ -146,6 +148,80 @@ def trials():
         yield pairs, (entropy(spans)+entropy(ends))/k
 
 
+def seven():
+    """Average the log products over simultaneous two-site shifts."""
+    spans = geometric(61, F(".92"))
+    ends = geometric(17, F(".88"))
+    pairs = {(p, q): F(0) for p in DURATIONS for q in DURATIONS}
+    gain = F(0)
+    for spare, mass in enumerate(spans):
+        r = min(spare//2, 5)
+        gain += mass*r*F(".39")/7
+        x, y = divmod(spare-2*r, 6)
+        base = [16+x+int(i >= 6-y)+2*int(i >= 6-r) for i in range(6)]
+        counts = {p: 0 for p in pairs}
+        for bits in product((0, 2), repeat=r):
+            e = [0]*(6-r)+list(bits)+[0]
+            path = [b+right-left for b, left, right in zip(base, e, e[1:])]
+            assert len(path) == 6 and sum(path) == 96+spare and min(path) >= 16 and max(path) <= 32
+            for i in range(6-r, 6):
+                assert path[i-1 if e[i] else i] >= 18
+            for p, q in zip(path, path[1:]):
+                counts[p, q] += 1
+            for q, prob in zip(DURATIONS, ends):
+                counts[q, path[0]] += prob
+                counts[path[-1], q] += prob
+        for pair, count in counts.items():
+            pairs[pair] += mass*count/(7*2**r)
+    x = F(".65")
+    assert 16**2*H**3 > x**2
+    assert F(".398")**2 * 2 * F("3.14160") < 1
+    assert log_lo(1+F(".796")*(x-x**3/6)) > F(".39")
+    return pairs, (entropy(spans)+entropy(ends))/7, gain
+
+
+def tuple_ceiling():
+    """Limits of following only a few fixed tuples in a group."""
+    for beta, v, target in [(F(".7505"), F("1.0485"), F(".808")),
+                            (F(".801"), F("1.054"), F(".872"))]:
+        scale = H**3*beta**2/v
+        c = coefficients(scale, True)
+        denom = moment(coefficients(scale, False), 16, 16)
+        b = []
+        for q in DURATIONS:
+            cost = (beta*(target*q*H+cubic(q))-beta**2*variance_half(q)/v
+                    - F(3, 2)*q*(v-1-log_lo(v)))
+            assert cost > 0
+            b.append(up(moment(c, 16, q)**2 /
+                        (denom*sum(cost**i/factorial(i) for i in range(41)))))
+        assert b[0] > b[1] > 0 and all(y*y > x*z > 0 for x, y, z in zip(b, b[1:], b[2:]))
+
+        def row(n):
+            total = sum(x**(n-i)*y**i for x, y in zip(b, b[1:]) for i in range(n))
+            return (total+b[-1]**n)*sum(b)
+
+        print("One tuple at", target, "seven-bin ratio in millionths at most",
+              (row(6)*10**6).__ceil__())
+        if target == F(".808"):
+            assert row(6) < 1 and row(6) < row(5)
+        else:
+            assert row(5) < F(".992")
+            assert row(6) < F(".476")*row(5)
+            print("Six-bin ratio in millionths at most", (row(5)*10**6).__ceil__())
+
+
+def quadratic_margin(name, threshold, c, d, t, slope, offset):
+    """Use the tangent at t as an upper bound on log(w)."""
+    assert c > 0 and slope > 0 and offset > 0
+    quadratic = 6*c*d-threshold**2
+    linear = 2*threshold*slope-12*c*d/t
+    constant = 4*c*offset-slope**2-6*c*d-12*c*d*(log_hi(t)-1)
+    assert quadratic > 0
+    margin = constant-linear**2/(4*quadratic)
+    assert margin > 0
+    print(name, "quadratic margin in millionths at least", (margin*10**6).__floor__())
+
+
 def lower_test():
     bounds = ["1.468", "1.468", "1.179", ".971", ".949", ".869"]
     points = ["1.015"]*4+[".81", ".77"]
@@ -158,7 +234,7 @@ def lower_test():
         x = moment(c, p, q)
         return log_hi(up(x)) if upper else log_lo(down(x))
 
-    for k, (pairs, combined) in enumerate(trials(), 1):
+    def test(name, pairs, combined, target, theta, t, gain=0):
         assert sum(pairs.values()) == 1 and min(pairs.values()) >= 0
 
         def mean(f):
@@ -169,21 +245,16 @@ def lower_test():
                        for (p, q), prob in pairs.items() if prob)
 
         a, c, d = mean(cubic), mean(variance_half), mean(lambda q: q)
-        theta = F(points[k-1])
         mid = g(theta, False)
         slope = (mid-g(theta-step, True))/step
         intercept = mid-theta*(g(theta+step, True)-mid)/step
-        threshold = F(bounds[k-1])*d*H+a
-        assert slope > 0 and combined+intercept > 0
-        # Bound log(w) by its tangent at t in the squared inequality.
-        t = F(tangents[k-1])
-        quadratic = 6*c*d-threshold**2
-        linear = 2*threshold*slope-12*c*d/t
-        constant = 4*c*(combined+intercept)-slope**2-6*c*d-12*c*d*(log_hi(t)-1)
-        assert quadratic > 0
-        margin = constant-linear**2/(4*quadratic)
-        assert margin > 0
-        print("Block", k, "quadratic margin in millionths at least", (margin*10**6).__floor__())
+        threshold = target*d*H+a
+        quadratic_margin(name, threshold, c, d, t, slope+gain, combined+intercept)
+        if gain:
+            quadratic_margin(name, threshold, c, d, t, slope, combined+intercept+gain)
+
+    for k, (pairs, combined) in enumerate(trials(), 1):
+        test(f"Block {k}", pairs, combined, F(bounds[k-1]), F(points[k-1]), F(tangents[k-1]))
     # For residues 2 and 3, two adjacent lengths can be swapped
     # between neighbours of lengths a and a+1. Use the log gain
     # (1/5) min(theta, 1) from the sign of the earlier split cell.
@@ -194,17 +265,9 @@ def lower_test():
     delta = F(".398")*(F(".61")-F(".61")**3/6)
     assert F(".398")**2 * 2 * F("3.14160") < 1
     assert delta-delta**2/2 > F(".20")
-    threshold = F(".872")*d*H+a
-    for extra_slope, extra_constant in [(gain, 0), (0, gain)]:
-        aa = slope+extra_slope
-        quadratic = 6*c*d-threshold**2
-        linear = 2*threshold*aa-12*c*d/t
-        constant = 4*c*(combined+intercept+extra_constant)-aa**2-6*c*d-12*c*d*(log_hi(t)-1)
-        assert quadratic > 0
-        margin = constant-linear**2/(4*quadratic)
-        print("Swap margin in millionths at least", (margin*10**6).__floor__())
-        assert margin > 0
-    assert k == len(bounds)
+    test("Swap", pairs, combined, F(".872"), F(".77"), F("1.027"), gain)
+    pairs, combined, gain = seven()
+    test("Shifts", pairs, combined, F(".880"), F(".72"), F("1.025"), gain)
 
 
 if __name__ == "__main__":
@@ -212,4 +275,5 @@ if __name__ == "__main__":
         raise RuntimeError("Run with assertions enabled")
     upper_test()
     lower_test()
+    tuple_ceiling()
     print("Pressure matrix checks passed")

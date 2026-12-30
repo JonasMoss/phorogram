@@ -4669,6 +4669,116 @@ the two resulting quadratics separately at the claimed
 threshold. This rules out six bins for that upper-score
 budget, without deciding the value of $P_G$.
 
+#### Choosing five cuts together
+
+**Two positions per cut (Computer-assisted).** At $m=16,d=1.9$,
+the sign of a single increment between each pair of candidate
+positions suffices to prove $z_7>0.880$. Thus seven bins cannot
+meet the proposed $0.872$ budget for the upper pressure, either.
+The [rational checker](../sim/homogeneous/check-local-pressure.py)
+verifies this and the limitation on fixed lists below. An
+independent AI agent checked the argument and code. No human
+has read this.
+
+Keep the preceding and last durations independent with the
+same law as in the six-bin calculation. Choose the total of
+the first six durations as $96+a$, independently, with mass
+proportional to $0.92^a$ on $0\le a\le60$. Put
+$r=\min(5,\lfloor a/2\rfloor)$. Start the six durations
+at 16. Distribute $a-2r$ extra sites evenly, giving the
+remainder to the last bins. Add two sites to each of the
+last $r$ bins. Call the resulting durations $b_1,\ldots,b_6$.
+
+At each of the last $r$ internal cuts among these six bins,
+either keep the cut or move it two sites to the right.
+Write $e_i$ for the shift after bin $i$, zero at all other
+positions including both ends. The durations become
+$b_i+e_i-e_{i-1}$. The checker verifies feasibility for every
+choice and every $a$. In particular the site **between**
+the two possible cut positions is always a continuation.
+If the earlier cut is used, this site has age one in a
+bin of length at least 18. If the later cut is used it
+is one site before the end of a bin of length at least 18.
+
+Use the earlier cut for a positive increment at that
+intervening site, the later cut otherwise. Under the
+normalised exponential law of any specified list the
+$r$ tested sites are independent, each with probability
+at least $\Phi(16h^{3/2}\theta)$ of selecting that list's
+choice. This uses the coefficient $(q-2a')h$ at age $a'$
+of a duration $q$, including its sign. The events selecting
+the $2^r$ lists partition the paths. Sum their integrals
+and bound the arithmetic mean of their matrix products
+by the geometric mean from below. The resulting log
+lower bound is the **uniform** mean of the log products
+plus at least
+$$
+ r\log(2\Phi(0.65\theta))\ \ge\ 0.39r\min(\theta,1).
+$$
+Use concavity up to one and monotonicity thereafter.
+At one use the same Gaussian density bound as at six bins.
+
+Average the transition counts over the uniform shifts,
+the spare length and the two outer durations. Only the
+two labels contribute to the row entropy. The factor $2^r$
+has already been counted in the sign gain. As in the
+six-bin proof add $0.39 E r/7$ to either the slope or
+the intercept. Both quadratic checks pass with secants
+at $0.72$ and log tangent at $1.025$.
+
+**How many fixed tuples are needed (Computer-assisted).** At
+$m=16,d=1.9$ no test using just one fixed tuple per label
+$(p,q,s)$ in place of the within-group maximum can prove
+a lower bound of $0.808$ on $z_k$ for any $k\ge7$. Even
+the maximum over $2^{k-6}$ fixed tuples per label cannot
+reach $0.872$ for any $k\ge6$. Tuples may depend on
+$(p,q,s)$ and on the test parameters. They are fixed before
+seeing the cells. This limits lower bounds obtained solely by
+this restriction, including those with an optimised conditional
+label law. It gives no upper bound on $z_k$ or $P_G$.
+
+To check this, use $u_p=M_{p,16}(\theta)$. The same
+nonpositive covariance as in the swap argument, with tilt
+at $16,16$ and nonnegative exponents proportional to
+$p-16,q-16$, gives
+$$
+ T_{pq}u_q/u_p\le T_{16,q}M_{16,q}/M_{16,16}.
+$$
+Let $b_i$ bound this last expression at $q=16+i$ for
+$i=0,\ldots,16$. Use the rational checker to take decreasing,
+strictly log-concave bounds. For a given final duration and
+sum of the first $n=k-1$ durations, the product of these
+bounds is greatest when the first $n$ durations differ
+by at most one. Indeed moving one site from the larger of
+two durations to the smaller increases the product if
+they differ by at least two. Thus for one fixed tuple
+per label the row ratio is at most
+$$
+ R_n=\left(\sum_i b_i\right)
+ \left[b_{16}^n+\sum_{i=0}^{15}\sum_{j=0}^{n-1}
+                    b_i^{n-j} b_{i+1}^{j}\right].
+$$
+For $N$ tuples take $NR_n$ by summing the exponentials.
+The sequence $R_n$ is log-concave. Indeed, set
+$c_i=(1-b_{i+1}/b_i)^{-1}$ and $c_{16}=1$. The brackets,
+divided by $b_0^n$, equal
+$$
+ c_0-\sum_{i=1}^{16}(c_{i-1}-c_i)(b_i/b_0)^n.
+$$
+This is positive and concave in $n>0$ since the $c_i$
+decrease. Hence $R_{n+1}/R_n$ is nonincreasing.
+
+At $z=0.808,\beta=0.7505,v=1.0485$ the checker gives
+$R_6<1$ and $R_6<R_5$. At $z=0.872,\beta=0.801,v=1.054$
+it gives $R_5<0.992$ and $R_6/R_5<0.476$. Thus in the
+second case $R_{k-1}<0.992(0.476)^{k-6}$.
+The stated restricted matrices have spectral radius
+strictly below one at these parameters, with the bounds
+persisting just below the respective targets by continuity
+for each fixed $k$ (there are finitely many lists).
+An independent AI agent checked the proof and code. No human
+has read this.
+
 #### All tilts from cell extrema
 
 **Theorem (Paper).** Both sides of [(EX)](#measuring-what-one-extra-interval-contributes)
@@ -17244,19 +17354,12 @@ a smaller one using the [height menu](#reading-one-cell-at-a-time).
 
 **First calculation to try.** On the upper side, use
 [groups of bins](#keeping-the-best-split-inside-each-group).
-The matrix retains only the preceding duration. Before
-integrating any random maxima, strengthen the lower test on
-the best attainable matrix bound at each group size. The
-rational checks exclude groups of one through six for this
-budget. Start at seven. Try several feasible orders at the
-same span using the sign test above or simultaneous tests
-on disjoint cells. Try a distribution on the group span
-and last duration depending on the preceding duration, with
-stationary last-duration marginal. In the Jensen argument
-use the conditional entropy of those two labels given the
-preceding duration. If this necessary bound exceeds $0.872$,
-move to larger groups. A low necessary bound by itself gives
-no sufficient test.
+The rational checks exclude groups of one through seven for
+this budget. Start at eight. Try several positions at once
+for each of the internal cuts, using the minimum on a
+window of cells. The [fixed list limitation](#choosing-five-cuts-together)
+shows how many alternatives are needed. A low necessary
+bound by itself gives no sufficient test.
 For surviving sizes, estimate the difference between taking
 the best split and summing over splits at fixed span and
 last duration. Price the whole group on the **same** cells.
