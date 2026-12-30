@@ -26,25 +26,31 @@ variable {k : ℕ} {A : VisitLayout k} {u D K J H κ v T b β a r W d G t M η �
     {N N' F' G' E ζ : ℝ}
     {ρ K₀ η₀ M₀ : ℝ} {n : ℕ}
 
-def VisitWitness.disjointEnds
+def VisitWitness.disjointAt
     (X : VisitWitness (A.scheme u) (A.group u) u D D K v T (lineSteps k 0 u p) P)
     (Y : VisitWitness (A.scheme u) (A.group u) u D D K v T (lineSteps k 0 u w) R)
-    (σ M F η B E t d H : ℝ) (n : ℕ) : Prop :=
-  ∃ Z : Finset ℝ, (Z.card:ℝ) ≤ 12*E ∧ X.agree Y Z ∧
+    (σ M F η B E t d H : ℝ) (n : ℕ) (Z : Finset ℝ) : Prop :=
+  (Z.card:ℝ) ≤ 12*E ∧ X.agree Y Z ∧
     X.left.pieceWidths Z n t d H ∧ Y.right.pieceWidths Z n t d H ∧
     (∀ i, visitReturns (linePath p) B 0 X.left Y.right Z i = ∅) ∧
     visitDisjointEnds (linePath p) (linePath w) X.left Y.right Z σ M F η B (n*H/t^2) T
 
-theorem VisitWitness.disjoint_ends
+def VisitWitness.disjointEnds
+    (X : VisitWitness (A.scheme u) (A.group u) u D D K v T (lineSteps k 0 u p) P)
+    (Y : VisitWitness (A.scheme u) (A.group u) u D D K v T (lineSteps k 0 u w) R)
+    (σ M F η B E t d H : ℝ) (n : ℕ) : Prop :=
+  ∃ Z : Finset ℝ, X.disjointAt Y σ M F η B E t d H n Z
+
+theorem VisitWitness.disjoint_at
     (hX : X.completeAt β) (hY : Y.completeAt β)
-    (h : X.boundedEnds Y σ M F η B E t d H n)
+    (h : X.boundedAt Y σ M F η B E t d H n Z)
     (ht : 0 < t) (hD : 0 < H) (hF : 1 ≤ F) (hM : 4*F ≤ M)
     (hσ : |σ| ≤ 1) (hB : 8*(n*H/t^2)^2 ≤ B) :
-    X.disjointEnds Y σ M F η B E t d H n := by
-  obtain ⟨Z,hz,ha,h₁,h₂,hl,⟨hb,G,hg,he⟩,hh⟩ := h
+    X.disjointAt Y σ M F η B E t d H n Z := by
+  obtain ⟨hz,ha,h₁,h₂,hl,⟨hb,G,hg,he⟩,hh⟩ := h
   have ho := X.refBest
   rw [hX.sample] at ho
-  refine ⟨Z,hz,ha,h₁,h₂,hl,hh.disjoint hX.routeLeft hY.routeRight ho Y.markRight.1
+  refine ⟨hz,ha,h₁,h₂,hl,hh.disjoint hX.routeLeft hY.routeRight ho Y.markRight.1
     (fun i => (X.markLeft.2 i).2.1) (fun i => (Y.markRight.2 i).2.1)
     h₁ ht hD hb hz hF hM hσ hB hl hg he ?_⟩
   intro i
@@ -54,6 +60,15 @@ theorem VisitWitness.disjoint_ends
     (mem_Icc.mp (mem_filter.mp hn).1).2 (mem_filter.mp hn).2.1,
     fun l hn => h.2 l (mem_Icc.mp (mem_filter.mp hn).1).1
     (mem_Icc.mp (mem_filter.mp hn).1).2 (mem_filter.mp hn).2.1⟩
+
+theorem VisitWitness.disjoint_ends
+    (hX : X.completeAt β) (hY : Y.completeAt β)
+    (h : X.boundedEnds Y σ M F η B E t d H n)
+    (ht : 0 < t) (hD : 0 < H) (hF : 1 ≤ F) (hM : 4*F ≤ M)
+    (hσ : |σ| ≤ 1) (hB : 8*(n*H/t^2)^2 ≤ B) :
+    X.disjointEnds Y σ M F η B E t d H n := by
+  obtain ⟨Z,h⟩ := h
+  exact ⟨Z,VisitWitness.disjoint_at hX hY h ht hD hF hM hσ hB⟩
 
 def visitDisjointComparison (k : ℕ) [NeZero k] (u D K J H κ v T C b σ M η β F B E t d D' : ℝ) (n : ℕ)
     (p w : Path × Path) : Prop :=
