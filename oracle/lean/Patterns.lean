@@ -26,6 +26,7 @@ public import Patterns.WindowPlace
 public import Patterns.WindowDebit
 public import Patterns.WindowCharge
 public import Patterns.WindowStrict
+public import Patterns.Template
 
 /-! # The recursive oracle that cuts into several pieces
 
@@ -64,6 +65,7 @@ The files are:
 * `WindowCheap` and `WindowPlace` control replacement costs and find a node for the target.
 * `WindowDebit` and `WindowCharge` charge the gap to every old competitor, at most one per leaf.
 * `WindowStrict` proves that an invisible tree forces a uniform saving at every phase.
+* `Template` decides whether every ordered tree occurs in some expansion.
 * `Group`, `GroupRisk`: adding a missing split can have vanishing mean advantage.
 * `GroupWindow`: the missing midpoint split is visible in a double-length interval.
 * `Prune`, `Value`: short nodes can be pruned, wide bins can be cut, and few trees remain.

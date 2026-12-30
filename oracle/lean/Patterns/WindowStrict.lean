@@ -18,10 +18,14 @@ open scoped NNReal Topology
 variable {ι κ : Type} {S : ι → Pattern} {T : κ → Pattern} {u : PTree T}
     {l r L c η ε g a s : ℝ} {w v : ℝ → ℝ} {n : ℕ}
 
-theorem forces [Nonempty ι] (hinv : ¬ Visible S (u.marks 0 1))
+/-- It suffices to separate the target at windows reachable by old splits.
+The competitor can use any old tree on the same root. See §8. -/
+theorem forces_at [Nonempty ι] {σ : ℝ} (hσ : 0 < σ)
+    (miss : ∀ L a s, 0 ≤ a → a+s ≤ L → 0 < s → Reach S 0 L a (a+s) →
+      ∀ t : PTree S, ¬ Match (u.marks 0 1) (clipMarks (t.marks ((0-a)/s) ((L-a)/s))) σ)
     (hf : Fine S η) (hη : η ≤ 1) :
     ∃ A > (0:ℝ), ∃ ε > (0:ℝ), ∃ δ > (0:ℝ), ∃ g > (0:ℝ), Forces S u η A 12 ε δ g := by
-  obtain ⟨A,hA,δ,hδ,g,hg,hgap⟩ := capped_gap hinv hf.pos
+  obtain ⟨A,hA,δ,hδ,g,hg,hgap⟩ := capped_of_mismatch S u hσ hf.pos
   let k := min (1/24) (g/640)
   have hk : 0 < k := lt_min (by norm_num) (by positivity)
   have hk' : k ≤ 1/24 := min_le_left _ _
@@ -29,7 +33,7 @@ theorem forces [Nonempty ι] (hinv : ¬ Visible S (u.marks 0 1))
   refine ⟨A,hA,ε,he,δ,hδ,g/2,half_pos hg,?_⟩
   intro L n hL w hflat
   have hc := hcheap n w hflat
-  obtain ⟨a,s,ha,hb,hs,hs',upper⟩ := place hf hη hc hk' hL (by positivity : 0 < g/4)
+  obtain ⟨a,s,ha,hb,hs,hs',addr,upper⟩ := place_at hf hη hc hk' hL (by positivity : 0 < g/4)
   refine ⟨a,s,ha,hb,hs,hs',?_⟩
   intro v hv
   have h₀ : 0 ≤ (n : ℝ) := Nat.cast_nonneg _
@@ -42,7 +46,19 @@ theorem forces [Nonempty ι] (hinv : ¬ Visible S (u.marks 0 1))
   apply le_ciInf
   intro t
   have saved := recover hf hc hk hk' (by linarith : η ≤ L) ha hb hs' hv.1 t
-  linarith only [saved,high,low t,show k ≤ g/640 from min_le_right _ _]
+  have lower := low t (miss L a s hl hr (hf.pos.trans_le hs) addr t)
+  linarith only [saved,high,lower,show k ≤ g/640 from min_le_right _ _]
+
+theorem forces [Nonempty ι] (hinv : ¬ Visible S (u.marks 0 1))
+    (hf : Fine S η) (hη : η ≤ 1) :
+    ∃ A > (0:ℝ), ∃ ε > (0:ℝ), ∃ δ > (0:ℝ), ∃ g > (0:ℝ), Forces S u η A 12 ε δ g := by
+  unfold Visible at hinv
+  push Not at hinv
+  obtain ⟨σ,hσ,fail⟩ := hinv
+  apply forces_at hσ _ hf hη
+  intro L a s ha hL hp _ t
+  exact fail _ _ t (div_nonpos_of_nonpos_of_nonneg (by linarith) hp.le)
+    ((one_le_div hp).mpr (by linarith))
 
 variable [Finite ι] [Nonempty ι]
 

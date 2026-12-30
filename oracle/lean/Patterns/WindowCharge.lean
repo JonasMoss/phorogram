@@ -138,12 +138,13 @@ private theorem physical_due (t : PTree S) (a L : ℝ) (hs : 0 < s) (v : ℝ →
 
 /-- The height 12 is fixed. Distant cuts cost at least one in the
 capped charge, and the target costs less than one even with the margin. -/
-theorem capped_gap (hinv : ¬ Visible S (u.marks 0 1)) (hη : 0 < η) :
+theorem capped_of_mismatch (S : ι → Pattern) (u : PTree T) {σ : ℝ} (hσ : 0 < σ) (hη : 0 < η) :
     ∃ A > (0:ℝ), ∃ δ > (0:ℝ), ∃ g > (0:ℝ),
     ∀ (a s c L : ℝ) (w v : ℝ → ℝ), 0 ≤ a → a+s ≤ L → a ≤ c → c ≤ a+s →
       η ≤ s → s ≤ 1 → Patch u A 12 δ c a s w v → ∀ t : PTree S,
+        ¬ Match (u.marks 0 1) (clipMarks (t.marks ((0-a)/s) ((L-a)/s))) σ →
         u.fold (bill 1 v) a (a+s) + g ≤ t.fold (debit a s v) 0 L := by
-  obtain ⟨A,hA,ρ,hρ,alt⟩ := invisible_gap hinv
+  obtain ⟨A,hA,ρ,hρ,alt⟩ := gap_of_mismatch S u hσ
   obtain ⟨m,hm,hw⟩ := u.min_width
   let g := min (1/4) (η^3*ρ/24)
   have hg : 0 < g := lt_min (by norm_num) (by positivity)
@@ -152,7 +153,7 @@ theorem capped_gap (hinv : ¬ Visible S (u.marks 0 1)) (hη : 0 < η) :
   obtain ⟨hd,he⟩ := lt_min_iff.mp hsmall
   have hsq : 4*δ^2 ≤ g*η*m^2 := by nlinarith
   refine ⟨A,hA,δ,hδ,g,hg,?_⟩
-  intro a s c L w v ha hL hc hc' hs hs' hpatch t
+  intro a s c L w v ha hL hc hc' hs hs' hpatch t miss
   have hp := hη.trans_le hs
   let l := (0-a)/s
   let r := (L-a)/s
@@ -176,7 +177,7 @@ theorem capped_gap (hinv : ¬ Visible S (u.marks 0 1)) (hη : 0 < η) :
   have upper := target_le hg hη hs hm hw hsq small
   rw [normalized u v a (w c) hp,physical_due t a L hp v]
   change u.fold (cost s V) 0 1 + g ≤ t.fold (due a s v) l r
-  rcases alt l r hl hr t with ⟨z,hz,far⟩|bias
+  rcases alt l r hl hr t miss with ⟨z,hz,far⟩|bias
   · have h₀ : A ≤ |0-z| := far 0 (Or.inl rfl)
     have h₁ : A ≤ |1-z| := far 1 (Or.inr (Or.inl rfl))
     have hz₀ : z ≠ 0 := by rintro rfl; simp at h₀; linarith
@@ -207,6 +208,22 @@ theorem capped_gap (hinv : ¬ Visible S (u.marks 0 1)) (hη : 0 < η) :
     linarith only [upper,show g ≤ η^3*ρ/24 from min_le_right _ _,
       mul_le_mul_of_nonneg_left bias (pow_pos hp 3).le,
       mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hη.le hs 3) hρ.le]
+
+theorem capped_gap (hinv : ¬ Visible S (u.marks 0 1)) (hη : 0 < η) :
+    ∃ A > (0:ℝ), ∃ δ > (0:ℝ), ∃ g > (0:ℝ),
+    ∀ (a s c L : ℝ) (w v : ℝ → ℝ), 0 ≤ a → a+s ≤ L → a ≤ c → c ≤ a+s →
+      η ≤ s → s ≤ 1 → Patch u A 12 δ c a s w v → ∀ t : PTree S,
+        u.fold (bill 1 v) a (a+s) + g ≤ t.fold (debit a s v) 0 L := by
+  unfold Visible at hinv
+  push Not at hinv
+  obtain ⟨σ,hσ,fail⟩ := hinv
+  obtain ⟨A,hA,δ,hδ,g,hg,h⟩ := capped_of_mismatch S u hσ hη
+  refine ⟨A,hA,δ,hδ,g,hg,?_⟩
+  intro a s c L w v ha hL hc hc' hs hs' hpatch t
+  have hp := hη.trans_le hs
+  exact h a s c L w v ha hL hc hc' hs hs' hpatch t
+    (fail _ _ t (div_nonpos_of_nonpos_of_nonneg (by linarith) hp.le)
+      ((one_le_div hp).mpr (by linarith)))
 
 #print axioms capped_gap
 

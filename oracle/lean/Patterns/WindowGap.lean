@@ -210,13 +210,11 @@ private theorem shrink (x : ℝ) (hm : 0 < m) :
 /-- A uniform alternative for every old tree on any containing interval.
 Either an old cut is far from all target marks, or the bias from just
 the parts of its cells in the window exceeds the target by a fixed gap. -/
-theorem invisible_gap (h : ¬ Visible S (u.marks 0 1)) :
+theorem gap_of_mismatch (S : ι → Pattern) (u : PTree T) {σ : ℝ} (hσ : 0 < σ) :
     ∃ a > (0:ℝ), ∃ ρ > (0:ℝ), ∀ l r, l ≤ 0 → 1 ≤ r → ∀ t : PTree S,
+      ¬ Match (u.marks 0 1) (clipMarks (t.marks l r)) σ →
       (∃ z ∈ clipMarks (t.marks l r), ∀ x ∈ u.marks 0 1, a ≤ |x-z|) ∨
       u.fold cube 0 1 + ρ ≤ t.fold localCube l r := by
-  unfold Visible at h
-  push Not at h
-  obtain ⟨σ,hσ,fail⟩ := h
   obtain ⟨m,hm,hw⟩ := u.min_width
   obtain ⟨c,hc,hc',hgood⟩ := shrink (u.fold cube 0 1) hm
   obtain ⟨a,ha,hs⟩ := exists_between
@@ -224,11 +222,11 @@ theorem invisible_gap (h : ¬ Visible S (u.marks 0 1)) :
   obtain ⟨haσ,ha'⟩ := lt_min_iff.mp hs
   obtain ⟨ham,hac⟩ := lt_min_iff.mp ha'
   refine ⟨a,ha,_,sub_pos.mpr hgood,?_⟩
-  intro l r hl hr t
+  intro l r hl hr t fail
   by_cases close : ∀ z ∈ clipMarks (t.marks l r), ∃ x ∈ u.marks 0 1, |x-z| < a
   · have miss : ¬ ∀ p ∈ u.marks 0 1, ∃ z ∈ clipMarks (t.marks l r), |z-p| < a := by
       intro hit
-      apply fail l r t hl hr
+      apply fail
       constructor
       · intro p hp
         obtain ⟨z,hz,hzp⟩ := hit p hp
@@ -243,6 +241,16 @@ theorem invisible_gap (h : ¬ Visible S (u.marks 0 1)) :
     exact projected hm hw hc hc' ha ham (by linarith) hl hr hp hmiss close
   · push Not at close
     exact Or.inl close
+
+theorem invisible_gap (h : ¬ Visible S (u.marks 0 1)) :
+    ∃ a > (0:ℝ), ∃ ρ > (0:ℝ), ∀ l r, l ≤ 0 → 1 ≤ r → ∀ t : PTree S,
+      (∃ z ∈ clipMarks (t.marks l r), ∀ x ∈ u.marks 0 1, a ≤ |x-z|) ∨
+      u.fold cube 0 1 + ρ ≤ t.fold localCube l r := by
+  unfold Visible at h
+  push Not at h
+  obtain ⟨σ,hσ,fail⟩ := h
+  obtain ⟨a,ha,ρ,hρ,alt⟩ := gap_of_mismatch S u hσ
+  exact ⟨a,ha,ρ,hρ,fun l r hl hr t => alt l r hl hr t (fail l r t hl hr)⟩
 
 #print axioms invisible_gap
 

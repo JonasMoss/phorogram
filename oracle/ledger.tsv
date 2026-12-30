@@ -487,7 +487,7 @@ split-trees	proof	oracle/lean/Patterns/Visibility.lean	1621	0
 split-trees	proof	oracle/lean/Patterns/Third.lean	614	0
 split-trees	proof	oracle/lean/Patterns/WindowCost.lean	2022	0
 split-trees	proof	oracle/lean/Patterns/WindowTransfer.lean	1998	0
-split-trees	proof	oracle/lean/Patterns/WindowGap.lean	1956	0
+split-trees	proof	oracle/lean/Patterns/WindowGap.lean	2064	0
 split-trees	proof	oracle/lean/Patterns/WindowPath.lean	1991	0
 split-trees	proof	oracle/lean/Patterns/WindowShift.lean	1250	0
 split-trees	proof	oracle/lean/Patterns/WindowMean.lean	1686	0
@@ -509,10 +509,11 @@ split-trees	proof	oracle/lean/Patterns/WindowEnvelope.lean	1503	0
 split-trees	proof	oracle/lean/Patterns/WindowBridge.lean	1366	0
 split-trees	proof	oracle/lean/Patterns/WindowPatch.lean	1131	0
 split-trees	proof	oracle/lean/Patterns/WindowCheap.lean	1136	0
-split-trees	proof	oracle/lean/Patterns/WindowPlace.lean	1162	0
+split-trees	proof	oracle/lean/Patterns/WindowPlace.lean	1382	0
 split-trees	proof	oracle/lean/Patterns/WindowDebit.lean	1120	0
-split-trees	proof	oracle/lean/Patterns/WindowCharge.lean	1853	0
-split-trees	proof	oracle/lean/Patterns/WindowStrict.lean	810	0
+split-trees	proof	oracle/lean/Patterns/WindowCharge.lean	2046	0
+split-trees	proof	oracle/lean/Patterns/WindowStrict.lean	983	0
+split-trees	proof	oracle/lean/Patterns/Template.lean	2201	0
 taut-string	base	oracle/notes/taut-string.md	1290	0
 taut-string	proof	oracle/notes/string-pilot-k.md	1401	0
 taut-string	proof	oracle/notes/string-pilot-samples.md	2189	0

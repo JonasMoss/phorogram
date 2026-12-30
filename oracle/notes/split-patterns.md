@@ -930,6 +930,11 @@ two errors, the saving is at least $h/2$. Thus `Window.invisible_trials`
 supplies the uniform probability bound and `Window.strict_gain` proves
 the strict direction of Theorem 10. No human has read these proofs.
 
+The proof actually requires separation only at windows reached by
+following old splits from the common root. `Window.place_at` records
+this path. `Window.forces_at` uses the resulting restricted hypothesis,
+still comparing against **every** old competitor on that root.
+
 ### Lean work remaining
 
 **Paper.** The extension of Theorem 10 to infinite menus satisfying
@@ -988,7 +993,9 @@ nodes and each has probability bounded below of being good. This
 proves the strict gap per unit length and hence for the profiles.
 $\square$
 
-**Procedure.** Keep the set of all rooted subtrees of the templates,
+**Procedure (Lean).** [Template](../lean/Patterns/Template.lean)
+proves the finite test for occurrence (`Template.complete_iff`).
+Keep the set of all rooted subtrees of the templates,
 including the leaf. For an input tree record the subset of these shapes
 that match it after filling their leaves with expanded old trees. A
 leaf input has the singleton leaf state. For an internal node record a
@@ -1002,9 +1009,11 @@ sees a template subtree with old trees at its leaves.
 
 Start at the leaf state and close under every ordered $k$-tuple of
 states. Only finitely many subsets exist. The empty state is reachable
-exactly in the strict case. The [implementation](../sim/splitconst/templates.py)
-retains a witness tree and skips any state containing an already
-retained one. This is safe since the transition is increasing in each
+exactly in the strict case. Lean bounds the number of rounds by
+$2^m$ for $m$ distinct template subtrees, since each nonfinal round
+adds a state. The [Python implementation](../sim/splitconst/templates.py)
+retains a witness tree. Both implementations skip states containing
+an already retained one. This is safe since the transition is increasing in each
 child state. At termination every attainable state contains a retained
 state, by induction on the input.
 

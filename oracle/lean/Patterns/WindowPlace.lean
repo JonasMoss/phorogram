@@ -62,24 +62,31 @@ private theorem short_leaf (hcheap : Cheap S u n η k w) (hk : k ≤ 1/24)
   linarith only [ht,hi',hd,hdiff,size,mul_le_mul_of_nonneg_right hk (by linarith : 0 ≤ (e.2-e.1)^3),
     div_nonneg (sq_nonneg (w e.2-w e.1)) (by linarith : 0 ≤ e.2-e.1)]
 
+/-- Follow any finite sequence of child choices in this menu. -/
+inductive Reach (S : ι → Pattern) : ℝ → ℝ → ℝ → ℝ → Prop
+  | root (l r : ℝ) : Reach S l r l r
+  | down {l r a b : ℝ} (i : ι) (j : Fin (S i).k)
+      (h : Reach S ((S i).knot l r j) ((S i).knot l r (j+1)) a b) :
+      Reach S l r a b
+
 private theorem descend (hf : Fine S η) (t : PTree S)
     (hc : center n ∈ Ico l r) (hη : η ≤ r-l)
     (hs : ∀ e ∈ t.bins l r, center n ∈ Ico e.1 e.2 → e.2-e.1 ≤ 1) :
     ∃ a b : ℝ, l ≤ a ∧ b ≤ r ∧ a ≤ center n ∧ center n ≤ b ∧ η ≤ b-a ∧ b-a ≤ 1 ∧
-      ∀ v, (∀ x, x ≤ a ∨ b ≤ x → v x = w x) →
+      Reach S l r a b ∧ ∀ v, (∀ x, x ≤ a ∨ b ≤ x → v x = w x) →
         stage S u (n+1) v l r ≤ t.fold (offer u n w) l r + u.fold (bill 1 v) a b := by
   induction t generalizing l r with
   | leaf =>
     have hw : r-l ≤ 1 := hs (l,r) (by simp [PTree.bins]) hc
     have ha : Active (n+1) l r := ⟨n,by omega,by linarith [hc.2],by linarith [hc.1]⟩
-    refine ⟨l,r,le_rfl,le_rfl,hc.1,hc.2.le,hη,hw,fun v _ => ?_⟩
+    refine ⟨l,r,le_rfl,le_rfl,hc.1,hc.2.le,hη,hw,.root _ _,fun v _ => ?_⟩
     apply (stage_le .leaf).trans
     rw [PTree.fold,offer,ite_eq_left ha]
     exact (min_le_right _ _).trans (le_add_of_nonneg_left (fold_offer_nonneg .leaf))
   | node i d ih =>
     by_cases h : r-l ≤ 1
     · have ha : Active (n+1) l r := ⟨n,by omega,by linarith [hc.2],by linarith [hc.1]⟩
-      refine ⟨l,r,le_rfl,le_rfl,hc.1,hc.2.le,hη,h,fun v _ => ?_⟩
+      refine ⟨l,r,le_rfl,le_rfl,hc.1,hc.2.le,hη,h,.root _ _,fun v _ => ?_⟩
       apply (stage_le .leaf).trans
       rw [PTree.fold,offer,ite_eq_left ha]
       exact (min_le_right _ _).trans (le_add_of_nonneg_left (fold_offer_nonneg _))
@@ -88,10 +95,10 @@ private theorem descend (hf : Fine S η) (t : PTree S)
     have hw : η ≤ (S i).knot l r (j+1) - (S i).knot l r j := by
       rw [Pattern.knot_diff]
       exact (hf.le _ _).trans (le_mul_of_one_le_right ((S i).pos _).le (le_of_not_ge h))
-    obtain ⟨a,b,hl,hr,ha,hb,hm,hw',hgood⟩ := ih j hj hw
+    obtain ⟨a,b,hl,hr,ha,hb,hm,hw',addr,hgood⟩ := ih j hj hw
       (fun e he => hs e (PTree.mem_node j he))
     refine ⟨a,b,((S i).le_knot hlr.le _).trans hl,
-      hr.trans ((S i).knot_le hlr.le j.isLt),ha,hb,hm,hw',?_⟩
+      hr.trans ((S i).knot_le hlr.le j.isLt),ha,hb,hm,hw',.down i j addr,?_⟩
     intro v hv
     refine (stage_cut i).trans ?_
     rw [PTree.fold,← Finset.add_sum_erase _ _ (Finset.mem_univ j),
@@ -108,23 +115,33 @@ private theorem descend (hf : Fine S η) (t : PTree S)
     · exact Or.inr (hr.trans (((S i).knot_mono hlr.le
         (show j.val+1 ≤ k.val from hlt)).trans hx.1))
 
+theorem place_at (hf : Fine S η) (hη : η ≤ 1)
+    (hcheap : Cheap S u n η k w) (hk : k ≤ 1/24)
+    (hL : 12*((n:ℝ)+1) ≤ L) (hg : 0 < g) :
+    ∃ a s : ℝ, a ≤ center n ∧ center n ≤ a+s ∧ η ≤ s ∧ s ≤ 1 ∧
+      Reach S 0 L a (a+s) ∧ ∀ v, (∀ x, x ≤ a ∨ a+s ≤ x → v x = w x) →
+        stage S u (n+1) v 0 L ≤ stage S u n w 0 L + g + u.fold (bill 1 v) a (a+s) := by
+  have h₀ : 0 ≤ (n:ℝ) := Nat.cast_nonneg _
+  have hc : center n ∈ Ico 0 L := by unfold center; constructor <;> linarith
+  obtain ⟨t,ht⟩ := exists_lt_of_ciInf_lt (show stage S u n w 0 L <
+    stage S u n w 0 L + min g (1/24) from lt_add_of_pos_right _ (lt_min hg (by norm_num)))
+  obtain ⟨a,b,_,_,ha,hb,hm,hw,addr,hgood⟩ := descend (u := u) (w := w) hf t hc (by linarith)
+    (fun _ he => short_leaf hcheap hk hη (hc.1.trans_lt hc.2) t
+      (ht.trans_le (add_le_add le_rfl (min_le_right _ _))) he)
+  refine ⟨a,b-a,ha,by linarith,hm,hw,?_⟩
+  rw [add_sub_cancel]
+  refine ⟨addr,?_⟩
+  exact fun v hv => (hgood v hv).trans (add_le_add
+    (ht.le.trans (add_le_add le_rfl (min_le_left _ _))) le_rfl)
+
 theorem place (hf : Fine S η) (hη : η ≤ 1)
     (hcheap : Cheap S u n η k w) (hk : k ≤ 1/24)
     (hL : 12*((n:ℝ)+1) ≤ L) (hg : 0 < g) :
     ∃ a s : ℝ, a ≤ center n ∧ center n ≤ a+s ∧ η ≤ s ∧ s ≤ 1 ∧
       ∀ v, (∀ x, x ≤ a ∨ a+s ≤ x → v x = w x) →
         stage S u (n+1) v 0 L ≤ stage S u n w 0 L + g + u.fold (bill 1 v) a (a+s) := by
-  have h₀ : 0 ≤ (n:ℝ) := Nat.cast_nonneg _
-  have hc : center n ∈ Ico 0 L := by unfold center; constructor <;> linarith
-  obtain ⟨t,ht⟩ := exists_lt_of_ciInf_lt (show stage S u n w 0 L <
-    stage S u n w 0 L + min g (1/24) from lt_add_of_pos_right _ (lt_min hg (by norm_num)))
-  obtain ⟨a,b,_,_,ha,hb,hm,hw,hgood⟩ := descend (u := u) (w := w) hf t hc (by linarith)
-    (fun _ he => short_leaf hcheap hk hη (hc.1.trans_lt hc.2) t
-      (ht.trans_le (add_le_add le_rfl (min_le_right _ _))) he)
-  refine ⟨a,b-a,ha,by linarith,hm,hw,?_⟩
-  rw [add_sub_cancel]
-  exact fun v hv => (hgood v hv).trans (add_le_add
-    (ht.le.trans (add_le_add le_rfl (min_le_left _ _))) le_rfl)
+  obtain ⟨a,s,ha,hb,hs,hs',_,upper⟩ := place_at hf hη hcheap hk hL hg
+  exact ⟨a,s,ha,hb,hs,hs',upper⟩
 
 #print axioms place
 
