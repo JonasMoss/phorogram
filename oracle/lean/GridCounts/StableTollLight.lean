@@ -37,7 +37,7 @@ theorem Route.toll_light_near (hx : Route S l r x j)
   rw [← hx.optimum_cost hs ox]
   linarith only [hh,hv,hy']
 
-theorem stable_toll_light {ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q) :
+theorem stable_toll_cover {ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q) :
     ∃ a > (0:ℝ), ∃ g > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ,
       0 < k → 1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R →
       let t := (1/u)^((1:ℝ)/5)
@@ -45,7 +45,13 @@ theorem stable_toll_light {ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q
       let S := latticeSites 0 u
       ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E, ∀ ⦃x : ℕ → ℝ⦄ ⦃j : ℕ⦄,
         Route S 0 (u*k) x j → BestPath S (fee (linePath p) id 0) x j →
-        ∀ β : ℝ, |β| ≤ a → tollLight S (linePath p) x j (linePrice u β) (g/t^6) (ε*L*t) := by
+        ∀ β : ℝ, |β| ≤ a → ∃ s B N,
+          visitTurnCover S 0 (u*k) 0 s B (g/t^6) (linePath p) N ∧
+          ∀ ⦃y m⦄, Route S 0 (u*k) y m →
+            pathCost (fee (linePath p) id (linePrice u β)) y 0 m ≤
+              pathCost (fee (linePath p) id (linePrice u β)) x 0 j →
+            (N.card:ℝ) + (badTriple (linePath p) s B x j).card +
+              (badTriple (linePath p) s B y m).card ≤ ε*L*t := by
   have hq' : 0 < q/3 := by positivity
   have hε' : 0 < ε/3 := by positivity
   obtain ⟨s,hs,B,hB,δ,hδ,htri⟩ := stable_triples hR hε' hq'
@@ -67,7 +73,7 @@ theorem stable_toll_light {ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q
   obtain ⟨N,hN,hc⟩ := hf p hpf
   rw [show linePrice u 0 = 0 by simp [linePrice]] at hc
   have hf' := sampleSites_finite 0 0 (u*k) hu
-  apply hc.toll_light hf' (by positivity) hx ox
+  refine ⟨_,_,N,hc,?_⟩
   intro y m hy hy'
   obtain ⟨hβ₁,hβ₂⟩ := le_min_iff.mp hβ
   have heq : |2*β| = 2*|β| := by rw [abs_mul,abs_of_pos (by norm_num : (0:ℝ)<2)]
@@ -79,5 +85,24 @@ theorem stable_toll_light {ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q
   have hx' := he p hpe (hx.turnNear_of_best hf' ox (by positivity : 0 ≤ δ*L*u))
   have hy'' := he p hpe (hx.toll_light_near ox hf' hy hy' (ht'.trans h₂))
   exact (add_le_add (add_le_add hN hx') hy'').trans_eq (by unfold L t; ring)
+
+theorem stable_toll_light {ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q) :
+    ∃ a > (0:ℝ), ∃ g > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ,
+      0 < k → 1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R →
+      let t := (1/u)^((1:ℝ)/5)
+      let L := (k:ℝ)*u
+      let S := latticeSites 0 u
+      ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E, ∀ ⦃x : ℕ → ℝ⦄ ⦃j : ℕ⦄,
+        Route S 0 (u*k) x j → BestPath S (fee (linePath p) id 0) x j →
+        ∀ β : ℝ, |β| ≤ a → tollLight S (linePath p) x j (linePrice u β) (g/t^6) (ε*L*t) := by
+  obtain ⟨a,ha,g,hg,h⟩ := stable_toll_cover hR hε hq
+  refine ⟨a,ha,g,hg,?_⟩
+  filter_upwards [h,self_mem_nhdsWithin] with u h hu k hk hl hr t L S
+  change 0 < u at hu
+  obtain ⟨E,hE,he⟩ := h k hk hl hr
+  refine ⟨E,hE,?_⟩
+  intro p hp x j hx ox β hβ ι I f g' hi hd
+  obtain ⟨_,_,_,hc,hc'⟩ := he p hp hx ox β hβ
+  exact hc.toll_light (sampleSites_finite 0 0 (u*k) hu) (by positivity) hx ox hc' I f g' hi hd
 
 end OracleCount.GridCone
