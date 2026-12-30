@@ -3924,6 +3924,102 @@ $\delta$. The common shift in $U$ cancels. The earlier
 small-ball estimate gives at most $O(\delta^{2m-1})$
 probability in each ball on this box, proving necessity.
 
+#### A lower bound with averaging
+
+**Proposition (Paper).** Use $F_S$ at $r=1$ in (SC) with
+the actual times, drops and rises. Suppose the current
+relative heights $s=v-ah$ are distinct over the open states.
+For fixed $m,d,S$ and $\delta\downarrow0$ the following
+lower test can get within $\delta$ of $hP_F^S$ with
+$$
+ O(\delta^{-b/2})\quad\text{vectors},\qquad
+ b=(2m+1)\min(3,|S|)-1 .
+$$
+One can arrange distinctness by perturbing the finite menu.
+For example at $d=1.9,m=16$ use the equally spaced grid on
+$[-8,8]$ with spacing $8/81$. Its ratio to $h$ in lowest
+terms has numerator $1280>2m$. An independent AI agent
+checked the proof. No human has read this.
+
+Let $n$ be the number of states, $g$ the minimum separation
+of their current heights and $H$ a bound on $|s|,|s'|$ in
+the updates. Define
+$$
+ C=\frac ng\left[
+ \sqrt{\frac2{\pi h}}+
+ \frac{(H+h)^2+2H\sqrt{\pi/(2h)}}{g}\right],
+ \qquad B(t)=t\min(1,Ct).
+$$
+Use the weights and average $\bar v$ of (AV) with finite
+real vectors and write $t_q=\|v^q-\bar v\|_{\rm osc}$. Then
+$$
+ hP_F^S\ge\min_p E_x
+ \left\{\min_i[(A_xv^p)_i-\bar v_i]-\sum_q\omega_q B(t_q)\right\}.
+ \tag{AL}
+$$
+
+**Why the subtraction suffices.** For $j\ge1$, fix any
+initial scores. Condition on the last $j-1$ of the $j$
+future cells, and on the standardised rise $Z=Y/\sqrt{h-P}$
+of the first cell with phase $P$ in physical units.
+The best total from each initial state is affine in the
+first drop $D$, of the form $b_i(P)-2s_iD$, since cutting
+and continuing have the same coefficient on that drop.
+The allowed transitions do not depend on $P$. By the
+deterministic cut integral and the change in the rise,
+$$
+ |b_i(P)-b_i(0)|\le P L_Z,\qquad
+ L_Z=(H+h)^2+2HZ/\sqrt h.
+$$
+Indeed $\sqrt h-\sqrt{h-P}\le P/\sqrt h$, and the bound
+holds before maximising over every allowed next choice.
+
+Each line wins on an interval on the real axis. Within
+that interval it can be within $t$ of a rival only within
+$t/(2g)$ of an end, by the slope separation. Each finite
+endpoint $r(P)$ moves by at most $P L_Z/g$ from $r(0)$,
+as it is an extremum of crossings obeying that bound.
+Use the lower and upper constraints defining the interval
+separately, even when it is empty at zero.
+
+The conditional drop density
+$f_P(x)=x_+\exp(-x^2/(2P))/P$ is $1/P$-Lipschitz.
+For any fixed displacement $y$ from such an endpoint,
+$$
+ E_P f_P(r(P)+y)\le E_P f_P(r(0)+y)+L_Z/g
+ \le \sqrt{2/(\pi h)}+L_Z/g .
+$$
+Here $Z$ is independent of $P$ and the marginal drop is
+half-normal. Integrate over the inward strips of length
+$t/(2g)$ at both ends, sum over lines and use
+$E Z=\sqrt{\pi/2}$. The probability that the two highest
+totals are within $t$ is at most $\min(1,Ct)$, uniformly
+over initial scores.
+
+The argument of (AV1) therefore bounds the expected gain
+of the mixture over its mean by $\sum_q\omega_q B(t_q)$.
+Use $H_{j+1}(v^p)=E H_j(A_xv^p)$ and monotonicity to
+get the reverse of the iteration in (AV) with this charge,
+starting at $j=1$. This proves (AL).
+
+**Number of vectors.** Use the shell construction of (AV)
+with a small mesh parameter $\eta$. The quadratic space
+for $F_S$ in the [vector count](#a-bound-on-the-number-of-vectors)
+is invariant for the same reason as for $G$. At age one
+the best incoming score is independent of the new height,
+and continuing adds a quadratic in the opening height.
+The same argument gives $O(\eta^{-b})$ representatives,
+clipping cost $O(\eta^2)$ and stationary
+$E\sum_q\omega_q t_q^2=O(\eta^2)$. The mean charge is
+therefore $O(\eta^2)$. Consequently the mean shift
+$E a_0$ from the clipped barycentric update differs from
+$hP_F^S$ by at most this order, by the same telescoping
+argument as in (AV). Apply the Poisson shift to the clipped
+rewards less the charges, which are unchanged by the
+shifts because they use oscillation. The bound in (AL)
+then has the same error order. Taking $\eta$ a small
+constant times $\sqrt\delta$ proves the result.
+
 #### Integrating a certificate row
 
 **Proposition (Paper).** For $G$, at rational $h$ and with
