@@ -54,7 +54,7 @@ theorem visitMatch.witness
     let A := visitFlagLayout u D a
     U.card ≤ j+m ∧ (A.scheme u).fits u D K (n*J) H κ z ∧
       ∃ W : VisitWitness (A.scheme u) (A.group u) u D D K v T z U,
-        |((j:ℝ)-m) - (W.left.total - W.right.total)| ≤ e := by
+        W.completeAt (linePrice u β) ∧ |((j:ℝ)-m) - (W.left.total - W.right.total)| ≤ e := by
   obtain ⟨hn,hr,hc,he⟩ := hc
   have ox := bestPath_bridgeField.mp hx.2.2
   have oy := bestPath_bridgeField.mp hy.2.2
@@ -62,9 +62,9 @@ theorem visitMatch.witness
   have hl := h.layout
   rw [visit_flag_layout (a:=a) rfl (fun i hi => (h.1.1 i hi).nonempty)
     (fun i hi => (h.2.1 i hi).nonempty)] at hl ⊢
-  obtain ⟨hp,hf,W,hw⟩ := visit_guards_witness hu hD (ox.route hx.1 hx.2.1)
+  obtain ⟨hp,hf,W,hw',hw⟩ := visit_guards_witness hu hD (ox.route hx.1 hx.2.1)
     (oy.route hy.1 hy.2.1) ox oy hg hv hk hc (fun i hi => (hr i hi).2.2) hl.1 hl.2
-  refine ⟨hp,?_,W,by rwa [hw]⟩
+  refine ⟨hp,?_,W,hw',by rwa [hw]⟩
   obtain ⟨p',b,N,r,x',y',j',m',L,C,hs,hl,hr',hz⟩ := hf
   exact ⟨p',b,N,r,x',y',j',m',L,C,hs,hl.trans (mul_le_mul_of_nonneg_right hn hJ.le),hr',hz⟩
 

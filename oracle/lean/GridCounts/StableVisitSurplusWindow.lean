@@ -20,10 +20,10 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 
-theorem stable_visit_surplus {R ε c q : ℝ} (hR : 1 ≤ R)
-    (hε : 0 < ε) (hc : 0 < c) (hq : 0 < q) :
+theorem stable_visit_surplus {R ε c q κ₀ : ℝ} (hR : 1 ≤ R)
+    (hε : 0 < ε) (hc : 0 < c) (hq : 0 < q) (hκ₀ : 0 < κ₀) :
     ∃ C > (0:ℝ), ∃ Q > (0:ℝ), ∃ K > (0:ℝ), ∃ J > (0:ℝ), ∃ H > (0:ℝ),
-    ∃ κ > (0:ℝ), ∃ v > (0:ℝ), ∃ a > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ),
+    ∃ κ > (0:ℝ), κ ≤ κ₀ ∧ ∃ v > (0:ℝ), ∃ a > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ),
       ∀ (k : ℕ) [NeZero k], 1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R →
         ∀ β : ℝ, |β| ≤ a → ∀ σ : ℝ, |σ| ≤ 1 → ∀ N : ℝ,
         let t := (1/u)^((1:ℝ)/5)
@@ -33,7 +33,7 @@ theorem stable_visit_surplus {R ε c q : ℝ} (hR : 1 ≤ R)
           ∀ ⦃x y : ℕ → ℝ⦄ ⦃j m : ℕ⦄, BridgeOpt k u 0 p x j → BridgeOpt k u β p y m →
             N ≤ σ*((j:ℝ)-m) → ∃ w ∉ Z,
               visitCompared k u (Q/t^2) K (J*t) H κ (linePrice u v) (ε*L*t)
-                (C*t) (c*t) σ (N-ε*t) p w := by
+                (C*t) (c*t) σ (N-ε*t) β p w := by
   have hq' : 0 < q/3 := by positivity
   obtain ⟨C,hC,hg⟩ := stable_visit_regular hR hε hq'
   obtain ⟨ρ,hρ,b,hb,hpartner⟩ := stable_visit_compared hc hC hq'
@@ -42,11 +42,16 @@ theorem stable_visit_surplus {R ε c q : ℝ} (hR : 1 ≤ R)
   have hd : 0 < d := lt_min hb hb'
   obtain ⟨n,hn,hskip⟩ := visit_trace_budget hC hd
   obtain ⟨Q,hQ,K,hK,J,hJ,H,hH,v,hv,hg⟩ := hg n hn
-  obtain ⟨κ,hκ,hcost⟩ := visit_density_rate hJ hH hn hρ
+  obtain ⟨κ',hκ',hcost'⟩ := visit_density_rate hJ hH hn hρ
+  let κ := min κ' κ₀
+  have hκ : 0 < κ := lt_min hκ' hκ₀
+  have hcost (t : ℝ) (ht : 0 < t) : 4*(n*t*J)*κ*(H+κ) ≤ ρ*t :=
+    (mul_le_mul (mul_le_mul_of_nonneg_left (min_le_left κ' κ₀) (by positivity))
+      (add_le_add le_rfl (min_le_left κ' κ₀)) (by positivity) (by positivity)).trans (hcost' t ht)
   obtain ⟨P,hP,hKP,hskip⟩ := hskip K
   obtain ⟨a,ha,hav,hKa,hg⟩ := hg κ hκ
   obtain ⟨a',ha',hlists⟩ := hlists P hP
-  refine ⟨C,hC,Q,hQ,K,hK,n*J,by positivity,H,hH,κ,hκ,v,hv,min a a',lt_min ha ha',?_⟩
+  refine ⟨C,hC,Q,hQ,K,hK,n*J,by positivity,H,hH,κ,hκ,min_le_right _ _,v,hv,min a a',lt_min ha ha',?_⟩
   filter_upwards [hg,hlists,hskip,hpartner d hd (min_le_left _ _),self_mem_nhdsWithin]
     with u hg hlists hskip hpartner hu k hk hl hr β hβ σ hσ N t L Z hZ
   change 0 < u at hu
@@ -70,7 +75,7 @@ theorem stable_visit_surplus {R ε c q : ℝ} (hR : 1 ≤ R)
     hB.compl.inter (hZ.compl.inter (measurableSet_visitSource ..))
   have hcert (l r : ℕ) (hl : 1 ≤ l) (hr : 1 ≤ r) (hl' : (l:ℝ) ≤ d*t)
       (hr' : (r:ℝ) ≤ d*t) (a : VisitFlag k l r) p U (h : A l r a p U) :
-      visitCertified u t (Q/t^2) K (n*t*J) H κ (linePrice u v) (ε*L*t) ρ C σ (N-ε*t) a p U :=
+      visitCertified u t (Q/t^2) K (n*t*J) H κ (linePrice u v) (ε*L*t) ρ C σ (N-ε*t) β a p U :=
     h.2.2.certify hu hD hJ hσ hprice hscale hl hr hl' hr'
       ((hh p (fun he => h.1 (hs (.inr he)))).mono ht (min_le_right _ _))
       (hf p (fun he => h.1 (hs (.inl he))))

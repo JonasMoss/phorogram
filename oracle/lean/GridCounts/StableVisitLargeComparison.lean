@@ -34,11 +34,11 @@ def visitLargeComparison (k : ℕ) [NeZero k] (u D K J H κ v T C b σ M η : �
       (Y : VisitWitness (A.scheme u) (A.group u) u D D K v T z' V),
       X.largePieces Y b σ M η T ∨ Y.largePieces X b σ M η T
 
-theorem visitCompared.large_pieces [NeZero k] {J H κ : ℝ} {p p' : Path × Path}
-    (h : visitCompared k u D K J H κ v T C b σ (3*T) p p')
+theorem visitCompared.large_pieces [NeZero k] {J H κ β : ℝ} {p p' : Path × Path}
+    (h : visitCompared k u D K J H κ v T C b σ (3*T) β p p')
     (hM : 0 ≤ M) (hη : 0 ≤ η) (he : b + 4*b*M + η*(2*C) ≤ T) :
     visitLargeComparison k u D K J H κ v T C b σ M η p p' := by
-  obtain ⟨l,r,a,P,R,hb,hp,hr,hf,hg,hs,X,Y,_,_,hw⟩ := h
+  obtain ⟨l,r,a,P,R,hb,hp,hr,hf,hg,hs,X,Y,_,_,_,_,hw⟩ := h
   have h₁ : (Fintype.card ↥(visitFlagLayout u D a).blocks:ℝ) ≤ b := by simpa using hb
   have h₂ : T ≤ 3*T-(T+b)-4*b*M-η*(2*C) := by linarith only [he]
   refine ⟨l,r,a,P,R,hb,hp,hr,hf,hg,hs,X,Y,?_⟩

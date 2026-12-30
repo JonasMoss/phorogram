@@ -32,9 +32,10 @@ theorem VisitLayout.select
     ∃ l h : ↥A.blocks → ℕ, let X : VisitSections ↥A.blocks := ⟨x,j,l,h⟩
       X.marked u D D K (A.group u) P (A.center u a c (visitHeights (lineSteps k 0 u p)))
         (lineSteps k 0 u p) ∧
+      (∀ i, visitInner A u x j i = Finset.Icc (l i) (h i)) ∧
       X.total + Fintype.card ↥A.blocks = ∑ i : ↥A.blocks, ((visitInner A u x j i).card:ℝ) := by
   choose l h ht using fun i => hx.visit_inner_interval hb i (hne i)
-  refine ⟨l,h,?_,?_⟩
+  refine ⟨l,h,?_,fun i => (ht i).2.2,?_⟩
   · constructor
     · intro i i' hi
       simpa only [(ht i).2.2,(ht i').2.2] using visitInner_disjoint A u x j hi

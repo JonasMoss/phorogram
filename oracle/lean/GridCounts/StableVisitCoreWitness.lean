@@ -39,7 +39,7 @@ theorem visit_guards_witness {k : ℕ} [NeZero k] {u v β T K J H κ : ℝ} {p :
     let A := VisitLayout.of_guards u D 1 0 I X Y hn hm
     P.card ≤ j+m ∧ (A.scheme u).fits u D K (I.card*J) H κ z ∧
     ∃ W : VisitWitness (A.scheme u) (A.group u) u D D K v T z P,
-      W.left.total - W.right.total = visitCoreGap D 1 0 x j y m I := by
+      W.completeAt β ∧ W.left.total - W.right.total = visitCoreGap D 1 0 x j y m I := by
   intro P z A
   obtain ⟨hs,hs'⟩ := he.spans hx hy hc
   have hl (i : ↥A.blocks) : (visitInner A u x j i).Nonempty := by
@@ -49,9 +49,9 @@ theorem visit_guards_witness {k : ℕ} [NeZero k] {u v β T K J H κ : ℝ} {p :
     rw [(he.inner i).2]
     exact (hc i i.property).2
   have hwidth : (A.N:ℝ)*A.b ≤ D := by change (↑(1:ℕ):ℝ)*D ≤ D; simp
-  obtain ⟨hp,hf,W,hw⟩ := VisitLayout.witness (A:=A) hu hD one_pos hwidth hx hy ox oy
+  obtain ⟨hp,hf,W,hw',hw⟩ := VisitLayout.witness (A:=A) hu hD one_pos hwidth hx hy ox oy
     hg hv hk hcl hs hs' hl hy' hr
-  refine ⟨hp,hf,W,hw.trans ?_⟩
+  refine ⟨hp,hf,W,hw',hw.trans ?_⟩
   let f (i : ℕ) := ((visitCore D 1 0 x j y m i).card:ℝ) - (visitCore D 1 0 y m x j i).card
   refine Eq.trans (b:=∑ i : ↥A.blocks, f i) (sum_congr rfl ?_) ?_
   · intro i _
@@ -84,7 +84,7 @@ theorem visit_core_witness {k : ℕ} [NeZero k] {u v β T K J H κ : ℝ} {p : P
           W.left.total - W.right.total = visitCoreGap D 1 0 x j y m I := by
   intro P z
   obtain ⟨X,Y,hX,hY,hb,hn,hm,hcl,he⟩ := visit_core_layout hu hx hy hc h₀
-  obtain ⟨hp,hf,hw⟩ := visit_guards_witness hu hD hx hy ox oy hg hv hk hc hr hcl he
-  exact ⟨hp,X,Y,hX,hY,hb,hn,hm,hcl,he,hf,hw⟩
+  obtain ⟨hp,hf,W,_,hw⟩ := visit_guards_witness hu hD hx hy ox oy hg hv hk hc hr hcl he
+  exact ⟨hp,X,Y,hX,hY,hb,hn,hm,hcl,he,hf,W,hw⟩
 
 end OracleCount.GridCone

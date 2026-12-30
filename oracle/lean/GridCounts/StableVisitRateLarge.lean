@@ -33,9 +33,9 @@ theorem stable_visit_rate_large {ε M q : ℝ} (hε : 0 < ε) (hM : 0 ≤ M) (hq
             (C*t) (c*t) σ M η p w := by
   obtain ⟨c,hc,hb⟩ := visit_large_budget hε hM
   refine ⟨c,hc,?_⟩
-  filter_upwards [stable_visit_rate_remainder hε hc hq,eventually_gt_atTop (0:ℕ)]
+  filter_upwards [stable_visit_rate_remainder hε hq,eventually_gt_atTop (0:ℕ)]
     with m hm hm' R hR
-  obtain ⟨C,hC,Q,hQ,K,hK,J,hJ,H,hH,κ,hκ,v,hv,a,ha,hw⟩ := hm R hR
+  obtain ⟨C,hC,Q,hQ,K,hK,J,hJ,H,hH,κ,hκ,_,v,hv,a,ha,hw⟩ := hm R hR c hc 1 zero_lt_one
   obtain ⟨η,hη,he⟩ := hb C hC
   refine ⟨C,hC,Q,hQ,K,hK,J,hJ,H,hH,κ,hκ,v,hv,η,hη,a,ha,?_⟩
   filter_upwards [hw,self_mem_nhdsWithin] with u hw hu k hk hl hr h hh hh' hg t L
