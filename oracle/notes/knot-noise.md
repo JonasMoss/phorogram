@@ -27,6 +27,9 @@ per floor, its [first 25 group sizes](#a-window-measured-from-the-preceding-cut)
 cannot meet the proposed budget. Comparing
 [three neighboring cut positions](#using-two-preceding-cut-positions)
 gives $P_G<1.17925$ (**Computer-assisted** for both results).
+The [seven-bin test](#a-sharper-statistical-test-at-seven-bins)
+gives a one-sided lower endpoint of 1.2365 even with
+both parameters free (**Simulation**).
 A [direct test](#direct-confidence-bound-for-the-upper-pressure)
 gives a statistical upper endpoint of $0.867190$ for
 $P_G$ at error level $10^{-12}$ (**Simulation**). [Counting the relevant spans](#the-error-for-a-fixed-bin-count)
@@ -5651,8 +5654,11 @@ overflow checks and treats a failed check as nonrejection.
 
 #### A sharper statistical test at seven bins
 
-**Simulation.** This one-sided protocol tests the best
-seven-bin threshold at familywise error level $10^{-12}$.
+**Simulation.** The validation gives $z_7\ge1.2365$ at
+familywise error level $10^{-12}$. At $1.2365$ the lower
+log product rounded down was $30.066167$ against the
+cutoff 28. At the next step $1.2370$ it was $25.821670$.
+Nonrejection there gives no upper bound.
 It gives no lower bound on $P_G$. The guarantee assumes
 independent uniform input bits. An independent AI agent
 reviewed the derivation and code. No human has read this.
@@ -5813,14 +5819,14 @@ after each multiplication at scale $2^{48}$. All uses of
 floating point merely select integer interval lengths or
 empirical weights.
 
-Use the fixed protocol and programs after synthetic
-pilots. Draw one fresh seed with a single call to
+The protocol and programs were fixed after synthetic
+pilots in commit `e2796d4d`. The fresh seed came from one call to
 `os.urandom`. Do not draw a second seed on failure. Run
 ~~~
 python3 oracle/sim/homogeneous/check-seven.py
 ~~~
 The [driver](../sim/homogeneous/check-seven.py) reads one
-`local-seven-seed.bin` of 11,816 bytes.
+[seed](../sim/homogeneous/local-seven-seed.bin) of 11,816 bytes.
 For each of $199+2\cdot639$ little-endian 64-bit words take
 the low 61 bits. A word equal to $p$ or any failed check gives
 nonrejection. Conditional on all words being admissible they
