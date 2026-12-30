@@ -43,6 +43,8 @@ So the oscillation is not always small. For halving it is $\pm0.28$ percent of $
 
 So adding $(\frac12,\frac14,\frac14)$ to halving changes nothing, and adding $(\frac14,\frac12,\frac14)$ helps. In a [simulation](../sim/splitconst/add_pattern.txt) the cost falls from about $0.72$ to $0.61$. The two patterns have the same profile when each is used alone (Proposition 8).
 
+For several old patterns see [the counterexample in section 6](#6-a-missing-partition-with-no-limiting-gain).
+
 ## 2. The profile
 
 $W$ is a Brownian motion on $[0,h]$, and
@@ -201,9 +203,70 @@ $$V_{\mathcal T}([0,L])\le V_{\mathcal S}([0,L])-\sum_{Q\in\mathcal Q'}\Delta(Q)
 
 If the old menu has several patterns, step 2 fails. The places of the nodes then depend on the path, and other trees may make the new partition from a node in another place. For fractions, [split-strict.md](split-strict.md) deals with this.
 
-## 6. Open
+## 6. A missing partition with no limiting gain
 
-* **When does a new pattern help, for a general old menu?** The natural claim is that Theorem 9 holds for every finite $\mathcal S$. Part 1 does, with the same proof.
+The extension of Theorem 9 to several old patterns fails. Adding halving
+can change exactly one partition, the fit by two halves. Its contribution
+per unit length vanishes. This answers the proposed test in
+[issue 11](https://github.com/JonasMoss/phorogram/issues/11).
+Theorem 9 for one pattern and [strictness for fractions](split-strict.md)
+still hold.
+
+**Lean.** Let $S$ contain the ordered leaf lengths of all midpoint trees
+with three, four or five leaves, and $T$ also the two halves. In
+[Group](../lean/Patterns/Group.lean), the menus are finite and
+`old` and `enlarged` are indexed by those shapes. For any
+interval cost, every $T$-tree has the same sum as some $S$-tree or as the
+two halves, on every root interval (`Grouping.repack`).
+All old sums remain available (`Grouping.inclusion`). The constant cost
+one counts leaves, and two is impossible for $S$ (`Grouping.missing`).
+
+Work upwards. Each child is completely grouped or has one split left
+over. Group the parent with any leftover splits. With two or three
+splits the group closes as an old pattern, otherwise one split stays
+open. If only the root split is left and a child was nontrivial, reopen
+that child's top group and include the root. This needs at most four
+splits. The ordered endpoints are preserved by midpoint subdivision.
+
+**Lean.** In the Brownian model of section 2 the difference of the two
+mean costs per unit length tends to zero
+([GroupRisk](../lean/Patterns/GroupRisk.lean), `Grouping.mean_gap`).
+The proof uses a single standard Brownian path $B$ on $[0,1]$ and the
+normalized cost on a cell $[x,y]$,
+$$
+ L^2(y-x)^3/12 + \frac{(B(y)-B(x))^2}{L(y-x)}.
+$$
+The old menu can make four quarters. Their bias is smaller than that
+of the two halves, so the normalized advantage is at most the quarters'
+noise, an integrable random variable divided by $L$. This holds on
+each path. At every $x$, any two limits along $L=2^j e^x$ agree
+(`Grouping.same_phase`).
+
+**Paper.** There are $2+5+14=21$ old patterns. A nontrivial midpoint
+partition determines its tree by recursion on the halves. Brownian
+scaling identifies the normalized model above with section 2. Both
+menus contain a pattern with a half, so Proposition 6 supplies the two
+limits with values $P_S(x),P_T(x)$. Thus the profiles agree everywhere.
+
+In fact if $D_j$ is the total cost of $j$ equal cells and $V_S,V_T$
+the infima on $[0,L]$, then $V_T=\min(V_S,D_2)$ and $V_S\le D_4$.
+The two independent standardized midpoint contrasts in the halves
+give $D_4-D_2=Z-L^3/64$ with $Z\sim\chi^2_2$. Hence
+$$
+ 0\le g_S(\log L)-g_T(\log L)
+ \le L^{-1}\mathbb E(Z-L^3/64)_+
+ = 2L^{-1} e^{-L^3/128}.
+$$
+No independence from the chosen partition is needed. For a constant
+profile example use the split $(1/3,2/3)$ throughout. Grouping is the
+same. The saved bias becomes $L^3(s-s^2)/12$ for
+$s=(1/3)^3+(2/3)^3$, and the noise difference still has two degrees of
+freedom. Both piece lengths occur in the old menu and their logs have
+irrational ratio. No independent AI referee has checked these paper
+arguments. No human has read this section.
+
+## 7. Open
+
 * **Is the profile nonconstant for every discrete group?** Proved for $k$ equal pieces, for every $k\ge2$.
 * **Menus without (0).** For each finite submenu $\mathcal S'$ the risk is asymptotically at most the integral in (1) with $P_{\mathcal S'}$. With arbitrarily small pieces the lower bound needs a new way to handle very thin cells, and that a profile exists is itself open.
 * **Is halving the best single pattern?**
