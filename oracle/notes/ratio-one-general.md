@@ -638,7 +638,7 @@ Write $u=\theta^{1/3}$, $t=u^{-1/5}$. On $n$ consecutive lattice edges of length
 2. For arbitrarily large integers $m$ there is a $\delta>0$.
 3. For every sufficiently small $u>0$ there is an integer $k$ with $ku\ge m$ such that the probability of stability on $n=mk$ edges is at least $q$.
 
-In particular $k$ may depend on $u$. The tolerance $\delta$ may depend on $m$, and $q$ must work for all the selected $m$. Whether these choices exist is **Conjecture**. The [equivalent test with one choice of run length and height](../lean/GridCounts/StableBandCriterion.lean) below reduces this to the difference of two counts on strictly ordered stretches. The [independent bridge test](../lean/GridCounts/StableBridgeCriterion.lean) below compares clipped durations at two prices.
+In particular $k$ may depend on $u$. The tolerance $\delta$ may depend on $m$, and $q$ must work for all the selected $m$. Whether these choices exist is **Conjecture**. The [equivalent test with one choice of run length and height](../lean/GridCounts/StableBandCriterion.lean) below reduces this to the difference of two counts on strictly ordered stretches. The [independent bridge test](../lean/GridCounts/StableBridgeCriterion.lean) below compares clipped durations at two prices. On a single sample it suffices to control the [cost of requiring long-bin endpoints](../lean/GridCounts/StablePinTailCriterion.lean).
 
 *Why this works.* Let $N_n(\beta)$ count bins in a finite optimum, taking the least count in a tie. For $|\beta|\le1$, $m\ge1$, $ku\ge m$ and all sufficiently small $u$, [`jump_lln`](../lean/GridCounts/JumpLLN.lean) gives
 $$\mathbb E\left|N_{mk}(\beta)-mk\,\psi(u^3,\beta)\right|\le C\sqrt m\,ku\,t.$$
@@ -991,6 +991,48 @@ For sufficiency, choose $m$ large, then $a$ small enough for clipping. At each f
 $$\rho_u(-h)-\rho_u(h)\le5\epsilon.$$
 Conversely, under (J), take $R=2m^2$ and $k=\lceil m/u\rceil$. Choose one sufficiently small $h>0$ before the mesh and take $d=b=c=D=h$. The same error bound with tolerance $\epsilon/5$ gives success outside a set of probability at most $1/2$.
 
+**Keeping only the ends of long bins (Lean).** There is a way to make the comparison at opposite prices on a single sample. Fix a zero-price optimum $x$. Prescribe the set $P=P_B(x)$ of both endpoints of every bin of $x$ longer than $Bw$, counting repeated endpoints once. A rival must visit the prescribed sites but can insert knots between them. This choice uses the long edges in the [microscopic bridge construction](micro-bridge.md) (§2). The estimates here are for the Gaussian lattice.
+
+Fix $R\ge1$ and $\epsilon,q>0$. The following statements concern each window $1\le L=nu\le R$ on every sufficiently fine mesh. Each has an exceptional set of probability at most $q$ per window. The bounds are simultaneous over the indicated routes, including ties.
+
+* For some $K=K(R,q)>0$ and each fixed $B>0$, [`stable_pin_sites`](../lean/GridCounts/StablePinSites.lean) gives $|P|\le Kt/\sqrt B$ for every $x$. Each long bin contributes at most two sites. Apply the [width bound](../lean/GridCounts/StableSlideWideRun.lean) with one edge.
+* For each fixed $B>0$ there exists $\delta>0$ such that [`stable_pin`](../lean/GridCounts/StablePin.lean) gives
+$$\#(x\setminus y)+\#(y\setminus x)\le\epsilon Lt$$
+for every $x$ and every rival $y$ through $P_B(x)$ within $\delta Lu$ of the zero-price minimum. Here the differences are between sets of knots. The allowance can depend on $B$ and must precede the mesh.
+
+*Why this works.* A [missing knot of $x$](../lean/GridCounts/StablePinLoss.lean) typically starts an ordered run of any prescribed finite length. Such a run cannot contain a bin wider than $Bw$, since its endpoints are shared. The [long-bin estimate](../lean/GridCounts/StableLong.lean) makes these starts rare by taking the run length large. For the reverse direction, [insertions](../lean/GridCounts/StableNested.lean) inside a bin whose endpoints both survive are already controlled. Each remaining extra knot lies in a bin of width at most $Bw$ incident to a missing knot of $x$. Discard [tiny incoming widths](../lean/GridCounts/StableDeleteRare.lean) at most $sw$ for a suitable $s>0$. [Packing](../lean/GridCounts/StablePinPack.lean) leaves at most $2\lceil B/s\rceil$ extra knots per missing knot. Choose the error in the first direction after fixing $s$.
+
+**The cost of imposing the sites (Lean).** Write $v=h(u^3)^{2/5}$ for the actual fee per bin. Let $V_v(l,r)$ be the unrestricted minimum at fee $v$ between two lattice sites, $V_v=V_v(0,L)$, and $F_v$ the minimum on $[0,L]$ through $P_B(x)$. Define
+$$C_B(x,h)=F_{-v}+F_v-V_{-v}-V_v.$$
+At every $h>0$ we have [`Route.pin_cost_line`](../lean/GridCounts/StablePinCost.lean),
+$$0\le C_B(x,h)\le v\{N_n(-h)-N_n(h)\}.$$
+For the upper bound use $x$ in both constrained problems and compare both unrestricted optimizers to $x$ at zero price.
+
+With the same window and probability conventions, for every fixed $B>0$ there exists $a>0$ such that [`stable_pin_price`](../lean/GridCounts/StablePinPrice.lean) gives
+$$2V_0-F_{-v}-F_v\le\epsilon vLt=\epsilon hLu$$
+simultaneously for every $x$ and $0\le h\le a$. Indeed [adding the two optimality inequalities](../lean/GridCounts/StablePinPair.lean) cancels the reference count. At $h\le1/2$, comparison with the unrestricted optimum at price $-1$ bounds each constrained optimizer's zero-price excess by $2vN_n(-1)$. Use the [count bound](../lean/GridCounts/StableSigned.lean), then the preceding knot estimate at tolerance $\epsilon/2$.
+
+**An equivalent test for (J) (Lean).** [`noJump_iff_stablePins`](../lean/GridCounts/StablePinCriterion.lean) gives this test. For every $\epsilon>0$ find $q>0$ such that for arbitrarily large integers $m$ one can choose $R\ge1$ and $B>0$. For every $a>0$ choose $d>0$ before the mesh. For every sufficiently small $u>0$ some $k$ with $ku\ge m$ and $L=mku\le R$ must give outer probability at most $1-q$ of failing to find a zero-price optimum $x$ and an $h\in[d,a]$ satisfying
+$$C_B(x,h)\le\epsilon hLu.$$
+Both $x$ and $h$ may depend on the sample. This bound is **Conjecture**.
+
+For sufficiency choose $a$ from the constrained estimate. If two routes within $d\epsilon Lu$ of the zero-price minimum differ by more than $4\epsilon Lt$ bins, testing them at opposite prices gives $2V_0-V_{-v}-V_v>2\epsilon hLu$. The two bounds above exclude this on a successful sample outside the exceptional set ([`stable_pin_gap`](../lean/GridCounts/StablePinGap.lean)). Take exceptional probability $q/2$. Conversely, under (J) use the uniform count estimate and the upper bound on $C_B$. A single price $h=d$ works for all cutoffs on the same event ([`NoJump.pin_control`](../lean/GridCounts/StablePinCriterion.lean)).
+
+**Which sites can contribute (Lean).** For $z\in P$ let $b(z)$ be the next prescribed site to the right, using $L$ if there is none. Write
+$$Q_v(z,b)=V_v(0,z)+V_v(z,b)-V_v(0,b),\qquad
+A_v(z)=Q_{-v}(z,b(z))+Q_v(z,b(z)).$$
+Each [split cost](../lean/GridCounts/StablePinNext.lean) is nonnegative. Inserting the sites from right to left gives the exact identity [`Route.pin_cost_sum`](../lean/GridCounts/StablePinSum.lean)
+$$C_B(x,h)=\sum_{z\in P} A_v(z).$$
+Indeed the next constraint splits the remaining free prefix at $z$. [Cutting and joining](../lean/GridCounts/StablePinSplit.lean) there gives equality for each minimum. All the quantities on the right use unrestricted segment minima.
+
+For $c>0$ retain only the excess
+$$T_{B,c}(x,h)=\sum_{z\in P}\max\{0,A_v(z)-c\sqrt B\,v\}.$$
+For given $R,\epsilon,q$ choose $c=\epsilon/K$ from the site bound. For each fixed $B>0$, on the same range of windows and meshes, outside probability at most $q$, [`stable_pin_tail`](../lean/GridCounts/StablePinTail.lean) gives
+$$0\le C_B(x,h)-T_{B,c}(x,h)\le \epsilon hLu$$
+for every $x$ and every $h\ge0$. The omitted part is bounded by $|P|c\sqrt B\,v$.
+
+By [`noJump_iff_stablePinTail`](../lean/GridCounts/StablePinTailCriterion.lean) the preceding test stays equivalent to (J) if one replaces $C_B$ by $T_{B,c}$ and changes the choice of cutoff. After choosing $R$, for **every** $c>0$ the test must work for **arbitrarily large** $B$, still before $a,d,u$. In the sufficient direction use half the tolerance for the omitted part. Necessity follows from the simultaneous bound for all $B$. The tail estimate required by this test remains **Conjecture**.
+
 **Oscillation of the height difference (Lean).** The input is [`stable_ramp`](../lean/GridCounts/StableRampLimit.lean). For $R\ge1$ and $q>0$ there is $K>0$ such that for every sufficiently small $u>0$ and every window $1\le L=nu\le R$ one can use any parameters
 $$0<d_0\le1,\qquad N d_0\le L,\qquad 0<2\gamma\le h,\qquad 8\gamma d_0\le h^2.$$
 Use the first $N$ consecutive cells of length $d_0$ starting at zero. Mark a cell $[a,b]$ if for some $x,y$ each within $\gamma$ of the minimum, and some $p\in[a,b]$,
@@ -1074,7 +1116,9 @@ So one must restrict the data to those that occur and prove that most boxes have
 
 **Lean.** To check the first row run `lake build KernelSlope GridCounts` and `lake env lean oracle/lean/GridRatioCheck.lean` from the repository root. [GridRatioCheck](../lean/GridRatioCheck.lean) displays the statements and audits the axioms, including the quadratic example. For the conditional theorem run `lake env lean oracle/lean/GridPriceCheck.lean`. [GridPriceCheck](../lean/GridPriceCheck.lean) prints the hypothesis and audits the Gaussian comparison, both price bounds and the final theorem. Run `lake env lean oracle/lean/GridJumpCheck.lean` for [the bounds and equivalences in §8](../lean/GridJumpCheck.lean). Run `lake env lean oracle/lean/GridStableCheck.lean` for [the stability estimates and shrinking-price limit](../lean/GridStableCheck.lean). For the earlier steps run `lake env lean` on each of [KernelSlopeCheck](../lean/KernelSlopeCheck.lean), [GridConeCheck](../lean/GridConeCheck.lean), [GridCountsCheck](../lean/GridCountsCheck.lean), [GridLocalCheck](../lean/GridLocalCheck.lean), [GridPathCheck](../lean/GridPathCheck.lean), [GridCostCheck](../lean/GridCostCheck.lean), [GridGaussCheck](../lean/GridGaussCheck.lean), [GridTieCheck](../lean/GridTieCheck.lean) and [GridLLNCheck](../lean/GridLLNCheck.lean).
 
-**Conjecture.** Prove [`StableBridge`](../lean/GridCounts/StableBridgeCriterion.lean) in [§8](#8-on-j-and-h). Compare the clipped duration rewards of a negative-price and an independent positive-price optimum. A positive chance of the one-sided bound suffices, even with prices and cutoff chosen from the samples in a fixed interval $[d,a]$. [Concentration around each price's own rate](../lean/GridCounts/StableBridgeProfile.lean) is proved. To make progress one needs a comparison between the two prices that keeps $d>0$ independent of the mesh. The [microscopic bridge criterion](micro-bridge.md) addresses a zero-price Poisson model. Its concentration hypothesis alone gives no such comparison.
+**Conjecture.** Prove [`StablePinTail`](../lean/GridCounts/StablePinTailCriterion.lean) in [§8](#8-on-j-and-h). The [endpoint count](../lean/GridCounts/StablePinSites.lean) already pays for the part of each charge up to $c\sqrt B\,v$. What remains is the sum of excesses over this threshold. A useful next estimate would control $Q_v(z,b)$ for a split selected as the endpoint of a wide bin of the zero-price optimum. The prefix $[0,b]$ may be much longer than that bin. Conditioning only on the endpoint heights does not account for selection by the optimizer. Keep the lower price bound fixed before the mesh.
+
+The [`StableBridge`](../lean/GridCounts/StableBridgeCriterion.lean) test uses two samples. Compare the clipped duration rewards of a negative-price and an independent positive-price optimum. A positive chance of the one-sided bound suffices, even with prices and cutoff chosen from the samples in a fixed interval $[d,a]$. [Concentration around each price's own rate](../lean/GridCounts/StableBridgeProfile.lean) is proved. To make progress one needs a comparison between the two prices that keeps $d>0$ independent of the mesh. The [microscopic bridge criterion](micro-bridge.md) addresses a zero-price Poisson model. Its concentration hypothesis alone gives no such comparison.
 
 The equivalent [`StableBand`](../lean/GridCounts/StableBandCriterion.lean) test uses a single sample. [`stable_bridge_order`](../lean/GridCounts/StableBridgeOrder.lean) identifies the correction to the zero-price center on that sample. It is enough to control the **difference** in the numbers of ordered starts. [`stable_band_both`](../lean/GridCounts/StableBandBoth.lean) controls the unshared knots close to the opposite polygon on both paths. [`stable_band_order`](../lean/GridCounts/StableBandOrder.lean) lets us choose a large height coefficient even after choosing the run length. The cost allowance must still be fixed before the mesh.
 
