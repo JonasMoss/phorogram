@@ -54,16 +54,30 @@ theorem invisible_trials (hinv : ¬ Visible S (u.marks 0 1)) :
 
 variable [Finite κ] {P Q : ℝ → ℝ}
 
+/-- The same constant works before taking the limit. The length
+threshold comes from fitting the blocks and is independent of both menus. -/
+theorem risk_and_profile_gain (sub : range S ⊆ range T) (h : ¬ Sees S T)
+    (hp : Profile S P) (hr : Profile T Q) :
+    ∃ k > (0:ℝ), (∀ L ≥ (24:ℝ), risk T (log L) ≤ risk S (log L) - k) ∧
+      ∀ x, Q x ≤ P x - k := by
+  unfold Sees at h
+  push Not at h
+  obtain ⟨u,hu⟩ := h
+  obtain ⟨g,hg,q,hq,h⟩ := invisible_trials hu
+  refine ⟨q*g/24,by positivity,?_,profile_gain sub hp hr hg hq h⟩
+  intro L hl
+  have hL : 0 < L := by linarith
+  have hi := mean_gain sub hg hq h hl
+  rw [mean_eq_risk S hL,mean_eq_risk T hL] at hi
+  exact le_sub_comm.mp hi
+
 /-- A single failure of visibility strictly improves every phase by
 at least the same positive amount. -/
 theorem strict_gain (sub : range S ⊆ range T) (h : ¬ Sees S T)
     (hp : Profile S P) (hr : Profile T Q) :
     ∃ k > (0:ℝ), ∀ x, Q x ≤ P x - k := by
-  unfold Sees at h
-  push Not at h
-  obtain ⟨u,hu⟩ := h
-  obtain ⟨g,hg,q,hq,h⟩ := invisible_trials hu
-  exact ⟨q*g/24,by positivity,profile_gain sub hp hr hg hq h⟩
+  obtain ⟨k,hk,_,hgap⟩ := risk_and_profile_gain sub h hp hr
+  exact ⟨k,hk,hgap⟩
 
 variable [Nonempty κ]
 
@@ -94,6 +108,7 @@ theorem third_gain :
 
 #print axioms forces
 #print axioms invisible_trials
+#print axioms risk_and_profile_gain
 #print axioms strict_gain
 #print axioms dichotomy
 #print axioms third_gain

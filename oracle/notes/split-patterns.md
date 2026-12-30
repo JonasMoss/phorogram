@@ -304,6 +304,19 @@ is menu inclusion. See [equality](#71-equality) and the
 [proof of strict gain](#finite-menus-in-lean). No human has read
 the formal proof.
 
+**Lean. A bound before the limit.** For the same finite nonempty
+$S\subseteq T$, if visibility fails, the positive margin $\kappa$
+in Theorem 10 can be chosen so that the Brownian mean costs per unit
+length in section 2 also satisfy
+$$
+ g_T(\log L)\le g_S(\log L)-\kappa \qquad (L\ge24).
+$$
+[WindowStrict](../lean/Patterns/WindowStrict.lean),
+`Window.risk_and_profile_gain`, uses the same successful blocks for
+both bounds. The length cutoff comes from fitting blocks of length
+12. It is sufficient and independent of the menus. The magnitude of
+the margin depends on the menus. No human has read this proof.
+
 **Paper.** For general menus satisfying (0), two AI agents
 [independently reviewed both directions](../reviews/split-patterns-referee.md#independent-reviews-of-theorem-10)
 and found no substantive gap. No human has read this section.
