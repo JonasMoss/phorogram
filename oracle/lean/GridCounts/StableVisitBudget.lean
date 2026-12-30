@@ -19,19 +19,17 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 
-theorem stable_visit_budget {R ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q) :
-    ∃ η > (0:ℝ), η ≤ 1/2 ∧ ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ, 0 < k →
+theorem stable_visit_budget_rate {R q : ℝ} (hR : 1 ≤ R) (hq : 0 < q) :
+    ∃ C > (0:ℝ), ∀ η > (0:ℝ), η ≤ 1/2 →
+    ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ, 0 < k →
       1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R → ∀ {D : ℝ} {N : ℕ}, 0 < D → 2*D ≤ 1 → 0 < N →
         √(2*π*u) ≤ 2*η*(D^2/4)*√N → ∀ J : Finset ℕ,
         ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E,
           ((J.filter fun i : ℕ => p ∈ longBridgeCell (latticeSites 0 u) (u*k)
-            (i*D) (i*D+2*D) u (D^2/4) η N).card:ℝ) ≤ ε/√D := by
+            (i*D) (i*D+2*D) u (D^2/4) η N).card:ℝ) ≤ C*η/√D := by
   obtain ⟨K,hK,ht⟩ := stable_slide_shift_tail_real hR hq
-  let η := min (1/2) (ε/(16*K))
-  have hη : 0 < η := by unfold η; positivity
-  have hη' : η ≤ 1/2 := min_le_left _ _
-  have he : η*(16*K) ≤ ε := (le_div_iff₀ (by positivity)).mp (min_le_right _ _)
-  refine ⟨η,hη,hη',?_⟩
+  refine ⟨16*K,by positivity,?_⟩
+  intro η hη hη'
   filter_upwards [ht,self_mem_nhdsWithin] with u ht hu k hk hl hr D N hD hd hn hc J
   change 0 < u at hu
   let U (i : ℕ) := longBridgeCell (latticeSites 0 u) (u*k) (i*D) (i*D+2*D) u (D^2/4) η N
@@ -52,5 +50,22 @@ theorem stable_visit_budget {R ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0
       (by positivity : 0 ≤ 1/(8*η)))).trans ?_
   field_simp
   linarith
+
+theorem stable_visit_budget {R ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q) :
+    ∃ η > (0:ℝ), η ≤ 1/2 ∧ ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ, 0 < k →
+      1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R → ∀ {D : ℝ} {N : ℕ}, 0 < D → 2*D ≤ 1 → 0 < N →
+        √(2*π*u) ≤ 2*η*(D^2/4)*√N → ∀ J : Finset ℕ,
+        ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E,
+          ((J.filter fun i : ℕ => p ∈ longBridgeCell (latticeSites 0 u) (u*k)
+            (i*D) (i*D+2*D) u (D^2/4) η N).card:ℝ) ≤ ε/√D := by
+  obtain ⟨C,hC,h⟩ := stable_visit_budget_rate hR hq
+  let η := min (1/2) (ε/C)
+  have hη : 0 < η := by unfold η; positivity
+  have hη' : η ≤ 1/2 := min_le_left _ _
+  have he : C*η ≤ ε := (le_div_iff₀' hC).mp (min_le_right _ _)
+  refine ⟨η,hη,hη',?_⟩
+  filter_upwards [h η hη hη'] with u hu k hk hl hr D N hD hd hn hc J
+  obtain ⟨E,hE,hf⟩ := hu k hk hl hr hD hd hn hc J
+  exact ⟨E,hE,fun p hp => (hf p hp).trans (div_le_div_of_nonneg_right he (sqrt_nonneg D))⟩
 
 end OracleCount.GridCone

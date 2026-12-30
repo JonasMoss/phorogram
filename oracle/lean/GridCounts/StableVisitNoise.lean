@@ -48,16 +48,25 @@ theorem visitCellNoise.cover {u D r : ℝ} {M i : ℕ} {W : ℝ → ℝ}
   linarith only [hlarge,h₃,h₄,h₅,abs_sub_le (W (i*D+2*D)) (W (i*D+D)) (W b),
     abs_sub_le (W (i*D+D)) (W (i*D)) (W b)]
 
-theorem stable_visit_noise {R q ε : ℝ} (hR : 1 ≤ R) (hq : 0 < q) (hε : 0 < ε) :
-    ∃ K > (0:ℝ), ∃ δ > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ, 0 < k →
+theorem stable_visit_noise_rate {R q : ℝ} (hR : 1 ≤ R) (hq : 0 < q) :
+    ∃ C > (0:ℝ), ∀ A : ℝ, 1 ≤ A → ∃ K > (0:ℝ), K ≤ C*A ∧
+    ∃ δ > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ, 0 < k →
       1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R → ∀ {D : ℝ} {M : ℕ}, 0 < D → D ≤ δ → D = M*u →
         ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E,
           ∀ ⦃y : ℕ → ℝ⦄ ⦃m : ℕ⦄, turnNear (latticeSites 0 u) 0 (u*k) (1/4) (linePath p) y m →
-            (((occupiedCells D y m).filter (visitCellNoise u D K (linePath p))).card:ℝ) ≤ ε/√D := by
+            (((occupiedCells D y m).filter (visitCellNoise u D K (linePath p))).card:ℝ) ≤ (C/A)/√D := by
   obtain ⟨C,hC,hsel⟩ := stable_cell_select hR (half_pos hq)
-  obtain ⟨J,hJ⟩ := pow_unbounded_of_one_lt (2*C/ε) (by norm_num : (1:ℝ) < 2)
+  refine ⟨180+2*C,by positivity,?_⟩
+  intro A hA
+  have hA₀ := zero_lt_one.trans_le hA
+  let J := ⌈A⌉₊
+  have hJ : A ≤ (2:ℝ)^J := by
+    refine (Nat.le_ceil A).trans ?_
+    exact_mod_cast (Nat.lt_two_pow_self (n:=J)).le
   let r := 20*((J:ℝ)+1)
-  refine ⟨3*r,by unfold r; positivity,1/2^(2*J),by positivity,?_⟩
+  refine ⟨3*r,by unfold r; positivity,?_,1/2^(2*J),by positivity,?_⟩
+  · unfold r J
+    linarith only [Nat.ceil_lt_add_one hA₀.le,hA,mul_pos hC hA₀]
   filter_upwards [hsel,self_mem_nhdsWithin] with u hsel hu k hk hl hr D M hD hd hm
   change 0 < u at hu
   let T (p : Path × Path) (y : ℕ → ℝ) (m : ℕ) (a : ℝ) :=
@@ -94,7 +103,25 @@ theorem stable_visit_noise {R q ε : ℝ} (hR : 1 ≤ R) (hq : 0 < q) (hε : 0 <
   refine hc.trans ((add_le_add (he p (fun h => hp (.inl h)) hy)
     (hf p (fun h => hp (.inr h)) hy)).trans ?_)
   rw [← add_div,← div_div]
-  exact div_le_div_of_nonneg_right ((div_le_iff₀ (by positivity)).mpr
-    (by linarith only [(div_lt_iff₀' hε).mp hJ])) (sqrt_nonneg D)
+  exact div_le_div_of_nonneg_right
+    (div_le_div₀ (by positivity) (by linarith) hA₀ hJ) (sqrt_nonneg D)
+
+theorem stable_visit_noise {R q ε : ℝ} (hR : 1 ≤ R) (hq : 0 < q) (hε : 0 < ε) :
+    ∃ K > (0:ℝ), ∃ δ > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ, 0 < k →
+      1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R → ∀ {D : ℝ} {M : ℕ}, 0 < D → D ≤ δ → D = M*u →
+        ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E,
+          ∀ ⦃y : ℕ → ℝ⦄ ⦃m : ℕ⦄, turnNear (latticeSites 0 u) 0 (u*k) (1/4) (linePath p) y m →
+            (((occupiedCells D y m).filter (visitCellNoise u D K (linePath p))).card:ℝ) ≤ ε/√D := by
+  obtain ⟨C,hC,h⟩ := stable_visit_noise_rate hR hq
+  let A := max 1 (C/ε)
+  have hA : 1 ≤ A := le_max_left _ _
+  have he : C/A ≤ ε := (div_le_iff₀' (zero_lt_one.trans_le hA)).mpr
+    (by rw [mul_comm]; exact (div_le_iff₀' hε).mp (le_max_right _ _))
+  obtain ⟨K,hK,_,δ,hδ,hw⟩ := h A hA
+  refine ⟨K,hK,δ,hδ,?_⟩
+  filter_upwards [hw] with u hw k hk hl hr D M hD hd hm
+  obtain ⟨E,hE,h'⟩ := hw k hk hl hr hD hd hm
+  exact ⟨E,hE,fun p hp _ _ hy => (h' p hp hy).trans
+    (div_le_div_of_nonneg_right he (sqrt_nonneg D))⟩
 
 end OracleCount.GridCone
