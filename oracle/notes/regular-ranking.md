@@ -794,6 +794,10 @@ are at most polynomial, which gives $L^1$ convergence.
 
 ## 15. The second-order cost of correcting expected optimism
 
+The [squared-error row](#154-unconditional-squared-error-comparison-in-lean)
+is proved in Lean. The [likelihood row](#153-lean-status-of-the-second-order-comparison)
+still uses the paper argument for the probabilistic estimates.
+
 **Paper.** **Proposition.** Take iid observations on $[0,1]$ with a
 nonconstant $H^1$ density bounded away from zero and satisfying (S)
 of section 0, meaning the intrinsic $L^2$ translation modulus of
@@ -1081,7 +1085,8 @@ training conventions for perfect likelihood correction. It assumes
 <code>UnitDensity</code>, the four tilted bounds (classical AIC,
 raw perfect likelihood, LSCV and perfect squared error), and
 $1/n=o(\Gamma)$ and $\Gamma=o(R^*-\Gamma)$ with eventual positive
-gain for KL. For every almost sure minimizing rule over all positive
+gain for KL. Section 15.4 supplies both squared-error bounds,
+leaving only the KL hypotheses. For every almost sure minimizing rule over all positive
 integers with measurable selected loss, it gives eventual
 integrability, strict excess over fixed risk, the cost limit in the
 proposition and ratio one to expected hindsight. This implication
@@ -1116,6 +1121,18 @@ $1/\sqrt{1+3r}$, and its ratio in expectation to hindsight tends to
 one. [<code>AIC.squared_tilt</code>](../lean/RegularSecond/AIC/Squared.lean)
 proves the two tilted bounds without additional assumptions.
 Build with <code>lake build RegularSecond.AIC.Squared</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.first_winner</code>](../lean/RegularSecond/AIC/Selector.lean)
+constructs a measurable rule choosing the smallest minimizing count
+for all sufficiently large samples almost surely. It returns one
+if no minimizer exists.
+[<code>AIC.negative_share</code>](../lean/RegularSecond/AIC/Selector.lean)
+states the limit directly with the hindsight sign convention,
+for **every** measurable choice of an almost sure minimizer.
+[<code>AIC.selected_measurable</code>](../lean/RegularSecond/AIC/Selector.lean)
+supplies measurability of the selected loss.
+Build with <code>lake build RegularSecond.AIC.Selector</code>.
 No human has read this proof.
 
 **Lean.** For the very fine grids one can avoid counting forests.

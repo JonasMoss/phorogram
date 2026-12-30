@@ -33,6 +33,7 @@ public import RegularSecond.AIC.Slack
 public import RegularSecond.AIC.Peak
 public import RegularSecond.AIC.Payment
 public import RegularSecond.AIC.Squared
+public import RegularSecond.AIC.Selector
 public import RegularSecond.Noise.Share
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main
