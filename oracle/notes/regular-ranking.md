@@ -1226,3 +1226,20 @@ bounds $|D_m|+|W_m|$ by $C\gamma_n+b_m/16$ through $n^4$,
 under <code>UnitDensity</code>, except with probability $O(n^{-12})$.
 Build with <code>lake build RegularSecond.AIC.Slack</code>.
 No human has read this proof.
+
+**Lean.** [<code>AIC.peaks</code>](../lean/RegularSecond/AIC/Peak.lean)
+gives the sharp tilted maximum on the event of
+<code>AIC.moderate</code>. For each fixed $|t|\le1/4$, with
+probability tending to one on this event, the maximum over
+$1\le m\le n^4$ of
+$$
+ d(D_m+2W_m)+tD_m-(1-t)b_m
+$$
+divided by $\gamma_n$ is within any fixed positive tolerance of
+$\sqrt{(1+t)^2+3r}$, uniformly over $1\le d\le 1+2/(n-1)$.
+[<code>AIC.gain_bounds</code>](../lean/RegularSecond/AIC/Peak.lean)
+excludes $b_m>20C\gamma_n$ from the upper bound.
+Use the window theorem with coefficient $1+t$ on the quadratic
+noise and $2$ on the linear noise. Build with
+<code>lake build RegularSecond.AIC.Peak</code>.
+No human has read this proof.
