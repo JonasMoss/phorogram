@@ -29,8 +29,48 @@ interesting, write one line there and go on with the task.
    Search for the old claim in notes, READMEs and issues.
 5. Do not add files such as `SOMETHING-LEAN.md`. What Lean proves belongs in
    the entry.
-6. Run `python3 oracle/check_entries.py`. It checks links, cited Lean names and
-   the ledger.
+6. Run `python3 oracle/check_entries.py`. It checks links, cited Lean names,
+   the ledger and obstruction registers.
+
+## Research protocol
+
+When asked to investigate an open problem, keep the research map in the
+topic's existing home. See the [CART map](oracle/notes/cart-status.md#research-map).
+
+1. Read the map, the obstruction register and the relevant sources first.
+   State the target, which limitation the attempt addresses and which
+   assumption, estimate or input differs from earlier attempts.
+2. Before a long computation, test the best result the method could deliver.
+   Try an optimistic bound or a counterexample at the weakest case. If the
+   target is out of reach, record why and change the method. If the ceiling
+   is unknown, start with a small test and state what would justify scaling up.
+3. Record material attempts, including failures, in the same note. Give the
+   hypotheses, outcome, binding obstruction, evidence and a concrete reason
+   to revisit. Link the proof or the reproducible command and its inputs.
+   Specify what a counterexample excludes and what a numerical trial leaves open.
+4. Update the strongest result, open step, ranked next tests and affected
+   [handoff](HANDOFFS.md) in the same change. Update a row in place when
+   its status changes. Preserve failures with different hypotheses.
+
+Use one `## Obstruction register` with level-three headings from this list.
+Use only the groups needed.
+
+* **Ruled out** requires an argument excluding the stated method under its
+  assumptions. A failed numerical experiment is insufficient.
+* **Exhausted computationally** records a completed test that gave too little
+  gain at the stated settings. Other settings remain open.
+* **Blocked** identifies a missing estimate, input or implementation step.
+* **Promising** gives a specific test and the criterion for success.
+* **Superseded** links to the stronger replacement and states its scope.
+
+Under each heading use a Markdown table with one row per distinct approach
+and the columns `Approach`, `Aim`, `Outcome`, `Obstruction`, `Revisit when`,
+`Evidence` in that order. Use a single local Markdown link in Evidence,
+labelled with the result mark below, e.g.
+[Paper](oracle/notes/cart-barrier.md#continuing-the-averaging-down-to-length-12).
+The mark describes the cited evidence. The heading describes the decision
+about further work. The checker verifies this format. Read the source to
+check whether the decision follows.
 
 ## Status of a result
 
