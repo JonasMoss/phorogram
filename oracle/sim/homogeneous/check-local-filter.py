@@ -2,9 +2,9 @@
 from fractions import Fraction as F
 from functools import cache
 from itertools import product
-from math import isqrt
+from math import exp, isqrt, sqrt
 
-S = 10**85
+S = 10**95
 H = F(19, 160)
 M = 16
 STEPS = range(M, 2*M+1)
@@ -87,6 +87,127 @@ def times(x, y):
     return x[0]*y[0]//S, -((-x[1]*y[1])//S)
 
 
+def multiply(x, y):
+    """Multiply signed intervals in units of 1/S."""
+    products = (x[0]*y[0], x[0]*y[1], x[1]*y[0], x[1]*y[1])
+    return min(products)//S, -((-max(products))//S)
+
+
+def plus(a, b):
+    return a[0]+b[0], a[1]+b[1]
+
+
+def scale(x, n, d=1):
+    assert d > 0
+    a, b = sorted((x[0]*n, x[1]*n))
+    return a//d, -((-b)//d)
+
+
+def ratio(a, b):
+    assert a[0] > 0 and b[0] > 0
+    return a[0]*S//b[1], -((-a[1]*S)//b[0])
+
+
+def cut_probabilities(scale2):
+    """Conditional distribution of the binned rise under a cell tilt."""
+    pi_lo, pi_hi = pi_bounds()
+    density = isqrt(floor(S/(2*pi_hi))), isqrt(floor(S/(2*pi_lo)))+1
+    t = isqrt(floor(scale2*S))
+    parameter = t, t+1
+
+    @cache
+    def gaussian(p, j):
+        # Half-line Gaussian integral at p*c/2 - j/4.
+        arg = plus(scale(parameter, p, 2), (-j*S//4,)*2)
+        square = multiply(arg, arg)
+        assert square[1] <= 20*S
+        a, b = (S//2, S//2), multiply(arg, density)
+        value = plus(a, b)
+        for i in range(1, 151):
+            a = scale(multiply(a, square), 1, 2*i)
+            b = scale(multiply(b, square), 1, 2*i+1)
+            value = plus(value, plus(a, b))
+        # From orders 300 and 301 the absolute ratios two terms apart
+        # are below 1/2. Include one extra copy of both absolute bounds.
+        tail = max(map(abs, a))+max(map(abs, b))
+        return plus(value, (-tail, tail))
+
+    @cache
+    def exponential(q, j):
+        # exp(q*c*j/8 - j*j/32)
+        t = plus(scale(parameter, -q*j, 8), (j*j*S//32,)*2)
+        if t[0] >= 0:
+            return exp_negative(*t)
+        assert t[1] <= 0
+        return ratio((S, S), exp_negative(-t[1], -t[0]))
+
+    def tail(p, q, j):
+        x, y = gaussian(p, j), gaussian(q, j)
+        if p == q:
+            # Limit of the divided difference at identical coefficients.
+            arg = scale(parameter, p, 2)
+            slope = plus(multiply(plus(arg, (-j*S//4,)*2), x), density)
+            divided = plus(x, multiply(arg, slope))
+        else:
+            num = plus(scale(y, q), scale(x, -p))
+            divided = scale(num, 1 if q > p else -1, abs(q-p))
+        return times(scale(divided, 2), exponential(q, j))
+
+    @cache
+    def probabilities(p, q):
+        masses = [tail(p, q, j) for j in range(12)]+[(0, 0)]
+        probs = [ratio(plus(a, scale(b, -1)), masses[0])
+                 for a, b in zip(masses, masses[1:])]
+        assert sum(a for a, _ in probs) <= S <= sum(b for _, b in probs)
+        return probs
+
+    return probabilities
+
+
+def local_filter(scale2, tune):
+    """Integrate the product of the two coefficients given the pair tilt."""
+    probabilities = cut_probabilities(scale2)
+
+    @cache
+    def parameters(u, w):
+        # Floating point only picks rational witnesses. The proof works
+        # for every possible choice passing the range check.
+        m, s, a, b = tune
+        values = []
+        for diff in range(-11, 12):
+            d = s*(1+a*(u+w-40))*(diff/4+b*(u-w-1))
+            r = exp(-sqrt(m*m+d*d))
+            t = F(round(1000*r/(1+sqrt(1-r*r))), 1000)
+            assert 0 <= t < 1
+            values.append(t)
+        return tuple(values)
+
+    @cache
+    def choice(u, w, x):
+        if u == M or w == 2*M:
+            assert x == 0
+            return (F(1),)*23
+        return tuple((2*t if x else 1+t*t)/(1-t*t) for t in parameters(u, w))
+
+    @cache
+    def weights(u, w, z, x, y):
+        return [(floor(a*b), ceil(a*b)) for a, b in zip(choice(u, w, x), choice(u, z, y))]
+
+    def factor(u, v, x, y, X, Y, left, right):
+        # On the current cell bin the drop instead of the rise, by symmetry.
+        before, after = probabilities(*left), probabilities(*right[::-1])
+        coeff = weights(u, v-X, v-Y, x, y)
+        low = high = 0
+        for j, (a, b) in enumerate(before):
+            for i, (c, d) in enumerate(after):
+                lo, hi = coeff[11+j-i]
+                low += a*c*lo
+                high += b*d*hi
+        return low//(S*S), -((-high)//(S*S))
+
+    return factor
+
+
 def transitions(beta, v, z, tune):
     """Sparse start, internal and final transitions for the two paths."""
     scale2 = beta**2*H**3/v
@@ -123,19 +244,12 @@ def transitions(beta, v, z, tune):
                 variance4 += (r+rr)**2
         return times(cuts, base(a, b, variance4))
 
-    @cache
-    def coefficient(u, w, x):
-        if u == M or w == 2*M:
-            assert x == 0
-            return F(1)
-        # r=2t/(1+t^2) so both coefficients are rational.
-        t = F(tune-u-w, 200)
-        assert 0 < t < 1
-        return (-2*t if x else 1+t*t)/(1-t*t)
+    local = local_filter(scale2, tune)
 
-    @cache
-    def magnitude(z):
-        return floor(abs(z)), ceil(abs(z))
+    def both(j, x, y, p, q, a, b):
+        l, r = cell(j+x, p, a)
+        ll, rr = cell(j+y, q, b)
+        return l+ll, r+rr
 
     # A state consists of the anchor duration and the left, then right
     # endpoint offsets of both paths. Each gap must be valid at all
@@ -157,9 +271,10 @@ def transitions(beta, v, z, tune):
                 start[u-M].append((j, *value))
             if j in boundary:
                 end[i].append((width-M, *value))
-            weight = coefficient(u, width-X, x)*coefficient(u, width-Y, y)
-            lo, hi = times(value, magnitude(weight))
-            middle[i].append((j, lo, hi) if weight > 0 else (j, -hi, -lo))
+            weight = local(u, width, x, y, X, Y,
+                           both(-1, x, y, p, q, a, b), both(0, x, y, p, q, a, b))
+            lo, hi = times(value, weight)
+            middle[i].append((j, lo, hi) if x == y else (j, -hi, -lo))
     assert len(states) == 253 and sum(map(len, middle)) == 16005
     return start, middle, end
 
@@ -191,11 +306,12 @@ def verify(k, beta, v, z, tune, u):
 
 def filter_limit():
     """A short norm certificate for a signed transfer matrix."""
-    _, matrix, _ = transitions(F(".8"), F("1.076"), F("1.267"), 106)
-    scale = 10**18
-    alpha = F(".99910887")
+    _, matrix, _ = transitions(F(".745"), F("1.069"), F("1.197"),
+                               (.13, .56, .036, .016))
+    scale = 10**24
+    alpha = F(".99956633")
     assert 0 < alpha < 1
-    norm = 13
+    norm = 22
     rows = []
     for row in matrix:
         rounded = []
@@ -207,21 +323,21 @@ def filter_limit():
         rows.append(rounded)
     n = len(rows)
     assert all(len(row) <= n for row in rows) and (alpha*scale).denominator == 1
-    error = F(n, scale)*(5*norm**4+4*norm**3)
-    # Exact integer product B^4(B-alpha*scale*Id) starting at B-alpha*scale*Id.
+    error = F(n, scale)*(7*norm**6+6*norm**5)
+    # Exact integer product B^6(B-alpha*scale*Id) starting at B-alpha*scale*Id.
     power = [[0]*n for _ in rows]
     for i, row in enumerate(rows):
         for j, a in row:
             power[i][j] += a
         power[i][i] -= int(alpha*scale)
-    for _ in range(4):
+    for _ in range(6):
         prev, power = power, []
         for row in rows:
             value = [0]*n
             for j, a in row:
                 value = [x+a*y for x, y in zip(value, prev[j])]
             power.append(value)
-    bound = F(max(sum(map(abs, row)) for row in power), scale**5)+error
+    bound = F(max(sum(map(abs, row)) for row in power), scale**7)+error
     print("Residual in millionths at most", (bound*10**6).__ceil__())
     assert bound < 1-alpha
 
@@ -229,13 +345,13 @@ def filter_limit():
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
-    verify(7, F(".895"), F("1.088"), F("1.341"), 102,
-           [1000000, 1032517, 1066711, 1102692, 1140578, 1180498, 1222591,
-            1267006, 1313903, 1363459, 1415861, 1471314, 1530040, 1592279,
-            1658292, 1728363, 1802800])
-    verify(64, F(".8"), F("1.076"), F("1.276"), 106,
-           [1000000, 1028831, 1058978, 1090517, 1123530, 1158104, 1194333,
-            1232317, 1272163, 1313986, 1357910, 1404067, 1452598, 1503656,
-            1557405, 1614021, 1673693])
+    verify(7, F(".85"), F("1.082"), F("1.297"), (.14, .64, .033, .018),
+           [1000000, 1030791, 1063084, 1096972, 1132555, 1169941, 1209245,
+            1250593, 1294117, 1339962, 1388284, 1439249, 1493039, 1549849,
+            1609888, 1673386, 1740587])
+    verify(64, F(".755"), F("1.07"), F("1.21"), (.13, .57, .036, .016),
+           [1000000, 1027109, 1055381, 1084878, 1115668, 1147823, 1181420,
+            1216540, 1253272, 1291707, 1331945, 1374093, 1418263, 1464577,
+            1513165, 1564165, 1617726])
     filter_limit()
     print("Squared norm checks passed")

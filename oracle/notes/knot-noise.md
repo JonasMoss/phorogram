@@ -26,7 +26,7 @@ into a matrix indexed by durations. With sixteen cells
 per floor, its [first 25 group sizes](#a-window-measured-from-the-preceding-cut)
 cannot meet the proposed budget. Comparing
 [neighboring paths](#an-upper-bound-from-neighboring-paths)
-gives $P_G<1.267$ (**Computer-assisted** for both results). The
+gives $P_G<1.197$ (**Computer-assisted** for both results). The
 [separate score estimates](#a-matrix-using-only-the-previous-duration)
 suggest a margin at sixteen cells per floor (**Simulation**).
 The [remaining calculation](#what-remains-to-certify) gives a
@@ -4985,12 +4985,12 @@ the column.
 
 **Result (Computer-assisted).** At $m=16,d=1.9$ we have
 $$
- z_7<1.341,\qquad z_{64}<1.276,\qquad P_G<1.267 .
+ z_7<1.297,\qquad z_{64}<1.210,\qquad P_G<1.197 .
 $$
-In fact $z_k<1.267$ for all sufficiently large $k$.
+In fact $z_k<1.197$ for all sufficiently large $k$.
 The [moving windows](#a-window-measured-from-the-preceding-cut)
 therefore put the seven-bin test strictly between $1.05$
-and $1.341$. The bounds use a signed matrix of order 253
+and $1.297$. The bounds use a signed matrix of order 253
 irrespective of group size. The [integer checker](../sim/homogeneous/check-local-filter.py)
 verifies the numerical inequalities. An independent AI agent
 checked the argument, tested the matrix against direct
@@ -5019,7 +5019,7 @@ $$
  y_{\min}=x_{\min},\qquad
  y_j=(x_j-r_jx_{j-1})/\sqrt{1-r_j^2}\quad(j>\min)
 $$
-with $0<r_j<1$. Here $\min$ denotes the lowest feasible
+with $0\le r_j<1$. Here $\min$ denotes the lowest feasible
 site. Every row of the inverse has Euclidean norm one.
 Indeed in $x_j=\sqrt{1-r_j^2}y_j+r_j x_{j-1}$ the two
 terms use disjoint sets of $y$ coordinates. Apply these
@@ -5068,16 +5068,40 @@ therefore $u,w=v_0-X'$. At $u=16$ or $w=32$ it is the
 lowest site and only $x=0$ is possible, with coefficient
 one. Otherwise take
 $$
- t=(b-u-w)/200,\quad r_j=2t/(1+t^2),\qquad
+ 0\le t<1,\quad r_j=2t/(1+t^2),\qquad
  \text{coefficient}=
  \begin{cases}
  (1+t^2)/(1-t^2)&x=0,\\
  -2t/(1-t^2)&x=1.
  \end{cases}
 $$
-Use $w=v_0-Y'$ and $y$ for the second path. The tuning
-constant $b$ is specified below. Multiply both coefficients
-at each free cut. Fixed cuts use coefficient one.
+Use $w=v_0-Y'$ and $y$ for the second path. Multiply both
+coefficients at each free cut. Fixed cuts use coefficient one.
+
+**Choosing the coefficients from the cells.** The inverse
+row proof is pointwise. The rule can read the cells,
+provided it gives the same $r_j$ for both terms in a
+difference. After radial rescaling, work in standard units
+on each cell. Let $D,Y$ denote the unit drop and rise,
+and put $b(x)=\min(11,\lfloor4x\rfloor)$. At anchor
+site $j$ use
+$$
+ \Delta=b(Y_{j-1})-b(D_j).
+$$
+Before binning, $Y_{j-1}-D_j$ is exactly the change in
+minimum height between the two candidate cells. A small
+change suggests a large $r_j$. The four parameters
+in the checker give the trial
+$$
+ d_0=s_0(1+a_0(u+w-40))(\Delta/4+b_0(u-w-1)),\quad
+ r'=\exp(-\sqrt{m_0^2+d_0^2}).
+$$
+Use $t$ equal to $r'/(1+\sqrt{1-(r')^2})$ rounded to
+a thousandth. Floating point is only used to propose these
+rational numbers. For any choices passing the range check
+the proof uses their exact values. In the product of the
+two coefficients use the **same** $\Delta$, with each
+path's own gap $w$.
 
 **Integrating a transition.**
 Put $\ell=\tfrac32(v-1-\log v)$ and $c=\theta h^{3/2}$.
@@ -5107,6 +5131,37 @@ to give $\exp(c^2\bar d^2/2)$. Otherwise use the same
 Maxwell moment as in the duration matrix with the averaged
 coefficients, which may be signed.
 
+**Integrating the coefficients.** For fixed paths the
+normalized cell laws after weighting by their average
+exponent are independent. Every free anchor reads just
+two cells, at its own site and the site immediately
+before it. Different anchors read disjoint pairs. Thus
+we multiply the unconditional moment factors by the
+expected coefficient products under these normalized
+laws, one expectation for each free transition. The site
+just before an anchor may have contributed its moment
+on the previous transition. Its tilted law is known
+from the current state and the next state, by the same
+coefficient formula at $j=-1$. This uses its normalizing
+moment only once.
+
+To integrate the binned rise of a cell with tilt
+$\exp(\lambda D+\eta Y)$, put
+$G(x)=\int_0^\infty e^{xl}\varphi(l)\,dl$. Direct integration
+of the joint density gives
+$$
+ E[e^{\lambda D+\eta Y}\mathbf1_{\{Y\ge d\}}]
+ =2e^{\eta d-d^2/2}
+  \frac{\eta G(\eta-d)-\lambda G(\lambda-d)}{\eta-\lambda}.
+$$
+Indeed shift $Y$ by $d$, integrate along lines of constant
+$D+Y$ and use $G'(x)=xG(x)+\varphi(0)$. For equal slopes
+take the derivative of $xG(x-d)$ at their common value.
+Difference the tails, retaining the entire final tail,
+and divide by the value at $d=0$. For a binned drop
+interchange the slopes. Multiply the two bin probabilities,
+then average the product of the two signed coefficients.
+
 **Matrix test.** Sum over anchors, including all feasible
 spans. Let $B$ take the first transition from
 $(p,0,0,0,0)$, $M$ a free transition, and $C$ the last
@@ -5123,24 +5178,25 @@ The checker uses the following parameters and positive
 right vectors recorded in the code. The last column
 bounds the largest component ratio for the product.
 
-| $k$ | $z$ | $\beta$ | $v$ | $b$ | Ratio at most |
-|--:|--:|--:|--:|--:|--:|
-| 7 | 1.341 | 0.895 | 1.088 | 102 | 0.990158 |
-| 64 | 1.276 | 0.800 | 1.076 | 106 | 0.944234 |
+| $k$ | $z$ | $\beta$ | $v$ | $(m_0,s_0,a_0,b_0)$ | Ratio at most |
+|--:|--:|--:|--:|:--|--:|
+| 7 | 1.297 | 0.850 | 1.082 | (0.14, 0.64, 0.033, 0.018) | 0.996795 |
+| 64 | 1.210 | 0.755 | 1.070 | (0.13, 0.57, 0.036, 0.016) | 0.911099 |
 
-At $z=1.267$ with the second row's remaining parameters,
-take $\alpha=0.99910887$. The checker gives
+At $z=1.197$, take $\beta=0.745,v=1.069$,
+$(m_0,s_0,a_0,b_0)=(0.13,0.56,0.036,0.016)$ and
+$\alpha=0.99956633$. The checker gives
 $$
- \|M^5-\alpha M^4\|_\infty\le0.000464<1-\alpha .
+ \|M^7-\alpha M^6\|_\infty\le0.000080<1-\alpha .
 $$
 Indeed any eigenvalue $\lambda$ of modulus at least one
-would give $|\lambda|^4|\lambda-\alpha|\ge1-\alpha$,
+would give $|\lambda|^6|\lambda-\alpha|\ge1-\alpha$,
 contradicting this norm bound. Thus $M^n\to0$, which
 proves the claim for sufficiently large groups. All the
 strict tests persist at slightly smaller $z$ by continuity.
 
 **Arithmetic.** The checker uses intervals in integer units
-of $10^{-85}$. It bounds $\pi$ by the alternating series in
+of $10^{-95}$. It bounds $\pi$ by the alternating series in
 Machin's identity and $\log v$ by the series in $(v-1)/(v+1)$.
 For the exponential it divides the argument by 16, bounds
 the positive series by backward recursion, squares four
@@ -5151,13 +5207,17 @@ absolute-normal recurrence with squared scale $32^2c^2\le2$.
 Starting at degree 200 the resulting absolute majorant has
 ratio below $1/2$ two terms apart. The checker bounds both
 tails and rounds every signed product outwards.
+For $G(x)$ start with $1/2,x/\sqrt{2\pi}$, multiplying
+by $x^2/j$ to get term $j$ from term $j-2$. The checker
+verifies $x^2\le20$ and bounds both absolute tails after
+orders 300 and 301 by another copy of the last two terms.
 
 For the norm test it also rounds $M$ to a matrix with
-denominator $10^{18}$, checking entry errors at most
-$10^{-18}$ and both maximum absolute row sums at most 13.
+denominator $10^{24}$, checking entry errors at most
+$10^{-24}$ and both maximum absolute row sums at most 22.
 It evaluates the residual of this matrix by exact integer
 products. Telescoping the powers adds at most
-$253(5\cdot13^4+4\cdot13^3)10^{-18}$ to the norm.
+$253(7\cdot22^6+6\cdot22^5)10^{-24}$ to the norm.
 
 #### Integrating all splits on the same cells
 
@@ -17824,7 +17884,7 @@ a smaller one using the [height menu](#reading-one-cell-at-a-time).
 [groups of bins](#keeping-the-best-split-inside-each-group).
 The [moving windows](#a-window-measured-from-the-preceding-cut)
 exclude all sizes up to 25. The [squared norm test](#an-upper-bound-from-neighboring-paths)
-gives $P_G<1.267$ (**Computer-assisted**). The
+gives $P_G<1.197$ (**Computer-assisted**). The
 [full group samples](#integrating-all-splits-on-the-same-cells)
 suggest large gaps at those sizes. Probe much larger groups
 before attempting another integration. Estimate the whole
