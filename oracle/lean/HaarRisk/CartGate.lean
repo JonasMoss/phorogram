@@ -302,4 +302,57 @@ theorem shorter_gate {R L F P Z B K e u v w J : ℝ}
   rw [div_lt_iff₀ hp] at ht
   nlinarith [mul_le_mul_of_nonneg_right hl hr.le]
 
+/-- Summation by parts with a nonpositive gap at the observed knots.
+The last test slope can be padded by zero. -/
+theorem steep_knots (g b : ℕ → ℝ) (n : ℕ) (hz : b 0 = 0)
+    (hc : ∀ i < n, b (i+1) ≤ 0) (hg : ∀ i < n, g i ≤ g (i+1)) :
+    g n * b n ≤ ∑ i ∈ Finset.range n, g i * (b (i+1)-b i) := by
+  induction n with
+  | zero => simp [hz]
+  | succ n ih =>
+    rw [Finset.sum_range_succ]
+    have ht := ih (fun i hi => hc i (by omega)) (fun i hi => hg i (by omega))
+    have hp := mul_le_mul_of_nonpos_right (hg n (by omega)) (hc n (by omega))
+    linarith
+
+/-- Subtract a linear path with slope t before comparing with the
+quadratic. The observed chord has zero total increment. -/
+theorem steep_energy {ι : Type} [Fintype ι] (h x g : ι → ℝ) (t : ℝ)
+    (hh : ∀ i, 0 ≤ h i) (hx : ∑ i, h i * x i = 0)
+    (hp : ∑ i, h i * g i^2 ≤ ∑ i, h i * g i * (x i-t)) :
+    (∑ i, h i * g i^2) - (∑ i, h i)*t^2 ≤ ∑ i, h i * x i^2 := by
+  have hz : 0 ≤ ∑ i, h i * (x i-t-g i)^2 :=
+    Finset.sum_nonneg fun i _ => mul_nonneg (hh i) (sq_nonneg _)
+  have hi : (∑ i, h i * (x i-t-g i)^2) =
+      (∑ i, h i*x i^2) + (∑ i, h i*g i^2) + (∑ i, h i)*t^2 -
+      (∑ i, h i*g i*(x i-t))*2 - (∑ i, h i*x i)*(2*t) := by
+    simp only [Finset.sum_mul, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  rw [hi, hx] at hz
+  linarith
+
+/-- If the segment crossing the vertex goes beyond the known wall
+or has positive secant, its stopping bias covers the missing integral. -/
+theorem steep_crossing {x y d v : ℝ} (hx : 0 ≤ x)
+    (hv : v = 12/7 * (1.052*d)) (ht : x ≤ v)
+    (hc : 2*d ≤ y ∨ 2*v ≤ x+y) :
+    (7/12:ℝ)^2*(v-x)^3/3 ≤ (y-x)^3/12 := by
+  have hd : 0 ≤ d := by linarith
+  have hh : 1.1085*(v-x) ≤ y-x := by rcases hc with h|h <;> linarith
+  have hp := pow_nonneg (sub_nonneg.mpr ht) 3
+  linarith [pow_le_pow_left₀ (mul_nonneg (by norm_num) (sub_nonneg.mpr ht)) hh 3]
+
+/-- The reserve for a stopping or negative split covers the
+deterministic wall credit in addition to all strict descendant biases. -/
+theorem steep_release {d b D C : ℝ} (hd : 0 ≤ d) (hb : 4*d ≤ b)
+    (hD : D ≤ 2*d^3/3) (hC : C ≤ 7*b^3/192) :
+    D+C ≤ 3*b^3/64 := by
+  linarith [pow_le_pow_left₀ (by positivity : 0 ≤ 4*d) hb 3]
+
+theorem steep_target {l D cost P Q : ℝ} (hl : l ≤ 48) (hd : 34.54 ≤ D)
+    (hcost : D + 0.57*(l-22.8) - 4 ≤ cost)
+    (hp : P ≤ 5.2) (hq : Q ≤ 5.2) :
+    0.826*l + 0.48*(P+Q) < cost := by
+  linarith
+
 end OracleCount.Cart.Gate

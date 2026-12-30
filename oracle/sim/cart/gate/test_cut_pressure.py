@@ -136,6 +136,36 @@ class CutPressure(unittest.TestCase):
         self.assertLess(total,9100)
         self.assertLess(9100*F(3635,1000)/48,700)
 
+    def test_steep_contact(self):
+        """Obstacle bound at a single endpoint in cart-gate §5."""
+        small,large=F(866,1000),F(942,1000)
+        maximum=F(7,6)
+        # Secant below the tangent by at most one after removing .20v.
+        for gap,w in ((1-F(1,6)+small*large,F(1,4)),
+                      (F(16,9),F(1,4)+F(8,48))):
+            self.assertGreater(gap,0)
+            self.assertLess(1/(2*(1+small)),F(3,10))
+            self.assertLess(w*48*(maximum/(2*large*gap)-F(3,10)),1)
+        self.assertGreater(1+small*large,F(16,9))
+        self.assertGreater(1-maximum/(2*large),F(38,100))
+        self.assertLessEqual(8+8*(1-2*F(38,100)),12)
+        # Cost of the crossing leaf and the two fixed displacements.
+        shift=F(52,1000)
+        k=F(7,12)
+        self.assertLess((1+shift)/k,2)
+        self.assertLess(F(4,7)*(1+shift)**3,F(2,3))
+        self.assertLess(F(11085,10000)*(1+shift)/k,2)
+        self.assertGreater(F(11085,10000)**3,4*k**2)
+        def obstruction(d):
+            return F(4,7)*((1+shift)*d)**3-48*(shift*d)**2
+        self.assertGreater(obstruction(F(9,2)),53)
+        self.assertGreater(obstruction(F(19,5)),F(3454,100))
+        self.assertLess(F(3,4)**4*48,F(76,5))
+        self.assertLess(3634**3,48*1000**3)
+        self.assertLess(F(3001,3634),F(826,1000))
+        self.assertLess(F(57,100)*F(3635,1000),F(2099774,10**6))
+        self.assertLess(F(57,100)*F(363,100),F(2175731,10**6))
+
     def test_shared_lower(self):
         """Curvature, exceptional histories and the global debit at 84."""
         def exp_lower(x):

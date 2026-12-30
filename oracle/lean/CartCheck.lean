@@ -153,6 +153,11 @@ open OracleCount.Cart
 #print axioms Long.common_restriction
 #print axioms Long.displacement_charge
 #print axioms Long.tested_cell
+#print axioms Gate.steep_knots
+#print axioms Gate.steep_energy
+#print axioms Gate.steep_crossing
+#print axioms Gate.steep_release
+#print axioms Gate.steep_target
 #print axioms Gate.contact_change
 #print axioms Gate.last_pair
 #print axioms Gate.last_single

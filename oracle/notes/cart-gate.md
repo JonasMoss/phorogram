@@ -255,6 +255,52 @@ Thus (8) implies $LC(R)\ge3.001-.0091L/48>3.0003$. The implication requires no d
 
 **Simulation.** On [twenty pairs of consecutive ancestors](../sim/cart/gate/README.md#two-consecutive-cuts-above-the-shorter-test), all the eight-step signed mesh means cleared their individual targets by at least 0.093. This is a diagnostic on selected states with a forced stop at 0.67. The means, numerical errors, cutoff correction and the other states still need bounds.
 
+### Steep incoming walls already pass
+
+**Computer-assisted.** Inequality (8) holds when the initial inward derivative of either curve is at most $-3.8$. This is a partial result on the actual conditional mean with unrestricted pruning depth. We also get a test at smaller slopes. The proof awaits independent AI review. No human has read this.
+
+Let $p=U'(0)=u+e(1-M/(2h(0)))$. First we record three consequences of (7).
+
+* $U''(v)=1-M/(2h(v)^3)\le k=7/12$.
+* If $p\le-d<0$ and $d\le4.5$, the test reaches at least $2d$. For $e\le0$ this follows from $a/4\ge12$. Otherwise $d\le4-.38e$ since $h(0)>.942$.
+* The charge satisfies $P\le(.7-p)_+$. Indeed the [tangent remainder](cart-propagation.md#terminal-prices-with-two-credits) gives
+$$
+ U(v)/v-.2v=p+v\left(.30-\frac{M}{2 h(0) G}\right),\qquad
+ G=1-XY+h(0)h(v),\quad X=2e/a,\quad Y=2(e+v)/a .
+$$
+Write $t=48/a$. Then $h(0)\ge1-.058t$ by concavity. For $e\ge0$, $G$ lies above the line from $1+.866$ to $1-1/6+.942\cdot.866$, using $XY\le t/6$. For $e\le0$ use the line from $1+.866$ to $16/9$. Indeed for $Y\le0$ we have $G\ge2-2t^2/9$ and otherwise $G\ge1+.866(1-.058t)$. Replace $M$ by $1+t/6$ and the two factors in the denominator by these affine lower bounds. This upper bound on the ratio is convex, being a product of nonnegative increasing convex factors. Its initial value is below .30. The final excess over .30 times 12 or 20 respectively is below one. Since $v\le12/t$ or $20/t$ respectively, we have $r\ge p-1$ as required.
+
+#### A bound for every partition
+
+Suppose the path $W$ in chord coordinates lies below $-dx+kx^2/2$ on $[0,2d]$ with $d>0$. Put $\tau=.052d$, $D=d+\tau$, $v=D/k<2d$ and let $V(x)=-Dx+kx^2/2$. For **any** finite partition of the terminal interval,
+$$
+ \sum_i \left(\frac{(\Delta_i W)^2}{h_i}+\frac{h_i^3}{12}\right)
+      \ge B(d,l):=\frac47 D^3-l\tau^2,\qquad h_i=\text{leaf length}. \tag{10}
+$$
+Indeed subtract $\tau x$ from the path. This increases the sum by exactly $l\tau^2$ because the original increments sum to zero, and the shifted path lies below $V$ up to $2d$.
+
+Take the initial run of leaves whose right ends are at most $2d$ and whose secants of $V$ are nonpositive. Use these secants as test slopes $g_i$, padding by zero on all later leaves. They are nondecreasing. With $a_i$ the slopes of the shifted path, summation by parts gives $\sum h_i g_i a_i\ge\sum h_i g_i^2$ since the shifted path is below $V$ at all required knots and starts at equality. By completing squares the shifted energy is at least $\sum h_i g_i^2$. On each used leaf its term plus the bias covers the integral of $V'^2$ there. The difference from the squared secant term is $k^2 h_i^3/12$.
+
+If the run stops at $x<v$, its next leaf ends at $y\ge2d$ or has positive secant, so $y+x\ge2v$ in the latter case. Either way $y-x\ge1.1085(v-x)$. Its bias covers the missing integral $k^2(v-x)^3/3$ since $1.1085^3>4k^2$. Thus the full integral through $v$ is covered, giving (10). For $d=4.5$ and $l\le48$ this exceeds 53, already sufficient.
+
+#### Keeping the cost outside the steep part
+
+Let $0<d\le4.5$ be available as above. Starting at the terminal, follow the signed branch containing the point $2d$ while its length is at least $4d$. Save each sibling entirely to the right of $2d$, with the orientation reversed for a wall on the right. Denote the saved intervals by $J$. Pin equality at the point can use either choice. We have the following pathwise bound.
+$$
+                   K\ge B(d,l)+\sum_J K_J .                         \tag{11}
+$$
+Here $K_J$ excludes the chord noise on $J$. For a pruning following the indicated splits, collapse all saved subtrees into leaves. Their chord energies stay in the partition. **Omit the bias of the collapsed leaves** in (10). This is valid because the proof uses bias only on the initial run and, if needed, a crossing leaf beginning before $v<2d$. Adding the residual costs of the saved subtrees proves (11) in this case.
+
+At a first disagreement of length $b\ge4d$, the pruning either stops or takes a negative winner. The local residual is then at least $3b^3/64$ by the minimum signal. This covers all the later saved costs in that interval, whose total is at most the sum of its two signed child biases, at most $7b^3/192$. The remainder $b^3/96$ suffices for $B(d,l)\le2d^3/3$. Earlier saved subtrees still contribute their residuals. Take the infimum over prunings.
+
+Under the signed history every saved interval has the [unrestricted lower price](cart-propagation.md#8-one-long-root) at least $.57|J|-1$. Indeed the entries plus one normalized using 3.63 are at least 2.175731 below length 12, apart from the initial cell where the unit suffices. From 12 to 48 use 2.099774 with multiplier 3.634241. These calculations allow all inherited tests here. Saved status is determined before searching the interval. Their total length is at least $l-6d$, and their count is at most the first $n\ge0$ with $(3/4)^n l<4d$. Thus
+$$
+          E K\ge B(d,l)+(.57(l-6d)-n)_+.                           \tag{12}
+$$
+For $d=3.8$ we may take $n=4$, and $B(d,l)>34.54$. If neither derivative is below $-4.5$, both charges are at most 5.2. Even omitting $f(l)$, (12) clears $.826 l+.48(5.2+5.2)$ throughout $16\le l\le48$. Since $.826>3.001/L$, this proves the stated part of (8).
+
+**Lean, conditional.** [CartGate.lean](../lean/HaarRisk/CartGate.lean) checks summation by parts, the energy comparison given the pairing, the crossing and release inequalities and the final target in `Gate.steep_knots`, `Gate.steep_energy`, `Gate.steep_crossing`, `Gate.steep_release` and `Gate.steep_target`. The wall calculus, partition argument, tree conditioning and numerical inputs are outside Lean. See [the rational checks](../sim/cart/gate/test_cut_pressure.py) for the constants.
+
 ## Checks and scope
 
 [CartGate.lean](../lean/HaarRisk/CartGate.lean) proves the finite-tree budget bound, two pruning steps, the short-loss sum, the midpoint and wall algebra, a separation inequality, the horizon, the large-window sum, and the weighted expectation and final numerical implications under their hypotheses. It does not construct the random trees or prove the Brownian estimates or (5). [bounds.py](../sim/cart/gate/bounds.py) checks the scale and probability constants by rational arithmetic, using integer square roots and positive terms of the exponential series.
