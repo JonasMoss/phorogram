@@ -2918,6 +2918,399 @@ threshold on a convex example and tests the dynamic program and simultaneous
 deductions on two overlapping blocks against exhaustive small-grid
 calculations.
 
+#### Reading one cell at a time
+
+**Theorem (Paper).** There is a different finite calculation for
+the [cell test](#a-one-sided-test-using-the-minimum-in-each-cell).
+It reads independent cells one at a time. An open bin has a
+small list of possible states. For each state retain the largest
+score so far. These numbers suffice for path optimisation.
+Averaging that vector over the past before maximising would
+in general lose information. The [comparison below](#bounding-the-mean-with-a-finite-list-of-vectors)
+specifies what is sufficient for an expectation bound.
+An independent AI agent checked the proof. No human has read this.
+
+Write $h=\Delta$. In the lower graph keep the minimum as the
+only cut offered by each cell. At site $i$ write $p_i=\tau_i-ih$
+and let $D_i,Y_i$ be the drop and rise in physical units. For a
+step of $m$ sites require that $p_i$ be in a strictly earlier
+interval than $p_{i+m}$ in a fixed partition of $[0,h]$ into
+$r$ intervals. Use a finite menu $S$ of fitted heights relative
+to the **start of the cell** where the bin opens. In $F$ charge
+each permitted bin from $i$ to $j$ the extra loss
+$$
+ l\min_{v\in S}
+ \left(ih+v-\frac{\tau_i+\tau_j}2-\frac{w_j-w_i}{l}\right)^2
+ \qquad(l=\tau_j-\tau_i).
+$$
+Call this graph $F_S$. Leave $G$ unchanged.
+
+**Update rule.** Work just before each cell. For $F_S$ retain
+the number $a$ of cells since the opening cut, its choice
+$v\in S$, and, until and including age $m$, its phase interval.
+Here $1\le a\le 2m+1$. The current relative height is $s=v-ah$.
+One may continue if $a<2m+1$ or cut if $a>m$ or if $a=m$
+and the required phase order holds. For $G$ retain the chosen
+duration $q\in\{m,\ldots,2m\}$ and age $1\le a\le q$.
+Use $s=(q/2-a)h$ and cut exactly at $a=q$. Thus the numbers
+of states are respectively
+$$
+ (rm+m+1)|S|,\qquad \sum_{q=m}^{2m}q=3m(m+1)/2.
+$$
+
+Put $C_z(s)=\int_0^z(s-t)^2\,dt$. Use $\alpha=1$ and the
+observed $p=p_i$ for $F_S$, but $\alpha=2,p=0$ for $G$.
+For the new cell with drop $D$ and rise $Y$ the two possible
+updates are as follows.
+
+* Continuing adds $-\alpha C_h(s)+2s(Y-D)$ and increments age.
+* Cutting ends the old bin and starts one of relative height
+  $s'$, chosen from $S$ or equal to $q'h/2$ for a new duration
+  $q'$, respectively. Add
+  $$
+  -\alpha[C_p(s)+C_h(s')-C_p(s')]+2(s'Y-sD).
+  $$
+  The age before the next cell is one.
+
+Take the maximum incoming total at each new state, using
+$-\infty$ for an empty set. Each update uses the same random
+input at every state. Start with all scores zero. Let $P_F^S$
+and $P_G$ be the limits of the expected highest score divided
+by elapsed physical time. Here the subscript $G$ refers to
+the cell graph, distinct from the continuous pressure $P_1$.
+Then
+$$
+ R(d,0)\ \ge\ P_F^S-P_G-h^2/6 . \tag{SC}
+$$
+The [order correction](#a-correction-for-minima-in-the-wrong-order)
+can be added. One may also replace each allowed transition
+of $F_S$ by its conditional mean given a finite cell letter
+revealing the phase interval, and use the resulting lower
+pressure. This needs only conditional means of $D,Y,p,p^2$,
+since the cubic terms in $p$ cancel. In particular it needs
+no moment of an unobserved path maximum.
+
+**Why this works.** Give a complete bin $i\to j$ absolute
+fitted height $c=ih+v$. In $G$ use $c=(i+j)h/2$ and take
+$\tau_i=ih$ throughout the calculation for this graph.
+The deterministic part of its updates is
+$-\alpha\int_{\tau_i}^{\tau_j}(c-t)^2dt$.
+Writing $B_t=W(th)$ for integer $t$, the noise part is
+$$
+ \begin{aligned}
+ &2\sum_{t=i}^j(c-th)
+       (\mathbf1_{t<j}Y_t-\mathbf1_{t>i}D_t)\\
+ &\qquad=2c(w_j-w_i)-2jh\,w_j+2ih\,w_i
+             +2h\sum_{t=i+1}^j B_t .
+ \end{aligned}
+$$
+Indeed $B_{t+1}=w_t+Y_t$ and $B_t=w_t+D_t$.
+Complete the square in $c$. The sum of the two parts is
+exactly the required graph score at this choice plus
+$$
+ 2p_j w_j-2p_i w_i+2h\sum_{t=i+1}^j B_t,
+$$
+with zero phases for $G$. This extra term telescopes and
+has mean zero on every fixed interval of sites. The products
+$p_i w_i$ have a common mean by independence of $B_i$ and
+the current cell. The update on a cut allocates the incoming
+drop to the bin ending there and the rise to the one starting
+there. For fixed endpoints omit the first incoming and last
+outgoing pieces. Conditional on a word of letters, every
+permitted state path has known expected score. Maximising
+these expectations gives the claimed lower comparison.
+
+Compare $N+1$ free updates at sites $0,\ldots,N$ with fixed
+cuts at $0,N$. Freeing the ends has no effect in the limit. Complete-bin maxima between fixed sites have
+stationary superadditive expectations, finite and at most
+linear in span. Each site contributes at most a constant
+times $1+D_i+Y_i$ in absolute value, and all gaps at least
+$m+1$ are feasible. Tiling as in (EX) gives a limit. A
+free path can be joined to specified cuts at the two ends by
+retaining the first and last cuts at distance at least $m+1$
+from either end and replacing the two outer pieces. At most
+$O(m)$ cells at each end are affected since the duration is
+bounded. Conversely one can extend a fixed-site path to the
+free convention by cutting at both end sites and supplying
+the two missing pieces. The expected discrepancies are
+bounded independently of span. These arguments also hold
+for the conditional scores. Now apply the long-graph inequalities
+in (MC) and use $F_S\le F$.
+
+**Cost of the height menu (Paper).** Compare to the pressure
+of the complete-bin graph at the same phase resolution with
+unrestricted heights.
+Let $S$ be an equally spaced grid on $[-B,B]$, spacing $e$,
+including both ends and with $B>(2m+3)h/2$. The pressure
+lost is at most
+$$
+ \frac{e^2}{4}+
+ \sum_{q=m}^{2m+1}
+ (q+1)\frac{4V_q^2}{b_q^2}\exp(-b_q^2/(2V_q)),
+ \qquad
+ V_q=(q+1)h/d^2,\quad b_q=B-(q+2)h/2 .
+$$
+An independent AI agent checked the proof. No human has read this.
+
+Indeed inside the grid the squared error is at most $e^2/4$.
+Outside, the error in height on an edge of $q$ steps is at
+most $(|w_j-w_i|/d-b_q)_+$. At fixed indices the difference
+is the sum of a rise, $q-1$ whole increments and the negative
+of a drop, independent. Thus its moment generating function
+at $t$ is
+$$
+ e^{(q+1)ht^2/2}\,4\Phi(t\sqrt h)\Phi(-t\sqrt h)
+ \le e^{(q+1)ht^2/2}.
+$$
+Apply the two-tail exponential bound and integrate against
+$2x\,dx$ at level $b_q+x$, dropping the $x^2$ in the exponent.
+This gives the displayed factor before $q+1$. Count **all**
+candidate edges, each of length at most $(q+1)h$, to cover
+selection. In the interior rounding estimate the selected
+lengths simply sum to the elapsed length up to one cell.
+For $d=1.9,m=16,B=8,e=0.1$ the displayed bound is less
+than $0.00251$. This last comparison also follows with
+rational arithmetic by bounding $\exp(x)$ below by its
+Taylor sum through order 60 at positive $x$. It excludes the loss from resolving the phases or from taking
+conditional scores.
+
+**Resolution check (Simulation).** At $d=1.9$ use the strip
+test (MC) with $n=14m$, $k=6m$, replacing $F$ by $F_S$.
+The strip argument still applies to this graph. The table
+uses $B=8,e=0.1$ and splits the **uniform** variable for
+the minimum time into $r$ equal intervals, using the actual
+time in the scores. The last column uses the full original
+$F$. At $r=1$ no step of exactly $m$ sites is allowed.
+
+| $m$ | $r=1$ | $2$ | $4$ | $8$ | $16$ | Original |
+|--:|--:|--:|--:|--:|--:|--:|
+| 8 | 0.75756 | 0.76877 | 0.77416 | 0.77797 | 0.78052 | 0.78366 |
+| 12 | 0.81448 | 0.82180 | 0.82480 | 0.82693 | 0.82877 | 0.83109 |
+| 16 | 0.83973 | 0.84604 | 0.84860 | 0.85053 | 0.85174 | 0.85375 |
+| 24 | 0.86052 | 0.86432 | 0.86614 | 0.86772 | 0.86824 | 0.86995 |
+
+At $m=16,r=8$ using $e=0.4,0.2$ gives $0.83827,0.84807$.
+There are 4,096 independent draws per row and the estimated
+standard errors are below $0.0051$. The columns within a row
+use the same draws. The settings followed exploratory runs.
+These are floating point diagnostics without error guarantees.
+In particular the differences between strip tests do not
+bound the pressure differences. No human has read this.
+
+In the [simulation directory](../sim/homogeneous/), build
+the [replay](../sim/homogeneous/local-states.cpp) with
+
+~~~sh
+g++ -O3 -std=c++17 local-states.cpp -o /tmp/local-states
+/tmp/local-states --check
+/tmp/local-states
+~~~
+
+The check compares the individual cell updates to direct
+optimisation with the original fitted heights on small graphs,
+including phase ties and large displacements. The table uses
+the equivalent faster cut graph with nearest heights.
+
+#### Bounding the mean with a finite list of vectors
+
+**Theorem (Paper).** Fix either of the two finite state lists
+in [(SC)](#reading-one-cell-at-a-time), including the version
+with finite letters. There are upper and lower certificates for
+its pressure to any accuracy. They require inequalities
+integrated over **one independent cell**, however long the
+original word. There is no claim that a sufficiently accurate
+list is small. An independent AI agent checked the proof.
+No human has read this.
+
+Denote the update by $A_x$ for a cell input $x$. Thus
+$(A_x v)_j=\max_i(v_i+f_x(i,j))$ with $-\infty$ for
+forbidden transitions. Write $P$ for this graph's pressure.
+Take any finite nonempty collection of vectors $v^p$.
+They may have $-\infty$ coordinates, but each must have
+at least one finite entry. Given $p,x$, compare $A_xv^p$
+only to vectors $v^q$ with the same finite support as
+that output. Require at least one match almost surely.
+In the expressions below the index $i$ ranges over that
+support. Then
+$$
+ \min_p E_x\max_q\min_i
+       [(A_xv^p)_i-v^q_i]
+ \ \le\ hP\ \le\
+ \max_p E_x\min_q\max_i
+       [(A_xv^p)_i-v^q_i]. \tag{PV}
+$$
+One may use different collections for the two sides.
+For a certificate with prescribed routing, just use any
+measurable choice $q=q(p,x)$ in place of the optimisation
+over $q$.
+
+**Verification.** On each step the output dominates the
+chosen next vector shifted by the least difference, and
+is dominated by that vector shifted by the largest difference.
+The updates are monotone and commute with constant shifts.
+Iterate these inequalities, then take expectations using
+independence of the next letter. The terminal vectors contribute
+bounded maxima.
+
+The limit is unchanged when starting from any one of the
+listed vectors. To check this, every starting state allows
+some next cut after at most $2m$ continuations. At any
+time $N\ge 6m+4$ the reachable states from it are precisely
+those whose last opening at $N-a$ carries a compatible
+phase label if such a label is retained. Indeed one may
+start with the first available cut, then reach $N-a$
+by a sum of unrestricted gaps. The remaining distance
+before that opening is at least $m+1$. In $G$ fix the
+first cut by the remaining duration and choose the
+subsequent durations. In $F_S$ one may always wait until
+a step longer than $m$ is permitted. With the same future
+inputs, any two initial vectors thus give equal supports
+after $6m+4$ updates. Their difference in maximum norm
+on this support has finite expectation by the one-cell
+bound. It cannot increase thereafter, proving the claim.
+
+**Sufficiency of a finite list.** Round the finite transition
+scores to a bounded grid of equally spaced values, keeping
+the masks exactly. Clipping and rounding can make the
+expected maximum absolute change in the one-cell scores
+less than any $\epsilon>0$. The input now gives finitely
+many matrices. The pressure per cell changes by at most
+$\epsilon$ by pathwise summation. A certificate evaluated
+on the original scores also changes by at most $\epsilon$
+on each side, with the same vectors, by the maximum norm
+bound for the minima and maxima.
+
+In the rounded system start with all scores zero and
+subtract the largest entry after every update. Only
+finitely many normalised vectors are reachable. Indeed
+write $J=6m+4$ and bound the rounded scores by $M$ in
+absolute value. Over the last $J$ steps the state with
+highest score at their start can reach any currently
+possible state. Therefore every finite coordinate lies
+in $[-2JM,0]$ on a common grid. The same bound holds
+before $J$ steps. Keep each normalised vector $u^p$,
+and write
+$$
+ A_xu^p=u^{q(p,x)}+a(p,x)\mathbf 1
+$$
+for the rounded updates. The indices form a finite Markov
+chain with average reward $hP_{\rm round}$ from every
+starting index by the support argument. Hence there are
+real numbers $b_p$ with
+$$
+ E_x[a(p,x)+b_{q(p,x)}-b_p]=hP_{\rm round}
+ \quad\text{for every }p .
+$$
+Indeed the right hand side minus the expected rewards is
+orthogonal to every invariant row vector, since these are
+spanned by the stationary laws of the closed classes.
+Take $v^p=u^p-b_p\mathbf 1$. Using the indicated routing
+in (PV) gives equality on both sides for the rounded
+system and an error at most $2\epsilon$ per cell in the
+original. This is an existence argument. Verification
+of a proposed list needs no computation of stationary
+probabilities and one may round its finite entries to
+rationals with at most twice the maximum rounding error
+per cell.
+
+#### A bound on the number of vectors
+
+**Proposition (Paper).** The exponent in a sufficient list
+size for [(PV)](#bounding-the-mean-with-a-finite-list-of-vectors)
+can be linear in $m$ independently of the size of the height
+menu. Put $J=6m+4$. Suppose the transition scores of (SC)
+are bounded by $M$ in absolute value after clipping as below,
+with expected maximum change at most $\epsilon$. For any
+$\rho>0$ one list with a single routing gives an interval
+for $hP$ of width at most $\rho+2\epsilon$ using at most
+$$
+ L(1+4JM/\rho)^b
+$$
+vectors, where
+$$
+ \begin{array}{c|cc}
+ &L&b\\ \hline
+ F_S&r^m&(2m+1)\min(3,|S|)-1\\
+ G&1&4m-2
+ \end{array}
+$$
+The constants in $M$ can depend on the height range.
+If all $r$ phase intervals have positive probability,
+any list for $F_S$ under the same-support rule already needs
+at least $r^m$ vectors, since every word of the last $m$
+phases produces a distinct support after $J$ inputs.
+An independent AI agent checked the proof. No human
+has read this.
+
+For the Brownian inputs let $H$ bound the absolute values
+of all relative heights $s,s'$ in (SC). Clip both drop and
+rise at $K\sqrt h$, leaving phases and all masks unchanged.
+Then one can take
+$$
+ M=\alpha h(H+h)^2+4HK\sqrt h,\qquad
+ \epsilon=8H\sqrt h[\varphi(K)-K\overline\Phi(K)].
+$$
+Indeed the expected excess of each variable over the
+threshold is $2\sqrt h[\varphi(K)-K\overline\Phi(K)]$
+by the half-normal law. These estimates still hold for
+conditional scores by clipping before conditioning.
+For bounded finite letters one can use their actual bound
+and $\epsilon=0$.
+
+**Counting.** Consider all clipped score vectors reachable
+after at least $J$ inputs from the zero vector, normalised
+by subtracting the largest entry. This set is closed under
+further clipped updates and renormalisation. There are at
+most $L$ supports. On a fixed support, identify vectors
+differing by a constant and use the norm
+$\|v\|_{\rm osc}=\max v-\min v$ on the quotient, ignoring
+forbidden coordinates. Reachable vectors have norm at most
+$2JM$ by the last-$J$ argument above.
+
+They lie in an affine space of dimension at most $b$.
+Indeed all states of age $a$ come from the same opening
+cell. The maximum past score there, including the piece
+ending at the cut, is independent of the choice for the
+new bin. For the subsequent continuations write $v$ for
+the height relative to the opening cell, equal to $qh/2$
+in $G$. The score added since the cut is quadratic in $v$.
+The allowed choices have all had to continue to this age,
+so the quadratic is common to them. In $F_S$ this uses at
+most three coefficients per age. In $G$ the quadratic
+coefficient is fixed at $-2ah$, so two coefficients suffice,
+and at age $2m$ only one value is needed. Conditioning on
+cell letters preserves these properties. Subtract one
+dimension for the overall additive shift.
+
+For each support take a maximal set of reachable vectors
+at pairwise distance greater than $\rho$. There are at most
+$(1+4JM/\rho)^b$ points. Indeed in the affine space the
+disjoint open balls of radius $\rho/2$ around the chosen
+points have union $E$ of diameter at most $4JM+\rho$.
+In dimension $b'$ the Brunn–Minkowski inequality gives
+$\operatorname{vol}(E-E)\ge2^{b'}\operatorname{vol}(E)$.
+The difference set lies in the ball of radius $4JM+\rho$
+in the associated linear space. Comparing volumes proves
+the bound. Using instead a ball about any one chosen point
+gives the elementary variant $(1+8JM/\rho)^b$.
+
+**Routing.** At a chosen vector $u^p$, route the clipped
+output to a nearest representative $u^q$ with the same
+support, breaking ties by index. The differences between
+output and representative have range at most $\rho$.
+Write $a(p,x)$ for their minimum. Select one closed
+irreducible class of this finite chain and keep its vectors.
+Except on a null set the routing stays in the class.
+As in (PV) solve for $b_p$ such that
+$E[a(p,x)+b_q-b_p]$ is constant throughout the class,
+equal to its stationary mean reward $\mu$. With vectors
+$u^p-b_p\mathbf 1$ this gives lower and upper bounds $\mu$
+and $\mu+\rho$ for the clipped system. On the original
+scores the same list and routing give a bracket inside
+$[\mu-\epsilon,\mu+\rho+\epsilon]$. This construction
+does not round the transition scores separately, which
+could destroy the quadratic structure.
+
 #### All tilts from cell extrema
 
 **Theorem (Paper).** Both sides of [(EX)](#measuring-what-one-extra-interval-contributes)
