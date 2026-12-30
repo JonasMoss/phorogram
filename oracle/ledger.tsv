@@ -52,6 +52,7 @@ regular	proof	oracle/lean/RegularSecond/AIC/Calibration.lean	1426	0
 regular	proof	oracle/lean/RegularSecond/AIC/Ranking.lean	667	0
 regular	proof	oracle/lean/RegularSecond/AIC/Cost.lean	1495	0
 regular	proof	oracle/lean/RegularSecond/AIC/Secants.lean	1164	0
+regular	proof	oracle/lean/RegularSecond/AIC/Experiment.lean	728	0
 regular	proof	oracle/notes/regular-second-order-lean.md	2006	0
 regular	proof	oracle/notes/regular-second-order-line.md	3582	0
 regular	proof	oracle/notes/regular-second-order-tails.md	2865	0

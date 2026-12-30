@@ -1067,3 +1067,11 @@ deterministic $o(\Gamma)$. The tilted expectation bounds for the
 histograms remain to be verified. Build with
 <code>lake build RegularSecond.AIC.Secants</code>.
 No human has read this proof.
+
+**Lean.** [<code>LogScore.ideal_difference</code>](../lean/RegularSecond/AIC/Experiment.lean)
+specializes the mixing estimate to iid observations under
+<code>UnitH1</code>. For $n>1$ the two perfectly corrected scores
+differ by at most $2/(n-1)$ almost surely simultaneously for all
+positive counts. Fixed-grid integrability follows because the
+count vector has finite range. No human has read this proof.
+Build with <code>lake build RegularSecond.AIC.Experiment</code>.
