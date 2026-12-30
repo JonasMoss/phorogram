@@ -1153,3 +1153,14 @@ expectation is $o(\Gamma)$. The reduction is unconditional.
 The finite-search estimate itself remains open in Lean.
 Build with <code>lake build RegularSecond.AIC.Truncate</code>.
 No human has read this proof.
+
+**Lean.** [<code>AIC.grid_poisson</code>](../lean/RegularSecond/AIC/Clipped.lean)
+bounds the upper tail for a Poisson sample of mean $n$.
+Let $V=6Fn^2/m+2n$, where $F\ge1$ bounds the
+<code>UnitH1</code> density. For $B\ge0$, $x>0$ and positive
+$n,m$, the probability that
+$\sum_j\min\{(N_j-np_j)^2,B\}\ge n+2(\sqrt{Vx}+xB)$
+is at most $e^{-x}$. The exponential moment bound clips the
+squares while retaining their original means and second moments.
+Build with <code>lake build RegularSecond.AIC.Clipped</code>.
+No human has read this proof.
