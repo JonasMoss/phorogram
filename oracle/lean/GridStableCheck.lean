@@ -384,6 +384,14 @@ open OracleCount.GridCone
 #check VisitWitness
 #check VisitWitness.one_direction
 #check stable_visit_ends
+#check stable_visit_flexible
+#check VisitWitness.component_gap
+#check stable_visit_components
+#check VisitLayout.of_guards
+#check VisitLayout.fits
+#check VisitLayout.of_guards_clear
+#check VisitLayout.select
+#check VisitLayout.witness
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1868,3 +1876,55 @@ open OracleCount.GridCone
 #print axioms visit_trim_sum
 #print axioms visitMeetBound.trim
 #print axioms VisitWitness.covered
+
+#print axioms BestPath.visit_anchor_hit
+#print axioms visitAnchorChord_linear
+#print axioms visitAnchorChord_eq
+#print axioms visit_color_average
+#print axioms visit_color_remove
+#print axioms visit_color_cost
+#print axioms visit_color_count
+#print axioms VisitScheme.partners.of_active
+#print axioms VisitScheme.partners.of_restrict
+#print axioms visitGuard_card
+#print axioms visitColored_measurable
+#print axioms visitColored_unpaired
+#print axioms VisitWitness.large_remainder
+#print axioms VisitWitness.component_direction
+#print axioms VisitWitness.remainder_exists
+#print axioms VisitWitness.component_gap
+#print axioms stable_visit_components
+#print axioms stable_visit_flexible
+#print axioms VisitLayout.center_fixed
+#print axioms VisitLayout.center_group
+#print axioms VisitLayout.affine
+#print axioms VisitLayout.of_guards_pair
+#print axioms VisitLayout.of_guards_group
+#print axioms VisitLayout.aligned
+#print axioms VisitLayout.fits
+#print axioms VisitLayout.of_guards_clear
+#print axioms VisitLayout.clear.group
+#print axioms VisitLayout.inner_hit
+#print axioms visitTime_injective
+#print axioms Route.visit_marks
+#print axioms VisitLayout.select
+#print axioms Route.visit_inner_interval
+#print axioms visitInner_disjoint
+#print axioms VisitLayout.witness
+#print axioms visitProtect_card
+#print axioms visitProtect_iff
+#print axioms visitAnchorList_sub
+#print axioms visitAnchorList_protect
+#print axioms visitRegion.between
+#print axioms VisitSections.piece_loss
+#print axioms VisitSections.piece_count
+#print axioms visitPiece.interval
+#print axioms VisitSections.piece_disjoint
+#print axioms VisitSections.piece_bounds
+#print axioms VisitWitness.piece_linked
+#print axioms visitTrim.vertices
+#print axioms visitResidual.single
+#print axioms visitResidual.both
+#print axioms visitVertexGap_eq
+#print axioms visit_residual_exists
+#print axioms visitMeetBound.residual
