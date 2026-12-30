@@ -2,7 +2,7 @@
 
 *Computer-assisted paper argument, Brownian model, awaiting review.*
 
-The [two-curve recursion](#a-quantitative-recursion-with-only-two-ancestral-cuts) replaces all earlier tests by the constraints from the cuts at the two ends of each node. The error in normalized expected risk is below $0.000181$ when carried to the first lengths below 192, using the actual optimal costs under the remaining tests there. The resulting expectation still needs a lower bound.
+The [two-curve recursion](#a-quantitative-recursion-with-only-two-ancestral-cuts) replaces all earlier tests by the constraints from the cuts at the two ends of each node. The error in normalized expected risk is below $0.000181$ when carried to the first lengths below 192, using the actual optimal costs under the remaining tests there. [Keeping nearby cuts](#continuing-the-averaging-down-to-length-12) extends this to first lengths below 48 with at most ten curves and error below $4\cdot10^{-17}$. The resulting expectation still needs a lower bound.
 
 The [sharp midpoint transfer](#the-sharp-large-length-midpoint-transfer) identifies the limiting price for a parent and both child midpoint charges. Its worst-case calculation reduces to two equal quarter cutoffs.
 
@@ -1017,6 +1017,63 @@ $$
 Here $8^j-1\ge7j$. This proves (52). The [rational check](../sim/cart/gate/test_cut_pressure.py) uses lower Taylor sums for the exponentials in the numerical consequences of (52).
 
 **Lean, conditional.** [CartFinite.lean](../lean/HaarRisk/CartFinite.lean) checks (53) after the two slope comparisons, the large increment implication, the bias budget and the local error addition in `Long.remote_separation`, `Long.remote_increment`, `Long.remote_bias` and `Long.remote_replace`. The geometric, probabilistic and counting inputs are outside Lean.
+
+## Continuing the averaging down to length 12
+
+**Paper.** To price smaller intervals retain a bounded number of additional nearby curves. The following estimate goes below the [obstruction for large terminal lengths](cart-propagation.md#a-test-on-the-entire-table). It has not had independent AI review. No human has read this.
+
+In (52) allow $r\ge8$. Choose $S\ge56$ and at every node retain precisely the ancestral cuts at distance **less than** $S$ from its closed interval. Pass on their exact curves with the new chord subtracted. One may omit any test with empty intersection. This rule needs only the stored curves, their pin positions and the new split, since distances cannot decrease on descent. Write $\widehat K_R(S,r)$ for the resulting expectation using the same terminal rule, for $R\ge4r$. Then
+$$
+ \frac L R |E_0 K_R-\widehat K_R(S,r)|
+ \le L\left(150000 S^2 e^{-0.00016 S^3}
+                   +576 r^2 e^{-0.04096 r^3}\right).             \tag{60}
+$$
+In the lower-bound direction alone, $E_0 K_R\ge\widehat K_R(S,r)$ minus the first error in the corresponding units. That direction works for **every** $r>0$. The second error pays for replacing the actual rule at the upper nodes by the signed rule. Terminal expectations use full optimal pruning under the retained curves. If replacing these by lower bounds, only the lower-bound direction is asserted.
+
+| $r$ | $S$ | Terminal lengths | Maximum stored curves | Upper bound on normalized absolute error |
+|---:|---:|---:|---:|---:|
+| 8 | 64 | $[8,32)$ | 11 | 0.000105 |
+| 10 | 64 | $[10,40)$ | 11 | $1.36\cdot10^{-9}$ |
+| 12 | 72 | $[12,48)$ | 10 | $4\cdot10^{-17}$ |
+| 12 | 80 | $[12,48)$ | 11 | $7\cdot10^{-26}$ |
+
+For the storage bound let the current length be $l$ and go up the tree. At each step one crosses a cut and adds a sibling interval at that side. At step $j\ge1$ the sibling length is at least $(l/3)(4/3)^{j-1}$ by balance. If there are $m\ge2$ retained cuts, omit the last retained cut on each side used. On each side, the siblings of all the other retained cuts fit within distance $S$ because they were already added before the last retained cut there. This leaves at least $m-2$ siblings, so
+$$
+                     l\big((4/3)^{m-2}-1\big)<2S.
+$$
+Thus $m\le 1+\lceil\log_{4/3}(1+2S/l)\rceil$. For $l\ge3S$ only the two incident cuts can matter by the one-third separation.
+
+### Repeating the omission estimate on smaller nodes
+
+Take disjoint nodes with lengths in $[u,2u)$, and put $s=\max(S,u/3)$. Every omitted cut is at distance at least $s$ by the one-third separation. Its ancestor has length at least $4s/3$ since the cut is in the middle half. In failure 1 of (53) use slope threshold $0.0205s$ and distances at least $s$. Even if the current interval is shorter than $s$, the needed bound still holds. For an omitted pin $x$ and tested point $y$ the difference between $W(x)$ and the interval chord evaluated at $y$ is bounded by $0.0205s|x-y|$. Indeed use the two endpoint inequalities against $x$ with the interpolation weights, since $x$ is outside the interval. In failure 2 test only the relevant ancestors, using oscillation threshold $0.0175s l_i$. In failure 3 use displacement threshold $0.29v$.
+
+Without failures the same proof as (53) gives a height at least $0.023 v^2$. Indeed the coefficient is at least
+$$
+      0.23-0.46\cdot0.29-0.02\cdot0.29^2
+                     -(7\cdot0.0175/3+0.0205)>0.023.
+$$
+The current length is at most $6s$. The bridge violation exponent is therefore at least $0.023^2 s^3/3>0.00016s^3$.
+
+Repeat the three counts with $q=q_0(9/8)^j$ as before. For failure 3 the necessary increment is now at least $(0.23-1.54\cdot0.0175/0.29)d^2>0.136 d^2$. The following table gives the coefficient of $s^3$ in the initial exponent and the multiplicity of affected intervals per enlarged cell in units of $q/u$.
+
+| Failure | $q_0$ | Initial coefficient | Multiplicity bound |
+|---:|---:|---:|---:|
+| 1 | $s$ | $0.0205^2/2.5$ | $6+5/4$ |
+| 2 | $4s/3$ | $0.0175^2(4/3)/2.5$ | $5/4$ |
+| 3 | $0.29s$ | $0.136^2\cdot0.29^3/2.5$ | $30$ |
+
+Indeed the multiplicity in the last row uses $2u/q+5/4+2(9/8)/0.29\le 30$. Each exponent is at least $x=0.00016s^3$ and grows by at least $9/8$ per step. With $x/8>3.5$ and $e^{3.5}>32$, the resulting expected sum of total variations is bounded by
+$$
+          \big(1+36(7.25+1.25+30)32/31\big)(R/u)e^{-x}
+                             \le1500(R/u)e^{-x}.
+$$
+Now use $u=2^j r$, $j\ge0$. At most three collections suffice on each band and each cost is at most $(2u)^3/12$. The normalized price change is at most $3000 L\sum_u u^2 e^{-0.00016s^3}$ by the telescoping in (54). For $u<3S$ the squared lengths sum to at most $12 S^2$. Starting at the first $u\ge3S$ the terms decrease by a factor at most $4e^{-7\cdot0.00016 S^3}<1/37$, and that first $u$ is below $6S$ if $r<6S$. If $r\ge6S$, use monotonicity of $u^2e^{-0.00016(u/3)^3}$ from $3S$ to bound the first term by its value at $3S$. Thus the whole sum is at most $50 S^2 e^{-0.00016 S^3}$.
+
+### Switching to signed splits
+
+At an internal node of length $l$, oscillation at most $0.04l^2$ guarantees every score is positive and the winning noise square is at most $(16/3)0.04^2 l^3<l^3/96$. As before the signed step is exact there. For $q=4r(9/8)^j$ group the lengths in $[q,9q/8)$ into the same enlarged cells. Each cell contains at most four such nodes by the length lower bound and overlap multiplicity at most three. Reflection at threshold $0.04 q^2$ gives expected count at most $144(R/q)e^{-0.00064 q^3}$. Multiply by $(9q/8)^3/12$ and normalize. For $r\ge8$ successive bounds in the sum decrease by a factor below $1/2$, so the total is at most $2\cdot18 L(4r)^2 e^{-0.00064(4r)^3}$. This proves (60).
+
+The [rational checks](../sim/cart/gate/test_cut_pressure.py) use lower Taylor sums for the exponentials. In particular one sufficient remaining test is a uniform lower bound above $3+4\cdot10^{-17}$ with a fixed positive margin on $L(1+\widehat K_R(72,12))/R$ for all sufficiently large $R$. This still requires the distribution of the stored curves and prices for the selected intervals. The fresh-block calculation does not supply them.
 
 ## Exponential concentration of the actual pruning cost
 

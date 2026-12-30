@@ -34,6 +34,22 @@ class CutPressure(unittest.TestCase):
         for r,bound in [(48,F(181,10**6)),(64,F(6,10**22)),(96,F(2,10**94))]:
             self.assertLess(50*750*16*L*r*r/3, bound*exp_lower(rate*r**3,400))
 
+        # Keep the near ancestor curves in (60).
+        b,d,e=F(175,10000),F(29,100),F(205,10000)
+        self.assertGreater(F(23,100)-F(46,100)*d-F(2,100)*d*d-7*b/3-e,F(23,1000))
+        self.assertGreater(F(23,100)-F(154,100)*b/d,F(136,1000))
+        self.assertLess((6+F(9,4))/d+F(5,4),30)
+        for rate0 in [e*e*2/5,b*b*8/15,F(136,1000)**2*d**3*2/5,F(23,1000)**2/3]:
+            self.assertGreater(rate0,F(16,100000))
+        self.assertGreater(exp_lower(F(7,2),14),32)
+        self.assertLess(1+36*F(77,2)*32/31,1500)
+        for r,S,m,cap in [(8,64,11,F(105,10**6)),(10,64,11,F(136,10**11)),
+                          (12,72,10,F(4,10**17)),(12,80,11,F(7,10**26))]:
+            self.assertGreaterEqual(F(4,3)**(m-1),1+F(2*S,r))
+            omit=150000*S**2/exp_lower(F(16,100000)*S**3,200)
+            sign=576*r**2/exp_lower(F(4096,100000)*r**3,200)
+            self.assertLess(L*(omit+sign),cap)
+
     def test_cap_likelihood(self):
         # Two symmetric Markov arms share a random ordinate at the cut.
         # Rows of K are ordered by monotone likelihood ratio.
