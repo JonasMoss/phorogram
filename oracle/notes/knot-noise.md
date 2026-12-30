@@ -24,9 +24,9 @@ with [one-cell integrals](#integrating-a-certificate-row).
 The other [groups successive bins](#keeping-the-best-split-inside-each-group)
 into a matrix indexed by durations. With sixteen cells
 per floor, its [first 33 group sizes](#a-window-measured-from-the-preceding-cut)
-cannot meet the proposed budget. Comparing
-[three neighboring cut positions](#using-two-preceding-cut-positions)
-gives $P_G<1.175$ (**Computer-assisted** for both results).
+cannot meet the proposed budget. A [covariance change](#a-covariance-change-across-fourteen-cells)
+coupled with differences between neighboring paths gives
+$P_G<1.0426$ (**Computer-assisted** for both results).
 The seven-bin [lower](#a-sharper-statistical-test-at-seven-bins)
 and [upper](#an-upper-confidence-endpoint-for-seven-bins)
 tests place the optimised matrix threshold between 1.2365
@@ -5418,6 +5418,8 @@ $$
  z_7<1.28525,\qquad z_k<1.192\quad(k\ge64),\qquad P_G<1.175 .
 $$
 In fact $z_k<1.175$ for all sufficiently large $k$.
+For the pressure itself the [covariance change](#a-covariance-change-across-fourteen-cells)
+gives a tighter bound.
 Run [the same checker](../sim/homogeneous/check-local-filter.py)
 with `--order-two`. An independent AI agent checked the
 enclosures and compared the transfer with direct enumeration
@@ -5552,6 +5554,239 @@ For signed matrix rows it exceeds twice every intermediate
 absolute row sum. Thus the integer operations recover
 all coefficients exactly, adding half the radix to each
 signed digit before unpacking.
+
+#### A covariance change across fourteen cells
+
+**Result (Computer-assisted).** At $d=1.9,m=16$ the upper cell
+pressure satisfies
+$$
+ P_G<1.0426 .
+$$
+The [integer checker](../sim/homogeneous/check-banded-filter.py)
+uses one [preceding cut position](#an-upper-bound-from-neighboring-paths)
+with a common quadratic correction that links increments in
+different cells. This gives an upper bound on the pressure itself.
+It does not improve the bounds on $z_k$ for the original radial
+correction. A second AI agent reviewed the argument, checked
+the signs, shifts and energies against direct enumeration, and
+compared selected integrals with separate numerical quadrature.
+No human has read this.
+
+**Close the path.** For the [complete score](#the-leading-constant-for-a-prescribed-distance)
+from 0 to $N$, identify the data at the terminal cut with those
+at 0. This changes the expected maximum by a bounded amount since
+only the last drop changes and its coefficient is at most $32h$,
+where $h=19/160$. On the cycle write $R_i$ for the length of the
+independent standard normal triple $(Z_i,U_i,V_i)$. For a list
+of durations $q$ between 16 and 32 summing to $N$, the score is
+$$
+ h^{3/2}\sum_i(f_iZ_i+a_iR_i)-\sum_q A_q,\qquad A_q=(hq)^3/6.
+$$
+On the $j$th interior site of an edge of duration $q$ put
+$(f_i,a_i)=(q-2j,0)$. At a cut between durations $p,q$ put
+$(f_i,a_i)=((q-p)/2,(p+q)/2)$. Then
+$$
+ f_{i+1}-f_i=a_i+a_{i+1}-2,\qquad \sum_i a_i=N .
+$$
+
+**A common correction.** Put $\beta=1.10$, $z=1.0426$,
+$x=0.8661$, $y=0.9637$. For $N>28$ take the circulant covariance
+$L$ with diagonal $x$ and entries $r_l$ at distances $l=1,\ldots,14$,
+where
+$$
+ 10^4(r_1,\ldots,r_{14})=
+ (-758,-350,-150,-25,54,103,134,154,165,170,169,158,130,68).
+$$
+Its symbol $F(t)=x+2\sum_l r_l\cos(lt)$ satisfies $|1-F|<0.66$.
+To $\beta(\text{score}-zhN)$ add the same mean-zero variable
+for every path,
+$$
+ \frac{\operatorname{tr}H-Z^THZ}2
+ +(y^{-1}-1)\left(N-\frac{\|U\|^2+\|V\|^2}2\right),
+ \qquad H=L^{-1}-I.
+$$
+Inside an exponential expectation this replaces the covariances
+of $Z,U,V$ by $L,yI,yI$ and contributes the factor $e^{NG_N}$,
+where
+$$
+ G_N=\frac1{2N}\sum_{j=0}^{N-1}
+  (\log F+1/F-1)(2\pi j/N)+\log y+1/y-1 .
+$$
+Use $G=0.0190277468>\lim G_N$. The checker sums the constant
+Fourier coefficients through degree 120 of the series
+$\log t+1/t-1=\sum_{n\ge2}(1-1/n)(1-t)^n$, bounding the remaining
+absolute terms geometrically.
+
+**Apply the filter.** At fixed $N$ and count $k$ keep the cut
+at 0 fixed and apply the [one-position transform](#an-upper-bound-from-neighboring-paths)
+to all $k-1$ other cuts, in order, on exponentials of half
+the corrected exponents. Use the same inverse row inequality
+and the same 253 states. For the trial coefficients use
+$(m_0,s_0,a_0,b_0)=(0.16,0.87,0.030,0.020)$, with $t$ rounded
+to $10^{-4}$. Use the preselected bins
+$b(u)=\min(23,\lfloor8u\rfloor)$ on the rise immediately before
+the anchor and the drop at it, dividing their difference of bin
+indices by 8 in place of 4. Use the unit rise and drop computed
+from $(Z,U,V)/\sqrt y$ even for the first coordinate.
+
+Expand the squares on two paths and use $f_i,a_i$ henceforth
+for their averages. The two identities above still hold. Each
+anchor $i$ has a pair of cells $i-1,i$ containing its two actual
+cuts. Pairs are separated by at least 15, so their Gaussian
+data are independent under the new law. For this pair denote
+the averaged weights by $a,b$ for $a_{i-1},a_i$ and $f,g$ for
+$f_{i-1},f_i$. Let $v$ be the outgoing anchor duration, let
+$q_1,q_2$ be the actual outgoing durations and let $s_1,s_2$
+be the two offsets, each 0 or 1, of the current cut. Define
+$$
+ \begin{aligned}
+ J&=f^2+g^2+\sum_{j=1}^{v-2}
+  ((q_1+q_2)/2-s_1-s_2-2j)^2,\\
+ \sigma&=F(0),\qquad C_1=\sum_l(4l-2)r_l,\qquad
+ C_3=\sum_l(2-1_{l=1})r_l,\qquad C_4=4\sum_l l^2r_l,\\
+ E&=\sigma J-C_1(a+b)^2+2 C_3 ab+C_4v,\qquad
+ m=(\sigma f+C_3 b,\sigma g-C_3 a).
+ \end{aligned}
+$$
+Here $J$ sums the squares from $i-1$ through $i+v-2$,
+$m$ is the restriction of $Lf$ to the pair and
+$f^TLf=\sum E$ over all anchors. To check the last two claims,
+$f_{j+l}-f_j+2l$ is the sum against weights $(1,2,\ldots,2,1)$
+on $a_j,\ldots,a_{j+l}$. The symmetric second difference at
+$i-1,i$ therefore gives $(2-1_{l=1})(b,-a)$. The squared norm
+of the weights is $4l-2$ and their inner product with a unit
+translate is $4l-4+1_{l=1}$. At these lags no other overlaps
+occur. Thus in
+$f^TLf=\sigma\sum f_j^2-\sum_l r_l\sum_j(f_{j+l}-f_j)^2$
+the constant contribution from subtracting $2l$ is $C_4N$,
+as required.
+
+Complete the square on $Z$. With $c=\beta h^{3/2}$, let the
+transition matrix $T$ have entries
+$$
+ e^{v(G-\beta hz)-\beta(A_{q_1}+A_{q_2})/2+c^2 E/2}
+ \ E_{\rm pair}\left[e^{c(aR_{i-1}+bR_i)}
+       \,\text{(product of the two signed filter coefficients)}\right].
+$$
+The pair of first coordinates now has mean $cm$ and covariance
+$\Sigma=\left(\begin{smallmatrix}x&r_1\\r_1&x\end{smallmatrix}\right)$.
+Neither the other coordinates nor independence between pairs
+has changed. Let $T_0$ use coefficients 1 when $s_1=s_2=0$,
+zero otherwise, still allowing the preceding cut to move.
+
+At fixed $k\ge7$, $\operatorname{tr}(T_0T^{k-1})$ sums the expected
+transformed squares over every total length $N$. Each such total
+is multiplied by $e^{N(G-G_N)}$, common to its whole expansion.
+Indeed a rooted list starts with the transition at the fixed
+cut, and tracing identifies the initial incoming duration and
+offsets with the final ones. Each fixed-length contribution is
+nonnegative before this factor is applied. For all sufficiently
+large $N$ the factor is at least one. Therefore the expected
+maximum corrected exponential for length $N$ is bounded by
+the sum of these traces for $k\ge\lceil N/32\rceil$. The checker
+verifies
+$$
+ \|T^6(T-\alpha I)\|_\infty<1-\alpha,\qquad
+ \alpha=0.99984 .
+$$
+This excludes eigenvalues of modulus at least one. Hence the
+sum decays exponentially in $N$. Jensen's inequality, the
+zero mean of the correction and the bounded change of endpoint
+give strict inequality for the pressure.
+
+**Checking a pair integral.** Rescale both triples by
+$1/\sqrt y$ and reflect the second first coordinate. Relative
+to independent standard triples write $u,w$ for the first
+coordinates and $R,S$ for the lengths. The bins now use
+$(R+u)/2,(S+w)/2$. With $D=x^2-r_1^2$, the external density
+factor is
+$$
+ \frac{y}{\sqrt D}\exp(-c^2m^T\Sigma^{-1}m/2).
+$$
+The remaining exponential, including the two radial terms, is
+$$
+ e^{\tau R+\tau' S}
+ e^{\lambda u-\delta u^2/2}e^{\lambda'w-\delta w^2/2}
+ e^{\gamma uw},
+$$
+where
+$$
+ (\tau,\tau')=c\sqrt y(a,b),\qquad
+ (\lambda,-\lambda')=c\sqrt y\,\Sigma^{-1}m,\qquad
+ \delta=xy/D-1,\quad \gamma=-r_1y/D .
+$$
+The checker verifies $0.12<\delta<0.125$, $0<\gamma<0.1$
+and $\tau+|\lambda|,\tau'+|\lambda'|\le1.6$.
+
+Retain degrees below 26 in $uw$ in the last factor.
+The omitted absolute sum is bounded by $8^{-26}e^{0.8|uw|}$.
+With the other factors intact and $2|uw|\le u^2+w^2$,
+each triple costs at most
+$$
+ E e^{1.6R+0.34R^2}\le e^{6.4}(0.12)^{-3/2}<55000.
+$$
+Next keep degrees below 112 in each of $u,w$ in the two
+diagonal exponentials. In the absolute power series, doubling
+both arguments bounds the omitted terms at cost $2^{-112}$
+for each tail. The retained cross polynomial has absolute
+sum at most $e^{0.1|uw|}$. Each triple now costs at most
+$$
+ E e^{3.2R+0.30R^2}\le e^{15}(0.05)^{-3/2}<1.5\cdot10^9.
+$$
+The first inequalities use $1.6R\le6.4+0.1R^2$ and
+$3.2R\le15+0.175R^2$. The product of filter coefficients
+has absolute value at most 9, so the total integral error
+before the external factor is at most
+$$
+ 9\left(55000^2\,8^{-26}+2(1.5\cdot10^9)^2\,2^{-112}\right).
+$$
+
+Only univariate polynomial moments remain. On one triple
+the joint density of $(R,u)$ is $R\phi(R)$ on $|u|\le R$,
+with $\phi$ the standard normal density. For a threshold
+$b_0=j/8$ put $s=\tau-b_0$ and
+$$
+ I_n^\pm=\int_0^\infty ((b_0\pm v)/8)^n e^{sv}\phi(v)\,dv .
+$$
+Integrating by parts gives
+$$
+ 8I_{n+1}^\pm=(b_0\pm s)I_n^\pm
+ \pm(b_0/8)^n\phi(0)+(n/8)I_{n-1}^\pm ,
+$$
+omitting the last term at zero. Integrate $u$ first between
+$2b_0-R$ and $R$, then set $v=R-b_0$. This gives
+$$
+ E[e^{\tau R}(u/8)^n 1_{(R+u)/2\ge b_0}]
+  =\frac{64 e^{\tau b_0-b_0^2/2}}{n+1}
+     (I_{n+2}^++I_{n+2}^--(b_0/4)I_{n+1}^-).
+$$
+The checker uses differences for the individual bins.
+It encloses $I_0^\pm$ by the half-line Gaussian series,
+with $|s|\le3$, first terms $1/2,s\phi(0)$ and recurrence
+$h_n=s^2h_{n-2}/n$. It keeps through degree 161 and bounds
+the tail by the absolute values of the last two terms.
+
+All dot products use integer centres with explicit errors.
+For vectors of length $k$, coordinate errors at most $e,f$
+and centres $p,q$, the error in their inner product is at
+most $e\|q\|_1+f\|p\|_1+kef$. Finally let $B$ be the integer
+centre matrix divided by its scale, $\epsilon$ the computed
+bound on $\|T-B\|_\infty$, and $M=\|B\|_\infty+\epsilon$.
+Starting with error $\epsilon$ for $T-\alpha I$, multiplying
+on the left gives the error recurrence
+$$
+ E_{j+1}=M E_j+\epsilon\|B^j(B-\alpha I)\|_\infty.
+$$
+The powers of the centre matrix use exact integers. The certified
+residual is at most $12\cdot10^{-6}$.
+
+With the option `--check` the program only checks the symbol
+and the small cycles. On $(k,N)=(3,52),(3,92),(4,67)$ these tests
+apply each coordinate transform to the full list of feasible paths.
+They compare every signed coefficient with the state expansion
+for a fixed assignment of bin differences, and compare the shifts
+and quadratic form with full cyclic convolution. Run the checker
+with no arguments for the integral and spectral bounds.
 
 #### Integrating all splits on the same cells
 
@@ -22191,7 +22426,9 @@ They check the [one-vector obstruction](#why-one-upper-vector-fails)
 and the [pressure matrix](#a-matrix-using-only-the-previous-duration),
 including [moving windows](#a-window-measured-from-the-preceding-cut),
 [neighboring paths](#an-upper-bound-from-neighboring-paths)
-and [price comparisons](#what-can-prices-alone-save-at-a-fixed-count).
+[price comparisons](#what-can-prices-alone-save-at-a-fixed-count),
+[cycle enumeration](#a-covariance-change-across-fourteen-cells)
+and [finite score rounding](#rounding-the-two-finite-scores).
 They also compare the [group sampler](#integrating-all-splits-on-the-same-cells)
 with direct enumeration and check the
 [distance sampler](#a-numerical-test-of-the-distance-rule),
@@ -22201,8 +22438,9 @@ Run the longer simulations separately as described
 in each section. Both modes also reproduce the
 [binary walks](#merging-paths-on-a-binary-walk) and
 [finite records](#learning-which-signs-to-remember) through
-three steps per floor. Full adds the 48-sign calculation
-and the [second-order check](#using-two-preceding-cut-positions).
+three steps per floor. Full adds the 48-sign calculation,
+the [second-order check](#using-two-preceding-cut-positions)
+and the [full covariance calculation](#a-covariance-change-across-fourteen-cells).
 The separate [block-length checker](#paying-for-a-path-one-observation-at-a-time)
 uses SciPy via `uv run oracle/sim/homogeneous/check-local-context.py`.
 
@@ -22378,8 +22616,8 @@ A [statistical test](#testing-many-group-sizes-at-once)
 gives evidence against the original matrix through 3,072 bins (**Simulation**).
 The [direct score test](#direct-confidence-bound-for-the-upper-pressure)
 gives evidence for the budget and for all sizes from
-4,000,000 on (**Simulation**). The [squared norm test](#using-two-preceding-cut-positions)
-gives $P_G<1.175$ (**Computer-assisted**). For a fixed count,
+4,000,000 on (**Simulation**). The [covariance change](#a-covariance-change-across-fourteen-cells)
+gives $P_G<1.0426$ (**Computer-assisted**). For a fixed count,
 [the asymptotic expansion](#the-error-for-a-fixed-bin-count)
 gives a scale, without a finite error bound. The
 [estimated crossing](#locating-the-crossing-for-a-fixed-count)
