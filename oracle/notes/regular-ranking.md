@@ -1156,11 +1156,11 @@ evaluates the squared-error coefficient for the line and derivative
 one on $[0,1]$ by computing the three integrals.
 No human has read this proof.
 
-**Where to resume.** Section 15.5 gives the likelihood expansion
-on the menu, including the tilt. The next step is the simultaneous
-Gaussian comparison of section 13.2 for the weighted quadratic term
-and the linear log term. The bias, gain asymptotics and exclusions
-outside the menu also remain to be formalized.
+**Where to resume.** Section 15.5 transfers the menu to a single
+Gaussian bridge and gives the exact correction for removing the
+bridge. Next compute the covariances of the Gaussian terms across
+grids as in section 13.3. The bias estimates, Gaussian extrema,
+gain asymptotics and exclusions outside the menu remain open in Lean.
 
 ### 15.4 Unconditional squared-error comparison in Lean
 
@@ -1415,8 +1415,6 @@ $$
 for every menu count, score and tilt above. Take twice the preceding
 envelope plus the penalty error bound. The factor $1+t$ comes from
 the opposite signs of the training and test quadratic terms.
-This leaves the stochastic comparison of the proxy and the control
-of counts outside the menu open in Lean.
 Build with <code>lake build RegularSecond.AIC.LogTilt</code>.
 No human has read this proof.
 
@@ -1462,4 +1460,26 @@ constant times $\log n$ in cumulative error. The cell budget holds
 for every such fixed constant. Outside the exceptional cell event
 the two deterministic bounds above and local calibration apply.
 Build with <code>lake build RegularSecond.AIC.LogTransfer</code>.
+No human has read this proof.
+
+**Lean.** Use independent standard normals $w_i$ and cumulative sums
+$W(k)=\sqrt n\sum_{i<k}\sqrt{p_{M,i}}w_i$. Write $z=W(M)/n$
+and $H$ for the bridge obtained by subtracting $P([0,k/M])W(M)$.
+[<code>LogScore.remove_bridge</code>](../lean/RegularSecond/AIC/LogWhite.lean)
+proves the identities for every vector $w$,
+$$
+ L^W_m=L^H_m+z^2/2,\qquad
+ S^W_m=S^H_m-zP\log f_m-z^2/2 .
+$$
+The cell perturbation is $zp_j$, and the bridge increments sum
+to zero. Hence the loss rankings are identical. For
+$T^H_m=S^H_m-tL^H_m$ and its analogue with $W$,
+[<code>LogScore.tilted_gap_white</code>](../lean/RegularSecond/AIC/LogWhite.lean)
+gives for every real $t$ and every pair of grids dividing $M$
+$$
+ (T^W_m-T^W_k)-(T^H_m-T^H_k)=z(B_m-B_k).
+$$
+The shift in a score comparison depends only on the total increment
+and the bias difference. Build with
+<code>lake build RegularSecond.AIC.LogWhite</code>.
 No human has read this proof.

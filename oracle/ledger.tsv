@@ -76,6 +76,7 @@ regular	proof	oracle/lean/RegularSecond/AIC/LogExpected.lean	1000	0
 regular	proof	oracle/lean/RegularSecond/AIC/LogTilt.lean	434	0
 regular	proof	oracle/lean/RegularSecond/AIC/LogBridge.lean	1194	0
 regular	proof	oracle/lean/RegularSecond/AIC/LogTransfer.lean	1080	0
+regular	proof	oracle/lean/RegularSecond/AIC/LogWhite.lean	855	0
 regular	proof	oracle/notes/regular-second-order-lean.md	2006	0
 regular	proof	oracle/notes/regular-second-order-line.md	3582	0
 regular	proof	oracle/notes/regular-second-order-tails.md	2865	0
