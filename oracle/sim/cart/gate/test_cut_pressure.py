@@ -10,28 +10,34 @@ import unittest
 
 class CutPressure(unittest.TestCase):
     def test_displacement_records(self):
-        """Three integrated record tails, cart-propagation §8."""
+        """Integrated record tails and one fixed distance, cart-propagation §8."""
         # Machin's formula, with alternating bounds for the two arctangents.
         def atan(n,last):
             return sum(F((-1)**i,(2*i+1)*n**(2*i+1)) for i in range(last+1))
 
         density=F(398942280402,10**12)
+        lower=F(398942280401,10**12)
         self.assertGreater(2*(16*atan(5,9)-4*atan(239,2))*density**2,1)
+        self.assertLess(2*(16*atan(5,10)-4*atan(239,1))*lower**2,1)
 
         @cache
-        def ordinate(d,a):
-            # H is decreasing and nonnegative. Round sqrt(d) down twice.
+        def ordinate(d,a,tail=False):
+            # Both expressions decrease in z. Round sqrt(d) down.
             q=F(isqrt(int(d*10**18)),10**9)
             z=q*(d/4-a)
-            self.assertTrue(0 < z and z*z/2 < 7)
-            # Even Taylor sum dominates exp(-x) including under the integral.
-            term=exp_upper=integral=F(1)
-            for k in range(1,71):
+            self.assertTrue(0 < z and z*z/2 < 9)
+            # Even/odd Taylor sums bound exp(-x) including under the integral.
+            term=expo=integral=F(1)
+            for k in range(1,70 if tail else 71):
                 term*=-z*z/(2*k)
-                exp_upper+=term
+                expo+=term
                 integral+=term/(2*k+1)
-            value=F(16,3)/q*((2+z*z)*density*exp_upper
-                             -(3*z+z**3)*(F(1,2)-z*density*integral))
+            self.assertGreater(min(expo,integral),0)
+            if tail:
+                value=4*((1+z*z)*(F(1,2)-z*lower*integral)-z*lower*expo)
+            else:
+                value=F(16,3)/q*((2+z*z)*density*expo
+                                 -(3*z+z**3)*(F(1,2)-z*density*integral))
             return F(math.ceil(value*10**9),10**9)
 
         @cache
@@ -53,6 +59,78 @@ class CutPressure(unittest.TestCase):
                 cost=values[0]+(T-12)*sum((y-x)*reflected(T,a)
                                           for a,x,y in zip(grid,slopes,slopes[1:]))
                 self.assertLess(cost,F(bound,10**6))
+
+        # All internal nodes of length at least T. For the probability
+        # use a constant bound after reaching one at the final grid point.
+        for T,d,last,bound in ((84,13,16,800),(84,14,17,140),
+                               (112,9,9,48000),(112,14,15,20)):
+            grid=[F(i,10) for i in range(2,last+1)]
+            values=[ordinate(F(d,2),a,T==84) for a in grid]
+            slopes=[0]+[10*(y-x) for x,y in zip(values,values[1:])]
+            if T==84:
+                self.assertGreaterEqual(values[-1],1)
+            else:
+                slopes.append(4)
+            self.assertEqual(slopes,sorted(slopes))
+            cost=F(9*84,4*T)*values[0]+84*sum((y-x)*reflected(T,a)
+                                              for a,x,y in zip(grid,slopes,slopes[1:]))
+            self.assertLess(cost,F(bound,10**6))
+
+    def test_shared_lower(self):
+        """Curvature, exceptional histories and the global debit at 84."""
+        def exp_lower(x):
+            return sum(x**j/math.factorial(j) for j in range(61))
+
+        # The wall's secant coefficient, first without a displacement
+        # restriction, then at distances at most eight from the midpoint.
+        u,v=F(866,1000),F(989,1000)
+        self.assertLess(u*u,F(3,4))
+        self.assertLess(v*v,1-F(4*8**2,112**2))
+        self.assertGreater(F(1,2)-F(104,100)/(4*u),F(199,1000))
+        self.assertGreater(F(1,2)-F(104,100)/(2*(u+v)),F(219,1000))
+        self.assertGreater(F(199,1000)*F(71,8)-F(3,4),F(99,100))
+        self.assertGreater(F(219,1000)*8-F(3,4),F(99,100))
+        self.assertGreater(F(199,1000)*21-3,F(99,100))
+        self.assertLess(F(18*27,5*84),2)
+        # Truncated normal and the two exterior lines.
+        k,r=F(32,10),F(99,100)
+        y=F(408,100)
+        self.assertLess(y*y,r*r*17)
+        loss=4*k*F(2,5)/((1+k*k)*exp_lower(k*k/2))
+        loss+=4*k*k*F(2,5)/(y*exp_lower(r*r*17/2))
+        self.assertLess(loss,F(4,1000))
+        self.assertLess(F(16,3)/exp_lower(F(3,8)*34),F(1,10000))
+        self.assertLess(F(41,100)+F(61,100)*F(8,10)/F(458,100),F(52,100))
+        self.assertLess(F(458,100)**2,21)
+        self.assertLess(F(13,84),F(16,100))
+        self.assertLess(F(16,100)+F(16,100)**2,1)
+
+        def shell(x):
+            return 1/(exp_lower(x)*(1-1/exp_lower(x/8)))
+        self.assertLess(36*37*shell(F(9,4)*28*F(2,5)),F(1,10**6))
+        self.assertGreater(F(3,80000)*112**3,50)
+        self.assertLess(F(9,4)*F(9,8)*37*shell(F(50)),F(1,10**6))
+        # Reflected chord excesses. At the stopping line disjointness
+        # permits one application without summing any shells.
+        for T,cost in ((84,1110),(112,114)):
+            a=F(3,8)
+            u=a/2-F(1,40)
+            x=2*u*(a-u)*T
+            self.assertLess(2*84*u/(T*(exp_lower(x)-1)*(1-F(3,4)/exp_lower(x/3))),
+                            F(cost,10**6))
+        self.assertLess(4/(exp_lower(F(21,2))-1),F(111,10**6))
+        self.assertLess(1/((exp_lower(F(42))-1)*(1-F(3,4)/exp_lower(F(14)))),
+                        F(1,10**9))
+        # Terminal corrections, including missing contacts.
+        self.assertGreater(F(84**3,16),192**2)
+        self.assertGreater((F(1,2)-6/(2*F(866,1000)*192))*84/6-4,1)
+        self.assertLess(F(61,100)**2,F(84)*8**2*F(85,10000)**2*(1-F(4*7**2,84**2)))
+        self.assertGreater(F(99575,100000)*F(996,1000)-F(425,100000),F(987,1000))
+        # In millionths per R/84. Include every allowance even when
+        # other charges at the same node already cover the loss.
+        debit=F(18*48000+12*(1110+8*114),84)+F(256,25)*800+2+2*20
+        debit+=F(800,5)+F(61,100)*111+2*140+3*(111+F(1,1000))
+        self.assertLess(debit,20000)
 
     def test_window_average(self):
         """Central Gaussian and weighted exceptions, cart-propagation §8."""

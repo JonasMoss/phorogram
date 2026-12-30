@@ -572,7 +572,7 @@ theorem signed_cutoff_cap {g w n R score L m D Ω : ℝ}
 
 /-- Energy of the two linear ramps plus an upper bound for the central
 arc. The reciprocal of this energy is the shared variance. -/
-theorem window_energy {δ η : ℝ} (hd : 0 ≤ δ) (hu : δ ≤ 0.053)
+theorem window_energy {δ η : ℝ} (hd : 0 ≤ δ) (hu : δ ≤ 0.16)
     (he : 0 ≤ η) (hf : η < 1) :
     (1-δ^2)/(1-η) + δ^3/(1-δ^2) ≤ 1/(1-η) := by
   have h : 0 < 1-δ^2 := by nlinarith
@@ -657,5 +657,73 @@ theorem record_extra {T l g w v : ℝ} (ht : 0 < T) (hl : T ≤ l)
     v ≤ g + w*(l-T+1) := by
   apply le_of_mul_le_mul_right _ ht
   nlinarith [mul_nonneg (sub_nonneg.mpr hw) (sub_nonneg.mpr hl)]
+
+/-- Endpoint credits, with s and t the two chord slopes clipped at one.
+The error r includes the clipping excess and the curvature allowance. -/
+theorem paired_lower {p q s t r : ℝ} (hs : -1 ≤ s) (ht : t ≤ 1)
+    (hr : 0 ≤ r) (hp : 0.61*(p+q) ≤ 0.305*(s-t)+r) :
+    -0.305*(s-t)-r ≤ min 0.86 (max (-0.205) (-0.61*p)) +
+       min 0.86 (max (-0.205) (-0.61*q)) := by
+  have h₁ := le_max_left (-0.205:ℝ) (-0.61*p)
+  have h₂ := le_max_right (-0.205:ℝ) (-0.61*p)
+  have h₃ := le_max_left (-0.205:ℝ) (-0.61*q)
+  have h₄ := le_max_right (-0.205:ℝ) (-0.61*q)
+  rw [min_def, min_def]
+  split_ifs <;> linarith
+
+/-- The signed payment pays the endpoint correction even on a very
+large winning noise. z is its absolute value, u the capped magnitude. -/
+theorem shared_noise {z u q fee : ℝ} (hz : 0 ≤ z)
+    (hu : u ≤ min 34 (z^2)) (hq : min 36 (z^2) ≤ q)
+    (hf : fee ≤ 0.0085*z ∨ 6 ≤ z ∧ fee ≤ 1.02)
+    (hb : fee ≤ 1.02) :
+    0.99575*u - 0.00425 ≤ q-fee := by
+  rcases le_total z 6 with h|h
+  · rw [min_eq_right (by nlinarith : z^2 ≤ 36)] at hq
+    rcases hf with hf|hf
+    · nlinarith [sq_nonneg (z-1), (le_min_iff.mp hu).2]
+    · nlinarith [hf.1, (le_min_iff.mp hu).1]
+  · rw [min_eq_left (by nlinarith : 36 ≤ z^2)] at hq
+    linarith [(le_min_iff.mp hu).1]
+
+/-- Width needed to remove the interior part of an incident test.
+The signed displacement d is positive when moving towards the midpoint. -/
+theorem shared_interior {d v r c : ℝ} (hr : 0 ≤ r)
+    (hv : 17+6*r+2.25*max 0 (d-4.5) ≤ v)
+    (hc : 0.199 ≤ c) (ha : 8 < d ∨ 0.219 ≤ c ∨ d ≤ 0) :
+    0.99 ≤ (v-2*d)*c-0.75-r := by
+  have hl := le_max_left (0:ℝ) (d-4.5)
+  have hu := le_max_right (0:ℝ) (d-4.5)
+  have ht : 8+6*r ≤ v-2*d := by linarith
+  have hp : 0 ≤ v-2*d := by linarith
+  have hk := mul_le_mul_of_nonneg_left hc hp
+  rcases ha with h|h|h
+  · linarith
+  · linarith [mul_le_mul_of_nonneg_left h hp]
+  · linarith
+
+/-- Normalized lower bound from first length below 84. B is the
+expected sum of cell bases and e includes the short-leaf adjustment. -/
+theorem shared_lower {B n e u v p t R score L : ℝ}
+    (hr : 0 < R) (hl : L ≤ 3.634242) (hp : 0 ≤ L)
+    (hi : 3*u+1/R ≤ v)
+    (hb : 2.1019*R ≤ L*(B + 0.987*n - 47/3*v + 0.2*t))
+    (hw : 0.987*(n-1) - 47*u + 47/R ≤ p + e)
+    (hs : 1+B+p-0.52 ≤ score)
+    (he : e+0.2*t ≤ 0.02*R/84) :
+    2.101*R < L*(score+0.52-188/(3*R)) := by
+  have hx : B+0.987*n-47/3*v+0.2*t-0.02*R/84 ≤ score+0.52-188/(3*R) := by
+    rw [show 188/(3*R) = 188/3*(1/R) by field_simp]
+    rw [show 47/R = 47*(1/R) by ring] at hw
+    linarith
+  linarith [mul_le_mul_of_nonneg_left hx hp, mul_le_mul_of_nonneg_right hl hr.le]
+
+theorem shared_uniform {score R L : ℝ} (hr : 0 < R) (hl : L ≤ 3.634242)
+    (hp : 0 ≤ L) (hs : 2.101*R < L*(score+0.52-188/(3*R))) :
+    2.097*R < L*score := by
+  have hx : 0.52-188/(3*R) ≤ 0.00108*R := by
+    field_simp
+    nlinarith [sq_nonneg (27*R-6500)]
+  linarith [mul_le_mul_of_nonneg_left hx hp, mul_le_mul_of_nonneg_right hl hr.le]
 
 end OracleCount.Cart.Layers

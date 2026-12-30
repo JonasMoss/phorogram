@@ -233,6 +233,8 @@ def window_frontier(rows):
                       for n,i,c in actual if i<360*n)
     assert direct>=2079653
     print("common unit below 360",direct,cell,flush=True)
+    assert all(3634241*n*(c+SCALE)>=2099774*SCALE*(i+1)
+               for n,i,c in actual if i<84*n)
     # For a leaf with l < 170 the parent displacement exceeds 9.5.
     for a,b,extra in ((90,170,SCALE),(170,360,0)):
         bound,cell=min((3634241*n*(i*(c+998000+extra)-25*n*SCALE)//(SCALE*i*(i+1)),i)
@@ -245,7 +247,7 @@ def record_frontier(rows,pairs):
     """Joint short and long length penalties, cart-propagation §8."""
     fine=[(192,i,max(pairs[i]),max(pairs[i])+1520000) for i in range(1920,2304)]
     for row in rows:
-        n,i,_,high,_,_,paired=map(int,row.split())
+        n,i,_,high,_,_,paired,_=map(int,row.split())
         if i<48*n:
             assert 0<=high-1520000<=paired<=high+1520000
             fine.append((n,i,high,paired))
@@ -284,6 +286,22 @@ def record_frontier(rows,pairs):
         print("record frontier",T,"paired" if c else "all",limit,flush=True)
 
 
+def shared_lower(rows):
+    """Terminal credits after first crossing 84, in millionths."""
+    actual=[(n,i,base) for n,i,_,_,_,_,_,base in (map(int,row.split()) for row in rows)
+            if 21*n<=i<84*n]
+    assert [(n,i) for n,i,_ in actual]==[(48,i) for i in range(21*48,84*48)]
+    for start,end,extra in ((21,35,200000),(35,84,0)):
+        # The reciprocal cost uses the lower cell length, the final
+        # normalization the upper one. Extra is paid for by a record tail.
+        bound,cell=min((3634241*n*(3*i*(base+987000+extra)-47*n*SCALE)
+                        //(3*SCALE*i*(i+1)),i)
+                       for n,i,base in actual if start*n<=i<end*n)
+        assert bound>=2101900
+        print("shared lower",start,end,bound,cell,flush=True)
+    assert 2101900*84*SCALE-20000*3634242>2101000*84*SCALE
+
+
 def extend_slopes(program,pairs,large):
     """Use physical endpoint slopes in both orientations through length 384."""
     assert r.N==192 and r.UNIT==r.mid.UNIT
@@ -293,6 +311,7 @@ def extend_slopes(program,pairs,large):
     process=run([program,"--records"],input=raw,text=True,stdout=-1,check=True)
     window_frontier(process.stdout.splitlines())
     record_frontier(process.stdout.splitlines(),pairs)
+    shared_lower(process.stdout.splitlines())
     rows=iter(process.stdout.splitlines())
     results=[]
     coarse={}
@@ -300,7 +319,7 @@ def extend_slopes(program,pairs,large):
     for n,first,last,offset in ((48,12,96,SCALE),(12,96,384,494384)):
         best=None
         for j in range(first*n,last*n):
-            cells,index,cost,high,flat,one,_=map(int,next(rows).split())
+            cells,index,cost,high,flat,one,_,_=map(int,next(rows).split())
             assert cells==n and index==j and 0<=cost<=high<500*SCALE
             assert 0<=flat<=high and 0<=one<=high
             prices.append((index,cells,high))

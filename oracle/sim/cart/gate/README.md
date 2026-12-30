@@ -508,10 +508,12 @@ from length 3 up to 12. The 7,488 output rows give cells per unit,
 cell index, unrestricted residual price, the maximum over all label
 pairs, the price with both slopes zero, the price for one slope of
 $-2$ and one free end, and the maximum after adding 0.95 times each
-slope clipped to $[-0.8,0.8]$ (free counts as 0.8). The last four columns
-use the same millionth units. The first six columns are available with
+slope clipped to $[-0.8,0.8]$ (free counts as 0.8). The eighth column
+is the minimum after deducting the two credits used in
+[the lower bound from shared cuts](../../../notes/cart-propagation.md#a-lower-bound-from-shared-cuts-at-84).
+All six prices use the same millionth units. The first six columns are available with
 `--frontier`. The [record comparison](../../../notes/cart-propagation.md#a-ceiling-using-all-nearer-candidates)
-uses the fourth and seventh columns. To check the three displacement
+uses the fourth and seventh columns. To check the displacement
 inputs and the Gaussian window constants run
 `python3 -B -m unittest test_cut_pressure` from this directory. The first three columns alone are available with `--extend`.
 The maximum is used to [bound the benefit of exact averaging](../../../notes/cart-propagation.md#a-test-on-the-entire-table).

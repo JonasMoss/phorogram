@@ -931,10 +931,15 @@ template<int n> void sweep(int first,int last,bool report,bool paired){
                 // The free end gets the largest possible supplement.
                 static_assert(G==20 && F==81 && unit==1000000);
                 auto add=[](int h){return 47500*clamp(h-2*G,-16,16);};
-                int bound=0;
-                for(int h=0;h<D;h++)for(int k=0;k<D;k++)
+                // For the lower bound charge the highest credit throughout
+                // each upward rounding cell, including its left limit.
+                auto credit=[](int h){return clamp(30500*(2*G+1-h),-205000,860000);};
+                int bound=0,base=inf;
+                for(int h=0;h<D;h++)for(int k=0;k<D;k++){
                     bound=max(bound,v[i][h][k]+add(h)+add(k));
-                printf(" %d",bound);
+                    base=min(base,v[i][h][k]-credit(h)-credit(k));
+                }
+                printf(" %d %d",bound,base);
             }
             putchar('\n');
         }

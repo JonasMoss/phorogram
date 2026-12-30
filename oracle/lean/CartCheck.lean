@@ -231,6 +231,11 @@ open OracleCount.Cart
 #print axioms Layers.paired_supplements
 #print axioms Layers.record_children
 #print axioms Layers.record_extra
+#print axioms Layers.paired_lower
+#print axioms Layers.shared_noise
+#print axioms Layers.shared_interior
+#print axioms Layers.shared_lower
+#print axioms Layers.shared_uniform
 #print axioms Layers.past_knots
 #print axioms Layers.knot_cell
 #print axioms Layers.line_reserve

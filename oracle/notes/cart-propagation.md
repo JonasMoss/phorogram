@@ -126,10 +126,10 @@ The first checks include the free zero-cap probability, a comparison with the on
 
 **Computer-assisted.** For perfect pruning of middle-half CART in the Brownian model, including the common root noise, the calculation gives
 $$
- LC(R)>2.077218\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge2.077218,
+ LC(R)>2.097\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge2.101,
  \qquad L=2\sqrt[3]6 .
 $$
-Here $R$ is the length of the original root and $C(R)$ is expected cost per unit length. The equal-bin benchmark is 3. This calculation uses no cutoff at 0.67, finite depth, empirical frequency or assumption that one of the four examples occurs. The [window argument](#a-gaussian-component-shared-by-a-central-window) improves the earlier scalar extension below. Neither this argument nor the calculation with continuous winning heights has had independent AI review. No human has read this.
+Here $R$ is the length of the original root and $C(R)$ is expected cost per unit length. The equal-bin benchmark is 3. This calculation uses no cutoff at 0.67, finite depth, empirical frequency or assumption that one of the four examples occurs. The [shared cuts at 84](#a-lower-bound-from-shared-cuts-at-84) give the strongest estimate, using the earlier window argument with a variable exterior. Neither this argument nor the calculation with continuous winning heights has had independent AI review. No human has read this.
 
 Use the [82 signed noise ranges](cart-ranges.md) and their existing 192 cells per length unit. In $[2.5,4.25)$ compare each incoming state with a second complete estimate. For this estimate keep the available first-quarter line of the incoming state (or no line) and use §§3–5. The slope grid contains all twelve slopes exactly. Take $B_0$ to be the minimum unrestricted child sum and $B_1$ the minimum unrestricted sum plus the corresponding gain, minimizing over pairs as in [the shape calculation](cart-shape.md). On bands where $C(w)\le0$ raise $B_1$ to the lower bias. The code checks $B_0\le g_i$ and $B_1\le b_i$ in the units of the original table. This version needs no new outgoing state. Its two child entries use the updated unrestricted values for smaller lengths.
 
@@ -651,6 +651,127 @@ The driver checks each strict bound with $L<3.634242$ and $10^{-7}$ to spare. Fo
 At 48 even the unrestricted terminal maximum must be improved by **more than 0.131 per block** on this sequence to reach three.
 
 **Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the comparison with a line, the drift scale, shared slope inequality, two child errors and extra subtree inequality in `Layers.record_drift`, `Layers.record_scale`, `Layers.paired_supplements`, `Layers.record_children` and `Layers.record_extra`. The Brownian argument, tree summation and numerical inputs are outside Lean.
+
+### A lower bound from shared cuts at 84
+
+**Computer-assisted.** The shared slopes also work for **lower** prices. From a free Brownian root, with the original continuous absolute search and full hindsight pruning,
+$$
+ LC(R)>2.097\quad(R>0),\qquad
+ LC(R)>2.101-\frac{L}{R}\left(0.52-\frac{188}{3R}\right)
+                \quad(R\ge84).                                      \tag{F}
+$$
+This uses the same terminal tables as the ceilings. The [record estimate](#a-ceiling-using-all-nearer-candidates) controls how much room to leave for older ceilings in the [Gaussian window](#a-gaussian-component-shared-by-a-central-window). Two neighboring intervals share a slope credit even when one contact alone would pay very little. The calculation has not had independent AI review. No human has read this.
+
+For $R\ge84$ grow the genuine signed tree down to first length below 84. Let $I$ denote internal nodes, $J$ terminal intervals of lengths $l_i\in[21,84)$ in spatial order and $N=|J|$. Keep the actual restrictions. All sums of errors below are **in units of $R/84$**. Write $S_H$ for the increment of Brownian motion divided by length on an interval $H$, restoring independent common noise. This can be exposed along with the ancestor pins. As in (1) of the [signed argument](cart-signed.md#1-follow-the-signed-winner-even-when-cart-disagrees), on each internal node of length $l$ the available payment above the two signed children is at least $\min(36,z^2)$, where $z$ is the signed winner's standardized noise, since $l^3/96>36$.
+
+#### Terminal prices with two credits
+
+Use the [physical labels](#above-the-location-table) and set
+$$
+ V(b)=\min(0.86,\max(-0.205,-0.61 b)),\qquad V(\infty)=-0.205.
+$$
+In cell $i$ let $B_i$ be the minimum over label pairs of the raw table entry minus the two credits, evaluating each credit at the **left** end of its upward rounding cell. Give the lowest label 0.86 and the free label $-0.205$. Then the conditional mean at an eligible leaf with unrounded upper slopes $p,q$ is at least $B_i+V(p)+V(q)$. For a missing end use the free label. On all 3,024 cells of $[21,84)$ the [driver](../sim/cart/gate/propagate_long.py) verifies
+$$
+ \frac L l \left(B_i+0.987-\frac{47}{3l}+0.2\,{\bf1}_{l<35}\right)
+                   \ge2.1019 .                                     \tag{G}
+$$
+The minima in millionths are 2110738 below 35 and 2101903 from 35 to below 84. The reciprocal debit uses the left cell length, the final division the right.
+
+At a common endpoint let the creating node have length $a$, signal $A=a^{3/2}/4$ and signed pin $(x,m)$, with $x$ in physical coordinates. For $y$ in that search write $h_y=2\sqrt{(y/a)(1-y/a)}$. Relative to its chord the old ceiling is $m\sqrt a\,h_y/2-a^2 h_y^2/8$. It has second derivative $1-m/(2A h_y^3)$. If $m\ge A$ this is at most $1/2$. In general we need the excess due also to $h_x<1$. At a terminal end it suffices to use the following **secant** estimate in place of a uniform second derivative.
+
+Write $X=2x/a-1$, $Y=2y/a-1$, $v=|y-x|$, $d=|x-a/2|$, $z=m-Ah_x$. Rationalizing the two differences for the old ceiling $C$ gives
+$$
+ \frac{C(y)-C(x)}v=(v\pm2d)\left(\frac12-\frac{m/A}{2(h_x+h_y)}\right),
+ \qquad
+ \frac{C(y)-C(x)-C'(x)(y-x)}{v^2}
+   =\frac12-\frac{m/A}{2 h_x(1-XY+h_xh_y)} .
+$$
+Take minus when starting towards the midpoint, plus when moving away. When $|z|\le6$ we have $m>0$. By Cauchy $1-XY+h_xh_y\le2$, so the second quotient is at most $1/4+(-z)_+/(4Ah_x)$. For a leaf of length $l_i$ choose half the inward tangent after subtracting its chord, plus $(-z)_+l_i/(32Ah_x)$. This is a valid label on the first quarter if the test reaches that far. For the adjacent leaves $i,j=i+1$ the two labels then satisfy
+$$
+ b_i+b_j\le (S_i-S_j)/2+(-z)_+/(8\sqrt a\,h_x).
+$$
+The two tangents cancel and $l_i+l_j\le a$.
+
+If a quarter is missing, the side fraction $p$ satisfies $pa-a/4<l_i/4\le pa/4$, hence $p<1/3$. The inward derivative before changing chords is $(a/2-pa)(1-m/(2Ah_x))>5$ since $A>192$. When the absolute slopes of the creating interval and the leaf are at most 2, the same formula for $b_i$ gives $b_i>1/2$, so its credit equals the free credit. We can therefore use it in the cancellation even though the table requires a free label on this side.
+
+Set $s_i=\max(-1,\min(1,S_i))$. If $d\le7$, $|z|\le6$ and no missing quarter has an exceptional slope,
+$$
+ V_i+V_j\ge -0.305(s_i-s_j)
+ -0.305\big((|S_i|-1)_++(|S_j|-1)_+\big)-0.0085|z|.
+$$
+Indeed $0.61/(8\sqrt a\,h_x)\le0.0085$. If either credit saturates at 0.86 their sum is at least 0.655. The estimate with **1.02** in place of $0.0085|z|$ holds without conditions since the sum is at least $-0.41$.
+
+There is one such pair per internal node. Charge two units separately at $d>7$ and for missing quarters with exceptional slopes charge two per creating interval and three per exceptional leaf, enough even for two adjacent pairs. Otherwise subtract the last term from that node's noise payment. With $Q=\min(10.24,z^2)$, using $34$ instead of $10.24$ at the root, the payment left is at least $0.99575Q-0.00425$. For $|z|\le6$ use $0.0085|z|\le0.00425(1+z^2)$. Above six use $36-1.02>34$.
+
+Only the extremes survive the sum of clipped differences. Including two free ends, the expected boundary cost is at most
+$$
+ 0.41+0.305 E[(S_1)_++(-S_N)_+]\le 0.41+0.61\sqrt{2/(21\pi)}<0.52 .
+$$
+Use time inversion on both the initial and reversed final increments over all lengths at least 21. This is a cost **per root**.
+
+#### Summed tail estimates
+
+Here are the inputs, each an upper bound after taking expectation of the sum and dividing by $R/84$.
+
+| Quantity | Lengths | Bound |
+|---|---|---:|
+| $\mathbf1_{d\ge6.5}$ | $\ge84$ | .000800 |
+| $\mathbf1_{d\ge7}$ | $\ge84$ | .000140 |
+| $(d-4.5)_+$ | $\ge112$ | .048 |
+| $(d-7)_+$ | $\ge112$ | .000020 |
+| $\sigma_H=(|S_H|-.375)_+$ | $\ge84$ | .001110 |
+| $\sigma_H$ | $\ge112$ | .000114 |
+| $(|S_H|-1)_+$ | $\ge84$ | .000000001 |
+| $(|S_i|-1)_+$ | $J$ | .000111 |
+
+For the first four rows repeat the [integration of (E)](#integrating-the-displacement-over-the-tree) at threshold $T=84$ or $112$. Use the abscissas $.2,.3,\ldots$ through $1.6,1.7,.9,1.5$ respectively. For each of the first two rows interpolate $R_0(\sqrt D(D/4-\alpha))$ directly, increasing and convex there since $R_0''(z)=8\bar\Phi(z)$. The last ordinate is at least one so continuing with the last slope suffices. Use the odd Taylor polynomial of degree 69 in the two subtractions. For the next two rows use $F_D$ as before. Charge the initial ordinate at most $9\cdot84/(4T)$ times by the leaf count, and take $s=84$ in the reflected increment estimate.
+
+For $(|S|-b)_+$ use [the reflected processes](#even-exact-averaging-above-a-stopping-length) on disjoint shells of lengths $[q,4q/3)$ with $q=T(4/3)^j$. With $x=2u(b-u)T$ the total is at most
+$$
+ \frac{2\cdot84u}{T(e^x-1)(1-(3/4)e^{-x/3})}.
+$$
+Use $u=b/2-.025$ for $.375$, and $u=.5$ for 1. For the leaves just one disjoint family with minimum length 21 gives $4/(e^{10.5}-1)$.
+
+#### A window with a variable exterior
+
+At each nonroot $H\in I$ use the window of half-width 6.5. Every strict ancestor $P$ has length at least 112. A creating cut shared with either endpoint of $H$ is called incident. Given the history, leave exterior pieces of length
+$$
+ t=17+6\left(\sigma_H+\sum_{P\ {\rm incident}}\sigma_P\right)
+       +2.25\sum_{P\ {\rm towards}}(d_P-4.5)_+
+$$
+at each end, where the second sum over ancestors uses incident cuts starting towards their midpoint when moving into $H$. If $\eta=(13+2t)/l\ge1$, simply use $Q\ge0$.
+
+Otherwise retain all exterior restrictions. Use the decomposition in (W) with $\delta=13/l<.16$, so $\delta+\delta^2\le1$ and the common variance is at least $1-\eta$. Call a history good if every applicable old ceiling inside the core is at least $.99$ times the distance to the nearer end above the chord of $H$. For $k=3.2$ the lost normal moment is at most $4k\phi(k)/(1+k^2)$ by the lower Mills bound. Restoring all core tests costs at most $4k^2\bar\Phi(.99\sqrt{17})$ by the same association and reflection as for (W). Together these are below .004. Thus the conditional mean of the window payment is at least $.996-\eta$ on good histories. Allow one unit per bad history, and $10.24$ per actual displacement at least 6.5 for going back to the full search.
+
+The excess of $\eta$ above $47/l$ costs at most
+$$
+ \big[18(.048)+12(.001110+8\cdot.000114)\big]/84 .
+$$
+Indeed on each side of a given cut the incident descendants form a chain with $\sum 1/l\le4/84$ by balance. Only one side can need the displacement term.
+
+**Control of bad histories.** Mark all ancestors of length $a\ge112$ with absolute slope above 1.5 or $m>1.04A$. The expected count of internal descendants of marked nodes, in the same units, is below $10^{-6}$. To see this, use [the deterministic cover](cart-barrier.md#paying-for-the-three-failures) at $q=112(9/8)^j$ for lengths $[q,9q/8)$. For each starting cell of width $q/8$ extend to a total length $5q/4$. The intervals in a shell are disjoint and the expected count with slope failure is at most $36(R/q)\exp(-1.5^2q/2.5)$ by reflection for the range. For the high winner, association under the upper tests bounds the probability by the free bridge probability of reaching $.04A\sqrt{3a}/4$, at most $\exp(-3a^3/80000)$. There are at most $R/q$ trials in the shell, counting reached nodes before their own pin. Each node has at most $9a/(4\cdot84)$ internal descendants. Both initial exponents exceed 50.
+
+At an unmarked incident cut the secant coefficient in parentheses is at least .199, and at least .219 for $d\le8$ since $h_x>.989$ there. Subtracting both chord slopes costs at most $.75+\sigma_H+\sigma_P$. When moving towards the midpoint $v\ge t$ implies $v-2d\ge8+6(\sigma_H+\sigma_P)$, improved to $8.875+6(\sigma_H+\sigma_P)$ if $d>8$. In the other direction use $v+2d\ge t$. These bounds give gap at least $.99v$ in every case.
+
+For a nonincident cut $x$ the distance to $H$ is at least $l/3$ by balance at the split separating them. Require all chords from either endpoint of $H$ to points at distance at least $l/3$ to have absolute slope at most 1.5. The expected count of failures is below $10^{-6}$ in our units. Indeed use the same cells at $q=28(9/8)^j$ for the chord length. Then $l\le27q/8$. In each length shell $[r,4r/3)$, $r=84(4/3)^i\le27q/8$, at most $2(1+5q/(4r))\le9.25q/r$ such nodes have an endpoint in the extended cell by disjointness. Summing gives at most $37q/84$. Thus the cost is at most $36\cdot37\sum_q\exp(-1.5^2 q/2.5)$. This simultaneous event only bounds the frequency of geometrically bad histories. We never condition the window on future chords.
+
+At a tested core point we have $v\ge28+17=45$. Linear interpolation between the endpoints costs at most $1.5v$ relative to the ordinate at $x$. The old slope costs at most as much. Thus the gap divided by $v$ is at least $.199(v-2d)-3$, sufficient if $v-2d\ge21$. In the remaining case $d>12$, the nearer endpoint is within $2d+3$ of the cut and $l\le3(2d+3)$. All affected nodes lie in an interval of length $8(2d+3)$. Apply the count bound to the disjoint maximal such subtrees. At most $18(2d+3)/84\le2(d-7)_+$ nodes are lost per cut. This costs at most .000040.
+
+#### Adding the payments
+
+At the root [equation (71)](cart-walls.md#squared-noise-at-a-winning-cut) gives $E z^2\ge1$. Free bridge reflection gives $\Pr(z^2>x)\le2e^{-3x/8}$, so the truncation at 34 costs less than .0001. Use $.996$ here, saving the entire $47/R$ term. The net constant at every internal node is at least $.99575\cdot.996-.00425>.987$ before the reciprocal and exceptional costs. A leaf below 35 needs its parent displacement above 7, with at most one such child. Use the looser .000800 count to pay for the extra .2 in (G). In millionths per $R/84$ the costs sum to less than 20000 by the [rational checks](../sim/cart/gate/test_cut_pressure.py),
+$$
+ \frac{18\cdot48000+12(1110+8\cdot114)}{84}
+ +10.24\cdot800+2+2\cdot20+800/5+.61\cdot111+2\cdot140+3(111+.001).
+$$
+
+Add the common unit, use $|I|=N-1$ and $3\sum_I 1/l\le\sum_J 1/l-1/R$. By (G),
+$$
+ RC(R)\ge 2.1019R/L-.02R/84-.52+188/(3R).
+$$
+This gives (F) for $R\ge84$ since $.52-188/(3R)\le.00108R$. The direct unrestricted entries plus one give at least 2.099774 on $[12,84)$ and the [smaller lengths](#a-gaussian-component-shared-by-a-central-window) already clear 2.097.
+
+**Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the credit and noise implications, incident inequality and final bookkeeping in `Layers.paired_lower`, `Layers.shared_noise`, `Layers.shared_interior`, `Layers.shared_lower` and `Layers.shared_uniform`. The table, stochastic inequalities and summation over the tree remain outside Lean.
 
 ### Why improving the truncated payments alone cannot reach three
 
