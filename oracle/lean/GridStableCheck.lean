@@ -397,6 +397,17 @@ open OracleCount.GridCone
 #check stable_visit_capture
 #check visitCapture.realize
 #check stable_visit_realized
+#check visit_enum
+#check visit_spaced
+#check visitCapture.traces
+#check visitMatch.witness
+#check measurableSet_visitSource
+#check visit_lift_law_ae
+#check stable_visit_flexible_law
+#check stable_visit_compared
+#check stable_visit_regular
+#check stable_visit_surplus
+#check stable_visit_rate_remainder
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1956,3 +1967,44 @@ open OracleCount.GridCone
 #print axioms Route.visit_near_pack
 #print axioms visitCapture.realize
 #print axioms stable_visit_realized
+
+#print axioms visitSource.certify
+#print axioms visitCertified.compare
+#print axioms stable_visit_compared
+#print axioms measurableSet_visitCandidate
+#print axioms measurableSet_visitControlled
+#print axioms visit_guards_witness
+#print axioms visit_enum
+#print axioms visit_flag_set
+#print axioms visit_flag_layout
+#print axioms visit_flag_protected
+#print axioms visitFlagPair.nonempty
+#print axioms Route.visit_flag_pair
+#print axioms stable_visit_flexible_law
+#print axioms stable_visit_length_union
+#print axioms visit_lift_law
+#print axioms visit_lift_law_ae
+#print axioms stable_visit_listed
+#print axioms visitListed.mono
+#print axioms visit_density_rate
+#print axioms visitCapture.traces
+#print axioms visitMatch.layout
+#print axioms visitMatch.witness
+#print axioms measurableSet_visitBridgeOpt
+#print axioms visitBridgeOpt_decode
+#print axioms stable_visit_rate_remainder
+#print axioms visit_rate_sign
+#print axioms visit_rate_count
+#print axioms stable_visit_regular
+#print axioms measurableSet_visitReady
+#print axioms measurableSet_visitCapture
+#print axioms measurableSet_visitSource
+#print axioms visitRegular.source
+#print axioms visit_spaced
+#print axioms stable_visit_surplus
+#print axioms visitTrace.listed
+#print axioms Route.visit_trace
+#print axioms visit_trace_budget
+#print axioms visit_flag_budget
+#print axioms measurableSet_visitApart
+#print axioms measurableSet_visitNearby
