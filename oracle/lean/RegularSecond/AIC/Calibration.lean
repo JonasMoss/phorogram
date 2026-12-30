@@ -30,7 +30,7 @@ def lscv (m : ℕ) (X : Fin n → ℝ) : ℝ := -energy m X + penalty m X
 def exactScore (f : ℝ → ℝ) (m : ℕ) (X : Fin n → ℝ) : ℝ :=
   -energy m X + perfect f n m
 
-private theorem first (hf : UnitH1 f f') (hm : 0 < m) (n j : ℕ) :
+theorem cells_mean (hf : UnitH1 f f') (hm : 0 < m) (n j : ℕ) :
     ∫ X, cells m X j ∂sampleLaw f n = n * pr f m j := by
   let g : ℝ → ℝ := fun x => if bin (1 / m) 0 x = (j:ℤ) then 1 else 0
   have hg : Measurable g := measurable_step _ _ fun k => if k = (j:ℤ) then (1:ℝ) else 0
@@ -82,7 +82,7 @@ private theorem second (hf : UnitH1 f f') (hm : 0 < m) (n j : ℕ) :
   simp_rw [e]
   refine ⟨(ha.add hb).sub (integrable_const _), ?_⟩
   rw [integral_sub (show Integrable (fun X => xi f m X j ^ 2 + 2*c*cells m X j) (sampleLaw f n) from ha.add hb) (integrable_const _), integral_add ha hb,
-    integral_const_mul, first hf hm, integral_xi_sq hf hm]
+    integral_const_mul, cells_mean hf hm, integral_xi_sq hf hm]
   simp [c]
   ring
 

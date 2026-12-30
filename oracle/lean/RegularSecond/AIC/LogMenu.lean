@@ -31,11 +31,12 @@ theorem rel_small : ∀ᶠ n : ℕ in atTop, relative n ≤ 1/2 := by
   rw [relative,rpow_neg (by positivity),← one_div]
   gcongr
 
-theorem cell_budget (hf : UnitH1 f f') (hc : 0 < c) (hb : ∀ x ∈ Set.Ioc (0:ℝ) 1, c ≤ f x) :
+theorem bridge_budget (hf : UnitH1 f f') (hc : 0 < c)
+    (hb : ∀ x ∈ Set.Ioc (0:ℝ) 1, c ≤ f x) {D : ℝ} (hD : 0 < D) :
     ∀ᶠ n : ℕ in atTop, ∀ m ∈ menu n, ∀ j ∈ range m,
-      4*(20*log n) ≤ relative n ^ 2 * (n*pr f m j) := by
+      2*(D*log n) ≤ relative n ^ 2 * (n*pr f m j) := by
   filter_upwards [eventually_log_le 2 (by norm_num : (0:ℝ)<1/12)
-    (by positivity : 0 < c/80),menu_pos,eventually_gt_atTop 1] with n h p hn m hm j hj
+    (by positivity : 0 < c/(2*D)),menu_pos,eventually_gt_atTop 1] with n h p hn m hm j hj
   have a : (1:ℝ) < n := by exact_mod_cast hn
   have b : 0 < (n:ℝ) := by linarith
   have u : 0 < (m:ℝ) := by exact_mod_cast p m hm
@@ -43,16 +44,22 @@ theorem cell_budget (hf : UnitH1 f f') (hc : 0 < c) (hb : ∀ x ∈ Set.Ioc (0:�
   refine le_trans ?_ (mul_le_mul_of_nonneg_left
     (mul_le_mul_of_nonneg_left (pr_lower hf hb (p m hm) hj) b.le) (sq_nonneg _))
   rw [← mul_div_assoc,← mul_div_assoc,le_div_iff₀ u]
-  refine (mul_le_mul_of_nonneg_left hm.2 (by positivity : 0 ≤ 4*(20*log n))).trans ?_
+  refine (mul_le_mul_of_nonneg_left hm.2 (by positivity : 0 ≤ 2*(D*log n))).trans ?_
   rw [rpow_two] at h
   calc
-    _ = 80*(n:ℝ)^(1/3:ℝ)*log n^2 := by ring
-    _ ≤ 80*(n:ℝ)^(1/3:ℝ)*(c/80*(n:ℝ)^(1/12:ℝ)) := by gcongr
+    _ = (2*D)*(n:ℝ)^(1/3:ℝ)*log n^2 := by ring
+    _ ≤ (2*D)*(n:ℝ)^(1/3:ℝ)*(c/(2*D)*(n:ℝ)^(1/12:ℝ)) := by gcongr
     _ = _ := by
       have e : relative n ^ 2 * n = (n:ℝ)^(1/3:ℝ)* (n:ℝ)^(1/12:ℝ) := by
         rw [relative,← rpow_natCast,← rpow_mul b.le,← rpow_add_one b.ne',← rpow_add b]
         congr 1; push_cast; ring
-      rw [← mul_assoc (relative n ^ 2),e]; ring
+      rw [← mul_assoc (relative n ^ 2),e]; field_simp
+
+theorem cell_budget (hf : UnitH1 f f') (hc : 0 < c) (hb : ∀ x ∈ Set.Ioc (0:ℝ) 1, c ≤ f x) :
+    ∀ᶠ n : ℕ in atTop, ∀ m ∈ menu n, ∀ j ∈ range m,
+      4*(20*log n) ≤ relative n ^ 2 * (n*pr f m j) := by
+  filter_upwards [bridge_budget hf hc hb (D := 40) (by norm_num)] with n h m hm j hj
+  exact le_trans (by ring_nf; exact le_rfl) (h m hm j hj)
 
 theorem all_close (hf : UnitH1 f f') (hc : 0 < c) (hb : ∀ x ∈ Set.Ioc (0:ℝ) 1, c ≤ f x) :
     ∀ᶠ n : ℕ in atTop, (sampleLaw f n).real {X | ∃ m ∈ menu n, ¬close f m X} ≤
