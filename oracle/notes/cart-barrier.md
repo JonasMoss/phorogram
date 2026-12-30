@@ -8,6 +8,8 @@ The [sharp midpoint transfer](#the-sharp-large-length-midpoint-transfer) identif
 
 The [full-pruning comparison](#full-pruning-under-arbitrary-incoming-upper-tests) reduces the strict long-root question to a uniform test on a bounded length range, assuming the fixed-root estimates. It permits arbitrarily rare upper restrictions at the starting node. The [mean-path comparison](#the-excess-risk-from-the-incoming-mean-path) characterizes when such tests do change the leading risk, including when averaging whole frontiers.
 
+The [full pruning concentration estimates](#exponential-concentration-of-the-actual-pruning-cost) give exponential tails in the root length for fixed errors, including the lower tail under arbitrary starting upper tests. They give a [bounded exponential test](#a-bounded-exponential-test-for-the-strict-inequality) for the strict gap.
+
 The [large deviation rate](#the-large-deviation-rate-of-the-signed-payments) for a cheap sum of signed payments agrees with that for independent squared normals. This includes the worst incoming upper tests in the regime where both leaf count and average leaf length diverge.
 
 The [many-generation comparison](#averaging-several-large-generations-at-once) shows that for a growing number of signed splits with diverging average leaf length the **least mean payment per split tends to one**, even allowing arbitrary earlier upper tests. For a fixed number of levels the [Gaussian dilation bound](#dilation-towards-the-nonpositive-cone) limits the loss from previous tests to less than $\frac12\log n$ for $n$ leaves in the large-length limit.
@@ -1015,6 +1017,104 @@ $$
 Here $8^j-1\ge7j$. This proves (52). The [rational check](../sim/cart/gate/test_cut_pressure.py) uses lower Taylor sums for the exponentials in the numerical consequences of (52).
 
 **Lean, conditional.** [CartFinite.lean](../lean/HaarRisk/CartFinite.lean) checks (53) after the two slope comparisons, the large increment implication, the bias budget and the local error addition in `Long.remote_separation`, `Long.remote_increment`, `Long.remote_bias` and `Long.remote_replace`. The geometric, probabilistic and counting inputs are outside Lean.
+
+## Exponential concentration of the actual pruning cost
+
+**Paper, conditional on the fixed-root estimates.** Under the hypotheses of (20) one can obtain exponential tails for **full pruning**, including the cost of the remaining subtrees. This strengthens the polynomial probability in (U). It has not had independent AI review. No human has read this.
+
+On a two-sided Brownian motion let $X_R$ be the supremum over intervals of lengths $l\in[R,4R]$ meeting $[0,R]$ of the absolute difference between full pruning cost per length, including common noise, and $P(\log_2 l)$. Use the cheapest tie rule as in (U). For $R\ge1$ and $0<\delta\le1$,
+$$
+        \Pr(X_R>\delta)\le C_\beta\exp(-c_\beta R\delta^{1/\beta})
+                    \qquad (0<\beta<1/2).                       \tag{55}
+$$
+For a single interval of length $R$, with residual cost as in (20), put $Y_R=(P(\log_2 R)-K_R/R)_+$. Uniformly over incoming upper tests,
+$$
+        \sup_U \Pr_U(Y_R>\delta)\le C_\beta\exp(-c_\beta R\delta^{1/\beta})
+                    \qquad (0<\beta<2/5).                       \tag{56}
+$$
+The second result is one-sided, as it must be by (45). In particular for fixed positive error the bounds remain exponentially small after further selection on any event of probability $\exp(-o(R))$ under the corresponding law. The lengths and costs in (55) use physical units.
+
+### Small first moments
+
+Fix $\beta$ in the range of the desired estimate. In each case there is $\eta>\beta$ for which the mean of the corresponding variable is $O(R^{-\eta})$. For $X_R$ this follows from (U) on finitely many translated windows. On the exceptional event use the root bias and common noise, with second moment growing at most polynomially by reflection.
+
+For $Y_R$ strengthen the proof of (26) as follows. On $E$ in that proof the deficit is at most $(F-Q_R/R)_+$ where $F$ is the sum of the averaged absolute phase errors and one-sided window errors there. Set $F=0$ off $E$, where there is no deficit. For $M\le C_0 R$ and every $\alpha<1/2$, $\alpha>0$, the same argument gives
+$$
+                     \|F\|_2\le C T^{-\alpha}.
+$$
+Indeed on the set of spatial fraction $f_t$ in (25), use spatial Hölder first. The error is at most $C f_t^{1-\alpha/2}$ times the power $\alpha/2$ of the spatial mean of $1_E H_{t/16}^2$. Its probability $L^2$ norm is bounded by (25). For the exceptional points in (21) use Minkowski's inequality, taking the square root of the pointwise failure probability before integration. The polynomial exponent can be chosen arbitrarily large. The remaining sums are unchanged.
+
+When $M\le\sqrt R\log R$ this already gives $E_U Y_R=O(R^{-\alpha}\log^{2\alpha/3}R)$. For larger $M$ up to $C_0R$, the estimate after (26) gives $Q_R/R\ge c p$ except with arbitrarily small polynomial probability by the centered supremum tail. Use boundedness of $Y_R$ on the exceptional event. The remaining expectation is at most
+$$
+ C\min(T^{-\alpha},T^{-2\alpha}/p)
+       \le C R^{-2\alpha/(3-\alpha)}
+$$
+by the second moment bound and splitting at $p=R^{-2\alpha/(3-\alpha)}$. When $M>C_0R$ the first payment alone covers the profile with the same probability for sufficiently large $C_0$. Taking $\alpha$ close enough to $1/2$ gives the required first moment. In what follows increase the Hölder exponent of the profile to a fixed $\alpha$ strictly between $\beta$ and $1/2$ if necessary.
+
+### A uniform exponential moment at the ordinary scale
+
+There exists $a>0$ such that
+$$
+       E\exp(a R^\beta X_R)\le2
+       \quad\text{or respectively}\quad
+       E_U\exp(a R^\beta Y_R)\le2                                  \tag{57}
+$$
+in the indicated ranges. We use induction in length, with the following observation. Given the bound at a shorter length tending to infinity, the exponential moment there with $a$ replaced by $\theta a$, for any fixed $\theta<1$ in $(0,1)$, tends uniformly to one for $0<a\le1$. Indeed the scaled variable tends to zero in probability by the first moment, and the exponentials have bounded $1/\theta$ moment. This also holds uniformly over the incoming laws in the second case.
+
+For $X_R$ fix an integer $b>4$ so large that $20 b^{\beta-1}<1$ and put $s=R/b$. Stop each actual tree at first lengths at most $4s$. The full cost is at most the sum of the terminal full costs and at least their sum less all terminal common energies. The latter follows by dropping nonnegative split energies in the residual recursion, since stopping bias covers the two child biases. The same inequalities hold with cheapest ties by choosing the upper tree to minimize the total for the lower bound and allowing optimal continuation for the upper bound. There are only finitely many upper shapes and the uniform inequalities persist under infima.
+
+Let $Z$ be the normalized increment supremum as in (44) with $V=W$ on $[-4R,5R]$. All the intervals and trees are in this domain. The total common energy on the frontier is $O_b(Z^2)$. By (44) the total physical displacement above it is $O_b(Z^{2/3})$. Integrate the phase errors as after (44). Cover the domain by $9b$ cells of length $s$, and write $X_{s,j}$ for the translated envelope at each cell. At any point of the root the terminal interval there meets its cell. Consequently
+$$
+   X_R\le C_b\{Z^2/R+(Z^{2/3}/R)^\alpha\}
+                     + b^{-1}\sum_{j=1}^{9b} X_{s,j}.             \tag{58}
+$$
+The first term scaled by $R^\beta$ has exponential moments tending to one at each fixed parameter, since $\Pr(Z>z)\le C R^2 e^{-c z^2}$ and $\beta<\alpha$. For example split at a large multiple of $\sqrt{\log R}$ and integrate the tail. Apply Hölder with exponent two for this term and exponent twenty for each of ten residue classes of cells. Within a class the variables are independent, as their enlarged windows have disjoint interiors. The parameter for each shorter exponential is at most $20 b^{\beta-1}a$. The observation above gives a bound tending to one for the entire product, hence at most two for all sufficiently large $R$ independently of $a$ subject to the induction hypothesis.
+
+For $Y_R$ condition on the first signed pin. Write $l_i$ for the two child lengths. By (48), on $Y_R>0$ the displacement is bounded by $C+J$ since $Q_R\le K_R\le C R$. The signed recursion gives everywhere
+$$
+       Y_R\le C ((1+J)/R)^\alpha+\sum_i(l_i/R) Y_{l_i}.
+$$
+Take a Hölder exponent $p>1$ for the sum term with $p(3/4)^{1-\beta}<1$. Given the pin the child bridges are independent with admissible upper laws. The two exponential moments at parameters $p(l_i/R)^{1-\beta}a$ tend uniformly to one by induction. The conjugate exponent for the first term causes no problem by (48). This closes the large-length step in both cases. On the remaining compact range of lengths $R\ge1$ take $a$ small using boundedness of $Y_R$ or the root stop with the Brownian oscillation bound for $X_R$. The induction is valid since every shorter length used is at most a fixed fraction of the preceding one.
+
+### Passing from a fixed ratio to large deviations
+
+Use $1\le s<R/4$, now with arbitrary $R/s$, and stop as before at lengths in $(s,4s]$. For the free estimate the envelope term in (58), now with at most $9\lceil R/s\rceil$ cells and coefficient $s/R$, is at most $C s^{-\beta}$ outside probability $C e^{-cR/s}$. This follows from (57) by grouping the same ten classes and using the exponential Markov bound.
+
+For clarity, control the other terms without a factor depending on the number of levels. On each dyadic band $[q,2q)$ starting at $q=s$ through $4R$, cover $[-4R,5R]$ by cells of width $q$ enlarged to the right to width $3q$. For the normalized increment variables $Z_i$ of (44), $E e^{c Z_i^2/\log(2q)}\le C$ by their tail. A bounded coloring and independence therefore give
+$$
+                  \sum_i Z_i^2\le C (R/s)\log(2q)
+$$
+on all bands together outside probability $C e^{-c R/s}$, since each has $O(R/q)$ cells and the number of bands is $O(1+\log(R/s))$. The terminal common energies total at most $C(R/s)\log(2s)$, using just the lowest bands. By bounded multiplicity, (44) and Hölder the total displacement above the frontier on any candidate tree is at most
+$$
+         C\sum_q (R/q)^{2/3}((R/s)\log(2q))^{1/3}
+                \le C(R/s)\log^{1/3}(2s).
+$$
+Dividing by the root length and applying the profile exponent $\alpha$ bounds the phase error by $C s^{-\beta}$.
+
+For the incoming-law estimate, first expose the signed pins through the frontier. By (57), conditional independence and the exponential Markov bound with coefficient $a/(4s)^{1-\beta}$ on $\sum_j l_j Y_{l_j}$, the length-weighted average is at most $C s^{-\beta}$ outside probability $C e^{-cR/s}$. On $Y_R>0$ the sum of all $Q$ above the frontier is at most $C R$. For each dyadic size band $[q,2q)$, (48) gives $\sum J_i^2\le C R/s$ except with probability $C e^{-cR/s}$. Indeed expose splits in tree order. Membership of a node in the band is known before its own pin, the conditional moment at a small positive parameter is bounded, and at most $3R/q$ such nodes occur. Multiply the exponentials divided by that bound at every such visit and use iterated expectation. This estimate precedes any restriction to $Y_R>0$. Sum the failure probabilities as before. On the good event (48) and Cauchy–Schwarz give total displacement at most
+$$
+             C\sum_q\big(R/q+\sqrt{(R/q)(R/s)}\big)\le C R/s .
+$$
+The signed recursion and the phase estimate complete the same bound for $Y_R$.
+
+Finally set $s=(C/\delta)^{1/\beta}$ with a sufficiently large constant. If $R\le4s$ enlarge the probability prefactor. This proves (55) and (56).
+
+### A bounded exponential test for the strict inequality
+
+For every $0<\beta<2/5$ and $0<t\le1$, (56) implies
+$$
+  \inf_U \frac{-\log E_U e^{-tK_R}}{tR}
+     = P(\log_2 R)+O_\beta\left(R^{-\beta}+t^{\beta/(1-\beta)}\right)
+                               \qquad(R\ge1).                    \tag{59}
+$$
+Indeed put $Z=R^\beta Y_R$. Its tail is bounded by $C\exp(-c z^{1/\beta})$ also beyond $R^\beta$, by boundedness of the profile and using (56) at a fixed error there. For $u=tR^{1-\beta}\le1$, $\log E e^{u Z}\le C u$ by convexity. For $u>1$ use $u z\le c z^{1/\beta}/2+C u^{1/(1-\beta)}$ to get a bound $C u^{1/(1-\beta)}$. Divide by $tR$. This gives the lower bound in (59), and the fresh law and Jensen give the upper bound.
+
+Consequently a strict long-root gap is equivalent, with the same inputs for necessity, to the existence of **fixed** $t>0$, $a>3/L$ and $r\ge1$ with
+$$
+               E_U e^{-tK_l}\le e^{-tal}
+                  \qquad(r\le l\le4r,\ \text{all }U).
+$$
+For necessity take $t$ sufficiently small and then $r$ sufficiently large in (59). For sufficiency one may either use Jensen and (27) or propagate the bounded test directly. The signed pin law bounds its expectation above by the pin average of $e^{-tQ}$ times the **product** of the two conditional child expectations. At every terminal the statistic is in $[0,1]$. The strict gap has not been established by this test.
 
 ## The sharp large-length midpoint transfer
 

@@ -188,7 +188,7 @@ The [first coupling](cart-long.md) gives $\rho=1/8$ by Cauchy–Schwarz. The [re
 $$
  \left| C(I)/|I|-Q(\log_2|I|)\right|\le A_{\beta,D} R^{-\beta}. \tag{U}
 $$
-To isolate the gain from placement alone, let $\mathcal I_R$ consist of the intervals in (U) containing zero. Then
+The [exponential estimate](cart-barrier.md#exponential-concentration-of-the-actual-pruning-cost) strengthens (U) for the recovery input and also controls the lower tail after arbitrary initial upper tests. To isolate the gain from placement alone, let $\mathcal I_R$ consist of the intervals in (U) containing zero. Then
 $$
  0\le \inf_{I\in\mathcal I_R} E[C(I)/|I|]
        -E\inf_{I\in\mathcal I_R} C(I)/|I|
