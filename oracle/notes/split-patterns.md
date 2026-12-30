@@ -273,9 +273,9 @@ arguments. No human has read this section.
 **Paper.** The test is local. Look at the knots that can occur in a
 window of a larger old tree. A difference at the root can disappear
 in the limit, as in section 6. A partition that cannot even be
-approximated inside a window gives a uniform gain. An AI agent checked
-the outline of the argument. The detailed proof has had no independent
-referee. No human has read this section.
+approximated inside a window gives a uniform gain. Two AI agents
+[independently reviewed both directions](../reviews/split-patterns-referee.md#independent-reviews-of-theorem-10)
+and found no substantive gap. No human has read this section.
 
 Write $S\subseteq T$ for nonempty menus satisfying (0) with a common
 $\eta$. Include both endpoints in the knot set of a partition. Call a
@@ -293,13 +293,24 @@ on any other window is by affine rescaling.
 then $P_T=P_S$. Otherwise some $\kappa>0$ satisfies
 $P_T(x)\le P_S(x)-\kappa$ for every $x$.
 
+**Why test whole trees?** Let $S$ allow only halving and let $T$ also
+allow a cut at one third. That cut alone is visible. Halve $[-1/3,1]$
+and clip to $[0,1]$. Now make four quarters of $[0,1]$ and split the
+second at one third. Two interior cells have lengths $1/12$ and $1/4$.
+Their ratio $1/3$ cannot be a limit of integer powers of two. This
+rules out visibility by the interior cell argument in section 7.1.
+
+**Reduction.** We use the Brownian profiles of section 2.
 It suffices to consider countable menus. In each arity take countable
 dense subsets, keep the inclusion and one fixed old pattern, and retain
 the finitely many patterns of a witness to failure if there is one. The
-closure of the clipped knot sets is unchanged, since one can approximate each finite tree on the
-same root interval. Adding the window endpoints ensures continuity at
-the boundary. The Brownian infima are unchanged by path continuity, so
-the profiles are unchanged by Proposition 6 and a period from the fixed old pattern.
+closure of the clipped knot sets is unchanged, since one can approximate
+each finite tree on the same root interval. Adding the window endpoints
+ensures continuity at the boundary. Path continuity preserves the
+unrestricted Brownian infima. Proposition 6 then gives the same profiles
+by taking limits along $x+jh$, where $h=-\log p>0$ for any piece $p$
+of the fixed pattern. We impose the auxiliary width and location
+constraints only after this reduction.
 
 ### 7.1 Equality
 
@@ -329,8 +340,9 @@ Indeed, in each approximating $S$-tree stop at the first nodes of length
 at most $\gamma$, or at an earlier terminal cell. Every stopped node has
 length at least $\eta\gamma$. Keep those wholly inside the window.
 For sufficiently good approximations all clipped gaps are shorter than
-$\gamma$, so a long terminal cell cannot be kept. Among nodes meeting the open window, at most one
-per end is lost and its clipped part is shorter than $\gamma$.
+$\gamma$, so a long terminal cell cannot be kept. Among nodes meeting
+the open window, at most one per end is lost and its clipped part is
+at most $\gamma$ long.
 
 Pass to a subsequence with the same number of kept nodes and convergent
 endpoints. Their descendant trees have bounded depth along this sequence.
@@ -352,18 +364,40 @@ infimum satisfies, for fixed $0<\rho<1$,
 $$
  V_I^S\ \ge\ \ell\,g_S(\log(L\ell))-\ell\rho^2/12-o_{\rm P}(1).
 $$
-Here the random error is one bound for all intervals. To see this,
-prune at the first nodes of length at most $\rho/L$. The extra bias
-is at most $\ell\rho^2/12$, noise cannot grow, and the minimum width is
-$\delta/L$ with $\delta=\eta\rho$. Apply Lemma 7. Its proof works
-verbatim for these $u,v$, using ordinary Brownian motion for $B$ and
-the bounded linear signal in the affine transport estimate. Squaring
-the bound costs $o_{\rm P}(1)$ since the means of the restricted roots
-are uniformly bounded by pruning and section 3.3. By (3) their squares
-differ from the means of the squared roots by at most $1/L$. Removing
-the width constraint in that expectation gives the displayed bound.
-Continuity on each fixed finite tree permits the limiting patterns in
-the blocks.
+For large $L$ prune at the first nodes of length at most $\rho/L$.
+The extra bias is at most $\ell\rho^2/12$, noise cannot grow, and the
+remaining widths are at least $\delta/L$ with $\delta=\eta\rho$.
+Thus $V_I^S\ge (U_I^\delta)^2-\ell\rho^2/12$ in the notation of
+Lemma 7 with $u(x)=x$ and $v=1$.
+
+One measurable error $Z_L=o_{\rm P}(1)$ gives
+$U_I^\delta\ge\mathbb E U_I^{\delta/2}-Z_L$ for **all** these
+intervals before the tree is chosen. Indeed, use the grid in Lemma 7
+with $\xi=L^{-6}$. Transport to the grid and back relaxes the width
+parameter from $\delta$ to $3\delta/4$ and then $\delta/2$. For the
+linear signal the square root of the bias term is multiplied by
+$(|I'|/|I|)^{3/2}$ on moving from $I$ to $I'$, so its change is
+$O_{\eta,\gamma}(L\xi)$. The noise estimate uses the modulus of
+ordinary Brownian motion. With $r_L$ bounding the transport error in
+either direction as in Lemma 7, one can take
+$$
+ Z_L=\max_{I'\in\mathcal G,\ |I'|\ge\eta\gamma/2}
+ \left|U_{I'}^{3\delta/4}-\mathbb E U_{I'}^{3\delta/4}\right|
+ +r_L+\mathbb E r_L .
+$$
+Equation (3) controls the maximum and $\mathbb E r_L\to0$.
+
+The means $\mathbb E U_I^{\delta/2}$ are uniformly bounded by pruning
+and section 3.3. Squaring the positive part of the lower bound costs
+$o_{\rm P}(1)$ uniformly. By (3),
+$$
+ (\mathbb E U_I^{\delta/2})^2
+ \ge \mathbb E[(U_I^{\delta/2})^2]-1/L
+ \ge \mathbb E V_I^S-1/L .
+$$
+Section 3.3 now gives the displayed bound. By path continuity the cost
+of a fixed finite tree with limiting patterns is at least the
+unrestricted old infimum on its block.
 
 A tree within $1/L$ of the $T$-infimum has cost $O_{\rm P}(1)$ since
 $g_T$ is bounded. The bias of one cell of width $a$ is $L^2 a^3/12$,
@@ -480,13 +514,15 @@ $$
  e(W_0+w)\ge e(W_0)+\beta s^3+5d .
 $$
 
-**Probability and summation.** The base event has probability bounded
-below by $p>0$ independently of $L,c$. On either side of $c$ a Brownian
-motion stays in the small tube for a fixed time with positive
-probability. Thereafter its independent increments stay between the
-two linear bounds with positive probability, since the two crossing
-probabilities sum to at most $2e^{-2(R+2-\delta)}$ by the exponential
-martingale inequality. The two sides are independent.
+**Probability and summation.** Put $D=R+2$. The two processes
+$W(c+t)-W(c)$ and $W(c-t)-W(c)$, each run out to its respective
+boundary, are independent Brownian motions under the original law.
+This uses disjoint increments without conditioning on $W(c)$.
+Each stays within $\delta$ of zero up to time $D$ with positive
+probability. Given this initial segment, the probability of subsequently
+crossing either linear bound is at most $2e^{-2(D-\delta)}$ by the
+exponential martingale inequality. Thus the base event has probability
+at least $p>0$ independently of $L,c$.
 
 Put $E=\{e-e'\ge4d\}$. On the base event some shift from the list
 takes the path into $E$. For each deterministic shift in that list,
@@ -494,13 +530,29 @@ Cameron–Martin and Cauchy–Schwarz give
 $$
  \Pr(W+w\in E)\le e^{\|w'\|_2^2/2}\Pr(W\in E)^{1/2}.
 $$
-The list size and energies do not depend on the block or $L$. Summing
-gives a common positive lower bound on $\Pr(E)$, without any independence
-between blocks. Activate at least a fixed multiple of $L$ blocks for
-all large $L$. Telescope the expected savings and divide by $L$.
-The final restricted optimum is at least the unrestricted $T$-optimum.
-This proves a uniform positive gap for $g_S-g_T$ at all sufficiently
-large arguments. Proposition 6 and any common period finish the proof.
+Let $N$ be the list size and $A$ the largest $\|w'\|_2^2$. A rounded
+window of length $s'\ge\eta/2$ has slopes bounded by $H/(as')$ on
+that window and zero outside, so $A\le 2H^2/(a^2\eta)$. Both $N$ and
+$A$ are independent of the block and $L$. Taking the union over the
+list gives
+$$
+ p\le N e^{A/2}\Pr(E)^{1/2},\qquad
+ \Pr(E)\ge q:=p^2e^{-A}/N^2>0.
+$$
+This allows the choice of shift to depend on the path.
+
+Activate $\lfloor L/(3D)\rfloor$ blocks with centers $D+3jD$ starting
+at $j=0$. Each activation saves at least $4dq$ in expectation since
+$e'\le e$ on every path. The first infimum is the $S$-optimum and the
+last one is at least the unrestricted $T$-optimum. Telescoping needs
+no independence between blocks. For $L\ge6D$ this yields
+$$
+ g_S(\log L)-g_T(\log L)
+ \ge \frac{4dq}{L}\left\lfloor\frac{L}{3D}\right\rfloor
+ \ge \frac{4dq}{6D}.
+$$
+Proposition 6 along any common period gives the claim with
+$\kappa=4dq/(6D)$.
 $\square$
 
 ## 8. A finite test for templates of one pattern
@@ -606,4 +658,4 @@ for $z>1/4$. Some tree is therefore missing, and Proposition 11 applies.
 * **Is the profile nonconstant for every discrete group?** Proved for $k$ equal pieces, for every $k\ge2$.
 * **Menus without (0).** For each finite submenu $\mathcal S'$ the risk is asymptotically at most the integral in (1) with $P_{\mathcal S'}$. With arbitrarily small pieces the lower bound needs a new way to handle very thin cells, and that a profile exists is itself open.
 * **Is halving the best single pattern?**
-* **Lean.** Almost sure convergence, infinite menus with (0), and Theorems 5 and 9 are not in Lean.
+* **Lean.** Formalization remains open for almost sure convergence, infinite menus with (0), Theorems 5, 9 and 10, and Proposition 11.
