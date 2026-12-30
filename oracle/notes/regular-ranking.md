@@ -1581,3 +1581,22 @@ uses the upper bound on $f$ and nonzero slope energy to show that
 the integral of $v^2/f$ is positive.
 Build with <code>lake build RegularSecond.AIC.LogProduct</code>.
 No human has read this proof.
+
+**Lean.** Let $J=\int_0^1(f')^2/f$. For $m,k$ near any common
+scale $a_n\to\infty$ with $m/a_n,k/a_n\to1$ and $|m-k|\to\infty$,
+[<code>LogScore.cross_far</code>](../lean/RegularSecond/AIC/LogLinear.lean)
+and [<code>LogScore.cross_diag</code>](../lean/RegularSecond/AIC/LogLinear.lean)
+give
+$$
+ mk\,P(b_m b_k)\longrightarrow0,\qquad
+ m^2 P(b_m^2)\longrightarrow J/12>0.
+$$
+The two sawtooths have limiting product average zero by
+equidistribution with integrable weight $v^2/f$. The diagonal uses
+the mean square $1/12$ of one sawtooth. Thus in the white-noise
+covariance convention $P(b_m b_k)$ of section 13.2,
+[<code>LogScore.white_corr_far</code>](../lean/RegularSecond/AIC/LogLinear.lean)
+proves eventual positivity of both variances and convergence of
+the correlation to zero. The common factor $1/n$ cancels.
+Build with <code>lake build RegularSecond.AIC.LogLinear</code>.
+No human has read this proof.
