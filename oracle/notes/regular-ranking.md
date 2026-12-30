@@ -1159,11 +1159,11 @@ No human has read this proof.
 **Where to resume.** Section 15.5 transfers the menu to a single
 Gaussian bridge and gives the exact correction for removing the
 bridge. Sections 15.6 and 15.7 give the quadratic and linear
-correlation limits. Next connect the linear covariance integrals
-to the finite Gaussian vector on the common refinement and combine
-the two terms in the tilted comparison. The sharp bias expansion,
-Gaussian extrema, gain asymptotics and exclusions outside the menu
-remain open in Lean.
+correlation limits. Section 15.8 combines them on a common
+refinement. Next center the Gaussian forms over a window and
+apply the maxima bounds. The sharp bias expansion, Gaussian
+extrema, gain asymptotics and exclusions outside the menu remain
+open in Lean.
 
 ### 15.4 Unconditional squared-error comparison in Lean
 
@@ -1686,4 +1686,12 @@ $$
 specializes this to the explicit scale and refinement $M_n=n!$.
 The factorial is only an existence construction.
 Build with <code>lake build RegularSecond.AIC.LogScale</code>.
+No human has read this proof.
+
+**Lean.** [<code>LogScore.tilt_op</code>](../lean/RegularSecond/AIC/LogNorm.lean)
+bounds the operator norm of $-(1+t)A_m$ by $|1+t|/(2n)$
+for any common refinement. Within each coarse cell, Cauchy–Schwarz
+uses the sum of the fine masses, which cancels the coarse mass in
+the denominator. Thus the bound does not grow with the dimension
+of the common vector. Build with <code>lake build RegularSecond.AIC.LogNorm</code>.
 No human has read this proof.
