@@ -2,7 +2,7 @@
 from fractions import Fraction as F
 from functools import cache
 from itertools import product
-from math import factorial, isqrt
+from math import comb, factorial, isqrt
 
 H = F(19, 160)
 DURATIONS = range(16, 33)
@@ -271,24 +271,39 @@ def lower_test():
 
 
 PI = F("3.141592653589793238")
-L, N = 12, 8
-MU = F(".14")
-# Density weights at the two endpoints and midpoint, then the endpoint
-# scales on the left and right pieces, in thousandths.
-WINDOWS = [
-    (2544, 2734, 2770, 1000, 1044, 1316, 1281),
-    (1404, 1207, 1025, 1038, 1060, 1327, 1291),
-    (1012,  947,  858, 1052, 1071, 1336, 1299),
-    ( 826,  803,  752, 1061, 1079, 1341, 1303),
-    ( 707,  704,  672, 1068, 1086, 1342, 1302),
-    ( 620,  627,  610, 1073, 1092, 1339, 1297),
-    ( 549,  564,  557, 1077, 1096, 1331, 1286),
-    ( 489,  511,  512, 1080, 1099, 1317, 1269),
-    ( 439,  467,  476, 1083, 1102, 1296, 1243),
-    ( 398,  433,  454, 1084, 1104, 1266, 1206),
-    ( 369,  421,  470, 1085, 1106, 1224, 1150),
-    ( 739,  635,  488, 1086, 1107, 1162, 1000)]
-TAIL = [1171, 1100, 1024, 946, 865, 784, 703, 624, 548, 476, 408, 346, 290, 239, 195, 157, 124]
+# Density weights at 0, 1/2 and 1, then left and right endpoint
+# scales in thousandths at 0 and 1. Each table has one row per cell.
+SHORT = [
+    (2050, 2460, 2643, 1000, 1127, 1549, 1487),
+    (1349, 1206, 1035, 1118, 1179, 1569, 1505),
+    (1012, 980, 892, 1165, 1218, 1583, 1518),
+    (841, 843, 790, 1200, 1250, 1593, 1524),
+    (724, 741, 709, 1229, 1279, 1594, 1523),
+    (629, 657, 641, 1255, 1303, 1588, 1514),
+    (547, 582, 579, 1276, 1325, 1573, 1495),
+    (476, 516, 521, 1295, 1346, 1549, 1464),
+    (414, 457, 470, 1313, 1364, 1511, 1419),
+    (361, 407, 430, 1329, 1381, 1459, 1355),
+    (317, 374, 416, 1344, 1397, 1386, 1258),
+    (585, 503, 355, 1358, 1412, 1278, 1000)]
+SHORT_TAIL = [1334, 1226, 1116, 1006, 897, 791, 690, 595, 507, 426, 354, 290, 234, 187, 147, 114, 87]
+
+LONG = [
+    (2501, 2665, 2758, 1000, 1036, 1396, 1367),
+    (1373, 1164, 1004, 1032, 1048, 1409, 1378),
+    (996, 923, 834, 1041, 1054, 1422, 1390),
+    (811, 780, 723, 1045, 1057, 1432, 1398),
+    (689, 676, 637, 1046, 1058, 1439, 1403),
+    (596, 593, 567, 1045, 1057, 1440, 1403),
+    (519, 522, 506, 1043, 1054, 1438, 1398),
+    (453, 460, 451, 1040, 1050, 1431, 1388),
+    (396, 404, 401, 1035, 1045, 1417, 1372),
+    (345, 354, 357, 1029, 1039, 1398, 1347),
+    (301, 310, 319, 1022, 1032, 1369, 1313),
+    (263, 273, 288, 1014, 1024, 1331, 1265),
+    (233, 247, 277, 1006, 1015, 1280, 1197),
+    (441, 326, 256, 995, 1010, 1201, 1013)]
+LONG_TAIL = [1112, 1049, 983, 914, 843, 771, 700, 629, 560, 494, 431, 372, 317, 268, 224, 184, 150]
 
 
 def sqrt_hi(x):
@@ -313,12 +328,12 @@ def norm_lower(m, b):
     return down(sqrt_lo(8*v/(PI+F(1, UNIT)))*(1-loss-power*z*remaining))
 
 
-def side(a, b, t, e, s):
+def side(L, a, b, t, e, s, bridge, eta):
     # Physical side length lies in [a, b] with mean t, measured in cells.
     v = sqrt_lo((t/L)**3)
-    c, g = F(".16")*v, F(".11")*v
+    c, g = (scale*v for scale in bridge)
     assert e <= a <= t <= b <= e+1
-    assert 3*c*c <= s*s and 3*g <= 1
+    assert s > 0 and c >= 0 and 3*c*c <= s*s and 0 <= 3*g <= 1
     cost = s*s-1-2*log_lo(s)+c*c+F(3, 2)*(g-log_lo(1+g))
     low = s*sqrt_lo(PI/2)*(sqrt_lo(a)+sqrt_lo(b))/2
     high = s*sqrt_hi((PI+F(1, UNIT))*t/2)
@@ -334,13 +349,26 @@ def side(a, b, t, e, s):
         m, b0 = coordinates(a, i)
         n, b1 = coordinates(b, i)
         total += norm_lower((m+n)/2, (b0+b1)/2)
-    return cost, low, high, total
+        # A supporting plane for the mean norm in (m, b, rho).
+        if eta:
+            m0, z = (m+n)/2, (b0+b1)/2
+            if m0:
+                den = sqrt_hi(z*z+F(6, 7)*m0*m0)
+                small = sqrt_hi(z*z+F(3, 7)*m0*m0)
+                diff = sqrt_lo(8/(PI+F(1, UNIT)))*m0**3/(15*den*small*(den+small))
+                rho = ((a-i)/sqrt_hi(a)+(b-i)/sqrt_hi(b))/2
+                total += down(eta*rho*diff)
+    base = low/s
+    gamma = sqrt_lo(F(1, 8))-F(1, 4)
+    low += eta*gamma*low/s
+    high += eta*(gamma+F(1, UNIT))*high/s
+    return cost, low, high, total, s, eta, base
 
 
-def window_trials():
+def window_trials(rows, bridge, eta1, eta2, N):
     trials = []
-    assert len(WINDOWS)  ==  L
-    for e, (p0, pm, p1, s0, s1, r0, r1) in enumerate(WINDOWS):
+    L = len(rows)
+    for e, (p0, pm, p1, s0, s1, r0, r1) in enumerate(rows):
         f = L-1-e
 
         def position(x):
@@ -352,43 +380,84 @@ def window_trials():
             a, mid, b = (position(x) for x in (F(j, N), u, F(j+1, N)))
             t = (a+4*mid+b)/6
             dy = (L-t)/4 if not e else t/4 if not f else t*(L-t)
-            left = side(a, b, t, e, (s0+(s1-s0)*u)/1000)
-            right = side(L-b, L-a, L-t, f, (r0+(r1-r0)*u)/1000)
+            left = side(L, a, b, t, e, (s0+(s1-s0)*u)/1000, bridge, eta1*sqrt_lo(t/L))
+            right = side(L, L-b, L-a, L-t, f, (r0+(r1-r0)*u)/1000, bridge, eta2)
             trials.append((mass, e, t, dy, left, right))
     total = sum(x[0] for x in trials)
     return [(mass/total, *rest) for mass, *rest in trials]
 
 
-def adaptive_test():
-    draws = window_trials()
-    tail = [F(w, sum(TAIL)) for w in TAIL]
+def endpoint_moments():
+    """Check the moments in the radial change of variables."""
+    def moment(j, radial=False, energy=False):
+        # X has unit exponential law. Integrate X^n exp(-i X).
+        return sum(comb(j, i)*F(-1, 4)**(j-i)*comb(i, r)*(-2)**r
+                   * F(factorial(r+energy), (i+1)**(r+energy+1))
+                   for i in range(j+1) for r in range(i+1 if radial else 1))
+
+    # The minimum of (1-2X)exp(-X) occurs at X = 3/2.
+    assert sum(F(3, 2)**j/factorial(j) for j in range(6)) > F(40, 9)
+    assert moment(1, energy=True) == 0 and moment(2, energy=True) == F(7, 144)
+    assert [moment(j)+moment(j, radial=True) for j in range(1, 5)] == [
+        0, F(85, 216), -F(1, 72), F(497473, 3600000)]
+
+
+def extra(side, lam=F(0), avg=F(16), moments=(F(0),)*3):
+    """Additional entropy of the planar endpoint map."""
+    _, _, _, _, s, eta, _ = side
+    lower = s-lam*(avg-16)-F(7, 10)*eta
+    assert s >= lower > 0 and lam >= 0 and eta >= 0
+    u2, u3, u4 = (lam**j*m for j, m in enumerate(moments, 2))
+    b2 = F(85, 216)*eta**2
+    b4 = F(497473, 3600000)*eta**4
+    return up(u2+F(7, 144)*eta**2+(2*u2+b2)/(2*s*s)
+              -(2*u3-eta**3/72)/(3*s**3)
+              +(2*u4+6*u2*b2+b4)/(4*s**3*lower))
+
+
+def refined_windows(rows, terminal, mu, bridge, rate, eta1, eta2, kappa, N, theta, goals):
+    L = len(rows)
+    draws = window_trials(rows, bridge, eta1, eta2, N)
+    tail = [F(w, sum(terminal)) for w in terminal]
     cuts = [sum(x[0] for x in draws if x[1] == i) for i in range(L)]
     assert sum(cuts) == sum(tail) == 1 and len(tail) == len(DURATIONS)
-    assert min(x[0] for x in draws) > 0 and 0 < L <= 16
+    assert min(x[0] for x in draws) > 0 and min(tail) > 0 and 1 < L <= 16
     p, q = sum((16+i)*w for i, w in enumerate(cuts)), sum((16+i)*w for i, w in enumerate(tail))
+    assert 0 <= kappa <= 2 and mu >= 0 and rate >= 0
+    half = F(L-1, 2)
+    v = sum((i-half)**2 for i in range(L))
+    moments = [[sum((16+j-mean)**r*w for j, w in enumerate(law)) for r in (2, 3, 4)]
+               for mean, law in ((p, cuts), (q, tail))]
     cost = F(0)
+    extra_cost = [F(0), F(0)]
+    square = [F(0), F(0)]
     score = [F(0), F(0)]
     start = [F(1)]
     for mass, e, t, dy, left, right in draws:
-        a, d, D, l = left
-        b, y, Y, r = right
+        # Lower and upper bounds for the endpoint means are d,D and y,Y.
+        a, d, D, left_sum, _, _, _ = left
+        b, y, Y, right_sum, _, _, base = right
+        lam = rate*sqrt_lo((L-t)/L)
         f = L-1-e
         cost += mass*(log_hi(up(N*mass*(PI+F(1, UNIT))*sqrt_hi(dy)))+a+b
-                      +MU*(D-y+L*MU/2))
-        # Mean score splits into an affine function of the number of
-        # windows. Average the two possible successor laws separately.
+                      +mu*(D-y+L*mu/2)+extra(left))
 
-        def gain(next_mean):
-            slope = next_mean-2*f
-            return ((16-e)*d+slope*(y if slope >= 0 else Y)+2*(l+r)
-                    +MU*((16+e)*t-e*(e+1)-next_mean*(L-t)+f*(f+1)))
-
-        for i, following in enumerate((p, q)):
-            score[i] += mass*gain(following)
+        # J, I and the right endpoint entropy depend on the successor
+        # law. All windows but the last have a window as successor.
+        for i, mean in enumerate((p, q)):
+            shift = kappa*half
+            slope = mean-2*f+shift
+            gain = ((16-e+shift)*d+slope*(y if slope >= 0 else Y)
+                    +(2-kappa)*(left_sum+right_sum)
+                    +mu*((16+e)*t-e*(e+1)-mean*(L-t)+f*(f+1)))
+            extra_cost[i] += mass*extra(right, lam, mean, moments[i])
+            score[i] += mass*down(gain+moments[i][0]*lam*base)
+            tilt = (16+e+mean)*((e-half)*t-F(e*(e+1), 2))
+            square[i] += mass*kappa*(tilt+2*v-kappa*v/2)
     assert min(score) > 0 and cost > 0
 
     def gap(left, right):
-        """Variance over the uncovered continuation cells of one bin."""
+        """Half the variance over the uncovered continuation cells of one bin."""
         result = F(0)
         for i, x in enumerate(left):
             for j, y in enumerate(right):
@@ -408,26 +477,51 @@ def adaptive_test():
                     result += x*y*(log_hi(up(m)) if upper else log_lo(down(m)))
         return result
 
-    theta, delta = F(".42"), F(".00001")
+    delta = F(".00001")
     mid = g(theta)
     slope = (mid-g(theta-delta, True))/delta
     intercept = mid-theta*(g(theta+delta, True)-mid)/delta
-    # k upper limit, lower bound on z_k, tangent for log(w).
-    goals = [(3, "1.25", "1.049"), (4, "1.17", "1.044"), (5, "1.11", "1.041"),
-             (6, "1.07", "1.038"), (7, "1.05", "1.036"), (8, "1.02", "1.034"),
-             (10, ".99", "1.031"), (12, ".96", "1.028"), (16, ".93", "1.023"),
-             (20, ".90", "1.020"), (24, ".88", "1.016"), (25, ".874", "1.015")]
-    for k in range(3, 26):
+    for k, z, t in goals:
+        assert k >= 3
         n = k-2
-        z, t = next((F(z), F(t)) for limit, z, t in goals if k <= limit)
+        t, z = F(t), F(z)
         a = (slope+sqrt_lo(H**3)*((n-1)*score[0]+score[1]))/k
-        b = (2*entropy(tail)-n*cost+intercept)/k
+        b = (2*entropy(tail)-n*cost+intercept-(n-1)*extra_cost[0]-extra_cost[1])/k
         d = (n*p+2*q)/k
         c = (gap(start, cuts)+(n-1)*gap(cuts, cuts)+gap(cuts, tail)+gap(start, tail))/k
+        c += H**3*((n-1)*square[0]+square[1])/k
         A = sum(mult*sum(x*cubic(16+i) for i, x in enumerate(law))
                 for mult, law in [(n, cuts), (2, tail)])/k
         B = z*d*H+A
-        quadratic_margin(f"Moving cuts {k}", B, c, d, t, a, b)
+        quadratic_margin(f"Refined windows {k}", B, c, d, t, a, b)
+
+
+def adaptive_test():
+    endpoint_moments()
+    refined_windows(SHORT, SHORT_TAIL, F(".157"), (F(".199"), F(".1077")),
+                    F(".042"), F(".375"), F(".52"), F(".81"), 12, F(".69"),
+                    [(3, "1.31", "1.049"), (4, "1.24", "1.043"),
+                     (5, "1.19", "1.039"), (6, "1.15", "1.034"),
+                     (7, "1.123", "1.030"), (8, "1.09", "1.025"),
+                     (9, "1.06", "1.020")])
+    middle = [row[:3]+tuple(1000+F(7, 10)*(s-1000) for s in row[3:]) for row in SHORT]
+    refined_windows(middle, SHORT_TAIL, F(".155"), (F(".145"), F(".08")),
+                    F(".032"), F(".15"), F(".39"), F(".9"), 12, F(".55"),
+                    [(10, "1.03", "1.032"), (11, "1.02", "1.029"),
+                     (12, "1.00", "1.027"), (13, ".99", "1.025"),
+                     (14, ".98", "1.023"), (15, ".97", "1.020"),
+                     (16, ".96", "1.017"), (17, ".95", "1.014"),
+                     (18, ".93", "1.011")])
+    refined_windows(LONG, LONG_TAIL, F(".2008"), (F(".1084"), F(".0667")),
+                    F(".0219"), F(".0193"), F(".3915"), F(".91"), 12, F(".36"),
+                    [(19, ".916", "1.031"), (20, ".913", "1.030"),
+                     (21, ".909", "1.029"), (22, ".906", "1.028"),
+                     (23, ".903", "1.027"), (24, ".900", "1.026"),
+                     (25, ".897", "1.025"), (26, ".894", "1.024"),
+                     (27, ".891", "1.022"), (28, ".888", "1.021"),
+                     (29, ".885", "1.020"), (30, ".882", "1.018"),
+                     (31, ".879", "1.017"), (32, ".876", "1.015"),
+                     (33, ".8727", "1.013")])
 
 
 if __name__ == "__main__":

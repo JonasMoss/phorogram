@@ -23,7 +23,7 @@ There are two ways to check the upper score. One uses
 with [one-cell integrals](#integrating-a-certificate-row).
 The other [groups successive bins](#keeping-the-best-split-inside-each-group)
 into a matrix indexed by durations. With sixteen cells
-per floor, its [first 25 group sizes](#a-window-measured-from-the-preceding-cut)
+per floor, its [first 33 group sizes](#a-window-measured-from-the-preceding-cut)
 cannot meet the proposed budget. Comparing
 [three neighboring cut positions](#using-two-preceding-cut-positions)
 gives $P_G<1.17925$ (**Computer-assisted** for both results).
@@ -4796,17 +4796,31 @@ has read this.
 #### A window measured from the preceding cut
 
 **Result (Computer-assisted).** At $m=16,d=1.9$ no group of
-at most 25 bins can certify $P_G<0.872$ by this grouped
-matrix. The following strict lower bounds on $z_k$ use
-a single rule for choosing competing splits. They do
-not give lower bounds on $P_G$.
-An independent AI agent checked the proof and the
-[rational bounds](../sim/homogeneous/check-local-pressure.py).
+at most 33 bins can certify $P_G<0.872$ by this grouped
+matrix. The [rational bounds](../sim/homogeneous/check-local-pressure.py)
+give the following strict lower bounds on $z_k$. They do
+not give lower bounds on $P_G$. An independent AI agent
+reviewed the proof and code, including the entropy bound
+and the conditioning on the next duration.
 No human has read this.
 
-| $k$ | 3 | 4 | 5 | 6 | 7 | 8 | 9–10 | 11–12 | 13–16 | 17–20 | 21–24 | 25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| lower bound | 1.25 | 1.17 | 1.11 | 1.07 | 1.05 | 1.02 | .99 | .96 | .93 | .90 | .88 | .874 |
+| $k$ | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| lower bound | 1.31 | 1.24 | 1.19 | 1.15 | 1.123 | 1.09 | 1.06 | 1.03 | 1.02 | 1.00 |
+
+| $k$ | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| lower bound | .99 | .98 | .97 | .96 | .95 | .93 | .916 | .913 | .909 | .906 |
+
+| $k$ | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| lower bound | .903 | .900 | .897 | .894 | .891 | .888 | .885 | .882 | .879 | .876 | .8727 |
+
+The first $k-2$ cuts search disjoint windows. The trial
+law first samples their locations. Given these locations,
+a long following bin can reward a larger rise from the
+current minimum. We exploit this dependence in the
+integral while keeping a simple rule for the cuts.
 
 **Choosing the splits.** First rescale the cells by the
 common radial tilt as in the duration matrix. Their drops
@@ -4817,10 +4831,20 @@ paths inside the cells suffice. The radial change of measure
 is only on the cell drops and rises.
 
 Set $n=k-2$ and start at site zero. For each of the first
-$n$ durations look at the window of $L=12$ cells starting
+$n$ durations look at the window of $L\le16$ cells starting
 16 cells after the preceding cut. Write $W$ for the
 standard Brownian path on this window starting from zero.
-Let $T$ minimise $B_t=W_t+\mu t$ there, with $\mu=0.14$.
+Let $T$ minimise $B_t=W_t+F(t)$ there. Write
+$$
+ \omega=\theta h^{3/2},\quad b_0=(L-1)/2,\quad
+ V=\sum_{i=0}^{L-1}(i-b_0)^2,\quad
+ F(t)=\mu t+\kappa\omega P(t),
+$$
+where $P$ starts at zero with slope $i-b_0$ on cell $i$.
+Thus $P(L)=0$ and $\sum_{i=1}^{L-1}P(i)=-V$.
+We may change this deterministic drift separately for
+each tilt. Its varying slope lets us account for part of
+the continuation score by changing measure.
 Use the cut cell at index $e=\lfloor T\rfloor$ of the
 window, giving duration $16+e$. To lower bound the cut
 score we may use the height of $W$ at $T$. Its true
@@ -4842,26 +4866,40 @@ first. The windows are at deterministic positions and
 the remaining cells have their product law. Summing over
 the $e$'s reassembles the integral over independent windows.
 
-**One window.** Use a common trial law $Q$ on $B$,
-independent across windows, and let $K$ be an upper bound
-on its entropy relative to Brownian motion with drift
-$\mu$. Write $D=B_0-B_T$, $Y=B_L-B_T$,
-$f=L-1-e$ and $H_i=B_i-B_T$. With following duration
-of independent mean $a$, the mean window score in noise
-units is at least
+**One window.** Let $b=16+e$ and let $R$ be the following
+duration. Write $D=B_0-B_T$, $Y=B_L-B_T$, $f=L-1-e$
+and $H_i=B_i-B_T$. Summing the continuation coefficients
+on both sides by parts and inserting $W=B-F$ gives the
+following lower bound on the window score in noise units,
 $$
- G(a)=E_Q\left[(16-e)D+(a-2f)Y+2\sum_{i=1}^{L-1}H_i
- +\mu\{(16+e)T-e(e+1)-a(L-T)+f(f+1)\}\right].
+ (16-e)D+(R-2f)Y+2\sum_{i=1}^{L-1}H_i
+ +(b+R)F(T)-(R-2f)F(L)-2\sum_{i=1}^{L-1}F(i).
 $$
-Indeed sum the continuation coefficients on the left
-and right by parts and insert $W_t=B_t-\mu t$. In
-particular the rightmost ages $1,\ldots,f$ in the window
-give the correction $f(f+1)$.
+Multiply by $\omega$ for the exponential. Using standard
+Brownian motion as reference for $B$ adds the log density
+$$
+ \mu(Y-D)-L\mu^2/2+
+ \kappa\omega\left[b_0(D+Y)-\sum_{i=1}^{L-1} H_i\right]
+ -\kappa^2\omega^2 V/2.
+$$
+This follows by multiplying the normal increment densities
+since the drift is linear on each cell. Together these give
+a contribution in the exponent of at least
+$\mu(Y-D)-L\mu^2/2+\omega J+\omega^2 I$ where
+$$
+\begin{aligned}
+ J={}&(16-e+\kappa b_0)D+(R-2f+\kappa b_0)Y+
+       (2-\kappa)\sum_{i=1}^{L-1}H_i\\
+    &+\mu\{bT-e(e+1)-R(L-T)+f(f+1)\},\\
+ I={}&\kappa[(b+R)P(T)+2V-\kappa V/2].
+\end{aligned}
+$$
+Here $P(T)=(e-b_0)T-e(e+1)/2$.
 
 Let $\nu$ be the law of $16+e$ and $\tau$ the terminal
 law in the checker. Use three independent draws from
 $\tau$ for the preceding duration $p$ and the last two
-$u,q$. Write $\bar\nu,\bar\tau$ for their means. Let
+$u,q$. Let
 $A,D_0$ be the usual mean cubic and mean duration for
 $(n\nu+2\tau)/k$. Define $C$ as $h^3/(2k)$ times the
 expected sum of $(b-2j)^2$ over all continuation cells
@@ -4870,14 +4908,28 @@ duration and $j$ its age. Start at age one or, after a
 window, at $L-e$. Stop before age $16$ when another
 window follows, otherwise before $b$.
 
-Jensen in the row with the trial windows and terminal
-durations, followed by averaging over $p$, gives
+For the trial, sample all the times $T$ independently
+of each other and of $p,u,q$. Given these, choose the window
+paths independently, allowing the right side in each
+window to depend on $R$. This can reward larger rises
+when the next bin is longer. It changes no part of the
+rule selecting the competing path. For $R$ with law
+$\sigma=\nu$ or $\tau$ set
+$$
+ G_\sigma(\theta)=\omega E J+\omega^2 E I-K_\sigma,
+$$
+where $K_\sigma$ bounds the relative entropy of the time
+law and mean conditional path law against the standard
+Brownian reference, plus $\mu E(D-Y)+L\mu^2/2$. Sum the
+conditional entropies by the chain rule, averaging over
+all the sampled times and terminal durations. Then Jensen
+in the row integral and averaging over $p$ show that
+spectral radius at most one requires
 $$
 \begin{aligned}
  \theta w(zhD_0+A)\ \ge\ &
  \tfrac32D_0(w^2-1-2\log w)+C\theta^2\\
- &+\frac{2H(\tau)-nK+g(\theta)}{k}
- +\theta h^{3/2}\frac{(n-1)G(\bar\nu)+G(\bar\tau)}{k},
+ &+\frac{2H(\tau)+g(\theta)+(n-1)G_\nu(\theta)+G_\tau(\theta)}{k},
 \end{aligned}
 $$
 where $w=\sqrt v$ and
@@ -4889,7 +4941,10 @@ entropies come from the free choices of $u,q$ and the
 vector terms cancel by the identical laws of $p,q$.
 There is no further entropy for the hidden $e$'s.
 Use the same quadratic test as for single durations,
-with secants for $g$ at $0.42$ of step $10^{-5}$.
+with secants for $g$ at $0.69,0.55,0.36$ respectively
+for $3\le k\le9$, $10\le k\le18$ and $19\le k\le33$,
+of step $10^{-5}$. The window lengths for these three
+ranges are $12,12,14$.
 
 **Trial law on a window.** First describe it relative
 to standard Brownian motion on $B$. By the
@@ -4903,20 +4958,20 @@ the side is a radial three-dimensional Brownian bridge.
 Use the following representation of a side. Take
 $Z=(Z_1,Z_2,0)$ with two independent standard normals and
 an independent standard three-dimensional Brownian bridge
-$U$ of length $x$. At distance $r$ from the minimum take
+$U^*$ of length $x$. At distance $r$ from the minimum take
 the norm of
 $$
- (r/\sqrt x)Z+U_r .
+ (r/\sqrt x)Z+U^*_r .
 $$
 Rotational invariance gives the stated conditional law.
 For $x>0$ put $\psi(r)=\sqrt{3/x^3}\,r(x-r)$. It vanishes
 at both endpoints and $\int_0^x(\psi')^2=1$. Thus the
 bridge has an independent standard normal vector coefficient
 on $\psi$, by Gaussian projection in each coordinate.
-In the trial, replace the endpoint vector by $sZ$ and
-the bridge coefficient $V$ by $cZ+\sqrt{1+g}\,V$,
-using the original independent normals. This changes
-the relative entropy by at most
+In a preliminary trial, replace the endpoint vector by
+$sZ$ and the bridge coefficient $V_0$ by $cZ+\sqrt{1+g}\,V_0$,
+using the original independent normals. The relative
+entropy against the original law is at most
 $$
  s^2-1-2\log s+c^2+\tfrac32(g-\log(1+g)).
 $$
@@ -4933,21 +4988,112 @@ The three independent coordinates have variances
 $m^2+b^2,m^2+b^2,b^2$. By uniform direction in three
 dimensions the mean height is
 $$
- \sqrt{8/\pi}\int_0^1\sqrt{b^2+m^2(1-u^2)}\,du.
+ N(m,b)=\sqrt{8/\pi}\int_0^1\sqrt{b^2+m^2(1-u^2)}\,du.
 $$
 It is convex and increasing in $m,b\ge0$.
+
+**Endpoint map.** The following duration $R$ is independent
+of the current time. Write $a,v_R$ for its mean and
+variance under $\sigma$. With independent side variables
+conditional on all times and terminal durations, refine
+the trial as follows. On each side replace the
+trial endpoint $sZ$ by
+$$
+ (s+U+\eta f_0(X))Z,\qquad
+ X=|Z|^2/2,\quad f_0(X)=e^{-X}-1/4 .
+$$
+Here $X$ has the unit exponential law, $U=\lambda(R-a)$
+on the right and $U=0$ on the left. Keep the bridge
+coefficient $cZ+\sqrt{1+g}\,V_0$ with the *original*
+standard normals. The map of $Z$ is invertible as shown
+below, so the conditional bridge entropy stays the same.
+Indeed given the transformed endpoint vector we also
+know $Z$ and hence the shift of the bridge coefficient.
+The mean endpoint on a side of length $x$, averaged over
+$R$, becomes
+$$
+ \sqrt{\pi x/2}\,[s+\eta(1/\sqrt8-1/4)].
+$$
+For the product $RY$ add $\lambda v_R\sqrt{\pi x/2}$
+to $a$ times this right endpoint mean. All other
+explicit factors of $R$ can use $a$ directly.
+
+The two Jacobian factors of the endpoint map are
+$s+U+\eta f_i(X)$, $i=0,1$, with
+$f_1(X)=(1-2X)e^{-X}-1/4$. Both functions are bounded
+below by $-0.7$ by differentiation. The checker verifies
+$u=s-\lambda(a-16)-0.7\eta>0$ with $\lambda=0$ on
+the left. Thus the map increases the radius strictly
+from zero to infinity. For $m_j=E U^j$ and
+$b_j=\eta^j E(f_0^j+f_1^j)$ the increase in the entropy
+bound averaged over $R$ is at most
+$$
+ m_2+\tfrac7{144}\eta^2+
+ \frac{2m_2+b_2}{2s^2}-\frac{2m_3+b_3}{3s^3}
+ +\frac{2m_4+6m_2 b_2+b_4}{4s^3u}.
+$$
+Indeed $E[X f_0]=0$, $E[X f_0^2]=7/144$, and the
+unscaled moments $E(f_0^j+f_1^j)$ for $j=1,2,3,4$
+are $0,85/216,-1/72,497473/3600000$ by integrating
+$E[X^j e^{-iX}]=j!/(i+1)^{j+1}$.
+The first two terms above are the change in Gaussian
+energy. For the inverse Jacobian use
+$-\log(1+x)\le -x+x^2/2-x^3/3+s x^4/(4u)$ when
+$1+x\ge u/s$, by integrating the geometric remainder.
+
+**Internal heights.** At the point $i$ from the outside
+end write $\rho=(x-i)/\sqrt x$, and let $m,b'$ be the
+two coordinates for the preliminary mean norm. Relative
+to the Gaussian vector $mZ+b'G$, with $G$ a standard
+three-dimensional normal independent of $Z$, the new
+term is $\rho(U+\eta f_0(X))Z$. Within a time part
+$s,c,g,\lambda,\eta$ are fixed and $R$ is independent of
+$T$. For fixed $m,b',\rho$ take the mean over $G,Z,R$.
+The mean norm is convex in these three coordinates.
+Let $m_*,b_*,\rho_*$ be the chord lower bounds on their
+conditional means. Use the supporting plane at
+$(m_*,b_*,0)$. The first two slopes are nonnegative by
+the formula for $N$. The third slope $S$ is nonnegative
+as shown below. Thus after averaging within this part
+the mean height is at least
+$$
+ N(m_*,b_*)+\rho_* S .
+$$
+
+At $(m,b',0)$ the third slope is
+$$
+ \eta\left[\frac{N_m(m/\sqrt2,b')}{2\sqrt2}
+                     -\frac{N_m(m,b')}{4}\right].
+$$
+The term in $U$ cancels by independence. Weighting
+the planar normal by $e^{-X}$ gives half the mass and
+halves the coordinate variances. Differentiate the
+angular integral for $N$ to bound this slope below by
+$$
+ \frac{\eta\sqrt{8/\pi}\,m^3}{15AB(A+B)},\qquad
+ A=\sqrt{(b')^2+6m^2/7},\quad B=\sqrt{(b')^2+3m^2/7}.
+$$
+Indeed put $z=1-u^2$ in the angular integrand. Rationalise
+the difference of reciprocal square roots. The resulting
+integrand after extracting $\eta\sqrt{8/\pi}\,m^3/8$ is
+$z^2/[A_z B_z(A_z+B_z)]$, where $A_z,B_z$ replace $6/7$
+by $z$. The reciprocal factor is log-convex, hence
+convex, in $z$ since each denominator factor is positive
+and concave.
+Use Jensen with weight $z^2$ of mass $8/15$ and weighted
+mean of $z$ equal to $6/7$. A zero $m$ needs no gain.
 
 **Rational enclosures.** Write $T=t_e(u)$, $0<u<1$,
 using $t_0(u)=u^2$, $t_{L-1}(u)=L-(1-u)^2$, and
 $t_e(u)=e+u$ otherwise. Split each unit interval into
-eight equal parts. Choose the part with mass $P$
+twelve equal parts. Choose the part with mass $p_*$
 proportional to the piecewise linear weight at its
 midpoint, given in the checker at $0,1/2,1$ for each $e$.
 Within the part take $u$ uniform. Write $t=E T$ there,
 computed exactly by Simpson's rule. The time entropy is
 at most the average of
 $$
- \log(8P\pi\sqrt{\Delta}),\qquad
+ \log(12p_*\pi\sqrt{\Delta}),\qquad
  \Delta=\begin{cases}
  (L-t)/4 & e=0,\\
  t/4 & e=L-1,\\
@@ -4956,23 +5102,36 @@ $$
 $$
 Indeed the reference density in $u$ is
 $t_e'(u)/(\pi\sqrt{T(L-T)})$. Cancel the endpoint
-factors and use concavity of log. To get $K$, add the
+factors and use concavity of log. To get $K_\sigma$, add the
 two mean side costs and
-$\mu(E_Q D-E_Q Y)+L\mu^2/2$ for the drift.
+$\mu(E D-E Y)+L\mu^2/2$ for the drift.
 
-Use the two interpolated scales $s$ from the checker
-at the midpoint of the part. On each side take
-$c=0.16\lambda,\ g=0.11\lambda$ with
-$\lambda=(E x/L)^{3/2}$ rounded down to $10^{-18}$.
+Each row of the two tables in the checker gives the
+three density weights, then the two pairs of endpoint
+scales $s$ in thousandths. Use linear interpolation at
+the midpoint of a time part. In the middle range keep
+the short table's weights and replace every $s$ by
+$1+0.7(s-1)$. With constants from the checker take
+$$
+ (c,g)=(c_0,g_0)(E x/L)^{3/2},\qquad
+ \eta_{\rm left}=\eta_1\sqrt{t/L},\qquad
+ \eta_{\rm right}=\eta_2,\qquad
+ \lambda_{\rm right}=\lambda_0\sqrt{(L-t)/L}.
+$$
+Use the mean side length $E x$ in the part and round
+the power $3/2$ and the two square roots down to
+$10^{-18}$ before multiplying by the constants.
+
 The endpoint means have the chord lower bound and the
 Jensen upper bound for $\sqrt{x}$, choosing the correct
-direction even if $a-2f<0$. For internal heights use
-the chord lower bounds on the conditional means of $m,b$
-and then the convexity of the mean norm. Indeed as
-functions of $x\ge i$, both $m$ and $b$ are increasing
-and concave. For $m$ expand it as
+direction even if $a-2f+\kappa b_0<0$. For internal heights use
+the chord lower bounds on the conditional means of $m,b,\rho$
+and the supporting plane above, using $2-\kappa\ge0$. Indeed
+as functions of $x\ge i$, $m,b,\rho$ are increasing and
+concave since $s\ge\sqrt3 c$ and $0\le3g\le1$. For $m$ expand it as
 $s\sqrt{x}-(s-\sqrt3 c)i/\sqrt{x}-\sqrt3 c i^2/x^{3/2}$.
-For $b^2$, putting $z=i/x$, differentiate
+Setting $s=1,c=0$ gives $\rho$. For $b^2$, putting
+$z=i/x$, differentiate
 $i[1-z+3gz(1-z)^2]$ twice in $x$. The sign of the
 second derivative is that of $-1+3g(1-6z+6z^2)\le0$
 and the first derivative is nonnegative. The required
@@ -4987,9 +5146,9 @@ The negative tail after twelve terms costs at most
 $z^{13}(1-\pi/4-\sum_{j=1}^{12}a_j)$ by evaluation at
 one. The code uses rational bounds throughout. For the
 last step use the tangent to $\log w$ listed in the
-checker for each column of the table. The quadratic
-margin is positive for each individual integer $k$ in
-the column.
+checker for each $k$. All quadratic margins are strictly
+positive, so the inequalities also exclude some larger
+value of $z$ by continuity.
 
 #### An upper bound from neighboring paths
 
@@ -19523,7 +19682,7 @@ a smaller one using the [height menu](#reading-one-cell-at-a-time).
 **First calculation to try.** On the upper side, use
 [groups of bins](#keeping-the-best-split-inside-each-group).
 The [moving windows](#a-window-measured-from-the-preceding-cut)
-exclude all sizes up to 25. A [statistical test](#testing-many-group-sizes-at-once)
+exclude all sizes up to 33. A [statistical test](#testing-many-group-sizes-at-once)
 gives evidence against sizes through 3,072 (**Simulation**).
 The [direct score test](#direct-confidence-bound-for-the-upper-pressure)
 gives evidence for the budget and for all sizes from
