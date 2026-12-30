@@ -284,6 +284,14 @@ open OracleCount.GridCone
 #check stable_toll_interior_rate
 #check stable_toll_follow_rate
 #check Route.toll_follow_step
+#check stable_toll_total
+#check stable_toll_patch_rate
+#check tollPatch.pair
+#check stable_toll_starts_rate
+#check stable_reveal_plan
+#check stable_reveal_rule
+#check tollPeakPlan
+#check stable_toll_peak_rate
 #check Route.tollSpan_strip
 #print scaleLoss
 #print priceGain
@@ -2400,3 +2408,70 @@ open OracleCount.GridCone
 #print axioms Route.toll_follow_steps
 #print axioms Route.toll_barrier_span
 #print axioms Route.toll_follow_step
+
+#print axioms revealHit.card
+#print axioms stable_reveal_hit_budget
+#print axioms stable_reveal_budget
+#print axioms measurableSet_revealHit
+#print axioms revealChoice.count
+#print axioms reveal_cell_bound
+#print axioms Route.reveal_cover
+#print axioms reveal_ready
+#print axioms Route.reveal_deep
+#print axioms Route.reveal_near
+#print axioms stable_reveal_near
+#print axioms revealValue.congr
+#print axioms measurable_revealValue
+#print axioms measurableSet_revealPivot
+#print axioms revealPivot.trace
+#print axioms revealPivot.hit
+#print axioms revealPivot.count
+#print axioms RevealPlan.selected.eq
+#print axioms RevealPlan.measurable_selected
+#print axioms stable_reveal_range
+#print axioms Route.reveal_regular
+#print axioms stable_reveal_plan
+#print axioms stable_reveal_rule
+#print axioms reveal_scale
+#print axioms measurableSet_revealChoice
+#print axioms reveal_slot_bound
+#print axioms Route.reveal_drop
+#print axioms Route.reveal_restrict
+#print axioms Route.reveal_pivot
+#print axioms RevealPlan.selected_of_best
+#print axioms Route.reveal_choice
+#print axioms Route.reveal_cell
+#print axioms stable_reveal_tail
+#print axioms tollFamily.cost_sum
+#print axioms tollRise.sum
+#print axioms Route.toll_heavy
+#print axioms Route.toll_near_peaks
+#print axioms tollTotal.single
+#print axioms Route.toll_patch_filter
+#print axioms tollPatch.gain
+#print axioms tollPatch.pair
+#print axioms tollPatch.avoid
+#print axioms stable_toll_patch_rate
+#print axioms Route.toll_patches
+#print axioms tollPeak.exists
+#print axioms tollPeak.eq
+#print axioms tollPeak.later
+#print axioms tollPeak.restrict
+#print axioms tollPeak.family
+#print axioms tollPatch.strong
+#print axioms tollPeakTest.restrict
+#print axioms stable_toll_peak_rate
+#print axioms Route.measurable_toll_gain
+#print axioms Route.measurableSet_tollPeakTest
+#print axioms tollPeakTest.congr
+#print axioms tollPatches.strong
+#print axioms tollWaste.cover
+#print axioms tollTotal.waste
+#print axioms tollStarts.mem
+#print axioms tollPatches.starts
+#print axioms tollFamily.pack_sum
+#print axioms tollHeavy.radius
+#print axioms tollRadius.select
+#print axioms stable_toll_starts_rate
+#print axioms Route.toll_total
+#print axioms stable_toll_total
