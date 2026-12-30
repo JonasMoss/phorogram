@@ -1,6 +1,6 @@
 # Cutting into several pieces at once
 
-*By an AI agent. The mean version of Theorem 1 and Corollary 2 is in Lean for every finite menu ([Patterns](../lean/Patterns.lean)). Proposition 6 and Theorem 9 are in Lean for arbitrary menus satisfying (0). Almost sure convergence, the density limit for infinite menus, the claim about rational pieces, and Theorem 5 are on paper. The tables in section 4 are numerical. One referee, also an AI agent, has checked an earlier version ([report](../reviews/split-patterns-referee.md)). It found the proofs correct and one false statement, that halving makes the partition $(\frac14,\frac12,\frac14)$. That is corrected. The proof for thirds and the idea of the proof of Theorem 9 are the referee's. The general form of Theorem 9 is new since then. No human has checked the note.* Notation as in [split-constants.md](split-constants.md). Code: [patterns.py](../sim/splitconst/patterns.py), [output](../sim/splitconst/patterns.txt).
+*By an AI agent. The mean version of Theorem 1 and Corollary 2 is in Lean for every finite menu ([Patterns](../lean/Patterns.lean)). Proposition 6 and Theorem 9 are in Lean for arbitrary menus satisfying (0). Almost sure convergence, the density limit for infinite menus, and the claim about rational pieces are on paper. Theorem 5 and Corollary 12 are in Lean. The tables in section 4 are numerical. One referee, also an AI agent, has checked an earlier version ([report](../reviews/split-patterns-referee.md)). It found the proofs correct and one false statement, that halving makes the partition $(\frac14,\frac12,\frac14)$. That is corrected. The referee suggested the argument for thirds and the idea of the proof of Theorem 9. No human has checked the note.* Notation as in [split-constants.md](split-constants.md). Code: [patterns.py](../sim/splitconst/patterns.py), [output](../sim/splitconst/patterns.txt).
 
 ## 1. Setting and results
 
@@ -30,7 +30,7 @@ So the exceptions are menus such as $(\frac12,\frac12)$, $(\frac14,\frac12,\frac
 
 *Proof.* A tree with $N$ knots is a plane tree with $N+1$ leaves in which no node has a single child, and with a label from $\mathcal S$ at each of the at most $N$ inner nodes. There are at most $6^N$ such trees without labels, so at most $(6q)^N$ with labels. Apply the counting bound, Theorem 1 of [split-rate.md](split-rate.md), with $A=6q$. $\square$
 
-**Theorem 5 (equal pieces).** Let $\mathcal S$ be the one pattern with $k$ equal pieces. Then
+**Theorem 5 (Lean, equal pieces).** Let $\mathcal S$ be the one pattern with $k$ equal pieces. Then
 $$\min P\le\bigl(\tfrac34\bigr)^{2/3}\approx0.8255,\qquad \max P\ \ge\ \frac{k-\sqrt{k/2}}{(12k)^{1/3}} .$$
 For every $k\ge3$ the profile is not constant, and $\frac{\max P}{\min P}\to\infty$ as $k\to\infty$.
 
@@ -196,27 +196,52 @@ $D(b)=2e^{-b/2}$ for $b\ge0$
 ([ContrastThirds](../lean/Patterns/ContrastThirds.lean), `Equal.saving_three`,
 and `Equal.balance`).
 
-Let $B(h)=h^3/12$, $t=B(h)-kB(h/k)$ and $R(h)=h g(\log h)$.
+Let $B(h)=h^3/12$, $t(h)=B(h)-kB(h/k)$ and $R(h)=h g(\log h)$.
 The noise of every subtree dominates the squared standardized
 increment over its root. Comparing the whole node with the optimal
 cut and with the cut into $k$ leaves gives
 $$R(h)\ge k-D(B(h)),\qquad
- kR(h/k)-D(t)\le R(h)\le kR(h/k).$$
+ kR(h/k)-D(t(h))\le R(h)\le kR(h/k).$$
 See [EqualCost](../lean/Patterns/EqualCost.lean), `Equal.cost_lower`,
 `Equal.step_lower` and `Equal.step_upper`. No human has read these proofs.
 
-*Proof of Theorem 5.* The group is $\log k\cdot\mathbb Z$ and (2) reads $g(x+\log k)\le g(x)$. So $P\le g$. Leaving $[0,h]$ whole gives $g(\log h)\le\frac{h^2}{12}+\frac1h$, which is $(\frac34)^{2/3}$ at $h=6^{1/3}$.
+*Proof of Theorem 5 (Lean).* The full statement is
+`Equal.equal_pieces` in [EqualPieces](../lean/Patterns/EqualPieces.lean).
+Since $\log k$ is a period, $R(hk^n)/(hk^n)\to P(\log h)$. The upper
+recursion gives $P(\log h)\le R(h)/h$. To go the other way suppose
+$B(h)\ge k$. At each larger width $ks$ with $s\ge h$, the bias saved
+by splitting is $(k^3-k)B(s)\ge12(k-1)$. The square bound with $a=0$
+therefore gives $D(t(ks))\le1/20$. Put $\delta=1/(20(k-1))$. Then
+$R(ks)-\delta\ge k(R(s)-\delta)$, so
+$$\frac{R(h)-\delta}{h}\le P(\log h)\le\frac{R(h)}h.$$
+The lower bound works for any $\delta\ge0$ with $D(t(ks))\le(k-1)\delta$
+at all the larger widths ([EqualPhase](../lean/Patterns/EqualPhase.lean),
+`Equal.phase_lower_of`). As $R(h)\ge1$, taking a large representative
+of each phase gives strict positivity. Continuity and periodicity
+give attained extrema.
 
-For the lower bound fix $h$, let $L=hk^j$, and take any tree on $[0,L]$. Let $Q$ be one of the $k^j$ nodes of length $h$, with children $Q_1,\dots,Q_k$. Either $Q$ lies in one cell, and its share of the bias of that cell is at least $\frac{h^3}{12}$. Or $Q$ is cut. Then all cells in $Q$ lie in the $Q_i$, and their noise is at least $X_Q=\sum_i\frac{W(Q_i)^2}{|Q_i|}$ by Cauchy–Schwarz. $X_Q$ has the law $\chi^2_k$. So for all $h>0$
-$$P(\log h)\ge\frac1h\,\mathbb E\min\Bigl(\frac{h^3}{12},\chi^2_k\Bigr).$$
-With $\frac{h^3}{12}=k$ the mean is $k-\mathbb E(k-\chi^2_k)^+=k-\frac12\mathbb E|\chi^2_k-k|\ge k-\frac12\sqrt{2k}$. This is the bound in the theorem. It grows with $k$, and it is $0.873$ for $k=5$. For $k=4$ take $\frac{h^3}{12}=6$. Then $\mathbb E\min(6,\chi^2_4)=\int_0^6e^{-t/2}(1+\frac t2)\,dt=4-10e^{-3}$, and the bound is $0.8418>0.8255$.
+Leaving $h=6^{1/3}$ whole gives the stated upper bound on the minimum.
+For the maximum take $B(h)=k$. The square bound with
+$a=2\sqrt{k/2}$ gives $D(k)+\delta\le\sqrt{k/2}$. Use $R(h)\ge k-D(k)$
+to get the stated lower bound. It tends to infinity and exceeds $0.826$
+for $k\ge5$, whereas the upper bound on the minimum is below $0.826$.
+For $k=4$ take $B(h)=6$. With $a=1$ we get $D(6)\le7/16$ and hence
+$P(\log h)>0.85$. See [EqualBounds](../lean/Patterns/EqualBounds.lean),
+`Equal.best_phase`, `Equal.worst_phase`, `Equal.five` and `Equal.four`.
 
-For $k=3$ use Proposition 8. The variable $E=\chi^2_2$ is exponential with mean 2, and a cut of $[0,h]$ saves the bias $t=\frac{2h^3}{27}$. Let $\psi(a)=\mathbb E(a-E)^+=a-2(1-e^{-a/2})$. So $\mathbb EG(h)\ge\psi(t)$.
+For $k=3$ we have two explicit phases
+([EqualThirds](../lean/Patterns/EqualThirds.lean),
+`Equal.third_best` and `Equal.third_worst`).
 
-* At $h=6$ the bias is 18 and $t=16$, and for the children $t=\frac{16}{27}$ and $\mathbb EG_i\ge\psi(\frac{16}{27})>0.0796$. As $\mathbb EG(h)\ge16-2+3\,\mathbb EG_i$, $P(\log6)\le g(\log 6)\le\frac{19-14-0.238}6<0.794$.
-* At $h=54^{1/3}$ the bias is $4.5$ and $t=4$, for the children $t=\frac4{27}$, and the whole bias of a grandchild is $\frac1{12}\cdot\frac2{27}$. As $\mathbb E(a-E+b)^+\le\psi(a)+b$ for $b\ge0$, $\mathbb EG(h)\le\psi(4)+3\psi(\frac4{27})+9\cdot\frac1{12}\cdot\frac2{27}<2.343$. So $g(\log h)>0.835$. Further, $g(x+\log3)\ge g(x)-(3h)^{-1}\mathbb E(E-27t)^+$ with $\mathbb E(E-108)^+=2e^{-54}$, and the later terms are smaller still. So $P(\frac13\log54)>0.835$. $\square$
+* At $h=2$, keeping the better of the whole node and its three leaves
+  gives $R(2)\le1+B(2)-\mathbb E(16/27-E)^+$. Thus $P(\log 2)<0.794$.
+* At $h=54^{1/3}$ the first two splits save biases $4$ and $4/27$.
+  Use the lower recursion twice and $R(h/9)\ge1$ to get
+  $R(h)\ge9-3D(4/27)-D(4)$. At all larger widths $3s$ with $B(s)\ge3$,
+  the bias saved is at least $72$, so $\delta=1/10000$ suffices
+  by the exponential formula. This gives $P(\log h)>0.835$. $\square$
 
-In words: with many equal pieces the oracle has only the cell sizes $hk^{-j}$. If one of them is about $k^{1/3}$ times too long, the next is about $k^{2/3}$ times too short, and both cost of order $k^{2/3}$ times the best. Where the phase is best, the local cost is at most $(\frac34)^{2/3}(f|f'|)^{2/3}$, the cost of equal cells of the locally best width.
+With many equal pieces the oracle has only the cell sizes $hk^{-j}$. If one of them is about $k^{1/3}$ times too long, the next is about $k^{2/3}$ times too short, and both cost of order $k^{2/3}$ times the best. Where the phase is best, the local cost is at most $(\frac34)^{2/3}(f|f'|)^{2/3}$, the cost of equal cells of the locally best width.
 
 ## 5. Proof of Theorem 9
 
@@ -1126,4 +1151,4 @@ read this proof.
 * **Is the profile nonconstant for every discrete group?** Proved for $k$ equal pieces, for every $k\ge2$.
 * **Menus without (0).** For each finite submenu $\mathcal S'$ the risk is asymptotically at most the integral in (1) with $P_{\mathcal S'}$. With arbitrarily small pieces the lower bound needs a new way to handle very thin cells, and that a profile exists is itself open.
 * **Is halving the best single pattern?**
-* **Lean.** Formalization remains open for almost sure convergence, the density limit for infinite menus with (0), Theorem 5, and [Theorem 10 for infinite menus](#lean-work-remaining).
+* **Lean.** Formalization remains open for almost sure convergence, the density limit for infinite menus with (0), and [Theorem 10 for infinite menus](#lean-work-remaining).

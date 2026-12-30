@@ -546,6 +546,10 @@ split-trees	proof	oracle/lean/Patterns/ContrastMoments.lean	687	0
 split-trees	proof	oracle/lean/Patterns/ContrastThirds.lean	592	0
 split-trees	proof	oracle/lean/Patterns/ContrastTail.lean	436	0
 split-trees	proof	oracle/lean/Patterns/EqualCost.lean	1339	0
+split-trees	proof	oracle/lean/Patterns/EqualPhase.lean	889	0
+split-trees	proof	oracle/lean/Patterns/EqualBounds.lean	595	0
+split-trees	proof	oracle/lean/Patterns/EqualThirds.lean	528	0
+split-trees	proof	oracle/lean/Patterns/EqualPieces.lean	754	0
 taut-string	base	oracle/notes/taut-string.md	1290	0
 taut-string	proof	oracle/notes/string-pilot-k.md	1401	0
 taut-string	proof	oracle/notes/string-pilot-samples.md	2189	0
