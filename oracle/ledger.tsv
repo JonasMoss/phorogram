@@ -236,6 +236,7 @@ width-and-price	keep	oracle/sim/homogeneous/local-continuous-seed.bin	0	0
 width-and-price	keep	oracle/sim/homogeneous/local-continuous.cpp	5155	0
 width-and-price	keep	oracle/sim/homogeneous/local-continuous.py	2623	0
 width-and-price	keep	oracle/sim/homogeneous/local-counts.cpp	741	0
+width-and-price	keep	oracle/sim/homogeneous/local-cut-seed.bin	0	0
 width-and-price	keep	oracle/sim/homogeneous/local-diagram.cpp	3018	0
 width-and-price	keep	oracle/sim/homogeneous/local-distance.cpp	864	0
 width-and-price	keep	oracle/sim/homogeneous/local-exchange.cpp	598	0

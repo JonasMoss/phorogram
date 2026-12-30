@@ -9612,9 +9612,10 @@ $$
 $$
 The [cost of inserting a cut](#the-cost-of-inserting-the-missing-start)
 bounds $C$ and gives sufficient targets on $q$ and $b_{944}-b_{880}$.
-Both deterministic bounds remain open. The
-[stored-bit test](#testing-the-two-finite-expectations-with-stored-bits)
-addresses the second one statistically. Three other AI agents
+Both deterministic bounds remain open. The tests of
+[common cuts](#a-stored-bit-test-of-common-cuts) and of the
+[finite difference](#testing-the-two-finite-expectations-with-stored-bits)
+clear both targets statistically. Three other AI agents
 reviewed this argument. No human has read this.
 
 **Proof.** Use one cell sequence and let $B(i,j)$ denote
@@ -10585,6 +10586,24 @@ fail, report no bound. This only removes rejection events
 from the ideal unbounded stream. Use `--pilot` for synthetic
 inputs and `--check` to check arithmetic, exhaustion and
 agreement with a forward intersection on 64 synthetic rows.
+
+**Result (Simulation).** The protocol was fixed in `9758a96d`.
+The [first file](../sim/homogeneous/local-cut-seed.bin) gave
+one failure among 24,576 rows. That row in batch two reached
+the table cutoff. Every other row certified a common cut.
+Replaying the file gives the same counts. Thus $q<0.0014$
+at the stated error level. The [insertion bound](#the-cost-of-inserting-the-missing-start)
+then gives
+$$
+ |7.6P_G-(b_{944}-b_{880})|<19.6(0.0014)^2=0.000038416 .
+$$
+With the [finite difference test](#testing-the-two-finite-expectations-with-stored-bits)
+this gives $0.821686<P_G<0.854442$, with error at most
+$3\cdot10^{-13}$, or $2\cdot10^{-13}$ for the upper
+endpoint alone. The combined error for this common-cut test,
+all four terminal tests and the continuous lower test is at
+most $1.5\cdot10^{-12}$. Each statement uses the independent
+uniform bit model. No human has read this.
 
 #### An obstruction to enclosing the finite scores on boxes
 
@@ -23494,8 +23513,8 @@ python3 oracle/sim/homogeneous/check-seven-upper.py --span
 ~~~
 
 For the [simultaneous matrix test](#testing-many-group-sizes-at-once),
-the [finite expectations](#testing-the-two-finite-expectations-with-stored-bits)
-and the two [direct pressure tests](#a-lower-confidence-bound-for-the-continuous-score)
+the [finite expectations](#testing-the-two-finite-expectations-with-stored-bits),
+[common cuts](#a-stored-bit-test-of-common-cuts) and the two [direct pressure tests](#a-lower-confidence-bound-for-the-continuous-score)
 use the following commands. The last needs Python 3.11 or later
 and uses `uv` to supply Python-FLINT.
 
@@ -23503,6 +23522,7 @@ and uses `uv` to supply Python-FLINT.
 python3 oracle/sim/homogeneous/check-group-confidence.py
 python3 oracle/sim/homogeneous/check-pressure-confidence.py
 python3 oracle/sim/homogeneous/check-finite-confidence.py
+python3 oracle/sim/homogeneous/check-cut-confidence.py
 uv run oracle/sim/homogeneous/check-lower-confidence.py
 ~~~
 
@@ -23632,7 +23652,8 @@ The [finite grid](#rounding-the-two-finite-scores) controls discretisation
 error in both approaches. Avoid [additive bounds on product sets](#allowing-an-additive-function-on-each-box)
 and [short pathwise estimates](#a-limit-on-pathwise-estimates-from-short-windows).
 The [sampled upper bounds](#testing-the-two-finite-expectations-with-stored-bits)
-clear both targets on the expectations (**Simulation**).
+and the [common-cut test](#a-stored-bit-test-of-common-cuts)
+clear the corresponding targets (**Simulation**).
 Both recursions can use the same cells. Their difference stops
 changing once all paths across a block share a cut.
 
