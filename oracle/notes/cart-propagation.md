@@ -724,7 +724,7 @@ Here are the inputs, each an upper bound after taking expectation of the sum and
 | $(|S_H|-1)_+$ | $\ge84$ | .000000001 |
 | $(|S_i|-1)_+$ | $J$ | .000111 |
 
-For the first four rows repeat the [integration of (E)](#integrating-the-displacement-over-the-tree) at threshold $T=84$ or $112$. Use the abscissas $.2,.3,\ldots$ through $1.6,1.7,.9,1.5$ respectively. For each of the first two rows interpolate $R_0(\sqrt D(D/4-\alpha))$ directly, increasing and convex there since $R_0''(z)=8\bar\Phi(z)$. The last ordinate is at least one so continuing with the last slope suffices. Use the odd Taylor polynomial of degree 69 in the two subtractions. For the next two rows use $F_D$ as before. Charge the initial ordinate at most $9\cdot84/(4T)$ times by the leaf count, and take $s=84$ in the reflected increment estimate.
+For the first four rows repeat the [integration of (E)](#integrating-the-displacement-over-the-tree) at threshold $T=84$ or $112$. Use the abscissas $.2,.3,\ldots$ through $1.6,1.7,.9,1.5$ respectively. For each of the first two rows interpolate $R_0(\sqrt D(D/4-\alpha))$ directly, increasing and convex there since $R_0''(z)=8\bar\Phi(z)$. The last ordinate is at least one so continuing with the last slope suffices. Use the odd Taylor polynomial of degree 97 in the two subtractions. For the next two rows use $F_D$ as before. Charge the initial ordinate at most $9\cdot84/(4T)$ times by the leaf count, and take $s=84$ in the reflected increment estimate.
 
 For $(|S|-b)_+$ use [the reflected processes](#even-exact-averaging-above-a-stopping-length) on disjoint shells of lengths $[q,4q/3)$ with $q=T(4/3)^j$. With $x=2u(b-u)T$ the total is at most
 $$

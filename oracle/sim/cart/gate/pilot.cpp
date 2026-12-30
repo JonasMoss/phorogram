@@ -20,10 +20,10 @@ const double L = 2 * std::cbrt(6.);
 constexpr double inf = std::numeric_limits<double>::infinity();
 
 struct Wall {
-    double length, d, z, beta;
+    double length, d, z, beta, limit=16;
 
     double value(double t) const {
-        if (length == 0 || t > 16-d) return inf;
+        if (length == 0 || t > limit-d) return inf;
         const double r = std::sqrt(length/4 - (d+t)*(d+t)/length);
         const double r0 = std::sqrt(length/4 - d*d/length);
         return beta*t + t*(t+2*d)*(r/2-z/length)/(r+r0);
@@ -554,9 +554,62 @@ void controls() {
             throw std::logic_error("midpoint moment");
     }
 }
+// Two consecutive creating cuts, cart-gate §5. Inward displacement d
+// means the current length is a/2-d. j is a times the relative excess
+// of the signed maximum above the midpoint signal.
+Wall contact48(double l, double d, double j, double shift) {
+    const double a=2*(l+d), h=std::sqrt(1-4*d*d/(a*a));
+    const double z=(1+j/a-h)*a*std::sqrt(a)/4;
+    return {a,d,z,z*std::sqrt(a)*h/(2*l)-shift,a/4};
+}
+
+double debit48(const Wall& u) {
+    double r=inf;
+    const double h=u.length, d=u.d, m=4*u.z/(h*std::sqrt(h))+std::sqrt(1-4*d*d/(h*h));
+    for (int i=0; i<=512; ++i) {
+        const double t=(h/4-d)*i/512;
+        auto radius=[&](double y){return std::sqrt(1-4*y*y/(h*h));};
+        const double q=0.5-m/(2*(radius(d)+radius(d+t)));
+        r=std::min(r,u.beta+q*(2*d+t)-0.2*t);
+    }
+    return std::clamp(-0.3-r,0.,13.);
+}
+
+int gate48(int argc, char** argv) {
+    if (argc!=11) return 1;
+    const int s=std::stoi(argv[2]), rate=std::stoi(argv[7]), space=std::stoi(argv[8]);
+    const int mesh=std::stoi(argv[9]), reps=std::stoi(argv[10]);
+    const double d=std::stod(argv[3]), j=std::stod(argv[4]);
+    const double e=std::stod(argv[5]), k=std::stod(argv[6]);
+    if (s<16 || s>=48 || s+d<24 || rate<1 || rate>32 || space<4 || space>128 ||
+        mesh<16 || mesh>8192 || mesh%rate || reps<2) return 1;
+    for (double x : {d,j,e,k}) if (!(std::abs(x)<=8)) return 1;
+    const auto left=contact48(s,d,j,0), right=contact48(left.length,e,k,left.beta);
+    for (auto u : {left,right}) {
+        const double end=(u.length/4-u.d)*rate;
+        if (std::round(end)!=end || std::abs(u.beta)>4 || u.value(s)<=0) return 1;
+    }
+    const State state{s,left,right};
+    const uint64_t seed=633101+s;
+    Bridge bridge(state,rate,space,seed);
+    Vec path(s*mesh+1);
+    const auto a=debit48(left), b=debit48(right);
+    const double target=3.001+L/s*(.48*(a+b)-std::max(0.,1.68-.05*s));
+    std::cout<<s<<','<<d<<','<<j<<','<<e<<','<<k<<','<<rate<<','<<space<<','<<mesh
+             <<','<<reps<<','<<seed<<std::fixed<<std::setprecision(7)
+             <<','<<a<<','<<b<<','<<target;
+    paired_trial<2>(state,bridge,path,mesh,reps,[&] {
+        const double score=Tree{mesh,path}.visit(0,s*mesh,bias(s),0).optimum;
+        const double signedScore=Memory{mesh,path}.visit(0,s*mesh,8,
+            {0,0,0,&state.left},{s*mesh,0,0,&state.right})[0];
+        return std::array<double,2>{score,signedScore};
+    });
+    return 0;
+}
 } // namespace
 
 int main(int argc, char** argv) {
+    if (argc>1 && std::string(argv[1])=="--gate48") return gate48(argc,argv);
     if (argc==2 && std::string(argv[1])=="--check") {
         controls();
         return 0;

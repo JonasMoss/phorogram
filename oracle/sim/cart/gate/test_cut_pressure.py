@@ -25,10 +25,10 @@ class CutPressure(unittest.TestCase):
             # Both expressions decrease in z. Round sqrt(d) down.
             q=F(isqrt(int(d*10**18)),10**9)
             z=q*(d/4-a)
-            self.assertTrue(0 < z and z*z/2 < 9)
+            self.assertTrue(0 < z and z*z/2 < 14)
             # Even/odd Taylor sums bound exp(-x) including under the integral.
             term=expo=integral=F(1)
-            for k in range(1,70 if tail else 71):
+            for k in range(1,98 if tail else 71):
                 term*=-z*z/(2*k)
                 expo+=term
                 integral+=term/(2*k+1)
@@ -75,6 +75,66 @@ class CutPressure(unittest.TestCase):
             cost=F(9*84,4*T)*values[0]+84*sum((y-x)*reflected(T,a)
                                               for a,x,y in zip(grid,slopes,slopes[1:]))
             self.assertLess(cost,F(bound,10**6))
+
+        # See the test at 48 in cart-gate. The weighted count pays for
+        # both incident chains, by charging j+1 in shell j before doubling.
+        for d,last,bound in ((7,17,600),(8,19,14)):
+            grid=[F(i,10) for i in range(2,last+1)]
+            values=[ordinate(F(d),a,True) for a in grid]
+            slopes=[0]+[10*(y-x) for x,y in zip(values,values[1:])]
+            self.assertGreaterEqual(values[-1],1)
+            self.assertEqual(slopes,sorted(slopes))
+            cost=F(9,4)*values[0]
+            weighted=16*values[0]
+            for a,left,right in zip(grid,slopes,slopes[1:]):
+                extra=48*(right-left)*reflected(48,a)
+                cost+=extra
+                u=a/2-F(4,100)
+                x=u*(a-u)*16
+                exp_lower=sum(x**k/math.factorial(k) for k in range(50))
+                weighted+=extra/(1-F(3,4)/exp_lower)
+            self.assertLess(cost,F(bound,10**6))
+            if d==8:
+                self.assertLess(weighted,F(22,10**6))
+
+    def test_terminal_gate(self):
+        """Uniform two-wall test in cart-gate §5, excluding the open prices."""
+        def decay(x):
+            return 1/sum(x**k/math.factorial(k) for k in range(100))
+
+        # Height, chord, projection and the capped terminal credit.
+        h=F(942,1000)
+        self.assertLess(h*h,1-F(4*8**2,48**2))
+        self.assertGreater(F(1,2)-1/(2*(h+F(866,1000))),F(1,5))
+        self.assertLess(8*(F(1,4)+F(8,48))/(2*(h+F(866,1000))),1)
+        self.assertLess(F(14,48)+F(14,48)**2,1)
+        k=F(32,10)
+        loss=4*k*F(2,5)*decay(k*k/2)/(1+k*k)
+        self.assertLess(F(411,100)**2,10*F(13,10)**2)
+        loss+=4*k*k*F(2,5)*decay(F(169,20))/F(411,100)
+        self.assertLess(loss,F(4,1000))
+        self.assertLess(F(10*2*4,48*12)*F(5,8),F(87,1000))
+        self.assertLess(F(10,48)*F(5,2),F(48,100)*F(1087,1000))
+        self.assertLess(F(20,48)*4*13,22)
+        # Exceptional ancestors. Low M implies a downward midpoint
+        # deviation at least 2 sqrt(a), high M uses free reflection.
+        x=F(19,20)**2*48
+        mid=19*decay(x)/((1-decay(x))*(1-F(3,4)*decay(x/3))**2)
+        high=decay(72)/(1-F(3,4)*decay(24))**2
+        chord=19*decay(2*x)/((1-decay(2*x))*(1-F(3,4)*decay(2*x/3))**2)
+        self.assertLess(mid+high+chord,F(1,10**12))
+        self.assertLess(4*19*decay(x/2)/(1-decay(x/2)),F(1,10**6))
+        # Truncation of z^2 at l^3/96. Use the oscillation of the
+        # original Brownian motion and the enlarged cells of (52).
+        rate=F(3,16)*F(2,5)
+        b=F(48**3,96)
+        self.assertLess(F(36,1)/rate*decay(rate*b)/(1-F(8,9)*decay(rate*b/8)),F(1,10**12))
+        # Total costs in millionths per R/48. Allow a full extra
+        # millionth for the two-curve comparison and the truncation.
+        self.assertLess(F(3001,1000)*48/F(363,100)+2*13*F(48,100),53)
+        total=F(1024,100)*600+46+53*46+22*15+3*15+1
+        self.assertLess(total,9100)
+        self.assertLess(9100*F(3635,1000)/48,700)
 
     def test_shared_lower(self):
         """Curvature, exceptional histories and the global debit at 84."""

@@ -1,6 +1,6 @@
 # Reducing a long CART tree to one interval with two endpoint constraints
 
-*Brownian model, paper argument awaiting review. The uniform integral below is open. The reduction does not use the octave experiment or the alignment estimates.*
+*Brownian model, paper argument awaiting review. The [shorter test in §5](#5-a-shorter-test-with-credit-for-the-upper-tree) includes the upper splits and needs terminal lengths only from 16 to 48. Both uniform tests remain open. The reductions do not use the octave experiment or the alignment estimates.*
 
 Write $L=2\sqrt[3]6$ and use the [single-root conventions](cart-long.md#1-statement-and-consequence-for-equal-bins). The target is $\liminf LC(R)>3$, allowing every finite pruning of the middle-half CART tree. Here is a sufficient test involving intervals of lengths **32 to 96**, with at most **18 cuts on a branch**. It would give
 $$
@@ -135,6 +135,126 @@ $$
 $$
 The factor 2800 only multiplies disagreement. Discarded modified intervals are charged at 3.001 via their missing mass.
 
+## 5. A shorter test with credit for the upper tree
+
+**Computer-assisted, conditional.** A uniform inequality on one interval of length **16 to 48** implies
+$$
+                       LC(R)>3.0003\quad(R\ge48).                 \tag{6}
+$$
+The inequality (8) below remains open. The proof of the reduction has not had independent AI review. No human has read this.
+
+### The terminal test
+
+Use a Brownian bridge of length $16\le l<48$ with chord zero. At either end use an incident curve in physical inward distance $v$ or no test. The curve has parameters
+$$
+ a\ge48,\quad |e|\le8,\quad M=1+j/a,\quad |j|\le8,\quad |u|\le4,\qquad
+ h(v)=\sqrt{1-4(e+v)^2/a^2}.
+$$
+In the actual tree $a$ is the length of the creating ancestor, $e$ the displacement of its pin from its midpoint in the inward orientation, $M$ its signed maximum divided by $a^{3/2}/4$ and $u$ the difference of inward chord slopes, ancestor minus terminal. The curve is
+$$
+ U(v)=u v+v(v+2e)\left(\frac12-\frac{M}{2(h(0)+h(v))}\right),
+                     \qquad 0\le v\le a/4-e.                       \tag{7}
+$$
+The test is restricted to the current interval. Use the entire arm in the definition
+$$
+ r=\inf_{0<v\le a/4-e}\{U(v)/v-.20v\},\qquad
+ P=\min(13,(-.30-r)_+).
+$$
+For an absent test put $P=0$. Use feasible contact laws as in [the pin argument](cart-walls.md#the-measure-at-the-winning-cut). In particular a test reaching the opposite endpoint has positive slack there, up to null pin events. The two tests can overlap.
+
+One end is the last split, so we can impose
+$$
+ a=2(l+e),\qquad u=a^2 h(0)(M-h(0))/(8l).
+$$
+Indeed the signed pin is $lu$ above the ancestor chord. If present, the older test has $a'/2-e'\ge a$. In the consecutive case with equality, $u'=a'^2 h'(0)(M'-h'(0))/(8a)-u$ where $h'$ denotes the older radius function. This follows by reversing orientation at the last cut. The case of larger ancestors need not satisfy this last relation.
+
+Write $K$ for the true residual cost, excluding common noise and allowing full hindsight pruning of the continuous absolute-search tree. Put $f(l)=(1.68-.05l)_+$. The sufficient inequality is
+$$
+       E K\ \ge\ 3.001 l/L-f(l)+.48(P_{\rm left}+P_{\rm right}).     \tag{8}
+$$
+It suffices to check the states described above. One could impose further necessary conditions on arrival. For instance, with zero endpoint charges, the required $L E K/l$ at length 24 is about 2.92832. The short side of an unequal split can use more credit than the long side.
+
+### The payment on the upper tree
+
+Grow the true signed tree down to first length below 48. Work with its internal intervals $H$ of lengths $b$, terminal intervals $I$ of lengths $l\in[12,48)$ and signed winning noises $z_H$. Restore the independent common chord when using Brownian increments. In this proof counts and costs of exceptions are expressed in units of $R/48$ before normalization by $L/R$.
+
+There are two uses of the [overlap estimate](cart-barrier.md#only-two-curves-down-to-48). We may substitute the two incident laws for the full histories in conditional terminal means, and in the conditional means of the internal payments $\min(10.24,z_H^2)$. We keep the true histories in both sums, including the true child lengths. Indeed the sum of bias times total variation on all these nodes was bounded before telescoping in that estimate. No replacement inside a terminal subtree is made.
+
+At an incident endpoint of $H$ define $r_H$ using (7) over the creating arm with the current chord subtracted. This definition makes sense for all parameters arising in the tree. Put $p_H=\min(13,(-.70-r_H)_+)$ there, zero at a free end. Call a creating node regular when $d=|e|\le8$, $|j|\le8$ and its absolute Brownian chord slope is at most 2. If the creators are regular and $H$ has absolute chord slope at most 2, the cap 13 is immaterial. In fact $r_H\ge-12$. For $v+2e<0$ use the coefficient at most $1/2$ in (7), giving $r_H\ge u+e$ on this part. Otherwise the coefficient is at least $.20-8/(2a(.942+.866))$ since $h(0)>.942$. Use $v+2e\le a/4+8$.
+
+Take the [Gaussian window](cart-propagation.md#a-gaussian-component-shared-by-a-central-window) of radius 7 with an exterior piece of length
+$$
+                   t=10+5\max(p_{H,\rm left},p_{H,\rm right})
+$$
+at each end. Every incident test in the core has height at least $1.3v$ above the chord at inward distance $v$, since $v\ge t$. Use $\delta=14/b$, $\eta=(14+2t)/b$. We have $\delta+\delta^2\le1$ so the common variance is at least $1-\eta$ if $\eta<1$. Otherwise use nonnegativity. With $k=3.2$ the combined loss from truncation and restoring the core restrictions under the two incident tests is at most
+$$
+        4k\phi(k)/(1+k^2)+4k^2\bar\Phi(1.3\sqrt{10})<.004 .
+$$
+The window and full winner coincide unless the displacement exceeds seven. To pay $10.24$ times the mismatch probability under the genuine law, apply the total variation comparison to the **window** payment instead of the full payment. Use one unit per exceptional $H$ where regularity or the chord condition fails. Writing $W(b)=.996-34/b$, this proves a lower bound for the expected sum of squares $Z=E\sum_H z_H^2$ by
+$$
+     E\sum_H W(b)-E\sum_H\frac{10}{b}(p_{H,\rm left}+p_{H,\rm right})
+$$
+less the stated exceptions. The actual payment above terminal costs is at least $\min(b^3/96,z_H^2)$ by [the signed inequality](cart-signed.md#1-follow-the-signed-winner-even-when-cart-disagrees). We account separately for this truncation below.
+
+### Sending the endpoint costs down the tree
+
+At a given end of $H$ let $I$ be its extreme terminal. Since the same creating arm is used in both infima, $|r_I-r_H|=|S_I-S_H|$ where $S$ denotes the Brownian chord slope. The shift of .40 between the two charges gives
+$$
+ p_H\le P_I+\tfrac58 (S_I-S_H)^2 .
+$$
+Indeed $(x-.4)_+\le5x^2/8$ and both charges have the same cap. The claim is automatic at an original endpoint. Along the chain from $H$ to $I$, a change of slope on passing from $B$ to a child $B'$ has absolute value $|z_B|\sqrt{1/|B'|-1/|B|}$. Therefore
+$$
+ (S_I-S_H)^2\le(1/l-1/b)\sum_{H\supseteq B\supsetneq I}z_B^2.
+$$
+A given $B$ occurs at most on the chains from its two ends. At either end the sum of $1/b$ over contributing $H$ is at most $4/48$ by balance. Thus the squared differences cost at most $10(5/8)(1/12)\cdot2\cdot(4/48)Z<.087Z$ for $Z>0$.
+
+Along one terminal endpoint the sum of $10/b$ improves to $25/48$ if all relevant cuts have displacement at most eight. In fact a child of length at least 48 then has parent length at least $2(48-8)/48=5/3$ times its own length. Any exception affects at most the two extreme ends of the displaced interval. Use $2\cdot13\cdot40/48<22$ per exception instead. Consequently, writing $P_*$ for the expected sum of all terminal endpoint charges,
+$$
+        E\sum_H W(b)\le1.087 Z+(25/48)P_*+\text{errors}.           \tag{9}
+$$
+
+### The allowance by length
+
+Assign $D(b)=.996-34/(3b)$ to an internal node and $1.087 f(l)$ to a terminal node. At each split with displacement at most eight, the two assigned child values add to at most $D(b)+W(b)$.
+
+* For two internal children use $1/x+1/y\ge4/b$.
+* For one terminal child its length is at least $48-16=32$. Its allowance before multiplication is at most .08, the internal child's $D$ is at most the parent's and $W(b)>.28$.
+* For two terminal children both lengths are at least 16. The two allowances add to at most .96, using $x+y\ge48$ if both are positive. Even at $b=48$ we have $1.087\cdot.96<D(b)+W(b)$.
+
+Use three extra units on any other split since all assigned values are between zero and 1.18. Thus $1.087 E\sum_I f(l)$ costs at most the left side of (9) plus .996 at the root and these extra units. The root unit covers the .996. The terminal payment $.48P_*$ in (8) covers $(25/48)P_*/1.087$.
+
+### Counting the exceptions
+
+Here are upper bounds on the expected counts in **millionths per $R/48$**.
+
+| Event | Count |
+|---|---:|
+| Internal displacement above 7 | 600 |
+| Internal displacement above 8 | 14 |
+| Irregular creator, without a weight | 15 |
+| Irregular creator, with weight $j+1$ in length shell $[48(4/3)^j,48(4/3)^{j+1})$ | 23 |
+| Internal interval with absolute slope above 2 | 1 |
+| Terminal with absolute slope above 2 | 1 |
+
+For the first two rows repeat the [record tail integration](cart-propagation.md#summed-tail-estimates) with threshold 48, abscissas $.2,.3,\ldots$ through 1.7 and 1.9 respectively. The second count with weight $j+1$ is at most 22. For this use $16=\sum_{j\ge0}(j+1)(3/4)^j$ in place of $9/4$ on the initial ordinate and square the geometric denominator $1-(3/4)e^{-x/3}$ for each slope increase. The [rational checks](../sim/cart/gate/test_cut_pressure.py) now use the odd polynomial of degree 97 for the two normal subtractions.
+
+For an excessive height $M>1+8/a$, association and reflection bound the probability at a reached interval by $\exp(-3a/2)$. For a low height $M<1-8/a$ the midpoint has $-Z_0/\sqrt a>2$. Apply the same weighted reflected excess at threshold 1.9 with drift .95, dividing by .1. Use the [reflected slope estimate](cart-propagation.md#summed-tail-estimates) at the same threshold and drift for internal slopes, with the weighted denominator as above. The combined expected weighted count of these three failures is less than $10^{-12}$ per $R/48$. For terminal slopes use one disjoint family with minimum length 12.
+
+An irregular cut in shell $j$ can reach at most $j$ internal descendants at either end before crossing 48. So the expected count of exceptional windows is at most 46 in the table units, using 22 for the displacement part and the much smaller bounds for the other failures. At a terminal, (8) is only needed if its length is at least 16, both creators are regular where present and its absolute slope is at most two. Each irregular cut supplies at most two terminal ends, and a terminal below 16 requires a parent displacement above eight, with at most one such child. Thus at most 46 terminals in the table units require a substitute. Charge 53 at each, sufficient for the entire right side of (8).
+
+Finally the cost of replacing $Z$ by the actual capped payment bound is below $10^{-12}$ per $R/48$. At lengths in $[q,9q/8)$, $q=48(9/8)^i$, an event $z_H^2>t$ requires oscillation at least $\sqrt{3qt}/4$. The [range cover](cart-barrier.md#paying-for-the-three-failures) bounds the expected count by $36(R/q)e^{-3t/40}$. Integrate from $q^3/96$ and sum. Together with the total variation charge, one millionth per $R/48$ more than suffices.
+
+After division by 1.087 where applicable, the combined cost in the table units is at most
+$$
+ 10.24\cdot600+46+53\cdot46+22\cdot15+3\cdot15+1<9100.
+$$
+Thus (8) implies $LC(R)\ge3.001-.0091L/48>3.0003$. The implication requires no distributional assumption on the frequency of particular good terminal states.
+
+**Lean, conditional.** [CartGate.lean](../lean/HaarRisk/CartGate.lean) checks the change of charge, the three split cases and the implication from the summed inequalities in `Gate.contact_change`, `Gate.last_pair`, `Gate.last_single`, `Gate.interior_pair` and `Gate.shorter_gate`. The geometry, conditional laws, counting and numerical inputs are external. The terminal inequality is an assumption.
+
+
+**Simulation.** On [twenty pairs of consecutive ancestors](../sim/cart/gate/README.md#two-consecutive-cuts-above-the-shorter-test), all the eight-step signed mesh means cleared their individual targets by at least 0.093. This is a diagnostic on selected states with a forced stop at 0.67. The means, numerical errors, cutoff correction and the other states still need bounds.
+
 ## Checks and scope
 
 [CartGate.lean](../lean/HaarRisk/CartGate.lean) proves the finite-tree budget bound, two pruning steps, the short-loss sum, the midpoint and wall algebra, a separation inequality, the horizon, the large-window sum, and the weighted expectation and final numerical implications under their hypotheses. It does not construct the random trees or prove the Brownian estimates or (5). [bounds.py](../sim/cart/gate/bounds.py) checks the scale and probability constants by rational arithmetic, using integer square roots and positive terms of the exponential series.
@@ -143,6 +263,7 @@ From the repository root run
 
 ```sh
 python3 oracle/sim/cart/gate/bounds.py
+python3 -B -m unittest oracle.sim.cart.gate.test_cut_pressure
 lake build HaarRisk.CartGate HaarRisk.CartSigned HaarRisk.CartWedge HaarRisk.CartMidpoint HaarRisk.CartLayers HaarRisk.CartParent HaarRisk.CartRanges HaarRisk.CartWallStep
 lake env lean oracle/lean/CartCheck.lean
 ```

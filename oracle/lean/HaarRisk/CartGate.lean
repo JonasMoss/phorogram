@@ -241,4 +241,65 @@ theorem gap {mass retained actual cost : ℝ} (hm : 1 - 0.000002 ≤ mass)
     (hs : actual ≤ cost + 0.000184) : 3.0005 < cost := by
   linarith
 
+/-- Change of chord in the credit for a single endpoint. The two
+cutoffs differ by 0.4, so the change costs at most 5/8 of its square. -/
+theorem contact_change (r x : ℝ) :
+    min 13 (max 0 (-r-0.7)) ≤ min 13 (max 0 (-(r+x)-0.3)) + (5/8)*x^2 := by
+  have h := sq_nonneg (x-0.8)
+  have k := sq_nonneg x
+  simp only [min_def, max_def]
+  split_ifs <;> linarith
+
+/-- Each child below the frontier receives a length-dependent allowance.
+A node with two terminal children can pay more to the shorter one. -/
+def allowance (x : ℝ) := max 0 (1.68-0.05*x)
+
+def provision (x : ℝ) := 0.996 - 34/(3*x)
+
+theorem last_pair {x y : ℝ} (hx : 16 ≤ x) (hy : 16 ≤ y) (hl : 48 ≤ x+y) :
+    1.087*(allowance x+allowance y) ≤ provision (x+y) + (0.996-34/(x+y)) := by
+  have h : allowance x + allowance y ≤ 0.96 := by
+    simp only [allowance, max_def]
+    split_ifs <;> linarith
+  unfold provision
+  have hp : 0 < x+y := by linarith
+  have hk := (div_le_div_of_nonneg_left (by norm_num : (0:ℝ) ≤ 34)
+    (by norm_num : (0:ℝ) < 48) hl)
+  have hg := (div_le_div_of_nonneg_left (by norm_num : (0:ℝ) ≤ 34)
+    (by norm_num : (0:ℝ) < 144) (show 144 ≤ 3*(x+y) by linarith))
+  linarith
+
+theorem last_single {x y : ℝ} (hy : 48 ≤ y) (hx : y-x ≤ 16) :
+    1.087*allowance x+provision y ≤ provision (x+y)+(0.996-34/(x+y)) := by
+  have ha : allowance x ≤ 0.08 := max_le (by norm_num) (by linarith)
+  have h : 48 ≤ x+y := by linarith
+  unfold provision
+  have hk := div_le_div_of_nonneg_left (by norm_num : (0:ℝ) ≤ 34)
+    (by norm_num : (0:ℝ) < 48) h
+  have hg := div_le_div_of_nonneg_left (by norm_num : (0:ℝ) ≤ 34)
+    (by linarith : 0 < 3*y) (show 3*y ≤ 3*(x+y) by linarith)
+  linarith
+
+theorem interior_pair {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    provision x+provision y ≤ provision (x+y)+(0.996-34/(x+y)) := by
+  unfold provision
+  have hp := add_pos hx hy
+  field_simp
+  nlinarith [sq_nonneg (x-y)]
+
+/-- The tree sum, with F the total allowance, P the sum of the
+endpoint credits, Z the energy, B the pre-debit window payment and
+K the terminal cost. Errors include all changes of law and truncation. -/
+theorem shorter_gate {R L F P Z B K e u v w J : ℝ}
+    (hr : 0 < R) (hl : L ≤ 3.635) (hp : 0 < L) (hc : 0 ≤ P)
+    (hF : 1.087*F ≤ B + 0.996 + e)
+    (hZ : B ≤ 1.087*Z + (25/48)*P + u)
+    (hK : 3.001*R/L - F + 0.48*P ≤ K + v)
+    (hJ : 1 + Z + K ≤ J + w)
+    (he : e+u+1.087*(v+w) ≤ 1.087*0.0091*R/48) :
+    3.0003*R < L*J := by
+  have ht : 3.001*R/L < J + 0.0091*R/48 := by linarith
+  rw [div_lt_iff₀ hp] at ht
+  nlinarith [mul_le_mul_of_nonneg_right hl hr.le]
+
 end OracleCount.Cart.Gate

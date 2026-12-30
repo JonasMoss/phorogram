@@ -2,6 +2,62 @@
 
 See the [long-root reduction](../../../notes/cart-gate.md) and [contact law](../../../notes/cart-contact.md). [bounds.py](bounds.py) uses rational arithmetic for the constants in the reduction. [pilot.cpp](pilot.cpp) is an exploratory simulation. Its results do **not** prove the uniform conditional expectation bound.
 
+## Two consecutive cuts above the shorter test
+
+**Simulation.** [Section 5 of the reduction](../../../notes/cart-gate.md#5-a-shorter-test-with-credit-for-the-upper-tree)
+gives a target depending on length and the charges from both incoming tests.
+Use two consecutive ancestors with physical length $l$ at the terminal,
+then parameters $(e,j)$ at the last cut and $(e',j')$ at the older cut
+as in (7). The five input columns below are these quantities in order.
+A positive displacement means the cut is past the midpoint when moving
+into the interval. The curves use the full middle-half domains.
+
+~~~sh
+g++ -std=c++17 -O3 -march=native pilot.cpp -o /tmp/cart-pilot
+while read -r l d j e k
+do
+    /tmp/cart-pilot --gate48 "$l" "$d" "$j" "$e" "$k" 4 12 512 2048
+done <<'CASES'
+16 8 -8 -1 -1
+18 6 -8 0 0
+20 4 -6 1 -1
+22 2 -3 1 -1
+24 0 1 1 0
+24 1 0 1 0
+24 1 0 -1 0
+26 -1 3 0 1
+28 1 -1 1 0
+30 0 1 1 0
+32 1 -1 1 0
+34 1 0 1 0
+36 1 0 1 0
+40 1 0 1 0
+46 1 0 1 0
+36 -2 0 0 0
+28 -3 3 -1 0
+32 -2 1 -1 1
+34 1 -1 -2 0
+36 0 -3 1 0
+CASES
+~~~
+
+The last four arguments are knots per unit, spatial steps per unit, search
+sites per unit and draws. The output gives the nine inputs, seed, the two
+endpoint charges, target after multiplying by $L/l$, absolute optimum and
+standard error, and the eight-step signed score and its standard error.
+Both use the old forced stop at 0.67. The signed score is the first
+column of the three-wall comparison before dropping any child. The target
+samples the secant infimum at 513 evenly spaced points including the
+limiting tangent. The two incoming domains must end on knots.
+
+The smallest excess of the absolute mean was 0.09706 at
+$(36,1,0,1,0)$. The smallest signed excess was 0.09323 at
+$(32,1,-1,1,0)$, with mean 3.08514 and standard error 0.01296.
+These are selected inputs, mostly near the weaker prices. Within a
+length the same seed is reused. This leaves the polygon, mesh, quadrature,
+cutoff and sampling errors as well as interpolation over the other states
+uncontrolled. The old 32 to 96 examples below use different walls.
+
 ## Recorded results
 
 [pilot.csv](pilot.csv) has 47 rows and 98,304 draws counting all runs. Each draw averages the score over the entire terminal tree on its mesh. The equal-bin target is 3 and the sufficient test uses 3.001. The smallest recorded eight-cut mean is 3.1228040 at length 33 with two consecutive ancestors. The same state on the finer mesh gave 3.1761409. Selected results are below.

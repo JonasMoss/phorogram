@@ -572,7 +572,7 @@ theorem signed_cutoff_cap {g w n R score L m D Ω : ℝ}
 
 /-- Energy of the two linear ramps plus an upper bound for the central
 arc. The reciprocal of this energy is the shared variance. -/
-theorem window_energy {δ η : ℝ} (hd : 0 ≤ δ) (hu : δ ≤ 0.16)
+theorem window_energy {δ η : ℝ} (hd : 0 ≤ δ) (hu : δ ≤ 0.30)
     (he : 0 ≤ η) (hf : η < 1) :
     (1-δ^2)/(1-η) + δ^3/(1-δ^2) ≤ 1/(1-η) := by
   have h : 0 < 1-δ^2 := by nlinarith
