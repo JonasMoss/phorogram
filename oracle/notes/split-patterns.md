@@ -469,8 +469,8 @@ $T$. A tree with a cell wider than $\gamma/2$ costs at least
 $L_n^2(\gamma/2)^3/12$ by bias alone. This removes the mesh restriction
 before taking the infimum. The proof integrates on the single event,
 uses inclusion for the upper bound and lets $\gamma$ decrease to zero.
-The Brownian estimate providing that event remains on paper. No human
-has read this proof.
+The next two results supply the event from a bound on the unit
+interval. No human has read this proof.
 
 **Lean. An exponential bound for finite menus.** Here is a way to
 handle the probability on the grid using just the split recursion.
@@ -507,6 +507,38 @@ split with $k$ children is at most $c^k\le c^2$.
 `Window.propagate`, bounds the maximum by the sum over the root
 choices and inducts in steps of $\eta M$. Markov's inequality gives
 $d=\theta u$. No human has read these proofs.
+
+**Lean. From one interval to all intervals.** For a finite nonempty
+menu $S$ with piece floor $\eta\in(0,1]$, take a continuous $P$
+with the old delays as periods. Suppose that on the unit interval
+under Wiener measure the probability of an optimum below
+$P(\log D)-e$ tends to zero as $D\to\infty$ for every $e>0$.
+[WindowUniform](../lean/Patterns/WindowUniform.lean),
+`Window.simultaneous`, then gives `Window.Simultaneous` above for
+any Brownian motion and any sequence $L_n\to\infty$.
+`Window.transfer_of_unit` applies this to visible finite menus.
+
+[WindowClock](../lean/Patterns/WindowClock.lean) reduces each
+deterministic interval to the unit interval by Brownian scaling.
+Use $N=\lceil L^8\rceil$ mesh cells. The exponential estimate controls
+all grid intervals of length at least $\eta\gamma$ at once. Pairs
+of points within $1/N$ lie in one of $N+1$ windows of length $2/N$.
+The [fourth moment of the unit oscillation](../lean/Penalised/Fourth.lean)
+bounds the probability of any increment above $1/L$ in absolute
+value within those windows by $O(L^4/N)$.
+
+[WindowMove](../lean/Patterns/WindowMove.lean) rounds the root
+outwards. For fixed $0<\varepsilon\le1$ and large $L$, prune at
+width $\varepsilon/L$ before moving the tree, so all surviving
+widths are at least $\eta\varepsilon/L$. Pruning can only decrease
+the noise. Every width grows by a factor between $1$ and
+$1+\varepsilon$. Each surviving increment changes by at most $2/L$.
+The new cost therefore stays below $(1+\varepsilon)^3$ times the
+original cost plus $2\varepsilon$ per unit length.
+[WindowGrid](../lean/Patterns/WindowGrid.lean) uses continuity and
+periodicity of $P$ to absorb this loss and the change of log length.
+Choose $\varepsilon$ small compared with $\gamma$ before sending
+$L$ to infinity. No human has read these proofs.
 
 ### 7.2 Strict gain
 
@@ -724,15 +756,11 @@ Theorem 10 as a whole is **Paper**. Two AI agents reviewed the paper
 proof. No human has read it. The results marked **Lean** above cover
 the window geometry and local cost comparisons.
 
-* **Equality for finite menus.** Start with `Window.Simultaneous` in
-  [WindowMean](../lean/Patterns/WindowMean.lean). At fixed $\gamma$,
-  take the pruning error below $\gamma/3$ per unit length. The profile
-  error is uniformly small for $L\ell\ge L\eta\gamma$. The remaining
-  bound must hold on one event for every interval. Prove (3) on the
-  finite grid, then control the transport error in section 7.1.
-  Identify the mean in [GroupRisk](../lean/Patterns/GroupRisk.lean)
-  with [Field](../lean/Patterns/Field.lean)'s risk at $\log L$ by
-  path scaling and induction on the tree.
+* **Equality for finite menus.** Identify the unit Wiener optimum
+  in [WindowClock](../lean/Patterns/WindowClock.lean) with the
+  canonical cost in [Field](../lean/Patterns/Field.lean) by scaling
+  and induction on the tree. Its convergence in mean absolute
+  deviation should supply both inputs of `Window.transfer_of_unit`.
 * **Strict gain.** Use `Window.finite_separation` with $B=2R$ in
   the case of short selected intervals. Make the base-path tolerance
   smaller if needed so that the replacement costs and near-minimizer

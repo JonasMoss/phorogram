@@ -11,6 +11,10 @@ public import Patterns.WindowMean
 public import Patterns.WindowScale
 public import Patterns.WindowLaplace
 public import Patterns.WindowTail
+public import Patterns.WindowClock
+public import Patterns.WindowMove
+public import Patterns.WindowGrid
+public import Patterns.WindowUniform
 
 /-! # The recursive oracle that cuts into several pieces
 
@@ -37,6 +41,7 @@ The files are:
 * `WindowShift`: a finite list of inward shifts works for all positions and widths.
 * `WindowMean`: visibility transfers the mean profile under simultaneous block bounds.
 * `WindowScale`, `WindowLaplace`, `WindowTail`: the split recursion amplifies fixed-interval lower bounds.
+* `WindowClock`, `WindowMove`, `WindowGrid`, `WindowUniform`: one unit-interval lower bound controls all roots.
 * `Group`, `GroupRisk`: adding a missing split can have vanishing mean advantage.
 * `Prune`, `Value`: short nodes can be pruned, wide bins can be cut, and few trees remain.
 * `Transfer`: the risk changes little if the signal and the noise change little.
