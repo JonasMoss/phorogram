@@ -1161,9 +1161,11 @@ Gaussian bridge and gives the exact correction for removing the
 bridge. Sections 15.6 and 15.7 give the quadratic and linear
 correlation limits. Section 15.8 combines them on a common
 refinement. Section 15.9 gives the centered Gaussian extrema.
-Section 15.10 controls the average. Next transfer the extrema to the
-sample scores. The sharp bias expansion, gain asymptotics and
-exclusions outside the menu remain open in Lean.
+Section 15.10 transfers them to differences of sample scores
+after subtracting the deterministic risk differences. Next prove
+the sharp likelihood bias expansion under (S) and localize the
+minimizers. Gain asymptotics, expectation bounds and exclusions
+outside the menu remain open in Lean.
 
 ### 15.4 Unconditional squared-error comparison in Lean
 
@@ -1801,4 +1803,26 @@ $\sqrt{n\log a_n}$ in absolute value with probability tending to
 one. Since $mB_m\to0$ and $a_n^3=nJ/6$, the product is $o_p(g_n)$
 uniformly on the band.
 Build with <code>lake build RegularSecond.AIC.LogBridgePeak</code>.
+No human has read this proof.
+
+**Lean.** [<code>LogScore.sample_peak</code>](../lean/RegularSecond/AIC/LogSamplePeak.lean)
+transfers the formula to iid data under <code>UnitH1</code> with
+$f\ge c>0$ on $(0,1]$. Take $a_n=(nJ/6)^{1/3}$ and the same band,
+reference count and sign as above. Fix $|t|\le1$. Let $S_m$ be
+classical AIC or either perfect likelihood score from section 15,
+$L_m$ the forward KL loss there and $T_m=S_m-tL_m$. Then
+$$
+ \max_{m\in W_n}s\left[T_m-T_{k_n}-(1-t)(R_m^0-R_{k_n}^0)\right]
+   =\sqrt{4pD}\,g_n+o_p(g_n).
+$$
+[<code>LogScore.rounded_mem</code>](../lean/RegularSecond/AIC/LogSamplePeak.lean)
+allows $k_n=\lceil a_n\rceil$. The entire band eventually lies in
+the menu of section 15.5. On the coupling event the absolute error
+is at most $31n^{-7/8}$ per tilted score, hence at most
+$62n^{-7/8}=o(g_n)$ per difference. Apply the transfer bound to
+the event that the maximum misses its target interval.
+This controls fluctuations in probability. Selecting a minimizer
+also requires the deterministic curve, and expected loss requires
+tail bounds.
+Build with <code>lake build RegularSecond.AIC.LogSamplePeak</code>.
 No human has read this proof.
