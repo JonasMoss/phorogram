@@ -112,7 +112,7 @@ private theorem square_int (hB : IsPreBrownianReal B μ) (x y : ℝ) :
     Integrable (fun ω => (path B ω y - path B ω x)^2) μ :=
   (hB.hasLaw_sub y.toNNReal x.toNNReal).hasGaussianLaw.memLp_two.integrable_sq
 
-private theorem opt_int [Finite ι] [IsProbabilityMeasure μ]
+theorem opt_int [Finite ι] [IsProbabilityMeasure μ]
     (hB : IsPreBrownianReal B μ) (h : 0 < L) :
     Integrable (fun ω => optimum S L (path B ω)) μ := by
   let : Countable (PTree S) := trees_countable

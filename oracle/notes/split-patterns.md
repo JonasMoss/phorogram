@@ -450,6 +450,28 @@ error per unit length. The proof charges only $[2\gamma,1-2\gamma]$
 so that blocks meeting it are strictly inside the window. This explains
 the factor four in Lean.
 
+**Lean, conditional.** [WindowMean](../lean/Patterns/WindowMean.lean)
+uses the Brownian cost per unit length of
+[GroupRisk](../lean/Patterns/GroupRisk.lean). Take finite nonempty
+$S\subseteq T$ with visibility and an old piece floor $0<\eta\le1$.
+Let $L_n\to\infty$. Suppose $P$ is continuous with every old delay
+as a period, and the old mean cost differs from $P(\log L_n)$ by
+$o(1)$. The extra hypothesis `Window.Simultaneous` is that for each
+$0<\gamma<1/4$, for all large $n$, one measurable event of probability
+at least $1-\gamma$ gives the following bound almost surely on that
+event. On every subinterval of $[0,1]$ of length
+$\ell\in[\eta\gamma,\gamma]$, every old tree costs at least
+$\ell(P(\log L_n+\log\ell)-\gamma)$.
+
+Then `Window.mean_transfer` gives the same mean approximation for
+$T$ along that sequence. It needs no assumption of convergence for
+$T$. A tree with a cell wider than $\gamma/2$ costs at least
+$L_n^2(\gamma/2)^3/12$ by bias alone. This removes the mesh restriction
+before taking the infimum. The proof integrates on the single event,
+uses inclusion for the upper bound and lets $\gamma$ decrease to zero.
+The Brownian estimate providing that event remains on paper. No human
+has read this proof.
+
 ### 7.2 Strict gain
 
 Let $K$ be the knot set of a finite $T$-tree that is invisible from
@@ -660,6 +682,31 @@ Proposition 6 along any common period gives the claim with
 $\kappa=4dq/(6D)$.
 $\square$
 
+### Lean work remaining
+
+Theorem 10 as a whole is **Paper**. Two AI agents reviewed the paper
+proof. No human has read it. The results marked **Lean** above cover
+the window geometry and local cost comparisons.
+
+* **Equality for finite menus.** Start with `Window.Simultaneous` in
+  [WindowMean](../lean/Patterns/WindowMean.lean). At fixed $\gamma$,
+  take the pruning error below $\gamma/3$ per unit length. The profile
+  error is uniformly small for $L\ell\ge L\eta\gamma$. The remaining
+  bound must hold on one event for every interval. Prove (3) on the
+  finite grid, then control the transport error in section 7.1.
+  Identify the mean in [GroupRisk](../lean/Patterns/GroupRisk.lean)
+  with [Field](../lean/Patterns/Field.lean)'s risk at $\log L$ by
+  path scaling and induction on the tree.
+* **Strict gain.** Use `Window.finite_separation` with $B=2R$ in
+  the case of short selected intervals. Make the base-path tolerance
+  smaller if needed so that the replacement costs and near-minimizer
+  error together use less than the gap. Formalize the mixed-menu
+  pruning, the long-leaf estimates, the uniform probability of the
+  base event and the shift inequality. Then sum over activations.
+* **General menus.** The countable reduction at the start of section 7
+  and the extension of the Brownian profile argument beyond finite
+  menus are still on paper.
+
 ## 8. A finite test for templates of one pattern
 
 **Paper.** Suppose each pattern of the finite nonempty old menu $S$
@@ -763,4 +810,4 @@ for $z>1/4$. Some tree is therefore missing, and Proposition 11 applies.
 * **Is the profile nonconstant for every discrete group?** Proved for $k$ equal pieces, for every $k\ge2$.
 * **Menus without (0).** For each finite submenu $\mathcal S'$ the risk is asymptotically at most the integral in (1) with $P_{\mathcal S'}$. With arbitrarily small pieces the lower bound needs a new way to handle very thin cells, and that a profile exists is itself open.
 * **Is halving the best single pattern?**
-* **Lean.** Formalization remains open for almost sure convergence, infinite menus with (0), Theorems 5, 9 and 10, and Proposition 11.
+* **Lean.** Formalization remains open for almost sure convergence, infinite menus with (0), Theorems 5 and 9, [parts of Theorem 10](#lean-work-remaining), and Proposition 11.
