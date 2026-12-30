@@ -68,7 +68,7 @@ def global_reports(tmp):
 
 def guard_tests(tmp):
     guarded = ["check-banded-filter", "check-finite-scores", "check-product-leaves",
-               "check-cut-insertion", "check-cut-confidence",
+               "check-cut-insertion", "check-cut-confidence", "check-periodic-filter",
                "global-check", "global-regression", "check-response", "check-exclusions",
                "check-fractional", "check-half-bridge", "check-three-noise",
                "check-local-cylinders", "strip-e"]
@@ -494,6 +494,10 @@ def verify(tmp, pool, quick, jobs):
         diagnostic=b"Interval paths and limited independence checks passed")
     tasks["common cut"] = partial(run, tmp / "check-local-scan",
                                   diagnostic=b"or at least 179868 " if quick else b"or at least 253020 ")
+    tasks["periodic repair"] = partial(
+        run, PYTHON, "check-periodic-filter.py", *(["--check"] if quick else []),
+        diagnostic=(b"Periodic repair checks passed" if quick else
+                    b"Periodic transfer ratio in millionths at most 850486"))
     tasks["cut insertion"] = partial(run, PYTHON, "check-cut-insertion.py",
                                      diagnostic=b"Exponential sum in millionths at most 982596")
     tasks["cell partitions"] = partial(run, PYTHON, "check-product-leaves.py",

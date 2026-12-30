@@ -9806,6 +9806,261 @@ For a deterministic exponential it uses
 $e^v\le(1-v/2^{32})^{-2^{32}}$ at $v<2^{32}$. The resulting
 sum is at most $0.982596$.
 
+#### A single finite mean by averaging forced cuts
+
+**Result (Computer-assisted).** At $d=1.9,m=16,h=19/160$,
+for every integer $n\ge126$,
+$$
+ 0\le nhP_G-b_n<5.119325+18.5hP_G<7.410 .
+$$
+Thus it suffices to show $b_n<nh(0.872)-7.035$ for one such $n$.
+In particular
+$$
+ b_{944}<90.7162\quad\Longrightarrow\quad P_G<0.872.
+$$
+This test needs just one mean. The inequality at 944 remains open.
+The [integer checker](../sim/homogeneous/check-periodic-filter.py)
+bounds the mean cost of forcing regularly spaced cuts.
+A second AI agent reviewed the argument. No human has read this.
+
+**Force one residue class.** Take an optimal path on $[0,N]$.
+Require it to visit every $i$ in one residue class modulo $n$
+with $63\le i\le N-63$. Repair its two sides separately at
+each $i$. On the left take the last cut $x\le i-16$,
+so $s=i-x\in[16,47]$. Use one of the following routes.
+On the right use the reflected rule.
+
+* Normally replace the span $s$ by a single edge if $s<32$
+  or $i$ was already a cut. Otherwise use edges of lengths
+  $s-16,16$, with the 16 next to $i$.
+* For $22\le s\le31$ one may instead remove $x$, retain its
+  predecessor $w$, and put a cut at $i-16$. Join $w$ to $i-16$
+  by the ordinary rule for a new site, then use a 16.
+
+The new span from $w$ to $i-16$ is between 22 and 47.
+Each repair reaches at most 63 sites to either side, so even
+at $n=126$ their interiors are disjoint.
+
+**Choose the route with fresh randomness.** Use the
+[standard increment and Rayleigh coordinates](#rounding-the-two-finite-scores)
+$Z,V$ and $\tau=h^{3/2}$. At $i$ redraw the 15 standard increments
+on each side separately. Use the old list $Z_{i\pm j}$ ordered
+outwards, $1\le j\le15$, and a fresh independent standard
+normal $W$ for that side. Require
+$$
+ \sum_j Z'_j=\sum_j\omega_j Z_{i\pm j}+\sigma W,\quad
+ \sigma=\sqrt{15-\|\omega\|^2},\qquad
+ 16\omega=(4,0,-3,-5,-6,-7,-7,-7,-6,-5,-4,-2,-1,0,-1).
+$$
+Use this sum divided by $\sqrt{15}$ as the coordinate along the
+constant unit vector, and fresh independent standard normals for
+the other 14 orthogonal coordinates. Keep every $V$, recomputing
+radii with the new increments. This preserves the full product
+law since the replaced sites are disjoint. The forced sites
+themselves are unchanged.
+
+Set $p_s=0$ except for
+$$
+ 1000(p_{22},\ldots,p_{31})=(1,3,8,16,29,52,96,179,295,382).
+$$
+For positive $p_s$ use the alternative on the left when
+$W>-\Phi^{-1}(p_s)$ and on the right when $W<\Phi^{-1}(p_s)$.
+The repaired path is feasible on the redrawn data. Its score
+is bounded by the sum of the complete optima on all intervals
+between forced sites, including the two end intervals. Thus its
+expectation is at most $Nb_n/n+O_n(1)$.
+
+For an individual repair let $C_i$ be the old score minus
+the score after that repair and redraw. Average the previous
+comparison over all $n$ residue classes, divide by $N/n$ and
+take the limit. Then
+$$
+ 0\le nhP_G-b_n
+ \le\limsup_N N^{-1} E\sum_{i=63}^{N-63} C_i ,
+$$
+where the first inequality uses superadditivity.
+
+**Charge the costs to original edges.** Let $S(x,y)$ denote the
+complete one-edge score. For an original edge $[x,y]$ of length
+$q$, start its contribution at $(q+31)S(x,y)$. Indeed it is
+removed by an ordinary repair precisely for $x-15\le i\le y+15$,
+counting even edges put back in the replacement. On the left
+the ordinary repair starts at $x$ for $i=x+s$ with
+$16\le s\le q+15$. The right repair ends at $y$ on the reflected
+set. First score all repairs on the original data.
+
+Let $U(x,s)$ be the ordinary score from $x$ to $x+s$ for
+these spans, using a single edge if $s<32$ or $s=q$.
+Deduct $(1-p_s)U(x,s)$ for each $s$, and likewise its reflection
+in the midpoint of $[x,y]$. For each $p_s>0$ set $d=s-16$.
+Add the following terms and their reflections,
+$$
+ p_s\{S(x,y)-U(x,q+d)-S(x+d,x+s)\}.
+$$
+Indeed the last term accounts for the short alternative edge
+when $i=x+s$. The first two account for a different forced
+site $i=y+s$, where the original edge is additionally removed
+and replaced by a route from $x$ to $y+d$.
+Both forced sites have the required last cut since $d<16$.
+
+**Include the redraw.** Write $t_s=s$ if $s<32$ or $s=q$,
+and $t_s=16$ otherwise. Set $\bar t_s=(1-p_s)t_s+16p_s$.
+If the chosen gap next to the forced site is $t$, the
+coefficients on the redrawn cells are $\tau(2j-t)$ on the
+left and $\tau(t-2j)$ on the right. The $2j$ parts make
+no change in expected score, since their coefficients are
+fixed at each forced site. For the parts involving $t$, add
+to the profile
+$$
+ \tau\sum_{s=16}^{q+15}\bar t_s\sum_{j=1}^{15}(\omega_j-1)
+      (Z_{x+s-j}-Z_{y-s+j}).
+$$
+Finally subtract the same gain from each original edge,
+$$
+ G=2\tau\sigma\sum_{s:p_s>0}(s-16)\phi(\Phi^{-1}(p_s)).
+$$
+Indeed $E[W{\bf1}_{W>u}]=\phi(u)$, so the fresh term on each
+side reduces the expected cost, and each eligible $s$ occurs
+once per edge on each side. The checker replaces $G$ by the
+lower bound $5.60097574$. It verifies upper bounds $a_s$ on
+$|\Phi^{-1}(p_s)|$ by the half-normal CDF and uses
+$\phi(a_s)>0.39894\exp(-a_s^2/2)$.
+
+Subtract $18.5$ times the old score from this sum, charging each
+edge its own term. The resulting profile uses offsets only
+from $-15$ through $q+15$. All the preceding identities need
+hold only in expectation. At the two ends boundedly many
+terms are omitted, with bounded expected absolute value
+by taking the maximum over all possible local lists. Thus
+one may also identify the endpoints of $[0,N]$ and sum the
+profiles cyclically, again with $O(1)$ cost in expectation.
+
+For consecutive durations $p,q,r$ and $0\le j<q$, the site
+at age $j$ on the current edge has contribution
+$\tau(a_j R_j+f_j Z_j)$, using the sum of just three profiles
+at offsets $p+j,j,j-q$, respectively. Charge the cubic terms
+and the subtracted gain to the current edge of length $q$.
+Write $L$ for the cyclic score so obtained. It suffices to
+show that $E\exp(\beta(L-zN))$ on the data-chosen list decays
+exponentially for $\beta=0.0558$, $z=5.119325$. Indeed Jensen
+then puts the limsup above strictly below $z+18.5hP_G$.
+Use the [pressure bound](#a-covariance-change-across-fourteen-cells)
+for the last inequality.
+
+**A signed transfer for the adjusted profiles.** For each fixed
+length and count apply the [one-position transform](#an-upper-bound-from-neighboring-paths)
+to the vector with entries $\exp(\beta(L-zN)/2)$ indexed by rooted
+cut lists, acting on selected cuts. Keep three consecutive cuts fixed around
+each group boundary, as specified below. The state now holds
+two adjacent states of that calculation,
+$$
+ (u,e,f,x,y,v,X,Y),
+$$
+so $(u,e,f,x,y)$ and $(v,x,y,X,Y)$ must both be legal.
+A transition goes to $(v,x,y,X,Y,w,R,T)$. The first path's
+three actual durations are
+$$
+ p=u+e-x,\qquad q=v+x-X,\qquad r=w+X-R .
+$$
+Use $f,y,Y,T$ instead of $e,x,X,R$ for the second path.
+Write $G_{pqr}(j)$ for the two weights of a site at age $j$
+using the three profiles for $p,q,r$.
+
+Assign to the transition the $v$ sites starting at the
+current anchor. Use half the sum of the two paths' weights
+at each site. For the first path and $0\le j<v$ take
+$G_{pqr}(j+x)$ while $j+x<q$, and $G_{qr,16}(0)$ at
+$j+x=q$. Indeed the next profile beyond $r$ cannot reach
+across an entire edge to affect a cut. Charge half the
+two current cubic terms and subtract $zv$ and the certified lower
+bound on $G$. Multiply the
+exponential moments as before, including the price.
+
+For a free cut multiply also by the expectation of the
+two signed filter coefficients under the resulting
+normalised tilt of the two observation cells, at offsets
+$-1,0$ from the anchor. For $u=16$ the product is one.
+Otherwise both tilted cell laws are determined by the
+state alone. For the first path the weights at offset
+$-1$ are $G_{16,p,q}(p-1)$ if $x=0$, $G_{p,q,16}(0)$
+if $x=1$. At offset zero they are $G_{p,q,16}(x)$.
+Indeed $p\ge17$ when $x=0$ and $q\ge17$ when $x=1$.
+Use the second path's corresponding weights, and average
+as before. This justifies assigning the coefficient
+expectation to this row even though one observation
+was included in the preceding transition's exponential
+moments. No two anchors observe the same site.
+
+Use bins $b(a)=\min(7,\lfloor3a\rfloor)$ for the unit rise
+and drop. For gaps $u,v'=v-X$ put $m=u+v'-39$ and
+$$
+ d=(0.6008+0.0406m)(\Delta/3-0.0065(u-v'-1)),\qquad
+ r'=\exp(-\sqrt{(0.1724+0.0095m)^2+d^2}),
+$$
+with the difference $\Delta$ of the two bin indices as
+before. Use the one-position rule with $t$ rounded to
+$10^{-4}$. The second path uses $v-Y$. Let $T$ be this
+matrix and let $F$ use coefficients 1 when $x=y=0$
+and zero otherwise. Interchanging the two paths preserves
+both transfers. Adding the corresponding columns on
+symmetric vectors therefore gives a smaller calculation.
+
+**The group.** For $k\ge3$ restrict both ends of the matrix
+$$
+ H_k=F^2 T^{k-3}F
+$$
+to the 289 states with all offsets zero. This fixes the
+cut at a group boundary and its two immediate neighbours.
+For any fixed pair of boundary states $H_k$ after this
+restriction has nonnegative entries. To see this, fix also
+the total span of the group. The two boundary states
+specify the first and last durations and the durations
+immediately outside. For lists with these data the exponent
+on sites in the group uses no other outside durations.
+All filters in the group vary only the other $k-3$ cuts,
+and use only cells in the group. Thus the entry is a sum
+over spans of expectations of sums of squares. Inside
+each group translate the first cut to zero to count the
+lists. The fixed durations agree on concatenation by
+the common boundary state.
+
+For each large count partition the cycle into groups of
+60 edges and a final group of 60 through 119 edges. The
+trace of the product of the restricted matrices sums
+the expected transformed squares over all lengths.
+The inverse-row inequality bounds the expected maximum
+exponential at any one length by this trace. Take the sum of
+these bounds over counts between $N/32$ and $N/16$ to
+cover the optimum, whose count may depend on the data.
+The checker verifies $H_{60}u\le 0.850486u$ on the restriction for a
+positive integer vector $u$. The finitely many last groups
+contribute only a bounded factor. There are only 289 terms
+on the diagonal and $O(N)$ choices of count, so the sum still
+decays exponentially as required.
+
+**Enclosures.** The checker uses the [half-line Gaussian
+series](#an-upper-bound-from-neighboring-paths) for the binned cell integrals, with coefficients
+in units of $1/32000$ after averaging the two paths. The arguments
+have absolute value at most 8. It bounds the first omitted
+terms and their tails by the last two absolute terms once
+the ratios two orders apart are below $1/2$.
+The base transition and the row multiplier are each enclosed
+by an integer centre with error at most one, in units
+of $1/Q$ with $Q=10^{80}$. For centre $a>0$ of a base
+transition and a vector component $x$ with error $d$,
+the numerator product has error at most $ad+|x|+d$.
+For a row sum with centre $v$ and error $e$, multiplying
+by a signed coefficient centred at $c$ costs at most
+$(|c|+1)e+|v|$ in numerator error. The checker also pays
+for division and rounding at each step.
+Floating point only proposes the rational filter coefficients
+and the test vector. The full calculation has 9,059 rows and
+573,359 entries after interchange symmetry. With `--check`
+the checker compares the summed profiles to direct repairs on
+cyclic lists covering all 17 gap lengths. Omit the flag for the
+matrix check. Direct enumeration on 492 short lists also matched
+the signed expansion in a separate calculation.
+
 #### A quantitative common-cut bound
 
 **Result (Computer-assisted).** For every integer $W\ge95$ the failure probability is at most
