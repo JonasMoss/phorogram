@@ -73,6 +73,9 @@ public import GridCounts.StableRampPrune
 public import GridCounts.StableRampGlobal
 public import GridCounts.StableSparseSeparation
 public import GridCounts.StableBandCriterion
+public import GridCounts.StableBridgeCriterion
+public import GridCounts.StableBridgeProfile
+public import GridCounts.StableBridgeOrder
 
 /-! # The number of bins on a uniform grid with G cells
 

@@ -215,6 +215,18 @@ open OracleCount.GridCone
 #check stable_band_order
 #print StableBand
 #check noJump_iff_stableBand
+#print bridgeField
+#print BridgeOpt
+#print bridgeClip
+#print bridgeRate
+#check stable_bridge_clip
+#check stable_bridge_uniform
+#check stable_bridge_profile
+#print bridgeSurplus
+#check stable_bridge_order
+#print bridgeMatch
+#print StableBridge
+#check noJump_iff_stableBridge
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1181,3 +1193,27 @@ open OracleCount.GridCone
 #print axioms StableBand.stableWindow
 #print axioms NoJump.stableBand
 #print axioms noJump_iff_stableBand
+
+-- Independent pinned windows, uniform price concentration and ordered starts
+#print axioms Route.bridgeClip_error
+#print axioms stable_bridge_clip
+#print axioms StableBridge.noJump
+#print axioms NoJump.stableBridge
+#print axioms noJump_iff_stableBridge
+#print axioms bridgeRate_mul
+#print axioms stable_bridge_lln
+#print axioms bridge_levels
+#print axioms bridgeMatch.rate
+#print axioms bridgeMatch_of_rate
+#print axioms BridgeOpt.near
+#print axioms bridgeCube
+#print axioms stable_bridge_opt_clip
+#print axioms stable_bridge_order
+#print axioms stable_bridge_pair
+#print axioms bridgeField_ends
+#print axioms pathCost_bridgeField
+#print axioms bestPath_bridgeField
+#print axioms bridgeOpt_attained
+#print axioms BridgeOpt.bracket
+#print axioms stable_bridge_profile
+#print axioms stable_bridge_uniform
