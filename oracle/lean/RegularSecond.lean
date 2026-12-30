@@ -25,6 +25,7 @@ public import RegularSecond.AIC.Fine
 public import RegularSecond.AIC.Truncate
 public import RegularSecond.AIC.Clipped
 public import RegularSecond.AIC.Upper
+public import RegularSecond.AIC.Linear
 public import RegularSecond.Noise.Share
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main

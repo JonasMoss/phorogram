@@ -1175,3 +1175,13 @@ Taking $x=20\log n$, [<code>AIC.uniform_upper</code>](../lean/RegularSecond/AIC/
 gives simultaneous control through $n^4$ with failure probability
 $O(n^{-12})$. Build with <code>lake build RegularSecond.AIC.Upper</code>.
 No human has read this proof.
+
+**Lean.** [<code>AIC.uniform_linear</code>](../lean/RegularSecond/AIC/Linear.lean)
+controls the linear term in the same finite search. With any
+$0<\theta\le 1/(2F)$, the bound
+$|W_m|\le \theta F E_m+20\log n/(n\theta)$ holds for every
+$1\le m\le n^4$ except with probability at most $2/n^{16}$.
+It follows by bounding the second moment of $f_m-f$ under the
+sampling law by $F E_m$.
+Build with <code>lake build RegularSecond.AIC.Linear</code>.
+No human has read this proof.
