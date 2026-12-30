@@ -1134,6 +1134,47 @@ For $0<r\le1/2$, [`stable_visit_profile`](../lean/GridCounts/StableVisitProfile.
 $$|j-m-G(h)|\le\epsilon Lt,$$
 and the combined zero-price excess is at most $b\epsilon Lu$. Apply the price interval bound to the preceding comparison with tolerance $\epsilon/4$. Multiple starts may lie near the same knot of $z$.
 
+**Signed reference paths (Lean).** In the following estimates fix $R\ge1$ and $\epsilon,q>0$. Each estimate holds on every sufficiently fine mesh and each window $1\le L=nu\le R$. Prices $\beta,\beta'$ are normalized, so the fee is $\beta w^3$ or $\beta' w^3$. Assign each price in $[-a,a]$ before sampling. The exceptional event has probability at most $q$ and may depend on the mesh, window and assigned prices. All ties are included.
+
+For some $a,B,\delta>0$, [`stable_visit_far_at`](../lean/GridCounts/StableVisitFar.lean) gives the time localization estimate above with the reference optimum at $\beta$. For every $y$ within $\delta Lu$ of the zero-price minimum, at most $\epsilon Lt$ of its starts are farther than $3Bw$ from every knot of some such optimum. As before, the optimum may vary with the start.
+
+Here is why a positive price is allowed. Both pieces after a trial split have width at least $D$. A [hit within $D^2/4$ of the chord](../lean/GridCounts/StableSignedContact.lean) saves strictly more than $D^3/4$, enough to pay the fee. Apply the [cell comparison](../lean/GridCounts/StableSignedCell.lean) with the [measurable event](../lean/GridCounts/StableSignedHit.lean) that every signed optimum visits the open doubled cell. Even for $|\beta|\le1$, the total price perturbation between two paths is at most $nw^3\le R/t$. Thus every signed optimum is within $1/4$ of the zero-price minimum for fine meshes. For $0<2D\le1$, [`stable_signed_hit_budget`](../lean/GridCounts/StableSignedHitBudget.lean) bounds the sum of the forced visit probabilities on $(iD,iD+2D)$ over any finite set of nonnegative indices by $C_R/\sqrt D$.
+
+In particular [`stable_signed_visit_mesh`](../lean/GridCounts/StableSignedVisitMesh.lean) gives $H>0$ such that for every sufficiently large fixed $T$ there are $a,\delta>0$ with the following property. Put $D=u\lceil T^6w/u\rceil\in[T^6w,2T^6w]$. Mark cells as above using an optimum at $\beta$. Each route within $\delta u$ of the zero-price minimum occupies at most $H/(T^4\sqrt D)$ marked cells. Packing clipped credits gives the stated bound on starts.
+
+**Clipping at a fixed multiple of $w$ (Lean).** Write $M_f(x,d)$ for the clipped duration sum above. For every sufficiently large fixed $B$ there is $a>0$ such that for every pair of optima $x,y$ at $\beta,\beta'$,
+$$
+ |M_f(x,d)-M_f(y,d)|\le\epsilon\sqrt{Bw}
+ \qquad(Bw\le d\le B^{5/4}w)
+$$
+simultaneously for all nondecreasing $1$-Lipschitz $f$. See [`stable_visit_mass_pair`](../lean/GridCounts/StableVisitMassPair.lean). Taking $f$ to be the identity, [`stable_visit_clip`](../lean/GridCounts/StableVisitClip.lean) gives $\sqrt D\,|F_D(x)-F_D(y)|\le\epsilon t$ throughout $B\le D\le B^{5/4}$. This permits $B$ fixed before the mesh. Recovering the full counts by clipping would require a **small** cutoff.
+
+For the proof set $B=T^8$. [`stable_visit_mass_bound`](../lean/GridCounts/StableVisitMassBound.lean) bounds $M_f(y,d)-M_f(x,d)$ by the same error for every $y$ within $\delta u$ of the zero-price minimum, for some $a,\delta>0$. Include the terminal knot. The [union of the intervals](../lean/GridCounts/StableVisitMass.lean) $[f(x_i),f(x_i+d))$ has length $M_f(x,d)+f(L+d)-f(L)$. Expand the intervals by $3D$ on either side before applying $f$, now with $D$ the marked cell width. Only the outer endpoints and gaps longer than $d$ contribute to the expansion. The [uncovered part](../lean/GridCounts/StableVisitMassCover.lean) for $y$ costs at most $D+d$ per occupied marked cell. The [two errors](../lean/GridCounts/StableVisitMassScale.lean) together are $O(\sqrt{Bw}/T)$. Use the signed cost bound and exchange the two prices.
+
+**Local counts (Lean).** There are $B,C,a,\delta>0$ such that for each optimum $x$ at $\beta$ and each $y$ within $\delta Lu$ of the zero-price minimum, [`stable_visit_domination`](../lean/GridCounts/StableVisitDomination.lean) gives
+$$
+ \# I\le\epsilon t+C\# U.
+$$
+Here $I$ is any set of starts of $y$ and $U$ contains every knot of $x$ within $Bw$ of one of these starts, including the terminal knot if needed. [Charge](../lean/GridCounts/StableVisitCharge.lean) the far starts and the clipping loss once, then pack the remaining credits around each knot in $U$.
+
+Let $N_x(z,Z)$ count bin starts of $x$ at distance at most $Z$ from $z$. For some $B,C,c,a,\delta>0$ and any $Z\in[Bw,1]$ assigned before sampling, [`stable_visit_comparable`](../lean/GridCounts/StableVisitComparable.lean) gives, for the same types of $x,y$, at all but $\epsilon t$ starts $z$ of $y$,
+$$
+ N_y(z,Z)\ge c t\sqrt Z,\qquad C^{-1}N_y(z,Z)\le N_x(z,Z)\le C N_y(z,Z).
+$$
+Bound [sparse starts](../lean/GridCounts/StableVisitSparse.lean) by counting occupied cells. For [the ratios](../lean/GridCounts/StableVisitRatio.lean) choose one witness per cell of width $Z/2$. Each point occurs in at most five witness neighbourhoods. Use the preceding charge bound for the direction in which $y$ has too many starts. There is no control of $C$ near one.
+
+**Disjoint blocks (Lean).** [`stable_visit_balance`](../lean/GridCounts/StableVisitBalanceWindow.lean) gives constants $B,A,c,d,a>0$ and an integer $N_0>0$. Put $b=Bw$. Assign any integer $N\ge N_0$ with $Nb\le1$ before sampling. For every pair of optima $x,y$ at $\beta,\beta'$ with counts $j,m$ there is a common offset $r\in\{0,\ldots,N-1\}$, allowed to depend on the sample and pair. Put a start $z$ in block $\lfloor(\lfloor z/b\rfloor+r)/N\rfloor$. Write $X_i,Y_i$ for the two counts in block $i$ and $U_i=\min(X_i,Y_i)$. Retain precisely the blocks satisfying
+$$
+ U_i\ge d\sqrt{NB},\qquad (1+c)U_i\le\max(X_i,Y_i)\le 2A U_i.
+$$
+Then
+$$
+ \left|(m-j)-\sum_{i\ {\rm retained}}(Y_i-X_i)\right|
+ \le\sum_{i\ {\rm omitted}}|Y_i-X_i|\le\epsilon t .
+$$
+
+[Average over offsets](../lean/GridCounts/StableVisitOffset.lean) to put at most $2(j+m)/N$ starts in boundary cells. Use the local count inequality in both directions on [arbitrary unions of blocks](../lean/GridCounts/StableVisitLoad.lean), paying for the boundaries and one terminal knot. The [occupied block bound](../lean/GridCounts/StableVisitBlockCount.lean) is of order $t/\sqrt{NB}$ uniformly in the offset. [Sum the losses](../lean/GridCounts/StableVisitBalance.lean) separately for sparse blocks, extreme ratios and small relative differences.
+
 **One destination time (Lean).** A related estimate allows the direction to vary with the sample. Fix a finite exterior grid on the window containing its two endpoints. Take $0\le b<z$ with $z-b\le(c-b)/4$, and a finite set of $u$-separated times $p$ in $(b,z)$, with $z-b\le4(p-b)$, $z-p\le\min(h,D/4)$ and $32\gamma<D^2(z-p)$. Here $u,h,D>0$ and $\gamma\ge0$. Test each $p$ for an insertion with incoming width at most $D/4$, outgoing width in $[D,4D]$, absolute turn at most $D$, cost at most $\gamma$ and every insertion there costing at least $-\gamma$. Require a multiple $v$ of $D/8$ within $D/8$ of the outgoing slope satisfying $h(v-s_{bc})^2\le1$, where $s_{bc}$ is the bridge chord slope. Use the trace exterior to $(b,c)$ for the grid costs. Then [`slide_bridge_sum`](../lean/GridCounts/StableSlideSum.lean) bounds the sum of these probabilities by
 $$2e\cdot803\left(1+\left\lfloor\frac{32\gamma}{D^2u}\right\rfloor\right)$$
 times the probability of some insertion at $z$ costing less than $-\gamma$. For a fixed height at $z$ an [exchange of the incident edges](../lean/GridCounts/StableSlideSlope.lean) bounds the spread of all possible outgoing slopes by $100D$. For each rounded direction the [possible starting times](../lean/GridCounts/StableSlideDir.lean) lie in an interval of length $32\gamma/D^2$. Integrate this multiplicity bound against the Gaussian bridge density. The multiplicity can grow as the mesh shrinks.
@@ -1200,7 +1241,7 @@ The equivalent [`StableBand`](../lean/GridCounts/StableBandCriterion.lean) test 
 
 One possible next step is to match the counts in time intervals whose endpoints are long bins on the two paths. [Exact sharing](../lean/GridCounts/StableSparsePrune.lean) handles rises enclosed by returns. The remaining case allows the gap to stay above any fixed multiple of $w^2$ at every vertex in a run. Matching the locations of the long bins leaves the numbers of intervening fine bins to compare.
 
-For a direct count comparison, use [time localization](../lean/GridCounts/StableVisitFar.lean) and [height separation](../lean/GridCounts/StableBandBoth.lean) together. Almost every missing rival knot can be taken close in time to an optimal knot but far in height from the optimal polygon. The time estimate is one-sided and several rival knots can be close to the same optimal knot. A possible next step is to compare the two counts on components of the union of the pricing intervals in [the localized comparison](../lean/GridCounts/StableVisitProfile.lean). The paths can enter and leave a component at different heights. Bounds that require returns to a common knot do not cover this case.
+For a direct count comparison, take the negative and positive prices in [the disjoint block estimate](../lean/GridCounts/StableVisitBalanceWindow.lean). With the negative price on $y$, it remains to bound the signed surplus on retained blocks. A possible approach is to compare several nested block lengths, then test whether a sustained excess of starts at smaller scales is compatible with local optimality. Choose the price interval before the mesh. [Height separation](../lean/GridCounts/StableBandBoth.lean) still permits paths entering and leaving these blocks at different heights, so arguments requiring common endpoints do not suffice.
 
 At an isolated increase with outgoing width at least $1/t$, [the secant comparison](../lean/GridCounts/StablePriceAttack.lean) already allows the avoiding path to be a rival. For general bins, [the whole-window comparison](../lean/GridCounts/StableLongBridgeWindow.lean) gives relative endpoint accuracy down to $u^{1/4}$. At the fine width $w$, the whole-window height bound divided by $w^2$ can grow like $t^{3/2}$. The [single-destination comparison](../lean/GridCounts/StableSlideSum.lean) also loses a factor of order $t^3$ for fixed $d$ and $\gamma=Gw^3$.
 
