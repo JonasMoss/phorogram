@@ -5175,21 +5175,21 @@ moment formula for sums of independent increments.
 walks at $d=1.9$, suppose a sum of arbitrary functions of
 consecutive signs is bounded above by the lattice minimum on
 every word. If each term uses at most
-$\lceil (1+1/60000)m\rceil$ signs, the upper limit of its
-mean is at most $0.8252$. An independent AI agent checked the
+$\lceil (1+1/2000)m\rceil$ signs, the upper limit of its
+mean is at most $0.824$. An independent AI agent checked the
 proof. No human has read this.
 
 Repeat a single independent sign word of exactly that length
 periodically. Every term retains its true law. By the same
 invariance principle, the coupled paths converge in distribution
-to the [positive periodic construction](#a-full-floor-of-increments-still-falls-short).
+to the [positive periodic construction for triples](#a-longer-period-for-the-triple-tests).
 Realise uniform convergence after scaling one period to the
 fixed limiting length, then extend by repeated increments.
 On the success event there, move the chosen unit lattice to
 the nearest phase below it on the grid. The outer endpoints
-stay in their strips. Nine bins are still frozen, and every
-competitor with fewer bins still loses by compactness and the
-strict score gap. On failure use a lattice winner, splitting
+stay in their strips. Three-bin challengers are still frozen, and every
+two-bin competitor still loses by compactness and the strict
+score gap. On failure use a lattice winner, splitting
 wide bins if necessary. The same fourth moment bound gives
 uniform integrability since there are only a bounded number
 of periods. The estimate for the upper mean therefore carries
@@ -5916,7 +5916,7 @@ $$
  E F<0.8252<r_* .
 $$
 In particular this applies to lower bounds on $Q_{23}$. For
-intervals of length at most one, the same holds for an integral
+intervals of length at most $P$, the same holds for an integral
 of such local terms with integrable absolute values in the
 product measure. An independent AI agent checked the proof.
 No human has read this.
@@ -5925,13 +5925,16 @@ No human has read this.
 of a Brownian motion of duration $P$, using the positive sign
 in each copy. As in the [half-floor construction](#what-half-a-floor-of-increments-can-certify),
 the approximating laws preserve every marginal in the sum.
-For the assertion about integrals use a uniform mesh of step
-$P/n<P-1$, extending the path to a union of whole periods
-covering the window before restriction. An interval of length
-one meets at most $n$ consecutive cells in positive length.
-Those mesh increments are independent, and the fresh bridges
-are independent too. Fubini applies under every approximating
-law. We bound the limiting upper mean of the exact minimum
+To preserve all these laws at once, use periods
+$P_n=P(1+1/n)$ consisting of $n+1$ cells of length $P/n$,
+extending the path to a union of whole periods before
+restriction. An interval of length $P$ meets at most $n+1$
+consecutive cells in positive length. Those mesh increments
+are independent, and the fresh bridges are independent too.
+Fubini applies under every approximating law. To see convergence,
+use Brownian scaling of a single path on $[0,P]$ for the
+first period of each mesh, then use uniform continuity.
+We bound the limiting upper mean of the exact minimum
 under these laws.
 
 Write $e=P-1$, $T=d^{3/2}$, $A=d^3/12$. In floor units the
@@ -6048,6 +6051,68 @@ $$
 $$
 Consequently $d E F\le A+1/P+3e-0.00555+0.00151<1.9(0.8252)$.
 
+#### A longer period for the triple tests
+
+**Corollary (Paper).** For a finite sum $F$ of integrable
+functions of increments on deterministic intervals of length
+at most $1+1/2000$ in floor units, at $d=1.9$ and zero price,
+$$
+ F\le Q_{23}\text{ almost surely}\quad\Longrightarrow\quad
+ E F<0.824 .
+$$
+The conclusion holds also for integrals of local terms
+under the same absolute integrability assumption as above.
+An independent AI agent checked the proof and the numerical
+bounds. No human has read this.
+
+Use the [positive periodic construction](#a-full-floor-of-increments-still-falls-short)
+with $e=1/2000$ and $P=1+e$. Keep its notation, orientation,
+lattice and phase restriction $\theta<1$. Only triples now
+need checking. Require $M\le T$ and
+$$
+ E_j\le
+ \begin{cases}
+ 0.5 & j=-3,6,\\
+ 0.216 & -2\le j\le5,\quad j\text{ odd},\\
+ 0.192 & -2\le j\le5,\quad j\text{ even}.
+ \end{cases}
+$$
+For three unit bins, a two-bin replacement of widths $l,3-l$
+loses pure signal score
+$$
+ A\{3.75+9(l-1.5)^2\},\qquad 1\le l\le2 .
+$$
+The penalty from the two interior old heights is at most
+$2T(0.216+0.192)<2.138<3.75 A$. If $a,b$ are the outer
+heights, the remaining advantage of the old list is at least
+$$
+ T(l-1)a+T(2-l)b-a^2/l-b^2/(3-l).
+$$
+Indeed drop all old squared increments. In the new bins the
+terms at the shared cut of height $x$ contribute at most
+$2x^2-3Tx\le0$. The display is nonnegative for $1.2\le l\le1.8$
+since $0.2 T>0.5$. Otherwise one endpoint still gives a
+nonnegative term and $9A(0.3)^2>0.25$ covers the other.
+Thus all comparisons hold strictly or are frozen. They persist
+on sufficiently close paths.
+
+The old mean estimate multiplied by $d$, including all paths
+with $\theta<1$, is below $1.5422$ since the subtracted term
+exceeds $0.0304$. The Maxwell tail bounds at $j=4,5$ are
+respectively below $0.000360$ and $0.000322$, and every other
+one is below $10^{-6}$. Here use standardised thresholds at
+least $4.293,4.32,5.577$ respectively. With $T^2/P>6.855$
+the range estimate gives $\Pr(M>T)<0.000060$ and
+$E[(M^2-T^2)_+]<0.000033$. These decimals follow from
+the same Taylor bounds as for the shorter period. Including
+phase failure the upper mean times $d$ is less than
+$$
+ 1.5422+18.005(0.0005+0.000689+0.000060)+0.000066
+ < 1.9(0.824).
+$$
+Use the same absolutely continuous approximations and the
+same failure bound for a winner at fixed ends.
+
 #### How far a sum of local credits can go
 
 **Theorem (Paper).** Work at $d=1.9$, zero price, in floor
@@ -6068,8 +6133,8 @@ The finite linear programs below converge from below to $M(H)$,
 without a rate or a monotonicity claim. An independent AI agent
 checked the proof. No human has read this.
 
-The length matters. The [periodic example](#a-full-floor-of-increments-still-falls-short)
-gives $b+M(1+1/60000)/(2d)<r_*$. At the other end,
+The length matters. The [periodic example](#a-longer-period-for-the-triple-tests)
+gives $b+M(1+1/2000)/(2d)<0.824$. At the other end,
 $M(12)=E V$. In fact $M$ is nondecreasing and left continuous
 on $(0,12]$. Thus if $E Q_{23}>r_*$, some strictly shorter
 observation length than the whole window suffices for a finite
