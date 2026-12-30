@@ -22,8 +22,8 @@ def visitBlock (b : ℝ) (N r : ℕ) (z : ℝ) :=
 def visitBoundary (b : ℝ) (N r : ℕ) (y : ℕ → ℝ) (m : ℕ) :=
   (range m).filter fun i => (⌊y i/b⌋₊ + r)%N = 0 ∨ (⌊y i/b⌋₊ + r)%N = N-1
 
-theorem visit_offset (b : ℝ) (y : ℕ → ℝ) (m : ℕ) {N : ℕ} (hN : 0 < N) :
-    ∃ r < N, N*(visitBoundary b N r y m).card ≤ 2*m := by
+theorem visit_boundary_sum (b : ℝ) (y : ℕ → ℝ) (m : ℕ) {N : ℕ} :
+    ∑ r ∈ range N, (visitBoundary b N r y m).card ≤ 2*m := by
   have hsingle (a c : ℕ) : ((range N).filter fun r => (a+r)%N = c).card ≤ 1 := by
     refine card_le_one.mpr fun r hr s hs => ?_
     obtain ⟨hr,he⟩ := mem_filter.mp hr
@@ -41,8 +41,25 @@ theorem visit_offset (b : ℝ) (y : ℕ → ℝ) (m : ℕ) {N : ℕ} (hN : 0 < N
     unfold P
     rw [filter_or]
     exact (card_union_le _ _).trans (Nat.add_le_add (hsingle _ _) (hsingle _ _))
+  exact hsum
+
+theorem visit_offset (b : ℝ) (y : ℕ → ℝ) (m : ℕ) {N : ℕ} (hN : 0 < N) :
+    ∃ r < N, N*(visitBoundary b N r y m).card ≤ 2*m := by
+  have hsum := visit_boundary_sum (N:=N) b y m
   obtain ⟨r,hr,hm⟩ := (range N).exists_min_image (fun r => (visitBoundary b N r y m).card)
     ⟨0,mem_range.mpr hN⟩
+  refine ⟨r,mem_range.mp hr,?_⟩
+  simpa only [sum_const,card_range,smul_eq_mul] using (sum_le_sum hm).trans hsum
+
+theorem visit_offset_pair (b : ℝ) (x : ℕ → ℝ) (j : ℕ) (y : ℕ → ℝ) (m : ℕ)
+    {N : ℕ} (hN : 0 < N) :
+    ∃ r < N, N*((visitBoundary b N r x j).card + (visitBoundary b N r y m).card) ≤
+      2*j + 2*m := by
+  obtain ⟨r,hr,hm⟩ := (range N).exists_min_image
+    (fun r => (visitBoundary b N r x j).card + (visitBoundary b N r y m).card)
+    ⟨0,mem_range.mpr hN⟩
+  have hsum := Nat.add_le_add (visit_boundary_sum (N:=N) b x j) (visit_boundary_sum (N:=N) b y m)
+  rw [← sum_add_distrib] at hsum
   refine ⟨r,mem_range.mp hr,?_⟩
   simpa only [sum_const,card_range,smul_eq_mul] using (sum_le_sum hm).trans hsum
 
