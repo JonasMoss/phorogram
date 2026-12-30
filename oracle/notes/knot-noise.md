@@ -4979,6 +4979,270 @@ ones to eight. The rival's pure noise score is at most
 $\sum_i w^2/l_i$. The miss argument used only the width and
 loss conditions.
 
+#### Uniform grouping on a positive mass of prefixes
+
+**Theorem (Paper).** Use the [sharp label bound](#the-number-of-histories-needed-for-exact-grouping)
+$D$ for $Q_{23}$, in units of $V=2d(Q_{23}-d^2/12)$. Even if the path up to $-4$ and its endpoint
+$z=B(-4)$ are fully observed, a uniform approximation retaining a
+fixed positive probability of prefixes requires at least
+$$
+ \exp\{c\min(m,g^2)\}
+$$
+states at the split at $-4$, for some $c>0$ and all sufficiently
+large $m,g$. More precisely, allow the output on each retained
+prefix $P$ and every compatible suffix label string $S$ to be
+$$
+ a(P)+b(z,\sigma(P),S),
+$$
+where $\sigma$ has at most $k$ possible values for each $z$.
+Here the target $D$ depends on the prefix only through its
+labels. Access to $P$ and $z$ is a concession to the algorithm.
+If this differs from $D$ by less than $0.005$ for every
+such completion and the retained probability is at least
+$\rho>0$, then $k\ge\exp\{c\min(m,g^2)\}$ with $c$ depending
+only on $\rho$. One can restrict all label spans to at most
+$3/2$ and require only suffixes of positive conditional
+probability given $z$. All rules are measurable. An independent AI agent checked
+the proof. No human has read this.
+
+The prefix mass here is Brownian probability. Distinguishing
+two prefixes may still use an extremely rare suffix. Thus the
+result leaves open approximating the expectation by losing
+credit on rare **completions** of common prefixes.
+
+**Probing one height.** Write $\delta=1/m$, $h=1/g$ as before.
+Restrict to prefixes of absolute value at most $M$ and cell
+oscillations below one, avoiding the null events of boundary
+extrema and endpoint. Fix a cell centre $q=-5+\theta$,
+$1/4\le\theta\le3/8$, and a threshold $u\in[-M-1,M]$.
+For some constants $C,K$ depending only on $M$, and all
+sufficiently small $\delta,h$, there is a suffix depending
+only on $z,q,u$ with the following implications for its
+concatenation with the prefix's labels.
+$$
+ \begin{split}
+ B(q)>u+C(\delta+h) &\quad\Longrightarrow\quad D=0,\\
+ \sup_{|x-q|\le K\delta}B(x)<u-C(\delta+h)
+   &\quad\Longrightarrow\quad D\ge0.02 .
+ \end{split}                                                    \tag{P}
+$$
+All constants and smallness conditions in this construction are
+uniform over the indicated ranges. We give the construction in
+detail because the prefix may have arbitrary fluctuations.
+
+Put $t_i=q+i$. The intended cuts are $t_0,\ldots,t_9$.
+Use noise level $H=-M-4$ at $t_1,\ldots,t_9$.
+For the first triple write $v=B(t_0)-H$. With the outside
+chord score removed the old score is
+$$
+ S(v)=2T^2+2Tv+2v^2/3,\qquad T=d^{3/2}.
+$$
+A split at $t_0+s$ with noise $H-P$ scores
+$$
+ F(s,v,P)=
+ \frac{3}{s(3-s)}
+ \left(P+(1-s/3)v+\frac T2 s(3-s)\right)^2 .
+$$
+At $P=0$, $S-F=(1-1/s)v^2+(s-1)Tv+(2-3s(3-s)/4)T^2$
+is uniformly positive for $1\le s\le2$, $0\le v\le2M+5$.
+At $s=3/2$, the two scores agree for the positive dip
+$$
+ P_*(v)=\sqrt{3S(v)/4}-v/2-9T/8 .
+$$
+Its derivative is bounded below by $\sqrt{3/8}-1/2>0$
+for $v\ge0$ since $\sqrt S$ is convex. Thus at the prescribed
+dip $P_*(u-H)$ the gap $S-F$ has the sign of $B(t_0)-u$
+and magnitude at least a fixed positive multiple of
+$|B(t_0)-u|$ on the given compact ranges.
+
+**A suffix.** Use straight segments between specified points.
+Choose a small fixed $0<\eta<0.04$ such that the preceding
+strict inequality at $P=0$ still holds for $|P|\le2\eta$.
+
+* On $[-1,0]$ use $H-0.25$, except for a peak to $H$ in the
+  cell centred at $t_4$ and a dip to $H-0.255$ in the cell
+  centred at $t_4-2\delta$. On $[0,1]$ go from $H-0.25$
+  through $H$ at $t_5$ to $H+1$. On $[1,2]$ use $H+1$ except
+  for a dip to $H$ in the cell centred at $t_6$. Return to
+  $H$ by $t_7$ and stay there. Each peak or dip specified
+  within a cell returns to baseline at the cell boundaries.
+* From $t_1$ through $t_3$ use $H$, except for the prescribed
+  dip of depth $P_*(u-H)$ at $t_0+3/2$, a dip of depth $\eta$
+  in the cell centred at $t_2-9\delta$, and two excursions to
+  $H\pm\eta$ in the two cells centred at $t_3-6\delta$ and
+  $t_3-5\delta$. The prescribed dip may extend across a
+  fixed number of cells on either side so that each cell
+  oscillation is below $1/2$. Keep $H$ until $t_3+2\delta$
+  and then descend to $H-0.25$ by $-1$.
+* On $[-4,t_1]$ descend from $z$ to $H$ over the first half,
+  then stay at $H$ except for one peak to $H+U$ at
+  $t_1-L\delta$, with $U=4M+40$. Use an integer $L>11+3U$
+  and give the peak radius $(L-11)\delta$. Its cell oscillations
+  are below $1/2$.
+
+Use the resulting extremum labels. To ensure all extrema are
+strictly inside their labels one can perturb the interior
+heights by less than $h$, keeping each repeated height the
+same throughout. Indeed on each cell the extrema are among
+the vertices and cell boundary values. Avoid finitely many
+proper affine hyperplanes in the heights, keeping $z$ fixed.
+All strict uniform margins still hold for small $h$, and
+the prescribed comparison incurs only $O_M(h)$ error.
+Brownian support gives positive probability for these labels
+also given $z$.
+
+For the first implication of (P), concatenate the actual prefix
+and this suffix. In the first triple all splits lose. On the
+prescribed dip their score is at most the score at its centre
+plus $O_M(\delta+h)$ by monotonicity in dip depth and smoothness
+in $s$. Take $C$ large enough. Elsewhere use the strict margins
+at small depths. All other triples have equal cut heights,
+and split heights between $H-0.255$ and $H+1$ up to $O(h)$.
+Indeed the split range for the second triple starts at $t_2$.
+For $-1\le P\le0.255$,
+$$
+ S(0)-F(s,0,P)\ge
+ 5T^2/16-3T(0.255)-\tfrac32(0.255)^2>0
+$$
+since $F$ increases in $P$ here. Three-bin replacements are
+frozen, and the central heights agree. The strict wins and
+arbitrarily small loss persist on open sets with the same
+labels, proving $D=0$.
+
+**Forcing the earlier cuts.** On any path with these labels
+suppose a passing list has excess less than $0.02$. Again
+$l-1<0.02/\omega$ for each bin of positive overlap $\omega$.
+One bin cannot cover the central interval. If two do, the
+overlaps both exceed $0.98$ and the total overhang is less
+than $0.05$. The left cut has noise at most $H+O(h)$ and the
+right one at least $H+1-O(h)$ since $\theta\ge1/4$.
+Cauchy–Schwarz with $\sum l^2/\omega<3$ rules this out.
+
+Write the four cuts of the three overlapping bins as
+$x_3,\ldots,x_6$, with $x_4=-1+s$, $x_5=1-r$. Then
+$0\le1-r-s<0.02$. If $r<0.55$, $s>0.43$ puts $x_4$
+after the peak, with noise at most $H-0.25+O(h)$.
+The noise at $x_5>0.45$ exceeds $H$ by the labels on
+$[0,1]$. This contradicts the middle bin's noise difference
+being at most $1.02\sqrt{0.02}$. For $r\ge0.55$, on the
+middle and right bins
+$$
+ \sum l^2/\omega\le1.02^2+(1+0.02/0.55)^2/0.55<3.
+$$
+The noise heights at $x_4$ and $x_6$ thus differ by less than
+$\sqrt{0.06}<0.245$. Since $x_6\ge1$ its noise is at least
+$H-O(h)$. Hence $|x_4-t_4|\le\delta/2$.
+
+Each pair of consecutive bins must beat every feasible change
+of its internal cut by the three-bin test. At fixed outer cuts
+the score as a function of the middle noise height is quadratic
+with leading coefficient $1/l+1/r'$ for adjacent widths $l,r'$,
+minimised when the data value lies on the outside chord.
+Shifts of position by $O_M(\delta)$ and height by $O_M(h)$
+cost $O_M(\delta+h)$ in score on the compact ranges used here.
+
+1. Suppose $x_3\le t_3-3\delta$. Since $s\ge1/4-\delta/2$
+   we still have $x_3\ge t_3-0.1$ for small meshes.
+   Its noise is at least $H-0.04-O(h)$, and that at $x_5$
+   is at least $H-0.25-O(h)$. Thus $Y(x_4)$ is below its
+   outside chord by at least $T/2-0.25-O(h)$, using widths
+   at least one. The noise at $x_4$ is at least $H-0.25-O(h)$,
+   so the dip to $H-0.255$ just before $t_4$ could replace
+   $x_4$ with a strict gain. The dip is feasible since
+   $x_5-1\ge x_4$. Consequently $t_3-3\delta<x_3\le
+   t_3+\delta/2$, with noise $H+O(h)$.
+
+There are at least two predecessors $x_2,x_1$ since $x_3-2>-4$.
+
+2. If $x_2\le t_2-7\delta$, both excursions just before $t_3$
+   could replace $x_3$. Their heights are $H\pm\eta+O(h)$.
+   At $x_3$ itself the average of the two replacement scores
+   exceeds the old one by $(1/l+1/r')\eta^2+O_M(h)$.
+   Moving them to the two witnesses preserves the strict gain
+   for small meshes. So $t_2-7\delta<x_2\le t_2+\delta/2$,
+   with noise $H+O(h)$.
+3. If $x_1\le t_1-10\delta$, the dip just before $t_2$ could
+   replace $x_2$. The noise at $x_1$ is at least $H-O(h)$
+   since $x_1\le x_2-1\le t_1+\delta/2$.
+   Thus $Y(x_2)$ is below its outside chord by at least
+   $T/2-O(h)$ from the quadratic signal alone.
+   Lowering its noise by $\eta$ increases the score by a
+   uniform positive amount, still a gain at the dip.
+   Hence $t_1-10\delta<x_1\le t_1+\delta/2$ and the noise
+   there is $H+O(h)$.
+4. Now $x_1>-4$ forces a predecessor $x_0$. It lies in
+   the prefix since $x_0\le t_0+\delta/2$. If
+   $x_0\le t_0-(L+1)\delta$, the tall peak could replace
+   $x_1$. The old deviation from its outside chord has
+   magnitude at most $2M+5+2T+O(h)$, using the prefix
+   labels and widths at most two. Raising by $U$ therefore
+   increases the absolute deviation by a uniform positive
+   amount even after the position error. This proves
+   $t_0-(L+1)\delta<x_0\le t_0+\delta/2$.
+
+Lastly the two-bin split at the prescribed dip is strictly
+feasible in $[x_0,x_3]$. An attested minimum in a cell
+containing its centre has the required depth up to $O(h)$.
+Write $v$ for the noise height at $x_0$ minus $H$.
+The old score and the split score after chord removal must
+satisfy
+$$
+ S(v)-F(3/2,v,P_*(u-H))\ge -O_M(\delta+h).
+$$
+Therefore the height at $x_0$ is at least $u-O_M(\delta+h)$.
+Its label gives the second implication in (P) on taking
+$K=L+3$ and increasing $C$ if necessary.
+
+**Cost in states.** All these prefixes have a common zero
+suffix at each fixed $z$, using $u=-M-1$. Thus running costs
+of prefixes sharing a state differ by less than $0.01$.
+The sharp statistics for every common suffix must then
+differ by less than $0.02$. The same conclusion holds even
+at error less than $0.02$ for a nonnegative lower bound,
+since its running costs must agree. For $B_1,B_2$ sharing a
+state and endpoint, (P) implies, in both directions,
+$$
+ B_1(q)\le \sup_{|x-q|\le K\delta}B_2(x)+2C(\delta+h).
+$$
+Otherwise take $u$ halfway between the two sides before
+adding the error.
+
+First take two independent Brownian motions on $[-6,-4]$.
+Set $w=\max(\delta,h^2)$ and choose cell centres separated
+by at least $Aw$ and at most $2Aw$ in the allowed eighth of a unit,
+for a sufficiently large constant $A>2K$. Their number is at
+least $1/(20Aw)$ for all small meshes. Given both paths through
+the previous interval, their difference at the next left
+endpoint $q-K\delta$ has density bounded by
+$1/\sqrt{4\pi(A-2K)w}$. The increments in the new interval
+are independent of this difference. Conditional on them, the
+two inequalities allow an interval of differences of length
+$$
+ 4C(\delta+h)+\sum_{i=1,2}
+ \left(\sup_{|x-q|\le K\delta}B_i(x)-B_i(q)\right).
+$$
+Its expected length is $O_M(\sqrt w)$ by reflection.
+Taking $A$ large makes the conditional probability before
+the new interval at most $1/2$. Iteration costs
+$\exp(-c_M/w)$.
+
+For both paths conditioned to end at the same $z$ with
+$|z|\le M$, this bound grows by at most a constant depending
+on $M$. Indeed all tests stop by $-4-1/8$ for small meshes.
+For each path the density ratio there is bounded by the
+maximum transition density over time $1/8$ divided by the
+time-two density at $z$. Thus if $p_i(z)$ is the conditional
+probability of a retained, restricted prefix in state $i$,
+$$
+ \left(\sum_i p_i(z)\right)^2
+ \le k\sum_i p_i(z)^2\le k\,O_M(1)e^{-c_M/w}.
+$$
+Take $M$ large so the path bound discards less than $\rho/4$,
+and take the mesh fine enough that the oscillation restriction
+discards less than $\rho/4$, by almost sure continuity.
+Integrating the last inequality, or its square root, gives
+the asserted exponential growth.
+
 #### Trying the pooled loss against unknown endpoints
 
 **Proposition (Paper).** At zero price use the lists passing
