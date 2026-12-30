@@ -29,7 +29,11 @@ cannot meet the proposed budget. Comparing
 gives $P_G<1.17925$ (**Computer-assisted** for both results).
 A [direct test](#direct-confidence-bound-for-the-upper-pressure)
 gives a statistical upper endpoint of $0.867190$ for
-$P_G$ at error level $10^{-12}$ (**Simulation**). The
+$P_G$ at error level $10^{-12}$ (**Simulation**). [Counting the relevant spans](#the-error-for-a-fixed-bin-count)
+explains why grouping by a fixed number of bins costs
+an extra factor of $\sqrt{\log k}$ compared with
+[grouping by distance](#ending-a-group-at-a-prescribed-distance)
+at comparable spans (**Paper**). The
 [separate score estimates](#a-matrix-using-only-the-previous-duration)
 suggest a margin at sixteen cells per floor (**Simulation**).
 The [remaining calculation](#what-remains-to-certify) gives a
@@ -5827,6 +5831,644 @@ this places the first passing size between 3,073 and
 The union bound requires no independence between the two
 tests. This interval makes no assertion of monotonicity
 between consecutive group sizes.
+
+#### Ending a group at a prescribed distance
+
+**Proposition (Paper).** One can keep the matrix size and the
+number of terminal labels bounded as groups grow, at fixed $m,d$. Prescribe a
+positive integer distance $L$ in sites. End each group at the first
+cut at distance at least $L$ from its start. For the maximum $X_*$
+of the first part of the group in the [same-cell integral](#integrating-all-splits-on-the-same-cells),
+now allow every number of bins with the specified span $S$, including
+the empty list of score zero for $S=0$. Write $U_S$ for this maximum,
+leaving out infeasible spans. Put
+$$
+\begin{aligned}
+ H^{(L)}_{pq}
+ &=e^{(q-1)\ell(v)-\beta A_q+\theta^2 C_q}
+   \sum_{\max(0,L-q)\le S<L}
+   E\exp\big\{\beta[U_S+h(pD_0+qY_S)-zh(S+q)]\\
+ &\hspace{52mm} +(v-1)R\big\}.
+\end{aligned}
+$$
+The sum omits infeasible spans. Here $R$ uses the cells $0,\ldots,S$. The condition
+$\rho(H^{(L)})\le1$ suffices for $P_G\le z$. The infimum
+$z^{(L)}$ of such values satisfies
+$$
+ 0\le z^{(L)}-P_G
+ \le 2\sqrt{\frac{2d^2}{Lh}\log\!\left(\sum_{q=m}^{2m}q\right)}.
+$$
+An independent AI agent checked the argument.
+No human has read this.
+
+Indeed the stopping rule requires exactly $S<L\le S+q$.
+Integrating the final $q-1$ cells gives the displayed formula.
+For fixed labels $(S,q)$ the group has deterministic length
+and its cells end before the next group's first cell. Every list
+has a unique decomposition of this kind followed by a residual
+list of fewer than $L$ sites. Thus the substochastic argument
+for [fixed bin counts](#keeping-the-best-split-inside-each-group)
+applies unchanged. At $v=1$ the same concentration argument
+applies to the maximum over all allowed counts at the fixed
+span. Its complete score still has expected value at most
+$(S+q)hP_G$, and the same endpoint vector cancels the expected
+incoming terms. Use the label count $\sum_{q=m}^{2m}q$ and the
+minimum length $Lh$ in that argument, then minimise over $\beta$.
+
+For $m=16$ there are at most 408 labels and 32 values of $S$.
+On any one path the recursion for $U_S$ uses the previous 32
+sites and takes time linear in $L$.
+
+#### The leading constant for a prescribed distance
+
+**Result (Paper).** At $d=1.9,m=16$ the distance test has
+an exact first-order error. Write $B_s$ for the centred
+complete optimum of [(SC)](#reading-one-cell-at-a-time)
+for $G$ from site zero to site $s$. Include the incoming
+drop at $s$ and omit the incoming term at zero. There
+is no restriction on the number of bins. Write
+$$
+ R_s=\tfrac12\sum_{i=0}^{s-1}\left(3-(D_i+Y_i)^2/h\right).
+$$
+There is a positive definite matrix
+$\Sigma=\lim_{s\to\infty}s^{-1}\operatorname{Cov}(B_s,R_s)$,
+using the joint covariance matrix. Put
+$$
+ \sigma^2=\Sigma_{11}-\Sigma_{12}^2/\Sigma_{22},\qquad
+ \Sigma_{22}=3/2.
+$$
+Then
+$$
+ \lim_{L\to\infty}\sqrt L\,(z^{(L)}-P_G)
+ =\frac{\sigma}{h}\sqrt{2\log408}.
+$$
+The radial tilt removes exactly the variance from linear
+regression on $R_s$ in this limit. An independent AI agent
+checked the argument. No human has read this.
+
+**A joint central limit theorem.** First,
+$E B_s=shP_G+O(1)$. For the lower estimate force cuts at
+all interior multiples of $s$ on a much longer span of
+length $js$. At each such multiple retain existing cuts
+16 to 47 sites on both sides and fill the two gaps to the
+prescribed cut. This costs a bounded amount in expectation
+per multiple by the cell bound in (SC). Divide by $j$ and
+let it grow. The other inequality follows by superadditivity.
+
+On an infinite stream partition the cells into independent
+blocks of 160 cells. Use the whole blocks inside $[0,s)$.
+With positive probability every unrestricted optimum crossing a whole
+block must cut at its centre, at offset 80, with duration 32
+immediately before and after. Indeed bound all noncentral
+drops and rises by one in standard units. At the centre
+require $|Y-D|/\sqrt h<1$ and $M<(D+Y)/\sqrt h<M+1$ for
+a sufficiently large constant $M$. Retain old cuts 48 to
+79 sites to either side of the centre. One can insert the
+required two bins since all remaining gaps have at least
+16 sites. This gives coefficient $32h^{3/2}$ on the
+central standard radius, whereas missing either duration
+or the cut gives at most $31.5h^{3/2}$. Other differences
+are bounded independently of $M$. Choose $M$
+so this also holds when subtracting a fixed charge
+$|\lambda|\le1$ per bin. The number of bins changed is
+bounded. Call such a block a success.
+
+Between successive successful centres record the length
+and the two rewards, using the complete score for the
+first and the half-open interval for the second. These
+triples form a stationary one-dependent sequence with
+exponential tails. Indeed successive independent packages
+consist of a successful block and the following run of
+failures. Each triple uses two adjacent packages, the
+failure count is geometric, and each block's cell bound
+has exponential moments even conditional on failure.
+In fact, given all success indicators, the blocks are
+independent, each with one of two conditional laws.
+The two rewards add along successful centres because
+the endpoints are forced and the two pieces at a shared
+cut add. The first and last incomplete pieces are tight
+with bounded second moments by the same geometric bound.
+This includes the event of no success before the horizon.
+
+By the strong law the two mean rewards divided by mean
+length are $hP_G,0$. One can pass to expectations here by
+the linear cell bound and the second moments of the
+normalised radial sums. Subtract these rates times length
+from each triple. The central limit theorem for stationary
+one-dependent sums now gives
+$$
+ \big(B_s-shP_G,R_s\big)/\sqrt s\ \Rightarrow\ N(0,\Sigma).
+$$
+Indeed one can replace the random number of complete
+segments by the integer part of $s$ divided by mean
+length. The count error is $o_P(s)$ by the law of large
+numbers. Within $\epsilon s$ terms of the deterministic
+index use the maximal inequality on even and odd terms
+separately, forwards and backwards, then send $\epsilon$
+to zero. [Gaussian concentration](#keeping-the-best-split-inside-each-group)
+for $B_s$ with constant $2d\sqrt{(s+1)h}$ and
+the chi-square law for the radial sum give uniform
+exponential moments of both normalised variables for any
+fixed exponent once $s$ is large enough. Hence covariances
+converge too.
+
+For positive definiteness, reveal all success indicators,
+all noncentral cells and all unsuccessful centres. Each
+successful central radius $x$ then contributes
+$(32h^{3/2}x,(3-x^2)/2)$ to the pair of rewards, up to
+terms independent of those radii. The remaining radii
+are conditionally independent with the same nondegenerate
+continuous law. Their contributions have positive definite
+covariance since a nonzero linear combination of $x,x^2$
+is nonconstant there. The expected number of successes
+grows linearly in $s$.
+
+**Passing to the test.** For each terminal label $(S,q)$
+and initial state $p$ put $s=S+q$. Its maximum differs
+from $B_s$ by a random variable with uniformly bounded
+exponential moments for large $L$. In fact, letting
+$C_{s,q}$ denote the complete score of the final bin,
+$$
+ 0\le B_s-B_{s-q}-C_{s,q}
+ \le K\sum_{i=s-79}^s(1+D_i+Y_i).
+$$
+The first inequality follows by concatenating. For the
+other retain an old cut 48 to 79 sites back, insert $q$
+and fill the remaining gap. This works also with a charge
+of absolute value at most one on every bin, including the
+last. Changing the outside conventions costs at most
+$32h(D_0+D_s)$. Now set
+$$
+ \beta=a/\sqrt L,\quad v=1+b/\sqrt L,\quad
+ z=P_G+x/\sqrt L .
+$$
+Since $L\le s<L+32$, each label's exponential moment tends to
+$$
+ \exp\left\{\tfrac12 (a,b)\Sigma(a,b)^{\mathsf T}-ahx\right\}.
+$$
+Convergence is uniform on compact parameter sets by the
+exponential moment bounds, which also bound derivatives
+there. Each row has 408 terms for $L\ge48$ since every
+prefix span in the sum is then feasible.
+
+For $x$ above the proposed constant choose
+$a=hx/\sigma^2$, $b=-a\Sigma_{12}/\Sigma_{22}$. All row
+sums are eventually below one. For nonnegative $x$ below
+that constant the limiting row sums exceed one everywhere
+by minimising the same quadratic. This excludes bounded
+parameters uniformly. To handle escaping parameters take
+a large circle about the origin on which the limiting
+moment of *each label* exceeds one, by positive definiteness.
+For all large $L$ the same holds on that circle. On each
+ray in $(a,b)$ the log moment is convex and zero at the
+origin. Thus each label's moment exceeds one also beyond
+the circle wherever admissible. The minimum row sum
+excludes the test there. This proves the limit including
+the infimum over all tilts.
+
+#### Keeping only the overshoot
+
+**Result (Paper).** The 17-state distance test has a scalar
+variant with just 32 labels. Its leading error constant
+is smaller by the factor $\sqrt{\log32/\log408}$.
+An independent AI agent reviewed this argument.
+No human has read this.
+
+For fixed $y=0,\ldots,31$ let $s=L+y$. In the score
+before exponential weighting write $J_{pqs}$ for the
+constrained maximum with incoming duration $p$, last
+duration $q$ and span $s$, allowing any count. Fix a
+physical height $c$, for instance the median of $D_0$.
+Use
+$$
+ J_y^\circ=\max_{\substack{16\le p,q\le32\\q>y}}
+             \{J_{pqs}-hcp+hcq\}.
+$$
+Omit infeasible terms, including any label with no feasible
+choice of $q$ ($s-q$ must be zero or at least 16).
+Then $P_G\le z$ if
+$$
+ \sum_{y=0}^{31} E\exp\{\beta(J_y^\circ-zsh)+(v-1)R_s\}\le1.
+$$
+Indeed $q>y$ is exactly the crossing requirement. The
+price terms telescope on any consistent list of groups.
+The scalar criterion now follows by summing over
+positive span labels as before. The maximisation over $p$
+is only the term $h\max_p p(D_0-c)$. The maximisation
+over $q$ must use the same cells within each span.
+
+Write $z_L^\circ$ for the infimum at fixed $c$.
+The same limit proof gives
+$$
+ \lim_{L\to\infty}\sqrt L\,(z_L^\circ-P_G)
+ =\frac{\sigma}{h}\sqrt{2\log32}.
+$$
+Indeed the finite maximum for one label still differs
+from $B_s$ by terms with bounded exponential moments,
+and each label occurs once. Even optimising over $c$
+cannot change the leading constant. The lower moment
+bound can retain only $p=q=32$ for every $y$ once $L\ge48$, cancelling
+$c$ identically. Also
+$$
+ z_L^\circ-P_G\le 16E|D_0-c|/L+
+                       \sqrt{684h\log(32)/L}.
+$$
+For this bound, $J_y^\circ-B_s$ is at most
+$h\max_p p(D_0-c)+h\max_q q(c-D_s)$, of expectation
+$16hE|D_0-c|$. Use $v=1$ and the Lipschitz constant
+$h\sqrt{342sh}$. Indeed the sum of squared coefficients
+per bin, in cell units, is at most
+$q(q-1)(q-2)/3+32^2\le342q$ counting the initial cut
+with the larger of the two slopes. The expression on
+the left divided by $q$ is convex and at most 342 at
+both endpoints. This also improves
+the 17-state bound to $\sqrt{684h\log(408)/L}$.
+
+**Finite consequence (Simulation).** At the
+[direct confidence endpoint](#direct-confidence-bound-for-the-upper-pressure)
+for $P_G$, the scalar test with $c=0$ reaches $0.872$
+for every $L\ge12\,300\,000$ sites at the same error
+level. Indeed $E D_0\le\sqrt{3h}$ and $\log32<3.47$
+give an error below $0.00479$. This uses the same draw.
+No human has read this.
+
+#### The error for a fixed bin count
+
+**Result (Paper).** At $m=16,d=1.9$ the
+[grouped matrix](#keeping-the-best-split-inside-each-group)
+has a larger error than grouping by distance at comparable
+mean spans. With $\sigma$ as in the
+[distance limit](#the-leading-constant-for-a-prescribed-distance)
+and $\nu$ the limiting optimal count per site,
+$$
+ 1/32<\nu<1/16,\qquad
+ \lim_{k\to\infty}\sqrt{\frac{k}{\log k}}\,(z_k-P_G)
+ = x_0=\frac{\sigma}{h}\sqrt{\frac{3\nu}{2}}.
+$$
+More precisely, let $\nu(\lambda)$ be the limiting mean
+count per site for the complete optimum with a charge
+$\lambda$ per bin. Set $\nu=\nu(0)$, $\kappa=-\nu'(0)>0$
+and $a_0=h x_0/\sigma^2$. Then
+$$
+ \frac{k h^2(z_k-P_G)^2}{2\nu\sigma^2}
+ =\frac34\log k-\frac14\log\log k+
+   \log\left(17\sqrt{\frac{2\pi\kappa}{a_0\nu^3}}\right)+o(1).
+$$
+The number 17 counts final durations. The remaining factor
+inside the logarithm comes from summing the nearby spans.
+The remainder has no explicit finite bound. An independent
+AI agent reviewed the argument. No human has read this.
+
+**Why this scale?** At span $s$ the complete optimum
+typically uses about $\nu s$ bins. Forcing a count $k$
+costs approximately $(\nu s-k)^2/(2\kappa s)$ when the
+difference is small relative to $s$ but large relative to
+$\sqrt s$. At the relevant exponential tilt only spans
+within order $k^{3/4}(\log k)^{-1/4}$ of $k/\nu$ therefore
+contribute appreciably. Use a charge to obtain the
+quadratic cost, then local changes of one bin each to meet
+the exact count.
+
+**The count derivative.** Write $B_s(\lambda)$ for the
+complete optimum after subtracting $\lambda$ per bin, and
+$M_s(\lambda)$ for its bin count. Then for $|\lambda|\le1$
+there is a Lipschitz function $\nu(\lambda)$ such that
+$$
+ E M_s(\lambda)=s\nu(\lambda)+O(1)
+$$
+uniformly in the charge. In the interior $\nu$ is continuously
+differentiable. In particular $\nu(0)=\nu$ and
+$\kappa=-\nu'(0)>0$. Thus the limiting score per site satisfies
+$$
+ F(\lambda)=\lim_s E B_s(\lambda)/s
+ =hP_G-\nu\lambda+\tfrac12\kappa\lambda^2+o(\lambda^2),
+ \qquad E B_s(\lambda)=sF(\lambda)+O(1).
+$$
+
+For the proof, extend the cell stream to both sides. At site
+$i$ put disjoint 160-cell blocks to its left and right, starting
+immediately outside cell $i$. Use the nearest successful block
+on each side, with the forcing level chosen to work simultaneously
+for all $|\lambda|\le1$. Write $A,B$ for their centres. They
+are independent of cell $i$, and $B-A$ has an exponential tail.
+Define $\nu(\lambda)$ as the probability that the complete
+charged optimum between these centres cuts at $i$. This is the
+same for all $i$ by translation. When both whole blocks fit
+inside $[0,s)$ both centres are forced in the full problem.
+Its decision at $i$ agrees almost surely at each fixed charge,
+by uniqueness and additivity at fixed cuts. The probabilities
+of failure of this comparison sum to $O(1)$ over the internal
+sites, proving the mean estimate. Here the blocks for different
+$i$ need not coincide.
+
+Fix all other cells and the increment $Z_i=Y_i-D_i$. Each
+list $\pi$ between the two centres has score
+$$
+ c_\pi D_i+b_\pi-\lambda n_\pi,
+$$
+where $n_\pi$ counts bins and $b_\pi$ is independent of the
+choice of drop at fixed increment. Lists avoiding $i$ have
+$c_\pi=0$, and lists through it have $32h\le c_\pi\le64h$.
+Both classes are feasible because the centres are at distance
+at least 80 on each side. With $V(\lambda)$ the best value
+avoiding $i$, the optimum uses $i$ precisely above the drop
+threshold
+$$
+ T(\lambda)=\min_{\pi\ \mathrm{through}\ i}
+ \frac{V(\lambda)-b_\pi+\lambda n_\pi}{c_\pi},
+$$
+apart from ties. This continuous piecewise affine function
+has Lipschitz constant at most $2(B-A)/(32h)$.
+
+For fixed $\lambda$ the two optimizing lists defining this
+threshold are unique almost surely. The only extra issue
+beyond ordinary two-list ties is a tie of *three* lists at the
+threshold. On every deterministic interval the vectors of
+noise coefficients of three different lists are never collinear.
+Indeed use the independent-cell coordinates $(D_j,Z_j)$.
+The positive drop coefficients mark the cut sites exactly.
+If one coefficient vector were a strict convex combination
+of two others, its cuts would be the union of their cuts.
+At the first common cut where their outgoing durations differ,
+the union takes the smaller duration. But the coefficient
+of $Z_j$ there is $h$ times the outgoing duration, which would
+have to be strictly intermediate. This is impossible.
+Consequently equating the two through-list thresholds for
+a specified avoiding list gives a nontrivial affine equation
+in the remaining coordinates, since the coefficient of $D_i$
+cancels. Also $T(\lambda)=\max(0,-Z_i)$ has probability zero.
+In the comparison with an avoiding list, the first divergence
+is strictly before $i$, so a different increment has nonzero
+coefficient even after substituting this endpoint. All these
+null-set claims hold for the random interval by a countable
+union over deterministic intervals and lists.
+
+Thus, for almost every exterior and increment at any fixed
+charge, the conditional probability is differentiable there,
+with derivative continuous on a neighbourhood. If $\pi$ and
+$\delta$ are the optimizing through and avoiding lists, the
+derivative is
+$$
+ -f_{D\mid Z}(T(\lambda)\mid Z_i)
+       \frac{n_\pi-n_\delta}{c_\pi},
+$$
+using density zero off the support. Difference quotients and
+derivatives are dominated in absolute value by
+$2(B-A)\sup_d f_{D\mid Z}(d\mid Z_i)/(32h)$. This is integrable
+because $B-A$ is independent of $Z_i$ and
+$\int\sup_d f_{D,Z}(d,z)\,dz=8\varphi_h(\sqrt h)$ by
+[the averaging estimate](#averaging-several-next-vectors).
+Dominated convergence proves the assertions about $\nu$.
+
+Integrate the finite piecewise affine optimum in $\lambda$,
+whose derivative is $-M_s(\lambda)$ almost everywhere.
+The uniform mean estimate gives
+$F(\lambda)=hP_G-\int_0^\lambda\nu(u)\,du$ and the claimed
+bounded error.
+
+**Cheap changes by one bin.** In a block of 256 cells
+place two very deep cuts at offsets 80 and 176.
+As in the unrestricted forcing argument, keep the increments small
+and take both drops very large, within one of the same
+level. This forces both cuts and the four durations 32
+incident to them, with all other drops in any fixed
+bounded neighbourhoods specified beforehand. Choose the level to
+work for the whole charge range $|\lambda|\le1$. Indeed
+retain exterior cuts 48 to 79 sites away, fill the two
+outer gaps and obtain the full coefficient on the two
+large drops. The remaining inner gap is 32.
+
+For that inner gap $[u,u+32]$, the uncharged gain of two bins
+over one is
+$$
+ A_{32}-2A_{16}+16h(w_u+w_{u+32}-2w_{u+16}).
+$$
+At zero increments take the two endpoint drops equal
+to $1+(A_{32}-2A_{16})/(32h)$ and the middle drop close
+to one. The gain changes sign at one. On sufficiently
+small fixed neighbourhoods of all other inputs and of the
+middle increment, the threshold remains in the interior
+of a fixed positive drop interval. The joint density
+is bounded below on a smaller rectangle there. The
+charge subtracts $\lambda$ from the gain. Thus
+uniformly for all small $|\lambda|$ and small $\tau>0$,
+the probability of the forcing event with charged gain
+in $(0,\tau)$ is at least $c\tau$, and likewise for
+$(-\tau,0)$. Switching the choice changes the total
+count by one at cost at most $\tau$. The events in
+disjoint blocks use independent cells and the changes
+can be made simultaneously. This also shows the strict
+bounds on $\nu$, since both lengths 16 and 32 occur with
+positive densities in expectation.
+
+To prove strict curvature, use the independent
+256-cell blocks for a change of one bin. For small
+$\lambda>0$, on each forcing event with zero-charge gain
+in $(0,\lambda/2)$ switch the uncharged winner to one bin in
+the inner gap. These simultaneous edits improve its charged
+value by at least $\lambda/2$ per event. Each event has
+probability at least $c\lambda$, so
+$F(\lambda)\ge F(0)-\lambda\nu+c'\lambda^2$ with $c'>0$.
+Hence $\kappa>0$.
+
+**Fluctuations of the count.** Uniformly for $|\lambda|\le1$,
+$$
+ \Pr(|M_s(\lambda)-\nu(\lambda)s|>r)
+ \le Cs\exp(-cr^2/s),\qquad 0<r\le s .
+$$
+Include counts among the rewards between successive
+successful centres. Their exponential moments near zero
+are bounded uniformly since they are bounded by segment
+length. Their mean per unit length is $\nu(\lambda)$ by
+the strong law, bounded convergence and the mean estimate.
+Subtract this rate times length from each count. For every
+deterministic number of segments up to $s$, apply the
+exponential moment bound to even and odd segments separately.
+The centred log moment is bounded by a constant times the
+square of its parameter near zero. Take the parameter a
+small constant times $r/s$ and sum over all possible
+numbers of segments. Initial and terminal lengths have
+geometric tails.
+
+**A uniform moment estimate.** Put $t=\sqrt{(\log k)/k}$. For $s$ between
+$16k$ and $32k$, $|\lambda|\le k^{-1/8}$ and bounded $a,b$,
+$$
+ \log E e^{t[a(B_s(\lambda)-sF(\lambda))+bR_s]}
+ =\tfrac12 st^2 (a,b)\Sigma(a,b)^{\mathsf T}+o(1).
+ \tag{MG}
+$$
+Here $\Sigma$ is still the covariance at zero charge.
+The error is uniform on the indicated sets.
+
+To prove this, first use $|\lambda|\le1$.
+Forcing cuts as in the mean estimate costs at most
+a fixed constant times the sum of $1+D_i+Y_i$ within
+47 sites of each join, even with the charge. Thus
+$E B_s(\lambda)=sF(\lambda)+O(1)$ uniformly by
+superadditivity and joining repeated pieces. Omit the
+terminal drop before maximising on each separate piece
+to make the pieces independent. This changes each
+optimum by at most $32hD$ at the terminal cell.
+
+Let $V_n(\lambda)$ be the covariance matrix per site of
+the complete score and the radial sum. The centred pair
+divided by $\sqrt n$ has uniform exponential moments near
+zero by Gaussian concentration and the chi-square law.
+At a single join the error has bounded second moment.
+Cauchy–Schwarz therefore gives
+$$
+ V_{2n}(\lambda)=V_n(\lambda)+O(n^{-1/2})
+$$
+entrywise, including the effect of omitting the terminal
+drops. Iterating gives a limit within $O(n^{-1/2})$ of
+$V_n(\lambda)$. To see it is independent of the starting
+$n$, the segment argument for the joint central limit
+theorem applies unchanged to every fixed charge in this
+range, so $V_n(\lambda)$ converges as $n\to\infty$.
+Denote its limit by $\Sigma(\lambda)$. Comparing charges
+at $n=\lceil1/|\lambda|\rceil$ when $\lambda$ is small
+gives
+$$
+ \Sigma(\lambda)=\Sigma+O(\sqrt{|\lambda|}).
+$$
+Indeed the score changes by at most $n|\lambda|$ before
+normalising. These rates also hold with the terminal
+drop omitted.
+
+Now split $s$ into independent pieces of lengths $n$
+between $\lfloor k^{3/5}\rfloor$ and twice that value,
+using the convention omitting each terminal drop.
+The sum of the mean errors times $t$ is $O(k^{2/5}t)=o(1)$.
+For the centred pair on each piece use Taylor's formula
+for the log moment at $t\sqrt n$. Its remainder
+$O((t\sqrt n)^3)$ is uniform by the exponential moment
+bound, and summing these remainders gives $o(1)$.
+Replacing each covariance per site by $\Sigma$ costs
+$O((k^{-3/10}+k^{-1/16})\log k)=o(1)$. This proves
+(MG) for the disjoint sum.
+
+The absolute error when rejoining is bounded by a sum
+of $O(k^{2/5})$ local bounds on disjoint neighbourhoods
+with uniform exponential moments near zero. Use Hölder
+with exponent $p=1+(\log k)^{-2}$ on the disjoint sum
+and its conjugate $p'$ on the error. The latter costs
+$O(k^{2/5}t)=o(1)$ in log units since $p't\to0$,
+and the change to the quadratic term is
+$O((p-1)\log k)=o(1)$. For the reverse inequality apply
+the same argument to the disjoint sum at $t/p$ in terms
+of the original moment at $t$. This proves (MG), also
+allowing any additional error bounded by a fixed number
+of endpoint terms with uniform exponential moments.
+
+**The effective number of spans.** Take
+$\beta=a t$, $v=1+b t$ and $z=P_G+x t$. Define
+$$
+ Q(a,b,x)=\tfrac12(a,b)\Sigma(a,b)^{\mathsf T}-ahx,
+ \qquad W=\sqrt{k/t}=k^{3/4}(\log k)^{-1/4}.
+$$
+For each $p,q$ we will show
+$$
+ T^{[k]}_{pq}
+ = k^{Q/\nu}\,W\left(\sqrt{\frac{2\pi\kappa}{a\nu^3}}+o(1)\right).
+ \tag{LS}
+$$
+The estimate is uniform on compact sets with $a>0$.
+
+Write $\Delta=\nu s-k$ and $u=(s-k/\nu)/W$. First
+take $|u|$ bounded and choose the charge by
+$\nu(\lambda)=k/s$. The expansion at zero and continuity
+give a choice with
+$$
+ \lambda=\frac{\Delta}{\kappa s}+o(W/k),\qquad
+ t[sF(\lambda)+\lambda k-shP_G]
+ =-\nu^3u^2/(2\kappa)+o(1).
+$$
+At fixed $s$, the complete maximum over exactly $k$ bins
+is bounded above by $B_s(\lambda)+\lambda k$. The same
+upper bound holds for $J_{pqs}$ with an extra endpoint
+term bounded by $32h(D_0+D_s)$.
+
+For a lower comparison use the charged optimum on $s-q$
+sites. With probability at least $1-C\exp(-k^c)$ its
+count differs from $k-1$ by at most $C k^{5/8}$ by
+the count estimate. Here and below $c,C>0$ can change
+from one inequality to the next. Set $\tau=k^{-1/4}$.
+The independent blocks for changes by one bin supply
+at least $c k^{3/4}$ edits of each sign except with
+probability $C\exp(-c k^{3/4})$, by the binomial
+lower-tail bound. These two high-probability events
+need no independence from each other. Change the count
+to $k-1$ in the charged problem at cost $O(k^{3/8})$.
+Append $q$ and undo the charge on exactly $k$ bins.
+The terminal repair estimate, valid also for charged
+optima, shows that
+$$
+ J_{pqs}\ge B_s(\lambda)+\lambda k-O(k^{3/8})-W_s
+$$
+on the good event, where $W_s$ is a sum of endpoint
+bounds with uniform exponential moments.
+
+After multiplication by $\beta$, the deterministic cost
+is $o(1)$. The exceptional set costs less than any power
+of $1/k$ in the centred moment by Cauchy–Schwarz and
+(MG) at twice the parameters. Thus the log contribution
+at this span is
+$$
+ (Q/\nu)\log k-\frac{a\nu^3}{2\kappa}u^2+o(1).
+$$
+We used $st^2=(\log k)/\nu+o(1)$. This estimate still
+holds uniformly on compact sets allowing $a=0$.
+
+For the tails choose $\lambda=c_0\Delta/s$ with $c_0$
+small. Then $sF(\lambda)+\lambda k\le shP_G-c\Delta^2/s$
+throughout the menu by the quadratic bound at zero.
+If $|\Delta|\le k^{7/8}$, (MG) and the upper comparison
+give an upper log contribution
+$$
+ (Q/\nu)\log k+O(|\Delta|t^2)-c'u^2+o(1)
+$$
+with $c'>0$ uniform when $a$ stays bounded away from zero.
+The middle error tends uniformly to zero. For
+$|\Delta|> k^{7/8}$ use the same comparison and the
+$O(\log k)$ bound on centred log moments from Gaussian
+concentration for the charged score, the chi-square law
+and Cauchy–Schwarz. The negative term $-c'u^2$ dominates
+every multiple of $\log k$. Since $\nu$ is strictly
+interior, every bounded range of $u$ is feasible for
+each fixed final duration for large $k$. Riemann sums
+with this Gaussian tail bound give (LS).
+
+**Optimising all tilts.** The minimum and maximum row sums
+have the same equivalent in (LS), with the extra factor 17.
+Fix $x$ tending to $x_0=\sigma\sqrt{3\nu/2}/h$. The unique
+minimum of $Q$ is at
+$$
+ a=hx/\sigma^2,\qquad b=-a\Sigma_{12}/\Sigma_{22},
+ \qquad Q_{\min}=-h^2x^2/(2\sigma^2).
+$$
+Escaping parameters cannot improve it. On a sufficiently
+large semicircle $a\ge0$ the quadratic $Q$ is positive,
+so each label in $|u|\le1$ has moment greater than one
+there, uniformly. The convexity argument on rays in the
+distance proof applies to each such label. On the
+remaining compact set the same inner range already
+excludes parameters bounded away from the limiting
+minimiser, since $\log W\sim(3/4)\log k$ and
+$Q_{\min}\to-3\nu/4$. Near the minimiser the prefactor
+in (LS) can therefore be evaluated at
+$a_0=h x_0/\sigma^2$, with relative error tending to zero
+for any asymptotically minimising sequence.
+Taking
+$$
+ \frac{k h^2(z-P_G)^2}{2\nu\sigma^2}=
+ \log W+\log\left(17\sqrt{\frac{2\pi\kappa}{a_0\nu^3}}\right)
+ \pm\epsilon
+$$
+with $z>P_G$ gives $x=(z-P_G)/t\to x_0$. For every
+fixed $\epsilon>0$ the plus choice passes eventually,
+while the minus choice fails at all tilts eventually.
+Monotonicity in $z$ and then $\epsilon\downarrow0$ give
+the expansion.
 
 #### All tilts from cell extrema
 
@@ -18414,9 +19056,12 @@ gives evidence against sizes through 3,072 (**Simulation**).
 The [direct score test](#direct-confidence-bound-for-the-upper-pressure)
 gives evidence for the budget and for all sizes from
 4,000,000 on (**Simulation**). The [squared norm test](#using-two-preceding-cut-positions)
-gives $P_G<1.17925$ (**Computer-assisted**). Consider
-ending a group after a prescribed distance to reduce
-the number of possible terminal labels.
+gives $P_G<1.17925$ (**Computer-assisted**). For a fixed count,
+[the asymptotic expansion](#the-error-for-a-fixed-bin-count)
+gives a scale, without a finite error bound. Try
+[keeping only the overshoot](#keeping-only-the-overshoot)
+when ending groups by distance. This leaves a single
+expectation for each of 32 possible spans.
 
 On the lower side try the [cell states](#reading-one-cell-at-a-time)
 with one phase interval and [averaged vectors](#a-lower-bound-with-averaging).
