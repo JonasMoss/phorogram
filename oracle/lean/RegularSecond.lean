@@ -29,6 +29,7 @@ public import RegularSecond.AIC.Linear
 public import RegularSecond.AIC.Scale
 public import RegularSecond.AIC.Control
 public import RegularSecond.AIC.Window
+public import RegularSecond.AIC.Slack
 public import RegularSecond.Noise.Share
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main

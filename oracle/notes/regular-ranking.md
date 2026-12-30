@@ -1216,3 +1216,13 @@ $M^{3/4+\eta}$. In the inner window of radius $M^{3/4-\eta}$,
 the excess is uniformly $o(\gamma_n)$. Build with
 <code>lake build RegularSecond.AIC.Window</code>.
 No human has read this proof.
+
+**Lean.** [<code>AIC.score_gain</code>](../lean/RegularSecond/AIC/Slack.lean)
+gives an exact simplification. Up to a term common to the grids,
+the score is $R_m-d(D_m+2W_m)$, with $d=1$ for perfect correction
+and $d=1+2/(n-1)$ for LSCV. Write $b_m=R_m-R^*$.
+[<code>AIC.moderate</code>](../lean/RegularSecond/AIC/Slack.lean)
+bounds $|D_m|+|W_m|$ by $C\gamma_n+b_m/16$ through $n^4$,
+under <code>UnitDensity</code>, except with probability $O(n^{-12})$.
+Build with <code>lake build RegularSecond.AIC.Slack</code>.
+No human has read this proof.
