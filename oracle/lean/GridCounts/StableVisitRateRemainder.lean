@@ -18,7 +18,7 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 
-theorem stable_visit_rate_remainder {ε q : ℝ} (hε : 0 < ε) (hq : 0 < q) :
+theorem stable_visit_rate_remainder {ε c q : ℝ} (hε : 0 < ε) (hc : 0 < c) (hq : 0 < q) :
     ∀ᶠ m : ℕ in atTop, ∀ R : ℝ, 1 ≤ R →
     ∃ C > (0:ℝ), ∃ Q > (0:ℝ), ∃ K > (0:ℝ), ∃ J > (0:ℝ), ∃ H > (0:ℝ),
     ∃ κ > (0:ℝ), ∃ v > (0:ℝ), ∃ a > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ),
@@ -30,11 +30,11 @@ theorem stable_visit_rate_remainder {ε q : ℝ} (hε : 0 < ε) (hq : 0 < q) :
         ∃ σ : ℝ, |σ| = 1 ∧ ∀ Z : Set (Path × Path), MeasurableSet Z →
         ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E, p ∉ Z → ∃ w ∉ Z,
           visitCompared (m*k) u (Q/t^2) K (J*t) H κ (linePrice u v) (ε*L*t)
-            (C*t) (ε*t) σ (3*ε*L*t) p w := by
+            (C*t) (c*t) σ (3*ε*L*t) p w := by
   filter_upwards [stable_bridge_uniform hε (half_pos hq),eventually_gt_atTop (0:ℕ)]
     with m hm hm' R hR
   obtain ⟨C,hC,Q,hQ,K,hK,J,hJ,H,hH,κ,hκ,v,hv,a,ha,hw⟩ :=
-    stable_visit_surplus hR hε hε (half_pos hq)
+    stable_visit_surplus hR hε hc (half_pos hq)
   refine ⟨C,hC,Q,hQ,K,hK,J,hJ,H,hH,κ,hκ,v,hv,min a (1/2),lt_min ha (by norm_num),?_⟩
   filter_upwards [hw,hm,self_mem_nhdsWithin] with u hw hm hu k hk hl hr h hh hh' hg t L
   change 0 < u at hu

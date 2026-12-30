@@ -32,7 +32,7 @@ def visitCompared (k : ℕ) [NeZero k] (u D K J H κ v T M b σ B : ℝ)
     let A := visitFlagLayout u D a
     let z := lineSteps k 0 u p
     let z' := lineSteps k 0 u w
-    (U.card:ℝ) ≤ M ∧ (V.card:ℝ) ≤ M ∧
+    (A.blocks.card:ℝ) ≤ b ∧ (U.card:ℝ) ≤ M ∧ (V.card:ℝ) ≤ M ∧
     (A.scheme u).fits u D K J H κ z ∧ (A.scheme u).fits u D K J H κ z' ∧
     (A.scheme u).partners D b z z' U V ∧
     ∃ (X : VisitWitness (A.scheme u) (A.group u) u D D K v T z U)
@@ -45,11 +45,17 @@ theorem visitCertified.compare [NeZero k] {b : ℝ} {V : Finset (Fin k)} {w : Pa
     (hy : visitCertified u t D K J H κ v T ρ C σ B a w V)
     (hp : ((visitFlagLayout u D a).scheme u).partners D b
       (lineSteps k 0 u p) (lineSteps k 0 u w) U V)
-    (hK : 0 ≤ K) (hσ : |σ| ≤ 1) :
+    (hK : 0 ≤ K) (hσ : |σ| ≤ 1) (hl : (l:ℝ) ≤ b) :
     visitCompared k u D K J H κ v T (C*t) b σ B p w := by
   obtain ⟨hu,_,hf,X,hx⟩ := hx
   obtain ⟨hv,_,hg,Y,hy⟩ := hy
-  exact ⟨l,r,a,U,V,hu,hv,hf,hg,hp,X,Y,hx,hy,
+  have hn : (visitFlagLayout u D a).blocks.card ≤ l := by
+    unfold visitFlagLayout
+    split
+    · change (visitFlagSet u D a).card ≤ l
+      exact card_image_le.trans ((card_le_univ _).trans_eq (Fintype.card_fin l))
+    exact Nat.zero_le _
+  exact ⟨l,r,a,U,V,(Nat.cast_le.mpr hn).trans hl,hu,hv,hf,hg,hp,X,Y,hx,hy,
     X.component_direction Y hp hf hg hK hσ hx hy⟩
 
 theorem stable_visit_compared {c C q : ℝ} (hc : 0 < c) (hC : 0 < C) (hq : 0 < q) :
@@ -68,7 +74,7 @@ theorem stable_visit_compared {c C q : ℝ} (hc : 0 < c) (hC : 0 < C) (hq : 0 < 
           visitCompared k u D K J H κ v T (C*t) (c*t) σ B p w := by
   obtain ⟨ρ,hρ,δ,hδ,h⟩ := stable_visit_flexible_law hc hC
   obtain ⟨d,hd,hb⟩ := visit_flag_budget hρ hδ
-  refine ⟨ρ,hρ,d,hd,?_⟩
+  refine ⟨ρ,hρ,min d c,lt_min hd hc,?_⟩
   intro d' hd' hle
   filter_upwards [stable_visit_length_union hρ hd' hq,self_mem_nhdsWithin] with
     u hl hu t k hk D K J H κ v T σ B A hκ hH hK hσ hf hm hs
@@ -77,7 +83,7 @@ theorem stable_visit_compared {c C q : ℝ} (hc : 0 < c) (hC : 0 < C) (hq : 0 < 
   refine hl (fun l r p => ∀ a U, A l r a p U → ∃ w V, A l r a w V ∧
     visitCompared k u D K J H κ v T (C*t) (c*t) σ B p w) ?_
   intro l r hl hr hl' hr'
-  have he := mul_le_mul_of_nonneg_right hle ht.le
+  have he := mul_le_mul_of_nonneg_right (le_min_iff.mp hle).1 ht.le
   obtain ⟨h₁,h₂⟩ := hb ht (hl'.trans he) (hr'.trans he)
   have ha := hs l r hl hr hl' hr'
   obtain ⟨E,_,hE,hp⟩ := h (K:=K) (D:=D) (fun a => (visitFlagLayout u D a).scheme u)
@@ -88,6 +94,7 @@ theorem stable_visit_compared {c C q : ℝ} (hc : 0 < c) (hC : 0 < C) (hq : 0 < 
   refine ⟨E,hE,?_⟩
   intro p hn a U hU
   obtain ⟨w,V,hw,hv⟩ := hp p hn a U hU
-  exact ⟨w,V,hw,(ha a p U hU).compare (ha a w V hw) hv hK hσ⟩
+  exact ⟨w,V,hw,(ha a p U hU).compare (ha a w V hw) hv hK hσ
+    (hl'.trans (mul_le_mul_of_nonneg_right (le_min_iff.mp hle).2 ht.le))⟩
 
 end OracleCount.GridCone
