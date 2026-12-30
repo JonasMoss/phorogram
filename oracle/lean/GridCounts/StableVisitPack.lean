@@ -59,7 +59,7 @@ theorem Route.farVisit_cell (hy : Route (latticeSites 0 u) 0 L y m)
     ⌊y i/D⌋₊ ∈ (occupiedCells D y m).filter (deepVisitOpt u L D W) := by
   exact hy.farVisitAt_cell (v:=0) hD hi
 
-private theorem Route.visit_credit (hy : Route (latticeSites 0 u) 0 L y m)
+private theorem Route.visit_credit {S : Set ℝ} (hy : Route S 0 L y m)
     (hD : 0 < D) (hd : 0 < d) (t : ℝ) (I : Finset ℕ) (a : ℕ)
     (hI : ∀ i ∈ I, i < m ∧ ⌊y i/D⌋₊ = a) :
     (∑ i ∈ I, min 1 ((y (i+1)-y i)*t^2/d)) ≤ 1 + D*t^2/d := by
@@ -92,7 +92,7 @@ private theorem Route.visit_credit (hy : Route (latticeSites 0 u) 0 L y m)
   exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right
     (show (∑ i ∈ I.erase r, (y (i+1)-y i)) ≤ D by linarith only [h₁,h₂,h₃]) (sq_nonneg _)) hd.le
 
-theorem Route.visit_pack_of_cells (hy : Route (latticeSites 0 u) 0 L y m)
+theorem Route.visit_pack_of_cells {S : Set ℝ} (hy : Route S 0 L y m)
     (t : ℝ) (hD : 0 < D) (hd : 0 < d) {I C : Finset ℕ} (hi : I ⊆ range m)
     (hf : ∀ i ∈ I, ⌊y i/D⌋₊ ∈ C) :
     (I.card:ℝ) ≤ (m:ℝ) - bridgeClip t d y m + (1 + D*t^2/d)*C.card := by
