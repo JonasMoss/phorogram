@@ -13,8 +13,8 @@ would therefore give a uniform gap. The [score derivatives](#risk-from-the-width
 give a strict lower bound for risk. The [curvature inequality](#curvature-along-rays-of-prices)
 forces the bias to exceed a third of the risk at any minimiser.
 
-At width $1.9$ and price zero the comparison with equal bins
-is open. The [cell test](#a-one-sided-test-using-the-minimum-in-each-cell)
+At width $1.9$ and price zero a deterministic comparison
+with equal bins is open. The [cell test](#a-one-sided-test-using-the-minimum-in-each-cell)
 bounds the continuous risk using the difference of two expected
 scores and an explicit time correction. Both scores can be
 [updated one cell at a time](#reading-one-cell-at-a-time).
@@ -22,7 +22,38 @@ There are two ways to check the upper score. One uses
 [averages of score vectors](#averaging-several-next-vectors)
 with [one-cell integrals](#integrating-a-certificate-row).
 The other [groups successive bins](#keeping-the-best-split-inside-each-group)
-into a matrix indexed by durations. The
+into a matrix indexed by durations. With sixteen cells
+per floor, its [first 33 group sizes](#a-window-measured-from-the-preceding-cut)
+cannot meet the proposed budget. Comparing
+[three neighboring cut positions](#using-two-preceding-cut-positions)
+gives $P_G<1.175$ (**Computer-assisted** for both results).
+The seven-bin [lower](#a-sharper-statistical-test-at-seven-bins)
+and [upper](#an-upper-confidence-endpoint-for-seven-bins)
+tests place the optimised matrix threshold between 1.2365
+and 1.247. With the same count,
+[keeping only the span and pricing the ends](#a-statistical-comparison-at-the-same-count)
+puts the threshold between 1.159 and 1.195 (**Simulation** for the
+joint comparison). Even [zero prices](#a-statistical-comparison-at-the-same-count)
+suffice for a strict statistical improvement.
+A [direct test](#direct-confidence-bound-for-the-upper-pressure)
+gives a statistical upper endpoint of $0.867190$ for
+$P_G$ at error level $10^{-12}$ (**Simulation**). Combining
+it with a [continuous lower score](#a-lower-confidence-bound-for-the-continuous-score)
+clears the equal-bin benchmark at this one tuning
+(**Simulation**). [Counting the relevant spans](#the-error-for-a-fixed-bin-count)
+explains why grouping by a fixed number of bins costs
+an extra factor of $\sqrt{\log k}$ compared with
+[grouping by distance](#ending-a-group-at-a-prescribed-distance)
+at comparable spans (**Paper**).
+[Keeping only the span](#keeping-only-the-span-for-a-fixed-count)
+improves the constant term, and
+[pricing the endpoints](#balancing-the-two-duration-choices)
+helps even at a fixed count. The [next term for distance](#the-next-term-in-the-distance-rule)
+and the [fixed-count price gain](#comparing-endpoint-prices-at-large-fixed-count)
+quantify these effects (**Paper**). A
+[common correction using recent cells](#how-much-history-a-common-correction-needs)
+can improve this rate by a power of $k$ precisely at
+logarithmic history length or larger (**Paper**). The
 [separate score estimates](#a-matrix-using-only-the-previous-duration)
 suggest a margin at sixteen cells per floor (**Simulation**).
 The [remaining calculation](#what-remains-to-certify) gives a
@@ -4668,6 +4699,4418 @@ and to the intercept for $\theta\ge1$. The checker tests
 the two resulting quadratics separately at the claimed
 threshold. This rules out six bins for that upper-score
 budget, without deciding the value of $P_G$.
+
+#### Choosing five cuts together
+
+**Two positions per cut (Computer-assisted).** At $m=16,d=1.9$,
+the sign of a single increment between each pair of candidate
+positions suffices to prove $z_7>0.880$. Thus seven bins cannot
+meet the proposed $0.872$ budget for the upper pressure, either.
+The [rational checker](../sim/homogeneous/check-local-pressure.py)
+verifies this and the limitation on fixed lists below. An
+independent AI agent checked the argument and code. No human
+has read this.
+
+Keep the preceding and last durations independent with the
+same law as in the six-bin calculation. Choose the total of
+the first six durations as $96+a$, independently, with mass
+proportional to $0.92^a$ on $0\le a\le60$. Put
+$r=\min(5,\lfloor a/2\rfloor)$. Start the six durations
+at 16. Distribute $a-2r$ extra sites evenly, giving the
+remainder to the last bins. Add two sites to each of the
+last $r$ bins. Call the resulting durations $b_1,\ldots,b_6$.
+
+At each of the last $r$ internal cuts among these six bins,
+either keep the cut or move it two sites to the right.
+Write $e_i$ for the shift after bin $i$, zero at all other
+positions including both ends. The durations become
+$b_i+e_i-e_{i-1}$. The checker verifies feasibility for every
+choice and every $a$. In particular the site **between**
+the two possible cut positions is always a continuation.
+If the earlier cut is used, this site has age one in a
+bin of length at least 18. If the later cut is used it
+is one site before the end of a bin of length at least 18.
+
+Use the earlier cut for a positive increment at that
+intervening site, the later cut otherwise. Under the
+normalised exponential law of any specified list the
+$r$ tested sites are independent, each with probability
+at least $\Phi(16h^{3/2}\theta)$ of selecting that list's
+choice. This uses the coefficient $(q-2a')h$ at age $a'$
+of a duration $q$, including its sign. The events selecting
+the $2^r$ lists partition the paths. Sum their integrals
+and bound the arithmetic mean of their matrix products
+by the geometric mean from below. The resulting log
+lower bound is the **uniform** mean of the log products
+plus at least
+$$
+ r\log(2\Phi(0.65\theta))\ \ge\ 0.39r\min(\theta,1).
+$$
+Use concavity up to one and monotonicity thereafter.
+At one use the same Gaussian density bound as at six bins.
+
+Average the transition counts over the uniform shifts,
+the spare length and the two outer durations. Only the
+two labels contribute to the row entropy. The factor $2^r$
+has already been counted in the sign gain. As in the
+six-bin proof add $0.39 E r/7$ to either the slope or
+the intercept. Both quadratic checks pass with secants
+at $0.72$ and log tangent at $1.025$.
+
+**How many fixed tuples are needed (Computer-assisted).** At
+$m=16,d=1.9$ no test using just one fixed tuple per label
+$(p,q,s)$ in place of the within-group maximum can prove
+a lower bound of $0.808$ on $z_k$ for any $k\ge7$. Even
+the maximum over $2^{k-6}$ fixed tuples per label cannot
+reach $0.872$ for any $k\ge6$. Tuples may depend on
+$(p,q,s)$ and on the test parameters. They are fixed before
+seeing the cells. This limits lower bounds obtained solely by
+this restriction, including those with an optimised conditional
+label law. It gives no upper bound on $z_k$ or $P_G$.
+
+To check this, use $u_p=M_{p,16}(\theta)$. The same
+nonpositive covariance as in the swap argument, with tilt
+at $16,16$ and nonnegative exponents proportional to
+$p-16,q-16$, gives
+$$
+ T_{pq}u_q/u_p\le T_{16,q}M_{16,q}/M_{16,16}.
+$$
+Let $b_i$ bound this last expression at $q=16+i$ for
+$i=0,\ldots,16$. Use the rational checker to take decreasing,
+strictly log-concave bounds. For a given final duration and
+sum of the first $n=k-1$ durations, the product of these
+bounds is greatest when the first $n$ durations differ
+by at most one. Indeed moving one site from the larger of
+two durations to the smaller increases the product if
+they differ by at least two. Thus for one fixed tuple
+per label the row ratio is at most
+$$
+ R_n=\left(\sum_i b_i\right)
+ \left[b_{16}^n+\sum_{i=0}^{15}\sum_{j=0}^{n-1}
+                    b_i^{n-j} b_{i+1}^{j}\right].
+$$
+For $N$ tuples take $NR_n$ by summing the exponentials.
+The sequence $R_n$ is log-concave. Indeed, set
+$c_i=(1-b_{i+1}/b_i)^{-1}$ and $c_{16}=1$. The brackets,
+divided by $b_0^n$, equal
+$$
+ c_0-\sum_{i=1}^{16}(c_{i-1}-c_i)(b_i/b_0)^n.
+$$
+This is positive and concave in $n>0$ since the $c_i$
+decrease. Hence $R_{n+1}/R_n$ is nonincreasing.
+
+At $z=0.808,\beta=0.7505,v=1.0485$ the checker gives
+$R_6<1$ and $R_6<R_5$. At $z=0.872,\beta=0.801,v=1.054$
+it gives $R_5<0.992$ and $R_6/R_5<0.476$. Thus in the
+second case $R_{k-1}<0.992(0.476)^{k-6}$.
+The stated restricted matrices have spectral radius
+strictly below one at these parameters, with the bounds
+persisting just below the respective targets by continuity
+for each fixed $k$ (there are finitely many lists).
+An independent AI agent checked the proof and code. No human
+has read this.
+
+#### A window measured from the preceding cut
+
+**Result (Computer-assisted).** At $m=16,d=1.9$ no group of
+at most 33 bins can certify $P_G<0.872$ by this grouped
+matrix. The [rational bounds](../sim/homogeneous/check-local-pressure.py)
+give the following strict lower bounds on $z_k$. They do
+not give lower bounds on $P_G$. An independent AI agent
+reviewed the proof and code, including the entropy bound
+and the conditioning on the next duration.
+No human has read this.
+
+| $k$ | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| lower bound | 1.31 | 1.24 | 1.19 | 1.15 | 1.123 | 1.09 | 1.06 | 1.03 | 1.02 | 1.00 |
+
+| $k$ | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| lower bound | .99 | .98 | .97 | .96 | .95 | .93 | .916 | .913 | .909 | .906 |
+
+| $k$ | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| lower bound | .903 | .900 | .897 | .894 | .891 | .888 | .885 | .882 | .879 | .876 | .8727 |
+
+The first $k-2$ cuts search disjoint windows. The trial
+law first samples their locations. Given these locations,
+a long following bin can reward a larger rise from the
+current minimum. We exploit this dependence in the
+integral while keeping a simple rule for the cuts.
+
+**Choosing the splits.** First rescale the cells by the
+common radial tilt as in the duration matrix. Their drops
+and rises can now be generated from independent standard
+Brownian cells, with multiplier $\theta h^{3/2}$ on the
+noise coefficients in sites. In particular fresh Brownian
+paths inside the cells suffice. The radial change of measure
+is only on the cell drops and rises.
+
+Set $n=k-2$ and start at site zero. For each of the first
+$n$ durations look at the window of $L\le16$ cells starting
+16 cells after the preceding cut. Write $W$ for the
+standard Brownian path on this window starting from zero.
+Let $T$ minimise $B_t=W_t+F(t)$ there. Write
+$$
+ \omega=\theta h^{3/2},\quad b_0=(L-1)/2,\quad
+ V=\sum_{i=0}^{L-1}(i-b_0)^2,\quad
+ F(t)=\mu t+\kappa\omega P(t),
+$$
+where $P$ starts at zero with slope $i-b_0$ on cell $i$.
+Thus $P(L)=0$ and $\sum_{i=1}^{L-1}P(i)=-V$.
+We may change this deterministic drift separately for
+each tilt. Its varying slope lets us account for part of
+the continuation score by changing measure.
+Use the cut cell at index $e=\lfloor T\rfloor$ of the
+window, giving duration $16+e$. To lower bound the cut
+score we may use the height of $W$ at $T$. Its true
+minimum in the cell can only increase the score since
+both adjacent durations are positive. Leave the last two
+durations $u,q$ free on $16,\ldots,32$.
+
+The windows are disjoint since each new start is at least
+16 cells later. For fixed span and final duration, prefix
+choices that first differ at a given window use disjoint
+events. The same prefix then determines $u$ uniquely.
+Every window fits within its group's span since a duration
+of at least 16 follows it. Thus one can sum the integrals
+on these events without overcounting. Equivalently,
+after summing over labels one integrates over $n$
+independent windows and sums over $u,q$. For a direct
+verification, fix all $e$'s and both terminal durations
+first. The windows are at deterministic positions and
+the remaining cells have their product law. Summing over
+the $e$'s reassembles the integral over independent windows.
+
+**One window.** Let $b=16+e$ and let $R$ be the following
+duration. Write $D=B_0-B_T$, $Y=B_L-B_T$, $f=L-1-e$
+and $H_i=B_i-B_T$. Summing the continuation coefficients
+on both sides by parts and inserting $W=B-F$ gives the
+following lower bound on the window score in noise units,
+$$
+ (16-e)D+(R-2f)Y+2\sum_{i=1}^{L-1}H_i
+ +(b+R)F(T)-(R-2f)F(L)-2\sum_{i=1}^{L-1}F(i).
+$$
+Multiply by $\omega$ for the exponential. Using standard
+Brownian motion as reference for $B$ adds the log density
+$$
+ \mu(Y-D)-L\mu^2/2+
+ \kappa\omega\left[b_0(D+Y)-\sum_{i=1}^{L-1} H_i\right]
+ -\kappa^2\omega^2 V/2.
+$$
+This follows by multiplying the normal increment densities
+since the drift is linear on each cell. Together these give
+a contribution in the exponent of at least
+$\mu(Y-D)-L\mu^2/2+\omega J+\omega^2 I$ where
+$$
+\begin{aligned}
+ J={}&(16-e+\kappa b_0)D+(R-2f+\kappa b_0)Y+
+       (2-\kappa)\sum_{i=1}^{L-1}H_i\\
+    &+\mu\{bT-e(e+1)-R(L-T)+f(f+1)\},\\
+ I={}&\kappa[(b+R)P(T)+2V-\kappa V/2].
+\end{aligned}
+$$
+Here $P(T)=(e-b_0)T-e(e+1)/2$.
+
+Let $\nu$ be the law of $16+e$ and $\tau$ the terminal
+law in the checker. Use three independent draws from
+$\tau$ for the preceding duration $p$ and the last two
+$u,q$. Let
+$A,D_0$ be the usual mean cubic and mean duration for
+$(n\nu+2\tau)/k$. Define $C$ as $h^3/(2k)$ times the
+expected sum of $(b-2j)^2$ over all continuation cells
+outside the windows. Here $b$ denotes the current
+duration and $j$ its age. Start at age one or, after a
+window, at $L-e$. Stop before age $16$ when another
+window follows, otherwise before $b$.
+
+For the trial, sample all the times $T$ independently
+of each other and of $p,u,q$. Given these, choose the window
+paths independently, allowing the right side in each
+window to depend on $R$. This can reward larger rises
+when the next bin is longer. It changes no part of the
+rule selecting the competing path. For $R$ with law
+$\sigma=\nu$ or $\tau$ set
+$$
+ G_\sigma(\theta)=\omega E J+\omega^2 E I-K_\sigma,
+$$
+where $K_\sigma$ bounds the relative entropy of the time
+law and mean conditional path law against the standard
+Brownian reference, plus $\mu E(D-Y)+L\mu^2/2$. Sum the
+conditional entropies by the chain rule, averaging over
+all the sampled times and terminal durations. Then Jensen
+in the row integral and averaging over $p$ show that
+spectral radius at most one requires
+$$
+\begin{aligned}
+ \theta w(zhD_0+A)\ \ge\ &
+ \tfrac32D_0(w^2-1-2\log w)+C\theta^2\\
+ &+\frac{2H(\tau)+g(\theta)+(n-1)G_\nu(\theta)+G_\tau(\theta)}{k},
+\end{aligned}
+$$
+where $w=\sqrt v$ and
+$g(\theta)=E[\log M_{p,b_1}(\theta)+\log M_{u,q}(\theta)]$,
+$b_1\sim\nu$ independent of $p$. These are the two cut
+cells outside the windows. All remaining uncovered cells
+give the displayed Gaussian factor. The two terminal
+entropies come from the free choices of $u,q$ and the
+vector terms cancel by the identical laws of $p,q$.
+There is no further entropy for the hidden $e$'s.
+Use the same quadratic test as for single durations,
+with secants for $g$ at $0.69,0.55,0.36$ respectively
+for $3\le k\le9$, $10\le k\le18$ and $19\le k\le33$,
+of step $10^{-5}$. The window lengths for these three
+ranges are $12,12,14$.
+
+**Trial law on a window.** First describe it relative
+to standard Brownian motion on $B$. By the
+[two-sided meander law](critical-curve.md#2-two-sides-of-a-brownian-minimum),
+$T$ has the arcsine law on $[0,L]$. Conditional on $T$
+the sides from the minimum are independent meanders.
+On a side of length $x$, the endpoint divided by
+$\sqrt{x}$ is Rayleigh. Conditional on the endpoint
+the side is a radial three-dimensional Brownian bridge.
+
+Use the following representation of a side. Take
+$Z=(Z_1,Z_2,0)$ with two independent standard normals and
+an independent standard three-dimensional Brownian bridge
+$U^*$ of length $x$. At distance $r$ from the minimum take
+the norm of
+$$
+ (r/\sqrt x)Z+U^*_r .
+$$
+Rotational invariance gives the stated conditional law.
+For $x>0$ put $\psi(r)=\sqrt{3/x^3}\,r(x-r)$. It vanishes
+at both endpoints and $\int_0^x(\psi')^2=1$. Thus the
+bridge has an independent standard normal vector coefficient
+on $\psi$, by Gaussian projection in each coordinate.
+In a preliminary trial, replace the endpoint vector by
+$sZ$ and the bridge coefficient $V_0$ by $cZ+\sqrt{1+g}\,V_0$,
+using the original independent normals. The relative
+entropy against the original law is at most
+$$
+ s^2-1-2\log s+c^2+\tfrac32(g-\log(1+g)).
+$$
+This follows from the chain rule for the joint Gaussian
+law and data processing under the norm. The endpoint
+has mean $\sqrt{\pi/2}\,s\sqrt{x}$. At an internal
+integer point $i$ sites from the outer end of this side,
+put $r=x-i$ and
+$$
+ m=s r/\sqrt{x}+c\psi(r),\qquad
+ b=\sqrt{ir/x+g\psi(r)^2}.
+$$
+The three independent coordinates have variances
+$m^2+b^2,m^2+b^2,b^2$. By uniform direction in three
+dimensions the mean height is
+$$
+ N(m,b)=\sqrt{8/\pi}\int_0^1\sqrt{b^2+m^2(1-u^2)}\,du.
+$$
+It is convex and increasing in $m,b\ge0$.
+
+**Endpoint map.** The following duration $R$ is independent
+of the current time. Write $a,v_R$ for its mean and
+variance under $\sigma$. With independent side variables
+conditional on all times and terminal durations, refine
+the trial as follows. On each side replace the
+trial endpoint $sZ$ by
+$$
+ (s+U+\eta f_0(X))Z,\qquad
+ X=|Z|^2/2,\quad f_0(X)=e^{-X}-1/4 .
+$$
+Here $X$ has the unit exponential law, $U=\lambda(R-a)$
+on the right and $U=0$ on the left. Keep the bridge
+coefficient $cZ+\sqrt{1+g}\,V_0$ with the *original*
+standard normals. The map of $Z$ is invertible as shown
+below, so the conditional bridge entropy stays the same.
+Indeed given the transformed endpoint vector we also
+know $Z$ and hence the shift of the bridge coefficient.
+The mean endpoint on a side of length $x$, averaged over
+$R$, becomes
+$$
+ \sqrt{\pi x/2}\,[s+\eta(1/\sqrt8-1/4)].
+$$
+For the product $RY$ add $\lambda v_R\sqrt{\pi x/2}$
+to $a$ times this right endpoint mean. All other
+explicit factors of $R$ can use $a$ directly.
+
+The two Jacobian factors of the endpoint map are
+$s+U+\eta f_i(X)$, $i=0,1$, with
+$f_1(X)=(1-2X)e^{-X}-1/4$. Both functions are bounded
+below by $-0.7$ by differentiation. The checker verifies
+$u=s-\lambda(a-16)-0.7\eta>0$ with $\lambda=0$ on
+the left. Thus the map increases the radius strictly
+from zero to infinity. For $m_j=E U^j$ and
+$b_j=\eta^j E(f_0^j+f_1^j)$ the increase in the entropy
+bound averaged over $R$ is at most
+$$
+ m_2+\tfrac7{144}\eta^2+
+ \frac{2m_2+b_2}{2s^2}-\frac{2m_3+b_3}{3s^3}
+ +\frac{2m_4+6m_2 b_2+b_4}{4s^3u}.
+$$
+Indeed $E[X f_0]=0$, $E[X f_0^2]=7/144$, and the
+unscaled moments $E(f_0^j+f_1^j)$ for $j=1,2,3,4$
+are $0,85/216,-1/72,497473/3600000$ by integrating
+$E[X^j e^{-iX}]=j!/(i+1)^{j+1}$.
+The first two terms above are the change in Gaussian
+energy. For the inverse Jacobian use
+$-\log(1+x)\le -x+x^2/2-x^3/3+s x^4/(4u)$ when
+$1+x\ge u/s$, by integrating the geometric remainder.
+
+**Internal heights.** At the point $i$ from the outside
+end write $\rho=(x-i)/\sqrt x$, and let $m,b'$ be the
+two coordinates for the preliminary mean norm. Relative
+to the Gaussian vector $mZ+b'G$, with $G$ a standard
+three-dimensional normal independent of $Z$, the new
+term is $\rho(U+\eta f_0(X))Z$. Within a time part
+$s,c,g,\lambda,\eta$ are fixed and $R$ is independent of
+$T$. For fixed $m,b',\rho$ take the mean over $G,Z,R$.
+The mean norm is convex in these three coordinates.
+Let $m_*,b_*,\rho_*$ be the chord lower bounds on their
+conditional means. Use the supporting plane at
+$(m_*,b_*,0)$. The first two slopes are nonnegative by
+the formula for $N$. The third slope $S$ is nonnegative
+as shown below. Thus after averaging within this part
+the mean height is at least
+$$
+ N(m_*,b_*)+\rho_* S .
+$$
+
+At $(m,b',0)$ the third slope is
+$$
+ \eta\left[\frac{N_m(m/\sqrt2,b')}{2\sqrt2}
+                     -\frac{N_m(m,b')}{4}\right].
+$$
+The term in $U$ cancels by independence. Weighting
+the planar normal by $e^{-X}$ gives half the mass and
+halves the coordinate variances. Differentiate the
+angular integral for $N$ to bound this slope below by
+$$
+ \frac{\eta\sqrt{8/\pi}\,m^3}{15AB(A+B)},\qquad
+ A=\sqrt{(b')^2+6m^2/7},\quad B=\sqrt{(b')^2+3m^2/7}.
+$$
+Indeed put $z=1-u^2$ in the angular integrand. Rationalise
+the difference of reciprocal square roots. The resulting
+integrand after extracting $\eta\sqrt{8/\pi}\,m^3/8$ is
+$z^2/[A_z B_z(A_z+B_z)]$, where $A_z,B_z$ replace $6/7$
+by $z$. The reciprocal factor is log-convex, hence
+convex, in $z$ since each denominator factor is positive
+and concave.
+Use Jensen with weight $z^2$ of mass $8/15$ and weighted
+mean of $z$ equal to $6/7$. A zero $m$ needs no gain.
+
+**Rational enclosures.** Write $T=t_e(u)$, $0<u<1$,
+using $t_0(u)=u^2$, $t_{L-1}(u)=L-(1-u)^2$, and
+$t_e(u)=e+u$ otherwise. Split each unit interval into
+twelve equal parts. Choose the part with mass $p_*$
+proportional to the piecewise linear weight at its
+midpoint, given in the checker at $0,1/2,1$ for each $e$.
+Within the part take $u$ uniform. Write $t=E T$ there,
+computed exactly by Simpson's rule. The time entropy is
+at most the average of
+$$
+ \log(12p_*\pi\sqrt{\Delta}),\qquad
+ \Delta=\begin{cases}
+ (L-t)/4 & e=0,\\
+ t/4 & e=L-1,\\
+ t(L-t)&\text{otherwise}.
+ \end{cases}
+$$
+Indeed the reference density in $u$ is
+$t_e'(u)/(\pi\sqrt{T(L-T)})$. Cancel the endpoint
+factors and use concavity of log. To get $K_\sigma$, add the
+two mean side costs and
+$\mu(E D-E Y)+L\mu^2/2$ for the drift.
+
+Each row of the two tables in the checker gives the
+three density weights, then the two pairs of endpoint
+scales $s$ in thousandths. Use linear interpolation at
+the midpoint of a time part. In the middle range keep
+the short table's weights and replace every $s$ by
+$1+0.7(s-1)$. With constants from the checker take
+$$
+ (c,g)=(c_0,g_0)(E x/L)^{3/2},\qquad
+ \eta_{\rm left}=\eta_1\sqrt{t/L},\qquad
+ \eta_{\rm right}=\eta_2,\qquad
+ \lambda_{\rm right}=\lambda_0\sqrt{(L-t)/L}.
+$$
+Use the mean side length $E x$ in the part and round
+the power $3/2$ and the two square roots down to
+$10^{-18}$ before multiplying by the constants.
+
+The endpoint means have the chord lower bound and the
+Jensen upper bound for $\sqrt{x}$, choosing the correct
+direction even if $a-2f+\kappa b_0<0$. For internal heights use
+the chord lower bounds on the conditional means of $m,b,\rho$
+and the supporting plane above, using $2-\kappa\ge0$. Indeed
+as functions of $x\ge i$, $m,b,\rho$ are increasing and
+concave since $s\ge\sqrt3 c$ and $0\le3g\le1$. For $m$ expand it as
+$s\sqrt{x}-(s-\sqrt3 c)i/\sqrt{x}-\sqrt3 c i^2/x^{3/2}$.
+Setting $s=1,c=0$ gives $\rho$. For $b^2$, putting
+$z=i/x$, differentiate
+$i[1-z+3gz(1-z)^2]$ twice in $x$. The sign of the
+second derivative is that of $-1+3g(1-6z+6z^2)\le0$
+and the first derivative is nonnegative. The required
+compositions in $u$ preserve concavity. On the short
+side $x=u^2$ or $(1-u)^2$ only the endpoint is used and
+its square root is affine.
+
+Finally for $z=m^2/(m^2+b^2)$ use the expansion
+$\int_0^1\sqrt{1-zu^2}\,du=1-\sum_{j\ge1}a_j z^j$
+with $a_j=|\binom{1/2}j|/(2j+1)>0$.
+The negative tail after twelve terms costs at most
+$z^{13}(1-\pi/4-\sum_{j=1}^{12}a_j)$ by evaluation at
+one. The code uses rational bounds throughout. For the
+last step use the tangent to $\log w$ listed in the
+checker for each $k$. All quadratic margins are strictly
+positive, so the inequalities also exclude some larger
+value of $z$ by continuity.
+
+#### An upper bound from neighboring paths
+
+**Result (Computer-assisted).** At $m=16,d=1.9$ we have
+$$
+ z_7<1.297,\qquad z_{64}<1.210,\qquad P_G<1.197 .
+$$
+In fact $z_k<1.197$ for all sufficiently large $k$.
+This calculation uses a signed matrix of order 253
+irrespective of group size. Its [second-order extension](#using-two-preceding-cut-positions)
+tightens all three bounds. The [integer checker](../sim/homogeneous/check-local-filter.py)
+verifies the numerical inequalities. An independent AI agent
+checked the argument, tested the matrix against direct
+enumeration and reviewed the enclosures. No human has read this.
+
+**Why compare neighbors?** Bounding a maximum by a sum
+charges for both paths even if they always score alike.
+Instead put the square roots of the exponential weights
+in a vector. Take a difference along each movable cut,
+one coordinate at a time. A suitable normalization keeps
+the sum of squares an upper bound. This makes a saving
+when moving a cut by one site often changes little.
+
+**One coordinate.** Fix $p,q,s$ in the
+[grouped matrix](#keeping-the-best-split-inside-each-group).
+The first $k-2$ internal cut sites are the free coordinates.
+The remaining cut is fixed at $s-q$. For each feasible
+list put $X$ equal to the exponential of **half** its
+individual exponent in that matrix, including the common
+cell term. We want $E\max X^2$.
+
+Holding all other coordinates fixed, the possible sites
+for one cut form an integer interval. On that interval
+transform a vector $x$ to $y$ by
+$$
+ y_{\min}=x_{\min},\qquad
+ y_j=(x_j-r_jx_{j-1})/\sqrt{1-r_j^2}\quad(j>\min)
+$$
+with $0\le r_j<1$. Here $\min$ denotes the lowest feasible
+site. Every row of the inverse has Euclidean norm one.
+Indeed in $x_j=\sqrt{1-r_j^2}y_j+r_j x_{j-1}$ the two
+terms use disjoint sets of $y$ coordinates. Apply these
+transforms from the first free cut to the last. On
+undoing them one at a time the maximum squared entry is
+bounded by a sum of squares on that coordinate, by
+Cauchy–Schwarz. More explicitly, reconstructing one
+original entry branches first over the possible values
+of the first cut, then over the second, and so on. At
+each branch the squared coefficients sum to one. Branches
+cannot meet again as later operations preserve every
+earlier choice. The inverse row still has norm one. Thus
+$$
+ \max X^2\ \le\ \sum_{\text{anchors }H} \widehat X(H)^2
+$$
+where $\widehat X$ is the transformed vector and each
+anchor is a feasible list of cut sites.
+
+**Two paths in the square.** Expand each transformed entry
+from the last free cut back to the first. If its anchor
+site is $H_i$, the site in the first path is $H_i-x$
+and in the second is $H_i-y$, with $x,y\in\{0,1\}$.
+All offsets at fixed cuts are zero. A state ending at
+the current cut is
+$$
+ (u,e,f,x,y),\qquad
+ 16\le u-x\le u-x+e\le32,\qquad
+ 16\le u-y\le u-y+f\le32 .
+$$
+Here $16\le u\le32$ is the preceding anchor duration and
+$e,f$ are the two offsets at its left endpoint. The
+inequalities check each gap first after shifting its right
+endpoint and then after shifting both. They are necessary
+and sufficient since expansion proceeds right to left.
+A transition goes to $(v_0,x,y,X',Y')$ with anchor duration
+$v_0$. The two pairs of durations
+at the current cut are
+$$
+ (p_1,a_1)=(u-x+e,v_0-X'+x),\qquad
+ (p_2,a_2)=(u-y+f,v_0-Y'+y).
+$$
+When deciding the first path's coefficient the left cut
+is still at its anchor and the right one has already
+moved. The two gaps before moving the current cut are
+therefore $u,w=v_0-X'$. At $u=16$ or $w=32$ it is the
+lowest site and only $x=0$ is possible, with coefficient
+one. Otherwise take
+$$
+ 0\le t<1,\quad r_j=2t/(1+t^2),\qquad
+ \text{coefficient}=
+ \begin{cases}
+ (1+t^2)/(1-t^2)&x=0,\\
+ -2t/(1-t^2)&x=1.
+ \end{cases}
+$$
+Use $w=v_0-Y'$ and $y$ for the second path. Multiply both
+coefficients at each free cut. Fixed cuts use coefficient one.
+
+**Choosing the coefficients from the cells.** The inverse
+row proof is pointwise. The rule can read the cells,
+provided it gives the same $r_j$ for both terms in a
+difference. After radial rescaling, work in standard units
+on each cell. Let $D,Y$ denote the unit drop and rise,
+and put $b(x)=\min(11,\lfloor4x\rfloor)$. At anchor
+site $j$ use
+$$
+ \Delta=b(Y_{j-1})-b(D_j).
+$$
+Before binning, $Y_{j-1}-D_j$ is exactly the change in
+minimum height between the two candidate cells. A small
+change suggests a large $r_j$. The four parameters
+in the checker give the trial
+$$
+ d_0=s_0(1+a_0(u+w-40))(\Delta/4+b_0(u-w-1)),\quad
+ r'=\exp(-\sqrt{m_0^2+d_0^2}).
+$$
+Use $t$ equal to $r'/(1+\sqrt{1-(r')^2})$ rounded to
+a thousandth. Floating point is only used to propose these
+rational numbers. For any choices passing the range check
+the proof uses their exact values. In the product of the
+two coefficients use the **same** $\Delta$, with each
+path's own gap $w$.
+
+**Integrating a transition.**
+Put $\ell=\tfrac32(v-1-\log v)$ and $c=\theta h^{3/2}$.
+Use the two paths' average exponent. For the deterministic
+and radial terms multiply by
+$$
+ \exp\left\{(\ell-\beta zh)(a_1+a_2)/2
+              -\beta(A_{a_1}+A_{a_2})/2\right\}.
+$$
+This allocates the radial factors correctly in the product
+since the lengths in each path sum to $s$. Integrate cells
+from the earlier current cut to just before the earlier
+next cut, thus partitioning the cells without gaps. Relative
+to the current anchor these indices are
+$-\max(x,y)\le j<v_0-\max(X',Y')$.
+For path one put $i=j+x$. Its coefficients on the unit
+drop and rise, before multiplication by $c$, are
+$$
+ (p_1,a_1)\quad(i=0),\qquad
+ (-d,d)\quad(i\ne0),\qquad
+ d=\begin{cases}-p_1-2i&i<0,\\a_1-2i&i>0.\end{cases}
+$$
+The negative case is the preceding bin's last continuation.
+For path two use $j+y,p_2,a_2$. Average the two coefficient
+pairs. If both continue, integrate the normal increment
+to give $\exp(c^2\bar d^2/2)$. Otherwise use the same
+Maxwell moment as in the duration matrix with the averaged
+coefficients, which may be signed.
+
+**Integrating the coefficients.** For fixed paths the
+normalized cell laws after weighting by their average
+exponent are independent. Every free anchor reads just
+two cells, at its own site and the site immediately
+before it. Different anchors read disjoint pairs. Thus
+we multiply the unconditional moment factors by the
+expected coefficient products under these normalized
+laws, one expectation for each free transition. The site
+just before an anchor may have contributed its moment
+on the previous transition. Its tilted law is known
+from the current state and the next state, by the same
+coefficient formula at $j=-1$. This uses its normalizing
+moment only once.
+
+To integrate the binned rise of a cell with tilt
+$\exp(\lambda D+\eta Y)$, put
+$G(x)=\int_0^\infty e^{xl}\varphi(l)\,dl$. Direct integration
+of the joint density gives
+$$
+ E[e^{\lambda D+\eta Y}\mathbf1_{\{Y\ge d\}}]
+ =2e^{\eta d-d^2/2}
+  \frac{\eta G(\eta-d)-\lambda G(\lambda-d)}{\eta-\lambda}.
+$$
+Indeed shift $Y$ by $d$, integrate along lines of constant
+$D+Y$ and use $G'(x)=xG(x)+\varphi(0)$. For equal slopes
+take the derivative of $xG(x-d)$ at their common value.
+Difference the tails, retaining the entire final tail,
+and divide by the value at $d=0$. For a binned drop
+interchange the slopes. Multiply the two bin probabilities,
+then average the product of the two signed coefficients.
+
+**Matrix test.** Sum over anchors, including all feasible
+spans. Let $B$ take the first transition from
+$(p,0,0,0,0)$, $M$ a free transition, and $C$ the last
+transition into $(q,0,0,0,0)$. The coefficients at the
+first and last transitions are one. These definitions give
+$$
+ 0<T^{[k]}\le B M^{k-2} C\qquad(k\ge2)
+$$
+entrywise. There are 253 states and 16,005 allowed
+transitions of $M$. Its signs matter. The product is
+nonnegative by its sum of squares representation.
+
+The checker uses the following parameters and positive
+right vectors recorded in the code. The last column
+bounds the largest component ratio for the product.
+
+| $k$ | $z$ | $\beta$ | $v$ | $(m_0,s_0,a_0,b_0)$ | Ratio at most |
+|--:|--:|--:|--:|:--|--:|
+| 7 | 1.297 | 0.850 | 1.082 | (0.14, 0.64, 0.033, 0.018) | 0.996795 |
+| 64 | 1.210 | 0.755 | 1.070 | (0.13, 0.57, 0.036, 0.016) | 0.911099 |
+
+At $z=1.197$, take $\beta=0.745,v=1.069$,
+$(m_0,s_0,a_0,b_0)=(0.13,0.56,0.036,0.016)$ and
+$\alpha=0.99956633$. The checker gives
+$$
+ \|M^7-\alpha M^6\|_\infty\le0.000080<1-\alpha .
+$$
+Indeed any eigenvalue $\lambda$ of modulus at least one
+would give $|\lambda|^6|\lambda-\alpha|\ge1-\alpha$,
+contradicting this norm bound. Thus $M^n\to0$, which
+proves the claim for sufficiently large groups. All the
+strict tests persist at slightly smaller $z$ by continuity.
+
+**Arithmetic.** The checker uses intervals in integer units
+of $10^{-95}$. It bounds $\pi$ by the alternating series in
+Machin's identity and $\log v$ by the series in $(v-1)/(v+1)$.
+For the exponential it divides the argument by 16, bounds
+the positive series by backward recursion, squares four
+times and takes the reciprocal. For the Maxwell moment
+normalize the two coefficients by 32, so the absolute
+homogeneous sum of degree $j$ is at most $j+1$. Use the
+absolute-normal recurrence with squared scale $32^2c^2\le2$.
+Starting at degree 200 the resulting absolute majorant has
+ratio below $1/2$ two terms apart. The checker bounds both
+tails and rounds every signed product outwards.
+For $G(x)$ start with $1/2,x/\sqrt{2\pi}$, multiplying
+by $x^2/j$ to get term $j$ from term $j-2$. The checker
+verifies $x^2\le50$ and bounds both absolute tails after
+orders 300 and 301 by another copy of the last two terms.
+
+For the norm test it also rounds $M$ to a matrix with
+denominator $10^{24}$, checking entry errors at most
+$10^{-24}$ and both maximum absolute row sums at most 22.
+It evaluates the residual of this matrix by exact integer
+products. Telescoping the powers adds at most
+$253(7\cdot22^6+6\cdot22^5)10^{-24}$ to the norm.
+
+#### Using two preceding cut positions
+
+**Result (Computer-assisted).** For $m=16,d=1.9$,
+$$
+ z_7<1.28525,\qquad z_k<1.192\quad(k\ge64),\qquad P_G<1.175 .
+$$
+In fact $z_k<1.175$ for all sufficiently large $k$.
+Run [the same checker](../sim/homogeneous/check-local-filter.py)
+with `--order-two`. An independent AI agent checked the
+enclosures and compared the transfer with direct enumeration
+and separate quadrature of the observations. No human has read this.
+
+**One coordinate.** Extend the
+[neighboring paths calculation](#an-upper-bound-from-neighboring-paths).
+When $j$ has at least two predecessors in its feasible
+interval, put $\sigma_j=\sqrt{1-r_j^2}$ and use
+$$
+ y_j=\frac1{\sqrt{1-c_j^2}}
+ \left(\frac{x_j-r_jx_{j-1}}{\sigma_j}
+       -c_j\frac{x_{j-2}-r_{j-1}x_{j-1}}{\sigma_{j-1}}\right),
+ \qquad |c_j|<1 .
+$$
+Keep the previous rules for the first two sites. In the
+inverse, consecutive rows have inner product $r_j$ and all
+rows have norm one. Indeed for the first two rows this is
+immediate. By induction the rows for $x_{j-1}$ and
+$(x_{j-2}-r_{j-1}x_{j-1})/\sigma_{j-1}$ are orthonormal
+and both miss the new $y_j$ coordinate. The inverse row
+for $x_j$ combines these rows and the new coordinate
+with weights $r_j,\sigma_j c_j,\sigma_j\sqrt{1-c_j^2}$.
+This proves both assertions. As before, the inverse row
+for the full transform has norm one since distinct branches
+cannot meet again.
+
+This allows offsets $0,1,2$ throughout the same transfer.
+Use the previous formula for $r_j$ with $m_0$ replaced by
+$m_0(1+0.048(u+w-40))$. Each $r_{j-1}$ uses its own data
+and gaps $u-1,w+1$. Write $d_i$ for the trial exponent's
+signed argument $d_0$ at site $i$, and $r'_i$ for the
+unrounded trial correlation. Write
+$$
+ L=\frac{e^{d_{j-1}}-r'_{j-1}}{\sqrt{1-(r'_{j-1})^2}},
+ \qquad R=\frac{e^{-d_j}-r'_j}{\sqrt{1-(r'_j)^2}} .
+$$
+Clip the trial value
+$$
+ \frac{0.93 L R-0.06r'_{j-1}r'_j}
+      {L^2+R^2-0.68LR+0.235-0.15r'_{j-1}r'_j}
+$$
+to $[-0.25,0.79]$ and use it for $c_j$ with the same
+rational parametrization and rounding as for $r_j$, allowing
+either sign. The denominator is positive. The formula gives
+a positive correlation when both estimated residuals are
+large and a negative one when both are small. Only the
+range checks and consistency of the $r_i$ matter to the proof.
+
+**Three observed cells.** The two observed differences use
+$Y_{j-2},D_{j-1},Y_{j-1},D_j$. Both paths use the same
+observations at this anchor. Between anchors the observed
+sets are disjoint. For the middle cell the two observations
+need their joint law. Under the normalized tilt with
+coefficients $\lambda,\eta$ the identity
+$$
+ \Pr(D\ge a,Y\ge b)=e^{(\lambda-\eta)a}\Pr(Y\ge a+b)
+$$
+follows by changing variables to $(D-a,Y+a)$ in the
+integral on the left. Thus differences of the old tails
+suffice. In the site formula allow $i=-2$ as well as
+$i=-1$ for the preceding bin.
+
+Interchanging the paths leaves each transition unchanged
+if the interchange is made at both ends. Therefore $C$
+has constant rows within each pair of interchanged states
+and the middle matrix preserves vectors constant on these
+pairs. Keep one representative per pair, adding all
+transitions to the same target pair. This gives exactly
+the same $B M^{k-2} C$ with 669 states and 89,169 terms
+in the middle matrix before adding duplicate targets.
+At $k=7,z=1.28525$ take $\beta=0.85,v=1.082$ and
+$(m_0,s_0,a_0,b_0)=(0.15,0.625,0.031,0.0175)$.
+The maximum component ratio with the checker's vector
+is at most $0.999289$.
+
+**Bounding the matrix powers.** At $z=1.175$ take
+$\beta=0.745,v=1.069$,
+$(m_0,s_0,a_0,b_0)=(0.145,0.55,0.033,0.016)$,
+$\alpha=0.9993718043$, $\eta=0.99995$ and
+$E=M^7-\alpha M^6$. For the positive vector $u$ in the
+checker, put $x_t=M^t C u$ and
+$R_t=\max_i |(B x_t)_i|/u_i$. The checker verifies
+$$
+\begin{aligned}
+ \|E\|_\infty &<0.0005<\eta^6(\eta-\alpha),\\
+ \max_i\sum_j |(B E)_{ij}|/u_i &< 0.000007/10^6,\\
+ \|x_t\|_\infty &\le16\cdot10^6\eta^t\quad (0\le t\le6),
+ \qquad R_6<4.65 .
+\end{aligned}
+$$
+Since $x_{t+7}=\alpha x_{t+6}+E x_t$, the same norm
+bound holds for every $t$ by induction. Applying $B$ gives
+$R_{t+7}\le\alpha R_{t+6}+0.000112\,\eta^t$. As
+$0.000112<4.65(\eta-\alpha)$, induction starting at $R_6$
+gives $R_{k-2}<4.65\,\eta^{k-8}$ for every $k\ge8$.
+This tends to zero, proving the test passes strictly for
+all sufficiently large $k$. At $k=64$ the bound is already
+below $\exp(0.017\beta kd)$ and this persists for larger $k$.
+Raising $z$ by $0.017$ reduces each term of the **original
+grouped matrix** by a factor at most $\exp(-0.017\beta kd)$
+since the span is at least $kd$. This proves the second
+claim. Strict row inequalities persist at slightly smaller
+$z$ by continuity.
+
+**Error bounds.** Use the same integer enclosures as above,
+allowing $x^2\le50$ in $G$ and a reduced exponential
+argument of at most two. The checker rounds each of
+the three discrete laws, the unfiltered pair integral
+and the signed coefficients to precision $10^{-32}$.
+For the three laws the total absolute errors are at most
+$12,144,12$ times that unit, with each rounded total at
+most two. Thus the product law error in absolute sum is
+at most $4(12+144+12)$ units. Both exact and rounded
+coefficient magnitudes are at most three and the rounded
+unfiltered factor is at most 100. The resulting error per
+transition, before rounding to the nearest multiple of
+$10^{-24}$, is below $10^6\cdot10^{-32}$. In particular
+one unit of $10^{-24}$ per term suffices after rounding.
+For each of $B,M,C$ there are at most 153 terms per row.
+As before, use interval products for the short calculations.
+For $E$ and $BE$ telescope products using norm bounds
+49 on $B,M$ and their approximations. The respective errors
+are at most $153(j\cdot49^{j-1}+(j-1)49^{j-2})10^{-24}$
+for $j=7,8$.
+
+The checker packs integer coefficients in one integer
+to multiply the three discrete laws by convolution and
+to evaluate the matrix polynomials. For the convolution
+the radix exceeds the total mass before scaling back.
+For signed matrix rows it exceeds twice every intermediate
+absolute row sum. Thus the integer operations recover
+all coefficients exactly, adding half the radix to each
+signed digit before unpacking.
+
+#### Integrating all splits on the same cells
+
+**Simulation.** At $d=1.9,m=16$ the seven-bin matrix gives an
+estimated root of about $1.243$ at a locally tuned tilt. This is
+far above the proposed $0.872$ budget. The following are roots of
+$\rho(T^{[k]})=1$ at the indicated parameters. They estimate neither
+$P_G$ nor a certified minimum over tilts. An independent AI agent checked the derivation and replayed
+the sampler with different proposal parameters. No human has read this.
+
+| $k$ | $\beta$ | $v$ | Mean root | Standard error | Minimum fraction | Maximum share |
+|--:|--:|--:|--:|--:|--:|--:|
+| 3 | 0.974962 | 1.096799 | 1.38587 | 0.00012 | 0.8917 | 0.00007 |
+| 6 | 0.815106 | 1.076070 | 1.26569 | 0.00012 | 0.5222 | 0.00089 |
+| 7 | 0.786198 | 1.072896 | 1.24308 | 0.00018 | 0.4080 | 0.00112 |
+| 12 | 0.683458 | 1.060637 | 1.17508 | 0.00020 | 0.0912 | 0.01141 |
+| 16 | 0.626909 | 1.055549 | 1.14379 | 0.00020 | 0.0408 | 0.01506 |
+
+Compile [the group sampler](../sim/homogeneous/local-groups.cpp)
+with `g++ -O3 -std=c++17 local-groups.cpp -o local-groups`.
+Run it without arguments for seven bins or with `--wider`
+for the other rows. Two local Newton steps choose the tilt on
+one training batch. Each reported mean and standard error uses
+eight fresh batches of $65\,536$ draws each for seven bins,
+$32\,768$ each otherwise. For each batch let $w_i$ be the matrix
+contribution of draw $i$ multiplied on the left and right by the
+fitted positive Perron vectors at its root. The last two columns
+give the smallest $(\sum w_i)^2/(N\sum w_i^2)$ and the largest
+$\max w_i/\sum w_i$ across batches. These diagnostics can miss
+rare influential draws. The matrix estimator is unbiased in exact
+arithmetic at fixed parameters. Its fitted root can be biased and
+the standard errors omit tuning error.
+
+**Sampling method.** Put $n=k-1$ and let $S$ count the sites
+spanned by the first $n$ bins. On cells $0,\ldots,S$ write
+$X_\gamma$ for the score of these bins along path $\gamma$,
+including the terminal drop and omitting the initial incoming
+drop. Write $X_*=\max X_\gamma$ over paths with these $n,S$,
+$R=\frac12\sum_{i=0}^S(3-(D_i+Y_i)^2/h)$ and
+$\ell(v)=\frac32(v-1-\log v)$. At proposal parameters
+$\beta_0,v_0,z_0$ fix both outside durations to $a=21$.
+Draw $\gamma=(r_1,\ldots,r_n)$ with probabilities proportional to
+$$
+ e^{\ell(v_0)} T^0_{a,r_1} T^0_{r_1,r_2}\cdots
+ T^0_{r_{n-1},r_n} M_{r_n,a}(\theta_0).
+$$
+Here $T^0$ is the single-duration matrix at the proposal.
+Compute the normalising sum $Z$ by backward recursion. Draw the
+cells under the corresponding exponential tilt. Relative to
+counting measure on $S$ and the original cell laws the resulting
+density after forgetting the path is
+$$
+ Z^{-1} e^{\beta_0[ah(D_0+Y_S)-z_0Sh]+(v_0-1)R}
+ \sum_\gamma e^{\beta_0 X_\gamma}.
+$$
+On these same cells compute $X_*$ and the sum in this density
+by dynamic programming. Put $A=e^{\beta_0 X_*}/\sum_\gamma
+e^{\beta_0 X_\gamma}\le1$. Dividing the desired integrand by the
+density and integrating the last $q-1$ cells analytically gives
+the following contribution to entry $p,q$ at any test tilt.
+$$
+\begin{aligned}
+ ZA\exp\big[&
+ (\beta-\beta_0)X_*+(v-v_0)R+(\beta_0z_0-\beta z)Sh\\
+ &+h[(\beta p-\beta_0a)D_0+(\beta q-\beta_0a)Y_S]\\
+ &+(q-1)\ell(v)-\beta(A_q+zqh)+\theta^2 C_q\big].
+\end{aligned}
+$$
+
+For the tilted cells, use units $\sqrt{h/v_0}$ and
+$t=\theta_0 h^{3/2}$. On a continuation at age $j$ in
+a duration $r$ the increment has unit variance and mean
+$t(r-2j)$. Given increment $x$, the squared sum of drop and
+rise is $x^2+2E$ with $E$ an independent unit exponential,
+by the joint density. At a cut from $p$ to $q$ draw a Maxwell
+radius $l$ scaled by $\sqrt2$ and split it uniformly into
+$d,y$. Accept with probability
+$\exp[t(pd+qy)-l^2/4-t^2\max(p,q)^2]$, at most one by completing
+the square.
+
+The `--check` run compares the dynamic program with direct
+enumeration for $k=2,3,4$ and five draws at $k=7$. A second check replaces $A$ by one
+and $X_*$ by the sampled path score in the reweighting formula.
+This integrates a sum over all paths and so recovers
+$T^k$ at the test parameters. At $\beta=1.07,v=1.11$ the four
+sampled roots for $k=2,3,4,7$ were within $0.00009$ of the
+one-bin root computed directly. At $k=2$ sum and maximum
+also agree on every draw.
+
+#### Testing many group sizes at once
+
+**Simulation.** At $d=1.9,m=16$ a one-sided statistical test
+gives $z_k\ge0.8725$ for every $1\le k\le3072$ at a
+simultaneous error level of $10^{-12}$. The smallest log
+product lower bound, rounded down, was $82.616672$ at
+$k=3072$, against a rejection threshold below $34.967959$.
+This is statistical evidence about the grouped matrix method.
+It gives no lower bound on $P_G$. The error guarantee assumes
+independent uniform seed words. An independent AI agent
+reviewed the argument and code and reproduced the reported
+statistics from the stored words. No human has read this.
+
+**Fixed protocol.** For each $k=1537,\ldots,3072$ test the null
+that some $\beta,v>0$ give $\rho(T^{[k]})\le1$ at
+$z=0.8725$. Use 40 independent batches of 48 particles,
+the same batches for all sizes. Reject when a lower bound on
+the log product below exceeds $\log(1536\cdot10^{12})$.
+The probability of any false rejection is at most $10^{-12}$.
+This also tests every smaller $k$ by doubling until it lies
+in the tested range. Indeed at fixed parameters
+$T^{[2k]}\le (T^{[k]})^2$. Thus rejecting the doubled size
+excludes the smaller one. Exclusion at this $z$ implies
+$z_k\ge0.8725$ since the matrix decreases with $z$.
+
+The [driver](../sim/homogeneous/check-group-confidence.py)
+and [calculation](../sim/homogeneous/check-group-confidence.cpp)
+were fixed after exploratory runs and before obtaining the
+[validation seed](../sim/homogeneous/local-group-seed.bin) in
+one call to `os.urandom`. Use all $5\,990\,400$ bytes as
+little-endian 16-bit words. Treat any failed run as a nonrejection.
+Run `python3 oracle/sim/homogeneous/check-group-confidence.py`
+to replay the same sample. The validation used the following
+SHA-256 digests. The two programs were fixed before the draw.
+
+| File | Digest |
+|:--|:--|
+| Python driver | `ec97bc157090c053b4605e1cbfc7df43ed1f275e1145efbf1e4670f634ea7e47` |
+| C++ evaluator | `2c82d4152a4be693c65300d4f8dd3b59341726cc1e17b7a27183646f35fc2136` |
+| Seed | `42a34215258be7284e2d016253bbabe91e741f141a6a50c3c3beaab11558a1d8` |
+
+**A positive statistic for each batch.** Write $n=k-1$,
+$S$ for the span of the first $n$ bins and $X_*$ for their
+[maximum score](#integrating-all-splits-on-the-same-cells).
+Put $\ell(v)=\frac32(v-1-\log v)$. The row sum at $p=16$
+is the smallest, so it is at most the spectral radius.
+Change the law on cells $0,\ldots,S$ by the common radial
+tilt $v_0=1.006$, leaving the remaining factor
+$$
+ \exp[(S+1)\ell(v_0)+(v-v_0)R],\qquad
+ R=\tfrac12\sum_{i=0}^S(3-(D_i+Y_i)^2/h).
+$$
+Under this law the drop and rise are scaled by $1/\sqrt{v_0}$.
+Integrate the last $q-1$ cells as before. Use Jensen with
+uniform $q=16,\ldots,32$ for the sum over last durations.
+With bars denoting these uniform averages, this bounds the
+smallest row sum below by
+$$
+ 17e^{D(v-1-\log v)+C\beta^2/v}
+ \sum_S E_{v_0}\exp[(S+1)\ell(v_0)+(v-v_0)R+\beta X],
+$$
+where
+$$
+ D=\tfrac32(\bar q-1)=34.5,\quad C=\overline{C_q},\qquad
+ X=X_*+16hD_0+24hY_S-\overline{A_q}-zh(S+24).
+$$
+Only the first $73\,728$ cells are sampled. Drop spans
+$S\ge73\,728$ and any other unwanted terms.
+
+One word per site selects a cell class. Within each class
+condition on the class labels and use Jensen again. Any feasible
+path on the class means gives a lower estimate of the conditional
+mean of $X_*$. For each retained observation $i$ take
+$x_i\le E[X\mid\text{classes}]$ and
+$r_i\le E[R\mid\text{classes}]\le r_i^+$. With particle weight
+$w_i$ including span subsampling, choose
+$$
+ a_i\le\log w_i+(S+1)\ell(v_0)-v_0r_i^+ .
+$$
+Our batch statistic at a fixed tilt is
+$$
+ Y_b(\beta,v)=17 e^{D(v-1-\log v)+C\beta^2/v}
+       \sum_{i\in b}e^{a_i+\beta x_i+v r_i}.
+$$
+
+**Sampling weights.** Start each particle with mass $1/48$.
+At each site apply a fixed word permutation for each particle
+to one fresh uniform word. The code uses exclusive-or masks.
+Only the marginal conditional law of each particle matters
+for the expected weighted sum. After every 64 cells except
+the final block, split $48\cdot65536$ consecutive integer
+positions into 48 intervals based on current particle scores.
+Use successive points $U+j\cdot65536$ for $0\le j<48$
+with one fresh uniform word $U$. Each point gives one copy
+of the particle whose interval contains it. The expected
+number of copies of a particle is its interval length
+divided by $65536$, say $\mu$. Divide its mass by $\mu$
+on each copy. An interval of length zero drops that particle.
+Thus the conditional expected weighted sum of any nonnegative
+function of histories cannot increase. Induction, alternating
+these resamplings and fresh cell draws, bounds the expected
+weighted sum at a given span by the expectation under
+independent cell classes.
+
+Once per batch, take a separate uniform residue $J$ modulo
+128 from a fresh word. For particle slot $j$ retain only
+spans with $S+J+17j=0\bmod 128$ and multiply their masses
+by 128. The particle updates do not use $J$. This preserves
+the expected sum. Further discards can only decrease it.
+Hence $E Y_b(\beta,v)\le \rho(T^{[k]})$ for every fixed tilt.
+
+**Removing both tilt parameters.** At any fixed null witness
+the product of the 40 independent batch statistics has
+expectation at most one. It suffices to lower bound the log
+product simultaneously over the two parameters. Markov's
+inequality at that one witness and a union bound over the
+1536 nulls then prove the error guarantee. No independence
+between group sizes is needed.
+
+Choose any probability law $\alpha_b$ on each batch's
+observations, even after seeing all batches. Let $\bar x,\bar r$
+be the means of $x_i,r_i$ under these laws averaged over batches
+and let $L$ be the average of
+$E_{\alpha_b}a_i+\operatorname{entropy}(\alpha_b)$.
+By Jensen the log product divided by 40 is at least
+$$
+ \log17+L+\beta\bar x+v\bar r+D(v-1-\log v)+C\beta^2/v .
+$$
+Minimise first over $\beta>0$ and then $v>0$. For
+$T=\bar r-\min(\bar x,0)^2/(4C)>-D$ this gives
+$$
+ \log17+L+D\log(1+T/D).
+$$
+The program uses floating point to choose intervals, discard
+terms and suggest nonnegative integer weights for $\alpha_b$.
+The bound applies to every such choice. It normalises the
+integer weights exactly and rounds the bound down, including
+$L,\bar x,\bar r,C$.
+
+**Finding feasible paths quickly.** On the class means, offer
+an extra reward $\lambda$ per bin, for $\lambda$ equal to
+$5/16$ times each integer from $-3$ through 3. Compute the
+best rewarded score $U_\lambda(S)$ and its count $c_\lambda(S)$
+without prescribing the count. An exact count match gives
+$U_\lambda(S)-\lambda n$. To obtain more matches, for two
+consecutive rewards $\sigma<\lambda$ replace a prefix of a
+winning $\lambda$ path ending at a cut $j$ with a winning
+$\sigma$ path to $j$. This saves $g=c_\lambda(j)-c_\sigma(j)$
+bins and loses
+$$
+ U_\lambda(j)-U_\sigma(j)-(\lambda-\sigma)c_\sigma(j)
+$$
+in rewarded score. For each $0\le g<64$ carry forward the
+least such loss on the chosen predecessor path, also offering
+a replacement at the current site. When $g=c_\lambda(S)-n$,
+deduct that loss and $\lambda n$ from $U_\lambda(S)$.
+The counts increase weakly with the reward, as follows by
+adding the two optimality inequalities. Each candidate uses
+exactly $n$ bins. Missing candidates
+simply give no credit.
+
+**Arithmetic.** Use 256 equal-probability intervals each for
+the independent Maxwell radius $l=(D_i+Y_i)\sqrt{v_0/h}$ and
+uniform fraction $D_i/(D_i+Y_i)$. For $j=1,2$ the tail
+moment $E[l^j1_{l>x}]$ equals, respectively,
+$$
+ \sqrt{2/\pi}(2+x^2)e^{-x^2/2},\qquad
+ 3\Pr(l>x)+\sqrt{2/\pi}x^3e^{-x^2/2}.
+$$
+The driver brackets all interior quantiles on the grid of
+step $2^{-64}$ by rational bisection. For the exponential and
+the Maxwell distribution function integrate or evaluate
+the first 90 terms of the exponential series on $[0,4]$,
+bounding the remainder by the first omitted term.
+At scale $B=2^{30}$ the driver verifies integer lower bounds
+within two units for class means of $h(D_i+Y_i)$ and
+$(3-l^2/v_0)/2$. Splitting the former by the conditional
+uniform mean and rounding down gives lower bounds within
+three units each for $hD_i,hY_i$. Cut coefficients are
+positive. Continuation coefficients on $h(Y_i-D_i)$ have
+absolute value at most 32, so deducting $96(S+1)$ units
+suffices for a whole path. Round cubic costs up.
+
+For an integer $1\le x\le2^{54}$ put
+$j=\lfloor\log_2 x\rfloor$, $t=(x-2^j)/(x+2^j)$.
+At scale $2^{48}$ the logarithm routine rounds down
+$j\log2+2\sum_{k=1,3,\ldots,39}t^k/k$.
+The floor for $\log 2$ is $195103586505167$, also checked by
+the same series at $1/3$. The tail costs less than one unit.
+Rounding $t$ and each successive power down costs at most
+three units per power by induction since $t\le1/3$.
+Including the integer divisions and $j\log2$, adding 256
+units gives an upper bound. The driver enables integer
+overflow checks and treats a failed check as nonrejection.
+
+#### A sharper statistical test at seven bins
+
+**Simulation.** The validation gives $z_7\ge1.2365$ at
+familywise error level $10^{-12}$. At $1.2365$ the lower
+log product rounded down was $30.066167$ against the
+cutoff 28. At the next step $1.2370$ it was $25.821670$.
+Nonrejection there gives no upper bound.
+It gives no lower bound on $P_G$. The guarantee assumes
+independent uniform input bits. An independent AI agent
+reviewed the derivation and code. No human has read this.
+
+Use $k=7$, $m=16$, $d=1.9$ and the 40 candidate values of
+$z$ from $1.2205$ through $1.2400$ in steps of $0.0005$.
+For each $z$ the null is that
+$\rho(T^{[7]})\le1$ for some $\beta,v>0$ at this $z$. As in the
+[larger test](#testing-many-group-sizes-at-once), rejection excludes
+every smaller budget by monotonicity. The following changes make
+the statistical test effective much closer to the estimated
+seven-bin root.
+
+**Averaging over both endpoint durations.** Let $\pi$ be the law
+on $16,\ldots,32$ specified by the integer frequencies in the
+[checker](../sim/homogeneous/check-seven.cpp). For the matrix at
+any fixed tilt, the positive right eigenvector and Jensen give
+$$
+ \log\rho(T^{[7]})\ge H(\pi)+\sum_{p,q}\pi_p\pi_q
+                                     \log T^{[7]}_{pq}.
+$$
+The log eigenvector terms cancel. Each entry sums over the same
+spans $S$ of the first six bins, integrating the same first
+$S+1$ cells after integrating the final $q-1$ cells. Hölder
+therefore bounds the product of entries to these powers below
+by the integral of the corresponding product of integrands.
+This step uses counting measure on $S$. With bars denoting
+averages under $\pi$, the result is
+$$
+ \rho(T^{[7]})\ge e^{H(\pi)+D(v-1-\log v)+C\beta^2/v}
+ \sum_S E_{v_0}e^{(S+1)\ell(v_0)+(v-v_0)R+\beta X},
+$$
+where $D=3(\bar q-1)/2$, $C=\overline{C_q}$, $v_0=1.073$ and
+$$
+ X=X_*+\bar q h(D_0+Y_S)-\overline{A_q}-zh(S+\bar q).
+$$
+Here $X_*$ is the [maximum score of the first part](#integrating-all-splits-on-the-same-cells)
+and $R$ counts cells $0,\ldots,S$. As before, condition on
+equal-probability classes and apply Jensen. Use 256 intervals
+for the Maxwell radius and 64 for the drop fraction, so every
+class has mass $1/Q$ with $Q=16384$.
+
+**Sampling from a mixture of paths.** Draw a tuple of six
+durations, then draw independent cell classes given that tuple.
+Write $\nu(S,c)$ for the resulting joint probability of span
+$S$ and class list $c$, forgetting the tuple. In the preceding
+integral replace the counting and class measures by expectation
+under $\nu$ and multiply by
+$$
+ 1/[Q^{S+1}\nu(S,c)].
+$$
+We need an **upper** bound on the denominator. It must count
+every latent tuple giving the observed span. The following
+calculation avoids enumerating them.
+
+Use the same scale $2^{30}$, downward representatives $d_i,y_i$
+of conditional mean $hD_i,hY_i$ and upward rounded costs
+$\widehat A_q$ as in the larger test. Let $\widehat X_\gamma$
+be the resulting score of a path $\gamma$ with six bins.
+In particular
+$$
+ E[X_*\mid c]\ge\max_\gamma\widehat X_\gamma-
+                         96(S+1)2^{-30}.
+$$
+For the proposal fix $b=25/32$ and the two outside durations
+to 21. At a cut from $p$ to $q$ the score coefficients on
+$d_i,y_i$ are $(p,q)$. On a continuation at age $j$ in
+a bin of duration $q$ they are $(2j-q,q-2j)$.
+Write $g_\alpha(c_i)$ for the chosen probability of a class
+at coefficients $\alpha$. For each coefficient pair take
+an upper bound
+$$
+ b_\alpha\ge\max_{c_i}\big\{\log[Q g_\alpha(c_i)]
+                            -b\,\alpha\cdot(d_i,y_i)\big\}.
+$$
+Put $\kappa=-7/64$. With $n$ bins still to choose and preceding
+duration $p$, write $P_n(q\mid p)$ for the proposal probability
+of the next duration. Compute
+$$
+\begin{aligned}
+ B_0(p)&=b_{(p,21)},\\
+ B_n(p)&=\max_q \big\{\log P_n(q\mid p)+B_{n-1}(q)
+       +b_{(p,q)}+\sum_{j=1}^{q-1}b_{(2j-q,q-2j)}
+       +b\widehat A_q-\kappa q\big\}.
+\end{aligned}
+$$
+Adding these bounds on a path and summing over paths gives
+$$
+ \log[Q^{S+1}\nu(S,c)]
+ \le B_6(21)+\kappa S+21b(d_0+y_S)
+               +\log\sum_\gamma e^{b\widehat X_\gamma}.
+$$
+The last sum is a second recursion alongside the maximum.
+The two recursions operate on exactly the same classes. The
+class probabilities approximate exponential tilting. At each
+duration choice the probabilities approximately equalise the
+terms inside the maximum. Only the resulting integer interval
+lengths out of $2^{40}$ enter the bounds.
+
+**One batch.** Use 96 marginal draws from this proposal. The
+batch statistic is the sample average of the displayed
+integrand times the prefactor and reciprocal density, using
+the stated lower bounds. Its expectation under uniform words
+is at most $\rho(T^{[7]})$ at any fixed tilt. For each draw use
+the notation $a_i,x_i,r_i$ of the
+[larger test](#testing-many-group-sizes-at-once), taking
+$\log w_i$ to be $-\log 96$ less the upper log density.
+The same minimisation with a single batch gives a lower bound
+$$
+ J=H(\pi)+L+D\log(1+T/D)
+$$
+on the log batch statistic simultaneously over $\beta,v>0$.
+The empirical law in $L$ and $T$ may depend on all the draws
+of that batch. Every such choice is valid. Use the factor
+$f=\exp(\min(1,J))$, taking zero on failure.
+
+**Short seed.** Each draw uses 199 words of 40 bits. Six
+choose durations and the remaining 193 suffice for every
+possible span. The 96 draws use the same words with distinct
+fixed exclusive-or masks. They need only the correct marginal
+law. To obtain 640 batches start with a uniform vector of 199
+coordinates in the field of order $p=2^{61}-1$. Between batches
+add $a(1,b',\ldots,(b')^{198})$ with fresh uniform field
+elements $a,b'$. At each batch use the low 40 bits of each
+coordinate. Their joint mass relative to independent uniform
+words is at most $(1+1/p)^{199}$, since $2^{40}$ divides
+$p+1$. Thus for a fixed null witness the expected batch statistic
+under a uniform field vector is at most this quantity.
+
+**All thresholds at once.** If any null is true, take a single
+fixed witness at the smallest such $z$. Let $g$ be the batch
+statistic at this witness, capped at $e$. Every factor for any
+true null is at most $g$ on the same field vector. Indeed the
+proposal stays fixed throughout the grid and the batch
+statistic at a fixed tilt decreases with $z$. The checker
+rounds $h(S+\bar q)/2000$ up at scale $2^{30}$ and uses
+the resulting cost for every step, preserving this inequality.
+This comparison does not require the optimised lower bounds
+themselves to be monotone.
+
+As in the [continuous count test](#a-statistical-test-for-continuous-cuts),
+each nonconstant Fourier character survives averaging over $a$
+only at roots of a nonzero polynomial in $b'$ of degree at most
+198. The transition minus averaging has operator norm at most
+$198/p$. Sandwiching the transition between multiplications by
+$\sqrt g$ gives norm at most $(1+1/p)^{199}+3\cdot198/p$, since
+$g\le e<3$. The expected product of the 640 values of $g$ is at most
+this bound to the power 640. By Markov, the probability of any
+false rejection is below $10^{-12}$ when each test rejects for
+a log product above 28. Report the largest rejected $z$.
+
+**Arithmetic and replay.** Use the integer log bounds of the
+larger test. In the logarithm of a sum of two exponentials, the
+correction to the larger argument is $\log(1+e^{-\delta})$ for
+gap $\delta$. Round the gap down to $j/M$, $M=2^{14}$, capped
+at 24. Upper bound $e^{-j/M}$ by $(M/(M+1))^j$, rounding up
+after each multiplication at scale $2^{48}$. All uses of
+floating point merely select integer interval lengths or
+empirical weights.
+
+The protocol and programs were fixed after synthetic
+pilots in commit `e2796d4d`. The fresh seed came from one call to
+`os.urandom`. Do not draw a second seed on failure. Run
+~~~
+python3 oracle/sim/homogeneous/check-seven.py
+~~~
+The [driver](../sim/homogeneous/check-seven.py) reads one
+[seed](../sim/homogeneous/local-seven-seed.bin) of 11,816 bytes.
+For each of $199+2\cdot639$ little-endian 64-bit words take
+the low 61 bits. A word equal to $p$ or any failed check gives
+nonrejection. Conditional on all words being admissible they
+are independent uniform field elements. Running with `--pilot`
+uses a fixed synthetic input instead and has no confidence
+interpretation.
+
+#### An upper confidence endpoint for seven bins
+
+**Result (Simulation).** For the original grouped matrix
+the [lower test](#a-sharper-statistical-test-at-seven-bins)
+and the upper test give
+$$
+ 1.2365\le z_7<1.247
+$$
+at combined error level $10^{-12}$ under the independent
+uniform bit model. All 17 upper rows passed. The smallest
+log product lower bound, rounded down to six decimals, was
+77.163389 at $p=32$, against a threshold of 30. An independent AI agent reviewed the
+derivation and the program. No human has read this.
+
+**Fixed parameters.** Take $m=16,d=1.9,\beta=25/32,v=1.073$
+and $z=1.247$. Use the positive vector $u$ in the
+[checker](../sim/homogeneous/check-seven-upper.cpp), with
+$u_{16}=1$ and $u_p\ge1$. The null is that some
+$V_p=(T^{[7]}u)_p/u_p\ge1$. If all rows pass we reject this
+null. Then the spectral radius is below one, which by
+continuity gives $z_7<1.247$.
+
+**Row integral.** Integrate the last $q-1$ cells as
+[before](#integrating-all-splits-on-the-same-cells). Sum over
+all possible spans $S$ of the first six bins and final
+durations $q$. Put $t=\beta\sqrt{h^3/v}$. On each cell
+$0,\ldots,S$ use standard coordinates $x,y\ge0$ with density
+$K(x+y)e^{-(x+y)^2/2}$ where $K=\sqrt{2/\pi}$.
+Take the maximum over all six-bin paths $\gamma$ of span $S$
+of the following integrands, and integrate against these cells.
+
+* Each duration $r$, including the last, contributes
+  $F_r=\exp(r\ell(v)-\beta(A_r+zhr))$.
+* Each cell contributes $\exp(t(ax+by))$. The coefficients are
+  the adjacent durations at cuts, including $(p,r_1)$ and
+  $(r_6,q)$. At age $j$ inside a prefix bin of duration $r$
+  they are $(2j-r,r-2j)$.
+* Multiply by $(u_q/u_p)\exp(\beta^2 C_q/v)$.
+
+**Lattice domination.** Split the quadrant into squares of
+side $\delta=2^{-15}$. Use midpoints $X,Y$, with
+$X+Y=l=m'\delta$, for $1\le m'\le10/\delta$.
+The remaining region has $x+y\ge10$. Use
+$\tau=4142386/2^{27}$, so $0\le\tau-t<2^{-27}$.
+The mass of each retained square is at most
+$$
+ H_{m'}=K\,m'\delta^3\exp(-l^2/2+50\delta^2).
+$$
+Indeed for uniform coordinates in the square put $w=x+y-l$.
+Discard $e^{-w^2/2}$, then use the negative covariance of
+$l+w$ with $e^{-lw}$ and
+$E e^{-lw}\le e^{l^2\delta^2/2}$.
+For every path the cell exponential on the square is at most
+$$
+ \exp(\tau(aX+bY)+32\tau\delta+320/2^{27}).
+$$
+Write $G_{ab}(X,Y)$ for this bound times $H_{m'}$.
+Round $\beta A_r$ down in $F_r$ at scale $2^{43}$, giving
+$\widehat F_r$. The pathwise bound on the exponentials is pointwise. The
+base density is common to all paths. Thus on a product of
+squares we can take the maximum of the lattice terms even
+when the winning path changes within that product.
+
+**Drawing squares.** For each coefficient pair the program
+constructs a probability law $P_{ab}$ and a constant $M_{ab}$
+with $G_{ab}\le M_{ab}P_{ab}$ on every square. For a list of
+integer lengths with sum $W\le N$, select the index containing
+$\lfloor UW/N\rfloor$ for uniform $U=0,\ldots,N-1$. An index
+of length $w$ has probability at least $(w-1)/W$.
+
+Let $A=\max(a,b)$ and $D=|a-b|$. Index the coordinate with
+smaller coefficient by $j=0,\ldots,m'-1$, breaking ties in
+a fixed order. Then $aX+bY=A l-D(j+1/2)\delta$. Choose
+integer lengths
+$$
+ w_j\ge1+2^{28}e^{-\tau D j\delta},\qquad
+ R_{m'}\ge1+2^{43}m'\delta^3 e^{-l^2/2+\tau A l}
+                      \sum_{j<m'} w_j/2^{28}.
+$$
+Draw $m'$ with lengths $R_{m'}$, then $j$ with the first
+$m'$ lengths $w_j$. The probability bound twice gives the
+desired domination with
+$$
+ M_{ab}=K\exp(50\delta^2+32\tau\delta+320/2^{27})
+                       \sum_{m'} R_{m'}/2^{43}.
+$$
+
+**Drawing durations.** Start with outside duration 32 for
+every row. With $n$ durations left and preceding duration $a$,
+let $P_n(r\mid a)$ be the next-duration probability.
+Write $L_n(a)$ for an upper bound given recursively by
+$$
+ \max_r\frac{M_{ar}\widehat F_r}{P_n(r\mid a)}
+ \begin{cases}
+ u_r\exp(\beta^2 C_r/v), & n=1,\\
+ L_{n-1}(r)\prod_{j=1}^{r-1}M_{2j-r,r-2j},& n>1.
+ \end{cases}
+$$
+Floating point chooses integer lengths aiming to equalise
+these terms. The integer lower probability bound suffices
+for the recursion. The program checks $L=L_7(32)<120$.
+
+Draw seven durations and the squares at their coefficients.
+For each outcome let $W_\gamma$ be the lattice term above at
+$p=32$ **before division by** $u_{32}$, for a possible
+prefix path $\gamma$, retaining the sampled $S,q$ and
+squares. Each such term is at most $L$
+times the probability of that exact path, final duration and
+squares. Sum over these paths before taking the ratio
+$$
+ A_*=\frac{\max_\gamma W_\gamma}{\sum_\gamma W_\gamma}.
+$$
+The common factors cancel. In particular keep the
+duration cost $-\beta zhr$ exact here since its sum is
+fixed. The program rounds this cost upwards only in
+the envelope calculation. Compute the maximum and sum by the
+two prefix recursions, now rounding the sum down. Hence the
+retained part of $V_p$ is at most $E Z_p$, where
+$$
+ Z_p=L\,A_*\,e^{(p-32)\tau X_0}/u_p,\qquad 0\le Z_p<120 .
+$$
+Here $X_0$ is the first drop midpoint. The change of row is
+exact on the lattice.
+
+**Tail.** For any coefficient pair, the tilted cell integral
+is at least one by Jensen. Its discarded part is at most
+$$
+ K\int_{10}^\infty l^2 e^{-l^2/2+l}\,dl
+ \le e^{-40}\int_0^\infty (10+x)^2e^{-9x}\,dx <10^{-15}.
+$$
+For any path the fraction discarded is at most
+$\epsilon=193\cdot10^{-15}$. Sum over paths to bound the
+discarded part of the maximum. The sum of retained path
+integrals at row 32 before division by $u_{32}$ is at most $L$
+by the same domination.
+The other rows have smaller incoming coefficient and
+$u_p\ge1$. Thus
+$V_p\le E Z_p+L\epsilon/(1-\epsilon)<E Z_p+10^{-9}$.
+
+**A short seed for an upper test.** Suppose some $V_p\ge1$
+and fix one such row. Put $\mu=1-10^{-9}$ and
+$f=1+(\mu-Z_p)/120$. Each computed factor is bounded above by
+this positive function and rounds down in the log domain. Use a group of 96 draws with six-wise
+independence. For a bound on the expected product replace
+$Z_p$ throughout by $\mu Z_p/E Z_p$. This can only increase
+the product. Factoring out $1+\mu/120$ from each new factor
+leaves one minus a variable in $[0,1]$ with mean
+$\mu/(120+\mu)$. The degree-six Bonferroni upper bound for the
+product has the same expectation as under independence.
+Under independence the full product, including the constant,
+has expectation one. The degree-seven lower bound therefore
+gives the following bounds for the original group product $g$.
+$$
+ 0\le g\le(121/120)^{96}<9/4,\qquad
+ E g\le1+(121/120)^{96}{96\choose7}/120^7<1.000074.
+$$
+
+Take the field of prime order $P=2^{24}-3$. Each draw needs
+seven words for durations and two words per cell, at most
+393 words. Pair field elements to give uniform words of
+range $N=P^2$. For each of the 786 field coordinates take
+a uniform independent polynomial of degree at most five and
+evaluate it at $0,\ldots,95$. Interpolation gives the required
+six-wise independence. The vector of coefficients has
+dimension 4716. Start it uniformly, and between groups add
+$a(1,b,\ldots,b^{4715})$ with fresh uniform field elements
+$a,b$.
+
+As in the [lower test](#a-sharper-statistical-test-at-seven-bins),
+the transition $T$ has all nonconstant Fourier eigenvalues
+in $[0,\lambda]$ for $\lambda=4715/P<0.000282$. With $\Pi$
+denoting averaging,
+$0\le T\le(1-\lambda)\Pi+\lambda I$ as quadratic forms.
+Thus the operator sandwiched between multiplications by
+$\sqrt g$ has norm at most
+$(1-\lambda)E g+\lambda\sup g<1.000074+0.000282(5/4)$.
+Bounding the two end vectors as well, the expected product
+over 2400 groups is below $e^{1.024}$. Reject only if every
+row's log product lower bound exceeds 30. Markov at the fixed
+witness row bounds the chance of false rejection by
+$e^{1.024-30}<2.61\cdot10^{-13}$. The lower test's bound
+before rounding is below $6.92\cdot10^{-13}$, giving the
+claimed joint guarantee by addition.
+
+**Arithmetic.** Use the previous integer logarithm bounds
+with scale $2^{52}$, the floor $3121657384082679$ for
+$2^{52}\log2$, and arguments up to $2^{58}$. The same
+256-unit allowance suffices. Use $K<0.797884561$ from $\pi>3.141592653$. For
+$|x|\le10^{-3}$ bound $e^x$ above by
+$1+x+x^2/2+\max(x,0)^3$. At scale $2^{56}$ round up the
+initial ratios and each multiplication in the geometric
+sequence for $w_j$ and the sequence for $R_{m'}$ with
+successive ratios
+$\exp(\tau A\delta-(m'-1/2)\delta^2)$.
+For log-sum-exp round the gap up to $j/2^{16}$, use
+$(1-2^{-16})^j$ rounded down after each multiplication
+to bound the negative exponential below, and omit the
+correction at gaps above 20. For $Z_p$ increase exponents
+below $-20$ to $-20$, reduce by $2^{20}$ and square 20 times
+with upward rounding. Only the choice of integer interval
+lengths and the optional printed diagnostic use floating point.
+
+**Replay.** The protocol was fixed in commit `ca04fab0`
+before drawing 28,734 fresh bytes in one call to
+`os.urandom`. Read little-endian triples
+and skip values at least $P$. Conditional on enough accepted
+values, these are independent uniform field elements.
+Any failure counts as a nonrejection. Do not redraw. The optional synthetic
+pilot has no confidence interpretation.
+
+Run the [driver](../sim/homogeneous/check-seven-upper.py) on
+the [fixed seed](../sim/homogeneous/local-seven-upper-seed.bin) with
+
+~~~
+python3 oracle/sim/homogeneous/check-seven-upper.py
+~~~
+
+#### Direct confidence bound for the upper pressure
+
+**Result (Simulation).** At $d=1.9,m=16$ the one-sided
+upper confidence endpoint for $P_G$ is $0.867190$ at
+error level $10^{-12}$. This clears the proposed
+$0.872$ budget under the independent uniform bit model.
+The validation used $104\,483\,030$ bits. There were
+87 tail or residual cells. The conditional score bound
+per unit length rounded up to $0.847465$, before adding
+the boundary charge $160/(Nh)$ and sampling margin $0.0195$.
+Replay the [stored sample](../sim/homogeneous/local-pressure-seed.bin)
+with `python3 oracle/sim/homogeneous/check-pressure-confidence.py`.
+The deterministic inequality remains open.
+
+**Protocol.** At $d=1.9,m=16$
+test $P_G\ge0.872$ at one-sided error level $10^{-12}$.
+The [driver](../sim/homogeneous/check-pressure-confidence.py)
+and [integer calculation](../sim/homogeneous/check-pressure-confidence.cpp)
+were fixed in commit `afa49518` before drawing the validation bits.
+Use one fresh file of $14\,000\,000$ bytes from
+`os.urandom`, read most significant bit first in each
+byte. Assume the bits are independent and uniform.
+Take $N=6\,000\,000$ cells and exponential parameter 20.
+Reject only if the upper endpoint returned by this pair
+of programs is strictly below $0.872$. A failure to
+finish, including exhaustion of the bits, is a nonrejection.
+Do not draw another file. The pilot used a separate
+pseudorandom stream. An independent AI agent reviewed the
+protocol and code. No human has read this.
+
+**Why the upper endpoint works.** Write $V_N$ for the
+maximum complete $G$ score on the $N$ cells with any
+first site from 0 through 31 and any final site from
+$N-32$ through $N-1$. Here the score is centered as
+in the [duration matrix](#a-matrix-using-only-the-previous-duration),
+without a fictitious incoming duration, and with the
+last incoming drop included. We have
+$$
+ P_G\le (E V_N+160)/(Nh).
+$$
+Indeed split a long path into blocks of $N$ sites.
+At each boundary $b$, including the final endpoint,
+remove the edge $i<b\le j$. This leaves a path in
+the specified strips of each block. The discarded score
+at that boundary is at most $2d$ times the sum of the
+physical drops and rises over sites $b-32,\ldots,b+31$.
+Extend the Brownian path past the last site if necessary.
+The expected sum times $2d$ is at most $2d\cdot64\sqrt{3h}<160$.
+This argument allows arbitrary dependence of the crossing
+edge on the cells. Divide by the length and take the limit.
+
+The squared Lipschitz constant of $V_N$ in the
+Cameron–Martin norm is at most $L^2=h^3(342N+1024)$.
+Indeed with the factor $h^3$ removed the continuations
+of a bin of duration $q$ contribute $f(q)=q(q-1)(q-2)/3$.
+A shared cut contributes at most $\max(p,q)^2$ by the
+same minimum representation as in the
+[group concentration bound](#keeping-the-best-split-inside-each-group).
+Close the duration list in a cycle. The driver checks
+$$
+ f(p)+f(q)+2\max(p,q)^2\le342(p+q)
+$$
+for all pairs. Sum over the cycle and halve. Replacing
+the artificial shared cut by the two true endpoints adds
+at most $\min(p,q)^2\le1024$.
+
+For any sampled classes $\mathcal C$, including randomized
+ones, Jensen and Gaussian concentration give
+$$
+ \Pr\{E V_N>E[V_N\mid\mathcal C]+0.0195Nh\}
+ \le\exp[-(0.0195Nh)^2/(2L^2)]< e^{-28}<10^{-12}.
+$$
+Indeed apply Jensen to the conditional expectation inside
+the negative exponential moment. It remains to compute
+a pathwise upper bound on $E[V_N\mid\mathcal C]$.
+
+**Sampling the classes exactly.** In each cell write
+$D=\sqrt h\,lU,\ Y=\sqrt h\,l(1-U)$, where $l$ has the
+unit Maxwell law and $U$ is independent uniform. Use
+intervals of width $1/64$ for $l$ on $[0,5)$ and one
+tail interval. Within each interval allocate a mass
+of the form $a/2^{40}$ no larger than its probability,
+using an independent thinning coin conditional on the
+interval. Give all leftover mass a separate class.
+This construction leaves the conditional radial law
+in each retained interval unchanged. The residual class
+has a mixture of the original interval laws.
+The driver bounds the probabilities and the first
+moments by integrating the first 120 terms of the
+exponential series as in the
+[group test](#testing-many-group-sizes-at-once).
+It verifies a conditional mean radius at most six
+on every interval.
+
+The integer sampler locates an interval in a partition
+of $2^{40}$ equally likely outcomes. It reads just the
+prefix of bits that decides the interval. The unused
+bits stay independent and uniform. Use further bits to
+choose a dyadic interval for $U$, with width $w$ such
+that $2w\sup(l\wedge 5)\le1/64$ on the selected class,
+except on the residual class where no split is needed.
+Repeat independently. One can first take an infinite
+stream of bits. Returning no rejection if the given
+file runs out cannot increase the error probability.
+
+**Charging for variation within a class.** Clip the tail
+at five and set the radius to zero on the residual
+class. At either type of cell the loss in conditional
+expected maximum is at most $32h^{3/2}\cdot6<10$, since
+every list's score changes by at most $32h^{3/2}$ times
+the absolute radial change. Charge 10 for each such cell.
+
+On the modified data use a fixed list and an exponential
+parameter $t=20$. In each cell with maximum absolute
+coefficient $a$ in sites, changing the radius alone
+changes the score by at most $ah^{3/2}/64$. The same
+holds for the uniform fraction by the choice of $w$.
+The two are conditionally independent. The bounded
+differences exponential inequality therefore adds at
+most $t h^3 a^2/(4\cdot64^2)$ to the conditional mean
+score in its log moment divided by $t$. Bounding a
+shared cut by $p^2+q^2$ in this calculation gives a
+total charge bounded by the sum over durations of
+$$
+ t h^3 q(q+1)(q+2)/(12\cdot64^2).
+$$
+The mean score uses the class means of $hD,hY$. The
+driver verifies the mean of the scaled radius within
+one unit of $2^{-28}$, before multiplication by the
+midpoint of the fraction interval. The resulting two
+coordinates each have error at most two units. Add
+128 units per site for this rounding.
+
+For each list let $A$ be its score on the rounded
+means plus the charges depending on its durations.
+By Jensen and bounding the exponential of the maximum
+by the sum of exponentials, an upper bound is
+$$
+ \frac1t\log\sum_{\rm lists}\exp(t A)
+ +128N\,2^{-28}+10\,\#\{\text{tail or residual cells}\}.
+$$
+The recurrence at a site sums all permitted last
+edges and also offers an empty path at each permitted
+start. Finally sum over the allowed terminal sites.
+Round the net cubic penalty down. For summing log
+weights use the larger score plus
+$t^{-1}\log(1+\exp(-t|\mathrm{difference}|))$. Round the
+argument $t|\mathrm{difference}|$ down to a multiple of
+$1/1024$, capping it at 24. The driver bounds the decay
+factor by the reciprocal of a positive cubic Taylor
+sum and rounds upwards. For $\log(1+x)$ it uses the
+series in $x/(2+x)$ through order 39, with the tail
+bounded at the true argument, at most $1/3$. Each
+table entry is rounded up. The C++ evaluator uses
+integer overflow checks.
+
+**Implication for the groups (Simulation).** At the same
+error level all $k\ge4\,000\,000$ satisfy $z_k<0.872$.
+This uses the same sample. Indeed, for the half-open
+group convention with a specified initial duration,
+the squared Lipschitz constant is at most $342h^3s$
+on $s$ sites. Count each starting cut with its bin and
+use $f(q)+32^2\le342q$ for $16\le q\le32$. Apply the
+[concentration argument](#keeping-the-best-split-inside-each-group)
+with $v=1$, $\eta=0.00481$, $\beta=\eta/(342h^2)$ and
+$\gamma=\eta^2/(684h^2)$. If $P_G\le0.867190$, the
+row ratios at $z=0.872$ are at most
+$$
+ \sum_{s\ge16k} 17 e^{-\gamma sh}
+ =\frac{17e^{-\gamma kd}}{1-e^{-\gamma h}}<0.723.
+$$
+At $k=4\,000\,000$ use the exponential series through
+order 40 in the numerator's reciprocal and
+$e^{\gamma h}\ge1+\gamma h$ in the denominator.
+Strictness persists at slightly smaller $z$.
+
+Together with the [group exclusions](#testing-many-group-sizes-at-once)
+this places the first passing size between 3,073 and
+4,000,000 at simultaneous error level $2\cdot10^{-12}$.
+The union bound requires no independence between the two
+tests. This interval makes no assertion of monotonicity
+between consecutive group sizes.
+
+#### A lower confidence bound for the continuous score
+
+**Result (Simulation).** At $d=1.9$ the lower test gives
+$P_0>1.701864$ at error level $10^{-12}$ for the unperturbed
+continuous pressure. Combining this with the
+[upper test](#direct-confidence-bound-for-the-upper-pressure)
+gives the one-sided result
+$$
+ R(1.9,0)>1.701864-0.867190-(19/160)^2/6>0.832323>r_*
+$$
+at combined error level $2\cdot10^{-12}$ under the independent
+uniform bit model. The [loss sample](#refine-only-the-affordable-continuations)
+gives a larger endpoint by another method. The interest here
+is that the two pressures work separately. Neither the
+deterministic inequality nor a uniform comparison follows.
+
+By [(EX)](#measuring-what-one-extra-interval-contributes)
+and the rounding argument in
+[(MC)](#a-one-sided-test-using-the-minimum-in-each-cell),
+$$
+ R(d,0)\ \ge\ P_0-P_G-h^2/6,\qquad h=19/160 .
+$$
+For this comparison we can test $P_0$ directly. It suffices
+to exhibit scores on admissible continuous partitions between
+deterministic endpoints. This procedure does not test $P_F$.
+
+**Protocol.** Use $N=16\,384$, $T=Nh$, 20 independent batches, $M=1536$
+paths per batch and $\lambda=700$. For each $z$ from 1.68
+through 1.72 in steps of $10^{-6}$, reject $P_0\le z$ only
+if the product of the factors below exceeds $10^{12}$.
+Report the largest rejection, if any. Under the independent
+uniform bit model the probability of any false rejection
+is at most $10^{-12}$. After fixing the
+[driver](../sim/homogeneous/check-lower-confidence.py) and
+[integer calculation](../sim/homogeneous/check-lower-confidence.cpp)
+using synthetic pilots in commit `6352c1a1`, the validation
+took one fresh [seed](../sim/homogeneous/local-lower-seed.bin)
+of 2,621,480 bytes in one call to `os.urandom`. Any failure gives
+nonrejection. Do not draw another seed. An independent
+AI agent reviewed the proof and code. No human has read this.
+
+**Replay.** The 20 batch scores average at least 1.706124.
+At the reported endpoint the product rounded down is
+1,005,777,338,675. Even replacing each batch score by its
+printed floor in millionths gives a product above
+1,002,588,876,151. At 1.701865 the product using the original
+scores rounds up to 998,675,011,953. Replay the fixed file using
+
+~~~sh
+uv run oracle/sim/homogeneous/check-lower-confidence.py
+~~~
+
+**A variance bound on the true optimum.** Write $U$ for the
+continuous optimum on $[0,T]$ after adding the common term
+$2h\sum_{i=1}^N W(ih)$ of mean zero. Superadditivity
+gives $EU/T\le P_0$. If $P_0\le1.72$ then
+$$
+ \operatorname{Var} U \le 18T .
+$$
+To see this, restrict to widths in $[d,2d]$ by splitting
+overlong bins. First maximise over a finite deterministic
+family of such partitions. For each list write the score
+as $X-Y+J$ where $X=\sum (\Delta W)^2/l$, $Y=\sum l^3/12$,
+$l$ denotes bin length and $J$ is linear in the path,
+including the common term. On a winner $EJ\ge0$, since
+using this same list on $-W$ changes its value by $-2J$
+and the two maxima have equal means. Thus
+$$
+ E(X+Y)\le (1.72+2d^2/3)T .
+$$
+In independent standard normal coordinates on the combined
+mesh the squared gradient norm of the maximum is almost
+everywhere
+$$
+ 4\int_0^T (c(t)-h\lfloor t/h\rfloor)^2\,dt,
+$$
+where the winning level on a bin is its midpoint plus
+$\Delta W/l$. Indeed differentiating in a normalised
+increment of mesh length $w$ gives the displayed
+difference times $2\sqrt w$. Also
+$\int_0^T(c(t)-t)^2\,dt=X+Y$.
+Gaussian Poincaré and the triangle inequality in $L^2$
+therefore bound the variance by
+$4T(\sqrt{1.72+2d^2/3}+h/\sqrt3)^2<18T$.
+Take increasing finite families dense for each feasible
+count. Continuity and domination by a constant depending on
+$T,d$ times $1+\sup_{[0,T]}|W|^2$ give the result.
+
+**From cells to a lower score.** Use independent cell classes.
+For a class list $\mathcal C$ let $L$ be the computed lower
+score divided by $T$. We need only
+$$
+ L\le L^*=E[U\mid\mathcal C]/T .
+$$
+Use the minimum of each interior cell as a possible cut.
+The [cell representation](#a-one-sided-test-using-the-minimum-in-each-cell)
+gives independent angles uniform on $[0,\pi/2]$ and pairs of
+independent standard Rayleigh variables. With angle $a$ the
+fractional time of the minimum is $u=\sin^2 a$, and the drop
+and rise are the two Rayleigh variables times $\sqrt h\sin a$
+and $\sqrt h\cos a$. Use 1024 equal angle intervals and 2048
+equal-probability classes of each Rayleigh variable. A word
+of 32 bits selects these three indices from low to high.
+At zero use $u_0=D_0=0$ and the entire first increment as
+$Y_0$. At $N$ set $u_N=D_N=0$. Allow index gaps $17,\ldots,33$,
+and gap 16 if the phase rank strictly increases, giving
+both deterministic endpoints rank $-1$. These widths are
+at least $d$ on every compatible path.
+
+For a bin $i\to j=i+q$ choose a level $ih+h v$. As in
+[(SC)](#reading-one-cell-at-a-time), optimising the
+affine-in-noise score over levels recovers the continuous
+score. Indeed sum the bin contributions
+$$
+ -\int_{ih+hu_i}^{jh+hu_j}(ih+hv-t)^2\,dt
+ +2\int_{ih+hu_i}^{jh+hu_j}
+       (ih+hv-h\lfloor t/h\rfloor)\,dW(t).
+$$
+The last integral means the finite sum of weighted increments,
+also at these random endpoints. Completing the square on
+each bin gives exactly the original score with the common term
+after summation. For a lower bound optimise **after** taking
+conditional means. In units of $1/A$, $A=8\cdot160^3$, write
+$$
+ K=Ah^3,\quad p_i=K E[u_i\mid\mathcal C],\quad
+ r_i=K E[u_i^2\mid\mathcal C].
+$$
+Let $d_i,y_i$ be the conditional means of $AhD_i,AhY_i$
+and $z_i=y_i-d_i$. Integrating and dropping cubic phase terms
+that telescope to zero gives the quadratic $-av^2+bv+c$ with
+$$
+\begin{aligned}
+ a&=qK+p_j-p_i,\\
+ b&=q^2K+2qp_j+r_j-r_i+
+        2\left(y_i+\sum_{l=1}^{q-1}z_{i+l}-d_j\right),\\
+ c&=2qd_j-2\sum_{l=1}^{q-1}l z_{i+l}
+       -q^3K/3-q^2p_j-qr_j.
+\end{aligned}
+$$
+The maximum is $c+b^2/(4a)$. Sum the lower estimates of
+these maxima by dynamic programming, requiring cuts at $0,N$.
+
+**Rounding.** Python-FLINT encloses the angle integrals
+by elementary antiderivatives. At a Rayleigh quantile $x$
+with survival probability $t$, use
+$E[R\,1_{R\ge x}]=xt+\sqrt{\pi/2}\operatorname{erfc}(x/\sqrt2)$.
+The checker verifies lower integer values within one unit
+for $p_i,r_i$. It multiplies the angular and scaled radial
+means rounded down at scales $2^{25},2^{11}$ and divides
+by $2^{36}$ rounding down. The product error before division
+back to integer units, expressed at the final scale, is at
+most $5Ah^{3/2}/2^{25}+2^{-11}<1$. Thus $d_i,y_i$ on
+ordinary cells are rounded down with errors below two.
+The increment error is below two in absolute value,
+including at site zero. Use the resulting values in the
+display, rounding $q^3K/3$ up. Increase $a$ by one,
+decrease $|b|$ by $6q+5$ with a floor of zero, subtract
+$3q^2+q$ from $c$ and round the gain down. These bounds
+follow by summing the coefficient errors. The driver
+enables signed overflow checks.
+
+**Pairwise independence within a batch.** Use independent
+uniform bit strings $A',B'$ of lengths $32N$ and $32N+16$
+in each batch, most significant bit first. For each of
+the first $M$ Gray codes $u$ starting at zero take the stream
+$$
+ S^u_i=A'_i\ \mathbin{\mathrm{xor}}\
+             \bigoplus_{j:u_j=1} B'_{i+j},\qquad 0\le i<32N .
+$$
+The index $j$ counts bits from the low end of $u$.
+Each pair of streams is independent and uniform. The
+exclusive-or of the pair is uniform by the full row rank
+of its map from $B'$ (use the first nonzero shift), and
+the independent mask $A'$ makes either stream uniform
+conditionally on $B'$.
+
+**Decision rule.** With bars denoting the batch averages,
+use factors
+$$
+ \frac{[1+\lambda(\bar L-z)]_+^2}
+      {1+18\lambda^2/(MT)} .
+$$
+Under the null $E L^*\le z$. By total variance and pairwise
+independence $\operatorname{Var}(\bar L^*)\le18/(MT)$.
+The numerator is at most
+$(1+\lambda(\bar L^*-E L^*))^2$. Hence each factor has mean
+at most one. This argument needs no variance bound for the
+rounded dynamic program. Independence of batches and Markov's
+inequality give the claimed error at the smallest true null.
+Monotonicity of the product in $z$ then covers the whole grid.
+
+#### Ending a group at a prescribed distance
+
+**Proposition (Paper).** One can keep the matrix size and the
+number of terminal labels bounded as groups grow, at fixed $m,d$. Prescribe a
+positive integer distance $L$ in sites. End each group at the first
+cut at distance at least $L$ from its start. For the maximum $X_*$
+of the first part of the group in the [same-cell integral](#integrating-all-splits-on-the-same-cells),
+now allow every number of bins with the specified span $S$, including
+the empty list of score zero for $S=0$. Write $U_S$ for this maximum,
+leaving out infeasible spans. Put
+$$
+\begin{aligned}
+ H^{(L)}_{pq}
+ &=e^{(q-1)\ell(v)-\beta A_q+\theta^2 C_q}
+   \sum_{\max(0,L-q)\le S<L}
+   E\exp\big\{\beta[U_S+h(pD_0+qY_S)-zh(S+q)]\\
+ &\hspace{52mm} +(v-1)R\big\}.
+\end{aligned}
+$$
+The sum omits infeasible spans. Here $R$ uses the cells $0,\ldots,S$. The condition
+$\rho(H^{(L)})\le1$ suffices for $P_G\le z$. The infimum
+$z^{(L)}$ of such values satisfies
+$$
+ 0\le z^{(L)}-P_G
+ \le 2\sqrt{\frac{2d^2}{Lh}\log\!\left(\sum_{q=m}^{2m}q\right)}.
+$$
+An independent AI agent checked the argument.
+No human has read this.
+
+Indeed the stopping rule requires exactly $S<L\le S+q$.
+Integrating the final $q-1$ cells gives the displayed formula.
+For fixed labels $(S,q)$ the group has deterministic length
+and its cells end before the next group's first cell. Every list
+has a unique decomposition of this kind followed by a residual
+list of fewer than $L$ sites. Thus the substochastic argument
+for [fixed bin counts](#keeping-the-best-split-inside-each-group)
+applies unchanged. At $v=1$ the same concentration argument
+applies to the maximum over all allowed counts at the fixed
+span. Its complete score still has expected value at most
+$(S+q)hP_G$, and the same endpoint vector cancels the expected
+incoming terms. Use the label count $\sum_{q=m}^{2m}q$ and the
+minimum length $Lh$ in that argument, then minimise over $\beta$.
+
+For $m=16$ there are at most 408 labels and 32 values of $S$.
+On any one path the recursion for $U_S$ uses the previous 32
+sites and takes time linear in $L$.
+
+#### The leading constant for a prescribed distance
+
+**Result (Paper).** At $d=1.9,m=16$ the distance test has
+an exact first-order error. Write $B_s$ for the centred
+complete optimum of [(SC)](#reading-one-cell-at-a-time)
+for $G$ from site zero to site $s$. Include the incoming
+drop at $s$ and omit the incoming term at zero. There
+is no restriction on the number of bins. Write
+$$
+ R_s=\tfrac12\sum_{i=0}^{s-1}\left(3-(D_i+Y_i)^2/h\right).
+$$
+There is a positive definite matrix
+$\Sigma=\lim_{s\to\infty}s^{-1}\operatorname{Cov}(B_s,R_s)$,
+using the joint covariance matrix. Put
+$$
+ \sigma^2=\Sigma_{11}-\Sigma_{12}^2/\Sigma_{22},\qquad
+ \Sigma_{22}=3/2.
+$$
+Then
+$$
+ \lim_{L\to\infty}\sqrt L\,(z^{(L)}-P_G)
+ =\frac{\sigma}{h}\sqrt{2\log408}.
+$$
+The radial tilt removes exactly the variance from linear
+regression on $R_s$ in this limit. An independent AI agent
+checked the argument. No human has read this.
+
+**A joint central limit theorem.** First,
+$E B_s=shP_G+O(1)$. For the lower estimate force cuts at
+all interior multiples of $s$ on a much longer span of
+length $js$. At each such multiple retain existing cuts
+16 to 47 sites on both sides and fill the two gaps to the
+prescribed cut. This costs a bounded amount in expectation
+per multiple by the cell bound in (SC). Divide by $j$ and
+let it grow. The other inequality follows by superadditivity.
+
+On an infinite stream partition the cells into independent
+blocks of 160 cells. Use the whole blocks inside $[0,s)$.
+With positive probability every unrestricted optimum crossing a whole
+block must cut at its centre, at offset 80, with duration 32
+immediately before and after. Indeed bound all noncentral
+drops and rises by one in standard units. At the centre
+require $|Y-D|/\sqrt h<1$ and $M<(D+Y)/\sqrt h<M+1$ for
+a sufficiently large constant $M$. Retain old cuts 48 to
+79 sites to either side of the centre. One can insert the
+required two bins since all remaining gaps have at least
+16 sites. This gives coefficient $32h^{3/2}$ on the
+central standard radius, whereas missing either duration
+or the cut gives at most $31.5h^{3/2}$. Other differences
+are bounded independently of $M$. Choose $M$
+so this also holds when subtracting a fixed charge
+$|\lambda|\le1$ per bin. The number of bins changed is
+bounded. Call such a block a success.
+
+Between successive successful centres record the length
+and the two rewards, using the complete score for the
+first and the half-open interval for the second. These
+triples form a stationary one-dependent sequence with
+exponential tails. Indeed successive independent packages
+consist of a successful block and the following run of
+failures. Each triple uses two adjacent packages, the
+failure count is geometric, and each block's cell bound
+has exponential moments even conditional on failure.
+In fact, given all success indicators, the blocks are
+independent, each with one of two conditional laws.
+The two rewards add along successful centres because
+the endpoints are forced and the two pieces at a shared
+cut add. The first and last incomplete pieces are tight
+with bounded second moments by the same geometric bound.
+This includes the event of no success before the horizon.
+
+By the strong law the two mean rewards divided by mean
+length are $hP_G,0$. One can pass to expectations here by
+the linear cell bound and the second moments of the
+normalised radial sums. Subtract these rates times length
+from each triple. The central limit theorem for stationary
+one-dependent sums now gives
+$$
+ \big(B_s-shP_G,R_s\big)/\sqrt s\ \Rightarrow\ N(0,\Sigma).
+$$
+Indeed one can replace the random number of complete
+segments by the integer part of $s$ divided by mean
+length. The count error is $o_P(s)$ by the law of large
+numbers. Within $\epsilon s$ terms of the deterministic
+index use the maximal inequality on even and odd terms
+separately, forwards and backwards, then send $\epsilon$
+to zero. [Gaussian concentration](#keeping-the-best-split-inside-each-group)
+for $B_s$ with constant $2d\sqrt{(s+1)h}$ and
+the chi-square law for the radial sum give uniform
+exponential moments of both normalised variables for any
+fixed exponent once $s$ is large enough. Hence covariances
+converge too.
+
+For positive definiteness, reveal all success indicators,
+all noncentral cells and all unsuccessful centres. Each
+successful central radius $x$ then contributes
+$(32h^{3/2}x,(3-x^2)/2)$ to the pair of rewards, up to
+terms independent of those radii. The remaining radii
+are conditionally independent with the same nondegenerate
+continuous law. Their contributions have positive definite
+covariance since a nonzero linear combination of $x,x^2$
+is nonconstant there. The expected number of successes
+grows linearly in $s$.
+
+**Passing to the test.** For each terminal label $(S,q)$
+and initial state $p$ put $s=S+q$. Its maximum differs
+from $B_s$ by a random variable with uniformly bounded
+exponential moments for large $L$. In fact, letting
+$C_{s,q}$ denote the complete score of the final bin,
+$$
+ 0\le B_s-B_{s-q}-C_{s,q}
+ \le K\sum_{i=s-79}^s(1+D_i+Y_i).
+$$
+The first inequality follows by concatenating. For the
+other retain an old cut 48 to 79 sites back, insert $q$
+and fill the remaining gap. This works also with a charge
+of absolute value at most one on every bin, including the
+last. Changing the outside conventions costs at most
+$32h(D_0+D_s)$. Now set
+$$
+ \beta=a/\sqrt L,\quad v=1+b/\sqrt L,\quad
+ z=P_G+x/\sqrt L .
+$$
+Since $L\le s<L+32$, each label's exponential moment tends to
+$$
+ \exp\left\{\tfrac12 (a,b)\Sigma(a,b)^{\mathsf T}-ahx\right\}.
+$$
+Convergence is uniform on compact parameter sets by the
+exponential moment bounds, which also bound derivatives
+there. Each row has 408 terms for $L\ge48$ since every
+prefix span in the sum is then feasible.
+
+For $x$ above the proposed constant choose
+$a=hx/\sigma^2$, $b=-a\Sigma_{12}/\Sigma_{22}$. All row
+sums are eventually below one. For nonnegative $x$ below
+that constant the limiting row sums exceed one everywhere
+by minimising the same quadratic. This excludes bounded
+parameters uniformly. To handle escaping parameters take
+a large circle about the origin on which the limiting
+moment of *each label* exceeds one, by positive definiteness.
+For all large $L$ the same holds on that circle. On each
+ray in $(a,b)$ the log moment is convex and zero at the
+origin. Thus each label's moment exceeds one also beyond
+the circle wherever admissible. The minimum row sum
+excludes the test there. This proves the limit including
+the infimum over all tilts.
+
+#### Keeping only the overshoot
+
+**Result (Paper).** The 17-state distance test has a scalar
+variant with just 32 labels. Its leading error constant
+is smaller by the factor $\sqrt{\log32/\log408}$.
+An independent AI agent reviewed this argument.
+No human has read this.
+
+For fixed $y=0,\ldots,31$ let $s=L+y$. In the score
+before exponential weighting write $J_{pqs}$ for the
+constrained maximum with incoming duration $p$, last
+duration $q$ and span $s$, allowing any count. Fix a
+physical height $c$, for instance the median of $D_0$.
+Use
+$$
+ J_y^\circ=\max_{\substack{16\le p,q\le32\\q>y}}
+             \{J_{pqs}-hcp+hcq\}.
+$$
+Omit infeasible terms, including any label with no feasible
+choice of $q$ ($s-q$ must be zero or at least 16).
+Then $P_G\le z$ if
+$$
+ \sum_{y=0}^{31} E\exp\{\beta(J_y^\circ-zsh)+(v-1)R_s\}\le1.
+$$
+Indeed $q>y$ is exactly the crossing requirement. The
+price terms telescope on any consistent list of groups.
+The scalar criterion now follows by summing over
+positive span labels as before. The maximisation over $p$
+is only the term $h\max_p p(D_0-c)$. The maximisation
+over $q$ must use the same cells within each span.
+
+Write $z_L^\circ$ for the infimum at fixed $c$.
+The same limit proof gives
+$$
+ \lim_{L\to\infty}\sqrt L\,(z_L^\circ-P_G)
+ =\frac{\sigma}{h}\sqrt{2\log32}.
+$$
+Indeed the finite maximum for one label still differs
+from $B_s$ by terms with bounded exponential moments,
+and each label occurs once. Even optimising over $c$
+cannot change the leading constant. The lower moment
+bound can retain only $p=q=32$ for every $y$ once $L\ge48$, cancelling
+$c$ identically. Also
+$$
+ z_L^\circ-P_G\le 16E|D_0-c|/L+
+                       \sqrt{684h\log(32)/L}.
+$$
+For this bound, $J_y^\circ-B_s$ is at most
+$h\max_p p(D_0-c)+h\max_q q(c-D_s)$, of expectation
+$16hE|D_0-c|$. Use $v=1$ and the Lipschitz constant
+$h\sqrt{342sh}$. Indeed the sum of squared coefficients
+per bin, in cell units, is at most
+$q(q-1)(q-2)/3+32^2\le342q$ counting the initial cut
+with the larger of the two slopes. The expression on
+the left divided by $q$ is convex and at most 342 at
+both endpoints. This also improves
+the 17-state bound to $\sqrt{684h\log(408)/L}$.
+
+**Finite consequence (Simulation).** At the
+[direct confidence endpoint](#direct-confidence-bound-for-the-upper-pressure)
+for $P_G$, the scalar test with $c=0$ reaches $0.872$
+for every $L\ge12\,300\,000$ sites at the same error
+level. Indeed $E D_0\le\sqrt{3h}$ and $\log32<3.47$
+give an error below $0.00479$. This uses the same draw.
+No human has read this.
+
+#### The error for a fixed bin count
+
+**Result (Paper).** At $m=16,d=1.9$ the
+[grouped matrix](#keeping-the-best-split-inside-each-group)
+has a larger error than grouping by distance at comparable
+mean spans. With $\sigma$ as in the
+[distance limit](#the-leading-constant-for-a-prescribed-distance)
+and $\nu$ the limiting optimal count per site,
+$$
+ 1/32<\nu<1/16,\qquad
+ \lim_{k\to\infty}\sqrt{\frac{k}{\log k}}\,(z_k-P_G)
+ = x_0=\frac{\sigma}{h}\sqrt{\frac{3\nu}{2}}.
+$$
+More precisely, let $\nu(\lambda)$ be the limiting mean
+count per site for the complete optimum with a charge
+$\lambda$ per bin. Set $\nu=\nu(0)$, $\kappa=-\nu'(0)>0$
+and $a_0=h x_0/\sigma^2$. Then
+$$
+ \frac{k h^2(z_k-P_G)^2}{2\nu\sigma^2}
+ =\frac34\log k-\frac14\log\log k+
+   \log\left(17\sqrt{\frac{2\pi\kappa}{a_0\nu^3}}\right)+o(1).
+$$
+The number 17 counts final durations. The remaining factor
+inside the logarithm comes from summing the nearby spans.
+The remainder has no explicit finite bound. An independent
+AI agent reviewed the argument. No human has read this.
+
+**Why this scale?** At span $s$ the complete optimum
+typically uses about $\nu s$ bins. Forcing a count $k$
+costs approximately $(\nu s-k)^2/(2\kappa s)$ when the
+difference is small relative to $s$ but large relative to
+$\sqrt s$. At the relevant exponential tilt only spans
+within order $k^{3/4}(\log k)^{-1/4}$ of $k/\nu$ therefore
+contribute appreciably. Use a charge to obtain the
+quadratic cost, then local changes of one bin each to meet
+the exact count.
+
+**The count derivative.** Write $B_s(\lambda)$ for the
+complete optimum after subtracting $\lambda$ per bin, and
+$M_s(\lambda)$ for its bin count. Then for $|\lambda|\le1$
+there is a Lipschitz function $\nu(\lambda)$ such that
+$$
+ E M_s(\lambda)=s\nu(\lambda)+O(1)
+$$
+uniformly in the charge. In the interior $\nu$ is continuously
+differentiable. In particular $\nu(0)=\nu$ and
+$\kappa=-\nu'(0)>0$. Thus the limiting score per site satisfies
+$$
+ F(\lambda)=\lim_s E B_s(\lambda)/s
+ =hP_G-\nu\lambda+\tfrac12\kappa\lambda^2+o(\lambda^2),
+ \qquad E B_s(\lambda)=sF(\lambda)+O(1).
+$$
+
+For the proof, extend the cell stream to both sides. At site
+$i$ put disjoint 160-cell blocks to its left and right, starting
+immediately outside cell $i$. Use the nearest successful block
+on each side, with the forcing level chosen to work simultaneously
+for all $|\lambda|\le1$. Write $A,B$ for their centres. They
+are independent of cell $i$, and $B-A$ has an exponential tail.
+Define $\nu(\lambda)$ as the probability that the complete
+charged optimum between these centres cuts at $i$. This is the
+same for all $i$ by translation. When both whole blocks fit
+inside $[0,s)$ both centres are forced in the full problem.
+Its decision at $i$ agrees almost surely at each fixed charge,
+by uniqueness and additivity at fixed cuts. The probabilities
+of failure of this comparison sum to $O(1)$ over the internal
+sites, proving the mean estimate. Here the blocks for different
+$i$ need not coincide.
+
+Fix all other cells and the increment $Z_i=Y_i-D_i$. Each
+list $\pi$ between the two centres has score
+$$
+ c_\pi D_i+b_\pi-\lambda n_\pi,
+$$
+where $n_\pi$ counts bins and $b_\pi$ is independent of the
+choice of drop at fixed increment. Lists avoiding $i$ have
+$c_\pi=0$, and lists through it have $32h\le c_\pi\le64h$.
+Both classes are feasible because the centres are at distance
+at least 80 on each side. With $V(\lambda)$ the best value
+avoiding $i$, the optimum uses $i$ precisely above the drop
+threshold
+$$
+ T(\lambda)=\min_{\pi\ \mathrm{through}\ i}
+ \frac{V(\lambda)-b_\pi+\lambda n_\pi}{c_\pi},
+$$
+apart from ties. This continuous piecewise affine function
+has Lipschitz constant at most $2(B-A)/(32h)$.
+
+For fixed $\lambda$ the two optimizing lists defining this
+threshold are unique almost surely. The only extra issue
+beyond ordinary two-list ties is a tie of *three* lists at the
+threshold. On every deterministic interval the vectors of
+noise coefficients of three different lists are never collinear.
+Indeed use the independent-cell coordinates $(D_j,Z_j)$.
+The positive drop coefficients mark the cut sites exactly.
+If one coefficient vector were a strict convex combination
+of two others, its cuts would be the union of their cuts.
+At the first common cut where their outgoing durations differ,
+the union takes the smaller duration. But the coefficient
+of $Z_j$ there is $h$ times the outgoing duration, which would
+have to be strictly intermediate. This is impossible.
+Consequently equating the two through-list thresholds for
+a specified avoiding list gives a nontrivial affine equation
+in the remaining coordinates, since the coefficient of $D_i$
+cancels. Also $T(\lambda)=\max(0,-Z_i)$ has probability zero.
+In the comparison with an avoiding list, the first divergence
+is strictly before $i$, so a different increment has nonzero
+coefficient even after substituting this endpoint. All these
+null-set claims hold for the random interval by a countable
+union over deterministic intervals and lists.
+
+Thus, for almost every exterior and increment at any fixed
+charge, the conditional probability is differentiable there,
+with derivative continuous on a neighbourhood. If $\pi$ and
+$\delta$ are the optimizing through and avoiding lists, the
+derivative is
+$$
+ -f_{D\mid Z}(T(\lambda)\mid Z_i)
+       \frac{n_\pi-n_\delta}{c_\pi},
+$$
+using density zero off the support. Difference quotients and
+derivatives are dominated in absolute value by
+$2(B-A)\sup_d f_{D\mid Z}(d\mid Z_i)/(32h)$. This is integrable
+because $B-A$ is independent of $Z_i$ and
+$\int\sup_d f_{D,Z}(d,z)\,dz=8\varphi_h(\sqrt h)$ by
+[the averaging estimate](#averaging-several-next-vectors).
+Dominated convergence proves the assertions about $\nu$.
+
+Integrate the finite piecewise affine optimum in $\lambda$,
+whose derivative is $-M_s(\lambda)$ almost everywhere.
+The uniform mean estimate gives
+$F(\lambda)=hP_G-\int_0^\lambda\nu(u)\,du$ and the claimed
+bounded error.
+
+**Cheap changes by one bin.** In a block of 256 cells
+place two very deep cuts at offsets 80 and 176.
+As in the unrestricted forcing argument, keep the increments small
+and take both drops very large, within one of the same
+level. This forces both cuts and the four durations 32
+incident to them, with all other drops in any fixed
+bounded neighbourhoods specified beforehand. Choose the level to
+work for the whole charge range $|\lambda|\le1$. Indeed
+retain exterior cuts 48 to 79 sites away, fill the two
+outer gaps and obtain the full coefficient on the two
+large drops. The remaining inner gap is 32.
+
+For that inner gap $[u,u+32]$, the uncharged gain of two bins
+over one is
+$$
+ A_{32}-2A_{16}+16h(w_u+w_{u+32}-2w_{u+16}).
+$$
+At zero increments take the two endpoint drops equal
+to $1+(A_{32}-2A_{16})/(32h)$ and the middle drop close
+to one. The gain changes sign at one. On sufficiently
+small fixed neighbourhoods of all other inputs and of the
+middle increment, the threshold remains in the interior
+of a fixed positive drop interval. The joint density
+is bounded below on a smaller rectangle there. The
+charge subtracts $\lambda$ from the gain. Thus
+uniformly for all small $|\lambda|$ and small $\tau>0$,
+the probability of the forcing event with charged gain
+in $(0,\tau)$ is at least $c\tau$, and likewise for
+$(-\tau,0)$. Switching the choice changes the total
+count by one at cost at most $\tau$. The events in
+disjoint blocks use independent cells and the changes
+can be made simultaneously. This also shows the strict
+bounds on $\nu$, since both lengths 16 and 32 occur with
+positive densities in expectation.
+
+To prove strict curvature, use the independent
+256-cell blocks for a change of one bin. For small
+$\lambda>0$, on each forcing event with zero-charge gain
+in $(0,\lambda/2)$ switch the uncharged winner to one bin in
+the inner gap. These simultaneous edits improve its charged
+value by at least $\lambda/2$ per event. Each event has
+probability at least $c\lambda$, so
+$F(\lambda)\ge F(0)-\lambda\nu+c'\lambda^2$ with $c'>0$.
+Hence $\kappa>0$.
+
+**Fluctuations of the count.** Uniformly for $|\lambda|\le1$,
+$$
+ \Pr(|M_s(\lambda)-\nu(\lambda)s|>r)
+ \le Cs\exp(-cr^2/s),\qquad 0<r\le s .
+$$
+Include counts among the rewards between successive
+successful centres. Their exponential moments near zero
+are bounded uniformly since they are bounded by segment
+length. Their mean per unit length is $\nu(\lambda)$ by
+the strong law, bounded convergence and the mean estimate.
+Subtract this rate times length from each count. For every
+deterministic number of segments up to $s$, apply the
+exponential moment bound to even and odd segments separately.
+The centred log moment is bounded by a constant times the
+square of its parameter near zero. Take the parameter a
+small constant times $r/s$ and sum over all possible
+numbers of segments. Initial and terminal lengths have
+geometric tails.
+
+**A uniform moment estimate.** Put $t=\sqrt{(\log k)/k}$. For $s$ between
+$16k$ and $32k$, $|\lambda|\le k^{-1/8}$ and bounded $a,b$,
+$$
+ \log E e^{t[a(B_s(\lambda)-sF(\lambda))+bR_s]}
+ =\tfrac12 st^2 (a,b)\Sigma(a,b)^{\mathsf T}+o(1).
+ \tag{MG}
+$$
+Here $\Sigma$ is still the covariance at zero charge.
+The error is uniform on the indicated sets.
+
+To prove this, first use $|\lambda|\le1$.
+Forcing cuts as in the mean estimate costs at most
+a fixed constant times the sum of $1+D_i+Y_i$ within
+47 sites of each join, even with the charge. Thus
+$E B_s(\lambda)=sF(\lambda)+O(1)$ uniformly by
+superadditivity and joining repeated pieces. Omit the
+terminal drop before maximising on each separate piece
+to make the pieces independent. This changes each
+optimum by at most $32hD$ at the terminal cell.
+
+Let $V_n(\lambda)$ be the covariance matrix per site of
+the complete score and the radial sum. The centred pair
+divided by $\sqrt n$ has uniform exponential moments near
+zero by Gaussian concentration and the chi-square law.
+At a single join the error has bounded second moment.
+Cauchy–Schwarz therefore gives
+$$
+ V_{2n}(\lambda)=V_n(\lambda)+O(n^{-1/2})
+$$
+entrywise, including the effect of omitting the terminal
+drops. Iterating gives a limit within $O(n^{-1/2})$ of
+$V_n(\lambda)$. To see it is independent of the starting
+$n$, the segment argument for the joint central limit
+theorem applies unchanged to every fixed charge in this
+range, so $V_n(\lambda)$ converges as $n\to\infty$.
+Denote its limit by $\Sigma(\lambda)$. Comparing charges
+at $n=\lceil1/|\lambda|\rceil$ when $\lambda$ is small
+gives
+$$
+ \Sigma(\lambda)=\Sigma+O(\sqrt{|\lambda|}).
+$$
+Indeed the score changes by at most $n|\lambda|$ before
+normalising. These rates also hold with the terminal
+drop omitted.
+
+Now split $s$ into independent pieces of lengths $n$
+between $\lfloor k^{3/5}\rfloor$ and twice that value,
+using the convention omitting each terminal drop.
+The sum of the mean errors times $t$ is $O(k^{2/5}t)=o(1)$.
+For the centred pair on each piece use Taylor's formula
+for the log moment at $t\sqrt n$. Its remainder
+$O((t\sqrt n)^3)$ is uniform by the exponential moment
+bound, and summing these remainders gives $o(1)$.
+Replacing each covariance per site by $\Sigma$ costs
+$O((k^{-3/10}+k^{-1/16})\log k)=o(1)$. This proves
+(MG) for the disjoint sum.
+
+The absolute error when rejoining is bounded by a sum
+of $O(k^{2/5})$ local bounds on disjoint neighbourhoods
+with uniform exponential moments near zero. Use Hölder
+with exponent $p=1+(\log k)^{-2}$ on the disjoint sum
+and its conjugate $p'$ on the error. The latter costs
+$O(k^{2/5}t)=o(1)$ in log units since $p't\to0$,
+and the change to the quadratic term is
+$O((p-1)\log k)=o(1)$. For the reverse inequality apply
+the same argument to the disjoint sum at $t/p$ in terms
+of the original moment at $t$. This proves (MG), also
+allowing any additional error bounded by a fixed number
+of endpoint terms with uniform exponential moments.
+
+**The effective number of spans.** Take
+$\beta=a t$, $v=1+b t$ and $z=P_G+x t$. Define
+$$
+ Q(a,b,x)=\tfrac12(a,b)\Sigma(a,b)^{\mathsf T}-ahx,
+ \qquad W=\sqrt{k/t}=k^{3/4}(\log k)^{-1/4}.
+$$
+For each $p,q$ we will show
+$$
+ T^{[k]}_{pq}
+ = k^{Q/\nu}\,W\left(\sqrt{\frac{2\pi\kappa}{a\nu^3}}+o(1)\right).
+ \tag{LS}
+$$
+The estimate is uniform on compact sets with $a>0$.
+
+Write $\Delta=\nu s-k$ and $u=(s-k/\nu)/W$. First
+take $|u|$ bounded and choose the charge by
+$\nu(\lambda)=k/s$. The expansion at zero and continuity
+give a choice with
+$$
+ \lambda=\frac{\Delta}{\kappa s}+o(W/k),\qquad
+ t[sF(\lambda)+\lambda k-shP_G]
+ =-\nu^3u^2/(2\kappa)+o(1).
+$$
+At fixed $s$, the complete maximum over exactly $k$ bins
+is bounded above by $B_s(\lambda)+\lambda k$. The same
+upper bound holds for $J_{pqs}$ with an extra endpoint
+term bounded by $32h(D_0+D_s)$.
+
+For a lower comparison use the charged optimum on $s-q$
+sites. With probability at least $1-C\exp(-k^c)$ its
+count differs from $k-1$ by at most $C k^{5/8}$ by
+the count estimate. Here and below $c,C>0$ can change
+from one inequality to the next. Set $\tau=k^{-1/4}$.
+The independent blocks for changes by one bin supply
+at least $c k^{3/4}$ edits of each sign except with
+probability $C\exp(-c k^{3/4})$, by the binomial
+lower-tail bound. These two high-probability events
+need no independence from each other. Change the count
+to $k-1$ in the charged problem at cost $O(k^{3/8})$.
+Append $q$ and undo the charge on exactly $k$ bins.
+The terminal repair estimate, valid also for charged
+optima, shows that
+$$
+ J_{pqs}\ge B_s(\lambda)+\lambda k-O(k^{3/8})-W_s
+$$
+on the good event, where $W_s$ is a sum of endpoint
+bounds with uniform exponential moments.
+
+After multiplication by $\beta$, the deterministic cost
+is $o(1)$. The exceptional set costs less than any power
+of $1/k$ in the centred moment by Cauchy–Schwarz and
+(MG) at twice the parameters. Thus the log contribution
+at this span is
+$$
+ (Q/\nu)\log k-\frac{a\nu^3}{2\kappa}u^2+o(1).
+$$
+We used $st^2=(\log k)/\nu+o(1)$. This estimate still
+holds uniformly on compact sets allowing $a=0$.
+
+For the tails choose $\lambda=c_0\Delta/s$ with $c_0$
+small. Then $sF(\lambda)+\lambda k\le shP_G-c\Delta^2/s$
+throughout the menu by the quadratic bound at zero.
+If $|\Delta|\le k^{7/8}$, (MG) and the upper comparison
+give an upper log contribution
+$$
+ (Q/\nu)\log k+O(|\Delta|t^2)-c'u^2+o(1)
+$$
+with $c'>0$ uniform when $a$ stays bounded away from zero.
+The middle error tends uniformly to zero. For
+$|\Delta|> k^{7/8}$ use the same comparison and the
+$O(\log k)$ bound on centred log moments from Gaussian
+concentration for the charged score, the chi-square law
+and Cauchy–Schwarz. The negative term $-c'u^2$ dominates
+every multiple of $\log k$. Since $\nu$ is strictly
+interior, every bounded range of $u$ is feasible for
+each fixed final duration for large $k$. Riemann sums
+with this Gaussian tail bound give (LS).
+
+**Optimising all tilts.** The minimum and maximum row sums
+have the same equivalent in (LS), with the extra factor 17.
+Fix $x$ tending to $x_0=\sigma\sqrt{3\nu/2}/h$. The unique
+minimum of $Q$ is at
+$$
+ a=hx/\sigma^2,\qquad b=-a\Sigma_{12}/\Sigma_{22},
+ \qquad Q_{\min}=-h^2x^2/(2\sigma^2).
+$$
+Escaping parameters cannot improve it. On a sufficiently
+large semicircle $a\ge0$ the quadratic $Q$ is positive,
+so each label in $|u|\le1$ has moment greater than one
+there, uniformly. The convexity argument on rays in the
+distance proof applies to each such label. On the
+remaining compact set the same inner range already
+excludes parameters bounded away from the limiting
+minimiser, since $\log W\sim(3/4)\log k$ and
+$Q_{\min}\to-3\nu/4$. Near the minimiser the prefactor
+in (LS) can therefore be evaluated at
+$a_0=h x_0/\sigma^2$, with relative error tending to zero
+for any asymptotically minimising sequence.
+Taking
+$$
+ \frac{k h^2(z-P_G)^2}{2\nu\sigma^2}=
+ \log W+\log\left(17\sqrt{\frac{2\pi\kappa}{a_0\nu^3}}\right)
+ \pm\epsilon
+$$
+with $z>P_G$ gives $x=(z-P_G)/t\to x_0$. For every
+fixed $\epsilon>0$ the plus choice passes eventually,
+while the minus choice fails at all tilts eventually.
+Monotonicity in $z$ and then $\epsilon\downarrow0$ give
+the expansion.
+
+#### Keeping only the span for a fixed count
+
+**Result (Paper).** At $m=16,d=1.9$ the
+[fixed-count test](#keeping-the-best-split-inside-each-group)
+also has a scalar variant. For each span $s$ take
+$$
+ J_{s}^{\circ}=\max_{p,q}\{J_{pqs}-g_p+g_q\}
+$$
+over feasible terms for that count. Use real prices on
+durations, for instance $g_p=0$. As with the
+[scalar overshoot](#keeping-only-the-overshoot), the price terms telescope and the test
+$$
+ \sum_s E\exp\{\beta(J_s^\circ-zsh)+(v-1)R_s\}\le1
+$$
+implies $P_G\le z$. For count $k$, write $z_k^\circ(g)$ for
+the threshold at fixed prices and $z_k^\circ$ when also
+optimising over prices. Both have the expansion below. The factor 17 drops out of the constant term.
+An independent AI agent reviewed the argument.
+No human has read this.
+
+Indeed, in the central range retain $p=q=32$ for the
+lower bound. Every such span is feasible for large $k$
+and the prices cancel. For the upper bound use the maximum
+over all counts with the same charge as before, adding
+at most $32hD_0+\max g-\min g$ for the endpoints.
+For fixed prices its contribution to the log moment is
+$o(1)$, both in the centre and for the tail bounds.
+Thus the scalar sum has the same equivalent as one
+matrix entry, with a lower bound uniform in prices.
+The same semicircle argument using $p=q=32$ excludes
+escaping tilts independently of those prices.
+Consequently
+$$
+ \frac{k h^2(z_k^\circ-P_G)^2}{2\nu\sigma^2}
+ =\frac34\log k-\frac14\log\log k+
+   \tfrac12\log\left(\frac{2\pi\kappa}{a_0\nu^3}\right)+o(1).
+$$
+Subtract the two squared expansions and divide by
+the sum of the errors. This gives a strict improvement
+over the matrix for all sufficiently large counts, with
+$$
+ \lim_{k\to\infty}\sqrt{k\log k}\,(z_k-z_k^\circ)
+ =\frac{\nu\log17}{h a_0}.
+$$
+The scalar test still has a larger leading error than the
+distance rule at comparable spans. The further gain from
+[optimising the prices](#comparing-endpoint-prices-at-large-fixed-count)
+is smaller, of order $1/k$ relative to the best linear family.
+
+For zero prices a finite upper check can reuse the same
+signed transfer. The initial duration attaining the maximum
+is 32. The last cut before the fixed endpoint now also
+varies, so transform all $k-1$ internal coordinates.
+With $b$ the row of $B$ for initial duration 32 and
+$w$ the indicator of ending states $(q,e,f,0,0)$ for
+any $q,e,f$, the same expansion bounds the scalar sum
+above by $bM^{k-1}w$. This projected column is compatible
+with the interchange of the two paths.
+
+**Seven bins (Computer-assisted).** At $d=1.9,m=16$ the
+scalar count test gives
+$$
+ z_7^\circ<1.2425.
+$$
+This bounds the scalar threshold. The original matrix has
+a [separate test](#using-two-preceding-cut-positions). An
+independent AI agent checked the derivation and compared
+the endpoint calculation with direct enumeration for 23
+small-span cases including seven bins. No human has read this.
+
+Use the [second-order checker](../sim/homogeneous/check-local-filter.py)
+with `--order-two` and the large-group parameters
+$\beta=0.745,v=1.069$. Set $g_{16}=0$ and take
+$$
+ g_{p+1}-g_p=h\sqrt{h/v}\,d_p/4 .
+$$
+The checker verifies the following choices.
+Here $w=(1,2,3,3,4,5,5,6,7,7,8,8,9,10,11,11)$.
+
+| $d_{16},\ldots,d_{31}$ | Passing $z$ | Ratio at most |
+|:--|--:|--:|
+| all zero | 1.265 | 0.995221 |
+| all five | 1.2455 | 0.998488 |
+| $w$ | 1.2425 | 0.998343 |
+
+After radial scaling the incoming duration $p$ maximises
+$pD_0-\sum_{j<p}d_j/4$ in standard cell units.
+It is chosen exactly between thresholds $d_{p-1}/4$ and
+$d_p/4$, using zero and infinity for the outside limits
+and ignoring ties. Hence we can sum the initial rows of
+$B$ after multiplying each term by $e^{-\beta g_p}$
+and the conditional probability of that interval.
+For a target state $(u,0,0,X,Y)$ the first cell has
+$D,Y$ tilt coefficients proportional to $2p,2u-X-Y$,
+so the existing binned drop law computes this probability.
+The first cell is outside every free cut's observation set.
+
+At fixed span all six internal cuts may now vary. The
+triangular transform therefore uses six free transitions
+after the initial row. For terminal state $(u,e,f,0,0)$
+the two actual last durations are $u+e,u+f$. Multiply
+by $\exp(\beta(g_{u+e}+g_{u+f})/2)$, since each path
+has half exponent. Give all other terminal states zero.
+Both endpoint changes respect the symmetry between paths.
+For a test pressure $z$ we can use the same enclosures
+computed at $z_0=1.175$, multiplying every transition
+into a state with anchor duration $u$ by
+$\exp(-\beta h(z-z_0)u)$. The anchor durations sum to
+the common span. These additional factors use the same
+outward interval arithmetic as the original transfer.
+
+#### Lower bounds with only the span recorded
+
+**Result (Computer-assisted).** At $m=16,d=1.9$ the
+[scalar count test](#keeping-only-the-span-for-a-fixed-count)
+cannot reach $0.872$ with any $k\le17$, even with arbitrary
+prices and both tilts free. In particular
+$$
+ z_7^\circ>0.992,\qquad z_{17}^\circ>0.87205 .
+$$
+The [integer and rational checker](../sim/homogeneous/check-local-pressure.py)
+gives these strict lower bounds. The underlying window
+argument had an independent AI review. The extension to
+scalar prices has not had a separate review.
+No human has read this.
+
+| $k$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| lower bound | 1.468 | 1.24 | 1.15 | 1.09 | 1.03 | 1.00 | .992 | .965 | .938 |
+
+| $k$ | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
+|---|---|---|---|---|---|---|---|---|
+| lower bound | .912 | .905 | .899 | .894 | .888 | .883 | .877 | .87205 |
+
+**One free duration.** For $k=1$, the scalar sum dominates
+every row sum of the one-bin matrix conjugated by the
+diagonal with entries $e^{\beta g_p}$. Thus the original
+lower bound applies. For $k\ge2$ use the
+[moving windows](#a-window-measured-from-the-preceding-cut)
+for the first $n=k-1$ cuts. Leave only $q$ free. All
+windows fit because the last bin has at least 16 sites.
+At each fixed span the windows determine a unique prefix
+from the observed paths, so $q$ too is determined.
+More precisely, for any two feasible lists of that span,
+the conditions for selecting their first differing window
+outcomes are disjoint. The auxiliary Brownian paths within
+cells may be used exactly as in the matrix argument.
+
+Take an independent incoming duration $p$ with the same
+trial law $\tau$ as $q$. The scalar maximum dominates
+the average over $p$. Integrate the initial cut cell at
+fixed $p,b_1$ and apply Jensen to the remaining trial as
+in the window construction. The prices contribute
+$\beta E(g_q-g_p)=0$. Write $A,D_0$ for the mean cubic
+cost and duration under $(n\nu+\tau)/k$. The same
+necessary inequality holds with the following changes.
+
+* Use $H(\tau)$ in place of $2H(\tau)$ because only one
+  free duration remains.
+* Use $E\log M_{p,b_1}(\theta)$ for the one uncovered cut
+  cell, with $b_1\sim\nu$ independent of $p$.
+* For the uncovered continuation variance use the first
+  bin, $n-1$ transitions between windows and one final
+  transition into the free bin. There is no further bin.
+
+This does not give extra entropy for $p$ or the window
+choices. As in the matrix case the positive quadratic
+margins persist on a neighbourhood of each reported
+target, uniformly over all prices.
+
+**Covering the radial parameter.** For $k=2,\ldots,4$
+use the short trial, for $5,\ldots,9$ the middle trial and
+for $10,\ldots,17$ the long trial of the matrix test.
+At 7 and 17 use those trials only for $w=\sqrt v\ge1.1$.
+The checker verifies that the quadratic is increasing
+on this half-line and positive at its left endpoint.
+For $0<w\le1.1$ use the separate window weights, endpoint
+scales, drifts and secant points given in the checker,
+with 12 time parts at 7 and 24 at 17. Strengthen the
+logarithm tangent at $t\le1.1$ to
+$$
+ \log w\le\log t+(w-t)/t-(w-t)^2/(2\cdot1.1^2).
+$$
+This follows by the second derivative on the segment
+between $w,t$. The resulting quadratics are positive
+on the whole real line. The split is needed here since
+a plain tangent can leave a negative leading coefficient.
+
+#### Balancing the two duration choices
+
+**Proposition (Paper).** For $m=16,d=1.9$, take either the
+[scalar overshoot test](#keeping-only-the-overshoot) with
+$L\ge48$, or the [scalar count test](#keeping-only-the-span-for-a-fixed-count)
+with $k\ge2$. At every fixed $\beta,v>0$ and $z$, optimising
+over all prices $g_p$ gives a strictly smaller test sum than
+optimising over linear prices $hcp$. The criterion still
+uses one label per span. The price minimiser is
+unique up to adding a common constant. An independent AI agent reviewed the proof.
+No human has read this.
+
+For overshoots replace the term $-hcp+hcq$ by $-g_p+g_q$. It still
+telescopes on consistent groups. The incoming and terminal
+choices maximise respectively
+$$
+ hpD_0-g_p,\qquad B_{s-q}+C_{s,q}-hqD_s+g_q,\quad q>y,
+$$
+where $C_{s,q}$ is the complete score on the last bin.
+Both maximisers are unique almost surely. For competing
+terminal durations vary the drop at the later candidate last cut
+at fixed increment. The score using it increases with slope
+at least $32h$. The competitor crosses the site without
+cutting and has slope zero.
+
+The test sum is convex in the prices. After normalising
+$\min g=0$, the $y=0$ term with the cheapest incoming and
+most expensive terminal choices gives a positive constant
+times $e^{\beta\max g}$ as a lower bound, taking the smallest
+constant over the finitely many pairs. A minimiser exists.
+Give every noise realisation and label weight proportional
+to the exponential in the test. Differentiating the log sum
+and dividing by $\beta$ gives the probability vector of the
+terminal maximiser minus that of the incoming maximiser
+under these weights. Differentiation follows from uniqueness
+and local domination by a constant times the integrable
+original weights. Thus at a minimum the distributions agree.
+
+Every terminal duration has positive probability. At $y=31$
+the last duration is always 32. For any $q<32$ use $y=0$
+and make the drop $q$ sites from the end very large at fixed
+increment. This forces the choice $q$ because no alternative
+can cut there. Indeed a later last cut would be fewer than
+16 sites away. The conditional drop law has unbounded support,
+and the weighting preserves positive probability.
+
+Consequently every incoming duration must win on an interval
+of positive length. The upper envelope of its lines has all
+successive breakpoints $(g_{p+1}-g_p)/h$ positive and strictly
+increasing in $p$. In particular no linear price is optimal.
+Two minimisers with different breakpoints would choose
+different incoming maximisers on a set of positive probability.
+At their midpoint the incoming maximum improves strictly on
+that set compared with its average, the terminal maximum is
+convex, and exponentiation preserves the strict improvement
+over the average test sum. This proves uniqueness.
+
+For a fixed count the argument changes only at the end. In the terminal choice use the complete
+optimum with exactly $k-1$ bins and omit infeasible terms.
+For the price range bound take the span $16(k-1)+32$,
+which permits all final durations. The span $32k$ forces
+duration 32. For every $q<32$, a large drop on the candidate
+last cut at span $16(k-1)+32$ again forces duration $q$.
+The same differentiation and convexity arguments apply.
+
+#### What can prices alone save at a fixed count?
+
+**Comparison (Paper).** In the [scalar count test](#keeping-only-the-span-for-a-fixed-count)
+take $m=16,d=1.9$, any $k\ge1$, any fixed $\beta,v>0$
+and any $z$. Write $S_g$ for the scalar sum at prices $g$
+and $\rho$ for the original matrix radius. For the
+[one-cell moment](#a-matrix-using-only-the-previous-duration) put
+$$
+ C=\frac{M_{32,16}(\beta/\sqrt v)}{M_{16,16}(\beta/\sqrt v)}.
+$$
+Then
+$$
+ S_0\le C\inf_g S_g,\qquad
+ \rho/17\le\inf_g S_g\le S_0\le C\rho.
+$$
+Thus at these fixed tilts the gain in threshold from choosing
+prices is at most $\log C/(16kh\beta)$. The factor 17
+concerns the change of grouping rule. The argument has not
+had a separate AI review. No human has read this.
+
+**The first cell.** In standard units after radial scaling
+write $X,Y$ for its drop and rise and $t=\beta\sqrt{h^3/v}$.
+Fix the span and all other cells. The unpriced integrand
+is $e^{32tX}B(Y)$ where $B(y)e^{-16ty}$ is increasing
+in the weak sense. Indeed every first duration is at
+least 16. The priced integrand dominates $A(X)B(Y)$ for
+either of the following choices.
+
+* Take $A(x)=e^{16tx}$. Use the incoming duration equal
+  to the winning unpriced terminal duration, cancelling
+  the prices pointwise.
+* At given prices normalise $\min g=0$ and take
+  $A(x)=\max_p e^{ptx-\beta g_p}$. The terminal price
+  can only increase the unpriced terminal maximum.
+
+In both cases $R(x)=e^{32tx}/A(x)$ is nondecreasing.
+Give the cell weight proportional to $A(X)e^{16tY}$.
+Conditionally on $Y=y$ its drop density is proportional
+to $A(x)(x+y)e^{-(x+y)^2/2}$ on the positive half-line.
+At a larger $y$ the ratio of the new density to the old
+is decreasing in $x$. Hence the conditional mean of $R$
+is nonincreasing in $y$, by the covariance inequality
+for oppositely ordered functions. Apply that inequality
+again with $B(y)e^{-16ty}$. This proves
+$$
+ \frac{E[e^{32tX}B(Y)]}{E[A(X)B(Y)]}
+ \le \frac{E[e^{32tX+16tY}]}{E[A(X)e^{16tY}]} .
+$$
+The right side is independent of the span and other cells.
+For the first choice it equals $C$. The same comparison
+with terminal duration fixed bounds row 32 of the matrix by
+$C$ times row 16, entry by entry. Bounding the terminal
+maximum by a sum now gives $S_0\le C\rho$ since row 16
+has the least row sum. In the other direction conjugate
+the matrix by the diagonal with entries $e^{\beta g_p}$,
+multiplying entry $p,q$ by $e^{\beta(g_q-g_p)}$. Each
+entry is at most $S_g$. This proves the remaining bound.
+Increasing $z$ by $\Delta>0$ reduces each term by a factor
+of at least $e^{16kh\beta\Delta}$, giving the threshold claim.
+
+**Sharpness at the shortest span.** A uniform comparison at
+each span cannot replace $C$ by a smaller constant. At
+$s=16k$ all durations must be 16, so $B(y)e^{-16ty}$ is
+constant and the covariance step is exact. Take $g_{16}=0$
+and all other prices equal to $a>0$. The terminal choice
+adds zero. As $a\to\infty$ the incoming factor decreases
+to $e^{16tX}$, dominated by $e^{32tX}$. The ratio thus
+tends to $C$. More generally, if $g_{16}=\min g$, the
+second choice of $A$ gives the exact ratio at this span
+before any numerical rounding. A better bound for the
+whole sum can still use the relative weights of other spans.
+
+**Finite bounds (Computer-assisted).** The [integer checker](../sim/homogeneous/check-local-filter.py)
+bounds the comparison factors and the corresponding sufficient
+increases in $z$ when prices are set to zero. The last row
+uses the specific [upper-test prices](#a-statistical-comparison-at-the-same-count).
+No human has read this.
+
+| $k$ | $\beta$ | $v$ | Prices removed | Factor below | Increase in $z$ |
+|--:|--:|--:|:--|--:|--:|
+| 3072 | 0.065 | 1.005 | any | 1.03523 | 0.000092 |
+| 7 | 25/32 | 1.073 | any | 1.67468 | 0.04963 |
+| 7 | 25/32 | 1.073 | upper test | 1.52141 | 0.0404 |
+
+Use the [binned cell integrals](#an-upper-bound-from-neighboring-paths).
+For the last row lower bound the second choice of $A$ by
+selecting $p$ between consecutive breakpoints $d_{p-1}/4$
+and $d_p/4$ of the drop, with outside endpoints zero and
+infinity. This is an admissible choice even though the price
+increments use a rounded tilt. Integrate $e^{ptX+16tY}$
+on that interval and multiply by $e^{-\beta g_p}$.
+Sum to lower bound the denominator. For each row the
+degree-eleven Taylor sum for $e^{16kh\beta\Delta}$ exceeds
+the stated factor. A separate calculation using Gaussian
+tail integrals agreed to six decimals.
+
+#### A statistical comparison at the same count
+
+**Result (Simulation).** At exactly seven bins the
+[priced span test](#keeping-only-the-span-for-a-fixed-count)
+lowers the threshold by more than 0.0415 and less than 0.088
+compared with the [original matrix](#an-upper-confidence-endpoint-for-seven-bins).
+The four tests give
+$$
+ 1.159\le z_7^\circ<1.195<1.2365\le z_7<1.247
+$$
+at joint error level $10^{-12}$ under the independent uniform
+bit model. The scalar upper test gave a log product lower
+bound of 85.702005 against a threshold of 33. In the scalar
+lower test the last rejection was at 1.159 with a log product
+lower bound of 36.633788 against 32. The next value, 1.1595,
+gave 31.318654 and supplies no upper bound. The separate
+[window bound](#lower-bounds-with-only-the-span-recorded)
+rules out reaching $0.872$ with this count.
+
+**Separating the effects (Simulation).** Even with zero
+prices the span test beats the matrix. The [fixed-tilt comparison](#what-can-prices-alone-save-at-a-fixed-count)
+applied to the upper test gives
+$$
+ z_7^\circ(0)<1.195+0.0404=1.2354<1.2365\le z_7 .
+$$
+Indeed the comparison holds at the actual upper-test
+parameters. Optimising the unpriced tilts can only help.
+This uses the same four-test guarantee without further sampling.
+
+**Upper protocol.** Fix $z=1.195$. Use the same lattice, $\beta,v,\tau$,
+rounding rules and cell proposal as in that upper test.
+The changes are in the [driver](../sim/homogeneous/check-seven-upper.py)
+and [integer calculation](../sim/homogeneous/check-seven-upper.cpp).
+No human has read this.
+
+**Grouping paths.** Set $g_{16}=0$ and
+$\beta(g_{p+1}-g_p)=\tau d_p/4$ with
+$$
+ (d_{16},\ldots,d_{31})=(1,2,3,3,4,5,5,6,7,7,8,8,9,10,11,11).
+$$
+The last duration can vary at a given span. Draw all seven
+bins and their $s\le224$ cells, including the interior of
+the last bin. In the proposal recursion at $n=1$ replace
+$u_q\exp(\beta^2 C_q/v)$ by
+$$
+ \exp(\beta g_q)\prod_{j=1}^{q-1}M_{2j-q,q-2j}.
+$$
+Use the envelope $L=L_7(32)$, checking $L<245$.
+For a fixed span and fixed squares, the reference weights
+$W_\gamma$ now start with $p=32$, have no division by an
+initial weight and include $\exp(\beta g_q)$ on the final
+bin. Compute $A_*=\max W_\gamma/\sum W_\gamma$ across
+**all** seven-bin paths of that span. In the two recursions
+set $D_s=0$ to omit the terminal drop and include the price
+at the last step. The sum is again rounded down.
+
+At fixed squares the only change for a different incoming
+duration is the common first-cell multiplier. With $X_0$ the
+initial drop midpoint, put
+$$
+ Z=L A_*\exp\{\max_p[(p-32)\tau X_0-\beta g_p]\}.
+$$
+As before, each reference weight is bounded by $L$ times
+its path proposal probability. Summing and multiplying by
+$A_*$ and the last display's exponential bounds the retained
+part of the scalar test sum by $E Z$. The exponential is
+at most one. On the discarded region the reference with
+$p=32$ and no incoming price also dominates all the actual
+choices. With $\epsilon=224\cdot10^{-15}$ the discarded part
+is at most $L\epsilon/(1-\epsilon)<10^{-9}$. Thus under the
+null that the scalar test sum is at least one,
+$0\le Z\le245$ and $E Z\ge\mu=1-10^{-9}$. For the larger
+range of $Z$ compute an upper bound on $Z/2$ by subtracting
+a lower bound on $\log 2$ in the exponent, then double
+using a wider integer.
+
+**Decision.** Use the same field, polynomial degrees and
+groups of 96 draws. There are at most 455 words per draw,
+so the walk has dimension $6\cdot2\cdot455=5460$ with
+$\lambda=5459/P<0.000326$. For the group product $g$ of
+$1+(\mu-Z)/245$ the same Bonferroni argument gives
+$$
+ 0\le g\le(246/245)^{96}<1.479,\qquad
+ E g\le1+1.479{96\choose7}/245^7<1.00000034 .
+$$
+Use 1536 groups. The log of the expected product is below
+$1536(0.00000034+0.479\cdot0.000326)<0.25$.
+Reject only for a log product lower bound above 33. The
+one-sided error is below $e^{0.25-33}<6\cdot10^{-15}$.
+Adding the two matrix error bounds gives a total below
+$10^{-12}$ for all three tests under the independent uniform
+bit model.
+
+**Draw and replay.** Commit `293b20a4` fixed the protocol before drawing
+25,782 fresh bytes in a single call to `os.urandom`.
+Use little-endian triples, discard values outside the
+field and treat any failure as nonrejection. Do not redraw.
+Use the [fixed seed](../sim/homogeneous/local-seven-span-seed.bin) with
+
+~~~sh
+python3 oracle/sim/homogeneous/check-seven-upper.py --span
+~~~
+
+**Lower protocol (Simulation).** At fixed $s$, restrict the scalar
+maximum to lists whose incoming duration equals their
+final duration $q$. This cancels every price vector
+pointwise. Consequently the scalar test sum is at least
+$$
+ \sum_s E\exp\{\beta(\max_q J_{qqs}-zsh)+(v-1)R_s\}.
+$$
+This restriction still optimises all six cuts together.
+The maximum over $q$ is inside the expectation.
+This extension of the lower test has not had a separate
+AI review. No human has read this.
+
+Use the [matrix lower test](#a-sharper-statistical-test-at-seven-bins)
+with the same $v_0=1.073$, cell classes, representative
+units and integer rounding. Now draw all seven durations
+and $s$ cells, without the terminal drop. In the proposal
+set $B_0(p)=0$ instead of charging a final cell. For a
+path $\gamma$ let $\widehat X_\gamma$ omit both the
+incoming and terminal drops. Write $q(\gamma)$ for its
+final duration. In the maximum recursion add
+$q(\gamma)d_0$ on the last edge. In the sum recursion
+omit this term. Indeed the proposal starts with 21 and
+has log density relative to counting measure on $s$ and
+the class law bounded above by
+$$
+ B_7(21)+\kappa s+21b d_0+
+   \log\sum_\gamma \exp(b\widehat X_\gamma).
+$$
+Call the computed upper bound $U$. The same coefficient
+error bound of 96 units per cell applies since the
+initial drop now has a nonnegative coefficient and its
+representative rounds down.
+
+For an observation use lower bounds $r$ and $x$ on
+the conditional means of $R_s$ and $\max_q J_{qqs}-zsh$
+respectively. Use $r^+$ as the upper bound on the radial
+mean. Thus we can take
+$$
+ x=\max_\gamma(\widehat X_\gamma+q(\gamma)d_0)
+       -96s\,2^{-30}-zsh,\qquad
+ a=s\ell(v_0)-v_0r^+-U-\log96
+$$
+with downward rounding. Round $sh/2000$ up once for
+all thresholds. A batch uses the statistic
+$\sum_i\exp(a_i+\beta x_i+v r_i)$ on 96 draws.
+For any empirical probability vector $w$ with
+$\sum w_i x_i,\sum w_i r_i\ge0$, Jensen gives the lower
+bound $H(w)+\sum w_i a_i$ on its log for every
+$\beta,v>0$. Newton iteration suggests weights aiming at
+mean $10^{-4}$ in both coordinates. The checker rounds
+the unnormalised weights to integers and checks the two
+signs before using the bound. A failed check gives no
+rejection.
+
+**Error across the lower grid.** Test the 42 thresholds from 1.1470 through 1.1675
+in steps of 0.0005 on the
+same draw. Use the previous field walk with 231 coordinates,
+seven for durations and at most 224 for cells. Report the largest rejection, if any. Reject
+only if the sum of the lower log bounds capped at one
+exceeds 32 over 960 batches. The fixed-witness argument
+at the smallest true null still applies, since the same
+proposal and the same upward distance rounding are used
+throughout. With $P=2^{61}-1$ the familywise error is at most
+$$
+ e^{-32}\big[(1+1/P)^{231}+3\cdot230/P\big]^{960}
+ <1.27\cdot10^{-14}.
+$$
+The union bound for the two matrix and two span tests gives
+$(6.92+2.61+0.060+0.127)\cdot10^{-13}<10^{-12}$.
+The [driver](../sim/homogeneous/check-seven.py)
+and [integer evaluator](../sim/homogeneous/check-seven.cpp)
+were fixed in commit `d6a4c7c4` before drawing 17,192 fresh
+bytes in one call to `os.urandom`. Do not redraw. Replay the
+[fixed seed](../sim/homogeneous/local-seven-span-lower-seed.bin) with
+
+~~~sh
+python3 oracle/sim/homogeneous/check-seven.py --span
+~~~
+
+#### The next term in the distance rule
+
+**Result (Paper).** At $m=16,d=1.9$ write $M=408$ for the
+[distance matrix](#ending-a-group-at-a-prescribed-distance)
+or $M=32$ for the [scalar overshoot](#keeping-only-the-overshoot).
+In this section $z_L$ denotes the infimum for the chosen
+test with the price convention specified below.
+Use the leading constants
+$$
+ x_M=\sigma\sqrt{2\log M}/h,\qquad
+ a_M=h x_M/\sigma^2,\qquad b_M=-a_M\Sigma_{12}/\Sigma_{22}.
+$$
+For the centred complete score $B_s$ and the radial sum $R_s$
+put
+$$
+ \mu=\lim_s(E B_s-shP_G),\qquad
+ K(a,b)=\lim_s s^{-1}E\big[(a(B_s-E B_s)+bR_s)^3\big] .
+$$
+Both limits exist. Then
+$$
+ z_L=P_G+\frac{x_M}{\sqrt L}
+     +\frac{1}{hL}\left[\bar\mu+
+       \frac{K(a_M,b_M)}{6a_M}\right]+O(L^{-3/2}).
+$$
+The two contributions to the correction are the endpoint
+convention and the skewness in the optimal tilt direction.
+There is no explicit bound on the remainder. An independent AI agent reviewed the proof.
+No human has read this.
+
+For the 17-state matrix test take
+$$
+ \bar\mu=\mu+E[Q(2hE D_0-hP_G)-A_Q],
+ \qquad \Pr(Q=q)=q/408,\quad16\le q\le32.
+$$
+For the scalar test use the
+[endpoint prices](#balancing-the-two-duration-choices) $g_p$.
+The best such prices give a **strictly smaller** order-$1/L$
+term than any linear price, without adding states or span labels.
+To give the coefficient, use a two-sided stream.
+Write $H_i$ for the eventual difference between complete
+optima ending at $i+1$ and $i$ with the same starting site
+going to $-\infty$. With $C_{0,q}$ the complete score of
+one bin ending at zero, put
+$$
+ L_q=C_{0,q}-hqD_0-\sum_{i=-q}^{-1}H_i .
+$$
+Then
+$$
+ \bar\mu(g)=\mu+E\max_p(hpD_0-g_p)+
+   \frac1{32}\sum_{y=0}^{31}E\max_{q>y}(L_q+g_q).
+$$
+Optimising the scalar test over $g$ replaces $\bar\mu(g)$ by
+its minimum, and the same holds on the linear family $g_p=hcp$.
+The optimal vector is unique up to adding a common constant.
+It has strictly increasing positive successive differences.
+At the optimum the maximising incoming duration and the
+maximising terminal duration at a uniform overshoot have
+the same distribution.
+
+**Stabilisation and cumulants.** Moving the terminal site of
+a complete optimum by one changes its score in absolute value
+by at most a fixed multiple of the sum of $1+D_j+Y_j$ on the
+last 50 sites, once the span exceeds 50. In either direction
+retain the last cut at or before 16 sites short of the earlier
+endpoint. Both remaining gaps can be filled. A [successful block](#the-leading-constant-for-a-prescribed-distance)
+wholly before the earlier endpoint makes this difference
+independent of the starting site whenever the block is contained
+in both spans. Thus $H_i$ exists almost surely, is stationary and
+has exponential moments near zero. The difference computed
+starting $\ell$ sites back has error $O(e^{-c_1\ell})$ in each fixed
+finite $L^p$, by the geometric failure bound and Hölder. Here
+and below constants can depend on $p$. Telescoping gives
+$EH_i=hP_G$ and $EB_s=shP_G+\mu+O(e^{-c_1s})$.
+
+Write $B_s$ as the sum of its one-site differences, absorbing
+the score of the first 16 sites at index 15 and filling
+the first 15 with zeros. Pair these increments with the radial
+summands on the same sites. For one distance label put
+$J=J_{pqs}$ or $J=J_y^\circ$, with unrestricted count.
+Relative to $B_s$, the only additions are
+endpoint terms. In the matrix convention these equal
+$$
+ hpD_0+C_{s,q}-hqD_s-(B_s-B_{s-q}).
+$$
+In the scalar convention take the specified two maxima with
+prices. These endpoint terms have exponential moments near
+zero. Keep the initial term on cell zero. Approximate
+the terminal terms using the last $\ell$ sites of history
+and the terminal cell, with the same exponential error,
+uniformly on compact price sets. In
+particular $EJ-shP_G$ tends exponentially fast to $\mu_{pq}$
+or $\mu_y(g)$, with
+$$
+ \mu_{pq}=\mu+h(p+q)E D_0-qhP_G-A_q
+$$
+and $\mu_y(g)$ given by the corresponding single summand
+version of $\bar\mu(g)$.
+
+For $r=2,3,4$, the $r$-th cumulant of $aJ+bR_s$ is $s$
+times a limiting cumulant per site plus $O(1)$, uniformly on
+compact parameter sets. To see this expand into joint
+cumulants of the increments and the endpoint terms, indexed
+at 0 or $s$ for the latter. Every such joint cumulant decays
+exponentially in the largest gap between consecutive indices.
+For gaps larger than 200, truncate all variables to the
+right of the gap to half the gap of history. They are then independent of the
+variables on the left and the joint cumulant vanishes.
+The error bound follows from the finite moment formula and
+Hölder. For smaller gaps use the uniform moment bounds.
+This proves a bounded total contribution from tuples
+including a fixed endpoint. For the remaining tuples replacing
+the increments by the stationary ones has a total error $O(1)$.
+The error on a tuple decays exponentially both in the largest
+gap and in the smallest index, so one can use the geometric
+mean of the two bounds. For stationary increments sum first
+over relative positions. Replacing the possible number of
+translations by $s$ costs at most the span times the
+exponential bound, again summable. This proves the assertion.
+The second and third limits are $(a,b)\Sigma(a,b)^{\mathsf T}$
+and $K(a,b)$.
+
+**The moment remainder.** Let $t=1/\sqrt L$ and $L\le s<L+32$.
+Uniformly for bounded parameters,
+$$
+ \log E e^{t[a(J-EJ)+bR_s]}
+ =\tfrac12 st^2(a,b)\Sigma(a,b)^{\mathsf T}
+   +\tfrac16 st^3 K(a,b)+O(L^{-1}).
+$$
+For the proof, truncate each increment to $\ell$ sites of
+history, $\ell=\lceil C\log L\rceil$ for sufficiently large
+$C$, keeping the actual starting point whenever nearer. Do the
+same for the terminal part, using a common start at
+$s-\ell$ for all terminal candidates. Leave the initial
+term unchanged. For each prescribed power, choosing $C$
+large enough makes the error probability smaller than
+that inverse power of $L$, and
+the cumulants through order four are unchanged up to
+$O(L^{-2})$ by Hölder. Centre the truncated sum by its own mean.
+
+Here is a uniform analytic estimate for this truncation.
+Collect consecutive centred terms into blocks $T_j$ of
+$\ell+2$ sites, allowing a shorter last block. They form a
+one-dependent sequence since each term uses only its last
+$\ell$ sites of history and at most one future site. Uniform
+exponential moments for $T_j/\ell$ near zero follow by Jensen
+from those of individual terms. For complex $|z|\le c_2/\ell$
+with $c_2$ sufficiently small, $W_j=e^{zT_j}-1$ has
+$L^2$ norm at most $1/8$. Thus the expectation of a product
+of $r$ consecutive $W_j$ has modulus at most $8^{-r}$ by
+Cauchy–Schwarz on even and odd indices.
+
+Let $Z_n=E\prod_{j=1}^n(1+W_j)$, $Z_0=Z_{-1}=1$.
+Expanding by the final run gives
+$$
+ Z_n=Z_{n-1}+\sum_{r=1}^n E[W_{n-r+1}\cdots W_n]Z_{n-r-1}.
+$$
+Inductively $|Z_n/Z_{n-1}-1|\le\sum_{r\ge1}2^r8^{-r}=1/3$.
+The analytic logarithm obtained by adding the logarithms
+of these ratios is $O(n)$. Cauchy's estimate now bounds
+the remainder after degree four at $t$ by
+$O((L/\ell)(\ell t)^5)=o(L^{-1})$. The fourth-order term itself
+is $O(L^{-1})$. This also bounds the truncated moment at
+$2t$. The original moment at $2t$ is bounded by Gaussian
+concentration for the complete optimum, the chi-square law
+and Hölder for the endpoint terms. Thus Cauchy–Schwarz
+and the small error probability allow removal of the
+truncation at cost $O(L^{-2})$ in the log moment.
+
+**Optimisation.** Put $z=P_G+x/\sqrt L$, $\beta=at$ and
+$v=1+bt$. Write $Q_0=\tfrac12(a,b)\Sigma(a,b)^{\mathsf T}-ahx$.
+The log spectral radius, or the log scalar sum, is
+$$
+ \log M+Q_0+t[a\bar\mu+K(a,b)/6]+O(t^2).
+$$
+Indeed each label contributes
+$e^{Q_0}(1+t[a\mu_{pq}+K(a,b)/6]+O(t^2))$ in the matrix
+case. After dividing out $e^{Q_0}$ the leading matrix has
+entries $q$ on every row. Its simple eigenvalue 408 has
+right vector one and normalised left vector $p/408$. Thus
+the first log correction averages $\mu_{pq}$ with weights
+$pq/408^2$. The scalar case is an ordinary average over $y$.
+
+For $x$ near $x_M>0$ the semicircle argument from the
+leading limit confines the relevant $a,b$ to a compact
+neighbourhood of $(hx/\sigma^2,-hx\Sigma_{12}/(\sigma^2\Sigma_{22}))$.
+This holds uniformly in the scalar price by retaining
+$p=q=32$. To confine prices to a compact set
+normalise $\min g=0$. In every label take the cheapest $p$.
+At $y=0$ take the most expensive $q$, and at every other
+$y$ take $q=32$. By the arithmetic-geometric mean inequality
+the log scalar sum is at least
+$\log32+Q_0+t(a\max g/32-C)$ with $a$ bounded away from zero.
+This excludes any sufficiently large price range compared with
+zero prices at the same $a,b$.
+
+The minimum of $Q_0$ is $-h^2x^2/(2\sigma^2)$.
+Evaluating the order-$t$ term at its minimiser costs only
+$O(t^2)$ in the minimum, since a Lipschitz perturbation of
+size $t$ can save at most $O(t^2)$ against a strictly
+positive quadratic gap. Solving for the zero near $x_M$
+by upper and lower comparison gives the stated expansion.
+
+**Optimal prices.** The function $\bar\mu(g)$ is convex and
+grows with the price range by the same comparison. For each
+price vector the two maximising durations are almost surely
+unique. This is immediate for the incoming duration. For two
+terminal durations vary the drop at the later candidate last
+cut holding its increment fixed. Every sufficiently long fixed
+history gives a difference with slope bounded below by $32h$
+in favour of using that cut. Indeed it lies inside the last
+bin of the competitor, and the common complete score cancels.
+Use a countable union over starting sites and lists to pass
+to the stationary limit. Differentiate under the expectations.
+The gradient is the outgoing maximiser's probability vector
+at uniform $y$ minus the incoming maximiser's probability
+vector, proving the stated balance.
+
+All 17 terminal durations have positive probability for every
+finite vector. Duration 32 is forced at $y=31$. At $y=0$
+any $q<32$ can be forced by a large drop $q$ sites before
+the end. Indeed no other candidate list can use that site
+because any later last cut lies less than 16 sites away.
+Use a successful block wholly before all candidate last cuts
+and condition on the other cells and on the increment of
+this site. Its remaining drop has unbounded support.
+
+The [breakpoint argument](#balancing-the-two-duration-choices)
+now applies with expectation in place of the finite
+exponential sum. At a minimum all incoming durations win
+on intervals of positive length. Different breakpoints
+would strictly improve the objective at the midpoint,
+giving uniqueness modulo constants and excluding linear
+prices.
+
+#### The gap from charging for a prescribed count
+
+**Result (Paper).** Use $m=16,d=1.9$ and the notation of the
+[fixed-count expansion](#the-error-for-a-fixed-bin-count).
+Let $A_s(k)$ be the complete maximum on
+$s$ sites using exactly $k$ bins. For any fixed $a>0$, with
+probability at least $1-O(k^{-a})$ the following holds
+simultaneously at all integer spans $|s-k/\nu|\le k^{4/5}$.
+For each such $s$ there is a charge
+$|\lambda_*|\le k^{-1/8}$ minimising $B_s(\lambda)+k\lambda$
+over all real charges, with
+$$
+ 0\le B_s(\lambda_*)+k\lambda_*-A_s(k)
+    \le C_a\frac{(\log k)^2}k .
+$$
+At the same charge, uniformly in all incoming and last durations,
+$$
+ 0\le B_{s-q}(\lambda_*)+C_{s,q}+(k-1)\lambda_*
+       +hpD_0-hqD_s-J_{pqs}
+    \le C_a\frac{(\log k)^2}k .
+$$
+Here $C_{s,q}$ is the complete score of a single bin ending
+at $s$. In particular the integer constraint loses $o(1)$
+in score beyond the best charge, before multiplying by
+the small exponential tilt. An independent AI agent reviewed the proof.
+No human has read this.
+
+**Proof.** Use a common stream up to $32k+1$ cells. Choose
+the success blocks forcing cuts simultaneously for all
+charges of absolute value at most one. Except with the
+specified probability, distances between successive forced
+centres, including the initial and terminal gaps in every
+prefix under consideration, are $O_a(\log k)$ by a
+geometric bound and a union bound.
+
+The complete count is nonincreasing in charge. Every
+jump of this count on $[-1,1]$ is at most $O_a(\log k)$
+on this event. Indeed the maximum splits at the forced
+centres, and the lists can be chosen separately on each piece.
+Two different segments almost surely have no common tie
+charge. For two distinct lists tying within a segment,
+their counts must differ almost surely, and the tie charge
+varies with the drop at an internal cut of just one of
+the lists, holding the increment fixed. This drop does
+not occur in the other segment. A union over deterministic
+endpoints and lists proves the assertion even for random
+segments. Ties within a single segment affect only that
+segment's count.
+
+By the charged count bound at $\lambda=\pm k^{-1/8}$ and
+$\nu'(0)=-\kappa<0$, the two counts bracket $k$, except
+with superpolynomially small probability. Indeed their
+mean displacements from $\nu s$ have order $k^{7/8}$.
+Choose $\lambda_*$ at a crossing, or in an interval with
+exact count $k$. It minimises the charged upper bound.
+Any charged winner has count within $O_a(\log k)$ of $k$.
+Every optimum on the shortened prefix $s-q$ at this same
+charge has count within $O_a(\log k)$ of $k-1$. The two
+problems agree until the last common successful centre
+apart from possible choices at a single tied segment, and
+their remaining spans are $O_a(\log k)$.
+
+Put $w=C\log(k)/k$. In the first $8k$ sites use disjoint
+256-cell blocks for the one-bin changes. For every grid
+interval of length $w$ intersecting $[-2k^{-1/8},2k^{-1/8}]$,
+the number of forcing events whose uncharged gain belongs
+to that interval has mean at least $cC\log k$ by the
+density lower bound. By a binomial lower-tail bound and a
+union bound, choosing $C$ sufficiently large in terms of
+$a$ ensures enough blocks in every such interval except
+with the stated probability. In particular there are enough
+edits of both signs within charged cost $2w$ each, using
+the grid intervals immediately below and above the one
+containing $\lambda_*$. Use open intervals for the actual
+edits so even a charge on a grid boundary allows both
+strict signs. This uniformity allows the charge
+to depend on the data. Make the changes simultaneously and
+remove the charge on the prescribed count. The two estimates
+follow, appending the final bin in the second case.
+
+**Endpoint consequence.** With the same probability, uniformly
+over the central spans and durations,
+$$
+ J_{pqs}-A_s(k)=hpD_0+C_{s,q}-hqD_s-(B_s-B_{s-q})+o(1).
+$$
+The error here is bounded by
+$O_a(k^{-1/8}\log k+(\log k)^2/k)$.
+Indeed the charged difference
+$B_s(\lambda)-B_{s-q}(\lambda)$ has Lipschitz constant
+$O_a(\log k)$ for $|\lambda|\le1$ by splitting at the
+last common forced centre. The preceding estimates therefore
+allow the endpoint difference to be evaluated at zero charge.
+
+#### Comparing endpoint prices at large fixed count
+
+**Result (Paper).** At $m=16,d=1.9$ take $H_i$, $L_q$ from
+[the distance expansion](#the-next-term-in-the-distance-rule). For fixed prices $g$ put
+$$
+ D(g)= E\max_p(hpD_0-g_p)+E\max_q(L_q+g_q).
+$$
+The last maximum here uses all durations for every span.
+Write $z_k^\circ(g)$ for the scalar count threshold. Then
+$$
+ z_k^\circ(g)-\inf_{g'}z_k^\circ(g')
+   =\frac{\nu}{hk}\,[D(g)-\min_{g'}D(g')]+o(k^{-1}).
+$$
+The formula also holds after replacing the first threshold
+and $D(g)$ by their respective infima over the linear prices
+$g_p=hcp$. The saving over the best linear prices is strictly
+positive at order $1/k$. An independent AI agent reviewed the proof.
+No human has read this.
+
+**Proof.** Use the central regime of the count limit, with
+$\beta=at$, $v=1+bt$, $z=P_G+xt$, $t=\sqrt{(\log k)/k}$.
+Take compact tilt sets with $a$ bounded away from zero.
+Let
+$$
+ W_s=\exp\{\beta(A_s(k)-zsh)+(v-1)R_s\},\qquad
+ W=\sum_{s}E W_s
+$$
+over feasible spans. The sum $W$ is bounded below by an
+inverse power of $k$ by the central estimates for prescribed
+count, applied with no endpoint correction. Equivalently
+use the $p=q=32$ estimate and truncate $D_0,D_s$ at $\log k$.
+In this range the second moments of all weights summed
+over the spans are at most polynomial by the complete
+score bound. Spans outside $|s-k/\nu|\le k^{4/5}$ have
+superpolynomially small total contribution by the charged
+tail argument. Indeed $u^2$ in that bound grows at least
+as $ck^{1/10}\sqrt{\log k}$ on this outer range. These estimates hold for the matrix labels
+and for the scalar sum on compact price sets as well.
+
+Let $S_k(g)$ denote the scalar test sum. Then
+$$
+ \log S_k(g)-\log W=\beta D(g)+o(\beta)
+$$
+uniformly on these compacts. Indeed by the [endpoint
+comparison](#the-gap-from-charging-for-a-prescribed-count) the scalar score minus $A_s(k)$ equals
+$$
+ U_s=\max_p(hpD_0-g_p)+
+  \max_q[C_{s,q}-hqD_s+g_q-(B_s-B_{s-q})]
+$$
+up to a uniform $o(1)$ off an event of arbitrarily small
+polynomial probability. Its mean tends to $D(g)$ by
+stabilisation. For the weighted mean the same limit
+holds after summing over the central spans. To see this,
+truncate the terminal difference to $\ell=\lceil C\log k\rceil$
+cells by starting the two optima at $s-\ell$. Failures have arbitrarily
+small polynomial probability. In $W_s$ resample independently
+cell zero and the last $\ell+1$ cells, leaving the truncated
+$U_s$ unchanged. The new weight has the same mean and is
+independent of the truncated $U_s$. Outside events of
+arbitrarily small polynomial probability all cell radii
+in both copies are $O(\sqrt{\log k})$. On this event
+$|U_s|=O(\sqrt{\log k})$ by the terminal repair bound,
+and the log weight changes by $O(t(\log k)^2)$ by
+the cell coefficients of any fixed list and the formula
+for $R_s$. The product of these two errors tends to zero.
+All exceptional contributions are negligible compared
+with $\beta W$ by Cauchy–Schwarz and the polynomial moment
+bounds, choosing the exponents in the error probabilities
+sufficiently large. The formula follows by expanding
+$e^{\beta U_s}$ through its linear term on the good event.
+
+The identical reasoning for a fixed pair gives
+$\log T_{pq}^{[k]}=\log W+\beta E(hpD_0+L_q)+o(\beta)$.
+In particular to confine the prices for minimisation, take
+a cheapest $p$ and most expensive $q$ and retain that pair.
+This gives $\log S_k(g)\ge\log W+\beta(\max g-\min g-C)$,
+with $C$ independent of the prices. Thus bounded ranges
+suffice, and we can normalise $\min g=0$.
+
+In the same regime the derivative of $\log S_k(g)$ in $z$
+is $-(1+o(1))\beta hk/\nu$ uniformly, since the weighted
+mean span is $k/\nu+o(k)$ by the tail estimate. Relevant
+tilts are confined to the prescribed compact region by the
+semicircle argument, uniformly in prices using $p=q=32$.
+Therefore changing prices from $g'$ to $g$ and increasing
+$z$ by
+$$
+ \frac{\nu}{hk}[D(g)-D(g')\pm\epsilon]
+$$
+changes the log test by $\mp\beta\epsilon+o(\beta)$ at
+the same tilt. Apply this comparison in both directions
+at nearly optimal passing values, then let $\epsilon$
+decrease. This proves the formula without differentiating
+any tilt optimiser.
+
+The proof of uniqueness for the optimal distance prices
+applies to $D$ with the terminal maximum taken at $y=0$.
+To check the remaining duration 32 has positive probability
+even at $y=0$, make the drop 32 sites before the end large.
+The choice 32 can use incoming duration 32 too, giving
+coefficient $64h$ on that drop. Any competitor has
+coefficient at most $48h$, since the only other way to use
+the site is to split those 32 sites into two bins of 16.
+Take a successful block sufficiently far to the left to
+justify this comparison in the stationary limit. Thus the
+minimum is strict compared with the linear price family.
+
+#### Bounding the residual variance
+
+**Result (Paper).** For $d=1.9,m=16$ we have
+$$
+ P_G>0.46,\qquad
+ \frac{\sigma}{h}\ge
+ \frac{P_G+d^2/6-B\sqrt h}{\sqrt I}>0.09,
+ \qquad B<2.15,\quad 0<I<12.5,
+$$
+with $B,I$ defined below. The bound applies to both the
+[distance](#the-leading-constant-for-a-prescribed-distance)
+and [count](#the-error-for-a-fixed-bin-count) constants.
+An independent AI agent checked the argument.
+No human has read this.
+
+**An elementary lower pressure.** Use a window of nine
+cells starting 16 sites after each chosen cell. Choose
+the next cell at the minimum of this window, without
+drift. Write $T$ for the minimum time, $e=\lfloor T\rfloor$
+and $D,Y$ for the window drop and rise in standard units.
+The durations $16+e$ are independent with mean 20 and
+third moment below $20^3+3\cdot20\cdot10=8600$.
+Indeed $e-4$ is symmetric, and by the arcsine density
+$$
+ E(e-4)^2=\frac4\pi\sum_{j=1}^4(9-2j)\arcsin(\sqrt j/3)<10.
+$$
+Use the upper bounds $0.340,0.491,0.616,0.730$ on the
+four angles, verified by the sine series through degree
+seven and squaring, and $3.14<\pi<22/7$. The expected noise per window, in units of
+$h^{3/2}$, is
+$$
+ 52 E D-3E[eD].
+$$
+Indeed use the [window formula](#a-window-measured-from-the-preceding-cut)
+for $J$ at $L=9,\mu=\kappa=0$. The next duration has
+mean 20 independently, $E[eD]=E[(8-e)Y]$ by reversal,
+and $E H_i=E D=E Y=\sqrt{18/\pi}$. The uncovered
+continuations have mean zero. By the Rayleigh conditional
+law $E[D\mid T]=\sqrt{\pi T/2}$ and the arcsine density,
+$$
+ E[eD]/E D=\sum_{i=1}^8\sqrt{1-i/9}<5.44
+$$
+by rounding each square root of an integer up to the
+next thousandth before dividing by three.
+Consequently
+$$
+ P_G\ge \frac{35.68}{20}\sqrt{18h/\pi}-8600h^2/120>0.46.
+$$
+To justify the long-run comparison, generate the infinite
+sequence of independent windows and the intervening
+independent cells. The window scores use at most the next
+window too, and the gap scores depend only on adjacent
+windows and the gap. The strong law applies by separating
+even and odd indices. Stop with between 32 and 55 sites
+left and complete the path with one or two bins. Altering
+a bounded number of terminal cells costs $o(N)$ almost
+surely on length $N$ by the Gaussian tails, and convergence
+also holds in mean by the uniform second-moment bound from
+a constant times $1+N^{-1}\sum_{i=0}^N(D_i+Y_i)$.
+
+**A cell deformation.** In one standard cell write
+$Z=Y-D$, $L=D+Y$, here reusing $L$ for the random radius.
+Their joint density on $|Z|<L$ is $L\varphi(L)$.
+For $\xi=\min(1,(L-|Z|)/0.4)$ set
+$$
+ B=\frac3{E[L\xi]},\quad J=E(L-B\xi)^2,\quad
+ a_\delta=(1+\delta^2J/3)^{-1/2}.
+$$
+Since $|Z|$ given $L$ is uniform on $[0,L]$,
+$E[L\xi]\ge\sqrt{8/\pi}-0.2$ and $B<2.15$.
+Use the trial cell
+$$
+ (Z',L')=a_\delta\big((1+\delta)Z,(1+\delta)L-\delta B\xi\big).
+$$
+For small positive $\delta$ the map is one-to-one onto
+the same cone by monotonicity in $L$ at fixed $Z$.
+It preserves $E(L')^2=3$. Its relative entropy $K_\delta$
+satisfies
+$$
+ K_\delta=\tfrac12 I\delta^2+O(\delta^3),\qquad
+ I=B^2 E[\xi^2+\xi^2/L^2+\xi_L^2]-6<12.5,
+$$
+where $\xi_L$ denotes the almost everywhere derivative.
+Indeed the Gaussian energy cancels and the change of
+variables gives
+$$
+ K_\delta=-3\log a_\delta-\log(1+\delta)
+ -E\log(1+\delta(1-B\xi/L))
+ -E\log(1+\delta(1-B\xi_L)).
+$$
+Both ratios being expanded are bounded. Integration by
+parts in $L$ gives $E[\xi_L+\xi/L]=E[L\xi]$, cancelling
+the linear term. Before simplifying the quadratic
+coefficient one has
+$I=J+1+E(1-B\xi/L)^2+E(1-B\xi_L)^2>0$.
+For the upper estimate use
+$E L^{-2}=1$ and
+$E\xi_L^2\le E[L^{-1}]/0.4<2$.
+
+**Applying the deformation.** Take $\delta=r/\sqrt s$ on all $s+1$ cells of a
+complete optimum, $r>0$ fixed, keeping the original cut
+list on the deformed cells. This time the half-duration
+coefficients including endpoints add to exactly $s$.
+The linear part is multiplied by $a_\delta(1+\delta)$
+apart from the cost at cuts, at most
+$a_\delta\delta B h^{3/2}s$ since $\xi\le1$.
+The total positive cubic cost is at least $shd^2/6$.
+Hence the mean score increases by at least
+$r\sqrt s\,h(P_G+d^2/6-B\sqrt h)+o(\sqrt s)$ and the
+radial sum still has mean zero. Use Jensen under this law
+in the normalised joint moment for coefficients $(1,b)$,
+subtracting $(s+1)K_\delta$ for the change of measure.
+The limit and the exponential moment bound
+give
+$$
+ \tfrac12(1,b)\Sigma(1,b)^{\mathsf T}
+ \ \ge\ rh(P_G+d^2/6-B\sqrt h)-Ir^2/2 .
+$$
+Optimise in $b,r$. This argument plus
+$\Sigma_{22}=3/2$ is an alternative to the conditional
+variance argument for positive definiteness.
+
+**Covariance check (Paper).** Let $A(\pi)$ be the sum
+of the positive cubic costs on the complete winning list.
+Then
+$$
+ -\Sigma_{12}=\lim_{s\to\infty}\frac{E[B_s+A(\pi)]}{2s}.
+$$
+Indeed, with the final cell also counted in $R_s$, this
+identity holds for the signed covariance per site before
+taking limits. Integrate by parts in each standard Maxwell
+radius $x$, keeping the angular fraction fixed. Its density
+is proportional to $x^2e^{-x^2/2}$ so that
+$E[(x^2-3)B_s]=E[x\,\partial_x B_s]$.
+The maximum of finitely many affine functions is Lipschitz
+and differentiable almost everywhere. Summing the radial
+derivatives multiplied by their radii recovers exactly the
+noise on the winning list. The terminal covariance omitted
+from $R_s$ is bounded
+in absolute value by $16h^{3/2} E x$, since the slope there
+is bounded by $32h^{3/2}$. An independent AI agent checked
+the argument. No human has read this.
+
+#### Measuring the grouping constants
+
+**Scale of the constants (Simulation).** On 32,768 paths,
+estimate the limiting covariance matrix by the sample
+covariance divided by the number of sites and $\nu$ by
+the mean count per site. The table substitutes these
+estimates into the three leading constants. Horizons use
+prefixes of the same paths.
+
+| Sites | $\nu$ | $\sigma^2$ | 408 labels | 32 labels | Fixed count |
+|---:|---:|---:|---:|---:|---:|
+| 256 | .05182 | .07079 | 7.769 | 5.899 | .625 |
+| 1,024 | .05172 | .05718 | 6.982 | 5.301 | .561 |
+| 4,096 | .05170 | .05451 | 6.817 | 5.176 | .548 |
+| 16,384 | .05169 | .05341 | 6.748 | 5.124 | .542 |
+
+On a second sample of 4,096 paths estimate $\kappa$
+by comparing counts on each path with charges $-a$ and
+$a$ and dividing their difference by twice $a$ times
+the horizon. At 16,384 sites the estimates for steps
+$0.20,0.05,0.01$ were $0.001573,0.001586,0.001594$
+with standard errors $0.000007,0.000015,0.000034$.
+
+For an error of 0.03 the leading terms in the last
+row suggest about 2,560 bins per count group or
+49,500 sites at the observed count density. Using
+$\kappa=0.00158578$, $\nu=0.0516928$ and
+$\sigma^2=0.0534079$ gives a constant term of 4.8793 in
+[the squared error formula](#the-error-for-a-fixed-bin-count).
+Including that constant and $-(\log\log k)/4$ shifts the
+estimate to **4,646 bins**, about 89,900 sites. For
+grouping by distance the two leading terms suggest
+50,600 and 29,200 sites respectively. The finite-horizon
+bias and the errors in these approximations are uncontrolled.
+These estimates give no finite exclusion or certificate.
+
+Compile [the replay](../sim/homogeneous/local-variance.cpp)
+with `g++ -O3 -std=c++17 local-variance.cpp -o local-variance` and run without arguments.
+Its `--check` option compares the ordinary recurrence
+with direct cell scoring and checks the count ordering
+under the six charges. In the final row the empirical
+covariance per site was $-0.10799$ against $-0.10812$
+from the [radial identity](#bounding-the-residual-variance).
+No human has read this.
+
+#### A numerical test of the distance rule
+
+**Simulation.** At $m=16,d=1.9$ the [distance matrix](#ending-a-group-at-a-prescribed-distance)
+appears to reach the proposed budget of $0.872$ near
+$46\,000$ sites. This is a fixed-tilt calculation, without a
+guarantee for the expectation or an optimisation over all tilts.
+The [scalar test](#keeping-only-the-overshoot) appears to
+reach it around $26\,000$ sites at the same tilt. An
+independent AI agent reviewed the method and reran both
+calculations.
+No human has read this.
+
+Use $\beta=0.065,v=1.005$, chosen after exploring a grid and
+then tested on fresh streams. The roots solve $\rho(H^{(L)})=1$
+in $z$ using the **average matrix** from 24 runs with 192
+particles each. The last column evaluates the spectral radius
+at $z=0.872$. Distances use common draws within a run.
+
+| $L$ in sites | Root | Estimated standard error | $\rho(H^{(L)})$ at the budget |
+|--:|--:|--:|--:|
+| 32,768 | 0.87830 | 0.00017 | 4.928 |
+| 40,960 | 0.87399 | 0.00017 | 1.874 |
+| 45,056 | 0.87245 | 0.00018 | 1.167 |
+| 47,104 | 0.87172 | 0.00016 | 0.904 |
+| 49,152 | 0.87105 | 0.00015 | 0.698 |
+| 61,440 | 0.86817 | 0.00015 | 0.163 |
+| 81,920 | 0.86532 | 0.00015 | 0.0146 |
+| 98,304 | 0.86389 | 0.00013 | 0.00213 |
+
+**Method.** Scale the drop and rise by $1/\sqrt v$ and include
+the factor $e^{(S+q)\ell(v)}$ analytically. Compute $U_S$ from
+the previous 32 sites by maximising over the last duration.
+Store matrix contributions separately by the overshoot
+$r=S+q-L$, initially at $z_0=0.872$. For a different $z$,
+multiply each contribution by
+$\exp[-\beta(z-z_0)h(L+r)]$.
+
+Start the particles with equal weights and generate independent
+new cells. After each block of 128 sites except the last, ending
+at $s$, use the following score to give more copies to
+high-scoring prefixes.
+$$
+ V_s=\beta\left(21hD_0+\max_{0\le j<16}
+       \{ U_{s-j}+20hY_{s-j}+0.9hj\}\right).
+$$
+Omit negative or unreachable sites. With $V_{\rm prev}=0$ at
+the start, give particles expected offspring proportional to
+$\exp(V_s-V_{\rm prev})$. Divide each offspring's weight
+by its parent's expected number of copies. This is systematic
+resampling with one uniform offset per block. The expected
+weighted sum of a function of histories is unchanged, conditional
+on the parents. Consequently in exact arithmetic each sampled
+matrix at fixed $z$ is unbiased. The spectral radius and its
+root can be biased. The errors in the table are jackknife
+standard errors deleting one independent run at a time. They
+can miss rare influential samples.
+
+**Checks.** The [program](../sim/homogeneous/local-distance.cpp)
+prints additional diagnostics. At the pooled root, multiply
+each run's matrix by the pooled left and right Perron vectors
+to obtain a weight. No run supplied over $9.2\%$ of the total
+weight for any row in the table. The average of the individual
+roots differed from the pooled root by at most $0.00015$.
+At $L=61\,440$ the same tilt gave $0.86802$ with 64 particles
+and resampling every 256 sites, and $0.86810$ with 512 particles
+and resampling every 64 sites. These used 16 and 12 fresh runs
+respectively. At that distance three other tilts gave
+$$
+\begin{array}{c|ccc}
+(\beta,v)&(0.05,1.004)&(0.08,1.006)&(0.10,1.0075)\\ \hline
+\text{root}&0.86875&0.86929&0.87166
+\end{array}
+$$
+with 12 new runs each, 128 particles and a 96-site interval.
+
+Compile with `g++ -O3 -std=c++17 local-distance.cpp -o local-distance`
+and run without arguments for the table. Use `--tilts` for
+other parameters and `--stress` for a change in particle
+count and resampling interval. The `--check` run compares the
+recursion with direct cell scoring. For $L\le32$ there is
+at most one bin before the final one, so the exact matrix is
+$$
+ H^{(L)}_{pq}=1_{\{q\ge L\}}T_{pq}+
+      \sum_{16\le r<L} T_{pr}T_{rq}.
+$$
+At $L=1,17,32$ the observed relative errors of the individual
+matrix entries at $\beta=0.22,v=1.015,z=0.872$ were below $0.003$.
+
+**Overshoot alone.** Run the program with `--scalar`.
+Use $c=0.23$, $\beta=0.065,v=1.005$, again with 24 runs
+of 192 particles and resampling every 128 sites. For
+each $s=L+y$, just before generating cell $s$, maximise
+the score of the prefix plus the last bin over $q>y$
+on the same history. Include the terminal price and
+maximise the incoming term over $p$. Use the same guide
+as above and the factor $e^{s\ell(v)}$, now also sampling
+the interior cells of the last bin. This directly estimates
+the scalar sum. For the small test $L=1,c=0$ the sum is
+$\sum_q T_{32,q}$ because there is only the crossing bin.
+The relative error of the replay was below 0.0004.
+
+| $L$ in sites | Root | Estimated standard error | Sum at the budget |
+|--:|--:|--:|--:|
+| 16,384 | 0.88112 | 0.00025 | 3.171 |
+| 20,480 | 0.87608 | 0.00022 | 1.908 |
+| 24,576 | 0.87289 | 0.00021 | 1.184 |
+| 26,624 | 0.87165 | 0.00022 | 0.930 |
+| 28,672 | 0.87060 | 0.00022 | 0.733 |
+| 30,720 | 0.86958 | 0.00021 | 0.563 |
+| 32,768 | 0.86869 | 0.00020 | 0.433 |
+| 40,960 | 0.86636 | 0.00019 | 0.168 |
+| 61,440 | 0.86316 | 0.00015 | 0.015 |
+
+#### Locating the crossing for a fixed count
+
+**Simulation.** For $d=1.9,m=16$ at the same tilt as the
+[distance experiment](#a-numerical-test-of-the-distance-rule),
+$\beta=0.065,v=1.005$, the original fixed-count matrix
+appears to cross spectral radius one near 4,350 bins at
+$z=0.872$. Here the count is fixed and the span varies.
+A lower and an upper estimate straddle one at 4,352.
+Neither standard errors nor the bounds on the integrand
+certify the expectations. The experiment does not locate
+the first passing count over all tilts. No human has read this.
+
+| Bins | Lower estimate | Standard error | Upper estimate | Standard error |
+|--:|--:|--:|--:|--:|
+| 3072 | 13.0748 | 0.8183 | 15.8870 | 0.9850 |
+| 3584 | 4.5436 | 0.3456 | 5.3219 | 0.4005 |
+| 4096 | 1.6008 | 0.1339 | 1.8233 | 0.1509 |
+| 4352 | 0.9182 | 0.0794 | 1.0361 | 0.0896 |
+| 4608 | 0.5250 | 0.0497 | 0.5871 | 0.0554 |
+| 4864 | 0.3013 | 0.0287 | 0.3344 | 0.0318 |
+| 5120 | 0.1733 | 0.0167 | 0.1909 | 0.0184 |
+| 5632 | 0.0580 | 0.0060 | 0.0632 | 0.0066 |
+| 6144 | 0.0185 | 0.0017 | 0.0201 | 0.0018 |
+
+For each column compute the spectral radius of the matrix
+averaged across 18 runs of 192 particles. The standard
+errors use a jackknife deleting one run at a time. The
+largest individual radius divided by the pooled radius
+was below 2.15 throughout. The same runs serve all counts,
+so the rows and columns are dependent.
+
+**Method.** As in the [multi-count test](#testing-many-group-sizes-at-once)
+keep the initial $n=k-1$ bins and analytically integrate
+the last $q-1$ continuation cells for every final duration
+$q$. At each feasible prefix span $S$, use the same
+observations on cells $0,\ldots,S$ for every entry.
+For each reward $\lambda=0.15625j$, $-4\le j\le4$, let
+$U_\lambda$ be the best complete prefix score including
+the reward per bin. Take the minimum of $U_\lambda-\lambda n$
+for an upper bound. For the lower bound use exact count
+matches and the prefix changes from the multi-count test
+with gaps from 0 to 47. Omit a contribution on the lower
+side if no such choice works. With exact arithmetic these
+bounds hold before taking expectations. The program stores
+the prefix losses in single precision and uses double
+precision for scores and weights.
+
+The particle weights and systematic resampling use the
+[distance calculation](#a-numerical-test-of-the-distance-rule)
+with updates every 128 cells, up to $32(6144-1)$ sites.
+To reduce work, draw one uniform offset $J$ modulo 64 per
+run. Include a term for particle $i$ only if
+$S+J+17i=0\bmod 64$, multiplying its weight by 64. Since the
+offset does not affect the particle updates, this preserves
+the mean matrix under ideal sampling.
+
+Compile [the program](../sim/homogeneous/local-counts.cpp)
+with `g++ -O3 -march=native -std=c++17 local-counts.cpp -o local-counts`.
+Run without arguments to reproduce the table on the same
+platform. With `--check` it compares both sides against
+a direct optimisation at every feasible count through
+2,047 sites on eight paths. The two bounds agreed to within
+$10^{-8}$ in 45,251 cases.
+
+**Keeping only the span (Simulation).** With the same
+$\beta,v,z$, the [priced span sum](#keeping-only-the-span-for-a-fixed-count)
+appears to cross one near 3,100 bins. At 3,072 the two
+estimates straddle one. These are sample averages of bounds
+on the integrand. The [test through 3,072 bins](#testing-many-group-sizes-at-once)
+only applies to the original matrix. No human has read this.
+
+| Bins | Lower estimate | Standard error | Upper estimate | Standard error |
+|--:|--:|--:|--:|--:|
+| 2048 | 8.0633 | 0.9981 | 11.3802 | 1.4239 |
+| 2304 | 5.1117 | 0.6495 | 6.8605 | 0.8786 |
+| 2560 | 2.9471 | 0.3704 | 3.8114 | 0.4788 |
+| 2816 | 1.7322 | 0.2092 | 2.1593 | 0.2562 |
+| 3072 | 0.9885 | 0.1374 | 1.2059 | 0.1667 |
+| 3328 | 0.5562 | 0.0684 | 0.6630 | 0.0820 |
+| 3584 | 0.3124 | 0.0377 | 0.3655 | 0.0439 |
+| 3840 | 0.1734 | 0.0226 | 0.1998 | 0.0258 |
+| 4096 | 0.1015 | 0.0155 | 0.1154 | 0.0173 |
+
+Run the same program with `--span`. Sample through the full
+span $s$, omitting the terminal drop. For each eligible
+final duration $q$, bound the prefix of $k-1$ bins at
+$s-q$ as above. Add the score of the last edge and $g_q$.
+Take the maximum over $q$ on the same cells, then add
+$\max_p(phD_0-g_p)$. Use the same particle weights and
+thinning, now with the factor $\exp\{s(\ell(v)-\beta zh)\}$
+for the whole span. Average the scalar sums over 12 runs
+of 128 particles and report the sample standard deviation
+across runs divided by $\sqrt{12}$. The runs use consecutive
+seeds beginning at 84491913, separately from the matrix runs.
+The `--check` option also compares the priced bounds to
+direct optimisation in 143,664 cases.
+
+The table uses $g_{16}=0$ and
+$g_{p+1}-g_p=h\sqrt{h/v}\,d_p/4$ with the
+[seven-bin steps](#a-statistical-comparison-at-the-same-count).
+For comparison, at 3,072 bins setting all prices to zero
+gave 1.0105 and 1.2327 on the same paths. A constant step
+$0.23h$ gave 0.9937 and 1.2123. These differences are small
+compared with the change from the matrix to the scalar sum.
+The [fixed-tilt comparison](#what-can-prices-alone-save-at-a-fixed-count)
+bounds the most that any choice of prices can save at this
+count, independently of the simulation.
+
+#### How much history a common correction needs
+
+**Result (Paper).** For $m=16,d=1.9$, consider a generalisation
+of [fixed-count grouping](#keeping-the-best-split-inside-each-group).
+The radial term there is one sum of centred single-cell functions.
+Allow a finite sum of integrable centred functions of at most
+$r$ consecutive cells, common to all lists. In the criterion
+below, logarithmically many cells suffice to save a power of $k$
+in the grouping error. No $r=o(\log k)$ can do so. More
+precisely, let $q_r=e^{-r}$. There are positive constants
+$c,C$ such that for all integers $k,r\ge1$,
+$$
+ c\sqrt{\frac{q_r\log(1+kq_r)}{k}}
+ \ \le\ z_{k,r}-P_G\ \le\
+ C e^{-cr}\sqrt{\frac{\log(1+k)}k}.
+$$
+Here $z_{k,r}$ is the threshold defined below. The left
+side is at least $c e^{-r}\sqrt{\log(1+k)/k}$ by concavity.
+In particular a fixed amount of history cannot change the
+order of the error. A sufficiently large multiple of
+$\log k$ gives any specified polynomial saving. For an error
+$O((\log k)/k)$ it is necessary that
+$r\ge\log k-2\log\log k-O(1)$, since $x=kq_r$ must satisfy
+$x\log(1+x)=O((\log k)^2)$. These constants give no useful
+finite cutoff. An independent AI agent reviewed the proof.
+No human has read this.
+
+**Criterion.** On $[0,N)$ start with fictitious incoming
+duration 16 and omit the terminal cell. A label sequence
+specifies an initial and a final list of fewer than $k$
+individual durations each, with a sequence of full groups
+between them. For each full group it specifies only the span
+and last duration. Sum over all such labels giving the total
+span $N$, writing $J_\ell$ for the largest score with those
+labels. For $\beta>0$ and common correction $C_N$ put
+$$
+ \mathcal Z_N=\sum_\ell\exp\{\beta(J_\ell-zhN)+C_N\}.
+$$
+Accept $z$ if
+$$
+ \limsup_{N\to\infty}N^{-1}\log E\mathcal Z_N\le0 .
+$$
+Each summand of $C_N$ uses one deterministic window of at
+most $r$ consecutive cells in $[0,N)$ and has mean zero
+under the original cell law.
+The windows and functions may depend on $N,k,\beta,z$.
+Write $z_{k,r}$ for the infimum of passing values over
+$\beta$ and corrections of this kind.
+
+The original test implies acceptance with the corresponding
+radial correction. Indeed at fixed labels the group maxima
+add since each last duration is specified. Sum over the
+finitely many possible outside lists for fixed $k$ and use
+the same substochastic argument. Conversely, any acceptance
+bounds $P_G$ by Jensen on the best path, since the correction
+has mean zero and both outside changes have bounded mean.
+The criterion allows corrections across group boundaries.
+It does not imply a 17-state matrix calculation.
+
+**Proof of the upper bound.** Write $J_*=\max_\ell J_\ell$ and $\Lambda=\log(1+k)/k$.
+The log count of possible labels divided by $N$ has
+limsup $O(\Lambda)$ since there are at most
+$17(16(k-1)+1)$ choices per full group, each uses at
+least $16k$ sites and the outside lists have boundedly
+many choices for fixed $k$. The complete optimum $B_N$
+from 0 to $N$ satisfies
+$$
+ |J_*-B_N|\le 16hD_0+32hD_N,
+ \qquad E J_*/N\to hP_G .
+$$
+We use the [successful blocks](#the-leading-constant-for-a-prescribed-distance)
+of 160 cells. Each forces a cut at its centre in every
+complete optimum containing the block.
+
+**Local part of the score.** On the infinite stream of
+blocks write $S_1<S_2<\cdots$ for the successive successful
+centres. Let $Q_j$ be the complete optimum from $S_j$
+to $S_{j+1}$ and put $L_j=S_{j+1}-S_j$. Within $[0,N)$
+use only whole blocks and let $M$ be the number of
+complete intervals between their successful centres,
+zero if there are fewer than two such centres. Define
+$$
+ A_N=\sum_{j=1}^M Q_j\mathbf1_{\{L_j+160\le r\}} .
+$$
+This is a sum of permissible local functions before
+centring. Indeed sum over deterministic pairs of whole
+blocks with total covering span at most $r$ cells.
+Multiply the score between their centres by the indicator
+that both succeed and all intervening blocks fail.
+Both the score and the event use only those cells.
+
+As in the distance limit proof, $(Q_j,L_j)$ form a
+stationary one-dependent sequence with a fixed exponential
+moment of $|Q_j|+L_j$. Conditional on the block statuses,
+whole blocks are independent with one of two laws and
+the gaps in blocks are geometric. The score is bounded
+in modulus by a constant times the sum of $1+D_i+Y_i$
+throughout the interval including both endpoints. The
+same argument gives a fixed exponential moment uniformly
+in $N$ for the total length and absolute total score
+of the two end pieces outside the complete intervals.
+When there is no success, use the whole span as one
+end piece. Indeed the lengths of the initial and final
+failure runs have geometric tail bounds even when
+truncated, and the conditional moment per block tends
+to one as its parameter tends to zero.
+
+**Small tilts.** Let
+$$
+ a=\frac{E[Q_1\mathbf1_{\{L_1+160>r\}}]}{E L_1},
+ \qquad V_j=Q_j\mathbf1_{\{L_j+160>r\}}-aL_j .
+$$
+Then $|a|\le C e^{-cr}$ and $E V_j=0$. For some fixed
+$t>0$,
+$$
+ E e^{s V_j}\le\exp(C s^2 e^{-cr})\qquad (|s|\le t).
+$$
+Indeed $E[V_j^2 e^{t|V_j|}]\le C e^{-cr}$ by the fixed
+exponential moment and the exponential tail of $L_j$.
+Constants can be adjusted for the bounded values of $r$.
+By additivity at the forced cuts
+$$
+ J_*-A_N-aN=\sum_{j=1}^M V_j+R_N
+$$
+with $E e^{t|R_N|}$ bounded uniformly, decreasing $t$
+if necessary. This remainder includes only the endpoint
+changes and the end pieces with their length charges.
+
+Use Hölder on the remainder and on the odd and even
+indices. For each parity bound the exponential stopped
+at $M$ by the sum of the corresponding exponentials
+stopped at each deterministic index from 0 to $N$.
+Within each parity the terms are independent. Therefore
+for $|s|\le t/3$,
+$$
+ \limsup_N N^{-1}\log E e^{s(J_*-A_N-aN)}
+ \le C s^2 e^{-cr}.
+$$
+Jensen with both signs and then $s\to0$ shows
+$E(J_*-A_N)/N\to a$. Thus the same estimate holds
+after subtracting the mean instead of $aN$. Using
+$C_N=-\beta(A_N-E A_N)$ in the criterion gives
+$$
+ z_{k,r}-P_G\le C(\beta e^{-cr}+\Lambda/\beta)
+ \qquad (0<\beta\le t/3).
+$$
+Minimising on this interval gives
+$O(e^{-cr/2}\sqrt{\Lambda}+\Lambda)$.
+
+**All tilts.** To remove the final $\Lambda$ term use
+another local sum to bound the missing score pointwise.
+For $r\ge480$ put $b=\lfloor(r/160-1)/2\rfloor$.
+Flag a whole block if there is no successful block among
+the preceding $b$ whole blocks or none among the following
+$b$ whole blocks, treating positions outside the span as
+failures. Always flag the final partial block. For $r<480$
+flag every block. Put
+$$
+ H_N=\sum_{\text{flagged cells }i<N}(1+D_i+Y_i).
+$$
+This is again a sum of local functions. The flags use
+at most $(2b+1)160\le r$ cells when $r\ge480$ and are
+deterministic otherwise. For fixed $r$,
+$\limsup_N E H_N/N\le C e^{-cr}$ by the geometric
+failure bound, since only $O(b+1)$ boundary blocks need
+a separate estimate.
+
+Every unflagged block has successful centres strictly
+to the left and right within $b$ blocks. Thus every
+interval between consecutive successes touching such a
+block is included in $A_N$, even if a centre in the
+block belongs to two intervals. The two end pieces can
+only touch flagged blocks. Hence
+$$
+ |J_*-A_N|\le C_0(H_N+D_N+1)
+$$
+by the cell bound, counting shared endpoints at most
+twice. In particular the term with $D_0$ is covered by
+the first flagged block. Put $U_N=A_N+C_0 H_N$ and
+use $C_N=-\beta(U_N-E U_N)$ for any fixed $\beta>0$.
+Then $J_*-U_N\le C_0(1+D_N)$, which has all fixed
+exponential moments, and
+$\limsup_N E U_N/N\le hP_G+C e^{-cr}$. This gives
+$$
+ z_{k,r}-P_G\le C(e^{-cr}+\Lambda/\beta).
+$$
+Letting $\beta$ tend to infinity proves the bound
+$C e^{-cr}$. Combine it with the small-tilt estimate,
+using $\min(e^{-cr},\Lambda)\le e^{-cr/2}\sqrt\Lambda$
+and decreasing the exponent constant if necessary.
+Thus a sufficiently large multiple of $\log k$ in cell
+memory permits any fixed power of $k$ as a saving factor.
+
+**Proof of the lower bound.** We use different arguments for small and large $\beta$.
+For small $\beta$ the sum over group labels pays for
+rerouting near group boundaries. For large $\beta$ we keep
+just the optimal path and perturb the dependence of two
+distant cells, preserving every $r$-cell law. Occasionally
+their minima are mutually exclusive profitable cuts. A
+negative dependence between the two rewards then raises
+the expected optimum.
+
+**Two competing cuts.** Work first with any $t\ge8$. In a
+block of $L=16t+226$ cells numbered from zero put
+$$
+ A=80,\qquad B=A+64+16t+1,\qquad
+ u=A+32,\qquad v=B-32,\qquad
+ X=u+17,\qquad Y=u+16(t-1).
+$$
+Write $Z_i=Y_i-D_i$ for the physical cell increment,
+$s_i=0.2+\sum_{j<i} Z_j$ within the block and
+$d_i=D_i-s_i$. Thus the physical minima relative to the
+block start are $-0.2-d_i$. For comparisons on any fixed
+span inside the block the complete score of (SC) reduces,
+up to a common term, to the sum over edges $i\to j$ of
+$$
+ h(j-i)(d_i+d_j)-h^3(j-i)^3/6 .
+$$
+Indeed the minimum at $i$ is $-0.2-d_i$ and the
+other terms in the complete-bin formula telescope or
+depend only on the increments and the span. In particular
+at fixed increments this comparison remains valid as the
+drops at $X,Y$ vary.
+
+Use constants
+$$
+ \eta=0.005,\qquad \gamma=0.05,\qquad \xi=0.0005.
+$$
+Consider the following conditions.
+
+* In the two disjoint windows of radius 80 about $A,B$
+  take $d_A,d_B$ between 2000 and 2001 and require
+  $|d_i|\le1$ at other cells of these windows.
+* At $X,Y$ allow either of the two intervals of radius
+  $\xi$ about $\gamma,2\gamma$ for $d_i$.
+* For $u\le i\le v$, let $d'_i=d_i$ except $d'_X=d'_Y=0$.
+  In each of residues 0 and 1 of $i-u$ modulo 16 every
+  partial sum of the $d'_i$ from the left lies in
+  $[-\eta,\eta]$. In the other residues require $d_i\le0$.
+
+Every complete optimum containing the block uses both $A,B$
+with incident durations 32 on both sides. Check each
+separately by retaining old cuts 48 to 79 sites to
+either side. Insert the two durations 32, filling the
+remaining gaps since every integer at least 16 is a
+feasible span. If the condition failed the coefficient
+of the large height would increase by at least $h$. The other
+changes divided by $h$ cost at most
+$158(4+(32h)^2/6)<2000$ since the modified span is at
+most 158 and every other height there has modulus at
+most one. Thus $u,v$ are forced cuts and the optimum
+between them can be taken independently of the outside.
+
+On $[u,v]$ a path has $t-j$ edges, $j\ge0$. The sum of
+the excesses of their durations $p$ over 16 is $16j+1$.
+Relative to a path of $t$ edges its cubic loss divided
+by $h$ is at least
+$$
+ j h^2[16(17^3-16^3)-16^3]/6=1496h^2 j>21j
+ \quad(j>0)
+$$
+by the secant bound on integer cubes. In the regular
+height term divided by $h$ drop the common endpoint term
+$-16(d'_u+d'_v)$. What remains is
+$$
+ 32\sum_{\text{cuts }i} d'_i
+  +\sum_{\text{edges }i\to l}(l-i-16)(d'_i+d'_l) .
+$$
+The first sum includes both endpoints. Break the cuts
+into runs joined by edges of length 16, including isolated
+cuts. There are at most $16j+2$ runs and each has sum at
+most $2\eta$ by the residue conditions. Also every
+$d'_i\le2\eta$. The display is therefore at most
+$(1088j+132)\eta$. For $j=0$ all cuts lie in residues
+0 and 1 and the same bound holds in absolute value.
+The extra contribution of $X,Y$ is nonnegative and at
+most $128(2\gamma+\xi)$. Since
+$$
+ 1352\eta+128(2\gamma+\xi)<21,
+$$
+only paths of $t$ edges can win.
+
+Such a path has exactly one duration 17. Visiting $X$ requires
+that this duration be first, and visiting $Y$ requires
+that it be last. Write $a_X,a_Y$ for the regular
+terms of those two paths after the common subtractions.
+Each lies in $[-132\eta,132\eta]$. As
+$33(\gamma-\xi)>264\eta$, the optimum divided by $h$
+apart from common terms is exactly
+$$
+ \max\{a_X+33d_X,\ a_Y+33d_Y\}.
+$$
+Its sum on the two unequal pairs of levels minus its
+sum on the two equal pairs is at least
+$33(\gamma-4\xi)-264\eta>0.26$. This is uniform within
+the intervals, as is seen by using the high site on
+each unequal pair and bounding both equal pairs with
+$\max(a_X,a_Y)$. All other scores cancel in the mixed
+difference at fixed increments.
+
+**Probability of the configuration.** We give the details
+to obtain the exponent $1$ in $q_r$. The key is to
+regulate only two residues. A candidate using $t$ edges
+never needs the other 14, so for these we only have to
+prevent profitable cuts. Set $I=[0.19,0.21]$ and
+$J=[0.05,\infty)$. Leave free the consecutive runs of
+16 cells starting at $u+16j$ for $4\le j\le t-4$, subject
+to the residue conditions below. Outside them require
+$s_i,s_{i+1}\in I$, the two prescribed large heights,
+and the partial sum conditions on residues 0 and 1
+of the interior. At $X,Y$ impose only the conditions on
+$s_i,s_{i+1}$, leaving the drops free for now. Outside the free runs, at cells other than $A,B,X,Y$
+and those governed by the partial sums, require
+$-0.01\le d_i\le0$. To keep each partial
+sum in $[-\eta,\eta]$ take $d_i$ in an interval of
+length $2\eta$ inside $[-2\eta,2\eta]$ at each ordinary
+site of the corresponding residue, skipping $X,Y$.
+There is only a fixed number of cells before and after
+the free runs. For the cells before, and again for those
+after when started in $I$, each successive conditional
+probability has a uniform positive lower bound by the
+cell density on compact subsets of the open quadrant.
+The two large heights and all sites within radius 80
+of them lie outside the free runs.
+
+For a free run start at level $x$ in $J$. In each of the
+first two cells enforce the corresponding partial sum
+condition and require the next level $y\in J$. Given
+$x$ the joint density of $y,d=d_i$ is
+$$
+ \frac{2z}{h\sqrt{2\pi h}}\exp(-z^2/(2h)),
+ \qquad z=x+y+2d,\qquad x+d,y+d>0 .
+$$
+This is the cell density in the new coordinates.
+For $|d|\le2\eta$ it is at least $120g(x)g(y)$ where
+$g(x)=x e^{-12x^2}$. Indeed
+$z\ge1.6\sqrt{xy}$ and $z^2\le2.2(x^2+y^2)+0.0044$.
+Thus the density exceeds $30\sqrt{xy}e^{-10(x^2+y^2)}$
+using $e^{-a}\ge1-a$ for the constant factor. Now
+$2\sqrt x e^{-2x^2}\le(2/e)^{1/4}<1$.
+Integrating over the allowed $d$ gives the lower
+transition density $1.2 g(x)g(y)$.
+
+On the other 14 cells require the Brownian path in these
+coordinates to stay positive and finish in $J$. This
+enforces $d_i\le0$. By reflection the transition density
+on $J$ for $w=14h$ is
+$$
+ \frac{2 e^{-(x^2+y^2)/(2w)}}{\sqrt{2\pi w}}\sinh(xy/w)
+ \ \ge\ 0.35\, f(x) f(y),\qquad f(x)=x e^{-x^2}.
+$$
+Composing these three lower bounds repeatedly is valid
+since each holds uniformly over the partial sums already
+reached. From a starting level $x\in J$ each run gives
+a lower transition density to $y\in J$ of
+$$
+ 0.35\,(1.2)^2 g(x) f(y)
+ \left(\int_J g^2\right)\left(\int_J g f\right).
+$$
+Start the first run in $I$ and require the last to
+finish in $I$. Integrating at the joins gives a lower bound
+$c\lambda^{t-7}$ on the probability of this event $E$,
+where $c>0$ is fixed and
+$$
+ \lambda=0.35\,(1.2)^2\left(\int_J g^2\right)
+                 \left(\int_J g f\right)^2>e^{-16}.
+$$
+Indeed the two integrals exceed $0.0035,0.009$ respectively
+by $\int_0^\infty x^2 e^{-a x^2}dx=\sqrt\pi/(4a^{3/2})$
+and subtracting at most $(0.05)^3/3$. One can use
+$3.14<\pi<22/7$ and $e>2.7$ throughout. Since
+$\lambda>e^{-16}$, taking $t=8+\lceil r/16\rceil$ gives
+$$
+ \frac{P(E)}{L}\ \ge\ c e^{-r}.
+$$
+The slack in the exponential absorbs the linear factor
+$L$. Constants denoted $c,C$ may change below.
+
+**Changing the joint law.** Now $Y-X=16t-33>r$.
+Given all increments in the block the two drops are
+independent, also independent of the remaining drops.
+Given the increments, $E$ is measurable without these two
+drops. The low or high intervals at $X,Y$ were left out of $E$.
+When $s_i,s_{i+1}\in I$, for $i=X,Y$, the conditional
+probabilities $p_i^+,p_i^-$ of the high and low intervals
+are bounded below by a common $\rho>0$, by the joint
+density on a fixed compact set. Use
+$$
+ F_i=\rho\left(\frac{\mathbf1_{\rm high}}{p_i^+}
+                 -\frac{\mathbf1_{\rm low}}{p_i^-}\right)
+$$
+there and zero otherwise. These functions have modulus
+at most one and conditional mean zero given all increments.
+
+Independently in every full block inside $[0,N)$ replace
+the product law by the law of density
+$$
+ 1-\delta\mathbf1_E F_X F_Y,\qquad 0<\delta\le1/2 .
+$$
+Leave the remaining cells unchanged. Every window of
+$r$ cells misses at least one of $X,Y$ in each block.
+Conditioning on all increments and integrating out the
+missing cell's remaining randomness shows that the whole
+window law is unchanged. In particular every allowed
+correction has mean zero. The entropy per full block is
+at most $\delta^2 P(E)$ by $\log(1+x)\le x$.
+
+Change the blocks successively, keeping the exterior
+fixed. On the support of the perturbation both forced
+cuts and all four prescribed incident durations occur
+in every complete optimum. At fixed increments
+the outside contribution is independent of the two
+drops. Consequently integrating the signed density over
+the four choices of levels increases the expected
+complete optimum by at least
+$$
+ g_0\delta P(E),\qquad g_0=0.26h\rho^2
+$$
+per block. The mixed difference bound holds for every exterior.
+
+Under the trial law take just the best path in the label
+sum. Its score differs from the complete optimum by a
+bounded amount in mean, since the endpoint cells retain
+their original laws. Jensen with the change of density,
+then $N\to\infty$, gives for any passing $\beta,z$
+$$
+ \beta h(z-P_G)\ge \frac{P(E)}L(\beta g_0\delta-\delta^2).
+$$
+Use $\delta=\min(1/2,\beta g_0/2)$. We have proved
+$$
+ z-P_G\ge c q_r\min(1,\beta). \tag{M1}
+$$
+
+**Many labels at small tilt.** Here use the original law.
+Tile the cells with fixed blocks from the same construction
+at $t=8$. Mark a block when $E$ holds and both extra sites
+use the lower interval. This has a fixed positive
+probability. In every complete optimum each marked block
+supplies two consecutive durations, 32 ending at $u$ and
+16 or 17 starting there. These marked pairs are disjoint.
+
+For $k\ge2$ fix a complete optimum on $[0,N]$ and
+take an integer $1\le b\le k/2$.
+For each initial list length from 0 to $k-1$ take all
+possible full groups in the path, leaving fewer than $k$
+final bins. At each boundary between full groups reroute
+the $2b$ bins centred there, keeping both ends. If their
+span is $S$ there are
+$$
+ 1+\min(S-32b,64b-S)
+$$
+possible spans for the left $b$ bins. Indeed any integer
+between $16b$ and $32b$ is achievable on either side.
+Use one realisation per choice. The chunks have disjoint
+interiors and distinct choices give different labels
+because the group spans recover the boundary positions.
+
+Take logs of the resulting lower estimates on the label
+sum and average over the $k$ initial list lengths. Each
+boundary with at least $k$ bins to either side is used
+once. A chunk containing $j$ marked pairs contributes at
+least $\log(1+15j)\ge(j/b)\log(1+15b)$ to log multiplicity
+before this averaging since the pairs supply at least
+$16j$ excess and $15j$ deficit relative to the two
+extreme spans. Apart from $O(k)$ pairs near the
+ends, each pair belongs to $2b-1$ chunks. Since the
+expected number of marked pairs is at least $cN-O(1)$,
+the expected log multiplicity per site after averaging
+is at least $(c-o_N(1))\log(1+b)/k$.
+
+The loss for any edit is bounded by a constant times the
+sum of $1+D_i+Y_i$ from its first to its last cut by (SC).
+Each cell belongs to at most $2b+1$ chunks across all
+initial lengths. The expected loss per site is therefore
+$O(b/k)$ after averaging. The starting complete optimum
+has mean $NhP_G+o(N)$ and the changes at the two outer
+ends cost $O(1)$ in mean. Jensen and acceptance now give
+$$
+ z-P_G\ge c_1\frac{\log(1+b)}{\beta k}-C_1 b/k . \tag{M2}
+$$
+
+For $k=1$ the same estimate holds at $b=1$. All
+individual durations are specified, so just reroute
+each marked pair independently. Each gives at least
+16 distinct choices. Their combined expected cost is
+bounded per site.
+
+**Combining the estimates.** Put $x=k q_r$,
+$H=\sqrt{\log(1+x)/x}\le1$ and
+$b=\max(1,\lfloor x^{1/4}\rfloor)$. Then $b$ is
+permitted, $bH\le1$ by $\log(1+x)\le\sqrt{x}$, and
+$\log(1+b)\ge\tfrac18\log(1+x)$ since
+$1+x\le(1+2b)^4\le(1+b)^8$. If $\beta\ge c_0H$
+for a fixed small $c_0>0$, (M1) gives $z-P_G\ge c q_rH$.
+Otherwise the loss in (M2) is at most half the gain by
+taking $C_1c_0\le c_1\log(2)/2$. The remaining gain is
+again at least $c q_rH$. This proves the lower estimate.
 
 #### All tilts from cell extrema
 
@@ -17121,14 +21564,50 @@ Both modes run the internal checks for the
 [cell updates](#reading-one-cell-at-a-time) and
 [conditional moments](#integrating-out-the-time-of-the-minimum).
 They check the [one-vector obstruction](#why-one-upper-vector-fails)
-and [pressure matrix](#a-matrix-using-only-the-previous-duration)
-with rational arithmetic. Run the longer simulations separately as described
+and the [pressure matrix](#a-matrix-using-only-the-previous-duration),
+including [moving windows](#a-window-measured-from-the-preceding-cut),
+[neighboring paths](#an-upper-bound-from-neighboring-paths)
+and [price comparisons](#what-can-prices-alone-save-at-a-fixed-count).
+They also compare the [group sampler](#integrating-all-splits-on-the-same-cells)
+with direct enumeration and check the
+[distance sampler](#a-numerical-test-of-the-distance-rule),
+[fixed-count bounds](#locating-the-crossing-for-a-fixed-count)
+and [grouping constants](#measuring-the-grouping-constants).
+Run the longer simulations separately as described
 in each section. Both modes also reproduce the
 [binary walks](#merging-paths-on-a-binary-walk) and
 [finite records](#learning-which-signs-to-remember) through
-three steps per floor. Full adds the 48-sign calculation.
+three steps per floor. Full adds the 48-sign calculation
+and the [second-order check](#using-two-preceding-cut-positions).
 The separate [block-length checker](#paying-for-a-path-one-observation-at-a-time)
 uses SciPy via `uv run oracle/sim/homogeneous/check-local-context.py`.
+
+**Replaying the statistical comparisons.** These tests use
+the committed samples. They run separately from Quick and Full.
+For the [seven-bin comparison](#a-statistical-comparison-at-the-same-count)
+run both drivers first for the matrix, then with `--span`
+for the scalar test. Compare the largest rejections and
+the upper log products with the values in that section.
+Use the original saved bits throughout. Replaying a sample
+provides no additional statistical evidence.
+
+~~~sh
+python3 oracle/sim/homogeneous/check-seven.py
+python3 oracle/sim/homogeneous/check-seven-upper.py
+python3 oracle/sim/homogeneous/check-seven.py --span
+python3 oracle/sim/homogeneous/check-seven-upper.py --span
+~~~
+
+For the [simultaneous matrix test](#testing-many-group-sizes-at-once)
+and the two [direct pressure tests](#a-lower-confidence-bound-for-the-continuous-score)
+use the following commands. The last needs Python 3.11 or later
+and uses `uv` to supply Python-FLINT.
+
+~~~sh
+python3 oracle/sim/homogeneous/check-group-confidence.py
+python3 oracle/sim/homogeneous/check-pressure-confidence.py
+uv run oracle/sim/homogeneous/check-lower-confidence.py
+~~~
 
 * **Quick** is the default. It checks the entries, builds the local
   binaries and verifies the [noise excess on three minimum widths](knot-stein.md#noise-on-three-minimum-widths-with-moving-endpoints).
@@ -17225,7 +21704,12 @@ a continuum probability.
 
 #### What remains to certify
 
-**Target at one tuning.** The first goal is $R(1.9,0)>r_*$.
+**Target at one tuning.** The goal is a deterministic
+proof of $R(1.9,0)>r_*$. The
+[continuous score test](#a-lower-confidence-bound-for-the-continuous-score)
+clears this comparison statistically (**Simulation**) using
+$P_0$ directly. A deterministic bound on $P_0$ would also
+suffice in place of the lower graph bound below.
 The [cell test](#a-one-sided-test-using-the-minimum-in-each-cell)
 splits it into two expectations. Both are long-run maximum
 scores per unit length, called pressures here. At $m=16$ try
@@ -17244,23 +21728,28 @@ a smaller one using the [height menu](#reading-one-cell-at-a-time).
 
 **First calculation to try.** On the upper side, use
 [groups of bins](#keeping-the-best-split-inside-each-group).
-The matrix retains only the preceding duration. Before
-integrating any random maxima, strengthen the lower test on
-the best attainable matrix bound at each group size. The
-rational checks exclude groups of one through six for this
-budget. Start at seven. Try several feasible orders at the
-same span using the sign test above or simultaneous tests
-on disjoint cells. Try a distribution on the group span
-and last duration depending on the preceding duration, with
-stationary last-duration marginal. In the Jensen argument
-use the conditional entropy of those two labels given the
-preceding duration. If this necessary bound exceeds $0.872$,
-move to larger groups. A low necessary bound by itself gives
-no sufficient test.
-For surviving sizes, estimate the difference between taking
-the best split and summing over splits at fixed span and
-last duration. Price the whole group on the **same** cells.
-A loss of correlation here recreates the original obstruction.
+The [moving windows](#a-window-measured-from-the-preceding-cut)
+exclude all sizes up to 33 for the original matrix. The
+[priced span rule](#a-statistical-comparison-at-the-same-count)
+performs better at seven bins (**Simulation**) but
+[still fails up to 17 bins](#lower-bounds-with-only-the-span-recorded)
+(**Computer-assisted**).
+A [statistical test](#testing-many-group-sizes-at-once)
+gives evidence against the original matrix through 3,072 bins (**Simulation**).
+The [direct score test](#direct-confidence-bound-for-the-upper-pressure)
+gives evidence for the budget and for all sizes from
+4,000,000 on (**Simulation**). The [squared norm test](#using-two-preceding-cut-positions)
+gives $P_G<1.175$ (**Computer-assisted**). For a fixed count,
+[the asymptotic expansion](#the-error-for-a-fixed-bin-count)
+gives a scale, without a finite error bound. The
+[estimated crossing](#locating-the-crossing-for-a-fixed-count)
+suggests testing 2,816 to 3,328 bins for the priced span sum
+and 4,096 to 4,608 for the original matrix (**Simulation**). Try
+[keeping only the overshoot](#keeping-only-the-overshoot)
+when ending groups by distance. This leaves a single
+expectation for each of 32 possible spans.
+The [sampled roots](#a-numerical-test-of-the-distance-rule)
+suggest where to look (**Simulation**).
 
 On the lower side try the [cell states](#reading-one-cell-at-a-time)
 with one phase interval and [averaged vectors](#a-lower-bound-with-averaging).
