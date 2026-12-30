@@ -1727,7 +1727,7 @@ of a forcing block.
 One normal integral suffices to remove the whole path on
 $[0,d]$ and leave only increments after $d$. Both its error
 and the loss from interchanging extrema can be bounded.
-This argument has had no independent AI review.
+An independent AI agent checked the proof.
 No human has read this.
 
 Anchor the noise at $d$, which shifts every $D_\eta$ by the
@@ -1817,8 +1817,8 @@ grid **mean** of the lower test, less
 $(2T-s)(e_0+e_\gamma)/(ds\gamma)$, is a valid lower bound.
 One may use the smaller grid lower test obtained by integrating
 away the first width when $s=d$. For the upper test add the
-analogous error with $-\gamma$. This argument has had no
-independent AI review. No human has read this.
+analogous error with $-\gamma$. An independent AI agent
+checked the proof. No human has read this.
 
 Choose for each terminal time $t$ its grid neighbour $t'$ below
 or above in the strip with exactly the same feasible counts
@@ -1895,6 +1895,370 @@ The checks include direct enumeration on small grids, nesting
 as the endpoint strip advances, normal moments, the mean of
 an absolute normal and nesting of the integration bounds
 under subdivision.
+
+#### A one-sided test using the minimum in each cell
+
+**Theorem (Paper).** Fix $d>0$ and zero price. The following
+expectation bounds the **continuous** risk from below at any
+of the stated resolutions. It uses only independent triples
+of scalar random variables. Its time rounding charge is
+$d^2/(6m^2)$. An independent AI agent checked the proof.
+No human has read this.
+
+For $m\ge2$ put $\Delta=d/m$. On each of the cells
+$[i\Delta,(i+1)\Delta]$, $0\le i\le n$, let $w_i$ be the
+minimum of Brownian motion and $\tau_i$ its time. Use two
+directed graphs with these same heights. Write $F(i,j)$
+and $G(i,j)$ for maximum path sums between vertices $i,j$.
+Their respective edges $a\to b$ are as follows.
+
+* For $F$, put $l=\tau_b-\tau_a$. Allow $m\le b-a\le2m+1$
+  if $l\ge d$. Use the score
+  $(w_b-w_a)^2/l-l^3/12-l(w_a+w_b)$.
+* For $G$, put $l=(b-a)\Delta$. Allow $m\le b-a\le2m$.
+  Use the score $-l^3/6-l(w_a+w_b)$.
+
+Take integers $k\ge1$, $n\ge k+3m+1$. Then
+$$
+ R(d,0)\ \ge\
+ \frac1{k\Delta}E\left[
+  \min_{n-2m\le j\le n}(F(0,j)-F(k,j))
+  -\max_{n-2m< j\le n}(G(0,j)-G(k,j))
+ \right]-\Delta^2/6 . \tag{MC}
+$$
+All index gaps of at least $m+1$ are feasible in both graphs.
+Indeed $F$ allows all gaps $m+1,\ldots,2m+1$ and $G$ allows
+$m,\ldots,2m$. The two strips in (MC) have different numbers
+of sites because the largest steps differ.
+
+**Proof.** Use $P_0,P_1$ of
+[(EX)](#measuring-what-one-extra-interval-contributes), so
+$R(d,0)\ge P_0-P_1$. In expectation both graph maxima depend
+only on the index difference. Indeed the Brownian value at the
+left boundary of cell $i$ is independent of the subsequent
+increments and centred. Subtracting it changes all path sums
+between fixed vertices by the same value times twice the
+elapsed time. In the lower graph even this random elapsed time
+uses only the subsequent increments.
+
+For graph $F$ the minimum in (MC) bounds $F(0,N)-F(k,N)$
+from below for every $N>n$, using the first visit to the strip
+on an optimal path starting at $k$. The maximum similarly
+bounds $G(0,N)-G(k,N)$ from above. Average in expectation over
+$N$ increasing in steps of $k$. By telescoping it suffices to show
+$$
+ \limsup_N E F(0,N)/(N\Delta)\le P_0,\qquad
+ \liminf_N E G(0,N)/(N\Delta)\ge P_1-\Delta^2/6 .
+$$
+
+The first follows by using the actual cuts from $\tau_0$ to
+$\tau_N$ and joining to fixed ends at $-d,(N+1)\Delta+d$.
+The two added scores have bounded expectations uniformly in
+$N$. For the final edge use the independence of the
+centred Brownian level at $N\Delta$ from the last cell and the
+increments after it. Split any overlong bins without losing
+unperturbed score.
+
+For the second bound use [the random shift](homogeneous-gap.md#3-a-finite-brownian-integral-sufficient-for-a-lower-bound)
+on an optimal $S_1$ list with fixed ends $0,N\Delta$. Extend
+the noise to the left and right. Independently shift the grid
+uniformly through one cell and round all cuts to the left ends
+of their cells. Each width $l$ rounds to a width $l'$ in
+$[d,2d]$ with conditional mean $l$, variance at most
+$\Delta^2/4$ and $|l'-l|\le\Delta$. Thus
+$E[(l')^3\mid l]\le l^3+l\Delta^2$. First leave the heights
+unchanged. Their terms are unbiased over the shift, then replacing
+each by its cell minimum can only increase the score. The
+rounded endpoints are exactly $N$ cells apart. Reanchoring at
+the left grid point gives the usual graph law conditional on
+the shift and changes the mean by zero since the total rounded
+length is fixed. Sum, take expectations and divide by $N\Delta$.
+
+**Sampling variables.** On a fresh cell draw $u$ with the
+arcsine law on $[0,1]$ and independent standard Rayleigh
+variables $X,Y$ independent of $u$. Relative to the starting
+height, the minimum is $-\sqrt{u\Delta}\,X$, its time from
+the start is $u\Delta$, and the rise to the end is
+$\sqrt{(1-u)\Delta}\,Y$ by the
+[two sides of a Brownian minimum](critical-curve.md#2-two-sides-of-a-brownian-minimum).
+This is the full integral in (MC). It requires no conditional
+search over bridges.
+
+#### Finite alphabets for both scores
+
+**Proposition (Paper).** In [(MC)](#a-one-sided-test-using-the-minimum-in-each-cell)
+the two graphs can use **different** finite alphabets of
+independent cell labels. The following changes preserve
+the lower bound after a single extra deduction. As the
+alphabets are refined at fixed $m,k,n$, these lower tests
+converge to the original one, with no monotonicity claim.
+An independent AI agent checked the proof. No human
+has read this.
+
+Let $p_i=\tau_i-i\Delta$, $D_i$ be the drop to the minimum
+from the cell start and $Y_i$ the rise to the cell end. Write
+$w_i=\sum_{r<i}(Y_r-D_r)-D_i$.
+
+**Lower score by conditional moments.** Use a finite
+partition of each scalar input to the cell. Use intervals
+for the phase $p_i$ and the two independent Rayleigh
+variables. Use their three labels as a single letter. Given
+the word, indicate conditional means by bars and compute
+all variances and covariances conditionally. Keep a step of
+exactly $m$ cells only if the phase interval at its start
+lies wholly before the one at its end. All longer steps of
+the lower graph remain available.
+
+For an edge $i\to j$ put $Z=w_j-w_i$, $l=(j-i)\Delta+p_j-p_i$
+and $\beta=\bar Z/\bar l$. Use the edge score
+$$
+ \begin{aligned}
+ &\frac{\bar Z^2+\sum_{i<r<j}\operatorname{Var}(Y_r-D_r)}
+        {\bar l}
+ +\frac{\operatorname{Var}(Y_i+\beta p_i)
+           +\operatorname{Var}(D_j+\beta p_j)}
+         {(j-i+1)\Delta}
+ -\frac{\overline{l^3}}{12}
+ -\bar l(\bar w_i+\bar w_j)\\
+ &\hspace{25mm}
+ +\operatorname{Cov}(p_i,Y_i-2D_i)
+ +\operatorname{Cov}(p_j,D_j).
+ \end{aligned}
+$$
+This bounds the conditional expected score from below.
+Indeed
+$\overline{Z^2/l}=\bar Z^2/\bar l+
+\overline{(Z-\beta l)^2/l}$.
+The centred interior increments are independent of both
+endpoint cells, so for their variance use Jensen on $1/l$.
+The remaining square has mean equal to the sum of the two
+endpoint variances shown. For this part use the maximum
+possible width in the denominator. The last two terms are
+exactly the covariance corrections to the linear part of
+the score. Maximising **after** these replacements gives
+a lower bound on the conditional expected maximum, since
+each label-feasible list is truly feasible. Apply this on
+the long interval before using the strip argument. Taking
+conditional expectations of the strip minimum itself in
+this way would not be justified.
+
+The label probabilities and moments are scalar integrals.
+For the phase use $p=\Delta\sin^2(\pi u/2)$ with $u$ uniform
+on $[0,1]$. Thus moments require only integrals of products
+of integer powers of sine and cosine and truncated Rayleigh
+moments through order two. The latter have elementary or
+normal tail formulas by integration by parts.
+
+**Upper score by random rounding.** Clip $D_i,Y_i$ at
+$K\sqrt\Delta$ and round each to one of the two adjacent
+points of a common finite grid in $[0,K\sqrt\Delta]$ which
+includes both endpoints, preserving its clipped value in
+conditional mean. Use one uniform draw per cell for both
+roundings, with different cells independent. Compute $G$
+on the resulting heights. The extra deduction in (MC) is
+$$
+ 8m\sqrt\Delta[\varphi(K)-K\overline\Phi(K)] .
+$$
+In fact the graph maximum on a fixed interval is convex in
+all drops and rises jointly, so conditional random rounding
+can only raise its mean. For clipping, add the common
+trapezoid $\Delta\sum_{i<N}(w_i+w_{i+1})$ on the long
+interval $[0,N\Delta]$. Each edge score with its part of this
+addition depends only on the height increments of the edge.
+Each coefficient has absolute value at most $(2m-1)\Delta$,
+since the coefficient on increment $i+h$ of an edge of $L$
+cells starting at $i$ is $(L-2h-1)\Delta$ for $0\le h<L$.
+Each increment is $Y_i-D_{i+1}$. The mean absolute change
+of each drop or rise is
+$e=2\sqrt\Delta[\varphi(K)-K\overline\Phi(K)]$
+by its half-normal law. Thus the expected maximum changes
+by at most $2(2m-1)e$ per unit length after this addition.
+Removing the trapezoid costs at most $2e$ since each mean
+height changes by $e$, with expected cell increment still
+zero. The total is the stated deduction. The joint letter
+probabilities use the density
+$$
+ 2(x+y)\varphi_\Delta(x+y)/\Delta,\quad x,y>0,
+$$
+of the drop and rise by reflection, where $\varphi_\Delta$
+has variance $\Delta$. Integrate against the lengths of
+the corresponding intervals of the common uniform draw.
+The density tail can be bounded by the two half-normal tails.
+
+In both modified graphs the expected maxima are still
+translation invariant by the same centring argument.
+Consequently the strip comparison applies unchanged.
+To see convergence take nested partitions generating all
+three inputs in the lower graph. The conditional moments
+converge almost surely and in every finite $L^p$ by martingale
+convergence. Distinct phases eventually separate. For the
+upper graph take $K\to\infty$ and the largest grid spacing
+to zero. At fixed $n$ there are only finitely many edges,
+and uniform integrability follows from the bounded moments
+and minimum width. The resulting finite sums can be bounded
+by rational intervals using outward rounding throughout.
+This proves convergence without asserting practical cost.
+
+**Diagnostic (Simulation).** Take $d=1.9$, $n=14m$, $k=6m$.
+The table gives sample means of the tests after both deductions
+on 4,096 pseudorandom paths per row. In the first column of
+means use (MC) directly. In each other column divide the
+uniform input for the phase into $r$ equal pieces. Bin each
+standard Rayleigh variable at multiples of $4/r$ up to
+$4(r-1)/r$, with the last interval extending to infinity.
+For the upper graph use $K=6$, step $2\sqrt\Delta/r$ and
+one uniform draw per cell shared by the two roundings.
+
+| $m$ | Direct | $r=4$ | $r=8$ | $r=16$ | $r=32$ |
+|--:|--:|--:|--:|--:|--:|
+| 8 | 0.79671 | 0.68412 | 0.75133 | 0.78292 | 0.79118 |
+| 12 | 0.82924 | 0.69869 | 0.79742 | 0.82652 | 0.82596 |
+| 16 | 0.85729 | 0.78587 | 0.84259 | 0.84179 | 0.85417 |
+| 24 | 0.87649 | 0.73914 | 0.83016 | 0.87332 | 0.87101 |
+| 32 | 0.88974 | 0.76003 | 0.83248 | 0.86383 | 0.87694 |
+
+The five estimated standard errors for $m=16$ are
+$0.00484,0.02339,0.01291,0.00788,0.00570$. Rounding
+can increase variance because the two scores no longer
+use identical heights. These settings were chosen after
+exploratory runs. The replay uses floating point and
+approximates the conditional phase moments by 2,048
+midpoints per interval. It gives no confidence or rounding
+guarantee. No human has read this.
+
+In the [simulation directory](../sim/homogeneous/) build the
+[replay](../sim/homogeneous/local-minima.cpp) with
+
+~~~sh
+g++ -O3 -std=c++17 local-minima.cpp -o /tmp/local-minima
+/tmp/local-minima --check
+/tmp/local-minima
+~~~
+
+The checks compare the strip calculations with exhaustive
+enumeration on small arrays, using uncentred chord scores
+in the direct case. They do not verify the conditional
+moment approximations.
+
+**Size of the remaining sum.** At $m=16,r=8$ the lower
+graph uses $512$ letters and the upper graph at most $625$.
+Each word has $225$ letters. Even just the lower graph has
+$512^{225}=2^{2025}$ words of positive probability.
+No error for switching from continuous to grid cuts remains
+to be estimated in (MC). The open step is to get a tight
+enough deterministic lower bound for the difference of
+the two expectations without enumerating all those words.
+
+#### All tilts from cell extrema
+
+**Theorem (Paper).** Both sides of [(EX)](#measuring-what-one-extra-interval-contributes)
+have convergent finite tests using just independent triples
+of cell extrema and endpoint increments. At fixed $d>0$,
+zero price, each pressure has deterministic approximation
+error $O_d(m^{-1/2}\sqrt{\log m}+m/k)$, uniformly in
+$|\eta|\le1$. An independent AI agent checked the proof.
+No human has read this.
+
+Take $\Delta=d/m$, $m\ge2$, $k\ge4m$, $n=k+3m$. Use the
+following alternatives to the two graphs in (MC). Both
+allow index gaps $m,\ldots,2m$ and score an edge by $f_\eta$
+at its lattice times, with the following heights.
+
+* $A_\eta$ uses only $W(i\Delta)$ at vertex $i$.
+* $B_\eta$ has two vertices at $i$, with heights the minimum
+  and maximum on cell $i$. The height at each visit is shared
+  between the incoming and outgoing edges. Allow both choices
+  at the start and end.
+
+Write $C(i,j;\sigma)$ for the best score from $i$ to a
+specified state $\sigma$ at $j$ in either graph, and $C(i,j)$
+for the maximum over terminal states. On $n-2m<j\le n$
+put
+$$
+ \begin{aligned}
+ a_\eta &= \frac{E\min_j[A_\eta(0,j)-A_\eta(k,j)]}{k\Delta},\\
+ b_\eta &= \frac{E\max_{j,\sigma}
+ [B_\eta(0,j;\sigma)-B_\eta(k,j;\sigma)]}{k\Delta}
+        +(1+\eta)\Delta^2/12 .
+ \end{aligned}
+$$
+Then
+$$
+ a_\eta\le P_\eta\le b_\eta,\qquad
+ \frac{a_0-b_\gamma}{\gamma}\le R(d,0)
+ \le\frac{b_{-\gamma}-a_0}{\gamma}\quad(0<\gamma\le1).
+$$
+The risk bounds converge by first taking $m,k/m\to\infty$,
+then $\gamma\downarrow0$. Thus strict separation from
+$r_*$ on the lower side is equivalent to a strict win in
+some finite lower test.
+
+**Inequalities.** The strip comparison and telescoping in
+(MC) apply with the visited state $\sigma$ kept fixed at the
+splice. Every $A$ path is feasible. To bound the continuous
+maximum by $B$ in expectation, use the same random lattice
+shift as in (MC). For fixed original heights the reciprocal
+length in the quadratic score is convex, so rounding only
+increases its conditional mean. The linear part is unbiased
+and the cubic charge is $(1+\eta)\Delta^2/12$ per unit
+length. At fixed rounded times the entire path score is
+convex in the vector of heights. Its maximum over their cell
+intervals is therefore at a vertex of the box, as required
+by $B$. This proves the pressure bounds. The risk bounds
+follow from the secant inequalities.
+
+**Endpoint error.** Uniformly for either graph, for the
+indicated strip and $q=k\Delta$,
+$$
+ C(0,j;\sigma)-C(k,j;\sigma)=C(0,k)+O_d(1+R^2),
+ \qquad R=\operatorname{osc}_{[q-3d,q+4d]}W .
+$$
+Subtract $W(q)$ first, which shifts the two sides equally.
+The suffix from $k$ to $j$ always has bounded cost in these
+units. One can extend a winner ending at $k$ to $j$ in
+the specified state. Conversely, truncate a winner ending
+at $j$ at its last vertex at or before $k-m$ and rejoin
+to $k$. The gap is between $m$ and $3m$ and can be filled.
+These changes use boundedly many edges in the stated range.
+
+Similarly $E S_\eta(0,q)/q=P_\eta+O_d(1/q)$. In a long
+horizon made of such tiles, force a cut at each tile boundary
+$r$ by replacing the sublist from the last cut at or before
+$r-d$ to the first at or after $r+d$. These cuts are within
+$3d$ of $r$. Each half can be filled and earlier tile
+boundaries are untouched. By subtracting $W(r)$ at each
+replacement, the sum of the losses has expectation bounded
+by a constant times the number of boundaries. Concatenation
+gives the other inequality.
+
+**Mesh error.** For graph $A$ round a continuous winner
+on $[0,q]$ down to the lattice. Widths stay within the bounds.
+For $B$ replace each selected extremum by its cell's left
+height to obtain a feasible list. In both comparisons add
+twice the edge integral of $W$ to its score, a common total
+over the horizon. This lets us reanchor on each edge.
+For an edge starting in $[jd,(j+1)d)$ let $R_j$ be the
+oscillation on $[jd,(j+3)d]$ and $U_j$ the largest cell
+oscillation there. The score change in absolute value is at
+most
+$$
+ C_d\bigl[(1+R_j^2)\Delta+(1+R_j)U_j\bigr].
+$$
+Indeed lengths change by at most $\Delta$, endpoint heights
+by at most $U_j$, both lengths exceed or equal $d$, and the
+integral changes on a set of length at most $2\Delta$.
+Each $j$ occurs at most once. By reflection and a union bound
+on the $3m$ cells,
+$E U_j^2=O_d(\log m/m)$. The mean bound follows by
+Cauchy–Schwarz and summation. Together with the two endpoint
+estimates this proves the stated rate.
+
+The common random input on each cell consists of its increment
+and its relative minimum and maximum. The joint probabilities
+for intervals of each are accessible from the killed Brownian
+kernel by endpoint integration and subtraction. The kernel
+applies with the lower and upper barriers specified by the two
+extrema inequalities.
 
 ### How large a window at zero price?
 
