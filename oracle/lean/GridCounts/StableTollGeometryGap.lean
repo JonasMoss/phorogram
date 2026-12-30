@@ -18,14 +18,15 @@ namespace OracleCount.GridCone
 def tollDistance (W : ℝ → ℝ) (l p r a : ℝ) :=
   |(W a - splitChord W a l r) - (W p - splitChord W p l r)| + (r-l)*|a-p|
 
-private theorem split_gap_bound {D K L u w H E : ℝ}
+private theorem split_gap_bound {D K L u w H E e : ℝ}
     (hD : 0 < D) (hL : 0 < L) (hH : 0 < H)
-    (hE : |w-u| + |D-K| ≤ E) (hs : 16*E ≤ D) (ht : 16*L*E ≤ H)
+    (he : 0 ≤ e) (hw : |w| ≤ |u|+e)
+    (hE : e + |D-K| ≤ E) (hs : 16*E ≤ D) (ht : 16*L*E ≤ H)
     (hp : L/D * (u^2 - (D/2)^2) ≤ 2*H) :
     L/K * (w^2 - (K/2)^2) - L/D * (u^2 - (D/2)^2) ≤ 3*H/4 := by
-  have he₀ : 0 ≤ E := (add_nonneg (abs_nonneg _) (abs_nonneg _)).trans hE
-  have h1 : |w-u| ≤ E := (le_add_of_nonneg_right (abs_nonneg _)).trans hE
-  have h2 : |D-K| ≤ E := (le_add_of_nonneg_left (abs_nonneg _)).trans hE
+  have he₀ : 0 ≤ E := (add_nonneg he (abs_nonneg _)).trans hE
+  have h1 : e ≤ E := (le_add_of_nonneg_right (abs_nonneg _)).trans hE
+  have h2 : |D-K| ≤ E := (le_add_of_nonneg_left he).trans hE
   have hk₁ : D/2 ≤ K := by linarith only [hs,(abs_le.mp h2).2,he₀]
   have hk₂ : K ≤ 2*D := by linarith only [hs,(abs_le.mp h2).1,he₀]
   have hK : 0 < K := (half_pos hD).trans_le hk₁
@@ -36,16 +37,13 @@ private theorem split_gap_bound {D K L u w H E : ℝ}
     rw [sub_sq,sq_abs] at h₀
     apply le_of_mul_le_mul_left _ hD
     linarith only [h₀,hj,mul_le_mul_of_nonneg_left (show J ≤ 2*H from hp) hD.le]
-  have hsq : L*(w^2-u^2) ≤ |w-u| * (2*H + 3*L*D) := by
-    have h₀ : |w| ≤ |w-u| + |u| := by simpa using abs_add_le (w-u) u
-    have h₁ : L*|w+u| ≤ 2*H + 3*L*D := by
-      have h₂ : |w+u| ≤ D+2*|u| := by
-        linarith only [abs_add_le w u,h₀,h1,hs,he₀]
-      linarith only [hup,mul_le_mul_of_nonneg_left h₂ hL.le,mul_pos hL hD]
-    rw [sq_sub_sq]
-    refine (mul_le_mul_of_nonneg_left (le_abs_self _) hL.le).trans ?_
-    rw [abs_mul,← mul_assoc,mul_comm (L * |w+u|)]
-    exact mul_le_mul_of_nonneg_left h₁ (abs_nonneg _)
+  have hsq : L*(w^2-u^2) ≤ e * (2*H + 3*L*D) := by
+    have h₀ := pow_le_pow_left₀ (abs_nonneg w) hw 2
+    rw [sq_abs,add_sq,sq_abs] at h₀
+    have h₂ : L*(2*|u| + e) ≤ 2*H + 3*L*D := by
+      have h₁ : e ≤ D := by linarith only [h1,hs,he₀]
+      linarith only [hup,mul_le_mul_of_nonneg_left h₁ hL.le,mul_pos hL hD]
+    linarith only [mul_le_mul_of_nonneg_left h₀ hL.le,mul_le_mul_of_nonneg_left h₂ he]
   have hterm : (D-K)*(J + L*(D+K)/4) ≤ |D-K| * (2*H + 3*L*D) := by
     have h₀ : 0 ≤ J + L*(D+K)/4 := by
       apply nonneg_of_mul_nonneg_right _ hD
@@ -66,28 +64,37 @@ private theorem split_gap_bound {D K L u w H E : ℝ}
   linarith only [mul_le_mul_of_nonneg_left hs hH.le,mul_le_mul_of_nonneg_left ht hD.le,
     mul_le_mul_of_nonneg_left hk₁ hH.le,mul_pos hH hD]
 
-theorem tollSplit_gap {l p r a H : ℝ} {W : ℝ → ℝ}
+theorem tollSplit_gap_of_error {l p r a H e : ℝ} {W : ℝ → ℝ}
     (hl : l < p) (hr : p < r) (hH : 0 < H) (hp : tollSplit W l p r ≤ 2*H)
-    (hs : 16*tollDistance W l p r a ≤ (p-l)*(r-p))
-    (ht : 16*(r-l)*tollDistance W l p r a ≤ H) :
+    (he : 0 ≤ e) (hw : |W a - splitChord W a l r| ≤ |W p - splitChord W p l r| + e)
+    (hs : 16*(e + (r-l)*|a-p|) ≤ (p-l)*(r-p))
+    (ht : 16*(r-l)*(e + (r-l)*|a-p|) ≤ H) :
     l < a ∧ a < r ∧ tollSplit W l a r - tollSplit W l p r ≤ 3*H/4 := by
   have hL := sub_pos.mpr (hl.trans hr)
   have hD := mul_pos (sub_pos.mpr hl) (sub_pos.mpr hr)
   have hl' : l < a ∧ a < r := by
     have hlt : (r-l)*|a-p| < (p-l)*(r-p) := by
-      unfold tollDistance at hs
-      linarith only [hs,hD,abs_nonneg ((W a - splitChord W a l r) - (W p - splitChord W p l r))]
+      linarith only [hs,hD,he]
     have h₁ : |a-p| < p-l := lt_of_mul_lt_mul_left
       (by linarith only [hlt,sq_nonneg (p-l)] : (r-l)*|a-p| < (r-l)*(p-l)) hL.le
     have h₂ : |a-p| < r-p := lt_of_mul_lt_mul_left
       (by linarith only [hlt,sq_nonneg (r-p)] : (r-l)*|a-p| < (r-l)*(r-p)) hL.le
     exact ⟨by linarith only [(abs_lt.mp h₁).1],by linarith only [(abs_lt.mp h₂).2]⟩
-  refine ⟨hl'.1,hl'.2,split_gap_bound hD hL hH ?_ hs ht hp⟩
-  unfold tollDistance
+  refine ⟨hl'.1,hl'.2,split_gap_bound hD hL hH he hw ?_ hs ht hp⟩
   refine add_le_add le_rfl ?_
   rw [show (p-l)*(r-p) - (a-l)*(r-a) = (a+p-l-r)*(a-p) by ring,abs_mul]
   exact mul_le_mul_of_nonneg_right (abs_le.mpr
     ⟨by linarith only [hl'.1,hl],by linarith only [hl'.2,hr]⟩) (abs_nonneg _)
+
+theorem tollSplit_gap {l p r a H : ℝ} {W : ℝ → ℝ}
+    (hl : l < p) (hr : p < r) (hH : 0 < H) (hp : tollSplit W l p r ≤ 2*H)
+    (hs : 16*tollDistance W l p r a ≤ (p-l)*(r-p))
+    (ht : 16*(r-l)*tollDistance W l p r a ≤ H) :
+    l < a ∧ a < r ∧ tollSplit W l a r - tollSplit W l p r ≤ 3*H/4 := by
+  refine tollSplit_gap_of_error hl hr hH hp (abs_nonneg _) ?_ hs ht
+  rw [add_comm]
+  simpa using abs_add_le ((W a - splitChord W a l r) - (W p - splitChord W p l r))
+    (W p - splitChord W p l r)
 
 variable {S : Set ℝ} {l r a d z b v γ H : ℝ} {P : Finset ℝ}
   {x y : ℕ → ℝ} {j m i : ℕ} {W : ℝ → ℝ}
