@@ -149,56 +149,71 @@ theorem fold_node (s : Shape) (h : 2 ≤ s.size) (c : Fin s.size → Cost) (l r 
       s.eval c l r := by
   simp only [Pattern.knot, Shape.cut, Shape.eval]
 
+/-- A tree determines a functional of the cell cost. Keeping this argument
+free ensures the replacement tree is the same for every choice of cost. -/
+abbrev Family := Cost → Cost
+def charge {ι : Type} {S : ι → Pattern} (t : PTree S) : Family :=
+  fun d => t.fold d
+def combine (f g : Family) : Family := fun d => split (f d) (g d)
+def single : Family := fun d => d
+
 /-- A partially assembled template, with old trees at the frontier. -/
-def Chunk (d : Cost) (s : Shape) (f : Cost) : Prop :=
-  ∃ c : Fin s.size → PTree old, s.eval (fun j => (c j).fold d) = f
+def Chunk (s : Shape) (f : Family) : Prop :=
+  ∃ c : Fin s.size → PTree old, ∀ d, s.eval (fun j => (c j).fold d) = f d
 
-def Makes (d f : Cost) : Prop := ∃ t : PTree old, t.fold d = f
-variable {d f g : Cost} {a b : Shape}
+def Makes (f : Family) : Prop := ∃ t : PTree old, charge t = f
+variable {f g : Family} {a b : Shape}
 
-theorem Makes.open_tip (h : Makes d f) : Chunk d tip f := by
+theorem Makes.open_tip (h : Makes f) : Chunk tip f := by
   obtain ⟨t,rfl⟩ := h
-  exact ⟨fun _ => t, eval_tip _⟩
+  exact ⟨fun _ => t, fun _ => eval_tip _⟩
 
-theorem Chunk.pair (ha : Chunk d a f) (hb : Chunk d b g) :
-    Chunk d (fork a b) (split f g) := by
-  obtain ⟨ca,rfl⟩ := ha
-  obtain ⟨cb,rfl⟩ := hb
-  refine ⟨Fin.append ca cb, ?_⟩
+theorem Chunk.pair (ha : Chunk a f) (hb : Chunk b g) :
+    Chunk (fork a b) (combine f g) := by
+  obtain ⟨ca,ha⟩ := ha
+  obtain ⟨cb,hb⟩ := hb
+  refine ⟨Fin.append ca cb, fun d => ?_⟩
   erw [eval_fork]
-  simp only [Fin.append_left, Fin.append_right]
+  simp only [Fin.append_left, Fin.append_right, ha, hb, combine]
 
-theorem Chunk.close (h : Chunk d a f) (lo : 3 ≤ a.size) (hi : a.size ≤ 5) :
-    Makes d f := by
-  obtain ⟨c,rfl⟩ := h
+theorem Chunk.close (h : Chunk a f) (lo : 3 ≤ a.size) (hi : a.size ≤ 5) :
+    Makes f := by
+  obtain ⟨c,hc⟩ := h
   refine ⟨.node ⟨a,lo,hi⟩ c, ?_⟩
+  funext d
+  rw [← hc d]
   funext l r
   exact fold_node a (by omega) (fun j => (c j).fold d) l r
 
-inductive Binary (d : Cost) : Cost → Prop
-  | stop : Binary d d
-  | join {f g : Cost} : Binary d f → Binary d g → Binary d (split f g)
+inductive Binary : Family → Prop
+  | stop : Binary single
+  | join {f g : Family} : Binary f → Binary g → Binary (combine f g)
 
-theorem Binary.eval (s : Shape) (c : Fin s.size → Cost) (hc : ∀ i, Binary d (c i)) :
-    Binary d (s.eval c) := by
+theorem Binary.eval (s : Shape) (c : Fin s.size → Family) (hc : ∀ i, Binary (c i)) :
+    Binary (fun d => s.eval fun j => c j d) := by
   induction s with
-  | tip => rw [eval_tip]; exact hc _
+  | tip => simp only [eval_tip]; exact hc _
   | fork a b ih jh =>
-    erw [eval_fork]
+    have e : (fun d => (fork a b).eval fun j => c j d) =
+        combine (fun d => a.eval fun j => c (Fin.castAdd b.size j) d)
+          (fun d => b.eval fun j => c (Fin.natAdd a.size j) d) := by
+      funext d
+      exact eval_fork a b (fun j => c j d)
+    rw [e]
     exact .join (ih _ fun _ => hc _) (jh _ fun _ => hc _)
 
-theorem expand (t : PTree enlarged) (d : Cost) : Binary d (t.fold d) := by
+theorem expand (t : PTree enlarged) : Binary (charge t) := by
   induction t with
   | leaf => exact .stop
   | node i c ih =>
-    have e : (PTree.node i c).fold d = i.val.eval (fun j => (c j).fold d) := by
-      funext l r
-      rw [PTree.fold]
+    have e : charge (.node (S := enlarged) i c) =
+        (fun d => i.val.eval fun j => (c j).fold d) := by
+      funext d l r
       exact fold_node i.val i.property.1 (fun j => (c j).fold d) l r
     rw [e]
-    exact Binary.eval _ _ ih
+    exact Binary.eval i.val (fun j => charge (c j)) ih
 
-theorem Binary.small (h : Binary d f) : ∃ s : Shape, s.size ≤ 2 ∧ Chunk d s f := by
+theorem Binary.small (h : Binary f) : ∃ s : Shape, s.size ≤ 2 ∧ Chunk s f := by
   induction h with
   | stop => exact ⟨tip, by decide, Makes.open_tip ⟨.leaf, rfl⟩⟩
   | join _ _ ih jh =>
@@ -209,8 +224,8 @@ theorem Binary.small (h : Binary d f) : ∃ s : Shape, s.size ≤ 2 ∧ Chunk d 
     · exact ⟨tip, by decide, ((A.pair B).close (by omega)
         (show a.size + b.size ≤ 5 by omega)).open_tip⟩
 
-theorem Binary.expose (hf : Binary d f) (hg : Binary d g) :
-    ∃ s : Shape, 2 ≤ s.size ∧ s.size ≤ 4 ∧ Chunk d s (split f g) := by
+theorem Binary.expose (hf : Binary f) (hg : Binary g) :
+    ∃ s : Shape, 2 ≤ s.size ∧ s.size ≤ 4 ∧ Chunk s (combine f g) := by
   obtain ⟨a,ha,A⟩ := hf.small
   obtain ⟨b,hb,B⟩ := hg.small
   have l := a.size_pos
@@ -218,7 +233,7 @@ theorem Binary.expose (hf : Binary d f) (hg : Binary d g) :
   exact ⟨fork a b, by rw [size]; omega, by rw [size]; omega, A.pair B⟩
 
 /-- If both chunks closed, reopen one nontrivial child to finish the root. -/
-theorem Binary.repack (h : Binary d f) : Makes d f ∨ f = split d d := by
+theorem Binary.repack (h : Binary f) : Makes f ∨ f = combine single single := by
   cases h with
   | stop => exact Or.inl ⟨.leaf, rfl⟩
   | @join l r hl hr =>
@@ -241,8 +256,11 @@ theorem Binary.repack (h : Binary d f) : Makes d f ∨ f = split d d := by
         exact Or.inl ((A.pair E).close (show 3 ≤ a.size+s.size by omega)
           (show a.size+s.size ≤ 5 by omega))
 
-theorem repack (d : Cost) (t : PTree enlarged) :
-    (∃ u : PTree old, u.fold d = t.fold d) ∨ t.fold d = split d d := (expand t d).repack
+theorem repack (t : PTree enlarged) :
+    (∃ u : PTree old, ∀ d, u.fold d = t.fold d) ∨ ∀ d, t.fold d = split d d := by
+  rcases (expand t).repack with ⟨u,h⟩|h
+  · exact Or.inl ⟨u, fun d => congrFun h d⟩
+  · exact Or.inr (fun d => congrFun h d)
 
 theorem missing (t : PTree old) (l r : ℝ) :
     t.fold (fun _ _ => 1) l r ≠ 2 := by
@@ -263,13 +281,13 @@ theorem missing (t : PTree old) (l r : ℝ) :
 def includeOld (i : Menu 3) : Menu 2 :=
   ⟨i.val, le_trans (by decide : 2 ≤ 3) i.property.1, i.property.2⟩
 
-theorem inclusion (t : PTree old) (d : Cost) :
-    ∃ u : PTree enlarged, u.fold d = t.fold d := by
+theorem inclusion (t : PTree old) :
+    ∃ u : PTree enlarged, ∀ d, u.fold d = t.fold d := by
   induction t with
-  | leaf => exact ⟨.leaf, rfl⟩
+  | leaf => exact ⟨.leaf, fun _ => rfl⟩
   | node i c ih =>
     choose b hb using ih
-    refine ⟨.node (includeOld i) b, ?_⟩
+    refine ⟨.node (includeOld i) b, fun d => ?_⟩
     funext l r
     change (∑ j, (b j).fold d ((old i).knot l r j) ((old i).knot l r (j+1))) = _
     rw [PTree.fold]

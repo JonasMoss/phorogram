@@ -216,9 +216,11 @@ still hold.
 **Lean.** Let $S$ contain the ordered leaf lengths of all midpoint trees
 with three, four or five leaves, and $T$ also the two halves. In
 [Group](../lean/Patterns/Group.lean), the menus are finite and
-`old` and `enlarged` are indexed by those shapes. For any
-interval cost, every $T$-tree has the same sum as some $S$-tree or as the
-two halves, on every root interval (`Grouping.repack`).
+`old` and `enlarged` are indexed by those shapes.
+Every $T$-tree has a replacement, either an $S$-tree or the
+two halves, giving the same sum for **all** interval costs on every
+root interval (`Grouping.repack`). Using indicators of individual
+cells recovers the entire partition.
 All old sums remain available (`Grouping.inclusion`). The constant cost
 one counts leaves, and two is impossible for $S$ (`Grouping.missing`).
 

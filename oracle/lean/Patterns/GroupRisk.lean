@@ -90,15 +90,15 @@ theorem squeeze_path (h : 0 < L) (w : ℝ → ℝ) :
   · apply sub_nonneg.mpr
     apply le_ciInf
     intro t
-    obtain ⟨u,hu⟩ := inclusion t (bill L w)
-    exact (opt_le h u).trans_eq (congrFun (congrFun hu 0) 1)
+    obtain ⟨u,hu⟩ := inclusion t
+    exact (opt_le h u).trans_eq (congrFun (congrFun (hu (bill L w)) 0) 1)
   rw [sub_le_comm]
   apply le_ciInf
   intro t
-  rcases repack (bill L w) t with ⟨u,hu⟩|hu
-  · rw [← hu]
+  rcases repack t with ⟨u,hu⟩|hu
+  · rw [← hu (bill L w)]
     exact (sub_le_self _ (div_nonneg (by unfold extra; positivity) h.le)).trans (opt_le h u)
-  · rw [hu, ← two_fold, sub_le_iff_le_add]
+  · rw [hu (bill L w), ← two_fold, sub_le_iff_le_add]
     exact (opt_le h four).trans (quarter_bound h)
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
