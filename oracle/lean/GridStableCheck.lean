@@ -322,6 +322,14 @@ open OracleCount.GridCone
 #check stable_visit_ordered
 #print visitReadout
 #check stable_visit_jump
+#check stable_visit_heavy
+#print visitTube
+#check Route.visit_mem_tube
+#print visitSpan
+#print visitApart
+#print visitSeparate
+#check Route.visit_apart
+#check stable_visit_apart
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1560,3 +1568,19 @@ open OracleCount.GridCone
 #print axioms visitStage_pos
 #print axioms visitSpread_sum
 #print axioms visitSpread_small
+
+#print axioms chord_between
+#print axioms Route.chord_energy
+#print axioms Route.aboveBin_gap
+#print axioms Route.visit_mem_tube
+#print axioms Route.visit_apart
+#print axioms Route.visit_apart_error
+#print axioms visit_tube_price
+#print axioms stable_visit_apart
+#print axioms stable_visit_heavy
+#print axioms Route.visit_inside
+#print axioms Route.visit_inside_block
+#print axioms Route.visit_span
+#print axioms BestPath.visit_direct
+#print axioms Route.tube_knot
+#print axioms Route.tube_chord

@@ -87,6 +87,7 @@ public import GridCounts.StableVisitClip
 public import GridCounts.StableVisitComparable
 public import GridCounts.StableVisitBalanceWindow
 public import GridCounts.StableVisitJump
+public import GridCounts.StableVisitApartWindow
 
 /-! # The number of bins on a uniform grid with G cells
 
