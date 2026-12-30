@@ -51,22 +51,6 @@ theorem local_value (S : ι → Pattern) (hf : Continuous f) (hlr : l < r)
   rw [Real.mul_iInf_of_nonneg hK]
   exact iInf_congr fun T => local_rel T hf hlr ha hq hb hz
 
-theorem reach_log (T : PTree S) (hlr : l < r) {e : ℝ × ℝ} (he : e ∈ T.bins l r) :
-    log (e.2-e.1) - log (r-l) ∈ AddSubgroup.closure (logSteps S) := by
-  induction T generalizing l r with
-  | leaf =>
-    rw [PTree.bins,Finset.mem_singleton] at he
-    subst he
-    simp
-  | node i d ih =>
-    rw [PTree.bins] at he
-    obtain ⟨j,_,he⟩ := Finset.mem_biUnion.mp he
-    have h := ih j ((S i).knot_lt hlr j) he
-    rw [(S i).knot_diff,log_mul ((S i).pos j).ne' (sub_pos.mpr hlr).ne'] at h
-    have h' := sub_mem h (AddSubgroup.subset_closure (⟨i,j,rfl⟩ : -log ((S i).p j) ∈ logSteps S))
-    convert h' using 1
-    ring
-
 /-- What the limit needs to know about the profile. -/
 structure Profile (S : ι → Pattern) (P : ℝ → ℝ) : Prop where
   cont : Continuous P

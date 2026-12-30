@@ -482,6 +482,9 @@ split-trees	proof	oracle/lean/Patterns/Basic.lean	939	0
 split-trees	proof	oracle/lean/Patterns/Group.lean	2125	0
 split-trees	proof	oracle/lean/Patterns/GroupRisk.lean	1165	0
 split-trees	keep	oracle/sim/splitconst/templates.py	484	0
+split-trees	proof	oracle/lean/Patterns/Cells.lean	919	0
+split-trees	proof	oracle/lean/Patterns/Visibility.lean	1621	0
+split-trees	proof	oracle/lean/Patterns/Third.lean	614	0
 taut-string	base	oracle/notes/taut-string.md	1290	0
 taut-string	proof	oracle/notes/string-pilot-k.md	1401	0
 taut-string	proof	oracle/notes/string-pilot-samples.md	2189	0

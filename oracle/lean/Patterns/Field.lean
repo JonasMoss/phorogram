@@ -20,9 +20,6 @@ open HaarRisk SharpRisk
 
 variable {ι : Type*} {S : ι → Pattern} {η : ℝ}
 
-/-- The delays: minus the logarithms of all pieces. -/
-def logSteps (S : ι → Pattern) : Set ℝ := {a | ∃ i j, a = -log ((S i).p j)}
-
 theorem Fine.renewal [Nonempty ι] (h : Fine S η) {g : ℝ → ℝ}
     (hg : ∀ x i, g x ≤ ∑ j, (S i).p j * g (x+log ((S i).p j))) : Renewal (logSteps S) g := by
   have i₀ := Classical.arbitrary ι

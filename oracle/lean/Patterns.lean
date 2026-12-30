@@ -2,6 +2,7 @@ module
 
 public import Patterns.Example
 public import Patterns.GroupRisk
+public import Patterns.Third
 
 /-! # The recursive oracle that cuts into several pieces
 
@@ -21,6 +22,7 @@ The files are:
 
 * `Basic`, `Tree`: patterns, trees, and a binary tree with the same bins (`PTree.embed_in`), so that facts
   about one fixed binary tree carry over from `HaarRisk`.
+* `Cells`, `Visibility`, `Third`: visibility transfers log periods, with an obstruction for thirds.
 * `Group`, `GroupRisk`: adding a missing split can have vanishing mean advantage.
 * `Prune`, `Value`: short nodes can be pruned, wide bins can be cut, and few trees remain.
 * `Transfer`: the risk changes little if the signal and the noise change little.

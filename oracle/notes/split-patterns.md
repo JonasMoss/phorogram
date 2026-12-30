@@ -314,7 +314,19 @@ constraints only after this reduction.
 
 ### 7.1 Equality
 
-Suppose every finite $T$-tree partition is visible.
+**Lean.** [Visibility](../lean/Patterns/Visibility.lean) defines the
+window test on the actual bins of a pattern tree.
+`Visible.log_ratio` proves the interior ratio claim below.
+`Sees.delays_le` gives inclusion of the closed delay groups and
+`Sees.periods` transfers periods of any continuous function. These
+results allow arbitrary menus, even without (0). The test uses two
+interior cells of equal length, given by taking the first child then
+the second and vice versa. Split just one of them once more. In
+[Third](../lean/Patterns/Third.lean), `Third.cut_visible` and
+`Third.iterates_fail` check that a cut at one third is visible from
+halving but the enlarged menu fails the test. No human has read this.
+
+**Paper.** For the proof of equality under (0), suppose every finite $T$-tree partition is visible.
 
 **Periods.** Take two cells of such a partition with all four ends
 strictly inside the window. The $S$-cells containing their midpoints

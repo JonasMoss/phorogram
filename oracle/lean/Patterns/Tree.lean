@@ -1,5 +1,5 @@
 module
-public import Patterns.Basic
+public import Patterns.Cells
 public import HaarRisk.EmpiricalFold
 import Mathlib.Tactic
 
@@ -22,11 +22,6 @@ variable {ι : Type*}
 
 namespace PTree
 variable {S : ι → Pattern}
-
-def bins : PTree S → ℝ → ℝ → Bins
-  | .leaf, l, r => {(l,r)}
-  | .node i c, l, r => Finset.univ.biUnion fun j =>
-      (c j).bins ((S i).knot l r j) ((S i).knot l r (j+1))
 
 /-- T starts with all cuts of the first tree. -/
 inductive Pre : PTree S → PTree S → Prop where
@@ -134,13 +129,6 @@ theorem fold_diff (F : ℝ → ℝ) (l r : ℝ) : T.fold (fun x y => F y - F x) 
   | node i c ih =>
     simp only [fold,ih]
     exact (S i).telescope F l r
-
-/-- The bin of a piece inside the bins of the node. -/
-theorem mem_node {i : ι} {c : Fin (S i).k → PTree S} (j : Fin (S i).k) {e : ℝ × ℝ}
-    (he : e ∈ (c j).bins ((S i).knot l r j) ((S i).knot l r (j+1))) :
-    e ∈ (PTree.node i c).bins l r := by
-  rw [bins]
-  exact Finset.mem_biUnion.mpr ⟨j,Finset.mem_univ _,he⟩
 
 end PTree
 end OracleCount.Patterns
