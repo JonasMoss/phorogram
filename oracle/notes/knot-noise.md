@@ -9805,6 +9805,231 @@ For a deterministic exponential it uses
 $e^v\le(1-v/2^{32})^{-2^{32}}$ at $v<2^{32}$. The resulting
 sum is at most $0.982596$.
 
+#### A quantitative common-cut bound
+
+**Result (Computer-assisted).** For every integer $W\ge95$ the failure probability is at most
+$(1-2.53\cdot10^{-7})^{W-94}$. Thus $q$ for 416 sites is below
+$0.999919$. For any integer $n\ge1$, setting $L=142+n$ in the
+single-block argument gives
+$$
+ |7.6P_G-(b_{L+64}-b_L)|\le19.6(1-2.53\cdot10^{-7})^n.
+$$
+The [insertion bound](#the-cost-of-inserting-the-missing-start)
+gives the factor $19.6$. At 416 sites the failure bound remains
+far above the sufficient $1/79$. A second AI agent reviewed
+the proof and replayed the arithmetic with undefined-behaviour
+checks. No human has read this.
+
+**A local replacement.** Put $h=19/160$ and $A_r=r^3h^2/6$.
+Use the equivalent cost to minimise on an edge of length $r$,
+$A_r+r(W_i+W_{i+r})$, where $W$ is the cell minimum.
+Fix a candidate site and subtract its minimum from all the heights.
+On each ray write $X_i$ for these shifted heights at distance $i$.
+It suffices to test paths whose endpoints on opposite rays are at
+least 16 sites from the candidate. If such a path avoids the
+candidate, a crossing edge has endpoints at distances $i,j\ge1$
+and length $k=i+j\in[16,32]$. Allocate its cost as
+$i A_k/k + kX_i$ on the first ray and similarly on the second.
+
+On each ray require $X_{16}\in(a-1/8,a]$ with $a\ge1/8$, and
+$X_i\ge-i(2i+1)h^2/6$ for $17\le i\le31$. For $i\ge16$
+the allocation then pays for a direct edge of length $i$ to the
+candidate, since $k\ge i+1$. For $1\le i\le15$, require
+$X_i\ge v_i>0$. The path has a predecessor on that ray at distance
+$r\in[i+16,i+32]$, as the endpoint is at least 16 sites away.
+Adding the edge from $r$ to $i$ to the allocation gives at least
+$T+(r-i)X_r$, where
+$$
+ T=A_{r-i}+iA_{16}/16+(r+16-i)v_i .
+$$
+For every such $i,r$ impose
+$$
+ i X_r\le T-A_r\quad(r\le31),\qquad
+ (16-i)X_r\ge A_{16}+A_{r-16}+ra-T\quad(r\ge32).
+$$
+These pay respectively for a direct edge from $r$ to the candidate
+or two edges via distance 16. Thus only the crossing edge and at most
+one neighbouring edge per side are replaced. The new path has no
+higher cost. By almost sure uniqueness every optimal path between
+the stated endpoints uses the candidate.
+
+**Disjoint choices.** All conditions use only the candidate and 47
+sites on each side. On a ray take $a=1/8,2/8,\ldots,4$.
+Use $F=64$, and for $e$ from $a-1/4$ to $a+5/4$ in steps of $1/16$
+set
+$$
+ 15m=32e-A_{31}+A_{16}+15A_{16}/16,\qquad
+ v_i=\max\left\{1/F,
+ \left\lceil F\frac{A_{31}-A_{31-i}-iA_{16}/16+im}{47-i}
+ \right\rceil/F\right\}.
+$$
+Intersect all bounds at each site, rounding lower bounds up and
+upper bounds down to the grid $F^{-1}\mathbb Z$ within $[-4,7]$.
+Discard empty tests. At fixed $a$, decreasing $e$ enlarges the event on
+sites 1 through 15. Take the highest $e$ for which these near bounds
+hold, then require sites 16 through 47 to satisfy the corresponding
+far bounds. Express each enlarged near event minus its predecessor
+as a disjoint union, splitting at the first site outside the old
+bounds. Use the old intervals before that site, the additional
+interval at it and the new intervals afterwards. Together with the
+bin for $X_{16}$, these classes are disjoint already at site 16.
+Each ray may make its own choice of class.
+
+**Positive quadrature.** With $\phi_h$ the centred normal density of
+variance $h$, the central drop and rise have joint density
+$C(x,y)=2(x+y)\phi_h(x+y)/h$ for $x,y\ge0$. Conditional on these
+heights the two rays are independent Brownian motions started there,
+with the left path read backwards. For a ray cell, reflection gives
+the density in its next endpoint $y$ from $x$, subject to minimum
+in $[l,u]$, as $K_l-K_u$ with
+$$
+ K_b(x,y)={\bf1}_{\min(x,y)\ge b}
+         [\phi_h(y-x)-\phi_h(x+y-2b)] .
+$$
+Ignore endpoints outside $[-4,7]$. On each grid rectangle every
+factor is separately log-concave. For $K_l$ on its support use
+$\phi_h(y-x)(1-e^{-2(x-l)(y-l)/h})$. When $x,y\ge u$ use instead
+$$
+ \phi_h(x+y-2u)
+ (1-e^{-2(u-l)(x+y-u-l)/h}).
+$$
+The formulas agree on the boundary and $1-e^{-z}$ is nonnegative
+and concave for $z\ge0$. The central density has the same separate
+log-concavity. On each rectangle use coordinates $s,t$ scaled to $[-1/2,1/2]$.
+Write the density of the central pair or the single-cell transition
+in these coordinates, including the Jacobian $1/F^2$ or $1/F$.
+A lower bound is
+$$
+ m\exp(A s+B t+Cst),
+$$
+where the logarithm before rounding is the bilinear interpolant
+of the four corner logs. This follows by separate concavity of the
+logarithm. The constant $m$ is the geometric mean of the four
+corner densities rounded down, with zero entries discarded.
+The linear and bilinear coefficients use the true corner logs.
+
+The checker also discards a rectangle if a corner's leading Gaussian
+argument has absolute value at least $5/2$. Thus each change of one
+grid step in a coordinate changes the logarithm of that Gaussian
+by at most $5/(2hF)$. The other positive factor at the corners
+changes by a ratio at most 2 in either direction. For the centre
+this follows from $x+y\ge 1/F$. For either ray kernel the argument
+$z$ in $1-e^{-z}$ changes by a ratio at most 2 by grid alignment
+and positivity, then use concavity. Hence on retained rectangles
+$$
+ |A|,|B|\le\log 2+5/(2hF)<1.4,\qquad
+ 1\le I(B)=\int_{-1/2}^{1/2}e^{Bt}\,dt <1.1.
+$$
+For the upper bound sum the power series, with consecutive nonzero
+term ratios at most $0.7^2/6$.
+
+**Using all possible centres.** We define events with auxiliary
+independent randomisation, private to each candidate, each class and
+each stage. Every accepted path of cells satisfies its original
+bounds. The randomisation serves only to certify a lower bound on
+the probability of the union. To thin a density $f$ to $g\le f$,
+accept with probability $g/f$ where $f>0$.
+
+For each rectangle of the central pair, thin to the displayed
+exponential density with $s$ the left starting coordinate, $t$ the
+right. For every right ray class, first process a transition in $t$
+to a new interval with coordinate $u$. Conditional on $s$ in the
+sense of densities, integrating $t$ gives at least
+$$
+ m m' \exp(A s+B' u)
+ \int_{-1/2}^{1/2}\exp((B+Cs+A'+C'u)t)\,dt
+ \ \ge\ m m' \exp(A s+B' u)
+$$
+by Jensen, with primes for this transition. Thin to the last
+expression. This needs only the centre and the first right cell.
+At every subsequent step do the same, retaining each history of
+grid intervals, multiplying by the transition's $m'$ and keeping
+only the new linear exponential in the endpoint. The untouched left
+coordinate still has its factor $e^{As}$. At the end of a full ray
+divide the acceptance probability by $I(B')$ for its terminal
+coordinate, cancelling the last exponential after integration.
+
+Process the left ray starting with $e^{As}$ by the same rule.
+These left decisions need only the central rectangle and the left
+cells. In particular they work unchanged after any positive number of
+right steps, since integrating out the right variables leaves the same
+factor $e^{As}$ times a scalar for every right interval history.
+This permits a full left test together with just a right prefix.
+For a full candidate event require both full tests. A prefix event
+only drops later acceptance decisions. All prefixes used below
+have length at least 16 when a ray is tested, so their classes are
+disjoint. The thinning construction never requires evaluating the
+extra exponential coefficients numerically.
+
+Write $M$ for the central matrix of rounded $m$ values and $f_n$ for
+the sum over classes of the products of the first $n$ rounded
+transition matrices applied to the ones vector. Put $f=f_{47}$.
+The full candidate probability is $p=f^T M f$.
+A central and full right test alone has probability at most
+$1.1 H$, $H={\bf1}^T M f$, using $I(A)<1.1$. The full left and
+an $n$-cell right prefix have probability at most $1.1 J_n$,
+$J_n=f^T M f_n$, by the terminal factor of the right prefix.
+
+Two accepted centres less than 17 sites apart are impossible.
+Each requires its own minimum to be strictly below all 16 neighbours
+in either direction, up to null ties. For a separation $17\le k\le94$,
+retain only the full left plus right prefix of length
+$\min(k-1,47)$ at the earlier centre and the centre plus full right
+test at the later one. These retained events depend on disjoint cells
+and private randomisation. Consequently the sum of pair probabilities
+over the 94 positive dependent separations is at most
+$$
+ R=1.21 H\sum_{k=17}^{94}J_{\min(k-1,47)}.
+$$
+
+**Failure across a run.** Write $E_i$ for candidate $i$ and
+$q_j=\Pr(\bigcap_{i=1}^j E_i^c)$, taking $q_j=1$ for $j\le0$.
+When $p<10^{-6}$, induction gives
+$q_j\ge(1-10^{-5})q_{j-1}$. Indeed the probability of a first
+success at $j$ is at most $p q_{j-95}$ by disjointness, and the
+ratio $q_{j-95}/q_{j-1}$ is at most
+$(1-10^{-5})^{-94}<1.001$. For a lower bound on first success
+subtract the possible intersections at the intervening sites to get
+$$
+ q_{j-1}-q_j\ge
+ p q_{j-95}
+ -\sum_{k=1}^{\min(94,j-1)}
+   \Pr(E_{j-k}\cap E_j)q_{j-k-95}
+ \ \ge\ (p-1.001R)q_{j-95}.
+$$
+The first inequality uses disjointness from all sites through
+$j-k-95$. With $\beta=p-1.001R>0$ it follows that
+$q_j\le(1-\beta)^j$.
+
+Number the $W$ sites from 0. All $W-94$ centres from 47 through
+$W-48$ have the required distances to both boundary strips. Thus
+the common-cut failure probability is at most $(1-\beta)^{W-94}$.
+
+**Arithmetic.** The [checker](../sim/homogeneous/check-local-scan.cpp) takes
+$1.15745<(2\pi h)^{-1/2}$ by $\pi<22/7$.
+It bounds $e^{-z}$ between $(1-z/2^{24})^{2^{24}}$ and
+$(1+z/2^{24})^{-2^{24}}$, rounding outwards at scale $10^{17}$.
+For Gaussian arguments at or beyond $5/2$, use zero below and
+the upper value at $5/2$ above. Matrix entries are rounded down
+at scale $2^{32}$, using both orders of the nested square roots
+and taking the smaller result to retain symmetry. The matrices
+then specify exact weights. Message products with these weights
+are rounded down and up at scale $2^{52}$. Floating square roots
+only propose an integer subsequently corrected by squaring.
+With the default grid the stored matrix entries are below $2^{30}$.
+Products of two such entries fit in signed 64 bits. Gaussian and
+matrix sums use signed 128-bit intermediates.
+
+The backward pass computes bounds on $f$. Starting with an upper
+bound on $M f$ and applying the ray matrices forward gives all
+$J_n$ bounded from above in a single pass by symmetry. In units of
+$2^{-52}$ the checker obtains
+$$
+ 1901271672\le 2^{52}p\le1901271675,\qquad
+ 2^{52}R\le761007344.
+$$
+These imply $p<10^{-6}$ and $p-1.001R>2.53\cdot10^{-7}$.
+
 #### A boundary criterion
 
 **Result (Paper).** For a $W$-site block, $W\ge79$, write $C_{st}$ for the complete
@@ -23161,7 +23386,9 @@ Run the longer simulations separately as described
 in each section. Both modes also reproduce the
 [binary walks](#merging-paths-on-a-binary-walk) and
 [finite records](#learning-which-signs-to-remember) through
-three steps per floor. Full adds the 48-sign calculation,
+three steps per floor. The [common-cut calculation](#a-quantitative-common-cut-bound)
+uses height mesh $1/32$ in Quick and $1/64$ in Full.
+Full adds the 48-sign calculation,
 the [second-order check](#using-two-preceding-cut-positions)
 and the [full covariance calculation](#a-covariance-change-across-fourteen-cells).
 The separate [block-length checker](#paying-for-a-path-one-observation-at-a-time)

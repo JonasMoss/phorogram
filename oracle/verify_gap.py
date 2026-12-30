@@ -76,7 +76,7 @@ def guard_tests(tmp):
     for stem in guarded:
         run(PYTHON, "-O", stem + ".py", status=1, diagnostic=b"assertions")
     for stem in ("check-half-bridge", "check-local-halves", "check-local-strips",
-                 "check-local-arms", "check-local-rivals", "check-local-mixture"):
+                 "check-local-arms", "check-local-rivals", "check-local-mixture", "check-local-scan"):
         run("g++", "-std=c++17", "-DNDEBUG", "-E", stem + ".cpp", "-o", "/dev/null",
             status=1, diagnostic=b"assertions required")
     for cmd in ("local-triples --overlap 128 2", "local-triples 8a", "local-triples 8 1",
@@ -423,7 +423,8 @@ def batch(pool, tasks):
 
 
 def verify(tmp, pool, quick, jobs):
-    flags = {"check-local-halves": ["-march=native"],
+    flags = {"check-local-scan": ["-DMESH=32"] if quick else [],
+             "check-local-halves": ["-march=native"],
              "check-local-strips": ["-fsanitize=undefined", "-fno-sanitize-recover=all"],
              "check-local-rivals": ["-Wall", "-Wextra"],
              "local-triples": ["-Wall", "-Wextra"]}
@@ -487,6 +488,8 @@ def verify(tmp, pool, quick, jobs):
                                        diagnostic=b"Pressure matrix checks passed")
     tasks["finite scores"] = partial(run, PYTHON, "check-finite-scores.py",
                                      diagnostic=b"512 upper cap cost in millionths")
+    tasks["common cut"] = partial(run, tmp / "check-local-scan",
+                                  diagnostic=b"or at least 179868 " if quick else b"or at least 253020 ")
     tasks["cut insertion"] = partial(run, PYTHON, "check-cut-insertion.py",
                                      diagnostic=b"Exponential sum in millionths at most 982596")
     tasks["cell partitions"] = partial(run, PYTHON, "check-product-leaves.py",
