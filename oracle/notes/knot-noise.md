@@ -25,8 +25,8 @@ The other [groups successive bins](#keeping-the-best-split-inside-each-group)
 into a matrix indexed by durations. With sixteen cells
 per floor, its [first 25 group sizes](#a-window-measured-from-the-preceding-cut)
 cannot meet the proposed budget. Comparing
-[neighboring paths](#an-upper-bound-from-neighboring-paths)
-gives $P_G<1.197$ (**Computer-assisted** for both results).
+[three neighboring cut positions](#using-two-preceding-cut-positions)
+gives $P_G<1.17925$ (**Computer-assisted** for both results).
 A [direct test](#direct-confidence-bound-for-the-upper-pressure)
 gives a statistical upper endpoint of $0.867190$ for
 $P_G$ at error level $10^{-12}$ (**Simulation**). The
@@ -4991,10 +4991,9 @@ $$
  z_7<1.297,\qquad z_{64}<1.210,\qquad P_G<1.197 .
 $$
 In fact $z_k<1.197$ for all sufficiently large $k$.
-The [moving windows](#a-window-measured-from-the-preceding-cut)
-therefore put the seven-bin test strictly between $1.05$
-and $1.297$. The bounds use a signed matrix of order 253
-irrespective of group size. The [integer checker](../sim/homogeneous/check-local-filter.py)
+This calculation uses a signed matrix of order 253
+irrespective of group size. Its [second-order extension](#using-two-preceding-cut-positions)
+tightens all three bounds. The [integer checker](../sim/homogeneous/check-local-filter.py)
 verifies the numerical inequalities. An independent AI agent
 checked the argument, tested the matrix against direct
 enumeration and reviewed the enclosures. No human has read this.
@@ -5212,7 +5211,7 @@ ratio below $1/2$ two terms apart. The checker bounds both
 tails and rounds every signed product outwards.
 For $G(x)$ start with $1/2,x/\sqrt{2\pi}$, multiplying
 by $x^2/j$ to get term $j$ from term $j-2$. The checker
-verifies $x^2\le20$ and bounds both absolute tails after
+verifies $x^2\le50$ and bounds both absolute tails after
 orders 300 and 301 by another copy of the last two terms.
 
 For the norm test it also rounds $M$ to a matrix with
@@ -5221,6 +5220,147 @@ $10^{-24}$ and both maximum absolute row sums at most 22.
 It evaluates the residual of this matrix by exact integer
 products. Telescoping the powers adds at most
 $253(7\cdot22^6+6\cdot22^5)10^{-24}$ to the norm.
+
+#### Using two preceding cut positions
+
+**Result (Computer-assisted).** For $m=16,d=1.9$,
+$$
+ z_7<1.288,\qquad z_k<1.195\quad(k\ge64),\qquad P_G<1.17925 .
+$$
+In fact $z_k<1.17925$ for all sufficiently large $k$.
+Run [the same checker](../sim/homogeneous/check-local-filter.py)
+with `--order-two`. An independent AI agent checked the
+enclosures and compared the transfer with direct enumeration
+and separate quadrature of the observations. No human has read this.
+
+**One coordinate.** Extend the
+[neighboring paths calculation](#an-upper-bound-from-neighboring-paths).
+When $j$ has at least two predecessors in its feasible
+interval, put $\sigma_j=\sqrt{1-r_j^2}$ and use
+$$
+ y_j=\frac1{\sqrt{1-c_j^2}}
+ \left(\frac{x_j-r_jx_{j-1}}{\sigma_j}
+       -c_j\frac{x_{j-2}-r_{j-1}x_{j-1}}{\sigma_{j-1}}\right),
+ \qquad 0\le c_j<1 .
+$$
+Keep the previous rules for the first two sites. In the
+inverse, consecutive rows have inner product $r_j$ and all
+rows have norm one. Indeed for the first two rows this is
+immediate. By induction the rows for $x_{j-1}$ and
+$(x_{j-2}-r_{j-1}x_{j-1})/\sigma_{j-1}$ are orthonormal
+and both miss the new $y_j$ coordinate. The inverse row
+for $x_j$ combines these rows and the new coordinate
+with weights $r_j,\sigma_j c_j,\sigma_j\sqrt{1-c_j^2}$.
+This proves both assertions. As before, the inverse row
+for the full transform has norm one since distinct branches
+cannot meet again.
+
+This allows offsets $0,1,2$ throughout the same transfer.
+Use the same $r_j$ as before, including its dependence on
+the two cells. Importantly $r_{j-1}$ uses its own data
+and gaps $u-1,w+1$. Write $d_i$ for the trial exponent's
+signed argument $d_0$ at site $i$, and $r'_i$ for the
+unrounded trial correlation. Take $c_j=0$ except when
+$d_{j-1}\ge0\ge d_j$. In that case set
+$$
+ L=\frac{e^{d_{j-1}}-r'_{j-1}}{\sqrt{1-(r'_{j-1})^2}},
+ \qquad R=\frac{e^{-d_j}-r'_j}{\sqrt{1-(r'_j)^2}} .
+$$
+Use $0.7\min(L,R)/\max(L,R)$ as the trial value of $c_j$,
+with the same rational parametrization and rounding as
+for $r_j$. This seeks an extra saving when the estimated
+score at $j-1$ is below both neighbors. Only the range
+checks and consistency of the $r_i$ matter to the proof.
+
+**Three observed cells.** The two observed differences use
+$Y_{j-2},D_{j-1},Y_{j-1},D_j$. Both paths use the same
+observations at this anchor. Between anchors the observed
+sets are disjoint. For the middle cell the two observations
+need their joint law. Under the normalized tilt with
+coefficients $\lambda,\eta$ the identity
+$$
+ \Pr(D\ge a,Y\ge b)=e^{(\lambda-\eta)a}\Pr(Y\ge a+b)
+$$
+follows by changing variables to $(D-a,Y+a)$ in the
+integral on the left. Thus differences of the old tails
+suffice. In the site formula allow $i=-2$ as well as
+$i=-1$ for the preceding bin.
+
+Interchanging the paths leaves each transition unchanged
+if the interchange is made at both ends. Therefore $C$
+has constant rows within each pair of interchanged states
+and the middle matrix preserves vectors constant on these
+pairs. Keep one representative per pair, adding all
+transitions to the same target pair. This gives exactly
+the same $B M^{k-2} C$ with 669 states and 89,169 terms
+in the middle matrix before adding duplicate targets.
+At $k=7,z=1.288$ use the same $\beta,v$ and trial
+parameters as for seven bins above. The maximum component
+ratio with the checker's vector is at most $0.986560$.
+
+**Bounding the matrix powers.** Take the parameters
+of the preceding large-group test, with $z=1.18$,
+$\alpha=0.9973215633$, $\eta=0.99785$ and
+$E=M^7-\alpha M^6$. For the positive vector $u$ in the
+checker, put $x_t=M^t C u$ and
+$R_t=\max_i |(B x_t)_i|/u_i$. The checker verifies
+$$
+\begin{aligned}
+ \|E\|_\infty &<0.0005<\eta^6(\eta-\alpha),\\
+ \max_i\sum_j |(B E)_{ij}|/u_i &< 0.000007/10^6,\\
+ \|x_t\|_\infty &\le16\cdot10^6\eta^t\quad (0\le t\le6),
+ \qquad R_6<4.482 .
+\end{aligned}
+$$
+Since $x_{t+7}=\alpha x_{t+6}+E x_t$, the same norm
+bound holds for every $t$ by induction. Applying $B$ gives
+$R_{t+7}\le\alpha R_{t+6}+0.000112\,\eta^t$. As
+$0.000112<0.22(\eta-\alpha)$, a second induction, now starting with exponent zero in
+the bound on $R_6$, gives
+$$
+ R_{k-2}<4.262\,\alpha^{k-8}+0.22\,\eta^{k-8}
+ \qquad(k\ge8).
+$$
+At $k=64$ the right side is below $\exp(0.015\beta kd)$,
+and this persists for larger $k$. Raising $z$ by $0.015$
+reduces each term of the **original grouped matrix** by
+a factor at most $\exp(-0.015\beta kd)$ since the span is
+at least $kd$. This proves the second claim. Lowering
+$z$ instead by $0.00075$ increases each term by a factor
+at most $\exp(0.00075\beta\,2kd)$ by the upper span bound.
+Since $0.00075\beta\,2d<1-\eta$, the resulting test passes
+strictly for sufficiently large $k$. Strict row inequalities
+persist for slightly lower $z$ by continuity.
+
+**Error bounds.** Use the same integer enclosures as above,
+allowing $x^2\le50$ in $G$ and a reduced exponential
+argument of at most two. The checker rounds each of
+the three discrete laws, the unfiltered pair integral
+and the signed coefficients to precision $10^{-32}$.
+For the three laws the total absolute errors are at most
+$12,144,12$ times that unit, with each rounded total at
+most two. Thus the product law error in absolute sum is
+at most $4(12+144+12)$ units. Both exact and rounded
+coefficient magnitudes are at most three and the rounded
+unfiltered factor is at most 100. The resulting error per
+transition, before rounding to the nearest multiple of
+$10^{-24}$, is below $10^6\cdot10^{-32}$. In particular
+one unit of $10^{-24}$ per term suffices after rounding.
+For each of $B,M,C$ there are at most 153 terms per row.
+As before, use interval products for the short calculations.
+For $E$ and $BE$ telescope products using norm bounds
+49 on $B,M$ and their approximations. The respective errors
+are at most $153(j\cdot49^{j-1}+(j-1)49^{j-2})10^{-24}$
+for $j=7,8$.
+
+The checker packs integer coefficients in one integer
+to multiply the three discrete laws by convolution and
+to evaluate the matrix polynomials. For the convolution
+the radix exceeds the total mass before scaling back.
+For signed matrix rows it exceeds twice every intermediate
+absolute row sum. Thus the integer operations recover
+all coefficients exactly, adding half the radix to each
+signed digit before unpacking.
 
 #### Integrating all splits on the same cells
 
@@ -18149,7 +18289,8 @@ has its own replay command. Run the longer simulations separately as described
 in each section. Both modes also reproduce the
 [binary walks](#merging-paths-on-a-binary-walk) and
 [finite records](#learning-which-signs-to-remember) through
-three steps per floor. Full adds the 48-sign calculation.
+three steps per floor. Full adds the 48-sign calculation
+and the [second-order check](#using-two-preceding-cut-positions).
 The separate [block-length checker](#paying-for-a-path-one-observation-at-a-time)
 uses SciPy via `uv run oracle/sim/homogeneous/check-local-context.py`.
 
@@ -18272,8 +18413,8 @@ exclude all sizes up to 25. A [statistical test](#testing-many-group-sizes-at-on
 gives evidence against sizes through 3,072 (**Simulation**).
 The [direct score test](#direct-confidence-bound-for-the-upper-pressure)
 gives evidence for the budget and for all sizes from
-4,000,000 on (**Simulation**). The [squared norm test](#an-upper-bound-from-neighboring-paths)
-gives $P_G<1.197$ (**Computer-assisted**). Consider
+4,000,000 on (**Simulation**). The [squared norm test](#using-two-preceding-cut-positions)
+gives $P_G<1.17925$ (**Computer-assisted**). Consider
 ending a group after a prescribed distance to reduce
 the number of possible terminal labels.
 

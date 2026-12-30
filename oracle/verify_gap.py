@@ -495,6 +495,8 @@ def verify(tmp, pool, quick, jobs):
     tasks["three rigid phases"] = partial(run, PYTHON, "check-local-mixture.py", "--thirds",
                                            diagnostic=b"7847616")
     if not quick:
+        tasks["second-order norm"] = partial(run, PYTHON, "check-local-filter.py", "--order-two",
+                                             diagnostic=b"Second-order checks passed")
         tasks["four rigid phases"] = partial(run, PYTHON, "check-local-mixture.py",
                                               diagnostic=b"7705355")
     tasks["overlap"] = partial(lattice, tmp, quick, True)

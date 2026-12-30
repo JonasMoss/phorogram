@@ -2,7 +2,7 @@
 from fractions import Fraction as F
 from functools import cache
 from itertools import product
-from math import exp, isqrt, sqrt
+from math import exp, factorial, isqrt, sqrt
 
 S = 10**95
 H = F(19, 160)
@@ -40,9 +40,9 @@ def log_bounds(v):
 
 def exp_negative(low, high):
     """Enclose exp(-x) with x and result scaled by S."""
-    assert 0 <= low <= high <= 16*S
+    assert 0 <= low <= high <= 32*S
     # Exp(x/16) by Horner. Bound the discarded tail in the innermost
-    # expression by a geometric series of ratio 1/201.
+    # expression by a geometric series of ratio 2/201.
     a, b = S, 2*S
     for j in range(200, 0, -1):
         a, b = S+low*a//(16*S*j), S-((-high*b)//(16*S*j))
@@ -108,7 +108,7 @@ def ratio(a, b):
     return a[0]*S//b[1], -((-a[1]*S)//b[0])
 
 
-def cut_probabilities(scale2):
+def cut_probabilities(scale2, full=False):
     """Conditional distribution of the binned rise under a cell tilt."""
     pi_lo, pi_hi = pi_bounds()
     density = isqrt(floor(S/(2*pi_hi))), isqrt(floor(S/(2*pi_lo)))+1
@@ -120,7 +120,7 @@ def cut_probabilities(scale2):
         # Half-line Gaussian integral at p*c/2 - j/4.
         arg = plus(scale(parameter, p, 2), (-j*S//4,)*2)
         square = multiply(arg, arg)
-        assert square[1] <= 20*S
+        assert square[1] <= 50*S
         a, b = (S//2, S//2), multiply(arg, density)
         value = plus(a, b)
         for i in range(1, 151):
@@ -161,7 +161,7 @@ def cut_probabilities(scale2):
         assert sum(a for a, _ in probs) <= S <= sum(b for _, b in probs)
         return probs
 
-    return probabilities
+    return (probabilities, tail, parameter) if full else probabilities
 
 
 def local_filter(scale2, tune):
@@ -342,9 +342,295 @@ def filter_limit():
     assert bound < 1-alpha
 
 
+# Optional second-order calculation. It uses the same enclosure routines.
+D = 10**32
+Q = 10**24
+BINS = 12
+DIFF = 2*BINS-1
+
+
+def rounded(bounds):
+    """Enclose a nonnegative quantity with absolute error 1/D."""
+    lo, hi = bounds
+    z = ((lo+hi)*D+S)//(2*S)
+    assert 0 <= z <= 100*D
+    assert (z-1)*S <= lo*D <= hi*D <= (z+1)*S
+    return z
+
+
+def observations(scale2):
+    """Mass of each pair of differences of four binned observations."""
+    rise, tail, parameter = cut_probabilities(scale2, full=True)
+    block = 42
+    width = 8*block
+    assert 8*D**3 < 1 << width
+
+    @cache
+    def change(n):
+        # exp(c*n/8).
+        lo, hi = scale(parameter, abs(n), 8)
+        value = exp_negative(lo, hi)
+        return value if n <= 0 else ratio((S, S), value)
+
+    @cache
+    def middle(p, q):
+        # For integer i,j, the joint mass D_cell>=i/4, Y>=j/4 equals the
+        # Y tail at (i+j)/4 times exp(c*(p-q)*i/8), before normalisation.
+        y = [tail(p, q, k) for k in range(DIFF)]
+        cdf = [[times(y[i+j], change((p-q)*i)) for j in range(BINS)]+[(0, 0)]
+               for i in range(BINS)]+[[(0, 0)]*(BINS+1)]
+        out = total = 0
+        for i in range(BINS):
+            for j in range(BINS):
+                mass = plus(plus(cdf[i][j], cdf[i+1][j+1]),
+                            scale(plus(cdf[i+1][j], cdf[i][j+1]), -1))
+                val = rounded(ratio(mass, y[0]))
+                total += val
+                out += val << (width*((BINS-1-i)*DIFF+BINS-1-j))
+        assert total <= 2*D
+        return out
+
+    @cache
+    def one(p, q, stride):
+        vector = [rounded(a) for a in rise(p, q)]
+        assert sum(vector) <= 2*D
+        return sum(z << (width*i*stride) for i, z in enumerate(vector))
+
+    @cache
+    def joint(left, mid, right):
+        # Multiplying the three packed polynomials is a two-dimensional
+        # convolution. Coefficients are nonnegative and cannot carry.
+        prod = middle(*mid)*one(*right[::-1], 1)*one(*left, DIFF)
+        data = prod.to_bytes(DIFF**2*block, 'little')
+        return [int.from_bytes(data[i:i+block], 'little')
+                for i in range(0, len(data), block)]
+
+    return joint
+
+
+def filter_coefficients(tune):
+    """All local coefficients have rational witnesses."""
+    m, s, a, b = tune
+
+    @cache
+    def witness(x):
+        k = round(1000*x/(1+sqrt(1-x*x)))
+        assert 0 <= k < 1000
+        # H=1/sqrt(1-r^2), K=r/sqrt(1-r^2), with t=k/1000 and r=2t/(1+t^2).
+        return 10**6+k*k, 2000*k, 10**6-k*k
+
+    @cache
+    def adjacent(u, w, diff):
+        # The previous adjacent coefficient must be exactly the one
+        # belonging to its own position in the same fibre.
+        d = s*(1+a*(u+w-40))*(diff/4+b*(u-w-1))
+        r = exp(-sqrt(m*m+d*d))
+        return d, r, witness(r if u > M and w < 2*M else 0.)
+
+    @cache
+    def table(u, w):
+        coeff = [[], [], []]
+        depth = min(u-M, 2*M-w)
+        assert depth >= 0
+        for left in range(1-BINS, BINS):
+            if depth >= 2:
+                dl, rl, (hl, kl, sl) = adjacent(u-1, w+1, left)
+            else:
+                hl, kl, sl = witness(0.)
+            for right in range(1-BINS, BINS):
+                dr, rr, (hr, kr, sr) = adjacent(u, w, -right)
+                corr = 0.
+                if depth >= 2 and dl >= 0 and dr <= 0:
+                    vl = (exp(dl)-rl)/sqrt(1-rl*rl)
+                    vr = (exp(-dr)-rr)/sqrt(1-rr*rr)
+                    corr = .7*min(vl, vr)/max(vl, vr)
+                hc, kc, sc = witness(corr)
+                terms = [(hr*hc, sr*sc), (kc*kl*sr-kr*hc*sl, sl*sr*sc),
+                         (-kc*hl, sc*sl)]
+                for idx, (num, den) in enumerate(terms):
+                    assert abs(num) <= 3*den
+                    coeff[idx].append(num*D//den)
+        return coeff
+
+    @cache
+    def weights(u, w, z, x, y):
+        return [a*b for a, b in zip(table(u, w)[x], table(u, z)[y])]
+
+    return weights
+
+
+def ar2_transitions(beta, v, z, tune):
+    c2 = beta**2*H**3/v
+    moment = cut_moments(c2)
+    log_lo, log_hi = log_bounds(v)
+    joint = observations(c2)
+    weights = filter_coefficients(tune)
+    assert 2*10**6*Q < D
+
+    @cache
+    def base(a, b, var4):
+        avg = F(a+b, 2)
+        cost = beta*(z*H*avg+H**3*(a**3+b**3)/12)-c2*var4/8
+        rad = F(3, 2)*avg
+        return exp_negative(floor(cost-rad*(v-1-log_lo)), ceil(cost-rad*(v-1-log_hi)))
+
+    def cell(d, p, a):
+        if d == 0:
+            return p, a
+        assert -2 <= d < a
+        r = a-2*d if d > 0 else -p-2*d
+        return -r, r
+
+    @cache
+    def local(index, x, y, p, q, a, b):
+        l, r = cell(index+x, p, a)
+        ll, rr = cell(index+y, q, b)
+        return l+ll, r+rr
+
+    @cache
+    def integral(p, q, a, b, x, y, width, X, Y):
+        cuts = S, S
+        var4 = 0
+        for j in range(-max(x, y), width-max(X, Y)):
+            l, r = cell(j+x, p, a)
+            ll, rr = cell(j+y, q, b)
+            if j == -x or j == -y:
+                cuts = times(cuts, moment(l+ll, r+rr))
+            else:
+                assert l+ll == -r-rr
+                var4 += (r+rr)**2
+        return rounded(times(cuts, base(a, b, var4)))
+
+    # Identify the two orders of the same pair of paths. Keep all
+    # outgoing transitions from a representative, including duplicates
+    # of the target orbit.
+    def state(u, e, f, x, y):
+        return (u, e, f, x, y) if (e, x) <= (f, y) else (u, f, e, y, x)
+
+    states = sorted({state(u, e, f, x, y) for u in STEPS
+                     for e, f, x, y in product(range(3), repeat=4)
+                     if M <= u-x <= u-x+e <= 2*M and M <= u-y <= u-y+f <= 2*M})
+    idx = {s: i for i, s in enumerate(states)}
+    boundary = [idx[u, 0, 0, 0, 0] for u in STEPS]
+    start, middle, end = [[] for _ in STEPS], [[] for _ in states], [[] for _ in states]
+    scale6 = D**6
+    for i, (u, e, f, x, y) in enumerate(states):
+        p, q = u-x+e, u-y+f
+        for width, X, Y in product(STEPS, range(3), range(3)):
+            j = idx.get(state(width, x, y, X, Y))
+            if j is None:
+                continue
+            a, b = width-X+x, width-Y+y
+            value = integral(p, q, a, b, x, y, width, X, Y)
+            if i in boundary:
+                start[u-M].append((j, (value*Q+D//2)//D))
+            if j in boundary:
+                end[i].append((width-M, (value*Q+D//2)//D))
+            law = joint(*(local(s, x, y, p, q, a, b) for s in (-2, -1, 0)))
+            coeff = weights(u, width-X, width-Y, x, y)
+            dot = sum(m*n for m, n in zip(law, coeff))
+            middle[i].append((j, (value*dot*Q+scale6//2)//scale6))
+    assert len(states) == 669 and sum(map(len, middle)) == 89169
+    assert all(len(row) <= 153 for mat in (start, middle, end) for row in mat)
+    return start, middle, end
+
+
+def apply2(matrix, vector):
+    """Inputs are integer endpoints. The result has an extra factor Q."""
+    out = []
+    for row in matrix:
+        lo = hi = 0
+        for j, z in row:
+            a, b = vector[j]
+            products = a*(z-1), a*(z+1), b*(z-1), b*(z+1)
+            lo += min(products)
+            hi += max(products)
+        out.append((lo, hi))
+    return out
+
+
+def seven_ar2():
+    start, mid, end = ar2_transitions(F(".85"), F("1.082"), F("1.288"),
+                                      (.14, .64, .033, .018))
+    u = [1000000, 1030793, 1063087, 1096977, 1132561, 1169949, 1209255,
+         1250605, 1294132, 1339979, 1388304, 1439272, 1493066, 1549879,
+         1609922, 1673424, 1740630]
+    x = apply2(end, [(i, i) for i in u])
+    for _ in range(5):
+        x = apply2(mid, x)
+    y = apply2(start, x)
+    assert all(0 < a <= b < d*Q**7 for (a, b), d in zip(y, u))
+    print("Order two, seven bins, ratio in millionths at most",
+          max(-((-b*10**6)//(d*Q**7)) for (_, b), d in zip(y, u)), flush=True)
+
+
+def ar2_limit():
+    start, rows, end = ar2_transitions(F(".745"), F("1.069"), F("1.18"),
+                                      (.13, .56, .036, .016))
+    norm = 49
+    alpha = F(".9973215633")
+    eta = F(".99785")
+    assert 0 < alpha < eta < 1 and (alpha*Q).denominator == 1
+    assert all(sum(abs(a)+1 for _, a in row) <= norm*Q for row in rows+start)
+    err = F(153, Q)*(7*norm**6+6*norm**5)
+    # Integer powers of the packed signed rows. The absolute row norm
+    # of every intermediate matrix is strictly less than half the radix.
+    n = len(rows)
+    block = (1+(Q*(norm+1))**8).bit_length()//8+1
+    width = 8*block
+    assert 2*(Q*(norm+1))**8 < 1 << width
+    power = [sum(a << (width*j) for j, a in row)-(int(alpha*Q) << (width*i))
+             for i, row in enumerate(rows)]
+    for _ in range(6):
+        power = [sum(a*power[j] for j, a in row) for row in rows]
+    left = [sum(a*power[j] for j, a in row) for row in start]
+    half = 1 << (width-1)
+    offset = sum(half << (width*j) for j in range(n))
+
+    def row_sum(z):
+        data = (z+offset).to_bytes(n*block, 'little')
+        return sum(abs(int.from_bytes(data[j:j+block], 'little')-half)
+                   for j in range(0, len(data), block))
+
+    residual = F(max(map(row_sum, power)), Q**7)+err
+    print("Order two, residual in millionths at most", (residual*10**6).__ceil__())
+    assert residual < F(".0005") < eta**6*(eta-alpha)
+    u = [1000000, 1026721, 1054570, 1083609, 1113902, 1145519, 1178531,
+         1213018, 1249062, 1286753, 1326183, 1367455, 1410676, 1455960,
+         1503431, 1553220, 1605468]
+    extra = F(153, Q)*(8*norm**7+7*norm**6)
+    weighted = max((F(row_sum(z), Q**8)+extra)*10**6/r for z, r in zip(left, u))
+    print("Order two, weighted residual in billionths at most",
+          (weighted*10**9).__ceil__())
+    assert weighted < F(".000007")
+    # The row bound starts at t = 6 with exponent zero.
+    assert 16*F(".000007") < F(".22")*(eta-alpha)
+
+    x = apply2(end, [(i, i) for i in u])
+    for t in range(7):
+        assert all(max(abs(a), abs(b)) <= 16*10**6*Q**(t+1)*eta**t for a, b in x)
+        if t < 6:
+            x = apply2(rows, x)
+    y = apply2(start, x)
+    assert all(0 < a <= b < F("4.482")*r*Q**8 for (a, b), r in zip(y, u))
+    bound = F("4.262")*alpha**56+F(".22")*eta**56
+    rate = F(".015")*F(".745")*64*F("1.9")
+    assert bound < sum(rate**j/factorial(j) for j in range(8))
+    assert 1-eta > F(".00075")*F(".745")*2*F("1.9")
+    print("Order two, all groups with at least 64 bins below 1.195", flush=True)
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
+    from sys import argv
+    if argv[1:] == ["--order-two"]:
+        seven_ar2()
+        ar2_limit()
+        print("Second-order checks passed")
+        raise SystemExit(0)
+    if argv[1:]:
+        raise SystemExit("usage: check-local-filter.py [--order-two]")
     verify(7, F(".85"), F("1.082"), F("1.297"), (.14, .64, .033, .018),
            [1000000, 1030791, 1063084, 1096972, 1132555, 1169941, 1209245,
             1250593, 1294117, 1339962, 1388284, 1439249, 1493039, 1549849,
