@@ -326,10 +326,10 @@ theorem balanced_requirement {L t : ℝ} (hl : L ≤ 3.634242)
 
 /-- Above length 384 in the scalar continuation of cart-propagation.md
 §8, halving gives this upper bound along the sequence 2^n times a
-length in cell 2331. The inputs concern the continuation, not CART. -/
-theorem scalar_repeat (f : ℕ → ℝ) (h0 : f 0 ≤ 102.600442)
+length in cell 2311. The inputs concern the continuation, not CART. -/
+theorem scalar_repeat (f : ℕ → ℝ) (h0 : f 0 ≤ 106.559647)
     (h : ∀ n, f (n+1) ≤ 2*f n + 0.325) (n : ℕ) :
-    f n + 0.325 ≤ 2^n * 102.925442 := by
+    f n + 0.325 ≤ 2^n * 106.884647 := by
   induction n with
   | zero => norm_num; linarith
   | succ n ih =>
@@ -351,11 +351,11 @@ theorem restore_lines {R L cost s t cutoff : ℝ} (hr : 0 < R)
   linarith [mul_lt_mul_of_pos_right ht hr]
 
 /-- The two numerical inequalities of cart-propagation.md §8 are
-inputs. This proof also covers the scale conversion to 1.924815. -/
+inputs. This proof also covers the scale conversion to 2.016148. -/
 theorem restore_paired {R L cost : ℝ} (hr : 0 < R) (hl : 3.634241 ≤ L) (hc : 0 ≤ cost)
-    (hs : R < 192 → (5094809379/2650000000)*R ≤ 3.63*(cost+1))
-    (hb : 192 ≤ R → (5094809379/2650000000)*R ≤ 3.63*(cost+0.325)) :
-    1.924815*R < L*(cost+1) :=
+    (hs : R < 192 → (116397380583/57800000000)*R ≤ 3.63*(cost+1))
+    (hb : 192 ≤ R → (116397380583/57800000000)*R ≤ 3.63*(cost+0.325)) :
+    2.016148*R < L*(cost+1) :=
   restore_lines hr hl hc (by norm_num) hs hb
 
 end OracleCount.Cart.Layers

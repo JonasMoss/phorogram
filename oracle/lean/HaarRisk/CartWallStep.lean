@@ -1427,4 +1427,39 @@ theorem retained_remote {v p : ℝ} (hp : v^2 = p) (hv : 0 < v)
   congr 1
   field_simp
 
+/-- The joint bound of cart-walls.md (68). The losses on different
+locations may use the same signal endpoint mixture. -/
+theorem flux_mix {ι : Type*} [Fintype ι] (l r d : ι → ℝ) {θ D : ℝ}
+    (ht : 0 ≤ θ) (hu : θ ≤ 1)
+    (hl : ∑ j, l j * d j ≤ D) (hr : ∑ j, r j * d j ≤ D) :
+    ∑ j, ((1-θ)*l j + θ*r j) * d j ≤ D := by
+  simp_rw [add_mul, mul_assoc]
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
+  linarith [mul_le_mul_of_nonneg_left hl (sub_nonneg.mpr hu),
+    mul_le_mul_of_nonneg_left hr ht]
+
+/-- Integrate the winning locations including both child prices.
+See cart-walls.md (69). Here f is the final capped mass and r already
+includes the height width. The hypotheses provide the bound for each
+winning mass and the lower conditional price on each location. -/
+theorem flux_band {ι : Type*} [Fintype ι] (p d r : ι → ℝ)
+    {v w a f q : ℝ} (hf : 0 ≤ f)
+    (hm : a + ∑ j, p j = f) (hp : ∀ j, 0 ≤ p j)
+    (hu : ∀ j, p j ≤ f * r j)
+    (hq : v*a + ∑ j, p j*d j ≤ q)
+    (hw : ∑ j, r j * max 0 (v-d j) ≤ v-w) :
+    w*f ≤ q := by
+  have h : ∑ j, p j*(v-d j) ≤ f * ∑ j, r j * max 0 (v-d j) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro j _
+    rw [← mul_assoc]
+    have hd : v-d j ≤ max 0 (v-d j) := le_max_right _ _
+    exact (mul_le_mul_of_nonneg_left hd (hp j)).trans
+      (mul_le_mul_of_nonneg_right (hu j) (le_max_left _ _))
+  have h' := h.trans (mul_le_mul_of_nonneg_left hw hf)
+  simp_rw [mul_sub] at h'
+  rw [Finset.sum_sub_distrib, ← Finset.sum_mul] at h'
+  linarith [congrArg (fun x => x*v) hm]
+
 end OracleCount.Cart.WallStep

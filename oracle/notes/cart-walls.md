@@ -2,7 +2,7 @@
 
 *Paper argument, research proposals and mesh diagnostics. The uniform expectation bound is open.*
 
-The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 1.924815 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
+The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 2.016148 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
 
 The [ordered-wall comparison](#winning-heights-between-ordered-walls) reduces uncertainty about the height of a continuous signed winner to a sequence of scalar bounds at each winning location. It includes contact at the endpoints. The [box calculation](#a-single-reference-law-for-a-box-of-locations) uses the one-sided version. A lower comparison wall for reachable histories could prevent overly cheap truncations of the height distribution.
 
@@ -2014,3 +2014,100 @@ Together with (64) this gives inputs to (56) in the two-line case. Use a uniform
 **Computer-assisted.** The [location calculation](../sim/cart/gate/location.cpp) uses (66) for the five prices of (19) at child lengths from 1.5 up to six, with the **free** parent normalization. It retains the earlier sum of negative parts at larger lengths and in pressure mode. This improves the [fresh matched price](#a-full-mass-calculation) by 872 millionths with identical uniform child prices. It does not use (67) in the long-root table. The calculation awaits independent review. No human has read this.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) proves the finite lower bound in (66) in `WallStep.retained_prefix` from the order, initial bound and recursions, and the factor conversion in (67) in `WallStep.retained_remote` from the fraction and square root identity. The integral bounds, entrance conventions and numerical inputs remain outside Lean.
+
+## A bound on each interval of winning locations
+
+**Paper.** One calculation of the free bridge on a height band suffices to average both child prices for every inherited upper history. The price used at the winner may depend on the interval containing its location and on its height band. In particular, two children that are unusually cheap together only near a particular split need only be charged at the mass allowed there. This calculation is used in the [extension above length 12](cart-propagation.md#averaging-above-length-12). No human has read this and it has not had independent AI review.
+
+### Averaging a whole band
+
+Use the centered duration-four coordinates of (50). The free bridge is $Y$, the search runs over $-1\le x\le1$, $h(x)=\sqrt{1-x^2/4}$, $\psi=h-h^2$, and $A=\ell^{3/2}/4$. Write $X$ for the location of the signed winner and
+$$
+ T=\max_x (Y(x)-A\psi(x))/h(x).
+$$
+Thus $T$ is the maximum less $A$, its cap at $t$ is $C(x)=t h(x)+A\psi(x)$ and the winning noise is $z=T+A(1-h(X))$. Write $F_A(t)=\Pr(T\le t)$ for the free law, $f_{Aj}$ for its density in $t$ restricted to $X$ in interval $J_j$ of a fixed partition of the search. Endpoints can be ignored. Let $F_U,f_{Uj}$ denote the corresponding quantities under the inherited upper tests, including possible contacts as in (1).
+
+For fixed $A$ and each interval the ratio $f_{Aj}(t)/F_A(t)$ has a nonincreasing version. Indeed in (50) use a continuous nonnegative weight $D\le1$ supported inside the interval. For the cap decreased by $\epsilon hD$, the survival ratio to the original cap is nondecreasing in $t$, by the concave translation argument there. More explicitly, extending $h$ linearly to zero at both bridge endpoints gives a concave shift. The Gaussian likelihood multiplier for raising either cap is decreasing in the ordinates. Its conditional mean is larger under the lower cap by association. Divide one minus the survival ratio by $\epsilon$. As $\epsilon$ decreases to zero these nonincreasing functions converge against compactly supported continuous test functions to the weighted density divided by $F_A$. This follows by integrating between the two maxima as in (50), using continuity and strict positivity of $F_A$. The distributional derivative of the limit is nonpositive. Increase $D$ to the interval indicator to get the assertion.
+
+At height $a$ let $r_{Aj}$ be an upper bound on the limiting left average of that ratio. For $a<t<b$ the location comparison (12) and the preceding argument give, almost everywhere,
+$$
+               f_{Uj}(t)\le F_U(t) f_{Aj}(t)/F_A(t)
+                          \le F_U(b)r_{Aj}.
+$$
+This needs no division by the selected mass.
+
+It suffices to calculate at the two endpoints of a signal interval $[l,s]$. In fact for $A=(1-\theta)l+\theta s$, $0\le\theta\le1$, one may use
+$$
+       r_{Aj}=e^{0.08(s-l)^2/8}
+              ((1-\theta)r_{lj}+\theta r_{sj}).                  \tag{68}
+$$
+To see this, translate by $-A\psi$, using the linear extensions in (51). For any fixed event on the translated path its probability multiplied by $\exp(A^2\|\psi'\|_2^2/2)$ is log convex by Hölder. Apply this to $X\in J_j$ and $T$ in a fixed interval, which become the same event at every signal after translation. Differentiate the interval masses at common Lebesgue points. The denominator $F_A(t)$ is log concave in $A$ by Gaussian log concavity on finite grids and a dense limit. Use $\|\psi'\|_2^2<0.08$ from (51), then weighted arithmetic over geometric means. This gives (68) by averaging on the left of $a$.
+
+Let $v$ be a lower mean through $a$ and $d_j$ a lower conditional mean of the whole score given each signed pin in the band and interval $j$. The latter may combine the split charge with both conditional child means. The following is a lower mean through $b$:
+$$
+ v-(b-a)e^{0.08(s-l)^2/8}
+       \max_{B\in\{l,s\}}\sum_j r_{Bj}(v-d_j)_+.                \tag{69}
+$$
+Indeed the shortfall from $v$ across the band is at most $\sum_j(v-d_j)_+\int_a^b f_{Uj}$. Apply the bound above. The interpolation weights are the same for every location, so the maximum is taken **after** summation. One may subdivide the height band, using the same upper ratios for each part. Zero is always another candidate for a nonnegative score.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the common mixture in `WallStep.flux_mix` and the integrated loss calculation in `WallStep.flux_band`. The mass bounds, price hypotheses and Gaussian comparisons are outside Lean.
+
+### A single marked segment
+
+**Paper.** To compute $r_{Aj}$ suppose $0\le C''\le K$ at height $a$ on the search. Use a polygon through the values of $C$ at the partition knots. Write $d$ for the common segment duration, $y,y'$ for the bridge values at its ends and $g,g'$ for their gaps below the polygon. Only nonnegative gaps occur. Write $\phi_d$ for a centered Gaussian density of variance $d$. In the ordinary integral for the polygon use transition
+$$
+              \phi_d(y'-y)(1-e^{-2gg'/d}).
+$$
+At the one segment $J_j$ instead use
+$$
+       (\max_{J_j}h)\,\phi_d(y'-y)e^{-2gg'/d}
+              \frac{2(g+g')}{d}\exp\{Kd(g+g')/2\}.               \tag{70}
+$$
+Use standard normal densities at both outer knots and divide the whole integral by $\phi_4(0)$. Divide by a lower bound for $F_A(a)$ to obtain $r_{Aj}$. This argument has not had independent AI review. No human has read this.
+
+For the proof bound the probability of $a-\epsilon<T\le a$ with the winner in $J_j$. Keep only the upper cap and the condition that at some point of the marked segment the gap to it is less than $\epsilon\max_{J_j}h$. Replace the unmarked caps by their higher chords. On the marked segment let $\delta$ be the chord minus $C$, zero at both ends. Given the knot ordinates the remaining noise here is an ordinary bridge $B$ of duration $d$. Adding $\delta$ to it changes the test to one against the chord. The density of the translated bridge relative to $B$ at path $b$ is
+$$
+          \exp\left(\int C''(u)b(u)\,du-\|\delta'\|_2^2/2\right)
+          \le\exp\{Kd(g+g')/2\}
+$$
+on the translated event, since $b$ lies below the interpolation of $g,g'$. This uses integration by parts in the Gaussian translation formula. Under ordinary bridging, the probability to pass the chord but come within $w=\epsilon\max_{J_j}h$ is
+$$
+          e^{-2(g-w)_+(g'-w)_+/d}-e^{-2gg'/d}.
+$$
+Divide by $\epsilon$ and pass to the limit to obtain (70). The quotient before the density change is bounded by $2(g+g')/d$, and all exponential moments of the knot ordinates are finite. This proves the left-average estimate since $F_A$ is positive and continuous. A lower bound for that denominator uses the same polygon shifted down throughout by $Kd^2/8$, by the interpolation remainder. After translating the integration variables this only changes the two outer normal factors.
+
+### Error bounds for the marked integral
+
+**Computer-assisted.** The [implementation](../sim/cart/gate/height_flux.h) uses $d=1/24$, integer $10\le A\le42$, and $a=k/16$ for $-56\le k<32$. There are 24 intervals on each side, with the two orientations using the same free bound. At these parameters
+$$
+       0\le C''=A/2-(A+a)/(4h^3)\le K=(A-a)/4,
+       \qquad Kd/2<0.24 .
+$$
+For the first inequality use $h^3\ge(3/4)^{3/2}>0.649$. All roof knots are between $-4$ and 7 and adjacent rises have absolute value below 0.55, checked with slack by the formula for $C$ or its derivative. Compute the forward and backward integrals from the two outer knots, using symmetry, and insert (70) between them at each possible segment. Use the same quadrature nodes for the shifted denominator and multiply the two identical halves at the middle. The ratios rounded up in units of $10^{-8}$ are the inputs to (69). The numerical estimates have not had independent AI review. No human has read this.
+
+Truncate knot values below $-9$, simply dropping positive terms in the denominator. For the numerator bound the multiplier on the ordinary free transition by $960\exp(0.3(14-y-y'))$, using $s\le20\exp(0.06s)$ at $s=g+g'$. In the free bridge every ordinate has variance at most one, so tilting by $-0.3(y+y')$ shifts any knot by at most 0.6. The omitted mass is at most $49\cdot960 e^{4.38}\overline\Phi(8.4)<10^{-10}$ by Mills' inequality.
+
+Use the [22-point rule and ellipse analysis](#enclosures-for-the-height-calculation). At either neighboring knot in step deviation units choose panel width $w$ with $0.40w^2+0.90Lw<4.81$, where $L$ bounds both incident absolute rises in those units. The code adds 0.001 to the measured $L$. On the ellipse of parameter 3.5 write $e$ for the real overshoot in these units and $v$ for the imaginary displacement. Thus $2e^2+v^2/2+2Le\le4.81$ since $e\le0.447w$ times the absolute cosine and $|v|\le0.804w$ times the absolute sine. The scaled ordinary kernel has modulus below 100 by the reflection bound above. This bound includes either outer unit Gaussian.
+
+For (70) take $s=g+g'$ complex by continuing one ordinate, and write $D$ for the absolute rise in physical ordinate units. With $u=\Re s-D$ the scaled reflected Gaussian is bounded by
+$$
+       \phi(0)\exp(-u^2/(2d)+2Le+v^2/2).
+$$
+Indeed on completing the square use $|\Re(g-g')|\le\Re s+2\sqrt d\, e$. Here $D<0.55$, $|\Im s|<0.58$ and
+$$
+    |s|\exp((Kd/2)\Re s-u^2/(2d))
+        \le 1.16(|u|+1.13)e^{-u^2/(4d)}
+        <1.61e^{-u^2/(8d)}.
+$$
+For the last inequality use $\sup |u|e^{-u^2/(8d)}=2\sqrt{d/e_{\rm nat}}$ with $e_{\rm nat}=\exp(1)$. Thus the marked scaled kernel has modulus below 4000. Its unscaled real integral in either argument is below 160 by the last Gaussian bound.
+
+For clarity, replacing integrals by quadratures from left to right, the preceding mass is below 2 before encountering the marked transition. One Gaussian step has integral at most one and quadrature error at most $80\cdot 6.45\cdot10^{-24}\cdot100$, where 80 bounds the integration range in step units. After the marked transition the preceding mass is below 330 by the same argument with the marked bound at one step. Remaining exact integrations have mass at most 160 if the mark is still to come and at most one otherwise, using the outer density bounded by one. A mark incident on the current knot costs a factor 40 in the kernel bound instead. Thus the total replacement error is at most
+$$
+       5.02\cdot49\cdot80^2\cdot6.45\,10^{-24}
+                      \cdot100^2\cdot330<10^{-10}.
+$$
+Here $5.02$ bounds the reciprocal return density. The factor $80^2$ integrates the current variable and the next one, so that the uniform estimate can use both incident kernels.
+
+Use the same binary64 convention as for the [location table](#numerical-allowances). Take $1.12\cdot10^{-16}$ per rounding. In $h$ the error in $i/24$ is below $2.25\cdot10^{-16}$ including the step rounding. Squaring, multiplying by $1/4$, subtracting from one and taking the root gives error below $3\cdot10^{-16}$ in $h$. The derivative of $(A+a)h-Ah^2$ in $h$ has magnitude below 46. With exact $A+a$, the product, square and subtraction errors add at most $(45+2\cdot43+8)\cdot1.12\cdot10^{-16}$. Thus each roof error is below $3\cdot10^{-14}$.
+
+Keep each computed panel count fixed in the exact calculation. A node is $-9+(C+9)w$ for a fraction $w$ of the whole range. The roof error enters the node with coefficient $w$ and its gap with coefficient $1-w$. The remaining error in either quantity is below $1.5\cdot10^{-14}$, using six roundings on magnitudes at most 16 after propagation and the [tabulated node error](../sim/cart/two/README.md) below $10^{-15}$ on a panel of width below one. Hence the absolute gap error is below $5\cdot10^{-14}$. The argument $48gg'$ changes by at most $48\cdot32\cdot5\cdot10^{-14}+4\cdot10^{-12}$ including product rounding. For $12(y-y')^2$ the bound is below $5\cdot10^{-11}$. With the error of `falloff` below $3\cdot10^{-12}$ this suffices for the additive $10^{-10}$ on both exponentials, also at the shifted outer Gaussian. Use $10^{-8}$ for the ordinary passage factor. The positive exponential uses reciprocal `falloff` with argument below 4 and relative allowance $10^{-8}$. The sum of gaps has additive allowance $10^{-10}$. The $10^{-10}$ relative allowance on weights covers each dot product of at most 1024 terms and initial weight errors below $10^{-12}$ relative. Use $10^{-9}$ relative on the final products including the factor $\max h$, a subtraction of $10^{-9}$ on the lower mass and addition of $10^{-8}$ on the upper, then add $10^{-5}$ in output units before upward rounding. The program checks that the lower mass exceeds $10^{-6}$ and each ratio is below 20.

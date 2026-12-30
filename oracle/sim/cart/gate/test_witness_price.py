@@ -146,6 +146,22 @@ class WitnessPrice(unittest.TestCase):
         self.assertEqual(bounds,[978,968,954,936,911,879,838,787])
         self.assertGreater(sum((2*i+1)*p*p for i,p in enumerate(bounds)),48*10**6)
 
+    def test_flux_start(self):
+        # The wider truncation for the averaging step above length 12.
+        self.assertGreater(173206**2,3*10**10)
+        self.assertGreater(141422**2,2*10**10)
+        self.assertLess(F(7977,10000)**2,F(7,11))
+        weights=[]
+        for i in range(1,15):
+            x=F(350000*8-i*173206,141422*8)
+            val=7977*sum((-1)**j*x**(2*j+1)/(2**j*math.factorial(j)*(2*j+1))
+                         for j in range(12))
+            weights.append(math.floor(val))
+        total=sum((2*i+1)*p*p for i,p in enumerate(weights))
+        self.assertEqual(total,8345872724)
+        self.assertGreater(F(total,64*10**8),F(13,10))
+        self.assertLess(1/(1-F(1,100)),F(1011,1000))
+
     def test_pair_table(self):
         from propagate_long import check_prices
         value=[20-i for i in range(21)]+[21-i for i in range(13)]

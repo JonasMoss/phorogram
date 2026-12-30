@@ -1,6 +1,7 @@
 // CART prices averaged over signed locations. See cart-walls.md.
 #include "height_kernel.h"
 #include "height_profile.h"
+#include "height_flux.h"
 
 struct Arm{
     Values low,miss;
@@ -628,6 +629,102 @@ int label(double L,double R,int h){
     return h==F ? NS : bucket(slope(h)*sqrt(slope(h)<0?L:R)+R*sqrt(R)/32);
 }
 int caps[385][2];
+// The bound on each interval of winning locations in cart-walls.md.
+// A complete alternative to combining a local payment with the
+// minimum child sum. No price from either candidate is counted twice.
+namespace Averaging {
+constexpr int cells=Flux::n,initial=Flux::first,final=Flux::last,
+              step=Flux::step,start=Flux::start,stop=Flux::stop;
+Flux::Signals data;
+constexpr int states[]={24,29,32,34,36,37,38,39,40,41,42,43,44,46,48,51,56,60,70,F};
+constexpr int m=sizeof(states)/sizeof(int);
+using Price=array<array<int,m>,m>;
+// One term for the two child cells, with the incoming pair in short/long order.
+void charge(Price &out,int i,int j,double L,double R,Box p,Box z,int floor){
+    Box q{1-p.h,1-p.l};
+    double near=max({0.,z.l,-z.h});
+    if(near>=2.5){
+        for(auto &r:out)for(auto &val:r)val=min(val,floor+6250000);
+        return;
+    }
+    int fee=max(0,int(unit*sq(near)-epsilon));
+    auto fresh=[&](Box x){
+        if(x.l<1./3)return F;
+        double gain=(.5-x.l)/4;
+        double c=(gain>0?R:L)*gain;
+        return label(c+(z.h>0 ? z.h/(4*sqrt(L*x.l*(1-x.h))) : z.h/(4*sqrt(R*x.h))));
+    };
+    auto shift=[&](Box x){
+        double y=z.l<0?-z.l*.5*sqrt((1-x.l)/(L*x.l)):-z.l*.5*sqrt((1-x.h)/(R*x.h));
+        return int(ceil(y*G+1.e-8));
+    };
+    auto &a=input<N>(j,p)[fresh(p)];
+    int idx=fresh(q);
+    auto &b=input<N>(i-j-1,q)[idx],&c=input<N>(i-j,q)[idx];
+    int ls=shift(p),rs=shift(q);
+    int V[m];
+    auto after=[](int u,int k){return u==F?F:clamp(u+k,0,F);};
+    for(int u=0;u<m;u++){
+        int w=after(states[u],rs);
+        V[u]=min(b[w],c[w]);
+    }
+    for(int h=0;h<m;h++){
+        int left=fee+a[after(states[h],ls)];
+        #pragma omp simd
+        for(int u=0;u<m;u++)out[h][u]=min(out[h][u],left+V[u]);
+    }
+}
+// Charge every loss in the same band at the same signal.
+void improve(int i,Pairs &table,const Pairs &base,int floor){
+    double L=double(i)/N,R=double(i+1)/N;
+    double a=signal(L)-epsilon,b=signal(R)+epsilon;
+    int left=int(a),right=int(b)+1;
+    assert(initial<=left && right<=final);
+    Price mean;
+    for(int h=0;h<m;h++)for(int u=0;u<m;u++)
+        mean[h][u]=1300000+min({floor+3187500,base[states[h]][states[u]],base[states[u]][states[h]]});
+    for(int k=start;k<stop;k++){
+        Price d[cells];
+        for(int c=0;c<cells;c++){
+            double lo=.5-(c+1.)/(4*cells),hi=.5-double(c)/(4*cells);
+            for(auto &r:d[c])r.fill(inf);
+            for(int j=max(i/4,int(lo*i)-1);j<=min(i/2,int(hi*(i+1))+1);j++){
+                Box p{max(lo,double(j)/(i+1))-1.e-10,min(hi,(j+1.)/i)+1.e-10};
+                if(p.l>p.h)continue;
+                p.h=min(.5,p.h);
+                auto offset=[](double x){return 1-2*sqrt(x*(1-x));};
+                Box z{double(k)/step+a*offset(p.h)-epsilon,(k+1.)/step+b*offset(p.l)+epsilon};
+                charge(d[c],i,j,L,R,p,z,floor);
+            }
+            assert(d[c][0][0]<inf);
+        }
+        for(int h=0;h<m;h++)for(int u=0;u<=h;u++){
+            int v0=mean[h][u];
+            assert(v0>=0 && v0<=1005000000);
+            long long loss=0;
+            for(int A=left;A<=right;A++){
+                long long f=0;
+                for(int c=0;c<cells;c++){
+                    auto &row=d[c];
+                    f+=1LL*data[A][k-start][c]*(max(0,v0-row[h][u])+max(0,v0-row[u][h]));
+                }
+                loss=max(loss,f);
+            }
+            mean[h][u]=max(0,v0-int(ceil(loss*(1.011/step/Flux::scale)+1.e-6)));
+        }
+    }
+    for(int h=0;h<m;h++)for(int u=0;u<=h;u++){
+        int r=states[h],s=states[u];
+        table[r][s]=table[s][r]=max(table[r][s],mean[h][u]);
+    }
+    // A stronger incoming constraint implies every weaker one.
+    for(int h=F;h>=0;h--)for(int u=F;u>=0;u--){
+        if(h<F)table[h][u]=max(table[h][u],table[h+1][u]);
+        if(u<F)table[h][u]=max(table[h][u],table[h][u+1]);
+    }
+}
+}
+
 // One length cell. For each ordered pair of incoming slopes retain
 // the minimum child sum and reserve for each of three truncations.
 template<int N> void propagate(int i){
@@ -686,6 +783,7 @@ template<int N> void propagate(int i){
         assert(0<=b && b<500*unit);
         v[i][h][k]=b;
     }
+    if(N==48 && i<30*N)Averaging::improve(i,v[i],best[2],floor);
 }
 template<int n> void sweep(int first,int last){
     for(int a=first;a<last;a++){
@@ -734,6 +832,7 @@ int extend(){
                 a[h][k]=min(a[h][k],tab[id[flags&1][h]][id[flags>>1][k]]);
         }
     }
+    Flux::build(Averaging::data);
     sweep<N>(12,96);
     // Replace groups of four fine cells in increasing order. The
     // input and output ranges are disjoint except at their boundary.
@@ -750,6 +849,11 @@ int extend(){
 } // namespace Continuation
 int main(int argc,char **argv){
     if(argc==2 && !strcmp(argv[1],"--extend"))return Continuation::extend();
+    if(argc==2 && !strcmp(argv[1],"--flux")){
+        Flux::build(Continuation::Averaging::data);
+        Flux::print(Continuation::Averaging::data);
+        return 0;
+    }
     if(argc==2 && !strcmp(argv[1],"--profile")){
         auto v=Profile::prices();
         for(int i=0;i<80;i++)printf("%d %d\n",40+i,v[i]);

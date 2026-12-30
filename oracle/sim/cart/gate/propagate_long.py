@@ -178,12 +178,12 @@ def offsets(cost):
         print("unrestricted",first,last,"minimum and cell",row,flush=True)
         minima.append(row[0])
     # Exact minimum before rounding the quotient. A split into
-    # two copies of cell 2331 is allowed throughout cell 4663
+    # two copies of cell 2311 is allowed throughout cell 4623
     # by taking halves. Its upper endpoint doubles exactly.
-    assert cost[2331]==102600442
-    assert cost[4663]==2*cost[2331]+325000
-    assert (cost[2331]+325000)*n*291500000==154388163*2332*SCALE
-    assert all((cost[i]+325000)*2332 >= (cost[2331]+325000)*(i+1)
+    assert cost[2311]==106559647
+    assert cost[4623]==2*cost[2311]+325000
+    assert (cost[2311]+325000)*n*578000000==320653941*2312*SCALE
+    assert all((cost[i]+325000)*2312 >= (cost[2311]+325000)*(i+1)
                for i in range(192*n,768*n))
     return minima
 
@@ -211,7 +211,7 @@ def extend_slopes(program,pairs,large):
         results.append(best[0])
         print("slope cells per unit",n,"minimum and cell",best,flush=True)
     assert next(rows,None) is None
-    assert results[1]>=1912515
+    assert results[1]>=2006471
     return results[0],offsets(coarse)
 
 
@@ -282,12 +282,12 @@ def locations(program,full,large,*,pressure=False):
     near=r.mid.stats([v+r.UNIT for v in updated],1,12*r.N)
     print("below length 12 from cell 1",near,flush=True)
     middle,tail=extend_slopes(program,pairs,large)
-    assert near[0]>=2156700 and middle>=1942334
-    assert all(v>=b for v,b in zip(tail,(1936880,1922569,1922569),strict=True))
+    assert near[0]>=2156700 and middle>=2035426
+    assert all(v>=b for v,b in zip(tail,(2027002,2013795,2013795),strict=True))
     assert 3634241**3 < 48*SCALE**3
-    assert 3634241*154388163 > 1924815*291500000
-    assert 363*154388163*2650000000==100*291500000*5094809379
-    assert min(middle,near[0],tail[0])*2650000000>5094809379*SCALE
+    assert 3634241*320653941 > 2016148*578000000
+    assert 363*320653941*57800000000==100*578000000*116397380583
+    assert min(middle,near[0],tail[0])*57800000000>116397380583*SCALE
 
 
 def main(paired=None, *, tangents=False,pin=None,program=None,pressure=False):
