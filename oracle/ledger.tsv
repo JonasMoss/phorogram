@@ -156,6 +156,7 @@ width-and-price	keep	oracle/sim/homogeneous/check-three-bin.py	421	0
 width-and-price	keep	oracle/sim/homogeneous/check-three-noise.py	1097	0
 width-and-price	keep	oracle/sim/homogeneous/knot-pooling.cpp	1414	0
 width-and-price	keep	oracle/sim/homogeneous/knot.cpp	201	0
+width-and-price	keep	oracle/sim/homogeneous/local-bridge.cpp	588	0
 width-and-price	keep	oracle/sim/homogeneous/local-charge.hpp	1369	0
 width-and-price	keep	oracle/sim/homogeneous/local-coarse.hpp	412	0
 width-and-price	keep	oracle/sim/homogeneous/local-continuous-seed.bin	0	0

@@ -1365,6 +1365,225 @@ The check uses 120 small paths, enumerates partitions using raw
 chord scores including bins wider than $2d$, and checks both
 four-bin packing counts against an interval scheduling recursion.
 
+### Eliminating one full Brownian bridge
+
+**Theorem (Paper).** In the [finite-window problem](#finite-windows-with-unknown-endpoints)
+at zero price one can condition out a whole interval of length $d$.
+Only **one pair of barriers** is needed at each threshold, even with
+both outside cuts free. There is no probability factor for guessing
+the locations or counts of cuts. An independent AI agent reviewed
+this argument. No human has read this.
+
+Use $H\ge6d$, $0<\gamma\le1$, $J=(-d/2,d/2)$ and $D=[-d,d]$.
+Write $W$ relative to its value at $-H$, so it starts at zero on
+this window. For $I=[i,j]$ of length $l\in[d,2d]$ set
+$$
+ q_\lambda(i,j)=\frac{(\Delta W_I+(j^2-i^2)/2)^2}{l}
+                     -\lambda |I\cap D| c(I),\qquad
+ \lambda\in\{0,\gamma\}.
+$$
+Use all widths in $[d,2d]$ in the maxima below. For each endpoint
+pair $(a,b)$ from (W), let $S^\lambda_{ab}$ maximise the sum of
+$q_\lambda$, and $V^\lambda_{ab}$ maximise it subject to **no cut
+in $J$**. Write $V_{ab}=V^0_{ab}$. The latter lists exist since
+one can use both endpoints of $J$ and subdivide the two tails.
+Use $P^\lambda_a(i)$ and $Q^\lambda_b(j)$ for the unrestricted
+maxima on $[a,i]$ and $[j,b]$ respectively.
+
+For $t\in J$ consider $i,j$ with $t-i,j-t\in[d,2d]$. These
+neighbours are outside $J$, and the two remaining tails have
+length at least $d$ for every endpoint pair. Define
+$$
+ \begin{aligned}
+ A_{ij}&=\inf_{a,b}(P^0_a(i)+Q^0_b(j)-V_{ab}),\\
+ B_{ij}&=\sup_{a,b}(P^\gamma_a(i)+Q^\gamma_b(j)-V_{ab}),\\
+ L&=\max\{0,\ \sup_{i,t,j}(A_{ij}+q_0(i,t)+q_0(t,j))\},\\
+ U&=\max\{\sup_{a,b}(V^\gamma_{ab}-V_{ab}),\
+             \sup_{i,t,j}(B_{ij}+q_\gamma(i,t)+q_\gamma(t,j))\}.
+ \end{aligned}
+$$
+Then for $b_0=d^2/12$,
+$$
+ R(d,0)\ \ge\ b_0+\frac{E(L-U-2d\gamma b_0)_+}{2d\gamma}. \tag{BB}
+$$
+The right side tends to $R(d,0)$ as $H\to\infty$ and
+$\gamma\downarrow0$ jointly.
+
+**Proof.** There is at most one cut in $J$. If present, fixing it
+and its two neighbours leaves independent maximisations of prefix
+and suffix scores. Consequently for every $(a,b)$
+$$
+ L\le S^0_{ab}-V_{ab},\qquad S^\gamma_{ab}-V_{ab}\le U.
+$$
+The second bound is exact after taking the supremum over endpoints.
+For any unperturbed winner at those endpoints the same list is
+available for the perturbed score. Thus $L-U\le 2d\gamma C_d$.
+Use $C_d\ge b_0$ and the exact statistic $Z^{\rm ex}_{H,d}$ in (W). All extrema are measurable since on
+bounded sets the scores are uniformly Lipschitz in the path in
+uniform norm, counts are bounded, and feasibility is deterministic.
+
+For convergence choose a successful block on each side, at
+distance greater than $2d$ from $D$, as in the proof of (W).
+For all sufficiently large windows all four maximisations $S,V$
+with either perturbation must use the same two forced cuts. Indeed
+a sublist enclosing a block and staying outside $D$ exists by the
+width cap. It must be an exact unperturbed winner, since any
+improving replacement can be split to respect the cap without
+reducing its score. The maxima therefore factor through those
+two cuts with identical outside contributions. The upper bound
+for $U$ is attained for every endpoint pair. There is a common
+unperturbed winning middle list. If it avoids $J$, $L=0$ is
+exact, and otherwise the same triple $(i,t,j)$ attains the
+unperturbed maximum for every endpoint pair, so $L$ is again
+exact. On this fixed middle span the compact family of feasible
+lists has a unique unperturbed winner almost surely by (W).
+As $\gamma\downarrow0$ any perturbed winners approach it by
+compactness. The score difference divided by $2d\gamma$ lies
+between their $C_d$ and the unperturbed winner's $C_d$, hence
+converges to $C_d(\Pi)$ almost surely. Apply Fatou and (BB).
+
+**Conditioning.** Reveal $W$ off $J$, including both endpoint
+values. Inside $J$ the path is the linear interpolation plus a
+standard Brownian bridge of duration $d$. All $A,B,V$ are already
+known. Each term $q_\lambda(i,t)+q_\lambda(t,j)$ is convex in
+the bridge value at $t$, since on each incident bin the quadratic
+coefficient is $(1-\lambda |I\cap D|/l)/l\ge0$.
+Consequently the events $U\le z$ and $\{U\le z,L\le s\}$ each
+give deterministic conditions on the revealed quantities plus
+the requirement that the bridge at each $t$ belong to a single
+closed interval, possibly empty or unbounded. Intersect all the
+quadratic sublevel intervals at that site. Writing $p$ for
+conditional probability and $v=2d\gamma b_0$, the conditional
+numerator in (BB) is
+$$
+ \int_{\mathbb R}[p(U\le z)-p(U\le z,L\le z+v)]\,dz .
+$$
+This follows by measuring the interval $[U,L-v)$ pathwise.
+For any disjoint intervals $[z,z+\delta)$ a finite lower sum
+uses $\delta[p(U\le z)-p(U\le z,L\le z+\delta+v)]$ per interval.
+No tails have to be bounded for this direction.
+
+Each probability is approachable from above by Gaussian rectangles
+on finite sets of times. For a fixed revealed path the complement
+of each barrier event is a union of open strict violations on the
+separable bridge path space, so countably many suffice.
+For approximation from below one can test the linearly interpolated
+bridge on a refining grid against the entire constraints with a
+uniform margin in score. Bound the interpolation error by the union
+bound for the intervening bridges. This converges at continuity
+thresholds by uniform path convergence and continuity of $L,U$.
+Only the **inner** bridge is integrated out. The remaining
+expectation over the exterior paths in (BB) still requires control.
+
+**Several hidden intervals (Paper).** There is a transfer rule for
+the same conditioning step. Choose finitely many disjoint open gaps
+of length $d$ separated by visible intervals of length at least $2d$.
+Keep the exterior endpoint strips visible and separated from the
+gaps by at least $2d$. In each separating interval choose a closed
+strip of length $2d$. Any feasible list must visit every strip.
+Thus its maximum score is obtained by taking one cut in each strip,
+adding the successive maximum scores between these cuts and the
+outer endpoints, and maximising over the selected cuts. Here each
+successive maximum crosses only one hidden gap. Use $-\infty$ for
+infeasible entries. The same rule holds with a specified gap
+forbidden to cuts.
+
+Condition on all visible Brownian values as above. The random
+tables of successive maxima for the two scores are independent
+**across gaps**. Any joint lower-orthant event in the entries
+from a single gap, including simultaneous thresholds for the two
+scores and different cut pairs, has the same two-barrier form.
+Indeed each list contributing to an entry uses at most one hidden
+cut, and its score is convex quadratic in that value with all
+other terms known. Intersect all the resulting intervals.
+On finite grids this specifies the full law of each transfer
+table and permits repeated independent integration. It gives no
+small bound on the number of table entries or joint thresholds.
+An independent AI agent reviewed this argument. No human has read this.
+
+**A small rectangle error bound (Paper).** On a lattice of $m$
+steps per floor, measure the bridge in units $\sqrt{d/m}$.
+With $z_0=z_m=0$ its density is
+$\sqrt{2\pi m}\prod_{i=1}^m\varphi(z_i-z_{i-1})$.
+For $2\le m\le16$, clip every interval to $[-K,K]$ with
+$K=3\sqrt m$, then use 12-point Gauss–Legendre quadrature on
+panels of length at most four in each coordinate. Positive
+weights permit a single forward pass through the Gaussian
+transitions. In exact arithmetic the absolute probability error
+of a rectangle is below $2\cdot10^{-6}$, uniformly in the
+intervals. An independent AI agent checked the proof.
+No human has read this.
+
+Clipping loses at most $2\exp(-2K^2/m)=2e^{-18}$ by reflection.
+For an order $p$ Gauss–Legendre rule on one panel of length $a$,
+the error is bounded by
+$$
+ \frac{(p!)^4 a^{2p+1}}{(2p+1)((2p)!)^3}
+ \sup |f^{(2p)}|.
+$$
+Indeed interpolate the values and first derivatives at the nodes.
+The integral of the squared monic node polynomial is
+$a^{2p+1}/((2p+1)\binom{2p}p^2)$ by Legendre orthogonality,
+and the interpolant is integrated exactly.
+For $f(x)=\exp(-c(x-u)^2)$ the derivative supremum equals
+$(2p)!c^p/p!$ by the Gaussian Fourier formula, since the
+absolute Fourier integral is attained at $x=u$.
+
+Set $p=12$ and $G=(p!)^3 4^{2p}/((2p+1)((2p)!)^2)$.
+On a clipped interval the total error for a single transition is
+at most $e_1=2KG2^{-p}/\sqrt{2\pi}$. For a product of two
+adjacent transitions it is at most $e_2=2KG/(2\pi)$ by completing
+the square. Telescope the tensor product, changing one coordinate
+at a time. At that coordinate apply the $e_2$ bound, leaving two
+separate chains, each anchored at zero. Integrating or summing
+from their free ends costs at most $1+e_1$ per remaining
+coordinate. Thus the total error including clipping is at most
+$$
+ 2e^{-18}+\sqrt{2\pi m}(m-1)e_2(1+e_1)^{m-2}
+ <2\cdot10^{-6}.
+$$
+This does not bound floating-point errors, the change to a
+lattice model or the outer expectation.
+
+**Lattice diagnostic (Simulation).** Use $d=1.9$, $H=7d$ and
+$\gamma=3/4$, with 1,200 pseudorandom path draws per resolution.
+In risk units divide all score differences by $2d\gamma$.
+Compare the endpoint infimum of $S^0_{ab}-S^\gamma_{ab}$,
+the pathwise right side of (BB), and its finite lower sum with
+step $1/32$ on $[-4,4]$. Evaluate that sum twice, using the
+drawn bridge and then integrating it out on the same exterior
+data. The latter uses the rectangle rule above. The idealised
+quadrature error for the sum is at most $0.000032$ in risk
+units by the two rectangle errors per interval.
+
+| Steps per floor | Secant | (BB) | Sampled sum | Integrated sum | Paired change |
+|--:|--:|--:|--:|--:|--:|
+| 4 | 0.90047 | 0.88814 | 0.85732 | 0.85934 (0.01015) | 0.00202 (0.00583) |
+| 8 | 0.93022 | 0.90810 | 0.87792 | 0.87991 (0.01116) | 0.00200 (0.00586) |
+| 16 | 0.93083 | 0.89837 | 0.86740 | 0.85820 (0.01040) | −0.00919 (0.00634) |
+
+Parentheses show estimated standard errors of the integrated
+sum and of its difference from the sampled sum. The parameters
+were chosen after exploratory runs. Neither grid maxima nor
+grid endpoint choices give a certified approximation direction.
+The simulation does not bound the outer expectation or
+floating-point error. An independent AI agent replayed the
+calculation. No human has read this.
+
+In the [simulation directory](../sim/homogeneous/), run the
+[replay](../sim/homogeneous/local-bridge.cpp) with
+
+~~~sh
+g++ -O3 -std=c++17 local-bridge.cpp -o /tmp/local-bridge
+/tmp/local-bridge --check
+/tmp/local-bridge
+~~~
+
+The checks compare Gaussian marginal and bivariate orthant
+probabilities with the quadrature, replace the hidden ordinates
+to test exterior dependence, and compare both envelopes with
+full path maxima.
+
 ### How large a window at zero price?
 
 **Simulation.** At $d=1.9$, even giving both boundary cuts to the
