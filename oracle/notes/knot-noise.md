@@ -5396,6 +5396,158 @@ range, using zero outside the height cutoff. This convergence
 concerns the graph minima before limiting the observable
 records.
 
+#### Learning which signs to remember
+
+**Proposition (Paper).** A record need not keep a fixed
+number of recent signs. For any deterministic diagram with
+fair independent signs, the following backward calculation
+constructs a lower certificate with at most $K$ records per
+layer. Its error in **mean** is exactly a sum of nonnegative
+local errors, weighted by the original probabilities of
+visiting diagram vertices. It uses the diagram during both
+construction and verification. An independent AI agent checked the proof. No human has read this.
+
+Separate the initial offset. A record specifies a stake $a$
+before the next sign $s\in\{-1,1\}$ and a new record $j_s$
+for each possible sign. The state may depend on the time.
+The signed credit $sa$ has zero expectation given the whole
+observed past. For each diagram vertex $v$ and record $i$
+let $H_t(v,i)$ be the least remaining cost minus all future
+signed credits over possible continuations. At the terminal
+layer it is zero. At step $t$ write $c_s(v)$ for the edge
+cost, $v_s$ for the successor and put
+$$
+ H_t(v,i)=\min_s\{c_s(v)+H_{t+1}(v_s,j_s)-sa\},\qquad
+ M_t(v)=\max_i H_t(v,i).
+$$
+Use a record attaining $M_0$ at the root. Thereafter the
+record follows its own transitions, without reading $v$.
+Therefore $M_0$ plus the offset is a lower bound on the mean.
+
+For a particular $v$, using the existing future records,
+put $x_s=c_s(v)+M_{t+1}(v_s)$. The best new record for
+that vertex goes to a maximising future record on each sign
+and uses $a=(x_+-x_-)/2$. This gives
+$B_t(v)=(x_++x_-)/2$. It follows that for any common set
+of records at this layer, $B_t-M_t\ge0$. Taking expectations
+and telescoping yields
+$$
+ E[\text{cost}]-\text{offset}-M_0
+ =\sum_t E[B_t(v_t)-M_t(v_t)] .
+$$
+In particular one can compare errors on different layers
+without counting completions on which each bet loses.
+
+For any finite innovation law the same proof works with
+one credit per outcome, centred at its conditional average.
+In a deterministic diagram with probabilities depending
+on another observed state, include that state in the
+record and vertex. For a chosen starting vertex give each
+outcome $s$ credit $x_s-E x_s$. For graphs with several
+possible hidden successors per observation, the zero-mean
+certificate remains valid by minimising over those successors
+too. The error identity above uses deterministic vertices.
+
+**Construction.** For the [binary walks](#merging-paths-on-a-binary-walk)
+use integer score units $1/D$ and round each proposed stake
+towards zero. For the first record of a layer try the eight
+most frequently visited vertices or all if fewer. For each
+later choice order vertices by visit probability times
+the additional credit their own proposed record would earn
+over their best current one. Try the first eight with positive
+gain, or all such vertices if fewer. Each time keep the proposal
+giving the largest increase in the visit-weighted mean of the
+current maxima. Stop after $K$ choices or when no vertex could
+improve. The selection rule affects the size of the bound.
+A separate forward pass verifies it by finding the cheapest
+path after subtracting the credits on the graph of reachable
+pairs of diagram vertex and record.
+
+**Finite calculation (Computer-assisted).** At $m=4$ already
+256 records suffice for a lower bound above $r_*$, using all
+$2^{48}$ sign words. This is a comparison for binary walks.
+The checker still constructs all 98,286 states of the largest
+exact layer. The smaller numbers describe the memory of the
+certificate. An independent AI agent checked the code and replayed the calculation.
+No human has read this.
+
+| $m$ | $K$ | Reachable pairs summed over layers before the sink | Mean lower bound rounded down |
+|--:|--:|--:|--:|
+| 2 | 3 | 129 | 0.835290 |
+| 3 | 22 | 10945 | 0.825537 |
+| 3 | 24 | 10970 | 0.835492 |
+| 3 | 32 | 11248 | 0.859471 |
+| 4 | 128 | 1076206 | 0.774591 |
+| 4 | 256 | 1157185 | 0.841600 |
+
+Build [the checker](../sim/homogeneous/local-predict.cpp)
+in the simulation directory with
+~~~sh
+g++ -O3 -std=c++17 local-predict.cpp -o /tmp/predict
+/tmp/predict
+~~~
+Append `--small` to skip the last mesh. The checker verifies
+the error identity against the forward minima, and checks
+the table's truncated lower bounds by integer division.
+It checks $D<2^{47}$, nonnegative diagram costs below $4D$
+and stored remainders within $\pm1024D$. This puts all
+one-step arithmetic within signed 64 bits. Weighted sums
+over at most 48 layers and $2^{48}$ words use signed
+128 bits.
+
+**Two records (Computer-assisted).** On the binary walk with
+$m=2$, every additive lower bound using at most two records
+has mean at most $0.804532<r_*$. The records are read in
+the order used by the diagram. At each sign the transition
+and the credit are arbitrary deterministic functions of the
+layer, the current record and the sign. This allows arbitrary
+real credits, a constant offset and a final payment depending
+on the last record. Together with the calculation above this
+gives a sharp memory threshold of three records in this class
+at $m=2$. An independent AI agent checked the proof and replayed the calculation.
+No human has read this.
+
+The checker verifies that the first five signs do not affect
+the cost. Condition on any one of these five-sign prefixes.
+The initial record for the remaining signs is then fixed.
+For any proposed record dynamics construct an adverse law
+on the remaining signs, giving equal total mass to the two
+signs out of each record at each layer. The record transition
+masses are then the true conditional ones by induction.
+Thus any additive credit has its true conditional expectation
+under this law. It remains to make the mean loss sufficiently
+small, and the conclusion follows for every initial prefix.
+
+At each layer keep the mass of every (diagram vertex, record)
+pair and the mean cost under the current prefix law followed
+by fair independent signs. Within each record sort vertices
+by increasing difference of their expected costs given a
+positive sign minus the corresponding costs given a negative
+sign, with all following signs fair. Assign the positive sign
+to the first half of the record mass, splitting a vertex
+if necessary. This minimises the mean with fair completion
+over all balanced assignments at this step, so cannot raise
+it.
+
+Test all transitions to at most two new records. The four
+bundles defined by old record and sign can be assigned in
+at most eight ways after permuting names. For duplicate
+pairs of mass vectors keep only the larger partial mean,
+since future changes in that mean use only those vectors.
+It is safe to stop branching at or below the target and
+use a fair completion. The numbers of mass pairs considered
+before signs 6 through 17 are
+$$
+ 1,\ 2,\ 8,\ 34,\ 140,\ 542,\ 2239,\ 2136,\ 822,\ 312,\ 24,\ 8 .
+$$
+None of the last eight stays above the target. The same
+checker runs this test with or without `--small`. Masses after
+$t$ signs have denominator $2^t$ by induction on the half
+split. Mean costs have denominator $D\,2^{24}$. There are
+at most 25 terms of size below four including the offset,
+with $D<10^9$, so cost numerators fit in signed 64 bits.
+The final comparisons use signed 128 bits.
+
 #### The number of histories needed for exact grouping
 
 **Theorem (Paper).** At $d=1.9$ and zero price use $m\ge4$
