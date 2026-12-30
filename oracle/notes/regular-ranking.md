@@ -1103,7 +1103,7 @@ with the upper bound on the expected improvement for the squared
 error scores. On the menu the tilt changes the coefficient of $D_m$
 from $1$ to $1+t$ in the score gain. Control the expectation on
 exceptional samples as well as the main event, then bound the
-off-menu contribution using the pair argument in section 15.2.
+off-menu contribution through $n^4$. The infinite tail is handled below.
 For likelihood, section 13 still needs the gain asymptotics and
 the uniform stochastic expansion in Lean. Apply the same tilt to
 its quadratic term and handle the perfect penalty as in section
@@ -1142,4 +1142,14 @@ sufficiently large $n$ and integrability of every measurable
 selected loss, under <code>UnitH1</code>. Use
 $L_m\le A_m+\int f^2\le m+\int f^2$.
 Build with <code>lake build RegularSecond.AIC.Fine</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.extend_tilt</code>](../lean/RegularSecond/AIC/Truncate.lean)
+reduces the squared-error tilted bounds to the finite search
+$1\le m\le n^4$. For either score under <code>UnitDensity</code>,
+add $2D_n$ to the finite upper bound and compare each further
+count to the one-bin term already included. The resulting extra
+expectation is $o(\Gamma)$. The reduction is unconditional.
+The finite-search estimate itself remains open in Lean.
+Build with <code>lake build RegularSecond.AIC.Truncate</code>.
 No human has read this proof.

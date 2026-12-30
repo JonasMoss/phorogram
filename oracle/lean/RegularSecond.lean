@@ -22,6 +22,7 @@ public import RegularSecond.AIC.Joint
 public import RegularSecond.AIC.Crowding
 public import RegularSecond.AIC.Envelope
 public import RegularSecond.AIC.Fine
+public import RegularSecond.AIC.Truncate
 public import RegularSecond.Noise.Share
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main
