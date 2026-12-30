@@ -1,6 +1,32 @@
 module
 
 public import Patterns.Example
+public import Patterns.GroupRisk
+public import Patterns.Third
+public import Patterns.WindowTransfer
+public import Patterns.WindowGap
+public import Patterns.WindowPath
+public import Patterns.WindowShift
+public import Patterns.WindowMean
+public import Patterns.WindowScale
+public import Patterns.WindowLaplace
+public import Patterns.WindowTail
+public import Patterns.WindowClock
+public import Patterns.WindowMove
+public import Patterns.WindowGrid
+public import Patterns.WindowUniform
+public import Patterns.WindowProfile
+public import Patterns.GroupWindow
+public import Patterns.WindowStage
+public import Patterns.WindowEnvelope
+public import Patterns.WindowBridge
+public import Patterns.WindowPatch
+public import Patterns.WindowCheap
+public import Patterns.WindowPlace
+public import Patterns.WindowDebit
+public import Patterns.WindowCharge
+public import Patterns.WindowStrict
+public import Patterns.TemplateExample
 
 /-! # The recursive oracle that cuts into several pieces
 
@@ -15,15 +41,44 @@ pattern of the menu. It knows the density and the sample.
   of the free oracle.
 * `pattern_gap`: every finite menu loses to the free oracle by a fixed margin.
 * `half_third_sixth`: an example with one constant.
+* `Window.dichotomy` proves that for nested finite menus, visibility decides between equal Brownian
+  profiles and a uniform strict gain. `Window.third_gain` applies the strict case to halving
+  with an additional cut at one third.
+* `Template.decision` decides profile equality or uniform gain when adding the base pattern
+  to a finite menu of its templates.
 
 The files are:
 
-* `Tree`: patterns, trees, and a binary tree with the same bins (`PTree.embed_in`), so that facts
+* `Basic`, `Tree`: patterns, trees, and a binary tree with the same bins (`PTree.embed_in`), so that facts
   about one fixed binary tree carry over from `HaarRisk`.
+* `Finite`: a common lower bound on piece lengths and countably many trees.
+* `Cells`, `Visibility`, `Third`: visibility transfers log periods, with an obstruction for thirds.
+* `WindowCost`, `WindowTransfer`: lower bounds on large intervals pass to visible trees.
+* `WindowGap`: a missing mark forces excess bias unless there is a distant cut.
+* `WindowPath`: a continuous path separates an invisible partition from all old trees.
+* `WindowShift`: a finite list of inward shifts works for all positions and widths.
+* `WindowMean`: visibility transfers the mean profile under simultaneous block bounds.
+* `WindowScale`, `WindowLaplace`, `WindowTail`: the split recursion amplifies fixed-interval lower bounds.
+* `WindowClock`, `WindowMove`, `WindowGrid`, `WindowUniform`: one unit-interval lower bound controls all roots.
+* `WindowStage` shows that a uniform probability of saving on one graft implies a gap at every phase.
+* `WindowEnvelope` proves that a linear bound around any Brownian time has uniformly positive probability.
+* `WindowBridge` proves that resampling a bridge preserves the law.
+* `WindowPatch` shows that pathwise gains on a tent neighborhood imply a uniform trial probability.
+* `WindowCheap` and `WindowPlace` control replacement costs and find a node for the target.
+* `WindowDebit` and `WindowCharge` charge the gap to every old competitor, at most one per leaf.
+* `WindowStrict` proves that an invisible tree forces a uniform saving at every phase.
+* `Template` decides whether every ordered tree occurs in some expansion.
+* `TemplateCells` relates expansions to bins. `TemplateWindow` isolates each fixed shape.
+* `TemplateProfile` proves Proposition 11 using the finite test and reachable windows.
+* `TemplateExample` checks the two and three pattern menus for halving.
+* `Group`, `GroupRisk`: adding a missing split can have vanishing mean advantage.
+* `GroupWindow`: the missing midpoint split is visible in a double-length interval.
 * `Prune`, `Value`: short nodes can be pruned, wide bins can be cut, and few trees remain.
 * `Transfer`: the risk changes little if the signal and the noise change little.
 * `Renewal`: a function below a two-term mean of its earlier values follows a periodic profile.
-* `Field`: the recursion for Brownian noise on an interval, its profile, and its concentration.
+* `Homogeneous`: the Brownian recursion on an interval, its profile and its concentration.
+* `WindowProfile`: Wiener scaling supplies the unit bound and proves equality under visibility.
+* `Field`: exports this recursion alongside the interval value and white noise field.
 * `Layout`: block limits give the limit for the oracle.
 * `White`: the limit in Gaussian noise.
 * `Empirical`: the limit for samples. -/

@@ -64,11 +64,11 @@ condition on the tails, and the integral is finite in all these cases.
 | Statement | Status |
 |:--|:--|
 | $0.11826<C<0.32509$ | Paper. [Smoothing bounds, section 3a](../notes/brownian-constant.md), reviewed by AI agents |
-| $0.172709<C<0.238192$ | Computer-assisted. [Moving contacts](../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts), the [bin test](../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin) and the [two-time comparison](../notes/brownian-constant.md#3k-comparing-two-times) await independent review. The [recursive upper bound](../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts) also awaits independent review |
+| $0.172709<C<0.238192$ | Computer-assisted. [Moving contacts](../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts), the [bin test](../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin) and the [two-time comparison](../notes/brownian-constant.md#3k-comparing-two-times) have an [independent AI review](../reviews/histogram-constants.md#moving-contacts-and-the-bin-test). The [recursive upper bound](../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts) has a [partial numerical review](../reviews/histogram-constants.md#partial-review-of-the-upper-bound) |
 | $C<r_*=\frac3{2\sqrt[3]6}\approx0.8255$ | Lean, [`constant_gap`](../lean/Information/Spread.lean) |
 | $C\approx0.220$ | Simulation. [Cell ranges](../notes/constant-c.md#finer-grids-and-longer-windows) give $0.21993$ (sampling SE $0.000071$) with a linear extrapolation. [Point grids](../notes/brownian-constant.md) give $0.2197\pm0.0005$. Both involve judgment. |
 | $C<0.237763$ at one-sided error probability $10^{-12}$ | Simulation. [Supporting slopes](../notes/brownian-constant.md#3l-integrating-the-supporting-slopes) under the independent uniform seed model. Awaiting independent review. |
-| $0.21743\le C\le0.22216$ with 95 percent confidence under ideal sampling, no extrapolation | Simulation. [Paired confidence limits](../notes/brownian-constant.md#paired-confidence-limits-without-extrapolation) include grid and boundary errors. Awaiting independent review. |
+| $0.21743\le C\le0.22216$ with 95 percent confidence under ideal sampling, no extrapolation | Simulation. [Paired confidence limits](../notes/brownian-constant.md#paired-confidence-limits-without-extrapolation) include grid and boundary errors. An AI agent [reviewed coverage and the slope sweep](../reviews/histogram-constants.md#paired-confidence-limits-and-slope-sweep). |
 | The bias is $\frac13$ of $C$ and the noise $\frac23$ | Paper, by scaling (same note, section 7) |
 
 [One command](../sim/constc/README.md#verify-the-bounds) checks the numerical
@@ -146,7 +146,7 @@ $$O+\frac{c\,J^{3/2}}{\sqrt\lambda}+o(\lambda^{-1/2}).$$
   ([`menu_sample_sharp`](../lean/PhiFinite/LawFinal.lean)).
 * *The constant.* $c=2\beta\,\dfrac{-\zeta(1/2)}{\sqrt{2\pi}}\approx1.165\,\beta$, where $\beta$ measures how much the heights of neighbouring bins differ in the
   local model (Lean, [`lawC_eq_zeta`](../lean/PhiFinite/ConstZeta.lean)). [Cell ranges](../notes/constant-c.md#finer-grids-and-longer-windows) give $c\approx0.153$, consistent with $0.152\pm0.005$ from point grids (Simulation). The bounds are
-  $0.01005<c<1.1652$ (Paper, [section 4](../notes/constant-c.md), Proposition 9 refereed by two AI agents). The [averaged test](../notes/constant-c.md#averaging-the-bounded-test) and [Proposition 12](../notes/constant-c.md#an-explicit-gap-below-the-upper-bound) give $0.034318<c<1.16475$ (Computer-assisted, awaiting independent review). The upper bound uses ground state uniqueness.
+  $0.01005<c<1.1652$ (Paper, [section 4](../notes/constant-c.md), Proposition 9 refereed by two AI agents). The [averaged test](../notes/constant-c.md#averaging-the-bounded-test) and [Proposition 12](../notes/constant-c.md#an-explicit-gap-below-the-upper-bound) give $0.034318<c<1.16475$ (Computer-assisted, [AI review](../reviews/histogram-constants.md#grid-correction-and-tracking)). Both use the partially reviewed upper bound on $C$. The upper bound on $c$ uses ground state uniqueness.
 
 **More edges than that.** Let $S$ be a grid with $G$ equal cells and let $f$ not be uniform. For large $n$ the excess $\mathbb E(L_S-L_*)$ is of the order
 $$(nG)^{-1/2}\ \text{ for }n^{1/3}\le G\le n,\qquad G^{-1}\ \text{ for }G\ge n,$$

@@ -43,6 +43,8 @@ So the oscillation is not always small. For halving it is $\pm0.28$ percent of $
 
 So adding $(\frac12,\frac14,\frac14)$ to halving changes nothing, and adding $(\frac14,\frac12,\frac14)$ helps. In a [simulation](../sim/splitconst/add_pattern.txt) the cost falls from about $0.72$ to $0.61$. The two patterns have the same profile when each is used alone (Proposition 8).
 
+For several old patterns, [one missing partition can be harmless](#6-a-missing-partition-with-no-limiting-gain). [Theorem 10](#7-which-additions-lower-the-profile) gives the general criterion (**Paper**). Both directions for finite menus are **Lean** ([WindowStrict](../lean/Patterns/WindowStrict.lean), `Window.dichotomy`).
+
 ## 2. The profile
 
 $W$ is a Brownian motion on $[0,h]$, and
@@ -201,10 +203,854 @@ $$V_{\mathcal T}([0,L])\le V_{\mathcal S}([0,L])-\sum_{Q\in\mathcal Q'}\Delta(Q)
 
 If the old menu has several patterns, step 2 fails. The places of the nodes then depend on the path, and other trees may make the new partition from a node in another place. For fractions, [split-strict.md](split-strict.md) deals with this.
 
-## 6. Open
+## 6. A missing partition with no limiting gain
 
-* **When does a new pattern help, for a general old menu?** The natural claim is that Theorem 9 holds for every finite $\mathcal S$. Part 1 does, with the same proof.
+The extension of Theorem 9 to several old patterns fails. Adding halving
+can change exactly one partition, the fit by two halves. Its contribution
+per unit length vanishes. For the general question in
+[issue 11](https://github.com/JonasMoss/phorogram/issues/11), see [Theorem 10](#7-which-additions-lower-the-profile).
+For a smaller example see [three patterns suffice](#three-patterns-suffice-for-halving).
+Theorem 9 for one pattern and [strictness for fractions](split-strict.md)
+still hold.
+
+**Lean.** Let $S$ contain the ordered leaf lengths of all midpoint trees
+with three, four or five leaves, and $T$ also the two halves. In
+[Group](../lean/Patterns/Group.lean), the menus are finite and
+`old` and `enlarged` are indexed by those shapes.
+Every $T$-tree has a replacement, either an $S$-tree or the
+two halves, giving the same sum for **all** interval costs on every
+root interval (`Grouping.repack`). Using indicators of individual
+cells recovers the entire partition.
+All old sums remain available (`Grouping.inclusion`). The constant cost
+one counts leaves, and two is impossible for $S$ (`Grouping.missing`).
+
+Work upwards. Each child is completely grouped or has one split left
+over. Group the parent with any leftover splits. With two or three
+splits the group closes as an old pattern, otherwise one split stays
+open. If only the root split is left and a child was nontrivial, reopen
+that child's top group and include the root. This needs at most four
+splits. The ordered endpoints are preserved by midpoint subdivision.
+
+**Lean.** In the Brownian model of section 2 the difference of the two
+mean costs per unit length tends to zero
+([GroupRisk](../lean/Patterns/GroupRisk.lean), `Grouping.mean_gap`).
+The proof uses a single standard Brownian path $B$ on $[0,1]$ and the
+normalized cost on a cell $[x,y]$,
+$$
+ L^2(y-x)^3/12 + \frac{(B(y)-B(x))^2}{L(y-x)}.
+$$
+The old menu can make four quarters. Their bias is smaller than that
+of the two halves, so the normalized advantage is at most the quarters'
+noise, an integrable random variable divided by $L$. This holds on
+each path. At every $x$, any two limits along $L=2^j e^x$ agree
+(`Grouping.same_phase`).
+
+**Lean.** [GroupWindow](../lean/Patterns/GroupWindow.lean) checks
+the [window test](#71-equality) directly. Although the inclusion is
+strict (`Grouping.strict_inclusion`), every enlarged partition
+appears exactly in an old window (`Grouping.exact_window`).
+For the missing two halves, take four quarters of $[0,2]$ and keep
+$[0,1]$. For $x$ in the window, charge one for each cell containing
+$x$ in its interior. The sum vanishes exactly at knots. This makes
+the replacement argument above apply to knot sets and proves
+`Grouping.sees_enlarged`. Hence both menus share a Brownian profile
+(`Grouping.shared_profile`). No human has read this proof.
+
+**Paper.** There are $2+5+14=21$ old patterns. A nontrivial midpoint
+partition determines its tree by recursion on the halves. We can also
+bound the gain at finite length. If $D_j$ is the total cost of $j$
+equal cells and $V_S,V_T$ the infima on $[0,L]$, then $V_T=\min(V_S,D_2)$ and $V_S\le D_4$.
+The two independent standardized midpoint contrasts in the halves
+give $D_4-D_2=Z-L^3/64$ with $Z\sim\chi^2_2$. Hence
+$$
+ 0\le g_S(\log L)-g_T(\log L)
+ \le L^{-1}\mathbb E(Z-L^3/64)_+
+ = 2L^{-1} e^{-L^3/128}.
+$$
+No independence from the chosen partition is needed. For a constant
+profile example use the split $(1/3,2/3)$ throughout. Grouping is the
+same. The saved bias becomes $L^3(s-s^2)/12$ for
+$s=(1/3)^3+(2/3)^3$, and the noise difference still has two degrees of
+freedom. Both piece lengths occur in the old menu and their logs have
+irrational ratio. No independent AI referee has checked these paper
+arguments. No human has read this section.
+
+## 7. Which additions lower the profile?
+
+The test is local. Look at the knots that can occur in a window of a
+larger old tree. A difference at the root can disappear in the limit,
+as in [section 6](#6-a-missing-partition-with-no-limiting-gain).
+
+Write $S\subseteq T$ for nonempty menus satisfying (0) with a common
+$\eta$. Include both endpoints in the knot set of a partition. Call a
+partition of $[0,1]$ **visible from $S$** if its knot set is a Hausdorff
+limit of sets
+$$
+ \{0,1\}\cup(K\cap[0,1]),
+$$
+where $K$ is the knot set of a finite $S$-tree on **any** interval
+containing $[0,1]$. The root interval may change with the approximation.
+In particular, several cuts can approach the same point. The definition
+on any other window is by affine rescaling.
+
+**Theorem 10.** If every finite $T$-tree partition is visible from $S$,
+then $P_T=P_S$. Otherwise some $\kappa>0$ satisfies
+$P_T(x)\le P_S(x)-\kappa$ for every $x$.
+
+**Lean.** For finite nonempty menus, [WindowStrict](../lean/Patterns/WindowStrict.lean),
+`Window.dichotomy`, proves both directions for the Brownian profiles
+of section 2. The only assumption beyond finiteness and nonemptiness
+is menu inclusion. See [equality](#71-equality) and the
+[proof of strict gain](#finite-menus-in-lean). No human has read
+the formal proof.
+
+**Lean. A bound before the limit.** For the same finite nonempty
+$S\subseteq T$, if visibility fails, the positive margin $\kappa$
+in Theorem 10 can be chosen so that the Brownian mean costs per unit
+length in section 2 also satisfy
+$$
+ g_T(\log L)\le g_S(\log L)-\kappa \qquad (L\ge24).
+$$
+[WindowStrict](../lean/Patterns/WindowStrict.lean),
+`Window.risk_and_profile_gain`, uses the same successful blocks for
+both bounds. The length cutoff comes from fitting blocks of length
+12. It is sufficient and independent of the menus. The magnitude of
+the margin depends on the menus. No human has read this proof.
+
+**Paper.** For general menus satisfying (0), two AI agents
+[independently reviewed both directions](../reviews/split-patterns-referee.md#independent-reviews-of-theorem-10)
+and found no substantive gap. No human has read this section.
+
+**Why test whole trees?** Let $S$ allow only halving and let $T$ also
+allow a cut at one third. That cut alone is visible. Halve $[-1/3,1]$
+and clip to $[0,1]$. Now make four quarters of $[0,1]$ and split the
+second at one third. Two interior cells have lengths $1/12$ and $1/4$.
+Their ratio $1/3$ cannot be a limit of integer powers of two. This
+rules out visibility by the interior cell argument in section 7.1.
+
+**Lean.** The same example gives a strict improvement at every phase
+([WindowStrict](../lean/Patterns/WindowStrict.lean), `Window.third_gain`).
+Lean checks failure of visibility via the delay group, as explained below.
+
+**Paper. Reduction for general menus.** We use the Brownian profiles of section 2.
+It suffices to consider countable menus. In each arity take countable
+dense subsets, keep the inclusion and one fixed old pattern, and retain
+the finitely many patterns of a witness to failure if there is one. The
+closure of the clipped knot sets is unchanged, since one can approximate
+each finite tree on the same root interval. Adding the window endpoints
+ensures continuity at the boundary. Path continuity preserves the
+unrestricted Brownian infima. Proposition 6 then gives the same profiles
+by taking limits along $x+jh$, where $h=-\log p>0$ for any piece $p$
+of the fixed pattern. We impose the auxiliary width and location
+constraints only after this reduction.
+
+### 7.1 Equality
+
+**Lean.** For finite nonempty menus, [WindowProfile](../lean/Patterns/WindowProfile.lean)
+proves the equality direction of Theorem 10. Under inclusion and
+visibility, `Window.common_profile` gives one Brownian profile for
+both menus. `Window.profile_eq` identifies any two such profiles.
+The proof below explains how to pass from visibility to a comparison
+of costs, then from one fixed interval to all intervals at once.
+No human has read the Lean proof.
+
+**Lean.** [Visibility](../lean/Patterns/Visibility.lean) defines the
+window test on the actual bins of a pattern tree.
+`Visible.log_ratio` proves the interior ratio claim below.
+`Sees.delays_le` gives inclusion of the closed delay groups and
+`Sees.periods` transfers periods of any continuous function. These
+results allow arbitrary menus, even without (0). The test uses two
+interior cells of equal length, given by taking the first child then
+the second and vice versa. Split just one of them once more. In
+[Third](../lean/Patterns/Third.lean), `Third.cut_visible` and
+`Third.iterates_fail` check that a cut at one third is visible from
+halving but the enlarged menu fails the test. No human has read this.
+
+**Paper.** For the proof of equality under (0), suppose every finite $T$-tree partition is visible.
+
+**Periods.** Take two cells of such a partition with all four ends
+strictly inside the window. The $S$-cells containing their midpoints
+converge to these cells, since the nearest knots on either side converge
+to the two ends. The log ratio of their lengths therefore belongs to
+$\overline{H_S}$, the closed group of old delays. Make two such cells
+by sufficiently many cuts. Split one by any pattern of $T$, leaving the
+other as a reference. Subtracting the old log ratio from each new one
+gives $\log p\in\overline{H_S}$ for every piece $p$ of $T$. Hence
+$H_T\subseteq\overline{H_S}$, and $P_S$ has all these periods.
+
+**Interior blocks.** Fix $0<\gamma<1/4$ and a $T$-tree partition of
+$[0,1]$ of mesh less than $\gamma/2$. Except for length at most
+$2\gamma$ at the two ends, it is a union of blocks with the following
+properties.
+
+* Each block is a union of consecutive whole cells, has length $\ell$
+  in $[\eta\gamma,\gamma]$ and has $\log\ell\in\overline{H_S}$.
+* Its cells are made by an old tree on the block, allowing limits of
+  patterns of $S$.
+
+Indeed, in each approximating $S$-tree stop at the first nodes of length
+at most $\gamma$, or at an earlier terminal cell. Every stopped node has
+length at least $\eta\gamma$. Keep those wholly inside the window.
+For sufficiently good approximations all clipped gaps are shorter than
+$\gamma$, so a long terminal cell cannot be kept. Among nodes meeting
+the open window, at most one per end is lost and its clipped part is
+at most $\gamma$ long.
+
+Pass to a subsequence with the same number of kept nodes and convergent
+endpoints. Their descendant trees have bounded depth along this sequence.
+If the target has $N$ knots, a path of $N$ cuts would supply at least
+$N+2$ endpoints separated by at least $\eta^N\eta\gamma$, by stopping
+all siblings as soon as they branch off. Such a set cannot approach the
+$N$ knots. Arity is bounded too. Pass again to fixed shapes with
+converging patterns. All limiting block knots belong to the target,
+and each target knot strictly inside a block is attained there by
+Hausdorff convergence. Thus the cells agree exactly. For any one cell
+of length $a$ in a limiting block, $\log a\in H_T$ and
+$\log(a/\ell)\in\overline{H_S}$ by the two descriptions. This proves the
+claim about $\log\ell$.
+
+**Cost.** Use section 3 with $m=L$, $u(x)=x$ and $v=1$ on $[0,1]$.
+This is the cost per unit length in section 2 by Brownian scaling.
+Uniformly over intervals $I$ of length $\ell\ge\eta\gamma$, the old
+infimum satisfies, for fixed $0<\rho<1$,
+$$
+ V_I^S\ \ge\ \ell\,g_S(\log(L\ell))-\ell\rho^2/12-o_{\rm P}(1).
+$$
+For large $L$ prune at the first nodes of length at most $\rho/L$.
+The extra bias is at most $\ell\rho^2/12$, noise cannot grow, and the
+remaining widths are at least $\delta/L$ with $\delta=\eta\rho$.
+Thus $V_I^S\ge (U_I^\delta)^2-\ell\rho^2/12$ in the notation of
+Lemma 7 with $u(x)=x$ and $v=1$.
+
+One measurable error $Z_L=o_{\rm P}(1)$ gives
+$U_I^\delta\ge\mathbb E U_I^{\delta/2}-Z_L$ for **all** these
+intervals before the tree is chosen. Indeed, use the grid in Lemma 7
+with $\xi=L^{-6}$. Transport to the grid and back relaxes the width
+parameter from $\delta$ to $3\delta/4$ and then $\delta/2$. For the
+linear signal the square root of the bias term is multiplied by
+$(|I'|/|I|)^{3/2}$ on moving from $I$ to $I'$, so its change is
+$O_{\eta,\gamma}(L\xi)$. The noise estimate uses the modulus of
+ordinary Brownian motion. With $r_L$ bounding the transport error in
+either direction as in Lemma 7, one can take
+$$
+ Z_L=\max_{I'\in\mathcal G,\ |I'|\ge\eta\gamma/2}
+ \left|U_{I'}^{3\delta/4}-\mathbb E U_{I'}^{3\delta/4}\right|
+ +r_L+\mathbb E r_L .
+$$
+Equation (3) controls the maximum and $\mathbb E r_L\to0$.
+
+The means $\mathbb E U_I^{\delta/2}$ are uniformly bounded by pruning
+and section 3.3. Squaring the positive part of the lower bound costs
+$o_{\rm P}(1)$ uniformly. By (3),
+$$
+ (\mathbb E U_I^{\delta/2})^2
+ \ge \mathbb E[(U_I^{\delta/2})^2]-1/L
+ \ge \mathbb E V_I^S-1/L .
+$$
+Section 3.3 now gives the displayed bound. By path continuity the cost
+of a fixed finite tree with limiting patterns is at least the
+unrestricted old infimum on its block.
+
+A tree within $1/L$ of the $T$-infimum has cost $O_{\rm P}(1)$ since
+$g_T$ is bounded. The bias of one cell of width $a$ is $L^2 a^3/12$,
+so with probability tending to one the mesh condition holds. Discard
+the two end parts and sum over at most $1/(\eta\gamma)$ blocks.
+Proposition 6 and the period calculation give
+$$
+ V_{[0,1]}^T\ \ge\ (1-2\gamma)P_S(\log L)-\rho^2/12-o_{\rm P}(1).
+$$
+The lower bound passes to the mean by nonnegativity and boundedness of
+the deterministic terms. Let $L$ tend to infinity along any fixed phase
+of a common period, then let $\rho,\gamma$ decrease to zero. This gives
+$P_T\ge P_S$. Inclusion gives the reverse inequality.
+
+**Lean.** The deterministic step has a direct proof in
+[WindowTransfer](../lean/Patterns/WindowTransfer.lean).
+`Window.transfer` assumes visibility, an old piece floor $0<\eta\le1$,
+$0<\gamma<1/4$, a nonnegative cell cost $d$ continuous at every
+positive-width interval, and a continuous function $P$ with every old
+delay as a period. Suppose that on **every** subinterval of $[0,1]$
+with length $\ell\in[\eta\gamma,\gamma]$, every old tree has total
+cost at least $\ell P(\log\ell)$. Then every new tree of mesh at most
+$\gamma/2$ costs at least $(1-4\gamma)P(0)$ on $[0,1]$. No human has
+read this proof.
+
+Here is how the proof handles clusters of cuts. For a fixed target
+tree of shortest leaf $m$, use an approximation of error $\delta$
+with $4\delta<m$, $2\delta<\eta\gamma$ and
+$2\delta<\eta(m-2\delta)$. In a retained block the endpoints are
+near distinct target marks. Hence its length is at least $m-2\delta$,
+and the same holds recursively because every child has length greater
+than $2\delta$. [WindowCost](../lean/Patterns/WindowCost.lean)
+proves that the two marks next to a terminal cell are consecutive.
+Charge each target cost at the midpoint of its cell. Continuity at
+the finitely many target cells and the period calculation let the
+charge on a block pay its lower bound up to an arbitrarily small
+error per unit length. The proof charges only $[2\gamma,1-2\gamma]$
+so that blocks meeting it are strictly inside the window. This explains
+the factor four in Lean.
+
+**Lean.** The intermediate comparison in [WindowMean](../lean/Patterns/WindowMean.lean)
+uses the Brownian cost per unit length of
+[GroupRisk](../lean/Patterns/GroupRisk.lean). Take finite nonempty
+$S\subseteq T$ with visibility and an old piece floor $0<\eta\le1$.
+Let $L_n\to\infty$. Suppose $P$ is continuous with every old delay
+as a period, and the old mean cost differs from $P(\log L_n)$ by
+$o(1)$. The interval estimate `Window.Simultaneous` says that for each
+$0<\gamma<1/4$, for all large $n$, one measurable event of probability
+at least $1-\gamma$ gives the following bound almost surely on that
+event. On every subinterval of $[0,1]$ of length
+$\ell\in[\eta\gamma,\gamma]$, every old tree costs at least
+$\ell(P(\log L_n+\log\ell)-\gamma)$.
+
+Given this estimate, `Window.mean_transfer` gives the same mean approximation for
+$T$ along that sequence. It needs no assumption of convergence for
+$T$. A tree with a cell wider than $\gamma/2$ costs at least
+$L_n^2(\gamma/2)^3/12$ by bias alone. This removes the mesh restriction
+before taking the infimum. The proof integrates on the single event,
+uses inclusion for the upper bound and lets $\gamma$ decrease to zero.
+The next two results supply the event from a bound on the unit
+interval. No human has read this proof.
+
+**Lean. An exponential bound for finite menus.** Here is a way to
+handle the probability on the grid using just the split recursion.
+Write $D=L(r-l)$ for physical length and $V$ for the old optimum on
+$[l,r]$ divided by $r-l$, in the normalization of section 3.
+Take a finite menu with piece floor $\eta\in(0,1]$, Brownian noise
+and any function $P$ bounded above with every old delay as a period.
+
+[WindowTail](../lean/Patterns/WindowTail.lean), `Window.amplify`,
+proves the following implication. Suppose that for each $e>0$
+the probability of $V<P(\log D)-e$ tends to zero as $D$ grows,
+uniformly in the **choice of a deterministic interval** with $l\ge0$.
+Then for each $e>0$ there are $d>0$ and $D_0$ such that
+$$
+ \Pr\{V<P(\log D)-e\}\le \exp(-dD)\qquad(D\ge D_0).
+$$
+This bounds each probability separately. The interval can depend on
+$L$. The proof requires no initial rate.
+
+Write $e=3u$. Bound the expectation of
+$\exp\{\theta D(P(\log D)-2u-V)\}$ by $c\in(0,1]$ with
+$|S|c\le1/2$. On $[\eta M,M]$ put $\theta=K/M$. On the event
+$V\ge P(\log D)-u$ the integrand is at most $e^{-\eta Ku}$.
+Choose $K$ large to make this at most $c/2$. Elsewhere it is at
+most $e^{KC}$ with $C\ge\max(0,\sup P)$. Now take $M$ large by
+the hypothesis. Beyond this band a terminal cell costs at least
+$D^2/12$ per unit length, so its contribution is at most $c/2$.
+
+[WindowScale](../lean/Patterns/WindowScale.lean) proves affine
+rescaling and joint independence of the child optima. The profile
+is unchanged at each child. Thus the expected contribution of a
+split with $k$ children is at most $c^k\le c^2$.
+[WindowLaplace](../lean/Patterns/WindowLaplace.lean),
+`Window.propagate`, bounds the maximum by the sum over the root
+choices and inducts in steps of $\eta M$. Markov's inequality gives
+$d=\theta u$. No human has read these proofs.
+
+**Lean. From one interval to all intervals.** For a finite nonempty
+menu $S$ with piece floor $\eta\in(0,1]$, take a continuous $P$
+with the old delays as periods. Suppose that on the unit interval
+under Wiener measure the probability of an optimum below
+$P(\log D)-e$ tends to zero as $D\to\infty$ for every $e>0$.
+[WindowUniform](../lean/Patterns/WindowUniform.lean),
+`Window.simultaneous`, then gives `Window.Simultaneous` above for
+any Brownian motion and any sequence $L_n\to\infty$.
+`Window.transfer_of_unit` applies this to visible finite menus.
+
+[WindowClock](../lean/Patterns/WindowClock.lean) reduces each
+deterministic interval to the unit interval by Brownian scaling.
+Use $N=\lceil L^8\rceil$ mesh cells. The exponential estimate controls
+all grid intervals of length at least $\eta\gamma$ at once. Pairs
+of points within $1/N$ lie in one of $N+1$ windows of length $2/N$.
+The [fourth moment of the unit oscillation](../lean/Penalised/Fourth.lean)
+bounds the probability of any increment above $1/L$ in absolute
+value within those windows by $O(L^4/N)$.
+
+[WindowMove](../lean/Patterns/WindowMove.lean) rounds the root
+outwards. For fixed $0<\varepsilon\le1$ and large $L$, prune at
+width $\varepsilon/L$ before moving the tree, so all surviving
+widths are at least $\eta\varepsilon/L$. Pruning can only decrease
+the noise. Every width grows by a factor between $1$ and
+$1+\varepsilon$. Each surviving increment changes by at most $2/L$.
+The new cost therefore stays below $(1+\varepsilon)^3$ times the
+original cost plus $2\varepsilon$ per unit length.
+[WindowGrid](../lean/Patterns/WindowGrid.lean) uses continuity and
+periodicity of $P$ to absorb this loss and the change of log length.
+Choose $\varepsilon$ small compared with $\gamma$ before sending
+$L$ to infinity. No human has read these proofs.
+
+**Lean. Applying the profile theorem.** [Homogeneous](../lean/Patterns/Homogeneous.lean),
+`exists_profile`, supplies a continuous periodic profile and convergence
+in mean absolute deviation for every finite nonempty menu.
+[WindowProfile](../lean/Patterns/WindowProfile.lean), `Window.fold_rel`,
+identifies the cost on $[l,r]$ with $r-l$ times the cost of the same
+tree on a rescaled path at log length $\log(L(r-l))$.
+`Window.canonical_law` shows that the rescaled Wiener path on the unit
+interval has the [canonical law](../lean/HaarRisk/PathLaw.lean).
+
+Markov's inequality now gives `Window.unit_lower`, so
+`Window.profile_simultaneous` supplies the interval estimate for any
+Brownian motion. Taking the absolute value after integrating gives
+`Window.mean_profile`, the other input to `Window.transfer_of_unit`.
+Thus both profiles approximate the enlarged mean cost. Choose any
+piece of $T$ and let $d>0$ be its negative log length. Visibility
+makes $d$ a period of the old profile too. Along $L_n=e^{x+nd}$ the
+difference of the two approximations is constant and tends to zero.
+This proves equality at each $x$. No human has read this proof.
+
+### 7.2 Strict gain
+
+Let $K$ be the knot set of a finite $T$-tree that is invisible from
+$S$, including $0,1$. Use **total** Brownian costs on $[0,L]$. We give
+the changes to [the block argument for fractions](split-strict.md#2-proof)
+in detail, since the old trees can make clusters of cuts and the
+position of the new tree depends on the path.
+
+**A fixed loss for missing a mark.** Write $\beta$ for the bias of $K$
+on the unit interval. There is at least one inner knot. Every proper
+subset retaining both ends has strictly larger bias, by strict
+superadditivity of the cube. Choose $0<d<1/16$ so that the least such
+increase times $\eta^3$ exceeds $8d$. Choose $a>0$ smaller than the
+distance of $K$ from the closure in the definition of visibility and
+smaller than a third of the shortest target gap.
+
+Consider a window $J$ of length $s\in[\eta,1]$ and use relative
+coordinates in it. Take an old tree on an interval containing $J$. If
+every cut inside $J$ lies within $a$ of a mark of $K$, at least one
+inner mark has no cut within $a$. Regard both ends as
+occupied. For each consecutive pair of occupied marks a distance $b$
+apart, a single cell spans at least $s(b-2a)$ of the window.
+These cells are distinct because each occupied inner neighborhood has
+a cut. Thus even the bias, counting the full cells, is at least
+$\beta s^3+6d$ after decreasing $a$ if necessary, by continuity for
+the finitely many subsets.
+
+**Lean.** [WindowGap](../lean/Patterns/WindowGap.lean) proves a
+localized version. For any invisible finite target tree on $[0,1]$,
+`Window.invisible_gap` gives $a,\rho>0$ such that every old tree on
+any containing interval either has an interior cut at distance at
+least $a$ from every target mark or satisfies
+$$
+ \sum_I |I\cap[0,1]|^3 \ge 12\beta+\rho .
+$$
+Here $I$ runs over its leaves. This holds for arbitrary menus.
+On a window of length $s\ge\eta$ the excess bias is at least
+$\eta^3\rho/12$. No human has read the proof.
+
+To see why clusters are harmless, let $m$ be the shortest target
+cell and fix $0<c<1$ with $c^3(12\beta+m^3)>12\beta$.
+In the absence of a distant cut, send each clipped endpoint to a
+target mark within $a$. Choose $a$ below the visibility obstruction
+and $2a\le(1-c)m$. Some inner mark $p$ is missed. Charge each target
+cube at its midpoint and an extra $m^3$ just after $p$. Between two
+distinct image marks a distance $b$ apart the total charge is at most
+$b^3$. Indeed, when they straddle $p$, each intervening cell is at
+most $b-m$ long and $b(b-m)^2+m^3\le b^3$. A clipped leaf spanning
+these marks has length at least $cb$. Equal images incur zero
+charge. Summing the differences in cumulative charge gives
+$\rho=c^3(12\beta+m^3)-12\beta$.
+
+**Allow the new cuts one block at a time.** Take disjoint blocks of
+radius $R+2$ in $[0,L]$, with $R$ large and $\eta R>1$. Initially allow
+only $S$. In an activated block allow $T$ at any node wholly contained
+in that block. Write $e,e'$ for the infima just before and after
+activating the block centered at $c$. All costs are measurable by
+countability. The earlier blocks can be arbitrary.
+
+Use a base path $W_0$ satisfying
+$$
+ |W_0(x)-W_0(c)|\le\delta\quad (|x-c|\le R+2),\qquad
+ |W_0(x)-W_0(c)|\le |x-c|\quad (|x-c|>R+2).
+$$
+Here are three estimates using just one fixed pattern of $S$.
+
+1. For any interval of length $b>R$ meeting $[c-1,c+1]$, splitting
+   it once on $W_0$ costs at most $b^3/12-1$. Indeed the bias saved is
+   a fixed positive multiple of $b^3$, and total noise after the cut
+   is $O_\eta(b)$, since all values relative to $W_0(c)$ have size at
+   most $b+1$ for $\delta<1$. Fix $R$ this large.
+2. A leaf of length in $(1,R]$ containing $c$ can be split on $W_0$
+   at no extra cost. The noise after the cut is $O_\eta(\delta^2)$
+   and the bias saving is bounded below.
+3. On any interval inside the block of length in $[\eta R,R]$, an
+   old tree on $W_0$ costs at most $d/2$. Split to a fixed depth so
+   the bias is below $d/4$, then take $\delta$ small. The number of
+   cells is fixed and their lengths are bounded away from zero.
+
+**Choose the window.** Start with a tree within $d/2$ of $e(W_0)$.
+Follow a branch containing $c$ to the first node $J$ of length at
+most one, extending any premature leaf by estimates 1 and 2. Thus
+$s=|J|\in[\eta,1]$ and $J\subset[c-1,c+1]$. For $x\in J$ put
+$$
+ w_J(x)=H\min\{1,\operatorname{dist}((x-\inf J)/s,K)/a\}
+$$
+and put it equal to zero elsewhere. Choose $H$ with
+$(H-3)^2/(2R)>1$, $H>3$. Use a piecewise linear shift $w$ from a
+**fixed finite list** with support inside $J$ and
+$\|w-w_J\|_\infty\le\delta$. Such a list exists in coordinates
+relative to $c$. Round both endpoints inwards to a sufficiently fine
+mesh and use the tent for that smaller window. The family is uniformly
+continuous in the endpoints for lengths at least $\eta/2$, including
+across the zero extensions.
+
+Place the prescribed $T$-tree on $J$. All outside cells see unchanged
+increments, and the noise at the fixed target cells is $O_K(\delta^2/\eta)$
+since the shift is small at their endpoints. Choose $\delta$ small
+enough for this to be at most $d/2$. Consequently
+$$
+ e'(W_0+w)\le e(W_0)+\beta s^3+d .
+$$
+
+**Compare every competitor.** In a tree allowed before activation on
+$W_0+w$, stop at the first nodes of length at most $R$, or at earlier
+leaves. Select the stopped intervals meeting the interior of $J$ in
+positive length. There are at most two since each has length at least
+$\eta R>1$. Intervals of length at most $R$ are wholly inside the
+block. On $W_0$ replace their subtrees by estimate 3, at total cost
+at most $d$. Outside the selected intervals the shift vanishes.
+
+If a selected interval is a long terminal leaf, use estimate 1 there
+on $W_0$. Its shifted cost was at least its bias, so the saving is at
+least one, enough even after paying $d$ on the other interval.
+Otherwise the selected intervals have total length at most $2R$.
+Their cuts inside $J$ are those of an old tree clipped to $J$, since
+every node split with a pattern outside $S$ is inside an earlier block
+and can be pruned without changing these cuts. If no inner cut is far
+from the marks, the bias bound above applies. If a cut is at distance
+at least $a$ from the marks in relative coordinates, the path there
+differs from its value at the leftmost selected endpoint by at least
+$H-3\delta$. Cauchy–Schwarz along the intervening cells gives noise
+at least $(H-3\delta)^2/(2R)>1$. In all cases, since $\beta\le1/12$,
+$$
+ e(W_0+w)\ge e(W_0)+\beta s^3+5d .
+$$
+
+**Lean.** [WindowPath](../lean/Patterns/WindowPath.lean) checks the
+local comparison including the noise. Use coordinates relative to
+$J$, with physical length $s$. Write $w$ for the path in these
+coordinates. The cost of a cell of relative width $b$ is
+$s^3 b^3/12+(\Delta w)^2/(sb)$.
+
+`Window.separate` proves the following for each invisible target tree,
+$\eta>0$ and length bound $B>0$. There are $a,H,\delta,g>0$ such
+that for every $\eta\le s\le1$, every old tree and every range
+$[L,U]$ with ends marked by that tree, containing $[0,1]$ and of
+physical length at most $B$, the following holds. If $w$ is within
+$\delta$ of the tent above throughout $[L,U]$, the old cost on that
+range alone exceeds the target cost on $[0,1]$ by at least $g$.
+The tent is zero off $[0,1]$. The same statement applies after
+centering the path by a constant, since costs use increments.
+
+For a distant cut, sum $2v-b'\le v^2/b'$ from $L$ to the cut,
+with increment $v$ and physical width $b'$. This needs a larger
+$H$ than the Cauchy–Schwarz estimate but works for every old tree.
+If there is no distant cut, use the clipped bias bound. On the target tree
+the noise is at most $4\delta^2/(\eta m^2)$.
+`Window.third_separation` gives an example with $S$ halving and
+$T$ allowing halving and thirds. No human has read these proofs.
+
+**Lean.** [WindowShift](../lean/Patterns/WindowShift.lean) proves
+the finite choice of shifts. With the same target, $\eta$ and $B$,
+`Window.finite_separation` gives a fixed finite list and positive
+$\varepsilon,g$. For every left endpoint $b\in[-1,0]$ relative
+to the center and every length $s\in[\eta,1]$, some list member
+vanishes at and outside the endpoints of $[b,b+s]$ and yields the
+preceding gap $g$ when added to any base path bounded in absolute
+value by $\varepsilon$ on the selected range. This choice works
+simultaneously for all eligible old trees.
+
+Take a finite net of pairs (left endpoint, length) with error less
+than $e$ in each coordinate. Move each left endpoint right by $e$
+and shorten each length by $3e$. The resulting interval lies inside
+the actual one and retains length at least $\eta/2$ for $6e<\eta$.
+Uniform continuity makes the shift error at most half the path
+tolerance. The other half covers the base path. No human has read
+this proof.
+
+**Probability and summation.** Put $D=R+2$. The two processes
+$W(c+t)-W(c)$ and $W(c-t)-W(c)$, each run out to its respective
+boundary, are independent Brownian motions under the original law.
+This uses disjoint increments without conditioning on $W(c)$.
+Each stays within $\delta$ of zero up to time $D$ with positive
+probability. Given this initial segment, the probability of subsequently
+crossing either linear bound is at most $2e^{-2(D-\delta)}$ by the
+exponential martingale inequality. Thus the base event has probability
+at least $p>0$ independently of $L,c$.
+
+Put $E=\{e-e'\ge4d\}$. On the base event some shift from the list
+takes the path into $E$. For each deterministic shift in that list,
+Cameron–Martin and Cauchy–Schwarz give
+$$
+ \Pr(W+w\in E)\le e^{\|w'\|_2^2/2}\Pr(W\in E)^{1/2}.
+$$
+Let $N$ be the list size and $A$ the largest $\|w'\|_2^2$. A rounded
+window of length $s'\ge\eta/2$ has slopes bounded by $H/(as')$ on
+that window and zero outside, so $A\le 2H^2/(a^2\eta)$. Both $N$ and
+$A$ are independent of the block and $L$. Taking the union over the
+list gives
+$$
+ p\le N e^{A/2}\Pr(E)^{1/2},\qquad
+ \Pr(E)\ge q:=p^2e^{-A}/N^2>0.
+$$
+This allows the choice of shift to depend on the path.
+
+Activate $\lfloor L/(3D)\rfloor$ blocks with centers $D+3jD$ starting
+at $j=0$. Each activation saves at least $4dq$ in expectation since
+$e'\le e$ on every path. The first infimum is the $S$-optimum and the
+last one is at least the unrestricted $T$-optimum. Telescoping needs
+no independence between blocks. For $L\ge6D$ this yields
+$$
+ g_S(\log L)-g_T(\log L)
+ \ge \frac{4dq}{L}\left\lfloor\frac{L}{3D}\right\rfloor
+ \ge \frac{4dq}{6D}.
+$$
+Proposition 6 along any common period gives the claim with
+$\kappa=4dq/(6D)$.
+$\square$
+
+### Finite menus in Lean
+
+**Lean.** [WindowStage](../lean/Patterns/WindowStage.lean)
+reduces the finite-menu strict gain to one uniform probability bound.
+Take nonempty finite $S\subseteq T$ and fix one $T$-tree $u$. Use
+total costs on $[0,L]$. At stage $n$ optimize over $S$-trees, allowing
+the graft of $u$ on any leaf contained in $[12j+5,12j+7]$ for some
+$0\le j<n$. This restricted activation suffices. The initial value
+is the old optimum, and every stage costs at least the unrestricted
+new optimum (`Window.unrestricted_le`). The infima are measurable
+and integrable.
+
+The intermediate bound `Window.Trials` asks for $g,q>0$ such that
+whenever $12(n+1)\le L$, going from $n$ to $n+1$ saves at least $g$
+with probability at least $q$ under Wiener measure.
+`Window.telescope_gain` sums expectations without independence.
+For $L\ge24$, at least $L/24$ blocks fit and Brownian scaling relates
+the total costs to the profile means. Along a common period,
+`Window.profile_gain` gives $P_T(x)\le P_S(x)-qg/24$ for every $x$.
+No human has read the proof.
+
+**Lean.** [WindowEnvelope](../lean/Patterns/WindowEnvelope.lean),
+`Window.envelope`, gives a stronger base event for the restricted
+activation. For every $\varepsilon>0$ there is $p>0$ such that for
+each $c\ge0$ a measurable event of probability at least $p$ satisfies
+$$
+ |W(x)-W(c)|\le\varepsilon(1+|x-c|)\qquad(x\ge0).
+$$
+On one side, $(1+t)B(1/(1+t))-B(1)$ is Brownian by time inversion
+and stationary increments. A ball of radius $\varepsilon/2$ on
+$[0,1]$ controls this process for all $t\ge0$. Reverse the past at
+$c$ and use independence of the future increments. The resulting
+probability bound is uniform even for leaves reaching the ends of
+arbitrarily long intervals. No human has read this proof.
+
+**Lean.** [WindowBridge](../lean/Patterns/WindowBridge.lean)
+gives a probability argument using a fresh Brownian bridge.
+`Window.fill_law` keeps the path outside a fixed interval, including
+both endpoints, and fills it with the linear interpolant plus a
+rescaled independent standard bridge. This preserves the path law.
+`Window.bridge_support` gives positive mass to each uniform tube of
+positive radius around a continuous function vanishing at both ends.
+It follows by scaling [Brownian path support](../lean/HaarRisk/KnotFreeSupport.lean)
+to a long interval and subtracting the chord.
+
+[WindowPatch](../lean/Patterns/WindowPatch.lean), `Window.trials_of_forces`,
+proves the following reduction. Fix a finite old menu, target $u$,
+$0<\eta\le1$, tent parameters and positive tolerances and saving $g$.
+Suppose that on every base path satisfying the envelope at $c=12n+6$,
+with $12(n+1)\le L$, one can select a window $J$ of length in
+$[\eta,1]$ containing $c$. Require a saving of at least $g$ at
+activation for **every** path agreeing with the base outside the
+interior of $J$ and within the prescribed tolerance of the tent
+plus $W(c)$ on $[c-5,c+5]$. This is `Window.Forces`. Then
+`Window.Trials` holds with some $q>0$.
+
+Use the inward rounding of `Window.finite_shifts`. Each rounded window
+has a positive probability of matching its tent. Take the minimum $r$
+over the finite list, after tightening the base tolerance for the
+interpolant. For each base path at least one window works. With a
+single fresh bridge, the union of the successful replacements has
+probability at least $pr$ by integration. Each of its $N$ events has
+the original probability of a saving, so $q=pr/N$ works. This is
+`Window.resample`. The choice of window need not be measurable.
+No human has read these proofs.
+
+**Lean. The pathwise comparison.** Here is how
+[WindowStrict](../lean/Patterns/WindowStrict.lean), `Window.forces`,
+proves the premise of the probability argument for each invisible
+target $u$. Fix an old piece floor $\eta>0$. Let $E_n(w)$ be the
+stage value on a base path $w$. Write $v$ for any allowed path
+replacement and $C_u(v,J)$ for the target cost on the chosen window.
+
+1. **Make the base cost small.** For any $k>0$ take the envelope
+   tolerance small enough that on every interval of length $b\ge\eta$
+   meeting $[c-1,c+1]$ the base cost is at most $kb^3$
+   ([WindowCheap](../lean/Patterns/WindowCheap.lean), `Window.cheap`).
+   Divide lengths by $b$ and centered path heights by $b^2$. This
+   divides both terms of the cost by $b^3$. The normalized path is
+   bounded by $\varepsilon(b+2)/b^2$, uniformly small. One fixed
+   fine tree has small bias, and its shortest cell has positive width,
+   so its noise is small too.
+2. **Place the target.** Take $k\le1/24$. A leaf longer than one
+   containing $c$ costs at least $b^3/12$ and can be replaced at a
+   saving above $1/24$. On a stage-$n$ tree within $\min(1/24,h/4)$ of
+   $E_n(w)$, descend along the branch through $c$ to the first node
+   $J$ of length at most one. Its length is at least $\eta$.
+   Siblings see unchanged increments. Grafting $u$ on $J$ gives
+   $E_{n+1}(v)\le E_n(w)+C_u(v,J)+h/4$
+   ([WindowPlace](../lean/Patterns/WindowPlace.lean), `Window.place`).
+3. **Charge the old competitor.** Charge each leaf meeting the
+   interior of $J$ the smaller of one and its cost on $v$. Let $D$
+   be the sum. The stage-$n$ cost of this competitor on $v$ is at
+   least $E_n(w)+D-160k$
+   ([WindowDebit](../lean/Patterns/WindowDebit.lean), `Window.recover`).
+   Indeed, stop on first reaching width at most four. A longer terminal
+   leaf pays the full unit from the bias saved on replacement. Each
+   stopped subtree meeting the interior has width $b\ge\eta$ and
+   costs at most $kb^3\le16kb$ to replace on $w$. Those subtrees
+   lie in $[c-5,c+5]$, giving total expense at most $160k$. Earlier
+   offers are disjoint from $J$.
+4. **Bound the charge.** [WindowCharge](../lean/Patterns/WindowCharge.lean),
+   `Window.capped_gap`, gives a tent of height 12, a tolerance and
+   $h>0$ such that $D\ge C_u(v,J)+h$ for all competitors. The capped
+   charge covers the bias of each clipped leaf. If there is a distant
+   mark instead, use the noise inequality from `Window.separate`.
+   In physical coordinates, for $J=[a,a+s]$ and distant mark $z$,
+   take a function equal to zero up to $a$, one from $z$ onwards
+   and otherwise equal to
+   $2(v(x)-w(c)-1)-(x-a+4)$ clipped to $[0,1]$.
+   Its increase on each leaf is at most the charge. For width above
+   four the bias suffices. For shorter leaves ending at or before $z$,
+   use $2\Delta v-b\le(\Delta v)^2/b$ and the small exterior values
+   just left of $a$. At $z$ the unclipped expression exceeds one.
+   Summing gives $D\ge1$, enough to pay the target and its margin.
+
+Choose $h$ from step 4 first and $k\le\min(1/24,h/640)$. After the
+two errors, the saving is at least $h/2$. Thus `Window.invisible_trials`
+supplies the uniform probability bound and `Window.strict_gain` proves
+the strict direction of Theorem 10. No human has read these proofs.
+
+The proof actually requires separation only at windows reached by
+following old splits from the common root. `Window.place_at` records
+this path. `Window.forces_at` uses the resulting restricted hypothesis,
+still comparing against **every** old competitor on that root.
+
+### Lean work remaining
+
+**Paper.** The extension of Theorem 10 to infinite menus satisfying
+(0) still needs the countable reduction and the Brownian profile and
+interval bounds beyond finite menus. Two AI agents reviewed the paper
+argument. No human has read it.
+
+## 8. A finite test for templates of one pattern
+
+**Proposition 11 (Lean).** Suppose every pattern in the finite nonempty
+menu $S$ is the ordered vector of leaf lengths of a nontrivial finite
+tree of one fixed $k$-piece pattern $\pi$. Call the trees templates.
+Put $T=S\cup\{\pi\}$. Expand an $S$-tree by substituting the template
+for each split. Then $P_T=P_S$ exactly when **every** finite $\pi$-tree
+occurs as the entire subtree below some node of some expansion.
+Otherwise there is a $d>0$ with $P_T(t)\le P_S(t)-d$ for every $t$.
+A terminating test uses only the ordered shapes.
+
+[TemplateProfile](../lean/Patterns/TemplateProfile.lean) proves the
+criterion (`Template.criterion`) and connects the executable test to
+both outcomes (`Template.decision`). In
+[TemplateCells](../lean/Patterns/TemplateCells.lean),
+`Template.Represents` identifies the leaf intervals of a template on
+$[0,1]$ with the cells of the old pattern. The endpoints encode the
+order. This correspondence holds on every root by affine scaling.
+`Template.expand` and `Template.contract` preserve the bins in both
+directions. No human has read these proofs.
+
+*Equality.* Expand any $T$-tree to a $\pi$-tree. Given an occurrence,
+choose the enclosing root so that the node in question spans $[0,1]$.
+Work upwards one edge at a time, dividing the width by the child's
+relative length and shifting the left endpoint accordingly. Clipping
+now gives exact visibility, even halfway through a template. Apply
+Theorem 10.
+
+*Strictness.* Let $U$ be a missing tree. Two facts about
+[windows at base nodes](../lean/Patterns/TemplateWindow.lean) suffice.
+
+1. On a fixed root, the marks of $U$ are separated by a positive
+   Hausdorff distance from those of every other $\pi$-tree
+   (`Template.isolated`). A leaf and a split are distinguished by
+   the first interior cut. If both trees split, matching passes to
+   each child at the same tolerance. A witness outside that child
+   can be moved to the nearer endpoint, which both trees mark.
+   Take the minimum of the finitely many tolerances in the induction.
+   This also proves that the ordered lengths determine the shape.
+2. Each window chosen by `Window.place_at` lies at a node of the
+   base tree, since each old split follows base splits. Any competing
+   expansion on the same root either stops above the window or
+   reaches it. Clipping gives just the two endpoints in the first case
+   and the marks of an occurring subtree in the second
+   (`Template.extract`). The leaf itself always occurs.
+
+After rescaling the window to $[0,1]$, neither case can approximate
+$U$ within its fixed tolerance. This is exactly the separation needed
+by `Window.forces_at` in section 7.2. The same probability bound and
+summation give the uniform gap (`Template.missing_gain`).
+
+**Procedure (Lean).** [Template](../lean/Patterns/Template.lean)
+proves the finite test for occurrence (`Template.complete_iff`).
+Keep the set of all rooted subtrees of the templates,
+including the leaf. For an input tree record the subset of these shapes
+that match it after filling their leaves with expanded old trees. A
+leaf input has the singleton leaf state. For an internal node record a
+nonleaf shape if each of its children is recorded at the corresponding
+input child. Also record the leaf if a whole template matches, since
+the input is then an expanded old tree. These rules are exact by
+induction. A nonempty state is precisely an occurrence in the sense of
+Proposition 11. Embed a matching shape in its template and leave the
+other branches unfilled. Conversely, at any node in an expansion one
+sees a template subtree with old trees at its leaves.
+
+Start at the leaf state and close under every ordered $k$-tuple of
+states. Only finitely many subsets exist. The empty state is reachable
+exactly in the strict case. Lean bounds the number of rounds by
+$2^m$ for $m$ distinct template subtrees, since each nonfinal round
+adds a state. The [Python implementation](../sim/splitconst/templates.py)
+retains a witness tree. Both implementations skip states containing
+an already retained one. This is safe since the transition is increasing in each
+child state. At termination every attainable state contains a retained
+state, by induction on the input.
+
+### Three patterns suffice for halving
+
+**Lean.** For halving take
+$$
+ S=\{(1/4,1/4,1/2),\ (1/2,1/4,1/4),\ (1/4,1/4,1/4,1/4)\}.
+$$
+Adding halving leaves the profile unchanged. Drop the four-quarter
+pattern and adding halving gives a uniform strict gain. The missing
+tree is the split into four quarters. Neither three-piece template
+can accept a lone split at a leaf, and the only nontrivial proper
+subtree of either template is a single split.
+[TemplateExample](../lean/Patterns/TemplateExample.lean) checks the
+leaf intervals and evaluates the test in the kernel. The declarations
+are `Template.Example.triple_equal`, `Template.Example.pair_gain` and
+`Template.Example.missing_four`.
+
+**Paper.** Three is minimal among menus of midpoint templates omitting
+halving. No independent AI referee has checked this argument.
+No human has read this section.
+
+Count old constructions by leaves at $z=13/50$ with weight
+$z^n$ for $n$ leaves. With at most two templates, each of at least
+three leaves, their total weight is at most $2/5$. Induct on the
+allowed number of template levels using
+$z+2(2/5)^3<2/5$ and pass to the limit. All possible rooted subtrees
+also have finite total weight, bounded by a finite sum of powers of
+$2/5$ over template subtrees. But if the total weight $A$ of all
+ordered binary trees were finite it would satisfy $A=z+A^2$, impossible
+for $z>1/4$. Some tree is therefore missing, and Proposition 11 applies.
+
+## 9. Open
+
+* **Deciding the window test.** Theorem 10 quantifies over all finite trees. Is there a terminating test for arbitrary finite rational menus?
 * **Is the profile nonconstant for every discrete group?** Proved for $k$ equal pieces, for every $k\ge2$.
 * **Menus without (0).** For each finite submenu $\mathcal S'$ the risk is asymptotically at most the integral in (1) with $P_{\mathcal S'}$. With arbitrarily small pieces the lower bound needs a new way to handle very thin cells, and that a profile exists is itself open.
 * **Is halving the best single pattern?**
-* **Lean.** Almost sure convergence, infinite menus with (0), and Theorems 5 and 9 are not in Lean.
+* **Lean.** Formalization remains open for almost sure convergence, infinite menus with (0), Theorems 5 and 9, and [Theorem 10 for infinite menus](#lean-work-remaining).

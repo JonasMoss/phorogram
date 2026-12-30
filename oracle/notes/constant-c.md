@@ -1,6 +1,6 @@
 # The constant $c$ in $\sqrt r(\varphi(r)-C)\to c$
 
-**Status.** The [first](#using-the-second-derivative) and [second](#averaging-the-bounded-test) corollaries to Proposition 11 and [Proposition 12](#an-explicit-gap-below-the-upper-bound) await independent review. An AI agent [reviewed Proposition 11](../reviews/histogram-constants.md#review-of-section-3h-and-proposition-11). Two AI agents [independently refereed Propositions 9 and 10](../reviews/histogram-constants.md). No human has read these additions. The following review covers the earlier text only. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. The formula relating $c$ to `kinkLim` is in Lean. The numerical bounds are not. Code and output: [sim/constc](../sim/constc/README.md).
+**Status.** An independent AI agent [reviewed both corollaries to Proposition 11 and Proposition 12](../reviews/histogram-constants.md#grid-correction-and-tracking). All three use the [upper bound on $C$](brownian-constant.md#3m-following-one-chain-of-hull-contacts), whose numerical review is partial. An AI agent [reviewed Proposition 11](../reviews/histogram-constants.md#review-of-section-3h-and-proposition-11). Two AI agents [independently refereed Propositions 9 and 10](../reviews/histogram-constants.md). No human has read these additions. The following review covers the earlier text only. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. The formula relating $c$ to `kinkLim` is in Lean. The numerical bounds are not. Code and output: [sim/constc](../sim/constc/README.md).
 
 ## 1. Results
 
@@ -269,8 +269,8 @@ without a rate that could turn a sampling SE into a confidence interval
 for the limit.
 
 **Paper.** The [slope sweep](../sim/constc/precision.cpp) implements the
-same minimum. No independent referee has checked this argument. No human
-has read this. From each fixed height $x$ at time $a$, sweep future
+same minimum. An independent AI agent [reviewed the sweep](../reviews/histogram-constants.md#paired-confidence-limits-and-slope-sweep).
+No human has read this. From each fixed height $x$ at time $a$, sweep future
 cells in increasing time. Split the possible slopes $m$ into intervals
 according to which cells the line hits. At time $t$ the noise since $a$
 is $(t-a)m^2$, regardless of the hits. Add the cubic charge at each hit
@@ -291,6 +291,18 @@ a known path to a range endpoint with last slope $p$ and gap $d$ can
 move its final height by $v$ at extra cost at most $2pv+v^2/d$.
 Discard a slope interval if a competitor beats it throughout, testing
 the quadratic difference at both ends and any interior minimum.
+
+The code records endpoint hits even for a singleton slope interval.
+To see why only intervals of positive width need to continue, break
+a minimizing chain at **every** selected range endpoint. Between two
+such endpoints all hits lie strictly inside the ranges, and every miss
+is strict since adding a feasible collinear hit would save cubic cost.
+The necessary sign, merge, suffix and missed-cell inequalities all
+have a positive allowance in the code. In exact arithmetic the slope
+therefore stays inside an interval of positive width up to the next
+endpoint. A strictly cheaper competitor at an intermediate hit would
+contradict optimality by keeping the rest of the chain. A tied prefix
+at the source may be replaced by the stored one at the same height.
 
 For free ends the path is horizontal from the first selected knot up
 to the first bend, by differentiation at each flexible height. Use the
@@ -466,7 +478,8 @@ $c=2\gamma\beta_*$ with $\gamma>.58259$ prove the claims. $\square$
 $$
  \beta_*>0.0280812,\qquad c>0.032719.
 $$
-No independent referee has checked this corollary. No human has read this.
+An independent AI agent [reviewed this corollary](../reviews/histogram-constants.md#grid-correction-and-tracking).
+No human has read this.
 
 Use the proof of Proposition 11 with the same parity conventions and
 $l=2.35684178$. On the positive half-line take
@@ -515,8 +528,8 @@ $$
 $$
 This uses the same upper bound on $C$ and the same chord charge as
 [the preceding corollary](#using-the-second-derivative). It also avoids
-ground state uniqueness. No independent referee has checked this
-argument. No human has read this.
+ground state uniqueness. An independent AI agent [reviewed this corollary](../reviews/histogram-constants.md#grid-correction-and-tracking).
+No human has read this.
 
 **Proof.** Keep $H,p,k,b,M_0$ unchanged. Only the bounded function
 used in the upper estimate for $\int sp$ changes. Clipping a Gaussian
@@ -588,7 +601,8 @@ $$
 $$
 This uses the upper bound $C<0.238192$ of
 [section 3m](brownian-constant.md#3m-following-one-chain-of-hull-contacts).
-No independent referee has checked the argument. No human has read this.
+An independent AI agent [reviewed this proposition](../reviews/histogram-constants.md#grid-correction-and-tracking).
+No human has read this.
 
 **Idea.** Bend each chord towards the path with curvature of magnitude one.
 The energy of this curve is the histogram cost. If every kink used all of

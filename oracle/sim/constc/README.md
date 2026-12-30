@@ -18,11 +18,11 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
   and compares the ground state to a curve minimizing derivative energy
   plus twice the absolute tracking error.
 * **Review.** [AI reviews](../../reviews/histogram-constants.md) cover
-  the original sections 3a through 3h and Proposition 11. The sharper
-  noise estimate in section 3b awaits review. Sections 3i through 3k,
-  the two corollaries to Proposition 11 and Proposition 12 have
-  [self-audits](../../reviews/histogram-constants.md#self-audit-of-the-lower-bounds)
-  and await independent review. No human has read these proofs.
+  sections 3a through 3k, Proposition 11, both corollaries and
+  Proposition 12. The [upper bound review](../../reviews/histogram-constants.md#partial-review-of-the-upper-bound)
+  covers the arguments in sections 3m and 3n and selected numerical
+  checks. Both bounds on $c$ use that upper bound on $C$.
+  No human has read these proofs.
 * **Simulation.** [Route 3](../../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell)
   gives $C\approx0.220$ and $c\approx0.153$. The [finer grids](../../notes/constant-c.md#finer-grids-and-longer-windows)
   extend the calculation to 1024 cells per unit. The [paired rows](precision.csv.gz),
@@ -32,24 +32,21 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
 * **Simulation.** The [independent interval](../../notes/brownian-constant.md#paired-confidence-limits-without-extrapolation)
   for $C$ is $[0.21743,0.22216]$ at 95% confidence under ideal sampling.
   It includes boundary and time discretization allowances. The proof
-  of coverage and the slope sweep await independent review. No human
-  has read these additions. [Replay the calculations](#fine-grid-study).
+  of coverage and the slope sweep have an [AI review](../../reviews/histogram-constants.md#paired-confidence-limits-and-slope-sweep).
+  No human has read these additions. [Replay the calculations](#fine-grid-study).
 * **Lower bounds.** [Issue #39](https://github.com/JonasMoss/phorogram/issues/39)
-  tracks the review. Start with [the edge argument in (22)](../../notes/brownian-constant.md#how-a-contact-changes-the-slope).
-  Check that the extreme pairs at a multiple tie give the edge jump,
-  then check the two-distance inequality (23) of section 3j.
+  tracks the review. [Checks of (22)–(24)](../../reviews/histogram-constants.md#moving-contacts-and-the-bin-test)
+  reproduced the reported bounds with the stated inputs.
   [Tuning the separation](../../notes/brownian-constant.md#how-much-can-the-separation-buy)
   in section 3k can gain less than $0.00000032$. To try several
   separations in (24), bound the total weight spent at each time by
   $|p'|$ and charge the square of the sum of the interval integrals.
   Adding the individual gains would count the same error repeatedly.
-* **Upper bound to check.** Review the [recursive calculation](../../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts),
-  especially the [linear tilt](../../notes/brownian-constant.md#retaining-the-linear-tilt)
-  and the separate length moments in the mass estimate. Check the
-  [long-gap comparison](../../notes/brownian-constant.md#3n-an-upper-estimate-for-the-long-gaps)
-  in (30). The [self-audit](../../reviews/histogram-constants.md#self-audit-of-the-upper-bound-from-hull-contacts)
+* **Upper bound to check.** Audit rounding and accumulation and replay
+  the five production meshes in the [recursive calculation](../../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts).
+  The [self-audit](../../reviews/histogram-constants.md#self-audit-of-the-upper-bound-from-hull-contacts)
   lists the numerical cross-checks. The [supporting-slope calculation](../../notes/brownian-constant.md#3l-integrating-the-supporting-slopes)
-  gives a separate statistical endpoint of $0.237763$. Both await review.
+  gives a separate statistical endpoint of $0.237763$ and awaits review.
 
 ## Verify the bounds
 
@@ -102,7 +99,8 @@ Running an individual script checks its step assuming its inputs.
 The full run checks the numerical implications of the written arguments.
 It does not review those arguments or build Lean.
 Run `python3 oracle/sim/constc/test_verify.py` for fast tests of the
-handoffs and `python3 oracle/check_entries.py` to check the entries.
+handoffs and an independent rational interpolation check of (23) in
+section 3j. Run `python3 oracle/check_entries.py` to check the entries.
 
 ## Replay the supporting-slope test
 
@@ -232,7 +230,8 @@ The latter starts the search with an explicit feasible partition.
 
 The [slope sweep](precision.cpp) checks both boundary conditions against
 exhaustive minimization, checks pinned costs and variation against the
-older optimizer and checks time reversal. In [precision.csv.gz](precision.csv.gz)
+older optimizer and checks time reversal. The check also covers all
+93,312 five-cell cases from the [independent review](../../reviews/histogram-constants.md#paired-confidence-limits-and-slope-sweep). In [precision.csv.gz](precision.csv.gz)
 each seed identifies a path at finest resolution `R`. Each row uses its
 first `T` units at resolution `r`. The convention for `cost`, `beta` and
 `central` is as below. The `anchor` column is the same cost statistic on

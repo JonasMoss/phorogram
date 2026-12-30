@@ -27,16 +27,19 @@ integrates the savings from five levels of recursive parabolic splits.
 Sections 3d and 3e give the quartic rule and the minimum law used in
 the recursion. Section 3a gives analytic bounds (**Paper**).
 AI agents [reviewed the original sections 3a through 3h](../reviews/histogram-constants.md).
-The [sharper noise estimate](#a-sharper-bound-for-the-noise) in
-section 3b awaits independent review. Sections 3i through 3k have a
-[self-audit](../reviews/histogram-constants.md#self-audit-of-the-lower-bounds)
-and await independent review. Sections 3l through 3n also await review.
+A further [independent AI review](../reviews/histogram-constants.md#independent-review-of-the-histogram-bounds)
+covers sections 3i through 3k and the paired confidence limits.
+It also covers the sharper noise estimate in section 3b and the arguments
+in sections 3m and 3n. The full rounding audit and production mesh
+replay for the upper bound remain open, as does review of the separate
+statistical calculation in section 3l.
 No human has read this.
 
 **Paper.** Sections 1, 2 and 4 give the scaling and boundary arguments,
 a simpler upper bound and deterministic approximation estimates.
-Section 3 derives a lower bound by sliding windows. The reviews above
-do not cover these sections. For a related rule on Brownian bridge excursions see [parabolic-excursions.md](parabolic-excursions.md).
+Section 3 derives a lower bound by sliding windows. The paired
+confidence review also checks the use of the displacement estimate
+in section 4. Sections 1 through 3 remain outside these reviews. For a related rule on Brownian bridge excursions see [parabolic-excursions.md](parabolic-excursions.md).
 
 **Simulation.** The estimated cost is $C\approx0.220$. See also [the continuous-height
 range calculation](constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell),
@@ -289,8 +292,8 @@ The first equality of integrals follows by exchanging the order of integration, 
 
 **Computer-assisted.** The unrefined construction gives $C<0.272329$.
 AI agents [reviewed the original argument and moment bounds](../reviews/histogram-constants.md).
-The sharper calculation of the odd tilt and its numerical bound await
-independent review. No human has read this. The [interval calculation](../sim/constc/excursion.py) checks the Gaussian moment bound and the final one-dimensional integrals.
+An independent AI agent [checked the sharper odd tilt](../reviews/histogram-constants.md#partial-review-of-the-upper-bound)
+and its implementation. A full numerical replay remains open. No human has read this. The [interval calculation](../sim/constc/excursion.py) checks the Gaussian moment bound and the final one-dimensional integrals.
 
 Use the same exponential smoother as in section 3a. That argument overpays twice. It bounds gap lengths by comparison with another process, and charges the energy of the entire smoother even though only its chords are used. We can compute both costs from the law of the gap containing a fixed time.
 
@@ -1380,8 +1383,9 @@ which give the bound.
 
 ## 3i. A second derivative from moving contacts
 
-**Computer-assisted.** $C>0.172263$. No independent referee has checked
-this section. No human has read this. The
+**Computer-assisted.** $C>0.172263$. An independent AI agent
+[reviewed this section](../reviews/histogram-constants.md#moving-contacts-and-the-bin-test).
+No human has read this. The
 [certificate](../sim/constc/second_order.py) also applies to the
 [grid correction](constant-c.md#using-the-second-derivative).
 
@@ -1593,8 +1597,9 @@ $.09392880$ and $.01765371$, respectively, giving the result.
 
 ## 3j. A test using both ends of the bin
 
-**Computer-assisted.** $C>0.172567$. No independent referee has checked
-this section. No human has read this. The
+**Computer-assisted.** $C>0.172567$. An independent AI agent
+[reviewed this section](../reviews/histogram-constants.md#moving-contacts-and-the-bin-test).
+No human has read this. The
 [certificate](../sim/constc/bin_test.py) uses exact integer polynomials
 for the two endpoint distances and interval arithmetic for the cost.
 
@@ -1704,8 +1709,9 @@ polynomial cost below $.01837734$. Subtraction proves the bound.
 
 ## 3k. Comparing two times
 
-**Computer-assisted.** $C>0.172709$. No independent referee has checked
-this section. No human has read this. The
+**Computer-assisted.** $C>0.172709$. An independent AI agent
+[reviewed this section](../reviews/histogram-constants.md#moving-contacts-and-the-bin-test).
+No human has read this. The
 [certificate](../sim/constc/bin_test.py) uses the same kernel and bin
 test as section 3j.
 
@@ -2222,13 +2228,16 @@ $$
    =2667748743/11200000000<0.238192 .
 $$
 The comparison in section 3d and the gap law of section 3b are needed.
-No random inputs enter this bound. No independent referee has checked
-the calculation. No human has read this.
+No random inputs enter this bound. An independent AI agent
+[reviewed the cell inequalities and compared them to the code](../reviews/histogram-constants.md#partial-review-of-the-upper-bound).
+A full audit of rounding and accumulation and a replay of the five
+production meshes remain open. No human has read this.
 
 **Paper.** The saving from a finite tree of candidate splits admits a
 deterministic lower bound. At depth $j$ it needs only $2j+1$ integration
-variables, even though there are $2^{j-1}$ possible splits there. No
-independent referee has checked the argument. No human has read this.
+variables, even though there are $2^{j-1}$ possible splits there.
+An independent AI agent [reviewed this argument](../reviews/histogram-constants.md#partial-review-of-the-upper-bound).
+No human has read this.
 
 ### Finding the contacts
 
@@ -2732,8 +2741,9 @@ Use $g=2^{-22}$.
 
 **Computer-assisted.** The cubic cost in section 3b satisfies
 $b<0.06221025$. The [calculation](../sim/constc/longgap.py) uses the
-harmonic excursion from (4) for an upper estimate as well. No
-independent referee has checked this argument. No human has read this.
+harmonic excursion from (4) for an upper estimate as well.
+An independent AI agent [reviewed the proof and kernel expansion](../reviews/histogram-constants.md#partial-review-of-the-upper-bound).
+A full numerical replay remains open. No human has read this.
 
 ### Comparing the two quadratic weights
 
@@ -3087,8 +3097,8 @@ A [separate calculation](../sim/constc/test_precision.py) multiplies
 the factors directly with 50 decimal digits. The endpoints agree
 within $10^{-14}$. This checks the arithmetic on saved rows only.
 
-**Paper.** No independent referee has checked this argument. No human
-has read this. Suppose paths are independent standard Brownian motions,
+**Paper.** An independent AI agent [reviewed the coverage proof](../reviews/histogram-constants.md#paired-confidence-limits-and-slope-sweep).
+No human has read this. Suppose paths are independent standard Brownian motions,
 the ranges are exact and the optimizations and arithmetic exact. Use
 one horizon $T$, with separate free and pinned costs per unit time
 $R_r$ at resolution $r$ and $U$ in the continuum. By section 1,
