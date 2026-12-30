@@ -2725,13 +2725,15 @@ long upper-graph maximum.
 
 Condition on the local triples of drops, rises and phases
 in each block separately. The common uniform shift preserves
-their cell law. Prices depending on these triples
-can be chosen before integrating the errors. The expected
-deduction per block is at least the expectation inside (MO),
-by taking successively better measurable prices. No independence
-between blocks is needed. The supremum is measurable by
-restricting to rational prices using continuity. Use any
-unpriced winner as a competitor to bound the endpoint
+their cell law. The difference $G(a,b)-G_p(a,b)$ is known
+from these triples since an additive change of the local noise
+level shifts both maxima by the same term. Prices depending
+on these triples can be chosen before integrating the errors.
+The expected deduction per block is at least the expectation
+inside (MO), by taking successively better measurable prices.
+No independence between blocks is needed. The supremum is
+measurable by restricting to rational prices using continuity.
+Use any unpriced winner as a competitor to bound the endpoint
 difference by $\sum_i p_i$. Thus the supremum is at most
 the sum of the conditional means of the $D_i$, hence integrable.
 There is one block per $\rho\Delta$ units of length
@@ -2743,6 +2745,30 @@ $$
 Hence (MO) can also be added separately when using the
 [finite alphabets](#finite-alphabets-for-both-scores)
 in (MC). The correction itself uses the unrounded triples.
+The block length for (MO) may be chosen independently of the
+strip horizon in (MC), holding the cell size fixed.
+
+**Combining sizes (Paper).** Denote (MO) by $B_n$.
+For $n_1,n_2\ge5m$ put $n=n_1+n_2-2m+1$ and
+$\rho_i=n_i-2m+1$. Then
+$$
+ (\rho_1+\rho_2) B_n\ \ge\ \rho_1 B_{n_1}+\rho_2 B_{n_2}.
+$$
+Overlap the two windows on their common strip of $2m$ sites.
+Use their two price lists jointly, zero elsewhere. Their priced
+edges are disjoint and the flags defining the coefficients on
+each are unchanged. For each outer endpoint pair, take a priced
+maximiser on the combined window and a visit to the common
+strip. The unpriced graph may also use that visit. Thus the
+combined score difference is at least the sum of the two local
+minimum differences. The charges add because each uses only
+the two incident cells and the neighbouring flags. Take the
+suprema and then expectations. In particular $B_n$ tends to
+its supremum as $n$ grows. The gains are bounded by the same
+integrability estimate per site, and one can tile by any fixed
+size leaving a bounded remainder of admissible size.
+An independent AI agent checked the proof. No human has
+read this.
 
 **The one-dimensional integrals.** In either incident
 cell consider the side from its minimum to the corresponding
@@ -2782,6 +2808,17 @@ $$
 $$
 Right sums give upper bounds, with error at most the mesh
 width since the integrand increases from zero to at most one.
+
+For a single reversed edge $i$, let $g$ be the minimum over
+strip endpoints of the drop in $G$ when that edge is forbidden.
+Allow $+\infty$ if no avoiding path exists. With just this
+price nonzero the endpoint minimum equals $\min(g,p_i)$ by
+separating paths through and avoiding the edge. Thus the
+best value inside the expectation is
+$E[\min(g,D_i)\mid\text{cell triples}]$, attained at $p_i=g$
+or at the smaller scaled pin height if $g$ is larger. Indeed
+$\phi_i$ increases with slope at most one. This also gives a
+simple test with no search over prices.
 
 The objective in (MO) is concave in the prices. It is enough
 to try finitely many prices, since any tried value gives a
@@ -2826,8 +2863,8 @@ the phases is positive throughout the open ranges.
 For every endpoint pair in (MO) a path visiting both kinks
 exists, since $q-a\ge m$ and $b-(q+m)\ge m$. For the exact
 template such paths maximise the sum of the height terms in
-$G$ because this sum is minus
-twice the integral of the interpolant in physical time.
+$G$ because this sum is minus twice the integral of the interpolant
+in physical time.
 Missing either kink strictly increases that integral.
 The menu is finite, so for $M$ large and sufficiently accurate
 approximation the cubic term cannot change the requirement
@@ -2835,9 +2872,9 @@ to visit both kinks. The two visits are consecutive. Thus
 all maximisers at all endpoint pairs use the same reversed
 edge $q\to q+m$, with $2m\le q\le n-3m$. A sufficiently small
 positive price only on this edge decreases every maximum
-by the full price. Its charge
-is strictly less than that price since the two excesses
-are positive almost surely by uniqueness of the minima.
+by the full price. Its charge is strictly less than that price
+since the two excesses are positive almost surely by uniqueness
+of the minima.
 This proves the claim. An independent AI agent checked the proof. No human has read this.
 
 **Small replay (Simulation).** Take $d=1.9$ and $n=14m$.
