@@ -68,6 +68,7 @@ public import RegularSecond.AIC.LogShare
 public import RegularSecond.AIC.LogTail
 public import RegularSecond.AIC.LogMenuRate
 public import RegularSecond.AIC.LogLocalize
+public import RegularSecond.AIC.LogWinner
 public import RegularSecond.Noise.Share
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main

@@ -164,7 +164,7 @@ theorem critical_gain (hf : UnitDensity f f') (hc : 0 < c)
   rw [show 6/(6/ε) = ε by field_simp] at a
   exact a
 
-private theorem ratio_bound {x y e δ : ℝ} (hg : 0 < g) (he : 0 < e)
+theorem ratio_bound {x y e δ : ℝ} (hg : 0 < g) (he : 0 < e)
     (hd : δ ≤ 1/2) (hδ : δ ≤ e/4)
     (hx : |x-g/2| ≤ δ*g) (hy : |y-g| ≤ δ*g) :
     0 < y ∧ |(-x)/y + 1/2| ≤ e := by

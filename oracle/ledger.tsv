@@ -99,10 +99,11 @@ regular	proof	oracle/lean/RegularSecond/AIC/LogSamplePeak.lean	1517	0
 regular	proof	oracle/lean/RegularSecond/AIC/LogBiasCell.lean	1724	0
 regular	proof	oracle/lean/RegularSecond/AIC/LogBias.lean	384	0
 regular	proof	oracle/lean/RegularSecond/AIC/LogCurve.lean	1150	0
-regular	proof	oracle/lean/RegularSecond/AIC/LogShare.lean	1729	0
+regular	proof	oracle/lean/RegularSecond/AIC/LogShare.lean	1728	0
 regular	proof	oracle/lean/RegularSecond/AIC/LogTail.lean	1308	0
 regular	proof	oracle/lean/RegularSecond/AIC/LogMenuRate.lean	1505	0
 regular	proof	oracle/lean/RegularSecond/AIC/LogLocalize.lean	984	0
+regular	proof	oracle/lean/RegularSecond/AIC/LogWinner.lean	1937	0
 regular	proof	oracle/notes/regular-second-order-lean.md	2006	0
 regular	proof	oracle/notes/regular-second-order-line.md	3582	0
 regular	proof	oracle/notes/regular-second-order-tails.md	2865	0

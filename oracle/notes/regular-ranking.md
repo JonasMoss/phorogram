@@ -841,7 +841,9 @@ Use $\Gamma/g=\Phi(1)+o(1)$, bounded above and bounded away from zero.
 
 The [squared-error row](#154-unconditional-squared-error-comparison-in-lean)
 is proved in Lean. The [likelihood row](#153-lean-status-of-the-second-order-comparison)
-still uses the paper argument for the probabilistic estimates.
+still uses the paper argument for the unrestricted expectation.
+The [realized likelihood share on the menu](#1514-the-realized-likelihood-share-on-the-full-menu-in-lean)
+is proved in Lean.
 
 **Paper.** **Proposition.** Take iid observations on $[0,1]$ with a
 nonconstant $H^1$ density bounded away from zero and satisfying (S)
@@ -1165,10 +1167,10 @@ Section 15.10 transfers them to differences of sample scores
 after subtracting the deterministic risk differences. Section 15.11 gives
 the sharp likelihood bias expansion under (S). Section 15.12 proves
 the realized share on the critical band. Section 15.13 localizes
-minimizers on the full menu. Next compare the larger window with
-the critical band.
-Unrestricted gain asymptotics, expectation bounds and exclusions
-outside the menu remain open in Lean.
+minimizers on the full menu and section 15.14 proves the realized
+share there. Next control expectations on the menu and exclude
+winners outside it, including their contribution to expected loss.
+The unrestricted expected hindsight gain also remains open in Lean.
 
 ### 15.4 Unconditional squared-error comparison in Lean
 
@@ -1976,4 +1978,49 @@ The deterministic localization lemma for that curve applies directly.
 This gives an outer band for each fixed $\eta$, without asserting
 localization at $\eta=0$.
 Build with <code>lake build RegularSecond.AIC.LogLocalize</code>.
+No human has read this proof.
+
+### 15.14 The realized likelihood share on the full menu in Lean
+
+**Lean.** Assume iid data, <code>UnitDensity</code> and $f\ge c>0$
+on $(0,1]$. Let $\hat m$ minimize classical AIC or either perfect
+likelihood score and let $i$ minimize forward KL loss. Both searches
+now use the entire integer menu
+$$
+ \mathcal M_n=\{m:n^{1/3}/\log n\le m\le n^{1/3}\log n\}.
+$$
+Take any deterministic reference $k_n$ eventually within $a_n^{3/4}$
+of $a_n=(nJ/6)^{1/3}$, for example $\lceil a_n\rceil$.
+[<code>LogScore.menu_cost</code>](../lean/RegularSecond/AIC/LogWinner.lean),
+[<code>LogScore.menu_gain</code>](../lean/RegularSecond/AIC/LogWinner.lean)
+and [<code>LogScore.menu_share</code>](../lean/RegularSecond/AIC/LogWinner.lean)
+give
+$$
+ \frac{L_{\hat m}-L_{k_n}}{g_n}\xrightarrow{p}\frac12,\qquad
+ \frac{L_{k_n}-L_i}{g_n}\xrightarrow{p}1,\qquad
+ \frac{L_{k_n}-L_{\hat m}}{L_{k_n}-L_i}\xrightarrow{p}-\frac12.
+$$
+For each tolerance the bounds hold simultaneously for all ties
+with probability tending to one, with positive denominator in the
+last ratio. [<code>LogScore.menu_winners</code>](../lean/RegularSecond/AIC/LogWinner.lean)
+shows that every real score on this menu has a minimizer for all
+sufficiently large $n$.
+
+The critical band gives attainable improvements by section 15.12.
+For the upper bounds,
+[<code>LogScore.winner_bound</code>](../lean/RegularSecond/AIC/LogWinner.lean)
+uses section 15.13 to put the actual winners in a band of exponent
+$p=3/4+\eta$. For each fixed tilt, choose $\eta>0$ small enough
+that $\sqrt{4pD}$ is within tolerance of $\psi(t)$ before sending
+$n$ to infinity. On this larger band $R_m^0$ can rise appreciably,
+but $R_m^0-R_{k_n}^0$ is bounded below by $-o(g_n)$ by section 15.11.
+This direction suffices for the two small tilts at the score winner.
+At the hindsight winner, combine a large negative tilt with the
+opposite sign at zero to cancel the score fluctuation. The same
+lower bound on the risk difference controls the remaining term.
+
+These are probability limits for realized losses on the menu.
+The unrestricted expected-loss comparison still needs estimates
+outside the menu and control of expectations.
+Build with <code>lake build RegularSecond.AIC.LogWinner</code>.
 No human has read this proof.
