@@ -601,6 +601,24 @@ the noise is at most $4\delta^2/(\eta m^2)$.
 `Window.third_separation` gives an example with $S$ halving and
 $T$ allowing halving and thirds. No human has read these proofs.
 
+**Lean.** [WindowShift](../lean/Patterns/WindowShift.lean) proves
+the finite choice of shifts. With the same target, $\eta$ and $B$,
+`Window.finite_separation` gives a fixed finite list and positive
+$\varepsilon,g$. For every left endpoint $b\in[-1,0]$ relative
+to the center and every length $s\in[\eta,1]$, some list member
+vanishes at and outside the endpoints of $[b,b+s]$ and yields the
+preceding gap $g$ when added to any base path bounded in absolute
+value by $\varepsilon$ on the selected range. This choice works
+simultaneously for all eligible old trees.
+
+Take a finite net of pairs (left endpoint, length) with error less
+than $e$ in each coordinate. Move each left endpoint right by $e$
+and shorten each length by $3e$. The resulting interval lies inside
+the actual one and retains length at least $\eta/2$ for $6e<\eta$.
+Uniform continuity makes the shift error at most half the path
+tolerance. The other half covers the base path. No human has read
+this proof.
+
 **Probability and summation.** Put $D=R+2$. The two processes
 $W(c+t)-W(c)$ and $W(c-t)-W(c)$, each run out to its respective
 boundary, are independent Brownian motions under the original law.
