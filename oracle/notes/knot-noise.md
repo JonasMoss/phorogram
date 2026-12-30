@@ -11397,6 +11397,68 @@ $$
 $$
 Letting $\eta$ decrease to zero proves the theorem.
 
+**The terminal comparison has the same rate (Paper).** For $n\ge48$,
+$k\ge1$ write
+$$
+ D_k(t)=B(0,t)-B(k,t),\qquad
+ e^\pm_{n,k}= E\max_{k+n-32\le j<k+n}(\pm D_k(j))\mp khP_G .
+$$
+These are the unnormalised errors of the [terminal tests](#two-ordinary-finite-scores).
+Both are nonincreasing with $n$ by the strip comparison. They satisfy
+$$
+ \lim_{n\to\infty}(e^\pm_{n,k})^{1/n}=\rho
+ \quad\text{uniformly in }k\ge1,\qquad
+ |e^\pm_{n,k'}-e^\pm_{n,k}|\le E A_{k+n+31}\quad(k'\ge k).
+$$
+In particular both have limits at fixed $n$ as $k$ tends to
+infinity. Thus the number of sites following the shift sets
+the exponential rate, while division by $kh$ gives a further
+saving in pressure units.
+
+Indeed $0\le e^\pm_{n,k}\le E A_{n+31}$ by using the block
+from $k-31$ to $k+n-1$ in the [moment estimate](#a-boundary-criterion).
+For $k'>k$ translate both tests to start the second path at
+zero. The change in either maximum is bounded above and below
+by the extreme values of the corresponding signed differences
+$B(-k',j)-B(-k,j)$ on $n-32\le j<n$. The expected bounds
+after centring are the corresponding errors with shift $k'-k$
+and $n+k$ sites following it. This proves the difference bound.
+
+For each fixed $k$, the two terminal tests are pathwise
+estimates on $r=k+n$ cells. Indeed sum the strip comparisons
+for $B(i,N)-B(i+k,N)$ over $0\le i\le N-r$. This telescopes
+to the sum of the first $k$ scores minus the sum of the last
+$k$ scores, starting at $0,\ldots,k-1$ and at $N-r+1,\ldots,
+N-r+k$ respectively. Each first score differs from $B(0,N)$
+by at most an integrable function of the first $k+48$ cells,
+by the same comparison at $k+16,\ldots,k+47$. The last scores
+use only the last $r$ cells. Missing translates and the finitely
+many shorter horizons are absorbed by the same type of end costs.
+Dividing by $k$ therefore gives
+$e^+_{n,k}\ge kh(U_r-P_G)$ and $e^-_{n,k}\ge kh(P_G-L_r)$.
+
+For uniformity only $k\ge151$ remains. Take a kept core from
+$k-31$ through $k+n-1$, now of length $n+31$, with the two
+120-cell sides as before. Some row $i$ of its first strip has
+$$
+ \mathop{\rm range}_{k+n-32\le j<k+n}(B(i,j)-B(k,j))
+ \ \ge A_{n+31}/2
+$$
+by the triangle inequality. On the left event for $i$, all
+optimal paths from zero to that final strip visit $i$, so
+$D_k(j)$ has this same range. Choose the right event for a
+column $j_*$ giving the minimum for the upper test, or the
+maximum for the lower test. Then all optimal paths from 0 and
+$k$ to any $T\ge k+n+120$ visit $j_*$, so $D_k(T)=D_k(j_*)$.
+The loss against the chosen terminal comparison is at least
+$A_{n+31}/2$. Both events occur together with conditional
+probability at least $e^{-2C K^2}$ on each kept core. Elsewhere
+the loss is nonnegative. Average over $T=k+n+120+mk$ and
+telescope to replace $E D_k(T)$ by $khP_G$. The same retained
+core bound and then letting $\eta$ decrease to zero give the
+uniform estimate.
+A second AI agent reviewed the proof. No human has read this.
+
 #### All tilts from cell extrema
 
 **Theorem (Paper).** Both sides of [(EX)](#measuring-what-one-extra-interval-contributes)
