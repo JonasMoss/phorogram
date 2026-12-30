@@ -1584,6 +1584,318 @@ probabilities with the quadrature, replace the hidden ordinates
 to test exterior dependence, and compare both envelopes with
 full path maxima.
 
+### Measuring what one extra interval contributes
+
+**Theorem (Paper).** Fix $d>0$ and price zero. Two optimisations
+starting at different points of the **same** path give a finite
+lower and a finite upper test for $R(d,0)$. Both tests are sharp
+in the limit. The far endpoint only has to range over one strip
+of length $2d$. An independent AI agent checked the proof.
+No human has read this.
+
+In the original units write $S_\eta(a,b)$ for the maximum sum
+over widths in $[d,2d]$ on $[a,b]$, using the edge score
+$$
+ f_\eta(i,j)=(1-\eta)\frac{(W(j)-W(i))^2}{l}
+      -(1+\eta)\frac{l^3}{12}-l(W(i)+W(j)),\qquad l=j-i.
+$$
+At $\eta=0$ this is the fitting score up to a term common to all
+lists at fixed ends. The perturbation subtracts $\eta$ times the
+actual loss. Fix $s>0$, $h\ge s+d$ and set
+$$
+ D_\eta(t)=S_\eta(0,t)-S_\eta(s,t),\qquad
+ L_\eta=\inf_{h\le t\le h+2d}D_\eta(t),\qquad
+ U_\eta=\sup_{h\le t\le h+2d}D_\eta(t).
+$$
+For $0<\gamma\le1$,
+$$
+ \frac{E(L_0-U_\gamma)}{s\gamma}
+ \ \le\ R(d,0)\ \le\
+ \frac{E(U_{-\gamma}-L_0)}{s\gamma}. \tag{EX}
+$$
+For fixed $s,\gamma$ the intervals nest as $h$ increases.
+First let $h\to\infty$, then $\gamma\downarrow0$. Both bounds
+tend to $R(d,0)$.
+
+**Extension.** Each maximum exists by compactness. The feasible
+counts are constant between successive multiples of $d$ in
+span, and for each fixed feasible count the value is continuous
+up to the ends of its range of spans. Indeed one can adjust the
+widths in $[d,2d]$ to change the total, moving every cut by at
+most the change of span. Include the exceptional endpoints
+separately. This also proves measurability of the strip extrema.
+Over a bounded window the scores are bounded by a constant
+times one plus the squared supremum of $W$.
+
+Every list ending beyond the strip visits it by the width cap.
+For a maximising list starting at zero take such a visit $v$
+and replace its prefix by a maximiser from $s$. This gives
+$D_\eta(t)\le D_\eta(v)$. Starting from the other maximiser
+gives the reverse bound with its own visit. Thus $[L_\eta,U_\eta]$
+encloses the entire future of $D_\eta$, proving nesting.
+
+Put $P_\eta=\lim_{T\to\infty}E S_\eta(0,T)/T$. To see existence
+add $2\int_i^j W$ to the edge score, which leaves the expected
+maximum unchanged and makes the score stationary. Expected maxima
+are superadditive for lengths at least $d$. They are bounded in
+absolute value by $O_d(1+T)$ for $|\eta|\le1$, since each bin can
+be charged to the $d$-cell of its left endpoint, with cost bounded
+by a constant times one plus the squared oscillation over three
+cells. Tile with any fixed length leaving a bounded remainder
+of length at least $d$ to obtain the limit. Now
+$E D_\eta(t)=E S_\eta(0,t)-E S_\eta(0,t-s)$, so averaging on
+$t=ns$ and telescoping gives
+$$
+ E L_\eta\le sP_\eta\le E U_\eta .
+$$
+An unperturbed optimum can always be taken in the width cap by
+splitting. Evaluating both perturbations there and applying
+[(A)](#the-original-fit-with-data-chosen-width-and-price)
+gives $(P_0-P_\gamma)/\gamma\le R(d,0)
+\le(P_{-\gamma}-P_0)/\gamma$, proving (EX).
+
+These two secants converge to the risk. Indeed along any
+sequence of nonzero tilts tending to zero choose horizons
+tending to infinity with both expected maxima per length
+within $o(|\eta|)$ of their limits. The tilted optimisers have
+expected unperturbed deficits $O_d(|\eta|T)$ by the same cell
+bound on loss. By (A) their mean losses per length tend to
+$R(d,0)$ too. The finite secants are sandwiched between the
+two mean losses per length.
+
+**Loss of dependence on the right endpoint.** There are constants
+$C,c>0$ depending on $d,s$ such that
+$$
+ E(U_\eta-L_\eta)\le C e^{-ch},\qquad |\eta|\le 1 .
+$$
+Measure time in floor units
+on a block of length twelve and write the rescaled noise as $M w$.
+Divide scores by $A=(1-\eta)M^2+d^{3/2}M$, positive for
+$|\eta|\le1$. Up to common terms the objective is a convex
+combination of
+$$
+ \sum\frac{(w(j)-w(i))^2}{j-i}\qquad\text{and}\qquad
+ -\sum (j-i)(w(i)+w(j))
+$$
+minus $\frac{(1+\eta)d^3}{12A}\sum(j-i)^3$.
+The last coefficient is at most $d^{3/2}/(6M)$.
+
+Take cuts within the first and last two units. Use the convex template
+$$
+ w_*(x)=\sum_{t\in\{4.5,6,7.5\}} (|x-t|-t).
+$$
+For the template, visiting all the kinks and subdividing both
+tails in $[1,2]$ maximises both leading sums. The first recovers
+all the squared derivative energy. The second is minus twice the
+integral of the interpolant, which majorises the template.
+Missing a kink by at least $\rho$ costs at least $2\rho$ in the
+first sum by approximating the two slopes by one constant on its
+two adjacent $\rho$-intervals. It costs at least $2\rho^2$ in
+the second, since even the closer chord on $[t-\rho,t+\rho]$
+leaves an area of $\rho^2$ above the template. The bounded number
+of bins and vanishing cubic perturbation force all three
+visits on a small uniform neighbourhood for $M$ large enough.
+
+Use the reflected [Brownian peak event](../lean/Penalised/BrownianPeak.lean)
+shifted by the deterministic function $M(w_*+w_{\rm tent})$,
+where $w_{\rm tent}(x)=(3/2-|x-6|)_+$. This shift vanishes at
+zero, is piecewise linear and constant on the middle window,
+so Brownian equivalence gives positive probability of the
+required approximation with a distinguished minimum and upward
+departure at least half the displacement across that window.
+The visits are consecutive with incident widths strictly inside
+the bounds. At the template the derivatives in the middle height
+are $-4,-3$ respectively and both time derivatives at fixed
+height vanish by symmetry. For small $\rho$ and sufficiently
+accurate approximation, uniformly the height derivative of the
+sum is below $-2$ and the absolute time derivative below $1/2$.
+Thus moving to this minimum improves the total unless already there.
+
+One such block between $s$ and $h$ forces the same cut in
+every maximisation defining the increments for $t\ge h$.
+The suffix then cancels exactly, so $L_\eta=U_\eta$. Use
+independent disjoint blocks and Cauchy–Schwarz with the square
+integrable strip bound at $h=s+d$, using nesting. This proves
+the exponential estimate and completes the limiting assertion.
+The proof gives no useful numerical rate for the first occurrence
+of a forcing block.
+
+#### Integrating away the first minimum width
+
+**Proposition (Paper).** Take $s=d$, $h\ge3d$ in
+[(EX)](#measuring-what-one-extra-interval-contributes).
+One normal integral suffices to remove the whole path on
+$[0,d]$ and leave only increments after $d$. Both its error
+and the loss from interchanging extrema can be bounded.
+This argument has had no independent AI review.
+No human has read this.
+
+Anchor the noise at $d$, which shifts every $D_\eta$ by the
+same term. Put $W(0)=-\sqrt d\,z$ in these coordinates.
+Conditionally on the path after $d$, $z$ is standard normal.
+For $d\le x\le2d$ use
+$$
+ \begin{aligned}
+ q^\eta_x(z)
+ &= (1-\eta)(W(x)+\sqrt d\,z)^2/x
+    -(1+\eta)x^3/12-x(W(x)-\sqrt d\,z),\\
+ C^\eta_x(t)&=S_\eta(x,t)-S_\eta(d,t).
+ \end{aligned}
+$$
+All the suffixes are feasible. A first cut at $x$ gives
+$D_\eta(t)=\sup_x(q^\eta_x(z)+C^\eta_x(t))$. Thus in the
+anchored coordinates
+$$
+ \widehat L_\eta(z)=\sup_x(q^\eta_x(z)+\inf_t C^\eta_x(t))
+ \le L_\eta,\qquad
+ U_\eta(z)=\sup_x(q^\eta_x(z)+\sup_t C^\eta_x(t)).
+$$
+Here $t$ ranges over the entire strip. In particular we may
+replace $L_0$ by $\widehat L_0$ on both sides of (EX).
+The extra loss in score is bounded by $U_0-\widehat L_0$.
+Its expectation decays exponentially, since the same extension
+argument applies to every $C^\eta_x$, and a forcing block
+between $2d$ and $h$ makes them all constant in $t$ at once.
+Use the bounded initial window at $h=3d$ for domination as
+before. The modified tests retain the converse. Measurability
+also follows by splitting $x,t$ by the finitely many lines
+where a feasible count changes. On each resulting face the
+score terms extend continuously to its closure. Equivalently,
+one can project compact polytopes and take countable limits.
+
+**Normal integration.** Both envelopes are convex in $z$ for
+$|\eta|\le1$. Put $A=1-\eta$ and
+$B=\sqrt d(2d+2A\sup_{[d,2d]}|W|/d)$. Each quadratic has
+leading coefficient in $[0,A]$ and linear coefficient bounded
+in magnitude by $B$. Partition $[-K,K]$ into intervals of
+width at most $\delta$. For either envelope $g$, integrate
+between the value at the conditional mean times the probability
+of each interval and the integral of the secant on it. These
+are lower and upper bounds by convexity. On both tails use
+$g(\pm K)$ with error at most
+$$
+ A(z^2-K^2)+B(|z|-K).
+$$
+Indeed this bounds the change in each quadratic on that tail.
+The full gap between the two integral bounds is at most
+$$
+ \frac{\delta^2}{4\sqrt{2\pi}}(4AK+2B)
+ +4A[K\varphi(K)+(1-K^2)\overline\Phi(K)]
+ +4B[\varphi(K)-K\overline\Phi(K)] ,
+$$
+where $\varphi$ is the standard normal density. For an interval
+$[u,v]$, the gap at the conditional mean is at most
+$(v-u)(g'_-(v)-g'_+(u))/4$, by the two slopes from that
+mean to the endpoints. Bound its mass by $\delta/\sqrt{2\pi}$
+and sum the disjoint derivative increments. The two remaining
+terms integrate twice the tail error. These bounds apply also
+to any finite first-cut and endpoint grids. At $d=1.9$,
+$\gamma=1/4$, $K=8$, $\delta=1/128$, the total expected gap
+in either risk test from these integrations is below $0.0017$
+in exact arithmetic. Indeed $A\le1.25$ and $E B<10.24$ by
+the martingale $L^2$ maximal inequality. Bound $\varphi(8)$ by
+$6\cdot10^{-15}$ and omit the negative terms. This leaves the
+outer expectation and the continuous cut optimisation.
+
+#### A grid error for score increments
+
+**Proposition (Paper).** Assume $s/d$ and $h/d$ are integers.
+Use $m\ge2$ steps per floor and grid cuts throughout (EX),
+including the far strip. Use genuine Brownian ordinates on
+this grid. Put
+$$
+ T=h+2d,\quad \Delta=d/m,\quad Z=2\sqrt T,\qquad
+ V_*=\sqrt{8\Delta(1+\log(4T/\Delta))},
+$$
+$$
+ e_\eta=(1-\eta)(8ZV_*/d+4Z^2\Delta/d^2)
+       +(1+\eta)d^2\Delta+2Z\Delta+4dV_* .
+$$
+For $|\eta|\le1$, the expected absolute error in either strip
+extremum of $D_\eta$ is at most $(2T-s)e_\eta/d$. Hence the
+grid **mean** of the lower test, less
+$(2T-s)(e_0+e_\gamma)/(ds\gamma)$, is a valid lower bound.
+One may use the smaller grid lower test obtained by integrating
+away the first width when $s=d$. For the upper test add the
+analogous error with $-\gamma$. This argument has had no
+independent AI review. No human has read this.
+
+Choose for each terminal time $t$ its grid neighbour $t'$ below
+or above in the strip with exactly the same feasible counts
+from both starts. If $t$ is a grid point keep it. Otherwise
+take a neighbour in the same open interval between successive
+multiples of $d$. This last precaution handles a possible jump
+when the shortest feasible count changes. Round all the cuts
+in the chosen direction. This preserves the width bounds since
+they are grid multiples. Conversely a grid list can reach $t$
+by adding or removing $|t-t'|$ among its widths, possible at
+its count. In either direction each cut moves by at most
+$\Delta$ and each width changes by at most $\Delta$.
+
+On $[0,T]$ let $Z_0=\sup|W|$ and $V_0$ be the modulus of
+continuity at $\Delta$. On each edge both increments have
+magnitude at most $2Z_0$ and they differ by at most $2V_0$.
+Term by term the edge error is bounded by the expression
+for $e_\eta$ with $Z_0,V_0$ in place of $Z,V_*$. Sum over
+at most $(2T-s)/d$ edges. The comparison is simultaneous
+for every strip endpoint and every list. Every grid endpoint
+is used, so the bound survives both extrema.
+
+By the martingale maximal inequality $\|Z_0\|_2\le Z$.
+Every pair at distance at most $\Delta$ is within $\Delta$
+of a common grid point. Reflection in both time directions
+from the grid points and a union bound give
+$\Pr(V_0>2x)\le(4T/\Delta)\exp(-x^2/(2\Delta))$.
+Indeed there are $2T/\Delta$ directed cells, with two-sided
+tail at most $4\overline\Phi(x/\sqrt{\Delta})$ on each.
+Integrate the minimum with one to obtain
+$\|V_0\|_2\le V_*$. Cauchy–Schwarz gives the formula.
+
+This ensures convergence but the general error is large.
+For example at $d=s=1.9$, $T=9d$, $\gamma=1/4$ the deduction
+is still over $0.30$ at $m=2^{35}$ and falls below $0.058$
+at $m=2^{40}$. These are sufficient-error estimates only.
+They give no necessary resolution.
+
+**Diagnostic (Simulation).** At $d=s=1.9$, $\gamma=1/4$
+take 4,096 pseudorandom paths per grid with $m$ steps per
+floor. Write $T=h+2d$. At $T=9d$ compare the original lower
+test in (EX), the lower test sharing the first cut across the
+strip and both tests with that choice integrated over the
+first normal. The last two columns vary the window for the
+integrated lower test. The same paths are used within each row.
+
+| $m$ | Original | Shared | Integrated lower | Integrated upper | Lower at $8d$ | Lower at $10d$ |
+|--:|--:|--:|--:|--:|--:|--:|
+| 4 | 0.96728 | 0.96728 | 0.93364 | 1.03191 | 0.87357 | 0.95215 |
+| 8 | 0.91262 | 0.91260 | 0.92664 | 1.07641 | 0.83624 | 0.95741 |
+| 16 | 0.93044 | 0.92977 | 0.92449 | 1.14136 | 0.79778 | 0.97280 |
+| 32 | 0.89809 | 0.89801 | 0.88846 | 1.14644 | 0.74007 | 0.94360 |
+
+At $T=9d$ the sample means of the computed normal integration
+gaps for the lower test are below $0.000053$. On the finest
+grid the estimated standard error falls from $0.01801$ for
+the original lower test to $0.01244$ after integration. The
+change between the shared and integrated sample means also
+includes sampling variation of the first increment. These
+figures omit the grid error above. They give no bound on
+the continuous risk. Parameters were chosen after pilots.
+No human has read this.
+
+In the [simulation directory](../sim/homogeneous/) build the
+[replay](../sim/homogeneous/local-extension.cpp) with
+
+~~~sh
+g++ -O3 -std=c++17 local-extension.cpp -o /tmp/local-extension
+/tmp/local-extension --check
+/tmp/local-extension
+~~~
+
+The checks include direct enumeration on small grids, nesting
+as the endpoint strip advances, normal moments, the mean of
+an absolute normal and nesting of the integration bounds
+under subdivision.
+
 ### How large a window at zero price?
 
 **Simulation.** At $d=1.9$, even giving both boundary cuts to the
