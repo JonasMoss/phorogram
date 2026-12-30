@@ -23,7 +23,7 @@ private def layer (S : ι → Pattern) : ℕ → Set (PTree S)
   | 0 => {.leaf}
   | n+1 => insert .leaf (⋃ i, PTree.node i '' {c | ∀ j, c j ∈ layer S n})
 
-private theorem trees_countable [Finite ι] : Countable (PTree S) := by
+theorem trees_countable [Finite ι] : Countable (PTree S) := by
   have hc (n : ℕ) : (layer S n).Countable := by
     induction n with
     | zero => exact countable_singleton _

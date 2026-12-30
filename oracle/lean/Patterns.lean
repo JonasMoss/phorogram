@@ -8,6 +8,9 @@ public import Patterns.WindowGap
 public import Patterns.WindowPath
 public import Patterns.WindowShift
 public import Patterns.WindowMean
+public import Patterns.WindowScale
+public import Patterns.WindowLaplace
+public import Patterns.WindowTail
 
 /-! # The recursive oracle that cuts into several pieces
 
@@ -33,6 +36,7 @@ The files are:
 * `WindowPath`: a continuous path separates an invisible partition from all old trees.
 * `WindowShift`: a finite list of inward shifts works for all positions and widths.
 * `WindowMean`: visibility transfers the mean profile under simultaneous block bounds.
+* `WindowScale`, `WindowLaplace`, `WindowTail`: the split recursion amplifies fixed-interval lower bounds.
 * `Group`, `GroupRisk`: adding a missing split can have vanishing mean advantage.
 * `Prune`, `Value`: short nodes can be pruned, wide bins can be cut, and few trees remain.
 * `Transfer`: the risk changes little if the signal and the noise change little.

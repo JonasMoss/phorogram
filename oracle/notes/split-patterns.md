@@ -472,6 +472,42 @@ uses inclusion for the upper bound and lets $\gamma$ decrease to zero.
 The Brownian estimate providing that event remains on paper. No human
 has read this proof.
 
+**Lean. An exponential bound for finite menus.** Here is a way to
+handle the probability on the grid using just the split recursion.
+Write $D=L(r-l)$ for physical length and $V$ for the old optimum on
+$[l,r]$ divided by $r-l$, in the normalization of section 3.
+Take a finite menu with piece floor $\eta\in(0,1]$, Brownian noise
+and any function $P$ bounded above with every old delay as a period.
+
+[WindowTail](../lean/Patterns/WindowTail.lean), `Window.amplify`,
+proves the following implication. Suppose that for each $e>0$
+the probability of $V<P(\log D)-e$ tends to zero as $D$ grows,
+uniformly in the **choice of a deterministic interval** with $l\ge0$.
+Then for each $e>0$ there are $d>0$ and $D_0$ such that
+$$
+ \Pr\{V<P(\log D)-e\}\le \exp(-dD)\qquad(D\ge D_0).
+$$
+This bounds each probability separately. The interval can depend on
+$L$. The proof requires no initial rate.
+
+Write $e=3u$. Bound the expectation of
+$\exp\{\theta D(P(\log D)-2u-V)\}$ by $c\in(0,1]$ with
+$|S|c\le1/2$. On $[\eta M,M]$ put $\theta=K/M$. On the event
+$V\ge P(\log D)-u$ the integrand is at most $e^{-\eta Ku}$.
+Choose $K$ large to make this at most $c/2$. Elsewhere it is at
+most $e^{KC}$ with $C\ge\max(0,\sup P)$. Now take $M$ large by
+the hypothesis. Beyond this band a terminal cell costs at least
+$D^2/12$ per unit length, so its contribution is at most $c/2$.
+
+[WindowScale](../lean/Patterns/WindowScale.lean) proves affine
+rescaling and joint independence of the child optima. The profile
+is unchanged at each child. Thus the expected contribution of a
+split with $k$ children is at most $c^k\le c^2$.
+[WindowLaplace](../lean/Patterns/WindowLaplace.lean),
+`Window.propagate`, bounds the maximum by the sum over the root
+choices and inducts in steps of $\eta M$. Markov's inequality gives
+$d=\theta u$. No human has read these proofs.
+
 ### 7.2 Strict gain
 
 Let $K$ be the knot set of a finite $T$-tree that is invisible from
