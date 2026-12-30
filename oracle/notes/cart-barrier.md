@@ -6,7 +6,7 @@ The [sharp midpoint transfer](#the-sharp-large-length-midpoint-transfer) identif
 
 The [full-pruning comparison](#full-pruning-under-arbitrary-incoming-upper-tests) reduces the strict long-root question to a uniform test on a bounded length range, assuming the fixed-root estimates. It permits arbitrarily rare upper restrictions at the starting node.
 
-The [many-generation comparison](#averaging-several-large-generations-at-once) shows that for a growing number of signed splits with diverging average leaf length the **least mean payment per split tends to one**, even allowing arbitrary earlier upper tests. For a fixed number of levels it gives [finite sums](#a-finite-sum-for-the-loss) in the large-length limit.
+The [many-generation comparison](#averaging-several-large-generations-at-once) shows that for a growing number of signed splits with diverging average leaf length the **least mean payment per split tends to one**, even allowing arbitrary earlier upper tests. For a fixed number of levels the [Gaussian dilation bound](#dilation-towards-the-nonpositive-cone) limits the loss from previous tests to less than $\frac12\log n$ for $n$ leaves in the large-length limit.
 
 At a [nearly cheapest parent](#what-a-cheap-parent-leaves-to-its-children) the two children jointly recover the limiting free prices. There is an expansion for the least charge through order $1/\sqrt\ell$.
 
@@ -151,9 +151,9 @@ Run the [full calculation](../sim/cart/gate/propagate_long.py) with `--tangents`
 
 **Paper.** The worst price at a single split **cannot repeat indefinitely**. On a long interval under arbitrary inherited upper tests, the first $d$ generations together pay at least
 $$
-                2^d-1-\tfrac32\log(2^d)-o(1)                    \tag{5}
+                2^d-1-\tfrac12\log(2^d)-o(1)                    \tag{5}
 $$
-in raw cost units for fixed $d$. All $2^d$ selected subtrees are still available. There is a sharper finite sum below. The result does not yet price the generations where lengths are of order one. It has not had independent AI review. No human has read this.
+in raw cost units for fixed $d$. All $2^d$ selected subtrees are still available. There is a sharper Gaussian comparison below. The result does not yet price the generations where lengths are of order one. It has not had independent AI review. No human has read this.
 
 Use [the incoming laws](cart-walls.md#the-measure-at-the-winning-cut) of a noise bridge, denoted by $U$, including the free law and the permitted endpoint contacts. One may also use finitely many interior upper tests. With $n=2^d$ and $m=n-1$, grow the first $d$ levels by the continuous **signed** rule. Let $Z_v$ be the standardized winning noise and $s_v$ the physical node length. Put
 $$
@@ -169,7 +169,7 @@ $$
 The tests are in the corresponding units. The family of all such tests is unchanged by rescaling. For fixed $d\ge1$,
 $$
         \lim_{\ell\to\infty}\inf_U E_U D_{\ell,n}=e_n,\qquad
-                    m-\tfrac32\log n\le e_n\le m .               \tag{6}
+                    m-\tfrac12\log n\le e_n\le m .               \tag{6}
 $$
 The infimum permits a different set of tests at every length. The upper bound uses the free law. We first prove the estimate for $H_n$ independently of CART.
 
@@ -198,7 +198,7 @@ The weighted energy loss from $m$ is at most the weighted mean of $k-|P|^2$. For
 $$
  n\sum_k p_k b^k,\qquad b=e^s/\sqrt{1+2s}
 $$
-by the second weight comparison. By (7) this is at most $n^b$, since $b\ge1$ and $1+b/j\le(1+1/j)^b$. Jensen gives a loss of at most $(b/s)\log n$. At $s=4/3$ we have $b<2$ by the exponential series. This proves the lower bound in (6) for grid energy.
+by the second weight comparison. By (7) this is at most $n^b$, since $b\ge1$ and $1+b/j\le(1+1/j)^b$. Jensen gives a loss of at most $(b/s)\log n$. At $s=4/3$ we have $b<2$ by the exponential series. This gives a direct bound without Gaussian set inequalities. The dilation argument below improves the coefficient to $1/2$.
 
 ### A finite sum for the loss
 
@@ -208,7 +208,7 @@ $$
 $$
 Then $E_U H_n\ge m-D$. Indeed the contribution to $E[w(m-D-H_n)]$ from $k=0$ is at most $-D w_0/n$. At each other vertex set first take the conditional mean over the residual. The first weight comparison permits replacing $|Q|^2$ by $m-k$. Drop negative contributions and bound the conditional weight by $w_0$. The remaining terms are precisely bounded by the left side of (8) times $w_0/n$. This proof and the moment bound pass to contact laws by the [collar limit](cart-walls.md#the-transfer-inequality), using convergence of second moments.
 
-**Computer-assisted.** These are lower bounds for $e_n$, and hence for the limit in (6). They have not had independent AI review. No human has read this.
+**Computer-assisted.** These are the bounds for $e_n$ from (8) alone. For $n>2$ use the [stronger bounds](#dilation-towards-the-nonpositive-cone) below. They have not had independent AI review. No human has read this.
 
 | Generations | Splits | Loss bound $D$ | Total price | Price per split, rounded down |
 |---:|---:|---:|---:|---:|
@@ -228,6 +228,74 @@ $$
 The [rational check](../sim/cart/gate/test_cut_pressure.py) `test_knot_prices` expands (7) in rational arithmetic, bounds $\sqrt{a/\pi}$ above on a $10^{-16}$ grid using Machin's formula and checks (8). For $n=2$ the best price is strictly between $0.705471$ and $0.705472$. Indeed at equality in (8) the decreasing weight accepting $N\le\sqrt{1-D}$ for the standard midpoint noise $N$ attains the bound. All negative values have $k=0$ and only positive excesses are retained for $k=1$. The opposite strict comparison at $D=0.294528$ uses the degree-15 lower Taylor polynomial in $2\int_0^{\sqrt{1-D}}(1-D-t^2)\phi(t)\,dt$. A single midpoint test is allowed, or approximate by caps on shrinking intervals. There is no claim of sharpness for the other rows.
 
 **Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the conditional loss with the two weight bounds in `Layers.knot_cell` and the finite cancellation against the atom in `Layers.past_knots`. The bridge and majorant laws and the numerical checks remain outside Lean.
+
+### Dilation towards the nonpositive cone
+
+**Paper.** A single Gaussian comparison bounds both the loss of energy and its lower tail. Write $\phi,\Phi$ for the standard normal density and distribution function, $r=\phi/\Phi$ and
+$$
+     D(a)=\sup_{x\in\mathbb R}(x-a)r(x),\qquad
+     D_n=D(\Phi^{-1}(1/n)).
+$$
+For any grid size $n\ge2$ and any of the incoming laws in (6),
+$$
+ \begin{aligned}
+       E_U H_n&\ge m-D_n,\
+       E_U e^{-t H_n}&\le (1+2t)^{-(m-D_n)/2}\qquad(t\ge0),\
+       D_n&\le D_2+\tfrac12\log(n/2),\qquad D_n\sim\tfrac12\log n .
+ \end{aligned}                                                     \tag{33}
+$$
+The asymptotic refers to the **allowance**. Sharpness of the actual loss for large $n$ is open. This proof has not had independent AI review. No human has read this.
+
+As before use the scaled increments $G$ on the zero-sum hyperplane of dimension $m=n-1$. Let $C$ be the cone where the grid path has all interior ordinates nonpositive. Its standard Gaussian mass is $1/n$ by cyclic shift at the unique maximum of the grid path, counting the two ends once. Write $\gamma$ for that Gaussian measure. For any Borel set $E$ decreasing in the interior ordinates, $E+C\subseteq E$. In particular for $0<s<1$,
+$$
+         sE+(1-s)C\subseteq sE .
+$$
+For $\gamma(E)=\Phi(x)$ strictly between zero and one, the Ehrhard–Borell inequality gives
+$$
+       \gamma(sE)\ge\Phi(sx+(1-s)a),\qquad a=\Phi^{-1}(1/n).
+$$
+Here the Gaussian inequality is used in its Borel set form (C. Borell, *The Ehrhard inequality*, 2003). Equivalently apply it to compact subsets followed by inner approximation. The convex set form alone suffices for the bridge tests. Indeed condition on the independent residual bridges between knots. Each test is then an affine upper inequality in the neighboring grid ordinates with nonnegative coefficients.
+
+The two sides agree at one. Differentiate from the left, using the Gaussian density under dilation for the left side, to get
+$$
+       \int_E(m-|G|^2)\,d\gamma
+               \le (x-a)\phi(x)\le D_n\gamma(E).                 \tag{34}
+$$
+Null and conull sets satisfy the last bound directly. Integrate over the residual bridges or take superlevels of any bounded nonnegative decreasing weight on the grid. This proves the first inequality. It also gives the shifted version
+$$
+           E[|G|^2-c\cdot G\mid E]\ge m-D(\Phi^{-1}(\gamma(c+C)))
+$$
+for every vector $c$ in the hyperplane. Indeed use $sE+(1-s)c$ on the left of the probability comparison and the cone translated by $c$ on the right. The density derivative contributes $+c\cdot G$ on the left of (34). The shifted bound also passes to mixtures.
+
+For the Laplace transform, under a further tilt by $e^{-t|G|^2}$ the base Gaussian has variance $1/(1+2t)$ on its span. Rescale to the standard Gaussian. The same weight evaluated at the rescaled argument is still decreasing. Thus the negative log derivative of the transform is at least $(m-D_n)/(1+2t)$. Integrate from zero. All these comparisons pass to contacts by the [collar limit](cart-walls.md#the-measure-at-the-winning-cut), using convergence of second moments for the energy.
+
+To see the size of $D_n$, note that $v(x)=x+r(x)$ is positive and strictly increasing. It is the mean of $Y=x-Z$ under $Z\le x$ for a standard normal $Z$, and its derivative is the variance of $Y$ by exponential tilting. We have $r'=-rv$ and $r''=r(v^2-v')>0$. Indeed $Y$ has survival $S(t)=\Phi(x-t)/\Phi(x)$ for $t\ge0$, with strictly increasing hazard $r(x-t)$. Integrate $S(t+u)<S(t)S(u)$ for $t,u>0$ to get $E Y^2/2<(E Y)^2$.
+
+The unique optimizer $x>a$ solves $(x-a)v(x)=1$. Thus $D(a)=r(x)/v(x)$ and $D'(a)=-r(x)$, by differentiating at the optimizer. Convexity gives
+$$
+           r(a)\ge r(x)+(a-x)r'(x)=2r(x).
+$$
+Consequently $dD(a)/d(-\log\Phi(a))\le1/2$, giving (33) by integration from $a=0$. For (6), $D_2=1-x^2$ at the optimum with $a=0$. That optimum exceeds $0.81$. Indeed $\phi(0.81)<0.30$ by the first three terms of the exponential series, and $\Phi(0.81)\ge1/2+0.81\phi(0.81)$ gives $0.81v(0.81)<1$. Hence $D_2<0.3439<\tfrac12\log 2$ using $\tfrac12\log 2>1/3+1/81$. For the reverse asymptotic use $x=a/2$, so $D(a)\ge a^2/4$ when $a<0$ since $r(x)>-x$. Now $-\log\Phi(a)\sim a^2/2$ by the normal tail estimate.
+
+The comparison works on any deterministic grid by using its nonpositive cone mass instead of $1/n$. In particular a linear term can pay for some or all of the loss from previous tests. The translation $c$ must belong to the same grid space as the energy. For example a sufficient shift for $D\le0.294529$ is to put each interior ordinate of $c$ at $\Phi^{-1}(1-1/(2m))$ times the free standard deviation there, by a union bound.
+
+**Computer-assisted.** Here are upper bounds for $D_n$ and lower bounds for the limiting total and average in (6). They have not had independent AI review. No human has read this.
+
+| Leaves | Loss at most | Total at least | Per split at least |
+|---:|---:|---:|---:|
+| 2 | 0.294529 | 0.705471 | 0.705471 |
+| 4 | 0.603958 | 2.396042 | 0.798680 |
+| 8 | 0.919984 | 6.080016 | 0.868573 |
+| 16 | 1.240239 | 13.759761 | 0.917317 |
+| 32 | 1.563536 | 29.436464 | 0.949563 |
+| 64 | 1.889160 | 61.110840 | 0.970013 |
+| 128 | 2.216641 | 124.783359 | 0.982546 |
+| 256 | 2.545646 | 252.454354 | 0.990017 |
+| 1024 | 3.207305 | 1019.792695 | 0.996864 |
+
+The [rational check](../sim/cart/gate/test_cut_pressure.py) `test_cone_prices` takes lower candidates $a_0,x_0$ with denominator $10^{10}$. It checks $\Phi(a_0)\le1/n$ and $(x_0-a_0)v(x_0)<1$. Thus the optimum at $a_0$ exceeds $x_0$, giving $D_n\le D(a_0)\le r(x_0)/v(x_0)$. Bound the normal density and its integral by the degree 49 and 50 polynomials in $-t^2/2$ for the exponential. Use Machin's formula and alternating sums for $\pi$ and enclose $1/\sqrt{2\pi}$ on the $10^{-18}$ grid.
+
+**Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the consequence of (34), the half coefficient from the tangent and stationarity, and the last numerical comparison in `Layers.cone_energy`, `Layers.cone_half` and `Layers.cone_bound`. The Gaussian inequality, calculus and numerical inputs are outside Lean.
 
 ### From the grid to continuous CART
 

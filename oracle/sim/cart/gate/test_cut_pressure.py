@@ -191,6 +191,46 @@ class CutPressure(unittest.TestCase):
                 b = extra(z+F(i,32), k-i//3)
                 self.assertLess(a+b,cap)
 
+    def test_cone_prices(self):
+        # cart-barrier.md, dilation towards the nonpositive cone.
+        def atan(m, terms):
+            return sum(F((-1)**i,(2*i+1)*m**(2*i+1)) for i in range(terms))
+        plo = 16*atan(5,20)-4*atan(239,7)
+        phi = 16*atan(5,21)-4*atan(239,6)
+        grid = 10**18
+        g = F(isqrt(int(grid**2/(2*phi))),grid)
+        G = g+F(1,grid)
+        self.assertGreater(2*plo*G**2,1)
+
+        def normal(x):
+            y = -x*x/2
+            f = [y**j/math.factorial(j) for j in range(51)]
+            integral = [v/(2*j+1) for j,v in enumerate(f)]
+            p = sum(integral[:-1])*g
+            P = sum(integral)*G
+            return (F(1,2)+min(x*p,x*P), F(1,2)+max(x*p,x*P),
+                    g*sum(f[:-1]), G*sum(f))
+
+        rows = [
+            (2, 0, 8399236754, 294529),
+            (4, -6744897502, 3767417194, 603958),
+            (8, -11503493804, 657952796, 919984),
+            (16, -15341205444, -1770242331, 1240239),
+            (32, -18627318675, -3800879715, 1563536),
+            (64, -21538746941, -5567116816, 1889160),
+            (128, -24175590163, -7143022347, 2216641),
+            (256, -26600674687, -8574402695, 2545646),
+            (1024, -30972690782, -11116398158, 3207305)
+        ]
+        for n,a,t,loss in rows:
+            a,t = F(a,10**10),F(t,10**10)
+            self.assertLessEqual(normal(a)[1],F(1,n))
+            p,P,f,h = normal(t)
+            self.assertTrue(0 < p <= P and 0 < f <= h and t > a)
+            self.assertLess((t-a)*(t+h/p),1)
+            self.assertGreater(t+f/P,0)
+            self.assertLess((h/p)/(t+f/P),F(loss,10**6))
+
     def test_knot_prices(self):
         # cart-barrier.md (8)-(10). Use a lower bound on pi from
         # the alternating series in Machin's formula.

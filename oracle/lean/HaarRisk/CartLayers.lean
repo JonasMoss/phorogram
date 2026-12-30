@@ -379,4 +379,30 @@ theorem knot_cell {m k x d h a b : ℝ} (ha : 0 ≤ a) (hb : a ≤ b)
   have hh := mul_le_mul_of_nonneg_left (le_max_right (0:ℝ) (k-x-d)) ha
   linarith [mul_le_mul_of_nonneg_right hb (le_max_left (0:ℝ) (k-x-d))]
 
+/-- Energy price from the Gaussian dilation derivative. The aperture
+quantile is a, the observation quantile x, the log derivative r. -/
+theorem cone_energy {p m cost r x a D : ℝ} (hp : 0 < p)
+    (h : p*m - cost ≤ p*r*(x-a)) (hopt : r*(x-a) ≤ D) :
+    p*(m-D) ≤ cost := by
+  linarith [mul_le_mul_of_nonneg_left hopt hp.le]
+
+/-- The tangent estimate giving the coefficient one half in the
+growth of the cone loss. Inputs are the Mills ratio at the optimum
+and at the aperture, and the first order condition. -/
+theorem cone_half {x a r u : ℝ} (hu : 0 < u)
+    (htan : r-r*(x+r)*(a-x) ≤ u)
+    (hstat : (x-a)*(x+r) = 1) :
+    r/u ≤ 1/2 := by
+  rw [div_le_iff₀ hu]
+  linarith [congrArg (fun z : ℝ => z*r) hstat]
+
+/-- The inverse Mills ratio and t plus that ratio are monotone in
+opposite directions. This is the final numerical check in (33). -/
+theorem cone_bound {r r₀ v v₀ D : ℝ}
+    (hr : 0 ≤ r) (hr' : r ≤ r₀) (hv : 0 < v₀) (hv' : v₀ ≤ v)
+    (hb : r₀ < D*v₀) : r/v < D := by
+  rw [div_lt_iff₀ (by linarith : 0 < v)]
+  have hd : 0 < D := pos_of_mul_pos_left (by linarith : 0 < D*v₀) hv.le
+  linarith [mul_le_mul_of_nonneg_left hv' hd.le]
+
 end OracleCount.Cart.Layers

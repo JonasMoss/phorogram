@@ -205,6 +205,9 @@ open OracleCount.Cart
 #print axioms Layers.slope_remote
 #print axioms Layers.slope_table
 #print axioms Layers.restore_paired
+#print axioms Layers.cone_energy
+#print axioms Layers.cone_half
+#print axioms Layers.cone_bound
 #print axioms Layers.past_knots
 #print axioms Layers.knot_cell
 #print axioms Layers.line_reserve
