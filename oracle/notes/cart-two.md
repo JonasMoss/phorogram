@@ -108,9 +108,9 @@ To go from this result to a long interval grown entirely by CART one cannot simp
 
 **Computer-assisted.** Use the sample setup of §4. Require the stated middle-half CART rule through each fixed depth, with the uniform error allowed to depend on that depth and tend to zero for each fixed depth. Equivalently for this lower bound one may stop or prune earlier, provided every retained cut follows the rule. In particular the rule can hold through a deterministic depth tending to infinity, with arbitrary refinement thereafter. The [full-mass bound](cart-walls.md#a-full-mass-calculation) gives
 $$
-           \liminf_n n^{2/3} E\mathcal L\ge \frac{3.319278}{L}J.
+           \liminf_n n^{2/3} E\mathcal L\ge \frac{3.322337}{L}J.
 $$
-With merges of adjacent whole blocks the numerator can be taken to be 3.314278. The analogous Brownian claim for $k$ deterministic matched blocks is an expected cost of at least $3.319278k$, or $3.314278k$ allowing merges. No human has read this and it has not had independent AI review.
+With merges of adjacent whole blocks the numerator can be taken to be 3.317337. The analogous Brownian claim for $k$ deterministic matched blocks is an expected cost of at least $3.322337k$, or $3.317337k$ allowing merges. No human has read this and it has not had independent AI review.
 
 ### Passing to arbitrary depth
 

@@ -400,6 +400,21 @@ struct Root{
     }
 };
 
+// Four equal steps in T and two equal steps in the square-root
+// location coordinate. The arm integrals use the containing box.
+struct PaymentCells{
+    static constexpr int m=8;
+    int floors[m];
+    PaymentCells(Box A,int step,int steps,int j,int count,int gain){
+        for(int a=0;a<2;a++)for(int b=0;b<4;b++){
+            Region q;
+            q.p=fractions(2*j+a,2*count);
+            q.refine(A,{double(4*step+b)/(4*steps),double(4*step+b+1)/(4*steps)},2*j+a,2*count);
+            floors[4*a+b]=min(gain,int(q.d*unit));
+        }
+    }
+};
+
 Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
             vector<vector<Region>>&data,const History &tab,
             const vector<vector<array<Ratios,2>>> &ratio, const vector<Matrix>&upper,bool trace=false,bool partial_line=true){
@@ -428,9 +443,9 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
     for(auto &a:out)a.fill(top);
     Wide den[lastSlope+1][lastSlope+1]{};
     int band=-1;
-    // Below length six carry positive surplus across heights, at the
+    // Carry positive surplus across heights, at the
     // same location and orientation only. The reference stays fixed.
-    bool joint=expanded && i<6*n;
+    bool joint=expanded;
     static thread_local Wide balance[lastSlope+1][lastSlope+1][128];
     assert(m==64);
     if(joint)memset(balance,0,sizeof balance);
@@ -446,7 +461,10 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
         for(int j=0;j<m;j++)row[j].refine(A,Box{double(step)/steps,double(step+1)/steps},j,m);
         vector<Children> kids;
         vector<Chord> pay;
+        vector<PaymentCells> prices;
+        prices.reserve(m);
         for(auto &r:row){
+            if(expanded)prices.emplace_back(A,step,steps,int(kids.size()),m,int(r.g*unit));
             kids.emplace_back(i,r,A,tab,partial_line);
             pay.emplace_back(A,Box{double(step)/steps,double(step+1)/steps},r);
         }
@@ -469,7 +487,7 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
                     assert(lo>=0 && lo<1e7);
                     Count F=Count(lo*(scale-1));
                     add+=F;
-                    if(h!=NS && ((!joint && d>=v) || (x>NS && l<kids[j].threshold)))return;
+                    if(h!=NS && ((!joint && d>=v) || (joint && d>=cap) || (x>NS && l<kids[j].threshold)))return;
                     double hi=r.a.miss[l]*r.b.miss[t]*r.hi;
                     assert(hi>=0 && hi<1e7);
                     Count M=1+Count(hi*(scale+1));
@@ -514,19 +532,32 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
                     }
                     // Keep the fresh and raw mass calculations above
                     // separate. In (52) round down the shifted atom price.
+                    int raw=money;
                     if(joint){
                         Wide &s=balance[h][k][j+(x==h?0:64)];
-                        int raw=money;
                         if(s && money<v)money+=int(min(Wide(v-money),s/mass));
                         // The old price v bounds the final trial from
                         // above, so this understates the next balance.
                         s=max(Wide(0),s+Wide(raw-v)*(raw>=v?F:mass));
                     }
-                    if(money<v){
-                        opt[cnt]={mass,money};
-                        wt[cnt]=F;
-                        total+=Wide(mass)*(v-money);
-                        entries[cnt++]={mass,money};
+                    if(money>=v)return;
+                    auto store=[&](int value,Count low,Count high){
+                        if(value>=v)return;
+                        opt[cnt]={high,value};
+                        wt[cnt]=low;
+                        total+=Wide(high)*(v-value);
+                        entries[cnt++]={high,value};
+                    };
+                    if(!expanded || d==gain){
+                        store(money,F,mass);
+                        return;
+                    }
+                    constexpr int cells=PaymentCells::m;
+                    Count high=(mass+cells-1)/cells,low=(F+cells-1)/cells;
+                    double prob=min(1.,miss+1.e-12);
+                    for(int a:prices[j].floors){
+                        int price=max(raw,credit+gain-int(prob*(gain-a))-1);
+                        store(price+(money-raw),low,high);
                     }
                 };
                 apply(h,k);
@@ -612,6 +643,7 @@ Pairs v[96*N+1];
 // When entering the small table, either or both child walls may
 // extend through reachEnd. The two bits refer to new and old ends.
 Pairs longWall[3][12*N];
+Table direct[12*N];
 template<int n> Pairs &input(int j,Box p){
     if(n==N && j<12*N){
         int flags=(4*(1-reachEnd)*p.l>=1)+2*(p.h*reachEnd<=.25);
@@ -640,6 +672,35 @@ Flux::Signals data;
 constexpr int states[]={24,29,32,34,36,37,38,39,40,41,42,43,44,46,48,51,56,60,70,F};
 constexpr int m=sizeof(states)/sizeof(int);
 using Price=array<array<int,m>,m>;
+constexpr int divisions=2,repeats=2;
+// For a child shorter than 12 keep the continuous physical
+// slope until conversion to the duration-four line table.
+inline void refine(int j,Box x,double L,double R,Box z,int *row){
+    if(j>=12*N)return;
+    assert(j>=3*N);
+    double s=double(j)/N,t=double(j+1)/N;
+    double curve=t*sqrt(t)/32;
+    auto unitLabel=[&](double v,bool far){
+        int a=bucket(v*sqrt(v<0?s:t)+curve);
+        return far?farther(a):a;
+    };
+    int left=NS;
+    if(x.l>=1./3){
+        bool far=4*(1-reachEnd)*x.l>=1;
+        double r=far?reachEnd:.25;
+        double gain=(.5-x.l)/4;
+        double term=z.h>0 ? z.h/(4*sqrt(L*x.l*(1-x.h))) :
+            z.h/(2*sqrt(R*x.h)*(sqrt(1-x.l)+sqrt(1-x.l+r/(1-r))));
+        left=unitLabel((gain>0?R:L)*gain+term,far);
+    }
+    auto &r=direct[j][left];
+    double shift=z.l<0?-z.l*.5*sqrt((1-x.l)/(L*x.l)):-z.l*.5*sqrt((1-x.h)/(R*x.h));
+    bool far=x.h*reachEnd<=.25;
+    for(int h=0;h<m;h++){
+        int right=states[h]==F?NS:unitLabel(slope(states[h])+shift,far);
+        row[h]=max(row[h],r[right]);
+    }
+}
 // One term for the two child cells, with the incoming pair in short/long order.
 template<int n>void charge(Price &out,int i,int j,double L,double R,Box p,Box z,int floor){
     Box q{1-p.h,1-p.l};
@@ -663,14 +724,22 @@ template<int n>void charge(Price &out,int i,int j,double L,double R,Box p,Box z,
     int idx=fresh(q);
     auto &b=input<n>(i-j-1,q)[idx],&c=input<n>(i-j,q)[idx];
     int ls=shift(p),rs=shift(q);
-    int V[m];
+    int U[m],V[m],W[m];
     auto after=[](int u,int k){return u==F?F:clamp(u+k,0,F);};
     for(int u=0;u<m;u++){
         int w=after(states[u],rs);
-        V[u]=min(b[w],c[w]);
+        U[u]=a[after(states[u],ls)];
+        V[u]=b[w];
+        W[u]=c[w];
     }
+    if(n==N){
+        refine(j,p,L,R,z,U);
+        refine(i-j-1,q,L,R,z,V);
+        refine(i-j,q,L,R,z,W);
+    }
+    for(int u=0;u<m;u++)V[u]=min(V[u],W[u]);
     for(int h=0;h<m;h++){
-        int left=fee+a[after(states[h],ls)];
+        int left=fee+U[h];
         #pragma omp simd
         for(int u=0;u<m;u++)out[h][u]=min(out[h][u],left+V[u]);
     }
@@ -684,7 +753,7 @@ void improve(int i,Pairs &table,const Pairs &base,int floor){
     Price mean;
     for(int h=0;h<m;h++)for(int u=0;u<m;u++)
         mean[h][u]=1300000+min({floor+3187500,base[states[h]][states[u]],base[states[u]][states[h]]});
-    for(int k=start;k<stop;k++){
+    for(int k=start;k<stop;k++)for(int part=0;part<divisions;part++){
         Price d[cells];
         for(int c=0;c<cells;c++){
             double lo=.5-(c+1.)/(4*cells),hi=.5-double(c)/(4*cells);
@@ -694,11 +763,13 @@ void improve(int i,Pairs &table,const Pairs &base,int floor){
                 if(p.l>p.h)continue;
                 p.h=min(.5,p.h);
                 auto offset=[](double x){return 1-2*sqrt(x*(1-x));};
-                Box z{double(k)/step+a*offset(p.h)-epsilon,(k+1.)/step+b*offset(p.l)+epsilon};
+                Box z{double(divisions*k+part)/(divisions*step)+a*offset(p.h)-epsilon,
+                      double(divisions*k+part+1)/(divisions*step)+b*offset(p.l)+epsilon};
                 charge<N>(d[c],i,j,L,R,p,z,floor);
             }
             assert(d[c][0][0]<inf);
         }
+        for(int it=0;it<repeats;it++)
         for(int h=0;h<m;h++)for(int u=0;u<=h;u++){
             int v0=mean[h][u];
             assert(v0>=0 && v0<=1005000000);
@@ -711,7 +782,7 @@ void improve(int i,Pairs &table,const Pairs &base,int floor){
                 }
                 loss=max(loss,f);
             }
-            mean[h][u]=max(0,v0-int(ceil(loss*(1.011/step/Flux::scale)+1.e-6)));
+            mean[h][u]=max(0,v0-int(ceil(loss*(1.011/(step*divisions*repeats)/Flux::scale)+1.e-6)));
         }
     }
     for(int h=0;h<m;h++)for(int u=0;u<=h;u++){
@@ -736,7 +807,7 @@ template<int n>void wide(int i,Pairs &table,const Pairs &base,int floor){
         assert(0<=initial[h][u] && initial[h][u]<1004000000);
         mean[h][u]=initial[h][u]+1300000;
     }
-    for(int k=start;k<19;k++){
+    for(int k=start;k<19;k++)for(int part=0;part<divisions;part++){
         Parabola::Bounds row(L,R,k);
         Price d[C];
         for(int c=0;c<C;c++){
@@ -748,11 +819,13 @@ template<int n>void wide(int i,Pairs &table,const Pairs &base,int floor){
                 if(p.l>p.h)continue;
                 p.h=min(.5,p.h);
                 auto offset=[](double x){return 1-2*sqrt(x*(1-x));};
-                Box z{double(k)/step+a*offset(p.h)-epsilon,(k+1.)/step+b*offset(p.l)+epsilon};
+                Box z{double(divisions*k+part)/(divisions*step)+a*offset(p.h)-epsilon,
+                      double(divisions*k+part+1)/(divisions*step)+b*offset(p.l)+epsilon};
                 charge<n>(d[c],i,j,L,R,p,z,floor);
             }
             assert(d[c][0][0]<inf);
         }
+        for(int it=0;it<repeats;it++)
         for(int h=0;h<m;h++)for(int u=0;u<=h;u++){
             int v0=mean[h][u],v=v0-initial[h][u];
             assert(0<=v && v<=1300000);
@@ -765,7 +838,7 @@ template<int n>void wide(int i,Pairs &table,const Pairs &base,int floor){
                 loss+=row.ratio[c]*(max(0,min(v-k0,v0-p[h][u]))+max(0,min(v-k0,v0-p[u][h])));
             }
             assert(0<=loss && loss/step<1.e9);
-            mean[h][u]=max(initial[h][u],v0-int(ceil(loss/step+1.e-5)));
+            mean[h][u]=max(initial[h][u],v0-int(ceil(loss/(step*divisions*repeats)+1.e-5)));
         }
     }
     for(int h=0;h<m;h++)for(int u=0;u<=h;u++){
@@ -840,16 +913,24 @@ template<int N> void propagate(int i){
     if(N==48 && i<30*N)Averaging::improve(i,v[i],best[2],floor);
     else Averaging::wide<N>(i,v[i],best[2],floor);
 }
-template<int n> void sweep(int first,int last){
+template<int n> void sweep(int first,int last,bool report){
     for(int a=first;a<last;a++){
         // All child lengths are below the beginning of this unit.
         #pragma omp parallel for schedule(dynamic)
         for(int i=a*n;i<(a+1)*n;i++)propagate<n>(i);
-        for(int i=a*n;i<(a+1)*n;i++)printf("%d %d %d\n",n,i,v[i][F][F]);
+        for(int i=a*n;i<(a+1)*n;i++){
+            if(!report){
+                printf("%d %d %d\n",n,i,v[i][F][F]);
+                continue;
+            }
+            int high=0;
+            for(auto &r:v[i])for(int item:r)high=max(high,item);
+            printf("%d %d %d %d %d %d\n",n,i,v[i][F][F],high,v[i][2*G][2*G],v[i][0][F]);
+        }
         fflush(stdout);
     }
 }
-int extend(){
+int extend(bool report){
     static_assert(192%N==0 && N%4==0);
     for(int i=12;i<96;i++){
         assert(scanf("%d%d",&caps[i][0],&caps[i][1])==2);
@@ -875,6 +956,9 @@ int extend(){
             tab[h][k]=tab[k][h]=z;
         }
         int i=j/(192/N);
+        if(j%(192/N)==0)direct[i]=tab;
+        else for(int h=0;h<=lastSlope;h++)for(int k=0;k<=lastSlope;k++)
+            direct[i][h][k]=min(direct[i][h][k],tab[h][k]);
         Row id[2];
         for(int h=0;h<D;h++){
             id[0][h]=label(double(j)/192,double(j+1)/192,h);
@@ -889,7 +973,7 @@ int extend(){
     }
     Parabola::build();
     Flux::build(Averaging::data);
-    sweep<N>(12,96);
+    sweep<N>(12,96,report);
     // Replace groups of four fine cells in increasing order. The
     // input and output ranges are disjoint except at their boundary.
     constexpr int n=N/4;
@@ -899,12 +983,13 @@ int extend(){
                             v[i*4+2][h][k],v[i*4+3][h][k]});
         }
     }
-    sweep<n>(96,384);
+    sweep<n>(96,384,report);
     return 0;
 }
 } // namespace Continuation
 int main(int argc,char **argv){
-    if(argc==2 && !strcmp(argv[1],"--extend"))return Continuation::extend();
+    if(argc==2 && !strcmp(argv[1],"--extend"))return Continuation::extend(false);
+    if(argc==2 && !strcmp(argv[1],"--frontier"))return Continuation::extend(true);
     if(argc==2 && !strcmp(argv[1],"--parabola")){
         Parabola::build();
         Parabola::print();

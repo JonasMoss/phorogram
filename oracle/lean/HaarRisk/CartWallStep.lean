@@ -1658,4 +1658,22 @@ theorem cap_arms {g H t b c x y d e w : ℝ} (hg : 0 ≤ g)
   nlinarith [mul_le_mul_of_nonneg_right hprod ht,
     mul_le_mul_of_nonneg_left hprice hg, mul_le_mul_of_nonneg_left hcost hg]
 
+/-- Rounding both coefficients up in the two loss terms of
+cart-walls.md (17) is safe while the positive term uses the original
+lower mass. -/
+theorem subcell_round {F B f b w e y : ℝ} (hf : F ≤ f) (hb : B ≤ b) (hy : y ≤ w) :
+    F*max 0 (w-e)+(B-F)*max 0 (y-e) ≤
+    f*max 0 (w-e)+(b-f)*max 0 (y-e) := by
+  have h : max 0 (y-e) ≤ max 0 (w-e) := max_le_max le_rfl (sub_le_sub_right hy _)
+  linarith [mul_nonneg (sub_nonneg.mpr hf) (sub_nonneg.mpr h),
+    mul_le_mul_of_nonneg_right hb (le_max_left (0:ℝ) (y-e))]
+
+/-- The same balance shift can be applied on each of eight pieces
+of equal area. No additional reserve is required. -/
+theorem subcell_shift {B s v w raw new : ℝ} (h : B*(w-v) ≤ s)
+    (hprice : raw ≤ new) :
+    raw+(w-v) ≤ new+(w-v) ∧
+    (B/8)*((new+(w-v))-new) ≤ s/8 := by
+  constructor <;> linarith
+
 end OracleCount.Cart.WallStep

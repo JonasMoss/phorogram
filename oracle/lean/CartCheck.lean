@@ -211,6 +211,13 @@ open OracleCount.Cart
 #print axioms Layers.rate_move
 #print axioms Layers.rate_round
 #print axioms Layers.rate_log
+#print axioms Layers.reflected_interval
+#print axioms Layers.reflected_charge
+#print axioms Layers.frontier_sibling
+#print axioms Layers.frontier_upper
+#print axioms Layers.reflected_rebate
+#print axioms Layers.adaptive_cap
+#print axioms Layers.cutoff_cap
 #print axioms Layers.past_knots
 #print axioms Layers.knot_cell
 #print axioms Layers.line_reserve
@@ -445,6 +452,8 @@ open OracleCount.Cart
 #print axioms WallStep.anchor_low
 #print axioms WallStep.anchor_high
 #print axioms WallStep.anchor_level
+#print axioms WallStep.subcell_round
+#print axioms WallStep.subcell_shift
 #print axioms WallStep.cap_detect
 #print axioms WallStep.cap_tail
 #print axioms WallStep.cap_edge

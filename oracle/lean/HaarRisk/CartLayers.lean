@@ -312,24 +312,24 @@ theorem balanced_repeat {t v : ℝ} (f : ℕ → ℝ) (h0 : f 0 ≤ v)
 /-- Strict gap at the limiting right edge of cell 2300 even if
 the full truncation cap is paid at every upper split. -/
 theorem balanced_limit {L t v : ℝ} (hl : L ≤ 3.634242)
-    (hp : 0 ≤ L) (hv : v ≤ 6.661121) (ht : t ≤ 49/16) :
-    L * (v+t) < 2.948673 * (2301/192) := by
+    (hp : 0 ≤ L) (hv : v ≤ 6.740023) (ht : t ≤ 49/16) :
+    L * (v+t) < 2.972599 * (2301/192) := by
   have h := mul_le_mul_of_nonneg_left (add_le_add hv ht) hp
   linarith
 
 /-- Necessary payment at the same cell with fixed terminal price. -/
 theorem balanced_requirement {L t : ℝ} (hl : L ≤ 3.634242)
-    (hp : 0 ≤ L) (h : 3 * (2301/192) ≤ L * (6.661121+t)) :
-    3.231760 < t := by
+    (hp : 0 ≤ L) (h : 3 * (2301/192) ≤ L * (6.740023+t)) :
+    3.152858 < t := by
   by_contra! ht
   linarith [mul_le_mul_of_nonneg_left ht hp]
 
 /-- Above length 384 in the scalar continuation of cart-propagation.md
 §8, halving gives this upper bound along the sequence 2^n times a
 length in cell 2333. The inputs concern the continuation, not CART. -/
-theorem scalar_repeat (f : ℕ → ℝ) (h0 : f 0 ≤ 107.872567)
+theorem scalar_repeat (f : ℕ → ℝ) (h0 : f 0 ≤ 110.301040)
     (h : ∀ n, f (n+1) ≤ 2*f n + 0.494384) (n : ℕ) :
-    f n + 0.494384 ≤ 2^n * 108.366951 := by
+    f n + 0.494384 ≤ 2^n * 110.795424 := by
   induction n with
   | zero => norm_num; linarith
   | succ n ih =>
@@ -351,11 +351,11 @@ theorem restore_lines {R L cost s t cutoff : ℝ} (hr : 0 < R)
   linarith [mul_lt_mul_of_pos_right ht hr]
 
 /-- The two numerical inequalities of cart-propagation.md §8 are
-inputs. This proof also covers the scale conversion to 2.024841. -/
+inputs. This proof also covers the scale conversion to 2.070217. -/
 theorem restore_paired {R L cost : ℝ} (hr : 0 < R) (hl : 3.634241 ≤ L) (hc : 0 ≤ cost)
-    (hs : R < 192 → (39337203213/19450000000)*R ≤ 3.63*(cost+1))
-    (hb : 192 ≤ R → (39337203213/19450000000)*R ≤ 3.63*(cost+0.494384)) :
-    2.024841*R < L*(cost+1) :=
+    (hs : R < 192 → (40218738912/19450000000)*R ≤ 3.63*(cost+1))
+    (hb : 192 ≤ R → (40218738912/19450000000)*R ≤ 3.63*(cost+0.494384)) :
+    2.070217*R < L*(cost+1) :=
   restore_lines hr hl hc (by norm_num) hs hb
 
 /-- Compare a weighted sum of projection losses to the atom with no
@@ -444,5 +444,88 @@ theorem rate_log {t total earlier good rest logGood logRest logTotal bound v : �
     (hc : t*earlier+logGood+logRest ≤ logTotal) :
     v+t*bound ≤ logTotal := by
   linarith [mul_le_mul_of_nonpos_left (show earlier+rest ≤ bound by linarith) ht]
+
+/-- A deterministic interval in the reflected path comparison.
+u and v are the increments of the upper and lower regulators. -/
+theorem reflected_interval {dx x y u v b : ℝ}
+    (hx : 0 ≤ x) (hy : y ≤ b) (hu : 0 ≤ u) (hv : 0 ≤ v)
+    (he : dx = y-x + u-v) :
+    max 0 (dx-b) ≤ u := by
+  exact max_le hu (by linarith)
+
+/-- Charge a positive part to one of the two drifted paths plus
+the part of the threshold not paid by the minimum length. -/
+theorem reflected_charge {w t l b : ℝ} (ht : 0 ≤ t) (hl : 1 ≤ l) :
+    max 0 (|w|-t*l) ≤
+      max 0 (w-t*l/2-b) + max 0 (-w-t*l/2-b) + max 0 (b-t/2) := by
+  have a := le_max_left (0:ℝ) (w-t*l/2-b)
+  have c := le_max_left (0:ℝ) (-w-t*l/2-b)
+  have d := le_max_left (0:ℝ) (b-t/2)
+  refine max_le (by linarith) ?_
+  have q := le_max_right (0:ℝ) (b-t/2)
+  have h := mul_le_mul_of_nonneg_left hl ht
+  rcases le_total 0 w with hw|hw
+  · rw [abs_of_nonneg hw]
+    linarith [le_max_right (0:ℝ) (w-t*l/2-b)]
+  · rw [abs_of_nonpos hw]
+    linarith [le_max_right (0:ℝ) (-w-t*l/2-b)]
+
+/-- At a node with one terminal child, a sibling with m leaves
+costs at least four thirds of the threshold for m=2 after including
+the terminal child. Lengths are in units of the stopping threshold. -/
+theorem frontier_sibling {m u v : ℝ}
+    (hm : m = 2 ∨ 3 ≤ m)
+    (hu : 1 ≤ u) (hb : 4*m ≤ 9*u) (hv : u ≤ 3*v) :
+    4*(m+1) ≤ 9*(u+v) := by
+  rcases hm with hm|hm <;> linarith
+
+/-- Expected frontier price and fully observed increment energy.
+Lengths have been rescaled to minimum width one. -/
+theorem frontier_upper {g n l score r : ℝ}
+    (hl : 0 < l) (hg : g ≤ 2.05*l + 3*n)
+    (hn : 16*n ≤ 9*l) (hs : score ≤ g + r*l) :
+    score < (r+3.74)*l := by
+  linarith
+
+/-- Keep the actual length in the positive-part rebate of
+cart-propagation.md §8, before integrating over t. -/
+theorem reflected_rebate (w t l b : ℝ) :
+    max 0 (|w|-t*l) ≤
+      max 0 (w-t*l/2-b) + max 0 (-w-t*l/2-b) + max 0 (b-t*l/2) := by
+  have a := le_max_left (0:ℝ) (w-t*l/2-b)
+  have c := le_max_left (0:ℝ) (-w-t*l/2-b)
+  have d := le_max_left (0:ℝ) (b-t*l/2)
+  refine max_le (by linarith) ?_
+  have q := le_max_right (0:ℝ) (b-t*l/2)
+  rcases le_total 0 w with hw|hw
+  · rw [abs_of_nonneg hw]
+    linarith [le_max_right (0:ℝ) (w-t*l/2-b)]
+  · rw [abs_of_nonpos hw]
+    linarith [le_max_right (0:ℝ) (-w-t*l/2-b)]
+
+/-- Adaptive terminal lengths from 26 up, in physical units.
+The reflected energy estimate and the terminal price cap are inputs. -/
+theorem adaptive_cap {g n R score L : ℝ}
+    (hr : 0 < R) (hl : L ≤ 3.634242) (hp : 0 ≤ L)
+    (hg : g ≤ 2.74*R/26 + 2*n)
+    (hs : score ≤ g + 0.719396*R - 2*n) :
+    L*score < 2.997453*R := by
+  have hb : score ≤ (2.74/26+0.719396)*R := by linarith
+  have h := mul_le_mul_of_nonneg_left hb hp
+  linarith [mul_le_mul_of_nonneg_right hl hr.le]
+
+/-- Stop when length first falls below 76. Here w is the expected
+sum of 3.8 times the ratios of minimum length to terminal length. -/
+theorem cutoff_cap {g w n R score L : ℝ}
+    (hr : 0 < R) (hl : L ≤ 3.634242) (hp : 0 ≤ L)
+    (hg : g ≤ 6.58*R/(3.8*19) + w)
+    (hn : 16*19*n ≤ 9*R)
+    (hs : score ≤ g + 0.520*R + 7.230332*n - w) :
+    L*score < 2.998947*R := by
+  have hb : score ≤ (6.58/(3.8*19)+0.520+7.230332*9/(16*19))*R := by
+    norm_num at hg hn hs ⊢
+    linarith
+  have h := mul_le_mul_of_nonneg_left hb hp
+  linarith [mul_le_mul_of_nonneg_right hl hr.le]
 
 end OracleCount.Cart.Layers

@@ -126,7 +126,7 @@ The first checks include the free zero-cap probability, a comparison with the on
 
 **Computer-assisted.** For perfect pruning of middle-half CART in the Brownian model, including the common root noise, the calculation gives
 $$
- LC(R)>2.024841\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge2.024841,
+ LC(R)>2.070217\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge2.070217,
  \qquad L=2\sqrt[3]6 .
 $$
 Here $R$ is the length of the original root and $C(R)$ is expected cost per unit length. The equal-bin benchmark is 3. This calculation uses no cutoff at 0.67, finite depth, empirical frequency or assumption that one of the four examples occurs. The calculation with continuous winning heights has not had independent AI review. No human has read this.
@@ -198,7 +198,7 @@ All prices are in millionths, rounded down. The reserves are integer multiples o
 
 ### Averaging above length 12
 
-**Computer-assisted.** For $12\le\ell<30$ use one additional complete estimate at each of 210 pairs of incoming labels. Use the same physical transfer, with $N=48$ length cells per unit, but [average both arms in the same height band](cart-walls.md#averaging-a-whole-band). For example the unrestricted residual price at cell 576 goes from 5.747087 with the former continuation to 6.015235. Across lengths 12 up to 30, the minimum of the normalized price including common noise exceeds 2.08357 using the exact scale. The calculation has not had independent AI review. No human has read this.
+**Computer-assisted.** For $12\le\ell<30$ use one additional complete estimate at each of 210 pairs of incoming labels. Use the same physical transfer, with $N=48$ length cells per unit, but [average both arms in the same height band](cart-walls.md#averaging-a-whole-band). For example the unrestricted residual price at cell 576 is 6.125875. Across lengths 12 up to 30, the minimum of the normalized price including common noise exceeds 2.122203 using the exact scale. The calculation has not had independent AI review. No human has read this.
 
 Use the signed maximum offset $T=M-A$ and the split payment $Q$ above. Write $B$ for the minimum of the child sum with reserve at $K=7/4$, including both orientations and the two noise tails. At $T\le-3.5$, start with
 $$
@@ -222,17 +222,31 @@ $$
 $$
 with the upper fraction for the lower noise bound and conversely. In the slope transfers above replace the band endpoints by these two noise bounds. Add the square of the distance of the resulting interval to zero, using just 6.25 and both children unrestricted if that distance is at least 2.5. This is allowed since $Q\ge\min(z^2,6.25)$. Minimize the complete sum over the feasible length cells, separately for the two orientations. The resulting 48 numbers are $d_j$ in (69).
 
+For each child cell below 12 also convert the real physical bounds directly to the short table, before any rounding to twentieths. If its length range is $[s,t]$, a physical upper slope $b$ gives
+$$
+      b\sqrt{t}+t^{3/2}/32\quad (b\ge0),\qquad
+      b\sqrt{s}+t^{3/2}/32\quad (b<0).
+$$
+Use the actual incoming physical label plus the unrounded upper shift at the continuing end. At the new end with $x_-\ge1/3$ use the previous upper bound, replacing the term for a nonpositive upper noise $z_+$ by
+$$
+ \frac{z_+}{2\sqrt{L_1 x_+}
+       (\sqrt{1-x_-}+\sqrt{1-x_-+r/(1-r)})}.
+$$
+Here $r=15/32$ if the new line is used with the longer reach, $1/4$ otherwise. This bounds the [exact noise term](cart-walls.md#carrying-a-longer-constraint) by taking the largest possible denominator. Keep the same criterion for each of the two reaches. Take the minimum at these labels over all four fine cells in the child cell. At each child separately use the larger of this price and the one from rounded physical slopes. Padding the slope before table lookup by $10^{-8}$ covers these products and sums since $L_1\le49$, $t\le12$, $|z|\le16$ on contributing short-cell boxes and the fractions stay between $0.249$ and $0.751$. Only the integrated estimate uses this alternative.
+
+Divide every height band into two, using the smaller range for $z$ in the conditional prices. Within each of those halves repeat the debit twice over equal widths, using the latest price each time. For all four updates the upper ratios from the original left edge remain valid by monotonicity. The width multiplying the loss in (69) is now $1/64$. No earlier favorable surplus is carried in these upper-length updates.
+
 Use $1.011>e^{0.08/8}$ and take the largest total loss over all endpoints of unit signal intervals touching the signal range. These endpoints lie between 10 and 42. Both orientations use the same upper ratios, with their own prices. Apply (69) in increasing height order, rounding down to millionths and keeping at least zero. For the incoming labels use indices
 $$
    24,29,32,34,36,37,38,39,40,41,42,43,44,46,48,51,56,60,70,81
 $$
 where 40 is slope zero and 81 is free. Use the maximum with the other complete estimates and propagate each improvement to every stronger pair of labels. Use the next calculation at lengths from 30.
 
-The outward tolerances are $10^{-10}$ on fraction endpoints, $10^{-8}$ on the signal and noise and the existing allowance on slope indices. All these calculations use lengths below 30 and signals below 42. The product under the square root exceeds 0.18. The error in $z$ is below $10^{-10}$ before padding, by the same positive operation estimates as above. Round the squared distance down after subtracting $10^{-8}$ in millionth units, with floor zero. Only distances below 2.5 are squared. Each child price is below $500\cdot10^6$ in millionths, checked. The noise tail alone therefore bounds the starting price by $1005\cdot10^6$. The sum of the 24 rounded ratios on one side is below $4\cdot10^8$ in the stored units, checked. The sum of losses for both orientations is at most $2\cdot4\cdot10^8\cdot1005\cdot10^6$, within signed 64 bits. After multiplying by $1.011/(16\cdot10^8)$ the result is below $510\cdot10^6$. Allowing six binary64 rounding units of $2^{-53}$ suffices for conversion, the constant and the product. Round the debit up after adding $10^{-6}$ in millionth units.
+The outward tolerances are $10^{-10}$ on fraction endpoints, $10^{-8}$ on the signal and noise and the existing allowance on slope indices. All these calculations use lengths below 30 and signals below 42. The product under the square root exceeds 0.18. The error in $z$ is below $10^{-10}$ before padding, by the same positive operation estimates as above. Round the squared distance down after subtracting $10^{-8}$ in millionth units, with floor zero. Only distances below 2.5 are squared. Each child price is below $500\cdot10^6$ in millionths, checked. The noise tail alone therefore bounds the starting price by $1005\cdot10^6$. The sum of the 24 rounded ratios on one side is below $4\cdot10^8$ in the stored units, checked. The sum of losses for both orientations is at most $2\cdot4\cdot10^8\cdot1005\cdot10^6$, within signed 64 bits. After multiplying by $1.011/(64\cdot10^8)$ the result is below $510\cdot10^6$. Allowing six binary64 rounding units of $2^{-53}$ suffices for conversion, the constant and the product. Round the debit up after adding $10^{-6}$ in millionth units.
 
 ### Displacements at lengths 30 to 384
 
-**Computer-assisted.** For $30\le\ell<384$ retain the same 210 pairs, the starting credit $B+1.30$ and the lower conditional prices by length and noise. Use [physical displacement bounds](cart-walls.md#parabolic-bounds-in-physical-distance) in place of (68). The minimum including common noise on $[12,96)$ now exceeds 2.04420 using the exact scale. The calculations have not had independent AI review. No human has read this.
+**Computer-assisted.** For $30\le\ell<384$ retain the four updates per height band and the two narrower ranges for $z$ in the child charges. The ratio bounds and the alternative fees below use the original entire band. Retain the same 210 pairs, the starting credit $B+1.30$ and the lower conditional prices by length and noise. Use [physical displacement bounds](cart-walls.md#parabolic-bounds-in-physical-distance) in place of (68). The minimum including common noise on $[12,96)$ now exceeds 2.088656 using the exact scale. The calculations have not had independent AI review. No human has read this.
 
 Every pin pays at least $B+\min(z^2,49/16)$ in conditional mean by the reserve argument, including the contribution from both children. Start at $T\le-3.5$ and update by (69) with the new upper ratios, without the interpolation multiplier. Keep the maximum with $B$ at every step. The running price $v$ stays between $B$ and $B+1.30$, so only pins with $|z|\le1.15$ need a debit. Stop at $T=19/16$ since $z\ge T$.
 
@@ -251,11 +265,11 @@ The [driver](../sim/cart/gate/propagate_long.py) takes minima of $3.63$ times th
 
 | Length range | Cells per unit | Offset | Minimum in millionths | Cell |
 |---|---:|---:|---:|---:|
-| From cell 1 to below 12 | 192 | 1 | 2156700 | 2295 |
-| 12 to below 96 | 48 | 1 | 2041823 | 4607 |
-| 96 to below 192 | 12 | 1 | 2032559 | 2303 |
-| 192 to below 384 | 12 | 0.494384 | 2022478 | 2333 |
-| 384 to below 768 | 12 | 0.494384 | 2022478 | 4667 |
+| From cell 1 to below 12 | 192 | 1 | 2175731 | 2068 |
+| 12 to below 96 | 48 | 1 | 2086218 | 4607 |
+| 96 to below 192 | 12 | 1 | 2077804 | 2303 |
+| 192 to below 384 | 12 | 0.494384 | 2067801 | 2333 |
+| 384 to below 768 | 12 | 0.494384 | 2067801 | 4667 |
 
 ### The extension from 384
 
@@ -266,13 +280,13 @@ $$
 $$
 All child entries have been computed and include every feasible pair. The minimum bounds the sum of the conditional means at every signed pin. The added 0.494384 is a lower mean under every incoming upper history by the [common cap estimate](cart-barrier.md#a-common-cap-at-the-actual-midpoint). Use the signal floor at length 384, cap $c=90/128$, layer radii through $7/2$ and the trivial upper cap probability one. The same test works through this larger radius since $A^2/6\ge(7/2)^2$ and the lower tail from midpoint deficit 4 still pays at least $9/16>c^2$ in expectation. The checker verifies every suffix with these parameters and $c^2>0.494384$. Independence of the child prices and this payment is unnecessary.
 
-This extra range lets the final induction start its child bounds at 192. Starting them at 96 would require carrying only 0.494384 instead of the common unit at the weakest cells just above 96. That would give a minimum of 2019962 at cell 1157 before rescaling. Both children cannot be near that length in a parent of length at least 384.
+This extra range lets the final induction start its child bounds at 192. Starting them at 96 would require carrying only 0.494384 instead of the common unit at the weakest cells just above 96. That would give a minimum of 2064259 at cell 1153 before rescaling. Both children cannot be near that length in a parent of length at least 384.
 
 For the final comparison keep the exact ratio at cell 2333. In cost per unit length this is
 $$
-       \alpha=\frac{107.872567+0.494384}{2334/12}
-              =\frac{108366951}{194500000},\qquad
-       s=3.63\alpha=\frac{39337203213}{19450000000}.
+       \alpha=\frac{110.301040+0.494384}{2334/12}
+              =\frac{110795424}{194500000},\qquad
+       s=3.63\alpha=\frac{40218738912}{19450000000}.
 $$
 The driver checks the price at this cell, cross-multiplies at every index from $192\cdot12$ through $768\cdot12-1$ and checks that the rounded minima below 192 already exceed $s$.
 
@@ -283,7 +297,7 @@ $$
  3.63(D(R)+1)&\ge s R &&(0<R<192).
  \end{aligned}
 $$
-Restore the common unit just once and use $3.634241^3<48=L^3$ to obtain $LC(R)\ge L\alpha>2.024841$.
+Restore the common unit just once and use $3.634241^3<48=L^3$ to obtain $LC(R)\ge L\alpha>2.070217$.
 
 **Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the slope cancellation, the old endpoint transfer and the small-table conversion in `Layers.slope_balance`, `Layers.slope_remote` and `Layers.slope_table`. The chord and ceiling formulas are hypotheses. It checks the reserve in `Layers.line_reserve`, the offset cancellation in `Layers.paid_offset` and the two-range implication in `Layers.restore_lines` and `Layers.restore_paired`, assuming the two displayed bounds including the extension from 768 and the lower bound on $L$. The file also checks implications of weaker location and height estimates in `Layers.restore_locations` and `Layers.restore_heights`. The probability and numerical inputs are outside Lean.
 
@@ -297,15 +311,99 @@ for every middle-half fraction $x$. It suffices even to require this for almost 
 
 Conversely take $2333/12<r<2334/12$. Both children can be copies of this length at a parent of length $2r>384$. For every $n\ge0$,
 $$
-           P(2^n r)+0.494384\le2^n(107.872567+0.494384).
+           P(2^n r)+0.494384\le2^n(110.301040+0.494384).
 $$
 Induct using halves. For the almost-everywhere version, induct on the entire open interval of $r$ at once. All fractions sufficiently close to one half keep both lengths in the preceding open interval. The driver also checks equality of the offset prices at cells 4667 and 2333 after doubling the latter. Divide by $2^n r$, restore the one common unit, let $n\to\infty$, then let $r$ tend to the right endpoint. This bounds the liminf of $L(P(R)+1)/R$ for the specified continuation. The actual risk remains unrestricted from above by this calculation. To do better one must improve prices entering the continuation, the split payment, or the use of information about the children.
 
 **Lean, conditional.** [Layers.scalar_repeat](../lean/HaarRisk/CartLayers.lean) checks the induction given the one-step doubling inequalities and the initial price. The numerical input and limiting argument are outside Lean.
 
+### Even exact averaging above a stopping length
+
+**Paper.** We can bound what any improvement above a given length can achieve if it still ends by taking the current table prices. Allow the exact joint law of **all** the upper splits. Allow any data-dependent binary tree with every cut in the middle half. At each split allow the full squared standardized noise, without truncation or deduction for pruning. One still has to limit the terminal credits. This calculation has not had independent AI review. No human has read this.
+
+For a possibly data-dependent finite interval partition of $[0,R]$, denote the increment energy by
+$$
+           G=\sum_I (\Delta_I W)^2/|I|
+$$
+and the number of intervals by $N$. If every length is at least $a>0$, then
+$$
+         E G\le 2.05R/a+3 E N,\qquad
+         E G\le 2.74R/a+2 E N.                                 \tag{A}
+$$
+These are bounds for ordinary Brownian motion. In particular no independence or stopping time hypothesis on the partition is required. The tree may depend on the bridge with the common chord removed, since adding independent common noise restores Brownian motion.
+
+**Proof.** By Brownian scaling take $a=1$. For drift $u>0$ and threshold $b>0$, consider $X(t)=W(t)-ut$. Reflect $X$ on $[0,b]$ starting at zero. Thus $X=Y+U-L$ where $Y$ stays in that interval, and $U,L$ start at zero and are continuous nondecreasing, supported in their increments on $Y=b,0$ respectively. For every partition,
+$$
+       \sum_I (\Delta_I X-b)_+\le U(R),\qquad
+       E U(R)\le R\frac{u}{\exp(2ub)-1}.
+$$
+Indeed every summand is at most the increment of $U$ on that interval. For the expectation apply Itô's formula to the nonnegative function with $f(0)=0$ and
+$$
+        f'(x)=\frac{\exp(2ux)-1}{\exp(2ub)-1}.
+$$
+Its derivatives at the reflecting endpoints are zero and one. The drift $f''/2-uf'$ is the constant in the expectation bound and the martingale has bounded integrand. This proves both inequalities. One can construct the reflection by alternating one-sided running extrema until reaching the opposite boundary. Continuity on a compact interval gives finitely many complete traversals.
+
+For $t>0$ use $u=t/2$ with each sign of $W$. Since $|I|\ge1$,
+$$
+    E\sum_I(|\Delta_I W|-t|I|)_+
+        \le R\frac{t}{e^{tb}-1}+(b-t/2)_+E N .
+$$
+Integrate twice the displayed expression over $t>0$ to bound $E G$. Use $b=c$ through $t=2$, with $c=5/4$ or 1, and $b=t/2$ above 2. Since $x/(e^x-1)\le1-x/2+x^2/12$ for $x>0$ by multiplying through and expanding the exponential, the result is
+$$
+       E G\le R\left(4/c-2+4c/9-2\log(1-e^{-2})\right)
+                       +(4c-2)E N .
+$$
+For the last term in parentheses, $e^{-2}<0.136$ by the degree seven lower Taylor sum for $e^2$, and $2\sum_{j\ge1}0.136^j/j<0.293$ by bounding $1/j$ by $1/3$ from the third term. These give (A).
+
+Keeping the actual lengths gives another useful inequality. In the positive-part bound use $(b-t|I|/2)_+$ for each interval and keep $b$ fixed throughout the integration. The charge to the partition after integration is $2b^2/|I|$ per interval. The other coefficient is $2\int_0^\infty t/(e^{tb}-1)\,dt=\pi^2/(3b^2)$ by the exponential series. Taking $2b^2=3.8$ and restoring the scale,
+$$
+       E G\le \frac{6.58 R}{3.8a}+ E\sum_I \frac{3.8a}{|I|},          \tag{B}
+$$
+since $2\pi^2/3<6.58$. This calculation and (A) integrate nonnegative bounds only.
+
+**Counting leaves.** Start with $R\ge4a$ and split in the middle half down to the first lengths strictly below $4a$. Every final length is at least $a$ and
+$$
+                         16aN\le9R .
+$$
+Work in units of $4a$ and prove $4N\le9R$ in those units. The two-leaf case follows from $R\ge1$. When both children split, add the two induction hypotheses. When one child stops and the other has $m\ge2$ leaves the total length is at least $4/3$ times that of the latter child. This suffices for $m=2$ by length at least one, and for $m\ge3$ by $4m/3\ge m+1$ and induction. Thus the expected energy is below $3.74R/a$ by (A).
+
+### A test on the entire table
+
+**Computer-assisted.** Suppose a proposed lower bound credits at most the expected sum of the following items, normalized by $L/R$.
+
+* The common root term and the full squared standardized noise at all upper cuts.
+* At each terminal interval $I$ of length $l$, a residual price no larger than the maximum $M(l)$ over **every** pair of endpoint labels in the current table at $l$.
+
+This permits perfect joint averaging of the entire upper tree and even choosing terminal labels with hindsight. The first sum is exactly $G$ by the chord identity. There is no ceiling asserted here on the true costs of the remaining subtrees. The comparison applies to the specified sum under free Brownian motion. In particular the actual pins may be dependent, but the process at the original root must be free. No human has read this calculation and it has not had independent AI review.
+
+**Adaptive stopping.** If every terminal length lies in $[26,384)$, the normalized score is **below 2.997453**, even for a completely arbitrary partition of this kind. Indeed
+$$
+          M(l)+2\le 0.719396 l .
+$$
+Use the second bound in (A) at $a=26$. The terms in $E N$ cancel and $L(0.719396+2.74/26)<2.997453$. This applies also to larger terminal lengths priced by the [scalar continuation](#the-exact-limit-of-this-last-step). The same upper bound on $M(l)+2$ then holds by induction from two halves, since the scalar payment is below two. For almost-everywhere recurrences use fractions close to one half, with both child lengths between $0.49l$ and $0.51l$.
+
+**Fixed stopping length.** When the rule stops at first length below $T=4a$, $R\ge T$, one can go further. The following rows use
+$$
+       M(l)+3.8a/l\le h l+g \qquad(a\le l<T).
+$$
+Consequently (B) and the leaf count bound the normalized score above by
+$$
+                L\left(h+\frac{9g}{4T}+\frac{4\cdot6.58}{3.8T}\right).
+$$
+
+| $T$ | $a$ | $h$ | $g$ | Strict upper bound |
+|---:|---:|---:|---:|---:|
+| 76 | 19 | 0.520 | 7.230332 | 2.998947 |
+| 96 | 24 | 0.533 | 6.591927 | 2.760743 |
+| 384 | 96 | 0.564 | 6.110360 | 2.245381 |
+
+The [driver](../sim/cart/gate/propagate_long.py) checks the caps by cross multiplication. It uses the lower cell endpoint in each increasing right side and in the reciprocal charge on the left, then uses $L<3.634242$. The maximum in each length cell is taken over all $82^2$ entries by [the extension code](../sim/cart/gate/location.cpp) before that cell can be overwritten. The first fixed threshold already requires a change in the terminal prices or in the information carried to the remaining subtrees to prove the target by such a sum. This obstruction does not require a pointwise minimization over pins or a bound on the payment at an individual split.
+
+**Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the interval comparisons in `Layers.reflected_interval`, `Layers.reflected_charge` and `Layers.reflected_rebate`, the sibling induction step in `Layers.frontier_sibling` and the energy addition in `Layers.frontier_upper`. It checks the final comparisons at 26 and 76 in `Layers.adaptive_cap` and `Layers.cutoff_cap`. The reflection estimate, integration and terminal caps are outside Lean.
+
 ### Why improving the truncated payments alone cannot reach three
 
-**Computer-assisted.** Keep the current table below 12 and the [physical slope rule](#above-the-location-table). Even allowing the full $(7/4)^2$ at every larger split, a continuation that minimizes the child sum over pins as specified below has a normalized limiting inferior **below 2.948673**. This obstruction concerns that continuation. It gives no upper bound on the risk of the actual tree. No human has read this and it has not had independent AI review.
+**Computer-assisted.** Keep the current table below 12 and the [physical slope rule](#above-the-location-table). Even allowing the full $(7/4)^2$ at every larger split, a continuation that minimizes the child sum over pins as specified below has a normalized limiting inferior **below 2.972599**. This obstruction concerns that continuation. It gives no upper bound on the risk of the actual tree. No human has read this and it has not had independent AI review.
 
 More precisely, let $P(R,b_1,b_2)$ price residual cost. At lengths below 12 use at most the table value after the stated conversion of physical slopes. At larger lengths require, for pins $(p,z)$ in a neighborhood of $(1/2,0)$,
 $$
@@ -317,7 +415,7 @@ Take $2300/192<r<2301/192$. If a physical slope is greater than $-1/16$, its con
 $$
               r^{3/2}/32-\sqrt r/16>39/32-7/32=1.
 $$
-Here $r>11.9$ and $\sqrt r<7/2$. Thus either endpoint uses one of $1.5,2,\infty$ even if a longer label is sought. The [driver](../sim/cart/gate/propagate_long.py) checks all six pairs in cell 2300. Their maximum is $v=6.661121$ at the pair $(1.5,1.5)$.
+Here $r>11.9$ and $\sqrt r<7/2$. Thus either endpoint uses one of $1.5,2,\infty$ even if a longer label is sought. The [driver](../sim/cart/gate/propagate_long.py) checks all six pairs in cell 2300. Their maximum is $v=6.740023$ at the pair $(1.5,1.5)$.
 
 For every $n\ge0$ and both slopes greater than $-2^{-n}/16$,
 $$
@@ -327,15 +425,15 @@ At $n=0$ this is the table check. For the next step consider pins arbitrarily cl
 
 Start with both ends free, add the common noise once, divide by length and let $n\to\infty$, then let $r\uparrow2301/192$. The normalized limiting inferior is at most
 $$
-       \frac{L(6.661121+49/16)}{2301/192}<2.948673
+       \frac{L(6.740023+49/16)}{2301/192}<2.972599
 $$
-using $L<3.634242$. With this table the constant $T$ in the same condition would have to exceed **3.231760** to reach three. With $T=49/16$ the terminal maximum in this cell would have to exceed **6.830381**. These are necessary conditions only. This identifies a specific interval at which one can test the effect of averaging the child prices or retaining stronger restrictions.
+using $L<3.634242$. With this table the constant $T$ in the same condition would have to exceed **3.152858** to reach three. With $T=49/16$ the terminal maximum in this cell would have to exceed **6.830381**. These are necessary conditions only. This identifies a specific interval at which one can test the effect of averaging the child prices or retaining stronger restrictions.
 
 **Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) verifies the numerical recurrence, scale comparison and necessary payment in `Layers.balanced_repeat`, `Layers.balanced_limit` and `Layers.balanced_requirement`. The table entry, root scale bounds and recurrence hypotheses are supplied separately. The neighborhood argument and the limit are on paper.
 
 ### A stronger test for the actual truncation rule
 
-**Computer-assisted.** The ceiling falls to **2.929989** if the same method is used also at pins with a small nonzero noise. No human has read this and it has not had independent AI review.
+**Computer-assisted.** The ceiling falls to **2.953374** if the same method is used also at pins with a small nonzero noise. No human has read this and it has not had independent AI review.
 
 In addition to the preceding assumptions require
 $$
@@ -347,9 +445,9 @@ At this last split require both parent slopes greater than $-1/128$. At the indi
 $$
        41/32-1/4-7/256>1,\qquad 41/32+1/4>1.5
 $$
-by $(2300/192)^3>41^2$. These strict bounds persist in a neighborhood, including with outward rounding. In the same cell the largest price for an old index at least 18 and a new index at least 19 is $6.599508$ by the [driver](../sim/cart/gate/propagate_long.py). Here the indices run only up to 20 as before.
+by $(2300/192)^3>41^2$. These strict bounds persist in a neighborhood, including with outward rounding. In the same cell the largest price for an old index at least 18 and a new index at least 19 is $6.676623$ by the [driver](../sim/cart/gate/propagate_long.py). Here the indices run only up to 20 as before.
 
-Consequently at $n=1$ the previous induction bound holds with $v=6.599508$. Continue from $n=1$ with slope thresholds $-2^{1-n}/128$ and pins near $(1/2,0)$ at all higher levels. The same limit gives $L(6.599508+49/16)\,192/2301<2.929989$. This refinement uses the extra pin inequality only at the bottom level.
+Consequently at $n=1$ the previous induction bound holds with $v=6.676623$. Continue from $n=1$ with slope thresholds $-2^{1-n}/128$ and pins near $(1/2,0)$ at all higher levels. The same limit gives $L(6.676623+49/16)\,192/2301<2.953374$. This refinement uses the extra pin inequality only at the bottom level.
 
 ### Reproducing the calculation
 
