@@ -19,7 +19,7 @@ noncomputable section
 namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
-private theorem visit_credit_rate {D d H T t ε : ℝ} (hd : 0 < d) (hH : 0 < H)
+theorem visit_credit_rate {D d H T t ε : ℝ} (hd : 0 < d) (hH : 0 < H)
     (hT : 1 ≤ T) (ht : 0 < t) (hε : 0 < ε) (he : (1+2/d)*H/ε ≤ T)
     (hl : T^6/t^2 ≤ D) (hu : D ≤ 2*(T^6/t^2)) :
     (1+D*t^2/d)*(H/T^4/√D) ≤ ε*t := by
