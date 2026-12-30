@@ -1158,9 +1158,11 @@ No human has read this proof.
 
 **Where to resume.** Section 15.5 transfers the menu to a single
 Gaussian bridge and gives the exact correction for removing the
-bridge. Next compute the covariances of the Gaussian terms across
-grids as in section 13.3. The bias estimates, Gaussian extrema,
-gain asymptotics and exclusions outside the menu remain open in Lean.
+bridge. Section 15.6 proves the quadratic covariance limit.
+Next handle the linear log term in section 13.3, including its
+variance and the vanishing covariance across separated grids.
+The bias estimates, Gaussian extrema, gain asymptotics and
+exclusions outside the menu remain open in Lean.
 
 ### 15.4 Unconditional squared-error comparison in Lean
 
@@ -1519,4 +1521,25 @@ $$
 $$
 The second identity uses the sum of the fine masses in each
 coarse cell. Build with <code>lake build RegularSecond.AIC.LogMatrix</code>.
+No human has read this proof.
+
+**Lean.** For <code>UnitH1</code> densities with $f\ge c>0$ on
+$(0,1]$, let $a_n\to\infty$. Take $m/a_n,k/a_n\to1$ with
+$|m-k|\to\infty$. The common refinement $M$ may depend on
+$n,m,k$. Then
+$$
+ \frac{\operatorname{gCov}(A_m,A_k)}{a_n/(2n^2)}\to\frac23,\qquad
+ \frac{\operatorname{gCov}(A_m,A_k)}
+ {\sqrt{\operatorname{gVar}(A_m)\operatorname{gVar}(A_k)}}\to\frac23 .
+$$
+[<code>LogScore.covariance_far</code>](../lean/RegularSecond/AIC/LogCov.lean)
+and [<code>LogScore.correlation_far</code>](../lean/RegularSecond/AIC/LogCov.lean)
+use the joint filter <code>farF</code> for these conditions.
+The uniform overlap tends to $2/3$ by the phase average in
+[<code>Formula.farLimit_loss</code>](../lean/RegularSecond/Formula/Cov.lean)
+and [<code>Noise.quadJ_far</code>](../lean/RegularSecond/Noise/QuadLimit.lean).
+The relative bound above gives the same limit for $J_f$.
+This argument needs no rate of continuity beyond the density
+hypotheses. The result concerns the quadratic terms alone.
+Build with <code>lake build RegularSecond.AIC.LogCov</code>.
 No human has read this proof.
