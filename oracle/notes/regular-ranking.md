@@ -1381,3 +1381,21 @@ An empty raw cell contributes zero to training. Also $p_j\ge1/n^2$,
 so $Z_m\le n^3$. Build with
 <code>lake build RegularSecond.AIC.LogGlobal</code>.
 No human has read this proof.
+
+**Lean.** [<code>LogScore.envelope</code>](../lean/RegularSecond/AIC/LogExpected.lean)
+bounds both remainders simultaneously over the integer menu by a
+single integrable random variable with mean at most $10n^{-7/8}$.
+Use $4n^{-7/8}$ plus $3n^3$ on a measurable cover of the exceptional
+event. The latter costs at most $6/n^{15}$ in expectation.
+[<code>LogScore.calibration</code>](../lean/RegularSecond/AIC/LogExpected.lean)
+therefore gives, uniformly over the menu, for either training convention,
+$$
+ |E[-P\log G_m]+P\log f_m-(m-1)/(2n)|\le10n^{-7/8},\qquad
+ |p_m^*-(m-1)/n|\le20n^{-7/8}.
+$$
+Here the linear training term has mean $-P\log f_m$ by
+[<code>LogScore.linear_mean</code>](../lean/RegularSecond/AIC/LogExpected.lean).
+This verifies calibration at the hindsight scale on the menu.
+The sharper rate over the wider range in section 15.1 remains on paper.
+Build with <code>lake build RegularSecond.AIC.LogExpected</code>.
+No human has read this proof.
