@@ -71,6 +71,7 @@ public import GridCounts.StableGroupMatch
 public import GridCounts.StableFinePrune
 public import GridCounts.StableRampPrune
 public import GridCounts.StableRampGlobal
+public import GridCounts.StableSparseSeparation
 
 /-! # The number of bins on a uniform grid with G cells
 

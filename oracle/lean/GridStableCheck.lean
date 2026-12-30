@@ -200,6 +200,17 @@ open OracleCount.GridCone
 #check stable_ramp_prune
 #check stable_ramp_whole
 #check stable_ramp_global
+#check stable_sparse_budget
+#check stable_sparse_pool
+#print sparseSel
+#check stable_sparse_cluster
+#check stable_sparse_enlarge
+#check stable_sparse_rate
+#print sparseRise
+#print sparseRiseBad
+#check stable_sparse_prune
+#print sparseReturns
+#check stable_sparse_separation
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1120,3 +1131,36 @@ open OracleCount.GridCone
 #print axioms stable_ramp_whole
 #print axioms ramp_global_scale
 #print axioms stable_ramp_global
+
+-- Sparse subsequences, exact sharing and separation on the rival
+#print axioms mark_mass_bound_at
+#print axioms rampSpan_bound
+#print axioms rimSource_sum_selected
+#print axioms rimSource_of_selected
+#print axioms rimMany_chunk_rule
+#print axioms rimPath_event_at
+#print axioms sparsePath_rare
+#print axioms rimPath_cost_at
+#print axioms stable_sparse_budget
+#print axioms stable_sparse_cluster
+#print axioms Route.sparse_sites
+#print axioms Route.sparse_edges
+#print axioms rimPool_mono_edges
+#print axioms stable_sparse_enlarge
+#print axioms Route.sparse_loss
+#print axioms stable_sparse_pack
+#print axioms stable_sparse_pool
+#print axioms stable_sparse_prune
+#print axioms stable_sparse_rate
+#print axioms Route.sparseReturns_count
+#print axioms sparseRiseBad_le
+#print axioms sparse_rise_room
+#print axioms sparse_rise_budget
+#print axioms sparse_cost_step
+#print axioms sparse_batch_scale
+#print axioms Route.sparse_select
+#print axioms stable_sparse_separation
+#print axioms sparse_spacing
+#print axioms Route.sparse_index
+#print axioms Route.sparse_turn
+#print axioms Route.sparse_subturn
