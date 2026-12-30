@@ -1289,8 +1289,11 @@ also converge almost surely.
 
 **Paper.** No. For $f(x)=1/2+x$ the largest count is a **strict local**
 minimum of the limiting loss for every fixed $c>0$. But for small
-fixed $c$ it loses to counts far below it. An AI agent refereed this
-subsection and found no gap ([report](../reviews/growing-count-cic-referee.md)). No human has read this.
+fixed $c$ it loses to counts far below it. An AI agent refereed the
+paper arguments through the elementary range $c\le1/50$ and the local
+comparison ([report](../reviews/growing-count-cic-referee.md)). The
+[extension through $1/12$](#an-exclusion-through-one-twelfth) has
+not had independent AI review. No human has read these proofs.
 
 With very little spare width, freeing the cuts lets the fit capture
 extra noise faster than the number of fitted heights decreases. Far
@@ -1400,6 +1403,203 @@ $$
 $$
 so $b<0.65$ and (1) gives the claim.
 
+#### An exclusion through one twelfth
+
+**Computer-assisted.** With the same linear density and assumptions as
+[above](#does-perfect-cic-take-the-largest-count),
+$$
+ 0<c\le1/12\quad\Longrightarrow\quad
+ d_c(c/6)<0.99<d_c(1).
+$$
+Thus perfect CIC and hindsight both leave a positive fraction of bins
+unused with probability tending to one, for each such fixed $c$.
+This compares to equal bins at the **width floor**. Equal bins at
+their own best width are a different comparison. This extension has
+had no independent AI review. No human has read this proof.
+
+**Proof.** Take $k/T\to z=c/6$. Write $a_n=\sqrt{nw^3}\to a=c^{3/2}$
+for the slope in the [path bound](#a-uniform-path-bound). For the
+training fit let
+$$
+ b=\limsup E B/T,\qquad \nu=\limsup E N/T,\qquad
+ j=\liminf E\#\{I:|I|\ge16\}/T .
+$$
+These are finite by (4). By (1), $d_c(z)\le b+\nu$. In expectations
+of $N/T$ and $X/T$ use the Brownian clock $U^0$ as in
+[the elementary bound](#an-explicit-range). All bounds on the fitted
+partition below hold for cuts selected using the entire path.
+
+**Counting large noise increments.** For $h=1,4,16,\ldots$ and
+$u>0$ count bins of lengths $\ell\in[h,4h)$ with
+$U^0(I)^2/\ell>u$. On a deterministic block where the clock speed is
+at most $v$, put $q=\sqrt u/(3\sqrt h)$. Since
+$\sqrt{u\ell}\ge q(\ell+2h)$, each counted bin inside the block has
+an increment of at least $2hq$ for one of $\pm U^0(t)-qt$.
+
+For each sign start at the block's left end. Mark the first rise of
+$2hq$ above the running minimum and restart at that time, continuing
+to the end. The number of marks dominates the count for this sign.
+Indeed the first mark comes no later than the first qualifying bin's
+right endpoint. Repeat using disjoint interiors. Between marks the
+height above the running minimum is the process reflected at zero.
+Test this height with
+$$
+ F(y)=\frac{v}{2q^2}\left(e^{2qy/v}-1-2qy/v\right).
+$$
+Here $F(0)=F'(0)=0$, $F''\ge0$ and $vF''/2-qF'=1$.
+Itô's formula therefore bounds the expected number of marks times
+$F(2hq)$ by the block length. Reflection costs zero, resetting costs
+$F(2hq)$ and the final value is nonnegative. The stochastic integral
+has bounded integrand up to the mark. One may first stop after a fixed
+number of marks and then use monotone convergence.
+
+For both signs together this gives an expected count per unit length
+at most
+$$
+ \frac1h\,\frac{t}{e^t-1-t},\qquad t=\frac{4u}{9v}.
+$$
+Divide $[0,T]$ into $M$ equal blocks and use the maximum speed on
+each. Fewer than $M$ bins cross block boundaries. First let $T\to\infty$
+and then $M\to\infty$ for fixed $h,u$. As $v=f(x)=1/2+x$, the limsup
+of the mean count divided by $T$ is bounded by
+$$
+ \frac1h\int_{1/2}^{3/2}\frac{t}{e^t-1-t}\,dv
+ \ \le\ \frac{3}{2h}\frac1{e^s-1-s},\qquad s=8u/27 .
+$$
+Indeed $1-(1+t)e^{-t}\ge1-(1+s)e^{-s}$ and substitution gives
+$\int t e^{-t}\,dv\le(4u/9)e^{-s}/s$ over this range.
+
+Charge 18 per bin below length 16 and 11 per longer bin. Pay the
+excess by integrating the last bound from the corresponding charge
+to infinity. The single-block estimate with $v=3/2$ dominates the
+normalized counts in expectation by an integrable function summed
+over all scales, so the limsup passes inside. For $s\ge s_0>0$
+use $(e^s-1-s)^{-1}\le e^{-s}/(1-(1+s_0)e^{-s_0})$.
+The sum of $1/h$ is $4/3$, with $1/16$ of it on the longer scales.
+Consequently
+$$
+ \nu\le 3c-7j+\frac{15R(18)+R(11)}{16},\qquad
+ R(y)=\frac{27/4}{e^{8y/27}-1-8y/27}.
+$$
+The last fraction is below $0.052$. To see how many cheaper charges
+are forced, put $x=c\ell$. Then
+$$
+ x\le16c+x^3/432+(8-16c)\mathbf1_{\{x\ge16c\}}
+$$
+by $(x-12)^2(x+24)\ge0$. Sum, divide by $T$ and take a subsequence
+realizing $j$. Since $B=a_n^2\sum_I |I|^3/12$, this gives
+$$
+ c\le 16c^2/6+b/36+(8-16c)j .
+$$
+
+**The mixed term.** For $u=5/2$ the
+[convex minorant bound (3)](homogeneous-gap.md#the-area-left-after-cancelling-the-noise)
+gives
+$$
+ \limsup E[-2X-(2/u^3)B]/T
+ \le 1.329\,u c\int_0^1 f(x)^{2/3}\,dx
+ \le 1.329\,u c .
+$$
+Here is the change to a variable clock. Set
+$H(t)=U^0(t)+a_nt^2/(2u^3)$. Integration by parts gives the
+expression inside the expectation as $2a_n$ times the integral of
+$H$ minus its interpolating chords. Bound this above using the
+greatest convex minorant on $[0,T]$ instead of the chords.
+
+At $Tx$, $0<x<1$, subtract the level and deterministic tangent. On
+either side represent the noise difference by an independent Brownian
+motion with deterministic clock, using the same two motions for
+all $n$ at this $x$. The clocks converge locally uniformly to speed
+$v=f(x)$. The gap to the minorant at the origin is the supremum of
+the downward deviations of chords there. These gaps converge in mean
+to the whole-line gap at constant speed $v$. In detail, the absolute
+noise on either side at distance $r$ is at most $K(1+r)$, with $K$
+having all moments, by the Brownian linear drift bound and the speed
+cap. For distances $r\le s$ the downward deviation is at most
+$K(1+2r)-a_nrs/(2u^3)$. This gives an integrable envelope independent
+of $x,n$ for large $n$. Along any sequence with $s\to\infty$, a
+positive deviation requires $r\to0$. Then the near noise vanishes by
+continuity and the far noise has weight $r/(r+s)$, giving a vanishing
+deviation from above. Compact convergence and dominated convergence
+now suffice. Scaling horizontal distance by $u^2 v^{1/3}/c$ multiplies
+the unit Brownian gap with parabola $t^2/2$ by $uv^{2/3}/\sqrt c$.
+Twice that unit mean is below $1.329$ by the
+[Airy integral estimate](homogeneous-gap.md#checking-the-brownian-constant)
+and its [rational check](../sim/homogeneous/check-bin-response.py).
+The last inequality uses Jensen.
+
+**A trial with low training cost.** Put $L=T/k\to6/c$. In the
+Brownian coupling, move each interior cut $iL$ to the minimum of the
+standard motion $W$ driving $U^0$ on $[iL-L/4,iL+L/4]$. The new
+positions $t_i=iL+\delta_i$ give widths at least $L/2>1$ eventually.
+Keep both outer endpoints fixed. Optimality permits this random trial
+pathwise. In its training cost discard $-N$ and apply the same coupling
+bound to $X$ as before, since the widths stay bounded for fixed $c$.
+
+The interior shifts are independent and symmetric, with variance
+$L^2/32$ by the arcsine law. Thus the trial's mean bias per length
+tends to $(1+3/16)a^2(6/c)^2/12=57c/16$. Write $v_i=f(iL/T)$.
+The Brownian minimum law gives
+$E U^0(t_i)=-\sqrt{v_i L/\pi}+o(1)$ uniformly at interior cuts.
+Indeed the value at the window's start has mean zero. Freezing
+$\sqrt f$ there at $\sqrt{v_i}$ costs $o(1)$ in mean supremum by the
+martingale maximal inequality on this bounded window.
+
+In $2X$ the term $-2a_n\int U^0$ has mean zero. An interior cut adds
+$$
+ a_n E[(2L+\delta_{i+1}-\delta_{i-1})U^0(t_i)] .
+$$
+The next shift is independent of the value here. For the preceding
+shift, only the increment across its window contributes to the
+covariance, by independence of disjoint Brownian increments. That
+increment has variance $v_{i-1}L/2$. Thus the absolute covariance is
+at most $L^{3/2}\sqrt{v_{i-1}}/8$ by Cauchy–Schwarz. The same bound
+handles the single terminal covariance, negligible after division by
+$T$. Summing gives the following upper bound on the limiting trial
+training cost per length, with $V=\int_0^1\sqrt f\ge49/50$.
+$$
+ c\left(\frac{57}{16}-\sqrt6(2/\sqrt\pi-1/8)V\right)\le6c/5 .
+$$
+For the bound on $V$ use $\sqrt{1+y}=1+y/2-y^2/(2(1+\sqrt{1+y})^2)$
+at $|y|\le1/2$ and integrate.
+
+**Conclusion.** Training optimality for $B-N+2X$ now gives
+$$
+ b\le6c/5+\nu+(16/125)b+1.329(5/2)c.
+$$
+For $c\le1/16$ use $j\ge0$. Above $1/16$ use
+$7j\ge c-16c^2/6-b/36\ge7c/9-b/36$. In either case
+$b+\nu<0.99$.
+
+**Lean, conditional.** [CountRange.count_bound](../lean/HistogramAIC/CountRange.lean)
+checks the last implication from the length, noise and training bounds,
+including the trial constant and both exponential tails. The same file
+checks the pointwise length inequality in `CountRange.long_bin`. The drawup count,
+trial construction, Brownian area estimate and sample transfer are
+inputs to the argument above.
+
+#### A fixed count fraction without the Airy estimate
+
+**Paper.** For $0<c\le1/25$ we have $d_c(1/180)<0.82<d_c(1)$.
+No independent AI agent has checked this argument. No human has read it.
+
+Take $k/T\to1/180$. Charge 18 on every scale in the
+[drawup count](#an-exclusion-through-one-twelfth), which applies to
+every partition. This gives $\nu\le18/180+R(18)<0.134$.
+In the [elementary bound](#an-explicit-range) take $r=1/16$.
+Use a separate $M_x^-$ for $y\le x$ and $M_x^+$ for $y\ge x$
+in the definition of $M_x$. Bound the difference from the left endpoint
+by $M_x^-+r(x-l)$ and the one from the right by $M_x^++r(u-x)$.
+Each supremum has mean at most $3/(4r)=12$. Thus comparison with
+deterministic equal bins gives, for $a=c^{3/2}\le1/125$,
+$$
+ b\le a^2\,180^2/12+\nu+\sqrt{12b}/16+24a .
+$$
+Use $\sqrt{12b}\le(12b+9)/6$ to get $b+\nu<0.82$.
+
+**Lean, conditional.** [CountRange.fixed_bound](../lean/HistogramAIC/CountRange.lean)
+checks the numerical implication from the noise and training bounds.
+
 #### Why removing a small fraction of the bins hurts
 
 **Paper.** For each $c>0$ there is $\eta_c>0$ with
@@ -1504,7 +1704,9 @@ uniformly over the slopes in question. Multiply by $v\ge1/2$ and
 integrate at $P=p_z/v$ to obtain $d_c(z)-d_c(1)\ge K(1-z)$.
 
 Finally the set of $c$ with $1\in Z_c$ is relatively closed by
-continuity and misses $(0,1/50]$. If nonempty it has a least element.
+continuity and misses $(0,1/25]$ by the fixed fraction proof. The
+computer-assisted bound excludes $(0,1/12]$. If nonempty the set
+has a least element.
 Approach that point from below and choose any minimisers. They stay
 away from one by the uniform bound just proved and away from zero
 by Jensen's bound $d_c(z)\ge c^3/(12z^2)$. Any subsequential limit
