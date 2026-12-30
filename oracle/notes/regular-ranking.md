@@ -1934,3 +1934,23 @@ the bridge term since $mB_m\to0$. Apply the Gaussian tail bound
 to each form and once to $Z$.
 Build with <code>lake build RegularSecond.AIC.LogTail</code>.
 No human has read this proof.
+
+**Lean.** Now assume iid data, <code>UnitDensity</code> and
+$f\ge c>0$ on $(0,1]$. Let $S$ be classical AIC or either perfect
+likelihood correction, $L$ the forward KL loss and
+$R_m^\circ=J/(24m^2)+m/(2n)$. For every fixed $\delta>0$ put
+$\rho=n^{-5/6+\delta}$. For each fixed real $t$,
+[<code>LogScore.sample_rate</code>](../lean/RegularSecond/AIC/LogMenuRate.lean)
+gives, outside an event of probability $O(n^{-12})$, simultaneously
+for all $m,k\in\mathcal M_n$,
+$$
+ |S_m-S_k-t(L_m-L_k)-(1-t)(R_m^\circ-R_k^\circ)|\le 6\rho.
+$$
+[<code>LogScore.joint_rate</code>](../lean/RegularSecond/AIC/LogMenuRate.lean)
+takes $t=0,-1$ to control both score and loss differences, with
+errors $6\rho$ and $12\rho$ respectively. Use $z=14\log n$ in
+the Gaussian bound. The menu endpoints cost only powers of
+$\log n$ in that bound and in the bias remainder of section 15.11.
+The coupling error per score is $O_t(n^{-7/8})$.
+Build with <code>lake build RegularSecond.AIC.LogMenuRate</code>.
+No human has read this proof.
