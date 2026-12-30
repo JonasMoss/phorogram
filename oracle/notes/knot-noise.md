@@ -8463,6 +8463,47 @@ a direct optimisation at every feasible count through
 2,047 sites on eight paths. The two bounds agreed to within
 $10^{-8}$ in 45,251 cases.
 
+**Keeping only the span (Simulation).** With the same
+$\beta,v,z$, the [priced span sum](#keeping-only-the-span-for-a-fixed-count)
+appears to cross one near 3,100 bins. At 3,072 the two
+estimates straddle one. These are sample averages of bounds
+on the integrand. The [test through 3,072 bins](#testing-many-group-sizes-at-once)
+only applies to the original matrix. No human has read this.
+
+| Bins | Lower estimate | Standard error | Upper estimate | Standard error |
+|--:|--:|--:|--:|--:|
+| 2048 | 8.0633 | 0.9981 | 11.3802 | 1.4239 |
+| 2304 | 5.1117 | 0.6495 | 6.8605 | 0.8786 |
+| 2560 | 2.9471 | 0.3704 | 3.8114 | 0.4788 |
+| 2816 | 1.7322 | 0.2092 | 2.1593 | 0.2562 |
+| 3072 | 0.9885 | 0.1374 | 1.2059 | 0.1667 |
+| 3328 | 0.5562 | 0.0684 | 0.6630 | 0.0820 |
+| 3584 | 0.3124 | 0.0377 | 0.3655 | 0.0439 |
+| 3840 | 0.1734 | 0.0226 | 0.1998 | 0.0258 |
+| 4096 | 0.1015 | 0.0155 | 0.1154 | 0.0173 |
+
+Run the same program with `--span`. Sample through the full
+span $s$, omitting the terminal drop. For each eligible
+final duration $q$, bound the prefix of $k-1$ bins at
+$s-q$ as above. Add the score of the last edge and $g_q$.
+Take the maximum over $q$ on the same cells, then add
+$\max_p(phD_0-g_p)$. Use the same particle weights and
+thinning, now with the factor $\exp\{s(\ell(v)-\beta zh)\}$
+for the whole span. Average the scalar sums over 12 runs
+of 128 particles and report the sample standard deviation
+across runs divided by $\sqrt{12}$. The runs use consecutive
+seeds beginning at 84491913, separately from the matrix runs.
+The `--check` option also compares the priced bounds to
+direct optimisation in 143,664 cases.
+
+The table uses $g_{16}=0$ and
+$g_{p+1}-g_p=h\sqrt{h/v}\,d_p/4$ with the
+[seven-bin steps](#a-statistical-comparison-at-the-same-count).
+For comparison, at 3,072 bins setting all prices to zero
+gave 1.0105 and 1.2327 on the same paths. A constant step
+$0.23h$ gave 0.9937 and 1.2123. These differences are small
+compared with the change from the matrix to the scalar sum.
+
 #### How much history a common correction needs
 
 **Result (Paper).** For $m=16,d=1.9$, consider a generalisation
@@ -21564,7 +21605,8 @@ gives $P_G<1.175$ (**Computer-assisted**). For a fixed count,
 [the asymptotic expansion](#the-error-for-a-fixed-bin-count)
 gives a scale, without a finite error bound. The
 [estimated crossing](#locating-the-crossing-for-a-fixed-count)
-puts counts from 4,096 to 4,608 in focus (**Simulation**). Try
+suggests testing 2,816 to 3,328 bins for the priced span sum
+and 4,096 to 4,608 for the original matrix (**Simulation**). Try
 [keeping only the overshoot](#keeping-only-the-overshoot)
 when ending groups by distance. This leaves a single
 expectation for each of 32 possible spans.

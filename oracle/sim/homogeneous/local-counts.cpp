@@ -1,4 +1,4 @@
-// Simulated bounds on the fixed-count matrix at z=.872. See knot-noise.md.
+// Simulated bounds on the fixed-count matrix and span sum at z=.872. See knot-noise.md.
 // g++ -O3 -std=c++17 local-counts.cpp -o local-counts
 #include <algorithm>
 #include <array>
@@ -24,7 +24,20 @@ constexpr double spacing=.15625;
 double reward(int j){return (j-mid)*spacing;}
 double cost(int q){return q*q*q*h*h*h/6;}
 void require(bool b){if(!b)throw std::runtime_error("count simulation check failed");}
-constexpr array<int,9> sizes{3072,3584,4096,4352,4608,4864,5120,5632,6144};
+using Sizes=array<int,9>;
+constexpr Sizes sizes{3072,3584,4096,4352,4608,4864,5120,5632,6144};
+constexpr Sizes spanSizes{2048,2304,2560,2816,3072,3328,3584,3840,4096};
+using Price=array<double,17>;
+using Menu=array<Price,3>;
+Menu menu(double v){
+    constexpr int steps[]={1,2,3,3,4,5,5,6,7,7,8,8,9,10,11,11};
+    Menu m{};
+    for(int i=1;i<17;i++){
+        m[1][i]=i*h*.23;
+        m[2][i]=m[2][i-1]+steps[i-1]*h*std::sqrt(h/v)/4;
+    }
+    return m;
+}
 struct Result{double low=-inf,high=inf;};
 struct Item{
     array<double,prices> value;
@@ -35,7 +48,7 @@ struct Item{
 using Loss=array<array<float,gaps>,prices-1>;
 struct Path{
     array<Item,33> site;
-    array<Loss,33> cache;
+    array<Loss,33> cache{};
     double w=0,area=0,initial=0,guide=0;
 
     void push(int s,double d,double y){
@@ -89,6 +102,33 @@ struct Path{
         }
         return out;
     }
+    // All possible final durations compete at the same span. The
+    // incoming duration may be optimised separately on the first drop.
+    array<Result,3> scalar(int s,int k,double d,const Menu& prices) const {
+        array<Result,3> out;
+        for(auto& b:out)b.high=-inf;
+        auto& end=site[s%33];
+        for(int q=16;q<=32;q++){
+            int from=s-q;
+            if(from<16*(k-1) || from>32*(k-1))continue;
+            auto& a=site[from%33];
+            Result prefix=interval(from,k-1);
+            double edge=end.area-a.area-q*(end.w+d+a.w)-cost(q);
+            for(int j=0;j<3;j++){
+                double last=edge+prices[j][q-16];
+                out[j].low=max(out[j].low,prefix.low+last);
+                out[j].high=max(out[j].high,prefix.high+last);
+            }
+        }
+        for(int j=0;j<3;j++){
+            double income=-inf;
+            for(int p=16;p<=32;p++)
+                income=max(income,p*initial-prices[j][p-16]);
+            out[j].low+=income;
+            out[j].high+=income;
+        }
+        return out;
+    }
     double priority(int s,double beta) const {
         double best=-inf;
         for(int j=0;j<16;j++){
@@ -101,7 +141,7 @@ struct Path{
 
 using Vec=array<double,17>;
 using Mat=array<Vec,17>;
-struct Data{ Mat low{},high{}; };
+struct Data{ Mat low{},high{}; array<double,3> scalarLow{},scalarHigh{}; };
 using Batch=array<Data,sizes.size()>;
 
 double root(const Mat& A){
@@ -122,7 +162,9 @@ double root(const Mat& A){
     throw std::runtime_error("Perron iteration failed");
 }
 
-Batch sample(double beta,double v,int N,uint64_t seed){
+Batch sample(double beta,double v,int N,uint64_t seed,bool scalar){
+    const auto& counts=scalar?spanSizes:sizes;
+    Menu prices=menu(v);
     Batch out{};
     std::mt19937_64 rng(seed);
     std::normal_distribution<> gaussian;
@@ -140,14 +182,27 @@ Batch sample(double beta,double v,int N,uint64_t seed){
     vector<double> cum(N);
     vector<int> offspring(N);
     double lw=-log(N);
-    int last=32*(sizes.back()-1);
+    int last=32*(counts.back()-(scalar?0:1));
     for(int start=0;start<=last;start+=128){
         for(int i=0;i<N;i++){
             auto& p=paths[i];
             for(int s=start;s<start+128 && s<=last;s++){
                 double u=gaussian(rng),l=std::sqrt(u*u-2*std::log1p(-uniform(rng)));
                 p.push(s,scale*(l-u)/2,scale*(l+u)/2);
-                if(s<16*(sizes.front()-1) || (s+offset+17*i)%spanStep)continue;
+                if(s<16*(counts.front()-1) || (s+offset+17*i)%spanStep)continue;
+                if(scalar){
+                    double base=lw-p.guide+s*rate+log(spanStep);
+                    for(size_t k=0;k<counts.size();k++){
+                        if(s<16*counts[k] || s>32*counts[k])continue;
+                        auto b=p.scalar(s,counts[k],scale*(l-u)/2,prices);
+                        for(int j=0;j<3;j++){
+                            require(b[j].low<=b[j].high+1e-3);
+                            out[k].scalarLow[j]+=exp(base+beta*b[j].low);
+                            out[k].scalarHigh[j]+=exp(base+beta*b[j].high);
+                        }
+                    }
+                    continue;
+                }
                 const auto& cell=p.site[s%33];
                 for(size_t k=0;k<sizes.size();k++){
                     int n=sizes[k]-1;
@@ -200,7 +255,8 @@ void check(){
     std::mt19937_64 rng(9563124);
     std::normal_distribution<> gauss;
     constexpr int L=2048;
-    int exactCases=0;
+    int exactCases=0,spanCases=0;
+    Menu prices=menu(1.005);
     for(int k=0;k<8;k++){
         vector<double> d(L),y(L);
         Path p{};
@@ -220,22 +276,56 @@ void check(){
                 auto x=p.interval(s,n);
                 require(x.low<v[n][s]+1e-4 && v[n][s]<x.high+1e-6);
                 if(std::abs(x.high-x.low)<1e-8)exactCases++;
+                if(n && s%11==0){
+                    auto b=p.scalar(s,n,d[s],prices);
+                    for(int j=0;j<3;j++){
+                        double ref=-inf,initial=-inf;
+                        for(int q=16;q<=32;q++){
+                            initial=max(initial,q*d[0]-prices[j][q-16]);
+                            if(s<q)continue;
+                            double r=v[n-1][s-q]+q*y[s-q]+prices[j][q-16]-cost(q);
+                            for(int t=1;t<q;t++)r+=(q-2*t)*(y[s-q+t]-d[s-q+t]);
+                            ref=max(ref,r);
+                        }
+                        require(b[j].low<ref+initial+1e-4 && ref+initial<b[j].high+1e-6);
+                        spanCases++;
+                    }
+                }
             }
         }
     }
-    require(exactCases>L);
+    require(exactCases>L && spanCases>L);
+    std::printf("Checked %d priced spans\n",spanCases);
     std::printf("Count bounds passed at %d exact matches\n",exactCases);
 }
 
-void report(int N,int runs,double beta,double v,uint64_t seed){
+void report(int N,int runs,double beta,double v,uint64_t seed,bool scalar=false){
     std::printf("particles %d batches %d beta %.6f v %.6f seed %llu\n",
                 N,runs,beta,v,(unsigned long long)seed);
     vector<Batch> results;
     for(int i=0;i<runs;i++){
-        results.push_back(sample(beta,v,N,seed+i));
+        results.push_back(sample(beta,v,N,seed+i,scalar));
         std::fprintf(stderr,"batch %d done\n",i+1);
     }
     for(size_t k=0;k<sizes.size();k++){
+        if(scalar){
+            for(int j=0;j<3;j++){
+                std::printf("k %d prices %d",spanSizes[k],j);
+                for(bool upper:{false,true}){
+                    double sum=0,squares=0,peak=0;
+                    for(auto& batch:results){
+                        double x=upper?batch[k].scalarHigh[j]:batch[k].scalarLow[j];
+                        sum+=x;squares+=x*x;peak=max(peak,x);
+                    }
+                    double avg=sum/runs;
+                    double se=std::sqrt(max(0.,squares/runs-avg*avg)/(runs-1));
+                    std::printf(" %s %.6f se %.6f peak %.4f",upper?"upper":"lower",
+                                avg,se,peak/avg);
+                }
+                std::puts("");
+            }
+            continue;
+        }
         std::printf("k %d",sizes[k]);
         for(bool upper:{false,true}){
             Mat a{};
@@ -266,5 +356,6 @@ int main(int argc,char** argv){
     if(argc==1)report(192,18,.065,1.005,70162311);
     else if(argc==2 && std::string(argv[1])=="--check")check();
     else if(argc==2 && std::string(argv[1])=="--small")report(32,4,.065,1.005,7856119);
+    else if(argc==2 && std::string(argv[1])=="--span")report(128,12,.065,1.005,84491913,true);
     else return 2;
 }
