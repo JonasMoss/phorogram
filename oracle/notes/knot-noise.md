@@ -9805,6 +9805,207 @@ For a deterministic exponential it uses
 $e^v\le(1-v/2^{32})^{-2^{32}}$ at $v<2^{32}$. The resulting
 sum is at most $0.982596$.
 
+#### A boundary criterion
+
+**Result (Paper).** For a $W$-site block, $W\ge79$, write $C_{st}$ for the complete
+score from left-strip site $s$ to right-strip site $t$. Put
+$$
+ A=A_W=\max_{s,s',t,t'}(C_{st}+C_{s't'}-C_{st'}-C_{s't})\ge0.
+$$
+For the continuous cell law the common-cut event is, almost surely,
+$A=0$. Equivalently every adjacent mixed difference
+$C_{st}+C_{s+1,t+1}-C_{s,t+1}-C_{s+1,t}$ vanishes. The latter
+criterion needs only $31^2$ comparisons of scores after the 32
+forward recursions. It is invariant under row and column shifts.
+A second AI agent reviewed this argument. No human has read this.
+
+**Proof.** A shared cut makes $C$ a sum of a row vector and a
+column vector. So does vanishing of the adjacent mixed differences,
+by telescoping. Conversely suppose $A=0$. Whenever two optimal
+paths are disjoint, their total raw score cannot equal that of
+paths connecting the same starts to the swapped ends, off a null
+event. Indeed the coefficient of each height at a cut is $-h$
+times the sum of its incident durations. For two disjoint paths
+these coefficients and the specified starts and ends determine
+all edges, even among pairs allowed to intersect. Process sites
+from left to right. Incoming edges are already determined, so the
+number of visits and hence the number of outgoing edges is known,
+at most one. Its duration is fixed by the coefficient. Distinct
+height coefficient vectors tie with probability zero by absolute
+continuity, and there are only finitely many choices. Centring terms
+cancel in each mixed difference. Hence all pairs of optimal paths
+must intersect.
+
+Fix the path $P$ from one start $s_0$ to one end $t_0$. The paths
+$s\to t_0$ meet $P$ in suffixes, beginning at $x_s$, by uniqueness.
+The paths $s_0\to t$ meet $P$ in prefixes ending at $y_t$.
+Each such suffix meets each such prefix. Indeed the two paths
+meet somewhere, and exchanging tails there is optimal
+because the two sums are equal. Thus that point lies on $P$ by
+uniqueness. Hence $\max_s x_s\le\min_t y_t$. Splice at a common
+site there to obtain every optimum $s\to t$.
+
+**A moment alternative.** For any iid cell law with finite first
+moments, including a rounded law with ties, one need not test
+exact equality. A block maps an arbitrary left profile $v$ to
+$T(v)_t=\max_s(v_s+C_{st})$. For profiles $v,w$,
+$$
+ \mathop{\rm range}_t[T(v)_t-T(w)_t]
+ \le\min\{\mathop{\rm range}_s(v_s-w_s),A\}.
+$$
+For the second inequality choose winning rows for $v$ at $t$
+and $w$ at $t'$ and use them also at the other ends. Complete
+prefixes give precisely these propagated profiles by optimal
+substructure. Apply this on $a$ disjoint blocks of width $W$
+in the [finite score argument](#two-ordinary-finite-scores),
+using means and pressure for the same law. This gives
+$$
+ |7.6P_G-(b_{L+64}-b_L)|
+ \le E\min(A_1,\ldots,A_a)
+ = \int_0^\infty\Pr(A>x)^a\,dx
+ \le (E A^{1/a})^a,\quad L=48+aW .
+$$
+Independence holds since the centring offsets cancel. The last
+step uses the geometric mean. In particular at $W=416,a=2$,
+$E\sqrt A<0.0565$ suffices together with
+$b_{944}-b_{880}<6.624$, since $6.624+0.0565^2<6.6272$.
+
+#### Multiplying disagreements across a short bridge
+
+**Result (Paper).** In the continuous cell model, take two outer
+blocks of lengths $u,v\ge79$ with 32 intervening cells. Write
+$\alpha,\gamma$ for their [boundary spreads](#a-boundary-criterion)
+and $A$ for the spread across all three parts. Conditional on the
+outer cell data,
+$$
+ E[A\mid\text{outer}]\le8.4\alpha\gamma .
+$$
+For two specified starts or two specified ends, $4.2$ replaces
+$8.4$. For two specified starts **and** two specified ends,
+$2.3$ suffices. Restrict the corresponding outside rows or
+columns in the input spreads as well. A second AI agent reviewed
+the proof. No human has read this.
+
+For instance $E A_{a(W+32)-32}\le(8.4 E A_W)^a/8.4$
+for $a\ge1$. For the finite means define
+$H_{480}=\mathop{\rm range}_{448\le j\le479}D(j)$. We obtain
+$$
+ |7.6P_G-(b_{944}-b_{880})|\le2.3\, E H_{480}\, E A_{433}.
+$$
+Thus $E H_{480}\, E A_{433}<0.00139$ together with
+$b_{944}-b_{880}<6.624$ would suffice for $P_G<0.872$.
+These deterministic estimates are open.
+
+**Profiles at the ends.** Split every path at its last cut
+in the left block and first in the right block. Use raw scores,
+since the centring terms are row and column shifts. Each start
+supplies a vector of prefix scores on the left split strip and
+each end a vector of suffix scores on the right one. Switching
+the start changes the vector by values in an interval of length
+at most $\alpha$. Switching the end has the analogous bound
+$\gamma$. Thus $A\le\min(\alpha,\gamma)$. A shift of the raw
+height of a whole outer block changes its scores by row and
+column shifts, so the two input spreads are independent.
+
+**Vary one minimum.** Each path visits one or two of the
+intervening sites. Given all endpoint increments and all
+other bridges, the remaining drop at site $i$ is $\sqrt h\,d$.
+With increment $\sqrt h\,z$ its survival probability is
+$w=\exp(-2d(d+z))$ on $d\ge\max(0,-z)$, and its density in
+physical units is
+$$
+ \frac{2}{\sqrt h}\, w\sqrt{z^2-2\log w}.
+$$
+For any fixed outside profiles the margin of the best score
+through $i$ over the best score avoiding $i$ increases at speed
+at least $32h$ in the physical drop. Indeed the through score
+is a maximum of affine functions with slopes $h(p+q)$ for
+the two incident gaps, and avoidance gives a constant.
+The margins over all profile pairs differ by at most
+$\alpha+\gamma$, since both optima change in the same interval.
+Thus the drops for which some chosen paths visit $i$ and
+others avoid it occupy an interval of length at most
+$\delta=(\alpha+\gamma)/(32h)$, up to null ties.
+
+**Charging only visited sites.** For $t> \sqrt3$ set
+$b=t-1/t$ and $a=(3+(3-t^2)/(1+t^2))\phi(t)$ with $\phi$
+the standard normal density. If $w\le p\le1$, then
+$$
+ w\sqrt{z^2-2\log w}\le b p+\frac{g(z)}{2t},
+ \qquad g(z)=\max_{0\le r\le1}r(z^2-2\log r-t^2+2).
+$$
+Use the tangent to the square root at $t^2$. The maximiser
+is $\min(1,\exp((z^2-t^2)/2))$, so
+$E g(Z)=6t\phi(t)+2(3-t^2)\bar\Phi(t)\le2ta$ by the Mills
+lower bound $\bar\Phi(t)\ge t\phi(t)/(1+t^2)$.
+
+Let $M$ be the conditional expected number of intervening sites
+visited by some but not all chosen optimisers, and let
+$P=\Pr(A>0\mid\text{outer})$. When $A>0$ the two positive paths
+of a maximising rectangle are disjoint, by exchanging suffixes.
+Hence $M\ge2P$ and there is no common intervening site on that
+event. For each $i$ let $p_i$ be the probability that at least
+one optimiser visits $i$, conditional also on the increments
+and all other bridges. This event is an upper interval in the
+drop, so $w\le p_i$ whenever visits differ. Counting sites
+visited by at least one path gives
+$\sum_i E[p_i\mid\text{outer}]\le M+2(1-P)$.
+Use the density bound on each interval of length $\delta$
+and then integrate all the middle data. With $c=2\delta/\sqrt h$,
+$$
+ 2P\le M\le c\{b(M+2-2P)+32a\}.
+$$
+Consequently $2P\le c(2b+32a)$, by rearrangement if $cb<1$
+and trivially otherwise. Use $t=2.7$ and
+$(2b+32a)/(32h^{3/2})<4.2$.
+Multiplying by $\min(\alpha,\gamma)$ proves the first bound.
+
+**Two starts.** Interpolate their left profiles linearly in
+$x\in[0,1]$. The optimal score for each right profile is piecewise
+linear in $x$. Where all are differentiable their derivatives have
+range at most $\alpha$, since each derivative is a difference of
+left profile entries at the same split site. Two paths giving
+different derivatives must be disjoint on the intervening strip.
+Otherwise both optimal prefixes to their common cut would work
+in the same optimum, contradicting differentiability.
+Repeat the last count for the event of differing derivatives
+at each fixed $x$, taking it empty at kinks. There is now just
+one left profile, so the interval length uses $\gamma$ in
+place of $\alpha+\gamma$. The probability is at most $4.2\gamma$.
+Integrating the derivative range proves the second bound by
+Fubini. Reversing time handles the case of two ends.
+
+**Two starts and two ends.** At an interpolation point use a
+reference path for the midpoint of the two right profiles. If the
+two derivatives differ then at least one optimum avoids the first
+intervening cut of the reference. Avoidance of that cut costs the
+reference at most $\gamma/2$, because the change to either right
+profile has range at most $\gamma/2$.
+
+For $p_i$ now take the conditional probability that $i$ is the
+first intervening cut of the reference. This is again an upper
+interval. Visiting $i$ persists as its drop increases, and the
+incoming gap of a winning prefix is nondecreasing since it gives
+the slope divided by $h$. If the preceding cut was in the left
+block, it must stay in that block. Thus $w\le p_i$ where the
+reference first visits at $i$. The near-tie interval for its
+margin between 0 and $\gamma/2$ has length at most $\gamma/(64h)$.
+Now $\sum_i p_i$ has conditional expectation exactly one. Use
+$t=3$ in the density bound to get a probability at most
+$\gamma(b+32a)/(32h^{3/2})<2.3\gamma$ when $\gamma>0$.
+The zero case is immediate. Integration proves the claim.
+Both numerical comparisons follow from $\phi(2.7)<0.010422$,
+$\phi(3)<0.004432$ and $h^{3/2}>0.04092$.
+
+**Application to the two finite means.** Use starts 0 and 64
+in the left block $0,\ldots,479$, middle sites $480,\ldots,511$,
+and ends 944 and any $T\ge1008$. The right profile difference
+has range at most $A_{433}$ for the block $512,\ldots,944$ by
+extension across its final strip. The two initial profiles are valid
+because every site in the left split strip is accessible from both starts.
+Apply the last inequality, use independence and telescope over
+$T$ as in the [finite score argument](#two-ordinary-finite-scores).
+
 #### Rounding the two finite scores
 
 **Result (Computer-assisted).** Keep $d=1.9,m=16,h=19/160$.
@@ -23114,8 +23315,9 @@ a smaller one using the [height menu](#reading-one-cell-at-a-time).
 
 **First calculation to try.** On the upper side, try to bound
 the [difference of two finite mean scores](#two-ordinary-finite-scores)
-and the probability of a block with no common cut. Alternatively
-bound the upper expectation over the final 32 sites directly.
+and the probability of a block with no common cut. A
+[product of two ordinary expectations](#multiplying-disagreements-across-a-short-bridge)
+can replace this probability. Alternatively bound the upper expectation over the final 32 sites directly.
 The [finite grid](#rounding-the-two-finite-scores) controls discretisation
 error in both approaches. Avoid [additive bounds on product sets](#allowing-an-additive-function-on-each-box)
 and [short pathwise estimates](#a-limit-on-pathwise-estimates-from-short-windows).
