@@ -926,7 +926,17 @@ calibration alone need only positive $H^1$ as in section 14.1.
 
 ### 15.2 Least squares and rare very fine grids
 
-Put $A_m=\lVert H_m\rVert_2^2$, $B_m=\lVert f_m\rVert_2^2$ in this subsection.
+**Lean.** [<code>OracleCount.RegularSecond.AIC.calibration</code>](../lean/RegularSecond/AIC/Calibration.lean)
+proves both exact expectation identities in the squared-error row
+for every <code>UnitH1</code> density, $n>1$ and $m>0$. It uses the
+integrated loss minus $\int f^2$ as test contrast.
+[<code>AIC.leave_one_out</code>](../lean/RegularSecond/AIC/Calibration.lean)
+identifies the resulting empirical score with the count formula
+for leave-one-out CV for every sample in $(0,1]$.
+Build with <code>lake build RegularSecond.AIC.Calibration</code>.
+No human has read this proof.
+
+**Paper.** Put $A_m=\lVert H_m\rVert_2^2$, $B_m=\lVert f_m\rVert_2^2$ in this subsection.
 The test contrast is $A_m-2PH_m$. Since $P_nH_m=A_m$,
 $E PH_m=B_m$ and $E A_m=B_m+(m-B_m)/n$, the table gives the exact
 expected gap and an unbiased estimator of it. Leaving out observation
