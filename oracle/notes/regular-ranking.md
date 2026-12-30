@@ -1160,10 +1160,10 @@ No human has read this proof.
 Gaussian bridge and gives the exact correction for removing the
 bridge. Sections 15.6 and 15.7 give the quadratic and linear
 correlation limits. Section 15.8 combines them on a common
-refinement. Section 15.9 centers the forms. Next
-apply the maxima bounds. The sharp bias expansion, Gaussian
-extrema, gain asymptotics and exclusions outside the menu remain
-open in Lean.
+refinement. Section 15.9 gives the centered Gaussian extrema.
+Next bound the window average and transfer the extrema to the
+sample scores. The sharp bias expansion, gain asymptotics and
+exclusions outside the menu remain open in Lean.
 
 ### 15.4 Unconditional squared-error comparison in Lean
 
@@ -1716,4 +1716,22 @@ the common covariance from section 15.8. For fixed separation cutoff
 $T$, at most $2T$ entries per row need the crude bound by the
 average of the two variances. Their fraction tends to zero.
 Build with <code>lake build RegularSecond.AIC.LogWindow</code>.
+No human has read this proof.
+
+**Lean.** In the same setting, for each $\epsilon>0$ and
+$L_n=\sqrt{2\log N_n}$,
+[<code>LogScore.win_upper</code>](../lean/RegularSecond/AIC/LogExtrema.lean)
+and [<code>LogScore.win_lower</code>](../lean/RegularSecond/AIC/LogExtrema.lean)
+give
+$$
+ P(\max_{m\in W_n} Y_m>(1+\epsilon)L_n)\to0,\qquad
+ P(\max_{m\in W_n} Y_m<(1-\epsilon)L_n)\to0.
+$$
+The normalized operator norm is eventually at most $N_n^{-1/4}$
+since $N_n\le 2a_n$ eventually. For the lower bound, fix the
+covariance tolerance first. Choose the corresponding separation $T$
+and keep a largest residue class modulo $T+1$. It has at least
+$N_n/(2(T+1))$ members eventually, so the leading level is unchanged.
+The centering still uses the entire window.
+Build with <code>lake build RegularSecond.AIC.LogExtrema</code>.
 No human has read this proof.

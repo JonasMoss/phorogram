@@ -90,6 +90,7 @@ regular	proof	oracle/lean/RegularSecond/AIC/LogRefine.lean	1464	0
 regular	proof	oracle/lean/RegularSecond/AIC/LogScale.lean	1665	0
 regular	proof	oracle/lean/RegularSecond/AIC/LogNorm.lean	594	0
 regular	proof	oracle/lean/RegularSecond/AIC/LogWindow.lean	1133	0
+regular	proof	oracle/lean/RegularSecond/AIC/LogExtrema.lean	1772	0
 regular	proof	oracle/notes/regular-second-order-lean.md	2006	0
 regular	proof	oracle/notes/regular-second-order-line.md	3582	0
 regular	proof	oracle/notes/regular-second-order-tails.md	2865	0
