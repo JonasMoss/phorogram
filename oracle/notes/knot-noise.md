@@ -10071,30 +10071,98 @@ because the two sums are equal. Thus that point lies on $P$ by
 uniqueness. Hence $\max_s x_s\le\min_t y_t$. Splice at a common
 site there to obtain every optimum $s\to t$.
 
-**A moment alternative.** For any iid cell law with finite first
-moments, including a rounded law with ties, one need not test
-exact equality. A block maps an arbitrary left profile $v$ to
-$T(v)_t=\max_s(v_s+C_{st})$. For profiles $v,w$,
+**A moment alternative (Paper).** For any iid cell law with finite
+first moments, including a rounded law with ties, take $a\ge1$
+independent blocks of $W\ge79$ sites. Use its own $b_n,P$ for
+the finite means and pressure. For any integer shift $k\ge1$ put
+$s=k+aW-63$ and $D_k(t)=B(0,t)-B(k,t)$. Then for $t\ge s$
+$$
+ \begin{aligned}
+ |khP-(b_t-b_{t-k})|
+ &\le E\sup_{u,v\ge s}|D_k(u)-D_k(v)|\\
+ &\le E\min_{1\le i\le a} A_i
+ =\int_0^\infty\Pr(A_W>x)^a\,dx
+ \le (E A_W^{1/a})^a.
+ \end{aligned}
+$$
+Here $A_i$ are the independent spreads. At $W=416,a=2,k=64$
+one may use $t=833$ or $944$. For instance $E\sqrt{A_{416}}<0.0565$
+suffices together with $b_{944}-b_{880}<6.624$ in the original
+law, since $6.624+0.0565^2<6.6272$. A second AI agent reviewed
+the proof. No human has read this.
+
+Start the first block at $k-31$, supplying independent cells at
+negative sites if necessary. Place the others consecutively.
+Take optimal paths from 0 to $u$ and from $k$ to $v$. Both visit
+both strips of each block, since the longest gap is 32. A path
+starting or ending inside a strip already visits it. On any
+one block, use the first and last visits. Interchange suffixes,
+replacing the two intervening subpaths by optimal connections
+to the exchanged exits. The crossed spans are at least 16 and
+therefore feasible. The loss is at most that block's spread,
+so $D_k(u)-D_k(v)\le\min_i A_i$.
+
+Average $E D_k(t+nk)$ over $n=0,1,\ldots$ and telescope as
+in the [finite score argument](#two-ordinary-finite-scores)
+for the first inequality. Independence holds since each centred
+matrix uses only its own cells. The last inequality uses the
+geometric mean. In particular $b_t-thP$ has a finite limit if
+$\Pr(A_W=0)>0$ for some $W$. Indeed the bound on the middle line
+applies to the difference of any two terms with indices at least
+$aW-63$, by taking $k$ to be their index difference. It tends
+to zero by dominated convergence.
+
+For use below, a whole left profile $v$ propagates to
+$T(v)_t=\max_s(v_s+C_{st})$. For two profiles,
 $$
  \mathop{\rm range}_t[T(v)_t-T(w)_t]
- \le\min\{\mathop{\rm range}_s(v_s-w_s),A\}.
+ \le\min\{\mathop{\rm range}_s(v_s-w_s),A_W\}.
 $$
-For the second inequality choose winning rows for $v$ at $t$
-and $w$ at $t'$ and use them also at the other ends. Complete
-prefixes give precisely these propagated profiles by optimal
-substructure. Apply this on $a$ disjoint blocks of width $W$
-in the [finite score argument](#two-ordinary-finite-scores),
-using means and pressure for the same law. This gives
+For the second bound use the winning rows at two sites also at
+the opposite sites. Complete prefixes propagate by this formula
+since any admissible concatenation is a candidate and an optimum
+visits the left strip.
+
+#### The effect of a rare failure on the whole terminal strip
+
+**Result (Paper).** Use the original cell law, $W=416$ and
+the [common-cut failure probability](#two-ordinary-finite-scores) $q$.
+For any $k,a\ge1$ the expected range above over $t\ge k+416a-63$
+and hence the absolute error in the finite mean difference are
+bounded by
 $$
- |7.6P_G-(b_{L+64}-b_L)|
- \le E\min(A_1,\ldots,A_a)
- = \int_0^\infty\Pr(A>x)^a\,dx
- \le (E A^{1/a})^a,\quad L=48+aW .
+ \frac{155}{6a}q^a\quad(q\le1/60),\qquad
+ \frac{155}{8a}q^a\quad(q\le0.0014).
 $$
-Independence holds since the centring offsets cancel. The last
-step uses the geometric mean. In particular at $W=416,a=2$,
-$E\sqrt A<0.0565$ suffices together with
-$b_{944}-b_{880}<6.624$, since $6.624+0.0565^2<6.6272$.
+In particular either of the following would give $P_G<0.872$.
+* $q\le1/64$ and $b_t-b_{t-64}<6.624$ for one $t\ge833$.
+* $q\le0.002$ and $b_t-b_{t-64}<6.575$ for one $t\ge417$.
+
+Indeed $155/(12\cdot64^2)<0.0032$ and $155/(6\cdot500)<0.0522$.
+These deterministic checks remain open. A second AI agent
+reviewed the proof. No human has read this.
+
+**Proof.** Use independent standard normal triples for the cells.
+In the [rounded law notation](#rounding-the-two-finite-scores)
+$Z$ is the first coordinate and $R$ the Euclidean length before
+rounding. At a cut between gaps $p,v$ the function
+$((p+v)R+(v-p)Z)/2$ has Lipschitz constant at most $\max(p,v)$.
+Thus the [score Lipschitz estimate](#direct-confidence-bound-for-the-upper-pressure)
+applies. The spread $A=A_{416}$ has Lipschitz constant at most
+$4\sqrt{h^3(342\cdot415+1024)}<62$.
+
+Apply Gaussian isoperimetry to the zero set of $A$. Write
+$Q=1-\Phi$ and assume $q>0$, the zero case being immediate.
+Then with $z=\Phi^{-1}(1-q)$ one has $\Pr(A>62x)\le Q(z+x)$
+for $x\ge0$. The Mills lower bound $Q(y)\ge y\phi(y)/(1+y^2)$
+gives $z>2.1$ at $q\le1/60$ and $z>2.95$ at $q\le0.0014$.
+For $y>0$ put $g(y)=(y^2+2)/(y(y^2+3))$.
+Then $Q(y)\le g(y)\phi(y)$ since
+$(g\phi-Q)'=-6\phi/(y^2(y^2+3)^2)$ and both terms vanish
+at infinity. Hence $\phi(y)/Q(y)>12/5$ for $y\ge2.1$ and
+it exceeds $16/5$ for $y\ge2.95$. Integrating the logarithmic
+derivative gives $Q(z+x)\le q e^{-cx}$ for the corresponding
+$c$. Integrate the $a$-th power in the moment bound to finish.
 
 #### Multiplying disagreements across a short bridge
 
@@ -10393,6 +10461,109 @@ $$
 The checker adds the averaged cost and repeats the
 Cauchy–Schwarz and tail estimates for every starting-strip endpoint.
 
+#### Multiplication directly on the finite law
+
+**Result (Paper).** Use the rounded law at $g=16$ throughout, and write
+$a=E A^\#_{272}$. A sufficient pair of finite inequalities for
+$P_G<0.872$ is
+$$
+ a<0.032,\qquad b_{944}^\#-b_{880}^\#<6.624 .
+$$
+Both are open. Use the small one-sided error for pressure
+from the [rounding estimate](#rounding-the-two-finite-scores).
+A second AI agent reviewed the proof. No human has read this.
+
+**A rounded bridge.** Use the two-start interpolation in the
+[bridge argument](#multiplying-disagreements-across-a-short-bridge).
+For any two starts and any set of ends with outer spreads
+$\alpha,\gamma$, we claim
+$$
+ E[A^\#\mid\text{outer}]\le
+ \alpha\min(1,4.24\gamma+0.174).
+$$
+At each interpolation point choose optimisers by a fixed path
+ordering to settle ties. At kinks take the event of differing
+derivatives empty. Otherwise the same prefix interchange proves
+disjointness of two paths with different derivatives, even for
+this discrete law.
+
+Fix all rounded increments and all but one of the intervening
+rounded $V$ coordinates. Write $z$ for the rounded increment in
+standard units at this site and $u(v)=\sqrt{z^2+v^2}$.
+The rounded radius is nondecreasing in $v$ and lies
+in $[u(v),u(v)+2/T]$. The score through the site increases
+at speed at least $16\tau$ in this rounded radius. Avoidance
+does not use the radius. Thus the knots where some choices visit
+and others do not are a consecutive interval $k/g,\ldots,l/g$
+if nonempty. The site is used by some choice on an upper interval
+of knots of conditional probability $p_i$, and
+$$
+ u(l/g)-u(k/g)\le \gamma/(16\tau)+2/T.
+$$
+These properties apply also to equal rounded radii by the
+fixed tie convention. Centring and cubic charge rounding do not
+affect the slope bound.
+
+Put $d=1/g$, and $s(v)=e^{-v^2/2}$ for $v\ge0$. The survival at
+knot $k/g$, including that knot, equals
+$$
+ d^{-1}\int_0^d s((k/g-y)_+)\,dy
+$$
+plus an error in $[0,2^{-42}]$, also at $k=0$. Subtract the
+survival at knot $(l+1)/g$. At $l=6g$ use zero there, at cost
+at most $e^{-18}$. For every $0\le y\le d$,
+$$
+ u((l+1)/g-y)-u((k/g-y)_+)
+ \le u(l/g)-u(k/g)+d
+$$
+by the unit Lipschitz bound on $u$. On this radius interval the
+density is $w\sqrt{z^2-2\log w}$ with $w=s(v)$ no larger than
+$s((k/g-y)_+)$. Its average upper limit for $w$ over $y$ is
+at most $p_i$. Applying the previous tangent estimate with
+$t=2.7$ and $b=t-1/t$ bounds the conditional probability of a
+difference in visits by
+$$
+ c\left(b p_i+\frac{g_t(z)}{2t}\right)+\eta,\qquad
+ c=\frac{\gamma}{16\tau}+\frac2T+d,\qquad
+ \eta=2^{-42}+e^{-18},
+$$
+where $g_t$ is the function called $g$ in the bridge argument.
+
+The even function $g_t$ is increasing in $|z|$, with continuous
+first derivative and second derivative bounded by $2(1+t^2)$ on
+both pieces. Clipping reduces its mean, unbiased knot rounding
+adds at most $(1+t^2)d^2/4$ by the variance bound, and the CDF
+change adds at most $72\cdot2^{-42}$ by its Lipschitz constant 12.
+Hence
+$$
+ E g_t(Z^\#)/(2t)\le a_t^\#=
+ (3+(3-t^2)/(1+t^2))\phi(t)
+ +\frac{(1+t^2)d^2/4+72\cdot2^{-42}}{2t}.
+$$
+The same count now gives
+$$
+ 2P\le M\le c[b(M+2-2P)+32a_t^\#]+32\eta.
+$$
+Therefore $P\le c(b+16a_t^\#)+16\eta
+\le4.24\gamma+0.174$.
+Integrating the derivative range proves the claim.
+
+**Three short blocks.** Take blocks 64 through 335,
+368 through 639, and 672 through 943. Between them are exactly
+32 unused cells each. The spread of $D(j)$ for $304\le j\le335$
+is at most the first $A^\#_{272}$. Indeed start 64 gives a row,
+and the score from 0 is the maximum of shifted rows.
+Apply the two-start estimate twice with fresh independent
+blocks, carrying forward the resulting two profiles on the
+terminal strip each time. Raw shifts of an entire block cancel
+in each spread. Thus the expected range over $912\le j\le943$
+is at most $a(4.24a+0.174)^2$. Extension and telescoping give
+$$
+ |7.6P^\#-(b_{944}^\#-b_{880}^\#)|\le a(4.24a+0.174)^2.
+$$
+Finally $P_G-P^\#<10^{-6}$, and
+$6.624+0.032(4.24\cdot0.032+0.174)^2+7.6\cdot10^{-6}<6.6272$.
+
 #### Testing the two finite expectations with stored bits
 
 **Protocol (Simulation).** Use both signs of the maximum over
@@ -10604,6 +10775,21 @@ endpoint alone. The combined error for this common-cut test,
 all four terminal tests and the continuous lower test is at
 most $1.5\cdot10^{-12}$. Each statement uses the independent
 uniform bit model. No human has read this.
+
+**Uniform consequence (Simulation).** By the
+[whole-strip estimate](#the-effect-of-a-rare-failure-on-the-whole-terminal-strip)
+at $a=2,k=64$, the expected range over $t\ge833$ is below
+$0.0000189875$. Using just the common-cut test and the two
+[shift 512 endpoints](#testing-the-two-finite-expectations-with-stored-bits),
+at total error at most $3\cdot10^{-13}$ under the same model,
+$$
+ 6.344742<b_t-b_{t-64}<6.429391\quad\text{for every }t\ge833,
+ \qquad E X_+ + E X_-<0.0000025
+$$
+for the original terminal strip at shift 64. In the first
+inequality multiply the pressure endpoints by $7.6$ and allow
+the range error in either direction. In the second divide
+that error by $7.6$. No human has read this.
 
 #### An obstruction to enclosing the finite scores on boxes
 

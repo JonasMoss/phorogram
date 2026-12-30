@@ -1,7 +1,7 @@
 """Finite rounded cell law and truncation bounds. See knot-noise.md."""
 from fractions import Fraction as F
 from functools import cache
-from math import isqrt
+from math import factorial, isqrt
 from pathlib import Path
 from runpy import run_path
 
@@ -105,6 +105,38 @@ def check_lattice():
     assert len(list(cubic_costs())) == 17
 
 
+def check_rounded_bridge():
+    t, d = F("2.7"), F(1, 16)
+    phi, tau = F(".010422"), F(".04092")
+    assert tau**2 < H**3
+    assert 2*F("3.14159")*(phi*exp_lower(t**2/2))**2 > 1
+    a = (3+(3-t*t)/(1+t*t))*phi+((1+t*t)*d*d/4+F(72, MASS))/(2*t)
+    k = t-1/t+16*a
+    eta = F(1, MASS)+1/exp_lower(F(18))
+    assert k/(16*tau) < F("4.24")
+    assert k*(d+F(2, UNIT))+16*eta < F(".174")
+    x = F(".032")
+    assert F("6.624")+x*(F("4.24")*x+F(".174"))**2+64*ERROR < F("6.6272")
+
+
+def check_strip():
+    assert 16*H**3*(342*415+1024) < 62**2
+    assert F("2.51")**2 > 2*F(22, 7)
+    for a, q, c in [(F("2.1"), F(1, 60), F("2.4")),
+                    (F("2.95"), F(".0014"), F("3.2"))]:
+        u = a*a/2
+        e = sum(u**i/factorial(i) for i in range(20))+2*u**20/factorial(20)
+        assert u < 10 and a/((1+a*a)*e*F("2.51")) > q
+        assert a*(a*a+3)/(a*a+2) > c
+    assert F("6.624")+F(155, 12*64**2) < F("6.6272")
+    assert F("6.575")+F(155, 6*500) < F("6.6272")
+    error = F(155, 16)*F(".0014")**2
+    assert error == F(".0000189875")
+    assert 64*H*F(".834837")-error > F("6.344742")
+    assert 64*H*F(".845970")+error < F("6.429391")
+    assert error/(64*H) < F(".0000025")
+
+
 def check_cap():
     qs = range(16, 33)
     t = root(H**3)[1]
@@ -181,5 +213,7 @@ def check_negative():
 
 if __name__ == "__main__":
     check_lattice()
+    check_strip()
+    check_rounded_bridge()
     check_cap()
     check_negative()
