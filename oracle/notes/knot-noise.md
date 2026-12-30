@@ -5993,6 +5993,215 @@ are independent uniform field elements. Running with `--pilot`
 uses a fixed synthetic input instead and has no confidence
 interpretation.
 
+#### An upper confidence endpoint for seven bins
+
+**Simulation.** The following one-sided protocol tests
+the upper threshold $1.247$. The two seven-bin tests together
+have error probability below $10^{-12}$ under the independent
+uniform bit model. An independent AI agent reviewed the
+derivation and the program. No human has read this.
+
+**Fixed parameters.** Take $m=16,d=1.9,\beta=25/32,v=1.073$
+and $z=1.247$. Use the positive vector $u$ in the
+[checker](../sim/homogeneous/check-seven-upper.cpp), with
+$u_{16}=1$ and $u_p\ge1$. The null is that some
+$V_p=(T^{[7]}u)_p/u_p\ge1$. If all rows pass we reject this
+null. Then the spectral radius is below one, which by
+continuity gives $z_7<1.247$.
+
+**Row integral.** Integrate the last $q-1$ cells as
+[before](#integrating-all-splits-on-the-same-cells). Sum over
+all possible spans $S$ of the first six bins and final
+durations $q$. Put $t=\beta\sqrt{h^3/v}$. On each cell
+$0,\ldots,S$ use standard coordinates $x,y\ge0$ with density
+$K(x+y)e^{-(x+y)^2/2}$ where $K=\sqrt{2/\pi}$.
+Take the maximum over all six-bin paths $\gamma$ of span $S$
+of the following integrands, and integrate against these cells.
+
+* Each duration $r$, including the last, contributes
+  $F_r=\exp(r\ell(v)-\beta(A_r+zhr))$.
+* Each cell contributes $\exp(t(ax+by))$. The coefficients are
+  the adjacent durations at cuts, including $(p,r_1)$ and
+  $(r_6,q)$. At age $j$ inside a prefix bin of duration $r$
+  they are $(2j-r,r-2j)$.
+* Multiply by $(u_q/u_p)\exp(\beta^2 C_q/v)$.
+
+**Lattice domination.** Split the quadrant into squares of
+side $\delta=2^{-15}$. Use midpoints $X,Y$, with
+$X+Y=l=m'\delta$, for $1\le m'\le10/\delta$.
+The remaining region has $x+y\ge10$. Use
+$\tau=4142386/2^{27}$, so $0\le\tau-t<2^{-27}$.
+The mass of each retained square is at most
+$$
+ H_{m'}=K\,m'\delta^3\exp(-l^2/2+50\delta^2).
+$$
+Indeed for uniform coordinates in the square put $w=x+y-l$.
+Discard $e^{-w^2/2}$, then use the negative covariance of
+$l+w$ with $e^{-lw}$ and
+$E e^{-lw}\le e^{l^2\delta^2/2}$.
+For every path the cell exponential on the square is at most
+$$
+ \exp(\tau(aX+bY)+32\tau\delta+320/2^{27}).
+$$
+Write $G_{ab}(X,Y)$ for this bound times $H_{m'}$.
+Round $\beta A_r$ down in $F_r$ at scale $2^{43}$, giving
+$\widehat F_r$. The pathwise bound on the exponentials is pointwise. The
+base density is common to all paths. Thus on a product of
+squares we can take the maximum of the lattice terms even
+when the winning path changes within that product.
+
+**Drawing squares.** For each coefficient pair the program
+constructs a probability law $P_{ab}$ and a constant $M_{ab}$
+with $G_{ab}\le M_{ab}P_{ab}$ on every square. For a list of
+integer lengths with sum $W\le N$, select the index containing
+$\lfloor UW/N\rfloor$ for uniform $U=0,\ldots,N-1$. An index
+of length $w$ has probability at least $(w-1)/W$.
+
+Let $A=\max(a,b)$ and $D=|a-b|$. Index the coordinate with
+smaller coefficient by $j=0,\ldots,m'-1$, breaking ties in
+a fixed order. Then $aX+bY=A l-D(j+1/2)\delta$. Choose
+integer lengths
+$$
+ w_j\ge1+2^{28}e^{-\tau D j\delta},\qquad
+ R_{m'}\ge1+2^{43}m'\delta^3 e^{-l^2/2+\tau A l}
+                      \sum_{j<m'} w_j/2^{28}.
+$$
+Draw $m'$ with lengths $R_{m'}$, then $j$ with the first
+$m'$ lengths $w_j$. The probability bound twice gives the
+desired domination with
+$$
+ M_{ab}=K\exp(50\delta^2+32\tau\delta+320/2^{27})
+                       \sum_{m'} R_{m'}/2^{43}.
+$$
+
+**Drawing durations.** Start with outside duration 32 for
+every row. With $n$ durations left and preceding duration $a$,
+let $P_n(r\mid a)$ be the next-duration probability.
+Write $L_n(a)$ for an upper bound given recursively by
+$$
+ \max_r\frac{M_{ar}\widehat F_r}{P_n(r\mid a)}
+ \begin{cases}
+ u_r\exp(\beta^2 C_r/v), & n=1,\\
+ L_{n-1}(r)\prod_{j=1}^{r-1}M_{2j-r,r-2j},& n>1.
+ \end{cases}
+$$
+Floating point chooses integer lengths aiming to equalise
+these terms. The integer lower probability bound suffices
+for the recursion. The program checks $L=L_7(32)<120$.
+
+Draw seven durations and the squares at their coefficients.
+For each outcome let $W_\gamma$ be the lattice term above at
+$p=32$ **before division by** $u_{32}$, for a possible
+prefix path $\gamma$, retaining the sampled $S,q$ and
+squares. Each such term is at most $L$
+times the probability of that exact path, final duration and
+squares. Sum over these paths before taking the ratio
+$$
+ A_*=\frac{\max_\gamma W_\gamma}{\sum_\gamma W_\gamma}.
+$$
+The common factors cancel. In particular keep the
+duration cost $-\beta zhr$ exact here since its sum is
+fixed. The program rounds this cost upwards only in
+the envelope calculation. Compute the maximum and sum by the
+two prefix recursions, now rounding the sum down. Hence the
+retained part of $V_p$ is at most $E Z_p$, where
+$$
+ Z_p=L\,A_*\,e^{(p-32)\tau X_0}/u_p,\qquad 0\le Z_p<120 .
+$$
+Here $X_0$ is the first drop midpoint. The change of row is
+exact on the lattice.
+
+**Tail.** For any coefficient pair, the tilted cell integral
+is at least one by Jensen. Its discarded part is at most
+$$
+ K\int_{10}^\infty l^2 e^{-l^2/2+l}\,dl
+ \le e^{-40}\int_0^\infty (10+x)^2e^{-9x}\,dx <10^{-15}.
+$$
+For any path the fraction discarded is at most
+$\epsilon=193\cdot10^{-15}$. Sum over paths to bound the
+discarded part of the maximum. The sum of retained path
+integrals at row 32 before division by $u_{32}$ is at most $L$
+by the same domination.
+The other rows have smaller incoming coefficient and
+$u_p\ge1$. Thus
+$V_p\le E Z_p+L\epsilon/(1-\epsilon)<E Z_p+10^{-9}$.
+
+**A short seed for an upper test.** Suppose some $V_p\ge1$
+and fix one such row. Put $\mu=1-10^{-9}$ and
+$f=1+(\mu-Z_p)/120$. Each computed factor is bounded above by
+this positive function and rounds down in the log domain. Use a group of 96 draws with six-wise
+independence. For a bound on the expected product replace
+$Z_p$ throughout by $\mu Z_p/E Z_p$. This can only increase
+the product. Factoring out $1+\mu/120$ from each new factor
+leaves one minus a variable in $[0,1]$ with mean
+$\mu/(120+\mu)$. The degree-six Bonferroni upper bound for the
+product has the same expectation as under independence.
+Under independence the full product, including the constant,
+has expectation one. The degree-seven lower bound therefore
+gives the following bounds for the original group product $g$.
+$$
+ 0\le g\le(121/120)^{96}<9/4,\qquad
+ E g\le1+(121/120)^{96}{96\choose7}/120^7<1.000074.
+$$
+
+Take the field of prime order $P=2^{24}-3$. Each draw needs
+seven words for durations and two words per cell, at most
+393 words. Pair field elements to give uniform words of
+range $N=P^2$. For each of the 786 field coordinates take
+a uniform independent polynomial of degree at most five and
+evaluate it at $0,\ldots,95$. Interpolation gives the required
+six-wise independence. The vector of coefficients has
+dimension 4716. Start it uniformly, and between groups add
+$a(1,b,\ldots,b^{4715})$ with fresh uniform field elements
+$a,b$.
+
+As in the [lower test](#a-sharper-statistical-test-at-seven-bins),
+the transition $T$ has all nonconstant Fourier eigenvalues
+in $[0,\lambda]$ for $\lambda=4715/P<0.000282$. With $\Pi$
+denoting averaging,
+$0\le T\le(1-\lambda)\Pi+\lambda I$ as quadratic forms.
+Thus the operator sandwiched between multiplications by
+$\sqrt g$ has norm at most
+$(1-\lambda)E g+\lambda\sup g<1.000074+0.000282(5/4)$.
+Bounding the two end vectors as well, the expected product
+over 2400 groups is below $e^{1.024}$. Reject only if every
+row's log product lower bound exceeds 30. Markov at the fixed
+witness row bounds the chance of false rejection by
+$e^{1.024-30}<2.61\cdot10^{-13}$. The lower test's bound
+before rounding is below $6.92\cdot10^{-13}$, giving the
+claimed joint guarantee by addition.
+
+**Arithmetic.** Use the previous integer logarithm bounds
+with scale $2^{52}$, the floor $3121657384082679$ for
+$2^{52}\log2$, and arguments up to $2^{58}$. The same
+256-unit allowance suffices. Use $K<0.797884561$ from $\pi>3.141592653$. For
+$|x|\le10^{-3}$ bound $e^x$ above by
+$1+x+x^2/2+\max(x,0)^3$. At scale $2^{56}$ round up the
+initial ratios and each multiplication in the geometric
+sequence for $w_j$ and the sequence for $R_{m'}$ with
+successive ratios
+$\exp(\tau A\delta-(m'-1/2)\delta^2)$.
+For log-sum-exp round the gap up to $j/2^{16}$, use
+$(1-2^{-16})^j$ rounded down after each multiplication
+to bound the negative exponential below, and omit the
+correction at gaps above 20. For $Z_p$ increase exponents
+below $-20$ to $-20$, reduce by $2^{20}$ and square 20 times
+with upward rounding. Only the choice of integer interval
+lengths and the optional printed diagnostic use floating point.
+
+**Replay.** Fix the protocol before drawing 28,734 fresh bytes
+in one call to `os.urandom`. Read little-endian triples
+and skip values at least $P$. Conditional on enough accepted
+values, these are independent uniform field elements.
+Any failure counts as a nonrejection. Do not redraw. The optional synthetic
+pilot has no confidence interpretation.
+
+Run the [driver](../sim/homogeneous/check-seven-upper.py) on
+the `local-seven-upper-seed.bin` file with
+~~~
+python3 oracle/sim/homogeneous/check-seven-upper.py
+~~~
+
 #### Direct confidence bound for the upper pressure
 
 **Result (Simulation).** At $d=1.9,m=16$ the one-sided

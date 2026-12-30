@@ -185,6 +185,8 @@ width-and-price	keep	oracle/sim/homogeneous/check-lower-confidence.cpp	277	0
 width-and-price	keep	oracle/sim/homogeneous/check-lower-confidence.py	395	0
 width-and-price	keep	oracle/sim/homogeneous/check-pressure-confidence.cpp	286	0
 width-and-price	keep	oracle/sim/homogeneous/check-pressure-confidence.py	591	0
+width-and-price	keep	oracle/sim/homogeneous/check-seven-upper.cpp	719	0
+width-and-price	keep	oracle/sim/homogeneous/check-seven-upper.py	91	0
 width-and-price	keep	oracle/sim/homogeneous/check-seven.cpp	729	0
 width-and-price	keep	oracle/sim/homogeneous/check-seven.py	205	0
 width-and-price	keep	oracle/sim/homogeneous/check-three-bin.py	421	0
