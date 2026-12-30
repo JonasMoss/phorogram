@@ -1,6 +1,6 @@
 // Cellwise propagation for the score test (SC).
 // g++ -std=c++17 -O3 local-states.cpp -o local-states
-// ./local-states --check   or   ./local-states
+// ./local-states --check   or   ./local-states   or   ./local-states --marks
 #define TRIPLE_LIBRARY
 #include "local-triples.cpp"
 
@@ -207,9 +207,165 @@ void replay(int m,int n) {
     for(auto& x:out)x.print(n);
     std::puts("");std::fflush(stdout);
 }
+
+// Conditional phase moments, in standard units. Let z be the cell
+// increment and L the sum of the drop and rise. L^2-z^2 is exponential
+// of mean two, independent of z.
+double mills(double a) {
+    return std::sqrt(std::acos(-1.)/2)*std::exp(a*a/2)*std::erfc(a/std::sqrt(2.));
+}
+struct Average {
+    double L,p,p2;
+    static Average exact(double z,double L) {
+        double p=.5*(1-z/L);
+        return {L,p,p-p*(1-p)*L*mills(L)};
+    }
+    static Average band(double z,double a,double b) {
+        auto tail=[&](double r) -> std::array<double,4> {
+            if(r==inf)return {};
+            double x=std::hypot(z,r),u=mills(x),t=std::exp(-r*r/2);
+            double gap=(x*x+2-3*z*z+(3*z*z*x-x*x*x)*u)/12;
+            return {t,t*(x+u),t*u,t*gap};
+        };
+        auto x=tail(a),y=tail(b);
+        auto mean=[&](int i){return (x[i]-y[i])/(x[0]-y[0]);};
+        double p=.5*(1-z*mean(2));
+        return {mean(1),p,p-mean(3)};
+    }
+};
+struct Mark {
+    double z,r,coin;
+    explicit Mark(Random& random) {
+        z=std::sqrt(-2*std::log(random.uniform()))*std::cos(2*std::acos(-1.)*random.uniform());
+        r=std::sqrt(-2*std::log(random.uniform()));
+        coin=random.uniform();
+    }
+};
+// Use the true normal cell increments in both graphs. In F ignore
+// all steps of exactly m sites. In G round the sum of the drop and
+// rise to the adjacent levels, preserving the clipped conditional mean.
+double marked(const vector<Mark>& path,Menu menu,int count,int k,bool verify=false) {
+    int n=int(path.size())-1,m=menu.m;
+    double h=menu.h,s=std::sqrt(h);
+    vector<double> f(n+1),g(n+1),p(n+1),p2(n+1);
+    double w=0;
+    for(int i=0;i<=n;i++) {
+        auto [z,r,coin]=path[i];
+        double L=std::hypot(z,r),rounded=L;
+        Average avg=Average::exact(z,L);
+        if(count==1)avg=Average::band(z,0,inf);
+        if(count>=2) {
+            double step=6./count;
+            int bin=min(count-1,int(r/step));
+            double a=step*bin,b=step*(bin+1);
+            avg=Average::band(z,a,bin+1==count?inf:b);
+            double lo=std::hypot(z,a),hi=std::hypot(z,b);
+            rounded=coin*(hi-lo)<L-lo?hi:lo;
+        }
+        f[i]=w-s*(avg.L-z)/2;
+        g[i]=w-s*(rounded-z)/2;
+        p[i]=h*avg.p;p2[i]=h*h*avg.p2;
+        w+=s*z;
+    }
+    vector<double> a(n+1,-inf),b(a),c(a),e(a);
+    a[0]=b[k]=c[0]=e[k]=0;
+    for(int j=m;j<=n;j++)for(int i=max(0,j-2*m-1);i<=j-m;i++) {
+        double l=(j-i)*h;
+        if(j-i>m) {
+            double length=l+p[j]-p[i];
+            double x=f[j]-f[i]+.5*(l*l+p2[j]-p2[i])+l*p[j];
+            double fit=menu.v(menu.nearest(x/length));
+            double gain=2*x*fit-length*fit*fit-l*(l*l/3+l*p[j]+p2[j]+2*f[j]);
+            if(verify) {
+                // Sum the conditional cell scores independently, deleting
+                // the common cubic and boundary terms at fixed endpoints.
+                double rise=-f[i];
+                for(int r=0;r<=i;r++)rise+=s*path[r].z;
+                double score=2*fit*rise-integral(h,fit)+p[i]*fit*fit-p2[i]*fit;
+                double level=f[i]+rise;
+                for(int r=i+1;r<j;r++) {
+                    double v=fit-(r-i)*h;
+                    score+=2*v*s*path[r].z-integral(h,v)-2*h*level;
+                    level+=s*path[r].z;
+                }
+                double v=fit-l;
+                score-=2*h*level+2*v*(level-f[j])+p[j]*v*v-p2[j]*v;
+                require(std::abs(score-gain)<1e-8);
+            }
+            a[j]=max(a[j],a[i]+gain);
+            b[j]=max(b[j],b[i]+gain);
+        }
+        if(j-i<=2*m) {
+            double gain=-l*l*l/6-l*(g[i]+g[j]);
+            c[j]=max(c[j],c[i]+gain);
+            e[j]=max(e[j],e[i]+gain);
+        }
+    }
+    double low=inf,high=-inf;
+    for(int j=n-2*m;j<=n;j++) {
+        low=min(low,a[j]-b[j]);
+        if(j>n-2*m)high=max(high,c[j]-e[j]);
+    }
+    double cost=count>=2?2*m*s*std::exp(-18.)*mills(6):0;
+    return (low-high)/(k*h)-h*h/6-cost;
+}
+void check_marks() {
+    Random random{61460};
+    for(int m:{2,4,8}) {
+        vector<Mark> path;
+        for(int i=0;i<=6*m;i++)path.emplace_back(random);
+        for(int count:{0,1,3,6})
+            require(std::isfinite(marked(path,{m,1,12,4.},count,m,true)));
+    }
+    // Compare conditional time moments to the product of hitting-time
+    // densities, evaluated independently after a change of variable.
+    constexpr int n=65536;
+    for(double x:{.1,.5,1.4})for(double y:{.25,.9,2.}) {
+        double w=0,m1=0,m2=0;
+        for(int j=0;j<n;j++) {
+            double t=(j+.5)/n;
+            double v=std::exp(-.5*(x*x/t+y*y/(1-t)))/std::pow(t*(1-t),1.5);
+            w+=v;m1+=v*t;m2+=v*t*t;
+        }
+        auto a=Average::exact(y-x,x+y);
+        require(std::abs(m1/w-a.p)<1e-10&&std::abs(m2/w-a.p2)<1e-10);
+    }
+    for(double z:{-2.,-.7,0.,.8,3.})for(double lo:{0.,.5,1.,2.,3.5}) {
+        double hi=lo+.5,mass=0,L=0,m1=0,m2=0;
+        for(int j=0;j<n;j++) {
+            double r=lo+(hi-lo)*(j+.5)/n;
+            double v=r*std::exp(-.5*r*r);
+            auto a=Average::exact(z,std::hypot(z,r));
+            L+=a.L*v;m1+=a.p*v;m2+=a.p2*v;mass+=v;
+        }
+        auto a=Average::band(z,lo,hi);
+        require(std::abs(m1/mass-a.p)<1e-9&&std::abs(m2/mass-a.p2)<1e-9);
+        require(std::abs(L/mass-a.L)<1e-9);
+    }
+}
+void marks(int m,int trials) {
+    Random random{870011u+unsigned(m)};
+    int counts[]={0,1,3,4,6,12};
+    Stat statistics[6];
+    for(int i=0;i<trials;i++) {
+        vector<Mark> path;
+        for(int j=0;j<=14*m;j++)path.emplace_back(random);
+        for(int j=0;j<(m<=32?6:2);j++)
+            statistics[j].add(marked(path,{m,1,80,8},counts[j],6*m));
+    }
+    std::printf("%d,%d",m,trials);
+    for(int j=0;j<(m<=32?6:2);j++)statistics[j].print(trials);
+    if(m>32)std::printf(",,,,,,,,");
+    std::puts("");std::fflush(stdout);
+}
 } // namespace
 int main(int argc,char** argv) {
-    if(argc==2&&std::string(argv[1])=="--check"){check();return 0;}
+    if(argc==2&&std::string(argv[1])=="--check"){check();check_marks();std::puts("Conditional marks passed");return 0;}
+    if(argc==2&&std::string(argv[1])=="--marks") {
+        std::puts("m,paths,phase_average,se,normal_only,se,a3,se,a4,se,a6,se,a12,se");
+        for(int m:{12,16,24,32,48,64,80})marks(m,4096);
+        return 0;
+    }
     if(argc!=1)return 2;
     std::puts("m,paths,r1,se,r2,se,r4,se,r8,se,r16,se,r8coarse,se,r8medium,se,reference,se");
     for(int m:{8,12,16,24})replay(m,4096);

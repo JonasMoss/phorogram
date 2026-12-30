@@ -3111,6 +3111,133 @@ optimisation with the original fitted heights on small graphs,
 including phase ties and large displacements. The table uses
 the equivalent faster cut graph with nearest heights.
 
+#### Integrating out the time of the minimum
+
+**Proposition (Paper).** At $r=1$ in (SC) one can integrate
+the phase out of the lower score exactly before optimisation,
+using just the two heights observed by $G$. Even retaining
+only a **single standard normal** per cell for $F_S$ gives
+a valid lower test with explicit coefficients. Each conditioning
+step may lose pressure. There is no change in the correction
+$h^2/6$. This proof awaits independent AI review. No human has
+read this.
+
+In one cell write
+$$
+ x=D/\sqrt h,\quad y=Y/\sqrt h,\quad L=x+y,\quad
+ z=y-x,\quad T=p/h,\quad R=\sqrt{L^2-z^2}.
+$$
+Here $R$ denotes a cell variable only. Then $z$ and $R$
+are independent standard normal and standard Rayleigh,
+respectively. Indeed the density in $(z,L)$ is
+$L\varphi(L)$ for $L>|z|$ by reflection. Write
+$M(t)=\overline\Phi(t)/\varphi(t)$.
+Conditional on $z,L$ the moments needed are
+$$
+ E T=x/L,\qquad E[T(1-T)]=(xy/L)M(L).
+$$
+To see this, in units $h=1$ write $f_x(t)=x\varphi_t(x)/t$,
+the first hitting time density of $x$. The conditional density
+of $T$ is $f_x(t)f_y(1-t)/f_L(1)$ by the arcsine and Rayleigh
+formula. Multiplying a hitting time density by time gives
+$x\varphi_t(x)$. Taking Laplace transforms in the total time
+gives $e^{-x\sqrt{2s}}$ for $f_x$ and
+$xe^{-x\sqrt{2s}}/\sqrt{2s}$ for $tf_x$. Multiply the
+transforms and invert at unit total time. For the second
+moment shown, use that $e^{-L\sqrt{2s}}/s$ inverts to the
+hitting probability $2\overline\Phi(L)$ there.
+
+For normal data alone, put $t=|z|$. Then
+$$
+ E[L\mid z]=t+M(t),\quad E[T\mid z]=(1-zM(t))/2,\quad
+ E[T(1-T)\mid z]=(1-t^2+t^3M(t))/6 .
+$$
+More generally, for $R\in[a,b)$ define $l=\sqrt{z^2+a^2}$ and
+$$
+ J(a)=e^{-a^2/2}
+ \left(1,\ l+M(l),\ M(l),\
+ \frac{l^2+2-3z^2+(3z^2l-l^3)M(l)}{12}\right).
+$$
+Divide $J(a)-J(b)$ by its first coordinate, taking
+$J(\infty)=0$. The last three coordinates give the respective
+conditional means of $L,1/L,T(1-T)$. Indeed integrate the
+density $l\varphi(l)/\varphi(t)$ on the corresponding range.
+In the last coordinate integrate
+$(l^2-z^2)\overline\Phi(l)/(4\varphi(t))$ by parts.
+These formulas give all four conditional moments used by
+the update rule with no phase labels.
+
+**Upper graph with finitely many choices at each $z$.**
+For fixed $z$, clip $R$ at $K$ and round $L$ to adjacent
+values $\sqrt{z^2+a^2}$ with $a$ on a fixed grid from zero
+to $K$, preserving the clipped conditional mean. The rounding
+is independent from cell to cell. The maximum is convex in
+the heights and the boundary increments do not change.
+Clip only in $G$ and subtract
+$$
+ 2m\sqrt h\,\sqrt{2\pi}\,\overline\Phi(K)
+$$
+from (SC). Indeed each minimum rises by at most
+$\sqrt h(R-K)_+/2$. On any one list the change costs
+at most $4d$ times the sum of these errors over all sites,
+and $E(R-K)_+=\sqrt{2\pi}\,\overline\Phi(K)$.
+The rounding probabilities given $z$ follow by integrating
+the two affine weights in $L$ using the band means above.
+
+**Strip calculation.** To apply (MC) to the conditional
+scores write $f_i$ for the conditional mean height of the
+minimum and $P_i,Q_i$ for the means of $p_i,p_i^2$.
+For $m+1\le j-i\le2m+1$ set $l=(j-i)h$ and
+$$
+ X=f_j-f_i+(l^2+Q_j-Q_i)/2+lP_j .
+$$
+Use the lower edge
+$$
+ \max_{v\in S}\{2v X-(l+P_j-P_i)v^2\}
+       -l(l^2/3+lP_j+Q_j+2f_j).
+$$
+Indeed expand the complete-bin identity in (SC) before
+maximising, with $c=ih+v$. Drop the additive
+$2h\sum_{t=i+1}^j B_t$ and the telescoping difference of
+conditional third phase moments divided by three. Both
+have mean zero between fixed sites. Changing the starting
+level shifts all sums between these sites equally, with
+mean zero for the Brownian starting level. This proves
+the translation property for the strip proof. A nearest
+menu point to $X/(l+P_j-P_i)$ attains the maximum.
+
+**How much conditioning costs (Simulation).** Use $d=1.9$,
+$B=8$, $e=0.1$, $n=14m$, $k=6m$, and 4,096 independent draws
+per row. The first two means use $G$ unchanged. For the lower
+score condition on both drop and rise or only the normal $z$.
+The remaining columns use $c$ equal intervals from zero to
+six in the Rayleigh coordinate, extending the final interval
+to infinity for $F_S$. Use the displayed rounding for $G$
+with $K=6$ and include the clipping charge. Each comparison
+uses the same raw inputs within its row. All means include
+the time rounding charge.
+
+| $m$ | Drop and rise | Normal alone | $c=3$ | $4$ | $6$ | $12$ |
+|--:|--:|--:|--:|--:|--:|--:|
+| 12 | 0.80464 | 0.69702 | 0.68158 | 0.72764 | 0.76787 | 0.79522 |
+| 16 | 0.83705 | 0.73738 | 0.72276 | 0.76614 | 0.80165 | 0.82718 |
+| 24 | 0.86594 | 0.78260 | 0.76680 | 0.80854 | 0.83540 | 0.85785 |
+| 32 | 0.87115 | 0.80088 | 0.78779 | 0.82242 | 0.84623 | 0.86472 |
+| 48 | 0.88840 | 0.82913 | | | | |
+| 64 | 0.89540 | 0.84317 | | | | |
+| 80 | 0.90773 | 0.85943 | | | | |
+
+All estimated standard errors are below $0.0051$. The larger
+grids were chosen after seeing the first four rows. These
+are floating point estimates without confidence or rounding
+guarantees. No human has read this.
+
+Run the [same executable](../sim/homogeneous/local-states.cpp)
+with `--marks`. Its checks include numerical integration of
+the hitting time densities and of the band moments, plus a
+comparison of the conditional edge formula to the individual
+cell contributions.
+
 #### Bounding the mean with a finite list of vectors
 
 **Theorem (Paper).** Fix either of the two finite state lists
@@ -16438,9 +16565,15 @@ python3 oracle/verify_gap.py full
 
 Both modes run the internal checks for the
 [first completion](#first-completion-of-a-cheap-stretch),
-[conditional bridge](#eliminating-one-full-brownian-bridge)
-and [extension](#measuring-what-one-extra-interval-contributes)
-experiments. Run the longer simulations separately as described
+[conditional bridge](#eliminating-one-full-brownian-bridge),
+[endpoint exchange](#exchanging-the-two-outer-cuts-across-fits),
+[extension](#measuring-what-one-extra-interval-contributes),
+[cell minima](#finite-alphabets-for-both-scores),
+[phase order](#a-correction-for-minima-in-the-wrong-order),
+[cell updates](#reading-one-cell-at-a-time) and
+[conditional moments](#integrating-out-the-time-of-the-minimum).
+They check the [one-vector obstruction](#why-one-upper-vector-fails)
+with rational arithmetic. Run the longer simulations separately as described
 in each section. Both modes also reproduce the
 [binary walks](#merging-paths-on-a-binary-walk) and
 [finite records](#learning-which-signs-to-remember) through

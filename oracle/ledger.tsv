@@ -178,14 +178,14 @@ width-and-price	keep	oracle/sim/homogeneous/local-predict.cpp	1897	0
 width-and-price	keep	oracle/sim/homogeneous/local-refined-credits.csv	14337	0
 width-and-price	keep	oracle/sim/homogeneous/local-refined-seed.bin	0	0
 width-and-price	keep	oracle/sim/homogeneous/local-renewal.cpp	890	0
-width-and-price	keep	oracle/sim/homogeneous/local-states.cpp	520	0
+width-and-price	keep	oracle/sim/homogeneous/local-states.cpp	914	0
 width-and-price	keep	oracle/sim/homogeneous/local-triples.cpp	2500	0
 width-and-price	keep	oracle/sim/homogeneous/local-triples.csv	5	0
 width-and-price	keep	oracle/sim/homogeneous/local-upper.hpp	2798	0
 width-and-price	keep	oracle/sim/homogeneous/strip-e.py	215	0
 width-and-price	keep	oracle/sim/homogeneous/strip-test.cpp	582	0
 width-and-price	keep	oracle/sim/homogeneous/strip-validation.txt	12288	0
-width-and-price	keep	oracle/verify_gap.py	3193	0
+width-and-price	keep	oracle/verify_gap.py	3226	0
 width-and-price	keep	oracle/note/fixed-bin/.gitattributes	0	0
 width-and-price	keep	oracle/note/fixed-bin/README.md	7617	52
 width-and-price	keep	oracle/note/fixed-bin/check.py	400	0
