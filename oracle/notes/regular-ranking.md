@@ -1164,3 +1164,14 @@ is at most $e^{-x}$. The exponential moment bound clips the
 squares while retaining their original means and second moments.
 Build with <code>lake build RegularSecond.AIC.Clipped</code>.
 No human has read this proof.
+
+**Lean.** [<code>AIC.upper_sum</code>](../lean/RegularSecond/AIC/Upper.lean)
+removes clipping and returns to exactly $n$ iid observations.
+With $B=4(nF/m+4x)x$, the probability that the sum of the
+original squared deviations exceeds the same threshold is at
+most $(K\sqrt n+2m)e^{-x}$. The first term pays for conditioning
+on the sample size, the second for any cell exceeding the cap.
+Taking $x=20\log n$, [<code>AIC.uniform_upper</code>](../lean/RegularSecond/AIC/Upper.lean)
+gives simultaneous control through $n^4$ with failure probability
+$O(n^{-12})$. Build with <code>lake build RegularSecond.AIC.Upper</code>.
+No human has read this proof.
