@@ -34,8 +34,8 @@ The tables in [§7](#7-a-convex-minorant-bound-and-feasible-cuts) and
 At zero price the [isotonic comparison](#isotonic-comparison-at-low-prices)
 leaves $1.17<\delta<2.537$ for a pointwise failure. The
 [split test](bin-response.md#using-the-score-of-a-split) gives
-$R>0.6516$ from $\delta=1.9$ at every price. At that reference width
-the scalar test in §9 of the linked note cannot exceed $0.6781$
+$R>0.65336$ from $\delta=1.9$ at every price. At that reference width
+the scalar test before pairing the halves of a plateau cannot exceed $0.6781$
 by changing its filters alone. The [ordered-cut test](#ordered-cuts-and-little-spare-length)
 places a further restriction on the bin count throughout the rectangle.
 An independent AI agent checked the exterior and interior tests.
@@ -3651,7 +3651,7 @@ argument above uses no random samples.
 
 Start with $\delta=1.9$ and $\lambda=0$. The
 [split test](bin-response.md#using-the-score-of-a-split)
-gives $R>0.6517$ here. Even optimising the filters in the underlying
+gives $R>0.65350$ here. Optimising only the filters in the unpaired
 [continuous test](bin-response.md#9-a-continuous-test-across-the-cuts)
 cannot push its bound above $0.6781$. The [ordered-cut bound](#ordered-cuts-and-little-spare-length)
 rules out spare length of at most $4.6\%$. It remains to control the loss

@@ -46,9 +46,7 @@ def gap_charge(variance, y):
     return Q(-(-v*scale//1), scale)
 
 
-def paired_gain(d, l0, rho, k, cap, variance):
-    # Covariances of k*DH on the half-lag grid.
-    filters = [(d,rho), (l0,1-rho)]
+def half_covariances(d, filters):
     def triangle(i, j, u):
         shifts = [(-1,1), (0,-2), (1,1)]
         return sum(a*b*max(0,u+x*i+y*j)**3 for x,a in shifts
@@ -57,7 +55,12 @@ def paired_gain(d, l0, rho, k, cap, variance):
     def cov(u):
         return sum(a*b*triangle(i,j,u) for i,a in filters for j,b in filters)
 
-    b0,b1,b2,b3,b4 = (cov(i*d/2) for i in range(5))
+    return tuple(cov(i*d/2) for i in range(5))
+
+
+def paired_gain(d, l0, rho, k, cap, variance):
+    # Covariances of k*DH on the half-lag grid.
+    b0,b1,b2,b3,b4 = half_covariances(d, [(d,rho), (l0,1-rho)])
     c0, c1, c2 = k*k*2*(b0-b2), k*k*(b1-b3), k*k*(2*b2-b0-b4)
     assert c0 == variance
     scale = 10**9
@@ -214,8 +217,52 @@ def common_charge(var, k, c, r, y, h, yp, hp, n):
     return Q(int(scale*cost)+1,scale)
 
 
+def plateau_credit(filters, var, k, c, r, y, h, pair):
+    # Keep a pointwise share of the half-step squared difference on
+    # plateaux. On gaps the old common charge supplies this same credit.
+    theta, z, w, n = map(Q, pair)
+    assert 0 < theta < 1 and 0 < z <= 6 and 1 <= w <= 6 and n > 0
+    b0,b1,b2,b3,b4 = half_covariances(Q(1), filters)
+    assert var == 2*(b0-b2)
+    # For X=S(x), the two differences are X-n*S(x +/- 1/2).
+    # A,B are the variances of their half sum and half difference.
+    D = var-n*(b1-b3)
+    B = n*n*(var-2*b2+b0+b4)/2
+    A = 2*D+(n*n-1)*var-B
+    assert D > 0 and min(A,B) > 0 and var*A >= D**2
+
+    scale = 10**10
+
+    def root(x):
+        return Q(isqrt(int(x*scale**2)), scale)
+
+    factor = theta*k*k/(24*n)
+    cap = factor*w*w*max(A,B)
+    x = z*(root(var)+Q(1,scale))
+    assert c > k*x
+    assert cap+(r*r-(c-k*x)**2)/6+max(0,x-y)**2/(2*h) <= 0
+
+    # Enclose the normal density, the upper tail at z, and the expected
+    # excess of a standard normal square above w^2.
+    lo, hi = Q('.398942279'), Q('.398942281')
+    pi0, pi1 = Q('3.14159265'), Q('3.14159266')
+    assert 2*pi1*lo**2 < 1 < 2*pi0*hi**2
+    a,b,u,v = moments(z)
+    upper = Q(1,2)-lo*a
+    phi_lo,phi_hi = lo*(1-v),hi*(1-u)
+    a,b,u,v = moments(w)
+    excess = 2*(w*hi*(1-u)+(1-w*w)*(Q(1,2)-hi*b))
+    mean = A+B-4*(root(A*B)+Q(1,scale))/pi0
+    bad = (A+B)*upper + D**2/var*z*phi_hi - 2*D*root(2*B/(pi1*var))*phi_lo
+    credit = factor*(mean-bad-(A+B)*excess-(n-1)**2*var)
+    assert credit > 0
+    # Integral on [0,1/2] of ((1-x)^3-(1/2-x)^3)^2.
+    penalty = Q(3,2)*theta/(1-theta)*Q(153,1280)
+    return credit, penalty
+
+
 def joined(d, target, m, p, k, c, r, y, h, yp, hp, *,
-           capped=False, loss=Q(0), threshold=None, extra=None):
+           capped=False, loss=Q(0), threshold=None, extra=None, pair=None):
     assert 1 < m < 2 and 0 < p < 1
     assert hp <= 18  # The cross term of the two cubic functions is nonpositive.
     if loss:
@@ -244,7 +291,11 @@ def joined(d, target, m, p, k, c, r, y, h, yp, hp, *,
         a, b = av(j)
         U += weight*a
         V += weight*b
-    cost = common_charge(6*V,k,c,r,y,h,yp,hp,256 if loss else 64)
+    cost = common_charge(6*V,k,c,r,y,h,yp,hp,256 if loss or pair else 64)
+    penalty = Q(0)
+    if pair:
+        credit, penalty = plateau_credit(components, 6*V, k,c,r,y,h,pair)
+        cost -= credit
 
     @lru_cache(None)
     def polys(s):
@@ -256,7 +307,7 @@ def joined(d, target, m, p, k, c, r, y, h, yp, hp, *,
         W = l*l*base+l*r*r*s/6
         g = (t-y)*s+(t-c-yp)/2
         j = (t-y)*s*2/3
-        D = h*s/2+Q(9,10)+(3+hp)/7
+        D = h*s/2+Q(9,10)+(3+hp)/7+penalty
         E = 4*h*s*s/15+Q(4,3)
         C = h*s/3
         return (4*E*W+l*s*j*j, E*g-s*C*j,
@@ -317,18 +368,19 @@ for row in [
     joined(*map(Q,row.split()))
 
 # At zero price and floor 1.9 all widths are at most two in floor units.
-zero_row = ("1.9 .6517 1.726459801 .622385489 .880071683 2.704182828 "
-            "1.779217136 .928112828 2.379317884 .027702753 .766989001")
-joined(*map(Q,zero_row.split()), capped=True)
+zero_row = ("1.9 .65350 1.34854782 .49889281 .90484824 2.71977867 "
+            "1.77945782 .7759672 2.89226725 .02429696 .5859642")
+joined(*map(Q,zero_row.split()), capped=True, extra=("2.62881221", ".12076624"),
+       pair=(".66881828", "1.10040289", "3.02888659", "1.2095277"))
 
 
-def split_tail(row, bound, upper, price, threshold, deduction, z0, slope, *, extra=None):
+def split_tail(row, bound, upper, price, threshold, deduction, z0, slope, *, extra=None, pair=None):
     # The scalar test may lose deduction * (length - threshold)_+.
     d, target, *args = map(Q, row.split())
     bound, upper, p, L, penalty, z0, slope = map(
         Q, (bound, upper, price, threshold, deduction, z0, slope))
     assert 0 < d < upper and min(p, penalty, z0, slope) > 0
-    joined(d, target, *args, loss=penalty, threshold=L, extra=extra)
+    joined(d, target, *args, loss=penalty, threshold=L, extra=extra, pair=pair)
     alpha = Q(".12")
     assert (1-alpha)*L/2 > upper/d
     a = (1-alpha)*(d*L)**3/16
@@ -347,6 +399,8 @@ split_tail("1.5335 .58838 1.521932165 .315216144 .815998739 2.042438223 "
            "1.556925336 .511127891 1.605031838 0 .715897559",
            ".58834", "1.6", ".25", "4.25", ".008", "3.429", "1.377",
            extra=("3.036317886", ".176844375"))
-split_tail("1.9 .65164 1.675622794 .60159731 .8809011 2.703316215 "
-           "1.782183752 .98294472 2.08564355 .025553242 .764210347",
-           ".6516", "2", ".801", "3.625", ".01", "3.39", "1.75")
+split_tail("1.9 .65339 1.39909679 .50810369 .90775539 2.7188103 "
+           "1.78575858 .84444003 2.53368405 .02271228 .56338157",
+           ".65336", "2", ".801", "3.625", ".01", "3.39", "1.75",
+           extra=("3.12034122", ".08860469"),
+           pair=(".66143866", "1.0954265", "3.01513749", "1.21214053"))

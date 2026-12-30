@@ -15,8 +15,8 @@ covers §§1–6. Sections 7 and 8 have separate checks below.
 inside the remaining interval by measuring the jumps across cuts.
 [Section 9](#9-a-continuous-test-across-the-cuts) improves the interior
 bounds by using both measurements together. The
-[split test](#using-the-score-of-a-split) then gives $R>0.6516$
-from width $1.9$ and $R(1.9,0)>0.6517$.
+[split test](#using-the-score-of-a-split) then gives $R>0.65336$
+from width $1.9$ and $R(1.9,0)>0.65350$.
 [Section 5](#5-a-bound-on-the-number-of-bins) bounds the bin count
 needed for low risk at any fixed tuning. The [odd derivative test](#a-count-bound-using-three-odd-derivatives)
 raises the threshold to $0.3647$ at risk at most $0.8255$.
@@ -1816,17 +1816,93 @@ pure unit filter. At $d=1.9$ this is below $0.6781$. Further progress
 towards $r_*$ there needs a constraint beyond this scalar test.
 Two independent AI agents checked this observation. No human has read this.
 
+### Using both halves of a jump plateau
+
+Retain the notation of §9. Minimising over $J$ on the
+plateau discarded the nonnegative square
+$(J-Z-3w)^2/6$. The same $J$ applies to $x$ and $x+1/2$
+in plateau coordinates $0\le x\le1/2$. For $0<\theta<1$
+the integral of that square over the plateau is at least
+$$
+ \int_0^{1/2}\left[
+ \frac{\theta k^2}{12}(S(x)-S(x+1/2))^2
+ -\frac{3\theta}{4(1-\theta)}(w(x)-w(x+1/2))^2
+ \right]dx .
+$$
+Indeed two squares against a common value pay at least half
+the squared difference. Then use
+$(a+b)^2\ge\theta a^2-\theta b^2/(1-\theta)$.
+The two cubics in the difference of $w$ have opposite signs,
+and the square of each integrates to $153/1280$. Thus charge
+each gap by increasing $D_0$ by
+$3\theta(153/1280)/(2(1-\theta))$ for its two neighbours.
+The formula for the maximisers still holds since $D_0$
+only increases.
+
+**Sharing a pair's contribution.** The cuts depend on the noise.
+We know neither which points lie on plateaux nor on which side
+a point's partner lies. Give a point a contribution that works for
+either partner, allowing unequal shares by the identity
+$$
+ (X-nT)^2+(T-nX)^2-(n-1)^2(X^2+T^2)=2n(X-T)^2
+$$
+for any $n>0$. On the entire circle write $X=S(x)$,
+$L_\pm=X-nS(x\pm1/2)$ and set $a=\theta k^2/(24n)$.
+For $z,b>0$ and $v=6V$ use the signed contribution
+$$
+ a\left[1_{X\ge-z\sqrt v}\min\{b,L_+^2,L_-^2\}-(n-1)^2X^2\right].
+$$
+On each pair take $T$ to be the partner's $S$. The sum is at
+most $\theta k^2(X-T)^2/12$. On a gap it suffices that
+$$
+ c>kz\sqrt v,\qquad
+ ab+\frac{r^2-(c-kz\sqrt v)^2}{6}+
+ \frac{(z\sqrt v-y)_+^2}{2h}\le0 .
+$$
+Indeed on $X\ge-z\sqrt v$ the gap term in $C(X)$ decreases
+with $X$ and $C(X)\ge0$. This leaves at least $ab$ to spare.
+Elsewhere the contribution is nonpositive. Thus we may integrate
+it everywhere and subtract its mean from the bound on $E C$.
+The bounded part converges in expectation by Gaussian convergence
+since the threshold has probability zero. The last term uses
+convergence of the second moment.
+
+**Computing the mean.** In the limiting Gaussian law put
+$Y=(L_++L_-)/2$, $Z'=(L_+-L_-)/2$,
+$A=\operatorname{Var}Y$, $B=\operatorname{Var}Z'$,
+$D=\operatorname{Cov}(Y,X)$. Use the half-step covariances of §7.
+By symmetry $Z'$ is independent of $(X,Y)$.
+To compute a lower bound on the mean, observe
+$\min\{L_+^2,L_-^2\}=(|Y|-|Z'|)^2$.
+Before truncation this has mean
+$A+B-4\sqrt{AB}/\pi$. On the discarded event
+$S<-z\sqrt v$ its contribution is at most
+$$
+ (A+B)\bar\Phi(z)+
+ \left(\frac{D^2}{v}z-2D\sqrt{\frac{2B}{\pi v}}\right)\varphi(z).
+$$
+Condition on $S$, using $E(|Y|\mid S)\ge D|S|/v$ for $D>0$
+and the exact conditional second moment. Truncating at $b=w_0^2\max(A,B)$
+costs at most
+$2(A+B)[w_0\varphi(w_0)+(1-w_0^2)\bar\Phi(w_0)]$,
+by bounding the square by $\max(Y^2,(Z')^2)$.
+Deduct both losses and $(n-1)^2v$ from the untruncated mean,
+then multiply by $a$. The [checker](../sim/homogeneous/check-lag.py)
+specifies $(\theta,z,w_0,n)$ in that order. It uses the same Gaussian
+primitives as above and rounds square roots outwards at $10^{-10}$.
+
 ### Using the score of a split
 
 **Proposition (Computer-assisted).** Under the hypotheses of §7,
 $$
  \begin{aligned}
  R(\delta,\lambda)&>0.58834 &&(\delta\ge1.5335,\ \lambda\ge0),\\
- R(\delta,\lambda)&>0.6516 &&(\delta\ge1.9,\ \lambda\ge0),\\
- R(1.9,0)&>0.6517 .
+ R(\delta,\lambda)&>0.65336 &&(\delta\ge1.9,\ \lambda\ge0),\\
+ R(1.9,0)&>0.65350 .
  \end{aligned}
 $$
-An independent AI agent checked these estimates and the arithmetic.
+An independent AI agent checked the split argument, the paired
+square identity and the arithmetic for the signed contribution.
 No human has read this.
 
 Long bins are unlikely because an empirical fit could split them
@@ -1835,12 +1911,13 @@ This lets us spend less of the bound on those lengths.
 By the [local law](knot-noise.md#the-original-fit-with-data-chosen-width-and-price)
 it suffices to treat exact optima.
 
-For the last inequality use §9 with $d=1.9$. At zero price
+For both bounds at $1.9$ use the [paired contribution](#using-both-halves-of-a-jump-plateau)
+with $d=1.9$ and normal mesh $1/256$. At zero price
 and floor $1.9$ a bin longer than two in these units admits a
 strictly improving split almost surely. Otherwise the cumulative
 data would be affine on an open interval. The
 [checker](../sim/homogeneous/check-lag.py) verifies the scalar
-test on $0\le s\le1$.
+test on $0\le s\le1$ with the extra filter $(j,\gamma)=(2.62881221,0.12076624)$.
 
 For the first two inequalities it suffices to consider $d\le\delta<D$
 and $0\le\lambda<p$ in the corresponding row below. For $\delta\ge D$
@@ -1852,10 +1929,10 @@ tests at $1.7$ and $2.2$.
 | $d$ | $D$ | $p$ | $H$ | $a_0$ | $r_0$ | $z_0$ | $b_0$ |
 |--:|--:|--:|--:|--:|--:|--:|--:|
 | 1.5335 | 1.6 | 0.25 | 4.25 | 0.008 | 0.58838 | 3.429 | 1.377 |
-| 1.9 | 2 | 0.801 | 3.625 | 0.01 | 0.65164 | 3.39 | 1.75 |
+| 1.9 | 2 | 0.801 | 3.625 | 0.01 | 0.65339 | 3.39 | 1.75 |
 
 The first row adds the component $(j,\gamma)=(3.036317886,0.176844375)$
-to test the response at a longer scale. The second uses two components.
+to test the response at a longer scale. The second adds $(3.12034122,0.08860469)$.
 The checker verifies that the scalar lower bound of §9 divided
 by $d$ exceeds $r_0-a_0(l-H)_+$. Use normal mesh $1/256$,
 add $a_0d(s+1-H)_+$ to the constant term before multiplying
