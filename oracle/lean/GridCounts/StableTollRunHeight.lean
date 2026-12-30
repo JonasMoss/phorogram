@@ -1,6 +1,7 @@
 module
 public import GridCounts.StableTollMidSplit
 public import GridCounts.StableRefineCharge
+public import GridCounts.StableTollReach
 import Mathlib.Tactic
 
 /-! # An expensive stretch forces height separation on every edge
@@ -26,20 +27,17 @@ variable {ρ M : ℝ}
 
 /-- A small gap on even one reference edge would give a cheap return.
 The crossing competitor may have any bin count and any widths. -/
-theorem tollRun.height (h : tollRun S W x j K i b v C D ρ) (hx : Route S 0 r x j)
-    (ox : BestPath S (fee W id 0) x j) (hs : (S ∩ Icc 0 r).Finite) (hC : 0 < C) (hρ : 0 < ρ)
-    (hia : i ≤ a) (hspan : (↑(a+1-i):ℝ) ≤ ρ*(↑(b-i)+K))
+theorem tollReach.height {P : ℝ} (h : tollReach S W x j i d b v P) (hx : Route S 0 r x j)
+    (ox : BestPath S (fee W id 0) x j) (hs : (S ∩ Icc 0 r).Finite)
+    (hia : i ≤ a) (had : a < d)
     (hy : Route S 0 (x b) y m) (oy : BestPath S (fee W id v) y m)
-    (hv : v ≤ C/64*(↑(b-i)+K))
-    (hh : 16*H^2 ≤ C/32*(↑(b-i)+K)*(x (a+1)-x a)) :
+    (hv : v ≤ P/2)
+    (hh : 16*H^2 ≤ P*(x (a+1)-x a)) :
     ∃ z ∈ Icc (x a) (x (a+1)), H < |rampHeight W x j z - rampHeight W y m z| := by
   by_contra! hf
-  let P := C/32*(↑(b-i)+K)
-  have hpos : 0 < b-i := Nat.sub_pos_of_lt h.next
-  have hp : 0 < P := by unfold P; positivity
-  have hlt : a+1-i < b-i := Nat.cast_lt.mp (hspan.trans_lt (h.span hx hs hC hρ))
-  have hab : a < b := by omega
-  have hj := h.peak.2.1
+  have hp := h.pos
+  have hab := had.trans h.next
+  have hj := h.last
   have ha : a < j := hab.trans_le hj
   have hxab := hx.inc a ha
   let t := (x a+x (a+1))/2
@@ -51,7 +49,7 @@ theorem tollRun.height (h : tollRun S W x j K i b v C D ρ) (hx : Route S 0 r x 
       (hx.mono.monotoneOn ha hj hab))
   have hxy := ht.1.trans_lt hr
   have hyx : y k < x (a+1) := hl.trans_lt (by unfold t; linarith only [hxab])
-  apply (h.cross hx hs hC hρ hia hspan hy oy hk hxy hyx).not_ge
+  apply (h.cross hx hs hia had hy oy hk hxy hyx).not_ge
   apply toll_mid_bound hxab (hy.inc k hk) hl hr.le hp hh
   · intro z hz hz₁ hz₂
     have hm : z ∈ S := by
@@ -74,7 +72,7 @@ theorem tollRun.height (h : tollRun S W x j K i b v C D ρ) (hx : Route S 0 r x 
       · exact ⟨_,a.le_succ,le_rfl,rfl⟩
     have hdj := hd'.trans ha
     have hpin : P < pinToll S 0 (x d) (x b) (fee W id v) :=
-      h.pin hx hs hC hρ (hia.trans hd) ((Nat.cast_le.mpr (Nat.sub_le_sub_right hd' i)).trans hspan)
+      h.pin hx hs (hia.trans hd) (hd'.trans had)
     have hm := hs.subset (Set.inter_subset_inter_right _ (Set.Icc_subset_Icc
       (le_refl 0) (hx.site hj).2.2))
     have h₁ := hx.pinToll_exchange hs ⟨d,hdj,rfl⟩ ⟨b,hj,rfl⟩ hy
@@ -83,10 +81,20 @@ theorem tollRun.height (h : tollRun S W x j K i b v C D ρ) (hx : Route S 0 r x 
     rw [pathCost_single,tollSplit_fee W v hz₁ hz₂] at h₁
     have h₂ := hf _ ⟨hx.mono.monotoneOn ha.le hdj hd,hx.mono.monotoneOn hdj ha hd'⟩
     rw [hx.rampHeight_knot W hdj,hy.rampHeight_chord W hk hz₁.le hz₂.le] at h₂
-    have hv' : v ≤ P/2 := by unfold P; linarith only [hv]
+    have hv' : v ≤ P/2 := hv
     exact ⟨by linarith only [hpin,h₁,hv'],h₂⟩
   · have he := hf t ht
     rw [hx.rampHeight_chord W ha ht.1 ht.2,hy.rampHeight_chord W hk hl hr.le] at he
     exact he
+
+theorem tollRun.height (h : tollRun S W x j K i b v C D ρ) (hx : Route S 0 r x j)
+    (ox : BestPath S (fee W id 0) x j) (hs : (S ∩ Icc 0 r).Finite) (hC : 0 < C) (hρ : 0 < ρ)
+    (hia : i ≤ a) (hspan : (↑(a+1-i):ℝ) ≤ ρ*(↑(b-i)+K))
+    (hy : Route S 0 (x b) y m) (oy : BestPath S (fee W id v) y m)
+    (hv : v ≤ C/64*(↑(b-i)+K))
+    (hh : 16*H^2 ≤ C/32*(↑(b-i)+K)*(x (a+1)-x a)) :
+    ∃ z ∈ Icc (x a) (x (a+1)), H < |rampHeight W x j z - rampHeight W y m z| := by
+  exact (h.reach hx hs hC hρ (Nat.le_succ_of_le hia) hspan).height
+    hx ox hs hia (Nat.lt_succ_self a) hy oy (by linarith only [hv]) hh
 
 end OracleCount.GridCone
