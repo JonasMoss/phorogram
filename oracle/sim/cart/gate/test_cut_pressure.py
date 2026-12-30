@@ -8,6 +8,55 @@ import unittest
 
 
 class CutPressure(unittest.TestCase):
+    def test_frontier_contact(self):
+        # cart-walls.md (89), (94)-(96). Bounds for R(x)=Phi(-x)/phi(x).
+        def atan(m, terms):
+            return sum(F((-1)**i,(2*i+1)*m**(2*i+1)) for i in range(terms))
+        p_lo = 16*atan(5,20)-4*atan(239,7)
+        p_hi = 16*atan(5,21)-4*atan(239,6)
+        self.assertLess((p_hi/8)**3 * F(12,5)**6/6, F(1116,1000)**6)
+        scale = 10**17
+        c = F(isqrt(int(p_lo*scale**2/2)),scale)
+        self.assertLess(p_hi,2*(c+F(1,scale))**2)
+        def mills(x):
+            self.assertLess(abs(x),4)
+            even,odd = F(1),x
+            y = F(0)
+            for i in range(64):
+                y += c*even-odd
+                even *= x*x/(2*i+2)
+                odd *= x*x/(2*i+3)
+            # Geometric ratio <=1/8 after the 64 pairs. The error
+            # of c at every even order gets multiplier exp(x^2/2)<3^8.
+            err = 2*(2*even+abs(odd))+F(3**8,scale)
+            return y-err,y+err
+
+        def extra(m, j):
+            r = F(j,32)
+            h = r*r
+            self.assertLess(h,30)
+            d = m+4*F(222,1000)*h/(1+h/30)**2
+            self.assertGreater(d,0)
+            x,y = -m*r,(2*d-m)*r
+            a,b = mills(x),mills(y)
+            den = min(y*t for t in b)-max(x*t for t in a)
+            num = max(u+v-(x+y)*(1-y*v) for u in a for v in b)
+            self.assertGreater(den,0)
+            self.assertGreater(num,0)
+            return r*num/den
+
+        hh = F(998,1000)
+        self.assertLess(hh**2,1-F(1,16)**2)
+        self.assertLess(F(866,1000)**2,F(3,4))
+        self.assertGreater(F(1,2)-(1+F(2,128))/
+            (2*hh*(1-F(1,32)+hh*F(866,1000))), F(222,1000))
+        self.assertLess(2/(8*hh),F(251,1000))
+        for z,k,cap in [(F(-251,1000),38,F(608,100)), (F(0),35,F(494,100))]:
+            for i in range(32):
+                a = extra(z-F(i+1,32), k+1+3*i//8)
+                b = extra(z+F(i,32), k-i//3)
+                self.assertLess(a+b,cap)
+
     def test_knot_prices(self):
         # cart-barrier.md (8)-(10). Use a lower bound on pi from
         # the alternating series in Machin's formula.

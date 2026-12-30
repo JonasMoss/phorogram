@@ -1539,4 +1539,49 @@ theorem tilt_weight {u d e z : ℝ} (hu : 0 < u)
     rw [mul_div_assoc]; linarith)
   linarith [mul_le_mul_of_nonneg_left h hu.le]
 
+/-- Adding the relative mass increases in a frontier costs at most the
+increase in their product. See cart-walls.md (91). -/
+theorem frontier_product {ι : Type*} (S : Finset ι) (r : ι → ℝ)
+    (h : ∀ i ∈ S, 1 ≤ r i) :
+    (∑ i ∈ S, (r i - 1)) ≤ (∏ i ∈ S, r i) - 1 := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => simp
+  | @insert i s hi ih =>
+    have h1 := h i (by simp)
+    have h2 : ∀ j ∈ s, 1 ≤ r j := fun j hj => h j (by simp [hj])
+    have hsum : 0 ≤ ∑ j ∈ s, (r j - 1) :=
+      Finset.sum_nonneg fun j hj => sub_nonneg.mpr (h2 j hj)
+    have h3 : 1 ≤ ∏ j ∈ s, r j := by linarith [ih h2]
+    rw [Finset.sum_insert hi, Finset.prod_insert hi]
+    nlinarith [ih h2]
+
+/-- The integration in (91), with disintegration supplied as a
+product mass bound. The frontier index set can depend on the pins. -/
+theorem frontier_integral {X ι : Type*} [MeasurableSpace X] (μ : Measure X)
+    (S : X → Finset ι) (r : X → ι → ℝ) {t : ℝ}
+    (h : ∀ᵐ x ∂μ, ∀ i ∈ S x, 1 ≤ r x i)
+    (hi : Integrable (fun x => ∑ i ∈ S x, (r x i - 1)) μ)
+    (hp : Integrable (fun x => (∏ i ∈ S x, r x i) - 1) μ)
+    (hdis : (∫ x, (∏ i ∈ S x, r x i) - 1 ∂μ) ≤ t) :
+    (∫ x, ∑ i ∈ S x, (r x i - 1) ∂μ) ≤ t := by
+  apply le_trans _ hdis
+  exact integral_mono_ae hi hp (h.mono fun x hx => frontier_product _ _ hx)
+
+/-- Both lines through the contact in (94) lie below the stated
+lower bound, assuming the inequality between the slopes. -/
+theorem motion_bend {c v s h m d : ℝ} (hs : 0 < s) (hv : 0 ≤ v)
+    (hh : 0 < h) (hc : 0 ≤ c)
+    (hd : d - m ≤ 4*c*h/(1+h/s)^2) :
+    m*v + (d-m)*max 0 (v-h) ≤ m*v + c*v^2/(1+v/s) := by
+  apply add_le_add_right
+  have hpos : 0 < 1+v/s := by positivity
+  rcases le_total v h with h1|h1
+  · rw [max_eq_left (by linarith), mul_zero]
+    positivity
+  rw [max_eq_right (by linarith)]
+  apply le_trans (mul_le_mul_of_nonneg_right hd (sub_nonneg.mpr h1))
+  field_simp
+  nlinarith [mul_nonneg hc (sq_nonneg (s*v-h*v-2*h*s))]
+
 end OracleCount.Cart.WallStep

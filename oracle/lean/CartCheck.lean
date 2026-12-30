@@ -420,6 +420,9 @@ open OracleCount.Cart
 #print axioms WallStep.tilt_ratio
 #print axioms WallStep.tilt_detect
 #print axioms WallStep.tilt_weight
+#print axioms WallStep.frontier_product
+#print axioms WallStep.frontier_integral
+#print axioms WallStep.motion_bend
 #print axioms WallStep.soft_area
 #print axioms WallStep.flux_mix
 #print axioms WallStep.flux_band

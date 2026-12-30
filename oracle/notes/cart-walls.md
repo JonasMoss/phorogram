@@ -10,6 +10,8 @@ There is a [limit to pointwise methods](#why-pointwise-prices-alone-cannot-reach
 
 The [surviving mass recursion](#carrying-the-surviving-mass-down-the-tree) links prices at successive nodes. Its [full-mass application](#a-full-mass-calculation) gives 3.319278 on a fresh matched block. The [parent density ratio](#how-much-can-the-child-law-change-at-a-given-parent-height) also controls distortion of both full child costs even when absolute entrance masses are unknown. The [joint price test](#allocating-the-initial-surplus-across-locations) combines both density orders with this quantitative control. An [exact deletion test](#exactly-when-an-endpoint-constraint-can-be-dropped) identifies cases where forgetting an old endpoint loses no mass.
 
+A [single allowance for all descendants](#one-allowance-for-an-entire-selected-frontier) bounds the expected cost of forgetting earlier constraints at the same observed pins. It uses a change in the midpoint mean and includes the two new contacts at a continuous split.
+
 The [Gaussian calculation](#squared-noise-at-a-winning-cut) compares selection with a fixed cut and identifies the extra boundary terms at a selected node. It uses the untruncated noise for both signs and a [capped payment](#a-capped-payment-on-the-signed-tree) for the signed tree. The [transfer inequality](#transferring-a-constraint-to-both-children) pays for selected child laws out of a linear functional on the parent.
 
 ## 1. Keep two endpoint constraints and one other constraint
@@ -2266,7 +2268,7 @@ Use (75) and (76), pricing each child conditionally before averaging. There is n
 
 Run the [integer test](../sim/cart/gate/test_cut_pressure.py) with `python3 -B oracle/sim/cart/gate/test_cut_pressure.py`. On $[-2,4]$ take step $1/500$ and levels in billionths, with zero continuation at both ends. For each single-node target $j/250$, $0\le j\le169$, start at zero and round the next ordinate up to give the required price throughout that segment. Use the smaller endpoint square capped at $25/4$, constant slope and upper bound for $za$ given by the larger product of the **right** abscissa with either ordinate. All segment inequalities are checked after construction. The child prices use the smaller endpoint budget over the segment and the worse fraction in each arm separately on each of sixteen intervals of width $1/64$. The test verifies the lower bounds on $\theta$ by squaring. For the two targets the parent peaks in billionths are 1994141175 and 1997246167. Both end ordinates are zero and $Q\ge4$ outside the grid.
 
-The initial pressure vanishes at the fresh root. Repeating (77) on selected nodes without debiting their pressures would be unjustified. To use larger child profiles, one can try to bound the extra flux at new ties while retaining the nonnegative old flux in (74).
+The initial pressure vanishes at the fresh root. Repeating (77) on selected nodes without debiting their pressures would be unjustified. The [frontier inequality](#one-allowance-for-an-entire-selected-frontier) bounds the extra cost for simultaneous child profiles at $a=0$.
 
 ## Pricing a change in the mean path
 
@@ -2434,3 +2436,118 @@ $$
 below $10^{-9}$ in each case. Here 50 bounds the reciprocal return density.
 
 For rounding, the gaps at quadrature nodes have absolute error below $10^{-14}$ and the roof rises below $10^{-12}$ by the displayed polynomial formulas. With gaps at most 32, the error in $2(g'-g-D)^2$ is below $2\cdot10^{-10}$ by direct propagation. For the Gaussian factor use the sharper derivative bound $|4u e^{-2u^2}|<2$ with error below $2\cdot10^{-12}$ in $u=g'-g-D$ and relative error below $4\cdot10^{-16}$ on the final square. The outer argument uses $s\ge11$ and $|H|<40$, giving the same $10^{-10}$ exponential allowance including the error of `falloff`. In $8gg'$ use $10^{-8}$ on the reflected exponential, also at the outer line. The smallest positive quadrature gap exceeds 0.0028. Relative allowances $10^{-10}$ on weights cover density constants, the first linear factor and positive dot products of at most 704 terms. Allow $10^{-9}$ relative on the last sum and products including the middle division. Add $10^{-8}$ or subtract $10^{-9}$ before rounding out to units of $10^{-8}$, respectively.
+
+## One allowance for an entire selected frontier
+
+**Paper.** Compare two laws on **the same observed signed splits**. One keeps all upper tests, the other forgets some tests from before the root. The expected sum of the errors over an arbitrary stopping frontier can be charged to a *single* change in the root midpoint mean. There is also a local rule for charging the new contact at a split. Both comparisons use the joint distribution of the two selected children. They have not had independent AI review. No human has read this.
+
+Start on $[0,s]$ with upper tests $V$ and additional tests $U$ as in (1). Call the law with both sets $\mu$ and with just $V$ the reference. Expose a finite signed tree under $\mu$, stopping decisions being made from the signed pins already observed. A deterministic upper bound on the depth suffices. For each frontier interval $I$, let $\mu_I$ be its conditional law given those pins and $\nu_I$ the corresponding reference at the **same** pins. Thus $\nu_I$ keeps every new signed ceiling and every surviving test from $V$. It removes only $U$. These laws are on the bridges with their local chords subtracted. All pins here include location and height. For an interval $I$ put $d_I(y)=\operatorname{dist}(y,\partial I)$ inside and zero outside, writing $d=d_{[0,s]}$. In the notation of (74),
+$$
+                   B_\mu(d)=-2 E_\mu W(s/2).
+$$
+For the full optimal residual pruning costs $K_I$ and any $M>0$,
+$$
+ E_\mu\sum_{I\ \mathrm{frontier}}
+     \left| E_{\mu_I}\min(K_I,M)-E_{\nu_I}\min(K_I,M)\right|
+       \le \sqrt{\pi/8}\,\frac{12}{5\sqrt[6]6}\,M^{5/6} B_\mu(d).             \tag{89}
+$$
+The coefficient is less than $1.116$. The cap can vary with the exposed data if bounded by $M$. In particular the right side does not need a count of the leaves.
+
+For a frontier consisting of the two children, and more generally for any such frontier,
+$$
+             E_\mu\sum_I [ B_{\mu_I}(d_I)-B_{\nu_I}(d_I)]
+                                   \le B_\mu(d).                 \tag{90}
+$$
+Each difference is nonnegative. At a fresh reference, (90) for one split bounds the debit that was missing from the transfer (74) with $a=0$. It needs both conditional reference midpoint means, one on each side of the actual pin. These are not free child means.
+
+### Disintegrating the allowance
+
+Raise only the tests $U$ by $\delta d$, leaving $V$ in force. Let $T(\delta)$ be the new raw mass divided by the old mass. Raising *all* tests only increases this ratio. By Gaussian translation as in (79),
+$$
+          1\le T(\delta)\le E_\mu\exp(-\delta S_d-\delta^2 s/2),
+          \qquad \limsup_{\delta\downarrow0}(T(\delta)-1)/\delta\le B_\mu(d).
+$$
+Use common positive pin gaps before taking contact limits. In a frontier interval let $T_I(\delta)$ be the corresponding ratio for raising only the surviving $U$ by $\delta d_I$, with the reference constraints fixed. Since $d_I\le d$, disintegration gives
+$$
+         E_\mu\sum_I(T_I(\delta)-1)
+           \le E_\mu\left(\prod_I T_I(\delta)-1\right)\le T(\delta)-1.          \tag{91}
+$$
+Indeed apply (1) repeatedly in the two unnormalized integrals. Each split contributes the same geometric factor at the fixed pins. Each admissible history in the original integral remains admissible. The tests on each final arm in the raised integral are at least as loose as those defining $T_I$. Integrate over the original histories, discarding any additional nonnegative mass. This also works for a rule which exposes one branch at a time before deciding which interval to split next. At an original root contact $d$ vanishes linearly and the same entrance scale is used before and after raising. At a new pin the old tests have strict slack almost surely, so no new entrance scale is introduced by $U$. Earlier ties and fixed domain edges are null by (1). The first inequality just uses $T_I\ge1$.
+
+For each such arm, Gaussian translation gives
+$$
+       \frac{E_{\mu_I} e^{-\delta S_{d_I}}}{E_{\nu_I} e^{-\delta S_{d_I}}}
+                              \le T_I(\delta).
+$$
+The left side raises all constraints in both kernels. The extra tests pass more often if the raised reference constraints are tightened back to their original values, by association. Pass from common positive gaps as in (79). The derivative on the left is the difference in (90), nonnegative by midpoint order. Use (91) and Fatou. This proves (90). The proof also works for other continuous nonnegative profiles with the regularity in (74), with each arm profile dominated by the root profile and with nonnegative differences, for example for concave arm profiles.
+
+### Pricing all the terminal costs
+
+Let $l=|I|$, $b=l^3/12$. Write $\Delta_I(a)$ for distance in total variation of the laws restricted to the middle $[a,1-a]$ in relative time, $0<a\le1/4$. Then
+$$
+         \Delta_I(a)\le \sqrt{\pi/8}\sqrt{\frac{1-a}{la}}\,
+                       \liminf_{\delta\downarrow0}\frac{T_I(\delta)-1}{\delta}.  \tag{92}
+$$
+Apply [the enlargement proof](#enlargement-under-the-restricted-bridge) of (21)–(24) to the whole middle interval. On its revealed coordinates the ratio of $\delta d_I$ to the free marginal standard deviation is at least $\lambda=\delta\sqrt{la/(1-a)}$. The reference stays fixed. Interpolate the shift linearly to the two outside pins. It is bounded by $\delta d_I$ and nonnegative. Subtracting it from the unrevealed pieces makes the reference tighter, so (23) still holds for the raised extra tests. Thus (21) gives the upper bound $(T_I(\delta)-1)/(1-e^{-\sqrt{8/\pi}\lambda})$. As there, use finite grids, then continuous tests and contact limits. Let $\delta$ decrease to zero to obtain (92).
+
+Two paths agreeing on this middle interval give costs differing by at most $2b(4a)^3$, by [the end-strip comparison](#whole-subtrees-at-the-two-pins) at each end. At all times use the same deterministic tie convention. For $m=\min(M,b)$ it follows that the absolute difference of the two clipped expectations is at most
+$$
+             \int_0^m \Delta_I\left(\frac14(u/(2b))^{1/3}\right)\,du .
+$$
+For completeness, for any finite nested list of middle intervals there is one coupling with probability of disagreement on each equal to the corresponding total variation distance. Start on the largest interval, pairing the common part of its two marginal laws identically there. Lift the pairing to full paths by conditional laws. From the remaining measures do the same for the next smaller interval and continue. All previously paired mass agrees on the smaller projection, so removing it removes exactly that mass from the common part there. Pair the final remainders arbitrarily. Use this construction for a partition of the $u$ integral, with the left endpoints, bounding the first piece trivially. Integrate the probability of absolute difference exceeding $u$ and take the mesh to zero by monotonicity. This proof does not require choosing couplings measurably in a pin.
+
+At the argument of $\Delta_I$ in the integral, $\sqrt{(1-a)/(la)}\le2/(6^{1/6}u^{1/6})$. Integrate, use (92), then (91) and Fatou to obtain (89). For the numerical coefficient use $\pi<355/113$ and raise to the sixth power.
+
+### Bounded charges on many levels
+
+A charge on a node of length at least $r$ which only uses its middle half and has conditional range of width at most $A$ costs at most $A\Delta_I(1/4)$ to compare. Even for **all nodes of length at least $r$** in the signed tree, the expected sum of the absolute differences between conditional means, keeping the realized history fixed, is bounded by
+$$
+          \frac{\sqrt{3\pi/8}}{1-\sqrt{3/4}}\,
+                            \frac{A}{\sqrt r} B_\mu(d).           \tag{93}
+$$
+Indeed group by length in $[v,4v/3)$ for $v=r(4/3)^j$. Each group is contained in a stopping frontier, by stopping the first time below $4v/3$. Apply (91)–(92) and sum. The charge may depend on the history, for example it may include the two proposed child prices as functions of the winning pin. One must include their variation when bounding its range. The reference uses the full observed signed history since entering this root. These estimates alone do not bound the error of restarting the whole tree at a different random cut.
+
+### What the two new contacts cost
+
+**Paper.** In the one-split case of (90), use the free reference, observing a signed pin as in (86). For each arm let $s$ be its length, $u$ distance from the pin and $v=u/(1-u/s)$. To bound $B_\nu(d_I)$ above, it suffices to put a **lower** wall under the exact conditional ceiling. This makes the conditional midpoint lower by association, using common positive gaps at the contact. In transformed Brownian motion coordinates it suffices that
+$$
+               m v + c\,v^2/(1+v/s)                              \tag{94}
+$$
+is below the true ceiling on its domain. Use $m$ at or below the corresponding slope in (86). For $0<h\le s$, $d_*>0$ with
+$$
+                 d_*-m\le4ch/(1+h/s)^2,
+$$
+use the line $mv$ through time $h$, continued from there with slope $d_*$. Indeed $(v-h)(1+v/s)/v^2\le (1+h/s)^2/(4h)$ by completing the square in $1/v$. Assume $c\ge0$. Extend this lower test over all positive times, even beyond the true test. The continued line has positive slack at the remote end on returning to bridge coordinates.
+
+In this lower law bound pressure for $d_I$ by the derivative of log mass on raising the wall by $\delta u$. This change is larger than $\delta d_I$ and corresponds to raising **both** slopes by $\delta$ in the motion coordinates. Write $R(y)=\bar\Phi(y)/\phi(y)$ and
+$$
+                 a=-m\sqrt h,\qquad b=(2d_*-m)\sqrt h.
+$$
+Then the upper bound is
+$$
+             \sqrt h\,\frac{R(a)+R(b)-(b+a)(1-bR(b))}
+                                {bR(b)-aR(a)} .                  \tag{95}
+$$
+Indeed at inward starting gap $e$ use the moving chord, giving the added constant $e$ in Brownian motion coordinates. For gap $g>0$ at $h$, pinned reflection gives a survival factor $1-\exp(-2eg/h)$. On the rest the survival probability from this gap is $1-\exp(-2d_* g)$. Divide the integrated mass by $2e$ and take the limit. Apart from the common return density this gives
+$$
+       \int_0^\infty (g/h)\phi_h(mh-g)(1-e^{-2d_*g})\,dg
+              =\phi(a)(bR(b)-aR(a))/\sqrt h ,
+$$
+with $\phi_h$ the centered Gaussian density of variance $h$. Complete the square in the second term. Differentiate the expression for the simultaneous slope increase using $R'(y)=yR(y)-1$, $a'=-\sqrt h$, $b'=\sqrt h$. This proves (95). For the comparison with the tent, the derivative of the log mass for the tent is exactly its pressure by Gaussian translation, since it vanishes at both endpoints.
+
+**Computer-assisted.** For $\ell\ge64$, displacement $|x|\le2$ and $-2\le z\le2$, the sum over both reference arms obeys
+$$
+            B_{\nu_L}(d_L)+B_{\nu_R}(d_R)<
+                  \begin{cases}4.94&z\ge0,\\6.08&z<0.\end{cases}            \tag{96}
+$$
+These are conditional bounds with no distributional hypothesis on how often these pins occur. They have not had independent AI review. No human has read this.
+
+To verify (94) before dividing by $1-u/s$, write $y$ for a second physical position measured from the midpoint, and $h_x=\sqrt{1-4x^2/\ell^2}$, likewise $h_y$. Subtract the tangent from $C$ at $x$. The remainder divided by $(x-y)^2$ is
+$$
+              \tfrac12-\frac{1+t/A}{2h_x(1-4xy/\ell^2+h_x h_y)}.
+$$
+This follows by rationalizing the circle term, or by squaring $1-4xy/\ell^2$ and subtracting $h_x^2 h_y^2$. Since $t\le z$, $A\ge128$, $h_x>0.998$, $h_y>0.866$ and $4xy/\ell^2\le1/32$, take $c=0.222$. Both arm lengths are at least 30. For $|x|/2$ in $[i/32,(i+1)/32]$ put $w=-0.251$ for negative noise and zero otherwise. Take slopes $w-(i+1)/32,w+i/32$ in (94). Use $k=38$ for negative noise and 35 otherwise. Take $\sqrt h$ on the two sides to be $(k+1+\lfloor3i/8\rfloor)/32$ and $(k-\lfloor i/3\rfloor)/32$, with $d_*=m+4ch/(1+h/30)^2$.
+
+The [rational check](../sim/cart/gate/test_cut_pressure.py) `test_frontier_contact` verifies positivity and the bound in all 32 cells for each sign. It expands $R$ by $R'=yR-1$ through 64 even and odd terms each. The initial value $\sqrt{\pi/2}$ uses Machin bounds to within $10^{-17}$ with multiplier at most $3^8$ from the even series. For $|y|<4$ each series tail is at most twice the magnitude of its first omitted term by geometric comparison. The check also verifies the coefficient in (89).
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the product and integral inequalities in `WallStep.frontier_product` and `WallStep.frontier_integral` given the relative masses and the disintegration bound. It checks the two-line comparison in `WallStep.motion_bend`. The Gaussian laws, entrance limits and numerical verification remain outside Lean.
