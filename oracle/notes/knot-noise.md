@@ -7419,11 +7419,11 @@ Adding the two matrix error bounds gives a total below
 $10^{-12}$ for all three tests under the independent uniform
 bit model.
 
-**Draw and replay.** Fix the protocol before drawing
+**Draw and replay.** Commit `293b20a4` fixed the protocol before drawing
 25,782 fresh bytes in a single call to `os.urandom`.
 Use little-endian triples, discard values outside the
 field and treat any failure as nonrejection. Do not redraw.
-Use the file `local-seven-span-seed.bin` with
+Use the [fixed seed](../sim/homogeneous/local-seven-span-seed.bin) with
 
 ~~~sh
 python3 oracle/sim/homogeneous/check-seven-upper.py --span

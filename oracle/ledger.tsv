@@ -220,6 +220,7 @@ width-and-price	keep	oracle/sim/homogeneous/local-refined-credits.csv	14337	0
 width-and-price	keep	oracle/sim/homogeneous/local-refined-seed.bin	0	0
 width-and-price	keep	oracle/sim/homogeneous/local-renewal.cpp	890	0
 width-and-price	keep	oracle/sim/homogeneous/local-seven-seed.bin	0	0
+width-and-price	keep	oracle/sim/homogeneous/local-seven-span-seed.bin	0	0
 width-and-price	keep	oracle/sim/homogeneous/local-seven-upper-seed.bin	0	0
 width-and-price	keep	oracle/sim/homogeneous/local-states.cpp	990	0
 width-and-price	keep	oracle/sim/homogeneous/local-triples.cpp	2500	0
