@@ -1185,3 +1185,13 @@ It follows by bounding the second moment of $f_m-f$ under the
 sampling law by $F E_m$.
 Build with <code>lake build RegularSecond.AIC.Linear</code>.
 No human has read this proof.
+
+**Lean.** [<code>AIC.prices</code> and <code>AIC.radius_le</code>](../lean/RegularSecond/AIC/Scale.lean)
+put these bounds on the same scale. Set $M=m_0$, $q=n\gamma_n$,
+$a=q/M$, $x=20\log n$. Eventually $x^3\le q\le an$ and
+$x\le Haq$ for a fixed $H$. The quadratic threshold above
+the Poisson mean, multiplied by $m/n^2$, is then at most
+$(2(6F+2)H+8F+32)(\gamma_n+am/n)$ for every $m\ge1$.
+[<code>AIC.rate_small</code>](../lean/RegularSecond/AIC/Scale.lean)
+gives $a\to0$. Build with <code>lake build RegularSecond.AIC.Scale</code>.
+No human has read this proof.
