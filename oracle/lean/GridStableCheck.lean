@@ -420,6 +420,13 @@ open OracleCount.GridCone
 #check visitLongEnd
 #check visitLongEnds
 #check stable_visit_rate_ends
+#check visit_return_route
+#check visit_splice_many
+#check VisitWitness.return_splice
+#check VisitWitness.returns_le
+#check stable_visit_rate_sparse
+#check visitLongEnds.high
+#check stable_visit_rate_high
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -2067,3 +2074,36 @@ open OracleCount.GridCone
 #print axioms visitBothComparison.long_ends
 #print axioms VisitSections.long_ends
 #print axioms stable_visit_rate_ends
+
+#print axioms visit_high_budget
+#print axioms VisitWitness.high_ends
+#print axioms visitSparseComparison.high_ends
+#print axioms visit_inner_high
+#print axioms visitLongEnds.high
+#print axioms visit_high_filter
+#print axioms visit_inner_total
+#print axioms visit_one_budget_small
+#print axioms stable_visit_rate_both_precision
+#print axioms stable_visit_rate_both_small
+#print axioms stable_visit_rate_high
+#print axioms stable_visit_rate_precision
+#print axioms stable_visit_rate_sparse
+#print axioms VisitWitness.return_block
+#print axioms visit_return_budget
+#print axioms visit_returns_rim
+#print axioms stable_visit_return_rim
+#print axioms visit_return_route
+#print axioms VisitSections.piece_charge
+#print axioms VisitSections.return_short
+#print axioms VisitSections.return_times
+#print axioms Route.visit_return_sites
+#print axioms stable_visit_return_sites
+#print axioms VisitWitness.return_splice
+#print axioms stable_visit_return_test
+#print axioms VisitWitness.returns_le
+#print axioms VisitSections.piece_between
+#print axioms VisitSections.piece_le
+#print axioms visitSpans.extremes
+#print axioms VisitWitness.sparse_ends
+#print axioms visitBothComparison.sparse_ends
+#print axioms visit_splice_many
