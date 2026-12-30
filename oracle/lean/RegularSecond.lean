@@ -16,6 +16,7 @@ public import RegularSecond.AIC.Mixing
 public import RegularSecond.AIC.Calibration
 public import RegularSecond.AIC.Ranking
 public import RegularSecond.AIC.Cost
+public import RegularSecond.AIC.Secants
 public import RegularSecond.Noise.Share
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main

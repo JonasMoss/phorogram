@@ -1042,3 +1042,28 @@ any probability estimate on the event of selecting outside the menu.
 The matching upper bound and automatic integrability still use
 the paper tail argument. Build with <code>lake build RegularSecond.AIC.Cost</code>.
 No human has read this proof.
+
+**Lean, conditional.** A common sufficient condition for the two
+expected costs is [<code>AIC.TiltBound</code>](../lean/RegularSecond/AIC/Secants.lean).
+Write $S$ for the corrected score and take $\sigma=2$ for KL or
+$\sigma=\sqrt{1+3r}$ for squared error. For each fixed sufficiently
+small signed $t$, suppose there is an integrable upper bound $D$
+such that almost surely some positive integer $k$ satisfies
+$$
+ S_k-S_m+t(L_m-R^*)\le D\quad\text{for every }m\ge1,\qquad
+ E D\le (\sqrt{\sigma^2+2t+t^2}-\sigma+o(1))\Gamma .
+$$
+The benchmark $k$ can depend on the sample. This is a bound on the
+improvement obtained by minimizing a perturbed score, with no
+assumption on the loss of any particular winner. Given eventual
+positivity of $\Gamma$ and measurability of the selected loss,
+[<code>AIC.secant_cost</code>](../lean/RegularSecond/AIC/Secants.lean)
+proves eventual integrability and the expected cost $1/\sigma$ in
+units of $\Gamma$. Indeed the winner satisfies
+$t(L_{\hat m}-R^*)\le D$. Apply this at both signs and let $t$
+approach zero. [<code>AIC.TiltBound.change</code>](../lean/RegularSecond/AIC/Secants.lean)
+allows score perturbations uniformly bounded almost surely by a
+deterministic $o(\Gamma)$. The tilted expectation bounds for the
+histograms remain to be verified. Build with
+<code>lake build RegularSecond.AIC.Secants</code>.
+No human has read this proof.
