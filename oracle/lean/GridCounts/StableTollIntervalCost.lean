@@ -20,12 +20,12 @@ open OracleCount.Penalised.Local
 variable {S : Set ℝ} {l r v γ s R : ℝ} {W : ℝ → ℝ} {F : ℝ → ℝ → ℝ}
     {x y : ℕ → ℝ} {j m a b c d : ℕ} {ι : Type} {I : Finset ι} {f g : ι → ℕ}
 
-theorem tollFamily.cost {K : ℕ} (h : tollFamily I f g j) (hK : ∀ i ∈ I, g i ≤ f i + K)
+theorem tollFamily.cost_sum (h : tollFamily I f g j)
     (hx : Route S l r x j) (ox : BestPath S (fee W id 0) x j)
     (hs : (S ∩ Icc l r).Finite) (v : ℝ) :
     ∃ y m, Route S l r y m ∧ pathCost (fee W id v) y 0 m ≤ pathCost (fee W id v) x 0 j ∧
       ∑ i ∈ I, tollLocal S W x (f i) (g i) v ≤
-        ((I.card:ℝ)*K + (tollIndices I f g x y m).card)*|v| := by
+        ((∑ i ∈ I, (↑(g i-f i):ℝ)) + (tollIndices I f g x y m).card)*|v| := by
   let L (i : ι) := x (f i)
   let U (i : ι) := x (g i)
   have hd := h.disjoint hx
@@ -45,7 +45,7 @@ theorem tollFamily.cost {K : ℕ} (h : tollFamily I f g j) (hK : ∀ i ∈ I, g 
   let J := tollIndices I f g x y m
   let Y := J.image y
   have hh (i) (h : i ∈ I) : tollLocal S W x (f i) (g i) v ≤
-      ((K:ℝ) + (visitInside Y (L i) (U i)).card) * |v| := by
+      ((↑(g i-f i):ℝ) + (visitInside Y (L i) (U i)).card) * |v| := by
     obtain ⟨c,hc',he⟩ := hpy (L i) (mem_union_left _ (mem_image_of_mem L h))
     obtain ⟨d,hd',he'⟩ := hpy (U i) (mem_union_right _ (mem_image_of_mem U h))
     have hcd := (hy.mono.le_iff_le hc' hd').mp ((he.trans_lt (hl i h)).trans_eq he'.symm).le
@@ -76,7 +76,6 @@ theorem tollFamily.cost {K : ℕ} (h : tollFamily I f g j) (hK : ∀ i ∈ I, g 
     have eq : pathCost (fee W id v) X 0 (g i-f i) = pathCost (fee W id v) x (f i) (g i) := by
       simpa only [zero_add,Nat.add_sub_of_le hfg] using pathCost_shift (fee W id v)
         (x:=X) (y:=x) (a:=0) (b:=f i) (m:=g i-f i) (fun n _ => by simp [X])
-    have hk : (↑(g i-f i):ℝ) ≤ K := Nat.cast_le.mpr (by have := hK i h; omega)
     have hcount : (↑(d-c):ℝ) ≤ (visitInside Y (L i) (U i)).card := by
       have ht := hy.visit_inside_card hcd hd'
       rw [he,he'] at ht
@@ -92,11 +91,23 @@ theorem tollFamily.cost {K : ℕ} (h : tollFamily I f g j) (hK : ∀ i ∈ I, g 
     linarith only [hxy,
       mul_le_mul_of_nonneg_left (le_abs_self v) (Nat.cast_nonneg (α:=ℝ) (g i-f i)),
       mul_le_mul_of_nonneg_left (neg_le_abs v) (Nat.cast_nonneg (α:=ℝ) (d-c)),
-      mul_le_mul_of_nonneg_right (add_le_add hk hcount) (abs_nonneg v)]
+      mul_le_mul_of_nonneg_right hcount (abs_nonneg v)]
   have hsum := sum_le_sum hh
-  rw [← sum_mul,sum_add_distrib,sum_const,nsmul_eq_mul] at hsum
+  rw [← sum_mul,sum_add_distrib] at hsum
   have hyc : Y.card ≤ J.card := card_image_le
   exact hsum.trans (mul_le_mul_of_nonneg_right (add_le_add le_rfl
     ((visitInside.sum (L:=L) (U:=U) hd Y).trans (Nat.cast_le.mpr hyc))) (abs_nonneg _))
+
+theorem tollFamily.cost {K : ℕ} (h : tollFamily I f g j) (hK : ∀ i ∈ I, g i ≤ f i + K)
+    (hx : Route S l r x j) (ox : BestPath S (fee W id 0) x j)
+    (hs : (S ∩ Icc l r).Finite) (v : ℝ) :
+    ∃ y m, Route S l r y m ∧ pathCost (fee W id v) y 0 m ≤ pathCost (fee W id v) x 0 j ∧
+      ∑ i ∈ I, tollLocal S W x (f i) (g i) v ≤
+        ((I.card:ℝ)*K + (tollIndices I f g x y m).card)*|v| := by
+  obtain ⟨y,m,hy,hc,hg⟩ := h.cost_sum hx ox hs v
+  refine ⟨y,m,hy,hc,hg.trans ?_⟩
+  rw [← nsmul_eq_mul,← sum_const]
+  gcongr with i hi
+  exact Nat.cast_le.mpr (Nat.sub_le_iff_le_add'.mpr (hK i hi))
 
 end OracleCount.GridCone

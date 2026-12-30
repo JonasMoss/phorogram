@@ -44,24 +44,23 @@ theorem tollFamily.project (h : tollFamily I f g j) (hx : Route S l r x j)
   rw [abs_sub_comm] at hb
   exact (sub_le_sub (hx.mono.monotoneOn hg hk h₂) le_rfl).trans ((le_abs_self _).trans hb)
 
-theorem tollFamily.pack {u B t D : ℝ} {K : ℕ}
-    (h : tollFamily I f g j) (hK : ∀ i ∈ I, g i ≤ f i + K)
+theorem tollFamily.pack_sum {u B t D : ℝ}
+    (h : tollFamily I f g j)
     (hx : Route (latticeSites 0 u) 0 r x j)
     (ox : BestPath (latticeSites 0 u) (fee W id 0) x j)
     (hy : Route (latticeSites 0 u) 0 r y m) (hB : 0 < B) (hD : 0 < D) (ht : 0 < t) :
     ((tollIndices I f g x y m).card:ℝ) ≤
       (farVisitKnots u r (B/t^2) W y m).card + ((m:ℝ)-bridgeClip t D y m) +
-        (1+6*B/D)*(2*((I.card:ℝ)*(K+1))) := by
+        (1+6*B/D)*(2*∑ i ∈ I, (↑(g i-f i) + 1 : ℝ)) := by
   let J := tollIndices I f g x y m
   let F := farVisitKnots u r (B/t^2) W y m
   let U := (I.biUnion fun i => Finset.Icc (f i) (g i)).image x
-  have hU : (U.card:ℝ) ≤ (I.card:ℝ)*(K+1) := by
-    have ha : U.card ≤ I.card*(K+1) := by
+  have hU : (U.card:ℝ) ≤ ∑ i ∈ I, (↑(g i-f i) + 1 : ℝ) := by
+    have ha : U.card ≤ ∑ i ∈ I, (g i-f i + 1) := by
       refine (card_image_le.trans card_biUnion_le).trans ?_
-      rw [← smul_eq_mul,← sum_const]
       refine sum_le_sum fun i hi => ?_
       rw [Nat.card_Icc]
-      have h₁ := hK i hi
+      have h₁ := (h.1 i hi).1
       omega
     exact_mod_cast ha
   have hsub : J ⊆ range m := filter_subset _ _
@@ -77,5 +76,18 @@ theorem tollFamily.pack {u B t D : ℝ} {K : ℕ}
     exact_mod_cast (card_le_card_sdiff_add_card (s:=J) (t:=F))
   change (J.card:ℝ) ≤ (F.card:ℝ) + _ + _
   linarith only [hp,hsize,mul_le_mul_of_nonneg_left hU (show 0 ≤ 1+6*B/D by positivity)]
+
+theorem tollFamily.pack {u B t D : ℝ} {K : ℕ}
+    (h : tollFamily I f g j) (hK : ∀ i ∈ I, g i ≤ f i + K)
+    (hx : Route (latticeSites 0 u) 0 r x j)
+    (ox : BestPath (latticeSites 0 u) (fee W id 0) x j)
+    (hy : Route (latticeSites 0 u) 0 r y m) (hB : 0 < B) (hD : 0 < D) (ht : 0 < t) :
+    ((tollIndices I f g x y m).card:ℝ) ≤
+      (farVisitKnots u r (B/t^2) W y m).card + ((m:ℝ)-bridgeClip t D y m) +
+        (1+6*B/D)*(2*((I.card:ℝ)*(K+1))) := by
+  refine (h.pack_sum hx ox hy hB hD ht).trans ?_
+  rw [← nsmul_eq_mul,← sum_const]
+  gcongr with i hi
+  exact Nat.cast_le.mpr (Nat.sub_le_iff_le_add'.mpr (hK i hi))
 
 end OracleCount.GridCone
