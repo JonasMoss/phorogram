@@ -309,6 +309,19 @@ open OracleCount.GridCone
 #print visitBalance
 #print visitRemainder
 #check stable_visit_balance
+#print visitShare
+#print visitSpread
+#check visitSpread_eq
+#check visitSpread_sum
+#check stable_visit_blocks_many
+#print visitCoherent
+#check visitCoherent_children
+#check stable_visit_coherent
+#print visitOrdered
+#check stable_visit_ordered_error
+#check stable_visit_ordered
+#print visitReadout
+#check stable_visit_jump
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1517,3 +1530,33 @@ open OracleCount.GridCone
 #print axioms visit_surplus
 #print axioms visit_surplus_lower
 #print axioms visit_tail
+
+#print axioms visitDomination.remainder_at
+#print axioms stable_visit_blocks_many
+#print axioms visitScatter_sum_le
+#print axioms visitCoherentSum_error
+#print axioms visitCoherent_children
+#print axioms stable_visit_coherent
+#print axioms stable_visit_jump
+#print axioms Route.visit_load_pack
+#print axioms visit_clean_cover
+#print axioms visitBoundary_mono
+#print axioms visit_nested_offset
+#print axioms visitOrderedSum_error
+#print axioms visitLoss_card
+#print axioms stable_visit_ordered_error
+#print axioms Route.visit_ordered_error
+#print axioms stable_visit_ordered
+#print axioms visitLoad_refine
+#print axioms visitWeight_mul_share
+#print axioms visitPower_nonneg
+#print axioms visitSpread_nonneg
+#print axioms visitPower_le
+#print axioms visitSpread_eq
+#print axioms visit_clean_or_eq
+#print axioms visitDomination.stage
+#print axioms visitStage_succ
+#print axioms visitStage_dvd
+#print axioms visitStage_pos
+#print axioms visitSpread_sum
+#print axioms visitSpread_small
