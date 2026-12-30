@@ -1195,3 +1195,15 @@ $(2(6F+2)H+8F+32)(\gamma_n+am/n)$ for every $m\ge1$.
 [<code>AIC.rate_small</code>](../lean/RegularSecond/AIC/Scale.lean)
 gives $a\to0$. Build with <code>lake build RegularSecond.AIC.Scale</code>.
 No human has read this proof.
+
+**Lean.** [<code>AIC.control</code>](../lean/RegularSecond/AIC/Control.lean)
+combines both tails of the quadratic term with the linear bound.
+For every <code>UnitH1</code> density, except on an event of
+probability $O(n^{-12})$, simultaneously for $1\le m\le n^4$,
+$$
+ |D_m|+|W_m|\le C\{\gamma_n+a(E_m+m/n)\}.
+$$
+Here $C$ depends only on the density. The lower tail uses
+<code>Noise.loss_tail_one</code> with the same threshold.
+Build with <code>lake build RegularSecond.AIC.Control</code>.
+No human has read this proof.

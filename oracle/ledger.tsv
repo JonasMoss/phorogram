@@ -62,6 +62,7 @@ regular	proof	oracle/lean/RegularSecond/AIC/Clipped.lean	1417	0
 regular	proof	oracle/lean/RegularSecond/AIC/Upper.lean	1205	0
 regular	proof	oracle/lean/RegularSecond/AIC/Linear.lean	618	0
 regular	proof	oracle/lean/RegularSecond/AIC/Scale.lean	914	0
+regular	proof	oracle/lean/RegularSecond/AIC/Control.lean	1450	0
 regular	proof	oracle/notes/regular-second-order-lean.md	2006	0
 regular	proof	oracle/notes/regular-second-order-line.md	3582	0
 regular	proof	oracle/notes/regular-second-order-tails.md	2865	0
