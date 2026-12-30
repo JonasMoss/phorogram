@@ -5148,7 +5148,7 @@ The individual losses converge in distribution. The same holds
 for any fixed standardised increment law of mean zero, variance
 one and finite fourth moment, scaled by $\sqrt{d/m}$ and used
 independently. No rate or one-sided inequality follows for a
-fixed $m$. This argument has had no independent AI review.
+fixed $m$. An independent AI agent checked the proof.
 No human has read this.
 
 In floor units, linearly interpolate the walk with step variance
@@ -5176,8 +5176,8 @@ walks at $d=1.9$, suppose a sum of arbitrary functions of
 consecutive signs is bounded above by the lattice minimum on
 every word. If each term uses at most
 $\lceil (1+1/60000)m\rceil$ signs, the upper limit of its
-mean is at most $0.8252$. This proof has had no independent AI
-review. No human has read this.
+mean is at most $0.8252$. An independent AI agent checked the
+proof. No human has read this.
 
 Repeat a single independent sign word of exactly that length
 periodically. Every term retains its true law. By the same
@@ -6047,6 +6047,255 @@ $$
  +2(0.000032)<0.00151.
 $$
 Consequently $d E F\le A+1/P+3e-0.00555+0.00151<1.9(0.8252)$.
+
+#### How far a sum of local credits can go
+
+**Theorem (Paper).** Work at $d=1.9$, zero price, in floor
+units. Anchor $B$ at $-6$. Write $V=2d(Q_{23}-b)$ with
+$b=d^2/12$. Fix $0<H\le12$. Let $\mathcal P_H$ contain all
+laws of continuous anchored paths whose increments on each
+deterministic interval of length at most $H$ have the full
+Brownian law there. We do not impose independence between
+separated intervals. Put
+$$
+ M(H)=\inf_{\nu\in\mathcal P_H}\int V\,d\nu .
+$$
+This infimum is attained. It equals the supremum of the
+Brownian means of finite sums of bounded measurable functions
+of increments on such intervals, subject to the sum being
+at most $V$ on **every** continuous path.
+The finite linear programs below converge from below to $M(H)$,
+without a rate or a monotonicity claim. An independent AI agent
+checked the proof. No human has read this.
+
+The length matters. The [periodic example](#a-full-floor-of-increments-still-falls-short)
+gives $b+M(1+1/60000)/(2d)<r_*$. At the other end,
+$M(12)=E V$. In fact $M$ is nondecreasing and left continuous
+on $(0,12]$. Thus if $E Q_{23}>r_*$, some strictly shorter
+observation length than the whole window suffices for a finite
+certificate. For a given length the theorem also accounts for
+singular alternative laws, so the every-path convention matters.
+
+**Compactness.** At all lengths bounded below away from zero,
+the laws are tight in uniform norm. Cover the interval by
+finitely many consecutive subintervals of a smaller fixed
+length and use tightness on each. Concatenation of their
+reanchored paths is continuous. Under weak convergence as
+$H_j\uparrow H$ the limit belongs to $\mathcal P_H$, by first
+testing shorter intervals and then using continuity.
+The function $V$ is nonnegative and lower semicontinuous by
+compactness of cut lists and the closed [triple tests](#testing-every-triple).
+Every continuous path admits a list, by maximising over all
+counts at fixed outer ends and splitting wide bins. The
+lower semicontinuity inequality for expectations proves
+attainment and left continuity. Any admissible sum has the
+same expectation under every law in $\mathcal P_H$, proving
+one side of the formula.
+
+**Rounding without accumulating errors.** Use $m$ cells per
+floor, $n=12m$ cells overall, $k=\lfloor mH\rfloor\ge1$ and
+a positive integer $g$. At $t_i=-6+i/m$ form the integers
+$$
+ R_i=\lfloor g B(t_i)+U\rfloor,\qquad
+ e_i=R_i-R_{i-1},
+$$
+with **one** independent uniform $U$ in $[0,1)$. Thus
+$R_0=0$ and $|R_i/g-B(t_i)|\le1/g$ for every $i$.
+Using independent rounded increments could cost $n/g$.
+For a block starting at $t_i$ the fractional part of
+$gB(t_i)+U$ is uniform independently of the entire path.
+Consequently the probability of every length-$k$ word $v$
+in this block is known under every law in $\mathcal P_H$.
+Writing $\varphi_s$ for a centred normal density of variance
+$s$, it is
+$$
+ p(v)=\int_{[0,1]^{k+1}}\prod_{j=1}^k
+ \varphi_{g^2/m}(v_j+x_j-x_{j-1})\,dx_0\cdots dx_k .
+$$
+This follows by using successive fractional parts as variables.
+
+Require $\sup_{t_{i-1}\le t\le t_i}|B(t)-B(t_{i-1})|\le1/g$
+in each cell, and at most $K$ nonzero letters, $1\le K\le n$.
+On success every letter is in $\{-1,0,1\}$. Discard the
+**whole** path otherwise. The failure probability is bounded by
+$$
+ \delta=4n\overline\Phi(\sqrt m/g)
+ +{\bf1}_{K<n}\,\frac{ng}{K}\sqrt{2/(\pi m)} .
+$$
+Use reflection on each cell for the first charge. For the
+second, given an increment $z$ the probability of a nonzero
+letter is $\min(1,g|z|)$. Apply Markov's inequality to the
+number of nonzero letters.
+
+**A lower cost for a word.** For a retained ternary word $e$,
+let $f_m(e)$ be the following lower bound on $V$. In its
+$i$-th time cell the noise is enclosed by $R_{i-1}/g\pm2/g$,
+and at a grid point by $R_i/g\pm1/g$. Assign every old cut to
+the left grid point of its cell, keeping the final point itself
+if necessary. Widths stay in $[1,2]$, endpoints in their strips.
+Minimise over all these grid lists. For a bin take the least
+possible overlap with $[-1,1]$ times
+$$
+ (d^3/12)(l_-^2-1)+z_-^2/l_+^2 ,
+$$
+where $l_-,l_+$ are the lower and upper widths from the two
+cells intersected with $[1,2]$, and $z_-$ is the least absolute
+noise increment allowed by their enclosures. Sum these costs.
+For every triple bound its old score above by summing upper
+bounds on $(\Delta Y)^2/l$ from the same rectangles, with
+$Y=B+d^{3/2}t^2/2$. Test all two- and three-bin replacements
+with internal grid cuts and widths guaranteed at least one
+throughout the outside cells. Use the grid point enclosures
+at the new cuts. Reject the triple if the sum of lower score
+bounds exceeds the old upper bound. Here one may use ordinary
+interval arithmetic on each edge. The score bounds must tend
+to the exact values when the rectangles shrink to points.
+
+No passing list is lost. Even for an arbitrary ternary word
+the piecewise linear interpolation of $R_i/g$ lies in the
+enclosures, so the grid search is nonempty. Whenever these
+interpolations converge uniformly to a continuous path $w$,
+with $m,g\to\infty$, we have
+$$
+ \liminf f_m(e)\ge V(w).
+$$
+Indeed extract converging minimising lists along a subsequence
+attaining the lower limit. A strict improvement on a limiting
+triple can be made with spare width in every new bin, by
+mixing with equal widths. Three new bins on a span of three
+could not give a strict improvement. Nearby grid cuts then
+force rejection for all sufficiently large $m,g$. The limiting
+list passes, and the bin costs converge to its costs.
+
+**Finite program.** Use one nonnegative mass $a_e$ per ternary
+word of length $n$ with at most $K$ nonzero letters. Minimise
+$\sum_e a_e f_m(e)$ subject to
+$$
+ \sum_e a_e\ge1-\delta,\qquad
+ \sum_{e:\ e_{i+1:i+k}=v}a_e\le p(v)
+ \quad(0\le i\le n-k).
+$$
+Use only words $v$ that occur. Every law in $\mathcal P_H$
+supplies feasible masses from its successful paths. Thus the
+optimum is at most $M(H)$.
+
+The dual uses $\lambda\ge0$ and debits $u_{iv}\ge0$ satisfying
+$$
+ \lambda-\sum_i u_{i,e_{i+1:i+k}}\le f_m(e)
+$$
+on all retained words. Missing debits are zero. To construct
+a sum valid on every path, take the left side even on failures.
+Deduct $\lambda$ for every failed cell supremum test, and if
+$K<n$ deduct $\lambda/K$ for every nonzero letter. This makes
+the expression nonpositive on failures. Average over $U$ at
+fixed path. Each averaged debit is a function of just its own
+block of increments by the uniform fractional part property.
+The deductions use at most one cell apiece. The resulting
+sum is bounded by $V$ and has Brownian mean at least
+$\lambda(1-\delta)-\sum_{i,v}p(v)u_{iv}$, the dual objective.
+The cell suprema in these deductions matter in view of the
+[linear observation obstruction](#what-finite-linear-observations-can-certify).
+
+**Convergence.** Choose $g,K$ with $g\to\infty$ and
+$\delta\to0$. For a sequence of optimal primal solutions,
+put the masses on the interpolations above. Their total mass
+lies in $[1-\delta,1]$ by the block constraints. Add any
+missing mass at the zero path. On each grid block of length
+$k$, the distribution of the letters differs in total
+variation by at most $\delta$ from the true rounded Brownian
+distribution. Indeed the subprobability is dominated by the
+latter and lacks at most this much mass. On any shorter fixed
+interval the reanchored interpolations therefore converge
+in law to Brownian motion. Such an interval eventually lies
+in a grid block, and reanchored rounded Brownian interpolations
+converge uniformly under the original law by the error $2/g$
+and uniform continuity. The compactness argument above now
+gives subsequential limits in $\mathcal P_H$. The indicator of added mass
+converges in probability to zero, so the joint laws converge
+along that subsequence. Use the Skorokhod representation on
+the product space to get almost sure uniform convergence
+and an indicator eventually zero almost surely. The lower limit inequality and Fatou give
+a limiting lower bound of $M(H)$ for the primal values.
+Finite linear programming duality proves the assertion.
+
+**Size.** For instance take $g=\lceil\log_2 m\rceil$,
+$K=\min(n,\lceil\sqrt m\,g^2\rceil)$, $m\ge2$. There are
+$\exp(O(\sqrt m\log^3 m))$ retained words by the binomial
+bound, with at most $n$ times as many constraints. This
+counts words against the **time** resolution. The height
+resolution improves only logarithmically. No useful cost
+bound at a given accuracy follows.
+
+Rational upper bounds for $\delta,p(v)$ suffice. The same limit
+holds if the extra allowance in $\delta$ and the sum of the
+capacity errors at each position tend to zero. Indeed truncate
+the subprobability at each block to the exact capacities when
+checking its marginal convergence, losing only this extra mass
+there. The total can be taken at most one by scaling down.
+For $p(v)$ one can integrate a positive polynomial upper
+approximation one variable at a time. The exponent in a density
+factor has magnitude at most $2m$ on the integration cube.
+The even Taylor polynomial for $\exp(-x)$ through degree $32m$
+overestimates it with error below $2^{-70m}$ on $[0,2m]$ by
+the factorial bound. Round the prefactor up within the same
+tolerance. Each one-step integral has norm at most one before
+approximation, so the error for one word is at most
+$(1+(\sqrt m+2)2^{-70m})^{12m}-1$. This tends to zero even
+after summing over all $3^{12m}$ words.
+
+**Relation to binary calculations (Paper).** Let $A_{k,m}$
+be the [best additive mean](#paying-for-a-path-one-observation-at-a-time)
+on the binary walk with $m$ steps per floor and $k$ consecutive
+signs per term. Write $M_{\rm ac}(H)$ for the same infimum
+as $M(H)$, restricted to laws absolutely continuous with
+respect to Brownian motion. If $k/m\to H$, then
+$$
+ M(H)\le\liminf 2d(A_{k,m}-b)
+ \le\limsup 2d(A_{k,m}-b)\le M_{\rm ac}(H).
+$$
+This argument has had no independent AI review.
+No human has read this.
+
+The flow dual minimises over laws with all $k$-sign blocks
+uniform. Their interpolations are tight by the invariance
+principle on every fixed shorter interval. At the two ends
+one can round the interval out to grid points. Every limit
+belongs to $\mathcal P_H$. Along uniformly convergent paths the
+grid minima have lower limit at least the continuous minimum
+by compactness and approximation of strictly better challengers,
+even if the limiting law is singular. This proves the first
+inequality by the same Fatou argument.
+
+For the last inequality take an absolutely continuous
+competitor. If $H<12$, first stretch time by $a>1$ close to
+one, mapping the path to
+$\sqrt a\,B(-6+(t+6)/a)$ on the same interval.
+This preserves absolute continuity by Brownian scaling and
+gives the Brownian law on intervals of length up to $aH$.
+Divide the window at grid points into a fixed sufficiently
+large number of approximately equal pieces. Any run of $k$
+steps meets only pieces whose combined length is below $aH$
+for large $m$.
+
+Independently on each piece use a conditional coupling from
+its Brownian increments to fair signs, so the linearly
+interpolated walk converges uniformly in probability to those
+increments. Such kernels follow by disintegration of the
+Skorokhod coupling on the unit interval, rescaling to the
+piece length. Each run therefore has exactly the required law,
+since the pieces it uses are jointly Brownian. The total error
+tends to zero in probability by the fixed number of pieces.
+At almost every stretched path the [grid argument](#passing-to-the-grids)
+gives convergence of the minima. The fourth moments of the walk
+suprema stay bounded by summing the bounds over pieces. Hence
+the upper limit is at most the stretched mean. Let $a$ decrease
+to one. The same strict box argument works for continuously
+variable cuts under uniform path perturbations. It gives
+almost sure convergence of the stretched minima, dominated
+by the squared range bound plus a constant, integrable by
+covering with finitely many Brownian intervals. For $H=12$
+use the original Brownian law and independent signs for the
+upper bound.
 
 #### Trying the pooled loss against unknown endpoints
 
