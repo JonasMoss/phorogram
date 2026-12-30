@@ -1365,6 +1365,194 @@ The check uses 120 small paths, enumerates partitions using raw
 chord scores including bins wider than $2d$, and checks both
 four-bin packing counts against an interval scheduling recursion.
 
+### Exchanging the two outer cuts across fits
+
+**Theorem (Paper).** At zero price the exact endpoint test in (W)
+can enforce consistency across any number $k\ge1$ of Brownian
+windows. Fix $0<u\le H-2d$ with $H\ge3d$. Draw common Brownian
+increments on the two outside strips $[-H,-H+2d]$ and
+$[H-2d,H]$ and independent increments in between for each window.
+Use the following score per bin $I=[i,j]$ of length $l$,
+$$
+ f(I)=\frac{(\Delta W_I)^2}l-\frac{l^3}{12}
+               -l(W(i)+W(j))+2\int_i^jW(x)\,dx .
+$$
+This changes the fitting score only by an endpoint term. It is
+invariant under translation of the interval and addition of a
+constant to the noise. In particular two suffixes with identical
+increments have the same score even if their initial values differ.
+Write $F_r(a,b)$ for the maximum sum of $f$ in window $r$
+from $a$ in the left strip to $b$ in the right, using widths in
+$[d,2d]$ throughout.
+
+Choose an endpoint pair $(a_r,b_r)$ and an exact winner at this
+pair in each window. Require each winner to have **no other cuts
+in the strips**. For every nonnegative array $p_{rij}$ with
+all three one-dimensional marginals equal to counting measure,
+require
+$$
+ \sum_r F_r(a_r,b_r)\ \ge\
+ \sum_{r,i,j}p_{rij} F_r(a_i,b_j). \tag{E}
+$$
+In particular the two endpoint lists can be permuted independently.
+Let $Z_k$ be the infimum of the average $C_u$ over all such
+choices. Then
+$$
+ E Z^{\rm ex}_{H,u}= E Z_1 \ \le\ E Z_k\ \le\ E Z_{k+1}
+                 \ \le\ R(d,0).
+$$
+An independent AI agent checked the proof. No human has read this.
+
+**Proof.** Keep a common exterior outside each window in a
+long finite Brownian fit. Each realised path has the ordinary
+Brownian law. Use any unperturbed exact fit of width at most
+$2d$ on each one. Choose its last cut in the left strip and
+first in the right, possible by the width cap. At every pair
+$(a_i,b_j)$ the $r$th fit could instead take the $i$th prefix,
+an exact middle list between the two proposed endpoints and
+the $j$th suffix, since the increments of the exteriors and
+strips are shared. If $P_i,Q_j$ are the prefix and suffix scores
+then
+$$
+ P_r+F_r(a_r,b_r)+Q_r\ge P_i+F_r(a_i,b_j)+Q_j .
+$$
+Weight and sum. Both exterior contributions cancel by the
+marginal conditions, proving (E). Thus the average central loss
+density dominates $Z_k$. Integrate the expectation over window
+centres and pass to long horizons as in (W). Only the joint law
+at each fixed centre is needed, since the expected central loss
+in each copy equals that of an ordinary Brownian fit. This
+argument also permits any coupling of the interior paths with
+their correct conditional marginals.
+
+All maxima exist and are measurable by the fixed-count simplex
+argument of (W), splitting at multiples of the floor. The arrays
+form a compact polytope, so finitely many vertices suffice.
+The graph of allowed choices is Borel and the infimum universally
+measurable by projection. At $k=1$ any exact list can be restricted
+to its closest strip cuts without changing $C_u$. At $k+1$
+every subset of $k$ satisfies the same requirements by extending
+any proposed array by the omitted diagonal entry. Average over
+the omitted index and take the infimum, then expectations.
+Since the bound dominates (W)
+it is sharp as $H\to\infty$.
+
+In fact (E) is precisely the condition that some real prefix
+and suffix values on the selected labels can satisfy all the
+displayed comparisons. For the converse take the linear-programming
+dual of maximising the right side over the arrays. The three dual
+vectors majorise $F_r(a_i,b_j)$ when added, and equality holds
+on the diagonal by optimality. Negating the second and third
+vectors gives the desired prefix and suffix values. This statement
+does not assert that arbitrary such vectors are realised by actual
+Brownian exteriors.
+
+It also suffices for a lower bound to impose (E) only on each
+pair of windows. This weaker statistic has the same nesting by
+subsets and the same upper bound on its expectation. For any
+coupling the resulting pathwise lower bound still dominates the
+average of the single-window infima, though monotonicity in $k$
+uses exchangeability and consistent coupling.
+
+For two windows the array test has just six possibilities,
+the four independent permutation choices and the two uniform
+half-weight parity arrays. Indeed the $2\times2$ marginal over
+the endpoint indices has diagonal entries $x$ and off-diagonal
+entries $1-x$. To choose the first layer assign mass one among
+these four capacities. At a vertex of the allocation with fixed
+$x$ fill the capacities in some order up to mass one. For each
+order this construction is piecewise affine in $x$, with
+possible breaks only at $0,1/2,1$. At the middle value two
+entries are filled. Unless they form a diagonal or antidiagonal,
+the result is the average of two permutation arrays.
+
+**Strict improvement (Paper).** At $H=3d,u=d$ one has
+$E Z_2>E Z_1$ for every $d>0$. An independent AI agent checked the proof. No human has read this.
+
+Choose distinct phases $0<p_1,p_2<d$. Take the noise zero on
+the shared strips. Inside $[-d,d]$ let each path be nonpositive,
+zero only at $-d,p_r-d,p_r,d$ and uniformly small, for instance
+a small negative multiple of the distance to those four sites.
+At $a_r=p_r-2d$, $b_r=p_r+d$, the three regular bins win
+uniquely. Indeed at zero noise they beat all lists with fewer
+bins by a strict gap by the cubic width cost, and three bins
+of that span are forced. This persists on a neighbourhood of
+the chosen paths. Their cost tends to $d^2/12$ as the paths
+approach these templates.
+
+These are the only possible limiting lists at that cost.
+Indeed every bin with positive overlap must have width $d$
+and zero noise increment. If a limiting internal cut is exactly
+at a strip edge $\pm d$, the bins covering the central interval
+would require a cut at zero with noise zero, impossible.
+An endpoint there is ruled out in the same way. Otherwise
+the closest-strip rule leaves just three bins of common width
+$d$ covering the central interval, so their endpoint and
+interior noise values are all zero and their phase is forced.
+
+Exchange both endpoints together between the two windows.
+At the exchanged pair the regular three-bin list strictly
+increases the score in each window. In the formula for $f$
+the baseline cubic terms match, the squared terms are
+nonnegative, and both new interior heights of the noise are
+strictly negative. The integrals of the noise are unchanged
+since both lists cover $[-d,d]$ and the strips have zero noise.
+This contradicts (E). The contradiction persists if a sequence
+of paths tends uniformly to the templates and both costs tend
+to $d^2/12$. Take subsequences of fixed counts with converging
+cuts. Each exchanged span is still at least $3d$ since it
+comes from a list of three bins, so the competing regular
+three-bin lists remain feasible and converge to the displayed
+ones. This step avoids relying on continuity of the optimal
+score at a count change.
+
+Consequently on a neighbourhood the two-window infimum exceeds
+the average of the separate infima by a fixed positive amount.
+Such a neighbourhood has positive probability by Brownian full
+support on the shared strips and the two independent interior
+intervals. Taking expectations gives strictness.
+
+**One path per draw (Simulation).** Use the pairwise
+restriction at $d=1.9$, $H=4d$, $u=1.5d$. Split the interior
+$[-2d,2d]$ into sixteen equal segments numbered from zero.
+For copy $r$ put in segment $j$ the Brownian increments of
+segment $(j+5r)\bmod 16$ with sign $(-1)^b$, where $b$ counts
+common set bits of $j$ and $r$. Each copy separately has the
+correct law and these transformations use no additional path
+coordinates. Use copies $0,\dots,k-1$. Compare separate minima
+averaged over all copies to the average constrained by every
+pairwise exchange. The couplings here need not be exchangeable.
+
+| Steps per floor | Copies | Separate | Joint | Gain |
+|--:|--:|--:|--:|--:|
+| 4 | 8 | 0.74708 | 0.83321 (0.00805) | 0.08613 (0.00181) |
+| 4 | 12 | 0.74833 | 0.85027 (0.00807) | 0.10194 (0.00175) |
+| 8 | 8 | 0.72960 | 0.82444 (0.00779) | 0.09483 (0.00178) |
+| 8 | 12 | 0.73041 | 0.84456 (0.00787) | 0.11415 (0.00184) |
+
+Use 640 independent draws per row. Parentheses give estimated
+standard errors across draws, treating the copies within each
+draw as dependent. The settings followed exploratory runs.
+The lattice model uses grid endpoints and winners, no competing
+count restriction beyond the width bounds. Score comparisons
+use floating point with tolerance $10^{-9}$ in the pair test.
+These estimates have no certified approximation direction for
+the continuum risk. No human has read this.
+
+In the [simulation directory](../sim/homogeneous/), run the
+[replay](../sim/homogeneous/local-exchange.cpp) with
+
+~~~sh
+g++ -O3 -std=c++17 local-exchange.cpp -o /tmp/local-exchange
+/tmp/local-exchange --check
+/tmp/local-exchange
+~~~
+
+The search keeps a bit mask of compatible endpoints for each
+remaining copy. The check compares it to exhaustive search on
+three-copy grids, checks shared exterior increments and verifies
+a strict improvement on two deterministic windows.
+
 ### Eliminating one full Brownian bridge
 
 **Theorem (Paper).** In the [finite-window problem](#finite-windows-with-unknown-endpoints)
@@ -1796,6 +1984,69 @@ in exact arithmetic. Indeed $A\le1.25$ and $E B<10.24$ by
 the martingale $L^2$ maximal inequality. Bound $\varphi(8)$ by
 $6\cdot10^{-15}$ and omit the negative terms. This leaves the
 outer expectation and the continuous cut optimisation.
+
+#### Choosing the final cut before seeing the first interval
+
+**Proposition (Paper).** The lower test for each expected
+increment in (EX) can put the infimum over the strip **outside**
+the conditional expectation. With $D_\eta$ as in (EX), let
+$\mathcal G$ consist of the increments after $s$. Then
+$$
+ E\inf_t E[D_\eta(t)\mid\mathcal G]\ \le\ sP_\eta .
+$$
+For $s=d$, anchor at $d$ as in the normal calculation and use
+$$
+ E\inf_t E_z\sup_x(q^\eta_x(z)+C^\eta_x(t)).
+$$
+This is at least $E L_\eta$ and retains the normal error bound
+by its uniformity over $t$. An independent AI agent checked the proof. No human has read this.
+
+Indeed for any fixed horizon $T>h+2d$ use a maximiser from $s$
+to $T$ chosen from the increments after $s$, and let $v$ be a
+measurable visit to the strip. Replacing its prefix by an optimal
+one from zero gives $D_\eta(T)\ge D_\eta(v)$. Condition on
+$\mathcal G$ and then telescope in expectation as for (EX).
+Use the product-law version of the conditional expectation at
+every $t$. Splitting at count changes gives measurability as
+in (EX) by dominated convergence on each face. The anchoring
+shift has mean zero.
+
+**A simultaneous version for both bounds (Paper).** Take $k$
+Brownian windows sharing only increments on the strip $[h,h+2d]$
+and afterwards, using any coupling with the correct marginals
+and fresh common increments beyond the strip. Use centred scores
+with $2\int W$ added as in the extension proof so that suffixes
+of the same increments have identical scores. Write $A_r(t)$
+and $B_r(t)$ for these maximum scores from $0$ and $s$ to $t$
+in window $r$. Define
+$$
+ M(A,B)=\frac1k\inf_{t_1,\dots,t_k}
+ \left(\max_{\sigma\in S_k}\sum_r A_r(t_{\sigma(r)})
+                     -\sum_r B_r(t_r)\right).
+$$
+Then
+$$
+ E L_\eta\le E M(A,B)\le sP_\eta\le
+             -E M(B,A)\le E U_\eta .
+$$
+An independent AI agent checked the proof. No human has read this.
+
+For the lower bound take each $t_r$ from the optimiser starting
+at $s$ and ending at the same distant $T$. The optimisers from
+zero beat any collection of prefixes ending at the permuted sites
+followed by the corresponding permuted suffixes. Sum, cancel the
+suffix scores, take expectations and telescope. Exchange the
+roles for the upper bound. The identity permutation gives the
+outer inequalities since the centring shift in each difference
+has mean zero. Hence the limiting sharpness is preserved.
+Only finitely many permutation sums occur and one can split
+each coordinate at count changes. For independent prefixes the
+bounds improve monotonically with $k$ by omitting each index
+in turn and averaging the optimal permutations on the remaining
+indices. Indeed the embedded partial permutation matrices sum
+to $(k-1)$ times a doubly stochastic matrix, a mixture of
+permutations. This also works with any consistent exchangeable
+family of prefixes.
 
 #### A grid error for score increments
 
