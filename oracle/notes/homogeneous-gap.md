@@ -3657,6 +3657,16 @@ cannot push its bound above $0.6781$. The [ordered-cut bound](#ordered-cuts-and-
 rules out spare length of at most $4.6\%$. It remains to control the loss
 at more widely spaced cuts.
 
+A [cell calculation](knot-noise.md#a-one-sided-test-using-the-minimum-in-each-cell)
+at this pair gives a lower test with an explicit time
+correction. Its two long-run scores can be bounded separately.
+Start with the [sufficient numerical targets](knot-noise.md#what-remains-to-certify)
+and the [duration matrices](knot-noise.md#keeping-the-best-split-inside-each-group)
+for the upper score. The [separate estimates](knot-noise.md#a-matrix-using-only-the-previous-duration)
+are **Simulation**. The [one-cell vector comparison](knot-noise.md#bounding-the-mean-with-a-finite-list-of-vectors)
+is an alternative with a [sharp size estimate](knot-noise.md#averaging-several-next-vectors)
+for the averaged upper bound.
+
 Prioritise the original loss. The [noise excess changes sign with
 the span](knot-stein.md#noise-on-three-minimum-widths-with-moving-endpoints),
 so a sign argument must use how the fit chooses its outer cuts.
@@ -3708,7 +3718,9 @@ covers levels 4 through 32. Its [height conditions](knot-noise.md#how-much-a-dip
 exclude too much probability to reach the target. The
 [six-level crossing](knot-noise.md#crossing-several-levels-with-one-dip)
 gives a [sufficient probability for one expected level](knot-noise.md#what-remains-to-certify).
-Try the chord test on adjacent triples sharing the same cuts.
+For adjacent triples sharing the same cuts, account for the
+[cost of exact grouping](knot-noise.md#the-number-of-histories-needed-for-exact-grouping)
+when integrating the comparison.
 The [fixed refinement test](knot-noise.md#refine-only-the-affordable-continuations)
 clears the equal-bin benchmark using unrounded loss at $d=1.9$ and
 price zero (**Simulation**). Its count endpoint is below eight.

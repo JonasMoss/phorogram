@@ -426,6 +426,9 @@ def verify(tmp, pool, quick, jobs):
              "check-local-strips": ["-fsanitize=undefined", "-fno-sanitize-recover=all"],
              "check-local-rivals": ["-Wall", "-Wextra"],
              "local-triples": ["-Wall", "-Wextra"]}
+    for stem in ("bridge", "diagram", "exchange", "extension", "minima", "order",
+                 "predict", "renewal", "states"):
+        flags["local-" + stem] = ["-Wall", "-Wextra"]
     builds = {"build " + stem: partial(run, "g++", "-std=c++17", "-O3", *options,
                                       stem + ".cpp", "-o", tmp / stem)
               for stem, options in flags.items()}
@@ -461,6 +464,23 @@ def verify(tmp, pool, quick, jobs):
         tasks["global regression"] = partial(run, PYTHON, "global-regression.py")
     tasks["ordered minima replay"] = partial(run, PYTHON, "strip-e.py", "strip-validation.txt",
                                              diagnostic=b"millionths -83809")
+    small = ["--small"] if quick else []
+    numerator = b"sum=5207941623226597862400 " if quick else b"sum=9980386808699224727730240000 "
+    tasks["binary walks"] = partial(run, tmp / "local-diagram", *small, diagnostic=numerator)
+    tasks["sign predictors"] = partial(run, tmp / "local-predict", *small,
+                                       diagnostic=b"t=16 histograms=8 passed=0")
+    for stem, message in (("bridge", b"Bridge checks passed"),
+                          ("exchange", b"Pairwise checks passed"),
+                          ("extension", b"Extension checks passed"),
+                          ("minima", b"Cell minimum checks passed"),
+                          ("order", b"Order checks passed"),
+                          ("states", b"Conditional marks passed"),
+                          ("renewal", b"120 exhaustive checks passed")):
+        tasks["local " + stem] = partial(run, tmp / ("local-" + stem), "--check", diagnostic=message)
+    tasks["pressure matrix"] = partial(run, PYTHON, "check-local-pressure.py",
+                                       diagnostic=b"Pressure matrix checks passed")
+    tasks["vector bounds"] = partial(run, PYTHON, "check-local-vectors.py",
+                                     diagnostic=b"Height menu and one-vector comparisons passed")
     tasks["range labels"] = partial(run, PYTHON, "check-local-cylinders.py",
                                     diagnostic=b"32 64 17/2000")
     tasks["three-bin noise"] = partial(run, PYTHON, "check-three-noise.py",
