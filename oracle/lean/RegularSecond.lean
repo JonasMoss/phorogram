@@ -18,6 +18,7 @@ public import RegularSecond.AIC.Ranking
 public import RegularSecond.AIC.Cost
 public import RegularSecond.AIC.Secants
 public import RegularSecond.AIC.Experiment
+public import RegularSecond.AIC.Joint
 public import RegularSecond.Noise.Share
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main

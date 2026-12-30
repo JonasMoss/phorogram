@@ -1075,3 +1075,36 @@ differ by at most $2/(n-1)$ almost surely simultaneously for all
 positive counts. Fixed-grid integrability follows because the
 count vector has finite range. No human has read this proof.
 Build with <code>lake build RegularSecond.AIC.Experiment</code>.
+
+**Lean, conditional.** [<code>AIC.joint</code>](../lean/RegularSecond/AIC/Joint.lean)
+applies this argument to the scores in the table, including both
+training conventions for perfect likelihood correction. It assumes
+<code>UnitDensity</code>, the four tilted bounds (classical AIC,
+raw perfect likelihood, LSCV and perfect squared error), and
+$1/n=o(\Gamma)$ and $\Gamma=o(R^*-\Gamma)$ with eventual positive
+gain for KL. For every almost sure minimizing rule over all positive
+integers with measurable selected loss, it gives eventual
+integrability, strict excess over fixed risk, the cost limit in the
+proposition and ratio one to expected hindsight. This implication
+does not establish existence of minimizers. Build with
+<code>lake build RegularSecond.AIC.Joint</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.squared_separated</code>](../lean/RegularSecond/AIC/Joint.lean)
+proves eventual positivity and $\Gamma=o(R^*-\Gamma)$ in squared
+error under <code>UnitDensity</code>.
+[<code>AIC.line_cost</code>](../lean/RegularSecond/AIC/Joint.lean)
+evaluates the squared-error coefficient for the line and derivative
+one on $[0,1]$ by computing the three integrals.
+No human has read this proof.
+
+**Where to resume.** For the unconditional expected costs, start
+with the upper bound on the expected improvement for the squared
+error scores. On the menu the tilt changes the coefficient of $D_m$
+from $1$ to $1+t$ in the score gain. Control the expectation on
+exceptional samples as well as the main event, then bound the
+off-menu contribution using the pair argument in section 15.2.
+For likelihood, section 13 still needs the gain asymptotics and
+the uniform stochastic expansion in Lean. Apply the same tilt to
+its quadratic term and handle the perfect penalty as in section
+15.1. The matched convention needs no separate tilted bound.
