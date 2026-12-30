@@ -342,6 +342,11 @@ open OracleCount.GridCone
 #check visitReady.exchange
 #check visit_exchange_probability
 #check visit_exchange_selection
+#check visitReady.anchor_fits
+#check visit_exchange_bias
+#check visit_exchange_menu
+#check stable_visit_anchor_lists
+#check visit_list_bias
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1654,3 +1659,43 @@ open OracleCount.GridCone
 #print axioms VisitScheme.density
 #print axioms visit_exchange_probability
 #print axioms visit_exchange_selection
+
+#print axioms decodeWidth_step
+#print axioms encodeWidth
+#print axioms decodeWidth_prod
+#print axioms visitAnchorChord_center
+#print axioms visitAnchor_aligned
+#print axioms visitReady.anchor_fits
+#print axioms VisitScheme.fits.score_swap
+#print axioms visit_exchange_bias
+#print axioms visitMask_mem
+#print axioms VisitScheme.exterior_swap
+#print axioms VisitScheme.fits.record_swap
+#print axioms VisitScheme.fits.restrict
+#print axioms VisitScheme.fits.gap
+#print axioms VisitScheme.restrict_heights
+#print axioms VisitScheme.fixed_centers
+#print axioms visit_exchange_menu
+#print axioms VisitScheme.measurableSet_image
+#print axioms visit_exchange_odds
+#print axioms visitPayload_swap
+#print axioms visitPayload_recover
+#print axioms stable_visit_skeleton_budget
+#print axioms visit_skeleton_cost
+#print axioms visitSkeletonTest.transfer
+#print axioms visitAnchorList_fixed
+#print axioms visitAnchorList_sample
+#print axioms visitSkeletonTest.listed
+#print axioms BestPath.visit_skeleton_signed
+#print axioms measurableSet_visitSkeletonTest
+#print axioms visit_skeleton_sum
+#print axioms visit_skeleton_tail
+#print axioms BestPath.visit_skeleton_turn
+#print axioms stable_visit_skeletons
+#print axioms stable_visit_anchor_lists
+
+#print axioms visitAligned.many
+#print axioms visit_many_exchange
+#print axioms visit_many_move
+
+#print axioms visit_list_bias
