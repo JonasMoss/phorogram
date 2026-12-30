@@ -2,6 +2,8 @@
 
 *Computer-assisted paper argument, Brownian model, awaiting review.*
 
+The [full-pruning comparison](#full-pruning-under-arbitrary-incoming-upper-tests) reduces the strict long-root question to a uniform test on a bounded length range, assuming the fixed-root estimates. It permits arbitrarily rare upper restrictions at the starting node.
+
 The [many-generation comparison](#averaging-several-large-generations-at-once) shows that for a growing number of signed splits with diverging average leaf length the **least mean payment per split tends to one**, even allowing arbitrary earlier upper tests. For a fixed number of levels it gives [finite sums](#a-finite-sum-for-the-loss) in the large-length limit.
 
 At a [nearly cheapest parent](#what-a-cheap-parent-leaves-to-its-children) the two children jointly recover the limiting free prices. There is an expansion for the least charge through order $1/\sqrt\ell$.
@@ -408,3 +410,105 @@ $$
    \frac{\sqrt\ell}{2}(Ah(d)+Z(d)-A-N)\to B(d)-d^2/4
 $$
 almost surely. The winning displacement satisfies $d^2\le2\sqrt\ell I$, so it is tight by (18). The [parabolic maximum](greedy-entrance-audit.md#1-a-random-monotone-map) is almost surely unique and finite. Hence $\sqrt\ell I$ converges jointly with $N$ to $2B(T)$ independent of $N$. Uniform integrability follows from (18). Positivity follows from Brownian oscillation at zero. Finally $E_b N=-\phi(b)/\Phi(b)$. Expanding the square gives the second assertion of (15).
+
+## Full pruning under arbitrary incoming upper tests
+
+**Paper, conditional on the fixed-root estimates.** An arbitrary incoming history cannot lower the leading risk, even if it is chosen separately at every length and has arbitrarily small passage probability. The entire phase profile survives. This result includes the subtrees below the first large generations. It has not had independent AI review. No human has read this.
+
+Write $K_R$ for actual optimal pruning cost **excluding** common root noise, and $P$ for the [fresh periodic profile](cart-long.md#1-statement-and-consequence-for-equal-bins) in physical units. Put $B>1+\max P$ and allow $B=\infty$. For the incoming tests of (5), for all $0<\gamma<2/5$,
+$$
+       \inf_U E_U\min(K_R/R,B)=P(\log_2 R)+O_\gamma(R^{-\gamma}).  \tag{20}
+$$
+In particular one can take a single set of arbitrary upper tests at a large root. One cannot renew that freedom at every small descendant when computing the left side.
+
+The input is [the uniform placement estimate (U)](cart-status.md#how-much-can-unrestricted-placement-save) with every exponent $\beta<1/2$, including its arbitrarily high polynomial probability, and Hölder continuity of $P$ of every order below $1/2$. These follow on paper from the [fixed-root estimates](cart-recovery.md#1-conclusions) as explained there. Only the lower half of the placement estimate is needed. The proof uses windows with sizes chosen from the *deterministic mean path*. Conditional concentration alone at a fixed location would be insufficient, because both endpoints of a selected subtree are random.
+
+### Testing a whole window
+
+In physical time write $W$ for the root noise bridge and $\mu=E_U W$. Consider a fixed window $[x-2t,x+2t]\subseteq[0,R]$. Subtract the chord on this window and divide by $2\sqrt t$ in unit time, obtaining a bridge $Y$. Write
+$$
+        d_t(x)=\frac{\mu(x-2t)+\mu(x+2t)-2\mu(x)}{2\sqrt t}
+                     =-E_U[2Y(1/2)]\ge0 .
+$$
+Call the window admissible if $d_t(x)\le1$. On such a window the following holds for any $D>0$ and $0<\beta<1/2$. Except with probability $O_{D,\beta}(t^{-D})$ under $U$, **every** subinterval $I$ containing $x$, $t/16\le |I|\le t$, satisfies
+$$
+             K_I/|I|\ge P(\log_2|I|)-C_{D,\beta}t^{-\beta} .      \tag{21}
+$$
+Here $K_I$ excludes its own common noise. In particular it is invariant under the chord removal. Constants are independent of $U,R,x$.
+
+Under a free window bridge this is (U) at three scales $t,t/2,t/4$, translated and with the fixed change of units. Use a free Brownian motion before chord removal. The discarded common energy per length is at most $O_D((\log t)/t)$ outside a set of probability $O_D(t^{-D})$ by reflection on the whole window. The event in (21) only uses the middle half of the window bridge.
+
+Here is a useful change of law for this event. Under the tests the mean of $Y$ is convex and has norm at most one by the midpoint bound. Its centered supremum has a uniform Gaussian tail as after (18), since (10) applies to the window contrasts with their free bridge variances. Thus, off an event of probability $O_D(t^{-D})$, the whole middle half is above $-v$, where $v=C_D\sqrt{\log t}$ for $t\ge2$. On paths above $-v$ the density on the middle half relative to the free bridge is at most
+$$
+       1/\Pr_0\{Y\le -v\text{ throughout the middle half}\}
+                        \le C\exp(C(v+1)^2).                    \tag{22}
+$$
+Indeed on any finite set of middle ordinates including the two ends of that half, the likelihood is decreasing. Under the original free bridge the residual window is independent of the exterior and the window pins. Given the revealed ordinates interpolate between them, adding independent bridges. Raising the ordinates only tightens the tests on the innovations, also when integrating over the exterior. A decreasing density is bounded at a vector above $-v$ by the reciprocal of the mass below $-v$. For the last inequality put both end ordinates of the middle half in $[-v-2,-v-1]$ and use pinned reflection between them. For a cylinder event require also that the revealed ordinates exceed $-v$. This gives the upper bound by the constant in (22) times the free cylinder probability. Pass to contacts first for open cylinders by weak convergence, then by regularity. Restricting the tested measure to paths strictly above $-v$ only reduces the left side. Extend the resulting domination on cylinders by the monotone class theorem and use the tail estimate for the discarded mass. The tests need no uniform lower bound on their own probability. Take a sufficiently large free failure exponent in (U) to absorb (22), proving (21). Use completed measures for the simultaneous statement as in (U).
+
+### How much of the root admits a given size?
+
+Let $M=\|\mu\|_\infty$, and set
+$$
+                p=1/R+M^2/R^2,\qquad T=R^{2/3}p^{-1/3}\le R .
+$$
+For large $R$ and $M\le C_0 R$ we have $T\to\infty$ uniformly. For each $x$ take $s(x)$ to be the largest admissible dyadic size $t=2^j\ge1$, or zero if none exists. It depends on the law only. For dyadic $1\le t\le T$,
+$$
+                |\{x:s(x)<t\}|/R\le C(t/T)^{3/4}.               \tag{23}
+$$
+Indeed exclude distances less than $a\ge4t$ from the ends. On $[a-2t,R-a+2t]$ the derivative of the convex mean ranges over an interval of length at most $4M/a$ by the secant bounds. The numerator of $d_t(x)$ is the integral of $(2t-|y-x|)_+$ against the second derivative measure of $\mu$. Hence the integral of $d_t(x)$ over the retained part is at most $C t^{3/2}M/a$. Divide by $R$ and take $a=4R(t/T)^{3/4}\ge4t$. The discarded fraction and the bound from this integral are both $O((t/T)^{3/4})$. When $a\ge R/2$ use the trivial bound.
+
+Moreover if $s(x)=t\ge4$ and $|y-x|\le t/4$, then $s(y)\ge t/4$. The smaller triangular kernel divided by $2\sqrt{t/4}$ is bounded by the larger one divided by $2\sqrt t$, since its support lies within $3t/4$ of $x$.
+
+Grow the signed tree and stop a branch at the first interval $I$ with
+$$
+         |I|\le1 \quad\text{or}\quad 4|I|\le\max_{y\in I}s(y).
+$$
+All tests on a proposed interval are measurable since the windows of each admissible size form a closed set. The root splits for $R>1$. For $s(x)=t\ge16$, the stopped interval containing $x$ has length in $(t/16,t]$. The lower bound uses the parent which failed the test and the quarter rule. For the upper bound take a maximizing $y$ and use the triangular comparison. Boundary points shared by two intervals have no effect on spatial integration.
+
+### Accounting for the phase at the frontier
+
+For a signed node of length $l\ge1$ write $D$ for its physical displacement, $\xi=D/l$ and $Q$ for its capped payment. There is a pathwise bound
+$$
+             D^2\le C(Q/l+J),\qquad E[J\mid\text{signed history}]\le C,       \tag{24}
+$$
+with $J\ge0$. On saturation $D^2\le 6Q/l$. Otherwise $D^2\le2\sqrt l I$ with $I$ as in (18). The excess of $2\sqrt l I$ over $C N^2/l$ has positive part of bounded conditional mean by the tail proof of (18). For $N\ge0$, $N\le Z_*$, and for $N<0$, $|N|\le\sqrt3(|Z_*|+\sup V_+)$ by the regression in (12). The squared residual supremum has bounded expectation as there. These terms give $J$. Use the signed pin law to condition at each address. Positive gaps followed by the contact limit suffice for the expectation of the continuous-path bound with its unique winner.
+
+Fix a constant $B_0>1+\max P$ no larger than $B$. Write $E$ for the event $K_R\le B_0 R$. Put
+$$
+            H_u(x)=\sum_{I\ni x,\ |I|\ge u}\xi_I
+$$
+in the entire signed tree. For $u\ge1$,
+$$
+         \left(E_U\frac1R\int 1_E H_u(x)^2\,dx\right)^{1/2}\le C/u.          \tag{25}
+$$
+At lengths in $[v,2v)$ almost every point belongs to at most three nodes, by balance. There are at most $3R/v$ nodes in that range. The sum of their $Q$'s is at most $K_R$ pathwise by the signed recursion. In the sum of (24) use $E$ on the first term only, dropping it from the nonnegative $J$ terms **before** taking conditional means. The length test is in the signed history. Hence $E_U[1_E\sum D^2]\le C R/v$ in this range. Integrating the squared displacement fractions with multiplicity at most three gives a bound $C/v^2$ after division by $R$. Sum the norms over $v=u2^j$.
+
+On the set $s(x)=t\ge16$ the stopped length $l$ has phase differing from $\log_2 R$ modulo one by at most $C H_{t/16}(x)$, by adding $\log_2(1\pm2\xi_I)$ along the address. Let $f_t$ be this set's fraction of the root. By (25), Hölder continuity of order $\beta$ and Hölder's inequality, the expected spatial average of the absolute profile change there, with indicator $1_E$ and denominator $R$, is at most
+$$
+                         C f_t^{1-\beta/2}t^{-\beta}.
+$$
+By (23) at size $2t$, or the trivial fraction one for $2t>T$, the sum over dyadic sizes is $O(T^{-\beta})$, since $(3/4)(1-\beta/2)>\beta$ for $\beta<1/2$. The error in (21) integrated on these same sets, including the bounded loss of the profile on exceptions, is also $O(T^{-\beta})$. Indeed the sizes here are deterministic at a given $x$ even though its stopped interval is random. The remaining set $s(x)<16$ costs $O(T^{-3/4})$ in the profile by (23).
+
+### Paying for a strongly bent mean
+
+Pathwise $K_R$ is at least the first signed payment $Q_R$ plus the sum of all stopped residual costs. On $E$ distribute each stopped cost uniformly over its interval and use (21) and (25). On the complement the clipped cost per length is at least $B_0$, enough to pay the profile and one more unit. We obtain for $M\le C_0 R$
+$$
+ E_U\min(K_R/R,B)\ge P(\log_2 R)+E_U\min(Q_R/R,1)-C T^{-\beta}.   \tag{26}
+$$
+On the middle half $\mu\le-M/4$ by convexity. With probability at least $1/2$ the centered path has norm at most $C\sqrt R$ by (10). Thus for $M$ larger than $8C\sqrt R$ the signed winning noise has magnitude at least $M/(4\sqrt R)$ on that event. Consequently
+$$
+                    E_U\min(Q_R/R,1)\ge c_{C_0}p-C'/R .
+$$
+If $M>C_0 R$, take $C_0$ sufficiently large depending on $B_0$. The same argument with probability at least $1-1/(2B_0)$ gives $Q_R/R\ge B_0$ on that event for large $R$, enough by itself.
+
+Finally $T^{-\beta}=R^{-2\beta/3}p^{\beta/3}$. Minimizing $c p-C R^{-2\beta/3}p^{\beta/3}$ over $p\ge0$ costs at most $O(R^{-2\beta/(3-\beta)})$. This proves the lower bound for every $\gamma<2/5$. The free bridge gives the matching upper bound by the fixed-root mean estimate, subtracting the common unit and dropping clipping for that direction. This proves (20).
+
+### A bounded length range is enough
+
+**Paper, with the same inputs for necessity.** The strict long-root inequality is equivalent to the existence of $r>0$ and $c>3/L$ such that
+$$
+       E_U K_l\ge c l \qquad (r\le l\le4r,\ \text{all incoming }U).          \tag{27}
+$$
+For sufficiency, from a larger root use the signed frontier first reaching length at most $4r$. Every length there exceeds $r$. Drop the earlier nonnegative payments and apply (27) at each address. The sum of the lengths is the original length. For necessity apply (20) with the positive gap above $3/L$ and take $r$ sufficiently large. One may even require the clipped version of (27) with some finite $B$.
+
+This criterion permits **arbitrary** histories at the starting scale, then requires genuine selected laws in the subtrees. A pointwise propagation using a fresh adversarial history at every small node is stronger. The argument gives no numerical $r$ and does not settle whether (27) holds.
