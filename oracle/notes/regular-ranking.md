@@ -1039,11 +1039,11 @@ the menu pay at least as much by the curvature bound on loss.
 Integrate the nonnegative difference from hindsight, using the
 known mean value of hindsight. This argument avoids imposing
 any probability estimate on the event of selecting outside the menu.
-The matching upper bound still uses
-the paper tail argument. Build with <code>lake build RegularSecond.AIC.Cost</code>.
+The matching upper bound follows from the tilted estimates below.
+Build with <code>lake build RegularSecond.AIC.Fine</code>.
 No human has read this proof.
 
-**Lean, conditional.** A common sufficient condition for the two
+**Lean.** A common sufficient condition for the two
 expected costs is [<code>AIC.TiltBound</code>](../lean/RegularSecond/AIC/Secants.lean).
 Write $S$ for the corrected score and take $\sigma=2$ for KL or
 $\sigma=\sqrt{1+3r}$ for squared error. For each fixed sufficiently
@@ -1063,8 +1063,7 @@ units of $\Gamma$. Indeed the winner satisfies
 $t(L_{\hat m}-R^*)\le D$. Apply this at both signs and let $t$
 approach zero. [<code>AIC.TiltBound.change</code>](../lean/RegularSecond/AIC/Secants.lean)
 allows score perturbations uniformly bounded almost surely by a
-deterministic $o(\Gamma)$. The tilted expectation bounds for the
-histograms remain to be verified. Build with
+deterministic $o(\Gamma)$. The likelihood bounds remain open in Lean. Build with
 <code>lake build RegularSecond.AIC.Secants</code>.
 No human has read this proof.
 
@@ -1098,16 +1097,26 @@ evaluates the squared-error coefficient for the line and derivative
 one on $[0,1]$ by computing the three integrals.
 No human has read this proof.
 
-**Where to resume.** For the unconditional expected costs, start
-with the upper bound on the expected improvement for the squared
-error scores. On the menu the tilt changes the coefficient of $D_m$
-from $1$ to $1+t$ in the score gain. Control the expectation on
-exceptional samples as well as the main event, then bound the
-off-menu contribution through $n^4$. The infinite tail is handled below.
-For likelihood, section 13 still needs the gain asymptotics and
-the uniform stochastic expansion in Lean. Apply the same tilt to
-its quadratic term and handle the perfect penalty as in section
-15.1. The matched convention needs no separate tilted bound.
+**Where to resume.** For likelihood, section 13 still needs the
+gain asymptotics and the uniform stochastic expansion in Lean.
+Apply the tilt to its quadratic term and handle the perfect
+penalty as in section 15.1. The matched convention needs no
+separate tilted bound.
+
+### 15.4 Unconditional squared-error comparison in Lean
+
+**Lean.** [<code>AIC.squared_costs</code>](../lean/RegularSecond/AIC/Squared.lean)
+proves the squared-error row of section 15 under
+<code>UnitDensity</code>, allowing zeros of the density. For either
+score, take any sequence of almost sure minimizers over all positive
+integer counts with measurable selected loss, for all sufficiently
+large $n$. The selected loss is eventually integrable, its expectation
+eventually exceeds $R^*$, its excess divided by $\Gamma$ tends to
+$1/\sqrt{1+3r}$, and its ratio in expectation to hindsight tends to
+one. [<code>AIC.squared_tilt</code>](../lean/RegularSecond/AIC/Squared.lean)
+proves the two tilted bounds without additional assumptions.
+Build with <code>lake build RegularSecond.AIC.Squared</code>.
+No human has read this proof.
 
 **Lean.** For the very fine grids one can avoid counting forests.
 Call a grid crowded if some $k$ cells contain at least $2k$
@@ -1150,7 +1159,7 @@ $1\le m\le n^4$. For either score under <code>UnitDensity</code>,
 add $2D_n$ to the finite upper bound and compare each further
 count to the one-bin term already included. The resulting extra
 expectation is $o(\Gamma)$. The reduction is unconditional.
-The finite-search estimate itself remains open in Lean.
+The proof of the finite estimate follows below.
 Build with <code>lake build RegularSecond.AIC.Truncate</code>.
 No human has read this proof.
 
@@ -1254,3 +1263,14 @@ combines the sharp and fallback bounds using measurable supersets
 of the exceptional events, allowing a negative sharp bound.
 Build with <code>lake build RegularSecond.AIC.Payment</code>.
 No human has read this proof.
+
+
+**Lean.** [<code>AIC.finite_tilt</code>](../lean/RegularSecond/AIC/Squared.lean)
+subtracts the untilted maximum from the tilted maximum. On the
+main event this gives the difference of the two sharp coefficients
+up to arbitrary tolerance. The two exceptional contributions are
+$o(\gamma_n)$ by the preceding estimates, since $n^4 n^{-12} =
+n^{-8}$. [<code>AIC.budget</code>](../lean/RegularSecond/AIC/Squared.lean)
+uses $\Gamma/\gamma_n\to1$ to change scales for either sign of
+the difference. Apply the infinite-tail reduction and the secant
+argument of section 15.3. No human has read this proof.

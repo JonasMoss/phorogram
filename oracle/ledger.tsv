@@ -67,6 +67,7 @@ regular	proof	oracle/lean/RegularSecond/AIC/Window.lean	947	0
 regular	proof	oracle/lean/RegularSecond/AIC/Slack.lean	1043	0
 regular	proof	oracle/lean/RegularSecond/AIC/Peak.lean	1444	0
 regular	proof	oracle/lean/RegularSecond/AIC/Payment.lean	1062	0
+regular	proof	oracle/lean/RegularSecond/AIC/Squared.lean	799	0
 regular	proof	oracle/notes/regular-second-order-lean.md	2006	0
 regular	proof	oracle/notes/regular-second-order-line.md	3582	0
 regular	proof	oracle/notes/regular-second-order-tails.md	2865	0
