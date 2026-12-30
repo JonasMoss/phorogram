@@ -9,6 +9,68 @@ import unittest
 
 
 class CutPressure(unittest.TestCase):
+    def test_pin_images(self):
+        """Common envelope and two arm integrals, cart-signed §8."""
+        def root(x, upper=False):
+            D = 10**8
+            return F(isqrt(int(x*D**2))+int(upper),D)
+
+        v, V, p, P = F(96,100), F(104,100), F(49,100), F(51,100)
+        H, a, slope = F(22,100), F(163,100), F(79,100)
+        b = a+slope+H
+        for i in range(8):
+            bound = 1/(root(p+v*i/8)+root(p))-2*F(97,100)*p*root(p)/(1+V*(i+1)/8)
+            self.assertLess(root(V,True)*bound, H)
+        t = F(5,8)
+        k = 2*P*root(P,True)*root(V,True)
+        # Intercept and slope of tangent of a majorant of -lower in (4).
+        self.assertLess(((P+V*t/2)/root(P+V*t)+root(P,True))/root(v)
+                        +k*v*t*t/(1+v*t)**2, a)
+        self.assertLess(V/(2*root(P+V*t)*root(v))+k/(1+v*t)**2, slope)
+        self.assertLess(F(6,100)*root(P,True)/root(v), F(5,100))
+        self.assertGreater(a*b, F(1,4))
+
+        # Unnormalized Gaussian integral and density for the shifted moments.
+        # At |x|<=6 and for all exponent prefactors below, the degree
+        # 110 remainder for exp(-u) is below 10^-35.
+        self.assertLess(F(18**111,math.factorial(111)), F(1,10**35))
+        @cache
+        def sums(u):
+            self.assertTrue(0 <= u <= 18)
+            z = density = integral = F(1)
+            for i in range(1,111):
+                z *= -u/i
+                density += z
+                integral += z/(2*i+1)
+            return density, integral
+
+        def term(c,j,end):
+            start = max(0,H-c) if c is not None else 0
+            mean = H-2*j*a
+            l, r = start-mean, end-mean
+            fl, il = sums(l*l/2)
+            fr, ir = sums(r*r/2)
+            i0, i1 = r*ir-l*il, fl-fr
+            z = mean+2*j*b
+            val = i1+z*i0
+            if c is not None:
+                i2 = i0+l*fl-r*fr
+                val = val*(mean+c-H)+z*i1+i2
+            return sums(2*j*a*(H-j*(a-b)))[0]*val
+
+        for c,pay in [(None,F(257,1000)), (F(5,100),F(442,1000))]:
+            den = term(c,0,F(6))-F(1,10**24)
+            num = sum(term(c,j,b) for j in range(-1,2))+F(1,10**24)
+            self.assertTrue(0 < num < den)
+            self.assertGreater(1-(num/den)**2, pay)
+        # Sine series estimate for narrow wedges.
+        self.assertGreater(F(314,100)**2*2,F(197,10))
+        self.assertGreater(F(251,100)**2,2*F(22,7))
+        self.assertLess(F(22,7)**2,10)
+        e = sum(F(197,10)**j/math.factorial(j) for j in range(51))
+        self.assertLess(F(4)/e**3,F(1,101))
+        self.assertLess(F(251,100)*10*8*F(8,7)*F(101,100)/e,F(1,10**6))
+
     def test_short_signed_price(self):
         """Absolute maximum bound under upper tests, cart-signed §7."""
         def exp_lower(x):

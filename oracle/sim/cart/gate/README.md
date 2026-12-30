@@ -631,3 +631,40 @@ Standard errors are below 0.013. These runs compare the available
 payments before attempting a long integration. A mesh winner changes
 the descendants and their constraints. Neither the discretization
 error nor the minimum over root phases is controlled by this table.
+
+### Conditional crossing at the signed pin
+
+**Simulation.** On the same roots as [the short price comparison](#short-terminal-price),
+use [the conditional payment](../../../notes/cart-signed.md#8-integrating-a-crossing-without-a-location-for-the-negative-peak)
+below length 5. Columns 0 and 5 of the output repeat the common floor
+and full search mesh below 5. The intermediate columns are as follows.
+
+| Root | Sites per unit | Endpoint alone | One pair | One pair with lines | Three pairs and four tangents with lines |
+|---:|---:|---:|---:|---:|---:|
+|224|1024|2.82829|3.12739|3.20283|3.20898|
+|280|1024|2.81915|3.11837|3.19379|3.19994|
+|352|1024|2.82507|3.12835|3.20783|3.21406|
+|280|4096|2.82534|3.12474|3.20027|3.20656|
+
+~~~sh
+python3 -B -m unittest test_cut_pressure.CutPressure.test_pin_images
+g++ -std=c++17 -Wall -Wextra -O3 short.cpp -o /tmp/cart-short
+for R in 224 280 352; do /tmp/cart-short "$R" 1024 512 images; done
+/tmp/cart-short 280 4096 256 images
+~~~
+
+Use the tangent at $5/8$, adding $0.9,0.4,0.15$ for the final column
+and taking the minimum of the miss bounds. The endpoint column uses
+only the range of the final gap, except for the narrow wedge shortcut
+shared by all methods. Without lines use no terminal weight. A line
+from the remote endpoint descends with slope $\sqrt p\,h-z\sqrt q/2$.
+At the new cut, when $p\ge1/3$, use half the upper bound on the bracket
+in [equation (4)](../../../notes/cart-walls.md#a-single-reference-law-for-a-box-of-locations)
+for $0\le Vt\le1/3$, where $V=4p-1$. Indeed at distance fraction
+$x$ from the cut use $Vt=x/(1-x)$, so the bound on $2B_0(1-x)$
+is $2x$ times this bracket. Use eight subdivisions for each bracket.
+Omit the arm estimate at an exact search edge and skip image pairs
+with a large exponential prefactor. The four intermediate standard
+errors are below 0.012. The check in rational arithmetic applies to
+one continuum pin box. Plugging a mesh winner into the conditional
+formula gives a diagnostic with no certified mesh error.

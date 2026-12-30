@@ -251,3 +251,72 @@ Pay $d$ unless a strict crossing $v>y$ is witnessed, in which case pay $G$. On a
 This alternative uses only the deletion part of [estimate (60)](cart-barrier.md#continuing-the-averaging-down-to-length-12). To see this, compare the local payment plus both recursively computed child values under the true current law and the law deleting remote walls. This sum is bounded by $b$ on every path. The total variation estimate applies to the entire bridge and charges at most $b$ times the deletion probability. Integrate later errors under the true signed pin laws, as in (60). At $S=72$ the normalized error is below $4\cdot10^{-17}$. At most 17 curves are needed at any internal node, since $(4/3)^{16}>1+144/1.5$. The leaves need none. This reduction awaits independent AI review. The [mesh diagnostic](../sim/cart/gate/README.md#short-terminal-price) leaves the continuous average open.
 
 **Lean.** In [CartSigned.lean](../lean/HaarRisk/CartSigned.lean) the namespace OracleCount.Cart.Signed contains positive_saving and negative_saving for the two local inequalities, short_step for the geometric induction given the local bound, and pin_floor for the common payment. The Gaussian and numerical inequalities, selection and averaging remain outside Lean.
+
+## 8. Integrating a crossing without a location for the negative peak
+
+**Paper.** At any strict signed pin in the interior of the search, one pair of reflected images on each arm gives the following lower bound on the conditional mean payment of Section 7,
+$$
+             d+(G-d)(1-P_L P_R).                                    \tag{9}
+$$
+Each $P_j$ uses only normal probabilities, normal densities and elementary functions. There is no discretization of monitoring time. One can use this floor in the [location average](cart-walls.md#using-the-crossing-inside-a-location-cell). The argument awaits independent AI review. No human has read this.
+
+Use [the arm coordinates (4)](cart-walls.md#a-single-reference-law-for-a-box-of-locations) with $m$ the signed maximum, $z$ the signed noise, $y=\max(m,\sqrt b-a)$ as in Section 7. If $m+y<0$ the pin already witnesses crossing. At equality the new upper contact and a smooth lower contact cannot both be respected on an interval of positive length. For example first increase $y$ and then use continuity from above, or use the null height boundary in the pin integral.
+
+Let $p$ be this arm's fraction, $q=1-p$, $V=4p-1$, $k=2Ap^{3/2}$. Keep an available [quarter line](cart-propagation.md#2-two-endpoint-lines) of slope $h$ at the remote end, or take $h=\infty$. In the Brownian motion coordinates the upper test through time 1 starts in contact at time 0. The miss of the negative peak requires
+$$
+ -f(t)\le B(t)\le g(t),\quad
+ f(t)=\frac{y\sqrt{q+Vt}+m\sqrt q}{\sqrt V}+\frac{k\sqrt V t}{1+Vt},
+ \quad
+ g(t)=\sqrt V t\left(\frac{m}{\sqrt{q+Vt}+\sqrt q}-\frac{k}{1+Vt}\right).
+$$
+For $m+y>0$, take any $H$ with $g(t)\le Ht$, and $u+Dt\ge f(t)$, for instance a tangent since $f$ is concave. Set $w=u+D+H$. The [endpoint weight](cart-walls.md#including-an-incoming-endpoint-line) is $(c-B(1))_+$ with
+$$
+                    c=(2h\sqrt p-z\sqrt q)/\sqrt V .
+$$
+Use weight 1 for $c=\infty$. Dropping other older tests and raising the roof to $Ht$ both increase the probability of missing, by [the pin comparison](cart-walls.md#the-two-comparisons) and association under the terminal weight. This weight is a function of just one ordinate, so it preserves the lattice inequality. Use common positive slacks and then the entrance limits. Replacing $f$ by its majorant further increases the probability. The two arms given the pin have independent interiors.
+
+### The reflected terms
+
+Write $x=H-B(1)$, $x_0=(H-c)_+$ and $W(x)=x+c-H$ on $x>x_0$, using $x_0=0,W=1$ without a line. The terminal gap under the relaxed upper test has density proportional to $xW(x)\phi(x-H)$ there by reflection at the line, starting at inward slack $\epsilon$ and dividing by $\epsilon$. A miss requires $x<w$, so use zero if $w\le x_0$. Otherwise put $s=uw$ and define
+$$
+ I_j=\int_{x_0}^w (x+2jw) W(x)\phi(x-H)
+                         e^{-2ju(x+jw)}\,dx,\qquad
+ Z=\int_{x_0}^\infty xW(x)\phi(x-H)\,dx .
+$$
+For $s\ge1/4$ one may use
+$$
+                  P=\min\big\{1,I_0/Z,\sum_{j=-N}^N I_j/Z\big\},
+                            \qquad N\ge1 .                         \tag{10}
+$$
+To evaluate $I_j$ replace the density and exponential together by
+$e^{2ju(j(u-w)-H)}\phi(x-H+2ju)$. Only the first two truncated normal moments are needed beyond mass.
+
+Indeed the gap is now required to stay between zero and the linear width $u+(w-u)t$. Conditional on its endpoints, divide it by this width and use time $t/[u(u+(w-u)t)]$. The new process is a Brownian bridge of duration $1/s$ by direct comparison of means and covariances. One can start a gap at $\epsilon$ by adding that slack to the upper line and thus to both widths, then take the limit. Given $0<x<w$, the two-wall to one-wall survival ratio is the ratio of the two killed kernel derivatives from zero to $r=x/w$ at time $1/s$. The image expansion on $(0,1)$ divided by the half-line derivative gives
+$$
+       \frac1r\sum_{j\in\mathbb Z}(r+2j)e^{-2sj(r+j)} .
+$$
+For each $j\ge2$ the sum of terms $j,-j$ is nonpositive, since
+$\log((2j+r)/(2j-r))\le 2r/(2j-r)\le4sjr$.
+This proves (10) after integrating. The endpoint bound alone is always available.
+
+For $0<s\le1/4$ take $P=10^{-6}$. Indeed the sine expansion of the numerator, using $|\sin(n\pi r)|\le n\pi r$, bounds the ratio by
+$$
+         \sqrt{2\pi}\pi^2 s^{-3/2}e^{s/2}
+               \sum_{n\ge1} n^2 e^{-n^2\pi^2/(2s)} .
+$$
+Every term including its prefactor increases up to $s=1/4$. There the first exponent in magnitude exceeds 19.7, and successive ratios are at most $4e^{-3\cdot19.7}$.
+
+### A box with almost no direct payment
+
+**Computer-assisted.** Consider the entire box
+$$
+      0.49\le p\le0.51,\quad 0.97\le A\le1,\quad 0.94\le m\le1 .
+$$
+At these pins $z^2\le0.0036$, and (9) pays at least **$0.257 G$**, even with both lines absent. If both available quarter slopes are nonpositive it pays at least **$0.442 G$**. These are conditional payments. The frequency of this box is a separate issue. The enclosure has not had independent AI review.
+
+On both arms use $H=0.22$, $u=1.63$, $D=0.79$, $w=2.64$. Bound the bracket in $g$ on eighths of the time interval by bounding the two terms separately. For $f$ use the tangent at $5/8$ to
+$$
+ \frac{\sqrt{0.51+1.04t}+\sqrt{0.51}}{\sqrt{0.96}}+
+           \frac{2(0.51)^{3/2}\sqrt{1.04}\,t}{1+0.96t}.
+$$
+With both lines, raise each $c$ to 0.05, increasing the miss probability by the terminal likelihood ratio. Use (10) with $N=1$. The [rational check](../sim/cart/gate/test_cut_pressure.py) truncates the denominator at 6, cancels the common normal constant and uses degree 110 Taylor sums for $e^{-v}$ with $0\le v\le18$. The error is below $10^{-35}$, also before integrating the normal series on the rescaled unit interval. The translated normal endpoints have magnitude at most 6. The two linear coefficients after translation have magnitude below 10, so the three image errors together are below $10^{-24}$ by the triangle inequality, as is the denominator error. The check also verifies the small-$s$ bound. For floating-point comparisons of the whole tree see [the mesh experiment](../sim/cart/gate/README.md#conditional-crossing-at-the-signed-pin).
