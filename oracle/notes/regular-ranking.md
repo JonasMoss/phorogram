@@ -1160,7 +1160,7 @@ No human has read this proof.
 Gaussian bridge and gives the exact correction for removing the
 bridge. Sections 15.6 and 15.7 give the quadratic and linear
 correlation limits. Section 15.8 combines them on a common
-refinement. Next center the Gaussian forms over a window and
+refinement. Section 15.9 centers the forms. Next
 apply the maxima bounds. The sharp bias expansion, Gaussian
 extrema, gain asymptotics and exclusions outside the menu remain
 open in Lean.
@@ -1694,4 +1694,26 @@ for any common refinement. Within each coarse cell, Cauchy–Schwarz
 uses the sum of the fine masses, which cancels the coarse mass in
 the denominator. Thus the bound does not grow with the dimension
 of the common vector. Build with <code>lake build RegularSecond.AIC.LogNorm</code>.
+No human has read this proof.
+
+### 15.9 Centered Gaussian likelihood extremes in Lean
+
+**Lean.** Under the hypotheses of section 15.8, take any deterministic
+finite sets $W_n$ with $N_n=|W_n|\to\infty$ and
+$\sup_{m\in W_n}|m/a_n-1|\to0$. For example one may take all counts
+within $a_n^{3/4}$ of $a_n$ and use $M_n=n!$. Put $D=1+(1+t)^2/3$.
+For either fixed sign $s=\pm1$,
+[<code>LogScore.win_form</code>](../lean/RegularSecond/AIC/LogWindow.lean)
+identifies the normalized forms as
+$$
+ Y_m=\frac{s}{\sqrt{VD}}\left(X_m(t)-N_n^{-1}
+       \sum_{k\in W_n} X_k(t)\right).
+$$
+[<code>LogScore.win_cov</code>](../lean/RegularSecond/AIC/LogWindow.lean)
+gives variance tending uniformly to one and covariance tending
+uniformly to zero for diverging count separation. Averaging removes
+the common covariance from section 15.8. For fixed separation cutoff
+$T$, at most $2T$ entries per row need the crude bound by the
+average of the two variances. Their fraction tends to zero.
+Build with <code>lake build RegularSecond.AIC.LogWindow</code>.
 No human has read this proof.

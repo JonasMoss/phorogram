@@ -54,6 +54,7 @@ public import RegularSecond.AIC.LogVector
 public import RegularSecond.AIC.LogRefine
 public import RegularSecond.AIC.LogScale
 public import RegularSecond.AIC.LogNorm
+public import RegularSecond.AIC.LogWindow
 public import RegularSecond.Noise.Share
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main
