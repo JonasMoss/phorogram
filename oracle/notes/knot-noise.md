@@ -5502,6 +5502,24 @@ Including the integer divisions and $j\log2$, adding 256
 units gives an upper bound. The driver enables integer
 overflow checks and treats a failed check as nonrejection.
 
+#### Direct confidence bound for the upper pressure
+
+**Validation protocol (Simulation).** At $d=1.9,m=16$
+test $P_G\ge0.872$ at one-sided error level $10^{-12}$.
+The [driver](../sim/homogeneous/check-pressure-confidence.py)
+and [integer calculation](../sim/homogeneous/check-pressure-confidence.cpp)
+are fixed here before drawing the validation bits.
+Use one fresh file of $14\,000\,000$ bytes from
+`os.urandom`, read most significant bit first in each
+byte. Assume the bits are independent and uniform.
+Take $N=6\,000\,000$ cells and exponential parameter 20.
+Reject only if the upper endpoint returned by this pair
+of programs is strictly below $0.872$. A failure to
+finish, including exhaustion of the bits, is a nonrejection.
+Do not draw another file. The pilot used a separate
+pseudorandom stream. An independent AI agent reviewed the
+protocol and code. No human has read this.
+
 #### All tilts from cell extrema
 
 **Theorem (Paper).** Both sides of [(EX)](#measuring-what-one-extra-interval-contributes)
