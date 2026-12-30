@@ -1,6 +1,6 @@
 # Cutting into several pieces at once
 
-*By an AI agent. The mean version of Theorem 1 and Corollary 2 is in Lean for every finite menu ([Patterns](../lean/Patterns.lean)). The rest of sections 1 to 5 is on paper, including almost sure convergence, infinite menus, the claim about rational pieces, and Theorems 5 and 9. The tables in section 4 are numerical. One referee, also an AI agent, has checked an earlier version ([report](../reviews/split-patterns-referee.md)). It found the proofs correct and one false statement, that halving makes the partition $(\frac14,\frac12,\frac14)$. That is corrected. The proof for thirds and the idea of the proof of Theorem 9 are the referee's. The general form of Theorem 9 is new since then. No human has checked the note.* Notation as in [split-constants.md](split-constants.md). Code: [patterns.py](../sim/splitconst/patterns.py), [output](../sim/splitconst/patterns.txt).
+*By an AI agent. The mean version of Theorem 1 and Corollary 2 is in Lean for every finite menu ([Patterns](../lean/Patterns.lean)). Proposition 6 and Theorem 9 are in Lean for arbitrary menus satisfying (0). Almost sure convergence, the density limit for infinite menus, the claim about rational pieces, and Theorem 5 are on paper. The tables in section 4 are numerical. One referee, also an AI agent, has checked an earlier version ([report](../reviews/split-patterns-referee.md)). It found the proofs correct and one false statement, that halving makes the partition $(\frac14,\frac12,\frac14)$. That is corrected. The proof for thirds and the idea of the proof of Theorem 9 are the referee's. The general form of Theorem 9 is new since then. No human has checked the note.* Notation as in [split-constants.md](split-constants.md). Code: [patterns.py](../sim/splitconst/patterns.py), [output](../sim/splitconst/patterns.txt).
 
 ## 1. Setting and results
 
@@ -36,7 +36,7 @@ For every $k\ge3$ the profile is not constant, and $\frac{\max P}{\min P}\to\inf
 
 So the oscillation is not always small. For halving it is $\pm0.28$ percent of $P$. For thirds it is $\pm3.6$ percent, and for ten equal pieces the worst phase costs more than twice the best (section 4, numerical). For $k=2$ the profile is not constant either, by a computation in Lean ([Halving](../lean/Halving.lean)).
 
-**Theorem 9 (when a new pattern helps).** Let $\mathcal S=\{\pi_0\}$ be one pattern and let $\mathcal T\supset\mathcal S$ satisfy (0).
+**Theorem 9 (Lean, when a new pattern helps).** Let $\mathcal S=\{\pi_0\}$ be one pattern and let $\mathcal T\supset\mathcal S$ satisfy (0).
 
 1. If every pattern of $\mathcal T$ has the same pieces in the same order as some $\pi_0$-tree on $[0,1]$, then $P_{\mathcal T}=P_{\mathcal S}$.
 2. Otherwise there is $\kappa>0$ with $P_{\mathcal T}\le P_{\mathcal S}-\kappa$ at every phase.
@@ -51,7 +51,15 @@ $W$ is a Brownian motion on $[0,h]$, and
 $$g(\log h)=\frac1h\,\mathbb E\inf_T\sum_{I\in T}\Bigl(\frac{|I|^3}{12}+\frac{W(I)^2}{|I|}\Bigr)$$
 over the trees on $[0,h]$. The cost is continuous in the cuts, so a countable dense subset of $\mathcal S$ gives the same infimum.
 
-**Proposition 6.** $g(x)-P(x)\to0$ as $x\to\infty$ for a continuous $P$ with all periods in $H$.
+**Proposition 6 (Lean).** $g(x)-P(x)\to0$ as $x\to\infty$ for a continuous $P$ with all periods in $H$.
+
+[WindowAverage](../lean/Patterns/WindowAverage.lean), `Window.mean_exists`,
+works on continuous Wiener paths even for uncountable menus. For fixed
+scale the pairs (path, threshold) at which a given tree costs less than
+the threshold form an open set. The union over trees has a countable
+subcover by second countability. Thus one countable infimum agrees on
+all continuous paths (`Window.version`). This gives measurability and
+permits Brownian rescaling inside every child. No human has read this proof.
 
 *Proof.* Here $h$ is a generator of $H$ if $H$ is discrete. Commit to one pattern at the top and use the best trees inside the pieces. By Brownian scaling, for every $\pi\in\mathcal S$,
 $$g(x)\le\sum_ip_i\,g(x+\log p_i).\tag{2}$$
@@ -187,21 +195,38 @@ In words: with many equal pieces the oracle has only the cell sizes $hk^{-j}$. I
 
 ## 5. Proof of Theorem 9
 
-*Part 1.* Replace each cut in a $\mathcal T$-tree by the $\pi_0$-tree that makes the same pieces. This gives a $\pi_0$-tree with the same cells.
+**Lean.** [Single](../lean/Patterns/Single.lean), `Template.single`,
+allows any enlarged menu with the piece floor (0). On finite menus
+`Window.mean_of_profile` identifies the mean profile used here with
+the one in the concentration theorem. No human has read this proof.
 
-*Part 2.* Let $\pi\in\mathcal T$ be a pattern whose partition is not made by a $\pi_0$-tree, and let $K$ be its set of inner knots in $[0,1]$. For a node $Q$ let $V_{\mathcal S}(Q)$ and $V_{\mathcal T}(Q)$ be the least costs in the Brownian model, and $\Delta(Q)=V_{\mathcal S}(Q)-V_{\mathcal T}(Q)\ge0$. By the proof of Proposition 8, $\Delta(Q)$ depends only on the bridge of $W$ in $Q$.
+*Equality.* Replace each new split by the old tree that makes its
+ordered cells. This preserves every interval cost on every root, so
+the infima agree path by path (`Template.realize_cost`).
 
-*Step 1: $\Delta(Q)\ge\varepsilon$ with probability at least $\varepsilon$, for all $|Q|\in[\eta,1]$, with a fixed $\varepsilon>0$.* Rescale $Q$ to $[0,1]$. There is $\varepsilon_0>0$ such that a $\pi_0$-tree has all its inner knots in $K$, or it has a knot at distance at least $\varepsilon_0$ from $K\cup\{0,1\}$. To see this, take a tree with no knot of the second kind and follow it from the top. A node with both ends in $K\cup\{0,1\}$ is at least as long as the shortest piece of $\pi$, so its cuts stay away from its ends by a fixed distance. There are finitely many such nodes, and so finitely many cuts of them. For small $\varepsilon_0$ a cut among these within $\varepsilon_0$ of $K\cup\{0,1\}$ is in $K$. So the children again have both ends in $K\cup\{0,1\}$.
+*Strictness.* Fix one new pattern whose partition the old split cannot
+make. Write $K$ for its marks including both endpoints. On the same
+unit root, a sufficiently close old approximation would have exactly
+those marks (`Template.exact_root`). Indeed, consider all cuts of the
+old pattern between any two points of $K$. This is a finite list.
+Choose the tolerance below every positive distance from this list to
+$K$, and below the minimum spacing in $K$. Starting at the root,
+every cut of an approximating tree must belong to $K$, by induction.
+The spacing then forces every point of $K$ to be present. Consecutive
+marks determine the cells, a contradiction.
 
-There are finitely many partitions by $\pi_0$-trees with all knots in $K$ (the trivial one included), and none is the partition of $\pi$. So each joins some of its cells, and its bias is larger than that of $\pi$ by at least a fixed $3\varepsilon$. Let $w$ be a path on $[0,1]$ that is zero on $K\cup\{0,1\}$ and at least $H$ at distance $\varepsilon_0$ or more from these points. With positive probability $W$ is within a small distance of $w$ everywhere. Then the cost of $\pi$ is at most its bias plus $\varepsilon$, and a $\pi_0$-tree with all knots in $K$ costs at least its bias, which is $2\varepsilon$ more. Any other tree has a knot $y$ at distance at least $\varepsilon_0$ from $K\cup\{0,1\}$. By Cauchy–Schwarz its noise is at least $\frac{W(y)^2}y+\frac{(W(1)-W(y))^2}{1-y}$, which is of order $H^2$. Take $H$ large. All constants can be chosen for all lengths in $[\eta,1]$ at once.
+Use the reachable windows of section 7.2. Any old competitor clipped
+to such a window shows an old subtree or just the endpoints, as in
+section 8. Thus the same tolerance works at every chosen window.
+`Window.forces_at` and the trial bound give a uniform saving already
+for the two-pattern menu at every root length at least 24
+(`Template.single_gap`). All further additions can only decrease the
+infimum. Pass to the limit along the common period from any one old
+piece. The same margin holds at every phase.
 
-*Step 2: such nodes are used.* Let $\pi_0$ have $k$ pieces and let $\beta a^3$ be the bias saved by a cut of an interval of length $a$. Fix a long interval $[0,L]$, and let $\mathcal Q$ be the first nodes of length at most 1 in the full $\pi_0$-tree. They are fixed in advance, there are at least $L$ of them, and their lengths are in $[\eta,1]$. For an ancestor $A$ of $Q\in\mathcal Q$ let $Y_A\sim\chi^2_{k-1}$ be the variable of Proposition 8. If $Y_A<\beta|A|^3$ then $V_{\mathcal S}(A)$ is the sum of $V_{\mathcal S}$ over the children of $A$. The $Y_A$ are independent of one another and of the bridge in $Q$. The lengths of the ancestors grow at least like $(1-\eta)^{-i}$, and the shortest is longer than 1. So all of them satisfy the condition with probability at least a fixed $c>0$. Let $\mathcal Q'$ be the random set of the $Q$ for which this holds. By induction from $\mathcal Q$ upwards,
-$$V_{\mathcal T}([0,L])\le V_{\mathcal S}([0,L])-\sum_{Q\in\mathcal Q'}\Delta(Q),\qquad\text{so}\qquad g_{\mathcal T}(\log L)\le g_{\mathcal S}(\log L)-c\,\varepsilon^2 .$$
-(The induction: for each node $A$ above $\mathcal Q$, the claim holds for $A$ with the sum over those $Q$ below $A$ whose ancestors up to and including $A$ satisfy the condition. If $A$ satisfies it, add the claims for the children. If not, the sum is empty.)
-
-*Step 3.* Let $L\to\infty$. Both profiles have the periods of $\pi_0$, so $P_{\mathcal T}\le P_{\mathcal S}-c\,\varepsilon^2$ at every phase. $\square$
-
-If the old menu has several patterns, step 2 fails. The places of the nodes then depend on the path, and other trees may make the new partition from a node in another place. For fractions, [split-strict.md](split-strict.md) deals with this.
+With several old patterns a competitor can cut across the boundaries
+of a chosen node. The argument on the common root then no longer
+suffices. For fractions see [split-strict.md](split-strict.md).
 
 ## 6. A missing partition with no limiting gain
 
@@ -938,8 +963,8 @@ still comparing against **every** old competitor on that root.
 ### Lean work remaining
 
 **Paper.** The extension of Theorem 10 to infinite menus satisfying
-(0) still needs the countable reduction and the Brownian profile and
-interval bounds beyond finite menus. Two AI agents reviewed the paper
+(0) still needs the simultaneous interval bounds and
+the strict comparison for infinite old menus. Two AI agents reviewed the paper
 argument. No human has read it.
 
 ## 8. A finite test for templates of one pattern
@@ -1076,4 +1101,4 @@ read this proof.
 * **Is the profile nonconstant for every discrete group?** Proved for $k$ equal pieces, for every $k\ge2$.
 * **Menus without (0).** For each finite submenu $\mathcal S'$ the risk is asymptotically at most the integral in (1) with $P_{\mathcal S'}$. With arbitrarily small pieces the lower bound needs a new way to handle very thin cells, and that a profile exists is itself open.
 * **Is halving the best single pattern?**
-* **Lean.** Formalization remains open for almost sure convergence, infinite menus with (0), Theorems 5 and 9, and [Theorem 10 for infinite menus](#lean-work-remaining).
+* **Lean.** Formalization remains open for almost sure convergence, the density limit for infinite menus with (0), Theorem 5, and [Theorem 10 for infinite menus](#lean-work-remaining).

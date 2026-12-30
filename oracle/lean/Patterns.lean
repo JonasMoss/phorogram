@@ -28,6 +28,7 @@ public import Patterns.WindowCharge
 public import Patterns.WindowStrict
 public import Patterns.TemplateExample
 public import Patterns.TemplateSharp
+public import Patterns.Single
 
 /-! # The recursive oracle that cuts into several pieces
 
@@ -74,6 +75,8 @@ The files are:
 * `TemplateExample` checks the two and three pattern menus for halving.
 * `TemplateMinimum`, `TemplateOrder`, `TemplateSharp` prove that exactly 2^k − 1 templates suffice
   to make an omitted k-piece split redundant, and fewer cannot do so.
+* `WindowAverage` proves the Brownian mean profile for arbitrary menus with a piece floor.
+* `Single` proves Theorem 9 for one old split and any such enlarged menu.
 * `Group`, `GroupRisk`: adding a missing split can have vanishing mean advantage.
 * `GroupWindow`: the missing midpoint split is visible in a double-length interval.
 * `Prune`, `Value`: short nodes can be pruned, wide bins can be cut, and few trees remain.
