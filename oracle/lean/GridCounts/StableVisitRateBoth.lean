@@ -19,12 +19,12 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 
-theorem stable_visit_rate_both_small {ε q ρ : ℝ} (hε : 0 < ε) (hq : 0 < q)
-    (hρ : 0 < ρ) (he : ρ ≤ ε/64) :
-    ∀ᶠ m : ℕ in atTop, ∀ R : ℝ, 1 ≤ R → ∃ A ≥ (1:ℝ), ∀ M ≥ (0:ℝ),
-    ∀ c₀ > (0:ℝ), ∃ c > (0:ℝ), c ≤ c₀ ∧
+theorem stable_visit_rate_both_precision {ε q : ℝ} (hε : 0 < ε) (hq : 0 < q) :
+    ∀ᶠ m : ℕ in atTop, ∀ R : ℝ, 1 ≤ R → ∀ ρ > (0:ℝ), ρ ≤ ε/64 →
+    ∃ A ≥ (1:ℝ), ∀ M ≥ (0:ℝ),
+    ∀ c₀ > (0:ℝ), ∀ κ₀ > (0:ℝ), ∃ c > (0:ℝ), c ≤ c₀ ∧
     ∃ C > (0:ℝ), ∃ Q > (0:ℝ), ∃ K > (0:ℝ), ∃ J > (0:ℝ), ∃ H > (0:ℝ),
-    ∃ κ > (0:ℝ), ∃ v > (0:ℝ), ∃ η > (0:ℝ), ∃ a > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ),
+    ∃ κ > (0:ℝ), κ ≤ κ₀ ∧ ∃ v > (0:ℝ), ∃ η > (0:ℝ), ∃ a > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ),
       ∀ (k : ℕ) [NeZero (m*k)], (m:ℝ) ≤ (k:ℝ)*u → ((m*k:ℕ):ℝ)*u ≤ R →
         ∀ h : ℝ, 0 < h → h ≤ a →
         12*ε < (u^3)^(-(4:ℝ)/15)*(latticePsi (u^3) (-h)-latticePsi (u^3) h) →
@@ -36,15 +36,16 @@ theorem stable_visit_rate_both_small {ε q ρ : ℝ} (hε : 0 < ε) (hq : 0 < q)
           visitBothComparison (m*k) u (Q/t^2) K (J*t) H κ (linePrice u v) (ε*L*t)
             (C*t) (c*t) σ M η (σ*h) A (G+G/2) p w := by
   filter_upwards [stable_visit_rate_remainder hε (half_pos hq),eventually_gt_atTop (0:ℕ)]
-    with m hm hm' R hR
+    with m hm hm' R hR ρ hρ he
   obtain ⟨B,hB,a',ha',τ,hτ,d,hd,hf⟩ := stable_visit_pair_opt hR hρ (half_pos hq)
   refine ⟨(1+6*B/d)*2,by linarith [show 0 < 6*B/d by positivity],?_⟩
-  intro M hM c₀ hc₀
+  intro M hM c₀ hc₀ κ₀ hκ₀
   obtain ⟨c,hc,hcc,hb⟩ := visit_one_budget_small hε hB hd hM hc₀ he
   obtain ⟨C,hC,Q,hQ,K,hK,J,hJ,H,hH,κ,hκ,hκ',v,hv,a,ha,hw⟩ :=
-    hm R hR c hc (τ/4) (by positivity)
+    hm R hR c hc (min κ₀ (τ/4)) (by positivity)
+  obtain ⟨hκ₁,hκ'⟩ := le_min_iff.mp hκ'
   obtain ⟨η,hη,he⟩ := hb C hC
-  refine ⟨c,hc,hcc,C,hC,Q,hQ,K,hK,J,hJ,H,hH,κ,hκ,v,hv,η,hη,min a a',lt_min ha ha',?_⟩
+  refine ⟨c,hc,hcc,C,hC,Q,hQ,K,hK,J,hJ,H,hH,κ,hκ,hκ₁,v,hv,η,hη,min a a',lt_min ha ha',?_⟩
   filter_upwards [hw,hf (2*κ) (by positivity),visit_one_precision hQ hτ hκ',self_mem_nhdsWithin]
     with u hw hf hprec hu k hk hl hr h hh hh' hg t L G
   change 0 < u at hu
@@ -78,6 +79,29 @@ theorem stable_visit_rate_both_small {ε q ρ : ℝ} (hε : 0 < ε) (hq : 0 < q)
   rw [ht']
   exact ⟨w,fun h => hw (.inl h),h.both_pieces hu hκ hβ (by positivity) hd hprec hσ.le hM hη.le
     (hf p hp₀ w hw') (hf w hw' p hp₀) (he L hL t ht)⟩
+
+theorem stable_visit_rate_both_small {ε q ρ : ℝ} (hε : 0 < ε) (hq : 0 < q)
+    (hρ : 0 < ρ) (he : ρ ≤ ε/64) :
+    ∀ᶠ m : ℕ in atTop, ∀ R : ℝ, 1 ≤ R → ∃ A ≥ (1:ℝ), ∀ M ≥ (0:ℝ),
+    ∀ c₀ > (0:ℝ), ∃ c > (0:ℝ), c ≤ c₀ ∧
+    ∃ C > (0:ℝ), ∃ Q > (0:ℝ), ∃ K > (0:ℝ), ∃ J > (0:ℝ), ∃ H > (0:ℝ),
+    ∃ κ > (0:ℝ), ∃ v > (0:ℝ), ∃ η > (0:ℝ), ∃ a > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ),
+      ∀ (k : ℕ) [NeZero (m*k)], (m:ℝ) ≤ (k:ℝ)*u → ((m*k:ℕ):ℝ)*u ≤ R →
+        ∀ h : ℝ, 0 < h → h ≤ a →
+        12*ε < (u^3)^(-(4:ℝ)/15)*(latticePsi (u^3) (-h)-latticePsi (u^3) h) →
+        let t := (1/u)^((1:ℝ)/5)
+        let L := ((m*k:ℕ):ℝ)*u
+        let G := ρ*L*t
+        ∃ σ : ℝ, |σ| = 1 ∧ ∀ Z : Set (Path × Path), MeasurableSet Z →
+        ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E, p ∉ Z → ∃ w ∉ Z,
+          visitBothComparison (m*k) u (Q/t^2) K (J*t) H κ (linePrice u v) (ε*L*t)
+            (C*t) (c*t) σ M η (σ*h) A (G+G/2) p w := by
+  filter_upwards [stable_visit_rate_both_precision hε hq] with m hm R hR
+  obtain ⟨A,hA,h⟩ := hm R hR ρ hρ he
+  refine ⟨A,hA,?_⟩
+  intro M hM c₀ hc₀
+  obtain ⟨c,hc,hcc,C,hC,Q,hQ,K,hK,J,hJ,H,hH,κ,hκ,_,h⟩ := h M hM c₀ hc₀ 1 zero_lt_one
+  exact ⟨c,hc,hcc,C,hC,Q,hQ,K,hK,J,hJ,H,hH,κ,hκ,h⟩
 
 theorem stable_visit_rate_both {ε q : ℝ} (hε : 0 < ε) (hq : 0 < q) :
     ∀ᶠ m : ℕ in atTop, ∀ R : ℝ, 1 ≤ R → ∃ A ≥ (1:ℝ), ∀ M ≥ (0:ℝ), ∃ c > (0:ℝ),
