@@ -1483,3 +1483,23 @@ The shift in a score comparison depends only on the total increment
 and the bias difference. Build with
 <code>lake build RegularSecond.AIC.LogWhite</code>.
 No human has read this proof.
+
+### 15.6 Covariance of the likelihood quadratic terms in Lean
+
+**Lean.** On an $M$-cell refinement write $b_m(i)$ for the coarse
+cell containing fine cell $i$, and set
+$r_{mi}=Mp_{M,i}/(mp_{m,b_m(i)})$.
+[<code>LogScore.ratio_close</code>](../lean/RegularSecond/AIC/LogRatio.lean)
+proves $|r_{mi}-1|\le\varepsilon$ eventually, uniformly in $i$
+and in multiples $M$ of $m$. Both heights approach the density
+at the same fine right endpoint and the denominator is at least $c$.
+Write $H_m(i,j)=1\{b_m(i)=b_m(j)\}$ and
+$$
+ J_f(M,m,k)=\frac{m}{M^2}\sum_{i,j}H_m(i,j)H_k(i,j)r_{mi}r_{kj}.
+$$
+[<code>LogScore.overlap_close</code>](../lean/RegularSecond/AIC/LogRatio.lean)
+gives $|J_f-J_1|\le3\varepsilon J_1$ once both counts are large
+enough, for every common refinement and $0<\varepsilon\le1$.
+Here $J_1$ is the uniform-density kernel integral from the
+squared-error proof. Build with <code>lake build RegularSecond.AIC.LogRatio</code>.
+No human has read this proof.

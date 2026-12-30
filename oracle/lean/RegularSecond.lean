@@ -42,6 +42,7 @@ public import RegularSecond.AIC.LogTilt
 public import RegularSecond.AIC.LogBridge
 public import RegularSecond.AIC.LogTransfer
 public import RegularSecond.AIC.LogWhite
+public import RegularSecond.AIC.LogRatio
 public import RegularSecond.Noise.Share
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main
