@@ -1,5 +1,6 @@
 module
 public import GridCounts.StableTollReturn
+public import GridCounts.StableTollSpan
 import Mathlib.Tactic
 
 /-! # Local returns and the surviving large tolls
@@ -67,5 +68,42 @@ theorem Route.tollFloor_long (hx : Route S l r x j) (hs : (S ∩ Icc l r).Finite
     exact (hx.site ht).2.1
   exact lt_of_not_ge fun hw => hx.tollFloor_avoid hs hz ⟨i,hi,rfl⟩ hzb h hy
     (by rw [he,add_zero]) ⟨0,Nat.zero_le _,hx.left⟩ hlz hw ⟨0,Nat.zero_le _,hy.left⟩
+
+theorem Route.tollSpan_gt_iff (hx : Route S l r x j) (hs : (S ∩ Icc l r).Finite)
+    (hz : UsesSite x j z) (hb : UsesSite x j b) (hzb : z ≤ b) {P : Finset ℝ} :
+    H < tollSpan S l P x j F z b ↔
+      ∀ d, UsesSite x j d → b ≤ d → (d = b ∨ ∀ p ∈ P, p ≤ z ∨ d ≤ p) →
+        ∀ y k, Route S l d y k → pathCost F y 0 k ≤ segmentValue S l d F + H →
+          ¬ tollReturn P x j z d y k := by
+  constructor
+  · intro h d hd hbd hg
+    apply (hx.tollFloor_gt_iff hs hz hd (hzb.trans hbd)).mp
+    refine h.trans_le ?_
+    rcases hg with rfl|hg
+    · exact tollSpan_le_floor hd
+    rcases lt_or_ge (tollFloor S l P x j F z d) (pinToll S l z d F) with he|he
+    · obtain ⟨a,ha,haz,hg',ha'⟩ := tollFloor_witness he
+      exact (tollSpan_le_return ha hd haz hbd hg').trans_eq ha'
+    exact (tollSpan_le_return hz hd le_rfl hbd hg).trans he
+  intro h
+  rcases lt_or_ge (tollSpan S l P x j F z b) (pinToll S l z b F) with he|he
+  · obtain ⟨a,d,ha,hd,haz,hbd,hg,ha'⟩ := tollSpan_witness he
+    have hg' (p) (hp : p ∈ P) := (hg p hp).imp_left (·.trans haz)
+    have h₁ := (hx.tollFloor_gt_iff hs hz hd (hzb.trans hbd)).mpr (h d hd hbd (.inr hg'))
+    exact h₁.trans_le ((tollFloor_le_return ha haz hg).trans_eq ha')
+  have h₁ := (hx.tollFloor_gt_iff hs hz hb hzb).mpr (h b hb le_rfl (.inl rfl))
+  exact h₁.trans_le (tollFloor_le.trans he)
+
+theorem Route.tollSpan_avoid (hx : Route S l r x j) (hs : (S ∩ Icc l r).Finite)
+    (hz : UsesSite x j z) (hb : UsesSite x j b) (hzb : z ≤ b)
+    (h : H < tollSpan S l (widePins C x j) x j F z b)
+    {d : ℝ} (hd : UsesSite x j d) (hbd : b ≤ d)
+    {y : ℕ → ℝ} {k : ℕ} (hy : Route S l d y k)
+    (hc : pathCost F y 0 k ≤ segmentValue S l d F + H)
+    (ha : UsesSite x j a) (haz : a ≤ z) (hw : d-a ≤ C) : ¬ UsesSite y k a := by
+  have hg := hx.widePins_outside ha hd hw
+  exact fun hya => (hx.tollSpan_gt_iff hs hz hb hzb).mp h d hd hbd
+    (.inr fun p hp => (hg p hp).imp_left (·.trans haz)) y k hy hc
+      (.inr ⟨a,ha,haz,hg,hya⟩)
 
 end OracleCount.GridCone

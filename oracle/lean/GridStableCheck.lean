@@ -252,6 +252,10 @@ open OracleCount.GridCone
 #print tollChoices
 #print tollFloor
 #check Route.toll_drop_sum
+#check sum_toll_extend
+#print tollSpans
+#print tollSpan
+#check Route.toll_span_sum
 #print tollTail
 #check Route.tollTail_error
 #check stable_toll_tail
@@ -261,6 +265,8 @@ open OracleCount.GridCone
 #print tollReturn
 #check Route.tollFloor_gt_iff
 #check Route.tollFloor_avoid
+#check Route.tollSpan_gt_iff
+#check Route.tollSpan_avoid
 #print returningFamily
 #check stable_toll_family
 
@@ -1321,3 +1327,13 @@ open OracleCount.GridCone
 #print axioms Route.tollFloor_long
 #print axioms Route.toll_family
 #print axioms stable_toll_family
+#print axioms sum_toll_right
+#print axioms sum_toll_extend
+#print axioms tollSpan_le
+#print axioms tollSpan_le_return
+#print axioms tollSpan_witness
+#print axioms tollSpan_le_floor
+#print axioms Route.tollSpan_nonneg
+#print axioms Route.toll_span_sum
+#print axioms Route.tollSpan_gt_iff
+#print axioms Route.tollSpan_avoid

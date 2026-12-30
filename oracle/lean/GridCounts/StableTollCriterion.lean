@@ -8,7 +8,7 @@ import Mathlib.Tactic
 For oracle/notes/ratio-one-general.md §8, the zero-price test for (J).
 Choose a second, arbitrarily coarse but mesh-independent, width cutoff
 before the range of prices. Only tolls that survive minimization over
-earlier reference knots up to that cutoff remain to be estimated.
+earlier returns and later prefix endpoints remain to be estimated.
 -/
 
 open Real MeasureTheory ProbabilityTheory Filter Finset

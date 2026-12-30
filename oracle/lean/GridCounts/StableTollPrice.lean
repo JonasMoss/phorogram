@@ -32,7 +32,7 @@ theorem stable_toll_tail {R ε q : ℝ} (hR : 1 ≤ R) (C : ℝ) (hε : 0 < ε) 
               let v := linePrice u h
               pinTail S 0 (u*n) (linePath p) D x j v H -
                 tollTail S 0 (u*n) (linePath p) D (C/t^2) x j v H ≤ h*ε*L*u := by
-  obtain ⟨a,ha,hw⟩ := stable_pin_price hR C (half_pos hε) hq
+  obtain ⟨a,ha,hw⟩ := stable_pin_price hR C (show 0 < ε/3 by positivity) hq
   refine ⟨a,ha,?_⟩
   filter_upwards [hw,self_mem_nhdsWithin] with u hw hu n hn hl hr
   change 0 < u at hu
@@ -45,7 +45,7 @@ theorem stable_toll_tail {R ε q : ℝ} (hR : 1 ≤ R) (C : ℝ) (hε : 0 < ε) 
     hx.optimum_cost hs hb
   refine (hx.tollTail_error hs (linePath p) D (C/t^2) v H).trans ?_
   rw [hm]
-  refine (mul_le_mul_of_nonneg_left (he p hp hx hb h hh hha) (by norm_num : (0:ℝ) ≤ 2)).trans_eq ?_
+  refine (mul_le_mul_of_nonneg_left (he p hp hx hb h hh hha) (by norm_num : (0:ℝ) ≤ 3)).trans_eq ?_
   rw [linePrice_window hu]
   unfold L
   ring
