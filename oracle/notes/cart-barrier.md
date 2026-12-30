@@ -4,6 +4,8 @@
 
 The [many-generation comparison](#averaging-several-large-generations-at-once) shows that for a growing number of signed splits with diverging average leaf length the **least mean payment per split tends to one**, even allowing arbitrary earlier upper tests. For a fixed number of levels it gives [finite sums](#a-finite-sum-for-the-loss) in the large-length limit.
 
+At a [nearly cheapest parent](#what-a-cheap-parent-leaves-to-its-children) the two children jointly recover the limiting free prices. There is an expansion for the least charge through order $1/\sqrt\ell$.
+
 The [common cap](#a-common-cap-at-the-actual-midpoint) raises the guaranteed unscaled payment through $(7/4)^2$ from 0.1261 to **0.2053** at length 33 and from 0.2595 to **0.3252** uniformly from length 96 onwards. This improves the [bound for perfect pruning from one long root](cart-propagation.md#8-one-long-root).
 
 The first three sections give the comparison using [coupled layers](cart-layers.md) for lengths $l\ge7$. Its key step is to use the observed midpoint in the [crossing argument](cart-midpoint.md#1-a-distant-split-with-little-noise). We can integrate the resulting barrier without subtracting a worst-case probability of a distant winner.
@@ -318,3 +320,91 @@ The last term is $O(n s^{-1/2}(\log s)^{4/3})$ by (14). Use $t=s^{-1/4}(\log s)^
 A leaf of length at least $s/2$ has rounded length at most $(1+2a/s)$ times its actual length and stays nonempty for large $s$. The squared errors in its Brownian increment from moving both endpoints, divided by its actual length and summed over these leaves, have expectation $O(n(a/s)\log s)$. Use the oscillation estimate at scale $a$ with at most $2n$ endpoints. Multiplicity is bounded since the long leaves have length at least $s/2$. Apply the triangle inequality in $L^2$ to the vector of increments divided by the original square roots of length. The rounded contribution to its norm is at most $\sqrt{(1+2a/s)E G_J}$ and the error norm is $O(\sqrt{n(a/s)\log s})$. Squaring and adding the short-leaf bounds proves (13).
 
 Together, (11) and (13) identify the limiting least average charge as well as the free average when both $n$ and $s$ diverge. A bridge starting at a selected pin can be more expensive. To use this result near the equal-bin comparison one needs effective finite-length prices with $s$ bounded, or a comparison with the actual costs of the $n$ remaining subtrees. The present limit alone gives at most order $1/s$ after dividing by the root length.
+
+## What a cheap parent leaves to its children
+
+**Paper.** At large lengths a single midpoint cutoff gets within $O(1/\ell)$ of the least possible one-split payment. The first correction has order $1/\sqrt\ell$. Moreover, along *any* sequence approaching the limiting least price at the parent, the two child noises jointly approach **independent standard normals**. Their expected payments tend to two in sum. Thus a history achieving the limiting minimum at the parent cannot achieve that minimum even once more in either child. These statements concern the first few levels of a large node. They do not assume the same behavior near the pruning scale. The proof has not had independent AI review. No human has read this.
+
+Write $N=2Y(1/2)$, $Z_*$ for the signed winner's noise, $Q=D_{\ell,2}$ and $E_b$ for the free law given $N\le b$, where
+$$
+             (1-b^2)\Phi(b)=b\phi(b),\qquad 0<b<1 .
+$$
+Here $b^2=e_2$ as in (8). The equation has exactly one such solution since the left minus the right side starts positive, ends negative and has derivative $-2b\Phi(b)$. For a two-sided standard Brownian motion $B$ starting at 0, let $T$ maximize $B(t)-t^2/4$ on the real line. Then
+$$
+ \begin{aligned}
+  0\le E_b Q-\inf_U E_U Q&=O(1/\ell),\\
+  \inf_U E_U Q
+   &= b^2-\frac{4\phi(b)}{\Phi(b)}\frac{E B(T)}{\sqrt\ell}
+                +o(\ell^{-1/2}).                                  \tag{15}
+ \end{aligned}
+$$
+The constant $E B(T)$ is finite and positive. The same two assertions hold for the payment $\min(G,Z^2)$ evaluated at the **absolute** winner. For either payment the child assertion above applies when its expectation tends to $b^2$.
+
+### Stability of the midpoint test
+
+Set $S=E_U N^2-b^2$. For $0<a<1/2$, consider a function $F$ of the path on $[a,1-a]$ with conditional fourth moment to the power $1/4$ at most $C(1+|n|^r)$ given $N=n$, under both the tested and the free laws. Assume $E_U N^2$ is bounded by a fixed constant. Then
+$$
+          S\ge0,\qquad |E_U F-E_b F|\le C'\sqrt S ,             \tag{16}
+$$
+where $C'$ depends only on the given bounds, $r$ and $a$. In particular the entire interior path has this total variation bound. Functions may depend on $\ell$.
+
+Use positive-probability tests first. Write $g(n)=\Pr(U\mid N=n)/\Pr(U)$. It is decreasing by moving the pin with the two residual bridges fixed. By layers, for a probability measure $\pi$ on $(-\infty,\infty]$,
+$$
+        g(n)=\int\frac{1_{n\le t}}{\Phi(t)}\,\pi(dt),\qquad
+        S=\int \left(1-\frac{t\phi(t)}{\Phi(t)}-b^2\right)\pi(dt)
+$$
+up to null sets, taking the fraction in the second integral as zero at infinity. The integrand is the excess second moment after truncation. It is at least $c\min((t-b)^2,1)$ for a constant $c>0$. Indeed multiply by $\Phi(t)$ to obtain the integral of $(n^2-b^2)\phi(n)$ through $t$. It is positive up to $-b$, decreases to zero at $b$ and increases thereafter, with strictly positive second derivative at $b$. The excess diverges at $-\infty$. This proves $S\ge0$.
+
+Put $w(n)=1+|n|^r$, $g_b(n)=1_{n\le b}/\Phi(b)$. For $S\le1$ we have
+$$
+         \int w|g-g_b|\phi\le C_1\sqrt S .
+$$
+For thresholds within $b/2$ of $b$ this follows by integrating the difference of the two normalized truncated densities, bounded in weighted norm by a constant times $|t-b|$. The other thresholds have total mixing mass $O(S)$. Under the mixture all moments of $N$ are bounded by (10) and the second moment assumption. Cauchy–Schwarz on the joint law of threshold and ordinate suffices. For $S>1$ the asserted expectation bound is immediate from the moment assumptions.
+
+It remains to compare the conditional laws given $n\le b$ at the same pin. For $g(n)>0$ their distance in total variation on $[a,1-a]$ is at most
+$$
+           \min\left(1,C_a\frac{g(n-1)-g(n)}{g(n)}\right).        \tag{17}
+$$
+Apply [the enlargement argument](cart-walls.md#lowering-the-parent-pin) of (21) separately on the two halves, with **no signed ceiling**, $q=1/2$, $\delta=1$ and revealed times from $2a$ towards the pin in half-interval units. Lowering $n$ by one raises the conditional bounds on each residual bridge by $t/\sqrt2$ at time $t$ measured from its remote end. The reference residual law is unchanged. Thus (23) holds by shifting the revealed ordinates and linearly interpolating to the endpoints, and (24) applies directly to free Gaussian inputs. The two ratios of passage probabilities multiply to $g(n-1)/g(n)$ when tests at the midpoint pass. The sum of their excesses bounds the distance up to the constant in (21), giving (17).
+
+By coupling and Hölder the conditional expectation difference is bounded by $2Cw(n)$ times (17) raised to the power $3/4$. Integrate against $g\phi$ up to $b$. On $[0,b)$, $g(n)\le2$, and the layers contributing to $g(n-1)-g(n)$ have $n-1\le t\le n$ up to endpoints. Their weight after division by $\Phi(t)$ is at most $C_2 S/(b-n)^2$. The integral is bounded by a constant times
+$$
+       \int_0^b\min(1,S^{3/4}(b-n)^{-3/2})\,dn=O(\sqrt S).
+$$
+On $n<0$,
+$$
+             \int_{-\infty}^0 w(n)(g(n-1)-g(n))\phi(n)\,dn
+                         \le C_3 S^{3/4}.
+$$
+Indeed keep only the first term with thresholds $t\le0$, of mixing mass $O(S)$. Changing variables $y=n-1$ introduces the factor $e^{-y-1/2}$. The fourth moment of $w(y+1)e^{-y-1/2}$ is bounded under the mixture by (10). Apply Hölder. Using Hölder again with $\int wg\phi$ bounds the integrated conditional difference on this half by $O(S^{9/16})$. On $n>b$ the marginal error bound already pays for everything. This proves (16).
+
+For endpoint contacts one can take common positive inward gaps and subtract the linear interpolation of the shifted endpoint values, giving ordinary upper tests. The total variation bound for bounded functions passes first on continuous cylinders, then to all interior events by regularity. For the unbounded winner functions used below take the limit of the expectation inequalities themselves, using the [collar bounds](cart-walls.md#the-transfer-inequality), almost sure uniqueness and uniform integrability. All constants are uniform for bounded second moment of the midpoint.
+
+### Size of the increase at a continuous winner
+
+Let $I=Z_*-N$. At the winner $I\ge A(1-h)\ge0$. For $\ell\ge1$ and each $p\ge1$,
+$$
+   E_U[(\sqrt\ell I)^p\mid N=n]\le C_p(1+|n|^{2p}/\ell^p).       \tag{18}
+$$
+Use positive gaps as above. In the two Brownian motion coordinates of §1, the event $I\ge t>0$ requires a hit by one of the motions of
+$$
+ B(u)\ge\max(t,cA u^2)-|n|u/2,\qquad 0\le u\le2,\qquad c=1/18.
+$$
+Indeed $H(1-h)=H u^2/((H+1)^2(H^2+1))\ge c u^2$ there, since $(H+1)^2/H$ and $H^2+1$ increase for $H\ge1$ and the product at $\sqrt3$ is below 18. The hitting event is increasing, so the earlier tests only decrease its probability, by conditional bridge association. For $t\ge n^2/(cA)$ put $u_0=\sqrt{t/(cA)}$. The displayed boundary is at least $(t/2)\max(1,u/u_0)$. Extend each free motion to positive times, reflect before $u_0$ and invert time and reflect afterwards. The probability is at most $8\bar\Phi((cA)^{1/4}t^{3/4}/2)$. Integration proves (18).
+
+Consider lengths tending to infinity and tests with $E_U Q\le2$. The argument after (10) gives a uniform bound on $E_U N^2$ and on all moments of $\sup|Y|$. In fact the latter has a uniform Gaussian tail by the dyadic union bound there, using thresholds $v\sqrt{1+j}\,2^{-j/2}$ for large $v$. Clipping the signed square changes the expectation by $O(e^{-c'\ell^3})$. The same holds for replacing it by the clipped absolute-winner payment, since disagreement requires $\sup |Y|\ge c''\ell^{3/2}$. Conversely that payment dominates $Q$ by [the signed comparison](cart-walls.md#a-capped-payment-on-the-signed-tree), or directly since on disagreement the absolute winner has noise magnitude at least the minimum signal if its score is negative.
+
+Apply (16) with $a=1/4$ to $N\sqrt\ell I$ and $\ell I^2$, using (18). Subtracting the expansion of $(N+I)^2$ under the two laws gives
+$$
+       E_U Q-E_b Q\ge S-C\ell^{-1/2}\sqrt S-O(e^{-c'\ell^3}).      \tag{19}
+$$
+Completing the square gives the first assertion of (15) since $E_b Q\to b^2$ by (18). Laws with $E_U Q>2$ cannot improve the infimum. If $E_U Q\to b^2$, then $S\to0$. By (16) the interior path is close in total variation to the free path conditioned only at the midpoint. As in (6), the contrasts at any fixed number of levels differ by $o_P(1)$ from the dyadic ones. The latter, except for $N$, are independent standard normals independent of $N$ under the midpoint test. Uniform moments give convergence of the expected payments too. Switching to the actual absolute rule at any fixed number of levels makes a vanishing difference by the same tail estimate.
+
+### Identifying the first correction
+
+It remains to evaluate $E_b[N\sqrt\ell I]$. On each side at physical distance $|d|$ from the midpoint use $u=4|d|/(\ell-2|d|)$ and couple the two free residual motions to the two sides of $B$ by taking their values as $2B(\operatorname{sgn}(d)\ell u/4)/\sqrt\ell$. Uniformly on compact sets of $d$,
+$$
+   \frac{\sqrt\ell}{2}(Z(d)-N)\to B(d),\qquad
+   \frac{\sqrt\ell}{2}(Ah(d)+Z(d)-A-N)\to B(d)-d^2/4
+$$
+almost surely. The winning displacement satisfies $d^2\le2\sqrt\ell I$, so it is tight by (18). The [parabolic maximum](greedy-entrance-audit.md#1-a-random-monotone-map) is almost surely unique and finite. Hence $\sqrt\ell I$ converges jointly with $N$ to $2B(T)$ independent of $N$. Uniform integrability follows from (18). Positivity follows from Brownian oscillation at zero. Finally $E_b N=-\phi(b)/\Phi(b)$. Expanding the square gives the second assertion of (15).
