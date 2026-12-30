@@ -6039,11 +6039,12 @@ uniform bit model the probability of any false rejection
 is at most $10^{-12}$. After fixing the
 [driver](../sim/homogeneous/check-lower-confidence.py) and
 [integer calculation](../sim/homogeneous/check-lower-confidence.cpp)
-using synthetic pilots, take one fresh seed of 2,621,480
-bytes in one call to `os.urandom`. Any failure gives
+using synthetic pilots in commit `6352c1a1`, the validation
+took one fresh [seed](../sim/homogeneous/local-lower-seed.bin)
+of 2,621,480 bytes in one call to `os.urandom`. Any failure gives
 nonrejection. Do not draw another seed. An independent
 AI agent reviewed the proof and code. No human has read this.
-Replay the fixed file using
+The validation is pending. Replay the fixed file using
 
 ~~~sh
 uv run oracle/sim/homogeneous/check-lower-confidence.py
