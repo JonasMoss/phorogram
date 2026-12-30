@@ -358,4 +358,25 @@ theorem restore_paired {R L cost : ℝ} (hr : 0 < R) (hl : 3.634241 ≤ L) (hc :
     2.024841*R < L*(cost+1) :=
   restore_lines hr hl hc (by norm_num) hs hb
 
+/-- Compare a weighted sum of projection losses to the atom with no
+interior knots. See cart-barrier.md, "A bridge under arbitrary upper tests".
+The nonzero cells use upper bounds g i on the integrated excesses. -/
+theorem past_knots {ι : Type*} [Fintype ι] (pm loss g : ι → ℝ)
+    {mass base d : ℝ} (hb : 0 ≤ base)
+    (hm : mass = base + ∑ i, pm i)
+    (h : ∀ i, loss i - d*pm i ≤ base*g i)
+    (hg : ∑ i, g i ≤ d) :
+    ∑ i, loss i ≤ d*mass := by
+  have h' := (Finset.sum_le_sum (s := Finset.univ) fun i _ => h i)
+  rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at h'
+  rw [hm]
+  linarith [mul_le_mul_of_nonneg_left hg hb]
+
+/-- The inequality inside each projection cell before integration. -/
+theorem knot_cell {m k x d h a b : ℝ} (ha : 0 ≤ a) (hb : a ≤ b)
+    (hr : (m-k)*a ≤ h) :
+    (m-d)*a-(h+x*a) ≤ b * max 0 (k-x-d) := by
+  have hh := mul_le_mul_of_nonneg_left (le_max_right (0:ℝ) (k-x-d)) ha
+  linarith [mul_le_mul_of_nonneg_right hb (le_max_left (0:ℝ) (k-x-d))]
+
 end OracleCount.Cart.Layers

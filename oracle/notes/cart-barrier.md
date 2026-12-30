@@ -2,6 +2,8 @@
 
 *Computer-assisted paper argument, Brownian model, awaiting review.*
 
+The [many-generation comparison](#averaging-several-large-generations-at-once) shows that for a growing number of signed splits with diverging average leaf length the **least mean payment per split tends to one**, even allowing arbitrary earlier upper tests. For a fixed number of levels it gives [finite sums](#a-finite-sum-for-the-loss) in the large-length limit.
+
 The [common cap](#a-common-cap-at-the-actual-midpoint) raises the guaranteed unscaled payment through $(7/4)^2$ from 0.1261 to **0.2053** at length 33 and from 0.2595 to **0.3252** uniformly from length 96 onwards. This improves the [bound for perfect pruning from one long root](cart-propagation.md#8-one-long-root).
 
 The first three sections give the comparison using [coupled layers](cart-layers.md) for lengths $l\ge7$. Its key step is to use the observed midpoint in the [crossing argument](cart-midpoint.md#1-a-distant-split-with-little-noise). We can integrate the resulting barrier without subtracting a worst-case probability of a distant winner.
@@ -138,3 +140,181 @@ In each pin bin bound the surplus integrand from below by a constant, taking the
 Run the [full calculation](../sim/cart/gate/propagate_long.py) with `--tangents` as in the [reproduction instructions](cart-propagation.md#8-one-long-root). The floating-point checks in [test_propagate.py](../sim/cart/gate/test_propagate.py) compare individual probabilities with direct integration and reflection. The lower sums use only integer arithmetic.
 
 **Lean.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the two necessary inequalities at a winner in `Layers.tangent_hit`, the tangent comparisons in `Layers.tangent_near` and `Layers.tangent_far`, the bin correction in `Layers.tangent_height`, the cap secant in `Layers.tangent_secant` and the finite suffix mixture in `Layers.tangent_suffix`. The probability argument and integer bounds remain outside Lean.
+
+## Averaging several large generations at once
+
+**Paper.** The worst price at a single split **cannot repeat indefinitely**. On a long interval under arbitrary inherited upper tests, the first $d$ generations together pay at least
+$$
+                2^d-1-\tfrac32\log(2^d)-o(1)                    \tag{5}
+$$
+in raw cost units for fixed $d$. All $2^d$ selected subtrees are still available. There is a sharper finite sum below. The result does not yet price the generations where lengths are of order one. It has not had independent AI review. No human has read this.
+
+Use [the incoming laws](cart-walls.md#the-measure-at-the-winning-cut) of a noise bridge, denoted by $U$, including the free law and the permitted endpoint contacts. One may also use finitely many interior upper tests. With $n=2^d$ and $m=n-1$, grow the first $d$ levels by the continuous **signed** rule. Let $Z_v$ be the standardized winning noise and $s_v$ the physical node length. Put
+$$
+             D_{\ell,n}=\sum_{|v|<d}\min(Z_v^2,s_v^3/96)
+$$
+on the root of length $\ell$. At every pin the [signed-tree inequality](cart-walls.md#a-capped-payment-on-the-signed-tree) pays this amount locally even if the true absolute winner differs. Thus optimal pruning cost excluding common root noise dominates $D_{\ell,n}$ plus the sum of the $n$ residual optimal costs on the selected frontier.
+
+Let $Y$ be the same bridge on the unit interval in standard Brownian units and write
+$$
+ H_n=n\sum_{i=1}^n (Y(i/n)-Y((i-1)/n))^2,\qquad
+                    e_n=\inf_U E_U H_n .
+$$
+The tests are in the corresponding units. The family of all such tests is unchanged by rescaling. For fixed $d\ge1$,
+$$
+        \lim_{\ell\to\infty}\inf_U E_U D_{\ell,n}=e_n,\qquad
+                    m-\tfrac32\log n\le e_n\le m .               \tag{6}
+$$
+The infimum permits a different set of tests at every length. The upper bound uses the free law. We first prove the estimate for $H_n$ independently of CART.
+
+### A bridge under arbitrary upper tests
+
+Use the $n$ increments multiplied by $\sqrt n$, a standard Gaussian vector $G$ on the $m$-dimensional hyperplane with zero sum. Its squared norm is $H_n$. Start with positive-probability upper tests. Conditional on the grid, the chance of passing them is a decreasing function $w$ of the $m$ interior grid ordinates, by interpolation plus independent bridges. The proof works for any nonnegative bounded decreasing weight of positive mean.
+
+Take the least concave majorant of the grid path and decompose $G=P+Q$ into its scaled increments and the residual scaled increments. Let $k$ be the number of **interior** vertices of the majorant. For each fixed vertex set the decomposition is orthogonal, since $P$ is constant on each piece and $Q$ sums to zero on it. In the unconditioned Gaussian law the two projections for that fixed partition are independent. The exact vertex set is specified by strictly decreasing slopes on $P$ and nonpositive interior residual ordinates in each piece. Null collinearities can be dropped. Each restriction is a cone in its own subspace. Thus conditionally on the vertex set,
+$$
+          |P|^2\sim\chi_k^2,\qquad |Q|^2\sim\chi_{m-k}^2
+$$
+independently of each other and of the angular variables, with $\chi_0^2=0$.
+
+Two facts about the weight are useful.
+
+* For fixed $P$ and residual direction the weight increases with $|Q|$, since the residual path is nonpositive. Hence the weighted mean of $|Q|^2$ is at least $m-k$ whenever the weighting has positive mass.
+* For fixed vertices and $P$ the average weight is at most $w_0=E[w\mid k=0]$. Indeed the majorant has nonnegative ordinates. The residual ordinates are independent negative grid bridges in the pieces. Their joint law is the law of the full grid bridge conditioned nonpositive **and pinned to zero at the interior vertices**. It is stochastically higher than the full bridge conditioned nonpositive. Given any nonpositive values at those vertices, raising them to zero increases each constrained segment in stochastic order by the endpoint tilt and association. Integrate over the original vertex values. This proves the assertion for every decreasing $w$.
+
+The second fact is a comparison to a specific event of probability $1/n$. To see the full distribution $p_k=\Pr(k)$, consider a composition of $n$ into $k+1$ lengths $l_i$. The probability of nonpositive residuals is $\prod_i 1/l_i$ by cyclic shift at the unique maximum of each discrete bridge (exclude the repeated endpoint). The slope ordering has the same probability as for independent normals of variances $1/l_i$, since subtraction of the common sample mean from all increments does not change the order. Summing over ordered compositions allows us to average over all $(k+1)!$ permutations of each list, counting repetitions. The average ordering probability is $1/(k+1)!$. Hence $p_k$ is the coefficient of $t^n$ in $(-\log(1-t))^{k+1}/(k+1)!$. Summing with powers of $x$ by expanding $(1-t)^{-x}$ gives
+$$
+          \sum_k n p_k x^k=\prod_{j=1}^{n-1}(1+x/j).              \tag{7}
+$$
+In particular $p_0=1/n$ and $Ew\ge w_0/n$.
+
+The weighted energy loss from $m$ is at most the weighted mean of $k-|P|^2$. For $s>0$, its exponential moment, now referring to $k-|P|^2$, is at most
+$$
+ n\sum_k p_k b^k,\qquad b=e^s/\sqrt{1+2s}
+$$
+by the second weight comparison. By (7) this is at most $n^b$, since $b\ge1$ and $1+b/j\le(1+1/j)^b$. Jensen gives a loss of at most $(b/s)\log n$. At $s=4/3$ we have $b<2$ by the exponential series. This proves the lower bound in (6) for grid energy.
+
+### A finite sum for the loss
+
+One can use any $D\ge0$ such that
+$$
+              \sum_{k=1}^{m} n p_k\,E(k-D-\chi_k^2)_+\le D .    \tag{8}
+$$
+Then $E_U H_n\ge m-D$. Indeed the contribution to $E[w(m-D-H_n)]$ from $k=0$ is at most $-D w_0/n$. At each other vertex set first take the conditional mean over the residual. The first weight comparison permits replacing $|Q|^2$ by $m-k$. Drop negative contributions and bound the conditional weight by $w_0$. The remaining terms are precisely bounded by the left side of (8) times $w_0/n$. This proof and the moment bound pass to contact laws by the [collar limit](cart-walls.md#the-transfer-inequality), using convergence of second moments.
+
+**Computer-assisted.** These are lower bounds for $e_n$, and hence for the limit in (6). They have not had independent AI review. No human has read this.
+
+| Generations | Splits | Loss bound $D$ | Total price | Price per split, rounded down |
+|---:|---:|---:|---:|---:|
+| 1 | 1 | 0.294529 | 0.705471 | 0.705471 |
+| 2 | 3 | 0.653153 | 2.346847 | 0.782282 |
+| 3 | 7 | 1.133572 | 5.866428 | 0.838061 |
+| 4 | 15 | 1.724097 | 13.275903 | 0.885060 |
+| 5 | 31 | 2.405524 | 28.594476 | 0.922402 |
+| 6 | 63 | 3.144029 | 59.855971 | 0.950094 |
+
+For $k>D$, set $a=(k-D)/2$, $h=k/2$. Integrating a Taylor upper polynomial for $e^{-t}$ on $[0,a]$ gives
+$$
+ E(k-D-\chi_k^2)_+
+ \le \frac{2a^{h+1}}{\Gamma(h)}
+       \sum_{j=0}^{128}\frac{(-a)^j}{j!(h+j)(h+j+1)} .           \tag{9}
+$$
+The [rational check](../sim/cart/gate/test_cut_pressure.py) `test_knot_prices` expands (7) in rational arithmetic, bounds $\sqrt{a/\pi}$ above on a $10^{-16}$ grid using Machin's formula and checks (8). For $n=2$ the best price is strictly between $0.705471$ and $0.705472$. Indeed at equality in (8) the decreasing weight accepting $N\le\sqrt{1-D}$ for the standard midpoint noise $N$ attains the bound. All negative values have $k=0$ and only positive excesses are retained for $k=1$. The opposite strict comparison at $D=0.294528$ uses the degree-15 lower Taylor polynomial in $2\int_0^{\sqrt{1-D}}(1-D-t^2)\phi(t)\,dt$. A single midpoint test is allowed, or approximate by caps on shrinking intervals. There is no claim of sharpness for the other rows.
+
+**Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the conditional loss with the two weight bounds in `Layers.knot_cell` and the finite cancellation against the atom in `Layers.past_knots`. The bridge and majorant laws and the numerical checks remain outside Lean.
+
+### From the grid to continuous CART
+
+**Paper.** Here are the uniformity details for (6). They are needed because the earlier upper tests may become arbitrarily unlikely. No human has read this and the proof has not had independent AI review.
+
+Under $U$ the mean function $\mu=E_U Y$ is nonpositive and convex. On a finite grid the negative mean is a sum of bridge covariance functions with nonnegative coefficients, the upper face weights from [the transfer argument](cart-walls.md#the-transfer-inequality). Pass to dense testing and then contacts as there. Also, for every linear combination $X$ of finitely many ordinates,
+$$
+       E_U e^{t(X-E_U X)}\le e^{t^2\operatorname{Var}_0(X)/2}.    \tag{10}
+$$
+Indeed Gaussian translation makes $\log E_U e^{tX}-t^2\operatorname{Var}_0(X)/2$ concave in $t$ by log concavity of passage probability under an affine shift. Take its tangent at zero. Use finite grids first, with a nondegenerate representation on the span of the variables, and pass to continuous tests and contacts by the exponential collar bounds. In particular $Y-\mu$ has a uniformly bounded supremum in every fixed positive moment and is tight on $[0,1]$. For instance the largest absolute centered increment between neighbors at dyadic resolution $2^{-j}$ has $L^p$ norm at most $C_p\sqrt{1+j}\,2^{-j/2}$ by (10) and a union bound. Sum the dyadic interpolations, also with a weight $2^{j/4}$ for a uniform Hölder bound.
+
+Consider a sequence of increasing root lengths with bounded means of $D_{\ell,n}$, $n$ fixed. The midpoint noise $N=2Y(1/2)$ is tight. To see this, a divergent negative mean at the midpoint would force $\mu$ to tend uniformly to $-\infty$ on the middle half, by convexity and the zero endpoints. Then even the first capped square would tend to infinity in probability, by (10). Thus $|\mu(1/2)|$ stays bounded. Convexity gives $\|\mu\|_\infty\le2|\mu(1/2)|$ and uniform Lipschitz bounds on closed interior intervals. We get uniform moments of the supremum and tightness on compact interior intervals. No equicontinuity at a moving contact is needed.
+
+Rescale time to $[0,1]$. Through depth $d$ the parent lengths are at least $4^{-d}$ in this scale. Every winning fraction converges in probability to $1/2$, since its deterministic signal has a strict maximum there, grows as $\ell^{3/2}$ and competes with noise bounded by a fixed multiple of $\|Y\|_\infty$. Consequently every interior pin converges to its dyadic target and its ordinate differs from the ordinate at that target by $o_P(1)$. Only the two fixed root ends can lie outside a common compact interior interval. Thus every standardized winning noise differs by $o_P(1)$ from the corresponding dyadic contrast. The sum of their squares at the dyadic positions is exactly $H_n$ by the chord identity. The caps diverge and the uniform fourth moments give
+$$
+                       E_U D_{\ell,n}-E_U H_n\longrightarrow0 .
+$$
+Apply this first to any fixed history in unit coordinates (bounded means follow from the fixed moments), then to histories approaching the infimum at each length. The free law supplies the bounded comparator. This proves (6).
+
+### Growing numbers of generations
+
+**Paper.** Write $s=\ell/n$, still with $n=2^d$. There is no need to keep $d$ fixed. As $n\to\infty$ and $s\to\infty$ at arbitrary relative speeds,
+$$
+              \liminf \inf_U\frac{E_U D_{\ell,n}}{n-1}\ge1 .       \tag{11}
+$$
+The result concerns the actual sum over the first $d$ levels, including all imbalanced nodes. It has not had independent AI review. No human has read this.
+
+At a node of physical length $l$ let $p$ be the winning fraction, $\xi=|p-1/2|$, $Z$ the winning noise and $N$ the midpoint noise. Write $Z(t)=r_tN+V(t)$ for the standardized bridge noise, with $r_t$ the correlation with $N$ under the free law. On the search $1/\sqrt3\le r_t\le1$. At the winner
+$$
+ Z-N\ge\frac{l^{3/2}}2\xi^2,\qquad
+ r_p\,\frac{l^{3/2}}2\xi^2\le V(p)-(1-r_p)Z .
+$$
+The first follows from $1-\sqrt{1-4\xi^2}\ge2\xi^2$. Conditional on $N$ the two residual pieces are free pinned bridges subject to upper tests. Association bounds the second moment of $\sup V_+$ by a universal constant, since before the tests the residual does not depend on $N$ or $l$. Use positive slacks first, then the contact limit. With $Q=\min(Z^2,l^3/96)$ we get
+$$
+                E_U[l^3\xi^4]\le C(1+E_U Q).                     \tag{12}
+$$
+On saturation use $\xi\le1/4$ directly. This works conditional on each ancestral signed pin history by (1) of [the pin law](cart-walls.md#the-measure-at-the-winning-cut). It is important that the true negative peak has not been used to decide which nodes to visit.
+
+Take an arbitrary sequence of histories with $E_U D_{\ell,n}\le 2n$, as suffices for the lower bound. Choose a uniformly random binary address independently of the path. Let $l_i,\xi_i$ be the node length and absolute displacement fraction at depth $i$ along this address. The mean payment there is at most $2n/2^i$ by averaging the whole level. Therefore
+$$
+ \begin{aligned}
+ E\sum_{i<d} \xi_i\,1_{\{l_i\ge\ell/2^{i+1}\}}
+ &\le C\sum_{i<d}(2^i/\ell)^{3/4}(1+n/2^i)^{1/4}\\
+ &\le C' s^{-3/4}.
+ \end{aligned}
+$$
+If one of the visited lengths falls below half its nominal length, the sum through the preceding step is at least $1/4$. Indeed $2^i l_i/\ell$ is a product of factors $1\pm 2\xi_j$, bounded below by $1-2\sum_{j<i}\xi_j$. So at each level the expected fraction of addresses shorter than half nominal is at most $4C's^{-3/4}$.
+
+Group the generations **from the bottom** into complete blocks of any fixed $h$ levels, dropping fewer than $h$ levels at the top. At each block start use (5) if the node has at least half nominal length and zero otherwise. The length test belongs to the ancestral history. The admitted lengths are at least $s/2$, so for fixed $h$ the error in (5) is uniformly $o(1)$. Summing, dividing by $n-1$, taking the lower limit and then letting $h\to\infty$ proves (11).
+
+### The matching upper bound on a fresh root
+
+**Paper.** In (11) the limit is exactly one and the free law already attains it. In fact, with $s=\ell/n$,
+$$
+         E_0 D_{\ell,n}\le n\big(1+O(s^{-1/4}\log^{2/3}s)\big)    \tag{13}
+$$
+uniformly in $n$ as $s\to\infty$. This controls the same capped charges. It gives no upper estimate on the full optimal pruning cost after continuing the selected frontier. The proof has not had independent AI review. No human has read this.
+
+**Displacement.** Work in physical time. At a signed split let $l$ be the length, $x$ the cut, $y$ the midpoint and $D=|x-y|$. Multiplying the comparison with the midpoint by the radius and using $h=\sqrt{1-4D^2/l^2}$ gives
+$$
+ \frac{hD^2}{2(1+h)}
+ \le B_I(x)-h B_I(y)
+ \le |W(x)-W(y)|+C(D/l)\operatorname{osc}_I W,
+$$
+where $B_I$ is the noise above its chord. For $D\in[t,2t)$ we have $l\ge4t$. All such cut sites in a tree are spaced by at least $t$, since both endpoints of every interval of length at least $4t$ were already present when it was cut, and the cut is at least $t$ from either. Incomparable nodes have disjoint interiors.
+
+Divide the root into cells of width $t\ge1$, allowing a shorter last cell. With $l\ge4t$ there are at most $2\ell/t$ cells. To have such a cut in a specified cell requires either an oscillation of at least $c t^2$ on the cell extended by $2t$ on either side, or an oscillation of at least $c t R$ on its extension by $2R$ for some $R=4t\,2^i$, $i\ge0$, with $l\in[R,2R)$. Truncate extensions at root ends. Reflection gives probability at most $C e^{-c' t^3}$ after summing over $i$, since the latter exponents grow as $t^2R$. Multiply by the cell count, using at most one cut per half-open cell. For $T$ a sufficiently large multiple of $(\log s)^{1/3}$, the expected sum of displacements at scales $t=T2^i$ is at most $C\ell e^{-c'T^3}\le C n$. The smaller displacements sum to at most $n T$.
+
+For the $n$ final lengths $l_i$, the sum $\sum_i|l_i-s|$ is at most twice the sum of displacements. Indeed at every split the two deviations from half the nominal length have absolute values summing to at most the parent's absolute deviation plus twice its displacement. Consequently
+$$
+                       E_0\sum_i|l_i-s|\le C n(\log s)^{1/3}.    \tag{14}
+$$
+
+**Short leaves.** Stop a branch at length at most 1 if this comes before depth $d$. The omitted payments there are at most the stopping bias by the signed recursion. Pad each stopped interval with zero lengths to keep $n$ entries. This preserves the sum in (14) for $s>1$. Every nonempty leaf has length at least $1/4$. By the chord identity the remaining payments are at most the energy $\sum(\Delta_I W)^2/|I|$ on the nonempty leaves. Use $l_i$ for the padded list. The expected number of leaves shorter than $s/2$ is at most $C n(\log s)^{1/3}/s$ by (14). This controls the omitted bias too for $s>2$.
+
+Here is the oscillation estimate used twice below. At scale $r$, the squared oscillation over any given cell of width $r$ extended by a fixed multiple of $r$, divided by $r$, has tail at most $C e^{-c u}$ at $u>0$. Hence for any selected multiset of cells of bounded multiplicity, the expected sum of these variables is at most $u$ times the expected count plus $C(1+\ell/r)e^{-c u}$ by integrating the excess at **all** cells. On the short nonempty leaves use dyadic scales $[r,2r)$ from $1/4$ up to $s/2$, classifying by left endpoint and extending by $2r$. The leaves are disjoint, so the multiplicity at each scale is bounded. Take $u$ a sufficiently large constant times $\log s$. Summing yields expected short-leaf energy $O(n(\log s)^{4/3}/s)$.
+
+**Rounding the longer leaves.** Take $k=\lceil\sqrt s\rceil$, $a=s/k$. Round every endpoint $t$ to $a\lfloor t/a+U_0\rfloor$ with a single independent uniform $U_0$ on $[0,1]$. The outside endpoints remain exact. Write $j_i$ for the rounded lengths in grid steps, giving a nonnegative integer vector of sum $nk$. The shared shift gives
+$$
+               E\sum_i|j_i-k|=E_0\sum_i|l_i-s|/a .
+$$
+Indeed conditional on a fixed list, $j_i$ is one of the two nearest grid integers bracketing $l_i/a$, has that mean, and the absolute deviation from the integer $k$ is affine between those two grid integers.
+
+For every deterministic such list $j$, let $G_j$ be the energy of the corresponding nonempty rounded intervals. It is chi-squared with at most $n$ degrees of freedom by independence of the Brownian increments. Give each list weight
+$$
+         w_j=(1+2/(s-1))^{-n} s^{-\sum_i |j_i-k|}.
+$$
+The weights sum to at most one even allowing all integer lists. For the random selected list $J$, use $w_J e^{tG_J}\le\sum_j w_j e^{tG_j}$ and Jensen. For $0<t<1/2$,
+$$
+          t E G_J\le-\tfrac n2\log(1-2t)+E\log(1/w_J).
+$$
+The last term is $O(n s^{-1/2}(\log s)^{4/3})$ by (14). Use $t=s^{-1/4}(\log s)^{2/3}$ for large $s$.
+
+A leaf of length at least $s/2$ has rounded length at most $(1+2a/s)$ times its actual length and stays nonempty for large $s$. The squared errors in its Brownian increment from moving both endpoints, divided by its actual length and summed over these leaves, have expectation $O(n(a/s)\log s)$. Use the oscillation estimate at scale $a$ with at most $2n$ endpoints. Multiplicity is bounded since the long leaves have length at least $s/2$. Apply the triangle inequality in $L^2$ to the vector of increments divided by the original square roots of length. The rounded contribution to its norm is at most $\sqrt{(1+2a/s)E G_J}$ and the error norm is $O(\sqrt{n(a/s)\log s})$. Squaring and adding the short-leaf bounds proves (13).
+
+Together, (11) and (13) identify the limiting least average charge as well as the free average when both $n$ and $s$ diverge. A bridge starting at a selected pin can be more expensive. To use this result near the equal-bin comparison one needs effective finite-length prices with $s$ bounded, or a comparison with the actual costs of the $n$ remaining subtrees. The present limit alone gives at most order $1/s$ after dividing by the root length.

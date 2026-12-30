@@ -202,6 +202,8 @@ open OracleCount.Cart
 #print axioms Layers.slope_remote
 #print axioms Layers.slope_table
 #print axioms Layers.restore_paired
+#print axioms Layers.past_knots
+#print axioms Layers.knot_cell
 #print axioms Layers.line_reserve
 #print axioms Depth.upper_nonneg
 #print axioms Depth.upper_le_bias

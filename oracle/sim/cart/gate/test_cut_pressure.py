@@ -1,4 +1,4 @@
-"""Integer certificate of (78) and (85) in oracle/notes/cart-walls.md."""
+"""Rational checks for the pressure and bridge energy bounds in the CART notes."""
 from bisect import bisect_right
 from functools import cache
 from fractions import Fraction as F
@@ -8,6 +8,58 @@ import unittest
 
 
 class CutPressure(unittest.TestCase):
+    def test_knot_prices(self):
+        # cart-barrier.md (8)-(10). Use a lower bound on pi from
+        # the alternating series in Machin's formula.
+        def atan(m, terms):
+            return sum(F((-1)**i,(2*i+1)*m**(2*i+1)) for i in range(terms))
+        pi = 16*atan(5,16)-4*atan(239,5)
+        self.assertGreater(pi,F(3141592653589793,10**15))
+        def radial(k, d):
+            if k<=d:
+                return F(0)
+            a = (k-d)/2
+            h = F(k,2)
+            if k%2:
+                root = 1+isqrt(int(a*10**32/pi))
+                self.assertGreater(F(root**2,10**32)*pi,a)
+                e = (F(root,10**16)*a**(k//2) /
+                     math.prod(F(j,2) for j in range(1,k,2)))
+            else:
+                e = a**(k//2)/math.factorial(k//2-1)
+            # Integrate the Taylor upper polynomial of even order.
+            v = F(0)
+            for j in reversed(range(129)):
+                v = 1/((h+j)*(h+j+1))-v*a/(j+1)
+            self.assertGreater(v,0)
+            return 2*a*e*v
+
+        bounds = {2:294529,4:653153,8:1133572,
+                  16:1724097,32:2405524,64:3144029}
+        weights = [F(1)]
+        for n in range(2,65):
+            weights.append(F(0))
+            for j in reversed(range(1,n)):
+                weights[j] += weights[j-1]/(n-1)
+            self.assertEqual(sum(weights),n)
+            if n in bounds:
+                d = F(bounds[n],10**6)
+                debit = sum(p*radial(j,d) for j,p in enumerate(weights) if j)
+                self.assertLess(debit,d)
+        # At n=2 the positive-radius acceptance rule is attainable.
+        # Reversing the estimate with its odd polynomial gives the
+        # opposite comparison, equivalently integrate a normal density.
+        def integral(d):
+            e = 1-d
+            x = isqrt(int(e*10**32))
+            self.assertLessEqual(F(x*x,10**32),e)
+            s = sum((-e/2)**j/math.factorial(j)*F(2,(2*j+1)*(2*j+3))
+                    for j in range(16))
+            self.assertGreater(s,0)
+            self.assertLess(F(79788455,10**8)**2*(16*atan(5,17)-4*atan(239,4)),2)
+            return F(79788455,10**8)*e*F(x,10**16)*s
+        self.assertGreater(integral(F(294528,10**6)),F(294528,10**6))
+
     def test_two_ends(self):
         # Equations (82)-(85). Rational estimates in each box.
         def lo(x):
