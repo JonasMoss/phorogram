@@ -427,6 +427,16 @@ open OracleCount.GridCone
 #check stable_visit_rate_sparse
 #check visitLongEnds.high
 #check stable_visit_rate_high
+#check visitLongEnds.subdivide
+#check visit_bounded_cuts
+#check stable_visit_rate_bounded
+#check visit_high_interval
+#check visit_high_sign
+#check visit_high_tubes
+#check visit_high_retain
+#check visit_high_apart
+#check visitHighEnds.disjoint
+#check stable_visit_rate_disjoint
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -2107,3 +2117,33 @@ open OracleCount.GridCone
 #print axioms VisitWitness.sparse_ends
 #print axioms visitBothComparison.sparse_ends
 #print axioms visit_splice_many
+
+#print axioms visit_bounded_budget
+#print axioms VisitWitness.width_tests
+#print axioms visitSparseComparison.bounded_ends
+#print axioms visit_bounded_cuts
+#print axioms VisitWitness.bounded_ends
+#print axioms VisitWitness.disjoint_ends
+#print axioms visitBoundedComparison.disjoint
+#print axioms VisitSections.pieceWidths.span
+#print axioms visitHighEnds.disjoint
+#print axioms visit_edge_affine
+#print axioms visit_high_apart
+#print axioms visit_high_interval
+#print axioms visit_high_retain
+#print axioms visit_high_sign
+#print axioms visit_high_tubes
+#print axioms visit_inner_rival
+#print axioms VisitSections.long_of_contains
+#print axioms VisitSections.periodic_cuts
+#print axioms stable_visit_rate_bounded
+#print axioms stable_visit_rate_disjoint
+#print axioms visit_refine_end
+#print axioms VisitSections.refine_mass_sdiff
+#print axioms VisitSections.refine_mass
+#print axioms visit_return_cuts
+#print axioms VisitSections.subcount
+#print axioms VisitSections.select_refined
+#print axioms visitLongEnds.subdivide
+#print axioms VisitSections.width_cuts
+#print axioms stable_visit_width_law
