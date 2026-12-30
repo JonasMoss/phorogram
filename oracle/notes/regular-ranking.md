@@ -1356,3 +1356,19 @@ Indeed $4(20\log n)\le n^{-7/12}np_j$ throughout the menu.
 Apply the single-cell bound and sum over at most $n^2$ cells.
 Build with <code>lake build RegularSecond.AIC.LogMenu</code>.
 No human has read this proof.
+
+**Lean.** Write $Z_m=\sum_j(u_j-p_j)^2/(2p_j)$.
+[<code>LogScore.local_scores</code>](../lean/RegularSecond/AIC/LogLocal.lean)
+proves, on the preceding event with observations in $(0,1]$,
+$$
+ |-P\log G_m+P\log f_m-Z_m|\le 2n^{-7/8},\qquad
+ |{-P_n\log f_m}-T_m-Z_m|\le4n^{-7/8}.
+$$
+Both training conventions agree there. Summing the Taylor
+remainders uses $|u_j-p_j|^3/p_j^2\le n^{-7/8}p_j$.
+[<code>LogScore.quadratic_mean</code>](../lean/RegularSecond/AIC/LogLocal.lean)
+gives $E Z_m=(m-1)/(2n)$ exactly for any positive $m,n$ and
+positive cell probabilities. Thus the $Q_m$ of section 13.2
+has mean $-1/(2n)$. Build with
+<code>lake build RegularSecond.AIC.LogLocal</code>.
+No human has read this proof.
