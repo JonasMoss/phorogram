@@ -2789,3 +2789,46 @@ Consequently at either end one can choose the comparison ordinate strictly below
 For a sufficient proof, use the [short terminal price](cart-signed.md#7-a-short-terminal-price-from-the-absolute-maximum) at $l<1.5$. Find prices in these states which at each larger length are covered by (106) through the last band. Use the same observed pin for both updates and for the current payment. Conditional expectation and finite induction down to the terminal rule then give the root price for the true residual. It remains to establish a uniform root price above $3l/L-1$ by a margin proportional to $l$ for all sufficiently large $l$. The [diagnostic](../sim/cart/gate/README.md#two-sided-averaging) tests the sensitivity to the envelopes. It does not verify these inequalities.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) proves (106) in WallStep.two_sided_band given the relative mass inequalities. WallStep.parabola_floor proves the lower bound obtained by restarting at slack zero given the derivative inequality. The Brownian comparison, the derivative inputs and the integrated prices are outside Lean.
+
+## Evaluating the two comparison laws
+
+**Paper.** At a fixed incoming state the [two-sided test](#a-band-that-pays-for-favorable-locations) can use a common free bridge on the middle half, with explicit endpoint weights even for the lowered comparison pins. This leaves only internal monitoring and the signed winner. No human has read this. It awaits independent AI review.
+
+### The two exterior quarters
+
+Use duration-four coordinates $Y(u)=2W(lu/4)/\sqrt l$ after removal of the original chord. At either end the tighter test from (107)–(109) is
+$$
+       Y(u)\le D u+K u^2,\qquad D=d\sqrt l/2,\qquad K=\kappa A/4.
+$$
+Take $\kappa\ge0$. On this first quarter let $D'$ denote the opposite coefficient if that test reaches the quarter, and $+\infty$ otherwise. For the upper bound on reach, round the distance up. Set
+$$
+    e=(-4D'-16K)_+,\qquad a=\min(D,3D'+8K),\qquad b=a+K .
+$$
+Use $D=+\infty$ if there is no test from this end. When both tests are absent the weight is 1. The quadratic
+$$
+                   -e+(a+e)u+K u^2
+$$
+is below both parabolas on $[0,1]$, since the differences are affine and ordered at both endpoints. Lower the comparison pin to $-e$ and use the larger of the two tangents at 0 and 1. This polygon joins $-e,(a-e)/2,b$ at $0,1/2,1$. It is still below the incoming test throughout the quarter. At the boundary with the search impose both adjacent constraints. For a looser bound from a single incident upper parabola $D u+K u^2$ active through the whole quarter, use the chords instead, taking $e=0$, $a=D+K/2$, $b=D+K$. Omit any other restrictions on this quarter in the loose comparison.
+
+For either polygon let $y=Y(1)$ in the inward orientation, $c=a-y$, $r=b-y$, $M(t)=\phi(t)+t\Phi(t)$. The weight relative to the free bridge's search law, up to a constant independent of $y$, is zero for $r\le0$ and otherwise
+$$
+         e^{-ey}\big[M(c)-e^{2r(r-c)}M(c-2r)\big].                \tag{110}
+$$
+Indeed the changed transition density gives $e^{-ey-e^2/2}$. Conditional on the two outer-quarter ordinates the midpoint gap is $(c-Z)/2$ with $Z$ standard normal. The first linear piece, divided by inward contact slack, weights by the positive part of this gap up to constant factors. On the second piece multiply by $1-\exp(-2r(c-Z))$ on $Z<c$ by reflection. Complete the square to get (110). Use positive gaps first and pass to the entrance law. In the tighter comparison one may lower the endpoints of the original law by the same small slacks at its contacts. A line through the whole quarter is recovered at $a=b,e=0$.
+
+If the loose test instead reaches only $0<q<1$ within this quarter, use its chord of slope $h$ through $q$ and then release. The weight is
+$$
+                  \sigma M((h-y)/\sigma),\qquad
+                  \sigma=\sqrt{1/q-1}.
+$$
+Indeed $Y(q)/q$ has conditional law $N(y,\sigma^2)$, and the contact weight on the first piece is proportional to $(h-Y(q)/q)_+$. The weights at the two ends multiply, by the bridge decomposition given the two search endpoints. Their constants cancel separately for each pair of ratios in (105).
+
+### What the residual calculation estimates
+
+Use any bounded trial value $V$ on a bounded range of lengths and incoming states including the leaves, setting $V$ equal to the [short price](cart-signed.md#7-a-short-terminal-price-from-the-absolute-maximum) there. Let $B(s)$ be a lower bound from (106) for the conditional mean of the local signed payment plus the two **trial** values on the children, at state $s$. Use the full signed history to select the states. With $s_0$ the starting state,
+$$
+       E K_R \ \ge\ V(s_0)+ E\sum_{s\ {\rm internal}}(B(s)-V(s)).      \tag{111}
+$$
+Indeed the terminal mean is sufficient by conditioning on the signed history. Add and subtract the trial values along the tree. The sum of the actual local payments plus child trials less parent trials telescopes, and all comparisons are in conditional expectation at the reached nodes. Each comparison concerns one step only, so it does not require an induction hypothesis that the trial prices themselves are valid. In particular a negative residual is a debit. The distribution of states in (111) is still the original one. Replacing it by the loose law at every node has no justification from (105).
+
+The [mesh calculation](../sim/cart/gate/README.md#residuals-on-reached-states) targets this expression. The deterministic work still required consists of enclosing the one-step means and controlling the signed sum of residuals on every sufficiently long root. Neither requirement is discharged by the numerical experiment.

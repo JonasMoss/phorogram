@@ -762,3 +762,62 @@ profile gives neither transition enclosures nor a bound on the cost
 of the missed states. The simulated values give no lower bound on the
 long-root risk. Test the two actual propagated envelopes before
 scaling up a continuum calculation.
+
+### Residuals on reached states
+
+**Simulation.** Evaluate [the residual sum (111)](../../../notes/cart-walls.md#what-the-residual-calculation-estimates)
+on states collected along the signed mesh tree, using the derivative
+floor at curvature 0.4 with the actual reaches. Use the preceding
+synthetic direct-image table **only as trial prices**. At each
+reached node recompute the local averages using the two propagated
+curves. The realized column telescopes with actual pins on the mesh.
+The three following columns use loose averages, both ratios, and both
+ratios with a guard on small samples. The last column removes favorable
+mass from the band update. In all cases include the common 1 once.
+
+~~~sh
+g++ -std=c++17 -fopenmp -O3 -Wall -Wextra renewal.cpp -o /tmp/cart-renewal
+export OMP_NUM_THREADS=4
+for R in 24 32 40 48; do /tmp/cart-renewal --residual "$R" 256 6400 .4; done
+~~~
+
+| Root | Trial | Realized | Loose | Both | Guard | Adverse only |
+|---:|---:|---:|---:|---:|---:|---:|
+|24|3.20674|3.29509|3.19917|3.11251|3.11043|2.61899|
+|32|3.16963|3.26338|3.17351|3.08286|3.08057|2.67051|
+|40|3.17261|3.22824|3.16859|3.07340|3.07012|2.70438|
+|48|3.15563|3.24106|3.14850|3.04643|3.04342|2.71495|
+
+Use 256 paths per root at 1,024 steps per unit from the profile
+generator. For each nearest length index $i$ reuse 6,400 free proposals
+from the synthetic sampler with seed $22548+i$. In the comparison
+averages round the parent length to $i/6$ for both the local mean
+and its subtracted trial value. Keep the fractions of active domain,
+rounding their edges in the search to the nearest of 32 steps. Apply
+the mesh constraints and [the exterior weights (110)](../../../notes/cart-walls.md#the-two-exterior-quarters),
+dropping constants. For the tighter test impose the smaller coefficient
+from the outer-quarter calculation also through the original inward
+reach, even when the opposite constraint would no longer require it.
+Estimate the Mills tail in (110) beyond 10 by five asymptotic terms.
+Use the 129-site slope estimate for outgoing labels as for incoming
+ones. Interpolate parent and child trials in length, using (6) itself
+below 1.5. The trials at larger lengths are fixed from 1,600 bridges
+per length, seed $483+i$, four extents, curvature 0.4, slope decrease
+0.08 and one extra eighth.
+
+The guard suppresses a favorable update after initialization unless
+the previous tighter weights have $(\sum w)^2/\sum w^2\ge10$.
+If no loose weight survives use zero as the mean. The grouped outputs
+show the length bin's lower edge, node count, the five residual sums
+and counts of four diagnostics. All except the edge are scaled by
+$L/R$ per path. The final fractions are for no loose weight, no
+tight weight, tight effective sample size below 20 and some endpoint
+lowering. At 48 they are 0, 0.10332, 0.17950 and 0.23856. The guarded
+score drops by 0.00301. The largest negative contributions to the
+guarded residual occur on $[8,16)$ and $[16,48]$ with losses 0.05445
+and 0.04422 respectively.
+
+The experiment reuses proposals across many nodes and thresholds.
+It controls neither the search mesh error nor rounding or sampling
+errors in the two ratios. Even a proof at these four lengths would
+leave the long-root comparison open.
