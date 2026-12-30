@@ -1,5 +1,6 @@
 module
 public import GridCounts.StableVisitBias
+public import GridCounts.StableVisitMenuBound
 import Mathlib.Tactic
 
 /-! # Choosing the strip comparison from an exterior list
@@ -35,32 +36,16 @@ theorem visit_exchange_menu (T : α → VisitScheme k) (U : α → ι → Set (F
     let F := fun a => ⋃ f : ι → Bool, ((T a).restrict (visitMask (U a) f)).swap D '' E a
     2^(Fintype.card ι)*μ.real (⋃ a, E a) ≤ exp (4*J*κ*(H+κ)) * M * μ.real (⋃ a, F a) := by
   intro μ F
-  have hF (a : α) : MeasurableSet (F a) :=
-    MeasurableSet.iUnion fun _ => VisitScheme.measurableSet_image _ _ (hE a)
-  have he (v : Fin k → ℝ) (a : α) (ha : v ∈ F a) :
-      a ∈ L v ∧ ((L v).card:ℝ) ≤ M := by
-    obtain ⟨f,w,hw,rfl⟩ := Set.mem_iUnion.mp ha
-    rw [hL a _ w]
-    · exact hm a w hw
-    intro i hi
-    simp [VisitScheme.restrict_heights,visitExchange,hi]
-  by_cases hne : ∃ a, (E a).Nonempty
-  · obtain ⟨a,v,hv⟩ := hne
-    have hM := (Nat.cast_nonneg _).trans (hm a v hv).2
-    have hc (w : Fin k → ℝ) : ((univ.filter fun a => w ∈ F a).card:ℝ) ≤ M := by
-      by_cases hw : ∃ a, w ∈ F a
-      · obtain ⟨a,ha⟩ := hw
-        refine le_trans (Nat.cast_le.mpr (card_le_card ?_)) (he w a ha).2
-        exact fun b hb => (he w b (mem_filter.mp hb).2).1
-      push Not at hw
-      simpa [hw] using hM
-    have hs := sum_le_sum (s:=univ) fun a _ =>
-      visit_exchange_bias (T a) (hd a) (g a) hu hκ hH (hE a) (h a) (hp a)
-    rw [← mul_sum,← mul_sum] at hs
-    rw [mul_assoc (exp _)]
-    exact (mul_le_mul_of_nonneg_left (measureReal_iUnion_fintype_le E) (by positivity)).trans
-      (hs.trans (mul_le_mul_of_nonneg_left (visit_sum_multiplicity μ hF hc) (exp_pos _).le))
-  have h0 (a) : E a = ∅ := Set.not_nonempty_iff_eq_empty.mp (fun ha => hne ⟨a,ha⟩)
-  simp [F,h0]
+  let N := (2:ℝ)^Fintype.card ι
+  have hN : 0 < N := by unfold N; positivity
+  let A := exp (4*J*κ*(H+κ))
+  have hA := div_pos (show 0 < A from Real.exp_pos _) hN
+  have he (a) : μ.real (E a) ≤ (A/N)*μ.real (F a) := by
+    rw [div_mul_eq_mul_div,le_div_iff₀' hN]
+    exact visit_exchange_bias (T a) (hd a) (g a) hu hκ hH (hE a) (h a) (hp a)
+  have hh : μ.real (⋃ a, E a) ≤ (A/N)*M*μ.real (⋃ a, F a) :=
+    visit_menu_bound T U L hL hA.le hE hm he
+  rw [div_mul_eq_mul_div,div_mul_eq_mul_div,le_div_iff₀' hN] at hh
+  exact hh
 
 end OracleCount.GridCone
