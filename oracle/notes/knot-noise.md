@@ -10003,6 +10003,183 @@ scores, controls and stopping sites of 40 synthetic paths at
 each shift using a separate decoder and centred recurrence.
 Replay with the driver without arguments.
 
+#### An obstruction to enclosing the finite scores on boxes
+
+**Result (Computer-assisted).** Let $k=64$ or $512$. Fix a
+nonempty finite set $J$ of sites at least $k+16$ and put
+$$
+ F=\max_{j\in J}\{B(0,j)-B(k,j)\}.
+$$
+Use the original cell law, writing $1/g=0$, or the
+[integer law](#rounding-the-two-finite-scores) at $g=16,128,512$,
+in the original score units. Give the calculation every cell from
+$k$ onwards for free. Conditional on that information, partition
+the first $k$ cells into at most $N$ product sets. Each set may
+restrict a whole cell arbitrarily, with one restriction per cell.
+Suppose $U$ is constant on each set and $U\ge F$ almost surely.
+Then
+$$
+ E(U-F)\ge {k\over64}
+ \left(5.5 N^{-8/(7k)}-{20\over g}\right).
+$$
+
+For $k=64$ this applies both to $J=\{944\}$, whose mean is the
+[finite score difference](#two-ordinary-finite-scores), and to the whole terminal strip.
+An expected overestimate at most $0.2$ requires more than $10^{80}$
+leaves in the original law, $10^{66}$ at $g=128$ or $10^{76}$
+at $g=512$. For $k=512$, an overestimate at most $0.03$ after
+division by $kh$ requires more than $10^{619}$ leaves in the
+original law or $10^{517}$ at $g=128$.
+
+This covers adaptive subdivision with product leaves. It bounds
+the cost of attaining a given precision. It does not bound the number of
+operations after merging states, or cover integration of a varying
+function on each leaf. The [checker](../sim/homogeneous/check-product-leaves.py)
+verifies the numerical inequalities. A second AI agent reviewed
+the proof. No human has read this.
+
+**Proof.** Write $\tau=h^{3/2}$ and $Z_i$ for the signed standard
+increment, using its lattice value in the rounded law. Choose a
+winning $j$ and a maximising path for $B(0,j)$, breaking ties
+deterministically. For $0\le i<k$ let $a_i=|q-2s|$ at interior
+position $s$ of a gap of length $q$, and zero at a cut. The
+$m=7k/8$ largest of these, with index set $I$, satisfy
+$$
+ \prod_{i\in I}a_i\ge 6.66^m,
+ \qquad \sum_{i<k}a_i\le15k.
+$$
+Indeed at most $k/16$ gaps start before $k$ and each contributes
+at most two zeros. The product is
+$\min_{1\le r\le30} r^{m-k}\prod_{i<k}\max(r,a_i)$
+over integer $r$, with equality attained at the $m$-th largest
+value. For each $r$ minimise the product by trying the first gap
+$q=16,\ldots,32$, retaining its first $\min(q,k)$ entries and
+recursing on the remaining length. Maximise the sum in the same way.
+
+For a leaf of positive probability $p=\prod_i p_i$, let $p_i$
+be the probability of its restriction on cell $i$. Let $d_i$
+denote the distance from $Z_i$ to its essential upper or lower
+endpoint on the leaf, in the direction improving the chosen path's
+interior term $\tau(q-2s)Z_i$. Then
+$$
+ U-F\ge \tau\sum_{i\in I}a_i d_i .
+$$
+Indeed one may approach those endpoints simultaneously while
+holding the other cells fixed. The subtracted score uses none of
+the changed cells. For the almost sure assertion, first fix the
+endpoint, path and index set and apply Fubini on each product
+leaf to the inequality for this particular path. There are only
+finitely many choices.
+
+Given the leaf, let $Q_i$ be the conditional rank of $Z_i$, using
+an independent uniform fraction of its atom in case of ties.
+Thus $Q_i$ is uniform on $[0,1]$. Write $V_i=\min(Q_i,1-Q_i)$.
+The original normal density is at most $0.4$ and every lattice
+atom has mass at most $0.4/g$. Consequently
+$$
+ d_i+\xi_i/g\ge 2.5 p_i V_i ,
+$$
+where $\xi_i$ is the fraction of the atom on the improving side.
+Indeed in the lattice case at most $g d_i$ distinct values lie
+strictly on that side, and restricting the cell can only decrease
+their unnormalised masses. In either direction the fraction has
+mean $1/2$ given all actual cells, since the winner was selected
+before breaking the rank ties.
+
+Apply the arithmetic-geometric mean inequality on $I$. In the
+product of $p_i V_i$ one may include all $k$ indices for a lower
+bound. Now $E\log V_i=-1-\log2$ and $E\log p\ge-\log N$ by
+the entropy bound. Jensen's inequality therefore gives
+$$
+ E(U-F)+{15k\tau\over2g}
+ \ge 2.5\tau m(6.66)
+ \exp\left\{{-\log N-k(1+\log2)\over m}\right\}.
+$$
+Use $0.0409<\tau<0.041$ and $e<2.719$ to finish.
+
+#### A limit on pathwise estimates from short windows
+
+**Proposition (Paper).** At $d=1.9,m=16,h=19/160$, consider an
+additive estimate on the complete centred cell graph. Suppose that
+for a fixed integrable function $H$ of $r$ consecutive cells,
+almost surely for each $N\ge16$,
+$$
+ B(0,N)\le h\sum_{i=0}^{N-1}H(Z_i,\ldots,Z_{i+r-1})+R_N .
+$$
+Here $Z_i$ denotes a whole independent cell. Allow a remainder
+bounded above by a fixed constant plus a bounded number of deterministic translates
+of fixed integrable functions of at most $r$ consecutive cells.
+For every $16\le n\le32$ with $n\ge r$,
+$$
+ E H\ \ge\ \sqrt{\pi n h/2}-(nh)^2/6.
+$$
+This exceeds $0.888$ at $n=22$ and $1.125$ at $n=16$, by squaring
+with $\pi>3.14159$. Thus no such estimate on at most 22 cells
+can put $P_G$ below $0.872$. A second AI agent reviewed
+the argument. No human has read this.
+
+For example, a pathwise estimate at each step can have an extra
+difference of potentials that telescopes along the chosen path.
+It is covered if each endpoint potential is bounded in absolute value
+by an integrable function of such a window, as for finitely many
+states with integrable local potentials. A fixed translation of all
+windows is harmless. The obstruction applies to this class of estimates.
+A proof can still use independence
+outside the window, such as a comparison of conditional means.
+
+**Proof.** First repeat one word of $n$ independent cells periodically.
+Every $r$ consecutive cells still have the correct joint law. To
+justify this test even for inequalities with exceptional null sets,
+realise each cell by an independent standard Gaussian triple
+$(u,v,w)$, with increment $\sqrt h\,u$ and sum of drop and rise
+$\sqrt{h(u^2+v^2+w^2)}$. Use independent triples $A_0,\ldots,A_{n-1}$
+and $(C_i)_{i\in\mathbb Z}$, replacing the triple at $i$ by
+$$
+ \sqrt\rho\,A_{i\bmod n}+\sqrt{1-\rho}\,C_i,\qquad 0<\rho<1.
+$$
+The law on each finite list of distinct sites is absolutely
+continuous with respect to the original product law, and each
+window of at most $n$ sites has the original law. Taking expectations
+in the stated inequality gives $E B(0,N)\le Nh E H+O(1)$ in this
+model, uniformly in $\rho,N$. For each fixed $N$ the left side
+converges to the periodic expectation as $\rho\uparrow1$, by
+continuity of the finite maximum and domination by a constant plus
+a finite sum of Gaussian lengths with fixed coefficients.
+
+Write $X_i=Y_i-D_i$, $S_i=\sum_{j<i} X_j$ for $0\le i\le n$,
+summing from zero. In the repeated word the score of a gap of
+length $n$ starting in phase $i$, divided by $nh$, is
+$$
+ \begin{aligned}
+ F_i
+ &=2D_i+\sum_{a=0}^{n-1}(1-2a/n)X_{(i+a)\bmod n}-(nh)^2/6\\
+ &=C+2(D_i-S_i+iS_n/n)-(nh)^2/6,
+ \qquad C=\sum_{a=0}^{n-1}(1-2a/n)X_a .
+ \end{aligned}
+$$
+At $N=32+n-1+kn$ choose a first connector of length
+$16+j$, $0\le j<n$, so that its endpoint has the best phase.
+Repeat the gap $n$ exactly $k$ times and use a last connector of
+length $16+n-1-j$. Both connector lengths admit paths since all
+integer spans at least 16 are feasible. The expected absolute
+connector costs are bounded uniformly in $k$ by the sum over the
+finitely many choices. Letting $k\to\infty$ gives
+$E H\ge E\max_{0\le i<n}F_i$.
+
+Realise the word on one Brownian motion $W$ of length $T=nh$,
+and write $U(t)=W(t)-t W(T)/T$ for its bridge. Then
+$$
+ \max_i(D_i-S_i+iS_n/n)
+ =\max_{0\le i<n,\ 0\le v\le1}
+    \{-U((i+v)h)-v W(T)/n\}.
+$$
+The phase $i$ is always an integer. The extra parameter $v$
+merely evaluates the minimum in that cell. The right side is
+convex in $W(T)$ with $U$ fixed. Since $W(T)$ is centred and
+independent of $U$, conditional Jensen bounds its expectation
+below by $E[-\min U]=\sqrt{\pi T/8}$, using the bridge reflection
+tail $e^{-2x^2/T}$ for $x\ge0$. Now $E C=0$, proving the claim.
+
 #### A lower bound on the error from local comparisons
 
 **Result (Paper).** There are constants $c,C>0$ such that
@@ -22751,7 +22928,9 @@ the [difference of two finite mean scores](#two-ordinary-finite-scores)
 and the probability of a block with no common cut. Alternatively
 bound the upper expectation over the final 32 sites directly.
 The [finite grid](#rounding-the-two-finite-scores) controls discretisation
-error in both approaches. The [sampled upper bounds](#testing-the-two-finite-expectations-with-stored-bits)
+error in both approaches. Avoid [constant bounds on product sets](#an-obstruction-to-enclosing-the-finite-scores-on-boxes)
+and [short pathwise estimates](#a-limit-on-pathwise-estimates-from-short-windows).
+The [sampled upper bounds](#testing-the-two-finite-expectations-with-stored-bits)
 clear both targets on the expectations (**Simulation**).
 Both recursions can use the same cells. Their difference stops
 changing once all paths across a block share a cut.

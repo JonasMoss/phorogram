@@ -67,7 +67,7 @@ def global_reports(tmp):
 
 
 def guard_tests(tmp):
-    guarded = ["check-banded-filter", "check-finite-scores",
+    guarded = ["check-banded-filter", "check-finite-scores", "check-product-leaves",
                "global-check", "global-regression", "check-response", "check-exclusions",
                "check-fractional", "check-half-bridge", "check-three-noise",
                "check-local-cylinders", "strip-e"]
@@ -487,6 +487,8 @@ def verify(tmp, pool, quick, jobs):
                                        diagnostic=b"Pressure matrix checks passed")
     tasks["finite scores"] = partial(run, PYTHON, "check-finite-scores.py",
                                      diagnostic=b"512 upper cap cost in millionths")
+    tasks["cell partitions"] = partial(run, PYTHON, "check-product-leaves.py",
+                                       diagnostic=b"Product partition bounds passed")
     tasks["cyclic covariance"] = partial(run, PYTHON, "check-banded-filter.py",
                                          *(["--check"] if quick else []),
                                          diagnostic=(b"523 cyclic terms passed" if quick else
