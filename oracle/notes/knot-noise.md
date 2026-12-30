@@ -22,7 +22,9 @@ There are two ways to check the upper score. One uses
 [averages of score vectors](#averaging-several-next-vectors)
 with [one-cell integrals](#integrating-a-certificate-row).
 The other [groups successive bins](#keeping-the-best-split-inside-each-group)
-into a matrix indexed by durations. The
+into a matrix indexed by durations. With sixteen cells
+per floor, its [first 25 group sizes](#a-window-measured-from-the-preceding-cut)
+cannot meet the proposed budget (**Computer-assisted**). The
 [separate score estimates](#a-matrix-using-only-the-previous-duration)
 suggest a margin at sixteen cells per floor (**Simulation**).
 The [remaining calculation](#what-remains-to-certify) gives a
@@ -4778,6 +4780,204 @@ persisting just below the respective targets by continuity
 for each fixed $k$ (there are finitely many lists).
 An independent AI agent checked the proof and code. No human
 has read this.
+
+#### A window measured from the preceding cut
+
+**Result (Computer-assisted).** At $m=16,d=1.9$ no group of
+at most 25 bins can certify $P_G<0.872$ by this grouped
+matrix. The following strict lower bounds on $z_k$ use
+a single rule for choosing competing splits. They do
+not give lower bounds on $P_G$.
+An independent AI agent checked the proof and the
+[rational bounds](../sim/homogeneous/check-local-pressure.py).
+No human has read this.
+
+| $k$ | 3 | 4 | 5 | 6 | 7 | 8 | 9–10 | 11–12 | 13–16 | 17–20 | 21–24 | 25 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| lower bound | 1.25 | 1.17 | 1.11 | 1.07 | 1.05 | 1.02 | .99 | .96 | .93 | .90 | .88 | .874 |
+
+**Choosing the splits.** First rescale the cells by the
+common radial tilt as in the duration matrix. Their drops
+and rises can now be generated from independent standard
+Brownian cells, with multiplier $\theta h^{3/2}$ on the
+noise coefficients in sites. In particular fresh Brownian
+paths inside the cells suffice. The radial change of measure
+is only on the cell drops and rises.
+
+Set $n=k-2$ and start at site zero. For each of the first
+$n$ durations look at the window of $L=12$ cells starting
+16 cells after the preceding cut. Write $W$ for the
+standard Brownian path on this window starting from zero.
+Let $T$ minimise $B_t=W_t+\mu t$ there, with $\mu=0.14$.
+Use the cut cell at index $e=\lfloor T\rfloor$ of the
+window, giving duration $16+e$. To lower bound the cut
+score we may use the height of $W$ at $T$. Its true
+minimum in the cell can only increase the score since
+both adjacent durations are positive. Leave the last two
+durations $u,q$ free on $16,\ldots,32$.
+
+The windows are disjoint since each new start is at least
+16 cells later. For fixed span and final duration, prefix
+choices that first differ at a given window use disjoint
+events. The same prefix then determines $u$ uniquely.
+Every window fits within its group's span since a duration
+of at least 16 follows it. Thus one can sum the integrals
+on these events without overcounting. Equivalently,
+after summing over labels one integrates over $n$
+independent windows and sums over $u,q$. For a direct
+verification, fix all $e$'s and both terminal durations
+first. The windows are at deterministic positions and
+the remaining cells have their product law. Summing over
+the $e$'s reassembles the integral over independent windows.
+
+**One window.** Use a common trial law $Q$ on $B$,
+independent across windows, and let $K$ be an upper bound
+on its entropy relative to Brownian motion with drift
+$\mu$. Write $D=B_0-B_T$, $Y=B_L-B_T$,
+$f=L-1-e$ and $H_i=B_i-B_T$. With following duration
+of independent mean $a$, the mean window score in noise
+units is at least
+$$
+ G(a)=E_Q\left[(16-e)D+(a-2f)Y+2\sum_{i=1}^{L-1}H_i
+ +\mu\{(16+e)T-e(e+1)-a(L-T)+f(f+1)\}\right].
+$$
+Indeed sum the continuation coefficients on the left
+and right by parts and insert $W_t=B_t-\mu t$. In
+particular the rightmost ages $1,\ldots,f$ in the window
+give the correction $f(f+1)$.
+
+Let $\nu$ be the law of $16+e$ and $\tau$ the terminal
+law in the checker. Use three independent draws from
+$\tau$ for the preceding duration $p$ and the last two
+$u,q$. Write $\bar\nu,\bar\tau$ for their means. Let
+$A,D_0$ be the usual mean cubic and mean duration for
+$(n\nu+2\tau)/k$. Define $C$ as $h^3/(2k)$ times the
+expected sum of $(b-2j)^2$ over all continuation cells
+outside the windows. Here $b$ denotes the current
+duration and $j$ its age. Start at age one or, after a
+window, at $L-e$. Stop before age $16$ when another
+window follows, otherwise before $b$.
+
+Jensen in the row with the trial windows and terminal
+durations, followed by averaging over $p$, gives
+$$
+\begin{aligned}
+ \theta w(zhD_0+A)\ \ge\ &
+ \tfrac32D_0(w^2-1-2\log w)+C\theta^2\\
+ &+\frac{2H(\tau)-nK+g(\theta)}{k}
+ +\theta h^{3/2}\frac{(n-1)G(\bar\nu)+G(\bar\tau)}{k},
+\end{aligned}
+$$
+where $w=\sqrt v$ and
+$g(\theta)=E[\log M_{p,b_1}(\theta)+\log M_{u,q}(\theta)]$,
+$b_1\sim\nu$ independent of $p$. These are the two cut
+cells outside the windows. All remaining uncovered cells
+give the displayed Gaussian factor. The two terminal
+entropies come from the free choices of $u,q$ and the
+vector terms cancel by the identical laws of $p,q$.
+There is no further entropy for the hidden $e$'s.
+Use the same quadratic test as for single durations,
+with secants for $g$ at $0.42$ of step $10^{-5}$.
+
+**Trial law on a window.** First describe it relative
+to standard Brownian motion on $B$. By the
+[two-sided meander law](critical-curve.md#2-two-sides-of-a-brownian-minimum),
+$T$ has the arcsine law on $[0,L]$. Conditional on $T$
+the sides from the minimum are independent meanders.
+On a side of length $x$, the endpoint divided by
+$\sqrt{x}$ is Rayleigh. Conditional on the endpoint
+the side is a radial three-dimensional Brownian bridge.
+
+Use the following representation of a side. Take
+$Z=(Z_1,Z_2,0)$ with two independent standard normals and
+an independent standard three-dimensional Brownian bridge
+$U$ of length $x$. At distance $r$ from the minimum take
+the norm of
+$$
+ (r/\sqrt x)Z+U_r .
+$$
+Rotational invariance gives the stated conditional law.
+For $x>0$ put $\psi(r)=\sqrt{3/x^3}\,r(x-r)$. It vanishes
+at both endpoints and $\int_0^x(\psi')^2=1$. Thus the
+bridge has an independent standard normal vector coefficient
+on $\psi$, by Gaussian projection in each coordinate.
+In the trial, replace the endpoint vector by $sZ$ and
+the bridge coefficient $V$ by $cZ+\sqrt{1+g}\,V$,
+using the original independent normals. This changes
+the relative entropy by at most
+$$
+ s^2-1-2\log s+c^2+\tfrac32(g-\log(1+g)).
+$$
+This follows from the chain rule for the joint Gaussian
+law and data processing under the norm. The endpoint
+has mean $\sqrt{\pi/2}\,s\sqrt{x}$. At an internal
+integer point $i$ sites from the outer end of this side,
+put $r=x-i$ and
+$$
+ m=s r/\sqrt{x}+c\psi(r),\qquad
+ b=\sqrt{ir/x+g\psi(r)^2}.
+$$
+The three independent coordinates have variances
+$m^2+b^2,m^2+b^2,b^2$. By uniform direction in three
+dimensions the mean height is
+$$
+ \sqrt{8/\pi}\int_0^1\sqrt{b^2+m^2(1-u^2)}\,du.
+$$
+It is convex and increasing in $m,b\ge0$.
+
+**Rational enclosures.** Write $T=t_e(u)$, $0<u<1$,
+using $t_0(u)=u^2$, $t_{L-1}(u)=L-(1-u)^2$, and
+$t_e(u)=e+u$ otherwise. Split each unit interval into
+eight equal parts. Choose the part with mass $P$
+proportional to the piecewise linear weight at its
+midpoint, given in the checker at $0,1/2,1$ for each $e$.
+Within the part take $u$ uniform. Write $t=E T$ there,
+computed exactly by Simpson's rule. The time entropy is
+at most the average of
+$$
+ \log(8P\pi\sqrt{\Delta}),\qquad
+ \Delta=\begin{cases}
+ (L-t)/4 & e=0,\\
+ t/4 & e=L-1,\\
+ t(L-t)&\text{otherwise}.
+ \end{cases}
+$$
+Indeed the reference density in $u$ is
+$t_e'(u)/(\pi\sqrt{T(L-T)})$. Cancel the endpoint
+factors and use concavity of log. To get $K$, add the
+two mean side costs and
+$\mu(E_Q D-E_Q Y)+L\mu^2/2$ for the drift.
+
+Use the two interpolated scales $s$ from the checker
+at the midpoint of the part. On each side take
+$c=0.16\lambda,\ g=0.11\lambda$ with
+$\lambda=(E x/L)^{3/2}$ rounded down to $10^{-18}$.
+The endpoint means have the chord lower bound and the
+Jensen upper bound for $\sqrt{x}$, choosing the correct
+direction even if $a-2f<0$. For internal heights use
+the chord lower bounds on the conditional means of $m,b$
+and then the convexity of the mean norm. Indeed as
+functions of $x\ge i$, both $m$ and $b$ are increasing
+and concave. For $m$ expand it as
+$s\sqrt{x}-(s-\sqrt3 c)i/\sqrt{x}-\sqrt3 c i^2/x^{3/2}$.
+For $b^2$, putting $z=i/x$, differentiate
+$i[1-z+3gz(1-z)^2]$ twice in $x$. The sign of the
+second derivative is that of $-1+3g(1-6z+6z^2)\le0$
+and the first derivative is nonnegative. The required
+compositions in $u$ preserve concavity. On the short
+side $x=u^2$ or $(1-u)^2$ only the endpoint is used and
+its square root is affine.
+
+Finally for $z=m^2/(m^2+b^2)$ use the expansion
+$\int_0^1\sqrt{1-zu^2}\,du=1-\sum_{j\ge1}a_j z^j$
+with $a_j=|\binom{1/2}j|/(2j+1)>0$.
+The negative tail after twelve terms costs at most
+$z^{13}(1-\pi/4-\sum_{j=1}^{12}a_j)$ by evaluation at
+one. The code uses rational bounds throughout. For the
+last step use the tangent to $\log w$ listed in the
+checker for each column of the table. The quadratic
+margin is positive for each individual integer $k$ in
+the column.
 
 #### Integrating all splits on the same cells
 
@@ -17442,16 +17642,14 @@ a smaller one using the [height menu](#reading-one-cell-at-a-time).
 
 **First calculation to try.** On the upper side, use
 [groups of bins](#keeping-the-best-split-inside-each-group).
-The rational checks exclude groups of one through seven for
-this budget. Start at eight. Try several positions at once
-for each of the internal cuts, using the minimum on a
-window of cells. The [fixed list limitation](#choosing-five-cuts-together)
-shows how many alternatives are needed. A low necessary
-bound by itself gives no sufficient test.
-For surviving sizes, estimate the difference between taking
-the best split and summing over splits at fixed span and
-last duration. Price the whole group on the **same** cells.
-A loss of correlation here recreates the original obstruction.
+The [moving windows](#a-window-measured-from-the-preceding-cut)
+exclude all sizes up to 25. The
+[full group samples](#integrating-all-splits-on-the-same-cells)
+suggest large gaps at those sizes. Probe much larger groups
+before attempting another integration. Estimate the whole
+group on the **same** cells, checking the distribution of
+weights across paths. The effective fraction already drops
+below five percent at sixteen bins in the direct simulation.
 
 On the lower side try the [cell states](#reading-one-cell-at-a-time)
 with one phase interval and [averaged vectors](#a-lower-bound-with-averaging).
