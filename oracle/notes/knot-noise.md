@@ -3311,6 +3311,257 @@ $[\mu-\epsilon,\mu+\rho+\epsilon]$. This construction
 does not round the transition scores separately, which
 could destroy the quadratic structure.
 
+**Separate lists (Paper).** An independent AI agent checked
+this proof. No human has read this.
+ If the two sides may use different
+lists, one can obtain width $\delta$ with
+$O_{d,m,S,r}(\delta^{-b})$ vectors on each side, at fixed
+data of the state graph. In particular no logarithm from
+clipping is needed in this estimate.
+
+To see this use a small $u>0$ and clip at $K=u^{-1/2}$,
+so $M=O(u^{-1/2})$ and $\epsilon=O(u)$ for the Brownian
+inputs. For bounded letters just keep their fixed bound.
+In each support split the reachable vectors after $J$ steps
+into shells
+$$
+ 2^j\le1+\|v\|_{\rm osc}<2^{j+1},\qquad j\ge0.
+$$
+Take the representatives separately in each nonempty shell,
+with radius $u4^j$ there. The preceding volume estimate
+uses $O((1+1/(u2^j))^b)$ vectors per shell. Since
+$2^j\le1+2JM=O(u^{-1/2})$, the sum is $O(u^{-b})$.
+Route each clipped output to a representative in its own
+shell. At output norm $s$ the oscillation error is at most
+$u(1+s)^2$, hence is bounded by a fixed constant uniformly
+in $u$.
+
+Use a stationary law on a closed class of this routing.
+The output norm $s$ has second moment bounded independently
+of $u$. Indeed over the last $J$ steps the exact clipped
+updates from the same starting vector would give norm at
+most twice the sum of their maximum absolute edge scores
+by the support argument. These maxima have uniformly
+bounded second moments by the original cell bound.
+The routed updates introduce only bounded error on each of
+the $J$ steps, since the exact updates do not expand the
+oscillation of a difference on equal supports. Thus in
+stationarity the mean oscillation error is $O(u)$.
+
+Now apply the Poisson shift on that class twice, once for
+the minimum difference on each routed transition and once
+for the maximum. This gives two lists whose respective
+bounds on the clipped system are the stationary means of
+those two rewards. Their difference is exactly the stationary
+mean oscillation error. Each bound changes by at most
+$\epsilon$ on the original scores. Choosing $u$ a sufficiently
+small constant times $\delta$ proves the claim.
+
+#### How many vectors each side requires
+
+**Theorem (Paper).** Fix $d>0$, $m\ge2$ and $G$ with the
+original Brownian inputs. Let $K_-(\delta)$ and $K_+(\delta)$
+be the minimum list sizes to certify $hP$ within $\delta$
+from below and above respectively in (PV), allowing its full
+choice of routings. For either sign, as $\delta\downarrow0$,
+$$
+ K_\pm(\delta)=\Theta_{d,m}(\delta^{-(4m-2)})
+$$
+for these vector comparisons. This does not bound the
+complexity of other integration algorithms. The upper estimate
+is the separate-list bound above. An independent AI agent checked the proof. No human has read this.
+
+We prove the lower estimate. Divide times by $h$, noise
+heights by $h^2$ and scores by $h^3$, so the update formulas
+use unit cell length. This only changes fixed constants,
+and we write $\lambda,\delta$ for the pressure per cell and
+tolerance in these units. Put $M=2m$ and $N=5M$.
+The coordinates we shall need are
+$$
+ I=\{(a,q):q=M-1,M,\quad 1\le a\le q\}.
+$$
+There are $2M-1$ such coordinates. We show that on some
+input box their values have $2M-2$ degrees of freedom up to
+a common shift, and that each coordinate can decide the
+optimal score on a continuation of arbitrary length.
+
+**Accumulated loss of a certificate.** Use the routing of
+the asserted bound, choosing a measurable optimiser in
+(PV) if needed. Start its indices in a stationary law $\pi$
+on a closed class. These vectors have full support by the
+support argument above. Apply $N$ exact updates to the initial
+vector and call the output $V$. With $c$ the sum of the
+$N$ shifts used by the bound and $p_N$ its ending index, put
+$U=v^{p_N}+c\mathbf1$. We have $U\le V$ in the lower proof
+and $U\ge V$ in the upper proof.
+
+Write $H_j(v)$ for the expected maximum after $j$ more
+independent inputs and $\bar H_j=\sum_p\pi_p H_j(v^p)$.
+By stationarity and commutation with shifts,
+$$
+ E[H_j(V)-H_j(U)]=\bar H_{N+j}-\bar H_j-Ec .
+$$
+The left side has a fixed sign. Its Cesàro mean in $j$
+tends to $N\lambda-Ec$ by telescoping and
+$\bar H_j/j\to\lambda$. The limit has absolute value at
+most $N\delta$, since the bound on every row gives
+$Ec\ge N(\lambda-\delta)$ on the lower side or
+$Ec\le N(\lambda+\delta)$ on the upper side. Thus any
+loss of score still present after all sufficiently long
+continuations, in expectation, is charged to the tolerance.
+
+**Coordinates of the input.** In scaled units use boundary
+heights $B_i$, $B_0=0$, and write
+$$
+ z_i=-w_i=i^2/2+\xi_i,\qquad
+ D_i=B_i+z_i,\qquad Y_i=B_{i+1}+z_i.
+$$
+Changing from drops and rises to $B_1,\ldots,B_N$ and
+$\xi_0,\ldots,\xi_{N-1}$ is invertible affine. Near any
+choice with all drops and rises positive the density is
+continuous and strictly positive.
+
+Let $T_t$ be the best score at a cut at $t$, through the
+incoming piece only, minus $2\sum_{i=1}^tB_i+t^3/3$.
+The complete-bin formula in (SC) gives, for $t\ge M$,
+$$
+ T_t=\max_{m\le q\le M}
+      \{T_{t-q}+q(\xi_{t-q}+\xi_t)\}. \tag{PV1}
+$$
+Indeed $q((t-q)^2+t^2)/2-q^3/6=(t^3-(t-q)^3)/3$.
+At time $N$, with $t=N-a$, the vector has coordinates
+$$
+ V(a,q)=T_t+q\xi_t+c_{a,q}(B). \tag{PV2}
+$$
+The added terms here depend only on the boundary heights
+and fixed parameters. The outgoing piece contributes
+$qY_t$ to the noise and later continuation increments use
+only boundary heights.
+
+**Making long predecessors strict.** We construct a box
+of positive probability on which the maximum in (PV1) is
+strictly at $M$ throughout $4M\le t<5M$. The construction
+is uniform over initial vectors, after subtracting their
+largest entry. Set $B_i=0$ for $i<N$, $\xi_0=1$ and
+$\xi_i=0$ for $1\le i<3M$. All $T_i$ on $[2M,3M)$
+are uniformly bounded. For the lower bound there, the
+initial state of highest score makes its first cut before
+$M$ and can reach any such $i$ by unrestricted durations.
+
+First solve an auxiliary recurrence (PV1) with $T_i=0$ on
+$[2M,3M)$. On $3M\le i<4M$ prescribe
+$T_i+M\xi_i=b_i$, initially $b_i=1$, in increasing order
+of $i$. This uniquely specifies $\xi_i>0$. Indeed
+$$
+ T_i+M\xi_i=\max_{m\le q\le M}
+       [T_{i-q}+q\xi_{i-q}+(M+q)\xi_i]
+$$
+is strictly increasing from $-\infty$ to $+\infty$.
+At $\xi_i=0$ every term is less than one, since a predecessor
+in the same block has $q<M$ and
+$T_{i-q}+q\xi_{i-q}=1-(M-q)\xi_{i-q}$. The solutions vary
+continuously in the targets.
+
+Set $\xi_t=0$ for $4M\le t<5M$. Perturb the $b_i$ slightly
+into a strictly increasing strictly concave sequence.
+Then $T_t=b_{t-M}$ in this last block, uniquely attained
+at $q=M$. Indeed shorter edges from the preceding block
+are strictly worse by continuity from the constant targets.
+Those from within the last block are worse by strict
+increase and induction.
+
+Now multiply the inputs $\xi_i$ on $[3M,4M)$ by a large
+fixed factor $L$. The auxiliary $T$ values scale by $L$.
+Restoring the actual initial scores on $[2M,3M)$ changes
+the subsequent maxima by at most their uniform bound
+by (PV1). Thus taking $L$ large keeps all the required
+inequalities strict, and makes
+$T_t=L b_{t-M}+O(1)$ throughout the last block.
+
+**Forcing each coordinate.** Given $(a,q)\in I$ put
+$t=N-a$, $R=t+q$. The next cut of a path in this state is
+forced to be $R\in[N,N+M)$. For a continuation with first
+cut $R$ the incoming choice from $u\in[N-M,N)$ is compared
+by
+$$
+ T_u+(R-u)\xi_R
+$$
+among feasible $u$. Choose $\xi_R$ equal to $L$ times
+a strict supporting slope of the sequence $b$ at $t-M$,
+using an exterior slope at an end. By strict concavity,
+with $L$ large enough the specified $t$ wins by more than
+two, uniformly over the starting vector.
+
+Put $\xi_i=-A$ at all other sites of $[N,N+M)$ and
+$\xi_i=0$ on $[N+M,N+4M)$. For sufficiently large $A$
+a path whose first future cut differs from $R$ loses by
+more than two as well. Indeed that cut is in $[N,N+M)$,
+hence incurs a negative term of magnitude at least $mA$.
+Retain its first cut $j\ge N+3M$, which occurs before
+$N+4M$ on sufficiently long paths. Instead arrive there
+via the specified opening $t$, then $R$, $R+M$ and a
+feasible continuation to $j$. This avoids all negative
+sites. All other terms in the comparison through $j$
+are bounded above on the old path and bounded on the
+replacement, independently of $A$, by (PV1). The suffix
+is unchanged. Thus for every horizon of at least $4M$
+further cells, the specified coordinate beats every
+different starting coordinate.
+
+Choose $B_N$ and all further boundary heights through
+$N+4M$ equal to a fixed constant larger than $A+1$.
+This permits every indicated choice with positive drops and
+rises. By shrinking neighbourhoods we obtain one bounded
+box $\mathcal B$ of past inputs of probability $p_0>0$,
+and a separate open box of future drops and rises for
+each coordinate, each of probability at least $p_1>0$.
+The inequalities persist with winning margin at least one.
+Indeed the comparisons involve only finitely many scores,
+all continuous in the inputs with a uniform modulus over
+initial vectors by the maximum rule. The future boxes are
+chosen about the indicated drops and rises at the nominal
+$B_N$, so work for all nearby starting heights. The value
+of $B_N$ did not enter (PV1) for $t<N$.
+
+**Small balls.** For any fixed vector $v$, uniformly in
+the starting vector,
+$$
+ \Pr(\mathcal B,\ \|V-v\|_{{\rm osc},I}\le e)
+ \le C_{d,m}\,e^{2M-2},
+$$
+where oscillation is restricted to $I$. Fix all inputs
+except $\xi_t,\xi_{t-M}$ for $4M<t<5M$. The reference
+coordinate $V(M,M)$ is already determined by (PV1) at $4M$
+and (PV2). Comparing durations $M-1,M$ at age $N-t$
+restricts each $\xi_t$ to an interval of length at most
+$2e$ by (PV2). Now fix those $\xi_t$ as well. In increasing
+order of $i=t-M$, compare $V(N-t,M)$ with the reference
+coordinate. By (PV1) the former equals
+$T_i+M\xi_i+2M\xi_t+c_{N-t,M}(B)$.
+It is increasing in $\xi_i$ with slope at least $M+m$,
+independently of the later remaining variables. This
+restricts each $\xi_i$ to an interval of length at most
+$2e/(M+m)$ given its predecessors. Integration over the
+box with its bounded density proves the claim.
+
+On $\mathcal B$ if $|V_i-U_i|>e$ at any $i\in I$, with
+$0<e<1$, then
+$|H_j(V)-H_j(U)|\ge p_1 e$ for every $j\ge4M$. Indeed on
+the corresponding future box the winning coordinate has
+margin at least one for $V$. On the lower side all competing
+coordinates can only decrease, and the winning one loses
+at least $e$. On the upper side that coordinate alone
+gains at least $e$. Off this future box monotonicity still
+fixes the sign.
+
+The Cesàro estimate therefore bounds the probability of
+such bad pasts by $N\delta/(p_1 e)$. Take
+$e=2N\delta/(p_0p_1)$ for small $\delta$. On a set of
+probability at least $p_0/2$ in $\mathcal B$, the vector
+$V$ is within oscillation $2e$ on $I$ of the final listed
+vector, since the accumulated shift cancels. Summing the
+small-ball bound over the list proves the lower estimate.
+
 #### Why one upper vector fails
 
 **Proposition (Paper).** Take $d=1.9$, $m=16$, $h=d/m$.
