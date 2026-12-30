@@ -6986,6 +6986,194 @@ while the minus choice fails at all tilts eventually.
 Monotonicity in $z$ and then $\epsilon\downarrow0$ give
 the expansion.
 
+#### Bounding the residual variance
+
+**Result (Paper).** For $d=1.9,m=16$ we have
+$$
+ P_G>0.46,\qquad
+ \frac{\sigma}{h}\ge
+ \frac{P_G+d^2/6-B\sqrt h}{\sqrt I}>0.09,
+ \qquad B<2.15,\quad 0<I<12.5,
+$$
+with $B,I$ defined below. The bound applies to both the
+[distance](#the-leading-constant-for-a-prescribed-distance)
+and [count](#the-error-for-a-fixed-bin-count) constants.
+An independent AI agent checked the argument.
+No human has read this.
+
+**An elementary lower pressure.** Use a window of nine
+cells starting 16 sites after each chosen cell. Choose
+the next cell at the minimum of this window, without
+drift. Write $T$ for the minimum time, $e=\lfloor T\rfloor$
+and $D,Y$ for the window drop and rise in standard units.
+The durations $16+e$ are independent with mean 20 and
+third moment below $20^3+3\cdot20\cdot10=8600$.
+Indeed $e-4$ is symmetric, and by the arcsine density
+$$
+ E(e-4)^2=\frac4\pi\sum_{j=1}^4(9-2j)\arcsin(\sqrt j/3)<10.
+$$
+Use the upper bounds $0.340,0.491,0.616,0.730$ on the
+four angles, verified by the sine series through degree
+seven and squaring, and $3.14<\pi<22/7$. The expected noise per window, in units of
+$h^{3/2}$, is
+$$
+ 52 E D-3E[eD].
+$$
+Indeed use the [window formula](#a-window-measured-from-the-preceding-cut)
+for $J$ at $L=9,\mu=\kappa=0$. The next duration has
+mean 20 independently, $E[eD]=E[(8-e)Y]$ by reversal,
+and $E H_i=E D=E Y=\sqrt{18/\pi}$. The uncovered
+continuations have mean zero. By the Rayleigh conditional
+law $E[D\mid T]=\sqrt{\pi T/2}$ and the arcsine density,
+$$
+ E[eD]/E D=\sum_{i=1}^8\sqrt{1-i/9}<5.44
+$$
+by rounding each square root of an integer up to the
+next thousandth before dividing by three.
+Consequently
+$$
+ P_G\ge \frac{35.68}{20}\sqrt{18h/\pi}-8600h^2/120>0.46.
+$$
+To justify the long-run comparison, generate the infinite
+sequence of independent windows and the intervening
+independent cells. The window scores use at most the next
+window too, and the gap scores depend only on adjacent
+windows and the gap. The strong law applies by separating
+even and odd indices. Stop with between 32 and 55 sites
+left and complete the path with one or two bins. Altering
+a bounded number of terminal cells costs $o(N)$ almost
+surely on length $N$ by the Gaussian tails, and convergence
+also holds in mean by the uniform second-moment bound from
+a constant times $1+N^{-1}\sum_{i=0}^N(D_i+Y_i)$.
+
+**A cell deformation.** In one standard cell write
+$Z=Y-D$, $L=D+Y$, here reusing $L$ for the random radius.
+Their joint density on $|Z|<L$ is $L\varphi(L)$.
+For $\xi=\min(1,(L-|Z|)/0.4)$ set
+$$
+ B=\frac3{E[L\xi]},\quad J=E(L-B\xi)^2,\quad
+ a_\delta=(1+\delta^2J/3)^{-1/2}.
+$$
+Since $|Z|$ given $L$ is uniform on $[0,L]$,
+$E[L\xi]\ge\sqrt{8/\pi}-0.2$ and $B<2.15$.
+Use the trial cell
+$$
+ (Z',L')=a_\delta\big((1+\delta)Z,(1+\delta)L-\delta B\xi\big).
+$$
+For small positive $\delta$ the map is one-to-one onto
+the same cone by monotonicity in $L$ at fixed $Z$.
+It preserves $E(L')^2=3$. Its relative entropy $K_\delta$
+satisfies
+$$
+ K_\delta=\tfrac12 I\delta^2+O(\delta^3),\qquad
+ I=B^2 E[\xi^2+\xi^2/L^2+\xi_L^2]-6<12.5,
+$$
+where $\xi_L$ denotes the almost everywhere derivative.
+Indeed the Gaussian energy cancels and the change of
+variables gives
+$$
+ K_\delta=-3\log a_\delta-\log(1+\delta)
+ -E\log(1+\delta(1-B\xi/L))
+ -E\log(1+\delta(1-B\xi_L)).
+$$
+Both ratios being expanded are bounded. Integration by
+parts in $L$ gives $E[\xi_L+\xi/L]=E[L\xi]$, cancelling
+the linear term. Before simplifying the quadratic
+coefficient one has
+$I=J+1+E(1-B\xi/L)^2+E(1-B\xi_L)^2>0$.
+For the upper estimate use
+$E L^{-2}=1$ and
+$E\xi_L^2\le E[L^{-1}]/0.4<2$.
+
+**Applying the deformation.** Take $\delta=r/\sqrt s$ on all $s+1$ cells of a
+complete optimum, $r>0$ fixed, keeping the original cut
+list on the deformed cells. This time the half-duration
+coefficients including endpoints add to exactly $s$.
+The linear part is multiplied by $a_\delta(1+\delta)$
+apart from the cost at cuts, at most
+$a_\delta\delta B h^{3/2}s$ since $\xi\le1$.
+The total positive cubic cost is at least $shd^2/6$.
+Hence the mean score increases by at least
+$r\sqrt s\,h(P_G+d^2/6-B\sqrt h)+o(\sqrt s)$ and the
+radial sum still has mean zero. Use Jensen under this law
+in the normalised joint moment for coefficients $(1,b)$,
+subtracting $(s+1)K_\delta$ for the change of measure.
+The limit and the exponential moment bound
+give
+$$
+ \tfrac12(1,b)\Sigma(1,b)^{\mathsf T}
+ \ \ge\ rh(P_G+d^2/6-B\sqrt h)-Ir^2/2 .
+$$
+Optimise in $b,r$. This argument plus
+$\Sigma_{22}=3/2$ is an alternative to the conditional
+variance argument for positive definiteness.
+
+**Covariance check (Paper).** Let $A(\pi)$ be the sum
+of the positive cubic costs on the complete winning list.
+Then
+$$
+ -\Sigma_{12}=\lim_{s\to\infty}\frac{E[B_s+A(\pi)]}{2s}.
+$$
+Indeed, with the final cell also counted in $R_s$, this
+identity holds for the signed covariance per site before
+taking limits. Integrate by parts in each standard Maxwell
+radius $x$, keeping the angular fraction fixed. Its density
+is proportional to $x^2e^{-x^2/2}$ so that
+$E[(x^2-3)B_s]=E[x\,\partial_x B_s]$.
+The maximum of finitely many affine functions is Lipschitz
+and differentiable almost everywhere. Summing the radial
+derivatives multiplied by their radii recovers exactly the
+noise on the winning list. The terminal covariance omitted
+from $R_s$ is bounded
+in absolute value by $16h^{3/2} E x$, since the slope there
+is bounded by $32h^{3/2}$. An independent AI agent checked
+the argument. No human has read this.
+
+#### Measuring the grouping constants
+
+**Scale of the constants (Simulation).** On 32,768 paths,
+estimate the limiting covariance matrix by the sample
+covariance divided by the number of sites and $\nu$ by
+the mean count per site. The table substitutes these
+estimates into the three leading constants. Horizons use
+prefixes of the same paths.
+
+| Sites | $\nu$ | $\sigma^2$ | 408 labels | 32 labels | Fixed count |
+|---:|---:|---:|---:|---:|---:|
+| 256 | .05182 | .07079 | 7.769 | 5.899 | .625 |
+| 1,024 | .05172 | .05718 | 6.982 | 5.301 | .561 |
+| 4,096 | .05170 | .05451 | 6.817 | 5.176 | .548 |
+| 16,384 | .05169 | .05341 | 6.748 | 5.124 | .542 |
+
+On a second sample of 4,096 paths estimate $\kappa$
+by comparing counts on each path with charges $-a$ and
+$a$ and dividing their difference by twice $a$ times
+the horizon. At 16,384 sites the estimates for steps
+$0.20,0.05,0.01$ were $0.001573,0.001586,0.001594$
+with standard errors $0.000007,0.000015,0.000034$.
+
+For an error of 0.03 the leading terms in the last
+row suggest about 2,560 bins per count group or
+49,500 sites at the observed count density. Using
+$\kappa=0.00158578$, $\nu=0.0516928$ and
+$\sigma^2=0.0534079$ gives a constant term of 4.8793 in
+[the squared error formula](#the-error-for-a-fixed-bin-count).
+Including that constant and $-(\log\log k)/4$ shifts the
+estimate to **4,646 bins**, about 89,900 sites. For
+grouping by distance the two leading terms suggest
+50,600 and 29,200 sites respectively. The finite-horizon
+bias and the errors in these approximations are uncontrolled.
+These estimates give no finite exclusion or certificate.
+
+Compile [the replay](../sim/homogeneous/local-variance.cpp)
+with `g++ -O3 -std=c++17 local-variance.cpp -o local-variance` and run without arguments.
+Its `--check` option compares the ordinary recurrence
+with direct cell scoring and checks the count ordering
+under the six charges. In the final row the empirical
+covariance per site was $-0.10799$ against $-0.10812$
+from the [radial identity](#bounding-the-residual-variance).
+No human has read this.
+
 #### A numerical test of the distance rule
 
 **Simulation.** At $m=16,d=1.9$ the [distance matrix](#ending-a-group-at-a-prescribed-distance)
@@ -19556,7 +19744,8 @@ including [moving windows](#a-window-measured-from-the-preceding-cut)
 and [neighboring paths](#an-upper-bound-from-neighboring-paths).
 They also compare the [group sampler](#integrating-all-splits-on-the-same-cells)
 with direct enumeration and check the
-[distance sampler](#a-numerical-test-of-the-distance-rule).
+[distance sampler](#a-numerical-test-of-the-distance-rule)
+and [grouping constants](#measuring-the-grouping-constants).
 The [statistical test of group sizes](#testing-many-group-sizes-at-once)
 has its own replay command. Run the longer simulations separately as described
 in each section. Both modes also reproduce the
