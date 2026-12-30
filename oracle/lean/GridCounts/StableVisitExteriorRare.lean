@@ -22,7 +22,7 @@ open OracleCount.Penalised.Local
 
 /-- The exceptional set can depend on the choice of prediction rule,
 but the contact threshold cannot. -/
-theorem stable_visit_exterior {K ε q C A B : ℝ} (hK : 0 < K) (hε : 0 < ε) (hq : 0 < q)
+theorem stable_visit_exterior {K ε C A B : ℝ} (hK : 0 < K) (hε : 0 < ε)
     (hC : 0 ≤ C) (hA : 0 < A) (hB : 0 < B) :
     ∃ n : ℕ, 0 < n ∧ ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ hu : 0 < u, ∀ k : ℕ, 0 < k →
       let t := (1/u)^((1:ℝ)/5)
@@ -36,7 +36,7 @@ theorem stable_visit_exterior {K ε q C A B : ℝ} (hK : 0 < K) (hε : 0 < ε) (
           VisitExteriorMenu x P (exp (C*t)) E f ∧
           ∀ p, Q j x P p → (∀ i ∈ P, x (i+2)-x (i+1) ≤ B/t^2) ∧
             ∃ l, visitOrigin p ∈ E l ∧ visitOrigin p ∈ visitExteriorMany hu x (A/t^4) n (f l) P) →
-      lineLaw.real (visitExteriorEvent k u t K ε Q) ≤ q := by
+      lineLaw.real (visitExteriorEvent k u t K ε Q) ≤ exp (-((1/2)*t)) := by
   let a := markCut K ε
   have ha : 0 < a := exp_pos _
   let b := a / exp (C/ε)
@@ -44,7 +44,7 @@ theorem stable_visit_exterior {K ε q C A B : ℝ} (hK : 0 < K) (hε : 0 < ε) (
   obtain ⟨n,hn⟩ := exists_nat_gt (8*A*√B/b)
   have hn' : 0 < n := Nat.cast_pos.mp (lt_trans (by positivity) hn)
   refine ⟨n,hn',?_⟩
-  filter_upwards [visit_exterior_rare hK hε hq] with u hrare hu k hk t Q hcon hQ
+  filter_upwards [visit_exterior_rare hK hε] with u hrare hu k hk t Q hcon hQ
   have ht : 0 < t := by unfold t; positivity
   refine hrare k hk Q hcon ?_
   intro j x hx₀ hx P hp hcard

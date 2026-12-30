@@ -26,9 +26,9 @@ def visitExteriorEvent (k : ℕ) (u t K ε : ℝ) (Q : VisitExteriorTest) : Set 
       ∀ i < j-1, |edgeTurn (linePath p) (x i) (x (i+1)) (x (i+2))| ≤
         markBound t (markCut K ε) ∅ x i}
 
-variable {K ε q : ℝ}
+variable {K ε : ℝ}
 
-theorem visit_exterior_rare (hK : 0 < K) (hε : 0 < ε) (hq : 0 < q) :
+theorem visit_exterior_rare (hK : 0 < K) (hε : 0 < ε) :
     ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ, 0 < k →
       let t := (1/u)^((1:ℝ)/5)
       let a := markCut K ε
@@ -40,11 +40,11 @@ theorem visit_exterior_rare (hK : 0 < K) (hε : 0 < ε) (hq : 0 < q) :
         lineLaw.real {p | Q j x P p ∧ ∀ i < j-1,
           |edgeTurn (linePath p) (x i) (x (i+1)) (x (i+2))| ≤ markBound t a ∅ x i} ≤
           (∏ i ∈ range (j-1), 2*markBound t a ∅ x i*√(x (i+2)-x (i+1))) * a^P.card) →
-      lineLaw.real (visitExteriorEvent k u t K ε Q) ≤ q := by
-  have hn : Tendsto (fun t : ℝ => K*(t^4*exp (-t))) atTop (𝓝 0) := by
-    simpa using (tendsto_pow_mul_exp_neg_atTop_nhds_zero 4).const_mul K
-  filter_upwards [self_mem_nhdsWithin,stable_large_scale.eventually (hn.eventually
-    (ge_mem_nhds hq))] with u hu hq' k hk t a Q hc hQ
+      lineLaw.real (visitExteriorEvent k u t K ε Q) ≤ exp (-((1/2)*t)) := by
+  have hn := ((tendsto_pow_mul_exp_neg_atTop_nhds_zero 4).comp
+    (stable_large_scale.const_mul_atTop (by norm_num : 0 < (1:ℝ)/2))).const_mul (16*K)
+  rw [mul_zero] at hn
+  filter_upwards [self_mem_nhdsWithin,hn.eventually (ge_mem_nhds one_pos)] with u hu hq' k hk t a Q hc hQ
   change 0 < u at hu
   have ht : 0 < t := by unfold t; positivity
   have ha : 0 < a := exp_pos _
@@ -105,8 +105,11 @@ theorem visit_exterior_rare (hK : 0 < K) (hε : 0 < ε) (hq : 0 < q) :
   refine (sum_le_sum hF).trans ?_
   rw [sum_const,nsmul_eq_mul,show I.card = ⌊K*t⌋₊ by simp [I,Nat.card_Icc]]
   refine (mul_le_mul_of_nonneg_right (Nat.floor_le (by positivity)) (by positivity)).trans ?_
-  convert hq' using 1
-  unfold t
+  change 16*K*(((1/2)*t)^4*exp (-((1/2)*t))) ≤ 1 at hq'
+  have h := mul_le_mul_of_nonneg_right hq' (exp_pos (-((1/2)*t))).le
+  rw [one_mul] at h
+  refine le_trans (le_of_eq ?_) h
+  rw [mul_assoc (16*K),mul_assoc _ (exp _),← exp_add,show -(1/2*t) + -(1/2*t) = -t by ring]
   ring
 
 end OracleCount.GridCone
