@@ -9,6 +9,31 @@ import unittest
 
 
 class CutPressure(unittest.TestCase):
+    def test_ancestral_deletion(self):
+        """Counting and numerical corollaries of (52) in cart-barrier.md."""
+        def exp_lower(x, terms):
+            term=total=F(1)
+            for i in range(1, terms+1):
+                term*=x/i
+                total+=term
+            return total
+
+        rate=F(27,100000)
+        self.assertGreater(F(26,1000)**2/F(5,2),rate)
+        self.assertGreater(F(13,1000)**2*4/F(5,2),rate)
+        self.assertGreater(F(16,100)**2*F(3,10)**3/F(5,2),rate)
+        self.assertGreater(2*F(235,10000)**2/4,rate)
+        self.assertGreater(2*F(235,10000)**2*F(4,3)**4/8,rate)
+        self.assertEqual(36*(F(35,4)+F(20,3)),555)
+        self.assertGreater(rate*48**3/8,F(37,10))
+        self.assertGreater(exp_lower(F(37,10),12),40)
+        self.assertLess(1+(117+45+555)*F(40,39),750)
+        self.assertLess(1+48/(1-F(4,40**2)),50)
+        L=F(3634242,10**6)
+        self.assertGreater(L**3,48)
+        for r,bound in [(48,F(181,10**6)),(64,F(6,10**22)),(96,F(2,10**94))]:
+            self.assertLess(50*750*16*L*r*r/3, bound*exp_lower(rate*r**3,400))
+
     def test_cap_likelihood(self):
         # Two symmetric Markov arms share a random ordinate at the cut.
         # Rows of K are ordered by monotone likelihood ratio.

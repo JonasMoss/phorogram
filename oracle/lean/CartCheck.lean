@@ -242,6 +242,10 @@ open OracleCount.Cart
 #print axioms Long.mean_minima
 #print axioms Long.mean_increment
 #print axioms Long.mean_frontier
+#print axioms Long.remote_separation
+#print axioms Long.remote_increment
+#print axioms Long.remote_bias
+#print axioms Long.remote_replace
 #print axioms Midpoint.far_witness
 #print axioms Midpoint.layer
 #print axioms Midpoint.reserve

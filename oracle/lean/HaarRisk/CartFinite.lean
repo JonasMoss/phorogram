@@ -171,4 +171,45 @@ theorem mean_frontier {ι : Type*} [Fintype ι] (k p d h r : ι → ℝ) (e : �
       Finset.mul_sum]
   exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => hf i)
 
+/-- An omitted ancestor has its pin at distance v. This converts
+the centered signal estimate in cart-barrier.md (53) into the
+required separation of the ceiling from the terminal chord. -/
+theorem remote_separation {v x s g : ℝ} (hs : 0 ≤ s) (hv : s ≤ v)
+    (hx : |x| ≤ 0.30*v)
+    (hg : 0.23*(x+v)^2 - 0.25*x^2 -
+      (7/3*0.013+0.026)*s*v ≤ g) :
+    0.0235*v^2 ≤ g := by
+  have hp : 0 ≤ v := hs.trans hv
+  have h1 := mul_le_mul_of_nonneg_right (abs_le.mp hx).1 hp
+  have h2 := pow_le_pow_left₀ (abs_nonneg _) hx 2
+  rw [sq_abs] at h2
+  linarith [mul_le_mul_of_nonneg_right hv hp, sq_nonneg v]
+
+/-- Local Brownian increment required by a large displacement. -/
+theorem remote_increment {d s b z : ℝ} (hs : 0 ≤ s) (hd : 0.30*s ≤ d)
+    (hb : b ≤ 0.013*s) (hw : 0.23*d^2 ≤ z+1.54*d*b) :
+    0.16*d^2 ≤ z := by
+  have hp : 0 ≤ d := by linarith
+  linarith [mul_le_mul_of_nonneg_left hb hp,
+    mul_le_mul_of_nonneg_left hd hp, sq_nonneg d]
+
+/-- At an upper signed cut the payment and both continuation
+prices together lie below the stopping bias. -/
+theorem remote_bias {x y z u v g : ℝ}
+    (hx : x ≤ g/96) (hy : y ≤ u) (hz : z ≤ v)
+    (hg : 0 ≤ g) (hc : u+v ≤ g/12 - 3*g/64) :
+    x+y+z ≤ g/12 := by
+  linarith
+
+/-- Charge a change in the local pin law and pass both remaining
+errors using only the genuine law. Inputs are the three comparisons
+in the telescoping argument of cart-barrier.md (54). -/
+theorem remote_replace {x y z w a b l r : ℝ}
+    (ha : |x-y| ≤ a) (hb : |z-w| ≤ b) (hc : |y-z| ≤ l+r) :
+    |x-w| ≤ a+b+l+r := by
+  obtain ⟨a1,a2⟩ := abs_le.mp ha
+  obtain ⟨b1,b2⟩ := abs_le.mp hb
+  obtain ⟨c1,c2⟩ := abs_le.mp hc
+  exact abs_le.mpr ⟨by linarith, by linarith⟩
+
 end OracleCount.Cart.Long

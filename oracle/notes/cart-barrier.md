@@ -2,6 +2,8 @@
 
 *Computer-assisted paper argument, Brownian model, awaiting review.*
 
+The [two-curve recursion](#a-quantitative-recursion-with-only-two-ancestral-cuts) replaces all earlier tests by the constraints from the cuts at the two ends of each node. The error in normalized expected risk is below $0.000181$ when carried to the first lengths below 192, using the actual optimal costs under the remaining tests there. The resulting expectation still needs a lower bound.
+
 The [sharp midpoint transfer](#the-sharp-large-length-midpoint-transfer) identifies the limiting price for a parent and both child midpoint charges. Its worst-case calculation reduces to two equal quarter cutoffs.
 
 The [full-pruning comparison](#full-pruning-under-arbitrary-incoming-upper-tests) reduces the strict long-root question to a uniform test on a bounded length range, assuming the fixed-root estimates. It permits arbitrarily rare upper restrictions at the starting node. The [mean-path comparison](#the-excess-risk-from-the-incoming-mean-path) characterizes when such tests do change the leading risk, including when averaging whole frontiers.
@@ -840,6 +842,179 @@ $$
 This uses Cauchy–Schwarz and monotonicity of energy under refinement. The expected last energy before its multiplier is $O(R/t)$ by the enlarged cells, as only a bounded number of size bands occur. Use $\epsilon=t^{-1/2}$. Now minimize on both sides. The mean objective is $G_\mu(\pi)+B_*$, so the two multiplicative errors act on $D_t$, bounded by $C H$. The additive errors are independent of which pruning is chosen. Finally (42) costs $O(u^3+(t/u)H)=O((R+H)R^{-7/52})$. This proves (41) for large $R$. For bounded $R\ge2$ use the root bias and boundedness of the profile.
 
 **Lean, conditional.** [CartFinite.lean](../lean/HaarRisk/CartFinite.lean) checks the increment comparison after multiplication by the error parameter in `Long.mean_increment`, the passage through minimization in `Long.mean_minima` and the summation of the conditional-cost estimates in `Long.mean_frontier`. The input estimates, geometry of the mean path and probability argument are outside Lean.
+
+## Keeping just the two cuts at the ends
+
+**Paper.** In the signed tree from a fresh root, one can discard all but the two incident ancestral cuts when pricing a long selected interval, at an **exponentially small average error**. In addition the incoming midpoint pressure has a stretched exponential tail, giving an ordinary exponential bound for the costs in (40). Neither assertion needs the fixed-root profile. The lengths here are in physical units. The proof has not had independent AI review. No human has read this.
+
+Let $r\ge2$, $R\ge4r$. Grow by the continuous signed rule from the free root and stop at first lengths below $4r$, or use any finite stopping rule based on the observed signed pins with all terminal lengths in $[r,4r]$. For each terminal $J$, given the pins, write $\nu_J$ for the law of the bridge in $J$ and $\nu_J^e$ for the law keeping only the exact ceilings created by the cuts at the two ends of $J$. Use no test from an original root end. Both laws use the **observed** pins, with the local chord removed and the [contact convention](cart-walls.md#the-measure-at-the-winning-cut) at cut ends. Put $B_J=-2\mu_J(|J|/2)$ in local coordinates, where $\mu_J$ is the mean under $\nu_J$. Write $H_J$ for (40) with this mean. For absolute constants $c,C>0$,
+$$
+ \begin{aligned}
+      E_0\sum_J \|\nu_J-\nu_J^e\|_{\rm TV} &\le C(R/r)e^{-c r^3}, \\
+      E_0\sum_J \exp\{c(B_J^{3/2}+H_J)\}&\le C R/r .
+ \end{aligned}                                                     \tag{46}
+$$
+Total variation here is the supremum over events. Thus the sum of any conditional residual pruning prices, divided by $R$, changes by at most $C e^{-c' r^3}$ in expected absolute value under the deletion, since each price is in $[0,|J|^3/12]$. The estimate applies to the sum of the **absolute** changes too. The second line and (41) bound the expected contribution of the mean-path pruning problems by $C/r$ per length. The other errors of (41) can be larger. There is no numerical assertion for small $r$ in (46). The [recursive comparison](#a-quantitative-recursion-with-only-two-ancestral-cuts) below also allows the distribution of the pins to change.
+
+### Displacements and slopes on the whole tree
+
+Work with the original Brownian motion $W$, adding independent common noise to the root bridge. Write $l_i$ for the length of an internal interval $I_i$, $x_i$ for its cut and $d_i$ for its physical displacement from the midpoint in absolute value. For a sufficiently large absolute $C_0$ put
+$$
+             a_i=C_0\left(d_i+\operatorname{osc}_{I_i}W/l_i\right).
+$$
+For all $u\ge1$,
+$$
+        E_0\#\{i:a_i\ge u\}
+                \le C(R/r)\exp[-c\min(u^3,r u^2)].                 \tag{47}
+$$
+
+Here are the details of the displacement tail used in this estimate. The comparison before (12) gives
+$$
+      d_i\le C\sqrt{Q_i/l_i}+J_i,\qquad
+      \Pr(J_i>v\mid\text{previous signed pins})\le C e^{-c v^3}
+                 \quad(v\ge1).                                    \tag{48}
+$$
+Take $J_i$ to be the positive excess. On saturation $d_i\le l_i/4$ suffices. Otherwise, in the notation there, $1-r_p\le 2\xi$ and $r_p\ge1/\sqrt3$. When $d_i>C|Z|/\sqrt{l_i}$ the inequality forces $\sqrt{l_i}V(p)\ge c d_i^2$. For $v\le d_i<2v$ bound the probability of a residual above $c v^2$ in these units. Conditional on the midpoint, the event is increasing in the two residual bridges, so the earlier upper tests can only lower its probability, by association. The free residuals in physical units are pinned Brownian bridges from the midpoint on either side, divided by $\sqrt{p(1-p)}$ on the search. Their maxima up to distance $\min(2v,l_i/4)$ have tails at most $C e^{-c v^3}$ at that level by Brownian reflection, using the bridge time change up to half its length. Sum over dyadic $v$ and pass to contacts as in (12). This proves (48).
+
+For $l_i\in[q,2q)$, $\sqrt{Q_i/l_i}\le C\operatorname{osc}_{I_i}W/l_i$. Group these nodes by the cell of width $q$ containing the left end, extending each cell to length $3q$. Multiplicity is bounded as for (44). On all these deterministic cells the expected count with oscillation above $u q$ is at most $C(R/q)e^{-cqu^2}$. Sum on dyadic $q$ starting from $r$, and use (48) at the at most $R/r$ internal nodes by conditioning before each cut. This proves (47).
+
+### Geometry of the omitted inequalities
+
+Use $b$ for either endpoint of a terminal $J$. Define
+$$
+        S_J=\max_{b\in\partial J}\sup_{y\in[0,R],\,|y-b|\ge r}
+                         \frac{|W(y)-W(b)|}{|y-b|}.
+$$
+This includes the absolute slope of the chord $L_J$ of $W$. At dyadic distances $[q,2q)$ starting at $r$, group the sites $b$ into cells of width $q$, extending them by $2q$ on either side. At most $Cq/r$ sites fall in each cell, counting both ends. Reflection and the sum over $q$ give
+$$
+                 E_0\#\{J:S_J\ge u\}\le C(R/r)e^{-c r u^2}
+                  \qquad (u\ge1).                                \tag{49}
+$$
+
+For any ancestor $I_i$ of $J$, write its ceiling in original path coordinates as $L_{I_i}+C_i$ on its middle half. At a point $y$ there set $v=|y-x_i|$. The [physical ceiling formula](cart-walls.md#two-slopes-at-the-winning-pin) implies, with an absolute $\kappa>0$,
+$$
+       L_{I_i}(y)+C_i(y)-W(x_i)\ge\kappa v^2-a_i v .               \tag{50}
+$$
+In detail, with $h$ in (86), $T=M-A$ there, the second derivative is $1-(1+T/A)/(2h^3)$. At $T=0$ it is bounded below by $1-4/(3\sqrt3)>0$, and the first derivative vanishes at the midpoint. The contribution of $T$ to the first derivative on the search is bounded by $C|T|/\sqrt{l_i}\le C\operatorname{osc}_{I_i}W/l_i$, comparing the winning height with the midpoint and the maximum possible signal. Expand from the winning site for the $T=0$ part and use the slope bound for the rest, including the chord. This proves (50).
+
+If $x_i$ is an endpoint of $J$, subtracting $L_J(y)$ costs at most $S_J v$ in (50). Otherwise the nearer end of $J$ is at distance at least $r$ from $x_i$, since both are frontier endpoints. Replacing $W(x_i)$ by the chord value at that nearer end and then at $y$ costs in total at most $S_J v$. Thus the actual test in bridge coordinates dominates $\kappa v^2-(a_i+S_J)v$ in both cases.
+
+Put
+$$
+       A_J=1+S_J+\max_{i\text{ ancestor of }J}
+            \left(a_i-\tfrac12\kappa\operatorname{dist}(x_i,J)\right)_+,
+$$
+using zero for an empty maximum. Then
+$$
+       E_0\#\{J:A_J>u\}\le C(R/r)e^{-c\min(u^3,r u^2)}
+                    \qquad (u\ge1).                              \tag{51}
+$$
+Indeed one cut can contribute a positive part for at most $C(1+a_i/r)$ terminals, by disjointness. Integrate (47) with this weight and use (49), decreasing $c$.
+
+On $A_J\le\epsilon r$ with $\epsilon$ sufficiently small, every omitted restriction is at least $\kappa r^2/4$ throughout its active domain, since $v\ge r$. Under $\nu_J^e$ the probability of exceeding this height is at most $e^{-c r^3}$ by comparison with a free bridge and reflection. The comparison follows from association before taking contact limits. Restoring the omitted tests is conditioning on their intersection, also at contacts by positive gaps and the null touching probability for these separated smooth tests. Thus the total variation is at most the discarded probability. Use (51) and the trivial bound one on the other terminals. This proves the first line of (46).
+
+### Pressure with a quadratic lower wall
+
+Write $l=|J|$ and $w(y)=\min(y,l-y)$ in local coordinates. On the same good event every surviving or omitted ceiling is at least
+$$
+                     b w(y)^2-A_J w(y)
+$$
+for some absolute $b>0$. Indeed $v\ge w(y)$ and the lower bound $\kappa v^2/2-A_J v$ is increasing past $A_J/\kappa$. For an incident test measured from the nearer end $v=w$, and in every other case $v\ge l/2$ or $v\ge r$, sufficient after decreasing $\epsilon$. By association the pressure is at most that at the displayed wall, with contacts at both ends. Use a common positive gap before taking limits.
+
+For completeness we bound this last pressure by $C(1+A_J)^2$. Write $a=A_J$, and $F(z)$ for the probability that a free bridge stays below
+$$
+                \delta+bw^2-a w+z w,\qquad 0<\delta<1 .
+$$
+The logarithm is concave in $z$, and its derivative at zero is the midpoint pressure by Gaussian translation. Therefore
+$$
+         (\log F)'(0)\le\frac{\log F(0)-\log F(-a-1)}{a+1}.
+$$
+For large $r$, $F(0)\le C\delta^2$. Indeed the tests through one unit at each end imply staying below $\delta+bw$ there. The law on those units has bounded density relative to two independent motions by the remaining Gaussian transition, and linear survival is $O_b(\delta)$ by reflection with drift.
+
+For a lower bound put $a'=2a+1$, $h=(a'+1)/b$, taking $b\le1$. Decrease $\epsilon$ and take $r$ large so $h\le l/4$. On either side use slope $-a'$ up to $h$, continued with slope one. These lines starting with gap $\delta$ are below the test at $z=-a-1$. At distance $h$ from each end restrict the bridge ordinate to
+$$
+               [-a'h-2\sqrt h,-a'h-\sqrt h].
+$$
+Each end motion has mass at least $c e^{-C(1+a)^3}$ there and conditional survival up to that time at least $c\delta/\sqrt h$ by pinned reflection. For the middle piece restrict the midpoint to $[-a'h-\sqrt l,-a'h]$. The two transition densities are each at least $c/\sqrt l$, and integration over this midpoint range and division by the unconstrained root density give a constant lower bound. Both remaining bridge pieces have survival bounded below by a positive constant by reflection against their lines, with initial gaps at least $\sqrt h$ and final gaps at least $l/2-h$. Consequently
+$$
+                  F(-a-1)\ge c\delta^2 e^{-C(1+a)^3}.
+$$
+This proves the desired pressure bound on letting $\delta$ decrease to zero.
+
+Finally, without any good event, $E_0\sum_J\exp(c B_J^2/r)\le C R/r$. Indeed apply conditional Jensen to the observed terminal chord residual at the midpoint, then bound it by the oscillation on a deterministic enlargement of the cell of width $r$ containing the left endpoint. Each cell has bounded multiplicity. For $B_J\ge r^2$ this already pays the required exponential in $B_J^{3/2}$. For smaller $B_J$ on the bad event use (51) at $\epsilon r$. On the good event use (51) with the quadratic pressure estimate. This proves the second line of (46) by $H_J\le C B_J^{3/2}$ from the deterministic comparison. Bounded $r$ is covered directly by the Jensen estimate.
+
+## A quantitative recursion with only two ancestral cuts
+
+**Paper.** The omission in (46) can be made **recursively**, starting again after every split with only the two endpoint constraints. For $r\ge48$ let $\widehat K_R$ be the expectation in the following experiment, omitting the common root noise. Start at $R\ge4r$ with a free bridge.
+
+* At a node of length $l$, use the two incident signed ceilings only, as in (46). The state consists of the length and the two actual curves in local chord coordinates, including the extent of their domains. A curve at an original root end is absent.
+* At $l\ge4r$ use the joint signed pin distribution under this law. Pay $Q=\min(Z_*^2,l^3/96)$. Average **both** child values at this same pin. Give each child the new incident curve and the one at its surviving end, restricting to the new interval and subtracting the new chord. Forget the other old curve. Iterate under the resulting laws.
+* At $l<4r$ pay the expected **actual** optimal residual pruning cost under the indicated law. No deletion is used inside this last calculation.
+
+Then
+$$
+ \frac{L}{R}|E_0 K_R-\widehat K_R|
+       \le 50\cdot750\,\frac{16L}{3} r^2 e^{-0.00027 r^3},
+                      \qquad L=\sqrt[3]{48}.                      \tag{52}
+$$
+In particular the errors at $r=48,64,96$ are respectively below $0.000181$, $6\cdot10^{-22}$ and $2\cdot10^{-94}$. This compares the actual Brownian risk with one specified integral recursion. It gives no numerical value for that integral. The [earlier calculation](cart-propagation.md#8-one-long-root) uses lower prices on much coarser descriptions of incoming constraints. No human has read this and the proof has not had independent AI review.
+
+### A simultaneous estimate of the discarded mass
+
+Here are explicit constants including the effect of choosing the intervals from the path. In the **genuine** signed tree consider any disjoint collection of nodes $J$ of length in $[s,8s]$, $s\ge48$. Assume all their strict ancestors have length at least $4s$, and that every nonincident ancestral cut site is at distance at least $s$ from its corresponding $J$. We use either terminal intervals with $s=r$, or collections of internal intervals with lengths in $[4s,8s)$. In the latter case the distance is in fact at least $4s/3$. Indeed when an endpoint cut ceases to be incident, the child on its side has length at least a third of the other child, which contains $J$. In the terminal case disjoint covering by intervals of length at least $r$ gives the distance bound.
+
+Use a fresh Brownian motion $W$ as in (47), including the common root term. Write $l$ for an ancestor length and $v$ for the distance of a tested point of $J$ from the ancestor's cut. Consider these failures.
+
+1. A chord from either endpoint of $J$ to any site at distance at least $s$ has absolute slope above $0.026s$.
+2. Some ancestor has oscillation above $0.013 s l$. Also count such a failure for $J$ itself when $|J|\ge4s$.
+3. Neither of the preceding failures occurs, but for some nonincident ancestor cut and some point of $J$ in its test, the displacement $d$ of that cut exceeds $0.30v$.
+
+In the absence of failures, every omitted test in bridge coordinates above $J$ has height at least
+$$
+                            0.0235 v^2.                            \tag{53}
+$$
+Indeed in the physical ceiling of (50) the term at $T=0$ at signed displacement $x$ is $x^2 h/(2(1+h))$, between $0.23 x^2$ and $0.25x^2$. The derivative of the $T$ term is bounded by $4\operatorname{osc}_{I}W/(3l)$ since $|T|\le4\operatorname{osc}_{I} W/\sqrt{3l}$ and the radius has derivative at most $1/\sqrt{3l}$ in absolute value. Use also the ancestor chord slope and the two slope comparisons at the nearer end of $J$ used for (50). Orient towards the tested point and use $|x|=d$. The height is at least
+$$
+    0.23(x+v)^2-0.25 x^2-(7\cdot0.013/3+0.026) s v
+                   \ \ge\ 0.0235 v^2 .
+$$
+Under the retained tests, pinned reflection and association now bound the probability of violating any omitted test by $e^{-0.00027s^3}$. Indeed a single maximum must reach $0.0235 s^2$ if $|J|\le4s$. At larger lengths use $0.0235(4s/3)^2$ and $|J|\le8s$. In either case the exponent is at least $0.00027s^3$. There is no factor counting omitted curves.
+
+### Paying for the three failures
+
+For any distance in $[q,9q/8)$ cover both sites by taking the cell of width $q/8$ containing the left site and extending to the right to total length $5q/4$. There are at most $9R/q$ such deterministic enlarged cells when $q\le R$. Truncate at the ends. The probability of an oscillation at least $z$ on one is at most $4\exp(-z^2/(2.5q))$. Indeed the range reaches $z$ only by a drawup or a drawdown of at least $z$. Brownian motion reflected at its running minimum has the law of absolute Brownian motion. Use reflection and $2\bar\Phi(t)\le e^{-t^2/2}$ for $t\ge0$.
+
+Use geometric ranges $q=q_0(9/8)^j$, $j\ge0$, in each of the following counts. Put $x_s=0.00027s^3$.
+
+* For failure 1 start at $q_0=s$ with $z=0.026 s q$. At most $2+5q/(4s)\le(13/4)q/s$ disjoint intervals can have an end in the enlarged cell. The expected count at this scale is at most $117(R/s)e^{-x_s(9/8)^j}$.
+* For failure 2 apply the same construction to the entire ancestor, or the node itself, starting at $q_0=4s$ with $z=0.013s q$. Each affected $J$ lies entirely in the enlargement. Use $5q/(4s)$ in the count, giving the coefficient $45$ in place of $117$.
+* For failure 3 compare with the midpoint as in (13). The increment from the midpoint to the cut must have magnitude at least
+$$
+       0.23 d^2 - 1.54(d/l)\operatorname{osc}_I W
+                  \ \ge\ 0.16 d^2,
+$$
+since $d\ge0.30s$. The multiplier $1.54$ includes the chord and the factor $1-h\le0.54d/l$ in that comparison. Use $q_0=0.30s$ for $d$ and $z=0.16 q^2$. The exponential coefficient is at least $0.16^2\cdot0.30^3/2.5>0.00027$ and grows as $(9/8)^{3j}$. Some point of $J$ is within $d/0.30\le3.75q$ of the cut. The enlargement with this extra distance on both sides meets at most $2+8.75q/s\le(185/12)q/s$ intervals. The count coefficient is $555$.
+
+By disjointness these counts apply even to collections chosen after seeing the path. Since $(9/8)^j\ge1+j/8$, the sum of all three estimates plus the no-failure bound is at most
+$$
+      \left(1+\frac{117+45+555}{1-e^{-x_s/8}}\right)
+                                     (R/s)e^{-x_s}.
+$$
+For $s\ge48$ use $x_s/8>3.7$, $e^{-3.7}<1/40$. We will use **750** as an upper bound for the parenthesis.
+
+### Accounting for repeated changes of law
+
+The exact signed recursion with the true conditional terminal costs gives a lower bound on $E_0 K_R$ by the [signed-tree inequality](cart-walls.md#a-capped-payment-on-the-signed-tree). The difference at an internal node, before continuation, is zero unless failure 2 occurs there. Indeed if $\operatorname{osc}_I W\le0.013 s l$ and $l\ge4s$, every searched score is positive. The standardized noise magnitude is bounded by $4\operatorname{osc}_I W/\sqrt{3l}$, its square is less than $l^3/96$, and even the two child stops plus that square cost less than the parent bias. Splitting is optimal. At any other node the local difference is at most $l^3/12$. These differences telescope over the true signed tree.
+
+For the second comparison, let the new values be computed with deletion at every step. They are all in $[0,l^3/12]$ by induction, since the gap between parent and child biases is at least $3l^3/64$. Evaluate the new children and the capped payment first under the true current pin law. Their expected sum changes by at most $l^3/12$ times the total variation in (46) upon replacing the current law. This follows by mapping the bridge to its signed pin. The remaining two child errors are averaged under the **true** law. The same comparison at a terminal uses the actual cost function directly. The recursion with deletion is well defined by the signed pin law, since removing a test preserves feasibility and discards no required incident contact. Conditioning on the new pins and subtracting the child chords gives exactly the two curves in the child state. Thus all error charges can be integrated on the original tree.
+
+At the terminals use one collection with $s=r$ and bias bound $(4r)^3/12$. At internal lengths $[4s,8s)$, for $s=2^j r$, split into at most three disjoint collections by visit number along the address, using balance. Use bias bound $(8s)^3/12$ and count twice for the two comparisons. Relative to the terminal bound, including the volume factor, the multiplier is at most
+$$
+        1+48\sum_{j\ge0}4^j\exp[-(8^j-1)x_r]<50 .                        \tag{54}
+$$
+Here $8^j-1\ge7j$. This proves (52). The [rational check](../sim/cart/gate/test_cut_pressure.py) uses lower Taylor sums for the exponentials in the numerical consequences of (52).
+
+**Lean, conditional.** [CartFinite.lean](../lean/HaarRisk/CartFinite.lean) checks (53) after the two slope comparisons, the large increment implication, the bias budget and the local error addition in `Long.remote_separation`, `Long.remote_increment`, `Long.remote_bias` and `Long.remote_replace`. The geometric, probabilistic and counting inputs are outside Lean.
 
 ## The sharp large-length midpoint transfer
 
