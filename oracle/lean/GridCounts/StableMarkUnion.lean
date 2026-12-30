@@ -21,14 +21,14 @@ open OracleCount.Penalised.Local
 
 variable {k j : ℕ} {u t a A : ℝ}
 
-private def decodeWidth (u : ℝ) (f : Fin j → Fin k) (i : ℕ) :=
+def decodeWidth (u : ℝ) (f : Fin j → Fin k) (i : ℕ) :=
   ∑ m ∈ Finset.range i, if h : m < j then u*((f ⟨m,h⟩).val+1) else 0
 
-private theorem decodeWidth_step (f : Fin j → Fin k) (i : Fin j) :
+theorem decodeWidth_step (f : Fin j → Fin k) (i : Fin j) :
     decodeWidth u f (i.val+1) - decodeWidth u f i.val = u*((f i).val+1) := by
   simp [decodeWidth,Finset.sum_range_succ,i.isLt]
 
-private theorem encodeWidth (hu : 0 < u) {x : ℕ → ℝ}
+theorem encodeWidth (hu : 0 < u) {x : ℕ → ℝ}
     (hx : Route (latticeSites 0 u) 0 (u*k) x j) :
     ∃ f : Fin j → Fin k, ∀ i ≤ j, x i = decodeWidth u f i := by
   have hs (i : Fin j) : ∃ w : Fin k, x (i.val+1) - x i.val = u*(w.val+1) := by
@@ -53,10 +53,10 @@ private theorem encodeWidth (hu : 0 < u) {x : ℕ → ℝ}
     rw [ih (by omega)] at he
     exact sub_left_inj.mp he
 
-private def boostCell (t a : ℝ) (m : Fin k) :=
+def boostCell (t a : ℝ) (m : Fin k) :=
   markBoost t a (((m.val:ℝ)+1)/t^3)
 
-private theorem decodeWidth_prod (ht : 0 < t) (hut : u*t^5 = 1) (f : Fin j → Fin k) :
+theorem decodeWidth_prod (ht : 0 < t) (hut : u*t^5 = 1) (f : Fin j → Fin k) :
     (∏ i ∈ Finset.range j, markBoost t a (markWidth t (decodeWidth u f) i)) =
       ∏ i, boostCell t a (f i) := by
   rw [← Fin.prod_univ_eq_prod_range]
