@@ -84,6 +84,7 @@ public import GridCounts.StableTollBarrierRate
 public import GridCounts.StableTollInteriorRate
 public import GridCounts.StableTollFollowStrip
 public import GridCounts.StableTollPeakRate
+public import GridCounts.StableTollRunHeight
 public import GridCounts.StableScaleProfile
 public import GridCounts.StableLongBridgeSigned
 public import GridCounts.StablePriceAttackSigned

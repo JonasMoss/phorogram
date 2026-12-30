@@ -292,6 +292,15 @@ open OracleCount.GridCone
 #check stable_reveal_rule
 #check tollPeakPlan
 #check stable_toll_peak_rate
+#check tollSurges.bound
+#check Route.toll_cross
+#check tollRun.span
+#check tollRun.pin
+#check tollRun.cross
+#check stable_toll_run_rate
+#check toll_mid_energy
+#check toll_mid_cross
+#check tollRun.height
 #check Route.tollSpan_strip
 #print scaleLoss
 #print priceGain
@@ -2475,3 +2484,21 @@ open OracleCount.GridCone
 #print axioms stable_toll_starts_rate
 #print axioms Route.toll_total
 #print axioms stable_toll_total
+
+#print axioms Route.reveal_bracket
+#print axioms Route.pinToll_edge
+#print axioms Route.pinToll_cross
+#print axioms Route.pinToll_later
+#print axioms Route.toll_cross
+#print axioms toll_mid_energy
+#print axioms toll_mid_cross
+#print axioms toll_mid_split
+#print axioms toll_mid_bound
+#print axioms tollNearPeaks.runs
+#print axioms tollRun.low
+#print axioms tollRun.span
+#print axioms tollRun.pin
+#print axioms tollRun.cross
+#print axioms tollRun.height
+#print axioms stable_toll_run_rate
+#print axioms tollSurges.bound
