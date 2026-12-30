@@ -624,6 +624,29 @@ The same ellipse bound holds for the product. Expand into four terms. At any rea
 
 **Lean, conditional.** [CartGate.lean](../lean/HaarRisk/CartGate.lean) checks the saving identity, the squared distance comparison for the strip and the final obstruction in `Gate.positive_saving`, `Gate.strip_separation` and `Gate.six_obstruction`. The analytic and numerical inputs remain external.
 
+### Upper-bounding the savings through all later cuts
+
+**Paper.** To attack the average in (23), (26) has a converse with a separate correction for descendants. It uses a two-sided tube and a signed cap, and can use trial prices of the two children **conditioned only on the signed pin**. This bound has yet to be evaluated. It awaits independent AI review. No human has read this.
+
+On any interval with inherited upper tests let $B=l^3/12$, $S=Ah$ and $a=A\sqrt{.75}$. Use $m=S+z$ for the contrast at a candidate. Write $X$ for the signed winner, $M=\max m$, $T=\max |m|$. At the signed pin the total child bias is $B_*=B-S_X^2>0$. Let $H(X,M)$ bound the conditional mean of the sum $J$ of the two signed children's savings, each measured from its own bias. One can always use $B_*$ minus the two lower prices. Define
+$$
+ x=2Sm-m^2,\quad g=x_+,\qquad
+ f(v)=(B-(a+v_+)^2)_+,\qquad
+ \gamma=\left(1-\frac{(-x)_+}{B-S^2}\right)_+ .
+$$
+Use any bounded measurable majorant $h_1$ of $\gamma H$ as a function of the pin for which the maxima below are measurable, for example a continuous upper bound. For $\epsilon>0$ define two raised searches by
+$$
+   T^+=\sup\{m+\epsilon g,-m+\epsilon f(-m)\},\qquad
+   M^+=\sup(m+\epsilon h_1).
+$$
+Then
+$$
+         E K_l\ge B-\frac{E(T^+-T)+E(M^+-M)}{\epsilon}.            \tag{27}
+$$
+Indeed on a positive win the exact saving is $(x_X+J)_+$. It is at most $g_X+\gamma_X J$ by interpolating the convex function between $J=0$ and $J=B_*$. On a negative win at magnitude $v$ the local noise costs at least $(a+v)^2$ on splitting, so the saving is at most $f(v)$. In both cases the first increase of the maximum divided by $\epsilon$ covers the immediate term. Add $\gamma_X J$ on **all** paths and condition just on the signed pin. The second increase covers its resulting upper price by evaluation at the original signed winner. This avoids transferring any negative search restriction into the child law.
+
+Both expectations of differences are integrals of differences of cumulative masses, now original minus raised. When the raised candidate functions are increasing in their respective contrasts these are ordinary passage calculations after bounding the inverse curves. For $g$ and $f$ alone it suffices to take $2\epsilon\sqrt B<1$. For the signed uplift use the same step if it preserves monotonicity, or a separate positive step with its own divisor in (27). For a trial at length 3, first bound $H$ using the [short price](cart-signed.md#7-a-short-terminal-price-from-the-absolute-maximum) and the location table on longer children. Compare the two terms separately with the [necessary saving from one split](#one-split-gives-an-upper-bound-on-the-residual) before refining the descendant correction.
+
 ## Checks and scope
 
 [CartGate.lean](../lean/HaarRisk/CartGate.lean) proves the finite-tree budget bound, two pruning steps, the short-loss sum, the midpoint and wall algebra, a separation inequality, the horizon, the large-window sum, and the weighted expectation and final numerical implications under their hypotheses. It does not construct the random trees or prove the Brownian estimates or (5). [bounds.py](../sim/cart/gate/bounds.py) checks the scale and probability constants by rational arithmetic, using integer square roots and positive terms of the exponential series.
