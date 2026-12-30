@@ -600,3 +600,34 @@ at this last step. The driver checks the new price at that location. Each row gi
 in units of 1/32 relative to the signal at the midpoint, the cap, the
 lower and adverse mass, the ordinary price and the two individual child
 increases. All prices are in millionths.
+
+### Short terminal price
+
+**Simulation.** Compare the [short price and crossing test](../../../notes/cart-signed.md#averaging-past-48)
+on the same signed tree from a free root. At lengths below 1.5 use (6).
+The six outputs use the common payment alone, then 3, 9 or 17 equally
+spaced witnesses, then the entire search mesh below 5, then the entire
+mesh at every split. The three finite witness lists apply only below 5.
+Round the middle half inwards and the witness sites to the nearest mesh
+point in that range. Each printed result is a mean and its standard
+error across roots, in units of $L/R$ including the common 1. The seed
+is 388949, reset at each invocation with the libstdc++ normal generator.
+
+~~~sh
+python3 -B -m unittest test_cut_pressure.CutPressure.test_short_signed_price
+g++ -std=c++17 -Wall -Wextra -O3 short.cpp -o /tmp/cart-short
+for R in 224 280 352; do /tmp/cart-short "$R" 1024 512; done
+/tmp/cart-short 280 4096 256
+~~~
+
+| Root | Sites per unit | Common alone | 3 | 9 | 17 | Mesh below 5 | Mesh everywhere |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+|224|1024|2.36225|3.03385|3.13741|3.17871|3.28696|3.30016|
+|280|1024|2.35180|3.02973|3.13244|3.17299|3.27733|3.29175|
+|352|1024|2.35619|3.03681|3.13994|3.18132|3.29212|3.30560|
+|280|4096|2.35733|3.04993|3.14947|3.18514|3.29773|3.31270|
+
+Standard errors are below 0.013. These runs compare the available
+payments before attempting a long integration. A mesh winner changes
+the descendants and their constraints. Neither the discretization
+error nor the minimum over root phases is controlled by this table.

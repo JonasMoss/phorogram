@@ -327,6 +327,10 @@ open OracleCount.Cart
 #print axioms Signed.nonpositive_stop
 #print axioms Signed.omitted_wall
 #print axioms Signed.crossing
+#print axioms Signed.positive_saving
+#print axioms Signed.negative_saving
+#print axioms Signed.short_step
+#print axioms Signed.pin_floor
 #print axioms Spine.one_bounds
 #print axioms Spine.cutoff
 #print axioms Spine.squeeze

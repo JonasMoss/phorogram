@@ -9,6 +9,40 @@ import unittest
 
 
 class CutPressure(unittest.TestCase):
+    def test_short_signed_price(self):
+        """Absolute maximum bound under upper tests, cart-signed §7."""
+        def exp_lower(x):
+            return sum(x**j/math.factorial(j) for j in range(45))
+
+        pi_lo, pi_hi = F(314,100), F(22,7)
+        a, rate = F(46,100), F(27,10)
+        f, slope = F(108,1000), F(19,100)
+        self.assertLess(F(3,2)**3/16, a*a)
+        # log(9) via the atanh series for log(3).
+        self.assertGreater(4*sum(F(1,2)**i/i for i in range(1,12,2)), F(2196,1000))
+        self.assertGreater(pi_lo**2*F(2196,1000)/8, rate)
+        self.assertGreater(exp_lower(8*rate/(2*a)**2), 10**5)
+        self.assertGreater(F(1733,1000)**2, 3)
+        self.assertLess(F(2,5)*F(1733,1000)*16/pi_lo**2*F(100000,99999), F(113,100))
+        # Chord below x sqrt(t) and the derivative of its survival.
+        self.assertGreater(F(1,3)+F(1,162), f*pi_hi)
+        self.assertLess(F(398,1000)**2*2*pi_hi, 1)
+        self.assertGreater(F(398,1000)*(1-F(1,4)**2/2)/2, slope)
+        self.assertLess(2*F(17,100)**2, F(1,4)**2)
+        self.assertGreater(F(1,2)+F(17,100)*F(38,100), F(56,100))
+        self.assertGreater(F(398,1000)*(1-a*a/2)*F(56,100), slope)
+        self.assertGreater(f/(f+slope*a)+2*rate/(2*a)**2, F(20,3))
+
+        n, units, total = 256, 10**11, 0
+        for i in range(1,n+1):
+            r = a*(1+F(i,n))
+            x = a*F(i-1,n)
+            bound = F(113,100)*r/(exp_lower(rate/r**2)*(f+slope*x))
+            total += (2*i-1)*math.ceil(bound*units)
+        self.assertLess(F(total,n*n*units), F(81015,10**6))
+        self.assertLess(F(82,1000)*F(3,4), F(63,1000)*(1-F(3,4)**13-F(1,4)**13))
+        self.assertGreaterEqual(F(4,3)**16, 1+2*72/F(3,2))
+
     def test_signed_frontier(self):
         """Two integrated tails for first length below 48, cart-propagation §8."""
         def exp_lower(x):

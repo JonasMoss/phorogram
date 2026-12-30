@@ -178,3 +178,76 @@ $$
 for cut positions and standardized noises, and divide by the initial contact transition mass $T(1)$ of the terminal interval in [the contact notation](cart-contact.md#2-an-ordinary-integral-for-the-contact-law). The extra $r_{I_i}$ relative to a formula with normalized bridge probabilities is the triangular Jacobian for raw cut ordinates. The $1/2$ comes from the same two gaps at a winning cell as in the prefix calculation. The small-cell lower argument uses strict inner corridors on the ordinary gaps and the endpoint entrance densities on the outer ones. Work first on compact patches away from contacts coinciding with unrelated walls or search edges, and with strict margins for the two tests. Sum the untagged payments over addresses and multiply by $L/s$. For a forced tip at either child one can instead add its bias times $D_lD_r$ without a lower test.
 
 [CartSigned.lean](../lean/HaarRisk/CartSigned.lean) checks the height comparison on a switch, the positive layer tests, the two-test reduction and the arithmetic for separately bounded crossing masses. The analytic kernel construction and its evaluation are outside Lean. The benefit of (5) is that the negative peak requires **no new continuous integration variable** and no lower wall passes to later searches.
+
+## 7. A short terminal price from the absolute maximum
+
+**Computer-assisted.** For a node of length $0<l\le1.5$ under any inherited signed upper tests $U$,
+$$
+         E_U K(l)\ \ge\ P(l):= b(l)\big[1-0.063(l/1.5)^{10}\big].       \tag{6}
+$$
+Here $K$ is the true optimal residual cost with arbitrary depth, excluding common noise. This includes the contact laws at the ends of selected intervals. No human has read this. It awaits independent AI review. The aim is to replace the prices in the [ceiling at 48](cart-propagation.md#a-ceiling-at-first-length-below-48) by averaging further down the actual signed tree. At the short end (6) needs no table or further pin integral.
+
+### How much can pruning save?
+
+At the signed children write $S_i=b_i-K_i$. By Section 6,
+$$
+ b-K\le S_1+S_2+\Delta_A(T),\qquad
+ \Delta_A(T)=(A^2-(T-A)_+^2)_+ .
+$$
+Indeed at a positive winner with $s=\sqrt G$ the local saving is at most $(2sT-T^2)_+$. At a negative switch it is at most $(b-(a+T)^2)_+$, positive only for $T<A/\sqrt{12}$ and always at most $7A^2/12$. The tie has probability zero, for instance by translating $D$ by a constant on the middle half along a Cameron–Martin direction. Thus
+$$
+ \frac{E_U\Delta_A(T)}{A^2}
+ =\int_0^1 2u\,\mathbb P_U\{T\le A(1+u)\}\,du,\qquad
+ \mathbb P_U\{T\le r\}\le
+ \frac{\mathbb P\{T\le r\}}{\mathbb P\{m\le r\}} .                    \tag{7}
+$$
+Use (2) with the curved cap $D\le r$ and increasing event $D\ge-r$ throughout the middle half. For endpoint contacts first give positive slack and pass to the [entrance law](cart-contact.md#3-deriving-the-entrance-weight). The middle half stays away from both contacts. Its path law is absolutely continuous with respect to the ordinary bridge there, by conditioning at the ends of the middle half and weighting the two outer gaps by their entrance masses. The extrema thus have no atoms, and the same holds for the tie test.
+
+### Two explicit bounds in logit time
+
+For $r=A(1+u)$, $0\le u\le1$, $A\le0.46$, we use
+$$
+ \mathbb P(T\le r)\le 1.13 r e^{-2.7/r^2},
+ \qquad
+ \mathbb P(m\le r)\ge 0.108+0.19 Au.                                \tag{8}
+$$
+In time $\log(p/(1-p))$, $Z$ has stationary Ornstein–Uhlenbeck covariance $e^{-|t-s|/2}$ over duration $H=\log 9$. By Anderson's inequality on finite grids followed by a dense limit, removing the deterministic signal raises the mass of the symmetric tube. Relative to Brownian motion integrated over its starting point, the stationary Ornstein–Uhlenbeck density on this tube is
+$$
+ \phi(0)\exp\left(H/4-(Z_0^2+Z_H^2)/4-\int_0^H Z_t^2\,dt/8\right)
+ \le 0.4\sqrt3 .
+$$
+This follows by changing drift to $-Z_t/2$ up to exit and applying Itô's formula. Integrate the Dirichlet sine expansion of the Brownian kernel on $[-r,r]$ over both endpoints. The mass is
+$$
+ \frac{16r}{\pi^2}\sum_{j\ge1,\ j\ {\rm odd}}
+             j^{-2} e^{-j^2\pi^2 H/(8r^2)} .
+$$
+Here $\pi^2 H/8>2.7$ and the successive ratios are below $10^{-5}$ for $r\le0.92$. This proves the first estimate.
+
+For the second, it suffices that $Z\le x=Au$ throughout. Use the equivalent process $W(t)/\sqrt t$ for Brownian motion on $1\le t\le9$. Require $W$ below the chord from $x$ to $3x$, which lies below $x\sqrt t$. The standardized endpoints $X=W(1)$, $Y=W(9)/3$ have correlation $\rho=1/3$. Given both below $x$, the survival probability by reflection is $1-\exp[-3(x-X)(x-Y)/4]$. Completing the square gives the unconditional probability
+$$
+ F_c(x)=\Phi_\rho(x,x)-e^{-3x^2/8}\Phi_{-\rho}(x/2,x/2)
+$$
+with standard bivariate normal CDFs. Hence $F_c(0)=\arcsin(1/3)/\pi>0.108$ and
+$F_c'(x)\ge\phi(x)\Phi(x/\sqrt2)>0.19$ up to $x=0.46$. For the last inequality split at $0.25$ and use $\phi(y)>0.398(1-y^2/2)$ and $\Phi(0.25/\sqrt2)>0.56$.
+
+### Summing over the selected intervals
+
+The logarithmic derivative in $A$ of the ratio of bounds in (8), with $u$ fixed, is
+$$
+ \frac{0.108}{0.108+0.19Au}+\frac{5.4}{r^2}>\frac{20}3 .
+$$
+Thus the integral bound at $A=l^{3/2}/4$ is at most $(l/1.5)^{10}$ times the bound at $A=0.46$. The [rational test](../sim/cart/gate/test_cut_pressure.py) splits the latter integral into 256 equal parts, using right endpoints for the numerator, left endpoints for the denominator and exact $2u\,du$ masses. Use the degree 44 Taylor lower bound for the positive exponential in the denominator and round each ratio up to units of $10^{-11}$. The sum is below $0.081015<0.082$.
+
+Consequently $E_U\Delta_A\le0.0615 b(l)(l/1.5)^{10}$. At each split the two weights $b_i(l_i/1.5)^{10}$ together retain at most a fraction $(3/4)^{13}+(1/4)^{13}$ of the parent weight by convexity. Summing the geometric series gives (6). Indeed at each fixed address the new conditional law still has only upper constraints. We never condition the descendants on a negative test. The residual unpaid bias at depth $d$ is bounded by $(7/16)^d b(l)$, since the cubes of the two fractions sum to at most $7/16$.
+
+### Averaging past 48
+
+**Paper.** Use (6) on first reaching $l<1.5$ and the following local payment above it. Given the signed pin, set
+$$
+ d=\min\{G,n,G-(b-(a+|m|)^2)_+\},\qquad y=\max(m,\sqrt b-a).
+$$
+Pay $d$ unless a strict crossing $v>y$ is witnessed, in which case pay $G$. On a switch $v\ge|m|$, so this payment is always between zero and $q_h$, almost surely. Witnesses can be restricted to any chosen sites, for instance nine equally spaced sites on the middle half at lengths below 5. The payment is added to **both** signed child values regardless of its outcome. Take expectations before using (6), since it is a conditional mean bound. Every resulting subtree value is between zero and its bias by induction.
+
+This alternative uses only the deletion part of [estimate (60)](cart-barrier.md#continuing-the-averaging-down-to-length-12). To see this, compare the local payment plus both recursively computed child values under the true current law and the law deleting remote walls. This sum is bounded by $b$ on every path. The total variation estimate applies to the entire bridge and charges at most $b$ times the deletion probability. Integrate later errors under the true signed pin laws, as in (60). At $S=72$ the normalized error is below $4\cdot10^{-17}$. At most 17 curves are needed at any internal node, since $(4/3)^{16}>1+144/1.5$. The leaves need none. This reduction awaits independent AI review. The [mesh diagnostic](../sim/cart/gate/README.md#short-terminal-price) leaves the continuous average open.
+
+**Lean.** In [CartSigned.lean](../lean/HaarRisk/CartSigned.lean) the namespace OracleCount.Cart.Signed contains positive_saving and negative_saving for the two local inequalities, short_step for the geometric induction given the local bound, and pin_floor for the common payment. The Gaussian and numerical inequalities, selection and averaging remain outside Lean.

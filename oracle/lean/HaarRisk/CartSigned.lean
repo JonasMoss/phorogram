@@ -262,4 +262,50 @@ theorem crossing {l r u v a b c d : ℝ}
   have h₂ := mul_le_mul hc' hd' hd (hc.trans hc')
   linarith
 
+/-- Upper bound on the saving at a positive winner of height T.
+The squared signal at the pin is s². -/
+theorem positive_saving {s A T : ℝ} (h : s ≤ A) (ht : 0 ≤ T) :
+    s^2 - min (s^2) ((T-s)^2) ≤ max 0 (A^2 - (max 0 (T-A))^2) := by
+  rw [sub_le_comm]
+  refine le_min (sub_le_self _ (le_max_left _ _)) ?_
+  rw [sub_le_comm]
+  apply le_trans _ (le_max_right _ _)
+  rcases le_total T A with ha|ha
+  · rw [max_eq_left (by linarith : T-A ≤ 0)]
+    nlinarith [mul_le_mul_of_nonneg_right h ht, sq_nonneg (T-A)]
+  · rw [max_eq_right (by linarith : 0 ≤ T-A)]
+    nlinarith [mul_le_mul_of_nonneg_right h ht]
+
+/-- The same envelope covers the saving at a negative switch. -/
+theorem negative_saving {b A T a : ℝ} (hb : b = 4*A^2/3) (ha : a^2 = 3*A^2/4)
+    (ha' : 0 ≤ a) (hA : 0 ≤ A) (ht : 0 ≤ T) :
+    max 0 (b - (a+T)^2) ≤ max 0 (A^2 - (max 0 (T-A))^2) := by
+  rcases le_total T A with h|h
+  · rw [max_eq_left (by linarith : T-A ≤ 0)]
+    exact max_le_max le_rfl (by nlinarith [mul_nonneg ha' ht])
+  · rw [max_eq_left (show b-(a+T)^2 ≤ 0 by nlinarith [mul_nonneg ha' ht])]
+    exact le_max_left _ _
+
+/-- The thirteenth powers of the child fractions sum to at most k.
+The input for this implication is the integrated local saving bound. -/
+theorem short_step {w localLoss kids k : ℝ} (hw : 0 ≤ w)
+    (hk : k ≤ (3/4:ℝ)^13 + (1/4:ℝ)^13)
+    (hl : localLoss ≤ 0.0615*w) (hc : kids ≤ 0.063*w*k) :
+    localLoss + kids ≤ 0.063*w := by
+  linarith [mul_le_mul_of_nonneg_left hk hw]
+
+/-- With both signs still possible, take a common payment at the signed
+pin. The competitor has height at least |m| on a switch. -/
+theorem pin_floor {b g a m v n : ℝ} (ha : 0 ≤ a) (h : -m ≤ v) (hne : m ≠ v) :
+    min (min g n) (g - max 0 (b-(a+|m|)^2)) ≤ height b g a m v n := by
+  unfold height
+  rcases lt_or_gt_of_ne hne with hv|hv
+  · rw [ite_eq_right hv.not_gt, ite_eq_left hv]
+    apply le_trans (min_le_right _ _)
+    have hm : |m| ≤ v := abs_le.mpr ⟨by linarith, hv.le⟩
+    exact sub_le_sub_left (max_le_max le_rfl (sub_le_sub_left
+      (pow_le_pow_left₀ (add_nonneg ha (abs_nonneg m)) (add_le_add_right hm _) 2) _)) _
+  · rw [ite_eq_left hv]
+    exact min_le_left _ _
+
 end OracleCount.Cart.Signed
