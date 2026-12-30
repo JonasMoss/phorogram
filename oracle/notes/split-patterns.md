@@ -34,6 +34,11 @@ So the exceptions are menus such as $(\frac12,\frac12)$, $(\frac14,\frac12,\frac
 $$\min P\le\bigl(\tfrac34\bigr)^{2/3}\approx0.8255,\qquad \max P\ \ge\ \frac{k-\sqrt{k/2}}{(12k)^{1/3}} .$$
 For every $k\ge3$ the profile is not constant, and $\frac{\max P}{\min P}\to\infty$ as $k\to\infty$.
 
+**Corollary 5a (Lean, worst phase).** Write $P_k$ for this profile.
+For every $k\ge2$,
+$$1-\frac1{\sqrt{2k}}\ \le\ \frac{12^{1/3}\max P_k}{k^{2/3}}\ \le\ 1+\frac1k,
+\qquad \max P_k\sim\frac{k^{2/3}}{12^{1/3}}.$$
+
 So the oscillation is not always small. For halving it is $\pm0.28$ percent of $P$. For thirds it is $\pm3.6$ percent, and for ten equal pieces the worst phase costs more than twice the best (section 4, numerical). For $k=2$ the profile is not constant either, by a computation in Lean ([Halving](../lean/Halving.lean)).
 
 **Theorem 9 (Lean, when a new pattern helps).** Let $\mathcal S=\{\pi_0\}$ be one pattern and let $\mathcal T\supset\mathcal S$ satisfy (0).
@@ -241,7 +246,25 @@ For $k=3$ we have two explicit phases
   the bias saved is at least $72$, so $\delta=1/10000$ suffices
   by the exponential formula. This gives $P(\log h)>0.835$. $\square$
 
-With many equal pieces the oracle has only the cell sizes $hk^{-j}$. If one of them is about $k^{1/3}$ times too long, the next is about $k^{2/3}$ times too short, and both cost of order $k^{2/3}$ times the best. Where the phase is best, the local cost is at most $(\frac34)^{2/3}(f|f'|)^{2/3}$, the cost of equal cells of the locally best width.
+*Proof of Corollary 5a.* Put $H=(12k)^{1/3}$. By periodicity, every
+phase has a representative $\log(tH)$ with $1/k\le t\le1$.
+Leaving the interval whole gives
+$$P_k(\log(tH))\le\frac{kt^3+1}{tH}\le\frac{k+1}{H}.$$
+Indeed, $(k+1)t-kt^3-1=(1-t)(kt^2+kt-1)\ge0$. Combine this
+with the lower bound at $H$ from Theorem 5 and divide by $k/H$.
+Both bounds tend to one. $\square$
+
+The two ends of the period explain the constant. At width $H$ the
+bias per unit length is $k/H$. At width $H/k$ the expected noise per unit
+length is exactly the same. The lower bound shows that adaptive
+pruning can save only a vanishing fraction of this cost at that phase.
+At the best phase the local cost is at most
+$(3/4)^{2/3}(f|f'|)^{2/3}$, the cost of equal cells of the locally best width.
+
+[EqualMaximum](../lean/Patterns/EqualMaximum.lean) proves the uniform
+upper bound (`Equal.phase_ceiling`), the two relative error bounds
+(`Equal.maximum_bounds`) and the limit (`Equal.maximum_limit`).
+No human has read this proof.
 
 ## 5. Proof of Theorem 9
 
