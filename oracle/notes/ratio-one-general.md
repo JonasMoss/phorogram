@@ -1247,7 +1247,55 @@ Fix $S$, the two numbers of retained bins and a set of $A$ extra labels per pair
 $$
  \mu\left(\bigcup_i E_i\right)\le A\exp\{\Delta+2\rho t-n\log 2\}.
 $$
-Here the source events obey the strict score and alignment conditions above. Each choice uses a subset of $S$, its two codes belong to the corresponding lists, and each list has size at most $e^{\rho t}$ on that event. Apply the finite list inequality with the product of the two exterior lists and all extra labels. The estimate concerns scores of the observed contacts. Showing that an imbalance of the optimal counts produces enough strict preferences remains **Conjecture**.
+Here the source events obey the strict score and alignment conditions above. Each choice uses a subset of $S$, its two codes belong to the corresponding lists, and each list has size at most $e^{\rho t}$ on that event. Apply the finite list inequality with the product of the two exterior lists and all extra labels.
+
+**Signed differences on the two lists (Lean).** Write $X_i$ for the first score minus the second in group $i$. Keep the same hypotheses on the exchange, labels, exterior lists and measurable source events. Allow the groups and scores to depend on the label, with a common number $n$ of groups. In place of strict preferences require $\sum_i X_i\ge b$ and $\sum_i X_i^2\le V$ on each source event, where $b,V>0$. Then [`visit_list_score`](../lean/GridCounts/StableVisitListScore.lean) gives
+$$
+ \mu\left(\bigcup_i E_i\right)\le A\exp\{\Delta+2\rho t-b^2/(2V)\}.
+$$
+For $b=ct$, $V=Bt$, $c,B>0$, this is at most $e^{-\rho_0 t}$ when $\rho_0=c^2/(10B)$, $\rho\le\rho_0$, $A\le e^{\rho_0t}$ and $\Delta\le\rho_0t$.
+
+For each label and each destination, the exchanges multiply the score differences by independent signs when all $2^n$ subsets are counted equally. Their [exponential moment](../lean/GridCounts/StableVisitFlipMoment.lean) at $b/V$ is bounded by multiplying $\cosh z\le e^{z^2/2}$. Hence at most [a fraction $e^{-b^2/(2V)}$](../lean/GridCounts/StableVisitFlipTail.lean) of the subsets can have come from the source. This uses the square bound only at a destination reached at least once. [Integrate this multiplicity](../lean/GridCounts/StableVisitScoreTail.lean) and [charge the exterior lists](../lean/GridCounts/StableVisitListBias.lean).
+
+**Reading counts from a strip (Lean).** Regard the nonmissing entries of a record as the allowed lattice sites, with the recorded residuals as heights. If a path is optimal at fee $p$ per bin, any section all of whose knots are recorded remains optimal there, provided the heights on the record equal the original heights minus one affine function. Indeed [subtracting $c+dz$](../lean/GridCounts/StableVisitRecordCost.lean) changes the cost by the increment of $d^2z-2dW(z)$. For a strip about the chord from knot $l$ to knot $h$, $l<h$, it suffices that $x_h-x_l\le D$, $(h-l)|p|\le D^3$, that every tested time uses this chord, and that all knots of the section from $a$ to $b$ with $l\le a\le b\le h$ are tested in the group. [`BestPath.visit_record_strip`](../lean/GridCounts/StableVisitRecordStrip.lean) uses the tube bound to ensure the entries are present.
+
+Choose one rule for allowed endpoint pairs on both records. It may depend on the label, group, exterior heights and the individual record. Consider two optimal record sections of $X_i,Y_i$ bins with allowed endpoints and fees at most $p$. Score each record by the [least optimal count](../lean/GridCounts/StableVisitRecordCount.lean) over its allowed pairs at $p$. This count is attained and is no greater than the original count. For the signed bound above, [`visit_list_counts`](../lean/GridCounts/StableVisitListCounts.lean) therefore needs only
+$$
+ \sum_i(X_i-Y_i)\ge b+\eta,\qquad \sum_i(X_i+Y_i)^2\le V,\qquad
+ \sum_i(X_i-Z_i)\le\eta
+$$
+on each source event. The last inequality must hold for every choice of optimal counts $Z_i\le X_i$ on the first records at $p$ with allowed endpoints. Use the minimizing choices there. A drop on the other record can only increase the score difference.
+
+**One count bound for all short sections (Lean).** Fix $R\ge1$, $B>0$ and $\epsilon,q>0$. There exists $\alpha>0$ such that on every sufficiently fine mesh and each $1\le L=ku\le R$, outside probability at most $q$, [`stable_visit_section_budget`](../lean/GridCounts/StableVisitSectionBudget.lean) gives the following for every zero-price optimum $x$ of $j$ bins. Put $v=\alpha/t^6$. There is a nondecreasing function $G$ on $\{0,\ldots,j\}$ with $G(0)=0$ and $G(j)\le\epsilon Lt$ such that
+$$
+ v\bigl(\lvert b-a-m\rvert-G(b)+G(a)\bigr)
+ \le C_p(y)-C_p(x_{a:b}).
+$$
+Here $C_p$ is the cost with fee $p$ per bin, $0\le a\le b\le j$, either $x_b-x_a\le Bw$ or $b=a+1$, and $y$ is **any** lattice route of $m$ bins from $x_a$ to $x_b$. The same $G$ works for all these choices and every $|p|\le v$.
+
+For each $i$ let $P_i(p)$ be the minimum up to $x_i$ at fee $p$, requiring both endpoints of each bin of $x$ wider than $Bw$ up to that knot. Take
+$$
+ vG(i)=2C_0(x_{0:i})-P_i(-2v)-P_i(2v).
+$$
+[Extend either prefix](../lean/GridCounts/StableVisitPinPrefix.lean) by the reference section or by $y$. Both preserve all required visits. Extending both by the reference gives monotonicity. [Extending one by $y$](../lean/GridCounts/StableVisitPinGain.lean) with the sign favoring its count gives $2v\lvert b-a-m\rvert$ on the left of the comparison at zero price, before subtracting $v(G(b)-G(a))$. Passing to $p$ costs at most $v\lvert b-a-m\rvert$. The [pinned price bound](../lean/GridCounts/StablePinPrice.lean) with tolerance $\epsilon/2$ gives the terminal bound.
+
+In particular, suppose a record contains the reference section, of width at most $Bw$, and its heights differ from $W$ by an affine function. Take any optimal record path $y$ at $|p|\le v$, with arbitrary endpoints. For any $a\le e\le f\le b$ and $s\le t'$ along $y$ with $y_s=x_e$, $y_{t'}=x_f$,
+$$
+ \lvert(f-e)-(t'-s)\rvert\le G(b)-G(a).
+$$
+[Restrict to the shared knots](../lean/GridCounts/StableVisitSectionRecord.lean) and compare to the reference there. For disjoint index intervals $[a,b)$ the [sum of the bounds](../lean/GridCounts/StableVisitSectionSum.lean) is at most $G(j)$, even with a different record, price and rival in every interval.
+
+**What the ends can cost (Lean).** Here is a version of the signed exchange bound for either direction $\sigma=\pm1$, with the reference always on the first side. Fix a fee $p$ and integer cap $C\ge0$. Require $V\ge n(2C)^2$. On each sample of each source event choose a subset $I$ of the groups. Use one reference path and function $G$ as in the section bound with $|p|\le v$ and width cutoff $D$ equal to the strip parameter. For $i\in I$ choose disjoint reference sections $[a_i,b_i)$ in bin indices with $1\le X_i=b_i-a_i\le C$, width at most $D$ and all knots, including both ends, in the first record. Require the affine height identity above and allowed endpoints. On the second record take any optimal count $Y_i\le C$ for allowed endpoints at $p$.
+
+Choose $H_i\ge0$ for each retained group. For **every** optimum of $m$ bins on the first record with allowed endpoints at $p$, require either $\sigma(X_i-m)\le H_i$ or a pair of shared knots as above with
+$$
+ \sigma\{[X_i-(f-e)]-[m-(t'-s)]\}\le H_i.
+$$
+Then [`visit_list_rim`](../lean/GridCounts/StableVisitListRim.lean) gives the signed exchange bound provided
+$$
+ \sum_{i\in I}\sigma(X_i-Y_i)\ge b+2C(n-|I|)+G(j)+\sum_{i\in I}H_i .
+$$
+Indeed the [score](../lean/GridCounts/StableVisitRimScore.lean) is the least $\sigma\min(m,C)$ over optimal counts at $p$ for allowed endpoint pairs, or zero when there are none. On the first record the shared part costs at most the increment of $G$ and the ends cost at most $H_i$. On the second the score is at most $\sigma Y_i$. [Charge discarded groups](../lean/GridCounts/StableVisitRimTest.lean) at $2C$ each. The choice of $I$ requires no extra labels. Obtaining a sufficiently small total allowance for the ends and discarded groups on the separated blocks is **Conjecture**.
 
 **One destination time (Lean).** A related estimate allows the direction to vary with the sample. Fix a finite exterior grid on the window containing its two endpoints. Take $0\le b<z$ with $z-b\le(c-b)/4$, and a finite set of $u$-separated times $p$ in $(b,z)$, with $z-b\le4(p-b)$, $z-p\le\min(h,D/4)$ and $32\gamma<D^2(z-p)$. Here $u,h,D>0$ and $\gamma\ge0$. Test each $p$ for an insertion with incoming width at most $D/4$, outgoing width in $[D,4D]$, absolute turn at most $D$, cost at most $\gamma$ and every insertion there costing at least $-\gamma$. Require a multiple $v$ of $D/8$ within $D/8$ of the outgoing slope satisfying $h(v-s_{bc})^2\le1$, where $s_{bc}$ is the bridge chord slope. Use the trace exterior to $(b,c)$ for the grid costs. Then [`slide_bridge_sum`](../lean/GridCounts/StableSlideSum.lean) bounds the sum of these probabilities by
 $$2e\cdot803\left(1+\left\lfloor\frac{32\gamma}{D^2u}\right\rfloor\right)$$
@@ -1315,7 +1363,9 @@ The equivalent [`StableBand`](../lean/GridCounts/StableBandCriterion.lean) test 
 
 One possible next step is to match the counts in time intervals whose endpoints are long bins on the two paths. [Exact sharing](../lean/GridCounts/StableSparsePrune.lean) handles rises enclosed by returns. The remaining case allows the gap to stay above any fixed multiple of $w^2$ at every vertex in a run. Matching the locations of the long bins leaves the numbers of intervening fine bins to compare.
 
-For a direct count comparison, bound the difference of the two [signed sums on separated blocks](../lean/GridCounts/StableVisitJump.lean). Most child starts in a retained parent see almost its count ratio. [All candidate sites and their neighboring increments](../lean/GridCounts/StableVisitCandidateWindow.lean) are controlled outside a small count error. The [two-list inequality](../lean/GridCounts/StableVisitListBias.lean) makes a prescribed strict preference in many disjoint groups unlikely. To use it, obtain $n\ge c t$ strict comparisons with the same score applied to the two contact records in each group. Keep the number of extra choices small enough that $\Delta+2\rho t+\log A<n\log 2$ by a fixed multiple of $t$. Choose the [sparse anchor lists](../lean/GridCounts/StableVisitSkeletonWindow.lean) from untouched heights. The difficulty is to read the actual count difference with such scores. The two paths can have different endpoint times and can reoptimize after an exchange. A score based on a fixed subinterval has to control the effect of those boundary choices. Keep the price interval fixed before the mesh.
+For a direct count comparison, use the two [signed sums on separated blocks](../lean/GridCounts/StableVisitJump.lean) with the zero-price path first. Use $\sigma=-1$ against the negative-price path and $\sigma=1$ against the positive-price path. Choose a group size and count cap $C$ before making the parent blocks large enough for the [sparse anchor lists](../lean/GridCounts/StableVisitSkeletonWindow.lean). One comparison per parent need not pay for both lists. Use many groups in the overlap of the two spans in each parent and [bound the number of sites moved](../lean/GridCounts/StableVisitCandidateWindow.lean). For a gap $ct$ and square bound $Bt$, keep $\Delta,\log A,\rho t$ below $c^2t/(10B)$.
+
+The [count comparison with unmatched ends](../lean/GridCounts/StableVisitListRim.lean) needs a common endpoint rule for the two records. Show that every competing optimum on the first record either has little signed surplus against it or shares two knots leaving little surplus outside them. The [section bound](../lean/GridCounts/StableVisitSectionBudget.lean) pays for all the interiors at once. A competitor may still miss the reference throughout the group. Control the total cost of these cases, the unmatched ends and discarded groups. Keep the price interval fixed before the mesh.
 
 At an isolated increase with outgoing width at least $1/t$, [the secant comparison](../lean/GridCounts/StablePriceAttack.lean) already allows the avoiding path to be a rival. For general bins, [the whole-window comparison](../lean/GridCounts/StableLongBridgeWindow.lean) gives relative endpoint accuracy down to $u^{1/4}$. At the fine width $w$, the whole-window height bound divided by $w^2$ can grow like $t^{3/2}$. The [single-destination comparison](../lean/GridCounts/StableSlideSum.lean) also loses a factor of order $t^3$ for fixed $d$ and $\gamma=Gw^3$.
 
