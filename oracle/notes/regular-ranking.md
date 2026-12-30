@@ -583,7 +583,12 @@ they tend to $1$ and $-1/2$. Thus even dividing by the *actual*
 expected hindsight gain does not restore a universal share.
 That ratio tends to $-(1/2+\delta)/(1-\delta)$ along the first
 subsequence, which can be arbitrarily negative.
-This section has not been AI-refereed. No human has read this proof.
+An independent AI referee checked sections 14.1–14.3 at `bf89ca59`,
+including the two subsequences, the Gaussian comparison on sparse
+sublevels and the passage to expectations. The referee found no
+substantive gap. The explicit resonance calculation below and the
+equality criterion at the end of section 14.3 were added in that
+review and have no second review. No human has read these proofs.
 
 ### 14.1 What survives in all of positive H1
 
@@ -658,7 +663,13 @@ for $u$ and hence for $f$. Split at $N_i=1/h$ and bound each
 part by a constant times the term nearest the split, using the
 growth of the frequencies. Integrating the squared modulus against
 $h^{-1-2(s-1)}$ gives the claimed fractional Sobolev memberships
-for $1<s<3/2$.
+for $1<s<3/2$. To see the borderline directly, take $h=1/(2N_j)$.
+The change in $u'$ is $-2\alpha_j\cos(2\pi N_j x)+o(\alpha_j)$
+uniformly on $[0,1-h]$. Indeed the earlier terms cost at most
+$2\pi h\sum_{i<j}N_i\alpha_i=o(\alpha_j)$ and the later ones at
+most $2\sum_{i>j}\alpha_i=o(\alpha_j)$. Since $u$ is bounded below
+and changes by $O(h)$, the $L^2$ change in $f'=2uu'/H$ is of order
+$\alpha_j$ along this sequence.
 
 Take $N=N_j$ and $n$ nearest to $6N^3/J$. Then $a=N+O(N^{-2})$
 and $g\sim A\sqrt{\log N}/(3H N^{5/2})$. Uniformly for
@@ -680,18 +691,25 @@ contribute zero by orthogonality. Thus
 $$
  F_N=M(a)-\delta g+o(g),\qquad \delta=3K/(\pi^2 A).
 $$
-Away from $N$, earlier waves can contribute only when $m$ divides
-$N\pm N_i$ for some $i<j$. Indeed their inner products reduce to
-products of cell averages, whose frequencies on the cyclic grid
-are $\pm N_i$ and $\pm N$. For large $j$ only $m=N\pm N_i$ qualify.
-On these $O(j)=N^{o(1)}$ exceptional grids the total absolute
-cross term is at most
+Away from $N$, put $k=N_i$ for $i<j$ and
+$s(t)=\sin(\pi t)/(\pi t)$. On cell $l=0,\ldots,m-1$ the mean of
+$\sin(2\pi kx)$ is $s(k/m)\sin(2\pi k(l+1/2)/m)$. By orthogonality
+$\langle T_m w_i,w_j\rangle=-\langle P_m w_i,P_m w_j\rangle$.
+The average of the two midpoint sines multiplied together is
+$(D(k-N)-D(k+N))/2$, where $D(b)=(-1)^{b/m}$ if $m$ divides $b$
+and zero otherwise. Since $k\le N^{1/4}$, in our range only
+$m=N\pm k$ qualify eventually. At $N+k$ this average is $1/2$ and
+at $N-k$ it is $-1/2$. Substituting $s(N/m)=\pm(k/N)s(k/m)$
+with the same signs gives in both cases
 $$
- \frac4H\,\frac{\sum_{i<j}\alpha_i}{m}\,
- \frac{\alpha_j}{2\pi N}<\delta g/10
+ \langle T_m w_i,w_j\rangle
+ =-\frac{\alpha_i\alpha_j}{8\pi^2N^2}s(k/m)^2 .
 $$
-eventually, using the oscillation of the earlier waves on a cell.
-Hence $R^*=F_N+o(g)$.
+Thus each of the $O(j)=N^{o(1)}$ exceptional grids away from $N$
+has a dip at most $\alpha_i/2$ times the main dip before the
+uniform $o(g)$ remainder. The exceptional counts are distinct and
+$\sum_i\alpha_i<10^{-3}$. Since $M(m)\ge M(a)$ and the minimizers
+of $F_m$ lie in this range by section 14.1, $R^*=F_N+o(g)$.
 
 On the ordinary grids section 13.3 applies unchanged. Deleting
 $N^{o(1)}$ counts leaves the inner thinned set of the same logarithmic
@@ -740,7 +758,8 @@ expected hindsight gain is at most $-1/2$. The smooth case attains
 this bound. When hindsight gain is $o(g)$ the error term need not
 be small relative to that gain. This extends the
 [regular squared-error counting argument](regular-formula.md).
-No AI agent has refereed this section. No human has read this proof.
+The [review of section 14](#14-how-much-smoothness-does-aic-need)
+covers this formula. No human has read this proof.
 
 **Proof.** For bounded $t$ the sublevel sets lie in a deterministic
 $o(a)$ neighborhood of $a$ by first-order localization. For $q=1,2$
@@ -750,7 +769,9 @@ $m\le 2n(\min F+tg)\le C a(1+t)$ on the sublevel set, and $b(0)\ge0$.
 Write $X=-Z/2$, $Y=D$, so each has centered variance asymptotic
 to $V/3$ and the centered correlation is $1/2$. Center over an
 interval of radius $o(a)$ containing all bounded sublevels in use
-and at least $a^{1/2}$ counts. Its averages are $o_p(g)$.
+and at least $a^{1/2}$ counts. Its averages are $O_p(\sqrt V)=o_p(g)$
+by the uniform variance bound. The centering interval is shared by
+all sublevel sets, even a set containing only one count.
 For any fixed $(u,v)\ne(0,0)$ and any bounded deterministic
 sequence $t\ge0$,
 $$
@@ -791,6 +812,30 @@ probability events. Outside them $L_m\le\log n+O(1)$ and
 $\hat m\le n^2$ eventually by the deterministic score bound and
 comparison with one bin. Thus $F_{\hat m}$ and $|C_{\hat m}|$
 are at most polynomial, which gives $L^1$ convergence.
+
+**When is the share exactly $-1/2$?** **Paper.** Suppose
+$\Gamma=R^*-E\inf_m L_m$ satisfies $\liminf\Gamma/g>0$.
+The expected AIC gain divided by $\Gamma$ tends to $-1/2$ if and
+only if $E t_{\hat m}\to0$. Equivalently the selected grid's
+expected excess in the deterministic curve $F$ must be $o(g)$.
+This corollary has not been independently refereed. No human has
+read this proof.
+
+Indeed, at the rounded winning level $t$ used above,
+$$
+ \Phi(1)\ge b(t)-t\ge X_{\hat m}/g-t_{\hat m}-\epsilon-o_p(1)
+ =(\Phi(2)-t_{\hat m})/2-\epsilon-o_p(1).
+$$
+Both $\Phi$ values are bounded, and $t_{\hat m}\ge0$, so the
+positive part of $\Phi(2)-2\Phi(1)-t_{\hat m}$ is bounded and tends
+to zero in probability as we let $\epsilon$ decrease to zero.
+Hence $0\le\Phi(2)-2\Phi(1)\le E t_{\hat m}+o(1)$. The count
+formulas give
+$$
+ \frac{E L_{\hat m}-R^*-\Gamma/2}{g}
+ =\frac{\Phi(2)-2\Phi(1)+5E t_{\hat m}}4+o(1).
+$$
+Use $\Gamma/g=\Phi(1)+o(1)$, bounded above and bounded away from zero.
 
 ## 15. The second-order cost of correcting expected optimism
 
@@ -837,7 +882,11 @@ while its ratio to expected hindsight loss tends to one. For the
 line $f(x)=1/2+x$ the two costs in units of $\Gamma$ are $1/2$
 and $\sqrt{13}/7$. The conclusion compares risks and does not
 assert agreement of the selected counts.
-No AI agent has refereed this proposition. No human has read this proof.
+An independent AI referee checked both rows at `bf89ca59`,
+including the change of training convention, the large-count
+exclusions and the expected loss on rare fine grids. The review
+used sections 4–5, 10 and 13 for the menu argument and found no
+substantive gap. No human has read this proof.
 
 ### 15.1 Why perfect likelihood correction gives the same cost
 
@@ -956,10 +1005,15 @@ comparison with $m$ nearest $m_0$. It also excludes them for
 hindsight since $L_m=E_m+(m-B_m)/n+D_m$.
 
 For $m>n^4$ hindsight is excluded deterministically for large $n$
-by $A_m\ge m/n$ and $PH_m\le\|f\|_\infty$. A corrected score
-beating or tying one bin (score $-1$) requires at least $n/4$
-unordered same-cell pairs for large $n$, by substituting
-$A_m=m/n+2m\,\#\text{pairs}/n^2$ into either score.
+by $A_m\ge m/n$ and $PH_m\le\|f\|_\infty$. Let $U$ count unordered
+same-cell pairs. Substituting $A_m=m/n+2mU/n^2$ into the scores
+shows that beating or tying one bin (score $-1$) requires
+$$
+ U\ge n/2 + n(n-2B_m)/(2m)\quad\text{for perfect correction},
+ \qquad
+ U\ge\frac{n(n-1)}{2(n+1)}(1+n/m)\quad\text{for LSCV}.
+$$
+Both lower bounds exceed $n/4$ eventually since $B_m\le\|f\|_2^2$.
 For every fixed integer $k>2$ this forces a forest of $k$ such
 edges eventually. Indeed components of sizes $s_i$ with
 $\sum_i(s_i-1)<k$ have at most $\binom{k}{2}$ pairs.
