@@ -6017,6 +6017,177 @@ The union bound requires no independence between the two
 tests. This interval makes no assertion of monotonicity
 between consecutive group sizes.
 
+#### A lower confidence bound for the continuous score
+
+**Protocol (Simulation).** Test the unperturbed continuous
+pressure $P_0$ at width $d=1.9$. By [(EX)](#measuring-what-one-extra-interval-contributes)
+and the rounding argument in
+[(MC)](#a-one-sided-test-using-the-minimum-in-each-cell),
+$$
+ R(d,0)\ \ge\ P_0-P_G-h^2/6,\qquad h=19/160 .
+$$
+For this comparison we can test $P_0$ directly. It suffices
+to exhibit scores on admissible continuous partitions between
+deterministic endpoints. This procedure does not test $P_F$.
+
+Use $N=16\,384$, $T=Nh$, 20 independent batches, $M=1536$
+paths per batch and $\lambda=700$. For each $z$ from 1.68
+through 1.72 in steps of $10^{-6}$, reject $P_0\le z$ only
+if the product of the factors below exceeds $10^{12}$.
+Report the largest rejection, if any. Under the independent
+uniform bit model the probability of any false rejection
+is at most $10^{-12}$. After fixing the
+[driver](../sim/homogeneous/check-lower-confidence.py) and
+[integer calculation](../sim/homogeneous/check-lower-confidence.cpp)
+using synthetic pilots, take one fresh seed of 2,621,480
+bytes in one call to `os.urandom`. Any failure gives
+nonrejection. Do not draw another seed. An independent
+AI agent reviewed the proof and code. No human has read this.
+Replay the fixed file using
+
+~~~sh
+uv run oracle/sim/homogeneous/check-lower-confidence.py
+~~~
+
+**A variance bound on the true optimum.** Write $U$ for the
+continuous optimum on $[0,T]$ after adding the common term
+$2h\sum_{i=1}^N W(ih)$ of mean zero. Superadditivity
+gives $EU/T\le P_0$. If $P_0\le1.72$ then
+$$
+ \operatorname{Var} U \le 18T .
+$$
+To see this, restrict to widths in $[d,2d]$ by splitting
+overlong bins. First maximise over a finite deterministic
+family of such partitions. For each list write the score
+as $X-Y+J$ where $X=\sum (\Delta W)^2/l$, $Y=\sum l^3/12$,
+$l$ denotes bin length and $J$ is linear in the path,
+including the common term. On a winner $EJ\ge0$, since
+using this same list on $-W$ changes its value by $-2J$
+and the two maxima have equal means. Thus
+$$
+ E(X+Y)\le (1.72+2d^2/3)T .
+$$
+In independent standard normal coordinates on the combined
+mesh the squared gradient norm of the maximum is almost
+everywhere
+$$
+ 4\int_0^T (c(t)-h\lfloor t/h\rfloor)^2\,dt,
+$$
+where the winning level on a bin is its midpoint plus
+$\Delta W/l$. Indeed differentiating in a normalised
+increment of mesh length $w$ gives the displayed
+difference times $2\sqrt w$. Also
+$\int_0^T(c(t)-t)^2\,dt=X+Y$.
+Gaussian Poincaré and the triangle inequality in $L^2$
+therefore bound the variance by
+$4T(\sqrt{1.72+2d^2/3}+h/\sqrt3)^2<18T$.
+Take increasing finite families dense for each feasible
+count. Continuity and domination by a constant depending on
+$T,d$ times $1+\sup_{[0,T]}|W|^2$ give the result.
+
+**From cells to a lower score.** Use independent cell classes.
+For a class list $\mathcal C$ let $L$ be the computed lower
+score divided by $T$. We need only
+$$
+ L\le L^*=E[U\mid\mathcal C]/T .
+$$
+Use the minimum of each interior cell as a possible cut.
+The [cell representation](#a-one-sided-test-using-the-minimum-in-each-cell)
+gives independent angles uniform on $[0,\pi/2]$ and pairs of
+independent standard Rayleigh variables. With angle $a$ the
+fractional time of the minimum is $u=\sin^2 a$, and the drop
+and rise are the two Rayleigh variables times $\sqrt h\sin a$
+and $\sqrt h\cos a$. Use 1024 equal angle intervals and 2048
+equal-probability classes of each Rayleigh variable. A word
+of 32 bits selects these three indices from low to high.
+At zero use $u_0=D_0=0$ and the entire first increment as
+$Y_0$. At $N$ set $u_N=D_N=0$. Allow index gaps $17,\ldots,33$,
+and gap 16 if the phase rank strictly increases, giving
+both deterministic endpoints rank $-1$. These widths are
+at least $d$ on every compatible path.
+
+For a bin $i\to j=i+q$ choose a level $ih+h v$. As in
+[(SC)](#reading-one-cell-at-a-time), optimising the
+affine-in-noise score over levels recovers the continuous
+score. Indeed sum the bin contributions
+$$
+ -\int_{ih+hu_i}^{jh+hu_j}(ih+hv-t)^2\,dt
+ +2\int_{ih+hu_i}^{jh+hu_j}
+       (ih+hv-h\lfloor t/h\rfloor)\,dW(t).
+$$
+The last integral means the finite sum of weighted increments,
+also at these random endpoints. Completing the square on
+each bin gives exactly the original score with the common term
+after summation. For a lower bound optimise **after** taking
+conditional means. In units of $1/A$, $A=8\cdot160^3$, write
+$$
+ K=Ah^3,\quad p_i=K E[u_i\mid\mathcal C],\quad
+ r_i=K E[u_i^2\mid\mathcal C].
+$$
+Let $d_i,y_i$ be the conditional means of $AhD_i,AhY_i$
+and $z_i=y_i-d_i$. Integrating and dropping cubic phase terms
+that telescope to zero gives the quadratic $-av^2+bv+c$ with
+$$
+\begin{aligned}
+ a&=qK+p_j-p_i,\\
+ b&=q^2K+2qp_j+r_j-r_i+
+        2\left(y_i+\sum_{l=1}^{q-1}z_{i+l}-d_j\right),\\
+ c&=2qd_j-2\sum_{l=1}^{q-1}l z_{i+l}
+       -q^3K/3-q^2p_j-qr_j.
+\end{aligned}
+$$
+The maximum is $c+b^2/(4a)$. Sum the lower estimates of
+these maxima by dynamic programming, requiring cuts at $0,N$.
+
+**Rounding.** Python-FLINT encloses the angle integrals
+by elementary antiderivatives. At a Rayleigh quantile $x$
+with survival probability $t$, use
+$E[R\,1_{R\ge x}]=xt+\sqrt{\pi/2}\operatorname{erfc}(x/\sqrt2)$.
+The checker verifies lower integer values within one unit
+for $p_i,r_i$. It multiplies the angular and scaled radial
+means rounded down at scales $2^{25},2^{11}$ and divides
+by $2^{36}$ rounding down. The product error before division
+back to integer units, expressed at the final scale, is at
+most $5Ah^{3/2}/2^{25}+2^{-11}<1$. Thus $d_i,y_i$ on
+ordinary cells are rounded down with errors below two.
+The increment error is below two in absolute value,
+including at site zero. Use the resulting values in the
+display, rounding $q^3K/3$ up. Increase $a$ by one,
+decrease $|b|$ by $6q+5$ with a floor of zero, subtract
+$3q^2+q$ from $c$ and round the gain down. These bounds
+follow by summing the coefficient errors. The driver
+enables signed overflow checks.
+
+**Pairwise independence within a batch.** Use independent
+uniform bit strings $A',B'$ of lengths $32N$ and $32N+16$
+in each batch, most significant bit first. For each of
+the first $M$ Gray codes $u$ starting at zero take the stream
+$$
+ S^u_i=A'_i\ \mathbin{\mathrm{xor}}\
+             \bigoplus_{j:u_j=1} B'_{i+j},\qquad 0\le i<32N .
+$$
+The index $j$ counts bits from the low end of $u$.
+Each pair of streams is independent and uniform. The
+exclusive-or of the pair is uniform by the full row rank
+of its map from $B'$ (use the first nonzero shift), and
+the independent mask $A'$ makes either stream uniform
+conditionally on $B'$.
+
+**Decision rule.** With bars denoting the batch averages,
+use factors
+$$
+ \frac{[1+\lambda(\bar L-z)]_+^2}
+      {1+18\lambda^2/(MT)} .
+$$
+Under the null $E L^*\le z$. By total variance and pairwise
+independence $\operatorname{Var}(\bar L^*)\le18/(MT)$.
+The numerator is at most
+$(1+\lambda(\bar L^*-E L^*))^2$. Hence each factor has mean
+at most one. This argument needs no variance bound for the
+rounded dynamic program. Independence of batches and Markov's
+inequality give the claimed error at the smallest true null.
+Monotonicity of the product in $z$ then covers the whole grid.
+
 #### Ending a group at a prescribed distance
 
 **Proposition (Paper).** One can keep the matrix size and the

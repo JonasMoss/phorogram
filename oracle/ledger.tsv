@@ -181,6 +181,8 @@ width-and-price	keep	oracle/sim/homogeneous/check-local-slopes.py	507	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-strips.cpp	1520	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-triples.py	521	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-vectors.py	236	0
+width-and-price	keep	oracle/sim/homogeneous/check-lower-confidence.cpp	277	0
+width-and-price	keep	oracle/sim/homogeneous/check-lower-confidence.py	395	0
 width-and-price	keep	oracle/sim/homogeneous/check-pressure-confidence.cpp	286	0
 width-and-price	keep	oracle/sim/homogeneous/check-pressure-confidence.py	591	0
 width-and-price	keep	oracle/sim/homogeneous/check-seven.cpp	729	0
