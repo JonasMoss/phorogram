@@ -1011,3 +1011,19 @@ most polynomial loss, and the preceding sum controls the rest.
 The same bounds for hindsight give $\Gamma\sim\gamma_n$.
 Finally both losses have $R^*\asymp n^{-2/3}$ and
 $\Gamma\asymp n^{-5/6}\sqrt{\log n}=o(R^*)$, proving the ratio claim.
+
+
+### 15.3 Lean status of the second-order comparison
+
+**Lean.** [<code>AIC.cv_menu</code> and <code>AIC.perfect_menu</code>](../lean/RegularSecond/AIC/Ranking.lean)
+prove the negative least-squares share in probability for all
+minimizers on the menu of section 0. The sample law is iid and
+<code>UnitDensity</code> suffices, including densities with zeros.
+[<code>shifted_ranking</code>](../lean/RegularSecond/Select/Ranking.lean)
+allows a deterministic score change bounded by $P/n$ on that menu
+for any fixed $P$. For LSCV multiply by $(n-1)/(n+1)$, which
+preserves the ordering and gives $-A_m+2m/(n+1)$. Its difference
+from $C_m^0$ has magnitude $2m/[n(n+1)]\le 2/n$ eventually on the
+menu. For perfect correction use $B_m\le\int f^2$.
+Build with <code>lake build RegularSecond.AIC.Ranking</code>.
+No human has read this proof.

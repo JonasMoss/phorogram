@@ -83,18 +83,25 @@ def shake (f f' : ℝ → ℝ) (K : ℕ) (a : ℕ → ℝ) (β : ℝ) (X : Fin n
   critMean f K a β n m - (a 0 + β) * smoothRisk f' n m + crossPart K a f m X +
     form K a (2 * lagTotal K a) f m X
 
+/-- Deterministic perturbation of a lag score, as in section 15.2 of
+oracle/notes/regular-ranking.md. -/
+def shiftedShake (p : ℕ → ℕ → ℝ) (f f' : ℝ → ℝ) (K : ℕ) (a : ℕ → ℝ) (β : ℝ)
+    (X : Fin n → ℝ) (m : ℕ) : ℝ := shake f f' K a β X m + p n m
+
 /-- The size of the perturbation. -/
-theorem shake_likely (hN : NoiseFacts) (hf : UnitDensity f f') {K : ℕ} {a : ℕ → ℝ} {β : ℝ}
-    (hr : LagRule K a β) : ∃ B : ℝ, 0 < B ∧ ∀ η ∈ Ioo (0:ℝ) (1 / 4), Likely f fun n X =>
-      (∀ m ∈ window f' η n, |shake f f' K a β X m - form K a (2 * lagTotal K a) f m X| ≤
+theorem shifted_shake_likely (hN : NoiseFacts) (hf : UnitDensity f f') {K : ℕ} {a : ℕ → ℝ} {β : ℝ}
+    (hr : LagRule K a β) {p : ℕ → ℕ → ℝ} {P : ℝ} (hP : 0 ≤ P)
+    (hp : ∀ᶠ n : ℕ in atTop, ∀ m ∈ menu n, |p n m| ≤ P / n) : ∃ B : ℝ, 0 < B ∧ ∀ η ∈ Ioo (0:ℝ) (1 / 4), Likely f fun n X =>
+      (∀ m ∈ window f' η n, |shiftedShake p f f' K a β X m - form K a (2 * lagTotal K a) f m X| ≤
         B * (√(bestCount f' n) / n)) ∧
-      ∀ m ∈ menu n, (∀ k ∈ menu n, lagCrit K a β m X ≤ lagCrit K a β k X) →
-        m ∈ window f' η n ∧ ∀ k ∈ menu n, (a 0 + β) * smoothRisk f' n m + shake f f' K a β X m ≤
-          (a 0 + β) * smoothRisk f' n k + shake f f' K a β X k := by
+      ∀ m ∈ menu n, (∀ k ∈ menu n, lagCrit K a β m X + p n m ≤ lagCrit K a β k X + p n k) →
+        m ∈ window f' η n ∧ ∀ k ∈ menu n, (a 0 + β) * smoothRisk f' n m + shiftedShake p f f' K a β X m ≤
+          (a 0 + β) * smoothRisk f' n k + shiftedShake p f f' K a β X k := by
   have hA : 0 < slopeEnergy f' := hf.nonuniform
   have hα := hr.pos
   obtain ⟨C, hC, hR⟩ := critMean_expansion hf hr
-  obtain ⟨B, hB, hE⟩ := near_error hA hC
+  have hCP := add_pos_of_pos_of_nonneg hC hP
+  obtain ⟨B, hB, hE⟩ := near_error hA hCP
   refine ⟨B, hB, fun η hη => ?_⟩
   have F := (hN f f' hf).2 K a (2 * lagTotal K a) hr.lags
   have c1 : Likely f fun n X => ∀ m ∈ menu n, |crossPart K a f m X| ≤ (n:ℝ) ^ (-(7 / 8) : ℝ) := by
@@ -105,35 +112,39 @@ theorem shake_likely (hN : NoiseFacts) (hf : UnitDensity f f') {K : ℕ} {a : �
   have hκ : 0 < (a 0 + β) / 120 := by positivity
   refine (((likely_inside hf.toUnitH1).and c1).and ((F.menu.likely hA hκ).and
     (near_likely F.near (half_pos hη.1)))).mono ?_
-  filter_upwards [hE, menu_error hA hC hκ, near_menu hA, window_near hA hη.2, localize hA hα hη.1,
+  filter_upwards [hp, hE, menu_error hA hCP hκ, near_menu hA, window_near hA hη.2, localize hA hα hη.1,
     menu_ge (by norm_num : (0:ℝ) < 1 / 3) (K + 1), eventually_ge_atTop 1,
     (tendsto_bestCount hA).eventually_ge_atTop 1,
     (tendsto_bestCount_rpow hA (half_pos hη.1)).eventually_ge_atTop (B + 1)]
-    with n e1 e2 e3 e4 e5 e6 e7 e8 e9 X hX
+    with n ep e1 e2 e3 e4 e5 e6 e7 e8 e9 X hX
   obtain ⟨⟨x1, x2⟩, x3, x4⟩ := hX
   have hKm (m : ℕ) (hm : m ∈ menu n) : K < m := by
     have := e6 m hm
     rw [rpow_zero, mul_one] at this
     have : K + 1 ≤ m := by exact_mod_cast this
     omega
-  have d1 (m : ℕ) (hm : m ∈ menu n) : |shake f f' K a β X m - form K a (2 * lagTotal K a) f m X| ≤
-      C * (1 / ((m:ℝ) ^ 2 * √m) + 1 / n) + (n:ℝ) ^ (-(7 / 8) : ℝ) := by
-    rw [shake, add_sub_cancel_right]
-    exact (abs_add_le _ _).trans (add_le_add (hR n m e7 (hKm m hm)) (x2 m hm))
-  have d2 (m : ℕ) : |shake f f' K a β X m| ≤ |shake f f' K a β X m -
+  have d1 (m : ℕ) (hm : m ∈ menu n) : |shiftedShake p f f' K a β X m - form K a (2 * lagTotal K a) f m X| ≤
+      (C + P) * (1 / ((m:ℝ) ^ 2 * √m) + 1 / n) + (n:ℝ) ^ (-(7 / 8) : ℝ) := by
+    rw [shiftedShake, add_sub_right_comm, shake, add_sub_cancel_right]
+    refine (abs_add_le _ _).trans ((add_le_add
+      ((abs_add_le _ _).trans (add_le_add (hR n m e7 (hKm m hm)) (x2 m hm))) (ep m hm)).trans ?_)
+    have : 0 ≤ P * (1 / ((m:ℝ) ^ 2 * √m)) := by positivity
+    rw [div_eq_mul_one_div P]
+    linarith
+  have d2 (m : ℕ) : |shiftedShake p f f' K a β X m| ≤ |shiftedShake p f f' K a β X m -
       form K a (2 * lagTotal K a) f m X| + |form K a (2 * lagTotal K a) f m X| := by
-    simpa using abs_add_le (shake f f' K a β X m - form K a (2 * lagTotal K a) f m X)
+    simpa using abs_add_le (shiftedShake p f f' K a β X m - form K a (2 * lagTotal K a) f m X)
       (form K a (2 * lagTotal K a) f m X)
-  have hcr (m : ℕ) (hm : m ∈ menu n) : lagCrit K a β m X = critFree f K a X +
-      ((a 0 + β) * smoothRisk f' n m + shake f f' K a β X m) := by
-    rw [lagCrit_split hf.toUnitH1 K a β (by have := hKm m hm; omega) e7 x1, shake]; ring
+  have hcr (m : ℕ) (hm : m ∈ menu n) : lagCrit K a β m X + p n m = critFree f K a X +
+      ((a 0 + β) * smoothRisk f' n m + shiftedShake p f f' K a β X m) := by
+    rw [lagCrit_split hf.toUnitH1 K a β (by have := hKm m hm; omega) e7 x1, shiftedShake, shake]; ring
   refine ⟨fun m hm => (d1 m (e3 m (e4 m hm))).trans (e1 m (e4 m hm)), fun m hm hmin => ?_⟩
-  have hmin' (k : ℕ) (hk : k ∈ menu n) : (a 0 + β) * smoothRisk f' n m + shake f f' K a β X m ≤
-      (a 0 + β) * smoothRisk f' n k + shake f f' K a β X k := by
+  have hmin' (k : ℕ) (hk : k ∈ menu n) : (a 0 + β) * smoothRisk f' n m + shiftedShake p f f' K a β X m ≤
+      (a 0 + β) * smoothRisk f' n k + shiftedShake p f f' K a β X k := by
     have := hmin k hk
     rw [hcr m hm, hcr k hk] at this
     linarith
-  refine ⟨e5 (shake f f' K a β X) (fun k hk => ?_) (fun k hk => ?_) m hm hmin', hmin'⟩
+  refine ⟨e5 (shiftedShake p f f' K a β X) (fun k hk => ?_) (fun k hk => ?_) m hm hmin', hmin'⟩
   · have := d2 k; have := d1 k hk; have := e2 k hk; have := x3 k hk
     have : (a 0 + β) / 60 * smoothRisk f' n k = (a 0 + β) / 120 * smoothRisk f' n k +
       (a 0 + β) / 120 * smoothRisk f' n k := by ring
@@ -151,9 +162,14 @@ theorem shake_likely (hN : NoiseFacts) (hf : UnitDensity f f') {K : ℕ} {a : �
       _ ≤ M ^ (η / 2) * M ^ (1 / 2 + η / 2) := by gcongr
       _ = _ := by rw [← rpow_add hM]; congr 1; ring
 
-/-- **The ranking of lag rules**, given the noise statement. -/
-theorem ranking_unit_of_noise (hN : NoiseFacts) : RankingUnit := by
-  intro f f' K a β hf hr ε hε
+/-- Adding a deterministic O(1/n) correction on the menu preserves the share. -/
+theorem shifted_ranking (hN : NoiseFacts) (hf : UnitDensity f f') {K : ℕ}
+    {a : ℕ → ℝ} {β : ℝ} (hr : LagRule K a β) {p : ℕ → ℕ → ℝ} {P : ℝ}
+    (hP : 0 ≤ P) (hp : ∀ᶠ n : ℕ in atTop, ∀ m ∈ menu n, |p n m| ≤ P / n)
+    (ε : ℝ) (hε : 0 < ε) :
+    Tendsto (fun n : ℕ => sampleLaw f n {X | ∃ m ∈ menu n,
+      (∀ k ∈ menu n, lagCrit K a β m X + p n m ≤ lagCrit K a β k X + p n k) ∧
+      ε < |(unitRisk f n - lossAt f m X) / unitScale f f' n - lagShare f f' K a|}) atTop (𝓝 0) := by
   have hA : 0 < slopeEnergy f' := hf.nonuniform
   have hα := hr.pos
   set α := a 0 + β
@@ -168,7 +184,7 @@ theorem ranking_unit_of_noise (hN : NoiseFacts) : RankingUnit := by
   have ht0 : 0 < t := by positivity
   set δ := ε / (4 * (30 / t + 30 / α + 10)) with hδ
   have hδ0 : 0 < δ := by positivity
-  obtain ⟨B, hB, hS⟩ := shake_likely hN hf hr
+  obtain ⟨B, hB, hS⟩ := shifted_shake_likely hN hf hr hP hp
   obtain ⟨C, hC, hR⟩ := hf.risk_expansion
   obtain ⟨B', hB', hE⟩ := near_error hA hC
   obtain ⟨η₁, p1, h1⟩ := upper_mix hf.toUnitH1 (F (-1) 0).upper hδ0
@@ -186,7 +202,7 @@ theorem ranking_unit_of_noise (hN : NoiseFacts) : RankingUnit := by
   have L := ((likely_inside hf.toUnitH1).and (hS η ⟨q0, q1⟩)).and (((h1 η ⟨q0, q2⟩).and (h2 η ⟨q0, q3⟩)).and
     ((h3 η ⟨q0, q4⟩).and ((h4 η ⟨q0, q5⟩).and (h5 η ⟨q0, q6⟩))))
   suffices H : Likely f fun n X => ¬ ∃ m ∈ menu n,
-      (∀ k ∈ menu n, lagCrit K a β m X ≤ lagCrit K a β k X) ∧
+      (∀ k ∈ menu n, lagCrit K a β m X + p n m ≤ lagCrit K a β k X + p n k) ∧
       ε < |(unitRisk f n - lossAt f m X) / unitScale f f' n - lagShare f f' K a| by
     simpa only [Likely, not_not] using H
   refine L.mono ?_
@@ -251,5 +267,11 @@ theorem ranking_unit_of_noise (hN : NoiseFacts) : RankingUnit := by
   rw [ex, abs_div, abs_of_pos hγ, div_le_iff₀ hγ, hloss, abs_le]
   have hpos : 0 ≤ 3 * δ / α * γ := by positivity
   constructor <;> linarith
+
+/-- **The ranking of lag rules**, given the noise statement. -/
+theorem ranking_unit_of_noise (hN : NoiseFacts) : RankingUnit := by
+  intro f f' K a β hf hr ε hε
+  simpa only [add_zero] using shifted_ranking hN hf hr (p := fun _ _ => 0)
+    (P := 0) le_rfl (.of_forall fun n m _ => by simp) ε hε
 
 end OracleCount.RegularSecond

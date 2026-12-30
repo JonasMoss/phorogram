@@ -14,6 +14,7 @@ public import RegularSecond.Noise.Main
 public import RegularSecond.AIC.LogExpansion
 public import RegularSecond.AIC.Mixing
 public import RegularSecond.AIC.Calibration
+public import RegularSecond.AIC.Ranking
 public import RegularSecond.Noise.Share
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main
