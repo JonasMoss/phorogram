@@ -7652,9 +7652,9 @@ $$
 Adding this to the preceding three guarantees leaves
 the joint error below $10^{-12}$. The [driver](../sim/homogeneous/check-seven.py)
 and [integer evaluator](../sim/homogeneous/check-seven.cpp)
-use 17,192 fresh bytes from one call to `os.urandom` after the
-protocol is fixed. Do not redraw. Replay
-`local-seven-span-lower-seed.bin` with
+were fixed in commit `d6a4c7c4` before drawing 17,192 fresh
+bytes in one call to `os.urandom`. Do not redraw. Replay the
+[fixed seed](../sim/homogeneous/local-seven-span-lower-seed.bin) with
 
 ~~~sh
 python3 oracle/sim/homogeneous/check-seven.py --span
