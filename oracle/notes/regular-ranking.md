@@ -1913,3 +1913,24 @@ $T>0$. Since $|\psi(-T)-T|\le2$, choosing $T=6/\epsilon$ before
 taking $n\to\infty$ gives accuracy $\epsilon$ for the gain.
 Build with <code>lake build RegularSecond.AIC.LogShare</code>.
 No human has read these proofs.
+
+### 15.13 Localization on the full integer menu in Lean
+
+**Lean.** Assume <code>UnitH1</code> and $f\ge c>0$ on $(0,1]$.
+Fix any real tilt $t$. On the menu $\mathcal M_n$ of section 0 use
+the common Gaussian refinement $n!$. Write $Z$ for the total
+Gaussian increment of variance $n$, and put
+$Y_m=X_m(t)-(Z/n)B_m$ in the notation of section 15.8.
+[<code>LogScore.menu_tail</code>](../lean/RegularSecond/AIC/LogTail.lean)
+gives a constant $D>0$ such that eventually, for every $z\ge0$,
+$$
+ P\left(\exists m\in\mathcal M_n:\ |Y_m|>
+ zD\sqrt{m/n^2+1/(nm^2)}\right)\le 2(n+1)e^{1-z}.
+$$
+The quadratic variance is $(1+t)^2m/(2n^2)$. The diagonal log
+covariance stays bounded in the units of section 15.7, so the
+linear variance is $O(1/(nm^2))$ uniformly. The same scale covers
+the bridge term since $mB_m\to0$. Apply the Gaussian tail bound
+to each form and once to $Z$.
+Build with <code>lake build RegularSecond.AIC.LogTail</code>.
+No human has read this proof.
