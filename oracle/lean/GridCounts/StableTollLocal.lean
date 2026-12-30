@@ -1,12 +1,14 @@
 module
-public import GridCounts.StableTollMissing
+public import GridCounts.StableTollReturn
+public import GridCounts.StableTollSpan
 import Mathlib.Tactic
 
-/-! # Local price savings and doubled-price savings
+/-! # Local returns and the surviving large tolls
 
 For oracle/notes/ratio-one-general.md §8, the zero-price test for (J).
-If the doubled-price savings are small, the signed optimizer is close
-at zero. Count its possible changes on the substituted interval.
+A short subpath between reference vertices cannot have an endpoint of a
+wide bin strictly inside. A surviving charge therefore excludes every
+near-minimizing return across any such subpath.
 -/
 
 open Real MeasureTheory ProbabilityTheory Filter Finset
@@ -17,71 +19,91 @@ noncomputable section
 namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
-variable {S : Set ℝ} {l r v γ s R : ℝ} {W : ℝ → ℝ} {F : ℝ → ℝ → ℝ}
-    {x y z : ℕ → ℝ} {j m n a b c d : ℕ} {N : Finset ℝ}
+variable {S : Set ℝ} {l r z b a C H : ℝ} {x : ℕ → ℝ} {j : ℕ}
+  {F : ℝ → ℝ → ℝ}
 
-/-- Savings from optimizing a single stretch, keeping both ends. -/
-def tollLocal (S : Set ℝ) (W : ℝ → ℝ) (x : ℕ → ℝ) (a b : ℕ) (v : ℝ) :=
-  pathCost (fee W id v) x a b - segmentValue S (x a) (x b) (fee W id v)
+theorem Route.widePins_outside (hx : Route S l r x j)
+    (ha : UsesSite x j a) (hb : UsesSite x j b) (hw : b-a ≤ C) :
+    ∀ p ∈ widePins C x j, p ≤ a ∨ b ≤ p := by
+  obtain ⟨s,hs,rfl⟩ := ha
+  obtain ⟨t,ht,rfl⟩ := hb
+  have he (i : ℕ) (hi : i ∈ longBins x j C) : x (i+1) ≤ x s ∨ x t ≤ x i := by
+    obtain ⟨h₁,h₂⟩ := mem_filter.mp hi
+    have hij := mem_range.mp h₁
+    by_cases hsi : s ≤ i
+    · by_cases hit : i < t
+      · have h₃ := hx.mono.monotoneOn hs hij.le hsi
+        have h₄ := hx.mono.monotoneOn hij ht hit
+        exact (h₂.not_ge ((sub_le_sub h₄ h₃).trans hw)).elim
+      exact .inr (hx.mono.monotoneOn ht hij.le (le_of_not_gt hit))
+    exact .inl (hx.mono.monotoneOn hij hs (lt_of_not_ge hsi))
+  intro p hp
+  rcases mem_union.mp hp with h|h
+  · obtain ⟨i,hi,rfl⟩ := mem_image.mp h
+    exact (he i hi).imp_left ((hx.inc i (mem_range.mp (mem_filter.mp hi).1)).le.trans ·)
+  obtain ⟨i,hi,rfl⟩ := mem_image.mp h
+  exact (he i hi).imp_right (·.trans (hx.inc i (mem_range.mp (mem_filter.mp hi).1)).le)
 
-theorem Route.toll_local_le (hx : Route S l r x j)
-    (hs : (S ∩ Icc l r).Finite) (hab : a ≤ b) (hb : b ≤ j) (W : ℝ → ℝ) (v : ℝ) :
-    tollLocal S W x a b v ≤ tollGain S l x (fee W id v) b - tollGain S l x (fee W id v) a := by
-  have hf := hs.subset (Set.inter_subset_inter_right _ (Set.Icc_subset_Icc
-    (le_refl l) (hx.site hb).2.2))
-  have h := segmentValue_triangle hf (hx.left ▸ hx.mem 0 (Nat.zero_le _)) (hx.mem _ hb)
-    ⟨hx.mem _ (hab.trans hb),(hx.site (hab.trans hb)).2.1,hx.mono.monotoneOn (hab.trans hb) hb hab⟩
-    (fee W id v)
-  unfold tollGain tollLocal
-  rw [← pathCost_add _ x (Nat.zero_le a) hab]
-  linarith only [h]
+theorem Route.tollFloor_avoid (hx : Route S l r x j) (hs : (S ∩ Icc l r).Finite)
+    (hz : UsesSite x j z) (hb : UsesSite x j b) (hzb : z ≤ b)
+    (h : H < tollFloor S l (widePins C x j) x j F z b)
+    {y : ℕ → ℝ} {k : ℕ} (hy : Route S l b y k)
+    (hc : pathCost F y 0 k ≤ segmentValue S l b F + H)
+    (ha : UsesSite x j a) (haz : a ≤ z) (hw : b-a ≤ C) : ¬ UsesSite y k a := by
+  intro hya
+  exact (hx.tollFloor_gt_iff hs hz hb hzb).mp h y k hy hc
+    (.inr ⟨a,ha,haz,hx.widePins_outside ha hb hw,hya⟩)
 
-theorem visitTurnCover.toll_local (hc : visitTurnCover S l r 0 s R γ W N)
-    (hs : (S ∩ Icc l r).Finite) (hg : 0 ≤ γ)
-    (hx : Route S l r x j) (ox : BestPath S (fee W id 0) x j)
-    (hab : a ≤ b) (hb : b ≤ j) (hcd : c ≤ d) (hd : d ≤ m)
-    (hl : y c = x a) (hr : y d = x b)
-    (ho : BestPath S (fee W id v) (fun i => y (c+i)) (d-c))
-    (hh : tollLocal S W x a b (2*v) ≤ γ) :
-    let A := N ∪ visitFaultTimes W s R x j ∪ visitFaultTimes W s R y m
-    tollLocal S W x a b v ≤ ((visitInside A (x a) (x b)).card:ℝ) * |v| := by
-  intro A
-  let X := fun i => x (a+i)
-  let Y := fun i => y (c+i)
-  have hx' : Route S (x a) (x b) X (b-a) :=
-    (ox.restrict hab hb).route rfl (by simp [Nat.add_sub_of_le hab])
-  have hy' : Route S (x a) (x b) Y (d-c) :=
-    ho.route hl (by simp [Nat.add_sub_of_le hcd,hr])
-  have hf := hs.subset (Set.inter_subset_inter_right _ (Set.Icc_subset_Icc
-    (hx.site (hab.trans hb)).2.1 (hx.site hb).2.2))
-  have hlower (p : ℝ) : pathCost (fee W id p) X 0 (b-a) -
-      pathCost (fee W id p) Y 0 (d-c) ≤ tollLocal S W x a b p := by
-    have he := pathCost_shift (fee W id p) (x:=X) (y:=x) (a:=0) (b:=a) (m:=b-a)
-      (fun i _ => by simp [X])
-    rw [zero_add,Nat.add_sub_of_le hab] at he
-    rw [he,tollLocal]
-    exact sub_le_sub_left ((hy'.minimum (P:=fun _ _ => True) trivial hf _).2
-      (mem_routeCosts.mpr ⟨Y,d-c,hy',trivial,rfl⟩)) _
-  have hi := (hlower (2*v)).trans hh
-  have hv := ho.best X (b-a) (hx'.left.trans hy'.left.symm)
-    (hx'.right.trans hy'.right.symm) hx'.mem hx'.inc
-  have h₀ := (ox.restrict hab hb).best Y (d-c) (hy'.left.trans hx'.left.symm)
-    (hy'.right.trans hx'.right.symm) hy'.mem hy'.inc
-  change pathCost (fee W id 0) X 0 (b-a) ≤ pathCost (fee W id 0) Y 0 (d-c) at h₀
-  change pathCost (fee W id v) Y 0 (d-c) ≤ pathCost (fee W id v) X 0 (b-a) at hv
-  rw [fee_path_price,fee_path_price _ _ (2*v) Y] at hi
-  rw [fee_path_price,fee_path_price _ _ v X] at hv
-  have he (p : ℝ) : pathCost (fee W id p) X 0 (b-a) = pathCost (fee W id p) x a b := by
-    simpa only [zero_add,Nat.add_sub_of_le hab] using
-      pathCost_shift (fee W id p) (x:=X) (y:=x) (a:=0) (b:=a) (m:=b-a) (fun i _ => by simp [X])
-  have hdrop : pathCost (fee W id 0) Y 0 (d-c) ≤ pathCost (fee W id 0) x a b + γ := by
-    rw [← he 0]
-    linarith only [hi,hv]
-  have hcount := hc.toll_count hs hg hx ox hab hb hcd hd hy' hdrop
-  have hmul := (le_abs_self ((↑(b-a)-↑(d-c):ℝ)*v)).trans
-    ((abs_mul _ _).le.trans (mul_le_mul_of_nonneg_right hcount (abs_nonneg v)))
-  rw [tollLocal,← he v,← hy'.optimum_cost hf ho,fee_path_price,fee_path_price _ _ v Y]
-  unfold A
-  linarith only [h₀,hmul]
+theorem Route.tollFloor_long (hx : Route S l r x j) (hs : (S ∩ Icc l r).Finite)
+    (hz : UsesSite x j z) (hb : UsesSite x j b) (hzb : z ≤ b)
+    (h : 0 < tollFloor S l (widePins C x j) x j F z b) : C < b-l := by
+  obtain ⟨i,hi,rfl⟩ := hb
+  have hl : l ∈ S := hx.left ▸ hx.mem _ (Nat.zero_le _)
+  have hf := hs.subset (Set.inter_subset_inter_right _
+    (Set.Icc_subset_Icc le_rfl (hx.site hi).2.2))
+  obtain ⟨y,k,hy,_,he⟩ := mem_routeCosts.mp
+    (segment_min hf hl (hx.mem i hi) (hx.site hi).2.1 F).1
+  have hlz : l ≤ z := by
+    obtain ⟨t,ht,rfl⟩ := hz
+    exact (hx.site ht).2.1
+  exact lt_of_not_ge fun hw => hx.tollFloor_avoid hs hz ⟨i,hi,rfl⟩ hzb h hy
+    (by rw [he,add_zero]) ⟨0,Nat.zero_le _,hx.left⟩ hlz hw ⟨0,Nat.zero_le _,hy.left⟩
+
+theorem Route.tollSpan_gt_iff (hx : Route S l r x j) (hs : (S ∩ Icc l r).Finite)
+    (hz : UsesSite x j z) (hb : UsesSite x j b) (hzb : z ≤ b) {P : Finset ℝ} :
+    H < tollSpan S l P x j F z b ↔
+      ∀ d, UsesSite x j d → b ≤ d → (d = b ∨ ∀ p ∈ P, p ≤ z ∨ d ≤ p) →
+        ∀ y k, Route S l d y k → pathCost F y 0 k ≤ segmentValue S l d F + H →
+          ¬ tollReturn P x j z d y k := by
+  constructor
+  · intro h d hd hbd hg
+    apply (hx.tollFloor_gt_iff hs hz hd (hzb.trans hbd)).mp
+    refine h.trans_le ?_
+    rcases hg with rfl|hg
+    · exact tollSpan_le_floor hd
+    rcases lt_or_ge (tollFloor S l P x j F z d) (pinToll S l z d F) with he|he
+    · obtain ⟨a,ha,haz,hg',ha'⟩ := tollFloor_witness he
+      exact (tollSpan_le_return ha hd haz hbd hg').trans_eq ha'
+    exact (tollSpan_le_return hz hd le_rfl hbd hg).trans he
+  intro h
+  rcases lt_or_ge (tollSpan S l P x j F z b) (pinToll S l z b F) with he|he
+  · obtain ⟨a,d,ha,hd,haz,hbd,hg,ha'⟩ := tollSpan_witness he
+    have hg' (p) (hp : p ∈ P) := (hg p hp).imp_left (·.trans haz)
+    have h₁ := (hx.tollFloor_gt_iff hs hz hd (hzb.trans hbd)).mpr (h d hd hbd (.inr hg'))
+    exact h₁.trans_le ((tollFloor_le_return ha haz hg).trans_eq ha')
+  have h₁ := (hx.tollFloor_gt_iff hs hz hb hzb).mpr (h b hb le_rfl (.inl rfl))
+  exact h₁.trans_le (tollFloor_le.trans he)
+
+theorem Route.tollSpan_avoid (hx : Route S l r x j) (hs : (S ∩ Icc l r).Finite)
+    (hz : UsesSite x j z) (hb : UsesSite x j b) (hzb : z ≤ b)
+    (h : H < tollSpan S l (widePins C x j) x j F z b)
+    {d : ℝ} (hd : UsesSite x j d) (hbd : b ≤ d)
+    {y : ℕ → ℝ} {k : ℕ} (hy : Route S l d y k)
+    (hc : pathCost F y 0 k ≤ segmentValue S l d F + H)
+    (ha : UsesSite x j a) (haz : a ≤ z) (hw : d-a ≤ C) : ¬ UsesSite y k a := by
+  have hg := hx.widePins_outside ha hd hw
+  exact fun hya => (hx.tollSpan_gt_iff hs hz hb hzb).mp h d hd hbd
+    (.inr fun p hp => (hg p hp).imp_left (·.trans haz)) y k hy hc
+      (.inr ⟨a,ha,haz,hg,hya⟩)
 
 end OracleCount.GridCone
