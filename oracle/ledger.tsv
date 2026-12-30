@@ -472,6 +472,7 @@ split-trees	proof	oracle/notes/split-rate.md	2713	2
 split-trees	proof	oracle/notes/split-strict.md	1303	0
 split-trees	absorb	oracle/notes/translated-haar.md	971	0
 split-trees	absorb	oracle/notes/wavelet-oracle.md	1038	0
+split-trees	proof	oracle/lean/Patterns/Basic.lean	939	0
 taut-string	base	oracle/notes/taut-string.md	1290	0
 taut-string	proof	oracle/notes/string-pilot-k.md	1401	0
 taut-string	proof	oracle/notes/string-pilot-samples.md	2189	0
