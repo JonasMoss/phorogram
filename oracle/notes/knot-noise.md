@@ -9381,8 +9381,8 @@ $$
  q\le0.002,\qquad b_{944}-b_{880}<6.624 .
 $$
 Indeed $6.624+775(0.002)^2=6.6271<7.6(0.872)$.
-The two numerical hypotheses remain open. This argument
-has not had a separate AI review. No human has read this.
+The two numerical hypotheses remain open. Three other AI agents
+reviewed this argument. No human has read this.
 
 **Proof.** Use one cell sequence and let $B(i,j)$ denote
 the complete centred optimum from $i$ to $j$. Write
@@ -9494,6 +9494,123 @@ This pilot has no interval verification of the sampled paths.
 The [stored-bit comparison](#a-lower-confidence-bound-for-the-continuous-score)
 has separate checks for its rounding and sampling errors.
 Neither calculation proves the deterministic comparison.
+
+#### Rounding the two finite scores
+
+**Result (Computer-assisted).** Keep $d=1.9,m=16,h=19/160$.
+There is a finite law with integer path scores for which
+$$
+ |(b_{944}-b_{880})-(b^\#_{944}-b^\#_{880})|<0.0135
+ \quad(g=128),\qquad
+ -0.0076<P_G-P^\#<0.000001\quad(g=16).
+$$
+Here $b^\#_s$ and $P^\#$ are the same expectations and limiting
+pressure under the rounding below, in the original score units.
+In particular $b^\#_{944}-b^\#_{880}<6.6105$ would suffice for
+the second of the [two finite inequalities](#two-ordinary-finite-scores).
+The [rational checker](../sim/homogeneous/check-finite-scores.py)
+checks the constants and constructs the law. A second AI agent
+reviewed these bounds. No human has read this.
+
+**Cell law.** Put $\tau=h^{3/2}$ and write the drop and rise as
+$h(D,Y)=\tau(R-Z,R+Z)/2$, with $Z$ standard normal, $V$ independent
+with tail $e^{-v^2/2}$ on $v\ge0$ and $R=\sqrt{Z^2+V^2}$.
+Independently for $|Z|,V$, clip at 6 and round to an adjacent
+multiple of $1/g$ with the clipped value as conditional mean.
+If the original CDF is $F$, the rounded CDF at $i/g$ for $i<6g$
+is $g\int_{i/g}^{(i+1)/g}F(u)\,du$, by integrating the linear
+rounding probabilities. Round each CDF down to a multiple of
+$2^{-42}$ and restore an independent fair sign to the first
+coordinate. The checker integrates the exponential series through
+degree 159 in $-v^2/2$, enclosing the remainder by the first omitted
+term. For $I(x)=\int_0^x e^{-v^2/2}\,dv$ the two CDF primitives are
+$\sqrt{2/\pi}(xI(x)+e^{-x^2/2})$ and $x-I(x)$.
+
+Use score unit $\tau/T$ with $T=2^{28}$. Round $TR$ up to the
+next even integer, leaving an even integer unchanged. Charge each
+duration $p$ the integer cost $\lfloor T\tau p^3/6\rfloor$.
+The complete score is then integer in these units.
+
+**Error.** As a function of one cell, each path uses either
+$\tau(p-2j)Z$ at age $j$ inside a gap or
+$\tau((p+q)R+(q-p)Z)/2$ at a cut, with a missing duration zero.
+Before integer rounding the maximum is convex with coordinate
+Lipschitz constants $32\tau$, and nondecreasing in $V$.
+Averaging over the sign gives an increasing convex function of
+$|Z|$. Clipping therefore loses at most
+$32\tau e^{-18}(0.8/36+1/6)$ per cell, by integrating the tails.
+The subsequent changes increase the expectation. The CDF change,
+by monotone coupling, moves each magnitude by at most $6\cdot2^{-42}$
+in mean. This and the integer rounding cost at most
+$32\tau(12\cdot2^{-42}+2/T)+\tau/T$ per cell.
+
+The remaining cost is linear interpolation. For a hinge
+$(x-u)_+$ the chord differs only on the interval containing $u$,
+with area at most $1/(8g^2)$ there. The clipped atom lies at a knot.
+Integrate the hinge bound against the increase in slope, at most
+$32\tau$ for each magnitude, using the density bounds $0.8,0.61$.
+Replacing one cell and coordinate at a time gives, for $\epsilon=10^{-7}$,
+$$
+ -(s+1)\epsilon \le b^\#_s-b_s\le
+ (s+1)(\epsilon+\kappa_g),\qquad
+ \kappa_g=32\tau(0.8+0.61)/(8g^2).
+$$
+For the difference the cost is at most $1826\epsilon+945\kappa_g$.
+Divide by $sh$ and pass to the limit for the pressure. The limit
+exists by superadditivity and the bounded cell law.
+
+**Capping the observations.** Write $D_k(j)=B^\#(0,j)-B^\#(k,j)$.
+For $(k,g,C)=(64,128,9)$ take $J=\{944\}$, and for
+$(512,16,2.45)$ take $J=\{737,\ldots,768\}$. In either case set
+$X_\pm=\max_{j\in J}(\pm D_k(j))/(kh)$. Then
+$$
+ E(X_\pm-C)_+ < 0.00003.
+$$
+For the second choice $-E X_-\le P^\#\le E X_+$ by
+[extension and telescoping](#two-ordinary-finite-scores).
+For either choice the initial strip $k+16,\ldots,k+47$ bounds
+the corresponding maxima from above.
+
+Here are details of the exponential estimate. Put
+$A_q=(hq)^3/6$, $C_q=h^3q(q-1)(q-2)/6$ and
+$M_{pq}=E\exp(h(pD+qY))$ in the original law.
+For a fixed path, clipping reduces each cut moment by convexity
+after sign averaging, and likewise for either sign of an interior
+term. On rounding to adjacent knots the conditional mean radius
+increases by at most $1/(g\sqrt2)$ by the variance bound on each
+coordinate. Hoeffding's lemma applied successively to the two
+coordinates costs at most $(32\tau)^2/(4g^2)$ in log moment at
+a cut. At interior sites the exponent is linear, giving a total
+cost $C_q/(4g^2)$ in a gap of length $q$. CDF and integer changes
+add less than $10^{-6}$ per cell, including one cubic rounding.
+Indeed the exponential on the clipped grid has coordinate
+Lipschitz constants at most $32\tau e^{12}$, and before integer
+rounding each cut or interior moment is at least one.
+Thus an outgoing gap including its left cut costs at most
+$M_{pq}\exp(C_q-A_q+0.075)$ in the positive moment, and only
+$\exp(C_q+A_q+0.010)$ in the negative moment after dropping
+all nonnegative cut rewards.
+
+With $w_p=1.046^{p-16}$ the checker verifies
+$$
+ \sum_{q=16}^{32} M_{pq} e^{C_q-A_q+0.075-1.60hq}w_q
+ <0.943w_p,\qquad M_{p0}e^{0.075}<e^{3.5}.
+$$
+Use the summands divided by $w_p$ as transition probabilities
+with killing. Start with a fictitious incoming duration 16, which
+can only help the score, and use $w_{16}=\min w_p=1$.
+The paths that first hit distance $s$ are disjoint events, so
+summing over them and charging for the final cut bounds
+$E e^{B^\#_s}\le e^{1.60hs+3.5}$.
+For $j$ on the initial strip, a fixed path of $\lfloor s/16\rfloor$
+gaps as equal as possible bounds $E e^{-B^\#_s}$ by $e^{1.60hj}$
+at $s=j$ and by $e^{18}$ at $s=j-k$. Cauchy–Schwarz therefore
+bounds $E e^{\pm D_k(j)/2}$ by $\exp((1.60h(k+47)+21.5)/2)$.
+Integrate the sum of the 32 tail bounds to get
+$$
+ E(X_\pm-C)_+
+ \le \frac{64}{kh}\exp((1.60h(k+47)+21.5-kh C)/2).
+$$
 
 #### A lower bound on the error from local comparisons
 

@@ -67,7 +67,7 @@ def global_reports(tmp):
 
 
 def guard_tests(tmp):
-    guarded = ["global-check", "global-regression", "check-response", "check-exclusions",
+    guarded = ["check-finite-scores", "global-check", "global-regression", "check-response", "check-exclusions",
                "check-fractional", "check-half-bridge", "check-three-noise",
                "check-local-cylinders", "strip-e"]
     guarded.extend("check-" + name for name in BOUNDS)
@@ -484,6 +484,8 @@ def verify(tmp, pool, quick, jobs):
         tasks["local " + stem] = partial(run, tmp / ("local-" + stem), "--check", diagnostic=message)
     tasks["pressure matrix"] = partial(run, PYTHON, "check-local-pressure.py",
                                        diagnostic=b"Pressure matrix checks passed")
+    tasks["finite scores"] = partial(run, PYTHON, "check-finite-scores.py",
+                                     diagnostic=b"512 upper cap cost in millionths")
     tasks["squared norm"] = partial(run, PYTHON, "check-local-filter.py",
                                     diagnostic=b"Squared norm checks passed")
     tasks["vector bounds"] = partial(run, PYTHON, "check-local-vectors.py",
