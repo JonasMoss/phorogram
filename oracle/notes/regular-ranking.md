@@ -1158,11 +1158,12 @@ No human has read this proof.
 
 **Where to resume.** Section 15.5 transfers the menu to a single
 Gaussian bridge and gives the exact correction for removing the
-bridge. Section 15.6 proves the quadratic covariance limit.
-Next handle the linear log term in section 13.3, including its
-variance and the vanishing covariance across separated grids.
-The bias estimates, Gaussian extrema, gain asymptotics and
-exclusions outside the menu remain open in Lean.
+bridge. Sections 15.6 and 15.7 give the quadratic and linear
+correlation limits. Next connect the linear covariance integrals
+to the finite Gaussian vector on the common refinement and combine
+the two terms in the tilted comparison. The sharp bias expansion,
+Gaussian extrema, gain asymptotics and exclusions outside the menu
+remain open in Lean.
 
 ### 15.4 Unconditional squared-error comparison in Lean
 
@@ -1615,4 +1616,13 @@ and [<code>LogScore.centered_far</code>](../lean/RegularSecond/AIC/LogCenter.lea
 gives eventual positivity and the zero correlation limit for this
 kernel as well. Both correlation theorems require a diverging gap.
 Build with <code>lake build RegularSecond.AIC.LogCenter</code>.
+No human has read this proof.
+
+**Lean.** For $f(x)=1/2+x$ on $[0,1]$, extended by zero,
+[<code>LogScore.line_hypotheses</code>](../lean/RegularSecond/AIC/LogLine.lean)
+verifies the density assumptions with $c=1/2$ and computes
+$J=\int_0^1(1/2+x)^{-1}\,dx=\log 3$.
+[<code>LogScore.line_limits</code>](../lean/RegularSecond/AIC/LogLine.lean)
+gives $m^2P(b_m^2)\to(\log 3)/12$ and both correlation limits.
+Build with <code>lake build RegularSecond.AIC.LogLine</code>.
 No human has read this proof.
