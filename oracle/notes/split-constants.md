@@ -84,6 +84,10 @@ The kernel of Lean runs the recursion on lists of natural numbers in about 8 sec
 
 **Corollary 4 (no limit).** Let $f(x)=\alpha+cx$ be a density on $[0,1]$ with $c\ne0$. For the oracle that may only halve, $n^{2/3}\,\mathbb EL_n^*$ has no limit (`linear_no_limit`). It approaches a nonconstant function of $\log n$ with period $3\log2$: the risk pattern repeats when $n$ grows by a factor of 8.
 
+[Corollary 5b for equal splits](split-patterns.md#4-one-pattern-no-simulation-needed)
+extends this conclusion to every $k\ge2$ and gives two sequences of
+sample sizes with different limiting risks.
+
 *Proof.* Write $\beta=\alpha+c$. By (1) the scaled risk is $R(\frac13\log n)+o(1)$ with
 $$R(\theta)=|c|^{2/3}\int_0^1f^{2/3}\,P\bigl(\theta+\tfrac13\log\tfrac{c^2}f\bigr)dx .$$
 $R$ is continuous with period $\log2$, and $\frac13\log n$ comes arbitrarily close to every phase, infinitely often. So a limit would make $R$ constant. Let $w(u)=u^{2/3}P(-\frac13\log u)$. With $s=e^{-3\theta}/c^2$ and $u=sf(x)$ a constant $R$ means

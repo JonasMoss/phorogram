@@ -41,6 +41,14 @@ $$1-\frac1{\sqrt{2k}}\ \le\ \frac{12^{1/3}\max P_k}{k^{2/3}}\ \le\ 1+\frac1k,
 
 So the oscillation is not always small. For halving it is $\pm0.28$ percent of $P$. For thirds it is $\pm3.6$ percent, and for ten equal pieces the worst phase costs more than twice the best (section 4, numerical). For $k=2$ the profile is not constant either, by a computation in Lean ([Halving](../lean/Halving.lean)).
 
+**Corollary 5b (Paper, linear densities).** Take the one pattern with
+$k\ge2$ equal pieces. For every density $f(x)=\alpha+cx$ on $[0,1]$
+with $c\ne0$, the scaled expected loss $n^{2/3}\mathbb E L_n^*$ has
+no limit. In fact, for two choices of $\theta$ the sample sizes
+$$n_j(\theta)=\left\lfloor e^{3\theta}k^{3j}\right\rfloor$$
+give distinct limits as $j\to\infty$. This includes densities that
+vanish at an endpoint.
+
 **Theorem 9 (Lean, when a new pattern helps).** Let $\mathcal S=\{\pi_0\}$ be one pattern and let $\mathcal T\supset\mathcal S$ satisfy (0).
 
 1. If every pattern of $\mathcal T$ has the same pieces in the same order as some $\pi_0$-tree on $[0,1]$, then $P_{\mathcal T}=P_{\mathcal S}$.
@@ -265,6 +273,37 @@ $(3/4)^{2/3}(f|f'|)^{2/3}$, the cost of equal cells of the locally best width.
 upper bound (`Equal.phase_ceiling`), the two relative error bounds
 (`Equal.maximum_bounds`) and the limit (`Equal.maximum_limit`).
 No human has read this proof.
+
+*Proof of Corollary 5b.* For a linear density the empirical mean
+theorem gives the scaled risk as $R(\tfrac13\log n)+o(1)$ with
+$$R(\theta)=|c|^{2/3}\int_0^1 f(x)^{2/3}
+  P_k\left(\theta+\tfrac13\log\frac{c^2}{f(x)}\right)dx.$$
+This is continuous with period $\log k$. At $n_j(\theta)$ the log
+width differs from $\theta+j\log k$ by a term tending to zero, so
+the limiting risk along those sample sizes is $R(\theta)$.
+
+Why does averaging preserve the oscillation? The
+[argument for halving](split-constants.md#3-halving-only-the-risk-oscillates) works for
+any continuous bounded profile. Write $\beta=\alpha+c$. If $R$ is
+constant, a change of variable followed by differentiation gives
+$$\beta^{5/3}P_k(\sigma-\tfrac13\log\beta)
+ -\alpha^{5/3}P_k(\sigma-\tfrac13\log\alpha)=\text{constant}$$
+for all $\sigma$, with a zero term at a zero endpoint. The two
+translated profiles have the same range. If the range had positive
+length, multiplying it by the two different coefficients would
+give different lengths. Thus $P_k$ would be constant, contradicting
+Theorem 5 for $k\ge3$. For $k=2$, the two-piece and midpoint
+descriptions give the same bins and the same loss for every sample,
+so the halving result rules out constant $R$ directly. $\square$
+
+The formalization awaits the full build. No AI referee has checked this extension.
+[Linear](../lean/Halving/Linear.lean) contains the sampling and
+averaging arguments (`Halving.phase_samples` and `Halving.linear_phases`).
+[EqualBinary](../lean/Patterns/EqualBinary.lean) identifies the
+samplewise losses (`Equal.loss_two`).
+[EqualLinear](../lean/Patterns/EqualLinear.lean) contains
+`Equal.linear_oscillation`, `Equal.linear_no_limit` and the example
+`Equal.ramp_no_limit` for $f(x)=1/2+x$. No human has read this proof.
 
 ## 5. Proof of Theorem 9
 
