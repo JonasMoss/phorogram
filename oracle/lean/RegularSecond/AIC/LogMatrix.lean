@@ -49,7 +49,7 @@ theorem matrix_cov (hf : UnitH1 f f') (hm : 0 < m) (hk : 0 < k) (hM : 0 < M)
   rw [a,b]
   ring
 
-private theorem block_inc (hm : 0 < m) (hM : 0 < M) (hd : m ∣ M)
+theorem block_inc (hm : 0 < m) (hM : 0 < M) (hd : m ∣ M)
     (w : Fin M → ℝ) (l : ℕ) :
     inc (white f n M w) (M/m) l =
       ∑ i : Fin M, if block M m i = l then √n * √(pr f M i) * w i else 0 := by

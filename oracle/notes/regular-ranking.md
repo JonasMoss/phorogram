@@ -1626,3 +1626,24 @@ $J=\int_0^1(1/2+x)^{-1}\,dx=\log 3$.
 gives $m^2P(b_m^2)\to(\log 3)/12$ and both correlation limits.
 Build with <code>lake build RegularSecond.AIC.LogLine</code>.
 No human has read this proof.
+
+### 15.8 Tilted likelihood on a common Gaussian vector in Lean
+
+**Lean.** On the refinement of section 15.6, set
+$$
+ d_m(i)=\sqrt{p_{M,i}/n}\log\frac{Mp_{M,i}}{mp_{m,b_m(i)}},
+ \qquad X_m(t)=\operatorname{gForm}(-(1+t)A_m,d_m;w).
+$$
+The subscript in $b_m(i)$ here denotes the containing cell.
+With $R_m^0=B_m+m/(2n)$ and $z=W(M)/n$ from section 15.5,
+[<code>LogScore.gap_eq</code>](../lean/RegularSecond/AIC/LogVector.lean)
+gives the exact identity
+$$
+ T_m^H-T_k^H=(1-t)(R_m^0-R_k^0)+X_m(t)-X_k(t)-z(B_m-B_k).
+$$
+The fine-grid log term added to both scores cancels in the difference.
+[<code>LogScore.tilt_cov</code>](../lean/RegularSecond/AIC/LogVector.lean)
+splits the Gaussian covariance into $(1+t)^2$ times the quadratic
+covariance and $d_m^\top d_k$.
+Build with <code>lake build RegularSecond.AIC.LogVector</code>.
+No human has read this proof.

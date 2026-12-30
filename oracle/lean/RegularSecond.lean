@@ -50,6 +50,7 @@ public import RegularSecond.AIC.LogProduct
 public import RegularSecond.AIC.LogLinear
 public import RegularSecond.AIC.LogCenter
 public import RegularSecond.AIC.LogLine
+public import RegularSecond.AIC.LogVector
 public import RegularSecond.Noise.Share
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main
