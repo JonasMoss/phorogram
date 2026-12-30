@@ -408,6 +408,11 @@ open OracleCount.GridCone
 #check stable_visit_regular
 #check stable_visit_surplus
 #check stable_visit_rate_remainder
+#check VisitWitness.agree_exists
+#check VisitSections.piece_card
+#check VisitSections.piece_marks
+#check VisitWitness.large_pieces
+#check stable_visit_rate_large
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -2008,3 +2013,16 @@ open OracleCount.GridCone
 #print axioms visit_flag_budget
 #print axioms measurableSet_visitApart
 #print axioms measurableSet_visitNearby
+
+#print axioms visitCompared.large_pieces
+#print axioms visit_large_budget
+#print axioms VisitWitness.remainder_support
+#print axioms VisitWitness.large_pieces
+#print axioms visit_large_relative
+#print axioms visit_large_terms
+#print axioms VisitSections.piece_card
+#print axioms VisitSections.piece_marks
+#print axioms visitResidual.bounds
+#print axioms visitResidual.abs_le
+#print axioms stable_visit_rate_large
+#print axioms VisitWitness.agree_exists
