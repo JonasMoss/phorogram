@@ -7844,6 +7844,175 @@ At $12$ the equality is immediate. The conclusions follow
 from the two comparisons above and the one-sided continuity
 statements.
 
+#### Every shorter observation length has a strict cost
+
+**Theorem (Paper).** Fix $d>0$ and price zero. For every
+$0<H<12$ there is a law $\nu\in\mathcal P_H$ with density
+between $1/2$ and $3/2$ relative to Brownian law $\mu$ such that
+$$
+ \int U\,d\nu<\int U\,d\mu,\qquad
+ U=Q_{23},\ Z_{6d,d},\ Z^{\rm ex}_{6d,d}.
+$$
+The same law works for all three choices. At $d=1.9$ in particular,
+$M_{\rm ac}(H)<E V$. Even the best almost sure additive bound
+using intervals of length at most $H$ leaves a strict gap.
+There is no uniform gap as $H$ increases to twelve, by left
+continuity of $M$. This gives no useful lower estimate on
+the gap at a specified length and need not prevent a
+certificate above $r_*$. An independent AI agent checked the
+proof. No human has read this.
+
+**Two candidate lists.** In floor units write
+$T=d^{3/2}$, $b=d^2/12$, $Y(t)=Tt^2/2+B(t)$.
+Take $0<p<1/10$ so small that $12-6p>H$. Set
+$$
+ y=-4+p,\qquad a=-6+3p,\qquad L=y-a=2-2p.
+$$
+Use the left list $a,y,y+1,\ldots,y+8$ and its reflection.
+These have nine bins. Their central bins are all of unit
+width. We construct four noise paths, each having noise
+height zero at $y+i$ and $-y-i$ for $0\le i\le8$.
+Either list, when admissible, therefore costs $b$.
+
+Choose disjoint closed panels around $a,-a$ at distance
+greater than $H$, lying strictly inside $[y-2,y-1]$ and
+its reflection. On the left, in the bad case prescribe
+$$
+ B(y-v)=-T v(v+1)/2,\qquad 1\le v\le2 .
+$$
+Thus $Y$ lies on the extension of the chord from $y$ to
+$y+1$ there. In the good case change only the interior of
+the panel to give $B(a)=-T$, using a continuous bump.
+Use the reflected prescription independently on the right.
+The panels may be arbitrarily small. All paths can be
+anchored at $-6$ since adding a constant has no effect.
+
+**The common interior.** Work on $[a+1,-a-1]$, which lies
+strictly between the two prescribed intervals. Extend by
+linear interpolation on unused gaps. On the common interior
+use the sum of the following terms.
+
+* Put a small nonnegative cusp immediately to the left of
+  $y$, equal to $\lambda(y-t)^{1/4}$ near $y$, tapering to
+  zero within distance $p/2$. Add its reflection on the right.
+* Add $\epsilon w$ where $w$ is a fixed Hölder-$1/3$ path
+  vanishing at the eighteen specified points and the ends
+  of the common interior. At all eighteen points it oscillates
+  above and below every line through its value arbitrarily
+  close on either side.
+
+Also require that the heights of $w$ at $-1,0,1$ are not
+all equal, and for every $s\in(0,1)$ except $p,1-p$ the
+four heights at $s-2,s-1,s,s+1$ are not all equal.
+Such a path exists by taking independent Brownian bridges
+pinned at zero on consecutive gaps. For the last assertion,
+on compact phase intervals avoiding $p,1-p$ the four points
+lie in distinct gaps and the independent normal heights have
+variances bounded below. Their three successive differences
+have uniformly bounded density. Use the
+[mesh argument for pinned paths](#which-very-cheap-lists-pass-both-tests)
+with Hölder exponent $2/5$ before retaining exponent $1/3$.
+The other assertions follow from fixed-time oscillation on
+each side of the pinned points and the density at integer
+positions.
+
+**A good panel makes its list optimal.** Consider the left
+list at its fixed ends with the good choice on the left.
+Every possible interior cut lies in $[a+1,y+7]$, away from
+the right cusp and both prescribed endpoint intervals.
+First set $\lambda=\epsilon=0$ in the common interior.
+Divide the fixed-end score by $T^2$ and remove common
+terms. For a list of $k\le9$ bins with first width $l$
+the score is
+$$
+ 1/l+l-\sum_i l_i^3/12
+ \ \le\ J(l)-(8+L)/4+(k-1)/6,\qquad
+ J(l)=1/l+5l/4-l^3/12 .
+$$
+Indeed only the first endpoint has nonzero noise, and
+$v^3\ge3v-2$ for each later width. Equality holds for
+the proposed list. On $[1,\infty)$ the derivative
+$(l^2-1)(4-l^2)/(4l^2)$ of $J$ changes sign at two.
+For $k\le8$ even $J(2)-J(1)=1/6$ cannot compensate for
+the loss of a bin since $L>1$. For $k=9$ we have $l\le L<2$,
+with equality in length forcing the proposed list.
+So the optimum is unique.
+
+We verify that the two small perturbations preserve uniqueness.
+In a nine-bin challenger write $\delta=L-l$. The first inner
+cut moves left by $\delta$ and all later cuts move left by at
+most $\delta$, since the eight later widths are at least one.
+In the score before division by $T^2$ the derivative with
+respect to the noise at the first inner cut, at the proposed
+list with unperturbed heights, is
+$$
+ T(2/L-L-1)<0 .
+$$
+Thus for small displacements and small height perturbations
+this derivative is at most $-c$ with $c>0$, and the other
+height derivatives are uniformly bounded. Choose a fixed
+small displacement range where the cusp formula applies at
+the first cut and no other cut meets a cusp. By compactness
+the strict gap outside this range and for all smaller counts
+survives sufficiently small $\lambda,\epsilon$. Fix such a
+positive $\lambda$. In the small range, adding the cusp costs
+the challenger at least $c\lambda\delta^{1/4}$ in score, while
+adding $\epsilon w$ can recover at most
+$C\epsilon\delta^{1/3}$ by the pinned heights. Take $\epsilon$
+positive and sufficiently small for both lists. This proves
+uniqueness in the good case. Hence nearby paths have exact
+winning lists at those ends of cost arbitrarily close to $b$,
+by compactness and continuity. Their widths are below two
+for sufficiently close paths.
+
+**Two bad panels rule out the floor.** Suppose a list passing
+both triple tests has cost $b$. All bins of positive central
+overlap must have width one with equal noise heights at their
+ends. The restrictions on $w$ leave only the phases $p,1-p$.
+For phase $p$, the cuts must continue at unit spacing to $y$
+on the left. Indeed if the next outward bin has slack, moving
+the shared cut a little to the left improves the two incident
+bins by oscillation there. For unequal fitted slopes use the
+linear term of the gain, and for equal slopes move off the
+common chord. This is also a three-bin improvement. All shared
+cuts needed here lie away from the cusps. This is the same
+[propagation argument](#which-very-cheap-lists-pass-both-tests)
+as for the pinned law.
+
+As $y>-4$ there must be another bin on the left, with outside
+cut in $[y-2,y-1]$. Its data slope equals the slope on
+$[y,y+1]$ by the bad prescription. Merge the two bins, then
+move the split at $y+1$ slightly left. This is feasible and
+strictly improves the triple by oscillation at $y+1$.
+Reflection excludes the other phase. Thus $Q_{23}>b$ by
+compactness. Every relaxed winner in (W) passes the triple
+tests, since an improving replacement could be made with
+slack by mixing widths, except for a frozen triple of unit
+bins. Consequently $b\le Q_{23}\le Z_{6d,d}\le Z^{\rm ex}_{6d,d}$.
+
+**Changing the joint law.** Use index 1 for a bad panel and
+0 for a good one. Write $w_{ij}$ for the resulting four paths.
+By lower semicontinuity of $Q_{23}$ choose
+$e>0$ so $Q_{23}>b+3e$ near $w_{11}$. Around
+the other three paths take neighbourhoods where
+$Z^{\rm ex}_{6d,d}<b+e$. Take independent Brownian
+increment paths on the panels and their complementary pieces.
+Choose open balls $A_i,B_j$ around the corresponding increments
+on the two panels and a common product $C$ of balls on all
+other pieces, sufficiently small that concatenation puts every
+$A_i B_j C$ into its stated neighbourhood. Each has positive
+probability. With $a_i=1_{A_i}/\mu(A_i)$ and
+$b_j=1_{B_j}/\mu(B_j)$ take the density
+$$
+ 1-\delta\,1_C(a_1-a_0)(b_1-b_0)
+$$
+for sufficiently small $\delta>0$. This stays between $1/2$
+and $3/2$ and preserves the law on every eligible interval,
+since such an interval misses at least one panel. For each
+statistic $U$, its conditional means on the four products
+satisfy $U_{11}+U_{00}>U_{01}+U_{10}$. Hence the perturbation
+strictly reduces all three expectations.
+
 #### Trying the pooled loss against unknown endpoints
 
 **Proposition (Paper).** At zero price use the lists passing
