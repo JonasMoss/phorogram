@@ -426,7 +426,7 @@ def verify(tmp, pool, quick, jobs):
              "check-local-strips": ["-fsanitize=undefined", "-fno-sanitize-recover=all"],
              "check-local-rivals": ["-Wall", "-Wextra"],
              "local-triples": ["-Wall", "-Wextra"]}
-    for stem in ("bridge", "diagram", "distance", "exchange", "extension", "groups",
+    for stem in ("bridge", "counts", "diagram", "distance", "exchange", "extension", "groups",
                  "minima", "order", "predict", "renewal", "states", "variance"):
         flags["local-" + stem] = ["-Wall", "-Wextra"]
     builds = {"build " + stem: partial(run, "g++", "-std=c++17", "-O3", *options,
@@ -470,6 +470,7 @@ def verify(tmp, pool, quick, jobs):
     tasks["sign predictors"] = partial(run, tmp / "local-predict", *small,
                                        diagnostic=b"t=16 histograms=8 passed=0")
     for stem, message in (("bridge", b"Bridge checks passed"),
+                          ("counts", b"Count bounds passed"),
                           ("exchange", b"Pairwise checks passed"),
                           ("distance", b"Distance checks passed"),
                           ("extension", b"Extension checks passed"),

@@ -7796,6 +7796,70 @@ The relative error of the replay was below 0.0004.
 | 40,960 | 0.86636 | 0.00019 | 0.168 |
 | 61,440 | 0.86316 | 0.00015 | 0.015 |
 
+#### Locating the crossing for a fixed count
+
+**Simulation.** For $d=1.9,m=16$ at the same tilt as the
+[distance experiment](#a-numerical-test-of-the-distance-rule),
+$\beta=0.065,v=1.005$, the original fixed-count matrix
+appears to cross spectral radius one near 4,350 bins at
+$z=0.872$. Here the count is fixed and the span varies.
+A lower and an upper estimate straddle one at 4,352.
+Neither standard errors nor the bounds on the integrand
+certify the expectations. The experiment does not locate
+the first passing count over all tilts. No human has read this.
+
+| Bins | Lower estimate | Standard error | Upper estimate | Standard error |
+|--:|--:|--:|--:|--:|
+| 3072 | 13.0748 | 0.8183 | 15.8870 | 0.9850 |
+| 3584 | 4.5436 | 0.3456 | 5.3219 | 0.4005 |
+| 4096 | 1.6008 | 0.1339 | 1.8233 | 0.1509 |
+| 4352 | 0.9182 | 0.0794 | 1.0361 | 0.0896 |
+| 4608 | 0.5250 | 0.0497 | 0.5871 | 0.0554 |
+| 4864 | 0.3013 | 0.0287 | 0.3344 | 0.0318 |
+| 5120 | 0.1733 | 0.0167 | 0.1909 | 0.0184 |
+| 5632 | 0.0580 | 0.0060 | 0.0632 | 0.0066 |
+| 6144 | 0.0185 | 0.0017 | 0.0201 | 0.0018 |
+
+For each column compute the spectral radius of the matrix
+averaged across 18 runs of 192 particles. The standard
+errors use a jackknife deleting one run at a time. The
+largest individual radius divided by the pooled radius
+was below 2.15 throughout. The same runs serve all counts,
+so the rows and columns are dependent.
+
+**Method.** As in the [multi-count test](#testing-many-group-sizes-at-once)
+keep the initial $n=k-1$ bins and analytically integrate
+the last $q-1$ continuation cells for every final duration
+$q$. At each feasible prefix span $S$, use the same
+observations on cells $0,\ldots,S$ for every entry.
+For each reward $\lambda=0.15625j$, $-4\le j\le4$, let
+$U_\lambda$ be the best complete prefix score including
+the reward per bin. Take the minimum of $U_\lambda-\lambda n$
+for an upper bound. For the lower bound use exact count
+matches and the prefix changes from the multi-count test
+with gaps from 0 to 47. Omit a contribution on the lower
+side if no such choice works. With exact arithmetic these
+bounds hold before taking expectations. The program stores
+the prefix losses in single precision and uses double
+precision for scores and weights.
+
+The particle weights and systematic resampling use the
+[distance calculation](#a-numerical-test-of-the-distance-rule)
+with updates every 128 cells, up to $32(6144-1)$ sites.
+To reduce work, draw one uniform offset $J$ modulo 64 per
+run. Include a term for particle $i$ only if
+$S+J+17i=0\bmod 64$, multiplying its weight by 64. Since the
+offset does not affect the particle updates, this preserves
+the mean matrix under ideal sampling.
+
+Compile [the program](../sim/homogeneous/local-counts.cpp)
+with `g++ -O3 -march=native -std=c++17 local-counts.cpp -o local-counts`.
+Run without arguments to reproduce the table on the same
+platform. With `--check` it compares both sides against
+a direct optimisation at every feasible count through
+2,047 sites on eight paths. The two bounds agreed to within
+$10^{-8}$ in 45,251 cases.
+
 #### How much history a common correction needs
 
 **Result (Paper).** For $m=16,d=1.9$, consider a generalisation
@@ -20893,7 +20957,9 @@ gives evidence for the budget and for all sizes from
 4,000,000 on (**Simulation**). The [squared norm test](#using-two-preceding-cut-positions)
 gives $P_G<1.175$ (**Computer-assisted**). For a fixed count,
 [the asymptotic expansion](#the-error-for-a-fixed-bin-count)
-gives a scale, without a finite error bound. Try
+gives a scale, without a finite error bound. The
+[estimated crossing](#locating-the-crossing-for-a-fixed-count)
+puts counts from 4,096 to 4,608 in focus (**Simulation**). Try
 [keeping only the overshoot](#keeping-only-the-overshoot)
 when ending groups by distance. This leaves a single
 expectation for each of 32 possible spans.
