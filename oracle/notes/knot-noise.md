@@ -2048,6 +2048,34 @@ to $(k-1)$ times a doubly stochastic matrix, a mixture of
 permutations. This also works with any consistent exchangeable
 family of prefixes.
 
+**Integrating over two minimum widths (Paper).** One can take $s=2d$
+and $h\ge5d$ in (EX) and still use only a single normal variable
+and a single pair of bridge barriers per level. Anchor the path
+at $2d$ and condition on the increments after $2d$. Given the
+remaining standard normal $z=-W(0)/\sqrt{2d}$ the unknown path
+is the chord plus a standard bridge on $[0,2d]$.
+For the first two cuts $x,y$ we have $d\le x\le2d$ and
+$d\le y-x\le2d$, so $2d\le y\le4d$. Write
+$C^\eta_y(t)=S_\eta(y,t)-S_\eta(2d,t)$ and
+$A^\eta_{xy}=f_\eta(0,x)+f_\eta(x,y)$. The suffixes are
+feasible, and the same first-cut comparison gives
+$$
+ \widehat L_\eta=\sup_{x,y}(A^\eta_{xy}+\inf_t C^\eta_y(t))
+ \le L_\eta,\qquad
+ U_\eta=\sup_{x,y}(A^\eta_{xy}+\sup_t C^\eta_y(t)).
+$$
+Only the ordinate at $x$ in $A^\eta_{xy}$ is hidden after
+conditioning on $z$. Its quadratic coefficient is
+$(1-\eta)(1/x+1/(y-x))\ge0$. At fixed $z$, a sublevel event for
+either envelope is therefore a single pair of bridge barriers,
+obtained by intersecting over $y$ at each $x$. No barrier is
+needed before time $d$. The Gaussian transition to the first
+observed bridge site simply has its longer elapsed variance.
+The shift of origin in height changes the increments by a common term of mean zero.
+A forcing block between $4d$ and $h$ makes every $C^\eta_y$
+constant in $t$ simultaneously. Thus the modified lower and
+upper tests keep the converse. An independent AI agent checked the proof. No human has read this.
+
 #### A grid error for score increments
 
 **Proposition (Paper).** Assume $s/d$ and $h/d$ are integers.
@@ -2421,6 +2449,437 @@ No error for switching from continuous to grid cuts remains
 to be estimated in (MC). The open step is to get a tight
 enough deterministic lower bound for the difference of
 the two expectations without enumerating all those words.
+
+#### Fewer variables and more candidate cuts
+
+**More cuts for the lower graph (Paper).** In (MC) one may
+give each cell two vertex types, the minimum and the left
+boundary. Keep the minimum as the starting vertex.
+Use the actual times and heights in every edge of $F$, with
+the same index restrictions and the same minimum width.
+Take the minimum in (MC) over **both** types of last vertex
+in the strip. The proof is unchanged. Every gap $m+1$ through
+$2m+1$ is available for any two types. Telescope increments
+of scores ending at the minimum type in distant cells, so
+the distribution and joining arguments apply exactly as
+before. An independent AI agent checked the proof.
+No human has read this.
+
+**Conditional times (Paper).** Further candidate times need
+only some extra phases at the right end. Denote the fractional times of
+the minima by $u_i$. In cell $i$ also offer a cut at phase
+$u_{i-m}$ and one at phase $u_{i+m}$, using all types in the
+final strip. Draw the extra $m$ phases to the right as needed
+for strip vertices. Only the minimum type is used at the
+initial cells of the two paths. Thus every earlier phase
+required by either path lies at or after its start. For a
+path ending at a distant minimum every later phase needed
+by intermediate vertices is at or before the final cell.
+An independent AI agent checked the proof. No human has read this.
+
+Given the triples of (MC), let $v_a,b_a$ be the mean and
+variance of the actual noise ordinate at the vertex $a$.
+The lower graph can use
+$$
+ ((v_b-v_a)^2+b_a+b_b)/l-l^3/12-l(v_a+v_b).
+$$
+Indeed the ordinates in distinct cells are conditionally
+independent. Every admissible path uses at most one vertex
+from each cell, and each list has the displayed conditional
+mean score. The best such mean is bounded by the conditional
+mean of the actual maximum. All translation, extension and
+joining arguments therefore still apply.
+
+To compute these moments on a side of the minimum, let $L$
+be the time to the corresponding cell boundary, $H$ its
+height above the minimum, and $x$ the fraction traversed
+from the minimum towards that boundary. By the pinned
+Brownian meander law the excess height has the distribution
+of the norm of a three-dimensional normal with mean vector
+of length $a=xH$ and coordinate variance $s^2=Lx(1-x)$.
+Indeed the two meanders at the minimum are independent given
+its time. Given its endpoint a meander is a three-dimensional
+Bessel bridge, the radial part of a three-dimensional Brownian
+bridge from zero to that endpoint along any fixed direction.
+The mean of the norm is
+$$
+ (a+s^2/a)\operatorname{erf}(a/(\sqrt2s))+
+       s\sqrt{2/\pi}\exp(-a^2/(2s^2))
+$$
+by radial integration, and its second moment is $a^2+3s^2$.
+Use continuous limits when $a$ or $s$ vanishes.
+
+**Removing one coordinate per cell (Paper).** The min-only
+version of (MC) uses just $2n+1$ scalar coordinates.
+Keep all $n+1$ phases $u_i$ and condition on them. The
+$n$ differences
+$$
+ z_i=w_{i+1}-w_i
+   =\sqrt{\Delta(1-u_i)}\,Y_i-\sqrt{\Delta u_{i+1}}\,X_{i+1}
+$$
+are now independent, since every Rayleigh variable appears in
+at most one difference. Reconstruct all heights with $w_n$
+set to zero. This is valid **in mean for the combined test**.
+Indeed subtracting the actual $w_n$ adds
+$2w_n\Delta(u_k-u_0)$ to the numerator, with expectation zero
+by exchangeability of cells zero and $k$ before $n$. The last
+height is the sum of all increments before cell $n$, plus
+the negative of its own drop. Anchoring at the **first** minimum would require
+a correction since that height depends on its own phase.
+An independent AI agent checked the proof. No human has read this.
+
+For each difference write $\alpha^2=\Delta(1-u_i)$ and
+$\beta^2=\Delta u_{i+1}$. To obtain its density at $z$, put
+$C=\alpha^2+\beta^2$, $\mu=\alpha^2 z/C$,
+$\sigma^2=\alpha^2\beta^2/C$ and $l=\max(0,z)$. With
+$J_q=\int_l^\infty t^q\exp(-(t-\mu)^2/(2\sigma^2))\,dt$,
+the conditional density is
+$$
+ \frac{\exp(-z^2/(2C))}{\alpha^2\beta^2}(J_2-zJ_1).
+$$
+This follows by integrating the two scaled Rayleigh densities
+at $t,t-z$. The integrals reduce to normal tails and elementary
+terms by integration by parts.
+
+One can still offer the left boundary of every cell as an
+extra vertex type in the lower graph without adding coordinates.
+Use its **conditional mean score** instead of its actual score.
+Given phases and differences, the boundary after minimum $i$
+has height $w_i+t$ where
+$$
+ E(t^q\mid z_i=z,u)=\frac{J_{q+2}-zJ_{q+1}}{J_2-zJ_1}.
+$$
+These offsets are conditionally independent. For distinct
+vertices with conditional mean heights $v_a,v_b$ and
+variances $b_a,b_b$, the edge score becomes
+$$
+ \frac{(v_b-v_a)^2+b_a+b_b}{l}-l^3/12-l(v_a+v_b).
+$$
+Keep the starting type and the distant terminal type minima,
+so the boundary before cell zero is never required. The
+conditioning comparison applies to the whole graph maximum
+on a long horizon, not directly to the difference of two
+maxima. To check stationarity after conditioning, define the
+means and variances on the actual noise scale using $w_i$ as
+origin at each adjacent boundary. The resulting long-horizon
+maximum between minima depends after translation only on the
+cells between and including its endpoints. Its expectation is
+bounded by the unconditioned maximum by first anchoring at
+the starting minimum, conditioning, then restoring the common
+additive term. The extension comparison for these new scores
+and the reanchoring cancellation in the combined test above
+are unchanged.
+
+**The first $m$ cells (Paper).** For $k\ge m$ in the direct version of (MC) the
+intermediate cells $1,\dots,m-1$ can be discarded. Anchor at
+the left boundary of cell $m$ and use all cells from $m$ onwards
+in that coordinate system. With $u_0$ fixed the initial minimum
+has height
+$$
+ x=-\sqrt{\Delta(1-u_0)}\,Y_0-\sqrt{(m-1)\Delta}\,Z
+$$
+for an independent standard normal $Z$ and independent standard
+Rayleigh $Y_0$. No other vertex before cell $m$ can occur on
+either path. The anchoring adds
+$2W(m\Delta)\Delta(u_k-u_0)$ to the combined numerator. In
+these coordinates **deduct** the following from the resulting
+risk test to retain its original mean,
+$$
+ \frac{2}{3k}\sqrt{2\Delta/\pi}.
+$$
+Indeed $E[W(m\Delta)u_k]=0$ and
+$E[W(m\Delta)u_0]=-\sqrt{2\Delta/\pi}/3$ by the arcsine
+moments of $u_0\sqrt{1-u_0}$ and $u_0^{3/2}$.
+
+At fixed $u_0,Y_0$ and future cells one can integrate $Z$
+by ordinary truncated normal moments. For each strip endpoint
+the path maximum from zero is an upper envelope of finitely
+many quadratics or affine functions in $x$, one for each
+possible first vertex with all later scores fixed. The scores
+from $k$ do not use $x$. All extrema, including the strip
+extrema, are therefore polynomial of degree at most two on
+intervals cut out by the finitely many real intersection
+points. This applies also when offering left boundaries in
+the lower graph. An independent AI agent checked the proof.
+No human has read this.
+
+**Adaptive phase comparisons (Paper).** A finite lower
+alphabet can be refined only on phase ties. Use dyadic
+intervals on the *uniform* variable before applying the
+arcsine transform. First expose $b$ bits of every such variable.
+At each successive level expose one more bit at a cell if it
+still shares its current dyadic interval with either neighbour
+$m$ indices away. Stop at depth $B\ge b$. An independent AI agent
+checked the proof. No human has read this.
+
+Equivalently read at each cell to the maximum of $b$ and the
+first differing bit indices with the two neighbours, capped
+at $B$. Thus the intervals on cells $0,\dots,n$ use only
+the raw phase letters on cells $-m,\dots,n+m$. At most
+$4\cdot2^{-b}$ further bits per cell are exposed in expectation,
+since the probability of a tie after $j$ bits is at most
+$2\cdot2^{-j}$. Even if $B$ tends to infinity, no equal
+phase pair survives almost surely. This counts the data
+revealed by the comparison rule, not a bound on the number
+of words or on the entropy of the amplitudes.
+
+The conditional moment calculation is unchanged. Each
+transcript of the comparison procedure imposes just the
+individual dyadic intervals it read. All decisions are
+determined by those bits, leaving independent uniform
+remainders. One can work on a finite extended interval by
+reading all $B$ bits of the extra $m$ cells on either side.
+Run the long graph with the same translation invariant
+comparison rule, keeping only steps with certified order.
+The initial level subtracted on translating a subpath may
+be correlated with its revealed phase labels. Nevertheless
+if $A$ is the true noise level at the starting cell boundary
+and $l$ is the elapsed time between the two minima, their
+conditional means satisfy
+$E[\bar A\bar l]=E[Al]=0$ by conditional independence and
+then ordinary independent increments. This is exactly the
+centring needed for the strip proof. Conditional moment
+formulas use only the final intervals of the involved
+cells, so the lower bound remains a finite expectation.
+
+#### A correction for minima in the wrong order
+
+**Proposition (Paper).** There is a nonnegative correction to
+the direct [cell test](#a-one-sided-test-using-the-minimum-in-each-cell)
+(MC) using the same triples. When a rounded edge has the minimum
+width $d$, the phase of its true right cut must be at least
+that of its true left cut. If the two cell minima are in the
+opposite order, using both minima overstates the rounded
+reward. The following conditional calculation allows arbitrary
+dependence of the selected edges on the unobserved paths.
+An independent AI agent checked the proof. No human has read this.
+
+Use the original upper graph $G$ on cells $0,\dots,n$,
+$n\ge5m$, and let $u_i$ be the fractional phase of the
+minimum in cell $i$.
+Call $i$ reversed if $u_i>u_{i+m}$, and write $b_i$ for
+its indicator. On each reversed $i$ in $[2m,n-3m]$ put
+$$
+ t_i=(u_i+u_{i+m})/2,\qquad
+ c_i^-=\frac{2d}{1+b_{i-m}},\qquad
+ c_i^+=\frac{2d}{1+b_{i+m}} .
+$$
+In cell $i$ take the minimum excess of the noise above its
+cell minimum over phases $[0,t_i]$, and in cell $i+m$
+over phases $[t_i,1]$. Multiply these two excesses by
+$c_i^-,c_i^+$ respectively and call the lesser $D_i$.
+For each such edge choose $p_i\ge0$ and put
+$$
+ \phi_i(p_i)=E[(p_i-D_i)_+\mid \text{cell triples}].
+$$
+Subtract $p_i$ on edge $i\to i+m$ only, writing $G_p$
+for the new path maxima. Then **add** to the right side
+of (MC) the quantity
+$$
+ \frac{1}{(n-2m+1)\Delta}
+ E\sup_{p\ge0}
+ \left\{\min_{\substack{0\le a<2m\\ n-2m<b\le n}}
+          [G(a,b)-G_p(a,b)]-\sum_i\phi_i(p_i)\right\}. \tag{MO}
+$$
+The expression inside the expectation is nonnegative by
+$p=0$. Any family of prices selected using the observed
+triples gives a valid test, and one can take a running
+maximum over trials.
+
+**Proof.** Use the actual rounded cuts from the upper graph
+argument. At an interior cut the excess of the upper graph
+reward from using the minimum is the height error times
+the sum of its two rounded incident lengths, at least $2d$
+times that error. On a selected reversed edge the left cut
+has phase at most $t_i$ or the right one at least $t_i$.
+Indeed for true cut phases $v_i,v_{i+m}$ the true width is
+$d+\Delta(v_{i+m}-v_i)$, forcing $v_i\le v_{i+m}$. Thus that
+edge can be charged $D_i$. These charges fit simultaneously.
+At a site shared by two reversed edges each coefficient is
+$d$, and otherwise a coefficient is at most $2d$.
+
+Write $\rho=n-2m+1$ and use consecutive blocks
+$[j\rho,j\rho+n]$ of sites in the long rounded list. Neighbouring
+blocks share exactly the $2m$ sites $[(j+1)\rho,(j+1)\rho+2m-1]$.
+Select **one common cut** in each such strip, possible by
+the width cap. In local indices each charged edge has both
+ends in $[2m,n-2m]$, strictly between the two selected
+strip cuts $a,b$. Thus no site used for a charge lies in
+either shared strip. In particular all incident edges needed
+to pay for these charges are present in this segment.
+
+Let $Q$ be the rounded score between these cuts with the
+original cut heights. For any vector of prices,
+$$
+ Q\le G_p(a,b)+\sum_i (p_i-D_i)_+ .
+$$
+Indeed subtract the available $D_i$ on each selected charged
+edge, then overestimate the remaining price errors by their
+positive parts on all charged edges. Therefore $G(a,b)-Q$
+is at least the minimum endpoint difference in (MO) less
+these errors, even when $a,b$ depend on unobserved paths.
+Concatenate the no-price optima $G(a,b)$ at the common
+strip cuts and use the rounded list with minimum heights
+on the two end pieces. This compares their sum with a single
+long upper-graph maximum.
+
+Condition on the local triples of drops, rises and phases
+in each block separately. The common uniform shift preserves
+their cell law. Prices depending on these triples
+can be chosen before integrating the errors. The expected
+deduction per block is at least the expectation inside (MO),
+by taking successively better measurable prices. No independence
+between blocks is needed. The supremum is measurable by
+restricting to rational prices using continuity. Use any
+unpriced winner as a competitor to bound the endpoint
+difference by $\sum_i p_i$. Thus the supremum is at most
+the sum of the conditional means of the $D_i$, hence integrable.
+There is one block per $\rho\Delta$ units of length
+asymptotically. Writing $B$ for (MO), this improves the
+long-graph comparison to
+$$
+ \liminf_N E G(0,N)/(N\Delta)\ge P_1-\Delta^2/6+B .
+$$
+Hence (MO) can also be added separately when using the
+[finite alphabets](#finite-alphabets-for-both-scores)
+in (MC). The correction itself uses the unrounded triples.
+
+**The one-dimensional integrals.** In either incident
+cell consider the side from its minimum to the corresponding
+boundary, of duration $L$ and final height $H$ above the
+minimum. Let $r$ be the fraction of that side before reaching
+phase $t_i$ from the minimum. The probability that the minimum
+excess on the rest of this side exceeds $z$ is, for $0<z<H$,
+$$
+ S(z)=\Phi\!\left(\frac{rH-z}{s}\right)
+ -\left(\frac{2z}{H}-1\right)
+   \exp(2z(H-z)/L)
+   \Phi\!\left(\frac{r(2z-H)-z}{s}\right),\qquad
+ s=\sqrt{r(1-r)L}.
+$$
+Use $S(0)=1$ and $S(z)=0$ for $z\ge H$. Indeed, by the
+[two sides of a Brownian minimum](critical-curve.md#2-two-sides-of-a-brownian-minimum),
+the side is a three-dimensional Bessel bridge from zero to $H$.
+With $\varphi_v$ the normal density of variance $v$, the
+entrance law at $rL$ followed by a transition killed at $z$
+gives
+$$
+ \int_z^\infty\frac{x\varphi_{rL}(x)}{r H\varphi_L(H)}
+ [\varphi_{(1-r)L}(H-x)-\varphi_{(1-r)L}(H+x-2z)]\,dx .
+$$
+Here the radial kernel factors telescope, leaving the
+entrance density proportional to $x\varphi_{rL}(x)/(rL)$
+and normalising factor $H\varphi_L(H)/L$. Completing the two
+squares gives normal means $rH,r(2z-H)$ with variance $s^2$.
+Their normalising constants relative to $\varphi_L(H)$ are
+$1$ and $\exp(2z(H-z)/L)$. The two lower-limit density terms
+cancel since the transition densities in brackets agree at
+$x=z$. The incident cells are conditionally independent,
+so
+$$
+ \phi_i(p)=\int_0^p
+ [1-S_-(z/c_i^-)S_+(z/c_i^+)]\,dz .
+$$
+Right sums give upper bounds, with error at most the mesh
+width since the integrand increases from zero to at most one.
+
+The objective in (MO) is concave in the prices. It is enough
+to try finitely many prices, since any tried value gives a
+lower bound. For instance start with $p=0$ and at the current
+minimising endpoint pair take a best path for $G_p$.
+Its indicators of charged edges, minus the conditional
+probabilities $\Pr(D_i\le p_i\mid\text{cell triples})$, form
+a supergradient wherever the probabilities are continuous.
+
+To approximate (MO) itself from below by finite sums one
+can first restrict the supremum to a growing finite menu of
+rational prices including zero, and use right sums as above.
+Partition the independent triples into boxes and take zero
+on boxes containing extreme phases, zero or unbounded heights,
+or a possible phase tie for a comparison. Use lower interval
+bounds for the finite maximum on the other boxes, including
+zero as a fallback. For fixed prices and mesh this converges
+almost surely as the boxes shrink, since off those exceptional
+sets all formulas are continuous, including $S$ at the pin.
+Fatou and then refinement of the right sums and price menus
+give convergence of the lower sums.
+
+**Exact threshold for strictness (Paper).** At every fixed
+$d>0$ and $m\ge2$, the correction (MO) is strictly positive
+if and only if $n\ge7m-2$. Indeed for $5m\le n<7m-2$ choose
+$a=2m-1$ and $b=n-2m+1$. Their distance is less than $3m$.
+Using a charged edge strictly inside this span would require
+at least three edges, so $G_p(a,b)=G(a,b)$ for all prices.
+
+For $n\ge7m-2$ put $q=3m-1$. Take minimum heights at the
+sites $j=0,\ldots,n$ close to the convex template
+$$
+ M\big(|j-q|+|j-q-m|-8m\big)
+$$
+and require $u_q>u_{q+m}$. This has positive probability
+for every $M>0$. The first target is negative. Choose each
+intermediate cell boundary strictly above both adjacent targets,
+then choose the final boundary above the last target. This
+specifies positive drops and rises. Their joint density with
+the phases is positive throughout the open ranges.
+
+For every endpoint pair in (MO) a path visiting both kinks
+exists, since $q-a\ge m$ and $b-(q+m)\ge m$. For the exact
+template such paths maximise the sum of the height terms in
+$G$ because this sum is minus
+twice the integral of the interpolant in physical time.
+Missing either kink strictly increases that integral.
+The menu is finite, so for $M$ large and sufficiently accurate
+approximation the cubic term cannot change the requirement
+to visit both kinks. The two visits are consecutive. Thus
+all maximisers at all endpoint pairs use the same reversed
+edge $q\to q+m$, with $2m\le q\le n-3m$. A sufficiently small
+positive price only on this edge decreases every maximum
+by the full price. Its charge
+is strictly less than that price since the two excesses
+are positive almost surely by uniqueness of the minima.
+This proves the claim. An independent AI agent checked the proof. No human has read this.
+
+**Small replay (Simulation).** Take $d=1.9$ and $n=14m$.
+The table reports just the additional term from (MO) on
+96 independent simulated blocks per row. The same triples
+on a block give both its graph scores and its conditional
+charge integrals.
+
+| Steps per floor | Mean addition | Estimated standard error |
+|--:|--:|--:|
+| 8 | 0.016998 | 0.001645 |
+| 12 | 0.007503 | 0.000944 |
+| 16 | 0.006166 | 0.000847 |
+
+Start with zero mass on each charged edge. At each of 24
+trials take its price to be the first grid value at which the
+conditional distribution function of $D_i$ reaches that
+mass. Use 128 equal steps from zero to the lesser of the
+two scaled pin heights and right sums on that grid for
+$\phi_i$. At trial $j$ starting from zero, move the masses
+a fraction $2/(j+2)$ towards the edge indicators of a
+currently minimising endpoint pair's best priced path.
+Keep the best resulting lower test including zero. No
+claim of attaining the supremum is needed. These settings
+followed exploratory runs. The replay uses floating point
+and gives no confidence or rounding guarantee.
+No human has read this.
+
+In the [simulation directory](../sim/homogeneous/) build
+the [replay](../sim/homogeneous/local-order.cpp) with
+
+~~~sh
+g++ -O3 -std=c++17 local-order.cpp -o /tmp/local-order
+/tmp/local-order --check
+/tmp/local-order
+~~~
+
+The check compares the survival formula with direct numerical
+integration of the killed kernel. It verifies both sides of the strictness
+threshold on a convex example and tests the dynamic program and simultaneous
+deductions on two overlapping blocks against exhaustive small-grid
+calculations.
 
 #### All tilts from cell extrema
 
