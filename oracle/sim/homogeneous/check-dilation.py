@@ -93,7 +93,7 @@ def slope_term(width):
 
 
 for width, price, target in [
-    ("1.5335", "0", ".58834"),
+    ("1.532", "0", ".58871"),
     ("1.7", ".25", ".608"),
     ("1.9", ".5", ".6512"),
     ("2.2", ".8", ".703"),
@@ -108,7 +108,7 @@ for width, price, target in [
     mu = density(risk)
     assert 1/d < 3*mu
     if p == 0:
-        assert 3*d*risk < Q("2.7067")
+        assert 3*d*risk < Q("2.705712")
         assert risk**3 > Q(1, 6)
         # Match the zero-price row to the comparison used by the C verifier.
         oracle = run_path(str(Path(__file__).resolve().parents[1] / "constc" / "bound.py"))

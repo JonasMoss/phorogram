@@ -21,7 +21,7 @@ This argument awaits independent AI review. No human has read this.
 
 **Computer-assisted.** At all widths and prices the [lower bound
 on risk](#a-lower-bound-inside-the-unresolved-region) gives
-$K_*>0.58834$. In particular even hindsight tuning costs over $2.47$
+$K_*>0.58871$. In particular even hindsight tuning costs over $2.47$
 times the risk of placing the cuts by true loss.
 The [dilation test](#price-and-width-exclusions)
 and [jump plateau bound](bin-response.md#8-averaging-on-the-jump-plateaux)
@@ -34,7 +34,7 @@ The tables in [§7](#7-a-convex-minorant-bound-and-feasible-cuts) and
 At zero price the [isotonic comparison](#isotonic-comparison-at-low-prices)
 leaves $1.17<\delta<2.537$ for a pointwise failure. The
 [split test](bin-response.md#using-the-score-of-a-split) gives
-$R>0.65336$ from $\delta=1.9$ at every price. At that reference width
+$R>0.65363$ from $\delta=1.9$ at every price. At that reference width
 the scalar test before pairing the halves of a plateau cannot exceed $0.6781$
 by changing its filters alone. The [ordered-cut test](#ordered-cuts-and-little-spare-length)
 places a further restriction on the bin count throughout the rectangle.
@@ -2624,7 +2624,7 @@ and [ordered-cut](#ordered-cuts-and-little-spare-length) tests.
 | 1.16 | 0 | 2.407 | 0.87 | 1/6 |
 | 1.17 | 0 | 2.415 | 0.87 | 1/6 |
 | 1.02 | 0.5396 | 1.8893 | 0.5 | 1/6 |
-| 1.5335 | 0 | 2.7067 | 0.805 | 1/8 |
+| 1.532 | 0 | 2.705712 | 0.805 | 1/8 |
 | 1.9 | 0 | 3.027 | 0.74 | 1/6 |
 | 1.9 | 0.2 | 2.868 | 0.74 | 1/6 |
 | 2.539 | 1.48 | 2.178 | 0.5 | 1/6 |
@@ -2644,6 +2644,23 @@ Use the indicated normal grid, merging the positive atoms at or above
 three at their mean rounded towards zero and reflecting. This contraction
 also applies to the fresh normal in the piecewise linear part of the
 continuation.
+
+In the row at $d=1.532$ keep part of the quadratic term when
+contracting $z$. With $g$ and both centred bridges fixed, each
+candidate at time $U$ has $X_0=Uz+\text{constant}$. After removing
+$0.3535z^2$ its value remains convex in $z$. Indeed the quadratic
+coefficient before removing this term is
+$$
+ \frac{U^2}{1+U}+\theta(1-U)^2
+ \ge U-1+2b-b^2(1+U)+\theta(1-U)^2>0.3535
+$$
+by completing squares with $b=0.62$, $\theta=0.805$. The piecewise
+linear continuation remains convex. Hence the same subtraction
+works for the maximum. Contract $z$ first, then $g$ as before.
+Writing $\widehat z$ for the contracted normal gives an additional
+$0.3535(1-E\widehat z^2)>0.0005305$ in (8). The checker uses the
+target $2.7054$ and subtracts $2(0.000312)$ from the resulting
+margin to certify $2.705712$, since $H\le2$.
 
 On each half use the two independent directional bounds proved
 above, applying association conditionally on the endpoints. This
@@ -2947,7 +2964,7 @@ Expected score deficits $o(L)$ are allowed.
 
 | Least price $p$ | Risk $r$ | Reference width $d$ |
 |---:|---:|---:|
-| 0 | 0.58834 | 1.5335 |
+| 0 | 0.58871 | 1.532 |
 | 0.25 | 0.608 | 1.7 |
 | 0.5 | 0.6512 | 1.9 |
 | 0.8 | 0.703 | 2.2 |
@@ -2961,10 +2978,10 @@ Expected score deficits $o(L)$ are allowed.
 The [attained minimum](knot-noise.md#hindsight-over-all-widths-and-prices)
 therefore satisfies
 $$
- K_*>0.58834>\tfrac23 r_*,\qquad K_*>2.47\,C,
+ K_*>0.58871>\tfrac23 r_*,\qquad K_*>2.47\,C,
 $$
 where $C<0.238192$ by [recursive hull contacts](brownian-constant.md#3m-following-one-chain-of-hull-contacts).
-The [arithmetic check](../sim/constc/bound.py) uses $2.47(0.238192)<0.58834$.
+The [arithmetic check](../sim/constc/bound.py) uses $2.47(0.238192)<0.58871$.
 Thus even hindsight choice of both tuning parameters leaves a
 strict gap to the oracle placing cuts by true loss. The comparison
 with equal bins remains open. An independent AI agent checked the
@@ -2978,7 +2995,7 @@ The [checker](../sim/homogeneous/check-dilation.py) verifies
 $1/d<3\mu_0$ and, for $p>0$, (8) with positive margin at
 $\alpha=3d(r-p\mu_0)$. The row at $p=0$ uses the
 [half-window certificate](#conditioning-on-the-bridge-midpoint)
-at $d=1.5335$ with $\alpha=2.7067>3dr=2.70665817$. As in the price
+at $d=1.532$ with $\alpha=2.705712>3dr=2.70571116$. As in the price
 test, the score drops by at most $(\lambda-p)/d$ per length when
 this same competitor is used at price $\lambda$.
 
@@ -3651,7 +3668,7 @@ argument above uses no random samples.
 
 Start with $\delta=1.9$ and $\lambda=0$. The
 [split test](bin-response.md#using-the-score-of-a-split)
-gives $R>0.65350$ here. Optimising only the filters in the unpaired
+gives $R>0.65377$ here. Optimising only the filters in the unpaired
 [continuous test](bin-response.md#9-a-continuous-test-across-the-cuts)
 cannot push its bound above $0.6781$. The [ordered-cut bound](#ordered-cuts-and-little-spare-length)
 rules out spare length of at most $4.6\%$. It remains to control the loss

@@ -217,14 +217,72 @@ def common_charge(var, k, c, r, y, h, yp, hp, n):
     return Q(int(scale*cost)+1,scale)
 
 
-def plateau_credit(filters, var, k, c, r, y, h, pair):
+def normal_mesh(start, stop, rate):
+    # Integrate linear basis functions against exp(-u^2/2). Keep separate
+    # contributions on either side of a jump when a boundary is off-grid.
+    interior = {Q(i,rate) for i in range(-6*rate+1,6*rate)}
+    nodes = [start] + sorted(x for x in interior if start < x < stop) + [stop]
+    weights = [0]*len(nodes)
+
+    def primitive(x):
+        a,b,c,d = moments(abs(x))
+        return (a,b,c,d) if x >= 0 else (-b,-a,c,d)
+
+    for i,(a,b) in enumerate(zip(nodes,nodes[1:])):
+        al,au,cl,cu = primitive(a)
+        bl,bu,dl,du = primitive(b)
+        # m and j enclose the zeroth and first moments on [a,b].
+        m = bl-au, bu-al
+        j = dl-cu, du-cl
+        weights[i] += (max(b*m[0],b*m[1])-j[0])/(b-a)
+        weights[i+1] += (j[1]-min(a*m[0],a*m[1]))/(b-a)
+    assert min(weights) >= 0
+    scale = 10**9
+    return [(x,Q(int(scale*w)+1,scale)) for x,w in zip(nodes,weights)]
+
+
+def joint_charge(var_w, cov, var, k, c, r, y, h, yp, hp, z, cap):
+    # X = sd*u is the jump filter, W = gamma*u + eta*s the average filter.
+    assert 0 < var_w < 1 and 0 < var < 1 and 0 < cov**2 < var*var_w
+    assert cov > 0 and 0 < k <= 1 and 0 < r < c < 4
+    assert min(y,yp) >= 0 and min(h,hp) >= Q(1,10) and 0 < cap < 1
+    scale = 10**9
+
+    def root(t):
+        return Q(isqrt(int(t*scale**2)),scale)
+
+    sd = root(var)
+    gamma = root(cov**2/var)
+    eta = root(var_w-cov**2/var)
+    err = Q(12,scale)
+    rate = 128
+    total = 0
+    snodes = normal_mesh(Q(-6),Q(6),6)
+    for first,last,bonus in [(Q(-6),-z,Q(0)), (-z,Q(6),cap)]:
+        for u,pu in normal_mesh(first,last,rate):
+            kx = k*sd*u
+            low = max(0,abs(c+kx)-err)
+            gap = (r*r-low**2)/6+bonus
+            for s,ps in snodes:
+                w = gamma*u+eta*s-err
+                g = gap+max(0,-w-y)**2/(2*h)
+                f = max(0,kx+err-w-yp)**2/(2*hp)
+                total += pu*ps*max(f,g)
+    density = Q('.398942281')
+    assert density**2 * 2 * Q('3.14159265') > 1
+    # Outside the square C <= 21*(u^2+s^2). Union bound and Mills' inequality.
+    assert 4*21*Q(38,6)*density*(1-moments(Q(6))[2]) < Q(4,10**6)
+    return total*density**2+Q(1,24*rate**2)+Q(4,10**6)
+
+
+def plateau_credit(filters, var, k, pair):
     # Keep a pointwise share of the half-step squared difference on
-    # plateaux. On gaps the old common charge supplies this same credit.
+    # plateaux. On gaps charge at most cap for this contribution.
     theta, z, w, n = map(Q, pair)
-    assert 0 < theta < 1 and 0 < z <= 6 and 1 <= w <= 6 and n > 0
+    assert 0 < theta < 1 and 0 < z < 6 and 1 <= w <= 6 and 1 <= n < 2
     b0,b1,b2,b3,b4 = half_covariances(Q(1), filters)
     assert var == 2*(b0-b2)
-    # For X=S(x), the two differences are X-n*S(x +/- 1/2).
+    # X uses the jump filter. Consider X(x)-n*X(x +/- 1/2).
     # A,B are the variances of their half sum and half difference.
     D = var-n*(b1-b3)
     B = n*n*(var-2*b2+b0+b4)/2
@@ -238,9 +296,6 @@ def plateau_credit(filters, var, k, c, r, y, h, pair):
 
     factor = theta*k*k/(24*n)
     cap = factor*w*w*max(A,B)
-    x = z*(root(var)+Q(1,scale))
-    assert c > k*x
-    assert cap+(r*r-(c-k*x)**2)/6+max(0,x-y)**2/(2*h) <= 0
 
     # Enclose the normal density, the upper tail at z, and the expected
     # excess of a standard normal square above w^2.
@@ -253,16 +308,27 @@ def plateau_credit(filters, var, k, c, r, y, h, pair):
     a,b,u,v = moments(w)
     excess = 2*(w*hi*(1-u)+(1-w*w)*(Q(1,2)-hi*b))
     mean = A+B-4*(root(A*B)+Q(1,scale))/pi0
-    bad = (A+B)*upper + D**2/var*z*phi_hi - 2*D*root(2*B/(pi1*var))*phi_lo
-    credit = factor*(mean-bad-(A+B)*excess-(n-1)**2*var)
+    # Exact folded-normal moment on the discarded half-line.
+    det = var*A-D*D
+    assert det > 0
+    mass_lo = lo*moments(root(z*z*D*D/det))[0]
+    tail_lo = Q(1,2)-hi*moments(root(z*z*var*A/det)+Q(1,scale))[1]
+    assert min(mass_lo,tail_lo) > 0
+    m = 2*root(D**2/var)*phi_lo*mass_lo+root(2*A/pi1)*tail_lo
+    bad = (A+B)*upper + D**2/var*z*phi_hi - 2*root(2*B/pi1)*m
+    # No signed deduction for X <= -T*sqrt(var).
+    T = n*z/(2-n)
+    _,b,_,v = moments(T)
+    saved = T*lo*(1-v)+Q(1,2)-hi*b
+    credit = factor*(mean-bad-(A+B)*excess-(n-1)**2*var*(1-saved))
     assert credit > 0
     # Integral on [0,1/2] of ((1-x)^3-(1/2-x)^3)^2.
     penalty = Q(3,2)*theta/(1-theta)*Q(153,1280)
-    return credit, penalty
+    return credit, penalty, cap
 
 
 def joined(d, target, m, p, k, c, r, y, h, yp, hp, *,
-           capped=False, loss=Q(0), threshold=None, extra=None, pair=None):
+           capped=False, loss=Q(0), threshold=None, extra=None, pair=None, weights=None):
     assert 1 < m < 2 and 0 < p < 1
     assert hp <= 18  # The cross term of the two cubic functions is nonpositive.
     if loss:
@@ -278,24 +344,30 @@ def joined(d, target, m, p, k, c, r, y, h, yp, hp, *,
         components[1] = (m, 1-p-weight)
         components.append((j, weight))
 
+    average = components
+    if weights:
+        assert extra and pair
+        u, v = map(Q, weights)
+        assert 0 < v < 1-u < 1
+        average = [(Q(1),u), (m,1-u-v), (j,v)]
+
     def av(l):
-        a, b = Q(0), Q(0)
-        for j, weight in components:
-            u, v = kernels(Q(1), l, j)
-            a += weight*u
-            b += weight*v
+        a = sum(w*kernels(Q(1),l,x)[0] for x,w in average)
+        b = sum(w*kernels(Q(1),l,x)[1] for x,w in components)
         return a, b
 
-    U, V = Q(0), Q(0)
-    for j, weight in components:
-        a, b = av(j)
-        U += weight*a
-        V += weight*b
-    cost = common_charge(6*V,k,c,r,y,h,yp,hp,256 if loss or pair else 64)
+    U = sum(w*av(x)[0] for x,w in average)
+    V = sum(w*av(x)[1] for x,w in components)
     penalty = Q(0)
-    if pair:
-        credit, penalty = plateau_credit(components, 6*V, k,c,r,y,h,pair)
+    if weights:
+        credit, penalty, cap = plateau_credit(components, 6*V, k, pair)
+        V2 = sum(a*b*kernels(Q(1),x,z0)[1] for x,a in average for z0,b in average)
+        V12 = sum(w*av(x)[1] for x,w in average)
+        cost = joint_charge(6*V2, 6*V12, 6*V, k, c, r, y, h, yp, hp, Q(pair[1]), cap)
         cost -= credit
+    else:
+        assert not pair
+        cost = common_charge(6*V,k,c,r,y,h,yp,hp,256 if loss else 64)
 
     @lru_cache(None)
     def polys(s):
@@ -367,20 +439,14 @@ for row in [
 ]:
     joined(*map(Q,row.split()))
 
-# At zero price and floor 1.9 all widths are at most two in floor units.
-zero_row = ("1.9 .65350 1.34854782 .49889281 .90484824 2.71977867 "
-            "1.77945782 .7759672 2.89226725 .02429696 .5859642")
-joined(*map(Q,zero_row.split()), capped=True, extra=("2.62881221", ".12076624"),
-       pair=(".66881828", "1.10040289", "3.02888659", "1.2095277"))
-
-
-def split_tail(row, bound, upper, price, threshold, deduction, z0, slope, *, extra=None, pair=None):
+def split_tail(row, bound, upper, price, threshold, deduction, z0, slope, *,
+               extra, pair, weights):
     # The scalar test may lose deduction * (length - threshold)_+.
     d, target, *args = map(Q, row.split())
     bound, upper, p, L, penalty, z0, slope = map(
         Q, (bound, upper, price, threshold, deduction, z0, slope))
     assert 0 < d < upper and min(p, penalty, z0, slope) > 0
-    joined(d, target, *args, loss=penalty, threshold=L, extra=extra, pair=pair)
+    joined(d, target, *args, loss=penalty, threshold=L, extra=extra, pair=pair, weights=weights)
     alpha = Q(".12")
     assert (1-alpha)*L/2 > upper/d
     a = (1-alpha)*(d*L)**3/16
@@ -395,12 +461,24 @@ def split_tail(row, bound, upper, price, threshold, deduction, z0, slope, *, ext
     print("Length cap correction at floor", d, float(loss), "final risk above", bound)
 
 
-split_tail("1.5335 .58838 1.521932165 .315216144 .815998739 2.042438223 "
-           "1.556925336 .511127891 1.605031838 0 .715897559",
-           ".58834", "1.6", ".25", "4.25", ".008", "3.429", "1.377",
-           extra=("3.036317886", ".176844375"))
-split_tail("1.9 .65339 1.39909679 .50810369 .90775539 2.7188103 "
-           "1.78575858 .84444003 2.53368405 .02271228 .56338157",
-           ".65336", "2", ".801", "3.625", ".01", "3.39", "1.75",
-           extra=("3.12034122", ".08860469"),
-           pair=(".66143866", "1.0954265", "3.01513749", "1.21214053"))
+split_tail("1.532 0.58873 1.5236345301 0.4105132207 0.7227811763 2.0515042006 "
+           "1.5672439947 0.4787523516 1.6955886925 0 0.9127796324",
+           "0.58871","1.6",".25","4.25",".008","3.418","1.373",
+           weights=("0.2801730961","0.1610497115"),
+           extra=("3.0140430758","0.0835171433"),
+           pair=("0.3648471782","0.8229380691","2.9519033411","1.2788898439"))
+
+# At zero price and floor 1.9 all widths are at most two in floor units.
+zero_row = ("1.9 .65377 1.3580306725 0.5862293057 0.8340437579 2.7203299654 "
+            "1.7832540883 0.7568457370 2.9584685900 0.0223896322 0.7646436498")
+joined(*map(Q,zero_row.split()), capped=True,
+           weights=("0.4684345211","0.1080625448"),
+           extra=("2.5352074502","0.0368580144"),
+           pair=("0.6856727517","1.0878962525","3.0822004309","1.2658235063"))
+
+split_tail("1.9 .653655 1.3795743059 0.5861224243 0.8324607633 2.7193924450 "
+           "1.7898355483 0.8278815319 2.5815840668 0.0209710735 0.7415388197",
+           ".65363","2",".801","3.625",".01","3.39","1.75",
+           weights=("0.4705155118","0.0935990695"),
+           extra=("2.6666251850","0.0176176582"),
+           pair=("0.6786483944","1.0749666126","3.1200329637","1.2700523075"))

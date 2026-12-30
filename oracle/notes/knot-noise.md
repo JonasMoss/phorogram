@@ -16484,7 +16484,7 @@ $$
 $$
 This is a separate baseline for the local problem. The
 [global risk bound](bin-response.md#using-the-score-of-a-split)
-$R(1.9,0)>0.65350$ does not give the same lower bound for the smaller
+$R(1.9,0)>0.65377$ does not give the same lower bound for the smaller
 local minimum. The [sharper upper bound below](#how-many-paths-must-the-score-comparison-cover)
 uses different bins at each point. The computer-assisted lower bound
 awaits independent review. No human has read this.

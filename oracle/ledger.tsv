@@ -180,8 +180,8 @@ width-and-price	keep	oracle/sim/homogeneous/check-dilation.py	1209	0
 width-and-price	keep	oracle/sim/homogeneous/check-displacement.py	624	0
 width-and-price	keep	oracle/sim/homogeneous/check-group-confidence.cpp	713	0
 width-and-price	keep	oracle/sim/homogeneous/check-group-confidence.py	358	0
-width-and-price	keep	oracle/sim/homogeneous/check-half-bridge.py	1048	0
-width-and-price	keep	oracle/sim/homogeneous/check-lag.py	1872	0
+width-and-price	keep	oracle/sim/homogeneous/check-half-bridge.py	1093	0
+width-and-price	keep	oracle/sim/homogeneous/check-lag.py	2224	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-arms.cpp	5207	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-arms.py	146	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-context.py	907	0
