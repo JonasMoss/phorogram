@@ -1108,3 +1108,16 @@ For likelihood, section 13 still needs the gain asymptotics and
 the uniform stochastic expansion in Lean. Apply the same tilt to
 its quadratic term and handle the perfect penalty as in section
 15.1. The matched convention needs no separate tilted bound.
+
+**Lean.** For the very fine grids one can avoid counting forests.
+Call a grid crowded if some $k$ cells contain at least $2k$
+observations in total. For $1\le k\le m$, outside this event
+[<code>AIC.sparse</code>](../lean/RegularSecond/AIC/Crowding.lean)
+gives $\sum_j N_j^2\le n+4k^3$. Indeed fewer than $k$ cells
+contain two or more points and each contains fewer than $2k$.
+For iid data with a <code>UnitH1</code> density bounded by $F$,
+[<code>AIC.crowded_bound</code>](../lean/RegularSecond/AIC/Crowding.lean)
+bounds the event probability by $m^k n^{2k}(kF/m)^{2k}$ by
+choosing the cells and the sample indices. Build with
+<code>lake build RegularSecond.AIC.Crowding</code>.
+No human has read this proof.
