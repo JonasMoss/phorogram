@@ -1162,8 +1162,8 @@ bridge. Sections 15.6 and 15.7 give the quadratic and linear
 correlation limits. Section 15.8 combines them on a common
 refinement. Section 15.9 gives the centered Gaussian extrema.
 Section 15.10 transfers them to differences of sample scores
-after subtracting the deterministic risk differences. Next prove
-the sharp likelihood bias expansion under (S) and localize the
+after subtracting the deterministic risk differences. Section 15.11 gives
+the sharp likelihood bias expansion under (S). Next localize the
 minimizers. Gain asymptotics, expectation bounds and exclusions
 outside the menu remain open in Lean.
 
@@ -1825,4 +1825,25 @@ This controls fluctuations in probability. Selecting a minimizer
 also requires the deterministic curve, and expected loss requires
 tail bounds.
 Build with <code>lake build RegularSecond.AIC.LogSamplePeak</code>.
+No human has read this proof.
+
+### 15.11 The likelihood risk curve in Lean
+
+**Lean.** Assume <code>UnitDensity</code> (including (S)) and
+$f\ge c>0$ on $(0,1]$. For the KL bias $B_m=P\log(f/f_m)$,
+[<code>LogScore.bias_expansion</code>](../lean/RegularSecond/AIC/LogBias.lean)
+gives a constant $K>0$ such that for all sufficiently large counts
+$$
+ \left|B_m-\frac{J}{24m^2}\right|\le\frac{K}{m^2\sqrt m},
+ \qquad J=\int_0^1\frac{(f')^2}{f}.
+$$
+[<code>LogScore.cell_remainder</code>](../lean/RegularSecond/AIC/LogBiasCell.lean)
+compares each cell's KL contribution with its share of this
+integral. The oscillation on a cell is at most $\|f'\|_2/\sqrt m$.
+Use the reciprocal cell height in both the quadratic expansion of
+KL and the Fisher integral. The oscillation controls both errors.
+The remaining comparison is the squared-error approximation by
+the line of mean slope on each cell. Condition (S) bounds the sum
+of the within-cell squared deviations of the slope by $C/m$.
+Build with <code>lake build RegularSecond.AIC.LogBias</code>.
 No human has read this proof.
