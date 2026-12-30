@@ -1543,3 +1543,25 @@ This argument needs no rate of continuity beyond the density
 hypotheses. The result concerns the quadratic terms alone.
 Build with <code>lake build RegularSecond.AIC.LogCov</code>.
 No human has read this proof.
+
+### 15.7 The linear log term in Lean
+
+**Lean.** Assume <code>UnitH1</code> and $f\ge c>0$ on $(0,1]$.
+Set $s_m(x)=\{mx\}-1/2$ and $b_m=\log(f/f_m)$ as in section 13.1.
+For a measurable version $v$ of the derivative, write
+$E_m=m(f-f_m)-v s_m$. The cellwise calculation in
+[<code>Noise.fitErr_energy</code>](../lean/RegularSecond/Noise/SlopeFit.lean)
+bounds $\int E_m^2$ by $5/2$ times the sum of the within-cell
+squared deviations of $v$ from its cell averages. This tends to zero
+for every square-integrable slope by
+[<code>SlopeL2.wobble_small</code>](../lean/RegularSecond/Select/BiasH1.lean).
+No rate of translation continuity is needed.
+
+[<code>LogScore.remainder_small</code>](../lean/RegularSecond/AIC/LogSaw.lean)
+proves $\int (f\,m b_m-vs_m)^2\to0$. Indeed for any fixed
+$0<\delta\le1$, eventually $|f-f_m|\le\delta f_m$ uniformly.
+The two inequalities for $\log u$ obtained from $\log u\le u-1$
+and its reciprocal give $|f b_m-(f-f_m)|\le\delta |f-f_m|$.
+Thus the squared error is at most $2\delta^2v^2+8E_m^2$.
+Build with <code>lake build RegularSecond.AIC.LogSaw</code>.
+No human has read this proof.

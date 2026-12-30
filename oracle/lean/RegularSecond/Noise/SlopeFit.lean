@@ -37,7 +37,7 @@ theorem integral_ucells {g : ℝ → ℝ} (hm : 0 < m) (hg : IntervalIntegrable 
   push_cast; rfl
 
 /-- The error of the linear approximation on one bin. -/
-theorem fit_bin (h : Slope v A C) (hp : Prim f v) (hm : 0 < m) (hj : j < m) {x : ℝ}
+theorem fit_bin (h : SlopeL2 v A) (hp : Prim f v) (hm : 0 < m) (hj : j < m) {x : ℝ}
     (hx : x ∈ ucell m j) :
     (f x - avg f (1 / m) 0 x - m * rise v m j * (x - (j + 1/2) / m)) ^ 2 ≤
       1 / m * ∫ y in ucell m j, (v y - m * rise v m j) ^ 2 := by
@@ -51,7 +51,7 @@ theorem fit_bin (h : Slope v A C) (hp : Prim f v) (hm : 0 < m) (hj : j < m) {x :
   have hg : MemLp (fun y => v y - u) 2 (volume.restrict S) := (h.memLp_ucell m j).sub (memLp_const u)
   have hgi := hg.integrable one_le_two
   have hfS : IntegrableOn f S :=
-    (hp.integrableOn h.toSlopeL2).mono_set (hsub.trans Ioc_subset_Icc_self)
+    (hp.integrableOn h).mono_set (hsub.trans Ioc_subset_Icc_self)
   set c := ∫ y in S, |v y - u|
   have hinc {y : ℝ} (hy : y ∈ S) : |f x - f y - u * (x - y)| ≤ c := by
     have e : f x - f y - u * (x - y) = ∫ s in y..x, (v s - u) := by
@@ -102,7 +102,7 @@ theorem fit_bin (h : Slope v A C) (hp : Prim f v) (hm : 0 < m) (hj : j < m) {x :
 def fitErr (f v : ℝ → ℝ) (m : ℕ) (x : ℝ) : ℝ :=
   m * (f x - avg f (1 / m) 0 x) - v x * (Int.fract (m * x) - 1/2)
 
-theorem fitErr_bin (h : Slope v A C) (hp : Prim f v) (hm : 0 < m) (hj : j < m) :
+theorem fitErr_bin (h : SlopeL2 v A) (hp : Prim f v) (hm : 0 < m) (hj : j < m) :
     ∀ᵐ x, x ∈ ucell m j → fitErr f v m x ^ 2 ≤
       2 * m * (∫ y in ucell m j, (v y - m * rise v m j) ^ 2) + (v x - m * rise v m j) ^ 2 / 2 := by
   have hm' : (0:ℝ) < m := by exact_mod_cast hm
@@ -136,11 +136,10 @@ theorem measurable_fract_mul (m : ℕ) : Measurable fun x : ℝ => Int.fract ((m
   measurable_fract.comp (measurable_id.const_mul _)
 
 /-- **The slope determines the linear part.** -/
-theorem fitErr_sq (h : Slope v A C) (hp : Prim f v) (hf : Measurable f) (hm : 0 < m) :
+theorem fitErr_energy (h : SlopeL2 v A) (hp : Prim f v) (hf : Measurable f) (hm : 0 < m) :
     IntervalIntegrable (fun x => fitErr f v m x ^ 2) volume 0 1 ∧
-      ∫ x in (0:ℝ)..1, fitErr f v m x ^ 2 ≤ 3 * C / m := by
+      ∫ x in (0:ℝ)..1, fitErr f v m x ^ 2 ≤ 5 / 2 * ∑ j ∈ Finset.range m, ∫ y in ucell m j, (v y - m * rise v m j) ^ 2 := by
   have hm' : (0:ℝ) < m := by exact_mod_cast hm
-  have hC := h.pos
   have hmeas : Measurable (fitErr f v m) :=
     ((hf.sub (measurable_avg f _)).const_mul _).sub
       (h.meas.mul ((measurable_fract_mul m).sub_const _))
@@ -182,8 +181,15 @@ theorem fitErr_sq (h : Slope v A C) (hp : Prim f v) (hf : Measurable f) (hm : 0 
     rw [integral_add (integrable_const _) ((hi1 j).div_const 2), setIntegral_const,
       volume_ucell hm, integral_div, smul_eq_mul]
     simp only [D]; field_simp; ring
-  refine (Finset.sum_le_sum hb).trans ?_
-  rw [← Finset.mul_sum]
+  exact (Finset.sum_le_sum hb).trans_eq (Finset.mul_sum _ _ _).symm
+
+/-- **The slope determines the linear part.** -/
+theorem fitErr_sq (h : Slope v A C) (hp : Prim f v) (hf : Measurable f) (hm : 0 < m) :
+    IntervalIntegrable (fun x => fitErr f v m x ^ 2) volume 0 1 ∧
+      ∫ x in (0:ℝ)..1, fitErr f v m x ^ 2 ≤ 3 * C / m := by
+  have hC := h.pos
+  obtain ⟨hi,he⟩ := fitErr_energy h.toSlopeL2 hp hf hm
+  refine ⟨hi,he.trans ?_⟩
   have := h.variation hm
   calc _ ≤ 5 / 2 * (C / m) := by gcongr
     _ ≤ _ := by rw [mul_div_assoc]; gcongr; norm_num

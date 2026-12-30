@@ -36,7 +36,7 @@ private theorem endpoint (hm : 0 < m) (hM : 0 < M) (hd : m ∣ M) (i : ℕ) :
   have b' : (i:ℝ)+1 ≤ ((i/r:ℕ):ℝ)*r+r := by exact_mod_cast b
   constructor <;> field_simp <;> linarith
 
-private theorem heights (hf : UnitH1 f f') {ε : ℝ} (he : 0 < ε) :
+theorem heights (hf : UnitH1 f f') {ε : ℝ} (he : 0 < ε) :
     ∃ N : ℕ, ∀ m ≥ N, 0 < m → ∀ j < m, ∀ x ∈ ucell m j, |m*pr f m j - f x| ≤ ε := by
   obtain ⟨δ,hδ,h⟩ := Metric.uniformContinuousOn_iff.mp
     (isCompact_Icc.uniformContinuousOn_of_continuous hf.continuousOn) ε he

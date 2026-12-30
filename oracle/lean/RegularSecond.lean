@@ -45,6 +45,7 @@ public import RegularSecond.AIC.LogWhite
 public import RegularSecond.AIC.LogRatio
 public import RegularSecond.AIC.LogMatrix
 public import RegularSecond.AIC.LogCov
+public import RegularSecond.AIC.LogSaw
 public import RegularSecond.Noise.Share
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main
