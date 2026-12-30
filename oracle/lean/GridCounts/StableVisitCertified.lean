@@ -29,11 +29,6 @@ def visitListed (k : ℕ) (u t ρ d β : ℝ) (P : ℕ) (p : Path × Path) : Pro
     ∀ ⦃γ : ℝ⦄, |γ| ≤ |β| → ∀ ⦃x : ℕ → ℝ⦄ ⦃j : ℕ⦄, BridgeOpt k u γ p x j →
     ∀ ⦃D : ℝ⦄ ⦃I : Finset ℕ⦄ ⦃f : Fin l → Fin k⦄, visitTrace u D P I x j f → f ∈ F
 
-def visitRegular (k : ℕ) (u D K J H κ v T n e β M : ℝ) (p : Path × Path) : Prop :=
-  ∀ ⦃x y : ℕ → ℝ⦄ ⦃j m : ℕ⦄, BridgeOpt k u 0 p x j → BridgeOpt k u β p y m →
-    ((j+m:ℕ):ℝ) ≤ M ∧ visitMeetBound u D v K T (linePath p) x j ∧
-    ∃ I, visitCapture u (u*k) D K J H κ n e (linePath p) x j y m I
-
 def visitCertified [NeZero k] (u t D K J H κ v T ρ C σ B : ℝ)
     (a : VisitFlag k l r) (p : Path × Path) (U : Finset (Fin k)) : Prop :=
   let A := visitFlagLayout u D a
