@@ -9847,6 +9847,121 @@ $$
  \le \frac{64}{kh}\exp((1.60h(k+47)+21.5-kh C)/2).
 $$
 
+**Retaining the entire strip.** For $k=64$ take $J=\{913,\ldots,944\}$
+and $g=512$ instead. The moment estimates apply unchanged. The
+difference of the two finite means changes by less than $0.0011$.
+The expectation of either maximum, in units before division by $kh$,
+changes by less than $0.033$. Indeed, for arrays $A,B$ of complete
+scores from the two starts, write
+$$
+ \max_j(A_j-B_j)=
+ \max_j\left(A_j+\sum_{i\ne j}B_i\right)-\sum_i B_i.
+$$
+Swap the arrays for the other sign. Each of the last two functions
+has the same convexity and monotonicity properties as a complete
+score and at most 32 times its slope and rounding bounds.
+Thus the cost is at most $945\cdot32(2\epsilon+\kappa_{512})$.
+For $k=512$ use $g=128$, which gives
+$-0.00012<P_G-P^\#<0.000001$.
+
+**A smaller cap on the negative side.** For $X_-$ we may take
+$C=6.5$ at $k=64$ and $C=0.82$ at $k=512$, retaining the same
+$0.00003$ tail allowance. It suffices to improve the bound on
+$E e^{-B^\#(0,n)}$ at each $k+16\le n\le k+47$.
+Lower bound the optimum by the average over 16 paths. Their first
+gaps are $16,\ldots,31$. Continue with gaps of 16 until the
+remaining gap fits in $[16,31]$. Write the averaged cell reward
+as $\tau(f_iZ_i+a_iR_i)$ before rounding the radius, and charge
+the unrounded cubic costs. In the negative moment the two factors
+$\cosh(\tau f_i Z_i)$ and $\exp(-\tau a_iR_i)$ after sign
+averaging have nonpositive covariance. Conditional on $V_i$ one
+increases and one decreases in $|Z_i|$, and the first does not
+depend on $V_i$.
+
+For the rounded coordinates before integer rounding,
+$E R_i>1.59$ by the Maxwell mean $2\sqrt{2/\pi}$, clipping
+and Jensen. Also $E R_i^2\le3+1/(2g^2)+72\cdot2^{-42}<3.02$
+by conditional variances and the CDF bounds. Using
+$e^{-t}\le1-t+t^2/2$ for $t\ge0$ and the preceding linear
+moment estimate, the log moment per site is at most
+$$
+ \tau^2 f_i^2(1+1/1024)/2+10^{-6}
+ -1.59\tau a_i+1.51\tau^2a_i^2.
+$$
+The checker adds the averaged cost and repeats the
+Cauchy–Schwarz and tail estimates for every starting-strip endpoint.
+
+#### Testing the two finite expectations with stored bits
+
+**Protocol (Simulation).** Use both signs of the maximum over
+the terminal strip for each $k$ in the [rounded model](#rounding-the-two-finite-scores).
+Write $Y=\min(X_\pm,C)$ with the smaller negative caps. The test
+bounds $E Y$ from above, adding $0.00003$ for the tail. At $k=64$
+this bounds the [original terminal expectations](#two-ordinary-finite-scores)
+using the $0.033$ allowance. It also bounds the finite difference
+since the single endpoint 944 lies in the strip. For that use
+the smaller $0.0011$ allowance on the difference itself. At $k=512$
+use extension and telescoping in the rounded law, then bound the
+change of pressure. A second AI agent reviewed the tests.
+No human has read this.
+
+| $k$ | $g$ | repetitions | control budget $b$ | $C_+,C_-$ | stakes $\lambda_+,\lambda_-$ |
+|---:|---:|---:|---:|---:|---:|
+| 64 | 512 | 36,000 | 10 | 9, 6.5 | 0.10, 0.11 |
+| 512 | 128 | 14,000 | 12 | 2.45, 0.82 | 0.53, 0.52 |
+
+**Control.** On the first $k$ cells take $z_i=gZ_i,v_i=gV_i$
+in integer grid units, regarding missing past values as zero.
+Use the lag coefficients
+$$
+ (97,56,27,7,-7,-19,-27,-32,-35,-37,-35,-32,-27,-18,-2,10)
+$$
+and form $d_i=\sum_{j=1}^{16}c_j z_{i-j}$ and
+$T_i=75z_i^2+15v_i^2+z_i d_i$. Its conditional mean given
+the past is the same fixed number $\mu$ at every site by symmetry.
+Accumulate $T_i-\lceil\mu\rceil$ on the positive side,
+$\lfloor\mu\rfloor-T_i$ on the negative. Before observing a cell,
+stop the corresponding sum permanently if subtracting
+$\lceil\mu\rceil+6g|d_i|$ or $90(6g)^2+6g|d_i|$ respectively
+could put it below $-1000g^2 b$. Divide the resulting sum by
+$1000g^2kh$ to get $M$. Thus $M\ge-b/(kh)$ and $E M\le0$.
+
+**Test.** For each null $E Y\ge c$ use the factor
+$$
+ 1+\lambda(c-Y+M).
+$$
+Its mean is at most one and it is positive for $c\ge0.8$ on
+the positive side and $c\ge-0.9$ on the negative. On independent
+repetitions reject if the product exceeds $10^{13}$. Invert
+these nested tests on a grid of millionths up to 2. For any
+true mean the chance of rejecting any true null is at most
+$10^{-13}$ by Markov at the largest true grid point, if any.
+The driver rounds each factor down in billionths using a rational
+upper bound for $Y$ and checks the product by integer multiplication.
+An exhausted file or failure to find an endpoint gives no claim.
+
+**Sampling.** Use the same file from bit zero for both $k$.
+The four tests need no independence from each other. Within each
+test read bits high first. Maintain a uniform integer $x$ below
+$w$, initially $(x,w)=(0,1)$. While $w<2^{61}$ replace it by
+$(2x+\mathrm{bit},2w)$. Take $d=\lfloor w/2^{42}\rfloor$.
+If $x\ge2^{42}d$, subtract $2^{42}d$ from both and start again.
+Otherwise use the atom with cumulative counts $[l,r)$ containing
+$\lfloor x/d\rfloor$ and retain $(x-ld,(r-l)d)$. This preserves
+uniformity conditional on all outputs. Use a fresh bit for each
+normal sign. The recursion stops whenever 32 consecutive differences
+coincide after both starts are reachable. Extension fixes all
+later differences, and the remaining bits still give independent
+draws. The [integer sampler](../sim/homogeneous/check-finite-confidence.cpp)
+checks this against full centred edge recursions on synthetic data.
+The square root only proposes an integer verified by squaring.
+
+The [driver](../sim/homogeneous/check-finite-confidence.py) takes
+the option `--pilot` for synthetic inputs or `--check` for just the
+arithmetic and path checks. The file size, protocol and programs
+are fixed before drawing one file of 20,971,520 bytes in a single
+call to Python's `os.urandom`. Use only this first file.
+
 #### A lower bound on the error from local comparisons
 
 **Result (Paper).** There are constants $c,C>0$ such that

@@ -47,7 +47,7 @@ def primitives(x):
 @cache
 def tables(g):
     """Number of outcomes <= i/g for each magnitude on a grid of MASS."""
-    assert g in (16, 128)
+    assert g in (16, 128, 512)
     z, v = [], []
     a, b, c, d = primitives(F(0))
     for j in range(1, 6*g+1):
@@ -75,6 +75,7 @@ def chord(g):
     return 32*root(H**3)[1]*F("1.41")/(8*g*g)
 
 
+@cache
 def exp_lower(x):
     assert x >= 0
     a = y = F(1)
@@ -92,8 +93,11 @@ def check_lattice():
     assert 32*t*(F(12, MASS)+F(2, UNIT))+t/UNIT < ERROR
     assert 1826*ERROR+945*chord(128) < F(".0135")
     assert (ERROR+chord(16))/H < F(".0076")
+    assert (ERROR+chord(128))/H < F(".00012")
+    assert 1826*ERROR+945*chord(512) < F(".0011")
+    assert 945*32*(2*ERROR+chord(512)) < F(".033")
     assert ERROR/H < F(".000001")
-    for g in (16, 128):
+    for g in (16, 128, 512):
         tables(g)
     assert len(list(cubic_costs())) == 17
 
@@ -139,6 +143,40 @@ def check_cap():
         print(k, "upper cap cost in millionths", (tail*10**6).__ceil__())
 
 
+def negative_moment(n):
+    """Log bound by averaging sixteen paths before exponentiation."""
+    f, a = [0]*(n+1), [0]*(n+1)
+    costs = 0
+    for start in range(16, 32):
+        path = [0, *range(start, n-15, 16), n]
+        for u, v in zip(path, path[1:]):
+            p = v-u
+            assert 16 <= p <= 31
+            costs += p**3
+            a[u] += p
+            a[v] += p
+            f[u] += p
+            f[v] -= p
+            for j in range(1, p):
+                f[u+j] += 2*(p-2*j)
+    assert sum(a) == 32*n and max(map(abs, f)) <= 32*32
+    # For R before integer rounding, E R > 1.59 and E R^2 < 3.02.
+    assert 2*root(2/F("3.14160"))[0]-ERROR > F("1.59")
+    assert 3+F(1, 2*16**2)+F(72, MASS) < F("3.02")
+    linear = H**3*sum(i*i for i in f)*(1+F(1, 1024))/(2*32**2)
+    radial = -F("1.59")*root(H**3)[0]*n+F("1.51")*H**3*sum(i*i for i in a)/32**2
+    return H**3*costs/96+linear+radial+F(n+1, 10**6)
+
+
+def check_negative():
+    for k, clip in ((64, F("6.5")), (512, F("0.82"))):
+        for j in range(k+16, k+48):
+            upper = negative_moment(j)+F("1.60")*H*(j-k)+F("3.5")
+            t = F(int((k*H*clip-upper)*500000), 10**6)
+            assert t > 0 and 64/(k*H*exp_lower(t)) < F(".00003")
+
+
 if __name__ == "__main__":
     check_lattice()
     check_cap()
+    check_negative()
