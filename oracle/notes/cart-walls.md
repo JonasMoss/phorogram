@@ -10,7 +10,7 @@ There is a [limit to pointwise methods](#why-pointwise-prices-alone-cannot-reach
 
 The [surviving mass recursion](#carrying-the-surviving-mass-down-the-tree) links prices at successive nodes. Its [full-mass application](#a-full-mass-calculation) gives 3.319278 on a fresh matched block. The [parent density ratio](#how-much-can-the-child-law-change-at-a-given-parent-height) also controls distortion of both full child costs even when absolute entrance masses are unknown. The [joint price test](#allocating-the-initial-surplus-across-locations) combines both density orders with this quantitative control. An [exact deletion test](#exactly-when-an-endpoint-constraint-can-be-dropped) identifies cases where forgetting an old endpoint loses no mass.
 
-A [single allowance for all descendants](#one-allowance-for-an-entire-selected-frontier) bounds the expected cost of forgetting earlier constraints at the same observed pins. It uses a change in the midpoint mean and includes the two new contacts at a continuous split.
+A [single allowance for all descendants](#one-allowance-for-an-entire-selected-frontier) bounds the expected cost of forgetting earlier constraints at the same observed pins. It uses a change in the midpoint mean and includes the two new contacts at a continuous split. [Averaging this change](#averaging-the-change-at-both-midpoints) gives a transfer with coefficient 0.0635 above length 384.
 
 The [Gaussian calculation](#squared-noise-at-a-winning-cut) compares selection with a fixed cut and identifies the extra boundary terms at a selected node. It uses the untruncated noise for both signs and a [capped payment](#a-capped-payment-on-the-signed-tree) for the signed tree. The [transfer inequality](#transferring-a-constraint-to-both-children) pays for selected child laws out of a linear functional on the parent.
 
@@ -2551,3 +2551,82 @@ This follows by rationalizing the circle term, or by squaring $1-4xy/\ell^2$ and
 The [rational check](../sim/cart/gate/test_cut_pressure.py) `test_frontier_contact` verifies positivity and the bound in all 32 cells for each sign. It expands $R$ by $R'=yR-1$ through 64 even and odd terms each. The initial value $\sqrt{\pi/2}$ uses Machin bounds to within $10^{-17}$ with multiplier at most $3^8$ from the even series. For $|y|<4$ each series tail is at most twice the magnitude of its first omitted term by geometric comparison. The check also verifies the coefficient in (89).
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the product and integral inequalities in `WallStep.frontier_product` and `WallStep.frontier_integral` given the relative masses and the disintegration bound. It checks the two-line comparison in `WallStep.motion_bend`. The Gaussian laws, entrance limits and numerical verification remain outside Lean.
+
+## Averaging the change at both midpoints
+
+**Computer-assisted.** In (90) one can bound the **net increase** over all winning pins and all earlier upper tests, without excluding distant cuts or extreme heights. At any starting length $l\ge6$, write $Q=\min(Z_*^2,l^3/96)$ for the signed payment, $B=B_U(d)$ for the incoming midpoint pressure, and $B_1,B_2$ for the conditional midpoint pressures in the two selected children. Then
+$$
+            E_U[B_1+B_2]-B\le A_0+\frac{16}{l}E_U Q .           \tag{97}
+$$
+Here are valid $A_0$ for every length at or above the given threshold. The proof and numerical checks have not had independent AI review. No human has read this.
+
+| Minimum length | 6 | 96 | 128 | 192 | 256 | 384 | 512 | 768 | 1024 | 2048 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| $A_0$ | 9.16 | 8.85 | 8.44 | 8.08 | 7.92 | 7.76 | 7.68 | 7.60 | 7.56 | 7.50 |
+| Near radius | all | 20 | 20 | 21 | 21 | 22 | 22 | 23 | 23 | 24 |
+
+In particular **a price of 0.0635 times the midpoint pressure can be carried from length 384 onwards**. For $0\le c\le0.0635$, if both conditional child prices are for $E K+cB$ with their own incoming pressures, the analogous parent price is at least their sum averaged under the actual signed pin law **plus 0.0003**. Indeed the signed recursion leaves $Q$, and (97) leaves at least
+$$
+       (1-16c/384)\,0.494384 -7.76c>0.0003.
+$$
+Use the [payment from 384](cart-propagation.md#the-extension-from-384). Its midpoint test applies directly to $Q$, since on each paid layer the signed winner has at least the specified noise magnitude. Thus for a free root above 384 we may price $E K+cB$ on its first frontier at or below 384, with no pressure term remaining at the root. In particular a uniform lower bound $E K+cB\ge \alpha l$ for $96<l\le384$ would give rate at least $\alpha$ above 384. This has not been verified at $\alpha=3/L$.
+
+### The two child midpoints as one process
+
+Use physical coordinates on $[0,l]$, $y=l/2$, $x\in J$, $D=|x-y|$, $v=2D/l$, $h=\sqrt{1-v^2}$ and $k=1-v/(1+h)$. Put
+$$
+ F_x=2W(x)-2W(x/2)-2W((l+x)/2),\qquad
+ V_x=W(x)-(1-v)W(y).
+$$
+At the random signed winner $X$, $E_U F_X=E_U(B_1+B_2)$ by the child chord formula. At a **fixed** $x$, $E_U F_x\le B$ since the two child tents sum to at most the parent tent, by positivity of pressure. Also $E_U V_x\le0$ by convexity of the mean. Write $G_x=F_x-E_U F_x$, $H_x=V_x-E_U V_x$ with the means taken at fixed $x$.
+
+At the winner, $Z_*-N\ge l^{3/2}(1-h)/4$ in the midpoint notation, so
+$$
+           H_X\ge V_X\ge k^2 D^2/4+kD Z_*/\sqrt l .              \tag{98}
+$$
+Use $h-(1-v)=vk$ and $(1-v)/(2(1+h))=k^2/4$. Completing the square gives
+$$
+        \frac{15}{64}k^2D^2\le H_X+16Q/l+(-H_X-0.15l^2)_+ .
+$$
+On saturation just use $D\le l/4$, $k\le1$ and $16Q/l=l^2/6$. Thus the left side of (97) minus $16E_U Q/l$ is bounded above by
+$$
+        E_U\sup_{x\in J}\{G_x+H_x-15k^2D^2/64\}
+               + E_U\sup_{x\in J}(-H_x-0.15l^2)_+ .             \tag{99}
+$$
+
+### Removing all earlier restrictions
+
+**Paper.** The centered ordinates under the tests are dominated by the free Gaussian ordinates in convex order. We only need finite maxima of affine functions, then continuity. Here is a proof of this form of the Gaussian convex comparison. Work on a finite grid in standard Gaussian coordinates, with an upper restriction of positive probability. Realize this Gaussian as $Z_1$ of a vector Brownian motion. Under the restriction, $M_t=E[Z_1\mid Z_s, s\le t]$ is a martingale. For $t<1$ its derivative in the current position $Z_t$ is the conditional covariance of $Z_1$ divided by $1-t$, by differentiation of the translated normal density. This matrix lies between zero and the identity in quadratic form, by the [log concavity proof of (10)](cart-barrier.md#from-the-grid-to-continuous-cart) with free variance $1-t$.
+
+For clarity, on compact time intervals before 1 the conditioning density process is the positive heat smoothing of the indicator divided by its initial value. The coordinate process still has identity quadratic variation, with a drift given by the gradient of the log smoothing by the Brownian change of measure. Thus $M_t$ has quadratic variation rate the square of the displayed derivative matrix, at most the identity. For a Lipschitz convex function $f$, smooth it by Gaussian variance $1-t$ and evaluate at $M_t-M_0$. Itô's formula and the backward heat equation give nonpositive drift, since the smoothed Hessian is positive semidefinite. The martingale integrand is bounded by the Lipschitz constant. At time zero the result is the free expectation of $f$. Take $t\uparrow1$ using square integrability to obtain the comparison. Pass to continuous tests and contacts as in (75), then take dense maxima by continuity and the centered moment bounds. This proves the claim without a uniform lower bound on the mass of the tests. No human has read this and it has not had independent AI review.
+
+Apply this comparison to each maximum in (99). In the second term the free $V_x$ consists of the residuals on two half bridges. By reflection the expectation is at most
+$$
+        2\int_{0.15l^2}^\infty e^{-4w^2/l}\,dw
+             \le \frac{5}{3l}\exp(-0.09l^3)<10^{-5}\quad(l\ge6).
+$$
+In the first term, the free $F_x+V_x$ has increment variance at most $13|x-x'|$. To see this one may use a Brownian motion in both formulas, subtracting the root chord where necessary. The chord adds the same $W(l)$ to the motion formula for every $F_x$, hence cancels in its increments. On the right half $V_x$ also subtracts $v W(l)$ in motion coordinates. For $x'<x$ the three motion increments in $F_x-F_{x'}$ have lengths $x-x'$ and twice $(x-x')/2$. The two half-size increments are disjoint and either overlap with the first only decreases the variance, giving at most $8(x-x')$. The increment variance for $V$ is at most $x-x'$ by orthogonal projection off the midpoint and endpoint. The cross covariance is at most $2(x-x')$. Indeed the unprojected main motion increment has this bound with the $F$ increment. The projection on the endpoint contributes zero, and the subtracted midpoint term contributes a nonpositive change since $\operatorname{Cov}(F_x,W(y))=-l/2-D$ for the uncorrected motion formula and $1-v$ decreases with $D$.
+
+By Gaussian comparison for maxima we can therefore replace $G_x+H_x$ in the first supremum by $\sqrt{13}\,B(x-y)$ for a two-sided Brownian motion $B$, retaining the same deterministic offsets. On a finite set interpolate the independent Gaussian vectors with coefficients $\sqrt{1-t},\sqrt t$ and use the smooth maximum $\log\sum_i e^{b x_i}/b$ including offsets. Gaussian integration by parts gives derivative $b/4$ times the expected sum of pairwise increment variance increases weighted by products of the two exponential shares. Take $b\to\infty$ and use dense sets.
+
+### A numerical bound on a parabolic maximum
+
+**Computer-assisted.** We use
+$$
+                 E\sup_{w\in\mathbb R}(B(w)-w^2)<0.829 .         \tag{100}
+$$
+For level $z>0$ on one half-line use the two tangents to $z+w^2$ at $w=3\sqrt z/8$ and $w=\sqrt z$. They meet at $11\sqrt z/16$. Write $u=\sqrt{11}\,z^{3/4}/2$. The standardized height at the junction is $u$, the first intercept divided by the square root of the junction time is $5u/8$ and the last slope multiplied by that square root is $u$. By reflection before the junction and line survival afterwards, the probability of staying below the two pieces is
+$$
+                1-\phi(u)\{2R(u)+R(u/4)-R(9u/4)\},
+$$
+where $R=\bar\Phi/\phi$ as in (95). Indeed condition on the junction value $y$ in standard units and integrate the product of $1-\exp(-5u(u-y)/4)$ and $1-\exp(-2u(u-y))$ through $y=u$. Square for the two independent sides. This is a lower bound on the distribution function of the maximum.
+
+The check `test_average_midpoint_increase` in [test_cut_pressure.py](../sim/cart/gate/test_cut_pressure.py) integrates the resulting upper tail through 4 by left sums at spacing $1/4096$, using monotonicity of the true tail. Use the [integer exponential and Mills bounds](cart-barrier.md#integer-checks-for-the-midpoint-test), rounding $u$ down on the $1/1024$ grid for the density and both positive Mills terms and rounding the negative term's argument up from the *upper* grid endpoint. The sum including the grid width is $33945421705/(4096\cdot10^7)$. Above 4 the single tangent at $\sqrt{z/3}$ gives tail at most $2\exp(-8 z^{3/2}/(3\sqrt3))\le2e^{-3z}$, with integral below $10^{-5}$. No human has read this and it has not had independent AI review.
+
+For a near radius $t$ in the table take $c$ to be $15k^2/64$ at $v=2t/l$ using the minimum length, or $v=1/2$ for the all-location row. On the near part the drift in (99) is at most $-cD^2$. Extend this parabola to the line and apply (100) by scaling for an upper bound $0.829(169/c)^{1/3}$. On the remaining part $15k^2/64\ge1/8$. Add the positive part of the far supremum with drift $-tD/8$. Its expectation is at most
+$$
+                         (208/t)\exp(-t^3/1664).
+$$
+Indeed on each side the exponential of the drifted motion times $t/104$ is a nonnegative supermartingale with mean $\exp(-t^3/1664)$ at time $t$. Use the maximal inequality after $t$ and integrate the tail. The checker verifies the totals with the square root for $h$ rounded down at six decimals, and upper bounds negative exponentials by reciprocals of positive Taylor sums through degree 63. This proves (97).
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the identities and capped reserve of (98) in `WallStep.winning_radius` and `WallStep.midpoint_reserve`. It checks the price step from 384 in `WallStep.midpoint_step`, given the growth bound and payment floor. The probability and numerical inputs remain outside Lean.

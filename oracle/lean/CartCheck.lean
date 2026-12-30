@@ -423,6 +423,9 @@ open OracleCount.Cart
 #print axioms WallStep.frontier_product
 #print axioms WallStep.frontier_integral
 #print axioms WallStep.motion_bend
+#print axioms WallStep.winning_radius
+#print axioms WallStep.midpoint_reserve
+#print axioms WallStep.midpoint_step
 #print axioms WallStep.soft_area
 #print axioms WallStep.flux_mix
 #print axioms WallStep.flux_band

@@ -1584,4 +1584,39 @@ theorem motion_bend {c v s h m d : ℝ} (hs : 0 < s) (hv : 0 ≤ v)
   field_simp
   nlinarith [mul_nonneg hc (sq_nonneg (s*v-h*v-2*h*s))]
 
+/-- The two coefficients in the physical displacement constraint (98)
+of cart-walls.md. Here v=2D/l and h is the relative signal. -/
+theorem winning_radius {v h : ℝ} (hp : 0 ≤ h) (hh : h^2 + v^2 = 1) :
+    h-(1-v) = v*(1-v/(1+h)) ∧
+    (1-v)/(2*(1+h)) = (1-v/(1+h))^2/4 := by
+  have h1 : 0 < 1+h := by linarith
+  constructor <;> field_simp <;> nlinarith
+
+/-- The term y is winning noise divided by the square root of length.
+The residual limit in the saturation case is given separately. -/
+theorem midpoint_reserve {d k y l v : ℝ}
+    (hd : d^2 ≤ l^2/16) (hk : k^2 ≤ 1)
+    (hv : k^2*d^2/4 + k*d*y ≤ v) :
+    15*k^2*d^2/64 ≤ v + 16*min (y^2) (l^2/96) +
+      max 0 (-v-0.15*l^2) := by
+  rcases le_total (y^2) (l^2/96) with h|h
+  · rw [min_eq_left h]
+    nlinarith [sq_nonneg (k*d+32*y), le_max_left (0:ℝ) (-v-0.15*l^2)]
+  · rw [min_eq_right h]
+    nlinarith [mul_le_mul_of_nonneg_right hk (sq_nonneg d),
+      le_max_right (0:ℝ) (-v-0.15*l^2)]
+
+/-- A one-step price including the midpoint term at lengths from 384.
+The mean payment and the increase bound (97) are inputs. -/
+theorem midpoint_step {cost q input output target child rate : ℝ}
+    (hq : 0.494384 ≤ q)
+    (hinc : output ≤ input + 7.76 + 16*q/384)
+    (hcost : q+child ≤ cost)
+    (hr : 0 ≤ rate) (hr' : rate ≤ 0.0635)
+    (hchild : target ≤ child + rate*output) :
+    target + 0.0003 ≤ cost + rate*input := by
+  have hi := mul_le_mul_of_nonneg_left hinc hr
+  have h := mul_le_mul_of_nonneg_right hr' (show 0 ≤ 7.76+16*q/384 by linarith)
+  linarith
+
 end OracleCount.Cart.WallStep

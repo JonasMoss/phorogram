@@ -8,6 +8,44 @@ import unittest
 
 
 class CutPressure(unittest.TestCase):
+    def test_average_midpoint_increase(self):
+        # cart-walls.md, uniform debit over all winning pins.
+        from barrier import mills_ratio, R, PHI, P, M, N, up
+        total = 0
+        T = 4096
+        for k in range(4*T):
+            i = isqrt(isqrt(R**4*121*k**3//(16*T**3)))
+            if not i:
+                total += P
+                continue
+            self.assertLess(i,6*R)
+            factor = (2*mills_ratio(i,True)+mills_ratio(i//4,True)
+                      - mills_ratio(up(9*(i+1),4),False))
+            self.assertGreater(factor,0)
+            p = max(0,P-up(399*(PHI[i*(M*N//R)]+2)*factor,1000*P))
+            total += P-p*p//P
+        self.assertEqual(total,33945421705)
+        self.assertLess(F(total,P*T)+F(1,10**5),F(829,1000))
+
+        def inverse_exp(x):
+            return 1/sum(x**j/math.factorial(j) for j in range(64))
+
+        self.assertLess(F(2,3)*inverse_exp(F(12)),F(1,10**5))
+        # For l>=6 the saturation remainder is at most 10^-5.
+        self.assertLess(F(5,18)*inverse_exp(F(9*6**3,100)),F(1,10**5))
+        def verify(frac, near, target):
+            a = 1+F(isqrt(int(10**12*(1-frac**2))),10**6)
+            c = F(15,64)*(1-frac/a)**2
+            tail = 0 if not near else F(208,near)*inverse_exp(F(near**3,1664))
+            budget = target-tail-F(1,10**5)
+            self.assertGreater(budget,0)
+            self.assertLess(169*F(829,1000)**3,c*budget**3)
+        verify(F(1,2),0,F(916,100))
+        for length, near, cents in [(96,20,885), (128,20,844), (192,21,808),
+                                    (256,21,792), (384,22,776), (512,22,768),
+                                    (768,23,760), (1024,23,756), (2048,24,750)]:
+            verify(F(2*near,length),near,F(cents,100))
+
     def test_frontier_contact(self):
         # cart-walls.md (89), (94)-(96). Bounds for R(x)=Phi(-x)/phi(x).
         def atan(m, terms):
