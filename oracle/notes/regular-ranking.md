@@ -1647,3 +1647,18 @@ splits the Gaussian covariance into $(1+t)^2$ times the quadratic
 covariance and $d_m^\top d_k$.
 Build with <code>lake build RegularSecond.AIC.LogVector</code>.
 No human has read this proof.
+
+**Lean.** The linear term on the refinement uses a log ratio of
+two cell heights. With $b_m(x)=\log(f(x)/f_m(x))$,
+[<code>LogScore.fine_integral</code>](../lean/RegularSecond/AIC/LogRefine.lean)
+gives
+$$
+ nmk\,d_m^\top d_k=mk\,P[(b_m-b_M)(b_k-b_M)].
+$$
+[<code>LogScore.fine_limit</code>](../lean/RegularSecond/AIC/LogRefine.lean)
+proves that this has the limit of $mk\,P(b_m b_k)$ whenever the
+latter exists, the counts diverge and $m/M,k/M\to0$.
+Indeed $|ijP(b_i b_j)|\le i^2P(b_i^2)+j^2P(b_j^2)$ stays bounded.
+The three extra terms carry factors $k/M,m/M,mk/M^2$.
+Build with <code>lake build RegularSecond.AIC.LogRefine</code>.
+No human has read this proof.
