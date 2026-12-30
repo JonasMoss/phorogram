@@ -573,9 +573,56 @@ def adaptive_test():
                     [], [(17, ".87205", "1.01284", "left")])
 
 
+def survival_pilot():
+    # Arithmetic only. Counts come from the simulation in local-survival.cpp.
+    n = 16384
+    def numerator(q, failures):
+        return sum(comb(n,j)*q**j*(5000-q)**(n-j) for j in range(failures+1))
+
+    # Binomial lower tails at q = 0.002 and 0.0066. Allow both thresholds
+    # at all four marker ranges and all nine block widths.
+    assert 36*10**12*(numerator(10,0)+numerator(33,39)) < 5000**n
+    t = F(7,25)
+    assert 32**32 < F("84.45")**25
+    for w,r,a,k,q,gap in [
+        (352, 96,3, 71,".0066",".00445"),
+        (416,416,2, 77,".002", ".01526"),
+        (416,416,3,103,".002", ".000683"),
+    ]:
+        assert 32 <= r <= w and a*w+r <= 16*(k+1)
+        # Bound log(1+x) by x in the skipped-block estimate.
+        assert 684*H*F("83.45")*F(q)**a < t*w*F(gap)**2
+    assert F(".867190")+F(".00445") < F(".872")
+
+
+def finite_scores():
+    # Check only the constants in the difference and terminal strip bounds.
+    length = 64*H
+    assert length == F("7.6")
+    assert 3*H < F(".6")**2 and H*F("3.8")**2/6 < F(".287")
+    assert 2*F("3.8")*160*F(".6")+158*F(".287") < 775
+    assert F("6.624")+775*F(".002")**2 < length*F(".872")
+
+    for a,b in [(111,47),(47,111)]:
+        assert F("1.175")*a*H+F(".287")*b < 40
+    assert H**3*(342*111+1024) < F("8.1")**2
+    assert H**3*(342*47+1024) < F("5.4")**2
+
+    def exp_lower(x):
+        return sum(x**j/factorial(j) for j in range(70))
+
+    gap = 16*length-40
+    assert 32*14**2*10**6 < gap*length*exp_lower(gap**2/(2*14**2))
+    assert F(".04")*(16+F(".835001")) < 1
+    assert 2*10**12 < exp_lower(F(29))
+    assert F("1.701864")-F(".850")-H**2/6 > F(".84951")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
+    survival_pilot()
+    finite_scores()
     upper_test()
     lower_test()
     tuple_ceiling()
