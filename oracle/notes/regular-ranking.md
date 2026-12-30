@@ -564,3 +564,230 @@ both normalized gains by a constant except on events of arbitrarily
 small polynomial probability. The global logarithmic loss bound
 therefore gives $L^1$ convergence. With high probability both winners have occupied cells throughout.
 Raw loss agrees there and is at least the evaluated loss on every grid. This proves the probability claim as well.
+
+## 14. How much smoothness does AIC need?
+
+**Paper.** Keep the experiment and notation of section 13, including
+the empty-cell rule. Assume $f\in H^1[0,1]$ is nonconstant and
+$\inf f>0$. Write $\omega$ for the intrinsic translation modulus of
+$f'$ in section 0. The two limits of section 13 hold if
+$$
+ \omega(h)=o\big(\sqrt{h\log(1/h)}\big).
+$$
+This includes (S) and $H^{3/2}$. Replacing little-oh by big-oh can
+fail. For any prescribed $0<\delta<1$ there is a single positive $C^1$ density in every $H^s$,
+$1\le s<3/2$. Along one subsequence its hindsight and AIC gains
+in units of $g$ tend in $L^1$ to $1-\delta$ and $-1/2-\delta$,
+respectively. Along another
+they tend to $1$ and $-1/2$. Thus even dividing by the *actual*
+expected hindsight gain does not restore a universal share.
+That ratio tends to $-(1/2+\delta)/(1-\delta)$ along the first
+subsequence, which can be arbitrarily negative.
+This section has not been AI-refereed. No human has read this proof.
+
+### 14.1 What survives in all of positive H1
+
+Put $h=1/m$, let $P_m$ be cell averaging in Lebesgue measure and
+$T_m=1-P_m$. With $r=\sqrt f$ and $s_m(x)=\{mx\}-1/2$,
+$$
+ B_m=2\|T_m r\|_2^2+O(h^{5/2})
+     =Jh^2/24+O\big(h^2(\omega(h)+\sqrt h)\big),
+ \qquad
+ b_m=h s_m f'/f+o_{L^2}(h).
+$$
+Indeed the oscillation of $f$ on a cell is $O(\sqrt h)$ and
+$\|T_m f\|_2=O(h)$ by Poincaré. The integrated Taylor remainder
+after the quadratic term $\int (T_m f)^2/(2f_m)$ is therefore
+$O(h^{5/2})$. In that term replace $T_m f$ by
+$2\sqrt{f_m}\,T_m r$ with $L^2$ error $O(h^{3/2})$, by expanding
+$r^2$ around $\sqrt{f_m}$ and applying $T_m$.
+For $u=f,r$, cellwise Poincaré after subtracting a line gives
+$$
+ \|T_m u-hs_m P_m u'\|_2\le C h\|T_m u'\|_2.
+$$
+Averaging squared differences bounds $\|T_m f'\|_2$ by $C\omega(h)$,
+and $\|T_m r'\|_2$ by $C(\omega(h)+\sqrt h)$ since $r'=f'/(2r)$.
+Use $\|s_m P_m r'\|_2^2=\|P_m r'\|_2^2/12$ and
+$4\|r'\|_2^2=J$. The linear formula follows by expanding the log
+with $L^2$ remainder $O(h^{3/2})$.
+
+In sections 13.1–13.3 keep the exact deterministic curve
+$F_m=B_m+m/(2n)$ in place of $M(m)$. Here are the changes.
+
+* Bernstein gives $|W_m|\lesssim h\sqrt{\log n/n}+\sqrt h\log n/n$
+  simultaneously up to $n^2$ with high probability. This is
+  $o(h^2+m/n)$ uniformly. The Poisson and empty-cell bounds stand.
+* The total variation of $b_m$ stays bounded since cell averaging
+  does not increase variation and $f$ is bounded below. The coupling
+  and discrete Taylor errors still give $o(g)$ on the whole menu.
+  Thus there $L_m=F_m+D_m+o(g)$ and $C_m=F_m+Z_m+o(g)$ with high
+  probability, and $R^*=\min_m F_m+o(g)$ by the same expectation
+  argument. Since $F_m/M(m)\to1$ uniformly on the menu, both
+  winners and every deterministic minimizer satisfy $m/a\to1$
+  on these events. Both expected losses (AIC and hindsight) are
+  asymptotic to $M(a)$ by the global logarithmic bound.
+* In any deterministic window $m/a=1+o(1)$ the quadratic overlap
+  calculation now has relative error $O(a^{-1/2})$. The linear
+  expansion above suffices by Cauchy–Schwarz and the same phase
+  averaging with integrable weight $(f')^2/f$. Thus the covariance
+  and Gaussian maxima arguments still apply on such windows with
+  polynomially many counts.
+
+Under the displayed little-oh condition, $F_m=M(m)+o(g)$ uniformly
+for $a/2\le m\le3a/2$. This is all the accuracy section 13 needs
+after first-order localization, proving the sufficient condition.
+
+### 14.2 A single exceptional grid
+
+Adapt the [squared-error construction](regular-second-order.md)
+to the square root of the density. Let $N_{j+1}=N_j^4$ for a large
+integer $N_1$, and put
+$$
+ \alpha_j=K\sqrt{\log N_j/N_j},\quad
+ w_j(x)=\frac{\alpha_j}{2\pi N_j}\sin(2\pi N_j x),\quad
+ u=1+x+\sum_j w_j,\quad f=u^2/H,\quad H=\int u^2.
+$$
+Choose $N_1$ large enough that $\sum\alpha_j<10^{-3}$ for
+$0\le K\le4$. Then $u>0$ is $C^1$,
+$A=\int (u')^2=1+\sum\alpha_j^2/2$ and $J=4A/H$.
+Choose $K$ such that $3K/(\pi^2 A)=\delta$. This is possible
+by continuity since the ratio is zero at $K=0$ and exceeds one
+at $K=4$. The derivative modulus even in sup norm is
+$O(h+\sum_i\alpha_i\min(1,N_i h))=O(\sqrt{h\log(1/h)})$
+for $u$ and hence for $f$. Split at $N_i=1/h$ and bound each
+part by a constant times the term nearest the split, using the
+growth of the frequencies. Integrating the squared modulus against
+$h^{-1-2(s-1)}$ gives the claimed fractional Sobolev memberships
+for $1<s<3/2$.
+
+Take $N=N_j$ and $n$ nearest to $6N^3/J$. Then $a=N+O(N^{-2})$
+and $g\sim A\sqrt{\log N}/(3H N^{5/2})$. Uniformly for
+$3N/4\le m\le5N/4$, write $v=1+x+\sum_{i<j}w_i$. We have
+$$
+ F_m=M(m)+\frac4H\langle T_m v,w_j\rangle+o(g).
+$$
+Indeed $\|v''\|_\infty=O(N^{1/4})$, so the line approximation
+in section 14.1 costs $O(N^{1/4}m^{-3})$ in squared error.
+Replacing $\int(v')^2$ by $A$ costs $O(m^{-2}\alpha_j^2)$.
+The squared wave costs $O(\alpha_j^2/N^2)$ and the later waves
+have total sup norm $O(N^{-4})$. All these errors are $o(g)$,
+as is the $O(m^{-5/2})$ Taylor error.
+
+For the slope, $\langle T_m x,w_j\rangle$ vanishes unless $m$
+divides $N$ by geometric summation over cells. At $m=N$ it equals
+$-\alpha_j/(4\pi^2 N^2)$. There $P_N w_j=0$, so the earlier waves
+contribute zero by orthogonality. Thus
+$$
+ F_N=M(a)-\delta g+o(g),\qquad \delta=3K/(\pi^2 A).
+$$
+Away from $N$, earlier waves can contribute only when $m$ divides
+$N\pm N_i$ for some $i<j$. Indeed their inner products reduce to
+products of cell averages, whose frequencies on the cyclic grid
+are $\pm N_i$ and $\pm N$. For large $j$ only $m=N\pm N_i$ qualify.
+On these $O(j)=N^{o(1)}$ exceptional grids the total absolute
+cross term is at most
+$$
+ \frac4H\,\frac{\sum_{i<j}\alpha_i}{m}\,
+ \frac{\alpha_j}{2\pi N}<\delta g/10
+$$
+eventually, using the oscillation of the earlier waves on a cell.
+Hence $R^*=F_N+o(g)$.
+
+On the ordinary grids section 13.3 applies unchanged. Deleting
+$N^{o(1)}$ counts leaves the inner thinned set of the same logarithmic
+size, and centering can still use the whole window. Thus the ordinary
+minimum loss is $M(a)-g+o_p(g)$, the ordinary minimum score is
+$M(a)-2g+o_p(g)$ and the loss at its winner is $M(a)+g/2+o_p(g)$.
+On all exceptional grids including $N$, the maximum absolute noise
+is $o_p(g)$ by the Gaussian tail bounds and a union bound.
+Since $\delta<1$, both winners are ordinary with probability tending
+to one. All normalized gains are bounded on the high probability
+localization event by the same comparison with the nearest grid
+as in section 13, since the deterministic deviations are $O(g)$.
+This gives the stated $L^1$ limits.
+
+Finally take $n$ nearest to $6(N_j^2)^3/J$. At $m\asymp N_j^2$
+the partial sum through $j$ has second derivative $O(N_j)$, so the
+squared error approximation costs $O(m^{-5/2})=o(g)$. The remaining
+waves have sup norm $O(N_j^{-4})$ and derivative energy
+$O(\log N_j/N_j^4)$, again giving $o(g)$ errors. This recovers
+both smooth limits on the same density.
+
+### 14.3 A count formula for all positive H1 densities
+
+**Paper.** Under the assumptions at the start of section 14 without
+the modulus bound, define
+$$
+ t_m=(F_m-\min_k F_k)/g,\qquad
+ b(t)=\sqrt{\frac43\,\frac{\log\#\{m:t_m\le t\}}{\log a}},
+ \qquad \Phi(q)=\sup_{t\ge0}\{q b(t)-t\}.
+$$
+These quantities depend on $n$. With $C_m$ shifted as in section 13.1,
+the following differences tend to zero in $L^1$:
+$$
+ \frac{R^*-\inf_m L_m}{g}-\Phi(1),\qquad
+ \frac{R^*-\min_m C_m}{g}-\Phi(2),\qquad
+ \frac{R^*-L_{\hat m}}g+\frac{\Phi(2)+5t_{\hat m}}4 .
+$$
+In particular $\Phi(2)\ge 2\Phi(1)$ since $t\ge0$, so
+$$
+ E L_{\hat m}-R^*
+ \ \ge\ \tfrac12(R^*-E\inf_m L_m)+\tfrac54 g E t_{\hat m}+o(g).
+$$
+Thus whenever the expected hindsight gain stays at least a positive
+multiple of $g$, the limsup of the ratio of expected AIC gain to
+expected hindsight gain is at most $-1/2$. The smooth case attains
+this bound. When hindsight gain is $o(g)$ the error term need not
+be small relative to that gain. This extends the
+[regular squared-error counting argument](regular-formula.md).
+No AI agent has refereed this section. No human has read this proof.
+
+**Proof.** For bounded $t$ the sublevel sets lie in a deterministic
+$o(a)$ neighborhood of $a$ by first-order localization. For $q=1,2$
+the supremum can be restricted to a fixed bounded interval since
+$m\le 2n(\min F+tg)\le C a(1+t)$ on the sublevel set, and $b(0)\ge0$.
+
+Write $X=-Z/2$, $Y=D$, so each has centered variance asymptotic
+to $V/3$ and the centered correlation is $1/2$. Center over an
+interval of radius $o(a)$ containing all bounded sublevels in use
+and at least $a^{1/2}$ counts. Its averages are $o_p(g)$.
+For any fixed $(u,v)\ne(0,0)$ and any bounded deterministic
+sequence $t\ge0$,
+$$
+ \max_{t_m\le t}(uX_m+vY_m)/g
+ =\sqrt{u^2+uv+v^2}\ b(t)+o_p(1).
+$$
+Indeed take subsequences on which the log cardinality divided by
+$\log a$ converges. For a positive limit, thinning greedily at
+spacing $\lceil\log n\rceil$ loses at most a logarithmic factor,
+so Lemma 1 gives both bounds by section 14.1. For limit zero the
+union bound at every fixed positive multiple of $g$ suffices by
+(2), applied to both signs.
+
+On the high probability events of section 14.1 both winners have
+$t_m=O(1)$ by comparison with a minimizer of $F$ and the $O(g)$
+noise bounds on $[a/2,3a/2]$. Round their levels up on a fixed
+mesh of step $\epsilon$ covering this bounded range. For hindsight
+use $-Y$, for AIC use $2X$. The last display at the mesh points
+bounds each normalized gain in its own criterion above by
+$\Phi(q)+\epsilon+o_p(1)$. For the lower bound use a deterministic
+level within $\epsilon$ of the supremum in value. Letting
+$\epsilon\downarrow0$ gives the first two formulas in probability.
+
+For AIC the rounded level $t$ therefore satisfies
+$X_{\hat m}/g\ge b(t)-\epsilon/2-o_p(1)$, since
+$2b(t)-t\le\Phi(2)$. Apply the upper bounds for $X\pm sY$ on
+the same mesh for fixed small $s>0$. Subtraction and division by
+$s$ give
+$$
+ |Y_{\hat m}/g-b(t)/2|\le O(s+\epsilon/s)+o_p(1)
+$$
+by boundedness of $b$ there. Also $X_{\hat m}/g\le b(t)+o_p(1)$.
+Let $\epsilon$ and then $s$ decrease to zero. Hence
+$Y_{\hat m}/g=X_{\hat m}/(2g)+o_p(1)
+=(\Phi(2)+t_{\hat m})/4+o_p(1)$, proving the last formula.
+All three differences are bounded by constants on the high
+probability events. Outside them $L_m\le\log n+O(1)$ and
+$\hat m\le n^2$ eventually by the deterministic score bound and
+comparison with one bin. Thus $F_{\hat m}$ and $|C_{\hat m}|$
+are at most polynomial, which gives $L^1$ convergence.
