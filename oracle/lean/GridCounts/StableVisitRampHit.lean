@@ -18,6 +18,30 @@ open OracleCount.Penalised.Local
 variable {k j : ℕ} {A : VisitLayout k} {u D K v : ℝ} {x : ℕ → ℝ}
     {p : Path × Path} {a c : ℕ → Fin k} {n : Fin k}
 
+theorem VisitLayout.ramp_center_sharp
+    (hb : 0 < A.b) (hN : 0 < A.N) (hD : A.N*A.b ≤ D)
+    (hx : Route (latticeSites 0 u) 0 (u*k) x j)
+    (ox : BestPath (latticeSites 0 u) (fee (linePath p) id v) x j)
+    (hs : A.spans u a c x j)
+    (ha : ∀ i, A.overlap u i ⊆ Set.Ioo (visitTime u (a i)) (visitTime u (c i)))
+    (hv : K*|v| ≤ D^3) (hk : ∀ i ∈ A.blocks, visitLoad A.b A.N A.r x j i ≤ K)
+    (hn : n ∈ A.sites u) :
+    |rampHeight (linePath p) x j (visitTime u n) - linePath p 0 -
+      A.center u a c (visitHeights (lineSteps k 0 u p)) n| ≤ D^2 := by
+  obtain ⟨s,t,ht,hl,hr⟩ := hs _ hn.1
+  obtain ⟨h₁,h₂⟩ := hx.visit_span hb hN ht
+  obtain ⟨l,hs',ht',hl',hr',_⟩ := hx.visit_inside_block hb ht
+    (hl.trans_le (ha _ hn.2.2).1.le) ((ha _ hn.2.2).2.le.trans_eq hr.symm)
+  have h := hx.tube_chord_sharp ht.1 ht.2.1.le hs' ht' (h₁.trans hD)
+    ((mul_le_mul_of_nonneg_right (h₂.trans (hk _ hn.1)) (abs_nonneg _)).trans hv)
+    (ox.visit_direct ht.1 ht.2.1.le) hl' hr'
+  rw [hx.rampHeight_chord _ (ht'.trans ht.2.1) hl' hr',center,ite_eq_left hn]
+  rw [hl,hr] at h
+  refine le_trans ?_ h
+  rw [visitAnchorChord,visitHeights_steps,visitHeights_steps,splitChord,splitChord]
+  unfold visitTime
+  exact le_of_eq (congrArg abs (by ring))
+
 theorem VisitLayout.ramp_center
     (hb : 0 < A.b) (hN : 0 < A.N) (hD : A.N*A.b ≤ D)
     (hx : Route (latticeSites 0 u) 0 (u*k) x j)
@@ -27,20 +51,8 @@ theorem VisitLayout.ramp_center
     (hv : K*|v| ≤ D^3) (hk : ∀ i ∈ A.blocks, visitLoad A.b A.N A.r x j i ≤ K)
     (hn : n ∈ A.sites u) :
     |rampHeight (linePath p) x j (visitTime u n) - linePath p 0 -
-      A.center u a c (visitHeights (lineSteps k 0 u p)) n| ≤ 2*D^2 := by
-  obtain ⟨s,t,ht,hl,hr⟩ := hs _ hn.1
-  obtain ⟨h₁,h₂⟩ := hx.visit_span hb hN ht
-  obtain ⟨l,hs',ht',hl',hr',_⟩ := hx.visit_inside_block hb ht
-    (hl.trans_le (ha _ hn.2.2).1.le) ((ha _ hn.2.2).2.le.trans_eq hr.symm)
-  have h := hx.tube_chord ht.1 ht.2.1.le hs' ht' (h₁.trans hD)
-    ((mul_le_mul_of_nonneg_right (h₂.trans (hk _ hn.1)) (abs_nonneg _)).trans hv)
-    (ox.visit_direct ht.1 ht.2.1.le) hl' hr'
-  rw [hx.rampHeight_chord _ (ht'.trans ht.2.1) hl' hr',center,ite_eq_left hn]
-  rw [hl,hr] at h
-  refine le_trans ?_ h
-  rw [visitAnchorChord,visitHeights_steps,visitHeights_steps,splitChord,splitChord]
-  unfold visitTime
-  exact le_of_eq (congrArg abs (by ring))
+      A.center u a c (visitHeights (lineSteps k 0 u p)) n| ≤ 2*D^2 :=
+  (ramp_center_sharp hb hN hD hx ox hs ha hv hk hn).trans (by linarith [sq_nonneg D])
 
 theorem VisitLayout.ramp_hit
     (hb : 0 < A.b) (hN : 0 < A.N) (hD : A.N*A.b ≤ D)

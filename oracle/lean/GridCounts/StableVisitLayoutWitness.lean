@@ -37,9 +37,16 @@ structure VisitWitness.completeAt {v T : ℝ} {P : Finset (Fin k)}
   centerLeft : ∀ n ∈ A.sites u,
     |rampHeight (linePath p) X.left.x X.left.j (visitTime u n) - linePath p 0 -
       A.center u A.a A.c (visitHeights (lineSteps k 0 u p)) n| ≤ 2*D^2
-  centerRight : ∀ n ∈ A.sites u,
+  centerRightSharp : ∀ n ∈ A.sites u,
     |rampHeight (linePath p) X.right.x X.right.j (visitTime u n) - linePath p 0 -
-      A.center u A.d A.e (visitHeights (lineSteps k 0 u p)) n| ≤ 2*D^2
+      A.center u A.d A.e (visitHeights (lineSteps k 0 u p)) n| ≤ D^2
+
+theorem VisitWitness.completeAt.centerRight {v T β : ℝ} {P : Finset (Fin k)}
+    {X : VisitWitness (A.scheme u) (A.group u) u D D K v T (lineSteps k 0 u p) P}
+    (hX : X.completeAt β) (n) (hn : n ∈ A.sites u) :
+    |rampHeight (linePath p) X.right.x X.right.j (visitTime u n) - linePath p 0 -
+      A.center u A.d A.e (visitHeights (lineSteps k 0 u p)) n| ≤ 2*D^2 :=
+  (hX.centerRightSharp n hn).trans (by linarith [sq_nonneg D])
 
 theorem VisitLayout.witness_exact {β T : ℝ}
     (hu : 0 < u) (hb : 0 < A.b) (hN : 0 < A.N) (hD : A.N*A.b ≤ D)
@@ -77,7 +84,7 @@ theorem VisitLayout.witness_exact {β T : ℝ}
       fun _ hn => ramp_center hb hN hD hx ox xs (fun _ _ h => h.1)
         (by rw [abs_zero,mul_zero]; positivity)
         (fun i hi => (le_add_of_nonneg_right (by unfold visitLoad; positivity)).trans (hw i hi)) hn,
-      fun _ hn => ramp_center hb hN hD hy oy ys (fun _ _ h => h.2) hk
+      fun _ hn => ramp_center_sharp hb hN hD hy oy ys (fun _ _ h => h.2) hk
         (fun i hi => (le_add_of_nonneg_left (by unfold visitLoad; positivity)).trans (hw i hi)) hn⟩
   rw [sum_sub_distrib,← hl',← hr']
   exact (add_sub_add_right_eq_sub _ _ _).symm

@@ -45,7 +45,7 @@ def VisitWitness.enlarge
 theorem VisitWitness.completeAt.enlarge (hX : X.completeAt β) (hs : U ⊆ V) :
     (X.enlarge hs).completeAt β :=
   ⟨hX.sample,hX.pos,hX.routeLeft,hX.routeRight,hX.bestRight,hX.innerLeft,hX.innerRight,
-    hX.centerLeft,hX.centerRight⟩
+    hX.centerLeft,hX.centerRightSharp⟩
 
 variable [NeZero k]
 
