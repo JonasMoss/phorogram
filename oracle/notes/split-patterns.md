@@ -424,6 +424,32 @@ the deterministic terms. Let $L$ tend to infinity along any fixed phase
 of a common period, then let $\rho,\gamma$ decrease to zero. This gives
 $P_T\ge P_S$. Inclusion gives the reverse inequality.
 
+**Lean.** The deterministic step has a direct proof in
+[WindowTransfer](../lean/Patterns/WindowTransfer.lean).
+`Window.transfer` assumes visibility, an old piece floor $0<\eta\le1$,
+$0<\gamma<1/4$, a nonnegative cell cost $d$ continuous at every
+positive-width interval, and a continuous function $P$ with every old
+delay as a period. Suppose that on **every** subinterval of $[0,1]$
+with length $\ell\in[\eta\gamma,\gamma]$, every old tree has total
+cost at least $\ell P(\log\ell)$. Then every new tree of mesh at most
+$\gamma/2$ costs at least $(1-4\gamma)P(0)$ on $[0,1]$. No human has
+read this proof.
+
+Here is how the proof handles clusters of cuts. For a fixed target
+tree of shortest leaf $m$, use an approximation of error $\delta$
+with $4\delta<m$, $2\delta<\eta\gamma$ and
+$2\delta<\eta(m-2\delta)$. In a retained block the endpoints are
+near distinct target marks. Hence its length is at least $m-2\delta$,
+and the same holds recursively because every child has length greater
+than $2\delta$. [WindowCost](../lean/Patterns/WindowCost.lean)
+proves that the two marks next to a terminal cell are consecutive.
+Charge each target cost at the midpoint of its cell. Continuity at
+the finitely many target cells and the period calculation let the
+charge on a block pay its lower bound up to an arbitrarily small
+error per unit length. The proof charges only $[2\gamma,1-2\gamma]$
+so that blocks meeting it are strictly inside the window. This explains
+the factor four in Lean.
+
 ### 7.2 Strict gain
 
 Let $K$ be the knot set of a finite $T$-tree that is invisible from
