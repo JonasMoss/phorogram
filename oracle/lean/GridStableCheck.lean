@@ -446,6 +446,21 @@ open OracleCount.GridCone
 #check stable_visit_opposite
 #check visitOppositeMarks.card
 #check visit_opposite_transfer
+#check visitMatch.witness_exact
+#check VisitWitness.extra_transfer
+#check stable_visit_extra_surplus
+#check stable_visit_rate_extra
+#check VisitWitness.bounded_ends_after
+#check Route.tube_knot_sharp
+#check VisitWitness.recorded_rival
+#check VisitWitness.extra_copies
+#check BestPath.visit_chord_section
+#check stable_visit_rate_extra_sparse
+#check VisitWitness.chord_ends
+#check stable_visit_rate_chord
+#check BestPath.visit_chord_compare
+#check BestPath.visit_chord_positive
+#check BestPath.visit_chord_order
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -2196,3 +2211,42 @@ open OracleCount.GridCone
 #print axioms stable_visit_opposite_event
 #print axioms VisitScheme.partners.left_cases
 #print axioms visit_opposite_transfer
+
+#print axioms visit_bounded_cuts_after
+#print axioms VisitWitness.bounded_ends_after
+#print axioms visitExtraSparseComparison.chord_ends
+#print axioms VisitWitness.chord_ends
+#print axioms BestPath.visit_chord_section
+#print axioms visit_copy_chord
+#print axioms visit_copy_origin
+#print axioms visit_copy_center
+#print axioms visit_guards_witness_exact
+#print axioms VisitWitness.disjoint_at
+#print axioms visitExtraSource.certify
+#print axioms visitExtraCertified.compare
+#print axioms stable_visit_extra_compared
+#print axioms VisitWitness.extra_copies
+#print axioms VisitWitness.extra_cuts
+#print axioms measurableSet_visitExtraSource
+#print axioms visitSource.extra
+#print axioms visitExtraCompared.sparse
+#print axioms stable_visit_extra_surplus
+#print axioms VisitWitness.extra_transfer
+#print axioms VisitSections.marked.mono
+#print axioms VisitWitness.completeAt.enlarge
+#print axioms VisitWitness.completeAt.centerRight
+#print axioms VisitLayout.witness_exact
+#print axioms visitMatch.witness_exact
+#print axioms VisitSections.copies.chordBest
+#print axioms visitDisjointEnds.height
+#print axioms VisitLayout.ramp_center_sharp
+#print axioms stable_visit_rate_chord
+#print axioms stable_visit_rate_extra
+#print axioms stable_visit_rate_extra_sparse
+#print axioms VisitWitness.recorded_rival
+#print axioms Route.tube_knot_sharp
+#print axioms Route.tube_chord_sharp
+
+#print axioms BestPath.visit_chord_compare
+#print axioms BestPath.visit_chord_positive
+#print axioms BestPath.visit_chord_order

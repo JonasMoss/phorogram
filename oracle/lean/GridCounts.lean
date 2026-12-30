@@ -111,6 +111,8 @@ public import GridCounts.StableVisitRateHigh
 public import GridCounts.StableVisitRateBounded
 public import GridCounts.StableVisitRateDisjoint
 public import GridCounts.StableVisitOppositeTransfer
+public import GridCounts.StableVisitRateChord
+public import GridCounts.StableVisitChordOrder
 
 /-! # The number of bins on a uniform grid with G cells
 
