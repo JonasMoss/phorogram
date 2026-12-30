@@ -415,7 +415,7 @@ def filter_coefficients(tune):
     @cache
     def witness(x):
         k = round(1000*x/(1+sqrt(1-x*x)))
-        assert 0 <= k < 1000
+        assert abs(k) < 1000
         # H=1/sqrt(1-r^2), K=r/sqrt(1-r^2), with t=k/1000 and r=2t/(1+t^2).
         return 10**6+k*k, 2000*k, 10**6-k*k
 
@@ -424,7 +424,8 @@ def filter_coefficients(tune):
         # The previous adjacent coefficient must be exactly the one
         # belonging to its own position in the same fibre.
         d = s*(1+a*(u+w-40))*(diff/4+b*(u-w-1))
-        r = exp(-sqrt(m*m+d*d))
+        floor = m*(1+.048*(u+w-40))
+        r = exp(-sqrt(floor*floor+d*d))
         return d, r, witness(r if u > M and w < 2*M else 0.)
 
     @cache
@@ -440,10 +441,13 @@ def filter_coefficients(tune):
             for right in range(1-BINS, BINS):
                 dr, rr, (hr, kr, sr) = adjacent(u, w, -right)
                 corr = 0.
-                if depth >= 2 and dl >= 0 and dr <= 0:
+                if depth >= 2:
                     vl = (exp(dl)-rl)/sqrt(1-rl*rl)
                     vr = (exp(-dr)-rr)/sqrt(1-rr*rr)
-                    corr = .7*min(vl, vr)/max(vl, vr)
+                    # Smooth signed trial for the partial correlation.
+                    num = .93*vl*vr-.06*rl*rr
+                    den = vl*vl+vr*vr-.68*vl*vr+.235-.15*rl*rr
+                    corr = min(.79, max(-.25, num/den))
                 hc, kc, sc = witness(corr)
                 terms = [(hr*hc, sr*sc), (kc*kl*sr-kr*hc*sl, sl*sr*sc),
                          (-kc*hl, sc*sl)]
@@ -532,7 +536,7 @@ def ar2_transitions(beta, v, z, tune):
             middle[i].append((j, (value*dot*Q+scale6//2)//scale6))
     assert len(states) == 669 and sum(map(len, middle)) == 89169
     assert all(len(row) <= 153 for mat in (start, middle, end) for row in mat)
-    return start, middle, end
+    return start, middle, end, states
 
 
 def apply2(matrix, vector):
@@ -550,8 +554,8 @@ def apply2(matrix, vector):
 
 
 def seven_ar2():
-    start, mid, end = ar2_transitions(F(".85"), F("1.082"), F("1.288"),
-                                      (.14, .64, .033, .018))
+    start, mid, end, _ = ar2_transitions(F(".85"), F("1.082"), F("1.28525"),
+                                         (.15, .625, .031, .0175))
     u = [1000000, 1030793, 1063087, 1096977, 1132561, 1169949, 1209255,
          1250605, 1294132, 1339979, 1388304, 1439272, 1493066, 1549879,
          1609922, 1673424, 1740630]
@@ -564,12 +568,67 @@ def seven_ar2():
           max(-((-b*10**6)//(d*Q**7)) for (_, b), d in zip(y, u)), flush=True)
 
 
+def scalar_seven(start, rows, states):
+    """Scalar count test using all six movable cuts and the same matrix."""
+    beta, v = F(".745"), F("1.069")
+    probabilities, _, theta = cut_probabilities(beta**2*H**3/v, full=True)
+
+    @cache
+    def decay(n):
+        # exp(-theta*n/8), theta = beta*h^(3/2)/sqrt(v)
+        return exp_negative(*scale(theta, n, 8))
+
+    def bound(z, gaps):
+        # Successive thresholds on the binned drop.
+        assert len(gaps) == 16 and sorted(gaps) == gaps and 0 <= gaps[0] <= gaps[-1] <= 11
+        cuts = [0]+gaps+[12]
+        level = [sum(gaps[:i]) for i in range(17)]
+        dz = beta*H*(z-F("1.175"))
+        factors = [exp_negative(floor(dz*u), ceil(dz*u)) for u in STEPS]
+
+        def weigh(vector):
+            return [multiply(a, factors[state[0]-M]) for a, state in zip(vector, states)]
+
+        x = [(0, 0)]*len(states)
+        for j, (u, e, f, X, Y) in enumerate(states):
+            if X == Y == 0:
+                n = level[u+e-M]+level[u+f-M]
+                x[j] = ratio((S, S), decay(n))
+        for _ in range(6):
+            x = apply2(rows, weigh(x))
+        x = weigh(x)
+        total = (0, 0)
+        for p, row in enumerate(start):
+            if cuts[p] == cuts[p+1]:
+                continue
+            for j, value in row:
+                u, e, f, X, Y = states[j]
+                assert e == f == 0
+                # On the first cell bin the drop by exchanging coefficients.
+                law = probabilities(2*u-X-Y, 2*(p+M))
+                mass = (0, 0)
+                for t in law[cuts[p]:cuts[p+1]]:
+                    mass = plus(mass, t)
+                coef = times(mass, decay(2*level[p]))
+                total = plus(total, multiply(multiply((value-1, value+1), coef), x[j]))
+        # x carries a factor S. Multiplying an unscaled
+        # interval by x with the usual divide-by-S operation removes it.
+        assert 0 < total[0] <= total[1] < Q**7
+        print("Scalar seven", z, "ratio in millionths at most",
+              -((-total[1]*10**6)//Q**7), flush=True)
+
+    bound(F("1.265"), [0]*16)
+    bound(F("1.2455"), [5]*16)
+    bound(F("1.2425"), [1, 2, 3, 3, 4, 5, 5, 6, 7, 7, 8, 8, 9, 10, 11, 11])
+
+
 def ar2_limit():
-    start, rows, end = ar2_transitions(F(".745"), F("1.069"), F("1.18"),
-                                      (.13, .56, .036, .016))
+    start, rows, end, states = ar2_transitions(F(".745"), F("1.069"), F("1.175"),
+                                              (.145, .55, .033, .016))
+    scalar_seven(start, rows, states)
     norm = 49
-    alpha = F(".9973215633")
-    eta = F(".99785")
+    alpha = F("0.9993718043")
+    eta = F(".99995")
     assert 0 < alpha < eta < 1 and (alpha*Q).denominator == 1
     assert all(sum(abs(a)+1 for _, a in row) <= norm*Q for row in rows+start)
     err = F(153, Q)*(7*norm**6+6*norm**5)
@@ -604,7 +663,7 @@ def ar2_limit():
           (weighted*10**9).__ceil__())
     assert weighted < F(".000007")
     # The row bound starts at t = 6 with exponent zero.
-    assert 16*F(".000007") < F(".22")*(eta-alpha)
+    assert 16*F(".000007") < F("4.65")*(eta-alpha)
 
     x = apply2(end, [(i, i) for i in u])
     for t in range(7):
@@ -612,12 +671,11 @@ def ar2_limit():
         if t < 6:
             x = apply2(rows, x)
     y = apply2(start, x)
-    assert all(0 < a <= b < F("4.482")*r*Q**8 for (a, b), r in zip(y, u))
-    bound = F("4.262")*alpha**56+F(".22")*eta**56
-    rate = F(".015")*F(".745")*64*F("1.9")
+    assert all(0 < a <= b < F("4.65")*r*Q**8 for (a, b), r in zip(y, u))
+    bound = F("4.65")*eta**56
+    rate = F(".017")*F(".745")*64*F("1.9")
     assert bound < sum(rate**j/factorial(j) for j in range(8))
-    assert 1-eta > F(".00075")*F(".745")*2*F("1.9")
-    print("Order two, all groups with at least 64 bins below 1.195", flush=True)
+    print("Order two, all groups with at least 64 bins below 1.192", flush=True)
 
 
 if __name__ == "__main__":

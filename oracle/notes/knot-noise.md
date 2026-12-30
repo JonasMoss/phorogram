@@ -26,7 +26,7 @@ into a matrix indexed by durations. With sixteen cells
 per floor, its [first 33 group sizes](#a-window-measured-from-the-preceding-cut)
 cannot meet the proposed budget. Comparing
 [three neighboring cut positions](#using-two-preceding-cut-positions)
-gives $P_G<1.17925$ (**Computer-assisted** for both results).
+gives $P_G<1.175$ (**Computer-assisted** for both results).
 The seven-bin [lower](#a-sharper-statistical-test-at-seven-bins)
 and [upper](#an-upper-confidence-endpoint-for-seven-bins)
 tests place the optimised matrix threshold between 1.2365
@@ -5402,9 +5402,9 @@ $253(7\cdot22^6+6\cdot22^5)10^{-24}$ to the norm.
 
 **Result (Computer-assisted).** For $m=16,d=1.9$,
 $$
- z_7<1.288,\qquad z_k<1.195\quad(k\ge64),\qquad P_G<1.17925 .
+ z_7<1.28525,\qquad z_k<1.192\quad(k\ge64),\qquad P_G<1.175 .
 $$
-In fact $z_k<1.17925$ for all sufficiently large $k$.
+In fact $z_k<1.175$ for all sufficiently large $k$.
 Run [the same checker](../sim/homogeneous/check-local-filter.py)
 with `--order-two`. An independent AI agent checked the
 enclosures and compared the transfer with direct enumeration
@@ -5418,7 +5418,7 @@ $$
  y_j=\frac1{\sqrt{1-c_j^2}}
  \left(\frac{x_j-r_jx_{j-1}}{\sigma_j}
        -c_j\frac{x_{j-2}-r_{j-1}x_{j-1}}{\sigma_{j-1}}\right),
- \qquad 0\le c_j<1 .
+ \qquad |c_j|<1 .
 $$
 Keep the previous rules for the first two sites. In the
 inverse, consecutive rows have inner product $r_j$ and all
@@ -5433,21 +5433,26 @@ for the full transform has norm one since distinct branches
 cannot meet again.
 
 This allows offsets $0,1,2$ throughout the same transfer.
-Use the same $r_j$ as before, including its dependence on
-the two cells. Importantly $r_{j-1}$ uses its own data
+Use the previous formula for $r_j$ with $m_0$ replaced by
+$m_0(1+0.048(u+w-40))$. Each $r_{j-1}$ uses its own data
 and gaps $u-1,w+1$. Write $d_i$ for the trial exponent's
 signed argument $d_0$ at site $i$, and $r'_i$ for the
-unrounded trial correlation. Take $c_j=0$ except when
-$d_{j-1}\ge0\ge d_j$. In that case set
+unrounded trial correlation. Write
 $$
  L=\frac{e^{d_{j-1}}-r'_{j-1}}{\sqrt{1-(r'_{j-1})^2}},
  \qquad R=\frac{e^{-d_j}-r'_j}{\sqrt{1-(r'_j)^2}} .
 $$
-Use $0.7\min(L,R)/\max(L,R)$ as the trial value of $c_j$,
-with the same rational parametrization and rounding as
-for $r_j$. This seeks an extra saving when the estimated
-score at $j-1$ is below both neighbors. Only the range
-checks and consistency of the $r_i$ matter to the proof.
+Clip the trial value
+$$
+ \frac{0.93 L R-0.06r'_{j-1}r'_j}
+      {L^2+R^2-0.68LR+0.235-0.15r'_{j-1}r'_j}
+$$
+to $[-0.25,0.79]$ and use it for $c_j$ with the same
+rational parametrization and rounding as for $r_j$, allowing
+either sign. The denominator is positive. The formula gives
+a positive correlation when both estimated residuals are
+large and a negative one when both are small. Only the
+range checks and consistency of the $r_i$ matter to the proof.
 
 **Three observed cells.** The two observed differences use
 $Y_{j-2},D_{j-1},Y_{j-1},D_j$. Both paths use the same
@@ -5471,13 +5476,15 @@ pairs. Keep one representative per pair, adding all
 transitions to the same target pair. This gives exactly
 the same $B M^{k-2} C$ with 669 states and 89,169 terms
 in the middle matrix before adding duplicate targets.
-At $k=7,z=1.288$ use the same $\beta,v$ and trial
-parameters as for seven bins above. The maximum component
-ratio with the checker's vector is at most $0.986560$.
+At $k=7,z=1.28525$ take $\beta=0.85,v=1.082$ and
+$(m_0,s_0,a_0,b_0)=(0.15,0.625,0.031,0.0175)$.
+The maximum component ratio with the checker's vector
+is at most $0.999289$.
 
-**Bounding the matrix powers.** Take the parameters
-of the preceding large-group test, with $z=1.18$,
-$\alpha=0.9973215633$, $\eta=0.99785$ and
+**Bounding the matrix powers.** At $z=1.175$ take
+$\beta=0.745,v=1.069$,
+$(m_0,s_0,a_0,b_0)=(0.145,0.55,0.033,0.016)$,
+$\alpha=0.9993718043$, $\eta=0.99995$ and
 $E=M^7-\alpha M^6$. For the positive vector $u$ in the
 checker, put $x_t=M^t C u$ and
 $R_t=\max_i |(B x_t)_i|/u_i$. The checker verifies
@@ -5486,28 +5493,22 @@ $$
  \|E\|_\infty &<0.0005<\eta^6(\eta-\alpha),\\
  \max_i\sum_j |(B E)_{ij}|/u_i &< 0.000007/10^6,\\
  \|x_t\|_\infty &\le16\cdot10^6\eta^t\quad (0\le t\le6),
- \qquad R_6<4.482 .
+ \qquad R_6<4.65 .
 \end{aligned}
 $$
 Since $x_{t+7}=\alpha x_{t+6}+E x_t$, the same norm
 bound holds for every $t$ by induction. Applying $B$ gives
 $R_{t+7}\le\alpha R_{t+6}+0.000112\,\eta^t$. As
-$0.000112<0.22(\eta-\alpha)$, a second induction, now starting with exponent zero in
-the bound on $R_6$, gives
-$$
- R_{k-2}<4.262\,\alpha^{k-8}+0.22\,\eta^{k-8}
- \qquad(k\ge8).
-$$
-At $k=64$ the right side is below $\exp(0.015\beta kd)$,
-and this persists for larger $k$. Raising $z$ by $0.015$
-reduces each term of the **original grouped matrix** by
-a factor at most $\exp(-0.015\beta kd)$ since the span is
-at least $kd$. This proves the second claim. Lowering
-$z$ instead by $0.00075$ increases each term by a factor
-at most $\exp(0.00075\beta\,2kd)$ by the upper span bound.
-Since $0.00075\beta\,2d<1-\eta$, the resulting test passes
-strictly for sufficiently large $k$. Strict row inequalities
-persist for slightly lower $z$ by continuity.
+$0.000112<4.65(\eta-\alpha)$, induction starting at $R_6$
+gives $R_{k-2}<4.65\,\eta^{k-8}$ for every $k\ge8$.
+This tends to zero, proving the test passes strictly for
+all sufficiently large $k$. At $k=64$ the bound is already
+below $\exp(0.017\beta kd)$ and this persists for larger $k$.
+Raising $z$ by $0.017$ reduces each term of the **original
+grouped matrix** by a factor at most $\exp(-0.017\beta kd)$
+since the span is at least $kd$. This proves the second
+claim. Strict row inequalities persist at slightly smaller
+$z$ by continuity.
 
 **Error bounds.** Use the same integer enclosures as above,
 allowing $x^2\le50$ in $G$ and a reduced exponential
@@ -7284,6 +7285,58 @@ $w$ the indicator of ending states $(q,e,f,0,0)$ for
 any $q,e,f$, the same expansion bounds the scalar sum
 above by $bM^{k-1}w$. This projected column is compatible
 with the interchange of the two paths.
+
+**Seven bins (Computer-assisted).** At $d=1.9,m=16$ the
+scalar count test gives
+$$
+ z_7^\circ<1.2425.
+$$
+This bounds the scalar threshold. The original matrix has
+a [separate test](#using-two-preceding-cut-positions). An
+independent AI agent checked the derivation and compared
+the endpoint calculation with direct enumeration for 23
+small-span cases including seven bins. No human has read this.
+
+Use the [second-order checker](../sim/homogeneous/check-local-filter.py)
+with `--order-two` and the large-group parameters
+$\beta=0.745,v=1.069$. Set $g_{16}=0$ and take
+$$
+ g_{p+1}-g_p=h\sqrt{h/v}\,d_p/4 .
+$$
+The checker verifies the following choices.
+Here $w=(1,2,3,3,4,5,5,6,7,7,8,8,9,10,11,11)$.
+
+| $d_{16},\ldots,d_{31}$ | Passing $z$ | Ratio at most |
+|:--|--:|--:|
+| all zero | 1.265 | 0.995221 |
+| all five | 1.2455 | 0.998488 |
+| $w$ | 1.2425 | 0.998343 |
+
+After radial scaling the incoming duration $p$ maximises
+$pD_0-\sum_{j<p}d_j/4$ in standard cell units.
+It is chosen exactly between thresholds $d_{p-1}/4$ and
+$d_p/4$, using zero and infinity for the outside limits
+and ignoring ties. Hence we can sum the initial rows of
+$B$ after multiplying each term by $e^{-\beta g_p}$
+and the conditional probability of that interval.
+For a target state $(u,0,0,X,Y)$ the first cell has
+$D,Y$ tilt coefficients proportional to $2p,2u-X-Y$,
+so the existing binned drop law computes this probability.
+The first cell is outside every free cut's observation set.
+
+At fixed span all six internal cuts may now vary. The
+triangular transform therefore uses six free transitions
+after the initial row. For terminal state $(u,e,f,0,0)$
+the two actual last durations are $u+e,u+f$. Multiply
+by $\exp(\beta(g_{u+e}+g_{u+f})/2)$, since each path
+has half exponent. Give all other terminal states zero.
+Both endpoint changes respect the symmetry between paths.
+For a test pressure $z$ we can use the same enclosures
+computed at $z_0=1.175$, multiplying every transition
+into a state with anchor duration $u$ by
+$\exp(-\beta h(z-z_0)u)$. The anchor durations sum to
+the common span. These additional factors use the same
+outward interval arithmetic as the original transfer.
 
 #### Balancing the two duration choices
 
@@ -20822,7 +20875,7 @@ gives evidence against sizes through 3,072 (**Simulation**).
 The [direct score test](#direct-confidence-bound-for-the-upper-pressure)
 gives evidence for the budget and for all sizes from
 4,000,000 on (**Simulation**). The [squared norm test](#using-two-preceding-cut-positions)
-gives $P_G<1.17925$ (**Computer-assisted**). For a fixed count,
+gives $P_G<1.175$ (**Computer-assisted**). For a fixed count,
 [the asymptotic expansion](#the-error-for-a-fixed-bin-count)
 gives a scale, without a finite error bound. Try
 [keeping only the overshoot](#keeping-only-the-overshoot)
