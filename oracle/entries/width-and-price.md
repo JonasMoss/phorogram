@@ -95,11 +95,11 @@ motion with slope 1, least width $\delta$ and price $\lambda$, so $K_*=\min R$.
 | What is known | Status |
 |:--|:--|
 | $K_*\ge0.83$ at 99 percent confidence. The minimum in simulations is above 1 | Simulation, [test](../notes/global-risk.md), [minimum](../sim/fixed_width/README.md) |
-| $K_*>0.58834$, which is over 2.47 times the constant of an oracle that places cuts by true loss | Computer-assisted, [bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region) |
+| $K_*>0.58871$, which is over 2.47 times the constant of an oracle that places cuts by true loss | Computer-assisted, [bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region) |
 | $R>0.8255>r_*$ at every price for $\delta\le1.02$, at every width for $\lambda\ge1.48$, and in parts of the interior. At price two $R>0.884$ | Computer-assisted, [exclusions](../notes/homogeneous-gap.md#price-and-width-exclusions) |
 | Equal bins win when the price is at least two and $I/J^{1/3}\ge0.935$. For $\frac12+x$ they win at every price from $1.6$ on | Computer-assisted, [proof](../notes/universal-heterogeneity.md#equal-bins-at-price-two) |
 | At price zero $R>0.828$ for $\delta\le1.17$. At prices up to $0.016$, $R>r_*$ for $\delta\le1.16$ | Computer-assisted, [isotonic comparison](../notes/homogeneous-gap.md#isotonic-comparison-at-low-prices) |
-| At every price $R>0.6516$ for $\delta\ge1.9$, and $R>0.8256>r_*$ for $\delta\ge2.537$. At $\delta=1.9$ and zero price $R>0.6517$ | Computer-assisted, [split test](../notes/bin-response.md#using-the-score-of-a-split), [wide bins](../notes/bin-response.md#8-averaging-on-the-jump-plateaux) |
+| At every price $R>0.65363$ for $\delta\ge1.9$, and $R>0.8256>r_*$ for $\delta\ge2.537$. At $\delta=1.9$ and zero price $R>0.65377$ | Computer-assisted, [split test](../notes/bin-response.md#using-the-score-of-a-split), [wide bins](../notes/bin-response.md#8-averaging-on-the-jump-plateaux) |
 | At any width and price, risk at most $0.8255$ requires a limiting bin count per unit length in $(0.3647,0.962/\delta)$. At $\delta=1.9$ the upper endpoint drops to $0.955/1.9$ and at zero price to $0.954/1.9$ | Computer-assisted, [ordered cuts](../notes/homogeneous-gap.md#ordered-cuts-and-little-spare-length) |
 
 At price zero the comparison is open for $1.17<\delta<2.537$.

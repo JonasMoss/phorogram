@@ -40,7 +40,10 @@ gives a statistical upper endpoint of $0.867190$ for
 $P_G$ at error level $10^{-12}$ (**Simulation**). Combining
 it with a [continuous lower score](#a-lower-confidence-bound-for-the-continuous-score)
 clears the equal-bin benchmark at this one tuning
-(**Simulation**). [Counting the relevant spans](#the-error-for-a-fixed-bin-count)
+(**Simulation**). A [finite score difference](#two-ordinary-finite-scores)
+gives an explicit approximation error (**Paper**) and a
+floating-point pilot supports $0.835<P_G<0.850$ (**Simulation**).
+[Counting the relevant spans](#the-error-for-a-fixed-bin-count)
 explains why grouping by a fixed number of bins costs
 an extra factor of $\sqrt{\log k}$ compared with
 [grouping by distance](#ending-a-group-at-a-prescribed-distance)
@@ -53,7 +56,11 @@ and the [fixed-count price gain](#comparing-endpoint-prices-at-large-fixed-count
 quantify these effects (**Paper**). A
 [common correction using recent cells](#how-much-history-a-common-correction-needs)
 can improve this rate by a power of $k$ precisely at
-logarithmic history length or larger (**Paper**). The
+logarithmic history length or larger (**Paper**).
+[Testing overlapping segments](#requiring-optimality-on-overlapping-segments)
+of up to $k$ bins against all replacements gives exponential
+convergence in $k$ (**Paper**). Bounding the finite transition
+probabilities tightly enough remains open. The
 [separate score estimates](#a-matrix-using-only-the-previous-duration)
 suggest a margin at sixteen cells per floor (**Simulation**).
 The [remaining calculation](#what-remains-to-certify) gives a
@@ -9112,6 +9119,506 @@ Otherwise the loss in (M2) is at most half the gain by
 taking $C_1c_0\le c_1\log(2)/2$. The remaining gain is
 again at least $c q_rH$. This proves the lower estimate.
 
+#### Requiring optimality on overlapping segments
+
+**Result (Paper).** At $m=16,d=1.9$ keep a list of bins
+from 0 to $N$ only if every segment of at most $k$ consecutive
+bins maximises the complete $G$ score between its endpoints,
+against *any number* of bins of durations 16 through 32.
+Call these lists survivors. Write $B(\pi)$ for a list's
+[complete score](#the-leading-constant-for-a-prescribed-distance),
+$B_N$ for the unrestricted optimum, $h=d/16$ and
+$R_{N+1}$ for the radial sum over cells $0,\ldots,N$.
+For $\beta,v>0$ put
+$$
+ Z_{k,N}=\sum_{\pi\text{ survives}}
+ e^{\beta(B(\pi)-zhN)+(v-1)R_{N+1}} .
+$$
+Accept $z$ if $\limsup_N N^{-1}\log E Z_{k,N}\le0$.
+For the infimum $z_k^{\rm loc}$ over both tilts and
+passing $z$ we have, for constants $c,C>0$,
+$$
+ P_G\le z_k^{\rm loc}\le P_G+C e^{-ck}.
+$$
+The thresholds are nonincreasing since a longer test can
+only remove lists. Every unrestricted winner
+survives by additivity, so Jensen gives the lower bound
+using $E B_N/N\to hP_G$. The gain in convergence comes at
+the cost of storing the cells of several bins.
+A second AI agent checked the proof and the finite certificate.
+No human has read this.
+
+**A finite error bound.** For $k\ge9$ take a block of $W$
+consecutive sites. Compute the optimal path for each pair
+of endpoints in the first and last 32 sites, respectively.
+They all exist and are almost surely unique. Indeed any
+two lists differing in a cut differ in their coefficient
+of the drop at that site with the increment held fixed.
+All these paths depend only on the cells of the block.
+Choose a central interval of $r$ sites with
+$$
+ 32\le r\le W,\quad W+r\le16(k+1),\quad W\ge96 .
+$$
+If all the paths share a cut in that interval, take one such
+cut as the only possible marker. Otherwise, among runs of 32
+sites inside that interval choose one with the fewest distinct
+sites visited by these paths. Allow each visited site there as
+a possible marker. Write $M$ for their number, taking $M=1$
+in the common-cut case. Every path between the two strips
+visits any such run. It starts no later than the end of the
+run, finishes no earlier than its start and cannot jump over it. Then
+$$
+ 0\le z_k^{\rm loc}-P_G
+ \le\sqrt{684h\log(E M^2)/W} . \tag{SV}
+$$
+
+Partition $[0,N)$ into disjoint full blocks of $W$ sites and
+one possible remainder. Every survivor crosses each full
+block along one of the indicated paths, since its first and
+last cuts there are in the two strips, at distance less than
+$16(k+1)$. Mark one of the permissible cuts of the survivor
+in each block. Successive markers are at most $W+r-1$ sites
+apart. At the remainder also mark the first cut at or beyond
+its start, possibly $N$, with at most 32 choices. To see the
+distance bound at that last step, write $a$ for the left
+offset of the permissible interval. The distance is at most
+$W+31-a\le W+r-1$. Include 0 and $N$ as fixed markers.
+Each intervening piece must therefore use at most $k$ bins
+and hence is uniquely determined by its ends. Thus the
+number of survivors is at most $32\prod_i M_i$, with the
+$M_i$ independent copies of $M$.
+
+Take $v=1$. Apply Cauchy–Schwarz to the product of this
+count bound and $e^{\beta(B_N-zhN)}$. The
+[squared Lipschitz constant](#direct-confidence-bound-for-the-upper-pressure)
+of $B_N$ is at most $h^3(342N+1024)$ by the same cyclic
+calculation. Gaussian concentration gives
+$$
+ \limsup_N N^{-1}\log E Z_{k,N}
+ \le \frac{\log(E M^2)}{2W}+\beta h(P_G-z)+342h^3\beta^2 .
+$$
+Optimising $\beta$ proves (SV). For exponential convergence
+for $k\ge11$ take $W=r=8(k+1)$ and use the independent
+[successful blocks](#the-leading-constant-for-a-prescribed-distance)
+of 160 cells, each with success probability $p>0$.
+Exclude the first and last 32 sites of the large block
+before placing those blocks. A success forces all the paths
+through its centre. Consequently
+$E M^2\le1+1023(1-p)^{\lfloor(W-64)/160\rfloor}$.
+This estimate does not give a practical value of $p$.
+
+**Skipping blocks without a common cut.** Fix an integer
+$a\ge1$ and put $q=\Pr(M>1)$. For $aW+r\le16(k+1)$ and
+$t>0$,
+$$
+ z_k^{\rm loc}-P_G
+ \le\sqrt{\frac{684h}{t W}
+        \log(1+(32^{1+t}-1)q^a)}.
+$$
+Keep a common marker in each block where $M=1$. In every
+run of other blocks, keep markers only at multiples of $a$
+counted from the start of the run. The maximum distance
+between retained markers including the ends is at most
+$aW+r-1$ by the same argument as before. If $J$ is the
+number of retained markers in blocks with $M>1$, the
+survivor count is at most $32^{J+1}$. Each such marker
+identifies a disjoint string of $a$ failures ending there.
+For $x\ge1$ expand $x^J=(1+(x-1))^J$. A specified subset of
+$j$ block indices can occur in the expansion only with
+probability at most $q^{aj}$, by disjointness or impossibility.
+Hence $E x^J\le(1+(x-1)q^a)^{\lfloor N/W\rfloor}$.
+Apply Hölder in place of Cauchy–Schwarz with powers
+$1+t,(1+t)/t$ and optimise $\beta$.
+
+**A transfer with finite memory.** Use the
+[duration matrix](#a-matrix-using-only-the-previous-duration)
+$T$ at the proposed $\beta,v,z$. Write $\rho,u$ for its
+radius and a positive right eigenvector. Starting at a
+fixed fictitious duration 21, choose successive durations
+by $K_{pq}=T_{pq}u_q/(\rho u_p)$. Given the durations draw
+cells independently under radial scaling by $1/\sqrt v$ and
+the normalised exponential tilt for their two coefficients.
+Use $\ell(v)=3(v-1-\log v)/2$.
+At a cut these are $(p,q)$ and at age $j$ inside a duration
+$q$ they are $(2j-q,q-2j)$, multiplying the standard drop
+and rise by $\beta\sqrt{h^3/v}$. Draw through the cut cell
+after bin $n$, using the next duration there. Kill the list
+if it fails any of the survivor comparisons. If $A_n$ is
+the probability of remaining alive through $n$ bins, the
+acceptance criterion is equivalent to
+$$
+ \limsup_{n\to\infty} (\rho^n A_n)^{1/n}\le1 .
+$$
+
+For the equivalence sum over spans with a fixed count $n$.
+On expanding $\rho^n A_n$ the factor for the duration
+transitions is $u_{q_n}/u_{21}$ times the product of the $n$
+matrix entries. Those entries cancel the cell normalisations
+up to but excluding the terminal cut. Relative to the
+integrand of $Z_{k,N}$ the resulting multiplier is
+$$
+ \frac{u_{q_n}}{u_{21}}\sum_{q=16}^{32}
+ K_{q_nq}\frac{\exp\{\beta h(21D_0+qY_N)\}}
+ {e^{\ell(v)}M_{q_nq}(\beta/\sqrt v)} .
+$$
+This is bounded below by a fixed positive constant.
+Where $D_0+Y_N\le\epsilon N$ it is at most a constant times
+$e^{32\beta h\epsilon N}$. The remaining part of the
+integral is superexponentially small even after summing
+over lists. Indeed absorb the radial term into the cell
+law, paying $e^{(N+1)\ell(v)}$. The endpoint tail under
+that law is Gaussian, all scores are bounded above by a
+constant times $\sum_{i=0}^N(D_i+Y_i)$ and the number of
+lists is at most $2^N$. Apply Cauchy–Schwarz. Thus the
+multiplier can be discarded on letting $\epsilon\downarrow0$.
+Grouping by bin count instead of
+span preserves subexponential growth since $16n\le N\le32n$
+and all terms are nonnegative. Once there are $k$ bins,
+one only checks the last $k$ at each step, since optimality
+there implies optimality for every shorter suffix.
+
+**A finite certificate.** Leave one bin unchecked between
+blocks of $n$ checked bins. Let $H_n(p,q)$ be the probability
+that, starting from incoming duration $p$, the first $n$ bins
+survive and bin $n+1$ has duration $q$. The last comparison
+uses the cut cell at the start of bin $n+1$. Its remaining
+cells integrate to one, and the next checked block starts
+with fresh cells and incoming duration $q$. The absolute
+height there cancels from the comparisons. Dropping all tests
+across blocks or involving the intervening bins gives
+$$
+ A_{L(n+1)}\le (H_n^L {\bf 1})_{21}.
+$$
+Thus $\rho^{n+1}\operatorname{spr}(H_n)<1$ suffices for
+strict exponential decay. Here $\operatorname{spr}$ denotes
+spectral radius. Use monotonicity of $A_j$ between multiples
+of $n+1$. Conversely, strict exponential decay in the original
+criterion gives strict decay in the transfer for every initial
+$p$ by the same endpoint comparison. There are only 17
+initial durations. Even $\rho^{n+1}$ times the maximum row
+sum of $H_n$ is then below one for all large $n$.
+Increasing any passing $z$ by $\epsilon>0$ gives strict decay
+since the factor $e^{-\beta\epsilon hN}$ is common to every
+list. The finite tests therefore have the same infimum.
+This leaves a numerical problem. The matrix has just 17 rows,
+but its entries require upper bounds on integrals comparing
+many overlapping segments.
+
+**Result (Simulation).** A pilot of the finite error bound
+used 16,384 blocks, taking the same prefixes for each width
+$W=160,192,\ldots,416$ and testing $r=32,96,160,W$.
+The table shows $r=W$. The
+[driver](../sim/homogeneous/local-survival.cpp) uses
+seed 17441023. Compile with
+`g++ -O3 -std=c++17 local-survival.cpp -o local-survival` and run
+without arguments. Its `--check` compares all 32 forward
+recursions with the centred score on 32 draws.
+No human has read this.
+
+| $k$ | $W$ | draws with $M>1$ | sample mean of $M^2$ | plug-in error in (SV) |
+|---:|---:|---:|---:|---:|
+| 31 | 256 | 539 | 1.162231 | 0.218406 |
+| 35 | 288 | 160 | 1.044678 | 0.111028 |
+| 39 | 320 | 51 | 1.013916 | 0.059228 |
+| 43 | 352 | 12 | 1.003113 | 0.026780 |
+| 47 | 384 | 5 | 1.000916 | 0.013913 |
+| 51 | 416 | 0 | 1.000000 | 0.000000 |
+
+The zero in the last column is a sample value. For a shorter
+test consider $W=352,r=96$. Of the 16,384 blocks, 39 lacked
+a common marker in the central interval. Of those, 19 had
+$M=2$ and 20 had $M=3$. For the bound that skips blocks, we only
+need the frequency of failures.
+
+Suppose the draws are independent from the exact cell law and the
+computed comparisons are exact. Write $F(q,j)$ for the probability
+of at most $j$ successes in 16,384 independent Bernoulli trials
+of probability $q$. By monotonicity in $q$ and a union bound,
+the chance of observing zero failures when $q\ge0.002$ or
+at most 39 when $q\ge0.0066$, anywhere among the
+$9\cdot4$ choices of $W,r$, is bounded by
+$$
+ 36[F(0.002,0)+F(0.0066,39)]<10^{-12}.
+$$
+The [arithmetic check](../sim/homogeneous/check-local-pressure.py)
+uses integer binomial sums. Apply the skipped-block estimate at
+$t=0.28$ using $32^{1+t}<84.45$ and $\log(1+x)\le x$. At this
+confidence level the error bounds are
+
+| $W$ | $r$ | $a$ | $k$ | Upper bound on $z_k^{\rm loc}-P_G$ |
+|---:|---:|---:|---:|---:|
+| 352 | 96 | 3 | 71 | 0.00445 |
+| 416 | 416 | 2 | 77 | 0.01526 |
+| 416 | 416 | 3 | 103 | 0.000683 |
+
+The middle estimate is weaker than using monotonicity from 71.
+Combining the first with the [direct upper endpoint](#direct-confidence-bound-for-the-upper-pressure)
+under both sampling assumptions gives
+$$
+ z_{71}^{\rm loc}<0.867190+0.00445=0.871640<0.872
+$$
+at combined error level at most $2\cdot10^{-12}$. The pilot
+uses pseudorandom draws and floating point. It does not
+independently bound $P_G$. Here $k=71$ limits the length of a single comparison.
+The number $n$ of bins needed to pass the finite matrix test
+can be much larger.
+
+#### Two ordinary finite scores
+
+**Result (Paper).** At $d=1.9,m=16$ the common cuts also
+give an explicit error bound without an exponential tilt.
+Let $b_s=E B_s$ for the [complete optimum](#the-leading-constant-for-a-prescribed-distance)
+and let $q$ be the probability that the $32^2$ optimal paths
+between the boundary strips of a block of 416 sites lack a
+common cut anywhere in that block. For every integer $a\ge1$ put
+$L=48+416a$. Then
+$$
+ \left|7.6 P_G-(b_{L+64}-b_L)\right|\le775 q^a.
+$$
+In particular a sufficient pair of deterministic bounds for
+$P_G<0.872$ is
+$$
+ q\le0.002,\qquad b_{944}-b_{880}<6.624 .
+$$
+Indeed $6.624+775(0.002)^2=6.6271<7.6(0.872)$.
+The two numerical hypotheses remain open. This argument
+has not had a separate AI review. No human has read this.
+
+**Proof.** Use one cell sequence and let $B(i,j)$ denote
+the complete centred optimum from $i$ to $j$. Write
+$D(t)=B(0,t)-B(64,t)$. By the [extension argument](#a-one-sided-test-using-the-minimum-in-each-cell),
+all $D(t)$ for $t\ge112$ lie between the minimum and maximum
+of $D(j)$ on $80\le j\le111$. Indeed both paths visit this
+strip and every such site is accessible from both starts.
+At a visited cut keep the suffix and substitute the best
+prefix from the other start.
+
+Use $a$ disjoint blocks of 416 sites starting at site 112.
+Whenever one has a common cut, every optimum from either
+start to any $t\ge L+64$ contains that cut. Its first and
+last cuts in the block are in the boundary strips and the
+intervening path is optimal. The shared suffix therefore
+cancels and $D(t)=D(L+64)$ for all those $t$.
+
+The initial range uses only cells up through 111, hence is
+independent of all block tests. Its expectation is below 775.
+For $i=0,64$ put
+$K_i=2d\sum_{s=i}^{111}(D_s+Y_s)$. For every endpoint
+$j$ on the strip the cell coefficients and cubic penalties give
+$$
+ -K_i-(111-i)h(2d)^2/6\le B(i,j)\le K_i.
+$$
+Sum the two interval lengths. Since
+$E(D_s+Y_s)\le\sqrt{3h}<0.6$ and $h(2d)^2/6<0.287$, the
+expected sum is below
+$2(3.8)(112+48)(0.6)+(111+47)(0.287)<775$.
+Consequently $|E D(t)-E D(L+64)|\le775q^a$ for every
+$t\ge L+64$. Average over $t=L+64,L+128,\ldots$.
+Stationarity gives $E D(t)=b_t-b_{t-64}$, so telescoping
+and $b_s/s\to hP_G$ give the claim since $64h=7.6$.
+
+**A shorter calculation for the same upper target.** One can
+also retain the entire terminal strip in the
+[extension test](#a-one-sided-test-using-the-minimum-in-each-cell).
+Set
+$$
+ X_+=\max_{913\le j\le944}D(j)/7.6,\qquad
+ X_-=-\min_{913\le j\le944}D(j)/7.6 .
+$$
+The same proof with that strip gives
+$-E X_-\le P_G\le E X_+$. The common suffix of the two
+optimisers cancels when their paths meet. This test only requires a
+bound on one expectation to give an upper endpoint. The earlier
+test avoids taking the maximum inside the expectation.
+
+For either sign put $Y_\pm=\min(X_\pm,16)$. Then
+$E(X_\pm-Y_\pm)<10^{-6}$. Indeed $7.6X_\pm$ is at most
+the maximum of $\pm D(j)$ on the initial 32 sites $80,\ldots,111$.
+Each $D(j)$ has $|E D(j)|<40$. For a span of $s$ sites
+the upper bound on its mean optimum is $1.175hs$ by
+[superadditivity and the pressure bound](#using-two-preceding-cut-positions).
+The lower bound is $-0.287s$ by choosing a fixed path.
+Use spans at most 111 and 47 in the two possible orders.
+The [Lipschitz constant](#direct-confidence-bound-for-the-upper-pressure)
+for $D(j)$ is at most
+$$
+ \sqrt{h^3(342\cdot111+1024)}+\sqrt{h^3(342\cdot47+1024)}<14.
+$$
+Gaussian concentration, a union bound and integration above
+$A=16(7.6)-40=81.6$ now cost at most
+$$
+ \frac{32\cdot14^2}{7.6 A}\exp\{-A^2/(2\cdot14^2)\}<10^{-6}.
+$$
+
+The [rational checker](../sim/homogeneous/check-local-pressure.py)
+checks these constants.
+
+**Statistical test (Simulation).** For the cell graph at
+$d=1.9,m=16$ the pilot supports
+$$
+ 0.835<P_G<0.850 .
+$$
+The [driver](../sim/homogeneous/local-survival.cpp) uses
+pseudorandom Gaussian and uniform draws and floating point.
+The probability calculation below assumes independent exact cells
+and exact arithmetic. No human has read this.
+
+For $P_G\ge0.850$ we have $E Y_+\ge c_+=0.849999$.
+For $P_G\le0.835$ we have $E Y_-\ge c_-=-0.835001$.
+For each sign under its null the factor
+$1+0.04(c_\pm-Y_\pm)$ is positive with mean at most one.
+On independent repetitions, reject when the sum of log factors
+exceeds 29. Markov's inequality on each product gives total error
+at most $2e^{-29}<10^{-12}$ under the stated assumptions.
+
+Use the same build as for the [common-cut pilot](#requiring-optimality-on-overlapping-segments)
+and run with `--increments`. An exploratory sample of
+$2^{18}$ paths (`--pilot`, seed 23815267) gave mean $0.842657$ for
+$D(944)/7.6$. The test uses a fresh $2^{19}$ paths
+(seed 9467932857) with the endpoints, stakes and rejection
+threshold fixed before drawing. The two log sums were $93.8696$ and $69.4046$
+for the upper and lower tests respectively. The mean of
+$D(944)/7.6$ was $0.841901$ with standard error $0.000586$.
+The calculation uses raw minimum heights in both recursions
+and restores the difference of the centring terms before
+taking a maximum. The internal check also evaluates the
+centred edges directly.
+
+Combining with the [continuous lower endpoint](#a-lower-confidence-bound-for-the-continuous-score)
+under its independent uniform bit assumption would give
+$$
+ R(1.9,0)>1.701864-0.850-(19/160)^2/6>0.84951
+$$
+at combined error below $2\cdot10^{-12}$ under both models.
+This pilot has no interval verification of the sampled paths.
+The [stored-bit comparison](#a-lower-confidence-bound-for-the-continuous-score)
+has separate checks for its rounding and sampling errors.
+Neither calculation proves the deterministic comparison.
+
+#### A lower bound on the error from local comparisons
+
+**Result (Paper).** There are constants $c,C>0$ such that
+$z_k^{\rm loc}-P_G\ge c e^{-Ck}$ for all $k\ge1$. Thus the
+error is exponential in $k$ up to the constants in the
+exponent. This concerns the test, and does not improve the
+lower bound on $P_G$. A second AI agent reviewed
+this argument. No human has read this.
+
+First, every passing pair $\beta,v$ requires
+$$
+ z-P_G\ge c\min(\beta,1).
+$$
+Keep just the unrestricted winner. Write $p$ for the probability
+of a successful 160-cell block and $x$ for its central standard radius. Reveal the cells as in
+the [positive definiteness argument](#the-leading-constant-for-a-prescribed-distance).
+Each successful centre contributes an independent copy of
+$X=(32h^{3/2}x,(3-x^2)/2)$, up to terms fixed upon revelation.
+The centred log moment $g(t)=\log E\exp[t\cdot(X-E X)]$
+is at least $c\min(\|t\|^2,\|t\|)$ by positive definite
+covariance near zero and convexity on rays. Integrate the
+successful centres first, then apply Jensen to the remaining
+expectation. For $t=(\beta,v-1)$ the result is
+$$
+ \log E Z_{k,N}\ge \beta(E B_N-zhN)
+       +\lfloor N/160\rfloor p g(t).
+$$
+Division by $\beta hN$ gives the claim.
+
+For small $\beta$ we also need multiplicity. We construct
+independent blocks of $L=224+20n$ cells, where $n=4k+20$.
+With probability $p_k\ge e^{-Ck}$ per block, the unrestricted
+winner admits a second choice in that block, losing at most
+one unit of score. Any combination of changes still survives.
+Thus if $J$ whole blocks admit changes,
+$$
+ Z_{k,N}\ge e^{\beta(B_N-zhN)+(v-1)R_{N+1}}
+              (1+e^{-\beta})^J .
+$$
+For $\beta\le1$, Jensen gives $z-P_G\ge c p_k/(L\beta)$.
+Together the two bounds suffice.
+
+Here are the details of the event. Write $W_i$ for the
+minimum in cell $i$ measured from the starting height
+of its block. Comparing paths with fixed ends amounts to
+minimising the sum of $A_q+hq(W_i+W_{i+q})$ over their edges,
+since the omitted centring terms telescope. Here $A_q=(qh)^3/6$.
+Use two exceptional sites at 80 and $144+20n$.
+Between them prescribe preferred sites in layers
+$j=0,\ldots,n$ at
+$$
+ 112+20j+s_j,\qquad
+ s_j\in\begin{cases}
+ \{-1,1\},& k+4\le j\le n-k-4,\\
+ \{0\},&\text{otherwise}.
+ \end{cases}
+$$
+Put $H=16$, $\epsilon=10^{-6}$. Require $W_i$ within
+$\epsilon$ of $-10^5$ at the two exceptional sites, of
+$-H$ on preferred sites and of $-1$ elsewhere. On preferred
+sites write $e_j^s=W_i+H$. Require all prefix sums of
+$e_j^+-e_j^-$ over double layers to have absolute value
+at most $\epsilon$.
+
+To see the probability bound, keep each entering and
+exiting cell height within $1/10$ of the block's starting
+height. Given any such entering height, the density of the
+minimum and exiting height is bounded below on the indicated
+compact rectangles by positivity of the joint drop and
+rise density. At each double layer choose $|e_j^-|\le
+\epsilon/4$ and then choose $e_j^+$ within $\epsilon/4$ of
+$e_j^-$ minus the current prefix sum. This keeps the new
+sum within $\epsilon/4$. Thus every step costs at most a
+fixed factor in probability.
+
+Each exceptional site forces a cut with adjacent durations
+32. As in the successful-block argument retain old cuts
+48 to 79 sites to each side and insert the two 32s.
+If the requirement failed, the coefficient on the deep
+minimum would increase by at least $h$, with all other
+changes bounded by $2h(H+1)158+10 A_{32}<10^3$.
+Therefore the winner visits the first and last preferred
+layers.
+
+Between any distinct preferred layers with preferred
+endpoints, a minimiser visits just preferred sites, one
+per layer. Indeed replace $W_i$ by $W_i+H$ throughout,
+which adds a common cost. Between consecutive visits to
+preferred sites, $b\ge1$ other cuts would cost at least
+$32h\cdot14 b-64h\epsilon(b+1)$ including endpoint errors.
+Replace these edges by a preferred path with the same
+endpoints using at most $2(b+1)$ edges of cost at most
+$A_{32}+64h\epsilon$ each, strictly cheaper. Such paths
+exist since adjacent layer gaps are 18 to 22. One cannot
+skip or double a layer using preferred sites alone.
+
+Whenever the endpoints allow a constant choice of sign
+through the double layers, every minimiser uses a constant
+sign. To check this compare a constant sign with a path
+having $a\ge1$ sign changes inside the double layers.
+Writing $\delta=s_{j+1}-s_j$, subtract the tangent to $A_q$
+at 20. Its sum is common, leaving $h^3(10+\delta/6)\delta^2$.
+Each sign change costs at least $38h^3$. At either outer
+boundary of the double layers the possible saving is at
+most $h^3/3$. The difference of the height errors in total
+is bounded by $88h\epsilon(a+1)$. Indeed in the term from
+the constant part 20 of each duration the differing signs
+form at most $a+1$ runs. The prefix condition gives at most
+$40h\cdot 2\epsilon$ per run. The remaining $\delta$ terms
+in the two paths total at most $2h\epsilon(2a+4)$ in
+absolute value. These errors cannot offset the sign
+changes. For the full interval, the two constant choices
+have equal cubic costs and differ in total score by at
+most $88h\epsilon<1$.
+
+Finally, any segment of at most $k$ bins touching a changed
+edge stays between the two extreme preferred layers and
+cannot cross both outer boundaries of the double layers.
+Its endpoints therefore determine the unique constant
+choice on all included double layers. The argument above
+shows that it is optimal against all replacements.
+Unaffected segments retain optimality from the original
+winner. This proves the required independence of choices.
+
 #### All tilts from cell extrema
 
 **Theorem (Paper).** Both sides of [(EX)](#measuring-what-one-extra-interval-contributes)
@@ -16134,7 +16641,7 @@ $$
 $$
 This is a separate baseline for the local problem. The
 [global risk bound](bin-response.md#using-the-score-of-a-split)
-$R(1.9,0)>0.6517$ does not give the same lower bound for the smaller
+$R(1.9,0)>0.65377$ does not give the same lower bound for the smaller
 local minimum. The [sharper upper bound below](#how-many-paths-must-the-score-comparison-cover)
 uses different bins at each point. The computer-assisted lower bound
 awaits independent review. No human has read this.
@@ -21726,7 +22233,23 @@ The deterministic bounds on the two expectations are missing.
 The same budget applies if the lower pressure is replaced by
 a smaller one using the [height menu](#reading-one-cell-at-a-time).
 
-**First calculation to try.** On the upper side, use
+**First calculation to try.** On the upper side, try to bound
+the [difference of two finite mean scores](#two-ordinary-finite-scores)
+and the probability of a block with no common cut. Alternatively
+bound the upper expectation over the final 32 sites directly.
+Both recursions can use the same cells. Their difference stops
+changing once all paths across a block share a cut.
+
+The
+[overlapping test](#requiring-optimality-on-overlapping-segments)
+appears to meet the budget using comparisons through 71 bins
+(**Simulation**). Try bounding the entries of $H_n$ by summing
+over paths that pass the comparisons on the original cell law,
+with their exponential weights. This avoids estimating tiny
+survival probabilities by direct sampling from the tilted law.
+The size of $n$ needed is open.
+
+For comparison, use
 [groups of bins](#keeping-the-best-split-inside-each-group).
 The [moving windows](#a-window-measured-from-the-preceding-cut)
 exclude all sizes up to 33 for the original matrix. The

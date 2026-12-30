@@ -22,7 +22,7 @@ UPPER = "0.238192"
 GAMMA = "0.58259"
 # The fitted-risk premise is separate. check-dilation.py checks it against
 # the zero-price row of the homogeneous gap calculation.
-FITTED_LOWER = "0.58834"
+FITTED_LOWER = "0.58871"
 FITTED_RATIO = "2.47"
 
 

@@ -15,8 +15,8 @@ covers §§1–6. Sections 7 and 8 have separate checks below.
 inside the remaining interval by measuring the jumps across cuts.
 [Section 9](#9-a-continuous-test-across-the-cuts) improves the interior
 bounds by using both measurements together. The
-[split test](#using-the-score-of-a-split) then gives $R>0.6516$
-from width $1.9$ and $R(1.9,0)>0.6517$.
+[split test](#using-the-score-of-a-split) then gives $R>0.65363$
+from width $1.9$ and $R(1.9,0)>0.65377$.
 [Section 5](#5-a-bound-on-the-number-of-bins) bounds the bin count
 needed for low risk at any fixed tuning. The [odd derivative test](#a-count-bound-using-three-odd-derivatives)
 raises the threshold to $0.3647$ at risk at most $0.8255$.
@@ -1816,17 +1816,124 @@ pure unit filter. At $d=1.9$ this is below $0.6781$. Further progress
 towards $r_*$ there needs a constraint beyond this scalar test.
 Two independent AI agents checked this observation. No human has read this.
 
+### Using both halves of a jump plateau
+
+Use separate triangular filters for the average and the jump. The two
+response inequalities in §7 allow this choice. Compute $U_l,U$ with
+the average filter $H_F$ and $V_l,V$ with the jump filter $H_J$.
+The widths are $1,m,j$ for both, with respective weights
+$(p_2,1-p_2-q_2,q_2)$ and $(p,1-p-q,q)$. Write
+$$
+ W=DH_F,\qquad X=DH_J,\qquad Z=c+kX,\qquad F'=J-t-W .
+$$
+Take $0<\theta<1$, $1\le n<2$, $a=\theta k^2/(24n)$,
+$v=6V$ and $b,z>0$. Replace the common charge by
+$$
+ C(W,X)=\max\left\{\frac{r^2-Z^2}6+\frac{(-W-y)_+^2}{2h}
+       +ab1_{X\ge-z\sqrt v},\quad
+       \frac{(kX-W-y')_+^2}{2h'}\right\}.
+$$
+On a gap this leaves the indicator term to spare. On a plateau the
+minimum over $J$ before adding the charge is
+$w(t-c+W-kX)-3w^2/2$ and the discarded term is $(J-Z-3w)^2/6$.
+
+**Using the same jump twice.** For $0\le x\le1/2$ put
+$\Delta f=f(x)-f(x+1/2)$ in plateau coordinates.
+Two squares against a common $J$ pay at least half the squared
+difference. Since $(u+v)^2\ge\theta u^2-\theta v^2/(1-\theta)$,
+the integral of the omitted square over the plateau pays at least
+$$
+ \int_0^{1/2}\left[\frac{\theta k^2}{12}(\Delta X)^2
+             -\frac{3\theta}{4(1-\theta)}(\Delta w)^2\right]dx .
+$$
+The two cubics in $\Delta w$ have opposite signs and the square
+of each integrates to $153/1280$. Thus increase $D_0$ by
+$3\theta(153/1280)/(2(1-\theta))$ to pay for both neighbours.
+The maximisers above still apply since $D_0$ only increases.
+
+**Sharing the contribution.** The cuts depend on the noise, so use
+a contribution valid for either partner. Set $L_\pm=X(x)-nX(x\pm1/2)$
+and $T=nz/(2-n)$. Credit each point of the circle
+$$
+ a\left[1_{X\ge-z\sqrt v}\min\{b,L_+^2,L_-^2\}
+       -(n-1)^2X^2 1_{X>-T\sqrt v}\right].
+$$
+On gaps the added charge pays this amount. For a plateau pair $X,X'$
+use
+$$
+ (X-nX')^2+(X'-nX)^2-(n-1)^2(X^2+X'^2)=2n(X-X')^2 .
+$$
+If $X\le-T\sqrt v$ and $X'\ge-z\sqrt v$ then
+$X-nX'\le(n-1)X$, so omitting the deduction there is valid.
+If both miss the threshold both contributions are nonpositive.
+Thus the positive term of the integral pays both contributions.
+Subtract the mean credit from $E C$. Gaussian convergence suffices
+since all discontinuity thresholds have probability zero and
+fourth moments are bounded.
+
+**Mean credit.** In the limiting stationary law write
+$Y=(L_++L_-)/2$, $Z'=(L_+-L_-)/2$, $A=\operatorname{Var}Y$,
+$B=\operatorname{Var}Z'$ and $D=\operatorname{Cov}(Y,X)>0$.
+Use the half-step covariances of §7. By symmetry $Z'$ is independent
+of $(X,Y)$. The uncapped minimum is $(|Y|-|Z'|)^2$, of mean
+$A+B-4\sqrt{AB}/\pi$. On $X<-z\sqrt v$ its contribution is
+$$
+ (A+B)\bar\Phi(z)+q_0^2z\varphi(z)-2\sqrt{2B/\pi}\,M,
+ \qquad q_0=D/\sqrt v,
+$$
+where, for $\sigma^2=A-q_0^2>0$,
+$$
+ M=E[|Y|1_{X<-z\sqrt v}]
+ =q_0\varphi(z)(2\Phi(q_0z/\sigma)-1)
+  +\sqrt{2A/\pi}\,\bar\Phi(z\sqrt A/\sigma).
+$$
+Indeed conditional on $X=-u\sqrt v$, the mean absolute value is
+$2\sigma\varphi(q_0u/\sigma)+q_0u(2\Phi(q_0u/\sigma)-1)$.
+Integrate against $\varphi(u)$ for $u>z$ using integration by parts
+on $u\varphi(u)$. The second moment follows by conditioning likewise.
+
+Capping at $b=w_0^2\max(A,B)$ costs at most
+$2(A+B)[w_0\varphi(w_0)+(1-w_0^2)\bar\Phi(w_0)]$ by
+bounding the minimum by $\max(Y^2,(Z')^2)$. Subtract both costs and
+$(n-1)^2v[1-T\varphi(T)-\bar\Phi(T)]$ from the uncapped mean,
+then multiply by $a$. Use the normal primitive bounds above and
+round square roots outwards at $10^{-10}$.
+
+**Mean charge.** Write $X=\sqrt v\,u$, $W=\gamma u+\eta s$ with
+independent standard normals $u,s$. Take
+$\gamma=\operatorname{Cov}(W,X)/\sqrt v$,
+$\eta=\sqrt{\operatorname{Var}W-\gamma^2}$. Compute the covariances
+from six times the second kernel of §7 averaged with the corresponding
+pair of filters. On $[-6,6]^2$ split the $u$ interval at $-z$ and
+include both one-sided limits. For fixed $s$ the charge plus $u^2/6$
+is convex on each piece. For fixed $u$ the charge is convex in $s$.
+Thus successive linear interpolation on meshes $1/128$ and $1/6$ is
+an upper bound after adding $1/(24\cdot128^2)$. Use the normal
+primitive enclosures above for the integrals of the linear basis
+functions. Round these nonnegative integrals up to multiples of
+$10^{-9}$. Round the three coefficients down to the same mesh,
+allowing errors of $12\cdot10^{-9}$ in $W,kX$ at the nodes.
+Outside the square the charge is at most $21(u^2+s^2)$ since
+$\operatorname{Var}W,v<1$, $ab<1$ and $h,h'\ge0.1$.
+A union bound and Mills' inequality give a tail at most
+$84(6+2/6)\varphi(6)<4\cdot10^{-6}$.
+
+The [checker](../sim/homogeneous/check-lag.py) uses $p$ in place
+of $\rho$ in the rows above. The arguments named weights, extra
+and pair specify $(p_2,q_2)$, $(j,q)$ and $(\theta,z,w_0,n)$.
+All width polynomials and their degrees stay as above.
+
 ### Using the score of a split
 
 **Proposition (Computer-assisted).** Under the hypotheses of §7,
 $$
  \begin{aligned}
- R(\delta,\lambda)&>0.58834 &&(\delta\ge1.5335,\ \lambda\ge0),\\
- R(\delta,\lambda)&>0.6516 &&(\delta\ge1.9,\ \lambda\ge0),\\
- R(1.9,0)&>0.6517 .
+ R(\delta,\lambda)&>0.58871 &&(\delta\ge1.532,\ \lambda\ge0),\\
+ R(\delta,\lambda)&>0.65363 &&(\delta\ge1.9,\ \lambda\ge0),\\
+ R(1.9,0)&>0.65377 .
  \end{aligned}
 $$
-An independent AI agent checked these estimates and the arithmetic.
+A second AI agent checked the argument and the arithmetic.
 No human has read this.
 
 Long bins are unlikely because an empirical fit could split them
@@ -1835,7 +1942,8 @@ This lets us spend less of the bound on those lengths.
 By the [local law](knot-noise.md#the-original-fit-with-data-chosen-width-and-price)
 it suffices to treat exact optima.
 
-For the last inequality use §9 with $d=1.9$. At zero price
+For all three bounds use the [paired contribution](#using-both-halves-of-a-jump-plateau)
+with the two filters. For the last inequality take $d=1.9$. At zero price
 and floor $1.9$ a bin longer than two in these units admits a
 strictly improving split almost surely. Otherwise the cumulative
 data would be affine on an open interval. The
@@ -1851,14 +1959,11 @@ tests at $1.7$ and $2.2$.
 
 | $d$ | $D$ | $p$ | $H$ | $a_0$ | $r_0$ | $z_0$ | $b_0$ |
 |--:|--:|--:|--:|--:|--:|--:|--:|
-| 1.5335 | 1.6 | 0.25 | 4.25 | 0.008 | 0.58838 | 3.429 | 1.377 |
-| 1.9 | 2 | 0.801 | 3.625 | 0.01 | 0.65164 | 3.39 | 1.75 |
+| 1.532 | 1.6 | 0.25 | 4.25 | 0.008 | 0.58873 | 3.418 | 1.373 |
+| 1.9 | 2 | 0.801 | 3.625 | 0.01 | 0.653655 | 3.39 | 1.75 |
 
-The first row adds the component $(j,\gamma)=(3.036317886,0.176844375)$
-to test the response at a longer scale. The second uses two components.
 The checker verifies that the scalar lower bound of §9 divided
-by $d$ exceeds $r_0-a_0(l-H)_+$. Use normal mesh $1/256$,
-add $a_0d(s+1-H)_+$ to the constant term before multiplying
+by $d$ exceeds $r_0-a_0(l-H)_+$. Add $a_0d(s+1-H)_+$ to the constant term before multiplying
 by $l^2$, and include $s=H-1$ as a breakpoint. The last
 polynomial on the infinite ray now has degree six.
 
@@ -1890,5 +1995,5 @@ $$
 $$
 Indeed $\varphi(z(h))\le\varphi(z_0)e^{-z_0 b_0(h-H)}$.
 Using the reciprocal of the degree 40 exponential sum at
-$z_0^2/2$ gives costs below $0.000019$ and $0.000022$
+$z_0^2/2$ gives costs below $0.000020$ and $0.000022$
 respectively. Subtracting from $r_0$ proves both claims.

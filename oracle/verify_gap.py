@@ -427,7 +427,7 @@ def verify(tmp, pool, quick, jobs):
              "check-local-rivals": ["-Wall", "-Wextra"],
              "local-triples": ["-Wall", "-Wextra"]}
     for stem in ("bridge", "counts", "diagram", "distance", "exchange", "extension", "groups",
-                 "minima", "order", "predict", "renewal", "states", "variance"):
+                 "minima", "order", "predict", "renewal", "states", "survival", "variance"):
         flags["local-" + stem] = ["-Wall", "-Wextra"]
     builds = {"build " + stem: partial(run, "g++", "-std=c++17", "-O3", *options,
                                       stem + ".cpp", "-o", tmp / stem)
@@ -478,6 +478,7 @@ def verify(tmp, pool, quick, jobs):
                           ("minima", b"Cell minimum checks passed"),
                           ("order", b"Order checks passed"),
                           ("states", b"Conditional marks passed"),
+                          ("survival", b"Survivor centre checks passed"),
                           ("variance", b"Block variance checks passed"),
                           ("renewal", b"120 exhaustive checks passed")):
         tasks["local " + stem] = partial(run, tmp / ("local-" + stem), "--check", diagnostic=message)
