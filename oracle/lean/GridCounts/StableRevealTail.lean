@@ -17,14 +17,14 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 variable {S T : Set ℝ} {L a b c s g v r η u A B e : ℝ} {N i j m : ℕ}
-    {x y : ℕ → ℝ} {W V : ℝ → ℝ} {rule : ℝ → Finset ℝ → ℝ} {p : Path × Path}
+    {x y : ℕ → ℝ} {W V : ℝ → ℝ} {rule : RevealPlan v} {p : Path × Path}
 
 theorem stable_reveal_tail {R q : ℝ} (hR : 1 ≤ R) (hq : 0 < q) :
     ∃ C > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ, 0 < k → 1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R →
       ∀ D : ℝ, 0 < D → 2*D ≤ 1 → ∀ J : Finset ℕ, (∀ i ∈ J, 0 < (i:ℝ)*D ∧ i*D+2*D ≤ u*k) →
       ∀ s g r η v : ℝ, 0 < s → 0 < g → 0 ≤ r → 0 < η → η ≤ 1/2 →
       ∀ N : ℕ, 0 < N → √(2*π*u) ≤ 2*η*r*√N →
-      ∀ rule : ℝ → Finset ℝ → ℝ,
+      ∀ rule : RevealPlan v,
         ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E,
           ((J.filter fun i : ℕ => p ∈ revealCell (latticeSites 0 u) (u*k)
             (i*D) (i*D+2*D) s g u r η v N rule).card:ℝ) ≤ C*η*(s^3/2/g)/√D := by

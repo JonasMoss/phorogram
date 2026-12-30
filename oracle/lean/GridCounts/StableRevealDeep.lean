@@ -18,7 +18,7 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 variable {S T : Set ℝ} {L a b c s g v r η u A B e : ℝ} {N i j m : ℕ}
-    {x y : ℕ → ℝ} {W V : ℝ → ℝ} {rule : ℝ → Finset ℝ → ℝ} {p : Path × Path}
+    {x y : ℕ → ℝ} {W V : ℝ → ℝ} {rule : RevealPlan v} {p : Path × Path}
 
 private theorem reveal_split_lt {A B z D v : ℝ} (hD : 0 < D) (hv : v ≤ D^3/4)
     (hl : D ≤ z-A) (hr : D ≤ B-z) :
@@ -71,7 +71,7 @@ theorem Route.reveal_deep {k : ℕ} {D Q κ K P : ℝ}
     (hb : b ∈ Set.Ico a (a+D)) (hl : x i < a) (hr : a+2*D ≤ x (i+2))
     (hw : x (i+1)-x i ≤ s) (hw' : x (i+2)-x (i+1) ≤ s)
     (hm : ¬ visitAvoid (latticeSites 0 u) 0 L b 0 g (linePath p))
-    (hrule : tollEndpoint rule b x j = e)
+    (hrule : rule.test (latticeSites 0 u) (linePath p) b e x j)
     (he' : e ≤ L) (hy : Route (latticeSites 0 u) 0 e y m)
     (oy : BestPath (latticeSites 0 u) (fee (linePath p) id v) y m)
     (hk : k < m) (hyl : y k + (Q+2*D) ≤ b) (hyr : b + (Q+2*D) ≤ y (k+1))

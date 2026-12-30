@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-! # Adaptive signed prefixes visit almost every reference knot
 
 For oracle/notes/ratio-one-general.md §8, the zero-price test for (J).
-The choice of target is arbitrary given all the reference knot times.
+The target can depend on the grid and observed heights through a stable test.
 The radius is a fixed multiple of a typical bin width.
 -/
 
@@ -19,7 +19,7 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 variable {S T : Set ℝ} {L a b c s g v r η u A B e : ℝ} {N i j m : ℕ}
-    {x y : ℕ → ℝ} {W V : ℝ → ℝ} {rule : ℝ → Finset ℝ → ℝ} {p : Path × Path}
+    {x y : ℕ → ℝ} {W V : ℝ → ℝ} {rule : RevealPlan v} {p : Path × Path}
 
 private theorem reveal_round {d t : ℝ} (hu : 0 < u) (he : t = (1/u)^((1:ℝ)/5))
     (hd : 0 < d) (ht : 1 ≤ t) (ht' : 1/d ≤ t) :
@@ -37,18 +37,19 @@ private theorem reveal_round {d t : ℝ} (hu : 0 < u) (he : t = (1/u)^((1:ℝ)/5
   rw [add_mul,div_mul_cancel₀ _ hu.ne'] at h₁
   linarith only [hut,h₁]
 
-/-- An assigned rule can inspect all the zero-price knot times. For most knots, every
-signed optimum ending at the selected later knot visits a bounded neighborhood. -/
-theorem stable_reveal_rule {R ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q) :
+/-- For most zero-price knots, every signed optimum to a later knot selected
+by a stable plan visits a neighborhood of uniformly bounded microscopic width. -/
+theorem stable_reveal_plan {R ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q) :
     ∃ α > (0:ℝ), ∃ M > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ, 0 < k → 1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R →
-      ∀ β : ℝ, |β| ≤ α → ∀ rule : ℝ → Finset ℝ → ℝ,
+      ∀ β : ℝ, |β| ≤ α → ∀ rule : RevealPlan (linePrice u β),
       let t := (1/u)^((1:ℝ)/5)
       let L := (k:ℝ)*u
       ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E, ∀ ⦃x : ℕ → ℝ⦄ ⦃j : ℕ⦄,
         Route (latticeSites 0 u) 0 (u*k) x j →
         BestPath (latticeSites 0 u) (fee (linePath p) id 0) x j →
         ∃ I : Finset ℕ, (I.card:ℝ) ≤ ε*L*t ∧
-          ∀ i ∉ I, ∀ b : ℕ, i+2 ≤ b → b ≤ j → tollEndpoint rule (x (i+1)) x j = x b →
+          ∀ i ∉ I, ∀ b : ℕ, i+2 ≤ b → b ≤ j →
+          rule.test (latticeSites 0 u) (linePath p) (x (i+1)) (x b) x j →
           ∀ ⦃y : ℕ → ℝ⦄ ⦃m : ℕ⦄, Route (latticeSites 0 u) 0 (x b) y m →
           BestPath (latticeSites 0 u) (fee (linePath p) id (linePrice u β)) y m →
           ∃ l ≤ m, |y l-x (i+1)| ≤ M/t^2 := by
@@ -95,5 +96,25 @@ theorem stable_reveal_rule {R ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 
   intro i hi b hib hb hrule y m hy oy
   obtain ⟨hw,hw',hl₁,hr₁,hm,hn⟩ := hreg i hi (hib.trans hb)
   exact hj i hw hw' hl₁ hr₁ hm hn b hib hb hrule hy oy
+
+/-- An assigned rule can inspect all the zero-price knot times. For most knots, every
+signed optimum ending at the selected later knot visits a bounded neighborhood. -/
+theorem stable_reveal_rule {R ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q) :
+    ∃ α > (0:ℝ), ∃ M > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ, 0 < k → 1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R →
+      ∀ β : ℝ, |β| ≤ α → ∀ rule : ℝ → Finset ℝ → ℝ,
+      let t := (1/u)^((1:ℝ)/5)
+      let L := (k:ℝ)*u
+      ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E, ∀ ⦃x : ℕ → ℝ⦄ ⦃j : ℕ⦄,
+        Route (latticeSites 0 u) 0 (u*k) x j →
+        BestPath (latticeSites 0 u) (fee (linePath p) id 0) x j →
+        ∃ I : Finset ℕ, (I.card:ℝ) ≤ ε*L*t ∧
+          ∀ i ∉ I, ∀ b : ℕ, i+2 ≤ b → b ≤ j → tollEndpoint rule (x (i+1)) x j = x b →
+          ∀ ⦃y : ℕ → ℝ⦄ ⦃m : ℕ⦄, Route (latticeSites 0 u) 0 (x b) y m →
+          BestPath (latticeSites 0 u) (fee (linePath p) id (linePrice u β)) y m →
+          ∃ l ≤ m, |y l-x (i+1)| ≤ M/t^2 := by
+  obtain ⟨α,hα,M,hM,h⟩ := stable_reveal_plan hR hε hq
+  refine ⟨α,hα,M,hM,?_⟩
+  filter_upwards [h] with u h k hk hl hr β hβ rule
+  exact h k hk hl hr β hβ (RevealPlan.times (linePrice u β) rule)
 
 end OracleCount.GridCone

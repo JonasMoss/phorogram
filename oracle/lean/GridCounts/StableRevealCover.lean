@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-! # Routing deep crossings into exceptional cells
 
 For oracle/notes/ratio-one-general.md §8, the zero-price test for (J).
-The endpoint may depend on the complete set of reference knot times.
+The endpoint may depend on the reference route and retained observations.
 -/
 
 open Real MeasureTheory ProbabilityTheory Filter Finset
@@ -18,7 +18,7 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 variable {S T : Set ℝ} {L a b c s g v r η u A B e : ℝ} {N i j m : ℕ}
-    {x y : ℕ → ℝ} {W V : ℝ → ℝ} {rule : ℝ → Finset ℝ → ℝ} {p : Path × Path}
+    {x y : ℕ → ℝ} {W V : ℝ → ℝ} {rule : RevealPlan v} {p : Path × Path}
 
 private theorem Route.reveal_bracket {p r : ℝ} (hx : Route S 0 r x j) (hl : 0 ≤ p) (hr : p < r) :
     ∃ v < j, x v ≤ p ∧ p < x (v+1) := by
@@ -45,7 +45,7 @@ theorem Route.reveal_cover {D Q κ K : ℝ} {d : ℕ}
     (hw : x (i+1)-x i ≤ s) (hw' : x (i+2)-x (i+1) ≤ s)
     (hl : 2*D ≤ x (i+1)-x i) (hr : 2*D ≤ x (i+2)-x (i+1))
     (hm : ¬ visitAvoid (latticeSites 0 u) 0 L (x (i+1)) 0 g (linePath p))
-    (hrule : tollEndpoint rule (x (i+1)) x j = x d)
+    (hrule : rule.test (latticeSites 0 u) (linePath p) (x (i+1)) (x d) x j)
     (hy : Route (latticeSites 0 u) 0 (x d) y m)
     (oy : BestPath (latticeSites 0 u) (fee (linePath p) id v) y m)
     (hnear : ∀ ⦃l : ℕ⦄, l < m → y l ≤ x (i+1) → x (i+1) ≤ y (l+1) →

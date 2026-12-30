@@ -1,12 +1,13 @@
 module
 public import GridCounts.StableRevealPivot
+public import GridCounts.StableRevealPlan
 import Mathlib.Tactic
 
 /-! # A signed bridge with a predicted endpoint
 
 For oracle/notes/ratio-one-general.md §8, the zero-price test for (J).
 Given an observation time, the zero-price optimum on the exterior
-determines the endpoint by an arbitrary rule. Compare all possible
+determines the endpoint by a stable test. Compare all possible
 signed chords predicting a split using the same bridge.
 -/
 
@@ -19,13 +20,13 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 variable {S T : Set ℝ} {L a b c s g v r η u A B e : ℝ} {N i j m : ℕ}
-    {x y : ℕ → ℝ} {W V : ℝ → ℝ} {rule : ℝ → Finset ℝ → ℝ} {p : Path × Path}
+    {x y : ℕ → ℝ} {W V : ℝ → ℝ} {rule : RevealPlan v} {p : Path × Path}
 
-def revealChoice (S : Set ℝ) (L a c b e s g : ℝ) (rule : ℝ → Finset ℝ → ℝ)
+def revealChoice (S : Set ℝ) (L a c b e s g : ℝ) (rule : RevealPlan v)
     (W : ℝ → ℝ) : Prop :=
-  revealPivot S L a c b s g W ∧ tollTailChoice (S \ Set.Ioo b c) 0 L b e rule W
+  revealPivot S L a c b s g W ∧ rule.selected (S \ Set.Ioo b c) L b e W
 
-def revealSlot (S : Set ℝ) (L a c b e s g u r η v : ℝ) (N : ℕ) (rule : ℝ → Finset ℝ → ℝ) :
+def revealSlot (S : Set ℝ) (L a c b e s g u r η v : ℝ) (N : ℕ) (rule : RevealPlan v) :
     Set (Path × Path) :=
   {p | revealChoice S L a c b e s g rule (outsideTrace b c p) ∧
     (∃ A ∈ S ∩ Icc 0 e, ∃ B ∈ S ∩ Icc 0 e,
@@ -34,11 +35,10 @@ def revealSlot (S : Set ℝ) (L a c b e s g u r η v : ℝ) (N : ℕ) (rule : �
     ¬ signedHit S e b c v p}
 
 theorem measurableSet_revealChoice (hs : (S ∩ Icc 0 L).Finite) (a c b e s g : ℝ)
-    (rule : ℝ → Finset ℝ → ℝ) :
+    (rule : RevealPlan v) :
     MeasurableSet {W | revealChoice S L a c b e s g rule W} :=
-  (measurableSet_revealPivot hs a c b s g).inter (measurableSet_tollTailChoice (Y:=id)
-    (hs.subset (Set.inter_subset_inter_left _ Set.sdiff_subset))
-    (fun t _ => measurable_pi_apply t) b e rule)
+  (measurableSet_revealPivot hs a c b s g).inter (rule.measurable_selected
+    (hs.subset (Set.inter_subset_inter_left _ Set.sdiff_subset)) b e)
 
 private theorem revealContact_measurable (hs : (S ∩ Icc 0 e).Finite) :
     MeasurableSet {W | signedContact S e b c u r η v N b A B W} := by
@@ -58,7 +58,7 @@ private theorem revealContact_measurable (hs : (S ∩ Icc 0 e).Finite) :
 
 theorem reveal_slot_bound (hs : (S ∩ Icc 0 L).Finite) (hb : 0 ≤ b) (he : e ≤ L)
     (hu : 0 < u) (hr : 0 ≤ r) (hη : 0 < η) (hη' : η ≤ 1/2)
-    (hn : 0 < N) (hc : √(2*π*u) ≤ 2*η*r*√N) (rule : ℝ → Finset ℝ → ℝ) :
+    (hn : 0 < N) (hc : √(2*π*u) ≤ 2*η*r*√N) (rule : RevealPlan v) :
     MeasurableSet (revealSlot S L a c b e s g u r η v N rule) ∧
       lineLaw.real (revealSlot S L a c b e s g u r η v N rule) ≤
         8*η*lineLaw.real {p | revealChoice S L a c b e s g rule (outsideTrace b c p)} := by

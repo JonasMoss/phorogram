@@ -19,7 +19,7 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 variable {S T : Set ℝ} {L a b c s g v r η u A B e : ℝ} {N i j m : ℕ}
-    {x y : ℕ → ℝ} {W V : ℝ → ℝ} {rule : ℝ → Finset ℝ → ℝ} {p : Path × Path}
+    {x y : ℕ → ℝ} {W V : ℝ → ℝ} {rule : RevealPlan v} {p : Path × Path}
 
 private theorem reveal_rate {U A C B η G d D t ε : ℝ}
     (hd : 0 < d) (hε : 0 < ε) (ht : 0 < t) (hD : d/t^2 ≤ D)
@@ -37,7 +37,7 @@ theorem stable_reveal_range {R q ε d B G : ℝ} (hR : 1 ≤ R) (hq : 0 < q) (h�
       1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R →
       let t := (1/u)^((1:ℝ)/5)
       ∀ {D : ℝ} {H : ℕ}, d/t^2 ≤ D → D ≤ 2*(d/t^2) → D = H*u →
-      ∀ β : ℝ, |β| ≤ α → ∀ rule : ℝ → Finset ℝ → ℝ,
+      ∀ β : ℝ, |β| ≤ α → ∀ rule : RevealPlan (linePrice u β),
       ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E, ∀ ⦃x : ℕ → ℝ⦄ ⦃j : ℕ⦄,
         Route (latticeSites 0 u) 0 (u*k) x j →
         BestPath (latticeSites 0 u) (fee (linePath p) id 0) x j →
@@ -46,7 +46,8 @@ theorem stable_reveal_range {R q ε d B G : ℝ} (hR : 1 ≤ R) (hq : 0 < q) (h�
           2*D ≤ x (i+1)-x i → 2*D ≤ x (i+2)-x (i+1) →
           ¬ visitAvoid (latticeSites 0 u) 0 (u*k) (x (i+1)) 0 (G/t^6) (linePath p) →
           ⌊x (i+1)/D⌋₊ ∉ J →
-          ∀ b : ℕ, i+2 ≤ b → b ≤ j → tollEndpoint rule (x (i+1)) x j = x b →
+          ∀ b : ℕ, i+2 ≤ b → b ≤ j →
+          rule.test (latticeSites 0 u) (linePath p) (x (i+1)) (x b) x j →
           ∀ ⦃y : ℕ → ℝ⦄ ⦃m : ℕ⦄, Route (latticeSites 0 u) 0 (x b) y m →
           BestPath (latticeSites 0 u) (fee (linePath p) id (linePrice u β)) y m →
           ∃ l ≤ m, |y l-x (i+1)| ≤ M/t^2 := by

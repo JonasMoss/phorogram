@@ -19,7 +19,7 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 variable {S T : Set ℝ} {L a b c s g v r η u A B e : ℝ} {N i j m : ℕ}
-    {x y : ℕ → ℝ} {W V : ℝ → ℝ} {rule : ℝ → Finset ℝ → ℝ} {p : Path × Path}
+    {x y : ℕ → ℝ} {W V : ℝ → ℝ} {rule : RevealPlan v} {p : Path × Path}
 
 theorem revealHit.card {D : ℝ} (hy : Route S 0 L y m)
     (hb : BestPath S (fee (linePath p) id 0) y m) (hD : 0 < D) (J : Finset ℕ) :
@@ -77,7 +77,7 @@ theorem stable_reveal_budget {R : ℝ} (hR : 1 ≤ R) :
       ∀ D : ℝ, 0 < D → 2*D ≤ 1 → ∀ J : Finset ℕ, (∀ i ∈ J, 0 < (i:ℝ)*D ∧ i*D+2*D ≤ u*k) →
       ∀ s g r η v : ℝ, 0 ≤ s → 0 < g → 0 ≤ r → 0 < η → η ≤ 1/2 →
       ∀ N : ℕ, 0 < N → √(2*π*u) ≤ 2*η*r*√N →
-      ∀ rule : ℕ → ℝ → Finset ℝ → ℝ,
+      ∀ rule : ℕ → RevealPlan v,
         ∑ i ∈ J, lineLaw.real (revealCell (latticeSites 0 u) (u*k) (i*D) (i*D+2*D)
           s g u r η v N (rule i)) ≤ 8*η*(s^3/2/g)*(C/√D) := by
   obtain ⟨C,hC,h⟩ := stable_reveal_hit_budget hR

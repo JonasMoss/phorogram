@@ -19,10 +19,10 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 variable {S T : Set ℝ} {L a b c s g v r η u A B e : ℝ} {N i j m : ℕ}
-    {x y : ℕ → ℝ} {W V : ℝ → ℝ} {rule : ℝ → Finset ℝ → ℝ} {p : Path × Path}
+    {x y : ℕ → ℝ} {W V : ℝ → ℝ} {rule : RevealPlan v} {p : Path × Path}
 
 def revealCell (S : Set ℝ) (L a c s g u r η v : ℝ) (N : ℕ)
-    (rule : ℝ → Finset ℝ → ℝ) : Set (Path × Path) :=
+    (rule : RevealPlan v) : Set (Path × Path) :=
   {p | ∃ b ∈ S ∩ Icc 0 L, ∃ e ∈ S ∩ Icc 0 L,
     p ∈ revealSlot S L a c b e s g u r η v N rule}
 
@@ -42,7 +42,7 @@ theorem measurableSet_revealHit (hs : (S ∩ Icc 0 L).Finite) (a c : ℝ) :
 
 theorem revealChoice.count (hs : (S ∩ Icc 0 L).Finite)
     (h₀ : 0 ∈ S) (hL : L ∈ S) (ha : 0 < a) (hc : c ≤ L) (hs' : 0 ≤ s)
-    (hg : 0 < g) (I : Finset (ℝ × ℝ)) (p : Path × Path) (rule : ℝ → Finset ℝ → ℝ) :
+    (hg : 0 < g) (I : Finset (ℝ × ℝ)) (p : Path × Path) (rule : RevealPlan v) :
     let J := I.filter fun t => revealChoice S L a c t.1 t.2 s g rule (outsideTrace t.1 c p)
     (J.card:ℝ) ≤ s^3/2/g * {p | revealHit S L a c p}.indicator (fun _ => (1:ℝ)) p := by
   intro J
@@ -69,7 +69,7 @@ theorem revealChoice.count (hs : (S ∩ Icc 0 L).Finite)
 theorem reveal_cell_bound (hs : (S ∩ Icc 0 L).Finite) (h₀ : 0 ∈ S) (hL : L ∈ S)
     (ha : 0 < a) (hc : c ≤ L) (hs' : 0 ≤ s) (hg : 0 < g)
     (hu : 0 < u) (hr : 0 ≤ r) (hη : 0 < η) (hη' : η ≤ 1/2)
-    (hn : 0 < N) (htr : √(2*π*u) ≤ 2*η*r*√N) (v : ℝ) (rule : ℝ → Finset ℝ → ℝ) :
+    (hn : 0 < N) (htr : √(2*π*u) ≤ 2*η*r*√N) (v : ℝ) (rule : RevealPlan v) :
     MeasurableSet (revealCell S L a c s g u r η v N rule) ∧
       lineLaw.real (revealCell S L a c s g u r η v N rule) ≤
         8*η*(s^3/2/g)*lineLaw.real {p | revealHit S L a c p} := by
