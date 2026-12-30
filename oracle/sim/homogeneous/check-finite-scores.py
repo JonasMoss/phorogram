@@ -138,6 +138,42 @@ def check_strip():
     assert F(".0014") < F(".98433")**416
 
 
+def check_rate():
+    a, t, u = F(".3"), 7*H, 7*H/8
+    for m in range(1, 17):
+        cost = m*(16+m)*(32+m)*H**2/6
+        assert cost > F("1.3")*m
+        assert cost > F("1.3")*m-F(".4")+a*m
+        if m % 8 == 0:
+            assert cost > 32*a+2*a*m
+    lo, hi = F("3.14159"), F(22, 7)
+    assert F("3.41")**2*9*H**3*t**3*hi**2 < 1
+    # Lower bounds for J_k squared. Odd entries are exact.
+    j = [lo*u/2, u*u]
+    for k in range(2, 6):
+        j.append((k-1)**2*u*u*j[k-2])
+    low = [F(".01308"), F(".02159"), F(".04197")]
+    for k, v in zip((4, 3, 2), low):
+        assert j[k] > v*v
+        assert j[k+1]*(hi/lo if k % 2 else 1) < F(".686")**2*j[k]
+    assert F("3.41")*low[0] > F(".0446")
+    assert 2*low[1] > F("3.3")*low[0]
+    assert 6*low[1] > F("9.72")*low[0]
+    assert 6*low[2] > 7*F("2.72")*low[0]
+
+    def log1p(x):
+        y = x/(2+x)
+        assert 0 < y < 1
+        return 2*sum(y**i/i for i in range(1, 33, 2))
+
+    def integral(x):
+        return ((1+x)**2*log1p(x)-x-3*x*x/2)/(2*x*x)
+
+    gain = log1p(F(".0446")*a/F(".564")**8-1)
+    gain += sum(integral(c*a) for c in (F("3.3"), 7, F("2.72")))
+    assert gain > (F(".686")*a/3+a*a/6)*(1/H+1/(2*t))
+
+
 def check_cap():
     qs = range(16, 33)
     t = root(H**3)[1]
@@ -215,6 +251,7 @@ def check_negative():
 if __name__ == "__main__":
     check_lattice()
     check_strip()
+    check_rate()
     check_rounded_bridge()
     check_cap()
     check_negative()

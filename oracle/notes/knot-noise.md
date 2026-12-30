@@ -11504,7 +11504,7 @@ the infimum of $E H$ among the
 [pathwise upper estimates](#a-limit-on-pathwise-estimates-from-short-windows)
 using $r$ cells, and $L_r$ for the supremum with inequalities
 reversed, allowing the corresponding lower end costs.
-There is $0<\rho<1$ such that
+There is $0.564<\rho<1$ such that
 $$
  \lim_{r\to\infty}(U_r-P_G)^{1/r}
  =\lim_{r\to\infty}(P_G-L_r)^{1/r}
@@ -11513,8 +11513,9 @@ $$
  =\rho\qquad(0<p<\infty).
 $$
 Thus estimating the failure probability determines the optimal
-rate for both local comparisons. This does not provide a useful
-numerical lower bound on $\rho$. A second AI agent reviewed
+rate for both local comparisons. The same rate equals
+$\inf_{r\ge79}(8.4 E A_r)^{1/(r+32)}$.
+A second AI agent reviewed
 the argument. No human has read this.
 
 **Numerical implication (Simulation).** The
@@ -11530,23 +11531,110 @@ of length at least 79. Indeed all paths visit both strips of
 such a subblock, and optimal paths are almost surely unique.
 Consequently $q_{r+s}\le q_r q_s$. The limit $\rho$ exists
 and equals $\inf_{r\ge1}q_r^{1/r}$ by subadditivity of the
-logarithms. It is less than one by a successful block of 160
-cells.
+logarithms. It is less than one by the
+[explicit success bound](#a-quantitative-common-cut-bound).
 
-To see $\rho>0$, use $r=20n+2$ and the
-[two-choice construction](#a-lower-bound-on-the-error-from-local-comparisons)
-with preferred sites $20j,20j+1$ at every layer $0\le j\le n$
-and no exceptional sites. Use the same height and prefix
-requirements. The probability is at least $e^{-Cr}$ by the
-same sequential argument. The paths from 0 to $20n$ and 1 to
-$20n+1$ then use only their respective preferred sites. Indeed
-the same replacement by preferred sites works since adjacent
-layer gaps are 19 to 21. In the comparison to the constant sign,
-each sign change costs at least $9h^3$ after subtracting the
-tangent at 20, with no outer boundary error. The bound
-$88h\epsilon(a+1)$ for the height errors with $a\ge1$ changes
-still applies. The two winners are disjoint, proving the claim
-since the root limit exists.
+**A lower bound on the rate.** In fact $\rho>0.564$. Use
+$r=16n+9$ sites. Call every eighth site, starting at zero,
+preferred. Require the minima $W_i$ at other sites to be
+nonnegative. Put $a=0.3$. Off the preferred sites put
+$v_i=1.3((i\bmod 8)-4)$. On the preferred sites require
+$$
+ v_0=v_8=0,\qquad v_{i+16}=v_i+32W_i,\qquad
+ |v_{i+16}|\le16a=4.8 .
+$$
+Include the last two preferred sites in this recursion.
+Each preferred minimum lies in an interval of length $a$
+inside $[-a,a]$ determined by earlier cells.
+
+Use the raw cost to minimise in the
+[local replacement](#a-quantitative-common-cut-bound).
+On an edge from $i$ to $j=i+p$ subtract $16^2ph^2/6$ and add
+the potential difference $(v_i+16W_i)-(v_j+16W_j)$. This gives
+$$
+ \frac{p(p^2-16^2)h^2}{6}
+ +v_i+32W_i-v_j+(p-16)(W_i+W_j).
+$$
+For $p=16$ this is nonnegative and is zero on preferred sites.
+For $m=p-16>0$ the middle terms are at least $v_{i+16}-v_j$.
+If neither endpoint is preferred this is at least $-1.3m$.
+If exactly one is preferred the bound improves to $-1.3m+0.4$
+since a step incident to a preferred site raises $v$ by at
+most $0.9$. If both are preferred use $-9.6$ and $m\ge8$.
+The last term costs at worst $0.3m$ per preferred endpoint.
+The first term exceeds these losses in all three cases, by
+substitution for $m=1,\ldots,16$. Thus the paths taking
+only gaps of 16 from 0 and 8 to $16n$ and $16n+8$ respectively
+are optimal and disjoint.
+
+Write $t=7h$, $f(x)=xe^{-x^2/(2t)}$, $c=2/(t\sqrt{2\pi t})$.
+Between preferred cells the transition from $y$ to $x$ staying
+above zero has density at least $c f(y)f(x)$ for $x,y>0$,
+by reflection and $\sinh u\ge u$. Including these factors on
+either side, the density in the minimum $w$ of an interior
+preferred cell is bounded below by
+$$
+ M(w)=\frac{2c}{h}\int_{x,y\ge\max(w,0)}
+ f(x)f(y)(x+y-2w)\phi_h(x+y-2w)\,dx\,dy ,
+$$
+with $\phi_h$ the centred normal density of variance $h$.
+
+Put $u=7h/8$, $J_k=\int_0^\infty s^k e^{-s^2/(2u)}ds$
+and $C=c/(3h\sqrt{2\pi h})>3.41$. For $w\le0$ set $s=x+y$.
+For $w\ge0$ set $s=x+y-2w$. At fixed sum bound $x^2+y^2$
+by its maximum on the integration interval. Integrating $xy$
+at that sum gives
+$$
+ M(w)\ge C\int_0^\infty e^{-s^2/(2u)}
+ \begin{cases}
+ (s^4-2ws^3)e^{(2sw-2w^2)/h},& w\le0,\\
+ (s^4+6ws^3+6w^2s^2)e^{-(sw+w^2)/t},& w\ge0
+ \end{cases}
+ ds .
+$$
+For each monomial $s^k$ apply Jensen, replacing $s$ in the
+exponential by $J_{k+1}/J_k$. At $k=4,3,2$ respectively,
+$J_k$ exceeds $0.01308,0.02159,0.04197$, and all three ratios
+are below $0.686$. Consequently for $b=|w|$,
+$$
+ M(w)\ge 0.0446
+ \begin{cases}
+ (1+3.3b)e^{-2(0.686b+b^2)/h},&w\le0,\\
+ (1+7b)(1+2.72b)e^{-(0.686b+b^2)/t},&w\ge0.
+ \end{cases}
+$$
+
+Change integration variables from preferred minima to
+$v_{i+16}/32$, with unit Jacobian. These variables range over
+$[-a/2,a/2]$. For the first preferred cell take a minimum
+in $[-a/2,-a/4]$ and an exiting height in $[1,2]$.
+For the last, restrict both endpoints to $[1,2]$. Their
+factors have uniform positive lower bounds. This also holds
+for any fixed number of interior factors, so out of $2n$
+interior cells omit the first two at a constant cost.
+Normalise the remaining integration as independent uniforms
+for the potential variables. Each remaining $w$ is the
+difference of two such uniforms, with density
+$(a-|w|)/a^2$. They need not be independent. Apply Jensen
+to the product via the sum of its logarithms. For a fixed
+$c_0>0$ we obtain
+$$
+ q_{16n+9}\ge c_0\big(a\exp(E\log M(w))\big)^{2n-2}.
+$$
+For $x>0$ put
+$$
+ I(x)=\int_0^1(1-v)\log(1+xv)\,dv
+ =\frac{(1+x)^2\log(1+x)-x-3x^2/2}{2x^2}.
+$$
+Thus
+$$
+ \log a + E\log M(w)
+ \ge\log(0.0446a)+\sum_{d=3.3,7,2.72} I(da)
+ -(0.686a/3+a^2/6)(1/h+1/(2t))>8\log(0.564).
+$$
+The [rational checks](../sim/homogeneous/check-finite-scores.py)
+use the positive series for $2\operatorname{arctanh}(x/(2+x))$
+to bound $\log(1+x)$ from below.
 
 **Small positive spreads.** For $0<\delta<1$ we have
 $$
@@ -11581,6 +11669,12 @@ For the upper estimate, $A_r$ is at most a constant times the
 sum of one plus the cell radii. Its norms of every fixed
 order at least one are $O(r)$. Apply Hölder with the indicator
 of failure and let the moment order tend to infinity.
+
+For the infimum formula apply the
+[bridge product](#multiplying-disagreements-across-a-short-bridge)
+repeatedly to blocks of one fixed length $r$.
+This gives $\rho\le(8.4 E A_r)^{1/(r+32)}$. The reverse bound
+for the infimum follows by taking $r$ to infinity.
 
 **Upper estimate on local errors.** Use the maximum or
 minimum of $(B(0,j)-B(1,j))/h$ for $r-32\le j\le r-1$ as $H$.
