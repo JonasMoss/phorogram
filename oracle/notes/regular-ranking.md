@@ -1372,3 +1372,12 @@ positive cell probabilities. Thus the $Q_m$ of section 13.2
 has mean $-1/(2n)$. Build with
 <code>lake build RegularSecond.AIC.LogLocal</code>.
 No human has read this proof.
+
+**Lean.** [<code>LogScore.global_scores</code>](../lean/RegularSecond/AIC/LogGlobal.lean)
+bounds both absolute remainders by $3n^3$ for every sample in
+$(0,1]^n$ when $1\le m\le n$ and $c\ge1/n$. Positive empirical
+heights, mixed heights and population heights lie in $[1/n,n]$.
+An empty raw cell contributes zero to training. Also $p_j\ge1/n^2$,
+so $Z_m\le n^3$. Build with
+<code>lake build RegularSecond.AIC.LogGlobal</code>.
+No human has read this proof.

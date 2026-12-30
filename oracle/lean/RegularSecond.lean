@@ -36,6 +36,7 @@ public import RegularSecond.AIC.Squared
 public import RegularSecond.AIC.Selector
 public import RegularSecond.AIC.LogMenu
 public import RegularSecond.AIC.LogLocal
+public import RegularSecond.AIC.LogGlobal
 public import RegularSecond.Noise.Share
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main
