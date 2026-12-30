@@ -9605,16 +9605,13 @@ Let $b_s=E B_s$ for the [complete optimum](#the-leading-constant-for-a-prescribe
 and let $q$ be the probability that the $32^2$ optimal paths
 between the boundary strips of a block of 416 sites lack a
 common cut anywhere in that block. For every integer $a\ge1$ put
-$L=48+416a$. Then
+$L=48+416a$. Write $D(t)=B(0,t)-B(64,t)$ and let $C$ be
+the expected range of $D(j)$ on $80\le j\le111$. Then
 $$
- \left|7.6 P_G-(b_{L+64}-b_L)\right|\le775 q^a.
+ \left|7.6 P_G-(b_{L+64}-b_L)\right|\le C q^a .
 $$
-In particular a sufficient pair of deterministic bounds for
-$P_G<0.872$ is
-$$
- q\le0.002,\qquad b_{944}-b_{880}<6.624 .
-$$
-Indeed $6.624+775(0.002)^2=6.6271<7.6(0.872)$.
+The [cost of inserting a cut](#the-cost-of-inserting-the-missing-start)
+bounds $C$ and gives sufficient targets on $q$ and $b_{944}-b_{880}$.
 Both deterministic bounds remain open. The
 [stored-bit test](#testing-the-two-finite-expectations-with-stored-bits)
 addresses the second one statistically. Three other AI agents
@@ -9637,18 +9634,9 @@ intervening path is optimal. The shared suffix therefore
 cancels and $D(t)=D(L+64)$ for all those $t$.
 
 The initial range uses only cells up through 111, hence is
-independent of all block tests. Its expectation is below 775.
-For $i=0,64$ put
-$K_i=2d\sum_{s=i}^{111}(D_s+Y_s)$. For every endpoint
-$j$ on the strip the cell coefficients and cubic penalties give
-$$
- -K_i-(111-i)h(2d)^2/6\le B(i,j)\le K_i.
-$$
-Sum the two interval lengths. Since
-$E(D_s+Y_s)\le\sqrt{3h}<0.6$ and $h(2d)^2/6<0.287$, the
-expected sum is below
-$2(3.8)(112+48)(0.6)+(111+47)(0.287)<775$.
-Consequently $|E D(t)-E D(L+64)|\le775q^a$ for every
+independent of all block tests. Its mean is finite by the
+cell moment bounds and the finite number of paths.
+Consequently $|E D(t)-E D(L+64)|\le C q^a$ for every
 $t\ge L+64$. Average over $t=L+64,L+128,\ldots$.
 Stationarity gives $E D(t)=b_t-b_{t-64}$, so telescoping
 and $b_s/s\to hP_G$ give the claim since $64h=7.6$.
@@ -9731,6 +9719,92 @@ The [stored-bit terminal test](#testing-the-two-finite-expectations-with-stored-
 controls both rounding and sampling errors.
 Neither calculation proves the deterministic comparison.
 
+#### The cost of inserting the missing start
+
+**Result (Computer-assisted).** The initial range in the
+[two finite scores](#two-ordinary-finite-scores) has mean below $19.6$.
+Consequently a sufficient pair of deterministic bounds for
+$P_G<0.872$ is
+$$
+ q\le1/79,\qquad b_{944}-b_{880}<6.624,
+$$
+since $6.624+19.6/79^2<7.6(0.872)$. The
+[integer checker](../sim/homogeneous/check-cut-insertion.py)
+encloses a sum of 57,090 positive terms. A second AI agent
+reviewed the local replacements and the cell moment argument.
+No human has read this.
+
+**Local replacements.** For $80\le j\le111$ we have
+$D(j)\ge B(0,64)$ by concatenation. The excess is the cost of
+requiring the optimum to visit 64. On any optimal list from 0
+to $j$, take the last cut $x\le48$ and first cut $y\ge80$.
+Then $17\le x\le48$, $80\le y\le111$, and there are at most
+two intervening cuts since all of them lie in $49,\ldots,79$.
+The only case with none has $x=48$ and $y=80$.
+
+Compare that portion with a path through 64. On each side use a
+single edge for a span below 32, and otherwise the average score
+over all feasible two-edge splits. One exception improves the
+bound when $33\le x\le36$. There the original prefix from 0 to
+$x$ has exactly two edges. Include those edges and replace the
+entire portion from 0 to 64 by four edges of length 16. Use the
+same rule on the right as before. Each average is at most the
+best available replacement score. Let $U$ be the maximum original
+minus replacement score over these comparisons. Unchanged edges
+cancel, so $D(j)-B(0,64)\le U$ on the whole initial strip.
+
+**Moment bound.** Write $\tau=h^{3/2}$ and use the
+[linear and radial cell weights](#a-covariance-change-across-fourteen-cells)
+with the missing duration zero at an endpoint.
+Each comparison has the form
+$$
+ t+\tau\sum_{i=0}^{111}\{f_iZ_i+a_i R_i\},
+$$
+where $t$ is the replacement cubic cost minus the original one.
+We have $\sum_i a_i=0$ because the two lists span the same length.
+To every comparison multiplied by $\beta=0.95$ add the same
+mean-zero correction
+$$
+ -\beta\tau\sum_i\{F_i Z_i+A_i(R_i-E R_i)\}
+ +\frac12\sum_i(v_i-1)(3-R_i^2).
+$$
+Here $F_i,A_i$ and $v_i$ are the three fixed arrays in the
+checker. This preserves the expected maximum after scaling.
+The checker bounds the sum of exponential moments after also
+subtracting $19.6\beta$ by less than one. Jensen now gives
+$E U<19.6$.
+
+At cell $i$ the quadratic term replaces the variance of each
+Gaussian by $1/v_i$, with log cost
+$3(v_i-1-\log v_i)/2$. Bound the logarithm below by the
+alternating series for $\log(1+d)$ through degree 18, with
+$d=v_i-1\in[0,1/4]$. The radial centring uses the original
+$E R=2\sqrt{2/\pi}$.
+
+Set $M=2\operatorname{lcm}(1,\ldots,16)$,
+$p=M(a_i-A_i+|f_i-F_i|)$, $q'=M(a_i-A_i-|f_i-F_i|)$ and
+$\lambda=(\beta\tau/M)^2/v_i$. Both weights are integers.
+Using the [cut moment expansion](#a-matrix-using-only-the-previous-duration)
+with either sign, put
+$$
+ H(p)=\sum_{n\ge0}u_n,\quad
+ u_0=1,\quad u_1=p\sqrt{2\lambda/\pi},\quad
+ u_n=\lambda p^2 u_{n-2}/n .
+$$
+The uncentred cell factor after changing variance is
+$$
+ \frac{pH(p)-q'H(q')}{p-q'},\qquad
+ (1+\lambda p^2)H(p)+u_1\quad\text{when }p=q'.
+$$
+Indeed conditional on the original radius the first coordinate
+is uniform between its negative and positive values. Expand the
+exponential there and use the Maxwell moments. The checker retains
+degrees through 171, with $\lambda p^2,\lambda(q')^2\le16$,
+so each remaining series costs at most the last two absolute terms.
+For a deterministic exponential it uses
+$e^v\le(1-v/2^{32})^{-2^{32}}$ at $v<2^{32}$. The resulting
+sum is at most $0.982596$.
+
 #### Rounding the two finite scores
 
 **Result (Computer-assisted).** Keep $d=1.9,m=16,h=19/160$.
@@ -9743,7 +9817,7 @@ $$
 Here $b^\#_s$ and $P^\#$ are the same expectations and limiting
 pressure under the rounding below, in the original score units.
 In particular $b^\#_{944}-b^\#_{880}<6.6105$ would suffice for
-the second of the [two finite inequalities](#two-ordinary-finite-scores).
+the second of the [two finite inequalities](#the-cost-of-inserting-the-missing-start).
 The [rational checker](../sim/homogeneous/check-finite-scores.py)
 checks the constants and constructs the law. A second AI agent
 reviewed these bounds. No human has read this.
