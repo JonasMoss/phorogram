@@ -152,6 +152,7 @@ width-and-price	keep	oracle/sim/homogeneous/check-local-sharing.py	4339	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-slopes.py	507	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-strips.cpp	1520	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-triples.py	521	0
+width-and-price	keep	oracle/sim/homogeneous/check-local-vectors.py	236	0
 width-and-price	keep	oracle/sim/homogeneous/check-three-bin.py	421	0
 width-and-price	keep	oracle/sim/homogeneous/check-three-noise.py	1097	0
 width-and-price	keep	oracle/sim/homogeneous/knot-pooling.cpp	1414	0

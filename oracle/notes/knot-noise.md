@@ -3311,6 +3311,206 @@ $[\mu-\epsilon,\mu+\rho+\epsilon]$. This construction
 does not round the transition scores separately, which
 could destroy the quadratic structure.
 
+#### Why one upper vector fails
+
+**Proposition (Paper).** Take $d=1.9$, $m=16$, $h=d/m$.
+Even using the full cell-minimum pressure for $F$ and adding
+any [order correction](#a-correction-for-minima-in-the-wrong-order)
+(MO), the test (SC) with just one upper vector in (PV) for $G$
+gives less than $0.501<r_*$. This holds also with the finite
+upper alphabet and its clipping charge. An independent AI agent checked the proof. No human has read this.
+
+Write $P_F$ for the pressure with the original $F$ edges,
+$B$ for (MO) and
+$$
+ U(v)=h^{-1}E\max_{i\to j}\{v_i+f_x(i,j)-v_j\}
+$$
+for the upper certificate. Support matching forces all entries
+of $v$ finite, since a nonempty support invariant under one
+step of $G$ contains every state. We show
+$$
+ U(v)>4.20,\qquad P_F\le3.95,\qquad B<0.751 .
+$$
+
+**Balancing a single cycle.** Use only duration $q=32$. Set
+$Z=(Y-D)/\sqrt h$, $L=2\min(D,Y)/\sqrt h$ for one cell.
+Then $Z$ is standard normal and $L$ is half-normal. Indeed
+their joint density at $z,l$, $l>0$, is
+$(|z|+l)\varphi(|z|+l)$ by reflection. On the event $A$
+where $L$ is in its upper $1/q$ tail, take the cut back
+into the same duration. Otherwise, writing $F_0,F_1$ for
+the distribution functions of $Z$ conditional on $A^c,A$,
+take the continuation of age $q-k$ with
+$$
+ k=1+\lfloor (q-1)F_0(Z)\rfloor .
+$$
+Every cycle edge thus has probability $1/q$, so the potential
+terms cancel. The deterministic terms sum over the cycle to
+$-2\int_0^{qh}(t-qh/2)^2\,dt$, giving $-(qh)^2/6$ per unit time.
+
+In units of $\sqrt h$ per unit time the noise reward is
+$q(|Z|+L)$ on $A$ and $2(k-q/2)Z$ otherwise. Compare with
+$2q(\Phi(Z)-1/2)Z$, of mean $q/\sqrt\pi$ by integration
+by parts. On $A$ the gain is at least $qL$. On $A^c$ use
+$$
+ k-q\Phi(Z)=\left(\tfrac12-\{(q-1)F_0(Z)\}\right)
+             +\left(\tfrac12-F_1(Z)\right),
+$$
+where braces denote fractional part. The first term has
+conditional second moment $1/12$ and the second is bounded
+by $1/2$ in absolute value. Thus Cauchy-Schwarz gives
+$$
+ U(v)\ge -(qh)^2/6+
+ \sqrt h\left(q/\sqrt\pi+2.5-1/\sqrt3-\sqrt{2/\pi}\right)
+ >4.20 .
+$$
+Indeed the upper threshold $z_*$ satisfies
+$\overline\Phi(z_*)=1/64$ and $z_*<2.155$, hence
+$E[L\mid A]=64\varphi(z_*)>64\varphi(2.155)>2.5$. The maximum
+defining $U$ is convex in $D,Y$, so unbiased rounding after clipping cannot
+lower the clipped mean. The clipping loss is covered by the
+[usual charge](#finite-alphabets-for-both-scores), since each
+coordinate slope before dividing by $h$ has magnitude at
+most $2mh$.
+
+**A pressure bound for the lower graph.** For a fixed path
+of indices condition only on the phases at its cuts. To
+each $F$ edge $i\to j=i+q$ add the terms from
+[(SC)](#reading-one-cell-at-a-time) with one extra difference,
+$$
+ 2p_jw_j-2p_iw_i+2h\sum_{k=i+1}^j B_k-h(w_j-w_i).
+$$
+Here $B_k=W(kh)$. This changes the total by a path-independent
+variable of mean zero at fixed end sites. The adjusted score is
+$$
+ H=N^2/l-l^3/12+J,
+ \quad
+ N=Y_i+\sum_{k=1}^{q-1}Z_k-D_j,
+ \quad
+ J=aY_i+\sum_{k=1}^{q-1}(a-2kh)Z_k+bD_j ,
+$$
+where $Z_k$ are the whole-cell increments from cell $i+k$,
+$r=h-p_i$, $s=p_j$, $l=(q-1)h+r+s$,
+$a=qh-r+s$, $b=qh+r-s$. Conditionally the increments here
+are independent normals of variance $h$ and the endpoint
+variables are independent Rayleighs scaled by $\sqrt r,\sqrt s$.
+The adjusted scores are conditionally independent along the
+path since neighbouring edges use opposite sides of a minimum.
+
+A standard Rayleigh $R$ has
+$\log E\exp(tR)\le t\sqrt{\pi/2}+t^2/2$ for all real $t$.
+Indeed under the exponential tilt integration by parts gives
+$E_t R=t+E_t(1/R)$. The derivative is
+$1+\operatorname{Cov}_t(R,1/R)\le1$. Thus for exponential
+moments of linear combinations we may replace the endpoint
+variables by independent normals, keeping the means and
+increasing the variances to $r,s$ respectively. The same
+upper bound works for $E\exp(\lambda H)$ with $\lambda=2/5$, by writing
+$\exp(\lambda N^2/l)$ as the expectation of
+$\exp(\sqrt{2\lambda/l}\,gN)$ over a fresh standard normal $g$.
+
+For the normal comparison put $u=\sqrt{\pi h/2}$,
+$x=\sqrt{r/h}$, $y=\sqrt{s/h}$. We have
+$$
+ \begin{aligned}
+ EN&=u(x-y),& EJ&=u[ qh(x+y)-h(x-y)^2(x+y)],\\
+ \operatorname{Var} N&=l,&
+ K=\operatorname{Cov}(N,J)&=(r-s)(h-r-s),\\
+ V_J=\operatorname{Var} J&\le l^3/3+lh^2+h^3/2 .
+ \end{aligned}
+$$
+For the last line, the midpoint sum for $(l-2t)^2$ on
+$[0,l]$ with pieces $r,h,\ldots,h,s$ is at most its integral.
+The endpoint coefficients increase the sum by at most
+$(2l+h)[r(h-r)+s(h-s)]$.
+
+Completing the square gives
+$$
+ \log E e^{\lambda H}
+ \le -\tfrac12\log(1-2\lambda)-\lambda l^3/12
+ +\lambda EJ+\lambda^2 V_J/2+
+ \frac{\lambda(EN+\lambda K)^2}{l(1-2\lambda)} .
+$$
+Here $|K|\le2h^2|x-y|$, and for feasible edges
+$$
+ \frac{(u+2\lambda h^2)^2}{l(1-2\lambda)}
+ \le\frac{(u+2\lambda h^2)^2}{d(1-2\lambda)}
+ <0.52.
+$$
+Put $z=x+y$. To bound the terms involving the means, use
+$$
+ uqh z+0.52(x-y)^2
+ =uqh z-0.52z^2+1.04(x^2+y^2)
+ \le \frac{(0.432qh)^2}{2.08}
+       +1.04\left(1+\frac{p_j-p_i}{h}\right).
+$$
+The phase differences telescope. Since $l\le34h$, we have
+$\lambda^2(lh^2+h^3/2)/2<0.005$. Define
+$$
+ W_q=\sqrt5\exp\left(0.005
+ +0.4\left[1.04+\frac{(0.432qh)^2}{2.08}\right]
+ -\max(d,(q-1)h)^3/150\right).
+$$
+Thus the conditional exponential moment of a feasible path sum
+is at most $e^{0.416}$ times the product of these weights.
+This estimate conditions only on phases at the specified
+cuts. Give infeasible paths zero in the exponential sum.
+Their exclusion lets us halve $W_{16}$ after averaging the
+phases, since each run of $j$ such steps requires $j+1$
+independent continuous phases in order, with probability
+$1/(j+1)!\le2^{-j}$. Distinct runs use disjoint phase sets.
+
+With this halving, $\sum_{q=16}^{33} W_q\exp(-3.95\lambda qh)<0.991$.
+To check it, replace $\sqrt5$ by $2.237$ and each negative
+exponential by the reciprocal of the Taylor sum through
+degree 12 at the corresponding positive argument. Consequently
+the products of the weights $W_q\exp(-3.95\lambda qh)$ over
+paths of any fixed span sum to at most one, by induction on
+the span starting with the empty path. Thus the expected
+exponential at $\lambda$ of the maximum adjusted score on $n$
+steps is at most $e^{0.416+3.95\lambda nh}$. Jensen and passage
+to the limit give $P_F\le3.95$.
+
+**Bounding the correction.** In (MO) fix endpoints $0,n$
+and one unpriced optimal path chosen from the cell triples.
+The minimum there is at most $G(0,n)-G_p(0,n)$, itself at
+most the sum of the prices on this path. After subtracting
+the charges, each selected term is at most the conditional mean of its
+$D_i$ in (MO), now denoting the wrong-order cost. Taking
+expectations bounds the numerator by the expected sum of
+these costs on the selected edges.
+
+Put $X_i=D_i/(2d\sqrt h)$ for the charged edges and zero
+elsewhere. Then $\Pr(X_i>z)\le8\overline\Phi(z)^3$ for
+$z\ge0$. Indeed, if $t_i\ge1/2$, this event requires an excess
+above $z\sqrt h$ both for the minimum on the first half of
+the left cell and for the endpoint of the right cell.
+If $t_i<1/2$ use the reflected tests. The two cells are
+independent and the scaled endpoint excess is half-normal.
+The scaled first-half excess has law
+$(|g|-|g'|)_+/\sqrt2$ for independent standard normals,
+by looking both ways from the midpoint. Its tail is
+$2\overline\Phi(z)^2$ by rotation.
+
+With $\rho=n-2m+1$ there are at most $\rho/m$ selected
+charged edges by spacing, and at most $\rho$ candidates.
+Clip at $0.9$ and pay the excess on all candidates, obtaining
+$$
+ B\le2\sqrt h\left(0.9+
+  8m\int_{0.9}^\infty\overline\Phi(z)^3\,dz\right)
+ \le2\sqrt h\left(0.9+\frac{8m(0.185)^3}{3(1.43)}\right)
+ <0.751 .
+$$
+The hazard $\varphi/\overline\Phi$ is increasing by the
+normal tail bound and exceeds $1.43$ at $0.9$, since
+$\varphi(0.9)>0.265$ and $\overline\Phi(0.9)<0.185$.
+All decimal normal estimates above follow by integrating
+the Taylor bounds of degrees 19 and 20 for $e^{-x}$ at
+$x=t^2/2$, with $3.14159<\pi<3.14160$.
+
+The [rational checks](../sim/homogeneous/check-local-vectors.py)
+reproduce these decimal inequalities and the height menu bound.
+
 #### All tilts from cell extrema
 
 **Theorem (Paper).** Both sides of [(EX)](#measuring-what-one-extra-interval-contributes)
