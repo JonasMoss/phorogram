@@ -9,6 +9,27 @@ import unittest
 
 
 class CutPressure(unittest.TestCase):
+    def test_signed_frontier(self):
+        """Two integrated tails for first length below 48, cart-propagation §8."""
+        def exp_lower(x):
+            return sum(x**k/math.factorial(k) for k in range(17))
+
+        # y=x/(1+sqrt(1-x^2)) for x <= 1/2.
+        y = F(27,100)
+        self.assertGreater(3*y*y, (1-2*y)**2)
+        self.assertGreater(1-y*y, 4*F(23,100))
+        # Lower tangent to sqrt(t) * (7/8 + 0.23*(t-6)) at 6.
+        z, slope = F(214,100), F(74,100)
+        self.assertGreater(6*F(7,8)**2, z*z)
+        self.assertGreater(6*(F(23,100)+F(7,8)/12)**2, slope*slope)
+        self.assertLess(4*F(2,5)/(slope*(1+z*z)*exp_lower(z*z/2)), F(4,100))
+        # Reflected increments on the two half-intervals.
+        u = F(28,100)
+        x = 2*u*(F(5,8)-u)*24
+        ratio = F(3,4)/exp_lower(x/3)
+        self.assertLess(ratio, 1)
+        self.assertLess(4*35*2*u/(48*(exp_lower(x)-1)*(1-ratio)), F(2,100))
+
     def test_ancestral_deletion(self):
         """Counting and numerical corollaries of (52) in cart-barrier.md."""
         def exp_lower(x, terms):

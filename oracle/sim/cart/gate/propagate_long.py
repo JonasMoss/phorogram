@@ -197,19 +197,29 @@ def offsets(cost):
 def frontier_caps(prices):
     """Price ceilings for arbitrary upper trees, cart-propagation.md §8."""
     assert SCALE==10**6 and 3634242**3 > 48*SCALE**3
+    assert [(i,n) for i,n,_ in prices] == [
+        (i,n) for n,a,b in [(48,12,96),(12,96,384)] for i in range(n*a,n*b)]
     # M(l) + 2 <= 0.719396 l throughout [26,384).
     assert all((price+2*SCALE)*n<=719396*i for i,n,price in prices if i>=26*n)
     assert 3634242*(719396*26+2740000)<2997453*26*SCALE
     # Stop at the first length below T. Check the maximum over all
     # labels with the reciprocal-length charge of (B), then add the
     # constant part using N/R <= 9/(4T). All prices are in millionths.
-    for T,h,g,limit in [(76,520000,7230332,2998947),
+    for T,h,g,limit in [(48,495200,6618821,3451642),
+                        (76,520000,7230332,2998947),
                         (96,533000,6591927,2760743),
                         (384,564000,6110360,2245381)]:
         assert all(4*i*n*price+3800000*T*n*n<=4*i*(h*i+g*n)
                    for i,n,price in prices if T*n<=4*i and i<T*n)
         assert 3634242*((4*T*h+9*g)*380+16*658*SCALE)<limit*4*T*380*SCALE
         print("frontier",T,"upper bound",limit,flush=True)
+    # For signed CART on R=35*2^k use E N <= 1.06 R/35. Take
+    # 2b^2=72 in the reflection bound, independently of the cutoff.
+    # M(l) + 72/l <= 0.445 l + 9.303 on every cell of [12,48).
+    assert all(i*n*price + 72*SCALE*n*n <= i*(445000*i + 9303000*n)
+               for i,n,price in prices if i < 48*n)
+    assert 3634242*(445000*72*35+6580000*35+9303000*72*106//100) < 2973308*72*35*SCALE
+    print("signed frontier 48 at 35 * 2^k upper bound",2973308,flush=True)
 
 
 def extend_slopes(program,pairs,large):

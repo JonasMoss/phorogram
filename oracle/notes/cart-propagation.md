@@ -401,6 +401,75 @@ The [driver](../sim/cart/gate/propagate_long.py) checks the caps by cross multip
 
 **Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the interval comparisons in `Layers.reflected_interval`, `Layers.reflected_charge` and `Layers.reflected_rebate`, the sibling induction step in `Layers.frontier_sibling` and the energy addition in `Layers.frontier_upper`. It checks the final comparisons at 26 and 76 in `Layers.adaptive_cap` and `Layers.cutoff_cap`. The reflection estimate, integration and terminal caps are outside Lean.
 
+### A ceiling at first length below 48
+
+**Computer-assisted.** Even at the first lengths below **48**, the current table cannot certify the target by averaging the upper tree. For $R=35\cdot 2^k$, $k\ge1$, take the genuine continuous **signed** CART splits above this frontier from a free Brownian root. Then
+$$
+       \frac L R E\left[G+\sum_{J\text{ terminal}} M(|J|)\right]
+                        < 2.973308 .                              \tag{C}
+$$
+This includes the common noise, the **full** squared noise on each upper split and the best label on every terminal interval even with hindsight. It is enough to obstruct a strict liminf proof. It does not bound the actual pruning risk from above. No human has read this and it has not had independent AI review.
+
+The previous fixed-threshold test with $T=48$, $h=0.4952$ and $g=6.618821$ gives only 3.451642. The improvement comes from counting leaves on one sequence of root lengths. Write $m=2^k$. We show $E N\le1.06m$, compared with $9R/192=1.640625m$ by balance alone. Taking $2b^2=72$ directly in the reflection proof of (B), in physical units,
+$$
+             E G\le 6.58R/72+E\sum_J72/|J|.
+$$
+The [driver](../sim/cart/gate/propagate_long.py) checks all 1,728 cells of $[12,48)$ at their left endpoints, using the maximum over all $82^2$ labels, to obtain
+$$
+        M(l)+72/l\le0.445l+9.303 .
+$$
+These inequalities give (C) since $3.634242(6.58/72+0.445+9.303\cdot1.06/35)<2.973308$.
+
+**How many extra leaves can a displaced split cause?** At depth $j$ put $e=l-R/2^j$ for the length error and $d$ for the absolute physical displacement of the split from the midpoint. The child errors are $e/2\pm d$, and
+$$
+          (e/2+d-12)_++(e/2-d-12)_+
+               \le(e-12)_++(d-6)_+ .
+$$
+If both terms are positive their sum is $e-24$. Otherwise use $e/2+d-12=(e-12)/2+d-6$. At depth $k$ the nominal length is 35. A node there with $l\ge48$ gives at most $l-47$ **extra** leaves beyond the one already counted. Indeed if its leaf count $n$ is two this is immediate, and if $n\ge3$, $192n\le9l$ implies $l\ge64$ and $n-1\le l-47$. The charge is thus at most $(e-12)_+$. Branches stopping early only reduce the count. Summing down from zero initial error gives
+$$
+       N\le m+\sum_{i\in\mathcal I}(d_i-6)_+,\qquad
+       \mathcal I=\{\text{internal nodes at depths }j<k\}.          \tag{D}
+$$
+There are at most $m-1$ such nodes. Only upper tests, lengths and signed winners have been used to reach them.
+
+**Bound the displacement given the midpoint.** Let $Z_0$ be the standardized noise at the midpoint of a reached interval of length $l$. Put $a=5/8$ and $\omega=(-Z_0/\sqrt l-a)_+$. After conditioning on this midpoint let $U(d)$ denote the physical noise above the chord of the half interval on the winning side, measured outwards from the midpoint. Put $x=2d/l$, $h=\sqrt{1-x^2}$ and $y=x/(1+h)\le0.27$. The winning noise above the whole chord in physical units is $(1-x)\sqrt l Z_0/2+U(d)$. Comparing the signed score with the midpoint as in [the displacement estimate](cart-barrier.md#the-matching-upper-bound-on-a-fresh-root), for $d>0$,
+$$
+ \frac{U(d)}d
+ \ge \frac{hd}{2(1+h)} +\frac{h-1+x}{x}\frac{Z_0}{\sqrt l}
+ \ge (1-y^2)d/4-(1-y)(a+\omega).
+$$
+If $d>t+4\omega$ for $t\ge6$, the last expression is at least
+$7/8+0.23(t-6)$. Indeed the coefficient of $\omega$ after substitution is $y-y^2\ge0$, the slope in $t$ is at least $0.23$, and the excess at six is $y(a-1.5y)\ge0$.
+
+The event that either side's $U(d)/d$ reaches this boundary somewhere at distance at least $t$ is increasing in the two half bridges. Under the [signed pin law](cart-walls.md#the-measure-at-the-winning-cut), fixed earlier pins and a fixed midpoint impose only upper tests on these bridges. Association bounds the probability above by the free probability. One can first use positive slacks at contacts and integrate over the midpoint. The resulting bound on the conditional mean of $(d-6-4\omega)_+$ passes to the contact limit by boundedness at fixed length and almost sure uniqueness of the winner, as in [equation (12)](cart-barrier.md#growing-numbers-of-generations).
+
+For a free half bridge the covariance identifies $U(d)/d$ with Brownian motion at time $1/d-2/l$. Reflection on both sides therefore bounds the tail by
+$$
+ 4\overline\Phi\big(\sqrt t (7/8+0.23(t-6))\big)
+ \le 4\overline\Phi(2.14+0.74(t-6)).
+$$
+The argument is convex on $[6,\infty)$ and its tangent at six gives the inequality. With $\phi$ the standard normal density, $\int_z^\infty\overline\Phi(v)\,dv=\phi(z)-z\overline\Phi(z)\le\phi(z)/(1+z^2)$ for $z>0$ by integrating by parts in the normal tail. Thus, given the signed ancestors, the mean excess is below $4\phi(2.14)/(0.74(1+2.14^2))<0.04$.
+
+**Pay for the exceptional midpoints.** With independent common noise restored write $X_1,X_2$ for the two Brownian increments from left to right over the halves. Then $-Z_0/\sqrt l=(X_2-X_1)/l$. For $q=48(4/3)^j$, $j\ge0$, all nodes with lengths $q\le l<4q/3$ have disjoint interiors by balance. Take $u=0.28$ and $b=(a-u)q/2$. At each node
+$$
+    l\omega\le (-X_1-u l/2-b)_++(X_2-u l/2-b)_+ .
+$$
+Use the two reflected processes from (A) on the whole root. For each sign all the relevant half intervals are disjoint, so no independence of these intervals is needed. This yields
+$$
+ \frac{4}m E\sum_{i\in\mathcal I}\omega_i
+ \le 4\cdot35\sum_q\frac{2u}{q(e^{u(a-u)q}-1)}<0.02 .
+$$
+The initial exponent is $4.6368$ and the ratio is bounded by $(3/4)e^{-4.6368/3}$. Together the two tails prove the claimed count in (D). The [rational checks](../sim/cart/gate/test_cut_pressure.py) use lower Taylor sums for the exponentials.
+
+**Scope.** Two variants have ceiling 2.973309 with the same root lengths.
+
+* For the actual absolute search and full upper payments, use the signed count until the first switch on each branch. The extra leaf count below a switch at length $l$ is at most $9l/192\le l^3/12$. The [switching estimate](cart-barrier.md#switching-to-signed-splits) at $r=12$ bounds the expected sum of these bias charges times $L/R$ by less than $4\cdot10^{-17}$. Apply the reflection bound to the actual partition and pay 9.303 times the count error.
+* For the [ten-curve recursion](cart-barrier.md#continuing-the-averaging-down-to-length-12) use its **capped** upper payments and replace all terminal prices by $M(l)$. These deterministic terminal prices lie in $[0,l^3/12]$ by the cell bound above. So the [telescoping estimate](cart-barrier.md#accounting-for-repeated-changes-of-law) for deletion applies to this modified score too. The genuine signed expectation dominates it up to the deletion error below $4\cdot10^{-17}$ in normalized units. Full squared payments in (C) dominate the capped ones there. The deletion argument requires bounded continuation costs and gives no such transfer for unbounded payments under the modified law.
+
+In particular, even with exact integration and no other losses a replacement for the current terminal prices would have to improve on their **maximum** by more than $0.02669$ per block on average along this sequence to reach 3 in the ten-curve recursion.
+
+**Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the local displacement implication in `Layers.signed_displacement`, the length and count inequalities in `Layers.displacement_children` and `Layers.extra_leaves`, and the final comparison in `Layers.signed_cutoff_cap`. The probability bounds, tree summation and numerical inputs are outside Lean.
+
 ### Why improving the truncated payments alone cannot reach three
 
 **Computer-assisted.** Keep the current table below 12 and the [physical slope rule](#above-the-location-table). Even allowing the full $(7/4)^2$ at every larger split, a continuation that minimizes the child sum over pins as specified below has a normalized limiting inferior **below 2.972599**. This obstruction concerns that continuation. It gives no upper bound on the risk of the actual tree. No human has read this and it has not had independent AI review.
@@ -454,6 +523,7 @@ Consequently at $n=1$ the previous induction bound holds with $v=6.676623$. Cont
 For the strongest estimate [generate the height table and average the locations](../sim/cart/gate/README.md#averaging-winning-locations). For the other columns and Lean run from the repository root with the project's Lean environment.
 
 ~~~sh
+python3 -B -m unittest oracle.sim.cart.gate.test_cut_pressure.CutPressure.test_signed_frontier
 python3 -B oracle/sim/cart/gate/propagate_long.py
 python3 -B oracle/sim/cart/gate/propagate_long.py --tangents
 lake build HaarRisk.CartLayers HaarRisk.CartRanges HaarRisk.CartWallStep

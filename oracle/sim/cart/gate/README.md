@@ -538,6 +538,8 @@ at cell 2333, whose raw price is 110301040 millionths.
 See the [mass calculation](../../../notes/cart-walls.md#averaging-the-two-line-prices)
 and [extension to arbitrary lengths](../../../notes/cart-propagation.md#8-one-long-root).
 
+The same run checks the [ceiling at first length below 48](../../../notes/cart-propagation.md#a-ceiling-at-first-length-below-48). The line starting with `signed frontier 48` uses the improved expected count on one sequence of root lengths. Run `python3 -B -m unittest test_cut_pressure.CutPressure.test_signed_frontier` for the two tail estimates.
+
 For a reproducibility check, these are SHA-256 digests for the
 output tables, including the final newlines. The reference run used
 separate passes for the Brownian integrals and the prices,

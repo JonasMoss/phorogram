@@ -1020,7 +1020,7 @@ Here $8^j-1\ge7j$. This proves (52). The [rational check](../sim/cart/gate/test_
 
 ## Continuing the averaging down to length 12
 
-**Paper.** To price smaller intervals retain a bounded number of additional nearby curves. The following estimate goes below the [obstruction for large terminal lengths](cart-propagation.md#a-test-on-the-entire-table). It has not had independent AI review. No human has read this.
+**Paper.** To price smaller intervals retain a bounded number of additional nearby curves. The following estimate reaches shorter terminal lengths. Even with this reduction the [ceiling at 48](cart-propagation.md#a-ceiling-at-first-length-below-48) requires stronger terminal prices than the current table. It has not had independent AI review. No human has read this.
 
 In (52) allow $r\ge8$. Choose $S\ge56$ and at every node retain precisely the ancestral cuts at distance **less than** $S$ from its closed interval. Pass on their exact curves with the new chord subtracted. One may omit any test with empty intersection. This rule needs only the stored curves, their pin positions and the new split, since distances cannot decrease on descent. Write $\widehat K_R(S,r)$ for the resulting expectation using the same terminal rule, for $R\ge4r$. Then
 $$

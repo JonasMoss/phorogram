@@ -528,4 +528,46 @@ theorem cutoff_cap {g w n R score L : ℝ}
   have h := mul_le_mul_of_nonneg_left hb hp
   linarith [mul_le_mul_of_nonneg_right hl hr.le]
 
+/-- At one signed split the excess displacement beyond six and
+four times the large midpoint slope forces a bridge crossing.
+Here y = x/(1+sqrt(1-x²)) with x twice the fractional displacement. -/
+theorem signed_displacement {y d t w v : ℝ} (hy : 0 ≤ y) (hu : y ≤ 0.27)
+    (hw : 0 ≤ w) (ht : 6 ≤ t) (hd : t + 4*w ≤ d)
+    (hv : (1-y^2)*d/4 - (1-y)*(0.625+w) ≤ v) :
+    0.875 + 0.23*(t-6) ≤ v := by
+  have hk : 0.23 ≤ (1-y^2)/4 := by nlinarith
+  have hc : 0 ≤ 0.625*y - 1.5*y^2 := by nlinarith
+  have hw' : 0 ≤ (y-y^2)*w := mul_nonneg (by nlinarith) hw
+  linarith [mul_le_mul_of_nonneg_left hd (show 0 ≤ (1-y^2)/4 by linarith),
+    mul_nonneg (sub_nonneg.mpr hk) (sub_nonneg.mpr ht)]
+
+/-- Two child lengths compared with half the nominal parent length. -/
+theorem displacement_children (e d : ℝ) (hd : 0 ≤ d) :
+    max 0 (e/2+d-12) + max 0 (e/2-d-12) ≤ max 0 (e-12) + max 0 (d-6) := by
+  have h₁ := le_max_left (0:ℝ) (e-12)
+  have h₂ := le_max_right (0:ℝ) (e-12)
+  have h₃ := le_max_left (0:ℝ) (d-6)
+  have h₄ := le_max_right (0:ℝ) (d-6)
+  rw [max_def, max_def]
+  split_ifs <;> linarith
+
+/-- Extra leaves in a subtree still active at nominal length 35.
+If there are three or more leaves, the sibling inequality gives l ≥ 64. -/
+theorem extra_leaves {l n : ℝ} (hl : 48 ≤ l) (hn : 4*48*n ≤ 9*l)
+    (hi : n ≤ 2 ∨ 3 ≤ n) : n - 1 ≤ l - 47 := by
+  rcases hi with h|h <;> linarith
+
+/-- Price ceiling along 35 times a power of two. The inputs include the
+integrated displacement and midpoint-slope tails, the count comparison,
+the reflected energy bound and the maximum over all table labels. -/
+theorem signed_cutoff_cap {g w n R score L m D Ω : ℝ}
+    (hr : 0 < R) (hl : L ≤ 3.634242) (hp : 0 ≤ L)
+    (hm : R = 35*m) (hd : D ≤ 0.04*m + 4*Ω) (ho : 4*Ω ≤ 0.02*m)
+    (hn : n ≤ m + D) (hg : g ≤ 6.58*R/72 + w)
+    (hs : score ≤ g + 0.445*R + 9.303*n - w) :
+    L*score < 2.973308*R := by
+  have hb : score ≤ (6.58/72+0.445+9.303*1.06/35)*R := by linarith
+  have h := mul_le_mul_of_nonneg_left hb hp
+  linarith [mul_le_mul_of_nonneg_right hl hr.le]
+
 end OracleCount.Cart.Layers
