@@ -1345,3 +1345,14 @@ n^{-8}$. [<code>AIC.budget</code>](../lean/RegularSecond/AIC/Squared.lean)
 uses $\Gamma/\gamma_n\to1$ to change scales for either sign of
 the difference. Apply the infinite-tail reduction and the secant
 argument of section 15.3. No human has read this proof.
+
+### 15.5 Likelihood on the integer menu in Lean
+
+**Lean.** [<code>LogScore.all_close</code>](../lean/RegularSecond/AIC/LogMenu.lean)
+proves that under <code>UnitH1</code> with $f\ge c>0$ on $(0,1]$,
+for all sufficiently large $n$, except with probability at most
+$2/n^{18}$, every menu cell satisfies $|u_j-p_j|\le n^{-7/24}p_j$.
+Indeed $4(20\log n)\le n^{-7/12}np_j$ throughout the menu.
+Apply the single-cell bound and sum over at most $n^2$ cells.
+Build with <code>lake build RegularSecond.AIC.LogMenu</code>.
+No human has read this proof.
