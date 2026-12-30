@@ -1028,18 +1028,18 @@ menu. For perfect correction use $B_m\le\int f^2$.
 Build with <code>lake build RegularSecond.AIC.Ranking</code>.
 No human has read this proof.
 
-**Lean.** [<code>AIC.both_costs</code>](../lean/RegularSecond/AIC/Cost.lean)
+**Lean.** [<code>AIC.unrestricted_lower</code>](../lean/RegularSecond/AIC/Fine.lean)
 proves the lower bound for the unrestricted search in squared error.
 For every $0<c<(1+3r)^{-1/2}$ and all sufficiently large $n$, every
 almost sure minimizer over all positive integers of either score
-with integrable loss satisfies $E L_{\hat m}\ge R^*+c\Gamma$.
+with measurable loss satisfies $E L_{\hat m}\ge R^*+c\Gamma$.
 By [<code>AIC.unrestricted_cost</code>](../lean/RegularSecond/AIC/Cost.lean),
 menu winners pay the cost in probability, and winners outside
 the menu pay at least as much by the curvature bound on loss.
 Integrate the nonnegative difference from hindsight, using the
 known mean value of hindsight. This argument avoids imposing
 any probability estimate on the event of selecting outside the menu.
-The matching upper bound and automatic integrability still use
+The matching upper bound still uses
 the paper tail argument. Build with <code>lake build RegularSecond.AIC.Cost</code>.
 No human has read this proof.
 
@@ -1128,4 +1128,18 @@ and almost surely $m\le D_n$ on every crowded grid with $k=8$
 and $m>n^4$. Sum $m$ times the crowding indicators. The expected
 summands are bounded by $(8F)^{16}n^{16}/m^7\le (8F)^{16}/(n^4m^2)$.
 Build with <code>lake build RegularSecond.AIC.Envelope</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.fine_comparison</code>](../lean/RegularSecond/AIC/Fine.lean)
+proves that for either squared-error score, eventually for every
+$m>n^4$ and $|t|\le 1/10$, the improvement
+$S_1-S_m+t(L_m-L_1)$ is at most $2m$ and is strictly negative
+unless the grid is crowded. At $t=0$ all counts competitive with
+one bin are thus bounded by $n^4+D_n$.
+[<code>AIC.winners</code>](../lean/RegularSecond/AIC/Fine.lean)
+deduces almost sure existence of unrestricted winners for all
+sufficiently large $n$ and integrability of every measurable
+selected loss, under <code>UnitH1</code>. Use
+$L_m\le A_m+\int f^2\le m+\int f^2$.
+Build with <code>lake build RegularSecond.AIC.Fine</code>.
 No human has read this proof.
