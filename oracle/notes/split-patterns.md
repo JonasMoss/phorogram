@@ -43,7 +43,7 @@ So the oscillation is not always small. For halving it is $\pm0.28$ percent of $
 
 So adding $(\frac12,\frac14,\frac14)$ to halving changes nothing, and adding $(\frac14,\frac12,\frac14)$ helps. In a [simulation](../sim/splitconst/add_pattern.txt) the cost falls from about $0.72$ to $0.61$. The two patterns have the same profile when each is used alone (Proposition 8).
 
-For several old patterns see [the counterexample in section 6](#6-a-missing-partition-with-no-limiting-gain).
+For several old patterns, [one missing partition can be harmless](#6-a-missing-partition-with-no-limiting-gain). [Theorem 10](#7-which-additions-lower-the-profile) gives the general criterion (**Paper**).
 
 ## 2. The profile
 
@@ -207,8 +207,8 @@ If the old menu has several patterns, step 2 fails. The places of the nodes then
 
 The extension of Theorem 9 to several old patterns fails. Adding halving
 can change exactly one partition, the fit by two halves. Its contribution
-per unit length vanishes. This answers the proposed test in
-[issue 11](https://github.com/JonasMoss/phorogram/issues/11).
+per unit length vanishes. For the general question in
+[issue 11](https://github.com/JonasMoss/phorogram/issues/11), see [Theorem 10](#7-which-additions-lower-the-profile).
 Theorem 9 for one pattern and [strictness for fractions](split-strict.md)
 still hold.
 
@@ -265,7 +265,244 @@ freedom. Both piece lengths occur in the old menu and their logs have
 irrational ratio. No independent AI referee has checked these paper
 arguments. No human has read this section.
 
-## 7. Open
+## 7. Which additions lower the profile?
+
+**Paper.** The test is local. Look at the knots that can occur in a
+window of a larger old tree. A difference at the root can disappear
+in the limit, as in section 6. A partition that cannot even be
+approximated inside a window gives a uniform gain. An AI agent checked
+the outline of the argument. The detailed proof has had no independent
+referee. No human has read this section.
+
+Write $S\subseteq T$ for nonempty menus satisfying (0) with a common
+$\eta$. Include both endpoints in the knot set of a partition. Call a
+partition of $[0,1]$ **visible from $S$** if its knot set is a Hausdorff
+limit of sets
+$$
+ \{0,1\}\cup(K\cap[0,1]),
+$$
+where $K$ is the knot set of a finite $S$-tree on **any** interval
+containing $[0,1]$. The root interval may change with the approximation.
+In particular, several cuts can approach the same point. The definition
+on any other window is by affine rescaling.
+
+**Theorem 10.** If every finite $T$-tree partition is visible from $S$,
+then $P_T=P_S$. Otherwise some $\kappa>0$ satisfies
+$P_T(x)\le P_S(x)-\kappa$ for every $x$.
+
+It suffices to consider countable menus. In each arity take countable
+dense subsets, keep the inclusion and one fixed old pattern, and retain
+the finitely many patterns of a witness to failure if there is one. The
+closure of the clipped knot sets is unchanged, since one can approximate each finite tree on the
+same root interval. Adding the window endpoints ensures continuity at
+the boundary. The Brownian infima are unchanged by path continuity, so
+the profiles are unchanged by Proposition 6 and a period from the fixed old pattern.
+
+### 7.1 Equality
+
+Suppose every finite $T$-tree partition is visible.
+
+**Periods.** Take two cells of such a partition with all four ends
+strictly inside the window. The $S$-cells containing their midpoints
+converge to these cells, since the nearest knots on either side converge
+to the two ends. The log ratio of their lengths therefore belongs to
+$\overline{H_S}$, the closed group of old delays. Make two such cells
+by sufficiently many cuts. Split one by any pattern of $T$, leaving the
+other as a reference. Subtracting the old log ratio from each new one
+gives $\log p\in\overline{H_S}$ for every piece $p$ of $T$. Hence
+$H_T\subseteq\overline{H_S}$, and $P_S$ has all these periods.
+
+**Interior blocks.** Fix $0<\gamma<1/4$ and a $T$-tree partition of
+$[0,1]$ of mesh less than $\gamma/2$. Except for length at most
+$2\gamma$ at the two ends, it is a union of blocks with the following
+properties.
+
+* Each block is a union of consecutive whole cells, has length $\ell$
+  in $[\eta\gamma,\gamma]$ and has $\log\ell\in\overline{H_S}$.
+* Its cells are made by an old tree on the block, allowing limits of
+  patterns of $S$.
+
+Indeed, in each approximating $S$-tree stop at the first nodes of length
+at most $\gamma$, or at an earlier terminal cell. Every stopped node has
+length at least $\eta\gamma$. Keep those wholly inside the window.
+For sufficiently good approximations all clipped gaps are shorter than
+$\gamma$, so a long terminal cell cannot be kept. Among nodes meeting the open window, at most one
+per end is lost and its clipped part is shorter than $\gamma$.
+
+Pass to a subsequence with the same number of kept nodes and convergent
+endpoints. Their descendant trees have bounded depth along this sequence.
+If the target has $N$ knots, a path of $N$ cuts would supply at least
+$N+2$ endpoints separated by at least $\eta^N\eta\gamma$, by stopping
+all siblings as soon as they branch off. Such a set cannot approach the
+$N$ knots. Arity is bounded too. Pass again to fixed shapes with
+converging patterns. All limiting block knots belong to the target,
+and each target knot strictly inside a block is attained there by
+Hausdorff convergence. Thus the cells agree exactly. For any one cell
+of length $a$ in a limiting block, $\log a\in H_T$ and
+$\log(a/\ell)\in\overline{H_S}$ by the two descriptions. This proves the
+claim about $\log\ell$.
+
+**Cost.** Use section 3 with $m=L$, $u(x)=x$ and $v=1$ on $[0,1]$.
+This is the cost per unit length in section 2 by Brownian scaling.
+Uniformly over intervals $I$ of length $\ell\ge\eta\gamma$, the old
+infimum satisfies, for fixed $0<\rho<1$,
+$$
+ V_I^S\ \ge\ \ell\,g_S(\log(L\ell))-\ell\rho^2/12-o_{\rm P}(1).
+$$
+Here the random error is one bound for all intervals. To see this,
+prune at the first nodes of length at most $\rho/L$. The extra bias
+is at most $\ell\rho^2/12$, noise cannot grow, and the minimum width is
+$\delta/L$ with $\delta=\eta\rho$. Apply Lemma 7. Its proof works
+verbatim for these $u,v$, using ordinary Brownian motion for $B$ and
+the bounded linear signal in the affine transport estimate. Squaring
+the bound costs $o_{\rm P}(1)$ since the means of the restricted roots
+are uniformly bounded by pruning and section 3.3. By (3) their squares
+differ from the means of the squared roots by at most $1/L$. Removing
+the width constraint in that expectation gives the displayed bound.
+Continuity on each fixed finite tree permits the limiting patterns in
+the blocks.
+
+A tree within $1/L$ of the $T$-infimum has cost $O_{\rm P}(1)$ since
+$g_T$ is bounded. The bias of one cell of width $a$ is $L^2 a^3/12$,
+so with probability tending to one the mesh condition holds. Discard
+the two end parts and sum over at most $1/(\eta\gamma)$ blocks.
+Proposition 6 and the period calculation give
+$$
+ V_{[0,1]}^T\ \ge\ (1-2\gamma)P_S(\log L)-\rho^2/12-o_{\rm P}(1).
+$$
+The lower bound passes to the mean by nonnegativity and boundedness of
+the deterministic terms. Let $L$ tend to infinity along any fixed phase
+of a common period, then let $\rho,\gamma$ decrease to zero. This gives
+$P_T\ge P_S$. Inclusion gives the reverse inequality.
+
+### 7.2 Strict gain
+
+Let $K$ be the knot set of a finite $T$-tree that is invisible from
+$S$, including $0,1$. Use **total** Brownian costs on $[0,L]$. We give
+the changes to [the block argument for fractions](split-strict.md#2-proof)
+in detail, since the old trees can make clusters of cuts and the
+position of the new tree depends on the path.
+
+**A fixed loss for missing a mark.** Write $\beta$ for the bias of $K$
+on the unit interval. There is at least one inner knot. Every proper
+subset retaining both ends has strictly larger bias, by strict
+superadditivity of the cube. Choose $0<d<1/16$ so that the least such
+increase times $\eta^3$ exceeds $8d$. Choose $a>0$ smaller than the
+distance of $K$ from the closure in the definition of visibility and
+smaller than a third of the shortest target gap.
+
+Consider a window $J$ of length $s\in[\eta,1]$ and use relative
+coordinates in it. Take an old tree on an interval containing $J$. If
+every cut inside $J$ lies within $a$ of a mark of $K$, at least one
+inner mark has no cut within $a$. Regard both ends as
+occupied. For each consecutive pair of occupied marks a distance $b$
+apart, a single cell spans at least $s(b-2a)$ of the window.
+These cells are distinct because each occupied inner neighborhood has
+a cut. Thus even the bias, counting the full cells, is at least
+$\beta s^3+6d$ after decreasing $a$ if necessary, by continuity for
+the finitely many subsets.
+
+**Allow the new cuts one block at a time.** Take disjoint blocks of
+radius $R+2$ in $[0,L]$, with $R$ large and $\eta R>1$. Initially allow
+only $S$. In an activated block allow $T$ at any node wholly contained
+in that block. Write $e,e'$ for the infima just before and after
+activating the block centered at $c$. All costs are measurable by
+countability. The earlier blocks can be arbitrary.
+
+Use a base path $W_0$ satisfying
+$$
+ |W_0(x)-W_0(c)|\le\delta\quad (|x-c|\le R+2),\qquad
+ |W_0(x)-W_0(c)|\le |x-c|\quad (|x-c|>R+2).
+$$
+Here are three estimates using just one fixed pattern of $S$.
+
+1. For any interval of length $b>R$ meeting $[c-1,c+1]$, splitting
+   it once on $W_0$ costs at most $b^3/12-1$. Indeed the bias saved is
+   a fixed positive multiple of $b^3$, and total noise after the cut
+   is $O_\eta(b)$, since all values relative to $W_0(c)$ have size at
+   most $b+1$ for $\delta<1$. Fix $R$ this large.
+2. A leaf of length in $(1,R]$ containing $c$ can be split on $W_0$
+   at no extra cost. The noise after the cut is $O_\eta(\delta^2)$
+   and the bias saving is bounded below.
+3. On any interval inside the block of length in $[\eta R,R]$, an
+   old tree on $W_0$ costs at most $d/2$. Split to a fixed depth so
+   the bias is below $d/4$, then take $\delta$ small. The number of
+   cells is fixed and their lengths are bounded away from zero.
+
+**Choose the window.** Start with a tree within $d/2$ of $e(W_0)$.
+Follow a branch containing $c$ to the first node $J$ of length at
+most one, extending any premature leaf by estimates 1 and 2. Thus
+$s=|J|\in[\eta,1]$ and $J\subset[c-1,c+1]$. For $x\in J$ put
+$$
+ w_J(x)=H\min\{1,\operatorname{dist}((x-\inf J)/s,K)/a\}
+$$
+and put it equal to zero elsewhere. Choose $H$ with
+$(H-3)^2/(2R)>1$, $H>3$. Use a piecewise linear shift $w$ from a
+**fixed finite list** with support inside $J$ and
+$\|w-w_J\|_\infty\le\delta$. Such a list exists in coordinates
+relative to $c$. Round both endpoints inwards to a sufficiently fine
+mesh and use the tent for that smaller window. The family is uniformly
+continuous in the endpoints for lengths at least $\eta/2$, including
+across the zero extensions.
+
+Place the prescribed $T$-tree on $J$. All outside cells see unchanged
+increments, and the noise at the fixed target cells is $O_K(\delta^2/\eta)$
+since the shift is small at their endpoints. Choose $\delta$ small
+enough for this to be at most $d/2$. Consequently
+$$
+ e'(W_0+w)\le e(W_0)+\beta s^3+d .
+$$
+
+**Compare every competitor.** In a tree allowed before activation on
+$W_0+w$, stop at the first nodes of length at most $R$, or at earlier
+leaves. Select the stopped intervals meeting the interior of $J$ in
+positive length. There are at most two since each has length at least
+$\eta R>1$. Intervals of length at most $R$ are wholly inside the
+block. On $W_0$ replace their subtrees by estimate 3, at total cost
+at most $d$. Outside the selected intervals the shift vanishes.
+
+If a selected interval is a long terminal leaf, use estimate 1 there
+on $W_0$. Its shifted cost was at least its bias, so the saving is at
+least one, enough even after paying $d$ on the other interval.
+Otherwise the selected intervals have total length at most $2R$.
+Their cuts inside $J$ are those of an old tree clipped to $J$, since
+every node split with a pattern outside $S$ is inside an earlier block
+and can be pruned without changing these cuts. If no inner cut is far
+from the marks, the bias bound above applies. If a cut is at distance
+at least $a$ from the marks in relative coordinates, the path there
+differs from its value at the leftmost selected endpoint by at least
+$H-3\delta$. Cauchy–Schwarz along the intervening cells gives noise
+at least $(H-3\delta)^2/(2R)>1$. In all cases, since $\beta\le1/12$,
+$$
+ e(W_0+w)\ge e(W_0)+\beta s^3+5d .
+$$
+
+**Probability and summation.** The base event has probability bounded
+below by $p>0$ independently of $L,c$. On either side of $c$ a Brownian
+motion stays in the small tube for a fixed time with positive
+probability. Thereafter its independent increments stay between the
+two linear bounds with positive probability, since the two crossing
+probabilities sum to at most $2e^{-2(R+2-\delta)}$ by the exponential
+martingale inequality. The two sides are independent.
+
+Put $E=\{e-e'\ge4d\}$. On the base event some shift from the list
+takes the path into $E$. For each deterministic shift in that list,
+Cameron–Martin and Cauchy–Schwarz give
+$$
+ \Pr(W+w\in E)\le e^{\|w'\|_2^2/2}\Pr(W\in E)^{1/2}.
+$$
+The list size and energies do not depend on the block or $L$. Summing
+gives a common positive lower bound on $\Pr(E)$, without any independence
+between blocks. Activate at least a fixed multiple of $L$ blocks for
+all large $L$. Telescope the expected savings and divide by $L$.
+The final restricted optimum is at least the unrestricted $T$-optimum.
+This proves a uniform positive gap for $g_S-g_T$ at all sufficiently
+large arguments. Proposition 6 and any common period finish the proof.
+$\square$
+
+## 8. Open
+
+* **Deciding the window test.** Theorem 10 quantifies over all finite trees. Is there a terminating test for arbitrary finite rational menus?
 
 * **Is the profile nonconstant for every discrete group?** Proved for $k$ equal pieces, for every $k\ge2$.
 * **Menus without (0).** For each finite submenu $\mathcal S'$ the risk is asymptotically at most the integral in (1) with $P_{\mathcal S'}$. With arbitrarily small pieces the lower bound needs a new way to handle very thin cells, and that a profile exists is itself open.
