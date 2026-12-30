@@ -511,4 +511,4 @@ $$
 $$
 For sufficiency, from a larger root use the signed frontier first reaching length at most $4r$. Every length there exceeds $r$. Drop the earlier nonnegative payments and apply (27) at each address. The sum of the lengths is the original length. For necessity apply (20) with the positive gap above $3/L$ and take $r$ sufficiently large. One may even require the clipped version of (27) with some finite $B$.
 
-This criterion permits **arbitrary** histories at the starting scale, then requires genuine selected laws in the subtrees. A pointwise propagation using a fresh adversarial history at every small node is stronger. The argument gives no numerical $r$ and does not settle whether (27) holds.
+This criterion permits **arbitrary** histories at the starting scale, then requires genuine selected laws in the subtrees. A pointwise propagation using a fresh adversarial history at every small node is stronger. The [finite calculation](cart-finite.md#a-finite-test-with-arbitrary-incoming-laws) gives explicit allowances for reducing (27) to finitely many tests. The argument gives no numerical $r$ and does not settle whether (27) holds.

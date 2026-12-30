@@ -150,6 +150,9 @@ open OracleCount.Cart
 #print axioms Long.band_lower
 #print axioms Long.curvature_budget
 #print axioms Long.cell_gap
+#print axioms Long.common_restriction
+#print axioms Long.displacement_charge
+#print axioms Long.tested_cell
 #print axioms Gate.price_bounds
 #print axioms Gate.early_bounds
 #print axioms Gate.short_step

@@ -79,4 +79,63 @@ theorem cell_gap {b x F a c t d : ℝ} (hb : 32 ≤ b) (hx : b ≤ x)
   apply (lt_div_iff₀ (hp.trans_le hx)).mpr
   linarith [mul_nonneg he ha, mul_nonneg ht hc]
 
+/-- Common accepted paths couple the two restrictions. The masses u, v
+need no positive lower bound. See cart-finite.md, "Rounding the upper tests". -/
+theorem common_restriction {u v w a b z M e : ℝ} (hu : 0 < u) (hv : 0 < v)
+    (hm : 0 ≤ M) (hz : 0 ≤ z) (ha : z ≤ a) (hc : z ≤ M*w)
+    (hb : b ≤ z + M*(v-w))
+    (hwu : (1-e)*u ≤ w) (hwv : (1-e)*v ≤ w) :
+    b/v ≤ a/u + M*e := by
+  apply (div_le_iff₀ hv).mpr
+  rw [add_mul, div_mul_eq_mul_div]
+  rw [← sub_le_iff_le_add, le_div_iff₀ hu]
+  rcases le_total u v with h|h
+  · have h1 : b - M*e*v ≤ a := by
+      linarith [mul_le_mul_of_nonneg_left hwv hm]
+    exact (mul_le_mul_of_nonneg_right h1 hu.le).trans
+      (mul_le_mul_of_nonneg_left h (hz.trans ha))
+  · have h1 : b*u - a*v ≤ M*(u-w)*v := by
+      linarith [mul_le_mul_of_nonneg_right hb hu.le,
+        mul_le_mul_of_nonneg_right ha hv.le,
+        mul_le_mul_of_nonneg_right hc (sub_nonneg.mpr h)]
+    linarith [mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hwu hm) hv.le]
+
+/-- The pointwise displacement implication in cart-barrier.md (24).
+The tail estimate for the residual j remains on paper. -/
+theorem displacement_charge {d q l z n v j : ℝ} (hl : 0 < l)
+    (hn : n^2 ≤ 6*(v^2+z^2)) (hq : z^2 = q)
+    (h : d^2 ≤ 144*n^2/l+j) :
+    d^2 ≤ 864*q/l + (864*v^2/l + j) := by
+  rw [← hq]
+  have h1 := div_le_div_of_nonneg_right hn hl.le
+  simp only [div_eq_mul_inv] at h h1 ⊢
+  linarith
+
+/-- The numerical implication in cart-finite.md, "A signal grid for
+all incoming laws". The interpolation and uniform ordinates are inputs. -/
+theorem tested_cell {b x F a c t d : ℝ} (hb : 32 ≤ b) (hx : b ≤ x)
+    (ha : -(0.032*b+1/8) ≤ a) (hc : -(0.032*b+1/8) ≤ c)
+    (ht : 0 ≤ t) (ht' : t ≤ 1) (hd : 0 ≤ d) (hd' : d ≤ 1/8)
+    (hinterp : (1-t)*a + t*c -
+      (2 + 4*Real.sqrt (16*b) + 16*b + 3.10/(18*b^2)) * (t*(1-t))*d^2/2 ≤
+      F - 3.10*x) :
+    3.025 < F/x := by
+  have hp : 0 < b := by linarith
+  have hs : Real.sqrt (16*b) ≤ 3*b/4 := by
+    apply (Real.sqrt_le_iff).mpr
+    exact ⟨by positivity, by nlinarith⟩
+  have hh : (3.10 : ℝ)/(18*b^2) ≤ 1 := by
+    rw [div_le_iff₀ (by positivity : 0 < 18*b^2)]
+    nlinarith
+  have ht1 : 0 ≤ 1-t := by linarith
+  have h1 : t*(1-t) ≤ 1/4 := by nlinarith [sq_nonneg (t-1/2)]
+  have h2 : d^2 ≤ (1/8 : ℝ)^2 := pow_le_pow_left₀ hd hd' _
+  have h3 : (2 + 4*Real.sqrt (16*b) + 16*b + 3.10/(18*b^2)) * (t*(1-t))*d^2/2 ≤
+      20*b*(1/4)*(1/8)^2/2 := by
+    have h4 : 2 + 4*Real.sqrt (16*b) + 16*b + 3.10/(18*b^2) ≤ 20*b := by linarith
+    gcongr
+  apply (lt_div_iff₀ (hp.trans_le hx)).mpr
+  linarith [mul_le_mul_of_nonneg_left ha ht1, mul_le_mul_of_nonneg_left hc ht]
+
 end OracleCount.Cart.Long
