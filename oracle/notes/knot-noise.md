@@ -39,7 +39,10 @@ clears the equal-bin benchmark at this one tuning
 explains why grouping by a fixed number of bins costs
 an extra factor of $\sqrt{\log k}$ compared with
 [grouping by distance](#ending-a-group-at-a-prescribed-distance)
-at comparable spans (**Paper**). The
+at comparable spans (**Paper**). A
+[common correction using recent cells](#how-much-history-a-common-correction-needs)
+can improve this rate by a power of $k$ precisely at
+logarithmic history length or larger (**Paper**). The
 [separate score estimates](#a-matrix-using-only-the-previous-duration)
 suggest a margin at sixteen cells per floor (**Simulation**).
 The [remaining calculation](#what-remains-to-certify) gives a
@@ -7519,6 +7522,504 @@ The relative error of the replay was below 0.0004.
 | 32,768 | 0.86869 | 0.00020 | 0.433 |
 | 40,960 | 0.86636 | 0.00019 | 0.168 |
 | 61,440 | 0.86316 | 0.00015 | 0.015 |
+
+#### How much history a common correction needs
+
+**Result (Paper).** For $m=16,d=1.9$, consider a generalisation
+of [fixed-count grouping](#keeping-the-best-split-inside-each-group).
+The radial term there is one sum of centred single-cell functions.
+Allow a finite sum of integrable centred functions of at most
+$r$ consecutive cells, common to all lists. In the criterion
+below, logarithmically many cells suffice to save a power of $k$
+in the grouping error. No $r=o(\log k)$ can do so. More
+precisely, let $q_r=e^{-r}$. There are positive constants
+$c,C$ such that for all integers $k,r\ge1$,
+$$
+ c\sqrt{\frac{q_r\log(1+kq_r)}{k}}
+ \ \le\ z_{k,r}-P_G\ \le\
+ C e^{-cr}\sqrt{\frac{\log(1+k)}k}.
+$$
+Here $z_{k,r}$ is the threshold defined below. The left
+side is at least $c e^{-r}\sqrt{\log(1+k)/k}$ by concavity.
+In particular a fixed amount of history cannot change the
+order of the error. A sufficiently large multiple of
+$\log k$ gives any specified polynomial saving. For an error
+$O((\log k)/k)$ it is necessary that
+$r\ge\log k-2\log\log k-O(1)$, since $x=kq_r$ must satisfy
+$x\log(1+x)=O((\log k)^2)$. These constants give no useful
+finite cutoff. An independent AI agent reviewed the proof.
+No human has read this.
+
+**Criterion.** On $[0,N)$ start with fictitious incoming
+duration 16 and omit the terminal cell. A label sequence
+specifies an initial and a final list of fewer than $k$
+individual durations each, with a sequence of full groups
+between them. For each full group it specifies only the span
+and last duration. Sum over all such labels giving the total
+span $N$, writing $J_\ell$ for the largest score with those
+labels. For $\beta>0$ and common correction $C_N$ put
+$$
+ \mathcal Z_N=\sum_\ell\exp\{\beta(J_\ell-zhN)+C_N\}.
+$$
+Accept $z$ if
+$$
+ \limsup_{N\to\infty}N^{-1}\log E\mathcal Z_N\le0 .
+$$
+Each summand of $C_N$ uses one deterministic window of at
+most $r$ consecutive cells in $[0,N)$ and has mean zero
+under the original cell law.
+The windows and functions may depend on $N,k,\beta,z$.
+Write $z_{k,r}$ for the infimum of passing values over
+$\beta$ and corrections of this kind.
+
+The original test implies acceptance with the corresponding
+radial correction. Indeed at fixed labels the group maxima
+add since each last duration is specified. Sum over the
+finitely many possible outside lists for fixed $k$ and use
+the same substochastic argument. Conversely, any acceptance
+bounds $P_G$ by Jensen on the best path, since the correction
+has mean zero and both outside changes have bounded mean.
+The criterion allows corrections across group boundaries.
+It does not imply a 17-state matrix calculation.
+
+**Proof of the upper bound.** Write $J_*=\max_\ell J_\ell$ and $\Lambda=\log(1+k)/k$.
+The log count of possible labels divided by $N$ has
+limsup $O(\Lambda)$ since there are at most
+$17(16(k-1)+1)$ choices per full group, each uses at
+least $16k$ sites and the outside lists have boundedly
+many choices for fixed $k$. The complete optimum $B_N$
+from 0 to $N$ satisfies
+$$
+ |J_*-B_N|\le 16hD_0+32hD_N,
+ \qquad E J_*/N\to hP_G .
+$$
+We use the [successful blocks](#the-leading-constant-for-a-prescribed-distance)
+of 160 cells. Each forces a cut at its centre in every
+complete optimum containing the block.
+
+**Local part of the score.** On the infinite stream of
+blocks write $S_1<S_2<\cdots$ for the successive successful
+centres. Let $Q_j$ be the complete optimum from $S_j$
+to $S_{j+1}$ and put $L_j=S_{j+1}-S_j$. Within $[0,N)$
+use only whole blocks and let $M$ be the number of
+complete intervals between their successful centres,
+zero if there are fewer than two such centres. Define
+$$
+ A_N=\sum_{j=1}^M Q_j\mathbf1_{\{L_j+160\le r\}} .
+$$
+This is a sum of permissible local functions before
+centring. Indeed sum over deterministic pairs of whole
+blocks with total covering span at most $r$ cells.
+Multiply the score between their centres by the indicator
+that both succeed and all intervening blocks fail.
+Both the score and the event use only those cells.
+
+As in the distance limit proof, $(Q_j,L_j)$ form a
+stationary one-dependent sequence with a fixed exponential
+moment of $|Q_j|+L_j$. Conditional on the block statuses,
+whole blocks are independent with one of two laws and
+the gaps in blocks are geometric. The score is bounded
+in modulus by a constant times the sum of $1+D_i+Y_i$
+throughout the interval including both endpoints. The
+same argument gives a fixed exponential moment uniformly
+in $N$ for the total length and absolute total score
+of the two end pieces outside the complete intervals.
+When there is no success, use the whole span as one
+end piece. Indeed the lengths of the initial and final
+failure runs have geometric tail bounds even when
+truncated, and the conditional moment per block tends
+to one as its parameter tends to zero.
+
+**Small tilts.** Let
+$$
+ a=\frac{E[Q_1\mathbf1_{\{L_1+160>r\}}]}{E L_1},
+ \qquad V_j=Q_j\mathbf1_{\{L_j+160>r\}}-aL_j .
+$$
+Then $|a|\le C e^{-cr}$ and $E V_j=0$. For some fixed
+$t>0$,
+$$
+ E e^{s V_j}\le\exp(C s^2 e^{-cr})\qquad (|s|\le t).
+$$
+Indeed $E[V_j^2 e^{t|V_j|}]\le C e^{-cr}$ by the fixed
+exponential moment and the exponential tail of $L_j$.
+Constants can be adjusted for the bounded values of $r$.
+By additivity at the forced cuts
+$$
+ J_*-A_N-aN=\sum_{j=1}^M V_j+R_N
+$$
+with $E e^{t|R_N|}$ bounded uniformly, decreasing $t$
+if necessary. This remainder includes only the endpoint
+changes and the end pieces with their length charges.
+
+Use Hölder on the remainder and on the odd and even
+indices. For each parity bound the exponential stopped
+at $M$ by the sum of the corresponding exponentials
+stopped at each deterministic index from 0 to $N$.
+Within each parity the terms are independent. Therefore
+for $|s|\le t/3$,
+$$
+ \limsup_N N^{-1}\log E e^{s(J_*-A_N-aN)}
+ \le C s^2 e^{-cr}.
+$$
+Jensen with both signs and then $s\to0$ shows
+$E(J_*-A_N)/N\to a$. Thus the same estimate holds
+after subtracting the mean instead of $aN$. Using
+$C_N=-\beta(A_N-E A_N)$ in the criterion gives
+$$
+ z_{k,r}-P_G\le C(\beta e^{-cr}+\Lambda/\beta)
+ \qquad (0<\beta\le t/3).
+$$
+Minimising on this interval gives
+$O(e^{-cr/2}\sqrt{\Lambda}+\Lambda)$.
+
+**All tilts.** To remove the final $\Lambda$ term use
+another local sum to bound the missing score pointwise.
+For $r\ge480$ put $b=\lfloor(r/160-1)/2\rfloor$.
+Flag a whole block if there is no successful block among
+the preceding $b$ whole blocks or none among the following
+$b$ whole blocks, treating positions outside the span as
+failures. Always flag the final partial block. For $r<480$
+flag every block. Put
+$$
+ H_N=\sum_{\text{flagged cells }i<N}(1+D_i+Y_i).
+$$
+This is again a sum of local functions. The flags use
+at most $(2b+1)160\le r$ cells when $r\ge480$ and are
+deterministic otherwise. For fixed $r$,
+$\limsup_N E H_N/N\le C e^{-cr}$ by the geometric
+failure bound, since only $O(b+1)$ boundary blocks need
+a separate estimate.
+
+Every unflagged block has successful centres strictly
+to the left and right within $b$ blocks. Thus every
+interval between consecutive successes touching such a
+block is included in $A_N$, even if a centre in the
+block belongs to two intervals. The two end pieces can
+only touch flagged blocks. Hence
+$$
+ |J_*-A_N|\le C_0(H_N+D_N+1)
+$$
+by the cell bound, counting shared endpoints at most
+twice. In particular the term with $D_0$ is covered by
+the first flagged block. Put $U_N=A_N+C_0 H_N$ and
+use $C_N=-\beta(U_N-E U_N)$ for any fixed $\beta>0$.
+Then $J_*-U_N\le C_0(1+D_N)$, which has all fixed
+exponential moments, and
+$\limsup_N E U_N/N\le hP_G+C e^{-cr}$. This gives
+$$
+ z_{k,r}-P_G\le C(e^{-cr}+\Lambda/\beta).
+$$
+Letting $\beta$ tend to infinity proves the bound
+$C e^{-cr}$. Combine it with the small-tilt estimate,
+using $\min(e^{-cr},\Lambda)\le e^{-cr/2}\sqrt\Lambda$
+and decreasing the exponent constant if necessary.
+Thus a sufficiently large multiple of $\log k$ in cell
+memory permits any fixed power of $k$ as a saving factor.
+
+**Proof of the lower bound.** We use different arguments for small and large $\beta$.
+For small $\beta$ the sum over group labels pays for
+rerouting near group boundaries. For large $\beta$ we keep
+just the optimal path and perturb the dependence of two
+distant cells, preserving every $r$-cell law. Occasionally
+their minima are mutually exclusive profitable cuts. A
+negative dependence between the two rewards then raises
+the expected optimum.
+
+**Two competing cuts.** Work first with any $t\ge8$. In a
+block of $L=16t+226$ cells numbered from zero put
+$$
+ A=80,\qquad B=A+64+16t+1,\qquad
+ u=A+32,\qquad v=B-32,\qquad
+ X=u+17,\qquad Y=u+16(t-1).
+$$
+Write $Z_i=Y_i-D_i$ for the physical cell increment,
+$s_i=0.2+\sum_{j<i} Z_j$ within the block and
+$d_i=D_i-s_i$. Thus the physical minima relative to the
+block start are $-0.2-d_i$. For comparisons on any fixed
+span inside the block the complete score of (SC) reduces,
+up to a common term, to the sum over edges $i\to j$ of
+$$
+ h(j-i)(d_i+d_j)-h^3(j-i)^3/6 .
+$$
+Indeed the minimum at $i$ is $-0.2-d_i$ and the
+other terms in the complete-bin formula telescope or
+depend only on the increments and the span. In particular
+at fixed increments this comparison remains valid as the
+drops at $X,Y$ vary.
+
+Use constants
+$$
+ \eta=0.005,\qquad \gamma=0.05,\qquad \xi=0.0005.
+$$
+Consider the following conditions.
+
+* In the two disjoint windows of radius 80 about $A,B$
+  take $d_A,d_B$ between 2000 and 2001 and require
+  $|d_i|\le1$ at other cells of these windows.
+* At $X,Y$ allow either of the two intervals of radius
+  $\xi$ about $\gamma,2\gamma$ for $d_i$.
+* For $u\le i\le v$, let $d'_i=d_i$ except $d'_X=d'_Y=0$.
+  In each of residues 0 and 1 of $i-u$ modulo 16 every
+  partial sum of the $d'_i$ from the left lies in
+  $[-\eta,\eta]$. In the other residues require $d_i\le0$.
+
+Every complete optimum containing the block uses both $A,B$
+with incident durations 32 on both sides. Check each
+separately by retaining old cuts 48 to 79 sites to
+either side. Insert the two durations 32, filling the
+remaining gaps since every integer at least 16 is a
+feasible span. If the condition failed the coefficient
+of the large height would increase by at least $h$. The other
+changes divided by $h$ cost at most
+$158(4+(32h)^2/6)<2000$ since the modified span is at
+most 158 and every other height there has modulus at
+most one. Thus $u,v$ are forced cuts and the optimum
+between them can be taken independently of the outside.
+
+On $[u,v]$ a path has $t-j$ edges, $j\ge0$. The sum of
+the excesses of their durations $p$ over 16 is $16j+1$.
+Relative to a path of $t$ edges its cubic loss divided
+by $h$ is at least
+$$
+ j h^2[16(17^3-16^3)-16^3]/6=1496h^2 j>21j
+ \quad(j>0)
+$$
+by the secant bound on integer cubes. In the regular
+height term divided by $h$ drop the common endpoint term
+$-16(d'_u+d'_v)$. What remains is
+$$
+ 32\sum_{\text{cuts }i} d'_i
+  +\sum_{\text{edges }i\to l}(l-i-16)(d'_i+d'_l) .
+$$
+The first sum includes both endpoints. Break the cuts
+into runs joined by edges of length 16, including isolated
+cuts. There are at most $16j+2$ runs and each has sum at
+most $2\eta$ by the residue conditions. Also every
+$d'_i\le2\eta$. The display is therefore at most
+$(1088j+132)\eta$. For $j=0$ all cuts lie in residues
+0 and 1 and the same bound holds in absolute value.
+The extra contribution of $X,Y$ is nonnegative and at
+most $128(2\gamma+\xi)$. Since
+$$
+ 1352\eta+128(2\gamma+\xi)<21,
+$$
+only paths of $t$ edges can win.
+
+Such a path has exactly one duration 17. Visiting $X$ requires
+that this duration be first, and visiting $Y$ requires
+that it be last. Write $a_X,a_Y$ for the regular
+terms of those two paths after the common subtractions.
+Each lies in $[-132\eta,132\eta]$. As
+$33(\gamma-\xi)>264\eta$, the optimum divided by $h$
+apart from common terms is exactly
+$$
+ \max\{a_X+33d_X,\ a_Y+33d_Y\}.
+$$
+Its sum on the two unequal pairs of levels minus its
+sum on the two equal pairs is at least
+$33(\gamma-4\xi)-264\eta>0.26$. This is uniform within
+the intervals, as is seen by using the high site on
+each unequal pair and bounding both equal pairs with
+$\max(a_X,a_Y)$. All other scores cancel in the mixed
+difference at fixed increments.
+
+**Probability of the configuration.** We give the details
+to obtain the exponent $1$ in $q_r$. The key is to
+regulate only two residues. A candidate using $t$ edges
+never needs the other 14, so for these we only have to
+prevent profitable cuts. Set $I=[0.19,0.21]$ and
+$J=[0.05,\infty)$. Leave free the consecutive runs of
+16 cells starting at $u+16j$ for $4\le j\le t-4$, subject
+to the residue conditions below. Outside them require
+$s_i,s_{i+1}\in I$, the two prescribed large heights,
+and the partial sum conditions on residues 0 and 1
+of the interior. At $X,Y$ impose only the conditions on
+$s_i,s_{i+1}$, leaving the drops free for now. Outside the free runs, at cells other than $A,B,X,Y$
+and those governed by the partial sums, require
+$-0.01\le d_i\le0$. To keep each partial
+sum in $[-\eta,\eta]$ take $d_i$ in an interval of
+length $2\eta$ inside $[-2\eta,2\eta]$ at each ordinary
+site of the corresponding residue, skipping $X,Y$.
+There is only a fixed number of cells before and after
+the free runs. For the cells before, and again for those
+after when started in $I$, each successive conditional
+probability has a uniform positive lower bound by the
+cell density on compact subsets of the open quadrant.
+The two large heights and all sites within radius 80
+of them lie outside the free runs.
+
+For a free run start at level $x$ in $J$. In each of the
+first two cells enforce the corresponding partial sum
+condition and require the next level $y\in J$. Given
+$x$ the joint density of $y,d=d_i$ is
+$$
+ \frac{2z}{h\sqrt{2\pi h}}\exp(-z^2/(2h)),
+ \qquad z=x+y+2d,\qquad x+d,y+d>0 .
+$$
+This is the cell density in the new coordinates.
+For $|d|\le2\eta$ it is at least $120g(x)g(y)$ where
+$g(x)=x e^{-12x^2}$. Indeed
+$z\ge1.6\sqrt{xy}$ and $z^2\le2.2(x^2+y^2)+0.0044$.
+Thus the density exceeds $30\sqrt{xy}e^{-10(x^2+y^2)}$
+using $e^{-a}\ge1-a$ for the constant factor. Now
+$2\sqrt x e^{-2x^2}\le(2/e)^{1/4}<1$.
+Integrating over the allowed $d$ gives the lower
+transition density $1.2 g(x)g(y)$.
+
+On the other 14 cells require the Brownian path in these
+coordinates to stay positive and finish in $J$. This
+enforces $d_i\le0$. By reflection the transition density
+on $J$ for $w=14h$ is
+$$
+ \frac{2 e^{-(x^2+y^2)/(2w)}}{\sqrt{2\pi w}}\sinh(xy/w)
+ \ \ge\ 0.35\, f(x) f(y),\qquad f(x)=x e^{-x^2}.
+$$
+Composing these three lower bounds repeatedly is valid
+since each holds uniformly over the partial sums already
+reached. From a starting level $x\in J$ each run gives
+a lower transition density to $y\in J$ of
+$$
+ 0.35\,(1.2)^2 g(x) f(y)
+ \left(\int_J g^2\right)\left(\int_J g f\right).
+$$
+Start the first run in $I$ and require the last to
+finish in $I$. Integrating at the joins gives a lower bound
+$c\lambda^{t-7}$ on the probability of this event $E$,
+where $c>0$ is fixed and
+$$
+ \lambda=0.35\,(1.2)^2\left(\int_J g^2\right)
+                 \left(\int_J g f\right)^2>e^{-16}.
+$$
+Indeed the two integrals exceed $0.0035,0.009$ respectively
+by $\int_0^\infty x^2 e^{-a x^2}dx=\sqrt\pi/(4a^{3/2})$
+and subtracting at most $(0.05)^3/3$. One can use
+$3.14<\pi<22/7$ and $e>2.7$ throughout. Since
+$\lambda>e^{-16}$, taking $t=8+\lceil r/16\rceil$ gives
+$$
+ \frac{P(E)}{L}\ \ge\ c e^{-r}.
+$$
+The slack in the exponential absorbs the linear factor
+$L$. Constants denoted $c,C$ may change below.
+
+**Changing the joint law.** Now $Y-X=16t-33>r$.
+Given all increments in the block the two drops are
+independent, also independent of the remaining drops.
+Given the increments, $E$ is measurable without these two
+drops. The low or high intervals at $X,Y$ were left out of $E$.
+When $s_i,s_{i+1}\in I$, for $i=X,Y$, the conditional
+probabilities $p_i^+,p_i^-$ of the high and low intervals
+are bounded below by a common $\rho>0$, by the joint
+density on a fixed compact set. Use
+$$
+ F_i=\rho\left(\frac{\mathbf1_{\rm high}}{p_i^+}
+                 -\frac{\mathbf1_{\rm low}}{p_i^-}\right)
+$$
+there and zero otherwise. These functions have modulus
+at most one and conditional mean zero given all increments.
+
+Independently in every full block inside $[0,N)$ replace
+the product law by the law of density
+$$
+ 1-\delta\mathbf1_E F_X F_Y,\qquad 0<\delta\le1/2 .
+$$
+Leave the remaining cells unchanged. Every window of
+$r$ cells misses at least one of $X,Y$ in each block.
+Conditioning on all increments and integrating out the
+missing cell's remaining randomness shows that the whole
+window law is unchanged. In particular every allowed
+correction has mean zero. The entropy per full block is
+at most $\delta^2 P(E)$ by $\log(1+x)\le x$.
+
+Change the blocks successively, keeping the exterior
+fixed. On the support of the perturbation both forced
+cuts and all four prescribed incident durations occur
+in every complete optimum. At fixed increments
+the outside contribution is independent of the two
+drops. Consequently integrating the signed density over
+the four choices of levels increases the expected
+complete optimum by at least
+$$
+ g_0\delta P(E),\qquad g_0=0.26h\rho^2
+$$
+per block. The mixed difference bound holds for every exterior.
+
+Under the trial law take just the best path in the label
+sum. Its score differs from the complete optimum by a
+bounded amount in mean, since the endpoint cells retain
+their original laws. Jensen with the change of density,
+then $N\to\infty$, gives for any passing $\beta,z$
+$$
+ \beta h(z-P_G)\ge \frac{P(E)}L(\beta g_0\delta-\delta^2).
+$$
+Use $\delta=\min(1/2,\beta g_0/2)$. We have proved
+$$
+ z-P_G\ge c q_r\min(1,\beta). \tag{M1}
+$$
+
+**Many labels at small tilt.** Here use the original law.
+Tile the cells with fixed blocks from the same construction
+at $t=8$. Mark a block when $E$ holds and both extra sites
+use the lower interval. This has a fixed positive
+probability. In every complete optimum each marked block
+supplies two consecutive durations, 32 ending at $u$ and
+16 or 17 starting there. These marked pairs are disjoint.
+
+For $k\ge2$ fix a complete optimum on $[0,N]$ and
+take an integer $1\le b\le k/2$.
+For each initial list length from 0 to $k-1$ take all
+possible full groups in the path, leaving fewer than $k$
+final bins. At each boundary between full groups reroute
+the $2b$ bins centred there, keeping both ends. If their
+span is $S$ there are
+$$
+ 1+\min(S-32b,64b-S)
+$$
+possible spans for the left $b$ bins. Indeed any integer
+between $16b$ and $32b$ is achievable on either side.
+Use one realisation per choice. The chunks have disjoint
+interiors and distinct choices give different labels
+because the group spans recover the boundary positions.
+
+Take logs of the resulting lower estimates on the label
+sum and average over the $k$ initial list lengths. Each
+boundary with at least $k$ bins to either side is used
+once. A chunk containing $j$ marked pairs contributes at
+least $\log(1+15j)\ge(j/b)\log(1+15b)$ to log multiplicity
+before this averaging since the pairs supply at least
+$16j$ excess and $15j$ deficit relative to the two
+extreme spans. Apart from $O(k)$ pairs near the
+ends, each pair belongs to $2b-1$ chunks. Since the
+expected number of marked pairs is at least $cN-O(1)$,
+the expected log multiplicity per site after averaging
+is at least $(c-o_N(1))\log(1+b)/k$.
+
+The loss for any edit is bounded by a constant times the
+sum of $1+D_i+Y_i$ from its first to its last cut by (SC).
+Each cell belongs to at most $2b+1$ chunks across all
+initial lengths. The expected loss per site is therefore
+$O(b/k)$ after averaging. The starting complete optimum
+has mean $NhP_G+o(N)$ and the changes at the two outer
+ends cost $O(1)$ in mean. Jensen and acceptance now give
+$$
+ z-P_G\ge c_1\frac{\log(1+b)}{\beta k}-C_1 b/k . \tag{M2}
+$$
+
+For $k=1$ the same estimate holds at $b=1$. All
+individual durations are specified, so just reroute
+each marked pair independently. Each gives at least
+16 distinct choices. Their combined expected cost is
+bounded per site.
+
+**Combining the estimates.** Put $x=k q_r$,
+$H=\sqrt{\log(1+x)/x}\le1$ and
+$b=\max(1,\lfloor x^{1/4}\rfloor)$. Then $b$ is
+permitted, $bH\le1$ by $\log(1+x)\le\sqrt{x}$, and
+$\log(1+b)\ge\tfrac18\log(1+x)$ since
+$1+x\le(1+2b)^4\le(1+b)^8$. If $\beta\ge c_0H$
+for a fixed small $c_0>0$, (M1) gives $z-P_G\ge c q_rH$.
+Otherwise the loss in (M2) is at most half the gain by
+taking $C_1c_0\le c_1\log(2)/2$. The remaining gain is
+again at least $c q_rH$. This proves the lower estimate.
 
 #### All tilts from cell extrema
 
