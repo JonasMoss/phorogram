@@ -168,6 +168,11 @@ open OracleCount.Cart
 #print axioms Gate.displacement_payment
 #print axioms Gate.displacement_tail
 #print axioms Gate.displacement_transfer
+#print axioms Gate.centered_step
+#print axioms Gate.centered_exceptions
+#print axioms Gate.junction_exceptions
+#print axioms Gate.junction_pair
+#print axioms Gate.centered_transfer
 #print axioms Gate.contact_change
 #print axioms Gate.last_pair
 #print axioms Gate.last_single

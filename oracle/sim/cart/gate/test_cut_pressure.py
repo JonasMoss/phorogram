@@ -9,6 +9,31 @@ import unittest
 
 
 class CutPressure(unittest.TestCase):
+    def test_junction(self):
+        """Two contacts near a central split of the near-24 family."""
+        self.assertLess(F(23997,1000)**3,16*F(2939,100)**2)
+        self.assertGreater((F(1992,1000)-F(136,144))/(2*F(1087,1000))
+                           -F(3,40000),F(4817,10000))
+        a,b=F(4995,10000),F(5005,10000)
+        self.assertLess(F(1037,100)**2,F(2939,100)**2*a**3)
+        self.assertGreater(F(1042,100)**2,F(294,10)**2*b**3)
+        self.assertLess(F(7067,10000)**2,a)
+        self.assertGreater(F(7075,10000)**2,b)
+        self.assertGreater(F(58,100)*F(7067,10000)-F(7075,200000),F(37,100))
+        self.assertLess(F(65,100)*F(7075,10000)+F(7075,200000),F(1,2))
+        self.assertGreater(F(348,100)**2*a**3,F(122,100)**2)
+        self.assertLess(F(372,100)**2*b**3,F(132,100)**2)
+        self.assertLess(F(1,1200)**2,1-F(999999,10**6)**2)
+        self.assertGreater(1-F(1,2400)+F(999999,10**6)*F(866,1000), F(18655,10000))
+        self.assertGreater((F(1,2)-F(10035,10000)/
+                            (2*F(999999,10**6)*F(18655,10000)))*F(1037,200),F(119,100))
+        self.assertLess((F(1,2)-F(9965,10000)/4)*F(1042,200),F(131,100))
+        self.assertLess((F(11,2000)+F(1,10)/F(488,100))*F(174,100),F(46,1000))
+        self.assertLess(F(19,100)/F(525,1000)**3,F(4,3))
+        self.assertLess(F(39,100)*F(1,100)**2+
+                        F(114,100)*(F(15,100)+F(6,100)*F(1,100)**2)**2,F(26,1000))
+        self.assertLess(F(256,1000)*F(1202,100)+2,F(508,100))
+
     def test_contrast(self):
         """Exterior loss, interpolation and quadrature in cart-gate (15)-(18)."""
         # 4 Phi-bar(3.8 sqrt(4/3)).

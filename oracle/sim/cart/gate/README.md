@@ -99,18 +99,20 @@ With (14) the lowest signed margin at the coarser resolution was 0.10317 among t
 
 ### A continuous split payment
 
-**Computer-assisted.** For the [near-24 family](../../../notes/cart-gate.md#a-continuous-calculation-near-length-24), evaluate (15)–(17) from this directory.
+**Computer-assisted.** For the [near-24 family](../../../notes/cart-gate.md#a-continuous-calculation-near-length-24), evaluate (15)–(17), (19) and the [centered prices](../../../notes/cart-gate.md#changing-the-payment-again-near-length-12) from this directory.
 
 ~~~sh
 g++ -std=c++17 -O3 -march=native -fopenmp -fno-math-errno -ffp-contract=off contrast.cpp -o /tmp/cart-contrast
 OMP_NUM_THREADS=4 /tmp/cart-contrast > /tmp/cart-contrast.txt
 python3 -B contrast.py < /tmp/cart-contrast.txt
+OMP_NUM_THREADS=4 /tmp/cart-contrast --children > /tmp/cart-junction.txt
+python3 -B contrast.py --children < /tmp/cart-junction.txt
 python3 -B -m unittest test_cut_pressure.CutPressure.test_contrast
 ~~~
 
-The first line gives the spatial and height rates, lower and upper raw normalizers for the tight comparison and an upper normalizer for the loose comparison. Each data line gives the signed height index, lower and upper masses on the **same upper polygon** for the tight law, lower mass on the lower original polygon for the loose law and lower masses on the two changed polygons (17) and (19) for the tight law. The lines can appear in any order. Assertions must stay enabled. See the [error analysis](../../../notes/cart-gate.md#error-allowances-for-the-passage-masses) for the numerical assumptions.
+The first line gives the spatial and height rates, lower and upper raw normalizers for the tight comparison and an upper normalizer for the loose comparison. Each data line starts with the signed height index, lower and upper masses for the same reference under tight tests and a lower mass under loose tests. The reference is the upper polygon for the original comparison, and the true unperturbed curve at 10.42 for the child comparison. The remaining entries are lower masses on changed polygons, in the order (17), (19), then the price in (21). With `--children` they use (22) and the unshifted child comparison. The lines can appear in any order. Assertions must stay enabled. See the [error analysis](../../../notes/cart-gate.md#error-allowances-for-the-passage-masses) for the numerical assumptions.
 
-The lower payment in millionths was 810630. Including a displacement term and retaining only the exterior quarters gave a lower bound 1.03747 rounded down. The remaining child inequalities (18) or (20) are open.
+The lower payment in millionths was 810630. Including a displacement term and retaining only the exterior quarters gave a lower bound 1.03747 rounded down. The centered prices were above 1.35714 and .959. The remaining conditional costs in (18), (20) or (21)–(23) are open.
 
 ### Two children of the length-24 example
 
@@ -142,6 +144,40 @@ After the inputs each line gives four numbers for each child and then the sum. T
 |1024| $(1,2)$ | .95529 | .06203 | 1.15529 |
 
 At $(2,2)$ the finer result was 1.00185 adjusted with standard error .06417. These are selected tests with no uniform control of discretization, sampling or the rest of the family.
+
+### Grandchildren of the length-24 example
+
+**Simulation.** At $(d,z)=(0,0)$ in the length-24 probe take the child which retains the left contact. Condition on its next signed pin using the same conventions as above, now with first argument 6 minus the length of the new left child. The two original contact tests meet at distance 6. Keep the segment from the opposite end when it reaches a new child. The first score from the signed calculation uses the sampled path throughout.
+
+~~~sh
+for d in 0 -1 1 2 -2
+do
+    for w in 0 1 -1 2 -2
+    do
+        /tmp/cart-pilot --pair12 "$d" "$w" 4 12 512 4096
+    done
+done
+for d in 0 1 -1
+do
+    for w in 0 1
+    do
+        /tmp/cart-pilot --pair12 "$d" "$w" 8 24 2048 8192
+    done
+done
+~~~
+
+Here are selected signed sums. The adjustment for [test (23)](../../../notes/cart-gate.md#changing-the-payment-again-near-length-12) adds $q_{12}(|d|,w)-w^2$ at these pins. The first-generation adjustment for (21) adds $q_{24}(|d|,z)-z^2$ to the signed sums of the preceding experiment.
+
+| Pin | Mesh | Sum | SE | Adjusted for (23) |
+|---|---:|---:|---:|---:|
+| $(1,1)$ | 512 | 1.62525 | .03852 | 1.79865 |
+| $(1,1)$ | 2048 | 1.54080 | .02757 | 1.71420 |
+| $(0,0)$ | 512 | 1.74620 | .03807 | 1.74722 |
+| $(0,0)$ | 2048 | 1.78232 | .02651 | 1.78335 |
+
+The largest adjusted deficits over the two lists were 1.79865 and 1.78335 against 1.85 for (23). For (21), using the two preceding lists, they were 1.49332 and 1.41749 against 1.81.
+
+For the earlier charge from (20), a noiseless central pin leaves .745 per child when splitting the allowance equally. Reusing $\min(4,w^2)+b^2/5$ on the next generation gives a computed lower payment of .8039 on the child family, using the same calculation as (22) with $m=0$, $c=.15$, $k=2$ and the quadratic coefficient one. Use the unshifted inverse from (19). Thus the proposed next allowance of 1.548 at $b=w=0$ fell short on both meshes. This concerns this specific payment estimate and allocation. The unshifted rule is the last output column of the child calculation above. None of these simulations controls the continuous residuals.
 
 ## Recorded results
 

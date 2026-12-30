@@ -470,7 +470,7 @@ $$
 $$
 Restoring the two interior restrictions costs at most $1153\cdot.000025$ by the same passage estimate as for (17), using $K\le4A^2/3<1153$. This suffices for (14).
 
-To check the last assertion for the whole family, $23.99<l<24.01$ implies $e\ge-.01$, $y<48$ in (13), hence $F>.4817$. Also $Q=0$. The older creating length is at least $80$. Its physical tangent $p$ is at least $.58/\sqrt{l/4}>.23$. To bound the remainder over the **entire** arm use the [tangent argument](#steep-incoming-walls-already-pass) with $t=80/a'$ and the older displacement $e'$. We have $h(0)\ge1-.021t$ and $M'\le1+.1t$. For $e'\ge0$ use $G\ge1.866-.119t$ and $v\le20/t$. For $e'\le0$ use $G\ge1.866-.019t$ and $v\le28/t$ since when both coordinates are negative $G\ge2-.08t^2$. The two affine denominator bounds give convex upper bounds for $M'/(2h(0)G)$, initially below .30 and finally below .322 and .305 respectively. Thus $r\ge p-.44>-.30$.
+To check the last assertion for the whole family, $23.997<l<24.01$ implies $e\ge-.003$, $y<48$ in (13), hence $F>.4817$. Also $Q=0$. The older creating length is at least $80$. Its physical tangent $p$ is at least $.58/\sqrt{l/4}>.23$. To bound the remainder over the **entire** arm use the [tangent argument](#steep-incoming-walls-already-pass) with $t=80/a'$ and the older displacement $e'$. We have $h(0)\ge1-.021t$ and $M'\le1+.1t$. For $e'\ge0$ use $G\ge1.866-.119t$ and $v\le20/t$. For $e'\le0$ use $G\ge1.866-.019t$ and $v\le28/t$ since when both coordinates are negative $G\ge2-.08t^2$. The two affine denominator bounds give convex upper bounds for $M'/(2h(0)G)$, initially below .30 and finally below .322 and .305 respectively. Thus $r\ge p-.44>-.30$.
 
 For (19), in (15) keep $\epsilon=1/12$ and take $q=\min(4,z^2)+7.2(u-2)^2$. In the lower $G$ calculation add $.6(u-2)^2$ to $y$ before inverting and replace the two outside branches by $y+1/3$ for $y\le-7/3$ or $y\ge5/3$. Now $r=t+A(1-g)+.6x^2$ in the curvature estimate, with $d_0=1/\sqrt{\max(4/9,1-r/3)}$. Use
 $$
@@ -482,6 +482,76 @@ Indeed the extra first and second derivatives of the inverse argument have magni
 **Lean, conditional.** [CartGate.lean](../lean/HaarRisk/CartGate.lean) checks the local subtraction, tail and final implication in `Gate.displacement_payment`, `Gate.displacement_tail` and `Gate.displacement_transfer`. The numerical, law and child hypotheses are external.
 
 **Simulation.** [Fixed pin probes](../sim/cart/gate/README.md#two-children-of-the-length-24-example) at the specified consecutive history cleared (20) on the meshes. The largest adjusted deficit in 45 coarse runs was 1.1874 against 1.49. This does not bound either conditional child mean in the continuum.
+
+### Changing the payment again near length 12
+
+**Computer-assisted, conditional.** For the family of (17) one can use the following alternative to (20). It gives a larger allowance at a central noiseless pin. It leads to another deterministic computation on both children for a neighborhood of such pins. The remaining child and grandchild inequalities are open. The argument awaits independent AI review. No human has read this.
+
+Use $D$ from (20) under the exterior law, $d=6|u-2|$ and set
+$$
+ q_{24}(d,z)= .39d^2+1.14\min\{4,(z-.05-.06d^2)^2\}.
+$$
+The sufficient inequality is
+$$
+                 D+q_{24}(d,z)-\min(36,z^2)\ \le\ 1.81 .           \tag{21}
+$$
+Indeed in place of (19) the computation gives $E q_{24}>1.35714$. This suffices since $1.35714+.4817-1153\cdot.000025>1.81$. For $|z|\ge5$ use $q_{24}\le18.60$ and $D\le8.15$. For the rest one can still average at the pin. The conditional $D$ is the sum of the two child deficits.
+
+Here is the result for $d\le.01$ and $|z|\le.10$. In **each child**, with its own duration-four coordinate $u'$ at its own signed winner, write $b=3|u'-2|$ and let $w$ be that winner's standardized noise. Under the true child law of this exterior problem,
+$$
+ \begin{aligned}
+ q_{12}(b,w)&=.25 b^2+1.14\min\{6.25,(w-.03-.07 b^2)^2\},\\
+                         E q_{12}&>.959 .                           \tag{22}
+ \end{aligned}
+$$
+For that child of length $s$ put $D'$ equal to $3.001s/L$ less the conditional expected sum of its two child residuals at the new pin. A sufficient test here is
+$$
+                  D'+q_{12}(b,w)-\min(16,w^2)\ \le\ 1.85 .         \tag{23}
+$$
+In fact $s^3/96>16$, so (22)–(23) imply a deficit at most $.891$ for that child. Two such deficits and $q_{24}\le.026$ in this neighborhood prove (21). For $|w|\ge3.56$ use $s<12.02$, $D'\le5.08$ from the unrestricted price, and $q_{12}\le9.375$. Keep all applicable tests on the grandchildren. In particular an inherited curve may still be active from the opposite end.
+
+#### Which tests reach the child?
+
+Put $\rho=s/l=1/2\pm d/24$ with the actual sign. Then $.4995\le\rho\le.5005$, $10.37\le A_s=A\rho^{3/2}\le10.42$. The old and new tests meet at $u'=1/\rho$ measured from the old end, within $1/64$ of 2. The following rows bound each curve on its own domain between $D_-t+B_-t^2$ and $D_+t+B_+t^2$, in child duration-four units with $t$ measured inward from that curve's end.
+
+| End | $D_-$ | $B_-$ | $D_+$ | $B_+$ |
+|---|---:|---:|---:|---:|
+| Old | .37 | 1.22 | .50 | 1.32 |
+| New | −.046 | 1.19 | .046 | 1.31 |
+
+On the old end, multiply the coefficients in (17)'s hypotheses by $\sqrt\rho,\rho^{3/2}$ respectively and subtract $z\sqrt{1-\rho}/2$ from the linear coefficient. On the new end write $r=l/2-s$. The inward physical tangent is $r/2+z/(\sqrt l\,h(0))$ in the notation of (7). Multiply by $\sqrt{s}/2$. For the quadratic remainder use the [tangent formula](#steep-incoming-walls-already-pass) with $|2r/l|\le1/1200$, $h(0)>.999999$, $G>1.8655$ and $.9965<M<1.0035$. Multiply the remainder coefficient by $A_s/2$. This gives the displayed bounds. At the junction itself impose both curves.
+
+#### Computing the two expectations
+
+For each changed payment in (21)–(22) use (15)–(16) with $\epsilon=1/12$ and the same grids as in (17). With $x=|u-2|$ on the interval being tested, the inverse in $G$ is
+$$
+       m(x)+v(y),\quad y=t+A(1-h)-m(x)+c x^2,\qquad
+ v(y)=\begin{cases}
+  2y/(1+\sqrt{1-.38y}) & -k-.095k^2\le y\le k-.095k^2,\\
+  y+.095 k^2 & \text{otherwise}.
+ \end{cases}
+$$
+
+| Charge | $m(x)$ | $c$ | $k$ | $A$ in lower $G$ | Upper $A$ for curvature $H$ |
+|---|---:|---:|---:|---:|---:|
+| $q_{24}$ | $.05+2.16x^2$ | 1.17 | 2 | 29.39 | 30 |
+| $q_{12}$ | $.03+.63x^2$ | .1875 | 2.5 | 10.37 | 11 |
+
+In both cases $y$ increases with $x$. For the two incident segments use $x$ at the larger search radius as in (17), $g=\sqrt{1-x^2/4}$ and $j=1/\sqrt{\max((1-.19k)^2,1-.38y)}$ evaluated there. The upper curvature in the spatial correction is now
+$$
+      K=\frac{5+H\max(1,j)}{4g^3}+m''+.19(Hx/(4g))^2j^3 .
+$$
+Indeed $y'\le Hx/(4g)$, $y''\le H/(4g^3)$ in this radial variable, and the first derivative of $m+v$ has opposite sign to $h'$. Also $v''\le.19j^3<4/3$ on the smooth parts, and the jumps of $v'$ are downward. The height correction is unchanged.
+
+For the child computation take the two exterior references from the displayed contact bounds, constructed with the same interpolation and lowering rule as in (17), extending each to $2-1/n$. On the middle gap of width $2/n$ use a constant 4 for the tight reference and 7 for the loose one. Both parabolas from either side are between these numbers there. Allow jumps at the ends of this gap. These two references bracket the whole incoming law. **No test is omitted on the child.**
+
+Use the actual $F$ under the tighter reference with signal 10.42 for the log-concave extrapolation, computing an upper and a lower enclosure for it. For the looser reference use 10.37 and enclose $F$ below. The curvature bound for the original search is still valid since $2\cdot10.37\cdot.649>10.37+3$. For lower masses on a segment where both a search polygon and incoming line apply, interpolate the minimum at the two ends, which is below both. For the upper mass impose both at the knots and keep just one line on each segment, choosing the smaller sum of endpoint values. No concavity in height of that last choice is needed. At the middle knot integrate the **product** of the two different forward densities. For normalizers do the same with just the incoming tests. The [passage error bounds](#error-allowances-for-the-passage-masses) still apply. The code checks widths, rises and common final quadrature nodes. The inverse arguments now include two extra terms of magnitude at most 2.21, the square root arguments on the active branches are at least .275625 up to rounding and the derivative bound two still holds.
+
+The [two commands](../sim/cart/gate/README.md#a-continuous-split-payment) give 1.35715069 and .95948369 rounded down. These are expectations of the **changed prices**, with the subtractions in (21) and (23) still required.
+
+**Lean, conditional.** [CartGate.lean](../lean/HaarRisk/CartGate.lean) checks the subtraction, two tails and two transfers in `Gate.centered_step`, `Gate.centered_exceptions`, `Gate.junction_exceptions`, `Gate.junction_pair` and `Gate.centered_transfer`. The [rational tests](../sim/cart/gate/test_cut_pressure.py) include the contact bounds. The probability and numerical arguments are outside Lean.
+
+**Simulation.** [Selected pins](../sim/cart/gate/README.md#grandchildren-of-the-length-24-example) suggest a problem with reusing exactly the displacement charge from (20) at the next generation. Even the centered noiseless case had estimated grandchild deficit above 1.74, against 1.548 from that particular calculation. The adjusted deficits for the new tests cleared both thresholds on these meshes. Neither the failed diagnostic nor the favorable ones settle the continuum inequalities.
 
 ## Checks and scope
 

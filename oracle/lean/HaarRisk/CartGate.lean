@@ -453,4 +453,31 @@ theorem displacement_transfer {target ext K F : ℝ}
     target - F < K := by
   linarith
 
+/-- Same deterministic implication for either centered charge. -/
+theorem centered_step {localCost children D q pay allowance target : ℝ}
+    (hp : pay + children ≤ localCost)
+    (hd : target - children ≤ D)
+    (hc : D + q - pay ≤ allowance) :
+    target + q - allowance ≤ localCost := by
+  linarith
+
+theorem centered_exceptions {D q z : ℝ} (hD : D ≤ 8.15)
+    (hq : q ≤ 18.60) (hz : 5^2 ≤ z) : D + q - min 36 z ≤ 1.81 := by
+  linarith [show (5:ℝ)^2 ≤ min 36 z from le_min (by norm_num) hz]
+
+theorem junction_exceptions {D q z : ℝ} (hD : D ≤ 5.08)
+    (hq : q ≤ 9.375) (hz : 3.56^2 ≤ z) : D + q - min 16 z ≤ 1.85 := by
+  linarith [show (3.56:ℝ)^2 ≤ min 16 z from le_min (by norm_num) hz]
+
+theorem junction_pair {D₁ D₂ p q : ℝ}
+    (h₁ : D₁ + 0.959 ≤ 1.85) (h₂ : D₂ + 0.959 ≤ 1.85)
+    (hp : 0 ≤ p) (hq : q ≤ 0.026) : D₁+D₂+q-p ≤ 1.81 := by
+  linarith
+
+theorem centered_transfer {target ext K F : ℝ}
+    (h : target + 1.35714 - 1.81 ≤ ext)
+    (hv : ext ≤ K + 1153 * 0.000025) (hf : 0.4817 ≤ F) :
+    target - F < K := by
+  linarith
+
 end OracleCount.Cart.Gate

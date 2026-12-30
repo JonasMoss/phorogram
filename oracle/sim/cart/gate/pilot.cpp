@@ -34,6 +34,7 @@ struct State {
     int s;
     Wall left, right;
     bool flat_control=false;
+    Wall third{};
 };
 
 // First wall is at the cut of the last parent. The other can be absent.
@@ -108,10 +109,12 @@ struct Bridge {
             // when moving inwards. All wall ends are on the knot grid.
             const bool left = std::isfinite(st.left.value((a+b)/2));
             const bool right = std::isfinite(st.right.value(s-(a+b)/2));
+            const bool third = std::isfinite(st.third.value(12-(a+b)/2));
             auto bound = [&](double t) {
                 if (st.flat_control) return 0.;
-                return std::min(left ? st.left.value(t) : inf,
-                                right ? st.right.value(s-t) : inf);
+                return std::min({left ? st.left.value(t) : inf,
+                                 right ? st.right.value(s-t) : inf,
+                                 third ? st.third.value(12-t)-t*st.right.beta : inf});
             };
             edges[k] = {b-a, bound(a), bound(b)};
             floor = std::min({floor,edges[k].lo,edges[k].hi});
@@ -590,24 +593,31 @@ double reducedTarget(const State& st, double older, bool consecutive) {
 
 // Consecutive example in (18). Omit the parts of the two initial
 // tests beyond the exterior quarters before conditioning on the pin.
-int pair24(int argc,char** argv) {
+// For --pair12 also fix the central, noiseless pin at 24 and
+// use its first child. The opposite wall may still be active.
+int childPair(int argc,char** argv,bool small) {
     if (argc!=8) return 1;
     const int d=std::stoi(argv[2]), rate=std::stoi(argv[4]), space=std::stoi(argv[5]);
     const int mesh=std::stoi(argv[6]), reps=std::stoi(argv[7]);
     const double z=std::stod(argv[3]);
-    if (std::abs(d)>=6 || !(std::abs(z)<=8) || rate<1 || rate>32 || space<4 || space>128 ||
+    if (std::abs(d)>=(small ? 3 : 6) || !(std::abs(z)<=8) || rate<1 || rate>32 || space<4 || space>128 ||
         mesh<16 || mesh>8192 || mesh%rate || reps<2) return 1;
     auto left=contact48(24,0,1,0), right=contact48(48,1,0,left.beta);
-    const double w=z*std::sqrt((144-d*d)/24.);
+    const int a=small ? 12 : 24;
+    left.limit=6;
+    right.limit=7;
+    if (small) right={24.,0.,0.,0.,6.};
+    const double w=z*std::sqrt((a*a/4-d*d)/double(a));
+    if (left.value(a/2-d)<=w || right.value(a/2+d)<=w) return 1;
     std::cout<<d<<','<<z<<','<<rate<<','<<space<<','<<mesh<<','<<reps
              <<std::fixed<<std::setprecision(7);
     std::array<double,4> totals{};
     for(int side : {0,1}) {
-        const int r=side ? -d : d, s=12-r;
+        const int r=side ? -d : d, s=a/2-r;
         auto wall=side ? right : left;
-        wall.limit=6+wall.d;
         wall.beta-=w/s;
-        const State st{s,wall,{24.,double(r),z,w/s,6}};
+        State st{s,wall,{double(a),double(r),z,w/s,a/4.}};
+        if (small) st.third=side ? left : right;
         const uint64_t seed=633151+side;
         Bridge bridge(st,rate,space,seed);
         Vec path(s*mesh+1);
@@ -678,7 +688,8 @@ int gate48(int argc, char** argv) {
 } // namespace
 
 int main(int argc, char** argv) {
-    if (argc>1 && std::string(argv[1])=="--pair24") return pair24(argc,argv);
+    if (argc>1 && std::string(argv[1])=="--pair24") return childPair(argc,argv,false);
+    if (argc>1 && std::string(argv[1])=="--pair12") return childPair(argc,argv,true);
     if (argc>1 && std::string(argv[1])=="--gate48") return gate48(argc,argv);
     if (argc==2 && std::string(argv[1])=="--check") {
         controls();
