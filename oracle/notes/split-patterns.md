@@ -1019,21 +1019,25 @@ state, by induction on the input.
 
 ### Three patterns suffice for halving
 
-**Paper.** For halving take
+**Lean.** For halving take
 $$
  S=\{(1/4,1/4,1/2),\ (1/2,1/4,1/4),\ (1/4,1/4,1/4,1/4)\}.
 $$
-Group upwards as in section 6. Each tree closes completely or has
-one exposed root split. In the latter case add a parent and a leaf
-sibling, closing with a three-piece template. Thus every tree occurs
-and adding halving leaves the profile unchanged. Dropping the four
-quarters gives a strict gain on adding halving. The tree of four
-quarters cannot occur, since neither three-piece template can accept
-a single split in the position of an unexpanded leaf, and their only
-nontrivial proper subtree is a single split.
+Adding halving leaves the profile unchanged. Drop the four-quarter
+pattern and adding halving gives a uniform strict gain. The missing
+tree is the split into four quarters. Neither three-piece template
+can accept a lone split at a leaf, and the only nontrivial proper
+subtree of either template is a single split.
+[TemplateExample](../lean/Patterns/TemplateExample.lean) checks the
+leaf intervals and evaluates the test in the kernel. The declarations
+are `Template.Example.triple_equal`, `Template.Example.pair_gain` and
+`Template.Example.missing_four`.
 
-In fact three is minimal **among menus of midpoint templates omitting
-halving**. Count old constructions by leaves at $z=13/50$ with weight
+**Paper.** Three is minimal among menus of midpoint templates omitting
+halving. No independent AI referee has checked this argument.
+No human has read this section.
+
+Count old constructions by leaves at $z=13/50$ with weight
 $z^n$ for $n$ leaves. With at most two templates, each of at least
 three leaves, their total weight is at most $2/5$. Induct on the
 allowed number of template levels using

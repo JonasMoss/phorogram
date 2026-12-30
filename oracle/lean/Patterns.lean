@@ -26,7 +26,7 @@ public import Patterns.WindowPlace
 public import Patterns.WindowDebit
 public import Patterns.WindowCharge
 public import Patterns.WindowStrict
-public import Patterns.TemplateProfile
+public import Patterns.TemplateExample
 
 /-! # The recursive oracle that cuts into several pieces
 
@@ -70,6 +70,7 @@ The files are:
 * `Template` decides whether every ordered tree occurs in some expansion.
 * `TemplateCells` relates expansions to bins. `TemplateWindow` isolates each fixed shape.
 * `TemplateProfile` proves Proposition 11 using the finite test and reachable windows.
+* `TemplateExample` checks the two and three pattern menus for halving.
 * `Group`, `GroupRisk`: adding a missing split can have vanishing mean advantage.
 * `GroupWindow`: the missing midpoint split is visible in a double-length interval.
 * `Prune`, `Value`: short nodes can be pruned, wide bins can be cut, and few trees remain.
