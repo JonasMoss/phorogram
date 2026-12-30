@@ -72,7 +72,7 @@ theorem BestPath.knot_distance (hx : BestPath S (fee W id 0) x j)
     congr 1
     ring
 
-private theorem chord_between {p q u v s t z : ℝ}
+theorem chord_between {p q u v s t z : ℝ}
     (hp : |splitChord W p u v - splitChord W p s t| ≤ H)
     (hq : |splitChord W q u v - splitChord W q s t| ≤ H)
     (hpz : p ≤ z) (hzq : z ≤ q) :

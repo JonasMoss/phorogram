@@ -18,7 +18,7 @@ namespace OracleCount.GridCone
 
 variable {S T : Set ℝ} {l r γ : ℝ} {x u : ℕ → ℝ} {W : ℝ → ℝ} {j m i k : ℕ}
 
-private theorem Route.chord_energy (hx : Route T l r x j) (hi : i ≤ k) (hk : k ≤ j)
+theorem Route.chord_energy (hx : Route T l r x j) (hi : i ≤ k) (hk : k ≤ j)
     (W : ℝ → ℝ) :
     (W (x k) - W (x i))^2 / (x k - x i) ≤ pathCost (fee W id 0) x i k := by
   have hd (n : ℕ) (hn : n ∈ Finset.Ico i k) : x n < x (n+1) :=
