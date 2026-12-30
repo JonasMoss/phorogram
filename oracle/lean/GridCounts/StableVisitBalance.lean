@@ -1,5 +1,6 @@
 module
 public import GridCounts.StableVisitTail
+public import GridCounts.StableVisitNested
 import Mathlib.Tactic
 
 /-! # The count gap on the retained blocks
@@ -50,20 +51,15 @@ theorem visitBalance_error (b : ℝ) (N r : ℕ) (s A c : ℝ)
   rw [add_sub_cancel_right]
   exact abs_sum_le_sum_abs _ _
 
-theorem visitDomination.remainder (h : visitDomination x j y m b A (e*t))
+theorem visitDomination.remainder_at (h : visitDomination x j y m b A (e*t))
     (h' : visitDomination y m x j b A (e*t)) (hx : Route S 0 L x j) (hy : Route S 0 L y m)
     (hb : 0 < b) (hA : 0 < A) (he : 0 < e) (ht : 0 < t) (hJ : 0 < J) (hK : 0 < K)
     (hj : (j:ℝ) ≤ J*t) (hm : (m:ℝ) ≤ J*t) (ha : A ≤ e*t)
-    (hN : 0 < N) (hn : 4*J ≤ (N:ℝ)*e)
+    (hN : 0 < N) {r : ℕ} (hr : r < N)
+    (hbd' : ((visitBoundary b N r x j).card:ℝ) + (visitBoundary b N r y m).card ≤ e*t)
     (hX : ∀ r < N, ((visitBlocks b N r x j).card:ℝ) ≤ K/√(N*b))
     (hY : ∀ r < N, ((visitBlocks b N r y m).card:ℝ) ≤ K/√(N*b)) :
-    ∃ r < N, visitRemainder b N r (e/(2*A*K)*t*√(N*b)) A (e/J) x j y m ≤ 22*e*t := by
-  obtain ⟨r,hr,hbd⟩ := visit_offset_pair b x j y m hN
-  have hbd' : ((visitBoundary b N r x j).card:ℝ) + (visitBoundary b N r y m).card ≤ e*t := by
-    apply le_of_mul_le_mul_left _ (Nat.cast_pos (α:=ℝ) |>.mpr hN)
-    have h' := Nat.cast_le (α:=ℝ) |>.mpr hbd
-    push_cast at h'
-    linarith only [h',hj,hm,mul_le_mul_of_nonneg_right hn ht.le]
+    visitRemainder b N r (e/(2*A*K)*t*√(N*b)) A (e/J) x j y m ≤ 22*e*t := by
   let I := visitBlocks b N r x j ∪ visitBlocks b N r y m
   let X := visitLoad b N r x j
   let Y := visitLoad b N r y m
@@ -89,10 +85,22 @@ theorem visitDomination.remainder (h : visitDomination x j y m b A (e*t))
     linarith only [ha,hbd',Nat.cast_nonneg (α:=ℝ) (visitBoundary b N r x j).card]
   have h₂ : e*t + A + (visitBoundary b N r x j).card ≤ 3*e*t := by
     linarith only [ha,hbd',Nat.cast_nonneg (α:=ℝ) (visitBoundary b N r y m).card]
-  refine ⟨r,hr,(visit_tail (I:=I) (X:=X) (Y:=Y) hs hA (by positivity : 0 < e/J)
+  refine (visit_tail (I:=I) (X:=X) (Y:=Y) hs hA (by positivity : 0 < e/J)
     (by positivity : 0 ≤ 3*e*t) (fun i _ => Nat.cast_nonneg _) (fun i _ => Nat.cast_nonneg _)
     (fun U _ => (h.blocks hx hy hb hA hN r U).trans (add_le_add h₁ le_rfl))
-    (fun U _ => (h'.blocks hy hx hb hA hN r U).trans (add_le_add h₂ le_rfl))).trans ?_⟩
+    (fun U _ => (h'.blocks hy hx hb hA hN r U).trans (add_le_add h₂ le_rfl))).trans ?_
   linarith only [hsmall,hx',hy']
+
+theorem visitDomination.remainder (h : visitDomination x j y m b A (e*t))
+    (h' : visitDomination y m x j b A (e*t)) (hx : Route S 0 L x j) (hy : Route S 0 L y m)
+    (hb : 0 < b) (hA : 0 < A) (he : 0 < e) (ht : 0 < t) (hJ : 0 < J) (hK : 0 < K)
+    (hj : (j:ℝ) ≤ J*t) (hm : (m:ℝ) ≤ J*t) (ha : A ≤ e*t)
+    (hN : 0 < N) (hn : 4*J ≤ (N:ℝ)*e)
+    (hX : ∀ r < N, ((visitBlocks b N r x j).card:ℝ) ≤ K/√(N*b))
+    (hY : ∀ r < N, ((visitBlocks b N r y m).card:ℝ) ≤ K/√(N*b)) :
+    ∃ r < N, visitRemainder b N r (e/(2*A*K)*t*√(N*b)) A (e/J) x j y m ≤ 22*e*t := by
+  obtain ⟨r,hr,hbd⟩ := visit_nested_offset b x y hN ht hn hj hm
+  exact ⟨r,hr,h.remainder_at h' hx hy hb hA he ht hJ hK hj hm ha hN hr
+    (hbd N hN dvd_rfl) hX hY⟩
 
 end OracleCount.GridCone
