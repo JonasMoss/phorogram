@@ -6189,15 +6189,17 @@ below $-20$ to $-20$, reduce by $2^{20}$ and square 20 times
 with upward rounding. Only the choice of integer interval
 lengths and the optional printed diagnostic use floating point.
 
-**Replay.** Fix the protocol before drawing 28,734 fresh bytes
-in one call to `os.urandom`. Read little-endian triples
+**Replay.** The protocol was fixed in commit `ca04fab0`
+before drawing 28,734 fresh bytes in one call to
+`os.urandom`. Read little-endian triples
 and skip values at least $P$. Conditional on enough accepted
 values, these are independent uniform field elements.
 Any failure counts as a nonrejection. Do not redraw. The optional synthetic
 pilot has no confidence interpretation.
 
 Run the [driver](../sim/homogeneous/check-seven-upper.py) on
-the `local-seven-upper-seed.bin` file with
+the [fixed seed](../sim/homogeneous/local-seven-upper-seed.bin) with
+
 ~~~
 python3 oracle/sim/homogeneous/check-seven-upper.py
 ~~~
