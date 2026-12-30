@@ -79,6 +79,7 @@ public import GridCounts.StableBridgeOrder
 public import GridCounts.StablePinTailCriterion
 public import GridCounts.StableTollFamily
 public import GridCounts.StableTollGeometryStrip
+public import GridCounts.StableTollRate
 public import GridCounts.StableScaleProfile
 public import GridCounts.StableLongBridgeSigned
 public import GridCounts.StablePriceAttackSigned

@@ -269,6 +269,11 @@ open OracleCount.GridCone
 #check Route.tollSpan_avoid
 #print returningFamily
 #check stable_toll_family
+#check stable_toll_rule
+#check stable_toll_window
+#check stable_toll_sparse
+#check stable_toll_atoms
+#check stable_toll_rate
 #check Route.tollSpan_strip
 #print scaleLoss
 #print priceGain
@@ -2285,3 +2290,40 @@ open OracleCount.GridCone
 #print axioms measurableSet_visitSwitch
 #print axioms Route.visit_switch
 #print axioms visit_switch_prob
+
+#print axioms Route.toll_append
+#print axioms Route.toll_gain_mono
+#print axioms Route.toll_avoid_later
+#print axioms Route.toll_support_cost
+#print axioms stable_toll_atoms
+#print axioms tollTailChoice.congr
+#print axioms tollTailChoice.eq
+#print axioms measurableSet_tollTailChoice
+#print axioms Route.toll_tail_choice
+#print axioms Route.toll_prefix_switch
+#print axioms Route.toll_force
+#print axioms stable_toll_force
+#print axioms Route.toll_gain_bound
+#print axioms Route.toll_horizon
+#print axioms Route.toll_interval
+#print axioms toll_long_pack
+#print axioms stable_toll_rate
+#print axioms Route.toll_rule
+#print axioms stable_toll_rule
+#print axioms BestPath.toll_radius
+#print axioms Route.toll_change
+#print axioms toll_slide_sum
+#print axioms Route.toll_large
+#print axioms stable_toll_sparse
+#print axioms turnNear.toll_best
+#print axioms tollSuccessor.eq
+#print axioms tollSuccessor.congr
+#print axioms measurableSet_tollSuccessor
+#print axioms Route.toll_window_pin
+#print axioms Route.toll_support
+#print axioms tollSwitch.congr
+#print axioms measurableSet_tollSwitch
+#print axioms tollSwitch.shift
+#print axioms toll_switch_prob
+#print axioms Route.toll_window
+#print axioms stable_toll_window
