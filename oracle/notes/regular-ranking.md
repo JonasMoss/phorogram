@@ -1163,8 +1163,10 @@ correlation limits. Section 15.8 combines them on a common
 refinement. Section 15.9 gives the centered Gaussian extrema.
 Section 15.10 transfers them to differences of sample scores
 after subtracting the deterministic risk differences. Section 15.11 gives
-the sharp likelihood bias expansion under (S). Next localize the
-minimizers. Gain asymptotics, expectation bounds and exclusions
+the sharp likelihood bias expansion under (S). Section 15.12 proves
+the realized share on the critical band. Next localize minimizers
+on the full menu and compare the larger window with this band.
+Unrestricted gain asymptotics, expectation bounds and exclusions
 outside the menu remain open in Lean.
 
 ### 15.4 Unconditional squared-error comparison in Lean
@@ -1871,4 +1873,43 @@ $$
 The preceding bound absorbs the deterministic difference for
 each fixed $t$. This statement concerns a restricted search in probability.
 Build both results with <code>lake build RegularSecond.AIC.LogCurve</code>.
+No human has read these proofs.
+
+### 15.12 A local likelihood share of minus one half in Lean
+
+**Lean.** Take iid data under <code>UnitDensity</code> with $f\ge c>0$
+on $(0,1]$. Restrict both searches to $I_n=\{m:|m-a_n|\le a_n^{3/4}\}$
+and take any deterministic $k_n\in I_n$ eventually, for instance
+$\lceil a_n\rceil$. Let $\hat m$ minimize classical AIC or either
+perfect score from section 15, and let $i$ minimize the forward KL
+loss $L_m$ of that section. Then
+[<code>LogScore.critical_share</code>](../lean/RegularSecond/AIC/LogShare.lean)
+gives
+$$
+ \frac{L_{k_n}-L_{\hat m}}{L_{k_n}-L_i}
+   \ \xrightarrow{p}\ -\frac12.
+$$
+For every tolerance, with probability tending to one the denominator
+is positive and the ratio is within tolerance for **all** minimizing
+pairs. The reference loss is random even though its count is fixed.
+This is a local, realized comparison. The unrestricted comparison
+of expectations in section 15 remains open in Lean.
+
+[<code>LogScore.critical_cost</code>](../lean/RegularSecond/AIC/LogShare.lean)
+and [<code>LogScore.critical_gain</code>](../lean/RegularSecond/AIC/LogShare.lean)
+prove the separate estimates
+$$
+ L_{\hat m}-L_{k_n}=\tfrac12 g_n+o_p(g_n),\qquad
+ L_{k_n}-L_i=g_n+o_p(g_n).
+$$
+To see both, put $U_m=S_{k_n}-S_m$, $V_m=L_m-L_{k_n}$. Section 15.11
+gives the maximum of $U_m+tV_m$ in units of $g_n$ as
+$\psi(t)+o_p(1)$, where $\psi(t)=\sqrt{4+2t+t^2}$.
+At a maximizer of $U_m$, the secants at small positive and negative
+tilts bound $V_m/g_n$ on both sides, giving $\psi'(0)=1/2$.
+For hindsight, $\max_m|U_m|\le3g_n$ with probability tending to one.
+Compare $\max_m(U_m-TV_m)$ with $T\max_m(-V_m)$ for a large fixed
+$T>0$. Since $|\psi(-T)-T|\le2$, choosing $T=6/\epsilon$ before
+taking $n\to\infty$ gives accuracy $\epsilon$ for the gain.
+Build with <code>lake build RegularSecond.AIC.LogShare</code>.
 No human has read these proofs.
