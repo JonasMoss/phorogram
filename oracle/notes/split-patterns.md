@@ -804,6 +804,20 @@ the total costs to the profile means. Along a common period,
 `Window.profile_gain` gives $P_T(x)\le P_S(x)-qg/24$ for every $x$.
 No human has read the proof.
 
+**Lean.** [WindowEnvelope](../lean/Patterns/WindowEnvelope.lean),
+`Window.envelope`, gives a stronger base event for the restricted
+activation. For every $\varepsilon>0$ there is $p>0$ such that for
+each $c\ge0$ a measurable event of probability at least $p$ satisfies
+$$
+ |W(x)-W(c)|\le\varepsilon(1+|x-c|)\qquad(x\ge0).
+$$
+On one side, $(1+t)B(1/(1+t))-B(1)$ is Brownian by time inversion
+and stationary increments. A ball of radius $\varepsilon/2$ on
+$[0,1]$ controls this process for all $t\ge0$. Reverse the past at
+$c$ and use independence of the future increments. The resulting
+probability bound is uniform even for leaves reaching the ends of
+arbitrarily long intervals. No human has read this proof.
+
 ### Lean work remaining
 
 [Section 7.1](#71-equality) settles equality for finite menus in Lean.
@@ -811,10 +825,9 @@ Two parts of Theorem 10 still rely on the paper proof reviewed by
 two AI agents. No human has read it.
 
 * **Strict gain.** Prove `Window.Trials` for an invisible target.
-  Compare the two successive offers on a flat base path and on a
-  path agreeing with it outside the selected window. Control the
-  long leaves and pay for replacing short subtrees on the base path.
-  Then prove a uniform lower probability for this configuration.
+  Use `Window.envelope` to control long leaves and pay for replacing
+  short subtrees. Compare offers after replacing a bridge inside
+  the selected window and bound the probability of success.
 * **General menus.** The countable reduction at the start of section 7
   and the extension of the Brownian profile argument beyond finite
   menus are still on paper.

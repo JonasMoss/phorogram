@@ -18,6 +18,7 @@ public import Patterns.WindowUniform
 public import Patterns.WindowProfile
 public import Patterns.GroupWindow
 public import Patterns.WindowStage
+public import Patterns.WindowEnvelope
 
 /-! # The recursive oracle that cuts into several pieces
 
@@ -49,6 +50,7 @@ The files are:
 * `WindowScale`, `WindowLaplace`, `WindowTail`: the split recursion amplifies fixed-interval lower bounds.
 * `WindowClock`, `WindowMove`, `WindowGrid`, `WindowUniform`: one unit-interval lower bound controls all roots.
 * `WindowStage`: a uniform probability of saving on one graft implies a gap at every phase.
+* `WindowEnvelope`: a linear bound around any Brownian time has uniformly positive probability.
 * `Group`, `GroupRisk`: adding a missing split can have vanishing mean advantage.
 * `GroupWindow`: the missing midpoint split is visible in a double-length interval.
 * `Prune`, `Value`: short nodes can be pruned, wide bins can be cut, and few trees remain.
