@@ -33,7 +33,8 @@ tests place the optimised matrix threshold between 1.2365
 and 1.247. With the same count,
 [keeping only the span and pricing the ends](#a-statistical-comparison-at-the-same-count)
 puts the threshold between 1.159 and 1.195 (**Simulation** for the
-joint comparison).
+joint comparison). Even [zero prices](#a-statistical-comparison-at-the-same-count)
+suffice for a strict statistical improvement.
 A [direct test](#direct-confidence-bound-for-the-upper-pressure)
 gives a statistical upper endpoint of $0.867190$ for
 $P_G$ at error level $10^{-12}$ (**Simulation**). Combining
@@ -7492,6 +7493,90 @@ duration 32. For every $q<32$, a large drop on the candidate
 last cut at span $16(k-1)+32$ again forces duration $q$.
 The same differentiation and convexity arguments apply.
 
+#### What can prices alone save at a fixed count?
+
+**Comparison (Paper).** In the [scalar count test](#keeping-only-the-span-for-a-fixed-count)
+take $m=16,d=1.9$, any $k\ge1$, any fixed $\beta,v>0$
+and any $z$. Write $S_g$ for the scalar sum at prices $g$
+and $\rho$ for the original matrix radius. For the
+[one-cell moment](#a-matrix-using-only-the-previous-duration) put
+$$
+ C=\frac{M_{32,16}(\beta/\sqrt v)}{M_{16,16}(\beta/\sqrt v)}.
+$$
+Then
+$$
+ S_0\le C\inf_g S_g,\qquad
+ \rho/17\le\inf_g S_g\le S_0\le C\rho.
+$$
+Thus at these fixed tilts the gain in threshold from choosing
+prices is at most $\log C/(16kh\beta)$. The factor 17
+concerns the change of grouping rule. The argument has not
+had a separate AI review. No human has read this.
+
+**The first cell.** In standard units after radial scaling
+write $X,Y$ for its drop and rise and $t=\beta\sqrt{h^3/v}$.
+Fix the span and all other cells. The unpriced integrand
+is $e^{32tX}B(Y)$ where $B(y)e^{-16ty}$ is increasing
+in the weak sense. Indeed every first duration is at
+least 16. The priced integrand dominates $A(X)B(Y)$ for
+either of the following choices.
+
+* Take $A(x)=e^{16tx}$. Use the incoming duration equal
+  to the winning unpriced terminal duration, cancelling
+  the prices pointwise.
+* At given prices normalise $\min g=0$ and take
+  $A(x)=\max_p e^{ptx-\beta g_p}$. The terminal price
+  can only increase the unpriced terminal maximum.
+
+In both cases $R(x)=e^{32tx}/A(x)$ is nondecreasing.
+Give the cell weight proportional to $A(X)e^{16tY}$.
+Conditionally on $Y=y$ its drop density is proportional
+to $A(x)(x+y)e^{-(x+y)^2/2}$ on the positive half-line.
+At a larger $y$ the ratio of the new density to the old
+is decreasing in $x$. Hence the conditional mean of $R$
+is nonincreasing in $y$, by the covariance inequality
+for oppositely ordered functions. Apply that inequality
+again with $B(y)e^{-16ty}$. This proves
+$$
+ \frac{E[e^{32tX}B(Y)]}{E[A(X)B(Y)]}
+ \le \frac{E[e^{32tX+16tY}]}{E[A(X)e^{16tY}]} .
+$$
+The right side is independent of the span and other cells.
+For the first choice it equals $C$. The same comparison
+with terminal duration fixed bounds row 32 of the matrix by
+$C$ times row 16, entry by entry. Bounding the terminal
+maximum by a sum now gives $S_0\le C\rho$ since row 16
+has the least row sum. In the other direction conjugate
+the matrix by the diagonal with entries $e^{\beta g_p}$,
+multiplying entry $p,q$ by $e^{\beta(g_q-g_p)}$. Each
+entry is at most $S_g$. This proves the remaining bound.
+Increasing $z$ by $\Delta>0$ reduces each term by a factor
+of at least $e^{16kh\beta\Delta}$, giving the threshold claim.
+
+**Finite bounds (Computer-assisted).** The [integer checker](../sim/homogeneous/check-local-filter.py)
+bounds the comparison factors and the corresponding sufficient
+increases in $z$ when prices are set to zero. The last row
+uses the specific [upper-test prices](#a-statistical-comparison-at-the-same-count).
+No human has read this.
+
+| $k$ | $\beta$ | $v$ | Prices removed | Factor below | Increase in $z$ |
+|--:|--:|--:|:--|--:|--:|
+| 3072 | 0.065 | 1.005 | any | 1.03523 | 0.000092 |
+| 7 | 25/32 | 1.073 | any | 1.67468 | 0.04963 |
+| 7 | 25/32 | 1.073 | upper test | 1.52141 | 0.0404 |
+
+Use the [binned cell integrals](#an-upper-bound-from-neighboring-paths).
+For the last row lower bound the second choice of $A$ by
+selecting $p$ between consecutive breakpoints $d_{p-1}/4$
+and $d_p/4$ of the drop, with outside endpoints zero and
+infinity. This is an admissible choice even though the price
+increments use a rounded tilt. Integrate $e^{ptX+16tY}$
+on that interval and multiply by $e^{-\beta g_p}$.
+Sum to lower bound the denominator. For each row the
+degree-eleven Taylor sum for $e^{16kh\beta\Delta}$ exceeds
+the stated factor. A separate calculation using Gaussian
+tail integrals agreed to six decimals.
+
 #### A statistical comparison at the same count
 
 **Result (Simulation).** At exactly seven bins the
@@ -7510,6 +7595,16 @@ lower bound of 36.633788 against 32. The next value, 1.1595,
 gave 31.318654 and supplies no upper bound. The separate
 [window bound](#lower-bounds-with-only-the-span-recorded)
 rules out reaching $0.872$ with this count.
+
+**Separating the effects (Simulation).** Even with zero
+prices the span test beats the matrix. The [fixed-tilt comparison](#what-can-prices-alone-save-at-a-fixed-count)
+applied to the upper test gives
+$$
+ z_7^\circ(0)<1.195+0.0404=1.2354<1.2365\le z_7 .
+$$
+Indeed the comparison holds at the actual upper-test
+parameters. Optimising the unpriced tilts can only help.
+This uses the same four-test guarantee without further sampling.
 
 **Upper protocol.** Fix $z=1.195$. Use the same lattice, $\beta,v,\tau$,
 rounding rules and cell proposal as in that upper test.

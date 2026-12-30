@@ -164,6 +164,45 @@ def cut_probabilities(scale2, full=False):
     return (probabilities, tail, parameter) if full else probabilities
 
 
+def price_comparison():
+    """Compare zero prices to a specified vector or to every price vector."""
+    def ratio_bound(beta, v, steps=None):
+        t2 = beta**2*H**3/v
+        moment = cut_moments(t2)
+        # First argument is twice the coefficient of the rise.
+        law = cut_probabilities(t2)
+        top = moment(32, 64)
+        base = moment(32, 32)
+        if steps is None:
+            return ratio(top, base)[1]
+        # Pick a feasible incoming duration at each quarter-step of the
+        # drop. No need for the rounded price thresholds to be exact.
+        cuts = [0]+steps+[12]
+        assert len(cuts) == 18 and sorted(cuts) == cuts
+        denom = (0, 0)
+        for i, p in enumerate(STEPS):
+            if cuts[i] == cuts[i+1]:
+                continue
+            x = F(4142386, 2**29)*sum(steps[:i])
+            discount = exp_negative(floor(x), ceil(x))
+            tilted = times(moment(32, 2*p), discount)
+            for mass in law(32, 2*p)[cuts[i]:cuts[i+1]]:
+                denom = plus(denom, times(tilted, mass))
+        return ratio(top, denom)[1]
+
+    def check(beta, v, k, cap, shift, steps=None):
+        bound = ratio_bound(beta, v, steps)
+        assert bound < S*F(cap)
+        d = beta*H*16*k*F(shift)
+        assert F(cap) < sum(d**j/factorial(j) for j in range(12))
+        print("Endpoint ratio in millionths at most", (bound*10**6+S-1)//S)
+
+    check(F(".065"), F("1.005"), 3072, "1.03523", ".000092")
+    check(F(25, 32), F("1.073"), 7, "1.67468", ".04963")
+    check(F(25, 32), F("1.073"), 7, "1.52141", ".0404",
+          [1, 2, 3, 3, 4, 5, 5, 6, 7, 7, 8, 8, 9, 10, 11, 11])
+
+
 def local_filter(scale2, tune):
     """Integrate the product of the two coefficients given the pair tilt."""
     probabilities = cut_probabilities(scale2)
@@ -689,6 +728,7 @@ if __name__ == "__main__":
         raise SystemExit(0)
     if argv[1:]:
         raise SystemExit("usage: check-local-filter.py [--order-two]")
+    price_comparison()
     verify(7, F(".85"), F("1.082"), F("1.297"), (.14, .64, .033, .018),
            [1000000, 1030791, 1063084, 1096972, 1132555, 1169941, 1209245,
             1250593, 1294117, 1339962, 1388284, 1439249, 1493039, 1549849,

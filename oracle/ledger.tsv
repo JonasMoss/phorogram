@@ -186,7 +186,7 @@ width-and-price	keep	oracle/sim/homogeneous/check-local-arms.py	146	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-context.py	907	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-cylinders.py	439	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-depth.hpp	2532	0
-width-and-price	keep	oracle/sim/homogeneous/check-local-filter.py	3259	0
+width-and-price	keep	oracle/sim/homogeneous/check-local-filter.py	3453	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-groups.py	3522	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-halves.cpp	2603	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-locations.hpp	3292	0
