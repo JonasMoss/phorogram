@@ -1,6 +1,6 @@
 # Ranking the bin rules for regular histograms at second order
 
-For classical AIC under forward KL see [section 13](#13-classical-aic-and-forward-kl), which has a separate proof and review status.
+For classical likelihood AIC see [section 13](#13-classical-aic-and-forward-kl). The [joint proposition](#15-the-second-order-cost-of-correcting-expected-optimism) compares classical AIC and least-squares CV with exact expected optimism over all positive integer counts.
 
 Status of sections 0–12: paper proof by an AI. An independent AI referee found no error in the theorems, and its repairs are included. No human has read it. **On $[0,1]$ Lean verifies Theorem 2 with $\hat B=0$, Theorem 3(a), and that hindsight is worth $\gamma_n(1+o(1))$ in expectation** ([details](regular-second-order-lean.md)). P1 to P8 are in [regular-second-order.md](regular-second-order.md), Q1 to Q10 in [regular-second-order-line.md](regular-second-order-line.md). Cited, not proved: KMT (through P2), Giné-Latała-Zinn (through Q2), Bernstein, Gaussian concentration. P5 is not used. Section 3 replaces it.
 
@@ -791,3 +791,195 @@ probability events. Outside them $L_m\le\log n+O(1)$ and
 $\hat m\le n^2$ eventually by the deterministic score bound and
 comparison with one bin. Thus $F_{\hat m}$ and $|C_{\hat m}|$
 are at most polynomial, which gives $L^1$ convergence.
+
+## 15. The second-order cost of correcting expected optimism
+
+**Paper.** **Proposition.** Take iid observations on $[0,1]$ with a
+nonconstant $H^1$ density bounded away from zero and satisfying (S)
+of section 0, meaning the intrinsic $L^2$ translation modulus of
+$f'$ is $O(\sqrt h)$. Search all empirical histograms $H_m$ on
+$m$ equal bins anchored at zero, over
+positive integer counts with measurable tie breaking, as $n\to\infty$. For each loss
+separately put
+$$
+ R^*=\inf_m E L_m,\qquad \Gamma=R^*-E\inf_m L_m .
+$$
+In each row minimize the training contrast $T_m$ plus either the
+usual correction or its **perfect** counterpart, the exact expected
+test minus training contrast at that fixed count. All scores are per
+observation. Write $f_m=E H_m$.
+
+| Loss | Training contrast | Usual correction | Perfect correction |
+|---|---|---|---|
+| Forward KL | $-P_n\log H_m$ | $(m-1)/n$ | $E[P_n\log H_m-P\log G_m]$ |
+| Integrated squared error | $-\lVert H_m\rVert_2^2$ | $2(m-\lVert H_m\rVert_2^2)/(n-1)$ | $2(m-\lVert f_m\rVert_2^2)/n$ |
+
+Here $G_m$ is the histogram evaluated in section 13, with uniform
+mass $1/n$ mixed in only if a cell is empty. This defines both
+forward loss and the test contrast. The likelihood conclusion also
+holds using $G_m$ in **both** terms of the perfect rule, including
+its training contrast. The usual rules are classical AIC and exact
+leave-one-out least-squares cross-validation (LSCV).
+
+For either choice of correction, the selected count $\hat m$ satisfies
+$$
+ E L_{\hat m}=R^*+c_f\Gamma+o(\Gamma),\qquad
+ c_f=
+ \begin{cases}
+  1/2 &\text{for forward KL},\\
+  (1+3r)^{-1/2} &\text{for squared error},
+ \end{cases}
+ \qquad
+ r=\frac{\int f(f')^2}{\|f'\|_2^2\|f\|_2^2}.
+$$
+In particular the expected loss exceeds the best fixed risk eventually,
+while its ratio to expected hindsight loss tends to one. For the
+line $f(x)=1/2+x$ the two costs in units of $\Gamma$ are $1/2$
+and $\sqrt{13}/7$. The conclusion compares risks and does not
+assert agreement of the selected counts.
+No AI agent has refereed this proposition. No human has read this proof.
+
+### 15.1 Why perfect likelihood correction gives the same cost
+
+Write $p_j=P(I_j)$, $u_j=N_j/n$, $R_m=E L_m$, and denote the
+perfect penalty by $p_m^*$. The raw training score plus this penalty,
+shifted by the common $P_n\log f$, equals exactly
+$$
+ S_m=R_m+(T_m-E T_m)+(P_n-P)\log f .
+$$
+This identity also holds for the matched training and test convention
+with its own $T_m$. On occupied cells $G_m/H_m$ lies between
+$1-1/n$ and $1-1/n+1/m$. Mixing occurs only for $m\ge2$, and
+$0\le P_n\log(G_m/H_m)-\log(1-1/n)$ is at most
+$\sum_{u_j>0}u_j/(mn(1-1/n)u_j)\le1/(n-1)$.
+Thus switching conventions changes $S_m$ uniformly by $O(1/n)$.
+
+**Local calibration.** Uniformly for $m\le n^{2/3}$,
+$$
+ p_m^*=(m-1)/n+O(m^2/n^2).
+$$
+Indeed, except with probability $O(m\exp(-c n/m))$ all
+$|e_j|=|u_j-p_j|\le p_j/2$ by Bernstein. There the gap whose
+expectation defines the penalty is
+$$
+ \sum_j e_j\log(mp_j)+\sum_j
+ \left(\frac{e_j^2}{p_j}-\frac{e_j^3}{2p_j^2}
+        +O\left(\frac{e_j^4}{p_j^3}\right)\right).
+$$
+The gap is $O(\log n)$ everywhere in this range and the polynomial
+terms are polynomially bounded, so truncated moments can be replaced
+by full moments at negligible cost. The first sum has mean zero,
+the quadratic sum has mean $\sum_j(1-p_j)/n$, and the binomial
+bounds $|E e_j^3|\le p_j/n^2$ and
+$E e_j^4\lesssim p_j^2/n^2$ give the stated error since
+$\sum 1/p_j\lesssim m^2$. The matching version agrees on the same
+event.
+
+Thus $S_m-C_m=O(1/n+m^2/n^2)$ with the shift of section 13.1.
+This is $o(m^{-2}+m/n)$ up to $n^{2/3}$ and $o(g)$ on the menu.
+The lower bound in section 13.1 therefore excludes off-menu counts
+in this range. At the nearest integer to $a$ the score is
+$O(n^{-2/3})$ with high probability.
+
+**Larger counts.** For $n^{2/3}<m\le n^2$ section 13.1 gives
+$R_m\gtrsim\min(m/n,1)$ by nonnegativity and its simultaneous
+loss bound. Changing one observation changes
+$$
+ T_m=-\log(m/n)-n^{-1}\sum_j N_j\log N_j
+$$
+by $O(\log n/n)$ since only two counts change. Bounded differences,
+a union bound and Hoeffding for $\log f$ give
+$S_m=R_m+O(n^{-1/2}\log^{3/2}n)$ with high probability uniformly
+there. This error is $o(n^{-1/3})$.
+
+For $m>n^2$ we have $T_m-E T_m\ge-\log n$ deterministically.
+Empty cells have probability mass at least $1-\|f\|_\infty n/m$,
+and on occupied cells $G_m\le m$. Consequently
+$$
+ L_m\ge P\log f+\log n-\|f\|_\infty(n/m)\log(mn)
+       \ge P\log f+\log n-o(1)
+$$
+uniformly. Hence $S_m\ge P\log f-o(1)>0$ with high probability
+by strict Jensen. Both exclusions persist for matched training.
+For existence at fixed $n\ge2$, eventually all observations are
+in distinct cells almost surely. Then $T_m-E T_m\to0$ by dominated
+convergence on the count term. The same holds after mixing since
+the training change converges to the constant $-\log(1-1/n)$.
+Thus $S_m\to S_1+\log n$ by section 13.1.
+
+The perfect winner is therefore on the menu with high probability.
+The comparisons in sections 13.2–13.3 allow a uniform $o(g)$
+score perturbation, including at ties. Their expectation argument
+uses the same global loss bound. This proves the KL assertion
+since $\Gamma\sim g$. The argument also applies with the weaker
+little-oh condition of section 14. The localization and local
+calibration alone need only positive $H^1$ as in section 14.1.
+
+### 15.2 Least squares and rare very fine grids
+
+Put $A_m=\lVert H_m\rVert_2^2$, $B_m=\lVert f_m\rVert_2^2$ in this subsection.
+The test contrast is $A_m-2PH_m$. Since $P_nH_m=A_m$,
+$E PH_m=B_m$ and $E A_m=B_m+(m-B_m)/n$, the table gives the exact
+expected gap and an unbiased estimator of it. Leaving out observation
+$i$ gives height $m(N_j-1)/(n-1)$ at $X_i\in I_j$.
+Averaging and subtracting twice this average from $A_m$ gives
+precisely the usual corrected score.
+
+Compare both scores with $C_m^0=-A_m+2m/n$. The perfect score
+differs by $-2B_m/n$ and LSCV by $2(m/n-A_m)/(n-1)$.
+Write $E_m=\|f-f_m\|_2^2$ and $D_m=L_m-E L_m$. Exactly,
+$$
+ A_m=B_m+2(P_n-P)f_m+(m-B_m)/n+D_m .
+$$
+For $1\le m\le n^4$, simultaneously with high probability,
+$$
+ |D_m|\lesssim
+ \frac{\sqrt{m\log n}}n+\frac{\log n}n+
+ \frac{\sqrt m\log^{3/2}n}{n^{3/2}}+\frac{m\log^2n}{n^2}.
+$$
+Indeed the first inequality of (4) holds before imposing the menu
+range. Apply it to the off-diagonal canonical kernel
+$m1_{\{\text{same cell}\}}-f_m(x)-f_m(y)+B_m$, with the same
+norms since $p_j\lesssim1/m$. The centered diagonal costs
+$O(n^{-3/2}\sqrt{\log n})$ since its $m$ term cancels. Increase
+the tail constant for $n^4$ counts. Likewise (5) holds for
+$W_m=(P_n-P)(f_m-f)$ over this range. Both bounds are uniformly
+$o(m^{-2}+m/n)$.
+
+Thus after adding the common $\|f\|_2^2+2(P_n-P)f$ to the scores,
+$C_m^0$ becomes $E_m+m/n+B_m/n-D_m-2W_m$. Also
+$A_m=O(1+m/n)$ there. Both corrections to $C_m^0$ are negligible
+relative to $m^{-2}+m/n$, and are $O(1/n)=o(\gamma_n)$ on the
+menu. As $E_m\asymp m^{-2}$ by the cell approximation and
+nonconstancy, this excludes off-menu counts through $n^4$ by
+comparison with $m$ nearest $m_0$. It also excludes them for
+hindsight since $L_m=E_m+(m-B_m)/n+D_m$.
+
+For $m>n^4$ hindsight is excluded deterministically for large $n$
+by $A_m\ge m/n$ and $PH_m\le\|f\|_\infty$. A corrected score
+beating or tying one bin (score $-1$) requires at least $n/4$
+unordered same-cell pairs for large $n$, by substituting
+$A_m=m/n+2m\,\#\text{pairs}/n^2$ into either score.
+For every fixed integer $k>2$ this forces a forest of $k$ such
+edges eventually. Indeed components of sizes $s_i$ with
+$\sum_i(s_i-1)<k$ have at most $\binom{k}{2}$ pairs.
+There are at most $n^{2k}$ ordered edge lists, and exposing each
+forest from its roots gives probability at most
+$(\|f\|_\infty/m)^k$. Since $L_m\le m+\|f\|_2^2$, the contribution
+to expected selected loss beyond $n^4$ is at most
+$$
+ C_k n^{2k}\sum_{m>n^4}m^{1-k}=O_k(n^{8-2k}).
+$$
+Choose $k$ arbitrarily large. Winners exist almost surely for
+$n>2$ since eventually every occupied cell is a singleton and
+both scores tend to infinity.
+
+On the menu the two perturbations of $C_m^0$ preserve (8)–(9)
+and the localization argument of section 5. Thus Theorem 2 with
+$a_0=-1$, $\beta=2$ gives the stated negative share. The expectation
+argument of Theorem 7 applies since the perturbations are uniformly
+$o(\gamma_n)$ with high probability, failures up to $n^4$ cost at
+most polynomial loss, and the preceding sum controls the rest.
+The same bounds for hindsight give $\Gamma\sim\gamma_n$.
+Finally both losses have $R^*\asymp n^{-2/3}$ and
+$\Gamma\asymp n^{-5/6}\sqrt{\log n}=o(R^*)$, proving the ratio claim.
