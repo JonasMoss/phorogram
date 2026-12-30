@@ -15,13 +15,13 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.GridCone
 
-theorem VisitSections.piece_count {ι : Type} [Fintype ι] {X : VisitSections ι}
+theorem VisitSections.piece_loss {ι : Type} [Fintype ι] {X : VisitSections ι}
     {S : Set ℝ} {L U : ℝ} (hx : Route S L U X.x X.j)
     (ha : ∀ i, X.a i ≤ X.b i) (hb : ∀ i, X.b i ≤ X.j)
     (hd : Pairwise (fun i k => Disjoint (Icc (X.a i) (X.b i)) (Icc (X.a k) (X.b k))))
-    (Z : Finset ℝ) :
+    (Z : Finset ℝ) {Z₀ : Finset ℝ} (hs : ∀ n ≤ X.j, X.x n ∈ Z → X.x n ∈ Z₀) :
     let F := ∑ s : ι × VisitRegion Z, ((X.piece Z s).card:ℝ)
-    0 ≤ X.total + Fintype.card ι - F ∧ X.total + Fintype.card ι - F ≤ Z.card := by
+    0 ≤ X.total + Fintype.card ι - F ∧ X.total + Fintype.card ι - F ≤ Z₀.card := by
   intro F
   let I := univ.biUnion fun i => Icc (X.a i) (X.b i)
   have hI : (I.card:ℝ) = X.total + Fintype.card ι := by
@@ -58,13 +58,22 @@ theorem VisitSections.piece_count {ι : Type} [Fintype ι] {X : VisitSections ι
   have hj (n : ℕ) (hn : n ∈ J) : n ≤ X.j := by
     obtain ⟨i,_,hi⟩ := mem_biUnion.mp (mem_filter.mp hn).1
     exact (mem_Icc.mp hi).2.trans (hb i)
-  have hJ : J.card ≤ Z.card :=
-    card_le_card_of_injOn X.x (fun _ hn => (mem_filter.mp hn).2)
+  have hJ : J.card ≤ Z₀.card :=
+    card_le_card_of_injOn X.x (fun n hn => hs n (hj n hn) (mem_filter.mp hn).2)
       (fun n hn m hm he => hx.mono.injOn (hj n hn) (hj m hm) he)
   have he : X.total + Fintype.card ι - F = (J.card:ℝ) := by
     rw [← hI,← hF,← card_filter_add_card_filter_not (s:=I) (fun n => X.x n ∈ Z),
       Nat.cast_add,add_sub_cancel_right]
   rw [he]
   exact ⟨Nat.cast_nonneg _,Nat.cast_le.mpr hJ⟩
+
+theorem VisitSections.piece_count {ι : Type} [Fintype ι] {X : VisitSections ι}
+    {S : Set ℝ} {L U : ℝ} (hx : Route S L U X.x X.j)
+    (ha : ∀ i, X.a i ≤ X.b i) (hb : ∀ i, X.b i ≤ X.j)
+    (hd : Pairwise (fun i k => Disjoint (Icc (X.a i) (X.b i)) (Icc (X.a k) (X.b k))))
+    (Z : Finset ℝ) :
+    let F := ∑ s : ι × VisitRegion Z, ((X.piece Z s).card:ℝ)
+    0 ≤ X.total + Fintype.card ι - F ∧ X.total + Fintype.card ι - F ≤ Z.card := by
+  exact X.piece_loss hx ha hb hd Z (fun _ _ h => h)
 
 end OracleCount.GridCone
