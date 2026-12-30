@@ -1243,3 +1243,14 @@ Use the window theorem with coefficient $1+t$ on the quadratic
 noise and $2$ on the linear noise. Build with
 <code>lake build RegularSecond.AIC.Peak</code>.
 No human has read this proof.
+
+**Lean.** [<code>AIC.typical</code> and <code>AIC.crude</code>](../lean/RegularSecond/AIC/Payment.lean)
+give fallback bounds for $|t|\le1/4$ on the finite search.
+Comparing to a count within $\gamma_n$ of the best fixed risk
+costs at most $(10C+2)\gamma_n$ on the event of
+<code>AIC.moderate</code>. Comparing to one bin costs $O(n^4)$
+almost surely. [<code>AIC.charge</code>](../lean/RegularSecond/AIC/Payment.lean)
+combines the sharp and fallback bounds using measurable supersets
+of the exceptional events, allowing a negative sharp bound.
+Build with <code>lake build RegularSecond.AIC.Payment</code>.
+No human has read this proof.
