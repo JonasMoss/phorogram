@@ -1156,11 +1156,11 @@ evaluates the squared-error coefficient for the line and derivative
 one on $[0,1]$ by computing the three integrals.
 No human has read this proof.
 
-**Where to resume.** For likelihood, section 13 still needs the
-gain asymptotics and the uniform stochastic expansion in Lean.
-Apply the tilt to its quadratic term and handle the perfect
-penalty as in section 15.1. The matched convention needs no
-separate tilted bound.
+**Where to resume.** Section 15.5 gives the likelihood expansion
+on the menu, including the tilt. The next step is the simultaneous
+Gaussian comparison of section 13.2 for the weighted quadratic term
+and the linear log term. The bias, gain asymptotics and exclusions
+outside the menu also remain to be formalized.
 
 ### 15.4 Unconditional squared-error comparison in Lean
 
@@ -1398,4 +1398,24 @@ Here the linear training term has mean $-P\log f_m$ by
 This verifies calibration at the hindsight scale on the menu.
 The sharper rate over the wider range in section 15.1 remains on paper.
 Build with <code>lake build RegularSecond.AIC.LogExpected</code>.
+No human has read this proof.
+
+**Lean.** [<code>LogScore.tilted_menu</code>](../lean/RegularSecond/AIC/LogTilt.lean)
+applies simultaneously to classical AIC and both perfectly corrected
+scores $S_m$ in the unshifted convention. For $|t|\le1$ put
+$$
+ A_m(t)=-P_n\log f_m+(m-1)/n-t B_m-(1+t)Z_m,
+ \qquad B_m=P\log f-P\log f_m.
+$$
+For all sufficiently large $n$ there is a single integrable $D_n$
+with $E D_n\le40n^{-7/8}$ such that almost surely
+$$
+ |S_m-tL_m-A_m(t)|\le D_n
+$$
+for every menu count, score and tilt above. Take twice the preceding
+envelope plus the penalty error bound. The factor $1+t$ comes from
+the opposite signs of the training and test quadratic terms.
+This leaves the stochastic comparison of the proxy and the control
+of counts outside the menu open in Lean.
+Build with <code>lake build RegularSecond.AIC.LogTilt</code>.
 No human has read this proof.
