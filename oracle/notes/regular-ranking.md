@@ -1565,3 +1565,19 @@ and its reciprocal give $|f b_m-(f-f_m)|\le\delta |f-f_m|$.
 Thus the squared error is at most $2\delta^2v^2+8E_m^2$.
 Build with <code>lake build RegularSecond.AIC.LogSaw</code>.
 No human has read this proof.
+
+**Lean.** [<code>LogScore.cross_error</code>](../lean/RegularSecond/AIC/LogProduct.lean)
+proves for any two counts tending to infinity
+$$
+ mk\int_0^1 b_m b_k f -
+ \int_0^1 \frac{v^2}{f}s_m s_k\longrightarrow 0 .
+$$
+For $R_j=f\,j b_j-vs_j$, the absolute difference of the integrands
+is bounded for each $\delta>0$ by
+$[\delta v^2+(1+1/\delta)(R_m^2+R_k^2)]/c$.
+First fix $\delta$ small and then use the preceding error bound.
+[<code>LogScore.info_pos</code>](../lean/RegularSecond/AIC/LogProduct.lean)
+uses the upper bound on $f$ and nonzero slope energy to show that
+the integral of $v^2/f$ is positive.
+Build with <code>lake build RegularSecond.AIC.LogProduct</code>.
+No human has read this proof.
