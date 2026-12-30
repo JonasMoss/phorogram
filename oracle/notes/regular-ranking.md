@@ -1735,3 +1735,23 @@ $N_n/(2(T+1))$ members eventually, so the leading level is unchanged.
 The centering still uses the entire window.
 Build with <code>lake build RegularSecond.AIC.LogExtrema</code>.
 No human has read this proof.
+
+**Lean.** For $a_n\to\infty$ and fixed $0<p<1$,
+[<code>LogScore.band_local</code>](../lean/RegularSecond/AIC/LogBand.lean)
+verifies the window hypotheses above for $|m-a_n|\le a_n^p$.
+In particular both $p=3/4\pm\eta$ work for $0<\eta<1/4$.
+For $g_n=\sqrt{a_n\log a_n}/(2n)$ and each fixed $t$,
+[<code>LogScore.band_level</code>](../lean/RegularSecond/AIC/LogBand.lean)
+and [<code>LogScore.critical_level</code>](../lean/RegularSecond/AIC/LogBand.lean)
+give the deterministic conversion
+$$
+ \frac{\sqrt{VD}\,L_n}{g_n}\longrightarrow
+ \sqrt{4pD},\qquad
+ \sqrt{4pD}=\sqrt{4+2t+t^2}\quad(p=3/4).
+$$
+Indeed $a_n^p\le N_n\le 3a_n^p$ eventually, so
+$\log N_n/\log a_n\to p$. This identifies the level for the
+centered noise. The deterministic risk differences in the tilted
+score still enter the selection problem.
+Build with <code>lake build RegularSecond.AIC.LogBand</code>.
+No human has read this proof.
