@@ -26,7 +26,10 @@ into a matrix indexed by durations. With sixteen cells
 per floor, its [first 25 group sizes](#a-window-measured-from-the-preceding-cut)
 cannot meet the proposed budget. Comparing
 [neighboring paths](#an-upper-bound-from-neighboring-paths)
-gives $P_G<1.197$ (**Computer-assisted** for both results). The
+gives $P_G<1.197$ (**Computer-assisted** for both results).
+A [direct test](#direct-confidence-bound-for-the-upper-pressure)
+gives a statistical upper endpoint of $0.867190$ for
+$P_G$ at error level $10^{-12}$ (**Simulation**). The
 [separate score estimates](#a-matrix-using-only-the-previous-duration)
 suggest a margin at sixteen cells per floor (**Simulation**).
 The [remaining calculation](#what-remains-to-certify) gives a
@@ -5504,11 +5507,23 @@ overflow checks and treats a failed check as nonrejection.
 
 #### Direct confidence bound for the upper pressure
 
-**Validation protocol (Simulation).** At $d=1.9,m=16$
+**Result (Simulation).** At $d=1.9,m=16$ the one-sided
+upper confidence endpoint for $P_G$ is $0.867190$ at
+error level $10^{-12}$. This clears the proposed
+$0.872$ budget under the independent uniform bit model.
+The validation used $104\,483\,030$ bits. There were
+87 tail or residual cells. The conditional score bound
+per unit length rounded up to $0.847465$, before adding
+the boundary charge $160/(Nh)$ and sampling margin $0.0195$.
+Replay the [stored sample](../sim/homogeneous/local-pressure-seed.bin)
+with `python3 oracle/sim/homogeneous/check-pressure-confidence.py`.
+The deterministic inequality remains open.
+
+**Protocol.** At $d=1.9,m=16$
 test $P_G\ge0.872$ at one-sided error level $10^{-12}$.
 The [driver](../sim/homogeneous/check-pressure-confidence.py)
 and [integer calculation](../sim/homogeneous/check-pressure-confidence.cpp)
-are fixed here before drawing the validation bits.
+were fixed in commit `afa49518` before drawing the validation bits.
 Use one fresh file of $14\,000\,000$ bytes from
 `os.urandom`, read most significant bit first in each
 byte. Assume the bits are independent and uniform.
@@ -5519,6 +5534,159 @@ finish, including exhaustion of the bits, is a nonrejection.
 Do not draw another file. The pilot used a separate
 pseudorandom stream. An independent AI agent reviewed the
 protocol and code. No human has read this.
+
+**Why the upper endpoint works.** Write $V_N$ for the
+maximum complete $G$ score on the $N$ cells with any
+first site from 0 through 31 and any final site from
+$N-32$ through $N-1$. Here the score is centered as
+in the [duration matrix](#a-matrix-using-only-the-previous-duration),
+without a fictitious incoming duration, and with the
+last incoming drop included. We have
+$$
+ P_G\le (E V_N+160)/(Nh).
+$$
+Indeed split a long path into blocks of $N$ sites.
+At each boundary $b$, including the final endpoint,
+remove the edge $i<b\le j$. This leaves a path in
+the specified strips of each block. The discarded score
+at that boundary is at most $2d$ times the sum of the
+physical drops and rises over sites $b-32,\ldots,b+31$.
+Extend the Brownian path past the last site if necessary.
+The expected sum times $2d$ is at most $2d\cdot64\sqrt{3h}<160$.
+This argument allows arbitrary dependence of the crossing
+edge on the cells. Divide by the length and take the limit.
+
+The squared Lipschitz constant of $V_N$ in the
+Cameron–Martin norm is at most $L^2=h^3(342N+1024)$.
+Indeed with the factor $h^3$ removed the continuations
+of a bin of duration $q$ contribute $f(q)=q(q-1)(q-2)/3$.
+A shared cut contributes at most $\max(p,q)^2$ by the
+same minimum representation as in the
+[group concentration bound](#keeping-the-best-split-inside-each-group).
+Close the duration list in a cycle. The driver checks
+$$
+ f(p)+f(q)+2\max(p,q)^2\le342(p+q)
+$$
+for all pairs. Sum over the cycle and halve. Replacing
+the artificial shared cut by the two true endpoints adds
+at most $\min(p,q)^2\le1024$.
+
+For any sampled classes $\mathcal C$, including randomized
+ones, Jensen and Gaussian concentration give
+$$
+ \Pr\{E V_N>E[V_N\mid\mathcal C]+0.0195Nh\}
+ \le\exp[-(0.0195Nh)^2/(2L^2)]< e^{-28}<10^{-12}.
+$$
+Indeed apply Jensen to the conditional expectation inside
+the negative exponential moment. It remains to compute
+a pathwise upper bound on $E[V_N\mid\mathcal C]$.
+
+**Sampling the classes exactly.** In each cell write
+$D=\sqrt h\,lU,\ Y=\sqrt h\,l(1-U)$, where $l$ has the
+unit Maxwell law and $U$ is independent uniform. Use
+intervals of width $1/64$ for $l$ on $[0,5)$ and one
+tail interval. Within each interval allocate a mass
+of the form $a/2^{40}$ no larger than its probability,
+using an independent thinning coin conditional on the
+interval. Give all leftover mass a separate class.
+This construction leaves the conditional radial law
+in each retained interval unchanged. The residual class
+has a mixture of the original interval laws.
+The driver bounds the probabilities and the first
+moments by integrating the first 120 terms of the
+exponential series as in the
+[group test](#testing-many-group-sizes-at-once).
+It verifies a conditional mean radius at most six
+on every interval.
+
+The integer sampler locates an interval in a partition
+of $2^{40}$ equally likely outcomes. It reads just the
+prefix of bits that decides the interval. The unused
+bits stay independent and uniform. Use further bits to
+choose a dyadic interval for $U$, with width $w$ such
+that $2w\sup(l\wedge 5)\le1/64$ on the selected class,
+except on the residual class where no split is needed.
+Repeat independently. One can first take an infinite
+stream of bits. Returning no rejection if the given
+file runs out cannot increase the error probability.
+
+**Charging for variation within a class.** Clip the tail
+at five and set the radius to zero on the residual
+class. At either type of cell the loss in conditional
+expected maximum is at most $32h^{3/2}\cdot6<10$, since
+every list's score changes by at most $32h^{3/2}$ times
+the absolute radial change. Charge 10 for each such cell.
+
+On the modified data use a fixed list and an exponential
+parameter $t=20$. In each cell with maximum absolute
+coefficient $a$ in sites, changing the radius alone
+changes the score by at most $ah^{3/2}/64$. The same
+holds for the uniform fraction by the choice of $w$.
+The two are conditionally independent. The bounded
+differences exponential inequality therefore adds at
+most $t h^3 a^2/(4\cdot64^2)$ to the conditional mean
+score in its log moment divided by $t$. Bounding a
+shared cut by $p^2+q^2$ in this calculation gives a
+total charge bounded by the sum over durations of
+$$
+ t h^3 q(q+1)(q+2)/(12\cdot64^2).
+$$
+The mean score uses the class means of $hD,hY$. The
+driver verifies the mean of the scaled radius within
+one unit of $2^{-28}$, before multiplication by the
+midpoint of the fraction interval. The resulting two
+coordinates each have error at most two units. Add
+128 units per site for this rounding.
+
+For each list let $A$ be its score on the rounded
+means plus the charges depending on its durations.
+By Jensen and bounding the exponential of the maximum
+by the sum of exponentials, an upper bound is
+$$
+ \frac1t\log\sum_{\rm lists}\exp(t A)
+ +128N\,2^{-28}+10\,\#\{\text{tail or residual cells}\}.
+$$
+The recurrence at a site sums all permitted last
+edges and also offers an empty path at each permitted
+start. Finally sum over the allowed terminal sites.
+Round the net cubic penalty down. For summing log
+weights use the larger score plus
+$t^{-1}\log(1+\exp(-t|\mathrm{difference}|))$. Round the
+argument $t|\mathrm{difference}|$ down to a multiple of
+$1/1024$, capping it at 24. The driver bounds the decay
+factor by the reciprocal of a positive cubic Taylor
+sum and rounds upwards. For $\log(1+x)$ it uses the
+series in $x/(2+x)$ through order 39, with the tail
+bounded at the true argument, at most $1/3$. Each
+table entry is rounded up. The C++ evaluator uses
+integer overflow checks.
+
+**Implication for the groups (Simulation).** At the same
+error level all $k\ge4\,000\,000$ satisfy $z_k<0.872$.
+This uses the same sample. Indeed, for the half-open
+group convention with a specified initial duration,
+the squared Lipschitz constant is at most $342h^3s$
+on $s$ sites. Count each starting cut with its bin and
+use $f(q)+32^2\le342q$ for $16\le q\le32$. Apply the
+[concentration argument](#keeping-the-best-split-inside-each-group)
+with $v=1$, $\eta=0.00481$, $\beta=\eta/(342h^2)$ and
+$\gamma=\eta^2/(684h^2)$. If $P_G\le0.867190$, the
+row ratios at $z=0.872$ are at most
+$$
+ \sum_{s\ge16k} 17 e^{-\gamma sh}
+ =\frac{17e^{-\gamma kd}}{1-e^{-\gamma h}}<0.723.
+$$
+At $k=4\,000\,000$ use the exponential series through
+order 40 in the numerator's reciprocal and
+$e^{\gamma h}\ge1+\gamma h$ in the denominator.
+Strictness persists at slightly smaller $z$.
+
+Together with the [group exclusions](#testing-many-group-sizes-at-once)
+this places the first passing size between 3,073 and
+4,000,000 at simultaneous error level $2\cdot10^{-12}$.
+The union bound requires no independence between the two
+tests. This interval makes no assertion of monotonicity
+between consecutive group sizes.
 
 #### All tilts from cell extrema
 
@@ -18102,7 +18270,9 @@ a smaller one using the [height menu](#reading-one-cell-at-a-time).
 The [moving windows](#a-window-measured-from-the-preceding-cut)
 exclude all sizes up to 25. A [statistical test](#testing-many-group-sizes-at-once)
 gives evidence against sizes through 3,072 (**Simulation**).
-The [squared norm test](#an-upper-bound-from-neighboring-paths)
+The [direct score test](#direct-confidence-bound-for-the-upper-pressure)
+gives evidence for the budget and for all sizes from
+4,000,000 on (**Simulation**). The [squared norm test](#an-upper-bound-from-neighboring-paths)
 gives $P_G<1.197$ (**Computer-assisted**). Consider
 ending a group after a prescribed distance to reduce
 the number of possible terminal labels.
