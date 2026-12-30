@@ -101,6 +101,7 @@ public import GridCounts.StableVisitPartnerCuts
 public import GridCounts.StableVisitPartnerMeet
 public import GridCounts.StableVisitEndsWindow
 public import GridCounts.StableVisitLayoutWitness
+public import GridCounts.StableVisitRealizedWindow
 
 /-! # The number of bins on a uniform grid with G cells
 

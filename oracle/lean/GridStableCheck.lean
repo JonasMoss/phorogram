@@ -392,6 +392,11 @@ open OracleCount.GridCone
 #check VisitLayout.of_guards_clear
 #check VisitLayout.select
 #check VisitLayout.witness
+#check stable_visit_core
+#check visit_core_witness
+#check stable_visit_capture
+#check visitCapture.realize
+#check stable_visit_realized
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1928,3 +1933,26 @@ open OracleCount.GridCone
 #print axioms visitVertexGap_eq
 #print axioms visit_residual_exists
 #print axioms visitMeetBound.residual
+
+#print axioms stable_visit_capture
+#print axioms visitStarts.bounds
+#print axioms Route.visit_core_span
+#print axioms Route.visit_core_anchors
+#print axioms visitCoreBlocks_comm
+#print axioms stable_visit_core
+#print axioms VisitLayout.extreme.inner
+#print axioms VisitLayout.extreme.spans
+#print axioms visit_core_layout
+#print axioms visitExtremes_card
+#print axioms visitDomination.core_loss
+#print axioms Route.visit_outer_margin
+#print axioms Route.visit_core_near
+#print axioms visit_core_ready
+#print axioms stable_visit_core_sparse
+#print axioms visitCore_sum
+#print axioms visitCore_loss
+#print axioms stable_visit_core_loss
+#print axioms visit_core_witness
+#print axioms Route.visit_near_pack
+#print axioms visitCapture.realize
+#print axioms stable_visit_realized
