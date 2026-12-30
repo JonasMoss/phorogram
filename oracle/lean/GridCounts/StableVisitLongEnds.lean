@@ -50,12 +50,15 @@ private theorem visit_end_min {x y g : ℝ} (hA : 1 ≤ A) (hM : 0 ≤ M)
   linarith only [h,hu,he,hn,mul_le_mul_of_nonneg_left hn (by linarith : 0 ≤ A),
     mul_le_mul_of_nonneg_right hA (by linarith : 0 ≤ M+1),hh]
 
-theorem VisitSections.long_ends
+/-- Subdivision can leave one side empty. Containment still bounds
+its cost and the ratio test then removes it. -/
+theorem VisitSections.long_of_contains
     (U V : ι × VisitRegion Z → Finset ℕ) (I : Finset (ι × VisitRegion Z))
     (hA : 1 ≤ A) (hM : 0 ≤ M) (hσ : |σ| ≤ 1)
     (hx : X.endBound Y Z A G) (hy : Y.endBound X Z A G)
     (h : ∀ s ∈ I, U s ⊆ X.piece Z s ∧ V s ⊆ Y.piece Z s ∧
-      visitFreeEnd W X.x Y.x X.j Y.j (U s) (V s) ∧
+      (visitContains X.x Y.x Y.j (U s) (V s) ∧ visitContains Y.x X.x X.j (V s) (U s) ∧
+        ((U s).Nonempty → (V s).Nonempty → visitFreeEnd W X.x Y.x X.j Y.j (U s) (V s))) ∧
       32*A*(M+1) < 2*(σ*visitVertexGap (U s) (V s)) ∧
       η/2*(((U s).card:ℝ)+(V s).card) < σ*visitVertexGap (U s) (V s))
     (he : T + 8*G ≤ ∑ s ∈ I, σ*visitVertexGap (U s) (V s)) :
@@ -77,9 +80,26 @@ theorem VisitSections.long_ends
   intro s hs
   obtain ⟨hi,hx',hy'⟩ := mem_filter.mp hs
   obtain ⟨hs,ht,hf,hg,hh⟩ := h s hi
-  refine ⟨hs,ht,hf,visit_end_min hA hM (Nat.cast_nonneg _) hg (hu s hi) hy',
-    visit_end_min hA hM (Nat.cast_nonneg _) hg ((hu s hi).trans_eq (add_comm _ _)) hx',
-    hx',hy',?_,hh⟩
+  have hu' := visit_end_min hA hM (Nat.cast_nonneg _) hg (hu s hi) hy'
+  have hv' := visit_end_min hA hM (Nat.cast_nonneg _) hg ((hu s hi).trans_eq (add_comm _ _)) hx'
+  have h₀ : 0 ≤ M+1 := by positivity
+  refine ⟨hs,ht,hf.2.2 (card_pos.mp (Nat.cast_pos.mp (h₀.trans_lt hu')))
+    (card_pos.mp (Nat.cast_pos.mp (h₀.trans_lt hv'))),hu',hv',hx',hy',?_,hh⟩
   linarith only [hg,mul_le_mul_of_nonneg_right hA (by linarith : 0 ≤ M+1),hM]
+
+theorem VisitSections.long_ends
+    (U V : ι × VisitRegion Z → Finset ℕ) (I : Finset (ι × VisitRegion Z))
+    (hA : 1 ≤ A) (hM : 0 ≤ M) (hσ : |σ| ≤ 1)
+    (hx : X.endBound Y Z A G) (hy : Y.endBound X Z A G)
+    (h : ∀ s ∈ I, U s ⊆ X.piece Z s ∧ V s ⊆ Y.piece Z s ∧
+      visitFreeEnd W X.x Y.x X.j Y.j (U s) (V s) ∧
+      32*A*(M+1) < 2*(σ*visitVertexGap (U s) (V s)) ∧
+      η/2*(((U s).card:ℝ)+(V s).card) < σ*visitVertexGap (U s) (V s))
+    (he : T + 8*G ≤ ∑ s ∈ I, σ*visitVertexGap (U s) (V s)) :
+    visitLongEnds W X Y Z σ M A η T := by
+  refine long_of_contains U V I hA hM hσ hx hy ?_ he
+  intro s hs
+  obtain ⟨hu,hv,hf,hg,hw⟩ := h s hs
+  exact ⟨hu,hv,⟨hf.1,hf.2.1,fun _ _ => hf⟩,hg,hw⟩
 
 end OracleCount.GridCone
