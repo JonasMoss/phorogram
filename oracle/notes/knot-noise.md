@@ -25,7 +25,9 @@ outer cuts vary and converge to the risk on compact parameter boxes.
 A [lattice experiment](#how-large-a-window-at-zero-price) tests this
 at floor $1.9$ and price zero. At radius six, [increment boxes](#cost-of-the-direct-calculation-at-radius-six)
 can lose the entire improvement over the bias. [Boxes in the mesh heights](#integrating-over-heights-instead-of-increments)
-avoid this obstruction. A [comparison of three bins with two](#grouping-paths-by-height-barriers)
+with bridge tubes avoid this obstruction. [Finite linear observations](#what-finite-linear-observations-can-certify)
+alone, even exact heights, give only the bias as a pathwise
+guarantee. A [comparison of three bins with two](#grouping-paths-by-height-barriers)
 gives a common bound on many height boxes and quantifies the gain over
 the pointwise minimum without the score constraint. The [tent bound](#a-tent-of-arbitrary-height)
 grows quadratically on large peaks. The [tail probabilities](#how-often-a-large-loss-is-forced)
@@ -5037,9 +5039,151 @@ and $\epsilon$ go to zero, proves the assertion.
 In particular a finer grid for the **cuts** need not mean a finer
 product of increment intervals. One can keep a coarser random mesh
 and refine the cut search inside each of its cells, enclosing the
-path by the same coarse chord and bridge tube throughout. The next
-calculation implements the score comparison and also admits this
-separation.
+path by the same coarse chord and bridge tube throughout. The
+[continuous score test](#a-score-test-on-continuous-paths)
+also admits this separation.
+
+#### What finite linear observations can certify
+
+**Theorem (Paper).** At any $d>0$ and zero price in the
+[radius-six window](#finite-windows-with-unknown-endpoints),
+put $b=d^2/12$. Observe any finite collection of deterministic
+Wiener integrals of the noise, including, for example, every value
+on a given finite grid. Even for the **exact** fit,
+$$
+ \mathop{\rm ess\,inf}(Z^{\rm ex}_{6d,d}\mid\mathcal F)
+ =\mathop{\rm ess\,inf}(Q_{23}\mid\mathcal F)=b
+ \qquad\text{almost surely}.
+$$
+Here $\mathcal F$ is the observation field. One can additionally
+reveal the entire path except on the following ten open intervals
+in floor units, for any $0<\eta<1/4$,
+$$
+ (i,i+\eta),\qquad -5\le i\le4,\quad i\in\mathbb Z .
+$$
+The same conclusion holds for adaptively reading an almost surely
+finite number of integrals from a fixed countable family,
+where stopping and the next choice depend only on observations
+already revealed. An independent AI agent checked the proof.
+No human has read this.
+
+Thus a pathwise lower bound using the linear data alone can never
+improve on $b$, however fine the grid. Conditional **means** are
+different. For example, an integration which charges for unlikely
+bridge excursions, or observes [extrema](#integrating-rounded-extrema),
+is outside this obstruction.
+
+**Conditional support.** Use $B(-6)=0$ and write
+$Y(x)=B(x)+Tx^2/2$ with $T=d^{3/2}$. Let $E$ be the space of
+continuous perturbations vanishing off the ten intervals, with
+the uniform norm. For almost every realised path $w$ the
+conditional support contains $w+E_0$ for some fixed closed
+subspace $E_0\subset E$ of codimension at most the number of
+extra integrals.
+
+Indeed the Gaussian observations span a closed linear space of
+kernels in $L^2$ after taking closure. The conditional law is the
+conditional mean plus the independent residual obtained by
+orthogonal projection off $G$. This follows first for
+finitely many path evaluations by Gaussian independence and
+then on a countable dense set, using the continuous conditional
+mean of the integrable path in the uniform norm. For any $f$
+orthogonal to the observations, the residual support is invariant
+under adding $\int_{-6}^{\,\cdot} f$. For nonzero $f$, split off
+the independent normal coordinate along $f$ to see this. A draw
+belongs to its conditional support almost surely. Without the
+extra integrals the available shifts include all polygonal
+functions in $E$, dense there. Intersecting the space of shifts
+with the kernels of the extra observations costs at most one
+dimension per integral, also after taking closure, since a closed
+subspace plus a finite-dimensional space is closed. Take this
+closure as $E_0$.
+
+**Changing ten heights.** Fix such a $w$ and use the lattice
+$x_i=i+\theta$, $-5\le i\le4$, for small $\theta>0$.
+Prescribe the noise heights in order as
+$$
+ -L,\ L,\ -L,\ L,\ H,\ H,\ H,\ L,\ -L,\ L,
+ \qquad H=\min w-2.
+$$
+First take $L$ large, then $\theta$ small. Use continuous convex
+blends with the prescribed constants, attaining them at $x_i$
+and changing the path only within $\theta/3$ of each $x_i$.
+At fixed $L$ these perturbations are uniformly bounded and
+converge pointwise to zero as $\theta\downarrow0$. They therefore
+tend weakly to zero by the measure representation of continuous
+linear functionals. To make the perturbations belong to $E_0$,
+subtract a correction of vanishing norm. Indeed the quotient
+$E/E_0$ is finite dimensional and one can choose representatives
+of a basis supported on compact subsets of the open intervals
+by density. Their linear combination cancelling the quotient
+tends uniformly to zero and misses the ten blends for small
+$\theta$. Call the resulting path $w'$.
+Outside the seven blends of height $\pm L$, its values are
+between $H$ and $\|w\|_\infty+1$.
+
+**All competing counts.** The lattice is the sole nine-bin fit
+between $x_{-5}$ and $x_4$. We claim that for sufficiently large
+$L$ and then sufficiently small $\theta$ it strictly beats every
+shorter list. Otherwise take $L\to\infty$ and $\theta\to0$ with
+a competitor of at most eight bins tying or winning.
+Call a competitor cut high if it belongs to one of the seven
+outer blends, including the endpoints. There is at most one per
+blend by the minimum width. For the upper comparison at fixed
+cut positions replace each internal high noise value by one of
+$\pm L$ maximising score, possible by convexity. Pass to a
+subsequence with fixed incidence and signs and convergent cut
+positions.
+
+Divide scores by $L^2$. The lattice tends to $22$. With $k$
+high cuts the competing limit is at most
+$$
+ (2k-2)+2(k-2)\le22.
+$$
+Indeed each incidence of a high cut gives one unit, except
+that a high-high edge on the same side can earn two additional
+units. There are at most $k-2$ such edges. A high-high edge
+across the centre has limiting length at least four, earning at
+most one unit in total.
+
+Equality forces all seven high cuts in consecutive runs on
+each side with alternating signs fixed by the endpoints. Each
+inner end of a run must have a low neighbour at limiting distance
+one. These are distinct cuts, exhausting the eight-bin budget.
+At these two low cuts decreasing the noise to $H$ can only
+increase the score for large $L$. Each is incident to a positive
+high cut, so its score derivative with respect to its noise
+value is negative of order $L$, the other edge contributing
+only a bounded derivative.
+
+This leaves the eight-bin competitor with the lattice heights,
+omitting $x_0$. The seven exterior widths are $1+u_j$ with
+$u_j\ge0$, and the middle width is $2-U$ with $U=\sum u_j\to0$.
+Every position differs from its lattice site by at most $U$,
+by summing from the nearer fixed end. Relative to the same
+eight bins on the lattice, the denominators alone on the
+exterior edges lose at least $cL^2 U$ for some $c>0$, since
+each exterior noise difference has magnitude at least $L-|H|$.
+Shifting the signal ordinates changes the score by $O(LU)$,
+and changing the central denominator costs at most $O(U)$.
+So the competitor scores at most the eight-bin lattice score.
+This loses exactly $T^2/2$ to the original lattice by merging
+the two central unit bins. This proves the claim.
+
+**Central cost.** Only a length $\theta$ of the left exterior
+bin meets $[-1,1]$. Thus the exact lattice cost is
+$$
+ b+\theta(L-H)^2/(2d).
+$$
+At fixed large $L$ this can be made arbitrarily close to $b$.
+Strict victory persists on an open uniform neighbourhood by
+compactness of the shorter lists. So each prescribed positive
+tolerance above $b$ is attained with positive conditional
+probability. Use $b\le Q_{23}\le Z^{\rm ex}_{6d,d}$.
+Finally, for adaptive choices split according to the countably
+many possible finite sequences of queries. Each stopping event
+is measurable in the corresponding fixed observations, giving
+the same conclusion there.
 
 ### A score test on continuous paths
 
