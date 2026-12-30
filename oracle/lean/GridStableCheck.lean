@@ -413,6 +413,10 @@ open OracleCount.GridCone
 #check VisitSections.piece_marks
 #check VisitWitness.large_pieces
 #check stable_visit_rate_large
+#check stable_visit_pair_far
+#check stable_visit_pair_opt
+#check VisitWitness.one_pair
+#check stable_visit_rate_both
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -2026,3 +2030,27 @@ open OracleCount.GridCone
 #print axioms visitResidual.abs_le
 #print axioms stable_visit_rate_large
 #print axioms VisitWitness.agree_exists
+
+#print axioms VisitWitness.paired_both
+#print axioms visitCompared.both_pieces
+#print axioms VisitWitness.both_pieces
+#print axioms visit_credit_rate
+#print axioms visit_one_budget
+#print axioms visit_one_precision
+#print axioms VisitWitness.one_pair
+#print axioms VisitSections.one_side
+#print axioms visit_pair_cover
+#print axioms stable_visit_pair_far
+#print axioms stable_visit_pair_mesh
+#print axioms stable_visit_pair_opt
+#print axioms stable_visit_pair_range
+#print axioms VisitScheme.fits.gap_le
+#print axioms VisitLayout.partner_ramp_left
+#print axioms VisitLayout.partner_ramp_right
+#print axioms VisitScheme.partners.shift_height
+#print axioms VisitScheme.partners.shift
+#print axioms VisitLayout.inner_lt
+#print axioms VisitLayout.piece_capture
+#print axioms VisitLayout.ramp_center
+#print axioms VisitLayout.ramp_hit
+#print axioms stable_visit_rate_both
