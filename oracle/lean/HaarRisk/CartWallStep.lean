@@ -1462,4 +1462,49 @@ theorem flux_band {ι : Type*} [Fintype ι] (p d r : ι → ℝ)
   rw [Finset.sum_sub_distrib, ← Finset.sum_mul] at h'
   linarith [congrArg (fun x => x*v) hm]
 
+
+section Area
+
+variable {ι : Type*} [Fintype ι]
+
+/-- The determinant of the Gram matrix of the two edges of a triangle.
+Here a,b,c are half the three squared distances. -/
+def areaSq (a b c : ℝ) := 4*a*b - (a+b-c)^2
+
+/-- The second derivative sum for soft selection, in cart-walls.md (71).
+The distance array uses unit vectors, with nonnegative Gram determinants. -/
+theorem soft_area (p : ι → ℝ) (d : ι → ι → ℝ)
+    (hp : ∑ i, p i = 1) (hd : ∀ i j, d i j = d j i) :
+    3 * (∑ i, p i * (2 * (∑ j, p j * d i j)^2 - ∑ j, p j * (d i j)^2)) =
+    ∑ i, ∑ j, ∑ k, p i * p j * p k * areaSq (d i j) (d i k) (d j k) := by
+  let f (i j k : ι) := p i * p j * p k * (2*d i j*d i k - (d i j)^2)
+  have h (i j k : ι) : p i * p j * p k * areaSq (d i j) (d i k) (d j k)
+      = f i j k + f j k i + f k i j := by
+    unfold f areaSq
+    rw [hd j i, hd k i, hd k j]
+    ring
+  simp_rw [h, Finset.sum_add_distrib]
+  have ht (g : ι → ι → ι → ℝ) :
+      (∑ i, ∑ j, ∑ k, g j k i) = ∑ i, ∑ j, ∑ k, g i j k := by
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl (fun i _ => Finset.sum_comm)
+  have hs : (∑ i, ∑ j, ∑ k, f k i j) = ∑ i, ∑ j, ∑ k, f i j k :=
+    (ht (fun i j k => f j k i)).trans (ht f)
+  rw [hs, ht f, ← two_mul, show ∀ x : ℝ, 2*x+x = 3*x from fun x => by ring]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  have hk (j : ι) : (∑ k, f i j k) =
+      p i * (2 * (p j * d i j) * (∑ k, p k * d i k) - p j * (d i j)^2) := by
+    calc
+      _ = ∑ k, p i * (2 * (p j * d i j) * (p k * d i k) - p j * (d i j)^2 * p k) :=
+        Finset.sum_congr rfl (fun k _ => by unfold f; ring)
+      _ = _ := by rw [← Finset.mul_sum, Finset.sum_sub_distrib, ← Finset.mul_sum,
+                        ← Finset.mul_sum, hp, mul_one]
+  simp_rw [hk]
+  rw [← Finset.mul_sum, Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum]
+  ring
+
+end Area
+
 end OracleCount.Cart.WallStep

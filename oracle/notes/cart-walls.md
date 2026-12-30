@@ -10,6 +10,8 @@ There is a [limit to pointwise methods](#why-pointwise-prices-alone-cannot-reach
 
 The [surviving mass recursion](#carrying-the-surviving-mass-down-the-tree) links prices at successive nodes. Its [full-mass application](#a-full-mass-calculation) gives 3.319278 on a fresh matched block. The [parent density ratio](#how-much-can-the-child-law-change-at-a-given-parent-height) also controls distortion of both full child costs even when absolute entrance masses are unknown. The [joint price test](#allocating-the-initial-surplus-across-locations) combines both density orders with this quantitative control. An [exact deletion test](#exactly-when-an-endpoint-constraint-can-be-dropped) identifies cases where forgetting an old endpoint loses no mass.
 
+The [Gaussian calculation](#squared-noise-at-a-winning-cut) compares selection with a fixed cut and identifies the extra boundary terms at a selected node. It uses the untruncated noise for both signs and a [capped payment](#a-capped-payment-on-the-signed-tree) for the signed tree.
+
 ## 1. Keep two endpoint constraints and one other constraint
 
 A signed winner fixes a ceiling on the path over the search interval. At a descendant, several such ceilings may overlap. Keep the lower envelope of the ceilings, restricted to their actual domains. Whenever a retained function equals that envelope only where another one gives the same bound, the redundant function can be discarded. Remove redundant functions one at a time.
@@ -2111,3 +2113,73 @@ Here $5.02$ bounds the reciprocal return density. The factor $80^2$ integrates t
 Use the same binary64 convention as for the [location table](#numerical-allowances). Take $1.12\cdot10^{-16}$ per rounding. In $h$ the error in $i/24$ is below $2.25\cdot10^{-16}$ including the step rounding. Squaring, multiplying by $1/4$, subtracting from one and taking the root gives error below $3\cdot10^{-16}$ in $h$. The derivative of $(A+a)h-Ah^2$ in $h$ has magnitude below 46. With exact $A+a$, the product, square and subtraction errors add at most $(45+2\cdot43+8)\cdot1.12\cdot10^{-16}$. Thus each roof error is below $3\cdot10^{-14}$.
 
 Keep each computed panel count fixed in the exact calculation. A node is $-9+(C+9)w$ for a fraction $w$ of the whole range. The roof error enters the node with coefficient $w$ and its gap with coefficient $1-w$. The remaining error in either quantity is below $1.5\cdot10^{-14}$, using six roundings on magnitudes at most 16 after propagation and the [tabulated node error](../sim/cart/two/README.md) below $10^{-15}$ on a panel of width below one. Hence the absolute gap error is below $5\cdot10^{-14}$. The argument $48gg'$ changes by at most $48\cdot32\cdot5\cdot10^{-14}+4\cdot10^{-12}$ including product rounding. For $12(y-y')^2$ the bound is below $5\cdot10^{-11}$. With the error of `falloff` below $3\cdot10^{-12}$ this suffices for the additive $10^{-10}$ on both exponentials, also at the shifted outer Gaussian. Use $10^{-8}$ for the ordinary passage factor. The positive exponential uses reciprocal `falloff` with argument below 4 and relative allowance $10^{-8}$. The sum of gaps has additive allowance $10^{-10}$. The $10^{-10}$ relative allowance on weights covers each dot product of at most 1024 terms and initial weight errors below $10^{-12}$ relative. Use $10^{-9}$ relative on the final products including the factor $\max h$, a subtraction of $10^{-9}$ on the lower mass and addition of $10^{-8}$ on the upper, then add $10^{-5}$ in output units before upward rounding. The program checks that the lower mass exceeds $10^{-6}$ and each ratio is below 20.
+
+## Squared noise at a winning cut
+
+**Paper.** At the first split of a fresh interval of any positive length, the expected squared noise is **strictly greater than one**, for either signed or absolute maximization. For the signed winner the comparison with a fixed split survives a particular truncation that can be paid even under perfect pruning. Both results use continuous cuts. The proof has not had independent AI review. No human has read this.
+
+### Three competing directions
+
+Start with arbitrary unit vectors $e_i$ in a finite dimensional space, real offsets $s_i$, $Z_i=e_i\cdot G$ for a standard Gaussian vector $G$, and positive weights $p_i$ proportional to $\exp(\beta(s_i+Z_i))$, $\beta>0$, on a nonempty finite menu. Write $d_{ij}=1-e_i\cdot e_j$. Let $T_{ijk}$ be the determinant of the Gram matrix of $e_j-e_i,e_k-e_i$. Then
+$$
+ E\sum_i p_i(Z_i^2-1)=
+ \frac{\beta^2}{3}E\sum_{ijk}p_ip_jp_k T_{ijk}\ \ge 0 .             \tag{71}
+$$
+Indeed Gaussian integration by parts twice replaces $p_i(Z_i^2-1)$ in expectation by $\partial_{e_i}^2p_i$. The first derivative is $\beta p_i\sum_j p_jd_{ij}$, and the second is
+$$
+ \beta^2p_i\left[2\Big(\sum_jp_jd_{ij}\Big)^2-\sum_jp_jd_{ij}^2\right].
+$$
+Expand the square and insert $\sum_kp_k=1$ in the last sum. Adding the three cyclic versions gives exactly $T_{ijk}=4d_{ij}d_{ik}-(d_{ij}+d_{ik}-d_{jk})^2$ as coefficient. Taking $\beta$ to infinity gives expected squared noise at least one at a unique winner. Duplicate identical scores can be merged. With just two choices the expectation is exactly one.
+
+For CART take the signed scores $D(t)=s(t)+Z(t)$ in [the pin law](#the-measure-at-the-winning-cut), $s=\ell r/2$, $Z=W/r$. For absolute maximization add the negatives, reversing both directions and offsets. Take equally spaced menus on $J$ to the continuum **first** in (71). The weights become probability measures with densities proportional to $\exp(\beta D)$ against Lebesgue measure, using both signs in the absolute case. All inner products are continuous covariance functions on this disjoint union. The determinant is bounded, and the supremum of $Z^2$ is integrable. As $\beta$ tends to infinity these probability measures concentrate at the unique maximizer almost surely. Uniqueness follows also by conditioning on separating ordinates and using the atomless maximum and minimum on each subinterval, by reflection and absolute continuity across smooth boundaries. Separated extrema are handled by a countable collection of such intervals.
+
+Here the right side of (71) stays bounded away from zero. Choose three smooth functions $h_j$ supported in disjoint closed subintervals interior to $J$, valued in $[0,1]$ and each equal to one on an interval of positive length. Write
+$$
+ D(t)=D_0(t)+\sum_{j=1}^3 b_j h_j(t).
+$$
+The $b_j$ are independent centered normals of positive variance, independent of $D_0$. This follows by projecting the bridge onto the orthogonal Cameron–Martin functions $r h_j$, with squared norms $\int ((r h_j)')^2$. Restrict to $\sup_J|D_0|\le H$ for some fixed $H\ge1$ giving positive probability. Use the positive sign only in the three sets $E_j=\{h_j\ge1/2\}$. For any triple with one point in each set, $T$ has a positive uniform lower bound by compactness and nonsingularity of the three interior bridge ordinates.
+
+Let $L_j(b)$ be $\beta^{-1}$ times the logarithm of the integral of $\exp(\beta(D_0+b h_j))$ over $E_j$. Its derivative is in $[1/2,1]$. For large $\beta$, $|L_j(b)-b|\le H+1$ for $b\ge0$ by the plateau of $h_j$. Set $M=10(H+1)$. Use $b_j\in[0,M+H+4]$, require $L_1\in[M,M+1]$, and then $L_j\in[L_1,L_1+1/\beta]$ for $j=2,3$. The conditional probability is at least $c/\beta^2$ with $c>0$ independent of the residual on this event, by the derivative bound and the positive minimum normal densities on the fixed interval. Outside these three sets all scores, including any negative copies, are bounded above by $H+(M+H+4)/2<M$. Each set has probability bounded below under the exponential weights on this event. This proves strictness by (71).
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the cyclic summation in (71) in `WallStep.soft_area`, given symmetry and normalization. The differentiation, Gram interpretation and limiting arguments are on paper.
+
+### A capped payment on the signed tree
+
+**Paper.** Put $A=\ell^{3/2}/4$, $k=A/\sqrt6$, $q(z)=\min(z^2,k^2)$. With $X$ the signed winner and $N$ standard normal,
+$$
+ E q(Z(X))\ \ge\ c=E q(N).                                      \tag{72}
+$$
+This holds for **any nonempty finite menu** of middle-half locations and for the whole middle half of a fresh block. It gives a local price in the actual pruning lower bound. Indeed in the [signed recursion](cart-signed.md#1-follow-the-signed-winner-even-when-cart-disagrees), on agreement the available payment above the two child costs is at least $\min(G,Z(X)^2)$ with $G\ge3A^2/4$. On negative disagreement it is at least $G-7A^2/12\ge k^2$. The expectation of the two child costs must still use their selected laws.
+
+To prove (72) let $\phi$ be the standard normal density and define
+$$
+ g(z)=\phi(z)^{-1}\int_z^\infty(q(t)-c)\phi(t)\,dt .
+$$
+It is odd, nonnegative for positive arguments by centering and monotonicity, and $zg-g'=q-c$. It increases on $[0,k/3]$. Indeed for $k\le2$,
+$c/k^2\ge E\min(N^2,4)/4\ge(1-4\phi(2))/4>1/9$, giving $g'\ge c-z^2$ there. For $k\ge2$ and $0\le z\le k/3$ use
+$$
+ g(z)=z-(1-c)\int_0^z e^{(z^2-t^2)/2}\,dt,\qquad 1-c\le2k\phi(k).
+$$
+The subtracted derivative is at most $2k\phi(k)(1+k^2/9)e^{k^2/18}<1$, decreasing for $k\ge2$ by logarithmic differentiation. The signal spread $(1-\sqrt{3}/2)A$ is less than $k/3$.
+
+Integrate $q(Z_i)-c$ over each winning cell in Gaussian space. The integrand including density is minus the divergence of $\phi_G e_i g(Z_i)$ where $\phi_G$ is the full Gaussian density. Boundary terms at infinity vanish. On the common face of two winners $i,j$ their contributions add to
+$$
+ \tfrac12\|e_i-e_j\| \{g(Z_i)+g(Z_j)\}
+$$
+times Gaussian surface measure. Higher ties have codimension at least two for distinct bridge sites. On the tie plane write $Z_i=u+a,Z_j=u-a$ with $2a=s_j-s_i$. The expression in braces is odd in $u$ and nonnegative for $u\ge0$. When the two arguments straddle zero this follows from monotonicity on $[0,2|a|]$. Under Gaussian surface measure $u$ is centered normal, since the sum direction is perpendicular to the difference. Conditional on the difference, increasing $u$ by one with the remaining orthogonal component fixed raises $Z_h$ by
+$$
+ \frac{\rho_{ih}+\rho_{jh}}{1+\rho_{ij}}\le1,\qquad
+ \rho_{ij}=e_i\cdot e_j .
+$$
+Indeed $\rho_{ij}=\exp(-|\operatorname{logit}(t_i/\ell)-\operatorname{logit}(t_j/\ell)|/2)$, so $\rho_{ih}\rho_{jh}\le\rho_{ij}$ and $(1-\rho_{ih})(1-\rho_{jh})\ge0$. Hence the face condition that all other scores lose is increasing in $u$. Integrating the odd term against this condition gives a nonnegative answer. Sum over the faces and take dense menus by bounded convergence. The proof has not had independent AI review. No human has read this.
+
+The same proof gives $\Pr(|Z(X)|>t)\ge\Pr(|N|>t)$ for $t$ at least the signal spread. Use $q(z)=1_{\{|z|>t\}}$ and the corresponding continuous $g$, increasing on $[0,t]$ by its differential equation. For the continuum limit use the density (1).
+
+### Where an earlier cut enters
+
+**Paper.** For a finite menu under additional upper tests $U$, an exact version of (71) subtracts
+$$
+ \sum_b\eta_b E_{U,b}\sum_i p_i(n_b\cdot e_i)
+       \left(Z_i+\beta\sum_jp_jd_{ij}\right)                    \tag{73}
+$$
+from the right side, with both expectations in (71) taken under $U$. Here $U$ is a polyhedron of positive Gaussian mass, $n_b$ the outward unit normal of a facet, $\eta_b$ its Gaussian surface mass divided by the mass of $U$, and $E_{U,b}$ expectation under normalized Gaussian surface measure there. Integrate $\partial_{e_i}(\phi_G(p_i Z_i+\partial_{e_i}p_i))$ over $U$, where $\phi_G$ denotes the full standard density. This proves the formula. In the proof of (72) the extra conditions can cut off the **upper** end of the interval in $u$, as well as contributing their own facets. Neither fresh comparison is asserted after selection. The proof has not had independent AI review. No human has read this.

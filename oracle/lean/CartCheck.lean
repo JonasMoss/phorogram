@@ -412,6 +412,7 @@ open OracleCount.Cart
 #print axioms WallStep.reach_exclude
 #print axioms WallStep.profile_pin
 #print axioms WallStep.profile_band
+#print axioms WallStep.soft_area
 #print axioms WallStep.flux_mix
 #print axioms WallStep.flux_band
 #print axioms WallStep.profile_interpolate
