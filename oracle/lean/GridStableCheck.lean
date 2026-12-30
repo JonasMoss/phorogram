@@ -269,6 +269,31 @@ open OracleCount.GridCone
 #check Route.tollSpan_avoid
 #print returningFamily
 #check stable_toll_family
+#check Route.tollSpan_strip
+#print scaleLoss
+#print priceGain
+#check priceGain_bounds
+#check stable_scale_pick
+#print pairNear
+#check stable_scale_pair
+#check stable_toll_gain
+#check stable_scale_profile
+#print longBridgeMass
+#check stable_long_bridge_mass
+#check stable_long_bridge_signed
+#print priceIsolated
+#check stable_price_isolated
+#check stable_signed_isolated
+#print deepVisitOpt
+#check stable_visit_window
+#check stable_visit_signed
+#print farVisitKnots
+#check stable_visit_far
+#print visitFee
+#print visitPair
+#check visitPair_attained
+#check stable_visit_pair
+#check stable_visit_profile
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1337,3 +1362,88 @@ open OracleCount.GridCone
 #print axioms Route.toll_span_sum
 #print axioms Route.tollSpan_gt_iff
 #print axioms Route.tollSpan_avoid
+#print axioms longBridge_band_lower
+#print axioms longBridge_band_upper
+#print axioms longBridge_cell_bound
+#print axioms longBridgeCross.hit
+#print axioms longBridge_weight_sum
+#print axioms longBridge_chord_visit
+#print axioms measurableSet_longBridgeFirst
+#print axioms longBridgeFirst_union
+#print axioms longBridgeFirst_mass
+#print axioms longBridgeFirst_sum
+#print axioms longBridgeMass_id
+#print axioms Route.longBridgeMass_diff
+#print axioms stable_long_bridge_signed
+#print axioms measurableSet_longBridgeStrip
+#print axioms longBridge_slice_lower
+#print axioms longBridge_slice_upper
+#print axioms longBridge_union
+#print axioms longBridge_visit
+#print axioms stable_long_bridge_mass
+#print axioms priceIsolated.subset
+#print axioms stable_price_isolated
+#print axioms priceUnmatched.cover
+#print axioms measurable_secant_code
+#print axioms exterior_secant_predict
+#print axioms price_attack_scale
+#print axioms stable_signed_isolated
+#print axioms priceCell_inside
+#print axioms turnNear.secant_predict
+#print axioms priceUnmatched.inside
+#print axioms priceUnmatched.inj
+#print axioms stable_price_unmatched_window
+#print axioms scale_count_anti
+#print axioms scaleLoss_bounds
+#print axioms priceGain_support
+#print axioms priceGain_zero
+#print axioms priceGain_bounds
+#print axioms pairNear.support
+#print axioms pairNear.value
+#print axioms pairNear.scale
+#print axioms scale_pick
+#print axioms scaleLoss_integral
+#print axioms stable_scale_pick
+#print axioms scaleLoss_gain
+#print axioms stable_scale_profile
+#print axioms Route.pinValue_anti
+#print axioms Route.toll_gain_bounds
+#print axioms stable_toll_gain
+#print axioms scaleLoss_pair
+#print axioms stable_scale_pair
+#print axioms Route.pinToll_exchange
+#print axioms tollSplit_fee
+#print axioms Route.tollSpan_insert
+#print axioms Route.tollSpan_swap
+#print axioms tollSplit_gap_of_error
+#print axioms tollSplit_gap
+#print axioms Route.tollSplit_delete
+#print axioms Route.tollSpan_distance
+#print axioms Route.tollSpan_strip
+#print axioms stable_visit_budget_rate
+#print axioms stable_visit_budget
+#print axioms Route.visit_contact
+#print axioms visit_cover
+#print axioms visit_drift
+#print axioms visit_precision
+#print axioms stable_visit_far
+#print axioms visitFee_cost
+#print axioms visitCover.outside
+#print axioms visitFee_restore
+#print axioms visitFee_restore_neg
+#print axioms visitCellNoise.cover
+#print axioms stable_visit_noise_rate
+#print axioms stable_visit_noise
+#print axioms Route.farVisit_cell
+#print axioms Route.visit_pack
+#print axioms stable_visit_pair
+#print axioms visitPair_attained
+#print axioms stable_visit_profile
+#print axioms stable_visit_range_rate
+#print axioms stable_visit_range
+#print axioms visit_scale
+#print axioms visit_scale_rate
+#print axioms visit_scale_mesh_rate
+#print axioms visit_scale_mesh
+#print axioms stable_visit_window
+#print axioms stable_visit_signed

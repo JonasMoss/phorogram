@@ -78,6 +78,11 @@ public import GridCounts.StableBridgeProfile
 public import GridCounts.StableBridgeOrder
 public import GridCounts.StablePinTailCriterion
 public import GridCounts.StableTollFamily
+public import GridCounts.StableTollGeometryStrip
+public import GridCounts.StableScaleProfile
+public import GridCounts.StableLongBridgeSigned
+public import GridCounts.StablePriceAttackSigned
+public import GridCounts.StableVisitProfile
 
 /-! # The number of bins on a uniform grid with G cells
 
