@@ -10,7 +10,7 @@ There is a [limit to pointwise methods](#why-pointwise-prices-alone-cannot-reach
 
 The [surviving mass recursion](#carrying-the-surviving-mass-down-the-tree) links prices at successive nodes. Its [full-mass application](#a-full-mass-calculation) gives 3.319278 on a fresh matched block. The [parent density ratio](#how-much-can-the-child-law-change-at-a-given-parent-height) also controls distortion of both full child costs even when absolute entrance masses are unknown. The [joint price test](#allocating-the-initial-surplus-across-locations) combines both density orders with this quantitative control. An [exact deletion test](#exactly-when-an-endpoint-constraint-can-be-dropped) identifies cases where forgetting an old endpoint loses no mass.
 
-The [Gaussian calculation](#squared-noise-at-a-winning-cut) compares selection with a fixed cut and identifies the extra boundary terms at a selected node. It uses the untruncated noise for both signs and a [capped payment](#a-capped-payment-on-the-signed-tree) for the signed tree.
+The [Gaussian calculation](#squared-noise-at-a-winning-cut) compares selection with a fixed cut and identifies the extra boundary terms at a selected node. It uses the untruncated noise for both signs and a [capped payment](#a-capped-payment-on-the-signed-tree) for the signed tree. The [transfer inequality](#transferring-a-constraint-to-both-children) pays for selected child laws out of a linear functional on the parent.
 
 ## 1. Keep two endpoint constraints and one other constraint
 
@@ -2183,3 +2183,87 @@ $$
        \left(Z_i+\beta\sum_jp_jd_{ij}\right)                    \tag{73}
 $$
 from the right side, with both expectations in (71) taken under $U$. Here $U$ is a polyhedron of positive Gaussian mass, $n_b$ the outward unit normal of a facet, $\eta_b$ its Gaussian surface mass divided by the mass of $U$, and $E_{U,b}$ expectation under normalized Gaussian surface measure there. Integrate $\partial_{e_i}(\phi_G(p_i Z_i+\partial_{e_i}p_i))$ over $U$, where $\phi_G$ denotes the full standard density. This proves the formula. In the proof of (72) the extra conditions can cut off the **upper** end of the interval in $u$, as well as contributing their own facets. Neither fresh comparison is asserted after selection. The proof has not had independent AI review. No human has read this.
+
+## Transferring a constraint to both children
+
+**Paper.** One can charge the effect of all earlier upper tests to an expected linear functional of the path. At the signed winner this charge can finance **two** new charges, one under each selected child law. The transfer below works with zero initial charge on a fresh root. A nonzero initial charge at a selected node must be accounted for. No human has read this and the proof has not had independent AI review.
+
+### The transfer inequality
+
+For a continuous piecewise smooth profile $w$ vanishing at both ends, with derivative of bounded variation, put
+$$
+ S_w(W)=-\int W\,dw',\qquad B_U(w)=-E_U S_w(W).
+$$
+This is the bridge Gaussian linear functional with covariance $w(y)$ against $W(y)$. On a finite family of upper tests $W(y)\le U(y)$, $B_U(w)$ is the sum over tests of $w(y)$ times the derivative of log passage probability in that height. Merge coincident tests first. This follows from Gaussian translation or the divergence theorem, since the outward normal component for an upper test is $w(y)/r(y)$. In particular $B_U(w)\ge0$ if $w\ge0$ and $B_\varnothing(w)=0$. Call $B_U(w)$ the pressure of the tests for this profile. Positivity passes to continuous tests by approximation.
+
+At signed winner $x$ write $z=Z(x)$ and decompose $W=\lambda_x z+W_l+W_r$ with zero extension of the two chord-subtracted children. On an arm of length $p\ell$, $\lambda_x(y)$ is $r(x)$ times the fraction of the way from its remote endpoint to $x$. It is the covariance with $Z(x)$. Put $\Gamma_x(y)=r(y)-\lambda_x(y)$. Choose $a=a(x,z)$ and child profiles $w_j$ depending on the pin, writing $u=w_l+w_r$. It suffices to have
+$$
+ w\ge a\lambda_x+u\quad\text{everywhere},\qquad
+ u\le a\Gamma_x\quad\text{on }J .                               \tag{74}
+$$
+Then for the actual conditional child laws $\mu_j$ given the signed pin under $U$,
+$$
+ B_U(w)\ \ge\
+ E_U\left[a_z-za+\sum_{j=l,r} B_{\mu_j}(w_j)\right].             \tag{75}
+$$
+Use a nonempty finite menu, with finitely many inherited tests, or the continuous search and [incoming laws of (1)](#the-measure-at-the-winning-cut). It suffices here to take $a$ bounded and continuous, piecewise continuously differentiable in $z$ with bounded derivative, discontinuities of $a_z$ confined to finitely many fixed heights in $z$, and $w_j'$ of uniformly bounded variation with $dw_j'$ weakly continuous in the pin after rescaling to the closed unit interval, taking derivatives from inside at each end. Require $a_z$ continuous in both variables off its exceptional heights.
+
+**Proof.** In a Gaussian representation on a finite grid integrate the divergence, including Gaussian density, of the bridge direction
+$$
+                         w-a\lambda_x-u
+$$
+separately on each winning cell intersected with the old tests. Profiles denote Cameron–Martin directions, so their effect on an ordinate is evaluation there. One can use the span of the grid evaluations, the parent profile and the fixed child profiles with pin-dependent scalar coefficients. More generally project a child profile onto the span of evaluations for each fixed winner, which replaces its linear functional by its conditional expectation on the grid. The residual direction $u$ is orthogonal to $Z(x)$ since $u(x)=0$. Within a winning cell its dependence on $z$ therefore contributes no ordinary divergence. Equivalently integrate first along the residual coordinates at fixed $z$, then the scalar component along $Z(x)$. This argument needs no derivatives of $u$ with respect to $z$. The total integral divided by the probability of $U$ is
+$$
+ B_U(w)-E_U[a_z-za]+E_U\sum_j S_{w_j}(W_j).
+$$
+Here $\lambda_x$ is the unit direction for $Z(x)$. Each child profile is orthogonal to the parent chord direction. Projecting onto the grid preserves the integrated identity by conditioning at $x$. Boundary terms at infinity vanish. On an old facet the flux is nonnegative by the first part of (74). At a tie with $y$ the outward functional is the increase of $D(y)-D(x)$ divided by a positive norm. Contributions from $w$ cancel between the two cells. The other directions on the $x$ side increase this difference by
+$$
+                   (a\Gamma_x(y)-u(y))/r(y)\ge0 .
+$$
+The other side has the same sign. Distinct time evaluations are nonsingular, so remaining intersections have zero surface mass. This proves (75).
+
+For continuous tests of positive probability take dense grids, including all domain edges. Rewrite the last term in (75) as the expectation of the negative sum of the two path functionals, without taking conditional limits. The maximizers converge by continuity and uniqueness, and (1) excludes exceptional $z$. The profile conditions give convergence of the path functionals with a constant times the bridge supremum as dominator. At incoming contacts first give each touching test positive slack, then take it down to zero. On disjoint initial collars the [entrance calculation](cart-contact.md#3-deriving-the-entrance-weight) gives weak convergence on paths with uniformly bounded second moments of the supremum. In detail, rescale the gap on a collar as the norm of a three-dimensional bridge between vectors of the prescribed lengths, mixing over the final direction with Gaussian transition weights. The starting vector tends to zero uniformly in that direction. The linear exponential tilt in the norm and finishing gap, after division of the kernel by the starting gap, has the integrable Gaussian bound used in (1), also with any fixed polynomial in the supremum. The remaining ordinary bridge segments converge off the null touching events as in (1). Lifting the walls rather than lowering the initial pins only changes the intervening endpoint ordinates by the slack. This passes the integrated inequality to contacts. Disintegrating now gives (75) under the conditional laws in (1).
+
+### A profile for all winning locations
+
+Put $H_\ell=r$ on $J$, continued linearly to zero at both endpoints. For $x\in J$, $\lambda_x\le H_\ell$ by concavity and the two chords. Let
+$$
+ \theta_p=\sqrt{1+3q}-\sqrt{3q},\qquad q=1-p .
+$$
+On an arm of fraction $p$, in its own coordinates,
+$$
+ \theta_p H_{p\ell}\le\Gamma_x,\qquad
+ \lambda_x+\theta_p H_{p\ell}\le1.61 H_\ell .                    \tag{76}
+$$
+Indeed write $y$ for the fraction of the arm measured **away from the winner**. Then
+$$
+ \Gamma_x/\sqrt{p\ell}=
+ \frac{y}{\sqrt{q+y/(1-y)}+\sqrt q}.
+$$
+Up to $y=1/4$ its ratio to $\sqrt3 y$ decreases. Thereafter divide by $\sqrt{y(1-y)}$ instead, giving the increasing expression $\sqrt{1+q(1-y)/y}-\sqrt{q(1-y)/y}$. The minimum is $\theta_p$ and $H$ never exceeds the radius. For the second inequality use $H_{p\ell}\le H_\ell/\sqrt p$. On $J$ this follows by the radius comparison, and outside $J$ by comparing slopes from the remote endpoint. Finally $\sqrt p/\theta_p=\sqrt{p(4-3p)}+\sqrt{3p(1-p)}$ is concave and exceeds $1/0.61$ at both endpoints of $[1/4,3/4]$.
+
+Thus for $0\le a\le2$ one can take $w=3.22 H_\ell$ and on each arm $w_j=\theta_p a H_{p\ell}$. With **no** further child profiles the single-split version only needs $w=b_* H_\ell$ for $0\le a\le b_*$.
+
+### A certificate for three payments
+
+**Computer-assisted.** Let $Q(z)=\min(z^2,25/4)$. Sum this function of signed winning noise at a node and its two signed children, denoting the sum by $D_3$. In raw cost units,
+$$
+ E_U D_3+3.22 B_U(H_\ell)\ \ge\
+ \begin{cases}
+  1.26&\text{at any length},\\
+  1.40&\text{at lengths at least }384 .
+ \end{cases}                                                     \tag{77}
+$$
+The first row also works with any fixed nonempty finite menus (the child menus may depend on the first cut). The second uses continuous monitoring. No human has read this and there has been no independent AI review.
+
+For $\ell\ge34$ one can pay $D_3$ **and keep all four signed grandchildren** in the perfect pruning lower bound, since at all three nodes length $s$ satisfies $s^3/96\ge25/4$ as required in (72). From length 21 one can pay $D_3$ alone. Each child then has bias gain at least $3(21/4)^3/64>25/4$ and a negative winner has squared noise at least this large. At the parent the [signed recursion](cart-signed.md#1-follow-the-signed-winner-even-when-cart-disagrees) still pays above both child costs. The first row below length 21 is just a statement about the three noises.
+
+Here is the numerical certificate. A bounded nonnegative piecewise affine function $b$ with peak $u$ proves the single-node lower price $c$ for $E_U Q+B_U(u H)$ whenever $Q(z)+b'(z)-zb(z)\ge c$ off the knots, by (75). Larger budgets work by positivity. Write $C(u)$ for the largest certified price available at that budget. For the second row include the [uniform price 0.325](cart-barrier.md#a-common-cap-at-the-actual-midpoint) for each child, which has length at least 96. Its layer test is valid for $Q$ since failure below $r^2$ for $r\le7/4$ requires $|z|<r$ at the signed winner. A parent function $0\le a\le2$ suffices for target $v$ if for all $1/4\le p\le1/2$,
+$$
+ Q(z)+a'(z)-za(z)+C(\theta_p a(z))+C(\theta_{1-p}a(z))\ge v .    \tag{78}
+$$
+Use (75) and (76), pricing each child conditionally before averaging. There is no assumption that a child has the free law.
+
+Run the [integer test](../sim/cart/gate/test_cut_pressure.py) with `python3 -B oracle/sim/cart/gate/test_cut_pressure.py`. On $[-2,4]$ take step $1/500$ and levels in billionths, with zero continuation at both ends. For each single-node target $j/250$, $0\le j\le169$, start at zero and round the next ordinate up to give the required price throughout that segment. Use the smaller endpoint square capped at $25/4$, constant slope and upper bound for $za$ given by the larger product of the **right** abscissa with either ordinate. All segment inequalities are checked after construction. The child prices use the smaller endpoint budget over the segment and the worse fraction in each arm separately on each of sixteen intervals of width $1/64$. The test verifies the lower bounds on $\theta$ by squaring. For the two targets the parent peaks in billionths are 1994141175 and 1997246167. Both end ordinates are zero and $Q\ge4$ outside the grid.
+
+The initial pressure vanishes at the fresh root. Repeating (77) on selected nodes without debiting their pressures would be unjustified. To use larger child profiles, one can try to bound the extra flux at new ties while retaining the nonnegative old flux in (74).
