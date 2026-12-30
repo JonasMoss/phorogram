@@ -358,6 +358,19 @@ open OracleCount.GridCone
 #check visitSectionBudget.sum
 #check visitRimTest
 #check visit_list_rim
+#check visit_cube_tail
+#check visit_list_partner
+#check visit_cube_inequality
+#check visit_cube_adaptive
+#check visit_list_marked
+#check stable_visit_partners
+#check VisitScheme.partners.data
+#check visitSectionBudget.cross_samples
+#check VisitScheme.partners.cross
+#check visit_turn_loss
+#check visitCut.fee_bound
+#check visitSectionBudget.cuts
+#check VisitScheme.partners.cuts
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1755,3 +1768,63 @@ open OracleCount.GridCone
 #print axioms visitSectionBudget.record
 #print axioms visitSectionBudget.sum
 #print axioms visitSectionBudget.rim
+
+#print axioms visit_cube_adaptive
+#print axioms visit_bit_coupling
+#print axioms visit_bit_loss
+#print axioms visit_slice_sum
+#print axioms visit_slice_card
+#print axioms visit_slice_avg
+#print axioms visitAvg_sq
+#print axioms visitSectionBudget.cross
+#print axioms visit_connect
+#print axioms visit_path_ends
+#print axioms visit_path_slice
+#print axioms visit_cross_join
+#print axioms visitSectionBudget.cross_samples
+#print axioms visitCompl_injective
+#print axioms visit_cube_distance
+#print axioms visit_slack_equiv
+#print axioms visit_cube_inequality
+#print axioms visit_cube_moment
+#print axioms visit_cube_option
+#print axioms visit_cube_tail
+#print axioms visitCut.overlap
+#print axioms visit_absorb_half
+#print axioms visitSectionBudget.cuts
+#print axioms visitInterleave.fee_bound
+#print axioms visitCut.fee_bound
+#print axioms visit_bit_prob
+#print axioms visit_slack_split
+#print axioms visit_slack_charge
+#print axioms visit_marked_bound
+#print axioms visit_list_marked
+#print axioms visit_partner_bound
+#print axioms visit_list_partner
+#print axioms visit_log_split
+#print axioms VisitScheme.unpaired_measurable
+#print axioms visit_mark_squares
+#print axioms visit_miss_weight
+#print axioms VisitScheme.unpaired_masks
+#print axioms VisitScheme.swap_masks
+#print axioms VisitScheme.fits.changes
+#print axioms visit_fee_symm
+#print axioms visit_nested_fee
+#print axioms visitSingleton_disjoint
+#print axioms VisitScheme.flipAt_height
+#print axioms VisitScheme.flipAt_all
+#print axioms VisitScheme.swap_flipAt
+#print axioms VisitScheme.flipAt_distance
+#print axioms VisitScheme.flipAt_weight
+#print axioms VisitScheme.flipAt_measurable
+#print axioms VisitScheme.noPartner_measurable
+#print axioms VisitScheme.noPartner_masks
+#print axioms VisitScheme.partners.cross
+#print axioms VisitScheme.partners.cuts
+#print axioms VisitScheme.partners.symm
+#print axioms VisitScheme.partners.data
+#print axioms VisitScheme.has_partner
+#print axioms stable_visit_partners
+#print axioms VisitScheme.partners.sites
+#print axioms BestPath.visit_split
+#print axioms visit_turn_loss

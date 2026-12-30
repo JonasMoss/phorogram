@@ -97,6 +97,7 @@ public import GridCounts.StableVisitListBias
 public import GridCounts.StableVisitListCounts
 public import GridCounts.StableVisitRecordStrip
 public import GridCounts.StableVisitListRim
+public import GridCounts.StableVisitPartnerCuts
 
 /-! # The number of bins on a uniform grid with G cells
 
