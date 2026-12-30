@@ -22,7 +22,7 @@ at a larger error rate.
 
 The [window bounds](#finite-windows-with-unknown-endpoints) let the
 outer cuts vary and converge to the risk on compact parameter boxes.
-A [lattice experiment](#how-large-a-window-at-zero-price) tests this
+An alternative at zero price uses the [first time a cheap stretch\ncan finish](#first-completion-of-a-cheap-stretch).\nA [lattice experiment](#how-large-a-window-at-zero-price) tests this
 at floor $1.9$ and price zero. At radius six, [increment boxes](#cost-of-the-direct-calculation-at-radius-six)
 can lose the entire improvement over the bias. [Boxes in the mesh heights](#integrating-over-heights-instead-of-increments)
 with bridge tubes avoid this obstruction. [Finite linear observations](#what-finite-linear-observations-can-certify)
@@ -1182,6 +1182,188 @@ retain the upper cap $2d$ on candidate widths. Test alternatives
 without the cap. The same argument gives lower sums converging to
 $E Z_{H,u}$ at this fixed radius, since every relaxed candidate
 survives the discards on every enclosing tube.
+
+### First completion of a cheap stretch
+
+**Theorem (Paper).** Fix a floor $d>0$ and price zero. Use original
+units. Take an integer $k\ge3$ and nonnegative weights $w_1,\ldots,w_k$
+summing to $k$ with $w_1=w_k=0$. For $0<h\le d$, $b>0$ and
+$Z$ standard normal, use the bounded stationary field
+$$
+ J(x)=\min\!\left(b,\frac{(W(x+h)-W(x-h))^2}{2h}\right)
+       -E\min(b,Z^2).
+$$
+For $\kappa,\theta\ge0$ and a stretch of $k$ consecutive bins put
+$$
+ H=\sum_{j=2}^{k-1}w_j
+      \int_{I_j}(\kappa-c(I_j)+\theta J(x))\,dx .
+$$
+Here $c(I)$ is the [bin loss density](#finite-windows-with-unknown-endpoints).
+Allow any stretch starting at or after zero with widths in $[d,2d]$
+and no better competitor at its endpoints with all widths strictly
+above $d$. On one fresh Brownian path let $T_y$ be the earliest finish
+of any such stretch with $H\ge y$, or infinity if none exists. Then
+$$
+ R(d,0)\ \ge\ \kappa-\int_0^{2dk(\kappa+\theta b)}
+                         \frac{dy}{E T_y} . \tag{FP}
+$$
+Use zero for $1/\infty$. Taking the supremum of the right side over
+$k,\kappa$ and the weights gives equality, even with $\theta=0$.
+An independent AI agent checked the proof. No human has read this.
+
+**Why a first completion.** The event $T_y\le t$ only needs the path
+on $[0,t]$. The first and last bins shield the control integral from
+unobserved noise. The stretch conditions form a closed graph by the
+[strict-width test](#finite-windows-with-unknown-endpoints) and all
+its cut variables are compact up to time $t$. Thus every finite first
+completion is attained, and the event is closed in the uniform path
+topology, in particular measurable.
+
+The largest number of such stretches with disjoint interiors in
+$[0,L]$ equals the number obtained by repeatedly taking the earliest
+finish and restarting there. Indeed substituting the earliest finish
+for the first member of a disjoint family preserves all later members.
+Translations add only an affine function to the cumulative data,
+preserving the score comparisons. Strong Markov therefore gives
+independent waiting times of the same law, stopping at any infinite
+wait. The count divided by $L$ tends in mean to $1/E T_y$. Use the
+strong law on truncated waits for the infinite-mean case, and the
+bound $1/(kd)$ on the count per length.
+
+In an exact long winner all stretches pass the test. Group their
+starting **indices** modulo $k$. Each of the $k$ families is disjoint,
+so at every positive threshold its count is bounded by the preceding
+packing number. Integrate in $y$, using $H\le2dk(\kappa+\theta b)$.
+After summing over all starts and dividing by $k$, the integrand
+$\kappa-c(I)+\theta J$ on every bin except at most $k$ bins at
+either end has full weight one. The omitted weights are between zero
+and one and can increase the upper bound by at most
+$4dk(\kappa+\theta b)$ in total, since $c(I)\ge0$. Extend the noise
+independently at the ends to define $J$. Its integral over the whole
+horizon has mean zero. Take expectations, divide by $L$ and apply
+bounded convergence to prove (FP).
+
+**Converse.** For $k\ge3$ give all $k-2$ interior bins weight
+$k/(k-2)$ and set $\theta=0$. Fix $0\le\kappa<R(d,0)$. By (W)
+take a radius $A$ with $E Z_{A,d}>\kappa$ using the relaxed statistic.
+In the interior span $[a,b']$ of any allowed stretch, the integrated
+loss is at least the integral over $[a+A,b'-A]$ of the translates of
+$Z_{A,d}$. Indeed restrict the stretch to each such window and
+integrate, using the nonnegative loss and the unit total weight
+in the definition of $C_d$.
+
+Fix $D>0$. Uniformly in $[a,b']\subset[0,Dk]$, the latter integral
+for spans at least $(k-2)d$ equals
+$(b'-a-2A)E Z_{A,d}+o(k)$ almost surely. The stationary local statistic
+is integrable by (W). Apply the ergodic theorem to its integral from
+zero, then take differences, since a centred primitive that is $o(t)$
+as $t\to\infty$ has supremum in absolute value $o(k)$ up to $Dk$.
+Alternatively split unit integrals into finitely many residue classes
+with disjoint Brownian windows. Thus eventually no stretch finishing
+by $Dk$ has $H\ge0$. Taking integer $D$ gives $T_0/k\to\infty$ almost
+surely. Fatou gives $E T_0/k\to\infty$, so the whole charge in
+(FP) tends to zero. Now let $\kappa$ increase to the risk.
+
+**Finite tests.** To lower bound $E T_y$ one may integrate
+$\Pr(T_y>t)$ over a finite range using right sums. Then use left
+sums in $y$ in (FP). These convergent monotone approximations
+can certify any strict margin in (FP), taking $t<kd$ for an initial
+positive denominator. The survival events are open. Their probabilities
+can be approached from below by finite unions of rational open balls
+of polygonal paths lying in these events. This is an existence
+argument, with no bound on the required number of balls.
+
+**Bounding rare events (Paper).** There is a useful alternative
+to evaluating the waits far into their tails. Let $D=kd$.
+At every threshold,
+$$
+ \frac1{E T_y} \le \min\left\{
+       \frac1{\int_0^{3D}\Pr(T_y>t)\,dt},\
+       \frac{\Pr(T_y\le3D)}D
+         \right\}. \tag{FW}
+$$
+To prove the second bound, mark the first $D$ units of each
+member of a disjoint packing. A point $x$ can be marked only if
+there is a qualifying stretch in $[x-D,x+2D]$. Extend the noise
+to both sides, integrate in $x$, take expectations and pass to
+the packing density. An independent AI agent checked this proof.
+No human has read this.
+
+Thus even the second term by itself bounds the entire integral
+in (FP) by
+$$
+ D^{-1} E\sup H_+ ,
+$$
+using one path on $[0,3D]$ and the same admissible stretches
+there, with zero for an empty family. This finite-window
+alternative keeps the converse above. At fixed $\kappa<R(d,0)$
+with $\theta=0$, the supremum is eventually zero almost surely
+by that proof, and $H_+/D$ is uniformly bounded.
+
+**Shorter threshold integral (Paper).** In (FP) one may stop
+at any $kq$ within the range of integration, deducting one extra
+quantity from the resulting bound,
+$$
+ E(\kappa+\theta J(0)-m(q))_+,\qquad
+ m(q)=\min_{d\le l\le2d}\{l^2/12+q/l\}.
+$$
+Here $q\ge0$, so the minimiser is $(6q)^{1/3}$ clipped to
+$[d,2d]$. An independent AI agent checked this argument.
+No human has read this.
+
+Indeed apply the packing bound only to the positive part truncated
+at $kq$. For the actual fit the excess above $kq$ is at most
+$$
+ \sum_j w_j\int_{I_j}(\kappa+\theta J(x)-m(q))_+\,dx
+$$
+by subtracting $w_j q$ in each bin. Summing over all starts as in
+(FP) and integrating in expectation proves the claim. With
+$D=E\min(b,Z^2)$ the remaining charge for $\theta>0$ is
+$\theta E(\min(b,Z^2)-r)_+$ at $r=D+(m(q)-\kappa)/\theta$.
+For $0\le r\le b$ this equals $\theta[A(r)-A(b)]$, where
+$A(u)=2\sqrt u\,\varphi(\sqrt u)+2(1-u)\overline\Phi(\sqrt u)$.
+It is zero for $r\ge b$ and $\theta(D-r)$ for $r\le0$.
+
+**Lattice diagnostic (Simulation).** Use $d=1.9$, $\kappa=1.30$,
+$h=5d/8$ and $b=9$. Set
+$w_j=\min(2,j-1,k-j)k/(2k-6)$. Compare $\theta=0$ to
+$\theta=0.45$ on the same path at each resolution. These settings
+were chosen after exploratory runs. The two columns in each pair
+are estimates of the right side of (FP) without and with the centred
+increment square. At ten bins the control moves the statistic past
+$r_*$ on every grid tested. No human has read this.
+
+| Steps per floor | $k=6$ | With control | $k=8$ | With control | $k=10$ | With control | $k=12$ | With control |
+|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| 8 | 0.691793 | 0.745781 | 0.768661 | 0.809518 | 0.802828 | 0.847986 | 0.832109 | 0.866506 |
+| 16 | 0.677337 | 0.724627 | 0.755213 | 0.798403 | 0.802254 | 0.845224 | 0.841819 | 0.878307 |
+| 32 | 0.661331 | 0.725193 | 0.749788 | 0.807864 | 0.801126 | 0.854267 | 0.835498 | 0.881921 |
+| 64 | 0.662331 | 0.723503 | 0.749989 | 0.809852 | 0.802102 | 0.853094 | 0.834390 | 0.880978 |
+
+Use one simulated path of length $4096d$ per row with different
+seeds. For every pair of outer sites at distance at most $24d$ take
+the exact lattice score winner up to floating point error, testing
+all counts with widths at least $d$. Compute the integral of $J$
+by the trapezoid rule. Replace $1/E T_y$ by the disjoint packing
+count divided by the horizon. Integrate the counts on a threshold
+mesh of $1/16$, averaging the left and right sums. The grid can
+miss continuous stretches, including those allowed by the relaxed
+strict-width rule, and the two score maxima can differ. There is
+no certified direction of approximation. The experiment gives no
+confidence guarantee or estimate of the continuum error.
+
+In the [simulation directory](../sim/homogeneous/) build the
+[replay](../sim/homogeneous/local-renewal.cpp) with
+
+~~~sh
+g++ -O3 -std=c++17 local-renewal.cpp -o /tmp/local-renewal
+/tmp/local-renewal --check
+/tmp/local-renewal
+~~~
+
+The check uses 120 small paths, enumerates partitions using raw
+chord scores including bins wider than $2d$, and checks both
+four-bin packing counts against an interval scheduling recursion.
 
 ### How large a window at zero price?
 
