@@ -1772,3 +1772,18 @@ applies the same argument to a singleton chosen deterministically
 from a growing local window. No independence between grids is used.
 Build with <code>lake build RegularSecond.AIC.LogAverage</code>.
 No human has read this proof.
+
+**Lean.** Keep these assumptions. For fixed $0<p<1$, take the band
+$W_n=\{m:|m-a_n|\le a_n^p\}$, a deterministic $k_n\in W_n$
+eventually and either fixed sign $s=\pm1$.
+[<code>LogScore.anchored_peak</code>](../lean/RegularSecond/AIC/LogPeak.lean)
+gives
+$$
+ \max_{m\in W_n}s(X_m(t)-X_{k_n}(t))
+   =\sqrt{4pD}\,g_n+o_p(g_n).
+$$
+[<code>LogScore.centered_peak</code>](../lean/RegularSecond/AIC/LogPeak.lean)
+first puts both bounds of section 15.9 on the gain scale. Replacing
+the window mean by the reference value then costs $o_p(g_n)$.
+Build with <code>lake build RegularSecond.AIC.LogPeak</code>.
+No human has read this proof.
