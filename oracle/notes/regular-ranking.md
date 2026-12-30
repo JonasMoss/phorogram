@@ -335,13 +335,18 @@ The best $K=4$ rule does worse than $K=1$ here although its $\rho$ is larger: it
 
 **Paper.** Classical AIC has hindsight share $-1/2$ for $f(x)=1/2+x$
 on $[0,1]$. The same proof works for any fixed nonconstant $C^2$
-density on this interval bounded away from zero. This section has
-not been independently AI-refereed. No human has read this proof.
+density on this interval bounded away from zero. Three independent AI referees
+checked this section at `d389ef57` and found no substantive gap.
+One checked the covariance and extreme-value argument, one the
+unrestricted search and empty cells, and one the uniform expansions,
+Gaussian coupling and passage to expectations. The revision includes
+the exact overlap calculation and clarifies existence of a hindsight
+winner and the endpoint convention. No human has read this proof.
 
 Take $n$ iid observations. For each positive integer $m$ use the
 anchored grid of $m$ equal cells, counts $N_j$, masses $p_j$, empirical
 masses $u_j=N_j/n$ and histogram $H_m$ of heights $mu_j$. Minimize
-classical AIC over **all positive integers**, with arbitrary ties.
+classical AIC over **all positive integers**, with any measurable tie-breaking rule.
 In units of negative log likelihood per observation this score is
 $$
  -\sum_j u_j\log(mu_j)+(m-1)/n,\qquad 0\log 0=0.
@@ -398,6 +403,11 @@ and guarantees existence of a minimum. Also $L_m\gtrsim\log n$
 there since the empty cells have length at least $1-n/m$ and
 density $1/n$ after mixing (use the nonnegative integrand
 $f\log(f/H)-f+H$ with the evaluated height $H$).
+
+Hindsight also has a minimizer at each fixed $n\ge2$. As $m\to\infty$
+the occupied cells have total length at most $n/m$ and absolute log
+heights $O_n(\log m)$. Hence $L_m\to L_1+\log n>L_1$. For $n=1$
+all evaluated histograms are uniform.
 
 For $m\le n^2$, first take independent $Y_j\sim\mathrm{Pois}(\lambda_j)$,
 $\lambda_j=np_j$. Conditioning their sum to be $n$ costs at most
@@ -497,17 +507,27 @@ $$
 Indeed the quadratic covariance is
 $\sum_{i,j}P(I_i\cap I'_j)^2/(2n^2p_i p'_j)$.
 On nonempty intersections the density factors cancel to relative
-error $O(1/a)$ by Lipschitz continuity and positivity. Replacing
-probabilities by lengths gives the uniform-grid integral of
-section 4.3 with $q(s,t)=1_{0\le s+t<1}$. Explicitly, after
-division by $V$, integrate
-$(m'/a)q(\{mx\},t)q(\{m'x\},tm'/m)$ over $x\in[0,1]$ and $t\in\mathbb R$.
-Replacing $m'/m$ by one costs $o(1)$ in the integral. The separated
-phases average independently by the trigonometric sandwich in
-Lemma 2, leaving $\int(1-|t|)_+^2dt=2/3$.
-For the linear part use
+error $O(1/a)$ by Lipschitz continuity and positivity. Replace probabilities
+by lengths and take $m\le m'$. With $d=\gcd(m,m')$ we have exactly
+$$
+ mm'\sum_{i,j}|I_i\cap I'_j|^2=m-\frac{m^2-d^2}{3m'} .
+$$
+Indeed each interior coarse boundary $i/m$ splits a fine cell at
+fraction $r_i=\{im'/m\}$, reducing the sum of squares of fine lengths
+by $2r_i(1-r_i)/m'^2$ (zero at a shared boundary). No fine cell
+contains two interior coarse boundaries. Including $i=0$, the
+fractions run through $0,d/m,\ldots,1-d/m$ each $d$ times, giving
+$\sum_i r_i(1-r_i)=(m^2-d^2)/(6m)$. For distinct counts in the
+window $d\le m'-m=o(a)$, so division of the identity by $a$ gives
+$2/3+o(1)$ even for adjacent counts.
+
+For the linear part use, almost everywhere,
 $b_m(x)=(\{mx\}-1/2)f'(x)/(mf(x))+O(m^{-2})$.
-The same averaging with weight $(f')^2/f$ gives zero for separated
+Here we use separation. For $|m-m'|\ge\log n$ apply the trigonometric
+sandwich in Lemma 2 with weight $(f')^2/f$ to the product of the two
+sawtooths. Every fixed nonzero frequency pair gives a frequency
+$um+vm'$ diverging in absolute value uniformly, since $m'/m\to1$
+and $|m-m'|\to\infty$. The phase average is zero for separated
 counts and the sawtooth second moment $1/12$ on the diagonal.
 
 Subtract window averages as in Lemma 3. The $O(\log n)$ close
