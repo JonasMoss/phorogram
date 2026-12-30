@@ -63,6 +63,7 @@ public import RegularSecond.AIC.LogBridgePeak
 public import RegularSecond.AIC.LogSamplePeak
 public import RegularSecond.AIC.LogBiasCell
 public import RegularSecond.AIC.LogBias
+public import RegularSecond.AIC.LogCurve
 public import RegularSecond.Noise.Share
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main

@@ -1847,3 +1847,28 @@ the line of mean slope on each cell. Condition (S) bounds the sum
 of the within-cell squared deviations of the slope by $C/m$.
 Build with <code>lake build RegularSecond.AIC.LogBias</code>.
 No human has read this proof.
+
+**Lean.** Under the same hypotheses, let $a=a_n=(nJ/6)^{1/3}$,
+$R_m^0=B_m+m/(2n)$ and $g_n=\sqrt{a\log a}/(2n)$.
+[<code>LogScore.critical_flat</code>](../lean/RegularSecond/AIC/LogCurve.lean)
+proves
+$$
+ \sup_{|m-a|\le a^{3/4}}|R_m^0-3a/(4n)|=o(g_n).
+$$
+By [<code>LogScore.curve_eq</code>](../lean/RegularSecond/AIC/LogCurve.lean)
+the difference equals the bias remainder plus
+$(m-a)^2(2m+a)/(4m^2n)$. Both terms are $O(\sqrt a/n)$ on this band.
+
+**Lean.** For iid data, with the same density assumptions, scores,
+tilt, reference count and sign as in the empirical theorem of
+section 15.10, now with $p=3/4$,
+[<code>LogScore.critical_peak</code>](../lean/RegularSecond/AIC/LogCurve.lean)
+gives the extreme of the observed score differences directly,
+$$
+ \max_{|m-a|\le a^{3/4}} s(T_m-T_{k_n})
+    =\sqrt{4+2t+t^2}\,g_n+o_p(g_n).
+$$
+The preceding bound absorbs the deterministic difference for
+$|t|\le1$. This statement concerns a restricted search in probability.
+Build both results with <code>lake build RegularSecond.AIC.LogCurve</code>.
+No human has read these proofs.
