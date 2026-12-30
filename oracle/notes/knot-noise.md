@@ -3313,7 +3313,7 @@ could destroy the quadratic structure.
 
 **Separate lists (Paper).** An independent AI agent checked
 this proof. No human has read this.
- If the two sides may use different
+If the two sides may use different
 lists, one can obtain width $\delta$ with
 $O_{d,m,S,r}(\delta^{-b})$ vectors on each side, at fixed
 data of the state graph. In particular no logarithm from
@@ -3356,6 +3356,60 @@ those two rewards. Their difference is exactly the stationary
 mean oscillation error. Each bound changes by at most
 $\epsilon$ on the original scores. Choosing $u$ a sufficiently
 small constant times $\delta$ proves the claim.
+
+#### A numerical obstruction for a common routing
+
+**Proposition (Paper).** In $G$ with Brownian inputs, use
+the same representatives and the same routing for the two
+bounds (PV), allowing different additive shifts of those
+representatives on each side. If the interval for the
+pressure $P$ has width $w$, the number $K$ of representatives
+satisfies for every $1\le n<2m$
+$$
+ K\ge\left(\frac{\sqrt{\pi h/2}}{2(n+1)w}\right)^n
+ \prod_{a=1}^n L_a,\qquad L_a=2m-\max(a,m).
+$$
+At $d=1.9,m=16$, width $0.02$ therefore needs more than
+$9\cdot10^{18}$ vectors with $n=25$ in the bound.
+Width $0.01$ needs more than $10^{27}$ by taking $n=28$.
+These comparisons follow by squaring with $\pi>3.14$.
+For fixed $d,w$ and large $m$ this estimate gives a lower bound of
+the form $\exp(c_{d,w}\sqrt m)$. Indeed for $n\le m$ the right side is
+$(\sqrt{\pi d m/8}/((n+1)w))^n$, so one can take
+$n=\lfloor\sqrt{\pi d m/8}/(3w)\rfloor-1$.
+The estimate need not apply when the routings differ, or
+when reusing a list with independent choices of optimiser
+for the two sides of (PV). An independent AI agent checked the proof. No human has read this.
+
+Start the indices in a stationary law of a closed class,
+with full supports by (PV). The stationary mean of
+$\|A_xu^p-u^q\|_{\rm osc}$ is at most $hw$. Indeed subtract
+the routed lower reward from the upper one and average.
+The additive shifts cancel by stationarity. After $n$
+inputs let $V$ be the exact output from the starting vector.
+The expected distance in oscillation from $V$ to the final
+routed representative is at most $nhw$ by nonexpansion.
+
+At age $1\le a\le n$ compare durations $2m$ and $\max(a,m)$.
+Their scores in $V$ differ by a deterministic constant plus
+$$
+ h L_a\left[Y_{n-a}+\sum_{i=n-a+1}^{n-1}(Y_i-D_i)\right].
+$$
+Indeed the incoming maximum at the opening is shared, and
+the subsequent noise terms in (SC) differ by the stated amount.
+For a fixed representative $v$, the event
+$\|V-v\|_{\rm osc}\le e$ requires each such difference to
+lie in a prescribed interval of length $2e$. Exposing the
+cells in reverse order, the conditional probability at age
+$a$ is at most $2e\sqrt{2/(\pi h)}/(hL_a)$ by the half-normal
+density. Thus this ball has probability at most $Ce^n$ with
+$$
+ C=\frac{(2\sqrt{2/\pi}/h^{3/2})^n}{\prod_{a=1}^n L_a}.
+$$
+The expected distance to the nearest representative is at
+least
+$\int_0^\infty(1-KCe^n)_+\,de=\frac n{n+1}(KC)^{-1/n}$.
+Comparison with $nhw$ proves the bound.
 
 #### How many vectors each side requires
 
@@ -3561,6 +3615,186 @@ probability at least $p_0/2$ in $\mathcal B$, the vector
 $V$ is within oscillation $2e$ on $I$ of the final listed
 vector, since the accumulated shift cancels. Summing the
 small-ball bound over the list proves the lower estimate.
+
+#### Averaging several next vectors
+
+**Theorem (Paper).** Let $G$ have the original Brownian
+inputs at fixed $m\ge2,d>0$. Allow averaging in the upper
+bound of (PV). For each finite real vector $v^p$ and input
+$x$ choose measurable probabilities $\omega_q(p,x)$ on the
+list and put $\bar v=\sum_q\omega_q v^q$. Then
+$$
+ hP_G\le\max_p E_x a(p,x),\qquad
+ a(p,x)=\max_i[(A_xv^p)_i-\bar v_i]. \tag{AV}
+$$
+The minimum size of a list giving error at most $\delta$
+per cell in (AV) is
+$$
+ \Theta_{d,m}(\delta^{-(2m-1)})\qquad(\delta\downarrow0).
+$$
+In particular averaging halves the exponent in
+[the single-choice rule](#how-many-vectors-each-side-requires).
+An independent AI agent checked the proof. No human has read this.
+
+Use $H_j$ from that proof, the expected maximum after $j$
+fresh cells. It is increasing, convex, and commutes with
+constant shifts. Hence
+$$
+ H_{j+1}(v^p)\le E_x\left[a(p,x)+\sum_q\omega_q H_j(v^q)\right].
+$$
+Iterate from $H_0(v)=\max_i v_i$ and divide by the number
+of steps. This proves (AV).
+
+**Cost of averaging.** For $j\ge2m$ write
+$H_j(v)=E\max_i(v_i+C_i)$, with $C_i$ the best continuation
+from state $i$. For any two distinct states the difference
+of the two continuation values lies in an interval of length
+$l$ with probability at most $C l$, uniformly in $j$ and
+interval location, with constants depending on $d,m$.
+
+Indeed each state has a forced first cut at offset $q-a$.
+In the earlier of the two cut cells vary the drop $D$,
+holding $Y-D$ fixed. If only one state cuts there, the
+other continues and sees no change. The cutting state gains
+at rate at least $2mh$ from its incoming and outgoing pieces
+together, even after maximising the outgoing choice. If both
+cut there the best outgoing terms are identical and the
+incoming rates differ by at least $h$. Thus the allowed set
+of drops has length at most $l/h$. Integrate the joint density
+of $D,Y$ along these lines. The integral over $z=Y-D$ of
+its supremum on the line is $8\varphi_h(\sqrt h)$, by
+maximising $2u\varphi_h(u)/h$ over $u\ge |z|$. All other
+cells are independent.
+
+Consequently for any random perturbation $Z$ of mean zero
+independent of the future cells,
+$$
+ 0\le E H_j(v+Z)-H_j(v)
+       \le C' E\|Z\|_{\rm osc}^2 . \tag{AV1}
+$$
+Indeed the entry winning at $v$ contributes a linear term
+of mean zero. For fixed $Z$ the remaining gain is at most
+$\|Z\|_{\rm osc}$, and requires two entries within this
+distance. Sum the interval estimate over pairs.
+
+**Upper estimate on size.** Use the affine space of dimension
+$b=4m-2$ from [the vector count](#a-bound-on-the-number-of-vectors),
+taking one coordinate zero to represent the quotient by
+constant vectors. This space is invariant under updates
+followed by subtracting that coordinate. Indeed at age one
+the best incoming piece is common to all the new durations.
+A continuation increases age by one and adds the required
+quadratic, preserving the forms at every age.
+
+Use $u>0$ small and clip the cell inputs as there at
+$K=u^{-1/2}$. The expected maximum error in a step is now
+$O(u^2)$ by the normal tails. For each clipped output $y$
+in the quotient with
+$2^l\le1+\|y\|_{\rm osc}<2^{l+1}$ use the vertices of the
+surrounding cube of mesh $u4^l$ in fixed affine coordinates.
+Choose probabilities giving mean exactly $y$, for example
+by rounding coordinates to their neighbours with a common
+uniform draw, rounding up when that draw is below the
+fractional part. This uses at most $b+1$ vertices. In the original coordinates the
+corresponding vector mean is the clipped output minus a
+constant shift $a_0$. The oscillation errors of the choices
+are at most $C u(1+\|y\|_{\rm osc})^2$.
+
+Start at one fixed point of the affine space and keep all
+vertices reachable with these choices. All outputs have
+norm at most $C_0 u^{-1/2}$ for small enough $u$. Indeed
+on any stretch of $J=6m+4$ steps the exact clipped updates
+from an arbitrary initial point have final norm at most
+$2JM$ with the score bound $M=O(u^{-1/2})$. On an initial
+shorter stretch add the fixed starting norm. Take $C_0$
+large enough that both estimates are at most half the
+proposed bound. Up to the first putative violation all
+rounding errors are bounded by a constant depending on
+$C_0$, so nonexpansion over the last $J$ steps proves
+the assertion. There are $O((1+1/(u2^l))^b)$ vertices
+per shell. Summing gives $O(u^{-b})$.
+
+Take a stationary law on one closed class of the resulting
+finite chain. The output norms have uniformly bounded fourth
+moments by the same last-$J$ argument, using the sum of
+the actual maximum absolute scores instead of $JM$.
+Write $\bar H_j$ for the stationary mean of $H_j$ at the
+representatives. By (AV1) applied conditionally at each
+clipped output and by the clipping bound,
+$$
+ |\bar H_{j+1}-\bar H_j-E a_0|=O(u^2),\qquad j\ge2m.
+$$
+Here $H_j$ always uses the original future inputs. Dividing
+the telescoping sum by the number of steps gives
+$|hP_G-E a_0|=O(u^2)$. Apply the Poisson shift of (PV)
+to the mean rewards $a_0$ on this class. Subtracting $b_p$
+from each representative changes its clipped shift by
+$-b_p+\sum_q\omega_q b_q$, so every row has expected
+shift $E a_0$. On the original inputs (AV) costs at most
+the clipping error extra. Taking $u$ a sufficiently small
+constant times $\sqrt\delta$ proves the upper estimate.
+
+**Lower estimate on size.** Use the scaled coordinates,
+past box $\mathcal B$, set $I$, future boxes and $N=5M$,
+$M=2m$, of [the lower estimate for (PV)](#how-many-vectors-each-side-requires).
+All constants may change with $d,m$. Given the exact past
+output $V$ on this box and any perturbation $z$, put
+$e=\min(1,\|z\|_{{\rm osc},I})$.
+For $j\ge4M$ let $g$ be the probability vector of the
+winning initial state for $V$ on the next $j$ inputs,
+breaking ties by index. We claim, uniformly on the box,
+$$
+ H_j(V+z)-H_j(V)-g\cdot z\ \ge\ c e^2 . \tag{AV2}
+$$
+
+To see this suppose $e>0$ and let $D_0$ be the total
+number of states. Between the least and greatest $z_i$
+on $I$, the ordered values over **all** states leave a
+gap of length at least $s=e/D_0$. Split the states there
+into lower and higher groups. Each group contains a
+coordinate of $I$. There are therefore two fixed future
+boxes in the first $4M$ cells where respectively the lower
+and higher group wins at $V$ by at least one, independently
+of all later inputs.
+
+Fix those later inputs and interpolate along a straight line
+between interior points of the two boxes in the drop and rise
+coordinates. The difference between the two best group scores
+is Lipschitz along this line with a uniform constant. Each
+path uses bounded coefficients on just the first $4M$ inputs
+that vary. On a portion of length at least $c_1s$ the
+lower group wins by between $s/4$ and $s/2$, by continuity
+and the Lipschitz bound. This holds also on parallel segments
+obtained by a sufficiently small common transverse translation
+of the endpoints. They sweep a tube in the positive orthant
+where the density has a positive lower bound. There are
+only finitely many pairs of boxes. Consequently this event
+has probability at least $c_2s$. On it, changing to the
+best member of the higher group at $V$ gives gain at least
+$s/2$ over keeping the old winner after the perturbation.
+The gain elsewhere is nonnegative. This proves (AV2).
+
+Now run the certificate from a stationary law of its indices,
+sampling the next index with the specified probabilities.
+Use $U$ for the final listed vector plus the sum of the
+shifts $a$ in the first $N$ steps. Given the initial index
+and the past inputs, $E[U]\ge V$ coordinatewise. This
+follows inductively from (AV) by monotonicity, convexity
+of each update and commutation with shifts. Apply (AV2)
+to $z=U-V$ and take conditional expectations. The linear
+term has nonnegative expectation. Outside the box use
+convexity and monotonicity alone. Thus the same Cesàro
+estimate as in (PV) gives
+$$
+ c E\left[\mathbf1_{\mathcal B}
+       \min(1,\|U-V\|_{{\rm osc},I})^2\right]\le N\delta .
+$$
+For a sufficiently large fixed $C$, the balls of oscillation
+radius $C\sqrt\delta$ about the listed vectors therefore
+cover at least half the probability of the box for small
+$\delta$. The common shift in $U$ cancels. The earlier
+small-ball estimate gives at most $O(\delta^{2m-1})$
+probability in each ball on this box, proving necessity.
 
 #### Why one upper vector fails
 
