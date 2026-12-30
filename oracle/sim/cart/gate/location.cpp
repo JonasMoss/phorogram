@@ -913,7 +913,7 @@ template<int N> void propagate(int i){
     if(N==48 && i<30*N)Averaging::improve(i,v[i],best[2],floor);
     else Averaging::wide<N>(i,v[i],best[2],floor);
 }
-template<int n> void sweep(int first,int last,bool report){
+template<int n> void sweep(int first,int last,bool report,bool paired){
     for(int a=first;a<last;a++){
         // All child lengths are below the beginning of this unit.
         #pragma omp parallel for schedule(dynamic)
@@ -925,12 +925,23 @@ template<int n> void sweep(int first,int last,bool report){
             }
             int high=0;
             for(auto &r:v[i])for(int item:r)high=max(high,item);
-            printf("%d %d %d %d %d %d\n",n,i,v[i][F][F],high,v[i][2*G][2*G],v[i][0][F]);
+            printf("%d %d %d %d %d %d",n,i,v[i][F][F],high,v[i][2*G][2*G],v[i][0][F]);
+            if(paired){
+                // Add 0.95 times each slope clipped to [-0.8,0.8].
+                // The free end gets the largest possible supplement.
+                static_assert(G==20 && F==81 && unit==1000000);
+                auto add=[](int h){return 47500*clamp(h-2*G,-16,16);};
+                int bound=0;
+                for(int h=0;h<D;h++)for(int k=0;k<D;k++)
+                    bound=max(bound,v[i][h][k]+add(h)+add(k));
+                printf(" %d",bound);
+            }
+            putchar('\n');
         }
         fflush(stdout);
     }
 }
-int extend(bool report){
+int extend(bool report,bool paired=false){
     static_assert(192%N==0 && N%4==0);
     for(int i=12;i<96;i++){
         assert(scanf("%d%d",&caps[i][0],&caps[i][1])==2);
@@ -973,7 +984,7 @@ int extend(bool report){
     }
     Parabola::build();
     Flux::build(Averaging::data);
-    sweep<N>(12,96,report);
+    sweep<N>(12,96,report,paired);
     // Replace groups of four fine cells in increasing order. The
     // input and output ranges are disjoint except at their boundary.
     constexpr int n=N/4;
@@ -983,13 +994,14 @@ int extend(bool report){
                             v[i*4+2][h][k],v[i*4+3][h][k]});
         }
     }
-    sweep<n>(96,384,report);
+    sweep<n>(96,384,report,paired);
     return 0;
 }
 } // namespace Continuation
 int main(int argc,char **argv){
     if(argc==2 && !strcmp(argv[1],"--extend"))return Continuation::extend(false);
     if(argc==2 && !strcmp(argv[1],"--frontier"))return Continuation::extend(true);
+    if(argc==2 && !strcmp(argv[1],"--records"))return Continuation::extend(true,true);
     if(argc==2 && !strcmp(argv[1],"--parabola")){
         Parabola::build();
         Parabola::print();

@@ -1,6 +1,7 @@
 """Full-pruning CART with the two-extrema payment and optional midpoint tangents."""
 from argparse import ArgumentParser
 from bisect import bisect_left
+from fractions import Fraction
 from functools import partial
 from pathlib import Path
 from math import isqrt
@@ -240,14 +241,58 @@ def window_frontier(rows):
         print("window frontier",a,b,bound,cell,flush=True)
 
 
+def record_frontier(rows,pairs):
+    """Joint short and long length penalties, cart-propagation §8."""
+    fine=[(192,i,max(pairs[i]),max(pairs[i])+1520000) for i in range(1920,2304)]
+    for row in rows:
+        n,i,_,high,_,_,paired=map(int,row.split())
+        if i<48*n:
+            assert 0<=high-1520000<=paired<=high+1520000
+            fine.append((n,i,high,paired))
+    assert len(fine)==384+1728
+    # Last four columns are e_7/2, e_11/2, e_7 and the normalized cap.
+    # test_cut_pressure.py verifies the three inputs on the displacement.
+    # B is in physical units. All other quantities are millionths.
+    for T,B,c,C,h,g,a,b,d,w,e1,e2,e3,limit in (
+        (40,64,9500,70550000,490500,6004000,164000,0,1700000,20710000,
+         606000,16300,250,2996000),
+        (44,77,0,77000000,490700,7605000,42000,146000,110000,15760000,
+         555000,13700,190,2985000),
+        (48,85,0,85000000,499800,7467000,0,294000,0,14450000,
+         515000,11700,150,2869000),
+        (48,85,7200,93450000,497200,6364000,23000,185000,40000,15000000,
+         515000,11700,150,2752000)):
+        s=T-12
+        if c:
+            assert 16*c*(C-B*(SCALE+c)) >= 950000**2
+        else:
+            assert C==B*SCALE
+        assert w*T>=g+w
+        for n,i,high,paired in fine:
+            if 4*i<T*n or i>=T*n:
+                continue
+            # Bound n*i*(price+C/l-h*l) at the lower endpoint.
+            y=n*i*(paired if c else high)+C*n*n-h*i*i
+            # Use the upper endpoint on each decreasing hinge.
+            rebate=sum(rate*max(0,(s-D)*n-i-1) for D,rate in ((7,a),(11,b),(14,d)))
+            assert y <= i*(n*g+rebate)
+            assert 9*y <= 4*n*i*(g+w)
+        value=(Fraction(658*(SCALE+c),100*B)+h
+               +Fraction(g*SCALE+a*e1+(b+w)*e2+d*e3,s*SCALE))
+        # Leave 10^-7 for the signed deletion estimate (60).
+        assert 3634242*value/SCALE+Fraction(1,10)<limit
+        print("record frontier",T,"paired" if c else "all",limit,flush=True)
+
+
 def extend_slopes(program,pairs,large):
     """Use physical endpoint slopes in both orientations through length 384."""
     assert r.N==192 and r.UNIT==r.mid.UNIT
     data=[line_caps(large[length]) for length in range(12,96)]
     data.extend(pairs[i] for i in range(3*r.N,12*r.N))
     raw="".join(" ".join(map(str,line))+"\n" for line in data)
-    process=run([program,"--frontier"],input=raw,text=True,stdout=-1,check=True)
+    process=run([program,"--records"],input=raw,text=True,stdout=-1,check=True)
     window_frontier(process.stdout.splitlines())
+    record_frontier(process.stdout.splitlines(),pairs)
     rows=iter(process.stdout.splitlines())
     results=[]
     coarse={}
@@ -255,7 +300,7 @@ def extend_slopes(program,pairs,large):
     for n,first,last,offset in ((48,12,96,SCALE),(12,96,384,494384)):
         best=None
         for j in range(first*n,last*n):
-            cells,index,cost,high,flat,one=map(int,next(rows).split())
+            cells,index,cost,high,flat,one,_=map(int,next(rows).split())
             assert cells==n and index==j and 0<=cost<=high<500*SCALE
             assert 0<=flat<=high and 0<=one<=high
             prices.append((index,cells,high))

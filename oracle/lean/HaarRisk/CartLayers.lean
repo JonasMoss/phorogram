@@ -607,4 +607,55 @@ theorem window_lower {d n i j R score L : ℝ}
   have hx : d+0.998*n-25*j-0.0001*R/360 ≤ score := by linarith
   linarith [mul_le_mul_of_nonneg_left hx hp, mul_le_mul_of_nonneg_right hl hr.le]
 
+/-- A winning site u beyond the threshold beats all earlier sites v
+after replacing the comparison curve by a straight line of slope m. -/
+theorem record_drift {bᵤ bᵥ gᵤ gᵥ u v m : ℝ}
+    (hw : gᵤ-gᵥ ≤ bᵤ-bᵥ) (hr : m*u ≤ gᵤ) (hl : gᵥ ≤ m*v) :
+    bᵥ-m*v ≤ bᵤ-m*u := by linarith
+
+/-- Standardize the drift at distance t. Here y=x/(1+sqrt(1-x²))
+and r=sqrt(1-x)=(1-y)/sqrt(1+y²). -/
+theorem record_scale {a t y r : ℝ} (ht : 0 ≤ t) (hd : a ≤ t/4)
+    (hy : 0 ≤ y) (hs : (1+y^2)*r^2 = (1-y)^2)
+    (hb : y ≤ 1) :
+    r*(t/4-a) ≤ (1-y^2)*t/4-(1-y)*a := by
+  have h : r ≤ 1-y := by
+    nlinarith [mul_nonneg (sq_nonneg y) (sq_nonneg r)]
+  nlinarith [mul_nonneg (sub_nonneg.mpr h) (sub_nonneg.mpr hd),
+    mul_nonneg (show 0 ≤ y-y^2 by nlinarith) ht]
+
+/-- Odd clipped tangent supplements at a shared cut. -/
+theorem paired_supplements {p q s t : ℝ} (h : (s-t)/2 ≤ p+q) :
+    -(max 0 (-s)+max 0 t)/2 ≤
+      min 0.8 (max (-0.8) p) + min 0.8 (max (-0.8) q) := by
+  have h₁ := le_max_left (0:ℝ) (-s)
+  have h₂ := le_max_right (0:ℝ) (-s)
+  have h₃ := le_max_left (0:ℝ) t
+  have h₄ := le_max_right (0:ℝ) t
+  have h₅ := le_max_left (-0.8:ℝ) p
+  have h₆ := le_max_right (-0.8:ℝ) p
+  have h₇ := le_max_left (-0.8:ℝ) q
+  have h₈ := le_max_right (-0.8:ℝ) q
+  rw [min_def, min_def]
+  split_ifs <;> linarith
+
+/-- Send either positive part of the length error down one level. -/
+theorem record_children (e d D : ℝ) (hd : 0 ≤ d) (hD : 0 ≤ D) :
+    max 0 (e/2+d-2*D) + max 0 (e/2-d-2*D) ≤
+      max 0 (e-2*D) + max 0 (d-D) := by
+  have h₁ := le_max_left (0:ℝ) (e-2*D)
+  have h₂ := le_max_right (0:ℝ) (e-2*D)
+  have h₃ := le_max_left (0:ℝ) (d-D)
+  have h₄ := le_max_right (0:ℝ) (d-D)
+  rw [max_def, max_def]
+  split_ifs <;> linarith
+
+/-- Aggregate the cell bound for an internal node still active
+at nominal length T-12. Its actual length is at least T. -/
+theorem record_extra {T l g w v : ℝ} (ht : 0 < T) (hl : T ≤ l)
+    (hw : g+w ≤ w*T) (hv : v*T ≤ (g+w)*l) :
+    v ≤ g + w*(l-T+1) := by
+  apply le_of_mul_le_mul_right _ ht
+  nlinarith [mul_nonneg (sub_nonneg.mpr hw) (sub_nonneg.mpr hl)]
+
 end OracleCount.Cart.Layers

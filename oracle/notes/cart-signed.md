@@ -185,7 +185,7 @@ for cut positions and standardized noises, and divide by the initial contact tra
 $$
          E_U K(l)\ \ge\ P(l):= b(l)\big[1-0.063(l/1.5)^{10}\big].       \tag{6}
 $$
-Here $K$ is the true optimal residual cost with arbitrary depth, excluding common noise. This includes the contact laws at the ends of selected intervals. No human has read this. It awaits independent AI review. The aim is to replace the prices in the [ceiling at 48](cart-propagation.md#a-ceiling-at-first-length-below-48) by averaging further down the actual signed tree. At the short end (6) needs no table or further pin integral.
+Here $K$ is the true optimal residual cost with arbitrary depth, excluding common noise. This includes the contact laws at the ends of selected intervals. No human has read this. It awaits independent AI review. The aim is to replace the prices in the [ceiling at 48](cart-propagation.md#a-ceiling-using-all-nearer-candidates) by averaging further down the actual signed tree. At the short end (6) needs no table or further pin integral.
 
 ### How much can pruning save?
 

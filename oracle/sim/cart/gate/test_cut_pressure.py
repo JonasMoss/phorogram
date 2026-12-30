@@ -9,6 +9,51 @@ import unittest
 
 
 class CutPressure(unittest.TestCase):
+    def test_displacement_records(self):
+        """Three integrated record tails, cart-propagation §8."""
+        # Machin's formula, with alternating bounds for the two arctangents.
+        def atan(n,last):
+            return sum(F((-1)**i,(2*i+1)*n**(2*i+1)) for i in range(last+1))
+
+        density=F(398942280402,10**12)
+        self.assertGreater(2*(16*atan(5,9)-4*atan(239,2))*density**2,1)
+
+        @cache
+        def ordinate(d,a):
+            # H is decreasing and nonnegative. Round sqrt(d) down twice.
+            q=F(isqrt(int(d*10**18)),10**9)
+            z=q*(d/4-a)
+            self.assertTrue(0 < z and z*z/2 < 7)
+            # Even Taylor sum dominates exp(-x) including under the integral.
+            term=exp_upper=integral=F(1)
+            for k in range(1,71):
+                term*=-z*z/(2*k)
+                exp_upper+=term
+                integral+=term/(2*k+1)
+            value=F(16,3)/q*((2+z*z)*density*exp_upper
+                             -(3*z+z**3)*(F(1,2)-z*density*integral))
+            return F(math.ceil(value*10**9),10**9)
+
+        @cache
+        def reflected(T,a):
+            def exp_lower(x):
+                return sum(x**k/math.factorial(k) for k in range(50))
+            u=a/2-F(4,100)
+            x=u*(a-u)*T
+            self.assertGreater(x,0)
+            return 2*u/(T*(exp_lower(x)-1)*(1-F(3,4)/exp_lower(x/3)))
+
+        for T,bounds in ((40,(606000,16300,250)),(44,(555000,13700,190)),
+                         (48,(515000,11700,150))):
+            for (d,last),bound in zip(((7,6),(11,11),(14,15)),bounds,strict=True):
+                grid=[F(i,10) for i in range(4,last+1)]
+                values=[ordinate(F(d,2),a) for a in grid]
+                slopes=[0]+[10*(y-x) for x,y in zip(values,values[1:])]+[4]
+                self.assertEqual(slopes,sorted(slopes))
+                cost=values[0]+(T-12)*sum((y-x)*reflected(T,a)
+                                          for a,x,y in zip(grid,slopes,slopes[1:]))
+                self.assertLess(cost,F(bound,10**6))
+
     def test_window_average(self):
         """Central Gaussian and weighted exceptions, cart-propagation §8."""
         def decay(x):

@@ -501,14 +501,19 @@ bound is 23272 millionths, and from 2.86 through 5.74 it is 4340.
 The second fresh price uses [the largest prefix loss](../../../notes/cart-walls.md#only-the-largest-prefix-loss-is-needed)
 for selected children from length 1.5.
 
-The driver calls the same executable with `--frontier` to continue with
+The driver calls the same executable with `--records` to continue with
 both endpoint slopes in physical coordinates. It sends 84 pairs of
 truncated payment bounds for lengths 12 to 95, then the full triangles
 from length 3 up to 12. The 7,488 output rows give cells per unit,
 cell index, unrestricted residual price, the maximum over all label
-pairs, the price with both slopes zero, and that for one slope of
-$-2$ and one free end. The last three columns use the same millionth
-units. The first three columns alone are available with `--extend`.
+pairs, the price with both slopes zero, the price for one slope of
+$-2$ and one free end, and the maximum after adding 0.95 times each
+slope clipped to $[-0.8,0.8]$ (free counts as 0.8). The last four columns
+use the same millionth units. The first six columns are available with
+`--frontier`. The [record comparison](../../../notes/cart-propagation.md#a-ceiling-using-all-nearer-candidates)
+uses the fourth and seventh columns. To check the three displacement
+inputs and the Gaussian window constants run
+`python3 -B -m unittest test_cut_pressure` from this directory. The first three columns alone are available with `--extend`.
 The maximum is used to [bound the benefit of exact averaging](../../../notes/cart-propagation.md#a-test-on-the-entire-table).
 There are 48 cells per unit
 from length 12 up to 96 and 12 from 96 up to 384. The extension uses

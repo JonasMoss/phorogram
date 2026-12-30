@@ -462,7 +462,7 @@ The [driver](../sim/cart/gate/propagate_long.py) checks the caps by cross multip
 
 ### A ceiling at first length below 48
 
-**Computer-assisted.** Even at the first lengths below **48**, the current table cannot certify the target by averaging the upper tree. For $R=35\cdot 2^k$, $k\ge1$, take the genuine continuous **signed** CART splits above this frontier from a free Brownian root. Then
+**Computer-assisted.** For the stronger result down to 40 see [the record argument](#a-ceiling-using-all-nearer-candidates). Even at the first lengths below **48**, the current table cannot certify the target by averaging the upper tree. For $R=35\cdot 2^k$, $k\ge1$, take the genuine continuous **signed** CART splits above this frontier from a free Brownian root. Then
 $$
        \frac L R E\left[G+\sum_{J\text{ terminal}} M(|J|)\right]
                         < 2.973308 .                              \tag{C}
@@ -525,9 +525,132 @@ The initial exponent is $4.6368$ and the ratio is bounded by $(3/4)e^{-4.6368/3}
 * For the actual absolute search and full upper payments, use the signed count until the first switch on each branch. The extra leaf count below a switch at length $l$ is at most $9l/192\le l^3/12$. The [switching estimate](cart-barrier.md#switching-to-signed-splits) at $r=12$ bounds the expected sum of these bias charges times $L/R$ by less than $4\cdot10^{-17}$. Apply the reflection bound to the actual partition and pay 9.303 times the count error.
 * For the [ten-curve recursion](cart-barrier.md#continuing-the-averaging-down-to-length-12) use its **capped** upper payments and replace all terminal prices by $M(l)$. These deterministic terminal prices lie in $[0,l^3/12]$ by the cell bound above. So the [telescoping estimate](cart-barrier.md#accounting-for-repeated-changes-of-law) for deletion applies to this modified score too. The genuine signed expectation dominates it up to the deletion error below $4\cdot10^{-17}$ in normalized units. Full squared payments in (C) dominate the capped ones there. The deletion argument requires bounded continuation costs and gives no such transfer for unbounded payments under the modified law.
 
-In particular, even with exact integration and no other losses a replacement for the current terminal prices would have to improve on their **maximum** by more than $0.02669$ per block on average along this sequence to reach 3 in the ten-curve recursion.
-
 **Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the local displacement implication in `Layers.signed_displacement`, the length and count inequalities in `Layers.displacement_children` and `Layers.extra_leaves`, and the final comparison in `Layers.signed_cutoff_cap`. The probability bounds, tree summation and numerical inputs are outside Lean.
+
+### A ceiling using all nearer candidates
+
+**Computer-assisted.** For first length below $T$, grow the genuine signed tree from a free Brownian root $R=(T-12)2^k$, $k\ge1$. Let $G$ include the common noise and all the untruncated squared split noises as in (C). Take terminal prices $P_J$ from the physical slope table for lengths at least 12 and the 595-entry location table below 12. Then $L E[G+\sum_JP_J]/R$ has these **strict upper bounds**.
+
+| $T$ | Allow any label pair on every leaf | Require the incident tangents from length 12 |
+|---:|---:|---:|
+| 48 | 2.869 | 2.752 |
+| 44 | 2.985 | 2.985 |
+| 40 | — | 2.996 |
+
+The middle column allows all labels even with hindsight. The last requires that at length at least 12 a finite physical label $b$ has $2b$ at least the derivative of the true incident ceiling inward from the endpoint, after subtracting the leaf chord. Use a free label at an original root end. The requirement holds when the label parabola dominates that ceiling near the contact. It holds also for a pointwise majorant of the minimum of all applicable tests, since every other test has strictly positive slack at the contact by uniqueness of each earlier winner. Use free labels for missing tests. The 44 entry just uses the middle column. The middle column also holds for the genuine absolute tree. All rows apply also to the signed recursion of (60) with $S=72$, **capped** payments, and the same rules on terminal prices. These are limitations of the specified computations. They leave open the risk of the true subtrees. The draft awaits independent AI review. No human has read this.
+
+#### A record on one side of the midpoint
+
+At an internal node of length $l$, condition on its signed history and then on the standardized midpoint noise $Z_0$. Put $\alpha=(-Z_0/\sqrt l)_+$. For displacement $t$ from the midpoint along either arm use
+$$
+ x=2t/l,\quad u=2x/(1-x),\quad H=\sqrt{1+u},\quad
+ h=\sqrt{1-x^2},\quad y=x/(1+h).
+$$
+As in the [midpoint comparison](cart-midpoint.md#1-a-distant-split-with-little-noise), before imposing the history, $B(u)=H Z(t)-Z_0$ is Brownian motion outward from the midpoint on each side. The motions are independent. The incoming upper tests become decreasing events in the **independent increments** of these motions.
+
+Suppose the signed winner is on this arm at $u$, at physical distance $d\ge t_0>0$. Its height $m$ is at least $A-\alpha\sqrt l$ by the midpoint, $A=l^{3/2}/4$. At every nearer $v$ we have $B(v)\le H(v)(m-Ah(v))-Z_0$ with equality at $u$. Thus
+$$
+ B(u)-B(v)\ge g(u)-g(v),\qquad
+ g(u)=A H(1-h)-\alpha\sqrt l(H-1).
+$$
+For $u>0$,
+$$
+ \frac{g(u)}u=\frac{\sqrt l}{2}
+       \left[\frac{th}{2(1+h)}-\alpha(1-y)\right]
+   =\frac{\sqrt l}{2}\left[(1-y^2)t/4-\alpha(1-y)\right].
+$$
+This is increasing since $xh$ and $y$ increase on $[0,1/2]$. Let $u_0$ correspond to $t_0$ and put $c=g(u_0)/u_0$. The maximum of $B(u)-cu$ after $u_0$ through the arm must reach at least its maximum through $u_0$. This last event is increasing in every increment. Indeed every difference between a late value and an early one increases weakly.
+
+By association its probability under the upper tests is at most the free probability. Use finite grids, first imposing finitely many upper tests and then using a dense set. The comparison of the two maxima has null equality boundary under free motion by the independent future maximum with continuous law when $u_0<2$. Use positive contact slacks and then integrate the conditional bound over the midpoint and take their limit as in the preceding proof. The resulting integrated inequalities hold for each signed history. The endpoint of the search is a null winning location and distances beyond it are impossible.
+
+For $t_0>4\alpha$, $c>0$ and
+$$
+        c\sqrt{u_0}\ge \sqrt{t_0}(t_0/4-\alpha)=z ,
+$$
+since $\sqrt{1-x}=(1-y)/\sqrt{1+y^2}\le1-y$. Extend the future motion to infinity. Its maximum has exponential rate $2c$. By reversing increments, the past gap from the maximum to the ordinate at $u_0$ has the law of the maximum of Brownian motion with **positive** drift $c$ over length $u_0$. At $b\sqrt{u_0}$ its distribution function for $b\ge0$ is
+$\Phi(b-C)-e^{2Cb}\Phi(-b-C)$ with $C=c\sqrt{u_0}$, by reflection with drift. Integrating against $2Ce^{-2Cb}\,db$ gives $2[(1+C^2)\bar\Phi(C)-C\phi(C)]$. This decreases with $C$. Counting both arms gives the conditional tail bound
+$$
+                 \Pr(d\ge t_0)\le R_0(z)
+          :=4[(1+z^2)\bar\Phi(z)-z\phi(z)].                       \tag{E}
+$$
+For instance it is strictly below the earlier $4\bar\Phi(z)$ for $z>0$.
+
+#### Integrating the displacement over the tree
+
+Write $s=T-12$ and $m_0=2^k$. For internal nodes at depths less than $k$, bound $E\sum(d-D)_+/m_0$ as follows.
+
+| $T$ | $D=3.5$ | $D=5.5$ | $D=7$ |
+|---:|---:|---:|---:|
+| 40 | .606 | .0163 | .00025 |
+| 44 | .555 | .0137 | .00019 |
+| 48 | .515 | .0117 | .00015 |
+
+For $\alpha\le D/4$ a conditional upper bound per node is
+$$
+ F_D(\alpha)=\frac4{\sqrt D}\int_{z_D}^\infty R_0(z)\,dz
+  =\frac{16}{3\sqrt D}
+       [(2+z_D^2)\phi(z_D)-(3z_D+z_D^3)\bar\Phi(z_D)],
+ \quad z_D=\sqrt D(D/4-\alpha).
+$$
+Use (E) with $\sqrt D$ in place of $\sqrt{t_0}$. For any $a\in[0,D/4]$ and $\alpha\ge a$, the bound $F_D(a)+4(\alpha-a)$ follows by paying for the first $4(\alpha-a)$ of the integral trivially, then translating $t_0$ by that amount.
+
+The function $F_D$ is increasing and convex. Use upper chords at steps of .1 from .4 through .6, 1.1 and 1.5 respectively for the three columns. Extend constantly on the left, with slope four on the right. The [rational test](../sim/cart/gate/test_cut_pressure.py) rounds $\sqrt D$ down in both occurrences, uses the even Taylor polynomial of degree 70 for the exponential at negative argument in the density and the integral from zero, and rounds up to billionths. It checks that the slope increments are nonnegative. The first value is charged at most $m_0$ times. For a slope increase at $a$, the [two reflected increments](#a-ceiling-at-first-length-below-48) with drift $u=a/2-.04$, shells $T(4/3)^j$ and $x=u(a-u)T$ give
+$$
+   \frac1{m_0} E\sum(\alpha-a)_+
+       \le\frac{2su}{T(e^x-1)(1-(3/4)e^{-x/3})}.
+$$
+Multiply by the slope increases and sum to obtain the table.
+
+#### Paying for tangent labels at a shared cut
+
+Write $S_i=\Delta_iW/l_i$ for the noise slopes on consecutive leaves. In the paired calculation attach to a physical label the supplement
+$$
+           f(b)=0.95\max(-0.8,\min(0.8,b)),\qquad f(\infty)=0.76 .
+$$
+Attach two free supplements to a leaf of length below 12 regardless of its chosen price. At a common end let $p,q$ be the labels on the left and right leaves there. With two finite labels, $p+q\ge(S_i-S_{i+1})/2$, since the same physical ceiling derivative enters the two inward directions with opposite signs. By oddness, monotonicity and the Lipschitz bound, or directly if a label is free,
+$$
+       f(p)+f(q)\ge-0.475\big((-S_i)_+ +(S_{i+1})_+\big).
+$$
+The total negative charge is at most $0.475\sum_i |S_i|$, even at the two outer ends. Thus if $M_i$ denotes the cell maximum of price plus the two supplements, then for any $c>0$,
+$$
+       G+\sum_i P_i\le (1+c)G+\sum_i\left(M_i+\frac{0.95^2}{16c l_i}\right).
+$$
+Use (B) with $2b^2=B$ in physical units. In expectation this costs $(1+c)6.58R/B$ plus the sum of $M_i+C/l_i$, where $C\ge(1+c)B+0.95^2/(16c)$. Without pairing use $c=0$, $C=B$ and no supplements.
+
+#### Summing the cell inequalities
+
+The [driver](../sim/cart/gate/propagate_long.py) uses the following parameters for $Y=M_i+C/l-hl$.
+
+| $T$ | paired | $B$ | $c$ | $C$ | $h$ | $g$ | $a$ | $b$ | $d$ | $w$ |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|40|yes|64|.0095|70.55|.4905|6.004|.164|0|1.7|20.71|
+|44|no|77|0|77|.4907|7.605|.042|.146|.11|15.76|
+|48|no|85|0|85|.4998|7.467|0|.294|0|14.45|
+|48|yes|85|.0072|93.45|.4972|6.364|.023|.185|.04|15|
+
+On every cell of $[T/4,T)$ it checks both
+$$
+ \begin{aligned}
+ Y&\le g+a(s-l-7)_+ + b(s-l-11)_+ + d(s-l-14)_+,\\
+ 9Y&\le4(g+w).
+ \end{aligned}
+$$
+Use the left endpoint on the left and the right endpoint in the decreasing positive parts. For leaves ending at or before depth $k$, increase $s$ on the right to their nominal length $R/2^j$. Each consumes at most one of the $m_0$ units of $g$ available at depth $k$. For a node still internal at depth $k$ with length $l\ge T$, the second bound and the leaf count $4TN\le9l$ bound its entire descendant sum of $Y$ by $(g+w)l/T\le g+w(l-s-11)_+$, since $wT\ge g+w$.
+
+For either sign of length error $e=\pm(l-R/2^j)$, the child errors are $e/2\pm d_j$ with $d_j$ the absolute displacement. As for (D),
+$$
+ (e/2+d_j-2D)_++(e/2-d_j-2D)_+\le(e-2D)_++(d_j-D)_+.
+$$
+Sum to the first leaf or depth $k$. Denoting the three displacement columns by $e_1,e_2,e_3$, the normalized ceiling is at most
+$$
+  L\left((1+c)6.58/B+h+
+       [g+a e_1+(b+w)e_2+d e_3]/s\right).
+$$
+The driver checks each strict bound with $L<3.634242$ and $10^{-7}$ to spare. For the capped recursion use the maximum eligible terminal price under the retained tests. The incident contacts remain available, terminal prices lie between zero and the bias, and the [deletion estimate](cart-barrier.md#continuing-the-averaging-down-to-length-12) is below $4\cdot10^{-17}$ at $S=72$. This transfer requires bounded continuation costs. For the absolute tree in the middle column, apply (B) to its actual partition. At a first switch on a branch of length $l\ge T$, the entire sum of $M_i+C/l_i$ in the changed subtree is at most $(h+(g+w)/T)l\le l^3/12$ by the second cell bound and leaf count. The corresponding sum on the signed subtree is nonnegative. The [switching charge](cart-barrier.md#switching-to-signed-splits) for $r\ge11$ is below $10^{-7}$ in normalized units by (60) and the bound already at $r=10$.
+
+At 48 even the unrestricted terminal maximum must be improved by **more than 0.131 per block** on this sequence to reach three.
+
+**Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the comparison with a line, the drift scale, shared slope inequality, two child errors and extra subtree inequality in `Layers.record_drift`, `Layers.record_scale`, `Layers.paired_supplements`, `Layers.record_children` and `Layers.record_extra`. The Brownian argument, tree summation and numerical inputs are outside Lean.
 
 ### Why improving the truncated payments alone cannot reach three
 
