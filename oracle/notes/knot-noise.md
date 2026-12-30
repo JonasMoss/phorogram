@@ -5307,6 +5307,201 @@ sampled roots for $k=2,3,4,7$ were within $0.00009$ of the
 one-bin root computed directly. At $k=2$ sum and maximum
 also agree on every draw.
 
+#### Testing many group sizes at once
+
+**Simulation.** At $d=1.9,m=16$ a one-sided statistical test
+gives $z_k\ge0.8725$ for every $1\le k\le3072$ at a
+simultaneous error level of $10^{-12}$. The smallest log
+product lower bound, rounded down, was $82.616672$ at
+$k=3072$, against a rejection threshold below $34.967959$.
+This is statistical evidence about the grouped matrix method.
+It gives no lower bound on $P_G$. The error guarantee assumes
+independent uniform seed words. An independent AI agent
+reviewed the argument and code and reproduced the reported
+statistics from the stored words. No human has read this.
+
+**Fixed protocol.** For each $k=1537,\ldots,3072$ test the null
+that some $\beta,v>0$ give $\rho(T^{[k]})\le1$ at
+$z=0.8725$. Use 40 independent batches of 48 particles,
+the same batches for all sizes. Reject when a lower bound on
+the log product below exceeds $\log(1536\cdot10^{12})$.
+The probability of any false rejection is at most $10^{-12}$.
+This also tests every smaller $k$ by doubling until it lies
+in the tested range. Indeed at fixed parameters
+$T^{[2k]}\le (T^{[k]})^2$. Thus rejecting the doubled size
+excludes the smaller one. Exclusion at this $z$ implies
+$z_k\ge0.8725$ since the matrix decreases with $z$.
+
+The [driver](../sim/homogeneous/check-group-confidence.py)
+and [calculation](../sim/homogeneous/check-group-confidence.cpp)
+were fixed after exploratory runs and before obtaining the
+[validation seed](../sim/homogeneous/local-group-seed.bin) in
+one call to `os.urandom`. Use all $5\,990\,400$ bytes as
+little-endian 16-bit words. Treat any failed run as a nonrejection.
+Run `python3 oracle/sim/homogeneous/check-group-confidence.py`
+to replay the same sample. The validation used the following
+SHA-256 digests. The two programs were fixed before the draw.
+
+| File | Digest |
+|:--|:--|
+| Python driver | `ec97bc157090c053b4605e1cbfc7df43ed1f275e1145efbf1e4670f634ea7e47` |
+| C++ evaluator | `2c82d4152a4be693c65300d4f8dd3b59341726cc1e17b7a27183646f35fc2136` |
+| Seed | `42a34215258be7284e2d016253bbabe91e741f141a6a50c3c3beaab11558a1d8` |
+
+**A positive statistic for each batch.** Write $n=k-1$,
+$S$ for the span of the first $n$ bins and $X_*$ for their
+[maximum score](#integrating-all-splits-on-the-same-cells).
+Put $\ell(v)=\frac32(v-1-\log v)$. The row sum at $p=16$
+is the smallest, so it is at most the spectral radius.
+Change the law on cells $0,\ldots,S$ by the common radial
+tilt $v_0=1.006$, leaving the remaining factor
+$$
+ \exp[(S+1)\ell(v_0)+(v-v_0)R],\qquad
+ R=\tfrac12\sum_{i=0}^S(3-(D_i+Y_i)^2/h).
+$$
+Under this law the drop and rise are scaled by $1/\sqrt{v_0}$.
+Integrate the last $q-1$ cells as before. Use Jensen with
+uniform $q=16,\ldots,32$ for the sum over last durations.
+With bars denoting these uniform averages, this bounds the
+smallest row sum below by
+$$
+ 17e^{D(v-1-\log v)+C\beta^2/v}
+ \sum_S E_{v_0}\exp[(S+1)\ell(v_0)+(v-v_0)R+\beta X],
+$$
+where
+$$
+ D=\tfrac32(\bar q-1)=34.5,\quad C=\overline{C_q},\qquad
+ X=X_*+16hD_0+24hY_S-\overline{A_q}-zh(S+24).
+$$
+Only the first $73\,728$ cells are sampled. Drop spans
+$S\ge73\,728$ and any other unwanted terms.
+
+One word per site selects a cell class. Within each class
+condition on the class labels and use Jensen again. Any feasible
+path on the class means gives a lower estimate of the conditional
+mean of $X_*$. For each retained observation $i$ take
+$x_i\le E[X\mid\text{classes}]$ and
+$r_i\le E[R\mid\text{classes}]\le r_i^+$. With particle weight
+$w_i$ including span subsampling, choose
+$$
+ a_i\le\log w_i+(S+1)\ell(v_0)-v_0r_i^+ .
+$$
+Our batch statistic at a fixed tilt is
+$$
+ Y_b(\beta,v)=17 e^{D(v-1-\log v)+C\beta^2/v}
+       \sum_{i\in b}e^{a_i+\beta x_i+v r_i}.
+$$
+
+**Sampling weights.** Start each particle with mass $1/48$.
+At each site apply a fixed word permutation for each particle
+to one fresh uniform word. The code uses exclusive-or masks.
+Only the marginal conditional law of each particle matters
+for the expected weighted sum. After every 64 cells except
+the final block, split $48\cdot65536$ consecutive integer
+positions into 48 intervals based on current particle scores.
+Use successive points $U+j\cdot65536$ for $0\le j<48$
+with one fresh uniform word $U$. Each point gives one copy
+of the particle whose interval contains it. The expected
+number of copies of a particle is its interval length
+divided by $65536$, say $\mu$. Divide its mass by $\mu$
+on each copy. An interval of length zero drops that particle.
+Thus the conditional expected weighted sum of any nonnegative
+function of histories cannot increase. Induction, alternating
+these resamplings and fresh cell draws, bounds the expected
+weighted sum at a given span by the expectation under
+independent cell classes.
+
+Once per batch, take a separate uniform residue $J$ modulo
+128 from a fresh word. For particle slot $j$ retain only
+spans with $S+J+17j=0\bmod 128$ and multiply their masses
+by 128. The particle updates do not use $J$. This preserves
+the expected sum. Further discards can only decrease it.
+Hence $E Y_b(\beta,v)\le \rho(T^{[k]})$ for every fixed tilt.
+
+**Removing both tilt parameters.** At any fixed null witness
+the product of the 40 independent batch statistics has
+expectation at most one. It suffices to lower bound the log
+product simultaneously over the two parameters. Markov's
+inequality at that one witness and a union bound over the
+1536 nulls then prove the error guarantee. No independence
+between group sizes is needed.
+
+Choose any probability law $\alpha_b$ on each batch's
+observations, even after seeing all batches. Let $\bar x,\bar r$
+be the means of $x_i,r_i$ under these laws averaged over batches
+and let $L$ be the average of
+$E_{\alpha_b}a_i+\operatorname{entropy}(\alpha_b)$.
+By Jensen the log product divided by 40 is at least
+$$
+ \log17+L+\beta\bar x+v\bar r+D(v-1-\log v)+C\beta^2/v .
+$$
+Minimise first over $\beta>0$ and then $v>0$. For
+$T=\bar r-\min(\bar x,0)^2/(4C)>-D$ this gives
+$$
+ \log17+L+D\log(1+T/D).
+$$
+The program uses floating point to choose intervals, discard
+terms and suggest nonnegative integer weights for $\alpha_b$.
+The bound applies to every such choice. It normalises the
+integer weights exactly and rounds the bound down, including
+$L,\bar x,\bar r,C$.
+
+**Finding feasible paths quickly.** On the class means, offer
+an extra reward $\lambda$ per bin, for $\lambda$ equal to
+$5/16$ times each integer from $-3$ through 3. Compute the
+best rewarded score $U_\lambda(S)$ and its count $c_\lambda(S)$
+without prescribing the count. An exact count match gives
+$U_\lambda(S)-\lambda n$. To obtain more matches, for two
+consecutive rewards $\sigma<\lambda$ replace a prefix of a
+winning $\lambda$ path ending at a cut $j$ with a winning
+$\sigma$ path to $j$. This saves $g=c_\lambda(j)-c_\sigma(j)$
+bins and loses
+$$
+ U_\lambda(j)-U_\sigma(j)-(\lambda-\sigma)c_\sigma(j)
+$$
+in rewarded score. For each $0\le g<64$ carry forward the
+least such loss on the chosen predecessor path, also offering
+a replacement at the current site. When $g=c_\lambda(S)-n$,
+deduct that loss and $\lambda n$ from $U_\lambda(S)$.
+The counts increase weakly with the reward, as follows by
+adding the two optimality inequalities. Each candidate uses
+exactly $n$ bins. Missing candidates
+simply give no credit.
+
+**Arithmetic.** Use 256 equal-probability intervals each for
+the independent Maxwell radius $l=(D_i+Y_i)\sqrt{v_0/h}$ and
+uniform fraction $D_i/(D_i+Y_i)$. For $j=1,2$ the tail
+moment $E[l^j1_{l>x}]$ equals, respectively,
+$$
+ \sqrt{2/\pi}(2+x^2)e^{-x^2/2},\qquad
+ 3\Pr(l>x)+\sqrt{2/\pi}x^3e^{-x^2/2}.
+$$
+The driver brackets all interior quantiles on the grid of
+step $2^{-64}$ by rational bisection. For the exponential and
+the Maxwell distribution function integrate or evaluate
+the first 90 terms of the exponential series on $[0,4]$,
+bounding the remainder by the first omitted term.
+At scale $B=2^{30}$ the driver verifies integer lower bounds
+within two units for class means of $h(D_i+Y_i)$ and
+$(3-l^2/v_0)/2$. Splitting the former by the conditional
+uniform mean and rounding down gives lower bounds within
+three units each for $hD_i,hY_i$. Cut coefficients are
+positive. Continuation coefficients on $h(Y_i-D_i)$ have
+absolute value at most 32, so deducting $96(S+1)$ units
+suffices for a whole path. Round cubic costs up.
+
+For an integer $1\le x\le2^{54}$ put
+$j=\lfloor\log_2 x\rfloor$, $t=(x-2^j)/(x+2^j)$.
+At scale $2^{48}$ the logarithm routine rounds down
+$j\log2+2\sum_{k=1,3,\ldots,39}t^k/k$.
+The floor for $\log 2$ is $195103586505167$, also checked by
+the same series at $1/3$. The tail costs less than one unit.
+Rounding $t$ and each successive power down costs at most
+three units per power by induction since $t\le1/3$.
+Including the integer divisions and $j\log2$, adding 256
+units gives an upper bound. The driver enables integer
+overflow checks and treats a failed check as nonrejection.
+
 #### All tilts from cell extrema
 
 **Theorem (Paper).** Both sides of [(EX)](#measuring-what-one-extra-interval-contributes)
@@ -17759,8 +17954,12 @@ Both modes run the internal checks for the
 [cell updates](#reading-one-cell-at-a-time) and
 [conditional moments](#integrating-out-the-time-of-the-minimum).
 They check the [one-vector obstruction](#why-one-upper-vector-fails)
-and [pressure matrix](#a-matrix-using-only-the-previous-duration)
-with rational arithmetic. Run the longer simulations separately as described
+and the [pressure matrix](#a-matrix-using-only-the-previous-duration),
+including [moving windows](#a-window-measured-from-the-preceding-cut)
+and [neighboring paths](#an-upper-bound-from-neighboring-paths).
+They also compare the [group sampler](#integrating-all-splits-on-the-same-cells)
+with direct enumeration. The [statistical test of group sizes](#testing-many-group-sizes-at-once)
+has its own replay command. Run the longer simulations separately as described
 in each section. Both modes also reproduce the
 [binary walks](#merging-paths-on-a-binary-walk) and
 [finite records](#learning-which-signs-to-remember) through
@@ -17883,14 +18082,12 @@ a smaller one using the [height menu](#reading-one-cell-at-a-time).
 **First calculation to try.** On the upper side, use
 [groups of bins](#keeping-the-best-split-inside-each-group).
 The [moving windows](#a-window-measured-from-the-preceding-cut)
-exclude all sizes up to 25. The [squared norm test](#an-upper-bound-from-neighboring-paths)
-gives $P_G<1.197$ (**Computer-assisted**). The
-[full group samples](#integrating-all-splits-on-the-same-cells)
-suggest large gaps at those sizes. Probe much larger groups
-before attempting another integration. Estimate the whole
-group on the **same** cells, checking the distribution of
-weights across paths. The effective fraction already drops
-below five percent at sixteen bins in the direct simulation.
+exclude all sizes up to 25. A [statistical test](#testing-many-group-sizes-at-once)
+gives evidence against sizes through 3,072 (**Simulation**).
+The [squared norm test](#an-upper-bound-from-neighboring-paths)
+gives $P_G<1.197$ (**Computer-assisted**). Consider
+ending a group after a prescribed distance to reduce
+the number of possible terminal labels.
 
 On the lower side try the [cell states](#reading-one-cell-at-a-time)
 with one phase interval and [averaged vectors](#a-lower-bound-with-averaging).

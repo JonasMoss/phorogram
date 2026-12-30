@@ -155,6 +155,8 @@ width-and-price	proof	oracle/notes/bin-response.md	1699	0
 width-and-price	keep	oracle/sim/homogeneous/check-count.py	494	0
 width-and-price	keep	oracle/sim/homogeneous/check-dilation.py	1209	0
 width-and-price	keep	oracle/sim/homogeneous/check-displacement.py	624	0
+width-and-price	keep	oracle/sim/homogeneous/check-group-confidence.cpp	713	0
+width-and-price	keep	oracle/sim/homogeneous/check-group-confidence.py	358	0
 width-and-price	keep	oracle/sim/homogeneous/check-half-bridge.py	1048	0
 width-and-price	keep	oracle/sim/homogeneous/check-lag.py	1619	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-arms.cpp	5207	0
@@ -194,6 +196,7 @@ width-and-price	keep	oracle/sim/homogeneous/local-diagram.cpp	3018	0
 width-and-price	keep	oracle/sim/homogeneous/local-exchange.cpp	598	0
 width-and-price	keep	oracle/sim/homogeneous/local-extension.cpp	536	0
 width-and-price	keep	oracle/sim/homogeneous/local-extrema.hpp	1230	0
+width-and-price	keep	oracle/sim/homogeneous/local-group-seed.bin	0	0
 width-and-price	keep	oracle/sim/homogeneous/local-groups.cpp	789	0
 width-and-price	keep	oracle/sim/homogeneous/local-joint-seed.bin	0	0
 width-and-price	keep	oracle/sim/homogeneous/local-levels.csv	129	0
