@@ -5009,6 +5009,194 @@ tail case $d/25$ and the cylinder counts.
 An independent AI agent checked the constants and the
 integer calculation. No human has read this.
 
+#### Merging paths on a binary walk
+
+**Finite comparison (Computer-assisted).** At $d=1.9$ and price
+zero, put $m$ lattice steps in a minimum width. Use the
+[joint triple test](#testing-every-triple) with every cut and
+replacement on the lattice. Give each of the $12m$ noise increments
+the two values $\pm\sqrt{d/m}$ with equal probabilities independently.
+Keep ties. The mean minimum central loss in this discrete experiment
+exceeds $r_*$ on all four meshes below. The first table rounds means to
+nine places. These walks have the right increment variances.
+There is no error estimate for replacing Brownian paths or
+continuous cuts by them. A second AI agent checked the calculation, supplied
+the separate list check and reran all four meshes. No human has read this.
+
+| $m$ | Mean | States at centre | Peak states | Nodes constructed |
+|--:|--:|--:|--:|--:|
+| 1 | 0.827149123 | 1 | 1 | 284 |
+| 2 | 0.909593537 | 11 | 15 | 9904 |
+| 3 | 0.899915133 | 241 | 1041 | 168398 |
+| 4 | 0.906255368 | 4370 | 98286 | 2569861 |
+
+**Grouping rule (Paper).** For a function of a finite word of signs,
+reveal the signs from right to left. At a fixed depth two observed
+words can share a state, with separate additive offsets, exactly when
+their remaining functions differ by a constant. For partially defined
+costs require also the same set of feasible completions. Indeed a
+common state must give the same future answers after removing the
+past offsets. Conversely, subtract the minimum finite cost and store
+the resulting function, with a separate symbol for no completion.
+Its restriction to each next sign again has a minimum and a normalised
+function, or no completion. Thus it suffices to add the successive
+minima as the word is read. This also proves minimality of the state
+counts for this order and additive convention. An independent AI agent
+checked the proof. No human has read this.
+
+Use a decision diagram. A nonconstant normalised function is
+identified by its first relevant sign, the two normalised children
+and the difference of their offsets. At least one finite child
+offset is zero. With an infeasible child the other offset is zero.
+Skip a sign if the children and offsets agree. These rules identify
+all equal functions inductively. The widths in the table count all
+distinct reachable functions, including zero, at the stated depth
+or the widest depth. The last column includes intermediate diagrams,
+the zero node and the diagrams testing individual triples.
+
+**Construction.** Form a function with values zero and infinity
+testing each triple on its own signs. Its score comparison depends
+only on those signs, since adding an affine function to cumulative
+data changes all scores with fixed ends by the same amount. Generate
+the passing words by requiring both adjacent pairs to be optimal at
+fixed count. Among those survivors require the old score to reach
+the maximum over all two- and three-bin replacements with lengths
+at least $m$ steps. The first tests cannot remove a passing triple
+since one can retain the third bin.
+
+For each pair of consecutive bins keep the minimum cost of a prefix
+ending with that pair. Use the two costs alone if its left cut is
+in the starting strip. Otherwise add the triple test to each preceding
+prefix, minimise, and add the new bin cost. Stop at the first cut
+in the right strip, then minimise over all such ends. Trimming to
+these strips preserves central costs and removes only constraints.
+Apply addition and minimum to diagrams recursively on the first
+sign used by either operand. This implements the list recursion
+on all words simultaneously. Sum both branches, counting skipped
+signs with their full multiplicity.
+
+**Exact calculation.** Write $M=\operatorname{lcm}(1,\ldots,6m)$,
+$L=\operatorname{lcm}(1,\ldots,2m)$ and $D=361\cdot1200m^2L^2(2m)$.
+Within a comparison spanning $l$ steps, subtract the affine part
+of the signal to centre the quadratic at $l/2$. For an edge from $i$
+to $j$, write $g=j-i$, $p=i+j-l$ and $z$ for the sum of signs on
+the edge. Its score multiplied by $4000m^3 M$ is
+$$
+ 6859 M g p^2 + 4000m^3 z^2 M/g
+ + 4 M p z \sqrt{6859\cdot1000m^3}.
+$$
+The radicand has odd exponent at 19. Compare opposite signs by
+squaring. Since $\sum g\le24$, $|z|\le g$ and $|p|\le23$, the two
+integer coefficients of a total score are bounded in magnitude by
+$5.1\cdot10^{17}$ and $1.2\cdot10^{13}$ respectively. The coefficients
+fit signed 64 bits and both squares for a difference, including the
+radicand factor, fit signed 128 bits.
+
+For a retained edge with $o$ steps overlapping the central interval,
+$D$ times its loss is
+$$
+ o\{361^2g^2L^2 + 228000 m^3 z^2(L/g)^2\}.
+$$
+Here $m\le g\le 2m$, $L\le840$, and overlaps sum to at most eight.
+Thus the costs are below $2^{48}$ and sums over up to $2^{48}$ words
+fit in 128 bits. The [checker](../sim/homogeneous/local-diagram.cpp)
+prints the integer numerator and denominator for each mean. The
+decimal output and the separate floating-point controls do not enter
+the integer calculation. The controls enumerate lists by raw chord
+scores on all 4096 words for $m=1$ and 5000 sampled words per larger
+mesh.
+
+**Discarding continuations (Computer-assisted).** Given the exact
+diagram, keep all offsets already earned. When more than $K$
+nonconstant states remain at a layer, keep the $K$ largest products
+of incoming multiplicity and sum of future normalised costs. Credit
+zero further cost on the other paths. A zero remainder completes a
+path for free. This is a lower bound since every remainder is
+nonnegative. For a single pruning at the centre this choice is best
+among subsets of $K$ existing states with this zero fallback. Repeated
+pruning after each sign need not be optimal. The procedure uses the
+full diagram to decide what to keep, so it measures loss of accuracy
+without establishing any saving during construction. An independent AI agent
+checked this arithmetic. No human has read this.
+
+The following entries are rounded to six places. They keep full
+precision until the final division. The mass column counts the paths
+on which no nonconstant remainder has been discarded.
+
+| $m$ | $K$ | Mean, centre only | Mass | Mean, repeated | Mass |
+|--:|--:|--:|--:|--:|--:|
+| 2 | 4 | 0.819091 | 0.734375 | 0.664068 | 0.331055 |
+| 2 | 8 | 0.898887 | 0.968750 | 0.884051 | 0.875000 |
+| 3 | 32 | 0.778428 | 0.599213 | 0.570465 | 0.063198 |
+| 3 | 64 | 0.832086 | 0.770889 | 0.728564 | 0.368282 |
+| 3 | 128 | 0.879100 | 0.925583 | 0.846761 | 0.662760 |
+| 4 | 512 | 0.795418 | 0.726160 | 0.498887 | 0.140875 |
+| 4 | 1024 | 0.844930 | 0.847741 | 0.647351 | 0.321683 |
+| 4 | 2048 | 0.886908 | 0.951644 | 0.814103 | 0.586378 |
+| 4 | 4096 | 0.906112 | 0.999642 | 0.888811 | 0.785194 |
+
+Run in the simulation directory with
+~~~sh
+g++ -O2 -std=c++17 local-diagram.cpp -o /tmp/local-diagram
+/tmp/local-diagram
+~~~
+Append `--small` to stop at three steps per minimum width.
+
+**Which limit the walks compute (Paper).** As $m$ tends to
+infinity the exact binary-walk means converge to $E Q_{23}$.
+The individual losses converge in distribution. The same holds
+for any fixed standardised increment law of mean zero, variance
+one and finite fourth moment, scaled by $\sqrt{d/m}$ and used
+independently. No rate or one-sided inequality follows for a
+fixed $m$. This argument has had no independent AI review.
+No human has read this.
+
+In floor units, linearly interpolate the walk with step variance
+$1/m$. By the functional central limit theorem and the Skorokhod
+representation theorem we can realise convergence to Brownian
+motion uniformly almost surely. The [zero-tolerance proof](#passing-to-the-grids)
+still works with changing input paths. Along converging cut
+lists all costs and scores converge, and the grid optima over
+replacement cuts converge by compactness and density. For
+density with varying endpoints, round the proportions of
+spare length to allocations of the available integer steps,
+with position error tending to zero. For the reverse inequality
+start with any strict approximant on the limiting path. The
+maximiser in its small cut box on the changing grids converges
+to that same unique maximiser. An improving challenger escaping
+the box would contradict strict victory on the limiting path.
+This sandwiches the grid minima even if the walk admits ties.
+The loss is bounded by a constant times one plus the squared
+supremum of the scaled walk. The fourth moments of the suprema
+are bounded by the martingale maximal inequality and the fourth
+moment formula for sums of independent increments.
+
+**A restriction on local credits (Paper).** For the binary
+walks at $d=1.9$, suppose a sum of arbitrary functions of
+consecutive signs is bounded above by the lattice minimum on
+every word. If each term uses at most
+$\lceil (1+1/60000)m\rceil$ signs, the upper limit of its
+mean is at most $0.8252$. This proof has had no independent AI
+review. No human has read this.
+
+Repeat a single independent sign word of exactly that length
+periodically. Every term retains its true law. By the same
+invariance principle, the coupled paths converge in distribution
+to the [positive periodic construction](#a-full-floor-of-increments-still-falls-short).
+Realise uniform convergence after scaling one period to the
+fixed limiting length, then extend by repeated increments.
+On the success event there, move the chosen unit lattice to
+the nearest phase below it on the grid. The outer endpoints
+stay in their strips. Nine bins are still frozen, and every
+competitor with fewer bins still loses by compactness and the
+strict score gap. On failure use a lattice winner, splitting
+wide bins if necessary. The same fourth moment bound gives
+uniform integrability since there are only a bounded number
+of periods. The estimate for the upper mean therefore carries
+over. In particular, convergence of the full calculation does
+not give convergence of certificates with this memory to the
+same number if $E Q_{23}>r_*$.
+
 #### The number of histories needed for exact grouping
 
 **Theorem (Paper).** At $d=1.9$ and zero price use $m\ge4$
