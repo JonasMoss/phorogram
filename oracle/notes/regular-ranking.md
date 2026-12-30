@@ -1,6 +1,8 @@
 # Ranking the bin rules for regular histograms at second order
 
-Status: paper proof by an AI. An independent AI referee found no error in the theorems, and its repairs are included. No human has read it. **On $[0,1]$ Lean verifies Theorem 2 with $\hat B=0$, Theorem 3(a), and that hindsight is worth $\gamma_n(1+o(1))$ in expectation** ([details](regular-second-order-lean.md)). P1 to P8 are in [regular-second-order.md](regular-second-order.md), Q1 to Q10 in [regular-second-order-line.md](regular-second-order-line.md). Cited, not proved: KMT (through P2), Giné-Latała-Zinn (through Q2), Bernstein, Gaussian concentration. P5 is not used. Section 3 replaces it.
+For classical AIC under forward KL see [section 13](#13-classical-aic-and-forward-kl), which has a separate proof and review status.
+
+Status of sections 0–12: paper proof by an AI. An independent AI referee found no error in the theorems, and its repairs are included. No human has read it. **On $[0,1]$ Lean verifies Theorem 2 with $\hat B=0$, Theorem 3(a), and that hindsight is worth $\gamma_n(1+o(1))$ in expectation** ([details](regular-second-order-lean.md)). P1 to P8 are in [regular-second-order.md](regular-second-order.md), Q1 to Q10 in [regular-second-order-line.md](regular-second-order-line.md). Cited, not proved: KMT (through P2), Giné-Latała-Zinn (through Q2), Bernstein, Gaussian concentration. P5 is not used. Section 3 replaces it.
 
 ## 0. Setting
 
@@ -328,3 +330,217 @@ where $D'_m$ is the noise of the loss for the second sequence (`phi_diff`). KMT 
 | least squares cross-validation | -0.667 (0.028) | -0.623 | -0.632 | -0.570 (0.026) | -0.514 | -0.537 |
 
 The best $K=4$ rule does worse than $K=1$ here although its $\rho$ is larger: its $\alpha\approx29$ (at $a_0-a_1=1$) narrows the choice, as at the end of section 8. The ranking by $\rho$ is a limit statement.
+
+## 13. Classical AIC and forward KL
+
+**Paper.** Classical AIC has hindsight share $-1/2$ for $f(x)=1/2+x$
+on $[0,1]$. The same proof works for any fixed nonconstant $C^2$
+density on this interval bounded away from zero. This section has
+not been independently AI-refereed. No human has read this proof.
+
+Take $n$ iid observations. For each positive integer $m$ use the
+anchored grid of $m$ equal cells, counts $N_j$, masses $p_j$, empirical
+masses $u_j=N_j/n$ and histogram $H_m$ of heights $mu_j$. Minimize
+classical AIC over **all positive integers**, with arbitrary ties.
+In units of negative log likelihood per observation this score is
+$$
+ -\sum_j u_j\log(mu_j)+(m-1)/n,\qquad 0\log 0=0.
+$$
+Write $\hat m$ for the winner. For evaluation only, if a cell is empty
+replace $H_m$ by $(1-1/n)H_m+1/n$. Denote the resulting forward KL
+by $L_m$. Define
+$$
+ J=\int_0^1(f')^2/f,\quad a=(nJ/6)^{1/3},\quad
+ M(m)=\frac{m}{2n}+\frac{J}{24m^2},\quad
+ g=\frac{\sqrt{a\log a}}{2n},\qquad R^*=\inf_{m\ge1}E L_m .
+$$
+For the line $J=\log 3$. Then $R^*=M(a)+o(g)$ and
+$$
+ \frac{R^*-\inf_{m\ge1} L_m}{g}\longrightarrow 1,
+ \qquad
+ \frac{R^*-L_{\hat m}}{g}\longrightarrow -\frac12
+ \qquad\text{in }L^1.
+$$
+Both limits also hold on the usual integer menu of section 0.
+In particular AIC pays $3g/2+o(g)$ in expected regret against
+hindsight while attaining it to first order. With **raw** forward
+KL the probability limits relative to the same finite benchmark
+still hold. Raw expected loss at the unrestricted AIC winner is
+infinite for $n\ge2$. If all observations lie in the first quarter,
+two bins beat one and every $m\ge2$ has an empty cell. Even the
+best fixed raw expected loss then has only the one-bin candidate
+with finite expectation, so the benchmark convention matters.
+
+### 13.1 Reduction to the integer menu
+
+Put $f_m=mp_j$ on cell $j$, $b_m=\log(f/f_m)$, $B_m=P b_m$,
+$W_m=(P_n-P)b_m$. Add the common $P_n\log f+1/n$ to AIC.
+For evaluation let $v$ be the cell masses after the empty-cell rule.
+The two exact decompositions are
+$$
+ C_m=B_m+W_m+m/n-D(u\Vert p),\qquad
+ L_m=B_m+D(p\Vert v),
+$$
+where $D$ denotes discrete KL. Taylor expansion gives
+$B_m=J/(24m^2)+O(m^{-3})$. Indeed in each cell the linear term
+in $f-f_m$ integrates to zero and the quadratic term integrates to
+$(f')^2/(24f m^3)+O(m^{-4})$ at its midpoint. Thus $B_m\asymp m^{-2}$
+even for small $m$, since no grid represents this continuous
+nonconstant density. Also $\|b_m\|_\infty=O(1/m)$.
+
+Here the menu consists of integers between $n^{1/3}/\log n$ and
+$n^{1/3}\log n$. Below, high probability means failure $O(n^{-A})$ for arbitrary
+fixed $A$, with constants allowed to depend on $A$. Up to $m=n^2$,
+Hoeffding and a union bound give
+$|W_m|\lesssim \sqrt{\log n/n}/m=o(m^{-2}+m/n)$ uniformly.
+For $m>n^2$, $C_m\ge m/n-\log m+\log\inf f$ excludes such counts
+and guarantees existence of a minimum. Also $L_m\gtrsim\log n$
+there since the empty cells have length at least $1-n/m$ and
+density $1/n$ after mixing (use the nonnegative integrand
+$f\log(f/H)-f+H$ with the evaluated height $H$).
+
+For $m\le n^2$, first take independent $Y_j\sim\mathrm{Pois}(\lambda_j)$,
+$\lambda_j=np_j$. Conditioning their sum to be $n$ costs at most
+$O(\sqrt n)$ in probability. Write $d(y,z)=y\log(y/z)-y+z$.
+For $Y\sim\mathrm{Pois}(\lambda)$,
+$$
+ P\{d(Y,\lambda)>t\}\le 2e^{-t},\qquad
+ \sup_{\lambda>0}E d(Y,\lambda)<1 .
+$$
+The first bound is Chernoff on the two tails. For the second,
+Poisson size bias and Jensen give
+$E d=\lambda E\log((Y+1)/\lambda)\le\lambda\log(1+1/\lambda)<1$.
+This tends to zero as an upper bound at zero. At infinity the
+expectation tends to $1/2$ by the Poisson CLT, Taylor expansion
+and uniform integrability from the tail bound. Bernstein for the
+independent deviances, conditioning and a union bound now give,
+for some $\epsilon>0$, simultaneously with high probability,
+$$
+ nD(u\Vert p)\le(1-\epsilon)m+O(\log n).
+$$
+Here the deviation $O(\sqrt{m\log n}+\log n)$ absorbs half the
+uniform gap. Hence $C_m\gtrsim m^{-2}+m/n$ throughout this range.
+
+For loss, $B_m$ already excludes the lower end. For
+$n^{1/3}\log n\le m\le n^2$ we show
+$nD(p\Vert v)\gtrsim\min(m,n)$ with high probability.
+When $m\le n$, all $\lambda_j\ge\inf f$. With probability bounded
+below uniformly, $Y_j\le\lambda_j-c\sqrt{\lambda_j}$ for some
+fixed small $c>0$ (CLT at infinity and the zero atom on compact
+ranges). The possible upward shift from mixing in count units is
+at most $1/m$, so on that event $d(\lambda_j,nv_j)$ is bounded
+below by a positive constant after conditioning, using
+$d(x,z)\ge(x-z)^2/(2x)$ for $z\le x$.
+When $m>n$, the zero atom has probability at least $e^{-\sup f}$
+and there $nv_j=1/m\le\lambda_j/2$ eventually, giving cost at
+least $\lambda_j/8\gtrsim n/m$. In either case independent
+indicators give a positive fraction of successes except with
+probability $e^{-\Omega(m)}$ before conditioning. This proves the
+claim. Thus outside the menu both criteria exceed any fixed multiple
+of $n^{-2/3}$ eventually with high probability. At the nearest
+integer to $a$ both are $O(n^{-2/3})$ with high probability by
+the next subsection. The same exclusion
+holds for expected loss by nonnegativity.
+
+### 13.2 Local expansion and Gaussian comparison
+
+On the entire menu, with high probability,
+$|N_j-np_j|\lesssim\sqrt{np_j\log n}$ simultaneously by Bernstein.
+There are no empty cells. Set
+$$
+ Q_m=\frac1{2n}\sum_j\left(\frac{(N_j-np_j)^2}{np_j}-1\right).
+$$
+Both discrete divergences equal $m/(2n)+Q_m+o(g)$ uniformly.
+The cubic error is $O((m/n)^{3/2}\log^{3/2}n)=o(g)$.
+Consequently
+$$
+ L_m=M(m)+Q_m+o(g),\qquad C_m=M(m)-Q_m+W_m+o(g).
+$$
+The bias remainder is also $o(g)$. Since $E Q_m=-1/(2n)$,
+$L_m\le\log n+O(1)$ and $Q_m$ is polynomially bounded on the
+menu, this proves the claim about $R^*$ by rounding $a$.
+
+Use the simultaneous KMT coupling of section 4.2. With $G$ Gaussian
+white noise of control measure $P$, replace $Q_m,W_m$ by
+$$
+ D_m=\frac1{2n}\sum_j(G(I_j)^2/p_j-1),\qquad
+ U_m=n^{-1/2}G(b_m).
+$$
+The errors are uniformly $o(g)$ with high probability. Indeed the
+bridge approximation changes each count by $O(\log n)$, costing
+$O((m/n)^{3/2}\log^{3/2}n)$ in the quadratic sum. Removing the
+bridge constraint adds $G(1)^2/(2n)$. The total variation of
+$b_m$ is bounded uniformly (sum the jumps of $\log f_m$), so the
+linear errors are $O(\log n/n+B_m\sqrt{\log n/n})$.
+Chi-square and normal tails give uniformly
+$$
+ |D_m|\lesssim(\sqrt{m\log n}+\log n)/n,\qquad
+ |U_m|\lesssim\sqrt{\log n/n}/m
+$$
+with high probability. Thus both minimizers lie in $[a/2,3a/2]$
+with high probability by the shape of $M$, and there both noises
+are $O(g)$. Since $M(m)-M(a)\asymp(m-a)^2/(an)$ there, both
+winners lie in $\mathcal W=\{|m-a|\le a^{3/4+\eta}\}$ for each
+fixed $0<\eta<1/4$, with $M(m)-M(a)=O(g)$.
+
+### 13.3 What survives comparison between grids
+
+Write $V=a/(2n^2)$ and $Z_m=-D_m+U_m$. On $\mathcal W$,
+$\operatorname{Var}D_m\sim V$ and
+$\operatorname{Var}U_m\sim J/(12nm^2)\sim V$.
+All linear and quadratic parts are uncorrelated. Uniformly for
+$m,m'\in\mathcal W$ with $|m-m'|\ge\log n$,
+$$
+ \operatorname{Cov}(D_m,D_{m'})/V\to 2/3,\qquad
+ \operatorname{Cov}(U_m,U_{m'})/V\to0 .
+$$
+Indeed the quadratic covariance is
+$\sum_{i,j}P(I_i\cap I'_j)^2/(2n^2p_i p'_j)$.
+On nonempty intersections the density factors cancel to relative
+error $O(1/a)$ by Lipschitz continuity and positivity. Replacing
+probabilities by lengths gives the uniform-grid integral of
+section 4.3 with $q(s,t)=1_{0\le s+t<1}$. Explicitly, after
+division by $V$, integrate
+$(m'/a)q(\{mx\},t)q(\{m'x\},tm'/m)$ over $x\in[0,1]$ and $t\in\mathbb R$.
+Replacing $m'/m$ by one costs $o(1)$ in the integral. The separated
+phases average independently by the trigonometric sandwich in
+Lemma 2, leaving $\int(1-|t|)_+^2dt=2/3$.
+For the linear part use
+$b_m(x)=(\{mx\}-1/2)f'(x)/(mf(x))+O(m^{-2})$.
+The same averaging with weight $(f')^2/f$ gives zero for separated
+counts and the sawtooth second moment $1/12$ on the diagonal.
+
+Subtract window averages as in Lemma 3. The $O(\log n)$ close
+partners per row have negligible weight. The covariance matrix of
+$(\tilde Z_m,\tilde D_m)$ divided by $V$ tends uniformly to
+$$
+ \begin{pmatrix}4/3&-1/3\\-1/3&1/3\end{pmatrix},
+$$
+and separated cross-covariances are $o(V)$. Thus the correlation
+is $-1/2$. Subtraction removes two thirds of the quadratic variance
+but leaves the linear variance intact.
+
+For clarity, apply the **proof** in section 5 to these forms.
+Every fixed nonzero linear combination after normalization has
+quadratic operator norm $O(1/(n\sqrt V))=O(a^{-1/2})$, since each
+unscaled quadratic operator is a projection divided by $2n$ before
+window centering. All grids together involve a finite Gaussian vector.
+Thus Lemma 1 applies on the window for upper bounds and on the
+inner window $|m-a|\le a^{3/4-\eta}$ thinned at spacing
+$\lceil\log n\rceil$ for lower bounds. There $M(m)-M(a)=o(g)$.
+Put $s_D=\sqrt{V/3}$, $s_Z=2s_D$ and $\ell=\sqrt{(3/2)\log a}$,
+so $s_D\ell=g$. The window averages are $O_p(\sqrt V)=o_p(g)$.
+The two bounds (8) and (9), letting $\eta$ decrease to zero, give
+$-Z_{\hat m}/(s_Z\ell)\to1$ and $M(\hat m)-M(a)=o_p(g)$.
+For each fixed $t>0$ the upper bounds for
+$-Z/s_Z\pm tD/s_D$ then give
+$$
+ \pm t D_{\hat m}/g\le\sqrt{1\pm t+t^2}-1+o_p(1).
+$$
+Let $t$ decrease to zero to get $D_{\hat m}/g\to1/2$ in probability.
+Using $D$ itself as selection noise gives the hindsight gain $g$
+by the same two bounds. The high probability localization bounds
+both normalized gains by a constant except on events of arbitrarily
+small polynomial probability. The global logarithmic loss bound
+therefore gives $L^1$ convergence. With high probability both winners have occupied cells throughout.
+Raw loss agrees there and is at least the evaluated loss on every grid. This proves the probability claim as well.
