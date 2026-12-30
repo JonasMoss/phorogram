@@ -27,9 +27,10 @@ per floor, its [first 33 group sizes](#a-window-measured-from-the-preceding-cut)
 cannot meet the proposed budget. Comparing
 [three neighboring cut positions](#using-two-preceding-cut-positions)
 gives $P_G<1.17925$ (**Computer-assisted** for both results).
-The [seven-bin test](#a-sharper-statistical-test-at-seven-bins)
-gives a one-sided lower endpoint of 1.2365 even with
-both parameters free (**Simulation**).
+The seven-bin [lower](#a-sharper-statistical-test-at-seven-bins)
+and [upper](#an-upper-confidence-endpoint-for-seven-bins)
+tests place the optimised matrix threshold between 1.2365
+and 1.247 (**Simulation**).
 A [direct test](#direct-confidence-bound-for-the-upper-pressure)
 gives a statistical upper endpoint of $0.867190$ for
 $P_G$ at error level $10^{-12}$ (**Simulation**). Combining
@@ -6005,10 +6006,16 @@ interpretation.
 
 #### An upper confidence endpoint for seven bins
 
-**Simulation.** The following one-sided protocol tests
-the upper threshold $1.247$. The two seven-bin tests together
-have error probability below $10^{-12}$ under the independent
-uniform bit model. An independent AI agent reviewed the
+**Result (Simulation).** For the original grouped matrix
+the [lower test](#a-sharper-statistical-test-at-seven-bins)
+and the upper test give
+$$
+ 1.2365\le z_7<1.247
+$$
+at combined error level $10^{-12}$ under the independent
+uniform bit model. All 17 upper rows passed. The smallest
+log product lower bound, rounded down to six decimals, was
+77.163389 at $p=32$, against a threshold of 30. An independent AI agent reviewed the
 derivation and the program. No human has read this.
 
 **Fixed parameters.** Take $m=16,d=1.9,\beta=25/32,v=1.073$
