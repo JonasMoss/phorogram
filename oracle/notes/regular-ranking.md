@@ -1207,3 +1207,12 @@ Here $C$ depends only on the density. The lower tail uses
 <code>Noise.loss_tail_one</code> with the same threshold.
 Build with <code>lake build RegularSecond.AIC.Control</code>.
 No human has read this proof.
+
+**Lean.** [<code>AIC.outer_risk</code> and <code>AIC.inner_risk</code>](../lean/RegularSecond/AIC/Window.lean)
+localize by fixed risk under <code>UnitDensity</code>. For each
+$0<\eta<1/4$ and fixed $D>0$, eventually every positive count
+with $R_m-R^*\le D\gamma_n$ lies in the outer window of radius
+$M^{3/4+\eta}$. In the inner window of radius $M^{3/4-\eta}$,
+the excess is uniformly $o(\gamma_n)$. Build with
+<code>lake build RegularSecond.AIC.Window</code>.
+No human has read this proof.
