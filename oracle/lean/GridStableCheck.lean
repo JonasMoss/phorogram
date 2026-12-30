@@ -279,6 +279,9 @@ open OracleCount.GridCone
 #check Route.toll_barrier_avoid
 #check stable_toll_barriers
 #check stable_toll_barrier_rate
+#check stable_toll_clip
+#check stable_toll_split
+#check stable_toll_interior_rate
 #check Route.tollSpan_strip
 #print scaleLoss
 #print priceGain
@@ -2361,3 +2364,30 @@ open OracleCount.GridCone
 #print axioms tollFamily.pack
 #print axioms tollLight.short
 #print axioms stable_toll_short
+
+#print axioms toll_cells
+#print axioms stable_toll_cells
+#print axioms stable_toll_clip
+#print axioms pinNext_sum
+#print axioms pinNext_inside
+#print axioms Route.toll_meter_at
+#print axioms Route.toll_meter_start
+#print axioms Route.toll_meter_end
+#print axioms Route.toll_meter_mono
+#print axioms Route.toll_meter_gap
+#print axioms visitTurnCover.common_gap
+#print axioms visitTurnCover.common_sum
+#print axioms Route.toll_curve
+#print axioms stable_toll_cut
+#print axioms tollShort.single
+#print axioms Route.toll_interior
+#print axioms Route.toll_interior_pair
+#print axioms stable_toll_interior_rate
+#print axioms stable_toll_cover
+#print axioms stable_toll_middle
+#print axioms Route.toll_segment_support
+#print axioms Route.toll_segment_gap
+#print axioms stable_toll_split
+#print axioms Route.toll_meter_double
+#print axioms Route.toll_through
+#print axioms visitTurnCover.clip
