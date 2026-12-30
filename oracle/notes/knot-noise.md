@@ -39,7 +39,11 @@ clears the equal-bin benchmark at this one tuning
 explains why grouping by a fixed number of bins costs
 an extra factor of $\sqrt{\log k}$ compared with
 [grouping by distance](#ending-a-group-at-a-prescribed-distance)
-at comparable spans (**Paper**). A
+at comparable spans (**Paper**).
+[Keeping only the span](#keeping-only-the-span-for-a-fixed-count)
+improves the constant term, and
+[pricing the endpoints](#balancing-the-two-duration-choices)
+helps even at a fixed count (**Paper**). A
 [common correction using recent cells](#how-much-history-a-common-correction-needs)
 can improve this rate by a power of $k$ precisely at
 logarithmic history length or larger (**Paper**). The
@@ -7221,6 +7225,123 @@ fixed $\epsilon>0$ the plus choice passes eventually,
 while the minus choice fails at all tilts eventually.
 Monotonicity in $z$ and then $\epsilon\downarrow0$ give
 the expansion.
+
+#### Keeping only the span for a fixed count
+
+**Result (Paper).** At $m=16,d=1.9$ the
+[fixed-count test](#keeping-the-best-split-inside-each-group)
+also has a scalar variant. For each span $s$ take
+$$
+ J_{s}^{\circ}=\max_{p,q}\{J_{pqs}-g_p+g_q\}
+$$
+over feasible terms for that count. Use real prices on
+durations, for instance $g_p=0$. As with the
+[scalar overshoot](#keeping-only-the-overshoot), the price terms telescope and the test
+$$
+ \sum_s E\exp\{\beta(J_s^\circ-zsh)+(v-1)R_s\}\le1
+$$
+implies $P_G\le z$. For count $k$, write $z_k^\circ(g)$ for
+the threshold at fixed prices and $z_k^\circ$ when also
+optimising over prices. Both have the expansion below. The factor 17 drops out of the constant term.
+An independent AI agent reviewed the argument.
+No human has read this.
+
+Indeed, in the central range retain $p=q=32$ for the
+lower bound. Every such span is feasible for large $k$
+and the prices cancel. For the upper bound use the maximum
+over all counts with the same charge as before, adding
+at most $32hD_0+\max g-\min g$ for the endpoints.
+For fixed prices its contribution to the log moment is
+$o(1)$, both in the centre and for the tail bounds.
+Thus the scalar sum has the same equivalent as one
+matrix entry, with a lower bound uniform in prices.
+The same semicircle argument using $p=q=32$ excludes
+escaping tilts independently of those prices.
+Consequently
+$$
+ \frac{k h^2(z_k^\circ-P_G)^2}{2\nu\sigma^2}
+ =\frac34\log k-\frac14\log\log k+
+   \tfrac12\log\left(\frac{2\pi\kappa}{a_0\nu^3}\right)+o(1).
+$$
+In particular the scalar test is strictly better than
+the original grouped matrix for every sufficiently large
+count. It still has a larger leading error than the
+distance rule at comparable spans.
+
+For zero prices a finite upper check can reuse the same
+signed transfer. The initial duration attaining the maximum
+is 32. The last cut before the fixed endpoint now also
+varies, so transform all $k-1$ internal coordinates.
+With $b$ the row of $B$ for initial duration 32 and
+$w$ the indicator of ending states $(q,e,f,0,0)$ for
+any $q,e,f$, the same expansion bounds the scalar sum
+above by $bM^{k-1}w$. This projected column is compatible
+with the interchange of the two paths.
+
+#### Balancing the two duration choices
+
+**Proposition (Paper).** For $m=16,d=1.9$, take either the
+[scalar overshoot test](#keeping-only-the-overshoot) with
+$L\ge48$, or the [scalar count test](#keeping-only-the-span-for-a-fixed-count)
+with $k\ge2$. At every fixed $\beta,v>0$ and $z$, optimising
+over all prices $g_p$ gives a strictly smaller test sum than
+optimising over linear prices $hcp$. The criterion still
+uses one label per span. The price minimiser is
+unique up to adding a common constant. An independent AI agent reviewed the proof.
+No human has read this.
+
+For overshoots replace the term $-hcp+hcq$ by $-g_p+g_q$. It still
+telescopes on consistent groups. The incoming and terminal
+choices maximise respectively
+$$
+ hpD_0-g_p,\qquad B_{s-q}+C_{s,q}-hqD_s+g_q,\quad q>y,
+$$
+where $C_{s,q}$ is the complete score on the last bin.
+Both maximisers are unique almost surely. For competing
+terminal durations vary the drop at the later candidate last cut
+at fixed increment. The score using it increases with slope
+at least $32h$. The competitor crosses the site without
+cutting and has slope zero.
+
+The test sum is convex in the prices. After normalising
+$\min g=0$, the $y=0$ term with the cheapest incoming and
+most expensive terminal choices gives a positive constant
+times $e^{\beta\max g}$ as a lower bound, taking the smallest
+constant over the finitely many pairs. A minimiser exists.
+Give every noise realisation and label weight proportional
+to the exponential in the test. Differentiating the log sum
+and dividing by $\beta$ gives the probability vector of the
+terminal maximiser minus that of the incoming maximiser
+under these weights. Differentiation follows from uniqueness
+and local domination by a constant times the integrable
+original weights. Thus at a minimum the distributions agree.
+
+Every terminal duration has positive probability. At $y=31$
+the last duration is always 32. For any $q<32$ use $y=0$
+and make the drop $q$ sites from the end very large at fixed
+increment. This forces the choice $q$ because no alternative
+can cut there. Indeed a later last cut would be fewer than
+16 sites away. The conditional drop law has unbounded support,
+and the weighting preserves positive probability.
+
+Consequently every incoming duration must win on an interval
+of positive length. The upper envelope of its lines has all
+successive breakpoints $(g_{p+1}-g_p)/h$ positive and strictly
+increasing in $p$. In particular no linear price is optimal.
+Two minimisers with different breakpoints would choose
+different incoming maximisers on a set of positive probability.
+At their midpoint the incoming maximum improves strictly on
+that set compared with its average, the terminal maximum is
+convex, and exponentiation preserves the strict improvement
+over the average test sum. This proves uniqueness.
+
+For a fixed count the argument changes only at the end. In the terminal choice use the complete
+optimum with exactly $k-1$ bins and omit infeasible terms.
+For the price range bound take the span $16(k-1)+32$,
+which permits all final durations. The span $32k$ forces
+duration 32. For every $q<32$, a large drop on the candidate
+last cut at span $16(k-1)+32$ again forces duration $q$.
+The same differentiation and convexity arguments apply.
 
 #### Bounding the residual variance
 
