@@ -301,6 +301,16 @@ open OracleCount.GridCone
 #check toll_mid_energy
 #check toll_mid_cross
 #check tollRun.height
+#check tollRun.knot_gap
+#check tollRun.orientation
+#check stable_thick_span
+#check stable_thick_near
+#check stable_thick
+#check stable_toll_bend
+#check stable_toll_peak_height
+#check stable_toll_narrow
+#check stable_toll_run_short
+#check stable_toll_middle_rate
 #check Route.tollSpan_strip
 #print scaleLoss
 #print priceGain
@@ -2502,3 +2512,53 @@ open OracleCount.GridCone
 #print axioms tollRun.height
 #print axioms stable_toll_run_rate
 #print axioms tollSurges.bound
+
+#print axioms Route.thick_edge
+#print axioms stable_thick_near
+#print axioms stable_thick
+#print axioms stable_thick_visits
+#print axioms stable_thick_block
+#print axioms Route.thickBins_le
+#print axioms Route.thickBins_contact
+#print axioms measurableSet_thickFail
+#print axioms thickFail_congr
+#print axioms thickFail_law
+#print axioms thick_depth
+#print axioms stable_thick_local
+#print axioms Route.thick_span
+#print axioms stable_thick_span
+#print axioms Route.toll_gain_nonneg
+#print axioms tollArea_eq
+#print axioms tollArea_eq_ae
+#print axioms tollArea_nonneg
+#print axioms measurable_tollArea
+#print axioms Route.toll_bend
+#print axioms Route.toll_bend_near
+#print axioms Route.toll_bend_nonneg
+#print axioms stable_toll_bend
+#print axioms tollPeak.bend
+#print axioms tollPeak.bend_sum
+#print axioms Route.toll_bend_sum
+#print axioms stable_toll_middle_rate
+#print axioms Route.toll_narrow
+#print axioms stable_toll_narrow
+#print axioms continuous_rampHeight
+#print axioms tollRun.ne
+#print axioms tollRun.order
+#print axioms tollRun.orientation
+#print axioms tollRun.no_meet
+#print axioms tollRun.edge_ne
+#print axioms tollRun.knot_gap
+#print axioms tollRun.knot_ne
+#print axioms visitMeet.of_chord_eq
+#print axioms visitMeet.fee_nonpos
+#print axioms Route.rampHeight_prefix
+#print axioms stable_toll_peak_height
+#print axioms toll_pick
+#print axioms tollRun.short
+#print axioms stable_toll_run_short
+#print axioms tollStatistic.diff
+#print axioms tollStatistic.mono
+#print axioms tollStatistic.bound
+#print axioms tollStatistic.peak
+#print axioms tollStatistic.lengths
