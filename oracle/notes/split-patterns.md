@@ -1033,19 +1033,42 @@ leaf intervals and evaluates the test in the kernel. The declarations
 are `Template.Example.triple_equal`, `Template.Example.pair_gain` and
 `Template.Example.missing_four`.
 
-**Paper.** Three is minimal among menus of midpoint templates omitting
-halving. No independent AI referee has checked this argument.
-No human has read this section.
+### How many templates are necessary?
 
-Count old constructions by leaves at $z=13/50$ with weight
-$z^n$ for $n$ leaves. With at most two templates, each of at least
-three leaves, their total weight is at most $2/5$. Induct on the
-allowed number of template levels using
-$z+2(2/5)^3<2/5$ and pass to the limit. All possible rooted subtrees
-also have finite total weight, bounded by a finite sum of powers of
-$2/5$ over template subtrees. But if the total weight $A$ of all
-ordered binary trees were finite it would satisfy $A=z+A^2$, impossible
-for $z>1/4$. Some tree is therefore missing, and Proposition 11 applies.
+**Corollary 12 (Lean).** Fix any $k$-piece pattern $\pi$. Among finite
+nonempty menus of its templates that omit $\pi$ and have unchanged
+profile on adding $\pi$, the minimum number of distinct patterns is
+$$2^k-1.$$
+For instance, three suffice for any binary split and seven for any
+ternary split. [TemplateSharp](../lean/Patterns/TemplateSharp.lean),
+`Template.minimum`, counts patterns.
+[TemplateOrder](../lean/Patterns/TemplateOrder.lean) constructs the
+pattern of any nontrivial tree by ordering the leaves by their left
+endpoints. Their lengths sum to one by telescoping. Distinct shapes
+give distinct patterns by isolation.
+
+*Necessity.* For each template record the set of children of its root
+that split. Every nonempty subset $A$ of the $k$ positions must appear
+on this list. Indeed, start with a leaf $U_0$. Make $U_{n+1}$ by
+putting $U_n$ at positions in $A$ and leaves elsewhere below a new root.
+If $A$ is absent, no $U_n$ with $n>0$ is a whole expansion. The first
+one is the omitted split. For $n>1$, the top template could only split
+a proper subset of $A$, leaving at least one $U_{n-1}$ to be supplied
+by a whole expansion. This contradicts induction. Nor can arbitrarily
+deep $U_n$ occur inside templates. Follow one fixed position in $A$
+until the next template boundary. The remaining positive depth would
+again require a whole expansion. Proposition 11 gives strict gain.
+
+*Sufficiency.* Use one template for each nonempty $A$, splitting exactly
+the children in $A$ once after the root split. Group any tree from the
+leaves upwards. Each child either closes to a whole expansion or has
+one exposed root split above whole expansions. If any children have
+exposed splits, close them with their parent using the corresponding
+template. Otherwise leave the parent exposed. A final exposed root can
+be placed under a new parent with leaf siblings, giving an occurrence.
+[TemplateMinimum](../lean/Patterns/TemplateMinimum.lean) proves both
+steps (`Template.necessary` and `Template.sufficient`). No human has
+read this proof.
 
 ## 9. Open
 

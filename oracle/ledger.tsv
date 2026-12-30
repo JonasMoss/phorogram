@@ -536,6 +536,9 @@ split-trees	proof	oracle/lean/Patterns/TemplateCells.lean	1294	0
 split-trees	proof	oracle/lean/Patterns/TemplateWindow.lean	1528	0
 split-trees	proof	oracle/lean/Patterns/TemplateProfile.lean	855	0
 split-trees	proof	oracle/lean/Patterns/TemplateExample.lean	691	0
+split-trees	proof	oracle/lean/Patterns/TemplateMinimum.lean	1020	0
+split-trees	proof	oracle/lean/Patterns/TemplateOrder.lean	1346	0
+split-trees	proof	oracle/lean/Patterns/TemplateSharp.lean	861	0
 taut-string	base	oracle/notes/taut-string.md	1290	0
 taut-string	proof	oracle/notes/string-pilot-k.md	1401	0
 taut-string	proof	oracle/notes/string-pilot-samples.md	2189	0
