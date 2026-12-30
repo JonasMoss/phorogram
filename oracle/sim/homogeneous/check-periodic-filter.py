@@ -2,48 +2,45 @@
 from fractions import Fraction as F
 from functools import cache
 from itertools import product
-from math import exp, isqrt, sqrt
-from pathlib import Path
-from runpy import run_path
+from math import exp, factorial, isqrt, sqrt
 from sys import argv
 
 if not __debug__:
     raise RuntimeError("Run with assertions enabled")
 
 H = F(19, 160)
-OMEGA16 = (4, 0, -3, -5, -6, -7, -7, -7, -6, -5, -4, -2, -1, 0, -1)
-PROB = dict(enumerate((1, 3, 8, 16, 29, 52, 96, 179, 295, 382), start=22))
-TAIL = (30903, 27478, 24090, 21445, 18957, 16258, 13047, 9192, 5389, 3003)
+D = 32
+TAIL = (1862734, 1534123, 1318013, 1150352, 1009993, 887149, 776424, 674492, 579135, 488779, 402253, 318642, 237205, 157313, 78415, 2)
+PROB = (
+    (1, 1, 1, 2, 2, 3, 4, 5, 7, 8),
+    (0, 1, 2, 1, 2, 3, 3, 4, 4, 26),
+    (0, 0, 1, 1, 1, 1, 1, 1, 24, 29),
+    (0, 0, 0, 0, 0, 0, 0, 20, 25, 30),
+    (0, 0, 0, 0, 0, 0, 13, 20, 25, 30),
+    (0, 0, 0, 0, 0, 7, 13, 20, 26, 29),
+    (0, 0, 0, 0, 3, 6, 12, 20, 26, 30),
+    (0, 0, 0, 1, 2, 6, 11, 19, 25, 30),
+    (0, 0, 0, 0, 1, 5, 10, 17, 24, 30),
+    (0, 0, 0, 0, 1, 3, 9, 16, 24, 30),
+    (0, 0, 0, 0, 1, 2, 7, 14, 24, 30),
+    (0, 0, 0, 0, 0, 1, 6, 14, 24, 31),
+    (0, 0, 0, 0, 0, 1, 4, 12, 23, 31),
+    (0, 0, 0, 0, 0, 1, 3, 11, 22, 30),
+    (0, 0, 0, 0, 0, 0, 2, 9, 21, 30),
+    (0, 0, 0, 0, 0, 0, 1, 7, 20, 30),
+    (0, 0, 0, 0, 0, 0, 1, 7, 20, 30),
+)
 STEPS = range(16, 33)
 BITS = range(2)
-SCALE = 32000
+SCALE = 4*D
 PRECISION = 384
 S = 1 << PRECISION
 Q = 10**80
 N = 8
-BETA = F(".0558")
-SLOPE = F(37, 2)
-PRICE = F("7.035")-SLOPE*H*F(".872")
+BETA = F(".0494")
+SLOPE = F(73,4)
+PRICE = F("6.98")-SLOPE*H*F(".872")
 COUNT = 60
-HERE = Path(__file__).resolve().parent
-bounds = run_path(str(HERE / "check-finite-scores.py"))
-
-
-def gain():
-    """Lower bound on the normal selection gain per original edge."""
-    sigma = bounds["root"](15-sum(F(w, 16)**2 for w in OMEGA16))[0]
-    assert F(".39894")**2*2*F("3.14160") < 1
-    total = 0
-    assert len(TAIL) == len(PROB)
-    for (s, num), cap in zip(PROB.items(), TAIL):
-        p = F(num, 1000)
-        norm, ray = bounds["primitives"](F(cap, 10000), True)
-        assert (1-norm[0])/2 < min(p, 1-p)
-        total += (s-16)*F(".39894")*(1-ray[1])
-    return 2*sigma*bounds["root"](H**3)[0]*total
-
-
-BONUS = F(int(gain()*10**8), 10**8)
 
 
 def plus(x, y):
@@ -155,53 +152,79 @@ def moment(a, f):
     return l, h
 
 
+@cache
+def selection(n):
+    """A lower bound on phi(Phi^{-1}(n/D))."""
+    assert 0 <= n <= D
+    if not n or n == D:
+        return F(0)
+    u = min(n, D-n)
+    cap = F(TAIL[u-1], 10**6)
+    phi0 = F(".3989422")
+    assert 2*phi0**2*F("3.141593") < 1 and 0 <= cap <= 3
+    # Taylor polynomials of odd order for exp(-x^2/2) and its integral.
+    v = [(-cap*cap/2)**k/factorial(k) for k in range(40)]
+    assert phi0*cap*sum(a/(2*k+1) for k,a in enumerate(v)) > F(1,2)-F(u,D)
+    return phi0*sum(v)
+
+
+def lower_root(x):
+    return F(isqrt(int(x*10**24)), 10**12)
+
+
 def profile(q):
-    """Cell coefficients times 16000. Cubics in units h^3/6."""
+    """Cell coefficients times 2D and an upper bound for the constant."""
     a = {i: 0 for i in range(-15, q+16)}
     f = a.copy()
-    cubic = 0
+    cubic = endpoint = bonus = 0
 
-    def edge(i, j, w):
-        # Integer weight w/1000.
-        nonlocal cubic
+    def edge(i,j,w,last=False):
+        nonlocal cubic,endpoint
         width = j-i
         assert 16 <= width <= 32
-        a[i] += 8*w*width
-        a[j] += 8*w*width
-        f[i] += 8*w*width
-        f[j] -= 8*w*width
-        for k in range(1, width):
-            f[i+k] += 16*w*(width-2*k)
+        a[i] += w*width
+        f[i] += w*width
+        if last:
+            endpoint += (-w)*width
+        else:
+            a[j] += w*width
+            f[j] -= w*width
+        for k in range(1,width-15*last):
+            f[i+k] += 2*w*(width-2*k)
         cubic -= w*width**3
 
-    def mirrors(i, j, w):
-        edge(i, j, w)
-        edge(q-j, q-i, w)
+    def both(path,w):
+        nonlocal cubic, endpoint
+        # Add the retained edges and their mirrors. The mirror reverses f.
+        i = 0
+        for m,width in enumerate(path):
+            last = m+1 == len(path)
+            j = i+width
+            edge(i,j,-w,last)
+            if last:
+                a[q-i] -= w*width
+                f[q-i] += w*width
+                for k in range(1,width-15):
+                    f[q-i-k] += 2*w*(width-2*k)
+                endpoint += w*width
+                cubic += w*width**3
+            else:
+                edge(q-j,q-i,-w)
+            i = j
 
-    def repair(s, w):
-        if s < 32 or s == q:
-            mirrors(0, s, w)
-        else:
-            mirrors(0, s-16, w)
-            mirrors(s-16, s, w)
-
-    assert (1000*SLOPE).denominator == 1
-    edge(0, q, int(1000*(q+31-SLOPE)))
-    for s in range(16, q+16):
-        u = PROB.get(s, 0)
-        repair(s, u-1000)
-        t = 1000*(s if s < 32 or s == q else 16)
-        if u:
-            # Insert the alternative short edge and repair its other end.
-            d = s-16
-            mirrors(d, s, -u)
-            mirrors(0, q, u)
-            repair(q+d, -u)
-            t -= d*u
-        for j, w in enumerate(OMEGA16, 1):
-            f[s-j] += t*(w-16)
-            f[q-s+j] -= t*(w-16)
-    return a, f, F(cubic, 1000)
+    edge(0,q,int(D*(q+63-SLOPE)))
+    for span in range(32,q+32):
+        other = (span-16,16) if span < 48 else (span-32,16,16)
+        d = span-q-16
+        base = (q,16+d) if d >= 0 else (32,) if span == q else other
+        n = PROB[q-16][d-6] if d >= 6 else 0
+        assert sum(base) == sum(other) == span
+        both(base,D-n)
+        both(other,n)
+        bonus += d*selection(n)
+    gain = lower_root(H**3)*(endpoint*F(".7978844")/D+2*lower_root(15)*bonus)
+    c = H**3*F(cubic,6*D)-F(int(gain*10**9),10**9)
+    return a,f,c
 
 
 PROFILES = {q: profile(q) for q in STEPS}
@@ -223,7 +246,7 @@ def observations(p, q, x):
 
 @cache
 def cost(v, q, r):
-    z = BETA*(H**3*(PROFILES[q][2]+PROFILES[r][2])/12-v*PRICE-BONUS)
+    z = BETA*((PROFILES[q][2]+PROFILES[r][2])/2-v*PRICE)
     return exp_bound(constant(z))
 
 
@@ -243,7 +266,7 @@ def cells(p, q, r, x, X):
 
 
 def base(u, e, f, x, y, v, X, Y, w, R, T):
-    # Average the two profiles by adding their coefficients at twice the scale.
+    # Average two profiles in units 1/(2D) by adding in units 1/(4D).
     p, q, r = u+e-x, v+x-X, w+X-R
     P, Q0, R0 = u+f-y, v+y-Y, w+Y-T
     l, h = cost(v, q, Q0)
@@ -289,8 +312,8 @@ def adaptive(u, e, f, x, y, v, X, Y):
 def parameter(u, w, x, i):
     # Floating point only selects rational witness coefficients.
     m = u+w-39
-    e = (0.6008+0.0406*m)*(i/3-0.0065*(u-w-1))
-    r = exp(-sqrt((0.1724+0.0095*m)**2+e*e))
+    e = (.6311+.0440*m)*(i/3-.0066*(u-w-1))
+    r = exp(-sqrt((.1899+.0094*m)**2+e*e))
     t = F(round(10000*r/(1+sqrt(1-r*r))), 10000)
     assert 0 <= t < 1
     return (2*t if x else 1+t*t)/(1-t*t)
@@ -376,14 +399,21 @@ def verify(rows, start, u):
         x, d = values[i]
         assert 0 < x-d <= x+d < v*Q
         ratio = max(ratio, -((-(x+d)*10**6)//(Q*v)))
-    assert ratio <= 850486
+    assert ratio <= 905084
     print('Periodic transfer ratio in millionths at most', ratio)
 
 
 def audit():
-    """Compare profiles to individual repairs on deterministic cycles."""
+    """Evaluate individual repairs directly on short cycles, in rational units."""
     from bisect import bisect_left, bisect_right
     from itertools import accumulate
+
+    assert len(PROB) == 17 and all(len(row) == 10 for row in PROB)
+    assert (D*SLOPE).denominator == 1
+    assert PRICE == F("5.0902125")
+    assert (944-SLOPE)*H*F(".872")-PRICE == F("90.7712")
+    assert PRICE+SLOPE*H*F("1.0426") < F("7.35")
+    assert PRICE+(64+SLOPE)*H*F("1.0426") < F("15.274")
 
     for q0 in STEPS:
         widths = (q0, 16, 48-q0, 32, 17, 31, 25, 16)
@@ -392,45 +422,56 @@ def audit():
         r = [(i*i*i+7*i+q0) % 113 for i in range(n)]
         cuts = list(accumulate(widths, initial=0))[:-1]
         cuts = [j+m for m in (-n, 0, n) for j in cuts]
+        tau = lower_root(H**3)
+        cubic = H**3/6
 
-        def score(x, y):
-            # Multiply by 16 and set both the cubic unit and tau to 1.
+        def edge(x, y, center=None):
+            # Synthetic values already include tau. Zero redrawn cells for now.
+            def keep(i):
+                return center is None or abs(i-center) >= 16
+
             d = y-x
             assert 16 <= d <= 32
-            return (8*d*(r[x % n]+z[x % n]+r[y % n]-z[y % n])-16*d**3
-                    +16*sum((d-2*l)*z[(x+l) % n] for l in range(1, d)))
+            score = -cubic*d**3
+            for i, sign in [(x, 1), (y, -1)]:
+                if keep(i):
+                    score += F(d*(r[i % n]+sign*z[i % n]), 2)
+            return score+sum((x+y-2*j)*z[j % n] for j in range(x+1, y) if keep(j))
 
-        def path(xs):
-            return sum(score(x, y) for x, y in zip(xs, xs[1:]))
+        def score(xs, center=None):
+            return sum(edge(x, y, center) for x, y in zip(xs, xs[1:]))
 
-        expected = 0
+        def repair(i, x, q):
+            s = abs(x-i)
+            sign = 1 if x > i else -1
+            b = [x, i+16*sign, i]
+            if s >= 48:
+                b.insert(1, i+32*sign)
+            a = [x, i] if s == 32 and q == 32 else b
+            d = s-q-16
+            if d >= 0:
+                a = [x, x-q*sign, i]
+            num = PROB[q-16][d-6] if d >= 6 else 0
+            p = F(num, D)
+            mean = (1-p)*abs(a[-2]-i)+p*abs(b[-2]-i)
+            gain = tau*(F(".7978844")*mean+lower_root(15)*d*selection(num))
+            return (1-p)*score(sorted(a), i)+p*score(sorted(b), i)+gain
+
+        actual = -SLOPE*score(cuts[k:2*k+1])
+        for i in range(n):
+            l = bisect_right(cuts, i-32)-1
+            m = bisect_left(cuts, i+32)
+            actual += score(cuts[l:m+1])
+            actual -= repair(i, cuts[l], cuts[l+1]-cuts[l])
+            actual -= repair(i, cuts[m], cuts[m]-cuts[m-1])
+
+        predicted = 0
         for m, q in enumerate(widths):
             cell = sites(widths[m-1], q, widths[(m+1) % k])
-            j = cuts[k+m]
-            expected += (16000*PROFILES[q][2]
-                         +sum(r[j+l]*a+z[j+l]*f for l, (a, f) in enumerate(cell)))
-        actual = -1000*SLOPE*path(cuts[k:2*k+1])
-        for i in range(n):
-            l = bisect_right(cuts, i-16)-1
-            m = bisect_left(cuts, i+16)
-            actual += 1000*path(cuts[l:m+1])
-            for sign, h0 in ((-1, l), (1, m)):
-                x = cuts[h0]
-                a = abs(i-x)
-                route = sorted([i, x] if i in cuts or a < 32 else [i, i+sign*16, x])
-                p = PROB.get(a, 0)
-                short = abs(route[1]-route[0]) if sign > 0 else route[-1]-route[-2]
-                actual -= (1000-p)*path(route)
-                if p:
-                    y = cuts[h0+sign]
-                    w = i+16*sign
-                    alt = [i, w, y]
-                    if abs(y-w) >= 32:
-                        alt.append(w+16*sign)
-                    actual += p*(score(min(x, y), max(x, y))-path(sorted(alt)))
-                tilt = sum((b-16)*z[(i+sign*j) % n] for j, b in enumerate(OMEGA16, 1))
-                actual -= sign*((1000-p)*short+p*16)*tilt
-        assert actual == expected
+            y = cuts[k+m]
+            predicted += PROFILES[q][2]+F(sum(r[y+l]*a+z[y+l]*b
+                                             for l, (a, b) in enumerate(cell)), 2*D)
+        assert 0 <= predicted-actual < F(k, 10**9)
     print("Periodic repair checks passed", flush=True)
 
 
@@ -438,10 +479,6 @@ def audit():
 if __name__ == "__main__":
     if argv[1:] not in ([], ["--check"]):
         raise SystemExit("usage: check-periodic-filter.py [--check]")
-    assert PRICE == F("5.119325")
-    assert (944-SLOPE)*H*F(".872")-PRICE == F("90.7162")
-    assert SLOPE*H*F("1.0426")+PRICE < F("7.41")
-    assert BONUS == F("5.60097574")
     audit()
     if argv[1:]:
         raise SystemExit
