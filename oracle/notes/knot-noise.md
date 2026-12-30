@@ -4313,6 +4313,147 @@ $x=t^2/2$, with $3.14159<\pi<3.14160$.
 The [rational checks](../sim/homogeneous/check-local-vectors.py)
 reproduce these decimal inequalities and the height menu bound.
 
+#### A matrix using only the previous duration
+
+**Result (Computer-assisted).** For the upper graph of (SC)
+at $d=1.9,m=16$, a $17$ by $17$ matrix gives $P_G<1.469$.
+The best upper value obtainable with this particular exponential
+test is **above** $1.468$ even after varying both parameters.
+Thus with $F$ unchanged and no order correction, this route
+would need a lower pressure exceeding $2.295$ to pass $r_*$.
+This is a limitation of the test, not a lower bound on $P_G$.
+The [rational checker](../sim/homogeneous/check-local-pressure.py)
+verifies both numerical assertions. An independent AI agent
+checked the proof and the code. No human has read this.
+
+Let $\beta,v>0$ and $h=d/m$. Use the following notation for
+durations $p,q\in\{m,\ldots,2m\}$,
+$$
+ A_q=(qh)^3/6,\quad C_q=h^3q(q-1)(q-2)/6,\quad
+ \theta=\beta/\sqrt v,
+ \qquad M_{pq}(\theta)=E\exp[\theta h(pD+qY)] ,
+$$
+where $D,Y$ are the physical drop and rise on one cell.
+For a proposed pressure $z$ form the positive matrix
+$$
+ T_{pq}=M_{pq}(\theta)
+ \exp\left(\tfrac32 q(v-1-\log v)
+            -\beta(zqh+A_q)+\theta^2 C_q\right).
+$$
+If its spectral radius is at most one then $P_G\le z$.
+
+**Derivation.** In the exponential of $\beta$ times the
+centred score less $\beta z$ times elapsed length, add at
+each cell the common term
+$$
+ \tfrac12(v-1)(3-(D+Y)^2/h).
+$$
+It has mean zero by the joint density. In the exponential
+integral this multiplies the mass by
+$\exp(\tfrac32(v-1-\log v))$ and scales both $D,Y$ by
+$1/\sqrt v$. On a fixed list, each interior site of a
+bin of length $qh$ contributes noise $(q-2a)h(Y-D)$ at
+age $a$. The sum of their variances before scaling is
+$2C_q$. The shared cut of durations $p,q$ contributes
+$h(pD+qY)$, accounting for the joint factor $M_{pq}$.
+The deterministic score of a whole bin is $-A_q$.
+
+Consequently the exponential moment for a specified sequence
+of durations is the product of the entries of $T$ up to
+bounded endpoint factors. Indeed count the first cell of each
+bin with it and take any fixed preceding duration at the first
+cell, correcting for its absent incoming piece. At the
+terminal cell only the incoming piece and common term remain.
+For a positive right vector $u$ with $Tu\le u$, replacing
+each entry by $T_{pq}u_q/u_p$ gives substochastic transitions,
+with bounded total change of factor. For a fixed span the
+sum of their path products is at most one, since partial
+sums of positive durations can hit that span at most once.
+Bound the exponential of the maximum by the sum over lists.
+Jensen and division by the span prove the criterion.
+
+**Upper verification.** Use $\beta=1.07,v=1.11,z=1.469$.
+The checker verifies $(Tu)_p/u_p\le0.999300$ in every
+row with the integer vector in the code.
+Continuity gives the strict bound. For independent
+$L=(D+Y)/\sqrt h$ and $D/(D+Y)$, the first has the Maxwell
+density $2l^2\varphi(l)$ on $l>0$ and the second is uniform.
+Consequently
+$$
+ M_{pq}(\theta)
+ =\sum_{k\ge0}\frac{E|Z|^k}{k!}(\theta h^{3/2})^k
+              \sum_{i=0}^k p^i q^{k-i},\qquad Z\sim N(0,1).
+$$
+The coefficient ratio two orders apart is
+$\theta^2 h^3/(k+2)$. The homogeneous sum grows by a factor
+at most $32^2(k+3)/(k+1)$ over those two orders, by comparing
+the integrals of the powers of a uniform convex combination
+of $p,q$. Thus the checker can sum through order 37 and
+bound the remaining terms geometrically.
+
+**Lower verification over all parameters.** Take the fixed
+probability law on durations in the checker. Write $p,q$
+for independent draws from it, and
+$$
+ D_0=E q,\quad A=E A_q,\quad C=E C_q,\quad
+ H=\text{entropy of the law in nats},\quad
+ g(t)=E\log M_{pq}(t).
+$$
+Whenever $Tu\le u$ for a positive vector, Jensen applied
+to each row divided by $u_p$ gives
+$0\ge E\log T_{pq}+H$, since the log vector terms cancel.
+The checker bounds $g(t)$ below by $a t+b$ for all $t>0$.
+Indeed $g$ is convex. At $1.015$ bound the derivative
+from both sides by secants of step $10^{-5}$. Use the lower
+slope estimate for the linear coefficient and the upper
+one when subtracting to obtain the intercept.
+
+Put $w=\sqrt v$. Rearranging the row inequality and minimising
+over $\theta>0$ yields
+$$
+ z h D_0 + A \ge
+ \frac{a+2\sqrt{C[H+b+\tfrac32D_0(w^2-1-2\log w)]}}{w}.
+$$
+Here $H+b>0$. For $B=1.468hD_0+A$ the checker proves
+$$
+ 4C[H+b+\tfrac32D_0(w^2-1-2\log w)]-(Bw-a)^2>0
+$$
+by replacing $\log w$ by its tangent at $1.054$ and
+minimising the resulting quadratic. This rules out
+$z\le1.468$ for any choice of the parameters. In fact
+the same strict quadratic test persists for slightly
+larger $B$, so the infimum is strictly above $1.468$.
+The argument covers spectral radius at most one by the
+positive eigenvector theorem. The checker uses rational
+Taylor and geometric bounds, with logarithms reduced to
+$[1,2]$ and enclosed by the series for twice the inverse
+hyperbolic tangent.
+
+**How far the two pressures are apart (Simulation).** Use
+the original two graphs of (MC) without rounding their inputs.
+For each graph the minimum and maximum of its differences over
+its own strip bracket its pressure in expectation after
+division by $kh$. This follows from the two prefix
+replacements in (EX), using the strip appropriate to the
+largest step in each graph. The following are sample means of
+the four tests, without the $h^2/6$ charge, at $d=1.9$,
+$n=14m$, $k=6m$, on 16,384 draws per row.
+
+| $m$ | Lower for $F$ | Upper for $F$ | Lower for $G$ | Upper for $G$ |
+|--:|--:|--:|--:|--:|
+| 8 | 1.68620 | 1.68939 | 0.87843 | 0.89258 |
+| 16 | 1.71085 | 1.71398 | 0.83859 | 0.85443 |
+| 32 | 1.70556 | 1.70915 | 0.80656 | 0.82524 |
+
+Run [the cell replay](../sim/homogeneous/local-states.cpp)
+with `--pressures`. It adds the same centred quantity
+$2\sum_{i=1}^k W(ih)/k$ to all four estimates to control
+variance. These draws include the corresponding paths of
+the height menu comparison. The estimated standard errors are
+below $0.0034$. The means do not give guaranteed intervals.
+In particular the apparent shortfall for the exponential
+test is a diagnostic only. No human has read this.
+
 #### All tilts from cell extrema
 
 **Theorem (Paper).** Both sides of [(EX)](#measuring-what-one-extra-interval-contributes)
@@ -16763,6 +16904,7 @@ Both modes run the internal checks for the
 [cell updates](#reading-one-cell-at-a-time) and
 [conditional moments](#integrating-out-the-time-of-the-minimum).
 They check the [one-vector obstruction](#why-one-upper-vector-fails)
+and [pressure matrix](#a-matrix-using-only-the-previous-duration)
 with rational arithmetic. Run the longer simulations separately as described
 in each section. Both modes also reproduce the
 [binary walks](#merging-paths-on-a-binary-walk) and

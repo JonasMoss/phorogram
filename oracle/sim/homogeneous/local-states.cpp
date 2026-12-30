@@ -1,6 +1,7 @@
 // Cellwise propagation for the score test (SC).
 // g++ -std=c++17 -O3 local-states.cpp -o local-states
 // ./local-states --check   or   ./local-states   or   ./local-states --marks
+// ./local-states --pressures
 #define TRIPLE_LIBRARY
 #include "local-triples.cpp"
 
@@ -162,6 +163,18 @@ struct Graph {
         double high=-inf;
         for(int j=n-2*m+1;j<=n;j++)
             high=max(high,old[count+1][j]-late[count+1][j]);
+        // With no menu, give separate lower and upper strip estimates
+        // for both pressures. The common random shift has mean zero.
+        if(menus.empty()) {
+            double shift=twice[k]/(k*h),bottom=inf,top=-inf,lower=inf;
+            for(int j=n-2*m;j<=n;j++) {
+                top=max(top,old[0][j]-late[0][j]);
+                bottom=min(bottom,old[0][j]-late[0][j]);
+                if(j>n-2*m)lower=min(lower,old[1][j]-late[1][j]);
+            }
+            return {bottom/(k*h)+shift,top/(k*h)+shift,
+                    lower/(k*h)+shift,high/(k*h)+shift};
+        }
         vector<double> result;
         for(int t=0;t<=count;t++) {
             double low=inf;
@@ -358,12 +371,31 @@ void marks(int m,int trials) {
     if(m>32)std::printf(",,,,,,,,");
     std::puts("");std::fflush(stdout);
 }
+void pressures(int m,int trials) {
+    Random random{588229u+unsigned(m)};
+    Stat estimates[4];
+    for(int i=0;i<trials;i++) {
+        auto cells=sample(14*m,d/m,random);
+        Graph graph(m,cells);
+        auto x=graph.increments(6*m,{});
+        require(x.size()==4&&x[0]<=x[1]&&x[2]<=x[3]);
+        for(int j=0;j<4;j++)estimates[j].add(x[j]);
+    }
+    std::printf("%d,%d",m,trials);
+    for(const auto& z:estimates)z.print(trials);
+    std::puts("");
+}
 } // namespace
 int main(int argc,char** argv) {
     if(argc==2&&std::string(argv[1])=="--check"){check();check_marks();std::puts("Conditional marks passed");return 0;}
     if(argc==2&&std::string(argv[1])=="--marks") {
         std::puts("m,paths,phase_average,se,normal_only,se,a3,se,a4,se,a6,se,a12,se");
         for(int m:{12,16,24,32,48,64,80})marks(m,4096);
+        return 0;
+    }
+    if(argc==2&&std::string(argv[1])=="--pressures") {
+        std::puts("m,paths,lowerF,se,upperF,se,lowerG,se,upperG,se");
+        for(int m:{8,16,32})pressures(m,16384);
         return 0;
     }
     if(argc!=1)return 2;

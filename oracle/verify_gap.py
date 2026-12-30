@@ -477,6 +477,8 @@ def verify(tmp, pool, quick, jobs):
                           ("states", b"Conditional marks passed"),
                           ("renewal", b"120 exhaustive checks passed")):
         tasks["local " + stem] = partial(run, tmp / ("local-" + stem), "--check", diagnostic=message)
+    tasks["pressure matrix"] = partial(run, PYTHON, "check-local-pressure.py",
+                                       diagnostic=b"Pressure matrix checks passed")
     tasks["vector bounds"] = partial(run, PYTHON, "check-local-vectors.py",
                                      diagnostic=b"Height menu and one-vector comparisons passed")
     tasks["range labels"] = partial(run, PYTHON, "check-local-cylinders.py",
