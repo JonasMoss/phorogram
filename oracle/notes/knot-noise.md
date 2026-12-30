@@ -5649,6 +5649,185 @@ Including the integer divisions and $j\log2$, adding 256
 units gives an upper bound. The driver enables integer
 overflow checks and treats a failed check as nonrejection.
 
+#### A sharper statistical test at seven bins
+
+**Simulation.** This one-sided protocol tests the best
+seven-bin threshold at familywise error level $10^{-12}$.
+It gives no lower bound on $P_G$. The guarantee assumes
+independent uniform input bits. An independent AI agent
+reviewed the derivation and code. No human has read this.
+
+Use $k=7$, $m=16$, $d=1.9$ and the 40 candidate values of
+$z$ from $1.2205$ through $1.2400$ in steps of $0.0005$.
+For each $z$ the null is that
+$\rho(T^{[7]})\le1$ for some $\beta,v>0$ at this $z$. As in the
+[larger test](#testing-many-group-sizes-at-once), rejection excludes
+every smaller budget by monotonicity. The following changes make
+the statistical test effective much closer to the estimated
+seven-bin root.
+
+**Averaging over both endpoint durations.** Let $\pi$ be the law
+on $16,\ldots,32$ specified by the integer frequencies in the
+[checker](../sim/homogeneous/check-seven.cpp). For the matrix at
+any fixed tilt, the positive right eigenvector and Jensen give
+$$
+ \log\rho(T^{[7]})\ge H(\pi)+\sum_{p,q}\pi_p\pi_q
+                                     \log T^{[7]}_{pq}.
+$$
+The log eigenvector terms cancel. Each entry sums over the same
+spans $S$ of the first six bins, integrating the same first
+$S+1$ cells after integrating the final $q-1$ cells. Hölder
+therefore bounds the product of entries to these powers below
+by the integral of the corresponding product of integrands.
+This step uses counting measure on $S$. With bars denoting
+averages under $\pi$, the result is
+$$
+ \rho(T^{[7]})\ge e^{H(\pi)+D(v-1-\log v)+C\beta^2/v}
+ \sum_S E_{v_0}e^{(S+1)\ell(v_0)+(v-v_0)R+\beta X},
+$$
+where $D=3(\bar q-1)/2$, $C=\overline{C_q}$, $v_0=1.073$ and
+$$
+ X=X_*+\bar q h(D_0+Y_S)-\overline{A_q}-zh(S+\bar q).
+$$
+Here $X_*$ is the [maximum score of the first part](#integrating-all-splits-on-the-same-cells)
+and $R$ counts cells $0,\ldots,S$. As before, condition on
+equal-probability classes and apply Jensen. Use 256 intervals
+for the Maxwell radius and 64 for the drop fraction, so every
+class has mass $1/Q$ with $Q=16384$.
+
+**Sampling from a mixture of paths.** Draw a tuple of six
+durations, then draw independent cell classes given that tuple.
+Write $\nu(S,c)$ for the resulting joint probability of span
+$S$ and class list $c$, forgetting the tuple. In the preceding
+integral replace the counting and class measures by expectation
+under $\nu$ and multiply by
+$$
+ 1/[Q^{S+1}\nu(S,c)].
+$$
+We need an **upper** bound on the denominator. It must count
+every latent tuple giving the observed span. The following
+calculation avoids enumerating them.
+
+Use the same scale $2^{30}$, downward representatives $d_i,y_i$
+of conditional mean $hD_i,hY_i$ and upward rounded costs
+$\widehat A_q$ as in the larger test. Let $\widehat X_\gamma$
+be the resulting score of a path $\gamma$ with six bins.
+In particular
+$$
+ E[X_*\mid c]\ge\max_\gamma\widehat X_\gamma-
+                         96(S+1)2^{-30}.
+$$
+For the proposal fix $b=25/32$ and the two outside durations
+to 21. At a cut from $p$ to $q$ the score coefficients on
+$d_i,y_i$ are $(p,q)$. On a continuation at age $j$ in
+a bin of duration $q$ they are $(2j-q,q-2j)$.
+Write $g_\alpha(c_i)$ for the chosen probability of a class
+at coefficients $\alpha$. For each coefficient pair take
+an upper bound
+$$
+ b_\alpha\ge\max_{c_i}\big\{\log[Q g_\alpha(c_i)]
+                            -b\,\alpha\cdot(d_i,y_i)\big\}.
+$$
+Put $\kappa=-7/64$. With $n$ bins still to choose and preceding
+duration $p$, write $P_n(q\mid p)$ for the proposal probability
+of the next duration. Compute
+$$
+\begin{aligned}
+ B_0(p)&=b_{(p,21)},\\
+ B_n(p)&=\max_q \big\{\log P_n(q\mid p)+B_{n-1}(q)
+       +b_{(p,q)}+\sum_{j=1}^{q-1}b_{(2j-q,q-2j)}
+       +b\widehat A_q-\kappa q\big\}.
+\end{aligned}
+$$
+Adding these bounds on a path and summing over paths gives
+$$
+ \log[Q^{S+1}\nu(S,c)]
+ \le B_6(21)+\kappa S+21b(d_0+y_S)
+               +\log\sum_\gamma e^{b\widehat X_\gamma}.
+$$
+The last sum is a second recursion alongside the maximum.
+The two recursions operate on exactly the same classes. The
+class probabilities approximate exponential tilting. At each
+duration choice the probabilities approximately equalise the
+terms inside the maximum. Only the resulting integer interval
+lengths out of $2^{40}$ enter the bounds.
+
+**One batch.** Use 96 marginal draws from this proposal. The
+batch statistic is the sample average of the displayed
+integrand times the prefactor and reciprocal density, using
+the stated lower bounds. Its expectation under uniform words
+is at most $\rho(T^{[7]})$ at any fixed tilt. For each draw use
+the notation $a_i,x_i,r_i$ of the
+[larger test](#testing-many-group-sizes-at-once), taking
+$\log w_i$ to be $-\log 96$ less the upper log density.
+The same minimisation with a single batch gives a lower bound
+$$
+ J=H(\pi)+L+D\log(1+T/D)
+$$
+on the log batch statistic simultaneously over $\beta,v>0$.
+The empirical law in $L$ and $T$ may depend on all the draws
+of that batch. Every such choice is valid. Use the factor
+$f=\exp(\min(1,J))$, taking zero on failure.
+
+**Short seed.** Each draw uses 199 words of 40 bits. Six
+choose durations and the remaining 193 suffice for every
+possible span. The 96 draws use the same words with distinct
+fixed exclusive-or masks. They need only the correct marginal
+law. To obtain 640 batches start with a uniform vector of 199
+coordinates in the field of order $p=2^{61}-1$. Between batches
+add $a(1,b',\ldots,(b')^{198})$ with fresh uniform field
+elements $a,b'$. At each batch use the low 40 bits of each
+coordinate. Their joint mass relative to independent uniform
+words is at most $(1+1/p)^{199}$, since $2^{40}$ divides
+$p+1$. Thus for a fixed null witness the expected batch statistic
+under a uniform field vector is at most this quantity.
+
+**All thresholds at once.** If any null is true, take a single
+fixed witness at the smallest such $z$. Let $g$ be the batch
+statistic at this witness, capped at $e$. Every factor for any
+true null is at most $g$ on the same field vector. Indeed the
+proposal stays fixed throughout the grid and the batch
+statistic at a fixed tilt decreases with $z$. The checker
+rounds $h(S+\bar q)/2000$ up at scale $2^{30}$ and uses
+the resulting cost for every step, preserving this inequality.
+This comparison does not require the optimised lower bounds
+themselves to be monotone.
+
+As in the [continuous count test](#a-statistical-test-for-continuous-cuts),
+each nonconstant Fourier character survives averaging over $a$
+only at roots of a nonzero polynomial in $b'$ of degree at most
+198. The transition minus averaging has operator norm at most
+$198/p$. Sandwiching the transition between multiplications by
+$\sqrt g$ gives norm at most $(1+1/p)^{199}+3\cdot198/p$, since
+$g\le e<3$. The expected product of the 640 values of $g$ is at most
+this bound to the power 640. By Markov, the probability of any
+false rejection is below $10^{-12}$ when each test rejects for
+a log product above 28. Report the largest rejected $z$.
+
+**Arithmetic and replay.** Use the integer log bounds of the
+larger test. In the logarithm of a sum of two exponentials, the
+correction to the larger argument is $\log(1+e^{-\delta})$ for
+gap $\delta$. Round the gap down to $j/M$, $M=2^{14}$, capped
+at 24. Upper bound $e^{-j/M}$ by $(M/(M+1))^j$, rounding up
+after each multiplication at scale $2^{48}$. All uses of
+floating point merely select integer interval lengths or
+empirical weights.
+
+Use the fixed protocol and programs after synthetic
+pilots. Draw one fresh seed with a single call to
+`os.urandom`. Do not draw a second seed on failure. Run
+~~~
+python3 oracle/sim/homogeneous/check-seven.py
+~~~
+The [driver](../sim/homogeneous/check-seven.py) reads one
+`local-seven-seed.bin` of 11,816 bytes.
+For each of $199+2\cdot639$ little-endian 64-bit words take
+the low 61 bits. A word equal to $p$ or any failed check gives
+nonrejection. Conditional on all words being admissible they
+are independent uniform field elements. Running with `--pilot`
+uses a fixed synthetic input instead and has no confidence
+interpretation.
+
 #### Direct confidence bound for the upper pressure
 
 **Result (Simulation).** At $d=1.9,m=16$ the one-sided
