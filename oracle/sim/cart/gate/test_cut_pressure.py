@@ -276,6 +276,81 @@ class CutPressure(unittest.TestCase):
         self.assertLess(ratio, 1)
         self.assertLess(4*35*2*u/(48*(exp_lower(x)-1)*(1-ratio)), F(2,100))
 
+    def test_incident_overlap(self):
+        """The two-curve comparison at first length below 48 in cart-barrier.md."""
+        floor = F(866,1000)
+        self.assertLess(floor**2,F(3,4))
+        high,old,osc=F(109,100),F(25,1000),F(28,1000)
+        self.assertGreater(1-high/(2*floor),F(37,100))
+        self.assertGreater(1-(1+8*osc/floor)/(2*floor),F(27,100))
+        self.assertGreater(F(27,400),old+osc)
+        # The upper half of the overlap. The least margin is at 1/4.
+        h=F(1,4)
+        self.assertGreater(1-h*2*(1+2*h*h),0)
+        self.assertGreater(F(186,1000),3*F(888,1000)*h*h)
+        self.assertGreater(F(37,400)-F(186,1000)*h+F(888,1000)*h**3,old+osc)
+        self.assertGreater((floor-high+1)/(2*(1+floor)),F(207,1000))
+        self.assertGreater(F(1,2)-high/(4*floor),F(185,1000))
+        gap=F(1125,100000)
+        self.assertEqual(F(207,4000)-old/2-osc,gap)
+        self.assertGreater(F(185,1000)*F(3,4)**2-old*F(3,4)-osc,gap)
+
+        r=F(17,16)
+        rate=F(3,10000)
+        C=4*(1+1/(r-1))
+        self.assertEqual(C,68)
+
+        # Every displayed reciprocal exponential is rounded up.
+        @cache
+        def decay(x):
+            self.assertGreater(x,0)
+            n=1
+            while x>1:
+                n*=2
+                x/=2
+            p=sum(x**i/math.factorial(i) for i in range(20))
+            y=F(1,p)
+            while n>1:
+                y=F(math.ceil(y*y*10**50),10**50)
+                n//=2
+            return y
+
+        for T,bound in ((36,F(7,1000)),(38,F(37,100000)),(40,F(15,10**6)),
+                        (44,F(94,10**10)),(48,F(15,10**13))):
+            cube=T**3
+            def series(a,scale=None):
+                self.assertGreaterEqual(a,rate)
+                x=a*cube
+                return decay(x)/(1-decay(x*(scale-1))) if scale else decay(x)
+            total=C*series(osc**2/(4*r-2))
+            total+=F(3,2)*C*series(old**2*F(4,3)/(4*r-2),r)
+            total+=F(3,2)*series(F(3,128)*(high-1)**2*F(4,3)**3,r**3)
+            total+=series(F(8,3)*gap**2)
+            # Displacements at the creating interval. For i=9 charge
+            # all nodes. For i=45 omit the Gaussian record factor.
+            tail=0
+            for i in range(9,46):
+                a=F((i-1)**2,3*10**6) if i>9 else F(0)
+                x=a*cube
+                prefactor=(F(3*(i-1),4)/((1-decay(x))*(1-F(3,4)*decay(x/3)))
+                           if i>9 else F(27,16))
+                if i<45:
+                    z2=F(cube,4)*(F(1,16)-F(i+1,1000))**2
+                    z=F(isqrt(int(z2*10**18)),10**9)
+                    self.assertGreater(z,0)
+                    prefactor*=F(16,5)/z**3
+                    a+=z2/(2*cube)
+                tail+=prefactor*series(a)
+            total+=2*tail
+            # Bias of all strict descendants charged to the separating
+            # split, and the independent allowance for absolute search.
+            ratio=r*r*decay(rate*cube*(r**3-1))
+            self.assertLess(ratio,1)
+            scale=F(3635,1000)
+            self.assertGreater(scale**3,48)
+            err=scale*T*T*(r**3*total/(12*(1-ratio))+36*decay(F(64,100000)*cube))
+            self.assertLess(err,bound)
+
     def test_ancestral_deletion(self):
         """Counting and numerical corollaries of (52) in cart-barrier.md."""
         def exp_lower(x, terms):

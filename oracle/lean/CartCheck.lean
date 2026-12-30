@@ -264,6 +264,9 @@ open OracleCount.Cart
 #print axioms Long.remote_increment
 #print axioms Long.remote_bias
 #print axioms Long.remote_replace
+#print axioms Long.incident_overlap
+#print axioms Long.incident_far
+#print axioms Long.incident_children
 #print axioms Midpoint.far_witness
 #print axioms Midpoint.layer
 #print axioms Midpoint.reserve

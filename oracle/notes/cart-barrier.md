@@ -2,7 +2,7 @@
 
 *Computer-assisted paper argument, Brownian model, awaiting review.*
 
-The [two-curve recursion](#a-quantitative-recursion-with-only-two-ancestral-cuts) replaces all earlier tests by the constraints from the cuts at the two ends of each node. The error in normalized expected risk is below $0.000181$ when carried to the first lengths below 192, using the actual optimal costs under the remaining tests there. [Keeping nearby cuts](#continuing-the-averaging-down-to-length-12) extends this to first lengths below 48 with at most ten curves and error below $4\cdot10^{-17}$. The resulting expectation still needs a lower bound.
+The [two-curve recursion](#a-quantitative-recursion-with-only-two-ancestral-cuts) replaces all earlier tests by the constraints from the cuts at the two ends of each node. The error in normalized expected risk is below $0.000181$ when carried to the first lengths below 192, using the actual optimal costs under the remaining tests there. [Keeping nearby cuts](#continuing-the-averaging-down-to-length-12) extends this to first lengths below 48 with at most ten curves and error below $4\cdot10^{-17}$. The [overlap comparison](#only-two-curves-down-to-48) now gives error below $1.5\cdot10^{-12}$ at 48 using just the two incident curves. The resulting expectation still needs a lower bound.
 
 The [sharp midpoint transfer](#the-sharp-large-length-midpoint-transfer) identifies the limiting price for a parent and both child midpoint charges. Its worst-case calculation reduces to two equal quarter cutoffs.
 
@@ -1074,6 +1074,98 @@ Now use $u=2^j r$, $j\ge0$. At most three collections suffice on each band and e
 At an internal node of length $l$, oscillation at most $0.04l^2$ guarantees every score is positive and the winning noise square is at most $(16/3)0.04^2 l^3<l^3/96$. As before the signed step is exact there. For $q=4r(9/8)^j$ group the lengths in $[q,9q/8)$ into the same enlarged cells. Each cell contains at most four such nodes by the length lower bound and overlap multiplicity at most three. Reflection at threshold $0.04 q^2$ gives expected count at most $144(R/q)e^{-0.00064 q^3}$. Multiply by $(9q/8)^3/12$ and normalize. For $r\ge8$ successive bounds in the sum decrease by a factor below $1/2$, so the total is at most $2\cdot18 L(4r)^2 e^{-0.00064(4r)^3}$. This proves (60).
 
 The [rational checks](../sim/cart/gate/test_cut_pressure.py) use lower Taylor sums for the exponentials. In particular one sufficient remaining test is a uniform lower bound above $3+4\cdot10^{-17}$ with a fixed positive margin on $L(1+\widehat K_R(72,12))/R$ for all sufficiently large $R$. This still requires the distribution of the stored curves and prices for the selected intervals. The fresh-block calculation does not supply them.
+
+## Only two curves down to 48
+
+**Computer-assisted.** We can run **exactly the two-curve recursion of (52)** down to the first length below 48. In fact let $T=4r$ denote the stopping threshold, $R\ge T$ and $\widehat K_R$ the two-curve expectation. With continuous cuts, the absolute search at the original root and full hindsight pruning, we obtain
+$$
+               |LC(R)-L(1+\widehat K_R)/R|<\epsilon_T.              \tag{61}
+$$
+
+| $T$ | Terminal lengths | $\epsilon_T$ |
+|---:|---|---:|
+| 48 | $[12,48)$ | $1.5\cdot10^{-12}$ |
+| 44 | $[11,44)$ | $9.4\cdot10^{-9}$ |
+| 40 | $[10,40)$ | .000015 |
+| 38 | $[9.5,38)$ | .00037 |
+| 36 | $[9,36)$ | .007 |
+
+Only the lower-bound direction is needed when using lower prices on the terminal laws. The [ceiling for the current terminal table](cart-propagation.md#a-ceiling-using-all-nearer-candidates) continues to apply at 48 on $36\cdot2^k$ with either rule on the labels. Use the same transfer to capped payments and the maximum eligible terminal prices, since the latter depend only on the two incident curves and are at most the stopping bias. The bound on the induced two-curve score has room for (61). This result reduces the state for averaging new prices. It leaves their expectation open. The calculation has not had independent AI review. No human has read this.
+
+### Changing the incident cut
+
+Work on the genuine signed tree, with ordinary Brownian motion $W$ restored. An incident test at an endpoint $x$ of an internal interval $B$ was created by a strict ancestor $A$. Write $a,b$ for their lengths, $a\ge4b/3$, orienting $B$ from $x$ inwards. For the other orientation reverse both the time coordinate and the signs of chord slopes, keeping the path ordinates unchanged. Write $S_A,S_B$ for the chord slopes, $c$ for the midpoint of $A$, $d=|x-c|$, and $M_A,M_B$ for the signed maxima divided by the signals $a^{3/2}/4,b^{3/2}/4$. Use the following sufficient conditions for the comparison.
+$$
+ \operatorname{osc}_B W\le .028 b^2,\qquad
+ |S_A|\le .025 b,\qquad M_A\le1.09,\qquad d\le b/4 .               \tag{62}
+$$
+Call $B$ bad if any required comparison fails at either incident cut. No comparison is needed at the original ends.
+
+If the branch takes the **far** child, the new cut $y$ replaces $x$ as its near endpoint. In the overlap of the two searches on this child, the old ceiling lies above the new one. Indeed at $y$ this holds by the old test. If the old test is active further along, it is active at $y$ too. We show that its derivative is larger throughout the overlap.
+
+The derivative at a point $w$ of the old search, including its chord, is
+$$
+ S_A+(w-c)(1-M_A/(2h_A)),\qquad h_A=\sqrt{1-4(w-c)^2/a^2}.
+$$
+The analogous formula holds for $B$. Write $t=(w-x)/b-1/2$, so $|t|\le1/4$ and $w-c\ge b(t+1/4)$. The old derivative divided by $b$ is at least $.37(t+1/4)-.025$ since both radii $h$ are above .866. Put $s=|S_B|/b\le.028$. The midpoint differs from the chord by at most the oscillation less half the absolute endpoint difference. Hence
+$$
+       .776+4s\le M_B\le1+8(.028)/.866 .
+$$
+For $t\le0$ the new derivative divided by $b$ is at most $s+.27t$, sufficient. For $t\ge0$ use $1/h_B\ge1+2t^2$. The resulting upper bound
+$$
+       s+t(1-(.388+2s)(1+2t^2))
+$$
+is largest at $s=.028$. Subtracting this from the old lower bound leaves at least $.37/4-.053-.186t+.888t^3$, decreasing to a positive value at $1/4$. This proves the comparison without differentiating the maximum with respect to its location.
+
+### Beyond the overlap
+
+The remaining part of the old search in that child has $w-x\ge3b/4$. Let $H$ be any descendant in that child containing $w$, allowing the child itself. We claim that the absolute old ceiling at $w$ is at least $.01125 b^2$ above **the chord of $H$** under (62).
+
+If $c$ lies in $B$, use the midpoint candidate of $A$. With $v=(w-c)/b\ge1/2$ and $h=h_A(w)$ the old ceiling at $w$ is at least
+$$
+ W(c)+S_A(w-c)+\frac{h-(M_A-1)}{2(1+h)}(w-c)^2 .
+$$
+Indeed the ceiling above its chord is $a^2(M_A h-h^2)/8$. At $c$ this majorizes the observed ordinate above the chord. The coefficient in the display is greater than .207. The chord of $H$ exceeds $W(c)$ by at most the oscillation of $B$. Thus the gap in units of $b^2$ is at least $.207v^2-.025v-.028\ge.01125$.
+
+If $c$ is outside $B$, move away from it starting at $x$ and take $v=(w-x)/b\ge3/4$. The [secant formula](cart-propagation.md#terminal-prices-with-two-credits) has coefficient at least $.5-1.09/(4\cdot.866)>.185$. This time compare to $W(x)$ to get at least $.185v^2-.025v-.028$, also sufficient.
+
+To bound the total variation at $H$, draw a bridge with just its incident tests. Any violation of an omitted test at a point propagates along the successive changes of that endpoint, until either a retained test is violated or the point is beyond an overlap. Indeed the nearer child leaves its old endpoint unchanged, and at each replacement the comparison above holds wherever both searches apply. The retained tests hold almost surely. Thus we can charge every possible loss to a separating $B$ above $H$. Pay one for a bad $B$. Otherwise a violation charged there requires a bridge supremum of at least $.01125 b^2$. By association with the retained upper tests and free bridge reflection, its probability is at most
+$$
+     \exp\left(-\tfrac83(.01125)^2 b^3\right)
+$$
+since $|H|\le3b/4$. There is no factor counting the older curves in this last probability for a given $B$. This argument applies to each realized genuine path. Its oscillations only witness the chord inequalities. The law of the replacement bridge conditions on the retained tests alone.
+
+### Cost of all the replacements
+
+Let $\rho=17/16$ and group $b$ in shells $[q,\rho q)$ for $q=T\rho^j$. Count bad $B$ in units of $R/q$. For each $A$ with $a\ge4q/3$ at most two such $B$ use its cut since they have disjoint interiors. Define
+$$
+ E(f)=e^{-f q^3},\qquad D(f,r)=E(f)/(1-E(f(r-1))).
+$$
+For the first three failures in (62), respective upper bounds for the expected counts are
+$$
+ 68 E\left(\frac{.028^2}{4\rho-2}\right),\quad
+ 102 D\left(\frac{4\cdot.025^2}{3(4\rho-2)},\rho\right),\quad
+ \frac32 D\left(\frac{3\cdot.09^2}{128}(4/3)^3,\rho^3\right).
+$$
+For the first, the [range cover](#paying-for-the-three-failures) uses starting cells of length $q/16$ extended to $9q/8$, at most $17R/q$ cells. For the second use this cover at lengths $(4q/3)\rho^i$, with oscillation threshold $.025q$ times the lower length. For the third use association under the genuine history and reflection before observing the winning pin of $A$. A high maximum needs an ordinate at least $.09\sqrt3\,a^2/16$ above the chord. There are at most $R/u$ trials at lengths $[u,\rho u)$. The factor $3/2$ in both ancestor bounds allows the two uses of a cut and the change of length unit.
+
+For the last failure use [the record estimate (E)](cart-propagation.md#a-record-on-one-side-of-the-midpoint) at distance $q/4$ in $A$. Write $\alpha=(-Z_0/\sqrt a)_+$ there. Split $\alpha/q$ at $.010,.011,\ldots,.045$, numbering the resulting bins $9,\ldots,45$. In each bin take the following product of upper bounds on the count and the conditional record probability. Sum over bins and double for the two uses of each cut.
+
+* For $i=9$ count all ancestors, at most $27/16$ in our units by the leaf count for first length below $4q/3$. Otherwise use the [reflected midpoint excess](cart-propagation.md#integrating-the-displacement-over-the-tree) at threshold $(i-1)q/1000$ with drift half the threshold, starting shells at $4q/3$ and using ratio $4/3$. Divide the excess by $q/1000$ and multiply by $q/R$. With $x=(i-1)^2 q^3/(3\cdot10^6)$ this gives
+$$
+                 \frac{3(i-1)e^{-x}}{4(1-e^{-x})(1-\tfrac34e^{-x/3})}.
+$$
+* For $i=45$ use probability one. Otherwise set $z=q^{3/2}(1/16-(i+1)/1000)/2$. Use $R_0(z)\le3.2e^{-z^2/2}/z^3$ since $R_0(z)=4 E[(N-z)_+^2]$ for standard normal $N$ and $\phi(z+t)\le .4e^{-z^2/2-zt}$ for $t\ge0$. Equivalently apply these step bounds to the integrated conditional inequality for the continuous record bound capped at one.
+
+Use the [telescoping comparison](#accounting-for-repeated-changes-of-law) at every $H$, including terminals. The sum of $|H|^3$ over all strict descendants of $B$ is at most $b^3$ since the child ratio for cubes is at most $7/16$ and $\sum_{i\ge1}(7/16)^i<1$. Thus if $P(q)$ is the sum of the preceding four bounds plus $E(\tfrac83(.01125)^2)$ for good histories, the normalized deletion cost is at most
+$$
+            \frac{L\rho^3}{12}\sum_q q^2 P(q).
+$$
+Every exponential in the numerators, combining the two factors in each displacement bin, has rate at least .0003 times $q^3$. The other factors are nonincreasing. Take the first term and sum geometrically with ratio $\rho^2\exp(-.0003 T^3(\rho^3-1))$. Add $36 LT^2\exp(-.00064T^3)$ for [switching](#switching-to-signed-splits). This proves (61).
+
+The [rational test](../sim/cart/gate/test_cut_pressure.py) rounds square roots down to billionths, uses $L<3.635$ and bounds exponentials from below by Taylor sums of degree 19 on $[0,1]$ with repeated squaring of their reciprocals rounded up. Run `python3 -B -m unittest oracle.sim.cart.gate.test_cut_pressure.CutPressure.test_incident_overlap`.
+
+**Lean, conditional.** [CartFinite.lean](../lean/HaarRisk/CartFinite.lean) checks the derivative comparison, the two lower bounds beyond the overlap and the contraction for cubed lengths in `Long.incident_overlap`, `Long.incident_far` and `Long.incident_children`. The derivative inputs, counting, probability bounds and numerical estimates remain outside Lean.
 
 ## Exponential concentration of the actual pruning cost
 

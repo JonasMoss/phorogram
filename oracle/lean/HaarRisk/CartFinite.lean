@@ -212,4 +212,37 @@ theorem remote_replace {x y z w a b l r : ℝ}
   obtain ⟨c1,c2⟩ := abs_le.mp hc
   exact abs_le.mpr ⟨by linarith, by linarith⟩
 
+/-- Old and new physical derivatives on the overlap, divided by the
+length of the separating interval. Here t is displacement from its
+midpoint as a fraction of length and s bounds its absolute chord slope
+in the same units. The geometric inputs are in cart-barrier.md. -/
+theorem incident_overlap {t s old fresh : ℝ} (ht : -0.25 ≤ t) (hu : t ≤ 0.25)
+    (hs : s ≤ 0.028) (ho : 0.37*(0.25+t)-0.025 ≤ old)
+    (hn : t ≤ 0 → fresh ≤ s+0.27*t)
+    (hp : 0 ≤ t → fresh ≤ s+t*(1-(0.388+2*s)*(1+2*t^2))) :
+    fresh ≤ old := by
+  rcases le_total t 0 with h|h
+  · linarith [hn h]
+  have h₂ : t^2 ≤ 0.0625 := by nlinarith
+  have hc : 0 ≤ 1-2*t*(1+2*t^2) := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr hu) (sq_nonneg t)]
+  have hk : 0 ≤ 0.186 - 0.888*(t^2 + 0.25*t + 0.0625) := by linarith
+  linarith [hp h, mul_nonneg (sub_nonneg.mpr hs) hc, mul_nonneg (sub_nonneg.mpr hu) hk]
+
+/-- Beyond the overlap, compare to the old midpoint when it lies
+inside the separating interval, and to the old pin otherwise. -/
+theorem incident_far {v gap : ℝ}
+    (h : 0.5 ≤ v ∧ 0.207*v^2-0.025*v-0.028 ≤ gap ∨
+         0.75 ≤ v ∧ 0.185*v^2-0.025*v-0.028 ≤ gap) :
+    0.01125 ≤ gap := by
+  rcases h with ⟨a,b⟩|⟨a,b⟩
+  · nlinarith [sq_nonneg (v-0.5)]
+  · nlinarith [sq_nonneg (v-0.75)]
+
+/-- A charge on every strict descendant by its cubed length costs at
+most the parent's cubed length, by geometric summation with ratio 7/16. -/
+theorem incident_children {p : ℝ} (hl : 0.25 ≤ p) (hr : p ≤ 0.75) :
+    p^3 + (1-p)^3 ≤ 7/16 := by
+  nlinarith [mul_nonneg (sub_nonneg.mpr hl) (sub_nonneg.mpr hr)]
+
 end OracleCount.Cart.Long
