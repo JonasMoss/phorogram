@@ -30,13 +30,14 @@ def VisitScheme.restrict (S : VisitScheme k) (U : Set (Fin k)) : VisitScheme k w
 
 theorem VisitScheme.fits.restrict (h : S.fits u D K J H κ v) (U : Set (Fin k)) :
     (S.restrict U).fits u D K J H κ v := by
-  obtain ⟨p,b,P,r,x,y,j,m,i,hv,hr,ha⟩ := h
-  exact ⟨p,b,P,r,x,y,j,m,i,hv,hr,fun n hn => ha n hn.1⟩
+  obtain ⟨p,b,P,r,x,y,j,m,L,C,hv,hL,hr,ha⟩ := h
+  exact ⟨p,b,P,r,x,y,j,m,L,C,hv,hL,hr,fun n hn => ha n hn.1⟩
 
 theorem VisitScheme.fits.gap (h : S.fits u D K J H κ v) {i : Fin k} (hi : i ∈ S.sites) :
     2*(2*D^2) < |S.right (visitHeights v) i - S.left (visitHeights v) i| := by
-  obtain ⟨p,b,P,r,x,y,j,m,n,hv,hr,ha⟩ := h
-  exact (hr.gap (ha i hi).1 (ha i hi).2).1
+  obtain ⟨p,b,P,r,x,y,j,m,L,C,hv,hL,hr,ha⟩ := h
+  obtain ⟨n,hn,hx,hy⟩ := ha i hi
+  exact ((hr n hn).gap hx hy).1
 
 theorem VisitScheme.restrict_heights (S : VisitScheme k) (U : Set (Fin k)) (D : ℝ) (v : Fin k → ℝ) :
     visitHeights ((S.restrict U).swap D v) =

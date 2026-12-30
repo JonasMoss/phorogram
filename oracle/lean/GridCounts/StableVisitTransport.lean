@@ -42,17 +42,18 @@ theorem VisitScheme.involutive (S : VisitScheme k) (D : ℝ) :
   visitLift_involutive (visitExchange_involutive _ S.fixed)
 
 def VisitScheme.fits (S : VisitScheme k) (u D K J H κ : ℝ) (v : Fin k → ℝ) : Prop :=
-  ∃ (p : Path × Path) (b : ℝ) (P r : ℕ) (x y : ℕ → ℝ) (j m i : ℕ),
-    lineSteps k 0 u p = v ∧ visitReady u b P r (linePath p) D K J H κ x j y m i ∧
-    visitAligned u b P r (linePath p) x j y m i S.sites
+  ∃ (p : Path × Path) (b : ℝ) (P r : ℕ) (x y : ℕ → ℝ) (j m : ℕ) (L : Finset ℕ) (C : ℝ),
+    lineSteps k 0 u p = v ∧ (L.card:ℝ)*C ≤ J ∧
+    (∀ i ∈ L, visitReady u b P r (linePath p) D K C H κ x j y m i) ∧
+    visitAlignedMany u b P r (linePath p) x j y m L S.sites
       (S.left (visitHeights v)) (S.right (visitHeights v))
 
 theorem VisitScheme.density {v : Fin k → ℝ} (hu : 0 < u) (hκ : 0 < κ) (hH : 0 < H)
     (h : S.fits u D K J H κ v) :
     normalDensity 0 (fun _ => u.toNNReal) v ≤
       exp (4*J*κ*(H+κ)) * normalDensity 0 (fun _ => u.toNNReal) (S.swap D v) := by
-  obtain ⟨p,b,P,r,x,y,j,m,i,rfl,hr,ha⟩ := h
-  exact hr.exchange hu hκ hH ha
+  obtain ⟨p,b,P,r,x,y,j,m,L,C,rfl,hL,hr,ha⟩ := h
+  exact visit_many_exchange hr hL hu hκ hH ha
 
 theorem visit_exchange_probability {E : Set (Fin k → ℝ)} (hu : 0 < u)
     (hκ : 0 < κ) (hH : 0 < H) (hE : MeasurableSet E)

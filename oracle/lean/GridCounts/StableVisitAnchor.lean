@@ -68,6 +68,7 @@ theorem visitReady.anchor_fits (hr : visitReady u b P r (linePath p) D K J H κ 
     (hl' : y l' = u*(d.val+1:ℕ)) (hh' : y h' = u*(e.val+1:ℕ))
     (hs : ∀ n ∈ S, u*(n.val+1:ℕ) ∈ Icc (x l) (x h) ∩ Icc (y l') (y h')) :
     (visitAnchor u S a c d e ha hc hd he).fits u D K J H κ (lineSteps k 0 u p) :=
-  ⟨p,b,P,r,x,y,j,m,i,rfl,hr,visitAnchor_aligned p ha hc hd he hx hy hl hh hl' hh' hs⟩
+  ⟨p,b,P,r,x,y,j,m,{i},J,rfl,by simp,fun d h => (Finset.mem_singleton.mp h).symm ▸ hr,
+    (visitAnchor_aligned p ha hc hd he hx hy hl hh hl' hh' hs).many⟩
 
 end OracleCount.GridCone
