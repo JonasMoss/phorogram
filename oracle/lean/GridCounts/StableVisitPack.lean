@@ -19,15 +19,18 @@ noncomputable section
 namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
-def farVisitKnots (u L D : ℝ) (W : ℝ → ℝ) (y : ℕ → ℝ) (m : ℕ) :=
+def farVisitAt (u L D v : ℝ) (W : ℝ → ℝ) (y : ℕ → ℝ) (m : ℕ) :=
   (range m).filter fun i => ∃ x j, Route (latticeSites 0 u) 0 L x j ∧
-    BestPath (latticeSites 0 u) (fee W id 0) x j ∧ ∀ s ≤ j, 3*D < |y i-x s|
+    BestPath (latticeSites 0 u) (fee W id v) x j ∧ ∀ s ≤ j, 3*D < |y i-x s|
 
-variable {u L D d t : ℝ} {W : ℝ → ℝ} {y : ℕ → ℝ} {m i : ℕ}
+def farVisitKnots (u L D : ℝ) (W : ℝ → ℝ) (y : ℕ → ℝ) (m : ℕ) :=
+  farVisitAt u L D 0 W y m
 
-theorem Route.farVisit_cell (hy : Route (latticeSites 0 u) 0 L y m)
-    (hD : 0 < D) (hi : i ∈ farVisitKnots u L D W y m) :
-    ⌊y i/D⌋₊ ∈ (occupiedCells D y m).filter (deepVisitOpt u L D W) := by
+variable {u L D d t v : ℝ} {W : ℝ → ℝ} {y : ℕ → ℝ} {m i : ℕ}
+
+theorem Route.farVisitAt_cell (hy : Route (latticeSites 0 u) 0 L y m)
+    (hD : 0 < D) (hi : i ∈ farVisitAt u L D v W y m) :
+    ⌊y i/D⌋₊ ∈ (occupiedCells D y m).filter (deepVisitAt u L D v W) := by
   obtain ⟨him,x,j,hx,hb,hfar⟩ := mem_filter.mp hi
   have hi' := (mem_range.mp him).le
   have hc : y i < x j := (hy.mono (mem_range.mp him).le (le_refl m) (mem_range.mp him)).trans_eq
@@ -50,6 +53,11 @@ theorem Route.farVisit_cell (hy : Route (latticeSites 0 u) 0 L y m)
       x,j,hx,hb,s,hj,?_,?_⟩
     · linarith only [hn,h₁,hD]
     linarith only [hm,h₂]
+
+theorem Route.farVisit_cell (hy : Route (latticeSites 0 u) 0 L y m)
+    (hD : 0 < D) (hi : i ∈ farVisitKnots u L D W y m) :
+    ⌊y i/D⌋₊ ∈ (occupiedCells D y m).filter (deepVisitOpt u L D W) := by
+  exact hy.farVisitAt_cell (v:=0) hD hi
 
 private theorem Route.visit_credit (hy : Route (latticeSites 0 u) 0 L y m)
     (hD : 0 < D) (hd : 0 < d) (t : ℝ) (I : Finset ℕ) (a : ℕ)
@@ -84,25 +92,34 @@ private theorem Route.visit_credit (hy : Route (latticeSites 0 u) 0 L y m)
   exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right
     (show (∑ i ∈ I.erase r, (y (i+1)-y i)) ≤ D by linarith only [h₁,h₂,h₃]) (sq_nonneg _)) hd.le
 
-theorem Route.visit_pack (hy : Route (latticeSites 0 u) 0 L y m)
-    (W : ℝ → ℝ) (t : ℝ) (hD : 0 < D) (hd : 0 < d) :
-    ((farVisitKnots u L D W y m).card:ℝ) ≤ (m:ℝ) - bridgeClip t d y m +
-      (1 + D*t^2/d)*(((occupiedCells D y m).filter (deepVisitOpt u L D W)).card:ℝ) := by
-  let I := farVisitKnots u L D W y m
-  let C := (occupiedCells D y m).filter (deepVisitOpt u L D W)
+theorem Route.visit_pack_of_cells (hy : Route (latticeSites 0 u) 0 L y m)
+    (t : ℝ) (hD : 0 < D) (hd : 0 < d) {I C : Finset ℕ} (hi : I ⊆ range m)
+    (hf : ∀ i ∈ I, ⌊y i/D⌋₊ ∈ C) :
+    (I.card:ℝ) ≤ (m:ℝ) - bridgeClip t d y m + (1 + D*t^2/d)*C.card := by
   let f (i : ℕ) := min 1 ((y (i+1)-y i)*t^2/d)
-  have hf (i) (hi : i ∈ I) : ⌊y i/D⌋₊ ∈ C := hy.farVisit_cell hD hi
   have hcredit : (∑ i ∈ I, f i) ≤ (1+D*t^2/d)*C.card := by
     rw [← sum_fiberwise_of_maps_to hf,mul_comm,← nsmul_eq_mul,← sum_const]
     refine sum_le_sum fun a _ => hy.visit_credit hD hd t _ a ?_
-    intro i hi
-    obtain ⟨h₁,h₂⟩ := mem_filter.mp hi
-    exact ⟨mem_range.mp (mem_filter.mp h₁).1,h₂⟩
+    intro i hmem
+    obtain ⟨h₁,h₂⟩ := mem_filter.mp hmem
+    exact ⟨mem_range.mp (hi h₁),h₂⟩
   have hgap : (∑ i ∈ I, (1-f i)) ≤ ∑ i ∈ range m, (1-f i) :=
-    sum_le_sum_of_subset_of_nonneg (show I ⊆ range m from filter_subset _ _)
+    sum_le_sum_of_subset_of_nonneg hi
       (fun i _ _ => sub_nonneg.mpr (min_le_left _ _))
   simp only [sum_sub_distrib,sum_const,nsmul_eq_mul,mul_one,card_range] at hgap
   change (I.card:ℝ) ≤ (m:ℝ) - (∑ i ∈ range m, f i) + (1+D*t^2/d)*C.card
   linarith only [hcredit,hgap]
+
+theorem Route.visit_pack_at (hy : Route (latticeSites 0 u) 0 L y m)
+    (W : ℝ → ℝ) (t v : ℝ) (hD : 0 < D) (hd : 0 < d) :
+    ((farVisitAt u L D v W y m).card:ℝ) ≤ (m:ℝ) - bridgeClip t d y m +
+      (1 + D*t^2/d)*(((occupiedCells D y m).filter (deepVisitAt u L D v W)).card:ℝ) := by
+  exact hy.visit_pack_of_cells t hD hd (filter_subset _ _) fun _ h => hy.farVisitAt_cell hD h
+
+theorem Route.visit_pack (hy : Route (latticeSites 0 u) 0 L y m)
+    (W : ℝ → ℝ) (t : ℝ) (hD : 0 < D) (hd : 0 < d) :
+    ((farVisitKnots u L D W y m).card:ℝ) ≤ (m:ℝ) - bridgeClip t d y m +
+      (1 + D*t^2/d)*(((occupiedCells D y m).filter (deepVisitOpt u L D W)).card:ℝ) := by
+  exact hy.visit_pack_at W t 0 hD hd
 
 end OracleCount.GridCone
