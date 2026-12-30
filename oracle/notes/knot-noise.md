@@ -24,7 +24,9 @@ with [one-cell integrals](#integrating-a-certificate-row).
 The other [groups successive bins](#keeping-the-best-split-inside-each-group)
 into a matrix indexed by durations. With sixteen cells
 per floor, its [first 25 group sizes](#a-window-measured-from-the-preceding-cut)
-cannot meet the proposed budget (**Computer-assisted**). The
+cannot meet the proposed budget. Comparing
+[neighboring paths](#an-upper-bound-from-neighboring-paths)
+gives $P_G<1.267$ (**Computer-assisted** for both results). The
 [separate score estimates](#a-matrix-using-only-the-previous-duration)
 suggest a margin at sixteen cells per floor (**Simulation**).
 The [remaining calculation](#what-remains-to-certify) gives a
@@ -4978,6 +4980,184 @@ last step use the tangent to $\log w$ listed in the
 checker for each column of the table. The quadratic
 margin is positive for each individual integer $k$ in
 the column.
+
+#### An upper bound from neighboring paths
+
+**Result (Computer-assisted).** At $m=16,d=1.9$ we have
+$$
+ z_7<1.341,\qquad z_{64}<1.276,\qquad P_G<1.267 .
+$$
+In fact $z_k<1.267$ for all sufficiently large $k$.
+The [moving windows](#a-window-measured-from-the-preceding-cut)
+therefore put the seven-bin test strictly between $1.05$
+and $1.341$. The bounds use a signed matrix of order 253
+irrespective of group size. The [integer checker](../sim/homogeneous/check-local-filter.py)
+verifies the numerical inequalities. An independent AI agent
+checked the argument, tested the matrix against direct
+enumeration and reviewed the enclosures. No human has read this.
+
+**Why compare neighbors?** Bounding a maximum by a sum
+charges for both paths even if they always score alike.
+Instead put the square roots of the exponential weights
+in a vector. Take a difference along each movable cut,
+one coordinate at a time. A suitable normalization keeps
+the sum of squares an upper bound. This makes a saving
+when moving a cut by one site often changes little.
+
+**One coordinate.** Fix $p,q,s$ in the
+[grouped matrix](#keeping-the-best-split-inside-each-group).
+The first $k-2$ internal cut sites are the free coordinates.
+The remaining cut is fixed at $s-q$. For each feasible
+list put $X$ equal to the exponential of **half** its
+individual exponent in that matrix, including the common
+cell term. We want $E\max X^2$.
+
+Holding all other coordinates fixed, the possible sites
+for one cut form an integer interval. On that interval
+transform a vector $x$ to $y$ by
+$$
+ y_{\min}=x_{\min},\qquad
+ y_j=(x_j-r_jx_{j-1})/\sqrt{1-r_j^2}\quad(j>\min)
+$$
+with $0<r_j<1$. Here $\min$ denotes the lowest feasible
+site. Every row of the inverse has Euclidean norm one.
+Indeed in $x_j=\sqrt{1-r_j^2}y_j+r_j x_{j-1}$ the two
+terms use disjoint sets of $y$ coordinates. Apply these
+transforms from the first free cut to the last. On
+undoing them one at a time the maximum squared entry is
+bounded by a sum of squares on that coordinate, by
+Cauchy–Schwarz. More explicitly, reconstructing one
+original entry branches first over the possible values
+of the first cut, then over the second, and so on. At
+each branch the squared coefficients sum to one. Branches
+cannot meet again as later operations preserve every
+earlier choice. The inverse row still has norm one. Thus
+$$
+ \max X^2\ \le\ \sum_{\text{anchors }H} \widehat X(H)^2
+$$
+where $\widehat X$ is the transformed vector and each
+anchor is a feasible list of cut sites.
+
+**Two paths in the square.** Expand each transformed entry
+from the last free cut back to the first. If its anchor
+site is $H_i$, the site in the first path is $H_i-x$
+and in the second is $H_i-y$, with $x,y\in\{0,1\}$.
+All offsets at fixed cuts are zero. A state ending at
+the current cut is
+$$
+ (u,e,f,x,y),\qquad
+ 16\le u-x\le u-x+e\le32,\qquad
+ 16\le u-y\le u-y+f\le32 .
+$$
+Here $16\le u\le32$ is the preceding anchor duration and
+$e,f$ are the two offsets at its left endpoint. The
+inequalities check each gap first after shifting its right
+endpoint and then after shifting both. They are necessary
+and sufficient since expansion proceeds right to left.
+A transition goes to $(v_0,x,y,X',Y')$ with anchor duration
+$v_0$. The two pairs of durations
+at the current cut are
+$$
+ (p_1,a_1)=(u-x+e,v_0-X'+x),\qquad
+ (p_2,a_2)=(u-y+f,v_0-Y'+y).
+$$
+When deciding the first path's coefficient the left cut
+is still at its anchor and the right one has already
+moved. The two gaps before moving the current cut are
+therefore $u,w=v_0-X'$. At $u=16$ or $w=32$ it is the
+lowest site and only $x=0$ is possible, with coefficient
+one. Otherwise take
+$$
+ t=(b-u-w)/200,\quad r_j=2t/(1+t^2),\qquad
+ \text{coefficient}=
+ \begin{cases}
+ (1+t^2)/(1-t^2)&x=0,\\
+ -2t/(1-t^2)&x=1.
+ \end{cases}
+$$
+Use $w=v_0-Y'$ and $y$ for the second path. The tuning
+constant $b$ is specified below. Multiply both coefficients
+at each free cut. Fixed cuts use coefficient one.
+
+**Integrating a transition.**
+Put $\ell=\tfrac32(v-1-\log v)$ and $c=\theta h^{3/2}$.
+Use the two paths' average exponent. For the deterministic
+and radial terms multiply by
+$$
+ \exp\left\{(\ell-\beta zh)(a_1+a_2)/2
+              -\beta(A_{a_1}+A_{a_2})/2\right\}.
+$$
+This allocates the radial factors correctly in the product
+since the lengths in each path sum to $s$. Integrate cells
+from the earlier current cut to just before the earlier
+next cut, thus partitioning the cells without gaps. Relative
+to the current anchor these indices are
+$-\max(x,y)\le j<v_0-\max(X',Y')$.
+For path one put $i=j+x$. Its coefficients on the unit
+drop and rise, before multiplication by $c$, are
+$$
+ (p_1,a_1)\quad(i=0),\qquad
+ (-d,d)\quad(i\ne0),\qquad
+ d=\begin{cases}-p_1-2i&i<0,\\a_1-2i&i>0.\end{cases}
+$$
+The negative case is the preceding bin's last continuation.
+For path two use $j+y,p_2,a_2$. Average the two coefficient
+pairs. If both continue, integrate the normal increment
+to give $\exp(c^2\bar d^2/2)$. Otherwise use the same
+Maxwell moment as in the duration matrix with the averaged
+coefficients, which may be signed.
+
+**Matrix test.** Sum over anchors, including all feasible
+spans. Let $B$ take the first transition from
+$(p,0,0,0,0)$, $M$ a free transition, and $C$ the last
+transition into $(q,0,0,0,0)$. The coefficients at the
+first and last transitions are one. These definitions give
+$$
+ 0<T^{[k]}\le B M^{k-2} C\qquad(k\ge2)
+$$
+entrywise. There are 253 states and 16,005 allowed
+transitions of $M$. Its signs matter. The product is
+nonnegative by its sum of squares representation.
+
+The checker uses the following parameters and positive
+right vectors recorded in the code. The last column
+bounds the largest component ratio for the product.
+
+| $k$ | $z$ | $\beta$ | $v$ | $b$ | Ratio at most |
+|--:|--:|--:|--:|--:|--:|
+| 7 | 1.341 | 0.895 | 1.088 | 102 | 0.990158 |
+| 64 | 1.276 | 0.800 | 1.076 | 106 | 0.944234 |
+
+At $z=1.267$ with the second row's remaining parameters,
+take $\alpha=0.99910887$. The checker gives
+$$
+ \|M^5-\alpha M^4\|_\infty\le0.000464<1-\alpha .
+$$
+Indeed any eigenvalue $\lambda$ of modulus at least one
+would give $|\lambda|^4|\lambda-\alpha|\ge1-\alpha$,
+contradicting this norm bound. Thus $M^n\to0$, which
+proves the claim for sufficiently large groups. All the
+strict tests persist at slightly smaller $z$ by continuity.
+
+**Arithmetic.** The checker uses intervals in integer units
+of $10^{-85}$. It bounds $\pi$ by the alternating series in
+Machin's identity and $\log v$ by the series in $(v-1)/(v+1)$.
+For the exponential it divides the argument by 16, bounds
+the positive series by backward recursion, squares four
+times and takes the reciprocal. For the Maxwell moment
+normalize the two coefficients by 32, so the absolute
+homogeneous sum of degree $j$ is at most $j+1$. Use the
+absolute-normal recurrence with squared scale $32^2c^2\le2$.
+Starting at degree 200 the resulting absolute majorant has
+ratio below $1/2$ two terms apart. The checker bounds both
+tails and rounds every signed product outwards.
+
+For the norm test it also rounds $M$ to a matrix with
+denominator $10^{18}$, checking entry errors at most
+$10^{-18}$ and both maximum absolute row sums at most 13.
+It evaluates the residual of this matrix by exact integer
+products. Telescoping the powers adds at most
+$253(5\cdot13^4+4\cdot13^3)10^{-18}$ to the norm.
 
 #### Integrating all splits on the same cells
 
@@ -17643,7 +17823,8 @@ a smaller one using the [height menu](#reading-one-cell-at-a-time).
 **First calculation to try.** On the upper side, use
 [groups of bins](#keeping-the-best-split-inside-each-group).
 The [moving windows](#a-window-measured-from-the-preceding-cut)
-exclude all sizes up to 25. The
+exclude all sizes up to 25. The [squared norm test](#an-upper-bound-from-neighboring-paths)
+gives $P_G<1.267$ (**Computer-assisted**). The
 [full group samples](#integrating-all-splits-on-the-same-cells)
 suggest large gaps at those sizes. Probe much larger groups
 before attempting another integration. Estimate the whole
