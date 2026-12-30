@@ -7582,6 +7582,84 @@ Use the [fixed seed](../sim/homogeneous/local-seven-span-seed.bin) with
 python3 oracle/sim/homogeneous/check-seven-upper.py --span
 ~~~
 
+**Lower protocol (Simulation).** At fixed $s$, restrict the scalar
+maximum to lists whose incoming duration equals their
+final duration $q$. This cancels every price vector
+pointwise. Consequently the scalar test sum is at least
+$$
+ \sum_s E\exp\{\beta(\max_q J_{qqs}-zsh)+(v-1)R_s\}.
+$$
+This restriction still optimises all six cuts together.
+The maximum over $q$ is inside the expectation.
+This extension of the lower test has not had a separate
+AI review. No human has read this.
+
+Use the [matrix lower test](#a-sharper-statistical-test-at-seven-bins)
+with the same $v_0=1.073$, cell classes, representative
+units and integer rounding. Now draw all seven durations
+and $s$ cells, without the terminal drop. In the proposal
+set $B_0(p)=0$ instead of charging a final cell. For a
+path $\gamma$ let $\widehat X_\gamma$ omit both the
+incoming and terminal drops. Write $q(\gamma)$ for its
+final duration. In the maximum recursion add
+$q(\gamma)d_0$ on the last edge. In the sum recursion
+omit this term. Indeed the proposal starts with 21 and
+has log density relative to counting measure on $s$ and
+the class law bounded above by
+$$
+ B_7(21)+\kappa s+21b d_0+
+   \log\sum_\gamma \exp(b\widehat X_\gamma).
+$$
+Call the computed upper bound $U$. The same coefficient
+error bound of 96 units per cell applies since the
+initial drop now has a nonnegative coefficient and its
+representative rounds down.
+
+For an observation use lower bounds $r$ and $x$ on
+the conditional means of $R_s$ and $\max_q J_{qqs}-zsh$
+respectively. Use $r^+$ as the upper bound on the radial
+mean. Thus we can take
+$$
+ x=\max_\gamma(\widehat X_\gamma+q(\gamma)d_0)
+       -96s\,2^{-30}-zsh,\qquad
+ a=s\ell(v_0)-v_0r^+-U-\log96
+$$
+with downward rounding. Round $sh/2000$ up once for
+all thresholds. A batch uses the statistic
+$\sum_i\exp(a_i+\beta x_i+v r_i)$ on 96 draws.
+For any empirical probability vector $w$ with
+$\sum w_i x_i,\sum w_i r_i\ge0$, Jensen gives the lower
+bound $H(w)+\sum w_i a_i$ on its log for every
+$\beta,v>0$. Newton iteration suggests weights aiming at
+mean $10^{-4}$ in both coordinates. The checker rounds
+the unnormalised weights to integers and checks the two
+signs before using the bound. A failed check gives no
+rejection.
+
+**Error across the lower grid.** Test the 42 thresholds from 1.1470 through 1.1675
+in steps of 0.0005 on the
+same draw. Use the previous field walk with 231 coordinates,
+seven for durations and at most 224 for cells. Report the largest rejection, if any. Reject
+only if the sum of the lower log bounds capped at one
+exceeds 32 over 960 batches. The fixed-witness argument
+at the smallest true null still applies, since the same
+proposal and the same upward distance rounding are used
+throughout. With $P=2^{61}-1$ the familywise error is at most
+$$
+ e^{-32}\big[(1+1/P)^{231}+3\cdot230/P\big]^{960}
+ <1.27\cdot10^{-14}.
+$$
+Adding this to the preceding three guarantees leaves
+the joint error below $10^{-12}$. The [driver](../sim/homogeneous/check-seven.py)
+and [integer evaluator](../sim/homogeneous/check-seven.cpp)
+use 17,192 fresh bytes from one call to `os.urandom` after the
+protocol is fixed. Do not redraw. Replay
+`local-seven-span-lower-seed.bin` with
+
+~~~sh
+python3 oracle/sim/homogeneous/check-seven.py --span
+~~~
+
 #### The next term in the distance rule
 
 **Result (Paper).** At $m=16,d=1.9$ write $M=408$ for the

@@ -1,4 +1,4 @@
-"""Replay a statistical lower test for the seven-bin matrix. See knot-noise.md."""
+"""Replay statistical lower tests for the seven-bin rules. See knot-noise.md."""
 from argparse import ArgumentParser
 from fractions import Fraction as F
 from pathlib import Path
@@ -32,17 +32,20 @@ def table():
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--pilot", action="store_true", help="use synthetic words only")
-    pilot = parser.parse_args().pilot
+    parser.add_argument("--span", action="store_true", help="test all prices for the scalar span rule")
+    args = parser.parse_args()
     src = Path(__file__).with_suffix(".cpp")
-    seed = src.with_name("local-seven-seed.bin")
-    if not pilot:
-        assert seed.stat().st_size == 8*(199+2*(640-1))
+    seed = src.with_name("local-seven-span-lower-seed.bin" if args.span
+                         else "local-seven-seed.bin")
+    flags = ["-DSPAN_ONLY"] if args.span else []
+    if not args.pilot:
+        assert seed.stat().st_size == 8*((231+2*(960-1)) if args.span else (199+2*(640-1)))
     with TemporaryDirectory() as work:
         binary = Path(work) / "seven"
         run(["g++", "-std=c++17", "-O3", "-Wall", "-Wextra",
              "-fsanitize=undefined,float-cast-overflow", "-fno-sanitize-recover=all",
-             src, "-o", binary], check=True)
-        run([binary] if pilot else [binary, seed], input="".join(table()), text=True, check=True)
+             *flags, src, "-o", binary], check=True)
+        run([binary] if args.pilot else [binary, seed], input="".join(table()), text=True, check=True)
 
 
 if __name__ == "__main__":
