@@ -854,7 +854,16 @@ $0\le P_n\log(G_m/H_m)-\log(1-1/n)$ is at most
 $\sum_{u_j>0}u_j/(mn(1-1/n)u_j)\le1/(n-1)$.
 Thus switching conventions changes $S_m$ uniformly by $O(1/n)$.
 
-**Local calibration.** Uniformly for $m\le n^{2/3}$,
+**Lean.** The cellwise Taylor estimates in sections 13.2 and 15.1
+are [<code>OracleCount.RegularSecond.AIC.LogScore.cell_bounds</code>](../lean/RegularSecond/AIC/LogExpansion.lean).
+For $p,m>0$ and $|e|=|u-p|\le p/2$, the forward and reverse cell
+deviances differ from $e^2/(2p)$ by at most $2|e|^3/p^2$ and
+$4|e|^3/p^2$, respectively. The cubic approximation to
+$e\log(mu)$ below has error at most $2|e|^4/p^3$. The probability
+and expectation arguments that follow are on paper. No human has
+read this proof. Build with <code>lake build RegularSecond.AIC.LogExpansion</code>.
+
+**Paper.** **Local calibration.** Uniformly for $m\le n^{2/3}$,
 $$
  p_m^*=(m-1)/n+O(m^2/n^2).
 $$
