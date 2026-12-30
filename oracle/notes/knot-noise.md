@@ -5197,6 +5197,205 @@ over. In particular, convergence of the full calculation does
 not give convergence of certificates with this memory to the
 same number if $E Q_{23}>r_*$.
 
+#### Paying for a path one observation at a time
+
+**Proposition (Paper).** Suppose a finite layered graph reads
+a word of observations and the least cost of a complete path
+reading the word is $f$. There can be many paths for the
+same word. Independently of this minimisation, maintain an
+observable record of the past, for instance the last few
+letters. Suppose the true mass $\mu_t(o,e,o')$ of each
+transition from record $o$ to record $o'$ reading $e$ is
+available at each time $t$. Use a layered graph for the
+records too, so a sequence of compatible transitions determines
+an allowed observation history. The laws may be unnormalised.
+An independent AI agent checked this proof. No human
+has read this.
+
+For a certificate choose real potentials $\psi_t(o,i)$ on
+record and cost-graph vertex pairs, zero at both ends.
+For every record transition and every cost-graph edge
+$i\to j$ reading the same letter with cost $c$, impose
+$$
+ r_t(o,e,o')\le c+\psi_t(o',j)-\psi_{t-1}(o,i).
+$$
+Maximise $\sum_{t,o,e,o'}\mu_t(o,e,o') r_t(o,e,o')$.
+The result is a lower bound on the integral of $f$.
+Indeed the potentials telescope on every complete path.
+It suffices to include compatible pairs of transitions,
+keeping the allowed initial and terminal vertices.
+
+The optimum is exactly the least integral of $f$ over all
+laws on allowed histories with the given one-step masses,
+provided at least one such law exists and $f$ is finite
+on the allowed histories. To see this, take the dual linear
+program. It assigns nonnegative flow to pairs of edges.
+The constraints for $r$ fix the record transition masses
+and those for $\psi$ conserve flow at each interior pair
+of vertices. Decomposing a flow into complete paths gives
+a law with the required masses and cost at least its
+integral of $f$. Conversely send each history's mass
+along one cheapest path. Thus the optimum is also the
+best integral obtainable by a sum of credits on these
+record transitions bounded by $f$ on every allowed path.
+Full records of the past give the exact answer. A shorter
+record can permit an adverse dependence between different
+parts of the word.
+
+For the [positive quadrature](#integrating-rounded-extrema),
+let each observable record include the current endpoint node.
+Multiply the forward prefix weights at the record by the
+transition weights and the backward sum of all suffix weights
+at the destination to get the full transition masses. If $0\le f\le C$ is a function
+of the labels alone lower bounding $V$, subtract $C$ times
+the quadrature error for $[0,1]$ functions. This uses the
+error bound on $f$ itself. Individual credits may be signed
+and depend on the quadrature nodes. To retain only a subset
+of words, adjust the transition masses to that subset first
+and use zero cost on omitted words.
+
+**Consecutive signs.** For independent fair signs use the
+previous $k-1$ signs as the record, keeping the full prefix
+until available. The edge masses from step $k$ onward are
+exactly $2^{-k}$ per length-$k$ word, and the earlier masses
+are determined by these. The optimum therefore tests the
+best sum of functions of $k$ consecutive signs. For any trial
+credits, subtracting them from the cost edges and finding
+the cheapest complete path gives a correction to add to their
+integral on the probability scale. This preserves the lower
+direction. For an upper bound take a nonnegative weighted
+collection of whole words using no more than the available
+mass of each length-$k$ block at each step. The residual
+block masses have equal overlapping marginals at each join.
+So one can complete them to a probability law, for instance
+by dividing each outgoing mass by the remaining mass at
+the common record when positive. Charge any uniform upper
+bound on $f$ to the added mass.
+
+**Threshold on the binary walks (Computer-assisted).** Use the
+[variance-matched walks](#merging-paths-on-a-binary-walk) and let
+$A_k$ be the best mean of an additive lower bound on the loss
+whose summands use at most $k$ consecutive signs. Each summand may
+use a different interval. The least $k$ with $A_k>r_*$ is four
+at $m=2$ and eight at $m=3$. This concerns the finite walks only.
+An independent AI agent checked the calculation. No human has
+read this.
+
+| $m$ | $k$ | Decision nodes with memory, summed over layers before the sink | $10^6 A_k$ between |
+|--:|--:|--:|--:|
+| 2 | 3 | 175 | 788007 and 788008 |
+| 2 | 4 | 250 | 860874 and 860875 |
+| 3 | 6 | 11305 | 788010 and 788011 |
+| 3 | 7 | 12453 | 812877 and 812878 |
+| 3 | 8 | 14580 | 827065 and 827066 |
+
+Run `uv run oracle/sim/homogeneous/check-local-context.py`.
+The [checker](../sim/homogeneous/check-local-context.py)
+attaches the last $k-1$ signs to each reachable diagram node
+and uses the transition flow calculation above. At each step
+require equal total positive and negative flow after each observed
+context, summing over the hidden nodes. Induction gives uniform
+block frequencies, and conversely those frequencies imply the
+equalities. The optimiser proposes certificates in both directions.
+Verification uses integers.
+
+For the lower bound, use signed credits equal to the new sign
+times a price for its context, rounded to units of $1/(2^{20}D)$.
+Their means vanish. Subtract them from the edges and compute the
+least remaining cost with the initial offset included. For the
+upper bound request total flow $2^k$ and round down to nonnegative
+capacities in units of $2^{-36}$. Forward, pass no more than the
+flow available at each vertex. Backwards from the sink, keep only
+flow that reached it. The retained integer flow decomposes into
+complete paths. Let $B$ be the larger of $2^{36}$ and the
+maximum retained multiplicity of any $k$-sign word at any step.
+Complete to total $2^k B$ by the residual construction. Every
+added path costs at most $1.9^2/3+m/1.9<3$, using the two-width
+ceiling and the bound on the average noise from a single step.
+Finally $A_k$ is nondecreasing and $r_*^3=9/16$.
+
+**Cost graphs for continuous cuts (Paper).** With $m$ time cells
+per floor and $G$ height strips, use the [geometry of the
+adaptive search](#refining-only-triples-with-a-continuation)
+and a finite menu of $J$ pairs $(z,p)$ of separator and slope.
+There is a graph of width $O((mG^2)^{6+3J})$ at fixed $J$
+giving a lower bound on $V$. This bound on width can still
+be very large. The construction checks all single-witness
+comparisons and the following subset of two-witness ones.
+It admits convergent refinements. An independent AI agent checked
+this proof. No human has read this.
+
+Use the full cell interval for every old cut and enclose its
+noise height between the outside label boundaries. At the
+right endpoint use a singleton time with the last
+cell's height enclosure. A witness is an attained extremum,
+enclosed by its time cell and its own height strip. Use
+closed rectangles. On each old edge take an upper bound on
+its score $F_1$ and a lower bound on its contribution to $V$
+by the supremum and infimum on the rectangle pair restricted
+to legal widths. Empty pairs are forbidden. Write $U$ for
+the sum of the score upper bounds on the old pair or triple.
+Inspect every witness strictly between outside cuts $a,b$
+whose two gaps are at least one on the whole rectangles.
+Reject if a lower bound for the score of the resulting split
+exceeds $U$, using the sum of the two infima.
+
+For three bins try also the following comparisons against
+the old triple. For each $(z,p)$ retain the largest
+$$
+ A=\inf\{ F_1(a,u)-2pY(u)+p^2u\}
+$$
+over witnesses $u$ with $a+1\le u\le z$ throughout the
+rectangles. On each later witness $v$ with $z+1\le v\le b-1$
+throughout, reject if
+$$
+ A+\inf\{ F_1(v,b)+2pY(v)-p^2v\}>U .
+$$
+Take both infima over the indicated rectangles, and the
+empty maximum as $-\infty$. Here $Y=B+d^{3/2}x^2/2$.
+The two terms use the supporting affine lower bound for
+the middle score
+$F_1(u,v)\ge2p(Y(v)-Y(u))-p^2(v-u)$.
+The gap in the separator ensures that every retained first
+witness is compatible with every tested second witness.
+Thus these checks can never reject a passing list.
+
+Guess the next three cut cells and their full labels when
+a triple starts, and require the guesses to match the
+letters when read. Guess shared cuts only once, stopping
+at the first cut in the right strip. The current triple
+checks start at its first cut. Keep the two pair comparisons
+as well. There are at most three unfinished triples, spanning
+at most six cuts after a cell is processed. Each cut record
+has $O(mG^2)$ possibilities. At fixed cuts and menu entry
+the stored maximum is one of $O(mG^2)$ values, since a
+witness is specified by one cell and its label pair.
+This proves the width estimate. Charge each completed bin
+its lower cost once. Minimising over complete paths then
+gives the claimed lower bound.
+
+For convergence let the time and height meshes tend to
+zero, expanding the height range to infinity, and let the
+menus approximate every fixed separator and slope.
+For any fixed continuous path with a passing list, extract
+a subsequence of cheapest surviving lists with fixed count
+and converging cuts. Their edge extrema converge to the
+scores and costs of the limiting list by uniform continuity.
+Any strict improvement at the limit can be made with widths
+strictly above one by mixing with equal widths. The only
+possible exception, three new bins on a span of three,
+cannot give a strict improvement. Approximate each new
+cut by a witness in the containing cell. For three bins
+choose a separator strictly between the first new cut
+and the second minus one and take the actual middle
+slope. A nearby menu entry and sufficiently fine cells
+then give a rejection, a contradiction. The graph minima
+therefore converge to $V$ on such paths, and in mean for
+Brownian motion by the integrable bound from the path
+range, using zero outside the height cutoff. This convergence
+concerns the graph minima before limiting the observable
+records.
+
 #### The number of histories needed for exact grouping
 
 **Theorem (Paper).** At $d=1.9$ and zero price use $m\ge4$
