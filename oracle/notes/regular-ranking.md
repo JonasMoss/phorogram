@@ -1161,7 +1161,7 @@ Gaussian bridge and gives the exact correction for removing the
 bridge. Sections 15.6 and 15.7 give the quadratic and linear
 correlation limits. Section 15.8 combines them on a common
 refinement. Section 15.9 gives the centered Gaussian extrema.
-Next bound the window average and transfer the extrema to the
+Section 15.10 controls the average. Next transfer the extrema to the
 sample scores. The sharp bias expansion, gain asymptotics and
 exclusions outside the menu remain open in Lean.
 
@@ -1754,4 +1754,21 @@ $\log N_n/\log a_n\to p$. This identifies the level for the
 centered noise. The deterministic risk differences in the tilted
 score still enter the selection problem.
 Build with <code>lake build RegularSecond.AIC.LogBand</code>.
+No human has read this proof.
+
+### 15.10 From centered likelihood extremes to score differences
+
+**Lean.** Keep the density, scale and refinement of section 15.8.
+For fixed $t$, on any eventually nonempty deterministic finite
+window with $\sup_{m\in W_n}|m/a_n-1|\to0$,
+[<code>LogScore.average_small</code>](../lean/RegularSecond/AIC/LogAverage.lean)
+gives $\overline X(t)=o_p(g_n)$ with $g_n$ as in section 15.9.
+The variance of the average is bounded by the largest individual
+variance and the operator norm is bounded by $|1+t|/(2n)$.
+The Gaussian tail estimate therefore applies at a diverging
+multiple of the standard deviation bound.
+[<code>LogScore.point_small</code>](../lean/RegularSecond/AIC/LogAverage.lean)
+applies the same argument to a singleton chosen deterministically
+from a growing local window. No independence between grids is used.
+Build with <code>lake build RegularSecond.AIC.LogAverage</code>.
 No human has read this proof.
