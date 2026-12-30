@@ -944,54 +944,54 @@ argument. No human has read it.
 
 ## 8. A finite test for templates of one pattern
 
-**Paper.** Suppose each pattern of the finite nonempty old menu $S$
-comes from some nontrivial finite tree of a fixed $k$-piece pattern
-$\pi$. Call these trees templates. The ordered lengths determine each
-tree uniquely, by reading the first split and recurring inside its
-pieces. Put $T=S\cup\{\pi\}$. Expanding the templates gives ordinary
-$\pi$-trees. No independent AI referee has checked the proof below.
-No human has read this section.
+**Proposition 11 (Lean).** Suppose every pattern in the finite nonempty
+menu $S$ is the ordered vector of leaf lengths of a nontrivial finite
+tree of one fixed $k$-piece pattern $\pi$. Call the trees templates.
+Put $T=S\cup\{\pi\}$. Expand an $S$-tree by substituting the template
+for each split. Then $P_T=P_S$ exactly when **every** finite $\pi$-tree
+occurs as the entire subtree below some node of some expansion.
+Otherwise there is a $d>0$ with $P_T(t)\le P_S(t)-d$ for every $t$.
+A terminating test uses only the ordered shapes.
 
-**Proposition 11.** The profiles agree exactly when every finite
-$\pi$-tree occurs as the entire subtree below some node of some expanded
-$S$-tree. Otherwise there is a uniform strict gain. This test terminates
-by the finite procedure below. It depends only on the ordered shapes.
+[TemplateProfile](../lean/Patterns/TemplateProfile.lean) proves the
+criterion (`Template.criterion`) and connects the executable test to
+both outcomes (`Template.decision`). In
+[TemplateCells](../lean/Patterns/TemplateCells.lean),
+`Template.Represents` identifies the leaf intervals of a template on
+$[0,1]$ with the cells of the old pattern. The endpoints encode the
+order. This correspondence holds on every root by affine scaling.
+`Template.expand` and `Template.contract` preserve the bins in both
+directions. No human has read these proofs.
 
-*Equality.* A subtree occurrence gives exact visibility by clipping to
-that node, even if it lies halfway through a template. Apply Theorem 10.
+*Equality.* Expand any $T$-tree to a $\pi$-tree. Given an occurrence,
+choose the enclosing root so that the node in question spans $[0,1]$.
+Work upwards one edge at a time, dividing the width by the child's
+relative length and shifting the left endpoint accordingly. Clipping
+now gives exact visibility, even halfway through a template. Apply
+Theorem 10.
 
-*Strictness.* Suppose $U$ never occurs. On $[0,L]$, $L>1$, take the
-first nodes $Q$ of length at most one in the full $\pi$-tree. Write
-$\lambda=\min_i p_i$, so $\lambda\le |Q|\le1$. On the bridge inside
-$Q$, with probability bounded below uniformly, **every** $\pi$-tree
-different from $U$ costs at least $d>0$ more than $U$. Indeed, prescribe
-a bridge zero at all knots of $U$ and high at the first split points
-inside each leaf of $U$. A different tree either coarsens $U$ strictly
-or contains one of these high points. Use the bias gap in the first
-case and Cauchy–Schwarz in the second. A small uniform tube suffices
-by the finitely many marks, as in section 5. Rescale the bridge by
-$\sqrt{|Q|}$, so its law is fixed and the bias multiplier is bounded
-below by $\lambda^3$. The endpoint increment adds the same noise
-charge to every partition.
+*Strictness.* Let $U$ be a missing tree. Two facts about
+[windows at base nodes](../lean/Patterns/TemplateWindow.lean) suffice.
 
-Call $Q$ good if this event holds and at every strict ancestor $A$
-the immediate net saving from one split is at least
-$\beta |A|^3/2$, where $\beta=(1-\sum_i p_i^3)/12$. As in section 5,
-the ancestor contrasts are independent of the bridge and of one
-another. The thresholds for the $\chi^2_{k-1}$ variables grow at least
-geometrically. The product of the probabilities is positive uniformly
-in $L,Q$.
+1. On a fixed root, the marks of $U$ are separated by a positive
+   Hausdorff distance from those of every other $\pi$-tree
+   (`Template.isolated`). A leaf and a split are distinguished by
+   the first interior cut. If both trees split, matching passes to
+   each child at the same tolerance. A witness outside that child
+   can be moved to the nearer endpoint, which both trees mark.
+   Take the minimum of the finitely many tolerances in the induction.
+   This also proves that the ordered lengths determine the shape.
+2. Each window chosen by `Window.place_at` lies at a node of the
+   base tree, since each old split follows base splits. Any competing
+   expansion on the same root either stops above the window or
+   reaches it. Clipping gives just the two endpoints in the first case
+   and the marks of an occurring subtree in the second
+   (`Template.extract`). The leaf itself always occurs.
 
-Compare any expanded old tree with an unrestricted $\pi$-tree on the
-same path. At each good $Q$ reached, replace its subtree by $U$.
-At any earlier terminal $A$ covering good nodes, split just once.
-The latter saves at least $\beta |A|^3/2$, and there are at most
-$|A|/\lambda$ good nodes beneath it. The replacements are disjoint
-and give at least $\min(d,\lambda\beta/2)$ per good node. Take the
-infimum and then the expectation. There are at least $L$ candidate
-nodes and each has probability bounded below of being good. This
-proves the strict gap per unit length and hence for the profiles.
-$\square$
+After rescaling the window to $[0,1]$, neither case can approximate
+$U$ within its fixed tolerance. This is exactly the separation needed
+by `Window.forces_at` in section 7.2. The same probability bound and
+summation give the uniform gap (`Template.missing_gain`).
 
 **Procedure (Lean).** [Template](../lean/Patterns/Template.lean)
 proves the finite test for occurrence (`Template.complete_iff`).
@@ -1019,7 +1019,7 @@ state, by induction on the input.
 
 ### Three patterns suffice for halving
 
-For halving take
+**Paper.** For halving take
 $$
  S=\{(1/4,1/4,1/2),\ (1/2,1/4,1/4),\ (1/4,1/4,1/4,1/4)\}.
 $$
@@ -1049,4 +1049,4 @@ for $z>1/4$. Some tree is therefore missing, and Proposition 11 applies.
 * **Is the profile nonconstant for every discrete group?** Proved for $k$ equal pieces, for every $k\ge2$.
 * **Menus without (0).** For each finite submenu $\mathcal S'$ the risk is asymptotically at most the integral in (1) with $P_{\mathcal S'}$. With arbitrarily small pieces the lower bound needs a new way to handle very thin cells, and that a profile exists is itself open.
 * **Is halving the best single pattern?**
-* **Lean.** Formalization remains open for almost sure convergence, infinite menus with (0), Theorems 5 and 9, [Theorem 10 for infinite menus](#lean-work-remaining), and Proposition 11.
+* **Lean.** Formalization remains open for almost sure convergence, infinite menus with (0), Theorems 5 and 9, and [Theorem 10 for infinite menus](#lean-work-remaining).

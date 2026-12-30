@@ -26,7 +26,7 @@ public import Patterns.WindowPlace
 public import Patterns.WindowDebit
 public import Patterns.WindowCharge
 public import Patterns.WindowStrict
-public import Patterns.Template
+public import Patterns.TemplateProfile
 
 /-! # The recursive oracle that cuts into several pieces
 
@@ -44,6 +44,8 @@ pattern of the menu. It knows the density and the sample.
 * `Window.dichotomy` proves that for nested finite menus, visibility decides between equal Brownian
   profiles and a uniform strict gain. `Window.third_gain` applies the strict case to halving
   with an additional cut at one third.
+* `Template.decision` decides profile equality or uniform gain when adding the base pattern
+  to a finite menu of its templates.
 
 The files are:
 
@@ -66,6 +68,8 @@ The files are:
 * `WindowDebit` and `WindowCharge` charge the gap to every old competitor, at most one per leaf.
 * `WindowStrict` proves that an invisible tree forces a uniform saving at every phase.
 * `Template` decides whether every ordered tree occurs in some expansion.
+* `TemplateCells` relates expansions to bins. `TemplateWindow` isolates each fixed shape.
+* `TemplateProfile` proves Proposition 11 using the finite test and reachable windows.
 * `Group`, `GroupRisk`: adding a missing split can have vanishing mean advantage.
 * `GroupWindow`: the missing midpoint split is visible in a double-length interval.
 * `Prune`, `Value`: short nodes can be pruned, wide bins can be cut, and few trees remain.
