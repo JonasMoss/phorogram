@@ -40,6 +40,7 @@ public import RegularSecond.AIC.LogGlobal
 public import RegularSecond.AIC.LogExpected
 public import RegularSecond.AIC.LogTilt
 public import RegularSecond.AIC.LogBridge
+public import RegularSecond.AIC.LogTransfer
 public import RegularSecond.Noise.Share
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main

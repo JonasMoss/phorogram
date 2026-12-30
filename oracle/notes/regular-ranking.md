@@ -1436,3 +1436,30 @@ and $\delta=n^{-7/24}\le1/2$. Indeed $|u_j-v_j|\le\delta^2p_j$,
 so factoring the difference of squares costs at most $2\delta^3p_j$
 per cell. Build with <code>lake build RegularSecond.AIC.LogBridge</code>.
 No human has read this proof.
+
+**Lean.** [<code>LogScore.transfer</code>](../lean/RegularSecond/AIC/LogTransfer.lean)
+compares sample events to events for a single Gaussian bridge.
+Take any common refinement $M$ of the integer menu, for example $n!$
+for large $n$. Use the cumulative Gaussian bridge $H$ in count units
+and the preceding $v_j$. Write
+$$
+ Z^H_m=\sum_j (v_j-p_j)^2/(2p_j),\quad
+ L^H_m=B_m+Z^H_m,\quad
+ S^H_m=-\sum_j v_j\log(mp_j)+(m-1)/n-Z^H_m.
+$$
+Suppose a measurable sample event $E$ forces a measurable cumulative
+path event $S$ for every path satisfying, simultaneously over the menu,
+$$
+ |L_m-L^H_m|\le4n^{-7/8},\qquad
+ |C_m-S^H_m|\le7n^{-7/8},\qquad
+ |S_m-S^H_m|\le27n^{-7/8}
+$$
+on samples in $(0,1]^n$. Here $C_m$ is unshifted classical AIC and
+the last inequality applies to both perfect scores. Then
+$P(E)\le P(H\in S)+A/n^{18}$ for all sufficiently large $n$.
+The KMT comparison costs $O(n^{-18})$ for a sufficiently large
+constant times $\log n$ in cumulative error. The cell budget holds
+for every such fixed constant. Outside the exceptional cell event
+the two deterministic bounds above and local calibration apply.
+Build with <code>lake build RegularSecond.AIC.LogTransfer</code>.
+No human has read this proof.
