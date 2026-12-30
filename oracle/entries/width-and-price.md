@@ -328,6 +328,9 @@ Four consequences are useful here.
 
 * **Is the largest count best?** For $f=\frac12+x$ it is a strict local minimum of the limiting loss as a function of $kw$ at every $c>0$.
   At small fixed $c$ a much smaller count wins (Paper, [proof](../notes/count-optimism.md#does-perfect-cic-take-the-largest-count), refereed by an AI agent).
+  The exclusion covers $0<c\le1/25$ ([Paper](../notes/count-optimism.md#a-fixed-count-fraction-without-the-airy-estimate))
+  and $0<c\le1/12$ ([Computer-assisted](../notes/count-optimism.md#an-exclusion-through-one-twelfth)).
+  The [Lean checks](../lean/HistogramAIC/CountRange.lean) take the stochastic bounds as inputs.
   On a mesh of $w/256$ the ordinary price 9 beats the maximum at $c=0.4$, using about 11 percent of the available bins.
   At $c=1$ the maximum beats all 16 prices tried from $-80$ to $12$ (Simulation, [table and code](../notes/count-optimism.md#slope-and-mesh-check)).
   Whether it is globally best at $c=1$ with real cuts remains open.
