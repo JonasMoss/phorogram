@@ -16,19 +16,17 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.GridCone
 
-theorem visit_inner_total {ι : Type} {X Y : VisitSections ι} {Z : Finset ℝ}
-    {W : ℝ → ℝ} {F G : ℝ} (hF : 1 ≤ F)
-    (h₁ : X.endBound Y Z F G) (h₂ : Y.endBound X Z F G)
+theorem visit_inner_rival {ι : Type} {X Y : VisitSections ι} {Z : Finset ℝ}
+    {W : ℝ → ℝ} {F G : ℝ}
+    (h₂ : Y.endBound X Z F G)
     (I : Finset (ι × VisitRegion Z)) (U V : ι × VisitRegion Z → Finset ℕ)
-    (hu : ∀ i ∈ I, U i ⊆ X.piece Z i) (hv : ∀ i ∈ I, V i ⊆ Y.piece Z i)
+    (hv : ∀ i ∈ I, V i ⊆ Y.piece Z i)
     (hfree : ∀ i ∈ I, visitFreeEnd W X.x Y.x X.j Y.j (U i) (V i)) :
-    ∑ i ∈ I, (((U i).card:ℝ) + (V i).card) ≤
-      3*G + F*(6*(I.card:ℝ) + 2*∑ i ∈ I, ((visitInnerEnd X Y (U i) (V i)).card:ℝ)) := by
+    ∑ i ∈ I, ((V i).card:ℝ) ≤
+      2*G + F*(4*(I.card:ℝ)) + ∑ i ∈ I, ((visitInnerEnd X Y (U i) (V i)).card:ℝ) := by
   let M i := visitInnerEnd X Y (U i) (V i)
   let L i := (V i).filter fun n => ∀ a ∈ U i, Y.x n < X.x a
   let R i := (V i).filter fun n => ∀ a ∈ U i, X.x a < Y.x n
-  have hm := h₁ U M I hu (fun i hi l hl r hr n hn h₃ h₄ =>
-    mem_filter.mpr ⟨(hfree i hi).1 l hl r hr n hn h₃ h₄,l,hl,r,hr,h₃,h₄⟩)
   have hl : (∑ i ∈ I, ((L i).card:ℝ)) ≤ G + F*(2*(I.card:ℝ)) := by
     suffices h : ∀ i ∈ I, visitContains Y.x X.x X.j (L i) ∅ by
       simpa using h₂ L (fun _ => ∅) I
@@ -59,9 +57,25 @@ theorem visit_inner_total {ι : Type} {X Y : VisitSections ι} {Z : Finset ℝ}
     exact_mod_cast (card_le_card hcov).trans
       ((card_union_le _ _).trans (Nat.add_le_add_right (card_union_le _ _) _))
   have hs := sum_le_sum hcount
-  simp only [sum_add_distrib] at hs ⊢
+  simp only [sum_add_distrib] at hs
+  change _ ≤ 2*G + F*(4*(I.card:ℝ)) + ∑ i ∈ I, ((M i).card:ℝ)
+  linarith only [hs,hl,hr]
+
+theorem visit_inner_total {ι : Type} {X Y : VisitSections ι} {Z : Finset ℝ}
+    {W : ℝ → ℝ} {F G : ℝ} (hF : 1 ≤ F)
+    (h₁ : X.endBound Y Z F G) (h₂ : Y.endBound X Z F G)
+    (I : Finset (ι × VisitRegion Z)) (U V : ι × VisitRegion Z → Finset ℕ)
+    (hu : ∀ i ∈ I, U i ⊆ X.piece Z i) (hv : ∀ i ∈ I, V i ⊆ Y.piece Z i)
+    (hfree : ∀ i ∈ I, visitFreeEnd W X.x Y.x X.j Y.j (U i) (V i)) :
+    ∑ i ∈ I, (((U i).card:ℝ) + (V i).card) ≤
+      3*G + F*(6*(I.card:ℝ) + 2*∑ i ∈ I, ((visitInnerEnd X Y (U i) (V i)).card:ℝ)) := by
+  let M i := visitInnerEnd X Y (U i) (V i)
+  have hm := h₁ U M I hu (fun i hi l hl r hr n hn h₃ h₄ =>
+    mem_filter.mpr ⟨(hfree i hi).1 l hl r hr n hn h₃ h₄,l,hl,r,hr,h₃,h₄⟩)
+  have hs := visit_inner_rival h₂ I U V hv hfree
+  rw [sum_add_distrib]
   have hnonneg : 0 ≤ ∑ i ∈ I, ((M i).card:ℝ) := by positivity
   change _ ≤ 3*G + F*(6*(I.card:ℝ) + 2*∑ i ∈ I, ((M i).card:ℝ))
-  linarith only [hs,hm,hl,hr,mul_le_mul_of_nonneg_right hF hnonneg]
+  linarith only [hs,hm,mul_le_mul_of_nonneg_right hF hnonneg]
 
 end OracleCount.GridCone

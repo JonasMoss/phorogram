@@ -38,6 +38,8 @@ def VisitWitness.boundedEnds
   ∃ Z : Finset ℝ, (Z.card:ℝ) ≤ 12*E ∧ X.agree Y Z ∧
     X.left.pieceWidths Z n t d H ∧ Y.right.pieceWidths Z n t d H ∧
     (∀ i, visitReturns (linePath p) B 0 X.left Y.right Z i = ∅) ∧
+    ((Fintype.card ↥A.blocks:ℝ) ≤ E ∧ ∃ G : ℝ,
+      Y.right.endBound X.left Z F G ∧ T/16 + 2*(3*G+F*(20*(12*E))) ≤ T/8) ∧
     visitHighEnds (linePath p) (linePath w) X.left Y.right Z σ M F η F 1 B (T/16)
 
 theorem VisitWitness.bounded_ends
@@ -68,7 +70,7 @@ theorem VisitWitness.bounded_ends
     hj hm hc' hF hM hσ hη (hf Z).1 (hf Z).2 (T:=T/8)
     ((add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left
       ((add_le_add hx hy).trans_eq (two_mul _).symm) (by positivity))) hc).trans ha)
-  refine ⟨Z,hc,?_,hw,hw',hret,?_⟩
+  refine ⟨Z,hc,?_,hw,hw',hret,⟨hi,G,(hf Z).2,he⟩,?_⟩
   · intro i
     obtain ⟨e,f,hx',hy'⟩ := hag i
     exact ⟨e,f,fun j h₁ h₂ hn => hx' j h₁ h₂ (fun h => hn (hZ h)),
