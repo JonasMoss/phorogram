@@ -227,6 +227,26 @@ open OracleCount.GridCone
 #print bridgeMatch
 #print StableBridge
 #check noJump_iff_stableBridge
+#print pinsWide
+#print widePins
+#check stable_pin_sites
+#check stable_pin
+#print pinValue
+#print pinCost
+#check stable_pin_price
+#check stable_pin_gap
+#print pinSuccess
+#print StablePins
+#check noJump_iff_stablePins
+#print pinNext
+#print pinToll
+#print pinCharge
+#check Route.pin_cost_sum
+#print pinTail
+#check stable_pin_tail
+#print pinTailSuccess
+#print StablePinTail
+#check noJump_iff_stablePinTail
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1217,3 +1237,42 @@ open OracleCount.GridCone
 #print axioms BridgeOpt.bracket
 #print axioms stable_bridge_profile
 #print axioms stable_bridge_uniform
+
+-- Stability through prescribed sites and the cost of a split
+#print axioms stable_pin
+#print axioms Route.pin_min
+#print axioms Route.pin_bounds
+#print axioms Route.pin_cost_nonneg
+#print axioms Route.pin_cost_upper
+#print axioms Route.pin_cost_line
+#print axioms StablePins.stableWindow
+#print axioms NoJump.pin_control
+#print axioms NoJump.stablePins
+#print axioms noJump_iff_stablePins
+#print axioms pin_gap_cost
+#print axioms stable_pin_gap
+#print axioms Route.pin_ordered
+#print axioms stable_pin_loss
+#print axioms pinNext_mem
+#print axioms pinNext_le
+#print axioms pinNext_last
+#print axioms pinNext_insert
+#print axioms pinToll_nonneg
+#print axioms pinsWide.mono
+#print axioms Route.pin_pack
+#print axioms Route.pin_pair
+#print axioms stable_pin_price
+#print axioms pinsWide_iff
+#print axioms Route.pin_sites
+#print axioms widePins_card
+#print axioms stable_pin_sites
+#print axioms Route.join_pins
+#print axioms Route.split_pins
+#print axioms viaSites_min
+#print axioms Route.pin_value_sum
+#print axioms Route.pin_cost_sum
+#print axioms Route.pin_tail_bounds
+#print axioms stable_pin_tail
+#print axioms StablePinTail.stablePins
+#print axioms NoJump.stablePinTail
+#print axioms noJump_iff_stablePinTail
