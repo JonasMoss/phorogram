@@ -626,6 +626,52 @@ theorem location_band {ι : Type*} (s : Finset ι) (g b d : ι → ℝ)
   apply le_of_mul_le_mul_left _ hD
   linarith [mul_nonneg hP price]
 
+/-- Use both bounds on the ratio of each location mass to the preceding
+cumulative mass. A positive contribution uses the lower ratio. -/
+theorem two_sided_band {ι : Type*} (s : Finset ι) (g lo hi d : ι → ℝ)
+    {P v w : ℝ} (hP : 0 ≤ P)
+    (bounds : ∀ i ∈ s, P * lo i ≤ g i ∧ g i ≤ P * hi i)
+    (price : 0 ≤ v-w + ∑ i ∈ s, min (lo i * (d i-w)) (hi i * (d i-w))) :
+    (P + ∑ i ∈ s, g i) * w ≤ P*v + ∑ i ∈ s, g i * d i := by
+  have hterm : ∀ i ∈ s,
+      P * min (lo i * (d i-w)) (hi i * (d i-w)) ≤ g i * (d i-w) := by
+    intro i hi'
+    rcases le_total 0 (d i-w) with h|h
+    · refine le_trans (mul_le_mul_of_nonneg_left (min_le_left _ _) hP) ?_
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_right (bounds i hi').1 h
+    · refine le_trans (mul_le_mul_of_nonneg_left (min_le_right _ _) hP) ?_
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonpos_right (bounds i hi').2 h
+  have hh := Finset.sum_le_sum hterm
+  rw [← Finset.mul_sum] at hh
+  simp only [mul_sub (g _) _ _, Finset.sum_sub_distrib, ← Finset.sum_mul] at hh
+  linarith [mul_nonneg hP price]
+
+/-- A height floor from a derivative floor. The active portion of an old
+test begins with nonnegative slack at the new endpoint. -/
+theorem parabola_floor {f f' : ℝ → ℝ} {d k a t : ℝ} (ht : 0 ≤ t)
+    (h0 : 0 ≤ f 0) (hder : ∀ u ∈ Icc 0 t, HasDerivAt f (f' u) u)
+    (h : ∀ u ∈ Icc 0 t, d + k*(a+u) ≤ f' u) :
+    (d+k*a)*t + k*t^2/2 ≤ f t := by
+  let g (x : ℝ) := f x - ((d+k*a)*x + k*x^2/2)
+  have hgd : ∀ x ∈ Icc 0 t, HasDerivAt g (f' x - ((d+k*a) + k*x)) x := by
+    intro x hx
+    have ha := (hder x hx).sub (((hasDerivAt_id' x).const_mul (d+k*a)).add
+        ((((hasDerivAt_id' x).pow 2).const_mul k).div_const 2))
+    convert ha using 1
+    ring
+  have hm : MonotoneOn g (Icc 0 t) := by
+    apply monotoneOn_of_deriv_nonneg (convex_Icc _ _)
+    · exact fun x hx => (hgd x hx).continuousAt.continuousWithinAt
+    · exact fun x hx => (hgd x (interior_subset hx)).differentiableAt.differentiableWithinAt
+    · intro x hx
+      rw [(hgd x (interior_subset hx)).deriv]
+      linarith [h x (interior_subset hx)]
+  have hf := hm (left_mem_Icc.mpr ht) (right_mem_Icc.mpr ht) ht
+  unfold g at hf
+  linarith
+
 /-- The retained fractions of the two arms of a signed pin multiply.
 In cart-walls.md (R), L and R are lower bounds on the child
 numerators, after applying the reference mass conversions. -/

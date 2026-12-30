@@ -668,3 +668,97 @@ with a large exponential prefactor. The four intermediate standard
 errors are below 0.012. The check in rational arithmetic applies to
 one continuum pin box. Plugging a mesh winner into the conditional
 formula gives a diagnostic with no certified mesh error.
+
+### Two-sided averaging
+
+**Simulation.** At length 48, how much of the signed score survives
+when using two comparison laws in [the band update (106)](../../../notes/cart-walls.md#a-band-that-pays-for-favorable-locations)?
+The following **synthetic** laws test required precision. The test
+restarts at every node from a pair of rounded labels. The profile
+below checks how far those assumptions are from the signed tree.
+
+~~~sh
+g++ -std=c++17 -fopenmp -O3 -Wall -Wextra renewal.cpp -o /tmp/cart-renewal
+export OMP_NUM_THREADS=2
+/tmp/cart-renewal 1600 483 1 .40 .08 1 | tail -1
+/tmp/cart-renewal 1600 483 4 .40 .08 1 | tail -1
+/tmp/cart-renewal 1600 483 4 .35 .10 4 | tail -1
+/tmp/cart-renewal 1600 483 4 .50 0 0 | tail -1
+/tmp/cart-renewal --profile 48 1024 1024 .4
+~~~
+
+| Maximum reach of loose test | Tighter curvature | Slope decrease | Extra eighths | Mesh | Both ratios | Direct images | Adverse only |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+|1/4|0.40|0.08|1|2.96313|2.73973|2.87774|2.32284|
+|5/8|0.40|0.08|1|3.26909|3.05150|3.15563|2.67444|
+|5/8|0.35|0.10|4|3.26909|3.00741|3.15563|2.67444|
+|5/8|0.50|0|0|3.26909|3.15563|3.15563|2.67444|
+
+All columns include one unit of common noise and use $L/R$ scaling.
+Mesh and direct images average under the loose law alone, with
+crossings measured on the mesh or by one image pair below length 5
+respectively. Both ratios and adverse only use that image payment
+and (106) with the two laws or with zero lower ratios. In increasing
+height order add one observation at a time. For a favorable increment
+use the new tight weight divided by cumulative tight weight through
+this observation, using zero on absent mass. Otherwise use loose
+weights. Start at the first observation of positive loose weight.
+These empirical ratios need not preserve the order in (105). The last
+row checks coincidence of the two laws.
+
+For each length index $i=9,\ldots,288$ in sixths use 1,600 independent
+free bridges on the middle half with 256 steps, normalized to duration
+one for the entire interval. Seed mt19937_64 with $483+i$ and use
+libstdc++ normals. Add $0.5826/\sqrt{512p(1-p)}$ to both peak heights
+and the signed noise as a heuristic continuity correction, using
+the signed location $p$. Reuse the bridges across all labels and
+combine reflected states. Interpolate child prices in length, using
+the short price below 1.5 and zero on unobserved states.
+
+At each end the loose state is absent or has physical slope $d$ and
+reach in eighths from 2 to the specified maximum. On the middle half
+enforce the parabola $dt+t^2/4$ in physical distance on this reach,
+using the mesh. On the exterior quarter replace it by its chord.
+Thus in duration-four coordinates the weight is
+$(h-Y(1))_+$ with $h=d\sqrt l/2+A/8$ in the orientation from that end.
+Clip $h$ from below at $-1$ and raise the linear coefficient over the
+entire reach accordingly. The tighter test decreases $d$, replaces
+the curvature $1/2$ by the indicated value and extends the reach up
+to 3/4, using the same clipping rule. An absent state stays absent for
+this comparison. Transfer the old slope by chord subtraction, and use
+the maximum reduced secant on nine sites of the new curve through
+the allowed reach, including the derivative at zero. Round to the
+nearest of the eleven slopes in [the code](renewal.cpp), dropping
+slopes above 2. Round the reach down and omit it below a quarter.
+The prescribed slope decrease, curvature and reach are reset on each
+step. This is the main relaxation being tested.
+
+**Check on actual signed histories.** The profile option instead runs
+from 1,024 free length-48 roots on a mesh of 1,024 sites per unit,
+seed 388949. It carries [the derivative floor](../../../notes/cart-walls.md#two-inward-derivative-bounds)
+at curvature 0.4 on the realized tree. Compare its slope with an
+estimate of the upper slope at curvature 0.5 using 129 secant sites
+through the incident ceiling's actual reach, carried down with the
+same chord changes. Count ends with a positive incident reach,
+including those below a quarter. The last two columns give fractions
+with the longest reach exceeding the incident one by over an eighth
+of the node length and with the lower parabola reaching the far
+endpoint at height at most zero respectively.
+
+| Length | Ends | Mean slope gap | Gap > 0.08 | Gap > 0.15 | Longer reach | Far endpoint |
+|---|---:|---:|---:|---:|---:|---:|
+| $[1.5,2)$ |25622|0.13827|0.50382|0.33452|0.36047|0.23273|
+| $[2,2.5)$ |15128|0.11072|0.44328|0.26970|0.32403|0.17610|
+| $[2.5,3)$ |10081|0.09276|0.39689|0.23103|0.29184|0.13282|
+| $[3,4)$ |12244|0.07430|0.32334|0.16808|0.26184|0.07971|
+| $[4,5)$ |7033|0.06102|0.28409|0.12555|0.20119|0.04180|
+| $[5,6)$ |4916|0.04808|0.22437|0.09906|0.15338|0.01465|
+| $[6,8)$ |6280|0.02924|0.11433|0.04204|0.13869|0.00478|
+| $[8,16)$ |7226|0.01712|0.07099|0.02062|0.01661|0.00028|
+| $[16,48)$ |2059|0.00321|0.00826|0.00049|0.00000|0.00000|
+
+Thus one fixed comparison width does not cover these histories. The
+profile gives neither transition enclosures nor a bound on the cost
+of the missed states. The simulated values give no lower bound on the
+long-root risk. Test the two actual propagated envelopes before
+scaling up a continuum calculation.

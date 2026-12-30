@@ -2715,3 +2715,77 @@ For instance take $w-d=1$, both $b_j=1$, both $h_j=1/2$ and both $B_j=1/4$. The 
 The [finite test](../sim/cart/gate/test_cut_pressure.py) checks (101) and (103) with rational weights for all 6561 pairs of upper boxes on two four-site Markov arms sharing a three-valued ordinate.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the two alternatives in (102), the tail algebra, affine interpolation and the final sign in `WallStep.cap_detect`, `WallStep.cap_tail`, `WallStep.cap_edge` and `WallStep.cap_arms`. The likelihood and probability comparisons are on paper.
+
+## A lower envelope for every older test
+
+**Paper.** A second comparison in [the location average](#one-bound-across-all-winning-locations) forces **positive mass on profitable pins**. For fixed curvature, one slope and one distance at each end suffice to bound all the older ceilings from below at every descendant. This addresses the [renewed cap obstruction](#why-pointwise-prices-alone-cannot-reach-three). Lowering the law by a fresh, arbitrary cap at each step may violate the lower envelope. The argument has not had independent AI review. No human has read this.
+
+### A band that pays for favorable locations
+
+Write $V_-\le U\le V_+$ for incoming ceilings in the pin setting of (1), ordered by extending absent tests by $+\infty$ and taking minima. For $a<M\le b$ and a partition into location regions $B_i$ let
+$$
+   q_i(V)= P_V(B_i;a,b)/F_V(a).
+$$
+Each numerator and denominator uses its own law's normalization. In particular one can use a contact law at one comparison and no contacts at the other. By (12) twice,
+$$
+       \alpha_i:=q_i(V_-)\le q_i(U)\le q_i(V_+)=:\beta_i .       \tag{105}
+$$
+Use positive cap masses. If a lower reference is infeasible, use $\alpha_i=0$. One may take the best bound separately in each region, even using different comparisons. For lower ratios use a lower band mass and an upper preceding mass. Reverse these directions for upper ratios.
+
+Suppose the price conditional on $M\le a$ is at least $v$, and the conditional floor on each pin in region $i$ in the band is $e_i$. These floors can use the [image comparison](cart-signed.md#8-integrating-a-crossing-without-a-location-for-the-negative-peak) and both child prices under the restrictions at that pin. The price conditional on $M\le b$ is at least $w$ whenever
+$$
+   0\le v-w+\sum_i\min\{\alpha_i(e_i-w),\,\beta_i(e_i-w)\}.        \tag{106}
+$$
+Indeed multiply through by $F_U(a)$ and apply (105) according to the sign of $e_i-w$. The right side is continuous and strictly decreasing in $w$. Its zero is the best bound from these intervals separately, by choosing each adverse endpoint there. When the comparisons coincide the update is the exact weighted average of the supplied floors. With $\alpha_i=0$ it recovers (13). For example, if the old optimum is $w_0$, just one region with $\alpha_i>0$ and $e_i>w_0$ strictly improves it. This remains valid with $b=\infty$, so the last band can earn positive credit too.
+
+### Two inward derivative bounds
+
+Use physical Brownian coordinates with the current noise chord subtracted. A surviving ceiling from an older cut outside the interval enters from the endpoint on that cut's side. Indeed its domain extends from the cut inwards and stops at one edge of the ancestor's search. In the current interval it is empty or begins at this endpoint, possibly covering the whole interval. Group by the side of entry even in that case.
+
+Fix real $\kappa$. In each group store an upper bound $R$ on how far the tests extend inwards, and a lower bound $d$ such that each active ceiling $C$ satisfies
+$$
+             C'(t)\ge d+\kappa t
+$$
+in the inward coordinate $t$ wherever active. Store no test in an empty group. Since $C(0)\ge0$ at an observed pin, every active ceiling is bounded below by $dt+\kappa t^2/2$. Imposing this parabola throughout $[0,R]$ is a valid tighter test, including where the group has ceased to constrain the path. Take the minimum from the two sides. Several choices of $\kappa$ can be kept, taking the **maximum** of their lower bounds within each side. If the resulting test is infeasible at the far endpoint, one can still run (106) with zero lower ratios. For the upper comparison retain, for instance, the [quarter lines](cart-propagation.md#2-two-endpoint-lines), or upper bounds on the incident ceilings over subsets of their actual domains.
+
+Consider a child of length $s=p l$ with its sibling of length $r=l-s$. The signed pin lies $s$ from the child's remote end, at ordinate $w=z\sqrt{sr/l}$ relative to the parent chord. Use subscripts 1 and 2 for the parent groups at the child's remote end and the other parent endpoint respectively. The remote group updates to
+$$
+               R'=\min(s,R_1),\qquad d'=d_1-w/s.                  \tag{107}
+$$
+At the new cut the old group from the other side has remaining reach at most $(R_2-r)_+$ and derivative at least
+$$
+                   d_2+\kappa r+w/s+\kappa t.
+$$
+Drop this group if $R_2<r$. Otherwise **restart the integration of the derivative at the new endpoint**, using the nonnegative slack of every surviving old test at the observed cut. An extrapolated lower parabola could have negative slack there. The derivative calculation is unaffected, since the old inward distance is $r+t$ and the subtracted child chord is $w(1-t/s)$.
+
+The fresh ceiling is active up to $R_*=s-l/4$. For $y=(s-t)/l$ and $h_y=2\sqrt{y(1-y)}$ its child-coordinate value and reduced derivative are
+$$
+ \begin{aligned}
+ C_*(t)&=m\sqrt l\,h_y/2-l^2h_y^2/8-w(1-t/s),\\
+ C_*'(t)-\kappa t
+    &= (1-2y)\left(l/2-\frac{m}{\sqrt l\,h_y}\right)+w/s-\kappa t .
+ \end{aligned}                                                     \tag{108}
+$$
+Take $d_*$ to be the minimum of the second line on $1/4\le y\le p$. It suffices to test the two endpoints and any roots there of
+$2A(1-\kappa)h_y^3=m$ by differentiation, with $A=l^{3/2}/4$. If the reduced derivative is constant either endpoint suffices. Taking the maximum instead gives a valid upper parabola for this contact at this curvature. At the new end store
+$$
+       R'=\max\{R_*,(R_2-r)_+\},\qquad
+       d'=\min\{d_*,d_2+\kappa r+w/s\} .                           \tag{109}
+$$
+Omit terms for absent groups. Start empty at a free root. The restrictions still condition **the entire original bridge**. Equations (107)–(109) pass information about those restrictions to each child, with no change of law and no accumulated deletion error.
+
+### When a lower parabola misses the far endpoint
+
+The lower comparison in (105) still works if the **pinned ordinates of the comparison bridge are lowered**. Keep the entire search in the original coordinates. In particular use the original cap and the original chord in measuring the signed maximum on the comparison path. Subtracting the new chord without changing the cap would invalidate the argument.
+
+Indeed on a finite grid, start with the looser law. Lowering the left endpoint by $e$ and the right by $f$, both nonnegative, multiplies its unnormalized density up to a constant by
+$$
+             \exp(-eW_1/\Delta_1-fW_n/\Delta_{n+1})
+$$
+where the ordinates are the first and last interior ones and the durations are those of the exterior gaps. This is a decreasing weight, as is the extra indicator for the tighter ceilings. The proof of (12) uses only this monotonicity. Under the looser cap at height $m$ the mean weight decreases as $m$ increases, and fixing the winning site at its highest allowed ordinate can only lower the mean further. Truncate the weight first and use monotone convergence. Take dense grids and then contact limits in the two separately normalized ratios as for (12). One can move the comparison endpoints strictly below all the tests first, using matching small inward displacements at the original contacts. The law on the interior search has a density relative to the ordinary bridge there, including after these shifts.
+
+Consequently at either end one can choose the comparison ordinate strictly below both zero and all imposed parabolas reaching that end. This gives a positive lower-reference cap mass at any finite height. It does not guarantee a useful size. When the actual list of extents is known, there is another refinement. For tests covering the entire node with second derivative at most $K$, take the maximum of their derivative floor and $-Kt(l-t)/2$ before combining with the other tests. This follows by subtracting $Kt^2/2$ and using the endpoint slacks and concavity. A nonnegative ancestor height permits $K=1$ by (108). This refinement requires distinguishing partial tests from those known to cover both ends.
+
+For a sufficient proof, use the [short terminal price](cart-signed.md#7-a-short-terminal-price-from-the-absolute-maximum) at $l<1.5$. Find prices in these states which at each larger length are covered by (106) through the last band. Use the same observed pin for both updates and for the current payment. Conditional expectation and finite induction down to the terminal rule then give the root price for the true residual. It remains to establish a uniform root price above $3l/L-1$ by a margin proportional to $l$ for all sufficiently large $l$. The [diagnostic](../sim/cart/gate/README.md#two-sided-averaging) tests the sensitivity to the envelopes. It does not verify these inequalities.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) proves (106) in WallStep.two_sided_band given the relative mass inequalities. WallStep.parabola_floor proves the lower bound obtained by restarting at slack zero given the derivative inequality. The Brownian comparison, the derivative inputs and the integrated prices are outside Lean.

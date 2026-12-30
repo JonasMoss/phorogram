@@ -393,6 +393,8 @@ open OracleCount.Cart
 #print axioms WallStep.height_min
 #print axioms WallStep.height_fold
 #print axioms WallStep.location_band
+#print axioms WallStep.two_sided_band
+#print axioms WallStep.parabola_floor
 #print axioms WallStep.location_atom
 #print axioms WallStep.recenter
 #print axioms WallStep.centered_atom
