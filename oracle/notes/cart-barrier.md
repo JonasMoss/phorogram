@@ -6,6 +6,8 @@ The [sharp midpoint transfer](#the-sharp-large-length-midpoint-transfer) identif
 
 The [full-pruning comparison](#full-pruning-under-arbitrary-incoming-upper-tests) reduces the strict long-root question to a uniform test on a bounded length range, assuming the fixed-root estimates. It permits arbitrarily rare upper restrictions at the starting node.
 
+The [large deviation rate](#the-large-deviation-rate-of-the-signed-payments) for a cheap sum of signed payments agrees with that for independent squared normals. This includes the worst incoming upper tests in the regime where both leaf count and average leaf length diverge.
+
 The [many-generation comparison](#averaging-several-large-generations-at-once) shows that for a growing number of signed splits with diverging average leaf length the **least mean payment per split tends to one**, even allowing arbitrary earlier upper tests. For a fixed number of levels the [Gaussian dilation bound](#dilation-towards-the-nonpositive-cone) limits the loss from previous tests to less than $\frac12\log n$ for $n$ leaves in the large-length limit.
 
 At a [nearly cheapest parent](#what-a-cheap-parent-leaves-to-its-children) the two children jointly recover the limiting free prices. There is an expansion for the least charge through order $1/\sqrt\ell$.
@@ -392,6 +394,126 @@ The last term is $O(n s^{-1/2}(\log s)^{4/3})$ by (14). Use $t=s^{-1/4}(\log s)^
 A leaf of length at least $s/2$ has rounded length at most $(1+2a/s)$ times its actual length and stays nonempty for large $s$. The squared errors in its Brownian increment from moving both endpoints, divided by its actual length and summed over these leaves, have expectation $O(n(a/s)\log s)$. Use the oscillation estimate at scale $a$ with at most $2n$ endpoints. Multiplicity is bounded since the long leaves have length at least $s/2$. Apply the triangle inequality in $L^2$ to the vector of increments divided by the original square roots of length. The rounded contribution to its norm is at most $\sqrt{(1+2a/s)E G_J}$ and the error norm is $O(\sqrt{n(a/s)\log s})$. Squaring and adding the short-leaf bounds proves (13).
 
 Together, (11) and (13) identify the limiting least average charge as well as the free average when both $n$ and $s$ diverge. A bridge starting at a selected pin can be more expensive. To use this result near the equal-bin comparison one needs effective finite-length prices with $s$ bounded, or a comparison with the actual costs of the $n$ remaining subtrees. The present limit alone gives at most order $1/s$ after dividing by the root length.
+
+## The large deviation rate of the signed payments
+
+**Paper.** The universally valid lower tail of the first many generations has the **same exponential rate as independent squared normals**. On a fresh root the upper tail has that rate too. This holds at all relative growth rates of the two parameters below. The proof has not had independent AI review. No human has read this.
+
+Let $n=2^d\to\infty$ and $s=\ell/n\to\infty$, and write $D=D_{\ell,n}$ for the sum of the capped signed payments in (6). Define
+$$
+  \Lambda(t)=-\tfrac12\log(1-2t)\quad(t<1/2),\qquad
+  I(x)=\tfrac12(x-1-\log x)\quad(x>0).
+$$
+Then for every $0<x<1$,
+$$
+       \lim \frac1n\log\sup_U \Pr_U(D\le nx)=-I(x).             \tag{35}
+$$
+The same limit holds along **every** sequence of incoming histories with $E_U D/n\to1$. In particular this includes histories asymptotically attaining (11). For a fresh root, or for upper tests of free probability $e^{-o(n)}$, $D/n$ obeys the full large deviation principle at speed $n$ with rate $I$, setting $I=+\infty$ at nonpositive arguments.
+
+These are statements about the actual continuous signed winners on a **single** tree. Its $n$ residual subtree costs can still be added for the lower bound on full pruning. There is no assertion of independence from those costs. The regime $s$ bounded, which matters for the constant 3, remains outside this theorem.
+
+### A uniform bound for small sums
+
+Write $Q_v$ for the summand at a node and $J_v=\sup_p V(p)_+$ for the residual from the midpoint decomposition in (12). For absolute constants $c,C>0$, conditional on the signed ancestors,
+$$
+      E_U e^{c J_v^2}\le C,\qquad
+      l_v^3\xi_v^4\le 32(Q_v+J_v^2).                            \tag{36}
+$$
+For the first bound, under the free bridge the two midpoint residual processes have a Gaussian supremum tail by reflection of the two bridges on their half intervals and the lower bound on the search radii. They are independent of the midpoint. At each fixed midpoint the extra upper tests can only decrease that supremum in stochastic order by association. Pass to contacts by truncation. For the second bound, on saturation $l_v^3\xi_v^4\le Q_v$. Otherwise (12) gives $l_v^{3/2}\xi_v^2/4\le J_v+|Z_v|$.
+
+Put $H=(\log s)^2$. Outside an event of probability at most $d C^n e^{-cnH}$, the sum of $J_v^2$ at **each** level is at most $nH$. Indeed the conditional laws given earlier signed pins are independent across a level. We use a union bound across levels since $J_v$ can depend on the descendants. On this event of high probability, when $D\le nH$, Hölder gives for level $i$
+$$
+      \sum_{|v|=i} l_v\xi_v
+       \le (64nH)^{1/4}\Big(\sum_{|v|=i} l_v^{1/3}\Big)^{3/4}
+       \le (64nH)^{1/4} 2^{i/2}\ell^{1/4}.
+$$
+Use the geometric sum and the pathwise length argument of (14). At every frontier of $k=2^i$ nodes, $i\le d$, we have
+$$
+           \sum_{|v|=i}|l_v-\ell/k|\le Cn(sH)^{1/4}.            \tag{37}
+$$
+
+Fix a block size $b=2^h$, $h\ge1$. Use the last $h$ generations, with $k=n/b$ starting intervals. By (37) all but $o(k)$ start at lengths at least $sb/2$. For a fixed $t<0$, uniformly in these lengths and their incoming histories, the conditional moment of the block payment is at most
+$$
+              \exp((b-1-D_b)\Lambda(t))+o(1).
+$$
+Indeed on any sequence with bounded scaled midpoint means the [fixed depth comparison](#from-the-grid-to-continuous-cart) and (33) give this by bounded convergence in probability of the difference of the exponentials. If the absolute midpoint means tend to infinity, the root payment tends to infinity in probability by the same convex mean argument. Subsequences prove the uniform assertion.
+
+When bounding $E_U e^{tD}$ discard the exceptional event from (36) at its probability cost, and the part $D>nH$ at cost $e^{tnH}$. Enlarge the remaining event to just the stated count of long blocks. This event uses **only the earlier signed pins**, so one may multiply the conditional moment bounds. The earlier payments and the short blocks give factors at most one. Taking the upper limit and then $b\to\infty$ yields
+$$
+             \limsup\frac1n\log\sup_U E_U e^{tD}
+                                  \le\Lambda(t),\qquad t<0 .      \tag{38}
+$$
+
+### The free upper tail
+
+Here we prove the reverse side needed for positive moment parameters,
+$$
+      \limsup\frac1n\log E_0 e^{tD}\le\Lambda(t)
+                                      \qquad (0<t<1/2).           \tag{39}
+$$
+Use Brownian motion since common linear trends cancel in the noise contrasts. Stop additionally at lengths at most $\delta=s^{-1/4}$, padding with zero lengths at that leaf to keep $n$ entries. As in (13) the omitted charge is at most $n\delta^3/12$, and (37) for the final list is unchanged when it holds. All nonempty lengths are at least $\delta/4$. The remaining sum of payments is bounded by the energy in the nonempty intervals by the chord identity.
+
+We give the details of the exponential cost of rounding. Approximate the nonempty intervals by a deterministic list, using a radius $r_j$ for the possible error at each endpoint $j$. Use zero error at root ends. Suppose the error neighborhoods of the distinct endpoints are disjoint, with $r_j$ at most $\eta$ times each adjacent true length, $\eta=o(1)$. For each fixed list and radii the energy on any such true intervals is bounded by
+$$
+            (1+e)(1+2\eta) G + C(1+1/e)\eta\sum_j O_j ,
+$$
+where $e>0$, $G$ is the rounded energy and $O_j$ is the squared oscillation in the neighborhood divided by $r_j$ for positive radii. Indeed the increment changes by at most the sum of the two oscillations, and the rounded length is at most $1+2\eta$ times the actual length. The variable $G$ is chi-squared with at most $n$ degrees of freedom. The $O_j$ are independent across distinct neighborhoods with a common exponential moment bound by reflection. They need not be independent of $G$. At parameter $0<t<1/2$ take $e=\eta^{1/3}$ and apply Hölder with exponents $1+e$ and $(1+e)/e$. The log moment of the displayed bound divided by $n$ is at most $\Lambda(t)+o(1)$ uniformly over the lists. Indeed the coefficient of $G$ in the first moment tends to $t$, and the other exponential parameter is $O_t(\eta/e^2)=o(1)$.
+
+First round every interior endpoint on a mesh $1/s$ with that error radius. This gives disjoint neighborhoods for large $s$. The number of nondecreasing lists with padding is at most $\binom{\lceil ns^2\rceil+n+2}{n}$ times $2^{O(n)}$, with the extra factor allowing the pattern of padding. The outside endpoints remain exact. Thus for fixed $0<u<1/2$,
+$$
+                 \log E_0 e^{uD}\le O_u(n\log s).
+$$
+In this count and below one sums the exponential bounds over all possible deterministic lists. For (39) take $t<u<1/2$. The part $D>nH$ is negligible on the exponential scale by the factor $e^{-(u-t)nH}$. The part exceptional in (36) is negligible too by Hölder with exponent $u/t$.
+
+For the remaining paths take the common shift rounding of (13), with $k_0=\lceil\sqrt s\rceil$ steps per nominal length and step $a=s/k_0$. By (37) some shift gives a rounded integer list with
+$$
+           \sum_i |j_i-k_0|\le C n(sH)^{1/4}/a=o(n).
+$$
+The number of such lists is $e^{o(n)}$ by counting nonnegative integer deviations with this sum bound and assigning signs only at nonzero entries. Each determines the rounded positions without knowing the shift. Mark every entry of true length below $s/2$, including zeros. There are at most $C n(sH)^{1/4}/s$ of them. Record which are zero and refine both ends of each short nonempty interval to the mesh $1/s$. Refine a distinct endpoint only once and identify repeated endpoints across padding. The marks and choices still cost $e^{o(n)}$ in total, since there are $O(1+as)$ choices per refined endpoint and the proportion marked times $\log s$ tends to zero.
+
+For a refined endpoint use error radius $1/s$, for the others $a$. The latter have only long neighbors, so both radii meet the conditions above with $\eta=O(s^{-1/2})$. Discard unrealizable lists. This proves (39) by summation, including the $o(n)$ omitted charge. Conditioning on any upper tests of probability $e^{-o(n)}$ preserves the bound simply by dividing by that probability.
+
+### The matching conditional moments
+
+Suppose $E_U D/n\to1$. For any fixed $b$ as above, with probability tending to one there are $k-o(k)$ long blocks. This follows from Markov's inequality at $nH$ and (36)–(37). By (5)–(6) and (33) the expected sum from those blocks alone is at least $k(b-1-D_b-o(1))$. Hence
+$$
+               E_U Q_{\rm root}=o(n),
+$$
+by first taking $n,s\to\infty$ and then $b\to\infty$. The incoming root midpoint pressure therefore satisfies $B_{\rm root}=o(\sqrt{\ell n})$. Indeed put $m_0=-E_U N$ for the standardized midpoint. We have $B_{\rm root}=\sqrt\ell\,m_0$. If $m_0$ diverges, convexity bounds the mean noise uniformly above by $-m_0/2$ on the search in standardized units, and the centered supremum is tight by (10). With probability tending to one the root pays at least $\min(m_0^2/16,\ell^3/96)$. This implies $m_0=o(\sqrt n)$, also covering bounded subsequences.
+
+Stop at the block starts or on first going below length 6. The [joint midpoint estimate](cart-walls.md#averaging-the-change-at-both-midpoints) (97) gives
+$$
+         E_U\sum_{\text{long blocks}} B_j
+                 \le B_{\rm root}+O(k)+O(E_U D).
+$$
+Use nonnegativity to drop stopped arms. Only an absolute finite constant in (97) is needed, which already follows from the comparison with the integrable parabolic maximum in its proof. Compare each long block, given all earlier pins, to a fresh bridge of its length. The middle $[4^{-h},1-4^{-h}]$ in relative time contains all searched ordinates of its first $h$ levels. Use [the enlargement estimate](cart-walls.md#pricing-all-the-terminal-costs) (92) on that block alone with the free reference. Its right side is at most $C_b B_j/\sqrt{sb}$ by the translation estimate preceding (91). Hence the **expected average** total variation on these middle intervals, counting short blocks as errors of one, tends to zero. In fact the pressure contribution is at most
+$$
+     \frac{C_b}{k\sqrt{sb}}\big(o(\sqrt{\ell n})+O(n)\big)=o(1).
+$$
+
+Write $D_j$ for the block charge, $D_*$ for the preceding charges and $\mathcal F$ for the signed history through the block starts. Fix $t<1/2$ and $\epsilon>0$. On all but an expected $o(k)$ blocks we have
+$$
+ \begin{aligned}
+ E_U[D_j\mid\mathcal F]&\ge b-1-\epsilon,\\
+ \log E_U[e^{tD_j}\mid\mathcal F]&\ge (b-1)\Lambda(t)-\epsilon .
+ \end{aligned}
+$$
+Indeed truncate both nonnegative variables above at large fixed constants, using convergence to the free $\chi^2_{b-1}$ experiment at fixed depth and the total variation estimate. The log claim uses positivity of the limiting moment. Declare as good precisely the blocks satisfying these two inequalities. The expected total of $D_*$ and the bad block charges is at most $k(1+\epsilon+o(1))$ by the assumed mean limit.
+
+By conditional independence and Jensen,
+$$
+ \log E_U e^{tD}\ge
+ E_U\left[tD_*+\sum_j\log E_U(e^{tD_j}\mid\mathcal F)\right].
+$$
+On bad blocks use the conditional mean times $t$ by Jensen again. For $t\ge0$ the resulting terms and $tD_*$ are nonnegative. For $t<0$ the last total cost estimate controls their negative contribution. Divide by $n$, take the lower limit, then let $b\to\infty$. This proves the lower bound $\Lambda(t)$ for every $t<1/2$.
+
+### From the moments to the rate
+
+Equations (38) and (39) imply the mean hypothesis by Jensen and the derivatives at zero for every conditioning of free probability $e^{-o(n)}$. Thus the normalized log moments converge to $\Lambda$ on its full open domain in this case. At and above $1/2$ the limit is infinite by monotonicity in $t$. The Gärtner–Ellis theorem applies since the limit is differentiable on the interior containing zero and steep at the finite boundary. Its Legendre transform is the stated $I$.
+
+For general histories with the mean hypothesis the same log moment convergence holds on $t<0$ by (38). To obtain the probability lower bound for $0<x<1$, exponentially tilt by $t=(1-1/y)/2$ with $0<y<x$. Under the tilt $D/n$ concentrates at $\Lambda'(t)=y$, by exponential Markov with small positive and negative changes of $t$. Undo the tilt on $|D/n-y|\le\epsilon<x-y$. The lower rate for $n^{-1}\log\Pr_U(D\le nx)$ is at least $-I(y)-|t|\epsilon$. Shrink $\epsilon$ and take $y\uparrow x$. The matching upper bound uses (38) directly at the optimizer for $x$, uniformly in $U$. This proves (35) since the free case is available.
+
+**Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the displacement algebra, a rounded increment estimate for $2\eta\le e$ and the negative-parameter summation in `Layers.rate_move`, `Layers.rate_round` and `Layers.rate_log`. The probability comparisons, counting and limits are on paper.
 
 ## What a cheap parent leaves to its children
 

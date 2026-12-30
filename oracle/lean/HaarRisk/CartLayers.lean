@@ -405,4 +405,44 @@ theorem cone_bound {r r₀ v v₀ D : ℝ}
   have hd : 0 < D := pos_of_mul_pos_left (by linarith : 0 < D*v₀) hv.le
   linarith [mul_le_mul_of_nonneg_left hv' hd.le]
 
+/-- Pathwise fourth-power displacement bound in the lower-tail
+argument of cart-barrier.md. Here a is length to the power three
+halves times squared displacement fraction, z is absolute noise,
+u the positive residual supremum. -/
+theorem rate_move {a z u q : ℝ} (ha : 0 ≤ a)
+    (h : a^2 ≤ q ∨ (z^2 = q ∧ a/4 ≤ u+z)) :
+    a^2 ≤ 32*(q+u^2) := by
+  rcases h with h|⟨h,r⟩
+  · nlinarith [sq_nonneg u]
+  · nlinarith [sq_nonneg (u-z),
+      mul_self_le_mul_self (show 0 ≤ a/4 by positivity) r]
+
+/-- A rounded increment cost and its two endpoint errors. The rounded
+length u need only be bounded above in terms of the true length v. -/
+theorem rate_round {x y a b u v e : ℝ}
+    (h : x = y+a-b) (hu : 0 < u) (hv : 0 < v) (he : 0 < e)
+    (hw : u ≤ (1+e)*v) :
+    x^2/v ≤ (1+e)^2*y^2/u + (2+2/e)*(a^2+b^2)/v := by
+  have h1 : x^2 ≤ (1+e)*y^2 + (2+2/e)*(a^2+b^2) := by
+    rw [h]
+    field_simp
+    nlinarith [sq_nonneg (e*y-a+b), mul_nonneg he.le (sq_nonneg (a+b)),
+      sq_nonneg (a+b)]
+  have h2 : (1+e)*y^2/v ≤ (1+e)^2*y^2/u := by
+    field_simp
+    nlinarith [mul_le_mul_of_nonneg_left hw (show 0 ≤ (1+e)*y^2 by positivity)]
+  have hh := div_le_div_of_nonneg_right h1 hv.le
+  rw [add_div] at hh
+  linarith
+
+/-- Conditional Jensen step for the lower moment bound. Negative
+parameters require the mean estimate on the other payments. -/
+theorem rate_log {t total earlier good rest logGood logRest logTotal bound v : ℝ}
+    (ht : t ≤ 0) (he : total = earlier+good+rest)
+    (hm : total ≤ good+bound)
+    (hg : v ≤ logGood) (hr : t*rest ≤ logRest)
+    (hc : t*earlier+logGood+logRest ≤ logTotal) :
+    v+t*bound ≤ logTotal := by
+  linarith [mul_le_mul_of_nonpos_left (show earlier+rest ≤ bound by linarith) ht]
+
 end OracleCount.Cart.Layers

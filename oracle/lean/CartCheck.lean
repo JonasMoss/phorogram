@@ -208,6 +208,9 @@ open OracleCount.Cart
 #print axioms Layers.cone_energy
 #print axioms Layers.cone_half
 #print axioms Layers.cone_bound
+#print axioms Layers.rate_move
+#print axioms Layers.rate_round
+#print axioms Layers.rate_log
 #print axioms Layers.past_knots
 #print axioms Layers.knot_cell
 #print axioms Layers.line_reserve
