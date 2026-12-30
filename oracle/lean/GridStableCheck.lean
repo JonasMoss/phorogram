@@ -330,6 +330,13 @@ open OracleCount.GridCone
 #print visitSeparate
 #check Route.visit_apart
 #check stable_visit_apart
+#check stable_visit_close
+#print visitNearby
+#check stable_visit_tubes
+#check visit_density_ratio
+#check visit_move_density
+#print visitMoveBound
+#check stable_visit_density
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1584,3 +1591,14 @@ open OracleCount.GridCone
 #print axioms BestPath.visit_direct
 #print axioms Route.tube_knot
 #print axioms Route.tube_chord
+
+#print axioms stable_visit_close
+#print axioms visit_density_ratio
+#print axioms visit_density_shift
+#print axioms visitTouched_card
+#print axioms visit_move_density
+#print axioms visit_strip_scale
+#print axioms Route.visit_tube_close
+#print axioms visitNearby.density
+#print axioms stable_visit_density
+#print axioms stable_visit_tubes
