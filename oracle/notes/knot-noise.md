@@ -4827,6 +4827,158 @@ tail case $d/25$ and the cylinder counts.
 An independent AI agent checked the constants and the
 integer calculation. No human has read this.
 
+#### The number of histories needed for exact grouping
+
+**Theorem (Paper).** At $d=1.9$ and zero price use $m\ge4$
+time cells per floor and the [extremum labels](#integrating-rounded-extrema)
+of width $h=1/g$. Let $D$ be the essential infimum of
+$V=2d(Q_{23}-d^2/12)$ conditional on a full label sequence.
+Read the labels from left to right, splitting at time $-1$.
+Put
+$$
+ \delta=1/m,\quad
+ \tau=\delta\min(\delta,h^2)/64,\quad
+ N=(p+1)^{\lfloor(m-1)/2\rfloor},
+ \qquad p\ge1\text{ integral},\quad (2p-1)h<0.19 .
+$$
+There are $N$ prefixes and $N$ suffixes, all combinations
+of positive probability, on which the matrix of $D$ is upper
+triangular with diagonal at least $\tau$ in the order below. Thus an exact linear transfer of the
+label statistic, even with signed coefficients, needs dimension
+at least $N$ at this split. The same holds for
+$\min(D,\tau)$ and for any nonnegative lower bound on $D$ giving
+positive credit on each diagonal. Exact grouping by common
+continuations needs at least $N$ states even allowing a running
+additive cost. For $m=32,g=64,p=6$ this is $7^{15}>4.7\cdot10^{12}$.
+An independent AI agent checked the proof. No human has read this.
+
+This is a worst-case obstruction. The diagonal may carry
+negligible probability. A lower bound may forfeit these histories,
+and the result does not bound the work of computing the
+expectation directly.
+
+**The words.** Number the slots in each floor from $0$ to $m-1$.
+Let $J$ consist of the odd indices $1\le j\le m-2$. Use words
+$a,b\in\{0,\ldots,p\}^J$. Take $H_0$ just below $h$ and $H_i$
+just above $2ih$ for $1\le i\le p$, so $H_p-H_0<0.19$
+and all heights lie strictly inside their labels.
+Use polygonal paths constant at $H_0$ before $-1$ except as
+follows. In the very first cell go from zero through a small
+negative height to $H_0$, to keep both extrema inside their labels.
+In slot $j\in J$ of $[-2,-1]$ rise to $H_{a_j}$ and return to
+$H_0$. The resulting **labels** form prefix $a$.
+
+Suffix $b$ queries the slots $j$ with $b_j<p$, at height
+$H_{b_j+1}$. In $[-1,0]$ use baseline $H_0$ with a peak to
+the queried height at the centre of each queried slot.
+In $[0,1]$ rise from $H_0$ to $H_p$ in the first slot, then
+stay at $H_p$ except for dips to the queried heights at the
+same phases. In $[1,2]$ repeat those dips from baseline $H_p$,
+then stay at $H_p$ to the end. Every peak and dip returns to
+baseline by the end of its slot. All label events have positive
+probability by uniform support of Brownian paths.
+At the grid sizes of the two quadratures above these labels
+obey the stated range cutoffs.
+They also admit a common quadrature node at $-1$. Indeed the
+last prefix cell and first suffix cell are in height strip zero.
+Choose interior nodes in each boundary's prescribed strip and
+interpolate through the required extrema within each cell.
+Brownian bridge support gives strictly positive transition
+weights. Multiplying the entries by positive weights preserves
+the triangular rank argument.
+
+**A hit.** If $a_j>b_j$, the prefix can attain the queried
+height at the centre of slot $j$ while keeping its prescribed
+extrema, by adding vertices in this slot. With that phase
+$\theta$, take unit bins between the cuts
+$\theta+i$, $-5\le i\le4$. The four central heights agree,
+so $V=0$ on the list. The first cell near $-6$ lies outside
+this span. Every triple passes strictly against
+two bins and has no other three-bin replacement. In fact
+write $T=d^{3/2}$ and let $w$ denote the oscillation of the
+noise on a triple. Comparing with a split at distance
+$s\in[1,2]$ from the left cut, the old score minus the new one is
+at least
+$$
+ (2-3s(3-s)/4)T^2 -4Tw-\tfrac32w^2>0
+ \qquad (w\le0.19).
+$$
+After subtracting the outside chord score the linear part is
+$T[(s-1)B_0+(2-s)B_3-2B_1-2B_2+3B_s]$
+in local coordinates. The old pure noise score is nonnegative
+and the new one is at most $3w^2/[s(3-s)]$. The strict wins
+and arbitrarily small loss persist in open sets preserving
+all labels. Hence $D=0$.
+
+**A miss.** Suppose $a_j\le b_j$ throughout. On any list of
+excess less than $\tau$, a bin of positive central overlap
+$\omega$ and width $l$ contributes
+$$
+ \omega\left[\frac{d^3}{12}(l^2-1)+(\Delta B/l)^2\right].
+$$
+Thus $l-1<\tau/\omega$. On any run of up to three such bins
+with all overlaps at least $\delta/2$, all endpoint heights
+differ by less than $h$ by Cauchy–Schwarz, since
+$\sum l^2/\omega\le24/\delta$.
+
+There are at most three positive overlaps, and one alone
+would require width at least two. With two, one overlap is
+at least one so the other exceeds $1-\tau$. The total
+overhang is less than $4\tau<\delta$, placing the first and
+last cuts in the final slot before $-1$ and the first slot
+at or after $1$, including boundaries. Their heights differ
+by at least $h$.
+
+With three, write the middle bin as $[-1+s,1-r]$, with edge
+overlaps $s,r>0$. Then $0\le1-r-s<\tau$. If $r<\delta/2$
+both middle endpoints are in the final slots of their floors
+and differ in height by at least $h$. Otherwise the last cut
+has phase $1-r+(l_{\rm last}-1)$ in $[1,2]$, between $s$ and
+$s+\tau+2\tau/\delta$, strictly below one. Its height is at
+least $2h$, so the cut at $-1+s$ must be inside a queried
+slot $j$. In particular $s\ge\delta$. The last cut lies in
+slot $j$ or the following unqueried slot, hence has height
+at least $2(b_j+1)h$. The first cut has phase
+$s-(l_{\rm first}-1)$ in $[-2,-1]$, in slot $j$ or the
+preceding unqueried slot. Its height is at most
+$(2a_j+1)h$. This again contradicts the height bound.
+Consequently $D\ge\tau$.
+
+**Transfer.** Order the words by increasing digit sum.
+For words strictly below the diagonal in that order
+there is a hit. A transfer through $k$ coordinates of the
+form $\sum_{i=1}^k P_i(a)S_i(b)$ has rank at most $k$.
+For grouping with a running additive cost, append one
+further suffix constant at $H_0$. Every prefix admits zero
+loss on this suffix using the first slot. Thus two prefixes
+sharing a state must have the same additive cost and the
+same row, which is impossible. The same argument excludes
+uniform errors less than $\tau/4$ for an additive grouping
+of $D$, by comparing the common suffix and a distinguishing
+diagonal column.
+
+**Full score (Paper).** Under the stronger restriction
+$(2p-1)h<0.032$, the same conclusions hold with $Z_{6d,d}$ or
+$Z^{\rm ex}_{6d,d}$ in place of $Q_{23}$. This includes $p=1$
+at $g=32,64$. An independent AI agent checked the proof.
+No human has read this.
+
+Take $H_p-H_0<0.032$ in the construction. For a hit or the common zero suffix the nine
+unit bins are the unique feasible list of that count. Any other
+list has $k\le8$ bins of widths $l_i$. By Jensen, on any path
+of oscillation $w\le0.032$ between the fixed endpoints, the old
+score minus its rival's is at least
+$$
+ \frac{T^2}{12}\left(\frac{9^3}{8^2}-9\right)-16Tw-8w^2>0 .
+$$
+Indeed the linear part divided by $2T$ has coefficients $-1$
+at the eight old interior cuts, $(l_i+l_{i+1})/2$ at new
+interior cuts and $(l_1-1)/2,(l_k-1)/2$ at the endpoints.
+The latter nonnegative coefficients sum with the new interior
+ones to eight. The rival's pure noise score is at most
+$\sum_i w^2/l_i$. The miss argument used only the width and
+loss conditions.
+
 #### Trying the pooled loss against unknown endpoints
 
 **Proposition (Paper).** At zero price use the lists passing
