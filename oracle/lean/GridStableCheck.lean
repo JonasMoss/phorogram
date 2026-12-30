@@ -377,6 +377,13 @@ open OracleCount.GridCone
 #check visitMeetBound
 #check stable_visit_meet_bound
 #check VisitScheme.partners.meet
+#check visitTrim
+#check visit_trim
+#check visitMeetBound.trim
+#check VisitScheme.partners.ends
+#check VisitWitness
+#check VisitWitness.one_direction
+#check stable_visit_ends
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1845,3 +1852,19 @@ open OracleCount.GridCone
 #print axioms VisitScheme.partners.meet
 #print axioms visit_rim_bin
 #print axioms visit_turn_small
+
+#print axioms stable_visit_ends
+#print axioms VisitScheme.partners.linked
+#print axioms visit_lost_sites
+#print axioms visit_lost_sum
+#print axioms visitTrim.gap
+#print axioms visitLinked.middle
+#print axioms VisitWitness.trims
+#print axioms VisitWitness.ends
+#print axioms VisitWitness.one_direction
+#print axioms VisitScheme.partners.ends
+#print axioms visit_trim
+#print axioms visitTrim.cap
+#print axioms visit_trim_sum
+#print axioms visitMeetBound.trim
+#print axioms VisitWitness.covered
