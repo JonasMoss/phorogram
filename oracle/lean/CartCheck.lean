@@ -161,6 +161,10 @@ open OracleCount.Cart
 #print axioms Gate.parent_pair
 #print axioms Gate.parent_single
 #print axioms Gate.parent_gate
+#print axioms Gate.lower_contrast
+#print axioms Gate.contrast_ratio
+#print axioms Gate.harmonic_floor
+#print axioms Gate.tilt_children
 #print axioms Gate.contact_change
 #print axioms Gate.last_pair
 #print axioms Gate.last_single

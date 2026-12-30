@@ -388,4 +388,41 @@ theorem parent_gate {R L F P Z B X K e u v w J : ℝ}
   rw [div_lt_iff₀ hp] at ht
   nlinarith [mul_le_mul_of_nonneg_right hl hr.le]
 
+/-- Lower the search contrast by the proposed nonnegative payment at
+each location. Only the original winner has to be tested here. -/
+theorem lower_contrast {score reduced payment step : ℝ} (hs : 0 < step)
+    (h : score - step * payment ≤ reduced) :
+    (score - reduced) / step ≤ payment := by
+  rw [div_le_iff₀ hs]
+  linarith
+
+/-- F and G are the two cumulative masses, f and g their values
+under the tighter incoming tests. The ratio h is supplied by FKG. -/
+theorem contrast_ratio {F G f g r : ℝ} (hf : 0 < f) (hle : f ≤ g)
+    (h : F*g ≤ G*f) (hr : r*f ≤ F) : r*(g-f) ≤ G-F := by
+  apply le_of_mul_le_mul_right _ hf
+  nlinarith [mul_nonneg (sub_nonneg.mpr hr) (sub_nonneg.mpr hle)]
+
+/-- Quadratic minorant for the harmonic interpolation used to
+lower-bound the geometric interpolation between two cap masses. -/
+theorem harmonic_floor {s t u m : ℝ} (hm : 0 < m)
+    (hs : m ≤ s) (ht : m ≤ t) (hu : 0 ≤ u) (hv : u ≤ 1) :
+    (1-u)*s + u*t - (t-s)^2*u*(1-u)/m ≤ s*t/((1-u)*t+u*s) := by
+  have hb : m ≤ (1-u)*t+u*s := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr hv) (sub_nonneg.mpr ht),
+      mul_nonneg hu (sub_nonneg.mpr hs)]
+  have hb' := hm.trans_le hb
+  have h0 := mul_nonneg (mul_nonneg (sq_nonneg (t-s)) hu) (sub_nonneg.mpr hv)
+  calc
+    _ ≤ (1-u)*s + u*t - (t-s)^2*u*(1-u)/((1-u)*t+u*s) :=
+      sub_le_sub_left (div_le_div_of_nonneg_left h0 hm hb) _
+    _ = _ := by field_simp; ring
+
+/-- A local payment and a bound on the sum of the two child
+deficits suffice for the terminal test at this pin history. -/
+theorem tilt_children {cost q child target F Q : ℝ} (hc : q+child ≤ cost)
+    (hp : 0.8108 - 9*0.000025 ≤ q) (hr : target + Q - F - 0.8105 ≤ child) :
+    target - F + Q ≤ cost := by
+  linarith
+
 end OracleCount.Cart.Gate

@@ -9,6 +9,37 @@ import unittest
 
 
 class CutPressure(unittest.TestCase):
+    def test_contrast(self):
+        """Exterior loss, interpolation and quadrature in cart-gate (15)-(18)."""
+        # 4 Phi-bar(3.8 sqrt(4/3)).
+        x=F(4387,1000)
+        self.assertLess(x*x,F(38,10)**2*F(4,3))
+        def exp_lo(y):
+            return sum(y**j/math.factorial(j) for j in range(51))
+        self.assertLess(4*F(2,5)/(x*exp_lo(x*x/2)),F(25,10**6))
+        # Expansion in step units, including both contact derivatives.
+        z=F(7,2)
+        coeff=4*z**-44/(1-1/z)
+        self.assertLess(coeff*140**2*240**2*4*512*(256+2*300), F(2,10**8))
+        self.assertLess(F(8,5)/((1-F(5005,10000000))**10000),240)
+        # Truncating one of 255 interior knots. First and last ordinates
+        # at most two in absolute value here.
+        tail=F(1,5)*4*64**2*F(202,100)**2*256/exp_lo(F(17,2)**2/2)
+        self.assertLess(tail,F(1,10**9))
+        self.assertLess(F(1,5)*4*64**2*2*2/exp_lo(F(64)),F(1,10**18))
+        # The probe with l=24, e=0, j=1, older e=1, j=0.
+        self.assertLess(F(2939,100)**2,24**3/16)
+        self.assertGreater(F(294,10)**2,24**3/16)
+        self.assertGreater(F(249,1000)**2*6,F(58,100)**2)
+        self.assertLess(F(256,1000)**2*6,F(65,100)**2)
+        self.assertGreater(F(238,1000)**2*216,F(348,100)**2)
+        self.assertLess(F(1,4)**2*216,F(372,100)**2)
+        self.assertGreater((F(249,1000)+6*F(226,1000))**2*6,F(38,10)**2)
+        self.assertGreater(F(1,2)-F(49,48)/(2*(1+F(968,1000))),F(238,1000))
+        self.assertGreater(F(1,2)-F(49,48)/(2*(1+F(866,1000))),F(226,1000))
+        self.assertGreater((F(1992,1000)-F(136,144))/(2*F(1087,1000))
+                           +F(8105,10000),F(1292,1000))
+
     def test_displacement_records(self):
         """Integrated record tails and one fixed distance, cart-propagation §8."""
         # Machin's formula, with alternating bounds for the two arctangents.

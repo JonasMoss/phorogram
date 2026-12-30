@@ -97,6 +97,21 @@ The smallest signed margin over (8) in these fifty cases was 0.07477, at $(28,0,
 
 With (14) the lowest signed margin at the coarser resolution was 0.10317 among the twenty consecutive cases and 0.10672 among the fifty with the longer arm. Both were at length 24 with zero displacement at the most recent cut. All cases with the same length share a seed. The shift between resolutions includes both sampling noise and discretization. These numbers cannot be used as a uniform price.
 
+### A continuous split payment
+
+**Computer-assisted.** For the [near-24 family](../../../notes/cart-gate.md#a-continuous-calculation-near-length-24), evaluate (15)–(17) from this directory.
+
+~~~sh
+g++ -std=c++17 -O3 -march=native -fopenmp -fno-math-errno -ffp-contract=off contrast.cpp -o /tmp/cart-contrast
+OMP_NUM_THREADS=4 /tmp/cart-contrast > /tmp/cart-contrast.txt
+python3 -B contrast.py < /tmp/cart-contrast.txt
+python3 -B -m unittest test_cut_pressure.CutPressure.test_contrast
+~~~
+
+The first line gives the spatial and height rates, lower and upper raw normalizers for the tight comparison and an upper normalizer for the loose comparison. Each data line gives the signed height index, lower and upper masses on the **same upper polygon** for the tight law, lower mass on the lower original polygon for the loose law and lower mass on the changed polygon for the tight law. The lines can appear in any order. Assertions must stay enabled. See the [error analysis](../../../notes/cart-gate.md#error-allowances-for-the-passage-masses) for the numerical assumptions.
+
+The final lower payment in millionths was 810630. Only the local signed payment is included. At the length-24 example, test (18) on the two remaining children is open.
+
 ## Recorded results
 
 [pilot.csv](pilot.csv) has 47 rows and 98,304 draws counting all runs. Each draw averages the score over the entire terminal tree on its mesh. The equal-bin target is 3 and the sufficient test uses 3.001. The smallest recorded eight-cut mean is 3.1228040 at length 33 with two consecutive ancestors. The same state on the finer mesh gave 3.1761409. Selected results are below.

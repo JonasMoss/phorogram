@@ -350,6 +350,106 @@ Indeed $F$ must cover at most $1+.256\cdot48+4.5c$ where $c=23/48,9.2/48,23/80$ 
 
 **Simulation.** [Seventy selected states](../sim/cart/gate/README.md#more-distant-cuts) cleared their individual targets on a mesh with the eight-step signed score. The smallest margin was near length 24. There is no bound here on the bias of this calculation, the cutoff or the states between the probes.
 
+### A payment without a winning density
+
+**Paper.** The local average and both trial continuation prices can be tested by ordinary upper crossing probabilities alone. Here is a lower estimate which becomes exact at a fixed incoming law in the limit of small changes. The price can depend on both location and height. The argument awaits independent AI review. No human has read this.
+
+Use the [duration-four coordinates](cart-walls.md#the-two-exterior-quarters) $Y=2W/\sqrt l$, $u=4x/l$, $h=\sqrt{1-(u-2)^2/4}$ and $A=l^{3/2}/4$. On $1\le u\le3$ write $z=Y/h$ and $s=z-A(1-h)$. The signed winner $X$ maximizes $s$, with the original height shifted down by $A$. Given that pin suppose the conditional mean of the score is at least $c+q(X,z(X))$, for a constant $c$ and a bounded continuous $q\ge0$. One can minorize a discontinuous price. Take $\epsilon>0$ so that $z-\epsilon q(u,z)$ is strictly increasing in $z$. Define
+$$
+ T=\max s,\qquad T'=\max(s-\epsilon q),\qquad
+ F(t)=\Pr(T\le t),\quad G(t)=\Pr(T'\le t).
+$$
+These use the same incoming law. Both cumulative events are tests by upper curves. In particular $G$ uses the inverse of $z\mapsto z-\epsilon q(u,z)$ at $t+A(1-h)$, multiplied by $h$.
+
+At the **original** winner, $T'\ge T-\epsilon q(X,z(X))$. Consequently
+$$
+ E\,{\rm score}\ \ge\ c+\frac1\epsilon
+                     \int_{\mathbb R}(G(t)-F(t))\,dt .             \tag{15}
+$$
+This uses Tonelli on the interval $[T',T)$ and does not require sampling a winner. The expectation of $q$ itself is recovered as $\epsilon$ decreases to zero by compactness, uniqueness of the original winner and bounded convergence. Every perturbed maximizer converges to the original one and its payment is at most $(T-T')/\epsilon$. The special case of (15) with just a fractional band of heights retained remains valid by nonnegativity.
+
+Take incoming tests $V_-\le U\le V_+$ with the same normalization convention as in [(105)](cart-walls.md#a-band-that-pays-for-favorable-locations). At any $a\le t$,
+$$
+ G_U(t)-F_U(t)\ \ge\
+ \frac{F_+(a)}{F_-(a)}[G_-(t)-F_-(t)].                             \tag{16}
+$$
+Indeed conditional on passing the looser search test for $G$, the probability of passing the $F$ test increases on tightening the incoming tests. Thus $G_U/F_U\ge G_-/F_-$. Also $F_U(t)/F_-(t)$ is nondecreasing in $t$ since the tighter incoming tests pass less often given higher caps. At $a$ this ratio is at least $F_+(a)/F_-(a)$. Both statements follow from association on the restricted bridge, first with positive contact gaps, then in the entrance limit. Use positive denominators. The same ratio rule works for a discontinuous change whenever its upper events are measurable and nested and the inequality at the winner holds. The gain and the subtraction in brackets now use **one** law even if the incoming tests are uncertain.
+
+### A continuous calculation near length 24
+
+**Computer-assisted.** For $29.39\le A\le29.40$ suppose the inward ceiling at each end reaches the first quarter and in duration-four units satisfies
+$$
+ .58u+3.48u^2\le U(u)\le .65u+3.72u^2\quad (0\le u\le1).
+$$
+For $u\ge1$ on any continuation require $U(u)\ge3.8u$. These are the two incident tests measured from their own ends. In particular the opposite continuation cannot lower the ceiling on either exterior quarter. The calculation gives
+$$
+                   E\min(9,z(X)^2)>.8105 .                        \tag{17}
+$$
+This is a raw **single split** expectation including the possible switching debit via the [signed inequality](cart-signed.md#1-follow-the-signed-winner-even-when-cart-disagrees), since $l^3/96>9$. The estimate does not include either child's residual. It has not had independent AI review. No human has read this.
+
+This family includes the weakest consecutive example in the [mesh test](../sim/cart/gate/README.md#more-distant-cuts), $(l,e,j,e',j')=(24,0,1,1,0)$. Indeed the creating lengths are 48 and 98. The physical slopes from (7) are $.25$ and between $.255$ and $.256$. On $0\le v\le6$ the quadratic remainder coefficient from the [tangent formula](#steep-incoming-walls-already-pass) lies between $.238$ and $.25$, and on the entire test it is at least $.226$. For the first curve use $h(v)\ge.968$ or $.866$ respectively. For the other use $h(0)>.9997$, $X=1/49$, $Y\le1/7$ or $1/2$ and $h(v)\ge.989$ or $.866$ respectively in that formula. Multiply the slope by $\sqrt6$ and the coefficient by $6\sqrt6$. The older charge is zero and $F>.4818$ in (13). Thus at this example a sufficient remaining condition for (14) is
+$$
+       E\left[\frac{3.001 l}{L}-K_{\rm left}-K_{\rm right}\right]
+                             \le 1.292                              \tag{18}
+$$
+on the **signed** children. Keep their actual inherited tests including the new split. The expectation in (18) includes the parent pin. Neither (18) nor the full range of (14) is verified.
+
+#### Curves for the computation
+
+Drop both continuations beyond $u=1$ in their inward coordinates. By association this costs at most $9\cdot4\bar\Phi(3.8\sqrt{4/3})<9\cdot.000025$ in (17). Indeed $Y(u)/u$ has Brownian motion covariance at $1/u-1/4$. Use reflection from each end and the full range of the payment. Keep the first quarters throughout.
+
+Take $n=64$, $q_0=40$ and interpolate on the grid of step $1/n$. For the tighter exterior reference use knots $.58u+3.48(u^2-1/n^2)$ after the initial zero. The first segment is tangent and subsequent segments lie below the lower parabola. For the looser reference use the upper parabola's chords. Each reference is symmetric.
+
+Apply (15)–(16) with $\epsilon=1/12$, $c=0$, $q=\min(9,z^2)$, using only $-4\le t\le3$. The inverse needed in $G$ is
+$$
+ w(y)=\begin{cases}
+  2y/(1+\sqrt{1-y/3}) & -3.75\le y\le2.25,\\
+  y+.75 &\text{otherwise}.
+ \end{cases}
+$$
+Use the following bounding polygons on the search. The passage masses include the exterior reference.
+
+* Upper $F_-$ by the chords of $h[t+A(1-h)]$ with $A=29.40$. For lower $F_+$ use $29.39$ and lower these latter chords by $(A-t)/(32n^2)$. Indeed $0\le A/2-(A+t)/(4h^3)\le(A-t)/4$ on the range used, including $t=-4-1/q_0$.
+* Lower $G_-$ at the height grid by interpolating $h w(t+A(1-h))$ with $A=29.39$, subtracting at each knot
+$$
+   K/(8n^2)+1/(6q_0^2).
+$$
+For that knot put $x=\min(1,|u-2|+1/n)$, $g=\sqrt{1-x^2/4}$, $r=t+A(1-g)$, $d=1/\sqrt{\max(.25,1-r/3)}$. Use
+$$
+ K=\frac{5+30\max(1,d)}{4g^3}
+              +\left(\frac{30x}{4g}\right)^2 d^3/6 .
+$$
+Indeed $w\ge-5$, $0<w'\le\max(1,d)$ and $w''\le d^3/6$ on the smooth parts of the adjacent segments. The second spatial derivative is $h''(w-Ahw')-2A(h')^2w'+h A^2(h')^2 w''$. All slope jumps are downward. This proves the spatial bound. The extra subtraction permits interpolation between adjacent **height** knots as well since $h w''\le4/3$.
+
+Both polygonal comparisons for $F$ are log concave in height by Gaussian log concavity for affine tests, first on finite grids then by continuity and taking contact limits. For the interpolation of the two lower $G$ polygons apply the same argument inside each height band. In particular only the polygonal probabilities need log concavity.
+
+Use (16) on each band, with a lower numerator and upper denominator at the left edge. For lower $G_-$ bounds $s,t$ at successive knots its band average is at least
+$$
+ (s+t)/2-(t-s)^2/(6\min(s,t))
+$$
+when both are positive. Indeed geometric interpolation dominates harmonic interpolation and the difference between the arithmetic and harmonic curves at fraction $v$ is $(t-s)^2v(1-v)/((1-v)t+vs)$. Otherwise take zero. For the upper polygon for $F_-$ let $a,b$ be consecutive **upper** bounds and $f,g$ **lower** bounds for that same polygon at the preceding and following exterior knots. Its band average is at most
+$$
+              \min\{b,(a+a^2/f)/2,(b+b^2/g)/2\} .
+$$
+Omit terms with missing or zero denominators. Use monotonicity for the first and extrapolate the log secant from either neighboring band for the others, then integrate a chord above the exponential. The [rational pass](../sim/cart/gate/contrast.py) keeps the positive part of the resulting difference and rounds each weighted band down. Before restoring the interior restrictions the lower payment is above .8108.
+
+#### Error allowances for the passage masses
+
+The [C++ calculation](../sim/cart/gate/contrast.cpp) uses raw Brownian transition densities and a contact derivative at each end. On a segment of duration $d$ multiply $\phi_d(y-x)$ by $1-e^{-2ab/d}$ for the two gaps. On a contact segment replace this factor by $2b/d$ with $b$ the other gap. Use the smaller endpoint at any junction and retain separate gaps on the two sides. For normalization join the two exterior pieces by a free transition of duration two. In the other integrals use symmetry to square at the middle knot. See [reproduction](../sim/cart/gate/README.md#a-continuous-split-payment).
+
+Here are details for the additive allowance $10^{-6}$ on each directed mass.
+
+* Truncate below $-8.5$. Under the free duration-four bridge the omitted probability at the inner knots is at most $256e^{-8.5^2/2}$. While the first and last inner ordinates have absolute value at most two, the two entrance factors multiply to at most $4n^2(2.02)^2$. Multiply by $\phi_4(0)<.2$. The larger ordinates cost less than $10^{-18}$ by Cauchy–Schwarz since their exceptional probability is at most $4e^{-128}$ and the fourth moment of either first gap is less than one.
+* Use the [22-point ellipse estimate](cart-walls.md#enclosures-for-the-height-calculation) in units of one step deviation. The total density then has an outside factor $n^{3/2}=512$. Each range has width below 140. For each panel of width $w$ and either adjacent rise $D$ in these units require $.40w^2+.90w|D|<5.005$, checked with slack. Thus on the ellipse of parameter 3.5 an ordinary kernel is bounded by $4\phi(0)e^{5.005}<240$. The free duration-two kernel obeys the same bound. For an entrance kernel include a further factor 300 since the gap modulus is below 150.
+* Replace one integration at a time from the left. Preceding quadrature mass and remaining exact density are each bounded by two. Indeed the first entrance has scaled mass at most $2(.1+\phi(0))$, its density is below one and subsequent ordinary steps have mass at most one. The single-kernel quadrature error for these prefix mass estimates is at most $140\cdot240\cdot300\,C$ per unit incoming mass, $C=4\cdot3.5^{-44}/(1-1/3.5)$, so the bound two holds by induction. For each replacement use the two incident kernels and integrate over the knot and its next neighbor. Including both entrances the total quadrature error is below
+$$
+   512\cdot4\cdot140^2\cdot240^2\cdot C(256+2\cdot300)<2\cdot10^{-8}.
+$$
+* Use the [same binary64 assumptions](cart-walls.md#enclosures-for-the-height-calculation) with the checked Gauss coefficients. Hold each computed panel count fixed in the exact calculation. Roof, ordinate and gap errors before scaling are below $10^{-12}$ each. Indeed $n$ is a power of two, the radius lies in $[.866,1]$ and its argument is dyadic. The error in $t+A(1-h)$ is below $10^{-14}$ using $A\le30$ and $|t|\le4.025$. In the radical branch the square root argument is at least $.25$ up to that rounding and both inverse branches have first derivative bounded by 2. A branch change within the error uses continuity. In $K$ the clipped inverse radical has error below $10^{-13}$ and the two summands are below 110 each. Even $10^{-9}$ error there contributes less than $4\cdot10^{-14}$ to the roof. The roof errors remain below $3\cdot10^{-13}$. A panel node interpolates from $-8.5$ with weight in $[0,1]$ and position error below $10^{-13}$ for a fixed roof. Use the same bound for the minimum at the first quarter.
+* In particular the reflection exponent changes by less than $10^{-8}$ with room for the $3\cdot10^{-12}$ error of `falloff`. Both gaps are below 17 and the coefficient is 128. For a normal factor with exponent at most 41 the step displacement is below 10 in scaled units. Its exponential changes by less than $10^{-10}$ including `falloff` since the derivative of $e^{-x^2/2}$ has absolute value below one and the displacement changes by less than $2\cdot10^{-11}$. Above 41 both exponentials are below $10^{-16}$ before approximation. The program pads each factor separately and clips below at zero. It pads the first gap by $10^{-9}$. Positive dot products have at most 1536 terms. Relative allowances $10^{-10}$ on weights and ordinary transitions and $10^{-9}$ on final sums cover the remaining rounding, including the $10^{-12}$ relative weight error. Underflows at $10^{-300}$ per operation are immaterial since the unscaled propagation has step mass below two even with padding and there are only 128 steps per half. The additive allowance also covers printing.
+
+**Lean, conditional.** [CartGate.lean](../lean/HaarRisk/CartGate.lean) checks the original-winner inequality, comparison of the two differences, harmonic minorant and terminal addition in `Gate.lower_contrast`, `Gate.contrast_ratio`, `Gate.harmonic_floor` and `Gate.tilt_children`. The law comparisons, passage calculations and quadrature allowances are external. The [rational tests](../sim/cart/gate/test_cut_pressure.py) include the tail, ellipse and example constants.
+
 ## Checks and scope
 
 [CartGate.lean](../lean/HaarRisk/CartGate.lean) proves the finite-tree budget bound, two pruning steps, the short-loss sum, the midpoint and wall algebra, a separation inequality, the horizon, the large-window sum, and the weighted expectation and final numerical implications under their hypotheses. It does not construct the random trees or prove the Brownian estimates or (5). [bounds.py](../sim/cart/gate/bounds.py) checks the scale and probability constants by rational arithmetic, using integer square roots and positive terms of the exponential series.
