@@ -6826,6 +6826,119 @@ while the minus choice fails at all tilts eventually.
 Monotonicity in $z$ and then $\epsilon\downarrow0$ give
 the expansion.
 
+#### A numerical test of the distance rule
+
+**Simulation.** At $m=16,d=1.9$ the [distance matrix](#ending-a-group-at-a-prescribed-distance)
+appears to reach the proposed budget of $0.872$ near
+$46\,000$ sites. This is a fixed-tilt calculation, without a
+guarantee for the expectation or an optimisation over all tilts.
+The [scalar test](#keeping-only-the-overshoot) appears to
+reach it around $26\,000$ sites at the same tilt. An
+independent AI agent reviewed the method and reran both
+calculations.
+No human has read this.
+
+Use $\beta=0.065,v=1.005$, chosen after exploring a grid and
+then tested on fresh streams. The roots solve $\rho(H^{(L)})=1$
+in $z$ using the **average matrix** from 24 runs with 192
+particles each. The last column evaluates the spectral radius
+at $z=0.872$. Distances use common draws within a run.
+
+| $L$ in sites | Root | Estimated standard error | $\rho(H^{(L)})$ at the budget |
+|--:|--:|--:|--:|
+| 32,768 | 0.87830 | 0.00017 | 4.928 |
+| 40,960 | 0.87399 | 0.00017 | 1.874 |
+| 45,056 | 0.87245 | 0.00018 | 1.167 |
+| 47,104 | 0.87172 | 0.00016 | 0.904 |
+| 49,152 | 0.87105 | 0.00015 | 0.698 |
+| 61,440 | 0.86817 | 0.00015 | 0.163 |
+| 81,920 | 0.86532 | 0.00015 | 0.0146 |
+| 98,304 | 0.86389 | 0.00013 | 0.00213 |
+
+**Method.** Scale the drop and rise by $1/\sqrt v$ and include
+the factor $e^{(S+q)\ell(v)}$ analytically. Compute $U_S$ from
+the previous 32 sites by maximising over the last duration.
+Store matrix contributions separately by the overshoot
+$r=S+q-L$, initially at $z_0=0.872$. For a different $z$,
+multiply each contribution by
+$\exp[-\beta(z-z_0)h(L+r)]$.
+
+Start the particles with equal weights and generate independent
+new cells. After each block of 128 sites except the last, ending
+at $s$, use the following score to give more copies to
+high-scoring prefixes.
+$$
+ V_s=\beta\left(21hD_0+\max_{0\le j<16}
+       \{ U_{s-j}+20hY_{s-j}+0.9hj\}\right).
+$$
+Omit negative or unreachable sites. With $V_{\rm prev}=0$ at
+the start, give particles expected offspring proportional to
+$\exp(V_s-V_{\rm prev})$. Divide each offspring's weight
+by its parent's expected number of copies. This is systematic
+resampling with one uniform offset per block. The expected
+weighted sum of a function of histories is unchanged, conditional
+on the parents. Consequently in exact arithmetic each sampled
+matrix at fixed $z$ is unbiased. The spectral radius and its
+root can be biased. The errors in the table are jackknife
+standard errors deleting one independent run at a time. They
+can miss rare influential samples.
+
+**Checks.** The [program](../sim/homogeneous/local-distance.cpp)
+prints additional diagnostics. At the pooled root, multiply
+each run's matrix by the pooled left and right Perron vectors
+to obtain a weight. No run supplied over $9.2\%$ of the total
+weight for any row in the table. The average of the individual
+roots differed from the pooled root by at most $0.00015$.
+At $L=61\,440$ the same tilt gave $0.86802$ with 64 particles
+and resampling every 256 sites, and $0.86810$ with 512 particles
+and resampling every 64 sites. These used 16 and 12 fresh runs
+respectively. At that distance three other tilts gave
+$$
+\begin{array}{c|ccc}
+(\beta,v)&(0.05,1.004)&(0.08,1.006)&(0.10,1.0075)\\ \hline
+\text{root}&0.86875&0.86929&0.87166
+\end{array}
+$$
+with 12 new runs each, 128 particles and a 96-site interval.
+
+Compile with `g++ -O3 -std=c++17 local-distance.cpp -o local-distance`
+and run without arguments for the table. Use `--tilts` for
+other parameters and `--stress` for a change in particle
+count and resampling interval. The `--check` run compares the
+recursion with direct cell scoring. For $L\le32$ there is
+at most one bin before the final one, so the exact matrix is
+$$
+ H^{(L)}_{pq}=1_{\{q\ge L\}}T_{pq}+
+      \sum_{16\le r<L} T_{pr}T_{rq}.
+$$
+At $L=1,17,32$ the observed relative errors of the individual
+matrix entries at $\beta=0.22,v=1.015,z=0.872$ were below $0.003$.
+
+**Overshoot alone.** Run the program with `--scalar`.
+Use $c=0.23$, $\beta=0.065,v=1.005$, again with 24 runs
+of 192 particles and resampling every 128 sites. For
+each $s=L+y$, just before generating cell $s$, maximise
+the score of the prefix plus the last bin over $q>y$
+on the same history. Include the terminal price and
+maximise the incoming term over $p$. Use the same guide
+as above and the factor $e^{s\ell(v)}$, now also sampling
+the interior cells of the last bin. This directly estimates
+the scalar sum. For the small test $L=1,c=0$ the sum is
+$\sum_q T_{32,q}$ because there is only the crossing bin.
+The relative error of the replay was below 0.0004.
+
+| $L$ in sites | Root | Estimated standard error | Sum at the budget |
+|--:|--:|--:|--:|
+| 16,384 | 0.88112 | 0.00025 | 3.171 |
+| 20,480 | 0.87608 | 0.00022 | 1.908 |
+| 24,576 | 0.87289 | 0.00021 | 1.184 |
+| 26,624 | 0.87165 | 0.00022 | 0.930 |
+| 28,672 | 0.87060 | 0.00022 | 0.733 |
+| 30,720 | 0.86958 | 0.00021 | 0.563 |
+| 32,768 | 0.86869 | 0.00020 | 0.433 |
+| 40,960 | 0.86636 | 0.00019 | 0.168 |
+| 61,440 | 0.86316 | 0.00015 | 0.015 |
+
 #### All tilts from cell extrema
 
 **Theorem (Paper).** Both sides of [(EX)](#measuring-what-one-extra-interval-contributes)
@@ -19282,7 +19395,9 @@ and the [pressure matrix](#a-matrix-using-only-the-previous-duration),
 including [moving windows](#a-window-measured-from-the-preceding-cut)
 and [neighboring paths](#an-upper-bound-from-neighboring-paths).
 They also compare the [group sampler](#integrating-all-splits-on-the-same-cells)
-with direct enumeration. The [statistical test of group sizes](#testing-many-group-sizes-at-once)
+with direct enumeration and check the
+[distance sampler](#a-numerical-test-of-the-distance-rule).
+The [statistical test of group sizes](#testing-many-group-sizes-at-once)
 has its own replay command. Run the longer simulations separately as described
 in each section. Both modes also reproduce the
 [binary walks](#merging-paths-on-a-binary-walk) and
@@ -19418,6 +19533,8 @@ gives a scale, without a finite error bound. Try
 [keeping only the overshoot](#keeping-only-the-overshoot)
 when ending groups by distance. This leaves a single
 expectation for each of 32 possible spans.
+The [sampled roots](#a-numerical-test-of-the-distance-rule)
+suggest where to look (**Simulation**).
 
 On the lower side try the [cell states](#reading-one-cell-at-a-time)
 with one phase interval and [averaged vectors](#a-lower-bound-with-averaging).
