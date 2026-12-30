@@ -211,6 +211,10 @@ open OracleCount.GridCone
 #check stable_sparse_prune
 #print sparseReturns
 #check stable_sparse_separation
+#check stable_band_both
+#check stable_band_order
+#print StableBand
+#check noJump_iff_stableBand
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1164,3 +1168,16 @@ open OracleCount.GridCone
 #print axioms Route.sparse_index
 #print axioms Route.sparse_turn
 #print axioms Route.sparse_subturn
+
+-- Prescribed height on both paths and the ordered count test
+#print axioms turnNear.bandWide_le
+#print axioms Route.bandEdges_le
+#print axioms Route.band_transfer
+#print axioms Route.band_count
+#print axioms stable_band_runs
+#print axioms stable_band_both
+#print axioms Route.band_order_le
+#print axioms stable_band_order
+#print axioms StableBand.stableWindow
+#print axioms NoJump.stableBand
+#print axioms noJump_iff_stableBand
