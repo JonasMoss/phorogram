@@ -1787,3 +1787,18 @@ first puts both bounds of section 15.9 on the gain scale. Replacing
 the window mean by the reference value then costs $o_p(g_n)$.
 Build with <code>lake build RegularSecond.AIC.LogPeak</code>.
 No human has read this proof.
+
+**Lean.** Under the same assumptions let
+$R_m^0=B_m+m/(2n)$ and use the tilted bridge scores $T_m^H$ of
+section 15.8. [<code>LogScore.bridge_peak</code>](../lean/RegularSecond/AIC/LogBridgePeak.lean)
+proves the same maximum formula with $X_m(t)-X_{k_n}(t)$ replaced by
+$$
+ T_m^H-T_{k_n}^H-(1-t)(R_m^0-R_{k_n}^0).
+$$
+Indeed the extra term is the total Gaussian increment divided by
+$n$, times the bias difference. The increment is at most
+$\sqrt{n\log a_n}$ in absolute value with probability tending to
+one. Since $mB_m\to0$ and $a_n^3=nJ/6$, the product is $o_p(g_n)$
+uniformly on the band.
+Build with <code>lake build RegularSecond.AIC.LogBridgePeak</code>.
+No human has read this proof.

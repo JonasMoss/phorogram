@@ -59,6 +59,7 @@ public import RegularSecond.AIC.LogExtrema
 public import RegularSecond.AIC.LogBand
 public import RegularSecond.AIC.LogAverage
 public import RegularSecond.AIC.LogPeak
+public import RegularSecond.AIC.LogBridgePeak
 public import RegularSecond.Noise.Share
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main
