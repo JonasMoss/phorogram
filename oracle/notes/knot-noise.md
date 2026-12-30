@@ -3119,8 +3119,8 @@ using just the two heights observed by $G$. Even retaining
 only a **single standard normal** per cell for $F_S$ gives
 a valid lower test with explicit coefficients. Each conditioning
 step may lose pressure. There is no change in the correction
-$h^2/6$. This proof awaits independent AI review. No human has
-read this.
+$h^2/6$. An independent AI agent checked this proof.
+No human has read this.
 
 In one cell write
 $$
@@ -3170,7 +3170,8 @@ the update rule with no phase labels.
 **Upper graph with finitely many choices at each $z$.**
 For fixed $z$, clip $R$ at $K$ and round $L$ to adjacent
 values $\sqrt{z^2+a^2}$ with $a$ on a fixed grid from zero
-to $K$, preserving the clipped conditional mean. The rounding
+to $K$, preserving the clipped mean given **both** $z$
+and the original $R$. The rounding
 is independent from cell to cell. The maximum is convex in
 the heights and the boundary increments do not change.
 Clip only in $G$ and subtract
@@ -3208,7 +3209,7 @@ menu point to $X/(l+P_j-P_i)$ attains the maximum.
 
 **How much conditioning costs (Simulation).** Use $d=1.9$,
 $B=8$, $e=0.1$, $n=14m$, $k=6m$, and 4,096 independent draws
-per row. The first two means use $G$ unchanged. For the lower
+per row. The first two means use $G$ unchanged with both $z,R$. For the lower
 score condition on both drop and rise or only the normal $z$.
 The remaining columns use $c$ equal intervals from zero to
 six in the Rayleigh coordinate, extending the final interval
@@ -3922,6 +3923,99 @@ cover at least half the probability of the box for small
 $\delta$. The common shift in $U$ cancels. The earlier
 small-ball estimate gives at most $O(\delta^{2m-1})$
 probability in each ball on this box, proving necessity.
+
+#### Integrating a certificate row
+
+**Proposition (Paper).** For $G$, at rational $h$ and with
+a given list of rational vectors, each row in the optimised
+[averaged upper test](#averaging-several-next-vectors) reduces
+to finitely many standard normal densities and distribution
+functions. In the lower test (PV) for $F_S$ conditioned only
+on the normal increment at $r=1$, one can use one-dimensional
+piecewise affine interpolation with an error bound independent
+of the list. These statements concern verification, leaving
+the choice of a good list open. An independent AI agent checked the proof. No human has read this.
+
+**Upper row.** Write $y=A_xv^p$ and $u_i$ for weights on
+coordinates. At each input, linear programming duality gives
+$$
+ \min_{\omega\ge0,\ \sum\omega_q=1}
+ \max_i\left[y_i-\sum_q\omega_q v_i^q\right]
+ =
+ \max_{\substack{u\ge0\\\sum u_i=1}}
+       \left[u\cdot y-\max_q u\cdot v^q\right].
+$$
+For instance apply the finite minimax theorem with column
+payoffs $y_i-v^q_i$. Split the simplex on the right according
+to which $q$ attains the maximum. Its finitely many pieces
+are fixed rational polytopes independent of the cell input.
+On each, it suffices to test vertices. Since $u\ge0$ and
+$y_i$ is a maximum of affine functions of the physical
+drop and rise, the optimised charge is a maximum of finitely
+many rational affine functions of $D,Y$. Measurable optimal
+routing follows by choosing a basic optimum of the primal,
+breaking ties by index.
+
+Substitute $D=t,Y=z-t$ for $0\le t\le z$. Integrate first
+over $t$ using the density $2z\varphi_h(z)/h$. The breakpoints
+are affine in $z$ until lines exchange order or hit either
+end, with finitely many rational division points. Parallel
+lines can be compared at the left endpoint, splitting also
+where their intercepts agree. The remaining integral is a
+piecewise polynomial of degree at most three against the
+normal density on $[0,\infty)$. This proves the assertion,
+including the last unbounded interval. Normal values at
+the scaled arguments can be enclosed with arbitrary precision.
+
+**Lower row.** Take the [normal-only version](#integrating-out-the-time-of-the-minimum)
+of $F_S$. Let $H$ bound $|s|,|s'|$ in the state update and set
+$$
+ C_1=hH^2+4Hh^2+4H\sqrt h,\qquad
+ C_2=hH^2+\tfrac{20}3 Hh^2+3H\sqrt h .
+$$
+Replace each finite transition score as a function of the
+standard normal input by its secants on $[-K,K]$ of width
+at most $b$, freezing the end values on the tails. The
+resulting error on either optimised row in (PV), **per unit
+time**, is at most
+$$
+ \frac{b^2 C_2}{8h}
+ +\frac{2C_1}{h}[\varphi(K)-K\overline\Phi(K)] .
+$$
+For example at $d=1.9,m=64,B=8$ one can take $H=12$.
+Using $K=8,b=1/512$ costs less than $0.0002$, since
+$0.029<h<0.03$, $\sqrt h<0.174$ and
+$\varphi(8)<6\cdot10^{-15}$.
+
+To verify the constants, for $t=|z|$ put
+$I_j(t)=\int_0^\infty u^j\exp(-tu-u^2/2)\,du$.
+Then $M(t)=I_0(t)$ and $I_j'=-I_{j+1}$.
+The functions $E[x\mid z],E[y\mid z]$ have absolute first
+and second derivatives bounded by $1$ and $0.63$ respectively.
+Indeed the common sum is $t+M(t)$ with derivative in $t$
+equal to $1-I_1(t)$, vanishing at zero. The mean of $T$ has
+derivative $-I_2(t)/2$ in $z$, by integration by parts.
+For $E[T(1-T)\mid z]$ use $(3I_1(t)-I_3(t))/6$ by the
+same recurrence. Its derivative vanishes at zero.
+Thus the first derivatives of the means of $T,T^2$ are
+bounded by $1,2$, and their second derivatives on each
+open half-line by $1,10/3$. These follow by replacing
+the integrals in absolute bounds by their values at zero,
+using $I_0(0)=\sqrt{\pi/2}, I_1(0)=1$ and
+$I_{j+2}(0)=(j+1)I_j(0)$. All first derivatives match
+at zero.
+
+In a cut update the time-dependent terms have coefficients
+$h((s')^2-s^2)$ and $h^2(s-s')$ on those two moments.
+The claimed derivative bounds $C_1,C_2$ follow, including
+the affine continuation updates. Secant error is at most
+$b^2 C_2/8$, and the tail error follows by integrating
+$C_1(|z|-K)_+$. The row optimisations are nonexpanding
+in maximum absolute score error. For rational list entries and knot locations,
+with rational approximations to all the knot values the operations reduce to comparisons
+of affine functions on intervals and truncated normal
+moments. Add the maximum knot error divided by $h$ to
+cover that approximation.
 
 #### Why one upper vector fails
 
