@@ -20,11 +20,17 @@ constexpr I B=I(1)<<43, P=I(1)<<56, logUnit=I(1)<<52;
 constexpr I t=4142386, tUnit=I(1)<<27; // t/tUnit rounds upwards.
 constexpr int bits=15,L=1<<bits, stop=10*L, steps=1<<16;
 constexpr I prime=(I(1)<<24)-3, words=prime*prime;
-constexpr int span=192, slots=7+2*(span+1), dim=2*slots;
-constexpr int groups=2400, groupSize=96, degree=5, bet=120;
+#ifdef SPAN_ONLY
+constexpr bool spanOnly=true;
+#else
+constexpr bool spanOnly=false;
+#endif
+constexpr int cuts=spanOnly?7:6, span=32*cuts;
+constexpr int slots=7+2*(span+(spanOnly?0:1)), dim=2*slots;
+constexpr int groups=spanOnly?1536:2400, groupSize=96, degree=5, bet=spanOnly?245:120;
 constexpr int dimension=(degree+1)*dim;
 constexpr int seedBytes=3*(dimension+2*(groups-1)+64);
-constexpr I z=1247; // in thousandths
+constexpr I z=spanOnly?1195:1247; // in thousandths
 constexpr I dead=-(I(1)<<60);
 using Row=array<I,33>;
 using Series=array<I,span+1>;
@@ -158,6 +164,9 @@ void prepareCells(){
 }
 
 Row cost,logU;
+// Differences of the endpoint prices in units of tau/(4 beta).
+constexpr I increments[]={1,2,3,3,4,5,5,6,7,7,8,8,9,10,11,11};
+Row prices{};
 constexpr I right[]={10000000,10280995,10574485,10881178,11201830,11537248,
     11888295,12255890,12641019,13044734,13468162,13912511,14379074,14869236,
     15384485,15926416,16496743};
@@ -168,11 +177,13 @@ void prepareDuration(){
     I ell=up(3*Wide(B)*(73*logUnit-1000*Wide(logLo(1073)-logHi(1000))),2000LL*logUnit);
     for(int q=16;q<=32;q++){
         logU[q]=logRatioLo(right[q-16],right[0]);
+        if(q>16)prices[q]=prices[q-1]+t*(B/tUnit/4)*increments[q-17];
         cost[q]=down(Wide(B)*171475*q*q*q,786432000);
         price[q]=q*ell-cost[q]-down(Wide(B)*25*19*z*q,32*160*1000);
         I c=up(Wide(B)*171475*25*1000*q*(q-1)*(q-2),786432000LL*32*1073);
         final[q]=price[q]+c+logRatioHi(right[q-16],right[0]);
         for(int j=1;j<q;j++)price[q]+=distribution(q-2*j,2*j-q).cost;
+        if(spanOnly)final[q]=price[q]+prices[q];
     }
     for(int n=1;n<=7;n++){
         for(int p=16;p<=32;p++){
@@ -246,10 +257,11 @@ Result observation(const State& state){
     for(int n=7;n>=1;n--){
         int q=16+duration[n][p].draw(word());
         draw(s,p,q);
-        if(n==1)break;
+        if(n==1 && !spanOnly)break;
         for(int j=1;j<q;j++)draw(s+j,2*j-q,q-2*j);
         s+=q;p=q;
     }
+    // In the span test D[s]=0 omits the terminal drop.
     Series w{},area{},best{},total{},nf{},ng{};
     I y=0,r=0;
     for(int i=0;i<=s;i++){
@@ -257,13 +269,14 @@ Result observation(const State& state){
         y+=Y[i]-D[i];
     }
     int lo=0,hi=0;
-    for(int n=1;n<=6;n++){
-        int L=max(16*n,s-32*(6-n)),U=min(32*n,s-16*(6-n));
+    for(int n=1;n<=cuts;n++){
+        int L=max(16*n,s-32*(cuts-n)),U=min(32*n,s-16*(cuts-n));
         for(int j=L;j<=U;j++){
             I mx=dead,sum=dead;
             for(int i=max(lo,j-32);i<=min(hi,j-16);i++){
                 int q=j-i;
                 I score=area[j]-area[i]-q*(w[i]+w[j])-cost[q];
+                if(spanOnly && n==7)score+=prices[q];
                 mx=max(mx,best[i]+score);
                 sum=logadd(sum,total[i]+score);
             }
@@ -305,6 +318,7 @@ int main(int argc,char** argv){
     array<State,degree+1> coefficients;
     for(auto& c:coefficients)for(auto& x:c)x=stream.next();
     Row total{};
+    I result=0;
     for(int n=0;n<groups;n++){
         if(n){
             I a=stream.next(),b=stream.next();
@@ -318,12 +332,30 @@ int main(int argc,char** argv){
             for(int k=degree-1;k>=0;k--)for(int i=0;i<dim;i++)
                 state[i]=(j*state[i]+coefficients[k][i])%prime;
             auto r=observation(state);
+            if(spanOnly){
+                I incoming=dead;
+                for(int p=16;p<=32;p++)
+                    incoming=max(incoming,(p-32)*r.drop-prices[p]);
+                // Halve the exponential before converting to fixed point.
+                I x=envelope+incoming+r.ratio-logRatioLo(2,1);
+                Wide value=2*Wide(exponential(x));
+                I f=down((bet+1)*Wide(P)-value-up(P,1000000000),bet);
+                result+=logRatioLo(f,P);
+                continue;
+            }
             for(int p=16;p<=32;p++){
                 I value=exponential(envelope-logU[p]+(p-32)*r.drop+r.ratio);
                 I f=down((bet+1)*Wide(P)-value-up(P,1000000000),bet);
                 total[p]+=logRatioLo(f,P);
             }
         }
+    }
+    if(spanOnly){
+        std::printf("span log product lower bound %lld millionths\n",
+            (long long)down(Wide(result)*1000000,B));
+        if(result<=33*B)return 1;
+        std::printf("Span test passed at z=%lld thousandths.\n",(long long)z);
+        return 0;
     }
     for(int p=16;p<=32;p++)
         std::printf("p=%d log product lower bound %lld millionths\n",p,

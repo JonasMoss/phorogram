@@ -7350,6 +7350,85 @@ duration 32. For every $q<32$, a large drop on the candidate
 last cut at span $16(k-1)+32$ again forces duration $q$.
 The same differentiation and convexity arguments apply.
 
+#### A statistical comparison at the same count
+
+**Protocol (Simulation).** Test the scalar threshold
+$z_7^\circ$ at $1.195$. This would separate it from the
+[original matrix](#an-upper-confidence-endpoint-for-seven-bins)
+at exactly seven bins. Use the same lattice, $\beta,v,\tau$,
+rounding rules and cell proposal as in that upper test.
+The changes are in the [driver](../sim/homogeneous/check-seven-upper.py)
+and [integer calculation](../sim/homogeneous/check-seven-upper.cpp).
+No human has read this.
+
+**Grouping paths.** Set $g_{16}=0$ and
+$\beta(g_{p+1}-g_p)=\tau d_p/4$ with
+$$
+ (d_{16},\ldots,d_{31})=(1,2,3,3,4,5,5,6,7,7,8,8,9,10,11,11).
+$$
+The last duration can vary at a given span. Draw all seven
+bins and their $s\le224$ cells, including the interior of
+the last bin. In the proposal recursion at $n=1$ replace
+$u_q\exp(\beta^2 C_q/v)$ by
+$$
+ \exp(\beta g_q)\prod_{j=1}^{q-1}M_{2j-q,q-2j}.
+$$
+Use the envelope $L=L_7(32)$, checking $L<245$.
+For a fixed span and fixed squares, the reference weights
+$W_\gamma$ now start with $p=32$, have no division by an
+initial weight and include $\exp(\beta g_q)$ on the final
+bin. Compute $A_*=\max W_\gamma/\sum W_\gamma$ across
+**all** seven-bin paths of that span. In the two recursions
+set $D_s=0$ to omit the terminal drop and include the price
+at the last step. The sum is again rounded down.
+
+At fixed squares the only change for a different incoming
+duration is the common first-cell multiplier. With $X_0$ the
+initial drop midpoint, put
+$$
+ Z=L A_*\exp\{\max_p[(p-32)\tau X_0-\beta g_p]\}.
+$$
+As before, each reference weight is bounded by $L$ times
+its path proposal probability. Summing and multiplying by
+$A_*$ and the last display's exponential bounds the retained
+part of the scalar test sum by $E Z$. The exponential is
+at most one. On the discarded region the reference with
+$p=32$ and no incoming price also dominates all the actual
+choices. With $\epsilon=224\cdot10^{-15}$ the discarded part
+is at most $L\epsilon/(1-\epsilon)<10^{-9}$. Thus under the
+null that the scalar test sum is at least one,
+$0\le Z\le245$ and $E Z\ge\mu=1-10^{-9}$. For the larger
+range of $Z$ compute an upper bound on $Z/2$ by subtracting
+a lower bound on $\log 2$ in the exponent, then double
+using a wider integer.
+
+**Decision.** Use the same field, polynomial degrees and
+groups of 96 draws. There are at most 455 words per draw,
+so the walk has dimension $6\cdot2\cdot455=5460$ with
+$\lambda=5459/P<0.000326$. For the group product $g$ of
+$1+(\mu-Z)/245$ the same Bonferroni argument gives
+$$
+ 0\le g\le(246/245)^{96}<1.479,\qquad
+ E g\le1+1.479{96\choose7}/245^7<1.00000034 .
+$$
+Use 1536 groups. The log of the expected product is below
+$1536(0.00000034+0.479\cdot0.000326)<0.25$.
+Reject only for a log product lower bound above 33. The
+one-sided error is below $e^{0.25-33}<6\cdot10^{-15}$.
+Adding the two matrix error bounds gives a total below
+$10^{-12}$ for all three tests under the independent uniform
+bit model.
+
+**Draw and replay.** Fix the protocol before drawing
+25,782 fresh bytes in a single call to `os.urandom`.
+Use little-endian triples, discard values outside the
+field and treat any failure as nonrejection. Do not redraw.
+Use the file `local-seven-span-seed.bin` with
+
+~~~sh
+python3 oracle/sim/homogeneous/check-seven-upper.py --span
+~~~
+
 #### Bounding the residual variance
 
 **Result (Paper).** For $d=1.9,m=16$ we have
