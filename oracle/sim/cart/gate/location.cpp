@@ -2,6 +2,7 @@
 #include "height_kernel.h"
 #include "height_profile.h"
 #include "height_flux.h"
+#include "height_parabola.h"
 
 struct Arm{
     Values low,miss;
@@ -640,7 +641,7 @@ constexpr int states[]={24,29,32,34,36,37,38,39,40,41,42,43,44,46,48,51,56,60,70
 constexpr int m=sizeof(states)/sizeof(int);
 using Price=array<array<int,m>,m>;
 // One term for the two child cells, with the incoming pair in short/long order.
-void charge(Price &out,int i,int j,double L,double R,Box p,Box z,int floor){
+template<int n>void charge(Price &out,int i,int j,double L,double R,Box p,Box z,int floor){
     Box q{1-p.h,1-p.l};
     double near=max({0.,z.l,-z.h});
     if(near>=2.5){
@@ -658,9 +659,9 @@ void charge(Price &out,int i,int j,double L,double R,Box p,Box z,int floor){
         double y=z.l<0?-z.l*.5*sqrt((1-x.l)/(L*x.l)):-z.l*.5*sqrt((1-x.h)/(R*x.h));
         return int(ceil(y*G+1.e-8));
     };
-    auto &a=input<N>(j,p)[fresh(p)];
+    auto &a=input<n>(j,p)[fresh(p)];
     int idx=fresh(q);
-    auto &b=input<N>(i-j-1,q)[idx],&c=input<N>(i-j,q)[idx];
+    auto &b=input<n>(i-j-1,q)[idx],&c=input<n>(i-j,q)[idx];
     int ls=shift(p),rs=shift(q);
     int V[m];
     auto after=[](int u,int k){return u==F?F:clamp(u+k,0,F);};
@@ -694,7 +695,7 @@ void improve(int i,Pairs &table,const Pairs &base,int floor){
                 p.h=min(.5,p.h);
                 auto offset=[](double x){return 1-2*sqrt(x*(1-x));};
                 Box z{double(k)/step+a*offset(p.h)-epsilon,(k+1.)/step+b*offset(p.l)+epsilon};
-                charge(d[c],i,j,L,R,p,z,floor);
+                charge<N>(d[c],i,j,L,R,p,z,floor);
             }
             assert(d[c][0][0]<inf);
         }
@@ -718,6 +719,59 @@ void improve(int i,Pairs &table,const Pairs &base,int floor){
         table[r][s]=table[s][r]=max(table[r][s],mean[h][u]);
     }
     // A stronger incoming constraint implies every weaker one.
+    for(int h=F;h>=0;h--)for(int u=F;u>=0;u--){
+        if(h<F)table[h][u]=max(table[h][u],table[h+1][u]);
+        if(u<F)table[h][u]=max(table[h][u],table[h][u+1]);
+    }
+}
+// Apply the mass bounds in physical coordinates.
+template<int n>void wide(int i,Pairs &table,const Pairs &base,int floor){
+    constexpr int C=Parabola::central, W=Parabola::width;
+    double L=double(i)/n,R=double(i+1)/n;
+    static_assert(n%4==0 && step==Parabola::step && start==Parabola::first);
+    double a=signal(L)-epsilon,b=signal(R)+epsilon;
+    Price mean,initial;
+    for(int h=0;h<m;h++)for(int u=0;u<m;u++){
+        initial[h][u]=min({floor+3187500,base[states[h]][states[u]],base[states[u]][states[h]]});
+        assert(0<=initial[h][u] && initial[h][u]<1004000000);
+        mean[h][u]=initial[h][u]+1300000;
+    }
+    for(int k=start;k<19;k++){
+        Parabola::Bounds row(L,R,k);
+        Price d[C];
+        for(int c=0;c<C;c++){
+            if(!row.ratio[c])continue;
+            double lo=.5-(c+1.)/(4*L),hi=.5-double(c)/(4*R);
+            for(auto &v:d[c])v.fill(inf);
+            for(int j=max(i/4,i/2-n*(c+1)/4-1);j<=min(i/2,(i+1)/2-n*c/4+1);j++){
+                Box p{max(lo,double(j)/(i+1))-1.e-10,min(hi,(j+1.)/i)+1.e-10};
+                if(p.l>p.h)continue;
+                p.h=min(.5,p.h);
+                auto offset=[](double x){return 1-2*sqrt(x*(1-x));};
+                Box z{double(k)/step+a*offset(p.h)-epsilon,(k+1.)/step+b*offset(p.l)+epsilon};
+                charge<n>(d[c],i,j,L,R,p,z,floor);
+            }
+            assert(d[c][0][0]<inf);
+        }
+        for(int h=0;h<m;h++)for(int u=0;u<=h;u++){
+            int v0=mean[h][u],v=v0-initial[h][u];
+            assert(0<=v && v<=1300000);
+            double loss=row.tail*v;
+            for(int c=C;c<W;c++)if(row.ratio[c])
+                loss+=2*row.ratio[c]*max(0.,v-unit*row.fee[c]+epsilon);
+            for(int c=0;c<C;c++)if(row.ratio[c]){
+                auto &p=d[c];
+                int k0=max(0,int(unit*row.fee[c]-epsilon));
+                loss+=row.ratio[c]*(max(0,min(v-k0,v0-p[h][u]))+max(0,min(v-k0,v0-p[u][h])));
+            }
+            assert(0<=loss && loss/step<1.e9);
+            mean[h][u]=max(initial[h][u],v0-int(ceil(loss/step+1.e-5)));
+        }
+    }
+    for(int h=0;h<m;h++)for(int u=0;u<=h;u++){
+        int r=states[h],s=states[u];
+        table[r][s]=table[s][r]=max(table[r][s],mean[h][u]);
+    }
     for(int h=F;h>=0;h--)for(int u=F;u>=0;u--){
         if(h<F)table[h][u]=max(table[h][u],table[h+1][u]);
         if(u<F)table[h][u]=max(table[h][u],table[h][u+1]);
@@ -784,6 +838,7 @@ template<int N> void propagate(int i){
         v[i][h][k]=b;
     }
     if(N==48 && i<30*N)Averaging::improve(i,v[i],best[2],floor);
+    else Averaging::wide<N>(i,v[i],best[2],floor);
 }
 template<int n> void sweep(int first,int last){
     for(int a=first;a<last;a++){
@@ -832,6 +887,7 @@ int extend(){
                 a[h][k]=min(a[h][k],tab[id[flags&1][h]][id[flags>>1][k]]);
         }
     }
+    Parabola::build();
     Flux::build(Averaging::data);
     sweep<N>(12,96);
     // Replace groups of four fine cells in increasing order. The
@@ -849,6 +905,11 @@ int extend(){
 } // namespace Continuation
 int main(int argc,char **argv){
     if(argc==2 && !strcmp(argv[1],"--extend"))return Continuation::extend();
+    if(argc==2 && !strcmp(argv[1],"--parabola")){
+        Parabola::build();
+        Parabola::print();
+        return 0;
+    }
     if(argc==2 && !strcmp(argv[1],"--flux")){
         Flux::build(Continuation::Averaging::data);
         Flux::print(Continuation::Averaging::data);

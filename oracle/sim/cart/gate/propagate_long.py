@@ -8,7 +8,7 @@ from subprocess import run
 
 import ranges as r
 import shape
-from barrier import tangent
+from barrier import tangent, credits_by_pin, cap_test, PIN, RAD
 from propagate import D, FREE, HEIGHTS, M, integrate, steps
 from collar_pair import checks
 
@@ -163,27 +163,33 @@ def balanced_limit(data):
 
 
 def offsets(cost):
-    """Push the 0.325 offset back one more factor of two in length."""
+    """Push the 0.494384 offset back one more factor of two in length."""
+    # A negative switch pays all layers through radius 7/2
+    # starting at length 384.
+    assert PIN==128 and RAD==64 and 384**3 >= 96*49//4
+    assert 0 < 90 < 3*PIN//4
+    assert cap_test(None,credits_by_pin(384,7*RAD//2),90)
+    assert 90**2*SCALE//PIN**2 == 494384
     n=12
     assert SCALE==10**6 and len(cost)==288*n
     # Unrestricted prices suffice. At all these splits the average
-    # local payment is at least 0.325 under the incoming restrictions.
+    # local payment is at least 0.494384 under the incoming restrictions.
     for i in range(384*n,768*n):
-        cost[i]=325000+min(cost[j]+min(cost[i-j],cost[i-j-1])
+        cost[i]=494384+min(cost[j]+min(cost[i-j],cost[i-j-1])
                            for j in range(i//4,i//2+1))
     minima=[]
-    for first,last,extra in [(96,192,SCALE),(192,384,325000),(384,768,325000)]:
+    for first,last,extra in [(96,192,SCALE),(192,384,494384),(384,768,494384)]:
         row=min(((cost[i]+extra)*363*n//(100*(i+1)),i)
                 for i in range(first*n,last*n))
         print("unrestricted",first,last,"minimum and cell",row,flush=True)
         minima.append(row[0])
     # Exact minimum before rounding the quotient. A split into
-    # two copies of cell 2311 is allowed throughout cell 4623
+    # two copies of cell 2333 is allowed throughout cell 4667
     # by taking halves. Its upper endpoint doubles exactly.
-    assert cost[2311]==106559647
-    assert cost[4623]==2*cost[2311]+325000
-    assert (cost[2311]+325000)*n*578000000==320653941*2312*SCALE
-    assert all((cost[i]+325000)*2312 >= (cost[2311]+325000)*(i+1)
+    assert cost[2333]==107872567
+    assert cost[4667]==2*cost[2333]+494384
+    assert (cost[2333]+494384)*n*194500000==108366951*2334*SCALE
+    assert all((cost[i]+494384)*2334 >= (cost[2333]+494384)*(i+1)
                for i in range(192*n,768*n))
     return minima
 
@@ -198,7 +204,7 @@ def extend_slopes(program,pairs,large):
     rows=iter(process.stdout.splitlines())
     results=[]
     coarse={}
-    for n,first,last,offset in ((48,12,96,SCALE),(12,96,384,325000)):
+    for n,first,last,offset in ((48,12,96,SCALE),(12,96,384,494384)):
         best=None
         for j in range(first*n,last*n):
             cells,index,cost=map(int,next(rows).split())
@@ -211,7 +217,7 @@ def extend_slopes(program,pairs,large):
         results.append(best[0])
         print("slope cells per unit",n,"minimum and cell",best,flush=True)
     assert next(rows,None) is None
-    assert results[1]>=2006471
+    assert results[1]>=2019962
     return results[0],offsets(coarse)
 
 
@@ -282,12 +288,12 @@ def locations(program,full,large,*,pressure=False):
     near=r.mid.stats([v+r.UNIT for v in updated],1,12*r.N)
     print("below length 12 from cell 1",near,flush=True)
     middle,tail=extend_slopes(program,pairs,large)
-    assert near[0]>=2156700 and middle>=2035426
-    assert all(v>=b for v,b in zip(tail,(2027002,2013795,2013795),strict=True))
+    assert near[0]>=2156700 and middle>=2041823
+    assert all(v>=b for v,b in zip(tail,(2032559,2022478,2022478),strict=True))
     assert 3634241**3 < 48*SCALE**3
-    assert 3634241*320653941 > 2016148*578000000
-    assert 363*320653941*57800000000==100*578000000*116397380583
-    assert min(middle,near[0],tail[0])*57800000000>116397380583*SCALE
+    assert 3634241*108366951 > 2024841*194500000
+    assert 363*108366951*19450000000==100*194500000*39337203213
+    assert min(middle,near[0],tail[0])*19450000000>39337203213*SCALE
 
 
 def main(paired=None, *, tangents=False,pin=None,program=None,pressure=False):

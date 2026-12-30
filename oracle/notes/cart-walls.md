@@ -2,7 +2,7 @@
 
 *Paper argument, research proposals and mesh diagnostics. The uniform expectation bound is open.*
 
-The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 2.016148 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
+The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 2.024841 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
 
 The [ordered-wall comparison](#winning-heights-between-ordered-walls) reduces uncertainty about the height of a continuous signed winner to a sequence of scalar bounds at each winning location. It includes contact at the endpoints. The [box calculation](#a-single-reference-law-for-a-box-of-locations) uses the one-sided version. A lower comparison wall for reachable histories could prevent overly cheap truncations of the height distribution.
 
@@ -2354,3 +2354,83 @@ For twice the hinge expectation in (84), the value at zero arguments is $k/\pi+h
 The [rational test](../sim/cart/gate/test_cut_pressure.py) `test_two_ends` checks (85) over $64$ equal intervals in each of $p,z$, using $2\sqrt{pq}\le1$ and the positive upper coefficient of $A$ at its upper endpoint. Use $\arccos h\ge\sqrt{2(1-h)}(1+(1-h)/12)$ by integrating the first two terms of the binomial expansion of $(1-x^2)^{-1/2}$ about $x=1$ after factoring out $1/\sqrt{2(1-x)}$. With $3141/1000<\pi<355/113$ and the exponential series we have $K_1>0.246$, and (83) is less than $71b$ on every fraction interval.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the ratio cancellation, the two distance terms and the weighted integrand in `WallStep.tilt_ratio`, `WallStep.tilt_detect` and `WallStep.tilt_weight`. The comparisons, integration and numerical tests are outside Lean.
+
+## Parabolic bounds in physical distance
+
+**Paper.** For $\ell\ge30$ one can average the winning location by **distance from the midpoint**. The same table of one-sided Brownian probabilities then applies to every length. We use the notation and [height-band argument](#averaging-a-whole-band) of (68)–(69), but now $x$ denotes the signed physical displacement from the midpoint. The argument has not had independent AI review. No human has read this.
+
+### Two slopes at the winning pin
+
+Write $h(x)=\sqrt{1-4x^2/\ell^2}$, $r=\sqrt\ell\,h/2$, $A=\ell^{3/2}/4$ and $T=M-A$. At $T=t$ the physical ceiling and the winning noise are
+$$
+ C(x)=(A+t)r(x)-\ell^2 h(x)^2/8,\qquad
+ z=t+A(1-h(x))=t+\frac{x^2}{\sqrt\ell(1+h(x))}.
+$$
+On $|x|\le\ell/4$ we have $C''(x)=1-(1+t/A)/(2h^3)$. For $-3.5\le t\le 2$ this is between zero and $0.544$. Condition on the bridge value $C(x)-e$ at $x$. The two arm lengths are $s_\pm=\ell/2\mp x$, with the positive direction going right. At distance $u$ on an arm, write $v=u/(1-u/s_\pm)$. The chord residual is $(1-u/s_\pm)B(v)$ for an ordinary Brownian motion $B$. Divide the conditional ceiling above the chord by $1-u/s_\pm$. Taylor's upper bound gives
+$$
+ e+m_\pm v+0.272 v^2,\qquad
+ m_\pm=\pm C'(x)+C(x)/s_\pm
+                 =\pm x/2+z/(\sqrt\ell\,h(x)).                  \tag{86}
+$$
+The two linear terms involving $x$ from the derivative of the radius and the change of chord cancel. Write $J(m)$ for the upper limit as $e\downarrow0$ of the survival probability under this parabola through time 4, divided by $e$.
+
+For $|x|\le4.5$ both monitored times in the $v$ coordinate exceed 4. Indeed the shorter is $(\ell/4-|x|)(2-4|x|/\ell)\ge4.2$. By (1) the free winning mass per $dx\,dt$ is bounded above by
+$$
+                    \tfrac12\phi(z)J(m_+)J(m_-).                 \tag{87}
+$$
+Here the normal density of the ordinate has factor $1/r$, canceled by $r$ in (1). The two divided passage probabilities are relative to ordinary bridges pinned at the prescribed ordinate. No conversion between the time and displacement units is needed.
+
+For the price calculation only the part $|z|\le1.15$ matters, as explained [in the recursion](cart-propagation.md#averaging-above-length-12). Take $x>4.5$ by symmetry. Then $z/(\sqrt\ell h)\le1/4$. Keep the inward factor $J(m_-)$ and replace $J(m_+)$ by
+$$
+                 x+2+0.8/\sqrt{\ell/4-x}.                       \tag{88}
+$$
+Indeed take the outward chord through time $v_0$, the smaller of 1 and the monitored time. Its slope is $m_++0.272v_0$. For a line of slope $b$ the survival derivative is $2\phi(b\sqrt{v_0})/\sqrt{v_0}+2b\Phi(b\sqrt{v_0})$ by reflection. Use $v_0\ge\min(1,\ell/4-x)$. Through $x=6.5$ we can therefore use $x+3$.
+
+Beyond 6.5 write $w=x-6.5$. Since $m_-\le-3-w/2$,
+$$
+ J(m_-)\le e^{-3.8w}J(-3).
+$$
+Indeed translate Brownian motion by the positive drift $w/2$ under the slope $-3$ test and use the endpoint upper bound $B(4)\le e-12+16\cdot0.272$. Integrating (87) with (88) on **both** tails costs at most $1.70 J(-3)$ per unit height, since
+$$
+ 0.399\big(8.5/3.8+1/3.8^2+0.8(2+1/3.8)\big)<1.70.
+$$
+For the singular term split off the last unit next to the search edge.
+
+### A lower bound for the cap mass
+
+The free $F_A(t)$ increases with $\ell$ and $t$ by the duration-four formula before (68). For fixed $\ell$ and $-3.5\le t\le1/2$ use on the whole search
+$$
+ C(x)-C(0)=x^2\left(\frac12-\frac{1+t/A}{2(1+h(x))}\right)
+                      \ge0.228 x^2.
+$$
+On $[-4,4]$ interpolate this lower parabola at spacing $d=1/4$ with the vertical constant $C(0)=t\sqrt\ell/2$, subtracting $0.228d^2/4$ at every knot. From each outermost knot continue towards the bridge endpoint with outward slope $1.824$. This is below the parabola by the interpolation error and the tangent inequality. Impose the extra lines through both physical endpoints. At the first knot of height $H$ and gap $g\ge0$ the incoming transition weight is
+$$
+  \phi_s(H-g)\big(1-\exp[-2g(1.824+H/s)]\big),\qquad s=\ell/2-4 ,
+$$
+with $\phi_s$ the centered density of variance $s$. Continue the two symmetric products to the middle, integrate the square there and divide by $\phi_\ell(0)$. This lower bound uses only ordinary killed transitions.
+
+### Numerical allowances for the two tables
+
+**Computer-assisted.** [The checker](../sim/cart/gate/height_parabola.h) uses the [same binary64 convention](#numerical-allowances) as the location calculation. It has not had independent AI review. No human has read this.
+
+For $J$ use slopes $i/64$ from $-3$ to $2.5$. Replace the upper parabola by chords of spacing $d=1/4$. In gaps $g,g'$ a rise $D$ gives the transition
+$$
+      \phi_d(g'-g-D)(1-e^{-8gg'}).
+$$
+At the first step use $8g'\phi_d(g'-D)$ by reflection and division by $e$. For the cap use the same transitions in the direction of integration. Truncate cap gaps at 30, a lower bound. For the upper integral truncate at 32. The discarded mass is below $10^{-12}$, since the roof without starting slack never exceeds 14.36. With the entrance factor on the first step, drop all remaining survival factors. At any of the 16 times $v$ a discarded gap requires $B(v)<-17.6$ in this limit. The conditional mean of the first gap's positive part is at most $|B(v)|+1.4$ by normal regression. Summing gives at most $128(2\phi(8.8)+1.4\bar\Phi(8.8))$.
+
+Use [22 Gauss points](../sim/cart/two/README.md) per unit panel. On the ellipse of parameter 3.5 the imaginary part has modulus below 0.804 and the real part is between $-0.447$ and $32.447$. Every incident kernel with just this argument complex has modulus below 1000. For the transition use $|D|<1.16$ and
+$$
+ (2/\sqrt{2\pi})\exp(2\cdot0.804^2)(1+\exp(8\cdot0.447\cdot1.16))<1000 .
+$$
+For negative real part this follows by completing the square in the reflected term, and for nonnegative real part its extra factor has modulus at most one. For the first divided kernel use $8\cdot33$ times the unreflected bound. The outer cap slope including $H/s$ lies between 1 and 2.7. The [ellipse error](#error-bounds-for-the-marked-integral) is below $7\cdot10^{-24}$ times the bound per panel. Every ordinary real transition integrates to at most one in either argument. Each quadrature transition sums to at most $1+32\cdot7\cdot10^{-24}\cdot1000$. Replace coordinates successively from left to right. In the upper integral the preceding total weight is below 6600, even using $32\cdot8\cdot32\cdot0.8$ at the first step and the subsequent row bounds. In the cap integral it is below 33 by the endpoint density bound. The following real factors integrate to at most one beyond the next coordinate and we allow a factor 32 for that coordinate. Thus the errors for the two products are at most
+$$
+ 32\cdot7\cdot10^{-24}\cdot1000^2\cdot32
+    \begin{cases}
+        16\cdot6600 &\text{for the upper integral},\\
+        33\cdot33\cdot50 &\text{for the cap},
+    \end{cases}
+$$
+below $10^{-9}$ in each case. Here 50 bounds the reciprocal return density.
+
+For rounding, the gaps at quadrature nodes have absolute error below $10^{-14}$ and the roof rises below $10^{-12}$ by the displayed polynomial formulas. With gaps at most 32, the error in $2(g'-g-D)^2$ is below $2\cdot10^{-10}$ by direct propagation. For the Gaussian factor use the sharper derivative bound $|4u e^{-2u^2}|<2$ with error below $2\cdot10^{-12}$ in $u=g'-g-D$ and relative error below $4\cdot10^{-16}$ on the final square. The outer argument uses $s\ge11$ and $|H|<40$, giving the same $10^{-10}$ exponential allowance including the error of `falloff`. In $8gg'$ use $10^{-8}$ on the reflected exponential, also at the outer line. The smallest positive quadrature gap exceeds 0.0028. Relative allowances $10^{-10}$ on weights cover density constants, the first linear factor and positive dot products of at most 704 terms. Allow $10^{-9}$ relative on the last sum and products including the middle division. Add $10^{-8}$ or subtract $10^{-9}$ before rounding out to units of $10^{-8}$, respectively.

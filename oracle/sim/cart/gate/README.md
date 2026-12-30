@@ -510,8 +510,9 @@ from length 12 up to 96 and 12 from 96 up to 384. The extension uses
 about 163 MiB for its tables, including the four combinations of
 reach at the transition below length 12. It also computes the ceiling
 prices below for the local truncations from length 12 up to 24.
-From length 12 up to 30 it also [averages both child prices](../../../notes/cart-propagation.md#averaging-above-length-12)
+From length 12 up to 384 it also [averages both child prices](../../../notes/cart-propagation.md#averaging-above-length-12)
 against bounds for the joint location and height distribution.
+From length 30 it uses [parabolic bounds](../../../notes/cart-walls.md#parabolic-bounds-in-physical-distance). Run `/tmp/cart-location --parabola` to print the 353 upper entrance bounds indexed by slope in units of 1/64 and the 15 rows of lower cap bounds at heights from -56/16 to 8/16.
 Use `/tmp/cart-location --flux` to print just the 2,904 rows of
 [marked integrals](../../../notes/cart-walls.md#a-single-marked-segment).
 Each row has the signal, height index and 24 upper ratios in units of
@@ -519,14 +520,14 @@ $10^{-8}$, starting at the center for one of the two orientations.
 
 With common noise through the cell just below 192, the minima in
 millionths using the factor 3.63 are (2156700, 2295) below length 12
-from cell 1, (2035426, 4490) from 12 up to 96, and (2027002, 2301)
-from 96 up to 192. From length 192 with offset 0.325 the minimum
-is (2013795, 2311) below 384. The driver takes another 4,608 cells of
-width 1/12 with both endpoints free, giving (2013795, 4623) from
+from cell 1, (2041823, 4607) from 12 up to 96, and (2032559, 2303)
+from 96 up to 192. From length 192 with offset 0.494384 the minimum
+is (2022478, 2333) below 384. The driver takes another 4,608 cells of
+width 1/12 with both endpoints free, giving (2022478, 4667) from
 384 up to 768. These last cells are computed in Python and are outside
 the executable's two output files. Cross multiplication checks the
 [exact limiting ratio](../../../notes/cart-propagation.md#the-exact-limit-of-this-last-step)
-at cell 2311, whose raw price is 106559647 millionths.
+at cell 2333, whose raw price is 107872567 millionths.
 See the [mass calculation](../../../notes/cart-walls.md#averaging-the-two-line-prices)
 and [extension to arbitrary lengths](../../../notes/cart-propagation.md#8-one-long-root).
 
@@ -545,7 +546,7 @@ slopes and the earlier tail and pin prices throughout.
 
 ~~~text
 7d89afe392dbd045ef8d0c075a5ab1de978a5eefa11536dc384381e86c336321  locations
-99f61f2191138e2af85c764be054b08361657ca61afe4af66fd2b656beabf1fb  extension
+ccee46eaadc9cee20f2704e5a789a7a807450b30c90152f7307a40e9a498d259  extension
 ~~~
 
 ### One split by perturbing its ceiling

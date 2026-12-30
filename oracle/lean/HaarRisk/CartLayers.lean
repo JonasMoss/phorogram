@@ -292,9 +292,9 @@ theorem slope_table {s a u k h y : ℝ}
 
 /-- In the extension from 768 in cart-propagation.md §8, one
 average local payment suffices for the two child offsets. -/
-theorem paid_offset {x y z p q s : ℝ} (hx : s*p ≤ 3.63*(x+0.325))
-    (hy : s*q ≤ 3.63*(y+0.325)) (hz : x+y+0.325 ≤ z) :
-    s*(p+q) ≤ 3.63*(z+0.325) := by
+theorem paid_offset {x y z p q s : ℝ} (hx : s*p ≤ 3.63*(x+0.494384))
+    (hy : s*q ≤ 3.63*(y+0.494384)) (hz : x+y+0.494384 ≤ z) :
+    s*(p+q) ≤ 3.63*(z+0.494384) := by
   linarith
 
 /-- The repeated halves test of cart-propagation.md §8. Each
@@ -326,10 +326,10 @@ theorem balanced_requirement {L t : ℝ} (hl : L ≤ 3.634242)
 
 /-- Above length 384 in the scalar continuation of cart-propagation.md
 §8, halving gives this upper bound along the sequence 2^n times a
-length in cell 2311. The inputs concern the continuation, not CART. -/
-theorem scalar_repeat (f : ℕ → ℝ) (h0 : f 0 ≤ 106.559647)
-    (h : ∀ n, f (n+1) ≤ 2*f n + 0.325) (n : ℕ) :
-    f n + 0.325 ≤ 2^n * 106.884647 := by
+length in cell 2333. The inputs concern the continuation, not CART. -/
+theorem scalar_repeat (f : ℕ → ℝ) (h0 : f 0 ≤ 107.872567)
+    (h : ∀ n, f (n+1) ≤ 2*f n + 0.494384) (n : ℕ) :
+    f n + 0.494384 ≤ 2^n * 108.366951 := by
   induction n with
   | zero => norm_num; linarith
   | succ n ih =>
@@ -337,11 +337,11 @@ theorem scalar_repeat (f : ℕ → ℝ) (h0 : f 0 ≤ 106.559647)
     linarith [h n]
 
 /-- Two table ranges for the large-node extension. The long-range
-input assumes the 0.325 offset has been propagated through the entire upper range. -/
+input assumes the 0.494384 offset has been propagated through the entire upper range. -/
 theorem restore_lines {R L cost s t cutoff : ℝ} (hr : 0 < R)
     (hl : 3.634241 ≤ L) (hc : 0 ≤ cost) (ht : 3.63*t < 3.634241*s)
     (hs : R < cutoff → s*R ≤ 3.63*(cost+1))
-    (hb : cutoff ≤ R → s*R ≤ 3.63*(cost+0.325)) :
+    (hb : cutoff ≤ R → s*R ≤ 3.63*(cost+0.494384)) :
     t*R < L*(cost+1) := by
   have h : s*R ≤ 3.63*(cost+1) := by
     rcases lt_or_ge R cutoff with h|h
@@ -351,11 +351,11 @@ theorem restore_lines {R L cost s t cutoff : ℝ} (hr : 0 < R)
   linarith [mul_lt_mul_of_pos_right ht hr]
 
 /-- The two numerical inequalities of cart-propagation.md §8 are
-inputs. This proof also covers the scale conversion to 2.016148. -/
+inputs. This proof also covers the scale conversion to 2.024841. -/
 theorem restore_paired {R L cost : ℝ} (hr : 0 < R) (hl : 3.634241 ≤ L) (hc : 0 ≤ cost)
-    (hs : R < 192 → (116397380583/57800000000)*R ≤ 3.63*(cost+1))
-    (hb : 192 ≤ R → (116397380583/57800000000)*R ≤ 3.63*(cost+0.325)) :
-    2.016148*R < L*(cost+1) :=
+    (hs : R < 192 → (39337203213/19450000000)*R ≤ 3.63*(cost+1))
+    (hb : 192 ≤ R → (39337203213/19450000000)*R ≤ 3.63*(cost+0.494384)) :
+    2.024841*R < L*(cost+1) :=
   restore_lines hr hl hc (by norm_num) hs hb
 
 end OracleCount.Cart.Layers
