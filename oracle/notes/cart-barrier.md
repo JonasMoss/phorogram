@@ -2,6 +2,8 @@
 
 *Computer-assisted paper argument, Brownian model, awaiting review.*
 
+The [sharp midpoint transfer](#the-sharp-large-length-midpoint-transfer) identifies the limiting price for a parent and both child midpoint charges. Its worst-case calculation reduces to two equal quarter cutoffs.
+
 The [full-pruning comparison](#full-pruning-under-arbitrary-incoming-upper-tests) reduces the strict long-root question to a uniform test on a bounded length range, assuming the fixed-root estimates. It permits arbitrarily rare upper restrictions at the starting node.
 
 The [many-generation comparison](#averaging-several-large-generations-at-once) shows that for a growing number of signed splits with diverging average leaf length the **least mean payment per split tends to one**, even allowing arbitrary earlier upper tests. For a fixed number of levels it gives [finite sums](#a-finite-sum-for-the-loss) in the large-length limit.
@@ -512,3 +514,121 @@ $$
 For sufficiency, from a larger root use the signed frontier first reaching length at most $4r$. Every length there exceeds $r$. Drop the earlier nonnegative payments and apply (27) at each address. The sum of the lengths is the original length. For necessity apply (20) with the positive gap above $3/L$ and take $r$ sufficiently large. One may even require the clipped version of (27) with some finite $B$.
 
 This criterion permits **arbitrary** histories at the starting scale, then requires genuine selected laws in the subtrees. A pointwise propagation using a fresh adversarial history at every small node is stronger. The [finite calculation](cart-finite.md#a-finite-test-with-arbitrary-incoming-laws) gives explicit allowances for reducing (27) to finitely many tests. The argument gives no numerical $r$ and does not settle whether (27) holds.
+
+## The sharp large-length midpoint transfer
+
+**Paper.** The price transfer using [both conditional midpoint means](cart-walls.md#averaging-the-change-at-both-midpoints) has a limiting slope threshold. We can identify the entire tradeoff for an allowance with a constant and an inverse square root term. The argument does not use the fixed-root profile. It has not had independent AI review. No human has read this.
+
+Use $B=-2E_U W(l/2)$ in physical coordinates, and $B_j$ the same quantity under the actual conditional law of signed child $j$ of length $l_j$. Let $Q=D_{l,2}$. Take $c>0$ and $b\ge0$ and set $c_l=c-b/\sqrt l$. With the two-sided Brownian motion and maximizing time from (15), put $J=2E B(T)$, using $B(t)$ for Brownian motion only when it has a time argument. Then
+$$
+ \lim_{l\to\infty}\inf_U
+ \left\{ E_U Q + c_l B - E_U\sum_{j=1}^2 c_{l_j} B_j\right\}
+          = H((\sqrt2-1)b) - cJ .                                \tag{28}
+$$
+Here $H(\eta)$ for $\eta\ge0$ requires just **two equal cutoffs**. With $Y$ a free unit bridge, $N=2Y(1/2)$,
+$$
+ H(\eta)=\min_t E_0[N^2-\eta N\mid Y(1/4)\le t,\ Y(3/4)\le t].                 \tag{29}
+$$
+The minimizer is unique. In particular a positive constant allowance buys $H(0)$ instead of $e_2$ before the debit $cJ$. The right side of (28) is positive below its critical $c$ and negative above. There is no claim about the sign at equality. When positive, the two child prices for $E K+c_{l_j} B_j$ can be averaged and passed to the parent for all sufficiently large $l$ by the signed recursion. Above the threshold it is this payment and allowance test that fails. This gives no upper bound on the actual pruning risk.
+
+### The local fluctuations at three sites
+
+Suppose $l\to\infty$ with $E_U Q$ bounded. At the physical sites $l/4,l/2,3l/4$, the noise increments as functions of signed physical distance converge jointly on compact sets to three independent two-sided Brownian motions, uniformly in the sense that this holds along every such sequence of tests. This remains true when one of the sites is itself under a sharp test.
+
+Here are the details. By the proof of (6) the mean in physical coordinates has norm $O(\sqrt l)$ and Lipschitz constant $O(1/\sqrt l)$ in the middle three quarters. Take disjoint deterministic intervals of length $r=\sqrt l$ centered at the three sites. Condition on the exterior and pins. On each interval compare its chord residual to an ordinary free bridge, and keep the same exterior in both laws. The mean of the sum of the three total variation distances is $O(\sqrt{r/l})$. Indeed raising the original tests by $\delta d$, where $d$ is the physical root tent, raises the interior tests by at least $\delta l/8$ everywhere in these intervals for large $l$. The free residual standard deviations are at most $\sqrt r/2$. Thus use the enlargement calculation of [the frontier comparison](cart-walls.md#pricing-all-the-terminal-costs) with $\lambda=\delta l/(4\sqrt r)$ on the **entire** three residuals separately. On each interval use the ratio of passage probabilities on relaxing the inside tests by $\delta l/8$. Average their excesses as in (91) there, since the original exterior remains admissible and the factors multiply. Divide by $\delta$ and let it decrease to zero. The result is bounded by $4\sqrt{\pi/8}\,B\sqrt r/l$. One can first use positive gaps and pass on continuous cylinder tests. This argument compares only the inside residuals with the same exterior in both measures.
+
+Each chord slope tends to zero in probability by the mean estimate and (10). The three replacement bridges are independent of one another and of these slopes. Their increments at the centers converge to the stated motions by subtraction of their own chords from free motions. This proves the assertion. Any bounded test of the exterior may be included in the comparison.
+
+Write $X$ for the signed winner, $y=l/2$, $D=|X-y|$ and $F_x$ as in (98) of [the two-midpoint argument](cart-walls.md#the-two-child-midpoints-as-one-process). As in (15), on bounded sets of displacement the scaled score difference converges to $B(t)-t^2/4$. Indeed the contribution from changing the denominator on the middle increment is $o_P(1)$ by the root supremum bound. The displacement has all fixed moments bounded by (18). Thus
+$$
+                       E_U(F_X-F_y)\longrightarrow J.             \tag{30}
+$$
+The two outer increments are evaluated at half the signed displacement. Their limiting conditional means given the middle motion vanish. For uniform integrability, up to radius $a\le l/4$ the supremum of the centered increments at the three sites has $L^p$ norm $O_p(\sqrt a)$ by (10) and dyadic chaining, for each fixed $p\ge1$. For the outer sites only use radius $a/2$. The deterministic mean changes there by $O(a/\sqrt l)$. Sum over dyadic ranges of $D$ using Cauchy–Schwarz and the moment bounds. This also justifies using the unbounded displacement in (30).
+
+### Which earlier tests survive?
+
+Let $S=B-E_U F_y\ge0$ be the pressure left over at a **fixed bisector**. All sequences approaching the infimum in (28) have bounded $E_U Q$. Indeed (97) bounds the expression from below by $(1-16c/l)E_U Q-9.16c$ since $c_l\ge c_{l_j}$ and $c_l\ge0$ for large $l$. The free law gives a bounded comparator by (30) and nonnegativity of the child pressures. Therefore the uniform moments of (6) apply. Since $l_j/l\to1/2$ in probability and $B_j/\sqrt l$ have uniformly bounded second moments by conditional Jensen and the supremum bound,
+$$
+ \begin{aligned}
+   E_U Q + c_l B - E_U\sum_j c_{l_j}B_j
+    &= E_U(N^2-\eta N) + (c-\sqrt2 b/\sqrt l) S - cJ + o(1),\qquad
+       \eta=(\sqrt2-1)b.                                      \tag{31}
+ \end{aligned}
+$$
+Use $B/\sqrt l=-E_U N$, $E_U\sum B_j=E_U F_X$ and (30). In particular $S$ is bounded for the minimizing sequences.
+
+In unit coordinates let $w$ be the tent on $[1/4,3/4]$ with slopes $1,-1$ and zero outside. Then $B_U(w)=S/(2\sqrt l)$ by direct subtraction of the two child tents from the parent tent, with pressure on the left in unit coordinates. For $0<\delta<1/4$ drop only tests inside $[1/4+\delta,3/4-\delta]$. The total variation distance on the whole path is at most
+$$
+                    \sqrt{\pi/8}\,\frac{S}{4\delta\sqrt l}.        \tag{32}
+$$
+Indeed use the enlargement argument with the remaining tests as reference and the removed ones as extra tests. On the latter sites $w\ge\delta$, the free standard deviation is at most $1/2$ and the constrained reference has the same coordinate Lipschitz bounds as in [the proof of (24)](cart-walls.md#enlargement-under-the-restricted-bridge). Apply the argument to the acceptance event itself. Raising those tests by $\epsilon w$ includes the normal input neighborhood of radius $2\epsilon\delta$ on every finite grid. The total variation distance is the conditional failure probability before imposing the extra tests. Its bound uses the derivative for raising all tests by $w$, at most $B_U(w)$, as in (91). Pass using positive gaps. The midpoint moments after dropping are uniformly bounded by (10) and mean order, so (32) suffices for convergence of the expectation in (31) at fixed $\delta$.
+
+Only exterior tests remain. As in [the end-strip calculation](cart-finite.md#removing-the-two-end-strips), the law of the interior is now a mixture of ordinary laws with two upper cutoffs at $1/4+\delta,3/4-\delta$. Each comes from the two independent exterior pieces given their inner pins. As $\delta\downarrow0$ the infimum of their prices tends to the infimum for two arbitrary quarter cutoffs. Indeed a cutoff going to $-\infty$ forces the mean of $N$ to $-\infty$ by regression and mean order, uniformly for sites near the quarters. Otherwise extract limits of the cutoffs, allowing $+\infty$, and use Gaussian continuity and positive limiting mass. Conversely quarter tests themselves have $S=0$, because the tent vanishes there. This proves (28) with arbitrary quarter cutoffs. It remains to show that equal cutoffs suffice.
+
+### The two optimal quarter tests
+
+Let $A=Y(1/4)$, $D'=Y(3/4)$, $Z=A+D'$. The two ordinates have variance $3/16$ and correlation $1/3$. Given them, $N$ has law $N(Z,1/2)$, using the second argument for variance. Thus for cutoffs $a\ge b'$ we minimize
+$$
+                1/2+u,\qquad u=E[Z^2-\eta Z\mid A\le a,D'\le b'].
+$$
+Always $u\ge e_2/2>0.35$ since $Z$ has variance $1/2$, the acceptance probability given $Z$ decreases by regression, and $E[Z\mid\mathrm{accepted}]\le0$. Use the same mixture as in (16). The bound $e_2>0.7$ also follows directly by substituting $\sqrt{0.7}$ in its defining equation, or by (8).
+
+A minimum exists by the compactness just used. Both cutoffs are finite there. With one cutoff fixed, the boundary expectation as the other tends to $+\infty$ diverges, so decreasing a sufficiently high cutoff improves the price. Indeed at $D'=x$ the conditional sum is normal with mean $4x/3$, variance $\sigma^2=1/6$, truncated above at $a+x$. Both the mean and cutoff tend to infinity, also if the other cutoff is absent. The normal mass below any fixed value relative to that below the cutoff tends to zero by a Gaussian tail ratio. At two infinite cutoffs the price is one and lowering just one sufficiently high cutoff improves it.
+
+At any critical point, each boundary expectation of $Z^2-\eta Z$ equals $u$. Put $C=a+b'$ and
+$$
+       f_C(m)=E[Z^2-\eta Z\mid Z\le C],\quad Z\sim N(m,\sigma^2).
+$$
+The smaller face has $m=4b'/3$. First $m>\eta/2$. If $a\ge0$ and $4b'/3\le\eta/2$, the function $f_{a+x}(4x/3)$ is strictly decreasing through $x\le b'$. To see this write $m_x=4x/3$, $d=(a-x/3)/\sigma$, $q=\phi(d)/\Phi(d)$. The function is
+$$
+     \sigma^2+m_x^2-\eta m_x-\sigma(m_x+a+x-\eta)q .
+$$
+Its derivative is
+$$
+      (4/3)(2m_x-\eta)-(7/3)\sigma q-(m_x+a+x-\eta)q(d+q)/3.
+$$
+Use $0<q(d+q)<1$ from the truncated normal mean and variance and $a+x\ge m_x$. If $a<0$, both cutoffs are negative. In that case a critical point is also impossible. At the smaller face and throughout $x\le b'$, the conditional sum is $a+x$ minus a nonnegative gap. As $x$ increases, the conditional sum increases strictly in stochastic order since both its untruncated mean and upper cutoff increase. It stays negative, where the quadratic loss decreases strictly. In either case strict decrease makes the boundary price smaller than its integral average, a contradiction.
+
+Consequently $C\ge3m/2>0$ and $\eta<4C/3$. We have
+$$
+           f_C(0)=\sigma^2-\sigma(C-\eta)\phi(C/\sigma)/\Phi(C/\sigma)
+                         < 4\sigma^2/3<u ,
+$$
+using $x\phi(x)<\Phi(x)$ for $x\ge0$. There can be at most one positive solution of $f_C(m)=u$. Indeed if $0<m_1<m_2$ are solutions, set $z=\exp(m_2 Z/\sigma^2)$. The function $z^{m_1/m_2}$ lies above its chord between the $z$ values at the two zeros of $Z^2-\eta Z-u$, and below the extended chord outside. The chord has positive intercept and slope. Multiply by $Z^2-\eta Z-u$ and integrate against the centered density through $C$. The integral for $m_1$ is at most a positive linear combination of the strictly negative centered integral and the zero integral for $m_2$, a contradiction. This proves symmetry.
+
+At a symmetric critical point $a=b'=t$, the positive zero of $Z^2-\eta Z-u$ is below $C$. Otherwise tilting the strictly negative centered integral towards larger $Z$ leaves it negative, by splitting at the negative zero. Thus $\partial_C f_C(m)>0$. Also $\partial_m f_C(m)>0$. Apply the chord argument again, now to the strictly convex function $z\log z$ with $z=\exp(mZ/\sigma^2)$. Its chord has negative intercept. The integral with the signed quadratic is at least the chord integral, which is strictly positive. This gives the derivative sign at equality. Along the diagonal the price derivative is a strictly positive factor times $f_{2t}(4t/3)-u(t)$. Hence at each critical point it crosses strictly upwards. There can only be one such point, proving uniqueness and (29).
+
+### How large an allowance is possible?
+
+**Paper.** Write $M=E\sup_t(B(t)-t^2)$. Then $J=(8/3)4^{1/3}M$. Indeed $E\sup_t(B(t)-a t^2)=a^{-1/3}M$ for $a>0$ by scaling. Using the maximizing time at $a=1/4$ gives a supporting line of slope $-E T^2$ by taking expectations, and its slope equals the derivative. Adding back $E T^2/4$ proves the identity.
+
+For constant coefficients the supremum of admissible slopes in (28) is $H(0)/J$. Over **all** coefficients converging to a finite limit the supremum of admissible limits is $1/J$. Here admissibility means the mean payment plus the change in midpoint allowance, as in (28), is nonnegative under all incoming tests above some length. For the upper bound take the free law, where $B=0$, $E Q\to1$ and $E(B_1+B_2)\to J$ by (30). The child lengths are at least $l/4$. For sufficiency below $1/J$ take $b$ large in (28). Indeed $H(\eta)\to1$, since the free test gives one and every midpoint mixture in (16) has price at least
+$$
+         1-\sup_{t\ge\eta} (t-\eta)\phi(t)/\Phi(t)
+$$
+for $N^2-\eta N$. Coefficients below the length range used may be changed arbitrarily. These asymptotic statements have not had independent AI review. No human has read this.
+
+### Numerical values of the limiting credit
+
+**Computer-assisted.** The entries are strict lower bounds, with upper bounds given by adding one unit in the last place of each entry. This check has not had independent AI review. No human has read this.
+
+| $\eta$ | Quarter cutoff $t$ | $H(\eta)$ |
+|---:|---:|---:|
+| 0 | 0.5056270661 | 0.87578101 |
+| 1/4 | 0.6158014183 | 0.92542010 |
+| 1/2 | 0.7332716657 | 0.95889690 |
+| 1 | 0.9938727618 | 0.99106526 |
+
+Write $G(t)$ for the joint probability below the two equal cutoffs, $p(t)=4\phi(4t/\sqrt3)/\sqrt3$, $m=4t/3$ and $d=2t\sqrt6/3$. Then
+$$
+ \begin{aligned}
+ G(t)&=\tfrac14+\arcsin(1/3)/(2\pi)+2\int_0^t p(x)\Phi(2x\sqrt6/3)\,dx,\\
+ 1/2+u(t)&=1-\frac{p(t)}{2G(t)}
+                     ((m-\eta)\Phi(d)-\sigma\phi(d)).
+ \end{aligned}
+$$
+The first line uses the angle of the Gaussian quadrant and differentiation at the two faces. The second follows by Gaussian integration by parts with $\operatorname{Cov}(Z,A)=\operatorname{Cov}(Z,D')=1/4$.
+
+The [rational check](../sim/cart/gate/test_cut_pressure.py) `test_quarter_thresholds` checks the opposite derivative signs at the two cutoff endpoints. It encloses the boundary price $1/2+f_{2t}(4t/3)$ between them using monotonicity of $\phi(d)/\Phi(d)$ and interval bounds on the remaining factors. It bounds $\pi$ by Machin's formula and the inverse square roots to $10^{-18}$, uses 25 terms of the arcsine series with tail below $9^{-25}$ and integrates Taylor lower and upper polynomials of degrees 25 and 26 in the argument of $e^{-x}$. The lower polynomials are positive for $0\le x\le8/3$ by the next-term error.
+
+Together with [the bound on the parabolic maximum](cart-walls.md#a-numerical-bound-on-a-parabolic-maximum), the first entry permits every positive constant coefficient through $0.2495$, and a varying coefficient can have any positive limit through $0.2849$. Indeed $(8/3)4^{1/3}(0.829)<3.51$. These are eventual statements. The [explicit calculation](cart-walls.md#averaging-the-change-at-both-midpoints) from length 384 uses $0.0635$.

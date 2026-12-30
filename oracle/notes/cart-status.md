@@ -18,6 +18,8 @@
 
 **Computer-assisted.** The [average change of both midpoints](cart-walls.md#averaging-the-change-at-both-midpoints) permits an extra term in the starting prices on lengths 96 to 384. Each may include 0.0635 times the negative expected doubled midpoint ordinate in physical units. The test against 3 on that range remains open. No human has read this and it has not had independent AI review.
 
+**Paper.** The [sharp large-length transfer](cart-barrier.md#the-sharp-large-length-midpoint-transfer) identifies the critical constant and the optimal limiting coefficient over length-dependent allowances. Its worst case reduces to two equal quarter cutoffs. No human has read this and it has not had independent AI review.
+
 **Paper.** [One midpoint allowance](cart-walls.md#one-allowance-for-an-entire-selected-frontier) controls the error from forgetting earlier tests at all members of a stopping frontier, keeping the observed signed pins fixed. The calculation also prices the two new contacts at a split. No human has read this and it has not had independent AI review.
 
 **Paper.** [The change of the parent height density](cart-walls.md#how-much-can-the-child-law-change-at-a-given-parent-height) bounds the cost of forgetting earlier tests on both full child trees. In particular a constant density ratio over a band leaves those conditional child laws unchanged. The [differential inequality](cart-walls.md#a-differential-inequality-for-a-continuous-height-range) turns this into a scalar test on each height range.

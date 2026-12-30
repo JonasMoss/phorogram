@@ -46,6 +46,64 @@ class CutPressure(unittest.TestCase):
                                     (768,23,760), (1024,23,756), (2048,24,750)]:
             verify(F(2*near,length),near,F(cents,100))
 
+    def test_quarter_thresholds(self):
+        # cart-barrier.md, "The two optimal quarter tests".
+        def atan(m, terms):
+            return sum(F((-1)**i,(2*i+1)*m**(2*i+1)) for i in range(terms))
+        plo = 16*atan(5,20)-4*atan(239,7)
+        phi = 16*atan(5,21)-4*atan(239,6)
+        def inverse_root(k):
+            grid = 10**18
+            low = F(isqrt(int(grid**2/(k*phi))), grid)
+            high = low+F(1,grid)
+            self.assertGreater(k*plo*high**2,1)
+            return low, high
+        asin = sum(F(math.comb(2*i,i),4**i*(2*i+1)*3**(2*i+1))
+                   for i in range(25))
+        initial = F(1,4)+asin/(2*phi), F(1,4)+(asin+F(1,9**25))/(2*plo)
+        g,r,s = (inverse_root(k) for k in [6,3,12])
+        def normal(t, i):
+            # Integrate the lower polynomials for i=0, upper for i=1.
+            def coeff(x):
+                return [(-x)**j/math.factorial(j) for j in range(26+i)]
+            a,b = coeff(8*t*t/3),coeff(4*t*t/3)
+            def integral(p):
+                return sum(v/(2*j+1) for j,v in enumerate(p))
+            mix = sum(x*y/((2*j+1)*(2*j+2*k+2))
+                      for k,x in enumerate(a) for j,y in enumerate(b))
+            p = initial[i]+8*t*g[i]*(integral(a)/2+2*t*r[i]*mix)
+            return p, 4*g[i]*sum(a), F(1,2)+2*t*r[i]*integral(b), s[i]*sum(b)
+
+        def value(t, eta):
+            low,high = normal(t,0), normal(t,1)
+            self.assertTrue(all(0 < a <= b for a,b in zip(low,high)))
+            m = 4*t/3
+            self.assertTrue(t < 1 and m > eta)
+            gap = [box[1]*((m-eta)*box[2]-other[3])/(2*other[0])
+                   for box,other in [(low,high),(high,low)]]
+            self.assertGreater(gap[0],0)
+            risk = 1-gap[1],1-gap[0]
+            face = [F(2,3)+m*(m-eta)-(m+2*t-eta)*box[3]/other[2]
+                    for box,other in [(high,low),(low,high)]]
+            return risk,face
+        for eta, threshold, price in [
+                (F(0),5056270661,87578101), (F(1,4),6158014183,92542010),
+                (F(1,2),7332716657,95889690), (F(1),9938727618,99106526)]:
+            lo,hi = F(threshold,10**10), F(threshold+1,10**10)
+            a,f = value(lo,eta)
+            b,h = value(hi,eta)
+            self.assertLess(f[1],a[0])
+            self.assertGreater(h[0],b[1])
+            # The optimal risk is the boundary value. On this interval
+            # the tilted normal face mean at a fixed sum cutoff increases
+            # near the root. Instead of relying on that, enclose the formula
+            # with the density ratio bracketed by monotonicity alone.
+            u,v = normal(lo,0),normal(hi,1)
+            zmin,zmax = normal(hi,0)[3]/v[2],normal(lo,1)[3]/u[2]
+            l,r0 = 4*lo/3,4*hi/3
+            self.assertGreater(F(2,3)+l*(l-eta)-(r0+2*hi-eta)*zmax,F(price,10**8))
+            self.assertLess(F(2,3)+r0*(r0-eta)-(l+2*lo-eta)*zmin,F(price+1,10**8))
+
     def test_frontier_contact(self):
         # cart-walls.md (89), (94)-(96). Bounds for R(x)=Phi(-x)/phi(x).
         def atan(m, terms):
