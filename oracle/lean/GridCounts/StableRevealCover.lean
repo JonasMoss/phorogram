@@ -20,7 +20,7 @@ open OracleCount.Penalised.Local
 variable {S T : Set ℝ} {L a b c s g v r η u A B e : ℝ} {N i j m : ℕ}
     {x y : ℕ → ℝ} {W V : ℝ → ℝ} {rule : RevealPlan v} {p : Path × Path}
 
-private theorem Route.reveal_bracket {p r : ℝ} (hx : Route S 0 r x j) (hl : 0 ≤ p) (hr : p < r) :
+theorem Route.reveal_bracket {p r : ℝ} (hx : Route S 0 r x j) (hl : 0 ≤ p) (hr : p < r) :
     ∃ v < j, x v ≤ p ∧ p < x (v+1) := by
   have h : p < x j := hx.right ▸ hr
   have ht : ∃ k, p < x k := ⟨j,h⟩
