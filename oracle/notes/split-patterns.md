@@ -785,18 +785,36 @@ Proposition 6 along any common period gives the claim with
 $\kappa=4dq/(6D)$.
 $\square$
 
+**Lean, conditional.** [WindowStage](../lean/Patterns/WindowStage.lean)
+reduces the finite-menu strict gain to one uniform probability bound.
+Take nonempty finite $S\subseteq T$ and fix one $T$-tree $u$. Use
+total costs on $[0,L]$. At stage $n$ optimize over $S$-trees, allowing
+the graft of $u$ on any leaf contained in $[12j+5,12j+7]$ for some
+$0\le j<n$. This restricted activation suffices. The initial value
+is the old optimum, and every stage costs at least the unrestricted
+new optimum (`Window.unrestricted_le`). The infima are measurable
+and integrable.
+
+The remaining hypothesis `Window.Trials` asks for $g,q>0$ such that
+whenever $12(n+1)\le L$, going from $n$ to $n+1$ saves at least $g$
+with probability at least $q$ under Wiener measure.
+`Window.telescope_gain` sums expectations without independence.
+For $L\ge24$, at least $L/24$ blocks fit and Brownian scaling relates
+the total costs to the profile means. Along a common period,
+`Window.profile_gain` gives $P_T(x)\le P_S(x)-qg/24$ for every $x$.
+No human has read the proof.
+
 ### Lean work remaining
 
 [Section 7.1](#71-equality) settles equality for finite menus in Lean.
 Two parts of Theorem 10 still rely on the paper proof reviewed by
 two AI agents. No human has read it.
 
-* **Strict gain.** Use `Window.finite_separation` with $B=2R$ in
-  the case of short selected intervals. Make the base-path tolerance
-  smaller if needed so that the replacement costs and near-minimizer
-  error together use less than the gap. Formalize the mixed-menu
-  pruning, the long-leaf estimates, the uniform probability of the
-  base event and the shift inequality. Then sum over activations.
+* **Strict gain.** Prove `Window.Trials` for an invisible target.
+  Compare the two successive offers on a flat base path and on a
+  path agreeing with it outside the selected window. Control the
+  long leaves and pay for replacing short subtrees on the base path.
+  Then prove a uniform lower probability for this configuration.
 * **General menus.** The countable reduction at the start of section 7
   and the extension of the Brownian profile argument beyond finite
   menus are still on paper.
