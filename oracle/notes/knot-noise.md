@@ -2388,13 +2388,35 @@ g++ -O3 -std=c++17 local-minima.cpp -o /tmp/local-minima
 
 The checks compare the strip calculations with exhaustive
 enumeration on small arrays, using uncentred chord scores
-in the direct case. They do not verify the conditional
-moment approximations.
+in the direct case. They also recover unconditional moments
+from the letters, integrate both roundings over their common
+uniform draw, and compare the lower edge with a direct
+average over all 81 outcomes of four independent three-point
+laws. These are consistency checks in floating point.
 
-**Size of the remaining sum.** At $m=16,r=8$ the lower
-graph uses $512$ letters and the upper graph at most $625$.
-Each word has $225$ letters. Even just the lower graph has
-$512^{225}=2^{2025}$ words of positive probability.
+**Size of the remaining sum (Paper).** At $m=16,r=8$ the
+lower graph uses $512$ letters and the upper graph at most
+$625$. Each word has $225$ letters. Even just the lower graph
+has $512^{225}=2^{2025}$ words of positive probability.
+Selecting the most probable complete words cannot by itself
+resolve this size problem. This estimate has had no independent
+AI review. No human has read this.
+
+Indeed a lower letter has probability at most $1/(32e)$.
+Each bounded Rayleigh interval has mass at most
+$1/(2\sqrt e)$ by the peak density. The remaining tail from
+$3.5$ is smaller. Include the independent phase mass $1/8$.
+For the upper graph every letter has mass at most $1/32$.
+Conditional on the uniform rounding draw, a non-cap output
+requires a rectangle with both sides at most $1/4$ on the
+standardised drop and rise scale. The joint density has peak
+$2\varphi(1)<1/2$. Either cap coordinate already requires
+a half-normal at least $5.75$. Thus to account for even half
+the probability by individual complete words requires more
+than $10^{435}$ lower words and at least $2^{1124}$ upper
+words. This says nothing against grouping or integrating
+out coordinates.
+
 No error for switching from continuous to grid cuts remains
 to be estimated in (MC). The open step is to get a tight
 enough deterministic lower bound for the difference of

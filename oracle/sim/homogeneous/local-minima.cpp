@@ -189,7 +189,107 @@ void experiment(int m,int t,int k,int n) {
     std::puts("");
     std::fflush(stdout);
 }
+// Reassemble unconditional moments, including the final unbounded Rayleigh bin.
+void check_letters() {
+    for(int r:{4,8,32}) {
+        Letters table(r);
+        auto mass=[&](int i) {
+            auto tail_at=[&](double x){return std::exp(-x*x/2);};
+            return tail_at(4.*i/r)-(i==r-1?0.:tail_at(4.*(i+1)/r));
+        };
+        double p=0,p2=0,p3=0,x=0,x2=0,y=0,y2=0,z2=0,px=0,py=0;
+        for(int i=0;i<r;i++) for(int j=0;j<r;j++) for(int k=0;k<r;k++) {
+            double w=mass(j)*mass(k)/r;
+            Cell a=table.get((i+.5)/r,4.*(j+.5)/r,4.*(k+.5)/r);
+            p+=w*a.p;
+            p2+=w*(a.p*a.p+a.vp);
+            p3+=w*(a.p*a.p*a.p+3*a.p*a.vp+a.third);
+            x+=w*a.x; x2+=w*(a.x*a.x+a.vx);
+            y+=w*a.y; y2+=w*(a.y*a.y+a.vy);
+            z2+=w*((a.y-a.x)*(a.y-a.x)+a.vz);
+            px+=w*(a.p*a.x+a.cx);
+            py+=w*(a.p*a.y+a.cy);
+        }
+        auto close=[](double a,double b){require(std::abs(a-b)<1e-8);};
+        close(p,.5); close(p2,3./8); close(p3,5./16);
+        close(x,std::sqrt(2/pi)); close(y,x);
+        close(x2,1); close(y2,1); close(z2,1);
+        close(px,2*x/3); close(py,y/3);
+    }
+}
+
+// Four independent three-point laws. Check the exact gap in the lower
+// edge estimate by averaging the actual scores over all 81 words.
+void check_conditional_edge() {
+    constexpr int m=2;
+    const double h=d/m;
+    std::array<std::array<Cell,3>,4> law;
+    vector<Cell> means;
+    for(int i=0;i<4;i++) {
+        Cell a{0,0,0};
+        for(int b=0;b<3;b++) {
+            Cell z{.08+.18*i+.05*b, .2+.1*i+.17*b, 1.7-.2*i-.18*b*b};
+            law[i][b]=z;
+            a.p+=z.p/3; a.x+=z.x/3; a.y+=z.y/3;
+        }
+        for(Cell z:law[i]) {
+            double p=z.p-a.p,x=z.x-a.x,y=z.y-a.y;
+            a.vp+=p*p/3; a.third+=p*p*p/3;
+            a.vx+=x*x/3; a.vy+=y*y/3; a.vz+=(y-x)*(y-x)/3;
+            a.cx+=p*x/3; a.cy+=p*y/3;
+        }
+        means.push_back(a);
+    }
+    Graph graph(m,means,means);
+    for(int i:{0,1}) for(int j=i+m;j<=3;j++) {
+        double width=(j-i+means[j].p-means[i].p)*h;
+        double beta=(graph.wf[j]-graph.wf[i])/width;
+        double actual=0,gap=0;
+        for(int code=0;code<81;code++) {
+            int state=code;
+            double w=0,level[4],time[4],middle=0;
+            for(int a=0;a<=3;a++) {
+                Cell z=law[a][state%3]; state/=3;
+                time[a]=(a+z.p)*h;
+                level[a]=w-z.x*std::sqrt(h);
+                w+=(z.y-z.x)*std::sqrt(h);
+                if(i<a&&a<j)
+                    middle+=(z.y-z.x-means[a].y+means[a].x)*std::sqrt(h);
+            }
+            double l=time[j]-time[i],v=level[j]-level[i];
+            double end=v-beta*l-middle;
+            actual+=(v*v/l-l*l*l/12-l*(level[i]+level[j]))/81;
+            gap+=(end*end*(1/l-1/((j-i+1)*h))+
+                  middle*middle*(1/l-1/width))/81;
+        }
+        require(gap>0 && std::abs(graph.lower(i,j)+gap-actual)<1e-11);
+    }
+}
+
+// A common uniform per cell preserves both clipped coordinates in mean.
+void check_rounding() {
+    Random gen{534626u};
+    for(int rate:{2,4,8,16}) for(int i=0;i<20;i++) {
+        Input raw(gen);
+        if(i==0)raw.a=raw.b=50.;
+        Cell z=raw.real();
+        auto cutoff=[&](double x){return 1-std::fmod(min(x,K)*rate,1.);};
+        double points[]={0,cutoff(z.x),cutoff(z.y),1};
+        std::sort(points,points+4);
+        double a=0,b=0;
+        for(int k=0;k<3;k++) {
+            double length=points[k+1]-points[k];
+            raw.v=(points[k]+points[k+1])/2;
+            Cell out=raw.rounded(rate);
+            a+=length*out.x; b+=length*out.y;
+        }
+        require(std::abs(a-min(z.x,K))<1e-12 && std::abs(b-min(z.y,K))<1e-12);
+    }
+}
 void check() {
+    check_letters();
+    check_conditional_edge();
+    check_rounding();
     Random gen{678123u};
     for(int r:{0,4,16}) {
         Letters letters(r);
