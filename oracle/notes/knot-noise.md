@@ -4779,6 +4779,94 @@ for each fixed $k$ (there are finitely many lists).
 An independent AI agent checked the proof and code. No human
 has read this.
 
+#### Integrating all splits on the same cells
+
+**Simulation.** At $d=1.9,m=16$ the seven-bin matrix gives an
+estimated root of about $1.243$ at a locally tuned tilt. This is
+far above the proposed $0.872$ budget. The following are roots of
+$\rho(T^{[k]})=1$ at the indicated parameters. They estimate neither
+$P_G$ nor a certified minimum over tilts. An independent AI agent checked the derivation and replayed
+the sampler with different proposal parameters. No human has read this.
+
+| $k$ | $\beta$ | $v$ | Mean root | Standard error | Minimum fraction | Maximum share |
+|--:|--:|--:|--:|--:|--:|--:|
+| 3 | 0.974962 | 1.096799 | 1.38587 | 0.00012 | 0.8917 | 0.00007 |
+| 6 | 0.815106 | 1.076070 | 1.26569 | 0.00012 | 0.5222 | 0.00089 |
+| 7 | 0.786198 | 1.072896 | 1.24308 | 0.00018 | 0.4080 | 0.00112 |
+| 12 | 0.683458 | 1.060637 | 1.17508 | 0.00020 | 0.0912 | 0.01141 |
+| 16 | 0.626909 | 1.055549 | 1.14379 | 0.00020 | 0.0408 | 0.01506 |
+
+Compile [the group sampler](../sim/homogeneous/local-groups.cpp)
+with `g++ -O3 -std=c++17 local-groups.cpp -o local-groups`.
+Run it without arguments for seven bins or with `--wider`
+for the other rows. Two local Newton steps choose the tilt on
+one training batch. Each reported mean and standard error uses
+eight fresh batches of $65\,536$ draws each for seven bins,
+$32\,768$ each otherwise. For each batch let $w_i$ be the matrix
+contribution of draw $i$ multiplied on the left and right by the
+fitted positive Perron vectors at its root. The last two columns
+give the smallest $(\sum w_i)^2/(N\sum w_i^2)$ and the largest
+$\max w_i/\sum w_i$ across batches. These diagnostics can miss
+rare influential draws. The matrix estimator is unbiased in exact
+arithmetic at fixed parameters. Its fitted root can be biased and
+the standard errors omit tuning error.
+
+**Sampling method.** Put $n=k-1$ and let $S$ count the sites
+spanned by the first $n$ bins. On cells $0,\ldots,S$ write
+$X_\gamma$ for the score of these bins along path $\gamma$,
+including the terminal drop and omitting the initial incoming
+drop. Write $X_*=\max X_\gamma$ over paths with these $n,S$,
+$R=\frac12\sum_{i=0}^S(3-(D_i+Y_i)^2/h)$ and
+$\ell(v)=\frac32(v-1-\log v)$. At proposal parameters
+$\beta_0,v_0,z_0$ fix both outside durations to $a=21$.
+Draw $\gamma=(r_1,\ldots,r_n)$ with probabilities proportional to
+$$
+ e^{\ell(v_0)} T^0_{a,r_1} T^0_{r_1,r_2}\cdots
+ T^0_{r_{n-1},r_n} M_{r_n,a}(\theta_0).
+$$
+Here $T^0$ is the single-duration matrix at the proposal.
+Compute the normalising sum $Z$ by backward recursion. Draw the
+cells under the corresponding exponential tilt. Relative to
+counting measure on $S$ and the original cell laws the resulting
+density after forgetting the path is
+$$
+ Z^{-1} e^{\beta_0[ah(D_0+Y_S)-z_0Sh]+(v_0-1)R}
+ \sum_\gamma e^{\beta_0 X_\gamma}.
+$$
+On these same cells compute $X_*$ and the sum in this density
+by dynamic programming. Put $A=e^{\beta_0 X_*}/\sum_\gamma
+e^{\beta_0 X_\gamma}\le1$. Dividing the desired integrand by the
+density and integrating the last $q-1$ cells analytically gives
+the following contribution to entry $p,q$ at any test tilt.
+$$
+\begin{aligned}
+ ZA\exp\big[&
+ (\beta-\beta_0)X_*+(v-v_0)R+(\beta_0z_0-\beta z)Sh\\
+ &+h[(\beta p-\beta_0a)D_0+(\beta q-\beta_0a)Y_S]\\
+ &+(q-1)\ell(v)-\beta(A_q+zqh)+\theta^2 C_q\big].
+\end{aligned}
+$$
+
+For the tilted cells, use units $\sqrt{h/v_0}$ and
+$t=\theta_0 h^{3/2}$. On a continuation at age $j$ in
+a duration $r$ the increment has unit variance and mean
+$t(r-2j)$. Given increment $x$, the squared sum of drop and
+rise is $x^2+2E$ with $E$ an independent unit exponential,
+by the joint density. At a cut from $p$ to $q$ draw a Maxwell
+radius $l$ scaled by $\sqrt2$ and split it uniformly into
+$d,y$. Accept with probability
+$\exp[t(pd+qy)-l^2/4-t^2\max(p,q)^2]$, at most one by completing
+the square.
+
+The `--check` run compares the dynamic program with direct
+enumeration for $k=2,3,4$ and five draws at $k=7$. A second check replaces $A$ by one
+and $X_*$ by the sampled path score in the reweighting formula.
+This integrates a sum over all paths and so recovers
+$T^k$ at the test parameters. At $\beta=1.07,v=1.11$ the four
+sampled roots for $k=2,3,4,7$ were within $0.00009$ of the
+one-bin root computed directly. At $k=2$ sum and maximum
+also agree on every draw.
+
 #### All tilts from cell extrema
 
 **Theorem (Paper).** Both sides of [(EX)](#measuring-what-one-extra-interval-contributes)
