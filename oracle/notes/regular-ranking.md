@@ -1027,3 +1027,18 @@ from $C_m^0$ has magnitude $2m/[n(n+1)]\le 2/n$ eventually on the
 menu. For perfect correction use $B_m\le\int f^2$.
 Build with <code>lake build RegularSecond.AIC.Ranking</code>.
 No human has read this proof.
+
+**Lean.** [<code>AIC.both_costs</code>](../lean/RegularSecond/AIC/Cost.lean)
+proves the lower bound for the unrestricted search in squared error.
+For every $0<c<(1+3r)^{-1/2}$ and all sufficiently large $n$, every
+almost sure minimizer over all positive integers of either score
+with integrable loss satisfies $E L_{\hat m}\ge R^*+c\Gamma$.
+By [<code>AIC.unrestricted_cost</code>](../lean/RegularSecond/AIC/Cost.lean),
+menu winners pay the cost in probability, and winners outside
+the menu pay at least as much by the curvature bound on loss.
+Integrate the nonnegative difference from hindsight, using the
+known mean value of hindsight. This argument avoids imposing
+any probability estimate on the event of selecting outside the menu.
+The matching upper bound and automatic integrability still use
+the paper tail argument. Build with <code>lake build RegularSecond.AIC.Cost</code>.
+No human has read this proof.
