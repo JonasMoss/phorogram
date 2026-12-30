@@ -63,14 +63,16 @@ Use only the groups needed.
 * **Promising** gives a specific test and the criterion for success.
 * **Superseded** links to the stronger replacement and states its scope.
 
-Under each heading use a Markdown table with one row per distinct approach
+Under each heading use one Markdown table with a row per distinct approach
 and the columns `Approach`, `Aim`, `Outcome`, `Obstruction`, `Revisit when`,
-`Evidence` in that order. Use a single local Markdown link in Evidence,
+`Evidence` in that order. Keep each row on one line between `|` characters
+and escape interior pipes as `\|`. Use a single local Markdown link in Evidence,
 labelled with the result mark below, e.g.
 [Paper](oracle/notes/cart-barrier.md#continuing-the-averaging-down-to-length-12).
 The mark describes the cited evidence. The heading describes the decision
-about further work. The checker verifies this format. Read the source to
-check whether the decision follows.
+about further work. The checker verifies this format and links to section
+headings. Read the source to check whether the decision follows. When changing
+the checker, run `python3 -B -m unittest oracle.test_check_entries`.
 
 ## Status of a result
 

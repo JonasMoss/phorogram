@@ -5,6 +5,8 @@ project	retire	oracle/notes/next-plan.md	2160	0
 project	retire	oracle/notes/tiers.md	1112	0
 project	retire	oracle/notes/unit-interval-plan.md	1626	0
 project	keep	oracle/AGENTS.md	179	0
+project	keep	oracle/check_entries.py	942	1
+project	keep	oracle/test_check_entries.py	361	3
 project	keep	oracle/COUNT-LEAN.md	14748	1
 project	keep	oracle/INTRINSIC-LEAN.md	3038	0
 project	keep	oracle/README.md	1577	0
