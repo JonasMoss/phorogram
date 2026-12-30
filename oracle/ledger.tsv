@@ -55,6 +55,7 @@ regular	proof	oracle/lean/RegularSecond/AIC/Secants.lean	1164	0
 regular	proof	oracle/lean/RegularSecond/AIC/Experiment.lean	728	0
 regular	proof	oracle/lean/RegularSecond/AIC/Joint.lean	1161	0
 regular	proof	oracle/lean/RegularSecond/AIC/Crowding.lean	911	0
+regular	proof	oracle/lean/RegularSecond/AIC/Envelope.lean	699	0
 regular	proof	oracle/notes/regular-second-order-lean.md	2006	0
 regular	proof	oracle/notes/regular-second-order-line.md	3582	0
 regular	proof	oracle/notes/regular-second-order-tails.md	2865	0

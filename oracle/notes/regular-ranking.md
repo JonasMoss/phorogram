@@ -1121,3 +1121,11 @@ bounds the event probability by $m^k n^{2k}(kF/m)^{2k}$ by
 choosing the cells and the sample indices. Build with
 <code>lake build RegularSecond.AIC.Crowding</code>.
 No human has read this proof.
+
+**Lean.** [<code>AIC.fine_envelope</code>](../lean/RegularSecond/AIC/Envelope.lean)
+gives a nonnegative integrable $D_n$ such that $E D_n=O(n^{-4})$
+and almost surely $m\le D_n$ on every crowded grid with $k=8$
+and $m>n^4$. Sum $m$ times the crowding indicators. The expected
+summands are bounded by $(8F)^{16}n^{16}/m^7\le (8F)^{16}/(n^4m^2)$.
+Build with <code>lake build RegularSecond.AIC.Envelope</code>.
+No human has read this proof.
