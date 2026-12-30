@@ -180,12 +180,14 @@ width-and-price	deleted	oracle/PENALISED-LEAN.md	722	0
 width-and-price	proof	oracle/notes/bin-response.md	1699	0
 width-and-price	keep	oracle/sim/homogeneous/check-banded-filter.py	1972	0
 width-and-price	keep	oracle/sim/homogeneous/check-count.py	494	0
+width-and-price	keep	oracle/sim/homogeneous/check-cut-confidence.cpp	789	0
+width-and-price	keep	oracle/sim/homogeneous/check-cut-confidence.py	434	0
 width-and-price	keep	oracle/sim/homogeneous/check-cut-insertion.py	1050	0
 width-and-price	keep	oracle/sim/homogeneous/check-dilation.py	1209	0
 width-and-price	keep	oracle/sim/homogeneous/check-displacement.py	624	0
 width-and-price	keep	oracle/sim/homogeneous/check-finite-confidence.cpp	872	0
 width-and-price	keep	oracle/sim/homogeneous/check-finite-confidence.py	562	0
-width-and-price	keep	oracle/sim/homogeneous/check-finite-scores.py	741	0
+width-and-price	keep	oracle/sim/homogeneous/check-finite-scores.py	760	0
 width-and-price	keep	oracle/sim/homogeneous/check-group-confidence.cpp	713	0
 width-and-price	keep	oracle/sim/homogeneous/check-group-confidence.py	358	0
 width-and-price	keep	oracle/sim/homogeneous/check-half-bridge.py	1093	0
@@ -267,7 +269,7 @@ width-and-price	keep	oracle/sim/homogeneous/local-variance.cpp	466	0
 width-and-price	keep	oracle/sim/homogeneous/strip-e.py	215	0
 width-and-price	keep	oracle/sim/homogeneous/strip-test.cpp	582	0
 width-and-price	keep	oracle/sim/homogeneous/strip-validation.txt	12288	0
-width-and-price	keep	oracle/verify_gap.py	3372	0
+width-and-price	keep	oracle/verify_gap.py	3389	0
 width-and-price	keep	oracle/note/fixed-bin/.gitattributes	0	0
 width-and-price	keep	oracle/note/fixed-bin/README.md	7617	52
 width-and-price	keep	oracle/note/fixed-bin/check.py	400	0

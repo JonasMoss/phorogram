@@ -68,7 +68,8 @@ def global_reports(tmp):
 
 def guard_tests(tmp):
     guarded = ["check-banded-filter", "check-finite-scores", "check-product-leaves",
-               "check-cut-insertion", "global-check", "global-regression", "check-response", "check-exclusions",
+               "check-cut-insertion", "check-cut-confidence",
+               "global-check", "global-regression", "check-response", "check-exclusions",
                "check-fractional", "check-half-bridge", "check-three-noise",
                "check-local-cylinders", "strip-e"]
     guarded.extend("check-" + name for name in BOUNDS)
@@ -488,6 +489,9 @@ def verify(tmp, pool, quick, jobs):
                                        diagnostic=b"Pressure matrix checks passed")
     tasks["finite scores"] = partial(run, PYTHON, "check-finite-scores.py",
                                      diagnostic=b"512 upper cap cost in millionths")
+    tasks["common cut sampling"] = partial(
+        run, PYTHON, "check-cut-confidence.py", "--check",
+        diagnostic=b"Interval paths and limited independence checks passed")
     tasks["common cut"] = partial(run, tmp / "check-local-scan",
                                   diagnostic=b"or at least 179868 " if quick else b"or at least 253020 ")
     tasks["cut insertion"] = partial(run, PYTHON, "check-cut-insertion.py",

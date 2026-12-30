@@ -22,9 +22,9 @@ def root(x):
     return F(a, SCALE), F(a+1, SCALE)
 
 
-def primitives(x):
+def primitives(x, cdf=False):
     """Intervals for primitives of the half-normal and Rayleigh CDFs."""
-    assert 0 <= x <= 6
+    assert 0 <= x <= 7
     low = high = SCALE
     a = b = c = d = 0
     for j in range(160):
@@ -41,6 +41,9 @@ def primitives(x):
     pi = F("3.1415926535897932384626433832795028841971")
     s, t = root(2/(pi+F(1, 10**40)))[0], root(2/pi)[1]
     assert 0 < e <= f and 0 <= u <= v
+    if cdf:
+        # CDF interval and upper density at this point.
+        return (s*u, t*v, t*f), (1-f, 1-e, x*f)
     return s*(x*u+e), t*(x*v+f), x-v, x-u
 
 

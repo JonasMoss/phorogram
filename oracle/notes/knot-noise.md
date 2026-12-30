@@ -10503,6 +10503,89 @@ scores, controls and stopping sites of 40 synthetic paths at
 each shift using a separate decoder and centred recurrence.
 Replay with the driver without arguments.
 
+#### A stored-bit test of common cuts
+
+**Protocol (Paper).** For the [failure probability](#two-ordinary-finite-scores)
+$q$ on 416 sites, the test below reports a strict upper bound
+with error probability at most $10^{-13}$ under independent
+uniform bits. A second AI agent reviewed the argument and
+independently checked the CDF intervals and the sampling law.
+No human has read this.
+
+Use six independent batches of 4096 rows. In each batch and for
+each of the $2\cdot416$ scalar inputs draw 40 coefficients
+independently and uniformly modulo the prime $p=2^{31}-1$.
+Read big-endian four-byte words, keep their low 31 bits and
+reject $p$. Evaluate the resulting polynomial of degree at most 39
+at $0,\ldots,4095$. Any 40 rows are independent by Vandermonde
+interpolation. The whole batch need not be independent.
+
+**Enclose paths.** Couple every word $a$ to a continuous uniform
+in $[a/p,(a+1)/p]$ by independent jitter. Use one such uniform
+$U$ for the signed normal, using $|2U-1|$ for the half-normal
+quantile and the sign of $2U-1$. Use the other uniform for the
+Rayleigh quantile. The [integer test](../sim/homogeneous/check-cut-confidence.cpp)
+counts a row against us if a magnitude may exceed seven.
+Otherwise locate bracketing CDF values on the mesh $1/512$
+using [the Taylor bounds](../sim/homogeneous/check-finite-scores.py)
+with outward rounding to multiples of $2^{-52}$. The first
+omitted terms still dominate the remainders at seven.
+Move the two endpoints inward by the guaranteed CDF gaps
+divided by an upper bound on density over the bracket. Both
+density modes, zero and one, are mesh points.
+
+Round the coordinates outwards in units of $2^{-28}$ and
+bound each edge in units of $2^{-28}h^{3/2}$. The two extrema
+are monotone in each coordinate. Verify square roots by squaring.
+The largest sum of two squared magnitudes is at most
+$98\cdot2^{56}<2^{63}$. The absolute edge bounds are below
+$2^{43}$ in score units, with at most 25 edges per path.
+
+For each start compute upper and lower optimal scores by the
+usual recurrence. Retain every predecessor whose candidate
+upper bound reaches the best lower bound. Starting with the 32
+ends, keep a bit mask at $j$ of the last sites at or before $j$
+on all retained paths. Move to $j-1$ by replacing $j$ with its
+retained predecessors, shifting the other offsets. A singleton
+at $j$ makes it compulsory. Intersect these sets of compulsory
+sites over all starts. Count a failure if the intersection is
+empty. This count dominates the true failure count for every
+choice of jitters.
+
+**Lower tail.** Under $q\ge u>0$ thin the true failures
+independently with retention probability $u/q$. The remaining
+count $K$ in each batch has Bernoulli indicators of mean $u$
+with independence up to order 40. For $0\le j\le13$ put
+$m=2\lfloor(40-j)/2\rfloor$. Then
+$$
+ \Pr(K=j)\le {4096\choose j}u^j
+ \sum_{i=0}^m {4096-j\choose i}(-u)^i .
+$$
+Indeed for $K\ge j$ the indicator is bounded by
+$\binom Kj\sum_{i=0}^m(-1)^i\binom{K-j}i$ by even truncation,
+and for $K<j$ take the product to be zero. Its expectation
+uses at most $j+m$ distinct rows.
+
+The [driver](../sim/homogeneous/check-cut-confidence.py)
+convolves these positive upper bounds six times with exact
+integers. For each total $j$ from zero to 13 the resulting
+sum through $j$ is below $10^{-13}$ at $u=u_j$ given by
+$$
+ 10^5 u_j=123,140,150,160,175,185,195,200,215,220,230,240,245,250
+$$
+in order. Report $q<u_j$ for $j$ observed failures. If any
+endpoint would be false, take the largest index with $u_j\le q$.
+Any false report requires a thinned total at most that index.
+This proves the single error guarantee.
+
+Use only the first file of 798,784 bytes from one call to
+Python's `os.urandom`, after committing this protocol and both
+programs. If the 16 spare words run out or more than 13 rows
+fail, report no bound. This only removes rejection events
+from the ideal unbounded stream. Use `--pilot` for synthetic
+inputs and `--check` to check arithmetic, exhaustion and
+agreement with a forward intersection on 64 synthetic rows.
+
 #### An obstruction to enclosing the finite scores on boxes
 
 **Result (Computer-assisted).** Let $k=64$ or $512$. Fix a
