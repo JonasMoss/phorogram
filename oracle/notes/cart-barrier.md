@@ -4,7 +4,7 @@
 
 The [sharp midpoint transfer](#the-sharp-large-length-midpoint-transfer) identifies the limiting price for a parent and both child midpoint charges. Its worst-case calculation reduces to two equal quarter cutoffs.
 
-The [full-pruning comparison](#full-pruning-under-arbitrary-incoming-upper-tests) reduces the strict long-root question to a uniform test on a bounded length range, assuming the fixed-root estimates. It permits arbitrarily rare upper restrictions at the starting node.
+The [full-pruning comparison](#full-pruning-under-arbitrary-incoming-upper-tests) reduces the strict long-root question to a uniform test on a bounded length range, assuming the fixed-root estimates. It permits arbitrarily rare upper restrictions at the starting node. The [mean-path comparison](#the-excess-risk-from-the-incoming-mean-path) characterizes when such tests do change the leading risk, including when averaging whole frontiers.
 
 The [large deviation rate](#the-large-deviation-rate-of-the-signed-payments) for a cheap sum of signed payments agrees with that for independent squared normals. This includes the worst incoming upper tests in the regime where both leaf count and average leaf length diverge.
 
@@ -704,6 +704,142 @@ $$
 For sufficiency, from a larger root use the signed frontier first reaching length at most $4r$. Every length there exceeds $r$. Drop the earlier nonnegative payments and apply (27) at each address. The sum of the lengths is the original length. For necessity apply (20) with the positive gap above $3/L$ and take $r$ sufficiently large. One may even require the clipped version of (27) with some finite $B$.
 
 This criterion permits **arbitrary** histories at the starting scale, then requires genuine selected laws in the subtrees. A pointwise propagation using a fresh adversarial history at every small node is stronger. The [finite calculation](cart-finite.md#a-finite-test-with-arbitrary-incoming-laws) gives explicit allowances for reducing (27) to finitely many tests. The argument gives no numerical $r$ and does not settle whether (27) holds.
+
+## The excess risk from the incoming mean path
+
+**Paper, conditional on the fixed-root estimates.** There is a two-sided comparison for the **actual** optimal cost, uniform over (5). Earlier tests affect the answer to leading order through a second pruning problem on the same tree. Score this second problem using the deterministic mean path in place of the noise. This characterizes precisely when the cost per length agrees with the free profile. The proof uses both sides of (U). It has not had independent AI review. No human has read this.
+
+In physical coordinates let $\mu=E_U W$ for the whole noise bridge. For a partition $\pi$ of $[0,R]$ set
+$$
+    G_f(\pi)=\sum_{I\in\pi}(\Delta_I f)^2/|I|,\quad
+    B(\pi)=\sum_{I\in\pi}|I|^3/12,\quad
+    H=\inf_{\pi}\{G_\mu(\pi)+B(\pi)\}.                           \tag{40}
+$$
+Take all finite interval partitions in $H$. Write $\mathcal T$ for the actual tree maximizing the absolute score with noise $W$ and let $D$ be the same infimum restricted to finite prunings of $\mathcal T$. The tree for $D$ is still random. In particular we do not rebuild it with $\mu$. As in (20), $K_R$ omits common noise. The bridge has zero total increment.
+
+For every $0<\gamma<1/13$ there are constants independent of the incoming tests such that
+$$
+ \begin{split}
+     H&\le D\le C H,\\
+ E_U\left|K_R-RP(\log_2 R)-D\right|
+             &\le C_\gamma R^{-\gamma}(R+H) \qquad(R\ge 2).
+ \end{split}                                                     \tag{41}
+$$
+Thus along **any** sequence of histories with $R\to\infty$,
+$$
+       E_U K_R/R-P(\log_2 R)\to0
+        \quad\Longleftrightarrow\quad H=o(R).
+$$
+The same equivalence holds for convergence of the random difference to zero in probability or in $L^1$. For necessity, on a subsequence with $H\ge c R$ the error in (41) divided by $H$ tends to zero in $L^1$, whereas $D/H\ge1$. For example $M=\|\mu\|_\infty=o(R^{2/3})$ suffices. The estimate for the least expected risk in (20) is more precise for the lower bound alone.
+
+The comparison also applies to **averaging over conditional laws**. For a finite random frontier whose bridge laws given the history are of type (5), suppose every length $l_j\ge r\ge2$ and the conditional costs use the ordinary pruning problem in the remaining intervals. Sum the expected errors in (41). After division by $\sum l_j$, the bound is
+$$
+          C_\gamma r^{-\gamma}
+              \left(1+\frac{\sum H_j}{\sum l_j}\right).
+$$
+Each $H_j$ uses the conditional mean given the exposed history. Thus vanishing average excess over the length-weighted profile, in conditional expectation along such frontiers with $r\to\infty$, is equivalent to $\sum H_j=o(\sum l_j)$. No independence between remaining intervals is needed for this implication. The statement concerns the remaining costs. A signed frontier for an absolute tree gives the [separate lower comparison](cart-walls.md#a-capped-payment-on-the-signed-tree) with those costs.
+
+### Comparing deterministic partitions on any balanced tree
+
+For any continuous convex zero-endpoint $\mu$, the first line of (41) holds on **every** tree with cuts in the middle half. To see this, take a comparison partition with cost $h>0$ and let $s=(12h)^{1/3}$. Its mesh is at most $s$. If $R\le32s$ the root alone suffices. Otherwise
+$$
+        \int_{3s}^{R-3s}|\mu'(x)|^2\,dx\le 6h .
+$$
+Indeed, when the derivative is negative, take the last comparison endpoint at or before each of $x-2s$ and $x$ respectively, giving two endpoints. Their separation is at least $s$, both are in $[x-3s,x]$ and the absolute secant slope is at least $|\mu'(x)|$ by convexity. Cauchy–Schwarz bounds its square by $1/s$ times the sum of comparison energies on this strip. Integrate, charging each energy for at most $3s$ of $x$. Use the reflected argument when the derivative is positive.
+
+Stop the given tree at first lengths at most $12s$. Now all lengths exceed $3s$. The interior energies together are at most the integral above. At the first endpoint $v\le12s$, take the next comparison endpoint $w\in[v,v+s]$. Concavity of $-\mu$ gives $|\mu(v)|\le2|\mu(w)|$ and $\mu(w)^2/w\le h$ by Cauchy–Schwarz. The same holds from the other end. To avoid paying a bias on every interval, stop **only** the two boundary branches at this scale. On the rest refine arbitrarily far, still using the integral to bound the total energy. The two biases cost $O(s^3)$ together. Let $h$ tend to $H$. If $\mu$ is identically zero use arbitrarily small leaves. This proves the first line of (41).
+
+We will use two consequences. If $H<cR^3$ for a sufficiently small absolute $c$, then $M^2\le C R H$. Indeed for $s<R/32$ a comparison endpoint in $[R/3,2R/3]$ has magnitude at least $M/3$. Also $H\le C M^{3/2}$ always. If $R\le4\sqrt M$ use the root. Otherwise use two boundary lengths $\sqrt M$ and refine in between. Convexity bounds the interior derivative by $\sqrt M$ in magnitude and the total variation by $2M$.
+
+### Testing the conditional mean at one scale
+
+For $0<a<R/2$ define
+$$
+      A(a)=\frac{\mu(a)^2+\mu(R-a)^2}{a}+
+                     \int_a^{R-a}|\mu'(x)|^2\,dx .
+$$
+Then the exact criterion $H=o(R)$ is equivalent to
+$$
+                         A(R^{1/3})=o(R).                         \tag{45}
+$$
+Indeed $A(a)$ is nonincreasing by Cauchy–Schwarz. The proof with the comparison mesh above gives $A(3s)\le C h$ when $32s<R$. If $H=o(R)$ take $h=o(R)$ and eventually $3s<R^{1/3}$.
+
+Conversely, for $0<b<a\le R/4$ one has $A(b)\le C(a/b)A(a)$. On $[b,a]$ the magnitude of $\mu$ is at most $2|\mu(a)|$ by concavity of $-\mu$ and its zero value at $R$. Comparison with the two end secants gives $|\mu'(x)|\le 2|\mu(a)|/x$ almost everywhere there. Apply the reflected bound at the other end. On taking boundary lengths $b$ and refining in between, $H\le b^3/6+A(b)$. Set $b=\epsilon R^{1/3}$ for any fixed $0<\epsilon<1$, divide by $R$, take the upper limit and let $\epsilon$ decrease to zero.
+
+The power $2/3$ in the sufficient condition on $M$ is sharp. For example, impose just $W(x)\le -R^{2/3}$ at $x=1$ or at $x=R/2$. In either case the mean path is triangular with depth $M\sim R^{2/3}$ at $x$, by Gaussian regression and the normal tail ratio since the standard deviation is at most $\sqrt R/2$. For the central pin $A(R^{1/3})\le4M^2/R=o(R)$, so even this rare test leaves the leading risk unchanged. For $x=1$ the first term alone is asymptotic to $R$. In fact $H$ is bounded below by a positive multiple of $R$, by the necessity argument on every subsequence. The expected cost per length therefore stays strictly above its free profile by (41). This example concerns allowed starting tests, with no claim about how often either occurs in a CART ancestry.
+
+### Removing the small biases from the mean cost
+
+Stop the actual tree at first lengths at most $4t$, for $1\le t\le u$ with $R>4u$. Call these intervals the frontier. Minimize on this finite tree with the same deterministic mean energies and ordinary biases, except that **at the frontier** set the bias to zero. Write $D_t$ for the minimum. Then
+$$
+                0\le D-D_t\le C(u^3+(t/u)D_t).                    \tag{42}
+$$
+Collapsing deeper partitions decreases increment energy. Conversely, in a minimizing partition for $D_t$, stop the two boundary branches at first length at most $4u$ if they have not already stopped. Energy can only decrease and the added bias is $O(u^3)$. Every remaining frontier interval is at distance at least $u$ from both ends of the root. At any endpoint $x$ of this modified partition,
+$$
+               |\mu(x)|^2\le D_t\min(x,R-x)
+$$
+by summing increments from each end. Consequently the slopes on every remaining frontier interval lie in $[-\sqrt{D_t/u},\sqrt{D_t/u}]$ by comparison with the outer secants at its two endpoints. Refining these intervals to arbitrarily small mesh increases the energy on each by at most its length times the squared range of the derivative there, by subtracting its average. The sum of the ranges is at most $2\sqrt{D_t/u}$ by monotonicity. The total increase is at most $16tD_t/u$. This proves (42) including the case where no frontier interval remains.
+
+### The contribution from the selected small intervals
+
+The following estimates concern actual absolute winners. At a deterministic root under (5), all winners are almost surely unique by the [local perturbation argument](cart-finite.md#why-the-lower-approximation-converges). For contacts use the same argument on an interior rational interval. Conditional on its exterior and pins, the interior is an ordinary bridge under upper tests. The perturbation can be supported inside the selected node and away from all ancestral pins. Thus we may use (U) with its cheapest tie convention when estimating the costs on these random intervals.
+
+Let $t=R^{2/13}$ and $u=(Rt)^{1/4}$, taking $R$ sufficiently large. For a frontier interval $J$ let $K_J$ be its actual cost after removing its own chord energy. We claim
+$$
+        E_U\sum_J \left|K_J-|J|P(\log_2 R)\right|
+                  \le C_\gamma (R+H)R^{-\gamma}.                 \tag{43}
+$$
+For $H\ge cR^3$ this follows from $0\le K_J\le |J|^3/12$ and $|J|\le4t$. In the other case first compare at each interval's **own** phase. At a spatial point $x$ with admissible size $4t$, the two-sided version of (21) holds for the interval containing $x$. Indeed (U) is two-sided, the common energy removed from the free path has the stated tail and the domination (22) applies to either exceptional event. The fraction without this admissibility is bounded directly by the proof of (23), applied at $4t$, by
+$$
+                C t^{3/4} R^{-1/2}(1+H/R)^{1/4}.
+$$
+Here we used $M^2\le C R H$, and when $4t>T$ the bound holds trivially after increasing the constant. On this fraction and the exceptional sets use $C t^2$ per length. The expected error divided by $R$ is therefore at most
+$$
+       C_\beta\big(t^{-\beta}+t^{11/4}R^{-1/2}(1+H/R)^{1/4}\big)
+                 \qquad (0<\beta<1/2).
+$$
+Choose $\beta>13\gamma/2$.
+
+For the change of phase write $V=W-\mu$. On every deterministic interval of length at most $3q$, the expected squared oscillation of $V$ is $O(q)$ by (10) and dyadic chaining. In each size band $[q,2q)$ the sum of squared oscillations of $V$ over **all** tree nodes there has expectation $O(R)$. Group by the cell of width $q$ containing the left endpoint, using the cell and its next two neighbors. Each group has bounded size, since all intervals are in the enlarged cell, have length at least $q$ and overlap with multiplicity at most three. The analogous sum of oscillations of $\mu$, without squares, is at most $6M$ by total variation.
+
+For an enlarged cell of length at most $3q$ let
+$$
+              Z=1+\sup_{x,y}\frac{|V(x)-V(y)|}{\sqrt{1+|x-y|}} .
+$$
+Then $\Pr_U(Z>z)\le C q^2 e^{-c z^2}$ for $q\ge1$. Use (10) on every pair of unit mesh points, and on the oscillations inside each unit cell by the dyadic chaining after (18). At an absolute winner on $I$ of length $l\in[q,2q)$, the physical displacement $d$ satisfies
+$$
+                 d\le C\left(Z^{2/3}+\frac{\operatorname{osc}_I\mu}{l}\right).
+                                                                    \tag{44}
+$$
+If $\operatorname{osc}_I\mu$ exceeds a small constant times $l^2$, or $Z$ exceeds a small constant times $l^{3/2}$, use $d\le l/4$. Otherwise all scores are positive and we can compare with the midpoint without absolute values. The signal loss multiplied by $\sqrt l$ is at least $d^2/2$. The noise increment after this multiplication is bounded by
+$$
+        C\left(Z\sqrt{1+d}+(d/l)\operatorname{osc}_I\mu\right).
+$$
+Indeed the normalizing factor in fraction coordinates has bounded derivative on the search, the mean is $4\operatorname{osc}_I\mu/l$-Lipschitz there by convexity and $d/\sqrt l\le\sqrt d$. This proves (44).
+
+Sum (44) over the ancestors of the frontier, counting each once, and use the enlarged cells and total variation as above. Then
+$$
+ \frac{1}{R}E_U\sum_{\text{above frontier}} d
+       \le C\sum_{q=2^jt,\ j\ge0,\ q\le R}
+             \frac{M/R+\log^{1/3}(2q)}{q}
+       \le C\frac{M/R+\log^{1/3}(2t)}{t}.
+$$
+The left side bounds the expected spatial average of phase distances up to an absolute factor. Indeed the logarithmic step error along either arm is at most $C d/l$. Use Jensen and the Hölder exponent $\beta$ of $P$. Since $M/R\le C\sqrt{H/R}$ in the case under consideration, this proves (43) with the stated strict inequality on $\gamma$.
+
+### Comparing the two minima
+
+Take any pruning $\pi$ on the finite tree through the frontier. Let $B_*$ denote the bias of its leaves strictly above the frontier. Its actual cost with optimal continuation at each surviving frontier interval equals
+$$
+       G_W(\pi)+B_*+\sum_{J\in\pi\ \text{on frontier}}K_J .
+$$
+The last sum differs from $RP(\log_2 R)$ by at most the random error summed in (43) and $C B_*/t^2$, since every earlier stop has length above $4t$. Uniformly in this pruning,
+$$
+        |G_W(\pi)-G_\mu(\pi)|\le
+                  \epsilon G_\mu(\pi)+(1+1/\epsilon)G_V(\text{frontier}).
+$$
+This uses Cauchy–Schwarz and monotonicity of energy under refinement. The expected last energy before its multiplier is $O(R/t)$ by the enlarged cells, as only a bounded number of size bands occur. Use $\epsilon=t^{-1/2}$. Now minimize on both sides. The mean objective is $G_\mu(\pi)+B_*$, so the two multiplicative errors act on $D_t$, bounded by $C H$. The additive errors are independent of which pruning is chosen. Finally (42) costs $O(u^3+(t/u)H)=O((R+H)R^{-7/52})$. This proves (41) for large $R$. For bounded $R\ge2$ use the root bias and boundedness of the profile.
+
+**Lean, conditional.** [CartFinite.lean](../lean/HaarRisk/CartFinite.lean) checks the increment comparison after multiplication by the error parameter in `Long.mean_increment`, the passage through minimization in `Long.mean_minima` and the summation of the conditional-cost estimates in `Long.mean_frontier`. The input estimates, geometry of the mean path and probability argument are outside Lean.
 
 ## The sharp large-length midpoint transfer
 

@@ -138,4 +138,37 @@ theorem tested_cell {b x F a c t d : ℝ} (hb : 32 ≤ b) (hx : b ≤ x)
   apply (lt_div_iff₀ (hp.trans_le hx)).mpr
   linarith [mul_le_mul_of_nonneg_left ha ht1, mul_le_mul_of_nonneg_left hc ht]
 
+/-- Uniform relative-plus-additive comparison through a minimization.
+In cart-barrier.md (41), x and y optimize the actual and mean costs
+on the same finite prunings. The additive term is shared across prunings. -/
+theorem mean_minima {ι : Type*} (a b : ι → ℝ) (x y : ι) (p e w : ℝ)
+    (he : e ≤ 1) (ha : ∀ i, a x ≤ a i) (hb : ∀ i, b y ≤ b i)
+    (h : ∀ i, |a i - p - b i| ≤ e*b i + w) :
+    |a x - p - b y| ≤ e*b y + w := by
+  apply abs_le.mpr
+  constructor
+  · linarith [(abs_le.mp (h x)).1, mul_le_mul_of_nonneg_left (hb x) (sub_nonneg.mpr he)]
+  · linarith [(abs_le.mp (h y)).2, ha y]
+
+/-- Young's inequality in the increment comparison preceding (41)
+of cart-barrier.md. The product form avoids division by e. -/
+theorem mean_increment {e : ℝ} (he : 0 ≤ e) (x y : ℝ) :
+    e*|(x+y)^2-x^2| ≤ e^2*x^2 + (e+1)*y^2 := by
+  rw [← abs_of_nonneg he, ← abs_mul]
+  rw [abs_of_nonneg he]
+  apply abs_le.mpr
+  constructor
+  · linarith [sq_nonneg (e*x+y), mul_nonneg he (sq_nonneg y)]
+  · linarith [sq_nonneg (e*x-y)]
+
+/-- Sum (41) on a finite frontier. The input k represents conditional
+means, p the profile times length, d the expected mean-path pruning
+cost, h its deterministic comparator and r the interval length. -/
+theorem mean_frontier {ι : Type*} [Fintype ι] (k p d h r : ι → ℝ) (e : ℝ)
+    (hf : ∀ i, |k i - p i - d i| ≤ e*(r i + h i)) :
+    |(∑ i, k i) - (∑ i, p i) - (∑ i, d i)| ≤ e*((∑ i, r i)+(∑ i, h i)) := by
+  rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib,
+      Finset.mul_sum]
+  exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => hf i)
+
 end OracleCount.Cart.Long

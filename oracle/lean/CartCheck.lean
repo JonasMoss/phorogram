@@ -239,6 +239,9 @@ open OracleCount.Cart
 #print axioms Long.Estimates.gap_iff
 #print axioms Long.finite_certificate
 #print axioms Long.cutoff_gap
+#print axioms Long.mean_minima
+#print axioms Long.mean_increment
+#print axioms Long.mean_frontier
 #print axioms Midpoint.far_witness
 #print axioms Midpoint.layer
 #print axioms Midpoint.reserve

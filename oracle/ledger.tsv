@@ -181,7 +181,7 @@ fitted-trees	base	oracle/note/cart-limits.tex	7440	0
 fitted-trees	base	oracle/note/cart-width.tex	2804	0
 fitted-trees	base	oracle/note/priced-trees.tex	6936	0
 fitted-trees	base	oracle/notes/adaptive-splitting.md	2157	0
-fitted-trees	base	oracle/notes/cart-status.md	7680	42
+fitted-trees	base	oracle/notes/cart-status.md	7718	42
 fitted-trees	base	oracle/notes/cart.md	1833	0
 fitted-trees	proof	oracle/notes/cart-blocks.md	1901	0
 fitted-trees	proof	oracle/notes/cart-two.md	2958	2
@@ -195,7 +195,7 @@ fitted-trees	retire	oracle/notes/priced-fraction.md	2417	0
 fitted-trees	proof	oracle/notes/cart-align.md	2206	4
 fitted-trees	proof	oracle/notes/cart-anchor.md	1485	2
 fitted-trees	proof	oracle/notes/cart-audit.md	1761	2
-fitted-trees	proof	oracle/notes/cart-barrier.md	13852	10
+fitted-trees	proof	oracle/notes/cart-barrier.md	15904	12
 fitted-trees	proof	oracle/notes/cart-branch.md	1021	2
 fitted-trees	proof	oracle/notes/cart-cancel.md	2329	4
 fitted-trees	proof	oracle/notes/cart-central.md	968	0
