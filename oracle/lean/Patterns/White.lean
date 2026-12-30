@@ -51,30 +51,7 @@ theorem local_value (S : ι → Pattern) (hf : Continuous f) (hlr : l < r)
   rw [Real.mul_iInf_of_nonneg hK]
   exact iInf_congr fun T => local_rel T hf hlr ha hq hb hz
 
-/-- What the limit needs to know about the profile. -/
-structure Profile (S : ι → Pattern) (P : ℝ → ℝ) : Prop where
-  cont : Continuous P
-  periods : ∀ a ∈ AddSubgroup.closure (logSteps S), Function.Periodic P a
-  limit : Tendsto (fun x => ∫ w, |best S x w-P x| ∂pathLaw) atTop (𝓝 0)
-
 variable [Finite ι] [Nonempty ι]
-
-theorem exists_profile (S : ι → Pattern) : ∃ P, Profile S P ∧
-    (Dense (AddSubgroup.closure (logSteps S) : Set ℝ) → ∃ L, 0 ≤ L ∧ P = fun _ => L) := by
-  obtain ⟨P,hc,hp,ht,hd⟩ := risk_profile S
-  exact ⟨P,⟨hc,hp,self_average S hp ht⟩,hd⟩
-
-omit [Finite ι] in
-theorem Profile.period (h : Profile S P) : ∃ s, 0 < s ∧ Function.Periodic P s := by
-  have i := Classical.arbitrary ι
-  exact ⟨_,neg_pos.mpr (log_neg ((S i).pos ⟨0,(S i).kpos⟩) ((S i).p_lt _)),
-    h.periods _ (AddSubgroup.subset_closure ⟨i,⟨0,(S i).kpos⟩,rfl⟩)⟩
-
-omit [Finite ι] in
-theorem Profile.bound (h : Profile S P) : ∃ C : ℝ, 0 ≤ C ∧ ∀ x, |P x| ≤ C := by
-  obtain ⟨s,hs,hp⟩ := h.period
-  obtain ⟨C,hC⟩ := (hp.isBounded_of_continuous hs.ne' h.cont).exists_norm_le
-  exact ⟨C,(norm_nonneg _).trans (hC _ (mem_range_self 0)),fun x => hC _ (mem_range_self x)⟩
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {X : ℝ → ℝ → Ω → ℝ} {A R : ℝ → ℝ → ℝ} {e : ℝ × ℝ}

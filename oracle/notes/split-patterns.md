@@ -43,7 +43,7 @@ So the oscillation is not always small. For halving it is $\pm0.28$ percent of $
 
 So adding $(\frac12,\frac14,\frac14)$ to halving changes nothing, and adding $(\frac14,\frac12,\frac14)$ helps. In a [simulation](../sim/splitconst/add_pattern.txt) the cost falls from about $0.72$ to $0.61$. The two patterns have the same profile when each is used alone (Proposition 8).
 
-For several old patterns, [one missing partition can be harmless](#6-a-missing-partition-with-no-limiting-gain). [Theorem 10](#7-which-additions-lower-the-profile) gives the general criterion (**Paper**).
+For several old patterns, [one missing partition can be harmless](#6-a-missing-partition-with-no-limiting-gain). [Theorem 10](#7-which-additions-lower-the-profile) gives the general criterion (**Paper**). The [equality direction for finite menus](#71-equality) is **Lean**.
 
 ## 2. The profile
 
@@ -275,7 +275,8 @@ window of a larger old tree. A difference at the root can disappear
 in the limit, as in section 6. A partition that cannot even be
 approximated inside a window gives a uniform gain. Two AI agents
 [independently reviewed both directions](../reviews/split-patterns-referee.md#independent-reviews-of-theorem-10)
-and found no substantive gap. No human has read this section.
+and found no substantive gap. For the formal proof of the finite-menu
+equality direction, see [section 7.1](#71-equality). No human has read this section.
 
 Write $S\subseteq T$ for nonempty menus satisfying (0) with a common
 $\eta$. Include both endpoints in the knot set of a partition. Call a
@@ -313,6 +314,14 @@ of the fixed pattern. We impose the auxiliary width and location
 constraints only after this reduction.
 
 ### 7.1 Equality
+
+**Lean.** For finite nonempty menus, [WindowProfile](../lean/Patterns/WindowProfile.lean)
+proves the equality direction of Theorem 10. Under inclusion and
+visibility, `Window.common_profile` gives one Brownian profile for
+both menus. `Window.profile_eq` identifies any two such profiles.
+The proof below explains how to pass from visibility to a comparison
+of costs, then from one fixed interval to all intervals at once.
+No human has read the Lean proof.
 
 **Lean.** [Visibility](../lean/Patterns/Visibility.lean) defines the
 window test on the actual bins of a pattern tree.
@@ -450,20 +459,20 @@ error per unit length. The proof charges only $[2\gamma,1-2\gamma]$
 so that blocks meeting it are strictly inside the window. This explains
 the factor four in Lean.
 
-**Lean, conditional.** [WindowMean](../lean/Patterns/WindowMean.lean)
+**Lean.** The intermediate comparison in [WindowMean](../lean/Patterns/WindowMean.lean)
 uses the Brownian cost per unit length of
 [GroupRisk](../lean/Patterns/GroupRisk.lean). Take finite nonempty
 $S\subseteq T$ with visibility and an old piece floor $0<\eta\le1$.
 Let $L_n\to\infty$. Suppose $P$ is continuous with every old delay
 as a period, and the old mean cost differs from $P(\log L_n)$ by
-$o(1)$. The extra hypothesis `Window.Simultaneous` is that for each
+$o(1)$. The interval estimate `Window.Simultaneous` says that for each
 $0<\gamma<1/4$, for all large $n$, one measurable event of probability
 at least $1-\gamma$ gives the following bound almost surely on that
 event. On every subinterval of $[0,1]$ of length
 $\ell\in[\eta\gamma,\gamma]$, every old tree costs at least
 $\ell(P(\log L_n+\log\ell)-\gamma)$.
 
-Then `Window.mean_transfer` gives the same mean approximation for
+Given this estimate, `Window.mean_transfer` gives the same mean approximation for
 $T$ along that sequence. It needs no assumption of convergence for
 $T$. A tree with a cell wider than $\gamma/2$ costs at least
 $L_n^2(\gamma/2)^3/12$ by bias alone. This removes the mesh restriction
@@ -539,6 +548,25 @@ original cost plus $2\varepsilon$ per unit length.
 periodicity of $P$ to absorb this loss and the change of log length.
 Choose $\varepsilon$ small compared with $\gamma$ before sending
 $L$ to infinity. No human has read these proofs.
+
+**Lean. Applying the profile theorem.** [Homogeneous](../lean/Patterns/Homogeneous.lean),
+`exists_profile`, supplies a continuous periodic profile and convergence
+in mean absolute deviation for every finite nonempty menu.
+[WindowProfile](../lean/Patterns/WindowProfile.lean), `Window.fold_rel`,
+identifies the cost on $[l,r]$ with $r-l$ times the cost of the same
+tree on a rescaled path at log length $\log(L(r-l))$.
+`Window.canonical_law` shows that the rescaled Wiener path on the unit
+interval has the [canonical law](../lean/HaarRisk/PathLaw.lean).
+
+Markov's inequality now gives `Window.unit_lower`, so
+`Window.profile_simultaneous` supplies the interval estimate for any
+Brownian motion. Taking the absolute value after integrating gives
+`Window.mean_profile`, the other input to `Window.transfer_of_unit`.
+Thus both profiles approximate the enlarged mean cost. Choose any
+piece of $T$ and let $d>0$ be its negative log length. Visibility
+makes $d$ a period of the old profile too. Along $L_n=e^{x+nd}$ the
+difference of the two approximations is constant and tends to zero.
+This proves equality at each $x$. No human has read this proof.
 
 ### 7.2 Strict gain
 
@@ -752,15 +780,10 @@ $\square$
 
 ### Lean work remaining
 
-Theorem 10 as a whole is **Paper**. Two AI agents reviewed the paper
-proof. No human has read it. The results marked **Lean** above cover
-the window geometry and local cost comparisons.
+[Section 7.1](#71-equality) settles equality for finite menus in Lean.
+Two parts of Theorem 10 still rely on the paper proof reviewed by
+two AI agents. No human has read it.
 
-* **Equality for finite menus.** Identify the unit Wiener optimum
-  in [WindowClock](../lean/Patterns/WindowClock.lean) with the
-  canonical cost in [Field](../lean/Patterns/Field.lean) by scaling
-  and induction on the tree. Its convergence in mean absolute
-  deviation should supply both inputs of `Window.transfer_of_unit`.
 * **Strict gain.** Use `Window.finite_separation` with $B=2R$ in
   the case of short selected intervals. Make the base-path tolerance
   smaller if needed so that the replacement costs and near-minimizer

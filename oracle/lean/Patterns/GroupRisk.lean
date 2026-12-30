@@ -1,5 +1,6 @@
 module
 public import Patterns.Group
+public import Patterns.Finite
 public import Mathlib.Probability.BrownianMotion.Basic
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 import Mathlib.Tactic
@@ -17,37 +18,6 @@ open MeasureTheory ProbabilityTheory Filter Set
 open scoped NNReal Topology
 
 variable {ι : Type} {S : ι → Pattern}
-
-/-- Bounded-depth trees, used only for measurability. -/
-private def layer (S : ι → Pattern) : ℕ → Set (PTree S)
-  | 0 => {.leaf}
-  | n+1 => insert .leaf (⋃ i, PTree.node i '' {c | ∀ j, c j ∈ layer S n})
-
-theorem trees_countable [Finite ι] : Countable (PTree S) := by
-  have hc (n : ℕ) : (layer S n).Countable := by
-    induction n with
-    | zero => exact countable_singleton _
-    | succ n ih =>
-      rw [layer]
-      exact (countable_iUnion fun i =>
-        (countable_pi (s := fun _ : Fin (S i).k => layer S n) fun _ => ih).image _).insert _
-  have all (t : PTree S) : ∀ᶠ n in atTop, t ∈ layer S n := by
-    induction t with
-    | leaf =>
-      apply Eventually.of_forall
-      rintro (_|n)
-      · exact mem_singleton _
-      · exact mem_insert _ _
-    | node i c ih =>
-      apply eventually_atTop.2
-      obtain ⟨N,hN⟩ := eventually_atTop.1 (eventually_all.2 ih)
-      refine ⟨N+1, ?_⟩
-      rintro (_|n) h
-      · omega
-      · rw [layer]
-        exact Or.inr (mem_iUnion.2 ⟨i,c,hN n (by omega),rfl⟩)
-  exact countable_univ_iff.mp ((countable_iUnion hc).mono fun t _ =>
-    mem_iUnion.2 (all t).exists)
 
 def bill (L : ℝ) (w : ℝ → ℝ) : Cost :=
   fun x y => L^2 * |y-x|^3 / 12 + (w y - w x)^2 / |y-x| / L
@@ -115,7 +85,6 @@ private theorem square_int (hB : IsPreBrownianReal B μ) (x y : ℝ) :
 theorem opt_int [Finite ι] [IsProbabilityMeasure μ]
     (hB : IsPreBrownianReal B μ) (h : 0 < L) :
     Integrable (fun ω => optimum S L (path B ω)) μ := by
-  let : Countable (PTree S) := trees_countable
   have hf (t : PTree S) (x y : ℝ) :
       Integrable (fun ω => t.fold (bill L (path B ω)) x y) μ := by
     induction t generalizing x y with

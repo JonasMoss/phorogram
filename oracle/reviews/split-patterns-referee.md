@@ -141,5 +141,5 @@ No human has read this.
 the width relaxation and the explicit positive margin. The formula for
 the grid maximum specifies the minimum interval length suggested in
 the second reading. The reviews concern the Brownian profile criterion.
-The algorithm in section 8 was outside their scope. Theorem 10 remains
-a paper proof.
+The algorithm in section 8 was outside their scope. The [entry](../notes/split-patterns.md#71-equality)
+records which parts of Theorem 10 have since been checked in Lean.

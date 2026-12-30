@@ -64,7 +64,6 @@ theorem weight_le (S : ι → Pattern) (hθ : 0 < θ) (hL : 0 < L)
 omit [IsProbabilityMeasure μ] in
 theorem local_ae (S : ι → Pattern) (hB : IsPreBrownianReal B μ)
     (L l r : ℝ) : AEMeasurable (fun ω => localOpt S L l r (path B ω)) μ := by
-  let : Countable (PTree S) := trees_countable
   apply AEMeasurable.iInf
   intro t
   induction t generalizing l r with

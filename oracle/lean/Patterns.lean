@@ -15,6 +15,7 @@ public import Patterns.WindowClock
 public import Patterns.WindowMove
 public import Patterns.WindowGrid
 public import Patterns.WindowUniform
+public import Patterns.WindowProfile
 
 /-! # The recursive oracle that cuts into several pieces
 
@@ -29,11 +30,14 @@ pattern of the menu. It knows the density and the sample.
   of the free oracle.
 * `pattern_gap`: every finite menu loses to the free oracle by a fixed margin.
 * `half_third_sixth`: an example with one constant.
+* `Window.common_profile`: nested finite nonempty menus have a common Brownian profile
+  if every enlarged tree is visible from the old menu.
 
 The files are:
 
 * `Basic`, `Tree`: patterns, trees, and a binary tree with the same bins (`PTree.embed_in`), so that facts
   about one fixed binary tree carry over from `HaarRisk`.
+* `Finite`: a common lower bound on piece lengths and countably many trees.
 * `Cells`, `Visibility`, `Third`: visibility transfers log periods, with an obstruction for thirds.
 * `WindowCost`, `WindowTransfer`: lower bounds on large intervals pass to visible trees.
 * `WindowGap`: a missing mark forces excess bias unless there is a distant cut.
@@ -46,7 +50,9 @@ The files are:
 * `Prune`, `Value`: short nodes can be pruned, wide bins can be cut, and few trees remain.
 * `Transfer`: the risk changes little if the signal and the noise change little.
 * `Renewal`: a function below a two-term mean of its earlier values follows a periodic profile.
-* `Field`: the recursion for Brownian noise on an interval, its profile, and its concentration.
+* `Homogeneous`: the Brownian recursion on an interval, its profile and its concentration.
+* `WindowProfile`: Wiener scaling supplies the unit bound and proves equality under visibility.
+* `Field`: exports this recursion alongside the interval value and white noise field.
 * `Layout`: block limits give the limit for the oracle.
 * `White`: the limit in Gaussian noise.
 * `Empirical`: the limit for samples. -/

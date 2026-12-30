@@ -32,7 +32,6 @@ theorem local_le (hL : 0 < L) (t : PTree S) :
 
 theorem local_measurable [Finite ι] (S : ι → Pattern) (L l r : ℝ) :
     Measurable (localOpt S L l r) := by
-  let : Countable (PTree S) := trees_countable
   apply Measurable.iInf
   intro t
   induction t generalizing l r with
