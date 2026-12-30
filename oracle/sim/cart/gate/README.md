@@ -108,9 +108,40 @@ python3 -B contrast.py < /tmp/cart-contrast.txt
 python3 -B -m unittest test_cut_pressure.CutPressure.test_contrast
 ~~~
 
-The first line gives the spatial and height rates, lower and upper raw normalizers for the tight comparison and an upper normalizer for the loose comparison. Each data line gives the signed height index, lower and upper masses on the **same upper polygon** for the tight law, lower mass on the lower original polygon for the loose law and lower mass on the changed polygon for the tight law. The lines can appear in any order. Assertions must stay enabled. See the [error analysis](../../../notes/cart-gate.md#error-allowances-for-the-passage-masses) for the numerical assumptions.
+The first line gives the spatial and height rates, lower and upper raw normalizers for the tight comparison and an upper normalizer for the loose comparison. Each data line gives the signed height index, lower and upper masses on the **same upper polygon** for the tight law, lower mass on the lower original polygon for the loose law and lower masses on the two changed polygons (17) and (19) for the tight law. The lines can appear in any order. Assertions must stay enabled. See the [error analysis](../../../notes/cart-gate.md#error-allowances-for-the-passage-masses) for the numerical assumptions.
 
-The final lower payment in millionths was 810630. Only the local signed payment is included. At the length-24 example, test (18) on the two remaining children is open.
+The lower payment in millionths was 810630. Including a displacement term and retaining only the exterior quarters gave a lower bound 1.03747 rounded down. The remaining child inequalities (18) or (20) are open.
+
+### Two children of the length-24 example
+
+**Simulation.** [Test (20)](../../../notes/cart-gate.md#paying-for-the-displacement-in-the-child-test) uses the two outer quarters of the initial history. Take the case $(l,e,j,e',j')=(24,0,1,1,0)$, and condition on an additional signed pin. The first argument after the flag gives 12 minus the length of the left child and the second gives the pin noise. The next four control knots, space, mesh and draws as above.
+
+~~~sh
+g++ -std=c++17 -O3 -march=native pilot.cpp -o /tmp/cart-pilot
+for d in 0 1 -1 2 -2 3 -3 4 -4
+do
+    for z in 0 1 -1 2 -2
+    do
+        /tmp/cart-pilot --pair24 "$d" "$z" 4 12 512 2048
+    done
+done
+for d in 2 0 -1 1 4 5
+do
+    for z in 2 3
+    do
+        /tmp/cart-pilot --pair24 "$d" "$z" 8 24 1024 4096
+    done
+done
+~~~
+
+After the inputs each line gives four numbers for each child and then the sum. These are the raw deficit from $3.001s/L$ on that length $s$ and its standard error, first for the absolute optimum and then the eight-step signed score. All use the forced stop at .67. The seed for each child is fixed across runs, 633151 for left and 633152 for right. The adjusted deficit adds $d^2/5$ and subtracts $(\min(36,z^2)-4)_+$ from the sum. Compare to 1.49. The worst signed results on the two lists were
+
+| Mesh | Pin | Signed sum | SE | Adjusted |
+|---:|---:|---:|---:|---:|
+|512| $(2,2)$ | .38737 | .09044 | 1.18737 |
+|1024| $(1,2)$ | .95529 | .06203 | 1.15529 |
+
+At $(2,2)$ the finer result was 1.00185 adjusted with standard error .06417. These are selected tests with no uniform control of discretization, sampling or the rest of the family.
 
 ## Recorded results
 

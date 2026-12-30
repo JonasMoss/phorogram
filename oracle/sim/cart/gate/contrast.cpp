@@ -85,21 +85,25 @@ template<int sign> struct Contact {
         }
         return d*norm/sqrt(2.)*(1+sign*1.e-9);
     }
-    double cdf(double t,double A,int mode,int q) const {
+    double cdf(double t,double A,int mode,int q,bool movement=false) const {
         // mode +1 upper F, -1 lower F, -2 lower G.
         double roof[129];
         for(int k=0;k<=n;k++) {
             const double u=1-double(k)/n;
             const double h=sqrt(1-.25*sq(u));
-            const double y=t+A*(1-h);
+            const double y=t+A*(1-h)+(movement ? .6*u*u : 0.);
             if(mode==-2) {
-                const double z=y>=2.25 || y<=-3.75 ? y+.75 : 2*y/(1+sqrt(1-y/3));
+                // Inverse noise at the two thresholds in (17) and (19).
+                const double z=movement ?
+                    (y>=5./3 || y<=-7./3 ? y+1./3 : 2*y/(1+sqrt(1-y/3))) :
+                    (y>=2.25 || y<=-3.75 ? y+.75 : 2*y/(1+sqrt(1-y/3)));
                 // Upper curvature on the two adjacent intervals.
                 const double x=min(1.,u+1./n), g=sqrt(1-.25*sq(x));
-                const double r=t+A*(1-g);
-                const double d=1/sqrt(max(.25,1-r/3));
+                const double r=t+A*(1-g)+(movement ? .6*x*x : 0.);
+                const double d=1/sqrt(max(movement ? 4./9 : .25,1-r/3));
+                const double add=movement ? 1.2 : 0.;
                 const double K=(5+30*max(1.,d))/(4*g*g*g)+
-                            sq(30*x/(4*g))*cube(d)/6;
+                            add*max(1.,d)+sq(30*x/(4*g)+add*x)*cube(d)/6;
                 roof[k]=h*z-K/(8*n*n)-1./(6*q*q);
             } else {
                 roof[k]=h*y-(mode>0 ? 0. : (A-t)/(32*n*n));
@@ -141,7 +145,8 @@ void run() {
         const double w=lower.cdf(t,29.40,1,q);
         const double y=loose.cdf(t,29.39,-1,q);
         const double z=lower.cdf(t,29.39,-2,q);
-        printf("%d %.12f %.12f %.12f %.12f\n",i,w,x,y,z);
+        const double b=lower.cdf(t,29.39,-2,q,true);
+        printf("%d %.12f %.12f %.12f %.12f %.12f\n",i,w,x,y,z,b);
     }
 }
 }

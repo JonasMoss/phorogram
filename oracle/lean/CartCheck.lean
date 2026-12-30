@@ -165,6 +165,9 @@ open OracleCount.Cart
 #print axioms Gate.contrast_ratio
 #print axioms Gate.harmonic_floor
 #print axioms Gate.tilt_children
+#print axioms Gate.displacement_payment
+#print axioms Gate.displacement_tail
+#print axioms Gate.displacement_transfer
 #print axioms Gate.contact_change
 #print axioms Gate.last_pair
 #print axioms Gate.last_single

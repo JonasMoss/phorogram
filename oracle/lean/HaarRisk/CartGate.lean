@@ -425,4 +425,32 @@ theorem tilt_children {cost q child target F Q : ℝ} (hc : q+child ≤ cost)
     target - F + Q ≤ cost := by
   linarith
 
+/-- Transfer an allowance depending on displacement at the pin.
+D is the sum of both child deficits. -/
+theorem displacement_payment {D p z d : ℝ}
+    (hp : min 36 z ≤ p)
+    (hd : D ≤ 1.49 - d^2/5 + max 0 (min 36 z - 4)) :
+    min 4 z + d^2/5 - 1.49 ≤ p - D := by
+  rcases le_total z 4 with h | h
+  · rw [min_eq_right (by linarith : z ≤ 36)] at hp hd
+    rw [max_eq_left (by linarith : z - 4 ≤ 0)] at hd
+    rw [min_eq_right h]
+    linarith
+  · have hm : 4 ≤ min 36 z := le_min (by norm_num) h
+    rw [max_eq_right (by linarith : 0 ≤ min 36 z - 4)] at hd
+    rw [min_eq_left h]
+    linarith
+
+theorem displacement_tail {D z d : ℝ} (hd : d^2 ≤ 36)
+    (hz : 4.23^2 ≤ z) (hD : D ≤ 8.15) :
+    D ≤ 1.49 - d^2/5 + max 0 (min 36 z - 4) := by
+  have hm : 4.23^2 ≤ min 36 z := le_min (by norm_num) hz
+  linarith [le_max_right (0:ℝ) (min 36 z - 4)]
+
+theorem displacement_transfer {target ext K F : ℝ}
+    (h : target + 1.0374 - 1.49 ≤ ext)
+    (hv : ext ≤ K + 1153 * 0.000025) (hf : 0.4817 ≤ F) :
+    target - F < K := by
+  linarith
+
 end OracleCount.Cart.Gate

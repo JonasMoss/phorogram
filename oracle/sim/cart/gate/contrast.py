@@ -7,13 +7,15 @@ import sys
 PAD = F(1, 1000000)
 
 
-def verify(lines):
+def verify(lines, movement):
     n, q, dl, du, lu = map(F, next(lines).split())
     assert (n, q) == (64, 40) and 1 < dl < du < 2 and 1 < lu < 2
     q = int(q)
     data = {}
     for line in lines:
-        i, w, x, y, z = map(F, line.split())
+        i, w, x, y, z, b = map(F, line.split())
+        if movement:
+            z = b
         assert int(i) == i and i not in data and 0 <= w <= x and min(y, z) >= 0
         low = max(0, (w-PAD)/(du+PAD))
         high = min(1, (x+PAD)/(dl-PAD))
@@ -38,8 +40,12 @@ def verify(lines):
 
 
 if __name__ == '__main__':
-    payment = verify(sys.stdin)
+    rows = sys.stdin.readlines()
+    payment = verify(iter(rows), False)
     print("Before restoring the interior tests", payment)
     final = payment-9*F(25, 10**6)
     print("Lower payment in millionths", int(final*10**6))
     assert payment > F(8108, 10000) and final > F(8105, 10000)
+    movement = verify(iter(rows), True)
+    print("With displacement, exterior tests only", movement)
+    assert movement > F(10374, 10000)

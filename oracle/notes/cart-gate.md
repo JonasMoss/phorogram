@@ -450,6 +450,39 @@ $$
 
 **Lean, conditional.** [CartGate.lean](../lean/HaarRisk/CartGate.lean) checks the original-winner inequality, comparison of the two differences, harmonic minorant and terminal addition in `Gate.lower_contrast`, `Gate.contrast_ratio`, `Gate.harmonic_floor` and `Gate.tilt_children`. The law comparisons, passage calculations and quadrature allowances are external. The [rational tests](../sim/cart/gate/test_cut_pressure.py) include the tail, ellipse and example constants.
 
+### Paying for the displacement in the child test
+
+**Computer-assisted, conditional.** On the family of (17), another sufficient test for (14) increases the joint allowance near the midpoint, shortens the two child histories and bounds the required noises. Only the average **at the parent** is computed here. The child inequalities below remain open. This calculation awaits independent AI review. No human has read this.
+
+First use only the two exterior quarters of the incoming curves, replacing the law of the **whole** terminal problem. At its signed winner put $d=6|u-2|$ and $z=Y(u)/h$. At length 24 this $d$ is exactly the physical displacement. With the exterior tests only,
+$$
+                 E[\min(4,z^2)+d^2/5]>1.0374 .                    \tag{19}
+$$
+For a pin $(u,z)$ let $D$ be $3.001l/L$ minus the conditional mean of the sum of the two **true** child residuals under this exterior law. It suffices to prove
+$$
+                D\le 1.49-d^2/5+(\min(36,z^2)-4)_+                 \tag{20}
+$$
+for almost every such pin with $|z|<4.23$. The child lengths lie between 5.99 and 18.01. Each child needs exactly the inherited test through the first $l/4$ from its old end and the new test from there to the pin, with the chord change on each. The two domains meet at a single point. The same $(u,z)$ gives both children's tests. Further splits within a child still impose all their restrictions.
+
+Indeed the unrestricted price $.57s-1$ at each child length $s$ gives $D\le8.15$ since $l<24.01$. This proves (20) for the larger noises. On all pins the parent payment above the child costs is at least $\min(36,z^2)$. Using (20) and then (19), the exterior mean of $K$ is at least
+$$
+                  3.001l/L+1.0374-1.49 .
+$$
+Restoring the two interior restrictions costs at most $1153\cdot.000025$ by the same passage estimate as for (17), using $K\le4A^2/3<1153$. This suffices for (14).
+
+To check the last assertion for the whole family, $23.99<l<24.01$ implies $e\ge-.01$, $y<48$ in (13), hence $F>.4817$. Also $Q=0$. The older creating length is at least $80$. Its physical tangent $p$ is at least $.58/\sqrt{l/4}>.23$. To bound the remainder over the **entire** arm use the [tangent argument](#steep-incoming-walls-already-pass) with $t=80/a'$ and the older displacement $e'$. We have $h(0)\ge1-.021t$ and $M'\le1+.1t$. For $e'\ge0$ use $G\ge1.866-.119t$ and $v\le20/t$. For $e'\le0$ use $G\ge1.866-.019t$ and $v\le28/t$ since when both coordinates are negative $G\ge2-.08t^2$. The two affine denominator bounds give convex upper bounds for $M'/(2h(0)G)$, initially below .30 and finally below .322 and .305 respectively. Thus $r\ge p-.44>-.30$.
+
+For (19), in (15) keep $\epsilon=1/12$ and take $q=\min(4,z^2)+7.2(u-2)^2$. In the lower $G$ calculation add $.6(u-2)^2$ to $y$ before inverting and replace the two outside branches by $y+1/3$ for $y\le-7/3$ or $y\ge5/3$. Now $r=t+A(1-g)+.6x^2$ in the curvature estimate, with $d_0=1/\sqrt{\max(4/9,1-r/3)}$. Use
+$$
+ K=\frac{5+30\max(1,d_0)}{4g^3}
+        +1.2\max(1,d_0)+\left(\frac{30x}{4g}+1.2x\right)^2 d_0^3/6 .
+$$
+Indeed the extra first and second derivatives of the inverse argument have magnitudes at most $1.2x$ and $1.2$, and its first derivative still has opposite sign to $h'$. The remaining spatial, height and numerical allowances are unchanged. The [same command](../sim/cart/gate/README.md#a-continuous-split-payment) evaluates both prices. For (19) only the exterior bridges are used.
+
+**Lean, conditional.** [CartGate.lean](../lean/HaarRisk/CartGate.lean) checks the local subtraction, tail and final implication in `Gate.displacement_payment`, `Gate.displacement_tail` and `Gate.displacement_transfer`. The numerical, law and child hypotheses are external.
+
+**Simulation.** [Fixed pin probes](../sim/cart/gate/README.md#two-children-of-the-length-24-example) at the specified consecutive history cleared (20) on the meshes. The largest adjusted deficit in 45 coarse runs was 1.1874 against 1.49. This does not bound either conditional child mean in the continuum.
+
 ## Checks and scope
 
 [CartGate.lean](../lean/HaarRisk/CartGate.lean) proves the finite-tree budget bound, two pruning steps, the short-loss sum, the midpoint and wall algebra, a separation inequality, the horizon, the large-window sum, and the weighted expectation and final numerical implications under their hypotheses. It does not construct the random trees or prove the Brownian estimates or (5). [bounds.py](../sim/cart/gate/bounds.py) checks the scale and probability constants by rational arithmetic, using integer square roots and positive terms of the exponential series.

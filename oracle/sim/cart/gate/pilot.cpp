@@ -588,6 +588,53 @@ double reducedTarget(const State& st, double older, bool consecutive) {
     return 3.001+L/st.s*(older*rate-share);
 }
 
+// Consecutive example in (18). Omit the parts of the two initial
+// tests beyond the exterior quarters before conditioning on the pin.
+int pair24(int argc,char** argv) {
+    if (argc!=8) return 1;
+    const int d=std::stoi(argv[2]), rate=std::stoi(argv[4]), space=std::stoi(argv[5]);
+    const int mesh=std::stoi(argv[6]), reps=std::stoi(argv[7]);
+    const double z=std::stod(argv[3]);
+    if (std::abs(d)>=6 || !(std::abs(z)<=8) || rate<1 || rate>32 || space<4 || space>128 ||
+        mesh<16 || mesh>8192 || mesh%rate || reps<2) return 1;
+    auto left=contact48(24,0,1,0), right=contact48(48,1,0,left.beta);
+    const double w=z*std::sqrt((144-d*d)/24.);
+    std::cout<<d<<','<<z<<','<<rate<<','<<space<<','<<mesh<<','<<reps
+             <<std::fixed<<std::setprecision(7);
+    std::array<double,4> totals{};
+    for(int side : {0,1}) {
+        const int r=side ? -d : d, s=12-r;
+        auto wall=side ? right : left;
+        wall.limit=6+wall.d;
+        wall.beta-=w/s;
+        const State st{s,wall,{24.,double(r),z,w/s,6}};
+        const uint64_t seed=633151+side;
+        Bridge bridge(st,rate,space,seed);
+        Vec path(s*mesh+1);
+        std::array<double,2> sum{},sq{};
+        for(int i=0;i<reps;i++) {
+            bridge.draw(mesh,path);
+            const double score=Tree{mesh,path}.visit(0,s*mesh,bias(s),0).optimum;
+            const double paid=Memory{mesh,path}.visit(0,s*mesh,8,
+                  {0,0,0,&st.left},{s*mesh,0,0,&st.right})[0];
+            for(int j : {0,1}) {
+                const double x=3.001*s/L-(j ? paid : score);
+                sum[j]+=x;
+                sq[j]+=x*x;
+            }
+        }
+        for(int j : {0,1}) {
+            const double avg=sum[j]/reps, se2=std::max(0.,sq[j]-sum[j]*avg)/(reps*(reps-1.));
+            std::cout<<','<<avg<<','<<std::sqrt(se2);
+            totals[2*j]+=avg;
+            totals[2*j+1]+=se2;
+        }
+    }
+    for(int j : {0,1})std::cout<<','<<totals[2*j]<<','<<std::sqrt(totals[2*j+1]);
+    std::cout<<'\n';
+    return 0;
+}
+
 int gate48(int argc, char** argv) {
     if (argc!=11 && argc!=13) return 1;
     const int s=std::stoi(argv[2]), rate=std::stoi(argv[7]), space=std::stoi(argv[8]);
@@ -631,6 +678,7 @@ int gate48(int argc, char** argv) {
 } // namespace
 
 int main(int argc, char** argv) {
+    if (argc>1 && std::string(argv[1])=="--pair24") return pair24(argc,argv);
     if (argc>1 && std::string(argv[1])=="--gate48") return gate48(argc,argv);
     if (argc==2 && std::string(argv[1])=="--check") {
         controls();
