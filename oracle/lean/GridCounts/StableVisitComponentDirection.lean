@@ -22,7 +22,7 @@ variable {ι : Type} [Fintype ι] {k : ℕ} {S : VisitScheme k} {U : ι → Set 
 
 def VisitWitness.largeRemainder (A : VisitWitness S U u D B C v T z P)
     (F : VisitWitness S U u D B C v T w R) (δ σ N : ℝ) : Prop :=
-  ∃ Z₀ : Finset ℝ, (Z₀.card:ℝ) < δ ∧ ∀ Z, A.refines F Z₀ Z →
+  ∃ Z₀ : Finset ℝ, (Z₀.card:ℝ) < δ ∧ A.agree F Z₀ ∧ ∀ Z, A.refines F Z₀ Z →
     ∀ g, A.remainder F Z g → N ≤ σ * ∑ s, g s
 
 theorem VisitWitness.large_remainder (A : VisitWitness S U u D B C v T z P)
@@ -30,8 +30,8 @@ theorem VisitWitness.large_remainder (A : VisitWitness S U u D B C v T z P)
     (hz : S.partners D δ z w P R) (hp : S.fits u D K J H κ z)
     (hC : 0 ≤ C) (hσ : |σ| ≤ 1) (h : N ≤ σ*(A.left.total - F.right.total)) :
     A.largeRemainder F δ σ (N - (T + δ)) := by
-  obtain ⟨Z₀,h₀,hg⟩ := A.component_gap F hz hp hC
-  refine ⟨Z₀,h₀,?_⟩
+  obtain ⟨Z₀,h₀,he,hg⟩ := A.component_gap F hz hp hC
+  refine ⟨Z₀,h₀,he,?_⟩
   intro Z hs g hr
   have hm (x y : ℝ) : σ*(x-y) ≤ |x-y| := (le_abs_self _).trans
     (by rw [abs_mul]; exact mul_le_of_le_one_left (abs_nonneg _) hσ)

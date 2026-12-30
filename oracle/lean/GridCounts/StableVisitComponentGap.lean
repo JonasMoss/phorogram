@@ -48,13 +48,13 @@ theorem VisitWitness.remainder_exists (A : VisitWitness S U u D B C v T z P)
 theorem VisitWitness.component_gap (A : VisitWitness S U u D B C v T z P)
     (F : VisitWitness S U u D B C v T w R)
     (hz : S.partners D δ z w P R) (hp : S.fits u D K J H κ z) (hC : 0 ≤ C) :
-    ∃ Z₀ : Finset ℝ, (Z₀.card:ℝ) < δ ∧ ∀ Z, A.refines F Z₀ Z →
+    ∃ Z₀ : Finset ℝ, (Z₀.card:ℝ) < δ ∧ A.agree F Z₀ ∧ ∀ Z, A.refines F Z₀ Z →
       ∀ g, A.remainder F Z g →
       |(A.left.total - F.right.total) - ∑ s, g s| ≤ T + Z₀.card := by
   obtain ⟨L,hx⟩ := A.source
   obtain ⟨_,_,hy⟩ := F.rival
-  obtain ⟨Z₀,h₀,hl⟩ := A.piece_linked F hz hp
-  refine ⟨Z₀,h₀,?_⟩
+  obtain ⟨Z₀,h₀,he,hl⟩ := A.piece_linked F hz hp
+  refine ⟨Z₀,h₀,he,?_⟩
   rintro Z ⟨hs,h₁,h₂⟩ g hg
   have h := visitMeetBound.residual (Y:=F.right.piece Z) (z:=g)
     (R:=visitMeetAt (linePath F.p) A.left.x F.right.x) A.bound hC hx (VisitSections.piece_disjoint A.markLeft.1 Z) (hl Z hs) hg
