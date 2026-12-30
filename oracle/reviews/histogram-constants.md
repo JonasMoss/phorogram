@@ -507,7 +507,7 @@ subject to the earlier contact law and slope estimates.
   enlarges the admissible interval. The optimized payoff is increasing
   and convex. The ceiling applies to this particular extra gain only.
 
-I also checked (23) independently with rational arithmetic. At each
+I also checked (23) independently with [rational arithmetic](../sim/constc/test_verify.py). At each
 transformed argument I evaluated $Q+Q^2-2k^2[R_0]$ directly, taking
 $Q$ from the truncated exponential. Clearing the denominators and
 dividing by $2xy$ gives degree at most 16 in each variable after
@@ -640,7 +640,7 @@ range endpoint reached.
 
 **Simulation.** The executable's check compared 512 exhaustive pairs
 and 32 Brownian cases with maximum discrepancy $1.066\cdot10^{-14}$.
-I also compared the shared sweep to exhaustive enumeration for all
+The [extended check](../sim/constc/precision.cpp) compares the shared sweep to exhaustive enumeration for all
 93,312 combinations of five closed ranges with endpoints in
 $\{-1,0,1\}$, four cell widths $1/4,1/2,1,2$ and three final heights
 $-1,0,1$ starting at zero. The maximum absolute discrepancy over both

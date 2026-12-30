@@ -99,7 +99,8 @@ Running an individual script checks its step assuming its inputs.
 The full run checks the numerical implications of the written arguments.
 It does not review those arguments or build Lean.
 Run `python3 oracle/sim/constc/test_verify.py` for fast tests of the
-handoffs and `python3 oracle/check_entries.py` to check the entries.
+handoffs and an independent rational interpolation check of (23) in
+section 3j. Run `python3 oracle/check_entries.py` to check the entries.
 
 ## Replay the supporting-slope test
 
@@ -229,7 +230,8 @@ The latter starts the search with an explicit feasible partition.
 
 The [slope sweep](precision.cpp) checks both boundary conditions against
 exhaustive minimization, checks pinned costs and variation against the
-older optimizer and checks time reversal. In [precision.csv.gz](precision.csv.gz)
+older optimizer and checks time reversal. The check also covers all
+93,312 five-cell cases from the [independent review](../../reviews/histogram-constants.md#paired-confidence-limits-and-slope-sweep). In [precision.csv.gz](precision.csv.gz)
 each seed identifies a path at finest resolution `R`. Each row uses its
 first `T` units at resolution `r`. The convention for `cost`, `beta` and
 `central` is as below. The `anchor` column is the same cost statistic on

@@ -1,7 +1,9 @@
 """Fast checks of the certificate handoffs. No integration or simulation."""
 from contextlib import redirect_stdout
 from io import StringIO
-from itertools import product
+from fractions import Fraction
+from itertools import combinations_with_replacement, product
+from math import factorial
 import json
 import os
 from pathlib import Path
@@ -15,6 +17,54 @@ from unittest.mock import patch
 
 import bound
 import verify
+
+
+class BinTest(unittest.TestCase):
+    """An independent rational interpolation check of (23) in section 3j."""
+
+    def point(self, interval, t):
+        # On [a,a+1] use x=a+t/(1+t). On [4,infinity) use x=4+t.
+        d = 1 if interval == 4 else 1 + t
+        x = interval + Fraction(t, d)
+        b = 24 + 6*x*x + x**4
+        r = x*x*(6 + x*x)/b
+        p = sum(x**k/factorial(k) for k in range(1, 7))
+        return x, b, r, p, d**16
+
+    def sample(self, left, right):
+        x, bx, rx, a, dx = left
+        y, by, ry, b, dy = right
+        w = a*b + (a+2)*(b+2)
+        q = 2*a*b/w
+        gap = q + q*q - 2*(y*rx + x*ry)/(x+y)
+        value = gap * 720**4 * w*w * (x+y)*bx*by*dx*dy/(2*x*y)
+        self.assertEqual(value.denominator, 1)
+        return value.numerator
+
+    def coefficients(self, values):
+        # Newton expansion at 1,...,17. The 18th point checks the degree.
+        result, basis = [0]*17, [1]
+        for i in range(17):
+            coefficient, remainder = divmod(values[0], factorial(i))
+            self.assertEqual(remainder, 0)
+            for j, c in enumerate(basis):
+                result[j] += coefficient*c
+            values = [y-x for x, y in zip(values, values[1:])]
+            basis = [x-(i+1)*y for x, y in zip([0]+basis, basis+[0])]
+        self.assertEqual(values, [0])
+        return result
+
+    def test_fifteen_rectangles(self):
+        grids = [[self.point(a, t) for t in range(1, 19)] for a in range(5)]
+        positive = zeros = 0
+        for left, right in combinations_with_replacement(grids, 2):
+            rows = [self.coefficients([self.sample(x, y) for y in right]) for x in left]
+            for column in zip(*rows):
+                for c in self.coefficients(column):
+                    self.assertGreaterEqual(c, 0)
+                    positive += c > 0
+                    zeros += c == 0
+        self.assertEqual((positive, zeros), (4300, 35))
 
 
 class Handoffs(unittest.TestCase):

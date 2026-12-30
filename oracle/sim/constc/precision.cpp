@@ -282,6 +282,31 @@ int check() {
         compare(b.cost,sweep(w,0,false).cost);
     }
     printf("512 exhaustive pairs and 32 Brownian comparisons, max difference %.4g\n",err);
+    // All 6^5 five-cell ranges with endpoints in {-1,0,1}. Repeated
+    // heights and singleton ranges test the slope interval boundaries.
+    vector<pair<int,int>> ranges;
+    for (int a=-1; a<=1; ++a)
+        for (int b=a; b<=1; ++b) ranges.push_back({a,b});
+    int pairs=0;
+    err=0;
+    for (double width : {.25,.5,1.,2.}) for (int end=-1; end<=1; ++end) {
+        for (int mask=0; mask<7776; ++mask) {
+            vector<Site> sites{{0,0,0}};
+            int code=mask;
+            for (int i=0; i<5; ++i) {
+                auto [a,b]=ranges[code%6];
+                code/=6;
+                sites.push_back({(i+.5)*width,double(a),double(b)});
+            }
+            sites.push_back({5*width,double(end),double(end)});
+            double freeCost;
+            auto pinned=joint<true>(sites,0,freeCost);
+            compare(pinned.cost,exhaustive(sites,false));
+            compare(freeCost,exhaustive(sites,true));
+            ++pairs;
+        }
+    }
+    printf("%d exhaustive range pairs, max difference %.4g\n",pairs,err);
     return 0;
 }
 
