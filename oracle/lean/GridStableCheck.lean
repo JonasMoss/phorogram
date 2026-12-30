@@ -437,6 +437,15 @@ open OracleCount.GridCone
 #check visit_high_apart
 #check visitHighEnds.disjoint
 #check stable_visit_rate_disjoint
+#check visit_exterior_count
+#check visit_exterior_product
+#check VisitExteriorMenu.bound
+#check stable_visit_exterior
+#check visitExteriorFlags_sample
+#check VisitLayout.displacement_site
+#check stable_visit_opposite
+#check visitOppositeMarks.card
+#check visit_opposite_transfer
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -2147,3 +2156,43 @@ open OracleCount.GridCone
 #print axioms visitLongEnds.subdivide
 #print axioms VisitSections.width_cuts
 #print axioms stable_visit_width_law
+
+#print axioms visitExteriorCodes_shift
+#print axioms visitExteriorCodes_congr
+#print axioms measurableSet_visitExteriorCodes
+#print axioms measurableSet_visitExteriorCodes_card
+#print axioms visitExteriorCodes_sample
+#print axioms visitExteriorFlags_shift
+#print axioms visitExteriorFlags_congr
+#print axioms measurableSet_visitExteriorFlags
+#print axioms measurableSet_visitExteriorFlags_card
+#print axioms visitExteriorFlags_card
+#print axioms visitExteriorFlags_sample
+#print axioms measurableSet_visitExteriorPoints
+#print axioms visit_exterior_count
+#print axioms measurable_visitOrigin
+#print axioms visitExteriorDomain_anti
+#print axioms visitExteriorDomain.trace
+#print axioms visitExteriorDomain.knot
+#print axioms visitExteriorDomain.other
+#print axioms measurableSet_visitTurns
+#print axioms visitTurns.origin
+#print axioms visitTurns.congr
+#print axioms VisitExteriorMenu.bound
+#print axioms measurableSet_visitExteriorMany
+#print axioms visitExteriorMany.congr
+#print axioms visit_exterior_product
+#print axioms stable_visit_exterior
+#print axioms visit_exterior_rare
+#print axioms visit_opposite_bound
+#print axioms stable_visit_opposite
+#print axioms visitOppositeMarks.card
+#print axioms visitOppositeMarks.mem
+#print axioms measurableSet_visitOppositeMarks
+#print axioms VisitLayout.displacement_site
+#print axioms VisitLayout.displacement_congr
+#print axioms visit_opposite_menu
+#print axioms visitOppositeTest.congr
+#print axioms stable_visit_opposite_event
+#print axioms VisitScheme.partners.left_cases
+#print axioms visit_opposite_transfer
