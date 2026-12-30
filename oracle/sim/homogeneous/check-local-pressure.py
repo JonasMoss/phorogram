@@ -595,10 +595,34 @@ def survival_pilot():
     assert F(".867190")+F(".00445") < F(".872")
 
 
+def finite_scores():
+    # Check only the constants in the difference and terminal strip bounds.
+    length = 64*H
+    assert length == F("7.6")
+    assert 3*H < F(".6")**2 and H*F("3.8")**2/6 < F(".287")
+    assert 2*F("3.8")*160*F(".6")+158*F(".287") < 775
+    assert F("6.624")+775*F(".002")**2 < length*F(".872")
+
+    for a,b in [(111,47),(47,111)]:
+        assert F("1.175")*a*H+F(".287")*b < 40
+    assert H**3*(342*111+1024) < F("8.1")**2
+    assert H**3*(342*47+1024) < F("5.4")**2
+
+    def exp_lower(x):
+        return sum(x**j/factorial(j) for j in range(70))
+
+    gap = 16*length-40
+    assert 32*14**2*10**6 < gap*length*exp_lower(gap**2/(2*14**2))
+    assert F(".04")*(16+F(".835001")) < 1
+    assert 2*10**12 < exp_lower(F(29))
+    assert F("1.701864")-F(".850")-H**2/6 > F(".84951")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
     survival_pilot()
+    finite_scores()
     upper_test()
     lower_test()
     tuple_ceiling()

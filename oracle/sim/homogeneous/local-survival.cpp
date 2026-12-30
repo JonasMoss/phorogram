@@ -7,6 +7,7 @@
 #include <random>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 namespace {
 using std::array;
@@ -24,51 +25,109 @@ constexpr array<int,4> regions(int w){return {width,96,160,w};}
 void check(bool ok){if(!ok) throw std::runtime_error("survivor check failed");}
 double cost(int q){return q*q*q*h*h*h/6;}
 
+template<size_t N>
+void draw_cells(std::mt19937_64& engine,array<double,N>& D,array<double,N>& Y,
+                array<double,N>& W,array<double,N>& prefix){
+    constexpr int limit=N;
+    std::normal_distribution<double> norm;
+    std::uniform_real_distribution<double> uniform;
+    double w=0,total=0;
+    for(int j=0;j<limit;j++){
+        double u=norm(engine),r=std::sqrt(u*u-2*std::log1p(-uniform(engine)));
+        D[j]=std::sqrt(h)*(r-u)/2;
+        Y[j]=std::sqrt(h)*(r+u)/2;
+        W[j]=w-D[j];prefix[j]=total+=2*h*w;
+        w+=Y[j]-D[j];
+    }
+}
+
+template<size_t N>
+void solve(int start,array<double,N>& score,int* pred,
+           const array<double,N>& D,const array<double,N>& Y,
+           const array<double,N>& W,const array<double,N>& prefix,bool verify){
+    constexpr int limit=N;
+    score[start]=0;
+    for(int j=start+1;j<limit;j++){
+        double best=neg;
+        int at=-1;
+        for(int q=m;q<=std::min(j-start,width);q++){
+            int i=j-q;
+            if(score[i]==neg)continue;
+            double value=score[i]-cost(q)-q*h*(W[i]+W[j]);
+            if(value>best){best=value;at=i;}
+        }
+        if(pred)pred[j]=at;
+        score[j]=best;
+    }
+    if(!verify)return;
+    // Independent computation using the centred edge contributions.
+    array<double,N> alt;
+    alt.fill(neg);alt[start]=0;
+    for(int i=start;i<limit;i++)if(alt[i]!=neg){
+        for(int q=m;q<=width&&i+q<limit;q++){
+            double gain=q*h*(Y[i]+D[i+q])-cost(q);
+            for(int t=1;t<q;t++)gain+=h*(q-2*t)*(Y[i+t]-D[i+t]);
+            alt[i+q]=std::max(alt[i+q],alt[i]+gain);
+        }
+    }
+    for(int j=start+m;j<limit;j++)check(std::abs(alt[j]-score[j]-prefix[j]+prefix[start])<1e-8);
+}
+
+// Two starting sites, same cells. The centred optimum from i to j is
+// raw[j] + prefix[j] - prefix[i]. Subtract on the same terminal site.
+void increments(bool verify,bool pilot=false){
+    constexpr int offset=64, last=944, first=offset+m;
+    const int samples=pilot ? (1<<18) : (1<<19);
+    constexpr double length=offset*h;
+    std::mt19937_64 engine(pilot ? 23815267ULL : 9467932857ULL);
+    std::array<double,last+1> raw0{},raw1{},lows{},prefix{},drops{},rises{};
+    double sum=0,squares=0,spread=0;
+    int wide=0;
+    double upper_log=0,lower_log=0;
+    for(int draw=0;draw<(verify?8:samples);draw++){
+        draw_cells(engine,drops,rises,lows,prefix);
+        solve(0,raw0,nullptr,drops,rises,lows,prefix,verify);
+        solve(offset,raw1,nullptr,drops,rises,lows,prefix,verify);
+        auto value=[&](int j){
+            return (raw0[j]-raw1[j]+prefix[offset]-prefix[0])/length;
+        };
+        auto bounds=[&](int end){
+            double lo=value(end),hi=lo;
+            for(int j=end-width+1;j<end;j++){
+                lo=std::min(lo,value(j));
+                hi=std::max(hi,value(j));
+            }
+            return std::pair<double,double>{lo,hi};
+        };
+        auto [lo,hi]=bounds(last);
+        if(verify){
+            auto [lower,upper]=bounds(first+width-1);
+            for(int j=first+width;j<=last;j++)
+                check(value(j)>=lower-1e-8&&value(j)<=upper+1e-8);
+        }
+        // Test the two one-sided nulls using the whole terminal strip.
+        upper_log+=std::log1p(.04*(.849999-std::min(hi,16.)));
+        lower_log+=std::log1p(.04*(-.835001-std::min(-lo,16.)));
+        double x=value(last);
+        sum+=x;
+        squares+=x*x;
+        spread+=hi-lo;
+        wide+=hi-lo>1e-8;
+    }
+    if(!verify&&!pilot)std::printf("upper_log %.8f lower_log %.8f\n",upper_log,lower_log);
+    if(!verify)std::printf("draws %d mean %.9f SE %.9f mean_spread %.12g wide %d\n",
+        samples,sum/samples,std::sqrt((squares-sum*sum/samples)/samples/(samples-1)),
+        spread/samples,wide);
+}
+
 struct Trial {
     Costs D{},Y{},W{},prefix{};
     Paths pred{};
 
-    void draw(std::mt19937_64& engine){
-        std::normal_distribution<double> norm;
-        std::uniform_real_distribution<double> uniform;
-        double w=0,total=0;
-        for(int j=0;j<limit;j++){
-            double u=norm(engine),r=std::sqrt(u*u-2*std::log1p(-uniform(engine)));
-            D[j]=std::sqrt(h)*(r-u)/2;
-            Y[j]=std::sqrt(h)*(r+u)/2;
-            W[j]=w-D[j];prefix[j]=total+=2*h*w;
-            w+=Y[j]-D[j];
-        }
-    }
-
     void paths(bool verify){
         for(int start=0;start<width;start++){
             Costs score;
-            score[start]=0;
-            for(int j=start+1;j<limit;j++){
-                double best=neg;
-                int at=-1;
-                for(int q=m;q<=std::min(j-start,width);q++){
-                    int i=j-q;
-                    if(score[i]==neg)continue;
-                    double value=score[i]-cost(q)-q*h*(W[i]+W[j]);
-                    if(value>best){best=value;at=i;}
-                }
-                pred[start][j]=at;
-                score[j]=best;
-            }
-            if(!verify)continue;
-            // Independent computation using the centred edge contributions.
-            Costs alt;
-            alt.fill(neg);alt[start]=0;
-            for(int i=start;i<limit;i++)if(alt[i]!=neg){
-                for(int q=m;q<=width&&i+q<limit;q++){
-                    double gain=q*h*(Y[i]+D[i+q])-cost(q);
-                    for(int t=1;t<q;t++)gain+=h*(q-2*t)*(Y[i+t]-D[i+t]);
-                    alt[i+q]=std::max(alt[i+q],alt[i]+gain);
-                }
-            }
-            for(int j=start+m;j<limit;j++)check(std::abs(alt[j]-score[j]-prefix[j]+prefix[start])<1e-8);
+            solve(start,score,pred[start].data(),D,Y,W,prefix,verify);
         }
     }
 
@@ -115,7 +174,7 @@ void run(int samples,bool verify){
     array<array<Hist,count>,regions(limit).size()> hist{};
     for(int i=0;i<samples;i++){
         Trial t;
-        t.draw(engine);
+        draw_cells(engine,t.D,t.Y,t.W,t.prefix);
         t.paths(verify);
         for(int r=0;r<count;r++){
             int w=m*(orders[r]-1);
@@ -148,6 +207,8 @@ void run(int samples,bool verify){
 }
 int main(int argc,char** argv){
     if(argc==1)run(16384,false);
-    else if(argc==2&&std::string(argv[1])=="--check")run(32,true);
+    else if(argc==2&&std::string(argv[1])=="--check"){increments(true);run(32,true);}
+    else if(argc==2&&std::string(argv[1])=="--increments")increments(false);
+    else if(argc==2&&std::string(argv[1])=="--pilot")increments(false,true);
     else return 2;
 }

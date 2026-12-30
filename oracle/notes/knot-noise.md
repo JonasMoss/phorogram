@@ -40,7 +40,10 @@ gives a statistical upper endpoint of $0.867190$ for
 $P_G$ at error level $10^{-12}$ (**Simulation**). Combining
 it with a [continuous lower score](#a-lower-confidence-bound-for-the-continuous-score)
 clears the equal-bin benchmark at this one tuning
-(**Simulation**). [Counting the relevant spans](#the-error-for-a-fixed-bin-count)
+(**Simulation**). A [finite score difference](#two-ordinary-finite-scores)
+gives an explicit approximation error (**Paper**) and a
+floating-point pilot supports $0.835<P_G<0.850$ (**Simulation**).
+[Counting the relevant spans](#the-error-for-a-fixed-bin-count)
 explains why grouping by a fixed number of bins costs
 an extra factor of $\sqrt{\log k}$ compared with
 [grouping by distance](#ending-a-group-at-a-prescribed-distance)
@@ -9359,6 +9362,138 @@ uses pseudorandom draws and floating point. It does not
 independently bound $P_G$. Here $k=71$ limits the length of a single comparison.
 The number $n$ of bins needed to pass the finite matrix test
 can be much larger.
+
+#### Two ordinary finite scores
+
+**Result (Paper).** At $d=1.9,m=16$ the common cuts also
+give an explicit error bound without an exponential tilt.
+Let $b_s=E B_s$ for the [complete optimum](#the-leading-constant-for-a-prescribed-distance)
+and let $q$ be the probability that the $32^2$ optimal paths
+between the boundary strips of a block of 416 sites lack a
+common cut anywhere in that block. For every integer $a\ge1$ put
+$L=48+416a$. Then
+$$
+ \left|7.6 P_G-(b_{L+64}-b_L)\right|\le775 q^a.
+$$
+In particular a sufficient pair of deterministic bounds for
+$P_G<0.872$ is
+$$
+ q\le0.002,\qquad b_{944}-b_{880}<6.624 .
+$$
+Indeed $6.624+775(0.002)^2=6.6271<7.6(0.872)$.
+The two numerical hypotheses remain open. This argument
+has not had a separate AI review. No human has read this.
+
+**Proof.** Use one cell sequence and let $B(i,j)$ denote
+the complete centred optimum from $i$ to $j$. Write
+$D(t)=B(0,t)-B(64,t)$. By the [extension argument](#a-one-sided-test-using-the-minimum-in-each-cell),
+all $D(t)$ for $t\ge112$ lie between the minimum and maximum
+of $D(j)$ on $80\le j\le111$. Indeed both paths visit this
+strip and every such site is accessible from both starts.
+At a visited cut keep the suffix and substitute the best
+prefix from the other start.
+
+Use $a$ disjoint blocks of 416 sites starting at site 112.
+Whenever one has a common cut, every optimum from either
+start to any $t\ge L+64$ contains that cut. Its first and
+last cuts in the block are in the boundary strips and the
+intervening path is optimal. The shared suffix therefore
+cancels and $D(t)=D(L+64)$ for all those $t$.
+
+The initial range uses only cells up through 111, hence is
+independent of all block tests. Its expectation is below 775.
+For $i=0,64$ put
+$K_i=2d\sum_{s=i}^{111}(D_s+Y_s)$. For every endpoint
+$j$ on the strip the cell coefficients and cubic penalties give
+$$
+ -K_i-(111-i)h(2d)^2/6\le B(i,j)\le K_i.
+$$
+Sum the two interval lengths. Since
+$E(D_s+Y_s)\le\sqrt{3h}<0.6$ and $h(2d)^2/6<0.287$, the
+expected sum is below
+$2(3.8)(112+48)(0.6)+(111+47)(0.287)<775$.
+Consequently $|E D(t)-E D(L+64)|\le775q^a$ for every
+$t\ge L+64$. Average over $t=L+64,L+128,\ldots$.
+Stationarity gives $E D(t)=b_t-b_{t-64}$, so telescoping
+and $b_s/s\to hP_G$ give the claim since $64h=7.6$.
+
+**A shorter calculation for the same upper target.** One can
+also retain the entire terminal strip in the
+[extension test](#a-one-sided-test-using-the-minimum-in-each-cell).
+Set
+$$
+ X_+=\max_{913\le j\le944}D(j)/7.6,\qquad
+ X_-=-\min_{913\le j\le944}D(j)/7.6 .
+$$
+The same proof with that strip gives
+$-E X_-\le P_G\le E X_+$. The common suffix of the two
+optimisers cancels when their paths meet. This test only requires a
+bound on one expectation to give an upper endpoint. The earlier
+test avoids taking the maximum inside the expectation.
+
+For either sign put $Y_\pm=\min(X_\pm,16)$. Then
+$E(X_\pm-Y_\pm)<10^{-6}$. Indeed $7.6X_\pm$ is at most
+the maximum of $\pm D(j)$ on the initial 32 sites $80,\ldots,111$.
+Each $D(j)$ has $|E D(j)|<40$. For a span of $s$ sites
+the upper bound on its mean optimum is $1.175hs$ by
+[superadditivity and the pressure bound](#using-two-preceding-cut-positions).
+The lower bound is $-0.287s$ by choosing a fixed path.
+Use spans at most 111 and 47 in the two possible orders.
+The [Lipschitz constant](#direct-confidence-bound-for-the-upper-pressure)
+for $D(j)$ is at most
+$$
+ \sqrt{h^3(342\cdot111+1024)}+\sqrt{h^3(342\cdot47+1024)}<14.
+$$
+Gaussian concentration, a union bound and integration above
+$A=16(7.6)-40=81.6$ now cost at most
+$$
+ \frac{32\cdot14^2}{7.6 A}\exp\{-A^2/(2\cdot14^2)\}<10^{-6}.
+$$
+
+The [rational checker](../sim/homogeneous/check-local-pressure.py)
+checks these constants.
+
+**Statistical test (Simulation).** For the cell graph at
+$d=1.9,m=16$ the pilot supports
+$$
+ 0.835<P_G<0.850 .
+$$
+The [driver](../sim/homogeneous/local-survival.cpp) uses
+pseudorandom Gaussian and uniform draws and floating point.
+The probability calculation below assumes independent exact cells
+and exact arithmetic. No human has read this.
+
+For $P_G\ge0.850$ we have $E Y_+\ge c_+=0.849999$.
+For $P_G\le0.835$ we have $E Y_-\ge c_-=-0.835001$.
+For each sign under its null the factor
+$1+0.04(c_\pm-Y_\pm)$ is positive with mean at most one.
+On independent repetitions, reject when the sum of log factors
+exceeds 29. Markov's inequality on each product gives total error
+at most $2e^{-29}<10^{-12}$ under the stated assumptions.
+
+Use the same build as for the [common-cut pilot](#requiring-optimality-on-overlapping-segments)
+and run with `--increments`. An exploratory sample of
+$2^{18}$ paths (`--pilot`, seed 23815267) gave mean $0.842657$ for
+$D(944)/7.6$. The test uses a fresh $2^{19}$ paths
+(seed 9467932857) with the endpoints, stakes and rejection
+threshold fixed before drawing. The two log sums were $93.8696$ and $69.4046$
+for the upper and lower tests respectively. The mean of
+$D(944)/7.6$ was $0.841901$ with standard error $0.000586$.
+The calculation uses raw minimum heights in both recursions
+and restores the difference of the centring terms before
+taking a maximum. The internal check also evaluates the
+centred edges directly.
+
+Combining with the [continuous lower endpoint](#a-lower-confidence-bound-for-the-continuous-score)
+under its independent uniform bit assumption would give
+$$
+ R(1.9,0)>1.701864-0.850-(19/160)^2/6>0.84951
+$$
+at combined error below $2\cdot10^{-12}$ under both models.
+This pilot has no interval verification of the sampled paths.
+The [stored-bit comparison](#a-lower-confidence-bound-for-the-continuous-score)
+has separate checks for its rounding and sampling errors.
+Neither calculation proves the deterministic comparison.
 
 #### A lower bound on the error from local comparisons
 
@@ -22098,7 +22233,14 @@ The deterministic bounds on the two expectations are missing.
 The same budget applies if the lower pressure is replaced by
 a smaller one using the [height menu](#reading-one-cell-at-a-time).
 
-**First calculation to try.** On the upper side, the
+**First calculation to try.** On the upper side, try to bound
+the [difference of two finite mean scores](#two-ordinary-finite-scores)
+and the probability of a block with no common cut. Alternatively
+bound the upper expectation over the final 32 sites directly.
+Both recursions can use the same cells. Their difference stops
+changing once all paths across a block share a cut.
+
+The
 [overlapping test](#requiring-optimality-on-overlapping-segments)
 appears to meet the budget using comparisons through 71 bins
 (**Simulation**). Try bounding the entries of $H_n$ by summing
