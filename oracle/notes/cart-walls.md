@@ -1907,7 +1907,7 @@ This permits (27) and (56) at the true pin with the two-line reference, using lo
 
 ## An explicit coefficient from two excursions
 
-**Paper.** The covariance required in (59) admits a bound using ordinary Brownian excursions and just the two ceiling shapes. For example on the box in (65) one may use $\gamma_j=230b$ in (27) for either arm with a reference line already present. This is a large coefficient. It gives a positive improvement over a uniform child price only for sufficiently small rates. The comparison has not had independent AI review. No human has read this.
+**Paper.** The covariance required in (59) admits a bound using ordinary Brownian excursions and just the two ceiling shapes. For example on the box in (65) one may use $\gamma_j=230b$ in (27) for either arm with a reference line already present. The [mean ordinate test](#pricing-a-change-in-the-mean-path) improves this coefficient. The rate method gives a positive improvement over a uniform child price only for sufficiently small rates. The comparison has not had independent AI review. No human has read this.
 
 ### Ordered copies
 
@@ -2267,3 +2267,90 @@ Use (75) and (76), pricing each child conditionally before averaging. There is n
 Run the [integer test](../sim/cart/gate/test_cut_pressure.py) with `python3 -B oracle/sim/cart/gate/test_cut_pressure.py`. On $[-2,4]$ take step $1/500$ and levels in billionths, with zero continuation at both ends. For each single-node target $j/250$, $0\le j\le169$, start at zero and round the next ordinate up to give the required price throughout that segment. Use the smaller endpoint square capped at $25/4$, constant slope and upper bound for $za$ given by the larger product of the **right** abscissa with either ordinate. All segment inequalities are checked after construction. The child prices use the smaller endpoint budget over the segment and the worse fraction in each arm separately on each of sixteen intervals of width $1/64$. The test verifies the lower bounds on $\theta$ by squaring. For the two targets the parent peaks in billionths are 1994141175 and 1997246167. Both end ordinates are zero and $Q\ge4$ outside the grid.
 
 The initial pressure vanishes at the fresh root. Repeating (77) on selected nodes without debiting their pressures would be unjustified. To use larger child profiles, one can try to bound the extra flux at new ties while retaining the nonnegative old flux in (74).
+
+## Pricing a change in the mean path
+
+**Paper.** A decrease in parent height pays directly for the change in a child's expected bridge ordinate, even with the remote reference line present. This improves the cost of detecting tests before the end of that line. The proof has not had independent AI review. No human has read this.
+
+### A tilt at a signed pin
+
+Use unit child coordinates as in [the moving pin comparison](#the-comparison), $t$ running from the remote endpoint to the winner. Write $U$ for all older constraints, $V$ for those kept in the parent reference. On the arm let $\mu$ use $U$, $\nu$ use $V$, both with the exact new signed ceiling. Write $R_j$ for their kernel ratio before normalizing to probability laws, and $Y$ for the chord-subtracted child bridge divided by the square root of its length. At fixed child fraction $p$ let $q=1-p$ and $\lambda(t)=t\sqrt q$. A decrease $\delta$ in winning height raises the old bounds by $\delta\lambda$ and lowers the new ceiling by $\delta\Gamma$ where $\Gamma\ge0$, both in these units. This is the chord change in (74) after rescaling.
+
+Take a profile $w$ as in (74), satisfying $w\le\lambda$ on $U$, $w\ge\lambda$ on $V$ and $w\ge-\Gamma$ on the new ceiling, each on its own domain. In particular take equality on old domains common to both histories. At a strict pin of positive density and $\delta>0$,
+$$
+ \frac{E_\mu e^{-\delta S_w(Y)}}{E_\nu e^{-\delta S_w(Y)}}
+                  \ \le\ \frac{R_j(m-\delta)}{R_j(m)} .          \tag{79}
+$$
+First use common positive inward gaps. Gaussian translation shows that the left side times the original ratio is the ratio of kernel masses with **all** ceilings raised by $\delta w$ in each kernel. The Gaussian normalization and any interpolation of the common gaps cancel. This ratio is the chance of passing the shifted $U$ under the shifted reference, since its extra tests are imposed together with $V$ and the new ceiling. At the lower height the reference constraints are tighter and the required extra tests are looser. Association proves the order. Take entrance limits by (1) and the exponential bounds there, multiplying by the ratio of the outer normalization factors when needed. This argument uses $U$ as extra tests in addition to the shared $V$ even if some shared tests are redundant. It allows $V$ empty.
+
+In particular at any point of differentiability with $\rho_j=-(\log R_j)'$,
+$$
+      B_\mu(w)-B_\nu(w)\le\rho_j,\qquad
+      E_\nu Y_c-E_\mu Y_c\le \frac{1-c}{\sqrt q}\rho_j .         \tag{80}
+$$
+For the second inequality use $w(t)=\sqrt q\min(t,c(1-t)/(1-c))$, provided the reference old tests all end by $c<1$. Here $S_w=\sqrt q\,Y_c/(1-c)$. The bound holds at their very last time as well.
+
+### Detecting a restriction earlier on the arm
+
+In the [line setting of (59)](#child-laws-with-a-line-already-present), keep $0<a<c$ and $r<c<1$. Write $\Delta_a$ for total variation on $[a,1]$. For any threshold $u$ with $B_1=-\operatorname{Cov}_\nu(1_{\{Y_a\le u\}},Y_c)>0$,
+$$
+ \Delta_a\le
+    \left(\frac{1-c}{\sqrt q\, B_1}+\frac{\sqrt{\pi/8}}{L_c}\right)\rho_j,
+ \qquad L_c=\frac{\sqrt q(c-r)}{(1-r)\sqrt{c(1-c)}} .             \tag{81}
+$$
+Indeed use $W_t=E_\nu[Y_c\mid Y_t]-E_\nu Y_c$ in [the detection argument](#detecting-earlier-tests-by-one-later-ordinate). This is an increasing function of the ordinate and a martingale up to $c$. Each expected negative part is at least $B_1$, by testing first at $a$ and using Jensen. For a box $E$ of probability $z$ from $a$ through $c$, a test cutting $W_t$ off at or below $B_1z$ gives $E_\nu Y_c-E_\nu[Y_c\mid E]\ge B_1(1-z)$ by the negative part and association. Otherwise every first violation has conditional centered mean at least $B_1z$, giving the same conclusion. Integrate over levels of the earlier pass factor as in (60). The distance caused by extra tests through $c$ is at most $(E_\nu Y_c-E_\mu Y_c)/B_1$, since subsequent upper tests can only decrease the mean further. The remaining distance is at most $\Delta_c$ by the same conditioning argument as in (59). Apply (80) and take the derivative limit of the first bound in (59). The integrability needed for this unbounded final variable follows from the collar estimates in (1).
+
+### A mixed covariance for two excursions
+
+Use the nonnegative ceiling case $d=0$ of [the ordered copies argument](#ordered-copies), $u=-\sqrt3\,\sigma_a$ and $\rho^2=a(1-c)/(c(1-a))$. If $\rho^2\le2/5$, then
+$$
+ B_1\ge\frac{\sigma_c K_1\rho^2}{\mathcal R^2},\qquad
+                   K_1=\frac{2\sqrt3}{\pi e^{3/2}} .             \tag{82}
+$$
+Indeed integrate the covariance of the two lower threshold indicators over the second threshold on the real line. The integral equals $B_1$ by truncation. For each threshold, the swap argument lets us strengthen the two ceilings to zero at cost $\mathcal R^2$. We need only bound the corresponding covariance between $1_{\{X\ge\sqrt3\}}$ and $Y$ for standardized excursion radii $X,Y$, multiplying the answer by $\sigma_c$.
+
+The radii are norms of standard three-dimensional Gaussian vectors of cross covariance $\rho I$. Write $Q(x)=\Pr(X\ge x)$ and use
+$$
+ Y=\frac1{2\sqrt\pi}\int_0^\infty(1-e^{-tY^2})t^{-3/2}\,dt .
+$$
+Tilting by $e^{-tY^2}$ has normalizer $(1+2t)^{-3/2}$ and leaves the first vector centered isotropic with coordinate variance $1-v$ where $v=2t\rho^2/(1+2t)$. Thus the covariance integral has factor
+$$
+ (1+2t)^{-3/2}\big[Q(\sqrt3)-Q(\sqrt{3/(1-v)})\big].
+$$
+Fubini applies to the original differences by the finite radial mean. The derivative of the bracket is $\sqrt{2/\pi}\,3^{3/2}(1-v)^{-5/2}e^{-3/(2(1-v))}/2$, nondecreasing through $2/5$. Use its value at zero times $v$ for the bracket. The remaining integral after extracting $\rho^2$ is $\int_0^\infty t^{-1/2}(1+2t)^{-5/2}\,dt/\sqrt\pi=4/(3\sqrt{2\pi})$, giving (82).
+
+In (62) use $a=u/4$ with integration variable $0<u<1$. If $c\ge1/2$, the condition on $\rho$ holds throughout. Integrating (81) with (82) therefore permits
+$$
+  \gamma_j=b\left(\frac{\sqrt{\pi/8}}{L_c}+
+            \frac{5\mathcal R^2}{K_1\sqrt q}\sqrt{\frac c{1-c}}\right).
+                                                                    \tag{83}
+$$
+The factor 5 is again the integral of $4/u-1$ under $3u^2\,du$.
+
+### Two separated line tests
+
+**Computer-assisted.** On the same parameter box (65), one may use **$\gamma_j=71b$** for either arm in (27). Only the auxiliary detection time changes, to $c=11/20$. This is a bound per unit logarithmic rate. It does not bound how frequently such rates occur. The proof has not had independent AI review. No human has read this.
+
+For a sharper $\mathcal R$, keep the reference line of slope $U=2\sqrt p/8-z\sqrt q$ through $r=1/(4p)$ and an upper line of slope $W$ from the winner back through $t=16/25$. Drop tests between them. Use for $W$ the ratio of the signed ceiling to $1-t$ displayed after (65) at this $t$. That ratio is decreasing on $[16/25,1]$. Indeed the derivative of its positive term at $s$ is
+$$
+ \frac{m}{2\sqrt s\sqrt{1-ps}(\sqrt{1-ps}+\sqrt{qs})^2}
+                    <2Ap^{3/2}.
+$$
+Bound $m$ by 2.2, the first two roots below by 0.8 and 0.7, and the sum of roots below by 1.38 using concavity and the two endpoints.
+
+Let $a=Ur/\sigma_r$, $b'=W(1-t)/\sigma_t$ and $h=\sqrt{r(1-t)/(t(1-r))}$. By pinned reflection a valid upper ratio is
+$$
+       \frac2h E[(a-X)_+(b'-Y)_+]                              \tag{84}
+$$
+for standard scalar normals with correlation $h$. Indeed the two entrance factors after dropping the gap are $2(Ur-Y_r)_+/r$ and $2(W(1-t)-Y_t)_+/(1-t)$ in bridge notation. The zero-ceiling entrance factor on the full unit interval is 2.
+
+Write $k=\sqrt{1-h^2}$, $g=1-\arccos(h)/\pi$ and $d=1/\sqrt{2\pi}$. The quantity in (84) is at most
+$$
+ \frac{k/\pi+h g+(1+h)d(a+b')+k d^2(a^2+b'^2)
+                      +a b'(g+d(a+b'))}{h}<1.44 .              \tag{85}
+$$
+For twice the hinge expectation in (84), the value at zero arguments is $k/\pi+h g$ and both first derivatives there are $(1+h)d$. For example use planar isotropic normal coordinates with projections at angle $\arccos h$. The overlap of the two positive semicircles has width $\pi-\arccos h$. Integrate the product of cosines or a single cosine there, with radial moments $2,\sqrt{\pi/2}$. Along an axis the second derivative is at most $2d^2k$ since the conditional negative part at the other coordinate only decreases. The mixed derivative at $x,y\ge0$ is twice the bivariate normal distribution function, at most $g+2d(x+y)$ by bounding both marginal densities. Integrating on the rectangle proves the upper formula.
+
+The [rational test](../sim/cart/gate/test_cut_pressure.py) `test_two_ends` checks (85) over $64$ equal intervals in each of $p,z$, using $2\sqrt{pq}\le1$ and the positive upper coefficient of $A$ at its upper endpoint. Use $\arccos h\ge\sqrt{2(1-h)}(1+(1-h)/12)$ by integrating the first two terms of the binomial expansion of $(1-x^2)^{-1/2}$ about $x=1$ after factoring out $1/\sqrt{2(1-x)}$. With $3141/1000<\pi<355/113$ and the exponential series we have $K_1>0.246$, and (83) is less than $71b$ on every fraction interval.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the ratio cancellation, the two distance terms and the weighted integrand in `WallStep.tilt_ratio`, `WallStep.tilt_detect` and `WallStep.tilt_weight`. The comparisons, integration and numerical tests are outside Lean.

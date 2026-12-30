@@ -1507,4 +1507,36 @@ theorem soft_area (p : ι → ℝ) (d : ι → ι → ℝ)
 
 end Area
 
+
+/-- The shifted conditional ratio in cart-walls.md (79). The
+stochastic comparison supplies h. Common contact masses cancel. -/
+theorem tilt_ratio {u v u' v' n d : ℝ} (hu : 0 < u) (hv : 0 < v)
+    (h : u*n/(v*d) ≤ u'/v') :
+    n/d ≤ (u'/v')/(u/v) := by
+  have e : u*n/(v*d) = n/d*(u/v) := by ring
+  rw [e] at h
+  exact (le_div_iff₀ (div_pos hu hv)).mpr h
+
+/-- A mean gap detects early discrepancies. The remaining distance
+has already been bounded directly at the later time. See (81). -/
+theorem tilt_detect {q c b t g r d l : ℝ}
+    (hq : 0 < q) (hc : c < 1) (hb : 0 < b)
+    (he : b*(d-t) ≤ g) (hg : q*g/(1-c) ≤ r) (ht : t ≤ l*r) :
+    d ≤ (l+(1-c)/(q*b))*r := by
+  have h : (d-t)*(q*b) ≤ (1-c)*r := by
+    linarith [mul_le_mul_of_nonneg_left he hq.le,
+      (div_le_iff₀ (sub_pos.mpr hc)).mp hg]
+  have h' := (le_div_iff₀ (mul_pos hq hb)).mpr h
+  rw [add_mul, div_mul_eq_mul_div]
+  linarith
+
+/-- Upper cost of integrating the two terms in (81), after using
+the excursion covariance lower bound in cart-walls.md (82). -/
+theorem tilt_weight {u d e z : ℝ} (hu : 0 < u)
+    (hz : z ≤ d+e*((4-u)/u)) :
+    3*u^2*z ≤ 3*u^2*d+3*u*(4-u)*e := by
+  have h := (le_div_iff₀ hu).mp (show z-d ≤ e*(4-u)/u by
+    rw [mul_div_assoc]; linarith)
+  linarith [mul_le_mul_of_nonneg_left h hu.le]
+
 end OracleCount.Cart.WallStep

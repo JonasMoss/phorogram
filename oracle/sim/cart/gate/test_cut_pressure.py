@@ -1,11 +1,57 @@
-"""Integer certificate of (78) in oracle/notes/cart-walls.md."""
+"""Integer certificate of (78) and (85) in oracle/notes/cart-walls.md."""
 from bisect import bisect_right
 from functools import cache
+from fractions import Fraction as F
+import math
 from math import isqrt
 import unittest
 
 
 class CutPressure(unittest.TestCase):
+    def test_two_ends(self):
+        # Equations (82)-(85). Rational estimates in each box.
+        def lo(x):
+            return F(isqrt(int(10**14*x)),10**7)
+
+        def hi(x):
+            return lo(x)+F(1,10**7)
+
+        pi, pi_upper = F(3141,1000), F(355,113)
+        e = sum(F(1,math.factorial(j)) for j in range(9))+F(10,9*math.factorial(9))
+        K = F(246,1000)
+        self.assertGreater(12/(pi_upper**2*e**3), K*K)
+        self.assertGreater(F(627,1000)**2, pi_upper/8)
+        edge = F(399,1000)
+        self.assertGreater(2*pi*edge**2, 1)
+        self.assertGreater(2*F(8,10)*F(7,10)*F(138,100)**2*2*F(19,10)*F(7,10)**3,
+                           F(22,10))
+        self.assertLess(F(82,100)**2, 1-F(16,25)*F(51,100))
+        t, c, R = F(16,25), F(11,20), F(144,100)
+        n = 64
+        for i in range(n):
+            p = F(49,100)+F(i,50*n)
+            P = p+F(1,50*n)
+            h = F(3,4)/hi(4*P-1)
+            H = F(3,4)/lo(4*p-1)
+            k = hi(1-h*h)
+            g = 1-lo(2*(1-H))*(1+(1-H)/12)/pi_upper
+            X = lo(1/t-P)+lo(1-P)
+            self.assertGreater(1/X-2*p*lo(p)*t, 0)
+            r = 1/(4*p)
+            self.assertLess(r,c)
+            L = lo(1-P)*(c-r)*2/(1-r)
+            price = F(627,1000)/L+5*R**2*hi(c/(1-c))/(K*lo(1-P))
+            self.assertLess(price, 71)
+            for j in range(n):
+                z = F(1,20)+F(j,20*n)
+                Z = z+F(1,20*n)
+                a = (hi(P)/4-z*lo(1-P))/lo(4*p-1)
+                f = F(21,10)*(1/X-2*p*lo(p)*t)+Z/X
+                b = 3*f/4
+                bound = (k/pi + H*g + (1+H)*edge*(a+b)
+                         + k*edge**2*(a*a+b*b) + a*b*(g+edge*(a+b)))/h
+                self.assertLess(bound,R)
+
     def test_three_payments(self):
         unit, n = 10**9, 500
         self.assertEqual(unit % (n*n), 0)
