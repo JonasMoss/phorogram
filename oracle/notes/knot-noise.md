@@ -35,14 +35,12 @@ and 1.247. With the same count,
 puts the threshold between 1.159 and 1.195 (**Simulation** for the
 joint comparison). Even [zero prices](#a-statistical-comparison-at-the-same-count)
 suffice for a strict statistical improvement.
-A [direct test](#direct-confidence-bound-for-the-upper-pressure)
-gives a statistical upper endpoint of $0.867190$ for
-$P_G$ at error level $10^{-12}$ (**Simulation**). Combining
-it with a [continuous lower score](#a-lower-confidence-bound-for-the-continuous-score)
-clears the equal-bin benchmark at this one tuning
-(**Simulation**). A [finite score difference](#two-ordinary-finite-scores)
-gives an explicit approximation error (**Paper**) and a
-floating-point pilot supports $0.835<P_G<0.850$ (**Simulation**).
+A [finite score difference](#two-ordinary-finite-scores)
+gives an explicit approximation error (**Paper**).
+The [stored-bit terminal tests](#testing-the-two-finite-expectations-with-stored-bits)
+give $0.834837<P_G<0.845970$. Combining the upper endpoint
+with the [continuous lower score](#a-lower-confidence-bound-for-the-continuous-score)
+gives $R(1.9,0)>0.853543$ (**Simulation** for both results).
 [Counting the relevant spans](#the-error-for-a-fixed-bin-count)
 explains why grouping by a fixed number of bins costs
 an extra factor of $\sqrt{\log k}$ compared with
@@ -6665,8 +6663,9 @@ $$
 $$
 at combined error level $2\cdot10^{-12}$ under the independent
 uniform bit model. The [loss sample](#refine-only-the-affordable-continuations)
-gives a larger endpoint by another method. The interest here
-is that the two pressures work separately. Neither the
+gives a larger endpoint by another method. The
+[terminal test](#testing-the-two-finite-expectations-with-stored-bits)
+tightens the pressure comparison further. Neither the
 deterministic inequality nor a uniform comparison follows.
 
 By [(EX)](#measuring-what-one-extra-interval-contributes)
@@ -9616,7 +9615,9 @@ $$
  q\le0.002,\qquad b_{944}-b_{880}<6.624 .
 $$
 Indeed $6.624+775(0.002)^2=6.6271<7.6(0.872)$.
-The two numerical hypotheses remain open. Three other AI agents
+Both deterministic bounds remain open. The
+[stored-bit test](#testing-the-two-finite-expectations-with-stored-bits)
+addresses the second one statistically. Three other AI agents
 reviewed this argument. No human has read this.
 
 **Proof.** Use one cell sequence and let $B(i,j)$ denote
@@ -9726,8 +9727,8 @@ $$
 $$
 at combined error below $2\cdot10^{-12}$ under both models.
 This pilot has no interval verification of the sampled paths.
-The [stored-bit comparison](#a-lower-confidence-bound-for-the-continuous-score)
-has separate checks for its rounding and sampling errors.
+The [stored-bit terminal test](#testing-the-two-finite-expectations-with-stored-bits)
+controls both rounding and sampling errors.
 Neither calculation proves the deterministic comparison.
 
 #### Rounding the two finite scores
@@ -9961,6 +9962,46 @@ the option `--pilot` for synthetic inputs or `--check` for just the
 arithmetic and path checks. The file size, protocol and programs
 are fixed before drawing one file of 20,971,520 bytes in a single
 call to Python's `os.urandom`. Use only this first file.
+
+**Result (Simulation).** The [stored bits](../sim/homogeneous/local-finite-seed.bin)
+give the following simultaneous bounds at error level $4\cdot10^{-13}$
+under the independent uniform bit model.
+$$
+ \begin{aligned}
+ 6.244853&< b_{944}-b_{880}<6.493720,\\
+ 0.817493&<-E X_-\le P_G\le E X_+<0.858635,\\
+ 0.834837&< P_G<0.845970.
+ \end{aligned}
+$$
+Here $X_\pm$ in the middle line use the original continuous cells
+and the strip $913,\ldots,944$ with shift 64. The last line uses
+the shift 512 independently of any common-cut estimate.
+The upper bound on the finite difference clears the target
+$6.624$ by more than $0.130$. Neither this nor the terminal tests
+prove a deterministic bound on the expectations.
+
+Combining the last upper endpoint with the
+[continuous lower test](#a-lower-confidence-bound-for-the-continuous-score)
+gives
+$$
+ R(1.9,0)>1.701864-0.845970-(19/160)^2/6>0.853543>r_*.
+$$
+For this comparison alone the total error is at most
+$1.1\cdot10^{-12}$ since it uses only one of the four rejections.
+All four bounds together with the continuous lower test have
+combined error at most $1.4\cdot10^{-12}$. These comparisons concern
+one tuning. No human has read this.
+
+| shift | bits consumed | first $c_+$ rejected | first $c_-$ rejected |
+|---:|---:|---:|---:|
+| 64 | 145,828,576 | 0.854262 | −0.821866 |
+| 512 | 155,185,972 | 0.845939 | −0.834987 |
+
+The protocol and programs were committed at 830a68ed before the
+single draw. A second AI agent reproduced the bit consumption,
+scores, controls and stopping sites of 40 synthetic paths at
+each shift using a separate decoder and centred recurrence.
+Replay with the driver without arguments.
 
 #### A lower bound on the error from local comparisons
 
@@ -22575,7 +22616,8 @@ python3 oracle/sim/homogeneous/check-seven.py --span
 python3 oracle/sim/homogeneous/check-seven-upper.py --span
 ~~~
 
-For the [simultaneous matrix test](#testing-many-group-sizes-at-once)
+For the [simultaneous matrix test](#testing-many-group-sizes-at-once),
+the [finite expectations](#testing-the-two-finite-expectations-with-stored-bits)
 and the two [direct pressure tests](#a-lower-confidence-bound-for-the-continuous-score)
 use the following commands. The last needs Python 3.11 or later
 and uses `uv` to supply Python-FLINT.
@@ -22583,6 +22625,7 @@ and uses `uv` to supply Python-FLINT.
 ~~~sh
 python3 oracle/sim/homogeneous/check-group-confidence.py
 python3 oracle/sim/homogeneous/check-pressure-confidence.py
+python3 oracle/sim/homogeneous/check-finite-confidence.py
 uv run oracle/sim/homogeneous/check-lower-confidence.py
 ~~~
 
@@ -22707,6 +22750,9 @@ a smaller one using the [height menu](#reading-one-cell-at-a-time).
 the [difference of two finite mean scores](#two-ordinary-finite-scores)
 and the probability of a block with no common cut. Alternatively
 bound the upper expectation over the final 32 sites directly.
+The [finite grid](#rounding-the-two-finite-scores) controls discretisation
+error in both approaches. The [sampled upper bounds](#testing-the-two-finite-expectations-with-stored-bits)
+clear both targets on the expectations (**Simulation**).
 Both recursions can use the same cells. Their difference stops
 changing once all paths across a block share a cut.
 
