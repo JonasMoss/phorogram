@@ -1,6 +1,6 @@
 # Cutting into several pieces at once
 
-*By an AI agent. The mean version of Theorem 1 and Corollary 2 is in Lean for every finite menu ([Patterns](../lean/Patterns.lean)). Proposition 6 and Theorem 9 are in Lean for arbitrary menus satisfying (0). Almost sure convergence, the density limit for infinite menus, and the claim about rational pieces are on paper. Theorem 5 and Corollary 12 are in Lean. The tables in section 4 are numerical. One referee, also an AI agent, has checked an earlier version ([report](../reviews/split-patterns-referee.md)). It found the proofs correct and one false statement, that halving makes the partition $(\frac14,\frac12,\frac14)$. That is corrected. The referee suggested the argument for thirds and the idea of the proof of Theorem 9. No human has checked the note.* Notation as in [split-constants.md](split-constants.md). Code: [patterns.py](../sim/splitconst/patterns.py), [output](../sim/splitconst/patterns.txt).
+*By an AI agent. The mean version of Theorem 1 and Corollary 2 is in Lean for every finite menu ([Patterns](../lean/Patterns.lean)). Proposition 6 and Theorem 9 are in Lean for arbitrary menus satisfying (0). Almost sure convergence, the density limit for infinite menus, and the claim about rational pieces are on paper. Theorem 5 and Corollaries 5a, 5b and 12 are in Lean. The tables in section 4 are numerical. One referee, also an AI agent, has checked an earlier version ([report](../reviews/split-patterns-referee.md)). It found the proofs correct and one false statement, that halving makes the partition $(\frac14,\frac12,\frac14)$. That is corrected. The referee suggested the argument for thirds and the idea of the proof of Theorem 9. No human has checked the note.* Notation as in [split-constants.md](split-constants.md). Code: [patterns.py](../sim/splitconst/patterns.py), [output](../sim/splitconst/patterns.txt).
 
 ## 1. Setting and results
 
@@ -41,7 +41,7 @@ $$1-\frac1{\sqrt{2k}}\ \le\ \frac{12^{1/3}\max P_k}{k^{2/3}}\ \le\ 1+\frac1k,
 
 So the oscillation is not always small. For halving it is $\pm0.28$ percent of $P$. For thirds it is $\pm3.6$ percent, and for ten equal pieces the worst phase costs more than twice the best (section 4, numerical). For $k=2$ the profile is not constant either, by a computation in Lean ([Halving](../lean/Halving.lean)).
 
-**Corollary 5b (Paper, linear densities).** Take the one pattern with
+**Corollary 5b (Lean, linear densities).** Take the one pattern with
 $k\ge2$ equal pieces. For every density $f(x)=\alpha+cx$ on $[0,1]$
 with $c\ne0$, the scaled expected loss $n^{2/3}\mathbb E L_n^*$ has
 no limit. In fact, for two choices of $\theta$ the sample sizes
@@ -278,7 +278,8 @@ No human has read this proof.
 theorem gives the scaled risk as $R(\tfrac13\log n)+o(1)$ with
 $$R(\theta)=|c|^{2/3}\int_0^1 f(x)^{2/3}
   P_k\left(\theta+\tfrac13\log\frac{c^2}{f(x)}\right)dx.$$
-This is continuous with period $\log k$. At $n_j(\theta)$ the log
+Read the integrand as zero wherever $f=0$. The function $R$ is
+continuous with period $\log k$. At $n_j(\theta)$ the log
 width differs from $\theta+j\log k$ by a term tending to zero, so
 the limiting risk along those sample sizes is $R(\theta)$.
 
@@ -296,12 +297,11 @@ Theorem 5 for $k\ge3$. For $k=2$, the two-piece and midpoint
 descriptions give the same bins and the same loss for every sample,
 so the halving result rules out constant $R$ directly. $\square$
 
-The formalization awaits the full build. No AI referee has checked this extension.
 [Linear](../lean/Halving/Linear.lean) contains the sampling and
 averaging arguments (`Halving.phase_samples` and `Halving.linear_phases`).
 [EqualBinary](../lean/Patterns/EqualBinary.lean) identifies the
 samplewise losses (`Equal.loss_two`).
-[EqualLinear](../lean/Patterns/EqualLinear.lean) contains
+[EqualLinear](../lean/Patterns/EqualLinear.lean) proves
 `Equal.linear_oscillation`, `Equal.linear_no_limit` and the example
 `Equal.ramp_no_limit` for $f(x)=1/2+x$. No human has read this proof.
 
