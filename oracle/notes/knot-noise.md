@@ -13578,6 +13578,18 @@ python3 oracle/verify_gap.py quick
 python3 oracle/verify_gap.py full
 ```
 
+Both modes run the internal checks for the
+[first completion](#first-completion-of-a-cheap-stretch),
+[conditional bridge](#eliminating-one-full-brownian-bridge)
+and [extension](#measuring-what-one-extra-interval-contributes)
+experiments. Run the longer simulations separately as described
+in each section. Both modes also reproduce the
+[binary walks](#merging-paths-on-a-binary-walk) and
+[finite records](#learning-which-signs-to-remember) through
+three steps per floor. Full adds the 48-sign calculation.
+The separate [block-length checker](#paying-for-a-path-one-observation-at-a-time)
+uses SciPy via `uv run oracle/sim/homogeneous/check-local-context.py`.
+
 * **Quick** is the default. It checks the entries, builds the local
   binaries and verifies the [noise excess on three minimum widths](knot-stein.md#noise-on-three-minimum-widths-with-moving-endpoints).
   It runs the score and geometry checks including the
