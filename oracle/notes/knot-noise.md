@@ -10097,6 +10097,121 @@ $$
 $$
 Use $0.0409<\tau<0.041$ and $e<2.719$ to finish.
 
+#### Allowing an additive function on each box
+
+**Result (Computer-assisted).** Keep $F$, $k$ and the
+[product partition](#an-obstruction-to-enclosing-the-finite-scores-on-boxes)
+from above, with either the original law or the integer law at
+$g=128,512$. On each leaf allow an upper bound $U\ge F$ equal to
+a sum of arbitrary integrable functions, one per cell. These can
+depend on the leaf and the whole suffix from $k$ onwards. This
+includes affine functions of all the observations on the leaf.
+Then
+$$
+ E U>0.872kh
+ \quad\text{if}\quad
+ \begin{cases}
+ N\le 10^9 & (k=64),\\
+ N\le 10^{200} & (k=512).
+ \end{cases}
+$$
+In particular at $k=64$ these bounds cannot certify $6.624$.
+At $k=512$ the obstruction still holds for $N\le10^{48}$ when
+each term can depend on two consecutive cells, with overlapping pairs
+allowed. The partition is still a product over individual cells.
+Here the obstruction concerns the threshold itself. It does not
+cover nonproduct leaves or bounds needed only in conditional
+expectation. A second AI agent reviewed the proof.
+No human has read this.
+
+**Proof.** Any path to $k$ can continue optimally to any $j\in J$,
+so $F$ dominates its score. We change the dependence among the first
+$k$ cells while preserving each cell's conditional law on every
+leaf. This preserves $E U$. Draw the suffix and leaf as before and
+choose uniformly among eight paths to $k$. One uses only gaps 16.
+For $u=2,4,\ldots,14$ use first gap $16+u$, then $k/16-3$ gaps
+16, then $32-u$.
+
+Write $X_i=Z_i$ in the continuous law. In the integer law add
+independent uniform jitter on $[-1/(2g),1/(2g)]$ to $Z_i$ to get
+$X_i$. The unconditional differential entropy $H_0$ of $X_i$ is
+greater than $1.418$. For the normal this follows from
+$H_0=(1+\log(2\pi))/2$. For the jittered law sum $-p\log(gp)$
+over its signed atoms before jitter. In the
+[checker](../sim/homogeneous/check-product-leaves.py), rescale
+$gp$ by powers of two into $[1/2,1]$ and use the first five
+positive terms for $-\log y$ in powers of $(1-y)/(1+y)$.
+
+Fix a leaf and suffix. At site $i$, $1\le i<k$, list just the
+$r_i$ paths on which it is an interior site. Sort them by their
+slopes $b=q-2s$ at this site. For a path on this list, sample
+the cell conditional on $X_i$ being in its corresponding quantile
+interval of mass $1/r_i$ under the leaf law. For a cut, sample
+the unchanged conditional cell law, also at site zero. Use
+independent draws given the path. The mixture has the original
+single-cell marginals on the leaf and is absolutely continuous
+there, so almost sure inequalities remain valid.
+
+The expected score before introducing dependence is at least
+$$
+ B_* = 1.59\tau k - {h^3\over48}\sum_{\text{eight paths}}\sum_q q^3 ,
+$$
+where gaps in the sum are counted with multiplicity. Indeed the
+unconditional expected radius exceeds $1.59$, the signed increment
+is centred and the integer roundings only help. The coupling leaves
+all cut contributions unchanged in expectation.
+
+To bound the gain at an interior site, let $b(u)$ be the step
+function of its sorted slopes on $r_i$ equal intervals of
+$[0,1]$. Put $\bar b=\int_0^1 b(u)\,du$ and
+$W(v)=\int_0^v(\bar b-b(u))\,du$. On the leaf write
+$f,G,Q,H_i$ for the density, distribution function, quantile and
+differential entropy of $X_i$. The gain in the mean product of the
+slope and $X_i$, conditional on being interior, is
+$$
+ \int_0^1(b(u)-\bar b)Q(u)\,du
+ = \int_{\mathbb R}W(G(x))\,dx
+ \ge \exp\left(H_i+\int_0^1\log W(v)\,dv\right).
+$$
+Indeed integrate the centred indicators
+$1_{Q(u)>x}-1_{0>x}$ for the equality. Retain only $f>0$ in
+the second integral and apply Jensen to $W(G(X_i))/f(X_i)$,
+using that $G(X_i)$ is uniform. The slopes vary at every site of
+the list, so $W$ is positive in the interior. All conditional
+densities on positive-probability leaves are bounded and have
+finite second moment. Restoring the true lattice value loses at
+most $30/(4g)$ in this product, since $|b|\le30$ and the mixture
+over the interior choices still gives the original jitter.
+
+Write $m=k-1$ and
+$L_i=\log(r_i/8)+\int_0^1\log W(v)\,dv$, using the list at site
+$i$. Then
+$$
+ E U\ge B_*-{30\tau m\over4g}
+ +\tau m\exp\left(H_0+{\sum_i L_i-\log N\over m}\right).
+$$
+Indeed $\sum_{i=1}^{m} E H_i\ge m H_0-\log N$. The $X_i$ are
+independent before reading the leaf and remain conditionally
+independent on it. The decrease in joint differential entropy
+is the information about them in the leaf, at most $\log N$.
+Apply Jensen over sites and leaves. For a direct numerical check
+let $r=r_i$ and $l_j=\log W(j/r)$. Concavity on each inner
+interval and exact integration at the two ends give
+$$
+ \int_0^1\log W(v)\,dv\ge
+ {\sum_{j=1}^{r-1}l_j+(l_1+l_{r-1})/2-2\over r}.
+$$
+These bounds give the stated inequalities.
+
+**Overlapping pairs.** Draw two independent uniform path labels.
+Use one to sample all even cells and the other for all odd cells.
+This preserves the full conditional law of every neighbouring pair.
+Choose either label by a fair coin to give the path to $k$.
+At any one cell, half the time the chosen label is independent of
+the cell, giving the original mean contribution. Thus the change
+relative to $B_*$ in the last estimate is halved, giving the stated
+pair bound.
+
 #### A limit on pathwise estimates from short windows
 
 **Proposition (Paper).** At $d=1.9,m=16,h=19/160$, consider an
@@ -22928,7 +23043,7 @@ the [difference of two finite mean scores](#two-ordinary-finite-scores)
 and the probability of a block with no common cut. Alternatively
 bound the upper expectation over the final 32 sites directly.
 The [finite grid](#rounding-the-two-finite-scores) controls discretisation
-error in both approaches. Avoid [constant bounds on product sets](#an-obstruction-to-enclosing-the-finite-scores-on-boxes)
+error in both approaches. Avoid [additive bounds on product sets](#allowing-an-additive-function-on-each-box)
 and [short pathwise estimates](#a-limit-on-pathwise-estimates-from-short-windows).
 The [sampled upper bounds](#testing-the-two-finite-expectations-with-stored-bits)
 clear both targets on the expectations (**Simulation**).

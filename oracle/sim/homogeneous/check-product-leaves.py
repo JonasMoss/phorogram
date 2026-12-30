@@ -67,7 +67,69 @@ def check_periods():
                     assert 16 <= q <= 32 or 16 <= q-16 <= 32
 
 
+H = cells["H"]
+MASS = cells["MASS"]
+log_lo, log_hi = (cells["pressure"][name] for name in ("log_lo", "log_hi"))
+ENTROPY = F("1.418")
+
+
+def check_entropy():
+    # The Gaussian differential entropy and the entropy after uniform jitter.
+    assert (1+log_lo(2*F("3.14159")))/2 > ENTROPY
+    for grid in (128, 512):
+        table, _ = cells["tables"](grid)
+        lower = 0
+        for j, (a, b) in enumerate(zip([0]+table, table)):
+            prob = F(b-a, MASS)  # Combined probability of the two signs.
+            y = grid*prob/(2 if j else 1)
+            assert 0 < y <= 1
+            shift = 0
+            while y < F(1, 2):
+                y *= 2
+                shift += 1
+            z = (1-y)/(1+y)
+            neg = shift*log_lo(F(2))+2*sum(z**r/r for r in range(1, 10, 2))
+            lower += (10**10*prob*neg).__floor__()
+        assert lower > ENTROPY*10**10
+
+
+def check_paths(k, exponent, groups=1):
+    paths = [[16]*(k//16)] + [
+        [16+u]+[16]*(k//16-3)+[32-u] for u in range(2, 16, 2)]
+    assert len(paths) == 8 and all(sum(row) == k for row in paths)
+    slopes = [[] for _ in range(k+1)]
+    cost = 0
+    for path in paths:
+        left = 0
+        for q in path:
+            assert 16 <= q <= 32
+            cost += q**3
+            for j in range(1, q):
+                slopes[left+j].append(q-2*j)
+            left += q
+    total = 0
+    for row in slopes[1:k]:
+        row.sort()
+        r = len(row)
+        assert 2 <= r <= 8 and row[0] < row[-1]
+        knots = [F(j*sum(row)-r*sum(row[:j]), r*r) for j in range(1, r)]
+        assert min(knots) > 0
+        logs = [log_lo(w) for w in knots]
+        total += log_lo(F(r, 8))+(sum(logs)+(logs[0]+logs[-1])/2-2)/r
+    lo, hi = F(".04092"), F(".041")
+    assert lo**2 < H**3 < hi**2
+    m = k-1
+    base = lo*F("1.59")*k-H**3*cost/48
+    needed = groups*(F(".872")*k*H-base)+hi*m*30/(4*128)
+    assert needed > 0
+    assert m*(ENTROPY-log_hi(needed/(lo*m)))+total > exponent*log_hi(F(10))
+
+
 if __name__ == "__main__":
+    check_entropy()
+    check_paths(64, 9)
+    check_paths(512, 200)
+    check_paths(512, 48, 2)
     check_periods()
     check_products()
     print("Product partition bounds passed")
