@@ -1297,6 +1297,58 @@ $$
 $$
 Indeed the [score](../lean/GridCounts/StableVisitRimScore.lean) is the least $\sigma\min(m,C)$ over optimal counts at $p$ for allowed endpoint pairs, or zero when there are none. On the first record the shared part costs at most the increment of $G$ and the ends cost at most $H_i$. On the second the score is at most $\sigma Y_i$. [Charge discarded groups](../lean/GridCounts/StableVisitRimTest.lean) at $2C$ each. The choice of $I$ requires no extra labels. Obtaining a sufficiently small total allowance for the ends and discarded groups on the separated blocks is **Conjecture**.
 
+**Exchanging the knots of two selected paths (Lean).** A second way to use the lists allows both paths to be chosen afresh after the exchange. Keep the two exterior lists, their fixed lengths in bins, $A$ extra labels, the common exterior and the alignment and density assumptions above, with $u,\kappa,H>0$. For each label $i$ and each set $P$ of marked lattice times take a measurable source event $E_{i,P}$ satisfying those assumptions, including membership of the codes in lists of size at most $e^{\rho t}$. Use one exchange per label, independently of the marks. Require $|P|\le V$ whenever $E_{i,P}$ is nonempty. Fix $b,V>0$.
+
+Except on a measurable set of probability at most
+$$
+ A\exp\{\Delta+2\rho t-b^2/(64V)\},
+$$
+**every** $z\in E_{i,P}$ has a [partner](../lean/GridCounts/StableVisitPartnerData.lean) $z'\in E_{i,P'}$ for the same label. Some partial exchange sends $z$ to $z'$ and leaves fewer than $b$ times of $P\cup P'$ out of its mask. At all the other marked times the two records exchange, simultaneously for every group of sites. This permits $z'=z$. There is no factor for the number of possible mark sets. See [`visit_list_marked`](../lean/GridCounts/StableVisitListMarked.lean).
+
+In particular, given $c,C>0$, [`stable_visit_partners`](../lean/GridCounts/StableVisitPartnerRate.lean) chooses $\rho_0>0$ **before the strip width**. For $t>0$, $b=ct$, $V=Ct$, $\rho\le\rho_0$, $A\le e^{\rho_0t}$ and $\Delta\le\rho_0t$ the exceptional probability is at most $e^{-\rho_0t}$. One can mark all noninitial knots of a pair of paths with at most $Ct$ bins in total. The candidate count $J_*$ enters only through $\Delta$.
+
+*Why the marks may depend on the sample.* For a fixed destination and label, consider all masks leading back to a sample with some set of marks for which the conclusion fails. Choose one such set per mask. Applying two [successive masks](../lean/GridCounts/StableVisitMaskCompose.lean) exchanges where their bits differ. Hence any two masks in this family agree at at least $b$ positions in the union of their marks. [Bound the multiplicity](../lean/GridCounts/StableVisitMarkedPartner.lean) by the following cube estimate with the indicators of the marks, then integrate and pay for the two lists.
+
+For any family $\mathcal F$ of $n$-bit masks, let each $f\in\mathcal F$ choose real weights $W_{fi}$ with $\sum_i W_{fi}^2\le V$. If $\sum_{i:f_i=g_i}(W_{fi}+W_{gi})\ge b$ for all $f,g\in\mathcal F$, then [`visit_cube_adaptive`](../lean/GridCounts/StableVisitAdaptiveTail.lean) gives
+$$
+ |\mathcal F|\le 2^n e^{-b^2/(64V)} .
+$$
+Indeed, on two nonempty families $\mathcal F,\mathcal H$, let $U_f,T_g$ be real vectors and $F_f,G_g$ real numbers. If for every pair
+$$
+ F_f+G_g\le\sum_i\bigl({\bf1}_{f_i\ne g_i}(U_{fi}+T_{gi})-U_{fi}^2-T_{gi}^2\bigr),
+$$
+then [`visit_cube_inequality`](../lean/GridCounts/StableVisitCubeInequality.lean) bounds the sum of the two uniform averages of $F,G$ by $4\log(2^n/|\mathcal F|)+4\log(2^n/|\mathcal H|)$. [Slice on one bit](../lean/GridCounts/StableVisitCubeOption.lean), [match equal bits first](../lean/GridCounts/StableVisitBitCoupling.lean) and charge the remaining mismatch to the two [binary entropy losses](../lean/GridCounts/StableVisitBitEntropy.lean). The squares pay for the variation of the weights within each slice. Take $\mathcal H$ to be the bitwise complements of $\mathcal F$, transport the weights along complementation, multiply both sets of weights by $b/(4V)$ and take $F=G=b^2/(16V)$.
+
+For fixed nonnegative weights $w_i$ with $\sum_i w_i^2\le V$, the condition $\sum_{i:f_i=g_i}w_i\ge b$ gives the stronger [bound](../lean/GridCounts/StableVisitCubeTail.lean) $2^n e^{-b^2/(2V)}$ by a [bounded differences estimate](../lean/GridCounts/StableVisitCubeMoment.lean) on distance to the family. With the same list and exchange assumptions and one event per label, [`visit_list_partner`](../lean/GridCounts/StableVisitListPartner.lean) bounds the probability of lacking a partner in that event differing from the **full** exchange at fewer than $b$ heights by $A\exp\{\Delta+2\rho t-b^2/(2J_*)\}$ for $J_*>0$. Use the indicators of the sites moved by the full exchange at the destination.
+
+**Counting between crossings (Lean).** Take a fitted source and a partner as above, represented by samples $W,W'$ on the same lattice. Remove a single set of fewer than $b$ marked times. In each comparison use only remaining marked times in the exchange set where the first center at the source minus the second at the partner equals one affine function of time. Require a hit in the first strip at the source or in the second at the partner at every such time. Then [`VisitScheme.partners.sites`](../lean/GridCounts/StableVisitPartnerSites.lean) gives the same affine difference for $W-W'$ there, up to the difference of the initial heights. The affine function may vary between comparisons.
+
+Let $x$ be a zero-price optimum from $0$ to $L$ on $W$, with $j$ bins and the section bound at $v>0$ and width $Bw$. Let $y$ be an optimum of $m$ bins on $W'$ at fee $|p|\le v$. Choose any finite family of pairs of sections
+$$
+ x_{a:d+1},\qquad y_{c:r+1},\qquad
+ 0\le a<d<j,\quad 0\le c<r<m,\qquad x_{d+1}-x_a\le Bw .
+$$
+Require the affine and hit conditions at every knot of both sections, including endpoints. Require disjoint $[a,d+1)$ in the reference indices. The two first edges must overlap in positive length, and so must the two last edges. For a pair of edges $[s,t']$, $[l,h]$ write
+$$
+ E=F(s,h)+F(l,t')-F(s,t')-F(l,h)
+$$
+using the edge fee $F$ on $W'$ at $p$. Then [`VisitScheme.partners.cross`](../lean/GridCounts/StableVisitPartnerCross.lean) gives
+$$
+ v\left(\sum |(d-a)-(r-c)|-G(j)\right)
+ \le \sum(E_{\rm first}+E_{\rm last}).
+$$
+Indeed [exchange the two interiors](../lean/GridCounts/StableVisitCrossJoin.lean). Optimality of $y$ and the [affine identity on the two sections](../lean/GridCounts/StableVisitCrossSamples.lean) leave just the cut fees in the section bound.
+
+For a [geometric cut](../lean/GridCounts/StableVisitCut.lean), require shared starts, shared ends, or a switch of height order on the overlap, allowing equality, using the polygonal edges on $W'$. In the strictly interleaved case, let $A_1,A_2,A_3$ be the successive gaps between the four endpoints. Require also
+$$
+ 8(A_1+A_3)\max(p,0)\le A_2 v .
+$$
+If all the cuts are geometric, [`VisitScheme.partners.cuts`](../lean/GridCounts/StableVisitPartnerCuts.lean) gives
+$$
+ \sum |(d-a)-(r-c)|\le 2G(j).
+$$
+There is no common knot requirement. A shared start or end costs zero, and a [nested crossing](../lean/GridCounts/StableVisitNestedFee.lean) costs at most zero. At an interleaved crossing both [insertion gains](../lean/GridCounts/StableVisitSignedSplit.lean) are at most $\max(p,0)$. The two turns have the same sign. [Bounding the deficits](../lean/GridCounts/StableVisitTurnLoss.lean) from half the corresponding spans gives [`visitCut.fee_bound`](../lean/GridCounts/StableVisitCutFee.lean), with cost at most $v/4$ per cut. Apply the comparison [one section at a time](../lean/GridCounts/StableVisitCutCount.lean). A nonzero absolute count difference is at least one, so the two cuts cost at most half its charge. Sum the remaining bounds by disjointness.
+
 **One destination time (Lean).** A related estimate allows the direction to vary with the sample. Fix a finite exterior grid on the window containing its two endpoints. Take $0\le b<z$ with $z-b\le(c-b)/4$, and a finite set of $u$-separated times $p$ in $(b,z)$, with $z-b\le4(p-b)$, $z-p\le\min(h,D/4)$ and $32\gamma<D^2(z-p)$. Here $u,h,D>0$ and $\gamma\ge0$. Test each $p$ for an insertion with incoming width at most $D/4$, outgoing width in $[D,4D]$, absolute turn at most $D$, cost at most $\gamma$ and every insertion there costing at least $-\gamma$. Require a multiple $v$ of $D/8$ within $D/8$ of the outgoing slope satisfying $h(v-s_{bc})^2\le1$, where $s_{bc}$ is the bridge chord slope. Use the trace exterior to $(b,c)$ for the grid costs. Then [`slide_bridge_sum`](../lean/GridCounts/StableSlideSum.lean) bounds the sum of these probabilities by
 $$2e\cdot803\left(1+\left\lfloor\frac{32\gamma}{D^2u}\right\rfloor\right)$$
 times the probability of some insertion at $z$ costing less than $-\gamma$. For a fixed height at $z$ an [exchange of the incident edges](../lean/GridCounts/StableSlideSlope.lean) bounds the spread of all possible outgoing slopes by $100D$. For each rounded direction the [possible starting times](../lean/GridCounts/StableSlideDir.lean) lie in an interval of length $32\gamma/D^2$. Integrate this multiplicity bound against the Gaussian bridge density. The multiplicity can grow as the mesh shrinks.
@@ -1363,9 +1415,9 @@ The equivalent [`StableBand`](../lean/GridCounts/StableBandCriterion.lean) test 
 
 One possible next step is to match the counts in time intervals whose endpoints are long bins on the two paths. [Exact sharing](../lean/GridCounts/StableSparsePrune.lean) handles rises enclosed by returns. The remaining case allows the gap to stay above any fixed multiple of $w^2$ at every vertex in a run. Matching the locations of the long bins leaves the numbers of intervening fine bins to compare.
 
-For a direct count comparison, use the two [signed sums on separated blocks](../lean/GridCounts/StableVisitJump.lean) with the zero-price path first. Use $\sigma=-1$ against the negative-price path and $\sigma=1$ against the positive-price path. Choose a group size and count cap $C$ before making the parent blocks large enough for the [sparse anchor lists](../lean/GridCounts/StableVisitSkeletonWindow.lean). One comparison per parent need not pay for both lists. Use many groups in the overlap of the two spans in each parent and [bound the number of sites moved](../lean/GridCounts/StableVisitCandidateWindow.lean). For a gap $ct$ and square bound $Bt$, keep $\Delta,\log A,\rho t$ below $c^2t/(10B)$.
+For a direct count comparison use the two [signed sums on separated blocks](../lean/GridCounts/StableVisitJump.lean) with the zero-price path first. Use $\sigma=-1$ against the negative-price path and $\sigma=1$ against the positive-price path. Put a large signed surplus into the source event. Mark the knots of both paths, choose a small permitted loss $ct$ and fix the [partner rate](../lean/GridCounts/StableVisitPartnerRate.lean) before choosing the [sparse anchor lists](../lean/GridCounts/StableVisitSkeletonWindow.lean). Use the [candidate bound](../lean/GridCounts/StableVisitCandidateWindow.lean) and then choose $\kappa$ to pay for the density change. Account for the choice of exchange sites and any extra labels.
 
-The [count comparison with unmatched ends](../lean/GridCounts/StableVisitListRim.lean) needs a common endpoint rule for the two records. Show that every competing optimum on the first record either has little signed surplus against it or shares two knots leaving little surplus outside them. The [section bound](../lean/GridCounts/StableVisitSectionBudget.lean) pays for all the interiors at once. A competitor may still miss the reference throughout the group. Control the total cost of these cases, the unmatched ends and discarded groups. Keep the price interval fixed before the mesh.
+On two samples with the same label, pair the reference on each with the signed optimum on the other. Adding the two signed differences preserves the total surplus. Find disjoint sections with two [geometric cuts](../lean/GridCounts/StableVisitPartnerCuts.lean) that account for enough of this sum. The paths need not share any knots, but they may stay strictly ordered even after the affine change. Bound the remaining signed contribution of these stretches, narrow overlaps at positive prices, missed marks and unmatched ends. A single miss can split a long section. Keep the price interval fixed before the mesh. Alternatively the [one-sample comparison](../lean/GridCounts/StableVisitListRim.lean) needs a common endpoint rule that keeps the cost of the unmatched ends small for every competitor.
 
 At an isolated increase with outgoing width at least $1/t$, [the secant comparison](../lean/GridCounts/StablePriceAttack.lean) already allows the avoiding path to be a rival. For general bins, [the whole-window comparison](../lean/GridCounts/StableLongBridgeWindow.lean) gives relative endpoint accuracy down to $u^{1/4}$. At the fine width $w$, the whole-window height bound divided by $w^2$ can grow like $t^{3/2}$. The [single-destination comparison](../lean/GridCounts/StableSlideSum.lean) also loses a factor of order $t^3$ for fixed $d$ and $\gamma=Gw^3$.
 
