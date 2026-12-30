@@ -1600,3 +1600,19 @@ proves eventual positivity of both variances and convergence of
 the correlation to zero. The common factor $1/n$ cancels.
 Build with <code>lake build RegularSecond.AIC.LogLinear</code>.
 No human has read this proof.
+
+**Lean.** The same limits hold after centering. In fact,
+[<code>LogScore.mean_bias</code>](../lean/RegularSecond/AIC/LogCenter.lean)
+proves $P b_m=B_m$ and
+$0\le B_m\le c^{-1}\int_0^1(f-f_m)^2$ by integrating
+$0\le x\log(x/y)-(x-y)\le (x-y)^2/c$ for $x>0,\ y\ge c$.
+The linear term integrates to zero in every bin. Hence $mB_m\to0$.
+For $K(m,k)=P(b_m b_k)-B_m B_k$, the limits
+$m^2K(m,m)\to J/12$ and $mkK(m,k)\to0$ follow in
+[<code>LogScore.centered_diag</code>](../lean/RegularSecond/AIC/LogCenter.lean)
+and [<code>LogScore.centered_far</code>](../lean/RegularSecond/AIC/LogCenter.lean).
+[<code>LogScore.centered_corr_far</code>](../lean/RegularSecond/AIC/LogCenter.lean)
+gives eventual positivity and the zero correlation limit for this
+kernel as well. Both correlation theorems require a diverging gap.
+Build with <code>lake build RegularSecond.AIC.LogCenter</code>.
+No human has read this proof.

@@ -83,6 +83,7 @@ regular	proof	oracle/lean/RegularSecond/AIC/LogCov.lean	875	0
 regular	proof	oracle/lean/RegularSecond/AIC/LogSaw.lean	989	0
 regular	proof	oracle/lean/RegularSecond/AIC/LogProduct.lean	1135	0
 regular	proof	oracle/lean/RegularSecond/AIC/LogLinear.lean	949	0
+regular	proof	oracle/lean/RegularSecond/AIC/LogCenter.lean	1151	0
 regular	proof	oracle/notes/regular-second-order-lean.md	2006	0
 regular	proof	oracle/notes/regular-second-order-line.md	3582	0
 regular	proof	oracle/notes/regular-second-order-tails.md	2865	0
