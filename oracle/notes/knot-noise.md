@@ -47,7 +47,9 @@ at comparable spans (**Paper**).
 [Keeping only the span](#keeping-only-the-span-for-a-fixed-count)
 improves the constant term, and
 [pricing the endpoints](#balancing-the-two-duration-choices)
-helps even at a fixed count (**Paper**). A
+helps even at a fixed count. The [next term for distance](#the-next-term-in-the-distance-rule)
+and the [fixed-count price gain](#comparing-endpoint-prices-at-large-fixed-count)
+quantify these effects (**Paper**). A
 [common correction using recent cells](#how-much-history-a-common-correction-needs)
 can improve this rate by a power of $k$ precisely at
 logarithmic history length or larger (**Paper**). The
@@ -7274,10 +7276,17 @@ $$
  =\frac34\log k-\frac14\log\log k+
    \tfrac12\log\left(\frac{2\pi\kappa}{a_0\nu^3}\right)+o(1).
 $$
-In particular the scalar test is strictly better than
-the original grouped matrix for every sufficiently large
-count. It still has a larger leading error than the
-distance rule at comparable spans.
+Subtract the two squared expansions and divide by
+the sum of the errors. This gives a strict improvement
+over the matrix for all sufficiently large counts, with
+$$
+ \lim_{k\to\infty}\sqrt{k\log k}\,(z_k-z_k^\circ)
+ =\frac{\nu\log17}{h a_0}.
+$$
+The scalar test still has a larger leading error than the
+distance rule at comparable spans. The further gain from
+[optimising the prices](#comparing-endpoint-prices-at-large-fixed-count)
+is smaller, of order $1/k$ relative to the best linear family.
 
 For zero prices a finite upper check can reuse the same
 signed transfer. The initial duration attaining the maximum
@@ -7572,6 +7581,440 @@ Use the [fixed seed](../sim/homogeneous/local-seven-span-seed.bin) with
 ~~~sh
 python3 oracle/sim/homogeneous/check-seven-upper.py --span
 ~~~
+
+#### The next term in the distance rule
+
+**Result (Paper).** At $m=16,d=1.9$ write $M=408$ for the
+[distance matrix](#ending-a-group-at-a-prescribed-distance)
+or $M=32$ for the [scalar overshoot](#keeping-only-the-overshoot).
+In this section $z_L$ denotes the infimum for the chosen
+test with the price convention specified below.
+Use the leading constants
+$$
+ x_M=\sigma\sqrt{2\log M}/h,\qquad
+ a_M=h x_M/\sigma^2,\qquad b_M=-a_M\Sigma_{12}/\Sigma_{22}.
+$$
+For the centred complete score $B_s$ and the radial sum $R_s$
+put
+$$
+ \mu=\lim_s(E B_s-shP_G),\qquad
+ K(a,b)=\lim_s s^{-1}E\big[(a(B_s-E B_s)+bR_s)^3\big] .
+$$
+Both limits exist. Then
+$$
+ z_L=P_G+\frac{x_M}{\sqrt L}
+     +\frac{1}{hL}\left[\bar\mu+
+       \frac{K(a_M,b_M)}{6a_M}\right]+O(L^{-3/2}).
+$$
+The two contributions to the correction are the endpoint
+convention and the skewness in the optimal tilt direction.
+There is no explicit bound on the remainder. An independent AI agent reviewed the proof.
+No human has read this.
+
+For the 17-state matrix test take
+$$
+ \bar\mu=\mu+E[Q(2hE D_0-hP_G)-A_Q],
+ \qquad \Pr(Q=q)=q/408,\quad16\le q\le32.
+$$
+For the scalar test use the
+[endpoint prices](#balancing-the-two-duration-choices) $g_p$.
+The best such prices give a **strictly smaller** order-$1/L$
+term than any linear price, without adding states or span labels.
+To give the coefficient, use a two-sided stream.
+Write $H_i$ for the eventual difference between complete
+optima ending at $i+1$ and $i$ with the same starting site
+going to $-\infty$. With $C_{0,q}$ the complete score of
+one bin ending at zero, put
+$$
+ L_q=C_{0,q}-hqD_0-\sum_{i=-q}^{-1}H_i .
+$$
+Then
+$$
+ \bar\mu(g)=\mu+E\max_p(hpD_0-g_p)+
+   \frac1{32}\sum_{y=0}^{31}E\max_{q>y}(L_q+g_q).
+$$
+Optimising the scalar test over $g$ replaces $\bar\mu(g)$ by
+its minimum, and the same holds on the linear family $g_p=hcp$.
+The optimal vector is unique up to adding a common constant.
+It has strictly increasing positive successive differences.
+At the optimum the maximising incoming duration and the
+maximising terminal duration at a uniform overshoot have
+the same distribution.
+
+**Stabilisation and cumulants.** Moving the terminal site of
+a complete optimum by one changes its score in absolute value
+by at most a fixed multiple of the sum of $1+D_j+Y_j$ on the
+last 50 sites, once the span exceeds 50. In either direction
+retain the last cut at or before 16 sites short of the earlier
+endpoint. Both remaining gaps can be filled. A [successful block](#the-leading-constant-for-a-prescribed-distance)
+wholly before the earlier endpoint makes this difference
+independent of the starting site whenever the block is contained
+in both spans. Thus $H_i$ exists almost surely, is stationary and
+has exponential moments near zero. The difference computed
+starting $\ell$ sites back has error $O(e^{-c_1\ell})$ in each fixed
+finite $L^p$, by the geometric failure bound and Hölder. Here
+and below constants can depend on $p$. Telescoping gives
+$EH_i=hP_G$ and $EB_s=shP_G+\mu+O(e^{-c_1s})$.
+
+Write $B_s$ as the sum of its one-site differences, absorbing
+the score of the first 16 sites at index 15 and filling
+the first 15 with zeros. Pair these increments with the radial
+summands on the same sites. For one distance label put
+$J=J_{pqs}$ or $J=J_y^\circ$, with unrestricted count.
+Relative to $B_s$, the only additions are
+endpoint terms. In the matrix convention these equal
+$$
+ hpD_0+C_{s,q}-hqD_s-(B_s-B_{s-q}).
+$$
+In the scalar convention take the specified two maxima with
+prices. These endpoint terms have exponential moments near
+zero. Keep the initial term on cell zero. Approximate
+the terminal terms using the last $\ell$ sites of history
+and the terminal cell, with the same exponential error,
+uniformly on compact price sets. In
+particular $EJ-shP_G$ tends exponentially fast to $\mu_{pq}$
+or $\mu_y(g)$, with
+$$
+ \mu_{pq}=\mu+h(p+q)E D_0-qhP_G-A_q
+$$
+and $\mu_y(g)$ given by the corresponding single summand
+version of $\bar\mu(g)$.
+
+For $r=2,3,4$, the $r$-th cumulant of $aJ+bR_s$ is $s$
+times a limiting cumulant per site plus $O(1)$, uniformly on
+compact parameter sets. To see this expand into joint
+cumulants of the increments and the endpoint terms, indexed
+at 0 or $s$ for the latter. Every such joint cumulant decays
+exponentially in the largest gap between consecutive indices.
+For gaps larger than 200, truncate all variables to the
+right of the gap to half the gap of history. They are then independent of the
+variables on the left and the joint cumulant vanishes.
+The error bound follows from the finite moment formula and
+Hölder. For smaller gaps use the uniform moment bounds.
+This proves a bounded total contribution from tuples
+including a fixed endpoint. For the remaining tuples replacing
+the increments by the stationary ones has a total error $O(1)$.
+The error on a tuple decays exponentially both in the largest
+gap and in the smallest index, so one can use the geometric
+mean of the two bounds. For stationary increments sum first
+over relative positions. Replacing the possible number of
+translations by $s$ costs at most the span times the
+exponential bound, again summable. This proves the assertion.
+The second and third limits are $(a,b)\Sigma(a,b)^{\mathsf T}$
+and $K(a,b)$.
+
+**The moment remainder.** Let $t=1/\sqrt L$ and $L\le s<L+32$.
+Uniformly for bounded parameters,
+$$
+ \log E e^{t[a(J-EJ)+bR_s]}
+ =\tfrac12 st^2(a,b)\Sigma(a,b)^{\mathsf T}
+   +\tfrac16 st^3 K(a,b)+O(L^{-1}).
+$$
+For the proof, truncate each increment to $\ell$ sites of
+history, $\ell=\lceil C\log L\rceil$ for sufficiently large
+$C$, keeping the actual starting point whenever nearer. Do the
+same for the terminal part, using a common start at
+$s-\ell$ for all terminal candidates. Leave the initial
+term unchanged. For each prescribed power, choosing $C$
+large enough makes the error probability smaller than
+that inverse power of $L$, and
+the cumulants through order four are unchanged up to
+$O(L^{-2})$ by Hölder. Centre the truncated sum by its own mean.
+
+Here is a uniform analytic estimate for this truncation.
+Collect consecutive centred terms into blocks $T_j$ of
+$\ell+2$ sites, allowing a shorter last block. They form a
+one-dependent sequence since each term uses only its last
+$\ell$ sites of history and at most one future site. Uniform
+exponential moments for $T_j/\ell$ near zero follow by Jensen
+from those of individual terms. For complex $|z|\le c_2/\ell$
+with $c_2$ sufficiently small, $W_j=e^{zT_j}-1$ has
+$L^2$ norm at most $1/8$. Thus the expectation of a product
+of $r$ consecutive $W_j$ has modulus at most $8^{-r}$ by
+Cauchy–Schwarz on even and odd indices.
+
+Let $Z_n=E\prod_{j=1}^n(1+W_j)$, $Z_0=Z_{-1}=1$.
+Expanding by the final run gives
+$$
+ Z_n=Z_{n-1}+\sum_{r=1}^n E[W_{n-r+1}\cdots W_n]Z_{n-r-1}.
+$$
+Inductively $|Z_n/Z_{n-1}-1|\le\sum_{r\ge1}2^r8^{-r}=1/3$.
+The analytic logarithm obtained by adding the logarithms
+of these ratios is $O(n)$. Cauchy's estimate now bounds
+the remainder after degree four at $t$ by
+$O((L/\ell)(\ell t)^5)=o(L^{-1})$. The fourth-order term itself
+is $O(L^{-1})$. This also bounds the truncated moment at
+$2t$. The original moment at $2t$ is bounded by Gaussian
+concentration for the complete optimum, the chi-square law
+and Hölder for the endpoint terms. Thus Cauchy–Schwarz
+and the small error probability allow removal of the
+truncation at cost $O(L^{-2})$ in the log moment.
+
+**Optimisation.** Put $z=P_G+x/\sqrt L$, $\beta=at$ and
+$v=1+bt$. Write $Q_0=\tfrac12(a,b)\Sigma(a,b)^{\mathsf T}-ahx$.
+The log spectral radius, or the log scalar sum, is
+$$
+ \log M+Q_0+t[a\bar\mu+K(a,b)/6]+O(t^2).
+$$
+Indeed each label contributes
+$e^{Q_0}(1+t[a\mu_{pq}+K(a,b)/6]+O(t^2))$ in the matrix
+case. After dividing out $e^{Q_0}$ the leading matrix has
+entries $q$ on every row. Its simple eigenvalue 408 has
+right vector one and normalised left vector $p/408$. Thus
+the first log correction averages $\mu_{pq}$ with weights
+$pq/408^2$. The scalar case is an ordinary average over $y$.
+
+For $x$ near $x_M>0$ the semicircle argument from the
+leading limit confines the relevant $a,b$ to a compact
+neighbourhood of $(hx/\sigma^2,-hx\Sigma_{12}/(\sigma^2\Sigma_{22}))$.
+This holds uniformly in the scalar price by retaining
+$p=q=32$. To confine prices to a compact set
+normalise $\min g=0$. In every label take the cheapest $p$.
+At $y=0$ take the most expensive $q$, and at every other
+$y$ take $q=32$. By the arithmetic-geometric mean inequality
+the log scalar sum is at least
+$\log32+Q_0+t(a\max g/32-C)$ with $a$ bounded away from zero.
+This excludes any sufficiently large price range compared with
+zero prices at the same $a,b$.
+
+The minimum of $Q_0$ is $-h^2x^2/(2\sigma^2)$.
+Evaluating the order-$t$ term at its minimiser costs only
+$O(t^2)$ in the minimum, since a Lipschitz perturbation of
+size $t$ can save at most $O(t^2)$ against a strictly
+positive quadratic gap. Solving for the zero near $x_M$
+by upper and lower comparison gives the stated expansion.
+
+**Optimal prices.** The function $\bar\mu(g)$ is convex and
+grows with the price range by the same comparison. For each
+price vector the two maximising durations are almost surely
+unique. This is immediate for the incoming duration. For two
+terminal durations vary the drop at the later candidate last
+cut holding its increment fixed. Every sufficiently long fixed
+history gives a difference with slope bounded below by $32h$
+in favour of using that cut. Indeed it lies inside the last
+bin of the competitor, and the common complete score cancels.
+Use a countable union over starting sites and lists to pass
+to the stationary limit. Differentiate under the expectations.
+The gradient is the outgoing maximiser's probability vector
+at uniform $y$ minus the incoming maximiser's probability
+vector, proving the stated balance.
+
+All 17 terminal durations have positive probability for every
+finite vector. Duration 32 is forced at $y=31$. At $y=0$
+any $q<32$ can be forced by a large drop $q$ sites before
+the end. Indeed no other candidate list can use that site
+because any later last cut lies less than 16 sites away.
+Use a successful block wholly before all candidate last cuts
+and condition on the other cells and on the increment of
+this site. Its remaining drop has unbounded support.
+
+The [breakpoint argument](#balancing-the-two-duration-choices)
+now applies with expectation in place of the finite
+exponential sum. At a minimum all incoming durations win
+on intervals of positive length. Different breakpoints
+would strictly improve the objective at the midpoint,
+giving uniqueness modulo constants and excluding linear
+prices.
+
+#### The gap from charging for a prescribed count
+
+**Result (Paper).** Use $m=16,d=1.9$ and the notation of the
+[fixed-count expansion](#the-error-for-a-fixed-bin-count).
+Let $A_s(k)$ be the complete maximum on
+$s$ sites using exactly $k$ bins. For any fixed $a>0$, with
+probability at least $1-O(k^{-a})$ the following holds
+simultaneously at all integer spans $|s-k/\nu|\le k^{4/5}$.
+For each such $s$ there is a charge
+$|\lambda_*|\le k^{-1/8}$ minimising $B_s(\lambda)+k\lambda$
+over all real charges, with
+$$
+ 0\le B_s(\lambda_*)+k\lambda_*-A_s(k)
+    \le C_a\frac{(\log k)^2}k .
+$$
+At the same charge, uniformly in all incoming and last durations,
+$$
+ 0\le B_{s-q}(\lambda_*)+C_{s,q}+(k-1)\lambda_*
+       +hpD_0-hqD_s-J_{pqs}
+    \le C_a\frac{(\log k)^2}k .
+$$
+Here $C_{s,q}$ is the complete score of a single bin ending
+at $s$. In particular the integer constraint loses $o(1)$
+in score beyond the best charge, before multiplying by
+the small exponential tilt. An independent AI agent reviewed the proof.
+No human has read this.
+
+**Proof.** Use a common stream up to $32k+1$ cells. Choose
+the success blocks forcing cuts simultaneously for all
+charges of absolute value at most one. Except with the
+specified probability, distances between successive forced
+centres, including the initial and terminal gaps in every
+prefix under consideration, are $O_a(\log k)$ by a
+geometric bound and a union bound.
+
+The complete count is nonincreasing in charge. Every
+jump of this count on $[-1,1]$ is at most $O_a(\log k)$
+on this event. Indeed the maximum splits at the forced
+centres, and the lists can be chosen separately on each piece.
+Two different segments almost surely have no common tie
+charge. For two distinct lists tying within a segment,
+their counts must differ almost surely, and the tie charge
+varies with the drop at an internal cut of just one of
+the lists, holding the increment fixed. This drop does
+not occur in the other segment. A union over deterministic
+endpoints and lists proves the assertion even for random
+segments. Ties within a single segment affect only that
+segment's count.
+
+By the charged count bound at $\lambda=\pm k^{-1/8}$ and
+$\nu'(0)=-\kappa<0$, the two counts bracket $k$, except
+with superpolynomially small probability. Indeed their
+mean displacements from $\nu s$ have order $k^{7/8}$.
+Choose $\lambda_*$ at a crossing, or in an interval with
+exact count $k$. It minimises the charged upper bound.
+Any charged winner has count within $O_a(\log k)$ of $k$.
+Every optimum on the shortened prefix $s-q$ at this same
+charge has count within $O_a(\log k)$ of $k-1$. The two
+problems agree until the last common successful centre
+apart from possible choices at a single tied segment, and
+their remaining spans are $O_a(\log k)$.
+
+Put $w=C\log(k)/k$. In the first $8k$ sites use disjoint
+256-cell blocks for the one-bin changes. For every grid
+interval of length $w$ intersecting $[-2k^{-1/8},2k^{-1/8}]$,
+the number of forcing events whose uncharged gain belongs
+to that interval has mean at least $cC\log k$ by the
+density lower bound. By a binomial lower-tail bound and a
+union bound, choosing $C$ sufficiently large in terms of
+$a$ ensures enough blocks in every such interval except
+with the stated probability. In particular there are enough
+edits of both signs within charged cost $2w$ each, using
+the grid intervals immediately below and above the one
+containing $\lambda_*$. Use open intervals for the actual
+edits so even a charge on a grid boundary allows both
+strict signs. This uniformity allows the charge
+to depend on the data. Make the changes simultaneously and
+remove the charge on the prescribed count. The two estimates
+follow, appending the final bin in the second case.
+
+**Endpoint consequence.** With the same probability, uniformly
+over the central spans and durations,
+$$
+ J_{pqs}-A_s(k)=hpD_0+C_{s,q}-hqD_s-(B_s-B_{s-q})+o(1).
+$$
+The error here is bounded by
+$O_a(k^{-1/8}\log k+(\log k)^2/k)$.
+Indeed the charged difference
+$B_s(\lambda)-B_{s-q}(\lambda)$ has Lipschitz constant
+$O_a(\log k)$ for $|\lambda|\le1$ by splitting at the
+last common forced centre. The preceding estimates therefore
+allow the endpoint difference to be evaluated at zero charge.
+
+#### Comparing endpoint prices at large fixed count
+
+**Result (Paper).** At $m=16,d=1.9$ take $H_i$, $L_q$ from
+[the distance expansion](#the-next-term-in-the-distance-rule). For fixed prices $g$ put
+$$
+ D(g)= E\max_p(hpD_0-g_p)+E\max_q(L_q+g_q).
+$$
+The last maximum here uses all durations for every span.
+Write $z_k^\circ(g)$ for the scalar count threshold. Then
+$$
+ z_k^\circ(g)-\inf_{g'}z_k^\circ(g')
+   =\frac{\nu}{hk}\,[D(g)-\min_{g'}D(g')]+o(k^{-1}).
+$$
+The formula also holds after replacing the first threshold
+and $D(g)$ by their respective infima over the linear prices
+$g_p=hcp$. The saving over the best linear prices is strictly
+positive at order $1/k$. An independent AI agent reviewed the proof.
+No human has read this.
+
+**Proof.** Use the central regime of the count limit, with
+$\beta=at$, $v=1+bt$, $z=P_G+xt$, $t=\sqrt{(\log k)/k}$.
+Take compact tilt sets with $a$ bounded away from zero.
+Let
+$$
+ W_s=\exp\{\beta(A_s(k)-zsh)+(v-1)R_s\},\qquad
+ W=\sum_{s}E W_s
+$$
+over feasible spans. The sum $W$ is bounded below by an
+inverse power of $k$ by the central estimates for prescribed
+count, applied with no endpoint correction. Equivalently
+use the $p=q=32$ estimate and truncate $D_0,D_s$ at $\log k$.
+In this range the second moments of all weights summed
+over the spans are at most polynomial by the complete
+score bound. Spans outside $|s-k/\nu|\le k^{4/5}$ have
+superpolynomially small total contribution by the charged
+tail argument. Indeed $u^2$ in that bound grows at least
+as $ck^{1/10}\sqrt{\log k}$ on this outer range. These estimates hold for the matrix labels
+and for the scalar sum on compact price sets as well.
+
+Let $S_k(g)$ denote the scalar test sum. Then
+$$
+ \log S_k(g)-\log W=\beta D(g)+o(\beta)
+$$
+uniformly on these compacts. Indeed by the [endpoint
+comparison](#the-gap-from-charging-for-a-prescribed-count) the scalar score minus $A_s(k)$ equals
+$$
+ U_s=\max_p(hpD_0-g_p)+
+  \max_q[C_{s,q}-hqD_s+g_q-(B_s-B_{s-q})]
+$$
+up to a uniform $o(1)$ off an event of arbitrarily small
+polynomial probability. Its mean tends to $D(g)$ by
+stabilisation. For the weighted mean the same limit
+holds after summing over the central spans. To see this,
+truncate the terminal difference to $\ell=\lceil C\log k\rceil$
+cells by starting the two optima at $s-\ell$. Failures have arbitrarily
+small polynomial probability. In $W_s$ resample independently
+cell zero and the last $\ell+1$ cells, leaving the truncated
+$U_s$ unchanged. The new weight has the same mean and is
+independent of the truncated $U_s$. Outside events of
+arbitrarily small polynomial probability all cell radii
+in both copies are $O(\sqrt{\log k})$. On this event
+$|U_s|=O(\sqrt{\log k})$ by the terminal repair bound,
+and the log weight changes by $O(t(\log k)^2)$ by
+the cell coefficients of any fixed list and the formula
+for $R_s$. The product of these two errors tends to zero.
+All exceptional contributions are negligible compared
+with $\beta W$ by Cauchy–Schwarz and the polynomial moment
+bounds, choosing the exponents in the error probabilities
+sufficiently large. The formula follows by expanding
+$e^{\beta U_s}$ through its linear term on the good event.
+
+The identical reasoning for a fixed pair gives
+$\log T_{pq}^{[k]}=\log W+\beta E(hpD_0+L_q)+o(\beta)$.
+In particular to confine the prices for minimisation, take
+a cheapest $p$ and most expensive $q$ and retain that pair.
+This gives $\log S_k(g)\ge\log W+\beta(\max g-\min g-C)$,
+with $C$ independent of the prices. Thus bounded ranges
+suffice, and we can normalise $\min g=0$.
+
+In the same regime the derivative of $\log S_k(g)$ in $z$
+is $-(1+o(1))\beta hk/\nu$ uniformly, since the weighted
+mean span is $k/\nu+o(k)$ by the tail estimate. Relevant
+tilts are confined to the prescribed compact region by the
+semicircle argument, uniformly in prices using $p=q=32$.
+Therefore changing prices from $g'$ to $g$ and increasing
+$z$ by
+$$
+ \frac{\nu}{hk}[D(g)-D(g')\pm\epsilon]
+$$
+changes the log test by $\mp\beta\epsilon+o(\beta)$ at
+the same tilt. Apply this comparison in both directions
+at nearly optimal passing values, then let $\epsilon$
+decrease. This proves the formula without differentiating
+any tilt optimiser.
+
+The proof of uniqueness for the optimal distance prices
+applies to $D$ with the terminal maximum taken at $y=0$.
+To check the remaining duration 32 has positive probability
+even at $y=0$, make the drop 32 sites before the end large.
+The choice 32 can use incoming duration 32 too, giving
+coefficient $64h$ on that drop. Any competitor has
+coefficient at most $48h$, since the only other way to use
+the site is to split those 32 sites into two bins of 16.
+Take a successful block sufficiently far to the left to
+justify this comparison in the stationary limit. Thus the
+minimum is strict compared with the linear price family.
 
 #### Bounding the residual variance
 
