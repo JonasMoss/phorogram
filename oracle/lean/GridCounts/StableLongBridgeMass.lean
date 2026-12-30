@@ -34,7 +34,7 @@ theorem longBridgeMass_id (ht : 0 < t) (hD : 0 < D) (x : ℕ → ℝ) (j : ℕ) 
     x (i+1)-x i by field_simp]
   rw [← min_sub_sub_right,add_sub_cancel_left]
 
-private theorem Route.longBridgeMass_compl (hx : Route S l r x j)
+theorem Route.longBridgeMass_compl (hx : Route S l r x j)
     (hf : Monotone f) (D : ℝ) :
     longBridgeMass f D x j + (∑ i ∈ range j, max 0 (f (x (i+1))-f (x i+D))) = f r - f l := by
   unfold longBridgeMass
