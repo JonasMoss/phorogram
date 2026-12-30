@@ -29,6 +29,7 @@ public import Patterns.WindowStrict
 public import Patterns.TemplateExample
 public import Patterns.TemplateSharp
 public import Patterns.Single
+public import Patterns.EqualCost
 
 /-! # The recursive oracle that cuts into several pieces
 
@@ -77,6 +78,8 @@ The files are:
   to make an omitted k-piece split redundant, and fewer cannot do so.
 * `WindowAverage` proves the Brownian mean profile for arbitrary menus with a piece floor.
 * `Single` proves Theorem 9 for one old split and any such enlarged menu.
+* `Contrast`, `ContrastMoments`, `ContrastThirds`, `ContrastTail` compute and bound the split noise.
+* `EqualCost` compares the optimal cost before and after one level of equal splits.
 * `Group`, `GroupRisk`: adding a missing split can have vanishing mean advantage.
 * `GroupWindow`: the missing midpoint split is visible in a double-length interval.
 * `Prune`, `Value`: short nodes can be pruned, wide bins can be cut, and few trees remain.

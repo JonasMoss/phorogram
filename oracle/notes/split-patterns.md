@@ -180,6 +180,31 @@ Halving has the least mean of all the single patterns that were computed. For fo
 
 The swing is $\frac{\max-\min}{\max+\min}$, over 96 phases. The pattern repeats when $n$ grows by a factor of $b^3$, so by 27 for thirds.
 
+**Lean.** The comparison at one width uses the increase $E$ in noise
+when a node is cut. Rotate the vector of standardized increments so
+that its first coordinate is the standardized increment over the
+whole node ([Contrast](../lean/Patterns/Contrast.lean), `Equal.rotate`).
+Then $E$ is the sum of squares of the remaining coordinates. Its mean
+is $m=k-1$ and its variance is $2m$
+([ContrastMoments](../lean/Patterns/ContrastMoments.lean), `Equal.contrast_stats`).
+Write $D(b)=\mathbb E(E-b)^+$. Bounding the positive part by a square
+gives
+$$4(b-m+a)D(b)\le 2m+a^2$$
+for every real $a$ ([ContrastTail](../lean/Patterns/ContrastTail.lean),
+`Equal.excess_bound`). For thirds, polar integration gives
+$D(b)=2e^{-b/2}$ for $b\ge0$
+([ContrastThirds](../lean/Patterns/ContrastThirds.lean), `Equal.saving_three`,
+and `Equal.balance`).
+
+Let $B(h)=h^3/12$, $t=B(h)-kB(h/k)$ and $R(h)=h g(\log h)$.
+The noise of every subtree dominates the squared standardized
+increment over its root. Comparing the whole node with the optimal
+cut and with the cut into $k$ leaves gives
+$$R(h)\ge k-D(B(h)),\qquad
+ kR(h/k)-D(t)\le R(h)\le kR(h/k).$$
+See [EqualCost](../lean/Patterns/EqualCost.lean), `Equal.cost_lower`,
+`Equal.step_lower` and `Equal.step_upper`. No human has read these proofs.
+
 *Proof of Theorem 5.* The group is $\log k\cdot\mathbb Z$ and (2) reads $g(x+\log k)\le g(x)$. So $P\le g$. Leaving $[0,h]$ whole gives $g(\log h)\le\frac{h^2}{12}+\frac1h$, which is $(\frac34)^{2/3}$ at $h=6^{1/3}$.
 
 For the lower bound fix $h$, let $L=hk^j$, and take any tree on $[0,L]$. Let $Q$ be one of the $k^j$ nodes of length $h$, with children $Q_1,\dots,Q_k$. Either $Q$ lies in one cell, and its share of the bias of that cell is at least $\frac{h^3}{12}$. Or $Q$ is cut. Then all cells in $Q$ lie in the $Q_i$, and their noise is at least $X_Q=\sum_i\frac{W(Q_i)^2}{|Q_i|}$ by Cauchy–Schwarz. $X_Q$ has the law $\chi^2_k$. So for all $h>0$
