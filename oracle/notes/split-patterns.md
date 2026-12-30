@@ -209,6 +209,7 @@ The extension of Theorem 9 to several old patterns fails. Adding halving
 can change exactly one partition, the fit by two halves. Its contribution
 per unit length vanishes. For the general question in
 [issue 11](https://github.com/JonasMoss/phorogram/issues/11), see [Theorem 10](#7-which-additions-lower-the-profile).
+For a smaller example see [three patterns suffice](#three-patterns-suffice-for-halving).
 Theorem 9 for one pattern and [strictness for fractions](split-strict.md)
 still hold.
 
@@ -500,10 +501,106 @@ This proves a uniform positive gap for $g_S-g_T$ at all sufficiently
 large arguments. Proposition 6 and any common period finish the proof.
 $\square$
 
-## 8. Open
+## 8. A finite test for templates of one pattern
+
+**Paper.** Suppose each pattern of the finite nonempty old menu $S$
+comes from some nontrivial finite tree of a fixed $k$-piece pattern
+$\pi$. Call these trees templates. The ordered lengths determine each
+tree uniquely, by reading the first split and recurring inside its
+pieces. Put $T=S\cup\{\pi\}$. Expanding the templates gives ordinary
+$\pi$-trees. No independent AI referee has checked the proof below.
+No human has read this section.
+
+**Proposition 11.** The profiles agree exactly when every finite
+$\pi$-tree occurs as the entire subtree below some node of some expanded
+$S$-tree. Otherwise there is a uniform strict gain. This test terminates
+by the finite procedure below. It depends only on the ordered shapes.
+
+*Equality.* A subtree occurrence gives exact visibility by clipping to
+that node, even if it lies halfway through a template. Apply Theorem 10.
+
+*Strictness.* Suppose $U$ never occurs. On $[0,L]$, $L>1$, take the
+first nodes $Q$ of length at most one in the full $\pi$-tree. Write
+$\lambda=\min_i p_i$, so $\lambda\le |Q|\le1$. On the bridge inside
+$Q$, with probability bounded below uniformly, **every** $\pi$-tree
+different from $U$ costs at least $d>0$ more than $U$. Indeed, prescribe
+a bridge zero at all knots of $U$ and high at the first split points
+inside each leaf of $U$. A different tree either coarsens $U$ strictly
+or contains one of these high points. Use the bias gap in the first
+case and Cauchy–Schwarz in the second. A small uniform tube suffices
+by the finitely many marks, as in section 5. Rescale the bridge by
+$\sqrt{|Q|}$, so its law is fixed and the bias multiplier is bounded
+below by $\lambda^3$. The endpoint increment adds the same noise
+charge to every partition.
+
+Call $Q$ good if this event holds and at every strict ancestor $A$
+the immediate net saving from one split is at least
+$\beta |A|^3/2$, where $\beta=(1-\sum_i p_i^3)/12$. As in section 5,
+the ancestor contrasts are independent of the bridge and of one
+another. The thresholds for the $\chi^2_{k-1}$ variables grow at least
+geometrically. The product of the probabilities is positive uniformly
+in $L,Q$.
+
+Compare any expanded old tree with an unrestricted $\pi$-tree on the
+same path. At each good $Q$ reached, replace its subtree by $U$.
+At any earlier terminal $A$ covering good nodes, split just once.
+The latter saves at least $\beta |A|^3/2$, and there are at most
+$|A|/\lambda$ good nodes beneath it. The replacements are disjoint
+and give at least $\min(d,\lambda\beta/2)$ per good node. Take the
+infimum and then the expectation. There are at least $L$ candidate
+nodes and each has probability bounded below of being good. This
+proves the strict gap per unit length and hence for the profiles.
+$\square$
+
+**Procedure.** Keep the set of all rooted subtrees of the templates,
+including the leaf. For an input tree record the subset of these shapes
+that match it after filling their leaves with expanded old trees. A
+leaf input has the singleton leaf state. For an internal node record a
+nonleaf shape if each of its children is recorded at the corresponding
+input child. Also record the leaf if a whole template matches, since
+the input is then an expanded old tree. These rules are exact by
+induction. A nonempty state is precisely an occurrence in the sense of
+Proposition 11. Embed a matching shape in its template and leave the
+other branches unfilled. Conversely, at any node in an expansion one
+sees a template subtree with old trees at its leaves.
+
+Start at the leaf state and close under every ordered $k$-tuple of
+states. Only finitely many subsets exist. The empty state is reachable
+exactly in the strict case. The [implementation](../sim/splitconst/templates.py)
+retains a witness tree and skips any state containing an already
+retained one. This is safe since the transition is increasing in each
+child state. At termination every attainable state contains a retained
+state, by induction on the input.
+
+### Three patterns suffice for halving
+
+For halving take
+$$
+ S=\{(1/4,1/4,1/2),\ (1/2,1/4,1/4),\ (1/4,1/4,1/4,1/4)\}.
+$$
+Group upwards as in section 6. Each tree closes completely or has
+one exposed root split. In the latter case add a parent and a leaf
+sibling, closing with a three-piece template. Thus every tree occurs
+and adding halving leaves the profile unchanged. Dropping the four
+quarters gives a strict gain on adding halving. The tree of four
+quarters cannot occur, since neither three-piece template can accept
+a single split in the position of an unexpanded leaf, and their only
+nontrivial proper subtree is a single split.
+
+In fact three is minimal **among menus of midpoint templates omitting
+halving**. Count old constructions by leaves at $z=13/50$ with weight
+$z^n$ for $n$ leaves. With at most two templates, each of at least
+three leaves, their total weight is at most $2/5$. Induct on the
+allowed number of template levels using
+$z+2(2/5)^3<2/5$ and pass to the limit. All possible rooted subtrees
+also have finite total weight, bounded by a finite sum of powers of
+$2/5$ over template subtrees. But if the total weight $A$ of all
+ordered binary trees were finite it would satisfy $A=z+A^2$, impossible
+for $z>1/4$. Some tree is therefore missing, and Proposition 11 applies.
+
+## 9. Open
 
 * **Deciding the window test.** Theorem 10 quantifies over all finite trees. Is there a terminating test for arbitrary finite rational menus?
-
 * **Is the profile nonconstant for every discrete group?** Proved for $k$ equal pieces, for every $k\ge2$.
 * **Menus without (0).** For each finite submenu $\mathcal S'$ the risk is asymptotically at most the integral in (1) with $P_{\mathcal S'}$. With arbitrarily small pieces the lower bound needs a new way to handle very thin cells, and that a profile exists is itself open.
 * **Is halving the best single pattern?**

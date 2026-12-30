@@ -476,6 +476,7 @@ split-trees	absorb	oracle/notes/wavelet-oracle.md	1038	0
 split-trees	proof	oracle/lean/Patterns/Basic.lean	939	0
 split-trees	proof	oracle/lean/Patterns/Group.lean	1956	0
 split-trees	proof	oracle/lean/Patterns/GroupRisk.lean	1162	0
+split-trees	keep	oracle/sim/splitconst/templates.py	484	0
 taut-string	base	oracle/notes/taut-string.md	1290	0
 taut-string	proof	oracle/notes/string-pilot-k.md	1401	0
 taut-string	proof	oracle/notes/string-pilot-samples.md	2189	0
