@@ -553,6 +553,77 @@ The [two commands](../sim/cart/gate/README.md#a-continuous-split-payment) give 1
 
 **Simulation.** [Selected pins](../sim/cart/gate/README.md#grandchildren-of-the-length-24-example) suggest a problem with reusing exactly the displacement charge from (20) at the next generation. Even the centered noiseless case had estimated grandchild deficit above 1.74, against 1.548 from that particular calculation. The adjusted deficits for the new tests cleared both thresholds on these meshes. Neither the failed diagnostic nor the favorable ones settle the continuum inequalities.
 
+### A pointwise obstruction at length 6
+
+**Computer-assisted.** There is a limit to repeating (23) with the same formula. On a balanced central history the **sum of four true deficits at length 3 exceeds 3.210**. The computed payments at length 6 allow less than 3.191 even pooling both branches in the particular pointwise test below. This rules out that test. It leaves open the average over the two winners at length 6, improvements to the payment estimates and (23) itself. This calculation awaits independent AI review. No human has read this.
+
+Start from the length-24 example of (18) under the exterior law, and consider only the child retaining the original contact created at length 48. Fix the midpoint with zero winning noise at lengths 24 and 12. In the resulting two intervals of length 6 use $q_6$ defined by the formula for $q_{12}$ with $b=1.5|u-2|$, now the physical displacement. The [calculation](../sim/cart/gate/README.md#checking-the-pointwise-obstruction) gives the following lower bounds on its mean, ordered by which older contact is retained.
+$$
+              c_{48}=.6647,\qquad c_{24}=.6755.                    \tag{24}
+$$
+A pointwise sufficient condition at this particular input to (23) would require, at every pair of signed pins at length 6, that
+$$
+ \sum_{\rm four} (3.001s/L-E K_s)+
+ \sum_{\rm two}(q_6-\text{local payment})
+ \le 1.85-q_{12}(0,0)+c_{48}+c_{24}.                               \tag{25}
+$$
+Use the conditional residual means below these pins, and for (25) use the common payment $\min(s_{\rm parent}^3/96,z^2)$ or another price which vanishes there. A price crediting a conditional probability of a switch needs a separate test.
+
+At two such pins $s=3$ throughout. The four contact pairs, in creating lengths, are $(48,6),(12,6),(24,6),(12,6)$. At each halving the new curve reaches exactly the child midpoint in that child. The old curve retained from its far end reaches at least through that midpoint. When it continues beyond it, it lies above the new curve there. Indeed both increase away from their own ends. At the same physical distance $v$ a centered cut with zero noise has remainder coefficient $.5-1/(2(1+h(v)))$, larger for the older, longer creator. The initial contact from length 48 has positive slope .25 and remainder coefficient above .238 at the relevant midpoints, whereas a new zero-noise cut at the end of its search has coefficient below .233. A restriction ending at the lost endpoint with positive slack is immaterial. The assertions apply to the continuous pin laws, with the endpoint slack convention at each split.
+
+For (24) the older curve in duration-four coordinates on its half is between $D_-u+B_-u^2$ and $D_+u+B_+u^2$ with coefficients
+$$
+ (.305,.437,.314,.46)\quad\text{or}\quad(0,.449,0,.46)
+$$
+respectively in the order $D_-,B_-,D_+,B_+$. The opposite end uses $(0,.425,0,.46)$. Indeed use (7) through physical distance 3, multiplying the tangent by $\sqrt6/2$ and the remainder coefficient by $6^{3/2}/8$. For the older length 24 use $h(3)>.968$ and for the newest length 12 use $h(3)>.866$. Take the same lower and upper polygons as for (22), meeting exactly at the midpoint. Use $3.6742<A<3.6743$, $m(x)=.03+.1575x^2$, $c=.046875$, $k=2.5$ and $H=4$ in that computation. The inverse argument still increases with radius. For the original caps allow either sign of curvature, using $2.1/(8n^2)$ on each side of the chord since $|A/2-(A+t)/(4h^3)|<2.1$. The denominators exceed .21. Use the same absolute error allowance.
+
+#### One split gives an upper bound on the residual
+
+For length 3, write $S=A h$, $A=3\sqrt3/4$, and let $m=S+z$ denote a candidate contrast. The saving from keeping a positive absolute winner and stopping on both children, with the option to stop at the parent, is
+$$
+                  g=(S^2-z^2)_+=(2Sm-m^2)_+.
+$$
+At a negative winner it is zero. Put $T=\max |m|$ and $T'=\max\{m-.05g,-m\}$ where both searches range over the whole middle half. By the same original-winner inequality as in (15),
+$$
+ E K_3\le 2.25-20\int_{.75}^{2.25}\Pr(T'\le t<T)\,dt.                \tag{26}
+$$
+This direction of comparison uses an **available pruning**. The lower tube edge for both tests is $B=-h(t+S)$. The upper edges are $C=h(t-S)$ and $C'=h(p-S)$ with
+$$
+        p=\frac{2t}{1-.1S+\sqrt{(1-.1S)^2+.2t}} .
+$$
+Indeed $t\le2S$ on the integration range and $m-.05g$ is strictly increasing. Thus $p$ solves $p-.05(2Sp-p^2)=t$. In particular $p$ is concave in $t$. Both tube probabilities are log concave in $t$ by Gaussian log concavity.
+
+For the four lengths of creation the lower savings are as follows, using the second row twice.
+
+| Older creator | Lower saving |
+|---:|---:|
+| 48 | .6303 |
+| 12 | .5568 |
+| 24 | .5573 |
+
+Consequently the first sum in (25) alone exceeds $12\cdot3.001/3.634242-9+2(.5568)+.5573+.6303>3.210$. The same calculation using the available prunings is continuous under small changes of the last two pins. Indeed their inherited tests converge on the fixed contact collars with two derivatives, with strict slack under the other tests at those contacts. The remaining domain endpoints converge and the tests converge inside their domains. At an edge disappearing into an endpoint the slack is positive. Apply the [entrance kernel argument](cart-walls.md#the-measure-at-the-winning-cut) on the collars and ordinary coupled bridges between them. Equality at the interior domain edges has probability zero. The tube events at almost every height are continuity events. Bounded convergence in (26) suffices. Thus for the common payment this failure also occurs on neighborhoods of the last two pins, of positive mass given the specified length-6 inputs. No claim on the frequency of those inputs on a long tree is needed for this obstruction.
+
+#### Numerical details for the two tubes
+
+Use raw Brownian densities as in [the passage calculation](#error-allowances-for-the-passage-masses) with $n=64$. On each half of the incoming law the exact curve from creator $a$ is
+$$
+ D u+\frac{3\sqrt3}{8}u^2
+     \left(\frac12-\frac{M}{2(1+\sqrt{1-(1.5u/a)^2})}\right).
+$$
+For $a=48$ use $D=\sqrt3/8$ and $M=49/48$, otherwise $D=0$ and $M=1$. Curvature is in $[0,.326]$ by (7). For the numerator impose the **same tighter** incoming polygon on both tube events, lowering all noninitial knots by $.163/n^2$. This undercounts the unnormalized difference since the original difference is a single event. For the upper normalizer use chords.
+
+Use height step .01 and the same integration rules as for (17). Enclose the probability under the original tube in both directions for log extrapolation through the two adjacent exterior height knots. For upper mass raise $C$ by $.30/(8n^2)$ and lower $B$ by $1.6/(8n^2)$ at the knots. For lower mass subtract $1.2/(8n^2)$ from either upper edge and use chords on $B$. These bounds follow from $|h'|\le.289$, $|h''|\le.386$, $h''<0$, $C''=A/2-t/(4h^3)$, $B''=A/2+t/(4h^3)$ and $0\le p_S\le.4$, $p_{SS}\le.1$ by the implicit equation. For $C'$ differentiate $hp-Ah^2$ to bound its second derivative above by $A/2+2A(.289)^2(.4)+A^2(.289)^2(.1)<1.2$. Only the interior height knots are needed for this last lower bound. Combine incident upper tests as in (22).
+
+For both directions multiply the two individual passage factors at each step. This overestimates joint passage by negative correlation of opposite events. The overestimate is at most the product of the two crossing probabilities by the union bound. The two gaps to each line sum across the strip to at least 1.15 at both ends, checked, and absolute line rises are below .12. Clip the lower gaps to $[0,1.15]$, writing $v$ for their absolute difference. The sum of the products of the respective gaps is at least $(1.15^2-v^2)/2$. The absolute path increment is at least $(v-.12)_+$. Thus the erroneous kernel is at most
+$$
+      4\exp(-n(1.15-.12)^2/2).
+$$
+Integrating over the two adjoining pieces with one entrance each costs factors below eight each, by dropping all restrictions after the first step. The first scaled rise is below .1. Summing over 128 steps costs less than $10^{-9}$.
+
+The same ellipse bound holds for the product. Expand into four terms. At any real overshoot at most one gap can be negative, so the other exponential factor has modulus at most one. For the active factor use the same one-line estimate. The additional lower gap uses the same directed exponential and node padding. The strip endpoints are in $[-4,2]$, the inverse radical is bounded away from zero and the closer contacts use $a\ge6$. These formulas have absolute errors below $10^{-12}$ under the same assumptions. Keep the $10^{-6}$ absolute mass allowance including the strip error. The [rational pass](../sim/cart/gate/contrast.py) rounds weighted sums down.
+
+**Lean, conditional.** [CartGate.lean](../lean/HaarRisk/CartGate.lean) checks the saving identity, the squared distance comparison for the strip and the final obstruction in `Gate.positive_saving`, `Gate.strip_separation` and `Gate.six_obstruction`. The analytic and numerical inputs remain external.
+
 ## Checks and scope
 
 [CartGate.lean](../lean/HaarRisk/CartGate.lean) proves the finite-tree budget bound, two pruning steps, the short-loss sum, the midpoint and wall algebra, a separation inequality, the horizon, the large-window sum, and the weighted expectation and final numerical implications under their hypotheses. It does not construct the random trees or prove the Brownian estimates or (5). [bounds.py](../sim/cart/gate/bounds.py) checks the scale and probability constants by rational arithmetic, using integer square roots and positive terms of the exponential series.

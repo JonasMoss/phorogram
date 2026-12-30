@@ -480,4 +480,28 @@ theorem centered_transfer {target ext K F : ℝ}
     target - F < K := by
   linarith
 
+/-- If the absolute winner has positive height m and signal s, this
+is the exact saving of keeping the split and pruning both children. -/
+theorem positive_saving (s m : ℝ) :
+    max 0 (s^2 - (m-s)^2) = max 0 (2*s*m-m^2) := by
+  congr 1
+  ring
+
+/-- Two-sided tube kernel. The error bound uses the distance of
+each ordinate from the lower line clipped to the common width. -/
+theorem strip_separation {w e t d : ℝ} (ht : t ≤ w) (he : 0 ≤ e)
+    (hw : e ≤ w) (hd : 0 ≤ d) (hl : t - e ≤ d) (hp : 0 ≤ t) :
+    (w-e)^2 ≤ d^2 + 2*(w^2-t^2) := by
+  rcases le_total t e with h | h
+  · nlinarith [sq_nonneg (w-e), sq_nonneg d, mul_nonneg
+      (sub_nonneg.mpr h) (show 0 ≤ e+t by linarith)]
+  · nlinarith [mul_nonneg (sub_nonneg.mpr ht) he,
+      mul_nonneg (sub_nonneg.mpr hl) (show 0 ≤ d + (t-e) by linarith)]
+
+theorem six_obstruction {V S a b : ℝ} (hV : 9.909 ≤ V)
+    (hS : 2*0.5568 + 0.5573 + 0.6303 ≤ S)
+    (ha : V - 9 + S ≤ a+b) :
+    3.210 < a+b ∧ 1.85 + 0.6647 + 0.6755 < a+b := by
+  constructor <;> linarith
+
 end OracleCount.Cart.Gate

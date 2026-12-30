@@ -11,17 +11,17 @@ template<int sign> double envelope(double t) {
 template<int sign> struct Row {
     int n;
     double x[limN],wt[limN],gap[limN],v[limN];
-    void init(int rate, double roof, double next) {
-        assert(roof>-5 && roof<8 && next>=0. && next*sqrt(rate)<3.);
+    void init(int rate, double roof, double next, double bottom=-tail) {
+        assert(roof>bottom && roof>-5 && roof<8 && next>=0. && next*sqrt(rate)<3.);
         // width w in units of the step deviation.
         const double r=sqrt(rate), b=.9*(next*r+.001);
         const double w=10/(b+sqrt(b*b+8));
-        const int panels=ceil((roof+tail)*r/w);
-        const double h=(roof+tail)/panels;
+        const int panels=ceil((roof-bottom)*r/w);
+        const double h=(roof-bottom)/panels;
         n=22*panels;
         assert(n<=limN && .4*sq(h*r)+b*h*r<5.001);
         for (int j=0;j<n;j++) {
-            x[j]=(j/22+pts[j%22])*h-tail;
+            x[j]=(j/22+pts[j%22])*h+bottom;
             gap[j]=roof-x[j];
             wt[j]=h*wts[j%22]*(1+sign*1.e-10);
             assert(gap[j]>1.e-7);
@@ -42,6 +42,21 @@ template<int sign> struct Row {
                 val+=from.v[i]*tr*max(0.,1-z+sign*1.e-8);
             }
             v[j]=val*fac*(1+sign*1.e-10);
+        }
+    }
+    void strip(const Row& from,int rate,double a,double b) {
+        for(int j=0;j<n;j++) {
+            double val=0;
+            const double y=x[j],arg=2*rate*gap[j],arg2=2*rate*(y-b);
+            assert(y-b>1.e-7 && from.x[0]-a>1.e-7);
+            #pragma omp simd reduction(+:val)
+            for(int i=0;i<from.n;i++) {
+                const double tr=envelope<sign>(.5*rate*sq(y-from.x[i]));
+                const double z=falloff(arg*from.gap[i]);
+                const double r=falloff(arg2*(from.x[i]-a));
+                val+=from.v[i]*tr*max(0.,1-z+sign*1.e-8)*max(0.,1-r+sign*1.e-8);
+            }
+            v[j]=val*norm*sqrt(rate)*(1+sign*1.e-10);
         }
     }
     void weight() { for(int j=0;j<n;j++)v[j]*=wt[j]; }
@@ -148,11 +163,16 @@ template<int sign> struct Contact {
 template<int sign> struct Junction {
     int n;
     bool tight;
+    int origin;
     Contact<sign> left, right;
 
-    Junction(int n,bool low): n(n), tight(low),
-        left(n,low,low?.37:.50,low?1.22:1.32),
-        right(n,low,low?-.046:.046,low?1.19:1.31) {}
+    // origin = 0 for the child, 1 for the length-6 interval
+    // with the original contact, 2 for the contact made at 24.
+    Junction(int n,bool low,int kind=0): n(n), tight(low),origin(kind),
+        left(n,low,kind==0 ? (low?.37:.50) : kind==1 ? (low?.305:.314) : 0.,
+             kind==0 ? (low?1.22:1.32) : low ? (kind==1?.437:.449) : .46),
+        right(n,low,kind==0 ? (low?-.046:.046) : 0.,
+              kind==0 ? (low?1.19:1.31) : (low?.425:.46)) {}
 
     void arm(const Contact<sign>& old, const double* cap, Row<sign>& dest) const {
         const double step=double(1)/n;
@@ -164,8 +184,8 @@ template<int sign> struct Junction {
         start[0]=old.E[n-1];
         end[0]=old.E[n];
         for(int k=1;k<=n;k++) {
-            const double x=k==n ? (tight ? 4. : 7.) : wall(k-1);
-            const double y=k==n ? x : wall(k);
+            const double x=k==n && !origin ? (tight ? 4. : 7.) : wall(k-1);
+            const double y=k==n && !origin ? x : wall(k);
             start[k]=x;
             end[k]=y;
             if(!cap) continue;
@@ -189,6 +209,14 @@ template<int sign> struct Junction {
                 rise=max(rise,abs(end[k+1]-start[k+1]));
                 roof=min(roof,start[k+1]);
                 if(cap)roof=min({roof,wall(k),cap[k]});
+            }
+            if(origin && k==n) {
+                // The contact domains meet at exactly the midpoint.
+                double half=right.b*(4-(tight?step*step:0.));
+                if (cap) half=min(half,cap[k]);
+                roof=half;
+                assert(rise<.25 && end[k]>=roof);
+                rise=.25;
             }
             g.init(n,roof,rise);
             g.gaps(end[k]);
@@ -216,7 +244,16 @@ template<int sign> struct Junction {
         for(int k=0;k<=n;k++) {
             const double u=1-double(k)/n;
             const double h=sqrt(1-.25*sq(u)), y=t+A*(1-h);
-            if(changed==2) {
+            if(changed==3) {
+                const double Y=y-.03-.110625*u*u;
+                const double z=.03+.1575*u*u+(Y>=1.90625 || Y<=-3.09375 ?
+                    Y+.59375 : 2*Y/(1+sqrt(1-.38*Y)));
+                const double x=min(1.,u+1./n), g=sqrt(1-.25*sq(x));
+                const double r=t+A*(1-g)-.03-.110625*x*x;
+                const double d=1/sqrt(max(.275625,1-.38*r));
+                const double K=(5+4*max(1.,d))/(4*g*g*g)+.315+.19*sq(x/g)*cube(d);
+                cap[k]=h*z-K/(8*n*n)-1./(6*q*q);
+            } else if(changed==2) {
                 const double Y=y+.15*u*u;
                 const double z=Y>=5./3 || Y<=-7./3 ? Y+1./3 : 2*Y/(1+sqrt(1-Y/3));
                 const double x=min(1.,u+1./n), g=sqrt(1-.25*sq(x));
@@ -236,12 +273,118 @@ template<int sign> struct Junction {
                             1.26+.19*sq(11*x/(4*g))*cube(d);
                 cap[k]=h*z-K/(8*n*n)-1./(6*q*q);
             } else {
-                cap[k]=h*y-(sign>0 ? 0. : (A-t)/(32*n*n));
+                cap[k]=origin ? h*y+sign*2.1/(8*n*n) : h*y-(sign>0 ? 0. : (A-t)/(32*n*n));
             }
         }
         return mass(cap);
     }
 };
+void six(int kind) {
+    constexpr int n=64,q=40;
+    const Junction<1> upper(n,true,kind),top(n,false,kind);
+    const Junction<-1> lower(n,true,kind),loose(n,false,kind);
+    printf("%d %d %.12f %.12f %.12f\n",n,q,lower.mass(nullptr),upper.mass(nullptr),top.mass(nullptr));
+    #pragma omp parallel for schedule(dynamic)
+    for(int i=-4*q-1;i<=3*q;i++) {
+        const double t=double(i)/q;
+        const double x=upper.cdf(t,3.6743,0,q);
+        const double w=lower.cdf(t,3.6743,0,q);
+        const double y=loose.cdf(t,3.6742,0,q);
+        const double z=lower.cdf(t,3.6742,3,q);
+        printf("%d %.12f %.12f %.12f %.12f\n",i,w,x,y,z);
+    }
+}
+// Raw probability of an absolute-search tube. Contact type a=48,
+// 24 or 12 at the inherited end. At the new end a=6.
+template<int sign> struct Tube {
+    int n,kind;
+    double U[2][257];
+    Row<sign> prev[2]{};
+    Tube(int rate,int k,bool low):n(rate),kind(k) {
+        for(int side=0;side<2;side++) {
+            const double a=side?6.:kind, M=a==48 ? 49./48 : 1.;
+            const double D=a==48 ? sqrt(3.)/8 : 0.;
+            auto wall=U[side];
+            for(int j=0;j<=2*n;j++) {
+                const double x=double(j)/n,h=sqrt(1-sq(1.5*x/a));
+                const double q=.5-M/(2*(1+h));
+                wall[j]=D*x+3*sqrt(3.)/8*q*x*x-(low && j ? .163/(n*n) : 0);
+            }
+            Row<sign> tmp[2]{};
+            for(int j=1;j<n;j++) {
+                auto& g=tmp[j%2];
+                g.init(n,wall[j],wall[j+1]-wall[j]);
+                if(j==1) {
+                    for(int b=0;b<g.n;b++)
+                        g.v[b]=2*n*(g.gap[b]+sign*1.e-9)*norm*sqrt(n)*envelope<sign>(.5*n*sq(g.x[b]));
+                } else g.move(tmp[1-j%2],n);
+                g.weight();
+            }
+            prev[side]=tmp[(n-1)%2];
+        }
+    }
+    double mass(double t,bool changed=false) const {
+        const bool tube=t>0;
+        double B[129],C[129],A=3*sqrt(3.)/4;
+        for(int i=0;i<=n;i++) {
+            const double h=sqrt(1-.25*sq(1-double(i)/n)), r=1-.1*A*h;
+            const double p=changed ? 2*t/(r+sqrt(r*r+.2*t)) : t;
+            C[i]=h*(p-A*h)+(sign>0?.30:-1.2)/(8*n*n);
+            B[i]=-h*(t+A*h)-(sign>0?1.6:0.)/(8*n*n);
+        }
+        Row<sign> fin[2]{};
+        for(int side=0;side<2;side++){
+            Row<sign> tmp[2]{};
+            auto wall=U[side]+n;
+            for(int i=0;i<=n;i++) {
+                auto& g=i==n?fin[side]:tmp[i%2];
+                double roof=wall[i];
+                if(i==n)roof=min(U[0][2*n],U[1][2*n]);
+                if(tube)roof=min(roof,C[i]);
+                if(tube)assert(roof-B[i]>=1.15);
+                g.init(n,roof,.125,tube?B[i]:-tail);
+                if(!i) {
+                    g.gaps(wall[i]);
+                    g.move(prev[side],n);
+                    if(tube)g.gaps(roof);
+                } else {
+                    auto& old=tmp[1-i%2];
+                    if(tube) {
+                        const double a=min(C[i-1],wall[i-1]),b=min(C[i],wall[i]);
+                        bool take=wall[i-1]+wall[i]<C[i-1]+C[i];
+                        const double x=sign<0?a:take?wall[i-1]:C[i-1],y=sign<0?b:take?wall[i]:C[i];
+                        assert(abs(x-y)<.12 && abs(B[i]-B[i-1])<.12);
+                        old.gaps(x);
+                        g.gaps(y);
+                        g.strip(old,n,B[i-1],B[i]);
+                    } else {
+                        g.gaps(wall[i]);
+                        g.move(old,n);
+                    }
+                }
+                if(i<n)g.weight();
+            }
+        }
+        auto& l=fin[0];auto& r=fin[1];
+        assert(l.n==r.n);
+        double mass=0;
+        for(int i=0;i<l.n;i++)mass+=l.v[i]*r.v[i]*l.wt[i];
+        return mass*(1+sign*1.e-9);
+    }
+};
+void saving(int kind) {
+    assert(kind==12 || kind==24 || kind==48);
+    constexpr int n=64,q=100;
+    Tube<-1> lo(n,kind,true);
+    Tube<1> hi(n,kind,true),den(n,kind,false);
+    printf("%d %d %d %.12f\n",n,q,kind,den.mass(0));
+    #pragma omp parallel for schedule(dynamic)
+    for(int i=3*q/4-1;i<=9*q/4+1;i++) {
+        double t=double(i)/q;
+        double x=lo.mass(t),y=hi.mass(t),z=lo.mass(t,true);
+        printf("%d %.12f %.12f %.12f\n",i,x,y,z);
+    }
+}
 void children() {
     constexpr int n=64,q=40;
     const Junction<1> upper(n,true),top(n,false);
@@ -279,5 +422,8 @@ void run() {
 int main(int argc,char** argv) {
     if(argc==1) Tilt::run();
     else if(argc==2 && !strcmp(argv[1],"--children")) Tilt::children();
+    else if(argc==2 && !strcmp(argv[1],"--six-old")) Tilt::six(1);
+    else if(argc==2 && !strcmp(argv[1],"--six-new")) Tilt::six(2);
+    else if(argc==3 && !strcmp(argv[1],"--saving")) Tilt::saving(atoi(argv[2]));
     else return 1;
 }

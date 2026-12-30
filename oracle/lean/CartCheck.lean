@@ -173,6 +173,9 @@ open OracleCount.Cart
 #print axioms Gate.junction_exceptions
 #print axioms Gate.junction_pair
 #print axioms Gate.centered_transfer
+#print axioms Gate.positive_saving
+#print axioms Gate.strip_separation
+#print axioms Gate.six_obstruction
 #print axioms Gate.contact_change
 #print axioms Gate.last_pair
 #print axioms Gate.last_single

@@ -183,7 +183,7 @@ fitted-trees	base	oracle/note/cart-limits.tex	7440	0
 fitted-trees	base	oracle/note/cart-width.tex	2804	0
 fitted-trees	base	oracle/note/priced-trees.tex	6936	0
 fitted-trees	base	oracle/notes/adaptive-splitting.md	2157	0
-fitted-trees	base	oracle/notes/cart-status.md	10583	43
+fitted-trees	base	oracle/notes/cart-status.md	10696	43
 fitted-trees	base	oracle/notes/cart.md	1833	0
 fitted-trees	proof	oracle/notes/cart-blocks.md	1901	0
 fitted-trees	proof	oracle/notes/cart-two.md	2958	2
@@ -204,7 +204,7 @@ fitted-trees	proof	oracle/notes/cart-central.md	968	0
 fitted-trees	proof	oracle/notes/cart-contact-sign.md	2252	2
 fitted-trees	proof	oracle/notes/cart-contact.md	1560	2
 fitted-trees	proof	oracle/notes/cart-finite.md	3276	4
-fitted-trees	proof	oracle/notes/cart-gate.md	8665	15
+fitted-trees	proof	oracle/notes/cart-gate.md	9993	17
 fitted-trees	proof	oracle/notes/cart-grid.md	719	2
 fitted-trees	proof	oracle/notes/cart-integral.md	1679	1
 fitted-trees	proof	oracle/notes/cart-jumps.md	709	0
@@ -517,11 +517,11 @@ fitted-trees	keep	oracle/sim/cart/gate/height_kernel.h	660	0
 fitted-trees	keep	oracle/sim/cart/gate/height_flux.h	280	0
 fitted-trees	keep	oracle/sim/cart/gate/height_profile.h	271	0
 fitted-trees	keep	oracle/sim/cart/gate/location.cpp	2864	0
-fitted-trees	keep	oracle/sim/cart/gate/contrast.cpp	842	0
-fitted-trees	keep	oracle/sim/cart/gate/contrast.py	344	0
+fitted-trees	keep	oracle/sim/cart/gate/contrast.cpp	1294	0
+fitted-trees	keep	oracle/sim/cart/gate/contrast.py	493	0
 fitted-trees	keep	oracle/sim/cart/gate/renewal.cpp	2530	0
 fitted-trees	keep	oracle/sim/cart/gate/short_images.h	451	0
 fitted-trees	keep	oracle/sim/cart/gate/short.cpp	547	0
 fitted-trees	keep	oracle/sim/cart/gate/pressure.txt	3088	0
-fitted-trees	keep	oracle/sim/cart/gate/test_cut_pressure.py	2822	0
+fitted-trees	keep	oracle/sim/cart/gate/test_cut_pressure.py	2837	0
 fitted-trees	keep	oracle/sim/cart/gate/height_parabola.h	312	0

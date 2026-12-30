@@ -9,6 +9,17 @@ import unittest
 
 
 class CutPressure(unittest.TestCase):
+    def test_six_ceiling(self):
+        L=F(3634242,1000000)
+        self.assertGreater(L**3,48)
+        self.assertGreater(12*F(3001,1000)/L,F(9909,1000))
+        self.assertGreater(12*F(3001,1000)/L-9+F(23012,10000),F(321,100))
+        exponent=32*F(103,100)**2
+        self.assertLess(128*4*8**2/sum(exponent**k/math.factorial(k)
+                                           for k in range(70)), F(1,10**9))
+        self.assertLess(F(36742,10000)**2,F(6**3,16))
+        self.assertGreater(F(36743,10000)**2,F(6**3,16))
+
     def test_junction(self):
         """Two contacts near a central split of the near-24 family."""
         self.assertLess(F(23997,1000)**3,16*F(2939,100)**2)

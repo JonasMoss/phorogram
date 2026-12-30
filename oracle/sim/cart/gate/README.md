@@ -179,6 +179,27 @@ The largest adjusted deficits over the two lists were 1.79865 and 1.78335 agains
 
 For the earlier charge from (20), a noiseless central pin leaves .745 per child when splitting the allowance equally. Reusing $\min(4,w^2)+b^2/5$ on the next generation gives a computed lower payment of .8039 on the child family, using the same calculation as (22) with $m=0$, $c=.15$, $k=2$ and the quadratic coefficient one. Use the unshifted inverse from (19). Thus the proposed next allowance of 1.548 at $b=w=0$ fell short on both meshes. This concerns this specific payment estimate and allocation. The unshifted rule is the last output column of the child calculation above. None of these simulations controls the continuous residuals.
 
+### Checking the pointwise obstruction
+
+**Computer-assisted.** For [the balanced chain at length 6](../../../notes/cart-gate.md#a-pointwise-obstruction-at-length-6), use the same compiled executable from this directory.
+
+~~~sh
+export OMP_NUM_THREADS=4
+for test in six-old six-new
+do
+    /tmp/cart-contrast --"$test" > "/tmp/cart-$test.txt"
+    python3 -B contrast.py --"$test" < "/tmp/cart-$test.txt"
+done
+for creator in 12 24 48
+do
+    /tmp/cart-contrast --saving "$creator" > "/tmp/cart-saving-$creator.txt"
+    python3 -B contrast.py --saving < "/tmp/cart-saving-$creator.txt"
+done
+python3 -B -m unittest test_cut_pressure.CutPressure.test_six_ceiling
+~~~
+
+The length-6 runs use the same columns as the child calculation with one changed polygon. The two computed lower bounds were .664709 and .675527 rounded down. The length-3 runs give two rates, the older creating length and the upper normalizer. Each following line gives a height index, lower and upper masses on the original two-sided tube and a lower mass on the enlarged tube, all using the same incoming polygon. The three savings in millionths were 556848, 557386 and 630395 respectively. The comparison excludes the specified pointwise use of the two computed payments. The conditional average in (23) remains open.
+
 ## Recorded results
 
 [pilot.csv](pilot.csv) has 47 rows and 98,304 draws counting all runs. Each draw averages the score over the entire terminal tree on its mesh. The equal-bin target is 3 and the sufficient test uses 3.001. The smallest recorded eight-cut mean is 3.1228040 at length 33 with two consecutive ancestors. The same state on the finer mesh gave 3.1761409. Selected results are below.
