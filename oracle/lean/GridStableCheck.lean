@@ -371,6 +371,12 @@ open OracleCount.GridCone
 #check visitCut.fee_bound
 #check visitSectionBudget.cuts
 #check VisitScheme.partners.cuts
+#check visitMeet.gap
+#check visitMeet.fee_bound
+#check visitMet
+#check visitMeetBound
+#check stable_visit_meet_bound
+#check VisitScheme.partners.meet
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1828,3 +1834,14 @@ open OracleCount.GridCone
 #print axioms VisitScheme.partners.sites
 #print axioms BestPath.visit_split
 #print axioms visit_turn_loss
+
+#print axioms visitMeet.overlap
+#print axioms visitMeet.gap
+#print axioms visit_interleave_small
+#print axioms visitSectionBudget.meet_bound
+#print axioms visitSectionBudget.meet
+#print axioms visitMeet.fee_bound
+#print axioms stable_visit_meet_bound
+#print axioms VisitScheme.partners.meet
+#print axioms visit_rim_bin
+#print axioms visit_turn_small
