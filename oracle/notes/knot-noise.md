@@ -8598,6 +8598,9 @@ For comparison, at 3,072 bins setting all prices to zero
 gave 1.0105 and 1.2327 on the same paths. A constant step
 $0.23h$ gave 0.9937 and 1.2123. These differences are small
 compared with the change from the matrix to the scalar sum.
+The [fixed-tilt comparison](#what-can-prices-alone-save-at-a-fixed-count)
+bounds the most that any choice of prices can save at this
+count, independently of the simulation.
 
 #### How much history a common correction needs
 
@@ -21550,14 +21553,15 @@ Both modes run the internal checks for the
 [conditional moments](#integrating-out-the-time-of-the-minimum).
 They check the [one-vector obstruction](#why-one-upper-vector-fails)
 and the [pressure matrix](#a-matrix-using-only-the-previous-duration),
-including [moving windows](#a-window-measured-from-the-preceding-cut)
-and [neighboring paths](#an-upper-bound-from-neighboring-paths).
+including [moving windows](#a-window-measured-from-the-preceding-cut),
+[neighboring paths](#an-upper-bound-from-neighboring-paths)
+and [price comparisons](#what-can-prices-alone-save-at-a-fixed-count).
 They also compare the [group sampler](#integrating-all-splits-on-the-same-cells)
 with direct enumeration and check the
-[distance sampler](#a-numerical-test-of-the-distance-rule)
+[distance sampler](#a-numerical-test-of-the-distance-rule),
+[fixed-count bounds](#locating-the-crossing-for-a-fixed-count)
 and [grouping constants](#measuring-the-grouping-constants).
-The [statistical test of group sizes](#testing-many-group-sizes-at-once)
-has its own replay command. Run the longer simulations separately as described
+Run the longer simulations separately as described
 in each section. Both modes also reproduce the
 [binary walks](#merging-paths-on-a-binary-walk) and
 [finite records](#learning-which-signs-to-remember) through
@@ -21565,6 +21569,33 @@ three steps per floor. Full adds the 48-sign calculation
 and the [second-order check](#using-two-preceding-cut-positions).
 The separate [block-length checker](#paying-for-a-path-one-observation-at-a-time)
 uses SciPy via `uv run oracle/sim/homogeneous/check-local-context.py`.
+
+**Replaying the statistical comparisons.** These tests use
+the committed samples. They run separately from Quick and Full.
+For the [seven-bin comparison](#a-statistical-comparison-at-the-same-count)
+run both drivers first for the matrix, then with `--span`
+for the scalar test. Compare the largest rejections and
+the upper log products with the values in that section.
+Use the original saved bits throughout. Replaying a sample
+provides no additional statistical evidence.
+
+~~~sh
+python3 oracle/sim/homogeneous/check-seven.py
+python3 oracle/sim/homogeneous/check-seven-upper.py
+python3 oracle/sim/homogeneous/check-seven.py --span
+python3 oracle/sim/homogeneous/check-seven-upper.py --span
+~~~
+
+For the [simultaneous matrix test](#testing-many-group-sizes-at-once)
+and the two [direct pressure tests](#a-lower-confidence-bound-for-the-continuous-score)
+use the following commands. The last needs Python 3.11 or later
+and uses `uv` to supply Python-FLINT.
+
+~~~sh
+python3 oracle/sim/homogeneous/check-group-confidence.py
+python3 oracle/sim/homogeneous/check-pressure-confidence.py
+uv run oracle/sim/homogeneous/check-lower-confidence.py
+~~~
 
 * **Quick** is the default. It checks the entries, builds the local
   binaries and verifies the [noise excess on three minimum widths](knot-stein.md#noise-on-three-minimum-widths-with-moving-endpoints).
