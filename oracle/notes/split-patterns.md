@@ -818,16 +818,47 @@ $c$ and use independence of the future increments. The resulting
 probability bound is uniform even for leaves reaching the ends of
 arbitrarily long intervals. No human has read this proof.
 
+**Lean.** [WindowBridge](../lean/Patterns/WindowBridge.lean)
+gives a probability argument using a fresh Brownian bridge.
+`Window.fill_law` keeps the path outside a fixed interval, including
+both endpoints, and fills it with the linear interpolant plus a
+rescaled independent standard bridge. This preserves the path law.
+`Window.bridge_support` gives positive mass to each uniform tube of
+positive radius around a continuous function vanishing at both ends.
+It follows by scaling [Brownian path support](../lean/HaarRisk/KnotFreeSupport.lean)
+to a long interval and subtracting the chord.
+
+[WindowPatch](../lean/Patterns/WindowPatch.lean), `Window.trials_of_forces`,
+proves the following reduction. Fix a finite old menu, target $u$,
+$0<\eta\le1$, tent parameters and positive tolerances and saving $g$.
+Suppose that on every base path satisfying the envelope at $c=12n+6$,
+with $12(n+1)\le L$, one can select a window $J$ of length in
+$[\eta,1]$ containing $c$. Require a saving of at least $g$ at
+activation for **every** path agreeing with the base outside the
+interior of $J$ and within the prescribed tolerance of the tent
+plus $W(c)$ on $[c-5,c+5]$. This is `Window.Forces`. Then
+`Window.Trials` holds with some $q>0$.
+
+Use the inward rounding of `Window.finite_shifts`. Each rounded window
+has a positive probability of matching its tent. Take the minimum $r$
+over the finite list, after tightening the base tolerance for the
+interpolant. For each base path at least one window works. With a
+single fresh bridge, the union of the successful replacements has
+probability at least $pr$ by integration. Each of its $N$ events has
+the original probability of a saving, so $q=pr/N$ works. This is
+`Window.resample`. The choice of window need not be measurable.
+No human has read these proofs.
+
 ### Lean work remaining
 
 [Section 7.1](#71-equality) settles equality for finite menus in Lean.
 Two parts of Theorem 10 still rely on the paper proof reviewed by
 two AI agents. No human has read it.
 
-* **Strict gain.** Prove `Window.Trials` for an invisible target.
-  Use `Window.envelope` to control long leaves and pay for replacing
-  short subtrees. Compare offers after replacing a bridge inside
-  the selected window and bound the probability of success.
+* **Strict gain.** Prove the pathwise statement `Window.Forces`.
+  Use the envelope to bound the replacement cost at nodes meeting
+  the target, choose the first node of length at most one on a
+  branch through the center, and charge the excess shifted cost.
 * **General menus.** The countable reduction at the start of section 7
   and the extension of the Brownian profile argument beyond finite
   menus are still on paper.
