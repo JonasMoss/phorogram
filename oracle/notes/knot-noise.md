@@ -5243,6 +5243,242 @@ discards less than $\rho/4$, by almost sure continuity.
 Integrating the last inequality, or its square root, gives
 the asserted exponential growth.
 
+#### What half a floor of increments can certify
+
+**Theorem (Paper).** At $d=1.9$ and zero price use floor
+units and $b=d^2/12$. Let $F$ be a finite sum of integrable
+functions, each using only the Brownian increments on an
+interval of length at most $1/2$. The intervals are deterministic,
+may overlap and can cover the whole window. If $F\le Q_{23}$
+almost surely, then
+$$
+ EF\le b+10^{-12}.
+$$
+Even allowing $F\le Z^{\rm ex}_{6d,d}$ instead gives
+$EF<0.335$. A summand can also use the separate increments
+on several intervals whose interiors project to disjoint arcs
+modulo $1/2$, each interval of length at most $1/2$. This does
+not allow the increments in the intervening gaps. The result
+concerns additive certificates. A path-dependent maximum of
+the sums or a term depending on a distant initial height need
+not satisfy it. An independent AI agent checked the proof.
+No human has read this.
+
+**Coupling.** Take Brownian motion $X$ on $[0,1/2]$ and
+repeat periodically the path
+$$
+ B(t)=X(t),\qquad B(t+1/2)=X(1/2)-X(t)
+ \quad(0\le t\le1/2).
+$$
+On each set of intervals used by a summand, the increments
+have their true joint law. To transfer almost-sure inequalities,
+mesh the half period including all interval endpoints modulo
+$1/2$, copy the mesh throughout the window and refine it.
+Multiply every copied increment by $\sqrt{1-\epsilon^2}$
+and add $\epsilon$ times an independent Brownian increment
+of the same duration, independently at every copy. Fill in
+independent standard bridges of the indicated lengths.
+After anchoring at $-6$ this law is absolutely continuous
+with respect to Brownian motion since its mesh increments
+have a nonsingular Gaussian density. It still gives each
+summand its exact law. Let $\epsilon\downarrow0$ with the
+mesh size. The paths converge uniformly in probability to
+$B$ with uniformly bounded fourth moments of the supremum,
+by continuity of $X$ and by using a single independent Brownian
+motion for the fresh increments and bridge residuals.
+
+**The cheap lattice.** The oscillation in one period is
+$R=\sup_{0\le t\le1/2}|2X(t)-X(1/2)|$. At $R\le5.8$, take
+unit bins with cuts of phase $\theta$ where the noise equals
+$H=\min B+\min(0.24,R)$. Use $\theta+i$, $-5\le i\le4$,
+$0\le\theta<1$. Then the central cost is $b$. Every triple
+passes strictly against two bins, since $-0.24\le B(t)-H\le5.56$
+lies strictly between $T(w/2\pm\sqrt{2w/3})$ for
+$T=d^{3/2}$ and $2\le w\le9/4$, as in the
+[unobserved phase argument](#certificates-that-leave-one-phase-unobserved).
+Three-bin replacements are frozen. Compactness of the split
+intervals keeps all wins strict on sufficiently close paths.
+
+For the full score, on $R\le2.618<T$ use a phase at the
+minimum. For any rival width $l\ge1$ with endpoint noise
+heights $r,s\in[0,R]$ relative to this minimum,
+$$
+ (r-s)^2/l\le R(r+s)/l\le Tl(r+s).
+$$
+Summed over the competing list this bounds its pure noise
+gain by its linear loss, by summation by parts. Its deterministic
+score loss is at least $T^2(9^3/8^2-9)/12$ for at most eight
+bins. Nine bins are frozen. Hence the same list still maximises
+the full score at its endpoints on sufficiently close paths.
+
+**Tails.** For any oscillation $R$ the upper cost
+$4b+R^2/d$ holds for every list with widths in $[1,2]$.
+An exact optimum with these widths exists by splitting
+overlong bins. Thus, taking an almost surely convergent
+subsequence of the regularisations and using uniform
+integrability, the excess over $b$ in the expectation
+is at most
+$$
+ E[(3b+R^2/d)\,1_{\{R>r\}}]
+ \le \frac8{\sqrt\pi}
+ \int_r^\infty (3b z^2+z^4/d)e^{-z^2}\,dz
+$$
+at $r=5.8$ and $r=2.618$ respectively. Indeed
+$2\max X-X(1/2)$ has density $4z^2e^{-z^2}/\sqrt\pi$
+for $z>0$. Integrate the reflection density of the maximum
+and endpoint over the possible maxima from zero to $z$.
+Use both signs. The integrals of $z^2,z^4$ against this
+exponential are at most
+$(r/2+1/(4r))e^{-r^2}$ and
+$(r^3/2+3r/4+3/(8r))e^{-r^2}$ by parts. The stated bounds
+follow from $\sqrt\pi>1.77$ and $e^{r^2}>3\cdot10^{14},945$
+respectively, for instance by the Taylor sum through degree 50.
+
+#### A full floor of increments still falls short
+
+**Theorem (Paper).** At $d=1.9$ and zero price let
+$P=1+1/60000$ in floor units. Allow a finite sum $F$ of integrable
+functions of the increments, each on a deterministic interval
+of length at most $P$, with arbitrary overlaps. Even for the
+[exact minimum at unknown endpoints](#finite-windows-with-unknown-endpoints),
+$$
+ F\le Z^{\rm ex}_{6d,d}\text{ almost surely}
+ \quad\Longrightarrow\quad
+ E F<0.8252<r_* .
+$$
+In particular this applies to lower bounds on $Q_{23}$. For
+intervals of length at most one, the same holds for an integral
+of such local terms with integrable absolute values in the
+product measure. An independent AI agent checked the proof.
+No human has read this.
+
+**Why the extra fraction matters.** Repeat the **increments**
+of a Brownian motion of duration $P$, using the positive sign
+in each copy. As in the [half-floor construction](#what-half-a-floor-of-increments-can-certify),
+the approximating laws preserve every marginal in the sum.
+For the assertion about integrals use a uniform mesh of step
+$P/n<P-1$, extending the path to a union of whole periods
+covering the window before restriction. An interval of length
+one meets at most $n$ consecutive cells in positive length.
+Those mesh increments are independent, and the fresh bridges
+are independent too. Fubini applies under every approximating
+law. We bound the limiting upper mean of the exact minimum
+under these laws.
+
+Write $e=P-1$, $T=d^{3/2}$, $A=d^3/12$. In floor units the
+repeated path has a linear drift of slope $N(0,1/P)$ plus
+a periodic Brownian bridge independent of that slope. Reflect
+time through the origin for a negative slope. This preserves
+all score comparisons and the central loss, reversing the
+endpoint strips. The resulting slope $D$ is half-normal. It
+is independent of the oriented bridge, whose law is unchanged.
+The drift drops out of comparisons at fixed ends.
+
+Subtract the bridge minimum. Reading cyclically from this
+minimum gives an excursion $E$ of duration $P$, independent
+of the uniform phase of the minimum. It has the law of the
+length of a three-dimensional Brownian bridge. Indeed apply
+the [two sides of a minimum](critical-curve.md#2-two-sides-of-a-brownian-minimum)
+with both endpoints zero. Integrating the joint density
+$2H_s(a)H_{P-s}(a)/\varphi_P(0)$ in the depth $a$ gives $1/P$.
+Conditionally on time $s$ the depth has the Maxwell distribution
+of the radius at time $P-s$. The two radial bridges, joined at
+that radius, have the claimed law by rotation invariance.
+
+**Orienting the unit lattice.** Let $1+\theta$ be the first
+minimum at or after $1$, so $\theta$ is uniform on $[0,P)$.
+For $0\le\theta<1$ use cuts $\theta+i$, $-5\le i\le4$.
+Their bridge heights are
+$$
+ E_n=E(ne\bmod P),\qquad n=1-i,\quad -3\le n\le6,
+$$
+since a step backwards by one advances the phase by $e$.
+In particular $E_0=0$. Moving to the right on the three central
+bins, the noise increments are $D+E_n-E_{n+1}$ for $n=2,1,0$.
+The cost multiplied by $d$ is
+$$
+ A+\tfrac12\sum_{n=0}^2 w_n(D+E_n-E_{n+1})^2,\qquad
+ (w_0,w_1,w_2)=(1-\theta,1,\theta).
+$$
+Retain this whole nonnegative expression when $\theta<1$,
+including on failures of the score test. Its mean, with zero
+on $\theta\ge1$, is at most
+$$
+ A+1/P+3e-\frac{\sqrt{2/(\pi P)}}{2P}
+       (m_2+m_3-m_1),\qquad
+ m_j=2\sqrt{2je(1-je/P)/\pi}.
+$$
+Indeed $m_j=\mathbb E[E_j]$ for $j=1,2,3$. The squared radial increments
+have expectation at most $3e$ by the reverse triangle inequality
+and the vector bridge variance. The subtracted term exceeds
+$0.00555$. This gain is of order $\sqrt e$, whereas the mean
+squared increment cost is of order $e$.
+
+**Keeping the lattice optimal.** Require also $M=\max E\le T$
+and $E_n\le5.7\sqrt{|n|e}$ at the nine nonzero indices.
+The eight interior heights sum to at most
+$5.7\sqrt e(1+\sqrt2+\sum_{j=1}^5\sqrt j)<0.252$.
+An alternative with at most eight bins loses at least
+$T^2(9^3/8^2-9)/12>1.366$ in pure signal score. Write $r,s$
+for the bridge heights on an edge of length $l$. Up to
+a common term the rest of its score is
+$$
+ (r-s)^2/l-Tl(r+s).
+$$
+The rival's contribution is nonpositive since $0\le r,s\le T$
+and $l\ge1$. On the lattice the loss is at most $T$ times
+twice the interior sum plus $T$ times the two end heights.
+We can omit the end heights here at a cost of at most their
+**squares**. Indeed leave the two terms $-Tr$ at the ends
+in both scores and bound each rival edge square by
+$(r-s)^2/l\le(r^2+s^2)/l$. The remaining interior terms
+are nonpositive. Thus it suffices that
+$$
+ 2T(0.252)+9(5.7)^2 e<1.366 .
+$$
+Nine bins are frozen. This gives strict victory also on
+sufficiently close paths.
+
+**Failure cost.** Denote the union of the phase, height and
+maximum failures by $G$. At a nonzero index the Maxwell
+tail is at most
+$\sqrt{2/\pi}(5.7+1/5.7)\exp(-5.7^2/2)<4.2\cdot10^{-7}$.
+For $x\ge T$, the bridge range has tail
+$$
+ \Pr(M>x)=2\sum_{j\ge1}(4j^2 x^2/P-1)\exp(-2j^2 x^2/P).
+$$
+Indeed integrate the probability of staying in $[-a,x-a]$
+over $0\le a\le x$. The image formula for the killed bridge
+gives
+$E[(x-M)_+]=x\sum_{j\in\mathbb Z}\exp(-2j^2 x^2/P)
+-\sqrt{\pi P/2}$, since the reflected terms tile the line
+on integration. Differentiate on compact subintervals of
+$x>0$. With $v=T^2/P$ this gives
+$$
+ \Pr(M>T)<0.000059,\qquad
+ E[(M^2-T^2)_+]=
+ 2P\sum_{j\ge1}(2v+1/(2j^2))\exp(-2j^2v)<0.000032 .
+$$
+For example $6.8588<v<6.859$. Bound the exponentials by
+$(1.104\cdot10^{-6})^{j^2}$ and sum from $j=2$ by a geometric
+bound. The exponential comparisons here and in the Maxwell
+tail follow by Taylor sums through degree 60 for the positive
+exponents, using $3.14159<\pi<3.14160$.
+
+Every list with widths in $[1,2]$ has cost times $d$ bounded
+by $4A+2D^2+2M^2$. On paths converging uniformly to this one
+the same bound holds up to a vanishing error, using the
+increments over lengths at least one. An exact winner in
+this width range exists by splitting. Pass to an almost surely
+convergent subsequence as in the half-floor proof.
+Since $G$ is independent of $D$, its extra cost in the upper
+mean is bounded by
+$$
+ (4A+2+2T^2)\left(e+9(4.2\cdot10^{-7})+0.000059\right)
+ +2(0.000032)<0.00151.
+$$
+Consequently $d E F\le A+1/P+3e-0.00555+0.00151<1.9(0.8252)$.
+
 #### Trying the pooled loss against unknown endpoints
 
 **Proposition (Paper).** At zero price use the lists passing
