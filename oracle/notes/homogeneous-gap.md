@@ -3662,8 +3662,10 @@ at this pair gives a lower test with an explicit time
 correction. Its two long-run scores can be bounded separately.
 Start with the [sufficient numerical targets](knot-noise.md#what-remains-to-certify)
 and the [duration matrices](knot-noise.md#keeping-the-best-split-inside-each-group)
-for the upper score. The [separate estimates](knot-noise.md#a-matrix-using-only-the-previous-duration)
-are **Simulation**. The [one-cell vector comparison](knot-noise.md#bounding-the-mean-with-a-finite-list-of-vectors)
+for the upper score. The [direct pressure tests](knot-noise.md#a-lower-confidence-bound-for-the-continuous-score)
+clear the comparison at this tuning (**Simulation**) using the
+continuous score for the lower bound. Both deterministic
+bounds are open. The [one-cell vector comparison](knot-noise.md#bounding-the-mean-with-a-finite-list-of-vectors)
 is an alternative with a [sharp size estimate](knot-noise.md#averaging-several-next-vectors)
 for the averaged upper bound.
 

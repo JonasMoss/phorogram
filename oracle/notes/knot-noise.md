@@ -13,8 +13,8 @@ would therefore give a uniform gap. The [score derivatives](#risk-from-the-width
 give a strict lower bound for risk. The [curvature inequality](#curvature-along-rays-of-prices)
 forces the bias to exceed a third of the risk at any minimiser.
 
-At width $1.9$ and price zero the comparison with equal bins
-is open. The [cell test](#a-one-sided-test-using-the-minimum-in-each-cell)
+At width $1.9$ and price zero a deterministic comparison
+with equal bins is open. The [cell test](#a-one-sided-test-using-the-minimum-in-each-cell)
 bounds the continuous risk using the difference of two expected
 scores and an explicit time correction. Both scores can be
 [updated one cell at a time](#reading-one-cell-at-a-time).
@@ -32,7 +32,10 @@ gives a one-sided lower endpoint of 1.2365 even with
 both parameters free (**Simulation**).
 A [direct test](#direct-confidence-bound-for-the-upper-pressure)
 gives a statistical upper endpoint of $0.867190$ for
-$P_G$ at error level $10^{-12}$ (**Simulation**). [Counting the relevant spans](#the-error-for-a-fixed-bin-count)
+$P_G$ at error level $10^{-12}$ (**Simulation**). Combining
+it with a [continuous lower score](#a-lower-confidence-bound-for-the-continuous-score)
+clears the equal-bin benchmark at this one tuning
+(**Simulation**). [Counting the relevant spans](#the-error-for-a-fixed-bin-count)
 explains why grouping by a fixed number of bins costs
 an extra factor of $\sqrt{\log k}$ compared with
 [grouping by distance](#ending-a-group-at-a-prescribed-distance)
@@ -6389,8 +6392,21 @@ between consecutive group sizes.
 
 #### A lower confidence bound for the continuous score
 
-**Protocol (Simulation).** Test the unperturbed continuous
-pressure $P_0$ at width $d=1.9$. By [(EX)](#measuring-what-one-extra-interval-contributes)
+**Result (Simulation).** At $d=1.9$ the lower test gives
+$P_0>1.701864$ at error level $10^{-12}$ for the unperturbed
+continuous pressure. Combining this with the
+[upper test](#direct-confidence-bound-for-the-upper-pressure)
+gives the one-sided result
+$$
+ R(1.9,0)>1.701864-0.867190-(19/160)^2/6>0.832323>r_*
+$$
+at combined error level $2\cdot10^{-12}$ under the independent
+uniform bit model. The [loss sample](#refine-only-the-affordable-continuations)
+gives a larger endpoint by another method. The interest here
+is that the two pressures work separately. Neither the
+deterministic inequality nor a uniform comparison follows.
+
+By [(EX)](#measuring-what-one-extra-interval-contributes)
 and the rounding argument in
 [(MC)](#a-one-sided-test-using-the-minimum-in-each-cell),
 $$
@@ -6400,7 +6416,7 @@ For this comparison we can test $P_0$ directly. It suffices
 to exhibit scores on admissible continuous partitions between
 deterministic endpoints. This procedure does not test $P_F$.
 
-Use $N=16\,384$, $T=Nh$, 20 independent batches, $M=1536$
+**Protocol.** Use $N=16\,384$, $T=Nh$, 20 independent batches, $M=1536$
 paths per batch and $\lambda=700$. For each $z$ from 1.68
 through 1.72 in steps of $10^{-6}$, reject $P_0\le z$ only
 if the product of the factors below exceeds $10^{12}$.
@@ -6414,7 +6430,13 @@ took one fresh [seed](../sim/homogeneous/local-lower-seed.bin)
 of 2,621,480 bytes in one call to `os.urandom`. Any failure gives
 nonrejection. Do not draw another seed. An independent
 AI agent reviewed the proof and code. No human has read this.
-The validation is pending. Replay the fixed file using
+
+**Replay.** The 20 batch scores average at least 1.706124.
+At the reported endpoint the product rounded down is
+1,005,777,338,675. Even replacing each batch score by its
+printed floor in millionths gives a product above
+1,002,588,876,151. At 1.701865 the product using the original
+scores rounds up to 998,675,011,953. Replay the fixed file using
 
 ~~~sh
 uv run oracle/sim/homogeneous/check-lower-confidence.py
@@ -20062,7 +20084,12 @@ a continuum probability.
 
 #### What remains to certify
 
-**Target at one tuning.** The first goal is $R(1.9,0)>r_*$.
+**Target at one tuning.** The goal is a deterministic
+proof of $R(1.9,0)>r_*$. The
+[continuous score test](#a-lower-confidence-bound-for-the-continuous-score)
+clears this comparison statistically (**Simulation**) using
+$P_0$ directly. A deterministic bound on $P_0$ would also
+suffice in place of the lower graph bound below.
 The [cell test](#a-one-sided-test-using-the-minimum-in-each-cell)
 splits it into two expectations. Both are long-run maximum
 scores per unit length, called pressures here. At $m=16$ try
