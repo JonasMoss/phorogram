@@ -461,6 +461,15 @@ open OracleCount.GridCone
 #check BestPath.visit_chord_compare
 #check BestPath.visit_chord_positive
 #check BestPath.visit_chord_order
+#check stable_visit_mandatory
+#check Route.visit_switch
+#check stable_visit_signed_turns
+#check Route.visit_reset_select
+#check visitTurnCover.reset_price
+#check visitTurnCover.reset
+#check stable_visit_reset
+#check BestPath.visit_copy_zero
+#check VisitSections.copies.zeroBest
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -2250,3 +2259,29 @@ open OracleCount.GridCone
 #print axioms BestPath.visit_chord_compare
 #print axioms BestPath.visit_chord_positive
 #print axioms BestPath.visit_chord_order
+
+#print axioms visitAvoid.iff_costs
+#print axioms visitAvoid.congr
+#print axioms visitAvoid.used
+#print axioms measurableSet_visitAvoid
+#print axioms stable_visit_mandatory
+#print axioms stable_visit_reset
+#print axioms visitInside.sum
+#print axioms Route.visit_inside_card
+#print axioms visitTurnCover.reset_charge
+#print axioms Route.visit_reset_clean
+#print axioms visitResetClean.shift
+#print axioms visitTurnCover.nested
+#print axioms BestPath.visit_copy_zero
+#print axioms VisitSections.copies.zeroBest
+#print axioms Route.visit_replace
+#print axioms Route.visit_reset_pins
+#print axioms visitTurnCover.reset_price
+#print axioms visit_interval_cuts
+#print axioms Route.visit_reset_select
+#print axioms visitTurnCover.reset
+#print axioms stable_visit_signed_turns
+#print axioms visitSwitch.congr
+#print axioms measurableSet_visitSwitch
+#print axioms Route.visit_switch
+#print axioms visit_switch_prob
