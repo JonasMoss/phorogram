@@ -30,7 +30,10 @@ gives $P_G<1.175$ (**Computer-assisted** for both results).
 The seven-bin [lower](#a-sharper-statistical-test-at-seven-bins)
 and [upper](#an-upper-confidence-endpoint-for-seven-bins)
 tests place the optimised matrix threshold between 1.2365
-and 1.247 (**Simulation**).
+and 1.247. With the same count,
+[keeping only the span and pricing the ends](#a-statistical-comparison-at-the-same-count)
+brings the threshold below 1.195 (**Simulation** for the
+joint comparison).
 A [direct test](#direct-confidence-bound-for-the-upper-pressure)
 gives a statistical upper endpoint of $0.867190$ for
 $P_G$ at error level $10^{-12}$ (**Simulation**). Combining
@@ -7405,10 +7408,20 @@ The same differentiation and convexity arguments apply.
 
 #### A statistical comparison at the same count
 
-**Protocol (Simulation).** Test the scalar threshold
-$z_7^\circ$ at $1.195$. This would separate it from the
-[original matrix](#an-upper-confidence-endpoint-for-seven-bins)
-at exactly seven bins. Use the same lattice, $\beta,v,\tau$,
+**Result (Simulation).** At exactly seven bins the
+[priced span test](#keeping-only-the-span-for-a-fixed-count)
+improves the threshold by more than 0.0415 compared with
+the [original matrix](#an-upper-confidence-endpoint-for-seven-bins).
+The validation gives
+$$
+ z_7^\circ<1.195<1.2365\le z_7<1.247
+$$
+at joint error level $10^{-12}$ under the independent uniform
+bit model. The scalar log product lower bound was 85.702005
+against a threshold of 33. This comparison by itself does not
+establish whether the scalar rule reaches $0.872$.
+
+**Protocol.** Fix $z=1.195$. Use the same lattice, $\beta,v,\tau$,
 rounding rules and cell proposal as in that upper test.
 The changes are in the [driver](../sim/homogeneous/check-seven-upper.py)
 and [integer calculation](../sim/homogeneous/check-seven-upper.cpp).
@@ -20870,8 +20883,11 @@ a smaller one using the [height menu](#reading-one-cell-at-a-time).
 **First calculation to try.** On the upper side, use
 [groups of bins](#keeping-the-best-split-inside-each-group).
 The [moving windows](#a-window-measured-from-the-preceding-cut)
-exclude all sizes up to 33. A [statistical test](#testing-many-group-sizes-at-once)
-gives evidence against sizes through 3,072 (**Simulation**).
+exclude all sizes up to 33 for the original matrix. The
+[priced span rule](#a-statistical-comparison-at-the-same-count)
+performs better at seven bins (**Simulation**).
+A [statistical test](#testing-many-group-sizes-at-once)
+gives evidence against the original matrix through 3,072 bins (**Simulation**).
 The [direct score test](#direct-confidence-bound-for-the-upper-pressure)
 gives evidence for the budget and for all sizes from
 4,000,000 on (**Simulation**). The [squared norm test](#using-two-preceding-cut-positions)
