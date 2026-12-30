@@ -577,6 +577,30 @@ $$
  e(W_0+w)\ge e(W_0)+\beta s^3+5d .
 $$
 
+**Lean.** [WindowPath](../lean/Patterns/WindowPath.lean) checks the
+local comparison including the noise. Use coordinates relative to
+$J$, with physical length $s$. Write $w$ for the path in these
+coordinates. The cost of a cell of relative width $b$ is
+$s^3 b^3/12+(\Delta w)^2/(sb)$.
+
+`Window.separate` proves the following for each invisible target tree,
+$\eta>0$ and length bound $B>0$. There are $a,H,\delta,g>0$ such
+that for every $\eta\le s\le1$, every old tree and every range
+$[L,U]$ with ends marked by that tree, containing $[0,1]$ and of
+physical length at most $B$, the following holds. If $w$ is within
+$\delta$ of the tent above throughout $[L,U]$, the old cost on that
+range alone exceeds the target cost on $[0,1]$ by at least $g$.
+The tent is zero off $[0,1]$. The same statement applies after
+centering the path by a constant, since costs use increments.
+
+For a distant cut, sum $2v-b'\le v^2/b'$ from $L$ to the cut,
+with increment $v$ and physical width $b'$. This needs a larger
+$H$ than the Cauchy–Schwarz estimate but works for every old tree.
+If there is no distant cut, use the clipped bias bound. On the target tree
+the noise is at most $4\delta^2/(\eta m^2)$.
+`Window.third_separation` gives an example with $S$ halving and
+$T$ allowing halving and thirds. No human has read these proofs.
+
 **Probability and summation.** Put $D=R+2$. The two processes
 $W(c+t)-W(c)$ and $W(c-t)-W(c)$, each run out to its respective
 boundary, are independent Brownian motions under the original law.

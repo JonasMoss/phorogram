@@ -5,6 +5,7 @@ public import Patterns.GroupRisk
 public import Patterns.Third
 public import Patterns.WindowTransfer
 public import Patterns.WindowGap
+public import Patterns.WindowPath
 
 /-! # The recursive oracle that cuts into several pieces
 
@@ -27,6 +28,7 @@ The files are:
 * `Cells`, `Visibility`, `Third`: visibility transfers log periods, with an obstruction for thirds.
 * `WindowCost`, `WindowTransfer`: lower bounds on large intervals pass to visible trees.
 * `WindowGap`: a missing mark forces excess bias unless there is a distant cut.
+* `WindowPath`: a continuous path separates an invisible partition from all old trees.
 * `Group`, `GroupRisk`: adding a missing split can have vanishing mean advantage.
 * `Prune`, `Value`: short nodes can be pruned, wide bins can be cut, and few trees remain.
 * `Transfer`: the risk changes little if the signal and the noise change little.
