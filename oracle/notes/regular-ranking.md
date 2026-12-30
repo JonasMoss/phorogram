@@ -1419,3 +1419,20 @@ This leaves the stochastic comparison of the proxy and the control
 of counts outside the menu open in Lean.
 Build with <code>lake build RegularSecond.AIC.LogTilt</code>.
 No human has read this proof.
+
+**Lean.** On a common refinement of size $M$, put
+$v_j=p_j+[H((j+1)M/m)-H(jM/m)]/n$. For the centered empirical
+cumulative counts this recovers $u_j$ by
+[<code>LogScore.grid_data</code>](../lean/RegularSecond/AIC/LogBridge.lean).
+If $H$ differs from those counts by at most $d$ in supremum norm,
+[<code>LogScore.linear_bridge</code>](../lean/RegularSecond/AIC/LogBridge.lean)
+bounds the change in the linear term by $Cd/n$.
+Summation by parts uses the bounded total variation of the log
+heights, since $\log$ is $1/c$-Lipschitz above $c$.
+[<code>LogScore.quadratic_bridge</code>](../lean/RegularSecond/AIC/LogBridge.lean)
+bounds the change in $Z_m$ by $2n^{-7/8}$ when
+$|u_j-p_j|\le\delta p_j$, $2d\le\delta^2np_j$ for every cell
+and $\delta=n^{-7/24}\le1/2$. Indeed $|u_j-v_j|\le\delta^2p_j$,
+so factoring the difference of squares costs at most $2\delta^3p_j$
+per cell. Build with <code>lake build RegularSecond.AIC.LogBridge</code>.
+No human has read this proof.
