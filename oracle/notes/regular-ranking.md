@@ -1503,3 +1503,20 @@ enough, for every common refinement and $0<\varepsilon\le1$.
 Here $J_1$ is the uniform-density kernel integral from the
 squared-error proof. Build with <code>lake build RegularSecond.AIC.LogRatio</code>.
 No human has read this proof.
+
+**Lean.** Write $A_m(i,j)=H_m(i,j)\sqrt{p_{M,i}p_{M,j}}/
+(2np_{m,b_m(i)})$ for the symmetric matrix on a common refinement.
+[<code>LogScore.matrix_form</code>](../lean/RegularSecond/AIC/LogMatrix.lean)
+identifies the centered white quadratic $Z^W_m-m/(2n)$ with
+<code>gForm</code> for $A_m$ and zero linear coefficient.
+In the Gaussian covariance convention of the maxima theorem,
+[<code>LogScore.matrix_cov</code>](../lean/RegularSecond/AIC/LogMatrix.lean)
+and [<code>LogScore.matrix_var</code>](../lean/RegularSecond/AIC/LogMatrix.lean)
+give exactly
+$$
+ \operatorname{gCov}(A_m,A_k)=\frac{k}{2n^2}J_f(M,m,k),\qquad
+ \operatorname{gVar}(A_m)=\frac{m}{2n^2}.
+$$
+The second identity uses the sum of the fine masses in each
+coarse cell. Build with <code>lake build RegularSecond.AIC.LogMatrix</code>.
+No human has read this proof.
