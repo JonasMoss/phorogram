@@ -1662,3 +1662,28 @@ Indeed $|ijP(b_i b_j)|\le i^2P(b_i^2)+j^2P(b_j^2)$ stays bounded.
 The three extra terms carry factors $k/M,m/M,mk/M^2$.
 Build with <code>lake build RegularSecond.AIC.LogRefine</code>.
 No human has read this proof.
+
+**Lean.** Assume <code>UnitH1</code> and $f\ge c>0$ on $(0,1]$.
+Take $a=a_n=(nJ/6)^{1/3}$, $V=a/(2n^2)$ and a common refinement
+$M_n\ge n$ divisible by the counts near $a$.
+For every fixed real $t$, as $m/a,k/a\to1$,
+[<code>LogScore.tilt_diag</code>](../lean/RegularSecond/AIC/LogScale.lean)
+and [<code>LogScore.tilt_far</code>](../lean/RegularSecond/AIC/LogScale.lean)
+give in the Gaussian form convention
+$$
+ \frac{\operatorname{Var} X_m(t)}{V}\to (1+t)^2+1,\qquad
+ \frac{\operatorname{Cov}(X_m(t),X_k(t))}{V}
+ \to \frac23(1+t)^2\quad (|m-k|\to\infty).
+$$
+In these units the linear variance tends to one since $6a^3=nJ$.
+[<code>LogScore.gap_limit</code>](../lean/RegularSecond/AIC/LogScale.lean)
+subtracts twice the covariance to give, for the separated grids,
+$$
+ \frac{\operatorname{Var}(X_m(t)-X_k(t))}{a/(3n^2)}
+ \longrightarrow 4+2t+t^2.
+$$
+[<code>LogScore.gap_optimum</code>](../lean/RegularSecond/AIC/LogScale.lean)
+specializes this to the explicit scale and refinement $M_n=n!$.
+The factorial is only an existence construction.
+Build with <code>lake build RegularSecond.AIC.LogScale</code>.
+No human has read this proof.
