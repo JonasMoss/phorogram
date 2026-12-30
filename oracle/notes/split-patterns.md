@@ -477,6 +477,31 @@ a cut. Thus even the bias, counting the full cells, is at least
 $\beta s^3+6d$ after decreasing $a$ if necessary, by continuity for
 the finitely many subsets.
 
+**Lean.** [WindowGap](../lean/Patterns/WindowGap.lean) proves a
+localized version. For any invisible finite target tree on $[0,1]$,
+`Window.invisible_gap` gives $a,\rho>0$ such that every old tree on
+any containing interval either has an interior cut at distance at
+least $a$ from every target mark or satisfies
+$$
+ \sum_I |I\cap[0,1]|^3 \ge 12\beta+\rho .
+$$
+Here $I$ runs over its leaves. This holds for arbitrary menus.
+On a window of length $s\ge\eta$ the excess bias is at least
+$\eta^3\rho/12$. No human has read the proof.
+
+To see why clusters are harmless, let $m$ be the shortest target
+cell and fix $0<c<1$ with $c^3(12\beta+m^3)>12\beta$.
+In the absence of a distant cut, send each clipped endpoint to a
+target mark within $a$. Choose $a$ below the visibility obstruction
+and $2a\le(1-c)m$. Some inner mark $p$ is missed. Charge each target
+cube at its midpoint and an extra $m^3$ just after $p$. Between two
+distinct image marks a distance $b$ apart the total charge is at most
+$b^3$. Indeed, when they straddle $p$, each intervening cell is at
+most $b-m$ long and $b(b-m)^2+m^3\le b^3$. A clipped leaf spanning
+these marks has length at least $cb$. Equal images incur zero
+charge. Summing the differences in cumulative charge gives
+$\rho=c^3(12\beta+m^3)-12\beta$.
+
 **Allow the new cuts one block at a time.** Take disjoint blocks of
 radius $R+2$ in $[0,L]$, with $R$ large and $\eta R>1$. Initially allow
 only $S$. In an activated block allow $T$ at any node wholly contained
