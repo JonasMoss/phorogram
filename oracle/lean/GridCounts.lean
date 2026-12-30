@@ -77,6 +77,7 @@ public import GridCounts.StableBridgeCriterion
 public import GridCounts.StableBridgeProfile
 public import GridCounts.StableBridgeOrder
 public import GridCounts.StablePinTailCriterion
+public import GridCounts.StableTollFamily
 
 /-! # The number of bins on a uniform grid with G cells
 

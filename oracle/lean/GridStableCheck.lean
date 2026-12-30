@@ -247,6 +247,22 @@ open OracleCount.GridCone
 #print pinTailSuccess
 #print StablePinTail
 #check noJump_iff_stablePinTail
+#check sum_toll_cover
+#print tollPrefix
+#print tollChoices
+#print tollFloor
+#check Route.toll_drop_sum
+#print tollTail
+#check Route.tollTail_error
+#check stable_toll_tail
+#print tollTailSuccess
+#print StableTollTail
+#check noJump_iff_stableTollTail
+#print tollReturn
+#check Route.tollFloor_gt_iff
+#check Route.tollFloor_avoid
+#print returningFamily
+#check stable_toll_family
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1276,3 +1292,32 @@ open OracleCount.GridCone
 #print axioms StablePinTail.stablePins
 #print axioms NoJump.stablePinTail
 #print axioms noJump_iff_stablePinTail
+#print axioms sum_toll_cover
+#print axioms tollPrefix_empty
+#print axioms Route.tollPrefix_min
+#print axioms Route.tollPrefix_extend
+#print axioms Route.tollPrefix_compare
+#print axioms tollFloor_le
+#print axioms tollFloor_le_return
+#print axioms tollFloor_witness
+#print axioms Route.tollSaving_at
+#print axioms Route.tollSaving_mono
+#print axioms Route.tollSaving_free
+#print axioms Route.tollFloor_nonneg
+#print axioms Route.toll_drop_sum
+#print axioms widePins_via
+#print axioms Route.tollPrefix_end
+#print axioms tollTail_le
+#print axioms Route.tollTail_error
+#print axioms stable_toll_tail
+#print axioms StableTollTail.stablePinTail
+#print axioms StablePinTail.stableTollTail
+#print axioms noJump_iff_stableTollTail
+#print axioms Route.pinToll_min
+#print axioms Route.tollFloor_min
+#print axioms Route.tollFloor_gt_iff
+#print axioms Route.widePins_outside
+#print axioms Route.tollFloor_avoid
+#print axioms Route.tollFloor_long
+#print axioms Route.toll_family
+#print axioms stable_toll_family
