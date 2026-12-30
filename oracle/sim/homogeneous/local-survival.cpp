@@ -19,6 +19,8 @@ constexpr double neg=-1e100;
 using Costs=array<double,limit>;
 using Paths=array<array<int,limit>,width>;
 using Hist=array<int,width+1>;
+using Hits=array<int,limit>;
+constexpr array<int,4> regions(int w){return {width,96,160,w};}
 void check(bool ok){if(!ok) throw std::runtime_error("survivor check failed");}
 double cost(int q){return q*q*q*h*h*h/6;}
 
@@ -71,10 +73,8 @@ struct Trial {
     }
 
     // Count visits of optimal paths between all pairs of boundary sites.
-    // Use a single common marker if possible. Otherwise take all visited
-    // sites in a length-32 window with the fewest distinct visited sites.
-    int markers(int w,int left,int right,bool verify)const{
-        std::array<int,limit> hits{};
+    Hits visits(int w)const{
+        Hits hits{};
         for(int i=0;i<width;i++)for(int end=w-width;end<w;end++){
             for(int j=end;;j=pred[i][j]){
                 hits[j]++;
@@ -82,6 +82,12 @@ struct Trial {
                 check(pred[i][j]>=i&&pred[i][j]<j);
             }
         }
+        return hits;
+    }
+
+    // Use a single common marker if possible. Otherwise take all visited
+    // sites in a length-32 window with the fewest distinct visited sites.
+    static int markers(const Hits& hits,int left,int right,bool verify){
         int live=0,best=width;
         for(int j=left;j<right;j++){
             if(hits[j]==width*width)return 1;
@@ -106,29 +112,31 @@ struct Trial {
 
 void run(int samples,bool verify){
     std::mt19937_64 engine(17441023);
-    array<Hist,count> hist{},broad{};
+    array<array<Hist,count>,regions(limit).size()> hist{};
     for(int i=0;i<samples;i++){
         Trial t;
         t.draw(engine);
         t.paths(verify);
         for(int r=0;r<count;r++){
             int w=m*(orders[r]-1);
-            int n=t.markers(w,(w-width)/2,(w+width)/2,verify);
-            check(1<=n&&n<=width);
-            hist[r][n]++;
-            int central=n;
-            n=t.markers(w,0,w,verify);
-            check(1<=n&&n<=width);
-            check(n<=central);
-            broad[r][n]++;
+            Hits hits=t.visits(w);
+            int previous=width;
+            for(size_t j=0;j<hist.size();j++){
+                int span=regions(w)[j];
+                int n=t.markers(hits,(w-span)/2,(w+span)/2,verify);
+                check(1<=n&&n<=previous);
+                hist[j][r][n]++;
+                previous=n;
+            }
         }
     }
     if(verify){std::puts("Survivor centre checks passed");return;}
-    for(int wide:{0,1})for(int r=0;r<count;r++){
+    for(size_t region=0;region<hist.size();region++)for(int r=0;r<count;r++){
         int w=m*(orders[r]-1);
-        const Hist& counts=wide?broad[r]:hist[r];
+        int span=regions(w)[region];
+        const Hist& counts=hist[region][r];
         double second=0;
-        std::printf("k %d W %d samples %d",wide?2*orders[r]-3:orders[r],w,samples);
+        std::printf("k %d W %d r %d samples %d",(w+span)/m-1,w,span,samples);
         for(int j=1;j<=width;j++)if(counts[j]){
             std::printf(" %d:%d",j,counts[j]);
             second+=j*j*counts[j];

@@ -573,9 +573,32 @@ def adaptive_test():
                     [], [(17, ".87205", "1.01284", "left")])
 
 
+def survival_pilot():
+    # Arithmetic only. Counts come from the simulation in local-survival.cpp.
+    n = 16384
+    def numerator(q, failures):
+        return sum(comb(n,j)*q**j*(5000-q)**(n-j) for j in range(failures+1))
+
+    # Binomial lower tails at q = 0.002 and 0.0066. Allow both thresholds
+    # at all four marker ranges and all nine block widths.
+    assert 36*10**12*(numerator(10,0)+numerator(33,39)) < 5000**n
+    t = F(7,25)
+    assert 32**32 < F("84.45")**25
+    for w,r,a,k,q,gap in [
+        (352, 96,3, 71,".0066",".00445"),
+        (416,416,2, 77,".002", ".01526"),
+        (416,416,3,103,".002", ".000683"),
+    ]:
+        assert 32 <= r <= w and a*w+r <= 16*(k+1)
+        # Bound log(1+x) by x in the skipped-block estimate.
+        assert 684*H*F("83.45")*F(q)**a < t*w*F(gap)**2
+    assert F(".867190")+F(".00445") < F(".872")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
+    survival_pilot()
     upper_test()
     lower_test()
     tuple_ceiling()

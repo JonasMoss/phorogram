@@ -9302,8 +9302,9 @@ but its entries require upper bounds on integrals comparing
 many overlapping segments.
 
 **Result (Simulation).** A pilot of the finite error bound
-used 16,384 blocks, taking the same prefixes
-for each width and setting $r=W$. The
+used 16,384 blocks, taking the same prefixes for each width
+$W=160,192,\ldots,416$ and testing $r=32,96,160,W$.
+The table shows $r=W$. The
 [driver](../sim/homogeneous/local-survival.cpp) uses
 seed 17441023. Compile with
 `g++ -O3 -std=c++17 local-survival.cpp -o local-survival` and run
@@ -9320,23 +9321,44 @@ No human has read this.
 | 47 | 384 | 5 | 1.000916 | 0.013913 |
 | 51 | 416 | 0 | 1.000000 | 0.000000 |
 
-The zero in the last column is a sample value. Rare failures
-can make the true error positive. To put a scale on this effect,
-suppose the draws are independent from the exact cell law and
-the computed comparisons are exact. For any one of the 18
-choices of $W,r$ in the driver, the chance of no failures
-when $q\ge0.002$ is at most $e^{-0.002\cdot16384}$. A union
-bound gives error below $10^{-12}$ over these choices. For
-$W=r=416$ the bound for skipped blocks with $t=0.28$ would
-then give, at this confidence level,
+The zero in the last column is a sample value. For a shorter
+test consider $W=352,r=96$. Of the 16,384 blocks, 39 lacked
+a common marker in the central interval. Of those, 19 had
+$M=2$ and 20 had $M=3$. For the bound that skips blocks, we only
+need the frequency of failures.
+
+Suppose the draws are independent from the exact cell law and the
+computed comparisons are exact. Write $F(q,j)$ for the probability
+of at most $j$ successes in 16,384 independent Bernoulli trials
+of probability $q$. By monotonicity in $q$ and a union bound,
+the chance of observing zero failures when $q\ge0.002$ or
+at most 39 when $q\ge0.0066$, anywhere among the
+$9\cdot4$ choices of $W,r$, is bounded by
 $$
- z_{77}^{\rm loc}-P_G<0.01526,\qquad
- z_{103}^{\rm loc}-P_G<0.000683
+ 36[F(0.002,0)+F(0.0066,39)]<10^{-12}.
 $$
-using $a=2,3$ respectively. The implementation uses
-pseudorandom draws and floating point. This pilot addresses
-the size of the approximation error only. It supplies no
-numerical upper bound on $P_G$.
+The [arithmetic check](../sim/homogeneous/check-local-pressure.py)
+uses integer binomial sums. Apply the skipped-block estimate at
+$t=0.28$ using $32^{1+t}<84.45$ and $\log(1+x)\le x$. At this
+confidence level the error bounds are
+
+| $W$ | $r$ | $a$ | $k$ | Upper bound on $z_k^{\rm loc}-P_G$ |
+|---:|---:|---:|---:|---:|
+| 352 | 96 | 3 | 71 | 0.00445 |
+| 416 | 416 | 2 | 77 | 0.01526 |
+| 416 | 416 | 3 | 103 | 0.000683 |
+
+The middle estimate is weaker than using monotonicity from 71.
+Combining the first with the [direct upper endpoint](#direct-confidence-bound-for-the-upper-pressure)
+under both sampling assumptions gives
+$$
+ z_{71}^{\rm loc}<0.867190+0.00445=0.871640<0.872
+$$
+at combined error level at most $2\cdot10^{-12}$. The pilot
+uses pseudorandom draws and floating point. It does not
+independently bound $P_G$. Here $k=71$ limits the length of a single comparison.
+The number $n$ of bins needed to pass the finite matrix test
+can be much larger.
 
 #### A lower bound on the error from local comparisons
 
@@ -22076,7 +22098,16 @@ The deterministic bounds on the two expectations are missing.
 The same budget applies if the lower pressure is replaced by
 a smaller one using the [height menu](#reading-one-cell-at-a-time).
 
-**First calculation to try.** On the upper side, use
+**First calculation to try.** On the upper side, the
+[overlapping test](#requiring-optimality-on-overlapping-segments)
+appears to meet the budget using comparisons through 71 bins
+(**Simulation**). Try bounding the entries of $H_n$ by summing
+over paths that pass the comparisons on the original cell law,
+with their exponential weights. This avoids estimating tiny
+survival probabilities by direct sampling from the tilted law.
+The size of $n$ needed is open.
+
+For comparison, use
 [groups of bins](#keeping-the-best-split-inside-each-group).
 The [moving windows](#a-window-measured-from-the-preceding-cut)
 exclude all sizes up to 33 for the original matrix. The
