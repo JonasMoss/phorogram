@@ -10131,29 +10131,62 @@ For any $k,a\ge1$ the expected range above over $t\ge k+416a-63$
 and hence the absolute error in the finite mean difference are
 bounded by
 $$
- \frac{155}{6a}q^a\quad(q\le1/60),\qquad
- \frac{155}{8a}q^a\quad(q\le0.0014).
+ \frac{23}{a}q^a\quad(q\le1/60),\qquad
+ \frac{69}{4a}q^a\quad(q\le0.0014).
 $$
 In particular either of the following would give $P_G<0.872$.
-* $q\le1/64$ and $b_t-b_{t-64}<6.624$ for one $t\ge833$.
-* $q\le0.002$ and $b_t-b_{t-64}<6.575$ for one $t\ge417$.
+* $q\le1/60$ and $b_t-b_{t-64}<6.624$ for one $t\ge833$.
+* $q\le0.002$ and $b_t-b_{t-64}<6.581$ for one $t\ge417$.
 
-Indeed $155/(12\cdot64^2)<0.0032$ and $155/(6\cdot500)<0.0522$.
+Indeed $23/(2\cdot60^2)<0.0032$ and $23/500<0.0462$.
 These deterministic checks remain open. A second AI agent
 reviewed the proof. No human has read this.
 
-**Proof.** Use independent standard normal triples for the cells.
-In the [rounded law notation](#rounding-the-two-finite-scores)
-$Z$ is the first coordinate and $R$ the Euclidean length before
-rounding. At a cut between gaps $p,v$ the function
-$((p+v)R+(v-p)Z)/2$ has Lipschitz constant at most $\max(p,v)$.
-Thus the [score Lipschitz estimate](#direct-confidence-bound-for-the-upper-pressure)
-applies. The spread $A=A_{416}$ has Lipschitz constant at most
-$4\sqrt{h^3(342\cdot415+1024)}<62$.
+**Proof.** Use independent standard normal triples for the cells. For two
+fixed paths $P,Q$ in a block the difference of their scores has
+Lipschitz constant at most $\sqrt{1092\cdot415h^3}$. To see this,
+put $w_P(t)=(t-a)(b-t)$ on each gap $[a,b]$ and zero outside
+the path, and write $u_P=w_P'$. Its jump at a cut between gaps
+$p,v$ is $J_P=p+v$, using zero for a missing gap. Use analogous
+notation for $Q$ and put $u=u_P-u_Q$. At integer site $j$ the
+coefficient pair on the standard increment and radius, divided by
+$h^{3/2}$, is $((u_++u_-)/2,(u_+-u_-)/2)$, using the one-sided
+limits. Thus we can bound the squared constant, divided by $h^3$,
+by
+$$
+ \sum_j\max(u_+^2,u_-^2)=\int u^2+\tfrac23 e
+                   +\tfrac12\sum_j|u_+^2-u_-^2|,
+$$
+where $e$ is the length covered by just one path. Indeed on each
+unit interval the trapezoid error for $u^2$ is zero or $2/3$
+according as the slope of $u$ is zero or $\pm2$.
+
+Integration by parts gives
+$$
+ \int u^2\le512e+\sum_{j\in P}J_P(j)w_Q(j)
+                         +\sum_{j\in Q}J_Q(j)w_P(j),
+$$
+where the sums run over cuts. The continuous contribution is at
+most $512e$ since $w_P,w_Q\le256$ and the slope of $u$ vanishes
+off the singly covered intervals. At a cut only of $P$, the
+corresponding jump cost in the trapezoid formula is at most
+$J_P(16+|u_Q|)$. Here $w_Q+|u_Q|\le257$, by completing the
+square on the gap of $Q$. At a simultaneous cut the jump cost
+is at most $16(J_P+J_Q)$ since $|u_\pm|\le32$. Thus the total
+is at most $513e+273\sum(J_P+J_Q)\le1092\cdot415$, since
+the jump sum equals twice the sum of the path lengths and
+these lengths sum to at most $2\cdot415-e$.
+
+The same Lipschitz bound holds for the difference of optimal
+scores between two endpoint pairs. Compare the optimum for
+the first pair at one input and that for the second pair at
+the other, using each as a candidate at the opposite input.
+Hence $A=A_{416}$ has Lipschitz constant at most
+$2\sqrt{1092\cdot415h^3}<55.2$.
 
 Apply Gaussian isoperimetry to the zero set of $A$. Write
 $Q=1-\Phi$ and assume $q>0$, the zero case being immediate.
-Then with $z=\Phi^{-1}(1-q)$ one has $\Pr(A>62x)\le Q(z+x)$
+Then with $z=\Phi^{-1}(1-q)$ one has $\Pr(A>55.2x)\le Q(z+x)$
 for $x\ge0$. The Mills lower bound $Q(y)\ge y\phi(y)/(1+y^2)$
 gives $z>2.1$ at $q\le1/60$ and $z>2.95$ at $q\le0.0014$.
 For $y>0$ put $g(y)=(y^2+2)/(y(y^2+3))$.
@@ -10779,12 +10812,12 @@ uniform bit model. No human has read this.
 **Uniform consequence (Simulation).** By the
 [whole-strip estimate](#the-effect-of-a-rare-failure-on-the-whole-terminal-strip)
 at $a=2,k=64$, the expected range over $t\ge833$ is below
-$0.0000189875$. Using just the common-cut test and the two
+$0.000016905$. Using just the common-cut test and the two
 [shift 512 endpoints](#testing-the-two-finite-expectations-with-stored-bits),
 at total error at most $3\cdot10^{-13}$ under the same model,
 $$
- 6.344742<b_t-b_{t-64}<6.429391\quad\text{for every }t\ge833,
- \qquad E X_+ + E X_-<0.0000025
+ 6.344744<b_t-b_{t-64}<6.429389\quad\text{for every }t\ge833,
+ \qquad E X_+ + E X_-<0.00000223
 $$
 for the original terminal strip at shift 64. In the first
 inequality multiply the pressure endpoints by $7.6$ and allow
@@ -11206,6 +11239,163 @@ choice on all included double layers. The argument above
 shows that it is optimal against all replacements.
 Unaffected segments retain optimality from the original
 winner. This proves the required independence of choices.
+
+#### The exact exponential rate for local estimates
+
+**Theorem (Paper).** At $m=16,d=1.9$ in the original cell law let $q_r$ be the
+probability of no common cut in $r$ cells, and $A_r$ the
+[boundary spread](#a-boundary-criterion). Write $U_r$ for
+the infimum of $E H$ among the
+[pathwise upper estimates](#a-limit-on-pathwise-estimates-from-short-windows)
+using $r$ cells, and $L_r$ for the supremum with inequalities
+reversed, allowing the corresponding lower end costs.
+There is $0<\rho<1$ such that
+$$
+ \lim_{r\to\infty}(U_r-P_G)^{1/r}
+ =\lim_{r\to\infty}(P_G-L_r)^{1/r}
+ =\lim_{r\to\infty}(E A_r^p)^{1/r}
+ =\lim_{r\to\infty} q_r^{1/r}
+ =\rho\qquad(0<p<\infty).
+$$
+Thus estimating the failure probability determines the optimal
+rate for both local comparisons. This does not provide a useful
+numerical lower bound on $\rho$. A second AI agent reviewed
+the argument. No human has read this.
+
+**Numerical implication (Simulation).** The
+[common-cut test](#a-stored-bit-test-of-common-cuts)
+gives $\rho\le q_{416}^{1/416}<0.98433$ with error at most
+$10^{-13}$ under the independent uniform bit model. This
+controls the asymptotic rate. A finite-length estimate still
+requires a prefactor. No human has read this.
+
+**Proof of the theorem.** Set $q_j=1$ for $0\le j<79$.
+Every full failure requires failure of every included subblock
+of length at least 79. Indeed all paths visit both strips of
+such a subblock, and optimal paths are almost surely unique.
+Consequently $q_{r+s}\le q_r q_s$. The limit $\rho$ exists
+and equals $\inf_{r\ge1}q_r^{1/r}$ by subadditivity of the
+logarithms. It is less than one by a successful block of 160
+cells.
+
+To see $\rho>0$, use $r=20n+2$ and the
+[two-choice construction](#a-lower-bound-on-the-error-from-local-comparisons)
+with preferred sites $20j,20j+1$ at every layer $0\le j\le n$
+and no exceptional sites. Use the same height and prefix
+requirements. The probability is at least $e^{-Cr}$ by the
+same sequential argument. The paths from 0 to $20n$ and 1 to
+$20n+1$ then use only their respective preferred sites. Indeed
+the same replacement by preferred sites works since adjacent
+layer gaps are 19 to 21. In the comparison to the constant sign,
+each sign change costs at least $9h^3$ after subtracting the
+tangent at 20, with no outer boundary error. The bound
+$88h\epsilon(a+1)$ for the height errors with $a\ge1$ changes
+still applies. The two winners are disjoint, proving the claim
+since the root limit exists.
+
+**Small positive spreads.** For $0<\delta<1$ we have
+$$
+ \Pr(0<A_r\le\delta)
+ \le C\delta\sum_{j=0}^{r-1}q_j q_{r-1-j}
+ =\delta\exp(r\log\rho+o(r)).
+$$
+Indeed when $A_r>0$ the two optimal paths in its positive
+terms are disjoint, since a meeting would allow a swap.
+By the [boundary argument](#a-boundary-criterion), some site
+$j$ has a different coefficient on its minimum in the two
+path sums. Reveal all cells except $j$, then its increment
+$x$. For each endpoint pair the optimum as a function of
+the drop at $j$ is a maximum of at most 65 affine functions,
+one per slope in $h\{0,1,\ldots,64\}$. For fixed endpoints
+and four choices with a nonzero slope difference, the allowed
+interval has length at most $\delta/h$. There are only
+constantly many choices. The conditional density of the drop
+at $d\ge\max(0,-x)$ is
+$$
+ (2/h)(2d+x)\exp[-2d(d+x)/h]\le C(1+|x|).
+$$
+Both subblocks on either side of $j$ must fail, independently
+of each other and of $x$. Integrate and sum to obtain the
+bound. For the exponential estimate use $q_j\ge\rho^j$ and,
+for each $t>\rho$, $q_j\le C_t t^j$.
+
+Thus all but $o(q_r)$ of the failure probability has
+$A_r>e^{-\eta r}$, for any fixed $\eta>0$. This proves the
+lower moment estimate by letting $\eta$ decrease to zero.
+For the upper estimate, $A_r$ is at most a constant times the
+sum of one plus the cell radii. Its norms of every fixed
+order at least one are $O(r)$. Apply Hölder with the indicator
+of failure and let the moment order tend to infinity.
+
+**Upper estimate on local errors.** Use the maximum or
+minimum of $(B(0,j)-B(1,j))/h$ for $r-32\le j\le r-1$ as $H$.
+For $N\ge r$ telescope from start zero to start $N-r+1$,
+using the [strip comparison](#two-ordinary-finite-scores)
+at each step. The last complete score and the missing
+translates of $H$ are allowed end costs. The finitely many
+shorter scores also use at most $r$ cells. This gives
+$U_r-L_r\le E A_r/h$.
+
+**Matching lower estimate.** We use a dependence across the
+block that preserves the product law on each $r$ consecutive
+sites. Fix $\eta>0$ and put $K=\sqrt{\eta r}$ for large $r$.
+Keep only cores of length $r$ with $A_r>e^{-\eta r}$ and
+with drop and rise both at most $K$ at each of the first and
+last 80 sites. Their total probability is at least $q_r/2$ for
+large $r$. Indeed the additional exclusion on failure costs
+at most $Ce^{-c\eta r}q_{r-160}$ by independence of the
+interior, which must fail.
+
+Adjoin 120 independent cells on each side of a core. Given a
+kept core choose a maximizing quadruple $i,i',j,j'$ for
+$A_r$, with $i,i'$ on the left. For a site $i$ in the first
+strip define a left event by requiring all the added left
+cells to have drop and rise at most 1, except the site $i-32$.
+There require drop and rise in $[M K,M K+1]$, with a fixed
+large constant $M$. Define a right event similarly at $j+32$.
+Each event has probability at least $e^{-C K^2}$ by the cell
+density. On the left event every optimal path across the
+enlarged block visits $i$ and on the right event it visits $j$.
+Indeed at the deep site insert two adjacent gaps of 32,
+retaining old cuts 48 to 79 sites to either side as in the
+[two-choice construction](#a-lower-bound-on-the-error-from-local-comparisons).
+All entering and exiting heights in that region differ from
+the deep site's entering height by at most $80K$ for $K\ge1$. All other
+minima differ from that height by at most $81K$. A missing
+unit of duration at the deep site therefore loses at least
+$h M K$ against $O(K)$ from the other terms, independently
+of $M$. The argument applies for arbitrary data outside.
+
+Let $\mu_i,\mu_{i'}$ be the left added cells' laws conditioned
+on the respective events and $\nu_j,\nu_{j'}$ their right
+analogues. Given a kept core, add to the product law of the
+two sides the signed measure
+$$
+ \pm e^{-2C K^2}(\mu_i-\mu_{i'})\otimes(\nu_j-\nu_{j'}).
+$$
+These are probability laws since the two events on each side
+are disjoint and each pair has probability at least the
+multiplier. Each side keeps its conditional marginal. On
+other cores make no change. No $r$ consecutive sites see
+both sides, so such windows keep the original product law.
+
+For fixed outside data the change in expected optimum
+conditional on a kept core is exactly
+$\pm e^{-2C K^2}A_r$. Indeed on each event pair the optimum
+splits at the prescribed strip sites, and the terms from
+either side cancel. Use independent enlarged blocks throughout,
+with a fixed sign. At horizon $N$ a multiple of $r+240$,
+change the blocks one at a time, leaving the cell at $N$
+unchanged. The change per block has magnitude
+at least $q_r e^{-(2C+1)\eta r}/2$. Both laws are absolutely
+continuous on finite sets of cells, so the pathwise bounds
+apply with unchanged expectations of local terms and unchanged
+bounds on end terms. Divide by $Nh$ and let $N$ tend to
+infinity. Each local error is therefore at least
+$$
+ \frac{q_r e^{-(2C+1)\eta r}}{2h(r+240)}.
+$$
+Letting $\eta$ decrease to zero proves the theorem.
 
 #### All tilts from cell extrema
 

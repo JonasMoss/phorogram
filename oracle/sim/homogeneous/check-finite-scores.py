@@ -120,7 +120,7 @@ def check_rounded_bridge():
 
 
 def check_strip():
-    assert 16*H**3*(342*415+1024) < 62**2
+    assert 4*H**3*1092*415 < F("55.2")**2
     assert F("2.51")**2 > 2*F(22, 7)
     for a, q, c in [(F("2.1"), F(1, 60), F("2.4")),
                     (F("2.95"), F(".0014"), F("3.2"))]:
@@ -128,13 +128,14 @@ def check_strip():
         e = sum(u**i/factorial(i) for i in range(20))+2*u**20/factorial(20)
         assert u < 10 and a/((1+a*a)*e*F("2.51")) > q
         assert a*(a*a+3)/(a*a+2) > c
-    assert F("6.624")+F(155, 12*64**2) < F("6.6272")
-    assert F("6.575")+F(155, 6*500) < F("6.6272")
-    error = F(155, 16)*F(".0014")**2
-    assert error == F(".0000189875")
-    assert 64*H*F(".834837")-error > F("6.344742")
-    assert 64*H*F(".845970")+error < F("6.429391")
-    assert error/(64*H) < F(".0000025")
+    assert F("6.624")+F(23, 2*60**2) < F("6.6272")
+    assert F("6.581")+F(23, 500) < F("6.6272")
+    error = F(69, 8)*F(".0014")**2
+    assert error == F(".000016905")
+    assert 64*H*F(".834837")-error > F("6.344744")
+    assert 64*H*F(".845970")+error < F("6.429389")
+    assert error/(64*H) < F(".00000223")
+    assert F(".0014") < F(".98433")**416
 
 
 def check_cap():
