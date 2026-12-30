@@ -1164,8 +1164,9 @@ refinement. Section 15.9 gives the centered Gaussian extrema.
 Section 15.10 transfers them to differences of sample scores
 after subtracting the deterministic risk differences. Section 15.11 gives
 the sharp likelihood bias expansion under (S). Section 15.12 proves
-the realized share on the critical band. Next localize minimizers
-on the full menu and compare the larger window with this band.
+the realized share on the critical band. Section 15.13 localizes
+minimizers on the full menu. Next compare the larger window with
+the critical band.
 Unrestricted gain asymptotics, expectation bounds and exclusions
 outside the menu remain open in Lean.
 
@@ -1953,4 +1954,26 @@ the Gaussian bound. The menu endpoints cost only powers of
 $\log n$ in that bound and in the bias remainder of section 15.11.
 The coupling error per score is $O_t(n^{-7/8})$.
 Build with <code>lake build RegularSecond.AIC.LogMenuRate</code>.
+No human has read this proof.
+
+**Lean.** Under the same assumptions, for each fixed $\eta>0$,
+[<code>LogScore.menu_localization</code>](../lean/RegularSecond/AIC/LogLocalize.lean)
+puts every minimizer of $S$ and every minimizer of $L$ over
+$\mathcal M_n$ in
+$$
+ |m-a_n|\le a_n^{3/4+\eta},\qquad a_n=(nJ/6)^{1/3},
+$$
+simultaneously outside an event of probability $O(n^{-12})$.
+[<code>LogScore.tilted_localization</code>](../lean/RegularSecond/AIC/LogLocalize.lean)
+gives the same conclusion for every minimizer of $S-tL$ for each
+fixed $t<1$. The leading curve then has positive coefficient $1-t$.
+
+For the proof, subtract the error at $\lceil a_n\rceil$ from every
+score. With $\delta=\min(\eta/6,1/12)$ the remaining error is
+$o(a_n/n)$ and $o(a_n^{1/2+\eta}/n)$. Twice the leading KL curve
+is the squared-error leading curve with slope energy $J$.
+The deterministic localization lemma for that curve applies directly.
+This gives an outer band for each fixed $\eta$, without asserting
+localization at $\eta=0$.
+Build with <code>lake build RegularSecond.AIC.LogLocalize</code>.
 No human has read this proof.
