@@ -1447,6 +1447,26 @@ $$
 $$
 There are at most $2ct$ nonempty pieces on each path. [Choose $c$](../lean/GridCounts/StableVisitOneBudget.lean) after $B,d,M$ and before the strip width and count cap. This leaves room for [both losses](../lean/GridCounts/StableVisitBothComparison.lean), the missed times and the two cutoffs.
 
+**Long ends without meetings (Lean).** Under the same rate gap, fix $\epsilon,q>0$. For all sufficiently large $m$ and each $R\ge1$, [`stable_visit_rate_ends`](../lean/GridCounts/StableVisitRateEnds.lean) gives $A\ge1$. Prescribe any real $M\ge0$. Then $c,\eta>0$, the window constants and the positive price bound can be chosen before the mesh. Keep the same sign, exclusion and exceptional set quantifiers. There is a pairing with fewer than $ct$ cuts and the same affine agreement. For **every** allowed subdivision with at most $ct$ cuts there is a family of [paired ends](../lean/GridCounts/StableVisitLongEnds.lean), at most one per piece.
+
+Write $X_i,Y_i$ for the two vertex counts on an end pair and $g_i=\sigma(X_i-Y_i)$. The ends are contiguous runs in their respective pieces. No edge of one meets an edge of the other. Every knot of the opposite path in the closed time span of either end belongs to the opposite end. The counts satisfy
+$$
+ X_i,Y_i>M+1,\qquad
+ (4A)^{-1}\le X_i/Y_i\le 4A,\qquad
+ g_i>\max\{M,\eta(X_i+Y_i)/2\},\qquad
+ \sum_i g_i\ge\epsilon Lt/4 .
+$$
+Thus both paths have more than $M$ bins on every selected pair. The constant $A$ precedes $M$. The strip width, count cap and relative cutoff need not precede it.
+
+*Proof idea.* Use the bound for pieces with both paths present at absolute cutoff $32A(M+1)$, where $A=2(1+6B/d)$ uses the knot time estimate at $\epsilon/64$. For any allowed subdivision take a trimming. [Choose the end](../lean/GridCounts/StableVisitEndChoice.lean) with the larger signed difference in each contributing piece, keeping the whole piece if there is no meeting. The meeting edges overlap, so an opposite knot between two chosen vertices is still in the chosen end. The total is at least $\epsilon Lt/2$.
+
+For **any** subfamily $I$ of the chosen pairs the [two local bounds](../lean/GridCounts/StableVisitEndPair.lean) give
+$$
+ \sum_{i\in I} X_i\le 3G/2+A\left(2|I|+\sum_{i\in I}Y_i\right),
+ \qquad G=\epsilon Lt/64 ,
+$$
+and the same bound with $X,Y$ interchanged. Indeed [pack nearby starts](../lean/GridCounts/StableVisitEndPack.lean) around the opposite vertices and two extremes per end. On the subfamily where $X_i>4A Y_i$, one has $g_i>16A$, so $2A<X_i/4$ and $A Y_i<X_i/4$. Hence $\sum X_i\le3G$ there. The [two extreme ratios](../lean/GridCounts/StableVisitEndRatio.lean) cost at most $12G$ together, leaving at least $\epsilon Lt/4$. The absolute and relative bounds follow from the factor of two in [choosing the ends](../lean/GridCounts/StableVisitEndSelect.lean).
+
 **One destination time (Lean).** A related estimate allows the direction to vary with the sample. Fix a finite exterior grid on the window containing its two endpoints. Take $0\le b<z$ with $z-b\le(c-b)/4$, and a finite set of $u$-separated times $p$ in $(b,z)$, with $z-b\le4(p-b)$, $z-p\le\min(h,D/4)$ and $32\gamma<D^2(z-p)$. Here $u,h,D>0$ and $\gamma\ge0$. Test each $p$ for an insertion with incoming width at most $D/4$, outgoing width in $[D,4D]$, absolute turn at most $D$, cost at most $\gamma$ and every insertion there costing at least $-\gamma$. Require a multiple $v$ of $D/8$ within $D/8$ of the outgoing slope satisfying $h(v-s_{bc})^2\le1$, where $s_{bc}$ is the bridge chord slope. Use the trace exterior to $(b,c)$ for the grid costs. Then [`slide_bridge_sum`](../lean/GridCounts/StableSlideSum.lean) bounds the sum of these probabilities by
 $$2e\cdot803\left(1+\left\lfloor\frac{32\gamma}{D^2u}\right\rfloor\right)$$
 times the probability of some insertion at $z$ costing less than $-\gamma$. For a fixed height at $z$ an [exchange of the incident edges](../lean/GridCounts/StableSlideSlope.lean) bounds the spread of all possible outgoing slopes by $100D$. For each rounded direction the [possible starting times](../lean/GridCounts/StableSlideDir.lean) lie in an interval of length $32\gamma/D^2$. Integrate this multiplicity bound against the Gaussian bridge density. The multiplicity can grow as the mesh shrinks.
@@ -1513,7 +1533,7 @@ The equivalent [`StableBand`](../lean/GridCounts/StableBandCriterion.lean) test 
 
 One possible next step is to match the counts in time intervals whose endpoints are long bins on the two paths. [Exact sharing](../lean/GridCounts/StableSparsePrune.lean) handles rises enclosed by returns. The remaining case allows the gap to stay above any fixed multiple of $w^2$ at every vertex in a run. Matching the locations of the long bins leaves the numbers of intervening fine bins to compare.
 
-**Conjecture.** Rule out the [large differences on pieces with both paths present](../lean/GridCounts/StableVisitRateBoth.lean). One may exclude a common measurable set of small probability. The count between meetings is already charged. The total on pieces with only one path is also controlled. Bound the two remaining ends without meetings. A piece containing both paths may still have an end with few or no knots on one of them. The paths can remain strictly ordered after the affine change. A cutoff fixed before the strip width and count cap is available, but charging the cap for every end would reverse the order of choices. Keep the price interval fixed before the mesh. Alternatively the [one-sample comparison](../lean/GridCounts/StableVisitListRim.lean) needs a common endpoint rule that keeps the cost of the unmatched ends small for every competitor.
+**Conjecture.** Rule out the [long ends without meetings](../lean/GridCounts/StableVisitRateEnds.lean). One may exclude a common measurable set of small probability. Both paths now have arbitrarily many bins per selected end, with comparable counts. Each end contains all opposite knots in the time span of its partner. The paths can still be strictly ordered after the affine change. The local count bounds have a fixed factor $A$, with no control near one. A useful next step would be to exploit the common heights up to an affine function on the surviving knots to compare the counts more sharply. The minimum length precedes the strip width and count cap. Keep the price interval fixed before the mesh. Alternatively the [one-sample comparison](../lean/GridCounts/StableVisitListRim.lean) needs a common endpoint rule that keeps the cost of the unmatched ends small for every competitor.
 
 At an isolated increase with outgoing width at least $1/t$, [the secant comparison](../lean/GridCounts/StablePriceAttack.lean) already allows the avoiding path to be a rival. For general bins, [the whole-window comparison](../lean/GridCounts/StableLongBridgeWindow.lean) gives relative endpoint accuracy down to $u^{1/4}$. At the fine width $w$, the whole-window height bound divided by $w^2$ can grow like $t^{3/2}$. The [single-destination comparison](../lean/GridCounts/StableSlideSum.lean) also loses a factor of order $t^3$ for fixed $d$ and $\gamma=Gw^3$.
 

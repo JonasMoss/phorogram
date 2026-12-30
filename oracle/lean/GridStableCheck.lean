@@ -417,6 +417,9 @@ open OracleCount.GridCone
 #check stable_visit_pair_opt
 #check VisitWitness.one_pair
 #check stable_visit_rate_both
+#check visitLongEnd
+#check visitLongEnds
+#check stable_visit_rate_ends
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -2054,3 +2057,13 @@ open OracleCount.GridCone
 #print axioms VisitLayout.ramp_center
 #print axioms VisitLayout.ramp_hit
 #print axioms stable_visit_rate_both
+
+#print axioms VisitSections.end_bound
+#print axioms visitResidual.end_choice
+#print axioms visit_end_pack
+#print axioms VisitWitness.end_pair
+#print axioms visit_end_ratio
+#print axioms VisitWitness.long_of_both
+#print axioms visitBothComparison.long_ends
+#print axioms VisitSections.long_ends
+#print axioms stable_visit_rate_ends
