@@ -7553,6 +7553,18 @@ entry is at most $S_g$. This proves the remaining bound.
 Increasing $z$ by $\Delta>0$ reduces each term by a factor
 of at least $e^{16kh\beta\Delta}$, giving the threshold claim.
 
+**Sharpness at the shortest span.** A uniform comparison at
+each span cannot replace $C$ by a smaller constant. At
+$s=16k$ all durations must be 16, so $B(y)e^{-16ty}$ is
+constant and the covariance step is exact. Take $g_{16}=0$
+and all other prices equal to $a>0$. The terminal choice
+adds zero. As $a\to\infty$ the incoming factor decreases
+to $e^{16tX}$, dominated by $e^{32tX}$. The ratio thus
+tends to $C$. More generally, if $g_{16}=\min g$, the
+second choice of $A$ gives the exact ratio at this span
+before any numerical rounding. A better bound for the
+whole sum can still use the relative weights of other spans.
+
 **Finite bounds (Computer-assisted).** The [integer checker](../sim/homogeneous/check-local-filter.py)
 bounds the comparison factors and the corresponding sufficient
 increases in $z$ when prices are set to zero. The last row
