@@ -347,6 +347,17 @@ open OracleCount.GridCone
 #check visit_exchange_menu
 #check stable_visit_anchor_lists
 #check visit_list_bias
+#check visit_score_tail
+#check visit_list_score
+#check visit_score_rate
+#check BestPath.visit_record_strip
+#check BestPath.visit_record_min
+#check visit_list_counts
+#check stable_visit_section_budget
+#check visitSectionBudget.record
+#check visitSectionBudget.sum
+#check visitRimTest
+#check visit_list_rim
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1699,3 +1710,48 @@ open OracleCount.GridCone
 #print axioms visit_many_move
 
 #print axioms visit_list_bias
+
+#print axioms visit_flip_moment
+#print axioms visit_flip_tail
+#print axioms visit_image_sum
+#print axioms visit_menu_sum
+#print axioms visit_list_transfer
+#print axioms visit_list_counts
+#print axioms visit_list_rim
+#print axioms visit_list_score
+#print axioms visit_score_rate
+#print axioms visit_menu_bound
+#print axioms Route.visit_pin_self
+#print axioms Route.visit_pin_mono
+#print axioms Route.visit_pin_change
+#print axioms Route.visit_pin_min
+#print axioms Route.visit_pin_zero
+#print axioms Route.visit_pin_extend
+#print axioms visit_record_cost
+#print axioms BestPath.visit_record_section
+#print axioms visitRecordSites_finite
+#print axioms BestPath.visit_record_bins
+#print axioms BestPath.visit_record_min
+#print axioms visitRecordHeight_at
+#print axioms visitRecordSites_sub
+#print axioms BestPath.visit_record
+#print axioms visitSection.bounds
+#print axioms visit_count_score
+#print axioms VisitScheme.record_left
+#print axioms VisitScheme.record_right
+#print axioms BestPath.visit_record_strip
+#print axioms visit_rim_finite
+#print axioms visit_rim_le
+#print axioms visit_rim_abs
+#print axioms visit_rim_cap
+#print axioms VisitRimControl.nonempty
+#print axioms VisitRimControl.score
+#print axioms visit_rim_gap_bound
+#print axioms visitRimTest.gap
+#print axioms visit_score_tail
+#print axioms Route.visit_section_budget
+#print axioms stable_visit_section_budget
+#print axioms visitSectionBudget.compare
+#print axioms visitSectionBudget.record
+#print axioms visitSectionBudget.sum
+#print axioms visitSectionBudget.rim
