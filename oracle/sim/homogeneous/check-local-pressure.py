@@ -102,40 +102,81 @@ def upper_test():
     print("Upper row ratio in millionths at most", (max(ratios)*10**6).__ceil__())
 
 
-def lower_test():
+def entropy(law):
+    assert sum(law) == 1 and min(law) > 0
+    return -sum(p*log_hi(p) for p in law)
+
+
+def trials():
     frequencies = [1454727, 1267627, 1103350, 959265, 833029, 722554,
                    625983, 541663, 468129, 404077, 348352, 299934,
                    257915, 221498, 189975, 162724, 139198]
     law = [F(i, sum(frequencies)) for i in frequencies]
     assert len(law) == len(DURATIONS)
-
-    def mean(f):
-        return sum(p*f(q) for p, q in zip(law, DURATIONS))
-
-    def g(theta, upper):
-        c = coefficients(H**3*theta**2, upper)
-
-        def entry(i, j):
-            x = moment(c, i, j)
-            return log_hi(up(x)) if upper else log_lo(down(x))
-
-        return mean(lambda i: mean(lambda j: entry(i, j)))
-
-    theta, step = F("1.015"), F("0.00001")
-    mid = g(theta, False)
-    slope = (mid-g(theta-step, True))/step
-    intercept = mid-theta*(g(theta+step, True)-mid)/step
-    entropy = -sum(p*log_hi(p) for p in law)
-    a, c, d = mean(cubic), mean(variance_half), mean(lambda q: q)
-    # The block label is the sum of the first k-1 durations and
-    # the final duration. A shift of the support leaves entropy unchanged.
+    # Independent durations. Track the sum of the first k-1 by convolution.
+    pairs = {(p, q): law[p-16]*law[q-16] for p in DURATIONS for q in DURATIONS}
     totals = [F(1)]
-    for k, bound in enumerate(["1.468", "1.468", "1.179", ".971"], 1):
-        combined = (entropy-sum(p*log_hi(p) for p in totals))/k
-        threshold = F(bound)*d*H+a
+    for k in range(1, 5):
+        yield pairs, (entropy(law)+entropy(totals))/k
+        new = [F(0)]*(len(totals)+len(law)-1)
+        for i, p in enumerate(totals):
+            for j, q in enumerate(law):
+                new[i+j] += p*q
+        totals = new
+
+    def geometric(n, ratio):
+        weights = [ratio**i for i in range(n)]
+        return [x/sum(weights) for x in weights]
+
+    # Independent labels. Balance the first k-1 durations at their given sum.
+    for k in (5, 6):
+        n = k-1
+        spans = geometric(16*n+1, F(".90"))
+        ends = geometric(17, F(".88"))
+        pairs = {(p, q): F(0) for p in DURATIONS for q in DURATIONS}
+        for span, mass in enumerate(spans, 16*n):
+            a, b = divmod(span, n)
+            path = [a]*(n-b)+[a+1]*b
+            assert sum(path) == span and len(path) == n
+            for q, prob in zip(DURATIONS, ends):
+                pairs[q, path[0]] += mass*prob/k
+                pairs[path[-1], q] += mass*prob/k
+            for p, q in zip(path, path[1:]):
+                pairs[p, q] += mass/k
+        yield pairs, (entropy(spans)+entropy(ends))/k
+
+
+def lower_test():
+    bounds = ["1.468", "1.468", "1.179", ".971", ".949", ".869"]
+    points = ["1.015"]*4+[".81", ".77"]
+    tangents = ["1.054", "1.054", "1.04", "1.032", "1.030", "1.027"]
+    step = F("0.00001")
+
+    @cache
+    def entry(theta, upper, p, q):
+        c = coefficients(H**3*theta**2, upper)
+        x = moment(c, p, q)
+        return log_hi(up(x)) if upper else log_lo(down(x))
+
+    for k, (pairs, combined) in enumerate(trials(), 1):
+        assert sum(pairs.values()) == 1 and min(pairs.values()) >= 0
+
+        def mean(f):
+            return sum(prob*f(q) for (p, q), prob in pairs.items())
+
+        def g(theta, upper):
+            return sum(prob*entry(theta, upper, min(p, q), max(p, q))
+                       for (p, q), prob in pairs.items() if prob)
+
+        a, c, d = mean(cubic), mean(variance_half), mean(lambda q: q)
+        theta = F(points[k-1])
+        mid = g(theta, False)
+        slope = (mid-g(theta-step, True))/step
+        intercept = mid-theta*(g(theta+step, True)-mid)/step
+        threshold = F(bounds[k-1])*d*H+a
         assert slope > 0 and combined+intercept > 0
         # Bound log(w) by its tangent at t in the squared inequality.
-        t = F(["1.054", "1.054", "1.04", "1.032"][k-1])
+        t = F(tangents[k-1])
         quadratic = 6*c*d-threshold**2
         linear = 2*threshold*slope-12*c*d/t
         constant = 4*c*(combined+intercept)-slope**2-6*c*d-12*c*d*(log_hi(t)-1)
@@ -143,11 +184,7 @@ def lower_test():
         margin = constant-linear**2/(4*quadratic)
         assert margin > 0
         print("Block", k, "quadratic margin in millionths at least", (margin*10**6).__floor__())
-        new = [F(0)]*(len(totals)+len(law)-1)
-        for i, p in enumerate(totals):
-            for j, q in enumerate(law):
-                new[i+j] += p*q
-        totals = new
+    assert k == len(bounds)
 
 
 if __name__ == "__main__":

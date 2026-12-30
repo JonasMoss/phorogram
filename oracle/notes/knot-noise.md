@@ -4580,6 +4580,36 @@ The sum law is obtained by rational convolution. Tangency
 points $1.04$ and $1.032$ give the stated strict bounds
 for $k=3,4$ respectively.
 
+**Balancing durations (Computer-assisted).** At the same
+$m=16,d=1.9$ the checker also gives
+$$
+ z_5>0.949,\qquad z_6>0.869 .
+$$
+An independent AI agent checked the proof and code. No human has read this.
+
+Use $k=5,6$ and put $n=k-1$. Choose the sum $S$ of the
+first $n$ durations on $16n,\ldots,32n$ with probabilities
+proportional to $0.90^{S-16n}$. For $S=an+b$ with
+$0\le b<n$, use $n-b$ copies of $a$ followed by $b$ copies
+of $a+1$. Independently choose the final duration $q$ and
+the duration $p$ preceding the group, each with probabilities
+proportional to $0.88^{q-16}$ on $16,\ldots,32$.
+
+The label entropy per bin is now
+$[\operatorname{entropy}(S)+\operatorname{entropy}(q)]/k$.
+For the expectations defining $g,A,C,D_0$ use the joint
+law of two consecutive durations at a uniformly chosen
+transition among the $k$ transitions, counting the first
+from $p$. Indeed for each $p$ the tuple attached to a
+label is feasible, so its log product is again a lower
+bound on the log of the summand. Its expectation divided
+by $k$ is exactly the expectation of the log entry under
+this pair law. The log vector terms still cancel since
+$p$ and $q$ have the same marginal. Thus the identical
+quadratic test works. For $k=5,6$ respectively, take
+secants at $0.81,0.77$ with the same step as before, and
+log tangents at $1.030,1.027$.
+
 #### All tilts from cell extrema
 
 **Theorem (Paper).** Both sides of [(EX)](#measuring-what-one-extra-interval-contributes)
@@ -17136,7 +17166,8 @@ a continuum probability.
 
 #### What remains to certify
 
-**Target at one tuning.** The first goal is $R(1.9,0)>r_*$. The [cell test](#a-one-sided-test-using-the-minimum-in-each-cell)
+**Target at one tuning.** The first goal is $R(1.9,0)>r_*$.
+The [cell test](#a-one-sided-test-using-the-minimum-in-each-cell)
 splits it into two expectations. Both are long-run maximum
 scores per unit length, called pressures here. At $m=16$ try
 the following sufficient budget for the original graphs.
@@ -17156,12 +17187,16 @@ a smaller one using the [height menu](#reading-one-cell-at-a-time).
 [groups of bins](#keeping-the-best-split-inside-each-group).
 The matrix retains only the preceding duration. Before
 integrating any random maxima, strengthen the lower test on
-the best attainable matrix bound at each group size. Vary
-the trial law on durations, using the entropy of the group
-span and last duration. If this necessary bound already
-exceeds $0.872$, move on. The rational checks exclude groups
-of one through four for this budget. Start at five. A low
-necessary bound by itself gives no sufficient test.
+the best attainable matrix bound at each group size. The
+rational checks exclude groups of one through five for this
+budget. Start at six. The lower obstruction there is already
+above $0.869$. Try a distribution on the group span and
+last duration depending on the preceding duration, with
+stationary last-duration marginal. In the Jensen argument
+use the conditional entropy of those two labels given the
+preceding duration. If this necessary bound exceeds $0.872$,
+move to larger groups. A low necessary bound by itself gives
+no sufficient test.
 For surviving sizes, estimate the difference between taking
 the best split and summing over splits at fixed span and
 last duration. Price the whole group on the **same** cells.
