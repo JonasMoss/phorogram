@@ -337,6 +337,11 @@ open OracleCount.GridCone
 #check visit_move_density
 #print visitMoveBound
 #check stable_visit_density
+#check stable_visit_fault_rare
+#check stable_visit_candidates
+#check visitReady.exchange
+#check visit_exchange_probability
+#check visit_exchange_selection
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -1602,3 +1607,50 @@ open OracleCount.GridCone
 #print axioms visitNearby.density
 #print axioms stable_visit_density
 #print axioms stable_visit_tubes
+
+#print axioms stable_visit_candidates
+#print axioms visit_controlled
+#print axioms visitControlled.steps
+#print axioms visitCenter.hit
+#print axioms visitReady.gap
+#print axioms visitReady.exchange
+#print axioms visit_clean_error
+#print axioms visitLift_heights
+#print axioms visitLift_preserving
+#print axioms visitLift_involutive
+#print axioms measurableSet_visitEnd
+#print axioms visitEnd_trace
+#print axioms visitTailRule.side
+#print axioms SideRule.either
+#print axioms visitEnd_bound
+#print axioms visitExchange_preserving
+#print axioms visitExchange_involutive
+#print axioms stable_visit_fault_rare
+#print axioms visitFault_rule
+#print axioms visitUnmarked_cover
+#print axioms visitUnmarked_loss
+#print axioms visitHeights_preserving
+#print axioms visitHeights_bijective
+#print axioms visitHeights_move
+#print axioms Route.visit_pool_mem
+#print axioms visitUnmarked.smooth
+#print axioms visitUnmarked.pool_card
+#print axioms visitHeights_steps
+#print axioms visitReady.move
+#print axioms measurableSet_visitRough
+#print axioms visitRough_trace
+#print axioms visitTailRule.rough
+#print axioms visitSmooth_knot
+#print axioms visitSmooth_contact
+#print axioms visitSwap_abs
+#print axioms visitSwap_involutive
+#print axioms visitSwap_preserving
+#print axioms visit_fiber_preserving
+#print axioms visit_transfer
+#print axioms visit_sum_multiplicity
+#print axioms visit_transfer_multiplicity
+#print axioms VisitScheme.preserving
+#print axioms VisitScheme.involutive
+#print axioms VisitScheme.density
+#print axioms visit_exchange_probability
+#print axioms visit_exchange_selection
