@@ -311,6 +311,11 @@ open OracleCount.GridCone
 #check stable_toll_narrow
 #check stable_toll_run_short
 #check stable_toll_middle_rate
+#check tollReach.height
+#check tollReach.order
+#check stable_toll_maximal
+#check tollBack.reach_left
+#check stable_toll_back_rate
 #check Route.tollSpan_strip
 #print scaleLoss
 #print priceGain
@@ -2562,3 +2567,25 @@ open OracleCount.GridCone
 #print axioms tollStatistic.bound
 #print axioms tollStatistic.peak
 #print axioms tollStatistic.lengths
+
+#print axioms tollBack.reach_left
+#print axioms tollBack.room
+#print axioms tollMiddle.backs
+#print axioms stable_toll_back_rate
+#print axioms tollFamily.cover
+#print axioms tollTotal.maximal
+#print axioms tollMaximal.outside
+#print axioms stable_toll_maximal
+#print axioms tollReach.ne
+#print axioms tollReach.order
+#print axioms tollReach.no_meet
+#print axioms tollReach.edge_ne
+#print axioms tollReach.knot_gap
+#print axioms tollReach.knot_ne
+#print axioms tollReach.sub
+#print axioms tollReach.pin
+#print axioms tollReach.cross
+#print axioms tollRun.reach
+#print axioms tollReach.start
+#print axioms tollRun.earlier
+#print axioms tollReach.height

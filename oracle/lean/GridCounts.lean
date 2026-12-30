@@ -86,6 +86,11 @@ public import GridCounts.StableTollFollowStrip
 public import GridCounts.StableTollPeakRate
 public import GridCounts.StableTollRunHeight
 public import GridCounts.StableTollMiddleRate
+public import GridCounts.StableTollReach
+public import GridCounts.StableTollMaximal
+public import GridCounts.StableTollMaximalProb
+public import GridCounts.StableTollBack
+public import GridCounts.StableTollBackRate
 public import GridCounts.StableScaleProfile
 public import GridCounts.StableLongBridgeSigned
 public import GridCounts.StablePriceAttackSigned
