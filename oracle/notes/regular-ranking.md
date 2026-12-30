@@ -1,6 +1,6 @@
 # Ranking the bin rules for regular histograms at second order
 
-For classical AIC under forward KL see [section 13](#13-classical-aic-and-forward-kl), which has a separate proof and review status.
+For classical likelihood AIC see [section 13](#13-classical-aic-and-forward-kl). The [joint proposition](#15-the-second-order-cost-of-correcting-expected-optimism) compares classical AIC and least-squares CV with exact expected optimism over all positive integer counts.
 
 Status of sections 0–12: paper proof by an AI. An independent AI referee found no error in the theorems, and its repairs are included. No human has read it. **On $[0,1]$ Lean verifies Theorem 2 with $\hat B=0$, Theorem 3(a), and that hindsight is worth $\gamma_n(1+o(1))$ in expectation** ([details](regular-second-order-lean.md)). P1 to P8 are in [regular-second-order.md](regular-second-order.md), Q1 to Q10 in [regular-second-order-line.md](regular-second-order-line.md). Cited, not proved: KMT (through P2), Giné-Latała-Zinn (through Q2), Bernstein, Gaussian concentration. P5 is not used. Section 3 replaces it.
 
@@ -335,13 +335,18 @@ The best $K=4$ rule does worse than $K=1$ here although its $\rho$ is larger: it
 
 **Paper.** Classical AIC has hindsight share $-1/2$ for $f(x)=1/2+x$
 on $[0,1]$. The same proof works for any fixed nonconstant $C^2$
-density on this interval bounded away from zero. This section has
-not been independently AI-refereed. No human has read this proof.
+density on this interval bounded away from zero. Three independent AI referees
+checked this section at `d389ef57` and found no substantive gap.
+One checked the covariance and extreme-value argument, one the
+unrestricted search and empty cells, and one the uniform expansions,
+Gaussian coupling and passage to expectations. The revision includes
+the exact overlap calculation and clarifies existence of a hindsight
+winner and the endpoint convention. No human has read this proof.
 
 Take $n$ iid observations. For each positive integer $m$ use the
 anchored grid of $m$ equal cells, counts $N_j$, masses $p_j$, empirical
 masses $u_j=N_j/n$ and histogram $H_m$ of heights $mu_j$. Minimize
-classical AIC over **all positive integers**, with arbitrary ties.
+classical AIC over **all positive integers**, with any measurable tie-breaking rule.
 In units of negative log likelihood per observation this score is
 $$
  -\sum_j u_j\log(mu_j)+(m-1)/n,\qquad 0\log 0=0.
@@ -398,6 +403,11 @@ and guarantees existence of a minimum. Also $L_m\gtrsim\log n$
 there since the empty cells have length at least $1-n/m$ and
 density $1/n$ after mixing (use the nonnegative integrand
 $f\log(f/H)-f+H$ with the evaluated height $H$).
+
+Hindsight also has a minimizer at each fixed $n\ge2$. As $m\to\infty$
+the occupied cells have total length at most $n/m$ and absolute log
+heights $O_n(\log m)$. Hence $L_m\to L_1+\log n>L_1$. For $n=1$
+all evaluated histograms are uniform.
 
 For $m\le n^2$, first take independent $Y_j\sim\mathrm{Pois}(\lambda_j)$,
 $\lambda_j=np_j$. Conditioning their sum to be $n$ costs at most
@@ -497,17 +507,27 @@ $$
 Indeed the quadratic covariance is
 $\sum_{i,j}P(I_i\cap I'_j)^2/(2n^2p_i p'_j)$.
 On nonempty intersections the density factors cancel to relative
-error $O(1/a)$ by Lipschitz continuity and positivity. Replacing
-probabilities by lengths gives the uniform-grid integral of
-section 4.3 with $q(s,t)=1_{0\le s+t<1}$. Explicitly, after
-division by $V$, integrate
-$(m'/a)q(\{mx\},t)q(\{m'x\},tm'/m)$ over $x\in[0,1]$ and $t\in\mathbb R$.
-Replacing $m'/m$ by one costs $o(1)$ in the integral. The separated
-phases average independently by the trigonometric sandwich in
-Lemma 2, leaving $\int(1-|t|)_+^2dt=2/3$.
-For the linear part use
+error $O(1/a)$ by Lipschitz continuity and positivity. Replace probabilities
+by lengths and take $m\le m'$. With $d=\gcd(m,m')$ we have exactly
+$$
+ mm'\sum_{i,j}|I_i\cap I'_j|^2=m-\frac{m^2-d^2}{3m'} .
+$$
+Indeed each interior coarse boundary $i/m$ splits a fine cell at
+fraction $r_i=\{im'/m\}$, reducing the sum of squares of fine lengths
+by $2r_i(1-r_i)/m'^2$ (zero at a shared boundary). No fine cell
+contains two interior coarse boundaries. Including $i=0$, the
+fractions run through $0,d/m,\ldots,1-d/m$ each $d$ times, giving
+$\sum_i r_i(1-r_i)=(m^2-d^2)/(6m)$. For distinct counts in the
+window $d\le m'-m=o(a)$, so division of the identity by $a$ gives
+$2/3+o(1)$ even for adjacent counts.
+
+For the linear part use, almost everywhere,
 $b_m(x)=(\{mx\}-1/2)f'(x)/(mf(x))+O(m^{-2})$.
-The same averaging with weight $(f')^2/f$ gives zero for separated
+Here we use separation. For $|m-m'|\ge\log n$ apply the trigonometric
+sandwich in Lemma 2 with weight $(f')^2/f$ to the product of the two
+sawtooths. Every fixed nonzero frequency pair gives a frequency
+$um+vm'$ diverging in absolute value uniformly, since $m'/m\to1$
+and $|m-m'|\to\infty$. The phase average is zero for separated
 counts and the sawtooth second moment $1/12$ on the diagonal.
 
 Subtract window averages as in Lemma 3. The $O(\log n)$ close
@@ -544,3 +564,730 @@ both normalized gains by a constant except on events of arbitrarily
 small polynomial probability. The global logarithmic loss bound
 therefore gives $L^1$ convergence. With high probability both winners have occupied cells throughout.
 Raw loss agrees there and is at least the evaluated loss on every grid. This proves the probability claim as well.
+
+## 14. How much smoothness does AIC need?
+
+**Paper.** Keep the experiment and notation of section 13, including
+the empty-cell rule. Assume $f\in H^1[0,1]$ is nonconstant and
+$\inf f>0$. Write $\omega$ for the intrinsic translation modulus of
+$f'$ in section 0. The two limits of section 13 hold if
+$$
+ \omega(h)=o\big(\sqrt{h\log(1/h)}\big).
+$$
+This includes (S) and $H^{3/2}$. Replacing little-oh by big-oh can
+fail. For any prescribed $0<\delta<1$ there is a single positive $C^1$ density in every $H^s$,
+$1\le s<3/2$. Along one subsequence its hindsight and AIC gains
+in units of $g$ tend in $L^1$ to $1-\delta$ and $-1/2-\delta$,
+respectively. Along another
+they tend to $1$ and $-1/2$. Thus even dividing by the *actual*
+expected hindsight gain does not restore a universal share.
+That ratio tends to $-(1/2+\delta)/(1-\delta)$ along the first
+subsequence, which can be arbitrarily negative.
+This section has not been AI-refereed. No human has read this proof.
+
+### 14.1 What survives in all of positive H1
+
+Put $h=1/m$, let $P_m$ be cell averaging in Lebesgue measure and
+$T_m=1-P_m$. With $r=\sqrt f$ and $s_m(x)=\{mx\}-1/2$,
+$$
+ B_m=2\|T_m r\|_2^2+O(h^{5/2})
+     =Jh^2/24+O\big(h^2(\omega(h)+\sqrt h)\big),
+ \qquad
+ b_m=h s_m f'/f+o_{L^2}(h).
+$$
+Indeed the oscillation of $f$ on a cell is $O(\sqrt h)$ and
+$\|T_m f\|_2=O(h)$ by Poincaré. The integrated Taylor remainder
+after the quadratic term $\int (T_m f)^2/(2f_m)$ is therefore
+$O(h^{5/2})$. In that term replace $T_m f$ by
+$2\sqrt{f_m}\,T_m r$ with $L^2$ error $O(h^{3/2})$, by expanding
+$r^2$ around $\sqrt{f_m}$ and applying $T_m$.
+For $u=f,r$, cellwise Poincaré after subtracting a line gives
+$$
+ \|T_m u-hs_m P_m u'\|_2\le C h\|T_m u'\|_2.
+$$
+Averaging squared differences bounds $\|T_m f'\|_2$ by $C\omega(h)$,
+and $\|T_m r'\|_2$ by $C(\omega(h)+\sqrt h)$ since $r'=f'/(2r)$.
+Use $\|s_m P_m r'\|_2^2=\|P_m r'\|_2^2/12$ and
+$4\|r'\|_2^2=J$. The linear formula follows by expanding the log
+with $L^2$ remainder $O(h^{3/2})$.
+
+In sections 13.1–13.3 keep the exact deterministic curve
+$F_m=B_m+m/(2n)$ in place of $M(m)$. Here are the changes.
+
+* Bernstein gives $|W_m|\lesssim h\sqrt{\log n/n}+\sqrt h\log n/n$
+  simultaneously up to $n^2$ with high probability. This is
+  $o(h^2+m/n)$ uniformly. The Poisson and empty-cell bounds stand.
+* The total variation of $b_m$ stays bounded since cell averaging
+  does not increase variation and $f$ is bounded below. The coupling
+  and discrete Taylor errors still give $o(g)$ on the whole menu.
+  Thus there $L_m=F_m+D_m+o(g)$ and $C_m=F_m+Z_m+o(g)$ with high
+  probability, and $R^*=\min_m F_m+o(g)$ by the same expectation
+  argument. Since $F_m/M(m)\to1$ uniformly on the menu, both
+  winners and every deterministic minimizer satisfy $m/a\to1$
+  on these events. Both expected losses (AIC and hindsight) are
+  asymptotic to $M(a)$ by the global logarithmic bound.
+* In any deterministic window $m/a=1+o(1)$ the quadratic overlap
+  calculation now has relative error $O(a^{-1/2})$. The linear
+  expansion above suffices by Cauchy–Schwarz and the same phase
+  averaging with integrable weight $(f')^2/f$. Thus the covariance
+  and Gaussian maxima arguments still apply on such windows with
+  polynomially many counts.
+
+Under the displayed little-oh condition, $F_m=M(m)+o(g)$ uniformly
+for $a/2\le m\le3a/2$. This is all the accuracy section 13 needs
+after first-order localization, proving the sufficient condition.
+
+### 14.2 A single exceptional grid
+
+Adapt the [squared-error construction](regular-second-order.md)
+to the square root of the density. Let $N_{j+1}=N_j^4$ for a large
+integer $N_1$, and put
+$$
+ \alpha_j=K\sqrt{\log N_j/N_j},\quad
+ w_j(x)=\frac{\alpha_j}{2\pi N_j}\sin(2\pi N_j x),\quad
+ u=1+x+\sum_j w_j,\quad f=u^2/H,\quad H=\int u^2.
+$$
+Choose $N_1$ large enough that $\sum\alpha_j<10^{-3}$ for
+$0\le K\le4$. Then $u>0$ is $C^1$,
+$A=\int (u')^2=1+\sum\alpha_j^2/2$ and $J=4A/H$.
+Choose $K$ such that $3K/(\pi^2 A)=\delta$. This is possible
+by continuity since the ratio is zero at $K=0$ and exceeds one
+at $K=4$. The derivative modulus even in sup norm is
+$O(h+\sum_i\alpha_i\min(1,N_i h))=O(\sqrt{h\log(1/h)})$
+for $u$ and hence for $f$. Split at $N_i=1/h$ and bound each
+part by a constant times the term nearest the split, using the
+growth of the frequencies. Integrating the squared modulus against
+$h^{-1-2(s-1)}$ gives the claimed fractional Sobolev memberships
+for $1<s<3/2$.
+
+Take $N=N_j$ and $n$ nearest to $6N^3/J$. Then $a=N+O(N^{-2})$
+and $g\sim A\sqrt{\log N}/(3H N^{5/2})$. Uniformly for
+$3N/4\le m\le5N/4$, write $v=1+x+\sum_{i<j}w_i$. We have
+$$
+ F_m=M(m)+\frac4H\langle T_m v,w_j\rangle+o(g).
+$$
+Indeed $\|v''\|_\infty=O(N^{1/4})$, so the line approximation
+in section 14.1 costs $O(N^{1/4}m^{-3})$ in squared error.
+Replacing $\int(v')^2$ by $A$ costs $O(m^{-2}\alpha_j^2)$.
+The squared wave costs $O(\alpha_j^2/N^2)$ and the later waves
+have total sup norm $O(N^{-4})$. All these errors are $o(g)$,
+as is the $O(m^{-5/2})$ Taylor error.
+
+For the slope, $\langle T_m x,w_j\rangle$ vanishes unless $m$
+divides $N$ by geometric summation over cells. At $m=N$ it equals
+$-\alpha_j/(4\pi^2 N^2)$. There $P_N w_j=0$, so the earlier waves
+contribute zero by orthogonality. Thus
+$$
+ F_N=M(a)-\delta g+o(g),\qquad \delta=3K/(\pi^2 A).
+$$
+Away from $N$, earlier waves can contribute only when $m$ divides
+$N\pm N_i$ for some $i<j$. Indeed their inner products reduce to
+products of cell averages, whose frequencies on the cyclic grid
+are $\pm N_i$ and $\pm N$. For large $j$ only $m=N\pm N_i$ qualify.
+On these $O(j)=N^{o(1)}$ exceptional grids the total absolute
+cross term is at most
+$$
+ \frac4H\,\frac{\sum_{i<j}\alpha_i}{m}\,
+ \frac{\alpha_j}{2\pi N}<\delta g/10
+$$
+eventually, using the oscillation of the earlier waves on a cell.
+Hence $R^*=F_N+o(g)$.
+
+On the ordinary grids section 13.3 applies unchanged. Deleting
+$N^{o(1)}$ counts leaves the inner thinned set of the same logarithmic
+size, and centering can still use the whole window. Thus the ordinary
+minimum loss is $M(a)-g+o_p(g)$, the ordinary minimum score is
+$M(a)-2g+o_p(g)$ and the loss at its winner is $M(a)+g/2+o_p(g)$.
+On all exceptional grids including $N$, the maximum absolute noise
+is $o_p(g)$ by the Gaussian tail bounds and a union bound.
+Since $\delta<1$, both winners are ordinary with probability tending
+to one. All normalized gains are bounded on the high probability
+localization event by the same comparison with the nearest grid
+as in section 13, since the deterministic deviations are $O(g)$.
+This gives the stated $L^1$ limits.
+
+Finally take $n$ nearest to $6(N_j^2)^3/J$. At $m\asymp N_j^2$
+the partial sum through $j$ has second derivative $O(N_j)$, so the
+squared error approximation costs $O(m^{-5/2})=o(g)$. The remaining
+waves have sup norm $O(N_j^{-4})$ and derivative energy
+$O(\log N_j/N_j^4)$, again giving $o(g)$ errors. This recovers
+both smooth limits on the same density.
+
+### 14.3 A count formula for all positive H1 densities
+
+**Paper.** Under the assumptions at the start of section 14 without
+the modulus bound, define
+$$
+ t_m=(F_m-\min_k F_k)/g,\qquad
+ b(t)=\sqrt{\frac43\,\frac{\log\#\{m:t_m\le t\}}{\log a}},
+ \qquad \Phi(q)=\sup_{t\ge0}\{q b(t)-t\}.
+$$
+These quantities depend on $n$. With $C_m$ shifted as in section 13.1,
+the following differences tend to zero in $L^1$:
+$$
+ \frac{R^*-\inf_m L_m}{g}-\Phi(1),\qquad
+ \frac{R^*-\min_m C_m}{g}-\Phi(2),\qquad
+ \frac{R^*-L_{\hat m}}g+\frac{\Phi(2)+5t_{\hat m}}4 .
+$$
+In particular $\Phi(2)\ge 2\Phi(1)$ since $t\ge0$, so
+$$
+ E L_{\hat m}-R^*
+ \ \ge\ \tfrac12(R^*-E\inf_m L_m)+\tfrac54 g E t_{\hat m}+o(g).
+$$
+Thus whenever the expected hindsight gain stays at least a positive
+multiple of $g$, the limsup of the ratio of expected AIC gain to
+expected hindsight gain is at most $-1/2$. The smooth case attains
+this bound. When hindsight gain is $o(g)$ the error term need not
+be small relative to that gain. This extends the
+[regular squared-error counting argument](regular-formula.md).
+No AI agent has refereed this section. No human has read this proof.
+
+**Proof.** For bounded $t$ the sublevel sets lie in a deterministic
+$o(a)$ neighborhood of $a$ by first-order localization. For $q=1,2$
+the supremum can be restricted to a fixed bounded interval since
+$m\le 2n(\min F+tg)\le C a(1+t)$ on the sublevel set, and $b(0)\ge0$.
+
+Write $X=-Z/2$, $Y=D$, so each has centered variance asymptotic
+to $V/3$ and the centered correlation is $1/2$. Center over an
+interval of radius $o(a)$ containing all bounded sublevels in use
+and at least $a^{1/2}$ counts. Its averages are $o_p(g)$.
+For any fixed $(u,v)\ne(0,0)$ and any bounded deterministic
+sequence $t\ge0$,
+$$
+ \max_{t_m\le t}(uX_m+vY_m)/g
+ =\sqrt{u^2+uv+v^2}\ b(t)+o_p(1).
+$$
+Indeed take subsequences on which the log cardinality divided by
+$\log a$ converges. For a positive limit, thinning greedily at
+spacing $\lceil\log n\rceil$ loses at most a logarithmic factor,
+so Lemma 1 gives both bounds by section 14.1. For limit zero the
+union bound at every fixed positive multiple of $g$ suffices by
+(2), applied to both signs.
+
+On the high probability events of section 14.1 both winners have
+$t_m=O(1)$ by comparison with a minimizer of $F$ and the $O(g)$
+noise bounds on $[a/2,3a/2]$. Round their levels up on a fixed
+mesh of step $\epsilon$ covering this bounded range. For hindsight
+use $-Y$, for AIC use $2X$. The last display at the mesh points
+bounds each normalized gain in its own criterion above by
+$\Phi(q)+\epsilon+o_p(1)$. For the lower bound use a deterministic
+level within $\epsilon$ of the supremum in value. Letting
+$\epsilon\downarrow0$ gives the first two formulas in probability.
+
+For AIC the rounded level $t$ therefore satisfies
+$X_{\hat m}/g\ge b(t)-\epsilon/2-o_p(1)$, since
+$2b(t)-t\le\Phi(2)$. Apply the upper bounds for $X\pm sY$ on
+the same mesh for fixed small $s>0$. Subtraction and division by
+$s$ give
+$$
+ |Y_{\hat m}/g-b(t)/2|\le O(s+\epsilon/s)+o_p(1)
+$$
+by boundedness of $b$ there. Also $X_{\hat m}/g\le b(t)+o_p(1)$.
+Let $\epsilon$ and then $s$ decrease to zero. Hence
+$Y_{\hat m}/g=X_{\hat m}/(2g)+o_p(1)
+=(\Phi(2)+t_{\hat m})/4+o_p(1)$, proving the last formula.
+All three differences are bounded by constants on the high
+probability events. Outside them $L_m\le\log n+O(1)$ and
+$\hat m\le n^2$ eventually by the deterministic score bound and
+comparison with one bin. Thus $F_{\hat m}$ and $|C_{\hat m}|$
+are at most polynomial, which gives $L^1$ convergence.
+
+## 15. The second-order cost of correcting expected optimism
+
+The [squared-error row](#154-unconditional-squared-error-comparison-in-lean)
+is proved in Lean. The [likelihood row](#153-lean-status-of-the-second-order-comparison)
+still uses the paper argument for the probabilistic estimates.
+
+**Paper.** **Proposition.** Take iid observations on $[0,1]$ with a
+nonconstant $H^1$ density bounded away from zero and satisfying (S)
+of section 0, meaning the intrinsic $L^2$ translation modulus of
+$f'$ is $O(\sqrt h)$. Search all empirical histograms $H_m$ on
+$m$ equal bins anchored at zero, over
+positive integer counts with measurable tie breaking, as $n\to\infty$. For each loss
+separately put
+$$
+ R^*=\inf_m E L_m,\qquad \Gamma=R^*-E\inf_m L_m .
+$$
+In each row minimize the training contrast $T_m$ plus either the
+usual correction or its **perfect** counterpart, the exact expected
+test minus training contrast at that fixed count. All scores are per
+observation. Write $f_m=E H_m$.
+
+| Loss | Training contrast | Usual correction | Perfect correction |
+|---|---|---|---|
+| Forward KL | $-P_n\log H_m$ | $(m-1)/n$ | $E[P_n\log H_m-P\log G_m]$ |
+| Integrated squared error | $-\lVert H_m\rVert_2^2$ | $2(m-\lVert H_m\rVert_2^2)/(n-1)$ | $2(m-\lVert f_m\rVert_2^2)/n$ |
+
+Here $G_m$ is the histogram evaluated in section 13, with uniform
+mass $1/n$ mixed in only if a cell is empty. This defines both
+forward loss and the test contrast. The likelihood conclusion also
+holds using $G_m$ in **both** terms of the perfect rule, including
+its training contrast. The usual rules are classical AIC and exact
+leave-one-out least-squares cross-validation (LSCV).
+
+For either choice of correction, the selected count $\hat m$ satisfies
+$$
+ E L_{\hat m}=R^*+c_f\Gamma+o(\Gamma),\qquad
+ c_f=
+ \begin{cases}
+  1/2 &\text{for forward KL},\\
+  (1+3r)^{-1/2} &\text{for squared error},
+ \end{cases}
+ \qquad
+ r=\frac{\int f(f')^2}{\|f'\|_2^2\|f\|_2^2}.
+$$
+In particular the expected loss exceeds the best fixed risk eventually,
+while its ratio to expected hindsight loss tends to one. For the
+line $f(x)=1/2+x$ the two costs in units of $\Gamma$ are $1/2$
+and $\sqrt{13}/7$. The conclusion compares risks and does not
+assert agreement of the selected counts.
+No AI agent has refereed this proposition. No human has read this proof.
+
+### 15.1 Why perfect likelihood correction gives the same cost
+
+Write $p_j=P(I_j)$, $u_j=N_j/n$, $R_m=E L_m$, and denote the
+perfect penalty by $p_m^*$. The raw training score plus this penalty,
+shifted by the common $P_n\log f$, equals exactly
+$$
+ S_m=R_m+(T_m-E T_m)+(P_n-P)\log f .
+$$
+This identity also holds for the matched training and test convention
+with its own $T_m$. On occupied cells $G_m/H_m$ lies between
+$1-1/n$ and $1-1/n+1/m$. Mixing occurs only for $m\ge2$, and
+$0\le P_n\log(G_m/H_m)-\log(1-1/n)$ is at most
+$\sum_{u_j>0}u_j/(mn(1-1/n)u_j)\le1/(n-1)$.
+Thus switching conventions changes $S_m$ uniformly by $O(1/n)$.
+
+**Lean.** [<code>AIC.LogScore.mixing</code>](../lean/RegularSecond/AIC/Mixing.lean)
+bounds the absolute training change by $1/(n-1)$ for any empirical
+probability vector and $n>1$.
+[<code>AIC.LogScore.perfect_mixing</code>](../lean/RegularSecond/AIC/Mixing.lean)
+gives the almost sure $2/(n-1)$ bound for the corrected scores for
+integrable training and test contrasts on a probability space.
+Build with <code>lake build RegularSecond.AIC.Mixing</code>.
+No human has read this proof.
+
+**Lean.** The cellwise Taylor estimates in sections 13.2 and 15.1
+are [<code>OracleCount.RegularSecond.AIC.LogScore.cell_bounds</code>](../lean/RegularSecond/AIC/LogExpansion.lean).
+For $p,m>0$ and $|e|=|u-p|\le p/2$, the forward and reverse cell
+deviances differ from $e^2/(2p)$ by at most $2|e|^3/p^2$ and
+$4|e|^3/p^2$, respectively. The cubic approximation to
+$e\log(mu)$ below has error at most $2|e|^4/p^3$. The probability
+and expectation arguments that follow are on paper. No human has
+read this proof. Build with <code>lake build RegularSecond.AIC.LogExpansion</code>.
+
+**Paper.** **Local calibration.** Uniformly for $m\le n^{2/3}$,
+$$
+ p_m^*=(m-1)/n+O(m^2/n^2).
+$$
+Indeed, except with probability $O(m\exp(-c n/m))$ all
+$|e_j|=|u_j-p_j|\le p_j/2$ by Bernstein. There the gap whose
+expectation defines the penalty is
+$$
+ \sum_j e_j\log(mp_j)+\sum_j
+ \left(\frac{e_j^2}{p_j}-\frac{e_j^3}{2p_j^2}
+        +O\left(\frac{e_j^4}{p_j^3}\right)\right).
+$$
+The gap is $O(\log n)$ everywhere in this range and the polynomial
+terms are polynomially bounded, so truncated moments can be replaced
+by full moments at negligible cost. The first sum has mean zero,
+the quadratic sum has mean $\sum_j(1-p_j)/n$, and the binomial
+bounds $|E e_j^3|\le p_j/n^2$ and
+$E e_j^4\lesssim p_j^2/n^2$ give the stated error since
+$\sum 1/p_j\lesssim m^2$. The matching version agrees on the same
+event.
+
+Thus $S_m-C_m=O(1/n+m^2/n^2)$ with the shift of section 13.1.
+This is $o(m^{-2}+m/n)$ up to $n^{2/3}$ and $o(g)$ on the menu.
+The lower bound in section 13.1 therefore excludes off-menu counts
+in this range. At the nearest integer to $a$ the score is
+$O(n^{-2/3})$ with high probability.
+
+**Larger counts.** For $n^{2/3}<m\le n^2$ section 13.1 gives
+$R_m\gtrsim\min(m/n,1)$ by nonnegativity and its simultaneous
+loss bound. Changing one observation changes
+$$
+ T_m=-\log(m/n)-n^{-1}\sum_j N_j\log N_j
+$$
+by $O(\log n/n)$ since only two counts change. Bounded differences,
+a union bound and Hoeffding for $\log f$ give
+$S_m=R_m+O(n^{-1/2}\log^{3/2}n)$ with high probability uniformly
+there. This error is $o(n^{-1/3})$.
+
+For $m>n^2$ we have $T_m-E T_m\ge-\log n$ deterministically.
+Empty cells have probability mass at least $1-\|f\|_\infty n/m$,
+and on occupied cells $G_m\le m$. Consequently
+$$
+ L_m\ge P\log f+\log n-\|f\|_\infty(n/m)\log(mn)
+       \ge P\log f+\log n-o(1)
+$$
+uniformly. Hence $S_m\ge P\log f-o(1)>0$ with high probability
+by strict Jensen. Both exclusions persist for matched training.
+For existence at fixed $n\ge2$, eventually all observations are
+in distinct cells almost surely. Then $T_m-E T_m\to0$ by dominated
+convergence on the count term. The same holds after mixing since
+the training change converges to the constant $-\log(1-1/n)$.
+Thus $S_m\to S_1+\log n$ by section 13.1.
+
+The perfect winner is therefore on the menu with high probability.
+The comparisons in sections 13.2–13.3 allow a uniform $o(g)$
+score perturbation, including at ties. Their expectation argument
+uses the same global loss bound. This proves the KL assertion
+since $\Gamma\sim g$. The argument also applies with the weaker
+little-oh condition of section 14. The localization and local
+calibration alone need only positive $H^1$ as in section 14.1.
+
+### 15.2 Least squares and rare very fine grids
+
+**Lean.** [<code>OracleCount.RegularSecond.AIC.calibration</code>](../lean/RegularSecond/AIC/Calibration.lean)
+proves both exact expectation identities in the squared-error row
+for every <code>UnitH1</code> density, $n>1$ and $m>0$. It uses the
+integrated loss minus $\int f^2$ as test contrast.
+[<code>AIC.leave_one_out</code>](../lean/RegularSecond/AIC/Calibration.lean)
+identifies the resulting empirical score with the count formula
+for leave-one-out CV for every sample in $(0,1]$.
+Build with <code>lake build RegularSecond.AIC.Calibration</code>.
+No human has read this proof.
+
+**Paper.** Put $A_m=\lVert H_m\rVert_2^2$, $B_m=\lVert f_m\rVert_2^2$ in this subsection.
+The test contrast is $A_m-2PH_m$. Since $P_nH_m=A_m$,
+$E PH_m=B_m$ and $E A_m=B_m+(m-B_m)/n$, the table gives the exact
+expected gap and an unbiased estimator of it. Leaving out observation
+$i$ gives height $m(N_j-1)/(n-1)$ at $X_i\in I_j$.
+Averaging and subtracting twice this average from $A_m$ gives
+precisely the usual corrected score.
+
+Compare both scores with $C_m^0=-A_m+2m/n$. The perfect score
+differs by $-2B_m/n$ and LSCV by $2(m/n-A_m)/(n-1)$.
+Write $E_m=\|f-f_m\|_2^2$ and $D_m=L_m-E L_m$. Exactly,
+$$
+ A_m=B_m+2(P_n-P)f_m+(m-B_m)/n+D_m .
+$$
+For $1\le m\le n^4$, simultaneously with high probability,
+$$
+ |D_m|\lesssim
+ \frac{\sqrt{m\log n}}n+\frac{\log n}n+
+ \frac{\sqrt m\log^{3/2}n}{n^{3/2}}+\frac{m\log^2n}{n^2}.
+$$
+Indeed the first inequality of (4) holds before imposing the menu
+range. Apply it to the off-diagonal canonical kernel
+$m1_{\{\text{same cell}\}}-f_m(x)-f_m(y)+B_m$, with the same
+norms since $p_j\lesssim1/m$. The centered diagonal costs
+$O(n^{-3/2}\sqrt{\log n})$ since its $m$ term cancels. Increase
+the tail constant for $n^4$ counts. Likewise (5) holds for
+$W_m=(P_n-P)(f_m-f)$ over this range. Both bounds are uniformly
+$o(m^{-2}+m/n)$.
+
+Thus after adding the common $\|f\|_2^2+2(P_n-P)f$ to the scores,
+$C_m^0$ becomes $E_m+m/n+B_m/n-D_m-2W_m$. Also
+$A_m=O(1+m/n)$ there. Both corrections to $C_m^0$ are negligible
+relative to $m^{-2}+m/n$, and are $O(1/n)=o(\gamma_n)$ on the
+menu. As $E_m\asymp m^{-2}$ by the cell approximation and
+nonconstancy, this excludes off-menu counts through $n^4$ by
+comparison with $m$ nearest $m_0$. It also excludes them for
+hindsight since $L_m=E_m+(m-B_m)/n+D_m$.
+
+For $m>n^4$ hindsight is excluded deterministically for large $n$
+by $A_m\ge m/n$ and $PH_m\le\|f\|_\infty$. A corrected score
+beating or tying one bin (score $-1$) requires at least $n/4$
+unordered same-cell pairs for large $n$, by substituting
+$A_m=m/n+2m\,\#\text{pairs}/n^2$ into either score.
+For every fixed integer $k>2$ this forces a forest of $k$ such
+edges eventually. Indeed components of sizes $s_i$ with
+$\sum_i(s_i-1)<k$ have at most $\binom{k}{2}$ pairs.
+There are at most $n^{2k}$ ordered edge lists, and exposing each
+forest from its roots gives probability at most
+$(\|f\|_\infty/m)^k$. Since $L_m\le m+\|f\|_2^2$, the contribution
+to expected selected loss beyond $n^4$ is at most
+$$
+ C_k n^{2k}\sum_{m>n^4}m^{1-k}=O_k(n^{8-2k}).
+$$
+Choose $k$ arbitrarily large. Winners exist almost surely for
+$n>2$ since eventually every occupied cell is a singleton and
+both scores tend to infinity.
+
+On the menu the two perturbations of $C_m^0$ preserve (8)–(9)
+and the localization argument of section 5. Thus Theorem 2 with
+$a_0=-1$, $\beta=2$ gives the stated negative share. The expectation
+argument of Theorem 7 applies since the perturbations are uniformly
+$o(\gamma_n)$ with high probability, failures up to $n^4$ cost at
+most polynomial loss, and the preceding sum controls the rest.
+The same bounds for hindsight give $\Gamma\sim\gamma_n$.
+Finally both losses have $R^*\asymp n^{-2/3}$ and
+$\Gamma\asymp n^{-5/6}\sqrt{\log n}=o(R^*)$, proving the ratio claim.
+
+
+### 15.3 Lean status of the second-order comparison
+
+**Lean.** [<code>AIC.cv_menu</code> and <code>AIC.perfect_menu</code>](../lean/RegularSecond/AIC/Ranking.lean)
+prove the negative least-squares share in probability for all
+minimizers on the menu of section 0. The sample law is iid and
+<code>UnitDensity</code> suffices, including densities with zeros.
+[<code>shifted_ranking</code>](../lean/RegularSecond/Select/Ranking.lean)
+allows a deterministic score change bounded by $P/n$ on that menu
+for any fixed $P$. For LSCV multiply by $(n-1)/(n+1)$, which
+preserves the ordering and gives $-A_m+2m/(n+1)$. Its difference
+from $C_m^0$ has magnitude $2m/[n(n+1)]\le 2/n$ eventually on the
+menu. For perfect correction use $B_m\le\int f^2$.
+Build with <code>lake build RegularSecond.AIC.Ranking</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.unrestricted_lower</code>](../lean/RegularSecond/AIC/Fine.lean)
+proves the lower bound for the unrestricted search in squared error.
+For every $0<c<(1+3r)^{-1/2}$ and all sufficiently large $n$, every
+almost sure minimizer over all positive integers of either score
+with measurable loss satisfies $E L_{\hat m}\ge R^*+c\Gamma$.
+By [<code>AIC.unrestricted_cost</code>](../lean/RegularSecond/AIC/Cost.lean),
+menu winners pay the cost in probability, and winners outside
+the menu pay at least as much by the curvature bound on loss.
+Integrate the nonnegative difference from hindsight, using the
+known mean value of hindsight. This argument avoids imposing
+any probability estimate on the event of selecting outside the menu.
+The matching upper bound follows from the tilted estimates below.
+Build with <code>lake build RegularSecond.AIC.Fine</code>.
+No human has read this proof.
+
+**Lean.** A common sufficient condition for the two
+expected costs is [<code>AIC.TiltBound</code>](../lean/RegularSecond/AIC/Secants.lean).
+Write $S$ for the corrected score and take $\sigma=2$ for KL or
+$\sigma=\sqrt{1+3r}$ for squared error. For each fixed sufficiently
+small signed $t$, suppose there is an integrable upper bound $D$
+such that almost surely some positive integer $k$ satisfies
+$$
+ S_k-S_m+t(L_m-R^*)\le D\quad\text{for every }m\ge1,\qquad
+ E D\le (\sqrt{\sigma^2+2t+t^2}-\sigma+o(1))\Gamma .
+$$
+The benchmark $k$ can depend on the sample. This is a bound on the
+improvement obtained by minimizing a perturbed score, with no
+assumption on the loss of any particular winner. Given eventual
+positivity of $\Gamma$ and measurability of the selected loss,
+[<code>AIC.secant_cost</code>](../lean/RegularSecond/AIC/Secants.lean)
+proves eventual integrability and the expected cost $1/\sigma$ in
+units of $\Gamma$. Indeed the winner satisfies
+$t(L_{\hat m}-R^*)\le D$. Apply this at both signs and let $t$
+approach zero. [<code>AIC.TiltBound.change</code>](../lean/RegularSecond/AIC/Secants.lean)
+allows score perturbations uniformly bounded almost surely by a
+deterministic $o(\Gamma)$. The likelihood bounds remain open in Lean. Build with
+<code>lake build RegularSecond.AIC.Secants</code>.
+No human has read this proof.
+
+**Lean.** [<code>LogScore.ideal_difference</code>](../lean/RegularSecond/AIC/Experiment.lean)
+specializes the mixing estimate to iid observations under
+<code>UnitH1</code>. For $n>1$ the two perfectly corrected scores
+differ by at most $2/(n-1)$ almost surely simultaneously for all
+positive counts. Fixed-grid integrability follows because the
+count vector has finite range. No human has read this proof.
+Build with <code>lake build RegularSecond.AIC.Experiment</code>.
+
+**Lean, conditional.** [<code>AIC.joint</code>](../lean/RegularSecond/AIC/Joint.lean)
+applies this argument to the scores in the table, including both
+training conventions for perfect likelihood correction. It assumes
+<code>UnitDensity</code>, the four tilted bounds (classical AIC,
+raw perfect likelihood, LSCV and perfect squared error), and
+$1/n=o(\Gamma)$ and $\Gamma=o(R^*-\Gamma)$ with eventual positive
+gain for KL. Section 15.4 supplies both squared-error bounds,
+leaving only the KL hypotheses. For every almost sure minimizing rule over all positive
+integers with measurable selected loss, it gives eventual
+integrability, strict excess over fixed risk, the cost limit in the
+proposition and ratio one to expected hindsight. This implication
+does not establish existence of minimizers. Build with
+<code>lake build RegularSecond.AIC.Joint</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.squared_separated</code>](../lean/RegularSecond/AIC/Joint.lean)
+proves eventual positivity and $\Gamma=o(R^*-\Gamma)$ in squared
+error under <code>UnitDensity</code>.
+[<code>AIC.line_cost</code>](../lean/RegularSecond/AIC/Joint.lean)
+evaluates the squared-error coefficient for the line and derivative
+one on $[0,1]$ by computing the three integrals.
+No human has read this proof.
+
+**Where to resume.** For likelihood, section 13 still needs the
+gain asymptotics and the uniform stochastic expansion in Lean.
+Apply the tilt to its quadratic term and handle the perfect
+penalty as in section 15.1. The matched convention needs no
+separate tilted bound.
+
+### 15.4 Unconditional squared-error comparison in Lean
+
+**Lean.** [<code>AIC.squared_costs</code>](../lean/RegularSecond/AIC/Squared.lean)
+proves the squared-error row of section 15 under
+<code>UnitDensity</code>, allowing zeros of the density. For either
+score, take any sequence of almost sure minimizers over all positive
+integer counts with measurable selected loss, for all sufficiently
+large $n$. The selected loss is eventually integrable, its expectation
+eventually exceeds $R^*$, its excess divided by $\Gamma$ tends to
+$1/\sqrt{1+3r}$, and its ratio in expectation to hindsight tends to
+one. [<code>AIC.squared_tilt</code>](../lean/RegularSecond/AIC/Squared.lean)
+proves the two tilted bounds without additional assumptions.
+Build with <code>lake build RegularSecond.AIC.Squared</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.first_winner</code>](../lean/RegularSecond/AIC/Selector.lean)
+constructs a measurable rule choosing the smallest minimizing count
+for all sufficiently large samples almost surely. It returns one
+if no minimizer exists.
+[<code>AIC.negative_share</code>](../lean/RegularSecond/AIC/Selector.lean)
+states the limit directly with the hindsight sign convention,
+for **every** measurable choice of an almost sure minimizer.
+[<code>AIC.selected_measurable</code>](../lean/RegularSecond/AIC/Selector.lean)
+supplies measurability of the selected loss.
+Build with <code>lake build RegularSecond.AIC.Selector</code>.
+No human has read this proof.
+
+**Lean.** For the very fine grids one can avoid counting forests.
+Call a grid crowded if some $k$ cells contain at least $2k$
+observations in total. For $1\le k\le m$, outside this event
+[<code>AIC.sparse</code>](../lean/RegularSecond/AIC/Crowding.lean)
+gives $\sum_j N_j^2\le n+4k^3$. Indeed fewer than $k$ cells
+contain two or more points and each contains fewer than $2k$.
+For iid data with a <code>UnitH1</code> density bounded by $F$,
+[<code>AIC.crowded_bound</code>](../lean/RegularSecond/AIC/Crowding.lean)
+bounds the event probability by $m^k n^{2k}(kF/m)^{2k}$ by
+choosing the cells and the sample indices. Build with
+<code>lake build RegularSecond.AIC.Crowding</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.fine_envelope</code>](../lean/RegularSecond/AIC/Envelope.lean)
+gives a nonnegative integrable $D_n$ such that $E D_n=O(n^{-4})$
+and almost surely $m\le D_n$ on every crowded grid with $k=8$
+and $m>n^4$. Sum $m$ times the crowding indicators. The expected
+summands are bounded by $(8F)^{16}n^{16}/m^7\le (8F)^{16}/(n^4m^2)$.
+Build with <code>lake build RegularSecond.AIC.Envelope</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.fine_comparison</code>](../lean/RegularSecond/AIC/Fine.lean)
+proves that for either squared-error score, eventually for every
+$m>n^4$ and $|t|\le 1/10$, the improvement
+$S_1-S_m+t(L_m-L_1)$ is at most $2m$ and is strictly negative
+unless the grid is crowded. At $t=0$ all counts competitive with
+one bin are thus bounded by $n^4+D_n$.
+[<code>AIC.winners</code>](../lean/RegularSecond/AIC/Fine.lean)
+deduces almost sure existence of unrestricted winners for all
+sufficiently large $n$ and integrability of every measurable
+selected loss, under <code>UnitH1</code>. Use
+$L_m\le A_m+\int f^2\le m+\int f^2$.
+Build with <code>lake build RegularSecond.AIC.Fine</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.extend_tilt</code>](../lean/RegularSecond/AIC/Truncate.lean)
+reduces the squared-error tilted bounds to the finite search
+$1\le m\le n^4$. For either score under <code>UnitDensity</code>,
+add $2D_n$ to the finite upper bound and compare each further
+count to the one-bin term already included. The resulting extra
+expectation is $o(\Gamma)$. The reduction is unconditional.
+The proof of the finite estimate follows below.
+Build with <code>lake build RegularSecond.AIC.Truncate</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.grid_poisson</code>](../lean/RegularSecond/AIC/Clipped.lean)
+bounds the upper tail for a Poisson sample of mean $n$.
+Let $V=6Fn^2/m+2n$, where $F\ge1$ bounds the
+<code>UnitH1</code> density. For $B\ge0$, $x>0$ and positive
+$n,m$, the probability that
+$\sum_j\min\{(N_j-np_j)^2,B\}\ge n+2(\sqrt{Vx}+xB)$
+is at most $e^{-x}$. The exponential moment bound clips the
+squares while retaining their original means and second moments.
+Build with <code>lake build RegularSecond.AIC.Clipped</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.upper_sum</code>](../lean/RegularSecond/AIC/Upper.lean)
+removes clipping and returns to exactly $n$ iid observations.
+With $B=4(nF/m+4x)x$, the probability that the sum of the
+original squared deviations exceeds the same threshold is at
+most $(K\sqrt n+2m)e^{-x}$. The first term pays for conditioning
+on the sample size, the second for any cell exceeding the cap.
+Taking $x=20\log n$, [<code>AIC.uniform_upper</code>](../lean/RegularSecond/AIC/Upper.lean)
+gives simultaneous control through $n^4$ with failure probability
+$O(n^{-12})$. Build with <code>lake build RegularSecond.AIC.Upper</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.uniform_linear</code>](../lean/RegularSecond/AIC/Linear.lean)
+controls the linear term in the same finite search. With any
+$0<\theta\le 1/(2F)$, the bound
+$|W_m|\le \theta F E_m+20\log n/(n\theta)$ holds for every
+$1\le m\le n^4$ except with probability at most $2/n^{16}$.
+It follows by bounding the second moment of $f_m-f$ under the
+sampling law by $F E_m$.
+Build with <code>lake build RegularSecond.AIC.Linear</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.prices</code> and <code>AIC.radius_le</code>](../lean/RegularSecond/AIC/Scale.lean)
+put these bounds on the same scale. Set $M=m_0$, $q=n\gamma_n$,
+$a=q/M$, $x=20\log n$. Eventually $x^3\le q\le an$ and
+$x\le Haq$ for a fixed $H$. The quadratic threshold above
+the Poisson mean, multiplied by $m/n^2$, is then at most
+$(2(6F+2)H+8F+32)(\gamma_n+am/n)$ for every $m\ge1$.
+[<code>AIC.rate_small</code>](../lean/RegularSecond/AIC/Scale.lean)
+gives $a\to0$. Build with <code>lake build RegularSecond.AIC.Scale</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.control</code>](../lean/RegularSecond/AIC/Control.lean)
+combines both tails of the quadratic term with the linear bound.
+For every <code>UnitH1</code> density, except on an event of
+probability $O(n^{-12})$, simultaneously for $1\le m\le n^4$,
+$$
+ |D_m|+|W_m|\le C\{\gamma_n+a(E_m+m/n)\}.
+$$
+Here $C$ depends only on the density. The lower tail uses
+<code>Noise.loss_tail_one</code> with the same threshold.
+Build with <code>lake build RegularSecond.AIC.Control</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.outer_risk</code> and <code>AIC.inner_risk</code>](../lean/RegularSecond/AIC/Window.lean)
+localize by fixed risk under <code>UnitDensity</code>. For each
+$0<\eta<1/4$ and fixed $D>0$, eventually every positive count
+with $R_m-R^*\le D\gamma_n$ lies in the outer window of radius
+$M^{3/4+\eta}$. In the inner window of radius $M^{3/4-\eta}$,
+the excess is uniformly $o(\gamma_n)$. Build with
+<code>lake build RegularSecond.AIC.Window</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.score_gain</code>](../lean/RegularSecond/AIC/Slack.lean)
+gives an exact simplification. Up to a term common to the grids,
+the score is $R_m-d(D_m+2W_m)$, with $d=1$ for perfect correction
+and $d=1+2/(n-1)$ for LSCV. Write $b_m=R_m-R^*$.
+[<code>AIC.moderate</code>](../lean/RegularSecond/AIC/Slack.lean)
+bounds $|D_m|+|W_m|$ by $C\gamma_n+b_m/16$ through $n^4$,
+under <code>UnitDensity</code>, except with probability $O(n^{-12})$.
+Build with <code>lake build RegularSecond.AIC.Slack</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.peaks</code>](../lean/RegularSecond/AIC/Peak.lean)
+gives the sharp tilted maximum on the event of
+<code>AIC.moderate</code>. For each fixed $|t|\le1/4$, with
+probability tending to one on this event, the maximum over
+$1\le m\le n^4$ of
+$$
+ d(D_m+2W_m)+tD_m-(1-t)b_m
+$$
+divided by $\gamma_n$ is within any fixed positive tolerance of
+$\sqrt{(1+t)^2+3r}$, uniformly over $1\le d\le 1+2/(n-1)$.
+[<code>AIC.gain_bounds</code>](../lean/RegularSecond/AIC/Peak.lean)
+excludes $b_m>20C\gamma_n$ from the upper bound.
+Use the window theorem with coefficient $1+t$ on the quadratic
+noise and $2$ on the linear noise. Build with
+<code>lake build RegularSecond.AIC.Peak</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.typical</code> and <code>AIC.crude</code>](../lean/RegularSecond/AIC/Payment.lean)
+give fallback bounds for $|t|\le1/4$ on the finite search.
+Comparing to a count within $\gamma_n$ of the best fixed risk
+costs at most $(10C+2)\gamma_n$ on the event of
+<code>AIC.moderate</code>. Comparing to one bin costs $O(n^4)$
+almost surely. [<code>AIC.charge</code>](../lean/RegularSecond/AIC/Payment.lean)
+combines the sharp and fallback bounds using measurable supersets
+of the exceptional events, allowing a negative sharp bound.
+Build with <code>lake build RegularSecond.AIC.Payment</code>.
+No human has read this proof.
+
+
+**Lean.** [<code>AIC.finite_tilt</code>](../lean/RegularSecond/AIC/Squared.lean)
+subtracts the untilted maximum from the tilted maximum. On the
+main event this gives the difference of the two sharp coefficients
+up to arbitrary tolerance. The two exceptional contributions are
+$o(\gamma_n)$ by the preceding estimates, since $n^4 n^{-12} =
+n^{-8}$. [<code>AIC.budget</code>](../lean/RegularSecond/AIC/Squared.lean)
+uses $\Gamma/\gamma_n\to1$ to change scales for either sign of
+the difference. Apply the infinite-tail reduction and the secant
+argument of section 15.3. No human has read this proof.
