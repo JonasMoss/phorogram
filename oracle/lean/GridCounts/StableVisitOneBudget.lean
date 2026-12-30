@@ -19,7 +19,7 @@ namespace OracleCount.GridCone
 theorem visit_one_budget {ε B d M : ℝ} (hε : 0 < ε) (hB : 0 < B) (hd : 0 < d) (hM : 0 ≤ M) :
     ∃ c > (0:ℝ), ∀ C > (0:ℝ), ∃ η > (0:ℝ), ∀ L ≥ (1:ℝ), ∀ t > (0:ℝ),
       let T := ε*L*t
-      let G := ε/16*L*t
+      let G := ε/64*L*t
       T + 2*(G + (G/2 + (1+2*(3*(B/t^2))*t^2/d)*(4*(c*t+c*t)))) ≤
         3*T-(T+c*t)-4*(c*t)*M-η*(2*(C*t)) := by
   let A := 1+6*B/d
