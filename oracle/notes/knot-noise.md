@@ -32,7 +32,7 @@ and [upper](#an-upper-confidence-endpoint-for-seven-bins)
 tests place the optimised matrix threshold between 1.2365
 and 1.247. With the same count,
 [keeping only the span and pricing the ends](#a-statistical-comparison-at-the-same-count)
-brings the threshold below 1.195 (**Simulation** for the
+puts the threshold between 1.159 and 1.195 (**Simulation** for the
 joint comparison).
 A [direct test](#direct-confidence-bound-for-the-upper-pressure)
 gives a statistical upper endpoint of $0.867190$ for
@@ -7496,19 +7496,22 @@ The same differentiation and convexity arguments apply.
 
 **Result (Simulation).** At exactly seven bins the
 [priced span test](#keeping-only-the-span-for-a-fixed-count)
-improves the threshold by more than 0.0415 compared with
-the [original matrix](#an-upper-confidence-endpoint-for-seven-bins).
-The validation gives
+lowers the threshold by more than 0.0415 and less than 0.088
+compared with the [original matrix](#an-upper-confidence-endpoint-for-seven-bins).
+The four tests give
 $$
- z_7^\circ<1.195<1.2365\le z_7<1.247
+ 1.159\le z_7^\circ<1.195<1.2365\le z_7<1.247
 $$
 at joint error level $10^{-12}$ under the independent uniform
-bit model. The scalar log product lower bound was 85.702005
-against a threshold of 33. The separate
+bit model. The scalar upper test gave a log product lower
+bound of 85.702005 against a threshold of 33. In the scalar
+lower test the last rejection was at 1.159 with a log product
+lower bound of 36.633788 against 32. The next value, 1.1595,
+gave 31.318654 and supplies no upper bound. The separate
 [window bound](#lower-bounds-with-only-the-span-recorded)
 rules out reaching $0.872$ with this count.
 
-**Protocol.** Fix $z=1.195$. Use the same lattice, $\beta,v,\tau$,
+**Upper protocol.** Fix $z=1.195$. Use the same lattice, $\beta,v,\tau$,
 rounding rules and cell proposal as in that upper test.
 The changes are in the [driver](../sim/homogeneous/check-seven-upper.py)
 and [integer calculation](../sim/homogeneous/check-seven-upper.cpp).
@@ -7649,8 +7652,9 @@ $$
  e^{-32}\big[(1+1/P)^{231}+3\cdot230/P\big]^{960}
  <1.27\cdot10^{-14}.
 $$
-Adding this to the preceding three guarantees leaves
-the joint error below $10^{-12}$. The [driver](../sim/homogeneous/check-seven.py)
+The union bound for the two matrix and two span tests gives
+$(6.92+2.61+0.060+0.127)\cdot10^{-13}<10^{-12}$.
+The [driver](../sim/homogeneous/check-seven.py)
 and [integer evaluator](../sim/homogeneous/check-seven.cpp)
 were fixed in commit `d6a4c7c4` before drawing 17,192 fresh
 bytes in one call to `os.urandom`. Do not redraw. Replay the
