@@ -127,17 +127,27 @@ def lower_test():
     intercept = mid-theta*(g(theta+step, True)-mid)/step
     entropy = -sum(p*log_hi(p) for p in law)
     a, c, d = mean(cubic), mean(variance_half), mean(lambda q: q)
-    threshold = F("1.468")*d*H+a
-    assert slope > 0 and entropy+intercept > 0
-    # Bound log(w) by its tangent at t in the squared inequality.
-    t = F("1.054")
-    quadratic = 6*c*d-threshold**2
-    linear = 2*threshold*slope-12*c*d/t
-    constant = 4*c*(entropy+intercept)-slope**2-6*c*d-12*c*d*(log_hi(t)-1)
-    assert quadratic > 0
-    margin = constant-linear**2/(4*quadratic)
-    assert margin > 0
-    print("Lower quadratic margin in millionths at least", (margin*10**6).__floor__())
+    # The block label is the sum of the first k-1 durations and
+    # the final duration. A shift of the support leaves entropy unchanged.
+    totals = [F(1)]
+    for k, bound in enumerate(["1.468", "1.468", "1.179", ".971"], 1):
+        combined = (entropy-sum(p*log_hi(p) for p in totals))/k
+        threshold = F(bound)*d*H+a
+        assert slope > 0 and combined+intercept > 0
+        # Bound log(w) by its tangent at t in the squared inequality.
+        t = F(["1.054", "1.054", "1.04", "1.032"][k-1])
+        quadratic = 6*c*d-threshold**2
+        linear = 2*threshold*slope-12*c*d/t
+        constant = 4*c*(combined+intercept)-slope**2-6*c*d-12*c*d*(log_hi(t)-1)
+        assert quadratic > 0
+        margin = constant-linear**2/(4*quadratic)
+        assert margin > 0
+        print("Block", k, "quadratic margin in millionths at least", (margin*10**6).__floor__())
+        new = [F(0)]*(len(totals)+len(law)-1)
+        for i, p in enumerate(totals):
+            for j, q in enumerate(law):
+                new[i+j] += p*q
+        totals = new
 
 
 if __name__ == "__main__":

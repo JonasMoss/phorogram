@@ -4454,6 +4454,115 @@ below $0.0034$. The means do not give guaranteed intervals.
 In particular the apparent shortfall for the exponential
 test is a diagnostic only. No human has read this.
 
+#### Keeping the best split inside each group
+
+**Proposition (Paper).** The [duration matrix](#a-matrix-using-only-the-previous-duration)
+has a convergent version at every fixed $m,d$. Group $k$
+successive bins. For fixed preceding duration $p$, final
+duration $q$ and total span $s$ in sites, let $J_{pqs}$
+be the maximum score over the group, using (SC) on cells
+$0,\ldots,s-1$. Cut in the first cell, adding the incoming
+term $phD_0$ from the preceding bin. Omit the incoming
+term at site $s$, since that cell belongs to the next
+group. Here $D_i$ denotes the drop. Put
+$$
+ T^{[k]}_{pq}=\sum_s E\exp\left[
+ \beta(J_{pqs}-zsh)+\frac{v-1}{2}
+ \sum_{i=0}^{s-1}\left(3-\frac{(D_i+Y_i)^2}h\right)\right]
+$$
+over feasible spans. The same spectral radius condition
+gives $P_G\le z$. For fixed parameters the matrices satisfy
+$$
+ T^{[1]}=T,\qquad T^{[2]}=T^2,\qquad
+ T^{[a+b]}\le T^{[a]}T^{[b]}
+$$
+entrywise, and $T^{[3]}<T^3$ entrywise.
+Writing $z_k$ for the best upper value, as an infimum over
+the test parameters,
+$$
+ 0\le z_k-P_G\le
+ 2\sqrt{\frac{2d}{k}\log[(m+1)((k-1)m+1)]}.
+$$
+An independent AI agent checked the proof. No human has read this.
+
+At fixed group labels the groups use disjoint cells.
+For lists with a final incomplete group, split off those
+fewer than $k$ bins. They have finitely many possible
+durations and uniformly bounded exponential moments for
+fixed parameters by the same change of measure. For each
+such remainder the substochastic argument applies to the
+preceding groups with span labels, since their positive
+spans still have a unique hit. This proves the test.
+Summing exponentials instead of maximising at one group
+boundary proves the product inequality. Two durations are
+known given their sum and the last one. For three durations
+one can exchange $m,m+1$ in the first two positions, giving
+two positive terms for a common span and every $p,q$.
+This proves strictness. In particular bounds improve weakly
+along multiples of any group size.
+
+For the error bound take $v=1$. The complete-bin optimum
+over a fixed span $sh$ has mean at most $shP_G$ by
+superadditivity. Thus
+$$
+ E J_{pqs}\le sh P_G+(p-q)h E D_0
+$$
+by restoring the last incoming term. The group maximum
+is $2d\sqrt{sh}$-Lipschitz in the Cameron–Martin norm.
+Indeed on each cell the noise term of a fixed list is a
+multiple of the whole increment on a continuation, and
+at a cut is $ahD_i+bhY_i$ for neighbouring durations
+$a,b$. The latter is the maximum over split times of
+linear functionals with coefficients $-ah$ to the left
+and $bh$ to the right. All coefficients have magnitude
+at most $2d$. By the Gaussian concentration inequality
+in exponential moment form,
+$$
+ E e^{\beta(J_{pqs}-E J_{pqs})}
+ \le \exp(2\beta^2 d^2 sh).
+$$
+One may apply the finite-dimensional inequality first
+on a nested time grid and pass to the continuous minimum
+by uniform convergence and integrability of the Brownian
+supremum. Use right vector $u_q=\exp(\beta qh E D_0)$.
+The endpoint terms cancel. There are at most
+$(m+1)((k-1)m+1)$ choices of $q,s$ and $sh\ge kd$.
+Consequently it suffices that
+$$
+ z-P_G\ge 2\beta d^2+
+ \frac{\log[(m+1)((k-1)m+1)]}{\beta k d}.
+$$
+Minimise over $\beta$ to obtain the bound.
+
+**Small groups (Computer-assisted).** For $m=16,d=1.9$,
+$$
+ z_3>1.179,\qquad z_4>0.971 .
+$$
+The [same checker](../sim/homogeneous/check-local-pressure.py)
+verifies these estimates. An independent AI agent
+checked the proof and the numerical bounds. No human has read this.
+
+Use the law of independent durations $q_1,\ldots,q_k$ from
+the lower verification for $T$, with independent preceding
+duration $p$ of the same law. For each fixed tuple, the
+summand of $T^{[k]}_{p,q_k}$ corresponding to its span
+dominates the product of its $k$ single-bin entries, by
+taking just that tuple. Apply Jensen to the row as before,
+but use the probabilities of the observed pair of labels
+$(q_1+\cdots+q_{k-1},q_k)$. Conditional on those labels,
+the log of the summand dominates the conditional mean of
+the log product. After taking expectations, the vector
+terms cancel and the log product contributes $k$ times
+the old single transition average. Divide by $k$.
+The sole change in the previous quadratic test is to
+replace the entropy $H$ by
+$$
+ \frac{H+\operatorname{entropy}(q_1+\cdots+q_{k-1})}{k}.
+$$
+The sum law is obtained by rational convolution. Tangency
+points $1.04$ and $1.032$ give the stated strict bounds
+for $k=3,4$ respectively.
+
 #### All tilts from cell extrema
 
 **Theorem (Paper).** Both sides of [(EX)](#measuring-what-one-extra-interval-contributes)
