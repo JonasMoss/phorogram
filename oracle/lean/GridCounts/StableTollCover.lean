@@ -25,7 +25,7 @@ theorem sum_toll_cover (hg : MonotoneOn G X) (ht : MonotoneOn T X)
     (hs : ∀ z ∈ A, z ∈ X ∧ b z ∈ X ∧ z ≤ b z ∧ b z ≤ r)
     (hd : ∀ z ∈ A, ∀ y ∈ A, z < y → b z ≤ y)
     (hf : ∀ z ∈ A, f z ≤ G (b z) - G z)
-    (hc : ∀ z ∈ A, 0 < f z → ∃ a ∈ X, a ≤ z ∧ G (b z) - G a ≤ T (b z) - T a) :
+    (hc : ∀ z ∈ A, 0 < f z → ∃ a ∈ X, a ≤ z ∧ G z - G a + f z ≤ T (b z) - T a) :
     ∑ z ∈ A, f z ≤ 2 * T r := by
   suffices ∀ t ∈ X, t ≤ r → ∑ z ∈ A, f z ≤ T r + T t + (G r - G t) by
     simpa [two_mul] using this r hr le_rfl
@@ -50,6 +50,6 @@ theorem sum_toll_cover (hg : MonotoneOn G X) (ht : MonotoneOn T X)
     rcases le_or_gt (f z) 0 with h₀|h₀
     · linarith only [hi z hx le_rfl, h₀, ht hx ht' hzt, ht ht' hr htr, hg ht' hr htr]
     obtain ⟨a,ha,haz,hcov⟩ := hc z hza h₀
-    linarith only [hi a ha haz, hf z hza, hcov, ht hx ht' hzt, ht hb hr hbr, hg ht' hr htr]
+    linarith only [hi a ha haz, hcov, ht hx ht' hzt, ht hb hr hbr, hg ht' hr htr]
 
 end OracleCount.GridCone
