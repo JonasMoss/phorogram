@@ -1619,4 +1619,43 @@ theorem midpoint_step {cost q input output target child rate : ℝ}
   have h := mul_le_mul_of_nonneg_right hr' (show 0 ≤ 7.76+16*q/384 by linarith)
   linarith
 
+/-- Detecting a later box using a likelihood martingale.
+The two alternatives give lower bounds for passing the box
+or an upper bound on the contribution of the first failure. -/
+theorem cap_detect {b p q : ℝ}
+    (h : p * (1 + b - b*p) ≤ q ∨ 1-q ≤ (1-b*p)*(1-p)) :
+    b*p*(1-p) ≤ q-p := by
+  rcases h with h|h <;> nlinarith
+
+/-- Charge for a missing upper tail, using likelihood averages
+on its two complementary intervals. -/
+theorem cap_tail {p q u r : ℝ} (hp : 0 < p) (hp' : p < 1)
+    (hr : (1-u)*((1-q)/(1-p)) + u*(q/p) ≤ r) :
+    (p-q)*(p-u) ≤ p*(1-p)*(r-1) := by
+  have h := mul_le_mul_of_nonneg_left hr (show 0 ≤ p*(1-p) by
+    exact mul_nonneg hp.le (by linarith))
+  have h1 : 0 < 1-p := sub_pos.mpr hp'
+  field_simp at h
+  nlinarith
+
+/-- Reduction of an adverse price bound to the two endpoints of
+a single arm. This can be applied twice. -/
+theorem cap_edge {x k c d a b : ℝ}
+    (hl : 0 ≤ x) (hu : x ≤ k) (h₀ : a ≤ c)
+    (h₁ : a + b*k ≤ c + d*k) :
+    a + b*x ≤ c + d*x := by
+  rcases le_total b d with h|h
+  · nlinarith [mul_le_mul_of_nonneg_right h hl]
+  · nlinarith [mul_le_mul_of_nonneg_right (sub_nonneg.mpr h) (sub_nonneg.mpr hu)]
+
+/-- The two arms need no independence hypothesis on the loose law
+under its height cap. The product inequality is a separate input. -/
+theorem cap_arms {g H t b c x y d e w : ℝ} (hg : 0 ≤ g)
+    (ht : 0 ≤ t) (hprod : g*((1+b*x)*(1+c*y)) ≤ H)
+    (hcost : d ≤ e)
+    (hprice : w-d ≤ t*((1+b*x)*(1+c*y))) :
+    -(H*t) ≤ g*(e-w) := by
+  nlinarith [mul_le_mul_of_nonneg_right hprod ht,
+    mul_le_mul_of_nonneg_left hprice hg, mul_le_mul_of_nonneg_left hcost hg]
+
 end OracleCount.Cart.WallStep

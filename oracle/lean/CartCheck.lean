@@ -439,6 +439,10 @@ open OracleCount.Cart
 #print axioms WallStep.anchor_low
 #print axioms WallStep.anchor_high
 #print axioms WallStep.anchor_level
+#print axioms WallStep.cap_detect
+#print axioms WallStep.cap_tail
+#print axioms WallStep.cap_edge
+#print axioms WallStep.cap_arms
 #print axioms WallStep.anchor_shift
 #print axioms WallStep.anchor_weight
 #print axioms WallStep.excursion_order

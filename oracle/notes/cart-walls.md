@@ -12,6 +12,8 @@ The [surviving mass recursion](#carrying-the-surviving-mass-down-the-tree) links
 
 A [single allowance for all descendants](#one-allowance-for-an-entire-selected-frontier) bounds the expected cost of forgetting earlier constraints at the same observed pins. It uses a change in the midpoint mean and includes the two new contacts at a continuous split. [Averaging this change](#averaging-the-change-at-both-midpoints) gives a transfer with coefficient 0.0635 above length 384.
 
+The [two child laws](#charging-both-child-laws-to-the-same-cap) use a common allowance from the cumulative mass comparison. Changes to either law lower the allowed density of that winning cut.
+
 The [Gaussian calculation](#squared-noise-at-a-winning-cut) compares selection with a fixed cut and identifies the extra boundary terms at a selected node. It uses the untruncated noise for both signs and a [capped payment](#a-capped-payment-on-the-signed-tree) for the signed tree. The [transfer inequality](#transferring-a-constraint-to-both-children) pays for selected child laws out of a linear functional on the parent.
 
 ## 1. Keep two endpoint constraints and one other constraint
@@ -2630,3 +2632,72 @@ $$
 Indeed on each side the exponential of the drifted motion times $t/104$ is a nonnegative supermartingale with mean $\exp(-t^3/1664)$ at time $t$. Use the maximal inequality after $t$ and integrate the tail. The checker verifies the totals with the square root for $h$ rounded down at six decimals, and upper bounds negative exponentials by reciprocals of positive Taylor sums through degree 63. This proves (97).
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the identities and capped reserve of (98) in `WallStep.winning_radius` and `WallStep.midpoint_reserve`. It checks the price step from 384 in `WallStep.midpoint_step`, given the growth bound and payment floor. The probability and numerical inputs remain outside Lean.
+
+## Charging both child laws to the same cap
+
+**Paper.** At any fixed winning location and height the two conditional child laws cannot move far from the reference laws while keeping the full allowance in (12). The loss in that allowance is at least a **product of two factors**, one for each arm. The bound uses no height derivative or comparison at another height. It applies even when the tighter history adds outer contacts. It has not had independent AI review. No human has read this.
+
+### A comparison at the winning height
+
+Use the [signed pin setting](#the-measure-at-the-winning-cut) with $U\le V$, and a strict pin $(x,m)$ with $f_U>0$. Take
+$$
+             H=F_U(m)/F_V(m),\qquad g=f_U(x,m)/f_V(x,m)
+$$
+in consistent normalizations. Use $\nu_j,\mu_j$ for the laws on arm $j$ at the pin under $V,U$, respectively. Run each arm from its remote endpoint at time 0 to $x$ at time 1. Write $\xi_j$ for the same arm under $V$ with **only the cap** $M\le m$ in place of the pin. This last law integrates over the ordinate at $x$. In comparisons of ordinates use the original noise, or subtract the **same fixed chord** through $C_m(x)$ in all three laws.
+
+Choose any $0<a_j<1$. Use total variation in the convention $\sup_E|P(E)-Q(E)|$ and set
+$$
+ B_j=\|\xi_j-\nu_j\|_{\mathrm{TV},\{a_j\}},\qquad
+ \Delta_j=\|\mu_j-\nu_j\|_{\mathrm{TV},[a_j,1]} .
+$$
+Then
+$$
+            g(1+B_L\Delta_L)(1+B_R\Delta_R)\le H.                \tag{101}
+$$
+Only **one ordinate** per arm is needed in the reference coefficient. For example one can use any lower bound from a single threshold. The distances charged cover the entire two final path segments.
+
+First take common positive inward displacements at the two outer endpoints. On arm $j$ let $E_j$ mean passing the extra upper tests. Then $g=\prod_j\nu_j(E_j)$ by (1). Also $H\ge\prod_j\xi_j(E_j)$ by association under the cap with $V$. This is where both arms enter. They need not be independent under the cap.
+
+On one arm omit the subscript. Up to each time $t<1$ the likelihood $L_t$ of $\xi$ relative to $\nu$ is a **decreasing function of the ordinate at $t$**. Indeed conditional on that ordinate the earlier laws coincide. In the remaining kernel the cap law integrates continuations to lower ordinates at $x$ with nonnegative weights, whereas the pin law uses the entrance at the highest allowed ordinate. The ratio for any lower endpoint against a higher one decreases in the starting ordinate. On a finite grid this follows from the endpoint tilt and association at the higher endpoint, or by swapping tails of two paths at their first meeting in the continuous kernel determinant. Take the pin entrance limit. Thus $L_t$ is a likelihood martingale under $\nu$, with $E_\nu(L_t-1)_+\ge B$ for $t\ge a$ by Jensen. The support on any prefix ending before 1 is common, by bridge support and the positive entrance density.
+
+For a box $D$ of upper tests between $a$ and $c<1$, with $p=\nu(D)$, we claim
+$$
+                     \xi(D)-p\ge Bp(1-p).                         \tag{102}
+$$
+Use finitely many tests first. If one of them requires $L_t\ge 1-Bp$ on passing, the conditional mean of $L_t$ on passing that test is at least $1-Bp+B$. Indeed the negative part of $L_t-1$ is at most $Bp$ there and the mean positive part cannot decrease. The ratio for all tests is at least as large by association of $L_c$ with the other passing events under $\nu$ given this test. Otherwise at every first violation $L_t\le1-Bp$ by monotonicity, so $\xi(D^c)\le(1-Bp)(1-p)$. Both cases give (102), including null boxes by the inequality itself.
+
+Include earlier tests through $a$ by weighting by their conditional probability given the ordinate at $a$. It is the same decreasing function for both laws. Superlevels of the resulting weight on $[a,c]$, including the indicator of the later tests, are upper boxes. For each superlevel $D$ and any event $A$ observed from $a$ onwards,
+$$
+            \nu(A\cap D)-\nu(A)\nu(D)\le p(1-p).
+$$
+Integrate (102) over levels and divide by the $\nu$ probability of passing. This proves $\xi(E)/\nu(E)\ge1+B\Delta$ for tests ending by $c$. Take dense tests and let $c\uparrow1$, using bounded convergence, continuity and strict slack at the winning pin. The limiting event at 1 is included by continuity for a closed test reaching 1. Multiplying yields (101). Finally take the outer entrance limits. Normalizations in $H/g$ cancel even for different contact types. The conditional laws converge weakly on the stated segments by the collars in (1). Total variation is lower semicontinuous there by testing against bounded continuous functions. This proves the result.
+
+### A charge for a specific missing tail
+
+One may replace either factor in (101) by the following one. At a fixed interior time use the event of exceeding a fixed threshold. Let its probabilities under $\nu,\xi,\mu$ be $p,q,u$ with $0<p<1$. The replacement is
+$$
+          (1-u)\frac{1-q}{1-p}+u\frac qp
+            =1+\frac{(p-q)(p-u)}{p(1-p)}.                        \tag{103}
+$$
+Indeed the conditional passing probability given this ordinate under $\xi$ dominates that under $\nu$. The past is common and the future has the lower endpoint mixture. Under $\nu$ that passing probability decreases in the ordinate by the same endpoint order on both sides. Thus the one-ordinate likelihood $L$ has mean under $\mu$ at most $\xi(E)/\nu(E)$. Its mean on either piece under $\mu$ is at least its mean on that piece under $\nu$ by the decreasing tilt. This proves (103). One can use any finite partition into intervals and sum the corresponding terms instead. Pass to contacts as above, using absence of atoms at the thresholds. Both $q$ and $u$ are at most $p$.
+
+### Four prices instead of a continuum of errors
+
+Suppose the pin cost has a conditional floor
+$$
+             d+\sum_{j=L,R}(h_j-b_j\Delta_j)_+,
+              \qquad 0\le h_j\le b_j,\quad b_j>0.
+$$
+For example use a local payment plus uniform child prices in $d$. If a score dominated by a child's residual uses only $[a_j,1]$ and has range of width $b_j$, take $h_j$ to be the positive excess of its reference mean over that child's uniform price. For a trial $w$, the adverse contribution per unit loose density is at most $H$ times
+$$
+        \max_{s_j\in\{0,h_j/b_j\}}
+          \frac{(w-d-\sum_j(h_j-b_js_j))_+}
+               {(1+B_Ls_L)(1+B_Rs_R)} .                         \tag{104}
+$$
+Truncate $\Delta_j$ at $h_j/b_j$ in (101), which only weakens the constraint. For any proposed nonnegative upper bound, multiply by the denominator. The inequality for the numerator before taking the positive part is affine in each variable separately. Interpolate twice. This also works for interval lower bounds on $B_j$ and a uniform upper bound on the adverse expression throughout a band, since the preceding cumulative ratio dominates $H$. It does not require that an optimizing pair of errors can actually occur.
+
+For instance take $w-d=1$, both $b_j=1$, both $h_j=1/2$ and both $B_j=1/4$. The factor multiplying $H$ falls from 1 to $64/81$. These are illustrative parameters. A lower bound on the full CART risk still requires actual reference probabilities and prices. A score using the remote endpoint segment before $a_j$ requires a further estimate.
+
+The [finite test](../sim/cart/gate/test_cut_pressure.py) checks (101) and (103) with rational weights for all 6561 pairs of upper boxes on two four-site Markov arms sharing a three-valued ordinate.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the two alternatives in (102), the tail algebra, affine interpolation and the final sign in `WallStep.cap_detect`, `WallStep.cap_tail`, `WallStep.cap_edge` and `WallStep.cap_arms`. The likelihood and probability comparisons are on paper.

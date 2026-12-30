@@ -4,10 +4,48 @@ from functools import cache
 from fractions import Fraction as F
 import math
 from math import isqrt
+from itertools import product
 import unittest
 
 
 class CutPressure(unittest.TestCase):
+    def test_cap_likelihood(self):
+        # Two symmetric Markov arms share a random ordinate at the cut.
+        # Rows of K are ordered by monotone likelihood ratio.
+        K = ((7,3,1),(2,6,3),(1,3,8))
+        sites = range(3)
+        paths = list(product(sites, repeat=4))
+
+        def mass(row,x):
+            return math.prod(K[i][j] for i,j in zip((1,)+row,row+(x,)))
+
+        z = [sum(mass(r,x) for r in paths) for x in sites]
+        cap = sum(t*t for t in z)
+        nu = [F(mass(r,2),z[2]) for r in paths]
+        xi = [F(sum(z[x]*mass(r,x) for x in sites),cap) for r in paths]
+        factors = []
+        for wall in paths:
+            ok = [all(r[j] <= wall[j] for j in range(4)) for r in paths]
+            n = sum(w for w,h in zip(nu,ok) if h)
+            q = sum(w for w,h in zip(xi,ok) if h)
+            mu = [w*h/n for w,h in zip(nu,ok)]
+            best = F(1)
+            for a in range(4):
+                diff = {}
+                for r,w,v in zip(paths,mu,nu):
+                    diff[r[a:]] = diff.get(r[a:],0)+w-v
+                delta = sum(abs(d) for d in diff.values())/2
+                for t in (0,1):
+                    p,l,u = (sum(w for w,r in zip(ws,paths) if r[a]>t)
+                             for ws in (nu,xi,mu))
+                    best = max(best, 1+(p-l)*delta,
+                               1+(p-l)*(p-u)/(p*(1-p)))
+            self.assertLessEqual(n*best,q)
+            factors.append(([sum(mass(r,x) for r,h in zip(paths,ok) if h)
+                             for x in sites],n*best))
+        for (l,u),(r,v) in product(factors,repeat=2):
+            self.assertLessEqual(cap*u*v, sum(x*y for x,y in zip(l,r)))
+
     def test_average_midpoint_increase(self):
         # cart-walls.md, uniform debit over all winning pins.
         from barrier import mills_ratio, R, PHI, P, M, N, up
