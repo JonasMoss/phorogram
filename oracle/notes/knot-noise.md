@@ -13,6 +13,21 @@ would therefore give a uniform gap. The [score derivatives](#risk-from-the-width
 give a strict lower bound for risk. The [curvature inequality](#curvature-along-rays-of-prices)
 forces the bias to exceed a third of the risk at any minimiser.
 
+At width $1.9$ and price zero the comparison with equal bins
+is open. The [cell test](#a-one-sided-test-using-the-minimum-in-each-cell)
+bounds the continuous risk using the difference of two expected
+scores and an explicit time correction. Both scores can be
+[updated one cell at a time](#reading-one-cell-at-a-time).
+There are two ways to check the upper score. One uses
+[averages of score vectors](#averaging-several-next-vectors)
+with [one-cell integrals](#integrating-a-certificate-row).
+The other [groups successive bins](#keeping-the-best-split-inside-each-group)
+into a matrix indexed by durations. The
+[separate score estimates](#a-matrix-using-only-the-previous-duration)
+suggest a margin at sixteen cells per floor (**Simulation**).
+The [remaining calculation](#what-remains-to-certify) gives a
+sufficient numerical target for each score.
+
 See [the verification commands and proof dependencies](#resuming-the-radius-six-calculation)
 for the current calculation at width $1.9$ and price zero.
 The [deterministic count](#two-increments-at-a-common-cut) is
@@ -22,7 +37,9 @@ at a larger error rate.
 
 The [window bounds](#finite-windows-with-unknown-endpoints) let the
 outer cuts vary and converge to the risk on compact parameter boxes.
-An alternative at zero price uses the [first time a cheap stretch\ncan finish](#first-completion-of-a-cheap-stretch).\nA [lattice experiment](#how-large-a-window-at-zero-price) tests this
+An alternative at zero price uses the [first time a cheap stretch
+can finish](#first-completion-of-a-cheap-stretch).
+A [lattice experiment](#how-large-a-window-at-zero-price) tests this
 at floor $1.9$ and price zero. At radius six, [increment boxes](#cost-of-the-direct-calculation-at-radius-six)
 can lose the entire improvement over the bias. [Boxes in the mesh heights](#integrating-over-heights-instead-of-increments)
 with bridge tubes avoid this obstruction. [Finite linear observations](#what-finite-linear-observations-can-certify)
@@ -16982,11 +16999,13 @@ both bounds give the claimed exponential improvement.
 
 ### Resuming the radius-six calculation
 
-At $d=1.9$ and price zero the open target is
+At $d=1.9$ and price zero one sufficient target is
 $E Z_{6d,d}>3/(2\sqrt[3]{6})$. Start with
 [the endpoint strips and strict challenger test](#finite-windows-with-unknown-endpoints).
 The central average is over $[-d,d]$. The outer cuts may vary on each
 path. By (W) this would imply $R(1.9,0)>r_*$. The
+[score difference](#measuring-what-one-extra-interval-contributes)
+offers another route to that same risk inequality. The
 [comparison over all pairs](homogeneous-gap.md) would still be open.
 
 #### How to recheck the calculation
@@ -17117,25 +17136,69 @@ a continuum probability.
 
 #### What remains to certify
 
-**First experiment.** At $d=1.9$ and zero price, integrate the
-unrounded central loss $C_d$ of the cheapest list passing both
-triple tests. The [fixed refinement](#refine-only-the-affordable-continuations)
+**Target at one tuning.** The first goal is $R(1.9,0)>r_*$. The [cell test](#a-one-sided-test-using-the-minimum-in-each-cell)
+splits it into two expectations. Both are long-run maximum
+scores per unit length, called pressures here. At $m=16$ try
+the following sufficient budget for the original graphs.
+$$
+ P_F>1.700,\quad P_G<0.872,\qquad
+ 1.700-0.872-\frac{(1.9/16)^2}{6}>0.82564>r_* .
+$$
+These two pressure inequalities are **Conjecture**.
+The [separate estimates](#a-matrix-using-only-the-previous-duration)
+give the scale (**Simulation**). There is no further error
+for changing from a continuous fit to grid cuts in this test.
+The deterministic bounds on the two expectations are missing.
+The same budget applies if the lower pressure is replaced by
+a smaller one using the [height menu](#reading-one-cell-at-a-time).
+
+**First calculation to try.** On the upper side, use
+[groups of bins](#keeping-the-best-split-inside-each-group).
+The matrix retains only the preceding duration. Before
+integrating any random maxima, strengthen the lower test on
+the best attainable matrix bound at each group size. Vary
+the trial law on durations, using the entropy of the group
+span and last duration. If this necessary bound already
+exceeds $0.872$, move on. The rational checks exclude groups
+of one through four for this budget. Start at five. A low
+necessary bound by itself gives no sufficient test.
+For surviving sizes, estimate the difference between taking
+the best split and summing over splits at fixed span and
+last duration. Price the whole group on the **same** cells.
+A loss of correlation here recreates the original obstruction.
+
+On the lower side try the [cell states](#reading-one-cell-at-a-time)
+with one phase interval and [averaged vectors](#a-lower-bound-with-averaging).
+Check the achievable pressure before paying for the vector
+approximation. The [conditional moments](#integrating-out-the-time-of-the-minimum)
+reduce integration at a possible cost to that pressure.
+For a different upper calculation, [averaging](#averaging-several-next-vectors)
+improves the asymptotic list size and permits
+[exact integration of a proposed row](#integrating-a-certificate-row).
+The [exponent for choosing one successor](#how-many-vectors-each-side-requires)
+concerns small tolerances. The [explicit cost at a given width](#a-numerical-obstruction-for-a-common-routing)
+uses the stronger assumption of a common routing.
+
+**The radius-six route.** The original alternative is to
+integrate the unrounded central loss $C_d$ of the cheapest
+list passing both triple tests. The [fixed refinement](#refine-only-the-affordable-continuations)
 and [paired pooling comparison](#trying-the-pooled-loss-against-unknown-endpoints)
 give the motivation (**Simulation**). The 32 levels below remain
 useful for diagnosing lost credit. A direct risk bound can also
 use the loss between levels and above the last one.
 
-Try grouping histories in the [extremum quadrature](#integrating-rounded-extrema).
-At each time cell keep the current quadrature node and a table of
-the last three cut cells of each feasible continuation, including
-the height bounds and any pending score constraints. Round each
-accumulated cost down. Before combining masses, prove that identical
-tables give the same lower bound for every extension. Check this
-against exhaustive evaluation on a small grid, then record the
-number of distinct tables, the mass retained and the loss from
-rounding. The [cylinder bound](#certificates-that-leave-one-phase-unobserved)
-explains why enumerating individual histories is expensive. It
-leaves open how many different tables are needed.
+[Exact grouping](#the-number-of-histories-needed-for-exact-grouping)
+and [uniform error on typical prefixes](#uniform-grouping-on-a-positive-mass-of-prefixes)
+can already demand exponentially many states. For a smaller
+calculation, try controlling the **expected** loss from
+forgetting a history, with a separate bound on rare failures.
+The [binary examples](#merging-paths-on-a-binary-walk) allow
+exact checks. The [finite records](#learning-which-signs-to-remember)
+still use the full graph to construct a predictor. Sums of
+[short local observations](#a-full-floor-of-increments-still-falls-short)
+have their own obstruction near one floor. The
+[strict gap at every shorter length](#every-shorter-observation-length-has-a-strict-cost)
+by itself does not rule out reaching $r_*$.
 
 Compare the [charged bound](#charging-a-pair-or-triple-for-surviving-a-comparison)
 with the [upper test](#certifying-an-upper-bound-on-the-same-box)
