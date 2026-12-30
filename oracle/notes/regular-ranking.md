@@ -903,7 +903,25 @@ $0\le P_n\log(G_m/H_m)-\log(1-1/n)$ is at most
 $\sum_{u_j>0}u_j/(mn(1-1/n)u_j)\le1/(n-1)$.
 Thus switching conventions changes $S_m$ uniformly by $O(1/n)$.
 
-**Local calibration.** Uniformly for $m\le n^{2/3}$,
+**Lean.** [<code>AIC.LogScore.mixing</code>](../lean/RegularSecond/AIC/Mixing.lean)
+bounds the absolute training change by $1/(n-1)$ for any empirical
+probability vector and $n>1$.
+[<code>AIC.LogScore.perfect_mixing</code>](../lean/RegularSecond/AIC/Mixing.lean)
+gives the almost sure $2/(n-1)$ bound for the corrected scores for
+integrable training and test contrasts on a probability space.
+Build with <code>lake build RegularSecond.AIC.Mixing</code>.
+No human has read this proof.
+
+**Lean.** The cellwise Taylor estimates in sections 13.2 and 15.1
+are [<code>OracleCount.RegularSecond.AIC.LogScore.cell_bounds</code>](../lean/RegularSecond/AIC/LogExpansion.lean).
+For $p,m>0$ and $|e|=|u-p|\le p/2$, the forward and reverse cell
+deviances differ from $e^2/(2p)$ by at most $2|e|^3/p^2$ and
+$4|e|^3/p^2$, respectively. The cubic approximation to
+$e\log(mu)$ below has error at most $2|e|^4/p^3$. The probability
+and expectation arguments that follow are on paper. No human has
+read this proof. Build with <code>lake build RegularSecond.AIC.LogExpansion</code>.
+
+**Paper.** **Local calibration.** Uniformly for $m\le n^{2/3}$,
 $$
  p_m^*=(m-1)/n+O(m^2/n^2).
 $$
@@ -966,7 +984,17 @@ calibration alone need only positive $H^1$ as in section 14.1.
 
 ### 15.2 Least squares and rare very fine grids
 
-Put $A_m=\lVert H_m\rVert_2^2$, $B_m=\lVert f_m\rVert_2^2$ in this subsection.
+**Lean.** [<code>OracleCount.RegularSecond.AIC.calibration</code>](../lean/RegularSecond/AIC/Calibration.lean)
+proves both exact expectation identities in the squared-error row
+for every <code>UnitH1</code> density, $n>1$ and $m>0$. It uses the
+integrated loss minus $\int f^2$ as test contrast.
+[<code>AIC.leave_one_out</code>](../lean/RegularSecond/AIC/Calibration.lean)
+identifies the resulting empirical score with the count formula
+for leave-one-out CV for every sample in $(0,1]$.
+Build with <code>lake build RegularSecond.AIC.Calibration</code>.
+No human has read this proof.
+
+**Paper.** Put $A_m=\lVert H_m\rVert_2^2$, $B_m=\lVert f_m\rVert_2^2$ in this subsection.
 The test contrast is $A_m-2PH_m$. Since $P_nH_m=A_m$,
 $E PH_m=B_m$ and $E A_m=B_m+(m-B_m)/n$, the table gives the exact
 expected gap and an unbiased estimator of it. Leaving out observation
@@ -1037,3 +1065,34 @@ most polynomial loss, and the preceding sum controls the rest.
 The same bounds for hindsight give $\Gamma\sim\gamma_n$.
 Finally both losses have $R^*\asymp n^{-2/3}$ and
 $\Gamma\asymp n^{-5/6}\sqrt{\log n}=o(R^*)$, proving the ratio claim.
+
+
+### 15.3 Lean status of the second-order comparison
+
+**Lean.** [<code>AIC.cv_menu</code> and <code>AIC.perfect_menu</code>](../lean/RegularSecond/AIC/Ranking.lean)
+prove the negative least-squares share in probability for all
+minimizers on the menu of section 0. The sample law is iid and
+<code>UnitDensity</code> suffices, including densities with zeros.
+[<code>shifted_ranking</code>](../lean/RegularSecond/Select/Ranking.lean)
+allows a deterministic score change bounded by $P/n$ on that menu
+for any fixed $P$. For LSCV multiply by $(n-1)/(n+1)$, which
+preserves the ordering and gives $-A_m+2m/(n+1)$. Its difference
+from $C_m^0$ has magnitude $2m/[n(n+1)]\le 2/n$ eventually on the
+menu. For perfect correction use $B_m\le\int f^2$.
+Build with <code>lake build RegularSecond.AIC.Ranking</code>.
+No human has read this proof.
+
+**Lean.** [<code>AIC.both_costs</code>](../lean/RegularSecond/AIC/Cost.lean)
+proves the lower bound for the unrestricted search in squared error.
+For every $0<c<(1+3r)^{-1/2}$ and all sufficiently large $n$, every
+almost sure minimizer over all positive integers of either score
+with integrable loss satisfies $E L_{\hat m}\ge R^*+c\Gamma$.
+By [<code>AIC.unrestricted_cost</code>](../lean/RegularSecond/AIC/Cost.lean),
+menu winners pay the cost in probability, and winners outside
+the menu pay at least as much by the curvature bound on loss.
+Integrate the nonnegative difference from hindsight, using the
+known mean value of hindsight. This argument avoids imposing
+any probability estimate on the event of selecting outside the menu.
+The matching upper bound and automatic integrability still use
+the paper tail argument. Build with <code>lake build RegularSecond.AIC.Cost</code>.
+No human has read this proof.
