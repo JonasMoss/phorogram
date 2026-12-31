@@ -32,6 +32,7 @@ $$\lim_k\bigl(k+\log_2w_k(x)\bigr)=\log_2m(I_0)-\tfrac23\log_2|f'(x)|+E(x).$$
 
 *Proof.* (a) Let $f'>0$, $m_1,m_2$ the means of $f$ on the two parts, $p$ the fraction of the cut and $q=1-p$. $B_I=w\,pq(m_2-m_1)^2$, and $m_2-m_1=\frac{wb}2(1+O(w^\alpha))$ with $b=f'$ at the centre, uniformly in $p$. So the best $p$ tends to $\frac12$ with $w$. The derivative of $B_I$ is $(m_1-m_2)(2f(u)-m_1-m_2)$, so the best cut satisfies
 $$f(u)=\tfrac12(m_1+m_2).\tag{1}$$
+This equation is known for the best stump ([Banerjee and McKeague 2007](https://arxiv.org/abs/0708.1820), p. 4).
 If $u$ has distance $\delta$ to the centre, the left side is $f_0+b\delta+O(w^{1+\alpha})$ and the right side $f_0+\frac{b\delta}2+O(w^{1+\alpha})$. This gives the first claim, and the second follows since $|f'|^{2/3}$ is constant on $I$ up to a factor $1+O(w^\alpha)$.
 
 (b), (c) By (a) the widths shrink geometrically, so $E(x)=\sum_k\log_2(1\pm2\varepsilon_{I_k(x)})$ converges uniformly. $m(I_k(x))=w_k(x)|f'(x)|^{2/3}(1+o(1))$ gives (c). Two points in the same bin of width $w$ differ in the later terms only, which sum to $O(w^\alpha)$.

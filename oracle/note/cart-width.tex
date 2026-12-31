@@ -147,7 +147,7 @@ Here even ideal advance placement saves only about one percent. This comparison 
 Lugosi and Nobel \cite{ln} give consistency conditions for data-dependent partitions. Castellan \cite{cast} studies penalties for histogram likelihood under Hellinger loss. Rozenholc, Mildenberger and Gather \cite{rmg} combine regular and irregular histogram selection. A coarsening of a fine grid can delete a breakpoint while retaining breakpoints on both sides. Pruning a binary tree must discard all descendants when it deletes their parent. A risk lower bound for this latter operation need not hold for a grid selector. Likewise Lerasle's adapted histogram oracle comparison \cite{ler} controls selection relative to an oracle under collection and regularity conditions. Here we ask how good the available oracle itself can be.
 
 \paragraph{Closest algorithmic comparisons.}
-Ram and Gray \cite{ram} are a direct density-tree precedent for greedy integrated squared error reduction and pruning. Cattaneo, Klusowski and Tian \cite{ckt} study end cuts and poor pointwise performance in regression trees. The distinction to investigate for priority is the combination of density estimation, integrated loss, a width or count restriction, and a lower bound simultaneous over every pruning of the same grown tree. We make no priority claim. The companion file \texttt{oracle/notes/cart-width-literature.md} records the source checks and limitations.
+Ram and Gray \cite{ram} are a direct density-tree precedent for greedy integrated squared error reduction and pruning. Cattaneo, Klusowski and Tian \cite{ckt} study end cuts and poor pointwise performance in regression trees. Xu, Cai and Tan \cite{xct} show for regression that stopping on a least gain of order $(\log n)/n$ gives the optimal rate up to logarithms at every point, while a least leaf size does not adapt to a function such as $\sqrt x$. So the theorem here is about reaching the rate with no logarithm, and is not general advice to prefer a least width. The distinction to investigate for priority is the combination of density estimation, integrated loss, a width or count restriction, and a lower bound simultaneous over every pruning of the same grown tree. We make no priority claim. The companion file \texttt{oracle/notes/cart-width-literature.md} records the source checks and limitations.
 
 \newpage\section*{Appendix. Why a peak is unlikely to be quiet}
 
@@ -174,5 +174,6 @@ On the quiet side the radius must be at most $(2/3)m\sqrt v$ at all times $v=4^j
 \bibitem{ler} M. Lerasle (2012). \href{https://doi.org/10.1214/11-AIHP425}{Optimal model selection in density estimation}. Corollary 4.1.
 \bibitem{ram} P. Ram and A. G. Gray (2011). Density estimation trees. KDD.
 \bibitem{ckt} M. D. Cattaneo, J. M. Klusowski and P. M. Tian. \href{https://arxiv.org/abs/2211.10805}{On the pointwise behavior of recursive partitioning and its implications for heterogeneous causal effect estimation}. arXiv:2211.10805.
+\bibitem{xct} Z. Xu, Y. Cai and Y. S. Tan (2026). \href{https://arxiv.org/abs/2608.15649}{On stopping rules and spatial adaptation for CART}. arXiv:2608.15649.
 \end{thebibliography}
 \end{document}
