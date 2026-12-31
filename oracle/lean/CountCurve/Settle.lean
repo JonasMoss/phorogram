@@ -105,7 +105,8 @@ least widths with the same limit of n^(1/3) w. -/
 theorem settle_near {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
     {c : ℝ} (hc : 0 < c) {ι : Type} [Finite ι] {w : ι → ℕ → ℝ}
     (hw : ∀ i, Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w i n) atTop (𝓝 c)) {δ ε : ℝ} (hδ : 0 < δ)
-    (hε : 0 < ε) : ∃ (D S : ℝ → ℝ) (κ ρ : ℝ), 0 < κ ∧ 0 < ρ ∧ ∀ i, ∀ᶠ n in atTop, ∀ (τ : ℝ)
+    (hε : 0 < ε) : ∃ (D S : ℝ → ℝ) (κ ρ : ℝ), 0 < κ ∧ 0 < ρ ∧
+      (∃ B, ∀ z, |z| ≤ 2 → |S z| ≤ B) ∧ ∀ i, ∀ᶠ n in atTop, ∀ (τ : ℝ)
       (d : ∀ k : Numbers (w i n), (Fin n → ℝ) → Fin (k + 1) → ℝ), Fits (w i n) τ d → 0 ≤ τ →
       n*w i n*τ ≤ κ → ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω)
         (_ : IsProbabilityMeasure μ) (X : Ω → Fin n → ℝ) (r : Ω → ℝ),
@@ -196,7 +197,14 @@ theorem settle_near {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x �
       fun t ht => hj' t (Finset.mem_range.mpr (by omega))⟩
   choose j hj hjmax using hmax
   refine ⟨fun z => (u (j z) - a (j z))/η, fun z => a (j z) - (A-(j z)*r)*z, σ, σ/B, hσ,
-    by positivity, fun i => ?_⟩
+    by positivity, ?_, fun i => ?_⟩
+  · refine ⟨∑ t ∈ Finset.range (m+1), |a t| + B*2, fun z hz => ?_⟩
+    have h1 : |a (j z)| ≤ ∑ t ∈ Finset.range (m+1), |a t| :=
+      Finset.single_le_sum (f := fun t => |a t|) (fun t _ => abs_nonneg _)
+        (Finset.mem_range.mpr (by have := hj z; omega))
+    refine (abs_sub _ _).trans (add_le_add h1 ?_)
+    rw [abs_mul]
+    exact mul_le_mul (hB _ (hj z)) hz (abs_nonneg _) (by linarith)
   filter_upwards [hloss' i, hgood i J ((hJ₀ (mem_range_self i)).trans hJ0) Q hQ,
     width_window hc (show 0 < min (δ/2) (σ/(2*B*J)) by positivity) (hw i)] with n hK₂ hg hn τ d hd hτ0 hτ
   obtain ⟨hn2, hpos, hwle, hone, -⟩ := hn
@@ -338,7 +346,7 @@ theorem settle_family {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x 
       (d : ∀ k : Numbers (w i n), (Fin n → ℝ) → Fin (k + 1) → ℝ), Fits (w i n) τ d → 0 ≤ τ →
       n*w i n*τ ≤ κ → ∀ g : Numbers (w i n) → ℝ, (∀ k, |g k - k*w i n| ≤ ρ) →
         (sampleLaw f n).real (unsettled f d (fun k => G (g k)) δ ε) ≤ ε := by
-  obtain ⟨D, S, κ, ρ, hκ, hρ, H⟩ := settle_near h hne hc hw hδ (show 0 < ε/4 by positivity)
+  obtain ⟨D, S, κ, ρ, hκ, hρ, -, H⟩ := settle_near h hne hc hw hδ (show 0 < ε/4 by positivity)
   refine ⟨fun z => D z - S z, κ, ρ, hκ, hρ, fun i => ?_⟩
   filter_upwards [H i, width_window hc one_pos (hw i)] with n hn hn' τ d hd hτ0 hτ g hg
   obtain ⟨Ω, mΩ, μ, hμ, X, r, hX, hbad⟩ := hn τ d hd hτ0 hτ
