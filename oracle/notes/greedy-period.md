@@ -47,7 +47,11 @@ $$
 \qquad
 0.72028<\lim_j C_m(21\cdot2^j)<0.72030 .
 $$
-Thus the ripple exceeds 0.0035 peak to trough for this rule. The calculation provides a counterexample to a general scaling explanation for flatness, not a lower bound on the amplitude for unrestricted splitting.
+Thus the ripple exceeds 0.0035 peak to trough for this rule.
+
+**Lean.** [`midpoint_wave`](../lean/RandomCuts/Wave.lean) proves that both limits exist, that the first is at least 0.72379 and the second at most 0.7203, and that they differ by at least 0.0035. The recursion is [`mid_step`](../lean/RandomCuts/Midpoint.lean). The numbers are [checked as rational inequalities](../lean/RandomCuts/Steps.lean) by the kernel, from lengths 1/8 and 21/128 on. The upper bound on the first limit and the lower bound on the second are not in Lean.
+
+The calculation provides a counterexample to a general scaling explanation for flatness, not a lower bound on the amplitude for unrestricted splitting.
 
 ## A more sensitive experiment for the best cut
 

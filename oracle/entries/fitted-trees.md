@@ -211,7 +211,7 @@ These results are in the local model, on a long interval. The constant for a sam
   (Paper, [proof](../notes/why-cart-fails.md)).
 * **Even a little choice hurts.** Always cut in the middle, then let each cut move by a small share $\varepsilon$ of the bin. From a fixed length, CART with the best pruning gets worse by order $\sqrt\varepsilon$, and greedy splitting with known $f$ gets better by order $\sqrt\varepsilon$
   (Paper, [proof](../notes/window-cuts.md)). For these two the notes say that an AI agent refereed them, but the reports were not kept.
-* **For each $M$ there is one limiting constant**, and it is strictly larger than that of the best partition (Paper, [AI-refereed](../reviews/greedy-one-bin-referee.md), [Theorems 2 and 3 there](../notes/grow-and-prune.md#results)).
+* **For each $M$ there is one limiting constant** for the best pruning, and it is strictly larger than that of the best partition (**Lean**, [`prune_constant`](../lean/RandomCuts/PruneMain.lean), [definitions](../lean/RandomCuts/Prune.lean), [notes](../notes/grow-and-prune.md#results)). Lean gives no size for the difference. No human has read this.
 
 | Cuts offered | CART, best pruning | CART, best price |
 |:--|--:|--:|
