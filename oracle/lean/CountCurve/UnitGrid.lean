@@ -241,12 +241,12 @@ theorem shake_mean (θ : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ δ, 0 < δ ∧ δ 
   linarith
 
 /-- The cost of m unit bins at a fixed phase is close to its mean. -/
-theorem grid_mean (θ : ℝ) (hq : |q| ≤ 1/2) : ∃ K, 0 < K ∧ ∀ (m : ℕ) (α : ℝ), 0 ≤ α →
+theorem grid_mean_all : ∃ K, 0 < K ∧ ∀ (θ q : ℝ), |q| ≤ 1/2 → ∀ (m : ℕ) (α : ℝ), 0 ≤ α →
     let S := fun W : Path => ∑ i ∈ Finset.range m, cost W θ 0 q ((i:ℝ)+α, (i:ℝ)+α+1)
     Integrable (fun W => |S W - m*unit θ q|) wiener ∧
-      ∫ W, |S W - m*unit θ q| ∂wiener ≤ √(K*m) := by
+      ∫ W, |S W - m*unit θ q| ∂wiener ≤ √(K*(1+θ^2)*m) := by
   obtain ⟨K, hK, hv⟩ := value_var 1
-  refine ⟨K*(1+θ^2), by positivity, fun m α hα => ?_⟩
+  refine ⟨K, hK, fun θ q hq m α hα => ?_⟩
   intro S
   let B : ℝ≥0 → Path → ℝ := fun t W => W t
   have hB : IsBrownianReal B wiener := wiener_brownian
@@ -312,5 +312,12 @@ theorem grid_mean (θ : ℝ) (hq : |q| ≤ 1/2) : ∃ K, 0 < K ∧ ∀ (m : ℕ)
   rw [variance_eq_sub (by simpa using hD.norm)] at this
   simp only [Pi.pow_apply, sq_abs] at this
   linarith
+
+theorem grid_mean (θ : ℝ) (hq : |q| ≤ 1/2) : ∃ K, 0 < K ∧ ∀ (m : ℕ) (α : ℝ), 0 ≤ α →
+    let S := fun W : Path => ∑ i ∈ Finset.range m, cost W θ 0 q ((i:ℝ)+α, (i:ℝ)+α+1)
+    Integrable (fun W => |S W - m*unit θ q|) wiener ∧
+      ∫ W, |S W - m*unit θ q| ∂wiener ≤ √(K*m) := by
+  obtain ⟨K, hK, h⟩ := grid_mean_all
+  exact ⟨K*(1+θ^2), by positivity, fun m α hα => h θ q hq m α hα⟩
 
 end OracleCount.CountCurve

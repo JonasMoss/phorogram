@@ -112,15 +112,18 @@ def blockSum (f : ℝ → ℝ) (n : ℕ) (w p q : ℝ) (J : ℕ) : ℝ :=
   w * ∑ i : Fin (blocks w J), f (node w J i) *
     mean (blockSlope f n (node w J i) w J) (p / f (node w J i)) q J
 
-theorem riemann (h : FactorFour.Density f) (hc : 0 < c) (hq : |q| ≤ 1/2) (hJ : 0 < J)
-    (hw : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w n) atTop (𝓝 c)) (p : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n in atTop, |blockSum f n (w n) p q J - curveAt (sl f c) (ext f) p q J| ≤ ε := by
+theorem riemann_sum (h : FactorFour.Density f) (hc : 0 < c) (hJ : 0 < J)
+    (hw : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w n) atTop (𝓝 c)) {G : ℝ × ℝ → ℝ}
+    (hG : Continuous G) (p : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, |w n * ∑ i : Fin (blocks (w n) J), f (node (w n) J i) *
+        (J * G (blockSlope f n (node (w n) J i) (w n) J, p / f (node (w n) J i))) -
+      ∫ y in (0:ℝ)..1, ext f y * G (sl f c y, p / ext f y)| ≤ ε := by
   obtain ⟨m, M, Θ, P⟩ := exists_profile h c
   have hM : 0 < M := (P.F_pos 0).trans_le (P.high 0)
   obtain ⟨D, hD⟩ := isCompact_Icc.exists_bound_of_continuousOn
     ((der_cont h).continuousOn (s := Icc (0:ℝ) 1))
   let Φ : ℝ × ℝ × ℝ → ℝ := fun x =>
-    x.2.1 * (mean (√(x.1/x.2.1) * x.2.2) (p/x.2.1) q J / J)
+    x.2.1 * (G (√(x.1/x.2.1) * x.2.2, p/x.2.1))
   let K : Set (ℝ × ℝ × ℝ) := Icc 0 (c^3+1) ×ˢ Icc m M ×ˢ Icc (-D) D
   have hK : IsCompact K := isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc)
   have hΦ : ContinuousOn Φ K := by
@@ -132,8 +135,8 @@ theorem riemann (h : FactorFour.Density f) (hc : 0 < c) (hq : |q| ≤ 1/2) (hJ :
         fun x hx => (P.pos.trans_le hx.2.1.1).ne'
     have g3 : ContinuousOn (fun x : ℝ × ℝ × ℝ => (√(x.1/x.2.1) * x.2.2, p/x.2.1)) K :=
       (g1.sqrt.mul (continuous_snd.comp continuous_snd).continuousOn).prodMk g2
-    have g4 := (mean_cont hq J).comp_continuousOn g3
-    exact (continuous_fst.comp continuous_snd).continuousOn.mul (g4.div_const _)
+    have g4 := hG.comp_continuousOn g3
+    exact (continuous_fst.comp continuous_snd).continuousOn.mul g4
   obtain ⟨r, hr, hu⟩ := Metric.uniformContinuousOn_iff.mp
     (hK.uniformContinuousOn_of_continuous hΦ) (ε/2) (half_pos hε)
   obtain ⟨r1, hr1, hu1⟩ := Metric.uniformContinuousOn_iff.mp
@@ -142,8 +145,11 @@ theorem riemann (h : FactorFour.Density f) (hc : 0 < c) (hq : |q| ≤ 1/2) (hJ :
   obtain ⟨r2, hr2, hu2⟩ := Metric.uniformContinuousOn_iff.mp
     ((isCompact_Icc (a := (0:ℝ)) (b := 1)).uniformContinuousOn_of_continuous
       (der_cont h).continuousOn) r hr
-  let C := M*(Θ^2 + 1800*V) + |p|
-  have hC : 0 ≤ C := by have := V_nonneg; positivity
+  let ψ := fun y => ext f y * G (sl f c y, p / ext f y)
+  have hψ : Continuous ψ := P.height_cont.mul (hG.comp (P.slope_cont.prodMk
+    (continuous_const.div P.height_cont fun y => (P.F_pos y).ne')))
+  obtain ⟨C, hCb⟩ := isCompact_Icc.exists_bound_of_continuousOn (hψ.continuousOn (s := Icc (0:ℝ) 1))
+  have hC : 0 ≤ C := (norm_nonneg _).trans (hCb 0 ⟨le_rfl, zero_le_one⟩)
   have hJ' : (0:ℝ) < J := by exact_mod_cast hJ
   have hlen : Tendsto (fun n => w n*J) atTop (𝓝 0) := by
     simpa using (width_zero hc hw).mul_const (J:ℝ)
@@ -158,10 +164,8 @@ theorem riemann (h : FactorFour.Density f) (hc : 0 < c) (hq : |q| ≤ 1/2) (hJ :
   obtain ⟨u1, u2⟩ := lt_min_iff.mp hcub
   obtain ⟨t1, t2⟩ := strip_len hwn hJ s3.le
   set g := blocks (w n) J
-  let ψ := fun y => ext f y * (mean (sl f c y) (p / ext f y) q J / J)
-  have hψ : Continuous ψ := P.mean_cont p hq J
   let v : ℕ → ℝ := fun i => f (node (w n) J i) *
-    mean (blockSlope f n (node (w n) J i) (w n) J) (p / f (node (w n) J i)) q J
+    (J * G (blockSlope f n (node (w n) J i) (w n) J, p / f (node (w n) J i)))
   have hv : ∀ i < g, |w n * v i - ∫ y in node (w n) J i..node (w n) J (i+1), ψ y| ≤
       ε/2*(w n*J) := by
     intro i hi
@@ -206,21 +210,25 @@ theorem riemann (h : FactorFour.Density f) (hc : 0 < c) (hq : |q| ≤ 1/2) (hJ :
       ∫ y in (0:ℝ)..node (w n) J g, ψ y := by
     rw [intervalIntegral.sum_integral_adjacent_intervals fun i _ => hψ.intervalIntegrable _ _]
     simp [node]
-  have hs2 : curveAt (sl f c) (ext f) p q J = (∫ y in (0:ℝ)..node (w n) J g, ψ y) +
+  have hs2 : ∫ y in (0:ℝ)..1, ψ y = (∫ y in (0:ℝ)..node (w n) J g, ψ y) +
       ∫ y in node (w n) J g..1, ψ y :=
     (intervalIntegral.integral_add_adjacent_intervals (hψ.intervalIntegrable _ _)
       (hψ.intervalIntegrable _ _)).symm
   have hs3 : |∫ y in node (w n) J g..1, ψ y| ≤ ε/2 := by
     rw [← Real.norm_eq_abs]
-    refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := C) fun y _ =>
-      P.bound p y (mean_low _ _ hq hJ) (mean_one _ _ hq hJ)).trans ?_
+    refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := C) fun y hy => hCb y ?_).trans ?_
+    · rw [uIoc_of_le (by linarith)] at hy
+      exact ⟨le_trans (by unfold node; positivity) hy.1.le, hy.2⟩
     rw [abs_of_nonneg (by linarith)]
     rw [lt_div_iff₀ (by positivity)] at s4
     nlinarith
-  have hs4 : blockSum f n (w n) p q J = ∑ i ∈ Finset.range g, w n * v i := by
-    unfold blockSum
+  have hs4 : w n * ∑ i : Fin g, f (node (w n) J i) *
+      (J * G (blockSlope f n (node (w n) J i) (w n) J, p / f (node (w n) J i))) =
+      ∑ i ∈ Finset.range g, w n * v i := by
     rw [Finset.mul_sum, Finset.sum_range]
-  rw [hs4, hs2, ← hs1, ← sub_sub, ← Finset.sum_sub_distrib]
+  rw [hs4]
+  change |_ - ∫ y in (0:ℝ)..1, ψ y| ≤ ε
+  rw [hs2, ← hs1, ← sub_sub, ← Finset.sum_sub_distrib]
   have hs5 := (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i hi =>
     hv i (Finset.mem_range.mp hi))
   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hs5
@@ -228,5 +236,43 @@ theorem riemann (h : FactorFour.Density f) (hc : 0 < c) (hq : |q| ≤ 1/2) (hJ :
     have : (g:ℝ)*(w n*J) ≤ 1 := by unfold node at t1; linarith
     nlinarith
   exact (abs_sub _ _).trans (by linarith)
+
+theorem riemann (h : FactorFour.Density f) (hc : 0 < c) (hq : |q| ≤ 1/2) (hJ : 0 < J)
+    (hw : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w n) atTop (𝓝 c)) (p : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, |blockSum f n (w n) p q J - curveAt (sl f c) (ext f) p q J| ≤ ε := by
+  have hJ' : (J:ℝ) ≠ 0 := by exact_mod_cast hJ.ne'
+  filter_upwards [riemann_sum h hc hJ hw (G := fun x => mean x.1 x.2 q J / J)
+    ((mean_cont hq J).div_const _) p hε] with n hn
+  have e : blockSum f n (w n) p q J = w n * ∑ i : Fin (blocks (w n) J), f (node (w n) J i) *
+      (J * (mean (blockSlope f n (node (w n) J i) (w n) J) (p / f (node (w n) J i)) q J / J)) := by
+    unfold blockSum
+    congr 1
+    exact Finset.sum_congr rfl fun i _ => by field_simp
+  rw [e]; exact hn
+
+/-- The blocks have slopes and heights in fixed bounds, whatever their length. -/
+theorem slopes_bounded (h : FactorFour.Density f) (hc : 0 < c)
+    (hw : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w n) atTop (𝓝 c)) : ∃ m M Θ : ℝ, 0 < m ∧ 0 < M ∧
+    0 ≤ Θ ∧ ∀ᶠ n in atTop, ∀ (J : ℕ) (x : ℝ), 0 < J → 0 ≤ x → x + w n*J ≤ 1 →
+      m ≤ f x ∧ f x ≤ M ∧ |blockSlope f n x (w n) J| ≤ Θ := by
+  obtain ⟨m, M, Θ, P⟩ := exists_profile h c
+  obtain ⟨D, hD⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    ((der_cont h).continuousOn (s := Icc (0:ℝ) 1))
+  have hD0 : 0 ≤ D := (norm_nonneg _).trans (hD 0 ⟨le_rfl, zero_le_one⟩)
+  refine ⟨m, M, √((c^3+1)/m)*D, P.pos, (P.F_pos 0).trans_le (P.high 0), by positivity, ?_⟩
+  filter_upwards [width_window hc zero_lt_one hw, (cube_limit hw).eventually
+    (gt_mem_nhds (show c^3 < c^3+1 by linarith))] with n hn hcub J x hJ hx hr
+  have hwn := hn.2.1
+  have hd : 0 < w n*J := by positivity
+  have xm : x ∈ Icc (0:ℝ) 1 := ⟨hx, by linarith⟩
+  have l1 := P.low x
+  have l2 := P.high x
+  obtain ⟨ξ, hξ, hs⟩ := blockSlope_eq h n hx hwn hJ hr
+  rw [ext_eq xm] at l1 l2
+  refine ⟨l1, l2, ?_⟩
+  rw [hs, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _), ext_eq xm]
+  have := P.pos
+  gcongr
+  exact hD ξ ⟨hx.trans hξ.1, hξ.2.trans hr⟩
 
 end OracleCount.CountCurve
