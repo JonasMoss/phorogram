@@ -382,3 +382,8 @@ roots = ["PricedTree.Main", "PricedTree.Check"]
 name = "GreedyShares"
 srcDir = "oracle/lean"
 roots = ["Greedy.Shares", "Greedy.SharesCheck"]
+
+[[lean_lib]]
+name = "GreedyCandidates"
+srcDir = "oracle/lean"
+roots = ["Greedy.Candidates", "Greedy.CandidatesCheck"]

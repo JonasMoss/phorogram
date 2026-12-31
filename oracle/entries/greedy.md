@@ -152,10 +152,10 @@ Now each bin gets $M$ fresh random cuts, uniform on the bin, and greedy splittin
 2. *It starts from one bin, $f\in H^1[0,1]$ is monotone, and $|f'|$ is bounded away from zero ([Theorem E](../notes/random-candidates-monotone.md)).*
 3. *It starts from one bin, $f\in C^2[0,1]$, $f''\ne0$ wherever $f'=0$, and $M\ge5$. For $M\ge2$ this holds if in addition finitely many numbers computed from $f$ do not coincide ([Theorem F](../notes/random-candidates-bumps.md)).*
 
-**When it gets stuck** (Paper, AI-refereed). From one bin, $n^{2/3}\mathbb E L\to\infty$ in these cases:
+**When it gets stuck.** From one bin, $n^{2/3}\mathbb E L\to\infty$ in these cases:
 
-* $M=1$ and $f$ is as in case 3, with a critical point inside $(0,1)$ ([Theorem F(c)](../notes/random-candidates-bumps.md)).
-* Any $M$, if $f$ is continuous, $f=1$ on $[\frac14,\frac34]$, and on each outer quarter $f$ is smooth, has mean 1 and is not constant ([Proposition D](../notes/random-candidates-samples.md)).
+* $M=1$ and $f$ is as in case 3, with a critical point inside $(0,1)$ (Paper, AI-refereed, [Theorem F(c)](../notes/random-candidates-bumps.md)).
+* Any $M$, if $f$ is continuous, $f=1$ on $[\frac14,\frac34]$, and on each outer quarter $f$ has mean 1, with $f\ne1$ somewhere (**Lean**, [`flat_middle_sticks`](../lean/Greedy/Candidates.lean), with [a density](../lean/Greedy/CandidatesCheck.lean) that satisfies this. [Proposition D](../notes/random-candidates-samples.md) has the short proof). The Lean theorem also gives the probability $2^{-M}$ below.
 
 **Why.** In the last example, no cut in the middle half removes any bias. With probability $2^{-M}$ all candidates of the first bin fall there, and splitting stops with one bin. With all cuts, Theorem 1 applies if the outer parts are tame.
 In general, a long bin has some places where a cut gains nothing. One candidate falls close enough to such a place with probability of order $n^{-1/2}$. The loss is then of order one, against the usual $n^{-2/3}$. So one candidate is too few. Two are enough in the typical case, since both must fall there.
