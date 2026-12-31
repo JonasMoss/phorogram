@@ -296,7 +296,7 @@ The pilot is the weighted mean of all $g_T$. The third part selects $B$ from $2\
 satisfies the risk condition in (1) for every density of bounded variation on $[0,1]$, so the nearest histogram attains the risk.
 The same holds on $\mathbb R$ for the pilot ([`average_pilot_line`](../lean/JumpRisk/AverageMain.lean)). The averaged score is at most the
 score of any one tree plus a price per piece ([`gibbs`](../lean/JumpRisk/Tree/Average.lean)), and the loss of a mean is at most the mean loss.
-So the bound for the best single tree carries over ([`avg_risk`](../lean/JumpRisk/Tree/Average.lean)). The rule with likelihood weights below is a different one.
+So the bound for the best single tree carries over ([`avg_risk`](../lean/JumpRisk/Tree/Average.lean)). A pilot with likelihood weights is [below](#finite-samples-and-open-questions).
 
 ## 7. Can one sample size work for a whole class?
 
@@ -345,12 +345,38 @@ $0.05016$ when the finest spline went from four to eight intervals on the same 3
 grid. Adding twelve observations then gave $0.04952$. The wave completes a whole cycle on each quarter
 and its inner product with every line there is zero.
 
-**Paper** ([tree averaging](../notes/practical-first-estimate.md), [AI review](../reviews/practical-first-estimate-referee.md)).
-This rule uses the likelihood in place of the squares of section 6, and is the one in the simulation. On $[0,1]$ the note's pilot averages dyadic trees of constants and lines using likelihood raised
-to a fixed power $0<\alpha<1$. It uses a fixed uniform mixture weight $0<\theta<1$, a fixed positive
-number of shifts and $n\le2^J\le4n$ cells. With the prior and clipping rule in that note, the pilot
-satisfies the risk condition in (1) for every density of bounded variation. The proof compares the
-mixture with a good approximating tree and bounds the cost of concentrating the prior near it.
+**Lean** ([`lik_pilot`](../lean/JumpRisk/Weights/Main.lean), [`lik_rule`](../lean/JumpRisk/Weights/Main.lean)).
+A pilot can also weight trees by likelihood, in place of the squares of section 6. Fix a power $0<\alpha<1$, a weight $0<\theta<1$, shifts
+$\sigma_1,\ldots,\sigma_S\in[0,1]$ with $S\ge1$, and depths $J_n$ with $2^{J_n}\ge n$. The pilot is built as follows.
+
+* *The prior.* Put $N=n/(1-\theta)$. A dyadic interval of length $w$ that is not at depth $J_n$ is split with probability $\frac12$, and carries a constant
+  or a line with probability $\frac14$ each. At depth $J_n$ it carries a constant. A split gives the left half the share $\frac{1+t}2$ of the mass.
+  A line is proportional to $1+tu$, where $u\in[-1,1]$ is the position in the interval. The numbers $t$ are independent and symmetric on $[-1,1]$. With $\tau=(Nw+1)^{-1/2}$,
+  $P(|t|\le x)$ is proportional to $1-(1+\log(1+x/\tau))^{-1}$.
+* *The weights.* A density $g$ from the prior gets the weight $\mathcal L(g)^\alpha$, where
+  $\mathcal L(g)=\prod_ig(X_i)\cdot\exp\bigl(\frac{n\theta}{1-\theta}\int\log g\bigr)$. The second factor acts like
+  $\frac{n\theta}{1-\theta}$ evenly spread observations. The weighted mean of all $g$ estimates $(1-\theta)f+\theta$.
+* *The shifts.* Move the sample by $\sigma_i$ around the circle, take the weighted mean, and move it back. Average over $i$.
+* *The cap.* Subtract $\theta$, divide by $1-\theta$, and clip to $[0,\widehat B]$. Here $\widehat B$ is twice the largest height of the
+  histogram with $\lceil n^{3/4}\rceil$ equal bins.
+
+This pilot satisfies the risk condition in (1) for every density of bounded variation on $[0,1]$. So the histogram of the same sample
+nearest to it, up to $\frac1{n+1}$ in squared distance, attains the risk of the free oracle. The rule does not depend on $f$. With $\theta=0$ the
+risk condition holds for densities of bounded variation that are bounded away from zero. Lean checks the density $\frac12+x$ with
+$\alpha=0.9$, $\theta=0.01$ and 16 shifts, and a density with a jump with $\theta=0$. No human has read this proof.
+
+*Idea of the proof.* Three steps.
+
+1. Write $h=(1-\theta)f+\theta$ and let $\Pi$ be the prior. Let $A$ be any set of densities that are at least a constant $a>0$. The mean squared
+   Hellinger distance of the weighted mean from $h$ is at most a constant, which depends on $\alpha$ and $a$, times
+   $\sup_{g\in A}\int(g-h)^2+\frac1N\log\frac1{\Pi(A)}$ ([`mixture_bound`](../lean/JumpRisk/Weights/MixtureRisk.lean)).
+2. Take a dyadic tree with about $\delta n^{1/3}$ pieces whose lines are close to $h$. Let $A$ be the trees with this shape and nearly the same $t$.
+   Then $\log\frac1{\Pi(A)}$ is at most about $\delta n^{1/3}\log\frac1\delta$. So the bound is $o(n^{-2/3})$ as $\delta\to0$ ([`tree_rate`](../lean/JumpRisk/Weights/RateLimit.lean)).
+3. The cap is between $\sup f$ and a multiple of it with high probability. Then squared error is at most a multiple of the squared Hellinger distance.
+
+**Paper** ([tree averaging](../notes/practical-first-estimate.md), [AI review](../reviews/practical-first-estimate-referee.md)). The same holds
+for the version in the simulation. It differs in three ways. The sample is first counted in $2^{J_n}\le4n$ cells. A line needs at least four cells. The shifts
+move the root, an interval of length 2, so that intervals are cut off by 0 and 1 and get their own prior.
 
 **Simulation.** For a line with two jumps the mean loss of the tree averaging rule was about 7.9
 times the best fine-grid loss at $10^3$ observations and 4.3 times at $10^6$. The latter comparison
