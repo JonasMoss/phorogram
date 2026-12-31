@@ -14,7 +14,7 @@ the density is known and there is no sample.
 open MeasureTheory Set Filter
 open scoped Topology
 noncomputable section
-namespace OracleCount.FixedLink
+namespace OracleCount.FactorFour.FixedLink
 open GeneralPilot SharpRisk GridGeneral Budget FewKnots
 variable {f : ℝ → ℝ} {n K : ℕ} {B : Bins}
 
@@ -221,4 +221,4 @@ theorem hindsight (h : H1Density f) (hn : 0 < n) (hB : FreePartition B) (hK : B.
     have := mul_nonneg h2 (mul_nonneg h2 hw.le)
     linarith
 
-end OracleCount.FixedLink
+end OracleCount.FactorFour.FixedLink
