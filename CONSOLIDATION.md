@@ -30,7 +30,7 @@ assigns to the entry. The first three carry the main story.
 | Entry | Question it answers | Notes |
 |---|---|--:|
 | `oracle-loss` | What does the best partition for the sample gain, and with how many bins, knots or allowed edges? | 33 |
-| `width-and-price` | What does fitting to the data itself cost, given a least width and a price per bin? | 96 |
+| `width-and-price` | What does fitting to the data itself cost, given a least width and a price per bin? | 95 |
 | `bin-number` | How should AIC be corrected to choose the number of fitted bins? Split from `width-and-price` | 4 |
 | `attainment` | When does a rule computed from the sample match the oracle? | 40 |
 | `regular` | Choosing the width and origin of a regular grid after seeing the sample | 15 |
