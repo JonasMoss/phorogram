@@ -31,12 +31,15 @@ public import Patterns.TemplateSharp
 public import Patterns.Single
 public import Patterns.EqualMaximum
 public import Patterns.EqualLinear
+public import Patterns.Pruning
+public import Patterns.Arithmetic
+public import Patterns.Infinite
 
 /-! # The recursive oracle that cuts into several pieces
 
 A pattern (p₁,…,pₖ) with k ≥ 2 cuts an interval into k pieces with these relative lengths. The
 oracle has a finite menu of patterns. It starts at [0,1], and at each node it stops or cuts by one
-pattern of the menu. It knows the density and the sample.
+pattern of the menu. It knows the density and the sample. Some results allow infinite menus.
 
 * `pattern_profile`: one continuous profile gives the scaled mean risk at every H¹ density. The
   logarithm of each piece is a period.
@@ -55,6 +58,10 @@ pattern of the menu. It knows the density and the sample.
   with an additional cut at one third.
 * `Template.decision` decides profile equality or uniform gain when adding the base pattern
   to a finite menu of its templates.
+* `rational_limit`: for rational pieces the only exceptions are powers of 1/b with an integer b.
+* `PTree.prune_least`, `best_pruning`: the recursion for the best pruning of a tree.
+* `Window.infinite_upper`: an infinite menu with a common lower bound on the pieces has one constant,
+  and finitely many of its patterns nearly attain it for samples too.
 
 The files are:
 
@@ -99,4 +106,7 @@ The files are:
 * `Field`: exports this recursion alongside the interval value and white noise field.
 * `Layout`: block limits give the limit for the oracle.
 * `White`: the limit in Gaussian noise.
-* `Empirical`: the limit for samples. -/
+* `Empirical`: the limit for samples.
+* `Pruning`: the recursions for the best pruning and for the best tree, and the gain of one cut.
+* `Arithmetic`: rational pieces, and why infinitely many patterns generate a dense group.
+* `Infinite`: finite parts of an infinite menu, and the upper bound for samples. -/

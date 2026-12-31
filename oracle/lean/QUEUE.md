@@ -12,7 +12,7 @@ IDs starting with B, T, G, C, A, W and S stand for the entries. F, D and Z are t
 
 **The rule.** Every claim in the entries should be in Lean in the end, except perhaps bounds that rest on large numerical searches. When a row is done, delete it here and put the declaration in the entry. When a row turns out to be wrong or much harder, say so here.
 
-**Running now.** C6 and A3; Z7; S3 to S5; small claims without a row. Done so far: A5, T10, C8, B6 and B9 on part of the range, S1, A4, S2 for piecewise Lipschitz $f'$, W6, W7 for samples, C5, T7c, T2, T13 up to three numerical bounds, G6, most of G7, W3, W10, T7b, T12, T6, C4, B8, B12, most of B13, T9, G12, case 1 of G10 and case 2 for linear densities, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2 and A1.
+**Running now.** C6 and A3; F3; S3 to S5; small claims without a row. Done so far: most of Z7, A5, T10, C8, B6 and B9 on part of the range, S1, A4, S2 for piecewise Lipschitz $f'$, W6, W7 for samples, C5, T7c, T2, T13 up to three numerical bounds, G6, most of G7, W3, W10, T7b, T12, T6, C4, B8, B12, most of B13, T9, G12, case 1 of G10 and case 2 for linear densities, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2 and A1.
 
 ## Shared machinery
 
@@ -74,7 +74,7 @@ Very large, frozen, or of low value.
 | Z3 | [THREADS](../../THREADS.md) row Z3 | Bin counts of a pilot and the oracle on finer grids. **Lean, conditional** on (J), no jump at price zero. | More than ten equivalent forms of (J) | (J) has no proof on paper either, so this is research. | XL | none |
 | Z5 | [THREADS](../../THREADS.md) row Z5 | Largest and smallest counts on fine grids. [What remains](../notes/grid-subdivisions.md). | See the note | Proofs not inspected. | L | none |
 | Z6 | [THREADS](../../THREADS.md) row Z6 | The rest of the regular-grid proofs, six items. | See the issue linked in THREADS | Proofs not inspected. | L | none |
-| Z7 | [THREADS](../../THREADS.md) row Z7 | Infinite split menus, the pruning recursion, a fixed count with several splits. The other part of Z7 is C6. [List](../notes/split-patterns.md). | [`Renewal`](Patterns/Renewal.lean) | Proofs not inspected. | M | none |
+| Z7 | [split-patterns](../notes/split-patterns.md), Theorems 1 and 10 | For infinite split menus: the lower bound for samples, almost sure convergence, and which additions lower the profile. **Not worth proving:** no entry uses them, and the first needs Gaussian concentration that Lean lacks. | [`infinite_upper`](Patterns/Infinite.lean), [`dense_of_infinite`](Patterns/Arithmetic.lean), [`mean_exists`](Patterns/WindowAverage.lean) | Concentration of the best cost on one interval with failure probability well below $m^{-12}$ (Lemma 7 of the note). | L | none |
 | Z8 | [THREADS](../../THREADS.md) row Z8 | The cost of computing the oracle for f = 2x exactly (not refereed). [Note](../notes/ramp-computation.md). | Nothing direct | Referee first. Proofs not inspected. | M | none |
 | B14 | [bin-number](../entries/bin-number.md) side topic | The best-subset example (not refereed). | Nothing direct | Referee first. Low value. | M | none |
 
