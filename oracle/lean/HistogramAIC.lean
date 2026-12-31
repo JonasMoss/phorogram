@@ -133,6 +133,7 @@ public import HistogramAIC.Contrast
 public import HistogramAIC.Support
 public import HistogramAIC.ReserveBracket
 public import Penalised.BrownianPeak
+public import HistogramAIC.PowerFactor
 import Mathlib.Tactic
 
 /-! From training scores to risk at a prescribed ordinary count.

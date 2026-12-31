@@ -78,8 +78,11 @@ $$r_*=\frac3{2\sqrt[3]6}\approx0.8255,\qquad J=\int_0^1f'^2,\qquad I=\int_0^1(f|
 There is equality exactly when $f'^2/f$ is constant. Let $K_*$ be the least loss per unit of length, over all widths and prices, of the penalised fit to
 Brownian motion with slope 1.
 
-**What is proved.** The best constant in Theorem 1 over $c$ and $\lambda$ is at least $K_*I$, with equality for
-some densities, such as $3x^2$. Its order is $I\,(\log\frac{eJ^{1/3}}I)^{2/3}$
+**What is proved.** The best constant in Theorem 1 over $c$ and $\lambda$ is at least $K_*I$ (Lean, [`miseConstant_ge`](../lean/Penalised/Homogeneous.lean)), with equality if $f>0$ on $(0,1]$ and
+$|f'|/\sqrt f$ is a positive constant there, as for $3x^2$ (Lean, [`bestMise_eq`](../lean/Penalised/Homogeneous.lean),
+[`square_best`](../lean/Penalised/Homogeneous.lean)). In Lean $K_*$ is the least value of $\mathcal C(\delta^{3/2},\lambda)/\delta$. That this is
+the loss for slope 1 and least width $\delta$ is Brownian scaling (Paper). Also $K_*\ge C>0$, where $C$ is the constant of the
+[oracle](oracle-loss.md) (Lean, [`sharp_le_bestUnitRisk`](../lean/Penalised/HomogeneousFloor.lean)). The order of the best constant is $I\,(\log\frac{eJ^{1/3}}I)^{2/3}$
 (Paper, [proof](../notes/universal-heterogeneity.md)). So fitted bins win when $I/J^{1/3}$ is small, that is, when the
 steep part of $f$ holds little of the mass. If $K_*>r_*$, equal bins win when
 $I/J^{1/3}>r_*/K_*$, that is, when $f'^2/f$ is nearly constant. The density $\frac12+x$ has $I/J^{1/3}\approx0.99$.

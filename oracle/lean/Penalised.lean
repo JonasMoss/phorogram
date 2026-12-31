@@ -718,6 +718,8 @@ public import Penalised.SumCoupled
 public import Penalised.ErrorGrid
 public import Penalised.GlueExpected
 public import Penalised.EdgeLimit
+public import Penalised.Homogeneous
+public import Penalised.HomogeneousFloor
 
 /-!
 # Penalised histograms with a minimum width

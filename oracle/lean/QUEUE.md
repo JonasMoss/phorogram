@@ -12,7 +12,7 @@ IDs starting with B, T, G, C, A and W stand for the entries. F, D and Z are the 
 
 **The rule.** Every claim in the entries should be in Lean in the end, except perhaps bounds that rest on large numerical searches. When a row is done, delete it here and put the declaration in the entry. When a row turns out to be wrong or much harder, say so here.
 
-**Running now.** B1 with G3 and C2, T1 with the shared tree model, C1 followed by T4, and G1. Done so far: G4, F2, F7, and B3 for least squares.
+**Running now.** T1 with the shared tree model, C1 followed by T4, G1, and the small rows B7, W5, T7a, G11a and G2a. Done so far: G4, F2, F7, B1, G3, C2, B2, W2, A1, and B3 for least squares.
 
 ## Shared machinery
 
@@ -33,10 +33,7 @@ In this order. C2 is done together with C1 and counts as one item, so there are 
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| B1 | [bin-number](../entries/bin-number.md) §3, Theorem 3 | One spline score picks the number of bins for every least width and every list of candidates. | [`Near.attain`](ClassRule/Basic.lean), [`class_sharp`](ClassRule/Basic.lean), [`risk`](LinearTime/Choice.lean), [`oracle_floor`](Threshold/Enough.lean) | Lists whose cuts depend on the sample; a measurable choice; the convention at a cut. | S | none |
-| G3 | [greedy](../entries/greedy.md) §1 | Starting from equal bins is safe. | [`evenBins_loss_le`](FrequencyRule/Compare.lean), [`cbrtBins_loss`](FrequencyRule/Compare.lean) | Splitting only when the true loss falls, then expectations. | S | none |
 | C1 | [oracle-loss](../entries/oracle-loss.md) §1 | The best partition fixed before the data has its own limit constant, hence the sample-size factor. | [`few_fixed`](FewKnots/Main.lean), [`equalCost`](Information/Deterministic.lean), [`deterministic_upper`](Information/Achieve.lean) | The matching limit over all fixed partitions with any number of bins, and the inversion in n. | M | none |
-| C2 | [oracle-loss](../entries/oracle-loss.md) §1 | One third of the constant C is bias and two thirds is noise. | [`sharpC`](SharpRisk/Basic.lean), [`oracle_tendsto`](SharpRisk/Main.lean) | A scaling argument in the limit problem. | S | none |
 | T4 | [fitted-trees](../entries/fitted-trees.md) §2, §3 (Theorem 4, second case); also [width-and-price](../entries/width-and-price.md) §5 | Finite menus and balanced trees with a high enough price have the usual rate, also when the allowed cuts depend on the sample. [Proposition 1](../notes/allowed-bins.md). | [`pruning_count`](HaarRisk/KnotTreeCount.lean), [`sum_leaves_le`](JumpRisk/Tree/Basic.lean), [`poisson_occTest`](HaarRisk/Occupancy.lean) | A count of partitions by code, exponential tails for the noise in all boxes, and the sum over prices. | M | none |
 | T1 | [fitted-trees](../entries/fitted-trees.md) §1 (Theorem 1 upper parts, first row of Theorem 2), §2 (Theorem 3), §3 (Theorem 4, first case) | CART with a floor of order n^(-1/3), and trees with balanced counts, have the usual rate. | [`dkw`](Penalised/DKW.lean), [`h1_noise`](Penalised/Rate.lean), [`truncate_tree`](HaarRisk/Truncate.lean) | A Lean definition of the grown tree, a local moment bound for windows, and the rare bad event. | M | none |
 | G1 | [greedy](../entries/greedy.md) §1, Theorem 1; also [fitted-trees](../entries/fitted-trees.md) §1 | Greedy splitting with the density known has the usual rate from one bin. | [`scaled_binLoss`](Greedy/Affine.lean) and [`Window32`](Greedy/Window32.lean) | Comparison with the noiseless cut, regular nodes and their grouping, bins at the tips. Start with a monotone density whose slope is bounded below. | M | none |
@@ -49,10 +46,7 @@ Small ones first, then M. Many are independent and can be done in any order.
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| B2 | [bin-number](../entries/bin-number.md) §1 | The factor for a loss of power p follows by scaling. | [`factor_four`](HistogramAIC/Linear.lean) (p = 2) | Brownian scaling for other p. | S | none |
 | B7 | [bin-number](../entries/bin-number.md) §2 | A least width of order n^(-2) where the perfect correction fails. | [`pair_regret`](HistogramAIC/SmallWidth.lean), [`pair_inputs`](HistogramAIC/SmallWidth.lean) | Two probability bounds: close pairs, and the scan. | S | none |
-| A1 | [attainment](../entries/attainment.md) §1 | The ten-observation example. | Nothing direct | A finite calculation. | S | none |
-| W2 | [width-and-price](../entries/width-and-price.md) §1 | The best constant over prices is at least K times the usual integral, with equality for 3x². | [`estimator_mise_limit`](Penalised/EdgeLimit.lean) | Scaling and one inequality. | S | none |
 | W5 | [width-and-price](../entries/width-and-price.md) §2 | The jump at the critical price for a density with flat pieces. Now **Lean, conditional** on `Model`. | [`linear_jump`](Penalised/FastExample.lean) (one smooth piece, no hypotheses); [`build`](Penalised/FastAttainedModel.lean) | One concrete density with a flat piece. | S | none |
 | T7a | [fitted-trees](../entries/fitted-trees.md) §3 | The critical price exists and lies between t₂ and t₄. | [`mean_subadditive`](Penalised/Mean.lean) | The definition and two comparisons. | S | none |
 | G11a | [greedy](../entries/greedy.md) §5 | With M candidates greedy can stick on a flat middle half. [Proposition D](../notes/random-candidates-samples.md). | Nothing direct | A direct construction. | S | none |
@@ -70,7 +64,7 @@ Small ones first, then M. Many are independent and can be done in any order.
 | G11b | [greedy](../entries/greedy.md) §5 | One candidate can stick at a critical point. | Nothing direct | A chance bound for repeated bad cuts. | M | G11a |
 | G12 | [greedy](../entries/greedy.md) §2, **Computer-assisted** | A midpoint rule near greedy has a genuine wave, at least 0.0035. | [`profile_gap`](Halving/Profile.lean) (a similar gap) | A small interval calculation. | M | none |
 | W1 | [width-and-price](../entries/width-and-price.md) §1, Theorem 1 | The limit for fitting powers other than one. | [`estimator_mise_limit`](Penalised/EdgeLimit.lean) (power 1) | The same proof with other weights. | M | none |
-| W2b | [width-and-price](../entries/width-and-price.md) §1 | The logarithmic order for some densities. | [`h1_mise_order`](Penalised/Order.lean) | A lower bound on the pieces with small slope. | M | W2 |
+| W2b | [width-and-price](../entries/width-and-price.md) §1 | The logarithmic order for some densities. | [`h1_mise_order`](Penalised/Order.lean) | A lower bound on the pieces with small slope. | M | none |
 | W9 | [width-and-price](../entries/width-and-price.md) §3 | The stated price fails for f = 2x with least squares and least width n^(-1/2) (no independent AI review). | Nothing direct | Referee first, then the calculation. | M | none |
 | B12 | [bin-number](../entries/bin-number.md) §4 | RMG is much larger than the perfect correction (not refereed). | [`cic_consistency`](HistogramAIC/LikelihoodCICConsistency.lean), [`perfect_equivalence`](HistogramAIC/LikelihoodSnap.lean) | Compare the two at the same width. | M | none |
 | A2 | [attainment](../entries/attainment.md) §3 | Many different fits are sharp. [Proof](../notes/two-theorems.md). | [`PilotNear.attain`](GeneralPilot/Compact.lean) | A count of nearly best partitions. | M | none |

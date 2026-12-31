@@ -37,7 +37,9 @@ length. Thus even the liminf in that comparison is a limit.
 The [Brownian hindsight theorem](knot-noise.md#hindsight-over-all-widths-and-prices)
 also gives attainment in the definition of $K_*$.
 
-**Theorem.** Over all nonconstant densities in $H^1[0,1]$,
+**Theorem** (**Lean**: the lower bound [`miseConstant_ge`](../lean/Penalised/Homogeneous.lean) and equality for
+$3x^2$, [`square_best`](../lean/Penalised/Homogeneous.lean), with $R(\delta,\lambda)=C(\delta^{3/2},\lambda)/\delta$ as the definition).
+Over all nonconstant densities in $H^1[0,1]$,
 $$
  \inf_f L_f^*/I=K_*.
 $$

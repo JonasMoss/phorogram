@@ -74,8 +74,8 @@ sub-bin of small width $w$, the best noiseless cut leaves shares $\frac12\pm O(w
 Bins with equal shares have the same bias, to first order. For $f(x)=\frac12+x$ the noiseless cut of the first bin is $\frac12$. The cut from the
 sample misses it by $0.009$ at $n=1000$ and by $0.0003$ at $n=300{,}000$ (medians, Simulation, [data](../notes/greedy-one-bin.md#5-checks)).
 
-**A safe start** (Paper, immediate). Every cut lowers the loss, so greedy splitting from $k$ equal bins is never worse than those $k$ bins, on any sample. Start from the best number of equal bins, and the rate is $n^{-2/3}$ for every
-$f\in H^1[0,1]$ that is not uniform.
+**A safe start** (Lean, [`safe_start`](../lean/Greedy/SafeStart.lean) and [`safe_rate`](../lean/Greedy/SafeRate.lean)). Every cut lowers the loss, so greedy splitting from $k$ equal bins is never worse than those $k$ bins, on any sample. Start from the best number of equal bins, and the rate is $n^{-2/3}$ for every
+$f\in H^1[0,1]$ that is not uniform. The best number is the one with the least mean loss. The Lean proof covers every rule that adds a cut only when the true loss falls, whichever cut it takes.
 
 ## 2. The constant
 
