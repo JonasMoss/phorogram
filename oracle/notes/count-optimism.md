@@ -2337,6 +2337,24 @@ See [which clusters matter](fit-then-count.md#which-clusters-matter)
 for all the transitions and [the local optimisation](fit-then-count.md#the-local-optimisation)
 for the exceptional constants.
 
+**Lean.** [`perfect_short`](../lean/ShortBins/Main.lean) proves the sufficient half, with the
+constant, for positive nonuniform $f\in H^1[0,1]$ when $n^\kappa\le n^2w\le n^{3/5-\kappa}$ for some $\kappa>0$.
+This is $7/5<\beta<2$ in the power law above. The tolerance of the training score may be any
+$o((n^2w)^{-2/3})$. The number $k/d$ of bins that is chosen is not in the Lean statement.
+
+### How the Lean proof differs at short widths
+
+It uses no scan and no limit process.
+
+* **One short bin or two.** On a calm sample a short bin adds at most about $4/(n^2w)$ to the squared error,
+  and so do two neighbours together ([`noise_le`](../lean/ShortBins/Ceiling.lean)). Triples of
+  observations are charged separately. Their mean is small because $w\ll n^{-7/5}$.
+* **Lower bounds** put narrow bins on close pairs near the points of a good mesh ([`trial`](../lean/ShortBins/Trial.lean)).
+* **All $k$ at once.** The Efron–Stein inequality bounds the variance of each best score
+  ([`gain_var`](../lean/ShortBins/Spread.lean)). The counts are then grouped by the level of their mean score.
+  No eighth moment is needed.
+* **More than $1/(2w)$ bins.** A sum over all pairs of observations bounds every score ([`Chain.gain_top`](../lean/ShortBins/Top.lean)).
+
 ### Sufficiency even for a slowly growing number of bins
 
 If $n^2w\to\infty$, every subsequence has a further subsequence
@@ -2868,6 +2886,10 @@ The equal grid above has risk asymptotic to $(13/12)n^{-2/3}$,
 by adding $1/(12k^2)$ and $(k/n)(1-\sum_I P(I)^2)$.
 Thus either CIC risk divided by the equal-grid risk is asymptotic
 to $(24^{2/3}/13)n^{1/3}$.
+
+**Lean.** On the range of [`perfect_short`](../lean/ShortBins/Main.lean) the first assertion, and
+$H_n\to0$, are proved. [`equal_beat`](../lean/ShortBins/Equal.lean) proves that $H_n$ divided by the
+loss of the equal grid tends to infinity. The leading terms $R_{\rm perf}\sim H_n$ in the example are [`linear_short`](../lean/ShortBins/Example.lean).
 
 **Proof.** The first two assertions follow from (13), section 10 and
 $R_{\rm perf}\ge H_n$. For the last one it suffices to prove
