@@ -372,7 +372,8 @@ hindsight while attaining it to first order. With **raw** forward
 KL the probability limits relative to the same finite benchmark
 still hold. Raw expected loss at the unrestricted AIC winner is
 infinite for $n\ge2$. If all observations lie in the first quarter,
-two bins beat one and every $m\ge2$ has an empty cell. Even the
+two bins beat one and every $m\ge2$ has an empty cell. This part is in Lean,
+[`aic_kl_top`](../lean/SmallClaims/AicEmpty.lean). Even the
 best fixed raw expected loss then has only the one-bin candidate
 with finite expectation, so the benchmark convention matters.
 

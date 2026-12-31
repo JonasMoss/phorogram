@@ -109,7 +109,7 @@ So more regions make it worse in the end, while more runs with free places never
 Compare Theorems 2 and 6. Take $\nu n^{1/3}$ runs, or spend $\nu'n^{1/3}$ nats instead, with
 $$\nu'=\tfrac34\,\nu\log\tfrac1\nu\ \text{ when }\nu\text{ is small},\qquad \nu'=\nu\log\nu\ \text{ when }\nu\text{ is large}.$$
 
-**Corollary 7** (of Theorems 2 and 6; Paper, checked by a second AI agent). *For $f$ not uniform, the gains over $C_{\rm fix}J$ from these runs and from these nats have ratio tending to one as $\nu\downarrow0$. If $I_5<\infty$, the excesses over $CJ$ are of the same order as $\nu\to\infty$.*
+**Corollary 7** (of Theorems 2 and 6; Lean, [`exchange_small`](../lean/PseudoRegular/Exchange.lean) and [`exchange_large`](../lean/PseudoRegular/Exchange.lean)). *For $f$ not uniform, the gains over $C_{\rm fix}J$ from these runs and from these nats have ratio tending to one as $\nu\downarrow0$. If $I_5<\infty$, the excesses over $CJ$ are of the same order as $\nu\to\infty$.* Both parts hold for descriptions and for menus. In the second part the constants do not depend on $f$, but how large $\nu$ must be does.
 
 *Proof.* $\frac89C_{\rm fix}=\frac43\,6^{-1/3}$, so $\frac89C_{\rm fix}J_1\cdot\frac34\nu\log\frac1\nu=6^{-1/3}J_1\nu\log\frac1\nu$. For large $\nu$, $\log\nu'\sim\log\nu$ and $\log\nu'/\nu'\sim1/\nu$. $\square$
 

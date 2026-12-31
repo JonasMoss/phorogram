@@ -22,7 +22,7 @@ $$
 $R^*$ is the loss of the best number of bins fixed beforehand and $\Gamma_n$ is the **hindsight gain**. The [common table](../README.md#symbols) has the symbols shared by all entries. The conditions are
 
 * **(A)** $f\in H^1[0,1]$ is not constant.
-* **(S)** For some $a$ and all $0<t\le1$, $\int_0^{1-t}(f'(x+t)-f'(x))^2dx\le at$. Kinks are allowed. A bounded second derivative is enough.
+* **(S)** For some $a$ and all $0<t\le1$, $\int_0^{1-t}(f'(x+t)-f'(x))^2dx\le at$. Kinks are allowed. A bounded second derivative on $[0,1]$ is enough (Lean, [`unit_of_second`](../lean/SmallClaims/TwoDerivs.lean)).
 
 With $m_0=(\frac n6\int f'^2)^{1/3}$, the scale of the gain is
 $$
@@ -83,7 +83,7 @@ On the line, or the half-line, a grid has a width $h>0$, and on the line also an
 * **A free origin adds nothing to first order in $\gamma_n$.** Under (S), $\Gamma_n/\gamma_n\to1$ for the widths $h=1/m$ alone, with $m$ a positive integer and origin zero. The same holds for all widths, and for all widths and origins, if also $\mathbb E(\log^+|X|)^{1/4}<\infty$ (Lean, [`hindsight_line`](../lean/RegularSecond/LineFormula/Hindsight.lean)).
 * **Under (S) the integer grids are enough.** The best expected loss over $h=1/m$ and over all grids differ by $o(\gamma_n)$ (Lean, [`integer_menu_cost`](../lean/RegularSecond/LineFormula/Menus.lean)). Without (S) this can fail (Lean, [`separation`](../lean/RegularSecond/Split/Main.lean)).
 * **The moment condition is about far away data.** With all widths allowed, a tiny change of width moves the edges far out a lot. If $f\in H^1$ has $\mathbb E(\log^+|X|)^{1/4}<\infty$ the gain is $O(\gamma_n)$ (Lean, [`threshold_upper`](../lean/RegularSecond/Upper/Threshold.lean)). For each smaller power there is an $f$ with a gain of at least $n^{-5/6+c}$, $c>0$ (Lean, [`threshold_sharp`](../lean/RegularSecond/Sharp/Moment.lean)).
-* **Rules.** A spline rule finds the hindsight grid among $h=1/m$ here too (Lean, [`exact_choice_line`](../lean/RegularSecond/LineSpline/Main.lean), for the plain version if $\int|f'|<\infty$ or $\mathbb E(\log^+|X|)^{1/2}<\infty$. The version that leaves out the pairs $i=j$ needs neither). A rule that also picks one of eight origins matches hindsight on that family to first order in $\gamma_n$ (Lean, [`eight_phase_discrete`](../lean/RegularSecond/Aggregate/PhaseNoMoment.lean)). For any fixed finite number of origins see the [note](../notes/regular-finite-phase.md) (Paper, not refereed).
+* **Rules.** A spline rule finds the hindsight grid among $h=1/m$ here too (Lean, [`exact_choice_line`](../lean/RegularSecond/LineSpline/Main.lean), for the plain version if $\int|f'|<\infty$ or $\mathbb E(\log^+|X|)^{1/2}<\infty$. The version that leaves out the pairs $i=j$ needs neither). A rule that also picks one of eight origins matches hindsight on that family to first order in $\gamma_n$ (Lean, [`eight_phase_discrete`](../lean/RegularSecond/Aggregate/PhaseNoMoment.lean)). The same holds for any fixed finite number of origins if zero is one of them. The other origins may be any functions of $m$ (Lean, [`finite_origins`](../lean/RegularSecond/Origins/Main.lean), [note](../notes/regular-finite-phase.md)).
 
 ## Why
 

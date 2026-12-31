@@ -92,6 +92,8 @@ public import RegularSecond.LineSpline.Main
 public import RegularSecond.Parity.RestSample
 public import RegularSecond.Continuous.Main
 public import RegularSecond.Aggregate.Main
+public import RegularSecond.Origins.Main
+public import RegularSecond.Origins.Example
 public import RegularSecond.LineFormula.Hindsight
 public import RegularSecond.LineFormula.Menus
 public import RegularSecond.LineValues.Main

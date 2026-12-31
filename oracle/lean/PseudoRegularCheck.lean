@@ -2216,3 +2216,16 @@ example (ε : ℝ) (hε : 0 < ε) : Tendsto (fun n : ℕ => GeneralPilot.sampleL
     {X : Fin n → ℝ | ε ≤ |(n:ℝ)^(2/3:ℝ) * runLoss density X ⌊1 * scale n⌋₊ -
       capG density 1|}) atTop (𝓝 0) :=
   runs_case density_h1 one_pos (critical_floor one_pos) ε hε
+
+#print axioms exchange_small
+#print axioms exchange_large
+
+/-- Both parts of the exchange rate hold for the density 1/2 + x. -/
+example : Filter.Tendsto (fun l => (Information.baseline density -
+      Information.D density (smallNats l)) /
+      (Information.baseline density - capG density l))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds 1) ∧
+    Budget.budgetQ density ≠ ⊤ :=
+  ⟨(exchange_small density_h1 ⟨0, by simp, by norm_num [density]⟩).1,
+    Budget.budgetQ_of_pos density_h1 one_half_pos fun x hx => by
+      unfold density; linarith [hx.1]⟩

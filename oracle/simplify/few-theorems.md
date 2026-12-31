@@ -135,7 +135,7 @@ $$\frac{m^--\mathbb E m^-}{\sqrt n}\to\sqrt{vq}\,Z,\qquad\frac{m^+-m^-}{\sqrt n}
 | 4, threshold in runs (corollary) | Follows from 2 and 4 | [Below](#threshold-in-runs) | Lean, from the same facts |
 | 5, curve in runs | On the list, 4 | | |
 | 6, two ends in runs | On the list, 4 | The many-runs end follows from the law of $U$, [below](#few-edges-one-computation) | Lean, [`runs_end`](../lean/EdgePlaces/EndBudgets.lean) |
-| 7, exchange rate (corollary) | Follows from 4 and 6 | Arithmetic, in the [entry](../entries/freedom.md#one-exchange-rate) | Paper |
+| 7, exchange rate (corollary) | Follows from 4 and 6 | Arithmetic, in the [entry](../entries/freedom.md#one-exchange-rate) | Lean, [`exchange_small`, `exchange_large`](../lean/PseudoRegular/Exchange.lean) |
 | 8, one constant per set of fractions | Independent | | |
 | 9, price of $q$ fractions | Independent | The lower bound follows from a count of trees, [`counting_bound`](../lean/CountGap/Final.lean) | |
 | 10, floor for pruning | Independent | For a depth bound that does not depend on the sample it is the case of zero nats of [`geometry`](../lean/HaarRisk.lean) | Paper |
