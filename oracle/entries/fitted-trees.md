@@ -33,7 +33,7 @@ $$\text{least squares: } n\int H^2,\qquad\text{likelihood: } 2\sum_i\log H(X_i).
 
 * **Growing.** From the bin $[0,1]$, always make the allowed cut that raises the score most, until no cut is allowed.
 * **Pruning.** Stop earlier on some branches. The cuts that remain stay where they were, and heights come from the same sample.
-* **Price pruning** picks the pruning with the largest score minus $\lambda$ per bin. The **best pruning** has the least true loss. It needs $f$,
+* **Price pruning** picks the pruning with the largest score minus $\lambda$ per bin. The **best pruning** has the least true loss. One pass from the leaves up finds it (Lean, [`best_pruning`](../lean/Patterns/Pruning.lean)). It needs $f$,
   so it is a benchmark: no pruning rule does better on this tree.
 
 Write $a\asymp b$ if $a/b$ stays between two positive constants. A *floor* is a least width $w$ or least count $k$ for every bin, fixed before the data are seen.

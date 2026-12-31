@@ -1932,7 +1932,8 @@ and `/tmp/full-cic`.
 
 ### Next Lean steps
 
-For fixed count, formalise the tied comparison in section 2. For growing
+For fixed count, the factor four and the near tie between the fixed midpoint and the fitted cut
+are in Lean (section 2). Prescribed masses are on paper. For growing
 counts the ratio is done. The limits $s,d$ and $d_*$ of the scores and losses remain:
 combine the block costs of [Frame](../lean/CountCurve/Frame.lean) with the
 [limiting curve](../lean/CountCurve/Curve.lean) at the supporting price ([`Profile.support`](../lean/CountCurve/CurveEnds.lean)).

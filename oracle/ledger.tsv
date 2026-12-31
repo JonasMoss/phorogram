@@ -641,7 +641,10 @@ split-trees	proof	oracle/lean/Patterns/TemplateExample.lean	691	0
 split-trees	proof	oracle/lean/Patterns/TemplateMinimum.lean	1020	0
 split-trees	proof	oracle/lean/Patterns/TemplateOrder.lean	1346	0
 split-trees	proof	oracle/lean/Patterns/TemplateSharp.lean	861	0
-split-trees	proof	oracle/lean/Patterns/WindowAverage.lean	1301	0
+split-trees	proof	oracle/lean/Patterns/WindowAverage.lean	1386	0
+split-trees	proof	oracle/lean/Patterns/Pruning.lean	1683	0
+split-trees	proof	oracle/lean/Patterns/Arithmetic.lean	1281	0
+split-trees	proof	oracle/lean/Patterns/Infinite.lean	2495	0
 split-trees	proof	oracle/lean/Patterns/Single.lean	1894	0
 split-trees	proof	oracle/lean/Patterns/Contrast.lean	1069	0
 split-trees	proof	oracle/lean/Patterns/ContrastMoments.lean	687	0
