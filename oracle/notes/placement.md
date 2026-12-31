@@ -38,6 +38,7 @@ $$\rho^*(x)=\frac{\theta(x)}\lambda\,R\bigl(f(x)/\mu\bigr),\qquad\int\theta\,R(f
 * *Uniqueness.* Another optimal $\rho$ has equality in weak duality with the same $\mu$. So it is a pointwise minimizer almost everywhere, that is $\rho=\rho^*$.
 * *What is used about $\varphi$:* continuity, which follows from the scaling bounds, the bounds for small $r$, and $\varphi>C$. The last one is Theorem 1 of [mesh-excess.md](mesh-excess.md), and `sharpC_lt_phi` in Lean.
 * *The lower bound on $\rho$.* $\rho^*$ is not bounded below if $f'$ or $f$ gets small. Then it is outside the class of `placed_critical_risk`, and the infimum over that class is not attained. The mixture $(1-\varepsilon)\rho^*+\varepsilon$ is in the class, and its limit tends to the optimum as $\varepsilon\to0$. The majorant is $\max(2,(1-\varepsilon)^{-2})$ times the cost at $\rho^*$, since $\varphi(r')\le2\varphi(r)$ for $r'\ge r$. It is not known that $\varphi$ is monotone.
+* *What is not shown.* The minimum is one of the limit functional. The limit theorem for the risk needs $\rho\ge c>0$, so it is not shown that the risk with the placement $\rho^*$ itself tends to this minimum.
 
 *The score form.* Let $\psi=f'/f$ be the score. With $p=\frac12$ the best density of knots is
 $$\rho=\frac{f\,|\psi|^{2/3}}J,\qquad J=\int f^{1/3}|f'|^{2/3}=\mathbb E|\psi(X)|^{2/3}.$$

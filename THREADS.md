@@ -104,7 +104,6 @@ Each needs a small edit in the old text. Do it when the entry is written.
 
 | Text | What it says | What is true |
 |---|---|---|
-| [`score-knots.md`](oracle/notes/score-knots.md) | Hypothesis (H) is open | **Lean** ([`phi_limit`](oracle/lean/PhiFinite/LawFinal.lean)) |
 | [Issue 12](https://github.com/JonasMoss/phorogram/issues/12) | "The theorem for samples" is a conjecture | **Lean** for a price per bin ([Theorem 2](oracle/entries/width-and-price.md#2-the-jump-at-the-critical-price)). The question about single cuts is answered too (X4) |
 | [Issue 8](https://github.com/JonasMoss/phorogram/issues/8) | Asks whether a finite information rate can attain the oracle | **Lean**: [no](oracle/entries/freedom.md#1-nats) |
 | [Issue 39](https://github.com/JonasMoss/phorogram/issues/39) | First priority is a check of (22) | [Done](oracle/reviews/histogram-constants.md#independent-review-of-the-histogram-bounds) by an AI agent. What is left is F8 |

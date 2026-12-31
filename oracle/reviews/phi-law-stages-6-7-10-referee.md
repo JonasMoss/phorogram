@@ -12,7 +12,7 @@ Read against [phi-law-finite.md](../notes/phi-law-finite.md) at commit 3d56975. 
 
 ## Stage 7
 
-File: [phi-law-stage7.lean](../notes/wip/phi-law-stage7.lean), against (4.1), (4.2), (4.4) and Lemma 7.
+File: `phi-law-stage7.lean`, against (4.1), (4.2), (4.4) and Lemma 7.
 
 **All statements are true as written.** The five points that were asked:
 
@@ -51,7 +51,7 @@ File: [phi-law-stage7.lean](../notes/wip/phi-law-stage7.lean), against (4.1), (4
 
 ## Stage 10
 
-File: [phi-law-stage10.lean](../notes/wip/phi-law-stage10.lean), against section 3.
+File: `phi-law-stage10.lean`, against section 3.
 
 **All statements are true** (those with `h4`, `h5` as implications), **and the two propositions have the right form.** The five points:
 
@@ -69,7 +69,7 @@ File: [phi-law-stage10.lean](../notes/wip/phi-law-stage10.lean), against section
 
 ## Stage 6
 
-File: [phi-law-stage6.lean](../notes/wip/phi-law-stage6.lean), against section 8 without Lemma 11.
+File: `phi-law-stage6.lean`, against section 8 without Lemma 11.
 
 **All statements are true as written, and together they prove `kinks_agree`.** No correction is needed. The six points:
 
@@ -107,7 +107,7 @@ The rise $4\gamma$ is attained for $c-p=q-c=\frac\gamma2$. So the $2.6\gamma$ in
 
 ## Stages 8 and 9
 
-Files: [phi-law-stage8.lean](../notes/wip/phi-law-stage8.lean), [phi-law-stage9.lean](../notes/wip/phi-law-stage9.lean), and the new section 9 of the note, all in the working tree after commit 984c3ba. I checked by hand and built nothing in Lean.
+Files: `phi-law-stage8.lean`, `phi-law-stage9.lean`, and the new section 9 of the note, all in the working tree after commit 984c3ba. I checked by hand and built nothing in Lean.
 
 **I found no false statement, and the new proof of Proposition 4 is right.** One statement is a little too weak for its use, and two steps in the text have a gap that is easy to close.
 
