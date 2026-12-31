@@ -12,7 +12,7 @@ $$
 Thus $\rho\gtrsim1/L$. Shorts have length at most $u=h L^{-6}$.
 On slopes put $a=|f'|/\sqrt f$ and $r=(6/a^2)^{1/3}$.
 
-[Lean status](../PENALISED-SHAPE-LEAN.md) covers the simultaneous noise
+[Lean](#length-isolation-and-spacing) covers the simultaneous noise
 bounds, the count and noise estimates for arbitrary subcollections of
 tiles, and the length, isolation and fixed-tolerance spacing conclusions
 in Section 3. The [expected short-loss transfer](#expected-short-bin-loss)
@@ -217,11 +217,11 @@ failure probability is $O(L^{-D})$ for arbitrary fixed $D$.
 
 ## 4. From the tile inequalities to the expected short loss
 
-**Proof status.** The [Lean tile inequalities](../PENALISED-EVENT-LEAN.md)
-now include the exterior and scan arguments. [RawLaw.uniform](../PENALISED-RAW-LEAN.md)
+**Proof status.** The [Lean tile inequalities](#the-exterior-and-the-tile-inequalities)
+now include the exterior and scan arguments. [RawLaw.uniform](#expected-counts-on-a-slope)
 also proves the comparison of expected weighted counts on a slope
 piece, including the translated grid and the cost of exceptional
-tiles. It brackets the weights before summing. [EndpointLimit.uniform and EndpointShort.mean](../PENALISED-ENDPOINT-LEAN.md)
+tiles. It brackets the weights before summing. [EndpointLimit.uniform and EndpointShort.mean](#expected-counts-on-a-slope)
 evaluate the interface and short counts for one closed slope, including
 the larger-offset range $x=o(L)$ with $x\to\infty$. [MarkedRisk.mean](../lean/Penalised/FastMarkedRisk.lean)
 combines the pieces for density-power loss, using half-open assignments
@@ -372,7 +372,7 @@ realised cell loss to the squared standardised count.
 [MarkedTransfer.transfer](../lean/Penalised/FastMarkedTransfer.lean)
 controls exceptional tiles and the global exceptional event.
 [MarkedLimit.mean](../lean/Penalised/FastMarkedLimit.lean) uses the
-[endpoint count limits](../PENALISED-ENDPOINT-LEAN.md) on each slope.
+[endpoint count limits](#expected-counts-on-a-slope) on each slope.
 The proof assigns left endpoints to half-open pieces and bounds
 [flat contributions](../lean/Penalised/FastMarkedFlat.lean) by $o(1/L)$.
 
@@ -442,3 +442,64 @@ From the repository root run
 
 The audits cover 49 marked-loss results and 69 localisation results.
 All 118 reported only propext, Classical.choice and Quot.sound.
+
+## The estimates in Lean
+
+What Lean proves for the empirical fit, from a single bin to the expected counts. The names are in `OracleCount.Penalised.Extreme.Fast`.
+Build with `lake build Penalised`. The axiom checks are `Penalised*Audit.lean` in `oracle/lean`, where `*` is `Shape`, `Scan`, `Outer`, `Event`, `Raw` or `Endpoint`.
+
+**Common setting.** $L=2\log(n^{-1/3}/w)\to\infty$, $nw/(\log n)^3\to\infty$, $nh^3=L$, and a fixed fitting power $\alpha\ge0$. The density has
+average heights in $[b,U]$, $b>0$. "Every fit" means every one-unit near maximiser at the stated prices, at once. A bin is short if its width is at most
+$h/L^6$, and long otherwise. The results hold along subsequences. From the exterior on, $f$ is an $H^1$ density. In the tile inequalities and the counts the fit is assumed observable: whether a bin belongs to it
+is jointly measurable in the sample and the two endpoints of the bin ([EventMeas](../lean/Penalised/FastEventMeas.lean)).
+
+### Length, isolation and spacing
+
+* [ShapeIsolate.uniform](../lean/Penalised/FastShapeIsolate.lean). Fix $s>0$. There is $B\ge1$ such that for all $J,R$ there are $\delta,C>0$ with this
+  property for large samples. Take a window $[p,q]$ of length at most $Jh$ on which $f$ is $R$-Lipschitz and $|f'|\ge s$. Outside an event of probability at most $C/L^6$,
+  for every fit with $0.98L\le\lambda\le2L$, each bin $I$ that meets $[p+32Bh,q-32Bh]$ has $\delta h\le|I|<8Bh$, or it is short, its two neighbours have width at least
+  $\delta h$ and lie in the window, and $Z_I^2\ge\lambda-7-(b/2)^{-\alpha}$.
+* [ShapeSpacing.uniform](../lean/Penalised/FastShapeSpacing.lean). Let $|\lambda-L|\le|Z_n|$ for a deterministic $Z_n=o(L)$, and let $f'$ also be Hölder continuous. For every
+  $\eta>0$ there is a buffer $P$, chosen before $J$, such that on the same event every long bin that meets $[p+Ph,q-Ph]$ has $\bigl||I|/h-(6f(y)/f'(y)^2)^{1/3}\bigr|<\eta$, for every
+  point $y$ of the window where this target is below a fixed bound. The proof compares blocks of $m$ long bins with $m-1$, $m$ and $m+1$ equal bins.
+* [ShapeSparse.uniform](../lean/Penalised/FastShapeSparse.lean). Take disjoint tiles of length at most $hL^3$, each of them flat, or of length at most $Ah$ with oscillation of $f$ at most $Mh$. For all $k,j$ there are an exception of
+  probability at most $C/n^k$ and $R_n\ge0$ with $\mathbb ER_n\le C/(hL^{j+1})$. Off the exception, for every fit and every $m$ of the tiles, the number of bins inside them plus $L^{-1}$ times their squared noise is at most
+  $12(4+44M^2A/b)(m+R_n/L)$. The same bound holds for the number of bins that meet the tiles plus $L^{-1}$ times the squared noise of the short ones.
+* [ShapeCore](../lean/Penalised/FastShapeCore.lean). A cut is two consecutive long bins $[A,t)$ and $[u,B)$ with at most one short bin between them. Then $|2t-A-B|/h\le K(\log L/L)^{1/4}$ ([ShapeBalance](../lean/Penalised/FastShapeBalance.lean)).
+  At most $2/\delta$ cuts of a fit can be improved locally by more than $\delta$ (`count_failures`). A selected short bin forces a hit of the scan at offset $x-\xi$, and a selected empty cut excludes one at $x+\xi$ (`tests`).
+
+### The scan
+
+Let $W$ be a Wiener process. The proofs are in [scan-squares.md](scan-squares.md).
+
+* `wiener_scan` ([FastScanWiener](../lean/Penalised/FastScanWiener.lean)). For $u\ge2$, $H>0$ and $q\ge1$ the probability that some increment of duration at least $q$ in a window of length $H$ exceeds $u$ standard deviations is at most
+  $1024e^{32}(H/q)u^3e^{-u^2/2}/\sqrt{2\pi}$.
+* `compact_scan` ([FastScanCompact](../lean/Penalised/FastScanCompact.lean)). For starts in $[0,M^2]$ and durations in $[1,M]$, the probability that some squared standardised increment exceeds $v$, divided by $v^{3/2}e^{-v/2}$, tends to $M^2(1-1/M)/(2\sqrt{2\pi})$.
+* `ScanCompact.growing_window`. Let $x\to\infty$, $x=o(L)$ and $v=L+\frac53\log L+x+y$. For least duration one and a horizon of $J/L$ in units of $h$, the probability of an exceedance divided by $e^{-x/2}$ tends to $Je^{-y/2}/(2\sqrt{2\pi})$.
+* [ScanConditional.conditional](../lean/Penalised/FastScanConditional.lean) is the law of the path given its minimum. [ScanCellLimit.price](../lean/Penalised/FastScanCellLimit.lean) is the chance of a mark in one cell at the proposed price.
+
+### The exterior and the tile inequalities
+
+From here on $\lambda=L+\frac53\log L+x$ with $x=o(L)$, and the tile lies on a slope with a buffer.
+
+* [OuterJoint.uniform](../lean/Penalised/FastOuterJoint.lean), $x\ge0$ eventually. For a tile $[y,y+h\tau]$, outside an event of probability at most $(C+J)/L^6$ and the failure of the coupling, every fit scores within $R_n\le K\log L$ of every competitor, with any exterior, any cut in the closed tile, or none.
+  This is (2) of [rare-exterior.md](rare-exterior.md#a-proxy-for-all-exterior-choices).
+* [EventTile.uniform](../lean/Penalised/FastEventTile.lean) and [EventSharp.uniform](../lean/Penalised/FastEventSharp.lean), $x\to\infty$. Let $T$ be the open tile and $S\subset T$ the union of the trimmed cells. Let $N(I)$ be the probability of a cut in $I$, $M(I)$ that of a cut with a short bin,
+  and $F$ that of a cut in $T$ that can be improved locally by more than $\delta$. With $r=(6f/f'^2)^{1/3}$ and $A_\pm=\frac r{3\sqrt{2\pi}}\pm6c_*\eta$, $c_*=1/(2\sqrt{2\pi})$,
+  $$M(S)\le A_+e^{-(x-\gamma)/2}q_L^{-1}\bigl[N(T)+D/L^6\bigr]+F+D/L^6,\qquad M(T)\ge A_-e^{-(x+\gamma)/2}q_L\bigl[N(S)-D/L^6\bigr]-F-D/L^6 .$$
+  Here $q_L\to1$, $\gamma>0$ is a tolerance of the scan, and $D$ is chosen before the tile and the fit.
+* [EventSum](../lean/Penalised/FastEventSum.lean). Over disjoint tiles the probabilities $F$ add up to at most $2/\delta$.
+  [EventPhase](../lean/Penalised/FastEventPhase.lean) averages over translated grids, so that every point is kept with the same probability, which tends to one.
+
+### Expected counts on a slope
+
+Let $J=[p,q]$ be a closed slope on which $f'$ extends to a Hölder continuous function bounded away from zero, and $v\ge0$ continuous on $J$. Put
+$$N_n(v)=\sum_{I\text{ long},\ t_I\in J,\ t_I<1}v(t_I),\qquad P_n(v)=\sum_{I\text{ short},\ \ell_I\in J}v(\ell_I),\qquad A_J(v)=\int_J\frac v{3\sqrt{2\pi}},$$
+where $\ell_I$ is the left and $t_I$ the right endpoint.
+
+* [EndpointLimit](../lean/Penalised/FastEndpointLimit.lean). If $\lambda/L\to1$, then $\mathbb E\bigl|hN_n(v)-\int_Jv/r\bigr|\to0$.
+* [RawLaw.uniform](../lean/Penalised/FastRawLaw.lean). For $x\to\infty$, $x=o(L)$ and all $\varepsilon\in(0,1]$, $\gamma>0$, with $\kappa=r/(3\sqrt{2\pi})$,
+  $$e^{-x/2}l_n\,\mathbb EN_n\bigl((v\kappa-\varepsilon)_+\bigr)-E_{1,n}\le\mathbb EP_n(v)\le e^{-x/2}u_n\,\mathbb EN_n(v\kappa+\varepsilon)+E_{2,n},$$
+  where $l_n\to e^{-\gamma/2}$, $u_n\to e^{\gamma/2}$, and $hL$ times each error tends to zero.
+* [EndpointShort.mean](../lean/Penalised/FastEndpointShort.lean). Hence $h\,\mathbb EP_n(v)=e^{-x/2}A_J(v)+o(e^{-x/2}+1/L)$.
+* [EndpointPrice.weighted](../lean/Penalised/FastEndpointPrice.lean), and `EndpointPrice.fixed` for $v=f^\gamma$. At $\lambda=L+\frac{11}3\log L+t$ with $t\to t_0$, $hL\,\mathbb EP_n(v)\to e^{-t_0/2}A_J(v)$.

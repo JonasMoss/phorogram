@@ -2,7 +2,7 @@
 
 Status: all statements below are proved, without sorry and with the three standard axioms only.
 
-Task C of `notes/next-plan.md`. Paper proof: `notes/score-knots.md`, sections 3 and 4 (Theorem 5,
+Paper proof: `notes/score-knots.md`, sections 3 and 4 (Theorem 5,
 Corollary 8, Lemma 10), and the referee report `reviews/score-knots-referee-b.md`.
 
 ## Statements

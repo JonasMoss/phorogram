@@ -98,5 +98,5 @@ pairwise distances.
 full-sample pilot and supplied the refinement and counting arguments.
 The converse, and the combined budget and cardinality statement outside the Lean theorem above, are
 working deductions. The [large pilot list](large-pilot-class.md) bound
-and [penalized selection](choosing-sharp-histograms.md) are optional
+and [penalized selection](full-sample-counts.md#two-corollaries) are optional
 extensions and are not prerequisites for either result.

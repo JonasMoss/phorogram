@@ -1,6 +1,6 @@
 # Earlier work on tree histograms and their constants
 
-*By an AI agent. No human has checked this note.* The claims are in [split-constants.md](split-constants.md), [split-rate.md](split-rate.md), [split-patterns.md](split-patterns.md), [haar-risk-lean.md](haar-risk-lean.md) and [class-rule.md](class-rule.md). The splitting and renewal literature has [its own note](split-literature-kakutani.md).
+*By an AI agent. No human has checked this note.* The claims are in [split-constants.md](split-constants.md), [split-rate.md](split-rate.md), [split-patterns.md](split-patterns.md), [haar-risk-lean.md](haar-risk-lean.md) and [the entry on matching the oracle](../entries/attainment.md#2-one-pilot-for-many-partition-classes). The splitting and renewal literature has [its own note](split-literature-kakutani.md).
 
 **Contents.** What published methods do and how they compare with our constants: [section F](#f-what-the-methods-do). Whether our own results were known: sections A to E.
 

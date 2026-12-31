@@ -1,6 +1,6 @@
 # Review of pilot-tail-upper.md
 
-Scope: every step of [the note](../notes/pilot-tail-upper.md), the four points named in the [handoff](../notes/handoff.md), and the use of [attainment.md](../notes/attainment.md) (A), (5.1), §§6–8. A's own results are taken as refereed. One reader.
+Scope: every step of [the note](../notes/pilot-tail-upper.md), the four points named in the handoff, and the use of [attainment.md](../notes/attainment.md) (A), (5.1), §§6–8. A's own results are taken as refereed. One reader.
 
 ## Verdicts
 

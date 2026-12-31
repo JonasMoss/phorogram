@@ -6,7 +6,6 @@
 * *New since the second reading.* The full range of $\eta$ in Theorem A.2. For $L\le2$ it comes from the second report, and I checked it when I wrote it down. A third reader has checked Lemma 0, the case $L>2$ by scaling, the factor $1-\eta/\eta_{\max}(L)$ with an absolute $c_*$, and the bound for $\sup f$ on $[0,\Theta]$. **No second person has read** the remark at the end of section 3.
 * *Lean.* The first half of Theorem A and Theorem 5 for compact sets are verified ([Uniform](../lean/Uniform.lean): `uniform_holder`, `uniform_compact`, `uniform_rule`). The second half is verified with an absolute constant for some $\eta>0$ that depends on $L$, not for the full range of $\eta$ ([NoUniform](../lean/NoUniform.lean): `no_uniform_lipschitz`). The Lean proof is simpler than the one below and does not check Lemmas 1 to 3. Theorem 1 is verified, also for uniform $f_0$ (`no_uniform_ball` in [BallMain](../lean/NoUniform/BallMain.lean)), by a proof that differs from the one below. The rest is not in Lean.
 
-This settles both parts of Conjecture E in [next-plan.md](next-plan.md), with weaker hypotheses than stated there.
 
 | Claim | Status |
 |---|---|
@@ -417,7 +416,7 @@ Let $S_b$ be the continuous linear splines on the grid of width $b$. Let $\mathc
 
 4. $\mathrm{dist}(f,S_b)\le b\|f'\|_2$. With $b\approx d$ the pilot has risk at most $C(\Gamma)n^{-2/3}$. Use (8) and Theorem 4. $\square$
 
-So on a ball that stays away from the uniform density, and on $\mathrm{Lip}(L,\eta)$ with $\eta<\eta_{\max}(L)$, the ratio of this rule is bounded and does not tend to one. This also answers question (b) of Task 1 in [handoff-parallel.md](handoff-parallel.md) for the order.
+So on a ball that stays away from the uniform density, and on $\mathrm{Lip}(L,\eta)$ with $\eta<\eta_{\max}(L)$, the ratio of this rule is bounded and does not tend to one. 
 
 **Corollary (continuous convergence).** If $f_n\to f$ in $H^1$ and $f$ is not uniform, then the ratio at $(n,f_n)$ tends to one. The set $\{f_n\}\cup\{f\}$ is compact, up to finitely many terms.
 

@@ -1,6 +1,6 @@
 # Why 1 and 3 can beat 1, 2, 4 and 8
 
-**Research drafts and reproducible simulations.** The arguments are on paper. An AI agent [refereed](../reviews/greedy-starts-referee.md) the criterion for pooled cuts (point 3) and its version for general densities. The rest is not refereed. Lean has the sufficient direction for splitting with $f$ known ([`greedy_starts`](../lean/Greedy/PoolAny.lean)). For a fitted line it has it only [under conditions on the trees](greedy-sufficiency-lean.md) that are not shown to hold for an actual sample. For a linear density there is a sharp criterion for recovering the oracle by choosing cuts from several greedy fits. It also gives a way to build a much smaller histogram.
+**Research drafts and reproducible simulations.** The arguments are on paper. An AI agent [refereed](../reviews/greedy-starts-referee.md) the criterion for pooled cuts (point 3) and its version for general densities. The rest is not refereed. Lean has the sufficient direction for splitting with $f$ known ([`greedy_starts`](../lean/Greedy/PoolAny.lean)). For a fitted line it has it only [under conditions on the trees](greedy-many-theory.md#in-lean) that are not shown to hold for an actual sample. For a linear density there is a sharp criterion for recovering the oracle by choosing cuts from several greedy fits. It also gives a way to build a much smaller histogram.
 
 ## What changes with the start?
 

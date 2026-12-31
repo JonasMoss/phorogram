@@ -7,7 +7,9 @@ Step 3 has drafts of [`oracle-loss`](oracle/entries/oracle-loss.md) and
 [`bin-number`](oracle/entries/bin-number.md), split from the pilot entry. From step 4,
 [`greedy`](oracle/entries/greedy.md), [`fitted-trees`](oracle/entries/fitted-trees.md), [`taut-string`](oracle/entries/taut-string.md), [`freedom`](oracle/entries/freedom.md) and [`regular`](oracle/entries/regular.md) have
 drafts too. Most source notes remain in place, as written proofs.
-Step 5 has a draft of [`best-partition`](oracle/entries/best-partition.md). Its notes have been sorted: ten plans and progress pages are deleted, and the written proofs stay.
+Step 5 has a draft of [`best-partition`](oracle/entries/best-partition.md). Its notes have been sorted, and the written proofs stay.
+The step "absorb and delete" is done for all entries (31 December 2026). No row of the ledger is waiting to be absorbed or retired. Plans, handoffs and
+Lean contracts that had been carried out are deleted, and the [front page of the oracle project](oracle/README.md) lists the entries.
 On 31 December 2026 agents started on the entries that are missing, on `Survey.lean`, on one notation for all entries, and on a [proposal](oracle/simplify/natural-length.md) for the outline of the survey.
 Step 6 has begun with one subsection of the [survey](oracle/survey.md), on equal bins and AIC. It awaits review by Jonas.
 
@@ -16,36 +18,36 @@ that refers to Lean for proofs. No new series of papers.
 
 ## What we have
 
-The oracle project has 418 notes and drafts with about a million words, 144 files of
-referee reports, and 77 Lean libraries. The proofs are in better shape than the text around them.
+On 31 December 2026 `oracle/notes` has 361 notes with about 1.5 million words. There are 157 files of
+referee reports and 133 Lean libraries. The proofs are in better shape than the text around them.
 Four things needed repair first:
 
 | Problem | Repair |
 |---|---|
 | Seven notes were cited but not in git, among them `width-optimal-price.md`, `h1-fixed-width.md` and `global-risk.md` | Six were found in the workspace of another agent, with 28 more notes, and are now on `main`. `exact-pruning-lean.md` is still missing |
 | `origin/work` had 13 commits on CART that were not on `main` | Merged, after a build of `HaarRisk.CartTwo` and a run of `CartCheck` |
-| 37 `PENALISED-*` pages are not linked from any overview | 31 are folded into `width-and-price` and deleted. Six on the critical window stay, since `width-and-price` does not cover them, and so does `PENALISED-CURVE-PLAN.md` |
+| 37 `PENALISED-*` pages are not linked from any overview | All are deleted. The content is in `width-and-price`, and for the six on the critical window in [critical-geometry.md](oracle/notes/critical-geometry.md#the-estimates-in-lean) |
 | `price-per-bin.md`, `least-squares-count.md` and `adaptive-splitting.md` called results open that Lean has for samples | Corrected. Issue 12 is not |
 
 ## The entries
 
-One Markdown file each in `oracle/entries/`. *Notes* counts what the ledger
-assigns to the entry. The first three carry the main story.
+One Markdown file each in `oracle/entries/`. *Notes* counts the files in
+`oracle/notes`, `oracle/note` and the top of `oracle` that the ledger assigns to the entry (31 December 2026). The first three carry the main story.
 
 | Entry | Question it answers | Notes |
 |---|---|--:|
-| `oracle-loss` | What does the best partition for the sample gain, and with how many bins, knots or allowed edges? | 33 |
-| `width-and-price` | What does fitting to the data itself cost, given a least width and a price per bin? | 95 |
+| `oracle-loss` | What does the best partition for the sample gain, and with how many bins, knots or allowed edges? | 21 |
+| `width-and-price` | What does fitting to the data itself cost, given a least width and a price per bin? | 72 |
 | `bin-number` | How should AIC be corrected to choose the number of fitted bins? Split from `width-and-price` | 4 |
-| `attainment` | When does a rule computed from the sample match the oracle? | 40 |
-| `regular` | Choosing the width and origin of a regular grid after seeing the sample | 15 |
-| `freedom` | How much freedom does hindsight need? Limits on information, on changes of bin width and on the allowed cuts, with the best pruning. Holds the planned entries `split-trees`, `information` and `runs` | 33 |
-| `greedy` | Greedy splitting when the density is known | 31 |
-| `fitted-trees` | CART and penalized trees, grown from the data | 16 |
-| `taut-string` | A data-driven tree without a price per bin | 6 |
-| `best-partition` | What does the best partition look like, and how random is it? The number of bins and their contents, normal limits, ties, and edges on a grid. Replaces the planned `bin-counts`, `fluctuations` and `grid-counts` | 122 |
+| `attainment` | When does a rule computed from the sample match the oracle? | 33 |
+| `regular` | Choosing the width and origin of a regular grid after seeing the sample | 14 |
+| `freedom` | How much freedom does hindsight need? Limits on information, on changes of bin width and on the allowed cuts, with the best pruning. Holds the planned entries `split-trees`, `information` and `runs` | 32 |
+| `greedy` | Greedy splitting when the density is known | 30 |
+| `fitted-trees` | CART and penalized trees, grown from the data | 53 |
+| `taut-string` | A data-driven tree without a price per bin | 10 |
+| `best-partition` | What does the best partition look like, and how random is it? The number of bins and their contents, normal limits, ties, and edges on a grid. Replaces the planned `bin-counts`, `fluctuations` and `grid-counts` | 112 |
 
-Another 22 files are project pages and older manuscripts. The seven notes on
+Another 16 files are project pages and older manuscripts. The seven notes on
 computing the ramp oracle stay parked. Splines, forests and Cantor histograms are
 already separate projects. The [pseudo-regular paper](oracle/note/pseudo-regular.pdf) and the
 [table of selectors](oracle/notes/regular-results.md) stay as they are, behind the entries `freedom` and `regular`.
@@ -56,18 +58,14 @@ of partitions helps the oracle avoid noise and helps a raw fit find it.
 
 ## What happens to the old notes
 
-The ledger gives every note one entry and one provisional role. The roles were
-assigned by file name, length and mentions in Lean, so whoever writes an
-entry must check them.
+The ledger gives every note one entry and one role. The provisional roles
+`base`, `absorb`, `retire` and `wip` are no longer in use.
 
 | Role | Meaning |
 |---|---|
-| `base` | The entry starts from this text |
+| `entry` | The entry itself |
 | `proof` | Stays where it is, as the written proof. The entry links to it |
-| `absorb` | Content goes into the entry, then the file is deleted |
-| `retire` | An old plan, or replaced by another note. Deleted when its entry is written |
-| `wip` | Scratch work. Decide file by file |
-| `keep` | Project page |
+| `keep` | Project page, data, code or an older text that stays |
 | `deleted` | Gone. The entry in the first column has the content |
 
 Proof notes keep their paths, because Lean comments cite them. Before the first

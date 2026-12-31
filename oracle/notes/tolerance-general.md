@@ -13,7 +13,7 @@ $$K_{\tau_n}\ \ge\ c\,\min\{(n/\tau_n)^{1/5},\,n^{2/3}\}\ \text{ and, if }\tau_n
 * *(U) Upper bound, $\inf f>0$.* There are $C$ and $M_0$, depending on $f$ only, such that, if $\tau_n\ge M_0n^{-7/3}$, with high probability
 $$K_{\tau_n}\ \le\ C\,(n/\tau_n)^{1/5}.$$
 
-So the conjecture in [next-plan.md](next-plan.md) is true as stated, and the range is slightly larger: a large multiple of $n^{-7/3}$ is enough, $\tau_n\gg n^{-7/3}$ is not needed. The derivative $f'$ need not be bounded.
+The range includes $\tau_n=M_0n^{-7/3}$: a large multiple of $n^{-7/3}$ is enough, $\tau_n\gg n^{-7/3}$ is not needed. The derivative $f'$ need not be bounded.
 
 **The condition in (U).** It cannot be dropped. Suppose $Q=\int|f'|^{2/3}f^{-1/6}=\infty$. Such densities exist (`exists_budgetQ_top`). Then there is a sequence with $\tau_nn^{2/3}\to0$ and $K_{\tau_n}(\tau_n/n)^{1/5}\to\infty$ in probability. Indeed, for $\tau=\delta n^{-2/3}$ the limit of $K_\tau(\tau/n)^{1/5}$ in probability is $\delta^{1/5}G^{-1}(O+\delta)$ by `needed_whp`, and this tends to infinity as $\delta\to0$ by `needL_slow`. 
 
@@ -264,7 +264,7 @@ For every $f\in H^1$ that is not uniform, with the upper bound in the second row
 | at most of order $n^{-7/3}$ | order $n^{2/3}$ | (L), and the upper bound for the count of near minimizers |
 | $M_0n^{-7/3}\le\tau\ll n^{-2/3}$ | order $(n/\tau)^{1/5}$ | this note |
 | $\delta n^{-2/3}$ | $\sim T\,G^{-1}(O+\delta)$ | `needed_whp` |
-| $n^{-2/3}\ll\tau\ll1$ | $\sim(I^3/12\tau)^{1/2}$ | task A in next-plan.md |
+| $n^{-2/3}\ll\tau\ll1$ | $\sim(I^3/12\tau)^{1/2}$ | [few bins](bin-budget.md#11-fewer-than-n13-bins), `few_knots` |
 
 ## 7. Lean
 

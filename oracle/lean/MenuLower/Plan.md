@@ -2,7 +2,7 @@
 
 Status: proved, `menu_lower` in `Main.lean`.
 
-M7 of `notes/menu-plan.md`. Paper proof: `notes/score-knots.md` (Theorem 2, Proposition 3) and
+Paper proof: `notes/score-knots.md` (Theorem 2, Proposition 3) and
 `notes/mesh-excess.md`.
 
 ## Statement
