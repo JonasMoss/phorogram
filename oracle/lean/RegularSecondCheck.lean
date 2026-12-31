@@ -209,3 +209,19 @@ example : ExactChoiceLine := exact_choice_line
 #print axioms Split.alternating
 #print axioms Split.joint
 #print axioms Split.separation
+
+/-! Expected likelihood costs over all positive counts, and a density meeting the hypotheses. -/
+example {f f' : ℝ → ℝ} {c : ℝ} (hf : UnitDensity f f') (hc : 0 < c)
+    (hb : ∀ x ∈ Set.Ioc (0:ℝ) 1, c ≤ f x) :
+    AIC.logCost f (@AIC.LogScore.classical) ∧
+      ∀ b, AIC.logCost f (fun {n} => @AIC.LogScore.ideal n f b) :=
+  ⟨AIC.LogScore.classical_cost hf hc hb, AIC.LogScore.perfect_cost hf hc hb⟩
+#print axioms AIC.LogScore.classical_cost
+#print axioms AIC.LogScore.perfect_cost
+#print axioms AIC.LogScore.gain_limit
+#print axioms AIC.LogScore.risk_level
+#print axioms AIC.LogScore.likelihood_separated
+#print axioms AIC.LogScore.away
+#print axioms AIC.LogScore.likelihood_winner
+#print axioms AIC.LogScore.likelihood_share
+#print axioms AIC.LogScore.ramp_cost
