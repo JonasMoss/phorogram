@@ -95,10 +95,10 @@ theorem least_nonneg (hD : D.Nonempty) {A g : ι → ℝ} (hg : ∀ i, 0 ≤ g i
 
 /-- **The worst coupling.** -/
 theorem worst_coupling [IsProbabilityMeasure μ] (hD : D.Nonempty) {A A' : ι → Ω → ℝ}
-    {g g' c : ι → ℝ} (hc : ∀ i, 0 < c i) (hA : ∀ i, Measurable (A i)) (hA' : ∀ i, Measurable (A' i))
+    {g g' c : ι → ℝ} (hc : ∀ i ∈ D, 0 < c i) (hA : ∀ i, Measurable (A i)) (hA' : ∀ i, Measurable (A' i))
     (h0 : ∀ i ω, 0 ≤ A i ω) (h0' : ∀ i ω, 0 ≤ A' i ω) (hg : ∀ i, 0 ≤ g i)
-    (h : ∀ i a, 0 ≤ a → μ {ω | a ≤ A i ω} ≤ ENNReal.ofReal (Real.exp (-(c i*a))))
-    (h' : ∀ i a, 0 ≤ a → μ {ω | a ≤ A' i ω} ≤ ENNReal.ofReal (Real.exp (-(c i*a)))) :
+    (h : ∀ i ∈ D, ∀ a, 0 ≤ a → μ {ω | a ≤ A i ω} ≤ ENNReal.ofReal (Real.exp (-(c i*a))))
+    (h' : ∀ i ∈ D, ∀ a, 0 ≤ a → μ {ω | a ≤ A' i ω} ≤ ENNReal.ofReal (Real.exp (-(c i*a)))) :
     ∫⁻ ω, ENNReal.ofReal (max (least D hD (A · ω) g) (least D hD (A' · ω) g')) ∂μ ≤
       ∫⁻ u in Ioo (0:ℝ) 1, ENNReal.ofReal
         (max (least D hD (quant c u) g) (least D hD (quant c (1-u)) g')) := by
@@ -134,18 +134,18 @@ theorem worst_coupling [IsProbabilityMeasure μ] (hD : D.Nonempty) {A A' : ι �
       · exact Or.inr (h.trans_le (Finset.inf'_le _ hj))
     refine (measure_mono this).trans ((measure_union_le _ _).trans ?_)
     rw [hs, hs']
-    exact add_le_add (level_tail (h0 i) (h i) _ _) (level_tail (h0' j) (h' j) _ _)
+    exact add_le_add (level_tail (h0 i) (h i hi) _ _) (level_tail (h0' j) (h' j hj) _ _)
   refine h1.trans ((two_ends ?_ ?_).trans ?_)
-  · rw [hs]; exact level_le (hc i) _ _
-  · rw [hs']; exact level_le (hc j) _ _
+  · rw [hs]; exact level_le (hc i hi) _ _
+  · rw [hs']; exact level_le (hc j hj) _ _
   · rw [Measure.restrict_apply (measurableSet_lt measurable_const hm)]
     refine measure_mono fun u ⟨hu, hu1⟩ => ⟨?_, hu1⟩
     change y < max _ _
     rcases hu with hu | hu
     · refine lt_max_of_lt_left ((Finset.lt_inf'_iff _).2 fun k hk => ?_)
-      exact level_quant (hc k) hu1.1 (hu.2.trans_le (Finset.inf'_le _ hk))
+      exact level_quant (hc k hk) hu1.1 (hu.2.trans_le (Finset.inf'_le _ hk))
     · refine lt_max_of_lt_right ((Finset.lt_inf'_iff _).2 fun k hk => ?_)
-      refine level_quant (hc k) (by linarith [hu1.2]) ?_
+      refine level_quant (hc k hk) (by linarith [hu1.2]) ?_
       have : s' ≤ level (c k) (g' k) y := Finset.inf'_le _ hk
       linarith [hu.1]
 
