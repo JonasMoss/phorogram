@@ -63,7 +63,6 @@ B9 and B10 wait for B6, which is in group 4.
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| B5 | [bin-number](../entries/bin-number.md) §1, §2 (Theorem 2, part 1); also [width-and-price](../entries/width-and-price.md) §4 | At least widths of order n^(-1/3) the perfect correction matches hindsight, through a curve in the number of bins. | [`support_interior`](HistogramAIC/Support.lean), [`repair_bracket`](HistogramAIC/ReserveBracket.lean), [`oracle_limit`](HistogramAIC/FullRange.lean) | An exact number of bins for samples, the packed end of the curve, and control over all numbers of bins. | L | none |
 | B8 | [bin-number](../entries/bin-number.md) §3, Theorem 4 | Two halves pick the number of bins; equal bins may be added. | [`paired_mean`](HistogramAIC/Pairs.lean) | The limit of the paired score. | M | B5 |
 | B13 | [bin-number](../entries/bin-number.md) §5, last bound **Computer-assisted** | At fixed relative width the largest number of bins gives equal bins, and hindsight avoids it for c up to 1/12. | [`count_bound`](HistogramAIC/CountRange.lean), [`fixed_bound`](HistogramAIC/CountRange.lean) | The curve near its end; an Airy estimate for the last bound. | L | B5 |
 | T3 | [fitted-trees](../entries/fitted-trees.md) §1, Theorem 2 | The matching upper bound, with log log n. | Nothing direct | Sum the end losses over all scales. | L | none |
