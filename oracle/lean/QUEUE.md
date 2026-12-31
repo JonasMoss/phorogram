@@ -12,7 +12,7 @@ IDs starting with B, T, G, C, A, W and S stand for the entries. F, D and Z are t
 
 **The rule.** Every claim in the entries should be in Lean in the end, except perhaps bounds that rest on large numerical searches. When a row is done, delete it here and put the declaration in the entry. When a row turns out to be wrong or much harder, say so here.
 
-**Running now.** T7c and T13; W3 and W10; C5; G6 and G7. Done so far: T7b, T12, T6, most of T2, C4, most of A5, B8, B12, most of B13, T9, G12, case 1 of G10, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, T2 for samples, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2 and A1.
+**Running now.** T7c and T13; W6 and W7; C5; G6 and G7. Done so far: W3, W10, T7b, T12, T6, most of T2, C4, most of A5, B8, B12, most of B13, T9, G12, case 1 of G10, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, T2 for samples, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2 and A1.
 
 ## Shared machinery
 
@@ -77,7 +77,7 @@ Very large, frozen, or of low value.
 | T11 | [fitted-trees](../entries/fitted-trees.md) §3 | Leading constants with a phase. [Draft 1](../note/priced-trees.tex), [draft 2](../note/adaptive-trees.tex). | [`Renewal`](Patterns/Renewal.lean) | Limit laws for priced trees. | XL | none |
 | G8 | [greedy](../entries/greedy.md) §2 | The constant with a phase; averages converge. | [`scaled_binLoss`](Greedy/Affine.lean) | Rests on two drafts that must be settled first. | XL | none |
 | W8 | [width-and-price](../entries/width-and-price.md) §3 | The shape of the loss, with a Bessel function. | [`positive_scan`](Penalised/FastScanCompact.lean) | A full limit law in the window. | XL | W7 |
-| W4 | [width-and-price](../entries/width-and-price.md) §1 | Pooling jumps, a given number of bins, local tests, the four-lattice bound. | See the Lean list in the entry | Thread Z1, frozen. Low value. | L | W3 |
+| W4 | [width-and-price](../entries/width-and-price.md) §1 | Pooling jumps, a given number of bins, local tests, the four-lattice bound. | See the Lean list in the entry | Thread Z1, frozen. Low value. | L | none |
 | F3 | [THREADS](../../THREADS.md) row F3 | The limit law of cuts and heights for a fixed number of bins. [Notes I to VI](../note/fixed-bin/README.md#where-to-resume). | [`cube_root_correction`](HistogramAIC/Calibration.lean); the degree-six example is in Lean | A limit theorem for the maximum of several cuts. Proofs not inspected. | L | none |
 | D1 | [THREADS](../../THREADS.md) row D1 | Four theorems on [forests](../../forest/README.md). Undecided as a chapter. | Nothing direct for forests | Everything. Proofs not inspected; size is a guess from the statements. | L | none |
 | Z3 | [THREADS](../../THREADS.md) row Z3 | Bin counts of a pilot and the oracle on finer grids. **Lean, conditional** on (J), no jump at price zero. | More than ten equivalent forms of (J) | (J) has no proof on paper either, so this is research. | XL | none |
