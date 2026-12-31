@@ -2,7 +2,7 @@
 
 See [the information threshold theorem](information-theorem.md) for the main statement, proof dependencies and open questions.
 
-**Paper.** An AI agent [refereed the proof](../reviews/translated-haar-referee.md) and found it correct. The repairs are included. No human has read it. For menus of finite trees the two inputs are in **Lean**: [`geometry_probability`](../lean/HaarRisk.lean) and the entropy bound in [Graph.lean](../lean/Information/Graph.lean). The step over all origins is on paper only. Extends [the fixed Haar calculation](wavelet-oracle.md) and [issue 8](https://github.com/JonasMoss/phorogram/issues/8).
+**Lean.** [`translated_haar`](../lean/HaarRisk/TranslatedHaar.lean) proves the bound for the best origin, and [`menu_floor`](../lean/HaarRisk/MenuFloor.lean) proves it for menus of trees. The same file shows that $f=\frac12+x$ satisfies the hypotheses and that the bound is then positive. An AI agent also [refereed the paper proof](../reviews/translated-haar-referee.md) before the Lean proof existed. No human has read either. Extends [the fixed Haar calculation](wavelet-oracle.md) and [issue 8](https://github.com/JonasMoss/phorogram/issues/8).
 
 **What it does not say.** The constant below, about 0.686, is a floor for shifted trees. It is not the risk of the fixed dyadic tree, which is about [0.722 numerically](split-constants.md). Whether the best shift does better than the fixed tree in the limit is open. The limit is also slow. In the referee's simulation for $f=\frac12+x$ at $n=10^6$, the best of 200 shifts averaged 0.496 and the mean over shifts was 0.622 (**Simulation**, 12 samples).
 
@@ -15,11 +15,23 @@ $$
 K=3/(2\sqrt[3]6),\quad J(f)=\int |ff'|^{2/3}.
 $$
 
-Here retention means using the empirical coefficient. This covers optimal histogram pruning. Only full interior nodes enter the proof, so for clipped trees one can first split at the origin and complete boundary details separately. No periodic smoothness is needed.
+Here retention means using the empirical coefficient. This covers optimal histogram pruning. Only full interior nodes enter the proof. No periodic smoothness is needed.
 
-The same bound holds for selection from any deterministic menu of complete binary interval trees with child fractions in $[\eta,1-\eta]$, fixed $0<\eta\le1/2$, and log menu size $o(n^{1/3})$. Trees may depend on n. Finite trees can be extended by bisection. For an independent random menu whose log size divided by $n^{1/3}$ tends to zero in probability, restrict to log size at most $\delta_nn^{1/3}$ with $\delta_n\to0$ slowly and condition. The bound is uniform over balanced trees and the loss is nonnegative. This covers fixed-ratio longest-interval refinements in any order. It does not automatically cover arbitrarily unbalanced random fractions, averaging fits or a tree trained on the same observations.
+For a menu of trees the same bound holds. The menu $\mathcal M_n$ is fixed before the sample is seen and may depend on n. Its trees are finite and binary, with child fractions in $[\eta,1-\eta]$ for a fixed $0<\eta\le1/2$, and $\log|\mathcal M_n|=o(n^{1/3})$. The menu may also be random but independent of the sample, with $\log|\mathcal M_n|/n^{1/3}\to0$ in probability. The bound does not automatically cover arbitrarily unbalanced fractions, averages of fits, or a tree trained on the same observations.
 
-The infimum over origins is measurable. For fixed kept nodes the loss is left-continuous in the origin, except at countably many origins where a clipped cell degenerates. So a countable set of origins suffices.
+| Statement | Status |
+|---|---|
+| Best origin, best histogram whose bins are cells cut at 0 and 1 | **Lean**, [`translated_haar`](../lean/HaarRisk/TranslatedHaar.lean), part 1 |
+| The same with cells wrapped around the circle | **Lean**, [`translated_haar`](../lean/HaarRisk/TranslatedHaar.lean), part 2 |
+| Best origin, best finite set of empirical Haar coefficients on the cut grid | **Lean**, [`translated_haar`](../lean/HaarRisk/TranslatedHaar.lean), part 3 |
+| Any function in $L^2[0,1]$ whose coefficient on each full cell is zero or the empirical one | **Lean**, [`shift_floor`](../lean/HaarRisk/ShiftFloor.lean) |
+| All origins at once, except with probability at most $ne^{-\kappa n^{1/3}}$ | **Lean**, [`shift_uniform`](../lean/HaarRisk/ShiftUniform.lean) |
+| Fixed menu, pruned histograms and free choice of coefficients | **Lean**, [`menu_floor`](../lean/HaarRisk/MenuFloor.lean) |
+| Independent random menu | **Lean**, [`random_menu_floor`](../lean/HaarRisk/MenuFloor.lean) |
+| Refinements with one fixed ratio, such as longest interval first, in any order | **Lean**, [`kakutani`](../lean/HaarRisk/Kakutani.lean), for selections with integrable loss |
+| The infimum over origins is measurable | **Paper**, see below |
+
+The Lean statements bound the lower integral of the infimum, so they do not need the infimum to be measurable. It is measurable: for fixed kept nodes the loss is left-continuous in the origin, except at countably many origins where a cut cell degenerates. So a countable set of origins suffices.
 
 ## Concentration on a band
 
@@ -32,7 +44,11 @@ $$
 
 At each point there are at most $D=1+\lceil\log(b/a)/[-\log(1-\eta)]\rceil$ band nodes. Replacing one observation changes at most $2D$ terms. Each normalized noise $\sqrt n(P_n-P)\psi_I$ changes by $O(n^{-1/3})$ since $\|\psi_I\|_\infty\le1/\sqrt{\eta |I|}$. Squaring clipped at M is $2\sqrt M$-Lipschitz. Hence S changes by $O(n^{-2/3})$. McDiarmid and a union bound give simultaneous deviations below any fixed tolerance with probability tending to one for the stated menus.
 
-For all translations retain full interior dyadic nodes only. Use a mesh of origins at spacing at most $n^{-4}$ on [0,1]. With probability tending to one no two observations are within $2n^{-4}$ modulo half the finest band width. Indeed the union bound is $O(n^2 n^{1/3} n^{-4}\|f\|_\infty)$. All moving edges and midpoints are on that same translated lattice. Between nearby origins at most one observation can cross, affecting $O(D)$ terms, and only $O(D)$ nodes can enter or leave at the boundary. These cost $O(DMn^{-1/3})$. On remaining nodes the empirical contrast is unchanged, and the change in $\sqrt n\beta$ is $O(\sqrt{n/|I|}\,n^{-4})$ by bounded density. Clipped squares and $O(n^{1/3})$ nodes give a uniform $o(1)$ remainder. Thus the continuum infimum is bounded below by the net minimum minus $o(1)$ with high probability.
+For all translations use a net of n origins on one period w, where w is a power of 1/2 and $n^{1/3}w$ lies between b and 2b. Fix a net point s and let the true origin lie in $[s,s+w/n)$ modulo w.
+
+* **One balanced tree for each net point.** Merge the first two and the last two intervals cut out by $s+w\mathbb Z$, so that all lengths lie in $[w,2w]$. A balanced binary tree on these intervals has child fractions at least 1/5, and halving the intervals gives the dyadic cells. Nodes above the intervals are wider than the band. The two end intervals change S by $O(n^{-1/3})$.
+* **Moving the origin.** The moving cells stay inside [0,1], so no node enters or leaves. The bias terms change by $O(n^{-1/3})$ in total, by bounded density. An observation changes a noise term only if it crosses an edge, and each crossing changes S by $O(n^{-2/3})$. Let N be the number of observations within $w/n$ to the right of an edge.
+* **Union bound.** The statistic $S-CN/n^{2/3}$ has differences $O(n^{-2/3})$ and $EN=O(1)$. McDiarmid applies to it at each net point, and n net points are few against $\exp(\kappa n^{1/3})$. No bound on the distance between observations is needed.
 
 ## A telescoping bound that also works for unequal splits
 
