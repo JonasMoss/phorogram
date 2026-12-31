@@ -118,9 +118,9 @@ Now let the cut be anywhere, with least width $w_n$ and no least count. Assume t
 
 * **The first row** (Lean, [`real_order`](../lean/Greedy/GrownTheorem.lean)) holds for every positive, nonconstant $C^1$ density. It also holds for the full tree and for price pruning at any fixed $\lambda\ge0$.
 * **The lower bound in the second row** (Lean, [`real_no_floor_risk`](../lean/Greedy/GrownRows.lean)) holds for every positive, nonconstant $C^1$ density, and for all prunings at once. It also holds with probability tending to one ([`real_no_floor`](../lean/Greedy/GrownOnly.lean)).
-* **The last two rows** (Lean, [`ls_tiny_order` and `log_tiny_order`](../lean/Greedy/GrownTinyOrder.lean)) hold for every positive $C^1$ density whose derivative has no zero on $[0,1]$.
+* **The last two rows** (Lean, [`ls_tiny_order`](../lean/Greedy/GrownTinyOrder.lean), [`log_tiny_order`](../lean/Greedy/GrownTinyOrder.lean)) hold for every positive $C^1$ density whose derivative has no zero on $[0,1]$.
   The lower bounds need only a positive, nonconstant $C^1$ density and $nw_n\to0$. They hold for all prunings at once, with probability tending to one,
-  and they also give the sentence after the table ([`ls_tiny` and `log_tiny`](../lean/Greedy/GrownTinyLow.lean)). For $f=\frac12+x$ and $w_n=n^{-3/2}$ the order with least squares is $n^{-1/3}$.
+  and they also give the sentence after the table ([`ls_tiny`](../lean/Greedy/GrownTinyLow.lean), [`log_tiny`](../lean/Greedy/GrownTinyLow.lean)). For $f=\frac12+x$ and $w_n=n^{-3/2}$ the order with least squares is $n^{-1/3}$.
 * **Between $n^{-1-\epsilon}$ and $n^{-2/3}$** the exact order is open. There the expected loss is at least of order $n^{-2/3}(\log\log n)^{2/3}$. This holds for all positive $w_n<n^{-2/3}$ (Lean, the same theorem).
 * **Very small widths fail for another reason.** With cuts anywhere, the best cut always lies right at an observation. The next cut can then shave off a tiny bin around that observation.
   Its height, and with least squares its score, is enormous.
