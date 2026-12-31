@@ -428,3 +428,8 @@ globs = ["MiddleCut.+"]
 name = "RandomCuts"
 srcDir = "oracle/lean"
 globs = ["RandomCuts.+"]
+
+[[lean_lib]]
+name = "NoFloor"
+srcDir = "oracle/lean"
+globs = ["NoFloor.+"]
