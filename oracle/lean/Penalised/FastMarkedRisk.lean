@@ -64,7 +64,7 @@ theorem mean (hx : Tendsto x atTop atTop) (hz : Tendsto (fun i => x i/L i) atTop
         Ioo_subset_Ico_self Ico_subset_Icc_self obs hx hz hfit
     have hflat := MarkedFlat.negligible reg hR hg ha
       (ScanBlocks.threshold_ratio reg.level hz 0) hl hr (P.flat e he hs)
-      measurableSet_Ico Ico_subset_Icc_self obs' hfit'
+      measurableSet_Ico Ico_subset_Icc_self obs' hfit' |>.1
     simp only [hdata] at hflat
     simp only [A,ite_eq_right hs,mul_zero,sub_zero]
     exact flat_zero reg.level hflat x

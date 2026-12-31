@@ -264,8 +264,14 @@ near-maximisers. Put $B=L+\frac53\log L$.
   and $\lambda/L\to1$, including $\lambda=L$. The Lean theorems are for a fixed choice of the fit with heights mixed as above.
   [`below_full`](../lean/PriceSides/BelowMass.lean) (Lean) is the same for every observable family of near-maximisers, with mixing only at $\gamma=0$.
   Every cut between long bins on a slope gets one short bin. The proof is not
-  the one in the notes ([in short](../notes/critical-tight.md#the-lower-side-in-lean)). No human has read it. The notes also claim limits in
-  probability and for the number of bins (Paper, [proof](../notes/critical-global.md), [sharper window](../notes/critical-tight.md)).
+  the one in the notes ([in short](../notes/critical-tight.md#the-lower-side-in-lean)). No human has read it.
+* **In probability, with the number of bins** (Lean, [`abs_below`](../lean/PriceSides/InProb.lean),
+  [`abs_above`](../lean/PriceSides/InProb.lean)). Let $\lambda/L\to1$ and $d=(n/L)^{1/3}$. If $\lambda-B\to-\infty$, the number of bins divided by $d$
+  tends to $4C_0$ and $d^2$ times the realised loss to $3C_\gamma$. If $\lambda-B\to+\infty$, the limits are $2C_0$ and $C_\gamma$.
+  Both hold in mean absolute error, so in probability, for every observable family of near-maximisers, with mixing only at $\gamma=0$.
+  [`below_prob`](../lean/PriceSides/InProbMain.lean) and [`above_prob`](../lean/PriceSides/InProbMain.lean) are the short statements for positive $f\in C^2$ with $f'\ne0$.
+  For $f(x)=\frac12+x$, $w=n^{-1/2}$ and least squares, the price $L$ gives twice as many bins as $L+2\log L$ and three times its loss
+  ([`linear_prob`](../lean/PriceSides/InProbMain.lean), no hypotheses left). No human has read this proof ([in short](../notes/critical-tight.md#the-lower-side-in-lean)).
 * **Its shape** (Paper). At $\lambda=B+x$, with $r=(6f/f'^2)^{1/3}$ and the integral over the slopes, the limit is
   $$C_\gamma+\int\frac{f^\gamma}rF_r(x),\qquad F_r(x)=1-I_0\Bigl(\sqrt{\tfrac{2r}{3\sqrt{2\pi}}e^{-x/2}}\Bigr)^{-2}$$
   ([proof](../notes/critical-curve.md), [audit](../reviews/critical-curve-audit.md)).

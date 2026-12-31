@@ -192,19 +192,8 @@ theorem rmg_below (hF : ContDiff ℝ 2 F) (hα : 0 ≤ α) (hγ : 0 ≤ γ)
     rw [h1]
     ring
 
-/-- **No hypotheses left.** For f(x) = 1/2+x, w = n^(-1/2) and squared error, the RMG price costs three times
-the least limit, which is positive. -/
-theorem linear_rmg {c : ℝ} (hc : 0 < c) :
-    let F : ℝ → ℝ := fun x => 1/2+x
-    let w : ℕ → ℝ := fun n => (n:ℝ)^(-(1/2:ℝ))
-    0 < fastConst F 1 ∧ Tendsto (scaledRisk F 1 1 w (rmgPrice c w)) atTop (𝓝 (3*fastConst F 1)) := by
-  intro F w
-  have hd (x : ℝ) : deriv F x = 1 := by simp [F]
-  have hF : ContDiff ℝ 2 F := by fun_prop
-  have hmass : (∫ x in (0:ℝ)..1, F x) = 1 := by
-    rw [intervalIntegral.integral_add (by simp) (by simp)]; norm_num
-  refine ⟨linear_jump.1,rmg_below hF zero_le_one zero_le_one (fun x hx => by show (0:ℝ) < 1/2+x; linarith [hx.1])
-    (fun x _ => by rw [hd]; norm_num) hmass dense_half ?_ hc⟩
+/-- The least width n^(-1/2) is wide enough. -/
+theorem half_log : Tendsto (fun n : ℕ => n*(n:ℝ)^(-(1/2:ℝ))/(log n)^3) atTop atTop := by
   have hh : Tendsto (fun n : ℕ => (log (n:ℝ))^3 / (n:ℝ)^(1/2:ℝ)) atTop (𝓝 0) := by
     simpa only [Function.comp_def,rpow_natCast] using
       (isLittleO_log_rpow_rpow_atTop ((3:ℕ):ℝ) (by norm_num : (0:ℝ)<1/2)).tendsto_div_nhds_zero.comp
@@ -221,5 +210,19 @@ theorem linear_rmg {c : ℝ} (hc : 0 < c) :
   nth_rw 2 [← rpow_one (n:ℝ)]
   rw [← rpow_add hn']
   norm_num
+
+/-- **No hypotheses left.** For f(x) = 1/2+x, w = n^(-1/2) and squared error, the RMG price costs three times
+the least limit, which is positive. -/
+theorem linear_rmg {c : ℝ} (hc : 0 < c) :
+    let F : ℝ → ℝ := fun x => 1/2+x
+    let w : ℕ → ℝ := fun n => (n:ℝ)^(-(1/2:ℝ))
+    0 < fastConst F 1 ∧ Tendsto (scaledRisk F 1 1 w (rmgPrice c w)) atTop (𝓝 (3*fastConst F 1)) := by
+  intro F w
+  have hd (x : ℝ) : deriv F x = 1 := by simp [F]
+  have hF : ContDiff ℝ 2 F := by fun_prop
+  have hmass : (∫ x in (0:ℝ)..1, F x) = 1 := by
+    rw [intervalIntegral.integral_add (by simp) (by simp)]; norm_num
+  refine ⟨linear_jump.1,rmg_below hF zero_le_one zero_le_one (fun x hx => by show (0:ℝ) < 1/2+x; linarith [hx.1])
+    (fun x _ => by rw [hd]; norm_num) hmass dense_half half_log hc⟩
 
 end OracleCount.PriceSides

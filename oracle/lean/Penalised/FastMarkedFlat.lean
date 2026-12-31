@@ -44,6 +44,8 @@ theorem negligible (reg : Regime atTop N V Y W) (P : MarkedCell.Model f g b U T)
     (hfit : ∀ᶠ i in atTop, ∀ᵐ X ∂data f (N i),
       NearMax (W i) 1 (criterion α (Z i) X) (fit i X)) :
     Tendsto (fun i => V i * expected γ f (data f (N i)) (fit i) (Y i) (V i) J)
+      atTop (𝓝 0) ∧
+    Tendsto (fun i => V i * spread γ f (data f (N i)) (fit i) (Y i) (V i) (Icc p q) J (fun _ => 0))
       atTop (𝓝 0) := by
   have ht : Tendsto (fun i => Y i*V i*(1/(Y i*V i^3)+3)) atTop (𝓝 0) := by
     have hl : Tendsto (fun i => 1/V i^2) atTop (𝓝 0) :=
@@ -57,14 +59,24 @@ theorem negligible (reg : Regime atTop N V Y W) (P : MarkedCell.Model f g b U T)
     measurable_const (fun _ _ => (abs_zero.le.trans (rpow_nonneg (P.pos.trans_le P.ordered).le _))) (le_refl 0) ht
     (by filter_upwards [reg.pos,reg.level.eventually (eventually_gt_atTop 0)]
           with i hh hL using cover P hp hq hf hh hL) obs hfit
+  have hs : Tendsto (fun i => V i * spread γ f (data f (N i)) (fit i) (Y i) (V i) (Icc p q) J
+      (fun _ => 0)) atTop (𝓝 0) := by
+    refine squeeze_zero' ?_ ?_ hr
+    · filter_upwards [reg.pos,reg.level.eventually (eventually_gt_atTop 0)] with i hh hL
+      exact mul_nonneg hL.le (mul_nonneg hh.le (integral_nonneg fun _ => abs_nonneg _))
+    filter_upwards [hm,reg.level.eventually (eventually_gt_atTop 0)] with i hi hL
+    have h := hi.2
+    rw [zero_mul,zero_add] at h
+    exact mul_le_mul_of_nonneg_left h hL.le
+  refine ⟨?_,hs⟩
   rw [tendsto_zero_iff_abs_tendsto_zero]
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hr
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hs
     (Eventually.of_forall fun _ => abs_nonneg _) ?_
   filter_upwards [hm,reg.level.eventually (eventually_gt_atTop 0)] with i hi hL
   have he : countMean (data f (N i)) (fit i) (Y i) (V i) (Icc p q) (fun _ => 0) = 0 := by
     simp [countMean,MarkedSum.total]
-  rw [he,mul_zero,sub_zero,zero_mul,zero_add] at hi
+  rw [he,mul_zero,sub_zero] at hi
   rw [Function.comp_apply,abs_mul,abs_of_pos hL]
-  exact mul_le_mul_of_nonneg_left hi hL.le
+  exact mul_le_mul_of_nonneg_left hi.1 hL.le
 
 end OracleCount.Penalised.Extreme.Fast.MarkedFlat
