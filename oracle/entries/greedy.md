@@ -68,8 +68,10 @@ A long bin is final only if the noise at $u^*$ beats a gain in bias of order one
 
 **The first cuts.** Without noise, the best cut $u$ of a bin satisfies $f(u)=\frac12(m_1+m_2)$, where $m_1,m_2$ are the means of $f$ on the two sides. It has a simple meaning.
 
-**Theorem 2** (Paper, [AI-refereed](../reviews/greedy-one-bin-referee.md), [proof](../notes/greedy-one-bin.md#1-the-greedy-tree-of-f)). *Let $f'$ be Hölder continuous with exponent $\alpha$ and not zero on a bin. In every
+**Theorem 2** (first part **Lean**, [`equal_shares`](../lean/Greedy/Shares.lean). The part on $C^4$ is Paper, [AI-refereed](../reviews/greedy-one-bin-referee.md), [proof](../notes/greedy-one-bin.md#1-the-greedy-tree-of-f)). *Let $f'$ be Hölder continuous with exponent $\alpha$ and not zero on a bin. In every
 sub-bin of small width $w$, the best noiseless cut leaves shares $\frac12\pm O(w^\alpha)$ of $\int|f'|^{2/3}$ on its two sides. If $f\in C^4$, the error is $O(w^3)$.*
+
+The Lean proof gives a constant for every sub-bin, narrow or not. If $|f'(x)-f'(y)|\le K|x-y|^\alpha$ and $|f'|\ge\beta>0$ on the bin, the error is at most $9\frac K\beta w^\alpha$ ([`share_near_half`](../lean/Greedy/Shares.lean)).
 
 Bins with equal shares have the same bias, to first order. For $f(x)=\frac12+x$ the noiseless cut of the first bin is $\frac12$. The cut from the
 sample misses it by $0.009$ at $n=1000$ and by $0.0003$ at $n=300{,}000$ (medians, Simulation, [data](../notes/greedy-one-bin.md#5-checks)).

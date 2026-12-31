@@ -47,7 +47,6 @@ Small ones first, then M. Many are independent and can be done in any order.
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
 | G11a | [greedy](../entries/greedy.md) §5 | With M candidates greedy can stick on a flat middle half. [Proposition D](../notes/random-candidates-samples.md). | Nothing direct | A direct construction. | S | none |
-| G2a | [greedy](../entries/greedy.md) §2, Theorem 2, first part | Greedy children have nearly equal shares, for a Hölder slope. | [`scaled_binLoss`](Greedy/Affine.lean) | A Taylor bound. | S | none |
 | B3 | [bin-number](../entries/bin-number.md) §1, Theorem 1 | For a fixed number of bins the gap is four times the excess, for likelihood. Least squares is in Lean, [`factor_four`](FactorFour/Main.lean). | [`factor_four`](FactorFour/Main.lean), [`cube_root_correction`](HistogramAIC/Calibration.lean) | The likelihood score in place of least squares, and the mixing with a uniform density. | M | none |
 | B4 | [bin-number](../entries/bin-number.md) §2 | Near ties: the chance of the right choice and its share of the cost. | [`perfect_cic`](HistogramAIC/Selection.lean) | The joint limit of neighbouring numbers of bins. | M | B3 |
 | C3 | [oracle-loss](../entries/oracle-loss.md) Why | The constant C is the Brownian limit. | [`sharpC`](SharpRisk/Basic.lean), [`brownian_deriv_signed`](Penalised/BrownianPeak.lean) | Coupling of the discrete and the continuous problem. Needed for every numerical bound. | M | none |
