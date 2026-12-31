@@ -55,7 +55,6 @@ theorem weight_right {a b : ℝ≥0} {m : ℕ} {T B ω M : ℝ} (hT : 1 ≤ T) (
   have hl0 : Real.log (1-B/T) ≤ 0 := Real.log_nonpos h2.le (by linarith)
   rw [e, ← Real.exp_log h2, ← Real.exp_natCast_mul, ← Real.exp_add, ← Real.exp_add]
   refine Real.one_le_exp ?_
-  rw [Real.exp_log h2]
   have h3 : (m:ℝ)*(a-b) = B*T*ω := by
     rw [hb, show (m:ℝ)*(a-(1-B/T)*a) = m*a*(B/T) by ring, ha]; field_simp
   have h4 := mul_le_mul_of_nonpos_right hk hl0
@@ -90,7 +89,6 @@ theorem weight_left {a b : ℝ≥0} {m : ℕ} {T B ω M : ℝ} (hT : 1 ≤ T) (h
   have hl1 : 0 ≤ B/T - (B/T)^2 := by nlinarith
   rw [e, ← Real.exp_log h2, ← Real.exp_natCast_mul, ← Real.exp_add, ← Real.exp_add]
   refine Real.one_le_exp ?_
-  rw [Real.exp_log h2]
   have h3 : (m:ℝ)*(a-b) = -(B*T*ω) := by
     rw [hb, show (m:ℝ)*(a-(1+B/T)*a) = -(m*a*(B/T)) by ring, ha]; field_simp
   have h4 : (T^2*ω - T*M) * (B/T - (B/T)^2) ≤ ((∑ i, k i : ℕ):ℝ) * Real.log (1+B/T) :=
