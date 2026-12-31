@@ -1,6 +1,7 @@
 import FixedLink.BestLoss
 import FixedLink.Linear
 import FixedLink.Hindsight
+import FixedLink.FlatLoss
 
 /-! Audit for oracle/entries/fixed-bins.md, sections "Where a target cuts" and "The link to many bins". Run with
 `lake env lean oracle/lean/FixedLinkCheck.lean`. The examples use the density 1/2 + x. -/
@@ -72,3 +73,5 @@ example : ∃ t : Fin 4 → ℝ, LogBest (line 1) t :=
 #print axioms exists_log
 #print axioms bestLoss_eq
 #print axioms hindsight_cuts
+#print axioms square_flat
+#print axioms log_flat

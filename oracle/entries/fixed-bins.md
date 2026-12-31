@@ -82,7 +82,7 @@ For $\omega(d)\asymp d^m$ this gives $d_n\asymp n^{-1/(2m-1)}$, so the cube root
 
 **Smooth densities** (Paper, refereed as Theorem 2, [proof](../note/fixed-bin/README.md#different-orders-at-the-winning-cut)). *In Theorem 2 let $f$ be $C^\infty$. At a target $s$ move the first cut by $h$, make the other cuts optimal, and let $m_s$ be the order of the first nonzero derivative of the resulting loss at $h=0$, or $\infty$. If finite it is even. Given that $s$ wins, $-\log\lVert\hat t_n-s\rVert/\log n\to1/(2m_s-1)$ in probability, or $0$ if $m_s=\infty$.*
 
-So the only exponents are $\frac13,\frac17,\frac1{11},\dots$ and $0$. The second derivative of $D$ can vanish in at most one direction. If it does, all cuts move together along one line, and one Brownian motion decides. The limit laws are in the proof. The orders and the probabilities $p_s$ [can be prescribed separately](../note/fixed-bin/README.md#prescribing-the-orders-together).
+So the only exponents are $\frac13,\frac17,\frac1{11},\dots$ and $0$. The second derivative of $D$ at a target can vanish in at most one direction (Lean, [`square_flat`](../lean/FixedLink/FlatLoss.lean), [`log_flat`](../lean/FixedLink/FlatLoss.lean), for every density in $H^1[0,1]$ that is not constant and is differentiable at the inner cuts). The reason is that only neighbouring cuts interact, and that they do, since $f$ at a cut differs from the heights next to it. If the second derivative vanishes in one direction, all cuts move together along one line, and one Brownian motion decides. The limit laws are in the proof. The orders and the probabilities $p_s$ [can be prescribed separately](../note/fixed-bin/README.md#prescribing-the-orders-together).
 
 ### 4. Two rates for one density
 
@@ -144,7 +144,7 @@ So the gain of hindsight, a constant factor for many bins, begins only when $k$ 
 
 * How does $U$ grow with $k$, say for a linear density? This is the step from a fixed $k$ to $k=\nu n^{1/3}$.
 * Is $S$ finite for every positive nonconstant analytic density? Then Theorem 2 would hold for all of them (Conjecture, [idea](../note/fixed-bin/README.md#beyond-two-bins)).
-* Theorems 2, 3 and 5 are not in Lean. The [queue](../lean/QUEUE.md) has the rows K3 to K8. The survey needs only Theorem 1.
+* Theorems 2, 3 and 5 are not in Lean. The [queue](../lean/QUEUE.md) has the rows K4 to K8. The survey needs only Theorem 1.
 
 ## Earlier work
 
