@@ -341,6 +341,10 @@ name = "WidthPower"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "WidthLog"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "PseudoRegular"
 srcDir = "oracle/lean"
 
