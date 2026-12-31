@@ -23,6 +23,9 @@ This page covers the oracle project and forests. [Splines](splines/README.md) an
 The numbers are names, not an order. F3 to F8 are referee jobs that need only paper and can run at the same time.
 F2 is the only one with new mathematics.
 
+Every claim in the entries should be in Lean in the end, except perhaps bounds that rest on large numerical searches.
+What is missing, and in which order to do it, is in the [Lean queue](oracle/lean/QUEUE.md). "Done" below means that the result is settled, not that it is in Lean.
+
 | | Question | How far | Why it matters | What is left |
 |---|---|---|---|---|
 | F1 | How do all the rules compare on the same samples? | **Simulation**, in pieces: [penalties](oracle/sim/lscount/README.md), [splines](oracle/entries/attainment.md#finite-samples-and-open-questions), [tree averaging](oracle/notes/practical-first-estimate.md), [CART](oracle/sim/cart/README.md), [forests](forest/README.md). Different densities and sample sizes | The one table every reader will look for. It covers three separate requests for simulations in the notes and in issue 8 | One paired study: equal bins with AIC and CV, the penalty of Rozenholc, Mildenberger and Gather, CART, taut string, pilot fits, forests, corrected AIC (F11), and the oracle as a lower limit |
@@ -71,8 +74,8 @@ These are easy to state and look hard. They suit the last section of the survey.
 | Z3 | Does the bin count of a pilot match that of the oracle on finer grids? The missing step is (J), no jump at price zero | **Lean** for $G\le n^{22/51-\epsilon}$. **Lean, conditional** on (J) for $G\le n^{7/11-\epsilon}$ | More than ten equivalent forms of (J) are in Lean, and none has been settled. It concerns the number of bins, not the loss | [Where to resume](oracle/notes/ratio-one-general.md#where-to-resume) |
 | Z4 | What is the constant in the count $n^{4/15}G^{1/5}$ between $n^{1/3}$ and $n^2$ cells? | The order is **Lean** for every positive nonuniform $f\in H^1[0,1]$. The constant is **Conjecture** | Close to Z3, and of interest only to the count chapter | [Pinned bridge criterion](oracle/notes/micro-bridge.md) |
 | Z5 | Do the largest and smallest count agree on fine grids, and does the largest have the same order for all $f\in H^1$? | **Paper** for piecewise sloped densities (order) and near $G=n^2$ for linear ones (ratio) | A question about ties | [What remains](oracle/notes/grid-subdivisions.md#what-remains) |
-| Z6 | The rest of the regular-grid proofs in Lean, six items | **Paper**, checked by AI agents | F2 covers what the survey needs | [Issue 18](https://github.com/JonasMoss/phorogram/issues/18) |
-| Z7 | Other paper proofs not in Lean: many allowed edges, uneven menus, infinite split menus, pruning recursion, fixed count with several splits | **Paper**, most refereed by AI agents | The survey can cite a paper proof with its mark | [Many edges](oracle/notes/many-knots-rate.md), [split patterns](oracle/notes/split-patterns.md#lean-work-remaining) |
+| Z6 | The rest of the regular-grid proofs in Lean, six items | **Paper**, checked by AI agents | Last in the [Lean queue](oracle/lean/QUEUE.md) | [Issue 18](https://github.com/JonasMoss/phorogram/issues/18) |
+| Z7 | Other paper proofs not in Lean: many allowed edges, uneven menus, infinite split menus, pruning recursion, fixed count with several splits | **Paper**, most refereed by AI agents | In the [Lean queue](oracle/lean/QUEUE.md), after the results in the entries | [Many edges](oracle/notes/many-knots-rate.md), [split patterns](oracle/notes/split-patterns.md#lean-work-remaining) |
 | Z8 | How hard is it to compute the oracle for $f(x)=2x$ exactly? | **Paper**, not refereed | On hold since before the clean-up | [Ramp computation](oracle/notes/ramp-computation.md) |
 
 ## Drop
