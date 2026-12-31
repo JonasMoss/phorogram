@@ -14,7 +14,10 @@ shapes and compare with attainable statistical risk. These sequences
 approach the uniform density, excluded from the compact classes of
 [Uniform](../lean/Uniform.lean). The obstruction in
 [NoUniform](../lean/NoUniform.lean) works even away from uniformity.
-The proofs below are on paper and await formal verification.
+The factor five for the line with free cuts is in Lean
+([`ratio_five`](../lean/WeakTrend/Main.lean)), by a proof without the Brownian bridge: the
+observations in $n$ cells of equal probability are counted exactly. The other results below, for
+general shapes, grids and the limit law, are on paper only.
 [Numerical and exact checks](../sim/weak_trends_check.py) cover the linear
 projection, the onset coefficient and small instances of both grid problems.
 Two independent AI reviews ([A](../reviews/weak-trends-a.md),

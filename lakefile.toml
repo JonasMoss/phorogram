@@ -478,3 +478,8 @@ globs = ["StringTree.+"]
 name = "StringLines"
 srcDir = "oracle/lean"
 globs = ["StringLines.+"]
+
+[[lean_lib]]
+name = "WeakTrend"
+srcDir = "oracle/lean"
+globs = ["WeakTrend.+"]
