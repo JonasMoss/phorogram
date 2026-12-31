@@ -26,7 +26,7 @@ Ten entries and the survey were read on 31 December 2026, and every claim was co
 
 ## How to read the rows
 
-Each row is one Lean theorem, or a few that share a proof. A row has status **Paper** unless it says otherwise. There are 55 rows: 6 of size S, 9 M, 30 L and 10 XL.
+Each row is one Lean theorem, or a few that share a proof. A row has status **Paper** unless it says otherwise. There are 54 rows: 5 of size S, 9 M, 30 L and 10 XL.
 
 **Sizes.** S: deterministic or short. M: a few weeks of human work with tools that exist. L: needs new probability machinery. XL: larger still. The sizes are guesses, not measurements.
 
@@ -40,7 +40,7 @@ Each row is one Lean theorem, or a few that share a proof. A row has status **Pa
 
 **Running now.** L12; P2; C6; and W11, the shared formula of `oracle-loss` and `width-and-price`.
 
-Done so far: V1, R1, R2, B15, N1, P1, P3, one theorem for budgets of bins and runs, L26, L27, the oracle for weighted losses, S5 for the line and the half line, S3, L8 up to refinements, most of B9, L18, L22, L24, most of L21, S6, A3, C6 for equal grids, S4 and parts of S3, 11 claims from the audit, most of Z7, A5, T10, C8, B6 on most of the range, S1, A4, S2 for piecewise Lipschitz $f'$, W6, W7 for samples, C5, T7c, T2, T13 up to three numerical bounds, G6, most of G7, W3, W10, T7b, T12, T6, C4, B8, B12, most of B13, T9, G12, case 1 of G10 and case 2 for linear densities, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F3 for a unique regular optimum, F7, B1, G3, C2, B2, W2 and A1.
+Done so far: V1, R1, R2, B15, N1, P1, P3, one theorem for budgets of bins and runs, L26, L27, L28, the oracle for weighted losses, S5 for the line and the half line, S3, L8 up to refinements, most of B9, L18, L22, L24, most of L21, S6, A3, C6 for equal grids, S4 and parts of S3, 11 claims from the audit, most of Z7, A5, T10, C8, B6 on most of the range, S1, A4, S2 for piecewise Lipschitz $f'$, W6, W7 for samples, C5, T7c, T2, T13 up to three numerical bounds, G6, most of G7, W3, W10, T7b, T12, T6, C4, B8, B12, most of B13, T9, G12, case 1 of G10 and case 2 for linear densities, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F3 for a unique regular optimum, F7, B1, G3, C2, B2, W2 and A1.
 
 ## Shared machinery
 
@@ -63,7 +63,6 @@ In this order. The last three are of middle size, and L13 needs L12.
 | K1 | [fixed-bins](../entries/fixed-bins.md), "The link to many bins" | For a linear density the limit process has no bin width in it, and one cut alone errs by $V$ natural lengths. Not refereed. | [`square_law`](CutLaw/Main.lean), [`half_curve`, `half_path`](CutLaw/Example.lean) for one density, [`tilt_loss`](FactorFour/Example.lean) | The quadratic form for $k$ equal bins, and Brownian scaling of the highest point. The proof is in the entry. | S | none |
 | K2 | [fixed-bins](../entries/fixed-bins.md), "The link to many bins" | $k^2L_k^*\to\frac1{12}(\int\lvert f'\rvert^{2/3})^3$, and hindsight with a fixed number of bins gains at most $\frac1n\sum a_i$. Not refereed. | [`few_free`](FewKnots/Main.lean), [`gap_fixed`](SmallClaims/FixedCuts.lean) | The proofs are in the entry. The first needs a diagonal sequence. | S | none |
 | L13 | [bin-number](../entries/bin-number.md) §5 | For $f=\frac12+x$ the advantage of the best equal bins over hindsight grows without bound as $c\to0$. | [`even_mean`](CountCurve/Leave.lean), [`best_count`](BestCount/Main.lean) in the local model | A lower bound for the count curve of L12. | M | L12 |
-| L28 | [oracle-loss](../entries/oracle-loss.md#where-the-edges-go), "Long budgets" | A cleanup, no new claim. `few_limit` and the many-runs limit still have their own proofs. | [`ends_limit`](EdgePlaces/Ends.lean), [`bins_end`](EdgePlaces/EndBudgets.lean), [`runs_end`](EdgePlaces/EndBudgets.lean) | Derive the old statements from `bins_end` and `runs_end` and delete the old proofs. Convergence of the density of bins to $\rho_5$ is **Paper** only. | S | none |
 | L29 | [few-theorems](../simplify/few-theorems.md#from-prices-to-budgets) | A cleanup, no new claim. The limit of the least loss plus a price per item, for any charge that adds up over neighbouring bins, with bins and runs as cases. The step from prices to budgets is done. | [`priced_tendsto`](Budget/PriceLimit.lean) for bins, [`priced_sample_l1`](PseudoRegular/StageD.lean) for runs, [`count_budget`](PseudoRegular/BudgetCases.lean) for the last step | One block argument for both charges. In the run proof one step of the optimum is a whole run of equal bins, in the bin proof it is one bin. **May be dropped**: the common proof may not be shorter. | L | none |
 
 ## Group 2: long

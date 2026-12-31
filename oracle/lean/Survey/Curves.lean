@@ -228,7 +228,7 @@ theorem menuCurve_ge (r : ℝ) : ENNReal.ofReal C ≤ menuCurve r := by
   · exact le_top
 
 theorem binCurve_ge (r : ℝ) : ENNReal.ofReal C ≤ binCurve r := by
-  have h := SmallClaims.le_freeE r le_rfl
+  have h := EdgePlaces.le_conj Budget.priceP r le_rfl
   rwa [mul_zero, sub_zero, Budget.priceP_zero] at h
 
 /-- **Curves with the same end give limits with the same end.** The least total loss is at least C J(f)
