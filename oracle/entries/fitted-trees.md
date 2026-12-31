@@ -189,7 +189,7 @@ For several fractions the referee found no error, but checked parts of the sampl
 There is a critical price $t_{\mathrm c}$, the same for every $p$ (Paper, [AI-refereed](../reviews/allowed-bins-referee.md), [Theorem 1 there](../note/priced-trees.tex)):
 
 * Likelihood has the rate if $\lambda>t_{\mathrm c}$ and loses it if $\lambda<t_{\mathrm c}$. For least squares the critical price is $t_{\mathrm c}\max f$.
-* $4.25<t_{\mathrm c}\le4.45$ (Computer-assisted, [AI-refereed](../reviews/allowed-bins-referee.md)).
+* $4.25<t_{\mathrm c}\le4.45$ (**Lean**, [`critical_bounds`](../lean/PricedTree/Numbers.lean)). The kernel of Lean checks the integer calculation.
 
 The price $t_{\mathrm c}$ is defined on pure noise. Give each node $v$ of the infinite binary tree an independent standard normal variable $Z_v$. Let $G_j(t)$ be the largest sum of $Z_v^2-t$ over the cuts of a pruned tree, with cuts at the first $j$ levels only.
 Then $t_{\mathrm c}$ is the least price at which $\mathbb EG_j(t)$ stays bounded as $j\to\infty$. It exists, and the mean is bounded exactly for $t\ge t_{\mathrm c}$. If $t_k>1$ solves $t_k-1-\log t_k=2\log k$, then $t_2\le t_{\mathrm c}\le t_4$, which is about $3.69$ to $5.47$

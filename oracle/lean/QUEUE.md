@@ -41,7 +41,6 @@ Small ones first, then M. Many are independent and can be done in any order.
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| T7b | [fitted-trees](../entries/fitted-trees.md) §3, **Computer-assisted** | The critical price is above 4.25 and at most 4.45. | Nothing direct | A verified integer calculation. | M | none |
 | T12 | [fitted-trees](../entries/fitted-trees.md) §5 | CART cuts in the middle half are worse than 3.001 per block. The block theorem is in Lean; its representation and the passage to samples are not. | [`middle_half_blocks`](HaarRisk/CartBlocks.lean), [`versus_equal`](HaarRisk/CartEqual.lean) | Build the block coordinates it assumes; couple to the sample. | M | none |
 | G12 | [greedy](../entries/greedy.md) §2, **Computer-assisted** | A midpoint rule near greedy has a genuine wave, at least 0.0035. | [`profile_gap`](Halving/Profile.lean) (a similar gap) | A small interval calculation. | M | none |
 | W1b | [width-and-price](../entries/width-and-price.md) §1, after Theorem 1 | For a fitting power above 2 a tolerance of one unit is too large. | [`power_mise_limit`](WidthPower/Mean.lean) with the right tolerance | The [counterexample](../notes/h1-fixed-width.md#6-why-optimisation-accuracy-enters-for-high-powers) f = (p+1)x^p. | S | none |
@@ -103,8 +102,6 @@ Very large, frozen, or of low value.
 
 | Bound | Lean by a verified calculation? |
 |---|---|
-| Critical price at most 4.45 (T7b) | Yes, modest. Six convolution steps on about 1600 points, in integers. |
-| Critical price above 4.25 (T7b) | Yes, but larger: 199 steps in integers. |
 | Midpoint wave at least 0.0035 (G12) | Yes, modest. |
 | Three-digit arithmetic in the paper bounds on C (C4) | Yes, modest. The probability is the hard part. |
 | Blocks at least 3.020 (T13) | Perhaps. The integral of the maximum is modest; the two-dimensional sums are larger. |
