@@ -212,6 +212,8 @@ If $K_n\le\nu n^{1/3}$ the loss is at least $(1+\eta)L_*$, with $\eta>0$ dependi
 ([`bins_not_enough_ae`](../lean/Threshold/Final.lean)). The same equivalence holds on $\mathbb R$ and
 $[0,\infty)$ if $f$ is monotone far out ([`line_threshold_iff`](../lean/LineThreshold/Main.lean), [`half_threshold_iff`](../lean/LineThreshold/Main.lean)).
 
+The equivalence also follows from Theorems 1 and 3, because $B(\nu)>CJ$ for every $\nu$ and $B(\nu)\to CJ$ (Paper, checked by a second AI agent, [derivation](../simplify/few-theorems.md#bins-needed)).
+
 This is far fewer bins than the best histogram has. [Its number of bins](best-partition.md#1-the-number-of-bins) is of order $n^{2/3}$.
 
 **The whole curve.** Let $P(s)$ be the least cost per unit of length in the local model when each bin costs $s$ extra, the same for each bin, so $P(0)=C$. For a sample this is a price $tn^{-1}$ for each bin, which is $s=t/f$ in the units of the local model. Define
@@ -261,6 +263,8 @@ $\rho$ that minimizes $B_{\rm edge}$ ([`best_placement`](../lean/GridGeneral/Bes
 [`menu_score_unique`](../lean/PhiFinite/LawFinal.lean)). *Let $f$ not be uniform. As $\nu\to\infty$, the least of $B_{\rm edge}(\nu,\rho)$ over all densities $\rho$ is*
 $$CJ+c_\varphi I_{1/2}^{3/2}\nu^{-1/2}+o(\nu^{-1/2}).$$
 *It is attained by $\rho=(1-\nu^{-1/2})\rho_{1/2}+\nu^{-1/2}$, with $\rho_{1/2}\propto|f'|^{2/3}f^{1/3}$ from [the lemma](#where-the-edges-go). Every fixed density other than $\rho_{1/2}$ has a strictly larger constant.*
+
+This is Theorem 6 and the lemma with $p=\frac12$. The limit in Theorem 4 comes from the law of $P$ and the lemma with $p=5$ in the same way ([one computation for both](../simplify/few-theorems.md#few-edges-one-computation), Paper, checked by a second AI agent).
 
 * *All sets of allowed edges.* The formula is also the lower bound for all sets of $\nu n^{1/3}$ points fixed before the data, with or without a density. So no uneven or
   clustered pattern does better to this order (Lean, [`menu_sharp`](../lean/MenuSharp/Main.lean)). First $\nu$ is large, then $n$, for all these sets at once.

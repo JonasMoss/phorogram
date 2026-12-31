@@ -83,7 +83,9 @@ $$T_k=C_{\rm fix}\inf\sum_B\Bigl(\int_Bf'^2\Bigr)^{1/3}\Bigl(\int_Bf\Bigr)^{2/3}
 
 So $T_1=C_{\rm fix}(\int f'^2)^{1/3}$, the value for equal bins, and $T_k\downarrow C_{\rm fix}J$ as $k\to\infty$ (Lean, [`growing_cap_oracle`](../lean/PseudoRegular/StageB.lean) for $T_{k_n}\to C_{\rm fix}J$). Such an oracle does no better than one that fixes its runs before the data:
 
-**Theorem 4 (the threshold)** (Lean, [`oracle_gap_iff`](../lean/PseudoRegular/Critical.lean)). *Let $f$ not be uniform and $k_n\ge1$. Seeing the sample lowers the expected loss of the best partition with at most $k_n$ runs by $o(n^{-2/3})$ if and only if $k_n=o(n^{1/3})$.*
+**Corollary 4 (the threshold)** (Lean, [`oracle_gap_iff`](../lean/PseudoRegular/Critical.lean)). *Let $f$ not be uniform and $k_n\ge1$. Seeing the sample lowers the expected loss of the best partition with at most $k_n$ runs by $o(n^{-2/3})$ if and only if $k_n=o(n^{1/3})$.*
+
+*Proof* (Paper, checked by a second AI agent, [details](../simplify/few-theorems.md#threshold-in-runs)). If $k_n=o(n^{1/3})$, equal bins of the best width in the best regions $B$, both fixed before the data, have at most $T_{k_n}$ in the limit. By Theorem 3 hindsight does no better. Otherwise $k_n\ge\nu n^{1/3}$ for some $\nu>0$ and infinitely many $n$. There hindsight has at most $B_{\rm run}(\nu)<C_{\rm fix}J$ in the limit, by Theorem 5 below, and no partition fixed before the data has less than $C_{\rm fix}J$. $\square$
 
 **Theorem 5 (the curve)** (Lean, [`critical_l1`](../lean/PseudoRegular/StageD.lean), [`supercritical_l1`](../lean/PseudoRegular/RunSuper.lean), [`capG_strictAnti`](../lean/PseudoRegular/RunFifth.lean), [`capG_tendsto_limitingC`](../lean/PseudoRegular/RunEndpoints.lean) and [`capG_tendsto_atTop`](../lean/PseudoRegular/RunDual.lean)).
 *Let $f$ not be uniform. If $k_n/n^{1/3}\to\nu>0$, then $n^{2/3}L^{(k_n)}\to B_{\rm run}(\nu)$ in mean. $B_{\rm run}$ is strictly decreasing, from $C_{\rm fix}J$ at $\nu\downarrow0$ to $CJ$ as $\nu\to\infty$. If $k_n/n^{1/3}\to\infty$ the limit is $CJ$.*
@@ -107,7 +109,7 @@ So more regions make it worse in the end, while more runs with free places never
 Compare Theorems 2 and 6. Take $\nu n^{1/3}$ runs, or spend $\nu'n^{1/3}$ nats instead, with
 $$\nu'=\tfrac34\,\nu\log\tfrac1\nu\ \text{ when }\nu\text{ is small},\qquad \nu'=\nu\log\nu\ \text{ when }\nu\text{ is large}.$$
 
-**Proposition 7** (Paper, not refereed). *For $f$ not uniform, the gains over $C_{\rm fix}J$ from these runs and from these nats have ratio tending to one as $\nu\downarrow0$. If $I_5<\infty$, the excesses over $CJ$ are of the same order as $\nu\to\infty$.*
+**Corollary 7** (of Theorems 2 and 6; Paper, checked by a second AI agent). *For $f$ not uniform, the gains over $C_{\rm fix}J$ from these runs and from these nats have ratio tending to one as $\nu\downarrow0$. If $I_5<\infty$, the excesses over $CJ$ are of the same order as $\nu\to\infty$.*
 
 *Proof.* $\frac89C_{\rm fix}=\frac43\,6^{-1/3}$, so $\frac89C_{\rm fix}J_1\cdot\frac34\nu\log\frac1\nu=6^{-1/3}J_1\nu\log\frac1\nu$. For large $\nu$, $\log\nu'\sim\log\nu$ and $\log\nu'/\nu'\sim1/\nu$. $\square$
 

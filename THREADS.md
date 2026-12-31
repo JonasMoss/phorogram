@@ -77,7 +77,7 @@ These are easy to state and look hard. They suit the last section of the survey.
 | Z4 | What is the constant in the count $n^{4/15}G^{1/5}$ between $n^{1/3}$ and $n^2$ cells? | The order is **Lean** for every positive nonuniform $f\in H^1[0,1]$. The constant is **Conjecture** | Close to Z3, and of interest only to the count chapter | [Pinned bridge criterion](oracle/notes/micro-bridge.md) |
 | Z5 | Do the largest and smallest count agree on fine grids, and does the largest have the same order for all $f\in H^1$? | **Paper** for piecewise sloped densities (order) and near $G=n^2$ for linear ones (ratio) | A question about ties | [What remains](oracle/notes/grid-subdivisions.md#what-remains) |
 | Z6 | The rest of the regular-grid proofs in Lean, six items | **Paper**, checked by AI agents | Last in the [Lean queue](oracle/lean/QUEUE.md) | [Issue 18](https://github.com/JonasMoss/phorogram/issues/18) |
-| Z7 | Other paper proofs not in Lean: many allowed edges that are not an equal grid, and the lower bound for infinite split menus | **Paper**, most refereed by AI agents | The pruning recursion ([`best_pruning`](oracle/lean/Patterns/Pruning.lean)), the upper bound for infinite menus ([`infinite_upper`](oracle/lean/Patterns/Infinite.lean)) and a fixed count with several cuts ([`factor_four`](oracle/lean/FactorFour/Main.lean)) are **Lean**. The lower bound for infinite menus is not worth proving, since no entry uses it. Many edges: in the [Lean queue](oracle/lean/QUEUE.md) | [Many edges](oracle/notes/many-knots-rate.md), [split patterns](oracle/notes/split-patterns.md#lean-work-remaining) |
+| Z7 | Other paper proofs not in Lean: many allowed edges that are not an equal grid, and the lower bound for infinite sets of split patterns | **Paper**, most refereed by AI agents | The pruning recursion ([`best_pruning`](oracle/lean/Patterns/Pruning.lean)), the upper bound for infinite sets ([`infinite_upper`](oracle/lean/Patterns/Infinite.lean)) and a fixed count with several cuts ([`factor_four`](oracle/lean/FactorFour/Main.lean)) are **Lean**. The lower bound for infinite menus is not worth proving, since no entry uses it. Many edges: in the [Lean queue](oracle/lean/QUEUE.md) | [Many edges](oracle/notes/many-knots-rate.md), [split patterns](oracle/notes/split-patterns.md#lean-work-remaining) |
 | Z8 | How hard is it to compute the oracle for $f(x)=2x$ exactly? | **Paper**, not refereed | On hold since before the clean-up | [Ramp computation](oracle/notes/ramp-computation.md) |
 
 ## Drop
@@ -96,7 +96,7 @@ These are easy to state and look hard. They suit the last section of the survey.
 | X10 | How accurate a pilot must be, beyond the present theorems | [Parked already](oracle/notes/implied-pilots.md) |
 | X11 | Finer questions about exact AIC: smoothed likelihood at tiny widths, the set of $c$ where the largest count wins, joint limits | The main theorem and its limits are clear without them |
 | X12 | Second-order details for equal bins: sharp tail conditions, exact rates, values in $H^s$ for $1<s<\frac32$ | O7 is the question worth stating |
-| X13 | Deciding when a new split pattern helps, for arbitrary menus | The finite case of Theorem 10 is in Lean |
+| X13 | Deciding when a new split pattern helps, for arbitrary sets of patterns | The finite case of Theorem 10 is in Lean |
 
 ## Already solved, but some text still says open
 

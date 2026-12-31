@@ -48,6 +48,8 @@ In words: hindsight draws the best of $N$ nearly independent noises, and pays $t
 * *Under (S), $\Gamma_n/\gamma_n\to1$* (Lean, [`hindsight_unit`](../lean/RegularSecond/Noise/Main.lean)).
 * *In general, all limit points of $\Gamma_n/\gamma_n$ lie in $[0,2/\sqrt3]$. For some $f$ they fill this interval* (Lean, [`limit_points_unit`](../lean/RegularSecond/Values/Main.lean)).
 
+The value under (S) and the range $[0,2/\sqrt3]$ also follow from Theorem 1 (Paper, checked by a second AI agent, [derivation](../simplify/few-theorems.md#the-hindsight-gain-of-equal-bins)). That some $f$ fill the range does not.
+
 (S) is close to necessary. There is an $f\ge\frac12$ that misses (S) by a hair, whose slope has every smoothness exponent below $\frac12$, and with $\Gamma_n/\gamma_n\to0$ along a subsequence (Lean, [`sharp_unit`](../lean/RegularSecond/Counter/Unit.lean)).
 
 ### Rules computed from the sample
