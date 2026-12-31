@@ -159,7 +159,7 @@ Indeed the band intersected with the parent has true probability at most its phy
 
 ## In Lean
 
-[`greedy_starts`](../lean/Greedy/PoolAny.lean) has no hypotheses on the trees and allows lists without 1. It is for splitting with $f$ known. Check with `python3 oracle/lean/Greedy/check-sufficiency.py` from the root of the repository (`GREEDY_JOBS=1` for a serial build). The parts are:
+[`greedy_starts`](../lean/Greedy/PoolAny.lean) has no hypotheses on the trees and allows lists without 1. It is for $f(x)=1+b(x-\frac12)$, $0<b\le2$, and for splitting with $f$ known. Check with `python3 oracle/lean/Greedy/check-sufficiency.py` from the root of the repository (`GREEDY_JOBS=1` for a serial build). The parts are:
 
 * **Midpoints fill the gaps.** Let the starts be at most $B$, and let the number of distinct odd parts tend to infinity. For each start $j$ take the unique $m=2^aj$ in $(B/2,B]$. A partition with gaps $\ell_s$ that contains all midpoints $(i+\frac12)/m$ has $B^2\sum_s\ell_s^3\to0$ ([`GreedyNominal.cubic_limit`](../lean/Greedy/Continuum.lean)). [Finite version](../lean/Greedy/NominalStarts.lean): with at least $Q^3$ different odd parts, a grid of at least $B$ cells and tolerance $1/D$ of a cell, the missed fraction is at most $3D^2/Q$. This replaces the Fourier argument of section 2.
 * **Actual cuts.** A nominal parent of length $l\ge512$ is cut within $64l^{-1/4}$ of its nominal midpoint, except with probability at most the exceptional probability plus $2C/l^q$, under a bound on moments of order $4q$ ([Displacement](../lean/Greedy/Displacement.lean)). One witness for each site is chosen before seeing the sample ([Coverage](../lean/Greedy/Coverage.lean)).

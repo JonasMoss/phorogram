@@ -450,7 +450,7 @@ Build with `lake build Penalised`. The axiom checks are `Penalised*Audit.lean` i
 
 **Common setting.** $L=2\log(n^{-1/3}/w)\to\infty$, $nw/(\log n)^3\to\infty$, $nh^3=L$, and a fixed fitting power $\alpha\ge0$. The density has
 average heights in $[b,U]$, $b>0$. "Every fit" means every one-unit near maximiser at the stated prices, at once. A bin is short if its width is at most
-$h/L^6$, and long otherwise. The results hold along subsequences. From the exterior on, the fit is assumed observable: whether a bin belongs to it
+$h/L^6$, and long otherwise. The results hold along subsequences. From the exterior on, $f$ is an $H^1$ density. In the tile inequalities and the counts the fit is assumed observable: whether a bin belongs to it
 is jointly measurable in the sample and the two endpoints of the bin ([EventMeas](../lean/Penalised/FastEventMeas.lean)).
 
 ### Length, isolation and spacing
