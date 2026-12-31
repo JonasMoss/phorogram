@@ -225,3 +225,10 @@ example {f f' : ℝ → ℝ} {c : ℝ} (hf : UnitDensity f f') (hc : 0 < c)
 #print axioms AIC.LogScore.likelihood_winner
 #print axioms AIC.LogScore.likelihood_share
 #print axioms AIC.LogScore.ramp_cost
+
+/-! Both costs written out for the density 1/2+x, with a rule that exists. -/
+#print axioms AIC.squared_costs
+#print axioms AIC.first_winner
+#print axioms AIC.ramp_aic
+#print axioms AIC.ramp_lscv
+#print axioms AIC.ramp_fisher

@@ -1,6 +1,6 @@
 # Theorems on the oracle bin count, in detail
 
-The inventory of statements with their conditions and status. Proofs are in the linked notes. The main results on one page are in [main-theorems.md](main-theorems.md).
+The inventory of statements with their conditions and status. For a readable account see the entry [What the best partition looks like](../entries/best-partition.md). Proofs are in the linked notes. The main results on one page are in [main-theorems.md](main-theorems.md).
 
 **Status words.** *Lean*: checked by Lean. *Refereed*: written proof, checked by a separate agent.
 *Written*: a proof exists, nobody else has checked it. *Target*: not yet proved in this form.
@@ -123,7 +123,7 @@ $e^{-k}k^{k-1}/k!$, in total variation and almost surely, uniformly over the min
 | General | strict monotonicity as above | Refereed | general-densities.md, section 8 |
 | Every tame density with $I(f)<\infty$ that is not a step density, in probability, with the count $m\sim\kappa I(f)n^{2/3}$ | none | **Lean** | [CountMain](../lean/TameBins/CountMain.lean) |
 | Tame in a structure with $\exp$, $\mathbb E\,\ell(X)^q=\infty$ for every $q>0$, in probability: the law $q_k$ of the greedy rule, with the count | none | **Lean** | [SparseMain](../lean/TameBins/SparseMain.lean), [proof](sparse-lean.md) |
-| Every tame density that is not a step density, almost surely. Borel(1) if $\mathbb E\log^q(1+\lvert X\rvert)<\infty$ for some $q>\frac12$ and the same at poles, other laws for heavier tails | none | [Refereed](../reviews/contents-tame-referee.md), repairs not reread | [contents-tame.md](contents-tame.md) |
+| Every tame density that is not a step density, almost surely (**Lean**, [`tame_contents_ae`](../lean/TameBins/SureAll.lean)). Borel(1) if $\mathbb E\log^q(1+\lvert X\rvert)<\infty$ for some $q>\frac12$ and the same at poles, other laws for heavier tails | none | [Refereed](../reviews/contents-tame-referee.md), repairs not reread | [contents-tame.md](contents-tame.md) |
 | **Theorem B as stated**, and almost surely | none | [**Refereed**](../reviews/limit-referee-b.md), repairs reread | [limit-theorem.md](limit-theorem.md) |
 
 ## Attainment: rules that use only the data
@@ -186,9 +186,9 @@ The density does not enter. The centering is $\mathbb Em$, not $\kappa I(f)n^{2/
 | Theorem C in $H^1[0,1]$ | $f'\ne0$ a.e. and condition (R) there, for example $f'$ Lipschitz with $\lvert\{\lvert f'\rvert\le s\}\rvert=O(s^a)$, $a>\frac12$ | [Refereed](../reviews/variance-h1-referee.md), repairs reread | [variance-h1.md](variance-h1.md) |
 | Theorem C on $[0,1]$ | $f>0$ analytic and not uniform, or $f>0$ twice differentiable with $f''\ne0$ where $f'=0$ | Lean, `count_clt_analytic`, `count_clt_smooth` | [clt-lean.md](clt-lean.md) |
 | Theorem C on $[0,1]$ | bounded, finitely many convex or concave pieces, constant on no interval | [Refereed](../reviews/variance-all-referee.md) | [variance-all.md](variance-all.md) |
-| Every tame density on an interval, a half-line or the line. Poles and flat pieces allowed | definable in an o-minimal expansion of the real field. $P\{f'(X)\ne0\}$ scales $v$, and each flat piece adds a Rayleigh term to $m^+$ | Refereed: [bounded $f$](../reviews/normal-limit-referee.md), repairs reread, [unbounded $f$](../reviews/unbounded-densities-referee.md) | [normal-limit.md](normal-limit.md), [unbounded-densities.md](unbounded-densities.md) |
+| Every tame density on an interval, a half-line or the line. Poles and flat pieces allowed | definable in an o-minimal expansion of the real field. $P\{f'(X)\ne0\}$ scales $v$, and each flat piece adds a Rayleigh term to $m^+$ | **Lean**, [`normalLimit_tame`](../lean/TameBins/NormalAudit.lean). Written proofs refereed: [bounded $f$](../reviews/normal-limit-referee.md), repairs reread, [unbounded $f$](../reviews/unbounded-densities-referee.md) | [normal-limit.md](normal-limit.md), [unbounded-densities.md](unbounded-densities.md) |
 | Theorem C in $H^1[0,1]$ | $f'\ne0$ almost everywhere, nothing else | **Open**, expected true | obstacle in section 9 there |
-| Theorem C for every density under (T) | | **Target**. Open already for smooth staircases | |
+| Theorem C for every density under (T) | | **Open**, already for smooth staircases | |
 
 ## D. Remark: step densities
 
@@ -242,7 +242,7 @@ For $f=1/2+x$ let $m^\pm(\tau)$ be the extreme counts over fits with loss at mos
   So $o(n^{-7/3})$ suffices on bounded support and for the normal and the Cauchy. For tails $\asymp|x|^{-1-\alpha}$ the exponent is $\max\{\frac73,\frac13(2+\frac1\alpha)\}$, and for $\alpha<\frac15$ the second term is needed.
   [*Refereed*](../reviews/tolerance-extension-referee.md): correct, with minor wording repairs not yet made ([tolerance-extension.md](tolerance-extension.md)).
 * **Contents follow from the count.** On bounded support, fits with excess loss $o(n^{-2/3})$ and $m/n^{2/3}\to\kappa I(f)>0$ have Borel contents. On the line this fails under (T) alone, for example for the Cauchy, because bins can move into the tails. The proof is in the referee's report (issues 1 and 2) and has not been read by a second person.
-* On a uniform grid of $G$ cells the count has order $n^{4/15}G^{1/5}$ for $n^{1/3}\le G\le Cn^{3/4}$. If $G=o(n^2)$ the smallest count is $o(n^{2/3})$. The upper bound $Cn^{4/15}G^{1/5}$ holds for the smallest count up to $G=n^2$. *Open*: a matching lower bound for $n^{3/4}\ll G\ll n^2$, where exact computations follow the same formula. In [Lean](../lean/GridCounts/GridOrder.lean): $c\,n^{4/15}G^{1/5}\le\mathbb Em_G^-\le\mathbb Em_G^+\le C\,n^{4/15}G^{1/5}$ for large $n$, uniformly over $n^{1/3}\le G\le n^{3/4}$, and order $n^{7/20}$ for $G$ of order $n^{5/12}$. Also in Lean: for each $\delta>0$ some $c_\delta>0$ gives $\Pr\{m_G^-\ge c_\delta n^{4/15}G^{1/5}\}\ge1-\delta$ for large $n$. One $c$ with probability tending to one is refereed, not in Lean.
+* On a uniform grid of $G$ cells the count has order $n^{4/15}G^{1/5}$ for $n^{1/3}\le G\le Cn^{3/4}$. If $G=o(n^2)$ the smallest count is $o(n^{2/3})$. The upper bound $Cn^{4/15}G^{1/5}$ holds for the smallest count up to $G=n^2$. The matching lower bound is in Lean on every grid, for every positive nonuniform $f\in H^1[0,1]$ ([`grid_count_full`](../lean/GridH1/FullCount.lean)). Also in [Lean](../lean/GridCounts/GridOrder.lean): $c\,n^{4/15}G^{1/5}\le\mathbb Em_G^-\le\mathbb Em_G^+\le C\,n^{4/15}G^{1/5}$ for large $n$, uniformly over $n^{1/3}\le G\le n^{3/4}$, and order $n^{7/20}$ for $G$ of order $n^{5/12}$. Also in Lean: for each $\delta>0$ some $c_\delta>0$ gives $\Pr\{m_G^-\ge c_\delta n^{4/15}G^{1/5}\}\ge1-\delta$ for large $n$. One $c$ with probability tending to one is refereed, not in Lean.
 * **Grids, general densities.** Let $f\in H^1[0,1]$, not uniform, and a uniform grid with $G$ cells. [*Refereed*](../reviews/grid-law-referee.md): correct, repairs reread ([grid-law.md](grid-law.md)). For the normal density this includes the exact grid of the [paper draft](../note/histograms.tex), for the oracle and not for a pilot.
   * *Limit.* If $G/n^{1/3}\to\lambda\in(0,\infty)$ and $f>0$ almost everywhere, then almost surely $m_G^\pm/n^{1/3}\to\lambda\int\psi\bigl(\frac{f'^2}{\lambda^3f}\bigr)dx$, with one universal function $\psi$.
   * *Order.* If $\inf f>0$, then $m_G^\pm\asymp n^{4/15}G^{1/5}$ for $n^{1/3}\le G\le Cn^{3/4}$. The constant is of order $\int(f'^2/f)^{4/15}dx$ for $n^{1/3}\ll G\ll n^{3/4}$. With $G$ of order $n^{5/12}$ this is $n^{7/20}$, also for the normal density on a slowly growing interval.

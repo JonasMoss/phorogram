@@ -126,26 +126,29 @@ theorem gap_pairs (i L : ℕ) : 6 * ∑ e ∈ Ioc i (i+L), ∑ k ∈ Ioo i e, ((
     rw [h1, sum_insert (by simp), mul_add, ih, sum_dist]
     push_cast; ring
 
+/-- The gaps have total length at most n. -/
+theorem gapSum_le (n : ℕ) (l : List ℕ) : ∑ p ∈ spots n, ind (Cons p.2 p.1 l) * (p.1:ℝ) ≤ n := by
+  have e1 : ∀ p ∈ spots n, ind (Cons p.2 p.1 l) * (p.1:ℝ) =
+      ∑ k ∈ Icc 1 n, ind (Cons p.2 p.1 l ∧ p.2 < k ∧ k ≤ p.2 + p.1) := by
+    intro p hp
+    have hp' := mem_spots.mp hp
+    simp only [ind_and (Cons p.2 p.1 l)]
+    rw [← mul_sum]; congr 1
+    have : ∀ k ∈ Icc 1 n, ind (p.2 < k ∧ k ≤ p.2 + p.1) = if k ∈ Ioc p.2 (p.2+p.1) then 1 else 0 := by
+      intro k _
+      by_cases h : p.2 < k ∧ k ≤ p.2 + p.1
+      · rw [ind_true h, ite_eq_left (mem_Ioc.mpr h)]
+      · rw [ind_false h, ite_eq_right (mt mem_Ioc.mp h)]
+    rw [sum_congr rfl this, sum_ite_mem, inter_eq_right.mpr fun x hx => by
+      simp only [mem_Ioc, mem_Icc] at hx ⊢; omega]
+    simp
+  rw [sum_congr rfl e1, sum_comm]
+  calc _ ≤ ∑ k ∈ Icc 1 n, (1:ℝ) := sum_le_sum fun k _ => span_le n k l
+    _ = n := by simp
+
 theorem pairs_ge (n : ℕ) (l : List ℕ) :
     gapCubes n l - n ≤ 6 * ∑ p ∈ cellPairs n, ((p.1:ℝ) - p.2) * ind (NoZero p.2 p.1 l) := by
-  have h1 : ∑ p ∈ spots n, ind (Cons p.2 p.1 l) * (p.1:ℝ) ≤ n := by
-    have e1 : ∀ p ∈ spots n, ind (Cons p.2 p.1 l) * (p.1:ℝ) =
-        ∑ k ∈ Icc 1 n, ind (Cons p.2 p.1 l ∧ p.2 < k ∧ k ≤ p.2 + p.1) := by
-      intro p hp
-      have hp' := mem_spots.mp hp
-      simp only [ind_and (Cons p.2 p.1 l)]
-      rw [← mul_sum]; congr 1
-      have : ∀ k ∈ Icc 1 n, ind (p.2 < k ∧ k ≤ p.2 + p.1) = if k ∈ Ioc p.2 (p.2+p.1) then 1 else 0 := by
-        intro k _
-        by_cases h : p.2 < k ∧ k ≤ p.2 + p.1
-        · rw [ind_true h, ite_eq_left (mem_Ioc.mpr h)]
-        · rw [ind_false h, ite_eq_right (mt mem_Ioc.mp h)]
-      rw [sum_congr rfl this, sum_ite_mem, inter_eq_right.mpr fun x hx => by
-        simp only [mem_Ioc, mem_Icc] at hx ⊢; omega]
-      simp
-    rw [sum_congr rfl e1, sum_comm]
-    calc _ ≤ ∑ k ∈ Icc 1 n, (1:ℝ) := sum_le_sum fun k _ => span_le n k l
-      _ = n := by simp
+  have h1 := gapSum_le n l
   have h2 : gapCubes n l - ∑ p ∈ spots n, ind (Cons p.2 p.1 l) * (p.1:ℝ) =
       6 * ∑ q ∈ cellPairs n, ((q.1:ℝ) - q.2) *
         ∑ p ∈ spots n, ind (Cons p.2 p.1 l ∧ p.2 < q.2 ∧ q.1 ≤ p.2 + p.1) := by

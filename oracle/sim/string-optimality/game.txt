@@ -1,0 +1,5 @@
+mean step 3.57, mean jump 2.55, slope 0.716
+cells per unit (two cuts each), samples: any, histogram, string (standard errors)
+16 300 [0.7364 0.7709 0.8198] [0.0012 0.0011 0.0046]
+64 300 [0.7364 0.7601 0.8198] [0.0012 0.0011 0.0046]
+256 60 [0.736  0.7568 0.8232] [0.0029 0.0028 0.0094]

@@ -1,6 +1,6 @@
 # Variance and limit law of the bin count for general densities
 
-Track H of the [count plan](count-plan.md). Target: Theorem C of [theorems.md](theorems.md).
+Target: Theorem C of [theorems.md](theorems.md).
 
 **Status.** Written proof. Refereed by two other agents ([A](../reviews/variance-general-referee-a.md): sections 1 to 5, [B](../reviews/variance-general-referee-b.md): Theorem 1, sections 6 to 9). Both found Theorem 1 correct and asked for repairs. The repairs ([section 10](#10-new-arguments-since-the-first-referee-reports)) were reread by both referees and found correct. Not formalized.
 [Section 9](#9-assumed-heuristic-open) lists what is quoted. Main input: [variance-clt.md](variance-clt.md), written [D].

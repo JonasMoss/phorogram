@@ -1,8 +1,8 @@
 # The bin count on a uniform grid, for general densities
 
-Track O of [count-plan.md](count-plan.md). It settles the grid conjecture of [theorems.md](theorems.md), section F, except for the limit when $G\gg n^{1/3}$.
+It settles the grid conjecture of [theorems.md](theorems.md), section F, except for the limit when $G\gg n^{1/3}$.
 
-**Status.** [Refereed](../reviews/grid-law-referee.md): correct, with one gap in Proposition 4 and eight minor issues. All are repaired here. The repairs and the new Corollary 5 are listed in section 11 and were reread (section 7 of the report). For $f=1/2+x$ the order of the means is in [Lean](../lean/GridCounts/GridOrder.lean), the rest is not formalized. Section 9 says what is quoted, what is heuristic and what is open.
+**Status.** [Refereed](../reviews/grid-law-referee.md): correct, with one gap in Proposition 4 and eight minor issues. All are repaired here. The repairs and the new Corollary 5 are listed in section 11 and were reread (section 7 of the report). In Lean are the limit of Theorem 1 in mean ([`grid_critical_count`](../lean/GridGeneral/Count.lean)) and the order of both means for $n^{1/3}\le G\le n^{3/4}$ and every positive nonuniform density in $H^1[0,1]$ ([`grid_count_order`](../lean/GridH1/CountOrder.lean)). The rest is not formalized. Section 9 says what is quoted, what is heuristic and what is open.
 
 $X_1,\dots,X_n$ iid with density $f$ on $[0,1]$. $H$ runs over histograms with empirical bin masses and knots in $\{i/G\}$, $L=\int(H-f)^2$, and
 $m_G^-\le m_G^+$ are the extreme numbers of occupied bins among exact minimizers. $T=n^{1/3}$, $h=1/G$, $F_J=\int_J f'^2$. $f\in H^1[0,1]$ throughout. $C,c$ are absolute unless indexed.

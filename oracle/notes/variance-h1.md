@@ -1,6 +1,6 @@
 # The variance theorem in $H^1[0,1]$
 
-Track L of the [count plan](count-plan.md). Continues [variance-general.md](variance-general.md) = [V]. Also used: [variance-clt.md](variance-clt.md) = [D], [limit-theorem.md](limit-theorem.md) = [L], [compact-h1-counts.md](compact-h1-counts.md) = [H].
+Continues [variance-general.md](variance-general.md) = [V]. Also used: [variance-clt.md](variance-clt.md) = [D], [limit-theorem.md](limit-theorem.md) = [L], [compact-h1-counts.md](compact-h1-counts.md) = [H].
 
 **Status.** Written proof, not in Lean. [Refereed](../reviews/variance-h1-referee.md), repairs reread (second reading, same file), S1 to S4 edited afterwards. All changes are listed in [section 11](#11-changes-after-the-referee-report).
 **The full target is not proved.** Proved are the sharp lower bound for every density, and the full statement under one extra condition (R) on long irregular stretches. [Section 9](#9-the-obstacle) shows by an explicit example what is missing, already for $f'=\pm c$.

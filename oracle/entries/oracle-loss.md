@@ -20,8 +20,8 @@ and an oracle is described by one curve: its least loss per natural length, when
 
 * **The gain is a constant factor.** The rate is $n^{-2/3}$ in all four rows. For nonuniform densities in $H^1[0,1]$,
   hindsight is worth more than 4.046 times the sample size asymptotically (Lean), and more than 6.45 times (Computer-assisted). Simulations suggest about 7 times.
-* **Hindsight needs few edges, in precise places.** Two freely placed bins per natural length are within one percent of the best. Four allowed edges per natural length cost 61 percent, and 1000 still cost 3 percent (Simulation).
-* **The curve also says where the edges should go.** The best density of edges is $|f'|^{2/3}$ times a power of $f$, and the power follows from how fast the curve falls. See [the lemma](#where-the-edges-go).
+* **Hindsight needs few edges, in precise places.** Two freely placed bins per natural length are within one percent of the best. Four allowed edges per natural length cost 61 percent, and 1000 still cost about 2 percent (Simulation).
+* **The curve also says where the edges should go.** The best density of edges is $|f'|^{2/3}$ times a power of $f$, and [one lemma](#where-the-edges-go) finds the power from how fast the curve falls.
 
 ![Loss per unit of length against the number of bins or allowed edges.](oracle-loss.svg)
 
@@ -40,9 +40,10 @@ bins $I$ and heights $N_I/(n|I|)$, where $N_I$ is the number of observations in 
 Always $f\in H^1[0,1]$: it is absolutely continuous with $\int f'^2<\infty$. Zeros and flat pieces are allowed. *Not uniform* means
 that $f$ is not constant on $[0,1]$. For the uniform density $L_*=0$, with one bin.
 
-Write $\theta=(f'^2/f)^{1/3}$, and $\theta=0$ where $f'=0$ or $f=0$. Three integrals of $f$ appear, and each has its own job:
-$$O=C\int_0^1(f|f'|)^{2/3},\qquad Q=\int_{f>0}|f'|^{2/3}f^{-1/6},\qquad J=\int_0^1f^{1/3}|f'|^{2/3}.$$
-$O$ is the limit of $n^{2/3}L_*$, $Q$ is the price of few bins and $J$ is the price of few allowed edges.
+Write $\theta=(f'^2/f)^{1/3}$, with $\theta=0$ where $f'=0$ or $f=0$. One family of integrals does all the work:
+$$J=\int_0^1(f|f'|)^{2/3}=\int_0^1\theta f,\qquad I_p=\int_0^1\theta f^{1/(1+p)},\qquad \Theta=\int_0^1\theta.$$
+$CJ$ is the limit of $n^{2/3}L_*$. [The lemma below](#where-the-edges-go) shows that $I_p$ is the price of having few edges when the excess loss falls like $r^{-p}$. $J$ and $\Theta$ are the ends of the family, $p=0$ and $p=\infty$.
+The [table of symbols](../README.md#symbols) is the same for all entries.
 
 Every theorem below that is marked Lean, and asks that $f$ is not uniform, applies to $f(x)=\frac12+x$. Lean has that it is in $H^1[0,1]$
 ([`density_h1`](../lean/H1Counts/Public.lean)) and not uniform ([`linear_nonuniform`](../lean/StatementAudit.lean)).
@@ -52,9 +53,9 @@ Every theorem below that is marked Lean, and asks that $f$ is not uniform, appli
 *How to think about the numbers of bins below.* A **natural length** is how far one must walk along the axis before the change in $f$ stands out from the noise. In a much shorter bin the data cannot
 tell that $f$ has moved. In a much longer one a flat bar is clearly a bad fit. It is the resolution of the sample at that place.
 
-**The formula.** Over a bin of width $w$ the density rises by about $|f'|w$, and the height of the bar has the standard error $(f/(nw))^{1/2}$. They are equal at
-$$w(x)=\Bigl(\frac{f}{nf'^2}\Bigr)^{1/3}=\bigl(4n\,(\sqrt f)'^2\bigr)^{-1/3}.$$
-Relative errors give the same $w$, since both sides are divided by $f$. There are $\theta(x)n^{1/3}$ of them per unit of $x$, and $\Theta\,n^{1/3}$ on $[0,1]$, with $\Theta=\int_0^1\theta$.
+**The formula.** Over a bin of width $h$ the density rises by about $|f'|h$, and the height of the bar has the standard error $(f/(nh))^{1/2}$. They are equal at
+$$\ell(x)=\Bigl(\frac{f}{nf'^2}\Bigr)^{1/3}=\frac1{\theta(x)\,n^{1/3}}=\bigl(4n\,(\sqrt f)'^2\bigr)^{-1/3}.$$
+So there are $\theta(x)n^{1/3}$ natural lengths per unit of $x$, and $\Theta\,n^{1/3}$ on $[0,1]$.
 
 **Why they are not equal.** They depend on the slope and on the noise. For $f(x)=2x$ the slope is the same everywhere, but the noise is not. Take $n=1185$, so that there are 20 natural lengths, and bins of width $0.05$:
 
@@ -65,28 +66,28 @@ Relative errors give the same $w$, since both sides are divided by $f$. There ar
 
 The bar on the right has more observations and still a larger error. A count of 107 varies by about $\sqrt{107}$, a count of 12 only by about $\sqrt{12}$. So on the right one needs a longer bin to see the same rise.
 
-* The natural length measures how fast $\sqrt f$ changes, because the square root evens out the noise of counts. They are all equal if $\sqrt f$ is linear, as for $3x^2$.
+* The natural length measures how fast $\sqrt f$ changes. They are all equal if $\sqrt f$ is linear, as for $3x^2$.
 * Where $f$ is flat the natural length is infinite. There is nothing to resolve, and one bin is enough.
 
-**Bins per natural length.** If $\lambda n^{1/3}$ bins, or allowed edges, have density $\rho$ on $[0,1]$, there are
-$$r(x)=\lambda\rho(x)/\theta(x)$$
-of them per natural length at $x$. $\lambda$ can be set without knowing $f$, so the theorems use it. $r$ makes densities comparable. A fixed $\lambda$ is generous for a flat density and
+**Bins per natural length.** If $\nu n^{1/3}$ bins, or allowed edges, have density $\rho$ on $[0,1]$, there are
+$$r(x)=\nu\rho(x)/\theta(x)$$
+of them per natural length at $x$. The budget $\nu$ can be set without knowing $f$, so the theorems use it. $r$ makes densities comparable. The same $\nu$ is generous for a flat density and
 stingy for a steep one: $\Theta=1.02$, $1.89$ and $2.29$ for $\frac12+x$, $2x$ and $3x^2$.
 
 ## One formula
 
-**Every natural length weighs $f/n$.** The noise of a bin of width $w$ is $\frac f{nw}\cdot w=\frac fn$, whatever its width. So if an oracle has the least loss $\psi(r)$ per natural length, measured in units of $f/n$, then
+**Every natural length weighs $f/n$.** The noise of a bin of width $h$ is $\frac f{nh}\cdot h=\frac fn$, whatever its width. So if an oracle has the least loss $\psi(r)$ per natural length, measured in units of $f/n$, then
 $$n^{2/3}L\approx\int_0^1\theta f\,\psi(r(x))\,dx,\qquad\theta f=(f|f'|)^{2/3}.\tag{1}$$
 What the oracle may do after seeing the data decides $\psi$, and nothing else depends on it. $\psi$ comes from the [local model](#why), where neither $f$ nor $n$ is left.
 
 | Oracle | Curve $\psi$ | Few edges | Many edges | (1) as a theorem |
 |:--|:--|:--|:--|:--|
 | All bins fixed before the data | $r+\frac1{12r^2}$ | $\frac1{12r^2}$ | grows like $r$, best at $r=6^{-1/3}$ | [the best such bins](#1-the-least-loss) |
-| Menu | $\varphi(r)$ | $\frac1{12r^2}$ | $C+c\,r^{-1/2}$ | [Theorems 5 and 6](#3-allowed-edges-fixed-before-the-data) |
+| Menu | $\varphi(r)$ | $\frac1{12r^2}$ | $C+c_\varphi\,r^{-1/2}$ | [Theorems 5 and 6](#3-allowed-edges-fixed-before-the-data) |
 | At most so many bins | $E(r)$ | $\frac1{12r^2}$ | $C$ plus order $r^{-5}$ | [Theorems 3 and 4](#2-how-many-bins-are-needed) |
 | No restriction | $C$ | | | [Theorem 1](#1-the-least-loss) |
 
-*Status.* (1) is a summary. The theorems have the exact statements, with their conditions and the order of the limits.
+(1) is a summary. The theorems have the exact statements, with their conditions and the order of the limits. The same formula with other curves covers [greedy splitting](greedy.md), the [taut string](taut-string.md) and [fits with a least width or a price](width-and-price.md).
 
 With few edges the bias decides alone, and seeing the data does not help. So the three curves start together. For $\psi=\varphi$ and $\psi=E$, $\frac1{12r^2}\le\psi(r)\le r+\frac1{12r^2}$ (Lean, [`phi_ge`](../lean/GridGeneral/BestPhi.lean), [`phi_le`](../lean/GridGeneral/BestPhi.lean), [`curve_bounds`](../lean/SmallClaims/Curve.lean)).
 With many bins $r^5(E(r)-C)\to\frac{5^5}{6^6}c_P^6$ (Lean, [`curve_end`](../lean/SmallClaims/Curve.lean)), with $c_P$ from [Theorem 4](#2-how-many-bins-are-needed).
@@ -116,26 +117,26 @@ Most of the gain comes from moving edges. In numbers, the curve for freely place
 
 With a limited number of edges, where should they be? The last edge must be worth the same everywhere, so $f\,|\psi'(r)|$ is constant. If the excess is a power of $r$, one inequality gives the whole answer.
 
-**Lemma** (Lean, [`edges_lower`](../lean/EdgePlaces/Power.lean) and [`best_edges`](../lean/EdgePlaces/Power.lean)). *Let $f\in H^1[0,1]$ be a density that is not uniform, $p>0$, $\lambda>0$ and $I=\int_0^1\theta f^{1/(1+p)}<\infty$. Among all $\rho\ge0$ on $[0,1]$ with $\int\rho=1$, the least value of $\int\theta f\,r^{-p}$ with $r=\lambda\rho/\theta$ is*
-$$\lambda^{-p}\Bigl(\int_0^1\theta f^{1/(1+p)}\Bigr)^{1+p},\qquad\text{at}\quad\rho=\frac1I\,\theta f^{1/(1+p)}=\frac1I\,|f'|^{2/3}\,f^{\frac1{1+p}-\frac13}.$$
+**Lemma** (Lean, [`edges_lower`](../lean/EdgePlaces/Power.lean) and [`best_edges`](../lean/EdgePlaces/Power.lean)). *Let $f\in H^1[0,1]$ be a density that is not uniform, $p>0$, $\nu>0$ and $I_p<\infty$. Among all $\rho\ge0$ on $[0,1]$ with $\int\rho=1$, the least value of $\int\theta f\,r^{-p}$ with $r=\nu\rho/\theta$ is*
+$$\nu^{-p}I_p^{1+p},\qquad\text{at}\quad\rho_p=\frac1{I_p}\,\theta f^{1/(1+p)}=\frac1{I_p}\,|f'|^{2/3}\,f^{\frac1{1+p}-\frac13}.$$
 *Every other $\rho$, up to sets of measure zero, has a larger value.*
 
-Where $\theta=0$ there is no loss, whatever $\rho$ is. Where $\theta>0$ and $\rho=0$ the loss is infinite. $I$ is finite if $p\le2$ or if $f$ is bounded below by a positive number ([`edgeInt_le_two`](../lean/EdgePlaces/Power.lean), [`edgeInt_of_pos`](../lean/EdgePlaces/Power.lean)). If $I=\infty$, every $\rho$ has infinite loss.
+Where $\theta=0$ there is no loss, whatever $\rho$ is. Where $\theta>0$ and $\rho=0$ the loss is infinite. $I_p$ is finite if $p\le2$ or if $f$ is bounded below by a positive number ([`edgeInt_le_two`](../lean/EdgePlaces/Power.lean), [`edgeInt_of_pos`](../lean/EdgePlaces/Power.lean)). If $I_p=\infty$, every $\rho$ has infinite loss.
 
 *Proof.* Hölder's inequality with the exponents $1+p$ and $(1+p)/p$ gives
-$$\int\theta f^{\frac1{1+p}}=\int(\theta f\,r^{-p})^{\frac1{1+p}}\,(\theta r)^{\frac p{1+p}}\le\Bigl(\int\theta f\,r^{-p}\Bigr)^{\frac1{1+p}}\lambda^{\frac p{1+p}},$$
-since $\int\theta r\le\lambda$. There is equality when $r\propto f^{1/(1+p)}$. The Lean proof uses $y^{-p}+py\ge1+p$ at each point instead, with equality only at $y=1$. This also shows that the best $\rho$ is unique. $\square$
+$$I_p=\int(\theta f\,r^{-p})^{\frac1{1+p}}\,(\theta r)^{\frac p{1+p}}\le\Bigl(\int\theta f\,r^{-p}\Bigr)^{\frac1{1+p}}\nu^{\frac p{1+p}},$$
+since $\int\theta r\le\nu$. There is equality only when $r\propto f^{1/(1+p)}$. $\square$
 
 | Situation | $p$ | Best density of edges | Least excess, or loss if few | Theorem |
 |:--|--:|:--|:--|:--|
-| Few bins, any oracle | $2$ | $\lvert f'\rvert^{2/3}$ | $\frac1{12\lambda^2}\bigl(\int\lvert f'\rvert^{2/3}\bigr)^3$ | [Very few bins](#2-how-many-bins-are-needed) |
-| Long menu | $\frac12$ | $\lvert f'\rvert^{2/3}f^{1/3}$ | $c\,\lambda^{-1/2}J^{3/2}$ | [Theorem 7](#3-allowed-edges-fixed-before-the-data) |
-| Many bins, placed freely | $5$ | $\lvert f'\rvert^{2/3}f^{-1/6}$ | $\frac{5^5}{6^6}c_P^6\,\lambda^{-5}Q^6$ | [Theorem 4](#2-how-many-bins-are-needed) |
+| Few bins, any oracle | $2$ | $\lvert f'\rvert^{2/3}$ | $\frac1{12}\,\nu^{-2}I_2^3$ | [Very few bins](#2-how-many-bins-are-needed) |
+| Long menu | $\frac12$ | $\lvert f'\rvert^{2/3}f^{1/3}$ | $c_\varphi\,\nu^{-1/2}I_{1/2}^{3/2}$ | [Theorem 7](#3-allowed-edges-fixed-before-the-data) |
+| Many bins, placed freely | $5$ | $\lvert f'\rvert^{2/3}f^{-1/6}$ | $\frac{5^5}{6^6}c_P^6\,\nu^{-5}I_5^6$ | [Theorem 4](#2-how-many-bins-are-needed) |
 | All bins fixed, any number | | $\lvert f'\rvert^{2/3}f^{-1/3}$ | none | [the best such bins](#1-the-least-loss) |
 
-In the last row edges are not scarce. Each place takes the same best $r$, so $\rho\propto\theta$, which is also the limit $p\to\infty$. A [script](../sim/placement/one_formula.py) checks the other rows for $f=2x$.
+In the last row edges are not scarce. Each place takes the same best $r$, so $\rho\propto\theta$, as for $p\to\infty$. A [script](../sim/placement/one_formula.py) checks the other rows for $f=2x$.
 
-* *So the power of $f$ says how quickly extra edges stop being useful.* The edges of a menu stay useful for long, and are best spent where $f$ is large, since the loss weighs more there. Extra free bins soon stop being useful, so every place gets about as many as it can use.
+* *The power of $f$ says how quickly extra edges stop being useful.* The edges of a menu stay useful for long, and are best spent where $f$ is large, since the loss weighs more there. Extra free bins soon stop being useful, so every place gets about as many as it can use.
 * *For free bins the placement hardly matters.* If $f$ doubles, $r$ grows by 12 percent. At $r=1.33$ the best sharing lowers the loss by at most about 2 percent for the three densities above (Simulation, [table](../notes/string-budget.md#6-why-the-places-are-bad)).
 * *The powers of $f$ come from the loss.* With $\int(H-f)^2/f$ all natural lengths would weigh the same, and the same $r$ everywhere should be best (Conjecture).
 
@@ -145,9 +146,9 @@ In the last row edges are not scarce. Each place takes the same best $r$, so $\r
 
 **Theorem 1** (Lean, [`oracle_tendsto`](../lean/SharpRisk/Main.lean) and [`oracle_loss_ae`](../lean/AlmostSure/OracleLoss.lean)).
 *There is a universal constant $C>0$ such that for every density $f\in H^1[0,1]$*
-$$n^{2/3}L_*\;\to\;C\int_0^1(f|f'|)^{2/3}\qquad\text{in mean and almost surely.}$$
+$$n^{2/3}L_*\;\to\;CJ\qquad\text{in mean and almost surely.}$$
 
-**Using the sample alone** (Lean). A histogram fitted to a cross-validated linear spline attains the same almost sure limit for every $f\in H^1[0,1]$ ([`data_driven_ae`](../lean/SplineSure/Rule.lean)). Thus the numerical value of $C$ also applies to that data-driven rule. [Matching the oracle from the sample](attainment.md) gives the construction and explains when the bin counts agree too.
+**Using the sample alone** (Lean). A histogram fitted to a cross-validated linear spline has the same almost sure limit for every $f\in H^1[0,1]$ ([`data_driven_ae`](../lean/SplineSure/Rule.lean)). See [Matching the oracle from the sample](attainment.md).
 
 **On the line and with jumps** (Lean). The limit in mean holds for every density in $H^1(\mathbb R)$
 ([`line_sharp_risk`](../lean/LineRisk/Risk.lean)) and in $H^1[0,\infty)$ ([`half_sharp_risk`](../lean/HalfRisk/Risk.lean)). It also holds for every
@@ -162,29 +163,29 @@ condition on the tails, and the integral is finite in all these cases.
 | $0.11826<C<0.32509$ | Lean, [`sharpC_between`](../lean/BrownianRange/Main.lean). [Smoothing bounds](../notes/brownian-constant.md#3a-two-bounds-from-smoothing-the-path) |
 | $0.172709<C<0.238192$ | Computer-assisted. [Moving contacts](../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts), the [bin test](../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin) and the [two-time comparison](../notes/brownian-constant.md#3k-comparing-two-times) have an [independent AI review](../reviews/histogram-constants.md#moving-contacts-and-the-bin-test). The [recursive upper bound](../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts) has a [full AI review](../reviews/upper-constant-referee.md) of the proof, the rounding and the numbers |
 | $C$ is the limit for Brownian motion in [Why](#why), also when the first and the last bin pay no noise. For every length, the mean cost per unit is at least $C$, and at most $C$ if the two end bins pay no noise | Lean, [`sharpC_brownian`](../lean/BrownianC/Main.lean), [`sharpC_brownian_open`](../lean/BrownianC/Main.lean), [`sharpC_bracket`](../lean/BrownianC/Main.lean) |
-| $C<r_*=\frac3{2\sqrt[3]6}\approx0.8255$ | Lean, [`constant_gap`](../lean/Information/Spread.lean) |
+| $C<C_{\rm fix}=\frac3{2\sqrt[3]6}\approx0.8255$, the constant of the best bins fixed before the data | Lean, [`constant_gap`](../lean/Information/Spread.lean) |
 | $C\approx0.220$ | Simulation. [Cell ranges](../notes/constant-c.md#finer-grids-and-longer-windows) give $0.21993$ (sampling SE $0.000071$) with a linear extrapolation. [Point grids](../notes/brownian-constant.md) give $0.2197\pm0.0005$. Both involve judgment. |
 | $C<0.237763$ at one-sided error probability $10^{-12}$ | Simulation. [Supporting slopes](../notes/brownian-constant.md#3l-integrating-the-supporting-slopes) under the independent uniform seed model. Awaiting independent review. |
 | $0.21743\le C\le0.22216$ with 95 percent confidence under ideal sampling, no extrapolation | Simulation. [Paired confidence limits](../notes/brownian-constant.md#paired-confidence-limits-without-extrapolation) include grid and boundary errors. An AI agent [reviewed coverage and the slope sweep](../reviews/histogram-constants.md#paired-confidence-limits-and-slope-sweep). |
 | The bias is $\frac13$ of $C$ and the noise $\frac23$, for all partitions of long intervals with mean cost per length tending to $C$ | Lean, [`cost_shares`](../lean/SharpRisk/Shares.lean), in the local model on a mesh. Idea: [scaling argument](../notes/brownian-constant.md#1-existence-bounded-boundary-error-and-a-scaling-identity) |
-| The same shares for a sample. Let $f\in H^1[0,1]$, and choose bins from the sample with loss at most $L_*+\tau_n$, where $n^{2/3}\tau_n\to0$. Then $n^{2/3}$ times the mean bias tends to $\frac13C\int(f\lvert f'\rvert)^{2/3}$, and $n^{2/3}$ times the mean noise to twice this. The bins must be chosen measurably, among countably many partitions | Lean, [`near_shares`](../lean/BiasShare/Main.lean). Such bins exist for every such $f$ ([`exists_near`](../lean/BiasShare/Main.lean)). It is enough that the risk is least to first order ([`loss_shares`](../lean/BiasShare/Main.lean)) |
+| The same shares for a sample. Let $f\in H^1[0,1]$, and choose bins from the sample with loss at most $L_*+\tau_n$, where $n^{2/3}\tau_n\to0$. Then $n^{2/3}$ times the mean bias tends to $\frac13CJ$, and $n^{2/3}$ times the mean noise to twice this. The bins must be chosen measurably, among countably many partitions | Lean, [`near_shares`](../lean/BiasShare/Main.lean). Such bins exist for every such $f$ ([`exists_near`](../lean/BiasShare/Main.lean)). It is enough that the risk is least to first order ([`loss_shares`](../lean/BiasShare/Main.lean)) |
 
 [One command](../sim/constc/README.md#verify-the-bounds) checks the numerical
-certificates for $C$, the grid correction $c$ and the sample-size comparison below.
+certificates for $C$, the grid correction $c_\varphi$ and the sample-size comparison below.
 
 **Before and after the data** (Lean, [`fixed_tendsto`](../lean/Information/BestFixed.lean), [`sample_factor`](../lean/Information/SampleFactor.lean)). Let the partition depend on $f$ and $n$ but not on the sample, with any number of bins.
-*For every density $f\in H^1[0,1]$, $n^{2/3}\inf_\pi\mathbb E\,L(H_\pi)\to r_*\int(f|f'|)^{2/3}$* (classical for smoother $f$). For nonuniform $f$ the ratio of the two limits is $C/r_*$, the same for all $f$, and
+*For every density $f\in H^1[0,1]$, $n^{2/3}\inf_\pi\mathbb E\,L(H_\pi)\to C_{\rm fix}J$* (classical for smoother $f$). For nonuniform $f$ the ratio of the two limits is $C/C_{\rm fix}$, the same for all $f$, and
 about $0.27$ (Simulation, as $C$). In terms of sample size, let $N(n)$ be the least $N\ge1$ at which the best partition fixed in advance does as well with $N$
 observations as hindsight does with $n$:
-$$N(n)=\min\Bigl\{N:\ \inf_{\pi\text{ fixed}}\mathbb E_N\,L(H_\pi)\le\mathbb E_n\,L_*\Bigr\},\qquad \frac{N(n)}n\to\Bigl(\frac{r_*}C\Bigr)^{3/2}\approx7.3 .$$
+$$N(n)=\min\Bigl\{N:\ \inf_{\pi\text{ fixed}}\mathbb E_N\,L(H_\pi)\le\mathbb E_n\,L_*\Bigr\},\qquad \frac{N(n)}n\to\Bigl(\frac{C_{\rm fix}}C\Bigr)^{3/2}\approx7.3 .$$
 Here $\mathbb E_n$ is the mean over samples of size $n$, and $f$ is known in both cases. The limit holds for every nonuniform $f\in H^1[0,1]$, since the integral cancels, and it equals $3/(4C^{3/2})>1$ (Lean).
 The bounds on $C$ give $4.046<3/(4C^{3/2})<18.45$ for this factor, so $N(n)/n$ lies in this range for all large $n$ (Lean, [`factor_between`](../lean/BrownianRange/Main.lean), [`hindsight_between`](../lean/BrownianRange/Main.lean)). The sharper bounds on $C$ give $6.45<3/(4C^{3/2})<10.45$ (Computer-assisted). The value 7.3 is a simulation estimate.
 
-*These bins* have length $(6f/(nf'^2))^{1/3}$, that is $r=6^{-1/3}$ everywhere (classical, Kogure). Lean covers bins placed by a density
+*The best fixed bins* have length $6^{1/3}\ell(x)$, that is $r=6^{-1/3}$ everywhere (classical, Kogure). Lean covers bins placed by a density
 $\rho\ge c>0$, about $xn^{1/3}$ of them with $x$ fixed. They have the best limit exactly when $f'^2=6f(x\rho)^3$ almost everywhere, which is this length
 ([`kogure_attains`](../lean/FixedPlaces/Main.lean), [`only_kogure`](../lean/FixedPlaces/Main.lean)). So Lean has these bins when $f'^2/f$ is bounded away from zero, as for $\frac12+x$.
-The best number of equal bins has the limit $r_*(\int f'^2)^{1/3}$ for every $f\in H^1[0,1]$ (Lean, [`equal_limit`](../lean/FixedPlaces/Main.lean)). This is larger than
-$r_*\int(f|f'|)^{2/3}$ unless $f'^2=af$ for a constant $a$ (Lean, [`equal_best_iff`](../lean/FixedPlaces/Main.lean)), as for $3x^2$. In numbers, the limit of $n^{2/3}$ times the mean loss is
+The best number of equal bins has the limit $C_{\rm fix}(\int f'^2)^{1/3}$ for every $f\in H^1[0,1]$ (Lean, [`equal_limit`](../lean/FixedPlaces/Main.lean)). This is larger than
+$C_{\rm fix}J$ unless $f'^2=af$ for a constant $a$ (Lean, [`equal_best_iff`](../lean/FixedPlaces/Main.lean)), as for $3x^2$. In numbers, the limit of $n^{2/3}$ times the mean loss is
 
 | Bins | Chosen | $\frac12+x$ | $2x$ | $6x(1-x)$ |
 |:--|:--|--:|--:|--:|
@@ -192,14 +193,14 @@ $r_*\int(f|f'|)^{2/3}$ unless $f'^2=af$ for a constant $a$ (Lean, [`equal_best_i
 | Any (Kogure) | before the data | 0.818 | 1.25 | 1.37 |
 | Any | after the data, with $C\approx0.220$ (Simulation) | 0.218 | 0.33 | 0.36 |
 
-The gain from unequal bins depends on $f$. The gain from hindsight is the factor $r_*/C\approx3.75$ (Simulation) for every nonuniform $f$, and more than $2.5$ (Lean, from `sharpC_between`).
+The gain from unequal bins depends on $f$. The gain from hindsight is the factor $C_{\rm fix}/C\approx3.75$ (Simulation) for every nonuniform $f$, and more than $2.5$ (Lean, from `sharpC_between`).
 
 ### 2. How many bins are needed
 
 **Theorem 2** (Lean, [`threshold_iff`](../lean/Threshold/Final.lean)). *Let $f$ not be uniform. Then*
 $$L_{K_n}/L_*\to1\ \text{ in probability}\quad\Longleftrightarrow\quad K_n/n^{1/3}\to\infty .$$
 
-If $K_n\le\lambda n^{1/3}$ the loss is at least $(1+\eta)L_*$, with $\eta>0$ depending on $f$ and $\lambda$, almost surely for all large $n$
+If $K_n\le\nu n^{1/3}$ the loss is at least $(1+\eta)L_*$, with $\eta>0$ depending on $f$ and $\nu$, almost surely for all large $n$
 ([`bins_not_enough_ae`](../lean/Threshold/Final.lean)). The same equivalence holds on $\mathbb R$ and
 $[0,\infty)$ if $f$ is monotone far out ([`line_threshold_iff`](../lean/LineThreshold/Main.lean), [`half_threshold_iff`](../lean/LineThreshold/Main.lean)).
 
@@ -207,83 +208,80 @@ This is far fewer bins than the best histogram has. Any histogram with loss clos
 bins (Lean, [`oracle_count_ae`](../lean/AlmostSure/FinalMain.lean)), with $\kappa\approx0.52$ (Simulation).
 
 **The whole curve.** Let $P(s)$ be the least cost per unit of length in the local model when each bin costs $s$ extra, so $P(0)=C$. Define
-$$G^*(t)=\int_0^1(f|f'|)^{2/3}\,P(t/f),\qquad G(\lambda)=\sup_{t\ge0}\bigl(G^*(t)-\lambda t\bigr).$$
+$$B^*(t)=\int_0^1(f|f'|)^{2/3}\,P(t/f),\qquad B(\nu)=\sup_{t\ge0}\bigl(B^*(t)-\nu t\bigr).$$
 
-**Theorem 3** (Lean, [`budget_tendsto`](../lean/Budget/LimitBudget.lean)). *For every $\lambda>0$, $\;n^{2/3}\,L_{\lfloor\lambda n^{1/3}\rfloor}\to G(\lambda)$,
+**Theorem 3** (Lean, [`budget_tendsto`](../lean/Budget/LimitBudget.lean)). *For every $\nu>0$, $\;n^{2/3}\,L_{\lfloor\nu n^{1/3}\rfloor}\to B(\nu)$,
 in mean and in probability.*
 
-This is (1) for the best sharing of the bins. Put $E(r)=\sup_{s\ge0}(P(s)-rs)$, so $E(0)=\infty$. This is the least loss per natural length with $r$ bins. *For every density $f\in H^1[0,1]$ and $\lambda>0$, $G(\lambda)$ is the least value of $\int\theta f\,E(r)$ over all $r\ge0$ with $\int\theta r\le\lambda$* (Lean, [`share_least`](../lean/EdgePlaces/Share.lean)). It is attained at $r=P'(t/f)$, where $t$ is the price with $G(\lambda)=G^*(t)-\lambda t$ ([`share_attains`](../lean/EdgePlaces/Share.lean), $f$ not uniform).
-With the same $r$ everywhere one gets the upper bound $G(\lambda)\le E(\lambda/\Theta)\int(f|f'|)^{2/3}$ if $\Theta<\infty$ (Lean, [`share_equal`](../lean/EdgePlaces/Share.lean)). It is nearly sharp (Simulation, [table](../notes/string-budget.md#6-why-the-places-are-bad)).
+This is (1) for the best sharing of the bins. Put $E(r)=\sup_{s\ge0}(P(s)-rs)$, so $E(0)=\infty$. This is the least loss per natural length with $r$ bins. *For every density $f\in H^1[0,1]$ and $\nu>0$, $B(\nu)$ is the least value of $\int\theta f\,E(r)$ over all $r\ge0$ with $\int\theta r\le\nu$* (Lean, [`share_least`](../lean/EdgePlaces/Share.lean)). It is attained at $r=P'(t/f)$, where $t$ is the price with $B(\nu)=B^*(t)-\nu t$ ([`share_attains`](../lean/EdgePlaces/Share.lean), $f$ not uniform).
+With the same $r$ everywhere one gets the upper bound $B(\nu)\le E(\nu/\Theta)J$ if $\Theta<\infty$ (Lean, [`share_equal`](../lean/EdgePlaces/Share.lean)). It is nearly sharp (Simulation, [table](../notes/string-budget.md#6-why-the-places-are-bad)).
 
-**Theorem 4** (Lean, [`few_bins`](../lean/PriceLimit/FewBins.lean)). *There is a universal $c_P>0$ such that for every $f$ that is not uniform and has $Q<\infty$, as $\lambda\to\infty$*
-$$\lambda^5\bigl(G(\lambda)-O\bigr)\to\frac{5^5}{6^6}\,c_P^6\,Q^6 .$$
-*The bins then have density proportional to $|f'|^{2/3}f^{-1/6}$, as in [the lemma](#where-the-edges-go) with $p=5$. The least number of bins with loss at most $L_*+\delta n^{-2/3}$ is
-about $\ell(\delta)\,n^{1/3}$, and $\delta^{1/5}\ell(\delta)\to5\cdot6^{-6/5}(c_PQ)^{6/5}$ as $\delta\to0$.*
+**Theorem 4** (Lean, [`few_bins`](../lean/PriceLimit/FewBins.lean)). *There is a universal $c_P>0$ such that for every $f$ that is not uniform and has $I_5<\infty$, as $\nu\to\infty$*
+$$\nu^5\bigl(B(\nu)-CJ\bigr)\to\frac{5^5}{6^6}\,c_P^6\,I_5^6 .$$
+*The bins then have the density $\rho_5\propto|f'|^{2/3}f^{-1/6}$ of [the lemma](#where-the-edges-go). The least number of bins with loss at most $L_*+\tau n^{-2/3}$ is
+about $\nu(\tau)\,n^{1/3}$, and $\tau^{1/5}\nu(\tau)\to5\cdot6^{-6/5}(c_PI_5)^{6/5}$ as $\tau\to0$.*
 
-* *The constant.* $c_P=0.84\pm0.05$ (Simulation, [section 10](../notes/limit-constants.md)). The limit in $\lambda$ is approached slowly.
-* *Order of the limits.* First $n\to\infty$, then $\lambda\to\infty$ or $\delta\to0$. If $\lambda$ is a large multiple of $n^{1/3}$, the excess is exactly zero almost surely for all large $n$ (Lean, [`enough_bins`](../lean/SmallClaims/ManyBins.lean)), so the formula cannot hold there. It is enough that the number of bins exceeds twice the [number of occupied bins of the best partition](#2-how-many-bins-are-needed) by $\varepsilon n^{2/3}$.
-* *When is $Q$ finite?* If $f$ is bounded below by a positive number, or $f^{3/4}$ has bounded variation, or $f$ has finitely many monotone pieces
+* *The constant.* $c_P=0.84\pm0.05$ (Simulation, [section 10](../notes/limit-constants.md)). The limit in $\nu$ is approached slowly.
+* *Order of the limits.* First $n\to\infty$, then $\nu\to\infty$ or $\tau\to0$. With more bins than twice the number of occupied bins of the best partition by $\varepsilon n^{2/3}$, the excess is exactly zero almost surely for all large $n$ (Lean, [`enough_bins`](../lean/SmallClaims/ManyBins.lean)).
+* *When is $I_5$ finite?* If $f$ is bounded below by a positive number, or $f^{3/4}$ has bounded variation, or $f$ has finitely many monotone pieces
   (Lean, [`budgetQ_of_pos`](../lean/Budget/OrderFinite.lean), [`budgetQ_of_variation`](../lean/Budget/OrderFinite.lean),
-  [`budgetQ_of_pieces`](../lean/Budget/OrderFinite.lean)). Some $f\in H^1$ have $Q=\infty$ ([`exists_budgetQ_top`](../lean/Budget/OrderWave.lean)), and
-  then $\lambda^5(G(\lambda)-O)\to\infty$ ([`budget_slow`](../lean/Budget/Main.lean)).
-* *An upper bound for every $\lambda$.* $G(\lambda)-O\le KQ^6\lambda^{-5}$ with a universal $K$ ([`budget_order`](../lean/Budget/Main.lean)).
-* *Where the bins are at a fixed $\lambda$.* Every nearly best histogram with $\lambda n^{1/3}$ bins has the same density of bins,
+  [`budgetQ_of_pieces`](../lean/Budget/OrderFinite.lean)). Some $f\in H^1$ have $I_5=\infty$ ([`exists_budgetQ_top`](../lean/Budget/OrderWave.lean)), and
+  then $\nu^5(B(\nu)-CJ)\to\infty$ ([`budget_slow`](../lean/Budget/Main.lean)).
+* *An upper bound for every $\nu$.* $B(\nu)-CJ$ is at most a universal constant times $I_5^6\nu^{-5}$ ([`budget_order`](../lean/Budget/Main.lean)).
+* *Where the bins are at a fixed $\nu$.* Every nearly best histogram with $\nu n^{1/3}$ bins has the same density of bins,
   given by a formula in $P'$ ([`bins_place`](../lean/Budget/OrderPlace.lean), [note](../notes/bin-budget.md)).
 
-**Very few bins** (the lemma with $p=2$). *If $K\to\infty$ and $K/n^{1/3}\to0$, then* $K^2\,\mathbb E L_K\to\frac1{12}\bigl(\int|f'|^{2/3}\bigr)^3$ (Lean,
+**Very few bins** (the lemma with $p=2$). *If $K\to\infty$ and $K/n^{1/3}\to0$, then* $K^2\,\mathbb E L_K\to\frac1{12}I_2^3$, *where* $I_2=\int|f'|^{2/3}$ (Lean,
 [`few_knots`](../lean/FewKnots/Main.lean)). Here the bias decides alone, and edges fixed before the data do as well as hindsight.
 
 ### 3. Allowed edges fixed before the data
 
 Let $\varphi(r)$ be the least cost per unit of length in the local model when the edges must lie on a grid with $r$ cells per unit. For a menu
-of $\lambda n^{1/3}$ cells whose edges have density $\rho$ on $[0,1]$, formula (1) is
-$$R(\lambda,\rho)=\int_0^1(f|f'|)^{2/3}\,\varphi\bigl(\lambda\rho\,/\,\theta\bigr).$$
+of $\nu n^{1/3}$ cells whose edges have density $\rho$ on $[0,1]$, formula (1) is
+$$R(\nu,\rho)=\int_0^1\theta f\,\varphi\bigl(\nu\rho/\theta\bigr).$$
 
 **Theorem 5** (Lean, [`placed_critical_risk`](../lean/GridGeneral/PlacedLimit.lean)). *If $\rho$ is bounded below by a positive number, then
-$n^{2/3}\,\mathbb E L_S\to R(\lambda,\rho)$ for these menus $S$.*
+$n^{2/3}\,\mathbb E L_S\to R(\nu,\rho)$ for these menus $S$.*
 
-With $\rho=1$ this is the equally spaced grid. The limit is always above $O$ if $f$ is not uniform, since $\varphi(r)>\varphi(2r)>C$ for every $r$
-([`phi_double`](../lean/GridGeneral/BestStrict.lean), [`sharpC_lt_phi`](../lean/GridGeneral/BestStrict.lean)). For each $\lambda$ there is exactly one
+With $\rho=1$ this is the equally spaced grid. The limit is always above $CJ$ if $f$ is not uniform, since $\varphi(r)>\varphi(2r)>C$ for every $r$
+([`phi_double`](../lean/GridGeneral/BestStrict.lean), [`sharpC_lt_phi`](../lean/GridGeneral/BestStrict.lean)). For each $\nu$ there is exactly one
 $\rho$ that minimizes $R$ ([`best_placement`](../lean/GridGeneral/BestMain.lean)). It is one for the formula, and need not itself be bounded below.
 
 **Theorem 6** (Lean, [`phi_limit`](../lean/PhiFinite/LawFinal.lean), [`lawC_pos`](../lean/PhiFinite/LawFinal.lean)).
-*$\sqrt r\,(\varphi(r)-C)\to c$ as $r\to\infty$, with $c>0$.*
+*$\sqrt r\,(\varphi(r)-C)\to c_\varphi$ as $r\to\infty$, with $c_\varphi>0$.*
 
 **Theorem 7** (Lean, [`menu_score_lower`](../lean/PhiFinite/LawFinal.lean), [`menu_score_attains`](../lean/PhiFinite/LawFinal.lean),
-[`menu_score_unique`](../lean/PhiFinite/LawFinal.lean)). *Let $f$ not be uniform. As $\lambda\to\infty$, the least of $R(\lambda,\rho)$ over all densities $\rho$ is*
-$$O+\frac{c\,J^{3/2}}{\sqrt\lambda}+o(\lambda^{-1/2}).$$
-*This is [the lemma](#where-the-edges-go) with $p=\frac12$. It is attained by $\rho=(1-\lambda^{-1/2})\,f^{1/3}|f'|^{2/3}/J+\lambda^{-1/2}$. Every fixed density other than $f^{1/3}|f'|^{2/3}/J$ has a strictly larger constant.*
+[`menu_score_unique`](../lean/PhiFinite/LawFinal.lean)). *Let $f$ not be uniform. As $\nu\to\infty$, the least of $R(\nu,\rho)$ over all densities $\rho$ is*
+$$CJ+c_\varphi I_{1/2}^{3/2}\nu^{-1/2}+o(\nu^{-1/2}).$$
+*It is attained by $\rho=(1-\nu^{-1/2})\rho_{1/2}+\nu^{-1/2}$, with $\rho_{1/2}\propto|f'|^{2/3}f^{1/3}$ from [the lemma](#where-the-edges-go). Every fixed density other than $\rho_{1/2}$ has a strictly larger constant.*
 
-* *All menus.* The formula is also the lower bound for all sets of $\lambda n^{1/3}$ points fixed before the data, with or without a density. So no uneven or
-  clustered pattern does better to this order (Lean, [`menu_sharp`](../lean/MenuSharp/Main.lean)). First $\lambda$ is large, then $n$, for all these sets at once.
+* *All menus.* The formula is also the lower bound for all sets of $\nu n^{1/3}$ points fixed before the data, with or without a density. So no uneven or
+  clustered pattern does better to this order (Lean, [`menu_sharp`](../lean/MenuSharp/Main.lean)). First $\nu$ is large, then $n$, for all these sets at once.
   In the local model on a fine mesh, nearly best sets use nearly all the points that they may have (Lean, [`menu_count`](../lean/SmallClaims/MenuCount.lean)).
   They also have nearly equal gaps (Paper, [Corollary 2](../notes/uneven-menus.md#1-results), refereed by an AI agent).
-* *Short menus.* If $f$ is not uniform, Kogure's bins are not the best menu of their size, or of any size (Lean, [`kogure_not_best`](../lean/EdgePlaces/Short.lean), if $\Theta<\infty$). They have the same $r$ everywhere. More generally, let $\rho$ have the same $r$ wherever $f'\ne0$. Then for each $\lambda$ some $\rho'$, bounded below by a positive number, has $R(\lambda,\rho')<R(\lambda,\rho)$ (Lean, [`equal_not_best`](../lean/EdgePlaces/Short.lean)). This compares values of $R$. They are limits of risks where Theorem 5 applies, so for $\rho'$ always, and for $\rho$ if it is bounded below.
-  The idea: by [`best_placement`](../lean/GridGeneral/BestMain.lean) the best menu
-  minimizes $f\varphi(r)+\mu r$ at almost every $x$ with $f'\ne0$, for some $\mu>0$. If one $r$ did so for two values of $f$, then $\varphi$ would have a corner there where the slope jumps up. It has none ([`best_once`](../lean/EdgePlaces/Short.lean)). With cells of width $h=1/r$, a bin of $k$ cells costs
-  $h^3k^3/12+S^2/k$, where $S$ is a sum of $k$ standard normal variables. So the least cost per cell is a concave function $g(h^3)$, as an infimum of means of minima of affine functions, and $\varphi(r)=r\,g(r^{-3})$ can only have corners where the slope jumps down.
-  Finally $f$ takes more than one value where $f'\ne0$, since $f'=0$ almost everywhere on a level set.
+* *Short menus.* Equal $r$ everywhere is never best. If $f$ is not uniform and $\rho$ has the same $r$ wherever $f'\ne0$, then for each $\nu$ some $\rho'$, bounded below by a positive number, has $R(\nu,\rho')<R(\nu,\rho)$ (Lean, [`equal_not_best`](../lean/EdgePlaces/Short.lean)). So Kogure's bins are not the best menu of their size, or of any size (Lean, [`kogure_not_best`](../lean/EdgePlaces/Short.lean), if $\Theta<\infty$).
+  The idea: the best menu minimizes $f\varphi(r)+\mu r$ at almost every $x$ with $f'\ne0$, for some $\mu>0$. If one $r$ did so for two values of $f$, then $\varphi$ would have a corner there where the slope jumps up. It has none ([`best_once`](../lean/EdgePlaces/Short.lean)), because the least cost per cell is a concave function of the cube of the cell width.
 * *Unknown $f$.* The density of the edges can be estimated from the same sample at no cost to this order
   ([`menu_sample_sharp`](../lean/PhiFinite/LawFinal.lean)).
-* *The constant.* $c=2\beta\,\dfrac{-\zeta(1/2)}{\sqrt{2\pi}}\approx1.165\,\beta$, where $\beta$ measures how much the heights of neighbouring bins differ in the
-  local model (Lean, [`lawC_eq_zeta`](../lean/PhiFinite/ConstZeta.lean)). [Cell ranges](../notes/constant-c.md#finer-grids-and-longer-windows) give $c\approx0.153$, consistent with $0.152\pm0.005$ from point grids (Simulation). The bounds are
-  $0.01005<c<1.1652$ (Lean, [`lawC_between`](../lean/SmallConstant/Main.lean), [proof](../notes/constant-c.md#a-lower-bound-by-charging-every-change-of-slope)). The [averaged test](../notes/constant-c.md#averaging-the-bounded-test) and [Proposition 12](../notes/constant-c.md#an-explicit-gap-below-the-upper-bound) give $0.034318<c<1.16475$ (Computer-assisted, [AI review](../reviews/histogram-constants.md#grid-correction-and-tracking)). Both use the upper bound on $C$. The upper bound on $c$ uses ground state uniqueness.
+* *The constant.* $c_\varphi=2\beta\,\dfrac{-\zeta(1/2)}{\sqrt{2\pi}}\approx1.165\,\beta$, where $\beta$ measures how much the heights of neighbouring bins differ in the
+  local model (Lean, [`lawC_eq_zeta`](../lean/PhiFinite/ConstZeta.lean)). [Cell ranges](../notes/constant-c.md#finer-grids-and-longer-windows) give $c_\varphi\approx0.153$, consistent with $0.152\pm0.005$ from point grids (Simulation). The bounds are
+  $0.01005<c_\varphi<1.1652$ (Lean, [`lawC_between`](../lean/SmallConstant/Main.lean), [proof](../notes/constant-c.md#a-lower-bound-by-charging-every-change-of-slope)). The [averaged test](../notes/constant-c.md#averaging-the-bounded-test) and [Proposition 12](../notes/constant-c.md#an-explicit-gap-below-the-upper-bound) give $0.034318<c_\varphi<1.16475$ (Computer-assisted, [AI review](../reviews/histogram-constants.md#grid-correction-and-tracking)).
 
-**More edges than that.** Let $S$ be a grid with $G$ equal cells and let $f$ not be uniform. For large $n$ the excess $\mathbb E(L_S-L_*)$ is of the order
-$$(nG)^{-1/2}\ \text{ for }n^{1/3}\le G\le n,\qquad G^{-1}\ \text{ for }G\ge n,$$
-and no menu with as many edges has a smaller order.
+**More edges than that.** Let $S$ be a grid with $m$ equal cells and let $f$ not be uniform. For large $n$ the excess $\mathbb E(L_S-L_*)$ is of the order
+$$(nm)^{-1/2}\ \text{ for }n^{1/3}\le m\le n,\qquad m^{-1}\ \text{ for }m\ge n,$$
+and no menu with as many edges has a smaller order. Both bounds together are [`grid_order`](../lean/MenuOrder/Upper.lean) (Lean), with $f=\frac12+x$ as an example.
 
-* *Lower bound, for every menu* (Lean, [`menu_excess`](../lean/MenuOrder/Main.lean)). There are $c>0$ and $n_0$, depending on $f$, such that for all $n\ge n_0$, all $G\ge n^{1/3}$ and all sets $S$
-  of at most $G$ points besides $0,1$ that are fixed before the data, $\mathbb E(L_S-L_*)\ge c\min\{(nG)^{-1/2},G^{-1}\}$. The [proof](../notes/many-knots-rate.md#55-the-proof-in-lean) counts the points of $S$ that are nearly as good as the best place in their neighbourhood.
-* *Upper bound, for the grid* (Lean, [`grid_upper`](../lean/MenuOrder/Upper.lean)). There is $C$, depending on $f$, such that for all $n\ge1$ and all $G\ge n^{1/3}$ the excess is at most $C\min\{(nG)^{-1/2},G^{-1}\}$. Here $f$ may be uniform.
+* *Lower bound, for every menu* (Lean, [`menu_excess`](../lean/MenuOrder/Main.lean)). There are $a>0$ and $n_0$, depending on $f$, such that for all $n\ge n_0$, all $m\ge n^{1/3}$ and all sets $S$
+  of at most $m$ points besides $0,1$ that are fixed before the data, $\mathbb E(L_S-L_*)\ge a\min\{(nm)^{-1/2},m^{-1}\}$. The [proof](../notes/many-knots-rate.md#55-the-proof-in-lean) counts the points of $S$ that are nearly as good as the best place in their neighbourhood.
+* *Upper bound, for the grid* (Lean, [`grid_upper`](../lean/MenuOrder/Upper.lean)). There is $A$, depending on $f$, such that for all $n\ge1$ and all $m\ge n^{1/3}$ the excess is at most $A\min\{(nm)^{-1/2},m^{-1}\}$. Here $f$ may be uniform.
   The [proof](../notes/many-knots-rate.md#45-the-proof-in-lean) halves the number of cells again and again and shows that knots with much noise next to them are rare.
 
-Both bounds together are [`grid_order`](../lean/MenuOrder/Upper.lean), with $f=\frac12+x$ as an example. For menus whose gaps are at most $d$, and which need not be equal grids, the upper bound with $\frac1d$ in place of $G$ is **Paper** ([up to $n$](../notes/many-knots-rate.md) and [beyond](../notes/grid-excess-upper.md#6-uneven-deterministic-menus)).
+For menus whose gaps are at most $d$, and which need not be equal grids, the upper bound with $\frac1d$ in place of $m$ is **Paper** ([up to $n$](../notes/many-knots-rate.md) and [beyond](../notes/grid-excess-upper.md#6-uneven-deterministic-menus)).
 
 ### 4. Allowed edges chosen from the data
 
-**Theorem 8** (Lean, [`knots_uniform`](../lean/SharpRisk/KnotRisk.lean)). *Let $f\in H^1[0,1]$ and $d_n=o(n^{-1/3})$. There are $R_n\ge0$ with $n^{2/3}\,\mathbb ER_n\to0$
-such that, for almost every sample, $L_S\le L_*+R_n$ for **every** set $S\ni0,1$ that meets each interval of length $d_n$ in $[0,1]$.*
+**Theorem 8** (Lean, [`knots_uniform`](../lean/SharpRisk/KnotRisk.lean)). *Let $f\in H^1[0,1]$ and let $d$ depend on $n$ with $d=o(n^{-1/3})$. There are $R_n\ge0$ with $n^{2/3}\,\mathbb ER_n\to0$
+such that, for almost every sample, $L_S\le L_*+R_n$ for **every** set $S\ni0,1$ that meets each interval of length $d$ in $[0,1]$.*
 
 The set may depend on the sample in any way, since $R_n$ does not depend on $S$. So the origin, spacing and range of a fine grid
 do not matter to first order, even if they are computed from the data. On the line the same holds if the gaps are $o(n^{-1/3})$ in the middle and
@@ -293,10 +291,10 @@ $O(n^{-1/3})$ in the tails ([`line_knots_uniform`](../lean/LineRisk/Risk.lean)).
 ## Why
 
 **The local model.** Near $x$ the density is almost a line with slope $f'$, and the counts behave like a Brownian motion $W$. A bin $I$ adds
-$f'^2|I|^3/12$ of bias and $f(\Delta_IW)^2/(n|I|)$ of noise. Measure length in units of $(f/(nf'^2))^{1/3}$. Then both constants disappear, and
+$f'^2|I|^3/12$ of bias and $f(\Delta_IW)^2/(n|I|)$ of noise. Measure length in natural lengths $\ell(x)$. Then both constants disappear, and
 each stretch of length one costs, on average, the same number
-$$C=\lim_{\ell\to\infty}\frac1\ell\,\mathbb E\min_{\text{partitions of }[0,\ell]}\sum_I\Bigl(\frac{|I|^3}{12}+\frac{(\Delta_IW)^2}{|I|}\Bigr).$$
-Changing back gives the factor $(f|f'|)^{2/3}n^{-2/3}$. Bins fixed before the data have $\mathbb E(\Delta_IW)^2/|I|=1$, so a bin of length $h$ costs $h^2/12+1/h$ per unit, with minimum $r_*$ at
+$$C=\lim_{T\to\infty}\frac1T\,\mathbb E\min_{\text{partitions of }[0,T]}\sum_I\Bigl(\frac{|I|^3}{12}+\frac{(\Delta_IW)^2}{|I|}\Bigr).$$
+Changing back gives the factor $\theta f\,n^{-2/3}$. Bins fixed before the data have $\mathbb E(\Delta_IW)^2/|I|=1$, so a bin of length $h$ costs $h^2/12+1/h$ per unit, with minimum $C_{\rm fix}$ at
 $h=\sqrt[3]6$. Hindsight picks bins where $\Delta_IW$ happens to be small.
 
 **Why few bins do.** Fitting $W$ by its chords leaves a curve that $W$ crosses many times, as a Brownian path crosses a level. Adding
@@ -310,15 +308,13 @@ off by $x$ misses $W$ by about $\sqrt x$. The cost then grows in proportion to $
 this is the order $r^{-1/2}$. The factor $-\zeta(1/2)/\sqrt{2\pi}$ is the mean amount by which the maximum of a Brownian motion exceeds its maximum over whole times.
 A budget for the bins drops only small bins. A menu moves every edge, the important ones too.
 
-**Placement.** This is [the lemma](#where-the-edges-go). In Theorem 7 the small uniform share of the edges protects stretches where $f^{1/3}|f'|^{2/3}$ is close to zero.
-
 **From the model to samples, in Lean.** Cut $[0,1]$ into blocks of length $qn^{-1/3}$ and each block into $q^2$ cells. For fixed $q$ only
 finitely many counts per block matter, and the central limit theorem applies. The upper bound glues blocks together. For the lower bound, a single inequality
 that holds for all partitions at once moves every edge to a cell boundary, after merging very short bins. Then $q\to\infty$. No Brownian motion
 is needed: in Lean $C$ is defined as an infimum over finite Gaussian chains. The limit for $W$ above is the same number
 (**Lean**, [`sharpC_brownian`](../lean/BrownianC/Main.lean), for the infimum over all finite partitions). For a fixed length, partitions on finer and finer
 meshes reach the infimum on each path. The numerical upper bounds on $C$ let the two end bins pay no noise. This has the same limit: lengthen the interval by $S$ on
-each side and stretch the two end bins. They then have length at least $S$, so for an interval of length $\ell$ their noise is of order $\ell/S$ on average.
+each side and stretch the two end bins. They then have length at least $S$, so for an interval of length $T$ their noise is of order $T/S$ on average.
 
 ### Where the steps are
 
@@ -340,21 +336,25 @@ each side and stretch the two end bins. They then have length at least $S$, so f
 
 ## Open
 
-* Short proved intervals for $C$, $c$, $c_P$ and $\kappa$. The analytic bounds above still leave room for substantial error.
+* Short proved intervals for $C$, $c_\varphi$, $c_P$ and $\kappa$.
 * A rate in Theorem 1.
-* The constant when $n$ and the number of edges grow together, $n^{1/3}\ll G$. Only the order is known.
+* The constant when $n$ and the number $m$ of edges grow together, $n^{1/3}\ll m$. Only the order is known.
 * Is equal spacing the best menu in the local model at every $r$, and not only as $r\to\infty$?
 * Is $\varphi$ decreasing? Only $\varphi(2r)<\varphi(r)$ is known.
-* In Lean: the orders for $G\gg n^{1/3}$.
 
 ## Earlier work
 
 *Taken from the older notes and the [reading list](../../literature/README.md), which come from targeted searches.*
 
 The classical results fix the bins before averaging over samples: Scott (1979) and Freedman and Diaconis (1981) for equal bins,
-Kogure (1987) for partitions that vary with $x$. The density $|f'|^{2/3}$ for few edges is that of best approximation by step functions,
+Kogure (1987) for partitions that vary with $x$. Birgé (1989) has $4^{1/3}\ell(x)$ as the best bin width for [$L^1$ loss](../../literature/taut-string.md). The density $|f'|^{2/3}$ for few edges is that of best approximation by step functions,
 see Barrow and Smith (1978) for splines in general. An oracle that minimizes the loss of each sample is common in model selection, see
 Celisse (2014), Lerasle (2012) and Arlot and Lerasle (2016), but over families of polynomial size. Birgé allows all subsets of a grid, and
 bounds the risk without a sharp constant. A [separate check](../../literature/irregular-count/README.md) covers the number of bins.
 
-The older notes give no source for $C$, for the threshold $n^{1/3}$ over all partitions, or for the exponents $5$ and $\frac12$. No systematic search for them is recorded.
+**Free knots for a Brownian path** are the closest problem to the one behind $C$. [Creutzig, Müller-Gronbach and Ritter (2007)](https://arxiv.org/abs/math/0612313) approximate the path by $k$ polynomial pieces, with knots chosen from the path.
+In the sup norm the error is asymptotic to $(\mathbb E\tau)^{-1/2}k^{-1/2}$ for an explicit stopping time $\tau$ (Theorem 2, p. 3 of the arXiv version). In $L_p$ with $p<\infty$ they have an upper and a lower bound with different constants.
+[Kon and Plaskota (2005)](https://doi.org/10.1016/j.jco.2004.11.001) have the order in the sup norm (Theorem 4, p. 223), and [Creutzig and Lifshits (2008)](https://doi.org/10.1007/978-3-540-74496-2_10) have it for fractional Brownian motion (Theorem 1, p. 196).
+That is another problem. There the path is the target, nothing is noisy and $k$ is given. Here the path is the noise, the target is a line and the number of bins is free. No change of units turns one into the other.
+
+A [targeted check](../../literature/trees-and-hindsight.md) found no source for $C$, for the threshold $n^{1/3}$ over all partitions, or for the exponents $5$ and $\frac12$. That does not show that they are new.

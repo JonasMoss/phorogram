@@ -2,14 +2,15 @@ module
 
 public import WeakTrend.Upper
 public import WeakTrend.Lower
-public import WeakTrend.TwoPoint
+public import WeakTrend.Ratio
 import Mathlib.Tactic
 
 /-! # Weak trends: the ratio tends to five
 
 For the densities 1 ± b_n(x-1/2) with √n b_n → 0 the free oracle has the risk (1/60+o(1)) b_n²
 (`oracle_limit`), one bin has the risk b_n²/12 (`one_risk`) and no estimator does better for both
-signs (`two_point`). So the best worst ratio of the risks tends to five (`ratio_five`). -/
+signs (`two_point`). So the best worst ratio of the risks tends to five (`ratio_five`), by
+`ratio_tendsto`, which holds for any shape. -/
 
 open MeasureTheory Set Finset Filter OracleCount.GeneralPilot
 open scoped ENNReal Topology
@@ -51,21 +52,6 @@ theorem oracleRisk_ge {n K : ℕ} {b : ℝ} (hb : |b| < 2) (hn : 0 < n) (hK : n*
         filter_upwards [inside_ae hb n] with X hX using oracle_lower hb hn hX hK
 
 /-! ### Limits -/
-
-theorem weak_zero (hb : Tendsto (fun n : ℕ => √(n:ℝ) * b n) atTop (𝓝 0)) :
-    Tendsto (fun n => |b n|) atTop (𝓝 0) := by
-  have h := hb.abs
-  rw [abs_zero] at h
-  refine squeeze_zero' (Eventually.of_forall fun n => abs_nonneg _) ?_ h
-  filter_upwards [eventually_ge_atTop 1] with n hn
-  rw [abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
-  exact le_mul_of_one_le_left (abs_nonneg _) (Real.one_le_sqrt.mpr (by exact_mod_cast hn))
-
-theorem weak_sq (hb : Tendsto (fun n : ℕ => √(n:ℝ) * b n) atTop (𝓝 0)) :
-    Tendsto (fun n : ℕ => (n:ℝ) * b n ^ 2) atTop (𝓝 0) := by
-  have h := hb.pow 2
-  rw [zero_pow two_ne_zero] at h
-  exact h.congr fun n => by rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg n)]
 
 /-- **The risk of the oracle.** -/
 theorem oracle_limit (h0 : ∀ n, b n ≠ 0) (hb : Tendsto (fun n : ℕ => √(n:ℝ) * b n) atTop (𝓝 0)) :
@@ -122,20 +108,28 @@ theorem oracle_limit (h0 : ∀ n, b n ≠ 0) (hb : Tendsto (fun n : ℕ => √(n
     have h11 := mul_lt_mul_of_pos_right h7 hb2
     linarith
 
-/-- The error in the comparison of the two signs. -/
-theorem sep_zero (hb : Tendsto (fun n : ℕ => √(n:ℝ) * b n) atTop (𝓝 0)) :
-    Tendsto (fun n : ℕ => (1+b n ^ 2/12)^n - 1) atTop (𝓝 0) := by
-  have h1 : Tendsto (fun n : ℕ => Real.exp ((n:ℝ) * b n ^ 2) - 1) atTop (𝓝 0) := by
-    have := (Real.continuous_exp.tendsto 0).comp (weak_sq hb)
-    simpa using this.sub_const 1
-  refine squeeze_zero (fun n => sub_nonneg.mpr (one_le_pow₀ (by
-    linarith [sq_nonneg (b n)]))) (fun n => ?_) h1
-  have h2 : 1 + b n ^ 2/12 ≤ Real.exp (b n ^ 2) := by
-    linarith [Real.add_one_le_exp (b n ^ 2), sq_nonneg (b n)]
-  rw [Real.exp_natCast_mul]
-  gcongr
-
 /-! ### The theorem -/
+
+/-- The line x - 1/2 as a shape. -/
+theorem line_shape : Shape 1 fun x : ℝ => x - 1/2 :=
+  ⟨fun x y => by rw [one_mul]; exact le_of_eq (by congr 1; ring), by
+    have h := wline_int 1 0 1
+    rw [wcdf_one, wcdf_zero] at h
+    have e : ∫ x in (0:ℝ)..1, wline 1 x = 1 + ∫ x in (0:ℝ)..1, (x-1/2) := by
+      unfold wline
+      rw [intervalIntegral.integral_add (by simp) (by apply Continuous.intervalIntegrable; fun_prop)]
+      simp
+    linarith⟩
+
+theorem wline_tilt (b : ℝ) : tilt (fun x : ℝ => x - 1/2) b = wline b := rfl
+
+theorem line_power : power (fun x : ℝ => x - 1/2) = 1/12 := by
+  have h1 : ∀ x : ℝ, HasDerivAt (fun x : ℝ => (x-1/2)^3/3) ((x-1/2)^2) x := fun x => by
+    refine ((((hasDerivAt_id' x).sub_const (1/2)).pow 3).div_const 3).congr_deriv ?_
+    norm_num
+  rw [power, intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => h1 x)
+    (by apply Continuous.intervalIntegrable; fun_prop)]
+  norm_num
 
 /-- The worst ratio of the risk of an estimator to the risk of the oracle, over both signs. -/
 def worstRatio {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (b : ℝ) {n : ℕ}
@@ -143,24 +137,14 @@ def worstRatio {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (b : ℝ) {n :
   max (estRisk P (wline b) q / ENNReal.ofReal (oracleRisk (wline b) n))
     (estRisk P (wline (-b)) q / ENNReal.ofReal (oracleRisk (wline (-b)) n))
 
-/-- The risk of the oracle for both signs, with a relative error. -/
-theorem both_signs (h0 : ∀ n, b n ≠ 0) (hb : Tendsto (fun n : ℕ => √(n:ℝ) * b n) atTop (𝓝 0))
-    {η : ℝ} (hη : 0 < η) : ∀ᶠ n in atTop, ∀ s ∈ ({b n, -b n} : Set ℝ),
-      (1/60-η)*b n ^ 2 < oracleRisk (wline s) n ∧ oracleRisk (wline s) n < (1/60+η)*b n ^ 2 := by
-  have h1 := oracle_limit h0 hb
+theorem oracle_limit_neg (h0 : ∀ n, b n ≠ 0)
+    (hb : Tendsto (fun n : ℕ => √(n:ℝ) * b n) atTop (𝓝 0)) :
+    Tendsto (fun n => oracleRisk (wline (-b n)) n / b n ^ 2) atTop (𝓝 (1/60)) := by
   have h2 := oracle_limit (b := fun n => -b n) (fun n => neg_ne_zero.mpr (h0 n)) (by
     simpa using hb.neg)
-  filter_upwards [h1.eventually_const_lt (show 1/60-η < 1/60 by linarith),
-    h1.eventually_lt_const (show 1/60 < 1/60+η by linarith),
-    h2.eventually_const_lt (show 1/60-η < 1/60 by linarith),
-    h2.eventually_lt_const (show 1/60 < 1/60+η by linarith)] with n a1 a2 a3 a4
-  have hb2 : 0 < b n ^ 2 := by have := h0 n; positivity
-  rw [neg_sq] at a3 a4
-  rw [lt_div_iff₀ hb2] at a1 a3
-  rw [div_lt_iff₀ hb2] at a2 a4
-  rintro s (rfl | rfl)
-  · exact ⟨a1, a2⟩
-  · exact ⟨a3, a4⟩
+  simpa only [neg_sq] using h2
+
+theorem five_eq : power (fun x : ℝ => x - 1/2)/(1/60) = 5 := by rw [line_power]; norm_num
 
 /-- **No estimator has a worst ratio below 5 - ε.** The bound is uniform over all estimators and
 seeds. -/
@@ -168,88 +152,27 @@ theorem ratio_lower (h0 : ∀ n, b n ≠ 0) (hb : Tendsto (fun n : ℕ => √(n:
     {ε : ℝ} (hε : 0 < ε) : ∀ᶠ n : ℕ in atTop, ∀ (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω)
       [IsProbabilityMeasure P] (q : (Fin n → ℝ) → Ω → ℝ → ℝ), Est q →
       ENNReal.ofReal (5-ε) ≤ worstRatio P (b n) q := by
-  obtain ⟨η, hη0, hη1, hη2⟩ : ∃ η : ℝ, 0 < η ∧ η ≤ 1/4 ∧ 400*η ≤ ε :=
-    ⟨min (1/4) (ε/400), by positivity, min_le_left _ _, by
-      have := min_le_right (1/4:ℝ) (ε/400); linarith⟩
-  filter_upwards [both_signs h0 hb hη0, (sep_zero hb).eventually_lt_const (sq_pos_of_pos hη0),
-    (weak_zero hb).eventually_lt_const (show (0:ℝ) < 2 by norm_num)] with n h1 h2 h3
-  intro Ω _ P _ q hq
-  have hb2 : 0 < b n ^ 2 := by have := h0 n; positivity
-  have h4 := two_point (P := P) h3 hq hη0
-  have h5 : ((1+b n ^ 2/12)^n - 1)/η ≤ η := by rw [div_le_iff₀ hη0, ← sq]; exact h2.le
-  have key (s : ℝ) (hs : s ∈ ({b n, -b n} : Set ℝ))
-      (h : ENNReal.ofReal (b n ^ 2/12*(1 - (((1+b n ^ 2/12)^n - 1)/η + η))) ≤ estRisk P (wline s) q) :
-      ENNReal.ofReal (5-ε) ≤ estRisk P (wline s) q / ENNReal.ofReal (oracleRisk (wline s) n) := by
-    obtain ⟨a1, a2⟩ := h1 s hs
-    by_cases hR : 0 < oracleRisk (wline s) n
-    · rw [ENNReal.le_div_iff_mul_le (.inl (ENNReal.ofReal_pos.mpr hR).ne') (.inl ENNReal.ofReal_ne_top),
-        ← ENNReal.ofReal_mul' hR.le]
-      refine (ENNReal.ofReal_le_ofReal ?_).trans h
-      have a3 : b n ^ 2/12*(1-2*η) ≤ b n ^ 2/12*(1 - (((1+b n ^ 2/12)^n - 1)/η + η)) := by
-        gcongr; linarith
-      refine le_trans ?_ a3
-      rcases le_total (5-ε) 0 with h6 | h6
-      · exact (mul_nonpos_of_nonpos_of_nonneg h6 hR.le).trans
-          (mul_nonneg (by positivity) (by linarith))
-      · calc (5-ε)*oracleRisk (wline s) n ≤ (5-ε)*((1/60+η)*b n ^ 2) := by gcongr
-          _ = b n ^ 2*((5-ε)*(1/60+η)) := by ring
-          _ ≤ b n ^ 2*((1-2*η)/12) := by
-            gcongr
-            nlinarith [mul_pos hε hη0]
-          _ = _ := by ring
-    · rw [ENNReal.ofReal_of_nonpos (not_lt.mp hR)]
-      have h7 : 0 < estRisk P (wline s) q := by
-        refine lt_of_lt_of_le (ENNReal.ofReal_pos.mpr (mul_pos (by positivity) ?_)) h
-        linarith
-      rw [ENNReal.div_zero h7.ne']; exact le_top
-  rcases le_max_iff.mp h4 with h | h
-  · exact (key _ (by simp) h).trans (le_max_left _ _)
-  · exact (key _ (by simp) h).trans (le_max_right _ _)
+  have h := worst_lower line_shape (by rw [line_power]; norm_num) (by norm_num) h0 hb
+    (oracle_limit h0 hb) (oracle_limit_neg h0 hb) hε
+  rwa [five_eq] at h
 
 /-- **One bin has a worst ratio at most 5 + ε.** -/
 theorem ratio_upper (h0 : ∀ n, b n ≠ 0) (hb : Tendsto (fun n : ℕ => √(n:ℝ) * b n) atTop (𝓝 0))
     {ε : ℝ} (hε : 0 < ε) : ∀ᶠ n : ℕ in atTop, ∀ (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω)
       [IsProbabilityMeasure P],
       worstRatio P (b n) (fun (_ : Fin n → ℝ) _ _ => 1) ≤ ENNReal.ofReal (5+ε) := by
-  obtain ⟨η, hη0, hη1, hη2⟩ : ∃ η : ℝ, 0 < η ∧ η ≤ 1/120 ∧ 1200*η ≤ ε :=
-    ⟨min (1/120) (ε/1200), by positivity, min_le_left _ _, by
-      have := min_le_right (1/120:ℝ) (ε/1200); linarith⟩
-  filter_upwards [both_signs h0 hb hη0,
-    (weak_zero hb).eventually_lt_const (show (0:ℝ) < 2 by norm_num)] with n h1 h3
-  intro Ω _ P _
-  have hb2 : 0 < b n ^ 2 := by have := h0 n; positivity
-  have key (s : ℝ) (hs : s ∈ ({b n, -b n} : Set ℝ)) (h : |s| < 2) (hs2 : s^2 = b n ^ 2) :
-      estRisk P (wline s) (fun (_ : Fin n → ℝ) _ _ => 1) / ENNReal.ofReal (oracleRisk (wline s) n) ≤
-        ENNReal.ofReal (5+ε) := by
-    obtain ⟨a1, a2⟩ := h1 s hs
-    have hR : 0 < oracleRisk (wline s) n := lt_trans (mul_pos (by linarith) hb2) a1
-    rw [one_risk h, ← ENNReal.ofReal_div_of_pos hR, hs2]
-    refine ENNReal.ofReal_le_ofReal ((div_le_iff₀ hR).mpr ?_)
-    calc b n ^ 2/12 ≤ b n ^ 2*((5+ε)*(1/60-η)) := by
-          rw [div_eq_mul_one_div]; gcongr; nlinarith
-      _ = (5+ε)*((1/60-η)*b n ^ 2) := by ring
-      _ ≤ _ := by gcongr
-  exact max_le (key _ (by simp) h3 rfl) (key _ (by simp) (by rwa [abs_neg]) (neg_sq _))
+  have h := worst_upper line_shape (by rw [line_power]; norm_num) (by norm_num) h0 hb
+    (oracle_limit h0 hb) (oracle_limit_neg h0 hb) hε
+  rwa [five_eq] at h
 
 /-- **Weak trends.** The best worst ratio over all estimators tends to five. -/
 theorem ratio_five (h0 : ∀ n, b n ≠ 0) (hb : Tendsto (fun n : ℕ => √(n:ℝ) * b n) atTop (𝓝 0))
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] :
     Tendsto (fun n => ⨅ q : {q : (Fin n → ℝ) → Ω → ℝ → ℝ // Est q}, worstRatio P (b n) q.1)
       atTop (𝓝 5) := by
-  have e5 : (5:ℝ≥0∞) = ENNReal.ofReal 5 := by norm_num
-  have hc : Tendsto (fun ε : ℝ => ENNReal.ofReal (5-ε)) (𝓝 0) (𝓝 5) := by
-    rw [e5]
-    exact ENNReal.tendsto_ofReal (by simpa using (tendsto_id (x := 𝓝 (0:ℝ))).const_sub 5)
-  have hc' : Tendsto (fun ε : ℝ => ENNReal.ofReal (5+ε)) (𝓝 0) (𝓝 5) := by
-    rw [e5]
-    exact ENNReal.tendsto_ofReal (by simpa using (tendsto_id (x := 𝓝 (0:ℝ))).const_add 5)
-  have hp : ∀ᶠ ε : ℝ in 𝓝[>] 0, 0 < ε := self_mem_nhdsWithin
-  refine tendsto_order.mpr ⟨fun a ha => ?_, fun a ha => ?_⟩
-  · obtain ⟨ε, h1, h2⟩ := (((hc.mono_left nhdsWithin_le_nhds).eventually_const_lt ha).and hp).exists
-    filter_upwards [ratio_lower h0 hb h2] with n h3
-    exact h1.trans_le (le_iInf fun q => h3 Ω P q.1 q.2)
-  · obtain ⟨ε, h1, h2⟩ := (((hc'.mono_left nhdsWithin_le_nhds).eventually_lt_const ha).and hp).exists
-    filter_upwards [ratio_upper h0 hb h2] with n h3
-    exact ((iInf_le _ ⟨fun _ _ _ => 1, measurable_const⟩).trans (h3 Ω P)).trans_lt h1
+  have h := ratio_tendsto line_shape (by rw [line_power]; norm_num) (by norm_num) h0 hb
+    (oracle_limit h0 hb) (oracle_limit_neg h0 hb) P
+  rw [five_eq, show ENNReal.ofReal 5 = 5 by norm_num] at h
+  exact h
 
 end OracleCount.WeakTrend

@@ -99,15 +99,12 @@ theorem half_dense : Tendsto (fun n : ℕ => (n:ℝ)*(n:ℝ)^(-(1/2):ℝ)/Real.l
   nth_rewrite 2 [← Real.rpow_one (n:ℝ)]
   rw [← Real.rpow_add hn']; norm_num
 
-/-- Along a sequence of sample sizes with n^(1/3) w → 0. -/
-theorem dense_along (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
-    (hw : ∀ n, 0 < w n) (hd : Tendsto (fun n : ℕ => n*w n/Real.log n) atTop atTop) (hτ : ∀ n, 0 ≤ τ n)
-    (hτ0 : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ)*τ n) atTop (𝓝 0))
-    (hc : ∀ n, Fits (w n) (τ n) (c n)) (hK : ∀ n, PerfectChoice f (c n) (K n)) {φ : ℕ → ℕ} (hφ : StrictMono φ)
-    (hlim : Tendsto (fun i => (φ i:ℝ)^(1/3:ℝ)*w (φ i)) atTop (𝓝 0)) :
-    Tendsto (fun i => meanChoice f (c (φ i)) (K (φ i))/meanHindsight f (c (φ i))) atTop (𝓝 1) := by
+/-- Widths with n^(1/3) w → 0 along a subsequence agree there with widths that are far below n^(-1/3)
+along all n. -/
+theorem dense_extend (hw : ∀ n, 0 < w n) (hd : Tendsto (fun n : ℕ => n*w n/Real.log n) atTop atTop)
+    {φ : ℕ → ℕ} (hφ : StrictMono φ) (hlim : Tendsto (fun i => (φ i:ℝ)^(1/3:ℝ)*w (φ i)) atTop (𝓝 0)) :
+    ∃ v, Dense v ∧ ∀ i, v (φ i) = w (φ i) := by
   classical
-  have ht := hφ.tendsto_atTop
   let v : ℕ → ℝ := fun n => if n ∈ range φ then w n else (n:ℝ)^(-(1/2):ℝ)
   have hv1 : ∀ᶠ n in atTop, 0 < v n := by
     filter_upwards [eventually_gt_atTop 0] with n hn
@@ -138,14 +135,24 @@ theorem dense_along (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f
     simp only [v]; split_ifs
     · exact h1
     · exact h2
-  have hD := dense_of hv1 hv2 hv3
+  exact ⟨v, dense_of hv1 hv2 hv3, fun i => by simp [v]⟩
+
+/-- Along a sequence of sample sizes with n^(1/3) w → 0. -/
+theorem dense_along (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
+    (hw : ∀ n, 0 < w n) (hd : Tendsto (fun n : ℕ => n*w n/Real.log n) atTop atTop) (hτ : ∀ n, 0 ≤ τ n)
+    (hτ0 : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ)*τ n) atTop (𝓝 0))
+    (hc : ∀ n, Fits (w n) (τ n) (c n)) (hK : ∀ n, PerfectChoice f (c n) (K n)) {φ : ℕ → ℕ} (hφ : StrictMono φ)
+    (hlim : Tendsto (fun i => (φ i:ℝ)^(1/3:ℝ)*w (φ i)) atTop (𝓝 0)) :
+    Tendsto (fun i => meanChoice f (c (φ i)) (K (φ i))/meanHindsight f (c (φ i))) atTop (𝓝 1) := by
+  have ht := hφ.tendsto_atTop
+  obtain ⟨v, hD, hv⟩ := dense_extend hw hd hφ hlim
   obtain ⟨m, hm, C, hall⟩ := dense_rule h hne hD
   refine Metric.tendsto_atTop.mpr fun ε hε => ?_
   obtain ⟨ε₁, hε₁, hn⟩ := hall (ε/2) (half_pos hε)
   refine eventually_atTop.mp ?_
   filter_upwards [ht.eventually hn, ht.eventually (dd_sq hD), ht.eventually (hτ0.eventually (gt_mem_nhds hε₁))]
     with i h1 ⟨h2, _⟩ h3
-  have e : v (φ i) = w (φ i) := by simp [v]
+  have e := hv i
   have h4 : dd v (φ i)^2*τ (φ i) ≤ ε₁ := (mul_le_mul_of_nonneg_right h2 (hτ _)).trans h3.le
   generalize dd v (φ i) = δ at h1 h4
   rw [e] at h1

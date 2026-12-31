@@ -113,6 +113,6 @@ The [prefix probability draft](cart-spine.md#3-a-probability-calculation-for-a-p
 
 ## Related results
 
-* [Kakutani and fixed hierarchies](haar-risk-lean.md) allow arbitrary pruning of prescribed balanced cuts. The lower bound near 0.686 is per unit length. It does not apply directly to empirical CART. [Finite menus](tree-histograms.md) also allow a global oracle to choose split locations using descendants.
+* [Kakutani and fixed hierarchies](haar-risk-lean.md) allow arbitrary pruning of prescribed balanced cuts. The lower bound near 0.686 is per unit length. It does not apply directly to empirical CART. [Finite menus](../entries/freedom.md#3-cuts-at-a-few-fractions) also allow a global oracle to choose split locations using descendants.
 * [Global fitting and CART](../note/adaptive-trees.tex) studies price pruning. [Minimum widths and counts](../note/cart-width.tex) searches midpoints of observation gaps. [Mirror and continuous cuts](../note/cart-limits.tex) treats tied fractions and absolute width floors. These drafts, [refereed by an AI agent](../reviews/cart-width-referee.md), address other growth rules. An absolute width floor allows fractions close to the ends of long nodes.
 * [Earlier CART results](cart.md) cover divergence when cuts approach the ends and the effect of a shrinking window around the midpoint. Neither argument settles the fixed middle half on long intervals.
