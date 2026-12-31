@@ -10072,6 +10072,38 @@ cyclic lists covering all 17 gap lengths. Omit the flag for the
 matrix check. Direct enumeration on 492 short lists also matched
 the signed expansion in a separate calculation.
 
+**Which length to try (Simulation).** The
+[finite-mean pilot](../sim/homogeneous/pilot-finite-means.cpp)
+compares the single-mean target with ordinary sample averages.
+At 944 the estimated slack is $0.386$ in score units. At 1024
+it is $0.683$. This extra room may be useful if the integration
+error grows slowly with the number of cells.
+
+| $n$ | Estimate of $b_n$ | Standard error | $0.872hn-6.95$ |
+|---:|---:|---:|---:|
+| 880 | 83.991858 | 0.017118 | 84.1740 |
+| 944 | 90.415446 | 0.017687 | 90.8012 |
+| 1024 | 98.402586 | 0.018381 | 99.0852 |
+| 1088 | 104.808069 | 0.018918 | 105.7124 |
+| 1152 | 111.185985 | 0.019452 | 112.3396 |
+| 1280 | 123.973042 | 0.020425 | 125.5940 |
+| 1408 | 136.766653 | 0.021396 | 138.8484 |
+| 1536 | 149.554888 | 0.022278 | 152.1028 |
+
+The pilot uses the continuous cell law with pseudorandom normal
+triples, double precision and 196,608 repetitions. Within each
+repetition all lengths share the same path data. The paired
+difference at 944 and 880 averaged $6.423588$ with standard
+error $0.007282$. This run gives no confidence guarantee.
+The [stored-bit comparison](#testing-the-two-finite-expectations-with-stored-bits)
+uses a separate sample and procedure. No human has read this.
+
+To reproduce the pilot, compile the source with GNU C++17 and
+optimisation level 3, then run it without arguments. The normal
+generator depends on the standard library. On the first four
+repetitions the program checks every raw edge score after
+centring against a direct sum of the cell terms.
+
 #### A quantitative common-cut bound
 
 **Result (Computer-assisted).** For every integer $W\ge95$ the failure probability is at most
@@ -25564,6 +25596,10 @@ $q_{416}<0.0014$. These estimates use the common-cut test and
 the two pressure endpoints at shift 512. The [product of
 two spreads](#multiplying-disagreements-across-a-short-bridge)
 can replace the probability in a deterministic calculation.
+
+For the single-mean row the [pilot](#a-single-finite-mean-by-averaging-forced-cuts)
+suggests starting at $n=1024$, with more room for integration
+error than at 944 (**Simulation**).
 
 For the first two rows, run the two recursions on the same
 [integer cells](#rounding-the-two-finite-scores). Try merging
