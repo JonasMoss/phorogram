@@ -148,12 +148,15 @@ theorem even_diag (h : H1Density f) {F : ℝ} (hF : ∀ x, ext f x ≤ F) (hl : 
     pt _ (hX a)).trans_eq ?_)
   simp [mul_comm]
 
-/-- **The gaps of all equal bins at once.** -/
-theorem even_likely {f : ℝ → ℝ} (h : FactorFour.Density f) {c : ℝ} (hc : 0 < c) {w : ℕ → ℝ}
+/-- **The gaps of all equal bins at once**, and the parts of them that do not come from the squared
+count errors. -/
+theorem even_both {f : ℝ → ℝ} (h : FactorFour.Density f) {c : ℝ} (hc : 0 < c) {w : ℕ → ℝ}
     (hw : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w n) atTop (𝓝 c)) {δ ζ t : ℝ} (hδ : 0 < δ)
     (hζ : 0 < ζ) (ht : 0 < t) : ∀ᶠ n : ℕ in atTop,
       (sampleLaw f n).real {X | ∃ k : Numbers (w n), δ ≤ k*w n ∧
-        t ≤ n*w n*|gapOf f X (cutBins (evenCuts k)) - 2*center f X - 2*k/n|} ≤ ζ := by
+        (t ≤ n*w n*|gapOf f X (cutBins (evenCuts k)) - 2*center f X - 2*k/n| ∨
+          t ≤ n*w n*|∑ i : Fin k, avg f (evenCuts k) i * massErr f X (evenCuts k i.castSucc)
+            (evenCuts k i.succ) - center f X|)} ≤ ζ := by
   have H := h.h1
   obtain ⟨L, hL0, hL⟩ := exists_lip h
   obtain ⟨F', hF'⟩ := density_bound H
@@ -263,7 +266,9 @@ theorem even_likely {f : ℝ → ℝ} (h : FactorFour.Density f) {c : ℝ} (hc :
       _ ≤ Real.exp 6000*(8/t)^4*(F*w/δ)^2 := by gcongr
       _ = _ := by simp only [M]; ring
   have hsub : {X : Fin n → ℝ | ∃ k : Numbers w, δ ≤ k*w ∧
-      t ≤ n*w*|gapOf f X (cutBins (evenCuts k)) - 2*center f X - 2*k/n|} ⊆
+      (t ≤ n*w*|gapOf f X (cutBins (evenCuts k)) - 2*center f X - 2*k/n| ∨
+        t ≤ n*w*|∑ i : Fin k, avg f (evenCuts k) i * massErr f X (evenCuts k i.castSucc)
+          (evenCuts k i.succ) - center f X|)} ⊆
       (⋃ k : Numbers w, N k) ∪ ⋃ k : Numbers w, {X | δ ≤ k*w ∧ X ∈ S₁ k ∪ S₂ k} := by
     rintro X ⟨k, hk, hX⟩
     by_contra hno
@@ -275,6 +280,9 @@ theorem even_likely {f : ℝ → ℝ} (h : FactorFour.Density f) {c : ℝ} (hc :
     obtain ⟨hk0, h1, -⟩ := facts k hk
     replace x4 : n*w*|∑ i : Fin k, avg f (evenCuts k) i * massErr f X (evenCuts k i.castSucc)
         (evenCuts k i.succ) - center f X| < t/8 := lt_of_not_ge x4
+    rcases hX with hX | hX
+    swap
+    · linarith
     have x5 : |offDiag (densLaw f) (evenSet k) X| < n*(t/8) := by
       refine lt_of_pow_lt_pow_left₀ 4 (by positivity) ?_
       rw [← abs_pow, abs_of_nonneg (by positivity)]; exact lt_of_not_ge x5
@@ -332,5 +340,17 @@ theorem even_likely {f : ℝ → ℝ} (h : FactorFour.Density f) {c : ℝ} (hc :
       rw [e]; linarith
   refine (measureReal_mono hsub).trans ((measureReal_union_le _ _).trans ?_)
   rw [hN, zero_add]; exact hU
+
+/-- The gaps of all equal bins at once. -/
+theorem even_likely {f : ℝ → ℝ} (h : FactorFour.Density f) {c : ℝ} (hc : 0 < c) {w : ℕ → ℝ}
+    (hw : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w n) atTop (𝓝 c)) {δ ζ t : ℝ} (hδ : 0 < δ)
+    (hζ : 0 < ζ) (ht : 0 < t) : ∀ᶠ n : ℕ in atTop,
+      (sampleLaw f n).real {X | ∃ k : Numbers (w n), δ ≤ k*w n ∧
+        t ≤ n*w n*|gapOf f X (cutBins (evenCuts k)) - 2*center f X - 2*k/n|} ≤ ζ := by
+  filter_upwards [even_both h hc hw hδ hζ ht] with n hn
+  have := sampleLaw_prob h.h1 n
+  refine (measureReal_mono ?_).trans hn
+  rintro X ⟨k, hk, hX⟩
+  exact ⟨k, hk, .inl hX⟩
 
 end OracleCount.CountCurve
