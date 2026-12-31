@@ -6,7 +6,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-!
 # Tame densities
 
-`Tame f` is the class of oracle/entries/greedy.md without its last condition: at a point between two
+`Tame f` is the class of oracle/entries/greedy.md. At a point between two
 pieces that are not flat, the two exponents may differ. Tame densities are Lipschitz and have
 finitely many regular pieces, so one cut is good in every bin, and greedy splitting has the rate
 n^(-2/3).

@@ -9,7 +9,7 @@ the true squared error most, and go on in the two parts. Stop where no cut helps
 Each cut is the best one now, but it is never taken back. How much is lost against the best histogram for the same sample?
 
 * **A constant factor, not the rate.** For continuous densities with finitely many well-behaved pieces, one bin at the start is enough for the
-  rate $n^{-2/3}$. This is proved on paper and checked by an AI referee.
+  rate $n^{-2/3}$. This is proved in Lean.
 * **The factor is about 1.3 in simulations.** The loss is about $0.29\,n^{-2/3}\int(f|f'|)^{2/3}$. The best partition has $0.22$, and the best bins fixed before
   the data have $0.83$. So greedy splitting needs about 1.5 times as many observations as the best partition. Fixed bins need about 4.8 times as many as greedy splitting.
 * **The loss comes from cuts already made.** Where $f$ is monotone, no number of extra cuts can improve a bin
@@ -54,17 +54,26 @@ Equal bins of the best width have $\frac32 6^{-1/3}(\int f'^2)^{1/3}$ in place o
 ## 1. The rate from one bin
 
 **Tame densities.** Call $f$ tame if it is continuous and $[0,1]$ splits into finitely many pieces, on each of which one of two things holds. Either $f$ is constant, or
-$f$ is $C^1$ inside with $f'\ne0$, and at each end $e$ of the piece $|f'(x)|$ behaves like $a|x-e|^{\alpha-1}$ with some $a>0$ and $\alpha\ge1$. If neither side of a point is flat, the two
-exponents there must be equal. Smooth densities whose critical points have finite order are tame. Corners and flat stretches are allowed.
+$f$ is $C^1$ inside with $f'\ne0$, and at each end $e$ of the piece $|f'(x)|$ behaves like $a|x-e|^{\alpha-1}$ with some $a>0$ and $\alpha\ge1$. The two exponents at a point may differ.
+Smooth densities whose critical points have finite order are tame. Corners and flat stretches are allowed.
 
-**Theorem 1** (Paper, [AI-refereed](../reviews/greedy-one-bin-referee.md), [proof](../notes/greedy-one-bin.md#2-the-rate-from-one-bin)). *Let $f$ be tame and not uniform. Then there is a constant $C_f$ with*
+**Theorem 1** (Lean, [`greedy_one_bin`](../lean/Greedy/RateTheorem.lean), [another proof on paper](../notes/greedy-one-bin.md#2-the-rate-from-one-bin)). *Let $f$ be tame and not uniform. Then there is a constant $C_f$ with*
 $$CJ\,(1+o(1))\;\le\;n^{2/3}\,\mathbb E L\;\le\;C_f .$$
+
+The upper bound holds for every $n\ge1$. Ties between best cuts may be broken in any way, also with the help of the sample, as long as $L$ is measurable. $C_f$ does not
+depend on how. Without measurability, [`greedy_rate`](../lean/Greedy/RateTame.lean) still bounds the losses of all greedy rules at once by one function of the sample with mean at most
+$C_fn^{-2/3}$. Lean does not show that a measurable choice exists. For every sample there is a greedy rule ([`Tame.exists_greedy`](../lean/Greedy/RateTheorem.lean)), and
+$f=\frac12+x$ is an example ([`density_rate`](../lean/Greedy/RateTheorem.lean)).
 
 The lower bound is the limit for $L_*$ above. No useful value of $C_f$ is known, so it is not proved that greedy splitting from one bin beats equal bins.
 
-**Why it works.** Compare the greedy cut with the cut $u^*$ that would be best without noise. The greedy cut is at least as good. Its gain in bias is at most that of $u^*$, so
+**Why it works.** This is the idea of the proof on paper. Compare the greedy cut with the cut $u^*$ that would be best without noise. The greedy cut is at least as good. Its gain in bias is at most that of $u^*$, so
 the noise it adds is at most the noise at $u^*$. That place depends on $f$ and the bin, but not on where the noise is large. So many cuts to choose from do no harm.
 A long bin is final only if the noise at $u^*$ beats a gain in bias of order one, which is very unlikely. In short bins, bias and noise are of the same size, and that gives the rate.
+
+The proof in Lean uses less about $f$. It needs only that $f$ is Lipschitz and that in every bin one cut would remove a fixed share of the bias if there were no noise
+([`rate_core`](../lean/Greedy/RateBound.lean)). As long as the bias of a bin is large against the noise at this one cut, greedy splitting lowers it by a fixed factor. The noise is summed over
+levels of the bias, so the bins need not be counted.
 
 **The first cuts.** Without noise, the best cut $u$ of a bin satisfies $f(u)=\frac12(m_1+m_2)$, where $m_1,m_2$ are the means of $f$ on the two sides. It has a simple meaning.
 
@@ -169,9 +178,9 @@ That best fit can be [computed directly](attainment.md#3-a-linear-time-fit), and
 ## Open
 
 * Is $P$ constant? A proof needs an identity that nobody has found.
-* Does greedy splitting with all cuts from one bin have the rate for every density in $H^1[0,1]$? No counterexample is known. Not covered are different exponents on the two sides of a point, critical points of infinite order, and infinitely many flat stretches.
+* Does greedy splitting with all cuts from one bin have the rate for every density in $H^1[0,1]$? No counterexample is known. Not covered are critical points of infinite order, and infinitely many flat stretches.
 * Is there a proved upper bound for the constant below $0.8255$?
-* Lean has neither the rate from one bin nor anything about random candidates.
+* Lean has nothing about random candidates.
 
 ## Earlier work
 

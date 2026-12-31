@@ -351,5 +351,13 @@ roots = ["Greedy.Stuck", "Greedy.StuckSample", "Greedy.StuckTheorem", "Greedy.St
          "Greedy.StuckPeak", "Greedy.StuckSharp", "Greedy.StuckFactor", "Greedy.StuckCheck"]
 
 [[lean_lib]]
+name = "GreedyRate"
+srcDir = "oracle/lean"
+roots = ["Greedy.RateTree", "Greedy.RateBin", "Greedy.RateDescent", "Greedy.RatePotential",
+         "Greedy.RateWindow", "Greedy.RateMean", "Greedy.RateBound", "Greedy.RateSlope",
+         "Greedy.RateExists", "Greedy.RatePieces", "Greedy.RateTame", "Greedy.RateLower",
+         "Greedy.RateTheorem", "Greedy.RateCheck"]
+
+[[lean_lib]]
 name = "FactorFour"
 srcDir = "oracle/lean"
