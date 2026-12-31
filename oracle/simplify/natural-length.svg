@@ -69,7 +69,7 @@
 <text x="958.7" y="420.0" text-anchor="middle" fill="#666666" font-size="13" font-weight="400">16</text>
 <text x="1019.4" y="420.0" text-anchor="middle" fill="#666666" font-size="13" font-weight="400">32</text>
 <text x="1080.0" y="420.0" text-anchor="middle" fill="#666666" font-size="13" font-weight="400">64</text>
-<text x="850.0" y="444.0" text-anchor="middle" fill="#191919" font-size="13" font-weight="400">places per natural length q</text>
+<text x="850.0" y="444.0" text-anchor="middle" fill="#191919" font-size="13" font-weight="400">places per natural length g</text>
 <line x1="620" x2="1080" y1="280.3" y2="280.3" stroke="#00b894" stroke-width="2"/>
 <text x="1080.0" y="297.3" text-anchor="end" fill="#191919" font-size="13" font-weight="400">best fixed bins</text>
 <polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"  points="633.8,264.3 648.7,279.0 663.5,289.6 678.4,298.9 693.3,307.1 708.2,314.6 723.1,320.9 737.9,326.3 752.8,331.1 767.7,335.2 782.6,338.8 797.4,341.9 812.3,344.8 827.2,347.2 842.1,349.3 857.0,351.3 871.8,352.9 886.7,354.5 901.6,355.9 916.5,357.1 931.3,358.1 946.2,359.2 958.7,359.8 1019.4,362.6 1080.0,364.4"/>
