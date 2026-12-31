@@ -14,7 +14,7 @@ IDs starting with B, T, G, C, A and W stand for the entries. F, D and Z are the 
 
 **Building.** `lake build Greedy` repeats one warning about the module system until the output is several GB. Filter it: `lake build Greedy 2>&1 | grep -v "module system"`.
 
-**Running now.** T2, G5, C3, and the small rows B7, W5, T7a, G11a and G2a. Done so far: T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2, A1, and B3 for least squares. T1 gave the [model of a tree grown from a sample](Greedy/Grown.lean).
+**Running now.** T2, G5, C3 and B3 (likelihood). Done so far: B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2, A1, and B3 for least squares. T1 gave the [model of a tree grown from a sample](Greedy/Grown.lean).
 
 ## Shared machinery
 
@@ -44,22 +44,17 @@ Small ones first, then M. Many are independent and can be done in any order.
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| B7 | [bin-number](../entries/bin-number.md) §2 | A least width of order n^(-2) where the perfect correction fails. | [`pair_regret`](HistogramAIC/SmallWidth.lean), [`pair_inputs`](HistogramAIC/SmallWidth.lean) | Two probability bounds: close pairs, and the scan. | S | none |
-| W5 | [width-and-price](../entries/width-and-price.md) §2 | The jump at the critical price for a density with flat pieces. Now **Lean, conditional** on `Model`. | [`linear_jump`](Penalised/FastExample.lean) (one smooth piece, no hypotheses); [`build`](Penalised/FastAttainedModel.lean) | One concrete density with a flat piece. | S | none |
-| T7a | [fitted-trees](../entries/fitted-trees.md) §3 | The critical price exists and lies between t₂ and t₄. | [`mean_subadditive`](Penalised/Mean.lean) | The definition and two comparisons. | S | none |
-| G11a | [greedy](../entries/greedy.md) §5 | With M candidates greedy can stick on a flat middle half. [Proposition D](../notes/random-candidates-samples.md). | Nothing direct | A direct construction. | S | none |
-| G2a | [greedy](../entries/greedy.md) §2, Theorem 2, first part | Greedy children have nearly equal shares, for a Hölder slope. | [`scaled_binLoss`](Greedy/Affine.lean) | A Taylor bound. | S | none |
 | B3 | [bin-number](../entries/bin-number.md) §1, Theorem 1 | For a fixed number of bins the gap is four times the excess, for likelihood. Least squares is in Lean, [`factor_four`](FactorFour/Main.lean). | [`factor_four`](FactorFour/Main.lean), [`cube_root_correction`](HistogramAIC/Calibration.lean) | The likelihood score in place of least squares, and the mixing with a uniform density. | M | none |
 | B4 | [bin-number](../entries/bin-number.md) §2 | Near ties: the chance of the right choice and its share of the cost. | [`perfect_cic`](HistogramAIC/Selection.lean) | The joint limit of neighbouring numbers of bins. | M | B3 |
 | C3 | [oracle-loss](../entries/oracle-loss.md) Why | The constant C is the Brownian limit. | [`sharpC`](SharpRisk/Basic.lean), [`brownian_deriv_signed`](Penalised/BrownianPeak.lean) | Coupling of the discrete and the continuous problem. Needed for every numerical bound. | M | none |
 | T3b | [fitted-trees](../entries/fitted-trees.md) §1, Theorem 2 | The rows for very small least widths. | Nothing direct | Counts in very short bins. | M | none |
 | T5 | [fitted-trees](../entries/fitted-trees.md) §3; also [width-and-price](../entries/width-and-price.md) §5 | Least squares fails when the least width is far below log n/n. [Proposition 2](../notes/allowed-bins.md). | Nothing direct | Poisson lower tails and disjoint boxes. | M | none |
-| T7b | [fitted-trees](../entries/fitted-trees.md) §3, **Computer-assisted** | The critical price is above 4.25 and at most 4.45. | Nothing direct | A verified integer calculation. | M | T7a |
+| T7b | [fitted-trees](../entries/fitted-trees.md) §3, **Computer-assisted** | The critical price is above 4.25 and at most 4.45. | Nothing direct | A verified integer calculation. | M | none |
 | G9 | [greedy](../entries/greedy.md) §5 | The limit constant for M random candidates in the Brownian model. | [`renewal_limit`](OneCut/Renewal.lean), [`nodeSum_limit`](OneCut/Renewal.lean) | A cut law with a density in place of a finite pattern. | M | none |
 | T8 | [fitted-trees](../entries/fitted-trees.md) §3 | Stopping early is safe above 0.455; pruning by price is not below 3.69 (one random cut). | [`renewal_limit`](OneCut/Renewal.lean) | The Brownian tree with one random cut. | M | G9 |
 | T12 | [fitted-trees](../entries/fitted-trees.md) §5 | CART cuts in the middle half are worse than 3.001 per block. The block theorem is in Lean; its representation and the passage to samples are not. | [`middle_half_blocks`](HaarRisk/CartBlocks.lean), [`versus_equal`](HaarRisk/CartEqual.lean) | Build the block coordinates it assumes; couple to the sample. | M | none |
-| G2b | [greedy](../entries/greedy.md) §2, Theorem 2, second part | The error in the shares is cubic in the width for a C⁴ density. | Nothing direct | A longer Taylor expansion. | M | G2a |
-| G11b | [greedy](../entries/greedy.md) §5 | One candidate can stick at a critical point. | Nothing direct | A chance bound for repeated bad cuts. | M | G11a |
+| G2b | [greedy](../entries/greedy.md) §2, Theorem 2, second part | The error in the shares is cubic in the width for a C⁴ density. | Nothing direct | A longer Taylor expansion. | M | none |
+| G11b | [greedy](../entries/greedy.md) §5 | One candidate can stick at a critical point. | Nothing direct | A chance bound for repeated bad cuts. | M | none |
 | G12 | [greedy](../entries/greedy.md) §2, **Computer-assisted** | A midpoint rule near greedy has a genuine wave, at least 0.0035. | [`profile_gap`](Halving/Profile.lean) (a similar gap) | A small interval calculation. | M | none |
 | W1 | [width-and-price](../entries/width-and-price.md) §1, Theorem 1 | The limit for fitting powers other than one. | [`estimator_mise_limit`](Penalised/EdgeLimit.lean) (power 1) | The same proof with other weights. | M | none |
 | W2b | [width-and-price](../entries/width-and-price.md) §1 | The logarithmic order for some densities. | [`h1_mise_order`](Penalised/Order.lean) | A lower bound on the pieces with small slope. | M | none |

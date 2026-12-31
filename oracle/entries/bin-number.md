@@ -127,13 +127,14 @@ So $w=n^{-1.9}$ is enough, far below the typical distance $\frac1n$ between obse
 $[0,1]$, so it is small compared with the loss, for all $k$ at once.
 
 **Why it fails at $n^{-2}$.** Now two observations can fall within $w$ of each other. This is rare, but a bin around them has an
-enormous score. If it happens, the rule takes that fit, and the loss is so large that the rare event decides the mean. For $f=\frac12+x$, $w=\frac1{100n^2}$ and scores within $\frac1n$ of the best, the expected loss is
-at least 19 times that of hindsight for every $n\ge200$ (Paper, AI-refereed, [proof](../notes/count-optimism.md#a-width-where-perfect-cic-fails)).
+enormous score. If it happens, the rule takes that fit, and the loss is so large that the rare event decides the mean. For $f=\frac12+x$, every $n\ge200$, every $w\le\frac1{1000n^2}$ and scores within $\frac1n$ of the best, the expected loss is
+at least $\frac53$. Hindsight has at most $\frac1{12}$, so the factor is at least 20 (Lean, [`perfect_fails`](../lean/ClosePair/Main.lean), [`factor_twenty`](../lean/ClosePair/Main.lean)).
+At $w=\frac1{100n^2}$ the factor is at least 19 (Paper, AI-refereed, [proof](../notes/count-optimism.md#a-width-where-perfect-cic-fails)).
 
 *Proofs and checks.* [Part 1](../notes/count-optimism.md#6-perfect-cic-over-all-feasible-counts) and the widths in part 2
 [down to about $\frac1n$](../notes/count-optimism.md#7-perfect-cic-below-the-cube-root-width) had one AI referee each ([reports](../reviews/perfect-cic-referee.md)). The notes say that two referees read the
 [threshold](../notes/count-optimism.md#8-the-threshold-for-perfect-cic) and the [sparse case](../notes/fit-then-count.md#6-sparse-counts-and-exceptional-clusters) it uses, but
-those reports were not kept. Only the last step is formalized (Lean, conditional on uniform bounds on the scores:
+those reports were not kept. Of the positive half, only the last step is formalized (Lean, conditional on uniform bounds on the scores:
 [`Row.oracle_limit`](../lean/HistogramAIC/FullRange.lean), [`Clusters.selected_mean`](../lean/HistogramAIC/Clusters.lean)).
 
 **Slow in practice** (Simulation, [table](../notes/count-optimism.md#a-finite-sample-check)). For $f=\frac12+x$, $w=n^{-1/3}$ and cuts on a mesh of $w/4$, the rule with a

@@ -1,6 +1,6 @@
 # Plain greedy splitting from one bin, for densities that are not linear
 
-*By an AI agent. **Paper**, except Theorems 2 and 3. Another AI agent [refereed it](../reviews/greedy-one-bin-referee.md), and the repairs are included. No human has read it. Theorem 2 is also proved in **Lean**, in another way ([`greedy_one_bin`](../lean/Greedy/RateTheorem.lean)). Theorems 1 and 2 have proofs on paper that use no draft except section 2 of [greedy-risk.md](greedy-risk.md), which stands alone. Theorem 3 is conditional, and its proof is a sketch: it uses the drafts [greedy-risk.md](greedy-risk.md) (sections 3 to 5) and [greedy-entrance-audit.md](greedy-entrance-audit.md). Nothing else here is in Lean.*
+*By an AI agent. **Paper**, except Theorems 2 and 3. Another AI agent [refereed it](../reviews/greedy-one-bin-referee.md), and the repairs are included. No human has read it. Theorem 2 is also proved in **Lean**, in another way ([`greedy_one_bin`](../lean/Greedy/RateTheorem.lean)), and so is Theorem 1(a) ([`equal_shares`](../lean/Greedy/Shares.lean)). Theorems 1 and 2 have proofs on paper that use no draft except section 2 of [greedy-risk.md](greedy-risk.md), which stands alone. Theorem 3 is conditional, and its proof is a sketch: it uses the drafts [greedy-risk.md](greedy-risk.md) (sections 3 to 5) and [greedy-entrance-audit.md](greedy-entrance-audit.md). Nothing else here is in Lean.*
 
 Setting: $n$ independent draws from a known density $f$ on $[0,1]$. Start from the bin $[0,1]$. In each bin make the cut that lowers $\int(\hat f-f)^2$ most, among **all** cuts, and stop if none lowers it. Heights are empirical. $T=n^{1/3}$, $L$ is the limit of the loss as the depth grows, $J=\int_0^1(f|f'|)^{2/3}$, and $P$ is the profile of the Brownian model with slope one (continuous, period one, numerically about $0.29$, not known to be constant). The loss falls at every cut, so the limit exists. The cutting itself need not stop: for $f=6x(1-x)$ and one observation at $\frac12$, the best cuts remove an empty piece on the left, then on the right, and so on for ever. For linear $f$ the drafts give $n^{2/3}E\,L=\int f^{2/3}P(\log_2T-\frac13\log_2f)+o(1)$ if $f'=1$.
 
@@ -29,6 +29,8 @@ $$\lim_k\bigl(k+\log_2w_k(x)\bigr)=\log_2m(I_0)-\tfrac23\log_2|f'(x)|+E(x).$$
 (d) $E=0$ if $f$ is linear on $I_0$. If $f\in C^4$, then $\varepsilon_I=O(w^3)$, so $E$ jumps at a cut only by $O(w^3)$.
 
 *Wide bins.* $f$ is strictly monotone on $I_0$. So for bins of width at least $\delta$ the maximum of $B_I$ is bounded below and $B_I$ vanishes at the ends, uniformly by compactness. The best cuts then stay away from the ends, and narrow bins are reached after a bounded number of steps.
+
+**Lean.** Part (a) is [`equal_shares`](../lean/Greedy/Shares.lean), for bins of every width, and [`exists_bestCut`](../lean/Greedy/Shares.lean) says that a best cut exists. Parts (b) to (d) are Paper.
 
 *Proof.* (a) Let $f'>0$, $m_1,m_2$ the means of $f$ on the two parts, $p$ the fraction of the cut and $q=1-p$. $B_I=w\,pq(m_2-m_1)^2$, and $m_2-m_1=\frac{wb}2(1+O(w^\alpha))$ with $b=f'$ at the centre, uniformly in $p$. So the best $p$ tends to $\frac12$ with $w$. The derivative of $B_I$ is $(m_1-m_2)(2f(u)-m_1-m_2)$, so the best cut satisfies
 $$f(u)=\tfrac12(m_1+m_2).\tag{1}$$

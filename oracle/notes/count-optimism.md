@@ -83,7 +83,7 @@ cluster argument, and found no gap ([sections 6 and 7](../reviews/perfect-cic-re
 [three further AI reports](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d). [Section 2](../reviews/fixed-count-cic-referee.md)
 is refereed too. Sections 3 and 4 are unrefereed drafts, except the formulas for the linear density. The literature
 check is incomplete. Build the Lean results with* `lake build HistogramAIC`
-*from the repository root, and* `lake build FactorFour` *for section 2.*
+*from the repository root,* `lake build FactorFour` *for section 2, and* `lake build ClosePair` *for the failure in section 7.*
 
 ## 1. Three problems with different targets
 
@@ -2212,10 +2212,21 @@ three bins forces $Q_{\hat k}\ge399-250-3$ and $L_{\hat k}\ge143$.
 Outside this event regret is nonnegative. This proves (12) by
 multiplication and the one-bin upper bound on hindsight.
 
-**Lean.** [SmallWidth.pair_inputs, rare_gain and pair_regret](../lean/HistogramAIC/SmallWidth.lean)
-check the numerical implications for $n\ge200$ and prove the selection
-and integration step giving the $3/2$ lower bound. The interval tail estimates
-and the close-pair probability are paper arguments.
+**Lean.** [perfect_fails](../lean/ClosePair/Main.lean) proves the failure for every $n\ge200$, every
+$0<w\le1/(1000n^2)$ and any tolerance up to $1/n$: then $EL_{\hat k}\ge5/3$ and $E\min_kL_k\le1/12$.
+[exists_perfect](../lean/ClosePair/Main.lean) shows that such fits and such a rule exist. The width
+$1/(100n^2)$ in (12) and its constants remain **Paper**. The Lean proof avoids the scan over all
+$j$. With $A=1/(n^2w)$ it bounds a middle bin in three cases.
+
+* One observation contributes at most $A$. Two contribute at most $4A$, and more than $A$ only if they are within $4w$.
+* A bin of width $\ell\le1/n$ with three or more observations contributes at most $\frac3{2n^2}\sum|X_i-X_j|^{-1/2}|X_i-X_m|^{-1/2}$,
+  summed over distinct triples with both distances at most $1/n$. The mean of this is at most 54. End bins are treated in the same way.
+* A bin wider than $1/n$ is bounded by the Dvoretzky-Kiefer-Wolfowitz inequality.
+
+This gives $EQ_3\le A+101+\frac67\sqrt A$ ([bound_mean](../lean/ClosePair/Mean.lean)). The pair probability uses the same Bonferroni
+bound, with every intersection of two different pairs bounded by $(3w)^2$ ([pair_prob](../lean/ClosePair/Pair.lean)).
+For the constants of (12), [SmallWidth.pair_inputs, rare_gain and pair_regret](../lean/HistogramAIC/SmallWidth.lean)
+check the arithmetic and the selection step, given the paper bounds on the scan and the pair probability.
 
 ## 8. The threshold for perfect CIC
 
