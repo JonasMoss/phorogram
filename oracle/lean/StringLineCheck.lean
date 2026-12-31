@@ -33,3 +33,13 @@ example : ∃ (B : (n : ℕ) → (Fin n → ℝ) → Bins) (v : (n : ℕ) → (F
     ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂OracleCount.sampleLaw n (halfLaw fun x => Real.exp (-x)),
       IsStringOn X (1*(n:ℝ)^(-(1/2):ℝ)) 0 (greatest X) (B n X) (v n X) :=
   (string_half exp_half exp_pieces (root_radius one_pos)).1
+
+/-- If f(0) = 0, the string between the least and the greatest observation is covered too. -/
+example {f : ℝ → ℝ} (h : HalfH1 f) (hp : HalfPieces f) (h0 : f 0 = 0) {ε : ℕ → ℝ} (hε : Radius ε)
+    (B : (n : ℕ) → (Fin n → ℝ) → Bins) (v : (n : ℕ) → (Fin n → ℝ) → ℝ × ℝ → ℝ)
+    (hB : ∀ᶠ n in atTop, ∀ᵐ X ∂lineSample (half f) n,
+      IsStringOn X (ε n) (least X) (greatest X) (B n X) (v n X)) :
+    Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) *
+      ∫ X, (∫ x, (tautHist X (B n X) (v n X) x - half f x)^2) ∂lineSample (half f) n) atTop
+      (𝓝 (tautG * ∫ x, (half f x * |deriv (half f) x|)^(2/3:ℝ))) :=
+  (string_line (half_line h h0) (hp.line h) hε).2 B v hB

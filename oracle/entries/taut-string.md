@@ -58,7 +58,14 @@ error at a point is $(4f|f'|/n)^{1/3}Z$ in the limit. Its square has mean $n^{-2
 
 **$H^1$ is needed at the ends.** The limit $J$ may be finite and the theorem false. For $f(x)=(1+\beta)(1-x)^\beta$ with $0<\beta<\frac12$ and $\varepsilon_n=n^{-1/2}$ the scaled risk tends to infinity, although $J<\infty$ (**Lean**, [`steep_end`](../lean/StringEnds/Examples.lean)).
 
-**On the line** (**Paper**, AI-refereed, [note](../notes/taut-string-line.md)). Theorem 1 holds for $\mathbb R$ and $[0,\infty)$ too: *let $f\in H^1$ be a density there with finitely many monotone pieces, let $\varepsilon_n$ be as above, and tie the string to $0$ and $1$ at the first and the last observation. Then $n^{2/3}\mathbb E\int(h-f)^2\to G\int(f|f'|)^{2/3}<\infty$.* There is no condition on the tails, since $f(x)^3\le3(1-F(x))\int_x^\infty f'^2$ far out makes the last bin harmless. At the borderline $\beta=\frac12$, for the semicircle density and $\varepsilon_n=n^{-1/2}$ the limit inferior is above $G\int(f|f'|)^{2/3}$.
+**Theorem 1 on the line** (**Lean**, [`string_line`](../lean/StringLine/Risk.lean)). *Let $f$ be a density in $H^1(\mathbb R)$ with finitely many monotone pieces, and let $\varepsilon_n$ be as in Theorem 1. Let the string start at the least observation with the value $0$ and end at the greatest with the value $1$. Then*
+$$n^{2/3}\,\mathbb E\int(h-f)^2\to GJ,\qquad J=\int(f|f'|)^{2/3}<\infty .$$
+
+* **The normal density** is covered, with any mean and any positive variance (**Lean**, [`string_normal`](../lean/StringLine/Examples.lean)).
+* **On $[0,\infty)$ the same holds** for $f\in H^1[0,\infty)$, if the string starts at the point $0$ with the value $0$ (**Lean**, [`string_half`](../lean/StringLine/Half.lean)). Here $f(0)$ may be positive. For the exponential density $e^{-x}$ the limit is $\frac34G$ (**Lean**, [`string_exponential`](../lean/StringLine/Half.lean)).
+* **The slope has the same limit**, and the string may start anywhere before the first observation and end anywhere after the last (**Lean**, [`string_line_risk`](../lean/StringLine/Risk.lean)). On the half line this holds for the right end ([`string_half_risk`](../lean/StringLine/Half.lean)).
+* **There is no condition on the tails.** Far out $f(x)^3\le3(1-F(x))\int_x^\infty f'^2$, which makes the last bin harmless.
+* **On paper only** (**Paper**, AI-refereed, [note](../notes/taut-string-line.md)): the string on $[0,\infty)$ that starts at the first observation, when $f(0)>0$, and strings that start or end on the wall of the tube. For the semicircle density, the borderline $\beta=\frac12$, and $\varepsilon_n=n^{-1/2}$ the limit inferior is above $GJ$.
 
 ## 2. The size of the constant
 
@@ -171,7 +178,7 @@ So the string gives away a factor of three at smooth densities and is safe at ro
 | Laplace | 0.87 | 0.83 | 0.81 |
 | skewed bimodal | 1.11 | 1.07 | 0.86 |
 
-*Risk times $n^{2/3}/J$, standard errors at most $0.02$ ([data](../sim/tautstring/constant.csv)). The limit in Theorem 1 is $0.664$. These densities are on the line, where the limit is proved on paper only. The simulated string joins the observations by lines, which no proof covers.*
+*Risk times $n^{2/3}/J$, standard errors at most $0.02$ ([data](../sim/tautstring/constant.csv)). The limit in Theorem 1 is $0.664$. These densities are on the line, where [the same limit](#1-the-constant) holds. The simulated string joins the observations by lines, which no proof covers.*
 
 Over ten test densities the median ratio of the string's mean loss to that of the oracle on a grid is 7.1 at $n=20$, 3.4 at $n=100$, 3.5 at $n=1000$ and 3.1 at $n=4096$. A kernel estimate with cross-validated width followed by the best fit has 2.6, 2.1, 1.7 and 1.4 ([table](../notes/taut-string.md#3-simulations)).
 The string is poor for small $n$ and stable for large $n$.
@@ -187,7 +194,7 @@ The string is poor for small $n$ and stable for large $n$.
 
 ## Open
 
-* The convergence of the risk for `pmden`, and its limit on the line.
+* The convergence of the risk for `pmden`. On the line nothing is shown for its tube, not even in probability: [the theorem there](#1-the-constant) is for a given radius.
 * Is the number of bins of the string $2G\,\Theta n^{1/3}$ to first order? What is the least worst case of a histogram rule near $f$? Can one rule have the constant $C$ at every fixed $f$ and also a bounded worst case?
 
 ## Earlier work
