@@ -213,7 +213,7 @@ must satisfy $|jv-kw|\le v$. All hypotheses hold for $f=\frac12+x$, $b=\lfloor n
   1. *$f$ is smooth, with many observations per bin, $v/(n^{2/3}\log n)\to\infty$, $n^{2/3}\tau\to0$ and $nw\tau\to0$.*
   2. *$f\in H^1[0,1]$ is positive and not uniform, $w$ is in the range of close pairs, $v(n^2w)^{1/3}/(n\log^2n)\to\infty$ and $(n^2w)^{2/3}\tau\to0$.*
 
-  The size $v=\lfloor n/\log n\rfloor$ satisfies the conditions on $b$ and $v$ in both cases (Paper). For $f=\frac12+x$, $\tau=\frac1{n+1}$ and $v=\lfloor n^{9/10}\rfloor$ such fits and choices exist, and the conclusion holds, at $w=(n+1)^{-1/2}$ and at $w=(n+1)^{-3/2}$
+  The size $v=\lfloor n/\log n\rfloor$ satisfies the conditions on $b$ and $v$ in both cases (Lean, [`hold_out_log`](../lean/HoldOut/LogSize.lean) and [`hold_out_short_log`](../lean/HoldOut/LogSize.lean)). For $f=\frac12+x$, $\tau=\frac1{n+1}$ and $v=\lfloor n^{9/10}\rfloor$ such fits and choices exist, and the conclusion holds, at $w=(n+1)^{-1/2}$ and at $w=(n+1)^{-3/2}$
   (Lean, [`linear_hold_out`](../lean/HoldOut/Example.lean), [`linear_hold_out_short`](../lean/HoldOut/Example.lean)). For $0<w\le1$ and $f\in H^1[0,1]$ the choice exists for every list of measurable fits (Lean, [`exists_rule`](../lean/HoldOut/Example.lean)).
 
   Two steps give the theorem. The rule is nearly as good as hindsight over the training fits, at every least width and for every $n$ (Lean, [`selection`](../lean/HoldOut/Choose.lean)). And hindsight loses nothing to first order when $n$ is replaced by $b$ at the same $w$
