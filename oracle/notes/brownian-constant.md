@@ -14,7 +14,8 @@ if there is only one piece). The constant C in the histogram theorem satisfies
 
     0.172709 < C < 0.238192 .
 
-Both endpoints are **Computer-assisted**. Section 3k compares the
+Both endpoints are **Computer-assisted**. The weaker range $0.1131<C<0.32509$ is **Lean**
+([`sharpC_between`](../lean/BrownianRange/Main.lean), section 3a). Section 3k compares the
 polygon at two times using the squared error left over from the
 bin test of section 3j. Section 3i bounds the cost
 of a normal shift by following how the endpoints of the maximizing chord
@@ -25,7 +26,7 @@ between contacts with an exponential smoother. [Section 3m](#3m-following-one-ch
 integrates the savings from five levels of recursive parabolic splits.
 [Section 3n](#3n-an-upper-estimate-for-the-long-gaps) sharpens the cubic cost for long gaps.
 Sections 3d and 3e give the quartic rule and the minimum law used in
-the recursion. Section 3a gives analytic bounds (**Paper**).
+the recursion. Section 3a gives analytic bounds (**Lean** for the upper one, **Paper** for the lower one).
 AI agents [reviewed the original sections 3a through 3h](../reviews/histogram-constants.md).
 A further [independent AI review](../reviews/histogram-constants.md#independent-review-of-the-histogram-bounds)
 covers sections 3i through 3k and the paired confidence limits.
@@ -183,7 +184,8 @@ even Taylor polynomial majorizing exp(-x²/2). It uses π>3.14159265.
 
 ## 3a. Two bounds from smoothing the path
 
-**Paper.** The revised lower bound had one independent AI referee and the upper bound had two. [Reports](../reviews/histogram-constants.md). No human has read this. The bounds are analytic.
+**Lean** for $0.1131<C<0.32509$ ([`sharpC_between`](../lean/BrownianRange/Main.lean)). The [last part of this section](#what-lean-proves) says how that proof differs.
+**Paper** for the lower bound $0.11826$ and for the closed form of the upper bound. The lower bound had one independent AI referee and the upper bound had two. [Reports](../reviews/histogram-constants.md). No human has read this. The bounds are analytic.
 
 **Proposition.** For standard Brownian motion, with finite partitions and the costs above,
 $$
@@ -293,6 +295,17 @@ $$
  =\frac{\log^2 2+\pi^2/12}{16}.
 $$
 The first equality of integrals follows by exchanging the order of integration, and the last evaluation by differentiating the beta integral for $\sin^p x$ twice at $p=0$. Minimize $1/(4h)+h^2D$ at $h^3=1/(8D)$. This proves the upper bound.
+
+### What Lean proves
+
+**Lean.** $0.1131<C<0.32509$ ([`sharpC_between`](../lean/BrownianRange/Main.lean)). Both halves come from a general statement with free parameters, [`lower_bound`](../lean/BrownianRange/Lower.lean) and [`upper_bound`](../lean/BrownianRange/Upper.lean). They use the smoother on $[0,T]$ in place of the whole line.
+
+**Upper bound.** The rule is the one above. The interval is cut into short cells, and each cell with a zero of $R$ gives one knot ([`open_upper`](../lean/BrownianRange/Knots.lean)). On $[0,T]$ the correlation of $R$ is still at most $e^{-2z}$, with no boundary terms ([`resid_corr`](../lean/BrownianRange/NoZero.lean)). [Slepian's inequality](../lean/BrownianRange/Slepian.lean) is proved for the event that all coordinates are positive. Move the covariance in small steps. In each step two coordinates trade separate noise for common noise, and $P(A)P(B)\le\min(P(A),P(B))$ for nested half-lines $A$ and $B$. The integral $\int_0^\infty z\arcsin(e^{-2z})\,dz$ is bounded by twenty terms of the arcsine series, with the rest of the mass put on the next power. Its closed form is not in Lean.
+
+**Lower bound.** Two steps differ from the proof above. The second one costs nearly all of the difference between $0.1131$ and $0.11826$.
+
+* There is no cosine expansion. Let $g$ be the smoothed path, $p=g'$ and $v$ the polygon through the knots. Then $\int v'^2\ge\int(2pv'-p^2)$. Integrate by parts and complete the square in $v-W$. This gives a bound for each path, and its mean is at least $bT/2$ minus the price of the distance from $W$ to $v$ ([`pin_lower`](../lean/BrownianRange/Certificate.lean), [`base_mean`](../lean/BrownianRange/Mean.lean)).
+* The mean of $\max(M_+,M_-)$ is bounded without the law of $Z$ and without time inversion. Only $P(A_X(d)\ge a)\le e^{-2da}$ is used, for each drift alone. The worst joint law makes all maxima of $X$ functions of one uniform variable $u$ and those of $Y$ functions of another, $v$. The other sign uses $1-u$ and $1-v$ ([`worst_coupling`](../lean/BrownianRange/Couple.lean)). The least value over $d$ is then $(x^{2/3}+y^{2/3})^3/(4H^2)$ with $x=-\log u$ and $y=-\log v$. Its mean is $(2+3\,\Gamma(7/3)\Gamma(5/3))/(2H^2)\approx2.612/H^2$ ([`cub_int`](../lean/BrownianRange/Moments.lean)), against the exact $16/(7H^2)\approx2.286/H^2$. The overlap of the signs takes off at least $0.3999/H^2$. In Lean $d$ runs over a grid of $10^6$ points ([`worst_le`](../lean/BrownianRange/Worst.lean)).
 
 ## 3b. The cost between successive contacts
 
