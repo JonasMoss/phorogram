@@ -1,6 +1,12 @@
 # What can greedy splitting miss inside a bin?
 
-**Status.** Paper proofs, [AI-refereed](../reviews/greedy-starts-referee.md), except for the uniformity in section 4. Not in Lean. This strengthens the [stopping-boundary lemma](greedy-cancellation.md). The experiments below use finite grids. The first three sections are deterministic, including for data-dependent targets and menus of cuts.
+**Status.** Paper proofs, [AI-refereed](../reviews/greedy-starts-referee.md), except for the uniformity in section 4. No human has read this. For finite samples, the main claims of sections 1 to 3 are also proved in Lean:
+
+* the factor two, [`gain_le_two_mul`](../lean/Greedy/StuckLinear.lean), and that it is sharp, [`two_is_sharp`](../lean/Greedy/StuckFactor.lean),
+* the stopping rule for monotone targets, [`stuck_of_monotone`](../lean/Greedy/StuckTheorem.lean), and for any menu of cuts, [`stuck_general`](../lean/Greedy/StuckTheorem.lean),
+* the example with a peak, [`peak_example`](../lean/Greedy/StuckPeak.lean).
+
+Not in Lean: the statement for Brownian paths, the cases of equality, infinite trees, the certificate, and section 4. This strengthens the [stopping-boundary lemma](greedy-cancellation.md). The experiments below use finite grids. The first three sections are deterministic, including for data-dependent targets and menus of cuts.
 
 ## 1. A sharp guarantee for a linear target
 
