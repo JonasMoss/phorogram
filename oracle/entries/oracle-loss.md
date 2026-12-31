@@ -249,8 +249,10 @@ $$O+\frac{c\,J^{3/2}}{\sqrt\lambda}+o(\lambda^{-1/2}).$$
 * *All menus.* The formula is also the lower bound for all sets of $\lambda n^{1/3}$ points fixed before the data, with or without a density. So no uneven or
   clustered pattern does better to this order (Lean, [`menu_sharp`](../lean/MenuSharp/Main.lean)). First $\lambda$ is large, then $n$, for all these sets at once.
   Nearly best sets have nearly equal gaps in the local model (Paper, [Corollary 2](../notes/uneven-menus.md#1-results), refereed by an AI agent).
-* *Short menus.* Kogure's bins are not the best menu of their size, if $\varphi$ is differentiable with $\varphi'\ne0$ at $r=6^{-1/3}$ (Paper, not refereed). The best menu has $f\,\varphi'(r)$ constant
-  ([note](../notes/placement.md#1-placement)), Kogure's bins have $r$ constant, and $f$ is not constant where $f'\ne0$. That $\varphi$ is differentiable is not proved.
+* *Short menus.* If $f$ is not uniform, Kogure's bins are not the best menu of their size, or of any size (Paper, not refereed). They have the same $r_0$ everywhere. By [`best_placement`](../lean/GridGeneral/BestMain.lean) the best menu
+  minimizes $f\varphi(r)+\mu r$ at almost every $x$ with $f'\ne0$, for some $\mu>0$. If $r_0$ did so for two values of $f$, then $\varphi$ would have a corner at $r_0$ where the slope jumps up. It has none: with cells of width $h=1/r$, a bin of $k$ cells costs
+  $h^3k^3/12+S^2/k$, where $S$ is a sum of $k$ standard normal variables. So the least cost per cell is a concave function $g(h^3)$, as a mean of minima of affine functions, and $\varphi(r)=r\,g(r^{-3})$ can only have corners where the slope jumps down.
+  Finally $f$ takes more than one value where $f'\ne0$, since $f'=0$ almost everywhere on a level set.
 * *Unknown $f$.* The density of the edges can be estimated from the same sample at no cost to this order
   ([`menu_sample_sharp`](../lean/PhiFinite/LawFinal.lean)).
 * *The constant.* $c=2\beta\,\dfrac{-\zeta(1/2)}{\sqrt{2\pi}}\approx1.165\,\beta$, where $\beta$ measures how much the heights of neighbouring bins differ in the
