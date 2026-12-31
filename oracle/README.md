@@ -19,6 +19,9 @@ for the cube-root limit, ties, sharp rates and multiscale examples.
 - [The taut string histogram](entries/taut-string.md): a rule without tuning, with a proved risk constant that beats every partition fixed before the data
 - [Matching the oracle from the sample](entries/attainment.md) explains when a pilot recovers the oracle risk, and why the number of bins can still differ
 
+- [How much freedom does hindsight need?](entries/freedom.md): limits on information, on changes of bin width and on the allowed cuts, in one table
+- [Equal bins, chosen after seeing the sample](entries/regular.md): the best width and origin, what hindsight gains, and a rule that finds it
+
 Ways to say the same with fewer ideas are collected under [proposals for simplification](simplify/README.md).
 
 ## Manuscripts
@@ -54,7 +57,7 @@ uses a single cross-validated linear spline for all bin caps.
 
 **[Pseudo-regular histograms](note/pseudo-regular.pdf)** · [LaTeX](note/pseudo-regular.tex) · [Technical notes](notes/pseudo-regular.md) · [Lean proofs](lean/PseudoRegular/Plan.md) · [Estimator](sim/pseudo_regular/practical/README.md)
 
-One run buys any number of consecutive equal-width bins. Seeing the
+The [entry](entries/freedom.md#2-runs) has the results. One run buys any number of consecutive equal-width bins. Seeing the
 sample first changes the leading risk at the scale of $n^{1/3}$ runs.
 The paper follows the budget from a single regular grid to the
 unrestricted oracle, including where changes occur and why compulsory
@@ -70,13 +73,13 @@ against individual bins at the same realized budget.
 
 ## Information and adaptive partitions
 
-[The information threshold](notes/information-theorem.md) compares what the final
+The [entry](entries/freedom.md) has the results. These are its sources. [The information threshold](notes/information-theorem.md) compares what the final
 partition learns with what a tree learns when pruning is free. It links the Haar,
 Kakutani and translated-tree proofs, the local 40–60 construction and
 [issue 8](https://github.com/JonasMoss/phorogram/issues/8). [Lean verifies the main information theorem](notes/information-lean.md).
 [The first bits are worth the most](notes/small-rate.md): at a small rate $r$ the gain is of order $\sqrt r$, with an explicit constant, the same for menus and for arbitrary descriptions. [Verified in Lean](lean/Information/SharpRate.lean).
 [A fixed tree gains more slowly](notes/halving-rate.md): for pruned halving the typical order is $r^{2/3}$ (paper proof, checked numerically). [Menus of cuts](notes/menu-rate.md): one formula for the whole curve of risk against information, for every finite menu. One fixed fraction gains $r^{2/3}$, and 40–60 gains $\sqrt r$, because a mirror image is free on average (paper proof, checked by AI referees; for one fraction the rate and its constant, for samples and over all rules for pruning, are in [Lean](lean/OneCut.lean)). [Arithmetic of the cuts](notes/menu-arithmetic.md): halving with 25–75 gains exactly as much as all partitions, but halving with 40–60 gains only $r$ times a power of $\log\frac1r$ (paper proof, checked by an AI referee).
-The [recursive split dictionary results](notes/recursive-phase.md) include the Gaussian risk formula and, with no hypothesis left, the empirical mean formula. The [KMT coupling](../vendor/kmt/README.md) is vendored. [Numerical constants](notes/split-constants.md): halving only costs 3.3 times the free optimum, and for every linear density that is not uniform its scaled risk oscillates in $\log n$ without a limit ([in Lean](lean/Halving.lean)). 40–60 costs 2.0 times and five equally spaced fractions 1.43 times. [Cuts into several pieces](notes/split-patterns.md): the same limit theorem for the mean risk, for every finite menu ([in Lean](lean/Patterns.lean)). On paper it holds almost surely too, and for every menu whose pieces have lengths bounded below. The constant is one number unless all pieces are powers of one ratio. With thirds the risk swings by about 3 percent, with ten equal pieces by a factor of two. [Rate in the number of fractions](notes/split-rate.md): $q$ fractions cost at least $\kappa/q^2$ more than free knots, by a bound for any family with at most $A^N$ partitions with $N$ knots. For $q$ equally spaced fractions the price is at most of order $(\log q)^5/\sqrt q$. All of this is in Lean ([CountGap](lean/CountGap.lean)). [Each further fraction](notes/split-strict.md) lowers the risk strictly, for every non-uniform density in $H^1[0,1]$, also in Lean ([MenuStrict](lean/MenuStrict.lean)). [A rule computed from the sample](notes/class-rule.md) has the risk of the tree oracle to first order, and the same estimate serves every other class of partitions ([in Lean](lean/ClassRule.lean)). The main points are on [one page](notes/tree-histograms.md).
+The [recursive split dictionary results](notes/recursive-phase.md) include the Gaussian risk formula and, with no hypothesis left, the empirical mean formula. The [KMT coupling](../vendor/kmt/README.md) is vendored. [Numerical constants](notes/split-constants.md): halving only costs 3.3 times the free optimum, and for every linear density that is not uniform its scaled risk oscillates in $\log n$ without a limit ([in Lean](lean/Halving.lean)). 40–60 costs 2.0 times and five equally spaced fractions 1.43 times. [Cuts into several pieces](notes/split-patterns.md): the same limit theorem for the mean risk, for every finite menu ([in Lean](lean/Patterns.lean)). On paper it holds almost surely too, and for every menu whose pieces have lengths bounded below. The constant is one number unless all pieces are powers of one ratio. With thirds the risk swings by about 3 percent, with ten equal pieces by a factor of two. [Rate in the number of fractions](notes/split-rate.md): $q$ fractions cost at least $\kappa/q^2$ more than free knots, by a bound for any family with at most $A^N$ partitions with $N$ knots. For $q$ equally spaced fractions the price is at most of order $(\log q)^5/\sqrt q$. All of this is in Lean ([CountGap](lean/CountGap.lean)). [Each further fraction](notes/split-strict.md) lowers the risk strictly, for every non-uniform density in $H^1[0,1]$, also in Lean ([MenuStrict](lean/MenuStrict.lean)). [A rule computed from the sample](notes/class-rule.md) has the risk of the tree oracle to first order, and the same estimate serves every other class of partitions ([in Lean](lean/ClassRule.lean)). The main points are in the [entry](entries/freedom.md#3-cuts-at-a-few-fractions).
 
 ### Tree growth, pruning and minimum widths
 

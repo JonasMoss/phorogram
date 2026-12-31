@@ -115,7 +115,7 @@ The last statement in the box holds even for a density in $C^\infty[0,1]$ that i
 
 > **Every finite menu of cuts costs a fixed percentage, and every new cut lowers it.** A tree histogram starts from $[0,1]$ and cuts recursively at fractions from a finite set $S$. Let the logarithms of the fractions and of their complements generate a dense group. Then the best tree for the sample has $n^{2/3}\,\mathbb EL\to C_S\int(f|f'|)^{2/3}$ with $C_S>C$, the same for all $f$. If $S\subsetneq T$, then $C_T<C_S$.
 
-Cutting at the middle only is the exception: there the scaled risk goes up and down forever for every linear density that is not uniform. One cross-validated spline from the same sample has the risk of the tree oracle for every menu. (`pattern_limit`, `strict_constant`, `linear_no_limit`, `tree_rule`) One page with numbers: [tree-histograms.md](tree-histograms.md).
+Cutting at the middle only is the exception: there the scaled risk goes up and down forever for every linear density that is not uniform. One cross-validated spline from the same sample has the risk of the tree oracle for every menu. (`pattern_limit`, `strict_constant`, `linear_no_limit`, `tree_rule`) With numbers: [the entry](../entries/freedom.md#3-cuts-at-a-few-fractions).
 
 ## The half-line and the line
 

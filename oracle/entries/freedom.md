@@ -8,11 +8,14 @@ A partition chosen after seeing the sample beats every partition fixed before it
 has that result, for a choice without limits. Here the choice is limited. How much of the gain is left?
 
 There are many ways to limit an oracle. We can allow it only a list of partitions, or a few facts about the sample, or a few changes of bin width, or cuts at a few fractions.
-**In all of them the loss runs between the same two ends**, and what matters is the freedom per [natural length](oracle-loss.md#natural-lengths), the distance over which the change in the density stands out from the noise.
-There are about $n^{1/3}$ natural lengths in all. Measured per natural length, the least loss is
+**In all of them the loss is described by a curve that falls towards the same end**, and for most of them what counts is the freedom per [natural length](oracle-loss.md#natural-lengths), the distance over which the change in the density stands out from the noise.
+The number of natural lengths is a multiple of $n^{1/3}$ that depends on $f$. Measured per natural length, the least loss is
 
 * $K\approx0.826$ with no freedom, for the best bins fixed before the data,
 * $C\approx0.220$ with full freedom.
+
+Nats and runs start at the first number. Too few bins or edges can do worse than it, since they cannot even make the bins fixed before the data.
+In the table a budget of "$r$ per natural length" means a multiple $r$ of $n^{1/3}$, up to a factor that depends on $f$.
 
 | What is limited | With little freedom | With much freedom |
 |:--|:--|:--|

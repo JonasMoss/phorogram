@@ -57,7 +57,7 @@ These are easy to state and look hard. They suit the last section of the survey.
 | O2 | What is the best price per bin when $f$ has stationary points? | **Lean** for the loss near them and for scans of growing bins. The step to [selected cuts](oracle/notes/critical-optimum.md#from-scans-to-selected-cuts) is missing | `width-and-price` |
 | O3 | What happens at least width $1/n$ with a price per bin? On which side of the jump is the usual penalty of Rozenholc, Mildenberger and Gather for squared error? | **Paper** in the local model: the bad side. At width $1/n$ the counts are not close to normal | `width-and-price` |
 | O4 | Is the constant of plain greedy splitting really constant? | **Simulation**: a first harmonic is [at most about $3\cdot10^{-5}$](oracle/notes/greedy-profile-constancy.md) | [`greedy`](oracle/entries/greedy.md) |
-| O5 | How fast does the cost of a tree with $q$ allowed split fractions approach that of free cuts? Which $q$ fractions are best? | **Lean**: between $q^{-2}$ and $q^{-1/2}$ up to logarithms. [Simulation](oracle/notes/split-rate.md): near $q^{-1}$ | `split-trees` |
+| O5 | How fast does the cost of a tree with $q$ allowed split fractions approach that of free cuts? Which $q$ fractions are best? | **Lean**: between $q^{-2}$ and $q^{-1/2}$ up to logarithms. [Simulation](oracle/notes/split-rate.md): near $q^{-1}$ | `freedom` |
 | O6 | Are equally spaced allowed edges best at every density of edges, and does the cost decrease with that density? | **Lean**: best [to first order](oracle/entries/oracle-loss.md#3-allowed-edges-fixed-before-the-data) for many edges | `oracle-loss` |
 | O7 | Can a rule match hindsight for equal bins for every $f\in H^1$, to second order? | **Lean** under the smoothness condition (S), which is [sharp for the spline rule](oracle/lean/RegularSecond/Counter/Failure.lean) | `regular` |
 | O8 | How large is the unavoidable loss over a small $H^1$ ball? | **Lean**: [positive for every ball](oracle/entries/attainment.md#7-can-one-sample-size-work-for-a-whole-class) | `attainment` |
@@ -105,11 +105,10 @@ Each needs a small edit in the old text. Do it when the entry is written.
 | Text | What it says | What is true |
 |---|---|---|
 | [`handoff.md`](oracle/notes/handoff.md), [`fine-grid-counts.md`](oracle/notes/fine-grid-counts.md), [`grid-general.md`](oracle/notes/grid-general.md), [`grid-middle-lean-plan.md`](oracle/notes/grid-middle-lean-plan.md) | The order of the count is open for $n^{8/9}\ll G\ll n^2$, or known only up to a logarithm | **Lean** for all grids ([`grid_count_full`](oracle/lean/GridH1/FullCount.lean)) |
-| [`recursive-phase.md`](oracle/notes/recursive-phase.md) | Strict improvement from a larger menu, and the cycle for midpoints, lack formal proofs | **Lean** ([MenuStrict](oracle/lean/MenuStrict.lean), [Halving](oracle/lean/Halving.lean)) |
 | [`normal-limit-lean.md`](oracle/notes/normal-limit-lean.md) | `ArmSmall` and `FlatCompare` are open | **Lean** ([NormalLimitAll](oracle/lean/TameBins/NormalLimitAll.lean), [FlatTheorem](oracle/lean/TameBins/FlatTheorem.lean)) |
 | [`score-knots.md`](oracle/notes/score-knots.md) | Hypothesis (H) is open | **Lean** ([`phi_limit`](oracle/lean/PhiFinite/LawFinal.lean)) |
 | [Issue 12](https://github.com/JonasMoss/phorogram/issues/12) | "The theorem for samples" is a conjecture | **Lean** for a price per bin ([Theorem 2](oracle/entries/width-and-price.md#2-the-jump-at-the-critical-price)). The question about single cuts is answered too (X4) |
-| [Issue 8](https://github.com/JonasMoss/phorogram/issues/8) | Asks whether a finite information rate can attain the oracle | **Lean**: [no](oracle/notes/finite-rate-gap.md) |
+| [Issue 8](https://github.com/JonasMoss/phorogram/issues/8) | Asks whether a finite information rate can attain the oracle | **Lean**: [no](oracle/entries/freedom.md#1-nats) |
 | [Issue 39](https://github.com/JonasMoss/phorogram/issues/39) | First priority is a check of (22) | [Done](oracle/reviews/histogram-constants.md#independent-review-of-the-histogram-bounds) by an AI agent. What is left is F8 |
 
 ## The issues
