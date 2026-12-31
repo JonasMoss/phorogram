@@ -10,6 +10,7 @@ Each entry covers one topic and can be read alone. More are planned in
 
 - [The best partition for the sample](entries/oracle-loss.md): what hindsight gains, and how many bins or allowed edges it takes
 - [Least width and price per bin](entries/width-and-price.md): what it costs to choose the bins by their fit to the data
+- [Choosing the number of fitted bins with a corrected AIC](entries/bin-number.md): how much a fit flatters itself, and when a correction does as well as hindsight
 
 For a fixed number of bins, see the [handoff on fitted splits and heights](note/fixed-bin/README.md)
 for the cube-root limit, ties, sharp rates and multiscale examples.
