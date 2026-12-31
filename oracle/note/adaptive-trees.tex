@@ -93,6 +93,8 @@ Let $p$ be the unique maximizer of $s(1-s)$ over the menu. Assume the population
 Assume the CART margin and the width and price conditions in the two bullets of Theorem~\ref{global}. If $\log p/\log(1-p)$ is irrational, \eqref{risk} holds with $C_{\C}$ given by the direct risk recursion in Section~\ref{cartproof}. There is no differentiability exception. For arithmetic $p$ use the corresponding phase profile at $\log(T\kappa)$ and keep $c_n$ in place of $c$ at positive floors. Only the arithmetic of $p$ enters the phase. The global lower-price divergence assertion is not claimed for CART.
 \end{thm}
 
+For $c>0$ the rate alone, $\E\norm{H-f}_2^2=O(T^{-2})$ for both procedures, both scores and every finite menu, is proved in Lean for densities in $H^1[0,1]$ (\texttt{menu\_usual\_rate} in \texttt{oracle/lean/Greedy/GrownMenu.lean}). The leading constants are not in Lean.
+
 \begin{thm}[Both procedures, small widths]\label{small}
 For any finite menu and either procedure, the following statements need no margin or arithmetic assumption.
 \begin{enumerate}
