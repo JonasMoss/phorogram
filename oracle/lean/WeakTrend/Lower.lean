@@ -16,42 +16,49 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.WeakTrend
 
-variable {n i j K : ℕ} {b x : ℝ} {X : Fin n → ℝ} {l : List ℕ} {B : Bins}
+variable {n i j K : ℕ} {b x δ : ℝ} {X : Fin n → ℝ} {l : List ℕ} {B : Bins}
 
 /-- The count error at a cut is at most the root of the loss. -/
-theorem knot_sq (hB : FreePartition B) (hX : ∀ r, X r ∈ Set.Ioo (0:ℝ) 1)
+theorem knot_sq_cont {f : ℝ → ℝ} (hf : Continuous f) (hB : FreePartition B)
+    (hX : ∀ r, X r ∈ Set.Ioo (0:ℝ) 1)
     (hx : x ∈ Set.Icc (0:ℝ) 1) (hk : ∀ e ∈ B, e.1 < x → e.2 ≤ x) :
-    (leftCDF X x - wcdf b x)^2 ≤ histLoss (wline b) X B := by
+    (leftCDF X x - ∫ z in (0:ℝ)..x, f z)^2 ≤ histLoss f X B := by
   have hi : IntervalIntegrable (histogram X B) volume 0 1 := hB.histogram_integrable X
-  have hs0 : IntervalIntegrable (fun z => (histogram X B z - wline b z)^2) volume 0 1 :=
-    (hB.integrate X (fun c z => (c - wline b z)^2) (by
-      intro c; have := wline_cont b; fun_prop)).1
+  have hs0 : IntervalIntegrable (fun z => (histogram X B z - f z)^2) volume 0 1 :=
+    (hB.integrate X (fun c z => (c - f z)^2) (by
+      intro c; fun_prop)).1
   have hsub : uIcc 0 x ⊆ uIcc (0:ℝ) 1 := by
     rw [Set.uIcc_of_le hx.1, Set.uIcc_of_le zero_le_one]; exact Set.Icc_subset_Icc le_rfl hx.2
   have hs := hs0.mono_set hsub
-  have hg : IntervalIntegrable (fun z => histogram X B z - wline b z) volume 0 x :=
-    (hi.mono_set hsub).sub ((wline_cont b).intervalIntegrable _ _)
-  set I := ∫ z in (0:ℝ)..x, (histogram X B z - wline b z)
-  have h1 : I = leftCDF X x - wcdf b x := by
+  have hg : IntervalIntegrable (fun z => histogram X B z - f z) volume 0 x :=
+    (hi.mono_set hsub).sub (hf.intervalIntegrable _ _)
+  set I := ∫ z in (0:ℝ)..x, (histogram X B z - f z)
+  have h1 : I = leftCDF X x - ∫ z in (0:ℝ)..x, f z := by
     simp only [I]
-    rw [intervalIntegral.integral_sub (hi.mono_set hsub) ((wline_cont b).intervalIntegrable _ _),
-      hB.at_knot (fun r => (hX r).1.le) hx hk, wline_int, wcdf_zero, sub_zero]
-  have h2 : ∫ z in (0:ℝ)..x, (2*I*(histogram X B z - wline b z) - I^2) ≤
-      ∫ z in (0:ℝ)..x, (histogram X B z - wline b z)^2 :=
+    rw [intervalIntegral.integral_sub (hi.mono_set hsub) (hf.intervalIntegrable _ _),
+      hB.at_knot (fun r => (hX r).1.le) hx hk]
+  have h2 : ∫ z in (0:ℝ)..x, (2*I*(histogram X B z - f z) - I^2) ≤
+      ∫ z in (0:ℝ)..x, (histogram X B z - f z)^2 :=
     intervalIntegral.integral_mono_on hx.1 ((hg.const_mul _).sub intervalIntegrable_const) hs
-      fun z _ => by nlinarith [sq_nonneg (histogram X B z - wline b z - I)]
+      fun z _ => by nlinarith [sq_nonneg (histogram X B z - f z - I)]
   rw [intervalIntegral.integral_sub (hg.const_mul _) intervalIntegrable_const,
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const, smul_eq_mul, sub_zero] at h2
-  have h3 : ∫ z in (0:ℝ)..x, (histogram X B z - wline b z)^2 ≤ histLoss (wline b) X B :=
+  have h3 : ∫ z in (0:ℝ)..x, (histogram X B z - f z)^2 ≤ histLoss f X B :=
     intervalIntegral.integral_mono_interval le_rfl hx.1 hx.2
       (ae_of_all _ fun z => sq_nonneg _) hs0
   rw [← h1]
   change 2*I*I - x*I^2 ≤ _ at h2
   nlinarith [mul_nonneg (sub_nonneg.mpr hx.2) (sq_nonneg I)]
 
+theorem knot_sq (hB : FreePartition B) (hX : ∀ r, X r ∈ Set.Ioo (0:ℝ) 1)
+    (hx : x ∈ Set.Icc (0:ℝ) 1) (hk : ∀ e ∈ B, e.1 < x → e.2 ≤ x) :
+    (leftCDF X x - wcdf b x)^2 ≤ histLoss (wline b) X B := by
+  have h := knot_sq_cont (wline_cont b) hB hX hx hk
+  rwa [wline_int, wcdf_zero, sub_zero] at h
+
 /-- A cut with a small error is in a cell near zero. -/
 theorem cut_near (hb : |b| < 2) (hn : 0 < n) (hX : ∀ r, X r ∈ Set.Ioo (0:ℝ) 1)
-    (hx : x ∈ Set.Icc (0:ℝ) 1) (h : |leftCDF X x - wcdf b x| ≤ |b|) (hK : n*|b| + 1 ≤ K)
+    (hx : x ∈ Set.Icc (0:ℝ) 1) (h : |leftCDF X x - wcdf b x| ≤ δ) (hK : n*δ + 1 ≤ K)
     (hj : 0 < j) (hjn : j ≤ n) (h1 : ((j-1:ℕ):ℝ) ≤ n * wcdf b x) (h2 : n * wcdf b x ≤ j) :
     Near K j (lst b hn X) := by
   have hn0 : (0:ℝ) < n := by exact_mod_cast hn
@@ -128,17 +135,20 @@ theorem nearGaps_le (n K : ℕ) (l : List ℕ) : nearGaps n K l ≤ (n:ℝ)^3 :=
     have h1 : (1:ℝ) ≤ p.2 := by exact_mod_cast this.1
     exact ⟨by linarith, by exact_mod_cast this.2.2⟩
 
-/-- The cubes of the bins are at least the gaps between the cells near zero. -/
+/-- The cubes of the bins are at least the gaps between the cells near zero, if the error at each cut
+is at most δ. -/
 theorem bins_ge (hb : |b| < 2) (hn : 0 < n) (hX : ∀ r, X r ∈ Set.Ioo (0:ℝ) 1)
-    (hB : FreePartition B) (hK : n*|b| + 1 ≤ K) (hL : histLoss (wline b) X B ≤ b^2) :
+    (proper : ∀ e ∈ B, 0 ≤ e.1 ∧ e.1 < e.2 ∧ e.2 ≤ 1)
+    (covers : ∀ t ∈ Set.Ico (0:ℝ) 1, ∃ e ∈ B, t ∈ Set.Ico e.1 e.2) (hK : n*δ + 1 ≤ K)
+    (hδ : ∀ e ∈ B, |leftCDF X e.2 - wcdf b e.2| ≤ δ) :
     nearGaps n K (lst b hn X) ≤ ∑ e ∈ B, (n * wcdf b e.2 - n * wcdf b e.1)^3 := by
   classical
   have hn0 : (0:ℝ) < n := by exact_mod_cast hn
   have hmem (e) (he : e ∈ B) : e.1 ∈ Set.Icc (0:ℝ) 1 ∧ e.2 ∈ Set.Icc (0:ℝ) 1 := by
-    have := hB.proper e he
+    have := proper e he
     exact ⟨⟨this.1, by linarith⟩, ⟨by linarith, this.2.2⟩⟩
   have hmono (e) (he : e ∈ B) : n * wcdf b e.1 < n * wcdf b e.2 :=
-    mul_lt_mul_of_pos_left (wcdf_strict hb (hmem e he).1 (hmem e he).2 (hB.proper e he).2.1) hn0
+    mul_lt_mul_of_pos_left (wcdf_strict hb (hmem e he).1 (hmem e he).2 (proper e he).2.1) hn0
   have hpos (e) (he : e ∈ B) : 0 ≤ n * wcdf b e.1 := by
     have := (wcdf_strict hb).monotoneOn ⟨le_rfl, zero_le_one⟩ (hmem e he).1 (hmem e he).1.1
     rw [wcdf_zero] at this; positivity
@@ -158,7 +168,7 @@ theorem bins_ge (hb : |b| < 2) (hn : 0 < n) (hX : ∀ r, X r ∈ Set.Ioo (0:ℝ)
     have hx0 := tk_mem (b := b) hn (show p.2-1 ≤ n by omega)
     have hx1 : tk b n (p.2-1) < 1 := by
       rw [← tk_one hb hn]; exact tk_lt hb hn le_rfl (by omega)
-    obtain ⟨d, hd, hd1, hd2⟩ := hB.covers _ ⟨hx0.1, hx1⟩
+    obtain ⟨d, hd, hd1, hd2⟩ := covers _ ⟨hx0.1, hx1⟩
     have e1 : n * wcdf b d.1 ≤ (p.2:ℝ) - 1 := by
       have h3 := (wcdf_strict hb).monotoneOn (hmem d hd).1 hx0 hd1
       rw [tk_eq hn (by omega), le_div_iff₀ hn0, hk1] at h3; linarith
@@ -174,13 +184,7 @@ theorem bins_ge (hb : |b| < 2) (hn : 0 < n) (hX : ∀ r, X r ∈ Set.Ioo (0:ℝ)
         have : p.2 - 1 < ⌈y⌉₊ := Nat.lt_ceil.mpr (by rw [hk1]; exact e2)
         omega
       have j2 : ⌈y⌉₊ ≤ p.1 := Nat.ceil_le.mpr h4.le
-      have hkn : ∀ e ∈ B, e.1 < d.2 → e.2 ≤ d.2 := fun e he h5 => by
-        rcases hB.sep e he d hd with h6 | h6 | h6
-        · rw [h6]
-        · exact h6.trans (hB.proper d hd).2.1.le
-        · exact absurd h5 (not_lt.mpr h6)
-      refine h _ j1 j2 (cut_near hb hn hX (hmem d hd).2
-        (sq_le_sq.mp ((knot_sq hB hX (hmem d hd).2 hkn).trans hL)) hK (by omega) (by omega) ?_
+      refine h _ j1 j2 (cut_near hb hn hX (hmem d hd).2 (hδ d hd) hK (by omega) (by omega) ?_
         (Nat.le_ceil y))
       have h6 := Nat.ceil_lt_add_one hy0
       rw [Nat.cast_sub (by omega)]; push_cast; linarith
@@ -205,7 +209,15 @@ theorem oracle_lower (hb : |b| < 2) (hn : 0 < n) (hX : ∀ r, X r ∈ Set.Ioo (0
   refine le_ciInf fun ⟨B, hB⟩ => ?_
   simp only
   by_cases hL : histLoss (wline b) X B ≤ b^2/12
-  · have h1 := bins_ge hb hn hX hB hK (hL.trans (by linarith [sq_nonneg b]))
+  · have hδ : ∀ d ∈ B, |leftCDF X d.2 - wcdf b d.2| ≤ |b| := fun d hd => by
+      have p := hB.proper d hd
+      refine sq_le_sq.mp ((knot_sq hB hX ⟨by linarith, p.2.2⟩ fun e he h5 => ?_).trans
+        (hL.trans (by linarith [sq_nonneg b])))
+      rcases hB.sep e he d hd with h6 | h6 | h6
+      · rw [h6]
+      · exact h6.trans p.2.1.le
+      · exact absurd h5 (not_lt.mpr h6)
+    have h1 := bins_ge hb hn hX hB.proper hB.covers hK hδ
     rw [hB.histLoss_cont X (wline_cont b), lossOf]
     calc _ ≤ b^2/12 * (1/((1+|b|/2)^3 * (n:ℝ)^3)) *
           ∑ e ∈ B, (n * wcdf b e.2 - n * wcdf b e.1)^3 := by gcongr
