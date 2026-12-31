@@ -316,6 +316,10 @@ open OracleCount.GridCone
 #check stable_toll_maximal
 #check tollBack.reach_left
 #check stable_toll_back_rate
+#check Route.toll_local_near
+#check stable_toll_sweep
+#check Route.toll_overlap_close
+#check stable_toll_overlap
 #check Route.tollSpan_strip
 #print scaleLoss
 #print priceGain
@@ -2589,3 +2593,32 @@ open OracleCount.GridCone
 #print axioms tollReach.start
 #print axioms tollRun.earlier
 #print axioms tollReach.height
+
+#print axioms Route.toll_edges
+#print axioms Route.toll_edge_starts
+#print axioms Route.toll_edge_mem
+#print axioms Route.toll_local_bend
+#print axioms Route.toll_local_bend_nonneg
+#print axioms Route.toll_local_near
+#print axioms Route.toll_overlap_pin
+#print axioms Route.toll_overlap_cross
+#print axioms Route.toll_overlap_insert
+#print axioms Route.toll_overlap_close
+#print axioms Route.toll_overlap_off
+#print axioms Route.toll_overlap_count
+#print axioms stable_toll_overlap
+#print axioms toll_overlap_scale
+#print axioms toll_overlap_budget
+#print axioms Route.toll_sweep
+#print axioms tollSweepBend.eq
+#print axioms Route.toll_sweep_nonneg
+#print axioms Route.toll_sweep_bend
+#print axioms Route.measurable_tollSweep
+#print axioms tollSweep.congr
+#print axioms tollSweepValue_eq
+#print axioms tollSweepValue_nonneg
+#print axioms measurable_tollSweepValue
+#print axioms stable_toll_sweep
+#print axioms tollSweepStat.diff
+#print axioms tollSweepStat.mono
+#print axioms tollSweepStat.bound

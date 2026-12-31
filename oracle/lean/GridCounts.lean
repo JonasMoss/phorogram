@@ -91,6 +91,17 @@ public import GridCounts.StableTollMaximal
 public import GridCounts.StableTollMaximalProb
 public import GridCounts.StableTollBack
 public import GridCounts.StableTollBackRate
+public import GridCounts.StableTollLocalBend
+public import GridCounts.StableTollSweep
+public import GridCounts.StableTollSweepMeas
+public import GridCounts.StableTollSweepStat
+public import GridCounts.StableTollSweepProb
+public import GridCounts.StableTollOverlap
+public import GridCounts.StableTollOverlapClose
+public import GridCounts.StableTollEdgeStarts
+public import GridCounts.StableTollOverlapOff
+public import GridCounts.StableTollOverlapScale
+public import GridCounts.StableTollOverlapProb
 public import GridCounts.StableScaleProfile
 public import GridCounts.StableLongBridgeSigned
 public import GridCounts.StablePriceAttackSigned
