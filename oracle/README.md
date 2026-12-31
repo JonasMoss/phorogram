@@ -16,6 +16,8 @@ Each entry covers one topic and can be read alone. More are planned in
 - [Histogram trees grown from the data](entries/fitted-trees.md): when CART has the rate $n^{-2/3}$, and why pruning cannot repair its cuts
 - [The taut string histogram](entries/taut-string.md): a rule without tuning, with a proved risk constant that beats every partition fixed before the data
 - [Matching the oracle from the sample](entries/attainment.md): when a pilot recovers the oracle risk, and why the number of bins can still differ
+- [How much freedom does hindsight need?](entries/freedom.md): limits on information, on changes of bin width and on the allowed cuts, in one table
+- [Equal bins, chosen after seeing the sample](entries/regular.md): the best width and origin, what hindsight gains, and a rule that finds it
 
 For a fixed number of bins, see the [handoff on fitted splits and heights](note/fixed-bin/README.md)
 for the cube-root limit, ties, sharp rates and multiscale examples.
@@ -45,10 +47,7 @@ The entries and the [survey](survey.md) use these letters with these meanings on
 *Oracle* means the best histogram over all partitions, chosen with $f$ and the sample known. *Hindsight* means the best one of a given list, chosen in the same way.
 *Pilot* means an estimate of $f$ that is used to choose the bins.
 
-The Lean files and the older notes still write $\lambda$ or $l$ for the budget, and $L$ for the critical price.
-
-- [How much freedom does hindsight need?](entries/freedom.md): limits on information, on changes of bin width and on the allowed cuts, in one table
-- [Equal bins, chosen after seeing the sample](entries/regular.md): the best width and origin, what hindsight gains, and a rule that finds it
+The Lean files and the older notes still write $\lambda$ or $l$ for the budget, $L$ for the critical price, and $G$ for the number of cells of a grid.
 
 Ways to say the same with fewer ideas are collected under [proposals for simplification](simplify/README.md).
 

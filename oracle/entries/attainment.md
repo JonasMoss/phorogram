@@ -167,26 +167,17 @@ The [paper proof](../notes/two-theorems.md) uses another [pilot from counts](../
 
 ## 4. Risk and bin counts answer different questions
 
-The counts of the oracle itself are in [What the best partition looks like](best-partition.md).
-
 **Lean** ([`uniform_rule`](../lean/Uniform/Rule.lean), [`FittedRule`](../lean/SharpCount/ContentsRules.lean)).
 Choose a free fit to the cross-validated spline within $n^{-3}$. One such rule works for every fixed
 $H^1[0,1]$ density and gives the following limits almost surely along an iid sequence.
 $$
 n^{2/3}L(\widehat H)\to CJ,\qquad
-\frac{k(\widehat H)}{n^{2/3}}\to\kappa\int_0^1(f|f'|)^{1/3}.
+\frac{k(\widehat H)}{n^{2/3}}\to\kappa\int_0^1(f|f'|)^{1/3},
 $$
-Here $k$ counts occupied bins and $\kappa>0$ (Lean, [`countC_pos`](../lean/SharpCount/KappaConst.lean)).
-For nonuniform $f$ the proportions of occupied bins containing $j$ observations converge in total
-variation to $e^{-j}j^{j-1}/j!$, $j\ge1$. The proof counts contacts of the empirical and fitted distribution
+where $k$ counts occupied bins. For nonuniform $f$ the shares of occupied bins with $j$ observations, $j\ge1$, converge in total
+variation to the Borel law. These are the limits that the oracle has, by [Theorems 1 and 2 on the best partition](best-partition.md#1-the-number-of-bins). The proof counts contacts of the empirical and fitted distribution
 functions. Small changes in loss alone cannot control how many contacts are missed. See [the count argument](../notes/attainment.md)
 and the [Lean proof guide](../lean/SharpCount.lean).
-
-**Lean** ([`oracle_count_ae`](../lean/AlmostSure/FinalMain.lean), [`oracle_contents_ae`](../lean/AlmostSure/FinalMain.lean)).
-The same count and contents limits hold almost surely for every sequence of partitions within deterministic
-tolerance $0\le\tau_n=o(n^{-7/3})$ of $L_*$, again requiring nonuniformity for the contents. The
-tolerance is on the loss against $f$. For the spline rule the tolerance is on the squared distance
-to the spline.
 
 **Lean** ([`projected_pilot`](../lean/GeneralPilot/Pilot.lean), [`sharp_count_mean`](../lean/SharpCount/SharpMean.lean)).
 Start with any pilot as in section 1 satisfying the risk condition in (1). Project it once onto continuous
@@ -198,11 +189,8 @@ by a random variable of mean tending to zero. Only the pilot uses the spline gri
 **The two requirements differ.** For nonuniform $f$ the fast grid
 rule has at most $2\sqrt n$ bins, so its count divided by $n^{2/3}$ tends to zero, although it reaches the same risk.
 
-**Lean** ([`reflected_ratio_one`](../lean/GridCounts/RatioOne.lean)). When both fits use the same
-regular grid, the reflected Gaussian pilot recovers the oracle's occupied count to vanishing relative
-error in probability, even allowing all ties. See [the first row of the grid comparison](../notes/ratio-one-general.md)
-for the density, bandwidth and grid assumptions. The proof compares both counts with the same sum of
-local Gaussian means.
+When both fits use the same regular grid, a Gaussian kernel pilot can still recover the oracle's count. The entry on the best partition has
+[the theorem and its limits](best-partition.md#5-edges-on-a-grid).
 
 ## 5. Tails and jumps
 

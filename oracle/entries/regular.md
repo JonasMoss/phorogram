@@ -19,17 +19,17 @@ $X_1,\dots,X_n$ are independent with density $f$ on $[0,1]$. $H_m$ is the histog
 $$
 R^*=\inf_{m\ge1}\mathbb E L_m,\qquad \Gamma_n=R^*-\mathbb E\inf_{m\ge1}L_m .
 $$
-$R^*$ is the loss of the best number of bins fixed beforehand and $\Gamma_n$ is the **hindsight gain**. The conditions are
+$R^*$ is the loss of the best number of bins fixed beforehand and $\Gamma_n$ is the **hindsight gain**. The [common table](../README.md#symbols) has the symbols shared by all entries. The conditions are
 
 * **(A)** $f\in H^1[0,1]$ is not constant.
-* **(S)** For some $C$ and all $0<t\le1$, $\int_0^{1-t}(f'(x+t)-f'(x))^2dx\le Ct$. Kinks are allowed. A bounded second derivative is enough.
+* **(S)** For some $a$ and all $0<t\le1$, $\int_0^{1-t}(f'(x+t)-f'(x))^2dx\le at$. Kinks are allowed. A bounded second derivative is enough.
 
 With $m_0=(\frac n6\int f'^2)^{1/3}$, the scale of the gain is
 $$
 \gamma_n=\Bigl(\int f^2\Bigr)^{1/2}\frac{\sqrt{m_0\log m_0}}n .
 $$
 
-The best number of bins is about $m_0$, and $n^{2/3}R^*\to\frac3{2\sqrt[3]6}\bigl(\int f'^2\bigr)^{1/3}$ under (A) (Lean, [`equal_limit`](../lean/FixedPlaces/Main.lean)). Hindsight has the same limit (Lean, [`subcritical_oracle`](../lean/PseudoRegular/StageB.lean) with one run).
+The best number of bins is about $m_0$, and $n^{2/3}R^*\to C_{\rm fix}\bigl(\int f'^2\bigr)^{1/3}$ under (A) (Lean, [`equal_limit`](../lean/FixedPlaces/Main.lean)). Hindsight has the same limit (Lean, [`subcritical_oracle`](../lean/PseudoRegular/StageB.lean) with one run).
 So the relative saving is about $\frac23(\int f^2)^{1/2}\sqrt{\log m_0/m_0}$ when $\Gamma_n\approx\gamma_n$. For $f=6x(1-x)$ and $n=5\cdot10^5$, where $m_0=100$, this is 16 percent.
 
 ## Results
@@ -57,13 +57,13 @@ Let $g$ be the least squares linear spline with $\lceil cn^{1/4}\rceil$ equal ce
 **Theorem 3 (hindsight can be found)** (Lean, [`exact_choice_unit_rate`](../lean/RegularSecond/Other/Recovery.lean)). *Assume (A) and (S). There is $p>0$ such that for all large $n$, except with probability at most $n^{-p}$, the spline rule has one minimizer, and this is the only $m\ge1$ with the least loss for the sample.*
 
 How do other rules compare? Give a rule the **share** $\rho$ if its loss is $R^*-\rho\,\gamma_n$ to first order in $\gamma_n$. Hindsight has share $1$, and a rule with a negative share does worse than the best fixed number.
-Write $r=\int f f'^2/(\int f'^2\int f^2)$. All rows assume (A) and (S).
+Write $u=\int f f'^2/(\int f'^2\int f^2)$. All rows assume (A) and (S).
 
 | Rule | Share | In which sense | Status |
 |:--|--:|:--|:--|
 | A [weighted average of several splines](../sim/regular/aggregate/regular.py) as $g$ | $1$ | expected loss | Lean, [`gain_empirical_unit`](../lean/RegularSecond/Aggregate/Gain.lean) |
 | Biased cross-validation | $3/\sqrt{10}\approx0.95$ | in probability | Lean, [`ranking_unit`](../lean/RegularSecond/Noise/Main.lean) |
-| Leave-one-out cross-validation | $-(1+3r)^{-1/2}$ | expected loss | Lean, [`squared_costs`](../lean/RegularSecond/AIC/Squared.lean) |
+| Leave-one-out cross-validation | $-(1+3u)^{-1/2}$ | expected loss | Lean, [`squared_costs`](../lean/RegularSecond/AIC/Squared.lean) |
 | AIC, with likelihood loss and its own $\gamma_n$ | $-\frac12$ | expected loss, $f\ge c>0$ | Lean, [`classical_cost`](../lean/RegularSecond/AIC/LogCosts.lean) |
 
 The [survey](../survey.md#equal-bins-aic-and-hindsight) treats the last two rows in full, with numbers for real sample sizes. The [table of selectors](../notes/regular-results.md) has all rules, on all domains, with what each needs.
@@ -71,7 +71,7 @@ A share below one also means that the hindsight grid is almost never found (Lean
 
 **The spline rule needs (S) too.** For each $c$ there is an $f\ge\frac12$ just outside (S) for which its regret divided by $\gamma_n$ tends to infinity in probability along a subsequence (Lean, [`spline_sharp`](../lean/RegularSecond/Counter/Failure.lean)).
 
-**The limits come slowly.** In simulations hindsight gains $0.65\,\gamma_n$ at $n=4000$ and $0.70\,\gamma_n$ at $n=10^5$ for $f=6x(1-x)$. The spline rule gains $0.60\,\gamma_n$ and $0.69\,\gamma_n$ there with the best of three multipliers $c$ (Simulation, [table](../notes/regular-without-pilot.md#6-simulation)).
+**The limits come slowly.** In simulations hindsight gains $0.65\,\gamma_n$ at $n=4000$ and $0.70\,\gamma_n$ at $n=1.1\cdot10^5$ for $f=6x(1-x)$. The spline rule gains $0.60\,\gamma_n$ and $0.69\,\gamma_n$ there with the best of three multipliers $c$ (Simulation, [table](../notes/regular-without-pilot.md#6-simulation)).
 But $c$ matters at these sizes, and no single one is best for all densities.
 
 ### The origin, and densities on the line
@@ -81,7 +81,7 @@ On the line, or the half-line, a grid has a width $h>0$, and on the line also an
 * **A free origin adds nothing to first order in $\gamma_n$.** Under (S), $\Gamma_n/\gamma_n\to1$ for the widths $h=1/m$ alone, with $m$ a positive integer and origin zero. The same holds for all widths, and for all widths and origins, if also $\mathbb E(\log^+|X|)^{1/4}<\infty$ (Lean, [`hindsight_line`](../lean/RegularSecond/LineFormula/Hindsight.lean)).
 * **Under (S) the integer grids are enough.** The best expected loss over $h=1/m$ and over all grids differ by $o(\gamma_n)$ (Lean, [`integer_menu_cost`](../lean/RegularSecond/LineFormula/Menus.lean)). Without (S) this can fail (Lean, [`separation`](../lean/RegularSecond/Split/Main.lean)).
 * **The moment condition is about far away data.** With all widths allowed, a tiny change of width moves the edges far out a lot. If $f\in H^1$ has $\mathbb E(\log^+|X|)^{1/4}<\infty$ the gain is $O(\gamma_n)$ (Lean, [`threshold_upper`](../lean/RegularSecond/Upper/Threshold.lean)). For each smaller power there is an $f$ with a gain of at least $n^{-5/6+c}$, $c>0$ (Lean, [`threshold_sharp`](../lean/RegularSecond/Sharp/Moment.lean)).
-* **Rules.** A spline rule finds the hindsight grid among $h=1/m$ here too (Lean, [`exact_choice_line`](../lean/RegularSecond/LineSpline/Main.lean), with a mild condition on tails for the plain version). A rule that also picks one of eight origins matches hindsight on that family to first order in $\gamma_n$ (Lean, [`eight_phase_discrete`](../lean/RegularSecond/Aggregate/PhaseNoMoment.lean)). For any fixed finite number of origins see the [note](../notes/regular-finite-phase.md) (Paper).
+* **Rules.** A spline rule finds the hindsight grid among $h=1/m$ here too (Lean, [`exact_choice_line`](../lean/RegularSecond/LineSpline/Main.lean), for the plain version if $\int|f'|<\infty$ or $\mathbb E(\log^+|X|)^{1/2}<\infty$. The version that leaves out the pairs $i=j$ needs neither). A rule that also picks one of eight origins matches hindsight on that family to first order in $\gamma_n$ (Lean, [`eight_phase_discrete`](../lean/RegularSecond/Aggregate/PhaseNoMoment.lean)). For any fixed finite number of origins see the [note](../notes/regular-finite-phase.md) (Paper, not refereed).
 
 ## Why
 
@@ -106,7 +106,7 @@ The [paper](../note/regular-grid.pdf) has the first results on width and origin.
 ## Open
 
 * Can a rule match hindsight to first order in $\gamma_n$ for *every* $f\in H^1[0,1]$? Probably not. Outside (S) a small wave in $f$ can move the best $m$, and it may be too weak to be seen in the data.
-* For slopes with a smoothness exponent below $\frac12$ there is an upper bound for $\Gamma_n/\gamma_n$ between $1$ and $2/\sqrt3$ (Lean, [Modulus](../lean/RegularSecond/Modulus/Main.lean)). Is it attained?
+* Let $0<b\le\frac12$, and let the integral in (S) be at most of order $t^{2b}$. Then $\limsup\Gamma_n/\gamma_n\le\sqrt{\frac43(1-\frac b2)}$ (Lean, [`gain_unit`](../lean/RegularSecond/Modulus/Main.lean)). This is $1$ under (S), and tends to $2/\sqrt3$ as $b\to0$. Is it attained for $b<\frac12$?
 
 ## Earlier work
 
