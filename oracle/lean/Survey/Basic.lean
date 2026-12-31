@@ -1,6 +1,7 @@
 import SharpRisk.Main
 import AlmostSure.Basic
 import Budget.Defs
+import SharpCount.Basic
 
 /-! # The words of the survey
 
@@ -224,6 +225,38 @@ theorem hasRisk_iff {L : ∀ n, Sample n → ℝ} {a : ℝ} : HasRisk f L a ↔
     (∀ᶠ n in atTop, Integrable (L n) (sampleLaw f n)) ∧
       Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, L n X ∂sampleLaw f n) atTop (𝓝 a) := by
   simp only [HasRisk, samples_eq]
+
+/-- `Likely` is the notion of the libraries, where the event is asked to contain a measurable one. -/
+theorem likely_iff (hf : Density f) {P : ∀ n, Sample n → Prop} : Likely f P ↔ SharpCount.WHP f P := by
+  simp only [Likely, samples_eq]
+  constructor
+  · intro h δ hδ
+    filter_upwards [h.eventually_le_const (ENNReal.ofReal_pos.mpr hδ)] with n hn
+    refine ⟨(toMeasurable (sampleLaw f n) {X | ¬ P n X})ᶜ, (measurableSet_toMeasurable _ _).compl,
+      ?_, fun X hX => ?_⟩
+    · rw [compl_compl, measureReal_def, measure_toMeasurable]
+      exact ENNReal.toReal_le_of_le_ofReal hδ.le hn
+    · by_contra h1
+      exact hX (subset_toMeasurable _ _ h1)
+  · intro h
+    refine ENNReal.tendsto_nhds_zero.mpr fun ε hε => ?_
+    obtain ⟨δ, hδ, h1⟩ := ENNReal.lt_iff_exists_nnreal_btwn.mp hε
+    filter_upwards [h δ (by exact_mod_cast hδ)] with n h4
+    obtain ⟨E, -, h2, h3⟩ := h4
+    have := GeneralPilot.sampleLaw_prob hf.h1 n
+    have h5 : {X | ¬ P n X} ⊆ Eᶜ := fun X hX hE => hX (h3 X hE)
+    refine (measure_mono h5).trans (le_trans ?_ h1.le)
+    rw [← ENNReal.ofReal_coe_nnreal]
+    exact (ENNReal.le_ofReal_iff_toReal_le (measure_ne_top _ _) δ.2).mpr h2
+
+/-- If a limit is positive, the means exist from some n on. -/
+theorem HasRisk.of_pos {L : ∀ n, Sample n → ℝ} {a : ℝ} (ha : 0 < a)
+    (h : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, L n X ∂samples f n) atTop (𝓝 a)) :
+    HasRisk f L a := by
+  refine ⟨(h.eventually_const_lt ha).mono fun n hn => ?_, h⟩
+  by_contra hi
+  rw [integral_undef hi, mul_zero] at hn
+  exact hn.false
 
 theorem line_density : Density line := density_iff.mpr density_h1
 
