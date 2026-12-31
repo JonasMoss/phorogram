@@ -375,3 +375,8 @@ globs = ["LinearStudy.+"]
 name = "LinearTime"
 srcDir = "oracle/lean"
 globs = ["LinearTime.+"]
+
+[[lean_lib]]
+name = "BrownianC"
+srcDir = "oracle/lean"
+globs = ["BrownianC.+"]
