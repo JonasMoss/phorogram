@@ -1,10 +1,11 @@
 import Greedy.GrownExample
+import Greedy.GrownRows
 
 /-! # Axiom audit for the trees grown from a sample
 
-Theorem 1 (upper parts and part 2), the first row of Theorem 2, Theorem 3 and the first case of
-Theorem 4 of oracle/entries/fitted-trees.md. The model is in Greedy/Grown.lean, and the examples for
-1/2 + x are in Greedy/GrownExample.lean. -/
+Theorem 1, the first row and the lower bounds without a floor in Theorem 2, Theorem 3 and the first
+case of Theorem 4 of oracle/entries/fitted-trees.md. The model is in Greedy/Grown.lean, and the examples for
+1/2 + x are in Greedy/GrownExample.lean and at the end of Greedy/GrownOnly.lean. -/
 
 open GrownTree
 
@@ -13,6 +14,11 @@ open GrownTree
 #check @real_order
 #check @balance_rate
 #check @menu_usual_rate
+#check @no_floor
+#check @no_floor_risk
+#check @usual_rate_iff
+#check @real_no_floor
+#check @real_no_floor_risk
 
 #print axioms treeLoss_eq
 #print axioms lsScore_eq
@@ -29,3 +35,9 @@ open GrownTree
 #print axioms menu_usual_rate
 #print axioms line_smooth
 #print axioms fits_exist
+#print axioms poor_event
+#print axioms no_floor
+#print axioms no_floor_risk
+#print axioms usual_rate_iff
+#print axioms real_no_floor
+#print axioms real_no_floor_risk

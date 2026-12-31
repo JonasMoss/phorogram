@@ -12,7 +12,7 @@ IDs starting with B, T, G, C, A and W stand for the entries. F, D and Z are the 
 
 **The rule.** Every claim in the entries should be in Lean in the end, except perhaps bounds that rest on large numerical searches. When a row is done, delete it here and put the declaration in the entry. When a row turns out to be wrong or much harder, say so here.
 
-**Running now.** T2, C4, B5 and B3 (likelihood). Done so far: G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2, A1, and B3 for least squares. T1 gave the [model of a tree grown from a sample](Greedy/Grown.lean).
+**Running now.** T5, T3b and T3; W1, W2b and A2; C7, C5 and C6; B5. Done so far: T2 for samples, B3, B4, most of C4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2 and A1.
 
 ## Shared machinery
 
@@ -21,7 +21,7 @@ IDs starting with B, T, G, C, A and W stand for the entries. F, D and Z are the 
 | Trees grown by a greedy rule, with pruning (**built**) | T2, T3, T3b, T12 | [`Grown`](Greedy/Grown.lean) for finite trees, [`Greedy`](Greedy/RateTree.lean) for splitting with $f$ known |
 | Entropy bounds for tree menus, with noise in all boxes | T4, T5, T6, T7c | [`pruning_count`](HaarRisk/KnotTreeCount.lean), [`poisson_occTest`](HaarRisk/Occupancy.lean) |
 | The noise at the ends of a bin, for CART | T2, T3, T10 | [`quiet_prob`](PhiFinite/Quiet.lean) |
-| A Brownian local limit for several fitted cuts | B3, B4 | [`cube_root_correction`](HistogramAIC/Calibration.lean) |
+| A Brownian local limit for several fitted cuts | (**built**, [`factor_four_log`](FactorFour/LikeMain.lean)) F3 | [`cube_root_correction`](HistogramAIC/Calibration.lean) |
 | The loss curve at an exact number of bins | B5, B8, B13, B6 | [`support_interior`](HistogramAIC/Support.lean) |
 | The constant C as a Brownian limit (**built**) | C4, C7, T9 | [`sharpC_brownian`](BrownianC/Main.lean) |
 | Renewal for random cuts | G9, G10, T8, T9 | [`renewal_limit`](OneCut/Renewal.lean) |
@@ -33,7 +33,7 @@ In this order. C2 is done together with C1 and counts as one item, so there are 
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| T2 | [fitted-trees](../entries/fitted-trees.md) §1 (Theorem 1 part 3, "only if" in part 1, lower bound in Theorem 2), §4 (growth in M) | CART without a floor loses a factor of order (log log n)^(2/3), however it is pruned. | [`exists_classicalKMT`](HaarRisk/PaperKmt.lean), [`survival`](Penalised/Survival.lean), [`quiet_prob`](PhiFinite/Quiet.lean) | An upper bound for a Brownian peak that is quiet on one side, one large swing per dyadic scale, and the charging argument. [`survival`](Penalised/Survival.lean) bounds the wrong side. | L | none |
+| T2 | [fitted-trees](../entries/fitted-trees.md) §4 (growth in M) | In the local model with M random cuts per bin, the best pruning costs at least order (log log M)^(2/3) per unit of length. The version for samples, in §1, is done. | [`peak_rare`](Greedy/NoiseCount.lean), [`cost_lower`](Greedy/GrownCost.lean) | A model of the tree in the local model with random candidates. The estimates for the noise can be reused. | M | none |
 
 ## Group 2: next
 
@@ -66,11 +66,11 @@ B9 and B10 wait for B6, which is in group 4.
 | B5 | [bin-number](../entries/bin-number.md) §1, §2 (Theorem 2, part 1); also [width-and-price](../entries/width-and-price.md) §4 | At least widths of order n^(-1/3) the perfect correction matches hindsight, through a curve in the number of bins. | [`support_interior`](HistogramAIC/Support.lean), [`repair_bracket`](HistogramAIC/ReserveBracket.lean), [`oracle_limit`](HistogramAIC/FullRange.lean) | An exact number of bins for samples, the packed end of the curve, and control over all numbers of bins. | L | none |
 | B8 | [bin-number](../entries/bin-number.md) §3, Theorem 4 | Two halves pick the number of bins; equal bins may be added. | [`paired_mean`](HistogramAIC/Pairs.lean) | The limit of the paired score. | M | B5 |
 | B13 | [bin-number](../entries/bin-number.md) §5, last bound **Computer-assisted** | At fixed relative width the largest number of bins gives equal bins, and hindsight avoids it for c up to 1/12. | [`count_bound`](HistogramAIC/CountRange.lean), [`fixed_bound`](HistogramAIC/CountRange.lean) | The curve near its end; an Airy estimate for the last bound. | L | B5 |
-| T3 | [fitted-trees](../entries/fitted-trees.md) §1, Theorem 2 | The matching upper bound, with log log n. | Nothing direct | Sum the end losses over all scales. | L | T2 |
+| T3 | [fitted-trees](../entries/fitted-trees.md) §1, Theorem 2 | The matching upper bound, with log log n. | Nothing direct | Sum the end losses over all scales. | L | none |
 | T6 | [fitted-trees](../entries/fitted-trees.md) §3 | Likelihood with a high price needs no floor. | [`poisson_occTest`](HaarRisk/Occupancy.lean) | Likelihood tails in very short bins. | L | none |
 | T7c | [fitted-trees](../entries/fitted-trees.md) §3 | The usual rate above the critical price, failure below it. | [`mean_subadditive`](Penalised/Mean.lean) | Gaussian concentration and transfer to samples. | L | none |
 | T9 | [fitted-trees](../entries/fitted-trees.md) §4 | One limit constant for each M, strictly above the best partition. | [`converge`](Patterns/Renewal.lean) | Renewal for cuts that depend on the noise. | L | G9 |
-| T10 | [fitted-trees](../entries/fitted-trees.md) §4 | Cuts kept away from the ends lose of order √ε (reports not kept). | Nothing direct | Recover the written proof, then the end estimate. | L | T2 |
+| T10 | [fitted-trees](../entries/fitted-trees.md) §4 | Cuts kept away from the ends lose of order √ε (reports not kept). | Nothing direct | Recover the written proof, then the end estimate. | L | none |
 | T13 | [fitted-trees](../entries/fitted-trees.md) §5, **Computer-assisted** | CART in blocks costs at least 3.020 at any depth. | [`two_steps`](HaarRisk/CartTwo.lean), [`tubes`](HaarRisk/CartTwo.lean) | The expectation bounds, now inputs. | L | T12 |
 | G6 | [greedy](../entries/greedy.md) §4, Theorem 4, "only if" | Without the right starts the constant is not reached. | [`common_generation_iff`](Greedy/Starts.lean) | A strict lower bound for one shared generation. | L | none |
 | G7 | [greedy](../entries/greedy.md) §4 | The same for other densities, through local lines. | [`sharp_with_one`](Greedy/Theorem.lean) | Blocks and the change between them. | L | none |
@@ -100,7 +100,7 @@ Very large, frozen, or of low value.
 | G8 | [greedy](../entries/greedy.md) §2 | The constant with a phase; averages converge. | [`scaled_binLoss`](Greedy/Affine.lean) | Rests on two drafts that must be settled first. | XL | none |
 | W8 | [width-and-price](../entries/width-and-price.md) §3 | The shape of the loss, with a Bessel function. | [`positive_scan`](Penalised/FastScanCompact.lean) | A full limit law in the window. | XL | W7 |
 | W4 | [width-and-price](../entries/width-and-price.md) §1 | Pooling jumps, a given number of bins, local tests, the four-lattice bound. | See the Lean list in the entry | Thread Z1, frozen. Low value. | L | W3 |
-| F3 | [THREADS](../../THREADS.md) row F3 | The limit law of cuts and heights for a fixed number of bins. [Notes I to VI](../note/fixed-bin/README.md#where-to-resume). | [`cube_root_correction`](HistogramAIC/Calibration.lean); the degree-six example is in Lean | A limit theorem for the maximum of several cuts. Proofs not inspected. | L | B3 |
+| F3 | [THREADS](../../THREADS.md) row F3 | The limit law of cuts and heights for a fixed number of bins. [Notes I to VI](../note/fixed-bin/README.md#where-to-resume). | [`cube_root_correction`](HistogramAIC/Calibration.lean); the degree-six example is in Lean | A limit theorem for the maximum of several cuts. Proofs not inspected. | L | none |
 | D1 | [THREADS](../../THREADS.md) row D1 | Four theorems on [forests](../../forest/README.md). Undecided as a chapter. | Nothing direct for forests | Everything. Proofs not inspected; size is a guess from the statements. | L | none |
 | Z3 | [THREADS](../../THREADS.md) row Z3 | Bin counts of a pilot and the oracle on finer grids. **Lean, conditional** on (J), no jump at price zero. | More than ten equivalent forms of (J) | (J) has no proof on paper either, so this is research. | XL | none |
 | Z5 | [THREADS](../../THREADS.md) row Z5 | Largest and smallest counts on fine grids. [What remains](../notes/grid-subdivisions.md). | See the note | Proofs not inspected. | L | none |
