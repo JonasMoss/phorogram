@@ -552,3 +552,13 @@ globs = ["StringShare.+"]
 name = "StringEnds"
 srcDir = "oracle/lean"
 globs = ["StringEnds.+"]
+
+[[lean_lib]]
+name = "MenuOrder"
+srcDir = "oracle/lean"
+globs = ["MenuOrder.+"]
+
+[[lean_lib]]
+name = "ScanCount"
+srcDir = "oracle/lean"
+globs = ["ScanCount.+"]

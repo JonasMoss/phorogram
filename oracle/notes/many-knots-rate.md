@@ -1,6 +1,6 @@
 # The rate for many knots
 
-**Status.** Complete proofs on paper, written by an AI agent. Two other agents refereed them, one the [upper bound](../reviews/many-knots-upper-referee.md) (Theorems 1 and 3) and one the [lower bound](../reviews/many-knots-lower-referee.md) (Theorem 2). Neither found an error in a proof. Their small repairs are made here. No human has read the proofs. Lean has only the case $G=\lfloor\lambda T\rfloor$ of the corollary with $\lambda$ fixed, see [there](#in-lean). This is M10 of [menu-plan.md](menu-plan.md). The simulation in section 6 (two linear densities, equal grids) agrees with both halves. For $n=10^3$ it also shows the break at $G\approx n$.
+**Status.** Complete proofs on paper, written by an AI agent. Two other agents refereed them, one the [upper bound](../reviews/many-knots-upper-referee.md) (Theorems 1 and 3) and one the [lower bound](../reviews/many-knots-lower-referee.md) (Theorem 2). Neither found an error in a proof. Their small repairs are made here. No human has read the proofs. Theorem 2 is also proved in Lean, by [another argument](#55-the-proof-in-lean) that covers every $G\ge T$. The upper bound for equal grids is proved in Lean too, for all $n\ge1$ and $G\ge T$, again by [another argument](#45-the-proof-in-lean). Theorem 1 for general $d$-fine sets is **Paper**. This is M10 of [menu-plan.md](menu-plan.md). The simulation in section 6 (two linear densities, equal grids) agrees with both halves. For $n=10^3$ it also shows the break at $G\approx n$.
 
 Notation: $T=n^{1/3}$. $f$ is a density in $H^1[0,1]$, $Q=\int f'^2$, $V=\int|f'|\le\sqrt Q$, $M=\sup f$, so $1\le M\le1+\sqrt Q$. $X_1,\dots,X_n$ is the sample, $F_n$ and $F$ are the distribution functions and $E=F_n-F$. The loss of a partition $\pi$ is $L(\pi)=\int(H_\pi-f)^2$. $L_*$ is the infimum over all finite partitions, $L_S$ the infimum over those with knots in $S$, and $L_G=L_S$ for $S=\{0,\frac1G,\dots,1\}$. We always assume $0,1\in S$. Call $S$ **$d$-fine** if it meets every closed interval of length $d$ in $[0,1]$.
 
@@ -32,7 +32,11 @@ $$\mathbb E(L_S-L_*)\ge c\,(nG)^{-1/2}.$$
 **Corollary.** For every $f\in H^1[0,1]$ that is not uniform there are $0<c_f\le C_f$ and $n_f$ with
 $$c_f(G/T)^{-1/2}\le n^{2/3}\,\mathbb E(L_G-L_*)\le C_f(G/T)^{-1/2}\qquad(n\ge n_f,\ T\le G\le n).$$
 
-<a id="in-lean"></a>**Lean** for a part ([`excess_order`](../lean/MenuLower/Order.lean)): *for $f\in H^1[0,1]$ not uniform there are $c,K>0$ such that for all large $\lambda$ and then all $n\ge n_0(\lambda)$, with $G=\lfloor\lambda T\rfloor$, $\mathbb EL_G-\mathbb EL_*\le K(nG)^{-1/2}$, and $\mathbb EL_S-\mathbb EL_*\ge c(nG)^{-1/2}$ for every menu $S$ of $G$ points besides $0,1$.* This follows from the limits for fixed $\lambda$, not from the proofs below. Theorems 1 to 3 for $G\gg T$ are **Paper**. They need bounds that are uniform in $G/T$, and the limits give none.
+<a id="in-lean"></a>**Lean** for the lower half ([`menu_excess`](../lean/MenuOrder/Main.lean)): *let $f\in H^1[0,1]$ be a density that is not uniform. There are $c>0$ and $n_0$ such that for all $n\ge n_0$, all integers $G\ge T$ and every set $M\subset[0,1]$ of at most $G$ points that is fixed before the sample is seen, $\mathbb E(L_{M\cup\{0,1\}}-L_*)\ge c\min\{(nG)^{-1/2},G^{-1}\}$.* This contains Theorem 2 for every $C_0$ and the theorem of [the other note](grid-excess-lower.md). [`menu_excess_ranges`](../lean/MenuOrder/Main.lean) states the two ranges apart. The hypotheses are checked for $f=\frac12+x$.
+
+**Lean** for the upper half ([`grid_upper`](../lean/MenuOrder/Upper.lean)): *let $f\in H^1[0,1]$ be a density. There is $C>0$ such that for all $n\ge1$ and all integers $G\ge T$, $\mathbb E(L_G-L_*)\le C\min\{(nG)^{-1/2},G^{-1}\}$.* [`grid_order`](../lean/MenuOrder/Upper.lean) states both halves together, for $f$ not uniform. This contains the corollary, and Theorem 3 with the exact order in place of its bounds in the mean. Not in Lean: that $C$ depends only on $Q$, the variable $R$ of Theorem 1 that serves all $d$-fine sets at once, and the statement in probability in Theorem 3(b).
+
+**Lean** for the case of fixed $\lambda$ ([`excess_order`](../lean/MenuLower/Order.lean)): *for $f\in H^1[0,1]$ not uniform there are $c,K>0$ such that for all large $\lambda$ and then all $n\ge n_0(\lambda)$, with $G=\lfloor\lambda T\rfloor$, $\mathbb EL_G-\mathbb EL_*\le K(nG)^{-1/2}$, and $\mathbb EL_S-\mathbb EL_*\ge c(nG)^{-1/2}$ for every menu $S$ of $G$ points besides $0,1$.* This follows from the limits for fixed $\lambda$, not from the proofs below.
 
 **Theorem 3 (beyond $n$).** (a) $\mathbb E(L_G-L_*)\le\frac Kn\bigl(\frac nG\bigr)^{1/100}$ for $G\ge n$. (b) With probability at least $1-Mn^2/G$, $L_G-L_*\le K/G$. Also $\mathbb E(L_G-L_*)\le Kn^2/G$. $K$ depends only on $Q$.
 
@@ -268,6 +272,14 @@ The first bounds add up to $K(d/n)^{1/2}$ and the second to $\frac Kn\le K(d/n)^
 
 **Theorem 3(b).** With probability at least $1-Mn^2/G$ no two observations are closer than $\frac1G$. Then no $\mathrm{dbl}_k$ holds on any mesh of width $\delta=\frac{2^{-j}}G$, $j\ge1$. Use Lemmas 3 and 5 with $p=\delta$ and no flags: $L_{2\delta\mathbb Z\cap[0,1]}\le L_{\mathcal K}+K\delta$ for this sample. Sum over $j$. On the exceptional event the loss of one bin is at most $M$. $\square$
 
+### 4.5 The proof in Lean
+
+The proof in Lean compares grids with $N$ and $\frac N2$ cells and adds up the differences. There are two ranges.
+
+* *Up to a multiple of $n$ cells.* Charge a small price for every bin and a larger price for every *flagged* knot, one with much noise close to it. All unflagged odd knots move one step to the left, or all one step to the right. In the mean of the two the first order terms cancel, and the loss grows by at most $C(nN)^{-1/2}$ ([`round_mean`](../lean/MenuOrder/Round.lean)). That flagged knots are rare is shown as in section 3: the points on both sides of a knot are drawn again, and the new sample seldom has a flag there ([`rare_knot`](../lean/MenuOrder/Rare.lean)). The sum over doubled grids is [`few_cells`](../lean/MenuOrder/Few.lean).
+* *More cells.* A knot at an odd place is flagged if both cells next to it hold observations. An unflagged knot moves across its empty cell. This costs $C/N$ in total ([`shove`](../lean/MenuOrder/Shove.lean)). A flagged knot has to pay a high price unless it is in a set $S$ of exempted places. The points of $S$ are taken away in random order ([`gap_all`](../lean/MenuOrder/Sum.lean)). The change for one point $k$ is bounded by drawing the observations on both sides of $k$ again, in the first blocks on either side whose mean height is not large. The two blocks may have different lengths. The probability that both cells next to $k$ hold observations is of order $(n/N)^2$ ([`pair_prob`](../lean/MenuOrder/Pair.lean)). For two samples with the same counts outside the blocks, the best histogram for one is changed into one for the other that has no knot in the blocks ([`no_knots`](../lean/MenuOrder/Clear.lean)).
+* *Free knots.* For fixed data $L_G\to L_*$ along doubled grids ([`grid_to_free`](../lean/MenuOrder/Limit.lean)). So the sum of the differences bounds the excess, by $C/G$ ([`many_cells`](../lean/MenuOrder/Many.lean)).
+
 ## 5. The lower bound
 
 In this section $K$ is an absolute constant, and constants that depend on $f$ and $C_0$ are named.
@@ -382,6 +394,18 @@ $$\mathbb E(L_S-L_*)\ge\mathbb E(L_{\tilde S}-L_{\tilde S\cup\mathcal A})\ge\fra
 
 *Where $G\le C_0n$ is used.* Only through $\varkappa$: a gap must contain a number of observations whose mean is bounded below. *Where "fixed in advance" is used.* The centres must be fixed before the sample is seen. For a set $S$ chosen from the sample the theorem is false: $S$ may contain the knots of an optimal partition.
 
+### 5.5 The proof in Lean
+
+The proof in Lean is shorter. It uses no centres chosen in the gaps of $S$ and no lower bound for the probability of staying positive near a centre. Measure places by $TF(x)$, the *time*. One unit of time holds $T^2$ observations on average.
+
+* *Blocks.* Near a Lebesgue point of $f'$ with $f'\ne0$ and $f>0$, take disjoint blocks of a fixed length in time. Call a block good if the empirical process has a bump there. On the two outer parts of the block it stays near a line. In between it is higher, except close to one place, where it comes back to the line. The process also has to grow at most linearly outside the block. With probability near one, at least $c_1T$ blocks are good ([`many_good`](../lean/MenuOrder/Supply.lean)). This does not involve $S$.
+* *Forced knots.* On a good block the best histogram with knots in $S$ has knots in both outer parts, and it has a knot between them, close to the place where the process comes back ([`Good.outcome`](../lean/MenuOrder/Choice.lean)).
+* *Gain or a low point of $S$.* Let $h>0$. Move the middle knots to the lowest place of the block. Either this lowers the loss by $c\,h/n$, or some $y\in S$ in the block is *nearly lowest*: the process stays above its value at $y$ up to $O(h)$ on the right and $O(h+\frac1T)$ on the left, for a fixed time.
+* *Nearly lowest points are rare.* For a fixed $y$ this has probability at most $C\,h\,(h+\frac1T)$ ([`near_sample`](../lean/MenuOrder/Near.lean)). Each side contributes one factor, and one jump has size $\frac1T$.
+* *Sum.* Add a grid of $K T$ points to $S$. This only lowers the loss, and $S$ still has at most $K'G$ points. The mean number of nearly lowest points is at most $K''Gh(h+\frac1T)$. For $h=\delta\min\{(T/G)^{1/2},T^2/G\}$ with $\delta$ small this is at most $\frac{c_1T}4$. So on average at least $\frac{c_1T}4$ blocks give a gain, and the excess is at least $\frac{c\,hT}n=c\,\delta\min\{(nG)^{-1/2},G^{-1}\}$ ([`dens_lower`](../lean/MenuOrder/Lower.lean)).
+
+The set must be fixed before the sample is seen only for the bound on the mean number of nearly lowest points.
+
 ## 6. Simulation
 
 `oracle/sim/manyknots/excess.cpp`, output `excess.csv`, about 90 seconds on one core (arguments: density, $T$, levels, repetitions, seed; the runs were `0 10 12 60 1`, `1 10 12 60 2`, `0 30 10 60 3`, `1 30 10 60 4`, `0 100 8 40 5`, `1 100 8 40 6`). For $f=\frac12+x$ and $f=2x$ the exact optimum on the nested grids $G=T2^j$ is computed by dynamic programming, with bins of at most $9n^{-1/3}$. The table shows $\sqrt{nG}\,\mathbb E(L_G-L_{2G})$. Standard errors are 1.9 to 7.5 percent. By Theorems 1 and 2 the sum of the differences from $G$ on, times $\sqrt{nG}$, lies between two positive constants for $T\le G\le n$.
@@ -416,4 +440,4 @@ $$\mathbb E(L_S-L_*)\ge\mathbb E(L_{\tilde S}-L_{\tilde S\cup\mathcal A})\ge\fra
 * Convergence of $n^{2/3}(G/T)^{1/2}\,\mathbb E(L_G-L_*)$ for $G/T\to\infty$. For the Brownian model the limit exists ([phi-law-finite.md](phi-law-finite.md)). The candidate here is $c_\varphi\int\theta^{1/2}(f|f'|)^{2/3}$ with $\theta=(f'^2/f)^{1/3}$ and $c_\varphi=\lim\sqrt r(\varphi(r)-C)$.
 * The line. Theorem 2 should carry over, since only one interval is used, but this is not proved. Step (a) of section 5.2 uses that the total length is $1$. Theorem 1 uses $\int|f'|<\infty$ and a compact interval.
 * A rate for $n^{2/3}\,\mathbb EL_*\to C\int(f|f'|)^{2/3}$. The theorems compare $L_G$ with $L_*$ only.
-* Lean.
+* A Lean proof of Theorem 1 for sets that are not equal grids.
