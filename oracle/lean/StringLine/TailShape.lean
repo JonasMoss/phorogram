@@ -18,9 +18,32 @@ open TautString TailCounts
 
 variable {f : ℝ → ℝ} {a b c d h s u x y κ ν : ℝ}
 
+/-- f is a density on the line, and in H¹ on [a,∞). To the left of a it may be any density. -/
+structure RightH1 (f : ℝ → ℝ) (a : ℝ) : Prop where
+  density : SquareDensity f
+  meas : Measurable f
+  cont : ContinuousOn f (Ici a)
+  int : ∀ x y, a ≤ x → x ≤ y → IntervalIntegrable (deriv f) volume x y
+  ftc : ∀ x y, a ≤ x → x ≤ y → f y - f x = ∫ t in x..y, deriv f t
+  deriv_sq : IntegrableOn (fun x => deriv f x ^ 2) (Ioi a)
+
+theorem RightH1.mono (h : RightH1 f a) (hab : a ≤ b) : RightH1 f b :=
+  ⟨h.density, h.meas, h.cont.mono (Ici_subset_Ici.mpr hab), fun x y hx => h.int x y (hab.trans hx),
+    fun x y hx => h.ftc x y (hab.trans hx), h.deriv_sq.mono_set (Ioi_subset_Ioi hab)⟩
+
+theorem RightH1.sq_int (h : RightH1 f a) (hx : a ≤ x) (hxy : x ≤ y) :
+    IntervalIntegrable (fun t => deriv f t ^ 2) volume x y :=
+  (intervalIntegrable_iff_integrableOn_Ioc_of_le hxy).mpr
+    (h.deriv_sq.mono_set fun _ ht => hx.trans_lt ht.1)
+
+theorem _root_.OracleCount.LineH1.right (h : LineH1 f) (a : ℝ) : RightH1 f a :=
+  ⟨h.density, (LineRisk.lineH1_cont h).measurable, (LineRisk.lineH1_cont h).continuousOn,
+    fun x y _ _ => LineRisk.lineH1_int h x y, fun x y _ _ => LineRisk.lineH1_ftc h x y,
+    h.deriv_sq.integrableOn⟩
+
 /-- f is nonincreasing to the right of c, with energy at most κ there. -/
 structure TailOf (f : ℝ → ℝ) (c κ : ℝ) : Prop where
-  h1 : LineH1 f
+  h1 : RightH1 f c
   anti : AntitoneOn f (Ici c)
   energy : ∫ x in Ioi c, deriv f x ^ 2 ≤ κ
 
@@ -49,25 +72,26 @@ theorem falls : Falls f (lineCDF f) c := by
     linarith
 
 /-- The square of an increment. -/
-theorem step_sq (hxy : x ≤ y) : (f x - f y)^2 ≤ (y-x) * ∫ t in x..y, deriv f t^2 := by
+theorem step_sq (hx : c ≤ x) (hxy : x ≤ y) : (f x - f y)^2 ≤ (y-x) * ∫ t in x..y, deriv f t^2 := by
   rcases hxy.eq_or_lt with rfl | hxy
   · simp
-  have h1 := SharpRisk.int_sq_split hxy (LineRisk.lineH1_int hT.h1 x y) (LineRisk.lineH1_sq hT.h1 x y)
+  have h1 := SharpRisk.int_sq_split hxy (hT.h1.int x y hx hxy.le)
+    (hT.h1.sq_int hx hxy.le)
   have h2 : 0 ≤ ∫ t in x..y, (deriv f t - (∫ t in x..y, deriv f t)/(y-x))^2 :=
     intervalIntegral.integral_nonneg hxy.le fun _ _ => sq_nonneg _
   have hd : 0 < y-x := sub_pos.mpr hxy
-  rw [← LineRisk.lineH1_ftc hT.h1] at h1 h2
+  rw [← hT.h1.ftc x y hx hxy.le] at h1 h2
   have h3 : (f y - f x)^2/(y-x) ≤ ∫ t in x..y, deriv f t^2 := by linarith
   rw [div_le_iff₀ hd] at h3
   linarith
 
 theorem energy_le (hx : c ≤ x) (hxy : x ≤ y) : ∫ t in x..y, deriv f t^2 ≤ κ := by
   rw [intervalIntegral.integral_of_le hxy]
-  exact (setIntegral_mono_set hT.h1.deriv_sq.integrableOn (ae_of_all _ fun t => sq_nonneg _)
+  exact (setIntegral_mono_set hT.h1.deriv_sq (ae_of_all _ fun t => sq_nonneg _)
     (ae_of_all _ fun t (ht : t ∈ Ioc x y) => (hx.trans_lt ht.1 : t ∈ Ioi c))).trans hT.energy
 
 theorem step (hx : c ≤ x) (hxy : x ≤ y) : (f x - f y)^2 ≤ (y-x)*κ :=
-  (hT.step_sq hxy).trans (mul_le_mul_of_nonneg_left (hT.energy_le hx hxy) (by linarith))
+  (hT.step_sq hx hxy).trans (mul_le_mul_of_nonneg_left (hT.energy_le hx hxy) (by linarith))
 
 /-- The bias. -/
 theorem bias (hh : 0 < h) (hb : c+h ≤ b) :
@@ -75,13 +99,14 @@ theorem bias (hh : 0 < h) (hb : c+h ≤ b) :
   let φ : ℝ → ℝ≥0∞ := fun t => ENNReal.ofReal (deriv f t^2)
   have hφ : Measurable φ := ((measurable_deriv f).pow_const 2).ennreal_ofReal
   have hκ : 0 ≤ κ := (integral_nonneg fun _ => sq_nonneg _).trans hT.energy
-  have h1 (x : ℝ) : ENNReal.ofReal ((f (x-h) - f (x+h))^2) ≤
+  have h1 (x : ℝ) (hx : x ∈ Ici b) : ENNReal.ofReal ((f (x-h) - f (x+h))^2) ≤
       ENNReal.ofReal (2*h) * ∫⁻ t in Ioc (x-h) (x+h), φ t := by
-    have g1 := hT.step_sq (x := x-h) (y := x+h) (by linarith)
+    have hx' : b ≤ x := hx
+    have g1 := hT.step_sq (x := x-h) (y := x+h) (by linarith) (by linarith)
     rw [show x+h-(x-h) = 2*h by ring, intervalIntegral.integral_of_le (by linarith)] at g1
     refine (ENNReal.ofReal_le_ofReal g1).trans_eq ?_
     rw [ENNReal.ofReal_mul (by positivity), ofReal_integral_eq_lintegral_ofReal
-      hT.h1.deriv_sq.integrableOn (ae_of_all _ fun _ => sq_nonneg _)]
+      (hT.h1.deriv_sq.mono_set fun t ht => (by linarith [ht.1] : c < t)) (ae_of_all _ fun _ => sq_nonneg _)]
   have hm : MeasurableSet {P : ℝ × ℝ | P.1-h < P.2 ∧ P.2 ≤ P.1+h} :=
     (measurableSet_lt (measurable_fst.sub_const h) measurable_snd).inter
       (measurableSet_le measurable_snd (measurable_fst.add_const h))
@@ -116,11 +141,11 @@ theorem bias (hh : 0 < h) (hb : c+h ≤ b) :
           rw [lintegral_indicator measurableSet_Ioi, lintegral_const_mul _ hφ]
       _ ≤ _ := by
           gcongr
-          rw [← ofReal_integral_eq_lintegral_ofReal hT.h1.deriv_sq.integrableOn
+          rw [← ofReal_integral_eq_lintegral_ofReal hT.h1.deriv_sq
             (ae_of_all _ fun _ => sq_nonneg _)]
           exact ENNReal.ofReal_le_ofReal hT.energy
   calc _ ≤ ∫⁻ x in Ici b, ENNReal.ofReal (2*h) * ∫⁻ t in Ioc (x-h) (x+h), φ t :=
-        lintegral_mono fun x => h1 x
+        setLIntegral_mono' measurableSet_Ici h1
     _ ≤ ENNReal.ofReal (2*h) * (ENNReal.ofReal (2*h) * ENNReal.ofReal κ) := by
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]; gcongr
     _ = _ := by
@@ -137,7 +162,7 @@ theorem exists_level (hb : c ≤ b) (ha : 0 < a) (hab : a ≤ f b) : ∃ d, b �
     have h4 := (lineCDF_mem hf b).1
     rw [add_sub_cancel_left, mul_one_div, div_le_iff₀ ha] at h2
     nlinarith
-  obtain ⟨d, hd, h2⟩ := intermediate_value_Icc' hy (LineRisk.lineH1_cont hT.h1).continuousOn ⟨h1, hab⟩
+  obtain ⟨d, hd, h2⟩ := intermediate_value_Icc' hy (hT.h1.cont.mono fun x hx => hb.trans hx.1) ⟨h1, hab⟩
   exact ⟨d, hd.1, h2⟩
 
 /-- **The end zone.** -/

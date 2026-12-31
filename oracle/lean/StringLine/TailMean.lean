@@ -48,7 +48,6 @@ theorem tail_point (hT : TailOf f c κ) (hB : 0 < B) (hfB : ∀ x, f x ≤ B) (h
     lineErr f T (Ici b) ≤ ENNReal.ofReal (726*(4*(1/v)^2*κ + (s^3)^2/(b-c) +
       7*(θ*v*(s^3)^2 + ((4*ν*s)^2+2*κ/v)/(θ*v)))) + ENNReal.ofReal (726*(1+7/θ))*(I₁+I₂) := by
   have hf := hT.h1.density
-  have hc := LineRisk.lineH1_cont hT.h1
   obtain ⟨σ, H, S, m, w', w, hD, hTk⟩ := hK.or
   have hε : 0 < s^3 := by positivity
   have hh : 0 < 1/v := by positivity
@@ -83,7 +82,7 @@ theorem tail_point (hT : TailOf f c κ) (hB : 0 < B) (hfB : ∀ x, f x ≤ B) (h
     linarith [Real.sqrt_nonneg (2*v*I)]
   set K := g + √(2*v*I)
   have hK0 : 0 ≤ K := (hf.nonneg d).trans hfg
-  have hloss := hD.tail_loss hE hT.falls hl hh hZ hb hA hc.measurable hRm hQm hTk
+  have hloss := hD.tail_loss hE hT.falls hl hh hZ hb hA hT.h1.meas hRm hQm hTk
   have hbey : ∫⁻ x in Ici u, ENNReal.ofReal (f x^2) ≤ ENNReal.ofReal (s^3*K) := by
     refine (hT.beyond (by linarith) (hdt.trans hu)).trans (ENNReal.ofReal_le_ofReal ?_)
     have := lineCDF_mono hf hu

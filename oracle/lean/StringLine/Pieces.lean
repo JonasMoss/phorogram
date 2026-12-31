@@ -69,16 +69,20 @@ theorem Pieces.right_start (h : Pieces f) (hf : SquareDensity f) :
 
 /-! ### A tail with small mass and energy -/
 
-theorem right_small (hf : LineH1 f) {c₀ : ℝ} (h0 : 0 < f c₀) (hA : AntitoneOn f (Ici c₀)) (hκ : 0 < κ) :
+theorem right_small {c₀ : ℝ} (hf : RightH1 f c₀) (h0 : 0 < f c₀) (hA : AntitoneOn f (Ici c₀)) (hκ : 0 < κ) :
     ∃ c, c₀ ≤ c ∧ 0 < f c ∧ ∫ x in Ioi c, deriv f x ^ 2 ≤ κ ∧ 1 - lineCDF f c ≤ κ := by
   have hd := hf.density
-  have hc := LineRisk.lineH1_cont hf
+  let D : ℝ → ℝ := (Ioi c₀).indicator fun x => deriv f x ^ 2
+  have hD : Integrable D := hf.deriv_sq.integrable_indicator measurableSet_Ioi
+  have eD (c : ℝ) (h : c₀ ≤ c) : ∫ x in Ioi c, deriv f x ^ 2 = ∫ x in Ioi c, D x :=
+    setIntegral_congr_fun measurableSet_Ioi fun x hx => (indicator_of_mem
+      (show x ∈ Ioi c₀ from h.trans_lt hx) fun x => deriv f x ^ 2).symm
   have eI (g : ℝ → ℝ) (hg : Integrable g) (c : ℝ) : ∫ x in Ioi c, g x = (∫ x, g x) - ∫ x in Iic c, g x := by
     rw [← integral_add_compl (measurableSet_Iic (a := c)) hg, compl_Iic]; ring
   by_cases hz : ∃ z, c₀ ≤ z ∧ f z = 0
   · -- the first zero β
     let Z : Set ℝ := {z | c₀ ≤ z ∧ f z = 0}
-    have hZc : IsClosed Z := isClosed_Ici.inter (isClosed_singleton.preimage hc)
+    have hZc : IsClosed Z := hf.cont.preimage_isClosed_of_isClosed isClosed_Ici isClosed_singleton
     have hb : BddBelow Z := ⟨c₀, fun z hz => hz.1⟩
     have hβ : sInf Z ∈ Z := hZc.csInf_mem hz hb
     set β := sInf Z
@@ -88,16 +92,16 @@ theorem right_small (hf : LineH1 f) {c₀ : ℝ} (h0 : 0 < f c₀) (hA : Antiton
     have hz1 (x : ℝ) (hx : x ∈ Ioi β) : deriv f x = 0 := by
       have : f =ᶠ[𝓝 x] fun _ => 0 := by filter_upwards [Ioi_mem_nhds hx] with y hy; exact hz0 y hy
       rw [this.deriv_eq]; simp
-    have g1 : ContinuousAt (fun c => ∫ x in Ioi c, deriv f x ^ 2) β := by
-      have : (fun c => ∫ x in Ioi c, deriv f x ^ 2) = fun c => (∫ x in Ioi (0:ℝ), deriv f x ^ 2) -
-          ∫ x in (0:ℝ)..c, deriv f x ^ 2 := funext fun c => by
-        rw [eI _ hf.deriv_sq, eI _ hf.deriv_sq,
-          ← intervalIntegral.integral_Iic_sub_Iic hf.deriv_sq.integrableOn hf.deriv_sq.integrableOn]
+    have g1 : ContinuousAt (fun c => ∫ x in Ioi c, D x) β := by
+      have : (fun c => ∫ x in Ioi c, D x) = fun c => (∫ x in Ioi (0:ℝ), D x) -
+          ∫ x in (0:ℝ)..c, D x := funext fun c => by
+        rw [eI _ hD, eI _ hD, ← intervalIntegral.integral_Iic_sub_Iic hD.integrableOn hD.integrableOn]
         ring
       rw [this]
       exact (continuous_const.sub (intervalIntegral.continuous_primitive
-        (fun a b => hf.deriv_sq.intervalIntegrable) 0)).continuousAt
-    have g2 : ∫ x in Ioi β, deriv f x ^ 2 = 0 := by
+        (fun a b => hD.intervalIntegrable) 0)).continuousAt
+    have g2 : ∫ x in Ioi β, D x = 0 := by
+      rw [← eD β hβ.1]
       rw [setIntegral_congr_fun measurableSet_Ioi (g := fun _ => 0) fun x hx => by
         beta_reduce; rw [hz1 x hx]; norm_num]
       simp
@@ -111,18 +115,19 @@ theorem right_small (hf : LineH1 f) {c₀ : ℝ} (h0 : 0 < f c₀) (hA : Antiton
     obtain ⟨c, ⟨⟨k1, k2⟩, k3⟩, k4⟩ := (((g4.and (Ioi_mem_nhds hβ0)).filter_mono nhdsWithin_le_nhds).and
       (self_mem_nhdsWithin (s := Iio β))).exists
     have k3 : c₀ < c := k3
-    refine ⟨c, k3.le, (hd.nonneg c).lt_of_ne fun h => ?_, k1.le, by linarith⟩
+    refine ⟨c, k3.le, (hd.nonneg c).lt_of_ne fun h => ?_, (eD c k3.le).trans_le k1.le,
+      by linarith⟩
     exact (csInf_le hb (show c ∈ Z from ⟨k3.le, h.symm⟩)).not_gt k4
   · push Not at hz
-    have g1 : Tendsto (fun c => ∫ x in Ioi c, deriv f x ^ 2) atTop (𝓝 0) := by
+    have g1 : Tendsto (fun c => ∫ x in Ioi c, D x) atTop (𝓝 0) := by
       have := ((aecover_Iic (tendsto_id (α := ℝ) (x := atTop))).integral_tendsto_of_countably_generated
-        hf.deriv_sq).const_sub (∫ x, deriv f x^2)
+        hD).const_sub (∫ x, D x)
       rw [sub_self] at this
-      exact this.congr fun c => (eI _ hf.deriv_sq c).symm
+      exact this.congr fun c => (eI _ hD c).symm
     obtain ⟨c, ⟨k1, k2⟩, k3⟩ := (((g1.eventually_lt_const hκ).and
       ((lineCDF_top hd).eventually_const_lt (show 1-κ < 1 by linarith))).and
         (eventually_ge_atTop c₀)).exists
-    exact ⟨c, k3, (hd.nonneg c).lt_of_ne (hz c k3).symm, k1.le, by linarith⟩
+    exact ⟨c, k3, (hd.nonneg c).lt_of_ne (hz c k3).symm, (eD c k3).trans_le k1.le, by linarith⟩
 
 /-! ### Points between which F is concave -/
 
@@ -132,14 +137,14 @@ theorem Bent.anti {F : ℝ → ℝ} (h : Bent F θ p r q) (hθ : θ' ≤ θ) : B
   gcongr
 
 /-- F is concave where f falls. -/
-theorem exists_bent (hf : LineH1 f) {c : ℝ} (hA : AntitoneOn f (Ici c)) (hp : c ≤ p) (hpr : p < r)
+theorem exists_bent {c : ℝ} (hf : RightH1 f c) (hA : AntitoneOn f (Ici c)) (hp : c ≤ p) (hpr : p < r)
     (hrq : r < q) (h : f r < f p) : ∃ θ > 0, Bent (lineCDF f) θ p r q := by
   have hd := hf.density
-  have hc := LineRisk.lineH1_cont hf
+  have hc : ContinuousOn f (Icc p r) := hf.cont.mono fun x hx => hp.trans hx.1
   have g1 : f r*(r-p) < lineCDF f r - lineCDF f p := by
     rw [lineCDF_sub hd]
     have := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt hpr
-      (continuousOn_const (c := f r)) hc.continuousOn
+      (continuousOn_const (c := f r)) hc
       (fun x hx => hA (show c ≤ x by linarith [hx.1]) (show c ≤ r by linarith) hx.2)
       ⟨p, ⟨le_rfl, hpr.le⟩, h⟩
     rw [intervalIntegral.integral_const, smul_eq_mul] at this
@@ -176,12 +181,12 @@ theorem RightEnd.anti {ν c b r₃ g₁ r₄ g₂ q : ℝ} (h : RightEnd f ν c 
     (hθ : θ' ≤ θ) : RightEnd f ν c b r₃ g₁ r₄ g₂ q θ' :=
   ⟨h.tail, h.pos, h.mass, h.lt, h.a3.anti hθ, h.a4.anti hθ, h.room, h.top, h0, hθ.trans_lt h.high⟩
 
-theorem right_end (hf : LineH1 f) (hp : Pieces f) {ν : ℝ} (hν : 0 < ν) :
+theorem right_end (hd : SquareDensity f) (hf : ∀ c, 0 < f c → RightH1 f c) (hp : Pieces f) {ν : ℝ} (hν : 0 < ν) :
     ∃ c b r₃ g₁ r₄ g₂ q θ, RightEnd f ν c b r₃ g₁ r₄ g₂ q θ := by
-  obtain ⟨c₀, h0, hA₀⟩ := hp.right_start hf.density
-  obtain ⟨c, hc, h1, h2, h3⟩ := right_small hf h0 hA₀ (pow_pos hν 3)
+  obtain ⟨c₀, h0, hA₀⟩ := hp.right_start hd
+  obtain ⟨c, hc, h1, h2, h3⟩ := right_small (hf c₀ h0) h0 hA₀ (pow_pos hν 3)
   have hA : AntitoneOn f (Ici c) := hA₀.mono (Ici_subset_Ici.mpr hc)
-  have hT : TailOf f c (ν^3) := ⟨hf, hA, h2⟩
+  have hT : TailOf f c (ν^3) := ⟨hf c h1, hA, h2⟩
   -- the next point, with half the value
   have next (x : ℝ) (hx : c ≤ x) (h : 0 < f x) : ∃ y, x < y ∧ f y = f x/2 := by
     obtain ⟨y, h4, h5⟩ := hT.exists_level hx (half_pos h) (by linarith)
@@ -192,11 +197,11 @@ theorem right_end (hf : LineH1 f) (hp : Pieces f) {ν : ℝ} (hν : 0 < ν) :
   obtain ⟨r₄, e1, e2⟩ := next g₁ (by linarith) (by linarith)
   obtain ⟨g₂, k1, k2⟩ := next r₄ (by linarith) (by linarith)
   obtain ⟨q, l1, l2⟩ := next g₂ (by linarith) (by linarith)
-  obtain ⟨θ₁, t1, t2⟩ := exists_bent hf hA (by linarith : c ≤ b) c1 d1 (by linarith)
-  obtain ⟨θ₂, t3, t4⟩ := exists_bent hf hA (by linarith : c ≤ g₁) e1 k1 (by linarith)
+  obtain ⟨θ₁, t1, t2⟩ := exists_bent (hf c h1) hA (by linarith : c ≤ b) c1 d1 (by linarith)
+  obtain ⟨θ₂, t3, t4⟩ := exists_bent (hf c h1) hA (by linarith : c ≤ g₁) e1 k1 (by linarith)
   have hm : 0 < 1 - lineCDF f g₂ := by
     have g1 := hT.falls.lo g₂ q (by linarith) l1.le
-    have g2 := (lineCDF_mem hf.density q).2
+    have g2 := (lineCDF_mem hd q).2
     have g3 : 0 < f q*(q-g₂) := mul_pos (by linarith) (by linarith)
     linarith
   exact ⟨c, b, r₃, g₁, r₄, g₂, q, min (min θ₁ θ₂) ((1 - lineCDF f g₂)/2), hT, h1, h3, b1,

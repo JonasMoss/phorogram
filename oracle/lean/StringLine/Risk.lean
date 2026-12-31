@@ -41,7 +41,8 @@ theorem within_lt {n : ℕ} {X : Fin n → ℝ} {l u : ℝ} (hn : 2 ≤ n) (hX :
 
 /-- **Strings exist** for almost every sample, on any interval that contains the sample. -/
 theorem string_line_exists (hf : SquareDensity f) (hε : Radius ε)
-    {l u : (n : ℕ) → (Fin n → ℝ) → ℝ} (hw : ∀ n X, Within X (l n X) (u n X)) :
+    {l u : (n : ℕ) → (Fin n → ℝ) → ℝ}
+    (hw : ∀ᶠ n in atTop, ∀ᵐ X ∂lineSample f n, Within X (l n X) (u n X)) :
     ∃ (B : (n : ℕ) → (Fin n → ℝ) → Bins) (v : (n : ℕ) → (Fin n → ℝ) → ℝ × ℝ → ℝ),
       ∀ᶠ n in atTop, ∀ᵐ X ∂lineSample f n,
         IsStringOn X (ε n) (l n X) (u n X) (B n X) (v n X) := by
@@ -53,17 +54,22 @@ theorem string_line_exists (hf : SquareDensity f) (hε : Radius ε)
     · exact ⟨(∅, 0), fun h1 => (h h1).elim⟩
   choose p hp using h0
   refine ⟨fun n X => (p n X).1, fun n X => (p n X).2, ?_⟩
-  filter_upwards [hε.rates.big 1, eventually_ge_atTop 2] with n h1 hn
+  filter_upwards [hε.rates.big 1, eventually_ge_atTop 2, hw] with n h1 hn hw
   have hn0 : (0:ℝ) < n := by exact_mod_cast (show 0 < n by omega)
-  filter_upwards [line_inj hf n] with X hX
+  filter_upwards [line_inj hf n, hw] with X hX hw
   obtain ⟨s, H, -, -, h2⟩ := exists_line_rule (n := n) (ε := ε n) (by omega)
     (by rw [div_le_iff₀ hn0]; linarith) (measurable_const (a := l n X)) (measurable_const (a := u n X))
-  exact hp n X (h2 X hX (within_lt hn hX (hw n X)) (hw n X)).1
+  exact hp n X (h2 X hX (within_lt hn hX hw) hw).1
 
-/-- **The risk of the taut string on the line.** -/
-theorem string_line_risk (hf : LineH1 f) (hp : Pieces f) (hε : Radius ε)
+/-- From a limit for extended numbers and measurable rules to the statement about strings. -/
+theorem risk_of_limit (hd : SquareDensity f) (hc : Measurable f) (hε : Radius ε)
     {l u : (n : ℕ) → (Fin n → ℝ) → ℝ} (hl : ∀ n, Measurable (l n)) (hu : ∀ n, Measurable (u n))
-    (hw : ∀ n X, Within X (l n X) (u n X))
+    (hw : ∀ᶠ n in atTop, ∀ᵐ X ∂lineSample f n, Within X (l n X) (u n X)) {J : ℝ} (hJ : 0 ≤ J)
+    (hlimit : ∀ (k : Bool) (T : (n : ℕ) → (Fin n → ℝ) → ℝ → ℝ), (∀ᶠ n in atTop,
+      Measurable (fun p : (Fin n → ℝ) × ℝ => T n p.1 p.2) ∧ ∀ᵐ X ∂lineSample f n,
+        Within X (l n X) (u n X) ∧ Kind X (ε n) k (l n X) (u n X) (T n X)) →
+      Tendsto (fun n => scale n * ∫⁻ X, lineErr f (T n X) univ ∂lineSample f n) atTop
+        (𝓝 (ENNReal.ofReal J)))
     {B : (n : ℕ) → (Fin n → ℝ) → Bins} {v : (n : ℕ) → (Fin n → ℝ) → ℝ × ℝ → ℝ}
     (hB : ∀ᶠ n in atTop, ∀ᵐ X ∂lineSample f n, IsStringOn X (ε n) (l n X) (u n X) (B n X) (v n X))
     {T : (n : ℕ) → (Fin n → ℝ) → ℝ → ℝ} (hT : (T = fun n X => stepFn (B n X) (v n X)) ∨
@@ -71,10 +77,8 @@ theorem string_line_risk (hf : LineH1 f) (hp : Pieces f) (hε : Radius ε)
     (∀ᶠ n in atTop, (∀ᵐ X ∂lineSample f n, Integrable fun x => (T n X x - f x)^2) ∧
       Integrable (fun X => ∫ x, (T n X x - f x)^2) (lineSample f n)) ∧
     Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, (∫ x, (T n X x - f x)^2) ∂lineSample f n) atTop
-      (𝓝 (tautG * ∫ x, (f x * |deriv f x|)^(2/3:ℝ))) := by
+      (𝓝 J) := by
   classical
-  have hd := hf.density
-  have hc := LineRisk.lineH1_cont hf
   obtain ⟨k, hk⟩ : ∃ k : Bool, T = fun n X => cond k (tautHist X (B n X) (v n X)) (stepFn (B n X) (v n X)) := by
     rcases hT with h | h
     · exact ⟨false, h⟩
@@ -82,14 +86,14 @@ theorem string_line_risk (hf : LineH1 f) (hp : Pieces f) (hε : Radius ε)
   -- a measurable version
   have h0 (n : ℕ) : ∃ T₀ : (Fin n → ℝ) → ℝ → ℝ, (2 ≤ n ∧ 1/(n:ℝ) ≤ ε n) →
       Measurable (fun p : (Fin n → ℝ) × ℝ => T₀ p.1 p.2) ∧
-      ∀ X, Function.Injective X → ∀ B v, IsStringOn X (ε n) (l n X) (u n X) B v →
+      ∀ X, Function.Injective X → Within X (l n X) (u n X) → ∀ B v, IsStringOn X (ε n) (l n X) (u n X) B v →
         cond k (tautHist X B v) (stepFn B v) = T₀ X := by
     by_cases h : 2 ≤ n ∧ 1/(n:ℝ) ≤ ε n
     swap
     · exact ⟨0, fun h1 => (h h1).elim⟩
     obtain ⟨s, H, h1, h2, h3⟩ := exists_line_rule (by omega) h.2 (hl n) (hu n)
-    refine ⟨cond k H s, fun _ => ⟨by cases k <;> assumption, fun X hX B v hB => ?_⟩⟩
-    obtain ⟨h4, h5⟩ := (h3 X hX (within_lt h.1 hX (hw n X)) (hw n X)).2 B v hB
+    refine ⟨cond k H s, fun _ => ⟨by cases k <;> assumption, fun X hX hw B v hB => ?_⟩⟩
+    obtain ⟨h4, h5⟩ := (h3 X hX (within_lt h.1 hX hw) hw).2 B v hB
     cases k
     · exact h4
     · exact h5
@@ -99,17 +103,18 @@ theorem string_line_risk (hf : LineH1 f) (hp : Pieces f) (hε : Radius ε)
     have hn0 : (0:ℝ) < n := by exact_mod_cast (show 0 < n by omega)
     exact ⟨hn, by rw [div_le_iff₀ hn0]; linarith⟩
   have hsame : ∀ᶠ n in atTop, ∀ᵐ X ∂lineSample f n, T n X = T₀ n X := by
-    filter_upwards [hlarge, hB] with n h1 h2
-    filter_upwards [h2, line_inj hd n] with X h3 h4
-    rw [hk]; exact (hT₀ n h1).2 X h4 _ _ h3
+    filter_upwards [hlarge, hB, hw] with n h1 h2 h5
+    filter_upwards [h2, line_inj hd n, h5] with X h3 h4 h5
+    rw [hk]; exact (hT₀ n h1).2 X h4 h5 _ _ h3
   have hkind : ∀ᶠ n in atTop, Measurable (fun p : (Fin n → ℝ) × ℝ => T₀ n p.1 p.2) ∧
-      ∀ᵐ X ∂lineSample f n, ∃ l u, Within X l u ∧ Kind X (ε n) k l u (T₀ n X) := by
-    filter_upwards [hlarge, hB, hsame] with n h1 h2 h3
+      ∀ᵐ X ∂lineSample f n, Within X (l n X) (u n X) ∧
+        Kind X (ε n) k (l n X) (u n X) (T₀ n X) := by
+    filter_upwards [hlarge, hB, hsame, hw] with n h1 h2 h3 hw
     refine ⟨(hT₀ n h1).1, ?_⟩
-    filter_upwards [h2, h3, line_inj hd n] with X h4 h5 h6
-    obtain ⟨m, t, w, hD⟩ := h4.drawn (within_lt h1.1 h6 (hw n X)) (hw n X) h6 (by omega) h1.2
-    exact ⟨_, _, hw n X, _, _, _, m, t, w, hD, by rw [← h5, hk]⟩
-  have hlim := line_limit hf hp hε hkind
+    filter_upwards [h2, h3, line_inj hd n, hw] with X h4 h5 h6 hw
+    obtain ⟨m, t, w, hD⟩ := h4.drawn (within_lt h1.1 h6 hw) hw h6 (by omega) h1.2
+    exact ⟨hw, _, _, _, m, t, w, hD, by rw [← h5, hk]⟩
+  have hlim := hlimit k T₀ hkind
   have hfin : ∀ᶠ n in atTop, ∫⁻ X, lineErr f (T₀ n X) univ ∂lineSample f n ≠ ⊤ := by
     filter_upwards [hlim.eventually_lt_const ENNReal.ofReal_lt_top, cube_top.eventually_gt_atTop 0]
       with n h1 h2 h3
@@ -122,7 +127,7 @@ theorem string_line_risk (hf : LineH1 f) (hp : Pieces f) (hε : Radius ε)
     filter_upwards [h2, ae_lt_top (lineErr_measurable hc h1.1 univ) h3] with X h4 h5
     have hm : Measurable fun x => (T n X x - f x)^2 := by
       rw [h4]
-      exact ((h1.1.comp (measurable_const.prodMk measurable_id)).sub hc.measurable).pow_const 2
+      exact ((h1.1.comp (measurable_const.prodMk measurable_id)).sub hc).pow_const 2
     rw [lineErr, setLIntegral_univ, ← h4] at h5
     rw [lineErr, setLIntegral_univ, ← h4]
     refine ⟨⟨hm.aestronglyMeasurable, ?_⟩, integral_eq_lintegral_of_nonneg_ae
@@ -136,14 +141,30 @@ theorem string_line_risk (hf : LineH1 f) (hp : Pieces f) (hε : Radius ε)
   · filter_upwards [hreal, hint] with n h1 h2
     exact ⟨h1.mono fun X h => h.1, h2.congr (h1.mono fun X h => h.2.symm)⟩
   · have h1 := (ENNReal.tendsto_toReal ENNReal.ofReal_ne_top).comp hlim
-    rw [ENNReal.toReal_ofReal (mul_nonneg tautG_pos.le
-      (integral_nonneg fun x => rough_nonneg hd x))] at h1
+    rw [ENNReal.toReal_ofReal hJ] at h1
     refine h1.congr' ?_
     filter_upwards [hreal, hkind, hfin] with n h2 h3 h4
     have hm := lineErr_measurable hc h3.1 univ
     simp only [Function.comp_apply]
     rw [ENNReal.toReal_mul, scale, ENNReal.toReal_ofReal (sq_nonneg _), cube_sq,
       integral_congr_ae (h2.mono fun X h => h.2), integral_toReal hm.aemeasurable (ae_lt_top hm h4)]
+
+/-- **The risk of the taut string on the line.** -/
+theorem string_line_risk (hf : LineH1 f) (hp : Pieces f) (hε : Radius ε)
+    {l u : (n : ℕ) → (Fin n → ℝ) → ℝ} (hl : ∀ n, Measurable (l n)) (hu : ∀ n, Measurable (u n))
+    (hw : ∀ n X, Within X (l n X) (u n X))
+    {B : (n : ℕ) → (Fin n → ℝ) → Bins} {v : (n : ℕ) → (Fin n → ℝ) → ℝ × ℝ → ℝ}
+    (hB : ∀ᶠ n in atTop, ∀ᵐ X ∂lineSample f n, IsStringOn X (ε n) (l n X) (u n X) (B n X) (v n X))
+    {T : (n : ℕ) → (Fin n → ℝ) → ℝ → ℝ} (hT : (T = fun n X => stepFn (B n X) (v n X)) ∨
+      T = fun n X => tautHist X (B n X) (v n X)) :
+    (∀ᶠ n in atTop, (∀ᵐ X ∂lineSample f n, Integrable fun x => (T n X x - f x)^2) ∧
+      Integrable (fun X => ∫ x, (T n X x - f x)^2) (lineSample f n)) ∧
+    Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, (∫ x, (T n X x - f x)^2) ∂lineSample f n) atTop
+      (𝓝 (tautG * ∫ x, (f x * |deriv f x|)^(2/3:ℝ))) :=
+  risk_of_limit hf.density (LineRisk.lineH1_cont hf).measurable hε hl hu
+    (.of_forall fun n => ae_of_all _ (hw n))
+    (mul_nonneg tautG_pos.le (integral_nonneg fun x => rough_nonneg hf.density x))
+    (fun _ _ h => line_limit hf hp hε (h.mono fun _ h => ⟨h.1, h.2.mono fun _ h => ⟨_, _, h⟩⟩)) hB hT
 
 /-- **Main theorem.** The string between the least and the greatest observation. For all n from
 some n₀ on it exists for almost every sample, and for every choice of strings the scaled risk of
@@ -158,7 +179,7 @@ theorem string_line (hf : LineH1 f) (hp : Pieces f) (hε : Radius ε) :
       Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) *
         ∫ X, (∫ x, (tautHist X (B n X) (v n X) x - f x)^2) ∂lineSample f n) atTop
         (𝓝 (tautG * ∫ x, (f x * |deriv f x|)^(2/3:ℝ))) :=
-  ⟨string_line_exists hf.density hε fun _ X => within_sample X, fun _ _ hB =>
+  ⟨string_line_exists hf.density hε (.of_forall fun _ => ae_of_all _ within_sample), fun _ _ hB =>
     (string_line_risk hf hp hε least_measurable greatest_measurable (fun _ X => within_sample X) hB
       (.inr rfl)).2⟩
 

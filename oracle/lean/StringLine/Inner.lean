@@ -189,27 +189,27 @@ theorem rare_sup (hf : SquareDensity f) {θ : ℝ} (hθ : 0 < θ) :
   calc cube n^2*(C/θ^4*(1/n)^2) ≤ n*(C/θ^4*(1/n)^2) := by gcongr
     _ = _ := by field_simp
 
-/-- **The limit on a compact part.** -/
-theorem inner_limit (h : Core f γ p q) (hB0 : 0 < B) (hB : ∀ x, f x ≤ B)
-    (hp : PiecewiseMonotone (unitDens f p q)) {θ e₂ g₀ e₀ r₁ e₁ r₂ r₃ g₁ r₄ g₂ : ℝ}
-    (hF : Frame (lineCDF f) p q θ e₂ g₀ e₀ r₁ e₁ r₂ r₃ g₁ r₄ g₂) (hε : Radius ε) {k : Bool}
+/-- **The limit on a part K**, if outside a rare event the string and the string of the moved sample
+agree on K. The condition P restricts the left end of the string. -/
+theorem inner_limit_of (h : Core f γ p q) (hB0 : 0 < B) (hB : ∀ x, f x ≤ B)
+    (hp : PiecewiseMonotone (unitDens f p q)) {θ : ℝ} (hθ : 0 < θ) {K : Set ℝ} (hK : MeasurableSet K)
+    (hKp : K ⊆ Ioo p q) (hε : Radius ε) {k : Bool} {P : ℝ → Prop}
+    (hag : ∀ n : ℕ, 0 < n → ∀ e : ℝ, 1/n ≤ e → e ≤ θ/2 → ∀ (X : Fin n → ℝ) (l u : ℝ) (T : ℝ → ℝ),
+      Within X l u → P l → Kind X e k l u T → supErr f X < θ/2 → Good (fun i => unitMap f p q (X i)) →
+      ∀ B v, IsString (fun i => unitMap f p q (X i)) e B v → ∀ x ∈ K,
+        T x = (cond k (tautHist (fun i => unitMap f p q (X i)) B v) (stepFn B v))
+          ((x-lowEnd f p)/span f p q)/span f p q)
     {T : (n : ℕ) → (Fin n → ℝ) → ℝ → ℝ} (hT : ∀ᶠ n in atTop, ∀ᵐ X ∂lineSample f n,
-      ∃ l u, Within X l u ∧ Kind X (ε n) k l u (T n X)) :
-    Tendsto (fun n => scale n * ∫⁻ X, lineErr f (T n X) (Icc e₂ g₀) ∂lineSample f n) atTop
-      (𝓝 (ENNReal.ofReal (tautG * ∫ x in Icc e₂ g₀, (f x * |deriv f x|)^(2/3:ℝ)))) := by
+      ∃ l u, Within X l u ∧ P l ∧ Kind X (ε n) k l u (T n X)) :
+    Tendsto (fun n => scale n * ∫⁻ X, lineErr f (T n X) K ∂lineSample f n) atTop
+      (𝓝 (ENNReal.ofReal (tautG * ∫ x in K, (f x * |deriv f x|)^(2/3:ℝ)))) := by
   have hf := h.dens
   have hg := h.unitDens_h1
   have hW := h.span_pos
   have hr := hε.rates
-  set K := Icc e₂ g₀
   set K' := unitPart f p q K
-  have o1 := hF.a1.1.trans hF.a1.2.1
-  have o2 := hF.a2.1.trans hF.a2.2.1
-  have o3 := hF.a3.1.trans hF.a3.2.1
-  have o4 := hF.a4.1.trans hF.a4.2.1
-  have hKp : K ⊆ Ioo p q := fun x hx => ⟨by linarith [hx.1, hF.left], by linarith [hx.2, hF.right]⟩
   have hK' := h.part_sub hKp
-  have hKm' := h.part_meas (K := K) measurableSet_Icc
+  have hKm' := h.part_meas hK
   -- the rule on [0,1]
   obtain ⟨S₁, H₁, m1, m2, hrule⟩ := TautString.exists_rule hε
   let T' : (n : ℕ) → (Fin n → ℝ) → ℝ → ℝ := fun n => cond k (H₁ n) (S₁ n)
@@ -236,7 +236,7 @@ theorem inner_limit (h : Core f γ p q) (hB0 : 0 < B) (hB : ∀ x, f x ≤ B)
     · exact .inr rfl
   -- the limit on [0,1]
   have L1 := part_lintegral hg hp hε hε hhist T' hTk hKm'
-  rw [inter_eq_left.mpr hK', h.limit_scale measurableSet_Icc hKp] at L1
+  rw [inter_eq_left.mpr hK', h.limit_scale hK hKp] at L1
   have L2 : Tendsto (fun n => scale n * ∫⁻ X, ENNReal.ofReal (1/span f p q) *
       lineErr (cut (unitDens f p q)) (T' n (Φ n X)) K' ∂lineSample f n) atTop
       (𝓝 (ENNReal.ofReal (tautG * ∫ x in K, (f x * |deriv f x|)^(2/3:ℝ)))) := by
@@ -261,8 +261,10 @@ theorem inner_limit (h : Core f γ p q) (hB0 : 0 < B) (hB : ∀ x, f x ≤ B)
   -- the rare event
   let W : (n : ℕ) → Set (Fin n → ℝ) := fun n => {X | θ/2 ≤ supErr f X}
   have hWm (n : ℕ) : MeasurableSet (W n) := measurableSet_le measurable_const (supErr_measurable hf n)
-  have hWr := rare_sup hf (half_pos hF.pos)
-  have L3 := crude_rare hf hB0 hB hr hT (μ := fun n => lineSample f n) (Φ := fun n X => X)
+  have hWr := rare_sup hf (half_pos hθ)
+  have hT' : ∀ᶠ n in atTop, ∀ᵐ X ∂lineSample f n, ∃ l u, Within X l u ∧ Kind X (ε n) k l u (T n X) :=
+    hT.mono fun n h => h.mono fun X ⟨l, u, h1, _, h2⟩ => ⟨l, u, h1, h2⟩
+  have L3 := crude_rare hf hB0 hB hr hT' (μ := fun n => lineSample f n) (Φ := fun n X => X)
     (fun n => measurable_id) (fun n => Measure.map_id) hWr
   obtain ⟨B₁, hB₁, hB₁'⟩ := cut_bdd hg
   have hbig := hr.big 1
@@ -293,36 +295,21 @@ theorem inner_limit (h : Core f γ p q) (hB0 : 0 < B) (hB : ∀ x, f x ≤ B)
   have agree : ∀ᶠ n in atTop, ∀ᵐ X ∂lineSample f n, X ∉ W n → lineErr f (T n X) K =
       ENNReal.ofReal (1/span f p q) * lineErr (cut (unitDens f p q)) (T' n (Φ n X)) K' := by
     filter_upwards [hT, hrule, hbig, eventually_gt_atTop 0, hr.pos,
-      hr.zero.eventually_le_const (half_pos hF.pos)] with n k1 k2 k3 hn0 k4 k5
+      hr.zero.eventually_le_const (half_pos hθ)] with n k1 k2 k3 hn0 k4 k5
     have hn0' : (0:ℝ) < n := by exact_mod_cast hn0
     have hgood : ∀ᵐ X ∂lineSample f n, Good (Φ n X) := by
       have := good_ae hg n
       rw [← hμ n] at this
       exact ae_of_ae_map (hΦ n).aemeasurable this
-    filter_upwards [k1, hgood] with X ⟨l, u, hw, s, H, S, m, t, w, hD, hTX⟩ hX hXW
-    have hsup : supErr f X < θ/2 := not_le.mp hXW
+    filter_upwards [k1, hgood] with X ⟨l, u, hw, hP, hKi⟩ hX hXW
     obtain ⟨⟨B', v, h1⟩, h2⟩ := k2 _ hX
     obtain ⟨h3, h4⟩ := h2 B' v h1
-    obtain ⟨L', U', S', m', t', w', hD', hLU⟩ := unit_drawn h h1 hX hn0
-      (by rw [div_le_iff₀ hn0']; linarith)
-    obtain ⟨hl, hu⟩ := ends_near hf hw (p := e₀) (q := g₂) (by linarith [hF.low, hF.pos])
-      (by linarith [hF.high, hF.pos])
-    have hends := h.ends
-    refine h.loss_scale measurableSet_Icc hKp fun x hx => ?_
-    have key := couple (F := lineCDF f) (θ := θ) hD hD' (a := p) (a' := q)
-      (fun x hx => (hLU x hx).1.symm) (fun x hx => (hLU x hx).2.symm) hF.left hF.right hF.le hl
-      (by linarith [hF.left]) hu (by linarith [hF.right])
-      (fun x hx => (path_near hf hD ⟨hl.trans hx.1, hx.2.trans hu⟩ rfl rfl).trans (by linarith))
-      (fun x hx => (path_near hf hD' ⟨by linarith [hx.1, hF.left], by linarith [hx.2, hF.right]⟩
-        (hLU x ⟨hF.left.trans_le hx.1, hx.2.trans_lt hF.right⟩).1
-        (hLU x ⟨hF.left.trans_le hx.1, hx.2.trans_lt hF.right⟩).2).trans (by linarith))
-      hF.a1 hF.a2 hF.a3 hF.a4 hx
-    rw [hTX]
+    refine h.loss_scale hK hKp fun x hx => ?_
+    rw [hag n hn0 (ε n) (by rw [div_le_iff₀ hn0']; linarith) k5 X l u _ hw hP hKi (not_le.mp hXW) hX B' v
+      h1 x hx]
     cases k
-    · refine key.1.trans ?_
-      rw [h3]; rfl
-    · refine key.2.trans ?_
-      rw [h4]; rfl
+    · exact congrArg (fun φ : ℝ → ℝ => φ ((x-lowEnd f p)/span f p q)/span f p q) h3
+    · exact congrArg (fun φ : ℝ → ℝ => φ ((x-lowEnd f p)/span f p q)/span f p q) h4
   have split {n : ℕ} {a b : (Fin n → ℝ) → ℝ≥0∞} (hab : ∀ᵐ X ∂lineSample f n, X ∉ W n → a X ≤ b X) :
       ∫⁻ X, a X ∂lineSample f n ≤ ∫⁻ X, b X ∂lineSample f n + ∫⁻ X in W n, a X ∂lineSample f n := by
     rw [← lintegral_add_compl a (hWm n), add_comm]
@@ -337,5 +324,39 @@ theorem inner_limit (h : Core f γ p q) (hB0 : 0 < B) (hB : ∀ x, f x ≤ B)
     refine mul_le_mul_right ((split (hn.mono fun X h hX => (h hX).ge)).trans ?_) _
     exact add_le_add le_rfl (lintegral_mono fun X => mul_le_mul_right
       (lintegral_mono_set (subset_univ _)) _)
+
+/-- **The limit on a compact part of the line.** -/
+theorem inner_limit (h : Core f γ p q) (hB0 : 0 < B) (hB : ∀ x, f x ≤ B)
+    (hp : PiecewiseMonotone (unitDens f p q)) {θ e₂ g₀ e₀ r₁ e₁ r₂ r₃ g₁ r₄ g₂ : ℝ}
+    (hF : Frame (lineCDF f) p q θ e₂ g₀ e₀ r₁ e₁ r₂ r₃ g₁ r₄ g₂) (hε : Radius ε) {k : Bool}
+    {T : (n : ℕ) → (Fin n → ℝ) → ℝ → ℝ} (hT : ∀ᶠ n in atTop, ∀ᵐ X ∂lineSample f n,
+      ∃ l u, Within X l u ∧ Kind X (ε n) k l u (T n X)) :
+    Tendsto (fun n => scale n * ∫⁻ X, lineErr f (T n X) (Icc e₂ g₀) ∂lineSample f n) atTop
+      (𝓝 (ENNReal.ofReal (tautG * ∫ x in Icc e₂ g₀, (f x * |deriv f x|)^(2/3:ℝ)))) := by
+  have hf := h.dens
+  have o1 := hF.a1.1.trans hF.a1.2.1
+  have o2 := hF.a2.1.trans hF.a2.2.1
+  have o3 := hF.a3.1.trans hF.a3.2.1
+  have o4 := hF.a4.1.trans hF.a4.2.1
+  refine inner_limit_of h hB0 hB hp hF.pos measurableSet_Icc
+    (fun x hx => ⟨by linarith [hx.1, hF.left], by linarith [hx.2, hF.right]⟩) hε (P := fun _ => True)
+    ?_ (hT.mono fun n h => h.mono fun X ⟨l, u, h1, h2⟩ => ⟨l, u, h1, trivial, h2⟩)
+  intro n hn e he he' X l u T hw _ ⟨s, H, S, m, t, w, hD, hTX⟩ hsup hX B' v h1 x hx
+  obtain ⟨L', U', S', m', t', w', hD', -, hLU⟩ := unit_drawn h h1 hX hn he
+  obtain ⟨hl, hu⟩ := ends_near hf hw (p := e₀) (q := g₂) (by linarith [hF.low, hF.pos])
+    (by linarith [hF.high, hF.pos])
+  have hends := h.ends
+  have key := couple (F := lineCDF f) (θ := θ) hD hD' (a := p) (a' := q)
+    (fun x hx => (hLU x hx).1.symm) (fun x hx => (hLU x hx).2.symm) hF.left hF.right hF.le hl
+    (by linarith [hF.left]) hu (by linarith [hF.right])
+    (fun x hx => (path_near hf hD ⟨hl.trans hx.1, hx.2.trans hu⟩ rfl rfl).trans (by linarith))
+    (fun x hx => (path_near hf hD' ⟨by linarith [hx.1, hF.left], by linarith [hx.2, hF.right]⟩
+      (hLU x ⟨hF.left.trans_le hx.1, hx.2.trans_lt hF.right⟩).1
+      (hLU x ⟨hF.left.trans_le hx.1, hx.2.trans_lt hF.right⟩).2).trans (by linarith))
+    hF.a1 hF.a2 hF.a3 hF.a4 hx
+  rw [hTX]
+  cases k
+  · exact key.1
+  · exact key.2
 
 end OracleCount.StringLine

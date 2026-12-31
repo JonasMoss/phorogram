@@ -107,13 +107,14 @@ theorem unit_drawn {γ : ℝ → ℝ} (h : Core f γ p q) {B : Bins} {v : ℝ ×
     (hn : 0 < n) (hε : 1/n ≤ ε) : ∃ L U S m t w,
       Drawn L U ε (lowEnd f p) (highEnd f q) (fun x => stepFn B v ((x-lowEnd f p)/span f p q)/span f p q)
         (fun x => tautHist (fun i => unitMap f p q (X i)) B v ((x-lowEnd f p)/span f p q)/span f p q)
-        S m t w ∧ ∀ x ∈ Ioo p q, L x = upCdf X x ∧ U x = loCdf X x := by
+        S m t w ∧ S (lowEnd f p) = 0 ∧ ∀ x ∈ Ioo p q, L x = upCdf X x ∧ U x = loCdf X x := by
   have hW := h.span_pos
   obtain ⟨m, t, w, hD⟩ := (isStringOn_unit hs).drawn one_pos
     (fun i => Ioo_subset_Icc_self (hX.2 i)) hX.1 hn hε
   have hD1 := hD.scale hW (lowEnd f p)
   rw [mul_zero, add_zero, mul_one, show lowEnd f p + span f p q = highEnd f q by unfold span; ring] at hD1
-  refine ⟨_, _, _, _, _, _, hD1, fun x hx => ?_⟩
+  have h0 : loCdf (fun i => unitMap f p q (X i)) 0 = 0 := loCdf_low fun i => (hX.2 i).1.le
+  refine ⟨_, _, _, _, _, _, hD1, by simp only [sub_self, zero_div]; rw [hD.left, h0], fun x hx => ?_⟩
   have e (i : Fin n) : (unitMap f p q (X i) ≤ (x-lowEnd f p)/span f p q ↔ X i ≤ x) ∧
       (unitMap f p q (X i) < (x-lowEnd f p)/span f p q ↔ X i < x) := by
     unfold unitMap

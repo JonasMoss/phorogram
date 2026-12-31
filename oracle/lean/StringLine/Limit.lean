@@ -64,10 +64,9 @@ theorem refl_energy (f : ℝ → ℝ) (b : ℝ) :
   simp only [refl_deriv, neg_sq]
   exact integral_comp_neg_Ioi b fun x => deriv f x ^ 2
 
-theorem lineErr_measurable (hf : Continuous f) {n : ℕ} {T : (Fin n → ℝ) → ℝ → ℝ}
+theorem lineErr_measurable (hf : Measurable f) {n : ℕ} {T : (Fin n → ℝ) → ℝ → ℝ}
     (hT : Measurable fun p : (Fin n → ℝ) × ℝ => T p.1 p.2) (K : Set ℝ) :
     Measurable fun X => lineErr f (T X) K := by
-  have := hf.measurable
   exact Measurable.lintegral_prod_right' (f := fun p : (Fin n → ℝ) × ℝ =>
     ENNReal.ofReal ((T p.1 p.2 - f p.2)^2)) (by fun_prop)
 
@@ -88,8 +87,8 @@ theorem line_bounds (hf : LineH1 f) (hp : Pieces f) (hε : Radius ε) (hT : ∀�
   have hK := hT.mono fun n h => h.2
   obtain ⟨T', hT', hTe⟩ := exists_refl hd hK
   refine ⟨2*M + 1 + 4*tautG, by positivity, fun ν hν hν1 => ?_⟩
-  obtain ⟨c, b, r₃, g₁, r₄, g₂, q, θ₁, hR⟩ := right_end hf hp hν
-  obtain ⟨c', b', s₃, k₁, s₄, k₂, q', θ₂, hL⟩ := right_end (refl_h1 hf) hp.refl hν
+  obtain ⟨c, b, r₃, g₁, r₄, g₂, q, θ₁, hR⟩ := right_end hd (fun c _ => hf.right c) hp hν
+  obtain ⟨c', b', s₃, k₁, s₄, k₂, q', θ₂, hL⟩ := right_end (refl_h1 hf).density (fun c _ => (refl_h1 hf).right c) hp.refl hν
   replace hR := hR.anti (lt_min hR.small hL.small) (min_le_left _ _)
   replace hL := hL.anti hR.small (min_le_right _ _)
   set θ := min θ₁ θ₂
@@ -145,7 +144,7 @@ theorem line_bounds (hf : LineH1 f) (hp : Pieces f) (hε : Radius ε) (hT : ∀�
       ← ENNReal.ofReal_add (by positivity) (by positivity)]
     congr 1; ring
   constructor
-  · have hms (K : Set ℝ) := lineErr_measurable hc a5.1 K
+  · have hms (K : Set ℝ) := lineErr_measurable hc.measurable a5.1 K
     have h1 : ∫⁻ X, lineErr f (T n X) univ ∂lineSample f n ≤ ∫⁻ X, lineErr f (T n X) (Icc (-b') b)
         ∂lineSample f n + ∫⁻ X, lineErr f (T n X) (Ici b) ∂lineSample f n +
         ∫⁻ X, lineErr f (T n X) (Iic (-b')) ∂lineSample f n := by

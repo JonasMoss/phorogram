@@ -54,7 +54,6 @@ theorem tail_mean {ε : ℕ → ℝ} (hε : Rates ε) {B : ℝ} (hB : 0 < B) : �
   refine ⟨726*(27+119*(C+1)+8*C₂) + 1, by positivity,
     fun f c ν b hT hfB hν hν1 hfc hFc hq hcb k T hK => ?_⟩
   have hf := hT.h1.density
-  have hc := LineRisk.lineH1_cont hT.h1
   let s : ℕ → ℝ := fun n => (ε n)^(1/3:ℝ)
   have hs3 : ∀ᶠ n in atTop, s n^3 = ε n ∧ 0 < s n := by
     filter_upwards [hε.pos] with n h
@@ -71,7 +70,9 @@ theorem tail_mean {ε : ℕ → ℝ} (hε : Rates ε) {B : ℝ} (hB : 0 < B) : �
     have h2 : Tendsto (fun n => f (c+2*(1/cube n))) atTop (𝓝 (f c)) := by
       have : Tendsto (fun n => c+2*(1/cube n)) atTop (𝓝 c) := by
         simpa using (hv0.const_mul 2).const_add c
-      exact (hc.tendsto c).comp this
+      refine (hT.h1.cont c self_mem_Ici).tendsto.comp (tendsto_nhdsWithin_iff.mpr ⟨this, ?_⟩)
+      filter_upwards [cube_top.eventually_gt_atTop 0] with n h
+      exact (by linarith [one_div_pos.mpr h] : c ≤ c+2*(1/cube n))
     exact (h1.eventually_lt h2 hfc).mono fun _ h => h.le
   let P : ℕ → ℝ × ℝ → Prop := fun n z => c+2*(1/cube n) ≤ z.1 ∧ z.1 ≤ z.2 ∧ f z.1 = 4*ν*s n ∧
     lineCDF f z.2 = 1 - s n^3/2 ∧
