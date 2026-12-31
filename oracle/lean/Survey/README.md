@@ -1,0 +1,63 @@
+# The statements of the survey
+
+This folder restates the main theorems of the [entries](../../entries) in one vocabulary. Read it instead of
+the libraries: each proof here is a few lines that call a library. Lean checks the proofs, but only a reader can
+check that the statements say what we claim. No human has read this.
+
+**Start with the first half of [Basic.lean](Basic.lean).** It defines a density on $[0,1]$, the law of a sample,
+partitions, histograms, the loss $\int(h-f)^2$, the oracle, the constant $C$ and
+$J(f)=\int_0^1(f|f'|)^{2/3}$. The second half proves that these are the definitions of the libraries.
+
+| File | Statements | Entry |
+|---|---|---|
+| [Oracle](Oracle.lean) | `oracle_loss`, `constant`, `fixed_constant`, `fixed_bins`, `hindsight`, `any_fine_edges`, `shares` | [oracle-loss](../../entries/oracle-loss.md) |
+| [Edges](Edges.lean), words in [Curves](Curves.lean) | `bins_needed`, `bins_limit`, `menu_limit`, `best_menu`, `best_density`, `bins_tail`, `menus_tail`, `curves`, `few_edges`, `menu_order` | [oracle-loss](../../entries/oracle-loss.md) |
+| [Domains](Domains.lean) | `jumps`, `unbounded` | [oracle-loss](../../entries/oracle-loss.md), [attainment](../../entries/attainment.md) |
+| [Attainment](Attainment.lean) | `use_twice`, `attain`, `spline_pilot`, `every_class`, `linear_time` | [attainment](../../entries/attainment.md) |
+| [OneRule](OneRule.lean) | `one_rule`, `no_uniform`, `bins_rule` | [attainment](../../entries/attainment.md) |
+| [TautString](TautString.lean) | `string_exists`, `string_minimizes`, `string_risk`, `string_constant`, `string_rule`, `string_fails`, `local_bound` | [taut-string](../../entries/taut-string.md) |
+| [BinNumber](BinNumber.lean), words in [Counts](Counts.lean) | `gap_four`, `gap_two`, `perfect_matches`, `held_out_matches`, `spline_matches`, `charged_matches`, `perfect_fails`, `hindsight_beaten` | [bin-number](../../entries/bin-number.md) |
+| [WidthPrice](WidthPrice.lean), words in [Prices](Prices.lean) | `wide_fit`, `price_loss`, `price_floor` | [width-and-price](../../entries/width-and-price.md) |
+| [Trees](Trees.lean) | `large_floor`, `small_floor`, `rate_iff`, `real_cuts`, `balanced_counts` | [fitted-trees](../../entries/fitted-trees.md) |
+| [TreePrices](TreePrices.lean) | `similar_neighbours`, `high_price`, `low_width` | [fitted-trees](../../entries/fitted-trees.md), [width-and-price](../../entries/width-and-price.md) |
+| [Greedy](Greedy.lean) | `one_bin`, `safe_start`, `equal_shares`, `stuck` | [greedy](../../entries/greedy.md) |
+| [GreedyStarts](GreedyStarts.lean) | `odd_parts`, `sample_rule` | [greedy](../../entries/greedy.md) |
+
+Each topic has a file `...Check.lean` that applies the theorems to a concrete density, mostly $\frac12+x$, and
+prints the axioms. They are the three standard ones. To run one:
+
+    lake env lean oracle/lean/Survey/OracleCheck.lean
+
+The files are separate because importing all libraries at once needs too much memory.
+
+## What holds them together
+
+* **Edges per natural length.** A natural length at $x$ is $(f/(nf'^2))^{1/3}$. Limits on the number of bins and lists
+  of allowed edges give the loss $n^{-2/3}\int\theta f\,\psi(r)$, where $r$ is the number of edges per natural length.
+  Only the curve $\psi$ depends on the kind of limit. See [Curves.lean](Curves.lean).
+* **One comparison.** The histogram closest to a pilot loses at most twice the error of the pilot (`use_twice`). The
+  bounds on rules in [Attainment.lean](Attainment.lean) rest on it.
+* **One criterion.** Every rule for the number of bins minimizes some $S_k$ over $k$, and the rules differ in $S$ only.
+* **One factor.** For small least widths the loss at the price $qL$ is a function of $q$ times one quantity
+  (`price_loss`).
+
+## Other names in the libraries
+
+[Links.lean](Links.lean) proves the connections of the first three rows. The others are proved in the file named.
+
+| Here | In the libraries |
+|---|---|
+| `Density` | the same: `H1Density`. Special cases: `FactorFour.Density` and `GrownTree.SmoothDensity` (one definition), `LipDensity`, `HolderDensity`, `Intrinsic.Dyadic.Density`, `RegularSecond.UnitH1`. More general: `BVDensity` |
+| `samples` | `GeneralPilot.sampleLaw`. For $f=0$ outside $[0,1]$ also `FreeCuts.sampleLaw`, `RegularSecond.sampleLaw`, `TameBins.samples` |
+| `loss` | `sqDist`, `FactorFour.loss`, `TautString.lossOf`. `FreeCuts.loss` leaves out $\int f^2$ |
+| `loss f (hist X B)` | `histLoss` (Basic) |
+| `best P` | `oracleLoss`, `knotLoss` and others, one for each class $P$ (Basic, Curves) |
+| `IsPartition` | `FreePartition`, `PartitionOn`, `PartOn` (Basic) |
+| `lossOn`, `oracleOn`, `samplesOn` | `lineLoss`, `halfLoss`, `lineOracle`, `halfOracle`, `tailLaw`, `halfLaw` (Domains) |
+
+## Not here
+
+* The results of the libraries `StringLine` and `StringSamples` on the taut string, which are still being worked on.
+* Random candidate cuts, the price at which one split pays, and the results on likelihood for the number of bins.
+* The [statement audit](../StatementAudit.lean) stays where it is. It is the evidence for a
+  [review](../../reviews/statement-audit.md) of older library theorems and uses their definitions.
