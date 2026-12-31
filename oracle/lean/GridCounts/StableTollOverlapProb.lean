@@ -20,12 +20,12 @@ open OracleCount.Penalised.Local
 
 variable {u h s t D M α ε δ η B C q c R V : ℝ} {K k : ℕ}
 
-theorem stable_toll_overlap (hR : 1 ≤ R) (hε : 0 < ε) (hα : 0 < α) (hc : 0 < c) (hq : 0 < q) :
+theorem stable_toll_overlap_many {σ : ℝ} (hσ : 0 < σ) (hR : 1 ≤ R) (hε : 0 < ε) (hα : 0 < α) (hc : 0 < c) (hq : 0 < q) :
     ∃ η > (0:ℝ), ∃ n : ℕ, 0 < n ∧ ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ,
       0 < k → 1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R →
       let t := (1/u)^((1:ℝ)/5)
       ∀ K : ℕ, 4 ≤ α*K → (K:ℝ)/t ≤ η →
-      ∀ a : ℝ, 0 < a → a ≤ 1/8 → ∃ f < n,
+      ∀ a : ℝ, 0 < a → a ≤ 1/8 → tollMany n σ fun f =>
       let h := a/2^f
       let S := latticeSites 0 u
       let v := linePrice u (2*h)
@@ -43,7 +43,7 @@ theorem stable_toll_overlap (hR : 1 ≤ R) (hε : 0 < ε) (hα : 0 < α) (hc : 0
   have hM : 0 < M := by unfold M; positivity
   let δ := min 1 (α*c/(16*4096^2*M))
   have hδ : 0 < δ := by unfold δ; positivity
-  obtain ⟨n,hn,hb⟩ := stable_toll_sweep hR (by positivity : 0 < ε*δ/4) hq'
+  obtain ⟨n,hn,hb⟩ := stable_toll_sweep_many hσ hR (by positivity : 0 < ε*δ/4) hq'
   refine ⟨min (1/D) (ε*c/(16*D^2)),by positivity,n,hn,?_⟩
   filter_upwards [hf,hg,hb,stable_large_scale.eventually_ge_atTop 1,self_mem_nhdsWithin]
     with u hf hg hb ht hu k hk hl hr t K hαK hs a ha ha'
@@ -59,9 +59,9 @@ theorem stable_toll_overlap (hR : 1 ≤ R) (hε : 0 < ε) (hα : 0 < α) (hc : 0
       _ = 1 := (jump_units hu (show t = _ from rfl)).1
       _ ≤ K := by exact_mod_cast hK
   obtain ⟨h₁,h₂⟩ := le_min_iff.mp hs
-  obtain ⟨f,hf',hf''⟩ := hb k hk hr K hK a ha ha'
-  refine ⟨f,hf',?_⟩
-  intro h S v s
+  have hmany := hb k hk hr K hK a ha ha'
+  refine hmany.mono ?_
+  intro f hf'' h S v s
   have hh : 0 < h := by unfold h; positivity
   have hh' : h ≤ 1 := (div_le_self ha.le (one_le_pow₀ (by norm_num : (1:ℝ) ≤ 2))).trans
     (by linarith only [ha'])
@@ -108,5 +108,24 @@ theorem stable_toll_overlap (hR : 1 ≤ R) (hε : 0 < ε) (hα : 0 < α) (hc : 0
     (mul_le_mul_of_nonneg_right hcard (by positivity)))
     (div_le_div_of_nonneg_right (hg₁ p hpG hx ox hw) hγ.le)).trans ?_)
   exact toll_overlap_budget hD hM hc hε hδ le_rfl (le_max_right ..) hu ht' hK rfl h₂ hh
+
+theorem stable_toll_overlap (hR : 1 ≤ R) (hε : 0 < ε) (hα : 0 < α) (hc : 0 < c) (hq : 0 < q) :
+    ∃ η > (0:ℝ), ∃ n : ℕ, 0 < n ∧ ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ,
+      0 < k → 1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R →
+      let t := (1/u)^((1:ℝ)/5)
+      ∀ K : ℕ, 4 ≤ α*K → (K:ℝ)/t ≤ η →
+      ∀ a : ℝ, 0 < a → a ≤ 1/8 → ∃ f < n,
+      let h := a/2^f
+      let S := latticeSites 0 u
+      let v := linePrice u (2*h)
+      let s := (K:ℝ)/t
+      ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E, ∀ ⦃x : ℕ → ℝ⦄ ⦃j : ℕ⦄,
+        Route S 0 (u*k) x j → BestPath S (fee (linePath p) id 0) x j →
+        ∀ ⦃w : ℝ⦄, (w = -v ∨ w = v) →
+          ((tollOverlapFails S (linePath p) x j K w (α*(h*s*u)) (c*s^2)).card:ℝ) ≤ ε*t := by
+  obtain ⟨η,hη,n,hn,hh⟩ := stable_toll_overlap_many one_pos hR hε hα hc hq
+  refine ⟨η,hη,n,hn,?_⟩
+  filter_upwards [hh] with u hu k hk hl hr t K hK hs a ha ha'
+  exact (hu k hk hl hr K hK hs a ha ha').exists_lt
 
 end OracleCount.GridCone
