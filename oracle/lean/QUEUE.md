@@ -43,7 +43,7 @@ Small ones first, then M. Many are independent and can be done in any order.
 
 ## Group 3: large, after the shared machinery
 
-B9 and B10 wait for B6, which is in group 4.
+B9 needs the count curves of B6, which is in group 4, for its upper range.
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
