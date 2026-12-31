@@ -33,7 +33,7 @@ This finiteness holds for $p>\frac32$, so for every tame density with a moment o
 
 More generally, any first estimate with risk $o(n^{-2/3})$ gives the sharp risk. Another rule has the sharp risk in at most $161n$ steps, in a model where table look-ups count as one step. (`data_driven_ae`, `pilot_sharp_risk`, `linear_time_sharp`)
 
-Jumps are the limit of this. If $f$ has a jump, a kernel first estimate with a fixed bandwidth gives order $n^{-1/2}$ at best, while the oracle keeps order $n^{-2/3}$ or better. [pilot-jumps.md](pilot-jumps.md) has the exact constant. That is a written and refereed proof, not in Lean.
+Jumps are the limit of this. If $f$ has a jump, a kernel first estimate with a fixed bandwidth gives order $n^{-1/2}$ at best, while the oracle keeps order $n^{-2/3}$ or better. The order is in Lean ([`jump_order`](../lean/PilotJump/Main.lean)). [pilot-jumps.md](pilot-jumps.md) has the exact constant, with a written and refereed proof that is not in Lean.
 
 > **With jumps the oracle's loss has the same limit, and a rule attains it.** For every density $f$ of bounded variation on $\mathbb R$, $n^{2/3}\,\mathbb EL_*\to C\int(f|f'|)^{2/3}<\infty$, where $f'$ is the derivative almost everywhere, so that jumps cost nothing. One rule computed from the sample has the same limit for all these $f$: fit a histogram to lines on dyadic trees, where parts of the sample choose the tree and the height.
 

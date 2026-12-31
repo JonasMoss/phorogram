@@ -562,3 +562,8 @@ globs = ["MenuOrder.+"]
 name = "ScanCount"
 srcDir = "oracle/lean"
 globs = ["ScanCount.+"]
+
+[[lean_lib]]
+name = "PilotJump"
+srcDir = "oracle/lean"
+globs = ["PilotJump.+"]
