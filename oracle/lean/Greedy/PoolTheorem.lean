@@ -124,6 +124,7 @@ theorem inv_scaled : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * (1/n)) atTop (�
   have h := (tendsto_rpow_neg_atTop (by norm_num : (0:ℝ) < 1/3)).comp tendsto_natCast_atTop_atTop
   refine h.congr' ((eventually_gt_atTop 0).mono fun n hn => ?_)
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
+  beta_reduce
   rw [Function.comp, show (1:ℝ)/n = (n:ℝ)^(-1:ℝ) by rw [Real.rpow_neg_one, one_div],
     ← Real.rpow_add hn']
   norm_num
@@ -178,7 +179,7 @@ theorem reaches_of_tail (hb : 0 < b) (hb' : b ≤ 2) (hs : Small js) (hd : Diver
     have h2 : (fun X => V n X + 1/n - oracleLoss (line b) X) =
         fun X => (V n X - oracleLoss (line b) X) + 1/n := by funext X; ring
     beta_reduce
-    rw [h2, hint _ ((hV n hn).1.sub (hor n hn)), mul_add]; rfl
+    rw [h2, hint (h := fun X => V n X - oracleLoss (line b) X) _ ((hV n hn).1.sub (hor n hn).1), mul_add]; rfl
 
 /-- For a choice of best cuts with a measurable loss, the loss itself has the best constant. -/
 theorem ReachesBest.selection (hb : 0 < b) (hb' : b ≤ 2)
@@ -207,14 +208,14 @@ theorem ReachesBest.selection (hb : 0 < b) (hb' : b ≤ 2)
   · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' (affine_laws hb.le hb').oracle h1 ?_ ?_
     · filter_upwards [hLi, hb2, hpos] with n h3 h4 hn
       exact mul_le_mul_of_nonneg_left
-        (integral_mono_ae (hor n hn) h3 (h4.mono fun X h => h.2.1)) (hq n)
+        (integral_mono_ae (hor n hn).1 h3 (h4.mono fun X h => h.2.1)) (hq n)
     · filter_upwards [hLi, hb2, hU] with n h3 h4 h5
       exact mul_le_mul_of_nonneg_left (integral_mono_ae h3 h5 (h4.mono fun X h => h.2.2)) (hq n)
   · refine squeeze_zero' ?_ ?_ h2
     · filter_upwards [hb2] with n h4
       exact mul_nonneg (hq n) (integral_nonneg_of_ae (h4.mono fun X h => sub_nonneg.mpr h.2.1))
     · filter_upwards [hLi, hb2, hU, hpos] with n h3 h4 h5 hn
-      exact mul_le_mul_of_nonneg_left (integral_mono_ae (h3.sub (hor n hn)) (h5.sub (hor n hn))
+      exact mul_le_mul_of_nonneg_left (integral_mono_ae (h3.sub (hor n hn).1) (h5.sub (hor n hn).1)
         (h4.mono fun X h => sub_le_sub_right h.2.2 _)) (hq n)
 
 /-- Lists that contain 1. The tree from one bin gives the tail bound. -/

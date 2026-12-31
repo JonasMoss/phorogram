@@ -144,10 +144,8 @@ $$n^{2/3}\,\mathbb E[L_{\rm pool}-L_*]\to0\quad\Longleftrightarrow\quad\text{the
   Fit a line to the sample on each block. Split greedily against this line from the first $K$ odd numbers of equal parts of the block, where $K\to\infty$ slowly. Pool the greedy cuts and the block ends, and take the best fit to the lines.
   The loss of this histogram exceeds $L_*$ by $o(n^{-2/3})$ in mean. The rule does not use $f$.
 
-**What Lean has.** The arithmetic is unconditional. Two starts share a generation under repeated halving exactly if their odd parts agree (Lean, [`common_generation_iff`](../lean/Greedy/Starts.lean)). The "if" part of Theorem 4 is **Lean, conditional** for lists that contain 1 ([`sharp_with_one`](../lean/Greedy/Theorem.lean), and
-[`sharp_odds`](../lean/Greedy/Theorem.lean) for the first $K_n\to\infty$ odd numbers with $K_n=o(n^{1/3})$).
-It assumes `Known` (the trees come from a rule that makes best cuts, and enough of their cuts are in the pool), `Representation` (the final fit solves its shortest path problem, with suitable
-choices) and `Admissible` (its loss is integrable and at least $L_*$). Trees with these properties have not been constructed in Lean for any density. The versions for a fitted line ([`sharp_fitted`](../lean/Greedy/Fitted.lean), [`sharp_histogram`](../lean/Greedy/Histogram.lean)) have the same gap.
+**What Lean has.** The arithmetic is unconditional. Two starts share a generation under repeated halving exactly if their odd parts agree (Lean, [`common_generation_iff`](../lean/Greedy/Starts.lean)). The "if" part of Theorem 4 is **Lean** for lists that contain 1 ([`greedy_starts_with_one`](../lean/Greedy/PoolTheorem.lean)), with the example $f=\frac12+x$ and the starts $1,3,\dots,2\lfloor\log_2n\rfloor-1$ ([`greedy_starts_example`](../lean/Greedy/PoolExample.lean)). Lists without 1 are Paper.
+The versions for a fitted line ([`sharp_fitted`](../lean/Greedy/Fitted.lean), [`sharp_histogram`](../lean/Greedy/Histogram.lean)) are **Lean, conditional**: trees with the properties they assume have not been constructed in Lean.
 
 ## 5. Random candidate cuts
 
