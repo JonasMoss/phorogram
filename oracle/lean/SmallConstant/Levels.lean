@@ -77,7 +77,7 @@ theorem bose_integral {a : ℝ} (ha : 0 < a) :
   rw [← h1.tsum_eq]
   exact (ENNReal.ofReal_tsum_of_nonneg (fun n => by positivity) h1.summable).symm
 
-theorem ofReal_int_le {μ : Measure ℝ} {f : ℝ → ℝ} (hf : Integrable f μ) :
+theorem ofReal_int_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {f : Ω → ℝ} (hf : Integrable f μ) :
     ENNReal.ofReal (∫ v, f v ∂μ) ≤ ∫⁻ v, ENNReal.ofReal (f v) ∂μ := by
   have h1 : ∫ v, f v ∂μ ≤ ∫ v, max (f v) 0 ∂μ :=
     integral_mono hf hf.pos_part fun v => le_max_left _ _

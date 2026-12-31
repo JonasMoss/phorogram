@@ -395,3 +395,8 @@ globs = ["BrownianC.+"]
 name = "BrownianRange"
 srcDir = "oracle/lean"
 globs = ["BrownianRange.+"]
+
+[[lean_lib]]
+name = "SmallConstant"
+srcDir = "oracle/lean"
+globs = ["SmallConstant.+"]
