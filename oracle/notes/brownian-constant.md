@@ -52,6 +52,12 @@ under its stated random input model.
 
 ## 1. Existence, bounded boundary error and a scaling identity
 
+**Lean.** Both A(T)/T and D(T)/T tend to the constant `sharpC` of the histogram theorem, and D(T)/T ≤ C ≤ A(T)/T
+for every T>0 ([`sharpC_brownian`](../lean/BrownianC/Main.lean), [`sharpC_brownian_open`](../lean/BrownianC/Main.lean),
+[`sharpC_bracket`](../lean/BrownianC/Main.lean)). The infima are over all finite partitions, and any Brownian motion may be used. The proof
+for the free ends is simpler than the one below. Stretch the end bins into intervals of length S added on
+both sides, let T tend to infinity and then S. The uniform bound on A(T)-D(T) is **Paper**.
+
 Concatenation gives subadditivity of A. Cutting gives superadditivity of
 D, since extra boundary pieces lose their Q charges and splitting decreases
 B. Both are nonnegative and bounded above by 1+T³/12. Tiling with fixed

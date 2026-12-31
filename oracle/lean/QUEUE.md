@@ -14,7 +14,7 @@ IDs starting with B, T, G, C, A and W stand for the entries. F, D and Z are the 
 
 **Building.** `lake build Greedy` repeats one warning about the module system until the output is several GB. Filter it: `lake build Greedy 2>&1 | grep -v "module system"`.
 
-**Running now.** T2, G5, C3 and B3 (likelihood). Done so far: B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2, A1, and B3 for least squares. T1 gave the [model of a tree grown from a sample](Greedy/Grown.lean).
+**Running now.** T2, G5, C4 and B3 (likelihood). Done so far: C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2, A1, and B3 for least squares. T1 gave the [model of a tree grown from a sample](Greedy/Grown.lean).
 
 ## Shared machinery
 
@@ -25,7 +25,7 @@ IDs starting with B, T, G, C, A and W stand for the entries. F, D and Z are the 
 | The noise at the ends of a bin, for CART | T2, T3, T10 | [`quiet_prob`](PhiFinite/Quiet.lean) |
 | A Brownian local limit for several fitted cuts | B3, B4 | [`cube_root_correction`](HistogramAIC/Calibration.lean) |
 | The loss curve at an exact number of bins | B5, B8, B13, B6 | [`support_interior`](HistogramAIC/Support.lean) |
-| The constant C as a Brownian limit | C3, C4, C7, T9 | [`sharpC`](SharpRisk/Basic.lean) |
+| The constant C as a Brownian limit (**built**) | C4, C7, T9 | [`sharpC_brownian`](BrownianC/Main.lean) |
 | Renewal for random cuts | G9, G10, T8, T9 | [`renewal_limit`](OneCut/Renewal.lean) |
 | Scans at the Poisson scale, with clusters of short bins | B6, B9, B10 | [`exceptional_levels`](HistogramAIC/ClusterScale.lean) |
 
@@ -46,7 +46,6 @@ Small ones first, then M. Many are independent and can be done in any order.
 |---|---|---|---|---|---|---|
 | B3 | [bin-number](../entries/bin-number.md) §1, Theorem 1 | For a fixed number of bins the gap is four times the excess, for likelihood. Least squares is in Lean, [`factor_four`](FactorFour/Main.lean). | [`factor_four`](FactorFour/Main.lean), [`cube_root_correction`](HistogramAIC/Calibration.lean) | The likelihood score in place of least squares, and the mixing with a uniform density. | M | none |
 | B4 | [bin-number](../entries/bin-number.md) §2 | Near ties: the chance of the right choice and its share of the cost. | [`perfect_cic`](HistogramAIC/Selection.lean) | The joint limit of neighbouring numbers of bins. | M | B3 |
-| C3 | [oracle-loss](../entries/oracle-loss.md) Why | The constant C is the Brownian limit. | [`sharpC`](SharpRisk/Basic.lean), [`brownian_deriv_signed`](Penalised/BrownianPeak.lean) | Coupling of the discrete and the continuous problem. Needed for every numerical bound. | M | none |
 | T3b | [fitted-trees](../entries/fitted-trees.md) §1, Theorem 2 | The rows for very small least widths. | Nothing direct | Counts in very short bins. | M | none |
 | T5 | [fitted-trees](../entries/fitted-trees.md) §3; also [width-and-price](../entries/width-and-price.md) §5 | Least squares fails when the least width is far below log n/n. [Proposition 2](../notes/allowed-bins.md). | Nothing direct | Poisson lower tails and disjoint boxes. | M | none |
 | T7b | [fitted-trees](../entries/fitted-trees.md) §3, **Computer-assisted** | The critical price is above 4.25 and at most 4.45. | Nothing direct | A verified integer calculation. | M | none |
@@ -73,15 +72,15 @@ B9 and B10 wait for B6, which is in group 4.
 | B8 | [bin-number](../entries/bin-number.md) §3, Theorem 4 | Two halves pick the number of bins; equal bins may be added. | [`paired_mean`](HistogramAIC/Pairs.lean) | The limit of the paired score. | M | B5 |
 | B13 | [bin-number](../entries/bin-number.md) §5, last bound **Computer-assisted** | At fixed relative width the largest number of bins gives equal bins, and hindsight avoids it for c up to 1/12. | [`count_bound`](HistogramAIC/CountRange.lean), [`fixed_bound`](HistogramAIC/CountRange.lean) | The curve near its end; an Airy estimate for the last bound. | L | B5 |
 | T3 | [fitted-trees](../entries/fitted-trees.md) §1, Theorem 2 | The matching upper bound, with log log n. | Nothing direct | Sum the end losses over all scales. | L | T2 |
-| T6 | [fitted-trees](../entries/fitted-trees.md) §3 | Likelihood with a high price needs no floor. | [`poisson_occTest`](HaarRisk/Occupancy.lean) | Likelihood tails in very short bins. | L | T4 |
-| T7c | [fitted-trees](../entries/fitted-trees.md) §3 | The usual rate above the critical price, failure below it. | [`mean_subadditive`](Penalised/Mean.lean) | Gaussian concentration and transfer to samples. | L | T4, T7a |
-| T9 | [fitted-trees](../entries/fitted-trees.md) §4 | One limit constant for each M, strictly above the best partition. | [`converge`](Patterns/Renewal.lean) | Renewal for cuts that depend on the noise. | L | G9, C3 |
+| T6 | [fitted-trees](../entries/fitted-trees.md) §3 | Likelihood with a high price needs no floor. | [`poisson_occTest`](HaarRisk/Occupancy.lean) | Likelihood tails in very short bins. | L | none |
+| T7c | [fitted-trees](../entries/fitted-trees.md) §3 | The usual rate above the critical price, failure below it. | [`mean_subadditive`](Penalised/Mean.lean) | Gaussian concentration and transfer to samples. | L | none |
+| T9 | [fitted-trees](../entries/fitted-trees.md) §4 | One limit constant for each M, strictly above the best partition. | [`converge`](Patterns/Renewal.lean) | Renewal for cuts that depend on the noise. | L | G9 |
 | T10 | [fitted-trees](../entries/fitted-trees.md) §4 | Cuts kept away from the ends lose of order √ε (reports not kept). | Nothing direct | Recover the written proof, then the end estimate. | L | T2 |
 | T13 | [fitted-trees](../entries/fitted-trees.md) §5, **Computer-assisted** | CART in blocks costs at least 3.020 at any depth. | [`two_steps`](HaarRisk/CartTwo.lean), [`tubes`](HaarRisk/CartTwo.lean) | The expectation bounds, now inputs. | L | T12 |
 | G6 | [greedy](../entries/greedy.md) §4, Theorem 4, "only if" | Without the right starts the constant is not reached. | [`common_generation_iff`](Greedy/Starts.lean) | A strict lower bound for one shared generation. | L | G5 |
 | G7 | [greedy](../entries/greedy.md) §4 | The same for other densities, through local lines. | [`sharp_with_one`](Greedy/Theorem.lean) | Blocks and the change between them. | L | G5 |
 | G10 | [greedy](../entries/greedy.md) §5, Theorem 5 | The constant for M candidates holds for samples. | [`exists_classicalKMT`](HaarRisk/PaperKmt.lean) | Coupling inside a random tree. | L | G9 |
-| C4 | [oracle-loss](../entries/oracle-loss.md) §1 | 0.11826 < C < 0.32509. It would cut the bound on the sample-size factor from 6.45 to about 4.04 (my arithmetic). | [`sharpC_range`](StatementAudit.lean) (C < 5/6) | A cosine expansion, the law of a maximum with drift, and a Gaussian comparison. | L | C3 |
+| C4 | [oracle-loss](../entries/oracle-loss.md) §1 | 0.11826 < C < 0.32509. It would cut the bound on the sample-size factor from 6.45 to about 4.04 (my arithmetic). | [`sharpC_range`](StatementAudit.lean) (C < 5/6) | A cosine expansion, the law of a maximum with drift, and a Gaussian comparison. | L | none |
 | C5 | [oracle-loss](../entries/oracle-loss.md) §3 | All menus share the sharp constant c. | [`menu_lower`](MenuLower/Main.lean) (some constant) | The sharp local problem. | L | none |
 | C6 | [oracle-loss](../entries/oracle-loss.md) §3 | The orders in the menu size G. | [`peak_prob`](MeshExcess/LowerEvent.lean), [`phi_limit`](PhiFinite/LawFinal.lean) | Matching upper and lower bounds. | L | none |
 | C7 | [oracle-loss](../entries/oracle-loss.md) §3 | 0.01005 < c < 1.1652. | [`lawC_eq_zeta`](PhiFinite/ConstZeta.lean) | Combine with bounds on C. | L | C4 |
@@ -102,7 +101,7 @@ Very large, frozen, or of low value.
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
 | B6 | [bin-number](../entries/bin-number.md) §1, §2 (Theorem 2, part 2), §5 (Theorem 5) | The perfect correction below width n^(-1/3) and its threshold. L if stopped near 1/n. The last step is in Lean, **conditional** on uniform bounds on the scores. | [`exceptional_levels`](HistogramAIC/ClusterScale.lean), [`selected_mean`](HistogramAIC/Clusters.lean), [`localize`](HistogramAIC/SmallWidth.lean) | A sample scan at the Poisson scale, clusters of short bins, and all numbers of bins at once. | XL | B5 |
-| T11 | [fitted-trees](../entries/fitted-trees.md) §3 | Leading constants with a phase. [Draft 1](../note/priced-trees.tex), [draft 2](../note/adaptive-trees.tex). | [`Renewal`](Patterns/Renewal.lean) | Limit laws for priced trees. | XL | T4, T9 |
+| T11 | [fitted-trees](../entries/fitted-trees.md) §3 | Leading constants with a phase. [Draft 1](../note/priced-trees.tex), [draft 2](../note/adaptive-trees.tex). | [`Renewal`](Patterns/Renewal.lean) | Limit laws for priced trees. | XL | T9 |
 | G8 | [greedy](../entries/greedy.md) §2 | The constant with a phase; averages converge. | [`scaled_binLoss`](Greedy/Affine.lean) | Rests on two drafts that must be settled first. | XL | none |
 | W8 | [width-and-price](../entries/width-and-price.md) §3 | The shape of the loss, with a Bessel function. | [`positive_scan`](Penalised/FastScanCompact.lean) | A full limit law in the window. | XL | W7 |
 | W4 | [width-and-price](../entries/width-and-price.md) §1 | Pooling jumps, a given number of bins, local tests, the four-lattice bound. | See the Lean list in the entry | Thread Z1, frozen. Low value. | L | W3 |
@@ -122,7 +121,7 @@ Very large, frozen, or of low value.
 | Critical price at most 4.45 (T7b) | Yes, modest. Six convolution steps on about 1600 points, in integers. |
 | Critical price above 4.25 (T7b) | Yes, but larger: 199 steps in integers. |
 | Midpoint wave at least 0.0035 (G12) | Yes, modest. |
-| C > 0.030004, from sliding windows | Yes, modest: 128 midpoints. Weaker than 0.11826, but easier. Needs C3. |
+| C > 0.030004, from sliding windows | Yes, modest: 128 midpoints. Weaker than 0.11826, but easier. |
 | Three-digit arithmetic in the paper bounds on C (C4) | Yes, modest. The probability is the hard part. |
 | Blocks at least 3.020 (T13) | Perhaps. The integral of the maximum is modest; the two-dimensional sums are larger. |
 | Exclusion up to c = 1/12 (B13) | Perhaps. Needs an Airy estimate in Lean. |
