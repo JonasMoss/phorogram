@@ -22,13 +22,13 @@ variable {S : Set ℝ} {r v P d e D M B : ℝ} {W : ℝ → ℝ}
     {x : ℕ → ℝ} {j m a b i k K N : ℕ} {I J : Finset ℕ}
 variable {R u t h δ ε ρ c L : ℝ}
 
-theorem stable_toll_cuts (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q) :
+theorem stable_toll_cuts_many {σ : ℝ} (hσ : 0 < σ) (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q) :
     ∃ η > (0:ℝ), ∃ K₀ : ℕ, ∃ n : ℕ, 0 < n ∧ ∃ a₀ > (0:ℝ),
     ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ,
       0 < k → 1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R →
       let t := (1/u)^((1:ℝ)/5)
       ∀ K : ℕ, K₀ ≤ K → (K:ℝ)/t ≤ η →
-      ∀ a : ℝ, 0 < a → a ≤ a₀ → ∃ f < n,
+      ∀ a : ℝ, 0 < a → a ≤ a₀ → tollMany n σ fun f =>
       let h := a/2^f
       let S := latticeSites 0 u
       let v := linePrice u (2*h)
@@ -48,7 +48,7 @@ theorem stable_toll_cuts (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q) :
   obtain ⟨c,hc,hreg⟩ := stable_regional hR hτ hq'
   let α := ε/(4*B)
   have hα : 0 < α := by unfold α; positivity
-  obtain ⟨η,hη,n,hn,hover⟩ := stable_toll_overlap hR hτ hα
+  obtain ⟨η,hη,n,hn,hover⟩ := stable_toll_overlap_many hσ hR hτ hα
     (by positivity : 0 < c*(ρ/2)^2) hq'
   let K₀ := ⌈max (2/ρ) (4/α)⌉₊
   refine ⟨min 1 η,by positivity,K₀,n,hn,min (1/8) (c₀/2),by positivity,?_⟩
@@ -64,9 +64,9 @@ theorem stable_toll_cuts (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q) :
   let N := ⌊ρ*K⌋₊
   obtain ⟨hN,hNt,hNρ,hwid⟩ := toll_cut_length hρ (min_le_left ..)
     ((div_le_iff₀' hρ).mp hρK) ht ((div_le_one ht).mp h₁) hc
-  obtain ⟨f,hf,hf'⟩ := hover k hk hl hr K ((div_le_iff₀' hα).mp hαK) h₂ a ha h₃
-  refine ⟨f,hf,?_⟩
-  intro h S v
+  have hmany := hover k hk hl hr K ((div_le_iff₀' hα).mp hαK) h₂ a ha h₃
+  refine hmany.mono ?_
+  intro f hf' h S v
   obtain ⟨E,hE,he⟩ := hf'
   obtain ⟨F,hF,hf₁⟩ := hreg k hk hl hr N hN hNt
   obtain ⟨G,hG,hg₁⟩ := htot k hk hl hr
@@ -122,5 +122,24 @@ theorem stable_toll_cuts (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q) :
     ((add_le_add hfail hJ).trans_eq (show τ*t+τ*t = 2*τ*t by ring))).trans ?_
   exact toll_cut_budget hε hδ hB hR hl hr ht hu hh hw₁ hKp
     (hNρ.trans (mul_le_mul_of_nonneg_right (min_le_right ..) (Nat.cast_nonneg _))) hj hg
+
+theorem stable_toll_cuts (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q) :
+    ∃ η > (0:ℝ), ∃ K₀ : ℕ, ∃ n : ℕ, 0 < n ∧ ∃ a₀ > (0:ℝ),
+    ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ k : ℕ,
+      0 < k → 1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R →
+      let t := (1/u)^((1:ℝ)/5)
+      ∀ K : ℕ, K₀ ≤ K → (K:ℝ)/t ≤ η →
+      ∀ a : ℝ, 0 < a → a ≤ a₀ → ∃ f < n,
+      let h := a/2^f
+      let S := latticeSites 0 u
+      let v := linePrice u (2*h)
+      ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E, ∀ ⦃x : ℕ → ℝ⦄ ⦃j : ℕ⦄,
+        Route S 0 (u*k) x j → BestPath S (fee (linePath p) id 0) x j →
+        ∀ ⦃w : ℝ⦄, (w = -v ∨ w = v) →
+          tollCuts S (linePath p) x j K w ≤ ε*h*u*K^2 := by
+  obtain ⟨η,hη,K₀,n,hn,a₀,ha₀,hh⟩ := stable_toll_cuts_many one_pos hR hε hq
+  refine ⟨η,hη,K₀,n,hn,a₀,ha₀,?_⟩
+  filter_upwards [hh] with u hu k hk hl hr t K hK hs a ha ha'
+  exact (hu k hk hl hr K hK hs a ha ha').exists_lt
 
 end OracleCount.GridCone
