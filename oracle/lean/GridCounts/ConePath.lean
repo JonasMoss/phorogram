@@ -4,6 +4,7 @@ public import GridCounts.ConeReplace
 /-! # Optimal subpaths of grid partitions
 
 For the comparisons in oracle/notes/ratio-one-general.md, §3, Lemma 1.
+The splice is also used in Corollary 3.
 A path with n edges has vertices indexed by 0 through n. Only those entries
 of the function x are used. The cost F may already include a price per bin.
 -/
@@ -54,10 +55,14 @@ theorem BestPath.mono (hx : BestPath S F x n) {i j : ℕ} (hij : i < j) (hjn : j
 
 /-- Splice any competitor between two vertices of a best path. Neither
 the competitor nor the resulting path needs to preserve the number of bins. -/
-theorem BestPath.segment (hx : BestPath S F x n) (hij : i ≤ j) (hjn : j ≤ n)
+theorem BestPath.splice_path (hx : BestPath S F x n) (hij : i ≤ j) (hjn : j ≤ n)
     (y : ℕ → ℝ) (m : ℕ) (h0 : y 0 = x i) (hm : y m = x j)
     (hmem : ∀ r ≤ m, y r ∈ S) (hinc : ∀ r < m, y r < y (r+1)) :
-    pathCost F x i j ≤ pathCost F y 0 m := by
+    ∃ z : ℕ → ℝ, z 0 = x 0 ∧ z (i+m+(n-j)) = x n ∧
+      (∀ r ≤ i+m+(n-j), z r ∈ S) ∧ (∀ r < i+m+(n-j), z r < z (r+1)) ∧
+      (∀ r ≤ i, z r = x r) ∧ (∀ r ≤ m, z (i+r) = y r) ∧
+      (∀ r ≤ n-j, z (i+m+r) = x (j+r)) ∧
+      pathCost F z 0 (i+m+(n-j)) = pathCost F x 0 i + pathCost F y 0 m + pathCost F x j n := by
   let z := fun r : ℕ => if r < i then x r else if r ≤ i+m then y (r-i) else x (j+(r-(i+m)))
   have left (r : ℕ) (hr : r ≤ i) : z r = x r := by
     rcases hr.eq_or_lt with rfl|hlt
@@ -88,8 +93,8 @@ theorem BestPath.segment (hx : BestPath S F x n) (hij : i ≤ j) (hjn : j ≤ n)
       exact hinc _ (by omega)
     · rw [show r = i+m+(r-(i+m)) by omega, Nat.add_assoc (i+m), right, right, ← Nat.add_assoc j]
       exact hx.inc _ (by omega)
-  have hz := hx.best z _ (left 0 (Nat.zero_le _))
-    ((right (n-j)).trans (by rw [Nat.add_sub_of_le hjn])) zmem zinc
+  refine ⟨z,left 0 (Nat.zero_le _),(right (n-j)).trans (by rw [Nat.add_sub_of_le hjn]),
+    zmem,zinc,left,mid,fun r _ => right r,?_⟩
   have pc : pathCost F z 0 i = pathCost F x 0 i := by
     simpa using pathCost_shift F (x := z) (y := x) (a := 0) (b := 0) (m := i)
       (fun r hr => by simpa using left r hr)
@@ -99,9 +104,16 @@ theorem BestPath.segment (hx : BestPath S F x n) (hij : i ≤ j) (hjn : j ≤ n)
   have sc : pathCost F z (i+m) (i+m+(n-j)) = pathCost F x j n := by
     simpa only [Nat.add_sub_of_le hjn] using
       pathCost_shift F (x := z) (y := x) (a := i+m) (b := j) (m := n-j) (fun r _ => right r)
-  rw [← pathCost_add F x (Nat.zero_le _) hjn, ← pathCost_add F x (Nat.zero_le _) hij,
-      ← pathCost_add F z (Nat.zero_le (i+m)) (by omega),
-      ← pathCost_add F z (Nat.zero_le i) (by omega), pc, mc, sc] at hz
+  rw [← pathCost_add F z (Nat.zero_le (i+m)) (by omega),
+      ← pathCost_add F z (Nat.zero_le i) (by omega), pc, mc, sc]
+
+theorem BestPath.segment (hx : BestPath S F x n) (hij : i ≤ j) (hjn : j ≤ n)
+    (y : ℕ → ℝ) (m : ℕ) (h0 : y 0 = x i) (hm : y m = x j)
+    (hmem : ∀ r ≤ m, y r ∈ S) (hinc : ∀ r < m, y r < y (r+1)) :
+    pathCost F x i j ≤ pathCost F y 0 m := by
+  obtain ⟨z,hz₀,hz₁,hmem',hinc',_,_,_,he⟩ := hx.splice_path hij hjn y m h0 hm hmem hinc
+  have hz := hx.best z _ hz₀ hz₁ hmem' hinc'
+  rw [he, ← pathCost_add F x (Nat.zero_le _) hjn, ← pathCost_add F x (Nat.zero_le _) hij] at hz
   exact le_of_add_le_add_left (le_of_add_le_add_right hz)
 
 /-- The two-edge competitor through a prescribed interior grid point. -/

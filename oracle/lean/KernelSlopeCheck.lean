@@ -128,3 +128,126 @@ example : ∃ b : ℕ → ℝ, (∀ n, 0 < b n) ∧ Tendsto b atTop (𝓝 0) ∧
   linarith
 
 end
+
+/-! Uniform slope consistency in oracle/notes/ratio-one-general.md, §1. -/
+
+#check fifthBandwidth
+#check fifth_bandwidth
+#check uniform_noise
+#check uniform_mean
+#check kernel_uniform_slope
+#check kernel_interior_prob
+#check kernelPilot_endpoint_slopes
+#check kernel_global_iff
+
+#print axioms centeredScore_eq_noise
+#print axioms fifth_bandwidth
+#print axioms first_sine_lower
+#print axioms kernelPilot_endpoint_slopes
+#print axioms kernel_global_iff
+#print axioms kernel_interior_prob
+#print axioms kernel_uniform_slope
+#print axioms mean_slope_integral
+#print axioms noise_bend
+#print axioms noise_spatial
+#print axioms refKernel_cont_right
+#print axioms refKernel_cosSum
+#print axioms refKernel_mass
+#print axioms scoreCoef_fast
+#print axioms sineKernel_bound
+#print axioms sineKernel_cont
+#print axioms sineKernel_contraction
+#print axioms sineKernel_error
+#print axioms sineKernel_first
+#print axioms sineKernel_interior
+#print axioms sineKernel_interior_mass
+#print axioms sineKernel_local
+#print axioms sineKernel_off
+#print axioms sineKernel_uniform
+#print axioms slopeScore_abs
+#print axioms slopeScore_cont
+#print axioms slopeScore_energy
+#print axioms slopeScore_eq
+#print axioms slope_mesh
+#print axioms slope_mesh_scale
+#print axioms slope_mesh_union
+#print axioms slope_score_average
+#print axioms slope_score_integral
+#print axioms smooth_h1_density
+#print axioms uniform_mean
+#print axioms uniform_mean_ends
+#print axioms uniform_moment
+#print axioms uniform_noise
+#print axioms uniform_score
+#print axioms uniform_tail
+#print axioms uniform_tail_one
+#print axioms uniform_tests
+
+#check uniform_noise_rate
+#check uniform_bias
+#check kernel_uniform_rate
+#check kernel_fifth_scaled
+#check fifth_rate_power
+
+#print axioms fifth_rate
+#print axioms fifth_rate_power
+#print axioms first_sine_lip
+#print axioms kernel_fifth_scaled
+#print axioms kernel_uniform_rate
+#print axioms refKernel_first_moment
+#print axioms sineKernel_lip_error
+#print axioms sineKernel_mass_rate
+#print axioms slope_rate_scale
+#print axioms uniform_bias
+#print axioms uniform_noise_rate
+#print axioms uniform_tail_bound
+#print axioms weight_first_rate
+
+/-! Estimate (1.1) and the two grid ranges in oracle/notes/ratio-one-general.md, §1. -/
+
+#check bendScore
+#check bendScore_second_moment
+#check mean_bend_parts
+#check mean_bend_bound
+#check bend_noise_rate
+#check kernel_second_deriv
+#check kernel_oscillation
+#check FifthRange
+#check FifthRange.oscillation
+#check ReflectedRates
+#check reflected_rates_one
+#check reflected_rates_two
+
+#print axioms FifthRange.bandwidth
+#print axioms FifthRange.log_small
+#print axioms FifthRange.noise
+#print axioms FifthRange.oscillation
+#print axioms FifthRange.scaled
+#print axioms bendScore_abs
+#print axioms bendScore_cont
+#print axioms bendScore_energy
+#print axioms bendScore_fast
+#print axioms bendScore_second_moment
+#print axioms bend_deriv_bound
+#print axioms bend_noise_rate
+#print axioms bend_score_average
+#print axioms bend_score_bound
+#print axioms bend_score_integral
+#print axioms bend_spatial_le
+#print axioms bend_split
+#print axioms centered_bend
+#print axioms fifth_range
+#print axioms kernel_oscillation
+#print axioms kernel_second_deriv
+#print axioms mean_bend_bound
+#print axioms mean_bend_integral
+#print axioms mean_bend_parts
+#print axioms osc_grid_scale
+#print axioms refKernel_average_deriv
+#print axioms refKernel_distance
+#print axioms reflected_rates
+#print axioms reflected_rates_one
+#print axioms reflected_rates_two
+#print axioms score_rate_scale
+#print axioms uniform_tests_rate
+#print axioms weight_absorb

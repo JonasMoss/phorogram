@@ -103,6 +103,10 @@ motion with slope 1, least width $\delta$ and price $\lambda$, so $K_*=\min R$.
 | At any width and price, risk at most $0.8255$ requires a limiting bin count per unit length in $(0.3647,0.962/\delta)$. At $\delta=1.9$ the upper endpoint drops to $0.955/1.9$ and at zero price to $0.954/1.9$ | Computer-assisted, [ordered cuts](../notes/homogeneous-gap.md#ordered-cuts-and-little-spare-length) |
 
 At price zero the comparison is open for $1.17<\delta<2.537$.
+At width $1.9$ and price zero the [terminal score tests](../notes/knot-noise.md#testing-the-two-finite-expectations-with-stored-bits)
+give $R(1.9,0)>0.853543$ under the independent uniform bit model
+(**Simulation**). The [finite targets](../notes/knot-noise.md#what-remains-to-certify)
+describe what would suffice for a deterministic comparison.
 At $\delta=1.9$ the [local test](../notes/knot-noise.md#how-many-paths-must-the-score-comparison-cover)
 cannot settle it by checking the score on only $7.5\%$ of paths
 and using the cheapest bin at each point elsewhere (Paper, checked by
