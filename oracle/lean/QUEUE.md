@@ -4,7 +4,7 @@ Each row is one Lean theorem, or a few that share a proof. A row has status **Pa
 
 **Sizes.** S: deterministic or short. M: a few weeks of human work with tools that exist. L: needs new probability machinery. XL: larger still. The sizes are guesses, not measurements.
 
-**Count.** S: 12, M: 29, L: 30, XL: 5. 76 rows.
+**Count at the start.** S: 12, M: 29, L: 30, XL: 5. 76 rows.
 
 **Limits of this list.** There are six entries, not seven. The names in "Lean has" were found in the source; Lean was not built. "Nothing direct" means that searches found nothing, not that nothing exists. These proofs were judged from their headings and the entry text only: the counterexample in [critical-optimum](../notes/critical-optimum.md), [drop-cuts](../notes/drop-cuts.md), [least-squares-count](../notes/least-squares-count.md), [constant-c](../notes/constant-c.md), [one-sample-cic](../notes/one-sample-cic.md), the `knot-*` notes, and the random-candidate notes on [samples](../notes/random-candidates-samples.md), [monotone densities](../notes/random-candidates-monotone.md) and [bumps](../notes/random-candidates-bumps.md).
 
@@ -12,7 +12,7 @@ IDs starting with B, T, G, C, A and W stand for the entries. F, D and Z are the 
 
 **The rule.** Every claim in the entries should be in Lean in the end, except perhaps bounds that rest on large numerical searches. When a row is done, delete it here and put the declaration in the entry. When a row turns out to be wrong or much harder, say so here.
 
-**Running now.** G4, F7 and B3 (least squares), and the last step of F2.
+**Running now.** B1 with G3 and C2, F7, B3 (least squares), and the last step of F2. Done so far: G4.
 
 ## Shared machinery
 
@@ -34,7 +34,6 @@ In this order. C2 is done together with C1 and counts as one item, so there are 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
 | B1 | [bin-number](../entries/bin-number.md) §3, Theorem 3 | One spline score picks the number of bins for every least width and every list of candidates. | [`Near.attain`](ClassRule/Basic.lean), [`class_sharp`](ClassRule/Basic.lean), [`risk`](LinearTime/Choice.lean), [`oracle_floor`](Threshold/Enough.lean) | Lists whose cuts depend on the sample; a measurable choice; the convention at a cut. | S | none |
-| G4 | [greedy](../entries/greedy.md) §3, Theorem 3 | No finite set of cuts repairs greedy on a monotone density; factor two on a line; a counterexample at a peak. | [`scaled_binLoss`](Greedy/Affine.lean) (affine bins only) | The discrete ground state identity. All deterministic. | S | none |
 | G3 | [greedy](../entries/greedy.md) §1 | Starting from equal bins is safe. | [`evenBins_loss_le`](FrequencyRule/Compare.lean), [`cbrtBins_loss`](FrequencyRule/Compare.lean) | Splitting only when the true loss falls, then expectations. | S | none |
 | C1 | [oracle-loss](../entries/oracle-loss.md) §1 | The best partition fixed before the data has its own limit constant, hence the sample-size factor. | [`few_fixed`](FewKnots/Main.lean), [`equalCost`](Information/Deterministic.lean), [`deterministic_upper`](Information/Achieve.lean) | The matching limit over all fixed partitions with any number of bins, and the inversion in n. | M | none |
 | C2 | [oracle-loss](../entries/oracle-loss.md) §1 | One third of the constant C is bias and two thirds is noise. | [`sharpC`](SharpRisk/Basic.lean), [`oracle_tendsto`](SharpRisk/Main.lean) | A scaling argument in the limit problem. | S | none |
