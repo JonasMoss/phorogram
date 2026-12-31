@@ -542,3 +542,13 @@ globs = ["SmallClaims.+"]
 name = "BiasShare"
 srcDir = "oracle/lean"
 globs = ["BiasShare.+"]
+
+[[lean_lib]]
+name = "StringShare"
+srcDir = "oracle/lean"
+globs = ["StringShare.+"]
+
+[[lean_lib]]
+name = "StringEnds"
+srcDir = "oracle/lean"
+globs = ["StringEnds.+"]

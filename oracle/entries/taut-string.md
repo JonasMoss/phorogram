@@ -54,9 +54,11 @@ $$n^{2/3}\,\mathbb E\int(h-f)^2\;\to\;G\int_0^1(f|f'|)^{2/3},\qquad G=4^{2/3}\op
 **Why.** Between its peaks and dips the string touches one wall only. There it is the least concave majorant of $F_n$ minus $\varepsilon$, or the greatest convex minorant plus $\varepsilon$, and the shift does not change slopes. So locally it is the Grenander estimator, whose
 error at a point is $(4f|f'|/n)^{1/3}Z$ in the limit. Its square has mean $n^{-2/3}(4f|f'|)^{2/3}\operatorname{Var}Z$, and integrating over $x$ gives the theorem. The bins at the finitely many peaks and dips are too few to matter. The [written proof](../notes/taut-string-limit.md) has the details.
 
-**The conditions on $\varepsilon_n$.** For $\varepsilon_n=n^{-2/3}$ the constant looks larger than $G$ (**Simulation**, [table](../notes/taut-string-limit.md#7-simulation)). For a wider tube $n^{-\gamma}$ with $\gamma<\frac12$ there are $f$ in the class for which the scaled risk tends to infinity (**Paper**, AI-refereed, [note](../notes/taut-string-line.md#6-h1-is-needed-at-the-ends)).
+**The conditions on $\varepsilon_n$.** For $\varepsilon_n=n^{-2/3}$ the constant looks larger than $G$ (**Simulation**, [table](../notes/taut-string-limit.md#7-simulation)). A wider tube $n^{-\gamma}$ with $0<\gamma<\frac12$ is too wide. For $f(x)=(2-\gamma)(1-x)^{1-\gamma}$, which is monotone and in $H^1[0,1]$, the scaled risk tends to infinity (**Lean**, [`wide_tube`](../lean/StringEnds/Examples.lean), [proof](../notes/taut-string-line.md#6-h1-is-needed-at-the-ends)).
 
-**On the line** (**Paper**, AI-refereed, [note](../notes/taut-string-line.md)). Theorem 1 holds for $\mathbb R$ and $[0,\infty)$ too: *let $f\in H^1$ be a density there with finitely many monotone pieces, let $\varepsilon_n$ be as above, and tie the string to $0$ and $1$ at the first and the last observation. Then $n^{2/3}\mathbb E\int(h-f)^2\to G\int(f|f'|)^{2/3}<\infty$.* There is no condition on the tails, since $f(x)^3\le3(1-F(x))\int_x^\infty f'^2$ far out makes the last bin harmless. $H^1$ is needed at an end where $f$ falls to zero: for the semicircle density and $\varepsilon_n=n^{-1/2}$ the limit inferior is above $G\int(f|f'|)^{2/3}$.
+**$H^1$ is needed at the ends.** The limit $J$ may be finite and the theorem false. For $f(x)=(1+\beta)(1-x)^\beta$ with $0<\beta<\frac12$ and $\varepsilon_n=n^{-1/2}$ the scaled risk tends to infinity, although $J<\infty$ (**Lean**, [`steep_end`](../lean/StringEnds/Examples.lean)).
+
+**On the line** (**Paper**, AI-refereed, [note](../notes/taut-string-line.md)). Theorem 1 holds for $\mathbb R$ and $[0,\infty)$ too: *let $f\in H^1$ be a density there with finitely many monotone pieces, let $\varepsilon_n$ be as above, and tie the string to $0$ and $1$ at the first and the last observation. Then $n^{2/3}\mathbb E\int(h-f)^2\to G\int(f|f'|)^{2/3}<\infty$.* There is no condition on the tails, since $f(x)^3\le3(1-F(x))\int_x^\infty f'^2$ far out makes the last bin harmless. At the borderline $\beta=\frac12$, for the semicircle density and $\varepsilon_n=n^{-1/2}$ the limit inferior is above $G\int(f|f'|)^{2/3}$.
 
 ## 2. The size of the constant
 
@@ -119,7 +121,7 @@ So $G$ is not the best constant for sample histograms with $O(n^{1/3})$ bins. Ho
 * The string has at least $(2G-\eta)\,n^{1/3}\int(f'^2/f)^{1/3}$ bins with probability tending to one, for every $\eta>0$ (**Paper**, proof rechecked by an AI agent). That is about $1.328$ per unit. That it has no more to first order is a **Conjecture** for this class.
 * The best partition with as many bins as the string has less than $0.82$ times the string's risk, for nonuniform $f$ (**Paper**, as above). By **Simulation** its cost is $0.231$ against $0.664$. Few bins explain only 2.6 percent of $G-C$.
 * It takes $0.387$ bins per unit, $3.4$ times fewer than the string has, to match the string (**Simulation**).
-* In the local model exactly one third of $G$ is bias and two thirds are noise (**Paper**, as above).
+* In the local model exactly one third of $G$ is bias and two thirds are noise (**Lean**, [`bias_third`](../lean/StringShare/Third.lean), [proof](../notes/string-budget.md#3-bias-and-noise)). That the shares for a sample converge to these is a **Conjecture**.
 
 The edges are corners of the upper hull of the path. The best partition cuts where the path crosses the fitted curve, which lowers the bias at no cost in noise.
 
@@ -170,11 +172,12 @@ The string is poor for small $n$ and stable for large $n$.
 
 **The program `pmden`** of Davies and Kovac differs from the string above. It ties the string at the first and the last observation and chooses the tube from the sample, by tests of uniformity and local squeezing. In the simulation above at $n=10^5$ its constants are 8 to 17 percent larger for the first three densities and smaller for the last ([table](../notes/taut-string.md#3-simulations)). The [first note](../notes/taut-string.md#algorithm) has the algorithm.
 
-*For its tube the constant is still $G$* (**Paper**, AI-refereed, [note](../notes/taut-string-tube.md)).
+*For its tube the constant is still $G$* ([note](../notes/taut-string-tube.md)).
 
-* **Any tube chosen from the sample will do**, if $n^{2/3}\hat\varepsilon\to\infty$ and $\hat\varepsilon=O(n^{-1/2})$ in probability. Then $n^{2/3}\int(h-f)^2\to G\int(f|f'|)^{2/3}$ in probability, for every piecewise monotone density $f\in H^1[0,1]$.
-* **The procedure of `pmden`**, with local squeezing, has the same limit in probability if $f$ on $[0,1]$ is also Lipschitz, bounded away from zero and not constant.
-* **The program itself does not**, because of a safeguard. If two observations nearly coincide, it spreads the sample over a grid of fixed width. As $n\to\infty$ this happens with probability tending to one, and the scaled loss tends to infinity (proved without local squeezing). It matters from about $n=10^7$.
+* **Any tube chosen from the sample will do** (**Lean**, [`any_tube`](../lean/TautString/AnyTube.lean)). Let $f\in H^1[0,1]$ be a piecewise monotone density, and let the radius $\hat\varepsilon$ be a measurable function of the sample with $n^{2/3}\hat\varepsilon\to\infty$ and $\hat\varepsilon=O(n^{-1/2})$ in probability. Then $n^{2/3}\int(h-f)^2\to G\int(f|f'|)^{2/3}$ in probability, and the same holds for the slope.
+* **Within fixed limits the mean converges too** (**Lean**, [`any_tube_l1`](../lean/TautString/AnyTube.lean)). If almost surely $\varepsilon_n^-\le\hat\varepsilon\le\varepsilon_n^+$ and both limits satisfy the conditions of Theorem 1, then $\mathbb E\,\bigl|n^{2/3}\int(h-f)^2-G\int(f|f'|)^{2/3}\bigr|\to0$. For a fixed radius this says that the loss itself, not only its mean, has the constant $G$. The [Lean check](../lean/TautStringCheck.lean) has $f=\frac12+x$ and $\hat\varepsilon=\hat c\,n^{-1/2}$ with any $\hat c$ from $0.151$ to $1.137$, the range of the global tube of `pmden`.
+* **The procedure of `pmden`**, with local squeezing, has the same limit in probability if $f$ on $[0,1]$ is also Lipschitz, bounded away from zero and not constant (**Paper**, AI-refereed). Lean does not cover it, since its tube varies with $x$ and its string is tied at the first and the last observation.
+* **The program itself does not**, because of a safeguard. If two observations nearly coincide, it spreads the sample over a grid of fixed width. As $n\to\infty$ this happens with probability tending to one, and the scaled loss tends to infinity (**Paper**, AI-refereed, without local squeezing). It matters from about $n=10^7$.
 
 ## Open
 
