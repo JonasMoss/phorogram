@@ -18,13 +18,20 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 
-theorem NoJump.stableTollBand (hj : NoJump) : StableTollBand := by
-  intro ε hε
+def tollGainSuccess (n : ℕ) (u h ε : ℝ) (p : Path × Path) : Prop :=
+  let S := latticeSites 0 u
+  let L := (n:ℝ)*u
+  let v := linePrice u h
+  ∃ x j, Route S 0 (u*n) x j ∧ BestPath S (fee (linePath p) id 0) x j ∧
+    tollGain S 0 x (fee (linePath p) id (-v)) j +
+      tollGain S 0 x (fee (linePath p) id v) j ≤ h*ε*L*u
+
+theorem NoJump.toll_gain_success (hj : NoJump) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ m : ℕ in atTop, ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ),
+      lineLaw.real {p | ¬ tollGainSuccess (m*⌈(m:ℝ)/u⌉₊) u h ε p} ≤ 1/2 := by
   have hε' : 0 < ε/3 := by positivity
-  refine ⟨1/2,by norm_num,Eventually.frequently ?_⟩
   filter_upwards [stable_bridge_uniform hε' (show (0:ℝ) < 1/2 by norm_num),
-    eventually_gt_atTop (0:ℕ)] with m hm hm' c hc
-  refine ⟨1,one_pos,?_⟩
+    eventually_gt_atTop (0:ℕ)] with m hm hm'
   filter_upwards [hj _ hε',Ioo_mem_nhdsGT one_pos] with d hj hd
   have hd₀ := hd.1
   have hd' := hd.2
@@ -42,8 +49,7 @@ theorem NoJump.stableTollBand (hj : NoJump) : StableTollBand := by
   obtain ⟨x,hx,hx',hb⟩ := lineBins_attained hn hu 0 p
   rw [show linePrice u 0 = 0 by simp [linePrice]] at hb
   have hr := hb.route hx hx'
-  have hs := sampleSites_finite 0 0 (u*(m*k:ℕ)) hu
-  refine ⟨x,_,hr,hb,(hr.toll_pair_band hs _ _ (Nat.ceil_pos.mpr (div_pos hc hd₀)) _).trans ?_⟩
+  refine ⟨x,_,hr,hb,?_⟩
   have heq := hr.toll_gain_pair (h:=d) hu hb
   dsimp only at heq
   rw [heq]
@@ -63,5 +69,17 @@ theorem NoJump.stableTollBand (hj : NoJump) : StableTollBand := by
   exact (mul_le_mul_of_nonneg_left hg (show 0 ≤ linePrice u d by
     unfold linePrice; positivity)).trans_eq (linePrice_window hu _ _ _)
 
+theorem NoJump.stableTollBand (hj : NoJump) : StableTollBand := by
+  intro ε hε
+  refine ⟨1/2,by norm_num,Eventually.frequently ?_⟩
+  filter_upwards [hj.toll_gain_success hε] with m hm c hc
+  refine ⟨1,one_pos,?_⟩
+  filter_upwards [hm,self_mem_nhdsWithin] with h hh hh'
+  filter_upwards [hh,self_mem_nhdsWithin] with u hu hu'
+  refine (measureReal_mono ?_).trans (hu.trans_eq (by norm_num))
+  intro p hp hpass
+  obtain ⟨x,j,hx,ox,hg⟩ := hpass
+  exact hp ⟨x,j,hx,ox,(hx.toll_pair_band (sampleSites_finite 0 0 _ hu') _ _
+    (Nat.ceil_pos.mpr (div_pos hc hh')) _).trans hg⟩
 
 end OracleCount.GridCone
