@@ -345,6 +345,10 @@ name = "WidthLog"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "ManyFits"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "PseudoRegular"
 srcDir = "oracle/lean"
 
