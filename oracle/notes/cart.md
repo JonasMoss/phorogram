@@ -96,7 +96,7 @@ So for small $\varepsilon$ CART is worse than a tree that never looks at the dat
 | Statement | Rests on |
 |:--|:--|
 | Theorem 1 ([proof](why-cart-fails.md)) | refereed |
-| Theorem 2 ([proof](window-cuts.md)) | refereed |
+| Theorem 2 ([proof](window-cuts.md)) | refereed; the orders are in Lean, [`window_cuts`](../lean/WindowCuts/Main.lean) |
 | With $M$ random cuts, CART with perfect pruning has one constant, and it is strictly above that of the best partition (0.22 in simulations) for every $M$ ([proof](grow-and-prune.md)) | refereed |
 | With one random cut, no pruning that sees only the gains and the lengths comes near the perfect one, since a gain does not show the direction of the noise ([proof](grow-and-prune.md)) | refereed |
 | With one random cut, the usual penalty $\lambda=2$ gives infinite mean cost if the tree is grown without limit. Stopping early with $\lambda=2$ does not ([proof](grow-and-prune.md), [proof](raw-trees.md)) | refereed |
