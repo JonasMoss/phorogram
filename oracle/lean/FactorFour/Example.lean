@@ -39,13 +39,6 @@ theorem tilt_density (h0 : 0 < a) (h1 : a < 1) : Density (tilt a) := by
   · unfold tilt; nlinarith [hx.1,hx.2]
   · rw [tilt_int]; ring
 
-theorem sum_steps (g : Fin (k+1) → ℝ) :
-    ∑ i : Fin k, (g i.succ - g i.castSucc) = g (Fin.last k) - g 0 := by
-  rw [Finset.sum_sub_distrib]
-  have h1 := Fin.sum_univ_succ g
-  have h2 := Fin.sum_univ_castSucc g
-  linarith
-
 theorem tilt_loss (h0 : 0 < a) (h1 : a < 1) (hw : 0 < w) (ht : t ∈ Cuts k w) :
     loss (tilt a) (average (tilt a) t) = a^2/3 * ∑ i, width t i^3 := by
   rw [average_loss (tilt_density h0 h1) hw ht,tilt_sq,sub_eq_iff_eq_add,Finset.mul_sum,
@@ -158,6 +151,15 @@ theorem tilt_best (h0 : 0 < a) (h1 : a < 1) (hk : 0 < k) (hw : 0 < w) (hw' : w <
     refine mul_pos (by positivity) (Finset.sum_pos' (fun j _ => by positivity)
       ⟨i,Finset.mem_univ i,by positivity⟩)
 
+/-- The tolerance 1/(n+1) is small enough. -/
+theorem tolerance : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * (1/((n:ℝ)+1))) atTop (𝓝 0) := by
+  have hz : Tendsto (fun n : ℕ => 1/widthScale n) atTop (𝓝 0) := scale_top.const_div_atTop 1
+  refine squeeze_zero' (Eventually.of_forall fun n => by positivity) ?_ hz
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  have hs : 0 < widthScale n := Real.rpow_pos_of_pos (by exact_mod_cast hn) _
+  rw [scale_sq,mul_one_div,div_le_div_iff₀ (by positivity) hs,← scale_cube n]
+  nlinarith
+
 /-- **An example with every hypothesis verified.** For the density 1 + a (2x-1), 0 < a < 1, and
 k ≥ 2 bins of width at least w < 1/k there are measurable fits with training score within 1/(n+1)
 of the best, and their gap is asymptotically four times the extra loss. -/
@@ -171,14 +173,7 @@ theorem tilt_factor_four (h0 : 0 < a) (h1 : a < 1) (hk : 2 ≤ k) (hw : 0 < w) (
   have hb := tilt_best h0 h1 hk0 hw hw'
   obtain ⟨m,hm,h⟩ := factor_four (tilt_density h0 h1) hw hk hb
   choose T hT using fun n : ℕ => exists_fits hw hb.mem n (show (0:ℝ) < 1/((n:ℝ)+1) by positivity)
-  have ho : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * (1/((n:ℝ)+1))) atTop (𝓝 0) := by
-    have hz : Tendsto (fun n : ℕ => 1/widthScale n) atTop (𝓝 0) := scale_top.const_div_atTop 1
-    refine squeeze_zero' (Eventually.of_forall fun n => by positivity) ?_ hz
-    filter_upwards [eventually_gt_atTop 0] with n hn
-    have hs : 0 < widthScale n := Real.rpow_pos_of_pos (by exact_mod_cast hn) _
-    rw [scale_sq,mul_one_div,div_le_div_iff₀ (by positivity) hs,← scale_cube n]
-    nlinarith
-  obtain ⟨r1,r2⟩ := h _ T ho hT
+  obtain ⟨r1,r2⟩ := h _ T tolerance hT
   refine ⟨T,m,hm,hT,?_,r2⟩
   have hl : loss (tilt a) (average (tilt a) (even k)) = a^2/(3*k^2) := by
     rw [tilt_loss h0 h1 hw hb.mem]

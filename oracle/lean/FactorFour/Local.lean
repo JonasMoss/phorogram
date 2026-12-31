@@ -15,7 +15,7 @@ namespace OracleCount.FactorFour
 open GeneralPilot
 variable {k n : ℕ} {w : ℝ} {s t : Fin (k+1) → ℝ} {f : ℝ → ℝ}
 
-theorem BestCuts.mem (h : BestCuts f k w s) : s ∈ Cuts k w :=
+theorem BestFor.mem {D : (Fin (k+1) → ℝ) → ℝ} (h : BestFor D w s) : s ∈ Cuts k w :=
   ⟨h.left,h.right,fun i => (h.wide i).le⟩
 
 /-- Displacements that leave the end points in place. -/
@@ -59,7 +59,7 @@ theorem near_cuts (h0 : s 0 = 0) (h1 : s (Fin.last k) = 1)
   · simp [h0,hv.1]
   · simp [h1,hv.2]
 
-theorem near_mem (hb : BestCuts f k w s) :
+theorem near_mem {D : (Fin (k+1) → ℝ) → ℝ} (hb : BestFor D w s) :
     ∃ ρ > 0, ∀ h, Moves h → ‖h‖ < ρ → s + h ∈ Cuts k w := near_cuts hb.left hb.right hb.wide
 
 /-- The reference loss is the smallest loss of any k-bin histogram, with any heights. -/
@@ -74,10 +74,10 @@ theorem BestCuts.smallest (hf : Density f) (hw : 0 < w) (hb : BestCuts f k w s)
 def energy (f : ℝ → ℝ) (t : Fin (k+1) → ℝ) : ℝ :=
   -∑ i : Fin k, (F f (t i.succ) - F f (t i.castSucc))^2 / (t i.succ - t i.castSucc)
 
-theorem excess_energy (hf : Density f) (hw : 0 < w) (hs : s ∈ Cuts k w) (ht : t ∈ Cuts k w) :
-    excess f s t = energy f t - energy f s := by
-  rw [excess,average_loss hf hw hs,average_loss hf hw ht,energy,energy]
-  simp only [mass_eq hf hw.le hs,mass_eq hf hw.le ht,width]
+theorem loss_energy (hf : Density f) (hw : 0 < w) (ht : t ∈ Cuts k w) :
+    loss f (average f t) = energy f t + ∫ x in (0:ℝ)..1, f x^2 := by
+  rw [average_loss hf hw ht,energy]
+  simp only [mass_eq hf hw.le ht,width]
   ring
 
 theorem F_deriv (hf : Density f) (x : ℝ) : HasDerivAt (F f) (ext f x) x :=
@@ -97,78 +97,88 @@ theorem inner (hw : 0 < w) (hs : s ∈ Cuts k w) {j : Fin (k+1)} (h0 : j ≠ 0)
   exact ⟨hs.1.symm.trans_lt (hm (Fin.pos_iff_ne_zero.mpr h0)),
     (hm (Fin.lt_last_iff_ne_last.mpr h1)).trans_eq hs.2.1⟩
 
-theorem energy_smooth (hf : Density f) (hw : 0 < w) (hs : s ∈ Cuts k w) :
-    ContDiffAt ℝ 2 (fun h => energy f (s + pin h)) 0 := by
+/-- The interior cuts, and the distribution function at them, are smooth in the displacement. -/
+theorem cut_smooth (hf : Density f) (hw : 0 < w) (hs : s ∈ Cuts k w) (j : Fin (k+1)) :
+    ContDiffAt ℝ 2 (fun h : Fin (k+1) → ℝ => (s + pin h) j) 0 ∧
+    ContDiffAt ℝ 2 (fun h : Fin (k+1) → ℝ => F f ((s + pin h) j)) 0 := by
   have hz : pin (0 : Fin (k+1) → ℝ) = 0 := pin_eq ⟨rfl,rfl⟩
-  have hp (j : Fin (k+1)) : ContDiffAt ℝ 2 (fun h : Fin (k+1) → ℝ => (s + pin h) j) 0 := by
+  have hp : ContDiffAt ℝ 2 (fun h : Fin (k+1) → ℝ => (s + pin h) j) 0 := by
     simp only [Pi.add_apply,pin]
     split_ifs
     · exact contDiffAt_const
     · exact contDiffAt_const.add (ContDiff.contDiffAt (by fun_prop))
-  have hF (j : Fin (k+1)) : ContDiffAt ℝ 2 (fun h : Fin (k+1) → ℝ => F f ((s + pin h) j)) 0 := by
-    by_cases hj : j = 0 ∨ j = Fin.last k
-    · simp only [Pi.add_apply,pin,hj,ite_true]
-      exact contDiffAt_const
-    · refine ContDiffAt.comp (g := F f) (0 : Fin (k+1) → ℝ) ?_ (hp j)
-      rw [hz,add_zero]
-      exact F_smooth hf (inner hw hs (fun h => hj (Or.inl h)) (fun h => hj (Or.inr h)))
+  refine ⟨hp,?_⟩
+  by_cases hj : j = 0 ∨ j = Fin.last k
+  · simp only [Pi.add_apply,pin,hj,ite_true]
+    exact contDiffAt_const
+  · refine ContDiffAt.comp (g := F f) (0 : Fin (k+1) → ℝ) ?_ hp
+    rw [hz,add_zero]
+    exact F_smooth hf (inner hw hs (fun h => hj (Or.inl h)) (fun h => hj (Or.inr h)))
+
+theorem energy_smooth (hf : Density f) (hw : 0 < w) (hs : s ∈ Cuts k w) :
+    ContDiffAt ℝ 2 (fun h => energy f (s + pin h)) 0 := by
+  have hz : pin (0 : Fin (k+1) → ℝ) = 0 := pin_eq ⟨rfl,rfl⟩
+  have hp := fun j => (cut_smooth hf hw hs j).1
+  have hF := fun j => (cut_smooth hf hw hs j).2
   unfold energy
   refine (ContDiffAt.sum fun i _ => ?_).neg
   refine (((hF _).sub (hF _)).pow 2).div ((hp _).sub (hp _)) ?_
   rw [hz,add_zero]
   exact (width_pos hw hs i).ne'
 
+/-- A criterion that is continuous on the feasible cuts, and twice continuously differentiable in
+the interior cuts at s. -/
+structure Regular (D : (Fin (k+1) → ℝ) → ℝ) (w : ℝ) (s : Fin (k+1) → ℝ) : Prop where
+  smooth : ContDiffAt ℝ 2 (fun h => D (s + pin h)) 0
+  cont : ContinuousOn D (Cuts k w)
+
+/-- Regularity only depends on the values at feasible cuts, up to a constant. -/
+theorem Regular.congr {D E : (Fin (k+1) → ℝ) → ℝ} (hE : Regular E w s) {b : ℝ}
+    (h0 : s 0 = 0) (h1 : s (Fin.last k) = 1) (hs : ∀ i : Fin k, w < s i.succ - s i.castSucc)
+    (h : ∀ t ∈ Cuts k w, D t = E t + b) : Regular D w s := by
+  obtain ⟨ρ,hρ,hn⟩ := near_cuts h0 h1 hs
+  refine ⟨(hE.smooth.add (contDiffAt_const (c := b))).congr_of_eventuallyEq ?_,
+    (hE.cont.add continuousOn_const).congr h⟩
+  filter_upwards [Metric.ball_mem_nhds (0 : Fin (k+1) → ℝ) hρ] with v hv
+  exact h _ (hn _ (pin_moves v) ((pin_norm v).trans_lt (by simpa using hv)))
+
 /-- Second order expansion at the best cuts. -/
-theorem expansion (hf : Density f) (hw : 0 < w) (hb : BestCuts f k w s) :
+theorem expansion {D : (Fin (k+1) → ℝ) → ℝ} (hr : Regular D w s) (hb : BestFor D w s) :
     ∃ Q : (Fin (k+1) → ℝ) → ℝ, Continuous Q ∧ (∀ (r : ℝ) h, Q (r • h) = r^2 * Q h) ∧
       (∀ h, Moves h → h ≠ 0 → 0 < Q h) ∧
-      ∀ e > 0, ∃ ρ > 0, ∀ h, Moves h → ‖h‖ < ρ → |excess f s (s+h) - Q h| ≤ e*‖h‖^2 := by
-  let Ψ := fun h => energy f (s + pin h)
-  have hc : ContDiffAt ℝ 2 Ψ 0 := energy_smooth hf hw hb.mem
+      ∀ e > 0, ∃ ρ > 0, ∀ h, Moves h → ‖h‖ < ρ → |D (s+h) - D s - Q h| ≤ e*‖h‖^2 := by
+  let Ψ := fun h => D (s + pin h)
+  have hc : ContDiffAt ℝ 2 Ψ 0 := hr.smooth
   have hz : pin (0 : Fin (k+1) → ℝ) = 0 := pin_eq ⟨rfl,rfl⟩
-  have h0 : Ψ 0 = energy f s := by simp [Ψ,hz]
+  have h0 : Ψ 0 = D s := by simp [Ψ,hz]
   obtain ⟨ρ,hρ,hn⟩ := near_mem hb
-  have he (h : Fin (k+1) → ℝ) (hh : ‖h‖ < ρ) : excess f s (s + pin h) = Ψ h - Ψ 0 := by
-    rw [h0,excess_energy hf hw hb.mem (hn _ (pin_moves h) ((pin_norm h).trans_lt hh))]
   have hmin : IsLocalMin Ψ 0 := by
     filter_upwards [Metric.ball_mem_nhds (0 : Fin (k+1) → ℝ) hρ] with h hh
     have hh' : ‖h‖ < ρ := by simpa using hh
-    have h1 := he h hh'
-    have h2 : 0 ≤ excess f s (s + pin h) := by
-      by_cases heq : s + pin h = s
-      · rw [heq,excess,sub_self]
-      · exact sub_nonneg.mpr (hb.unique _ (hn _ (pin_moves h) ((pin_norm h).trans_lt hh')) heq).le
-    linarith
+    rw [h0]
+    by_cases heq : s + pin h = s
+    · exact (congrArg D heq).ge
+    · exact (hb.unique _ (hn _ (pin_moves h) ((pin_norm h).trans_lt hh')) heq).le
   refine ⟨quad Ψ,quad_cont,quad_smul,fun v hv hv0 => ?_,fun e hpos => ?_⟩
   · have hc' := hb.curved v hv.1 hv.2 hv0
-    have hev : (fun r : ℝ => loss f (average f (s + r • v))) =ᶠ[𝓝 0]
-        fun r => Ψ (r • v) + (loss f (average f s) - energy f s) := by
-      have hz : Tendsto (fun r : ℝ => ‖r • v‖) (𝓝 0) (𝓝 0) := by
-        have : Continuous fun r : ℝ => ‖r • v‖ := by fun_prop
-        simpa using this.tendsto 0
-      filter_upwards [hz.eventually_lt_const hρ] with r hr
-      have := he (r • v) hr
-      rw [pin_eq (hv.smul r),h0,excess] at this
-      linarith
-    rw [hev.iteratedDeriv_eq 2] at hc'
-    have h2 : iteratedDeriv 2 (fun r : ℝ => Ψ (r • v) + (loss f (average f s) - energy f s)) 0 =
-        iteratedDeriv 2 (fun r : ℝ => Ψ (r • v)) 0 := by
-      simp only [iteratedDeriv_succ,iteratedDeriv_zero,deriv_add_const']
-    rw [h2,second_line hc] at hc'
+    have he : (fun r : ℝ => D (s + r • v)) = fun r => Ψ (r • v) := by
+      funext r; simp only [Ψ,pin_eq (hv.smul r)]
+    rw [he,second_line hc] at hc'
     linarith
   · obtain ⟨ρ',hρ',h⟩ := quad_approx hc hmin.fderiv_eq_zero hpos
-    refine ⟨min ρ ρ',lt_min hρ hρ',fun v hv hlt => ?_⟩
-    have := h v (hlt.trans_le (min_le_right _ _))
-    rwa [← he v (hlt.trans_le (min_le_left _ _)),pin_eq hv] at this
+    refine ⟨ρ',hρ',fun v hv hlt => ?_⟩
+    have := h v hlt
+    rwa [h0,show Ψ v = D (s + v) by simp only [Ψ,pin_eq hv]] at this
 
-theorem excess_cont (hf : Density f) (hw : 0 < w) (hs : s ∈ Cuts k w) :
-    ContinuousOn (excess f s) (Cuts k w) := by
+/-- The least squares loss is regular. -/
+theorem loss_regular (hf : Density f) (hw : 0 < w) (hb : BestCuts f k w s) :
+    Regular (fun t : Fin (k+1) → ℝ => loss f (average f t)) w s := by
+  refine Regular.congr ⟨energy_smooth hf hw hb.mem,?_⟩ hb.left hb.right hb.wide
+    fun t ht => loss_energy hf hw ht
   have hF : Continuous (F f) := prim_cont hf.h1.dens.cont
-  have : ContinuousOn (fun t => energy f t - energy f s) (Cuts k w) := by
-    refine ContinuousOn.sub (ContinuousOn.neg (continuousOn_finsetSum _ fun i _ => ?_)) continuousOn_const
-    refine ContinuousOn.div (Continuous.continuousOn (by fun_prop))
-      (Continuous.continuousOn (by fun_prop)) fun t ht => (width_pos hw ht i).ne'
-  exact this.congr fun t ht => excess_energy hf hw hs ht
+  refine ContinuousOn.neg (continuousOn_finsetSum _ fun i _ => ?_)
+  exact ContinuousOn.div (Continuous.continuousOn (by fun_prop))
+    (Continuous.continuousOn (by fun_prop)) fun t ht => (width_pos hw ht i).ne'
 
 theorem cuts_compact (hw : 0 ≤ w) : IsCompact (Cuts k w) := by
   refine (isCompact_univ_pi fun _ : Fin (k+1) => isCompact_Icc (a := (0:ℝ)) (b := 1)).of_isClosed_subset
@@ -203,35 +213,36 @@ theorem quad_lower {Q : (Fin (k+1) → ℝ) → ℝ} (hc : Continuous Q)
   rw [hs,inv_pow,inv_mul_eq_div,le_div_iff₀ (by positivity)] at h1
   exact h1
 
-theorem coercive (hf : Density f) (hw : 0 < w) (hb : BestCuts f k w s) :
-    ∃ c, Coercive f k w s c := by
-  obtain ⟨Q,h1,h2,h3,h4⟩ := expansion hf hw hb
+theorem coercive {P : Problem k} (hw : 0 < w) (hr : Regular P.D w P.s) (hb : BestFor P.D w P.s) :
+    ∃ c, Coercive P w c := by
+  obtain ⟨Q,h1,h2,h3,h4⟩ := expansion hr hb
   obtain ⟨c,hc,hq⟩ := quad_lower h1 h2 h3
   obtain ⟨ρ,hρ,ha⟩ := h4 (c/2) (by positivity)
-  let S := Cuts k w ∩ {t | ρ ≤ ‖t - s‖}
+  let S := Cuts k w ∩ {t | ρ ≤ ‖t - P.s‖}
   have hS : IsCompact S := (cuts_compact hw.le).inter_right (isClosed_le (by fun_prop) (by fun_prop))
-  obtain ⟨d,hd,hdS⟩ : ∃ d > 0, ∀ t ∈ S, d ≤ excess f s t := by
+  obtain ⟨d,hd,hdS⟩ : ∃ d > 0, ∀ t ∈ S, d ≤ excess P t := by
     rcases S.eq_empty_or_nonempty with he | hne
     · exact ⟨1,one_pos,by simp [he]⟩
-    · obtain ⟨x,hx,hm⟩ := hS.exists_isMinOn hne ((excess_cont hf hw hb.mem).mono inter_subset_left)
-      refine ⟨excess f s x,sub_pos.mpr (hb.unique x hx.1 ?_),fun h hh => hm hh⟩
+    · obtain ⟨x,hx,hm⟩ := hS.exists_isMinOn hne ((hr.cont.sub continuousOn_const).mono inter_subset_left)
+      refine ⟨excess P x,sub_pos.mpr (hb.unique x hx.1 ?_),fun h hh => hm hh⟩
       rintro rfl
-      have : ρ ≤ ‖x-x‖ := hx.2
+      have : ρ ≤ ‖P.s-P.s‖ := hx.2
       rw [sub_self,norm_zero] at this
       linarith
   refine ⟨min (c/2) d,lt_min (by positivity) hd,fun t ht => ?_⟩
-  rcases lt_or_ge ‖t-s‖ ρ with h | h
+  rcases lt_or_ge ‖t-P.s‖ ρ with h | h
   · have hm := moves_sub hb.mem ht
     have a := (abs_le.mp (ha _ hm h)).1
     rw [add_sub_cancel] at a
     have b := hq _ hm
-    have := mul_le_mul_of_nonneg_right (min_le_left (c/2) d) (sq_nonneg ‖t-s‖)
+    have := mul_le_mul_of_nonneg_right (min_le_left (c/2) d) (sq_nonneg ‖t-P.s‖)
+    unfold excess
     linarith
-  · have h1 : ‖t-s‖ ≤ 1 := (pi_norm_le_iff_of_nonneg zero_le_one).mpr fun j => by
+  · have h1 : ‖t-P.s‖ ≤ 1 := (pi_norm_le_iff_of_nonneg zero_le_one).mpr fun j => by
       have a := mem01 hw.le ht j
       have b := mem01 hw.le hb.mem j
       rw [Pi.sub_apply,Real.norm_eq_abs,abs_le]; constructor <;> linarith [a.1,a.2,b.1,b.2]
-    have h2 : ‖t-s‖^2 ≤ 1 := pow_le_one₀ (norm_nonneg _) h1
+    have h2 : ‖t-P.s‖^2 ≤ 1 := pow_le_one₀ (norm_nonneg _) h1
     have h3 := mul_le_mul (min_le_right (c/2) d) h2 (sq_nonneg _) hd.le
     linarith [hdS t ⟨ht,h⟩]
 

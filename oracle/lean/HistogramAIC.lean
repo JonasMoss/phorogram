@@ -130,6 +130,7 @@ public import HistogramAIC.SmallWidth
 public import HistogramAIC.Exceptional
 public import HistogramAIC.Packed
 public import HistogramAIC.Contrast
+public import HistogramAIC.NearTies
 public import HistogramAIC.Support
 public import HistogramAIC.ReserveBracket
 public import Penalised.BrownianPeak

@@ -11,10 +11,7 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.FactorFour
 open GeneralPilot HistogramAIC.Linear
-variable {k : ℕ} {w η a : ℝ} {s : Fin (k+1) → ℝ} {f : ℝ → ℝ} {Q : (Fin (k+1) → ℝ) → ℝ}
-
-/-- Twice the jump of the best histogram at each cut. -/
-def coef (f : ℝ → ℝ) (s : Fin (k+1) → ℝ) (j : Fin (k+1)) : ℝ := 2 * jump (height f s) j
+variable {k : ℕ} {w η a : ℝ} {s : Fin (k+1) → ℝ} {P : Problem k} {Q : (Fin (k+1) → ℝ) → ℝ}
 
 /-- A window around s in which cuts are feasible and different cuts stay apart. -/
 structure Room (k : ℕ) (w : ℝ) (s : Fin (k+1) → ℝ) (η : ℝ) : Prop where
@@ -22,7 +19,7 @@ structure Room (k : ℕ) (w : ℝ) (s : Fin (k+1) → ℝ) (η : ℝ) : Prop whe
   mem : ∀ h, Moves h → ‖h‖ ≤ η → s + h ∈ Cuts k w
   apart : ∀ i j, i < j → s i + η ≤ s j - η
 
-theorem exists_room (hw : 0 < w) (hb : BestCuts f k w s) : ∃ η, Room k w s η := by
+theorem exists_room {D : (Fin (k+1) → ℝ) → ℝ} (hw : 0 < w) (hb : BestFor D w s) : ∃ η, Room k w s η := by
   obtain ⟨ρ,hρ,h⟩ := near_mem hb
   have hs := hb.mem
   refine ⟨min (ρ/2) (w/2),lt_min (by positivity) (by positivity),fun v hv hn => h v hv ?_,?_⟩
@@ -48,58 +45,58 @@ def zeroLoc (hη : 0 ≤ η) : Loc k η :=
 @[simp] theorem disp_zero (hη : 0 ≤ η) : disp (k := k) (zeroLoc hη) = 0 := by
   funext j; simp [disp,zeroLoc]
 
-def payoff (f : ℝ → ℝ) (s : Fin (k+1) → ℝ) (a : ℝ) (p : Paths k) (h : Fin (k+1) → ℝ) : ℝ :=
-  ∑ j, coef f s j * B (p j) (a * (F f (s j + h j) - F f (s j))) - a^2 * excess f s (s+h)
+def payoff (P : Problem k) (a : ℝ) (p : Paths k) (h : Fin (k+1) → ℝ) : ℝ :=
+  ∑ j, P.coef j * B (p j) (a * (F P.f (P.s j + h j) - F P.f (P.s j))) - a^2 * excess P (P.s+h)
 
-def limitValue (f : ℝ → ℝ) (s : Fin (k+1) → ℝ) (Q : (Fin (k+1) → ℝ) → ℝ) (p : Paths k)
-    (u : Fin (k+1) → ℝ) : ℝ := ∑ j, coef f s j * B (p j) (ext f (s j) * u j) - Q u
+def limitValue (P : Problem k) (Q : (Fin (k+1) → ℝ) → ℝ) (p : Paths k)
+    (u : Fin (k+1) → ℝ) : ℝ := ∑ j, P.coef j * B (p j) (ext P.f (P.s j) * u j) - Q u
 
-def window (f : ℝ → ℝ) (s : Fin (k+1) → ℝ) (η a : ℝ) (p : Paths k) : ℝ :=
-  ⨆ h : Loc k η, payoff f s a p (disp h)
+def window (P : Problem k) (η a : ℝ) (p : Paths k) : ℝ :=
+  ⨆ h : Loc k η, payoff P a p (disp h)
 
-def peak (f : ℝ → ℝ) (s : Fin (k+1) → ℝ) (Q : (Fin (k+1) → ℝ) → ℝ) (p : Paths k) : ℝ :=
-  ⨆ u : {u : Fin (k+1) → ℝ // Moves u}, limitValue f s Q p u.val
+def peak (P : Problem k) (Q : (Fin (k+1) → ℝ) → ℝ) (p : Paths k) : ℝ :=
+  ⨆ u : {u : Fin (k+1) → ℝ // Moves u}, limitValue P Q p u.val
 
-theorem payoff_meas (a : ℝ) (h : Fin (k+1) → ℝ) : Measurable fun p => payoff f s a p h :=
+theorem payoff_meas (a : ℝ) (h : Fin (k+1) → ℝ) : Measurable fun p => payoff P a p h :=
   (Finset.measurable_fun_sum _ fun j _ =>
     ((B_meas _).comp (measurable_pi_apply j)).const_mul _).sub_const _
 
-theorem window_meas (a : ℝ) : Measurable (window f s η a) :=
+theorem window_meas (a : ℝ) : Measurable (window P η a) :=
   Measurable.iSup fun _ => payoff_meas _ _
 
-theorem excess_self : excess f s s = 0 := sub_self _
+theorem excess_self : excess P P.s = 0 := sub_self _
 
-theorem payoff_zero (a : ℝ) (p : Paths k) : payoff f s a p 0 = 0 := by
+theorem payoff_zero (a : ℝ) (p : Paths k) : payoff P a p 0 = 0 := by
   simp [payoff,excess_self]
 
 /-- One integrable bound at every scale. -/
-def Tame (f : ℝ → ℝ) (s : Fin (k+1) → ℝ) (η d D : ℝ) (p : Paths k) : Prop :=
-  0 ≤ D ∧ ∀ a h, Moves h → ‖h‖ ≤ η → payoff f s a p h ≤ D - d * (a * ‖h‖)^2
+def Tame (P : Problem k) (η d D : ℝ) (p : Paths k) : Prop :=
+  0 ≤ D ∧ ∀ a h, Moves h → ‖h‖ ≤ η → payoff P a p h ≤ D - d * (a * ‖h‖)^2
 
-theorem exists_tame (hf : Density f) {c : ℝ} (hc : Coercive f k w s c) (hη : Room k w s η) :
-    ∃ d > 0, ∃ D : Paths k → ℝ, Integrable D (paths k) ∧ ∀ᵐ p ∂paths k, Tame f s η d (D p) p := by
+theorem exists_tame (hf : Density P.f) {c : ℝ} (hc : Coercive P w c) (hη : Room k w P.s η) :
+    ∃ d > 0, ∃ D : Paths k → ℝ, Integrable D (paths k) ∧ ∀ᵐ p ∂paths k, Tame P η d (D p) p := by
   obtain ⟨M,hM,hl⟩ := F_lip hf
-  let S := ∑ j, |coef f s j|
+  let S := ∑ j, |P.coef j|
   have hS : 0 ≤ S := Finset.sum_nonneg fun _ _ => abs_nonneg _
   let e := c/(2*M^2*(S+1))
   have he : 0 < e := by have := hc.1; positivity
   obtain ⟨D,hD,hb⟩ := path_bound he
-  refine ⟨c/2,half_pos hc.1,fun p => ∑ j, |coef f s j| * |D (p j)|,?_,?_⟩
+  refine ⟨c/2,half_pos hc.1,fun p => ∑ j, |P.coef j| * |D (p j)|,?_,?_⟩
   · exact integrable_finsetSum _ fun j _ =>
       ((eval_mp j).integrable_comp_of_integrable hD.abs).const_mul _
   have hall : ∀ᵐ p ∂paths k, ∀ j, ∀ x, |B (p j) x| ≤ D (p j) + e*x^2 :=
     ae_all_iff.mpr fun j => (eval_mp j).quasiMeasurePreserving.ae hb
   filter_upwards [hall] with p hp
   refine ⟨Finset.sum_nonneg fun j _ => by positivity,fun a h hh hn => ?_⟩
-  have h1 (j : Fin (k+1)) : coef f s j * B (p j) (a * (F f (s j + h j) - F f (s j))) ≤
-      |coef f s j| * |D (p j)| + |coef f s j| * (e*(M^2*(a*‖h‖)^2)) := by
+  have h1 (j : Fin (k+1)) : P.coef j * B (p j) (a * (F P.f (P.s j + h j) - F P.f (P.s j))) ≤
+      |P.coef j| * |D (p j)| + |P.coef j| * (e*(M^2*(a*‖h‖)^2)) := by
     rw [← mul_add]
     refine (le_abs_self _).trans ?_
     rw [abs_mul]
     refine mul_le_mul_of_nonneg_left ((hp j _).trans (add_le_add (le_abs_self _)
       (mul_le_mul_of_nonneg_left ?_ he.le))) (abs_nonneg _)
-    have h2 : |F f (s j + h j) - F f (s j)| ≤ M*‖h‖ := by
-      have := hl (s j + h j) (s j)
+    have h2 : |F P.f (P.s j + h j) - F P.f (P.s j)| ≤ M*‖h‖ := by
+      have := hl (P.s j + h j) (P.s j)
       rw [add_sub_cancel_left] at this
       exact this.trans (mul_le_mul_of_nonneg_left (norm_le_pi_norm h j) hM.le)
     have h3 := pow_le_pow_left₀ (abs_nonneg _) h2 2
@@ -118,49 +115,49 @@ theorem exists_tame (hf : Density f) {c : ℝ} (hc : Coercive f k w s c) (hη : 
   rw [add_sub_cancel_left] at h4
   have h5 := mul_le_mul_of_nonneg_left h4 (sq_nonneg a)
   unfold payoff
-  change _ ≤ (∑ j, |coef f s j| * |D (p j)|) + S * _ at h2
+  change _ ≤ (∑ j, |P.coef j| * |D (p j)|) + S * _ at h2
   nlinarith
 
-theorem Tame.le {d D : ℝ} {p : Paths k} (h : Tame f s η d D p) (hd : 0 < d) (a : ℝ)
-    (x : Loc k η) : payoff f s a p (disp x) ≤ D :=
+theorem Tame.le {d D : ℝ} {p : Paths k} (h : Tame P η d D p) (hd : 0 < d) (a : ℝ)
+    (x : Loc k η) : payoff P a p (disp x) ≤ D :=
   (h.2 a _ x.2.1 x.2.2).trans (sub_le_self _ (by positivity))
 
-theorem Tame.bdd {d D : ℝ} {p : Paths k} (h : Tame f s η d D p) (hd : 0 < d) (a : ℝ) :
-    BddAbove (range fun x : Loc k η => payoff f s a p (disp x)) :=
+theorem Tame.bdd {d D : ℝ} {p : Paths k} (h : Tame P η d D p) (hd : 0 < d) (a : ℝ) :
+    BddAbove (range fun x : Loc k η => payoff P a p (disp x)) :=
   ⟨D,by rintro _ ⟨x,rfl⟩; exact h.le hd a x⟩
 
-theorem window_nonneg {d D : ℝ} {p : Paths k} (h : Tame f s η d D p) (hd : 0 < d)
-    (hη : 0 ≤ η) (a : ℝ) : 0 ≤ window f s η a p := by
+theorem window_nonneg {d D : ℝ} {p : Paths k} (h : Tame P η d D p) (hd : 0 < d)
+    (hη : 0 ≤ η) (a : ℝ) : 0 ≤ window P η a p := by
   have := le_ciSup (h.bdd hd a) (zeroLoc hη)
   simpa [payoff_zero,window] using this
 
-theorem window_le {d D : ℝ} {p : Paths k} (h : Tame f s η d D p) (hd : 0 < d)
-    (hη : 0 ≤ η) (a : ℝ) : window f s η a p ≤ D :=
+theorem window_le {d D : ℝ} {p : Paths k} (h : Tame P η d D p) (hd : 0 < d)
+    (hη : 0 ≤ η) (a : ℝ) : window P η a p ≤ D :=
   have : Nonempty (Loc k η) := ⟨zeroLoc hη⟩
   ciSup_le fun x => h.le hd a x
 
 /-- Rational displacements suffice. -/
-theorem window_ge (hf : Density f) (hw : 0 < w) (hs : s ∈ Cuts k w) (hη : Room k w s η)
-    {d D : ℝ} {p : Paths k} (ht : Tame f s η d D p) (hd : 0 < d) (a : ℝ)
+theorem window_ge (hf : Density P.f) (hD : ContinuousOn P.D (Cuts k w)) (hη : Room k w P.s η)
+    {d D : ℝ} {p : Paths k} (ht : Tame P η d D p) (hd : 0 < d) (a : ℝ)
     {h : Fin (k+1) → ℝ} (hh : Moves h) (hn : ‖h‖ < η) :
-    payoff f s a p h ≤ window f s η a p := by
+    payoff P a p h ≤ window P η a p := by
   by_contra! hlt
   have hp : Continuous (pin : (Fin (k+1) → ℝ) → Fin (k+1) → ℝ) := by
     refine continuous_pi fun j => ?_
     unfold pin
     split_ifs <;> fun_prop
-  have hF : Continuous (F f) := prim_cont hf.h1.dens.cont
-  have hc : ContinuousOn (fun v => payoff f s a p (pin v)) (Metric.ball 0 η) := by
+  have hF : Continuous (F P.f) := prim_cont hf.h1.dens.cont
+  have hc : ContinuousOn (fun v => payoff P a p (pin v)) (Metric.ball 0 η) := by
     unfold payoff
     refine ContinuousOn.sub (Continuous.continuousOn ?_) (ContinuousOn.const_mul
-      ((excess_cont hf hw hs).comp (continuous_const.add hp).continuousOn fun v hv => ?_) _)
+      ((hD.sub continuousOn_const).comp (continuous_const.add hp).continuousOn fun v hv => ?_) _)
     · refine continuous_finsetSum _ fun j _ => continuous_const.mul ((B_cont _).comp ?_)
       have := (continuous_apply j).comp hp
       simp only [Function.comp_def] at this
       fun_prop
     · exact hη.mem _ (pin_moves v) ((pin_norm v).trans (by simpa using (mem_ball_zero_iff.mp hv).le))
   have ho : IsOpen (Metric.ball (0 : Fin (k+1) → ℝ) η ∩
-      (fun v => payoff f s a p (pin v)) ⁻¹' Ioi (window f s η a p)) :=
+      (fun v => payoff P a p (pin v)) ⁻¹' Ioi (window P η a p)) :=
     hc.isOpen_inter_preimage Metric.isOpen_ball isOpen_Ioi
   have hdense : DenseRange (fun q : Fin (k+1) → ℚ => fun j => (q j:ℝ)) :=
     DenseRange.piMap fun _ => Rat.denseRange_cast

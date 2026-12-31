@@ -93,6 +93,13 @@ theorem integral_step_sq (hw : 0 ≤ w) (ht : t ∈ Cuts k w) (c : Fin k → ℝ
   rw [h,intervalIntegral.integral_const,smul_eq_mul,width]
   ring
 
+theorem sum_steps (g : Fin (k+1) → ℝ) :
+    ∑ i : Fin k, (g i.succ - g i.castSucc) = g (Fin.last k) - g 0 := by
+  rw [Finset.sum_sub_distrib]
+  have h1 := Fin.sum_univ_succ g
+  have h2 := Fin.sum_univ_castSucc g
+  linarith
+
 /-- The probability of bin i. -/
 def mass (f : ℝ → ℝ) (t : Fin (k+1) → ℝ) (i : Fin k) := ∫ x in t i.castSucc..t i.succ, f x
 /-- The fraction of the sample in bin i. -/
@@ -119,10 +126,9 @@ theorem loss_step (hf : Density f) (t : Fin (k+1) → ℝ) (c : Fin k → ℝ) :
     h4]
   exact intervalIntegral.integral_congr fun x _ => by ring
 
-theorem score_step (hw : 0 ≤ w) (ht : t ∈ Cuts k w) (X : Fin n → ℝ) (c : Fin k → ℝ) :
-    score X (step t c) = ∑ i, (c i^2 * width t i - 2 * (c i * freq X t i)) := by
-  rw [score,integral_step_sq hw ht,Finset.sum_sub_distrib,← Finset.mul_sum]
-  congr 2
+/-- The sample mean of a step function. -/
+theorem mean_step (t : Fin (k+1) → ℝ) (X : Fin n → ℝ) (c : Fin k → ℝ) :
+    (∑ i, step t c (X i)) / (n:ℝ) = ∑ i, c i * freq X t i := by
   simp only [step,freq,sampleMass]
   rw [Finset.sum_comm,Finset.sum_div]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -132,6 +138,10 @@ theorem score_step (hw : 0 ≤ w) (ht : t ∈ Cuts k w) (X : Fin n → ℝ) (c :
   by_cases h : t i.castSucc ≤ X j ∧ X j < t i.succ
   · rw [indicator_of_mem (show X j ∈ Ico _ _ from h)]; simp [h]
   · rw [indicator_of_notMem (show X j ∉ Ico _ _ from h)]; simp [h]
+
+theorem score_step (hw : 0 ≤ w) (ht : t ∈ Cuts k w) (X : Fin n → ℝ) (c : Fin k → ℝ) :
+    score X (step t c) = ∑ i, (c i^2 * width t i - 2 * (c i * freq X t i)) := by
+  rw [score,integral_step_sq hw ht,Finset.sum_sub_distrib,← Finset.mul_sum,mean_step]
 
 theorem width_pos (hw : 0 < w) (ht : t ∈ Cuts k w) (i : Fin k) : 0 < width t i :=
   hw.trans_le (ht.2.2 i)

@@ -11,7 +11,7 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.FactorFour
 open GeneralPilot HistogramAIC.Linear Penalised.Local
-variable {k : ℕ} {w η : ℝ} {s : Fin (k+1) → ℝ} {f : ℝ → ℝ} {Q : (Fin (k+1) → ℝ) → ℝ}
+variable {k : ℕ} {w η : ℝ} {s : Fin (k+1) → ℝ} {f : ℝ → ℝ} {P : Problem k} {Q : (Fin (k+1) → ℝ) → ℝ}
 
 /-- Moving a cut between two bins of equal height does not change the histogram. -/
 theorem step_move {j : Fin (k+1)} {c : Fin k → ℝ} {t : Fin (k+1) → ℝ} (hs : Monotone s)
@@ -55,9 +55,12 @@ theorem step_move {j : Fin (k+1)} {c : Fin k → ℝ} {t : Fin (k+1) → ℝ} (h
   rw [h l.castSucc (fun e => h2 (Fin.castSucc_injective _ (e.trans hi'.symm))),
     h l.succ (fun e => h3 (Fin.succ_injective _ e))]
 
-/-- Uniqueness of the best cuts forces a jump at every interior cut. -/
-theorem coef_ne (hf : Density f) (hw : 0 < w) (hb : BestCuts f k w s) (hη : Room k w s η)
-    {j : Fin (k+1)} (h0 : j ≠ 0) (h1 : j ≠ Fin.last k) : coef f s j ≠ 0 := by
+/-- Uniqueness of the best cuts forces a jump at every interior cut, for any loss L that the bin
+averages minimize. -/
+theorem jump_ne {L : (ℝ → ℝ) → ℝ} (hw : 0 < w) (hb : BestFor (fun t => L (average f t)) w s)
+    (hL : ∀ t ∈ Cuts k w, step t (height f s) = step s (height f s) →
+      L (average f t) ≤ L (step t (height f s))) (hη : Room k w s η)
+    {j : Fin (k+1)} (h0 : j ≠ 0) (h1 : j ≠ Fin.last k) : jump (height f s) j ≠ 0 := by
   intro hz
   let v : Fin (k+1) → ℝ := Pi.single j η
   have hv : Moves v := ⟨Pi.single_eq_of_ne h0.symm _,Pi.single_eq_of_ne h1.symm _⟩
@@ -73,23 +76,27 @@ theorem coef_ne (hf : Density f) (hw : 0 < w) (hb : BestCuts f k w s) (hη : Roo
   have hstep : step (s+v) (height f s) = step s (height f s) := by
     refine step_move (mono hw.le hb.mem) (mono hw.le ht)
       (fun i hi => by simp [v,Pi.single_eq_of_ne hi]) (fun i i' hi hi' => ?_) h0 h1
-    have : jump (height f s) j = 0 := by unfold coef at hz; linarith
+    have := hz
     unfold jump at this
     have a : (Fin.cons 0 (height f s) : Fin (k+1) → ℝ) j = height f s i := by rw [← hi]; simp
     have b : (Fin.snoc (height f s) 0 : Fin (k+1) → ℝ) j = height f s i' := by rw [← hi']; simp
     rw [a,b] at this
     linarith
-  have h2 := average_best hw ht hf (height f s)
+  have h2 := hL _ ht hstep
   rw [hstep] at h2
   exact absurd (hb.unique _ ht hne) (not_lt.mpr h2)
 
-theorem peak_int (hf : Density f) (hw : 0 < w) (hs : s ∈ Cuts k w) (hη : Room k w s η)
-    (hQ : Approx f s Q) {d : ℝ} {D : Paths k → ℝ} (hd : 0 < d) (hD : Integrable D (paths k))
-    (ht : ∀ᵐ p ∂paths k, Tame f s η d (D p) p) : Integrable (peak f s Q) (paths k) := by
-  have hm : AEStronglyMeasurable (peak f s Q) (paths k) :=
+theorem coef_ne (hf : Density f) (hw : 0 < w) (hb : BestCuts f k w s) (hη : Room k w s η)
+    {j : Fin (k+1)} (h0 : j ≠ 0) (h1 : j ≠ Fin.last k) : (squares f s).coef j ≠ 0 :=
+  mul_ne_zero two_ne_zero (jump_ne hw hb (fun _ ht _ => average_best hw ht hf _) hη h0 h1)
+
+theorem peak_int (hf : Density P.f) (hD : ContinuousOn P.D (Cuts k w)) (hη : Room k w P.s η)
+    (hQ : Approx P Q) {d : ℝ} {E : Paths k → ℝ} (hd : 0 < d) (hE : Integrable E (paths k))
+    (ht : ∀ᵐ p ∂paths k, Tame P η d (E p) p) : Integrable (peak P Q) (paths k) := by
+  have hm : AEStronglyMeasurable (peak P Q) (paths k) :=
     aestronglyMeasurable_of_tendsto_ae atTop (fun n : ℕ => (window_meas (n:ℝ)).aestronglyMeasurable)
-      (ht.mono fun _ h => (window_limit hf hw hs hη hQ h hd).comp tendsto_natCast_atTop_atTop)
-  refine hD.mono' hm (ht.mono fun p h => ?_)
+      (ht.mono fun _ h => (window_limit hf hD hη hQ h hd).comp tendsto_natCast_atTop_atTop)
+  refine hE.mono' hm (ht.mono fun p h => ?_)
   have : Nonempty {u : Fin (k+1) → ℝ // Moves u} := ⟨⟨0,rfl,rfl⟩⟩
   rw [Real.norm_eq_abs,abs_of_nonneg (peak_nonneg hf hQ hη.pos h hd)]
   exact ciSup_le fun u => limit_le hf hQ hη.pos h hd u.2
@@ -129,42 +136,43 @@ theorem B_unbounded_neg (b : ℝ) : ¬ ∀ᵐ q ∂law, -B q 1 ≤ b := by
   exact (isOpen_Ioi.measure_pos (volume : Measure ℝ)
     (show (Ioi b).Nonempty from nonempty_Ioi)).ne' hv
 
-theorem constant_pos (hf : Density f) (hw : 0 < w) (hk : 2 ≤ k) (hb : BestCuts f k w s)
-    (hη : Room k w s η) (hQ : Approx f s Q) {d : ℝ} {D : Paths k → ℝ} (hd : 0 < d)
-    (hD : Integrable D (paths k)) (ht : ∀ᵐ p ∂paths k, Tame f s η d (D p) p) :
-    0 < constant f s Q := by
-  have hn : 0 ≤ᵐ[paths k] peak f s Q := ht.mono fun p h => peak_nonneg hf hQ hη.pos h hd
+theorem constant_pos (hf : Density P.f) (hD : ContinuousOn P.D (Cuts k w)) (hw : 0 < w)
+    (hk : 2 ≤ k) (hs : P.s ∈ Cuts k w) (hc : ∀ j, j ≠ 0 → j ≠ Fin.last k → P.coef j ≠ 0)
+    (hη : Room k w P.s η) (hQ : Approx P Q) {d : ℝ} {E : Paths k → ℝ} (hd : 0 < d)
+    (hE : Integrable E (paths k)) (ht : ∀ᵐ p ∂paths k, Tame P η d (E p) p) :
+    0 < constant P Q := by
+  have hn : 0 ≤ᵐ[paths k] peak P Q := ht.mono fun p h => peak_nonneg hf hQ hη.pos h hd
   refine (integral_nonneg_of_ae hn).lt_of_ne fun he => ?_
   have hz := (integral_eq_zero_iff_of_nonneg_ae hn
-    (peak_int hf hw hb.mem hη hQ hd hD ht)).mp he.symm
+    (peak_int hf hD hη hQ hd hE ht)).mp he.symm
   let j : Fin (k+1) := ⟨1,by omega⟩
   have h0 : j ≠ 0 := fun h => by simpa [j] using congrArg Fin.val h
   have h1 : j ≠ Fin.last k := fun h => by have := congrArg Fin.val h; simp [j] at this; omega
-  have hg : 0 < ext f (s j) := by
-    have := mem01 hw.le hb.mem j
+  have hg : 0 < ext P.f (P.s j) := by
+    have := mem01 hw.le hs j
     rw [ext_eq this]; exact hf.pos _ this
-  let u : Fin (k+1) → ℝ := Pi.single j (ext f (s j))⁻¹
+  let u : Fin (k+1) → ℝ := Pi.single j (ext P.f (P.s j))⁻¹
   have hu : Moves u := ⟨Pi.single_eq_of_ne h0.symm _,Pi.single_eq_of_ne h1.symm _⟩
-  have hc := coef_ne hf hw hb hη h0 h1
-  have hall : ∀ᵐ p ∂paths k, coef f s j * B (p j) 1 ≤ Q u := by
+  have hc := hc j h0 h1
+  have hall : ∀ᵐ p ∂paths k, P.coef j * B (p j) 1 ≤ Q u := by
     filter_upwards [hz,ht] with p hp h
     have := peak_ge hf hQ hη.pos h hd hu
     rw [hp] at this
-    have hs : ∑ i, coef f s i * B (p i) (ext f (s i) * u i) = coef f s j * B (p j) 1 := by
+    have hs : ∑ i, P.coef i * B (p i) (ext P.f (P.s i) * u i) = P.coef j * B (p j) 1 := by
       rw [Finset.sum_eq_single_of_mem j (Finset.mem_univ j)]
       · simp [u,hg.ne']
       · intro i _ hi
         simp [u,Pi.single_eq_of_ne hi]
     rw [limitValue,hs] at this
     simpa using this
-  have hall' : ∀ᵐ q ∂law, coef f s j * B q 1 ≤ Q u := by
+  have hall' : ∀ᵐ q ∂law, P.coef j * B q 1 ≤ Q u := by
     rw [← (eval_mp (k := k) j).map_eq]
     exact (ae_map_iff (eval_mp j).measurable.aemeasurable
       (measurableSet_le ((B_meas 1).const_mul _) measurable_const)).mpr hall
   rcases lt_or_gt_of_ne hc with h | h
-  · refine B_unbounded_neg (Q u / -coef f s j) (hall'.mono fun q hq => ?_)
+  · refine B_unbounded_neg (Q u / -P.coef j) (hall'.mono fun q hq => ?_)
     rw [le_div_iff₀ (by linarith)]; linarith
-  · refine B_unbounded (Q u / coef f s j) (hall'.mono fun q hq => ?_)
+  · refine B_unbounded (Q u / P.coef j) (hall'.mono fun q hq => ?_)
     rw [le_div_iff₀ h]; linarith
 
 end OracleCount.FactorFour

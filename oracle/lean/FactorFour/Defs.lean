@@ -50,22 +50,31 @@ def score (X : Fin n → ℝ) (g : ℝ → ℝ) : ℝ := (∫ x in (0:ℝ)..1, g
 /-- The mean of the score of a fixed g on new data. -/
 def test (f g : ℝ → ℝ) : ℝ := (∫ x in (0:ℝ)..1, g x^2) - 2 * ∫ x in (0:ℝ)..1, g x * f x
 
-/-- The best k-bin histogram is unique and well determined: s has all bins wider than w, every
-other choice of cuts has a larger loss, and the second derivative of the loss at s is positive
-in every direction that moves the interior cuts. -/
-structure BestCuts (f : ℝ → ℝ) (k : ℕ) (w : ℝ) (s : Fin (k+1) → ℝ) : Prop where
+/-- The criterion D has a unique and well determined minimum over the cuts of k bins: s has all
+bins wider than w, every other choice of cuts has a larger value, and the second derivative of D
+at s is positive in every direction that moves the interior cuts. -/
+structure BestFor (D : (Fin (k+1) → ℝ) → ℝ) (w : ℝ) (s : Fin (k+1) → ℝ) : Prop where
   left : s 0 = 0
   right : s (Fin.last k) = 1
   wide : ∀ i : Fin k, w < s i.succ - s i.castSucc
-  unique : ∀ t ∈ Cuts k w, t ≠ s → loss f (average f s) < loss f (average f t)
+  unique : ∀ t ∈ Cuts k w, t ≠ s → D s < D t
   curved : ∀ v : Fin (k+1) → ℝ, v 0 = 0 → v (Fin.last k) = 0 → v ≠ 0 →
-    0 < iteratedDeriv 2 (fun r : ℝ => loss f (average f (s + r • v))) 0
+    0 < iteratedDeriv 2 (fun r : ℝ => D (s + r • v)) 0
 
-/-- A measurable choice of cuts whose training score is within e of the best. -/
-structure Fits (w e : ℝ) (T : (Fin n → ℝ) → Fin (k+1) → ℝ) : Prop where
+/-- The best k-bin histogram for the integrated squared error is unique and well determined. -/
+abbrev BestCuts (f : ℝ → ℝ) (k : ℕ) (w : ℝ) (s : Fin (k+1) → ℝ) : Prop :=
+  BestFor (fun t : Fin (k+1) → ℝ => loss f (average f t)) w s
+
+/-- A measurable choice of cuts whose training score S is within e of the best. -/
+structure FitsFor (S : (Fin n → ℝ) → (Fin (k+1) → ℝ) → ℝ) (w e : ℝ)
+    (T : (Fin n → ℝ) → Fin (k+1) → ℝ) : Prop where
   meas : Measurable T
   mem : ∀ X, T X ∈ Cuts k w
-  near : ∀ X, ∀ t ∈ Cuts k w, score X (fitted X (T X)) ≤ score X (fitted X t) + e
+  near : ∀ X, ∀ t ∈ Cuts k w, S X (T X) ≤ S X t + e
+
+/-- A measurable choice of cuts whose least squares score is within e of the best. -/
+abbrev Fits (w e : ℝ) (T : (Fin n → ℝ) → Fin (k+1) → ℝ) : Prop :=
+  FitsFor (fun X t => score X (fitted X t)) w e T
 
 /-- The expected loss of the fitted histogram. -/
 def meanLoss (f : ℝ → ℝ) (T : (Fin n → ℝ) → Fin (k+1) → ℝ) : ℝ :=

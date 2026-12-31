@@ -90,8 +90,11 @@ Neighbouring heights of the best histogram then differ (Lean, [`coef_ne`](../lea
 Measurable fits with any positive tolerance exist (Lean, [`exists_fits`](../lean/FactorFour/Exists.lean)). The conditions hold for $f(x)=1+a(2x-1)$ with $0<a<1$, every $k\ge2$ and every $w<\frac1k$. The best cuts are then equally spaced
 and $L_k^*=\frac{a^2}{3k^2}$ (Lean, [`tilt_factor_four`](../lean/FactorFour/Example.lean)).
 
-The same holds for likelihood (Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md)), with these changes. The loss is $\mathrm{KL}(f\Vert\hat g_k)$, and the conditions are on its minimum. The fits are nearly best for the plain likelihood. Then they are mixed with a uniform density
-of weight $\frac1n$, for both the training and the test score. The best cuts and $m$ differ: for $f=\frac12+x$ and two bins the best cut is $0.457$, with $m=0.214$ in place of $0.418$.
+The same holds for likelihood (Lean, [`factor_four_log`](../lean/FactorFour/LikeMain.lean)), with these changes. The loss is $\mathrm{KL}(f\Vert\hat g_k)$, and the conditions are on its minimum. The fits are nearly best for the plain likelihood. Then they are mixed with a uniform density
+of weight $\frac1n$, for both the training and the test score. Again neighbouring heights of the best histogram differ (Lean, [`log_coef_ne`](../lean/FactorFour/LikeLocal.lean)), and measurable fits with any positive tolerance exist (Lean, [`exists_log_fits`](../lean/FactorFour/LikeExists.lean)).
+
+The best cuts and $m$ differ from least squares. For $f=\frac12+x$ and two bins the conditions hold for every $w\le\frac9{20}$, and the best cut lies between $0.456$ and $0.458$ (Lean, [`line_factor_four_log`](../lean/FactorFour/LikeExample.lean)).
+There $m=0.214$ in place of $0.418$ (Simulation, [referee's run](../reviews/fixed-count-cic-referee.md#findings)).
 
 **Why four.** Near the best cut the score is Brownian motion minus a parabola. The noise has size $\sqrt u$ at distance $u$, so making
 the parabola $a$ times steeper multiplies the expected maximum by $a^{-1/3}$. Differentiate at $a=1$: if the maximum is $M$ on average, the parabola has
@@ -141,8 +144,10 @@ those reports were not kept. Of the positive half, only the last step is formali
 simulated perfect correction loses 51 percent to hindsight at $n=512$, 13 percent at $n=32768$ and 2 percent at $n=884736$.
 
 **Near ties cost something.** If two candidates have the same bias, the random error decides.
-In the example of section 1, compare the fitted cut with one fixed at $\frac12$, which is the best cut. The rule still takes the fitted cut with
-probability about $0.25$, and pays about $0.45$ of the extra loss from fitting in the limit (limits: Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md), [proof](../notes/count-optimism.md#what-perfect-cic-selects); numbers: Simulation). At $n=1000$ the cost is $0.35$.
+In the example of section 1, compare the fitted cut with one fixed at $\frac12$, which is the best cut. Let $M$ be the maximum of $W(u)-\frac{u^2}4$, where $W$ is two-sided Brownian motion, and let $\tau=\frac43\mathbb EM$.
+The rule still takes the fitted cut with probability tending to $\Pr(M>\tau)$, which lies strictly between 0 and 1. Its extra loss times $n^{2/3}$ tends to $\frac13\mathbb E[M;M>\tau]>0$. For hindsight that limit is zero
+(Lean, [`near_ties`](../lean/HistogramAIC/NearTies.lean); [proof on paper](../notes/count-optimism.md#what-perfect-cic-selects)).
+Always fitting the cut gives $\frac13\mathbb EM$. The probability is about $0.25$, and the cost is about $0.45$ of the cost of always fitting (Simulation, [output](../sim/cic/selection.txt)). At $n=1000$ the share is $0.35$ (Simulation, [table](../reviews/fixed-count-cic-referee.md#findings)).
 With one bin against two fitted bins, whose biases differ, the rule and hindsight have the same limit (Lean, [`perfect_cic`](../lean/HistogramAIC/Selection.lean)).
 
 ## 3. Can one sample estimate the correction?
