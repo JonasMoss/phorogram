@@ -38,7 +38,7 @@ theorem kap_anti (c : Fin 4) (k j : Fin 5) : kap c k j = - kap c j k := by
   fin_cases c <;> fin_cases k <;> fin_cases j <;> norm_num [kap]
 
 theorem root_mem : (0.8187:ℝ) < Real.exp (-(1/5)) ∧ Real.exp (-(1/5)) < 0.8188 := by
-  have h : Real.exp (-(1/5)) ^ 5 = Real.exp (-1) := by rw [← Real.exp_nat_mul]; norm_num
+  have h : Real.exp (-(1/5)) ^ 5 = Real.exp (-1) := by rw [← Real.exp_natCast_mul]; norm_num
   have h1 := Real.exp_neg_one_gt_d9
   have h2 := Real.exp_neg_one_lt_d9
   constructor
