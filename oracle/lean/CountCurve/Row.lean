@@ -129,14 +129,15 @@ theorem stepLoss_ext {f : ℝ → ℝ} {k : ℕ} {c : Fin (k+1) → ℝ} (hc : B
   rw [uIcc_of_le (hc.lt i).le] at hx
   simp only [ext_eq (show x ∈ Icc (0:ℝ) 1 from ⟨(hc.mem _).1.trans hx.1, hx.2.trans (hc.mem _).2⟩)]
 
+theorem prim_ext {f : ℝ → ℝ} {x : ℝ} (hx : x ∈ Icc (0:ℝ) 1) : prim (ext f) x = prim f x := by
+  refine intervalIntegral.integral_congr fun y hy => ?_
+  rw [uIcc_of_le hx.1] at hy
+  exact ext_eq ⟨hy.1, hy.2.trans hx.2⟩
+
 theorem massErr_ext {f : ℝ → ℝ} {k n : ℕ} {c : Fin (k+1) → ℝ} (hc : BinNumber.Cuts c)
     (X : Fin n → ℝ) (i : Fin k) :
     massErr (ext f) X (c i.castSucc) (c i.succ) = massErr f X (c i.castSucc) (c i.succ) := by
-  have e : ∀ j, prim (ext f) (c j) = prim f (c j) := fun j => by
-    refine intervalIntegral.integral_congr fun x hx => ?_
-    rw [uIcc_of_le (hc.mem j).1] at hx
-    exact ext_eq ⟨hx.1, hx.2.trans (hc.mem j).2⟩
-  rw [massErr, massErr, e, e]
+  rw [massErr, massErr, prim_ext (hc.mem _), prim_ext (hc.mem _)]
 
 /-- **Loss and gap of all near-best histograms**, for every sample size and least width with
 n w ≥ 1. -/
