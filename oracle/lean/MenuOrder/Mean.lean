@@ -104,25 +104,25 @@ theorem weight_mean (hD : Dens f f') (hNn : (N:ℝ) ≤ wid σ * n) (hN : 0 < N)
     norm_num
   -- the bound for every sample
   let U (X : Fin n → ℝ) : ℝ := 4*A^2 * var α N + (κ * ranges A α (noi f X N) N +
-    (1/κ * ∑ k ∈ Finset.Ico 1 N, (badL A (Reg f n N L) N k L).indicator (fun g => cell2 g k ^ 2) (noi f X N) +
-    ∑ m ∈ Finset.Icc 1 L, ∑ k ∈ Finset.Ico 1 N, levelT A Λ α (Reg f n N L) N k m (noi f X N)))
+    (1/κ * ∑ k ∈ Finset.Ico 1 N, (badL A (Steady f n N L) N k L).indicator (fun g => cell2 g k ^ 2) (noi f X N) +
+    ∑ m ∈ Finset.Icc 1 L, ∑ k ∈ Finset.Ico 1 N, levelT A Λ α (Steady f n N L) N k m (noi f X N)))
   have ir := ranges_int (n := n) (f := f) A α N
-  have hbad := fun k hk => bad_mean (L := L) hD hNn hA (Reg f n N L) (k := k) hk
+  have hbad := fun k hk => bad_mean (L := L) hD hNn hA (Steady f n N L) (k := k) hk
   have ib := integrable_finsetSum (Finset.Ico 1 N) fun k hk => (hbad k hk).1
   have il := fun m (_ : m ∈ Finset.Icc 1 L) => integrable_finsetSum (Finset.Ico 1 N) fun k hk =>
-    levelT_int hD hn hk A Λ α (Reg f n N L) m
+    levelT_int hD hn hk A Λ α (Steady f n N L) m
   have ill := integrable_finsetSum (Finset.Icc 1 L) il
   have i3 : Integrable (fun X => 1/κ * ∑ k ∈ Finset.Ico 1 N,
-      (badL A (Reg f n N L) N k L).indicator (fun g => cell2 g k ^ 2) (noi f X N) +
-      ∑ m ∈ Finset.Icc 1 L, ∑ k ∈ Finset.Ico 1 N, levelT A Λ α (Reg f n N L) N k m (noi f X N)) (iidLaw (densLaw f) n) :=
+      (badL A (Steady f n N L) N k L).indicator (fun g => cell2 g k ^ 2) (noi f X N) +
+      ∑ m ∈ Finset.Icc 1 L, ∑ k ∈ Finset.Ico 1 N, levelT A Λ α (Steady f n N L) N k m (noi f X N)) (iidLaw (densLaw f) n) :=
     (ib.const_mul _).add ill
   have i2 : Integrable (fun X => κ * ranges A α (noi f X N) N + (1/κ * ∑ k ∈ Finset.Ico 1 N,
-      (badL A (Reg f n N L) N k L).indicator (fun g => cell2 g k ^ 2) (noi f X N) +
-      ∑ m ∈ Finset.Icc 1 L, ∑ k ∈ Finset.Ico 1 N, levelT A Λ α (Reg f n N L) N k m (noi f X N))) (iidLaw (densLaw f) n) :=
+      (badL A (Steady f n N L) N k L).indicator (fun g => cell2 g k ^ 2) (noi f X N) +
+      ∑ m ∈ Finset.Icc 1 L, ∑ k ∈ Finset.Ico 1 N, levelT A Λ α (Steady f n N L) N k m (noi f X N))) (iidLaw (densLaw f) n) :=
     (ir.const_mul _).add i3
   have iU : Integrable U (iidLaw (densLaw f) n) := (integrable_const _).add i2
   have hle : ∀ X, weight A α (noi f X N) N ≤ U X := fun X => by
-    have := weight_le (α := α) (A := A) hκ (by linarith) hL hr (Reg f n N L) (noi f X N) N
+    have := weight_le (α := α) (A := A) hκ (by linarith) hL hr (Steady f n N L) (noi f X N) N
     simp only [U]; linarith
   have iw : Integrable (fun X => weight A α (noi f X N) N) (iidLaw (densLaw f) n) := by
     refine iU.mono' ((weight_meas A α N).comp (noi_meas f n N)).aestronglyMeasurable
@@ -131,19 +131,19 @@ theorem weight_mean (hD : Dens f f') (hNn : (N:ℝ) ≤ wid σ * n) (hN : 0 < N)
     exact hle X
   refine ⟨iw, (integral_mono iw iU hle).trans ?_⟩
   have e : ∫ X, U X ∂iidLaw (densLaw f) n = 4*A^2 * var α N + (κ * ∫ X, ranges A α (noi f X N) N ∂iidLaw (densLaw f) n +
-      (1/κ * ∑ k ∈ Finset.Ico 1 N, ∫ X, (badL A (Reg f n N L) N k L).indicator
+      (1/κ * ∑ k ∈ Finset.Ico 1 N, ∫ X, (badL A (Steady f n N L) N k L).indicator
         (fun g => cell2 g k ^ 2) (noi f X N) ∂iidLaw (densLaw f) n +
       ∑ m ∈ Finset.Icc 1 L, ∑ k ∈ Finset.Ico 1 N,
-        ∫ X, levelT A Λ α (Reg f n N L) N k m (noi f X N) ∂iidLaw (densLaw f) n)) := by
-    have e1 : ∫ X, ∑ k ∈ Finset.Ico 1 N, (badL A (Reg f n N L) N k L).indicator
+        ∫ X, levelT A Λ α (Steady f n N L) N k m (noi f X N) ∂iidLaw (densLaw f) n)) := by
+    have e1 : ∫ X, ∑ k ∈ Finset.Ico 1 N, (badL A (Steady f n N L) N k L).indicator
         (fun g => cell2 g k ^ 2) (noi f X N) ∂iidLaw (densLaw f) n = ∑ k ∈ Finset.Ico 1 N,
-          ∫ X, (badL A (Reg f n N L) N k L).indicator (fun g => cell2 g k ^ 2) (noi f X N) ∂iidLaw (densLaw f) n :=
+          ∫ X, (badL A (Steady f n N L) N k L).indicator (fun g => cell2 g k ^ 2) (noi f X N) ∂iidLaw (densLaw f) n :=
       integral_finsetSum _ fun k hk => (hbad k hk).1
     have e2 : ∫ X, ∑ m ∈ Finset.Icc 1 L, ∑ k ∈ Finset.Ico 1 N,
-        levelT A Λ α (Reg f n N L) N k m (noi f X N) ∂iidLaw (densLaw f) n = ∑ m ∈ Finset.Icc 1 L,
-          ∑ k ∈ Finset.Ico 1 N, ∫ X, levelT A Λ α (Reg f n N L) N k m (noi f X N) ∂iidLaw (densLaw f) n :=
+        levelT A Λ α (Steady f n N L) N k m (noi f X N) ∂iidLaw (densLaw f) n = ∑ m ∈ Finset.Icc 1 L,
+          ∑ k ∈ Finset.Ico 1 N, ∫ X, levelT A Λ α (Steady f n N L) N k m (noi f X N) ∂iidLaw (densLaw f) n :=
       (integral_finsetSum _ il).trans (Finset.sum_congr rfl fun m _ =>
-        integral_finsetSum _ fun k hk => levelT_int hD hn hk A Λ α (Reg f n N L) m)
+        integral_finsetSum _ fun k hk => levelT_int hD hn hk A Λ α (Steady f n N L) m)
     simp only [U]
     rw [integral_add (integrable_const _) i2, integral_add (ir.const_mul _) i3,
       integral_add (ib.const_mul _) ill, integral_const_mul, integral_const_mul, integral_const_mul,
@@ -152,9 +152,9 @@ theorem weight_mean (hD : Dens f f') (hNn : (N:ℝ) ≤ wid σ * n) (hN : 0 < N)
   rw [e]
   -- the levels
   have b2 : ∑ m ∈ Finset.Icc 1 L, ∑ k ∈ Finset.Ico 1 N,
-      ∫ X, levelT A Λ α (Reg f n N L) N k m (noi f X N) ∂iidLaw (densLaw f) n ≤ clv f' σ A * var α N := by
+      ∫ X, levelT A Λ α (Steady f n N L) N k m (noi f X N) ∂iidLaw (densLaw f) n ≤ clv f' σ A * var α N := by
     have h3 : ∀ m ∈ Finset.Icc 1 L, ∑ k ∈ Finset.Ico 1 N,
-        ∫ X, levelT A Λ α (Reg f n N L) N k m (noi f X N) ∂iidLaw (densLaw f) n ≤ clv f' σ A * var α N * (1/2)^m := by
+        ∫ X, levelT A Λ α (Steady f n N L) N k m (noi f X N) ∂iidLaw (densLaw f) n ≤ clv f' σ A * var α N * (1/2)^m := by
       intro m hm
       have hm' := Finset.mem_Icc.1 hm
       exact (level_sum hD hNn h400 hm'.1 hm'.2 (hrm m hm)).trans_eq (by ring)
@@ -163,12 +163,12 @@ theorem weight_mean (hD : Dens f f') (hNn : (N:ℝ) ≤ wid σ * n) (hN : 0 < N)
     have : (0:ℝ) < (1/2)^L := by positivity
     exact mul_le_of_le_one_right (by positivity) (by linarith)
   -- the bad points
-  have b1 : 1/κ * ∑ k ∈ Finset.Ico 1 N, ∫ X, (badL A (Reg f n N L) N k L).indicator
+  have b1 : 1/κ * ∑ k ∈ Finset.Ico 1 N, ∫ X, (badL A (Steady f n N L) N k L).indicator
       (fun g => cell2 g k ^ 2) (noi f X N) ∂iidLaw (densLaw f) n ≤
       48*cmo f' σ 2/nu n N * var α N + 2^16 * cbd f' σ * (N/κ^3) := by
     have h3 := Finset.sum_le_sum fun k hk => (hbad k hk).2
     rw [Finset.sum_add_distrib, Finset.sum_const, Nat.card_Ico, nsmul_eq_mul] at h3
-    have h4 : ∑ k ∈ Finset.Ico 1 N, (if Reg f n N L k then 0 else
+    have h4 : ∑ k ∈ Finset.Ico 1 N, (if Steady f n N L k then 0 else
         2 * cmo f' σ 2 * ((lev f n N (k-1) + lev f n N k) / nu n N)) ≤
         2 * cmo f' σ 2 / nu n N * (24*16^L * var α N) := by
       refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (irr_sum hD (L := L)) (by positivity))

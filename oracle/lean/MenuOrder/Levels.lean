@@ -11,7 +11,7 @@ open SharpRisk MeshExcess GridGeneral
 variable {f f' : ℝ → ℝ} {σ : ℝ} {n N : ℕ} {k m L : ℕ} {A Λ : ℝ}
 
 theorem window_of (hD : Dens f f') (hNn : (N:ℝ) ≤ wid σ * n) (hmL : m ≤ L) (h1 : 16^m < k)
-    (h2 : k + 16^m < N) (hr : Reg f n N L k) : Window f f' σ n N k (16^m) := by
+    (h2 : k + 16^m < N) (hr : Steady f n N L k) : Window f f' σ n N k (16^m) := by
   have h16 : 16^m ≤ 16^L := Nat.pow_le_pow_right (by norm_num) hmL
   have p1 : 1 ≤ 16^m := Nat.one_le_pow _ _ (by norm_num)
   have hsub {l : ℕ} (hl : l ∈ Finset.Ico (k-16^m) (k+16^m)) :
@@ -38,7 +38,7 @@ theorem nearby_int [IsProbabilityMeasure (densLaw f)] (A : ℝ) (α : ℕ → �
 
 theorem level_sum (hD : Dens f f') (hNn : (N:ℝ) ≤ wid σ * n) (h400 : A = 400 * (wid σ * top f')) (hm : 1 ≤ m)
     (hmL : m ≤ L) (hΛ : 2*Λ*(16^m+1) ≤ 1) :
-    ∑ k ∈ Finset.Ico 1 N, ∫ X, levelT A Λ (lev f n N) (Reg f n N L) N k m (noi f X N)
+    ∑ k ∈ Finset.Ico 1 N, ∫ X, levelT A Λ (lev f n N) (Steady f n N L) N k m (noi f X N)
       ∂iidLaw (densLaw f) n ≤ clv f' σ A * (1/2)^m * var (lev f n N) N := by
   have hprob := hD.prob
   have ht := top_ge f'
@@ -51,16 +51,16 @@ theorem level_sum (hD : Dens f f') (hNn : (N:ℝ) ≤ wid σ * n) (h400 : A = 40
   set α := lev f n N
   set B : ℝ := 2*(ccm f' σ A * (16^m)^2 * (cinn f' σ A * (1/2:ℝ)^(32*(m-1)) * ((16:ℝ)^m)^4)) with hB
   have hB0 : 0 ≤ B := by positivity
-  have h1 : ∀ k ∈ Finset.Ico 1 N, ∫ X, levelT A Λ α (Reg f n N L) N k m (noi f X N)
+  have h1 : ∀ k ∈ Finset.Ico 1 N, ∫ X, levelT A Λ α (Steady f n N L) N k m (noi f X N)
       ∂iidLaw (densLaw f) n ≤ B * ∫ X, nearby A α k (16^m) N (noi f X N) ∂iidLaw (densLaw f) n := by
     intro k _
-    by_cases h : ∃ X : Fin n → ℝ, noi f X N ∈ levelSet A Λ α (Reg f n N L) N k m
+    by_cases h : ∃ X : Fin n → ℝ, noi f X N ∈ levelSet A Λ α (Steady f n N L) N k m
     · obtain ⟨X, hr, h2, h3, -⟩ := h
       obtain ⟨i, j, hi, hj, hjN, -⟩ := room (R := 16^m) h2 (by
         push_cast; refine le_trans ?_ hΛ; gcongr)
       exact rare_knot (window_of hD hNn hmL (by omega) (by omega) hr) h400 hm hΛ
     · push Not at h
-      have e : ∀ X : Fin n → ℝ, levelT A Λ α (Reg f n N L) N k m (noi f X N) = 0 := fun X => by
+      have e : ∀ X : Fin n → ℝ, levelT A Λ α (Steady f n N L) N k m (noi f X N) = 0 := fun X => by
         simp only [levelT, ite_eq_right (h X)]
       simp only [e, integral_zero]
       exact mul_nonneg hB0 (integral_nonneg fun X => nearby_nonneg _ _ _ _ _ _)

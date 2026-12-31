@@ -31,7 +31,7 @@ def freshLaw (f : ℝ → ℝ) (n N k R : ℕ) : Measure (Fin n → ℝ × ℝ) 
 def Inside (N k R : ℕ) (Y : Fin n → ℝ × ℝ) : Prop := ∀ i, Y i ∈ lset N k R ×ˢ rset N k R
 
 /-- The density changes little on the cells near k, and is positive there. -/
-def Reg (f : ℝ → ℝ) (n N L k : ℕ) : Prop :=
+def Steady (f : ℝ → ℝ) (n N L k : ℕ) : Prop :=
   ∀ l ∈ Finset.Icc (k-16^L) (min (k+16^L) N), ∀ l' ∈ Finset.Icc (k-16^L) (min (k+16^L) N),
     0 < lev f n N l ∧ lev f n N l ≤ 5/4 * lev f n N l'
 
