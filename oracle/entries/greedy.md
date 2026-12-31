@@ -183,7 +183,7 @@ In general, a long bin has some places where a cut gains nothing. One candidate 
 ## 6. Using an estimate of the density
 
 In practice an estimate takes the place of $f$. With many starts in blocks there is a [theorem](#4-several-starts-together). For plain greedy splitting there is only a simulation ([table](../notes/greedy-bins.md#what-can-a-statistician-actually-fit)), with a linear spline
-chosen by cross-validation. For four densities and $n=10^4$, greedy splitting against the spline has 0.38 to 0.48 of the mean loss of equal bins, even if the number of equal bins is chosen with $f$ known. The best fit to the same spline is better: greedy loses 11 to 17 percent more.
+chosen by cross-validation. For four densities and $n=10^4$, greedy splitting against the spline has 0.38 to 0.48 of the mean loss of equal bins, even if the number of equal bins is chosen with $f$ known. The best fit to the same spline is better: greedy loses 10 to 17 percent more.
 That best fit can be [computed directly](attainment.md#3-a-linear-time-fit), and there is a theorem for it.
 
 ## Open
