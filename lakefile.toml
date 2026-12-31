@@ -552,3 +552,8 @@ globs = ["StringShare.+"]
 name = "StringEnds"
 srcDir = "oracle/lean"
 globs = ["StringEnds.+"]
+
+[[lean_lib]]
+name = "LocalMinimax"
+srcDir = "oracle/lean"
+globs = ["LocalMinimax.+"]
