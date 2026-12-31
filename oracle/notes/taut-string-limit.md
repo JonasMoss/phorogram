@@ -1,6 +1,6 @@
 # The loss of the taut string histogram
 
-*Proof by AI agents. **The theorem is verified in [Lean](../lean/TautString.lean)** (`taut_string_risk`, and `taut_string_rule` for one measurable rule), and so are Remark 1 (`string_minimizes`) and $G=4^{2/3}\operatorname{Var}Z$ (`chernoff_constant`, for every two-sided Brownian motion $W$). The value $0.664$, Remarks 3 to 5 and section 7 are not verified. A [second agent](../reviews/taut-string-limit-referee.md) refereed the text below before that.*
+*Proof by AI agents. **The theorem is verified in [Lean](../lean/TautString.lean)** (`taut_string_risk`, and `taut_string_rule` for one measurable rule), and so are Remark 1 (`string_minimizes`) and $G=4^{2/3}\operatorname{Var}Z$ (`chernoff_constant`, for every two-sided Brownian motion $W$). Lean also has $0.6635<G<0.6645$, see [the entry](../entries/taut-string.md#2-the-size-of-the-constant). Remarks 3 to 5 and section 7 are not verified. A [second agent](../reviews/taut-string-limit-referee.md) refereed the text below before that.*
 
 The background is in [taut-string.md](taut-string.md).
 
