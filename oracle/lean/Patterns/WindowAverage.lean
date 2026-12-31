@@ -31,16 +31,29 @@ private theorem rel_cont (t : PTree S) (x : ℝ) (f : Path → ℝ → ℝ)
     exact ih j _ (fun W => child (S i) j (f W)) fun u =>
       continuous_const.mul ((hc _).sub (hc _))
 
-/-- A product-measurable version agreeing on every continuous path.
-The index set of the menu need not carry a measurable structure. -/
-theorem version (S : ι → Pattern) (x : ℝ) :
-    ∃ F : (ℝ → ℝ) → ℝ, Measurable F ∧ Integrable F pathLaw ∧
-      ∀ w : ℝ → ℝ, Continuous w → F w = best S x w := by
+/-- Countably many trees attain the infimum on every continuous path. -/
+theorem countable_trees (S : ι → Pattern) (x : ℝ) :
+    ∃ A : Set (PTree S), A.Countable ∧ ∀ (w : ℝ → ℝ), Continuous w → ∀ c, best S x w < c →
+      ∃ t ∈ A, rel t x w < c := by
   let U (t : PTree S) := {z : Path × ℝ | rel t x z.1 < z.2}
   have op (t) : IsOpen (U t) := isOpen_lt
     ((rel_cont t x (fun W => W) (fun u => continuous_eval_const u)).comp continuous_fst)
     continuous_snd
   obtain ⟨A,ha,hA⟩ := TopologicalSpace.isOpen_iUnion_countable U op
+  refine ⟨A,ha,fun w hw c hc => ?_⟩
+  obtain ⟨t,ht⟩ := exists_lt_of_ciInf_lt hc
+  have hit : (⟨w,hw⟩,c) ∈ ⋃ i ∈ A, U i := by
+    rw [hA]
+    exact mem_iUnion.mpr ⟨t,ht⟩
+  obtain ⟨i,hi,h⟩ := mem_iUnion₂.mp hit
+  exact ⟨i,hi,h⟩
+
+/-- A product-measurable version agreeing on every continuous path.
+The index set of the menu need not carry a measurable structure. -/
+theorem version (S : ι → Pattern) (x : ℝ) :
+    ∃ F : (ℝ → ℝ) → ℝ, Measurable F ∧ Integrable F pathLaw ∧
+      ∀ w : ℝ → ℝ, Continuous w → F w = best S x w := by
+  obtain ⟨A,ha,hA⟩ := countable_trees S x
   let B := insert PTree.leaf A
   have : Countable B := (ha.insert _).to_subtype
   let t₀ : B := ⟨.leaf,mem_insert _ _⟩
@@ -58,12 +71,9 @@ theorem version (S : ι → Pattern) (x : ℝ) :
       rw [Real.norm_of_nonneg ((best_nonneg S x w).trans (lb w))]
       exact ub w t₀)
   intro w hw
-  refine le_antisymm (le_ciInf fun t => ?_) (lb w)
+  refine le_antisymm ?_ (lb w)
   by_contra! lt
-  have hit : (⟨w,hw⟩,F w) ∈ ⋃ i ∈ A, U i := by
-    rw [hA]
-    exact mem_iUnion.mpr ⟨t,lt⟩
-  obtain ⟨i,hi,h⟩ := mem_iUnion₂.mp hit
+  obtain ⟨i,hi,h⟩ := hA w hw _ lt
   exact (ub w ⟨i,Or.inr hi⟩).not_gt h
 
 def average (S : ι → Pattern) (x : ℝ) := ∫ W, best S x (canonical W) ∂wiener

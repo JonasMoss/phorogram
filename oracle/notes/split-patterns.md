@@ -1,6 +1,6 @@
 # Cutting into several pieces at once
 
-*By an AI agent. The mean version of Theorem 1 and Corollary 2 is in Lean for every finite menu ([Patterns](../lean/Patterns.lean)). Proposition 6 and Theorem 9 are in Lean for arbitrary menus satisfying (0). Almost sure convergence, the density limit for infinite menus, and the claim about rational pieces are on paper. Theorem 5 and Corollaries 5a, 5b and 12 are in Lean. The tables in section 4 are numerical. One referee, also an AI agent, has checked an earlier version ([report](../reviews/split-patterns-referee.md)). It found the proofs correct and one false statement, that halving makes the partition $(\frac14,\frac12,\frac14)$. That is corrected. The referee suggested the argument for thirds and the idea of the proof of Theorem 9. No human has checked the note.* Notation as in [split-constants.md](split-constants.md). Code: [patterns.py](../sim/splitconst/patterns.py), [output](../sim/splitconst/patterns.txt).
+*By an AI agent. The mean version of Theorem 1 and Corollary 2 is in Lean for every finite menu ([Patterns](../lean/Patterns.lean)). Proposition 6 and Theorem 9 are in Lean for arbitrary menus satisfying (0). So is the claim about rational pieces. For infinite menus Lean has the constant profile and the upper bound for samples ([below](#infinite-menus)). The lower bound for samples with an infinite menu, and almost sure convergence, are on paper. Theorem 5 and Corollaries 5a, 5b and 12 are in Lean. The tables in section 4 are numerical. One referee, also an AI agent, has checked an earlier version ([report](../reviews/split-patterns-referee.md)). It found the proofs correct and one false statement, that halving makes the partition $(\frac14,\frac12,\frac14)$. That is corrected. The referee suggested the argument for thirds and the idea of the proof of Theorem 9. No human has checked the note.* Notation as in [split-constants.md](split-constants.md). Code: [patterns.py](../sim/splitconst/patterns.py), [output](../sim/splitconst/patterns.txt).
 
 ## 1. Setting and results
 
@@ -22,7 +22,7 @@ $H$ is dense unless all pieces of all patterns are powers $r^a$, $a\in\mathbb N$
 
 So the exceptions are menus such as $(\frac12,\frac12)$, $(\frac14,\frac12,\frac14)$, $(\frac13,\frac13,\frac13)$, or $(\frac13,\frac13,\frac19,\frac19,\frac19)$. With irrational pieces there are others, such as $(r,r^2)$ with $r=\frac{\sqrt5-1}2$.
 
-*In Lean, for finite menus:* `pattern_profile` is $n^{2/3}\,\mathbb EL_n^*-\int(f|f'|)^{2/3}P(\cdot)\to0$ with $P$ continuous and every $\log p$ a period. `pattern_limit` says that all pieces are natural powers of one number in $(0,1)$, or $n^{2/3}\,\mathbb EL_n^*\to C_{\mathcal S}\int(f|f'|)^{2/3}$ for all $f$, with $C_{\mathcal S}>C$. `pattern_gap` says that for every finite menu and every non-uniform $f$ the scaled mean risk is eventually above $C\int(f|f'|)^{2/3}$ by a fixed margin.
+*In Lean, for finite menus:* `rational_limit` is Corollary 2 for rational pieces ([Arithmetic](../lean/Patterns/Arithmetic.lean); `rational_base` is the arithmetic part, for every nonempty menu). `pattern_profile` is $n^{2/3}\,\mathbb EL_n^*-\int(f|f'|)^{2/3}P(\cdot)\to0$ with $P$ continuous and every $\log p$ a period. `pattern_limit` says that all pieces are natural powers of one number in $(0,1)$, or $n^{2/3}\,\mathbb EL_n^*\to C_{\mathcal S}\int(f|f'|)^{2/3}$ for all $f$, with $C_{\mathcal S}>C$. `pattern_gap` says that for every finite menu and every non-uniform $f$ the scaled mean risk is eventually above $C\int(f|f'|)^{2/3}$ by a fixed margin.
 
 **Corollary 3 (when there is no limit).** If $P$ is not constant, then for every density $f(x)=\alpha+cx$ on $[0,1]$ with $c\ne0$ the sequence $n^{2/3}\,\mathbb EL_n^*$ has no limit. This is Corollary 4 of split-constants.md. Its proof uses only that $P$ is continuous and periodic.
 
@@ -57,6 +57,26 @@ vanish at an endpoint.
 So adding $(\frac12,\frac14,\frac14)$ to halving changes nothing, and adding $(\frac14,\frac12,\frac14)$ helps. In a [simulation](../sim/splitconst/add_pattern.txt) the cost falls from about $0.72$ to $0.61$. The two patterns have the same profile when each is used alone (Proposition 8).
 
 For several old patterns, [one missing partition can be harmless](#6-a-missing-partition-with-no-limiting-gain). [Theorem 10](#7-which-additions-lower-the-profile) gives the general criterion (**Paper**). Both directions for finite menus are **Lean** ([WindowStrict](../lean/Patterns/WindowStrict.lean), `Window.dichotomy`).
+
+### Infinite menus
+
+**Lemma (Lean, [`dense_of_infinite`](../lean/Patterns/Arithmetic.lean)).** *If $\mathcal S$ satisfies (0) and has infinitely many patterns, then $H$ is dense.* So an infinite menu with (0) never has a periodic profile. It always has one constant. *Proof.* If $H=h\mathbb Z$, every piece is $e^{-ha}\ge\eta$ with $a\in\mathbb N$. These are finitely many numbers, and a pattern has at most $1/\eta$ pieces. So there are finitely many patterns. $\square$
+
+**Proposition (Lean, [`Window.infinite_upper`](../lean/Patterns/Infinite.lean)).** *Let $\mathcal S$ satisfy (0) and have infinitely many patterns. There is a constant $L\ge C$ such that $g(x)\to L$ as $x\to\infty$, with $g$ from section 2. For every $\delta>0$ there is a finite nonempty $\mathcal S'\subset\mathcal S$ such that for every density $f\in H^1[0,1]$ and all large $n$ the oracle with the menu $\mathcal S'$ has*
+$$n^{2/3}\,\mathbb EL_n^*\le L\int_0^1(f|f'|)^{2/3}+\delta\Bigl(1+\int_0^1(f|f'|)^{2/3}\Bigr).$$
+The loss with the menu $\mathcal S$ is at most the loss with $\mathcal S'$, for every sample ([`Window.loss_sub`](../lean/Patterns/Infinite.lean)). [`Window.finite_submenu_risk`](../lean/Patterns/Infinite.lean) is the same with a profile $P$, for every menu with (0). Example: all cuts in the middle half of an interval ([`Window.middle_upper`](../lean/Patterns/Infinite.lean)).
+
+*Proof.* At one scale countably many trees give the infimum on every continuous path, and finitely many of them come close to it in mean. Finitely many patterns therefore suffice near one scale, by the change of scale in section 2, and on a window of length $\log\frac1\eta$ by compactness. By (2) the bound on this window holds at all later scales. Now apply Theorem 1 to the finite menu. $\square$
+
+*Not in Lean:* the lower bound for samples with an infinite menu. It needs Lemma 7. That takes concentration of the best cost on one interval with failure probability well below $m^{-12}$, since the grid there has about $m^{12}$ intervals. No human has read these proofs.
+
+### The recursion for trees
+
+**Lean** ([Pruning](../lean/Patterns/Pruning.lean)). Let $d(l,r)$ be any cost of a bin. A pruning of a tree keeps some of its cuts, and with each cut all cuts above it. The least total cost $V$ over all prunings is found from the leaves up: $V=d$ at a leaf, and at a node with interval $[l,r]$
+$$V=\min\Bigl(d(l,r),\ \sum_jV_j\Bigr),$$
+with the sum over the pieces of its cut (`PTree.prune_least`). There are no conditions. With the loss of a histogram as cost this is the best pruning for a sample (`best_pruning`). If $d\ge0$, the least cost over *all* trees of a nonempty menu, finite or not, is the smaller of $d(l,r)$ and the infimum over the first cut of the sum of the least costs of the pieces (`PTree.best_first`).
+
+For one cut at $x$, continuous $f$ and $a=x-l$, $b=r-x$, the loss falls by $2(P_n\psi)\langle f,\psi\rangle-(P_n\psi)^2$, where $\psi$ is $\sqrt{ab/(a+b)}$ times $\frac1a$ on the left and $-\frac1b$ on the right (`cut_gain`, which writes the two inner products as differences of means). Example: for $f=\frac12+x$ and the sample $\frac14,\frac35,\frac34$, one bin has loss $\frac1{12}$ and the cut at $\frac12$ gives $\frac1{36}$ (`prune_line`). No human has read these proofs.
 
 ## 2. The profile
 
@@ -1213,4 +1233,4 @@ read this proof.
 * **Is the profile nonconstant for every discrete group?** Proved for $k$ equal pieces, for every $k\ge2$.
 * **Menus without (0).** For each finite submenu $\mathcal S'$ the risk is asymptotically at most the integral in (1) with $P_{\mathcal S'}$. With arbitrarily small pieces the lower bound needs a new way to handle very thin cells, and that a profile exists is itself open.
 * **Is halving the best single pattern?**
-* **Lean.** Formalization remains open for almost sure convergence, the density limit for infinite menus with (0), and [Theorem 10 for infinite menus](#lean-work-remaining).
+* **Lean.** Almost sure convergence, the lower bound for samples with an [infinite menu](#infinite-menus), and [Theorem 10 for infinite menus](#lean-work-remaining) are on paper. No entry uses them, and proving them in Lean is not planned.
