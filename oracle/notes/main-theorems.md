@@ -55,7 +55,7 @@ The oracle uses about $n^{2/3}$ bins, but nearly all of them buy next to nothing
 > $$n^{-2/3}\,\frac{c}{\sqrt\lambda}\Bigl(\int f^{1/3}|f'|^{2/3}\Bigr)^{3/2},\qquad c>0\text{ universal}.$$
 > No other density does better, and every other fixed density is strictly worse.
 
-The comparison is with other densities of edges, through the limit of the risk. For densities of edges that are not bounded below, that limit is a formula and not proved. Estimating the density of the edges from the same sample costs nothing to this order. No other set of edges fixed before the data does better either, with the same constant $c$ (on paper and refereed by an AI agent, [uneven-menus.md](uneven-menus.md); Lean has it with a smaller constant). (`menu_score_attains`, `menu_score_lower`, `menu_score_unique`, `menu_sample_sharp`, `menu_lower`)
+The comparison is with other densities of edges, through the limit of the risk. For densities of edges that are not bounded below, that limit is a formula and not proved. Estimating the density of the edges from the same sample costs nothing to this order. No other set of edges fixed before the data does better either, with the same constant $c$ ([uneven-menus.md](uneven-menus.md)). (`menu_score_attains`, `menu_score_lower`, `menu_score_unique`, `menu_sample_sharp`, `menu_sharp`)
 
 ## 5. How far this is uniform in $f$
 
