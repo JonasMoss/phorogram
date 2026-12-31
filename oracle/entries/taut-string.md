@@ -49,8 +49,9 @@ $$n^{2/3}\,\mathbb E\int(h-f)^2\;\to\;G\int_0^1(f|f'|)^{2/3},\qquad G=4^{2/3}\op
 **Why.** Between its peaks and dips the string touches one wall only. There it is the least concave majorant of $F_n$ minus $\varepsilon$, or the greatest convex minorant plus $\varepsilon$, and the shift does not change slopes. So locally it is the Grenander estimator, whose
 error at a point is $(4f|f'|/n)^{1/3}Z$ in the limit. Its square has mean $n^{-2/3}(4f|f'|)^{2/3}\operatorname{Var}Z$, and integrating over $x$ gives the theorem. The bins at the finitely many peaks and dips are too few to matter. The [written proof](../notes/taut-string-limit.md) has the details.
 
-**The conditions on $\varepsilon_n$.** For $\varepsilon_n=n^{-2/3}$ the constant looks larger than $G$ (**Simulation**, [table](../notes/taut-string-limit.md#7-simulation)). For a wider tube $n^{-\gamma}$ with $\gamma<\frac12$ there are $f$ in the class for which the scaled risk tends to infinity (a sketch in the
-[referee's report](../reviews/taut-string-limit-referee.md), not a full proof).
+**The conditions on $\varepsilon_n$.** For $\varepsilon_n=n^{-2/3}$ the constant looks larger than $G$ (**Simulation**, [table](../notes/taut-string-limit.md#7-simulation)). For a wider tube $n^{-\gamma}$ with $\gamma<\frac12$ there are $f$ in the class for which the scaled risk tends to infinity (**Paper**, AI-refereed, [note](../notes/taut-string-line.md#6-h1-is-needed-at-the-ends)).
+
+**On the line** (**Paper**, AI-refereed, [note](../notes/taut-string-line.md)). Theorem 1 holds for $\mathbb R$ and $[0,\infty)$ too: *let $f\in H^1$ be a density there with finitely many monotone pieces, let $\varepsilon_n$ be as above, and tie the string to $0$ and $1$ at the first and the last observation. Then $n^{2/3}\mathbb E\int(h-f)^2\to G\int(f|f'|)^{2/3}<\infty$.* There is no condition on the tails, since $f(x)^3\le3(1-F(x))\int_x^\infty f'^2$ far out makes the last bin harmless. $H^1$ is needed at an end where $f$ falls to zero: for the semicircle density and $\varepsilon_n=n^{-1/2}$ the limit inferior is above $G\int(f|f'|)^{2/3}$.
 
 ## 2. The size of the constant
 
@@ -140,17 +141,17 @@ The oracle's constant can be reached from the string alone, by throwing its cuts
 | Laplace | 0.87 | 0.83 | 0.81 |
 | skewed bimodal | 1.11 | 1.07 | 0.86 |
 
-*Risk times $n^{2/3}/J$, standard errors at most $0.02$ ([data](../sim/tautstring/constant.csv)). The limit in Theorem 1 is $0.664$. These densities are on the line, so the theorem does not cover them.*
+*Risk times $n^{2/3}/J$, standard errors at most $0.02$ ([data](../sim/tautstring/constant.csv)). The limit in Theorem 1 is $0.664$. These densities are on the line, where the limit is proved on paper only. The simulated string joins the observations by lines, which no proof covers.*
 
 Over ten test densities the median ratio of the string's mean loss to that of the oracle on a grid is 7.1 at $n=20$, 3.4 at $n=100$, 3.5 at $n=1000$ and 3.1 at $n=4096$. A kernel estimate with cross-validated width followed by the best fit has 2.6, 2.1, 1.7 and 1.4 ([table](../notes/taut-string.md#3-simulations)).
 The string is poor for small $n$ and stable for large $n$.
 
-**The program `pmden`** of Davies and Kovac differs from the string above. It ties the string at the first and the last observation and chooses the tube from the sample, by tests of uniformity and local squeezing. Theorem 1 is not proved for that version. In the same simulation at $n=10^5$ its constants are 8 to 17 percent larger for the first three densities and smaller for the last ([table](../notes/taut-string.md#3-simulations)).
+**The program `pmden`** of Davies and Kovac differs from the string above. It ties the string at the first and the last observation and chooses the tube from the sample, by tests of uniformity and local squeezing. The limit is not proved for that version. In the same simulation at $n=10^5$ its constants are 8 to 17 percent larger for the first three densities and smaller for the last ([table](../notes/taut-string.md#3-simulations)).
 The [first note](../notes/taut-string.md#algorithm) has the algorithm.
 
 ## Open
 
-* The limit for densities on the line, and for the tube that `pmden` chooses.
+* The limit for the tube that `pmden` chooses.
 * Is the number of bins of the string $2G\,n^{1/3}\int(f'^2/f)^{1/3}$ to first order? Is there a natural class of rules in which $G$ is the best constant?
 
 ## Earlier work

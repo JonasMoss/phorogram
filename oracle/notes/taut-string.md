@@ -59,7 +59,7 @@ n^{2/3}\int(\hat f_n-f)^2\to G\int(f|f'|)^{2/3}\ \text{in probability},\qquad G=
 $$
 where $Z=\arg\max_t(W(t)-t^2)$ and $\operatorname{Var}Z\approx0.2636$ is the variance of Chernoff's distribution. [The entry](../entries/taut-string.md#2-the-size-of-the-constant) says where the number comes from and has bounds for $G$ in Lean. The oracle has $C\approx0.22$ in place of $G$, so the ratio is about $3.0$.
 
-**The taut string has the same limit.** [Theorem](taut-string-limit.md): let $f\in H^1[0,1]$ be piecewise monotone, $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. Then the histogram has $n^{2/3}\,\mathbb E\int(h-f)^2\to G\int(f|f'|)^{2/3}$. The theorem is about the string on $[0,1]$, tied at $0$ and $1$, with a tube of fixed width. The version above, tied at the first and last observation, the choice of the tube by `pmden`, and densities on the line are not covered.
+**The taut string has the same limit.** [Theorem](taut-string-limit.md): let $f\in H^1[0,1]$ be piecewise monotone, $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. Then the histogram has $n^{2/3}\,\mathbb E\int(h-f)^2\to G\int(f|f'|)^{2/3}$. The theorem is about the string on $[0,1]$, tied at $0$ and $1$, with a tube of fixed width. On the line, and tied at the first and last observation, the limit is the same ([paper proof](taut-string-line.md)). The version above, with $F_n$ linear between observations, and the choice of the tube by `pmden` are not covered.
 
 For comparison, the best regular histogram has $(3/4)^{2/3}(\int f'^2)^{1/3}$. By Hölder $\int(f|f'|)^{2/3}\le(\int f'^2)^{1/3}$, and $G<(3/4)^{2/3}$ ([Lean](../entries/taut-string.md#2-the-size-of-the-constant)), so asymptotically the taut string beats every regular histogram, for every such $f$.
 
@@ -80,7 +80,7 @@ For comparison, the best regular histogram has $(3/4)^{2/3}(\int f'^2)^{1/3}$. B
 | skewed bimodal | $n^{-1/2}$ | 1.11 | 1.07 | 0.86 |
 | | automatic | 1.40 | 0.88 | 0.79 |
 
-Standard errors are at most $0.02$. All values are above $0.664$ and most still fall at $n=10^5$, as they should if the [theorem](taut-string-limit.md) holds on the line too. Slow convergence is expected. The share of the bin at a smooth mode is of order $n^{-1/6}$. The Laplace density has a cusp, where the bin has length of order $\varepsilon^{1/2}$ and a share of order $n^{-1/12}$. For the skewed bimodal density the tube $n^{-1/2}$ is too wide to show the second mode in most samples with $n\le10^4$. The automatic tube is that of `pmden`.
+Standard errors are at most $0.02$. All values are above $0.664$ and most still fall at $n=10^5$, as they should by the [theorem on the line](taut-string-line.md), if joining the observations by lines makes no difference. Slow convergence is expected. The share of the bin at a smooth mode is of order $n^{-1/6}$. The Laplace density has a cusp, where the bin has length of order $\varepsilon^{1/2}$ and a share of order $n^{-1/12}$. For the skewed bimodal density the tube $n^{-1/2}$ is too wide to show the second mode in most samples with $n\le10^4$. The automatic tube is that of `pmden`.
 
 **Against the other methods.** The ten densities and the samples of [sim/bd](../sim/bd), 1000 samples for each density and $n$ (100 for $n=4096$). Median over the densities of the mean loss divided by that of the oracle on a fixed grid.
 
@@ -99,6 +99,6 @@ Standard errors are at most $0.02$. All values are above $0.664$ and most still 
 
 ## 4. Questions
 
-1. Prove the limit on the line. On $[0,1]$ see [taut-string-limit.md](taut-string-limit.md).
+1. Prove the limit for `pmden`. For a given tube see [taut-string-limit.md](taut-string-limit.md) and, on the line, [taut-string-line.md](taut-string-line.md).
 2. A penalty with the oracle's constant is in [penalized-sharp.md](penalized-sharp.md). Its parameters can be chosen from the sample. Is $G$ the best constant for a method without a pilot? For histograms with $O(n^{1/3})$ bins computed from the sample it is not, see [Theorem 5 of the entry](../entries/taut-string.md#3-compared-with-other-histograms).
 3. Can the string serve as a pilot? Its own risk is of order $n^{-2/3}$, and the theorem on pilots asks for $o(n^{-2/3})$. So it would have to be smoothed first. Simulations are in [string-pilot.md](string-pilot.md): it then does about as well as a kernel estimate, not better.

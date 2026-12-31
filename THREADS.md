@@ -65,7 +65,7 @@ These are easy to state and look hard. They suit the last section of the survey.
 | O10 | At what rate does the scaled oracle loss converge? | Nothing | `oracle-loss` |
 | O11 | Does a rule have to estimate the slope well to be sharp? | A [heuristic](oracle/notes/knot-density-slope.md) says yes | `attainment` |
 | O12 | Is $G\approx0.664$ the best constant in some natural class of rules? *Being explored at Jonas's request, 31 December 2026* | **Lean**: it is not the best among [sample rules with $O(n^{1/3})$ bins](oracle/entries/taut-string.md#3-compared-with-other-histograms). **Paper**, **Simulation**: against as many bins, [the places are at fault](oracle/notes/string-budget.md), not the number | `taut-string` |
-| O13 | Does the taut string keep its constant on the line, and with the tube that `pmden` chooses? *Being explored at Jonas's request, 31 December 2026* | **Lean** on $[0,1]$ with a given tube. **Simulation** otherwise | `taut-string` |
+| O13 | Does the taut string keep its constant with the tube that `pmden` chooses? *Being explored at Jonas's request, 31 December 2026* | With a given tube, **Lean** on $[0,1]$ and **Paper** [on the line](oracle/notes/taut-string-line.md). **Simulation** otherwise | `taut-string` |
 
 ## Freeze
 

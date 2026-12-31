@@ -1,6 +1,6 @@
 # The taut string histogram on the line
 
-*By an AI agent. No human has read this. A second agent is refereeing it, and nothing here is in Lean. Nothing is claimed to be new.*
+*By an AI agent. No human has read this. A [second agent](../reviews/taut-string-line-referee.md) refereed the proof and found it correct. Its remarks are worked in. Nothing here is in Lean. Nothing is claimed to be new.*
 
 ## 1. The answer
 
@@ -8,7 +8,7 @@
 
 * **$J=\int(f|f'|)^{2/3}$ is always finite here.** By Hölder with exponents $\frac32$ and $3$, $J\le(\int f)^{2/3}(\int f'^2)^{1/3}$. So $J<\infty$ is not an extra condition, and no density in the class is a counterexample.
 * **The first and last bins do not matter.** They have a loss of order $\varepsilon f(q_\varepsilon)$, where $q_\varepsilon$ is roughly the $\varepsilon$-quantile. So $f(q_\varepsilon)=o(n^{-1/6})$ is what one needs when $\varepsilon=n^{-1/2}$. A monotone tail in $H^1$ has it for free: $f(x)^3\le3\,\bar F(x)\int_x^\infty f'^2$, where $\bar F=1-F$, so $f(q_\varepsilon)=o(\varepsilon^{1/3})$.
-* **Heavy tails are the easy case.** The hard case is a density that ends steeply at a finite point. If $f$ falls to zero there like $(e-x)^\beta$, then $f\in H^1$ needs $\beta>\frac12$, and for $\beta\le\frac12$ the theorem is false although $J<\infty$ (section 6). The semicircle density is the borderline.
+* **Heavy tails are the easy case.** The hard case is a density that ends steeply at a finite point. If $f$ falls to zero there like $(e-x)^\beta$, then $f\in H^1$ needs $\beta>\frac12$, and for $\beta\le\frac12$ and $\varepsilon=n^{-1/2}$ the theorem is false for the usual tie at the last observation, although $J<\infty$ (section 6). The semicircle density is the borderline.
 * **The tie matters only outside the class.** For $f\in H^1$ two natural ways to start the string have the same limit. For the semicircle they differ: 1.33 against 0.66 at $n=10^6$ (**Simulation**, section 7).
 * **Extreme observations cause no trouble in the risk.** Beyond the last observation the loss is at most $\sup f/(n+1)$ in mean. The tallest bin has at least $n\varepsilon$ observations, so very short bins are too rare to count.
 
@@ -31,7 +31,7 @@ The two ends may have different ties. D is the tie of Davies and Kovac. Their pr
 
 $s=S'$ on $(L,U)$. The histogram $h$ has the bins of $S$ and the heights $N_I/(n|I|)$, where an observation at an inner edge belongs to the taller bin (by $s$). **Outside $[L,U]$ both are zero.**
 
-**Remark (what W is).** With W at both ends, $s$ minimizes $\frac12\int_{\mathbb R}g^2-\int g\,dF_n+\varepsilon\operatorname{TV}_{\mathbb R}(g)$ over $g\in L^2(\mathbb R)$ of bounded variation with $g(x)=\max\{g(x-),g(x+)\}$ (**Paper**). So it is total variation on the whole line, where the steps up from $0$ and down to $0$ are paid for too. *Proof.* Let $S=\varepsilon$ to the left of $X_{(1)}$, $S=1-\varepsilon$ to the right of $X_{(n)}$, and $H=S-F_n$. Then $H(x-)\le\varepsilon$ and $H(x)\ge-\varepsilon$ for all $x$. As $g$ tends to $0$ at both ends, $\int gs-\int g\,dF_n=-\int H\,dg\ge-\varepsilon\operatorname{TV}(g)$. There is equality for $g=s$, as $s$ goes up only on the upper wall, also at $X_{(1)}$, and down only on the lower wall, also at $X_{(n)}$. Finish as in [Remark 1](taut-string-limit.md#1-the-theorem). $\square$
+**Remark (what W is).** Let $\varepsilon\le\frac12$. With W at both ends, $s$ minimizes $\frac12\int_{\mathbb R}g^2-\int g\,dF_n+\varepsilon\operatorname{TV}_{\mathbb R}(g)$ over $g\in L^2(\mathbb R)$ of bounded variation with $g(x)=\max\{g(x-),g(x+)\}$ (**Paper**). For $\varepsilon\ge\frac12$ the minimizer is $0$. So the penalty is total variation on the whole line, where the steps up from $0$ and down to $0$ are paid for too. *Proof.* Let $S=\varepsilon$ to the left of $X_{(1)}$, $S=1-\varepsilon$ to the right of $X_{(n)}$, and $H=S-F_n$. Then $H(x-)\le\varepsilon$ and $H(x)\ge-\varepsilon$ for all $x$. As $g$ tends to $0$ at both ends, $\int gs-\int g\,dF_n=-\int H\,dg\ge-\varepsilon\operatorname{TV}(g)$. There is equality for $g=s$, as $s\ge0$ (see the proof of Lemma 2) and $s$ goes up only on the upper wall, also at $X_{(1)}$, and down only on the lower wall, also at $X_{(n)}$. Finish as in [Remark 1](taut-string-limit.md#1-the-theorem). $\square$
 
 ## 3. The theorem
 
@@ -40,7 +40,7 @@ $s=S'$ on $(L,U)$. The histogram $h$ has the bins of $S$ and the heights $N_I/(n
 > and the same holds for $s$ in place of $h$.
 
 * **Examples.** Normal, logistic, Laplace, finite normal mixtures, Student and Cauchy densities on $\mathbb R$. Every tail $|x|^{-a}$, $a>1$. On $[0,\infty)$ the exponential, the half-normal and the Gamma densities with shape $1$ or above $\frac32$.
-* **No first or second moment is needed**, and the number of bins may be of larger order than $n^{1/3}$.
+* **No first or second moment is needed.** The number of bins should be of larger order than $n^{1/3}$ for a tail like $1/(x\log^2x)$, where $\int(f'^2/f)^{1/3}=\infty$ (a heuristic).
 * **The rule with tie D does not know $\mathbb I$.** So for an exponential density that starts at an unknown point $c$ it has the same limit, although $f\notin H^1(\mathbb R)$.
 * **$[0,1]$ with tie D** has the same limit for nonconstant $f$. The proof below covers it, with a finite end on both sides.
 
@@ -153,7 +153,7 @@ $\int\mathbb ER^2=o(n^{-2/3})$ by Lemma 1 (i). $\int_0^\infty\min(A,2\varepsilon
 **Tie W.** Let the end of the last piece have tie W. Then $e=\infty$ and $f$ is nonincreasing there.
 
 * *$(s-f)_+$.* If $s(x)>f(x)$, then $v>0$. By (2) the end $b=U$ now counts $-1$, as every lower vertex does. So the first case in the proof of Lemma 3 (a) applies to every $x$ in the last piece. **All its points are plain, and there is no zone.**
-* *$(s-f)_-$, looking at $z=\min(b,x+h)$.* The zone of this sign in the last piece is at $p$, not at infinity. The only change is that $z=U$ counts $+1$. This matters only if $x>U-h$, as $c\le2$ was allowed in the other cases. We call the points $x>U-2n^{-1/3}$ not plain. For large $n$ they are in the last piece. For the others Lemma 3 (a) holds with every $h\le2n^{-1/3}$, and at a fixed $x$ inside the support with $h=Kn^{-1/3}$ for large $n$. Since $s\ge0$ and $f(U)\le f(t)$, for the points left out, with $h=2n^{-1/3}$,
+* *$(s-f)_-$, looking at $z=\min(b,x+h)$.* The zone of this sign in the last piece is at $p$, not at infinity. The only change is that $z=U$ counts $+1$. This matters only if $x>U-h$, as $c\le2$ was allowed in the other cases. We call the points $x>U-2n^{-1/3}$ not plain. For large $n$ they are in the last piece. For the others Lemma 3 (a) holds with every $h\le2n^{-1/3}$, and at a fixed $x$ inside the support with $h=Kn^{-1/3}$ for large $n$. The same is true at the point $d'$ of Lemma 5: it tends to the end of the flat top at the last mode, a fixed point inside the support, so $d'+h<U$ on $\Omega$ for large $n$. Since $s\ge0$ and $f(U)\le f(t)$, for the points left out, with $h=2n^{-1/3}$,
 $$(s-f)_-(x)\le f(x)\le\operatorname{osc}_h(x)+f(t),\qquad f(t)\le(3\eta\varepsilon)^{1/3}=o(n^{-1/6}),\tag{4}$$
 by (3). The square of the right side, integrated over an interval of length $h$, is $o(n^{-2/3})$. So Lemma 6 holds for W too.
 
@@ -187,7 +187,7 @@ By (2) with equality, $h-s=k\varepsilon/|I|$ on a bin $I$. An inner upper vertex
 
 **(B)** Other bins with $k\ne0$ have $T_I\le2Q$, $Q=\sup_{L<x<U}|s(x)-f(x)|$. Here $\mathbb EQ=o(n^{-1/6})$: use Lemma 3 (a) and Lemma 5 with $h=n^{-1/3}$, Lemma 1 (iv), $\sup_x\operatorname{osc}_h(x)=o(n^{-1/6})$, and (4). So a bounded number of these bins gives at most $C\varepsilon\,\mathbb EQ=o(n^{-2/3})$ in mean.
 
-**(C)** All but a bounded number of the bins in (B) are harmless. Leave out the first and the last bin. For D and Z the proof in [L] applies with $L$, $U$ for $0$, $1$, since it only uses $S(L)\le F_n(L)$ for peaks and $S(L)\ge F_n(L-)$ for dips, and the same on the right. For W the first inequality fails. So leave out also a peak with no inner lower vertex to its left, or no inner upper vertex to its right. There is at most one of each kind. For dips $S(L)=F_n(L-)+\varepsilon$ is what is needed. $\square$
+**(C)** All but a bounded number of the bins in (B) are harmless. Leave out the first and the last bin. For D and Z the proof in [L] applies with $L$, $U$ for $0$, $1$, since it only uses $S(L)\le F_n(L)$ and $S(U)\ge F_n(U-)$ for peaks, and $S(L)\ge F_n(L-)$ and $S(U)\le F_n(U)$ for dips. For W the two for peaks fail. So leave out also a peak with no inner lower vertex to its left, or no inner upper vertex to its right. There is at most one of each kind. The two for dips hold. $\square$
 
 ## 5. The size of the end zone
 
@@ -218,7 +218,7 @@ Let $\kappa\le c_2/2$ be small, and let $U>e-\kappa\delta/2$, which has probabil
 
 1. **$J<\infty$ is not enough.** $f(x)=c(1-x^2)^\beta$ on $[-1,1]$ is continuous and unimodal, and $J<\infty$ for every $\beta>0$. For $\beta<\frac12$ and $\varepsilon=n^{-1/2}$, $n^{2/3}$ times the risk is at least of order $n^{2/3-(1+2\beta)/(2+2\beta)}\to\infty$.
 2. **The semicircle density**, $\beta=\frac12$, has a larger constant. For $\varepsilon=cn^{-1/2}$, $\liminf n^{2/3}\mathbb E\int(h-f)^2>GJ$. *Proof.* Steps 1 to 5 of Proposition 6 in [L] hold at every $x\in(-1,1)$, $x\ne0$, and by step 2 no end of the bin with $x$ is an upper vertex there (for $x<0$, a lower one), so $h=s$ at $x$. By Fatou the part on a compact subset $K$ has $\liminf\ge GJ_K$. The zones in Proposition 9 are outside $K$ for large $n$ and add a positive constant. Let $K$ grow. $\square$
-3. **$\varepsilon_n=O(n^{-1/2})$ cannot be weakened to $n^{-\gamma}$ for any $\gamma<\frac12$.** Take $\beta>\frac12$ so close to $\frac12$ that $\gamma\frac{1+2\beta}{1+\beta}<\frac23$. Then $f\in H^1(\mathbb R)$ and the scaled risk tends to infinity. With $f(x)=(1+\beta)(1-x)^\beta$ and $S(1)=1$ the same holds on $[0,1]$. This proves what the [referee](../reviews/taut-string-limit-referee.md#optional-remarks) sketched for a mode (remark 8).
+3. **$\varepsilon_n=O(n^{-1/2})$ cannot be weakened to $n^{-\gamma}$ for any $\gamma<\frac12$.** Take $\beta>\frac12$ so close to $\frac12$ that $\gamma\frac{1+2\beta}{1+\beta}<\frac23$. Then $f\in H^1(\mathbb R)$ and the scaled risk tends to infinity. With $f(x)=(1+\beta)(1-x)^\beta$ and $S(1)=1$ the same holds on $[0,1]$. The [referee](../reviews/taut-string-limit-referee.md#optional-remarks) of [L] sketched another example, with a steep mode (remark 8). For W only that sketch applies.
 
 For W none of this applies, since Proposition 9 uses $S(U)=1$. In the simulation W has the limit $G$ for the semicircle density. *Conjecture:* with W Theorem 1 holds for such ends too.
 

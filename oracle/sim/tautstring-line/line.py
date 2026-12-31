@@ -162,12 +162,13 @@ def check():
          "exponential": (E.f, E.cdf, [0, I], lambda r, n: r.exponential(size=n), 1),
          "gamma2 half-line": (g2, G2, [0, 1, I], lambda r, n: r.gamma(2, size=n), 1),
          "gamma2 line": (g2, G2, [-I, 1, I], lambda r, n: r.gamma(2, size=n), 0)}
-    names = ["tube", "slope >= 0", "heights", "Lemma 2a", "Lemma 2b", "Lemma 3", "wall end, crude", "harmless peak"]
+    names = ["tube", "slope >= 0", "heights", "Lemma 2a", "Lemma 2b", "Lemma 3", "wall end, crude", "harmless peak",
+             "control 2a", "control 3"]   # the controls drop a condition, so they should be violated
     N = dict.fromkeys(names, 0); bad = dict.fromkeys(names, 0)
     def test(k, ok): N[k] += 1; bad[k] += not ok
     tol = 1e-7
-    import time; T0 = time.time(); r = 0
-    while time.time()-T0 < 55:
+    r = 0
+    for _ in range(1040):
         for name, (f, F, brk, dr, half) in D.items():
             rng = np.random.default_rng([7, r]); r += 1
             n = int(rng.choice([60, 120, 250])); eps = rng.uniform(.4, 2.5)*n**(-2/3); x = np.sort(dr(rng, n))
@@ -196,6 +197,7 @@ def check():
                         plain = (c <= q and (c < V.U or V.wall)) or V.Delta(sg, y, tt) >= 3*eps
                         if plain: test("Lemma 2a", v-g <= err(V, y)+tol)
                         else:
+                            test("control 2a", v-g <= err(V, y)+tol)
                             G = max(abs(A(z)-B(y)-V.F(z)+V.F(y)) for A in (V.Fr, V.Fl) for B in (V.Fr, V.Fl))
                             if z > y: test("Lemma 2b", v-g <= (2*eps+G)/(z-y)+tol)
                             d = V.d(sg, j)
@@ -207,6 +209,7 @@ def check():
                                 if d2 is None: continue
                                 e += err(W, d2); pts.append(-d2)
                             vals = np.r_[V.f(np.array(pts)), 0 if last and not np.isfinite(q) else V.f(z)]
+                            test("control 3", v-g <= (vals.max()-vals.min())/2+tol)
                             test("Lemma 3", v-g <= vals.max()-vals.min()+e+V.R(y, H, np.array(V.brk[1:-1]))[0]+tol)
                 # section 6, (C)
                 V = views[0]; Fr, Fl = V.Fr, V.Fl
