@@ -16,9 +16,13 @@ example {n b v : ℕ} {w : ℝ} (a : ∀ k : Numbers w, (Fin b → ℝ) → Fin 
 #check @selection
 #check @same_hindsight
 #check @hold_out
+#check @hold_out_short
 #check @linear_hold_out
+#check @linear_hold_out_short
 
 #print axioms selection
 #print axioms same_hindsight
 #print axioms hold_out
+#print axioms hold_out_short
 #print axioms linear_hold_out
+#print axioms linear_hold_out_short

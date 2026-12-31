@@ -15,6 +15,9 @@ variable {f : ℝ → ℝ} {b v : ℕ → ℕ} {w τ : ℕ → ℝ}
   {c : ∀ n, ∀ k : Numbers (w n), (Fin n → ℝ) → Fin (k + 1) → ℝ}
   {a : ∀ n, ∀ k : Numbers (w n), (Fin (b n) → ℝ) → Fin (k + 1) → ℝ}
 
+theorem hind_nonneg {n : ℕ} {x : ℝ} {c : ∀ k : Numbers x, (Fin n → ℝ) → Fin (k + 1) → ℝ} :
+    0 ≤ meanHindsight f c := integral_nonneg fun _ => Real.iInf_nonneg fun _ => histLoss_nonneg _ _ _
+
 /-- A limit for all widths follows from the three regimes. -/
 theorem regimes (hw : ∀ n, 0 < w n) {q : ℕ → ℝ} {l : Filter ℝ}
     (H1 : ∀ φ : ℕ → ℕ, StrictMono φ → Tendsto (fun i => (φ i:ℝ)^(1/3:ℝ)*w (φ i)) atTop (𝓝 0) →
@@ -70,8 +73,7 @@ theorem hind_rate (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x
       Tendsto (fun i => g (φ i)/meanHindsight f (c (φ i))) atTop (𝓝 0) := fun φ hφ m hm hlow => by
     have hl : Tendsto (fun i => (φ i:ℝ)^(2/3:ℝ)*g (φ i)/m) atTop (𝓝 0) := by
       simpa using (hg.comp hφ.tendsto_atTop).div_const m
-    refine squeeze_zero' (Eventually.of_forall fun i => div_nonneg (g0 _)
-      (integral_nonneg fun X => Real.iInf_nonneg fun k => histLoss_nonneg _ _ _)) ?_ hl
+    refine squeeze_zero' (Eventually.of_forall fun i => div_nonneg (g0 _) hind_nonneg) ?_ hl
     filter_upwards [hlow, hφ.tendsto_atTop.eventually_gt_atTop 0] with i h1 h2
     have h3 : (0:ℝ) < φ i := by exact_mod_cast h2
     have h4 : 0 < (φ i:ℝ)^(2/3:ℝ) := by positivity
@@ -117,9 +119,7 @@ theorem hind_rate (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x
     filter_upwards [ht.eventually hn, ht.eventually (ScanCount.dd_sq hD),
       ht.eventually (hτ1.eventually (gt_mem_nhds hε₁))] with i h1 ⟨h2, _⟩ h3
     have h4 := (mul_le_mul_of_nonneg_right h2 (hτ _)).trans h3.le
-    have h0 : 0 ≤ meanHindsight f (c (φ i)) :=
-      integral_nonneg fun X => Real.iInf_nonneg fun k => histLoss_nonneg _ _ _
-    refine le_trans ?_ (mul_le_mul_of_nonneg_right h2 h0)
+    refine le_trans ?_ (mul_le_mul_of_nonneg_right h2 hind_nonneg)
     generalize ScanCount.dd u (φ i) = δ at h1 h4 ⊢
     rw [hu i] at h1
     exact (h1 _ _ (hc _) h4).1
@@ -201,44 +201,18 @@ theorem hold_out (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x 
       (fun n => div_nonneg (Real.log_natCast_nonneg n) (Nat.cast_nonneg _)) ?_
     refine hv.inv_tendsto_atTop.congr fun n => ?_
     simp only [Pi.inv_apply, inv_div]; ring
-  -- the two bounds at one sample size
-  have key : ∀ e > 0, e < 1 → ∀ᶠ n in atTop, meanHindsight f (a n)/meanHindsight f (c n) ≤
-      (∫ X, listLoss f (a n) (K n X) (train (s n) X) ∂sampleLaw f n)/meanHindsight f (c n) ∧
-      (∫ X, listLoss f (a n) (K n X) (train (s n) X) ∂sampleLaw f n)/meanHindsight f (c n) ≤
-        ((1+e)*(meanHindsight f (a n)/meanHindsight f (c n)) +
-          16*(F/e + 6*F + 18)*((Real.log n/v n)/meanHindsight f (c n)))/(1-e) := fun e he he1 => by
-    filter_upwards [hv0, hlog, hw0.eventually (gt_mem_nhds one_pos), hd.eventually_ge_atTop 1,
-      eventually_ge_atTop 3, hb.eventually (lt_mem_nhds (show (1/2:ℝ) < 1 by norm_num))] with n h1 h2 h3 h4 h5 h6
-    have hn' : (0:ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-    rw [lt_div_iff₀ hn'] at h6
-    have hb0 : 0 < b n := by
-      have : (0:ℝ) < b n := by linarith
-      exact_mod_cast this
-    obtain ⟨-, s1, s2⟩ := selection h.h1 (F := F) (fun x => (hF₀ x).trans (le_max_left _ _)) hF (hw n) h3.le hb0 h1
-      (ha n) (hs n) (hK n) he
-    have s3 := slack_le (b := b n) (v := v n) hF he (hw n) h3.le h5 (by linarith) h2 h4
-    have hH : 0 ≤ meanHindsight f (c n) :=
-      integral_nonneg fun X => Real.iInf_nonneg fun k => histLoss_nonneg _ _ _
-    refine ⟨div_le_div_of_nonneg_right s1 hH, ?_⟩
-    rw [le_div_iff₀ (by linarith)]
-    change (1-e)*_ ≤ (1+e)*meanHindsight f (a n) + _ at s2
-    calc _ = (1-e)*(∫ X, listLoss f (a n) (K n X) (train (s n) X) ∂sampleLaw f n)/meanHindsight f (c n) := by ring
-      _ ≤ ((1+e)*meanHindsight f (a n) + 16*(F/e + 6*F + 18)*(Real.log n/v n))/meanHindsight f (c n) :=
-          div_le_div_of_nonneg_right (by linarith) hH
-      _ = _ := by ring
-  refine tendsto_order.mpr ⟨fun p hp => ?_, fun p hp => ?_⟩
-  · filter_upwards [key (1/2) (by norm_num) (by norm_num), hr.eventually (lt_mem_nhds hp)] with n h1 h2
-    exact h2.trans_le h1.1
-  · have hq : Tendsto (fun e : ℝ => (1+e)/(1-e)) (𝓝[>] 0) (𝓝 1) := by
-      have : ContinuousAt (fun e : ℝ => (1+e)/(1-e)) 0 := by fun_prop (disch := simp)
-      have h1 := this.tendsto
-      simp only [add_zero, sub_zero, div_one] at h1
-      exact h1.mono_left nhdsWithin_le_nhds
-    obtain ⟨e, ⟨h1, h2⟩, h3⟩ := (((hq.eventually (gt_mem_nhds hp)).and
-      (mem_nhdsWithin_of_mem_nhds (gt_mem_nhds (show (0:ℝ) < 1 by norm_num)))).and self_mem_nhdsWithin).exists
-    have hl := ((hr.const_mul (1+e)).add (hg.const_mul (16*(F/e + 6*F + 18)))).div_const (1-e)
-    rw [mul_one, mul_zero, add_zero] at hl
-    filter_upwards [key e h3 h2, hl.eventually (gt_mem_nhds h1)] with n h4 h5
-    exact h4.2.trans_lt h5
+  refine conclude (Hb := fun n => meanHindsight f (a n)) (H := fun n => meanHindsight f (c n))
+    (g := fun n : ℕ => Real.log n/v n) (fun n => hind_nonneg) hr hg fun e he he1 => ⟨16*(F/e + 6*F + 18), ?_⟩
+  filter_upwards [hv0, hlog, hw0.eventually (gt_mem_nhds one_pos), hd.eventually_ge_atTop 1,
+    eventually_ge_atTop 3, hb.eventually (lt_mem_nhds (show (1/2:ℝ) < 1 by norm_num))] with n h1 h2 h3 h4 h5 h6
+  have hn' : (0:ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  rw [lt_div_iff₀ hn'] at h6
+  have hb0 : 0 < b n := by
+    have : (0:ℝ) < b n := by linarith
+    exact_mod_cast this
+  obtain ⟨-, s1, s2⟩ := selection h.h1 (F := F) (fun x => (hF₀ x).trans (le_max_left _ _)) hF (hw n) h3.le hb0 h1
+    (ha n) (hs n) (hK n) he
+  have s3 := slack_le (b := b n) (v := v n) hF he (hw n) h3.le h5 (by linarith) h2 h4
+  exact ⟨s1, s2.trans (by gcongr; exact le_rfl)⟩
 
 end OracleCount.HoldOut
