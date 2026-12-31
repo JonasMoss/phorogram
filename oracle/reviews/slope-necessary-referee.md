@@ -7,7 +7,7 @@
 | Theorem 1 | Correct, proof complete, gaps in citations only |
 | Corollaries 1 and 3 | Correct |
 | Corollary 2 | Correct but for the existence of best histograms |
-| Section 4 and the summary | Some claims went beyond what is proved |
+| Section 4 (now 5) and the summary | Some claims went beyond what is proved |
 
 **Found, by severity.**
 

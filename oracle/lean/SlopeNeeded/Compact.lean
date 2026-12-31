@@ -132,6 +132,13 @@ theorem excluded_near (h : H1Density f) (hs₀ : MemLp s₀ 2 unitVol)
   simp only [one_pow, intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one, sqrt_one]
   exact hsU.le
 
+theorem far_cheb (hs : MemLp s 2 unitVol) (hs₀ : MemLp s₀ 2 unitVol) (δ : ℝ) :
+    δ^2*unitVol.real {x | δ^2 ≤ (s x - s₀ x)^2} ≤ ‖hs.toLp s - hs₀.toLp s₀‖^2 := by
+  refine (mul_meas_ge_le_integral_of_nonneg (ae_of_all _ fun x => sq_nonneg _)
+    (hs.sub hs₀).integrable_sq _).trans_eq ?_
+  rw [← sqrt_sqDist hs hs₀, Real.sq_sqrt (sqDist_nonneg _ _), sqDist_eq]
+  rfl
+
 /-- A slope that is f' almost everywhere where f' ≠ 0: slopes nearby are not far. -/
 theorem far_small (hs : MemLp s 2 unitVol) (hs₀ : MemLp s₀ 2 unitVol)
     (hgood : volume {x ∈ Ioc (0:ℝ) 1 | deriv f x ≠ 0 ∧ s₀ x ≠ deriv f x} = 0) (hδ : 0 < δ) :
@@ -149,11 +156,7 @@ theorem far_small (hs : MemLp s 2 unitVol) (hs₀ : MemLp s₀ 2 unitVol)
     · exact .inr ⟨hx1, hx2, hc⟩
   have h2 : volume.real (farSet f s δ) ≤ unitVol.real {x | δ^2 ≤ (s x - s₀ x)^2} :=
     ENNReal.toReal_mono (measure_ne_top _ _) h1
-  refine (mul_le_mul_of_nonneg_left h2 (by positivity)).trans ?_
-  refine (mul_meas_ge_le_integral_of_nonneg (ae_of_all _ fun x => sq_nonneg _)
-    (hs.sub hs₀).integrable_sq _).trans_eq ?_
-  rw [← sqrt_sqDist hs hs₀, Real.sq_sqrt (sqDist_nonneg _ _), sqDist_eq]
-  rfl
+  exact (mul_le_mul_of_nonneg_left h2 (by positivity)).trans (far_cheb hs hs₀ δ)
 
 /-- **One histogram cannot serve two slopes.** -/
 theorem slope_needed (h : H1Density f) {K : Set (Lp ℝ 2 unitVol)} (hK : IsCompact K)

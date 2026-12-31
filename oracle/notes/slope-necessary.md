@@ -1,16 +1,16 @@
 # A sharp histogram knows the slope
 
-*By an AI agent. Paper proof, not in Lean. An AI [referee](../reviews/slope-necessary-referee.md) found Theorem 1 correct and its proof complete. The repairs to the corollaries and to section 4 that the report asked for are made here and were not read again. The proof uses Lemmas 1 and 2 of [uniformity.md](uniformity.md), which are refereed. Section 5 is a [simulation](../sim/slope/necessary/gap.cpp).*
+*By an AI agent. Theorem 1 for slopes in a compact set and the three corollaries are verified in [Lean](../lean/SlopeNeeded.lean), see [section 4](#4-in-lean). Theorem 1 for all slow slopes, with constants that depend on the regularity of the blocks only, is a paper proof. An AI [referee](../reviews/slope-necessary-referee.md) found it correct and complete. Section 5 (why the conditions are there) is on paper only. Section 6 is a [simulation](../sim/slope/necessary/gap.cpp).*
 
 **Question.** Does a histogram rule need a pilot, at least of $f'$, to reach the oracle's constant?
 
 **Answer.** Not as a step in the computation: the [penalized rule](penalized-sharp.md) and the [residual rule](../INTRINSIC-LEAN.md#the-rule-without-a-budget) have none. But every sharp rule *acts as if* it had one, and the pilot is right:
 
 1. A sharp histogram is nearly the best one for the slope $f'$, and for no other slope that varies slowly compared with the bins, up to sets where $f'=0$ (Theorem 1).
-2. So a rule that fits to a slowly varying slope $\hat s$ is sharp only if $\hat s\to f'$ in measure on $\{f'\ne0\}$ (Corollary 1). If $f'\ne0$ almost everywhere and $\hat s$ stays in a compact set of $L^2$, this is also enough, with a slowly growing bound on the bins (Corollary 2).
+2. So a rule that fits to a slowly varying slope $\hat s$ is sharp only if $\hat s\to f'$ in measure on $\{f'\ne0\}$ (Corollary 1). If $f'\ne0$ almost everywhere and $\hat s$ is tight in $L^2$, this is also enough, with a slowly growing bound on the bins (Corollary 2).
 3. From the sample and the histogram of any sharp rule, whatever it computes, $f'$ can be read off on $\{f'\ne0\}$: ask for which slope in a compact set that contains $f'$ this histogram is best (Corollary 3).
 
-"Slowly varying" cannot be dropped: every histogram is the best one for its own slope. The restriction to $\{f'\ne0\}$ seems to be needed too, but this is not proved (section 4).
+"Slowly varying" cannot be dropped: every histogram is the best one for its own slope. The restriction to $\{f'\ne0\}$ seems to be needed too, but this is not proved (section 5).
 
 **What would be an empty statement.** For fixed $f\in H^1[0,1]$ there are consistent estimates of $f'$, whether or not a rule uses them. So "if a sharp rule exists, then $f'$ can be estimated" says nothing. The statements here are about the histogram that the rule returns.
 
@@ -20,7 +20,7 @@ $f\in H^1[0,1]$ is a density, not uniform, $\varepsilon=n^{-1/3}$, $L(H)=\int(H-
 $$
 K_s(H)=\int H^2-2\int G_H\,s,\qquad D_s(H)=K_s(H)-\inf_{\mathcal H}K_s .
 $$
-$K_s$ is the criterion of a rule that fits to a pilot with slope $s$, and $L=K_{f'}+\text{const}$ ([identity](knot-density-slope.md#1-the-identity)). $\mathcal H=\mathcal H_n$ is the set of all histograms, or of those with bins of length at most $w_n$, where $w_n/\varepsilon\to\infty$. So $D_{f'}(H)=L(H)-\inf_{\mathcal H}L\le L(H)-L_*$. $\widehat H$ is *sharp* if $n^{2/3}(L(\widehat H)-L_*)\to0$ in probability. This is weaker than convergence in mean.
+$K_s$ is the criterion of a rule that fits to a pilot with slope $s$, and $L=K_{f'}+\text{const}$ ([identity](knot-density-slope.md#1-the-identity)). In the same way $K_s(H)=\|H-S\|^2+\text{const}$ for $S(x)=\int_0^xs$, where the constant depends on the sample and $s$ but not on $H$. So $D_s$ compares the distances of histograms from the pilot $S$, and Theorem 1 says: **no histogram is nearly the closest one both to $f$ and to $S$, unless $S'\approx f'$ where $f'\ne0$.** $\mathcal H=\mathcal H_n$ is the set of all histograms, or of those with bins of length at most $w_n$, where $w_n/\varepsilon\to\infty$. So $D_{f'}(H)=L(H)-\inf_{\mathcal H}L\le L(H)-L_*$. $\widehat H$ is *sharp* if $n^{2/3}(L(\widehat H)-L_*)\to0$ in probability. This is weaker than convergence in mean.
 
 **Slow slopes.** Cut $[0,1]$ into blocks of length $A\varepsilon$. For $s\in L^2$ a block $\mathfrak B$ is *$\rho$-regular* if $\varepsilon^{-1}\int_{\mathfrak B}|s-\bar s_{\mathfrak B}|^2\le\rho^2$. Random slopes $\hat s_n$ are **slow** if for all $A,\rho>0$ the fraction of blocks that are not $\rho$-regular tends to zero in probability.
 
@@ -35,7 +35,7 @@ $s$ and $H$ may depend on the sample in any way.
 
 > **Corollary 1 (necessity).** Let $\hat s_n$ be slow and $\widehat H_n\in\mathcal H$ with $n^{2/3}D_{\hat s_n}(\widehat H_n)\to0$ in probability, so $\widehat H_n$ is a fit to the slope $\hat s_n$. If $\widehat H_n$ is sharp, then $\hat s_n\to f'$ in measure on $\{f'\ne0\}$, in probability.
 
-> **Corollary 2 (equivalence).** Let $f'\ne0$ almost everywhere, and let $\hat s_n$ take values in a compact subset of $L^2[0,1]$. There are $\beta_n\to\infty$ such that the histograms with bins of length at most $\beta_n\varepsilon$ that minimize $K_{\hat s_n}$ up to $o(n^{-2/3})$ are sharp, **if and only if** $\|\hat s_n-f'\|_2\to0$ in probability.
+> **Corollary 2 (equivalence).** Let $f'\ne0$ almost everywhere, and let $\hat s_n$ be tight in $L^2[0,1]$: for every $\eta>0$ there is a compact set that contains $\hat s_n$ with probability at least $1-\eta$ for large $n$. There are $\beta_n\to\infty$ such that the histograms with bins of length at most $\beta_n\varepsilon$ that minimize $K_{\hat s_n}$ up to $o(n^{-2/3})$ are sharp, **if and only if** $\|\hat s_n-f'\|_2\to0$ in probability.
 
 > **Corollary 3 (every sharp rule has a pilot).** Let $\widehat H_n$ be any sharp rule and $\mathcal K\subset L^2[0,1]$ compact with $f'\in\mathcal K$. Let $\mathcal H$ be the set of all histograms and let $\hat s_n\in\mathcal K$ minimize $s\mapsto D_s(\widehat H_n)$ over $\mathcal K$, up to $o_P(n^{-2/3})$. Then $n^{2/3}D_{\hat s_n}(\widehat H_n)\to0$ and $\hat s_n\to f'$ in measure on $\{f'\ne0\}$, in probability.
 
@@ -43,11 +43,11 @@ $D_s(\widehat H_n)$ is computed from the sample and $\widehat H_n$ alone. In wor
 
 *Proof of the corollaries.* 1. If not, there are $\delta,\eta>0$ and a subsequence with $P(|\{f'\ne0,|\hat s_n-f'|\ge2\delta\}|\ge8\eta)\ge8\eta$. A smaller $\eta$ keeps this true. By Theorem 1, $D_{f'}(\widehat H_n)+D_{\hat s_n}(\widehat H_n)\ge cn^{-2/3}$ with probability at least $5\eta$ along it. Both terms are $o_P(n^{-2/3})$, a contradiction.
 
-2. If $\|\hat s_n-f'\|\to0$ in probability, then also $\mathbb E\|\hat s_n-f'\|^2\to0$, since $\mathcal K$ is bounded. Take $\beta_n\to\infty$ with $\beta_n^4\,\mathbb E\|\hat s_n-f'\|^2\to0$ and use the [corollary on growing caps](knot-density-slope.md#2-a-consistent-slope-is-enough) (`slope_sharp_grow` in Lean). It gives the oracle's limit for the mean, and this implies sharpness in probability, because $L-L_*\ge0$. $\beta_n$ depends on $f$ and on how fast $\hat s_n$ converges. Conversely use Corollary 1. On a compact set convergence in measure implies convergence in $L^2$.
+2. If $\|\hat s_n-f'\|\to0$ in probability, there are $e_n\to0$ with $P(\|\hat s_n-f'\|^2>e_n)\to0$. Replace $\hat s_n$ by $f'$ on this event, which does not matter for convergence in probability. Take $\beta_n\to\infty$ with $\beta_n^4e_n\to0$ and use the [corollary on growing caps](knot-density-slope.md#2-a-consistent-slope-is-enough). It gives the oracle's limit for the mean, and this implies sharpness in probability, because $L-L_*\ge0$. $\beta_n$ depends on $f$ and on how fast $\hat s_n$ converges. Conversely use Corollary 1. On a compact set convergence in measure implies convergence in $L^2$.
 
 3. $D_{\hat s_n}(\widehat H_n)\le D_{f'}(\widehat H_n)+o(n^{-2/3})=o_P(n^{-2/3})$, because $f'\in\mathcal K$. Use Corollary 1. $\square$
 
-**Nearly sharp rules.** Theorem 1 is quantitative. If a fit to a slow slope has $L(\widehat H)-L_*<c\,n^{-2/3}$, then its slope is within $2\delta$ of $f'$ on $\{f'\ne0\}$, up to measure $8\eta$. The proof gives a tiny $c$. Section 5 has realistic numbers.
+**Nearly sharp rules.** Theorem 1 is quantitative. If a fit to a slow slope has $L(\widehat H)-L_*<c\,n^{-2/3}$, then its slope is within $2\delta$ of $f'$ on $\{f'\ne0\}$, up to measure $8\eta$. The proof gives a tiny $c$. Section 6 has realistic numbers.
 
 ## 2. Why: one histogram cannot serve two slopes
 
@@ -161,7 +161,17 @@ $$
 D_{f'}(H)+D_s(H)\ge\frac g{2n}\,\mu\ge\frac{3\eta g}{2A}\cdot\frac1{n\varepsilon}=c\,n^{-2/3}.\qquad\square
 $$
 
-## 4. Why the conditions are there
+## 4. In Lean
+
+[SlopeNeeded](../lean/SlopeNeeded.lean), with the statements written out in [SlopeNeededCheck](../lean/SlopeNeededCheck.lean):
+
+* `slope_needed`: Theorem 1 for $s$ in a compact set $\mathcal K\subset L^2[0,1]$. For all $\delta,\eta>0$ there are $c,\beta>0$ such that for every $\nu>0$ and large $n$, with probability at least $1-\nu$: if $s\in\mathcal K$, $|\{f'\ne0,|s-f'|\ge\delta\}|\ge\eta$ and the bins have length at most $w$, $w\ge\beta n^{-1/3}$, then no histogram is within $cn^{-2/3}$ of the best one both for $f'$ and for $s$. $c$ and $\beta$ do not depend on $\nu$, and $w$ may depend on the sample.
+* `needed`: Corollary 1 for tight slopes. `needed_risk`: the same for a rule whose mean risk has the limit of the oracle.
+* `slope_iff`: Corollary 2. `hindsight`: Corollary 3.
+
+Compactness makes the proof simpler than the one in section 3. Near a fixed wrong slope $s_0$ one point is enough: take $x_0$ where $s_0(x_0)\ne f'(x_0)\ne0$ and both functions are close to constants. In a small interval around $x_0$, of fixed length, there are of order $n^{1/3}$ good windows, and all $s$ with $\int|s-s_0|$ small are close to $s_0(x_0)$ in most of them (`local_needed`). This needs no blocks and no regularity. Finitely many such neighbourhoods, and one of slopes that agree with $f'$ on $\{f'\ne0\}$ up to a small set, cover $\mathcal K$. The price is that $c$ depends on $\mathcal K$ in a way that is not explicit. In section 3 it depends on $\rho$ and $A$ only.
+
+## 5. Why the conditions are there
 
 **Every histogram is its own pilot.** Let $\widehat H$ be any histogram and $S\in H^1$ the same function with each jump replaced by a steep line. For $s=S'$ integration by parts gives $K_s(H)=\|H-S\|^2+\text{const}$ on the given sample. So $D_s(\widehat H)\le\|\widehat H-S\|^2$, as small as we like. But $s=0$ outside a set as small as we like. If $\widehat H$ is sharp, then $D_{f'}(\widehat H)$ and $D_s(\widehat H)$ are both $o_P(n^{-2/3})$, and $s\to0$ in measure, not $f'$. So **"the pilot of a sharp rule has a consistent slope" is false without a condition on the pilot**. This $s$ is not slow: its mass sits at the jumps. In the same way Corollary 3 needs a restriction on $\mathcal K$.
 
@@ -175,7 +185,7 @@ $$
 
 **The heights matter.** The theorem is about histograms with empirical heights. An estimator with free heights is not bound by the oracle at all: a good pilot for $f$ has risk $o(n^{-2/3})$, below every histogram.
 
-## 5. Numbers
+## 6. Numbers
 
 Local model with true slope $1$, noise of variance one per unit, bins of at most 10 units, mesh $\frac1{128}$, four runs of 1,500 units (standard errors at most 3 percent, 6 percent for $t=0.9$). The oracle has loss $V=0.246$ per unit on this mesh. "Compromise" is (1) divided by $2V$: every histogram loses at least this fraction of $V$ for one of the two slopes $1$ and $t$.
 
@@ -192,8 +202,8 @@ The same with true slope $0$ and a fit to slope $1$, mesh $\frac1{16}$, four run
 |---|---|---|---|---|---|---|
 | Excess loss per unit | 0.158 | 0.088 | 0.047 | 0.026 | 0.014 | 0.008 |
 
-## 6. Open
+## 7. Open
 
-1. Lean. The deterministic parts (Lemmas 1 and 2) are elementary. For Lemma 3 the path events of [NoUniform](../lean/NoUniform.lean) are close to what is needed.
+1. Lean for slow slopes that are not tight, for example step functions on a grid with $h_nn^{1/3}\to\infty$ whose heights do not settle.
 2. The line and the half-line. The argument is local, so I expect no change, but it is not written.
 3. The constant $c$ to second order: the excess of a slope with small relative error is about $2.5(\sigma-1)^2$ in the model ([knot-density-slope.md](knot-density-slope.md#3-a-wrong-slope-and-why-the-taut-string-loses-a-factor-3)), and a lower bound of this form is not proved.
