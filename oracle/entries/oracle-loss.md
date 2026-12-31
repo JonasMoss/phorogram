@@ -204,8 +204,7 @@ If $K_n\le\nu n^{1/3}$ the loss is at least $(1+\eta)L_*$, with $\eta>0$ dependi
 ([`bins_not_enough_ae`](../lean/Threshold/Final.lean)). The same equivalence holds on $\mathbb R$ and
 $[0,\infty)$ if $f$ is monotone far out ([`line_threshold_iff`](../lean/LineThreshold/Main.lean), [`half_threshold_iff`](../lean/LineThreshold/Main.lean)).
 
-This is far fewer bins than the best histogram has. Any histogram with loss close enough to $L_*$ has about $\kappa n^{2/3}\int(f|f'|)^{1/3}$ occupied
-bins (Lean, [`oracle_count_ae`](../lean/AlmostSure/FinalMain.lean)), with $\kappa\approx0.52$ (Simulation).
+This is far fewer bins than the best histogram has. [Its number of bins](best-partition.md#1-the-number-of-bins) is of order $n^{2/3}$.
 
 **The whole curve.** Let $P(s)$ be the least cost per unit of length in the local model when each bin costs $s$ extra, so $P(0)=C$. Define
 $$B^*(t)=\int_0^1(f|f'|)^{2/3}\,P(t/f),\qquad B(\nu)=\sup_{t\ge0}\bigl(B^*(t)-\nu t\bigr).$$
@@ -222,7 +221,7 @@ $$\nu^5\bigl(B(\nu)-CJ\bigr)\to\frac{5^5}{6^6}\,c_P^6\,I_5^6 .$$
 about $\nu(\tau)\,n^{1/3}$, and $\tau^{1/5}\nu(\tau)\to5\cdot6^{-6/5}(c_PI_5)^{6/5}$ as $\tau\to0$.*
 
 * *The constant.* $c_P=0.84\pm0.05$ (Simulation, [section 10](../notes/limit-constants.md)). The limit in $\nu$ is approached slowly.
-* *Order of the limits.* First $n\to\infty$, then $\nu\to\infty$ or $\tau\to0$. With more bins than twice the number of occupied bins of the best partition by $\varepsilon n^{2/3}$, the excess is exactly zero almost surely for all large $n$ (Lean, [`enough_bins`](../lean/SmallClaims/ManyBins.lean)).
+* *Order of the limits.* First $n\to\infty$, then $\nu\to\infty$ or $\tau\to0$. With more bins than twice the [number of occupied bins of the best partition](best-partition.md#1-the-number-of-bins) by $\varepsilon n^{2/3}$, the excess is exactly zero almost surely for all large $n$ (Lean, [`enough_bins`](../lean/SmallClaims/ManyBins.lean)).
 * *When is $I_5$ finite?* If $f$ is bounded below by a positive number, or $f^{3/4}$ has bounded variation, or $f$ has finitely many monotone pieces
   (Lean, [`budgetQ_of_pos`](../lean/Budget/OrderFinite.lean), [`budgetQ_of_variation`](../lean/Budget/OrderFinite.lean),
   [`budgetQ_of_pieces`](../lean/Budget/OrderFinite.lean)). Some $f\in H^1$ have $I_5=\infty$ ([`exists_budgetQ_top`](../lean/Budget/OrderWave.lean)), and
@@ -286,7 +285,7 @@ such that, for almost every sample, $L_S\le L_*+R_n$ for **every** set $S\ni0,1$
 The set may depend on the sample in any way, since $R_n$ does not depend on $S$. So the origin, spacing and range of a fine grid
 do not matter to first order, even if they are computed from the data. On the line the same holds if the gaps are $o(n^{-1/3})$ in the middle and
 $O(n^{-1/3})$ in the tails ([`line_knots_uniform`](../lean/LineRisk/Risk.lean)). The number of bins, unlike the loss, does depend on the grid
-([note](../notes/grid-law.md)).
+([Theorem 6 there](best-partition.md#5-edges-on-a-grid)).
 
 ## Why
 
