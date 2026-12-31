@@ -27,6 +27,7 @@ theorem openOpt_congr {w w' : ℝ → ℝ} {c : ℝ} (h : ∀ t ∈ Icc 0 T, w t
   rw [openCost, openCost, h _ ⟨hp.1, hp.2.1.le.trans hp.2.2⟩, h _ ⟨hp.1.trans hp.2.1.le, hp.2.2⟩,
     sub_sub_sub_cancel_right]
 
+omit [MeasurableSpace Ω] in
 /-- The path after time S, started afresh. -/
 theorem openOpt_shift (hS : 0 ≤ S) (ω : Ω) :
     openOpt T (path (fun t ω => W (S.toNNReal + t) ω - W S.toNNReal ω) ω) =
@@ -75,15 +76,16 @@ theorem sharpC_le_open (h : IsBrownianReal W P) (hT : 0 < T) (hS : 0 < S) (hθ :
   have := (h.hasLaw_eval 0).isProbabilityMeasure
   obtain ⟨i1, m1⟩ := open_mean_shift h hS.le hT
   obtain ⟨i2, m2⟩ := window_sq h hL
-  have i3 := (i1.const_mul ((1+θ)^3)).add
-    ((integrable_const ((1+1/θ)^3 * (2*S)^3 / 6)).add (i2.const_mul (8/S)))
+  have i4 : Integrable (fun ω => (1+1/θ)^3 * (2*S)^3 / 6 + 8/S * ‖windowMk h 0 (T+2*S) ω‖^2) P :=
+    (integrable_const _).add (i2.const_mul (8/S))
+  have i3 := (i1.const_mul ((1+θ)^3)).add i4
   refine (sharpC_le_pin h hL).trans ((integral_mono_ae (pinOpt_integrable h _) i3 ?_).trans_eq ?_)
   · filter_upwards [window_bound h hL] with ω hω
     refine (pin_le_open hT hS hθ hω).trans_eq ?_
     simp only [endCost, Pi.add_apply]
     ring
   · simp only [Pi.add_apply]
-    rw [integral_add (i1.const_mul _) ((integrable_const _).add (i2.const_mul _)),
+    rw [integral_add (i1.const_mul _) i4,
       integral_add (integrable_const _) (i2.const_mul _), integral_const_mul, integral_const_mul,
       m1, m2, integral_const, probReal_univ, one_smul]
     ring
@@ -122,8 +124,7 @@ theorem open_tendsto (h : IsBrownianReal W P) :
     exact (lt_div_iff₀ hT).2 (lt_of_mul_lt_mul_left h11 (by positivity))
   · filter_upwards [(pin_tendsto h).eventually_lt_const hv, eventually_gt_atTop 0] with T h1 hT
     refine lt_of_le_of_lt ?_ h1
-    gcongr
-    exact integral_mono (openOpt_integrable h hT) (pinOpt_integrable h T)
-      fun ω => openOpt_le_pinOpt hT.le _
+    exact div_le_div_of_nonneg_right (integral_mono (openOpt_integrable h hT)
+      (pinOpt_integrable h T) fun ω => openOpt_le_pinOpt hT.le _) hT.le
 
 end OracleCount.BrownianC
