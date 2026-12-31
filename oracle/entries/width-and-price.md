@@ -69,8 +69,8 @@ $$n^{2/3}\,\mathbb E\int(\hat f-f)^2\;\to\;\frac1c\int_0^1f\;\mathcal C\Bigl(c^{
 *where $\mathcal C(v,\lambda)$ is the loss per unit of length of the same rule for Brownian motion with slope
 $v$ and least width 1.*
 
-**This is one curve again** (Paper, one line). Let $R(\delta,\lambda)=\mathcal C(\delta^{3/2},\lambda)/\delta$. By Brownian scaling this is the loss per unit of length at slope one, when bins have at least length $\delta$
-(Lean, [`width_loss`](../lean/SmallClaims/WidthLoss.lean), in the mean over long intervals and for all near best fits). At $x$ the least width is $\delta(x)=c\,\theta(x)$ [natural lengths](oracle-loss.md#natural-lengths). Since $|f'|/\sqrt f=\theta^{3/2}$, and the sign of the slope does not matter, the limit is
+**This is one curve again** (Lean, [`width_constant`](../lean/OneFormula/Main.lean), with the limit in [`least_width`](../lean/OneFormula/Main.lean)). Let $R(\delta,\lambda)=\mathcal C(\delta^{3/2},\lambda)/\delta$. By Brownian scaling this is the loss per unit of length at slope one, when bins have at least length $\delta$
+(Lean, [`width_loss`](../lean/SmallClaims/WidthLoss.lean), in the mean over long intervals and for all near best fits). At $x$ the least width is $\delta(x)=c\,\theta(x)$ [natural lengths](oracle-loss.md#natural-lengths). Since $|f'|/\sqrt f=\theta^{3/2}$, and the sign of the slope does not matter, the limit in Theorem 1 is, for every density $f\in H^1[0,1]$, $c>0$ and $\lambda\ge0$,
 $$\int_{f'\ne0}\theta f\,R\bigl(\delta(x),\lambda\bigr)\,dx\;+\;\frac{\mathcal C(0,\lambda)}c\int_{f'=0}f .$$
 The first term is [formula (1)](oracle-loss.md#one-formula) of the oracles with another curve. The second is noise fitted on flat pieces. The same width is therefore short for a flat density and long for a steep one.
 
