@@ -559,6 +559,11 @@ srcDir = "oracle/lean"
 globs = ["StringEnds.+"]
 
 [[lean_lib]]
+name = "StringLine"
+srcDir = "oracle/lean"
+globs = ["StringLine.+"]
+
+[[lean_lib]]
 name = "MenuOrder"
 srcDir = "oracle/lean"
 globs = ["MenuOrder.+"]
