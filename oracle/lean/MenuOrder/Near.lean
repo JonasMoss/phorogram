@@ -147,13 +147,13 @@ theorem near_batch {ω B M : ℝ} (hω : 0 < ω) (hB : 0 ≤ B) (hM : 0 ≤ M) :
     congr 1
     rw [← NNReal.coe_inj, ha, ← zone_mean (a := t+i*η) hT0 hn (by linarith [hi0 i]) hη0
       (by have := hi1 i; linarith)]
-    rw [show t+(i.val:ℝ)*η+η = t+((i.val:ℝ)+1)*η by ring]; rfl
+    rw [show t+(i.val:ℝ)*η+η = t+((i.val:ℝ)+1)*η by ring]
   have lawl (i : Fin m) : (batchLaw n).map (countIn (Al i)) = poissonMeasure a := by
     rw [countIn_law uniformTime n measurableSet_Ioc]
     congr 1
     rw [← NNReal.coe_inj, ha, ← zone_mean (a := t-(i+1)*η) hT0 hn (by linarith [hi1 i]) hη0
       (by have := hi0 i; linarith)]
-    rw [show t-((i.val:ℝ)+1)*η+η = t-(i.val:ℝ)*η by ring]; rfl
+    rw [show t-((i.val:ℝ)+1)*η+η = t-(i.val:ℝ)*η by ring]
   have order {i j : Fin m} (hij : i < j) : ((i.val:ℝ)+1)*η ≤ j.val*η := by
     have : (i.val:ℝ)+1 ≤ j.val := by exact_mod_cast hij
     gcongr
@@ -258,7 +258,7 @@ theorem near_batch {ω B M : ℝ} (hω : 0 < ω) (hB : 0 ≤ B) (hM : 0 ≤ M) :
   · refine weight_left hT1 hB hTB hM hω hma hb2 _ ?_
     have h4 := path_left (m := m) hT0 hn hη0.le t w le_rfl
     rw [hηm] at h4
-    simp only [Fin.is_lt, if_true] at h4
+    simp only [Fin.is_lt, ite_true] at h4
     rw [← Finset.sum_div, Finset.sum_neg_distrib, Finset.sum_sub_distrib, Finset.sum_const,
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, show (m:ℝ)*(T^2*η) = T^2*(m*η) by ring, hηm]
       at h4
@@ -288,7 +288,7 @@ theorem near_batch {ω B M : ℝ} (hω : 0 < ω) (hB : 0 ≤ B) (hM : 0 ≤ M) :
   · refine weight_right hT1 hB hTB hM hω hma hb1 _ ?_
     have h4 := path_right (m := m) hT0 hn hη0.le t w le_rfl
     rw [hηm] at h4
-    simp only [Fin.is_lt, if_true] at h4
+    simp only [Fin.is_lt, ite_true] at h4
     rw [← Finset.sum_div, Finset.sum_sub_distrib, Finset.sum_const,
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, show (m:ℝ)*(T^2*η) = T^2*(m*η) by ring, hηm]
       at h4
