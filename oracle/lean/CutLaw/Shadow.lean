@@ -59,7 +59,7 @@ theorem shadow (hf : Density P.f) (hw : 0 < w) (hs : P.s ∈ Cuts k w)
     (hD : ContinuousOn P.D (Cuts k w)) (hη : Room k w P.s η) {c : ℝ} (hc : Coercive P w c)
     {K K₂ S e κ A δ ε : ℝ} {X : Fin n → ℝ} {y : ℝ → ℝ} {m ks C Z θ o : ℝ} (hm : 1 ≤ m)
     (hθ : 0 < θ) (hK : 0 ≤ K) (hK₂ : 0 ≤ K₂) (hS : 0 ≤ S) (he : 0 < e) (he' : 2*e ≤ δ) (hκ : 0 < κ)
-    (hA : 0 < A) (hAc : A < c*(m*η)^2)
+    (hAc : A < c*(m*η)^2)
     (hnoise : ∀ h : Loc k η,
       |m^2 * noise P X (P.s + disp h) - ∑ j, P.coef j * sampleField P.s η m y (spot hw hη h j)| ≤
         e * (m^2 * excess P (P.s + disp h)) + 2*S*(C^2/θ + θ) + K₂*(Z^2/m))

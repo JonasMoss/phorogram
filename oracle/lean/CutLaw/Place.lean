@@ -13,9 +13,6 @@ namespace OracleCount.FactorFour.CutLaw
 open GeneralPilot HistogramAIC.Linear Information
 variable {k n : ℕ} {w η a m : ℝ} {P : Problem k} {Q : (Fin (k+1) → ℝ) → ℝ}
 
-theorem tame_mono {D D' d : ℝ} {p : Paths k} (h : Tame P η d D p) (hD : D ≤ D') :
-    Tame P η d D' p := ⟨h.1.trans hD,fun a h' h1 h2 => (h.2 a h' h1 h2).trans (by linarith)⟩
-
 /-- There is a measurable choice of the highest point. -/
 theorem exists_place (hf : Density P.f) (hη : Room k w P.s η) {c : ℝ} (hcoer : Coercive P w c)
     (hj : ∀ j, j ≠ 0 → j ≠ Fin.last k → P.coef j ≠ 0) (hQ : Approx P Q) (hc : Continuous Q)

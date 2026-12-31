@@ -119,7 +119,7 @@ theorem place_le (hP : Setting P w η c d E) {risk gain : Curve k} (hS : Scores 
       Real.sq_sqrt ((sq_nonneg _).trans (slack_ge hn0 _))
     obtain ⟨h',c1,c2,c3⟩ := shadow hf hw hs hD hη hc (g := gain n (X ω)) (A := A')
       (δ := δ) (ε := ε) (κ := κ) (o := o n) (e := e) hm1 hθn hK hK₂ hS0 he
-      (by linarith) hκ hA' h5 (hn n (X ω) (Y ω) m _ _ _ _ hm hθn a1) b3'.le
+      (by linarith) hκ h5 (hn n (X ω) (Y ω) m _ _ _ _ hm hθn a1) b3'.le
       (fun t ht => by
         have := h2 (X ω) _ 0 (by norm_num) a2 (fun x hx => G_le hf (X ω) hx) t ht
         rw [zero_mul,sub_zero,add_zero,one_mul] at this
