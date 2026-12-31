@@ -544,6 +544,11 @@ srcDir = "oracle/lean"
 globs = ["BiasShare.+"]
 
 [[lean_lib]]
+name = "LossWeight"
+srcDir = "oracle/lean"
+globs = ["LossWeight.+"]
+
+[[lean_lib]]
 name = "StringShare"
 srcDir = "oracle/lean"
 globs = ["StringShare.+"]
