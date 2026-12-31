@@ -1,6 +1,6 @@
 # Almost sure laws: state of the work
 
-Proof: `oracle/notes/almost-sure-lean.md`. Contract with all definitions and statements: `almost-sure-contract.txt` in this folder. The definitions are in `AlmostSure/Basic.lean`.
+Proof: `oracle/notes/almost-sure-lean.md`. The definitions are in `AlmostSure/Basic.lean`.
 
 **Built without sorry** (`oracle/lean/AlmostSure/`, headline theorems checked with `#print axioms`: only propext, Classical.choice, Quot.sound):
 * S1 `Sequence.lean`: `first_law`, `Sure.ae`.

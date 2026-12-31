@@ -6,7 +6,7 @@ Step 3 has drafts of [`oracle-loss`](oracle/entries/oracle-loss.md) and
 [`attainment`](oracle/entries/attainment.md) awaiting review by Jonas, and so has
 [`bin-number`](oracle/entries/bin-number.md), split from the pilot entry. From step 4,
 [`greedy`](oracle/entries/greedy.md), [`fitted-trees`](oracle/entries/fitted-trees.md) and [`taut-string`](oracle/entries/taut-string.md) have drafts too. The source notes remain in place.
-Step 5 has a draft of [`best-partition`](oracle/entries/best-partition.md).
+Step 5 has a draft of [`best-partition`](oracle/entries/best-partition.md). Its notes have been sorted: ten plans and progress pages are deleted, and the written proofs stay.
 Step 6 has begun with one subsection of the [survey](oracle/survey.md), on equal bins and AIC. It awaits review by Jonas.
 
 **Goal.** One readable entry per topic, then one survey over histogram results

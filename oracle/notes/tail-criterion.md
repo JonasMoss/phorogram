@@ -1,6 +1,6 @@
 # When is the count of order $n^{2/3}$, and when is it $\kappa I(f)n^{2/3}$?
 
-Track I of the [count plan](count-plan.md). Unimodal densities on the line.
+Unimodal densities on the line.
 
 **Status.** Refereed by another agent and found correct ([report](../reviews/tail-criterion-referee.md)). The repairs made afterwards (list in [section 10](#10-what-is-proved-assumed-open)) were reread by the same referee and found correct. Not formalized.
 The proofs lean on these refereed notes:

@@ -1,6 +1,6 @@
 # Occupied bins for general densities
 
-Track B of the [count plan](count-plan.md). It extends the order $n^{2/3}$ from
+It extends the order $n^{2/3}$ from
 $f(x)=1/2+x$ ([draft](../note/count-growth.tex)) to general densities.
 
 **Status.** Written proofs, not formalized. Sections 1 to 9 were refereed by other agents: [A](../reviews/general-referee-a.md) (sections 1 to 4, 7),

@@ -104,9 +104,7 @@ Each needs a small edit in the old text. Do it when the entry is written.
 
 | Text | What it says | What is true |
 |---|---|---|
-| [`handoff.md`](oracle/notes/handoff.md), [`fine-grid-counts.md`](oracle/notes/fine-grid-counts.md), [`grid-general.md`](oracle/notes/grid-general.md), [`grid-middle-lean-plan.md`](oracle/notes/grid-middle-lean-plan.md) | The order of the count is open for $n^{8/9}\ll G\ll n^2$, or known only up to a logarithm | **Lean** for all grids ([`grid_count_full`](oracle/lean/GridH1/FullCount.lean)) |
 | [`recursive-phase.md`](oracle/notes/recursive-phase.md) | Strict improvement from a larger menu, and the cycle for midpoints, lack formal proofs | **Lean** ([MenuStrict](oracle/lean/MenuStrict.lean), [Halving](oracle/lean/Halving.lean)) |
-| [`normal-limit-lean.md`](oracle/notes/normal-limit-lean.md) | `ArmSmall` and `FlatCompare` are open | **Lean** ([NormalLimitAll](oracle/lean/TameBins/NormalLimitAll.lean), [FlatTheorem](oracle/lean/TameBins/FlatTheorem.lean)) |
 | [`score-knots.md`](oracle/notes/score-knots.md) | Hypothesis (H) is open | **Lean** ([`phi_limit`](oracle/lean/PhiFinite/LawFinal.lean)) |
 | [Issue 12](https://github.com/JonasMoss/phorogram/issues/12) | "The theorem for samples" is a conjecture | **Lean** for a price per bin ([Theorem 2](oracle/entries/width-and-price.md#2-the-jump-at-the-critical-price)). The question about single cuts is answered too (X4) |
 | [Issue 8](https://github.com/JonasMoss/phorogram/issues/8) | Asks whether a finite information rate can attain the oracle | **Lean**: [no](oracle/notes/finite-rate-gap.md) |
