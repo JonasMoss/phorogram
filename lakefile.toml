@@ -1,5 +1,6 @@
 name = "Phorograms"
 defaultTargets = ["Phorograms"]
+allowNonModules = true
 
 [[require]]
 name = "mathlib"

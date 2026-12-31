@@ -10,7 +10,7 @@ $$
 $$
 where $\ell_s$ are its gaps. This is [`GreedyNominal.cubic_limit`](../lean/Greedy/Continuum.lean). Only the support endpoints and the midpoints are needed. It gives the qualitative sufficient direction in §3 of the geometric note. The sharper harmonic-number bound in that note remains a paper result.
 
-**Empirical risk.** The Lean result is a conditional theorem about a forest and its refit. For $f(x)=1+b(x-1/2)$ with $0<b\le 2$, put $T=n^{1/3}$. Suppose the largest deterministic start is $o(T)$, the number of distinct odd parts diverges, and the menu includes 1 eventually. Under the representation and admissibility conditions below, the true squared loss $L_n$ of the recombined histogram satisfies
+**Empirical risk.** For splitting with $f$ known the final theorem is [`greedy_starts`](../lean/Greedy/PoolAny.lean), stated in the [entry](../entries/greedy.md#4-several-starts-together). It has no hypotheses on the trees and allows lists without 1. The older results below are conditional theorems about a forest and its refit. For $f(x)=1+b(x-1/2)$ with $0<b\le 2$, put $T=n^{1/3}$. Suppose the largest deterministic start is $o(T)$, the number of distinct odd parts diverges, and the menu includes 1 eventually. Under the representation and admissibility conditions below, the true squared loss $L_n$ of the recombined histogram satisfies
 $$
  n^{2/3}E_f L_n \longrightarrow C_*\int_0^1(bf)^{2/3},\qquad
  n^{2/3}E_f[L_n-L_{*,n}]\longrightarrow 0.
@@ -20,7 +20,7 @@ The expectation uses the project's i.i.d. sample law. The comparator $L_{*,n}$ i
 * [`sharp_with_one` and `sharp_odds`](../lean/Greedy/Theorem.lean) cover splitting against the true target. The second result takes the first $K_n$ positive odd integers and assumes only $K_n\to\infty$ and $K_n/T\to0$ for their growth.
 * [`sharp_fitted`](../lean/Greedy/Fitted.lean) uses the clipped slope $\widehat b=\max(0,\min(2,12(\bar X-1/2)))$ for the splits and the final fit. The comparison histogram $P$ can depend on the truth. The output $H$ has to beat $P$ against the fitted line. The proof needs their ordinary square-integrability and the displayed measurability and oracle conditions.
 * [`sharp_histogram`](../lean/Greedy/Histogram.lean) specializes the fitted result to half-open histogram partitions. Free partitions supply the oracle lower bounds. Beating the one-bin partition supplies integrability of the comparison loss.
-* [`sharp_diverse`](../lean/Greedy/Theorem.lean) allows starts omitting 1 for the known target, conditional on the additional [site moment bounds](../lean/Greedy/SiteMoments.lean). The argument for consecutive unsplit roots in §2 of the paper proof has yet to be formalized.
+* [`sharp_diverse`](../lean/Greedy/Theorem.lean) allows starts omitting 1 for the known target, conditional on the additional [site moment bounds](../lean/Greedy/SiteMoments.lean). For the greedy trees of a sample these bounds are proved in [PoolAny](../lean/Greedy/PoolAny.lean).
 
 ## Why the implication works
 
@@ -29,13 +29,16 @@ The expectation uses the project's i.i.d. sample law. The comparator $L_{*,n}$ i
 3. **Counts.** [Window32](../lean/Greedy/Window32.lean) extends the project's Poisson envelope argument to a 32nd moment. [Splitting at a population median](../lean/Greedy/AllWindows.lean) removes the half-mass restriction. [Rescaling](../lean/Greedy/Empirical.lean) allows one observation of slack at each end. The [true-target path](../lean/Greedy/TruePath.lean) and [image errors](../lean/Greedy/TrueSite.lean) are controlled by these counts. The fitted-slope argument integrates the CDF discrepancy to bound $T^2|b-\widehat b|$. On a window of width $u$, the resulting drift is bounded by a constant times $\min(u/T,1)$ times the full-support envelope. The [pilot itself](../lean/Greedy/Clipped.lean) has risk at most $1/n$.
 4. **Refitting.** Thin the pool for the comparison, round each comparison-grid site to its nearest retained location, and [remove repetitions](../lean/Greedy/RoundingNet.lean). Charge the errors of a selected path to all sites, so the path may depend on the counts. The [diagonal argument](../lean/Greedy/Limits.lean) selects a grid density increasing slowly enough to preserve the comparison while reaching the fine-grid limit. Only the analysis uses this auxiliary grid.
 
-## What the algorithm still has to supply
+## From the sample to the conditions
 
-The remaining interface is substantive. A fully instantiated statistic would construct the following objects from raw observations and prove their properties.
+For splitting with $f$ known, the files `Pool*.lean` build the objects from the sample.
 
-* [`Known`](../lean/Greedy/Many.lean) or [`Fitted`](../lean/Greedy/Fitted.lean) describes the split rule, the equal initial roots, the exceptional set and the pool. A rule has an admissible midpoint and attains the best split whenever improvement is possible. [`Selector.toRule`](../lean/Greedy/Affine.lean) verifies the loss transformation given such a selector. The pool must contain the successful cuts of the truncated rule, which uses width at least 1 and a strict middle-half test. The representation allows extra cuts. A measurable construction of the maximizing selector and its tie convention is still needed.
-* [`Representation`](../lean/Greedy/Many.lean) describes separated nets, nearest images, count records and the [two finite path problems](../lean/Greedy/Paths.lean). The original path must represent a grid optimum. The true loss of the candidate must be no greater than the cost of any strict retained path with support endpoints. These are separate optimality properties. No assumption says the restricted optimum is close to the free optimum. [Finite thinning and rounding](../lean/Greedy/RoundingThin.lean) are proved, but constructing the measurable lists and proving that the concrete shortest-path output meets these conditions remain open.
-* [`Admissible`](../lean/Greedy/Bridge.lean) requires integrable comparator loss and the almost-sure free-oracle lower bound. The project uses half-open bins. A limiting count assignment at a data point needs a justification by approximation when connecting to that oracle. The fitted result also requires measurable output loss and the within-pool pilot comparison.
+1. **Trees and pool.** [Pool](../lean/Greedy/Pool.lean) defines the pooled cuts and the least loss of a histogram on them. [PoolRule](../lean/Greedy/PoolRule.lean) turns a greedy rule on the sample into the model of a tree used above.
+2. **Sites.** [PoolChain](../lean/Greedy/PoolChain.lean) and [PoolSites](../lean/Greedy/PoolSites.lean) thin the pool, which may be infinite, and prove the two path conditions for the best histograms on the pool and on the grid.
+3. **Ties.** A choice among equally good cuts may be nonmeasurable. Then the measurability in [`Representation`](../lean/Greedy/Many.lean) and [`Admissible`](../lean/Greedy/Bridge.lean) can fail, and [`Known`](../lean/Greedy/Many.lean) allows one rule for all starts only. [PoolEnvelope](../lean/Greedy/PoolEnvelope.lean) replaces the errors and the loss by least measurable majorants, and each start has its own model.
+4. **Lists without 1.** One start $j$ gives the tail of the distance to the pool up to four bin widths. A longer gap needs many neighbouring starting bins that all stay whole. [PoolWhole](../lean/Greedy/PoolWhole.lean) bounds this chance by an exponential moment of the differences between the counts of the two halves, over all signs. The paper proof compares with a Poisson sample here.
+
+For a fitted line, [`Fitted`](../lean/Greedy/Fitted.lean), `Representation` and `Admissible` are still hypotheses. They have not been proved for trees built from a sample.
 
 The main statistical result applies to recombination of cuts. It leaves the leading constant of a single greedy tree open. It gives neither a computational work bound nor a numerical rate of excess risk.
 

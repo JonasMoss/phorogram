@@ -64,7 +64,7 @@ theorem conditions (hs : Small js) (hd : Diverse js)
   · filter_upwards [eventually_gt_atTop 0,hdata] with n hn hu
     refine ⟨moments_of_sites hn p (a n) (right n) (count_bound hn k) hu.moment
       (SiteMoments.fixed p (right n) hK hM (fun x => (hu.fixed x).1)
-        (fun x => (hu.fixed x).2)), hu.paths.mono fun _ hh => hh.majorizes⟩
+        (fun x => (hu.fixed x).2)), hu.paths.mono fun _ hh => hh.majorizes.le hn⟩
   · refine coverage hs hd hr k p a right ?_
       (hdata.mono fun _ hu x => (hu.fixed x).1)
       (hdata.mono fun _ hu i hi => (hu.moment i hi).farMeas)
