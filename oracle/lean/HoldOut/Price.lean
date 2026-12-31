@@ -7,8 +7,8 @@ the best one for k/d. When d is nearly the same for two sample sizes, one price 
 
 open MeasureTheory Set Filter Topology
 noncomputable section
-namespace OracleCount.HoldOut
-open GeneralPilot SharpRisk Penalised BinNumber CountCurve ScanCount
+namespace OracleCount.ScanCount
+open GeneralPilot SharpRisk Penalised BinNumber CountCurve
 open Penalised.Extreme.Fast (Dense)
 
 variable {f g : ℝ → ℝ} {c₁ F K : ℝ} {u : ℕ → ℝ}
@@ -128,10 +128,11 @@ theorem two_sizes (h₀ : H1Density f) (h : Reg (ext f) g c₁ F K) (hu : Dense 
   have b3 : meanHindsight f a ≤ ∫ X, listLoss f a k X ∂sampleLaw f b := by
     refine integral_mono (ShortBins.hind_int h₀ hw0 hw1 ha) ?_ fun X => hindsight_le X k
     have := ShortBins.los_int h₀ hw0 one_pos ha k
-    simpa only [ShortBins.los, div_one] using this
+    have e : ShortBins.los f 1 a k = listLoss f a k := by funext X; simp [ShortBins.los]
+    rwa [e] at this
   have b4 := mul_le_mul_of_nonneg_left b3 (sq_nonneg d')
   have b1 := abs_le.mp b1
   have b2 := abs_le.mp b2
   linarith [b1.1, b2.2]
 
-end OracleCount.HoldOut
+end OracleCount.ScanCount

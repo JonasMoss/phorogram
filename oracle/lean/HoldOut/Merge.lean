@@ -77,4 +77,22 @@ theorem Close.top {b : ℕ → ℕ} (h : Close b) : Tendsto b atTop atTop := by
   exact tendsto_natCast_atTop_iff.mp
     (tendsto_atTop_mono' atTop h1 (tendsto_natCast_atTop_atTop.atTop_div_const two_pos))
 
+/-- It is enough to look at subsequences along which all the sizes differ. -/
+theorem reduce {φ b : ℕ → ℕ} (hφ : StrictMono φ) (hb : Close b) {q : ℕ → ℝ}
+    (H : ∀ ψ : ℕ → ℕ, StrictMono ψ → (∀ i, b (φ (ψ i)) < φ (ψ i)) → (∀ i, φ (ψ i) < b (φ (ψ (i+1)))) →
+      Tendsto (fun i => q (φ (ψ i))) atTop (𝓝 1)) : Tendsto (fun i => q (φ i)) atTop (𝓝 1) := by
+  refine tendsto_of_subseq_tendsto fun s hs => ?_
+  obtain ⟨χ, hχ, hsχ⟩ := strictMono_subseq_of_tendsto_atTop hs
+  obtain ⟨ψ, hψ, h1, h2⟩ := interleave (hφ.comp hsχ) hb.top hb.lt
+  exact ⟨χ ∘ ψ, H (s ∘ χ ∘ ψ) (hsχ.comp hψ) h1 h2⟩
+
+/-- Two sequences that come close and stay away from zero have a ratio that tends to one. -/
+theorem ratio_one {x y : ℕ → ℝ} {m : ℝ} (hm : 0 < m) (hy : ∀ᶠ i in atTop, m ≤ y i)
+    (hxy : ∀ ε > 0, ∀ᶠ i in atTop, |x i - y i| ≤ ε) : Tendsto (fun i => x i/y i) atTop (𝓝 1) := by
+  refine Metric.tendsto_nhds.mpr fun ε hε => ?_
+  filter_upwards [hy, hxy (ε/2*m) (by positivity)] with i h1 h2
+  have h0 : 0 < y i := hm.trans_le h1
+  rw [Real.dist_eq, div_sub_one h0.ne', abs_div, abs_of_pos h0, div_lt_iff₀ h0]
+  nlinarith
+
 end OracleCount.HoldOut
