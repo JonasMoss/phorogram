@@ -55,7 +55,7 @@ theorem Reg.fourth_of (h : Reg f g c F K) {w : ℕ → ℝ} (hw : Dense w) : ∃
       (∀ i X y, Z (Function.update X i y) - Z X ≤ eff f ρ d i (Function.update X i y) (X i)) →
       (∀ X l, PrefixBudget (densLaw f) X (w n) (A*Real.log n) 1 → 1 ≤ A*Real.log n →
         (n:ℝ) ≤ k^3*(A*Real.log n) → Chain (w n) 0 1 l → l.length = k →
-        -score X (cutBins (d X)) = ShortBins.total (ShortBins.gain X) l →
+        (∀ φ : ℝ × ℝ → ℝ, ∑ j : Fin k, φ (d X j.castSucc, d X j.succ) = ShortBins.total φ l) →
         ShortBins.total (ShortBins.bias f) l + ShortBins.total (ShortBins.noise f X) l ≤
           C*(k*(A*Real.log n)/n)) →
         ∫ X, (max (Z X - ∫ X', Z X' ∂sampleLaw f n) 0)^4 ∂sampleLaw f n ≤ B*(k*Real.log n/n^2)^2 := by
@@ -153,7 +153,7 @@ theorem Reg.fourth_of (h : Reg f g c F K) {w : ℕ → ℝ} (hw : Dense w) : ∃
         refine le_trans ?_ b2
         rw [mul_assoc]; gcongr; rw [hT]; nlinarith)
       obtain ⟨l, l1, l2, l3, l4⟩ := hgt_total (n := n) (hd X)
-      have hL := hloss X l hb hT1 hnk l1 l2 (by rw [ShortBins.gain_cuts ((hd X).cuts hw0), l4])
+      have hL := hloss X l hb hT1 hnk l1 l2 l4
       refine (h.eff_sum (d := d) hn1 hw0 hdm l1 (l3 X) hlow ρ).trans ?_
       rw [kT] at hL
       calc _ ≤ 3*(4*α) + 12/n*((5*F+4)*(C*((A+2)*(n*α))) + (F+1)*(16*K^2*((A+2)*(n*α)))) := by
@@ -224,7 +224,9 @@ theorem Reg.center_fourth (h : Reg f g c F K) {w : ℕ → ℝ} (hw : Dense w) :
       obtain ⟨e, e1, e2⟩ := ShortBins.to_cuts m1 m2
       have h1 := (hd X).best e e1
       have h3 := ShortBins.gain_cuts (e1.cuts hw0) X
+      have h4 := ShortBins.gain_cuts ((hd X).wide.cuts hw0) X
       rw [e2] at h3
+      rw [l3] at h4
       linarith
     have h2 : 1/(n:ℝ)^2 ≤ k*(A*Real.log n)/n := by
       calc 1/(n:ℝ)^2 ≤ 1/n := by
