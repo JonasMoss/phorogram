@@ -46,7 +46,7 @@ $1/n$, because an empty bin makes the divergence infinite. The powers $\alpha$ a
 **Fast widths** means $\Lambda\to\infty$ and $nw/\log n\to\infty$. So $w$ is much smaller than
 $n^{-1/3}$ and much larger than $\log n/n$. In the results for fast widths we use
 $$\Lambda=2\log\frac{n^{-1/3}}w,\qquad C_\gamma=\tfrac13C_{\rm fix}\int_0^1\theta f^\gamma,
-\qquad R_n(\lambda)=\Bigl(\frac nL\Bigr)^{2/3}\mathbb E\,D_\gamma(f,\hat f).$$
+\qquad R_n(\lambda)=\Bigl(\frac n\Lambda\Bigr)^{2/3}\mathbb E\,D_\gamma(f,\hat f).$$
 Here $\theta=(f'^2/f)^{1/3}$, and $C_{\rm fix}\approx0.8255$ is the constant of the [best bins fixed before the data](oracle-loss.md#1-the-least-loss). For squared error $C_1\approx0.275J$ with $J=\int(f|f'|)^{2/3}$. The other symbols are in the [common table](../README.md#symbols).
 
 **Densities.** The theorems for fast widths are proved for a class called
