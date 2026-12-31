@@ -345,25 +345,29 @@ name = "FixedBin"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
-name = "GreedyStuck"
-srcDir = "oracle/lean"
-roots = ["Greedy.Stuck", "Greedy.StuckSample", "Greedy.StuckTheorem", "Greedy.StuckLinear",
-         "Greedy.StuckPeak", "Greedy.StuckSharp", "Greedy.StuckFactor", "Greedy.StuckCheck"]
-
-[[lean_lib]]
 name = "FactorFour"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
-name = "GreedySafe"
+name = "AttainmentExample"
 srcDir = "oracle/lean"
-roots = ["Greedy.SafeRate", "Greedy.SafeCheck"]
 
 [[lean_lib]]
 name = "BinNumber"
 srcDir = "oracle/lean"
-roots = ["BinNumber.Main", "BinNumber.Check"]
+globs = ["BinNumber.+"]
 
 [[lean_lib]]
-name = "AttainmentExample"
+name = "Greedy"
 srcDir = "oracle/lean"
+globs = ["Greedy.+"]
+
+[[lean_lib]]
+name = "LinearStudy"
+srcDir = "oracle/lean"
+globs = ["LinearStudy.+"]
+
+[[lean_lib]]
+name = "LinearTime"
+srcDir = "oracle/lean"
+globs = ["LinearTime.+"]
