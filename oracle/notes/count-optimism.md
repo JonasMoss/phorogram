@@ -366,7 +366,14 @@ as in the next paragraph. Heights that differ need not be assumed:
 [coef_ne](../lean/FactorFour/Positive.lean) derives this from uniqueness. The theorem says that the
 limit $C/3$ is positive and the same for all fits. In the proof $C$ is the mean of a
 [Brownian maximum](../lean/FactorFour/Limit.lean), but the theorem does not state this formula.
-Likelihood and prescribed masses remain on paper.
+
+**Lean.** For likelihood with empirical heights, [factor_four_log](../lean/FactorFour/LikeMain.lean)
+proves the same two limits, again for every $k\ge2$ and with ratio four. The fit is within
+$o(n^{-2/3})$ of the best plain likelihood, and is scored after the mixing described below. Heights that differ
+follow from uniqueness here too ([log_coef_ne](../lean/FactorFour/LikeLocal.lean)). The conditions hold for
+$f(x)=1/2+x$ and two bins ([line_factor_four_log](../lean/FactorFour/LikeExample.lean)).
+
+Prescribed masses remain on paper.
 [Where the Lean proof differs](#how-the-lean-proof-differs) is described below.
 
 **Paper.** Fix $k\ge2$, $0<w<1/k$ and $f$ positive and $C^1$ on $[0,1]$.
@@ -415,8 +422,8 @@ $$
 $$
 Then $A\to C/3$, $B\to C$ and $A+B\to4C/3$. Two secants at zero
 squeeze the slope. This reuses [the price argument](../lean/Penalised/Secant.lean).
-For least squares the hypothesis is verified in Lean, see
-[below](#how-the-lean-proof-differs). The verification that follows is on paper and also covers likelihood.
+For empirical heights the hypothesis is verified in Lean, for both losses, see
+[below](#how-the-lean-proof-differs). The verification that follows is on paper and also covers prescribed masses.
 
 **Paper.** Write $A_n(t),B_n(t)$ for the same comparisons using $g_{n,t}$
 with the stated scoring convention and reference $g_{t^*}$. Take
@@ -491,7 +498,7 @@ is of the deterministic height map, which differs between mass rules.
 ### How the Lean proof differs
 
 The steps are in [oracle/lean/FactorFour](../lean/FactorFour.lean). They follow the argument above for
-least squares, with these changes.
+both losses, with these changes.
 
 * The cuts are real. Suprema are taken over rational displacements near $t^*$. A real cut is moved slightly to the
   left, which does not change the strict-left counts ([round](../lean/FactorFour/Compare.lean)).
@@ -504,6 +511,11 @@ least squares, with these changes.
   [integrable envelope](../lean/FactorFour/Noise.lean) with an arbitrarily small quadratic term gives convergence in mean.
 * $\Delta(t^*+h)=Q(h)+o(|h|^2)$ is the only expansion of the loss that is used
   ([expansion](../lean/FactorFour/Local.lean)).
+* The limit theorem is stated once, for any loss whose scores have the expansion above up to a small error
+  ([limits](../lean/FactorFour/Ratio.lean)). Least squares and likelihood are two cases of it.
+* For likelihood the error is at most a constant times $(1+\log n)(e_n^2+n^{-2})$ for every sample in $[0,1)$. If $e_n$ is small, this is the
+  Taylor bound above. Otherwise the scores are $O(1+\log n)$ and $e_n^2$ is bounded below. So the second moment of $e_n$ is
+  enough, and the exponential DKW bound is not used.
 
 ### Two bins under iid sampling
 

@@ -90,8 +90,11 @@ Neighbouring heights of the best histogram then differ (Lean, [`coef_ne`](../lea
 Measurable fits with any positive tolerance exist (Lean, [`exists_fits`](../lean/FactorFour/Exists.lean)). The conditions hold for $f(x)=1+a(2x-1)$ with $0<a<1$, every $k\ge2$ and every $w<\frac1k$. The best cuts are then equally spaced
 and $L_k^*=\frac{a^2}{3k^2}$ (Lean, [`tilt_factor_four`](../lean/FactorFour/Example.lean)).
 
-The same holds for likelihood (Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md)), with these changes. The loss is $\mathrm{KL}(f\Vert\hat g_k)$, and the conditions are on its minimum. The fits are nearly best for the plain likelihood. Then they are mixed with a uniform density
-of weight $\frac1n$, for both the training and the test score. The best cuts and $m$ differ: for $f=\frac12+x$ and two bins the best cut is $0.457$, with $m=0.214$ in place of $0.418$.
+The same holds for likelihood (Lean, [`factor_four_log`](../lean/FactorFour/LikeMain.lean)), with these changes. The loss is $\mathrm{KL}(f\Vert\hat g_k)$, and the conditions are on its minimum. The fits are nearly best for the plain likelihood. Then they are mixed with a uniform density
+of weight $\frac1n$, for both the training and the test score. Again neighbouring heights of the best histogram differ (Lean, [`log_coef_ne`](../lean/FactorFour/LikeLocal.lean)), and measurable fits with any positive tolerance exist (Lean, [`exists_log_fits`](../lean/FactorFour/LikeExists.lean)).
+
+The best cuts and $m$ differ from least squares. For $f=\frac12+x$ and two bins the conditions hold for every $w\le\frac9{20}$, and the best cut lies between $0.456$ and $0.458$ (Lean, [`line_factor_four_log`](../lean/FactorFour/LikeExample.lean)).
+There $m=0.214$ in place of $0.418$ (Simulation, [referee's run](../reviews/fixed-count-cic-referee.md#findings)).
 
 **Why four.** Near the best cut the score is Brownian motion minus a parabola. The noise has size $\sqrt u$ at distance $u$, so making
 the parabola $a$ times steeper multiplies the expected maximum by $a^{-1/3}$. Differentiate at $a=1$: if the maximum is $M$ on average, the parabola has
