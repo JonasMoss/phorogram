@@ -78,27 +78,14 @@ The linear density above was the first case. The entry now has a limit for every
 |---|---|---|
 | The number of bins is about $\kappa n^{2/3}\int(f\lvert f'\rvert)^{1/3}$ | See the first search. **O** Boysen, Liebscher, Munk and Wittich (2007), [arXiv:math/0609347](https://arxiv.org/abs/math/0609347): least squares with a price per jump, as the price varies. They prove consistency, and have no law for the number of jumps of the noise | Not found |
 | Most bins have few observations, with the Borel law | **O** The law itself is classical, see Janson, [arXiv:1112.0510](https://arxiv.org/abs/1112.0510), (11.28), and Diaconis and Hicks, [arXiv:1611.09821](https://arxiv.org/abs/1611.09821), p. 5, where it is the limit of a law for parking functions | The law is known. Not found for bins |
-| Uniform density: $m^++1$ is the first shared birthday | **O** Aldous and Pitman, [arXiv:math/0402399](https://arxiv.org/abs/math/0402399), p. 6, code a random map by a walk, with one excursion for each tree. The [remark below](#bins-are-trees) turns this into our law | The law is known for random maps. How often an empirical distribution function meets a line is an old question, and three papers on it could not be opened. So our law may be in them |
+| Uniform density: $m^++1$ is the first shared birthday | **O** Aldous and Pitman, [arXiv:math/0402399](https://arxiv.org/abs/math/0402399), p. 6, code a random map by a walk, with one excursion for each tree. The theorem [Bins are trees](../../oracle/notes/step-counts.md#bins-are-trees) turns this into our law | The law is known for random maps. How often an empirical distribution function meets a line is an old question, and three papers on it could not be opened. So our law may be in them |
 | A price $s$ per bin gives order $s^{-1/6}$ bins, and raises the cost by order $s^{5/6}$ | **O** Dunlap, [arXiv:1511.03633](https://arxiv.org/abs/1511.03633), Theorem 1, p. 1: the greatest value of $\sum\lvert\Delta W\rvert$ minus $\lambda$ per cut, on $[0,1]$, has mean $\lambda^{-1}+O(\lambda)$. On p. 2 he says that his method fails for other powers of $\lvert\Delta W\rvert$. **O** Collin, Giacomin and Hu, [arXiv:2305.12413](https://arxiv.org/abs/2305.12413), Remark 2.1, p. 6, after Neveu and Pitman (1989): the $\lambda$-extrema of $W$ form a renewal process with mean gap $\lambda^2$ | Not found for our cost. See [the comparison](#a-relative-that-is-solved) |
 | Normal limit for the number, variance about $0.375\,n$ | Nothing | Not found |
 | On a grid the number grows like $n^{4/15}G^{1/5}$ | Nothing. The papers on segmentation restrict cuts to a grid for computing, and do not ask what it does to the number | Not found |
 
 ### Bins are trees
 
-**Remark** (**Paper**, not refereed). *Take the uniform density and the finest best partition. The contents of its bins, in order, have the joint law of the sizes of the trees of a uniformly random map of $\{1,\dots,n\}$ to itself, listed in random order. So a bin with $k$ observations is like a tree with $k$ points.*
-
-In a map, follow any point: it ends in a cycle. The points on cycles are the roots, and every other point hangs on one of them. This gives the trees.
-
-*Proof.* The finest best partition cuts wherever the empirical distribution function meets the line $F(t)=t$ ([step densities](../../oracle/notes/step-counts.md)). It can do so only at $t=j/n$, when exactly $j$ observations are below. So let $c_i$ be the number of observations in $((i-1)/n,i/n]$.
-The cuts are the returns to zero of $\sum_{i\le j}(c_i-1)$, and $(c_1,\dots,c_n)$ has the law of independent Poisson variables of mean one, given that their sum is $n$.
-Let $T(z)=\sum_{k\ge1}k^{k-1}z^k/k!$, so that $T=ze^T$. Without the condition, the walk is at zero at time $k$ with probability $e^{-k}k^k/k!$, and $\sum_{k\ge0}k^kz^k/k!=1/(1-T(z))$. By the renewal equation the first return is at time $k$ with probability $e^{-k}k^{k-1}/k!$.
-So the bins have contents $k_1,\dots,k_r$ with probability
-$$\frac{n!}{n^n}\prod_{i=1}^r\frac{k_i^{k_i-1}}{k_i!}.$$
-There are $k^{k-1}$ rooted trees on $k$ labelled points. So this counts the ordered lists of $r$ rooted trees on $\{1,\dots,n\}$ with these sizes, divided by $n^n$. A map is a set of rooted trees with a permutation of the roots, and a set of $r$ trees has as many permutations as orders. $\square$
-
-All cases with $n\le5$ were also compared by listing every map (sizes without their order).
-
-This explains both classical laws at once. The number of trees is the number of points on cycles, which has the birthday law. For large $n$ the size of a tree has the Borel law, which is the total size of a critical Poisson family tree.
+For the uniform density the contents of the bins of the finest best partition are the sizes of the trees of a random map, in random order. This is proved in Lean. The statement and the proof are in the [note on step densities](../../oracle/notes/step-counts.md#bins-are-trees). It explains both classical laws at once.
 
 ### A relative that is solved
 

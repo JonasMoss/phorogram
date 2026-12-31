@@ -2,7 +2,7 @@
 
 Companion to [the count law](count-law.md). Lean verifies the
 bound $m^-\le2k-1$ and, for the uniform density, the exact law of $m^+$ with its mean,
-variance and their limits; the rest is a written proof. See
+variance and their limits, and the joint law of the contents of the bins; the rest is a written proof. See
 [Formalization](#formalization).
 
 ## Statement
@@ -89,6 +89,38 @@ a repeat has the same probability. Hence $\Pr(m^+\ge r)=\prod_{i<r}(1-i/n)$. Sin
 $r\Pr(m^+\ge r)=n\Pr(m^+=r)$, summing over $r$ gives
 $\mathbb E\,m^+(m^++1)=2n$ and the variance. Finally
 $\Pr(m^+\ge x\sqrt n)\to e^{-x^2/2}$. $\square$
+
+### Bins are trees
+
+*(Lean, [`bins_are_trees`](../lean/StepCounts/TreeLaw.lean). No human has read this.)*
+
+Among the best partitions for the uniform density there is exactly one whose edges include the edges of all others. This holds for every sample in $[0,1)$. Call it the *finest* one. It cuts at every $j/n$ with exactly $j$ observations below, and it has $m^+$ bins.
+
+In a map $g$ of $\{1,\dots,n\}$ to itself, follow any point: it ends on a cycle. The points on cycles are the roots. The tree of a root holds the points whose first point on a cycle it is.
+
+**Theorem.** *Take $n\ge1$ uniform observations. The contents of the bins of the finest best partition, from left to right, have the joint law of the sizes of the trees of a uniformly random map of $\{1,\dots,n\}$ to itself, listed in uniformly random order. They are $k_1,\dots,k_r\ge1$ with sum $n$ with probability*
+$$\frac{n!}{n^n}\prod_{i=1}^r\frac{k_i^{k_i-1}}{k_i!}.$$
+
+*Proof.* Let $c_x\in\{0,\dots,n-1\}$ be the cell of width $1/n$ that holds observation $x$. The $n^n$ assignments $c$ are equally likely. Cut at the meetings, the times $j\ge1$ with exactly $j$ observations in the first $j$ cells. A bin with $k$ observations then covers $k$ cells, and inside it there is no meeting before its end. Let $E(k)$ be the number of assignments of $k$ labels to $k$ cells that meet only at the end.
+
+Give each observation $x$ the number $b(x)$ of its bin. For a given $b$ the bins can be filled independently of each other, so there are $\prod_iE(|b^{-1}(i)|)$ assignments with this $b$.
+
+For maps, list the roots in some order and let $b(x)$ be the number of the tree of $x$. For a given $b$ there are $r!\prod_iT(|b^{-1}(i)|)$ pairs of a map and a list. Here $T(k)$ is the number of rooted trees on $k$ labelled points, and $r!$ counts the permutations of the roots. A map with $r$ roots has $r!$ lists, so a random list gives each $b$ the weight $\prod_iT(|b^{-1}(i)|)/n^n$.
+
+It remains to see that $E=T$. Sum over all $r$ and all $b$. Both sums are $n^n$, and in both the term $r=1$ is the factor for $n$ itself. The terms with $r\ge2$ contain only factors for smaller sizes. So $E(n)=T(n)$ by induction on $n$.
+
+For the formula, $E(k)=k^{k-1}$ by the case $r=1$ of the count in Lean ([`meet_counts`](../lean/StepCounts/Meetings.lean)), and $n!/\prod_ik_i!$ of the $b$ have the sizes $k_i$. $\square$
+
+The proof also gives Cayley's formula $T(k)=k^{k-1}$ ([`rooted_card`](../lean/StepCounts/TreeCount.lean)). The shapes of the trees play no part: only the numbers $n^n$ and the product form are used.
+
+**Consequences.**
+
+* The number of bins has the law of the number of points on cycles, which is the birthday law of part 2 (Lean, [`bins_count_trees`](../lean/StepCounts/TreeLaw.lean)).
+* The first bin holds $k$ observations with probability $\binom nk k^{k-1}(n-k)^{n-k}/n^n$. For fixed $k$ this tends to $e^{-k}k^{k-1}/k!$, the Borel law, which is the law of the total size of a critical Poisson family tree (Lean, [`first_bin_law`, `first_bin_borel`](../lean/StepCounts/TreeLaw.lean); the family tree is not in Lean).
+* The order is random, so the first bin is like a bin picked at random. Hence the same number is the mean share of bins with $k$ observations (Paper, not refereed).
+
+**Flat pieces of other densities.** Let $f$ be constant on an interval, and allow only partitions with edges at both ends of it. Given that it holds $N\ge1$ observations, the finest best partition has inside it the law above with $n=N$ (Paper, not refereed). *Proof.* With both ends fixed, the least loss inside is attained exactly when all edges lie on the chord of the empirical distribution function. Given $N$, the observations inside are independent and uniform. $\square$
+Without the fixed edges this is false in general: the best edges are near the ends of the piece and not at them, and the line is not the chord. Then only the number of bins is known, in the limit, by part 3.
 
 ## 3. The fitted CDF is within $O(1/n)$ of one chord per piece
 
@@ -210,6 +242,12 @@ The files are in [StepCounts](../lean/StepCounts). They use the partitions and o
 | Uniform, sample avoiding multiples of $1/n$: $m^+=\#\{i\le n:P_n(i/n)=i/n\}$ | `uniform_greatest` |
 | $\Pr(m^+=r)=r\,(n)_r/n^{r+1}$ for $1\le r\le n$, with $(n)_r=n!/(n-r)!$ | `uniform_oracle_law` |
 | $\Pr(m^+\ge r)=(n)_r/n^r$, the probability of $r$ distinct birthdays among $n$ days | `uniform_oracle_tail`, `uniform_oracle_birthday` |
+| Uniform, every sample in $[0,1)$: one best partition has all edges of all best partitions | `exists_finest` |
+| It has $m^+$ bins, almost surely | `finest_greatest` |
+| Its contents in order have the joint law of the tree sizes of a random map in random order | `bins_are_trees` |
+| The same law as a formula | `bins_law` |
+| Its number of bins and the number of points on cycles have the same law | `bins_count_trees` |
+| The law of the first bin, and its limit | `first_bin_law`, `first_bin_borel` |
 | $\mathbb E\,m^+=Q(n)$ | `uniform_oracle_mean` |
 | $\mathbb E\,m^+(m^++1)=2n$ | `uniform_oracle_second` |
 | $\operatorname{Var}m^+=2n-Q(n)-Q(n)^2$ | `uniform_oracle_variance` |
