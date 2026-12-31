@@ -1,0 +1,105 @@
+# Choosing the number of bins, and paying for the search: what was known
+
+**Short answer.** The first-order facts are largely known: AIC and cross-validation match hindsight for equal bins, and
+a search over all partitions needs a price of order $\log n$. The identity behind the factor four is in print for one cut.
+I did not find the exact constants: the factor 3 at the critical price, the shares $-\frac12$ and $-(1+3r)^{-1/2}$,
+or perfect AIC over fitted partitions. I found no contradiction. But several of the closest papers could not be opened
+(last section), so "not found" is weak evidence.
+
+*Literature check of 31 December 2026 by an AI agent, for thread F9. No human has read this.*
+
+**Marks.** [O] opened: I read the passage cited, not the whole paper. [A] abstract, or another paper's account, only. [N] not opened.
+Pages of arXiv papers are those of the arXiv file.
+
+## Our statements and the closest earlier results
+
+### Equal bins
+
+| Our statement | Closest earlier result | Verdict |
+|---|---|---|
+| The loss at the AIC count over the least loss tends to one ([ranking note, 13](../oracle/notes/regular-ranking.md#13-classical-aic-and-forward-kl)) | Saumard and Navarro [O], [arXiv:1803.02078](https://arxiv.org/abs/1803.02078), Theorem 3.2, p. 14: AIC with a slightly raised penalty has KL loss at most $1+O((\log n)^{-1/2})$ times the least, with high probability. Hall (1990) [A], [doi](https://doi.org/10.1007/BF01203164), relates AIC, KL loss and KL cross-validation | Partly known. The theorem opened is for a raised penalty |
+| The same for LSCV and squared error | Stone (1984) [N], see the [reading list](README.md#supporting-papers). Celisse [O], [arXiv:0811.0802](https://arxiv.org/abs/0811.0802), Theorem 3.1. Arlot and Lerasle [O], [arXiv:1210.5830](https://arxiv.org/abs/1210.5830), Theorem 5, p. 10, for $V$-fold penalties | Known, under various conditions |
+| The usual correction and the perfect one cost the same to second order ([section 15](../oracle/notes/regular-ranking.md#15-the-second-order-cost-of-correcting-expected-optimism)) | Arlot and Lerasle [O], Theorem 6 and pp. 16–17: the variance of differences of the criterion is the same, up to smaller terms, for leave-one-out and for the exact expected penalty. They link variance to loss by a heuristic (p. 13) | Partly known, for least squares. The step to the loss was not found |
+| The shares: AIC $-\frac12$, LSCV $-(1+3r)^{-1/2}$, which is $-\sqrt{13}/7$ for $\frac12+x$ | For kernels: Hall and Marron (1987) [A], [doi](https://doi.org/10.1007/BF00363516), and Hall and Johnstone (1992) [A], [doi](https://doi.org/10.1111/j.2517-6161.1992.tb01892.x), who give information bounds for estimating the best bandwidth, and rules that attain them. Maillard [O], [arXiv:2106.09962](https://arxiv.org/abs/2106.09962), Theorem 1, p. 13: near the best model, hold-out for trigonometric series is a convex function plus a time-changed Brownian motion | Not found for histograms |
+| Some rules gain as much as hindsight, to second order (share 1) | Closest in aim: Hall and Johnstone (1992) [A] | Not found |
+
+### All partitions, with a price per bin
+
+| Our statement | Closest earlier result | Verdict |
+|---|---|---|
+| A search over all partitions needs a price of order $\log n$ | Castellan (1999), see the [count notes](irregular-count/README.md#french-model-selection-and-related-theses). Sorba (2017) [A], as told in Arlot's survey [O], [arXiv:1901.07277](https://arxiv.org/abs/1901.07277), p. 34: for histograms on a grid with KL loss a price proportional to $\log N$ suffices, and for uniform $f$ this order is needed. Birgé and Massart (2007) [A], [doi](https://doi.org/10.1007/s00440-006-0011-8) | Known in order |
+| With the right price the loss has order $(L/n)^{2/3}$ | Boysen et al. [O], [arXiv:0902.4838](https://arxiv.org/abs/0902.4838), Theorem 2 and Example 1, p. 8: regression, bounded variation, a price per jump, $\lVert\hat f-f\rVert=O((\log n/n)^{1/3})$. A price $C\sigma^2\log n/n$ with any $C>2$ gives the rate in probability (p. 11, a remark) | Upper bound known in close settings |
+| No fixed price removes the logarithm | Gao, Han and Zhang [O], [arXiv:1705.06386](https://arxiv.org/abs/1705.06386), Theorem 4.1, p. 10: for signals with $k\ge3$ pieces the minimax loss is of order $\sigma^2k\log(en/k)$. That is a worst case, ours holds at each smooth $f$ | Partly known |
+| The critical price is $L=2\log(n^{-1/3}/w)$ to first order | Verzelen et al. [O], [arXiv:2010.11470](https://arxiv.org/abs/2010.11470), Propositions 9 and 10, p. 23: with a price that depends on segment lengths, a multiplier below one gives false change points, and one above it gives control | Partly known. The form with a least width was not found |
+| The least constant is $C_\gamma$ just above $L$, and $3C_\gamma$ just below ([Theorem 2](../oracle/entries/width-and-price.md#2-the-jump-at-the-critical-price)) | Arlot's survey [O], p. 70, says that for variable selection the optimal excess risk is not known to first order. Abramovich et al. [O], [arXiv:math/0505374](https://arxiv.org/abs/math/0505374), Theorem 1.1, p. 8, have a different sharp change, at false discovery rate $\frac12$ | Not found |
+| The critical price is twice the price where the loss diverges | The general rule is Birgé and Massart's. Arlot's survey [O], Theorem 1, p. 10, proves it for small families of models. For change points it conjectures a ratio in $(1,2]$, and calls the jump in dimension and a sharp oracle inequality open (p. 70) | The rule is known. Not found as a theorem here |
+
+Our result does not settle Arlot's conjecture. He allows general signals and has no least width. His lower price is where the
+*dimension* jumps, ours is where the *loss* diverges, and our [note](../oracle/notes/price-per-bin.md) reports no visible
+jump in the number of bins there.
+
+### Optimism of selected cuts
+
+| Our statement | Closest earlier result | Verdict |
+|---|---|---|
+| Training error is too small by more than the parameter count when the model is searched | Ye (1998) [N], Efron (2004) [A]. Tibshirani [O], [arXiv:1402.1920](https://arxiv.org/abs/1402.1920), Theorem 2 and (10), p. 6: an exact formula for the extra *search degrees of freedom* of best subsets with orthogonal predictors | Known |
+| For fixed $k$ the correction is of order $n^{-2/3}$ | Hjort (2007) and Moss (2015), see [fixed-bin histograms](../oracle/note/fixed-bin/README.md#the-fixed-bin-precedent). Moss [O], Proposition 4.9.2, p. 131, gives the correction $\sum_j\sigma_jE\,W_j(Z_j)$, for KL and squared error | Known, in the thesis behind this project |
+| The correction is **four** times the excess loss | Janson [O], [arXiv:1209.3867](https://arxiv.org/abs/1209.3867), (1.7)–(1.8), p. 2, credited to Groeneboom (2011) [N], [doi](https://doi.org/10.1214/EJP.v16-959): if $M=\max_t(W(t)-\gamma t^2)$ is attained at $V$, then $E\,W(V)=\frac43E M$ and $E\,\gamma V^2=\frac13E M$. The ratio is four | The identity is known for one cut. Its use as optimism, and the version for several cuts, were not found |
+| The factor is not universal | Ninomiya (2015) [A], [doi](https://doi.org/10.1007/s10463-014-0481-x), and Nakajima and Ninomiya [O], [arXiv:2506.08760](https://arxiv.org/abs/2506.08760), Theorem 5, p. 15: a true jump costs 6 in AIC, and other parameters 2. Lunde et al. [O], [arXiv:2008.05926](https://arxiv.org/abs/2008.05926), (22)–(24), pp. 11–12: one split on pure noise | Known for true jumps and for no signal |
+| Perfect AIC over fitted partitions attains hindsight exactly when $n^2w\to\infty$ (Theorem 3) | Theorem 3.1 of Celisse and Theorem 5 of Arlot and Lerasle cover families that are not too rich | Not found |
+| One sample suffices to estimate the correction | Subsampling the correction for fixed $k$: Moss (2015) [O], pp. 132–133. Lunde et al. simulate it | Partly known, for fixed $k$ |
+| Below width $n^{-1/3}$, hindsight over the count loses to equal bins | Gao et al. explain why a logarithm appears. Simulations comparing the two kinds: Davies et al. (2009) [A], [doi](https://doi.org/10.1051/ps:2008005), Rozenholc et al. (2010) [N], Simensen et al. [O], [arXiv:2505.22034](https://arxiv.org/abs/2505.22034), §5 | Not found as a theorem |
+
+**Why four and six agree.** Let $C=E\max(W-Q)$. If $Q$ is quadratic, scaling gives $E\max(W-aQ)=a^{-1/3}C$. So the excess
+loss is $\frac C3$, the optimism is $\frac{4C}3$, and the ratio is 4. If $Q(u)=|u|/2$, the power is $a^{-1}$, the excess loss is $C$,
+the optimism is $2C$, and the ratio is 2. With $C=\frac32$ the optimism is 3, and twice that is Ninomiya's 6.
+(**Paper**, my calculation, not refereed.)
+
+## Is anything contradicted?
+
+I found nothing that is. Two points need the full papers.
+
+* **Hall (1990).** A search extract says that neither AIC nor KL cross-validation ever gives the order of bin width
+  that is best for $L^2$. Our densities are bounded away from zero on a known interval, where both losses want
+  $n^{1/3}$ bins. The extract stresses tails, so the settings probably differ.
+* **Hall and Johnstone (1992).** They bound how well *any* rule can estimate the best bandwidth. We have rules that equal
+  hindsight to second order. Both can hold if that error costs less than our second-order term. Check this.
+
+## What to cite and borrow
+
+1. Cite Janson and Groeneboom for the factor four in `width-and-price`, section 4.
+2. Cite Ninomiya beside it: the factor is 2 at a jump and 4 on a slope.
+3. Cite Arlot and Lerasle, Theorem 6, for equal bins. It explains why a perfect correction does not help.
+4. Cite Arlot's survey, p. 70, for the open problem, with the caveat above.
+5. Cite Banerjee and McKeague [O], [arXiv:0708.1820](https://arxiv.org/abs/0708.1820), Theorem 2.1, pp. 4–5: a fitted split and
+   both heights move together at the cube-root rate. They correct a claim of Bühlmann and Yu that the heights are faster.
+6. The essential histogram, Li et al. [O], [arXiv:1612.07216](https://arxiv.org/abs/1612.07216), takes the fewest bins inside a
+   confidence set. Its guarantees concern probabilities and modes, not squared error.
+7. In [`width-and-price`](../oracle/entries/width-and-price.md#earlier-work), "Earlier work" cites Hjort through the thesis, while the
+   fixed-bin note cites his report by page. Use the latter.
+
+## Where I looked
+
+arXiv (search and full text), OpenAlex, Crossref and web search. Terms: AIC, cross-validation, second order,
+ISE and MISE, minimal penalty, slope heuristics, irregular histogram, change points, optimism, search degrees of freedom,
+cube root, parabolic drift.
+
+## Not opened, for the owner to fetch
+
+Springer, HAL, Numdam, Berkeley, Orsay and AISM are blocked in this session, and Project Euclid refused automated access.
+Most important first:
+
+| Source | Why |
+|---|---|
+| Hall and Johnstone (1992), JRSS B 54, 475–530, [doi](https://doi.org/10.1111/j.2517-6161.1992.tb01892.x) | Second-order efficiency. Most important for equal bins |
+| Hall and Marron (1987), PTRF 74, 567–581, [doi](https://doi.org/10.1007/BF00363516), and Ann. Statist. 15, 163–181, [doi](https://doi.org/10.1214/aos/1176350259). Also (1991), PTRF 90, 149–173, [doi](https://doi.org/10.1007/BF01192160) | Limit of the loss of cross-validation minus the least loss. Do they treat histograms? |
+| Hall (1990), PTRF 85, 449–467, [doi](https://doi.org/10.1007/BF01203164) | The apparent conflict above |
+| Taylor (1987), [doi](https://doi.org/10.1093/biomet/74.3.636) | First AIC for histograms |
+| Birgé and Massart (2007), PTRF 138, 33–73, [doi](https://doi.org/10.1007/s00440-006-0011-8), and (2001), JEMS 3, 203–268, [doi](https://doi.org/10.1007/s100970100031) | Risk below the minimal penalty. Is there a factor like 3? |
+| Sorba (2017), [thesis](https://tel.archives-ouvertes.fr/tel-01515957v1), chapters 8 and 9 | The closest work on minimal penalties for irregular histograms |
+| Stone (1984), [report](https://digicoll.lib.berkeley.edu/record/85658/files/34.pdf), and Rudemo (1982), Scand. J. Statist. 9, 65–78 (no DOI found) | First-order theorem and the LSCV formula |
+| Castellan (2000), [doi](https://doi.org/10.1016/S0764-4442(00)00250-0), and (2003), [doi](https://doi.org/10.1109/TIT.2003.814485) | Penalties for regular and irregular partitions |
+| Lebarbier (2005), [doi](https://doi.org/10.1016/j.sigpro.2004.11.012), Comte and Rozenholc (2004), [doi](https://doi.org/10.1007/BF02530536), and Rozenholc et al. (2010), [doi](https://doi.org/10.1016/j.csda.2010.04.021) | Calibrated price per segment or bin |
+| Ninomiya (2005), [doi](https://doi.org/10.1016/j.spl.2004.10.037), and Hinkley (1970), [doi](https://doi.org/10.1093/biomet/57.1.1). Yao and Au (1989), Sankhyā A 51, 370–381 (no DOI found) | Optimism and limit laws at true jumps |
+| Ye (1998), [doi](https://doi.org/10.1080/01621459.1998.10474094), Shen and Ye (2002), [doi](https://doi.org/10.1198/016214502753479356), and Efron (2004), [doi](https://doi.org/10.1198/016214504000000692) | Search and degrees of freedom |
+| Kanazawa (1988), [doi](https://doi.org/10.1080/03610928808829688), (1992), [doi](https://doi.org/10.1214/aos/1176348523), and (1993), [doi](https://doi.org/10.1016/0167-7152(93)90205-W) | Fitted cells, and AIC against Hellinger distance |
