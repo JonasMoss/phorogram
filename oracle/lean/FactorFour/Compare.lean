@@ -12,18 +12,6 @@ namespace OracleCount.FactorFour
 open GeneralPilot HistogramAIC.Linear HaarRisk Information Penalised
 variable {k n : ℕ} {w η m : ℝ} {s : Fin (k+1) → ℝ} {f : ℝ → ℝ}
 
-/-- A strict-left count does not change on a short interval to the left. -/
-theorem left_const (X : Fin n → ℝ) (x : ℝ) : ∀ᶠ y in 𝓝[≤] x, leftCDF X y = leftCDF X x := by
-  have h : ∀ᶠ y in 𝓝[≤] x, ∀ i, (X i < y ↔ X i < x) := by
-    refine eventually_all.mpr fun i => ?_
-    by_cases hi : X i < x
-    · filter_upwards [mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hi)] with y hy
-      exact ⟨fun _ => hi,fun _ => hy⟩
-    · filter_upwards [self_mem_nhdsWithin] with y hy
-      exact ⟨fun h => absurd (h.trans_le hy) hi,fun h => absurd h hi⟩
-  filter_upwards [h] with y hy
-  simp only [leftCDF,hy]
-
 /-- Real cuts can be replaced by rational displacements with the same counts. -/
 theorem round (X : Fin n → ℝ) {v : Fin (k+1) → ℝ} (hv : Moves v) (hn : ‖v‖ < η)
     {τ : ℝ} (hτ : 0 < τ) : ∃ h : Loc k η, ‖disp h - v‖ ≤ τ ∧

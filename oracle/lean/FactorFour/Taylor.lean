@@ -58,6 +58,7 @@ theorem quad_approx (hc : ContDiffAt ℝ 2 Ψ 0) (h0 : fderiv ℝ Ψ 0 = 0) {e :
   simp [Real.norm_eq_abs]
   ring_nf
 
+set_option maxSynthPendingDepth 3 in
 theorem second_line (hc : ContDiffAt ℝ 2 Ψ 0) (v : E) :
     iteratedDeriv 2 (fun r : ℝ => Ψ (r • v)) 0 = 2 * quad Ψ v := by
   obtain ⟨hd,hn⟩ := near hc

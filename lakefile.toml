@@ -343,3 +343,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "FixedBin"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "FactorFour"
+srcDir = "oracle/lean"

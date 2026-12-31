@@ -47,15 +47,28 @@ theorem pin_norm (h : Fin (k+1) → ℝ) : ‖pin h‖ ≤ ‖h‖ := by
   · exact norm_le_pi_norm h j
 
 /-- Cuts close to s are feasible. -/
-theorem near_mem (hb : BestCuts f k w s) : ∃ ρ > 0, ∀ h, Moves h → ‖h‖ < ρ → s + h ∈ Cuts k w := by
+theorem near_cuts (h0 : s 0 = 0) (h1 : s (Fin.last k) = 1)
+    (hs : ∀ i : Fin k, w < s i.succ - s i.castSucc) :
+    ∃ ρ > 0, ∀ h, Moves h → ‖h‖ < ρ → s + h ∈ Cuts k w := by
   have hv : ∀ᶠ h : Fin (k+1) → ℝ in 𝓝 0, ∀ i : Fin k, w < (s+h) i.succ - (s+h) i.castSucc := by
     refine eventually_all.mpr fun i => ?_
     have hc : Continuous fun h : Fin (k+1) → ℝ => (s+h) i.succ - (s+h) i.castSucc := by fun_prop
-    exact hc.continuousAt.eventually_const_lt (by simpa using hb.wide i)
+    exact hc.continuousAt.eventually_const_lt (by simpa using hs i)
   obtain ⟨ρ,hρ,h⟩ := Metric.eventually_nhds_iff.mp hv
   refine ⟨ρ,hρ,fun v hv hn => ⟨?_,?_,fun i => (h (by simpa using hn) i).le⟩⟩
-  · simp [hb.left,hv.1]
-  · simp [hb.right,hv.2]
+  · simp [h0,hv.1]
+  · simp [h1,hv.2]
+
+theorem near_mem (hb : BestCuts f k w s) :
+    ∃ ρ > 0, ∀ h, Moves h → ‖h‖ < ρ → s + h ∈ Cuts k w := near_cuts hb.left hb.right hb.wide
+
+/-- The reference loss is the smallest loss of any k-bin histogram, with any heights. -/
+theorem BestCuts.smallest (hf : Density f) (hw : 0 < w) (hb : BestCuts f k w s)
+    (ht : t ∈ Cuts k w) (c : Fin k → ℝ) : loss f (average f s) ≤ loss f (step t c) := by
+  refine le_trans ?_ (average_best hw ht hf c)
+  by_cases h : t = s
+  · rw [h]
+  · exact (hb.unique t ht h).le
 
 /-- The loss as an explicit function of the cuts, up to a constant. -/
 def energy (f : ℝ → ℝ) (t : Fin (k+1) → ℝ) : ℝ :=

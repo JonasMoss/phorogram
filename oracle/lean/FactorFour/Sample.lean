@@ -48,6 +48,18 @@ theorem left_meas {T : (Fin n → ℝ) → ℝ} (hT : Measurable T) :
   exact Measurable.ite (measurableSet_lt (measurable_pi_apply _) hT)
     measurable_const measurable_const
 
+/-- A strict-left count does not change on a short interval to the left. -/
+theorem left_const (X : Fin n → ℝ) (x : ℝ) : ∀ᶠ y in 𝓝[≤] x, leftCDF X y = leftCDF X x := by
+  have h : ∀ᶠ y in 𝓝[≤] x, ∀ i, (X i < y ↔ X i < x) := by
+    refine eventually_all.mpr fun i => ?_
+    by_cases hi : X i < x
+    · filter_upwards [mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hi)] with y hy
+      exact ⟨fun _ => hi,fun _ => hy⟩
+    · filter_upwards [self_mem_nhdsWithin] with y hy
+      exact ⟨fun h => absurd (h.trans_le hy) hi,fun h => absurd h hi⟩
+  filter_upwards [h] with y hy
+  simp only [leftCDF,hy]
+
 theorem disc_int (hf : Density f) (n : ℕ) [NeZero n] : haveI := hf.prob
     Integrable (fun X => discrepancy (densLaw f) X ^ 2) (sampleLaw f n) := by
   have := hf.prob
