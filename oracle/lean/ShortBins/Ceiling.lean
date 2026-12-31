@@ -128,7 +128,7 @@ theorem Chain.short_two : ∀ (k : ℕ) (a : ℝ) (l : List (ℝ × ℝ)), l.len
 end
 
 /-- **What a partition can earn.** -/
-theorem noise_le (hn : 0 < n) (hw : 0 < w) (hε : 0 < ε) (hε1 : ε ≤ 1) (hv : v = w/(4*ε))
+theorem noise_le (hn : 0 < n) (hw : 0 < w) (hε : 0 < ε) (hv : v = w/(4*ε))
     (hX : Calm v β t₀ X) (hD : Dens f g) (hβ : 0 ≤ β) (hF : ∀ x ∈ Icc (0:ℝ) 1, f x ≤ F)
     (hβ' : F^2*β ≤ ε*(4/(n^2*w))) (h : Chain w 0 1 l) :
     total (noise f X) l ≤ 4/(n^2*w)*(min ((l.length:ℝ) - longs β l) ((l.length+1)/2) + 3*ε*l.length) +
