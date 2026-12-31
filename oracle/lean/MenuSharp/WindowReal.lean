@@ -165,7 +165,7 @@ open scoped Classical in
 /-- **One window on one path.** Either the window has a good place, or what it should gain is part of
 the small terms. -/
 theorem window_split {d e ρ s s' U Y h x η Λ w A Kw : ℝ} {H R J₁ L n c : ℕ} {K : Finset ℕ}
-    (hk : 0 < k) (hx1 : x < 1) (hs : 0 ≤ s) (hU : 0 ≤ U) (hh : 0 ≤ h) (hs' : s' ≤ (1-x)*s) (hN : 0 < N)
+    (hk : 0 < k) (hx1 : x < 1) (hs : 0 ≤ s) (hh : 0 ≤ h) (hs' : s' ≤ (1-x)*s) (hN : 0 < N)
     (hc : c*N + N ≤ M) (hKB : ∀ q ∈ K, q = 0 ∨ k*M ≤ q ∨ B (σ+q)) (hO : OnePeak (c*N) N (groupSum k f))
     (hK : Quiet (k*d) Y (c*N) (groupSum k f) →
       LevelKnot (k*d) e ρ s U Y h x ∅ (c*N) N M (groupSum k f))
