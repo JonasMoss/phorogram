@@ -337,6 +337,10 @@ name = "Penalised"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "WidthPower"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "PseudoRegular"
 srcDir = "oracle/lean"
 
