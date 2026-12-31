@@ -144,8 +144,10 @@ those reports were not kept. Of the positive half, only the last step is formali
 simulated perfect correction loses 51 percent to hindsight at $n=512$, 13 percent at $n=32768$ and 2 percent at $n=884736$.
 
 **Near ties cost something.** If two candidates have the same bias, the random error decides.
-In the example of section 1, compare the fitted cut with one fixed at $\frac12$, which is the best cut. The rule still takes the fitted cut with
-probability about $0.25$, and pays about $0.45$ of the extra loss from fitting in the limit (limits: Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md), [proof](../notes/count-optimism.md#what-perfect-cic-selects); numbers: Simulation). At $n=1000$ the cost is $0.35$.
+In the example of section 1, compare the fitted cut with one fixed at $\frac12$, which is the best cut. Let $M$ be the maximum of $W(u)-\frac{u^2}4$, where $W$ is two-sided Brownian motion, and let $\tau=\frac43\mathbb EM$.
+The rule still takes the fitted cut with probability tending to $\Pr(M>\tau)$, which lies strictly between 0 and 1. Its extra loss times $n^{2/3}$ tends to $\frac13\mathbb E[M;M>\tau]>0$. For hindsight that limit is zero
+(Lean, [`near_ties`](../lean/HistogramAIC/NearTies.lean); [proof on paper](../notes/count-optimism.md#what-perfect-cic-selects)).
+Always fitting the cut gives $\frac13\mathbb EM$. The probability is about $0.25$, and the cost is about $0.45$ of the cost of always fitting (Simulation, [output](../sim/cic/selection.txt)). At $n=1000$ the share is $0.35$ (Simulation, [table](../reviews/fixed-count-cic-referee.md#findings)).
 With one bin against two fitted bins, whose biases differ, the rule and hindsight have the same limit (Lean, [`perfect_cic`](../lean/HistogramAIC/Selection.lean)).
 
 ## 3. Can one sample estimate the correction?
