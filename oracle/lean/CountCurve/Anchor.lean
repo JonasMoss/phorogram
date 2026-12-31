@@ -60,17 +60,17 @@ theorem pairBad_meas (h : H1Density f) (hw : 0 < w)
   exact (ab (((a1 k).const_mul _).sub_const _)).union ((ab (((a1 l).const_mul _).sub_const _)).union
     (ab ((((a2 k).sub (a2 l)).const_mul _).sub_const _)))
 
-/-- `settle_near`, on the sample itself. -/
+/-- `settle_dual`, on the sample itself. -/
 theorem settle_pair {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
     {c : ℝ} (hc : 0 < c) {ι : Type} [Finite ι] {w : ι → ℕ → ℝ}
     (hw : ∀ i, Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w i n) atTop (𝓝 c)) {δ ε : ℝ} (hδ : 0 < δ)
-    (hε : 0 < ε) : ∃ (D S : ℝ → ℝ) (κ ρ : ℝ), 0 < κ ∧ 0 < ρ ∧
-      (∃ B, ∀ z, |z| ≤ 2 → |S z| ≤ B) ∧ ∀ i, ∀ᶠ n in atTop, ∀ (τ : ℝ)
+    (hε : 0 < ε) {p₀ : ℝ} (hp₀ : 0 ≤ p₀) : ∃ (D S : ℝ → ℝ) (κ ρ : ℝ), 0 < κ ∧ 0 < ρ ∧
+      (∃ B, ∀ z, |z| ≤ 2 → |S z| ≤ B) ∧ Dual (sl f c) (ext f) D S 1 p₀ (ε/2) ∧ ∀ i, ∀ᶠ n in atTop, ∀ (τ : ℝ)
       (d : ∀ k : Numbers (w i n), (Fin n → ℝ) → Fin (k + 1) → ℝ), Fits (w i n) τ d → 0 ≤ τ →
       n*w i n*τ ≤ κ → ∀ g g' : Numbers (w i n) → ℝ, (∀ k, |g k - k*w i n| ≤ ρ) →
         (∀ k, |g' k - k*w i n| ≤ ρ) → (sampleLaw f n).real (pairBad f d D S g g' δ ε) ≤ ε := by
-  obtain ⟨D, S, κ, ρ, hκ, hρ, hB, H⟩ := settle_near h hne hc hw hδ (half_pos hε)
-  refine ⟨D, S, κ, ρ, hκ, hρ, hB, fun i => ?_⟩
+  obtain ⟨D, S, κ, ρ, hκ, hρ, hB, hdual, H⟩ := settle_dual h hne hc hw hδ (half_pos hε) one_pos hp₀
+  refine ⟨D, S, κ, ρ, hκ, hρ, hB, hdual, fun i => ?_⟩
   filter_upwards [H i, width_window hc one_pos (hw i)] with n hn hn' τ d hd hτ0 hτ g g' hg hg'
   obtain ⟨Ω, mΩ, μ, hμ, X, r, hX, hbad⟩ := hn τ d hd hτ0 hτ
   have hpre : (sampleLaw f n).real (pairBad f d D S g g' δ ε) =

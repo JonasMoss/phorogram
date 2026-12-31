@@ -59,14 +59,16 @@ def gapBad {n : ℕ} {w : ℝ} (f : ℝ → ℝ) (c : ∀ k : Numbers w, (Fin n 
     (G : ℝ → ℝ) (g : Numbers w → ℝ) (δ ε : ℝ) : Set (Fin n → ℝ) := {X | ∃ k : Numbers w, δ ≤ k*w ∧
   ε < |n*w*(gapOf f X (cutBins (c k X)) - 2*center f X) - G (g k)|}
 
-/-- **The gaps settle, and the common term is the centred mean of f over the sample.** -/
-theorem anchor {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
+/-- **The gaps settle, and the common term is the centred mean of f over the sample.** The limit is
+read off the block curves of loss and score. -/
+theorem anchor_dual {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
     {c : ℝ} (hc : 0 < c) {ι : Type} [Finite ι] {w : ι → ℕ → ℝ}
     (hw : ∀ i, Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w i n) atTop (𝓝 c)) {δ ε : ℝ} (hδ : 0 < δ)
-    (hε : 0 < ε) : ∃ (G : ℝ → ℝ) (κ ρ : ℝ), 0 < κ ∧ 0 < ρ ∧ ∀ i, ∀ᶠ n in atTop, ∀ (τ : ℝ)
+    (hε : 0 < ε) {p₀ : ℝ} (hp₀ : 0 ≤ p₀) : ∃ (D S : ℝ → ℝ) (κ ρ : ℝ), 0 < κ ∧ 0 < ρ ∧
+      Dual (sl f c) (ext f) D S 1 p₀ ε ∧ ∀ i, ∀ᶠ n in atTop, ∀ (τ : ℝ)
       (d : ∀ k : Numbers (w i n), (Fin n → ℝ) → Fin (k + 1) → ℝ), Fits (w i n) τ d → 0 ≤ τ →
       n*w i n*τ ≤ κ → ∀ g : Numbers (w i n) → ℝ, (∀ k, |g k - k*w i n| ≤ ρ) →
-        (sampleLaw f n).real (gapBad f d G g δ ε) ≤ ε := by
+        (sampleLaw f n).real (gapBad f d (fun z => D z - (S z - S 1 + D 1 - 2)) g δ ε) ≤ ε := by
   have hwin := fun i r (hr : 0 < r) => width_window hc hr (hw i)
   have up : ∀ i, Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*upWidth (w i n)) atTop (𝓝 c) := fun i =>
     close_width hc (hw i) ((hwin i (1/2) (by norm_num)).mono fun n hn =>
@@ -84,12 +86,12 @@ theorem anchor {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Icc
   have hδ' : 0 < δ' := by positivity
   let e := ε/8
   have he : 0 < e := by positivity
-  obtain ⟨D, S, κ, ρ, hκ, hρ, ⟨B, hB⟩, H⟩ := settle_pair h hne hc hW hδ' he
+  obtain ⟨D, S, κ, ρ, hκ, hρ, ⟨B, hB⟩, hdual, H⟩ := settle_pair h hne hc hW hδ' he hp₀
   have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0 (by simp))
   let B' := 2*B + |D 1| + 2
   let ρ' := min (ρ/2) 1
-  refine ⟨fun z => D z - (S z - S 1 + D 1 - 2), min κ e, ρ', by positivity, by positivity,
-    fun i => ?_⟩
+  refine ⟨D, S, min κ e, ρ', by positivity, by positivity,
+    hdual.mono (by simp only [e]; linarith), fun i => ?_⟩
   filter_upwards [H (i, none), H (i, some true), H (i, some false), even_likely h hc (up i) hδ' he he,
     even_likely h hc (down i) hδ' he he, hwin i (min (min (1/2) (δ/2)) (min (ρ/2) (e/(B' + 3*e))))
       (by positivity)] with n H0 H1 H2 E1 E2 hsm τ d hd hτ0 hτ g hg
@@ -206,5 +208,16 @@ theorem anchor {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Icc
       (add_le_add E1 E2)))))
   refine (add_le_add P0 u1).trans ?_
   simp only [e]; linarith
+
+/-- The gaps settle at one function G of k w. -/
+theorem anchor {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
+    {c : ℝ} (hc : 0 < c) {ι : Type} [Finite ι] {w : ι → ℕ → ℝ}
+    (hw : ∀ i, Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w i n) atTop (𝓝 c)) {δ ε : ℝ} (hδ : 0 < δ)
+    (hε : 0 < ε) : ∃ (G : ℝ → ℝ) (κ ρ : ℝ), 0 < κ ∧ 0 < ρ ∧ ∀ i, ∀ᶠ n in atTop, ∀ (τ : ℝ)
+      (d : ∀ k : Numbers (w i n), (Fin n → ℝ) → Fin (k + 1) → ℝ), Fits (w i n) τ d → 0 ≤ τ →
+      n*w i n*τ ≤ κ → ∀ g : Numbers (w i n) → ℝ, (∀ k, |g k - k*w i n| ≤ ρ) →
+        (sampleLaw f n).real (gapBad f d G g δ ε) ≤ ε := by
+  obtain ⟨D, S, κ, ρ, hκ, hρ, -, H⟩ := anchor_dual h hne hc hw hδ hε le_rfl
+  exact ⟨_, κ, ρ, hκ, hρ, H⟩
 
 end OracleCount.CountCurve
