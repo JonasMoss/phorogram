@@ -12,13 +12,40 @@ Each entry covers one topic and can be read alone. More are planned in
 - [What the best partition looks like](entries/best-partition.md): the number of its bins, what is in them, how random this is, and what a grid changes
 - [Least width and price per bin](entries/width-and-price.md): what it costs to choose the bins by their fit to the data
 - [Choosing the number of fitted bins with a corrected AIC](entries/bin-number.md): how much a fit flatters itself, and when a correction does as well as hindsight
-
-For a fixed number of bins, see the [handoff on fitted splits and heights](note/fixed-bin/README.md)
-for the cube-root limit, ties, sharp rates and multiscale examples.
 - [Greedy splitting when the density is known](entries/greedy.md): what is lost by never taking back a cut
 - [Histogram trees grown from the data](entries/fitted-trees.md): when CART has the rate $n^{-2/3}$, and why pruning cannot repair its cuts
 - [The taut string histogram](entries/taut-string.md): a rule without tuning, with a proved risk constant that beats every partition fixed before the data
-- [Matching the oracle from the sample](entries/attainment.md) explains when a pilot recovers the oracle risk, and why the number of bins can still differ
+- [Matching the oracle from the sample](entries/attainment.md): when a pilot recovers the oracle risk, and why the number of bins can still differ
+
+For a fixed number of bins, see the [handoff on fitted splits and heights](note/fixed-bin/README.md)
+for the cube-root limit, ties, sharp rates and multiscale examples.
+
+### Symbols
+
+The entries and the [survey](survey.md) use these letters with these meanings only. Other letters are local to a section.
+
+| Symbol | Meaning |
+|:--|:--|
+| $\theta=(f'^2/f)^{1/3}$, $\Theta=\int\theta$ | Natural lengths per unit of $x$, and on the whole range, both in units of $n^{1/3}$. $\theta=0$ where $f'=0$ or $f=0$ |
+| $\ell(x)=1/(\theta n^{1/3})$ | The [natural length](entries/oracle-loss.md#natural-lengths): how far the change in $f$ takes to stand out from the noise |
+| $J=\int\theta f=\int(f\lvert f'\rvert)^{2/3}$ | How much structure $f$ has. Most limits are a constant times $J$ |
+| $r$ | Bins, or allowed edges, per natural length |
+| $\nu$ | Budget: at most $\nu n^{1/3}$ bins or allowed edges. With $r$ the same everywhere, $\nu=r\Theta$ |
+| $L$ | Loss: $L(H)=\int(H-f)^2$, and $L_*$ for the best partition for the sample |
+| $C\approx0.220$ | The constant of the best partition for the sample: $n^{2/3}L_*\to CJ$ |
+| $C_{\rm fix}=\frac32\,6^{-1/3}\approx0.8255$ | The same for the best bins fixed before the data |
+| $G\approx0.664$ | The same for the [taut string](entries/taut-string.md) |
+| $w$ | Least allowed bin width. It may depend on $n$ |
+| $\delta$ | Least allowed bin width in natural lengths |
+| $\lambda$ | Price per bin in a penalized fit |
+| $\Lambda=2\log(n^{-1/3}/w)$ | The [critical price](entries/width-and-price.md#2-the-jump-at-the-critical-price) |
+| $\kappa\approx0.52$ | Constant in the number of bins of the best partition, $\kappa n^{2/3}\int(f\lvert f'\rvert)^{1/3}$ |
+| $\tau$ | Tolerance: how far a choice may be from the least value |
+
+*Oracle* means the best histogram over all partitions, chosen with $f$ and the sample known. *Hindsight* means the best one of a given list, chosen in the same way.
+*Pilot* means an estimate of $f$ that is used to choose the bins.
+
+The Lean files and the older notes still write $\lambda$ or $l$ for the budget, and $L$ for the critical price.
 
 - [How much freedom does hindsight need?](entries/freedom.md): limits on information, on changes of bin width and on the allowed cuts, in one table
 - [Equal bins, chosen after seeing the sample](entries/regular.md): the best width and origin, what hindsight gains, and a rule that finds it
@@ -114,5 +141,5 @@ record checks on individual arguments. See [Lean verification](COUNT-LEAN.md)
 for formal statements and build instructions.
 
 Run simulation commands from this directory. See the [whole-line study](sim/whole/README.md),
-[Berlinet–Devroye comparison](sim/bd/README.md) and [local model](notes/local-model.md). Greedy splitting has its own [notes](notes/greedy-bins.md) and [simulations](sim/greedy/README.md). An [overview](notes/adaptive-splitting.md) collects what is known about adaptive splitting, with known density and from the data alone. A [note on CART](notes/cart.md) explains why trees that choose their cuts from the data fail, whatever the pruning, and why greedy splitting with known density works (proofs on paper, checked by AI referees, and simulations). [Without it](notes/raw-trees.md) the [taut string](entries/taut-string.md) is a greedy tree without a threshold, and trees that test each cut do much worse in the local model. With [a few random candidate cuts](notes/random-candidates.md) at each node, greedy splitting and the best tree each have a single limiting constant (paper proof, Brownian model, checked by AI referees). [For samples](notes/random-candidates-samples.md) this holds for the best tree and every density in $H^1[0,1]$, and for greedy splitting from many equal bins, but not always from one bin (paper proof, checked by an AI referee). From one bin it does hold for [monotone densities](notes/random-candidates-monotone.md) with slope bounded away from zero, and for [typical smooth densities with finitely many bumps](notes/random-candidates-bumps.md) if and only if there are at least two candidates per bin (paper proofs, checked by AI referees). For linear densities greedy splitting from several starts, recombined, has the oracle's constant if and only if the number of different odd parts among the starts tends to infinity ([Theorem 4](entries/greedy.md), verified in Lean). The [taut string](notes/taut-string.md), a histogram without a pilot, has about three times the oracle's loss (limit verified in Lean, the number is numerical). A histogram with a penalty on its [high frequencies](notes/penalized-sharp.md) has the oracle's constant for every density in $H^1[0,1]$ (verified in Lean).
+[Berlinet–Devroye comparison](sim/bd/README.md) and [local model](notes/local-model.md). Greedy splitting has its own [notes](notes/greedy-bins.md) and [simulations](sim/greedy/README.md). An [overview](notes/adaptive-splitting.md) collects what is known about adaptive splitting, with known density and from the data alone. A [note on CART](notes/cart.md) explains why trees that choose their cuts from the data fail, whatever the pruning, and why greedy splitting with known density works (proofs on paper, checked by AI referees, and simulations). [Without it](notes/raw-trees.md) the [taut string](entries/taut-string.md) is a greedy tree without a threshold, and trees that test each cut do much worse in the local model. With [a few random candidate cuts](notes/random-candidates.md) at each node, greedy splitting and the best tree each have a single limiting constant (paper proof, Brownian model, checked by AI referees). [For samples](notes/random-candidates-samples.md) this holds for the best tree and every density in $H^1[0,1]$, and for greedy splitting from many equal bins, but not always from one bin (paper proof, checked by an AI referee). From one bin it does hold for [monotone densities](notes/random-candidates-monotone.md) with slope bounded away from zero, and for [typical smooth densities with finitely many bumps](notes/random-candidates-bumps.md) if and only if there are at least two candidates per bin (paper proofs, checked by AI referees). For linear densities greedy splitting from several starts, recombined, has the oracle's constant if and only if the number of different odd parts among the starts tends to infinity ([Theorem 4](entries/greedy.md), verified in Lean). The [taut string](entries/taut-string.md), a histogram without a pilot, has about three times the oracle's loss (the limit and a factor above 2.04 are verified in Lean). A histogram with a penalty on its [high frequencies](notes/penalized-sharp.md) has the oracle's constant for every density in $H^1[0,1]$ (verified in Lean).
 The comparison scripts use the estimators in the adjacent [spline project](../splines/sim/README.md).
