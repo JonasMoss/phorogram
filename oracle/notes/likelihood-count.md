@@ -1020,6 +1020,23 @@ for perfect likelihood CIC to match hindsight over all small
 width sequences. Take $w=\min(n^{-K},b_n/n)$. This leaves open
 whether equivalence to hindsight can fail at intermediate widths.
 
+### Steps for a Lean proof
+
+None of these steps is in Lean yet for real cuts and small $w$. The [least-squares proof](count-optimism.md#how-the-lean-proof-differs-at-short-widths)
+does not carry over. There a bound on the score also bounds the loss. Here an empty gap gains $y$ in training and costs about $Ly$ in loss,
+so the loss needs its own argument (steps 5 and 6).
+
+1. *Good samples.* The least spacing is at least $n^{-b}$, the largest is $O(L/n)$, and all interval counts are close to their means.
+2. *Spikes.* For $w\le n^{-K}$ and $cd\le j\le n$, every near-best fit isolates $j$ observations. This is (33), and gives (19).
+3. *Loss.* The identity (20) for the fits of step 2, with mixing.
+4. *Concentration.* $F_j-E F_j=o(T)$ for all $cd\le j\le dL^2$ at once. A shorter way than the moments in (22) may do: the sum of squared changes there
+   gives a variance of $O(jL^3)$ by Efron–Stein, and neighbouring $F_j$ differ by $O(L)$, so a grid of $j$ with step $d/L^2$ is enough. This has not been checked in detail.
+5. *Scans.* The limits (21) and the exchange of a high gap for an empty one, (24).
+6. *Selection.* The bound on [empty gaps after selection](#empty-gaps-after-selection).
+7. *The two ends.* Few bins by (32), and more than $2n$ bins.
+
+Steps 1 to 3 and 7 can be done on their own. Steps 5 and 6 are the hard part.
+
 ## The corrected scores at the pair scale
 
 **Paper.** At $w=1/n^2$ the corrected scores still track the mean loss curve.
