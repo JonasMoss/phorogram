@@ -31,7 +31,7 @@ The oracle has the limit $C\int(f|f'|)^{2/3}$ with $C\approx0.22$. So the taut s
 2. *No constant has to be chosen.* $\varepsilon=cn^{-1/2}$ works for every $c>0$, and so does $\varepsilon=n^{-3/5}$. The string need not find the right number of modes.
 3. *The Grenander estimator $\hat f$ of a decreasing density with $f(0)>0$ has infinite risk*, since $\int\hat f^2\ge1/(n^2X_{(1)})$. The tube removes this. In a stretch around a point where $s\ge v$, that ends inside $(0,1)$ on some side, there are at least $\varepsilon n$ observations.
 4. For $\varepsilon=n^{-2/3}$ the constant of the histogram is clearly larger than $G$ in simulations (section 7).
-5. *The upper condition is sharp for powers (sketch by the referee).* For $\varepsilon=n^{-\gamma}$ with $\gamma<\frac12$ and $f=c-|x-m|^a$ near $m$, with $a>\frac12$ close to $\frac12$, the scaled loss tends to infinity.
+5. *The upper condition is sharp for powers* (**Lean**, [`wide_tube`](../lean/StringEnds/Examples.lean), with another density). The referee's sketch: For $\varepsilon=n^{-\gamma}$ with $\gamma<\frac12$ and $f=c-|x-m|^a$ near $m$, with $a>\frac12$ close to $\frac12$, the scaled loss tends to infinity.
 
 ## 2. Notation and noise
 
