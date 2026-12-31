@@ -44,6 +44,19 @@ Hall and Marron ([1987](https://doi.org/10.1214/aos/1176350259) [O], Theorem 2.1
 gets closer to the least loss than that order, even in a parametric model. For equal bins the losses at different counts have nearly independent noise, and hindsight
 picks the best of many. That is worth more than order $\frac1n$, so a cost of that order does no harm.
 
+### Hindsight over the width and the origin
+
+*A second search, 31 December 2026, for the entry [Equal bins](../oracle/entries/regular.md).*
+
+| Our statement | Closest earlier result | Verdict |
+|---|---|---|
+| Hindsight over the number of bins gains about $\gamma_n$, of order $n^{-5/6}\sqrt{\log n}$ | Hall and Marron (1987) [O], for kernels: order $\frac1n$, see [above](#the-same-question-for-kernels). Maillard [O], [arXiv:2106.09962](https://arxiv.org/abs/2106.09962), Theorem 1, p. 13: noise near the best model is a time-changed Brownian motion for nested models. Equal bins are not nested, and their noises are nearly independent | Not found for histograms |
+| The gain is that of the best of $N$ nearly independent noises | The bound $\sigma\sqrt{2\log N}$ is classical | Not found as a formula for the gain |
+| A free origin adds nothing to first order in $\gamma_n$ | Stone (1984) [O], Theorem 1, p. 2: a rule matches the least loss over a finite menu of widths and origins, to first order in the loss itself. This says nothing about the size of the gain. Simonoff and Udina (1997) [N], [doi](https://doi.org/10.1016/S0167-9473(96)00040-0), study the origin for the mean loss | Not found |
+| A rule finds exactly the grid that hindsight picks | For kernels no rule comes closer to the least loss than order $\frac1n$ (Hall and Marron 1991 [O], Theorem 2.2) | Not found |
+
+Three papers on loss against risk for kernels could not be opened: Mammen (1990), Jones (1991) and Grund, Hall and Marron (1994), see [Papers to fetch](to-fetch.md). By their titles they concern kernels. The papers that OpenAlex lists as citing the first and third, and Simonoff and Udina, were screened by title. None names the second-order loss of histograms.
+
 ### All partitions, with a price per bin
 
 | Our statement | Closest earlier result | Verdict |

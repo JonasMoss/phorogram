@@ -1,7 +1,7 @@
 # Papers to fetch
 
 **What the literature check still needs.** The papers live in the owner's Paperpile library, not in this repository. This is the one list of what is missing there.
-When a paper arrives and has been read, delete its row and put the finding in the check it belongs to: [equal bins and penalties](bins-and-penalties.md), [trees and hindsight](trees-and-hindsight.md) or [the taut string](taut-string.md).
+When a paper arrives and has been read, delete its row and put the finding in the check it belongs to: [equal bins and penalties](bins-and-penalties.md), [trees and hindsight](trees-and-hindsight.md), [bin counts](irregular-count/README.md) or [the taut string](taut-string.md).
 
 The twelve papers that matter most for what we may call new are here and their relevant parts have been read. The checks say which parts were not.
 
@@ -54,3 +54,26 @@ The twelve papers that matter most for what we may call new are here and their r
 | Zhao, Krishnaiah and Chen (1990) | [doi](https://doi.org/10.1137/1135057) | Data-based histograms. The DOI is the English translation |
 | Kim and Van Ryzin (1975) | [doi](https://doi.org/10.1080/03610917508548363) | Data-based histograms |
 | Mammen and van de Geer (1997) | [doi](https://doi.org/10.1214/aos/1034276635) | Splines with chosen knots |
+
+## Third: for the entries on the best partition, freedom and equal bins
+
+Added on 31 December 2026 after a second search, and not compared with the library. The first six matter most. Several have a free copy on a site that the agent could not reach.
+
+| Paper | Link | Why |
+|:--|:--|:--|
+| Dwass (1961), *Random crossings of cumulative distribution functions* | [doi](https://doi.org/10.2140/pjm.1961.11.127) | May have the law of the number of free cuts for the uniform density |
+| Dwass (1959), *The distribution of a generalized $D_n^+$ statistic* | [doi](https://doi.org/10.1214/aoms/1177706085) | The same |
+| Nair, Shepp and Klass (1986), *On the number of crossings of empirical distribution functions* | [doi](https://doi.org/10.1214/aop/1176992444) | The same |
+| Grund, Hall and Marron (1994), *Loss and risk in smoothing parameter selection* | [doi](https://doi.org/10.1080/10485259408832605) | Loss against risk to second order |
+| Mammen (1990), *A short note on optimal bandwidth selection for kernel estimators* | [doi](https://doi.org/10.1016/0167-7152%2890%2990090-t) | The same |
+| Simonoff and Udina (1997), *Measuring the stability of histogram appearance when the anchor position is changed* | [doi](https://doi.org/10.1016/S0167-9473%2896%2900040-0) | What the origin does to the loss |
+| Jones (1991), *The roles of ISE and MISE in density estimation* | [doi](https://doi.org/10.1016/0167-7152%2891%2990163-l) | Loss against risk |
+| Hall and Marron (1991), *Local minima in cross-validation functions* | [doi](https://doi.org/10.1111/j.2517-6161.1991.tb01822.x) | How rough the score is near its minimum |
+| Dwass (1974), *Poisson process and distribution-free statistics* | [doi](https://doi.org/10.2307/1426298) | Poisson walks for empirical distribution functions |
+| Neveu and Pitman (1989), *Renewal property of the extrema and tree property of the excursion of a one-dimensional Brownian motion*, Séminaire de Probabilités XXIII | none | The solved relative of the problem with a price. DOI not found |
+| Kempe (2004), *Statistical analysis of discontinuous phenomena with Potts functionals*, thesis | [doi](https://doi.org/10.5282/edoc.2334) | Any result on the jumps of pure noise |
+| Wittich, Kempe, Winkler and Liebscher (2008), *Complexity penalized least squares estimators: analytical results* | [doi](https://doi.org/10.1002/mana.200510627) | The same |
+| Cohen, Daubechies, Guleryuz and Orchard (2002), *On the importance of combining wavelet-based nonlinear approximation with coding strategies* | [doi](https://doi.org/10.1109/TIT.2002.1013132) | The logarithm for saying where the pieces are |
+| Prandoni and Vetterli (1999), *Approximation and compression of piecewise smooth functions* | [doi](https://doi.org/10.1098/rsta.1999.0449) | Bits for free break points |
+| Donoho and Johnstone (1998), *Minimax estimation via wavelet shrinkage* | [doi](https://doi.org/10.1214/aos/1024691081) | The periodic factor, seen only through Cai |
+| Hall and Patil (1995), *Formulae for mean integrated squared error of nonlinear wavelet-based density estimators* | [doi](https://doi.org/10.1214/aos/1176324628) | Loss of dyadic methods for a fixed density |
