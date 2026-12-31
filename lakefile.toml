@@ -401,3 +401,8 @@ globs = ["BrownianRange.+"]
 name = "SmallConstant"
 srcDir = "oracle/lean"
 globs = ["SmallConstant.+"]
+
+[[lean_lib]]
+name = "RandomCuts"
+srcDir = "oracle/lean"
+globs = ["RandomCuts.+"]

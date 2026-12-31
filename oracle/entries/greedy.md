@@ -159,6 +159,11 @@ No human has read this. The versions for a fitted line ([`sharp_fitted`](../lean
 
 Now each bin gets $M$ fresh random cuts, uniform on the bin, and greedy splitting may use only the best of these. The cuts no longer remember the starting length, so for each $M$ there is one constant. The price is that splitting can get stuck.
 
+**In the local model** (Lean, [`random_cuts_constant`](../lean/RandomCuts/Main.lean)). *For every $M\ge1$ the mean cost of greedy splitting on $[0,l]$, divided by $l$, converges to a constant $C_M\ge C$ as $l\to\infty$.*
+The path is a Brownian motion, and the candidates of all bins are independent of it and of each other. In a long bin the best candidate is nearly always the one nearest the middle, whatever the noise. Its place has a density, so a renewal theorem gives the limit.
+
+The next theorem carries the constant over to samples.
+
 **Theorem 5** (Paper, AI-refereed, the repairs were not read again). *Fix $M\ge1$. There is a universal constant $C_M$ such that $n^{2/3}\mathbb E L\to C_MJ$ in the following cases.*
 
 1. *Greedy splitting starts from equal bins of width of order $A_nn^{-1/3}$, where $A_n\to\infty$ slowly enough, depending on $f$. Here $f$ is any density in $H^1[0,1]$ ([Theorem B](../notes/random-candidates-samples.md#2-theorem-b)).*
@@ -186,7 +191,7 @@ That best fit can be [computed directly](attainment.md#3-a-linear-time-fit), and
 * Is $P$ constant? A proof needs an identity that nobody has found.
 * Does greedy splitting with all cuts from one bin have the rate for every density in $H^1[0,1]$? No counterexample is known. Not covered are critical points of infinite order, and infinitely many flat stretches.
 * Is there a proved upper bound for the constant below $0.8255$?
-* Lean has nothing about random candidates.
+* For random candidates Lean has the constant in the local model and one case of getting stuck, but no limit for samples.
 
 ## Earlier work
 
