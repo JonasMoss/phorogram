@@ -528,6 +528,7 @@ fitted-trees	proof	oracle/notes/cart-wedge.md	1068	5
 fitted-trees	proof	oracle/notes/cart-window.md	1483	2
 fitted-trees	proof	oracle/notes/cart-witness-bounds.md	1398	2
 fitted-trees	proof	oracle/notes/cart-witness.md	1504	0
+greedy	entry	oracle/entries/greedy.md	2793	0
 greedy	base	oracle/notes/greedy-amise.md	1744	0
 greedy	base	oracle/notes/random-candidates.md	3491	0
 greedy	proof	oracle/notes/greedy-bins.md	1520	0
