@@ -89,7 +89,7 @@ theorem barRisk_more {A C : Finset ℕ} {m : ℕ} {d : ℝ} (hd : 0 < d) (hm : 0
       bar_more hm hA (fun _ _ h => (cost_pos hd g h).le) h
 
 /-- The mean cost of one bin. -/
-theorem step_mean {d : ℝ} (hd : 0 < d) {i j m : ℕ} (h : i < j) (h2 : j ≤ i+m) :
+theorem bin_mean {d : ℝ} (hd : 0 < d) {i j m : ℕ} (h : i < j) (h2 : j ≤ i+m) :
     ∫ g, modelCost 1 1 d g i j ∂gaussLaw ≤ (m*d)^3/12 + 1 := by
   have h1 : (0:ℝ) < (j:ℝ) - i := sub_pos.2 (Nat.cast_lt.2 h)
   have h3 : (j:ℝ) - i ≤ m := by
@@ -123,7 +123,7 @@ theorem period_mean {A C : Finset ℕ} {d : ℝ} {M m q₀ J : ℕ} (hd : 0 < d)
     by_cases hij : i < j
     · have e : S i j = fun g => modelCost 1 1 d g i j := by funext g; simp only [S, hij, ite_true]
       rw [e]
-      exact ⟨modelCost_integrable _ _ _ _ _, step_mean hd hij hj⟩
+      exact ⟨modelCost_integrable _ _ _ _ _, bin_mean hd hij hj⟩
     · have e : S i j = fun _ => 0 := by funext g; simp only [S, hij, ite_false]
       rw [e, integral_zero]
       exact ⟨integrable_const _, by positivity⟩
