@@ -1,6 +1,6 @@
 # In what sense is the taut string's constant the best possible?
 
-*By an AI agent. A second AI agent rechecked Lemma 3, Theorem 4 and an older form of Proposition 5, and repeated the simulations for the string on staircases and for the bound $0.60$ with its own program. The other proofs are not refereed. No human has read this, and nothing is in Lean except where a Lean file is linked. The proof of Theorem 4' is in Lean. The literature search was short, so nothing is claimed to be new.*
+*By an AI agent. A second AI agent rechecked Lemma 3, Theorem 4 and an older form of Proposition 5, and repeated the simulations for the string on staircases and for the first bound $0.60$ in section 4.2 with its own program. The other proofs and the bound $0.73$ are not refereed. No human has read this, and nothing is in Lean except where a Lean file is linked. The proof of Theorem 4' is in Lean. The literature search was short, so nothing is claimed to be new.*
 
 ## 1. The answer
 
@@ -8,16 +8,16 @@ The [taut string](../entries/taut-string.md) has the constant $G\approx0.664$. T
 
 * **Not for a fixed density.** We found no natural class of rules in which $G$ is the best constant when $f$ is held fixed. Each class we tried gives $C$, or infinity, or is beaten by a simple rule. A slope fitted to a window as long as two average pieces of the string is already worth as much as the string.
 * **The reason.** At a fixed $f$ the slope does not change over many bins. It can be averaged, and then it is known. The price appears only if $f'$ may change from bin to bin.
-* **What survives: be good at all monotone densities near $f$.** Allow every density within $Bn^{-1/3}$ of $f$ that is monotone where $f$ is. Then no estimator of any kind has a worst case below $M\int(f|f'|)^{2/3}$, where $M\ge0.60$ in simulation. With $0.34$ in place of $M$ this is in Lean, and $0.34$ is above $C$.
-* **For histograms the simulated bound is about $0.67$, the same as $G$ up to the error.** So in the worst case no histogram computed from the data does clearly better than the string does on a line. We see no reason for the agreement with $G$, and a better prior could raise the bound.
-* **The string is close to the best in this sense, but $G$ is not its number.** Its worst case is about $0.885$. The truth is then a staircase with steps about three units long. So in the local model it is within a factor of about $1.3$ of the best histogram rule. Rules that average the slope over a long window have no bound at all.
+* **What survives: be good at all monotone densities near $f$.** Allow every density within $Bn^{-1/3}$ of $f$ that is monotone where $f$ is. Then no estimator of any kind has a worst case below $M\int(f|f'|)^{2/3}$, where $M\ge0.73$ in simulation, which is above $C$ and above $G$. With $0.34$ in place of $M$ this is in Lean, and $0.34$ is still above $C$.
+* **$G$ is not the best worst case.** In simulation every estimator, histogram or not, has a worst case of at least $0.73$, and every histogram about $0.75$. Both are above $G\approx0.664$.
+* **The string is close to the best in this sense.** Its worst case is about $0.885$. The truth is then a staircase with steps about three units long. So in the local model no estimator of any kind improves its worst case by more than about 17 percent. Rules that average the slope over a long window have no bound at all.
 
 | Local model, loss per unit of length | $f$ a line | Worst staircase tried |
 |:--|--:|--:|
 | Best partition, $f$ known | 0.22 | 0.3 |
 | String | 0.664 | 0.885 |
-| Any histogram from the data | tends to 0.22 | at least about 0.67 |
-| Any estimator from the data | tends to 0 | at least 0.60 |
+| Any histogram from the data | tends to 0.22 | at least about 0.75 |
+| Any estimator from the data | tends to 0 | at least 0.73 |
 | Slope from a long window, then the best bins | tends to 0.22 | no bound |
 
 *Simulation, except $G$ (Lean) and the zero, which a line fitted to a long window gives.*
@@ -138,7 +138,9 @@ The densities in the proof have jumps. They can be replaced by steep $H^1$ densi
 
 ### 4.2 Better lower bounds
 
-Let $g$ be a random staircase with jumps of size $a$, gaps that are sums of $s$ geometric times, and mean slope 1. Its posterior can be computed exactly by a forward and backward recursion. The mean posterior variance is a lower bound for $M$, up to Monte Carlo error. For histograms add the squared distance from the posterior mean to the closest histogram of the data. Let $M_H$ be the constant so defined for histograms, $M_H\ge M$.
+Let $g$ be a random increasing staircase with mean slope 1. By the law of large numbers its rise over a long block is close to the length, so it can be cut off to a prior as above. Its posterior can be computed exactly by a forward and backward recursion. The mean posterior variance is a lower bound for $M$, up to Monte Carlo error. For histograms add the squared distance from the posterior mean to the closest histogram of the data. Let $M_H$ be the constant so defined for histograms, $M_H\ge M$.
+
+**Staircases with one jump size.** Let the jumps be $a$ and the gaps sums of $s$ geometric times.
 
 | $a$ | $s$ | Any estimator | Any histogram, mesh $\frac1{64}$ | Any histogram, mesh to 0 | String, same data |
 |--:|--:|--:|--:|--:|--:|
@@ -150,8 +152,22 @@ Let $g$ be a random staircase with jumps of size $a$, gaps that are sums of $s$ 
 
 *Simulation. Standard errors in brackets ([program](../sim/string-optimality/bayes.cpp), [data](../sim/string-optimality/bayes.csv)).*
 
-* **So $M\ge0.60$ and $M_H\ge0.67$**, up to errors of about $0.01$. For $M$ the mesh does no harm: jumps on a mesh are a valid prior. For histograms the cuts are on the mesh too, which makes the number too large. The column "mesh to 0" fits $a+bm^{-1/2}$ to the difference of the two bounds at $m=32,64,128,256$ ([fit](../sim/string-optimality/mesh.txt)). Its statistical error is about $0.003$, and the form of the fit is a guess from [the grid law](../entries/oracle-loss.md#3-allowed-edges-fixed-before-the-data).
-* We searched only this family of priors, so the true values can be higher.
+For $M$ the mesh does no harm: jumps on a mesh are a valid prior. For histograms the cuts are on the mesh too, which makes the number too large. The column "mesh to 0" fits $a+bm^{-1/2}$ to the difference of the two bounds at $m=32,64,128,256$ ([fit](../sim/string-optimality/mesh.txt)). Its statistical error is about $0.003$, and the form of the fit is a guess from [the grid law](../entries/oracle-loss.md#3-allowed-edges-fixed-before-the-data).
+
+**Learned staircases.** Now let the pairs of step length and jump be independent with any joint law on a grid of $192\times14$ values, and let a program learn the law that hurts most.
+
+| Allowed cuts per unit | Any estimator | Any histogram | String, same data |
+|--:|--:|--:|--:|
+| 32 | 0.736 (0.001) | 0.771 (0.001) | 0.820 (0.005) |
+| 128 | 0.736 (0.001) | 0.760 (0.001) | 0.820 (0.005) |
+| 512 | 0.736 (0.003) | 0.757 (0.003) | 0.823 (0.009) |
+
+*Simulation on fresh samples, standard errors in brackets. A histogram may cut at the best two places in each of 16, 64 or 256 cells per unit ([program](../sim/string-optimality/game.cpp), [search](../sim/string-optimality/game.py), [law](../sim/string-optimality/game-prior.txt), [output](../sim/string-optimality/game.txt)).*
+
+* **So $M\ge0.73$, and $M_H$ is at least about $0.75$** (Simulation). The first number needs no extrapolation in the mesh, and it also bounds histograms. So neither constant is $G$. The value $0.67$ from jumps of one size was close to $G$ by accident.
+* *What the law looks like.* In local units the steps have mean $2.9$ and the jumps the same, and both vary a lot. The jump and the length are nearly independent. One size of jump helps the statistician, who then knows the possible levels.
+* *Checks.* The true losses of the posterior mean and of the histogram agree with the claimed ones, differences $0.001$ and $0.002$ (SE $0.005$). A second program without shared code gives $0.680$ against $0.679$ for geometric gaps (SE $0.002$).
+* The search is a heuristic and stays among independent steps, so the true values can be higher.
 * That $M_H$ bounds the worst case of histograms for samples, as $M$ does in Theorem 4, should follow in the same way. It needs a limit for the minimum over all partitions, which is not written out.
 
 ### 4.3 The worst case of the string
@@ -178,7 +194,7 @@ Let $U$ be the largest loss per length of the string over increasing $g$ with me
 
 ## 5. Open
 
-1. The value of $M_H$. Simulation puts it between about $0.67$ and $0.885$. The best possible worst case of a rule that does not know $\theta$ is also open.
+1. The values of $M\le M_H$. Simulation puts $M$ above $0.73$ and $M_H$ between about $0.75$ and $0.885$. The best possible worst case of a rule that does not know $\theta$ is also open.
 2. **Conjecture.** $U$ is attained by equal steps, and $U$ is the string's worst case over $\mathcal N_n(f,B)$ for samples, as $n\to\infty$ and then $B\to\infty$.
 3. **Conjecture.** The two aims do not conflict: one rule has the constant $C$ at every fixed $f$ and the worst case $U$. The idea is to take long blocks, test in each whether the data fit a line, use the best bins for the line if they do, and the string if not. A departure that the test misses is too small to matter. The case of large jumps in a block is not worked out.
 4. **Cuts taken from the string.** The best choice among partitions whose cuts are cuts of the string, made with $f$ known, has $0.905\pm0.003$ times the loss of the string, about $0.60$ (Simulation, [data](../sim/string-optimality/line.csv)). So whoever cuts where the string touches can gain at most 10 percent, even in hindsight. There is no proof. With [Theorem 1' on extra cuts](raw-trees.md#1-the-string-is-a-tree), it says that the string is nearly the best histogram with its own cuts.
@@ -186,9 +202,9 @@ Let $U$ be the largest loss per length of the string over increasing $g$ with me
 ## 6. Earlier work
 
 * **Local minimax bounds, up to constants.** [Chatterjee, Guntuboyina and Sen (2015)](https://arxiv.org/abs/1311.3765), Theorem 5.3, bound the risk over increasing sequences near a given one from below, for global squared error. Their neighbourhood is of the kind used here, and the constants are not sharp. [Cator (2011)](https://arxiv.org/abs/0805.1855), Theorems 1.4 and 3.7 of the technical report, does this at one point, against a nearby monotone function, for the rate.
-* **Global minimax bounds.** For decreasing densities bounded by $H$ on $(0,L]$ and total variation loss, Birgé's bounds leave a factor of 10 between the Grenander estimator and the best possible. We read them in [Samworth's survey](https://arxiv.org/abs/2509.26040), Theorem 2.5, not in the originals.
+* **Global minimax bounds.** For decreasing densities bounded by $H$ on $(0,L]$ and total variation loss, [Birgé (1989)](https://doi.org/10.1214/aos/1176347380) leaves a factor of 10 between his lower bound for all estimators and the bound for his best histogram, (1.4). For the Grenander estimator he has a factor of about 24, (4.3). That uses a constant he calls a conjecture, and our [computations](../../literature/taut-string.md#birgés-worst-case) agree with it. [Samworth's survey](https://arxiv.org/abs/2509.26040), after Theorem 2.5, says that the Grenander estimator reaches the better bound. We did not find that in Birgé's two papers.
 * We found no sharp constant for squared error over monotone functions.
 
 ## 7. How to run
 
-    sh oracle/sim/string-optimality/run.sh      # one core, fixed seeds, about 20 minutes in all
+    sh oracle/sim/string-optimality/run.sh      # fixed seeds, about 20 minutes in all

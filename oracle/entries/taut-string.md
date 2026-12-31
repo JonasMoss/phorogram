@@ -1,6 +1,6 @@
 # The taut string histogram
 
-*Written by an AI agent. No human has read this. The literature check was a limited search, so nothing here is claimed to be new.*
+*Written by an AI agent. No human has read this. A [literature check](../../literature/taut-string.md) is done. "Not found" there does not mean new.*
 
 ## The answer
 
@@ -153,9 +153,9 @@ So nobody can have the constant $C$ uniformly near $f$, although one rule has it
 * An estimator is any measurable function of the sample and the place. How large $n$ must be depends on $f$ only. The [Lean check](../lean/LocalMinimaxCheck.lean) has $f=\frac12+x$ as an example, and [`local_minimax_liminf`](../lean/LocalMinimax/Theorem.lean) states the bound for the limit inferior of the worst case.
 * The comparison is with $C\int(f|f'|)^{2/3}$ at $f$. It is not with the best partition for $g$, whose loss at a density with steps can be larger than that (**Simulation**, [table](../notes/string-optimality.md#43-the-worst-case-of-the-string)).
 * **Why.** Cut the axis into blocks of $1.86$ natural lengths. In each block replace $f$ by one steep ramp, which starts at one of five places and has the full rise of $f$. The sample leaves the place uncertain, so any estimator must err near the ramp. The error is bounded from below by completing one square, where only the integrals $\int\sqrt{g_1g_2}$ of pairs of densities enter ([proof](../notes/string-optimality.md#41-the-lower-bound)).
-* **A larger constant** (**Paper**, proof rechecked by an AI agent). As $B\to\infty$ the constant $0.34$ can be replaced by $M$, the largest Bayes risk per unit of length in the local model. By **Simulation** $M$ is about $0.60$ or more.
-* For histograms the simulated bound is about $0.67\pm0.01$. That is $G$ up to the error, and we know no reason for it.
-* The worst case of the string is about $0.885$, at staircases with steps of about three local units (**Simulation**). So $G$ is not its number here, but it is within a factor of about $1.3$ of the best possible histogram rule.
+* **A larger constant** (**Paper**, proof rechecked by an AI agent). As $B\to\infty$ the constant $0.34$ can be replaced by $M$, the largest Bayes risk per unit of length in the local model. By **Simulation** $M$ is $0.73$ or more.
+* For histograms the simulated bound is about $0.75$. So $G\approx0.664$ is not the best possible worst case.
+* The worst case of the string is about $0.885$, at staircases with steps of about three local units (**Simulation**). So no estimator of any kind, histogram or not, improves its worst case by more than about 17 percent.
 * **Averaging over long windows is not safe.** A rule that chooses the best bins for a pilot has no bound as $B\to\infty$, if the pilot stays within $o(n^{-1/3})$ of $f$ in mean square at all $g\in\mathcal N_n(f,B)$ (**Paper**, not refereed, [proof](../notes/string-optimality.md#43-the-worst-case-of-the-string)). Such pilots smooth the steps of $g$ away. Local linear fits on windows of $K_n$ natural lengths are of this kind if $K_n\to\infty$ slowly. For averages over many pieces of the string this is a **Conjecture**.
 
 So the string gives away a factor of three at smooth densities and is safe at rough ones.
@@ -192,9 +192,15 @@ The string is poor for small $n$ and stable for large $n$.
 
 ## Earlier work
 
-* **The estimator** is due to [Davies and Kovac (2004)](https://arxiv.org/abs/math/0410071), who study its modes. A risk constant for it was not found in a [limited search](../../literature/trees-and-hindsight.md).
-* **The limit for a decreasing density** is known. [Kulikov and Lopuhaä](https://arxiv.org/abs/math/0602244), Theorem 1.1 with $k=2$, have it for the Grenander estimator, in probability, if $f$ is twice continuously differentiable on $[0,1]$ and $f$ and $|f'|$ are bounded away from zero. $4^{2/3}\operatorname{Var}Z$ is their constant.
-* **The law of $Z$** is called Chernoff's distribution. Groeneboom found its density in 1985 and 1989. Its variance is printed as $0.26355964$ in [Groeneboom (2011)](https://arxiv.org/abs/1011.0028), (2.10), where the value is credited to Groeneboom and Wellner, *Computing Chernoff's distribution*, J. Comput. Graph. Statist. 10 (2001), 388–400 (not opened here).
+* **The estimator** is due to [Davies and Kovac (2004)](https://arxiv.org/abs/math/0410071), who study its modes. A risk constant for it was not found, also not among the [later papers](../../literature/taut-string.md#later-papers-that-cite-these) that cite them.
+* **The limit for a monotone density** is known for the Grenander estimator, in probability. [Kulikov and Lopuhaä](https://arxiv.org/abs/math/0602244), Theorem 1.1 with $k=2$, have it if $f$ is twice continuously differentiable on $[0,1]$ and $f$ and $|f'|$ are bounded away from zero.
+  [Durot (2007)](https://arxiv.org/abs/0708.2219), Theorems 2 and 6 with $p=2$, needs less smoothness and adds a central limit theorem. $4^{2/3}\operatorname{Var}Z$ is their constant. The mean of this loss is infinite for the Grenander estimator if $f(0)>0$, so for the risk the tube matters ([note](../notes/taut-string-limit.md), Remark 3).
+* **In regression** the limit of the risk is known. [Meyer and Woodroofe (2000)](https://doi.org/10.1214/aos/1015956708), Theorem 2, have it for the increasing least squares fit with normal errors, if the regression function has a positive continuous derivative.
+* **The number of bins** is known for that fit too: $2G$ per unit, so the risk is half the number of bins times the noise variance (their Corollary 4, with [Groeneboom (2011)](https://arxiv.org/abs/1011.0028) for the exact values).
+* **The worst case.** Birgé ([1987](https://doi.org/10.1214/aos/1176350488), [1989](https://doi.org/10.1214/aos/1176347380)) has bounds for all decreasing or unimodal densities, for $L^1$ loss. The [check](../../literature/taut-string.md#birgés-worst-case) has the numbers. A sharp constant for squared error was not found.
+* **One unknown mode.** [Birgé (1997)](https://doi.org/10.1214/aos/1069362733) joins a convex and a concave envelope of $F_n$ where they fit best. That is nearly the string in the narrowest tube that leaves one mode. In $L^1$ it has the same constant as if the mode were known. The [check](../../literature/taut-string.md#one-unknown-mode-birgés-estimator-and-the-string) compares the two.
+* **Flat stretches.** There the string is that of a Brownian path without drift, which [Lifshits and Setterqvist (2014)](https://arxiv.org/abs/1405.1651) study. It costs of order $(n\varepsilon)^{-2}$, which is why Theorem 1 needs $n^{2/3}\varepsilon_n\to\infty$ ([more](../../literature/taut-string.md#the-string-of-a-brownian-path)).
+* **The law of $Z$** is called Chernoff's distribution. Groeneboom found its density in 1985 and 1989, and by his account Daniels and Skyrme did so independently. Its variance is printed as $0.26355964$ in [Groeneboom (2011)](https://arxiv.org/abs/1011.0028), (2.10), where the value is credited to Groeneboom and Wellner, *Computing Chernoff's distribution*, J. Comput. Graph. Statist. 10 (2001), 388–400 (not opened here).
 * **Theorem 3** is known. It is Lemma 2.4 of [Groeneboom (2011)](https://arxiv.org/abs/1011.0028), and [Janson](https://arxiv.org/abs/1209.3867) has it as (1.7), both from Airy integrals. Janson asks for a direct proof, and [Pimentel](https://arxiv.org/abs/1207.4469) gives one, Theorem 3, from a quadratic perturbation and Brownian scaling. The proof above has the same idea. 
 * **Theorem 2.** The value was known numerically, see above. We found no earlier proof with certified rounding, in a limited search on the web. Whether the bounds by hand are known was not checked.
 * **The best fixed partition** and $\frac32 6^{-1/3}$ are [Kogure's](../../literature/README.md#closest-results).

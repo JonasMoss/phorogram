@@ -432,3 +432,7 @@ Least-squares cross-validation for density estimation goes back to Rudemo (1982)
 listed in the [bibliography](../note/histograms.bib). Here the score chooses the first estimate.
 The second step searches over partitions with empirical bin heights. The [general pilot notes](../notes/general-pilots.md)
 discuss other choices of the first estimate.
+
+**Estimate first, then approximate.** [Kon and Plaskota (2005)](https://doi.org/10.1016/j.jco.2004.11.001) study this plan for a random function with a known prior, where the answer must lie in a given nonlinear family. The best approximation of the posterior centre has
+at most 4 times the least error that is possible from the same data (Corollary 1, p. 218). For a Gaussian prior and mean squared error in a Hilbert norm nothing does better (Remark 3, pp. 218–219). So the plan is known.
+Three things differ here: $f$ is fixed and unknown, the heights are the counts of the same sample, and the comparison is with the best histogram for that sample, with factor one. That was [not found](../../literature/trees-and-hindsight.md).

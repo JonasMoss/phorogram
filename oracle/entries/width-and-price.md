@@ -1,6 +1,6 @@
 # Least width and price per bin
 
-*Written by an AI agent. No human has read this. The literature check is not done, so nothing here is claimed to be new.*
+*Written by an AI agent. No human has read this. A [literature check](#earlier-work) is done. "Not found" there does not mean new.*
 
 ## The answer
 
@@ -465,12 +465,18 @@ and the limit for least squares applies to them.
 
 ## Earlier work
 
-*From the older notes and a [literature check](../../literature/bins-and-penalties.md#all-partitions-with-a-price-per-bin) that could not open several of the closest papers.*
+*From the older notes and a [literature check](../../literature/bins-and-penalties.md#all-partitions-with-a-price-per-bin) by an AI agent.*
 
-That a penalty of order $D\log\frac nD$ is needed when all partitions into $D$ bins compete, and that $2D\log\frac nD$ should be about right, is known from
-Birgé and Massart (2007), Durot, Lebarbier and Tocquet (2009) and Abramovich et al. (2006). The *slope heuristic* of Birgé and Massart, also in [Massart's book (2007), pp. 316–318](https://doi.org/10.1007/978-3-540-48503-2), takes twice the least price
-at which the fit does not explode. Here that is $2\cdot\frac12L=L$, which is right to first order but on
-the bad side of the jump. [Arlot's survey](https://arxiv.org/abs/1901.07277) covers the heuristic. For change points it conjectures (p. 70) that the best price is between one and two times the price where the number of pieces jumps, and calls a sharp result open. Our result does not settle this: our lower price is where the loss diverges, and we assume a least width. Birgé and Rozenholc (2006) give the
+**The lower price $\frac12L$ is known for regression.** Take all partitions of a grid, Gaussian noise and any signal. [Sorba (2017)](https://theses.hal.science/tel-01515957), Proposition 8.7, p. 54, proves that the loss is too large if the price of $l$ bins on a grid of $N$ cells is below $\rho\cdot2\log\frac Nl$ each, for some $\rho<\frac12$.
+His reason is the one here: to isolate a noise bin takes two new cuts (p. 50). He leaves the prices between $\frac12L$ and $L$ open. Theorem 2 describes them.
+
+**The price $L$** is known for another problem. For choosing among all subsets of $N$ variables, [Birgé and Massart (2007)](https://doi.org/10.1007/s00440-006-0011-8), Proposition 2 and (34), pp. 45–47, find the borderline penalty $D(1+2\log\frac ND)$: below it the loss can be of larger order.
+With $N=1/w$ and $D=n^{1/3}$ that is a price $L$. For partitions they show only that a price of this order suffices. Lebarbier found the price $2\log\frac nD+5$ in [simulations](https://inria.hal.science/inria-00071847), p. 9.
+
+**The slope heuristic** of Birgé and Massart takes twice the least price at which the fit does not explode. For few models it is a theorem (2007, Proposition 1 and Corollary 1). Here it gives $2\cdot\frac12L=L$, which is right to first order but on
+the bad side of the jump. Their general formula for the least penalty would give $L$, and so advise $2L$. [Arlot's survey](https://arxiv.org/abs/1901.07277) covers the heuristic. For change points it conjectures (p. 70) that the best price is between one and two times the price where the number of pieces jumps, and calls a sharp result open. Our result does not settle this: our lower price is where the loss diverges, and we assume a least width.
+
+**Rules in use.** Birgé and Rozenholc (2006) give the
 rule for equal bins, and Rozenholc, Mildenberger and Gather (2010) the penalty for irregular ones, both in the
 R package [`histogram`](https://cran.r-project.org/package=histogram). The shape in section 3 uses a limit theorem for the
 largest increments of Brownian motion by [Kabluchko](https://arxiv.org/abs/1007.0312). Fixed prices for

@@ -56,6 +56,8 @@ tell that $f$ has moved. In a much longer one a flat bar is clearly a bad fit. I
 $$w(x)=\Bigl(\frac{f}{nf'^2}\Bigr)^{1/3}=\bigl(4n\,(\sqrt f)'^2\bigr)^{-1/3}.$$
 Relative errors give the same $w$, since both sides are divided by $f$. There are $\theta(x)n^{1/3}$ of them per unit of $x$, and $\Theta\,n^{1/3}$ on $[0,1]$, with $\Theta=\int_0^1\theta$.
 
+[Birgé (1989)](https://doi.org/10.1214/aos/1176347380), p. 1535, has $4^{1/3}w$ as the best bin width for $L^1$ loss.
+
 **Why they are not equal.** They depend on the slope and on the noise. For $f(x)=2x$ the slope is the same everywhere, but the noise is not. Take $n=1185$, so that there are 20 natural lengths, and bins of width $0.05$:
 
 | Near | $f$ | Expected observations | Rise of $f$ | Standard error of the height | Natural length |
@@ -66,6 +68,7 @@ Relative errors give the same $w$, since both sides are divided by $f$. There ar
 The bar on the right has more observations and still a larger error. A count of 107 varies by about $\sqrt{107}$, a count of 12 only by about $\sqrt{12}$. So on the right one needs a longer bin to see the same rise.
 
 * The natural length measures how fast $\sqrt f$ changes, because the square root evens out the noise of counts. They are all equal if $\sqrt f$ is linear, as for $3x^2$.
+* They all hold the same expected number of observations if $1/f$ is linear (Paper: the count is $(n^2f^4/f'^2)^{1/3}$). Then they grow in proportion to the distance from the pole of $f$. This is Birgé's hardest density for $L^1$ loss ([more](../../literature/taut-string.md#birgés-worst-case)).
 * Where $f$ is flat the natural length is infinite. There is nothing to resolve, and one bin is enough.
 
 **Bins per natural length.** If $\lambda n^{1/3}$ bins, or allowed edges, have density $\rho$ on $[0,1]$, there are
@@ -357,4 +360,9 @@ see Barrow and Smith (1978) for splines in general. An oracle that minimizes the
 Celisse (2014), Lerasle (2012) and Arlot and Lerasle (2016), but over families of polynomial size. Birgé allows all subsets of a grid, and
 bounds the risk without a sharp constant. A [separate check](../../literature/irregular-count/README.md) covers the number of bins.
 
-The older notes give no source for $C$, for the threshold $n^{1/3}$ over all partitions, or for the exponents $5$ and $\frac12$. No systematic search for them is recorded.
+**Free knots for a Brownian path** are the closest problem to the one behind $C$. [Creutzig, Müller-Gronbach and Ritter (2007)](https://arxiv.org/abs/math/0612313) approximate the path by $k$ polynomial pieces, with knots chosen from the path.
+In the sup norm the error is asymptotic to $(\mathbb E\tau)^{-1/2}k^{-1/2}$ for an explicit stopping time $\tau$ (Theorem 2, p. 3 of the arXiv version). In $L_p$ with $p<\infty$ they have an upper and a lower bound with different constants.
+[Kon and Plaskota (2005)](https://doi.org/10.1016/j.jco.2004.11.001) have the order in the sup norm (Theorem 4, p. 223), and [Creutzig and Lifshits (2008)](https://doi.org/10.1007/978-3-540-74496-2_10) have it for fractional Brownian motion (Theorem 1, p. 196).
+That is another problem. There the path is the target, nothing is noisy and $k$ is given. Here the path is the noise, the target is a line and the number of bins is free. No change of units turns one into the other.
+
+A [targeted check](../../literature/trees-and-hindsight.md) found no source for $C$, for the threshold $n^{1/3}$ over all partitions, or for the exponents $5$ and $\frac12$. That does not show that they are new.

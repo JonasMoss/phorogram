@@ -658,10 +658,10 @@ split-trees	proof	oracle/lean/Patterns/EqualPieces.lean	754	0
 split-trees	proof	oracle/lean/Patterns/EqualMaximum.lean	652	0
 split-trees	proof	oracle/lean/Patterns/EqualBinary.lean	500	0
 split-trees	proof	oracle/lean/Patterns/EqualLinear.lean	567	0
-taut-string	entry	oracle/entries/taut-string.md	3005	0
+taut-string	entry	oracle/entries/taut-string.md	2997	0
 taut-string	base	oracle/notes/taut-string.md	1290	0
 taut-string	proof	oracle/notes/string-budget.md	3405	0
-taut-string	proof	oracle/notes/string-optimality.md	3288	0
+taut-string	proof	oracle/notes/string-optimality.md	3549	0
 taut-string	proof	oracle/notes/string-pilot-k.md	1401	0
 taut-string	proof	oracle/notes/string-pilot-samples.md	2189	0
 taut-string	proof	oracle/notes/string-pilot.md	1888	0
@@ -911,3 +911,8 @@ project	keep	oracle/lean/QUEUE.md	3794	0
 oracle-loss	keep	oracle/simplify/README.md	127	0
 oracle-loss	keep	oracle/simplify/map.md	296	0
 oracle-loss	deleted	oracle/simplify/oracle-formula.md	834	0
+survey	entry	oracle/survey.md	1644	1
+regular	proof	oracle/lean/RegularSecond/AIC/Example.lean	483	0
+regular	keep	oracle/sim/regular/aic/ramp.py	318	0
+regular	keep	oracle/sim/regular/aic/ramp.csv	4	0
+regular	keep	oracle/sim/regular/aic/kernel.py	317	0

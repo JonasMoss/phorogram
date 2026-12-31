@@ -1,5 +1,5 @@
 #!/bin/sh
-# Everything in oracle/notes/string-optimality.md. One core, seeds fixed, each program run takes about a minute or less, mesh.py makes many of them (8 minutes).
+# Everything in oracle/notes/string-optimality.md. One core except for game.py, seeds fixed, each program run takes about a minute or less, mesh.py makes many of them (8 minutes).
 # Usage: sh run.sh [directory for the programs]
 cd "$(dirname "$0")"; B=${1:-$(mktemp -d)}; F="-O3 -march=native -ffast-math -std=c++17"
 for p in local bayes worst robust; do g++ $F $p.cpp -o "$B/so_$p"; done
@@ -18,4 +18,5 @@ for p in local bayes worst robust; do g++ $F $p.cpp -o "$B/so_$p"; done
 { echo "m,L,runs,mu,d,q,a,smooth,smooth_se,hist,hist_se,string,string_se"
   "$B/so_robust" 64 420 40 3 2.5 0.25 4 0 1 2 2.5 3 3.5 4 5 6 10 20; } > robust.csv
 python3 twopoint.py > twopoint.txt
+g++ $F -fopenmp game.cpp -o game && python3 game.py final > game.txt   # all cores. game.py learn finds such a law, game.py check tests the program
 python3 mesh.py "$B/so_bayes" > mesh.txt

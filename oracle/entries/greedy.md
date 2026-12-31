@@ -220,7 +220,8 @@ This is from a [limited search](../../literature/trees-and-hindsight.md). "Not f
   the matching pointwise rate for Lipschitz $f$, if one stops at small gains and every cell has a cut that removes a fixed share of its variance. Those trees learn their cuts from the data. A version where the cuts are judged by the known $f$ was not found.
 * **The equation $f(u)=\frac12(m_1+m_2)$** for the best single cut is in [Banerjee and McKeague (2007)](https://arxiv.org/abs/0708.1820). The density $|f'|^{2/3}$ of the best knots is classical. That greedy cuts share it equally was not found.
 * **The constant 0.8255** is [Kogure's (1987)](../../literature/README.md#closest-results). The value 0.22 was not found.
-* Nobel (1997) studies greedy splitting with a known distribution. That paper has not been opened.
+* **Without noise, greedy splitting is known to converge.** [Nobel (1997)](https://doi.org/10.1109/18.605573) splits $\mathbb R^d$ greedily and replaces each point by the mean of its cell. So the function he approximates is $x$ itself, not a density. The squared error tends to zero if the distribution is known
+  and has a second moment (Theorem 2, p. 12 of the author's manuscript), and also if the tree is grown on data and the distribution has a density (Theorem 4, p. 13). There is no rate and no constant. No noise enters, so every cut helps. His [proof](../../literature/trees-and-hindsight.md#nobel-in-detail) shows why greedy splitting cannot get stuck.
 
 More in the notes: [starts 1 and 3 on one sample](../notes/greedy-thirds.md), [when two starts give the same fit](../notes/greedy-initialization.md),
 [tests for a constant profile](../notes/greedy-amise.md), [redrawing bins](../notes/greedy-redraw.md), [many random cuts in long bins](../notes/random-candidates-memory.md), and [halving](../notes/tree-histograms.md) and [other fixed cut fractions](../notes/split-constants.md).
