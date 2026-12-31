@@ -655,7 +655,7 @@ split-trees	proof	oracle/lean/Patterns/EqualPieces.lean	754	0
 split-trees	proof	oracle/lean/Patterns/EqualMaximum.lean	652	0
 split-trees	proof	oracle/lean/Patterns/EqualBinary.lean	500	0
 split-trees	proof	oracle/lean/Patterns/EqualLinear.lean	567	0
-taut-string	entry	oracle/entries/taut-string.md	1963	0
+taut-string	entry	oracle/entries/taut-string.md	3005	0
 taut-string	base	oracle/notes/taut-string.md	1290	0
 taut-string	proof	oracle/notes/string-budget.md	3405	0
 taut-string	proof	oracle/notes/string-optimality.md	3288	0
@@ -713,7 +713,7 @@ grid-counts	wip	oracle/notes/wip/gridh1-lower.md	237	0
 grid-counts	wip	oracle/notes/wip/no-jump.md	4954	0
 grid-counts	wip	oracle/notes/wip/paper-grid.md	1366	0
 grid-counts	wip	oracle/notes/wip/sample-to-limit.md	4915	0
-oracle-loss	entry	oracle/entries/oracle-loss.md	2624	0
+oracle-loss	entry	oracle/entries/oracle-loss.md	3621	0
 oracle-loss	proof	oracle/notes/grid-excess-lower.md	2176	0
 oracle-loss	proof	oracle/notes/grid-excess-upper.md	2124	0
 oracle-loss	base	oracle/notes/bin-budget.md	6088	0
