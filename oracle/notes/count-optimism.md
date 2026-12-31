@@ -2754,7 +2754,7 @@ has limiting probability $\exp(-500D)(1-p_*)>0$, proving the claim.
 fits with a given least width, [`list_attains`](../lean/BinNumber/Lists.lean) for any countable list.
 Lean uses the mean of the least loss ([`oracle_tendsto`](../lean/SharpRisk/Main.lean)) in place of the event
 below. The bound at each sample size, with an error that does not
-depend on the list, is [`list_risk`](../lean/BinNumber/Lists.lean). The ratio in probability is **Paper**. The [spline rule for classes of partitions](class-rule.md)
+depend on the list, is [`list_risk`](../lean/BinNumber/Lists.lean). The ratio in probability is **Paper**. The [spline rule for classes of partitions](../entries/attainment.md#2-one-pilot-for-many-partition-classes)
 also selects among the histograms already fitted at each count. This
 closes the gap between the [split](one-sample-cic.md) and
 [short-bin](#a-correction-from-short-fitted-bins) rules for least-squares

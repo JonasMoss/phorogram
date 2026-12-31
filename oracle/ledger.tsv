@@ -561,7 +561,7 @@ greedy	proof	oracle/notes/random-candidates-monotone.md	2563	0
 greedy	proof	oracle/notes/random-candidates-samples.md	2479	0
 greedy	absorb	oracle/notes/greedy-entrance-rates.md	1077	0
 greedy	absorb	oracle/notes/greedy-redraw.md	1054	0
-greedy	absorb	oracle/notes/greedy-sufficiency-lean.md	1000	0
+greedy	deleted	oracle/notes/greedy-sufficiency-lean.md	1000	0
 freedom	proof	oracle/notes/information-theorem.md	1818	0
 freedom	proof	oracle/notes/geometry-information.md	1663	0
 freedom	proof	oracle/notes/halving-rate.md	3052	0
@@ -884,10 +884,10 @@ attainment	absorb	oracle/notes/adaptive-trends.md	939	0
 attainment	absorb	oracle/notes/block-counts.md	1090	0
 attainment	absorb	oracle/notes/block-price.md	949	0
 attainment	absorb	oracle/notes/bounded-variation-proofs.md	850	0
-attainment	absorb	oracle/notes/choosing-sharp-histograms.md	488	0
-attainment	absorb	oracle/notes/class-rule.md	881	0
+attainment	deleted	oracle/notes/choosing-sharp-histograms.md	488	0
+attainment	deleted	oracle/notes/class-rule.md	881	0
 attainment	absorb	oracle/notes/full-sample-counts.md	1154	0
-attainment	absorb	oracle/notes/intrinsic-budget.md	1173	0
+attainment	deleted	oracle/notes/intrinsic-budget.md	1173	0
 attainment	absorb	oracle/notes/knot-price.md	1015	0
 attainment	absorb	oracle/notes/linear-time-line.md	1119	0
 attainment	absorb	oracle/notes/linear-time-sharp.md	1167	0

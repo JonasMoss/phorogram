@@ -186,7 +186,7 @@ The oracles for menus, runs and trees know $f$. Rules that see only the sample d
 * **Tree histograms** from a finite menu of cuts are a case (Lean, [`tree_rule`](../lean/ClassRule/Trees.lean)), and so are menus of partitions.
 * **Runs.** One spline serves every limit on the number of runs at once (Lean, [`attain_curve`](../lean/PseudoRegular/StageE.lean)).
 
-[Matching the oracle from the sample](attainment.md) explains why. For small samples it is not free: at $n=2000$ the rule has $1.14$ times the loss of its oracle for halving, and $1.37$ times for 30, 50, 70 (Simulation, [note](../notes/class-rule.md)).
+[Matching the oracle from the sample](attainment.md) explains why. For small samples it is not free: at $n=2000$ the rule has $1.14$ times the loss of its oracle for halving, and $1.37$ times for 30, 50, 70 (Simulation, [table](attainment.md#2-one-pilot-for-many-partition-classes)).
 These rules know which partitions are allowed. Growing a tree from the data by CART is another matter. See [trees grown from the data](fitted-trees.md).
 
 ## Why
