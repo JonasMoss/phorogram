@@ -153,9 +153,11 @@ theorem piece_norm (hn : 1 ≤ n) {p : ℝ} (hp : p ∈ Ioo (0:ℝ) 1) (hl : 0 <
     lintegral_prod _ mS.aemeasurable] at h2
   exact h2
 
-/-- The recursion for the moments. -/
-theorem mom_step (hn : 1 ≤ n) (hl : 0 < l) :
-    mom m n l ≤ (m+1) * ∫⁻ p, (nrm m n (p*l) + nrm m n ((1-p)*l))^n ∂uniform := by
+/-- A quantity that is at most the sum over the candidates of the powers for their two pieces. -/
+theorem sum_step (hn : 1 ≤ n) (hl : 0 < l) {H : Tree (Fin (m+1) → ℝ) → Path → ℝ≥0∞}
+    (hH : ∀ V, Inside V → ∀ W, H V W ≤ ∑ j, (ENNReal.ofReal (pruned W (below false V) 0 (place 0 l (V [] j))) +
+      ENNReal.ofReal (pruned W (below true V) (place 0 l (V [] j)) l))^n) :
+    ∫⁻ V, ∫⁻ W, H V W ∂wiener ∂cutLaw (m+1) ≤ (m+1) * ∫⁻ p, (nrm m n (p*l) + nrm m n ((1-p)*l))^n ∂uniform := by
   set G := fun (p : ℝ) (q : (Tree (Fin (m+1) → ℝ) × Tree (Fin (m+1) → ℝ)) × Path) =>
     (ENNReal.ofReal (pruned q.2 q.1.1 0 (place 0 l p)) + ENNReal.ofReal (pruned q.2 q.1.2 (place 0 l p) l))^n
   have mG {Ω : Type} [MeasurableSpace Ω] {f : Ω → ℝ} {V V' : Ω → Tree (Fin (m+1) → ℝ)} {W : Ω → Path} (hf : Measurable f)
@@ -165,7 +167,7 @@ theorem mom_step (hn : 1 ≤ n) (hl : 0 < l) :
       (pruned_meas hW hV' hp measurable_const).ennreal_ofReal).pow_const n
   have ev (j : Fin (m+1)) : Measurable fun V : Tree (Fin (m+1) → ℝ) => V [] j :=
     (measurable_pi_apply j).comp (measurable_pi_apply [])
-  have h1 : mom m n l ≤ ∑ j, ∫⁻ V, ∫⁻ W : Path, G (V [] j) ((below false V, below true V), W) ∂wiener ∂cutLaw (m+1) := by
+  have h1 : ∫⁻ V, ∫⁻ W, H V W ∂wiener ∂cutLaw (m+1) ≤ ∑ j, ∫⁻ V, ∫⁻ W : Path, G (V [] j) ((below false V, below true V), W) ∂wiener ∂cutLaw (m+1) := by
     have mj (j : Fin (m+1)) : Measurable fun q : Tree (Fin (m+1) → ℝ) × Path =>
         G (q.1 [] j) ((below false q.1, below true q.1), q.2) :=
       mG ((ev j).comp measurable_fst) ((below_meas _).comp measurable_fst) ((below_meas _).comp measurable_fst) measurable_snd
@@ -175,7 +177,7 @@ theorem mom_step (hn : 1 ≤ n) (hl : 0 < l) :
       (f := fun j (W : Path) => G (V [] j) ((below false V, below true V), W)) fun j _ =>
         mG measurable_const measurable_const measurable_const measurable_id
     refine le_of_le_of_eq ?_ h3
-    exact lintegral_mono fun W => pruned_pieces hV hl
+    exact lintegral_mono fun W => hH V hV W
   refine h1.trans ?_
   have h2 (j : Fin (m+1)) : ∫⁻ V, ∫⁻ W : Path, G (V [] j) ((below false V, below true V), W) ∂wiener ∂cutLaw (m+1) ≤
       ∫⁻ p, (nrm m n (p*l) + nrm m n ((1-p)*l))^n ∂uniform := by
@@ -196,5 +198,10 @@ theorem mom_step (hn : 1 ≤ n) (hl : 0 < l) :
     exact piece_norm (m := m) hn (hU j) hl
   refine (Finset.sum_le_sum fun j _ => h2 j).trans_eq ?_
   simp
+
+/-- The recursion for the moments. -/
+theorem mom_step (hn : 1 ≤ n) (hl : 0 < l) :
+    mom m n l ≤ (m+1) * ∫⁻ p, (nrm m n (p*l) + nrm m n ((1-p)*l))^n ∂uniform :=
+  sum_step hn hl fun _ hV _ => pruned_pieces hV hl
 
 end OracleCount.RandomCuts
