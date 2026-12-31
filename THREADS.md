@@ -1,6 +1,6 @@
 # Open threads
 
-*State of 31 December 2026. The verdicts are proposals by an AI agent, not yet approved by Jonas. No human has
+*State of 31 December 2026. The verdicts were proposed by an AI agent and approved by Jonas. No human has
 read the proofs behind them. The register was made from the 15 open issues, [HANDOFFS](HANDOFFS.md), the old table of
 stragglers, and the sections on open questions in about 140 notes.*
 
