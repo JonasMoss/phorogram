@@ -587,3 +587,8 @@ globs = ["LocalMinimax.+"]
 name = "SecondSample"
 srcDir = "oracle/lean"
 globs = ["SecondSample.+"]
+
+[[lean_lib]]
+name = "NumberPrice"
+srcDir = "oracle/lean"
+globs = ["NumberPrice.+"]
