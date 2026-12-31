@@ -106,9 +106,9 @@ theorem off_menu (hn : 2 ≤ n) (hl : 1 ≤ log (n:ℝ)) (hm : 0 < m) (h : m ∉
 /-- Everything the likelihood argument uses about one sample. -/
 structure Calm (f f' : ℝ → ℝ) (C : ℝ) (n : ℕ) (X : Fin n → ℝ) : Prop where
   inside : Inside X
-  chi : ∀ m : ℕ, 0 < m → m ≤ n^4 →
+  spread : ∀ m : ℕ, 0 < m → m ≤ n^4 →
     |chi f m X - m/n| ≤ C*(unitScale f f' n + tiltRate f f' n*(m/n))
-  slant : ∀ m : ℕ, 0 < m → m ≤ n^4 →
+  drift : ∀ m : ℕ, 0 < m → m ≤ n^4 →
     |slant f m X| ≤ C*(unitScale f f' n +
       tiltRate f f' n*OracleCount.RegularSecond.bias f (1/m) 0)
   cell : ∀ m : ℕ, 0 < m → m ≤ n^4 → ∀ j ∈ range m,
