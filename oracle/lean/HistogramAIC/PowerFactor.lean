@@ -62,12 +62,12 @@ theorem gainAt_cont (hr : 0 < r) (a : ℝ) (p : Pair) : Continuous (gainAt r a p
   ((W_cont p).sub continuous_const).sub
     (continuous_const.mul (continuous_abs.rpow_const fun _ => .inr hr.le))
 
-theorem W_meas (u : ℝ) : Measurable fun p => W p u :=
+theorem W_eval_meas (u : ℝ) : Measurable fun p => W p u :=
   ((ContinuousMap.measurable_eval _).comp measurable_fst).add
     ((ContinuousMap.measurable_eval _).comp measurable_snd)
 
 theorem gainAt_meas (r a u : ℝ) : Measurable fun p => gainAt r a p u :=
-  ((W_meas u).sub (W_meas 0)).sub_const _
+  ((W_eval_meas u).sub (W_eval_meas 0)).sub_const _
 
 theorem gainMax_rat (hr : 0 < r) (a : ℝ) (p : Pair) :
     ⨆ s : range ((↑) : ℚ → ℝ), gainAt r a p s = gainMax r a p :=
@@ -233,7 +233,7 @@ theorem power_factor (hr : 1/2 < r) {ε : ℕ → ℝ} (hε : Tendsto ε atTop (
       exact (h1.comp (measurable_fst.prodMk ((hT n).meas.max measurable_const))).add
         (h1.comp (measurable_snd.prodMk ((hT n).meas.neg.max measurable_const)))
     have hG : Measurable fun p => gainMax r 1 p - gainAt r 1 p (T n p) :=
-      (gainMax_meas (by linarith) 1).sub ((hm.sub (W_meas 0)).sub
+      (gainMax_meas (by linarith) 1).sub ((hm.sub (W_eval_meas 0)).sub
         (((hT n).meas.norm.pow_const r).const_mul 1))
     have hg : Integrable (fun p => gainMax r 1 p - gainAt r 1 p (T n p)) law := by
       refine (integrable_const (ε n)).mono' hG.aestronglyMeasurable ?_
