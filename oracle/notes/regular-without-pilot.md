@@ -1,6 +1,6 @@
 # Regular histograms without a pilot
 
-Status: work by an AI, not refereed. The polygon identity and the value $3/\sqrt{10}$ were rederived separately. **The shares are now proved**, with the best weights and expectations, in [regular-ranking.md](regular-ranking.md). That proof supersedes the sketches here. Labels: **proved** = short complete argument from cited repo facts; **sketched** = main steps given; **conjectured**; **simulated**. Scripts are in [sim/regular/nopilot](../sim/regular/nopilot). The setting is that of [regular-second-order.md](regular-second-order.md), with targets (a) $L(\hat G)/\inf L\to1$, (b) $\mathbb EL(\hat G)\le\inf M+o(\gamma_n)$ and (c) $\inf M-L(\hat G)\sim\gamma_n$.
+Status: work by an AI, not refereed. The polygon identity and the value $3/\sqrt{10}$ were rederived separately. **The shares are now proved**, with the best weights and expectations, in [regular-ranking.md](regular-ranking.md), and those of the fixed rules are in Lean on $[0,1]$. That supersedes the sketches here. [Section 8](#8-what-has-been-proved-since) lists what is proved where. Labels: **proved** = short complete argument from cited repo facts; **sketched** = main steps given; **conjectured**; **simulated**. Scripts are in [sim/regular/nopilot](../sim/regular/nopilot). The setting is that of [regular-second-order.md](regular-second-order.md), with targets (a) $L(\hat G)/\inf L\to1$, (b) $\mathbb EL(\hat G)\le\inf M+o(\gamma_n)$ and (c) $\inf M-L(\hat G)\sim\gamma_n$.
 
 ## Answer
 
@@ -174,10 +174,20 @@ Own-grid splines with knots every $k$ bins (ownk.py, $[0,1]$ only): $k=3$ or 4 g
 4. *Rounded data*: not studied. Ties shift the counts of neighbouring bins, as for any rule with $h$ near the rounding unit.
 5. *Correlations*: the formula for $\rho$ survived a check to three digits.
 
-## 8. To prove next
+## 8. What has been proved since
 
-1. The claim of section 1 in full. It is the only hard step, and it gives all shares at once. It needs P5 for the kernel $\sum a_l1\{\text{bins }l\text{ apart}\}$, and with a linear part for LSCV.
-2. (1) attains $3/\sqrt{10}$, then $K_n\to\infty$ for (c), then (4) with $\delta\asymp n^{-1/4}$.
-3. For Lean, first order for (1) is the cheapest goal: two moments per grid, a menu, no KMT. The polygon identity is a finite sum.
-4. Whether any rule that uses only the counts of $G$ and a fixed number of lags can beat $\rho_K$: open.
-5. An end correction for (3) on $[0,1]$, and a guard that does not call LSCV.
+*Paper* means [regular-ranking.md](regular-ranking.md), sections 1 to 12, which an AI agent refereed. All statements assume (S).
+
+| Statement | Lean, on $[0,1]$ | Paper |
+|---|---|---|
+| The claim of section 1 | for the rules below | Theorem 1 |
+| The share of each rule with fixed lags and fixed weights, in probability | [`ranking_unit`](../lean/RegularSecond/Noise/Main.lean) | Theorem 2 |
+| (1) has the share $3/\sqrt{10}$ | `ranking_unit` with [`bcv_share`](../lean/RegularSecond/GoalsUnit.lean) | Theorem 2 |
+| LSCV has the share $-(1+3r)^{-1/2}$, in expected loss | [`squared_costs`](../lean/RegularSecond/AIC/Squared.lean) | Theorems 2 and 7 |
+| Share $1$ for $K_n\to\infty$ slowly | | Theorem 4 |
+| Share $1$ for (4) with $\delta\asymp n^{-1/4}$ | | Theorem 5 |
+
+Can another rule with $K$ lags beat $\rho_K$? Theorem 3 of the paper answers this for quadratic rules in the counts. Fixed weights do not: $\rho_K$ is the largest share that they guarantee for every $f$.
+A rule that estimates $r$ from the data can do slightly better.
+
+Still open here: an end correction for (3) on $[0,1]$, and a guard that does not call LSCV.
