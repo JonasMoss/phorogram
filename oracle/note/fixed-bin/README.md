@@ -19,18 +19,19 @@ depends only on the splits.
 AI agents wrote these proofs. No human has read them. An independent AI
 agent refereed Note VI and the paper arguments on [finite ties](#finite-ties)
 and simultaneous universality. The reviewer found small omissions, now
-fixed, and took the KMT coupling as known. The formal proof below uses
-the KMT theorem proved in this repository. Notes I to V have not been
-refereed as a whole. The [literature comparison](#earlier-work) traces
+fixed, and took the KMT coupling as known. That report was not kept. The formal proof below uses
+the KMT theorem proved in this repository. Another AI agent
+[refereed Notes I to V](../../reviews/fixed-bin-referee.md) and found their
+main statements correct. The repairs are included. The [literature comparison](#earlier-work) traces
 the regular cube-root law for fitted masses to Moss (2015).
 
 | Note | What to look for | Source | Status |
 | --- | --- | --- | --- |
-| [I. Curvature](histogram-curvature.pdf) | Regular cube-root limit, Gaussian selection among tied optima, and two meanings of genericity in $H^1$ | [TeX](histogram-curvature.tex) | **Paper** |
-| [II. Margin rates](histogram-margin-rates.pdf) | When the margin gives a sharp scale and what it loses about the two sides | [TeX](histogram-margin-rates.tex) | **Paper** |
-| [III. Two scales](histogram-two-scale-limit.pdf) | Why a point mass at zero on the outer scale hides a second distribution | [TeX](histogram-two-scale-limit.tex) | **Paper** |
-| [IV. Multiscale limits](histogram-multiscale.pdf) | Brownian approximation for two bins, arbitrary optimal sets and separated scales | [TeX](histogram-multiscale.tex) | **Paper** |
-| [V. Every law on $[1,2]$](histogram-universality.pdf) | Two constructions, using finite laws or Ornstein–Uhlenbeck excursions | [TeX](histogram-universality.tex) | **Paper** |
+| [I. Curvature](histogram-curvature.pdf) | Regular cube-root limit, Gaussian selection among tied optima, and two meanings of genericity in $H^1$ | [TeX](histogram-curvature.tex) | **Paper**, refereed by an AI agent |
+| [II. Margin rates](histogram-margin-rates.pdf) | When the margin gives a sharp scale and what it loses about the two sides | [TeX](histogram-margin-rates.tex) | **Paper**, refereed by an AI agent |
+| [III. Two scales](histogram-two-scale-limit.pdf) | Why a point mass at zero on the outer scale hides a second distribution | [TeX](histogram-two-scale-limit.tex) | **Paper**, refereed by an AI agent |
+| [IV. Multiscale limits](histogram-multiscale.pdf) | Brownian approximation for two bins, arbitrary optimal sets and separated scales | [TeX](histogram-multiscale.tex) | **Paper**, refereed by an AI agent |
+| [V. Every law on $[1,2]$](histogram-universality.pdf) | Two constructions, using finite laws or Ornstein–Uhlenbeck excursions | [TeX](histogram-universality.tex) | **Paper**, refereed by an AI agent |
 | [VI. Universal laws](histogram-universal-laws.pdf) | General fixed $k$, sharp normalization criterion, joint limits of signs and exponents | [TeX](histogram-universal-laws.tex) | **Paper**, refereed by an AI agent |
 
 **Simulation.** The two paths in III, p. 1 illustrate the scale choice.
@@ -38,9 +39,9 @@ The probability in that example comes from the reflection principle.
 
 ## Where to resume
 
-**Next step.** An independent agent should referee Notes I to V before
-they are cited on their own. Start with the assumptions and the local
-process on p. 4 of I. Compare the [earlier fixed-bin result](#the-fixed-bin-precedent).
+**What to cite.** Note I for the regular limit and ties, II for the sharp scale.
+IV proves its relative approximation for two bins only. For general $k$
+cite [the section below](#relative-accuracy-on-all-scales).
 VI redoes the finite-law argument of V.
 
 Lean covers the [two rates](#two-rates-in-lean) and the

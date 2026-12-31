@@ -150,12 +150,12 @@ Indeed, local counts at distinct centers tend to independent two-sided Brownian 
 \head{Which optimum wins?}
 Let $U_t=\argmax_u Z_t(u)$. The quadratic term dominates at infinity, and positive increment variance gives almost sure uniqueness by the Gaussian argmax lemma of Kim and Pollard (1990, Lemma 2.6). The vector $\sqrt n(M_n(t)-M_f(t))$ over the optima converges to a centered Gaussian vector $G_t$ with covariance $\operatorname{Cov}_P(\psi_t,\psi_s)$. It is independent in the limit of all local motions, by joint normality and cross-covariances $O(n^{-1/6})$. Shared split locations use the same motion.
 
-Each pair of distinct optima has an unmatched jump where $f>0$, so the corresponding Gaussian difference has positive variance. Put $T=\argmax_{t\in\cT(f)}G_t$ and take $T_n$ nearest to $\hat t_n$ in $\cT(f)$. Local improvements are $O_p(n^{-2/3})$, so the global comparison at scale $n^{-1/2}$ and the local argmax theorem yield
+Each pair of distinct optima has an unmatched jump where $f>0$, so the corresponding Gaussian difference has positive variance. Put $T=\argmax_{t\in\cT(f)}G_t$ and take $T_n$ nearest to $\hat t_n$ in $\cT(f)$, with any fixed rule for equal distances. Local improvements are $O_p(n^{-2/3})$, so the global comparison at scale $n^{-1/2}$ and the local argmax theorem yield
 \[
  \big(T_n,\ n^{1/3}(\hat t_n-T_n),\ n^{1/3}(\hat a_n-a(T_n))\big)
  \ \Rightarrow\ \big(T,\ U_T,\ J(T)U_T\big).
 \]
-Here $\hat a_n$ uses empirical frequencies. The height limit follows by linearizing $a$ at $T_n$, since the empirical height error near any optimum is $O_p(n^{-1/2})$.
+Here $\hat a_n$ uses empirical frequencies. The winner $T$ is independent of $(U_t)_t$. Every optimum wins with positive probability (Note II, page 3). The height limit follows by linearizing $a$ at $T_n$, since the empirical height error near any optimum is $O_p(n^{-1/2})$.
 
 {\small\color{teal}Reference\enspace\color{ink} J. Kim and D. Pollard (1990). Cube root asymptotics. \emph{Annals of Statistics} 18, 191-219.}
 \newpage
