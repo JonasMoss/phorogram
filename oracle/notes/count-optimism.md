@@ -1984,6 +1984,26 @@ squares. They leave the separate likelihood question in
 [Fit then count, section 4](fit-then-count.md#4-the-rmg-penalty-with-an-imposed-width-of-1n-is-a-separate-question)
 open.
 
+**Lean.** [`perfect_dense`](../lean/ScanCount/Main.lean) proves the first limit in (9) for positive nonconstant
+$f\in C^1[0,1]$ when $w\to0$ and $nw/\log n\to\infty$. The training scores may be within any $\tau$ of the best with $n^{2/3}\tau\to0$ and
+$nw\tau\to0$. This includes $w$ of order $n^{-1/3}$ and above, and sequences that move between the ranges.
+[`equal_dense`](../lean/ScanCount/Main.lean) gives the order $[\log(n^{-1/3}/w)/n]^{2/3}$ of the hindsight loss when
+$n^{1/3}w\to0$. An [example](../lean/ScanCount/Example.lean) has $f=\frac12+x$ and $w=(n+1)^{-1/2}$.
+Not in Lean: the constant $r_*$, the limits of the counts, jumps of $f'$ at these widths, and widths up to a constant times $\log n/n$.
+
+### How the Lean proof differs above logarithmic counts
+
+This is for $n^{1/3}w\to0$ and $nw/\log n\to\infty$. Put $\Lambda=2\log(n^{-1/3}/w)$ and $d=(n/\Lambda)^{1/3}$.
+
+* **One inequality for all partitions.** For every price $p$ from $\frac12\max f$ to any fixed bound and every weight $0\le q\le8$, $q$ times the squared bias, minus the squared error,
+  plus $p$ per bin is at least $q^{1/3}$ times a limit curve at $p$ ([`Reg.facts`](../lean/ScanCount/Facts.lean)). Trial partitions reach the curve ([`Reg.trial`](../lean/ScanCount/Trial.lean)).
+* **The loss comes from the score.** Using $q=1\pm\theta$ shows that the squared bias is a third of the curve. So score and loss are
+  functions of $k/d$ up to small errors, for $k$ between two multiples of $d$ ([`Reg.moderate`](../lean/ScanCount/Moderate.lean)). No limit process is needed.
+* **Many bins.** For $k\ge d$ bins, the amount by which the fit improves on its mean score has a fourth moment of order at most $(k\log n/n^2)^2$ ([`Reg.center_fourth`](../lean/ScanCount/Fourth.lean)). Summed over
+  all $k$ this is small enough. It replaces (11). For $kw$ near one, where few partitions are left, equal bins bound the mean score ([`Reg.even_low`](../lean/ScanCount/EvenLow.lean)).
+* **All widths together.** Every subsequence has one on which $n^{1/3}w$ tends to zero, to a positive number or to infinity. The last two are in
+  [section 6](#how-the-lean-proof-of-the-ratio-differs).
+
 ### Why expected optimism is enough
 
 Use total costs $S_k=n[R_n(\hat g_k)-R_n(f)]$, $D_k=nL_k$,
@@ -2866,7 +2886,9 @@ by adding $1/(12k^2)$ and $(k/n)(1-\sum_I P(I)^2)$.
 Thus either CIC risk divided by the equal-grid risk is asymptotic
 to $(24^{2/3}/13)n^{1/3}$.
 
-**Lean.** On the range of [`perfect_short`](../lean/ShortBins/Main.lean) the first assertion, and
+**Lean.** For $f\in C^1[0,1]$, $n^{1/3}w\to0$ and $nw/\log n\to\infty$ the first assertion is [`perfect_dense`](../lean/ScanCount/Main.lean). There [`equal_dense`](../lean/ScanCount/Main.lean) gives
+$H_n\to0$ and that $H_n$ divided by the loss of the equal grid tends to infinity.
+On the range of [`perfect_short`](../lean/ShortBins/Main.lean) the first assertion, and
 $H_n\to0$, are proved. [`equal_beat`](../lean/ShortBins/Equal.lean) proves that $H_n$ divided by the
 loss of the equal grid tends to infinity. The leading terms $R_{\rm perf}\sim H_n$ in the example are [`linear_short`](../lean/ShortBins/Example.lean).
 
