@@ -378,7 +378,7 @@ and the limit for least squares applies to them.
 | Section 2, prices $q\Lambda$ with $q>1$ | [limit in probability](../lean/PriceSides/Above.lean), [mean](../lean/PriceSides/AboveMean.lean), [theorem](../lean/PriceSides/AboveMain.lean), [local model](../lean/PriceSides/AboveLocal.lean) |
 | Theorem 2: other powers $\gamma$, expectations and mixing | [FastTransfer](../lean/Penalised/FastTransfer.lean), [FastPowerMean](../lean/Penalised/FastPowerMean.lean), [FastSmoothKL](../lean/Penalised/FastSmoothKL.lean) |
 | Theorem 2: prices up to $\frac12\Lambda$, and the bound for all prices | [FastEscape](../lean/Penalised/FastEscape.lean), [FastUniversal](../lean/Penalised/FastUniversal.lean), [FastOptimum](../lean/Penalised/FastOptimum.lean) |
-| Section 3, sharp price and supporting estimates | [theorem](../lean/Penalised/FastSlopeSumOptimal.lean), [bins](../PENALISED-SHAPE-LEAN.md), [scan](../PENALISED-SCAN-LEAN.md), [outer fit](../PENALISED-OUTER-LEAN.md), [events](../PENALISED-EVENT-LEAN.md), [counts](../PENALISED-RAW-LEAN.md), [prices](../PENALISED-ENDPOINT-LEAN.md) |
+| Section 3, sharp price and supporting estimates | [theorem](../lean/Penalised/FastSlopeSumOptimal.lean), [from single bins to expected counts](../notes/critical-geometry.md#the-estimates-in-lean) |
 
 ## Open
 
