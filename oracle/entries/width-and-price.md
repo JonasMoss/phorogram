@@ -25,8 +25,7 @@ very many partitions by their fit.
 
 ![Loss against price: the constant jumps from 3C to C at the critical price.](width-and-price.svg)
 
-*Limit of the scaled loss, divided by its least value $C$, at price $qL$.
-For $q>1$ only the bias part is in Lean.*
+*Limit of the scaled loss, divided by its least value $C$, at price $qL$ (Lean).*
 
 ## Setting
 
@@ -235,7 +234,9 @@ For all densities in `Model`, which includes both classes above (Lean):
 * At any price with $\limsup\lambda/L\le\frac12$ the scaled loss tends to infinity
   ([`Model.expected_escape`](../lean/Penalised/FastUniversal.lean)). This does not mean that the histogram is inconsistent.
 * If $\lambda/L\to q\ge1$, the bias part tends to $q^{2/3}C_\gamma$ ([`Model.bias_fixed`](../lean/Penalised/FastOptimal.lean)).
-  That the total loss has the same limit for $q>1$ is proved only for the local model below (Paper).
+  For $q>1$ this is the limit of $R_n(\lambda)$ itself, since the noise is of smaller order (Lean, [`price_above`](../lean/PriceSides/AboveMain.lean),
+  with flat pieces [`price_above_pieces`](../lean/PriceSides/AboveMain.lean)). For $f(x)=\frac12+x$, $w=n^{-1/2}$ and squared error,
+  the price $8L$ costs $4C_1$ ([`linear_above`](../lean/PriceSides/AboveMain.lean), no hypotheses left). No human has read this proof.
 * For $\gamma>0$ mixing is not needed ([`Model.expected_power`](../lean/Penalised/FastPowerMean.lean)).
   Without it the expected Kullback–Leibler loss just above $L$ is infinite for all large $n$
   ([`eventual_infinite_kl`](../lean/Penalised/FastKL.lean)).
@@ -396,7 +397,9 @@ short bin and for each touching pair, up to a small error
 ([`Dense.uniform_rate`](../lean/Penalised/FastRate.lean), [`simultaneous_noise`](../lean/Penalised/FastGroup.lean)).
 A convexity inequality bounds the bias from below by the number of long bins, and a deterministic partition attains it,
 with noise bins added next to its cuts when $\lambda<L$ ([`Model.matching_shorts`](../lean/Penalised/FastMatchingShorts.lean)).
-Comparing scores then forces both the bias and the counts to their limits. For Theorem 1, the score is
+Comparing scores then forces both the bias and the counts to their limits. Above $L$, a short bin at price $qL$ loses at least $(q-1)L$,
+so the comparison also bounds the noise. The mean needs a bound for the loss that can be integrated. A fit at a higher price is nearly best
+at the price $L$, up to a multiple of the size of one fixed good partition, so the bound at the price $L$ is enough. For Theorem 1, the score is
 tilted by a small multiple of the loss, whose mean is the derivative of the optimal score. Long blocks share cuts with high
 probability, so the score is a sum of nearly independent terms, and a coupling replaces the sample by Brownian motion.
 Crude interval bounds handle the edges and zeros of $f$. Other fitting powers are compared with least squares.
@@ -419,6 +422,7 @@ and the limit for least squares applies to them.
 | Theorem 2: long bins, the price term and the expansion of the score | [FastLong](../lean/Penalised/FastLong.lean), [FastPenalty](../lean/Penalised/FastPenalty.lean), [FastExpansion](../lean/Penalised/FastExpansion.lean) |
 | Theorem 2: bias from below, and a partition that attains it | [FastProfile](../lean/Penalised/FastProfile.lean), [FastMatch](../lean/Penalised/FastMatch.lean) |
 | Theorem 2: stability above $L$, and prices between $\frac12L$ and $L$ | [FastPrice](../lean/Penalised/FastPrice.lean), [FastSubMean](../lean/Penalised/FastSubMean.lean), [FastMoving](../lean/Penalised/FastMoving.lean) |
+| Section 2, prices $qL$ with $q>1$ | [limit in probability](../lean/PriceSides/Above.lean), [mean](../lean/PriceSides/AboveMean.lean), [theorem](../lean/PriceSides/AboveMain.lean), [local model](../lean/PriceSides/AboveLocal.lean) |
 | Theorem 2: other powers $\gamma$, expectations and mixing | [FastTransfer](../lean/Penalised/FastTransfer.lean), [FastPowerMean](../lean/Penalised/FastPowerMean.lean), [FastSmoothKL](../lean/Penalised/FastSmoothKL.lean) |
 | Theorem 2: prices up to $\frac12L$, and the bound for all prices | [FastEscape](../lean/Penalised/FastEscape.lean), [FastUniversal](../lean/Penalised/FastUniversal.lean), [FastOptimum](../lean/Penalised/FastOptimum.lean) |
 | Section 3, sharp price and supporting estimates | [theorem](../lean/Penalised/FastSlopeSumOptimal.lean), [bins](../PENALISED-SHAPE-LEAN.md), [scan](../PENALISED-SCAN-LEAN.md), [outer fit](../PENALISED-OUTER-LEAN.md), [events](../PENALISED-EVENT-LEAN.md), [counts](../PENALISED-RAW-LEAN.md), [prices](../PENALISED-ENDPOINT-LEAN.md) |
@@ -428,7 +432,6 @@ and the limit for least squares applies to them.
 * A proof that $K_*>r_*$ (section 1), to replace the statistical test. This would show that equal bins beat penalised best fits
   on every density where $f'^2/f$ is nearly constant.
 * [The sharp price at positive stationary points](../notes/critical-optimum.md#positive-stationary-points).
-* The total loss for $q>1$ in the sample model.
 * Least width $1/n$ with a price per bin, or with likelihood. The counts are then not close to normal. For least squares with the best
   number of bins see [the table there](bin-number.md#5-when-is-hindsight-itself-poor).
 

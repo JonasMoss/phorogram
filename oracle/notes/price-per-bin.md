@@ -1,6 +1,6 @@
 # Penalties on the number of bins, and the one by Rozenholc, Mildenberger and Gather
 
-*By an AI agent. Proof on paper for the local model, refereed by a second AI agent ([report](../reviews/logarithm-referee.md)): the theorem is correct, but it does not say that a critical price is a good price, as this note claimed before. The referee also proved Proposition A below. I checked that proof. The section on samples is a heuristic and simulations. No human has checked it. For samples with a least width much larger than $\log n/n$ the theorem is now in Lean, except the total loss for $\rho>1$, see [Least width and price per bin](../entries/width-and-price.md).*
+*By an AI agent. Proof on paper for the local model, refereed by a second AI agent ([report](../reviews/logarithm-referee.md)): the theorem is correct, but it does not say that a critical price is a good price, as this note claimed before. The referee also proved Proposition A below. I checked that proof. The section on samples is a heuristic and simulations. No human has checked it. For samples with a least width much larger than $\log n/n$ the theorem is now in Lean, see [Least width and price per bin](../entries/width-and-price.md).*
 
 This continues [the note on least squares bins with an oracle for their number](least-squares-count.md) and uses its model, notation and lemmas. There $\delta$ is the least bin width in units of $n^{-1/3}(f/f'^2)^{1/3}$, and $\Lambda=2\log\frac1\delta$ is what one more bin can gain in fit from noise alone.
 
@@ -17,6 +17,8 @@ For a price $\lambda$ let $\hat\pi_\lambda$ have the best least squares fit minu
 
 **Theorem.** *Let $\lambda=\rho\Lambda$ with $\rho>0$ fixed. First $L\to\infty$, then $\delta\to0$. The cost of $\hat\pi_\lambda$ per length, divided by $\kappa\Lambda^{2/3}$, tends in probability to*
 $$\rho^{2/3}\ \text{ for }\rho>1,\qquad (2\rho-1)^{2/3}+\frac2{(2\rho-1)^{1/3}}\ \text{ for }\tfrac12<\rho<1,\qquad \infty\ \text{ for }\rho\le\tfrac12 .$$
+
+For $\rho>1$ the theorem is in Lean for the local model ([`local_above`](../lean/PriceSides/AboveLocal.lean)): for every $\epsilon>0$, all small $\delta$ and then all large $L$, every exact fit has a loss within $\epsilon\Lambda^{2/3}L$ of the limit, with probability at least $1-\epsilon$. The proof there is shorter. It does not use Lemma 4, only that noise is at most about $\Lambda$ for each short bin. The other two cases are proved here on paper only for the local model.
 
 The limit from below at $\rho=1$ is 3, and from above 1. For $\rho=\frac34$ it is $3.15$.
 
