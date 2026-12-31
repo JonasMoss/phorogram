@@ -9,6 +9,7 @@ import SmallClaims.MenuCount
 import SmallClaims.AicEmpty
 import SmallClaims.TwoDerivs
 import SmallClaims.PriceCount
+import SmallClaims.UsedPlaces
 import AttainmentExample
 import ClosePair.Pair
 import Mathlib.Tactic
@@ -16,7 +17,8 @@ import Mathlib.Tactic
 /-! Audit of short claims in the entries: a constant added to a pilot, the gap with fixed cuts,
 the likelihood loss with an empty bin and at the AIC choice, the two ends of the curve E(r), the limit on the number of
 bins, the numbers t₂ and t₄ for prices, the loss at a width and a price for a line, the size of
-nearly best menus, a bounded second derivative for equal bins, and the number of bins at a price per bin. `AllCutsCheck.lean` has greedy
+nearly best menus, a bounded second derivative for equal bins, the number of bins at a price per bin, and the share
+of places that are used on a coarse grid. `AllCutsCheck.lean` has greedy
 splitting with all cuts on offer. Run with
 `lake env lean oracle/lean/SmallClaimsCheck.lean`. The examples use the density 1/2 + x. -/
 
@@ -143,6 +145,8 @@ example : RegularSecond.UnitDensity ((Icc (0:ℝ) 1).indicator fun x => 6*x*(1-x
 #print axioms price_count_deriv
 #print axioms price_corners
 #print axioms price_count_small
+#print axioms share_order
+#print axioms psi_order
 
 /-- Every price s > 0 outside a countable set meets the hypotheses, for a Brownian motion that
 exists. Partitions within 1 of the least cost are nearly best, and there are such partitions. -/

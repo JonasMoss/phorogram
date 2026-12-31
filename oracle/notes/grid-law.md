@@ -232,7 +232,7 @@ $$\sum k_i\le\sum_{k\ge1}\min\{\eta J,2(v_{2^{k-1}}-1)_+\}\le C\eta\log(K_0/\eta
 So the sum is at most $n^C\exp\{C\eta\log(K_0/\eta)J+o(J)-cM^{-1/2}J\}\to0$ for $\eta$ small. Order of constants: $\varpi$, $R$, $M$, $\eta$. $\square$
 
 **Theorem 0, the bounds $\theta^{4/15}$.** Take $f_0(x)=(\alpha+\beta x)^2$ on $[0,1]$ with $\alpha,\beta>0$ fixed. Then $f_0'^2/f_0=4\beta^2$ is constant, and Theorem 1 gives $m_G^\pm/T\to\lambda\psi(4\beta^2/\lambda^3)$. If $\psi(\theta_j)\theta_j^{-4/15}$ tended to $0$ or $\infty$ along some $\theta_j\to0$, put $\lambda_j=(4\beta^2/\theta_j)^{1/3}\to\infty$ and choose $n_j$ so large that $m_{G_j}^\pm/n_j^{1/3}$ is within a factor two of $\lambda_j\psi(\theta_j)$, with probability at least $\frac12$, and $G_j\sim\lambda_jn_j^{1/3}=o(n_j^{3/4})$.
-Theorem 2 along this sequence says that $m_{G_j}/n_j^{1/3}\asymp\lambda_j^{1/5}$, that is $\psi(\theta_j)\asymp\lambda_j^{-4/5}\asymp\theta_j^{4/15}$. Contradiction. On compact subsets of $(0,1]$ use continuity and $\psi>0$. $\square$
+Theorem 2 along this sequence says that $m_{G_j}/n_j^{1/3}\asymp\lambda_j^{1/5}$, that is $\psi(\theta_j)\asymp\lambda_j^{-4/5}\asymp\theta_j^{4/15}$. Contradiction. On compact subsets of $(0,1]$ use continuity and $\psi>0$. $\square$ In Lean this is [`psi_order`](../lean/SmallClaims/UsedPlaces.lean). It takes the order for all grids at once from `grid_count_full`, so it needs no sequence $\theta_j$.
 
 ## 8. Zeros, and the normal density
 
