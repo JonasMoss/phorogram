@@ -11289,6 +11289,140 @@ the cell, giving the original mean contribution. Thus the change
 relative to $B_*$ in the last estimate is halved, giving the stated
 pair bound.
 
+#### Integrating the endpoint cells
+
+**Proposition (Paper).** For the upper test $F$ from the
+[product estimate](#an-obstruction-to-enclosing-the-finite-scores-on-boxes),
+one can remove the first 16 cells from the outer expectation
+by integrating one scalar. Conditional on the other
+cells write $a_q$ for the best score with first gap $q$ in
+the definition of $F$, evaluating the first 16 cells with
+all their noise terms zero. Keep all penalties unchanged.
+These 17 values are available by finite recursion.
+In the notation of the [rounded law](#rounding-the-two-finite-scores)
+set $L=Y_0/\sqrt h+\sum_{i=1}^{15}Z_i$. Then
+$$
+ E[F\mid\text{cells from 16 onwards}]
+ = E\max_{16\le q\le32}\{a_q+\tau q L\}
+$$
+where the $a_q$ on the right are held fixed. Indeed before
+taking expectations there is just one extra term
+$-2\tau\sum_{i=1}^{15} iZ_i$, common to every path and centred.
+If the slope of the upper envelope jumps by $\tau d_j$ at
+$t_j$, integrate the line of slope $16\tau$ and add
+$\tau\sum_j d_j E(L-t_j)_+$. Here $\sum_j d_j=16$.
+
+In the original law $L$ is the sum of an absolute standard normal
+and an independent normal of variance 15. For standard normal
+density $\phi$ and CDF $\Phi$ its density is
+$\phi(x/4)\Phi(x/\sqrt{240})/2$, by conditioning on the sign
+of the first normal before folding. Integration by parts gives
+$$
+ E(L-t)_+=8\phi(t/4)\Phi(t/\sqrt{240})
+ +\sqrt{2/\pi}\,\Phi(-t/\sqrt{15})-tP(L>t).
+$$
+
+For the ordinary mean $b_n$ with $n\ge80$ we can remove the
+first and last 16 cells simultaneously. With the noise at
+both ends set to zero, write $a_{qr}$ for the best score with
+first and last gaps $q,r$. All pairs are feasible since
+$n-q-r\ge16$. By reversal the conditional mean is
+$$
+ E\max_{q,r}\{a_{qr}+\tau(qL+rL')\},
+ \qquad L'=D_n/\sqrt h-\sum_{j=1}^{15} Z_{n-j},
+$$
+where $L,L'$ are independent and identically distributed.
+The extra term at the right end is $2\tau\sum_{j=1}^{15}jZ_{n-j}$,
+again centred. The expectation over the remaining cells is
+still open. A second AI agent reviewed the one-end calculation.
+No human has read this.
+
+**Variance saved (Paper).** In the original law conditioning this way
+removes at least
+$$
+ h^3\{1120+256(1-2/\pi)\}>2.031
+$$
+from the variance of $F$ before normalising. Indeed put
+$S=\sum_{i=1}^{15}Z_i$, $B=\sum_{i=1}^{15}(i-8)Z_i$ and
+$Y=Y_0/\sqrt h$. Subtract the line of slope $16\tau$ from the
+envelope to obtain an increasing function $g_0$. The random part
+given the suffix is then
+$-2\tau B+16\tau Y+g_0(Y+S)$.
+Here $B$ has variance 280 and is independent of $(Y,S)$.
+The covariance of the last two terms is nonnegative by monotonicity.
+This proves the bound by conditional variance. At $k=64$ the saving
+after division of the observation by $kh$ is over $0.035$ in
+variance.
+
+The same variance saving holds for the minimum over the strip.
+After the common line is removed, a minimum of increasing functions
+is increasing. For $B(0,n)$ the saving from
+removing both ends exceeds $4.062$. Indeed integrate one end
+at a time. The average over the other end still has the
+same common term and its remaining part is increasing after
+subtracting the line of slope $16\tau$. Use the conditional
+variance formula twice. A second AI agent reviewed the
+one-end argument. No human has read this.
+
+**Finite calculation (Computer-assisted).** In the integer
+law interpret $Y_0/\sqrt h,D_n/\sqrt h$ using the rounded
+radii. The same reductions hold with the integer penalties.
+For an upper bound use additional rounding at each end.
+Round $Y_0/\sqrt h$ once more to adjacent
+multiples of $1/g$ with its value as conditional mean. Convolve
+its probabilities with 15 copies of the signed lattice law.
+The resulting $L$ has at most $188g+1$ possible values since
+$0\le Y_0/\sqrt h\le8$ and $|Z_i|\le6$. Store tail masses and
+tail first moments to evaluate each hinge. The extra rounding at one end
+increases the conditional expectation by at most
+$1.6\tau/g^2<0.000004$ for $g=128,512$.
+
+Indeed condition on $Y_0$. For each hinge, at most one value of
+$\sum_{i=1}^{15} Z_i$ puts that hinge strictly inside the interval
+of interpolation. Its probability is bounded by the largest
+signed atom of a single cell, at most $0.4/g$ by the
+[table check](../sim/homogeneous/check-product-leaves.py).
+The hinge gap there is at most $1/(4g)$. Multiply by the total
+slope jump and use $\tau<0.04096$. At both ends together this
+costs less than $0.000008$ for each mean. The absolute cost on
+$b^\#_{944}-b^\#_{880}$ is also below $0.000008$, since both
+errors are one-sided.
+
+For the minimum over a strip, the integral can use the difference
+of two convex envelopes. Write $f_j$ for the individual envelope
+at terminal $j$. Then
+$$
+ \min_j f_j=\sum_j f_j-\max_j\sum_{r\ne j} f_r.
+$$
+Each sum and the maximum have total slope jump at most
+$16\tau |J|$. Their lattice interpolation errors are nonnegative
+before subtraction, so the absolute error for the minimum is at
+most $|J|$ times the previous bound. The checker below
+implements the maximum and the ordinary mean.
+
+The [endpoint checker](../sim/homogeneous/check-endpoint-envelope.py)
+forms the exact integer convolution by multiplying polynomials
+at $10^{230}$. Their product has total mass at most
+$2^{15\cdot43+85+24}<10^{230}$, so the coefficients never
+carry. The checker traps inexact arithmetic and checks total mass
+and first moment. An upper envelope of 17 lines needs at most
+17 tail differences. For two ends fix $L'$ at each table value,
+take the best intercept for each $q$, then integrate over $L$.
+
+For example, using 945 cell pairs $(TZ_i,TR_i)$ and integer score
+units, call the following functions in the checker.
+~~~python
+table = Endpoint(512)
+upper = table.mean(Scores(data).strip(64, range(913, 945)))
+ordinary = table.both(Scores(data, last=True).paired())
+~~~
+Multiply the results by $\tau/T$ to return to the original units.
+Each call integrates over the omitted cells for the given interior
+data. The checker compares reconstructed scores with direct
+path recursions and table averages with direct sums. It also
+tests separable arrays and exchange of the two ends.
+No human has read this.
+
 #### A limit on pathwise estimates from short windows
 
 **Proposition (Paper).** At $d=1.9,m=16,h=19/160$, consider an
@@ -24848,6 +24982,10 @@ in each section. Both modes also reproduce the
 [finite records](#learning-which-signs-to-remember) through
 three steps per floor. The [common-cut calculation](#a-quantitative-common-cut-bound)
 uses height mesh $1/32$ in Quick and $1/64$ in Full.
+The [endpoint calculation](#integrating-the-endpoint-cells)
+uses grid 16 in Quick and adds grids 128 and 512 in Full.
+Both modes check the forced-cut repairs. Full also checks
+the [72-edge transfer](#a-single-finite-mean-by-averaging-forced-cuts).
 Full adds the 48-sign calculation,
 the [second-order check](#using-two-preceding-cut-positions)
 and the [full covariance calculation](#a-covariance-change-across-fourteen-cells).
