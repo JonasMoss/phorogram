@@ -1,6 +1,6 @@
 import BinNumber.Main
 
-/-! # Axiom audit for Theorem 3 of oracle/entries/bin-number.md -/
+/-! # Axiom audit for Corollary 3 of oracle/entries/bin-number.md -/
 
 open OracleCount OracleCount.BinNumber GeneralPilot MeasureTheory Set Filter
 open scoped Topology

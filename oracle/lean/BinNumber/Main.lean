@@ -1,6 +1,6 @@
 import BinNumber.Exists
 
-/-! # Theorem 3 of oracle/entries/bin-number.md
+/-! # Corollary 3 of oracle/entries/bin-number.md
 
 One spline score picks the number of fitted bins at every least width w, however w depends on n.
 The proof is in Lists.lean, for any list of fitted histograms. -/
