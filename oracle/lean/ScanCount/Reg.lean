@@ -9,12 +9,14 @@ noncomputable section
 namespace OracleCount.ScanCount
 open GeneralPilot SharpRisk
 
-/-- f is a density on [0,1] with slope g. It lies between c and F, and |g| is at most K. -/
+/-- f is a density on [0,1] with slope g. Its least value is at least c > 0, its largest value
+is F, and |g| is at most K. -/
 structure Reg (f g : ℝ → ℝ) (c F K : ℝ) : Prop where
   dens : Dens f g
   c_pos : 0 < c
   low : ∀ x ∈ Icc (0:ℝ) 1, c ≤ f x
   high : ∀ x ∈ Icc (0:ℝ) 1, f x ≤ F
+  top : ∃ x ∈ Icc (0:ℝ) 1, f x = F
   K_pos : 0 < K
   slope : ∀ x ∈ Icc (0:ℝ) 1, |g x| ≤ K
   osc : ContinuousOn g (Icc 0 1)
@@ -54,7 +56,7 @@ theorem exists_reg {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈
   obtain ⟨K, hK⟩ := isCompact_Icc.exists_bound_of_continuousOn hgc
   obtain ⟨A, B, s, hm⟩ := CountCurve.exists_moves h hne
   refine ⟨g, ext f a, ext f b, |K|+1, hD', by rw [ext_eq ha]; exact h.pos a ha,
-    fun x hx => isMinOn_iff.mp ha2 x hx, fun x hx => isMaxOn_iff.mp hb2 x hx, by positivity,
+    fun x hx => isMinOn_iff.mp ha2 x hx, fun x hx => isMaxOn_iff.mp hb2 x hx, ⟨b, hb, rfl⟩, by positivity,
     fun x hx => by linarith [hK x hx, le_abs_self K, Real.norm_eq_abs (g x)], hgc, ?_⟩
   by_contra! h0
   have h1 := hD'.ftc A B
