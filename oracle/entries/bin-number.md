@@ -94,8 +94,8 @@ the parabola $a$ times steeper multiplies the expected maximum by $a^{-1/3}$. Di
 cost $\frac13M$ there. So the training score improves by $M$ and the loss grows by $\frac13M$. The gap is $\frac43M$, which is four times the growth of the loss.
 With fixed cuts only the heights are fitted, the two parts are equal, and the factor is two.
 
-**The factor depends on the shape of the loss** (Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md), for the Brownian limit). Let $M(a)$ be the expected maximum of two-sided Brownian motion minus $a|u|^p$, with $p>\frac12$. Scaling gives $M(a)=a^{-1/(2p-1)}M(1)$, so the same
-argument gives the factor $2p$. For a fixed density this applies when $p>1$, since the window around the best cut then holds more and more observations. A smooth density has $p=2$ and factor four.
+**The factor depends on the shape of the loss** (Lean for the Brownian limit, [`meanMax_scale`](../lean/HistogramAIC/PowerFactor.lean), [`power_factor`](../lean/HistogramAIC/PowerFactor.lean)). Let $M(a)$ be the expected maximum of two-sided Brownian motion minus $a|u|^p$, with $p>\frac12$. Scaling gives $M(a)=a^{-1/(2p-1)}M(1)$, so the same
+argument gives the factor $2p$. In Lean it holds for every sequence of cuts whose score comes within a tolerance tending to zero of the maximum. For a fixed density this applies when $p>1$ (Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md)), since the window around the best cut then holds more and more observations. A smooth density has $p=2$ and factor four. For samples Lean covers only the example above.
 
 The case $p=1$ describes a jump that shrinks slowly as $n$ grows. Its factor is two, as in Ninomiya's AIC, which charges 6 per change point. At a jump of *fixed* size only finitely many observations lie in the window. The factor then depends
 on the jump, and was 1.6 to 2.0 (Simulation, [table](../reviews/fixed-count-cic-referee.md#findings)).

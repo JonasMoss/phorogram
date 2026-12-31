@@ -47,7 +47,6 @@ Small ones first, then M. Many are independent and can be done in any order.
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| B2 | [bin-number](../entries/bin-number.md) §1 | The factor for a loss of power p follows by scaling. | [`factor_four`](HistogramAIC/Linear.lean) (p = 2) | Brownian scaling for other p. | S | none |
 | B7 | [bin-number](../entries/bin-number.md) §2 | A least width of order n^(-2) where the perfect correction fails. | [`pair_regret`](HistogramAIC/SmallWidth.lean), [`pair_inputs`](HistogramAIC/SmallWidth.lean) | Two probability bounds: close pairs, and the scan. | S | none |
 | A1 | [attainment](../entries/attainment.md) §1 | The ten-observation example. | Nothing direct | A finite calculation. | S | none |
 | W2 | [width-and-price](../entries/width-and-price.md) §1 | The best constant over prices is at least K times the usual integral, with equality for 3x². | [`estimator_mise_limit`](Penalised/EdgeLimit.lean) | Scaling and one inequality. | S | none |
