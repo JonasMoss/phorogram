@@ -910,6 +910,7 @@ greedy	keep	oracle/reviews/greedy-starts-referee.md	1877	0
 project	keep	oracle/lean/QUEUE.md	3794	0
 oracle-loss	keep	oracle/simplify/README.md	127	0
 oracle-loss	keep	oracle/simplify/map.md	296	0
+oracle-loss	keep	oracle/simplify/natural-length.md	2081	0
 oracle-loss	deleted	oracle/simplify/oracle-formula.md	834	0
 survey	entry	oracle/survey.md	1644	1
 regular	proof	oracle/lean/RegularSecond/AIC/Example.lean	483	0
