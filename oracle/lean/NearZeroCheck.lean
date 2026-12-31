@@ -20,3 +20,19 @@ example : H1Density (fun x => 2*x) ∧ ∃ fit : ∀ n : ℕ, (Fin n → ℝ) �
 #check @powDens_h1
 #check @one_unit_fails
 #print axioms one_unit_fails
+
+/-- The density 2x and the price L + (11/3) log L + s, for the constant s = 0. -/
+example : H1Density (fun x => 2*x) ∧ ∃ E,
+    Extreme.Fast.AttainedFamily.Family id (Extreme.Fast.gap Extreme.Fast.SlopeSumPriceExample.width)
+      (fun n => (Extreme.Fast.countScale (Extreme.Fast.gap Extreme.Fast.SlopeSumPriceExample.width) n)⁻¹)
+      Extreme.Fast.SlopeSumPriceExample.width (fun x => 2*x) 1 E ∧
+    Tendsto (Extreme.Fast.AttainedFamily.scaledGap 0 (fun x => 2*x)
+      (fun n => (Extreme.Fast.countScale (Extreme.Fast.gap Extreme.Fast.SlopeSumPriceExample.width) n)⁻¹)
+      (Extreme.Fast.gap Extreme.Fast.SlopeSumPriceExample.width) E
+      (Extreme.Fast.AttainedFamily.prices (Extreme.Fast.gap Extreme.Fast.SlopeSumPriceExample.width) 0))
+      atTop atTop := ⟨ramp_h1,stated_price_fails 0⟩
+
+#check @price_fails
+#check @stated_price_fails
+#print axioms price_fails
+#print axioms stated_price_fails

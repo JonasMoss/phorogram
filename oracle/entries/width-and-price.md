@@ -254,10 +254,16 @@ near-maximisers. Put $B=L+\frac53\log L$.
   [StationaryExterior.discard](../lean/Penalised/FastStationaryExterior.lean)
   controls the entire loss of bins meeting [shrinking neighbourhoods of all stationary points](../notes/critical-optimum.md#removing-all-stationary-neighbourhoods-at-once).
   The sharp price for this larger class remains open.
-* **Why the positive floor matters** (Paper, no independent AI review).
-  For $f(x)=2x$ and $w=1/\lceil\sqrt n\rceil$, least-squares fitting with the
-  prescribed mixed KL loss admits one-unit fits for which the stated price
-  fails. See the [counterexample for polynomial densities](../notes/critical-optimum.md#counterexample-for-polynomial-densities).
+* **Why the positive floor matters** (Lean, [`stated_price_fails`](../lean/NearZero/Price.lean)).
+  The stated price fails for $f(x)=2x$. Take $w=n^{-1/2}$, least-squares fitting and the mixed KL loss.
+  For every constant $s$ there is a family of fits within one unit of the best score, one fit for each price, such that
+  the scaled expected loss at $L+\frac{11}3\log L+s$ exceeds its infimum over the prices by more than any multiple of $1/L$.
+  The same holds for every price sequence between $0$ and a multiple of $\log n$
+  ([`price_fails`](../lean/NearZero/Price.lean)). The reason is that near zero one can merge two bins of length about
+  $\frac12n^{-1/3}L^{-1/12}$ at almost no cost in score, and this changes the loss by much more than $1/L$.
+  No human has read this proof. For [other polynomial densities and powers](../notes/critical-optimum.md#counterexample-for-polynomial-densities)
+  the claim is Paper. One AI agent checked that proof for $2x$ only and found no error.
+
 **Estimates behind the best price** (Lean)
 
 | What | Lean | Explained in |
