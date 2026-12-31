@@ -11,7 +11,7 @@ noncomputable section
 namespace OracleCount.MenuOrder
 open SharpRisk MeshExcess GridGeneral
 
-variable {f f' : ℝ → ℝ} {n N : ℕ} {a b c d k R m : ℕ} {A : ℝ}
+variable {f f' : ℝ → ℝ} {σ : ℝ} {n N : ℕ} {a b c d k R m : ℕ} {A : ℝ}
 
 /-- The left block of cells, as a set of numbers. -/
 def lset (N k R : ℕ) : Set ℝ := Ico (gp N (k-R)) (gp N k)
@@ -90,20 +90,20 @@ theorem dev_split {Θ : Type*} [MeasurableSpace Θ] (ρ : Measure Θ) [IsProbabi
   ring
 
 /-- Hypotheses on the window. -/
-structure Window (f f' : ℝ → ℝ) (n N k R : ℕ) : Prop where
+structure Window (f f' : ℝ → ℝ) (σ : ℝ) (n N k R : ℕ) : Prop where
   dens : Dens f f'
   cells : 0 < N
-  many : N ≤ n
+  many : (N:ℝ) ≤ wid σ * n
   pos : 1 ≤ R
   left : R ≤ k
   right : k + R ≤ N
   reg : ∀ l ∈ Finset.Ico (k-R) (k+R), ∀ l' ∈ Finset.Ico (k-R) (k+R),
     0 < lev f n N l ∧ lev f n N l ≤ 5/4 * lev f n N l'
 
-variable (w : Window f f' n N k R)
+variable (w : Window f f' σ n N k R)
 include w
 
-theorem Window.n_pos : 0 < n := w.cells.trans_le w.many
+theorem Window.n_pos : 0 < n := pos_of_wid w.cells w.many
 
 theorem Window.lmass : 0 < (densLaw f).real (lset N k R) := by
   have := w.pos; have := w.left; have := w.right

@@ -8,7 +8,7 @@ noncomputable section
 namespace OracleCount.MenuOrder
 open SharpRisk MeshExcess GridGeneral GridH1
 
-variable {f f' : ℝ → ℝ} {n N m : ℕ} {A κ T : ℝ}
+variable {f f' : ℝ → ℝ} {σ : ℝ} {n N m : ℕ} {A κ T : ℝ}
 
 theorem chain_le (A : ℝ) (α g : ℕ → ℝ) (hN : 0 < N) :
     chainBase A α g N ≤ opt (base α g) N + (14*var α N + 1/N) := by
@@ -39,25 +39,26 @@ theorem cheap (hD : Dens f f') (hT : 1 ≤ T) (hn : (n:ℝ) = T^3) (hTN : T ≤ 
   · unfold top; nlinarith
 
 /-- Constant of one step. -/
-def cst (f' : ℝ → ℝ) : ℝ := 262 * top f' + 58016 * top f' + 28 * ((4*(400*top f')^2 + 48*cmo f' 2 +
-  clv f' (400*top f')) * top f') + 14 * (1184 * top f' + 2^16 * cbd f') +
-  144 * ((1 + 8*(cmo f' 3 * top f')) * top f')
+def cst (f' : ℝ → ℝ) (σ : ℝ) : ℝ := 262 * (wid σ * top f') + 58016 * top f' + 28 * ((4*(400*(wid σ * top f'))^2 + 48*cmo f' σ 2 * wid σ +
+  clv f' σ (400*(wid σ * top f'))) * top f') + 14 * (1184 * top f' + 2^16 * cbd f' σ) +
+  144 * ((1 + 8*(cmo f' σ 3 * top f')) * top f')
 
 /-- **One step.** -/
-theorem fine_step (hD : Dens f f') (h1 : ∀ x, 1 < x → f' x = 0) (hm : 0 < m) (hmn : 2*m ≤ n)
+theorem fine_step (hD : Dens f f') (h1 : ∀ x, 1 < x → f' x = 0) (hm : 0 < m) (hmn : ((2*m:ℕ):ℝ) ≤ wid σ * n)
     (hT : 1 ≤ T) (hn : (n:ℝ) = T^3) (hκ : 2^16 * T ≤ 2*m) :
     n * ∫ X, gridLoss f X m ∂iidLaw (densLaw f) n - n * ∫ X, gridLoss f X (2*m) ∂iidLaw (densLaw f) n ≤
-      cst f' * nu n (2*m) := by
+      cst f' σ * nu n (2*m) := by
   have hprob := hD.prob
   obtain ⟨N, hN⟩ : ∃ N, N = 2*m := ⟨_, rfl⟩
   rw [← hN] at hmn ⊢
   have hκ : 2^16 * T ≤ (N:ℝ) := by rw [hN]; push_cast; exact hκ
   have hN0 : 0 < N := by omega
-  have hn0 : 0 < n := by omega
+  have hn0 : 0 < n := pos_of_wid hN0 hmn
+  have hq := wid_ge σ
   have hT0 : 0 < T := by linarith
   have hN' : (0:ℝ) < N := by exact_mod_cast hN0
   have hN1 : (1:ℝ) ≤ N := by exact_mod_cast hN0
-  set A := 400 * top f' with hA
+  set A := 400 * (wid σ * top f') with hA
   set κ := √(N/T) with hκd
   have hκ2 : κ^2 = N/T := Real.sq_sqrt (by positivity)
   have hNκ : (N:ℝ) = T*κ^2 := by rw [hκ2]; field_simp
@@ -73,19 +74,25 @@ theorem fine_step (hD : Dens f f') (h1 : ∀ x, 1 < x → f' x = 0) (hm : 0 < m)
     rw [show L = 0 by omega] at hL2
     norm_num at hL2 hκ8; linarith
   set ν := nu n N with hν
-  have hν1 : 1 ≤ ν := nu_ge_one hN0 hmn
-  have hν0 : 0 < ν := by linarith
+  have hν0 : 0 < ν := nu_pos hn0 hN0
+  have hν1 : 1 ≤ wid σ * ν := by
+    have := nu_wide hN0 hmn
+    refine (one_le_sq_iff₀ (by positivity)).1 ?_
+    rw [mul_pow]
+    calc 1 ≤ ν^2 * wid σ := this
+      _ ≤ ν^2 * wid σ * wid σ := le_mul_of_one_le_right (by positivity) hq
+      _ = _ := by ring
   have hνκ : ν = T/κ := by
     rw [hν, nu, hn, hNκ]
     rw [show T^3/(T*κ^2) = (T/κ)^2 by field_simp]
     exact Real.sqrt_sq (by positivity)
   have hνT : ν ≤ T := by rw [hνκ]; exact div_le_self hT0.le hκ1
   have ht := top_ge f'
-  have hA1 : (0:ℝ) ≤ A := by rw [hA]; linarith
-  have hc2 := cmo_pos f' 2
-  have hc3 := cmo_pos f' 3
-  have hcb := cbd_pos f'
-  have hcl := clv_pos f' hA1
+  have hA1 : (0:ℝ) ≤ A := by rw [hA]; positivity
+  have hc2 := cmo_pos f' σ 2
+  have hc3 := cmo_pos f' σ 3
+  have hcb := cbd_pos f' σ
+  have hcl := clv_pos f' σ hA1
   set α := lev f n N with hα
   have hV := var_nonneg α N
   have hV1 : var α N ≤ 2 * top f' * ν := var_lev hD hN0 h1
@@ -147,17 +154,20 @@ theorem fine_step (hD : Dens f f') (h1 : ∀ x, 1 < x → f' x = 0) (hm : 0 < m)
       _ = 1184 * top f' * ν := by rw [hνκ, hNκ]; field_simp; ring
   have b3 : Er ≤ 1184 * top f' * ν := (le_mul_of_one_le_left hEr0 hκ1).trans b2
   have b4 : (N:ℝ)/κ^3 = ν := by rw [hνκ, hNκ]; field_simp
-  have b5 : Ew ≤ (4*A^2 + 48*cmo f' 2 + clv f' A) * (2 * top f' * ν) + 1184 * top f' * ν +
-      2^16 * cbd f' * ν := by
+  have b5 : Ew ≤ (4*A^2 + 48*cmo f' σ 2 * wid σ + clv f' σ A) * (2 * top f' * ν) + 1184 * top f' * ν +
+      2^16 * cbd f' σ * ν := by
     rw [b4] at hw
-    have h2 : 48*cmo f' 2/ν ≤ 48*cmo f' 2 := div_le_self (by positivity) hν1
-    have h3 : (4*A^2 + 48*cmo f' 2/ν + clv f' A) * var α N ≤
-        (4*A^2 + 48*cmo f' 2 + clv f' A) * (2 * top f' * ν) := by gcongr
+    have h2 : 48*cmo f' σ 2/ν ≤ 48*cmo f' σ 2 * wid σ := by
+      rw [div_le_iff₀ hν0]
+      have := mul_le_mul_of_nonneg_left hν1 (show 0 ≤ 48*cmo f' σ 2 by positivity)
+      linarith
+    have h3 : (4*A^2 + 48*cmo f' σ 2/ν + clv f' σ A) * var α N ≤
+        (4*A^2 + 48*cmo f' σ 2 * wid σ + clv f' σ A) * (2 * top f' * ν) := by gcongr
     change Ew ≤ _ + κ * Er + _ at hw
     linarith
-  have b6 : Ev ≤ (1 + 8*(cmo f' 3 * top f')) * (2 * top f' * ν) :=
+  have b6 : Ev ≤ (1 + 8*(cmo f' σ 3 * top f')) * (2 * top f' * ν) :=
     hv.trans (mul_le_mul_of_nonneg_left hV1 (by positivity))
-  have b7 : Ec/(N:ℝ)^2 ≤ 33 * top f' * ν := by
+  have b7 : Ec/(N:ℝ)^2 ≤ 33 * top f' * (wid σ * ν) := by
     have hTN : T ≤ N := by linarith
     have : T/(N:ℝ)^2 ≤ 1 := by
       rw [div_le_one (by positivity)]
@@ -187,12 +197,15 @@ theorem fine_step (hD : Dens f f') (h1 : ∀ x, 1 < x → f' x = 0) (hm : 0 < m)
     integral_add' (ir.const_mul 49) (iv.const_mul 72)] at h2
   simp only [integral_const_mul, integral_div, integral_const, probReal_univ, one_smul] at h2
   change _ ≤ _ + (_ + (_ + (6*(Ec/(N:ℝ)^2) + (14*Ew + (49*Er + 72*Ev))))) at h2
-  have hs1 : 1/(N:ℝ) ≤ top f' * ν := by nlinarith
-  have e : cst f' * ν = 262 * top f' * ν + 58016 * top f' * ν + 14 * ((4*A^2 + 48*cmo f' 2 +
-      clv f' A) * (2 * top f' * ν) + 1184 * top f' * ν + 2^16 * cbd f' * ν) +
-      72 * ((1 + 8*(cmo f' 3 * top f')) * (2 * top f' * ν)) := by unfold cst; rw [← hA]; ring
+  have hs1 : 1/(N:ℝ) ≤ top f' * (wid σ * ν) :=
+    hinv.trans (one_le_mul_of_one_le_of_one_le (by linarith) hν1)
+  have e : cst f' σ * ν = 262 * (top f' * (wid σ * ν)) + 58016 * top f' * ν + 14 *
+      ((4*A^2 + 48*cmo f' σ 2 * wid σ + clv f' σ A) * (2 * top f' * ν) + 1184 * top f' * ν + 2^16 * cbd f' σ * ν) +
+      72 * ((1 + 8*(cmo f' σ 3 * top f')) * (2 * top f' * ν)) := by unfold cst; rw [← hA]; ring
   rw [e]
   have : 0 < top f' * ν := by positivity
+  have : top f' * ν ≤ top f' * (wid σ * ν) := by
+    refine mul_le_mul_of_nonneg_left (le_mul_of_one_le_left hν0.le hq) (by linarith)
   linarith
 
 end OracleCount.MenuOrder

@@ -8,7 +8,7 @@ noncomputable section
 namespace OracleCount.MenuOrder
 open SharpRisk MeshExcess GridGeneral
 
-variable {f f' : ℝ → ℝ} {n N : ℕ} {k m L p : ℕ} {A Λ : ℝ}
+variable {f f' : ℝ → ℝ} {σ : ℝ} {n N : ℕ} {k m L p : ℕ} {A Λ : ℝ}
 
 theorem cell2_pow (g : ℕ → ℝ) (k p : ℕ) :
     cell2 g k ^ p ≤ 2^(p-1) * (g (k-1) ^ (2*p) + g k ^ (2*p)) := by
@@ -28,12 +28,12 @@ theorem cell2_int (hD : Dens f f') (hn : 0 < n) (hk : k ∈ Finset.Ico 1 N) (p :
   rw [Real.norm_of_nonneg (by positivity)]
   exact cell2_pow _ _ _
 
-theorem cell2_mean (hD : Dens f f') (hNn : N ≤ n) (hk : k ∈ Finset.Ico 1 N) (hp : p ≠ 0) :
-    ∫ X, cell2 (noi f X N) k ^ p ∂iidLaw (densLaw f) n ≤ 2^(p-1) * (cmo f' p *
-      (lev f n N (k-1) / nu n N) + cmo f' p * (lev f n N k / nu n N)) := by
+theorem cell2_mean (hD : Dens f f') (hNn : (N:ℝ) ≤ wid σ * n) (hk : k ∈ Finset.Ico 1 N) (hp : p ≠ 0) :
+    ∫ X, cell2 (noi f X N) k ^ p ∂iidLaw (densLaw f) n ≤ 2^(p-1) * (cmo f' σ p *
+      (lev f n N (k-1) / nu n N) + cmo f' σ p * (lev f n N k / nu n N)) := by
   have hk' := Finset.mem_Ico.1 hk
   have hN : 0 < N := by omega
-  have hn : 0 < n := by omega
+  have hn : 0 < n := pos_of_wid (by omega) hNn
   have i1 := cell_int hD hn hN (show k-1 < N by omega) (2*p)
   have i2 := cell_int hD hn hN hk'.2 (2*p)
   refine (integral_mono (cell2_int hD hn hk p) ((i1.add i2).const_mul (2^(p-1)))
@@ -47,11 +47,11 @@ theorem lev_le (hD : Dens f f') (hn : 0 < n) {l : ℕ} (hl : l < N) :
   rw [← cell_mean (nu_pos hn (by omega))]
   exact ⟨cmean_nonneg hD l.lt_succ_self, cmean_le hD (by omega) l.lt_succ_self hl⟩
 
-theorem cell2_mean' (hD : Dens f f') (hNn : N ≤ n) (hk : k ∈ Finset.Ico 1 N) (hp : p ≠ 0) :
-    ∫ X, cell2 (noi f X N) k ^ p ∂iidLaw (densLaw f) n ≤ 2^p * (cmo f' p * top f') := by
+theorem cell2_mean' (hD : Dens f f') (hNn : (N:ℝ) ≤ wid σ * n) (hk : k ∈ Finset.Ico 1 N) (hp : p ≠ 0) :
+    ∫ X, cell2 (noi f X N) k ^ p ∂iidLaw (densLaw f) n ≤ 2^p * (cmo f' σ p * top f') := by
   have hk' := Finset.mem_Ico.1 hk
-  have hn : 0 < n := by omega
-  have hc := cmo_pos f' p
+  have hn : 0 < n := pos_of_wid (by omega) hNn
+  have hc := cmo_pos f' σ p
   refine (cell2_mean hD hNn hk hp).trans ?_
   have h1 := mul_le_mul_of_nonneg_left (lev_le hD hn (show k-1 < N by omega)).2 hc.le
   have h2 := mul_le_mul_of_nonneg_left (lev_le hD hn hk'.2).2 hc.le
@@ -60,18 +60,18 @@ theorem cell2_mean' (hD : Dens f f') (hNn : N ≤ n) (hk : k ∈ Finset.Ico 1 N)
   exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
 
 /-- Both blocks are calm with large probability. -/
-theorem calm_tail (hD : Dens f f') (hNn : N ≤ n) (hA : 1 ≤ A) (h1 : 16^L < k) (h2 : k + 16^L < N) :
+theorem calm_tail (hD : Dens f f') (hNn : (N:ℝ) ≤ wid σ * n) (hA : 1 ≤ A) (h1 : 16^L < k) (h2 : k + 16^L < N) :
     (iidLaw (densLaw f) n).real {X | noi f X N ∉ calmL A k L} ≤
-      2*(cmo f' 16 * top f') * (1/2^(16*L))^2 := by
+      2*(cmo f' σ 16 * top f') * (1/2^(16*L))^2 := by
   have hprob := hD.prob
   have hN : 0 < N := (Nat.zero_le _).trans_lt h2
-  have hn : 0 < n := by omega
+  have hn : 0 < n := pos_of_wid hN hNn
   have p1 : 0 < 16^L := by positivity
-  have hc := cmo_pos f' 16
+  have hc := cmo_pos f' σ 16
   have ht := top_ge f'
   have key {i j : ℕ} (hij : j = i + 16^L) (hj : j ≤ N) : (iidLaw (densLaw f) n).real
       {X | A*8^L ≤ |psum (noi f X N) j - psum (noi f X N) i|} ≤
-      cmo f' 16 * top f' * (1/2^(16*L))^2 := by
+      cmo f' σ 16 * top f' * (1/2^(16*L))^2 := by
     have h3 := noi_pow hD hN hNn (show i < j by omega) hj (p := 16) (by norm_num)
     have h4 := even_tail (x := A*8^L) (noi_int hD hn hN (show i ≤ j by omega) hj (2*16))
       (by positivity) h3
@@ -85,8 +85,8 @@ theorem calm_tail (hD : Dens f f') (hNn : N ≤ n) (hA : 1 ≤ A) (h1 : 16^L < k
       rw [div_pow, one_pow, ← pow_mul, ← pow_mul]; ring_nf
     rw [e1, e2, mul_pow A, e3, e4, div_le_iff₀ (by positivity)]
     have h5 : (1:ℝ) ≤ A^(2*16) := one_le_pow₀ hA
-    have h6 : 0 ≤ cmo f' 16 * top f' * (2^L)^64 := by positivity
-    calc _ ≤ cmo f' 16 * top f' * (2^L)^64 * A^(2*16) := le_mul_of_one_le_right h6 h5
+    have h6 : 0 ≤ cmo f' σ 16 * top f' * (2^L)^64 := by positivity
+    calc _ ≤ cmo f' σ 16 * top f' * (2^L)^64 * A^(2*16) := le_mul_of_one_le_right h6 h5
       _ = _ := by field_simp
   have t1 := key (i := k-16^L) (j := k) (Nat.sub_add_cancel h1.le).symm (by omega)
   have t2 := key (i := k) (j := k+16^L) rfl h2.le
@@ -99,10 +99,10 @@ theorem calm_tail (hD : Dens f f') (hNn : N ≤ n) (hA : 1 ≤ A) (h1 : 16^L < k
   · rw [rsum, ← psum_noi_sub _ _ (Nat.le_add_right _ _)] at h; exact h.le
 
 /-- Constant for the bad points. -/
-def cbd (f' : ℝ → ℝ) : ℝ := (2^10 * cmo f' 10 + 2^4 * cmo f' 4 + 2 * cmo f' 16) * top f'
+def cbd (f' : ℝ → ℝ) (σ : ℝ) : ℝ := (2^10 * cmo f' σ 10 + 2^4 * cmo f' σ 4 + 2 * cmo f' σ 16) * top f'
 
-theorem cbd_pos (f' : ℝ → ℝ) : 0 < cbd f' := by
-  have := cmo_pos f' 10; have := cmo_pos f' 4; have := cmo_pos f' 16; have := top_ge f'
+theorem cbd_pos (f' : ℝ → ℝ) (σ : ℝ) : 0 < cbd f' σ := by
+  have := cmo_pos f' σ 10; have := cmo_pos f' σ 4; have := cmo_pos f' σ 16; have := top_ge f'
   unfold cbd; positivity
 
 theorem bad_meas (A : ℝ) (Re : ℕ → Prop) (M k L : ℕ) : MeasurableSet (badL A Re M k L) := by
@@ -114,17 +114,17 @@ theorem bad_meas (A : ℝ) (Re : ℕ → Prop) (M k L : ℕ) : MeasurableSet (ba
     ((MeasurableSet.const _).inter ((MeasurableSet.const _).inter (calmL_measurable _ _ _).compl)))
 
 /-- **One bad point.** -/
-theorem bad_mean (hD : Dens f f') (hNn : N ≤ n) (hA : 1 ≤ A) (Re : ℕ → Prop)
+theorem bad_mean (hD : Dens f f') (hNn : (N:ℝ) ≤ wid σ * n) (hA : 1 ≤ A) (Re : ℕ → Prop)
     (hk : k ∈ Finset.Ico 1 N) :
     Integrable (fun X => (badL A Re N k L).indicator (fun g => cell2 g k ^ 2) (noi f X N))
       (iidLaw (densLaw f) n) ∧
     ∫ X, (badL A Re N k L).indicator (fun g => cell2 g k ^ 2) (noi f X N) ∂iidLaw (densLaw f) n ≤
-      (if Re k then 0 else 2 * cmo f' 2 * ((lev f n N (k-1) + lev f n N k) / nu n N)) +
-        cbd f' * (1/2^(16*L)) := by
+      (if Re k then 0 else 2 * cmo f' σ 2 * ((lev f n N (k-1) + lev f n N k) / nu n N)) +
+        cbd f' σ * (1/2^(16*L)) := by
   have hprob := hD.prob
   have hk' := Finset.mem_Ico.1 hk
   have hN : 0 < N := by omega
-  have hn : 0 < n := by omega
+  have hn : 0 < n := pos_of_wid (by omega) hNn
   have hz := noi_meas f n N
   have hc : Measurable fun g : ℕ → ℝ => cell2 g k ^ 2 := by unfold cell2; fun_prop
   set P := iidLaw (densLaw f) n
@@ -138,10 +138,10 @@ theorem bad_mean (hD : Dens f f') (hNn : N ≤ n) (hA : 1 ≤ A) (Re : ℕ → P
     simp only [E]; split_ifs
     · exact hz (calmL_measurable A k L).compl
     · exact MeasurableSet.empty
-  have hEp : P.real E ≤ 2*(cmo f' 16 * top f') * s^2 := by
+  have hEp : P.real E ≤ 2*(cmo f' σ 16 * top f') * s^2 := by
     simp only [E]; split_ifs with h
     · exact calm_tail hD hNn hA h.1 h.2
-    · have := cmo_pos f' 16; have := top_ge f'
+    · have := cmo_pos f' σ 16; have := top_ge f'
       rw [measureReal_empty]; positivity
   have iE : Integrable (E.indicator fun _ => (1:ℝ)) P := (integrable_const _).indicator hE
   let B (X : Fin n → ℝ) : ℝ := (if Re k then 0 else 1) * cell2 (noi f X N) k ^ 2 +
@@ -202,10 +202,10 @@ theorem bad_mean (hD : Dens f f') (hNn : N ≤ n) (hA : 1 ≤ A) (Re : ℕ → P
   have m10 := mul_le_mul_of_nonneg_left (cell2_mean' hD hNn hk (p := 10) (by norm_num)) hs0.le
   have m4 := mul_le_mul_of_nonneg_left (cell2_mean' hD hNn hk (p := 4) (by norm_num)) hs0.le
   have mE := mul_le_mul_of_nonneg_left hEp (inv_pos.2 hs0).le
-  have e5 : s⁻¹ * (2*(cmo f' 16 * top f') * s^2) = 2*(cmo f' 16 * top f') * s := by field_simp
+  have e5 : s⁻¹ * (2*(cmo f' σ 16 * top f') * s^2) = 2*(cmo f' σ 16 * top f') * s := by field_simp
   rw [e5] at mE
   have m1 : (if Re k then 0 else 1) * ∫ X, cell2 (noi f X N) k ^ 2 ∂P ≤
-      if Re k then 0 else 2 * cmo f' 2 * ((lev f n N (k-1) + lev f n N k) / nu n N) := by
+      if Re k then 0 else 2 * cmo f' σ 2 * ((lev f n N (k-1) + lev f n N k) / nu n N) := by
     split_ifs
     · simp
     · rw [one_mul]; refine m2.trans (le_of_eq ?_); norm_num; ring

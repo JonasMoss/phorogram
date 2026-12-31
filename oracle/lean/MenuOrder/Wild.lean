@@ -8,7 +8,7 @@ noncomputable section
 namespace OracleCount.MenuOrder
 open SharpRisk MeshExcess GridGeneral
 
-variable {f f' : ℝ → ℝ} {n N : ℕ} {a b c d k m p : ℕ} {A : ℝ}
+variable {f f' : ℝ → ℝ} {σ : ℝ} {n N : ℕ} {a b c d k m p : ℕ} {A : ℝ}
 
 theorem calmL_measurable (A : ℝ) (k m : ℕ) : MeasurableSet (calmL A k m) := calm_measurable _ _ _
 
@@ -18,22 +18,24 @@ theorem rareL_measurable (A : ℝ) (k m : ℕ) : MeasurableSet (rareL A k m) := 
   · exact (calmL_measurable _ _ _).compl
 
 /-- Constant for the tail. -/
-def cwild (f' : ℝ → ℝ) (A : ℝ) : ℝ := (2*32).factorial * 3 * (top f' + A)^32 / (3/8*A)^(2*32)
+def cwild (f' : ℝ → ℝ) (σ : ℝ) (A : ℝ) : ℝ := (2*32).factorial * 3 * (wid σ * (top f' + A))^32 / (3/8*A)^(2*32)
 
-theorem cwild_nonneg (f' : ℝ → ℝ) (hA : 0 ≤ A) : 0 ≤ cwild f' A := by
-  have := top_ge f'; unfold cwild; positivity
+theorem cwild_nonneg (f' : ℝ → ℝ) (σ : ℝ) (hA : 0 ≤ A) : 0 ≤ cwild f' σ A := by
+  have := top_ge f'; have := wid_ge σ; unfold cwild; positivity
 
 /-- The sum over a part of a block. -/
-theorem part_tail (w : Window f f' n N k (16^(p+1))) (hA : 0 < A) {X : Fin n → ℝ}
+theorem part_tail (w : Window f f' σ n N k (16^(p+1))) (hA : 0 < A) {X : Fin n → ℝ}
     (hX : noi f X N ∈ calmL A k (p+1))
     (hcd : (c = k-16^(p+1) ∧ k = d) ∨ (k = c ∧ d = k+16^(p+1))) (ha : c ≤ a) (hb : b ≤ d)
     (hab : b = a + 16^p) :
     (freshLaw f n N k (16^(p+1))).real {Y | A*8^p < |psum (noi f (fresh N k (16^(p+1)) X Y) N) b -
-      psum (noi f (fresh N k (16^(p+1)) X Y) N) a|} ≤ cwild f' A * ((1/2:ℝ)^(32*p))^2 := by
+      psum (noi f (fresh N k (16^(p+1)) X Y) N) a|} ≤ cwild f' σ A * ((1/2:ℝ)^(32*p))^2 := by
   have hprob := w.fresh_prob
   have h16 : 0 < 16^p := by positivity
   obtain ⟨S, δ, -, h2, h3, h4, h5⟩ := fresh_noise w hA.le (by omega) hX hcd ha (by omega) hb
   have ht := top_ge f'
+  have hq := wid_ge σ
+  have hqt : 2 ≤ wid σ * top f' := by nlinarith
   have e : (b:ℝ) - a = 16^p := by rw [hab]; push_cast; ring
   have e2 : (16:ℝ)^p = 2^p*8^p := by rw [← mul_pow]; norm_num
   rw [e] at h3
@@ -53,7 +55,7 @@ theorem part_tail (w : Window f f' n N k (16^(p+1))) (hA : 0 < A) {X : Fin n →
     change 3/8*A*8^p ≤ |S Y|
     linarith
   refine h7.trans (h6.trans (le_of_eq ?_))
-  rw [mul_pow (top f' + A), mul_pow (3/8*A), cwild]
+  rw [mul_pow (wid σ * (top f' + A)), mul_pow (3/8*A), cwild]
   have e3 : ((8:ℝ)^p)^(2*32) = (16^p)^32 * (4^p)^32 := by
     rw [← mul_pow, ← mul_pow, pow_mul]
     congr 1
@@ -64,12 +66,12 @@ theorem part_tail (w : Window f f' n N k (16^(p+1))) (hA : 0 < A) {X : Fin n →
   rw [e3, e4]
   field_simp
 
-theorem wild_le (w : Window f f' n N k (16^m)) (hA : 0 < A) (hm : 1 ≤ m) {X : Fin n → ℝ}
+theorem wild_le (w : Window f f' σ n N k (16^m)) (hA : 0 < A) (hm : 1 ≤ m) {X : Fin n → ℝ}
     (hX : noi f X N ∈ calmL A k m) :
     (freshLaw f n N k (16^m)).real {Y | noi f (fresh N k (16^m) X Y) N ∈ rareL A k m} ≤
-      (1 + 2*cwild f' A) * ((1/2:ℝ)^(32*(m-1)))^2 := by
+      (1 + 2*cwild f' σ A) * ((1/2:ℝ)^(32*(m-1)))^2 := by
   have hprob := w.fresh_prob
-  have hc := cwild_nonneg f' hA.le
+  have hc := cwild_nonneg f' σ hA.le
   rcases Nat.lt_or_ge m 2 with h | h
   · have : m = 1 := by omega
     subst this
@@ -91,24 +93,24 @@ theorem wild_le (w : Window f f' n N k (16^m)) (hA : 0 < A) (hm : 1 ≤ m) {X : 
     · rw [rsum, ← psum_noi_sub _ _ (Nat.le_add_right _ _)] at h; exact h
   · have h0 : 0 ≤ ((1/2:ℝ)^(32*p))^2 := by positivity
     generalize ((1/2:ℝ)^(32*p))^2 = x at h0 ⊢
-    generalize cwild f' A = C
+    generalize cwild f' σ A = C
     linarith
 
 /-- Constant of the fourth moment. -/
-def cfo (f' : ℝ → ℝ) (A : ℝ) : ℝ := 8 * (1 + 16 * cfr f' A 4)
+def cfo (f' : ℝ → ℝ) (σ : ℝ) (A : ℝ) : ℝ := 8 * (1 + 16 * cfr f' σ A 4)
 
-theorem wsq_fourth (w : Window f f' n N k (16^m)) (hA : 0 < A) (hm : 1 ≤ m) {X : Fin n → ℝ}
+theorem wsq_fourth (w : Window f f' σ n N k (16^m)) (hA : 0 < A) (hm : 1 ≤ m) {X : Fin n → ℝ}
     (hX : noi f X N ∈ calmL A k m) :
     Integrable (fun Y => (1 + wsq k (16^m) (noi f (fresh N k (16^m) X Y) N))^4)
       (freshLaw f n N k (16^m)) ∧
     ∫ Y, (1 + wsq k (16^m) (noi f (fresh N k (16^m) X Y) N))^4 ∂freshLaw f n N k (16^m) ≤
-      cfo f' A * ((16:ℝ)^m)^4 := by
+      cfo f' σ A * ((16:ℝ)^m)^4 := by
   have hprob := w.fresh_prob
   set ρ := freshLaw f n N k (16^m)
   have h := fun l (hl : l ∈ Finset.Ico (k-16^m) (k+16^m)) =>
     fresh_pow w hA.le hm hX hl (show 4 ≠ 0 by norm_num)
   have hR := w.left
-  have hc := cfr_nonneg f' hA.le 4
+  have hc := cfr_nonneg f' σ hA.le 4
   set Zn : (Fin n → ℝ × ℝ) → ℕ → ℝ := fun Y => noi f (fresh N k (16^m) X Y) N
   have hs : Integrable (fun Y => ∑ l ∈ Finset.Ico (k-16^m) (k+16^m), Zn Y l ^ (2*4)) ρ :=
     integrable_finsetSum _ fun l hl => (h l hl).1
@@ -131,23 +133,23 @@ theorem wsq_fourth (w : Window f f' n N k (16^m)) (hA : 0 < A) (hm : 1 ≤ m) {X
   have hr : (1:ℝ) ≤ ((16:ℝ)^m)^4 := one_le_pow₀ (one_le_pow₀ (by norm_num))
   push_cast at h2 ⊢
   have h3 := mul_le_mul_of_nonneg_left h2 (show 0 ≤ (2*(16:ℝ)^m)^3 by positivity)
-  have e : (2*(16:ℝ)^m)^3 * (2*16^m*cfr f' A 4) = 16*cfr f' A 4*(16^m)^4 := by ring
+  have e : (2*(16:ℝ)^m)^3 * (2*16^m*cfr f' σ A 4) = 16*cfr f' σ A 4*(16^m)^4 := by ring
   rw [e] at h3
   unfold cfo
-  calc _ ≤ 8*(1 + 16*cfr f' A 4*(16^m)^4) := by linarith
+  calc _ ≤ 8*(1 + 16*cfr f' σ A 4*(16^m)^4) := by linarith
     _ ≤ _ := by nlinarith
 
 /-- Constant of the inner mean. -/
-def cinn (f' : ℝ → ℝ) (A : ℝ) : ℝ := cfo f' A + (1 + 2*cwild f' A)
+def cinn (f' : ℝ → ℝ) (σ : ℝ) (A : ℝ) : ℝ := cfo f' σ A + (1 + 2*cwild f' σ A)
 
-theorem cinn_pos (f' : ℝ → ℝ) (hA : 0 ≤ A) : 0 < cinn f' A := by
-  have := cfr_nonneg f' hA 4; have := cwild_nonneg f' hA; unfold cinn cfo; positivity
+theorem cinn_pos (f' : ℝ → ℝ) (σ : ℝ) (hA : 0 ≤ A) : 0 < cinn f' σ A := by
+  have := cfr_nonneg f' σ hA 4; have := cwild_nonneg f' σ hA; unfold cinn cfo; positivity
 
-theorem inner_le (w : Window f f' n N k (16^m)) (hA : 0 < A) (hm : 1 ≤ m) {X : Fin n → ℝ}
+theorem inner_le (w : Window f f' σ n N k (16^m)) (hA : 0 < A) (hm : 1 ≤ m) {X : Fin n → ℝ}
     (hX : noi f X N ∈ calmL A k m) :
     ∫ Y, (1 + wsq k (16^m) (noi f (fresh N k (16^m) X Y) N))^2 *
       (if noi f (fresh N k (16^m) X Y) N ∈ rareL A k m then 1 else 0) ∂freshLaw f n N k (16^m) ≤
-      cinn f' A * (1/2:ℝ)^(32*(m-1)) * ((16:ℝ)^m)^4 := by
+      cinn f' σ A * (1/2:ℝ)^(32*(m-1)) * ((16:ℝ)^m)^4 := by
   have hprob := w.fresh_prob
   set ρ := freshLaw f n N k (16^m)
   set Zn : (Fin n → ℝ × ℝ) → ℕ → ℝ := fun Y => noi f (fresh N k (16^m) X Y) N with hZn
@@ -183,10 +185,10 @@ theorem inner_le (w : Window f f' n N k (16^m)) (hA : 0 < A) (hm : 1 ≤ m) {X :
   rw [integral_add (hi.const_mul s) (hEi.const_mul s⁻¹), integral_const_mul, integral_const_mul]
   have h1 := mul_le_mul_of_nonneg_left hle hs0.le
   have h2 := mul_le_mul_of_nonneg_left hp (inv_pos.2 hs0).le
-  have h3 : s⁻¹ * ((1 + 2*cwild f' A) * s^2) = (1 + 2*cwild f' A) * s := by field_simp
+  have h3 : s⁻¹ * ((1 + 2*cwild f' σ A) * s^2) = (1 + 2*cwild f' σ A) * s := by field_simp
   have h4 : (1:ℝ) ≤ ((16:ℝ)^m)^4 := one_le_pow₀ (one_le_pow₀ (by norm_num))
-  have h5 : (1 + 2*cwild f' A) * s ≤ (1 + 2*cwild f' A) * s * ((16:ℝ)^m)^4 := by
-    have := cwild_nonneg f' hA.le
+  have h5 : (1 + 2*cwild f' σ A) * s ≤ (1 + 2*cwild f' σ A) * s * ((16:ℝ)^m)^4 := by
+    have := cwild_nonneg f' σ hA.le
     exact le_mul_of_one_le_right (by positivity) h4
   unfold cinn
   linarith

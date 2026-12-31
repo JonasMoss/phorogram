@@ -7,7 +7,7 @@ noncomputable section
 namespace OracleCount.MenuOrder
 open SharpRisk MeshExcess GridGeneral
 
-variable {f f' : ℝ → ℝ} {n N : ℕ} {a b c d k m R : ℕ} {A : ℝ}
+variable {f f' : ℝ → ℝ} {σ : ℝ} {n N : ℕ} {a b c d k m R : ℕ} {A : ℝ}
 
 /-- Markov's inequality for an even moment. -/
 theorem even_tail {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -21,7 +21,7 @@ theorem even_tail {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabil
   have := pow_le_pow_left₀ hx.le (mem_ofPred.1 hω) (2*p)
   rwa [Even.pow_abs (even_two_mul p)] at this
 
-theorem ae_inside (w : Window f f' n N k R) : ∀ᵐ Y ∂freshLaw f n N k R, Inside N k R Y := by
+theorem ae_inside (w : Window f f' σ n N k R) : ∀ᵐ Y ∂freshLaw f n N k R, Inside N k R Y := by
   have := w.dens.prob
   have := w.new_prob
   have p1 := cond_isProbabilityMeasure w.lne
@@ -50,18 +50,18 @@ theorem fresh_meas (N k R : ℕ) (X : Fin n → ℝ) : Measurable (fresh (n := n
   (redraw_measurable (n := n) measurableSet_Ico measurableSet_Ico).comp measurable_prodMk_left
 
 /-- Constant for the moments of one new cell. -/
-def cfr (f' : ℝ → ℝ) (A : ℝ) (p : ℕ) : ℝ := 2^(2*p) * ((2*p).factorial * 3 * (top f' + A)^p + A^(2*p))
+def cfr (f' : ℝ → ℝ) (σ : ℝ) (A : ℝ) (p : ℕ) : ℝ := 2^(2*p) * ((2*p).factorial * 3 * (wid σ * (top f' + A))^p + A^(2*p))
 
-theorem cfr_nonneg (f' : ℝ → ℝ) (hA : 0 ≤ A) (p : ℕ) : 0 ≤ cfr f' A p := by
-  have := top_ge f'; unfold cfr; positivity
+theorem cfr_nonneg (f' : ℝ → ℝ) (σ : ℝ) (hA : 0 ≤ A) (p : ℕ) : 0 ≤ cfr f' σ A p := by
+  have := top_ge f'; have := wid_ge σ; unfold cfr; positivity
 
-variable (w : Window f f' n N k (16^m)) (hA : 0 ≤ A) (hm : 1 ≤ m) {X : Fin n → ℝ}
+variable (w : Window f f' σ n N k (16^m)) (hA : 0 ≤ A) (hm : 1 ≤ m) {X : Fin n → ℝ}
   (hX : noi f X N ∈ calmL A k m)
 include w hA hm hX
 
 theorem fresh_pow {l : ℕ} (hl : l ∈ Finset.Ico (k-16^m) (k+16^m)) {p : ℕ} (hp : p ≠ 0) :
     Integrable (fun Y => noi f (fresh N k (16^m) X Y) N l ^ (2*p)) (freshLaw f n N k (16^m)) ∧
-      ∫ Y, noi f (fresh N k (16^m) X Y) N l ^ (2*p) ∂freshLaw f n N k (16^m) ≤ cfr f' A p := by
+      ∫ Y, noi f (fresh N k (16^m) X Y) N l ^ (2*p) ∂freshLaw f n N k (16^m) ≤ cfr f' σ A p := by
   have hprob := w.fresh_prob
   obtain ⟨S, δ, -, h2, h3, h4, h5⟩ := fresh_cell w hA hm hX hl
   have e : (fun Y => (S Y + δ)^(2*p)) =ᵐ[freshLaw f n N k (16^m)]
@@ -94,11 +94,13 @@ theorem fresh_pow {l : ℕ} (hl : l ∈ Finset.Ico (k-16^m) (k+16^m)) {p : ℕ} 
   simp only [integral_const, probReal_univ, one_smul]
   linarith [h4 p hp]
 
-theorem fresh_flag {l : ℕ} (hl : l ∈ Finset.Ico (k-16^m) (k+16^m)) (h400 : A = 400 * top f') :
+theorem fresh_flag {l : ℕ} (hl : l ∈ Finset.Ico (k-16^m) (k+16^m)) (h400 : A = 400 * (wid σ * top f')) :
     (freshLaw f n N k (16^m)).real {Y | A < |noi f (fresh N k (16^m) X Y) N l|} ≤ 1/8 := by
   have hprob := w.fresh_prob
   obtain ⟨S, δ, -, h2, h3, h4, h5⟩ := fresh_cell w hA hm hX hl
   have ht := top_ge f'
+  have hq := wid_ge σ
+  have hqt : 2 ≤ wid σ * top f' := by nlinarith
   have hA0 : 0 < A := by rw [h400]; linarith
   have h6 := even_tail (S := S) (p := 1) (x := 3/8*A) (h2 (fun y => y^(2*1)) (by fun_prop))
     (by positivity) (h4 1 one_ne_zero)
@@ -114,13 +116,19 @@ theorem fresh_flag {l : ℕ} (hl : l ∈ Finset.Ico (k-16^m) (k+16^m)) (h400 : A
   refine h7.trans (h6.trans ?_)
   rw [div_le_iff₀ (by positivity)]
   norm_num [Nat.factorial]
-  rw [h400]
+  have k1 : wid σ * A ≤ A^2/800 := by
+    have : 800 * wid σ ≤ A := by rw [h400]; nlinarith
+    have := mul_le_mul_of_nonneg_right this hA0.le
+    linarith [sq A]
+  have k2 : wid σ * top f' = A/400 := by rw [h400]; ring
+  rw [mul_add, k2]
+  have : 800 ≤ A := by rw [h400]; linarith
   nlinarith
 
 theorem fresh_wsq : Integrable (fun Y => wsq k (16^m) (noi f (fresh N k (16^m) X Y) N))
       (freshLaw f n N k (16^m)) ∧
     ∫ Y, wsq k (16^m) (noi f (fresh N k (16^m) X Y) N) ∂freshLaw f n N k (16^m) ≤
-      2*((16^m:ℕ):ℝ) * cfr f' A 1 := by
+      2*((16^m:ℕ):ℝ) * cfr f' σ A 1 := by
   have h := fun l (hl : l ∈ Finset.Ico (k-16^m) (k+16^m)) =>
     fresh_pow w hA hm hX hl one_ne_zero
   simp only [mul_one] at h
@@ -133,12 +141,12 @@ theorem fresh_wsq : Integrable (fun Y => wsq k (16^m) (noi f (fresh N k (16^m) X
   push_cast; ring
 
 /-- Constant for the size of the new noise. -/
-def csz (f' : ℝ → ℝ) (A : ℝ) : ℝ := 8 * (cfr f' A 1 + 1)
+def csz (f' : ℝ → ℝ) (σ : ℝ) (A : ℝ) : ℝ := 8 * (cfr f' σ A 1 + 1)
 
 omit w hA hm hX in
 /-- Not flagged, and no large noise. -/
-def tameSet (f f' : ℝ → ℝ) (n N : ℕ) (A : ℝ) (k m : ℕ) : Set (Fin n → ℝ) :=
-  {Z | mark A (noi f Z N) k = 0 ∧ wsq k (16^m) (noi f Z N) ≤ csz f' A * ((16^m:ℕ):ℝ)}
+def tameSet (f f' : ℝ → ℝ) (σ : ℝ) (n N : ℕ) (A : ℝ) (k m : ℕ) : Set (Fin n → ℝ) :=
+  {Z | mark A (noi f Z N) k = 0 ∧ wsq k (16^m) (noi f Z N) ≤ csz f' σ A * ((16^m:ℕ):ℝ)}
 
 omit w hA hm hX in
 theorem mark_meas (f : ℝ → ℝ) (n N : ℕ) (A : ℝ) (k : ℕ) :
@@ -151,34 +159,34 @@ theorem mark_meas (f : ℝ → ℝ) (n N : ℕ) (A : ℝ) (k : ℕ) :
       (measurableSet_lt measurable_const (continuous_abs.measurable.comp (hz' _)))) measurable_const measurable_const)
 
 omit w hA hm hX in
-theorem tameSet_meas (f f' : ℝ → ℝ) (n N : ℕ) (A : ℝ) (k m : ℕ) :
-    MeasurableSet (tameSet f f' n N A k m) :=
+theorem tameSet_meas (f f' : ℝ → ℝ) (σ : ℝ) (n N : ℕ) (A : ℝ) (k m : ℕ) :
+    MeasurableSet (tameSet f f' σ n N A k m) :=
   MeasurableSet.inter (s₁ := {Z : Fin n → ℝ | mark A (noi f Z N) k = 0})
-    (s₂ := {Z : Fin n → ℝ | wsq k (16^m) (noi f Z N) ≤ csz f' A * ((16^m:ℕ):ℝ)})
+    (s₂ := {Z : Fin n → ℝ | wsq k (16^m) (noi f Z N) ≤ csz f' σ A * ((16^m:ℕ):ℝ)})
     (measurableSet_eq_fun (mark_meas f n N A k) measurable_const)
     (measurableSet_le ((wsq_measurable _ _).comp (noi_meas f n N)) measurable_const)
 
-theorem good_half (h400 : A = 400 * top f') :
-    1/2 ≤ (freshLaw f n N k (16^m)).real {Y | fresh N k (16^m) X Y ∈ tameSet f f' n N A k m} := by
+theorem good_half (h400 : A = 400 * (wid σ * top f')) :
+    1/2 ≤ (freshLaw f n N k (16^m)).real {Y | fresh N k (16^m) X Y ∈ tameSet f f' σ n N A k m} := by
   have hprob := w.fresh_prob
   have h1 := w.left
   have h2 := w.pos
   set ρ := freshLaw f n N k (16^m)
   set Zn : (Fin n → ℝ × ℝ) → ℕ → ℝ := fun Y => noi f (fresh N k (16^m) X Y) N
   have hR0 : (0:ℝ) < ((16^m:ℕ):ℝ) := by exact_mod_cast h2
-  have hc := cfr_nonneg f' hA 1
+  have hc := cfr_nonneg f' σ hA 1
   obtain ⟨i1, m1⟩ := fresh_wsq w hA hm hX
   have t1 := fresh_flag w hA hm hX (l := k-1) (Finset.mem_Ico.2 ⟨by omega, by omega⟩) h400
   have t2 := fresh_flag w hA hm hX (l := k) (Finset.mem_Ico.2 ⟨by omega, by omega⟩) h400
-  have t3 : ρ.real {Y | csz f' A * ((16^m:ℕ):ℝ) ≤ wsq k (16^m) (Zn Y)} ≤ 1/4 := by
-    have hpos : 0 < csz f' A * ((16^m:ℕ):ℝ) := by unfold csz; positivity
+  have t3 : ρ.real {Y | csz f' σ A * ((16^m:ℕ):ℝ) ≤ wsq k (16^m) (Zn Y)} ≤ 1/4 := by
+    have hpos : 0 < csz f' σ A * ((16^m:ℕ):ℝ) := by unfold csz; positivity
     have h3 := mul_meas_ge_le_integral_of_nonneg (ae_of_all ρ fun Y => wsq_nonneg k (16^m) (Zn Y)) i1
-      (csz f' A * ((16^m:ℕ):ℝ))
+      (csz f' σ A * ((16^m:ℕ):ℝ))
     refine le_of_mul_le_mul_left ((h3.trans m1).trans ?_) hpos
     unfold csz; nlinarith
-  have hsub : {Y | fresh N k (16^m) X Y ∈ tameSet f f' n N A k m}ᶜ ⊆
+  have hsub : {Y | fresh N k (16^m) X Y ∈ tameSet f f' σ n N A k m}ᶜ ⊆
       ({Y | A < |Zn Y (k-1)|} ∪ {Y | A < |Zn Y k|}) ∪
-        {Y | csz f' A * ((16^m:ℕ):ℝ) ≤ wsq k (16^m) (Zn Y)} := by
+        {Y | csz f' σ A * ((16^m:ℕ):ℝ) ≤ wsq k (16^m) (Zn Y)} := by
     intro Y hY
     simp only [tameSet, mem_compl_iff, mem_ofPred_eq, not_and_or, not_le] at hY
     rcases hY with hY | hY
@@ -189,8 +197,8 @@ theorem good_half (h400 : A = 400 * top f') :
       · exact h4
       · exact absurd rfl hY
     · exact Or.inr hY.le
-  have hmeas : MeasurableSet {Y | fresh N k (16^m) X Y ∈ tameSet f f' n N A k m} :=
-    (fresh_meas N k (16^m) X) (tameSet_meas f f' n N A k m)
+  have hmeas : MeasurableSet {Y | fresh N k (16^m) X Y ∈ tameSet f f' σ n N A k m} :=
+    (fresh_meas N k (16^m) X) (tameSet_meas f f' σ n N A k m)
   have h4 := (measureReal_mono (μ := ρ) hsub).trans (measureReal_union_le _ _)
   have h5 := measureReal_union_le (μ := ρ) {Y | A < |Zn Y (k-1)|} {Y | A < |Zn Y k|}
   rw [probReal_compl_eq_one_sub hmeas] at h4

@@ -11,7 +11,7 @@ noncomputable section
 namespace OracleCount.MenuOrder
 open SharpRisk MeshExcess GridGeneral
 
-variable {f f' : ℝ → ℝ} {n N : ℕ} {k m q R : ℕ} {A Λ : ℝ} {α : ℕ → ℝ} {Re : ℕ → Prop}
+variable {f f' : ℝ → ℝ} {σ : ℝ} {n N : ℕ} {k m q R : ℕ} {A Λ : ℝ} {α : ℕ → ℝ} {Re : ℕ → Prop}
 
 /-- Sums up to a point outside the window, or up to k, do not change. -/
 theorem psum_fresh (hn : 0 < n) {X : Fin n → ℝ} {Y : Fin n → ℝ × ℝ}
@@ -113,22 +113,22 @@ theorem cell2_le_wsq (g : ℕ → ℝ) (hR : 1 ≤ R) (hk : R ≤ k) : cell2 g k
   unfold cell2 wsq; exact add_le_add h1 h2
 
 /-- Constant of one comparison. -/
-def ccm (f' : ℝ → ℝ) (A : ℝ) : ℝ := 15 + 12 * csz f' A
+def ccm (f' : ℝ → ℝ) (σ : ℝ) (A : ℝ) : ℝ := 15 + 12 * csz f' σ A
 
-theorem csz_pos (f' : ℝ → ℝ) (hA : 0 ≤ A) : 0 < csz f' A := by
-  have := cfr_nonneg f' hA 1; unfold csz; positivity
+theorem csz_pos (f' : ℝ → ℝ) (σ : ℝ) (hA : 0 ≤ A) : 0 < csz f' σ A := by
+  have := cfr_nonneg f' σ hA 1; unfold csz; positivity
 
-theorem ccm_pos (f' : ℝ → ℝ) (hA : 0 ≤ A) : 0 < ccm f' A := by
-  have := csz_pos f' hA; unfold ccm; positivity
+theorem ccm_pos (f' : ℝ → ℝ) (σ : ℝ) (hA : 0 ≤ A) : 0 < ccm f' σ A := by
+  have := csz_pos f' σ hA; unfold ccm; positivity
 
 /-- The bound for one pair of samples. -/
-theorem rare_point (w : Window f f' n N k (16^m)) (hA : 0 ≤ A) (hΛ : 2*Λ*(16^m+1) ≤ 1)
+theorem rare_point (w : Window f f' σ n N k (16^m)) (hA : 0 ≤ A) (hΛ : 2*Λ*(16^m+1) ≤ 1)
     {X : Fin n → ℝ} {Y : Fin n → ℝ × ℝ} (hY : Inside N k (16^m) Y)
     (hX : noi f X N ∈ levelSet A Λ α Re N k m)
-    (hZ : fresh N k (16^m) X Y ∈ tameSet f f' n N A k m) :
+    (hZ : fresh N k (16^m) X Y ∈ tameSet f f' σ n N A k m) :
     jump A α k N (noi f X N) * cell2 (noi f X N) k ≤
       nearby A α k (16^m) N (noi f (fresh N k (16^m) X Y) N) *
-        (ccm f' A * (16^m)^2 * (1 + wsq k (16^m) (noi f X N))^2) := by
+        (ccm f' σ A * (16^m)^2 * (1 + wsq k (16^m) (noi f X N))^2) := by
   obtain ⟨-, h1, h2, h3, -, -⟩ := hX
   obtain ⟨h4, h5⟩ := hZ
   set g := noi f X N
@@ -145,25 +145,25 @@ theorem rare_point (w : Window f f' n N k (16^m)) (hA : 0 ≤ A) (hΛ : 2*Λ*(16
   have hw := wsq_nonneg k (16^m) g
   have hwZ := wsq_nonneg k (16^m) Z
   have hn := nearby_nonneg A α k (16^m) N Z
-  have hcs := csz_pos f' hA
+  have hcs := csz_pos f' σ hA
   have hr : (1:ℝ) ≤ 16^m := one_le_pow₀ (by norm_num)
   rw [Real.sq_sqrt (by positivity)] at hc
   push_cast at hc h5
   set Q := wsq k (16^m) g with hQ
   set r : ℝ := 16^m with hrdef
-  have h7 : 3 + 6*(2*r*(Q + wsq k (16^m) Z)) ≤ ccm f' A * r^2 * (1+Q) := by
-    have h8 : 6*(2*r*(Q + wsq k (16^m) Z)) ≤ 6*(2*r*(Q + csz f' A * r)) := by gcongr
+  have h7 : 3 + 6*(2*r*(Q + wsq k (16^m) Z)) ≤ ccm f' σ A * r^2 * (1+Q) := by
+    have h8 : 6*(2*r*(Q + wsq k (16^m) Z)) ≤ 6*(2*r*(Q + csz f' σ A * r)) := by gcongr
     have h9 : r ≤ r^2 := by nlinarith
     have h10 : r*Q ≤ r^2*Q := mul_le_mul_of_nonneg_right h9 hw
     have h11 : 1 ≤ r^2 := by nlinarith
     have h12 : 0 ≤ r^2*Q := by positivity
-    have h13 : 0 ≤ csz f' A * (r^2*Q) := by positivity
+    have h13 : 0 ≤ csz f' σ A * (r^2*Q) := by positivity
     unfold ccm
     nlinarith
   have h8 : cell2 g k ≤ 1 + Q := by have := cell2_le_wsq g hR1 hR; linarith
-  calc _ ≤ (ccm f' A * r^2 * (1+Q) * nearby A α k (16^m) N Z) * (1+Q) := by
+  calc _ ≤ (ccm f' σ A * r^2 * (1+Q) * nearby A α k (16^m) N Z) * (1+Q) := by
         refine mul_le_mul (hc.trans (mul_le_mul_of_nonneg_right h7 hn)) h8 (cell2_nonneg _ _) ?_
-        have := ccm_pos f' hA; positivity
+        have := ccm_pos f' σ hA; positivity
     _ = _ := by ring
 
 /-! ### Measurability and bounds -/
@@ -207,7 +207,7 @@ theorem levelT_meas (A Λ : ℝ) (α : ℕ → ℝ) (Re : ℕ → Prop) (M k m :
     ((jump_meas A α k M).mul (by unfold cell2; fun_prop)) measurable_const
 
 /-- The noise of the window is bounded, uniformly in the sample. -/
-theorem wsq_bdd (w : Window f f' n N k R) : ∃ C, ∀ X : Fin n → ℝ, wsq k R (noi f X N) ≤ C := by
+theorem wsq_bdd (w : Window f f' σ n N k R) : ∃ C, ∀ X : Fin n → ℝ, wsq k R (noi f X N) ≤ C := by
   have := w.dens.prob
   have h : ∀ l ∈ Finset.Ico (k-R) (k+R), ∃ C, ∀ X : Fin n → ℝ, noi f X N l ^ 2 ≤ C := fun l hl => by
     have hl' : l + 1 ≤ N := by have := Finset.mem_Ico.1 hl; have := w.right; omega
@@ -223,16 +223,18 @@ theorem wsq_bdd (w : Window f f' n N k R) : ∃ C, ∀ X : Fin n → ℝ, wsq k 
   exact Finset.sum_le_sum fun l hl => hC l hl X
 
 /-- **One knot and one level.** -/
-theorem rare_knot (w : Window f f' n N k (16^m)) (h400 : A = 400 * top f') (hm : 1 ≤ m)
+theorem rare_knot (w : Window f f' σ n N k (16^m)) (h400 : A = 400 * (wid σ * top f')) (hm : 1 ≤ m)
     (hΛ : 2*Λ*(16^m+1) ≤ 1) :
     ∫ X, levelT A Λ α Re N k m (noi f X N) ∂iidLaw (densLaw f) n ≤
-      2*(ccm f' A * (16^m)^2 * (cinn f' A * (1/2:ℝ)^(32*(m-1)) * ((16:ℝ)^m)^4)) *
+      2*(ccm f' σ A * (16^m)^2 * (cinn f' σ A * (1/2:ℝ)^(32*(m-1)) * ((16:ℝ)^m)^4)) *
         ∫ X, nearby A α k (16^m) N (noi f X N) ∂iidLaw (densLaw f) n := by
   have hprob := w.dens.prob
   have ht := top_ge f'
+  have hq := wid_ge σ
+  have hqt : 2 ≤ wid σ * top f' := by nlinarith
   have hA0 : 0 < A := by rw [h400]; linarith
-  have hcc := ccm_pos f' hA0.le
-  have hci := cinn_pos f' hA0.le
+  have hcc := ccm_pos f' σ hA0.le
+  have hci := cinn_pos f' σ hA0.le
   obtain ⟨C, hC⟩ := wsq_bdd w
   have hC0 : 0 ≤ C := (wsq_nonneg _ _ _).trans (hC 0)
   have hV := var_nonneg α N
@@ -241,12 +243,12 @@ theorem rare_knot (w : Window f f' n N k (16^m)) (h400 : A = 400 * top f') (hm :
   have hR1 := w.pos
   set r : ℝ := 16^m with hr
   have hr0 : 0 < r := by positivity
-  let W (g : ℕ → ℝ) : ℝ := ccm f' A * r^2 *
+  let W (g : ℕ → ℝ) : ℝ := ccm f' σ A * r^2 *
     ((1 + wsq k (16^m) g)^2 * (if g ∈ rareL A k m then 1 else 0))
   have hWm : Measurable W := ((((wsq_measurable k (16^m)).const_add 1).pow_const 2).mul
     (Measurable.ite (rareL_measurable A k m) measurable_const measurable_const)).const_mul _
   have hW0 (g) : 0 ≤ W g := by simp only [W]; split_ifs <;> positivity
-  have hW1 (X : Fin n → ℝ) : W (noi f X N) ≤ ccm f' A * r^2 * (1 + C)^2 := by
+  have hW1 (X : Fin n → ℝ) : W (noi f X N) ≤ ccm f' σ A * r^2 * (1 + C)^2 := by
     simp only [W]
     have h1 := wsq_nonneg k (16^m) (noi f X N)
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
@@ -259,16 +261,16 @@ theorem rare_knot (w : Window f f' n N k (16^m)) (h400 : A = 400 * top f') (hm :
     · exact mul_le_mul (jump_le_var _ _ _ _ _) ((cell2_le_wsq _ hR1 hR).trans (hC X))
         (cell2_nonneg _ _) (by positivity)
     · positivity
-  set K := 2*var α N * C + 2*var α N + ccm f' A * r^2 * (1 + C)^2 with hK
+  set K := 2*var α N * C + 2*var α N + ccm f' σ A * r^2 * (1 + C)^2 with hK
   have k1 : 0 ≤ 2*var α N * C := by positivity
-  have k2 : 0 ≤ ccm f' A * r^2 * (1 + C)^2 := by positivity
+  have k2 : 0 ≤ ccm f' σ A * r^2 * (1 + C)^2 := by positivity
   refine exchange (U := lset N k (16^m)) (V := rset N k (16^m)) (K := K)
     (F := fun X => levelT A Λ α Re N k m (noi f X N))
     (N := fun X => nearby A α k (16^m) N (noi f X N)) (W := fun X => W (noi f X N))
-    (𝒞 := {X | noi f X N ∈ calmL A k m}) (G := tameSet f f' n N A k m)
+    (𝒞 := {X | noi f X N ∈ calmL A k m}) (G := tameSet f f' σ n N A k m)
     measurableSet_Ico measurableSet_Ico (sets_disjoint _ _ _) w.lne w.rne
     ((levelT_meas _ _ _ _ _ _ _).comp hz) ((nearby_meas _ _ _ _ _).comp hz) (hWm.comp hz)
-    (hz (calmL_measurable _ _ _)) (tameSet_meas f f' n N A k m) (fun X => levelT_nonneg _ _ _ _ _ _ _ _)
+    (hz (calmL_measurable _ _ _)) (tameSet_meas f f' σ n N A k m) (fun X => levelT_nonneg _ _ _ _ _ _ _ _)
     (fun X => nearby_nonneg _ _ _ _ _ _) (fun X => hW0 _) (fun X => (F1 X).trans (by linarith))
     (fun X => (nearby_le _ _ _ _ _ _).trans (by linarith)) (fun X => (hW1 X).trans (by linarith))
     (by positivity) (fun X hX => ?_) (fun X Y hY => ?_) (fun X Y hY hX hZ => ?_)

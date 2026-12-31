@@ -8,7 +8,7 @@ noncomputable section
 namespace OracleCount.MenuOrder
 open SharpRisk MeshExcess GridGeneral
 
-variable {f f' : ℝ → ℝ} {n N : ℕ} {k m L p : ℕ}
+variable {f f' : ℝ → ℝ} {σ : ℝ} {n N : ℕ} {k m L p : ℕ}
 
 theorem lev_nonneg (hD : Dens f f') (n N l : ℕ) : 0 ≤ lev f n N l := by
   have := sub_nonneg.2 (hD.mono (gp_mono N l.le_succ))
@@ -148,18 +148,18 @@ theorem sq_sum_le (N : ℕ) : ∑ u ∈ Finset.Icc 1 N, 1/(u:ℝ)^2 ≤ 2 - 1/(N
     linarith
 
 /-- The mean of `far` is bounded. -/
-theorem far_mean (hD : Dens f f') (hN : 0 < N) (hNn : N ≤ n) (l : ℕ) :
+theorem far_mean (hD : Dens f f') (hN : 0 < N) (hNn : (N:ℝ) ≤ wid σ * n) (l : ℕ) :
     Integrable (fun X => far (noi f X N) N l) (iidLaw (densLaw f) n) ∧
-    ∫ X, far (noi f X N) N l ∂iidLaw (densLaw f) n ≤ 1 + 8*(cmo f' 3 * top f') := by
+    ∫ X, far (noi f X N) N l ∂iidLaw (densLaw f) n ≤ 1 + 8*(cmo f' σ 3 * top f') := by
   have hprob := hD.prob
-  have hn : 0 < n := by omega
-  have hc := cmo_pos f' 3
+  have hn : 0 < n := pos_of_wid (by omega) hNn
+  have hc := cmo_pos f' σ 3
   have ht := top_ge f'
   have one (u i : ℕ) (hu : 1 ≤ u) :
       Integrable (fun X => if i + u ≤ N then MeshExcess.slope (noi f X N) i (i+u) ^ (2*3) else 0)
         (iidLaw (densLaw f) n) ∧
       ∫ X, (if i + u ≤ N then MeshExcess.slope (noi f X N) i (i+u) ^ (2*3) else 0)
-        ∂iidLaw (densLaw f) n ≤ cmo f' 3 * top f' / (u:ℝ)^3 := by
+        ∂iidLaw (densLaw f) n ≤ cmo f' σ 3 * top f' / (u:ℝ)^3 := by
     have hu' : (0:ℝ) < u := by exact_mod_cast hu
     split_ifs with h
     · have e : ((i+u:ℕ):ℝ) - i = u := by push_cast; ring
@@ -170,7 +170,7 @@ theorem far_mean (hD : Dens f f') (hN : 0 < N) (hNn : N ≤ n) (l : ℕ) :
       simp only [e, div_pow]
       refine ⟨h2.div_const _, ?_⟩
       rw [integral_div, div_le_div_iff₀ (by positivity) (by positivity)]
-      calc _ ≤ cmo f' 3 * top f' * (u:ℝ)^3 * (u:ℝ)^3 := by gcongr
+      calc _ ≤ cmo f' σ 3 * top f' * (u:ℝ)^3 * (u:ℝ)^3 := by gcongr
         _ = _ := by ring
     · refine ⟨integrable_const _, ?_⟩
       rw [integral_zero]; positivity
@@ -182,7 +182,7 @@ theorem far_mean (hD : Dens f f') (hN : 0 < N) (hNn : N ≤ n) (l : ℕ) :
   rw [integral_add (integrable_const _) h3, integral_finsetSum _ h2]
   have h4 : ∀ u ∈ Finset.Icc 1 N, ∫ X, ∑ i ∈ Finset.Icc (l-2*u) (l+u),
       (if i + u ≤ N then MeshExcess.slope (noi f X N) i (i+u) ^ (2*3) else 0) ∂iidLaw (densLaw f) n ≤
-      4*(cmo f' 3 * top f') * (1/(u:ℝ)^2) := by
+      4*(cmo f' σ 3 * top f') * (1/(u:ℝ)^2) := by
     intro u hu
     have hu1 := (Finset.mem_Icc.1 hu).1
     have hu' : (0:ℝ) < u := by exact_mod_cast hu1
@@ -195,16 +195,16 @@ theorem far_mean (hD : Dens f f') (hN : 0 < N) (hNn : N ≤ n) (l : ℕ) :
     field_simp
   have h6 := Finset.sum_le_sum h4
   rw [← Finset.mul_sum] at h6
-  have h7 := mul_le_mul_of_nonneg_left (sq_sum_le N) (show 0 ≤ 4*(cmo f' 3 * top f') by positivity)
+  have h7 := mul_le_mul_of_nonneg_left (sq_sum_le N) (show 0 ≤ 4*(cmo f' σ 3 * top f') by positivity)
   have h8 : 0 ≤ 1/(N:ℝ) := by positivity
-  have h9 : 0 ≤ 4*(cmo f' 3 * top f') * (1/(N:ℝ)) := by positivity
+  have h9 : 0 ≤ 4*(cmo f' σ 3 * top f') * (1/(N:ℝ)) := by positivity
   simp only [integral_const, probReal_univ, one_smul]
   linarith
 
-theorem wvar_mean (hD : Dens f f') (hN : 0 < N) (hNn : N ≤ n) (α : ℕ → ℝ) :
+theorem wvar_mean (hD : Dens f f') (hN : 0 < N) (hNn : (N:ℝ) ≤ wid σ * n) (α : ℕ → ℝ) :
     Integrable (fun X => wvar α (far (noi f X N) N) N) (iidLaw (densLaw f) n) ∧
     ∫ X, wvar α (far (noi f X N) N) N ∂iidLaw (densLaw f) n ≤
-      (1 + 8*(cmo f' 3 * top f')) * var α N := by
+      (1 + 8*(cmo f' σ 3 * top f')) * var α N := by
   have h := fun l (_ : l ∈ Finset.range N) => ((far_mean hD hN hNn l).1.const_mul |α (l+1) - α l|)
   unfold wvar
   refine ⟨integrable_finsetSum _ h, ?_⟩
