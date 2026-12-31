@@ -1,4 +1,4 @@
-import NumberPrice.Main
+import NumberPrice.Joint
 
 /-! # Statements, an example and the axioms -/
 
@@ -61,6 +61,9 @@ theorem linear_example {p : ℝ} (hp : p ≠ 0) :
 #check @number_top
 #check @price_is_number
 #check @hindsight_price
+#check @joint_limit
+#check @even_gain
+#check @even_gain_sample
 #print axioms rate_facts
 #print axioms prices
 #print axioms same_loss
@@ -68,7 +71,14 @@ theorem linear_example {p : ℝ} (hp : p ≠ 0) :
 #print axioms number_top
 #print axioms price_is_number
 #print axioms hindsight_price
-#print axioms match_limit
+#print axioms perfect_limit
+#print axioms joint_limit
+#print axioms even_gain
+#print axioms even_gain_sample
+
+/-- The gain of equal bins applies to f(x) = 1/2 + x. -/
+example (M : ℝ) := even_gain_sample linear_density.1 linear_density.2 M
+
 #print axioms linear_example
 
 end OracleCount.NumberPrice

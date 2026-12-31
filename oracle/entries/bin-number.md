@@ -112,9 +112,9 @@ on the jump, and was 1.6 to 2.0 (Simulation, [table](../reviews/fixed-count-cic-
 
 ### When the number of bins grows
 
-* **Widths of order $n^{-1/3}$** (Paper, [AI-refereed](../reviews/perfect-cic-referee.md)). Let $f$ be smooth, $n^{1/3}w\to c>0$ and $kw\to z\in(0,1]$. Then $n^{2/3}G_k$ has a finite limit
+* **Widths of order $n^{-1/3}$** (Lean, [`number_is_price`](../lean/NumberPrice/Main.lean), [`number_top`](../lean/NumberPrice/Main.lean)). Let $f$ be smooth, $n^{1/3}w\to c>0$ and $kw\to z\in(0,1]$, with scores within $o(\frac1{nw})$ of the best. Then $n^{2/3}G_k$ has a finite limit
   ([proof](../notes/count-optimism.md#the-count-curve)). At $z=1$ the cuts can hardly move, and the limit is
-  that of AIC's $2k/n$. With fewer bins the gap can be larger. For $f=\frac12+x$, $n=262144$, $w=\frac1{64}$ and 32 bins, it is 2.8 to 3.4 times $2k/n$, depending on
+  that of AIC's $2k/n$: $nw\,G_k\to2$. With fewer bins the gap can be larger. For $f=\frac12+x$, $n=262144$, $w=\frac1{64}$ and 32 bins, it is 2.8 to 3.4 times $2k/n$, depending on
   how finely the cuts can move (Simulation, [text below the table](../notes/one-sample-cic.md#one-sample-simulation)).
 * **Smaller widths** (Paper, [AI-refereed](../reviews/perfect-cic-referee.md)). Take $w=\frac1n$ and a piecewise smooth $f$. There is a critical number $k_*$, of order $n^{1/3}$ up to
   logarithms. For $k$ of this order but below $k_*$ the gap is negligible compared with the loss. From $k_*$ to $2k_*$ every further bin fits noise. Subtracting the two curves shows that it adds about $2t^2/n$ to the gap, where
@@ -148,7 +148,7 @@ enormous score. If it happens, the rule takes that fit, and the loss is so large
 at least $\frac53$. Hindsight has at most $\frac1{12}$, so the factor is at least 20 (Lean, [`perfect_fails`](../lean/ClosePair/Main.lean), [`factor_twenty`](../lean/ClosePair/Main.lean)).
 At $w=\frac1{100n^2}$ the factor is at least 19 (Paper, AI-refereed, [proof](../notes/count-optimism.md#a-width-where-perfect-cic-fails)).
 
-*Proofs and checks.* The paper proof of [part 1](../notes/count-optimism.md#6-perfect-cic-over-all-feasible-counts) also gives the limit of the loss. The [Lean proof](../notes/count-optimism.md#how-the-lean-proof-of-the-ratio-differs) is shorter and does not. That paper proof and the widths in part 2
+*Proofs and checks.* The paper proof of [part 1](../notes/count-optimism.md#6-perfect-cic-over-all-feasible-counts) also gives the limit of the loss. The [Lean proof](../notes/count-optimism.md#how-the-lean-proof-of-the-ratio-differs) is shorter and does not. For $n^{1/3}w\to c>0$ the limit is in Lean too: it is the least limiting loss over all prices per bin ([`perfect_limit`](../lean/NumberPrice/Main.lean), [section 5](#5-when-is-hindsight-itself-poor)). That paper proof and the widths in part 2
 [down to about $\frac1n$](../notes/count-optimism.md#7-perfect-cic-below-the-cube-root-width) had one AI referee each ([reports](../reviews/perfect-cic-referee.md)). The notes say that two referees read the
 [threshold](../notes/count-optimism.md#8-the-threshold-for-perfect-cic) and the [sparse case](../notes/fit-then-count.md#6-sparse-counts-and-exceptional-clusters) it uses, but
 those reports were not kept. The [Lean proof of part 3](../notes/count-optimism.md#how-the-lean-proof-differs-at-short-widths) replaces the scan over clusters by moment bounds. The [Lean proof of part 4](../notes/count-optimism.md#how-the-lean-proof-differs-above-logarithmic-counts) bounds how far the scores can fall below their means by fourth moments. For the other widths of the positive half of part 2, only the last step is formalized (Lean, conditional on uniform bounds on the scores:
@@ -197,8 +197,8 @@ must satisfy $|jv-kw|\le v$. All hypotheses hold for $f=\frac12+x$, $b=\lfloor n
 * **Round the least width** of the halves so that a whole number of bins fits. The limit does not need it, but at $n=262144$, with $f=\frac12+x$ and $w=n^{-1/3}$, the loss times $n^{2/3}$ is $1.21$ with
   rounding and $1.38$ without (Simulation, [table](../notes/one-sample-cic.md#rounding-the-block-width)).
 * **Average several splits.** At $n=884736$, one split loses 12 percent to hindsight, and seven splits 6 percent (Simulation, [table](../notes/one-sample-cic.md#one-sample-simulation)).
-* **Add equal bins** to the list, with correction $2k/n$. The rule then matches hindsight over the joint list (Lean, [`joint_match`](../lean/CountCurve/Joint.lean)). Both losses, times $nw$, tend to the smaller of the two limiting losses
-  (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md), [proof](../notes/one-sample-cic.md#comparing-with-equal-bins)).
+* **Add equal bins** to the list, with correction $2k/n$. The rule then matches hindsight over the joint list (Lean, [`joint_match`](../lean/CountCurve/Joint.lean)). Both mean losses, times $nw$, tend to the smaller of the two limiting losses:
+  that of the best price per bin, and the least $z+\frac{c^3}{12z^2}\int f'^2$ over $0<z\le1$, which is that of equal bins (Lean, [`joint_limit`](../lean/NumberPrice/Joint.lean), [`hindsight_price`](../lean/NumberPrice/Main.lean), [proof on paper](../notes/one-sample-cic.md#comparing-with-equal-bins)).
 
 ### Without a smooth estimate
 
@@ -276,7 +276,7 @@ noise, and a fit with few bins is too coarse. Only a different list of fits help
   $(1+\frac{c^3}{12}\int f'^2)/(nw)$ (Lean, [`top_mean`](../lean/CountCurve/TopMean.lean)). That is also the mean loss of $\lfloor1/w\rfloor$ equal bins to first order (Lean, [`even_mean`](../lean/CountCurve/Leave.lean)).
   So a choice of $k$ that matches hindsight, such as the perfect correction, is never worse than those equal bins, to first order
   (Lean, [`match_le_even`](../lean/CountCurve/Leave.lean), for every positive nonconstant $C^1$ density). Equal bins with
-  their own best width can still win. For $f=\frac12+x$ their advantage grows without bound as $c\to0$ (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md)).
+  their own best width can still win. Their advantage grows without bound as $c\to0$, for every smooth $f$: given any $M$, for all small $c$ and then all large $n$, adding equal bins to the list divides the mean loss of hindsight by at least $M$ (Lean, [`even_gain_sample`](../lean/NumberPrice/Gain.lean); [`even_gain`](../lean/NumberPrice/Gain.lean) for the limits).
 * At $n=262144$, $f=\frac12+x$ and cuts on a mesh of $w/4$, equal bins with $k$ chosen by the correction $2k/n$ have loss $0.93$ to $0.95$, times $n^{-2/3}$. Hindsight over the fitted
   histograms has $1.60$, $1.06$ and $0.81$ for $c=0.4$, $1$ and $2$ (Simulation, [table](../notes/one-sample-cic.md#one-sample-simulation)).
 * For $f=\frac12+x$ and $c\le\frac1{25}$ hindsight and the perfect correction avoid the largest $k$. For some $\rho>0$, with probability tending to one, every fit with at least $(1-\rho)/w$
@@ -286,7 +286,17 @@ noise, and a fit with few bins is too coarse. Only a different list of fits help
 * For the same density the largest $k$ is still a strict local minimum of the limiting loss at every $c$ (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md),
   [proof](../notes/count-optimism.md#why-removing-a-small-fraction-of-the-bins-hurts)).
 
-**Choosing $k$ is like choosing one price per bin** ([count curve](../notes/count-optimism.md#the-count-curve), Paper, [AI-refereed](../reviews/perfect-cic-referee.md)). The price must stop noise bins where $f$ is largest, and is then too high elsewhere. A
+**Choosing $k$ is like choosing one price per bin.** For widths of order $n^{-1/3}$ the two are the same in the limit.
+
+**Theorem 7** (Lean, [`price_is_number`](../lean/NumberPrice/Main.lean), [`hindsight_price`](../lean/NumberPrice/Main.lean), [proof](../notes/count-optimism.md#the-count-curve)). *Let $f$ be smooth, $n^{1/3}w\to c>0$, and let all scores be within a common $o(\frac1{nw})$ of the best. For a real $p\ne0$ let $\hat k_p$ minimise $T_k+\frac pnk$.*
+
+1. *For some $\mu(p)\in(0,1]$, $\hat k_pw\to\mu(p)$ in probability. The mean loss at $\hat k_p$ and the mean loss at any fixed numbers $k$ with $kw\to\mu(p)$ have the same limit $D(p)$, times $nw$.*
+2. *The mean of $\min_kL_k$, times $nw$, tends to $\inf_pD(p)$ over all real $p$.*
+
+Here $\mu(p)$ is the slope in $p$ of the limit of the least score plus price. Negative prices give more bins than the best fit without a price. At $p=0$ Lean does not have the limit of $\hat k_pw$. If the slope jumped there, all $kw\to z$ in the jump would still have the same limiting loss
+(Lean, [`same_loss`](../lean/NumberPrice/Main.lean)). At $kw\to1$ the loss tends to $1+\frac{c^3}{12}\int f'^2$, times $nw$, whether or not a finite price belongs to it (Lean, [`number_top`](../lean/NumberPrice/Main.lean)). For $f=\frac12+x$ and $w=(n+1)^{-1/3}$ such fits and choices exist (Lean, [`linear_example`](../lean/NumberPrice/Check.lean)).
+
+At smaller widths the same picture is on paper ([AI-refereed](../reviews/perfect-cic-referee.md)). The price must stop noise bins where $f$ is largest, and is then too high elsewhere. A
 price [proportional to the height](width-and-price.md#2-the-jump-at-the-critical-price) does better. For $f=\frac12+x$ and $w=n^{-1/2}$ its limiting constant is $0.273$ (Lean), against $0.361$ for the best $k$ (Paper, AI-refereed).
 
 ## Open

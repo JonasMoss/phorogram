@@ -340,11 +340,12 @@ Instead of a price one can choose the number of bins $k$, taking the best fit fo
 
 **A number is a price.** The best fit at an ordinary price $p$ per bin is also the best fit for its own number of bins. Conversely, in the limit every
 number below the largest possible one has a price, which is negative for numbers above the one that the best fit without a price has.
-Let $n^{1/3}w\to c>0$ and $kw\to z\in(0,1)$, let $f$ be positive, $C^1$ and not constant, and let $\ell(p)$ be the limit of the least score plus price, called $h$ in
+Let $n^{1/3}w\to c>0$ and $kw\to z\in(0,1]$, let the scores be within $o(\frac1{nw})$ of the best, let $f$ be positive, $C^1$ and not constant, and let $\ell(p)$ be the limit of the least score plus price, called $h$ in
 [the proof](../notes/count-optimism.md#the-count-curve). A price for $z$ is any real $p$ that maximises $\ell(p)-pz$. With such a $p$, the expected squared error of the best fit with $k$ bins, times $n^{2/3}$, tends to
 $$\frac1c\int_0^1f\;\mathcal C\Bigl(c^{3/2}\frac{f'}{\sqrt f},\frac pf\Bigr)$$
-(Paper, [refereed](../reviews/perfect-cic-referee.md) by an AI agent). This is Theorem 1 with the price $p/f(x)$ in place of $\lambda$, and with $\mathcal C$ extended to negative prices. In Lean:
-for every $z\in(0,1)$ some $p$ maximises $\ell(p)-pz$, with $\ell$ given by its formula in the proof ([`Profile.support`](../lean/CountCurve/CurveEnds.lean)), and $\mathcal C$ is the derivative of the optimal score at
+(Lean, [`number_is_price`](../lean/NumberPrice/Main.lean)). This is Theorem 1 with the price $p/f(x)$ in place of $\lambda$, and with $\mathcal C$ extended to negative prices.
+For $p\ne0$ the best fit at the price $p$ has the same limit, and its number of bins times $w$ tends to $\ell'(p)$ in probability (Lean, [`price_is_number`](../lean/NumberPrice/Main.lean)). At $z=1$ a finite price need not exist, but the loss still has a limit
+(Lean, [`number_top`](../lean/NumberPrice/Main.lean)). For every $z\in(0,1)$ some $p$ maximises $\ell(p)-pz$, with $\ell$ given by its formula in the proof ([`Profile.support`](../lean/CountCurve/CurveEnds.lean)), and $\mathcal C$ is the derivative of the optimal score at
 prices of both signs ([`brownian_deriv_signed`](../lean/Penalised/BrownianPeak.lean)).
 
 **In the local model** (Brownian motion with slope one, bins of length at least $\delta$) the best number, chosen with the truth known, has loss $\sim\kappa\Lambda^{2/3}$ per unit of length, with

@@ -1,4 +1,5 @@
 import NumberPrice.Least
+import CountCurve.Main
 
 /-! # Choosing a number of bins and choosing a price per bin are the same in the limit
 
@@ -133,23 +134,33 @@ theorem hindsight_price (S : Setting f c w τ d) :
   · rw [Real.dist_eq]; linarith [hn.1]
   · rw [Real.dist_eq]; linarith [hn.2]
 
-/-- **A rule that matches hindsight has the same limit.** This holds for the list of fits and for the list
-with equal bins added. -/
-theorem match_limit (S : Setting f c w τ d) {A B : ℕ → ℝ}
-    (hA : Tendsto (fun n => A n/meanHindsight f (d n)) atTop (𝓝 1))
-    (hB : Tendsto (fun n => B n/∫ X, hindsight f (joint (d n)) X ∂sampleLaw f n) atTop (𝓝 1)) :
-    Tendsto (fun n => n*w n*A n) atTop (𝓝 (⨅ p : ℝ, priceLoss f c p)) ∧
-    Tendsto (fun n => n*w n*B n) atTop
-      (𝓝 (min (⨅ p : ℝ, priceLoss f c p) (⨅ z : Ioc (0:ℝ) 1, evenCurve f c z))) := by
-  have go : ∀ {A H : ℕ → ℝ} {v : ℝ}, Tendsto (fun n => A n/H n) atTop (𝓝 1) →
-      Tendsto (fun n => n*w n*H n) atTop (𝓝 v) → Tendsto (fun n => n*w n*A n) atTop (𝓝 v) :=
-    fun {A H v} h1 h2 => by
-      have h3 := h1.mul h2
-      rw [one_mul] at h3
-      refine h3.congr' ?_
-      filter_upwards [h1.eventually (lt_mem_nhds zero_lt_one)] with n hn
-      have : H n ≠ 0 := fun h => by rw [h, div_zero] at hn; exact lt_irrefl _ hn
-      field_simp
-  exact ⟨go hA (hindsight_price S).1, go hB (hindsight_price S).2⟩
+/-- If A/H → 1, then A has the limit of H, in any units. -/
+theorem same_limit {A H s : ℕ → ℝ} {v : ℝ} (h1 : Tendsto (fun n => A n/H n) atTop (𝓝 1))
+    (h2 : Tendsto (fun n => s n*H n) atTop (𝓝 v)) : Tendsto (fun n => s n*A n) atTop (𝓝 v) := by
+  have h3 := h1.mul h2
+  rw [one_mul] at h3
+  refine h3.congr' ?_
+  filter_upwards [h1.eventually (lt_mem_nhds zero_lt_one)] with n hn
+  have : H n ≠ 0 := fun h => by rw [h, div_zero] at hn; exact lt_irrefl _ hn
+  field_simp
+
+/-- **The perfect correction is as good as the best price.** Let K minimise the training score plus its exact
+mean gap to the test score. Its mean loss tends to the least limiting loss over all prices. -/
+theorem perfect_limit (S : Setting f c w τ d) (hw : ∀ n, 0 < w n)
+    {K : ∀ n, (Fin n → ℝ) → Numbers (w n)} (hK : ∀ n, PerfectChoice f (d n) (K n)) :
+    Tendsto (fun n => n*w n*∫ X, listLoss f (d n) (K n X) X ∂sampleLaw f n) atTop
+      (𝓝 (⨅ p : ℝ, priceLoss f c p)) := by
+  have hw0 : Tendsto w atTop (𝓝 0) := by
+    have := S.width.mul ((tendsto_rpow_neg_atTop (show (0:ℝ) < 1/3 by norm_num)).comp
+      tendsto_natCast_atTop_atTop)
+    rw [mul_zero] at this
+    refine this.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with n hn
+    have hn : (0:ℝ) < n := by exact_mod_cast hn
+    simp only [Function.comp_apply]
+    rw [mul_right_comm, ← Real.rpow_add hn]; norm_num
+  exact same_limit (perfect_matches S.dens S.moves hw hw0 (half_pos S.pos)
+    ((S.width.eventually (lt_mem_nhds (half_lt_self S.pos))).mono fun _ h => h.le) S.tol S.small S.fits hK)
+    (hindsight_price S).1
 
 end OracleCount.NumberPrice

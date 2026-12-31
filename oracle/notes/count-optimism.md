@@ -876,7 +876,8 @@ so that the remaining blocks see the full density profile.
 ### The result
 
 **Lean** for the ratio of expected losses, [`perfect_matches`](../lean/CountCurve/Main.lean), for all $w\to0$ with $\liminf n^{1/3}w>0$.
-**Paper** for the limits below, [AI-refereed](../reviews/perfect-cic-referee.md).
+**Lean** for the limits of the two expected losses when $n^{1/3}w\to c>0$, [`perfect_limit`](../lean/NumberPrice/Main.lean) and [`hindsight_price`](../lean/NumberPrice/Main.lean).
+**Paper** for the rest below, [AI-refereed](../reviews/perfect-cic-referee.md).
 
 Let $f$ be a strictly positive, nonconstant $C^1$ probability
 density on $[0,1]$. The derivative can vanish or change sign. Let
@@ -958,6 +959,16 @@ $$
  \left(\left|S_k/T-s(k/T)\right|+\left|D_k/T-d(k/T)\right|\right)\to0.
  \tag{1}
 $$
+**Lean** ([NumberPrice](../lean/NumberPrice/Main.lean)). For $kw\to z\in(0,1]$ the mean loss, times $nw$, tends to $d(z)$, and the
+mean gap to $d(z)-s(z)$ ([`number_is_price`](../lean/NumberPrice/Main.lean), [`number_top`](../lean/NumberPrice/Main.lean)). All maximisers $p_z$ give the same $d(z)$
+([`same_loss`](../lean/NumberPrice/Main.lean)). For $p\ne0$ the best fit at the price $p$ has about $h'(p)/w$ bins and the loss $d(h'(p))$
+([`price_is_number`](../lean/NumberPrice/Main.lean)). The mean of the least loss tends to $\inf_pd(h'(p))$, written there as
+the infimum over $p$ of $\int vC_{\theta_x}(p/v)$ ([`hindsight_price`](../lean/NumberPrice/Main.lean)).
+Lean proves the loss half of (1) and the gap half in probability, uniformly in $k$ ([`values`](../lean/NumberPrice/Number.lean)), and not in $L^1$.
+It does not state that $d$ is continuous or that its minimum is attained, and it does not cover the homogeneous experiment.
+The proof keeps the settled differences of the ratio proof. At each $z$ they come with a price $p$ and a small weight $q$ at which the
+block costs touch the curve. Concavity in $q$ and the derivative at $q=0$ then give the loss.
+
 The supremum only includes feasible integers. The common random
 reference $R_n(f)$ is crucial when estimating fluctuations and cancels
 from the choice of count. Its expectation is $R(f)$.
@@ -1380,7 +1391,7 @@ $w=(n+1)^{-1/3}/25$ as the example). The proof has two parts.
   the losses settle at one curve for both widths, this gives the value near one.
 
 The rest of this part is not in Lean: the strict local minimum at every
-$c$, the behaviour as $c\downarrow0$, and the range $1/25<c\le1/12$.
+$c$, the exact behaviour as $c\downarrow0$, and the range $1/25<c\le1/12$.
 
 **Paper.** For $f(x)=1/2+x$ the largest count is a **strict local**
 minimum of the limiting loss for every fixed $c>0$. But for small
@@ -1420,6 +1431,11 @@ $$
 Thus the optimal fraction and the ratio of the optimal loss to the
 packed loss both tend to zero. These are limits of the curves obtained
 by first sending $n$ to infinity at fixed $c$.
+
+**Lean** has a weaker form for every positive nonconstant $C^1$ density: $\inf_zd_c(z)/c\to\infty$
+([`price_gain`](../lean/NumberPrice/Gain.lean)). The fit at any price is best for its own number of bins, so its loss is at
+least that of the best number in the local model ([`best_count`](../lean/BestCount/Main.lean)). Equal bins with $kw\to c$ have a loss
+of order $c$, so they win by any factor when $c$ is small ([`even_gain`](../lean/NumberPrice/Gain.lean)).
 
 To see this, take arbitrary $c_j\downarrow0$, $z_j\in Z_{c_j}$.
 At each fixed $c_j$ use $w=c_j n^{-1/3}$ and a deterministic feasible
@@ -1935,9 +1951,7 @@ and `/tmp/full-cic`.
 
 For fixed count, the factor four and the near tie between the fixed midpoint and the fitted cut
 are in Lean (section 2). Prescribed masses are on paper. For growing
-counts the ratio is done. The limits $s,d$ and $d_*$ of the scores and losses remain:
-combine the block costs of [Frame](../lean/CountCurve/Frame.lean) with the
-[limiting curve](../lean/CountCurve/Curve.lean) at the supporting price ([`Profile.support`](../lean/CountCurve/CurveEnds.lean)).
+counts the ratio and the limits of the losses are done ([the count curve](#the-count-curve)).
 
 ## 7. Perfect CIC below the cube-root width
 

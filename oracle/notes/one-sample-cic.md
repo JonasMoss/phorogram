@@ -238,12 +238,16 @@ The proof differs from the one in this note in three places.
   squared count errors replaces the coupling with Gaussian variables
   ([`even_likely`](../lean/CountCurve/EqualBins.lean)).
 
-Lean does not cover the limits $d_*$ and $\min(d_*,e_*)$, convergence in
-$L^1$, (P), averages over several pairs, interpolation, or fits on a grid.
+The limit $\min(d_*,e_*)$ of the two mean losses is in [`joint_limit`](../lean/NumberPrice/Joint.lean).
+Lean does not cover convergence in $L^1$, (P), averages over several pairs, interpolation, or fits on a grid.
 
 ## Comparing with equal bins
 
-**Paper.** At the maximum count the limiting loss of equal bins is
+**Lean** for the limits of the two mean losses, [`joint_limit`](../lean/NumberPrice/Joint.lean) and
+[`hindsight_price`](../lean/NumberPrice/Main.lean), and for $d_*/e_*\to\infty$ as $c\downarrow0$, for every positive nonconstant $C^1$
+density, [`even_gain`](../lean/NumberPrice/Gain.lean). **Paper** for convergence in $L^1$.
+
+At the maximum count the limiting loss of equal bins is
 $d(1)$. If equal bins may choose their own feasible count, their best
 limiting loss in $nw$ units is
 $$
