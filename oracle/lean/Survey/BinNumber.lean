@@ -139,7 +139,7 @@ theorem perfect_matches (hf : Density f) (hu : NotUniform f) (hpos : ∀ x ∈ I
     exact ScanCount.perfect_dense ⟨h1, hpos, hf.mass⟩ hu hw h2 h3 hτ h4 h5 hc hK
   | short κ h1 h2 h3 => exact (ShortBins.perfect_short hf.h1 hpos hu h1 h2 h3 hc hK).1
 
-/-- **Hold-out is as good as hindsight** (Theorem 6), in the same two ranges. Fit to the first b observations,
+/-- **Hold-out is as good as hindsight** (Theorem 5), in the same two ranges. Fit to the first b observations,
 and let K minimize the score on the next v observations. Let b/n → 1, and let v be at least a fixed multiple
 of n/log n. The rule returns the fit to the b observations. Its mean loss, divided by the mean of the least
 loss over k of the fits to all n observations, tends to one. (The libraries allow a smaller v.) -/
@@ -197,7 +197,7 @@ theorem held_out_matches (hf : Density f) (hu : NotUniform f) (hpos : ∀ x ∈ 
     calc _ = l * (n / Real.log n) * (n:ℝ)^(κ/3) := by field_simp
       _ ≤ _ := mul_le_mul h6 h8 (by positivity) (Nat.cast_nonneg _)
 
-/-- **Closest to a spline is as good as hindsight in every list** (Theorem 3). The list may change with n, may
+/-- **Closest to a spline is as good as hindsight in every list** (Corollary 3). The list may change with n, may
 be infinite but countable, and its cuts may depend on the sample in any measurable way. For the fits with
 every possible number of bins this holds at every least width w > 0. -/
 theorem spline_matches (hf : Density f) (hu : NotUniform f) {ι : ℕ → Type} [∀ n, Countable (ι n)]
@@ -270,7 +270,7 @@ theorem perfect_fails (hn : 200 ≤ n) {w τ : ℝ} (hw : 0 < w) (hw' : w ≤ 1/
 
 /-! ## The limits of hindsight over k -/
 
-/-- **Hindsight over k loses to equal bins** if n^(1/3) w → 0 (Theorem 5), in the same two ranges. The mean loss
+/-- **Hindsight over k loses to equal bins** if n^(1/3) w → 0 (Theorem 6), in the same two ranges. The mean loss
 of ⌊n^(1/3)⌋ equal bins, divided by the mean of the least loss over k, tends to zero. -/
 theorem hindsight_beaten (hf : Density f) (hu : NotUniform f) (hpos : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x)
     {w τ : ℕ → ℝ} (hw : ∀ n, 0 < w n) (hτ : ∀ n, 0 ≤ τ n) (hr : Range f w τ)

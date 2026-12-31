@@ -43,14 +43,14 @@ is in Lean ([`perfect_matches`](../lean/CountCurve/Main.lean)) for
 strictly positive nonconstant $C^1$ densities, all feasible counts and
 minimum width $w\to0$ with $n^{1/3}w$ tending to a positive constant
 or to infinity. It uses exact expected optimism at each count. The
-paper proof also gives the limit of the loss, with a formula at the maximum count (Paper). For the linear
+limit of the loss is in Lean too when $n^{1/3}w$ tends to a positive constant ([`perfect_limit`](../lean/NumberPrice/Main.lean), [`number_top`](../lean/NumberPrice/Main.lean) at the maximum count). For the linear
 density that count is [locally best](#does-perfect-cic-take-the-largest-count)
-in the limit but loses for small positive width constants (Paper).
+in the limit (Paper) but loses for small positive width constants (Lean for $c\le1/25$).
 The Brownian derivative at signed prices and the final selection
 bound of the paper proof are in Lean too.
 
 **One split of the sample** suffices to estimate the correction when
-$n^{1/3}w$ tends to a positive finite constant (Paper). See
+$n^{1/3}w$ tends to a positive finite constant (Lean, [`halves_match`](../lean/CountCurve/Halves.lean)). See
 [the one-sample rule](one-sample-cic.md).
 
 [Section 7](#7-perfect-cic-below-the-cube-root-width) extends the risk
@@ -71,7 +71,7 @@ For the same density at $w=1/n$, with observation cuts and no mixing,
 [irregular RMG with coefficient one](likelihood-count.md#removing-the-count-cap)
 matches forward KL hindsight (Computer-assisted, AI-refereed).
 Its penalty [exceeds perfect optimism to first order](likelihood-count.md#rmg-and-perfect-optimism)
-at the critical count (Paper, unrefereed).
+at the critical count (Lean, [`rmg_exceeds`](../lean/RmgGap/Main.lean)).
 The [clipped linear pilot alone](likelihood-count.md#a-lower-bound-for-hindsight)
 attains forward KL hindsight in Lean.
 A [pilot correction with reduced RMG weight](likelihood-count.md#a-pilot-correction-with-a-smaller-rmg-penalty)
@@ -373,7 +373,9 @@ limit $C/3$ is positive and the same for all fits. In the proof $C$ is the mean 
 proves the same two limits, again for every $k\ge2$ and with ratio four. The fit is within
 $o(n^{-2/3})$ of the best plain likelihood, and is scored after the mixing described below. Heights that differ
 follow from uniqueness here too ([log_coef_ne](../lean/FactorFour/LikeLocal.lean)). The conditions hold for
-$f(x)=1/2+x$ and two bins ([line_factor_four_log](../lean/FactorFour/LikeExample.lean)).
+$f(x)=1/2+x$, two bins and every $w\le9/20$, and the best cut then lies between $0.456$ and $0.458$ ([line_factor_four_log](../lean/FactorFour/LikeExample.lean)).
+Such fits exist ([exists_log_fits](../lean/FactorFour/LikeExists.lean)). The limit of $n^{2/3}$ times the extra loss is $0.214$ there, against $0.418$ for least squares
+(Simulation, [referee's run](../reviews/fixed-count-cic-referee.md#findings)).
 
 Prescribed masses remain on paper.
 [Where the Lean proof differs](#how-the-lean-proof-differs) is described below.
@@ -519,6 +521,17 @@ both losses, with these changes.
   Taylor bound above. Otherwise the scores are $O(1+\log n)$ and $e_n^2$ is bounded below. So the second moment of $e_n$ is
   enough, and the exponential DKW bound is not used.
 
+### Other shapes of the loss
+
+The scaling argument for the factor four gives $2p$ if the loss grows like $|u|^p$ around the best cut.
+
+* **Lean** for Brownian motion, for every $p>1/2$ and all cuts whose score comes within a tolerance tending to zero of the maximum ([`meanMax_scale`](../lean/HistogramAIC/PowerFactor.lean),
+  [`power_factor`](../lean/HistogramAIC/PowerFactor.lean)).
+* **Paper**, [AI-refereed](../reviews/fixed-count-cic-referee.md), for a fixed density with $p>1$. The window around the best cut then holds more and more observations. A smooth density has $p=2$, and that case is Lean for samples as well.
+* The case $p=1$ describes a jump that shrinks slowly as $n$ grows. Its factor is two, as in Ninomiya's AIC, which charges 6 per change point.
+* At a jump of *fixed* size only finitely many observations lie in the window. The factor then depends on the jump, and was 1.6 to 2.0 (**Simulation**,
+  [table](../reviews/fixed-count-cic-referee.md#findings)).
+
 ### Two bins under iid sampling
 
 **Lean.** For least squares, empirical heights, $f(x)=1/2+x$ and
@@ -642,7 +655,7 @@ strictly in $Z$ from points near the supremum, so no maximiser is needed.
 **Simulation.** [Code](../sim/cic/selection.cpp) and
 [output](../sim/cic/selection.txt) give $\Pr(M>4C/3)\approx0.2493$
 and scaled regret $0.1879$, compared with $C/3\approx0.4185$ for always
-fitting freely. The Monte Carlo standard errors are $0.0004,0.0002,0.0003$,
+fitting freely. In samples of size $n=1000$ the first share is $0.35$ ([table](../reviews/fixed-count-cic-referee.md#findings)). The Monte Carlo standard errors are $0.0004,0.0002,0.0003$,
 respectively. Each of 32 independent batches uses 16,384 paths and
 estimates its own threshold. On $[-12,12]$ replace the parabola by
 chords of length $h=1/16$, shifting the maximum by at most $h^2/16$.
@@ -1398,7 +1411,7 @@ minimum of the limiting loss for every fixed $c>0$. But for small
 fixed $c$ it loses to counts far below it. An AI agent refereed the
 local comparison ([report](../reviews/growing-count-cic-referee.md)). The
 [extension through $1/12$](#an-exclusion-through-one-twelfth) has
-not had independent AI review. No human has read these proofs.
+been refereed by an AI too ([report](../reviews/fixed-count-cic-referee.md)). No human has read these proofs.
 
 With very little spare width, freeing the cuts lets the fit capture
 extra noise faster than the number of fitted heights decreases. Far
@@ -1510,8 +1523,8 @@ $$
 Thus perfect CIC and hindsight both leave a positive fraction of bins
 unused with probability tending to one, for each such fixed $c$.
 This compares to equal bins at the **width floor**. Equal bins at
-their own best width are a different comparison. This extension has
-had no independent AI review. No human has read this proof.
+their own best width are a different comparison. An AI
+refereed this extension ([report](../reviews/fixed-count-cic-referee.md)). No human has read this proof.
 
 **Proof.** Take $k/T\to z=c/6$. Write $a_n=\sqrt{nw^3}\to a=c^{3/2}$
 for the slope in the [path bound](#a-uniform-path-bound). For the
@@ -2539,6 +2552,20 @@ Here the select-and-fit loss need not stay large on typical samples.
 The rare event matters to the **mean**. In both cases the hindsight
 loss is bounded above by $H$, proving necessity in (13).
 
+### Where the proofs are
+
+This lists the proofs of [Theorem 2 of the entry](../entries/bin-number.md#2-when-does-the-perfect-correction-match-hindsight) by width.
+
+| Width | On paper | In Lean |
+|:--|:--|:--|
+| $\liminf n^{1/3}w>0$ | [Section 6](#6-perfect-cic-over-all-feasible-counts), [refereed by an AI](../reviews/perfect-cic-referee.md) | [Another way](#how-the-lean-proof-of-the-ratio-differs) |
+| Down to about $1/n$ | [Section 7](#7-perfect-cic-below-the-cube-root-width), [refereed by an AI](../reviews/perfect-cic-referee.md) | [Another way](#how-the-lean-proof-differs-above-logarithmic-counts), if $nw/\log n\to\infty$ |
+| Few observations per bin | [Sparse counts](fit-then-count.md#6-sparse-counts-and-exceptional-clusters). AI-refereed, but the report was not kept | [Close pairs](#how-the-lean-proof-differs-at-short-widths) |
+| The threshold $n^{-2}$ | [This section](#8-the-threshold-for-perfect-cic). AI-refereed, but the report was not kept | One density, [`perfect_fails`](../lean/ClosePair/Main.lean) |
+
+At the other widths Lean has only the last step (Lean, conditional on uniform bounds on the scores:
+[`Row.oracle_limit`](../lean/HistogramAIC/FullRange.lean), [`Clusters.selected_mean`](../lean/HistogramAIC/Clusters.lean)).
+
 ### Remaining questions
 
 The threshold concerns the exact expected optimism for the whole
@@ -3013,6 +3040,9 @@ Here is the proof. The validation loss at $k$ minus that at $j$ is $L_b(k)-L_b(j
 * $n^\kappa\le n^2w\le n^{3/5-\kappa}$ ([`short_sizes`](../lean/HoldOut/Short.lean)). Here $(n^2w)^{2/3}$ times hindsight has a positive limit, so the ratio is asymptotic to $(n/b)^{4/3}$.
 
 The selection error is $O(\log n/v)$ if $nw/\log n\to\infty$, and $O(\log^2n/(nwv))$ if $1\le n^2w\le n$. Hindsight is at least of order $n^{-2/3}$ in the first case and of order $(n^2w)^{-2/3}$ in the last. This gives the conditions on $v$.
+
+**Example.** For $f=1/2+x$ the theorem applies with $v=\lfloor n^{9/10}\rfloor$, at $w=(n+1)^{-1/2}$ and at $w=(n+1)^{-3/2}$
+(Lean, [`linear_hold_out`](../lean/HoldOut/Example.lean), [`linear_hold_out_short`](../lean/HoldOut/Example.lean)).
 
 ### Check of this section
 
