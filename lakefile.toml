@@ -508,3 +508,8 @@ globs = ["StringLines.+"]
 name = "WeakTrend"
 srcDir = "oracle/lean"
 globs = ["WeakTrend.+"]
+
+[[lean_lib]]
+name = "EdgePlaces"
+srcDir = "oracle/lean"
+globs = ["EdgePlaces.+"]

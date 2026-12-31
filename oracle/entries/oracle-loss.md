@@ -115,12 +115,15 @@ Most of the gain comes from moving edges. In numbers, the curve for freely place
 
 With a limited number of edges, where should they be? The last edge must be worth the same everywhere, so $f\,|\psi'(r)|$ is constant. If the excess is a power of $r$, one inequality gives the whole answer.
 
-**Lemma** (Paper, not refereed). *Let $p>0$, $\lambda>0$ and $0<\int\theta f^{1/(1+p)}<\infty$. Among all $\rho\ge0$ on $[0,1]$ with $\int\rho=1$, the least value of $\int\theta f\,r^{-p}$ with $r=\lambda\rho/\theta$ is*
-$$\lambda^{-p}\Bigl(\int_0^1\theta f^{1/(1+p)}\Bigr)^{1+p},\qquad\text{at}\quad\rho\propto\theta f^{1/(1+p)}=|f'|^{2/3}\,f^{\frac1{1+p}-\frac13}.$$
+**Lemma** (Lean, [`edges_lower`](../lean/EdgePlaces/Power.lean) and [`best_edges`](../lean/EdgePlaces/Power.lean)). *Let $f\in H^1[0,1]$ be a density that is not uniform, $p>0$, $\lambda>0$ and $I=\int_0^1\theta f^{1/(1+p)}<\infty$. Among all $\rho\ge0$ on $[0,1]$ with $\int\rho=1$, the least value of $\int\theta f\,r^{-p}$ with $r=\lambda\rho/\theta$ is*
+$$\lambda^{-p}\Bigl(\int_0^1\theta f^{1/(1+p)}\Bigr)^{1+p},\qquad\text{at}\quad\rho=\frac1I\,\theta f^{1/(1+p)}=\frac1I\,|f'|^{2/3}\,f^{\frac1{1+p}-\frac13}.$$
+*Every other $\rho$, up to sets of measure zero, has a larger value.*
+
+Where $\theta=0$ there is no loss, whatever $\rho$ is. Where $\theta>0$ and $\rho=0$ the loss is infinite. $I$ is finite if $p\le2$ or if $f$ is bounded below by a positive number ([`edgeInt_le_two`](../lean/EdgePlaces/Power.lean), [`edgeInt_of_pos`](../lean/EdgePlaces/Power.lean)). If $I=\infty$, every $\rho$ has infinite loss.
 
 *Proof.* Hölder's inequality with the exponents $1+p$ and $(1+p)/p$ gives
 $$\int\theta f^{\frac1{1+p}}=\int(\theta f\,r^{-p})^{\frac1{1+p}}\,(\theta r)^{\frac p{1+p}}\le\Bigl(\int\theta f\,r^{-p}\Bigr)^{\frac1{1+p}}\lambda^{\frac p{1+p}},$$
-since $\int\theta r\le\lambda$. There is equality when $r\propto f^{1/(1+p)}$. $\square$
+since $\int\theta r\le\lambda$. There is equality when $r\propto f^{1/(1+p)}$. The Lean proof uses $y^{-p}+py\ge1+p$ at each point instead, with equality only at $y=1$. This also shows that the best $\rho$ is unique. $\square$
 
 | Situation | $p$ | Best density of edges | Least excess, or loss if few | Theorem |
 |:--|--:|:--|:--|:--|
@@ -204,8 +207,8 @@ $$G^*(t)=\int_0^1(f|f'|)^{2/3}\,P(t/f),\qquad G(\lambda)=\sup_{t\ge0}\bigl(G^*(t
 **Theorem 3** (Lean, [`budget_tendsto`](../lean/Budget/LimitBudget.lean)). *For every $\lambda>0$, $\;n^{2/3}\,L_{\lfloor\lambda n^{1/3}\rfloor}\to G(\lambda)$,
 in mean and in probability.*
 
-This is (1) for the best sharing of the bins. Put $E(r)=\sup_{s\ge0}(P(s)-rs)$, the least loss per natural length with $r$ bins. Then $G(\lambda)$ is the least value of $\int\theta f\,E(r)$ over all $r\ge0$ with $\int\theta r\le\lambda$, by convex duality (Paper, not refereed).
-With the same $r$ everywhere one gets the upper bound $G(\lambda)\le E(\lambda/\Theta)\int(f|f'|)^{2/3}$, which is nearly sharp.
+This is (1) for the best sharing of the bins. Put $E(r)=\sup_{s\ge0}(P(s)-rs)$, so $E(0)=\infty$. This is the least loss per natural length with $r$ bins. *For every density $f\in H^1[0,1]$ and $\lambda>0$, $G(\lambda)$ is the least value of $\int\theta f\,E(r)$ over all $r\ge0$ with $\int\theta r\le\lambda$* (Lean, [`share_least`](../lean/EdgePlaces/Share.lean)). It is attained at $r=P'(t/f)$, where $t$ is the price with $G(\lambda)=G^*(t)-\lambda t$ ([`share_attains`](../lean/EdgePlaces/Share.lean), $f$ not uniform).
+With the same $r$ everywhere one gets the upper bound $G(\lambda)\le E(\lambda/\Theta)\int(f|f'|)^{2/3}$ if $\Theta<\infty$ (Lean, [`share_equal`](../lean/EdgePlaces/Share.lean)). It is nearly sharp (Simulation, [table](../notes/string-budget.md#6-why-the-places-are-bad)).
 
 **Theorem 4** (Lean, [`few_bins`](../lean/PriceLimit/FewBins.lean)). *There is a universal $c_P>0$ such that for every $f$ that is not uniform and has $Q<\infty$, as $\lambda\to\infty$*
 $$\lambda^5\bigl(G(\lambda)-O\bigr)\to\frac{5^5}{6^6}\,c_P^6\,Q^6 .$$
@@ -249,9 +252,10 @@ $$O+\frac{c\,J^{3/2}}{\sqrt\lambda}+o(\lambda^{-1/2}).$$
 * *All menus.* The formula is also the lower bound for all sets of $\lambda n^{1/3}$ points fixed before the data, with or without a density. So no uneven or
   clustered pattern does better to this order (Lean, [`menu_sharp`](../lean/MenuSharp/Main.lean)). First $\lambda$ is large, then $n$, for all these sets at once.
   Nearly best sets have nearly equal gaps in the local model (Paper, [Corollary 2](../notes/uneven-menus.md#1-results), refereed by an AI agent).
-* *Short menus.* If $f$ is not uniform, Kogure's bins are not the best menu of their size, or of any size (Paper, not refereed). They have the same $r_0$ everywhere. By [`best_placement`](../lean/GridGeneral/BestMain.lean) the best menu
-  minimizes $f\varphi(r)+\mu r$ at almost every $x$ with $f'\ne0$, for some $\mu>0$. If $r_0$ did so for two values of $f$, then $\varphi$ would have a corner at $r_0$ where the slope jumps up. It has none: with cells of width $h=1/r$, a bin of $k$ cells costs
-  $h^3k^3/12+S^2/k$, where $S$ is a sum of $k$ standard normal variables. So the least cost per cell is a concave function $g(h^3)$, as a mean of minima of affine functions, and $\varphi(r)=r\,g(r^{-3})$ can only have corners where the slope jumps down.
+* *Short menus.* If $f$ is not uniform, Kogure's bins are not the best menu of their size, or of any size (Lean, [`kogure_not_best`](../lean/EdgePlaces/Short.lean), if $\Theta<\infty$). They have the same $r$ everywhere. More generally, let $\rho$ have the same $r$ wherever $f'\ne0$. Then for each $\lambda$ some $\rho'$, bounded below by a positive number, has $R(\lambda,\rho')<R(\lambda,\rho)$ (Lean, [`equal_not_best`](../lean/EdgePlaces/Short.lean)). This compares values of $R$. They are limits of risks where Theorem 5 applies, so for $\rho'$ always, and for $\rho$ if it is bounded below.
+  The idea: by [`best_placement`](../lean/GridGeneral/BestMain.lean) the best menu
+  minimizes $f\varphi(r)+\mu r$ at almost every $x$ with $f'\ne0$, for some $\mu>0$. If one $r$ did so for two values of $f$, then $\varphi$ would have a corner there where the slope jumps up. It has none ([`best_once`](../lean/EdgePlaces/Short.lean)). With cells of width $h=1/r$, a bin of $k$ cells costs
+  $h^3k^3/12+S^2/k$, where $S$ is a sum of $k$ standard normal variables. So the least cost per cell is a concave function $g(h^3)$, as an infimum of means of minima of affine functions, and $\varphi(r)=r\,g(r^{-3})$ can only have corners where the slope jumps down.
   Finally $f$ takes more than one value where $f'\ne0$, since $f'=0$ almost everywhere on a level set.
 * *Unknown $f$.* The density of the edges can be estimated from the same sample at no cost to this order
   ([`menu_sample_sharp`](../lean/PhiFinite/LawFinal.lean)).
@@ -317,6 +321,7 @@ each side and stretch the two end bins. They then have length at least $S$, so f
 | Theorem 3, and the orders in Theorem 4 | [Budget](../lean/Budget.lean), [FewKnots](../lean/FewKnots.lean) | [proof](../notes/bin-budget.md) |
 | Theorem 4, the limits | [PriceLimit](../lean/PriceLimit.lean), [Tolerance](../lean/Tolerance.lean) | [proof](../notes/price-law-lean.md), [another proof and the constant](../notes/limit-constants.md) |
 | Theorem 5, best placement | [GridGeneral](../lean/GridGeneral.lean) | [note with numbers](../notes/placement.md) |
+| The lemma on edges, sharing of the bins, short menus | [EdgePlaces](../lean/EdgePlacesCheck.lean) | in the text above |
 | Theorem 6, the order | [MeshExcess](../lean/MeshExcess.lean) | [proof](../notes/mesh-excess.md), shorter [lower](../notes/wip/mesh-lower.md) and [upper](../notes/wip/mesh-upper.md) bounds |
 | Theorem 6, the limit | [PhiFinite](../lean/PhiFinite.lean) | [proof](../notes/phi-law-finite.md) |
 | Theorem 7 | [ScoreWeight](../lean/ScoreWeight.lean), [MenuLower](../lean/MenuLower.lean), [SampleMenu](../lean/SampleMenu.lean) | [proof](../notes/score-knots.md) |

@@ -12,7 +12,7 @@ IDs starting with B, T, G, C, A, W and S stand for the entries. F, D and Z are t
 
 **The rule.** Every claim in the entries should be in Lean in the end, except perhaps bounds that rest on large numerical searches. When a row is done, delete it here and put the declaration in the entry. When a row turns out to be wrong or much harder, say so here.
 
-**Running now.** A5 and F3; T10 and B13; C6 and A3; C8. Done so far: B6 and B9 on part of the range, S1, A4, S2 for piecewise Lipschitz $f'$, W6, W7 for samples, C5, T7c, T2, T13 up to three numerical bounds, G6, most of G7, W3, W10, T7b, T12, T6, C4, most of A5, B8, B12, most of B13, T9, G12, case 1 of G10, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2 and A1.
+**Running now.** A5 and F3; T10 and B13; C6 and A3; G7. Done so far: C8, B6 and B9 on part of the range, S1, A4, S2 for piecewise Lipschitz $f'$, W6, W7 for samples, C5, T7c, T2, T13 up to three numerical bounds, G6, most of G7, W3, W10, T7b, T12, T6, C4, most of A5, B8, B12, most of B13, T9, G12, case 1 of G10, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2 and A1.
 
 ## Shared machinery
 
@@ -31,7 +31,6 @@ The first list is done. New small rows go here.
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| C8 | [oracle-loss](../entries/oracle-loss.md#where-the-edges-go), the lemma, and the convex duality after Theorem 3 | The least value of $\int\theta f\,r^{-p}$ and the density that attains it, for every $p>0$. $G(\lambda)$ as a minimum over the sharing of the bins. Also "Short menus" in section 3: equal $r$ is never the best menu. | The cases $p=\frac12$, $2$ and $5$ are inside [`menu_score_attains`](PhiFinite/LawFinal.lean), [`few_placements`](FewKnots/Main.lean) and [`few_bins`](PriceLimit/FewBins.lean) | Hölder's inequality with equality. Then see if the three cases get shorter. | S | none |
 
 ## Group 2: next
 
