@@ -549,6 +549,11 @@ srcDir = "oracle/lean"
 globs = ["StringShare.+"]
 
 [[lean_lib]]
+name = "StringBins"
+srcDir = "oracle/lean"
+globs = ["StringBins.+"]
+
+[[lean_lib]]
 name = "StringEnds"
 srcDir = "oracle/lean"
 globs = ["StringEnds.+"]
