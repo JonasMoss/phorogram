@@ -1,6 +1,6 @@
 # How few theorems are needed?
 
-*Written by an AI agent. No human has read this. The derivations were made for this note. Unless a row says that Lean has the step, they are **Paper**, not refereed. A proposal for the survey. The entries keep the exact statements and their status. A mark is repeated here only where it decides something.*
+*Written by an AI agent. No human has read this. The derivations were made for this note. Unless a row says that Lean has the step, they are **Paper**. A second AI agent checked every argument in [The derivations](#the-derivations) on 31 December 2026 and compared the statements that they use with Lean. It found no wrong conclusion and filled three gaps: where many bins go, which numbers of equal bins count in the hindsight gain, and what happens off the subsequence for CART with a floor. It did not check the rows marked *Independent*, or the lists after the derivations. A proposal for the survey. The entries keep the exact statements and their status. A mark is repeated here only where it decides something.*
 
 ## The answer
 
@@ -123,7 +123,7 @@ $$\frac{m^--\mathbb E m^-}{\sqrt n}\to\sqrt{vq}\,Z,\qquad\frac{m^+-m^-}{\sqrt n}
 | **[What it looks like](../entries/best-partition.md)** | | | |
 | 1, number of bins | On the list, 7 | | |
 | 2, contents | On the list, 7 | | |
-| 3, one formula | Independent | For tame $f$ in $H^1[0,1]$ it contains 7 for exact best partitions. It has no tolerance and does not cover all of $H^1$ | |
+| 3, one formula | Independent | For its densities in $H^1[0,1]$ it contains 7 for exact best partitions. It has no tolerance and does not cover all of $H^1$ | |
 | 4, normal law | On the list, 8 | For $m^+$ add the two limits in 8 and use $\mathbb ER_k=\sqrt{\pi/2}$. The entry has it for a wider class than 8 | |
 | 5, the gap | On the list, 8 | | |
 | 6, grids | Independent | | |
@@ -174,7 +174,7 @@ $$\frac{m^--\mathbb E m^-}{\sqrt n}\to\sqrt{vq}\,Z,\qquad\frac{m^+-m^-}{\sqrt n}
 
 ## The derivations
 
-All are **Paper**, not refereed.
+All are **Paper**, checked by a second AI agent.
 
 ### Bins needed
 
@@ -192,7 +192,7 @@ $$\nu^p\Bigl(\inf_\rho\int\theta f\,\psi(r)-CJ\Bigr)\to c\,I_p^{1+p}\qquad(\nu\t
 *Upper bound.* If $p\ge2$ take $\rho=\rho_p$. Then $r^{-2}\le r^{-p}$ for $r\le1$, so the scaled integrand is at most $A$ times that of the lemma. It converges at each point, and dominated convergence gives the limit. If $p<1$ take $\rho=(1-\delta)\rho_p+\delta$ with $\delta=\nu^{-1/2}$. On $r\ge1$ the same argument works. On $r\le1$, $r\ge\delta\nu/\theta$ and $\theta^3f=f'^2$, so the excess is at most $A(\delta\nu)^{-2}\int f'^2=O(\nu^{-1})=o(\nu^{-p})$. For $1\le p<2$ let $\delta\to0$ so slowly that $\delta^2\nu^{2-p}\to\infty$. $\square$
 
 * **Menus**, $\psi=\varphi$ and $p=\frac12$. This gives the least value in Theorem 7 and shows that the mixture there attains it. The conditions hold by 5, $\varphi(r)\le r+\frac1{12r^2}$ ([`phi_le`](../lean/GridGeneral/BestPhi.lean)) and $\varphi(r)>\varphi(2r)$ ([`phi_double`](../lean/GridGeneral/BestStrict.lean)). Doubling $r$ until it is in $[R,2R)$, with $R$ large, shows that $\varphi$ is bounded away from $C$ on $r\le R$. A fixed $\rho$ has at least the constant $c_\varphi\int\theta f(\rho/\theta)^{-1/2}$ by Fatou's lemma, and the lemma says that only $\rho_{1/2}$ makes it least.
-* **Bins**, $\psi=E$ and $p=5$. The conditions hold by the law of $P$: $\sup_s(c_Ps^{5/6}-rs)=\frac{5^5}{6^6}c_P^6r^{-5}$. For $r\le1$ use $E(r)\le r+\frac1{12r^2}$ ([`curve_bounds`](../lean/SmallClaims/Curve.lean)). By 3 the infimum is $B(\nu)$. This is the limit in Theorem 4. The number of bins for a given loss is its inverse function. The places are the derivative: the bins have density $\theta P'(t/f)$. $P$ is concave, so $P'(s)\sim\frac56c_Ps^{-1/6}$, which gives $\rho_5$ at each point where $\theta>0$. The total is $\nu$, so convergence in $L^1$ follows by Scheffé's lemma.
+* **Bins**, $\psi=E$ and $p=5$. The conditions hold by the law of $P$: $\sup_s(c_Ps^{5/6}-rs)=\frac{5^5}{6^6}c_P^6r^{-5}$. For $r\le1$ use $E(r)\le r+\frac1{12r^2}$ ([`curve_bounds`](../lean/SmallClaims/Curve.lean)). By 3 the infimum is $B(\nu)$. This is the limit in Theorem 4. The number of bins for a given loss is its inverse function. The places are the derivative: the bins have density $\theta P'(t/f)$. $P$ is concave, so $P'(s)\sim\frac56c_Ps^{-1/6}$, and $t^{1/6}\theta P'(t/f)\to\frac56c_P\theta f^{1/6}$ where $\theta>0$. Concavity also gives $P'(s)\le(P(s)-C)/s\le As^{-1/6}$ for all $s>0$, so the left side is at most $A\theta f^{1/6}$. By dominated convergence it converges in $L^1$, and its integral $t^{1/6}\nu$ tends to $\frac56c_PI_5$. Divide the two: the bins, as shares of $\nu$, have the density $\rho_5$ in the limit.
 * **Runs.** The same with $U$ and $c_U$ for $P$ and $c_P$. In place of `share_least`, compute directly: $\int\theta f\,(U(t/f)-C)\sim c_UI_5t^{5/6}$ by dominated convergence, and $\sup_t(at^{5/6}-\nu t)=\frac{5^5}{6^6}a^6\nu^{-5}$ with $a=c_UI_5$. For large $\nu$ the supremum is reached near $t=0$, because $\int\theta f\,U(t/f)$ is concave in $t$.
 
 "Very few bins" in the entry has the value of the case $p=2$, but it is a joint limit in $n$ and $K$ and does not follow.
@@ -217,11 +217,11 @@ $$\nu^p\Bigl(\inf_\rho\int\theta f\,\psi(r)-CJ\Bigr)\to c\,I_p^{1+p}\qquad(\nu\t
 
 *Part 2 of Theorem 1 on fitted trees.* The upper bound is 9, with $h=\max(w,k/n)$. *Lower bound.* Since $f$ is $C^1$ and not constant, $|f'|\ge b>0$ on some interval $A$. With probability tending to one every bin has width at least $c_1h$, because the share of observations in every interval is within $o(n^{-1/3})$ of its probability. A bin of width $u$ inside $A$ has bias at least $b^2u^3/12$. If the bins inside $A$ cover half of it, the loss is at least a constant times $h^2$. If not, one of the at most two bins that stick out covers a fourth of $A$, and the loss is at least a constant. $\square$
 
-*Part 1 from parts 2 and 3.* Let the risk be $O(n^{-2/3})$. If $n^{1/3}h$ is unbounded, part 2 along a subsequence contradicts this. If it is not bounded below, it tends to zero along a subsequence. Change the floors off the subsequence so that it tends to zero for all $n$, and apply part 3. $\square$
+*Part 1 from parts 2 and 3.* Let the risk be $O(n^{-2/3})$. If $n^{1/3}h$ is unbounded, it tends to infinity along a subsequence. Off the subsequence change the floors to $h=1$ and apply part 2. If $n^{1/3}h$ is not bounded below, it tends to zero along a subsequence. Off the subsequence change the floors to $w=0$, $k=1$ and apply part 3. $\square$
 
 ### The hindsight gain of equal bins
 
-*Theorem 2 on [equal bins](../entries/regular.md#what-hindsight-gains) from Theorem 1 there, first under (S).* Let $h=\frac1m$. On each bin compare $f'$ with its mean. By (S) the difference has $L^2$ norm $O(h^{1/2})$ on $[0,1]$. So the bias of $m$ equal bins is $\frac{h^2}{12}\int f'^2+O(h^{5/2})$, and the noise is $\frac mn+O(\frac1n)$. For $m$ of order $m_0$ both errors are $O(\sqrt{m_0}/n)=o(\gamma_n)$. The main part exceeds its minimum by an amount of order $(m-m_0)^2/(nm_0)$. Hence $N_n(t)=m_0^{3/4+o(1)}$ for each fixed $t>0$, and the bracket in Theorem 1 tends to $1-t$. $N_n$ increases in $t$, so the bracket is at most $1+o(1)$ for small $t$. For large $t$ it is negative, since $N_n(t)\le m_0^{1+o(1)}$ as long as $t\gamma_n\le R^*$, and beyond that $t$ is far larger than the root. So the supremum tends to one.
+*Theorem 2 on [equal bins](../entries/regular.md#what-hindsight-gains) from Theorem 1 there, first under (S).* Let $h=\frac1m$. On each bin compare $f'$ with its mean. By (S) the difference has $L^2$ norm $O(h^{1/2})$ on $[0,1]$. So the bias of $m$ equal bins is $\frac{h^2}{12}\int f'^2+O(h^{5/2})$, and the noise is $\frac mn+O(\frac1n)$. For $m$ of order $m_0$ both errors are $O(\sqrt{m_0}/n)=o(\gamma_n)$. The main part exceeds its minimum by an amount of order $(m-m_0)^2/(nm_0)$. For all other $m$ the mean loss is above $R^*$ by at least a constant times $R^*$, far more than $t\gamma_n$: the bias is too large if $m/m_0$ is small, also for bounded $m$ since $f$ is not constant, and the noise if $m/m_0$ is large. Hence $N_n(t)=m_0^{3/4+o(1)}$ for each fixed $t>0$, and the bracket in Theorem 1 tends to $1-t$. $N_n$ increases in $t$, so the bracket is at most $1+o(1)$ for small $t$. For large $t$ it is negative, since $N_n(t)\le m_0^{1+o(1)}$ as long as $t\gamma_n\le R^*$, and beyond that $t$ is far larger than the root. So the supremum tends to one.
 
 *In general.* $t=0$ gives at least $0$, since $N_n(0)\ge1$ (the best $m$ exists because the noise grows with $m$). The bound $N_n(t)\le m_0^{1+o(1)}$ gives at most $2/\sqrt3+o(1)$. $\square$
 
