@@ -29,7 +29,8 @@ public import Patterns.WindowStrict
 public import Patterns.TemplateExample
 public import Patterns.TemplateSharp
 public import Patterns.Single
-public import Patterns.EqualPieces
+public import Patterns.EqualMaximum
+public import Patterns.EqualLinear
 
 /-! # The recursive oracle that cuts into several pieces
 
@@ -45,6 +46,9 @@ pattern of the menu. It knows the density and the sample.
 * `pattern_gap`: every finite menu loses to the free oracle by a fixed margin.
 * `Equal.equal_pieces` proves the two phase bounds, nonconstancy for k ≥ 3 and divergence of
   the ratio of the maximum to the minimum.
+* `Equal.maximum_limit` gives the sharp leading constant for the maximum as k tends to infinity.
+* `Equal.linear_oscillation` gives two different subsequential limits of the scaled empirical
+  risk for every equal split and every nonuniform linear density.
 * `half_third_sixth`: an example with one constant.
 * `Window.dichotomy` proves that for nested finite menus, visibility decides between equal Brownian
   profiles and a uniform strict gain. `Window.third_gain` applies the strict case to halving
@@ -83,6 +87,8 @@ The files are:
 * `Contrast`, `ContrastMoments`, `ContrastThirds`, `ContrastTail` compute and bound the split noise.
 * `EqualCost` compares the optimal cost before and after one level of equal splits.
 * `EqualPhase`, `EqualBounds`, `EqualThirds`, `EqualPieces` prove Theorem 5 for equal splits.
+* `EqualMaximum` proves Corollary 5a by bounding one full period.
+* `EqualBinary` identifies the two halving risks. `EqualLinear` proves Corollary 5b.
 * `Group`, `GroupRisk`: adding a missing split can have vanishing mean advantage.
 * `GroupWindow`: the missing midpoint split is visible in a double-length interval.
 * `Prune`, `Value`: short nodes can be pruned, wide bins can be cut, and few trees remain.

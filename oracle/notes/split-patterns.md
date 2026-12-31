@@ -1,6 +1,6 @@
 # Cutting into several pieces at once
 
-*By an AI agent. The mean version of Theorem 1 and Corollary 2 is in Lean for every finite menu ([Patterns](../lean/Patterns.lean)). Proposition 6 and Theorem 9 are in Lean for arbitrary menus satisfying (0). Almost sure convergence, the density limit for infinite menus, and the claim about rational pieces are on paper. Theorem 5 and Corollary 12 are in Lean. The tables in section 4 are numerical. One referee, also an AI agent, has checked an earlier version ([report](../reviews/split-patterns-referee.md)). It found the proofs correct and one false statement, that halving makes the partition $(\frac14,\frac12,\frac14)$. That is corrected. The referee suggested the argument for thirds and the idea of the proof of Theorem 9. No human has checked the note.* Notation as in [split-constants.md](split-constants.md). Code: [patterns.py](../sim/splitconst/patterns.py), [output](../sim/splitconst/patterns.txt).
+*By an AI agent. The mean version of Theorem 1 and Corollary 2 is in Lean for every finite menu ([Patterns](../lean/Patterns.lean)). Proposition 6 and Theorem 9 are in Lean for arbitrary menus satisfying (0). Almost sure convergence, the density limit for infinite menus, and the claim about rational pieces are on paper. Theorem 5 and Corollaries 5a, 5b and 12 are in Lean. The tables in section 4 are numerical. One referee, also an AI agent, has checked an earlier version ([report](../reviews/split-patterns-referee.md)). It found the proofs correct and one false statement, that halving makes the partition $(\frac14,\frac12,\frac14)$. That is corrected. The referee suggested the argument for thirds and the idea of the proof of Theorem 9. No human has checked the note.* Notation as in [split-constants.md](split-constants.md). Code: [patterns.py](../sim/splitconst/patterns.py), [output](../sim/splitconst/patterns.txt).
 
 ## 1. Setting and results
 
@@ -34,7 +34,20 @@ So the exceptions are menus such as $(\frac12,\frac12)$, $(\frac14,\frac12,\frac
 $$\min P\le\bigl(\tfrac34\bigr)^{2/3}\approx0.8255,\qquad \max P\ \ge\ \frac{k-\sqrt{k/2}}{(12k)^{1/3}} .$$
 For every $k\ge3$ the profile is not constant, and $\frac{\max P}{\min P}\to\infty$ as $k\to\infty$.
 
+**Corollary 5a (Lean, worst phase).** Write $P_k$ for this profile.
+For every $k\ge2$,
+$$1-\frac1{\sqrt{2k}}\ \le\ \frac{12^{1/3}\max P_k}{k^{2/3}}\ \le\ 1+\frac1k,
+\qquad \max P_k\sim\frac{k^{2/3}}{12^{1/3}}.$$
+
 So the oscillation is not always small. For halving it is $\pm0.28$ percent of $P$. For thirds it is $\pm3.6$ percent, and for ten equal pieces the worst phase costs more than twice the best (section 4, numerical). For $k=2$ the profile is not constant either, by a computation in Lean ([Halving](../lean/Halving.lean)).
+
+**Corollary 5b (Lean, linear densities).** Take the one pattern with
+$k\ge2$ equal pieces. For every density $f(x)=\alpha+cx$ on $[0,1]$
+with $c\ne0$, the scaled expected loss $n^{2/3}\mathbb E L_n^*$ has
+no limit. In fact, for two choices of $\theta$ the sample sizes
+$$n_j(\theta)=\left\lfloor e^{3\theta}k^{3j}\right\rfloor$$
+give distinct limits as $j\to\infty$. This includes densities that
+vanish at an endpoint.
 
 **Theorem 9 (Lean, when a new pattern helps).** Let $\mathcal S=\{\pi_0\}$ be one pattern and let $\mathcal T\supset\mathcal S$ satisfy (0).
 
@@ -241,7 +254,56 @@ For $k=3$ we have two explicit phases
   the bias saved is at least $72$, so $\delta=1/10000$ suffices
   by the exponential formula. This gives $P(\log h)>0.835$. $\square$
 
-With many equal pieces the oracle has only the cell sizes $hk^{-j}$. If one of them is about $k^{1/3}$ times too long, the next is about $k^{2/3}$ times too short, and both cost of order $k^{2/3}$ times the best. Where the phase is best, the local cost is at most $(\frac34)^{2/3}(f|f'|)^{2/3}$, the cost of equal cells of the locally best width.
+*Proof of Corollary 5a.* Put $H=(12k)^{1/3}$. By periodicity, every
+phase has a representative $\log(tH)$ with $1/k\le t\le1$.
+Leaving the interval whole gives
+$$P_k(\log(tH))\le\frac{kt^3+1}{tH}\le\frac{k+1}{H}.$$
+Indeed, $(k+1)t-kt^3-1=(1-t)(kt^2+kt-1)\ge0$. Combine this
+with the lower bound at $H$ from Theorem 5 and divide by $k/H$.
+Both bounds tend to one. $\square$
+
+The two ends of the period explain the constant. At width $H$ the
+bias per unit length is $k/H$. At width $H/k$ the expected noise per unit
+length is exactly the same. The lower bound shows that adaptive
+pruning can save only a vanishing fraction of this cost at that phase.
+At the best phase the local cost is at most
+$(3/4)^{2/3}(f|f'|)^{2/3}$, the cost of equal cells of the locally best width.
+
+[EqualMaximum](../lean/Patterns/EqualMaximum.lean) proves the uniform
+upper bound (`Equal.phase_ceiling`), the two relative error bounds
+(`Equal.maximum_bounds`) and the limit (`Equal.maximum_limit`).
+No human has read this proof.
+
+*Proof of Corollary 5b.* For a linear density the empirical mean
+theorem gives the scaled risk as $R(\tfrac13\log n)+o(1)$ with
+$$R(\theta)=|c|^{2/3}\int_0^1 f(x)^{2/3}
+  P_k\left(\theta+\tfrac13\log\frac{c^2}{f(x)}\right)dx.$$
+Read the integrand as zero wherever $f=0$. The function $R$ is
+continuous with period $\log k$. At $n_j(\theta)$ the log
+width differs from $\theta+j\log k$ by a term tending to zero, so
+the limiting risk along those sample sizes is $R(\theta)$.
+
+Why does averaging preserve the oscillation? The
+[argument for halving](split-constants.md#3-halving-only-the-risk-oscillates) works for
+any continuous bounded profile. Write $\beta=\alpha+c$. If $R$ is
+constant, a change of variable followed by differentiation gives
+$$\beta^{5/3}P_k(\sigma-\tfrac13\log\beta)
+ -\alpha^{5/3}P_k(\sigma-\tfrac13\log\alpha)=\text{constant}$$
+for all $\sigma$, with a zero term at a zero endpoint. The two
+translated profiles have the same range. If the range had positive
+length, multiplying it by the two different coefficients would
+give different lengths. Thus $P_k$ would be constant, contradicting
+Theorem 5 for $k\ge3$. For $k=2$, the two-piece and midpoint
+descriptions give the same bins and the same loss for every sample,
+so the halving result rules out constant $R$ directly. $\square$
+
+[Linear](../lean/Halving/Linear.lean) contains the sampling and
+averaging arguments (`Halving.phase_samples` and `Halving.linear_phases`).
+[EqualBinary](../lean/Patterns/EqualBinary.lean) identifies the
+samplewise losses (`Equal.loss_two`).
+[EqualLinear](../lean/Patterns/EqualLinear.lean) proves
+`Equal.linear_oscillation`, `Equal.linear_no_limit` and the example
+`Equal.ramp_no_limit` for $f(x)=1/2+x$. No human has read this proof.
 
 ## 5. Proof of Theorem 9
 
