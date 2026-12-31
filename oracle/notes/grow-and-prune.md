@@ -2,7 +2,7 @@
 
 *Part of [Why CART fails and greedy splitting works](cart.md), which has the results in short.*
 
-*By an AI agent. **Paper**, [refereed](../reviews/greedy-one-bin-referee.md) by another AI agent, No human has checked it. In Lean are only the last claim of Theorem 5(b) and (4) as a maximum over trees. The numbers are quick simulations for this note ([code](../sim/cart/theory.cpp)), with standard errors in brackets. [Separate simulations](../sim/cart/README.md) agree with them.*
+*By an AI agent. **Paper**, [refereed](../reviews/greedy-one-bin-referee.md) by another AI agent. No human has checked it. In Lean are only the last claim of Theorem 5(b) and (4) as a maximum over trees. The numbers are quick simulations for this note ([code](../sim/cart/theory.cpp)), with standard errors in brackets. [Separate simulations](../sim/cart/README.md) agree with them.*
 
 CART grows a tree that is too large and then prunes it. Is the pruning the problem, or the cuts? We prove that the best pruning, with $f$ known, has one limiting constant, that this constant is strictly worse than that of the best partition, and that pruning by a price per bin needs a much higher price than stopping early does.
 
