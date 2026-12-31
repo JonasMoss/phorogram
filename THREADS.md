@@ -15,6 +15,9 @@ for example "freeze F6" or "finish Z1". A question that is not here is not to be
 | **Freeze** | A half-built proof is kept, with a note on where to resume. No work now. The book states what is proved and the simulation |
 | **Drop** | No further work, and not listed as an open problem. What is proved stays |
 
+This page covers the oracle project and forests. [Splines](splines/README.md) and
+[Cantor histograms](cantor/notes/cantor-histograms.md) are projects of their own.
+
 ## Finish
 
 The numbers are names, not an order. F3 to F8 are referee jobs that need only paper and can run at the same time.
@@ -39,8 +42,6 @@ F2 is the only one with new mathematics.
 | | Question | Situation | My suggestion |
 |---|---|---|---|
 | D1 | Are [forests](forest/README.md) a chapter? | Four theorems on paper, AI-refereed. The rest is not refereed. The pilot missed a fine ripple at $n=10^4$ | Yes, a short chapter with the four theorems, and forests in F1. No new theory |
-| D2 | Do [splines](splines/README.md) belong to the book? | A separate paper draft, untouched since 23 December. It needs referees, a literature check and a new experiment | No. Freeze as a separate project |
-| D3 | Do [Cantor histograms](cantor/notes/cantor-histograms.md) belong to the book? | A research notebook. The main candidate proof is not audited | No. Freeze as a separate project |
 | D4 | Merge the branch `codex/cart-packing`? | 103 commits. It raises the CART bound from 1.059 to about 2.10 and has a register of failed approaches | Merge, then freeze (Z2) |
 
 ## State as open
