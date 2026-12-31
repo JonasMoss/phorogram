@@ -69,7 +69,7 @@ dot(X, tree('half', 'subtree'), BLUE); dot(X, tree('half', 'prune'), ORANGE, 'CA
 text(X(.459) + 9, Y(.8942) - 7, 'CART*')
 dot(X, tree('mid', 'prune'), ORANGE, 'halving, best price', 10, 0)
 dot(X, width, ORANGE, 'best least width', 10, -3)
-X = panel(620, .333, 64, (.5, 1, 2, 4, 8, 16, 32, 64), 'More places to cut help the truth and hurt the fit', 'places per natural length q')
+X = panel(620, .333, 64, (.5, 1, 2, 4, 8, 16, 32, 64), 'More places to cut help the truth and hurt the fit', 'places per natural length g')
 s.append(f'<line x1="620" x2="1080" y1="{Y(kogure[1]):.1f}" y2="{Y(kogure[1]):.1f}" stroke="{AQUA}" stroke-width="2"/>')
 text(1080, Y(kogure[1]) + 17, 'best fixed bins', 'end')
 line(X, [p for p in menu if p[0] >= .333], BLUE)
