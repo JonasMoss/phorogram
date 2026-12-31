@@ -59,7 +59,8 @@ L_m=\int_0^1 f\log\frac f{\tilde H_m},\qquad
 $$
 The second case is needed because the loss of $H_m$ itself is infinite if a bin is empty. The change is made only when the loss is computed. AIC
 sees the raw histogram. Without the change the question has no useful answer in expectation: for every $n\ge2$ the expected
-loss of $H_m$ at the AIC choice is infinite (**Paper**, [AI-refereed](notes/regular-ranking.md#13-classical-aic-and-forward-kl)).
+loss of $H_m$ at the AIC choice is infinite, already if $f$ is only positive on $(0,1]$ and satisfies (A) below (**Lean**, [`aic_kl_top`](lean/SmallClaims/AicEmpty.lean)). For every $n\ge1$
+almost every sample has a minimizer (**Lean**, [`aic_exists`](lean/SmallClaims/AicEmpty.lean)).
 
 Let $\hat m$ be the choice of AIC and put
 $$
@@ -73,7 +74,7 @@ So $R^*$ is the expected loss of the best fixed count, and $R^*-\Gamma$ is that 
 * **(S)** For some $A$ and all $0<t\le1$, $\int_0^{1-t}(f'(x+t)-f'(x))^2dx\le At$. Kinks are allowed. Jumps in $f$ are not.
 * **(P)** $f\ge\varepsilon$ on $[0,1]$ for some $\varepsilon>0$.
 
-A nonconstant density with a bounded second derivative satisfies (A) and (S). The endpoints may have any height. In Lean, (A) and (S) together are
+A nonconstant density with a bounded second derivative on $[0,1]$ satisfies (A) and (S) (**Lean**, [`unit_of_second`](lean/SmallClaims/TwoDerivs.lean)). The endpoints may have any height. In Lean, (A) and (S) together are
 [`UnitDensity`](lean/RegularSecond/GoalsUnit.lean).
 
 #### Likelihood
