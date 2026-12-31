@@ -8,6 +8,7 @@ import SmallClaims.WidthLoss
 import SmallClaims.MenuCount
 import SmallClaims.AicEmpty
 import SmallClaims.TwoDerivs
+import SmallClaims.PriceCount
 import AttainmentExample
 import ClosePair.Pair
 import Mathlib.Tactic
@@ -15,7 +16,7 @@ import Mathlib.Tactic
 /-! Audit of short claims in the entries: a constant added to a pilot, the gap with fixed cuts,
 the likelihood loss with an empty bin and at the AIC choice, the two ends of the curve E(r), the limit on the number of
 bins, the numbers t₂ and t₄ for prices, the loss at a width and a price for a line, the size of
-nearly best menus, and a bounded second derivative for equal bins. `AllCutsCheck.lean` has greedy
+nearly best menus, a bounded second derivative for equal bins, and the number of bins at a price per bin. `AllCutsCheck.lean` has greedy
 splitting with all cuts on offer. Run with
 `lake env lean oracle/lean/SmallClaimsCheck.lean`. The examples use the density 1/2 + x. -/
 
@@ -136,3 +137,25 @@ example : RegularSecond.UnitDensity ((Icc (0:ℝ) 1).indicator fun x => 6*x*(1-x
     exact h.hasDerivWithinAt.congr e (e hx)
   · have := ((hasDerivAt_id x).const_mul 12).const_sub 6
     exact (this.congr_deriv (by norm_num)).hasDerivWithinAt
+
+#print axioms rate_close
+#print axioms price_count
+#print axioms price_count_deriv
+#print axioms price_corners
+#print axioms price_count_small
+
+/-- Every price s > 0 outside a countable set meets the hypotheses, for a Brownian motion that
+exists. Partitions within 1 of the least cost are nearly best, and there are such partitions. -/
+example : ∃ N : Set ℝ, N.Countable ∧ ∀ s, 0 < s → s ∉ N → ∀ ε > 0, ∃ G : ℝ → _ → ℝ, ∀ᶠ L in Filter.atTop,
+    ∫ ω, G L ω ∂PseudoRegular.preLaw ≤ ε ∧ ∀ ω, ∃ B, AlmostSure.PartOn 0 L B ∧
+      |B.card/L - deriv Budget.priceP s| ≤ G L ω := by
+  refine ⟨_, price_corners, fun s hs hN ε hε => ?_⟩
+  have hd : DifferentiableAt ℝ Budget.priceP s := by
+    by_contra h; exact hN ⟨hs, h⟩
+  obtain ⟨G, hG⟩ := price_count_deriv PseudoRegular.canonical_brownian hs hd.hasDerivAt
+    (δ := fun _ => 1) (tendsto_const_nhds.div_atTop Filter.tendsto_id) hε
+  refine ⟨G, ?_⟩
+  filter_upwards [hG, Filter.eventually_ge_atTop 0] with L ⟨_, h1, h2⟩ hL
+  refine ⟨h1, fun ω => ?_⟩
+  obtain ⟨B, hB, hb⟩ := PseudoRegular.pathBest_approx false s _ hL one_pos
+  exact ⟨B, hB, h2 ω B hB hb.le⟩

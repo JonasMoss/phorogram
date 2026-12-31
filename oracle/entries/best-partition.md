@@ -161,7 +161,7 @@ $$\min\{(n/\tau_n)^{1/5},\;n^{2/3}\}.$$
 
 * The two terms meet at $\tau_n=n^{-7/3}$. Theorem 1 asks for less than this, and for $f=\frac12+x$ a tolerance of that order is already too large for the limit (Paper, AI-refereed, last repairs not reread, [tolerance](../notes/tolerance.md)).
 * With $\varepsilon=\tau_nn^{2/3}$ this is the last row of the first table. The sharp form for a given number of bins is [Theorem 4 of the entry on the loss](oracle-loss.md#2-how-many-bins-are-needed).
-* *A price per bin is the same thing in another form.* In the local model with free edges a price $s$ raises the least cost by $\sim c\,s^{5/6}$ (Lean, [`exists_priceLaw`](../lean/PriceLimit/Law.lean)). The derivative of this cost in $s$ is $\sim\frac56c\,s^{-1/6}$ (Lean, [`price_slope`](../lean/PriceLaw/Slope.lean)). It is the number of bins per unit of length (Paper, since the cost is concave in $s$).
+* *A price per bin is the same thing in another form.* In the local model with free edges a price $s$ raises the least cost by $\sim c\,s^{5/6}$ (Lean, [`exists_priceLaw`](../lean/PriceLimit/Law.lean)). The derivative of this cost in $s$ is $\sim\frac56c\,s^{-1/6}$ (Lean, [`price_slope`](../lean/PriceLaw/Slope.lean)). It is the number of bins per unit of length of every nearly best partition of a long interval (Lean, [`price_count_deriv`](../lean/SmallClaims/PriceCount.lean)). At the countably many $s$ where the cost may have a corner, the number is between the two one-sided derivatives (Lean, [`price_count`](../lean/SmallClaims/PriceCount.lean)).
 
 ## Why
 
