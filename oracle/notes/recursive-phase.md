@@ -702,8 +702,8 @@ sure argument of Section 5 still uses the exponential coupling bound.
 
 ## What remains
 
-Formalize the single-sequence result. For midpoints the lattice profile is
-not constant, by a computed two-sided bound, and [split-constants.md](split-constants.md)
-gives numerical values of $C_S$. A formal proof of the first, the rate of $C_S\to C$
-for larger S, and strict improvement under enlargement of S are open. The one-level [40–60 separation](haar-risk-lean.md)
-does not compare the two recursive constants.
+The single-sequence (almost sure) result is on paper only. The rest is now in Lean: the profile for midpoints is
+not constant ([Halving](../lean/Halving.lean)), a larger menu of fractions has a strictly smaller profile
+([MenuStrict](../lean/MenuStrict.lean)), and there are bounds on both sides for the rate of $C_S\to C$
+([CountGap](../lean/CountGap.lean)). The exact rate is open, see the [entry](../entries/freedom.md#open).
+Numerical values of $C_S$ are in [split-constants.md](split-constants.md).

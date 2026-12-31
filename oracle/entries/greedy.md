@@ -224,4 +224,4 @@ This is from a [limited search](../../literature/trees-and-hindsight.md). "Not f
   and has a second moment (Theorem 2, p. 12 of the author's manuscript), and also if the tree is grown on data and the distribution has a density (Theorem 4, p. 13). There is no rate and no constant. No noise enters, so every cut helps. His [proof](../../literature/trees-and-hindsight.md#nobel-in-detail) shows why greedy splitting cannot get stuck.
 
 More in the notes: [starts 1 and 3 on one sample](../notes/greedy-thirds.md), [when two starts give the same fit](../notes/greedy-initialization.md),
-[tests for a constant profile](../notes/greedy-amise.md), [redrawing bins](../notes/greedy-redraw.md), [many random cuts in long bins](../notes/random-candidates-memory.md), and [halving](../notes/tree-histograms.md) and [other fixed cut fractions](../notes/split-constants.md).
+[tests for a constant profile](../notes/greedy-amise.md), [redrawing bins](../notes/greedy-redraw.md), [many random cuts in long bins](../notes/random-candidates-memory.md), and [halving](freedom.md#3-cuts-at-a-few-fractions) and [other fixed cut fractions](../notes/split-constants.md).
