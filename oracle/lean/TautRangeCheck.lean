@@ -1,4 +1,5 @@
 import TautRange.Digits
+import TautRange.Few
 
 /-! Audit of the bounds for the constant of the taut string, with an example. Run with
 `lake env lean oracle/lean/TautRangeCheck.lean`. -/
@@ -15,6 +16,7 @@ open scoped Topology
 #print axioms tautG_digits
 #print axioms tautG_ratio
 #print axioms string_between
+#print axioms string_not_best
 
 /-- The usual radius n^{-1/2} is allowed. -/
 theorem root_radius : Radius fun n => (n:ℝ)^(-(1/2):ℝ) where
@@ -42,3 +44,14 @@ example : ∃ H : (n : ℕ) → (Fin n → ℝ) → ℝ → ℝ, ∀ᶠ n in atT
       0.81 * fixedRisk density n := by
   obtain ⟨H, -, h⟩ := string_between root_radius
   exact ⟨H, h density density_h1 density_monotone ⟨0, by simp, by norm_num [density]⟩⟩
+
+/-- For f(x) = 1/2 + x some rule with O(n^{1/3}) bins has less than 1/2.04 times the constant of the
+string. -/
+example : ∃ (l : ℝ) (H : (n : ℕ) → (Fin n → ℝ) → Bins),
+    (∀ n X, FreePartition (H n X) ∧ (H n X).card ≤ max 1 ⌊l*(n:ℝ)^(1/3:ℝ)⌋₊) ∧
+    ∃ c, Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, histLoss density X (H n X) ∂sampleLaw density n)
+      atTop (𝓝 c) ∧ 2.04 * c < tautG * TautString.roughness density := by
+  obtain ⟨H, h1, h2⟩ := string_not_best
+  obtain ⟨l, h3, hl⟩ := ((h2 density density_h1 density_monotone
+    ⟨0, by simp, by norm_num [density]⟩).and (eventually_gt_atTop 0)).exists
+  exact ⟨l, H l, h1 l hl, _, h3⟩

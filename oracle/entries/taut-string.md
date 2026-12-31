@@ -104,6 +104,10 @@ Both parts follow from Theorem 2. Part 1 is $G<0.81\cdot(3/4)^{2/3}$, where $(3/
 Equal bins of the best width have $(\frac34)^{2/3}(\int f'^2)^{1/3}$ in place of $0.8255\,J$, which is never smaller. As risks are of order $n^{-2/3}$, a ratio of constants to the power $\frac32$ is a ratio of sample sizes. The best fixed partition needs about 1.39 times as many
 observations as the string, and the string about 5.2 times as many as hindsight.
 
+**Theorem 5** (**Lean**, [`string_not_best`](../lean/TautRange/Few.lean)). *For each $\lambda>0$ there is one rule, computed from the sample alone, with at most $\max(1,\lambda n^{1/3})$ bins, such that the following holds. For each $f$ as in Theorem 4 and all large $\lambda$, the string has more than $2.04$ times the constant of this rule.*
+
+So $G$ is not the best constant for sample histograms with $O(n^{1/3})$ bins. How large $\lambda$ must be depends on $f$. The rule is the one [with a cap on the number of bins](attainment.md#6-other-ways-to-attain-the-risk). It matches the best partition with as many bins, and [that loss](oracle-loss.md#2-how-many-bins-are-needed) tends to the constant $C$ as $\lambda\to\infty$.
+
 **It cannot be sharp with its own bins.** The string has of the order of $n^{1/3}$ bins, and by [the threshold theorem](oracle-loss.md#2-how-many-bins-are-needed) so few always lose a fixed share. Cutting them further does not help either: on a bin where $f$ is monotone and the string bends in the direction of $f$,
 no finite set of extra cuts lowers the loss, on any sample (**Paper**, [AI-refereed](../notes/raw-trees.md#1-the-string-is-a-tree)).
 
@@ -138,7 +142,7 @@ The [first note](../notes/taut-string.md#algorithm) has the algorithm.
 ## Open
 
 * The limit for densities on the line, and for the tube that `pmden` chooses.
-* Is $G$ the best constant for a histogram with $O(n^{1/3})$ bins that is computed from the sample alone?
+* How does the string compare with the best partition that has exactly as many bins? Is there a natural class of rules in which $G$ is the best constant?
 
 ## Earlier work
 
