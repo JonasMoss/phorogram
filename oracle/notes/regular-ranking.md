@@ -1189,6 +1189,8 @@ eventually exceeds $R^*$, its excess divided by $\Gamma$ tends to
 $1/\sqrt{1+3r}$, and its ratio in expectation to hindsight tends to
 one. [<code>AIC.squared_tilt</code>](../lean/RegularSecond/AIC/Squared.lean)
 proves the two tilted bounds without additional assumptions.
+[<code>AIC.ramp_lscv</code>](../lean/RegularSecond/AIC/Example.lean) writes the
+result out for $f(x)=\tfrac12+x$, where the constant is $\sqrt{13}/7$.
 Build with <code>lake build RegularSecond.AIC.Squared</code>.
 No human has read this proof.
 
@@ -1900,8 +1902,8 @@ $$
 For every tolerance, with probability tending to one the denominator
 is positive and the ratio is within tolerance for **all** minimizing
 pairs. The reference loss is random even though its count is fixed.
-This is a local, realized comparison. The unrestricted comparison
-of expectations in section 15 remains open in Lean.
+This is a local, realized comparison. Section 15.15 has the
+unrestricted comparison of expectations.
 
 [<code>LogScore.critical_cost</code>](../lean/RegularSecond/AIC/LogShare.lean)
 and [<code>LogScore.critical_gain</code>](../lean/RegularSecond/AIC/LogShare.lean)
@@ -2058,7 +2060,11 @@ almost surely for all large $n$, for each of the three scores.
 [<code>LogScore.likelihood_share</code>](../lean/RegularSecond/AIC/LogSelector.lean) states the
 result as an expected hindsight share of $-1/2$ for any measurable rule.
 [<code>LogScore.ramp_cost</code>](../lean/RegularSecond/AIC/LogSelector.lean) checks every
-hypothesis for $f(x)=\tfrac12+x$ with $c=\tfrac12$.
+hypothesis for $f(x)=\tfrac12+x$ with $c=\tfrac12$, and
+[<code>ramp_aic</code>](../lean/RegularSecond/AIC/Example.lean) writes the
+result out for that density. The limit is slow: in a
+[simulation](../survey.md#what-the-numbers-mean-in-practice) for it the
+cost is still 1.2 times $\Gamma$ at $n=10^5$.
 
 The proof has four steps. Let $s_n=n^{-2/3}$, the order of $R^*$, and let
 $\chi_m=\sum_j(u_j-p_j)^2/p_j$.

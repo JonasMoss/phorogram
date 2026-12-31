@@ -905,3 +905,7 @@ fitted-trees	keep	oracle/reviews/cart-width-referee.md	1821	0
 greedy	keep	oracle/reviews/greedy-one-bin-referee.md	1804	0
 greedy	keep	oracle/reviews/greedy-starts-referee.md	1877	0
 project	keep	oracle/lean/QUEUE.md	3794	0
+survey	entry	oracle/survey.md	1644	1
+regular	proof	oracle/lean/RegularSecond/AIC/Example.lean	483	0
+regular	keep	oracle/sim/regular/aic/ramp.py	318	0
+regular	keep	oracle/sim/regular/aic/ramp.csv	4	0
