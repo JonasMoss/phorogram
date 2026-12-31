@@ -50,7 +50,7 @@ Equal bins of the best length have $C\approx0.8255$.
 | Best cut among all | Least width $\asymp n^{-1/3}$ or least count $\asymp n^{2/3}$ | Any fixed price, or none | Lean ([1](#1-all-cuts)) |
 | Best cut that leaves a share $\eta$ of the count on each side | Nothing more | Stop at $n^{2/3}$ observations | Lean ([2](#2-balance-instead-of-a-floor)) |
 | Any cut that leaves a share $\eta$ of the width on each side | Least width at least $a\log n/n$ | A large fixed price | Lean ([2](#2-balance-instead-of-a-floor)) |
-| Best among finitely many fractions | Least width at least $a\log n/n$. None with likelihood | A high enough price | With the least width: Lean. Without: Paper, AI-refereed ([3](#3-a-finite-menu-of-fractions)) |
+| Best among finitely many fractions | Least width at least $a\log n/n$. None with likelihood | A high enough price | Lean, with and without the least width ([3](#3-a-finite-menu-of-fractions)) |
 | Best cut for a *known* density | Nothing | None, stop when no cut helps | Lean ([1](#if-the-density-is-known-while-growing)) |
 
 ## 1. All cuts
@@ -168,7 +168,7 @@ Offer only the fractions in a finite set $S$, for example $\{0.25,0.4\}$, where 
 * **Grow, then prune**, as above. CART commits to the best cut now.
 * **Global fit.** Among all trees with fractions in $S$, take the one with the best score minus price. A cut can now be chosen for the sake of later cuts.
 
-**Theorem 4** (the two cases and the failure of least squares Lean, the rest Paper, AI-refereed for [several fractions](../reviews/cart-width-referee.md) and [one fraction](../reviews/allowed-bins-referee.md), proofs in [adaptive-trees](../note/adaptive-trees.tex) and
+**Theorem 4** (Lean; the proofs on paper are AI-refereed for [several fractions](../reviews/cart-width-referee.md) and [one fraction](../reviews/allowed-bins-referee.md), proofs in [adaptive-trees](../note/adaptive-trees.tex) and
 [priced-trees](../note/priced-trees.tex)). *Let $f$ be positive and $C^2$ with $f'\ne0$ on $[0,1]$. For both ways of fitting and both scores the expected loss is $O(n^{-2/3})$ if*
 
 * *$n^{1/3}w_n\to c>0$, at any fixed price $\lambda\ge0$, or*
@@ -182,6 +182,13 @@ Offer only the fractions in a finite set $S$, for example $\{0.25,0.4\}$, where 
 For the global fit this can be arranged: [`linear_example`](../lean/AllowedBins/Example.lean) gives a measurable best tree for $f=\frac12+x$, $w_n=\log n/n$ and any finite $S$. The proofs on paper assume that $nw_n/(\log n)^2\to\infty$.
 
 **The failure of least squares** (Lean, [`sparse_mean`](../lean/AllowedBins/SparseMain.lean)) needs only a density in $H^1[0,1]$ that is bounded away from zero. The mean loss is then larger than every power $n^{-\delta}$.
+
+**Likelihood without a least width** (Lean, [`no_floor`](../lean/NoFloor/Main.lean)) needs only a density in $H^1[0,1]$ that is bounded away from zero. The price depends on $S$ and the bounds on $f$, and Lean gives no number for it. The offered fractions may depend on the sample and on the bin, as long as they lie in $S$. The fit need only be within 1 of the best score minus price, for almost every sample. The loss and the number of bins must be measurable.
+At $w_n=0$ a grown tree never ends. Pruning it means taking the best finite tree when each bin is offered only the one fraction that the growing rule picked, and the theorem covers this.
+For $f=\frac12+x$, any finite $S$ and $w_n=0$ a measurable fit of this kind exists ([`linear_example`](../lean/NoFloor/Example.lean)).
+
+*Idea.* Take a bin narrower than $n^{-3/4}$. There the density is so flat that cuts gain at most the sum of the Poisson deviances of the leaves. The leaves are independent, and each deviance has a bounded exponential moment, whatever the mean. So at a high price $\lambda$ the sum of $e^{\text{gain}/4-\lambda k/8}$ over all trees below the bin, where $k$ is the number of leaves, has a bounded mean.
+A bin narrower than $\log n/n$ needs of order $\log n$ cuts below such a bin, which makes this sum larger than any fixed power of $n$. All other fits have bins of width at least $\log n/n$, and the second case applies. No human has read this.
 
 For several fractions the referee found no error, but checked parts of the sample argument less closely than for Theorem 1.
 

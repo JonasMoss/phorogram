@@ -112,6 +112,8 @@ then at every $Tw_n\to0$, including zero, the likelihood scaled mean loss differ
 
 The inequality in \eqref{largeprice} is deliberately conservative. Its second part implies $\lambda>v_m$. It pays for every possible small root. The floor-free results and the least squares failure use only $f\in H^1$ bounded away from zero. At dense floors, even without the CART margin, both procedures have risk $O(n^{-2/3})$ at sufficiently high prices or at any price for $Tw_n\to c>0$, as shown below.
 
+For likelihood the rate $O(n^{-2/3})$ at a sufficiently high price, for every $Tw_n\to0$ including $w_n=0$, is proved in Lean for densities in $H^1[0,1]$ bounded away from zero (\texttt{no\_floor} in \texttt{oracle/lean/NoFloor/Main.lean}). That proof starts at nodes of width $n^{-3/4}$ instead of $n^{-1/2}$, so the change from intensity $n\bar f_I$ to $nf$ costs only a constant factor. It gives no number for the price. The explicit condition \eqref{largeprice}, the $o(1)$ comparison of the scaled losses and item 2 are not in Lean.
+
 \section{A common Gaussian model}\label{noise}
 
 Use one white noise $W$ on $[0,h]$ and signal $g(x)=x$. For a partition $P$ let $\Pi_P$ be the projection onto its step functions and put
