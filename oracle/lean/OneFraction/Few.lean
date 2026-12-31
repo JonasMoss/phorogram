@@ -59,17 +59,17 @@ theorem num_split (X : Fin n → ℝ) {c : ℝ} (h1 : l < c) (h2 : c < r) :
   exact_mod_cast this
 
 /-- **Few narrow bins.** Let A v < price. If every cut of a narrow bin gains at most A times its payment
-plus B times the bias it removes, a nearly best tree has few bins. -/
-theorem few_bins (s : Score) (hf : Dens f g) (hF : Away F η) {price w v A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
+plus ρ, and the sum of ρ over the cuts is at most L, a nearly best tree has few bins. -/
+theorem few_bins (s : Score) (hF : Away F η) {price w v A L : ℝ} (hA : 0 ≤ A)
     (hv : A*v < price) (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) (hτ : 0 < τ) (hτ1 : η*τ ≤ 1)
     (ht : t.Uses (one F) 0 1) (hw : ∀ e ∈ t.bins 0 1, w ≤ e.2-e.1)
     (hb : NearBest s price (fun B => B.card) X (treeMenu (one F) w) (t.bins 0 1))
-    {E : ℝ → ℝ → ℕ → ℕ → ℝ} (hcut : ∀ x y, Cell t 0 1 (x,y) → Cell t 0 1 (x,cut F x y) → Cell t 0 1 (cut F x y,y) →
+    {E : ℝ → ℝ → ℕ → ℕ → ℝ} {ρ : ℝ → ℝ → ℝ → ℝ} (hL : lowSum τ ρ t 0 1 ≤ L) (hcut : ∀ x y, Cell t 0 1 (x,y) → Cell t 0 1 (x,cut F x y) → Cell t 0 1 (cut F x y,y) →
       y-x ≤ τ → n*change (part s X) x (cut F x y) y ≤ A*E x y (num X (Ico x (cut F x y))) (num X (Ico (cut F x y) y)) +
-        B*(n*-change (fun e => bias f e.1 e.2) x (cut F x y) y))
+        ρ x (cut F x y) y)
     {J k : ℕ} (hJ : depth t ≤ J) (hk : (1-η)^k ≤ τ) :
     ((t.bins 0 1).card:ℝ) ≤ 1/(η*τ) +
-      (A*total F τ (fun x y => best F E v J x y (seen F X J x y)) k 0 1 + B*(n*τ^2*slopeEnergy g) + 1)/(price-A*v) := by
+      (A*total F τ (fun x y => best F E v J x y (seen F X J x y)) k 0 1 + L + 1)/(price-A*v) := by
   have hη := hF.pos
   have hbal := ht.balanced hF.one
   have h01 : (0:ℝ) < 1 := one_pos
@@ -84,19 +84,18 @@ theorem few_bins (s : Score) (hf : Dens f g) (hF : Away F η) {price w v A B : �
   have hcard := card_trim (τ := τ) hη hbal h01
   have hct := trim_card hη hbal h01 hτ (by rwa [sub_zero])
   set low := lowSum τ (fun _ _ _ => 1) t 0 1
-  set L := lowSum τ (change (part s X)) t 0 1
+  set W := lowSum τ (change (part s X)) t 0 1
   set P := lowSum τ (fun x c y => E x y (num X (Ico x c)) (num X (Ico c y))) t 0 1
-  set b := lowSum τ (fun x c y => -change (fun e => bias f e.1 e.2) x c y) t 0 1
-  have h1 : n*L ≤ A*P + B*(n*b) := by
+  have h1 : n*W ≤ A*P + lowSum τ ρ t 0 1 := by
     have h := lowSum_mono (φ := fun x c y => n*change (part s X) x c y)
-      (ψ := fun x c y => A*E x y (num X (Ico x c)) (num X (Ico c y)) + B*(n*-change (fun e => bias f e.1 e.2) x c y))
+      (ψ := fun x c y => A*E x y (num X (Ico x c)) (num X (Ico c y)) + 1*ρ x c y)
       (τ := τ) (S := one F) (t := t) (l := 0) (r := 1) (fun x p y a b c d e => by
         have hp : p = F x y := d
         subst hp
+        rw [one_mul]
         exact hcut x y a b c e) hF.one hη ht h01
     rwa [lowSum_smul, lowSum_add (φ := fun x c y => E x y (num X (Ico x c)) (num X (Ico c y)))
-      (ψ := fun x c y => n*-change (fun e => bias f e.1 e.2) x c y), lowSum_smul] at h
-  have h3 : b ≤ τ^2*slopeEnergy g := low_bias hf hη hbal h01
+      (ψ := ρ), one_mul] at h
   have h4 : P - v*low ≤ total F τ (fun x y => best F E v J x y (seen F X J x y)) k 0 1 := by
     have h := lowSum_total (v := v) X hF E ht h01 hJ (by simpa using hk : (1-η)^k*(1-0) ≤ τ)
     have h5 := lowSum_add (φ := fun x c y => E x y (num X (Ico x c)) (num X (Ico c y))) (ψ := fun _ _ _ => 1) 1 (-v) τ t 0 1
@@ -107,8 +106,7 @@ theorem few_bins (s : Score) (hf : Dens f g) (hF : Away F η) {price w v A B : �
     linarith
   set G := total F τ (fun x y => best F E v J x y (seen F X J x y)) k 0 1
   have h6 := mul_le_mul_of_nonneg_left h4 hA
-  have h7 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h3 (Nat.cast_nonneg (α := ℝ) n)) hB
-  have h8 : low ≤ (A*G + B*(n*τ^2*slopeEnergy g) + 1)/(price-A*v) := by
+  have h8 : low ≤ (A*G + L + 1)/(price-A*v) := by
     rw [le_div_iff₀ (by linarith)]
     beta_reduce at hopt
     rw [hcard] at hopt

@@ -22,32 +22,90 @@ theorem mass_ext (hf : H1Density f) (m : Bool) {n : ℕ} (F : (Fin n → ℝ) �
     LocateRaw.mass m (ext f) F h L v = LocateRaw.mass m f F h L v := by
   simp only [LocateRaw.mass,data_ext hf]
 
-/-- The short bins weigh at most as much as the long ones. -/
-theorem short_le_long (r : Row N V Y W z f α fit) (hf : H1Density f) (P : Conditions f D S b U)
+private theorem cut {s s' u u' g M : ℝ} (h : s'-u' ≤ g) (h1 : -M ≤ s'-s) (h2 : u'-u ≤ M) : s-u ≤ g+2*M := by
+  linarith
+
+/-- The short bins weigh at most as much as the long ones: the mean excess tends to zero. -/
+theorem short_excess (r : Row N V Y W z f α fit) (hf : H1Density f) (P : Conditions f D S b U)
     (hw : LocateRaw.Weight v M) (hn : ∀ x ∈ Icc (0:ℝ) 1, 0 ≤ v x) :
     ∃ e : ℕ → ℝ, Tendsto e atTop (𝓝 0) ∧ ∀ᶠ i in atTop,
-      LocateRaw.mass true f (fit i) (Y i) (V i) v ≤ LocateRaw.mass false f (fit i) (Y i) (V i) v + e i := by
+      Y i*(∫ X, max 0 (RawWeight.total true (Y i/V i^6) v (fit i X) -
+        RawWeight.total false (Y i/V i^6) v (fit i X)) ∂data f (N i)) ≤ e i := by
   obtain ⟨T,hR⟩ := model hf P
   have re := r.extend hf
+  have := hR.dens.prob
+  simp only [← data_ext hf]
+  let G := fun (a : ℝ × ℝ) (i : ℕ) X => max 0 (RawWeight.total true (Y i/V i^6) ((Icc a.1 a.2).indicator v) (fit i X) -
+    RawWeight.total false (Y i/V i^6) ((Icc a.1 a.2).indicator v) (fit i X))
+  have hint : ∀ᶠ i in atTop, ∀ I, MeasurableSet I → ∀ m, Integrable
+      (fun X => RawWeight.total m (Y i/V i^6) (I.indicator v) (fit i X)) (data (ext f) (N i)) := by
+    filter_upwards [r.reg.pos_w,re.obs,re.valid] with i hw' ho hv I hI m
+    exact (hw.ind hI).int ho hv hw' m _
   have hloc (a : ℝ × ℝ) (ha : a ∈ D) : ∃ e : ℕ → ℝ, Tendsto e atTop (𝓝 0) ∧ ∀ᶠ i in atTop,
-      localMass true (ext f) (fit i) (Y i) (V i) v a ≤ localMass false (ext f) (fit i) (Y i) (V i) v a + e i := by
+      Y i*(∫ X, G a i X ∂data (ext f) (N i)) ≤ e i := by
     obtain ⟨hl,ht,hr⟩ := P.partition.proper _ ha
     by_cases hs : a ∈ S
     · obtain ⟨F,s,_,_,_,hs',_,_,_,hpiece⟩ := P.slope _ hs
       refine owned_local re hR hs' hl hr (fun y hy => ⟨_,hpiece.ext_deriv y hy,?_⟩) hw hn
       rw [← sq_abs (F y)]
       exact pow_le_pow_left₀ hs'.le (hpiece.steep y (Ioo_subset_Icc_self hy)) 2
-    have h (m : Bool) := LocateRaw.flat re hR hl hr ht.le (P.flat a ha hs) hw m
-    refine ⟨_,by simpa using (h true).sub (h false),Eventually.of_forall fun i => ?_⟩
-    exact (add_sub_cancel _ _).ge
+    have h := (LocateBudget.flat re hR hl hr ht.le (P.flat a ha hs)).mul_const (2*M)
+    rw [zero_mul] at h
+    refine ⟨_,h,?_⟩
+    filter_upwards [r.reg.pos,r.reg.pos_w,re.obs,re.valid,hint] with i hh hw' ho hv hi
+    have i3 := LocateCount.integrable ho hv hw' a.1 a.2
+    have hle := integral_mono_ae ((integrable_const (0:ℝ)).sup ((hi _ (measurableSet_Icc (a := a.1) (b := a.2)) true).sub
+      (hi _ (measurableSet_Icc (a := a.1) (b := a.2)) false))) (i3.const_mul (2*M)) (hv.mono fun X hX => by
+        have b1 := LocateJunction.bound hX.1 hw.pos hw.bound true (Y i/V i^6) a.1 a.2
+        have b2 := LocateJunction.bound hX.1 hw.pos hw.bound false (Y i/V i^6) a.1 a.2
+        have h0 := (abs_nonneg _).trans b1
+        exact max_le (h0.trans (by beta_reduce; rw [mul_assoc,two_mul]; exact le_add_of_nonneg_left h0))
+          (((le_abs_self _).trans ((abs_sub _ _).trans (add_le_add b1 b2))).trans_eq (by ring)))
+    rw [integral_const_mul] at hle
+    refine (mul_le_mul_of_nonneg_left hle hh.le).trans_eq ?_
+    unfold LocateBudget.size
+    ring
   choose! e he hle using hloc
-  have hs (m : Bool) := LocateRaw.split re hR P.partition hw m
-  refine ⟨_,by simpa using ((tendsto_finsetSum D he).add (hs true)).sub (hs false),?_⟩
-  filter_upwards [(Filter.eventually_all_finset D).mpr hle] with i hi
+  refine ⟨_,by simpa using (tendsto_finsetSum D he).add (r.reg.h_zero.mul_const (D.card*(2*M))),?_⟩
+  filter_upwards [(Filter.eventually_all_finset D).mpr hle,r.reg.pos,r.reg.pos_w,re.obs,re.valid,hint] with i hi hh hw' ho hv ht
   have h := Finset.sum_le_sum hi
-  rw [Finset.sum_add_distrib] at h
-  simp only [mass_ext hf]
-  linarith
+  have ig (a : ℝ × ℝ) : Integrable (G a i) (data (ext f) (N i)) :=
+    (integrable_const (0:ℝ)).sup ((ht _ measurableSet_Icc true).sub (ht _ measurableSet_Icc false))
+  have hm := integral_mono_ae ((integrable_const (0:ℝ)).sup ((hw.int ho hv hw' true (Y i/V i^6)).sub (hw.int ho hv hw' false _)))
+    ((integrable_finsetSum D fun a _ => ig a).add (integrable_const (D.card*(2*M)))) (hv.mono fun X hX => by
+      have hp : 0 ≤ ∑ a ∈ D, G a i X := Finset.sum_nonneg fun _ _ => le_max_left ..
+      have hM := hw.pos
+      refine max_le (by simp only [Pi.add_apply]; positivity) ?_
+      simp only [Pi.add_apply,Pi.sub_apply]
+      rw [LocateJunction.decompose P.partition hX.1 true _ v,LocateJunction.decompose P.partition hX.1 false _ v,
+        ← Finset.sum_sub_distrib,← nsmul_eq_mul,← Finset.sum_const,← Finset.sum_add_distrib]
+      refine Finset.sum_le_sum fun a _ => ?_
+      have h1 := (abs_le.mp (LocateJunction.edge hX.1 hM hw.bound true (Y i/V i^6) a.1 a.2)).1
+      have h2 := (abs_le.mp (LocateJunction.edge hX.1 hM hw.bound false (Y i/V i^6) a.1 a.2)).2
+      exact cut (le_max_right ..) h1 h2)
+  simp only [Pi.add_apply] at hm
+  rw [integral_add (integrable_finsetSum D fun a _ => ig a) (integrable_const _),integral_finsetSum D fun a _ => ig a,
+    integral_const,probReal_univ,one_smul] at hm
+  refine (mul_le_mul_of_nonneg_left hm hh.le).trans ?_
+  rw [mul_add,Finset.mul_sum]
+  exact add_le_add h le_rfl
+
+theorem short_le_long (r : Row N V Y W z f α fit) (hf : H1Density f) (P : Conditions f D S b U)
+    (hw : LocateRaw.Weight v M) (hn : ∀ x ∈ Icc (0:ℝ) 1, 0 ≤ v x) :
+    ∃ e : ℕ → ℝ, Tendsto e atTop (𝓝 0) ∧ ∀ᶠ i in atTop,
+      LocateRaw.mass true f (fit i) (Y i) (V i) v ≤ LocateRaw.mass false f (fit i) (Y i) (V i) v + e i := by
+  obtain ⟨e,he,hle⟩ := short_excess r hf P hw hn
+  have := hf.prob
+  refine ⟨e,he,?_⟩
+  filter_upwards [hle,r.reg.pos,r.reg.pos_w,r.obs,r.valid] with i hi hh hw' ho hv
+  have i1 := hw.int ho hv hw' true (Y i/V i^6)
+  have i2 := hw.int ho hv hw' false (Y i/V i^6)
+  have h := integral_mono (i1.sub i2) ((integrable_const (0:ℝ)).sup (i1.sub i2)) fun X => le_max_right 0 _
+  simp only [Pi.sub_apply] at h
+  rw [integral_sub i1 i2] at h
+  have := (mul_le_mul_of_nonneg_left h hh.le).trans hi
+  rw [mul_sub] at this
+  exact sub_le_iff_le_add'.mp this
 
 /-- At prices between L and the critical one the two weights have the same limit. -/
 theorem short_floor (r : Row N V Y W z f α fit) (hf : H1Density f) (P : Conditions f D S b U) (hg : 0 ≤ γ)

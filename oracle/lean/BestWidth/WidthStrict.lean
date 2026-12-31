@@ -155,10 +155,4 @@ theorem width_deriv_neg {D : ℝ} (hd : 0 < d) (hp : 0 ≤ p) (h : HasDerivAt (f
   by_contra h5
   nlinarith [mul_nonneg (not_lt.mp h5) hd.le]
 
-/-- **At price zero the best score is less than three times the loss.** -/
-theorem score_lt_risk (hδ : 0 < δ) : bestScore δ 0 < 3*unitRisk δ 0 := by
-  have h := width_deriv_neg hδ le_rfl (risk_free hδ)
-  rw [div_lt_iff₀ (by positivity),zero_mul] at h
-  linarith
-
 end OracleCount.BestWidth

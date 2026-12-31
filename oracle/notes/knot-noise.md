@@ -25833,11 +25833,19 @@ numerical bounds still need independent review. No human has read this.
 
 ## Risk from the width and price derivatives
 
-**Status.** Lean has (D) at price zero ([`risk_free`](../lean/BestWidth/Identity.lean)) and, at every price, (D) as one
-derivative along a curve ([`risk_identity`](../lean/BestWidth/Identity.lean)). The separate derivatives in the width
-and the price at positive price are Paper. The sign in the width is Lean ([below](#strict-response-to-the-floor-and-the-price)).
+**Status.** **Lean** for all $d>0$, $\lambda>0$, and for the width derivative also at $\lambda=0$
+([`width_deriv`](../lean/BestWidth/WidthDeriv.lean), [`width_deriv_continuous`](../lean/BestWidth/WidthDeriv.lean), [`price_deriv`](../lean/BestWidth/WidthDeriv.lean),
+[`binRate_continuous`](../lean/BestWidth/WidthDeriv.lean), [`binRate_limit`](../lean/BestWidth/WidthDeriv.lean)).
+The right derivative in the price at price zero, and its continuity there, are Paper. In Lean $\mu$ is the
+limit for exact fits only, not for fits with deficit $o(L)$.
 
-**Theorem (Paper).** In the unit-slope Brownian experiment put
+**The proof in Lean** differs from the one below. It does not use the continuity of $n,v,\mu$. At a price $\lambda\ne0$ all exact
+fits on a bounded interval have the same fitted heights almost surely, so the same number of bins ([`count_agree`](../lean/BestWidth/CountSlope.lean)). A forced
+cut makes the second differences in the length vanish outside an event of geometrically small probability, the same for
+all prices near $\lambda$. So the price derivative passes to the limit ([`H_price_deriv`](../lean/BestWidth/PriceSlope.lean)). Continuity follows since
+$P$ is convex in the price. Then (D) follows from the derivative along a curve ([`risk_curve`](../lean/BestWidth/Identity.lean)).
+
+**Theorem.** In the unit-slope Brownian experiment put
 $$
  P(d,\lambda)=\lim_{L\to\infty}\frac1L E\max_\pi
      (N-B-2X-\lambda m),\qquad \mu(d,\lambda)=m_0(d,\lambda).
@@ -25952,8 +25960,8 @@ claim for $P$ as well.
 
 ### Strict response to the floor and the price
 
-**Status.** At every price, $P(d,\lambda)-P((1+h)d,\lambda)\ge ch$ for some $c>0$ and all small $h>0$, and at price zero
-$P<3R$: **Lean** ([`width_gain`, `score_lt_risk`](../lean/BestWidth/WidthStrict.lean)). The uniformity on compact sets and the
+**Status.** At every price, $P(d,\lambda)-P((1+h)d,\lambda)\ge ch$ for some $c>0$ and all small $h>0$, and
+$P+3\lambda\mu<3R$: **Lean** ([`width_gain`](../lean/BestWidth/WidthStrict.lean), [`score_lt_risk`](../lean/BestWidth/WidthDeriv.lean)). The uniformity on compact sets and the
 statements on $\mu$ are Paper.
 
 **The proof in Lean** is shorter than the one below and needs no change of measure. Take floors $v_k=(1+h)^k$ up to

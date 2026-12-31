@@ -104,12 +104,13 @@ theorem owned_window (reg : Regime atTop N V Y W) (P : MarkedCell.Model f g b U 
   obtain ⟨_,_,a,_,_,_,h3,_,h4,_⟩ := h
   exact ⟨a,h3,hi.1.trans_le h4⟩
 
-/-- **On a slope, at most one short bin for each long one.** -/
+/-- **On a slope, at most one short bin for each long one**: the mean excess tends to zero. -/
 theorem owned_local (r : Row N V Y W z f α fit) (P : MarkedCell.Model f g b U T)
     (hs : 0 < s) (hp : 0 ≤ p) (hq : q ≤ 1) (hf : ShapeSeparation.Steep f p q s)
     (hw : LocateRaw.Weight v M) (hn : ∀ x ∈ Icc (0:ℝ) 1, 0 ≤ v x) :
     ∃ e : ℕ → ℝ, Tendsto e atTop (𝓝 0) ∧ ∀ᶠ i in atTop,
-      localMass true f (fit i) (Y i) (V i) v (p,q) ≤ localMass false f (fit i) (Y i) (V i) v (p,q) + e i := by
+      Y i*(∫ X, max 0 (RawWeight.total true (Y i/V i^6) ((Icc p q).indicator v) (fit i X) -
+        RawWeight.total false (Y i/V i^6) ((Icc p q).indicator v) (fit i X)) ∂data f (N i)) ≤ e i := by
   have := P.dens.prob
   obtain ⟨B,hB,C,hC,hwin⟩ := owned_window r.reg P r.power r.price hs hp hq hf
   obtain ⟨K,_,hrd⟩ := RawSparse.uniform r.reg P.dens P.slopes P.pos P.ordered r.power 1 T zero_le_one 2 5 ℤ
@@ -172,14 +173,6 @@ theorem owned_local (r : Row N V Y W z f α fit) (P : MarkedCell.Model f g b U T
     (Eventually.of_forall fun X => ⟨fun _ h => (RawSparse.mem_failed.mp h).1,fun _ h => (RawSparse.mem_failed.mp h).2⟩)
     (by norm_num) hw.pos hZ.aemeasurable hb).2
   have hle := hmean.trans (mul_le_mul_of_nonneg_left (RawRate.bound_le_cost P.pos zero_le_one hF) hw.pos)
-  have hdiff : (∫ X, RawWeight.total true δ v' (fit i X) ∂data f (N i)) -
-      (∫ X, RawWeight.total false δ v' (fit i X) ∂data f (N i)) ≤ M*cost i := by
-    rw [← integral_sub (hint true) (hint false)]
-    exact (integral_mono ((hint true).sub (hint false)) hZ.abs fun X => (le_max_right _ _).trans (le_abs_self _)).trans hle
-  have := mul_le_mul_of_nonneg_left hdiff hh.le
-  unfold localMass LocateRaw.mass RawTransfer.mean
-  change Y i*(∫ X, RawWeight.total true δ v' (fit i X) ∂data f (N i)) ≤
-    Y i*(∫ X, RawWeight.total false δ v' (fit i X) ∂data f (N i))+_
-  linarith
+  exact (mul_le_mul_of_nonneg_left ((integral_mono hZ hZ.abs fun X => le_abs_self _).trans hle) hh.le)
 
 end OracleCount.PriceSides

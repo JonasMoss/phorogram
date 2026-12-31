@@ -1,10 +1,12 @@
 import OneFraction.Below
+import NearZero.Power
 import Mathlib.Tactic
 
 /-! # The critical price decides the rate of a tree with one prescribed cut per bin
 
-`above` and `below` are the two halves, `critical_rate` puts them together, and `linear_example` is a case
-that meets every hypothesis. The proof on paper is oracle/note/priced-trees.tex, Theorem 1. The price
+`above` and `below` are the two halves, `critical_rate` puts them together. `linear_example`, `zero_example` (least
+squares with a zero of f) and `thin_example` (tiny least widths) are cases
+that meet every hypothesis. The proof on paper is oracle/note/priced-trees.tex, Theorem 1. The price
 at the critical value itself is not covered. -/
 open Real MeasureTheory Set Filter Topology
 noncomputable section
@@ -54,12 +56,13 @@ theorem exists_fit (s : Score) (price : ℝ) (hF : Away F η) (h0 : 0 < w) (h1 :
   choose fit h1 h2 using fun X : Fin n → ℝ => Set.exists_max_image _ (fun P => s.value X P - price*P.card) hfin hne
   exact ⟨fit, .best fun X => ⟨h1 X, fun P hP => (h2 X P hP).trans (by linarith)⟩⟩
 
-/-- **The critical price decides the rate.** The density is in H¹[0,1], at least m > 0, and largest at x₀.
-Every bin [l,r) has one prescribed cut, at the share F l r of its width, and the shares stay between η and
-1-η. The least width satisfies n w_n / log n → ∞ and n^(1/3) w_n → 0. A fit is a best tree, or a best
-pruning of a fully grown tree. Then the mean loss is O(n^(-2/3)) if the price per bin is above
-`critical` (times the maximum of the density for least squares), and not if it is below. -/
-theorem critical_rate (s : Score) (hf : H1Density f) (hm0 : 0 < m) (hm : ∀ x ∈ Icc (0:ℝ) 1, m ≤ f x)
+/-- **The critical price decides the rate.** The density is in H¹[0,1] and largest at x₀. For likelihood it is
+at least m > 0. For least squares it may have zeros. Every bin [l,r) has one prescribed cut, at the share F l r of
+its width, and the shares stay between η and 1-η. The least width satisfies n w_n / log n → ∞ and
+n^(1/3) w_n → 0. A fit is a best tree, or a best pruning of a fully grown tree. Then the mean loss is
+O(n^(-2/3)) if the price per bin is above `critical` (times the maximum of the density for least squares), and
+not if it is below. By `below` the second half needs only n^(1/3) w_n → 0. -/
+theorem critical_rate (s : Score) (hf : H1Density f) (hm0 : 0 < m) (hm : s = .likelihood → ∀ x ∈ Icc (0:ℝ) 1, m ≤ f x)
     {x₀ : ℝ} (hx₀ : x₀ ∈ Icc (0:ℝ) 1) (hmax : ∀ x ∈ Icc (0:ℝ) 1, f x ≤ f x₀)
     (hF : Away F η) {price : ℝ} (hp0 : 0 ≤ price) (hp : price ≠ critical*size s (f x₀)) {w : ℕ → ℝ}
     (hw1 : Tendsto (fun n : ℕ => n*w n/log n) atTop atTop)
@@ -74,7 +77,7 @@ theorem critical_rate (s : Score) (hf : H1Density f) (hm0 : 0 < m) (hm : ∀ x �
     have hlt := lt_of_le_of_ne (not_lt.1 h) hp
     have hT : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)) atTop atTop :=
       (tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
-    obtain ⟨n, h1, h2, h3, h4, h5, h6⟩ := (hC.and ((below s hf hm0 hm hF hx₀ hp0 hlt hw1 hw2 (max C 0+1)).and
+    obtain ⟨n, h1, h2, h3, h4, h5, h6⟩ := (hC.and ((below s hf hm0 hm hF hx₀ hp0 hlt hw2 (max C 0+1)).and
       ((hw1.eventually_gt_atTop 0).and ((hw2.eventually_le_const one_pos).and
       ((hT.eventually_ge_atTop 1).and (eventually_ge_atTop 2)))))).exists
     have hn : (2:ℝ) ≤ n := by exact_mod_cast h6
@@ -89,7 +92,7 @@ theorem critical_rate (s : Score) (hf : H1Density f) (hm0 : 0 < m) (hm : ∀ x �
       mul_lt_mul_of_pos_right (by linarith [le_max_left C 0]) q
     exact absurd h7 (not_le.2 ((ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 h8))
   · intro h
-    obtain ⟨C, hC⟩ := above s hf hm0 hm hmax hF h
+    obtain ⟨C, hC⟩ := above s hf hm0 ⟨hmax, hm⟩ hF h
     exact ⟨C, hC w hw1 hw2⟩
 
 theorem root_width : Tendsto (fun n : ℕ => n*(n:ℝ)^(-(1/2):ℝ)/log n) atTop atTop ∧
@@ -124,7 +127,7 @@ theorem linear_example :
     rate .likelihood (9/2) ∧ ¬rate .likelihood (17/4) ∧ rate .squares (27/4) ∧ ¬rate .squares (51/8) := by
   have hF : Away (fun _ _ => (2/5:ℝ)) (2/5) := ⟨by norm_num, fun _ _ => le_rfl, fun _ _ => by norm_num⟩
   have h := fun s price h0 h1 => critical_rate s density_h1 (m := 1/2) (by norm_num)
-    (fun x hx => by unfold density; linarith [hx.1]) (x₀ := 1) (by simp) (fun x hx => by unfold density; linarith [hx.2])
+    (fun _ x hx => by unfold density; linarith [hx.1]) (x₀ := 1) (by simp) (fun x hx => by unfold density; linarith [hx.2])
     hF (price := price) h0 h1 root_width.1 root_width.2
   have e : density 1 = 3/2 := by unfold density; norm_num
   rw [e] at h
@@ -138,4 +141,36 @@ theorem linear_example :
   · simp only [size]; linarith
   · have := (h .squares _ (by norm_num) (by simp only [size]; intro q; linarith)).1 k
     simp only [size] at this; linarith
+
+/-- **A density with a zero.** For f = 2x, cuts at 2/5 of the width of a bin and least width n^(-1/2), least
+squares has the usual rate at the price 9 per bin and not at the price 8. -/
+theorem zero_example :
+    let rate := fun (price : ℝ) => ∃ C : ℝ, ∀ᶠ n : ℕ in atTop, ∀ fit : (Fin n → ℝ) → Bins,
+      Fits .squares price ((n:ℝ)^(-(1/2):ℝ)) (fun _ => one fun _ _ => 2/5) fit →
+      ∫⁻ X, ENNReal.ofReal (histLoss (NearZero.powDens 1) X (fit X)) ∂GeneralPilot.sampleLaw (NearZero.powDens 1) n ≤
+        ENNReal.ofReal (C*(n:ℝ)^(-(2/3):ℝ))
+    rate 9 ∧ ¬rate 8 := by
+  have hF : Away (fun _ _ => (2/5:ℝ)) (2/5) := ⟨by norm_num, fun _ _ => le_rfl, fun _ _ => by norm_num⟩
+  have h := fun price h0 h1 => critical_rate .squares (NearZero.powDens_h1 1) one_pos (fun h => nomatch h) (x₀ := 1) (by simp)
+    (fun x hx => NearZero.powDens_mono hx.1 hx.2) hF (price := price) h0 h1 root_width.1 root_width.2
+  have e : NearZero.powDens 1 1 = 2 := by norm_num [NearZero.powDens]
+  simp only [e, size] at h
+  obtain ⟨c1, c2⟩ := critical_bounds
+  exact ⟨(h 9 (by norm_num) (by intro q; linarith)).2 (by linarith),
+    fun k => by have := (h 8 (by norm_num) (by intro q; linarith)).1 k; linarith⟩
+
+/-- **Very small least widths.** For f = 1/2 + x, likelihood and the price 17/4, the rate is lost also with
+the least width n^(-2), where many bins are empty. Best trees exist by `exists_fit`. -/
+theorem thin_example (C : ℝ) : ∀ᶠ n : ℕ in atTop, ∀ fit : (Fin n → ℝ) → Bins,
+    Fits .likelihood (17/4) ((n:ℝ)^(-2:ℝ)) (fun _ => one fun _ _ => 2/5) fit →
+      ENNReal.ofReal (C*(n:ℝ)^(-(2/3):ℝ)) ≤
+        ∫⁻ X, ENNReal.ofReal (histLoss density X (fit X)) ∂GeneralPilot.sampleLaw density n := by
+  have hF : Away (fun _ _ => (2/5:ℝ)) (2/5) := ⟨by norm_num, fun _ _ => le_rfl, fun _ _ => by norm_num⟩
+  refine below .likelihood density_h1 (m := 1/2) (by norm_num) (fun _ x hx => by unfold density; linarith [hx.1])
+    hF (x₀ := 1) (by simp) (by norm_num) (by simp only [size]; linarith [critical_bounds.1]) ?_ C
+  refine ((tendsto_rpow_neg_atTop (show (0:ℝ) < 5/3 by norm_num)).comp tendsto_natCast_atTop_atTop).congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  have hn' : (0:ℝ) < n := by exact_mod_cast hn
+  simp only [Function.comp_apply]
+  rw [← rpow_add hn']; norm_num
 end OracleCount.OneFraction
