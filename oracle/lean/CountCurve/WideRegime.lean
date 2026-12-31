@@ -80,7 +80,7 @@ theorem ratio_wide {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈
   refine lt_of_le_of_lt ?_ h8
   obtain ⟨R, Z, H⟩ := hctl (N i) h7 (w i) (hw i) h5 h6
   obtain ⟨g1, g2⟩ := H.hindsight_ge h.h1 (hw i) hC ha (hc i) (hK i).meas (hτ i)
-  have g3 := H.mean_le h.h1 (hw i) hC ha (hc i) (hK i).meas (hτ i) (by omega) he
+  have g3 := H.mean_le h.h1 (hw i) hC ha (hc i) (hK i) (hτ i) (by omega) he
   have hwi := hw i
   have hNi : (0:ℝ) < N i := by exact_mod_cast (show 0 < N i by omega)
   have hpos : 0 < meanHindsight f (c i) := (mul_pos ha (pow_pos hwi 2)).trans_le g1
