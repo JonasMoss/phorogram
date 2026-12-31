@@ -45,16 +45,16 @@ theorem sq_int (hf : SquareDensity f) (hB0 : 0 < B) (hB : ∀ x, f x ≤ B) :
           ← ofReal_integral_eq_lintegral_ofReal hf.integrable (ae_of_all _ hf.nonneg), hf.total,
           ENNReal.ofReal_one, mul_one]
 
-/-- **The mean loss on an event.** -/
+/-- **A bound for the loss**, whose variable part has a small mean. -/
 theorem crude_mean : ∃ C N₀ : ℝ, 0 ≤ C ∧ 1 ≤ N₀ ∧ ∀ (f : ℝ → ℝ) (B : ℝ), SquareDensity f → 0 < B →
-    (∀ x, f x ≤ B) → ∀ n : ℕ, 2 ≤ n → ∀ ε : ℝ, N₀ ≤ n*ε → ε ≤ 1 → ∀ (k : Bool) (W : Set (Fin n → ℝ))
-    (T : (Fin n → ℝ) → ℝ → ℝ),
+    (∀ x, f x ≤ B) → ∀ n : ℕ, 2 ≤ n → ∀ ε : ℝ, N₀ ≤ n*ε → ε ≤ 1 → ∀ (k : Bool) (T : (Fin n → ℝ) → ℝ → ℝ),
     (∀ᵐ X ∂lineSample f n, ∃ l u, Within X l u ∧ Kind X ε k l u (T X)) →
-    ∫⁻ X in W, lineErr f (T X) univ ∂lineSample f n ≤
-      ENNReal.ofReal (10*B) * lineSample f n W + ENNReal.ofReal (C*B*(1/(n*ε))^2) := by
+    ∃ P : (Fin n → ℝ) → ℝ≥0∞, Measurable P ∧
+      ∫⁻ X, P X ∂lineSample f n ≤ ENNReal.ofReal (C*B*(1/(n*ε))^2) ∧
+      ∀ᵐ X ∂lineSample f n, lineErr f (T X) univ ≤ ENNReal.ofReal (10*B) + P X := by
   obtain ⟨C, N₀, hC, hN, h1⟩ := near_mean
   obtain ⟨C', hC', h2⟩ := far_mean
-  refine ⟨2*C, N₀, by positivity, hN, fun f B hf hB0 hB n hn ε hε hε1 k W T hT => ?_⟩
+  refine ⟨2*C, N₀, by positivity, hN, fun f B hf hB0 hB n hn ε hε hε1 k T hT => ?_⟩
   have hn0 : (0:ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   have hε0 : 0 < ε := pos_of_mul_pos_right (by linarith : 0 < n*ε) hn0.le
   have hG := clock_all hf hB0 hB
@@ -94,19 +94,11 @@ theorem crude_mean : ∃ C N₀ : ℝ, 0 ≤ C ∧ 1 ≤ N₀ ∧ ∀ (f : ℝ �
               ← ENNReal.ofReal_mul zero_le_two, ← ENNReal.ofReal_add (by positivity) (by positivity)]
             congr 1; ring
           rw [e]; ring
-  calc ∫⁻ X in W, lineErr f (T X) univ ∂lineSample f n ≤ ∫⁻ X in W, (ENNReal.ofReal (10*B) +
-        2 * ∫⁻ x, rho (near ε) (lineCDF f) (times f X) x) ∂lineSample f n :=
-        lintegral_mono_ae (ae_restrict_of_ae key)
-    _ = ENNReal.ofReal (10*B) * lineSample f n W +
-        2 * ∫⁻ X in W, (∫⁻ x, rho (near ε) (lineCDF f) (times f X) x) ∂lineSample f n := by
-        rw [lintegral_add_left measurable_const, setLIntegral_const,
-          lintegral_const_mul' _ _ (by norm_num)]
-    _ ≤ _ := by
-        gcongr
-        refine (mul_le_mul_right ((setLIntegral_le_lintegral _ _).trans
-          ((noise_mean hf (near_meas ε) _ n).trans_le h3)) 2).trans_eq ?_
-        rw [show (2:ℝ≥0∞) = ENNReal.ofReal 2 by norm_num, ← ENNReal.ofReal_mul zero_le_two]
-        congr 1; ring
+  refine ⟨_, (noise_int_measurable hf (near_meas ε) _ n).const_mul 2, ?_, key⟩
+  rw [lintegral_const_mul' _ _ (by norm_num)]
+  refine (mul_le_mul_right ((noise_mean hf (near_meas ε) _ n).trans_le h3) 2).trans_eq ?_
+  rw [show (2:ℝ≥0∞) = ENNReal.ofReal 2 by norm_num, ← ENNReal.ofReal_mul zero_le_two]
+  congr 1; ring
 
 /-! ### Rates -/
 
@@ -164,15 +156,17 @@ theorem _root_.OracleCount.TautString.Radius.rates {ε : ℕ → ℝ} (hε : Rad
     filter_upwards [h3, h2] with n g1 g2
     rw [le_div_iff₀ g2]; linarith
 
-/-- **Rare events can be neglected.** -/
+/-- **Rare events can be neglected.** The sample may be a function Φ of another one with law μ, and the
+event may depend on the latter. -/
 theorem crude_rare (hf : SquareDensity f) (hB0 : 0 < B) (hB : ∀ x, f x ≤ B) {ε : ℕ → ℝ}
     (hε : Rates ε) {k : Bool} {T : (n : ℕ) → (Fin n → ℝ) → ℝ → ℝ} (hT : ∀ᶠ n in atTop,
       ∀ᵐ X ∂lineSample f n, ∃ l u, Within X l u ∧ Kind X (ε n) k l u (T n X))
-    {W : (n : ℕ) → Set (Fin n → ℝ)}
-    (hW : Tendsto (fun n => scale n * lineSample f n (W n)) atTop (𝓝 0)) :
-    Tendsto (fun n => scale n * ∫⁻ X in W n, lineErr f (T n X) univ ∂lineSample f n) atTop (𝓝 0) := by
+    {μ : (n : ℕ) → Measure (Fin n → ℝ)} {Φ : (n : ℕ) → (Fin n → ℝ) → Fin n → ℝ}
+    (hΦ : ∀ n, Measurable (Φ n)) (hμ : ∀ n, (μ n).map (Φ n) = lineSample f n)
+    {W : (n : ℕ) → Set (Fin n → ℝ)} (hW : Tendsto (fun n => scale n * μ n (W n)) atTop (𝓝 0)) :
+    Tendsto (fun n => scale n * ∫⁻ X in W n, lineErr f (T n (Φ n X)) univ ∂μ n) atTop (𝓝 0) := by
   obtain ⟨C, N₀, hC, hN, h1⟩ := crude_mean
-  have h2 : Tendsto (fun n => ENNReal.ofReal (10*B) * (scale n * lineSample f n (W n)) +
+  have h2 : Tendsto (fun n => ENNReal.ofReal (10*B) * (scale n * μ n (W n)) +
       ENNReal.ofReal (C*B*(cube n^2*(1/(n*ε n))^2))) atTop (𝓝 0) := by
     have g1 := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal (10*B)) hW (.inr ENNReal.ofReal_ne_top)
     have g2 := ENNReal.tendsto_ofReal (hε.noise.const_mul (C*B))
@@ -180,10 +174,18 @@ theorem crude_rare (hf : SquareDensity f) (hB0 : 0 < B) (hB : ∀ x, f x ≤ B) 
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h2 (.of_forall fun _ => zero_le)
     ?_
   filter_upwards [hT, hε.big N₀, hε.one, eventually_ge_atTop 2] with n g1 g2 g3 g4
-  refine (mul_le_mul_right (h1 f B hf hB0 hB n g4 (ε n) g2 g3 k (W n) (T n) g1) _).trans_eq ?_
+  obtain ⟨P, p1, p2, p3⟩ := h1 f B hf hB0 hB n g4 (ε n) g2 g3 k (T n) g1
+  rw [← hμ n] at p2 p3
+  replace p3 := ae_of_ae_map (hΦ n).aemeasurable p3
+  rw [lintegral_map p1 (hΦ n)] at p2
   have e : ENNReal.ofReal (C*B*(cube n^2*(1/(n*ε n))^2)) =
       scale n * ENNReal.ofReal (C*B*(1/(n*ε n))^2) := by
     rw [scale, ← ENNReal.ofReal_mul (sq_nonneg _)]; congr 1; ring
-  rw [e]; ring
+  calc _ ≤ scale n * ∫⁻ X in W n, (ENNReal.ofReal (10*B) + P (Φ n X)) ∂μ n :=
+        mul_le_mul_right (lintegral_mono_ae (ae_restrict_of_ae p3)) _
+    _ ≤ scale n * (ENNReal.ofReal (10*B) * μ n (W n) + ENNReal.ofReal (C*B*(1/(n*ε n))^2)) := by
+        rw [lintegral_add_left measurable_const, setLIntegral_const]
+        exact mul_le_mul_right (add_le_add le_rfl ((setLIntegral_le_lintegral _ _).trans p2)) _
+    _ = _ := by rw [e]; ring
 
 end OracleCount.StringLine
