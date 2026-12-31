@@ -25,7 +25,7 @@ structure DensityOn (D : Set ℝ) (f : ℝ → ℝ) : Prop where
 
 /-- **Jumps cost nothing to first order.** For every density of bounded variation on [0,1] the oracle has the risk
 C n^(-2/3) ∫ (f|f'|)^(2/3), where f' is the derivative almost everywhere. One rule, computed from the sample alone,
-has the same risk for all of them. -/
+has the same risk for all of them. The integral is finite, but the statement does not say so. -/
 theorem jumps : (∀ f, DensityOn (Icc 0 1) f → BoundedVariationOn f (Icc 0 1) →
       HasRisk f (fun _ => oracle f) (C * J f)) ∧
     ∃ B : ∀ n, Sample n → Bins, IsRule B ∧ ∀ f, DensityOn (Icc 0 1) f → BoundedVariationOn f (Icc 0 1) →
@@ -129,7 +129,8 @@ the tails or the moments.
 
 1. For every density of the class the oracle on D has the risk C n^(-2/3) ∫ (f|f'|)^(2/3), and that integral is
    finite.
-2. One rule, computed from the sample alone, has the same risk for all densities of the class. -/
+2. One rule, computed from the sample alone, has the same risk for all densities of the class. The rule may depend
+   on D and on the class. -/
 theorem unbounded (hD : D = Ici 0 ∨ D = univ) (c : Class) :
     (∀ f, DensityOn D f → c.On D f →
       IntegrableOn (fun x => (f x * |deriv f x|)^(2/3:ℝ)) D ∧

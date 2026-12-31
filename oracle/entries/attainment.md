@@ -22,6 +22,8 @@ estimate, called the *pilot*, guides only the choice of edges.
 
 ## Setting
 
+Names after *short:* are readable restatements of the theorems in Lean, collected in [one folder](../lean/Survey/README.md).
+
 Draw $X_1,\ldots,X_n$ independently with density $f$. Unless stated otherwise the domain is $[0,1]$
 and $f\in H^1[0,1]$, meaning that $f$ is absolutely continuous with square integrable derivative.
 A partition $P$ divides $[0,1)$ into finitely many half-open intervals $I$. Write
@@ -41,7 +43,7 @@ The symbols are in the [common table](../README.md#symbols).
 
 ## 1. How accurate must the pilot be?
 
-**Lean** ([`PilotNear.attain`](../lean/GeneralPilot/Compact.lean), [`compact_excess`](../lean/GeneralPilot/Excess.lean)).
+**Lean** ([`PilotNear.attain`](../lean/GeneralPilot/Compact.lean), [`compact_excess`](../lean/GeneralPilot/Excess.lean); short: [`use_twice`](../lean/Survey/Attainment.lean), [`attain`](../lean/Survey/Attainment.lean)).
 Let $g=g_n$ be jointly measurable in the sample and the argument, with $g\in L^2$ for every sample.
 Choose a partition with measurable loss such that, almost surely,
 $$
@@ -78,7 +80,7 @@ See [ranking two pilots](../notes/pilot-ranking.md) and [averaging](../notes/pil
 
 ## 2. One pilot for many partition classes
 
-**Lean** ([`cvSpline_risk`](../lean/GeneralPilot/Spline.lean), [`data_driven_histogram`](../lean/GeneralPilot/Spline.lean)).
+**Lean** ([`cvSpline_risk`](../lean/GeneralPilot/Spline.lean), [`data_driven_histogram`](../lean/GeneralPilot/Spline.lean); short: [`spline_pilot`](../lean/Survey/Attainment.lean)).
 Put $M=2^k$, the largest power of two with $M^3\le n$. For $q=1,2,4,\ldots,M$ take the empirical
 projection onto the continuous linear splines on $q$ equal intervals. With projection kernel $K_q$,
 this is $g_q(x)=n^{-1}\sum_i K_q(x,X_i)$. For $n\ge2$ choose a measurable minimizer of
@@ -95,7 +97,7 @@ $n^{1/3}$, rounded down to a power of two, then let that fraction decrease to ze
 beats $n^{-2/3}$. The [`cv_risk`](../lean/GeneralPilot/CV.lean) bound charges at most four times
 that risk plus $O_f((k+1)/n)$.
 
-**Lean** ([`class_data_driven`](../lean/ClassRule/Trees.lean), [`exists_near`](../lean/ClassRule/Basic.lean)).
+**Lean** ([`class_data_driven`](../lean/ClassRule/Trees.lean), [`exists_near`](../lean/ClassRule/Basic.lean); short: [`every_class`](../lean/Survey/Attainment.lean)).
 Let $\mathcal P_n$ be any deterministic nonempty countable family of partitions, possibly changing
 with $n$. Replace the free infimum by the one over $\mathcal P_n$ both for the fit and for the oracle
 $L_{\mathcal P_n}$. Any measurable choice within $n^{-3}$ of the best squared distance to the selected
@@ -134,7 +136,7 @@ their rate. See the five-family construction [`five_sharp`](../lean/SharpRisk/Fi
 
 ## 3. A linear-time fit
 
-**Lean** ([`linear_time_sharp`](../lean/LinearTime/Theorem.lean), [`square_bound`](../lean/LinearTime/Work.lean)).
+**Lean** ([`linear_time_sharp`](../lean/LinearTime/Theorem.lean), [`square_bound`](../lean/LinearTime/Work.lean); short: [`linear_time`](../lean/Survey/Attainment.lean)).
 Keep the spline above and allow histogram edges on the regular grid of $m=(k+1)M$ cells. An exact
 closest grid histogram attains the **free** oracle risk for every $H^1[0,1]$ density. The [algorithm](../notes/linear-time-sharp.md)
 uses at most $161n$ units of table work for $n\ge1$, counting updates, kernel queries and predecessor
@@ -177,7 +179,7 @@ The [paper proof](../notes/two-theorems.md) uses another [pilot from counts](../
 
 ## 4. Risk and bin counts answer different questions
 
-**Lean** ([`uniform_rule`](../lean/Uniform/Rule.lean), [`FittedRule`](../lean/SharpCount/ContentsRules.lean)).
+**Lean** ([`uniform_rule`](../lean/Uniform/Rule.lean), [`FittedRule`](../lean/SharpCount/ContentsRules.lean); short: [`one_rule`](../lean/Survey/OneRule.lean)).
 Choose a free fit to the cross-validated spline within $n^{-3}$. One such rule works for every fixed
 $H^1[0,1]$ density and gives the following limits almost surely along an iid sequence.
 $$
@@ -217,7 +219,7 @@ is specific to the selector. See the [Sheather–Jones example](../notes/sj-cusp
 selector and the [expanding core](../notes/linear-time-line.md) for a computational approach.
 
 **Lean** ([`oneRule`](../lean/JumpRisk/Main.lean), [`halfOneRule`](../lean/JumpRisk/LineMain.lean),
-[`lineOneRule`](../lean/JumpRisk/LineMain.lean)).
+[`lineOneRule`](../lean/JumpRisk/LineMain.lean); short: [`jumps`](../lean/Survey/Domains.lean), [`unbounded`](../lean/Survey/Domains.lean)).
 On each of $[0,1]$, $[0,\infty)$ and $\mathbb R$ there is one sample rule for which
 $$
 n^{2/3}\mathbb E_f L(\widehat H)\to CJ
@@ -284,7 +286,7 @@ $$
 within $\tau_n$, with bin lengths at most $a^{1/4}n^{-1/3}$. The [penalty](../notes/penalized-sharp.md)
 charges the part of the histogram that its own smooth approximation misses. Compare with a [price per bin](width-and-price.md).
 
-**Lean** ([`attainment`](../lean/IntrinsicBudget/Sharp.lean)).
+**Lean** ([`attainment`](../lean/IntrinsicBudget/Sharp.lean); short: [`bins_rule`](../lean/Survey/OneRule.lean)).
 For a fixed budget $\nu>0$ let $K=\max(1,\lfloor\nu n^{1/3}\rfloor)$ and let $L_K$ be the [least loss with at most $K$ bins](oracle-loss.md#2-how-many-bins-are-needed),
 including empty bins. One rule based on counts alone uses at most $K$
 bins and has $n^{2/3}\mathbb E_f[L(\widehat H)-L_K]\to0$ for every $H^1[0,1]$ density. It minimizes
@@ -344,7 +346,7 @@ move the root, an interval of length 2, so that intervals are cut off by 0 and 1
 Here uniform attainment means that the ratio of the rule's risk to the free oracle risk tends to
 one uniformly over the densities. The denominator must be positive.
 
-**Lean** ([`uniform_rule`](../lean/Uniform/Rule.lean)).
+**Lean** ([`uniform_rule`](../lean/Uniform/Rule.lean); short: [`one_rule`](../lean/Survey/OneRule.lean)).
 The free spline rule of section 4 can be chosen to attain uniformly on every compact subset of $H^1[0,1]$
 consisting of densities and excluding the uniform density. The same rule works uniformly for fixed
 $\alpha,A,\eta>0$ on differentiable densities with
@@ -354,7 +356,7 @@ $$
 Compactness makes spline approximation uniform. Staying away from the uniform density keeps the scaled
 oracle risk bounded below.
 
-**Lean** ([`no_uniform_mean`](../lean/NoUniform/Main.lean), [`no_uniform_ball_mean`](../lean/NoUniform/BallMain.lean)).
+**Lean** ([`no_uniform_mean`](../lean/NoUniform/Main.lean), [`no_uniform_ball_mean`](../lean/NoUniform/BallMain.lean); short: [`no_uniform`](../lean/Survey/OneRule.lean)).
 For each $A>0$ there exists $\eta>0$ such that at all large $n$, every measurable histogram rule
 has risk at least $1+a$ times the positive oracle risk at some $A$-Lipschitz density with $f\ge1/2$
 and $\max f\ge1+\eta$. Here $a>0$ is absolute. For every $H^1$ density $f_0$ and every $\rho>0$,

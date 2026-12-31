@@ -260,7 +260,8 @@ theorem balanced_ae (s : Score) {η a m M : ℝ} (hη : 0 < η) (hη' : η ≤ 1
       exacts [h, hD X]
 
 /-- **Trees with a high fixed price.** Let the cuts be offered as in `Offer`, and let w be of smaller order than
-n^(-1/3). For likelihood with finitely many fractions w may be 0. There is a price that depends on η, a, F and the
+n^(-1/3). For likelihood with finitely many fractions the best tree may have w = 0. A grown tree does not exist
+at w = 0, because every bin can still be cut, so there the part on prunings says nothing. There is a price that depends on η, a, F and the
 bounds of f only. At that price per bin, and at every higher one, the best tree and the best pruning of a grown
 tree have mean loss O(n^(-2/3)) and O(n^(1/3)) bins on average. The density is bounded by M, and for likelihood
 it is at least m > 0. -/

@@ -177,7 +177,7 @@ theorem attain_ae (hf : Density f) {q : ∀ n, Sample n → ℝ → ℝ} (hq : I
 
 /-- The cross-validated spline. The candidates are the projections of the sample onto the continuous
 functions that are linear on each of 1, 2, 4, …, 2^k equal cells, with 2^k ≤ n^(1/3). The one with the
-least score ∫ g² - 2/(n(n-1)) ∑ K(X_i, X_j) is chosen, where K is the kernel of the projection. -/
+least score ∫ g² - 2/(n(n-1)) ∑_{i≠j} K(X_i, X_j) is chosen, where K is the kernel of the projection. -/
 def spline : ∀ n, Sample n → ℝ → ℝ := LinearTime.pilot
 
 theorem spline_isPilot : IsPilot spline :=
@@ -277,7 +277,7 @@ theorem exists_closest {P : Set Bins} (hP : Searchable P) (n : ℕ) :
     linarith
 
 /-- **One rule for all densities, in every class.** Let `P n` be the class of all partitions, the
-class with at most K(n) ≥ 1 bins, or any countable class. Some rule computed from the sample alone has the following property for every density f
+class with at most K(n) ≥ 1 bins, or any nonempty countable class. Some rule computed from the sample alone has the following property for every density f
 in H¹[0,1] and every a. If the oracle of the class has the risk a n^(-2/3), then the rule has it too, and
 the same holds for the loss along almost every sequence. The rule picks the histogram of the class that
 is closest to the spline, up to n^(-3). -/
@@ -298,7 +298,8 @@ theorem every_class {P : ℕ → Set Bins}
       (ae_of_all _ fun ω => (eventually_gt_atTop 0).mono fun n hn => h4 n hn _) h
 
 /-- **Linear time.** The program `LinearTime.run` returns a partition and the number of steps it made:
-updates, table entries, kernel queries and comparisons. It makes at most 161 n steps. For a sample in
+updates, table entries, kernel queries and comparisons. Which steps count is fixed by the
+program. It makes at most 161 n steps for n ≥ 1. For a sample in
 [0,1] it returns the histogram closest to the spline on a regular grid. It has the risk of the oracle
 among all partitions, for every density in H¹[0,1]. -/
 theorem linear_time :

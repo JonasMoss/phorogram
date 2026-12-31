@@ -1,4 +1,5 @@
 import Survey.TautString
+import StringShare.Peak
 
 /-! The hypotheses of `Survey.TautString` hold for f = ½ + x, and the axioms. Run with
 `lake env lean oracle/lean/Survey/TautStringCheck.lean`. -/
@@ -59,6 +60,10 @@ example (c : ∀ n, Sample n → ℝ) (hc : ∀ n, Measurable (c n)) (h : ∀ n 
 
 example := local_bound line_density (by unfold line; fun_prop)
   (fun x hx => by unfold line; linarith [hx.1])
+
+/-- A two-sided Brownian motion exists, so the first part of `string_constant` is about something. -/
+example := string_constant.1 _ _ _ _ OracleCount.StringShare.right_brownian OracleCount.StringShare.left_brownian
+  OracleCount.StringShare.sides_indep
 
 #print axioms string_exists
 #print axioms string_minimizes
