@@ -1,6 +1,6 @@
 # Greedy splitting from one bin: monotone densities
 
-*By an AI agent. A proof on paper and a [simulation](../sim/candidates/samples.cpp). It builds on Theorem 1 of [the note on the Brownian model](random-candidates.md) and on Lemma 1 of [the note on samples](random-candidates-samples.md). A referee, also an AI agent, found the theorem correct and a gap in the proof of (1), which is repaired here. The repair has not been refereed by anyone else. No human has checked the note, and nothing in it is in Lean.*
+*By an AI agent. A proof on paper and a [simulation](../sim/candidates/samples.cpp). It builds on Theorem 1 of [the note on the Brownian model](random-candidates.md) and on Lemma 1 of [the note on samples](random-candidates-samples.md). A referee, also an AI agent, found the theorem correct and a gap in the proof of (1), which is repaired here. The repair has not been refereed by anyone else. No human has checked the note. Lean has Theorem E for linear densities, with a shorter proof ([section 7](#7-a-shorter-proof-for-linear-densities)).*
 
 The setting is that of the note on samples: $n$ independent draws from $f$, $m=n^{1/3}$, $M\ge1$ fresh uniform candidates per bin, $f$ known when choosing, empirical heights, and $J=\int_0^1(f|f'|)^{2/3}dx$.
 
@@ -115,3 +115,20 @@ $f(x)=3e^{3x}/(e^3-1)$, which grows by a factor 20 over $[0,1]$, from one bin. S
 ## 6. What monotonicity is used for
 
 It is used only for the lower bound $\beta^2l^3pq/4$ on the bias gain in Lemma 1, that is, for the probability of stopping early. Section 2 and the comparison of the two rules in section 3 are local and need only $f(y)f'(y)\ne0$. The first event in $F$ uses Lemma 1 at all scales from $A$ to $m$. [The note on densities with bumps](random-candidates-bumps.md) replaces Lemma 1 for smooth densities with finitely many critical points. There the bias gain can vanish at an interior point, and $M\ge2$ is needed.
+
+## 7. A shorter proof for linear densities
+
+**Lean** ([`one_bin_linear`](../lean/OneBin/Main.lean)). Let $f=\alpha+\beta x$ on $[0,1]$ be a density with $\beta\ne0$. For every $M\ge1$, greedy splitting from the single bin $[0,1]$ has
+$$n^{2/3}\,E\int(\hat f-f)^2\to C_M^{\rm gr}J .$$
+The density $\frac12+x$ with $M=1$ is the [example](../lean/OneBin/Main.lean). No human has read this proof.
+
+It needs no branches, no merging, no stopping probabilities and no uniform bound on the noise. Let $R(I)$ be the mean loss of greedy splitting started from a fixed window $I$, times $n$, and $T(I)=m\,C_M^{\rm gr}\int_I(f|f'|)^{2/3}$. Let $L$ be the length of $I$ in units of $1/m$ and $\Phi(I)=|R(I)-T(I)|$.
+
+1. **One forced cut** ([`Linear.falls`](../lean/OneBin/Affine.lean)). A cut at the fraction $p$ lowers the bias by $\beta^2L^3p(1-p)/4$. So without noise the candidate nearest the middle is best. If the first cut is made there, $R(I)$ changes by at most $DL^{3/4}$. This is the estimate of the Brownian model, and it uses only the mean of the noise at the candidates. The forced cut ignores the sample. So both pieces are again fixed windows with fresh candidates, and as $T$ is additive,
+$$\Phi(I)\le E[\Phi(I_1)+\Phi(I_2)]+DL^{3/4}.$$
+2. **From short to long** ([`descent`](../lean/OneBin/Descent.lean)). For every $\varepsilon$ and $A_0$ there is an $A_1$, the same for all $n$: if $\Phi\le\varepsilon L/2$ for $A_0\le L\le A_1$, then $\Phi\le\varepsilon L$ for all $L\ge A_0$. Compare $\Phi$ with $u=\varepsilon L-KL^{7/8}$. A cut lowers $u$ by at least a multiple of $L^{7/8}$ in the mean, since $p^{7/8}+(1-p)^{7/8}>1$, and this pays for the error. Let $v$ be the supremum of $(\Phi-u)/L$ over all windows with $L\ge A_0$. If $v>0$, one cut shows that it is smaller than itself.
+3. **Short windows** ([`point_good`](../lean/OneBin/Base.lean), [`bad_small`](../lean/OneBin/Base.lean)). For $A_0\le L\le A_1$ the limit at almost every point is known from [Theorem B](random-candidates-samples.md). The windows where $\Phi>\varepsilon L/4$ for some large $n$ have a union $Z$ of small measure. Subtract a multiple of $m|I\cap Z|$ from $\Phi$. This is additive, so step 2 still applies.
+
+Steps 2 and 3 hold for every density in $H^1[0,1]$ with $0<\inf|f'|\le\sup|f'|<\infty$. For these [`one_bin`](../lean/OneBin/Main.lean) gives the limit from the bound of step 1 (**Lean, conditional**: `Steps` is shown only for linear densities).
+
+**What is missing for other densities.** Force the cut that is best without noise. The bound of step 1 then needs that two candidates rarely have nearly the same gain. If $f'$ is continuous this looks true in short windows, where the gain is nearly $\beta^2L^3p(1-p)/4$ with two derivatives. In windows of fixed length two cuts can have the same gain with positive probability. There the noise decides between them. That does no harm if the loss is close to $T(I)$ in $L^1$, not only in the mean. For this one would use $E|\text{loss}-T(I)|$ as $\Phi$, with a law of large numbers in the Brownian model for step 3. None of this is proved.

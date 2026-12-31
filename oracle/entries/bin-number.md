@@ -257,12 +257,12 @@ noise, and a fit with few bins is too coarse. Only a different list of fits help
   their own best width can still win. For $f=\frac12+x$ their advantage grows without bound as $c\to0$ (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md)).
 * At $n=262144$, $f=\frac12+x$ and cuts on a mesh of $w/4$, equal bins with $k$ chosen by the correction $2k/n$ have loss $0.93$ to $0.95$, times $n^{-2/3}$. Hindsight over the fitted
   histograms has $1.60$, $1.06$ and $0.81$ for $c=0.4$, $1$ and $2$ (Simulation, [table](../notes/one-sample-cic.md#one-sample-simulation)).
-* For $f=\frac12+x$ there is a $c_0>0$ such that hindsight and the perfect correction avoid the largest $k$ whenever $c\le c_0$. For some $\rho>0$, with probability tending to one, every fit with at least $(1-\rho)/w$
-  bins loses at least $1/(4nw)$ more than hindsight, and the perfect correction takes fewer than $(1-\rho)/w$ bins (Lean, [`hindsight_leaves`](../lean/CountCurve/Avoid.lean),
-  [`match_leaves`](../lean/CountCurve/Avoid.lean), [`perfect_leaves`](../lean/CountCurve/Avoid.lean)). Lean gives no value for $c_0$.
-* For the same density the largest $k$ is a strict local minimum of the limiting loss at every $c$, but a much smaller $k$ is better if $c\le\frac1{50}$ (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md),
-  [proof](../notes/count-optimism.md#does-perfect-cic-take-the-largest-count)). This extends to [$c\le\frac1{25}$](../notes/count-optimism.md#a-fixed-count-fraction-without-the-airy-estimate) (Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md)) and
-  [$c\le\frac1{12}$](../notes/count-optimism.md#an-exclusion-through-one-twelfth) (Computer-assisted, [AI-refereed](../reviews/fixed-count-cic-referee.md)).
+* For $f=\frac12+x$ and $c\le\frac1{25}$ hindsight and the perfect correction avoid the largest $k$. For some $\rho>0$, with probability tending to one, every fit with at least $(1-\rho)/w$
+  bins loses at least $1/(20nw)$ more than hindsight, and the perfect correction takes fewer than $(1-\rho)/w$ bins (Lean, [`hindsight_leaves`](../lean/CountCurve/Avoid.lean),
+  [`match_leaves`](../lean/CountCurve/Avoid.lean), [`perfect_leaves`](../lean/CountCurve/Avoid.lean), [idea](../notes/count-optimism.md#an-explicit-range)).
+* This extends to [$c\le\frac1{12}$](../notes/count-optimism.md#an-exclusion-through-one-twelfth) (Computer-assisted, [AI-refereed](../reviews/fixed-count-cic-referee.md)).
+* For the same density the largest $k$ is still a strict local minimum of the limiting loss at every $c$ (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md),
+  [proof](../notes/count-optimism.md#why-removing-a-small-fraction-of-the-bins-hurts)).
 
 **Choosing $k$ is like choosing one price per bin** ([count curve](../notes/count-optimism.md#the-count-curve), Paper, [AI-refereed](../reviews/perfect-cic-referee.md)). The price must stop noise bins where $f$ is largest, and is then too high elsewhere. A
 price [proportional to the height](width-and-price.md#2-the-jump-at-the-critical-price) does better. For $f=\frac12+x$ and $w=n^{-1/2}$ its limiting constant is $0.273$ (Lean), against $0.361$ for the best $k$ (Paper, AI-refereed).
