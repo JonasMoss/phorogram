@@ -222,7 +222,7 @@ theorem wide_sizes (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f 
     filter_upwards [e1.eventually_ne one_ne_zero] with i h1
     have h2 : base f (w (φ i)) ≠ 0 := fun h0 => h1 (by rw [h0, zero_div])
     simp only [Pi.div_apply]
-    rw [div_div_div_cancel_left₀ h2]
+    rw [div_div_div_eq, mul_comm (meanHindsight f (c (φ i))), mul_div_mul_left _ _ h2]
   · refine squeeze_zero' (Eventually.of_forall fun i => ?_) ?_ (hτ0.comp ht)
     · have := hw (φ i); have := hτ (φ i); positivity
     · filter_upwards [ht.eventually hb.lt] with i h1
