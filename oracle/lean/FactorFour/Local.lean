@@ -91,10 +91,10 @@ theorem energy_smooth (hf : Density f) (hw : 0 < w) (hs : s ∈ Cuts k w) :
     simp only [Pi.add_apply,pin]
     split_ifs
     · exact contDiffAt_const
-    · exact contDiffAt_const.add (contDiff_apply ℝ ℝ j).contDiffAt
+    · exact contDiffAt_const.add (ContDiff.contDiffAt (by fun_prop))
   have hF (j : Fin (k+1)) : ContDiffAt ℝ 2 (fun h : Fin (k+1) → ℝ => F f ((s + pin h) j)) 0 := by
     by_cases hj : j = 0 ∨ j = Fin.last k
-    · simp only [Pi.add_apply,pin,hj,if_true]
+    · simp only [Pi.add_apply,pin,hj,ite_true]
       exact contDiffAt_const
     · refine ContDiffAt.comp (g := F f) (0 : Fin (k+1) → ℝ) ?_ (hp j)
       rw [hz,add_zero]
