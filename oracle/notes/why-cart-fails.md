@@ -131,4 +131,6 @@ For all cuts $\beta=\frac14$ always. $\square$
 * **The power is probably right.** Pruning at the first length below $C'(\log\log M)^{1/3}$ should cost at most $C''(\log\log M)^{2/3}$ per length: longer bins have enough signal to be cut near the middle. That needs a proof that the ends of the bins are not unusually *noisy* points either. The same counting should give it for bins up to powers of $\log M$, but for longer ones the slope in (2) has to be bounded better. I have not written it out.
 * **Why the taut string may escape (not a proof).** It cuts at the lowest point of $T$, not of $T$ divided by $\sqrt{r\,pq}$, and does not favour the ends of a bin.
 
-**Not proved.** The upper bound of order $(\log\log M)^{2/3}$. The lower bound for samples from one bin, or with $M$ or the least bin size depending on $n$ in a given way. That $C_M^{\rm prune}>0.825$ for any ordinary $M$.
+**Proved later.** The upper bound of order $(\log\log M)^{2/3}$ for all cuts with a least length, and both bounds for samples from one bin with a least width depending on $n$ ([entry](../entries/fitted-trees.md#cuts-at-every-real-number)).
+
+**Not proved.** The same for $M$ random candidates. That $C_M^{\rm prune}>0.825$ for any ordinary $M$.

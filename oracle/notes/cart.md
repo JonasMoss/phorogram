@@ -108,7 +108,7 @@ So for small $\varepsilon$ CART is worse than a tree that never looks at the dat
 **Limits.**
 
 * The constant $c$ in Theorem 1 is about $10^{-6}$, and $\log\log M$ grows extremely slowly. The theorem gives the reason and not the size. For real sizes there are the simulations.
-* Theorems 1 and 2 are in the local model. For samples, the first part of Theorem 1 carries over if one starts from many equal bins, given one step of a draft. From one bin it is open.
+* Theorems 1 and 2 are in the local model. For samples, the first part of Theorem 1 carries over if one starts from many equal bins, given one step of a draft. From one bin it holds for all real cuts with a small least width, and for cuts at midpoints with a small least width or count ([entry](../entries/fitted-trees.md#1-all-cuts)). For $M$ random cuts from one bin it is open.
 * Theorem 2 is for a fixed starting length. That it holds uniformly for long bins is open.
 * With the middle half, [the block result](cart-blocks.md) allows a fixed hierarchy above the CART cuts and no cuts below. The [two-generation draft](cart-two.md) allows arbitrary depth below each block. One long root remains open. The proof for explicit windows treats everything that CART could have looked at as known. In a window that wide, too little randomness is left.
 
