@@ -47,7 +47,7 @@ The entries and the [survey](survey.md) use these letters with these meanings on
 *Oracle* means the best histogram over all partitions, chosen with $f$ and the sample known. *Hindsight* means the best one of a given list, chosen in the same way.
 *Pilot* means an estimate of $f$ that is used to choose the bins.
 
-The Lean files and the older notes still write $\lambda$ or $l$ for the budget, and $L$ for the critical price.
+The Lean files and the older notes still write $\lambda$ or $l$ for the budget, $L$ for the critical price, and $G$ for the number of cells of a grid.
 
 Ways to say the same with fewer ideas are collected under [proposals for simplification](simplify/README.md).
 
