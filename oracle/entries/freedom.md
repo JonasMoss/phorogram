@@ -60,7 +60,7 @@ Let $D(r)$ be the least limiting value of $n^{2/3}\,\mathbb E L$ with at most $r
 
 *Both hold for descriptions and for menus.*
 
-With $o(n^{1/3})$ nats the failure is also in probability: for each $\varepsilon>0$ the chance that $n^{2/3}L<KW-\varepsilon$ tends to zero (Lean, [probability_converse](../lean/Information.lean)).
+With $o(n^{1/3})$ nats the failure is also in probability: for each $\varepsilon>0$ the chance that $n^{2/3}L<KW-\varepsilon$ tends to zero (Lean, [`probability_converse`](../lean/Information.lean)).
 
 **Theorem 2 (the curve)** (Lean, [`theorem_one`](../lean/Information/Main.lean), [`sharp_rate`](../lean/Information/SharpRate.lean) and [`high_information`](../lean/HaarRisk/HighInformation.lean)).
 *Let $f$ not be uniform. Both $D$ and $D_{\rm menu}$ start at $KW$, do not increase, and tend to $CW$.*
