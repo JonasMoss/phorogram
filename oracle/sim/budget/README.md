@@ -92,7 +92,7 @@ For the string slope, detecting flat stretches inside a monotone one has not bee
   [budget curve](../../notes/slope-budget.md) $G_f(\lambda)$ for every $f\in H^1$, in probability and in mean, with a Lean proof. The
   grid must grow faster than $n^{1/3}$. Here it is fixed at 128 cells.
 * The residual rules have [paper proofs](../../notes/relaxed-cuts.md), see also [adaptive trends](../../notes/adaptive-trends.md)
-  and [the price of a knot](../../notes/knot-price.md). The [pinned rule](../../notes/intrinsic-budget.md) has a Lean proof.
+  and [the price of a knot](../../notes/knot-price.md). The [pinned rule](../../INTRINSIC-LEAN.md#pilot-free-budget-theorem) has a Lean proof.
 
 So both kinds are sharp in the limit and neither is safe at $n=2000$. The theorems say nothing about when the limit sets in.
 

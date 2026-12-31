@@ -38,6 +38,7 @@ $$\rho^*(x)=\frac{\theta(x)}\lambda\,R\bigl(f(x)/\mu\bigr),\qquad\int\theta\,R(f
 * *Uniqueness.* Another optimal $\rho$ has equality in weak duality with the same $\mu$. So it is a pointwise minimizer almost everywhere, that is $\rho=\rho^*$.
 * *What is used about $\varphi$:* continuity, which follows from the scaling bounds, the bounds for small $r$, and $\varphi>C$. The last one is Theorem 1 of [mesh-excess.md](mesh-excess.md), and `sharpC_lt_phi` in Lean.
 * *The lower bound on $\rho$.* $\rho^*$ is not bounded below if $f'$ or $f$ gets small. Then it is outside the class of `placed_critical_risk`, and the infimum over that class is not attained. The mixture $(1-\varepsilon)\rho^*+\varepsilon$ is in the class, and its limit tends to the optimum as $\varepsilon\to0$. The majorant is $\max(2,(1-\varepsilon)^{-2})$ times the cost at $\rho^*$, since $\varphi(r')\le2\varphi(r)$ for $r'\ge r$. It is not known that $\varphi$ is monotone.
+* *What is not shown.* The minimum is one of the limit functional. The limit theorem for the risk needs $\rho\ge c>0$, so it is not shown that the risk with the placement $\rho^*$ itself tends to this minimum.
 
 *The score form.* Let $\psi=f'/f$ be the score. With $p=\frac12$ the best density of knots is
 $$\rho=\frac{f\,|\psi|^{2/3}}J,\qquad J=\int f^{1/3}|f'|^{2/3}=\mathbb E|\psi(X)|^{2/3}.$$
@@ -98,8 +99,6 @@ The oracle's mean risk is $0.66$ to $0.83$ times its limiting value here. With o
 
 ## 3. Questions
 
-1. The limit for nonuniform grids that depend on the same sample.
-2. The order of $\varphi(r)-C$.
-3. The same with an estimated $\rho$, in simulations with real samples.
-4. The excess of the fitted histogram, in place of the error of the pilot, in both stress tests.
-5. Pilots that adapt to a jump, such as splines with free knots.
+1. The full rule in simulations: one pilot gives the weights of the knots and is the target of the fit. Compare with uniform grids and quantiles at the same $G$, and with the oracle at the same $n$. So far [rule.py](../sim/placement/README.txt) and section 7 of [score-knots.md](score-knots.md) fit the histogram to the true $f$.
+2. The excess of the fitted histogram, in place of the error of the pilot, in both stress tests.
+3. Pilots that adapt to a jump, such as splines with free knots.

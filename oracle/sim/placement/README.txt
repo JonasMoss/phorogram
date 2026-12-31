@@ -14,7 +14,7 @@ multilevel.cpp  phi(2), and phi(r/2)-phi(r) on common paths for r up to 4096 (sa
 kinks.cpp, kinks.txt: excess of coarser meshes over a fine mesh on the same Brownian paths, and beta, the sum of
 |jump of slope| over the knots per unit length. Arguments: mesh r, length, seconds, seed. The runs in kinks.txt are
 "16 48 8 1", "64 32 15 2", "256 32 40 3", "4096 12 75 5", "16384 8 80 6", "16384 8 80 7". The runs with r = 1024 quoted
-in ../../notes/menu-plan.md used "1024 24 60 2" in single precision. r = 16384 has only 10 paths. "r=0" means r = 1/2.
+in ../../notes/limit-constants.md used "1024 24 60 2" in single precision. r = 16384 has only 10 paths. "r=0" means r = 1/2.
 
 Section 7 of notes/score-knots.md (density: normal, mean 1/2, sd 0.15, cut to [0,1]; share eps = 0.1):
 phi_fine.cpp  phi(r) at 44 values of r in [0.1,150] without end effects (g++ -O3 -march=native -ffast-math -fopenmp; one minute;

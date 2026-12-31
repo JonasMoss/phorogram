@@ -352,3 +352,36 @@ After stage C one has the upper bounds of (4) and all of (5).
 The sum is about 3200 lines. **Proposed order: A, B, C, E (upper bounds and (5)), D, E (lower bounds).** The first contract could be A and B only. That is a complete theorem: the exact limit for every $\lambda$.
 
 *D5 in detail.* A way to avoid conditional laws: replace the observations in $I_j$ by fresh ones. Let $X'$ be the sample in which each observation in $I_j$ is replaced by an independent uniform point of $I_j$ (in the variable $F$). Then $X'$ has the law of $X$ and the same $Y$. So $P(\text{promising},E)$ is a double integral over $X$ and the fresh points, and Fubini's theorem gives step 2 without conditional probabilities. This should be tried on paper in Lean terms first.
+
+## 11. Fewer than $n^{1/3}$ bins
+
+Verified in Lean: `few_knots`, `few_free` and `few_menu` in [FewKnots](../lean/FewKnots.lean). `few_knots` takes the best menu of $K_n$ cells for each $n$, not only menus given by a density. Its proof uses Fatou's lemma in place of steps 1 to 3 below. A second agent read the proof here. $I=\int|f'|^{2/3}$. A *menu* is a set of allowed knots that is fixed before the sample is seen.
+
+**Theorem A.** Let $K_n\to\infty$ and $K_n/T\to0$. Then $K_n^2L_{K_n}\to I^3/12$ in the mean and in probability. For the menu with $K_n$ cells and a density $\rho$ that is bounded below, $K_n^2L\to\frac1{12}\int f'^2/\rho^2$. The infimum over $\rho$ is $I^3/12$, with $\rho\propto|f'|^{2/3}$. So with few knots, knots chosen after seeing the sample are no better to first order than knots fixed before.
+
+*Proof.* Let $A_K$ be the least $\int(f-H)^2$ over all step functions $H$ with at most $K$ steps. Always $L_K\ge A_K$.
+
+*Lower bound, $\liminf K^2A_K\ge I^3/12$.* Let $\varepsilon,\delta>0$. Take $g$ piecewise linear with $M$ pieces and $\|f'-g'\|_2\le\varepsilon$. For a partition $B$ let $b_f(B)$ be the least $\int(f-H)^2$ over step functions $H$ on $B$.
+
+1. Let $B$ have $K$ bins. Add the nodes of $g$ and $\lceil\delta K\rceil$ equally spaced points. The new partition $B'$ has at most $K'=(1+\delta)K+M+2$ bins, all of length at most $1/(\delta K)$, and $b_f(B)\ge b_f(B')$.
+2. By Poincaré's inequality on each bin, $\sqrt{b_f(B')}\ge\sqrt{b_g(B')}-\varepsilon/(\pi\delta K)$.
+3. $g$ is linear on each bin of $B'$. So a bin $i$ costs $g'^2|i|^3/12=(\int_i|g'|^{2/3})^3/12$. By Hölder's inequality $b_g(B')\ge(\int|g'|^{2/3})^3/(12K'^2)$.
+
+Let $K\to\infty$, then $\varepsilon\to0$, then $\delta\to0$. $\square$
+
+*Menus.* The loss with one bin per cell of the menu is the squared bias plus noise. The noise has mean at most $\sum p_i/(n|I_i|)\le\sup f\cdot K/n$ if the cells have comparable lengths, and in general $\frac1n\sum_i\frac1{|I_i|}\int_{I_i}f\le K\sup f/n$. This is $o(K^{-2})$ since $K^3/n\to0$. The squared bias of the full menu, times $12K^2$, tends to $\int f'^2/\rho^2$, by the same approximation. The scaled cell lengths tend to $1/\rho$ almost everywhere, and they are at most $1/c$ if $\rho\ge c$, so dominated convergence applies. Every histogram on the menu has at least this bias. So the limit is exact. For the upper bound on $L_{K_n}$ use $\rho=(1-\eta)|f'|^{2/3}/I+\eta$. $\int f'^2/\rho^2\to I^3$ as $\eta\to0$ by dominated convergence, since $f'^2/\rho^2\le(1-\eta)^{-2}I^2|f'|^{2/3}$. $\square$
+
+*Check.* For $f\propto1+0.9\sin5x$ and $K=400$ the ratio of the bias to its limit is $0.998$ for $\rho\propto|f'|^{2/3}$ and $1.000$ for the uniform menu.
+
+**Between the extremes.** Let the budget be $\lambda T$ knots. The table is for the linear model with $r$ knots per natural unit of length: cost per unit length for a menu, $\varphi(r)$, and for free knots, from [the simulation](../sim/fewbins/fit.txt). Simulation, not a proof.
+
+| $r$ | menu | free knots | ratio |
+|--:|--:|--:|--:|
+| 0.375 | 0.966 | 0.704 | 1.4 |
+| 0.53 | 0.775 | 0.426 | 1.8 |
+| 0.75 | 0.647 | 0.298 | 2.2 |
+| 1.0 | 0.563 | 0.251 | 2.2 |
+| 1.7 | 0.458 | 0.224 | 2.0 |
+| 2.1 | 0.427 | 0.221 | 1.9 |
+
+The ratio tends to one at both ends. For few knots both losses are the same bias. For many knots both tend to the oracle, the free ones like $r^{-5}$ and the menu like $r^{-1/2}$. Seeing the sample first matters most near one knot per natural unit.

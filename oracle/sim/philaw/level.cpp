@@ -1,7 +1,7 @@
 // Test of 9.10 and of window_sums in notes/phi-law-finite.md: the kinks counted by the levels of
 // the windows, 2 sum_c J_c, against beta(S) l, and the sums of the changes G_c against 4 gamma_2 sqrt(delta) sum_c J_c.
 //
-// Definitions: notes/wip/phi-law-stage9.lean, without the tax (a step above 8 is practically never met).
+// Definitions: lean/PhiFinite/LevelDefs.lean and LossDefs.lean, without the tax (a step above 8 is practically never met).
 // delta = 1/R. S is empty (T empty, all windows fine) or all odd points (T full).
 // For each window c = [a, a+N delta] and one path, the integral over u from s of 1{lev_u < high} is
 // (k-s)^+, where k is the kink of the least line at the height high, and 0 if no line is below a_c there.

@@ -2,7 +2,7 @@
 
 *Written by an AI agent acting as referee. No human has read it. Commit reviewed: `2753090c`.*
 
-Reviewed: [allowed-bins.md](../notes/allowed-bins.md), [priced-trees.tex](../note/priced-trees.tex), [priced-fraction.md](../notes/priced-fraction.md), and section 5 of [width-and-price.md](../entries/width-and-price.md).
+Reviewed: [allowed-bins.md](../notes/allowed-bins.md), [priced-trees.tex](../note/priced-trees.tex), `priced-fraction.md` (deleted since), and section 5 of [width-and-price.md](../entries/width-and-price.md).
 
 ## Verdict
 

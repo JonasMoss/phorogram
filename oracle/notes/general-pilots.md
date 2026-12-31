@@ -3,10 +3,11 @@
 **Working proof, awaiting review.** The question here is joint attainment
 on a known compact interval. The inputs are [attainment, Theorem 1](attainment.md)
 and the [compact oracle risk argument](one-rule.md#2-the-bandwidth).
-The conclusions below are conditional on those inputs. The
-[Lean plan](general-pilots-lean.md) separates the pilot estimates from
-the sharp histogram theorems they use. For linear splines the pilot
-estimates are proved in Lean.
+For the cross-validated linear spline of section 4 the risk, the count and the contents are all
+in Lean for every nonuniform $f\in H^1[0,1]$ (`data_driven_count` in
+[SharpCount](../lean/SharpCount.lean), almost surely `data_driven_ae` in
+[SplineSure](../lean/SplineSure.lean)). For the other pilots the conclusions below are
+conditional on the two inputs.
 
 The simplest recipe is to estimate the density by any method that beats
 the histogram's squared error rate. Project that estimate once onto

@@ -1,6 +1,6 @@
 # Referee report on stage 5 of phi-law-finite.md
 
-Read as a new proof, commit c338cb4: (5.2) to (5.6), (6.1), Lemma 8, Corollary 10, the stage 5 plan and 9.3 in [phi-law-finite.md](../notes/phi-law-finite.md), and all statements in [phi-law-stage5.lean](../notes/wip/phi-law-stage5.lean) (19 theorems, 8 definitions). I rederived the steps by hand and tested what was cheap (section 5). I did not build the Lean file.
+Read as a new proof, commit c338cb4: (5.2) to (5.6), (6.1), Lemma 8, Corollary 10, the stage 5 plan and 9.3 in [phi-law-finite.md](../notes/phi-law-finite.md), and all statements in `phi-law-stage5.lean` (19 theorems, 8 definitions). I rederived the steps by hand and tested what was cheap (section 5). I did not build the Lean file.
 
 ## 1. Can the parts start?
 

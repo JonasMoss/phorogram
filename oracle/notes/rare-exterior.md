@@ -503,19 +503,19 @@ transfer of slice inequalities with these exceptional probabilities.
 [FastScanMidpoint](../lean/Penalised/FastScanMidpoint.lean)
 proves the fourth-root imbalance estimate and the local proxy variation
 from the comparison with the midpoint. The midpoint need not belong to
-the tile. [ShapeSpacing.uniform](../PENALISED-SHAPE-LEAN.md#long-spacings-on-a-slope)
+the tile. [ShapeSpacing.uniform](critical-geometry.md#length-isolation-and-spacing)
 proves the fixed-tolerance spacing estimate and isolation for the
-empirical fit. [ShapeCore](../PENALISED-SHAPE-LEAN.md#from-a-selected-cut-to-a-scan)
+empirical fit. [ShapeCore](critical-geometry.md#length-isolation-and-spacing)
 connects empirical midpoint replacement to the proxy variation,
 bounds failures of local optimality and gives the two scan implications
 for a selected interface.
 
-[OuterJoint.uniform](../PENALISED-OUTER-LEAN.md) proves (2) on the
+[OuterJoint.uniform](critical-geometry.md#the-exterior-and-the-tile-inequalities) proves (2) on the
 conditional experiment for a buffered smooth tile, with the same
 sample and motions as the core score tests. It compares all feasible
 exteriors directly, including a measurable version of the best no-cut
 score.
-[EventTile.uniform](../PENALISED-EVENT-LEAN.md) proves the two
+[EventTile.uniform](critical-geometry.md#the-exterior-and-the-tile-inequalities) proves the two
 probability inequalities for actual selected cuts and marks with
 explicit coefficient brackets. [EventSharp.uniform](../lean/Penalised/FastEventSharp.lean)
 allows the tile-dependent coefficient $r/(3\sqrt{2\pi})$ with

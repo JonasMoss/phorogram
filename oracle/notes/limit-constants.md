@@ -9,7 +9,7 @@ $W$ is a two-sided Brownian motion. A finite partition $K$ of $[0,\ell]$ costs $
 Both constants have a formula.
 
 * $c_P=c^*\kappa_{\rm bin}$. Here $c^*$ is the least cost of thinning the zero set of a Brownian motion, per unit of local time (section 4). $\kappa_{\rm bin}$ is the constant in the number of bins, $m/n^{2/3}\to\kappa_{\rm bin}\int(f|f'|)^{1/3}$ ([mean-constant.md](mean-constant.md)).
-* $c_H=2\gamma\beta$. Here $\gamma$ is the mean minimum of a two-sided Bessel process of dimension 3 over a lattice with random phase. $\beta$ is the mean sum of $|\text{jump of slope}|$ over the isolated knots of the free optimum, per unit length. This is the candidate of [menu-plan.md](menu-plan.md).
+* $c_H=2\gamma\beta$. Here $\gamma$ is the mean minimum of a two-sided Bessel process of dimension 3 over a lattice with random phase. $\beta$ is the mean sum of $|\text{jump of slope}|$ over the isolated knots of the free optimum, per unit length.
 
 ## Status
 
@@ -30,7 +30,7 @@ Both constants have a formula.
 
 In Lean are Theorem P (`exists_priceLaw` in [PriceLimit](../lean/PriceLimit.lean), [proof](price-law-lean.md)), Corollaries B and C (`few_bins`), Theorem H (`phi_limit` in [LawFinal](../lean/PhiFinite/LawFinal.lean), by a different [proof](phi-law-finite.md), without the formula for $c_H$), and Corollary A, 1 to 3 (`menu_score_lower`, `menu_score_attains`, `menu_score_unique`). The rest is on paper. The author has checked it once (section 12). A second agent read sections 2 to 8 step by step, recomputed the exponents and found no error. It did not check (9.1) against section 4 of mesh-excess.md. A third agent has [refereed it](../reviews/limit-constants-referee.md): both theorems are correct. The repairs R1 to R10 of the report are included. In a second reading it checked the repairs, section 6.1, section 14 and section 15.1 and found them correct. Its changes S1 to S5 and S7 are included. Lemmas 6 and 7 now have a new proof. The idea is from the second reading. A later agent [refereed](../reviews/price-law-referee.md) the written form, (4.1) and the [plan for Lean](price-law-lean.md), and found them correct. Section 15.2 was not checked. No human has read this note.
 
-**Consequences** (section 14). Hypothesis (H) of [menu-plan.md](menu-plan.md) and `ScoreWeight` holds with $c=c_H$. So the score weight is the best density of a long menu, with excess $c_HJ^{3/2}\lambda^{-1/2}$. If $Q<\infty$, then $\lambda^5(G(\lambda)-G(\infty))\to\frac{5^5}{6^6}c_P^6Q^6$, and the least number of bins within $\delta n^{-2/3}$ of the oracle is about $5\cdot6^{-6/5}(c_PQ)^{6/5}\delta^{-1/5}n^{1/3}$ for small $\delta$. In all of them $n\to\infty$ comes first. They say nothing for a fixed sample size.
+**Consequences** (section 14). Hypothesis (H) of [score-knots.md](score-knots.md) and `ScoreWeight` holds with $c=c_H$. So the score weight is the best density of a long menu, with excess $c_HJ^{3/2}\lambda^{-1/2}$. If $Q<\infty$, then $\lambda^5(G(\lambda)-G(\infty))\to\frac{5^5}{6^6}c_P^6Q^6$, and the least number of bins within $\delta n^{-2/3}$ of the oracle is about $5\cdot6^{-6/5}(c_PQ)^{6/5}\delta^{-1/5}n^{1/3}$ for small $\delta$. In all of them $n\to\infty$ comes first. They say nothing for a fixed sample size.
 
 **The idea for P.** Let $c$ be the piecewise linear curve through the knots, and let $Z$ be the zero set of $W-c$. Points of $Z$ can be added as knots without any change of the noise term. So the price problem reduces *exactly* to thinning the set $Z$, for one curve $c$ from above and another one from below. The set $Z$ looks like a Brownian zero set on small scales, uniformly over all curves of bounded energy. The reaction of the curve needs no separate estimate.
 
@@ -385,7 +385,19 @@ The standard errors of the first row are $0.006$ to $0.017$. A contact is isolat
 
 *What this does not show.* At $s=10^{-9}$ the difference in the table is still $0.06$. The simulation is consistent with the limit $0$ and does not prove it.
 
-*$c_H$.* The values $\beta(r)=0.294,0.269,0.246,0.227$ for $r=16,64,256,1024$ (menu-plan.md) fit $0.129+0.233\,r^{-1/8}$ with errors below $0.0006$. The exponent $\frac18$ is what heuristics give: on a mesh of width $1/r$ small bins stop at length $r^{-1/4}$, and the clusters cost $r^{-5/8}$. With exponent $\frac15$ the intercept is $0.177$. With $\gamma\approx0.583$ (a simulation gave $0.585(2)$) this gives $c_H\approx0.15$ for exponent $\frac18$, and $0.21$ for $\frac15$. The measured $c(r)$ is $0.194$ at $r=1024$ (menu-plan.md) and between $0.11$ and $0.17$ at $r=16384$ (kinks.txt, ten paths, large errors). So the slow convergence has an explanation. The value is rough. The referee did not test $c_H$.
+*$c_H$.* The program [kinks.cpp](../sim/placement/README.txt) gives $\beta(r)$, which is $\beta$ for the optimum on the mesh $\frac1r\mathbb Z$, and
+$c(r)=(\varphi(r/2)-\varphi(r))/((r/2)^{-1/2}-r^{-1/2})$. Both $2\gamma\beta(r)$ and $c(r)$ tend to $c_H$, but neither has settled:
+
+| $r$ | $\beta(r)$ | $2\gamma\beta(r)$ | $c(r)$ |
+|---|---|---|---|
+| 16 | 0.294 | 0.342 | 0.285 |
+| 64 | 0.269 | 0.313 | 0.241 |
+| 256 | 0.246 | 0.287 | 0.215 |
+| 1024 | 0.227 | 0.265 | 0.194 |
+
+Fits of $c+ar^{-p}$ to $c(r)$ with $0.1\le p\le0.3$ give $c$ anywhere from $0.01$ to $0.16$. The same fits change the estimate of $C$ by less than $0.001$.
+
+The values $\beta(r)=0.294,0.269,0.246,0.227$ for $r=16,64,256,1024$ fit $0.129+0.233\,r^{-1/8}$ with errors below $0.0006$. The exponent $\frac18$ is what heuristics give: on a mesh of width $1/r$ small bins stop at length $r^{-1/4}$, and the clusters cost $r^{-5/8}$. With exponent $\frac15$ the intercept is $0.177$. With $\gamma\approx0.583$ (a simulation gave $0.585(2)$) this gives $c_H\approx0.15$ for exponent $\frac18$, and $0.21$ for $\frac15$. The measured $c(r)$ is $0.194$ at $r=1024$ and between $0.11$ and $0.17$ at $r=16384$ (kinks.txt, ten paths, large errors). So the slow convergence has an explanation. The value is rough. The referee did not test $c_H$.
 
 ## 11. Attempts that failed
 
@@ -429,7 +441,7 @@ Points where I tried to break it.
 * A second reader for section 15.2.
 * Rates of convergence. The heuristic next term in H is of relative order $r^{-1/8}$. For P the candidate is the isolated contacts of section 10: a positive term of order $s^{1/6}$ times their number per unit length, which still grows in the range of the simulation.
 * Good values of $\beta$ and $c_H$, and better ones of $\kappa_{\rm bin}$ and $c_P$.
-* The constant when $G/T\to\infty$ together with $n$. The order is proved for $G\le n$ in [many-knots-rate.md](many-knots-rate.md) (M10 of menu-plan.md).
+* The constant when $G/T\to\infty$ together with $n$. The order is proved for $G\le n$ in [many-knots-rate.md](many-knots-rate.md) .
 
 ## 14. Corollaries
 
@@ -437,7 +449,7 @@ $f\in H^1[0,1]$ is a density that is not uniform, $T=n^{1/3}$ and $O=C\int(f|f'|
 
 ### 14.1 The best long menu
 
-A menu with $\lfloor\lambda T\rfloor$ cells and density $\rho$ has the limit risk $n^{-2/3}R(\lambda,\rho)$, with $R(\lambda,\rho)=\int(f|f'|)^{2/3}\varphi(\lambda\rho/\theta)$ and $\theta=(f'^2/f)^{1/3}$ ([menu-plan.md](menu-plan.md)). Let $J=\int f^{1/3}|f'|^{2/3}$ and $\rho_s=f^{1/3}|f'|^{2/3}/J$. The densities $\rho\ge0$ have $\int\rho\le1$.
+A menu with $\lfloor\lambda T\rfloor$ cells and density $\rho$ has the limit risk $n^{-2/3}R(\lambda,\rho)$, with $R(\lambda,\rho)=\int(f|f'|)^{2/3}\varphi(\lambda\rho/\theta)$ and $\theta=(f'^2/f)^{1/3}$ ([placement.md](placement.md), Lean `placed_critical_risk`). Let $J=\int f^{1/3}|f'|^{2/3}$ and $\rho_s=f^{1/3}|f'|^{2/3}/J$. The densities $\rho\ge0$ have $\int\rho\le1$.
 
 **Corollary A.** With $c_H=2\gamma\beta$ and no further hypothesis:
 

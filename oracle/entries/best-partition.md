@@ -225,6 +225,7 @@ Proofs in Lean are linked above. These are the written ones.
 * Is there no jump at price zero? This would extend the ratio result to $a<\frac7{11}$.
 * Does the count on grids between $n^{1/3}$ and $n^2$ have a limit after division by $n^{4/15}M^{1/5}$? Do $m_M^-$ and $m_M^+$ agree there to first order?
 * Is $\operatorname{Var}m\le Cn$, and is $m$ asymptotically normal, for every $f\in H^1[0,1]$ that is constant on no interval?
+* Is the number of bins of a rule computed from the sample asymptotically normal?
 * Is the least loss asymptotically normal? By the argument above its variance should be of order $n^{-5/3}$ (Conjecture).
 * Is the best partition unique with probability tending to one if $f$ has poles like $|x-z|^{-b}$ inside its support?
 

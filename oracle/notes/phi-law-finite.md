@@ -381,7 +381,7 @@ The two chains are partitions of a common mesh. $r_1$ is a multiple of the width
 
 ## 9. Proof of Proposition 4
 
-*This section is new.* The earlier version is in commit 4211ecc. The referee has read both. The idea is the same, but nine of its notions are gone. 9.13 lists them. The statements are in [wip/phi-law-stage8.lean](wip/phi-law-stage8.lean) and [wip/phi-law-stage9.lean](wip/phi-law-stage9.lean), and the Lean names are given below.
+*This section is new.* The earlier version is in commit 4211ecc. The referee has read both. The idea is the same, but nine of its notions are gone. 9.13 lists them. The Lean names are given below, and the statements are in [PhiFinite](../lean/PhiFinite.lean).
 
 **9.1 Interpolation.** Let $f(\theta)=\mathbb EV(S_\theta)$ and $G_c(S)=V(S\cup c)-V(S\setminus c)\ge0$. $f$ is a polynomial and $f'(\theta)=\sum_c\mathbb EG_c(S_\theta)$ (`winMean_deriv`). By Lemma 1 $\frac{f(1)-f(0)}\ell$ is $\varphi(r)-\varphi(2r)$ up to $6\sqrt{e\delta}+o_\ell(1)$ (`dgap_cost`). A quantity with the index $c$ that does not depend on whether $c\in S$ is independent of this event. So
 $$f'(\theta)=\frac1{1-\theta}\,\mathbb E\sum_{c\notin S_\theta}G_c=\frac1\theta\,\mathbb E\sum_{c\in S_\theta}G_c .$$
@@ -555,7 +555,7 @@ Every stage ends with a theorem that is worth having alone. The files of a stage
 
 *This table is the first plan.* All stages are proved, in about 32600 lines. In earlier plans of this project the files became up to one and a half times as long. So I expect 14000 to 21000 lines. The version before the review said 13000 to 20000. New are Lemma P, the general statement of Lemma 11 and the explicit events.
 
-*The statements of stages 1 to 4 in Lean.* They are in [wip/phi-law-stages.lean](wip/phi-law-stages.lean), with `sorry` for all proofs, and elaborate against `MeshExcess/UpperCost` and `MeshExcess/LowerWalk`. The definitions are in `PhiFinite/Defs`. The choices made there:
+*The statements of stages 1 to 4 in Lean.* They are proved in [PhiFinite](../lean/PhiFinite.lean), on top of `MeshExcess/UpperCost` and `MeshExcess/LowerWalk`. The definitions are in `PhiFinite/Defs`. The choices made there:
 
 * Lengths are counted in cells, with $\eta=\delta^{3/2}$, `psum`, `baseCost`, `slope` and `prev` as they are. $\delta$ is a real number. The flags have the new condition for odd points.
 * A forbidden point has the site cost $1+F_*([0,\ell])$. The theorems of stage 3 allow every nonnegative site cost that vanishes at the even points, also one that depends on the path. So they cover forbidden sets.
@@ -593,7 +593,7 @@ Stage 4 uses `stay_side` and `stay_end`, `increase_rare`, `one_side`, `mean_pric
 
 *Other proofs than in this note.* In `LongBin` the event of Lemma 2a is simpler: near $n$ the path moves by more than $c(m\Lambda)^2$ within the distance $m\Lambda$, for some $m\ge1$. In `Increase` the claim in (7.7) is proved without the scan. It is replaced by disjoint events, one for each $q$: the condition on the steps before $q$ holds, and the next $n_*$ values are at least $S_q-2a$.
 
-*Stage 5.* **Proved in Lean**, all 21 statements: `short_kinks_rare` in `PhiFinite/Corollary.lean`, check with `oracle/lean/PhiFiniteCheck.lean`. It took about 4600 lines. The text below is the plan from before. The statements are in [wip/phi-law-stage5.lean](wip/phi-law-stage5.lean) and elaborate against `PhiFinite.ClusterMain`, with `sorry` for the proofs. The final theorem is `short_kinks_rare`, with `shortKink_mono` and `shortKink_measurable`. The parts A, B and C do not depend on each other. Part D uses only their statements, so it can be started at the same time.
+*Stage 5.* **Proved in Lean**, all 21 statements: `short_kinks_rare` in `PhiFinite/Corollary.lean`, check with `oracle/lean/PhiFiniteCheck.lean`. It took about 4600 lines. The text below is the plan from before. The final theorem is `short_kinks_rare`, with `shortKink_mono` and `shortKink_measurable`. The parts A, B and C do not depend on each other. Part D uses only their statements, so it can be started at the same time.
 
 | Part | Theorems | Here | Lines |
 |---|---|---|--:|
@@ -628,7 +628,7 @@ The row of the table above said 2500 lines. The estimate for stage 4 was 1700, a
 
 *Simplifications in stage 6.* Any two partitions with small mean excess can be compared, not only chains. The long bins are counted by their cost, so Lemma 2a is not used. The new knots of a pin need no further condition.
 
-*Stages 8 and 9.* **Proved in Lean**, in about 14000 lines, with the statements unchanged. The last theorems are `local_law` and `phi_law` in `SumsMain`, and `phi_limit` and the four theorems on long menus in `LawFinal`. The statements are in [wip/phi-law-stage8.lean](wip/phi-law-stage8.lean) and [wip/phi-law-stage9.lean](wip/phi-law-stage9.lean). The proof on paper is section 9. The table has the plan and the numbers expected before the work.
+*Stages 8 and 9.* **Proved in Lean**, in about 14000 lines, with the statements unchanged. The last theorems are `local_law` and `phi_law` in `SumsMain`, and `phi_limit` and the four theorems on long menus in `LawFinal`. The proof on paper is section 9. The table has the plan and the numbers expected before the work.
 
 | Part | Theorems | Here | Plan | Expected |
 |---|---|---|--:|--:|

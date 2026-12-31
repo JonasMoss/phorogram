@@ -1,6 +1,6 @@
 # Referee report on uniformity.md
 
-Read: [uniformity.md](../notes/uniformity.md) completely, [placement.md](../notes/placement.md) section 2, [sharp-risk-lean.md](../notes/sharp-risk-lean.md) up to Lemma 13, [general-pilots.md](../notes/general-pilots.md), section E of [next-plan.md](../notes/next-plan.md), and the Lean files `Loss.lean`, `CV.lean` and `Spline.lean` in `GeneralPilot` for the quoted selection lemma. I assumed that there is an error, rederived every step by hand and recomputed the constants.
+Read: [uniformity.md](../notes/uniformity.md) completely, [placement.md](../notes/placement.md) section 2, [sharp-risk-lean.md](../notes/sharp-risk-lean.md) up to Lemma 13, [general-pilots.md](../notes/general-pilots.md), section E of `next-plan.md`, and the Lean files `Loss.lean`, `CV.lean` and `Spline.lean` in `GeneralPilot` for the quoted selection lemma. I assumed that there is an error, rederived every step by hand and recomputed the constants.
 
 **Verdict.** Theorems 1 to 5 and the examples of section 6 are correct. I found no false statement and no wrong constant that matters. The delicate part, step (iii) of Lemma 3 with the choice of $R$ and $A$, is correct as written.
 

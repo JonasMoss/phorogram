@@ -2,7 +2,7 @@
 
 Proposition 1, its likelihood version and the balanced trees are **Lean**: [`price_rate`](../lean/AllowedBins/Main.lean) and [`balanced_rate`](../lean/AllowedBins/Menus.lean). Proposition 2 is **Lean** for trees, [`sparse_fails`](../lean/AllowedBins/SparseMain.lean), but not for the smaller class with neighbouring ratios in $[1/2,2]$. Everything else is **Paper**, unless marked otherwise. An AI agent [refereed both propositions](../reviews/allowed-bins-referee.md) and found them correct. The repairs are included. No human has read them. This addresses the question about neighbouring widths in [issue 12](https://github.com/JonasMoss/phorogram/issues/12). The results below concern rates for samples. They do not give sharp risk constants. For those see [Least width and price per bin](../entries/width-and-price.md).
 
-For a prescribed split fraction the [risk profile draft](priced-fraction.md) gives a proposed leading term for actual samples under stronger floor assumptions.
+For a prescribed split fraction [priced-trees.tex](../note/priced-trees.tex) has the leading term of the risk for actual samples, under stronger assumptions on the least width.
 
 ## A sufficient condition and a counterexample
 

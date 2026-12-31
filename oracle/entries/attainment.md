@@ -105,8 +105,18 @@ $$
 $$
 For nonuniform $f$ the ratio of these risks tends to one. The error bound is independent of the class.
 Indeed the comparison in section 1 uses only competitors in the class, and the free risk bounds the
-denominator from below. In an enumeration take the first sufficiently close fit. This covers [recursive partitions](../notes/class-rule.md)
+denominator from below. In an enumeration take the first sufficiently close fit. This covers recursive partitions
 with any fixed nonempty finite menu of split patterns ([`tree_rule`](../lean/ClassRule/Trees.lean)).
+
+At real sample sizes the oracle's risk is reached slowly, and more slowly for larger classes. **Simulation**
+([data](../sim/haar_adaptive/scaling.csv), rows `Truth` and `SplineWide`): mean loss of the rule divided by that of the oracle of the same
+class, averaged over six densities with 1,000 samples each. The cuts are rounded to a grid of $64(n/500)^{1/3}$ cells.
+
+| $n$ | Halving | Cuts at 30, 50 or 70 percent | All cuts on the grid |
+|--:|--:|--:|--:|
+| 125 | 1.64 | 2.20 | 2.65 |
+| 500 | 1.26 | 1.63 | 1.84 |
+| 2000 | 1.14 | 1.37 | 1.46 |
 
 **Lean** ([`MenuOK.finite`](../lean/SharpRisk/PooledFinite.lean)).
 One can choose the pilot family as well. For each $n$ take a deterministic list of $N\ge1$ measurable
@@ -280,7 +290,7 @@ including empty bins. One rule based on counts alone uses at most $K$
 bins and has $n^{2/3}\mathbb E_f[L(\widehat H)-L_K]\to0$ for every $H^1[0,1]$ density. It minimizes
 the residual from [the histogram's own blockwise lines](../notes/intrinsic-histogram.md) on a grid
 with prescribed cuts. The prescribed cuts fix the mass of each subblock, so a flat fit across a whole
-block is possible only if its subblocks have matching empirical heights. The [budget construction](../notes/intrinsic-budget.md)
+block is possible only if its subblocks have matching empirical heights. The [budget construction](../INTRINSIC-LEAN.md#pilot-free-budget-theorem)
 has a regular fallback when the required cuts would exceed the budget.
 
 **Lean** ([`average_pilot`](../lean/JumpRisk/AverageMain.lean), [`average_rule`](../lean/JumpRisk/AverageMain.lean)).
@@ -409,6 +419,8 @@ used only eight samples. The program uses numerical integration and a restricted
 * Can a rule with the bounded variation guarantee bring the excess down appreciably at jumps in this
   range of sample sizes?
 * What is the best uniform excess on small $H^1$ balls as the radius shrinks?
+* How fast can one compute the best tree from a menu other than halving? The nodes of different trees rarely coincide. Rounding the cuts
+  to $M$ cells leaves at most $M^2$ nodes, but the limit theorem with rounded cuts is not proved.
 * How far can the grid count comparison of section 4 extend without further hypotheses on the lattice problem?
 
 ## Earlier work

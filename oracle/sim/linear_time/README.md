@@ -2,8 +2,7 @@
 
 [Findings and numerical audit](../../notes/linear-time-benchmarks.md) ·
 [Compact proof](../../notes/linear-time-sharp.md) ·
-[Whole-line argument](../../notes/linear-time-line.md) ·
-[Pilot comparison and handoff](../../notes/handoff-pilot-menus.md)
+[Whole-line argument](../../notes/linear-time-line.md)
 
 ## Fit on [0,1]
 
@@ -117,3 +116,58 @@ lake env lean oracle/lean/LinearStudy/Core.lean
 lake env lean oracle/lean/LinearStudy/Waves.lean
 lake env lean oracle/lean/LinearStudy/Half.lean
 ```
+
+## Comparison of pilots
+
+Made by `pilots.mjs` with the six unit densities of the repository ([draw-pilots.R](draw-pilots.R)). It also replays the 24 spline
+means in [holdout.csv](holdout.csv), checks the other scores by direct ordered pairs, and compares 20 small
+optimizations with all 128 partitions of eight cells. A new run overwrites the four files.
+
+Each pilot uses least-squares leave-one-out CV. The first menu has
+$j=1,2,4$ and the second adds $j=8$. In order, the models use $j$ equal
+linear spline intervals, the first $j$ nonconstant cosine terms
+$\cos(k\pi x)$ plus the constant, $j$ equal histogram cells, reflected
+Gaussian bandwidth $1/(4j)$ and a Bernstein density mixture with $m=4j^2$
+cells. An observation in zero-based cell $k$ contributes the density of
+a Beta$(k+1,m-k)$ law. These choices compare menu changes within families.
+They do not match degrees of freedom across families.
+
+* [Menus](pilot-menus.csv) uses 200 paired draws per law
+  with seeds $7824100+i$ for law $i=1,\dots,6$. The first 500 observations
+  of each draw are fitted on the original 12-cell grid, then 32 cells, then
+  32 cells with the new menu. Only the last column of four losses adds
+  the remaining 12 observations. The paired ratio SEs use the standard
+  deviation of $L_1-rL_0$ divided by $\sqrt{200}\,\bar L_0$ with
+  $r=\bar L_1/\bar L_0$.
+* [Fixed menus](pilot-fixed.csv) holds the grid at 32
+  for both sample sizes. The cosine orders run from 0 to 32 and the
+  Gaussian bandwidths are $2^{-k/4}/4$ for $k=0,\ldots,16$.
+* [Phase](pilot-phase.csv) uses 200 fresh Waves draws
+  from seed 4126893. Shift the same 500 observations modulo one, and shift
+  the true CDF accordingly. `Joint` chooses the least CV score across all
+  five expanded families. `FixedJoint` uses just the two fixed menus above.
+  The grid oracle knows the shifted density and uses the same 32 cells.
+* [Sweep](pilot-sweep.csv) compares a fitted Gaussian
+  pilot with its noiseless population counterpart at the same bandwidth.
+  Both fits use empirical histogram heights. The 500-point samples reuse
+  the original Waves draws. The 8,000-point samples use seed 81732.
+
+Mean integrated squared error on the fresh shifted samples, rounded to
+four decimals. All fits use 32 histogram cells. The first six rows use
+the expanded menu. The final two rows give comparison points.
+
+| Pilot | Original | Shift by 1/32 | Shift by 1/16 |
+|---|---:|---:|---:|
+| Linear spline | 0.0495 | 0.1370 | 0.2284 |
+| Cosine series | 0.0484 | 0.0849 | 0.1250 |
+| Regular histogram | 0.2476 | 0.1605 | 0.0600 |
+| Reflected Gaussian | 0.0558 | 0.0566 | 0.0560 |
+| Bernstein | 0.0564 | 0.0560 | 0.0554 |
+| Joint CV | 0.0492 | 0.0571 | 0.0573 |
+| Fixed cosine and Gaussian menus pooled | 0.0515 | 0.0552 | 0.0559 |
+| Grid oracle | 0.0457 | 0.0444 | 0.0433 |
+
+The favorable and unfavorable alignments for the histogram and the
+spline reverse. The joint choice stayed close to the best individual
+risk on this diagnostic. This is an exploratory comparison on one family
+of waves. It does not establish general dominance.
