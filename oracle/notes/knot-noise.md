@@ -18,15 +18,30 @@ with equal bins is open. The [cell test](#a-one-sided-test-using-the-minimum-in-
 bounds the continuous risk using the difference of two expected
 scores and an explicit time correction. Both scores can be
 [updated one cell at a time](#reading-one-cell-at-a-time).
-There are two ways to check the upper score. One uses
-[averages of score vectors](#averaging-several-next-vectors)
-with [one-cell integrals](#integrating-a-certificate-row).
-The other [groups successive bins](#keeping-the-best-split-inside-each-group)
-into a matrix indexed by durations. With sixteen cells
-per floor, its [first 33 group sizes](#a-window-measured-from-the-preceding-cut)
-cannot meet the proposed budget. A [covariance change](#a-covariance-change-across-fourteen-cells)
-coupled with differences between neighboring paths gives
-$P_G<1.0426$ (**Computer-assisted** for both results).
+For the upper score the [covariance calculation](#a-covariance-change-across-fourteen-cells)
+gives $P_G<1.0426$ (**Computer-assisted**). The
+[budget](#what-remains-to-certify) is $0.872$.
+
+The [terminal tests](#testing-the-two-finite-expectations-with-stored-bits)
+give $0.834837<P_G<0.845970$. Combining the upper endpoint
+with the [continuous lower score](#a-lower-confidence-bound-for-the-continuous-score)
+gives $R(1.9,0)>0.853543$ (**Simulation** for both results).
+For a deterministic comparison one can try a
+[finite score difference and a common-cut probability](#the-effect-of-a-rare-failure-on-the-whole-terminal-strip)
+(**Paper**) or a [single mean](#a-single-finite-mean-by-averaging-forced-cuts)
+(**Computer-assisted**). All these finite targets remain open.
+The [mean difference](#faster-convergence-of-the-ordinary-finite-means)
+converges strictly faster than the bounds obtained by taking
+the [extremes over the final strip](#the-two-sides-of-the-terminal-estimate).
+The [signed errors](#the-error-before-the-terminal-difference-settles)
+become symmetric conditional on being nonzero (**Paper**).
+
+Other upper tests use [averages of score vectors](#averaging-several-next-vectors)
+with [one-cell integrals](#integrating-a-certificate-row)
+or [groups of successive bins](#keeping-the-best-split-inside-each-group).
+With sixteen cells per floor the first
+[33 group sizes](#a-window-measured-from-the-preceding-cut)
+of the duration matrix cannot meet the budget (**Computer-assisted**).
 The seven-bin [lower](#a-sharper-statistical-test-at-seven-bins)
 and [upper](#an-upper-confidence-endpoint-for-seven-bins)
 tests place the optimised matrix threshold between 1.2365
@@ -35,12 +50,7 @@ and 1.247. With the same count,
 puts the threshold between 1.159 and 1.195 (**Simulation** for the
 joint comparison). Even [zero prices](#a-statistical-comparison-at-the-same-count)
 suffice for a strict statistical improvement.
-A [finite score difference](#two-ordinary-finite-scores)
-gives an explicit approximation error (**Paper**).
-The [stored-bit terminal tests](#testing-the-two-finite-expectations-with-stored-bits)
-give $0.834837<P_G<0.845970$. Combining the upper endpoint
-with the [continuous lower score](#a-lower-confidence-bound-for-the-continuous-score)
-gives $R(1.9,0)>0.853543$ (**Simulation** for both results).
+
 [Counting the relevant spans](#the-error-for-a-fixed-bin-count)
 explains why grouping by a fixed number of bins costs
 an extra factor of $\sqrt{\log k}$ compared with
@@ -10073,7 +10083,8 @@ $$
 $$
 The [insertion bound](#the-cost-of-inserting-the-missing-start)
 gives the factor $19.6$. At 416 sites the failure bound remains
-far above the sufficient $1/79$. A second AI agent reviewed
+far above even the [weaker requirement](#the-effect-of-a-rare-failure-on-the-whole-terminal-strip)
+$q\le1/60$. A second AI agent reviewed
 the proof and replayed the arithmetic with undefined-behaviour
 checks. No human has read this.
 
@@ -25534,19 +25545,37 @@ The deterministic bounds on the two expectations are missing.
 The same budget applies if the lower pressure is replaced by
 a smaller one using the [height menu](#reading-one-cell-at-a-time).
 
-**First calculation to try.** On the upper side, try to bound
-the [difference of two finite mean scores](#two-ordinary-finite-scores)
-and the probability of a block with no common cut. A
-[product of two ordinary expectations](#multiplying-disagreements-across-a-short-bridge)
-can replace this probability. Alternatively bound the upper expectation over the final 32 sites directly.
-The [finite grid](#rounding-the-two-finite-scores) controls discretisation
-error in both approaches. Avoid [additive bounds on product sets](#allowing-an-additive-function-on-each-box)
-and [short pathwise estimates](#a-limit-on-pathwise-estimates-from-short-windows).
-The [sampled upper bounds](#testing-the-two-finite-expectations-with-stored-bits)
-and the [common-cut test](#a-stored-bit-test-of-common-cuts)
-clear the corresponding targets (**Simulation**).
-Both recursions can use the same cells. Their difference stops
-changing once all paths across a block share a cut.
+**Finite upper tests.** Any row would give $P_G<0.872$.
+All numerical hypotheses in the middle column remain open.
+
+| Method | What to prove | Status of the implication |
+|---|---|---|
+| [Ordinary means and shared cuts](#the-effect-of-a-rare-failure-on-the-whole-terminal-strip) | $b_{944}-b_{880}<6.624$ and $q_{416}\le1/60$ | **Paper** |
+| [Terminal strip](#two-ordinary-finite-scores) | $E\max_{913\le j\le944}(B(0,j)-B(64,j))<6.6272$ | **Paper** |
+| [Force one cut per period](#a-single-finite-mean-by-averaging-forced-cuts) | $b_n<0.872hn-6.95$ for one $n\ge126$ | **Computer-assisted** |
+| [Competing starts](#an-explicit-decay-rate-from-two-competing-starts) | $b_{L+64}-b_L<6.624$ at $L=5\,760\,000$ | **Computer-assisted** |
+
+Here $q_{416}$ is the probability of no shared cut across all
+32 by 32 boundary choices. The [stored-bit tests](#testing-the-two-finite-expectations-with-stored-bits)
+and [common-cut test](#a-stored-bit-test-of-common-cuts) clear both
+of the first two rows (**Simulation**). They give
+$6.344744<b_t-b_{t-64}<6.429389$ for every $t\ge833$ and
+$q_{416}<0.0014$. These estimates use the common-cut test and
+the two pressure endpoints at shift 512. The [product of
+two spreads](#multiplying-disagreements-across-a-short-bridge)
+can replace the probability in a deterministic calculation.
+
+For the first two rows, run the two recursions on the same
+[integer cells](#rounding-the-two-finite-scores). Try merging
+states that give identical differences on all continuations.
+Once the 32 terminal differences agree, no future cell can
+change the answer. [Integrating the endpoint cells](#integrating-the-endpoint-cells)
+reduces the dimension, but the product partition bound there
+still rules out direct subdivision at useful precision.
+[Local bounds](#sharp-errors-for-local-estimates) have a
+matching lower error estimate. The faster rate for
+[ordinary mean differences](#faster-convergence-of-the-ordinary-finite-means)
+has no useful explicit prefactor at 880.
 
 The
 [overlapping test](#requiring-optimality-on-overlapping-segments)
