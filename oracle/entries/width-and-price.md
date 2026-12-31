@@ -296,10 +296,8 @@ Both results are **Lean**. The [note](../notes/allowed-bins.md) has the proofs o
   $|\log(|I_{i+1}|/|I_i|)|$ over neighbouring bins is at most a constant times its number of bins. Suppose also
   that some allowed partition has $O(n^{1/3})$ bins, all of width $O(n^{-1/3})$. Then a large fixed $\lambda$ gives
   expected squared error $O(n^{-2/3})$ for every density $f\in H^1$. The same holds for likelihood, still with squared error as the loss, if $f$ is bounded away
-  from zero. The allowed partitions may depend on the sample. The loss and the number of bins of the chosen partition must be measurable. An example (Lean, [`balanced_rate`](../lean/AllowedBins/Menus.lean)) is trees whose splits leave both parts at least a fixed fraction of
-  the parent, if they may grow until every width is at most $n^{-1/3}$.
-* **The least width is needed also for trees** (Lean, [`sparse_mean`](../lean/AllowedBins/SparseMain.lean)). Let $f\in H^1$ be bounded away from zero, for example $f(x)=\frac12+x$. For trees whose splits leave both parts at least a fixed
-  fraction of the parent, for example halving, least squares fails at every fixed price when $w=o(\log n/n)$. The mean loss is then at least $n^{-\varepsilon}$ for every $\varepsilon>0$ and all large $n$. This holds for the price in the Setting too.
+  from zero. The allowed partitions may depend on the sample. The loss and the number of bins of the chosen partition must be measurable. An example is [balanced trees](fitted-trees.md#2-balance-instead-of-a-floor).
+* **The least width is needed also for trees** (Lean). For halving, and other splits that leave a fixed share on both sides, least squares [fails at every fixed price](fitted-trees.md#2-balance-instead-of-a-floor) when $w=o(\log n/n)$ and $f$ is bounded away from zero. This holds for the price in the Setting too (Lean, [`sparse_mean`](../lean/AllowedBins/SparseMain.lean)).
 
 ### 6. Usual penalties
 
