@@ -359,3 +359,7 @@ roots = ["Greedy.SafeRate", "Greedy.SafeCheck"]
 name = "BinNumber"
 srcDir = "oracle/lean"
 roots = ["BinNumber.Main", "BinNumber.Check"]
+
+[[lean_lib]]
+name = "AttainmentExample"
+srcDir = "oracle/lean"

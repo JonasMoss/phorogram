@@ -48,7 +48,6 @@ Small ones first, then M. Many are independent and can be done in any order.
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
 | B7 | [bin-number](../entries/bin-number.md) §2 | A least width of order n^(-2) where the perfect correction fails. | [`pair_regret`](HistogramAIC/SmallWidth.lean), [`pair_inputs`](HistogramAIC/SmallWidth.lean) | Two probability bounds: close pairs, and the scan. | S | none |
-| A1 | [attainment](../entries/attainment.md) §1 | The ten-observation example. | Nothing direct | A finite calculation. | S | none |
 | W5 | [width-and-price](../entries/width-and-price.md) §2 | The jump at the critical price for a density with flat pieces. Now **Lean, conditional** on `Model`. | [`linear_jump`](Penalised/FastExample.lean) (one smooth piece, no hypotheses); [`build`](Penalised/FastAttainedModel.lean) | One concrete density with a flat piece. | S | none |
 | T7a | [fitted-trees](../entries/fitted-trees.md) §3 | The critical price exists and lies between t₂ and t₄. | [`mean_subadditive`](Penalised/Mean.lean) | The definition and two comparisons. | S | none |
 | G11a | [greedy](../entries/greedy.md) §5 | With M candidates greedy can stick on a flat middle half. [Proposition D](../notes/random-candidates-samples.md). | Nothing direct | A direct construction. | S | none |
