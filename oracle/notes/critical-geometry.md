@@ -502,4 +502,4 @@ where $\ell_I$ is the left and $t_I$ the right endpoint.
   $$e^{-x/2}l_n\,\mathbb EN_n\bigl((v\kappa-\varepsilon)_+\bigr)-E_{1,n}\le\mathbb EP_n(v)\le e^{-x/2}u_n\,\mathbb EN_n(v\kappa+\varepsilon)+E_{2,n},$$
   where $l_n\to e^{-\gamma/2}$, $u_n\to e^{\gamma/2}$, and $hL$ times each error tends to zero.
 * [EndpointShort.mean](../lean/Penalised/FastEndpointShort.lean). Hence $h\,\mathbb EP_n(v)=e^{-x/2}A_J(v)+o(e^{-x/2}+1/L)$.
-* [EndpointPrice.fixed](../lean/Penalised/FastEndpointPrice.lean). At $\lambda=L+\frac{11}3\log L+t$ with $t\to t_0$, $hL\,\mathbb EP_n(v)\to e^{-t_0/2}A_J(v)$.
+* [EndpointPrice.weighted](../lean/Penalised/FastEndpointPrice.lean), and `EndpointPrice.fixed` for $v=f^\gamma$. At $\lambda=L+\frac{11}3\log L+t$ with $t\to t_0$, $hL\,\mathbb EP_n(v)\to e^{-t_0/2}A_J(v)$.
