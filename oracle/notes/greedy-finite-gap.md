@@ -1,6 +1,6 @@
 # The number of distinct odd parts is necessary as well as sufficient
 
-**Paper proof, pending review.** Here $f(x)=1+b(x-1/2)$ with fixed $0<b\le2$, $T=n^{1/3}$, and all greedy trees are computed on the same observations with arbitrary cut locations. Start $j$ forces $j$ equal bins. Use the true line or the estimated line of [the growing-menu theorem](greedy-many-theory.md). Let $\mathcal J_n$ be a deterministic nonempty set of positive integers with $\max\mathcal J_n=o(T)$. Define
+**Paper proof, [AI-refereed](../reviews/greedy-starts-referee.md).** Here $f(x)=1+b(x-1/2)$ with fixed $0<b\le2$, $T=n^{1/3}$, and all greedy trees are computed on the same observations with arbitrary cut locations. Start $j$ forces $j$ equal bins. Use the true line or the estimated line of [the growing-menu theorem](greedy-many-theory.md). Let $\mathcal J_n$ be a deterministic nonempty set of positive integers with $\max\mathcal J_n=o(T)$. Define
 $$
 h_n=\#\{\operatorname{odd}(j)\mid j\in\mathcal J_n\},\qquad
 \operatorname{odd}(j)=j/2^{\nu_2(j)}.

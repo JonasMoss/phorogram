@@ -1,6 +1,6 @@
 # Oracle risk from short greedy trees for every fixed $H^1$ density
 
-**Paper argument for review.** The statistical benefit of [pooling cuts](greedy-many-theory.md) extends beyond lines. The proof uses only the elementary pilot and oscillation estimates of [the block construction](greedy-general.md) and the established free and grid constants. In particular it needs no Brownian entrance theorem and no conjecture about periodicity.
+**Paper proof, [AI-refereed](../reviews/greedy-starts-referee.md), except the running time.** The statistical benefit of [pooling cuts](greedy-many-theory.md) extends beyond lines. The proof uses only the elementary pilot and oscillation estimates of [the block construction](greedy-general.md) and the established free and grid constants. In particular it needs no Brownian entrance theorem and no conjecture about periodicity.
 
 Let $f$ be any fixed density in $H^1[0,1]$. Let $T=n^{1/3}$, $I(f)=\int_0^1(f|f'|)^{2/3}$ and $L_*$ be the unrestricted empirical histogram infimum against $f$. There is a sample-only histogram $H$ satisfying
 $$
