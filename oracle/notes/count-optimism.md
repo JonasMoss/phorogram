@@ -10,7 +10,7 @@ the order in which coordinates enter can determine the risk rate.
 histogram against the same cross-validated spline. This [feasible
 correction](#10-one-feasible-score-for-every-width) matches hindsight
 to first order for nonuniform $H^1$ densities and least squares
-(Paper, AI-refereed). It estimates differences in realised optimism.
+(Lean, [`spline_count`](../lean/BinNumber/Main.lean)). It estimates differences in realised optimism.
 
 **How good is hindsight?** Below the cube-root width even the best
 count among the fitted irregular histograms loses to a simple equal
@@ -2651,7 +2651,11 @@ has limiting probability $\exp(-500D)(1-p_*)>0$, proving the claim.
 
 ## 10. One feasible score for every width
 
-**Paper.** The [spline rule for classes of partitions](class-rule.md)
+**Lean** for the ratio of expected losses: [`spline_count`](../lean/BinNumber/Main.lean) for
+fits with a given least width, [`list_attains`](../lean/BinNumber/Lists.lean) for any countable list.
+Lean uses the mean of the least loss ([`oracle_tendsto`](../lean/SharpRisk/Main.lean)) in place of the event
+below. The bound at each sample size, with an error that does not
+depend on the list, is [`list_risk`](../lean/BinNumber/Lists.lean). The ratio in probability is **Paper**. The [spline rule for classes of partitions](class-rule.md)
 also selects among the histograms already fitted at each count. This
 closes the gap between the [split](one-sample-cic.md) and
 [short-bin](#a-correction-from-short-fitted-bins) rules for least-squares
@@ -2661,7 +2665,7 @@ is a different question. An [AI referee](../reviews/growing-count-cic-referee.md
 
 ### Rule and guarantee
 
-**Paper.** Take $n\ge2$ iid observations from a fixed density
+Take $n\ge2$ iid observations from a fixed density
 $f\in H^1[0,1]$ with $f\ne1$ in $L^2$. Use the absolutely continuous
 representative. This includes every density in section 8. Use any
 $0<w_n\le1$. At each feasible count keep the full-sample fit $\hat g_k$
@@ -3344,7 +3348,7 @@ minimax claim over all of $\ell^2$.
   For least squares at small widths $w$, the key scale is $n^2w$.
   The expected risk ratio can tend to one even when the leading
   constants vary across subsequences.
-* **Paper.** [The spline correction](#10-one-feasible-score-for-every-width)
+* **Lean.** [The spline correction](#10-one-feasible-score-for-every-width)
   covers all widths for risk attainment. How well does it compare
   with the [balanced split](one-sample-cic.md) and
   [the split using short bins](#12-subsampling-with-a-correction-for-short-fitted-bins) at finite sample sizes?

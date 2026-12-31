@@ -55,7 +55,7 @@ Least squares, except where noted.
 | Rule for $k$ | Needs | Matches hindsight | Status |
 |:--|:--|:--|:--|
 | Perfect correction | $f$ | If $w\to0$ and $n^2w\to\infty$ | Paper, AI-refereed |
-| [Closest to a spline](#one-score-for-every-width) | The sample | At every width | Paper, AI-refereed |
+| [Closest to a spline](#one-score-for-every-width) | The sample | At every width | Lean |
 | [Two halves](#two-halves) | The sample | If $n^{1/3}w$ tends to a positive constant | Paper, AI-refereed |
 | [Charge the shortest bins](#without-a-smooth-estimate) | The sample | If $n^2w\le\log n$ | Paper, AI-refereed |
 | [Small validation set](#without-a-smooth-estimate) | The sample | At every width | Paper, not refereed |
@@ -98,8 +98,8 @@ the parabola $a$ times steeper multiplies the expected maximum by $a^{-1/3}$. Di
 cost $\frac13M$ there. So the training score improves by $M$ and the loss grows by $\frac13M$. The gap is $\frac43M$, which is four times the growth of the loss.
 With fixed cuts only the heights are fitted, the two parts are equal, and the factor is two.
 
-**The factor depends on the shape of the loss** (Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md), for the Brownian limit). Let $M(a)$ be the expected maximum of two-sided Brownian motion minus $a|u|^p$, with $p>\frac12$. Scaling gives $M(a)=a^{-1/(2p-1)}M(1)$, so the same
-argument gives the factor $2p$. For a fixed density this applies when $p>1$, since the window around the best cut then holds more and more observations. A smooth density has $p=2$ and factor four.
+**The factor depends on the shape of the loss** (Lean for the Brownian limit, [`meanMax_scale`](../lean/HistogramAIC/PowerFactor.lean), [`power_factor`](../lean/HistogramAIC/PowerFactor.lean)). Let $M(a)$ be the expected maximum of two-sided Brownian motion minus $a|u|^p$, with $p>\frac12$. Scaling gives $M(a)=a^{-1/(2p-1)}M(1)$, so the same
+argument gives the factor $2p$. In Lean it holds for every sequence of cuts whose score comes within a tolerance tending to zero of the maximum. For a fixed density this applies when $p>1$ (Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md)), since the window around the best cut then holds more and more observations. A smooth density has $p=2$ and factor four. For samples Lean covers only the example above.
 
 The case $p=1$ describes a jump that shrinks slowly as $n$ grows. Its factor is two, as in Ninomiya's AIC, which charges 6 per change point. At a jump of *fixed* size only finitely many observations lie in the window. The factor then depends
 on the jump, and was 1.6 to 2.0 (Simulation, [table](../reviews/fixed-count-cic-referee.md#findings)).
@@ -150,16 +150,18 @@ Yes, in several ways.
 
 ### One score for every width
 
-**Theorem 3** (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d), [proof](../notes/count-optimism.md#10-one-feasible-score-for-every-width)).
+**Theorem 3** (Lean, [`spline_count`](../lean/BinNumber/Main.lean); [proof on paper](../notes/count-optimism.md#10-one-feasible-score-for-every-width)).
 *Let $f\in H^1[0,1]$ be any density except the uniform one. Let $0<w\le1$ depend on $n$ in any way. Compute a linear spline $q$ from the whole sample, with the
 number of pieces chosen by [cross-validation](attainment.md#2-one-pilot-for-many-partition-classes). Choose the $k$ that minimizes $\int(\hat g_k-q)^2$. This rule matches hindsight.*
 
-This is a corrected training score. Up to a constant the distance equals $T_k+2\int\hat g_k\,(dP_n-q\,dx)$, with $P_n$ the empirical distribution. The last term is the actual gap for this sample, with $q$ in place of $f$.
+The tolerance of the fits plays no role. The fitted cuts and the choice of $k$ must be measurable functions of the sample. Such fits exist for every positive tolerance (Lean, [`exists_fits`](../lean/BinNumber/Main.lean)).
+
+This is a corrected training score. Up to a constant the distance equals $T_k+2\int\hat g_k\,(dP_n-q\,dx)$, with $P_n$ the empirical distribution (Lean, [`distance_eq`](../lean/BinNumber/Main.lean)). The last term is the actual gap for this sample, with $q$ in place of $f$.
 Because it targets the actual gap and not its mean, the rule also works below $n^{-2}$, where the perfect correction fails.
 
 **Why.** Replacing $f$ by $q$ changes every distance $\sqrt{L_k}$ by at most $e=\sqrt{\int(q-f)^2}$. So the chosen fit has $\sqrt{L_{\hat k}}\le\min_k\sqrt{L_k}+2e$, on every sample and
 for any list of candidates. The spline has $\mathbb E\,e^2=o(n^{-2/3})$ (Lean, [`risk`](../lean/LinearTime/Choice.lean)), and no histogram with these heights has loss of
-smaller order than $n^{-2/3}$ (Lean, [`oracle_floor`](../lean/Threshold/Enough.lean)). The list may therefore include equal bins and several widths. One can also [choose the cuts by the spline](attainment.md), which avoids the problem of section 5.
+smaller order than $n^{-2/3}$ (Lean, [`oracle_floor`](../lean/Threshold/Enough.lean)). The list may therefore include equal bins and several widths. Any countable list with measurable cuts will do, if the mean of its least loss is finite (Lean, [`list_attains`](../lean/BinNumber/Lists.lean)). One can also [choose the cuts by the spline](attainment.md), which avoids the problem of section 5.
 
 ### Two halves
 

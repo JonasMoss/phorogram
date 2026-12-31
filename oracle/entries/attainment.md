@@ -71,9 +71,9 @@ just one cut, at $1/3$ or $2/3$. A pilot $g(x)=c+sx$ chooses between two histogr
 | $1/3$ | $0.6,1.2$ | $1.080$ | $17/30$ |
 | $2/3$ | $0.75,1.5$ | $1.125$ | $7/12$ |
 
-**Paper** (calculation from [implied pilots](../notes/implied-pilots.md), reviewed in its first version
-by an AI agent). The second squared distance minus the first is $0.045-s/30$. Every slope above $1.35$
-gives the second cut, whatever $c$ is. Adding a constant to any pilot leaves all comparisons unchanged
+**Lean** ([`heights`](../lean/AttainmentExample.lean), [`table`](../lean/AttainmentExample.lean),
+[`distance_difference`](../lean/AttainmentExample.lean), [`second_cut_iff`](../lean/AttainmentExample.lean)). The second squared distance minus the first is $0.045-s/30$. Every slope above $1.35$
+gives the second cut, whatever $c$ is. (**Paper** from here on.) Adding a constant to any pilot leaves all comparisons unchanged
 because each histogram integrates to one. Thus (1) is sufficient and can be stronger than needed.
 See [ranking two pilots](../notes/pilot-ranking.md) and [averaging](../notes/pilot-averaging.md).
 
