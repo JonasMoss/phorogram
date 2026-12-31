@@ -1,6 +1,6 @@
 # Why 1 and 3 can beat 1, 2, 4 and 8
 
-**Research drafts and reproducible simulations.** The new arguments are on paper and have no Lean verification. For a linear density there is a sharp criterion for recovering the oracle by choosing cuts from several greedy fits. It also gives a way to build a much smaller histogram.
+**Research drafts and reproducible simulations.** The arguments are on paper and not refereed. Lean has the sufficient direction only [under conditions on the trees](greedy-sufficiency-lean.md) that are not shown to hold for an actual sample. For a linear density there is a sharp criterion for recovering the oracle by choosing cuts from several greedy fits. It also gives a way to build a much smaller histogram.
 
 ## What changes with the start?
 

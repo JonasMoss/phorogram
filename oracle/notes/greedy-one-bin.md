@@ -136,7 +136,7 @@ $$\mu_k(f)=\int_0^1(f|f'|)^{2/3}e^{2\pi ik\Phi(x)}dx .$$
 
 * **If $P$ is constant,** $n^{2/3}E\,L\to PJ$ for every $f$ in Theorem 3.
 * **On average over scales** the constant is always the mean of $P$: $\frac1{\log8}\sum_{n=N}^{8N-1}\frac{n^{2/3}E\,L_n}n\to J\int_0^1P$, since $\mu_0=J$.
-* **The size of the oscillation** is at most $J\sup|P-\int P|$. In simulations of the Brownian model the first harmonic of $P$ is at most about $10^{-4}$ ([study](greedy-period.md)).
+* **The size of the oscillation** is at most $J\sup|P-\int P|$. In simulations of the Brownian model the first harmonic of $P$ is at most about $3\cdot10^{-5}$ ([study](greedy-profile-constancy.md#3-numbers)).
 * **If $P$ is not constant,** the limit exists for $f$ exactly if $\mu_k(f)=0$ for all $k\ne0$ with $\widehat P_k\ne0$. This is an exceptional situation near lines: *if $f_0$ is linear and not constant, and $\widehat P_k\ne0$, there is $\rho>0$ such that no density with $\|f-f_0\|_{C^{1,\alpha}}<\rho$ has a limit.* Indeed $\mu_k(f_0)\ne0$ by the multiplier in section 1 of the risk draft (for slope $b$ the same integral with other limits, $\int y^{2/3-i\omega}dy$ over an interval that contains no zero inside, has modulus at least $\frac{y_1^{5/3}-y_0^{5/3}}{|5/3-i\omega|}>0$). For small $\rho$ (N) holds, $f'$ is close to constant and $\sup|E|\le C\rho$ by Theorem 1, so $\mu_k(f)$ is close to $\mu_k(f_0)$.
 
 I do not know whether $\mu_k(f)\ne0$ for generic $f$ far from lines. It can be small. If $E$ is left out, $\mu_k$ vanishes for all $k\ne0$ when $f'=cf^5$ and $f$ grows by a factor $8$, because then $(f f')^{2/3}dx$ is uniform in $\log_8f$. For such a density the oscillation comes from $E$ alone.
