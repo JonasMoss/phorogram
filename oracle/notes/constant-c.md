@@ -14,8 +14,7 @@ Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,
 | B | the plain optimal chain has the same $\beta$ as the penalized limit: $\beta(r)\to\beta$ | **Paper**, section 2, with the uniqueness of the ground state |
 | B | $ds_0$ consists of atoms at isolated knots, and neighbouring isolated knots have kinks of the same sign | **Paper**, section 2, same basis |
 | B | $\beta(r)-\beta$ is of order $r^{-1/5}$ | **Conjecture**. The simulation is compatible with this rate if the model includes a second term |
-| C | $0.0094<c\le2\gamma<1.1652$ | **Lean**, [`lawC_between`](../lean/SmallConstant/Main.lean), [`lawC_formula`](../lean/SmallConstant/Main.lean) |
-| C | $c>0.01005$ | **Paper**, Proposition 9 with $C>0.11826$. Does not use the ground state |
+| C | $0.01005<c\le2\gamma<1.1652$ | **Lean**, [`lawC_between`](../lean/SmallConstant/Main.lean), [`lawC_formula`](../lean/SmallConstant/Main.lean). The lower bound is Proposition 9 with $C>0.11826$. It does not use the ground state |
 | C | $c>0.034318$ | **Computer-assisted**, [averaged test](#averaging-the-bounded-test) with sections 3m and 3i of the Brownian note |
 | C | $c<1.16475$ | **Computer-assisted**, [Proposition 12](#an-explicit-gap-below-the-upper-bound), with the uniqueness of the ground state |
 | C | $\beta$ is the derivative at $0$ of the optimal cost with a price on kinks | **Paper**, section 5, with the uniqueness |
@@ -348,8 +347,8 @@ $$
  \beta_*\ \ge\ \frac{2}{3\pi}C^{3/2},\qquad
  c\ \ge\ \frac{4\gamma}{3\pi}C^{3/2}>0.01005 .
 $$
-**Lean** for both inequalities in $C$ ([`kinkLim_ge`](../lean/SmallConstant/KinkLower.lean), [`lawC_formula`](../lean/SmallConstant/Main.lean)). Lean has $C>0.1131$, which gives $c>0.0094$
-([`lawC_between`](../lean/SmallConstant/Main.lean)). The number $0.01005$ needs $C>0.11826$ and is **Paper**, refereed by two AI agents.
+**Lean** for both inequalities in $C$ ([`kinkLim_ge`](../lean/SmallConstant/KinkLower.lean), [`lawC_formula`](../lean/SmallConstant/Main.lean)). The number $0.01005$ uses $C>0.11826$
+and is **Lean** too ([`lawC_between`](../lean/SmallConstant/Main.lean)).
 
 The Lean proof follows the idea below without Brownian paths. The partition lives on a mesh, and its slope earns on a random walk with normal steps. The remaining gain at one height of the slope is at most
 the sum of the pushes of a reflected walk ([`earn_le`](../lean/SmallConstant/Walk.lean)). An exponential martingale bounds their mean by the Brownian value

@@ -4,7 +4,7 @@ public import JumpRisk.Tree.Split
 
 /-! # The estimate on a unit interval for an unknown height
 
-The candidates are the estimates for the heights 0 and 2^i/2^s, where 1 ≤ i ≤ 2s+1. A third sample
+The candidates are the estimates `q` for the heights 0 and 2^i/2^s, where 1 ≤ i ≤ 2s+1. A third sample
 selects one of them. `piece_risk`: a density with values in [0,M] has a risk of at most a constant
 times e + (L+s)M/m, where e is the error of any lines on any tree with L pieces.
 
@@ -18,6 +18,32 @@ noncomputable section
 namespace OracleCount.JumpRisk
 open GeneralPilot
 variable {M : ℝ} {P : Measure ℝ} {f : ℝ → ℝ} {s m : ℕ}
+
+/-- An estimate for a known height B, from two samples of size m. -/
+abbrev Fitter := ℝ → ∀ m : ℕ, (Fin m → ℝ) × (Fin m → ℝ) → ℝ → ℝ
+
+/-- What the proof needs: values in [0,B], zero if the first sample misses the interval, and a risk
+bound against every tree. -/
+structure Fitter.Good (q : Fitter) : Prop where
+  meas : ∀ B m, Measurable (Function.uncurry (q B m))
+  cand : ∀ {B : ℝ} {m : ℕ}, 0 ≤ B → ∀ p, Cand B (q B m p)
+  dead : ∀ {B : ℝ} {m : ℕ}, 0 ≤ B → ∀ {p : (Fin m → ℝ) × (Fin m → ℝ)},
+    (∀ i, p.1 i ∉ Ioc (0:ℝ) 1) → q B m p = 0
+  risk : ∀ {M B : ℝ} {P : Measure ℝ} {f : ℝ → ℝ} {m : ℕ}, Box M P f → 0 < B → M ≤ B → 0 < m →
+    ∀ {T : Tree}, T ∈ Tree.upTo m → ∀ {e : ℝ}, JumpRisk.Good f T 0 1 e →
+      ∫ p, sqDist (q B m p) f ∂(Measure.pi fun _ => P).prod (Measure.pi fun _ => P) ≤
+        3 * e + 86 * B / m * T.leaves
+
+/-- The selected tree. -/
+def oneTree : Fitter := fun B m => est B m m
+
+theorem oneTree_good : oneTree.Good where
+  meas B m := measurable_est B m m
+  cand h p := est_cand h p
+  dead := fun {_ _} h {_} hp => cand_dead hp h _
+  risk := fun {_ _ _ _ _} h hB hM hm {_} hT {_} hg => est_risk h hB hM hm hT hg
+
+variable {q : Fitter}
 
 /-- The heights. -/
 def height (s : ℕ) (i : Fin (2 * s + 2)) : ℝ := if i.val = 0 then 0 else 2 ^ i.val / 2 ^ s
@@ -39,41 +65,38 @@ abbrev Three (m : ℕ) := ((Fin m → ℝ) × (Fin m → ℝ)) × (Fin m → ℝ
 abbrev threeLaw (P : Measure ℝ) (m : ℕ) : Measure (Three m) :=
   ((Measure.pi fun _ => P).prod (Measure.pi fun _ => P)).prod (Measure.pi fun _ => P)
 
-theorem exists_choose (s m : ℕ) : ∃ t : Three m → Fin (2 * s + 2),
+theorem exists_choose (hq : q.Good) (s m : ℕ) : ∃ t : Three m → Fin (2 * s + 2),
     (∀ j, MeasurableSet {p | t p = j}) ∧ ∀ p j,
-      score (est (height s (t p)) m m p.1) (price (height s (t p)) m s) p.2 ≤
-        score (est (height s j) m m p.1) (price (height s j) m s) p.2 :=
+      score (q (height s (t p)) m p.1) (price (height s (t p)) m s) p.2 ≤
+        score (q (height s j) m p.1) (price (height s j) m s) p.2 :=
   exists_argmin (S := fun j (p : Three m) =>
-    score (est (height s j) m m p.1) (price (height s j) m s) p.2) fun _ =>
-    measurable_score (measurable_part (measurable_est _ m m) measurable_fst) measurable_snd _
+    score (q (height s j) m p.1) (price (height s j) m s) p.2) fun _ =>
+    measurable_score (measurable_part (hq.meas _ m) measurable_fst) measurable_snd _
 
 /-- The selected height. -/
-def choice (s m : ℕ) : Three m → Fin (2 * s + 2) := (exists_choose s m).choose
+def choice (hq : q.Good) (s m : ℕ) : Three m → Fin (2 * s + 2) := (exists_choose hq s m).choose
 
 /-- **The estimate** on a unit interval. -/
-def piece (s m : ℕ) (p : Three m) : ℝ → ℝ := est (height s (choice s m p)) m m p.1
+def piece (hq : q.Good) (s m : ℕ) (p : Three m) : ℝ → ℝ := q (height s (choice hq s m p)) m p.1
 
-theorem measurable_piece (s m : ℕ) : Measurable (Function.uncurry (piece s m)) := by
-  have hp : Measurable (choice s m) := measurable_to_countable' (exists_choose s m).choose_spec.1
-  have hF : Measurable fun q : Fin (2 * s + 2) × Three m × ℝ =>
-      est (height s q.1) m m q.2.1.1 q.2.2 := measurable_from_prod_countable_right fun j =>
-    measurable_part (measurable_est (height s j) m m) (φ := Prod.fst) measurable_fst
+theorem measurable_piece (hq : q.Good) (s m : ℕ) : Measurable (Function.uncurry (piece hq s m)) := by
+  have hp : Measurable (choice hq s m) := measurable_to_countable' (exists_choose hq s m).choose_spec.1
+  have hF : Measurable fun r : Fin (2 * s + 2) × Three m × ℝ =>
+      q (height s r.1) m r.2.1.1 r.2.2 := measurable_from_prod_countable_right fun j =>
+    measurable_part (hq.meas (height s j) m) (φ := Prod.fst) measurable_fst
   have h2 : ∀ F : Fin (2 * s + 2) × Three m × ℝ → ℝ, Measurable F →
-      Measurable fun q : Three m × ℝ => F (choice s m q.1, q) := fun F h => by fun_prop
+      Measurable fun r : Three m × ℝ => F (choice hq s m r.1, r) := fun F h => by fun_prop
   exact h2 _ hF
 
-theorem piece_cand (p : Three m) : Cand (2 * 2 ^ s) (piece s m p) :=
-  have h := est_cand (m := m) (d := m) (height_nonneg (choice s m p)) p.1
+theorem piece_cand (hq : q.Good) (p : Three m) : Cand (2 * 2 ^ s) (piece hq s m p) :=
+  have h := hq.cand (m := m) (height_nonneg (choice hq s m p)) p.1
   ⟨h.meas, h.nonneg, fun x => (h.le x).trans (height_le _), h.out⟩
 
-theorem est_dead {B : ℝ} (hB : 0 ≤ B) {p : (Fin m → ℝ) × (Fin m → ℝ)}
-    (hp : ∀ i, p.1 i ∉ Ioc (0:ℝ) 1) : est B m m p = 0 := cand_dead hp hB _
-
 /-- A good height exists. -/
-theorem exists_height (h : Box M P f) (hM : 0 < M) (hs : M ≤ 2 ^ s) (hm : 0 < m)
+theorem exists_height (hq : q.Good) (h : Box M P f) (hM : 0 < M) (hs : M ≤ 2 ^ s) (hm : 0 < m)
     (hms : (m:ℝ) ≤ 2 ^ s) {T : Tree} (hT : T ∈ Tree.upTo m) {e : ℝ} (hg : Good f T 0 1 e) :
     ∃ i : Fin (2 * s + 2), height s i ≤ 2 * M ∧
-      ∫ p, sqDist (est (height s i) m m p) f ∂(Measure.pi fun _ => P).prod (Measure.pi fun _ => P)
+      ∫ p, sqDist (q (height s i) m p) f ∂(Measure.pi fun _ => P).prod (Measure.pi fun _ => P)
         ≤ 3 * e + 172 * (M / m * T.leaves) := by
   have := h.prob
   have hm' : (0:ℝ) < m := by exact_mod_cast hm
@@ -88,7 +111,7 @@ theorem exists_height (h : Box M P f) (hM : 0 < M) (hs : M ≤ 2 ^ s) (hm : 0 < 
       exact mul_le_of_le_one_right hM.le ((mul_le_mul_of_nonneg_left hms hM.le).trans h1.le)
     refine (integral_mono_of_nonneg (g := fun _ => M ^ 2) (ae_of_all _ fun _ => sqDist_nonneg _ _)
       (integrable_const _) (ae_of_all _ fun p => ?_)).trans ?_
-    · have := sqDist_le (est_cand (m := m) (d := m) (height_nonneg (s := s) 0) p) h.cand
+    · have := sqDist_le (hq.cand (m := m) (height_nonneg (s := s) 0) p) h.cand
       rwa [h0, zero_add] at this
     · simp only [integral_const, probReal_univ, one_smul]
       have : 0 < M / m := by positivity
@@ -104,7 +127,7 @@ theorem exists_height (h : Box M P f) (hM : 0 < M) (hs : M ≤ 2 ^ s) (hm : 0 < 
       rw [div_le_iff₀ h2, pow_succ']; linarith
     refine ⟨⟨k+1, by omega⟩, e1 ▸ b2, ?_⟩
     rw [e1]
-    refine (est_risk h (hM.trans_le b1) b1 hm hT hg).trans (add_le_add_right ?_ _)
+    refine (hq.risk h (hM.trans_le b1) b1 hm hT hg).trans (add_le_add_right ?_ _)
     have := mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right b2 hm'.le)
       (zero_le_one.trans hL)
     have r1 : ∀ B : ℝ, 86 * B / m * T.leaves = 86 * (B / m * T.leaves) := fun B => by ring
@@ -136,21 +159,21 @@ theorem price_term (hM : 0 < M) (hm : 0 < m) (hms : (m:ℝ) ≤ 2 ^ s) {B v : �
       _ ≤ _ := by gcongr; linarith
 
 /-- **The risk of the estimate** on a unit interval. -/
-theorem piece_risk (h : Box M P f) (hM : 0 < M) (hs : M ≤ 2 ^ s) (hm : 0 < m)
+theorem piece_risk (hq : q.Good) (h : Box M P f) (hM : 0 < M) (hs : M ≤ 2 ^ s) (hm : 0 < m)
     (hms : (m:ℝ) ≤ 2 ^ s) {T : Tree} (hT : T ∈ Tree.upTo m) {e : ℝ} (hg : Good f T 0 1 e) :
-    ∫ p, sqDist (piece s m p) f ∂threeLaw P m ≤ 800 * (e + M / m * (T.leaves + s)) := by
+    ∫ p, sqDist (piece hq s m p) f ∂threeLaw P m ≤ 800 * (e + M / m * (T.leaves + s)) := by
   have := h.prob
   have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
   have hm' : (0:ℝ) < m := by exact_mod_cast hm
-  obtain ⟨i, hi, hR⟩ := exists_height h hM hs hm hms hT hg
+  obtain ⟨i, hi, hR⟩ := exists_height hq h hM hs hm hms hT hg
   let N : (Fin m → ℝ) × (Fin m → ℝ) → ℝ := fun p => emp p.1 (u0 0 1)
   have hN : ∀ p, 0 ≤ N p := fun p => div_nonneg (Finset.sum_nonneg fun _ _ =>
     indicator_nonneg (fun _ _ => zero_le_one) _) (Nat.cast_nonneg _)
-  have hS : ∀ p, ∫ W, sqDist (piece s m (p, W)) f ∂(Measure.pi fun _ => P) ≤
-      3 * sqDist (est (height s i) m m p) f + 2 * price (2 * M) m s +
+  have hS : ∀ p, ∫ W, sqDist (piece hq s m (p, W)) f ∂(Measure.pi fun _ => P) ≤
+      3 * sqDist (q (height s i) m p) f + 2 * price (2 * M) m s +
         (2 * s + 2) * (64 / m * (M + N p)) := fun p => by
     by_cases hp : ∀ i, p.1 i ∉ Ioc (0:ℝ) 1
-    · simp only [piece, est_dead (height_nonneg _) hp, integral_const, probReal_univ, one_smul]
+    · simp only [piece, hq.dead (height_nonneg _) hp, integral_const, probReal_univ, one_smul]
       have h1 : 0 ≤ price (2 * M) m s := by unfold price; positivity
       have h2 : 0 ≤ (2 * (s:ℝ) + 2) * (64 / m * (M + N p)) := by have := hN p; positivity
       linarith [sqDist_nonneg 0 f]
@@ -163,28 +186,28 @@ theorem piece_risk (h : Box M P f) (hM : 0 < M) (hs : M ≤ 2 ^ s) (hm : 0 < m)
         rw [← h2]
         simpa [N, emp] using div_le_div_of_nonneg_right h1 hm'.le
       have h1 := select_risk (κ := Fin m) h (S := Finset.univ)
-        (g := fun j => est (height s j) m m p) (B := height s)
+        (g := fun j => q (height s j) m p) (B := height s)
         (D := fun j => max (height s j) (2 * M)) (c := fun j => price (height s j) m s)
-        (fun j => est_cand (height_nonneg j) p) (i := i)
+        (fun j => hq.cand (height_nonneg j) p) (i := i)
         (fun j => ⟨lt_max_of_lt_right (by positivity), le_max_of_le_right (by linarith),
-          le_max_left _ _, hi.trans (le_max_right _ _)⟩) (s := fun W => choice s m (p, W))
-        fun W => ⟨Finset.mem_univ _, (exists_choose s m).choose_spec.2 (p, W) i⟩
+          le_max_left _ _, hi.trans (le_max_right _ _)⟩) (s := fun W => choice hq s m (p, W))
+        fun W => ⟨Finset.mem_univ _, (exists_choose hq s m).choose_spec.2 (p, W) i⟩
       simp only [Fintype.card_fin] at h1
       refine h1.trans (add_le_add (add_le_add_right (mul_le_mul_of_nonneg_left ?_ two_pos.le) _)
         ((Finset.sum_le_sum fun j _ =>
           price_term hM hm hms (height_le j) (height_nonneg j) hv).trans_eq ?_))
       · unfold price; gcongr
       · simp
-  rw [integral_prod _ (loss_integrable (measurable_piece s m) piece_cand h.cand)]
+  rw [integral_prod _ (loss_integrable (measurable_piece hq s m) (piece_cand hq) h.cand)]
   have hu : ∫ x, u0 0 1 x ∂P ≤ M := by
     have h1 := h.law_indicator le_rfl zero_le_one (zero_add _).le fun _ => 1
     rw [show ∫ x, u0 0 1 x ∂P = _ from h1]
     refine (intervalIntegral.integral_mono_on (g := fun _ => M) (by norm_num)
       (h.intervalIntegrable continuous_const _ _) intervalIntegrable_const
       fun x _ => by simpa using h.le x).trans_eq (by simp)
-  have i1 : Integrable (fun p => sqDist (est (height s i) m m p) f)
+  have i1 : Integrable (fun p => sqDist (q (height s i) m p) f)
       ((Measure.pi fun _ => P).prod (Measure.pi fun _ => P)) :=
-    loss_integrable (measurable_est _ m m) (fun p => est_cand (height_nonneg i) p) h.cand
+    loss_integrable (hq.meas _ m) (fun p => hq.cand (height_nonneg i) p) h.cand
   have i2 : Integrable N ((Measure.pi fun _ => P).prod (Measure.pi fun _ => P)) :=
     integrable_bdd (measurable_emp (φ := fun _ => u0 0 1) measurable_fst
       (u0_meas.comp measurable_snd)) fun p => abs_emp_le zero_le_one u0_bdd p.1

@@ -285,6 +285,19 @@ with prescribed cuts. The prescribed cuts fix the mass of each subblock, so a fl
 block is possible only if its subblocks have matching empirical heights. The [budget construction](../notes/intrinsic-budget.md)
 has a regular fallback when the required cuts would exceed the budget.
 
+**Lean** ([`average_pilot`](../lean/JumpRisk/AverageMain.lean), [`average_rule`](../lean/JumpRisk/AverageMain.lean)).
+A pilot can average trees instead of selecting one. Cut the sample into three parts of size $m=\lfloor n/3\rfloor$. The first gives the
+least squares line on every piece of every dyadic tree of depth at most $m$, clipped to $[0,B]$. Call the fit $g_T$. The second part
+$W_1,\ldots,W_m$ gives a tree with $L_T$ pieces the weight $e^{-mS_T/(2B)}$, where
+$$
+S_T=\int_0^1g_T^2-\frac2m\sum_ig_T(W_i)+\frac{32B}mL_T .
+$$
+The pilot is the weighted mean of all $g_T$. The third part selects $B$ from $2\lfloor\log_2m\rfloor+4$ values by its own least squares score. This pilot
+satisfies the risk condition in (1) for every density of bounded variation on $[0,1]$, so the nearest histogram attains the risk.
+The same holds on $\mathbb R$ for the pilot ([`average_pilot_line`](../lean/JumpRisk/AverageMain.lean)). The averaged score is at most the
+score of any one tree plus a price per piece ([`gibbs`](../lean/JumpRisk/Tree/Average.lean)), and the loss of a mean is at most the mean loss.
+So the bound for the best single tree carries over ([`avg_risk`](../lean/JumpRisk/Tree/Average.lean)). The rule with likelihood weights below is a different one.
+
 ## 7. Can one sample size work for a whole class?
 
 Here uniform attainment means that the ratio of the rule's risk to the free oracle risk tends to
@@ -322,7 +335,7 @@ grid. Adding twelve observations then gave $0.04952$. The wave completes a whole
 and its inner product with every line there is zero.
 
 **Paper** ([tree averaging](../notes/practical-first-estimate.md), [AI review](../reviews/practical-first-estimate-referee.md)).
-On $[0,1]$ the note's pilot averages dyadic trees of constants and lines using likelihood raised
+This rule uses the likelihood in place of the squares of section 6, and is the one in the simulation. On $[0,1]$ the note's pilot averages dyadic trees of constants and lines using likelihood raised
 to a fixed power $0<\alpha<1$. It uses a fixed uniform mixture weight $0<\theta<1$, a fixed positive
 number of shifts and $n\le2^J\le4n$ cells. With the prior and clipping rule in that note, the pilot
 satisfies the risk condition in (1) for every density of bounded variation. The proof compares the

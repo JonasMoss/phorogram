@@ -902,11 +902,25 @@ for each $L$, which proves the claim.
 
 ### Hindsight over all widths and prices
 
-**Status.** That the minimum is attained is Lean ([`best_attained`](../lean/BestWidth/Attained.lean)). The Lean
-proof does not use (A). It multiplies all costs by $\theta'/\theta$ to compare two slopes, and gets
-continuity of the loss from the tangents of a concave function. The limit (H) is Paper.
+**Status.** Lean. That the minimum is attained is [`best_attained`](../lean/BestWidth/Attained.lean), and (H) is
+[`hindsight_limit`](../lean/BestWidth/HindsightMain.lean). The remark at the end, on parameters chosen from the data with a mean
+deficit $o(L)$, is Paper. Neither Lean proof uses (A).
 
-**Corollary (Paper).** The risk is continuous and tends to infinity
+*The Lean proof of (H).* For a tilt $q$ let $V_q(d,\lambda)$ be the least value of $(1+q)B-(1-q)N+2X+\lambda m$ at floor $d$.
+1. $V_q(d,\lambda)/L$ converges in $L^1$ at each fixed pair. Split the horizon in long blocks, whose values are
+   independent ([`value_l1`](../lean/BestWidth/Law.lean)). Brownian scaling and one extra bin at the end give every floor and
+   every real length ([`best_l1`](../lean/BestWidth/Floor.lean)).
+2. For $d'\le d\le d''$, $\lambda'\le\lambda\le\lambda''$ and $q>0$, every fit at $(d,\lambda)$ with deficit at most $s$ has
+   $q(B+N)\ge V_q(d',\lambda')-V_0(d'',\lambda'')-s$ ([`corner_low`](../lean/BestWidth/Hindsight.lean)). For $q$ small and
+   the two pairs close, the limit of the right side over $qL$ is at least $K_*-\epsilon$.
+3. The cross term of every partition, with bins of any width, is at most $B/4$ plus a random toll whose mean is $O(L)$
+   ([`cross_toll`](../lean/BestWidth/Charge.lean)). So a fit with loss at most $ML$ has its floor and price in a compact set
+   ([`box`](../lean/BestWidth/Box.lean)). Large prices lose to wide bins, and small floors lose to
+   $V_0$ at one tiny fixed floor. A finite cover finishes the proof.
+
+This is shorter than the proof below, which needs the law (A), the merge inequality and the drift bound.
+
+**Corollary (Lean).** The risk is continuous and tends to infinity
 as the parameter pair leaves every compact subset of
 $(0,\infty)\times[0,\infty)$. Thus the infimum $K_*$ is attained.
 Let $s_L\ge0$ be deterministic with $s_L=o(L)$. Even if an oracle

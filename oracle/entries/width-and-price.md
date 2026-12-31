@@ -138,11 +138,15 @@ $(P-2d\,\partial_dP)/3$ (**Lean**, [`risk_free`](../lean/BestWidth/Identity.lean
 At a best width and price the bias is at least one third of the loss
 (**Lean**, [`bias_third`](../lean/BestWidth/Curvature.lean)).
 
+**Hindsight does not help** (**Lean**, [`hindsight_limit`](../lean/BestWidth/HindsightMain.lean)).
+*On a path of length $L$ at slope one, take the least loss per unit of length over all widths in $(0,L]$, all prices
+$\lambda\ge0$ and all partitions within $s_L$ of the best score at that width and price. If $s_L\ge0$ and $s_L=o(L)$, it converges to
+$K_*$ in $L^1$.* So choosing the width and price after seeing the true loss of every penalised fit gives the same limit as one
+fixed pair. The idea: on each path, best scores at two nearby pairs and two tilts bound the loss of every
+fit between them from below. Finitely many such pairs cover all widths and prices with a small loss
+([proof](../notes/knot-noise.md#hindsight-over-all-widths-and-prices)).
+
 The rest is **Paper**, checked by an independent AI agent. No human has read this.
-Even choosing the width and price after
-seeing the true loss of every penalised fit gives the [same limit](../notes/knot-noise.md#hindsight-over-all-widths-and-prices) $K_*$. The proof uses a
-[stationary law for the cuts](../notes/knot-noise.md#the-original-fit-with-data-chosen-width-and-price)
-and [strict slack above the floor](../notes/noise-response.md#which-bins-can-attain-the-floor).
 At every price $P$ has a [derivative in the width](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives),
 and it is strictly negative. This gives
 [necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser).
