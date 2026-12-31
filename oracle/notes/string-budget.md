@@ -169,6 +169,18 @@ So the string's fault is local. It gives each region a sensible number of bins a
 * A proved upper bound for $E(2G)$ near $0.23$. With the bounds in Lean for $C$, Theorem 3 does not show that most of the loss is due to the places. That part is simulated.
 * What is in Lean is named where it is stated. Theorems 1 and 3 are not.
 
+## 9. Plan for Lean
+
+*A plan by an AI agent. It was not written out in full and nobody has checked it, except for the number at the end of the first part.* It keeps $2G$ and $0.82$ but not the constant of Theorem 3.
+
+**The best partition, without the law of bridge zeros.** Cut the line into blocks of length $L$. In each block use the first and the last zero of the smoother's residual as edges, so at most $2/L$ bins per unit. The noise is at most $b/4$. A bin inside a block costs at most $L^3/12$. A bin across the edge of a block has mean cube at most $12\int_0^\infty z^2q(z)\,dz$ with $q(z)=\frac2\pi\arcsin(e^{-2bz})$. So
+$$E(2/L)\le\frac b4+\frac{L^2}{12}+\frac{S}{2\pi b^3L},\qquad S\approx1.00698.$$
+For $b=1.063$ and $L=2/1.327$ this is $0.54357$, and divided by $0.6635$ it is $0.81925$.
+
+**The count in the local model.** Let $S(x)$ be the slope of the string at $x$, $W$ the Brownian motion and $M$ the majorant at $0$. Gaussian integration by parts for the values $S(kh)$, $k<m$, uses that the trace of the derivative is at most the number of distinct values. With stationarity and $m\to\infty$ it gives $\mathbb E[S(0)W(h)]\le P(S(0)\ne S(h))$. The left side is at least $2Gh-o(h)$, by the identities for the height and the slope.
+
+**Samples.** The number of bins is at least about $1/h_n$ times the measure of the $x$ with an edge within $h_n/2$, where $h_n=hn^{-1/3}$. Such an edge exists if, for some slope on a finite grid, the tilted empirical distribution function has its maximum over a large window at a point of the small one. This needs the string near one point only, and no joint limits of slopes.
+
 ## Code
 
 [run.sh](../sim/string-budget/run.sh) makes the data, with fixed seeds, in seven steps of at most about a minute on one core. [report.py](../sim/string-budget/report.py) makes the numbers of sections 3, 4 and 7. The programs are [local.cpp](../sim/string-budget/local.cpp) and [sample.cpp](../sim/string-budget/sample.cpp). The table in section 6 is made by [share.py](../sim/string-budget/share.py).
