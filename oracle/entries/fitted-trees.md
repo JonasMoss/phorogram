@@ -47,7 +47,7 @@ Equal bins of the best length have $C\approx0.8255$.
 
 | How cuts are chosen | Needed for the rate $n^{-2/3}$ | Pruning | Status |
 |:--|:--|:--|:--|
-| Best cut among all | Least width $\asymp n^{-1/3}$ or least count $\asymp n^{2/3}$ | Any fixed price, or none | Enough: Lean. Needed: Paper, AI-refereed ([1](#1-all-cuts)) |
+| Best cut among all | Least width $\asymp n^{-1/3}$ or least count $\asymp n^{2/3}$ | Any fixed price, or none | Lean ([1](#1-all-cuts)) |
 | Best cut that leaves a share $\eta$ of the count on each side | Nothing more | Stop at $n^{2/3}$ observations | Lean ([2](#2-balance-instead-of-a-floor)) |
 | Any cut that leaves a share $\eta$ of the width on each side | Least width at least $a\log n/n$ | A large fixed price | Lean ([2](#2-balance-instead-of-a-floor)) |
 | Best among finitely many fractions | Least width at least $a\log n/n$. None with likelihood | A high enough price | With the least width: Lean. Without: Paper, AI-refereed ([3](#3-a-finite-menu-of-fractions)) |
@@ -68,10 +68,12 @@ Status of the parts:
 
 * **"If" in part 1** (Lean, [`floor_usual_rate`](../lean/Greedy/GrownTheorem.lean)). This needs only a density in $H^1[0,1]$ that is bounded away from zero.
 * **Part 2** (Lean, [`floor_order`](../lean/Greedy/GrownTheorem.lean)).
-* **"Only if" in part 1, and part 3** (Paper, [AI-refereed](../reviews/cart-width-referee.md)).
+* **Part 1 as an equivalence** (Lean, [`usual_rate_iff`](../lean/Greedy/GrownOnly.lean)), for each of the two scores.
+* **Part 3** (Lean, [`no_floor`](../lean/Greedy/GrownOnly.lean)). The bound for the expected loss is [`no_floor_risk`](../lean/Greedy/GrownRows.lean).
 
-**What the Lean theorems say.** The bounds hold for all large $n$, with constants that depend on $f$, $\lambda$ and $c$ but not on the floor. One bound holds for all these trees at once, so ties may be broken in any way.
-For almost every sample the trees exist ([`fits_exist`](../lean/Greedy/GrownExample.lean)). The same file checks the hypotheses for $f=\frac12+x$. The same remarks apply to the Lean results below. The model of a grown tree is in [Grown.lean](../lean/Greedy/Grown.lean).
+**What the Lean theorems say.** The bounds hold for all large $n$, with constants that depend on $f$, $\lambda$ and $c$ but not on the floor. In part 3 the constant depends on $f$ only, but how large $n$ must be depends on the sequence of floors.
+The expected loss is $O(n^{-2/3})$ if one integrable random variable with a mean of this order bounds the loss for every way of breaking ties. One bound holds for all these trees at once, so ties may be broken in any way.
+For almost every sample the trees exist ([`fits_exist`](../lean/Greedy/GrownExample.lean)). The same file checks the hypotheses for $f=\frac12+x$, and [GrownOnly.lean](../lean/Greedy/GrownOnly.lean) applies part 3 to this density with a least count of five. The same remarks apply to the Lean results below. The model of a grown tree is in [Grown.lean](../lean/Greedy/Grown.lean).
 
 So a fixed least count, such as 5 or 50, is not enough. A floor that is too large fails as well, since wide bins are too flat.
 
@@ -103,7 +105,7 @@ because the noise peaked there. For the bin to be calm, the path must be a peak 
 
 Now let the cut be anywhere, with least width $w_n$ and no least count. Assume that $f$ is positive and $C^2$ with $f'\ne0$ on $[0,1]$.
 
-**Theorem 2** (first row Lean, other rows Paper, [AI-refereed](../reviews/cart-width-referee.md), [proof](../note/cart-limits.tex)). *The expected loss of the best pruning has the following order.*
+**Theorem 2** (first row and the lower bound in the second row Lean, the rest Paper, [AI-refereed](../reviews/cart-width-referee.md), [proof](../note/cart-limits.tex)). *The expected loss of the best pruning has the following order.*
 
 | Least width | Order of the expected loss |
 |:--|:--|
@@ -115,7 +117,8 @@ Now let the cut be anywhere, with least width $w_n$ and no least count. Assume t
 *Here $\epsilon>0$ is fixed. For smaller widths than in the last two rows the loss does not tend to zero.*
 
 * **The first row** (Lean, [`real_order`](../lean/Greedy/GrownTheorem.lean)) holds for every positive, nonconstant $C^1$ density. It also holds for the full tree and for price pruning at any fixed $\lambda\ge0$.
-* **Between $n^{-1-\epsilon}$ and $n^{-2/3}$** the exact order is open. There the loss is at least of order $n^{-2/3}(\log\log n)^{2/3}$.
+* **The lower bound in the second row** (Lean, [`real_no_floor_risk`](../lean/Greedy/GrownRows.lean)) holds for every positive, nonconstant $C^1$ density, and for all prunings at once. It also holds with probability tending to one ([`real_no_floor`](../lean/Greedy/GrownOnly.lean)).
+* **Between $n^{-1-\epsilon}$ and $n^{-2/3}$** the exact order is open. There the expected loss is at least of order $n^{-2/3}(\log\log n)^{2/3}$. This holds for all positive $w_n<n^{-2/3}$ (Lean, the same theorem).
 * **Very small widths fail for another reason.** With cuts anywhere, the best cut always lies right at an observation. The next cut can then shave off a tiny bin around that observation.
   Its height, and with least squares its score, is enormous.
 
