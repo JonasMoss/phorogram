@@ -24,7 +24,7 @@ large $n$. On the line no moment condition is required.
 
 **Status on $[0,1]$.** Lean, [`many_sharp_fits`](../lean/ManyFits/Final.lean), for every grid with $G/n^{1/3}\to\infty$ and
 $G=o(n^{2/3})$. The bin budget follows, because a partition on the grid has at most $G$ bins. There the first fit uses the cross-validated spline.
-A rule from grid counts alone, and the line, are Paper. The Lean proof is simpler than the one below. It needs no bound for all grid intervals at once and
+A rule from grid counts alone is Lean too, [`many_count_fits`](../lean/CountFits/Final.lean), under the same conditions on $G$. The line is Paper. The Lean proof is simpler than the one below. It needs no bound for all grid intervals at once and
 no isolated pairs of cells. It uses equal bins in a few short windows, any of them halved
 ([entry](../entries/attainment.md#3-a-linear-time-fit)). No human has read this.
 

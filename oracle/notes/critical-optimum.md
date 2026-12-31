@@ -191,7 +191,7 @@ risk control alone cannot distinguish these possibilities.
 
 **Paper.** This is a mathematical counterexample to extending [the sharp price theorem](../lean/Penalised/FastSlopeSumOptimal.lean#L51) to densities with zeros while retaining all fitting powers, all evaluation powers and all observable one-unit fits. No human has read this proof.
 
-**Lean** for $f(x)=2x$, $\alpha=1$, $\gamma=0$ and $w=n^{-1/2}$ ([`price_fails`, `stated_price_fails`](../lean/NearZero/Price.lean)). It covers every price sequence with $0\le p_n\le C\log n$ for large $n$. One AI agent checked the steps below in this case, with $w=1/\lceil\sqrt n\rceil$, and found no error. The other densities, powers and widths have had no independent review.
+**Lean** for $f(x)=2x$, $\alpha=1$, $\gamma=0$ and $w=n^{-1/2}$ ([`price_fails`](../lean/NearZero/Price.lean), [`stated_price_fails`](../lean/NearZero/Price.lean)). It covers every price sequence with $0\le p_n\le C\log n$ for large $n$. One AI agent checked the steps below in this case, with $w=1/\lceil\sqrt n\rceil$, and found no error. The other densities, powers and widths have had no independent review.
 
 The Lean proof is simpler in two places. It needs no uniform bound for the heights. Let $S$ be the sum of the squared empirical masses of the cells $[jw,(j+1)w)$ up to about $2t$. By Cauchy's inequality all bins in $[0,a)$ together have $\sum_I|I|g_I^2\le 6S/w$, whatever the partition, and $nS/w$ is small in mean ([`piece_squares`](../lean/NearZero/Squares.lean)). The two fits differ on an event of chance at least $1/2$, which Markov's and Chebyshev's inequalities give, together with $\mathbb E\sup_x|F_n(x)-F(x)|^2\le1/n$ ([`price_row`](../lean/NearZero/PriceRow.lean)).
 

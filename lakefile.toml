@@ -423,3 +423,8 @@ globs = ["SmallConstant.+"]
 name = "NearZero"
 srcDir = "oracle/lean"
 globs = ["NearZero.+"]
+
+[[lean_lib]]
+name = "CountFits"
+srcDir = "oracle/lean"
+globs = ["CountFits.+"]
