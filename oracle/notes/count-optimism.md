@@ -1358,7 +1358,35 @@ also converge almost surely.
 
 ### Does perfect CIC take the largest count?
 
-**Paper.** No. For $f(x)=1/2+x$ the largest count is a **strict local**
+**In Lean, for small $c$.** No. For $f(x)=1/2+x$ there are $c_0>0$ and, for
+each $0<c\le c_0$, a $\rho>0$ with the following property. With probability
+tending to one every fit with at least $(1-\rho)/w$ bins has loss at least
+$1/(4nw)$ above hindsight
+([`hindsight_leaves`](../lean/CountCurve/Avoid.lean)). Every choice of $k$
+whose mean loss matches hindsight then takes fewer than $(1-\rho)/w$ bins
+([`match_leaves`](../lean/CountCurve/Avoid.lean)). This holds for the
+perfect correction ([`perfect_leaves`](../lean/CountCurve/Avoid.lean), with
+$w=c(n+1)^{-1/3}$ for one such $c$). Lean gives no value for $c_0$.
+The proof has two parts.
+
+* **Few bins.** For small $c$ and one fixed $z\le1/2$, fits with $kw$ between
+  $z/2$ and $z$ have mean loss at most $1/(2nw)$
+  ([`few_bins`](../lean/CountCurve/FewBins.lean)). The proof compares the fit
+  with equal bins and charges the noise in cells of one length, using fourth
+  moments. It is simpler than the bounds below, which use drawups and
+  exponential tails, but its constants are poor.
+* **Many bins.** For every positive nonconstant $C^1$ density, the losses of all fits with $kw$
+  close to one are close to $(1+\frac{c^3}{12}\int f'^2)/(nw)$, in probability
+  ([`top_loss`](../lean/CountCurve/TopLoss.lean)) and in mean
+  ([`top_mean`](../lean/CountCurve/TopMean.lean)). At width
+  $1/\lfloor1/w\rfloor$ the largest count forces equal bins, whose loss is
+  computed directly ([`even_top`](../lean/CountCurve/Packed.lean)). Since
+  the losses settle at one curve for both widths, this gives the value near one.
+
+The rest of this part is not in Lean: the strict local minimum at every
+$c$, the behaviour as $c\downarrow0$, and the ranges $1/50$, $1/25$ and $1/12$.
+
+**Paper.** For $f(x)=1/2+x$ the largest count is a **strict local**
 minimum of the limiting loss for every fixed $c>0$. But for small
 fixed $c$ it loses to counts far below it. An AI agent refereed the
 paper arguments through the elementary range $c\le1/50$ and the local
