@@ -100,7 +100,8 @@ private theorem far_jump (hd : 0 < d) {j : ℕ} (hn : (j+1)*(8*d) ≤ D) (h : pi
   rw [show j*(8*d)+d+d*(s+t)-(j*(8*d)+d+d*s) = t*d by ring,Real.sqrt_mul (by linarith),← mul_assoc]
   exact h5
 
-private theorem no_jump (hd : 0 < d) (hσ : σ = 1 ∨ σ = -1) (hn : n*(8*d) ≤ D) :
+/-- The chance of no large increment on a stretch of n cells of width 8d. -/
+theorem no_jump (hd : 0 < d) (hσ : σ = 1 ∨ σ = -1) (hn : n*(8*d) ≤ D) :
     wiener.real {V | ¬Jump σ w d D 0 V} ≤ Real.exp (-(n*wiener.real (signed 1 2 w))) := by
   set q := wiener.real (signed 1 2 w)
   have h (i : ℕ) : wiener.real (piece (8*d) i ⁻¹' (far σ w d)ᶜ) ≤ 1-q := by
