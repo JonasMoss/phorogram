@@ -428,3 +428,8 @@ globs = ["NearZero.+"]
 name = "CountFits"
 srcDir = "oracle/lean"
 globs = ["CountFits.+"]
+
+[[lean_lib]]
+name = "BestWidth"
+srcDir = "oracle/lean"
+globs = ["BestWidth.+"]

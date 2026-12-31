@@ -125,15 +125,28 @@ separate the global bounds from the open test at one width and price.
 See the [verification commands](../notes/knot-noise.md#how-to-recheck-the-calculation)
 for the numerical checks.
 
-**The minimum itself** (Paper, checked by an independent AI agent). It
-[is attained](../notes/knot-noise.md#hindsight-over-all-widths-and-prices). Even choosing the width and price after
-seeing the true loss of every penalised fit gives the same limit $K_*$. The proof uses a
+**The minimum itself.** Some width and price attain $K_*$
+(**Lean**, [`best_attained`](../lean/BestWidth/Attained.lean)), because the loss is
+[continuous](../lean/BestWidth/Continuous.lean) and large at extreme widths and prices. So for
+$f=3x^2$ the penalised rule reaches its best limiting risk at some width $cn^{-1/3}$ and price
+(**Lean**, [`square_attained`](../lean/BestWidth/Density.lean)).
+
+Let $P(d,\lambda)$ be the best mean score per unit of length at slope one, least width $d$ and price $\lambda$.
+At $t=1$ the function $t^{1/3}P(dt^{-2/3},\lambda/t)$ has the loss as its derivative
+(**Lean**, [`risk_identity`](../lean/BestWidth/Identity.lean)). At price zero this says that the loss is
+$(P-2d\,\partial_dP)/3$ (**Lean**, [`risk_free`](../lean/BestWidth/Identity.lean)).
+At a best width and price the bias is at least one third of the loss
+(**Lean**, [`bias_third`](../lean/BestWidth/Curvature.lean)).
+
+The rest is **Paper**, checked by an independent AI agent. No human has read this.
+Even choosing the width and price after
+seeing the true loss of every penalised fit gives the [same limit](../notes/knot-noise.md#hindsight-over-all-widths-and-prices) $K_*$. The proof uses a
 [stationary law for the cuts](../notes/knot-noise.md#the-original-fit-with-data-chosen-width-and-price)
 and [strict slack above the floor](../notes/noise-response.md#which-bins-can-attain-the-floor).
-The [derivative of the fitting score](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives)
-in the width is strictly negative. It enters the risk exactly and gives
+At every price $P$ has a [derivative in the width](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives),
+and it is strictly negative. This gives
 [necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser).
-By a [curvature inequality](../notes/knot-noise.md#curvature-along-rays-of-prices) bias is more than one third of the risk there.
+The [bias inequality](../notes/knot-noise.md#curvature-along-rays-of-prices) is strict.
 
 **Why fitting the bins should cost more than $r_*$.** Cut selection changes both the width cost and the
 noise. The [noise difference can have either sign](../notes/knot-stein.md#noise-on-three-minimum-widths-with-moving-endpoints)
