@@ -1,6 +1,6 @@
 # The rate for many knots
 
-**Status.** Complete proofs on paper, written by an AI agent. Two other agents refereed them, one the [upper bound](../reviews/many-knots-upper-referee.md) (Theorems 1 and 3) and one the [lower bound](../reviews/many-knots-lower-referee.md) (Theorem 2). Neither found an error in a proof. Their small repairs are made here. No human has read the proofs, and nothing here is in Lean. This is M10 of [menu-plan.md](menu-plan.md). The simulation in section 6 (two linear densities, equal grids) agrees with both halves. For $n=10^3$ it also shows the break at $G\approx n$.
+**Status.** Complete proofs on paper, written by an AI agent. Two other agents refereed them, one the [upper bound](../reviews/many-knots-upper-referee.md) (Theorems 1 and 3) and one the [lower bound](../reviews/many-knots-lower-referee.md) (Theorem 2). Neither found an error in a proof. Their small repairs are made here. No human has read the proofs. Lean has only the case $G=\lfloor\lambda T\rfloor$ of the corollary with $\lambda$ fixed, see [there](#in-lean). This is M10 of [menu-plan.md](menu-plan.md). The simulation in section 6 (two linear densities, equal grids) agrees with both halves. For $n=10^3$ it also shows the break at $G\approx n$.
 
 Notation: $T=n^{1/3}$. $f$ is a density in $H^1[0,1]$, $Q=\int f'^2$, $V=\int|f'|\le\sqrt Q$, $M=\sup f$, so $1\le M\le1+\sqrt Q$. $X_1,\dots,X_n$ is the sample, $F_n$ and $F$ are the distribution functions and $E=F_n-F$. The loss of a partition $\pi$ is $L(\pi)=\int(H_\pi-f)^2$. $L_*$ is the infimum over all finite partitions, $L_S$ the infimum over those with knots in $S$, and $L_G=L_S$ for $S=\{0,\frac1G,\dots,1\}$. We always assume $0,1\in S$. Call $S$ **$d$-fine** if it meets every closed interval of length $d$ in $[0,1]$.
 
@@ -31,6 +31,8 @@ $$\mathbb E(L_S-L_*)\ge c\,(nG)^{-1/2}.$$
 
 **Corollary.** For every $f\in H^1[0,1]$ that is not uniform there are $0<c_f\le C_f$ and $n_f$ with
 $$c_f(G/T)^{-1/2}\le n^{2/3}\,\mathbb E(L_G-L_*)\le C_f(G/T)^{-1/2}\qquad(n\ge n_f,\ T\le G\le n).$$
+
+<a id="in-lean"></a>**Lean** for a part ([`excess_order`](../lean/MenuLower/Order.lean)): *for $f\in H^1[0,1]$ not uniform there are $c,K>0$ such that for all large $\lambda$ and then all $n\ge n_0(\lambda)$, with $G=\lfloor\lambda T\rfloor$, $\mathbb EL_G-\mathbb EL_*\le K(nG)^{-1/2}$, and $\mathbb EL_S-\mathbb EL_*\ge c(nG)^{-1/2}$ for every menu $S$ of $G$ points besides $0,1$.* This follows from the limits for fixed $\lambda$, not from the proofs below. Theorems 1 to 3 for $G\gg T$ are **Paper**. They need bounds that are uniform in $G/T$, and the limits give none.
 
 **Theorem 3 (beyond $n$).** (a) $\mathbb E(L_G-L_*)\le\frac Kn\bigl(\frac nG\bigr)^{1/100}$ for $G\ge n$. (b) With probability at least $1-Mn^2/G$, $L_G-L_*\le K/G$. Also $\mathbb E(L_G-L_*)\le Kn^2/G$. $K$ depends only on $Q$.
 
