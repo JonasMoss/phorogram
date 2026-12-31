@@ -7,14 +7,15 @@ import SmallClaims.ManyBins
 import SmallClaims.WidthLoss
 import SmallClaims.MenuCount
 import SmallClaims.AicEmpty
+import SmallClaims.TwoDerivs
 import AttainmentExample
 import ClosePair.Pair
 import Mathlib.Tactic
 
 /-! Audit of short claims in the entries: a constant added to a pilot, the gap with fixed cuts,
 the likelihood loss with an empty bin and at the AIC choice, the two ends of the curve E(r), the limit on the number of
-bins, the numbers t₂ and t₄ for prices, the loss at a width and a price for a line, and the size of
-nearly best menus. `AllCutsCheck.lean` has greedy
+bins, the numbers t₂ and t₄ for prices, the loss at a width and a price for a line, the size of
+nearly best menus, and a bounded second derivative for equal bins. `AllCutsCheck.lean` has greedy
 splitting with all cuts on offer. Run with
 `lake env lean oracle/lean/SmallClaimsCheck.lean`. The examples use the density 1/2 + x. -/
 
@@ -41,6 +42,8 @@ noncomputable section
 #print axioms width_loss
 #print axioms menu_count
 #print axioms even_menu_near
+#print axioms unit_of_second
+#print axioms unit_of_lipschitz
 
 theorem ramp_pos : ∀ x ∈ Icc (0:ℝ) 1, 0 < density x := fun x hx => by
   unfold density; linarith [hx.1]
@@ -112,3 +115,24 @@ example {L : ℝ} (hL : 2 ≤ L) (W : Penalised.Local.Path) :
   obtain ⟨l, h1, h2⟩ := BestWidth.best_attained' (by norm_num : (0:ℝ) < 2) hL 1 0 W
   exact ⟨l, h1, fun k hk => by
     rw [h2, add_zero]; exact BestWidth.best_le (by norm_num) hL 1 0 W hk⟩
+
+/-- The density 6x(1-x) has second derivative -12, so it satisfies (A) and (S). -/
+example : RegularSecond.UnitDensity ((Icc (0:ℝ) 1).indicator fun x => 6*x*(1-x)) fun x => 6-12*x := by
+  have e : EqOn ((Icc (0:ℝ) 1).indicator fun x => 6*x*(1-x)) (fun x => 6*x*(1-x)) (Icc 0 1) :=
+    fun x hx => indicator_of_mem hx _
+  refine unit_of_second (f'' := fun _ => -12) (K := 12) (fun x hx => indicator_of_notMem hx _)
+    (indicator_nonneg fun x hx => mul_nonneg (by linarith [hx.1]) (by linarith [hx.2])) ?_
+    (fun x hx => ?_) (fun x _ => ?_) (fun _ _ => by norm_num) ⟨0, by simp, by simp⟩
+  · rw [intervalIntegral.integral_congr (g := fun x => 6*x-6*x^2) fun x hx => by
+      rw [uIcc_of_le zero_le_one] at hx; rw [e hx]; ring]
+    rw [intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
+      (Continuous.intervalIntegrable (by fun_prop) _ _), intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_const_mul, integral_id, integral_pow]
+    norm_num
+  · have h : HasDerivAt (fun x : ℝ => 6*x*(1-x)) (6-12*x) x := by
+      have := ((hasDerivAt_id x).const_mul 6).mul ((hasDerivAt_id x).const_sub 1)
+      refine this.congr_deriv ?_
+      simp only [id]; ring
+    exact h.hasDerivWithinAt.congr e (e hx)
+  · have := ((hasDerivAt_id x).const_mul 12).const_sub 6
+    exact (this.congr_deriv (by norm_num)).hasDerivWithinAt

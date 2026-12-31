@@ -74,7 +74,7 @@ So $R^*$ is the expected loss of the best fixed count, and $R^*-\Gamma$ is that 
 * **(S)** For some $A$ and all $0<t\le1$, $\int_0^{1-t}(f'(x+t)-f'(x))^2dx\le At$. Kinks are allowed. Jumps in $f$ are not.
 * **(P)** $f\ge\varepsilon$ on $[0,1]$ for some $\varepsilon>0$.
 
-A nonconstant density with a bounded second derivative satisfies (A) and (S). The endpoints may have any height. In Lean, (A) and (S) together are
+A nonconstant density with a bounded second derivative on $[0,1]$ satisfies (A) and (S) (**Lean**, [`unit_of_second`](lean/SmallClaims/TwoDerivs.lean)). The endpoints may have any height. In Lean, (A) and (S) together are
 [`UnitDensity`](lean/RegularSecond/GoalsUnit.lean).
 
 #### Likelihood

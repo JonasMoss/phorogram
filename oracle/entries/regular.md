@@ -22,7 +22,7 @@ $$
 $R^*$ is the loss of the best number of bins fixed beforehand and $\Gamma_n$ is the **hindsight gain**. The [common table](../README.md#symbols) has the symbols shared by all entries. The conditions are
 
 * **(A)** $f\in H^1[0,1]$ is not constant.
-* **(S)** For some $a$ and all $0<t\le1$, $\int_0^{1-t}(f'(x+t)-f'(x))^2dx\le at$. Kinks are allowed. A bounded second derivative is enough.
+* **(S)** For some $a$ and all $0<t\le1$, $\int_0^{1-t}(f'(x+t)-f'(x))^2dx\le at$. Kinks are allowed. A bounded second derivative on $[0,1]$ is enough (Lean, [`unit_of_second`](../lean/SmallClaims/TwoDerivs.lean)).
 
 With $m_0=(\frac n6\int f'^2)^{1/3}$, the scale of the gain is
 $$
