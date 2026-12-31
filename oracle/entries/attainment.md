@@ -346,8 +346,35 @@ only cut near such points. The mean sum of $\ell^3$ over the gaps between them t
 exact count of the observations in $n$ cells of equal probability. No estimator beats
 $(1-o(1))b_n^2/12$ for both signs, since the two sample laws merge. No human has read this proof.
 
-**Paper** ([weak trends](../notes/weak-trends.md), two AI reviews). In the limit the oracle splits
-$[0,1]$ at the zeros of a Brownian bridge. The note also treats other shapes and grids.
+**Lean** ([`shape_limit`](../lean/WeakTrend/ShapeLimit.lean), [`cross_oracle`](../lean/WeakTrend/ShapeLimit.lean),
+[`shape_ratio`](../lean/WeakTrend/ShapeRatio.lean)). The same holds for other shapes. Take the densities
+$1\pm b_nh$ with $\int_0^1h=0$, where $h$ is Lipschitz and not zero on $[0,1]$, and $b_n$ is as above. Then the risk of
+the free oracle is $(D(h)+o(1))b_n^2$ and the best worst-case ratio tends to $\int h^2/D(h)$. One bin attains it. Here
+$$
+D(h)=\int_{0<s<t<1}\operatorname{Var}_{(s,t)}(h)\,\frac{ds\,dt}{2\pi\sqrt{s(t-s)(1-t)}}>0,
+$$
+and $\operatorname{Var}_{(s,t)}(h)$ is the variance of $h$ at a uniform point of $(s,t)$. For the line $D=1/60$.
+The oracle splits $[0,1]$ where the empirical and the true distribution function agree: the histogram with exactly these
+cuts has the same loss up to $o(b_n^2)$ in mean. No human has read this proof.
+
+**Lean** ([`grid_one`](../lean/WeakTrend/Grid.lean), [`grid_risk`](../lean/WeakTrend/Grid.lean)). On a coarse
+grid the oracle gains nothing. Let the cuts be multiples of $1/G$, let $n$ divide $G$, and let $h$ have Lipschitz constant $K$.
+If $|b_n|KG\le4$, then for every sample no histogram on the grid is closer to $1+b_nh$ than one bin. A bin can only
+have an excess mass that is a multiple of $1/G$, and moving one unit between two bins costs more than it gains. No human has read
+this proof.
+
+**Lean** ([`gaps_bridge`](../lean/WeakTrend/BridgeMean.lean), [`bridge_loss`](../lean/WeakTrend/BridgeMean.lean),
+[`free_prob`](../lean/WeakTrend/Bridge.lean)). In the limit these cuts are the zeros of a Brownian bridge.
+Take the bin of this histogram that contains an independent uniform point. It converges in law to the
+interval between two zeros of the bridge that contains such a point. This interval has the density
+$1/(2\pi\sqrt{s(t-s)(1-t)})$ above, and $D(h)$ is the mean of $\int(h-\bar h)^2$, where $\bar h$ is the mean of $h$ between
+two neighbouring zeros. The density follows from the probability $\frac2\pi\arcsin\sqrt{s(1-t)/(t(1-s))}$ that the
+bridge has no zero in $[s,t]$. No human has read this proof.
+
+**Paper** ([weak trends](../notes/weak-trends.md), two AI reviews). The loss of the oracle divided by $b_n^2$ converges in law to the
+loss between the zeros of one bridge. The limits also hold for continuous $h$ and for grids with
+$b_nG\to\infty$. For the line and $n\mid G$ the bound $4$ is sharp: if $b_nG\to c$ with $4<c<\infty$, the ratio tends to a
+number strictly above $1$.
 
 ## Finite samples and open questions
 
