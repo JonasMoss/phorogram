@@ -363,6 +363,11 @@ srcDir = "oracle/lean"
 globs = ["BinNumber.+"]
 
 [[lean_lib]]
+name = "CountCurve"
+srcDir = "oracle/lean"
+globs = ["CountCurve.+"]
+
+[[lean_lib]]
 name = "Greedy"
 srcDir = "oracle/lean"
 globs = ["Greedy.+"]

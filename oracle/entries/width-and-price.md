@@ -274,11 +274,11 @@ near-maximisers. Put $B=L+\frac53\log L$.
 ### 4. Choosing the number of bins: AIC and hindsight
 
 Instead of a price one can choose the number of bins $k$, taking the best fit for each $k$. This has an entry of its own,
-[Choosing the number of fitted bins with a corrected AIC](bin-number.md). In short, for least squares (Paper, AI-refereed):
+[Choosing the number of fitted bins with a corrected AIC](bin-number.md). In short, for least squares (Paper, AI-refereed, except where marked):
 
 * AIC corrects the score as if the cuts were fixed in advance. That is the price $\lambda=2$ above, and too little for fitted cuts.
 * With the exact expected gap between test and training score as correction, AIC [does as well as hindsight over $k$](bin-number.md#2-when-does-the-perfect-correction-match-hindsight)
-  to first order, if $w\to0$ and $n^2w\to\infty$. [One sample can replace the exact correction](bin-number.md#3-can-one-sample-estimate-the-correction).
+  to first order, if $w\to0$ and $n^2w\to\infty$ (Lean if also $\liminf n^{1/3}w>0$). [One sample can replace the exact correction](bin-number.md#3-can-one-sample-estimate-the-correction).
 * If $w$ is much smaller than $n^{-1/3}$, [hindsight over $k$ itself](bin-number.md#5-when-is-hindsight-itself-poor) loses to equal bins by a diverging factor.
 
 **A number is a price.** The best fit at an ordinary price $p$ per bin is also the best fit for its own number of bins. Conversely, in the limit every
@@ -287,7 +287,7 @@ Let $n^{1/3}w\to c>0$ and $kw\to z\in(0,1)$, let $f$ be positive, $C^1$ and not 
 [the proof](../notes/count-optimism.md#the-count-curve). A price for $z$ is any real $p$ that maximises $\ell(p)-pz$. With such a $p$, the expected squared error of the best fit with $k$ bins, times $n^{2/3}$, tends to
 $$\frac1c\int_0^1f\;\mathcal C\Bigl(c^{3/2}\frac{f'}{\sqrt f},\frac pf\Bigr)$$
 (Paper, [refereed](../reviews/perfect-cic-referee.md) by an AI agent). This is Theorem 1 with the price $p/f(x)$ in place of $\lambda$, and with $\mathcal C$ extended to negative prices. In Lean:
-prices exist for Brownian motion with one slope ([`support_interior`](../lean/HistogramAIC/Support.lean)), and $\mathcal C$ is the derivative of the optimal score at
+for every $z\in(0,1)$ some $p$ maximises $\ell(p)-pz$, with $\ell$ given by its formula in the proof ([`Profile.support`](../lean/CountCurve/CurveEnds.lean)), and $\mathcal C$ is the derivative of the optimal score at
 prices of both signs ([`brownian_deriv_signed`](../lean/Penalised/BrownianPeak.lean)).
 
 **In the local model** (Brownian motion with slope one, bins of length at least $\delta$) the best number has loss $\sim\kappa\Lambda^{2/3}$ per unit of length as $\delta\to0$, with

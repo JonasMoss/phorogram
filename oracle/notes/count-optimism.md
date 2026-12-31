@@ -38,15 +38,16 @@ not need. Section 2 gives the limiting regret for a fixed versus a free
 split and explains why one versus two bins is an easier comparison.
 
 **With growing counts, perfect CIC matches hindsight to first order**
-in the least-squares setting of section 6. This is a paper proof for
+in the least-squares setting of section 6. The ratio of expected losses
+is in Lean ([`perfect_matches`](../lean/CountCurve/Main.lean)) for
 strictly positive nonconstant $C^1$ densities, all feasible counts and
 minimum width $w\to0$ with $n^{1/3}w$ tending to a positive constant
 or to infinity. It uses exact expected optimism at each count. The
-proof includes a limit formula at the maximum count. For the linear
+paper proof also gives the limit of the loss, with a formula at the maximum count (Paper). For the linear
 density that count is [locally best](#does-perfect-cic-take-the-largest-count)
 in the limit but loses for small positive width constants (Paper).
 The Brownian derivative at signed prices and the final selection
-bound are in Lean.
+bound of the paper proof are in Lean too.
 
 **One split of the sample** suffices to estimate the correction when
 $n^{1/3}w$ tends to a positive finite constant (Paper). See
@@ -83,7 +84,7 @@ cluster argument, and found no gap ([sections 6 and 7](../reviews/perfect-cic-re
 [three further AI reports](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d). [Section 2](../reviews/fixed-count-cic-referee.md)
 is refereed too. Sections 3 and 4 are unrefereed drafts, except the formulas for the linear density. The literature
 check is incomplete. Build the Lean results with* `lake build HistogramAIC`
-*from the repository root,* `lake build FactorFour` *for section 2, and* `lake build ClosePair` *for the failure in section 7.*
+*from the repository root,* `lake build FactorFour` *for section 2,* `lake build CountCurve` *for section 6, and* `lake build ClosePair` *for the failure in section 7.*
 
 ## 1. Three problems with different targets
 
@@ -873,7 +874,10 @@ so that the remaining blocks see the full density profile.
 
 ### The result
 
-**Paper.** Let $f$ be a strictly positive, nonconstant $C^1$ probability
+**Lean** for the ratio of expected losses, [`perfect_matches`](../lean/CountCurve/Main.lean), for all $w\to0$ with $\liminf n^{1/3}w>0$.
+**Paper** for the limits below, [AI-refereed](../reviews/perfect-cic-referee.md).
+
+Let $f$ be a strictly positive, nonconstant $C^1$ probability
 density on $[0,1]$. The derivative can vanish or change sign. Let
 $w=w_n$ satisfy $n^{1/3}w\to c\in(0,\infty)$ and $T=1/w$.
 Use least squares and empirical heights. At **each** count
@@ -901,8 +905,27 @@ The same proof applies to section 5 with $\theta\ne0$,
 $T\to\infty$, cost tolerance $o(T)$, training cost $S$, loss $D$,
 correction $E(D-S)$ and normalisation $1/T$ in place of $nw$. The proof
 below treats both experiments together. It uses the signed derivative
-in Lean. The uniform stochastic bounds and their assembly for these
-experiments are paper arguments.
+in Lean. Its uniform stochastic bounds and their assembly for these
+experiments are paper arguments. The Lean proof of the ratio goes another way.
+
+### How the Lean proof of the ratio differs
+
+The files are in [oracle/lean/CountCurve](../lean/CountCurve/Main.lean). Write $G_k$ for the realised gap $D_k-S_k$, divided by $T$.
+The ratio needs only that the differences $G_k-G_l$ become deterministic, for all $k,l\ge\delta T$ at once.
+It does not need the limits $s,d$ or supporting prices.
+
+* **All counts at once** ([`Control`](../lean/CountCurve/Row.lean)). One random variable with a bounded second moment controls the gap
+  and the loss of every partition with widths at least $w$. This replaces (3) and (4).
+* **Wide bins** ([`ratio_wide`](../lean/CountCurve/WideRegime.lean)). If $nw^3\to\infty$, that bound alone gives the ratio.
+* **Critical widths** ([`ratio_critical`](../lean/CountCurve/CriticalRegime.lean)). If $n^{1/3}w\to c>0$, it reduces the claim to the settled differences.
+* **Settled differences** ([`settle`](../lean/CountCurve/Settle.lean)). Cut $[0,1]$ into blocks of width $Jw$ and couple each to its own Brownian motion.
+  Take a finite ladder of prices $p$ and the weights $q\in\{0,\pm\eta\}$ of the loss. The sum over the blocks of the least score plus $q$ times loss plus $p$ per bin is
+  a lower bound for every partition, up to small errors.
+* **An exact count without reserve blocks** ([`sweep`](../lean/CountCurve/Sweep.lean)). For the upper bound at a given $k$, lower the price block by block along the ladder.
+  The number of bins changes by a bounded amount at each switch, so some switch hits $k$ up to one block. Equal bins in the short strip at the
+  right end make it exact ([`build`](../lean/CountCurve/Split.lean)).
+* **The largest counts** ([`packed_low`](../lean/CountCurve/PackedMean.lean)). At very negative prices the cost of a block is close to that of the unit grid.
+  This is affine in $q$ on average, so one small $\eta$ serves all prices ([`Profile.tilt_all`](../lean/CountCurve/CurveEnds.lean)). No separate argument at $k=T$ is needed.
 
 ### The count curve
 
@@ -1815,7 +1838,7 @@ leave the location of any transition for real cuts open.
 
 ### Larger minimum widths
 
-**Paper.** Still assume $f>0$ nonconstant and $C^1$. If $w\to0$
+**Paper** for the limits. The ratio is in Lean, see [the result](#the-result). Still assume $f>0$ nonconstant and $C^1$. If $w\to0$
 and $n^{1/3}w\to\infty$, the same three losses divided by $w^2$
 converge to $\int_0^1 f'(x)^2\,dx/12$ (in $L^1$ for the random
 losses). Use the same accuracy requirement or, more generally,
@@ -1917,12 +1940,10 @@ and `/tmp/full-cic`.
 
 ### Next Lean steps
 
-For fixed count, extend the two-bin proof to several coupled split
-locations and formalise the tied comparison in section 2. For growing
-counts, formalise the block averages in (5), then the distributed
-reserve and the phase estimate at saturation. The remaining step is
-to instantiate the full-range bound with the empirical estimates (1)
-and (4).
+For fixed count, formalise the tied comparison in section 2. For growing
+counts the ratio is done. The limits $s,d$ and $d_*$ of the scores and losses remain:
+combine the block costs of [Frame](../lean/CountCurve/Frame.lean) with the
+[limiting curve](../lean/CountCurve/Curve.lean) at the supporting price ([`Profile.support`](../lean/CountCurve/CurveEnds.lean)).
 
 ## 7. Perfect CIC below the cube-root width
 

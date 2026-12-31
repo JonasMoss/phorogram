@@ -54,7 +54,7 @@ Least squares, except where noted.
 
 | Rule for $k$ | Needs | Matches hindsight | Status |
 |:--|:--|:--|:--|
-| Perfect correction | $f$ | If $w\to0$ and $n^2w\to\infty$ | Paper, AI-refereed |
+| Perfect correction | $f$ | If $w\to0$ and $n^2w\to\infty$ | Lean if also $\liminf n^{1/3}w>0$. Otherwise Paper, AI-refereed |
 | [Closest to a spline](#one-score-for-every-width) | The sample | At every width | Lean |
 | [Two halves](#two-halves) | The sample | If $n^{1/3}w$ tends to a positive constant | Paper, AI-refereed |
 | [Charge the shortest bins](#without-a-smooth-estimate) | The sample | If $n^2w\le\log n$ | Paper, AI-refereed |
@@ -119,12 +119,15 @@ on the jump, and was 1.6 to 2.0 (Simulation, [table](../reviews/fixed-count-cic-
 
 ## 2. When does the perfect correction match hindsight?
 
-**Theorem 2** (Paper, AI-refereed). *Choose $\hat k$ by the perfect correction among all $k$ with $kw\le1$.*
+**Theorem 2.** *Choose $\hat k$ by the perfect correction among all $k$ with $kw\le1$.*
 
-1. *Let $f$ be smooth, $w\to0$ and $\liminf n^{1/3}w>0$. Let all scores be within a common $o(\frac1{nw})$ of the best. Then the rule matches hindsight.*
-2. *Let $f$ be piecewise smooth, $n^{1/3}w\to0$, and let all scores be within $\frac1n$ of the best. Then the rule matches hindsight if and only if $n^2w\to\infty$.*
+1. (Lean, [`perfect_matches`](../lean/CountCurve/Main.lean)) *Let $f$ be smooth, $w\to0$ and $\liminf n^{1/3}w>0$. Let all scores be within a common $o(\frac1{nw})$ of the best. Then the rule matches hindsight.*
+2. (Paper, AI-refereed) *Let $f$ be piecewise smooth, $n^{1/3}w\to0$, and let all scores be within $\frac1n$ of the best. Then the rule matches hindsight if and only if $n^2w\to\infty$.*
 
-So $w=n^{-1.9}$ is enough, far below the typical distance $\frac1n$ between observations.
+In part 1 the fits and $\hat k$ must be measurable functions of the sample. For every $0<w\le1$ and every positive tolerance they exist
+(Lean, [`exists_perfect`](../lean/CountCurve/Exists.lean)). The hypotheses hold for $f=\frac12+x$ and $w=(n+1)^{-1/3}$ (Lean, [example](../lean/CountCurve/Check.lean)).
+
+By part 2, $w=n^{-1.9}$ is enough, far below the typical distance $\frac1n$ between observations.
 
 **Why it works.** The corrected score is the mean loss at $k$ plus the random error of the training score around its mean. That error is an average over many nearly independent stretches of
 $[0,1]$, so it is small compared with the loss, for all $k$ at once.
@@ -134,10 +137,10 @@ enormous score. If it happens, the rule takes that fit, and the loss is so large
 at least $\frac53$. Hindsight has at most $\frac1{12}$, so the factor is at least 20 (Lean, [`perfect_fails`](../lean/ClosePair/Main.lean), [`factor_twenty`](../lean/ClosePair/Main.lean)).
 At $w=\frac1{100n^2}$ the factor is at least 19 (Paper, AI-refereed, [proof](../notes/count-optimism.md#a-width-where-perfect-cic-fails)).
 
-*Proofs and checks.* [Part 1](../notes/count-optimism.md#6-perfect-cic-over-all-feasible-counts) and the widths in part 2
+*Proofs and checks.* The paper proof of [part 1](../notes/count-optimism.md#6-perfect-cic-over-all-feasible-counts) also gives the limit of the loss. The [Lean proof](../notes/count-optimism.md#how-the-lean-proof-of-the-ratio-differs) is shorter and does not. That paper proof and the widths in part 2
 [down to about $\frac1n$](../notes/count-optimism.md#7-perfect-cic-below-the-cube-root-width) had one AI referee each ([reports](../reviews/perfect-cic-referee.md)). The notes say that two referees read the
 [threshold](../notes/count-optimism.md#8-the-threshold-for-perfect-cic) and the [sparse case](../notes/fit-then-count.md#6-sparse-counts-and-exceptional-clusters) it uses, but
-those reports were not kept. Of the positive half, only the last step is formalized (Lean, conditional on uniform bounds on the scores:
+those reports were not kept. Of the positive half of part 2, only the last step is formalized (Lean, conditional on uniform bounds on the scores:
 [`Row.oracle_limit`](../lean/HistogramAIC/FullRange.lean), [`Clusters.selected_mean`](../lean/HistogramAIC/Clusters.lean)).
 
 **Slow in practice** (Simulation, [table](../notes/count-optimism.md#a-finite-sample-check)). For $f=\frac12+x$, $w=n^{-1/3}$ and cuts on a mesh of $w/4$, the rule with a
