@@ -13,7 +13,7 @@ open AllowedBins AllowedBins.CutTree SharpRisk Penalised TwoNormal PricedTree
 variable {f g : ℝ → ℝ} {n : ℕ} {X : Fin n → ℝ} {F : ℝ → ℝ → ℝ} {η l r τ : ℝ} {t : CutTree}
 
 /-- The bias removed by the cuts of narrow bins. -/
-theorem low_bias (hf : Dens f g) (hη : 0 < η) (ht : t.Balanced η) (hlr : l < r) (hτ : 0 < τ) :
+theorem low_bias (hf : Dens f g) (hη : 0 < η) (ht : t.Balanced η) (hlr : l < r) :
     lowSum τ (fun x c y => -change (fun e => bias f e.1 e.2) x c y) t l r ≤ τ^2*∫ x in l..r, g x^2 := by
   have nn (l r : ℝ) (h : l < r) : 0 ≤ ∫ x in l..r, g x^2 :=
     intervalIntegral.integral_nonneg_of_forall h.le fun _ => sq_nonneg _
@@ -96,7 +96,7 @@ theorem few_bins (s : Score) (hf : Dens f g) (hF : Away F η) {price w v A B : �
         exact hcut x y a b c e) hF.one hη ht h01
     rwa [lowSum_smul, lowSum_add (φ := fun x c y => E x y (num X (Ico x c)) (num X (Ico c y)))
       (ψ := fun x c y => n*-change (fun e => bias f e.1 e.2) x c y), lowSum_smul] at h
-  have h3 : b ≤ τ^2*slopeEnergy g := low_bias hf hη hbal h01 hτ
+  have h3 : b ≤ τ^2*slopeEnergy g := low_bias hf hη hbal h01
   have h4 : P - v*low ≤ total F τ (fun x y => best F E v J x y (seen F X J x y)) k 0 1 := by
     have h := lowSum_total (v := v) X hF E ht h01 hJ (by simpa using hk : (1-η)^k*(1-0) ≤ τ)
     have h5 := lowSum_add (φ := fun x c y => E x y (num X (Ico x c)) (num X (Ico c y))) (ψ := fun _ _ _ => 1) 1 (-v) τ t 0 1

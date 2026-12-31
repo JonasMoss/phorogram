@@ -85,8 +85,8 @@ theorem hit_split {x l c r : ℝ} (h1 : l < c) (h2 : c < r) : hit x l c + hit x 
 
 /-- The blocks inside [x₁,x₂] have total width almost x₂-x₁. -/
 theorem total_ge (h : Away F η) (hτ : 0 < τ) {x₁ x₂ g : ℝ} (hg : 0 ≤ g) (hlr : l < r)
-    (hk : (1-η)^k*(r-l) ≤ τ) (hG : ∀ x y, l ≤ x → x < y → y ≤ r → y-x ≤ τ → 0 ≤ G x y)
-    (hG' : ∀ x y, l ≤ x → x < y → y ≤ r → y-x ≤ τ → x₁ ≤ x → y ≤ x₂ → g ≤ G x y) :
+    (h0 : η*τ ≤ r-l) (hk : (1-η)^k*(r-l) ≤ τ) (hG : ∀ x y, l ≤ x → x < y → y ≤ r → y-x ≤ τ → 0 ≤ G x y)
+    (hG' : ∀ x y, l ≤ x → x < y → y ≤ r → η*τ ≤ y-x → y-x ≤ τ → x₁ ≤ x → y ≤ x₂ → g ≤ G x y) :
     g*max 0 (min r x₂ - max l x₁) ≤ τ*(total F τ G k l r + g*(hit x₁ l r + hit x₂ l r)) := by
   have base (l r : ℝ) (hlr : l < r) (hc : r-l ≤ τ) (a : 0 ≤ G l r) (b : x₁ ≤ l → r ≤ x₂ → g ≤ G l r) :
       g*max 0 (min r x₂ - max l x₁) ≤ τ*(G l r + g*(hit x₁ l r + hit x₂ l r)) := by
@@ -116,16 +116,17 @@ theorem total_ge (h : Away F η) (hτ : 0 < τ) {x₁ x₂ g : ℝ} (hg : 0 ≤ 
   induction k generalizing l r with
   | zero =>
     have hc : r-l ≤ τ := by simpa using hk
-    exact base l r hlr hc (hG _ _ le_rfl hlr le_rfl hc) (hG' _ _ le_rfl hlr le_rfl hc)
+    exact base l r hlr hc (hG _ _ le_rfl hlr le_rfl hc) (hG' _ _ le_rfl hlr le_rfl h0 hc)
   | succ k ih =>
     unfold total; split_ifs with hc
-    · exact base l r hlr hc (hG _ _ le_rfl hlr le_rfl hc) (hG' _ _ le_rfl hlr le_rfl hc)
-    · obtain ⟨h1, h2, -, -, h5, h6⟩ := h.halves hlr
+    · exact base l r hlr hc (hG _ _ le_rfl hlr le_rfl hc) (hG' _ _ le_rfl hlr le_rfl h0 hc)
+    · obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h.halves hlr
+      have k0 := mul_le_mul_of_nonneg_left (not_le.1 hc).le h.pos.le
       have q0 : 0 ≤ (1-η)^k := pow_nonneg (by linarith [h.lt_one]) k
       have e : (1-η)^k*((1-η)*(r-l)) ≤ τ := by rw [← mul_assoc, ← pow_succ]; exact hk
-      have a := ih h1 ((mul_le_mul_of_nonneg_left h5 q0).trans e)
+      have a := ih h1 (k0.trans h3) ((mul_le_mul_of_nonneg_left h5 q0).trans e)
         (fun x y a b c => hG x y a b (c.trans h2.le)) (fun x y a b c => hG' x y a b (c.trans h2.le))
-      have b := ih h2 ((mul_le_mul_of_nonneg_left h6 q0).trans e)
+      have b := ih h2 (k0.trans h4) ((mul_le_mul_of_nonneg_left h6 q0).trans e)
         (fun x y a b c => hG x y (h1.le.trans a) b c) (fun x y a b c => hG' x y (h1.le.trans a) b c)
       have s1 := hit_split (x := x₁) h1 h2
       have s2 := hit_split (x := x₂) h1 h2
