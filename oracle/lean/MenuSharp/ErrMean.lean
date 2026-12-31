@@ -18,7 +18,7 @@ namespace OracleCount.MenuSharp
 open SharpRisk MeshExcess PhiFinite
 open SharpCount.Mesh (best tot cst)
 
-variable {k N M : ℕ} {d e ρ s U Y h η Λ T A Kw : ℝ}
+variable {k N M : ℕ} {d e ρ s U Y h η η₁ Λ T A Kw : ℝ}
 
 theorem lint_sgn (b : Bool) (F : (ℕ → ℝ) → ℝ≥0∞) :
     ∫⁻ f, F (sgn b f) ∂gaussLaw = ∫⁻ f, F f ∂gaussLaw := by
@@ -85,9 +85,9 @@ theorem err_mean {J₁ L n H R m : ℕ} (hk : 0 < k) (hd : 0 < d) (he : 0 < e) {
     (h3 : ∀ c < m, gaussLaw {g | ¬ Quiet (k*d) Y (c*N) g} ≤ y₃)
     (h4 : ∀ c < m, gaussLaw {f | BadFar d T A Kw k N J₁ L n c f} ≤ y₄)
     (h5 : ∀ f, (((Finset.range m ×ˢ (Finset.univ : Finset Bool)).filter fun y =>
-        BadCalm d e ρ Y η Λ k N M H R (K f) y.1 (sgn y.2 f)).card : ℝ≥0∞) ≤ bad f) :
+        BadCalm d e ρ Y η η₁ Λ k N M H R (K f) y.1 (sgn y.2 f)).card : ℝ≥0∞) ≤ bad f) :
     ∫⁻ f, ∑ y ∈ Finset.range m ×ˢ (Finset.univ : Finset Bool),
-        winErr d e ρ s U Y h η Λ T A Kw k N M H R J₁ L n (K f) y.1 (sgn y.2 f) ∂gaussLaw ≤
+        winErr d e ρ s U Y h η η₁ Λ T A Kw k N M H R J₁ L n (K f) y.1 (sgn y.2 f) ∂gaussLaw ≤
       ENNReal.ofReal T*(2*(m*y₁ + y₂)) +
         ENNReal.ofReal T*ENNReal.ofReal U*(2*(m*(y₃ + y₄)) + ∫⁻ f, bad f ∂gaussLaw) := by
   have hk0 : (0:ℝ) < k := by exact_mod_cast hk
@@ -112,12 +112,12 @@ theorem err_mean {J₁ L n H R m : ℕ} (hk : 0 < k) (hd : 0 < d) (he : 0 < e) {
   have n1 : Measurable G₁ := Finset.measurable_fun_sum _ fun y _ => (m1 y.1).comp (mg.comp (ms y.2))
   have n2 : Measurable G₂ := Finset.measurable_fun_sum _ fun y _ =>
     ((m2 y.1).comp (mg.comp (ms y.2))).add ((m3 y.1).comp (ms y.2))
-  have pt (f : ℕ → ℝ) : ∑ y ∈ Y', winErr d e ρ s U Y h η Λ T A Kw k N M H R J₁ L n (K f) y.1
+  have pt (f : ℕ → ℝ) : ∑ y ∈ Y', winErr d e ρ s U Y h η η₁ Λ T A Kw k N M H R J₁ L n (K f) y.1
       (sgn y.2 f) ≤ ENNReal.ofReal T*G₁ f + ENNReal.ofReal T*ENNReal.ofReal U*(G₂ f + bad f) := by
-    have e1 : ∀ y ∈ Y', winErr d e ρ s U Y h η Λ T A Kw k N M H R J₁ L n (K f) y.1 (sgn y.2 f) =
+    have e1 : ∀ y ∈ Y', winErr d e ρ s U Y h η η₁ Λ T A Kw k N M H R J₁ L n (K f) y.1 (sgn y.2 f) =
         ENNReal.ofReal T*F₁ y.1 (groupSum k (sgn y.2 f)) + ENNReal.ofReal T*ENNReal.ofReal U*
           ((F₂ y.1 (groupSum k (sgn y.2 f)) + F₃ y.1 (sgn y.2 f)) +
-            if BadCalm d e ρ Y η Λ k N M H R (K f) y.1 (sgn y.2 f) then 1 else 0) := by
+            if BadCalm d e ρ Y η η₁ Λ k N M H R (K f) y.1 (sgn y.2 f) then 1 else 0) := by
       intro y _
       have e2 : F₂ y.1 (groupSum k (sgn y.2 f)) =
           if Quiet (k*d) Y (y.1*N) (groupSum k (sgn y.2 f)) then 0 else 1 := by

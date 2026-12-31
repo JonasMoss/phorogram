@@ -63,21 +63,21 @@ theorem blockOsc_mean : ∃ C : ℝ, 0 < C ∧ ∀ (d : ℝ) (H c : ℕ), 0 < d 
     _ = _ := by push_cast; ring
 
 /-- **The mean number of windows with a bad knot.** -/
-theorem bad_mean : ∃ C : ℝ, 0 < C ∧ ∀ {d η Λ ϑ A : ℝ} {R H m : ℕ} {X V : (ℕ → ℝ) → ℝ}, 0 < d →
-    0 < R → 0 < H → 0 < η → 0 < Λ → H*d ≤ 1 → 1 ≤ d*m → Integrable X gaussLaw → Integrable V gaussLaw →
+theorem bad_mean : ∃ C : ℝ, 0 < C ∧ ∀ {d η η₁ Λ ϑ A : ℝ} {R H m : ℕ} {X V : (ℕ → ℝ) → ℝ}, 0 < d →
+    0 < R → 0 < H → 0 < η → 0 < η₁ → 0 < Λ → H*d ≤ 1 → 1 ≤ d*m → Integrable X gaussLaw → Integrable V gaussLaw →
     (∀ f, 0 ≤ X f) → (∀ f, 0 ≤ V f) → ∫ f, X f ∂gaussLaw ≤ ϑ*(d*m) → ∫ f, V f ∂gaussLaw ≤ A*(d*m) →
-    ∫⁻ f, ENNReal.ofReal (H*d/η*X f + 12/(R*d*Λ^2)*V f +
+    ∫⁻ f, ENNReal.ofReal (H*d/η₁*X f + 12/(R*d*Λ^2)*V f +
         1/η^4*∑ c ∈ Finset.range (m/(2*H)+1), blockOsc d H c f^4) ∂gaussLaw ≤
-      ENNReal.ofReal ((H*d/η*ϑ + 12/(R*d*Λ^2)*A + C*(H*d)/η^4)*(d*m)) := by
+      ENNReal.ofReal ((H*d/η₁*ϑ + 12/(R*d*Λ^2)*A + C*(H*d)/η^4)*(d*m)) := by
   obtain ⟨C, hC, h⟩ := blockOsc_mean
-  refine ⟨2*C, by positivity, fun {d η Λ ϑ A R H m X V} hd hR hH hη hΛ hH1 hl iX iV pX pV hX hV => ?_⟩
+  refine ⟨2*C, by positivity, fun {d η η₁ Λ ϑ A R H m X V} hd hR hH hη hη₁ hΛ hH1 hl iX iV pX pV hX hV => ?_⟩
   have hHr : (0:ℝ) < H := by exact_mod_cast hH
   have hRr : (0:ℝ) < R := by exact_mod_cast hR
   have i3 : Integrable (fun f => ∑ c ∈ Finset.range (m/(2*H)+1), blockOsc d H c f^4) gaussLaw :=
     integrable_finsetSum _ fun c _ => (h d H c hd hH).1
-  have i12 : Integrable (fun f => H*d/η*X f + 12/(R*d*Λ^2)*V f) gaussLaw :=
+  have i12 : Integrable (fun f => H*d/η₁*X f + 12/(R*d*Λ^2)*V f) gaussLaw :=
     (iX.const_mul _).add (iV.const_mul _)
-  have i123 : Integrable (fun f => H*d/η*X f + 12/(R*d*Λ^2)*V f +
+  have i123 : Integrable (fun f => H*d/η₁*X f + 12/(R*d*Λ^2)*V f +
       1/η^4*∑ c ∈ Finset.range (m/(2*H)+1), blockOsc d H c f^4) gaussLaw := i12.add (i3.const_mul _)
   rw [← ofReal_integral_eq_lintegral_ofReal i123 (ae_of_all _ fun f => ?_)]
   swap
@@ -86,9 +86,9 @@ theorem bad_mean : ∃ C : ℝ, 0 < C ∧ ∀ {d η Λ ϑ A : ℝ} {R H m : ℕ}
       Finset.sum_nonneg fun c _ => by have := blockOsc_nonneg d H c f; positivity
     simp only [Pi.zero_apply]; positivity
   refine ENNReal.ofReal_le_ofReal ?_
-  have e : ∫ f, (H*d/η*X f + 12/(R*d*Λ^2)*V f +
+  have e : ∫ f, (H*d/η₁*X f + 12/(R*d*Λ^2)*V f +
       1/η^4*∑ c ∈ Finset.range (m/(2*H)+1), blockOsc d H c f^4) ∂gaussLaw =
-      H*d/η*∫ f, X f ∂gaussLaw + 12/(R*d*Λ^2)*∫ f, V f ∂gaussLaw +
+      H*d/η₁*∫ f, X f ∂gaussLaw + 12/(R*d*Λ^2)*∫ f, V f ∂gaussLaw +
         1/η^4*∑ c ∈ Finset.range (m/(2*H)+1), ∫ f, blockOsc d H c f^4 ∂gaussLaw := by
     rw [integral_add i12 (i3.const_mul _), integral_add (iX.const_mul _) (iV.const_mul _),
       integral_const_mul, integral_const_mul, integral_const_mul,
@@ -104,7 +104,7 @@ theorem bad_mean : ∃ C : ℝ, 0 < C ∧ ∀ {d η Λ ϑ A : ℝ} {R H m : ℕ}
     calc _ = ((m/(2*H)+1:ℕ):ℝ)*(H*d)*(C*(H*d)) := by ring
       _ ≤ 2*(d*m)*(C*(H*d)) := by gcongr
       _ = _ := by ring
-  calc _ ≤ H*d/η*(ϑ*(d*m)) + 12/(R*d*Λ^2)*(A*(d*m)) + 1/η^4*(2*C*(H*d)*(d*m)) := by gcongr
+  calc _ ≤ H*d/η₁*(ϑ*(d*m)) + 12/(R*d*Λ^2)*(A*(d*m)) + 1/η^4*(2*C*(H*d)*(d*m)) := by gcongr
     _ = _ := by ring
 
 end OracleCount.MenuSharp

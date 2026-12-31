@@ -54,8 +54,8 @@ theorem gain_num {Y x κ g E : ℝ} {α β s s' : ℝ} (hg : 0 ≤ g) (hE : 0 �
   linarith
 
 /-- **The gain at a kink.** -/
-theorem gain_at {p R H z t : ℕ} {s s' Y η x Λ : ℝ} (h : Close d W c K m p R H s s' Y η)
-    (hd : 0 < d) (hK : Part K m) (hσ : 2*η < (s'-s)*(H*d)) (hz : 2*H ≤ z) (hzR : 8*z ≤ R)
+theorem gain_at {p R H z t : ℕ} {s s' Y η η₁ x Λ : ℝ} (h : Close d W c K m p R H s s' Y η η₁)
+    (hd : 0 < d) (hK : Part K m) (hσ : 2*η₁ < (s'-s)*(H*d)) (hz : 2*H ≤ z) (hzR : 8*z ≤ R)
     (far : ∀ y, p ≤ y + R → y ≤ p + R → p + z ≤ y ∨ y + z ≤ p → 15*η < |W y - c y|)
     (ht1 : p ≤ t + z) (ht2 : t ≤ p + z) (hx : 0 ≤ x) (hx1 : x ≤ 2)
     (hsmall : 10*η + Y*(z*d) ≤ x/2*(R/2*d))

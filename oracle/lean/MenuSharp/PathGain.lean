@@ -48,10 +48,10 @@ theorem bins_sgn (b : Bool) (d : ℝ) (f : ℕ → ℝ) (K : Finset ℕ) (l r q 
   · rfl
 
 /-- What a window needs for its gain. The place τ is highest in the window c. -/
-structure GoodAt (d e ρ Y η Λ w T A s Kw : ℝ) (k N M H R J₁ L n : ℕ) (f : ℕ → ℝ) (K : Finset ℕ)
+structure GoodAt (d e ρ Y η η₁ Λ w T A s Kw : ℝ) (k N M H R J₁ L n : ℕ) (f : ℕ → ℝ) (K : Finset ℕ)
     (c i p j τ : ℕ) : Prop where
   mild : Mild (k*d) ρ Y (chain (k*d) e ∅ M (groupSum k f)) (c*N) N (groupSum k f) i p j
-  calm : Calm d f k M (chain (k*d) e ∅ M (groupSum k f)) K p H R η Λ
+  calm : Calm d f k M (chain (k*d) e ∅ M (groupSum k f)) K p H R η η₁ Λ
   kink : s ≤ kink (k*d) (groupSum k f) i p j
   under : Under (k*d) Kw w (c*N) N (groupSum k f)
   low : c*N ≤ τ
@@ -82,10 +82,10 @@ theorem mild_apart {R : ℕ} {P : Finset ℕ} {a a' : ℕ} {i p j i' p' j' : ℕ
   exact_mod_cast this
 
 /-- **The gains of all windows.** The index is the window and the sign. -/
-theorem path_gain {x η Λ w T A B s Kw : ℝ} {H R z J₁ L n : ℕ}
-    (S : Sizes d e ρ Y x η Λ w T A B s k N H R z J₁ L n) (hKw : 0 ≤ Kw) (hM : 0 < M)
+theorem path_gain {x η η₁ Λ w T A B s Kw : ℝ} {H R z J₁ L n : ℕ}
+    (S : Sizes d e ρ Y x η η₁ Λ w T A B s k N H R z J₁ L n) (hKw : 0 ≤ Kw) (hM : 0 < M)
     (hK : Part K (k*M)) (I : Finset (ℕ × Bool)) (i p j τ : ℕ × Bool → ℕ) (μ : ℕ × Bool → ℝ)
-    (hG : ∀ y ∈ I, GoodAt d e ρ Y η Λ w T A s Kw k N M H R J₁ L n (sgn y.2 f) K y.1
+    (hG : ∀ y ∈ I, GoodAt d e ρ Y η η₁ Λ w T A s Kw k N M H R J₁ L n (sgn y.2 f) K y.1
       (i y) (p y) (j y) (τ y))
     (hpos : ∀ y ∈ I, ∀ q ∈ K, q ≤ k*τ y + k*(2*J₁+6) → k*τ y ≤ q + k*(2*J₁+6) →
       fineX k (sgn y.2 f) q ≤ fineX k (sgn y.2 f) (k*τ y))

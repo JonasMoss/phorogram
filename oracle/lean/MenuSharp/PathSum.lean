@@ -33,18 +33,18 @@ theorem mild_count {δ e ρ Y : ℝ} {N M : ℕ} {g : ℕ → ℝ} (hδ : 0 < δ
 
 open scoped Classical in
 /-- The small terms of one window. -/
-def winErr (d e ρ s U Y h η Λ T A Kw : ℝ) (k N M H R J₁ L n : ℕ) (K : Finset ℕ) (c : ℕ)
+def winErr (d e ρ s U Y h η η₁ Λ T A Kw : ℝ) (k N M H R J₁ L n : ℕ) (K : Finset ℕ) (c : ℕ)
     (f : ℕ → ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal T * (nearVol (k*d) e ρ s U Y h ∅ N M c (groupSum k f) +
       missVol (k*d) e ρ s U Y h N M c (groupSum k f)) +
     ENNReal.ofReal T * ENNReal.ofReal U * ((if Quiet (k*d) Y (c*N) (groupSum k f) then 0 else 1) +
-      (if BadCalm d e ρ Y η Λ k N M H R K c f then 1 else 0) +
+      (if BadCalm d e ρ Y η η₁ Λ k N M H R K c f then 1 else 0) +
       (if BadFar d T A Kw k N J₁ L n c f then 1 else 0))
 
 /-- **All windows on one path.** -/
-theorem path_sum {d e ρ s s' U Y h x x' η Λ w T A Λ' Kw : ℝ} {k N M m H R z J₁ L n : ℕ}
+theorem path_sum {d e ρ s s' U Y h x x' η η₁ Λ w T A Λ' Kw : ℝ} {k N M m H R z J₁ L n : ℕ}
     {K : Finset ℕ} {f : ℕ → ℝ} {B : ℤ → Prop} {σ : ℤ}
-    (S : Sizes d e ρ Y x' η Λ w T A Λ' s' k N H R z J₁ L n) (hKw : 0 ≤ Kw) (hM : M = N*m) (hM0 : 0 < M)
+    (S : Sizes d e ρ Y x' η η₁ Λ w T A Λ' s' k N H R z J₁ L n) (hKw : 0 ≤ Kw) (hM : M = N*m) (hM0 : 0 < M)
     (hx0 : 0 ≤ x) (hx1 : x < 1) (hs : 0 ≤ s) (hh : 0 ≤ h) (hs' : s' ≤ (1-x)*s) (hN : 0 < N)
     (hKp : Part K (k*M)) (hKB : ∀ q ∈ K, q = 0 ∨ k*M ≤ q ∨ B (σ+q))
     (hO : ∀ b, ∀ c < m, OnePeak (c*N) N (groupSum k (sgn b f)))
@@ -58,7 +58,7 @@ theorem path_sum {d e ρ s s' U Y h x x' η Λ w T A Λ' Kw : ℝ} {k N M m H R 
           winLoss k (2*J₁+6) T B σ (y.1*N) N (groupSum k (sgn y.2 f)) (noise k (sgn y.2 f)) ≤
     ENNReal.ofReal (tot (cst d (SharpCount.Mesh.path d f)) K 0 (k*M)) +
       ENNReal.ofReal (2*√(k*d)) * ∑ y ∈ Finset.range m ×ˢ (Finset.univ : Finset Bool),
-        winErr d e ρ s U Y h η Λ T A Kw k N M H R J₁ L n K y.1 (sgn y.2 f) +
+        winErr d e ρ s U Y h η η₁ Λ T A Kw k N M H R J₁ L n K y.1 (sgn y.2 f) +
       ENNReal.ofReal ((2*x'*√(k*d)*T + Λ'*((2*J₁+6:ℕ)*(k*d)))*(2*(k*d*M/ρ))) := by
   classical
   have hk0 : (0:ℝ) < k := by exact_mod_cast S.hk
@@ -67,9 +67,9 @@ theorem path_sum {d e ρ s s' U Y h x x' η Λ w T A Λ' Kw : ℝ} {k N M m H R 
   set P : ℕ × Bool → ℝ≥0∞ := fun y => passVol (k*d) e ρ s U Y ∅ N M y.1 (groupSum k (sgn y.2 f))
   set W : ℕ × Bool → ℝ≥0∞ := fun y =>
     winLoss k (2*J₁+6) T B σ (y.1*N) N (groupSum k (sgn y.2 f)) (noise k (sgn y.2 f))
-  set E : ℕ × Bool → ℝ≥0∞ := fun y => winErr d e ρ s U Y h η Λ T A Kw k N M H R J₁ L n K y.1 (sgn y.2 f)
+  set E : ℕ × Bool → ℝ≥0∞ := fun y => winErr d e ρ s U Y h η η₁ Λ T A Kw k N M H R J₁ L n K y.1 (sgn y.2 f)
   let G (y : ℕ × Bool) (i p j τ : ℕ) : Prop :=
-    GoodAt d e ρ Y η Λ w T A s' Kw k N M H R J₁ L n (sgn y.2 f) K y.1 i p j τ ∧ W y ≠ 0 ∧
+    GoodAt d e ρ Y η η₁ Λ w T A s' Kw k N M H R J₁ L n (sgn y.2 f) K y.1 i p j τ ∧ W y ≠ 0 ∧
       (∀ q ∈ K, q ≤ k*τ + k*(2*J₁+6) → k*τ ≤ q + k*(2*J₁+6) →
         W y ≤ ENNReal.ofReal (fineX k (sgn y.2 f) (k*τ) - fineX k (sgn y.2 f) q)) ∧
       P y * W y ≤ E y +
@@ -80,7 +80,7 @@ theorem path_sum {d e ρ s s' U Y h x x' η Λ w T A Λ' Kw : ℝ} {k N M m H R 
     have hc := Finset.mem_range.1 (Finset.mem_product.1 hy).1
     have hcM : y.1*N + N ≤ M := by
       rw [hM, mul_comm N m, ← Nat.succ_mul]; exact Nat.mul_le_mul_right N hc
-    rcases window_split (T := T) (B := B) (σ := σ) (η := η) (Λ := Λ) (A := A) (H := H) (R := R)
+    rcases window_split (T := T) (B := B) (σ := σ) (η := η) (η₁ := η₁) (Λ := Λ) (A := A) (H := H) (R := R)
       (L := L) (n := n) (J₁ := J₁) (K := K) S.hk hx1 hs hh hs' hN S.hd S.hL hcM hKB (hO y.2 y.1 hc) (fun hq => (hK y.2 y.1 hc hq).1)
       (fun hq => (hK y.2 y.1 hc hq).2) with h1 | ⟨i, p, j, τ, h1, h2, h3, h4⟩
     · exact Or.inl h1

@@ -97,15 +97,15 @@ def nearCells (H R J x : ℕ) : Finset ℕ :=
   (Finset.range J).filter fun c => x ≤ c*H + R ∧ (c+1)*H ≤ x + R
 
 /-- **The curve of the menu partition is close to the reference near a mild knot.** -/
-theorem mild_close {R H : ℕ} {η : ℝ} (hk : 0 < k) (hd : 0 < d) (hP : Part P M) (hK : Part K (k*M))
+theorem mild_close {R H : ℕ} {η η₁ : ℝ} (hk : 0 < k) (hd : 0 < d) (hP : Part P M) (hK : Part K (k*M))
     (hm : Mild (k*d) ρ Y P a N (groupSum k f) i p j) (hH : 0 < H) (hw : 6*H ≤ R)
-    (hR : R*d ≤ ρ) (hf : 2*(Y*(H*d)) ≤ η)
+    (hR : R*d ≤ ρ) (hf : 2*(Y*(H*d)) ≤ η) (hη : η₁ ≤ η)
     (osc : ∀ x y, k*p ≤ x + R → x ≤ y → y ≤ k*p + R → y ≤ x + 2*H →
       |path d f x - path d f y| ≤ η)
     (inc : ∑ c ∈ nearCells H R (k*M/H) (k*p), |cellSlope d (path d f) K (c*H) H -
-      cellSlope d (path d f) (spread k P) (c*H) H| ≤ η) :
+      cellSlope d (path d f) (spread k P) (c*H) H| ≤ η₁) :
     Close d (path d f) (refCurve d f k P) K (k*M) (k*p) R H
-      (MeshExcess.slope (groupSum k f) i p/√(k*d)) (MeshExcess.slope (groupSum k f) p j/√(k*d)) Y η ∧
+      (MeshExcess.slope (groupSum k f) i p/√(k*d)) (MeshExcess.slope (groupSum k f) p j/√(k*d)) Y η η₁ ∧
       k*i + R ≤ k*p ∧ k*p + R ≤ k*j := by
   obtain ⟨n1, n2, -, -, l1, l2, -, s1, s2, -⟩ := hm
   have hk0 : (0:ℝ) < k := by exact_mod_cast hk
@@ -120,7 +120,7 @@ theorem mild_close {R H : ℕ} {η : ℝ} (hk : 0 < k) (hd : 0 < d) (hP : Part P
   have b2 := len l2
   have b3 : k*j ≤ k*M := Nat.mul_le_mul_left k (hP.2.2 j n2.2.1)
   refine ⟨⟨hH, by omega, by omega, hw, fun x h1 h2 => ?_, fun x h1 h2 => ?_, ?_, ?_, hf, osc,
-    fun a b h1 h2 h3 => ?_⟩, b1, b2⟩
+    fun a b h1 h2 h3 => ?_, hη⟩, b1, b2⟩
   · have h3 := ref_line (f := f) hk hd hP n1 (by omega : k*i ≤ x) h2 le_rfl
     rw [ref_knot hk n1.2.1] at h3
     linarith
@@ -142,11 +142,11 @@ theorem mild_close {R H : ℕ} {η : ℝ} (hk : 0 < k) (hd : 0 < d) (hP : Part P
     exact Nat.lt_of_succ_le ((Nat.le_div_iff_mul_le hH).2 (h7.trans h4))
 
 /-- **The path is far from the reference curve** at all places of distance z to R from the knot. -/
-theorem mild_far {R H z : ℕ} {η : ℝ} (hk : 0 < k) (hd : 0 < d) (he : 0 < e) (he1 : e ≤ 1)
+theorem mild_far {R H z : ℕ} {η η₁ : ℝ} (hk : 0 < k) (hd : 0 < d) (he : 0 < e) (he1 : e ≤ 1)
     (hρ : 0 < ρ) (hM : 0 < M) (hP : P = chain (k*d) e ∅ M (groupSum k f))
     (hm : Mild (k*d) ρ Y P a N (groupSum k f) i p j)
     (hc : Close d (path d f) (refCurve d f k P) K (k*M) (k*p) R H
-      (MeshExcess.slope (groupSum k f) i p/√(k*d)) (MeshExcess.slope (groupSum k f) p j/√(k*d)) Y η)
+      (MeshExcess.slope (groupSum k f) i p/√(k*d)) (MeshExcess.slope (groupSum k f) p j/√(k*d)) Y η η₁)
     (hR : 4*(R*d) ≤ ρ) (hkH : k ≤ H) (hkz : 4*k ≤ z) (hzR : z + 2*k ≤ R)
     (hu : 32*√(e*(k*d)) ≤ ρ*(z*d/2)) (hη : 17*η < ρ*(z*d/2)/6) (y : ℕ)
     (h1 : k*p ≤ y + R) (h2 : y ≤ k*p + R) (h3 : k*p + z ≤ y ∨ y + z ≤ k*p) :

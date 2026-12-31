@@ -95,7 +95,7 @@ theorem knot_cell (hd : 0 < d) (hK : Part K m) {H e q : ℕ} (hq : q ∈ K) (h1 
     rw [abs_sub_comm (W q) (W y)] at this; linarith
 
 /-- What the path and the two curves satisfy near p, up to the distance R. -/
-structure Close (d : ℝ) (W c : ℕ → ℝ) (K : Finset ℕ) (m p R H : ℕ) (s s' Y η : ℝ) : Prop where
+structure Close (d : ℝ) (W c : ℕ → ℝ) (K : Finset ℕ) (m p R H : ℕ) (s s' Y η η₁ : ℝ) : Prop where
   cell : 0 < H
   low : R ≤ p
   high : p + R ≤ m
@@ -107,9 +107,10 @@ structure Close (d : ℝ) (W c : ℕ → ℝ) (K : Finset ℕ) (m p R H : ℕ) (
   fine : 2*(Y*(H*d)) ≤ η
   osc : ∀ x y, p ≤ x + R → x ≤ y → y ≤ p + R → y ≤ x + 2*H → |W x - W y| ≤ η
   inc : ∀ a b, a ≤ b → p ≤ a*H + R → b*H ≤ p + R →
-    |(Itp d W K (b*H) - Itp d W K (a*H)) - (c (b*H) - c (a*H))| ≤ η
+    |(Itp d W K (b*H) - Itp d W K (a*H)) - (c (b*H) - c (a*H))| ≤ η₁
+  le : η₁ ≤ η
 
-theorem Close.lip {c : ℕ → ℝ} {p R H : ℕ} {s s' Y η : ℝ} (h : Close d W c K m p R H s s' Y η)
+theorem Close.lip {c : ℕ → ℝ} {p R H : ℕ} {s s' Y η η₁ : ℝ} (h : Close d W c K m p R H s s' Y η η₁)
     (hd : 0 < d) {x y : ℕ} (h1 : p ≤ x + R) (h2 : x ≤ y) (h3 : y ≤ p + R) :
     |c y - c x| ≤ Y*(((y:ℝ)-x)*d) := by
   have hs := abs_le.1 h.sl
@@ -136,8 +137,8 @@ theorem Close.lip {c : ℕ → ℝ} {p R H : ℕ} {s s' Y η : ℝ} (h : Close d
       exact mul_le_mul_of_nonneg_right h.sr (mul_nonneg (sub_nonneg.2 c2) hd.le)
 
 /-- K has a knot close to p. -/
-theorem Close.knot {c : ℕ → ℝ} {p R H : ℕ} {s s' Y η : ℝ} (h : Close d W c K m p R H s s' Y η)
-    (hd : 0 < d) (hK : Part K m) (hσ : 2*η < (s'-s)*(H*d)) :
+theorem Close.knot {c : ℕ → ℝ} {p R H : ℕ} {s s' Y η η₁ : ℝ} (h : Close d W c K m p R H s s' Y η η₁)
+    (hd : 0 < d) (hK : Part K m) (hσ : 2*η₁ < (s'-s)*(H*d)) :
     ∃ q ∈ K, p ≤ q + 2*H ∧ q ≤ p + 2*H := by
   have hH := h.cell
   have hw := h.wide
@@ -173,8 +174,8 @@ theorem Close.knot {c : ℕ → ℝ} {p R H : ℕ} {s s' Y η : ℝ} (h : Close 
   nlinarith
 
 /-- **The knots near a kink of the reference.** -/
-theorem Close.near {c : ℕ → ℝ} {p R H : ℕ} {s s' Y η : ℝ} (h : Close d W c K m p R H s s' Y η)
-    (hd : 0 < d) (hK : Part K m) (hσ : 2*η < (s'-s)*(H*d)) :
+theorem Close.near {c : ℕ → ℝ} {p R H : ℕ} {s s' Y η η₁ : ℝ} (h : Close d W c K m p R H s s' Y η η₁)
+    (hd : 0 < d) (hK : Part K m) (hσ : 2*η₁ < (s'-s)*(H*d)) :
     (∀ a, p ≤ a*H + R → a*H ≤ p + R → |Itp d W K (a*H) - c (a*H)| ≤ 9*η) ∧
     ∀ q ∈ K, p + 2*H ≤ q + R → q + 2*H ≤ p + R → |W q - c q| ≤ 15*η := by
   have hH := h.cell
@@ -202,6 +203,7 @@ theorem Close.near {c : ℕ → ℝ} {p R H : ℕ} {s s' Y η : ℝ} (h : Close 
         have i3 := abs_sub_abs_le_abs_sub (Itp d W K (q/H*H) - Itp d W K (q/H*H-H))
           (c (q/H*H) - c (q/H*H-H))
         have := h.fine
+        have := h.le
         linarith
     · refine (h.lip hd (x := q/H*H) (y := q) (by omega) (by omega) (by omega)).trans ?_
       have : (q:ℝ) - (q/H*H:ℕ) ≤ H := by
@@ -239,6 +241,7 @@ theorem Close.near {c : ℕ → ℝ} {p R H : ℕ} {s s' Y η : ℝ} (h : Close 
       have t1 := abs_le.1 a1; have t2 := abs_le.1 a2; have t3 := abs_le.1 a5
       rw [abs_le]; constructor <;> linarith
     have b1 : |(Itp d W K (b*H) - Itp d W K (q/H*H)) - (c (b*H) - c (q/H*H))| ≤ η := by
+      refine le_trans ?_ h.le
       rcases le_total (q/H) b with h3 | h3
       · exact h.inc _ _ h3 (by omega) h2
       · have := h.inc b (q/H) h3 h1 (by omega)

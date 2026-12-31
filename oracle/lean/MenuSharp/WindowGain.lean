@@ -19,15 +19,15 @@ variable {k i p j M a N : ℕ} {f : ℕ → ℝ} {d e ρ Y : ℝ} {P K : Finset 
 
 /-- What a mild knot needs near it: a small oscillation of the path, nearly the same curves, and no
 long bin of K. -/
-structure Calm (d : ℝ) (f : ℕ → ℝ) (k M : ℕ) (P K : Finset ℕ) (p H R : ℕ) (η Λ : ℝ) : Prop where
+structure Calm (d : ℝ) (f : ℕ → ℝ) (k M : ℕ) (P K : Finset ℕ) (p H R : ℕ) (η η₁ Λ : ℝ) : Prop where
   osc : ∀ x y, k*p ≤ x + R → x ≤ y → y ≤ k*p + R → y ≤ x + 2*H →
     |SharpCount.Mesh.path d f x - SharpCount.Mesh.path d f y| ≤ η
   inc : ∑ c ∈ nearCells H R (k*M/H) (k*p), |cellSlope d (SharpCount.Mesh.path d f) K (c*H) H -
-    cellSlope d (SharpCount.Mesh.path d f) (spread k P) (c*H) H| ≤ η
+    cellSlope d (SharpCount.Mesh.path d f) (spread k P) (c*H) H| ≤ η₁
   bins : ∀ y, k*p ≤ y + R → y < k*p + R → wid d (lo K y) (hi K y) ≤ Λ
 
 /-- The sizes of the constants for one window. -/
-structure Sizes (d e ρ Y x η Λ w T A B s : ℝ) (k N H R z J₁ L n : ℕ) : Prop where
+structure Sizes (d e ρ Y x η η₁ Λ w T A B s : ℝ) (k N H R z J₁ L n : ℕ) : Prop where
   hk : 0 < k
   hd : 0 < d
   hδ1 : k*d ≤ 1
@@ -43,7 +43,8 @@ structure Sizes (d e ρ Y x η Λ w T A B s : ℝ) (k N H R z J₁ L n : ℕ) : 
   hf : 2*(Y*(H*d)) ≤ η
   hu : 32*√(e*(k*d)) ≤ ρ*(z*d/2)
   hη : 17*η < ρ*(z*d/2)/6
-  hs : 2*η < s*(H*d)
+  hη₁ : η₁ ≤ η
+  hs : 2*η₁ < s*(H*d)
   hx : 0 ≤ x
   hx1 : x ≤ 2
   hsmall : 10*η + Y*(z*d) ≤ x/2*(R/2*d)
@@ -58,10 +59,10 @@ structure Sizes (d e ρ Y x η Λ w T A B s : ℝ) (k N H R z J₁ L n : ℕ) : 
   hzn : 2*z + 4*k ≤ 2*k*n
 
 /-- **The gain in one window.** -/
-theorem window_gain {x η Λ w T A B s Kw : ℝ} {H R z J₁ L n τ : ℕ}
-    (S : Sizes d e ρ Y x η Λ w T A B s k N H R z J₁ L n) (hKw : 0 ≤ Kw) (hM : 0 < M)
+theorem window_gain {x η η₁ Λ w T A B s Kw : ℝ} {H R z J₁ L n τ : ℕ}
+    (S : Sizes d e ρ Y x η η₁ Λ w T A B s k N H R z J₁ L n) (hKw : 0 ≤ Kw) (hM : 0 < M)
     (hP : P = chain (k*d) e ∅ M (groupSum k f)) (hK : Part K (k*M))
-    (hm : Mild (k*d) ρ Y P a N (groupSum k f) i p j) (hC : Calm d f k M P K p H R η Λ)
+    (hm : Mild (k*d) ρ Y P a N (groupSum k f) i p j) (hC : Calm d f k M P K p H R η η₁ Λ)
     (hκ : s ≤ kink (k*d) (groupSum k f) i p j)
     (hU : Under (k*d) Kw w a N (groupSum k f)) (h1 : a ≤ τ) (h2 : τ < a + N)
     (htop : MeshExcess.psum (groupSum k f) τ - MeshExcess.psum (groupSum k f) a =
@@ -93,7 +94,7 @@ theorem window_gain {x η Λ w T A B s Kw : ℝ} {H R z J₁ L n τ : ℕ}
   have hRρ : R*d ≤ ρ := by
     have : 0 ≤ R*d := by positivity
     linarith [S.hR]
-  obtain ⟨hc, -, -⟩ := mild_close hk hd hP' hK hm hH (by omega) hRρ S.hf hC.osc hC.inc
+  obtain ⟨hc, -, -⟩ := mild_close hk hd hP' hK hm hH (by omega) hRρ S.hf S.hη₁ hC.osc hC.inc
   have hfar := mild_far hk hd S.he S.he1 S.hρ hM hP hm hc S.hR S.hkH S.hkz (by omega) S.hu S.hη
   obtain ⟨-, -, m1, m2, -⟩ := hm
   have eκ : MeshExcess.slope (groupSum k f) p j/√(k*d) - MeshExcess.slope (groupSum k f) i p/√(k*d) =
@@ -112,7 +113,7 @@ theorem window_gain {x η Λ w T A B s Kw : ℝ} {H R z J₁ L n τ : ℕ}
     rcases le_total (k*τ) (k*p) with h3 | h3
     · exact hC.osc _ _ (by omega) h3 (by omega) (by omega)
     · rw [abs_sub_comm]; exact hC.osc _ _ (by omega) h3 (by omega) (by omega)
-  have hx' : 2*η < (MeshExcess.slope (groupSum k f) p j/√(k*d) -
+  have hx' : 2*η₁ < (MeshExcess.slope (groupSum k f) p j/√(k*d) -
       MeshExcess.slope (groupSum k f) i p/√(k*d))*(H*d) := by
     rw [eκ]
     refine S.hs.trans_le ?_

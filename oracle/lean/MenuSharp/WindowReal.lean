@@ -152,9 +152,9 @@ theorem pass_kink {δ e ρ s U Y h x : ℝ} {c : ℕ} {g : ℕ → ℝ} (hx1 : x
         _ = _ := by rw [Real.volume_Ioc, sub_zero]
 
 /-- The reference has a mild knot in the window and the menu partition K is not close to it. -/
-def BadCalm (d e ρ Y η Λ : ℝ) (k N M H R : ℕ) (K : Finset ℕ) (c : ℕ) (f : ℕ → ℝ) : Prop :=
+def BadCalm (d e ρ Y η η₁ Λ : ℝ) (k N M H R : ℕ) (K : Finset ℕ) (c : ℕ) (f : ℕ → ℝ) : Prop :=
   ∃ i p j, Mild (k*d) ρ Y (chain (k*d) e ∅ M (groupSum k f)) (c*N) N (groupSum k f) i p j ∧
-    ¬ Calm d f k M (chain (k*d) e ∅ M (groupSum k f)) K p H R η Λ
+    ¬ Calm d f k M (chain (k*d) e ∅ M (groupSum k f)) K p H R η η₁ Λ
 
 /-- The far event holds at some place τ of the window with 2L ≤ τ. -/
 def BadFar (d T A Kw : ℝ) (k N J₁ L n c : ℕ) (f : ℕ → ℝ) : Prop :=
@@ -164,7 +164,7 @@ def BadFar (d T A Kw : ℝ) (k N J₁ L n c : ℕ) (f : ℕ → ℝ) : Prop :=
 open scoped Classical in
 /-- **One window on one path.** Either the window has a good place, or what it should gain is part of
 the small terms. -/
-theorem window_split {d e ρ s s' U Y h x η Λ w A Kw : ℝ} {H R J₁ L n c : ℕ} {K : Finset ℕ}
+theorem window_split {d e ρ s s' U Y h x η η₁ Λ w A Kw : ℝ} {H R J₁ L n c : ℕ} {K : Finset ℕ}
     (hk : 0 < k) (hx1 : x < 1) (hs : 0 ≤ s) (hh : 0 ≤ h) (hs' : s' ≤ (1-x)*s) (hN : 0 < N)
     (hd : 0 < d) (hL : k*d*(2*L+2) ≤ w) (hc : c*N + N ≤ M) (hKB : ∀ q ∈ K, q = 0 ∨ k*M ≤ q ∨ B (σ+q)) (hO : OnePeak (c*N) N (groupSum k f))
     (hK : Quiet (k*d) Y (c*N) (groupSum k f) →
@@ -176,9 +176,9 @@ theorem window_split {d e ρ s s' U Y h x η Λ w A Kw : ℝ} {H R J₁ L n c : 
     passVol (k*d) e ρ s U Y ∅ N M c g * m ≤ ENNReal.ofReal T *
         (nearVol (k*d) e ρ s U Y h ∅ N M c g + missVol (k*d) e ρ s U Y h N M c g) +
       ENNReal.ofReal T * ENNReal.ofReal U * ((if Quiet (k*d) Y (c*N) g then 0 else 1) +
-        (if BadCalm d e ρ Y η Λ k N M H R K c f then 1 else 0) +
+        (if BadCalm d e ρ Y η η₁ Λ k N M H R K c f then 1 else 0) +
         (if BadFar d T A Kw k N J₁ L n c f then 1 else 0)) ∨
-    ∃ i p j τ, GoodAt d e ρ Y η Λ w T A s' Kw k N M H R J₁ L n f K c i p j τ ∧ m ≠ 0 ∧
+    ∃ i p j τ, GoodAt d e ρ Y η η₁ Λ w T A s' Kw k N M H R J₁ L n f K c i p j τ ∧ m ≠ 0 ∧
       (∀ q ∈ K, q ≤ k*τ + k*(2*J₁+6) → k*τ ≤ q + k*(2*J₁+6) →
         m ≤ ENNReal.ofReal (fineX k f (k*τ) - fineX k f q)) ∧
       passVol (k*d) e ρ s U Y ∅ N M c g * m ≤ ENNReal.ofReal T * nearVol (k*d) e ρ s U Y h ∅ N M c g +
@@ -200,7 +200,7 @@ theorem window_split {d e ρ s s' U Y h x η Λ w A Kw : ℝ} {H R J₁ L n c : 
   swap
   · left; refine triv ?_
     rw [ite_eq_right hQ, add_assoc]; exact le_self_add
-  by_cases hb1 : BadCalm d e ρ Y η Λ k N M H R K c f
+  by_cases hb1 : BadCalm d e ρ Y η η₁ Λ k N M H R K c f
   · left; refine triv ?_
     rw [ite_eq_left hb1, add_right_comm]; exact le_add_self
   by_cases hb2 : BadFar d T A Kw k N J₁ L n c f

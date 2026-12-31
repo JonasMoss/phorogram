@@ -16,7 +16,7 @@ namespace OracleCount.MenuSharp
 open SharpRisk MeshExcess PhiFinite
 open SharpCount.Mesh (best tot cst lo hi wid cellSlope tot_cst Slp)
 
-variable {k N M : ℕ} {f : ℕ → ℝ} {d e ρ Y η Λ : ℝ} {K : Finset ℕ}
+variable {k N M : ℕ} {f : ℕ → ℝ} {d e ρ Y η η₁ Λ : ℝ} {K : Finset ℕ}
 
 theorem path_sgn (b : Bool) (d : ℝ) (f : ℕ → ℝ) (x : ℕ) :
     SharpCount.Mesh.path d (sgn b f) x = (if b then 1 else -1)*SharpCount.Mesh.path d f x := by
@@ -33,8 +33,8 @@ theorem cellSlope_sgn (b : Bool) (d : ℝ) (f : ℕ → ℝ) (K : Finset ℕ) (y
   refine Finset.sum_congr rfl fun x _ => ?_
   ring
 
-theorem calm_sgn {P : Finset ℕ} {p H R : ℕ} (b : Bool) (h : Calm d f k M P K p H R η Λ) :
-    Calm d (sgn b f) k M P K p H R η Λ where
+theorem calm_sgn {P : Finset ℕ} {p H R : ℕ} (b : Bool) (h : Calm d f k M P K p H R η η₁ Λ) :
+    Calm d (sgn b f) k M P K p H R η η₁ Λ where
   osc := fun x y h1 h2 h3 h4 => by
     rw [path_sgn, path_sgn, ← mul_sub, abs_sgn]; exact h.osc x y h1 h2 h3 h4
   inc := by
@@ -97,12 +97,12 @@ theorem chain_sgn (b : Bool) (δ e : ℝ) (M : ℕ) (g : ℕ → ℝ) :
 open scoped Classical in
 /-- **The number of windows with a bad knot.** -/
 theorem bad_count {H R m : ℕ} (hM : 0 < M) (hd : 0 < d) (hR : 4*(R*d) ≤ ρ) (hH : 0 < H)
-    (hHR : 2*H ≤ R) (hΛ : 2*(R*d) ≤ Λ) (hη : 0 < η) (hK : Part K (k*M)) {Z : ℕ → ℝ}
+    (hHR : 2*H ≤ R) (hΛ : 2*(R*d) ≤ Λ) (hη : 0 < η) (hη₁ : 0 < η₁) (hK : Part K (k*M)) {Z : ℕ → ℝ}
     (hZ : ∀ c, 0 ≤ Z c) (hb : ∀ c x y, 2*H*c ≤ x → x ≤ y → y ≤ 2*H*c + 4*H →
       |SharpCount.Mesh.path d f x - SharpCount.Mesh.path d f y| ≤ Z c) :
     (((Finset.range m ×ˢ (Finset.univ : Finset Bool)).filter fun y =>
-        BadCalm d e ρ Y η Λ k N M H R K y.1 (sgn y.2 f)).card : ℝ) ≤
-      H*d/η*cellDiff d (SharpCount.Mesh.path d f) K (spread k (chain (k*d) e ∅ M (groupSum k f))) H
+        BadCalm d e ρ Y η η₁ Λ k N M H R K y.1 (sgn y.2 f)).card : ℝ) ≤
+      H*d/η₁*cellDiff d (SharpCount.Mesh.path d f) K (spread k (chain (k*d) e ∅ M (groupSum k f))) H
         (k*M/H) + 12/(R*d*Λ^2)*tot (cst d (SharpCount.Mesh.path d f)) K 0 (k*M) +
       1/η^4*∑ c ∈ Finset.range (k*M/(2*H)+1), Z c^4 := by
   have hR0 : 0 < R := by omega
@@ -112,9 +112,9 @@ theorem bad_count {H R m : ℕ} (hM : 0 < M) (hd : 0 < d) (hR : 4*(R*d) ≤ ρ) 
                          linarith
   set P := chain (k*d) e ∅ M (groupSum k f) with hP
   set I := (Finset.range m ×ˢ (Finset.univ : Finset Bool)).filter fun y =>
-        BadCalm d e ρ Y η Λ k N M H R K y.1 (sgn y.2 f) with hI
+        BadCalm d e ρ Y η η₁ Λ k N M H R K y.1 (sgn y.2 f) with hI
   have data : ∀ y : ℕ × Bool, ∃ i p j, y ∈ I →
-      Mild (k*d) ρ Y P (y.1*N) N (sgn y.2 (groupSum k f)) i p j ∧ ¬ Calm d f k M P K p H R η Λ := by
+      Mild (k*d) ρ Y P (y.1*N) N (sgn y.2 (groupSum k f)) i p j ∧ ¬ Calm d f k M P K p H R η η₁ Λ := by
     intro y
     by_cases hy : y ∈ I
     · obtain ⟨i, p, j, h1, h2⟩ := (Finset.mem_filter.1 hy).2
@@ -135,7 +135,7 @@ theorem bad_count {H R m : ℕ} (hM : 0 < M) (hd : 0 < d) (hR : 4*(R*d) ≤ ρ) 
     exact_mod_cast this
   set W := SharpCount.Mesh.path d f
   let w (c : ℕ) : ℝ := |cellSlope d W K (c*H) H - cellSlope d W (spread k P) (c*H) H|
-  let I₁ := I.filter fun y => η ≤ ∑ c ∈ nearCells H R (k*M/H) (k*p y), w c
+  let I₁ := I.filter fun y => η₁ ≤ ∑ c ∈ nearCells H R (k*M/H) (k*p y), w c
   let I₂ := I.filter fun y => ∃ x, k*p y ≤ x + R ∧ x < k*p y + R ∧ Λ < wid d (lo K x) (hi K x)
   let I₃ := I.filter fun y => ∃ x x', k*p y ≤ x + R ∧ x ≤ x' ∧ x' ≤ k*p y + R ∧ x' ≤ x + 2*H ∧
     η < |W x - W x'|
@@ -153,7 +153,7 @@ theorem bad_count {H R m : ℕ} (hM : 0 < M) (hd : 0 < d) (hR : 4*(R*d) ≤ ρ) 
     · by_contra h; exact h3 (Finset.mem_filter.2 ⟨hy, x, x', a1, a2, a3, a4, not_le.1 h⟩)
     · by_contra h; exact h1 (Finset.mem_filter.2 ⟨hy, (not_le.1 h).le⟩)
     · by_contra h; exact h2 (Finset.mem_filter.2 ⟨hy, x, a1, a2, not_le.1 h⟩)
-  have c1 : (I₁.card:ℝ)*η ≤ ∑ c ∈ Finset.range (k*M/H), w c :=
+  have c1 : (I₁.card:ℝ)*η₁ ≤ ∑ c ∈ Finset.range (k*M/H), w c :=
     count_near (P := fun y => k*p y) hH (sub _ _ (by omega)) (fun c => abs_nonneg _)
       fun y hy => (Finset.mem_filter.1 hy).2
   have c2 : (I₂.card:ℝ)*(R*d*Λ^2) ≤ 12*tot (cst d W) K 0 (k*M) :=
@@ -168,7 +168,7 @@ theorem bad_count {H R m : ℕ} (hM : 0 < M) (hd : 0 < d) (hR : 4*(R*d) ≤ ρ) 
     exact_mod_cast h1.trans (Nat.add_le_add_right h2 _)
   have e1 : ∑ c ∈ Finset.range (k*M/H), w c = H*d*cellDiff d W K (spread k P) H (k*M/H) := by
     rw [cellDiff, ← Finset.sum_div]; field_simp; rfl
-  rw [e1, ← le_div_iff₀ hη] at c1
+  rw [e1, ← le_div_iff₀ hη₁] at c1
   rw [← le_div_iff₀ (by positivity)] at c2 c3
   refine c4.trans (add_le_add (add_le_add (c1.trans (le_of_eq ?_)) (c2.trans (le_of_eq ?_)))
     (c3.trans (le_of_eq ?_))) <;> ring
