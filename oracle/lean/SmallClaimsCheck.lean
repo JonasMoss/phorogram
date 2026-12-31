@@ -6,12 +6,13 @@ import SmallClaims.Curve
 import SmallClaims.ManyBins
 import SmallClaims.WidthLoss
 import SmallClaims.MenuCount
+import SmallClaims.AicEmpty
 import AttainmentExample
 import ClosePair.Pair
 import Mathlib.Tactic
 
 /-! Audit of short claims in the entries: a constant added to a pilot, the gap with fixed cuts,
-the likelihood loss with an empty bin, the two ends of the curve E(r), the limit on the number of
+the likelihood loss with an empty bin and at the AIC choice, the two ends of the curve E(r), the limit on the number of
 bins, the numbers t₂ and t₄ for prices, the loss at a width and a price for a line, and the size of
 nearly best menus. `AllCutsCheck.lean` has greedy
 splitting with all cuts on offer. Run with
@@ -28,6 +29,9 @@ noncomputable section
 #print axioms FactorFour.FixedCuts.gap_value
 #print axioms FactorFour.FixedCuts.aic_mean
 #print axioms mean_kl_top
+#print axioms aic_kl_top
+#print axioms aic_exists
+#print axioms classical_eq
 #print axioms price_two
 #print axioms price_four
 #print axioms curve_bounds
@@ -76,6 +80,18 @@ example (n : ℕ) : (∫⁻ X, InformationTheory.klDiv (densLaw density)
     simp only [Finset.mem_insert, Finset.mem_singleton] at he
     rcases he with rfl | rfl <;> norm_num
   · rw [Finset.card_pair (by simp)]
+
+/-- For 1/2 + x and every n ≥ 2 a choice of AIC exists, and its raw likelihood loss has mean ∞. -/
+example {n : ℕ} (hn : 2 ≤ n) : ∃ p : (Fin n → ℝ) → ℕ,
+    (∀ᵐ X ∂RegularSecond.sampleLaw RegularSecond.AIC.LogScore.ramp n,
+      RegularSecond.AIC.Wins (@RegularSecond.AIC.LogScore.classical) X (p X)) ∧
+    (∫⁻ X, InformationTheory.klDiv (RegularSecond.Upper.dlaw RegularSecond.AIC.LogScore.ramp)
+      (RegularSecond.Upper.dlaw (RegularSecond.hist (1/(p X:ℝ)) 0 X))
+      ∂RegularSecond.sampleLaw RegularSecond.AIC.LogScore.ramp n) = ∞ := by
+  have hf := RegularSecond.AIC.LogScore.ramp_density.toUnitH1
+  obtain ⟨p, hp⟩ := aic_exists hf (by omega : 0 < n)
+  exact ⟨p, hp, aic_kl_top hf (fun x hx => one_half_pos.trans_le
+    (RegularSecond.AIC.LogScore.ramp_low x hx)) hn hp⟩
 
 /-- For 1/2 + x: at most K bins with K a large multiple of n^(2/3) is no restriction. -/
 example : ∀ᵐ ω ∂AlmostSure.seqLaw density, ∀ᶠ n : ℕ in Filter.atTop, ∀ K : ℕ,

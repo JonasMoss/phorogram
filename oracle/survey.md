@@ -59,7 +59,8 @@ L_m=\int_0^1 f\log\frac f{\tilde H_m},\qquad
 $$
 The second case is needed because the loss of $H_m$ itself is infinite if a bin is empty. The change is made only when the loss is computed. AIC
 sees the raw histogram. Without the change the question has no useful answer in expectation: for every $n\ge2$ the expected
-loss of $H_m$ at the AIC choice is infinite (**Paper**, [AI-refereed](notes/regular-ranking.md#13-classical-aic-and-forward-kl)).
+loss of $H_m$ at the AIC choice is infinite, already if $f$ is only positive on $(0,1]$ and satisfies (A) below (**Lean**, [`aic_kl_top`](lean/SmallClaims/AicEmpty.lean)). For every $n\ge1$
+almost every sample has a minimizer (**Lean**, [`aic_exists`](lean/SmallClaims/AicEmpty.lean)).
 
 Let $\hat m$ be the choice of AIC and put
 $$
