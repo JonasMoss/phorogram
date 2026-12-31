@@ -328,8 +328,10 @@ prices of both signs ([`brownian_deriv_signed`](../lean/Penalised/BrownianPeak.l
 
 **In the local model** (Brownian motion with slope one, bins of length at least $\delta$) the best number has loss $\sim\kappa\Lambda^{2/3}$ per unit of length as $\delta\to0$, with
 $\Lambda=2\log\frac1\delta$ and $\kappa=\frac1{2\sqrt[3]6}$. That is the loss just above the critical price (Paper, [proof](../notes/least-squares-count.md), refereed by an AI agent). An oracle that
-drops single cuts does better: from the fit at any price up to $\frac12\Lambda+b\log\Lambda$, $b<\frac32$, it gets the constant of the best partition, because the cuts are dense there.
-Dropping them with a second sample brings the logarithm back (Paper, not refereed, [proof](../notes/drop-cuts.md)).
+drops single cuts does better: from the exact fit at any price up to $\frac12\Lambda+b\log\Lambda$, $b<\frac32$, it gets the constant of the best partition, because the cuts are dense there. Precisely, the
+least loss per unit of length after dropping tends to that constant, in the mean and in probability, as first the length grows and then $\delta\to0$ (Lean, [`drop_cuts`](../lean/DropCuts/Main.lean),
+[`drop_cuts_prob`](../lean/DropCuts/Main.lean), [idea](../notes/drop-cuts.md)).
+Dropping them with a second sample brings the logarithm back (Paper, checked by a second AI agent, [proof](../notes/drop-cuts.md)).
 
 ### 5. Fewer partitions
 
