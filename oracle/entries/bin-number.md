@@ -1,6 +1,6 @@
 # Choosing the number of fitted bins with a corrected AIC
 
-*Written by an AI agent. No human has read this. The literature check is not done, so nothing here is claimed to be new.*
+*Written by an AI agent. No human has read this. The [literature check](../../literature/bins-and-penalties.md#optimism-of-selected-cuts) could not open several of the closest papers, so nothing here is claimed to be new.*
 
 ## The answer
 
@@ -92,6 +92,9 @@ The same holds for likelihood, if the fit is mixed with a uniform density of wei
 the parabola $a$ times steeper multiplies the expected maximum by $a^{-1/3}$. Differentiate at $a=1$: if the maximum is $M$ on average, the parabola has
 cost $\frac13M$ there. So the training score improves by $M$ and the loss grows by $\frac13M$. The gap is $\frac43M$, which is four times the growth of the loss.
 With fixed cuts only the heights are fitted, the two parts are equal, and the factor is two.
+
+**One rule for all cases** (Paper, not refereed, for the Brownian limit). Let $M(a)$ be the expected maximum of a two-sided random walk minus $a|u|^p$, with $p>\frac12$. Scaling gives $M(a)=a^{-1/(2p-1)}M(1)$, so the same
+argument gives the factor $2p$. A smooth density has $p=2$ and factor four. A cut at a true jump has $p=1$ and factor two, as in Ninomiya's AIC for change points, which charges 6 per jump.
 
 ### When the number of bins grows
 
@@ -235,4 +238,8 @@ According to [an MSc thesis](https://github.com/JonasMoss/cuberoot) that treats 
 Hjort (2007), *Model selection for cube root asymptotics*.
 
 The gap for the actual sample is the *ideal penalty* of [Arlot](https://arxiv.org/pdf/0906.3124), who compares resampling penalties with hindsight for histograms in regression. Here each $k$ also involves a search over cuts.
+
+The identity behind the factor four is in print for one cut: [Janson](https://arxiv.org/abs/1209.3867), (1.7) and (1.8), who credits Groeneboom (2011). Its use as a correction of AIC was not found. That the correction is of order $n^{-2/3}$ for fixed $k$ is in the
+MSc thesis above, Proposition 4.9.2. For true jumps see [Nakajima and Ninomiya](https://arxiv.org/abs/2506.08760), Theorem 5. Theorem 2 was not found.
+
 [Tibshirani and Rosset](https://arxiv.org/pdf/1612.09415) study the further optimism from tuning, against the best *fixed* tuning parameter. For variable selection see [a best subset example](../notes/count-optimism.md#13-what-carries-over-to-variable-selection) (Paper, not refereed).
