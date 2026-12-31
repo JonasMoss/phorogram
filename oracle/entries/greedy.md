@@ -49,7 +49,7 @@ The constant is the cost per unit of length from a long starting bin. For linear
 | Best bins fixed before the data | 0.8255 | Exact, $\frac32 6^{-1/3}$, [due to Kogure](../../literature/README.md#closest-results) |
 | Greedy, one random cut | 1.15 | Numerical solution of an integral equation, same note |
 
-Equal bins of the best width have $\frac32 6^{-1/3}(\int f'^2)^{1/3}$ in place of $0.8255\,J$. This is larger unless $f'^2/f$ is constant. For $f=\frac12+x$ it is $0.834\,J$.
+Equal bins of the best width have $\frac32 6^{-1/3}(\int f'^2)^{1/3}$ in place of $0.8255\,J$. This is larger unless $f'^2/f$ is constant (Lean, [`equal_limit`](../lean/FixedPlaces/Main.lean), [`equal_best_iff`](../lean/FixedPlaces/Main.lean)). For $f=\frac12+x$ it is $0.834\,J$.
 
 ## 1. The rate from one bin
 

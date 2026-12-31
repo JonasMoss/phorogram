@@ -81,13 +81,13 @@ in a short interval at zero, where the score hardly changes ([proof](../notes/h1
 
 **When do equal bins win?** The best equal bins have the limit $r_*J^{1/3}$, where
 $$r_*=\frac3{2\sqrt[3]6}\approx0.8255,\qquad J=\int_0^1f'^2,\qquad I=\int_0^1(f|f'|)^{2/3}\le J^{1/3}.$$
-There is equality exactly when $f'^2/f$ is constant. Let $K_*$ be the least loss per unit of length, over all widths and prices, of the penalised fit to
+There is equality exactly when $f'^2/f$ is constant (Lean, [`equal_best_iff`](../lean/FixedPlaces/Main.lean)). Let $K_*$ be the least loss per unit of length, over all widths and prices, of the penalised fit to
 Brownian motion with slope 1.
 
 **What is proved.** The best constant in Theorem 1 over $c$ and $\lambda$ is at least $K_*I$ (Lean, [`miseConstant_ge`](../lean/Penalised/Homogeneous.lean)), with equality if $f>0$ on $(0,1]$ and
 $|f'|/\sqrt f$ is a positive constant there, as for $3x^2$ (Lean, [`bestMise_eq`](../lean/Penalised/Homogeneous.lean),
 [`square_best`](../lean/Penalised/Homogeneous.lean)). In Lean $K_*$ is the least value of $\mathcal C(\delta^{3/2},\lambda)/\delta$. That this is
-the loss for slope 1 and least width $\delta$ is Brownian scaling (Paper). Also $K_*\ge C>0$, where $C$ is the constant of the
+the loss for slope 1 and least width $\delta$ is Brownian scaling (Lean, [`width_loss`](../lean/SmallClaims/WidthLoss.lean), in the mean over long intervals and for all near best fits). Also $K_*\ge C>0$, where $C$ is the constant of the
 [oracle](oracle-loss.md) (Lean, [`sharp_le_bestUnitRisk`](../lean/Penalised/HomogeneousFloor.lean)). The order of the best constant is $I\,(\log\frac{eJ^{1/3}}I)^{2/3}$
 for every nonconstant $f\in H^1$, zeros allowed, with absolute constants on both sides (Lean, [`bestMise_order`](../lean/WidthLog/Order.lean)). A price
 of order $\log\frac{eJ^{1/3}}I$ at $c=\sqrt{I/J}$ attains it ([`order_upper`](../lean/WidthLog/Order.lean)). So fitted bins win when $I/J^{1/3}$ is small, that is, when the
