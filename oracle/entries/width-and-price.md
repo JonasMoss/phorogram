@@ -135,8 +135,14 @@ Let $P(d,\lambda)$ be the best mean score per unit of length at slope one, least
 At $t=1$ the function $t^{1/3}P(dt^{-2/3},\lambda/t)$ has the loss as its derivative
 (**Lean**, [`risk_identity`](../lean/BestWidth/Identity.lean)). At price zero this says that the loss is
 $(P-2d\,\partial_dP)/3$ (**Lean**, [`risk_free`](../lean/BestWidth/Identity.lean)).
-At a best width and price the bias is at least one third of the loss
-(**Lean**, [`bias_third`](../lean/BestWidth/Curvature.lean)).
+
+**Two strict inequalities** (**Lean**). At every width and price some $c>0$ has
+$P(d,\lambda)-P((1+h)d,\lambda)\ge ch$ for all small $h>0$ ([`width_gain`](../lean/BestWidth/WidthStrict.lean)). So the width
+derivative is strictly negative wherever it exists ([`width_deriv_neg`](../lean/BestWidth/WidthStrict.lean)), and at price zero $P$ is strictly less
+than three times the loss ([`score_lt_risk`](../lean/BestWidth/WidthStrict.lean)). At a best width and price the bias is strictly
+more than one third of the loss ([`bias_strict`](../lean/BestWidth/BiasStrict.lean)).
+The idea for both: with positive probability a block of the path holds two sharp peaks that every best fit must cut, and
+a shape between them that gains from the change of width or slope ([proofs](../notes/knot-noise.md#strict-response-to-the-floor-and-the-price)).
 
 **Hindsight does not help** (**Lean**, [`hindsight_limit`](../lean/BestWidth/HindsightMain.lean)).
 *On a path of length $L$ at slope one, take the least loss per unit of length over all widths in $(0,L]$, all prices
@@ -148,9 +154,8 @@ fit between them from below. Finitely many such pairs cover all widths and price
 
 The rest is **Paper**, checked by an independent AI agent. No human has read this.
 At every price $P$ has a [derivative in the width](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives),
-and it is strictly negative. This gives
+which is continuous. In Lean the derivative exists at price zero only. This gives
 [necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser).
-The [bias inequality](../notes/knot-noise.md#curvature-along-rays-of-prices) is strict.
 
 **Why fitting the bins should cost more than $r_*$.** Cut selection changes both the width cost and the
 noise. The [noise difference can have either sign](../notes/knot-stein.md#noise-on-three-minimum-widths-with-moving-endpoints)
