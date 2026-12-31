@@ -1,4 +1,4 @@
-import TautRange.Main
+import TautRange.Digits
 
 /-! Audit of the bounds for the constant of the taut string, with an example. Run with
 `lake env lean oracle/lean/TautRangeCheck.lean`. -/
@@ -11,6 +11,8 @@ open scoped Topology
 #print axioms tautG_eq
 #print axioms tautG_between
 #print axioms classicalK_eq
+#print axioms mean_between
+#print axioms tautG_digits
 #print axioms tautG_ratio
 #print axioms string_between
 
@@ -31,11 +33,12 @@ theorem density_monotone : PiecewiseMonotone density := by
   intro x _ y _ h
   unfold density; linarith
 
-/-- For f(x) = 1/2 + x and the radius n^{-1/2} the string has more than 1.43 times the risk of the
-best histogram for the sample, and less than every partition fixed before the data. -/
+/-- For f(x) = 1/2 + x and the radius n^{-1/2} the string has more than 2.04 times the risk of the
+best histogram for the sample, and less than 0.81 times that of every partition fixed before the data. -/
 example : ∃ H : (n : ℕ) → (Fin n → ℝ) → ℝ → ℝ, ∀ᶠ n in atTop,
-    1.43 * (∫ X, oracleLoss density X ∂sampleLaw density n) <
+    2.04 * (∫ X, oracleLoss density X ∂sampleLaw density n) <
       ∫ X, (∫ x in (0:ℝ)..1, (H n X x - density x)^2) ∂sampleLaw density n ∧
-    ∫ X, (∫ x in (0:ℝ)..1, (H n X x - density x)^2) ∂sampleLaw density n < fixedRisk density n := by
+    ∫ X, (∫ x in (0:ℝ)..1, (H n X x - density x)^2) ∂sampleLaw density n <
+      0.81 * fixedRisk density n := by
   obtain ⟨H, -, h⟩ := string_between root_radius
   exact ⟨H, h density density_h1 density_monotone ⟨0, by simp, by norm_num [density]⟩⟩

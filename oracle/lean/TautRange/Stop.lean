@@ -28,8 +28,8 @@ section
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ}
   {W : ℝ≥0 → Ω → ℝ}
 
-/-- An exponential martingale stopped before a fixed time has mean 1. The proof is that of a private
-lemma in formal-papers, see `vendor/kmt/README.md`. -/
+/-- An exponential martingale stopped before a fixed time has mean 1. The proof is copied from a
+private lemma in google-deepmind/formal-papers, Apache License 2.0, see `vendor/kmt/README.md`. -/
 theorem stopped_mean
     (hW : TauCeti.Probability.IsFilteredPreBrownianReal ℱ W P) (hcont : ∀ ω, Continuous (W · ω))
     (θ : ℝ) {τ : Ω → WithTop ℝ≥0} (hτ : IsStoppingTime ℱ τ) (T : ℝ≥0) :

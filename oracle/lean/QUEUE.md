@@ -74,7 +74,6 @@ B9 and B10 wait for B6, which is in group 4.
 | T10 | [fitted-trees](../entries/fitted-trees.md) §4 | Cuts kept away from the ends lose of order √ε (reports not kept). | Nothing direct | Recover the written proof, then the end estimate. | L | none |
 | T13 | [fitted-trees](../entries/fitted-trees.md) §5, **Computer-assisted** | CART in blocks costs at least 3.020 at any depth. | [`two_steps`](HaarRisk/CartTwo.lean), [`tubes`](HaarRisk/CartTwo.lean) | The expectation bounds, now inputs. | L | T12 |
 | S2 | [taut-string](../entries/taut-string.md) §4 | Straight lines through averages of the string reach the constant C. | [`adaptive_string`](StringSlope/One.lean) (another average) | Mixing of the bins in the local model. | L | none |
-| S3 | [taut-string](../entries/taut-string.md) §2 | G is about 0.664. Lean has 0.466 < G < 0.826. | [`tautG_between`](TautRange/Main.lean) | The law of Z through the Airy function, or finer bounds. | L | none |
 | G6 | [greedy](../entries/greedy.md) §4, Theorem 4, "only if" | Without the right starts the constant is not reached. | [`common_generation_iff`](Greedy/Starts.lean) | A strict lower bound for one shared generation. | L | none |
 | G7 | [greedy](../entries/greedy.md) §4 | The same for other densities, through local lines. | [`sharp_with_one`](Greedy/Theorem.lean) | Blocks and the change between them. | L | none |
 | G10 | [greedy](../entries/greedy.md) §5, Theorem 5 | The constant for M candidates holds for samples. | [`exists_classicalKMT`](HaarRisk/PaperKmt.lean) | Coupling inside a random tree. | L | G9 |

@@ -9,11 +9,10 @@ linear. Its pieces are the bins of a histogram, and nobody had to choose a bin w
 
 * **It has the right rate and an exact constant.** For every piecewise monotone density $f\in H^1[0,1]$ the risk is
   $G\,n^{-2/3}\int(f|f'|)^{2/3}(1+o(1))$, with $G=4^{2/3}\operatorname{Var}\arg\max_t(W(t)-t^2)$. This is proved in Lean.
-* **The value is $G\approx0.664$**, and Lean has
-$$0.466\approx\pi^{-2/3}\;\le\;G\;<\;(3/4)^{2/3}\approx0.825 .$$
-* **The upper bound means something.** $(3/4)^{2/3}$ is exactly the constant of the best bins fixed before the data, chosen with $f$ known. So the string, which knows nothing about $f$,
-  beats every partition that does not look at the sample, for every nonuniform $f$ in the class and all large $n$.
-* **It is not the best histogram.** The best partition for the sample has $C\approx0.22$ in place of $G$. The string has about three times that loss, and in Lean more than 1.43 times.
+* **The value is $G\approx0.664$.** Lean has $0.6635<G<0.6645$.
+* **It beats all fixed bins.** The best bins fixed before the data, chosen with $f$ known, have the constant $(3/4)^{2/3}\approx0.8255$. So the string, which knows nothing about $f$, has less than $0.81$ times the risk of
+  every partition that does not look at the sample, for every nonuniform $f$ in the class and all large $n$ (Lean).
+* **It is not the best histogram.** The best partition for the sample has $C\approx0.22$ in place of $G$. The string has about three times that loss, and in Lean more than 2.04 times.
 * **Its bins cannot be repaired by cutting them further**, where $f$ is monotone. But its slope, averaged over a growing number of bins, is a pilot good enough to reach $C$.
 
 ![The taut string and its histogram](../notes/taut-string.png)
@@ -55,15 +54,27 @@ error at a point is $(4f|f'|/n)^{1/3}Z$ in the limit. Its square has mean $n^{-2
 
 ## 2. The size of the constant
 
-**Theorem 2** (**Lean**, [`tautG_between`](../lean/TautRange/Main.lean)).
-$$\pi^{-2/3}\;\le\;G\;<\;(3/4)^{2/3}.$$
+**Theorem 2** (**Lean**, [`tautG_digits`](../lean/TautRange/Digits.lean)).
+$$0.6635\;<\;G\;<\;0.6645 .$$
 
 **Theorem 3** (**Lean**, [`tautG_eq`](../lean/TautRange/Main.lean)). $\operatorname{Var}Z=\frac13\,\mathbb E\max_t(W(t)-t^2)$, *so $G=\frac13\,4^{2/3}\,\mathbb E\max_t(W(t)-t^2)$.*
 
-Theorem 3 is known, see [earlier work](#earlier-work). It turns a variance into the mean of a maximum, which is easy to bound from both sides.
+Theorem 3 is known, see [earlier work](#earlier-work). It turns a variance into the mean of a maximum, and Theorem 2 comes from bounds for that mean, $0.79\le\mathbb E\max_t(W(t)-t^2)\le0.7911$ (**Lean**, [`mean_between`](../lean/TautRange/Digits.lean)).
 
 *Proof of Theorem 3.* Let $x=\mathbb E\,W(Z)$ and $v=\mathbb E Z^2=\operatorname{Var}Z$. For $s>0$ the path $sW(t/s^2)$ is again a Brownian motion, so its largest value above $t^2$ has mean $x-v$ as well. At $t=s^2Z$ that value is at least $sW(Z)-s^4Z^2$. Hence
 $sx-s^4v\le x-v$ for all $s>0$, with equality at $s=1$. The derivative there is zero, so $x=4v$, and $\mathbb E\max=x-v=3v$. $\square$
+
+*Proof of Theorem 2.* Let $\psi(x)$ be the chance that a Brownian motion $B$ reaches $x+s^2$ for some $s\ge0$. The two halves of $W$ are independent, so $\mathbb E\max_t(W(t)-t^2)=\int_0^\infty(2\psi-\psi^2)$. For any numbers $c_1,\dots,c_J$
+$$P(t,z)=\sum_{j\le J}c_j\,e^{-jz/2-j^2t/8},\qquad z=x-B(t),$$
+is a martingale. Stop it when $B$ reaches the parabola, which is where $z=-t^2$, or at a fixed time $T$.
+
+* If $P\le1$ on the parabola up to $T$ and $P\le0$ above it at time $T$, then $P(0,x)$ is at most the chance to reach the parabola before $T$, so $P(0,x)\le\psi(x)$ (**Lean**, [`hit_ge`](../lean/TautRange/Stop.lean)).
+* If $P\ge1$ on the parabola up to $T$ and $P(T,z)\ge e^{-4T(z+T^2)}$ above it, then $\psi(x)\le P(0,x)$ (**Lean**, [`hit_le`](../lean/TautRange/Stop.lean)). The last function bounds the chance to reach the parabola after $T$. This is seen from one more exponential martingale.
+
+With $q=e^{-x/2}$ the bound $P(0,x)=\sum c_jq^j$ is a polynomial, so the integral over a window of $q$ is a rational number. The $c_j$ were found by [linear programming](../sim/tautstring/digits.py): two lower bounds with $J=28$, $T=2$, and four upper bounds with $J=25$, $T=\frac32$. Lean does not trust the search. It tests the
+inequalities on the parabola and at time $T$ [with whole numbers](../lean/TautRange/Check.lean), in the kernel and without `native_decide`, and the test is [proved to be right](../lean/TautRange/Sound.lean). $\square$
+
+**Bounds by hand** (**Lean**, [`tautG_between`](../lean/TautRange/Main.lean)). $0.466\approx\pi^{-2/3}\le G<(3/4)^{2/3}\approx0.8255$. These are weaker than Theorem 2 but have short proofs, and the upper one is already enough to beat all fixed bins.
 
 *Proof of the upper bound.* Let $b>0$. By the same identity $4v-2b\,\mathbb E|Z|=\mathbb E(W(Z)-2b|Z|)$. This is at most the mean of the larger of $\sup_{t\ge0}(W(t)-2bt)$ and $\sup_{t\ge0}(W(-t)-2bt)$, which are independent and exceed $a$ with probability $e^{-4ab}$. So
 $$4v-2b\,\mathbb E|Z|\le\int_0^\infty\bigl(2e^{-4ab}-e^{-8ab}\bigr)\,da=\frac3{8b}.$$
@@ -72,22 +83,22 @@ $|Z|$ is not constant, so $\mathbb E|Z|<\sqrt v$. With $b^3=\frac3{16}$ this giv
 *Proof of the lower bound.* Stop at distance $a$. The maximum is at least $\max(S_1,S_2)-a^2$, where $S_1,S_2$ are the maxima of $W$ over $[0,a]$ and $[-a,0]$. By reflection they are distributed as $\sqrt a|x|$ and $\sqrt a|y|$ with $x,y$ independent standard normal. As $\max(|x|,|y|)=\frac12(|x+y|+|x-y|)$, the mean is $2/\sqrt\pi$.
 So $3v\ge2\sqrt{a/\pi}-a^2$, and $a^3=\frac1{4\pi}$ gives $v\ge a^2$. $\square$
 
-**The value $0.664$** (numerical). $\operatorname{Var}Z\approx0.2635596$, so $G\approx0.6641287$. [Two formulas](../sim/tautstring/chernoff.py) with the Airy function, Janson's integral and Groeneboom's density, agree to nine digits. The variance is also in print, see [earlier work](#earlier-work). They are not checked in Lean and the rounding is not certified.
+**More digits** (**Simulation**: numerical integration, not certified). $\operatorname{Var}Z\approx0.2635596$, so $G\approx0.6641287$. [Two formulas](../sim/tautstring/chernoff.py) with the Airy function, Janson's integral and Groeneboom's density, agree to nine digits. The variance is also in print, see [earlier work](#earlier-work).
 
 ## 3. Compared with other histograms
 
-**Theorem 4** (**Lean**, [`string_between`](../lean/TautRange/Main.lean)). *Let $f$ and $\varepsilon_n$ be as in Theorem 1 and let $f$ not be uniform. For all large $n$ the taut string histogram has*
+**Theorem 4** (**Lean**, [`string_between`](../lean/TautRange/Digits.lean)). *Let $f$ and $\varepsilon_n$ be as in Theorem 1 and let $f$ not be uniform. For all large $n$ the taut string histogram has*
 
-1. *a smaller risk than every partition fixed before the data, also one chosen with $f$ known,*
-2. *more than $1.43$ times the risk of the best partition for the sample.*
+1. *less than $0.81$ times the risk of every partition fixed before the data, also one chosen with $f$ known,*
+2. *more than $2.04$ times the risk of the best partition for the sample.*
 
-Part 1 is $G<(3/4)^{2/3}$, since $(3/4)^{2/3}=\frac32 6^{-1/3}$ is the [constant of the best fixed partition](oracle-loss.md#1-the-least-loss) (**Lean**, [`classicalK_eq`](../lean/TautRange/Main.lean)). Part 2 is $\pi^{-2/3}>1.43\cdot0.32509$, where $0.32509$ is the [bound for $C$ in Lean](oracle-loss.md#1-the-least-loss).
+Both parts follow from Theorem 2. Part 1 is $G<0.81\cdot(3/4)^{2/3}$, where $(3/4)^{2/3}=\frac32 6^{-1/3}$ is the [constant of the best fixed partition](oracle-loss.md#1-the-least-loss) (**Lean**, [`classicalK_eq`](../lean/TautRange/Main.lean)). Part 2 is $G>2.04\cdot0.32509$, where $0.32509$ is the [bound for $C$ in Lean](oracle-loss.md#1-the-least-loss).
 
 | Rule | Knows $f$ | Constant | How the number is known |
 |:--|:--|--:|:--|
 | Best partition for the sample | yes | 0.22 | Simulation, [bounds](oracle-loss.md#1-the-least-loss) |
 | Greedy splitting | yes | 0.29 | Simulation, [entry](greedy.md#2-the-constant) |
-| **Taut string** | **no** | **0.664** | Numerical, bounds in Theorem 2 |
+| **Taut string** | **no** | **0.664** | **Lean**, Theorem 2 |
 | Best partition fixed before the data | yes | 0.8255 | Exact |
 
 Equal bins of the best width have $(\frac34)^{2/3}(\int f'^2)^{1/3}$ in place of $0.8255\,J$, which is never smaller. As risks are of order $n^{-2/3}$, a ratio of constants to the power $\frac32$ is a ratio of sample sizes. The best fixed partition needs about 1.39 times as many
@@ -128,12 +139,12 @@ The [first note](../notes/taut-string.md#algorithm) has the algorithm.
 
 * The limit for densities on the line, and for the tube that `pmden` chooses.
 * Is $G$ the best constant for a histogram with $O(n^{1/3})$ bins that is computed from the sample alone?
-* The digits $0.664$ in Lean. This needs the law of $Z$ in terms of the Airy function, or finer versions of the two bounds.
 
 ## Earlier work
 
 * **The estimator** is due to [Davies and Kovac (2004)](https://arxiv.org/abs/math/0410071), who study its modes. A risk constant for it was not found in a [limited search](../../literature/trees-and-hindsight.md).
 * **The limit for a decreasing density** is known. [Kulikov and Lopuhaä](https://arxiv.org/abs/math/0602244), Theorem 1.1 with $k=2$, have it for the Grenander estimator, in probability, if $f$ is twice continuously differentiable on $[0,1]$ and $f$ and $|f'|$ are bounded away from zero. $4^{2/3}\operatorname{Var}Z$ is their constant.
 * **The law of $Z$** is called Chernoff's distribution. Groeneboom found its density in 1985 and 1989. Its variance is printed as $0.26355964$ in [Groeneboom (2011)](https://arxiv.org/abs/1011.0028), (2.10), where the value is credited to Groeneboom and Wellner, *Computing Chernoff's distribution*, J. Comput. Graph. Statist. 10 (2001), 388–400 (not opened here).
-* **Theorem 3** is known. It is Lemma 2.4 of [Groeneboom (2011)](https://arxiv.org/abs/1011.0028), and [Janson](https://arxiv.org/abs/1209.3867) has it as (1.7), both from Airy integrals. Janson asks for a direct proof, and [Pimentel](https://arxiv.org/abs/1207.4469) gives one, Theorem 3, from a quadratic perturbation and Brownian scaling. The proof above has the same idea. Whether the bounds in Theorem 2 are known was not checked.
+* **Theorem 3** is known. It is Lemma 2.4 of [Groeneboom (2011)](https://arxiv.org/abs/1011.0028), and [Janson](https://arxiv.org/abs/1209.3867) has it as (1.7), both from Airy integrals. Janson asks for a direct proof, and [Pimentel](https://arxiv.org/abs/1207.4469) gives one, Theorem 3, from a quadratic perturbation and Brownian scaling. The proof above has the same idea. 
+* **Theorem 2.** The value was known numerically, see above. We found no earlier proof with certified rounding, in a limited search on the web. Whether the bounds by hand are known was not checked.
 * **The best fixed partition** and $\frac32 6^{-1/3}$ are [Kogure's](../../literature/README.md#closest-results).

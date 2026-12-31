@@ -2,19 +2,25 @@ import TautRange.Area
 import TautRange.CertUp
 import TautRange.CertLow
 import TautRange.Main
+import BrownianRange.Main
+import Information.Positive
+import TautString.Risk
 
 /-! # The first digits of the constant of the taut string
 
 * `psi_le`, `le_psi`: polynomials in exp(-x/2) above and below the chance ψ(x) that a Brownian
   motion reaches x + s².
 * `mean_between`: 0.79 ≤ E max(W(t) - t²) ≤ 0.7911.
-* `tautG_digits`: 0.6635 < G < 0.6645. -/
+* `tautG_digits`: 0.6635 < G < 0.6645.
+* `string_between`: for large n the taut string has more than 2.04 times the risk of the oracle and
+  less than 0.81 times the risk of every partition fixed before the data, also one chosen with f
+  known. -/
 
 open MeasureTheory ProbabilityTheory Set Filter
-open scoped NNReal
+open scoped NNReal Topology
 noncomputable section
 namespace OracleCount.TautRange
-open OracleCount.TautString
+open OracleCount.TautString SharpRisk Information GeneralPilot
 
 /-- The scale of the coefficients. -/
 abbrev dd : Int := 10^9
@@ -171,5 +177,50 @@ theorem tautG_digits : 0.6635 < tautG ∧ tautG < 0.6645 := by
   have h6 : (4:ℝ)^(2/3:ℝ) < 2.5199 := lt_of_pow_lt_pow_left₀ 3 (by norm_num) (by rw [h3]; norm_num)
   rw [tautG_eq]
   constructor <;> norm_num at * <;> nlinarith
+
+/-- **The string has more than 2.04 times the constant of the oracle, and less than 0.81 times that
+of the best partition fixed before the data.** -/
+theorem tautG_ratio : 2.04*sharpC < tautG ∧ tautG < 0.81*classicalK := by
+  obtain ⟨h1, h2⟩ := tautG_digits
+  have h3 := BrownianRange.sharpC_between.2
+  have h4 : (0.8252:ℝ) < classicalK := by
+    rw [classicalK_eq]
+    refine lt_of_pow_lt_pow_left₀ 3 (by positivity) ?_
+    rw [← Real.rpow_mul_natCast (by norm_num)]; norm_num
+  constructor <;> norm_num at * <;> linarith
+
+/-- **The taut string against the two oracles.** One measurable rule H, the taut string histogram
+of every sample without ties for large n, has for every density in H¹[0,1] that is piecewise
+monotone and not uniform, and for large n, more than 2.04 times the risk of the best histogram for
+the sample, and less than 0.81 times the risk of every partition fixed before the data. -/
+theorem string_between {ε : ℕ → ℝ} (hε : Radius ε) : ∃ H : (n : ℕ) → (Fin n → ℝ) → ℝ → ℝ,
+    (∀ᶠ n in atTop, ∀ X : Fin n → ℝ, Function.Injective X → (∀ i, X i ∈ Ioo (0:ℝ) 1) →
+      ∃ B v, IsString X (ε n) B v ∧ tautHist X B v = H n X) ∧
+    ∀ f, H1Density f → PiecewiseMonotone f → (∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) → ∀ᶠ n in atTop,
+      2.04 * (∫ X, oracleLoss f X ∂sampleLaw f n) <
+        ∫ X, (∫ x in (0:ℝ)..1, (H n X x - f x)^2) ∂sampleLaw f n ∧
+      ∫ X, (∫ x in (0:ℝ)..1, (H n X x - f x)^2) ∂sampleLaw f n < 0.81 * fixedRisk f n := by
+  obtain ⟨S, H, -, -, h, hr⟩ := taut_string_rule hε
+  refine ⟨H, h.mono fun n h1 X h2 h3 => ?_, fun f hf hm hne => ?_⟩
+  · obtain ⟨B, v, h4, -, h5⟩ := h1 X h2 h3
+    exact ⟨B, v, h4, h5⟩
+  have hJ := J_pos hf hne
+  have h1 := (hr f hf hm).1
+  have h2 := (oracle_tendsto hf).const_mul 2.04
+  have h3 := (fixed_tendsto hf).const_mul 0.81
+  have a1 : 2.04 * (sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ)) <
+      tautG * roughness f := by
+    rw [← mul_assoc]; exact mul_lt_mul_of_pos_right tautG_ratio.1 hJ
+  have a2 : tautG * roughness f <
+      0.81 * (3 / (2 * (6:ℝ)^(1/3:ℝ)) * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ)) := by
+    rw [← mul_assoc]; exact mul_lt_mul_of_pos_right tautG_ratio.2 hJ
+  filter_upwards [h2.eventually_lt h1 a1, h1.eventually_lt h3 a2, eventually_gt_atTop 0]
+    with n b1 b2 hn
+  have hn' : (0:ℝ) < (n:ℝ)^(2/3:ℝ) := by positivity
+  constructor
+  · refine lt_of_mul_lt_mul_left ?_ hn'.le
+    linarith
+  · refine lt_of_mul_lt_mul_left ?_ hn'.le
+    linarith
 
 end OracleCount.TautRange
