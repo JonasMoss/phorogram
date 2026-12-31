@@ -67,7 +67,7 @@ Write $u=\int f f'^2/(\int f'^2\int f^2)$. All rows assume (A) and (S).
 | AIC, with likelihood loss and its own $\gamma_n$ | $-\frac12$ | expected loss, $f\ge c>0$ | Lean, [`classical_cost`](../lean/RegularSecond/AIC/LogCosts.lean) |
 
 The [survey](../survey.md#equal-bins-aic-and-hindsight) treats the last two rows in full, with numbers for real sample sizes. The [table of selectors](../notes/regular-results.md) has all rules, on all domains, with what each needs.
-A share below one also means that the hindsight grid is almost never found (Lean for biased cross-validation, [`exact_failure_lag`](../lean/RegularSecond/Noise/Share.lean)).
+A share below one also means that the hindsight grid is almost never found (Lean for squared error, if the share holds in probability, [`exact_failure_of_share_lt_one`](../lean/RegularSecond/Noise/Share.lean)).
 
 **The spline rule needs (S) too.** For each $c$ there is an $f\ge\frac12$ just outside (S) for which its regret divided by $\gamma_n$ tends to infinity in probability along a subsequence (Lean, [`spline_sharp`](../lean/RegularSecond/Counter/Failure.lean)).
 
@@ -90,7 +90,7 @@ Grids with different $m$ soon fall out of step, so their noises are nearly indep
 
 **Why the training score fails.** Cross-validation and AIC use the same counts as the histogram. The noise that lowers the loss of a grid raises its score, so these rules pick against hindsight. A smooth pilot does not know the grid. What it gets wrong is nearly the same for all grids.
 
-**Exact recovery.** The best and the second best loss differ by an amount of order $\sqrt{m_0}/(n\sqrt{\log n})$, that is $\gamma_n/\log n$. The error of the spline score is smaller than that, except on few grids, too few to contain the winner.
+**Exact recovery.** The best and the second best loss differ by an amount of order $\sqrt{m_0}/(n\sqrt{\log n})$, that is $\gamma_n/\log n$. The chance that they differ by less than $\varepsilon$ times this is at most $C\varepsilon$ for large $n$ (Lean, [`second_rare`](../lean/RegularSecond/Gap/Final.lean)). The error of the spline score is smaller than that, except on few grids, too few to contain the winner.
 
 ### Where the steps are
 

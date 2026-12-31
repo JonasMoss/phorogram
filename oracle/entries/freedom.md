@@ -113,7 +113,7 @@ $$\nu'=\tfrac34\,\nu\log\tfrac1\nu\ \text{ when }\nu\text{ is small},\qquad \nu'
 
 So one run is worth a logarithm of nats. This is what one expects. To say where a run starts, and which width it has, to the precision that matters, takes about a logarithm of nats. The proof of the upper bound in `high_information` does this with bins: $\nu n^{1/3}$ bins on a fine grid can be described by a multiple of $\nu\log\nu\,n^{1/3}$ nats.
 
-**Trees fit the same picture, but limit another thing.** A tree with $q$ allowed fractions has at most $(4q)^N$ shapes with $N$ cuts. So it may spend about $\log(4q)$ nats *per bin*, and any number of bins. This is a limit on the price of an edge and not on the budget. It explains why such an oracle misses $C$
+**Trees fit the same picture, but limit another thing.** A tree with $q$ allowed fractions has at most $(4q)^N$ shapes with $N$ cuts (Lean, [`shape_count`](../lean/CountGap/Split.lean)). So it may spend about $\log(4q)$ nats *per bin*, and any number of bins. This is a limit on the price of an edge and not on the budget. It explains why such an oracle misses $C$
 for ever, however large $n$ is. In terms of the nats per cut, $s=\log(4q)$, the miss in Theorem 9 is at least of order $e^{-2s}$.
 
 ## 3. Cuts at a few fractions
