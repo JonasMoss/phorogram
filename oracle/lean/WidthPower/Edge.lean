@@ -25,11 +25,12 @@ theorem few_between (hw : 0 < w₀) (hst : s ≤ t) {T : Set ℕ}
   have h5 := (h _ (hN _ (N.max'_mem hne)).1).2
   nlinarith
 
-/-- The energy of the derivative on short intervals. -/
-theorem energy_short (hf : H1Density f) (hε : 0 < ε) : ∃ θ : ℝ, 0 < θ ∧ ∀ s t, 0 ≤ s → s ≤ t →
-    t ≤ 1 → t-s ≤ θ → (∫ x in Ico s t, ((Ioc (0:ℝ) 1).indicator (deriv f) x)^2) ≤ ε := by
-  let P := fun x => ∫ y in (0:ℝ)..x, ((Ioc (0:ℝ) 1).indicator (deriv f) y)^2
-  have hc : Continuous P := intervalIntegral.continuous_primitive (fun a b => hf.dens.sq a b) 0
+/-- Integrals over short intervals are small. -/
+theorem short_int {φ : ℝ → ℝ} (hi : ∀ a b, IntervalIntegrable φ volume a b)
+    (hε : 0 < ε) : ∃ θ : ℝ, 0 < θ ∧ ∀ s t, 0 ≤ s → s ≤ t →
+    t ≤ 1 → t-s ≤ θ → (∫ x in Ico s t, φ x) ≤ ε := by
+  let P := fun x => ∫ y in (0:ℝ)..x, φ y
+  have hc : Continuous P := intervalIntegral.continuous_primitive hi 0
   have hu := isCompact_Icc.uniformContinuousOn_of_continuous (hc.continuousOn (s := Icc (0:ℝ) 1))
   rw [Metric.uniformContinuousOn_iff] at hu
   obtain ⟨d,hd,h⟩ := hu ε hε
@@ -37,8 +38,8 @@ theorem energy_short (hf : H1Density f) (hε : 0 < ε) : ∃ θ : ℝ, 0 < θ �
   have h2 := h t ⟨h0.trans hst,h1⟩ s ⟨h0,hst.trans h1⟩ (by
     rw [Real.dist_eq,abs_of_nonneg (sub_nonneg.mpr hst)]; linarith)
   rw [Real.dist_eq] at h2
-  have h3 : P t-P s = ∫ x in s..t, ((Ioc (0:ℝ) 1).indicator (deriv f) x)^2 :=
-    intervalIntegral.integral_interval_sub_left (hf.dens.sq 0 t) (hf.dens.sq 0 s)
+  have h3 : P t-P s = ∫ x in s..t, φ x :=
+    intervalIntegral.integral_interval_sub_left (hi 0 t) (hi 0 s)
   rw [h3,intervalIntegral.integral_of_le hst,← integral_Ico_eq_integral_Ioc] at h2
   exact (le_abs_self _).trans h2.le
 
@@ -65,7 +66,7 @@ theorem ev_edge (hf : H1Density f) (h : Regime a p c w Δ) (hm : 0 < m) (hε : 0
   have hp := h.p0
   let ν := ε/40
   have hν : 0 < ν := by unfold ν; positivity
-  obtain ⟨θ₁,hθ₁,hen⟩ := energy_short hf (ε := ν/(4*A)) (by positivity)
+  obtain ⟨θ₁,hθ₁,hen⟩ := short_int hf.dens.sq (ε := ν/(4*A)) (by positivity)
   let G := A*(p*(2*U)^a+1)/κ
   have hG : 0 < G := by have := h.p0; unfold G; positivity
   let θ := min θ₁ (min (ν/G) (η*ν/(6*K₀*U)))
