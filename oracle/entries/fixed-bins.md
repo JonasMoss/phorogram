@@ -10,7 +10,7 @@ Fix the number $k$ of bins and let the data place the cuts. The cuts and heights
 * **One rule covers all cases.** Near the target the training score is Brownian motion minus the loss, and the fit sits at the highest point of this process. The error has the size at which the two terms balance. A flatter loss gives a larger error (Paper in general).
 * **If several choices of cuts are equally good**, a Gaussian comparison decides which one wins, and each wins with positive probability. The winner can decide the rate. For one density of degree six the error has order $n^{-1/7}$ with probability $\frac12$ and $n^{-1/3}$ with probability $\frac12$, in the limit (Lean).
 * **Without regularity nearly everything can happen.** There is one smooth density with a unique target whose error, on a suitable log scale, has every probability law as a limit along some sequence of sample sizes (Paper).
-* **The scale is the natural length.** For a linear density and two bins, the cut errs by a universal random number of [natural lengths](oracle-loss.md#natural-lengths) (Paper). So a fixed $k$ is the case in which each bin is much longer than a natural length.
+* **The scale is the natural length.** For a linear density and two bins, the cut errs by a universal random number of [natural lengths](oracle-loss.md#natural-lengths) (Lean). So a fixed $k$ is the case in which each bin is much longer than a natural length.
 
 ## Setting
 
@@ -24,7 +24,9 @@ A **target** is a minimum point $s$ of $D$, and $S$ is the set of all targets. V
 $$c_j=\phi'(a_j(s))-\phi'(a_{j+1}(s)),\qquad (a'(s)u)_i=\frac{(f(s_i)-a_i(s))u_i-(f(s_{i-1})-a_i(s))u_{i-1}}{s_i-s_{i-1}}.$$
 So $c_j$ is the jump at cut $j$, equal to $2(a_j-a_{j+1})$ for least squares, and $a'(s)$ is the derivative of the heights. $W,W_1,W_2,\dots$ are independent standard two-sided Brownian motions. The [common table](../README.md#symbols) has the symbols shared by all entries.
 
-**Where a target cuts.** If $f\in H^1[0,1]$ is not constant, all bins of a target have positive width, $c_j\ne0$, and *$f(s_j)$ is the mean of the two neighbouring heights*: the ordinary mean for least squares, the logarithmic mean for likelihood (Paper, [AI-refereed](../reviews/fixed-bin-referee.md), [Note I, p. 1](../note/fixed-bin/histogram-curvature.pdf)). So each cut sees only the bins next to it.
+**Where a target cuts.** *Let $f\in H^1[0,1]$ be a density that is not constant. Then all bins of a target have positive width, neighbouring heights differ, and $f(s_j)$ is the mean of the two heights next to it*: the ordinary mean for least squares (Lean, [`square_cuts`](../lean/FixedLink/CutPlace.lean)), the logarithmic mean for likelihood (Lean, [`log_cuts`](../lean/FixedLink/CutPlace.lean)). So each cut sees only the bins next to it. For likelihood with $k\ge2$ all heights are positive, so $c_j\ne0$ in both cases. A target always exists ([`exists_square`](../lean/FixedLink/Exists.lean), [`exists_log`](../lean/FixedLink/Exists.lean)). Here a target is a best choice among all cuts $0=t_0\le\dots\le t_k=1$, empty bins allowed, and $f$ may have zeros.
+
+*Idea.* If a bin is empty, move its two ends together to the next cut on the right. The loss cannot fall, so $f$ is constant on the bin passed over. Repeat this on both sides: $f$ is constant. If two neighbouring heights agree, the cut between them can move until a bin is empty. The equation is the zero derivative in one cut. A bin of height zero can be made longer by $h$. This gains order $h$ in the next bin and costs at most order $h^{3/2}\log\frac1h$, since $f\in H^1$.
 
 ## Results
 
@@ -38,7 +40,7 @@ $$n^{1/3}(\hat t_n-s)\to U,\qquad n^{1/3}(\hat a_n-a(s))\to a'(s)U,\qquad n^{2/3
 
 *For likelihood* (Lean, [`likelihood_law`](../lean/CutLaw/Main.lean)) the same holds with $D$ and $c_j$ for $\phi(x)=x\log x$. The cuts maximize the plain likelihood within $\tau_n$. In the loss and in the gain the fit is mixed with the uniform density with weight $\frac1n$, since otherwise the loss can be infinite. The heights in the limit are the unmixed ones.
 
-* *When the hypotheses hold.* For least squares: $f(x)=1+b(x-\frac12)$ with $0<b<2$, every $k\ge2$ and every $w<\frac1k$. The target has equal bins (Lean, [`tilt_best`](../lean/FactorFour/Example.lean)). For likelihood: $f=\frac12+x$, $k=2$ and $w\le\frac9{20}$ (Lean, [`line_factor_four_log`](../lean/FactorFour/LikeExample.lean)).
+* *When the hypotheses hold.* For least squares: $f(x)=1+b(x-\frac12)$ with $0<|b|<2$, every $k\ge2$ and every $w<\frac1k$. The target has equal bins (Lean, [`tilt_best'`](../lean/FactorFour/Example.lean)). For likelihood: $f=\frac12+x$, $k=2$ and $w\le\frac9{20}$ (Lean, [`line_factor_four_log`](../lean/FactorFour/LikeExample.lean)).
 * *Example.* Take $f=\frac12+x$ and two bins, $w=\frac1{10}$. The target has the cut $\frac12$, the heights $\frac34$ and $\frac54$, and loss $\frac1{48}$. Let $V$ be the point where $W(v)+\frac{v^2}4$ is least. There are fits whose errors in the cut, the two heights and the loss, times $n^{1/3}$, $n^{1/3}$, $n^{1/3}$ and $n^{2/3}$, tend jointly to $V,\frac V2,\frac V2,\frac{V^2}4$ (Lean, [`half_law`](../lean/CutLaw/Example.lean)).
 * *The training score flatters the fit* by four times the extra loss. This is [Theorem 1 on the number of fitted bins](bin-number.md#a-fixed-number-of-bins).
 
@@ -80,7 +82,7 @@ For $\omega(d)\asymp d^m$ this gives $d_n\asymp n^{-1/(2m-1)}$, so the cube root
 
 **Smooth densities** (Paper, refereed as Theorem 2, [proof](../note/fixed-bin/README.md#different-orders-at-the-winning-cut)). *In Theorem 2 let $f$ be $C^\infty$. At a target $s$ move the first cut by $h$, make the other cuts optimal, and let $m_s$ be the order of the first nonzero derivative of the resulting loss at $h=0$, or $\infty$. If finite it is even. Given that $s$ wins, $-\log\lVert\hat t_n-s\rVert/\log n\to1/(2m_s-1)$ in probability, or $0$ if $m_s=\infty$.*
 
-So the only exponents are $\frac13,\frac17,\frac1{11},\dots$ and $0$. The second derivative of $D$ can vanish in at most one direction. If it does, all cuts move together along one line, and one Brownian motion decides. The limit laws are in the proof. The orders and the probabilities $p_s$ [can be prescribed separately](../note/fixed-bin/README.md#prescribing-the-orders-together).
+So the only exponents are $\frac13,\frac17,\frac1{11},\dots$ and $0$. The second derivative of $D$ at a target can vanish in at most one direction (Lean, [`square_flat`](../lean/FixedLink/FlatLoss.lean), [`log_flat`](../lean/FixedLink/FlatLoss.lean), for every density in $H^1[0,1]$ that is not constant and is differentiable at the inner cuts). The reason is that only neighbouring cuts interact, and that they do, since $f$ at a cut differs from the heights next to it. If the second derivative vanishes in one direction, all cuts move together along one line, and one Brownian motion decides. The limit laws are in the proof. The orders and the probabilities $p_s$ [can be prescribed separately](../note/fixed-bin/README.md#prescribing-the-orders-together).
 
 ### 4. Two rates for one density
 
@@ -106,7 +108,7 @@ If the first condition fails, every limit for every such density is a constant. 
 
 The other entries let the number of bins grow, and measure length in natural lengths $\ell(x)=1/(\theta n^{1/3})$ with $\theta=(f'^2/f)^{1/3}$. Three simple facts connect the two. All are for least squares.
 
-**The error of a cut is measured in natural lengths** (Paper, not refereed). *Let $f(x)=1+b(x-\frac12)$ with $0<|b|<2$. In Theorem 1, $U$ has the law of the highest point of*
+**The error of a cut is measured in natural lengths** (Lean, [`linear_cuts`](../lean/FixedLink/Linear.lean), [`one_cut`](../lean/FixedLink/Linear.lean), [`two_bins`](../lean/FixedLink/Linear.lean)). *Let $f(x)=1+b(x-\frac12)$ with $0<|b|<2$. In Theorem 1, $U$ has the law of the highest point of*
 $$\sum_{j=1}^{k-1}\sqrt{f(s_j)}\,W_j(u_j)-\frac{|b|}8\sum_{i=1}^k(u_i-u_{i-1})^2 .$$
 *The highest point in $u_j$ alone, with all other $u_i=0$, has the law of $V/\theta(s_j)$. Here $V$ is the highest point of $W(v)-\frac{v^2}4$, with the same law as in the example. In particular, for two bins $(\hat t_n-\frac12)/\ell(\frac12)\to V$ in law, for every $b$.*
 
@@ -114,13 +116,13 @@ $$\sum_{j=1}^{k-1}\sqrt{f(s_j)}\,W_j(u_j)-\frac{|b|}8\sum_{i=1}^k(u_i-u_{i-1})^2
 
 The width of the bins has cancelled: a wide bin has a larger jump, hence more noise, and a steeper loss in the same proportion. So Theorem 1 can only describe bins much longer than a natural length. For $k>2$ the cuts are tied to each other, and how $U$ grows with $k$ is [open](#open).
 
-**The loss of the target meets the noise at the same $k$** (Paper, not refereed; classical for smoother $f$). *Let $L_k^*$ be the least loss of a histogram with at most $k$ bins, for the density itself. For every density $f\in H^1[0,1]$, $k^2L_k^*\to\frac1{12}\bigl(\int|f'|^{2/3}\bigr)^3$ as $k\to\infty$.* So $L_k^*$ falls to the order $n^{-2/3}$ of the extra loss in Theorem 1 when $k$ has order $n^{1/3}$. This is the budget $\nu n^{1/3}$ of the [entry on the loss](oracle-loss.md#2-how-many-bins-are-needed).
+**The loss of the target meets the noise at the same $k$** (Lean, [`best_loss_limit`](../lean/FixedLink/BestLoss.lean); classical for smoother $f$). *Let $L_k^*$ be the least loss of a histogram with at most $k$ bins, for the density itself. For every density $f\in H^1[0,1]$, $k^2L_k^*\to\frac1{12}\bigl(\int|f'|^{2/3}\bigr)^3$ as $k\to\infty$.* So $L_k^*$ falls to the order $n^{-2/3}$ of the extra loss in Theorem 1 when $k$ has order $n^{1/3}$. This is the budget $\nu n^{1/3}$ of the [entry on the loss](oracle-loss.md#2-how-many-bins-are-needed).
 
-*Proof.* For hindsight with at most $K$ bins, $K\to\infty$ and $K/n^{1/3}\to0$, the mean loss times $K^2$ has this limit (Lean, [`few_free`](../lean/FewKnots/Main.lean)). By the next fact this mean tends to $L_K^*$ if $K$ is fixed and $n\to\infty$. So let $K$ grow so slowly with $n$ that the difference is at most $K^{-3}$, and that each $K$ occurs. $\square$
+*Proof.* No sample is needed. The lower bound for all partitions into $k$ bins is the one behind [`few_free`](../lean/FewKnots/Main.lean). For the upper bound place the cuts with a density close to $|f'|^{2/3}/\int|f'|^{2/3}$. $\square$
 
-**With a fixed $k$, hindsight does not help, and fitting costs** (Paper, not refereed). *Let $L_k$ be the least loss over histograms with at most $k$ bins, chosen with $f$ and the sample known, and let $a_i$ be the heights of the target. Then $0\le\mathbb E L_k-L_k^*\le\frac1n\sum_ia_i$.* The fit loses order $n^{-2/3}$ in the regular case, by Theorem 1.
+**With a fixed $k$, hindsight does not help, and fitting costs** (Lean, [`hindsight_cuts`](../lean/FixedLink/Hindsight.lean)). *Let $f\in H^1[0,1]$ be a density. Let $L_k$ be the least loss over histograms with at most $k$ bins, chosen with $f$ and the sample known, and let $a_i$ be the heights of a target. Then $0\le\mathbb E L_k-L_k^*\le\frac1n\sum_ia_i$.* The fit loses order $n^{-2/3}$ in the regular case, by Theorem 1.
 
-*Proof.* No histogram with at most $k$ bins has loss below $L_k^*$. The one with the cuts of the target has mean loss $L_k^*+\frac1n\sum a_i(1-a_iw_i)$, with $w_i$ the widths of its bins. $\square$
+*Proof.* No histogram with at most $k$ bins has loss below $L_k^*$. The one with the cuts of the target has mean loss $L_k^*+\frac1n\sum a_i(1-a_iw_i)$, with $w_i$ the widths of its bins ([`fixed_loss`](../lean/FixedLink/BestLoss.lean)). $\square$
 
 So the gain of hindsight, a constant factor for many bins, begins only when $k$ has order $n^{1/3}$. Fits in that range are in [Least width and price](width-and-price.md#1-width-of-order-n-13) and [Choosing the number of bins](bin-number.md#when-the-number-of-bins-grows).
 
@@ -142,7 +144,7 @@ So the gain of hindsight, a constant factor for many bins, begins only when $k$ 
 
 * How does $U$ grow with $k$, say for a linear density? This is the step from a fixed $k$ to $k=\nu n^{1/3}$.
 * Is $S$ finite for every positive nonconstant analytic density? Then Theorem 2 would hold for all of them (Conjecture, [idea](../note/fixed-bin/README.md#beyond-two-bins)).
-* Theorems 2, 3 and 5 are not in Lean. The [queue](../lean/QUEUE.md) has the rows K1 to K8. The survey needs only Theorem 1.
+* Theorems 2, 3 and 5 are not in Lean. The [queue](../lean/QUEUE.md) has the rows K4 to K8. The survey needs only Theorem 1.
 
 ## Earlier work
 
