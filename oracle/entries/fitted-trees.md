@@ -1,0 +1,237 @@
+# Histogram trees grown from the data
+
+*Written by an AI agent. No human has read this. A [limited literature check](../../literature/trees-and-hindsight.md) found earlier results close to ours,
+see [below](#earlier-work). Nothing here is claimed to be new.*
+
+## The answer
+
+CART builds a histogram by splitting. Start with one bin, make the cut that improves the fit most, and go on in the two parts. Then *prune*:
+undo cuts that were not worth it. Equal bins of a good width have expected squared error of order $n^{-2/3}$. When does CART reach that rate?
+
+**If it may search every cut, only when each bin is forced to be large.** Each bin must have width of order $n^{-1/3}$, or hold of order $n^{2/3}$
+observations. With a smaller least size the loss is of larger order, and no pruning repairs it, not even one that knows the density.
+
+**Why.** The noise is wildest near the ends of a bin, and the signal is weakest there. Left alone, CART finds the noise. Pruning can only drop
+a cut or keep it. It cannot move it.
+
+**What else works.** Make every cut leave a fixed share of its parent on both sides, or offer only finitely many fixed fractions. Then the bins may
+be much smaller during growth, if pruning is strict enough, for example with a high enough price per bin.
+
+Two warnings:
+
+* **This is about the exact rate, for smooth densities and the total loss.** The unavoidable extra factor is only $(\log\log n)^{2/3}$, and its proof says nothing at
+  ordinary sample sizes. It is not advice to prefer a least width. [Xu, Cai and Tan](https://arxiv.org/abs/2608.15649) show for regression that
+  stopping when the gain is small reaches the rate up to logarithms at every point, under a condition on the cells, and that one least leaf size cannot adapt when the
+  roughness of the function varies.
+* **The rate is not the whole story.** With least width $n^{-1/3}$ the best pruning is only about as good as the best equal bins in our [simulations](#at-real-sample-sizes).
+
+## Setting
+
+Draw $X_1,\dots,X_n$ independently from a density $f$ on $[0,1]$. A bin $I$ with $N_I$ observations has height $N_I/(n|I|)$, and the loss of a
+histogram $H$ is $\int(H-f)^2$. The fit is measured by one of two scores:
+$$\text{least squares: } n\int H^2,\qquad\text{likelihood: } 2\sum_i\log H(X_i).$$
+
+* **Growing.** From the bin $[0,1]$, always make the allowed cut that raises the score most, until no cut is allowed.
+* **Pruning.** Stop earlier on some branches. The cuts that remain stay where they were, and heights come from the same sample.
+* **Price pruning** picks the pruning with the largest score minus $\lambda$ per bin. The **best pruning** has the least true loss. It needs $f$,
+  so it is a benchmark: no pruning rule does better on this tree.
+
+Write $a\asymp b$ if $a/b$ stays between two positive constants. A *floor* is a least width $w$ or least count $k$ for every bin, fixed before the data are seen.
+
+**The local picture.** On the scale $n^{-1/3}$ the density is a straight line and the sampling noise is Brownian motion. Rescale so that the slope is one. A bin
+of length $l$ then costs $\frac1{12}l^3$ for being flat, plus noise. A cut at fraction $p$ has signal $s=\frac12l^{3/2}\sqrt{p(1-p)}$ and noise $Z$, a standard normal variable for each fixed $p$.
+It changes the true cost by $Z^2-s^2$. The data show the gain $(s-Z)^2$. A cost of $C$ per unit of length corresponds to the loss $C\,n^{-2/3}\int(f|f'|)^{2/3}$.
+Equal bins of the best length have $C\approx0.8255$.
+
+## The rules compared
+
+| How cuts are chosen | Needed for the rate $n^{-2/3}$ | Pruning | Status |
+|:--|:--|:--|:--|
+| Best cut among all | Least width $\asymp n^{-1/3}$ or least count $\asymp n^{2/3}$ | Any fixed price, or none | Paper, AI-refereed ([1](#1-all-cuts)) |
+| Best cut that leaves a share $\eta$ of the count on each side | Nothing more | Stop at $n^{2/3}$ observations | Paper, AI-refereed ([2](#2-balance-instead-of-a-floor)) |
+| Any cut that leaves a share $\eta$ of the width on each side | Least width at least $a\log n/n$ | A large fixed price | Paper, AI-refereed ([2](#2-balance-instead-of-a-floor)) |
+| Best among finitely many fractions | Least width well above $(\log n)^2/n$. None with likelihood | A high enough price | Paper, AI-refereed ([3](#3-a-finite-menu-of-fractions)) |
+| Best cut for a *known* density | Nothing | None, stop when no cut helps | Paper, AI-refereed ([1](#if-the-density-is-known-while-growing)) |
+
+## 1. All cuts
+
+**Theorem 1** (Paper, [AI-refereed](../reviews/cart-width-referee.md), [proof](../note/cart-width.tex)). *Let $f$ be a positive, nonconstant $C^1$ density on $[0,1]$. Allow
+cuts at the midpoints between consecutive observations, if both parts have width at least $w_n$ and at least $k_n\ge1$ observations. Grow the full tree with either score. Put
+$h_n=\max(w_n,k_n/n)$, and let $R_n$ be the expected loss of the best pruning.*
+
+1. *$R_n=O(n^{-2/3})$ if and only if $h_n\asymp n^{-1/3}$.*
+2. *If $h_n\ge c\,n^{-1/3}$ for some $c>0$, then the best pruning, the full tree and price pruning at any fixed $\lambda\ge0$ all have expected loss of order $h_n^2$.*
+3. *If $n^{1/3}h_n\to0$, put $M=\min(n^{1/3},1/(n^{1/3}h_n))$. For some $c_f>0$, with probability tending to one, every pruning at once has*
+$$n^{2/3}\int(H-f)^2\ \ge\ c_f\,(\log\log M)^{2/3}.$$
+
+So a fixed least count, such as 5 or 50, is not enough. A floor that is too large fails as well, since wide bins are too flat.
+
+**Part 3 is asymptotic only.** With all constants set to one, the range of scales in the proof is empty until $n$ is about $10^{11}$, and $c_f$ was not computed.
+
+### Why the ends of a bin
+
+Move the cut from the middle towards an end. The signal falls to zero. The noise does not: at every fixed position it is standard normal. It also changes faster. At distance $d$ from the end, the
+noise is an average over the short piece. Halve $d$ and half of the data in that average is gone. So every halving gives a partly fresh draw.
+
+If cuts may come within a share $\frac1M$ of the ends, there are about $\log M$ such draws. The largest of $\log M$ normal draws, squared, is about
+$m^2=2\log\log M$. In a short bin the signal is weak everywhere, so the best-looking cut is a cut with noise of about this size.
+
+![One bin with its signal, its noise and two cuts](../notes/cart-one-bin.png)
+
+*One simulated bin, picked for clarity. CART takes the largest gap between signal and noise. A rule that knows $f$ takes a cut with a strong signal and little noise.
+Note how the noise speeds up at both ends.*
+
+### Why pruning cannot repair the cuts
+
+Suppose the pruned tree has bins of length about $l$, in local units. The bias costs $\frac1{12}l^2$ per unit of length. To get bins that short, the tree had to keep cuts with noise of about $m^2$, one per bin. That costs
+$m^2/l$ per unit of length. The best compromise is $l\asymp m^{2/3}$, with cost $\asymp m^{4/3}\asymp(\log\log M)^{2/3}$. Pruning chooses $l$ and nothing else.
+
+*The hard step in the proof.* CART also chose the bins. Could it have led itself into calm bins, where even the largest noise is small? One end of such a bin is an earlier cut, chosen
+because the noise peaked there. For the bin to be calm, the path must be a peak from both sides and yet quiet right next to it. That is so unlikely that it stays rare after trying every possible place
+([the estimate](../notes/why-cart-fails.md)).
+
+### Cuts at every real number
+
+Now let the cut be anywhere, with least width $w_n$ and no least count. Assume that $f$ is positive and $C^2$ with $f'\ne0$ on $[0,1]$.
+
+**Theorem 2** (Paper, [AI-refereed](../reviews/cart-width-referee.md), [proof](../note/cart-limits.tex)). *The expected loss of the best pruning has the following order.*
+
+| Least width | Order of the expected loss |
+|:--|:--|
+| $n^{1/3}w_n\ge c>0$, $w_n\le1$ | $w_n^2$ |
+| $w_n\ge n^{-2/3}$, $n^{1/3}w_n\to0$ | $n^{-2/3}\bigl(\log\log\frac{n^{-1/3}}{w_n}\bigr)^{2/3}$ |
+| $n^{-2}\le w_n\le n^{-1-\epsilon}$, least squares | $(n^2w_n)^{-2/3}$ |
+| $e^{-n}/n\le w_n\le n^{-1-\epsilon}$, likelihood | $n^{-2/3}\bigl(\log\frac1{nw_n}\bigr)^{2/3}$ |
+
+*Here $\epsilon>0$ is fixed. For smaller widths than in the last two rows the loss does not tend to zero.*
+
+* **Between $n^{-1-\epsilon}$ and $n^{-2/3}$** the exact order is open. There the loss is at least of order $n^{-2/3}(\log\log n)^{2/3}$.
+* **Very small widths fail for another reason.** With cuts anywhere, the best cut always lies right at an observation. The next cut can then shave off a tiny bin around that observation.
+  Its height, and with least squares its score, is enormous.
+
+### If the density is known while growing
+
+Let the tree make the cut that lowers the *true* loss most. Noise then counts against a cut. The middle always has the strongest signal, so the chosen cut is no noisier than the middle one, and more choice does no harm. From one bin this *greedy splitting* has the rate
+$n^{-2/3}$ for all *tame* densities (defined there; roughly, finitely many monotone or flat pieces)
+(Paper, [AI-refereed](../reviews/greedy-one-bin-referee.md), [Theorem 2 there](../notes/greedy-one-bin.md#2-the-rate-from-one-bin)). So knowing $f$ helps when the cuts are made. With all cuts on offer, pruning is too late.
+
+## 2. Balance instead of a floor
+
+A floor is the same everywhere. Balance is relative to the parent: long bins cannot be cut near their ends, so the tree always passes through a partition into bins of useful size.
+
+**Theorem 3** (Paper, [AI-refereed](../reviews/cart-width-referee.md), [proof, section 3](../note/cart-width.tex)). *Let $f$ be as in Theorem 1 and $0<\eta<\frac12$. Grow with either score, with no floor, but give each part at least a share $\eta$ of
+its parent's observations. On each branch stop at the first bin with at most $n^{2/3}$ observations. The expected loss is $O(n^{-2/3})$.*
+
+Compare this with Theorem 1. A single observation per bin is allowed in both trees. Only the balanced one can be saved by pruning.
+
+**Balance in width, and a price.** If each part keeps at least a share $\eta$ of its parent's *width*, one large fixed price per bin gives the rate, even with bins as short as $a\log n/n$. The cuts may be chosen from the data in any way.
+The statement and its hypotheses are in [section 5 of the entry on width and price](width-and-price.md#5-fewer-partitions), and the trees are an [example there](../notes/allowed-bins.md#examples). Below $\log n/n$ least squares fails at every fixed price.
+
+## 3. A finite menu of fractions
+
+Offer only the fractions in a finite set $S$, for example $\{0.25,0.4\}$, where a fraction is the share of the width that goes to the left. This is a special case of balance in width. There are now two ways to fit:
+
+* **Grow, then prune**, as above. CART commits to the best cut now.
+* **Global fit.** Among all trees with fractions in $S$, take the one with the best score minus price. A cut can now be chosen for the sake of later cuts.
+
+**Theorem 4** (Paper, AI-refereed for [several fractions](../reviews/cart-width-referee.md) and [one fraction](../reviews/allowed-bins-referee.md), proofs in [adaptive-trees](../note/adaptive-trees.tex) and
+[priced-trees](../note/priced-trees.tex)). *Let $f$ be positive and $C^2$ with $f'\ne0$ on $[0,1]$. For both ways of fitting and both scores the expected loss is $O(n^{-2/3})$ if*
+
+* *$n^{1/3}w_n\to c>0$, at any fixed price $\lambda\ge0$, or*
+* *$n^{1/3}w_n\to0$ and $nw_n/(\log n)^2\to\infty$, at a large enough fixed price.*
+
+*With least squares, if $0<w_n=o(\log n/n)$, then $n^{2/3}$ times the expected loss tends to infinity at every fixed price. With likelihood a large enough price works for every $w_n$ with $n^{1/3}w_n\to0$, even $w_n=0$.*
+
+For several fractions the referee found no error, but checked parts of the sample argument less closely than for Theorem 1.
+
+**How high must the price be?** With one prescribed fraction $p$ there is nothing to choose except where to stop. Let $f\in H^1[0,1]$, positive for likelihood. Let the widths be as in the second case.
+There is a critical price $t_{\mathrm c}$, the same for every $p$ (Paper, [AI-refereed](../reviews/allowed-bins-referee.md), [Theorem 1 there](../note/priced-trees.tex)):
+
+* Likelihood has the rate if $\lambda>t_{\mathrm c}$ and loses it if $\lambda<t_{\mathrm c}$. For least squares the critical price is $t_{\mathrm c}\max f$.
+* $4.25<t_{\mathrm c}\le4.45$ (Computer-assisted, [AI-refereed](../reviews/allowed-bins-referee.md)).
+
+So AIC's price, 2 for likelihood, is too low here. Each cut in pure noise gains only 1 on average, but pruning searches very many subtrees for a lucky one. *Stopping early* does not search, since each cut must pay for itself. In the local model with one random cut per bin it has a finite expected cost at every price above $0.455$, so also at 2
+([Theorem 2 there](../notes/raw-trees.md#2-a-test-at-each-cut)). Price pruning without a floor has unbounded expected cost there below $3.69$ ([Theorem 5](../notes/grow-and-prune.md#4-a-price-per-bin)). (Both Paper, AI-refereed. The report on the first was not kept.)
+
+The two drafts also give the leading constant of the loss in several cases, up to a possible oscillation in $\log n$.
+
+**Is the global fit better?** Its score is, by definition. Its loss often is not. For $S=\{0.4,0.6\}$, $f=\frac12+x$, $n=32768$ and $w=n^{-1/3}/4$ (Simulation, [data](../sim/adaptive_price/README.md)), in units of $n^{-2/3}\int(f|f'|)^{2/3}$,
+the loss at price 2 is 3.08 for the global fit and 1.92 for CART. At price 9 both have 1.60. At a low price the global fit uses its extra freedom to find more noise. No theorem orders the two at their best prices.
+
+## 4. How bad is choosing the cuts?
+
+These results are in the local model, on a long interval. The constant for a sample is the cost per unit of length.
+
+* **More choice hurts in the end.** Offer $M$ random cuts per bin. As $M\to\infty$, the cost of the best pruning grows at least like $(\log\log M)^{2/3}$, while greedy splitting with known $f$ stays bounded
+  (Paper, [proof](../notes/why-cart-fails.md)).
+* **Even a little choice hurts.** Always cut in the middle, then let each cut move by a small share $\varepsilon$ of the bin. From a fixed length, CART with the best pruning gets worse by order $\sqrt\varepsilon$, and greedy splitting with known $f$ gets better by order $\sqrt\varepsilon$
+  (Paper, [proof](../notes/window-cuts.md)). For these two the notes say that an AI agent refereed them, but the reports were not kept.
+* **For each $M$ there is one limiting constant**, and it is strictly larger than that of the best partition (Paper, [AI-refereed](../reviews/greedy-one-bin-referee.md), [Theorems 2 and 3 there](../notes/grow-and-prune.md#results)).
+
+| Cuts offered | CART, best pruning | CART, best price |
+|:--|--:|--:|
+| The middle only | 0.73 | 1.42 |
+| Best of 4 random cuts | 0.87 | 1.59 |
+| Best of 16 random cuts | 0.95 | 1.70 |
+| All cuts in the middle half | 0.89 | 1.79 |
+| All cuts on a mesh of $\frac1{64}$ | 1.30 | 2.03 |
+| *Equal bins of the best width* | 0.83 | |
+| *Best partition* | 0.22 | |
+
+(Simulation, [design and errors](../sim/cart/README.md), except for equal bins, where the value is exact.) With the best pruning, always cutting in the middle, without looking at the data, beats every version here that chooses.
+
+### At real sample sizes
+
+For $f=\frac12+x$, $n^{2/3}$ times the loss of the best pruning, least squares, cuts at midpoints (Simulation, [referee's run](../reviews/cart-width-referee.md), standard errors $0.03$ to $0.06$).
+The best equal bins have the limit $0.83$.
+
+| $n$ | Least width $n^{-1/3}$ | No least width, one observation |
+|--:|--:|--:|
+| 512 | 0.74 | 1.08 |
+| 4096 | 0.84 | 1.26 |
+| 32768 | 0.88 | 1.44 |
+
+* A small floor does visible harm, but such numbers cannot confirm a double logarithm.
+* Without knowledge of $f$ things are worse. For $f=2x$, $n=10^5$, at least 5 observations per bin and ten-fold cross-validation of the price, CART has $2.1$, in units of $n^{-2/3}\int(f|f'|)^{2/3}$. Its best pruning has $1.26$ (Simulation, [table](../sim/cart/README.md#samples)).
+* The constant in front of the floor matters. At least $\frac12n^{2/3}$ observations per bin has the right order, but gave a *worse* best pruning in that study.
+
+## 5. Cuts in the middle half against equal bins
+
+Allow every cut that leaves at least a quarter of the bin on each side. With a least width of $a\log n/n$ and a high price this has the rate, by section 2. The question is the constant. **Does CART lose to equal bins even with the best pruning?** In simulations it does, $0.89$ to $0.92$ against $0.83$. A
+proof exists only for growth inside given blocks.
+
+Divide the line into blocks of twice the best equal width. Two equal bins cost 3 per block, on average.
+
+| Growth | Cost per block, best pruning | Status |
+|:--|:--|:--|
+| One CART cut in each block, merging of blocks allowed | More than $3.001$ | Lean, [`middle_half_blocks`](../lean/HaarRisk/CartBlocks.lean) |
+| Any depth in each block, no merging | At least $3.020$ | Computer-assisted, [draft](../notes/cart-two.md), not refereed |
+| From one long interval | More than $1.059$ | Computer-assisted, [draft](../notes/cart-propagation.md#8-one-long-root), not refereed |
+| From one long interval, 128 to 256 blocks | $3.28$ to $3.32$ | Simulation, [table](../sim/cart/README.md#one-root-across-a-doubling-of-length) |
+
+The Lean theorem is stated for Brownian motion in special coordinates and assumes that the experiment has that representation. That it does, and the step to samples, are on paper and not refereed ([note](../notes/cart-blocks.md)).
+
+**From one long interval the question is open.** CART chooses its bins by looking at the noise, so a bin deep in the tree is not a typical piece of Brownian motion. The attempts are listed in [the status page](../notes/cart-status.md).
+A branch that is not merged, `codex/cart-packing`, reports a bound of about $2.10$ (Computer-assisted, not refereed). The goal is 3.
+
+## Open
+
+* The order of the loss for all real cuts when $n^{-1-\epsilon}<w_n<n^{-2/3}$, in particular at $w_n=\frac1n$.
+* A matching upper bound in part 3 of Theorem 1, for cuts at midpoints.
+* Is CART with the best pruning worse than equal bins for an ordinary number of candidate cuts, or for the middle half from one interval?
+* The lowest price for a global fit with several fractions, and for likelihood without any floor.
+
+## Earlier work
+
+The [literature check](../../literature/trees-and-hindsight.md) lists what was opened. Everything below was, except where noted.
+
+* **That greedy trees prefer cuts near the ends is known.** Later papers trace it to Morgan and Messenger (1973) and to the CART book of Breiman, Friedman, Olshen and Stone (1984), which we have not opened. [Ishwaran (2015)](https://doi.org/10.1007/s10994-014-5451-2) restates the result for independent noise
+  (Theorem 4). He defends such cuts in deep trees of a forest, since they keep the sample in the other part large.
+* [Cattaneo, Klusowski and Tian](https://arxiv.org/abs/2211.10805) prove it for regression with a constant function (Theorem 4.1), and find a factor $\sqrt{\log\log n}$ in the error of a single cut at a point (Theorem 4.2). So the source of our double logarithm is known.
+* [Xu, Cai and Tan](https://arxiv.org/abs/2608.15649) show that end cuts persist when the function varies by less than the noise in the cell (Theorem 7.2). Stopping at a small gain gives the error $(\log n/n)^{1/3}$ at every point where the function is Lipschitz, if each cell has a cut that removes a fixed share
+  of its variance (Theorem 3.1). For $\sqrt x$ no single least leaf size is right at both ends (Theorem 6.1). This does not conflict with Theorem 1: $\sqrt x$ is not $C^1$ at zero, and their upper bound lies above our lower bound.
+* [Fedchenko](https://arxiv.org/abs/2612.46357) has a limit law for the size of the smaller side of a noise cut (Corollary 1). [Mazumder and Wang](https://arxiv.org/abs/2310.17114) get the rate $n^{-2/3}$ up to logarithms for CART of a chosen depth, for linear regression functions (Theorem 2.3 and Example 2.1).
+* [Gey and Nédélec (2005)](https://doi.org/10.1109/TIT.2004.840903) bound the risk of pruned CART *given the grown tree*, and say that approximation results for CART are lacking. Our question is how good the grown tree can be.
+* Ram and Gray (2011) grow and prune density trees by squared error. We have read only the part on their algorithm ([comparison of methods](../notes/split-literature-trees.md#f-what-the-methods-do)).
+
+The check did not find the equivalence in Theorem 1, for the total loss over all prunings, or the power $\frac23$ of the double logarithm. The search was limited.
