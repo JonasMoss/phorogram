@@ -1,9 +1,9 @@
 import MenuOrder.Clear
 import MenuOrder.Fine
 
-/-! # The rule for odd points
+/-! # The rule for grid points
 
-An odd point is flagged when the cells on both sides of it hold observations. A flagged point has a
+A grid point is flagged when the cells on both sides of it hold observations. A flagged point has a
 high price, unless it lies in the set S. Heights and means are divided by `thk f'`, so that all bins
 at the knots are long. -/
 
@@ -73,7 +73,7 @@ def thk (f' : ℝ → ℝ) : ℝ := 32 * top f'
 def al (f f' : ℝ → ℝ) (N : ℕ) : ℕ → ℝ := fun l => (thk f')⁻¹ * mea f N l
 def ga (f f' : ℝ → ℝ) (X : Fin n → ℝ) (N : ℕ) : ℕ → ℝ := fun l => (thk f')⁻¹ * exc f X N l
 
-def Flag (X : Fin n → ℝ) (N k : ℕ) : Prop := k % 2 = 1 ∧ occ X N (k-1) ∧ occ X N k
+def Flag (X : Fin n → ℝ) (N k : ℕ) : Prop := 0 < k ∧ occ X N (k-1) ∧ occ X N k
 
 def price (S : Finset ℕ) (X : Fin n → ℝ) (N q : ℕ) : ℝ := if Flag X N q ∧ q ∉ S then (N:ℝ) + 2 else 0
 

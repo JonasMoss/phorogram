@@ -54,14 +54,14 @@ theorem ref_change {α : ℕ → ℝ} (ha : ∀ l < M, 0 ≤ α l ∧ α l ≤ T
     _ ≤ F * (2*T) := mul_le_mul hab h2 (abs_nonneg _) ((abs_nonneg _).trans hab)
     _ = _ := by ring
 
-/-- **No knots in the block.** -/
-theorem no_knots (hw : ∀ q, 0 ≤ w q) (hwl : w' l = 0) (hlr : l < r) (hr : r ≤ M) (hT : 1 ≤ T)
+/-- **No knots in the block,** except one at a point t without a price. -/
+theorem no_knots {t : ℕ} (hw : ∀ q, 0 ≤ w q) (hlt : l ≤ t) (htr : t ≤ r) (hwt : w' t = 0) (hlr : l < r) (hr : r ≤ M) (hT : 1 ≤ T)
     (hg : ∀ q, (q ≤ l ∨ r ≤ q) → psum g' q = psum g q) (hww : ∀ q, (q ≤ l ∨ r ≤ q) → w' q = w q)
     (ha : ∀ l < M, 0 ≤ α l ∧ α l ≤ T)
     (hS : ∀ q, On (ruled w α g) M q → 0 < q →
       |MeshExcess.slope g (prev (ruled w α g) q) q| ≤ T)
-    (hF : 2 * var α M ≤ T) (hD : ∀ q, l ≤ q → q ≤ r → |psum g q - psum g l| ≤ T * ((r:ℝ) - l)) :
-    opt (ruled w' α g') M ≤ opt (ruled w α g) M + 16 * T * ((r:ℝ) - l) *
+    (hF : 2 * var α M ≤ T) (hD : ∀ q, l < q → q < r → |psum g q - psum g' t| ≤ T * ((r:ℝ) - l)) :
+    opt (ruled w' α g') M ≤ opt (ruled w α g) M + 20 * T * ((r:ℝ) - l) *
       knotSum (ruled w α g) (fun i q j => if l < q ∧ q < r then ph α i q j else 0) M := by
   set c := ruled w α g with hc
   set c' := ruled w' α g' with hc'
@@ -92,7 +92,7 @@ theorem no_knots (hw : ∀ q, 0 ≤ w q) (hwl : w' l = 0) (hlr : l < r) (hr : r 
     · exact agree _ _ (Or.inr (by omega)) (Or.inr (by omega))
     · rfl
   rw [t3] at t1
-  suffices h : opt c' j ≤ opt c j + 16*T*b*F by linarith
+  suffices h : opt c' j ≤ opt c j + 20*T*b*F by linarith
   have low : ∀ i, i ≤ l → opt c' i ≤ opt c i := fun i hi =>
     opt_mono fun a e h1 h2 => (agree a e (Or.inl (by omega)) (Or.inl (by omega))).le
   have ej := opt_prev c hj0
@@ -103,7 +103,7 @@ theorem no_knots (hw : ∀ q, 0 ≤ w q) (hwl : w' l = 0) (hlr : l < r) (hr : r 
     have h1 := opt_le c' hqj
     rw [agree q j (Or.inl hlq) (Or.inr hrj)] at h1
     have := low q hlq
-    have : 0 ≤ 16*T*b*F := by positivity
+    have : 0 ≤ 20*T*b*F := by positivity
     linarith
   -- the first knot in the block
   obtain ⟨p, hp, hlp, hil⟩ := hit c (by omega : 0 < l+1) (by omega : l + 1 ≤ q)
@@ -157,7 +157,7 @@ theorem no_knots (hw : ∀ q, 0 ≤ w q) (hwl : w' l = 0) (hlr : l < r) (hr : r 
       (h2 : opt c p + (quad α g a (MeshExcess.slope g i j) q - quad α g a (MeshExcess.slope g i j) p) - e
         ≤ opt c q)
       (h3 : quad α g a (MeshExcess.slope g i j) j - quad α g a (MeshExcess.slope g i j) q - e ≤
-        base α g q j) (he : 3*e ≤ 16*T*b*F) : opt c' j ≤ opt c j + 16*T*b*F := by
+        base α g q j) (he : 3*e ≤ 20*T*b*F) : opt c' j ≤ opt c j + 20*T*b*F := by
     have h4 := opt_le c' (show i < j by omega)
     rw [agree i j (Or.inl hil') (Or.inr hrj)] at h4
     have h5 := low i hil'
@@ -221,7 +221,7 @@ theorem no_knots (hw : ∀ q, 0 ≤ w q) (hwl : w' l = 0) (hlr : l < r) (hr : r 
       linarith
     · have : 0 ≤ T*b*F := by positivity
       linarith
-  -- both outer bins are long: one knot at l
+  -- both outer bins are long: one knot at t
   push Not at c1 c2
   have hFp : 0 < F := by
     rcases hF0.eq_or_lt with h | h
@@ -235,36 +235,38 @@ theorem no_knots (hw : ∀ q, 0 ≤ w q) (hwl : w' l = 0) (hlr : l < r) (hr : r 
   have lq : (l:ℝ) ≤ q := by exact_mod_cast hlq'
   have pr : (p:ℝ) ≤ r := by exact_mod_cast hpr
   have qr : (q:ℝ) ≤ r := by exact_mod_cast hqr.le
-  obtain ⟨k1, k2, k3⟩ := move_knot (T := T) (b := b) (F := F) (u₁ := (p:ℝ) - l) (u₂ := (q:ℝ) - l)
+  have lt' : (l:ℝ) ≤ t := by exact_mod_cast hlt
+  have tr' : (t:ℝ) ≤ r := by exact_mod_cast htr
+  obtain ⟨k1, k0, k2, k4, k3⟩ := move_knot (T := T) (b := b) (F := F) (u₁ := (p:ℝ) - t) (u₂ := (q:ℝ) - t)
     (w₁ := (p:ℝ) - i) (w₂ := (j:ℝ) - q) (G₁ := psum g p - psum g i) (G₂ := psum g j - psum g q)
-    (x := psum g p - psum g l) (X := psum g q - psum g l) hT hFp hFT hb (by linarith) (by linarith)
-    (by linarith) (by linarith) w1 w2 c1 c2 (hD p (by omega) hpr) (hD q hlq' hqr.le)
+    (x := psum g p - psum g' t) (X := psum g q - psum g' t) hT hFp hFT hb
+    (by rw [abs_le]; constructor <;> linarith) (by rw [abs_le]; constructor <;> linarith)
+    w1 w2 c1 c2 (hD p (by omega) (by omega)) (hD q hlq hqr)
     (hS p (hjM.trans onp) hp0) (hS j hjM hj0) (clg p (by omega) onp)
-  have hil2 : i < l := by
-    have : (i:ℝ) < l := by linarith
+  have hit' : i < t := by
+    have : (i:ℝ) < t := by linarith
     exact_mod_cast this
-  have hlj : l < j := by omega
-  have a1 := opt_le c' hlj
-  have a2 := opt_le c' hil2
+  have htj : t < j := by
+    have : (t:ℝ) < j := by linarith
+    exact_mod_cast this
+  have a1 := opt_le c' htj
+  have a2 := opt_le c' hit'
   have a3 := low i hil'
-  have a4 : c' i l = c i l := agree i l (Or.inl hil') (Or.inl le_rfl)
-  have a5 : c' l j = c l j := agree l j (Or.inl le_rfl) (Or.inr hrj)
-  have hwl0 : w l = 0 := by rw [← hww l (Or.inl le_rfl), hwl]
   set μ := MeshExcess.slope α i p with hμ
   set ν := MeshExcess.slope α q j with hν
-  set t := MeshExcess.slope g q j with ht
-  have b1 : c i l ≤ (psum (fun l => (α l - μ)^2) l - psum (fun l => (α l - μ)^2) i) +
-      (psum g l - psum g i)^2/((l:ℝ) - i) + 1/((l:ℝ) - i) + w i := by
-    have h1 := bias_ref α hil2 μ
-    have : 0 ≤ ((l:ℝ) - i) * (MeshExcess.slope α i l - μ)^2 := by have := len_pos hil2; positivity
-    have : c i l = base α g i l + 1/((l:ℝ) - i) + (w i + w l) := by simp only [hc, ruled, pen, one_mul]
-    rw [this, hwl0, base, sub_div]; linarith
-  have b2 : c l j ≤ (psum (fun l => (α l - ν)^2) j - psum (fun l => (α l - ν)^2) l) +
-      (psum g j - psum g l)^2/((j:ℝ) - l) + 1/((j:ℝ) - l) + w j := by
-    have h1 := bias_ref α hlj ν
-    have : 0 ≤ ((j:ℝ) - l) * (MeshExcess.slope α l j - ν)^2 := by have := len_pos hlj; positivity
-    have : c l j = base α g l j + 1/((j:ℝ) - l) + (w l + w j) := by simp only [hc, ruled, pen, one_mul]
-    rw [this, hwl0, base, sub_div]; linarith
+  set s := MeshExcess.slope g q j with hsd
+  have b1 : c' i t ≤ (psum (fun l => (α l - μ)^2) t - psum (fun l => (α l - μ)^2) i) +
+      (psum g' t - psum g i)^2/((t:ℝ) - i) + 1/((t:ℝ) - i) + w i := by
+    have h1 := bias_ref α hit' μ
+    have : 0 ≤ ((t:ℝ) - i) * (MeshExcess.slope α i t - μ)^2 := by have := len_pos hit'; positivity
+    have : c' i t = base α g' i t + 1/((t:ℝ) - i) + (w' i + w' t) := by simp only [hc', ruled, pen, one_mul]
+    rw [this, hwt, hww i (Or.inl hil'), base, sub_div, hg i (Or.inl hil')]; linarith
+  have b2 : c' t j ≤ (psum (fun l => (α l - ν)^2) j - psum (fun l => (α l - ν)^2) t) +
+      (psum g j - psum g' t)^2/((j:ℝ) - t) + 1/((j:ℝ) - t) + w j := by
+    have h1 := bias_ref α htj ν
+    have : 0 ≤ ((j:ℝ) - t) * (MeshExcess.slope α t j - ν)^2 := by have := len_pos htj; positivity
+    have : c' t j = base α g' t j + 1/((j:ℝ) - t) + (w' t + w' j) := by simp only [hc', ruled, pen, one_mul]
+    rw [this, hwt, hww j (Or.inr hrj), base, sub_div, hg j (Or.inr hrj)]; linarith
   have b3 : base α g i p = (psum (fun l => (α l - μ)^2) p - psum (fun l => (α l - μ)^2) i) +
       (psum g p - psum g i)^2/((p:ℝ) - i) := by
     have h1 := bias_ref α hip μ
@@ -275,26 +277,38 @@ theorem no_knots (hw : ∀ q, 0 ≤ w q) (hwl : w' l = 0) (hlr : l < r) (hr : r 
     have h1 := bias_ref α hqj ν
     rw [← hν, sub_self, zero_pow two_ne_zero, mul_zero, add_zero] at h1
     rw [h1, base, sub_div]; ring
-  have b5 := mid_ge hbase hp (a := ν) (s := t) (F := F) fun a h1 h2 => clα a (by omega) (onq.trans h1)
+  have b5 := mid_ge hbase hp (a := ν) (s := s) (F := F) fun a h1 h2 => clα a (by omega) (onq.trans h1)
   unfold quad at b5
-  have b6 := ref_change (α := α) ha (show l ≤ p by omega) (by omega : p ≤ M)
-    (slope_mem ha hip (by omega)) (slope_mem ha hqj hj') (clα p (by omega) onp)
+  -- the cells between t and p
+  have mμ := slope_mem ha hip (by omega)
+  have mν := slope_mem ha hqj hj'
+  have cμν := clα p (by omega) onp
+  have b8 {x : ℝ} (hx : x ≤ b) : x*(2*T*F) ≤ b*(2*T*F) := by gcongr
+  have b6 : (psum (fun l => (α l - μ)^2) t - psum (fun l => (α l - μ)^2) p) -
+      (psum (fun l => (α l - ν)^2) t - psum (fun l => (α l - ν)^2) p) ≤ b*(2*T*F) := by
+    rcases le_total t p with h | h
+    · have h2 := ref_change (α := α) ha h (by omega : p ≤ M) mμ mν cμν
+      have := b8 (x := (p:ℝ) - t) (by linarith)
+      linarith
+    · have h2 := ref_change (α := α) ha h (by omega : t ≤ M) mν mμ ((abs_sub_comm _ _).trans_le cμν)
+      have := b8 (x := (t:ℝ) - p) (by linarith)
+      linarith
   have b7 : ((q:ℝ) - p)*F^2 ≤ b*(T*F) := mul_le_mul qpb F2 (sq_nonneg _) (by linarith)
-  have b8 : ((p:ℝ) - l)*(2*T*F) ≤ b*(2*T*F) := by gcongr; linarith
-  have e1 : (p:ℝ) - i - ((p:ℝ) - l) = (l:ℝ) - i := by ring
-  have e2 : (j:ℝ) - q + ((q:ℝ) - l) = (j:ℝ) - l := by ring
-  have e3 : psum g p - psum g i - (psum g p - psum g l) = psum g l - psum g i := by ring
-  have e4 : psum g j - psum g q + (psum g q - psum g l) = psum g j - psum g l := by ring
-  have e5 : (q:ℝ) - l - ((p:ℝ) - l) = (q:ℝ) - p := by ring
-  have e6 : psum g q - psum g l - (psum g p - psum g l) = psum g q - psum g p := by ring
+  have e1 : (p:ℝ) - i - ((p:ℝ) - t) = (t:ℝ) - i := by ring
+  have e2 : (j:ℝ) - q + ((q:ℝ) - t) = (j:ℝ) - t := by ring
+  have e3 : psum g p - psum g i - (psum g p - psum g' t) = psum g' t - psum g i := by ring
+  have e4 : psum g j - psum g q + (psum g q - psum g' t) = psum g j - psum g' t := by ring
+  have e5 : (q:ℝ) - t - ((p:ℝ) - t) = (q:ℝ) - p := by ring
+  have e6 : psum g q - psum g' t - (psum g p - psum g' t) = psum g q - psum g p := by ring
   rw [e1, e2, e3, e4, e5, e6] at k3
   rw [e1] at k2
-  change _ ≤ _ + (2*t*(psum g q - psum g p) - t^2*((q:ℝ) - p)) + _ at k3
-  have b9 : 1/((j:ℝ) - l) ≤ 1/((j:ℝ) - q) := one_div_le_one_div_of_le w2 (by linarith)
-  have b10 : 2*F ≤ 2*(T*b*F) := by
+  rw [e2] at k4
+  change _ ≤ _ + (2*s*(psum g q - psum g p) - s^2*((q:ℝ) - p)) + _ at k3
+  have b10 : 4*F ≤ 4*(T*b*F) := by
     have : 1*1*F ≤ T*b*F := by gcongr
     linarith
   have b11 : 0 ≤ 1/((p:ℝ) - i) := by positivity
+  have b12 : 0 ≤ 1/((j:ℝ) - q) := by positivity
   have : 0 ≤ T*b*F := by positivity
   linarith
 

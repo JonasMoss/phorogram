@@ -43,22 +43,28 @@ def cst (f' : ℝ → ℝ) (σ : ℝ) : ℝ := 262 * (wid σ * top f') + 58016 *
   clv f' σ (400*(wid σ * top f'))) * top f') + 14 * (1184 * top f' + 2^16 * cbd f' σ) +
   144 * ((1 + 8*(cmo f' σ 3 * top f')) * top f')
 
-/-- **One step.** -/
-theorem fine_step (hD : Dens f f') (h1 : ∀ x, 1 < x → f' x = 0) (hm : 0 < m) (hmn : ((2*m:ℕ):ℝ) ≤ wid σ * n)
-    (hT : 1 ≤ T) (hn : (n:ℝ) = T^3) (hκ : 2^16 * T ≤ 2*m) :
-    n * ∫ X, gridLoss f X m ∂iidLaw (densLaw f) n - n * ∫ X, gridLoss f X (2*m) ∂iidLaw (densLaw f) n ≤
-      cst f' σ * nu n (2*m) := by
+/-- Means over the samples for the taxed partition of a grid with N cells, between a multiple of T and a
+multiple of n. -/
+theorem fine_means (hD : Dens f f') (h1 : ∀ x, 1 < x → f' x = 0) (hN0 : 0 < N) (hmn : (N:ℝ) ≤ wid σ * n)
+    (hT : 1 ≤ T) (hn : (n:ℝ) = T^3) (hκ : 2^16 * T ≤ N) (hA : A = 400 * (wid σ * top f')) :
+    1 ≤ wid σ * nu n N ∧ var (lev f n N) N ≤ 2 * top f' * nu n N ∧
+    (∀ X : Fin n → ℝ, chainBase A (lev f n N) (noi f X N) N ≤ n * gridLoss f X N + (14*var (lev f n N) N + 1/N)) ∧
+    Integrable (fun X => chainBase A (lev f n N) (noi f X N) N) (iidLaw (densLaw f) n) ∧
+    (∫ X, chainBase A (lev f n N) (noi f X N) N ∂iidLaw (densLaw f) n)/(N:ℝ)^2 ≤ 33 * top f' * (wid σ * nu n N) ∧
+    ∫ X, ranges A (lev f n N) (noi f X N) N ∂iidLaw (densLaw f) n ≤ 1184 * top f' * nu n N ∧
+    Integrable (fun X => weight A (lev f n N) (noi f X N) N) (iidLaw (densLaw f) n) ∧
+    ∫ X, weight A (lev f n N) (noi f X N) N ∂iidLaw (densLaw f) n ≤
+      (4*A^2 + 48*cmo f' σ 2 * wid σ + clv f' σ A) * (2 * top f' * nu n N) + 1184 * top f' * nu n N +
+      2^16 * cbd f' σ * nu n N ∧
+    Integrable (fun X => wvar (lev f n N) (far (noi f X N) N) N) (iidLaw (densLaw f) n) ∧
+    ∫ X, wvar (lev f n N) (far (noi f X N) N) N ∂iidLaw (densLaw f) n ≤
+      (1 + 8*(cmo f' σ 3 * top f')) * (2 * top f' * nu n N) := by
   have hprob := hD.prob
-  obtain ⟨N, hN⟩ : ∃ N, N = 2*m := ⟨_, rfl⟩
-  rw [← hN] at hmn ⊢
-  have hκ : 2^16 * T ≤ (N:ℝ) := by rw [hN]; push_cast; exact hκ
-  have hN0 : 0 < N := by omega
   have hn0 : 0 < n := pos_of_wid hN0 hmn
   have hq := wid_ge σ
   have hT0 : 0 < T := by linarith
   have hN' : (0:ℝ) < N := by exact_mod_cast hN0
   have hN1 : (1:ℝ) ≤ N := by exact_mod_cast hN0
-  set A := 400 * (wid σ * top f') with hA
   set κ := √(N/T) with hκd
   have hκ2 : κ^2 = N/T := Real.sq_sqrt (by positivity)
   have hNκ : (N:ℝ) = T*κ^2 := by rw [hκ2]; field_simp
@@ -101,7 +107,6 @@ theorem fine_step (hD : Dens f f') (h1 : ∀ x, 1 < x → f' x = 0) (hm : 0 < m)
   have hz := noi_meas f n N
   -- integrals
   have iF := (integrable_gridLoss hD hn0 hN0).const_mul (n:ℝ)
-  have iG := (integrable_gridLoss hD hn0 hm).const_mul (n:ℝ)
   have hch (X : Fin n → ℝ) : chainBase A α (noi f X N) N ≤ n * gridLoss f X N +
       (14*var α N + 1/N) := by
     have := grid_opt hc hn0 hN0 X
@@ -176,6 +181,37 @@ theorem fine_step (hD : Dens f f') (h1 : ∀ x, 1 < x → f' x = 0) (hm : 0 < m)
       _ = 33 * top f' * (T/(N:ℝ)^2) := by ring
       _ ≤ 33 * top f' * 1 := by gcongr
       _ ≤ _ := by gcongr
+  exact ⟨hν1, hV1, hch, ic, b7, b3, iw, b5, iv, b6⟩
+
+/-- **One step.** -/
+theorem fine_step (hD : Dens f f') (h1 : ∀ x, 1 < x → f' x = 0) (hm : 0 < m) (hmn : ((2*m:ℕ):ℝ) ≤ wid σ * n)
+    (hT : 1 ≤ T) (hn : (n:ℝ) = T^3) (hκ : 2^16 * T ≤ 2*m) :
+    n * ∫ X, gridLoss f X m ∂iidLaw (densLaw f) n - n * ∫ X, gridLoss f X (2*m) ∂iidLaw (densLaw f) n ≤
+      cst f' σ * nu n (2*m) := by
+  have hprob := hD.prob
+  obtain ⟨N, hN⟩ : ∃ N, N = 2*m := ⟨_, rfl⟩
+  rw [← hN] at hmn ⊢
+  have hκ : 2^16 * T ≤ (N:ℝ) := by rw [hN]; push_cast; exact hκ
+  have hN0 : 0 < N := by omega
+  have hn0 : 0 < n := pos_of_wid hN0 hmn
+  have hq := wid_ge σ
+  have hN' : (0:ℝ) < N := by exact_mod_cast hN0
+  have hN1 : (1:ℝ) ≤ N := by exact_mod_cast hN0
+  have hinv : 1/(N:ℝ) ≤ 1 := by rw [div_le_one hN']; exact hN1
+  set A := 400 * (wid σ * top f') with hA
+  have ht := top_ge f'
+  have hc := hD.cont
+  obtain ⟨hν1, hV1, hch, ic, b7, b3, iw, b5, iv, b6⟩ := fine_means hD h1 hN0 hmn hT hn hκ hA
+  have ir := ranges_int (n := n) (f := f) A (lev f n N) N
+  have iF := (integrable_gridLoss hD hn0 hN0).const_mul (n:ℝ)
+  have iG := (integrable_gridLoss hD hn0 hm).const_mul (n:ℝ)
+  set ν := nu n N with hν
+  have hν0 : 0 < ν := nu_pos hn0 hN0
+  set α := lev f n N with hα
+  set Ec := ∫ X, chainBase A α (noi f X N) N ∂iidLaw (densLaw f) n with hEc
+  set Er := ∫ X, ranges A α (noi f X N) N ∂iidLaw (densLaw f) n with hEr
+  set Ew := ∫ X, weight A α (noi f X N) N ∂iidLaw (densLaw f) n with hEw
+  set Ev := ∫ X, wvar α (far (noi f X N) N) N ∂iidLaw (densLaw f) n with hEv
   -- one sample
   have hs (X : Fin n → ℝ) : n * gridLoss f X m ≤ n * gridLoss f X N + ((14*var α N + 1/N) +
       (4*var α N + (6 * (chainBase A α (noi f X N) N / (N:ℝ)^2) + (14 * weight A α (noi f X N) N +
