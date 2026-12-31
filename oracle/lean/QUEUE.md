@@ -15,11 +15,11 @@ The ten entries and the survey were read on 31 December 2026, and every claim wa
 | [freedom](../entries/freedom.md) | 4 | 0 | 0 | 5 | 0 | 3 | 12 | 0 |
 | [greedy](../entries/greedy.md) | 5 | 0 | 0 | 8 | 0 | 0 | 13 | 0 |
 | [oracle-loss](../entries/oracle-loss.md) | 2 | 0 | 3 | 14 | 0 | 1 | 20 | 7 |
-| [regular](../entries/regular.md) | 1 | 0 | 0 | 2 | 1 | 2 | 6 | 0 |
+| [regular](../entries/regular.md) | 0 | 0 | 0 | 2 | 1 | 2 | 5 | 0 |
 | [taut-string](../entries/taut-string.md) | 8 | 0 | 0 | 10 | 3 | 0 | 21 | 0 |
 | [width-and-price](../entries/width-and-price.md) | 11 | 0 | 9 | 3 | 0 | 1 | 24 | 15 |
 | [survey](../survey.md) | 1 | 0 | 0 | 2 | 0 | 0 | 3 | 0 |
-| **Sum** | 61 | 4 | 17 | 65 | 7 | 11 | 165 | 27 |
+| **Sum** | 60 | 4 | 17 | 65 | 7 | 11 | 164 | 27 |
 
 "No mark" means a claim in the text without a mark that no Lean theorem covers. Arithmetic, definitions and open questions are not counted. "On hold" are the constants for CART, the constant for a price per bin and the bounds for $C$. No human has read this list.
 
@@ -37,9 +37,9 @@ Each row is one Lean theorem, or a few that share a proof. A row has status **Pa
 
 **Claims without a row.** These have no mark in the entries and are remarks or classical facts: a menu costs at most the logarithm of its length, the miss of a tree in terms of nats per cut, and the effect of adding 50 to 40 and 60 ([freedom](../entries/freedom.md)); the best fixed bins for a general density, which is classical ([oracle-loss](../entries/oracle-loss.md)); the formal analogues of AIC and BIC ([width-and-price](../entries/width-and-price.md)); a grid as a price per bin ([best-partition](../entries/best-partition.md)); the size of $n$ from which one proof says something ([fitted-trees](../entries/fitted-trees.md)).
 
-**Running now.** L12; R1, P3 and P1; L26 and L27; `Survey.lean`; C6; and W11, the shared formula of `oracle-loss` and `width-and-price`.
+**Running now.** L12; P3 and P1; L26 and L27; `Survey.lean`; C6; and W11, the shared formula of `oracle-loss` and `width-and-price`.
 
-Done so far: R2, N1, B15, V1, the oracle for weighted losses, S5 for the line and the half line, S3, L8 up to refinements, most of B9, L18, L22, L24, most of L21, S6, A3, C6 for equal grids, S4 and parts of S3, 11 claims from the audit, most of Z7, A5, T10, C8, B6 on most of the range, S1, A4, S2 for piecewise Lipschitz $f'$, W6, W7 for samples, C5, T7c, T2, T13 up to three numerical bounds, G6, most of G7, W3, W10, T7b, T12, T6, C4, B8, B12, most of B13, T9, G12, case 1 of G10 and case 2 for linear densities, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F3 for a unique regular optimum, F7, B1, G3, C2, B2, W2 and A1.
+Done so far: R1, R2, N1, B15, V1, the oracle for weighted losses, S5 for the line and the half line, S3, L8 up to refinements, most of B9, L18, L22, L24, most of L21, S6, A3, C6 for equal grids, S4 and parts of S3, 11 claims from the audit, most of Z7, A5, T10, C8, B6 on most of the range, S1, A4, S2 for piecewise Lipschitz $f'$, W6, W7 for samples, C5, T7c, T2, T13 up to three numerical bounds, G6, most of G7, W3, W10, T7b, T12, T6, C4, B8, B12, most of B13, T9, G12, case 1 of G10 and case 2 for linear densities, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F3 for a unique regular optimum, F7, B1, G3, C2, B2, W2 and A1.
 
 ## Shared machinery
 
@@ -58,7 +58,6 @@ In this order. The last three are of middle size, and L13 needs L12.
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| R1 | [regular](../entries/regular.md), "The origin" | A rule that also picks one of any fixed finite number of origins matches hindsight on that family to first order in $\gamma_n$. Not refereed. | [`anchor_eight_regret`](RegularSecond/Aggregate/PhaseUnion.lean) for eight origins, [`phase_upper`](RegularSecond/Aggregate/PhaseFinite.lean) for any origins, [`frozen_line_family_gain`](RegularSecond/Aggregate/FreeGain.lean) | Repeat the proof for eight with a finite set in place of `Fin 8`. The family must contain the origin zero. [Proof](../notes/regular-finite-phase.md). | S | none |
 | W11 | [width-and-price](../entries/width-and-price.md) §1, "This is one curve again" | The limit in Theorem 1 is $\int_{f'\ne0}\theta f\,R(\delta,\lambda)$ plus a term for flat pieces. | [`power_mise_limit`](WidthPower/Mean.lean), [`width_loss`](SmallClaims/WidthLoss.lean) | A change of variables under the integral, and the scaling and sign symmetry of $\mathcal C$. Running, see above. | S | none |
 | L27 | [best-partition](../entries/best-partition.md) "Earlier work" | The contents of the bins of the finest best partition, in order, have the joint law of the tree sizes of a uniformly random map of $\{1,\dots,n\}$ to itself, in random order. | [`uniform_oracle_birthday`](StepCounts/Law.lean) for the number of bins | [Proof](../../literature/irregular-count/README.md#bins-are-trees). | S | none |
 | P3 | [best-partition](../entries/best-partition.md) §6 | In the local model the number of bins per unit of length at price $s$ is the derivative of the least cost. | [`price_slope`](PriceLaw/Slope.lean) for the size of the derivative, [`bins_place`](Budget/OrderPlace.lean) for samples with a given number of bins | The cost is concave in $s$, so compare the best partition at $s$ with prices just above and below. | S | none |

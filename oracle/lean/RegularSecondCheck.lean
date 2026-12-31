@@ -119,6 +119,10 @@ example : ExactChoiceLine := exact_choice_line
 #print axioms Aggregate.frozen_line_family_gain
 #print axioms Aggregate.Phases.eight_phase
 #print axioms Aggregate.Phases.eight_phase_discrete
+#print axioms Aggregate.Origins.finite_origins
+#print axioms Aggregate.Origins.anchor_regret
+#print axioms Aggregate.Origins.family_gain
+#print axioms Aggregate.Origins.bump_regret
 #print axioms Aggregate.Phases.exact_eight_phase
 #print axioms Aggregate.Phases.gap_eight_rate
 #print axioms Aggregate.Phases.joint_rate
