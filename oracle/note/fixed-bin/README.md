@@ -1,5 +1,8 @@
 # Fixed-bin histogram limits · handoff
 
+**Lean.** In the regular case the cuts and the heights err by order $n^{-1/3}$, with an explicit
+[joint limit law](#the-regular-limit-in-lean), for least squares and likelihood and every fixed $k$.
+
 **Lean.** One positive, strictly increasing degree-six density gives
 [two sharp rates and no deterministic two-sided rate](#two-rates-in-lean)
 for both the fitted cut and the pair of fitted heights. The
@@ -27,7 +30,7 @@ the regular cube-root law for fitted masses to Moss (2015).
 
 | Note | What to look for | Source | Status |
 | --- | --- | --- | --- |
-| [I. Curvature](histogram-curvature.pdf) | Regular cube-root limit, Gaussian selection among tied optima, and two meanings of genericity in $H^1$ | [TeX](histogram-curvature.tex) | **Paper**, refereed by an AI agent |
+| [I. Curvature](histogram-curvature.pdf) | Regular cube-root limit, Gaussian selection among tied optima, and two meanings of genericity in $H^1$ | [TeX](histogram-curvature.tex) | **Lean** for the [regular limit at a unique optimum](#the-regular-limit-in-lean). The rest is **Paper**, refereed by an AI agent |
 | [II. Margin rates](histogram-margin-rates.pdf) | When the margin gives a sharp scale and what it loses about the two sides | [TeX](histogram-margin-rates.tex) | **Paper**, refereed by an AI agent |
 | [III. Two scales](histogram-two-scale-limit.pdf) | Why a point mass at zero on the outer scale hides a second distribution | [TeX](histogram-two-scale-limit.tex) | **Paper**, refereed by an AI agent |
 | [IV. Multiscale limits](histogram-multiscale.pdf) | Brownian approximation for two bins, arbitrary optimal sets and separated scales | [TeX](histogram-multiscale.tex) | **Paper**, refereed by an AI agent |
@@ -39,15 +42,16 @@ The probability in that example comes from the reflection principle.
 
 ## Where to resume
 
-**What to cite.** Note I for the regular limit and ties, II for the sharp scale.
+**What to cite.** The [Lean theorem](#the-regular-limit-in-lean) for the regular limit, Note I for ties, II for the sharp scale.
 IV proves its relative approximation for two bins only. For general $k$
 cite [the section below](#relative-accuracy-on-all-scales).
 VI redoes the finite-law argument of V.
 
-Lean covers the [two rates](#two-rates-in-lean) and the
+Lean covers the [regular limit](#the-regular-limit-in-lean) for least squares and
+likelihood. It also covers the [two rates](#two-rates-in-lean) and the
 [joint and conditional laws](#conditional-cut-and-height-laws-in-lean)
 for the degree-six least-squares example. The [general theory](#beyond-two-bins)
-and KL remain paper results.
+of ties and flat optima remains a paper result.
 
 To add in VI, p. 6, where the patch is shown to keep one optimum: choose the
 fixed box so small that the maximization over the other splits is strictly
@@ -677,6 +681,107 @@ also at infinity. On the ordinary $\log n$ scale the same density gives
 equal probabilities at $1/3$ and zero. With two flat optima the conditional
 laws can both be arbitrary on the smaller normalization.
 
+## The regular limit in Lean
+
+**Lean.** This is the regular limit of [Note I, p. 4](histogram-curvature.pdf#page=4)
+for a unique optimum. The theorems are
+[`square_law`](../../lean/CutLaw/Main.lean) for least squares and
+[`likelihood_law`](../../lean/CutLaw/Main.lean) for likelihood, both in
+`OracleCount.FactorFour.CutLaw`. No human has read them.
+
+**Setting.** Fix $k\ge2$ and $w>0$. Let $f$ be a density on $[0,1]$ that is
+positive and $C^1$. Consider cuts whose bins all have width at least $w$.
+For cuts $t$ let $a_i(t)$ be the average of $f$ over bin $i$ and
+$L(t)=\int(f-a(t))^2$ the loss of the best histogram with these cuts.
+Assume that
+
+* $L$ has a unique minimum $s$ over these cuts,
+* all bins of $s$ are wider than $w$,
+* the second derivative of $L$ at $s$ is positive definite in the interior cuts.
+
+From $n$ independent observations fit cuts $\hat t_n$ by least squares, by a
+measurable rule. On every sample the training score must be within $o_n$ of the
+best, where $n^{2/3}o_n\to0$. The heights $\hat a_n$ are the empirical masses
+divided by the widths, and $\hat L_n$ is the loss of the fit.
+
+**Limit process.** Let $W_1,\ldots,W_{k-1}$ be independent two-sided Brownian
+motions. For a displacement $u$ of the interior cuts put
+
+$$
+Z(u)=\sum_{j=1}^{k-1}2\,(a_j-a_{j+1})\,W_j\big(f(s_j)u_j\big)-Q(u),\qquad
+Q(u)=\tfrac12u^\top\nabla^2L(s)\,u .
+$$
+
+Here $a_j=a_j(s)$. Almost surely $Z$ has a unique highest point $U$.
+With $u_0=u_k=0$ write
+
+$$
+(Ju)_i=\frac{(f(s_i)-a_i)u_i-(f(s_{i-1})-a_i)u_{i-1}}{s_i-s_{i-1}} .
+$$
+
+**Theorem.** Jointly,
+
+$$
+\big(n^{1/3}(\hat t_n-s),\;n^{1/3}(\hat a_n-a(s)),\;n^{2/3}(\hat L_n-L(s)),\;n^{2/3}g_n\big)
+\Rightarrow\big(U,\;JU,\;Q(U),\;Z(U)\big),
+$$
+
+where $g_n$ is the gain in the training score over the histogram with cuts $s$
+and heights $a(s)$. The means converge too,
+
+$$
+n^{2/3}(E\hat L_n-L(s))\to E\,Q(U),\qquad n^{2/3}\,E(\text{test score}-\text{training score})\to4\,E\,Q(U).
+$$
+
+So the heights have the same slow rate as the cuts, and to first order they are
+a function of the cuts. The error of the empirical masses is only $n^{-1/2}$.
+The factor four is [`factor_four`](../../lean/FactorFour/Main.lean).
+It holds since $E\,Q(U)=\frac13E\,Z(U)$
+([`mean_curve`](../../lean/CutLaw/Mean.lean)).
+
+**Likelihood.** The same holds with three changes. The loss is
+$\mathrm{KL}(f\Vert a(t))$ and the assumptions are on its minimum. The factor
+$2(a_j-a_{j+1})$ becomes $\log a_j-\log a_{j+1}$. In the loss and the training score the
+fitted histogram is mixed with the uniform density with weight $1/n$, since
+otherwise the loss can be infinite. The fit itself uses the plain likelihood, and
+the heights in the limit are the unmixed ones. By
+[`line_best`](../../lean/FactorFour/LikeExample.lean) the assumptions hold for
+$f=\frac12+x$ and two bins.
+
+**Example.** Take $f(x)=\frac12+x$, two bins and $w=\frac1{10}$. The best cut is
+$\frac12$, the best heights are $\frac34$ and $\frac54$, and the loss is
+$\frac1{48}$. Let $V$ be the point where $W(v)+v^2/4$ is smallest. There are fits
+with tolerance $1/(n+1)$, and for them
+
+$$
+\Big(n^{1/3}(\hat t_n-\tfrac12),\,n^{1/3}(\hat a_1-\tfrac34),\,n^{1/3}(\hat a_2-\tfrac54),\,
+n^{2/3}(\hat L_n-\tfrac1{48})\Big)\Rightarrow\Big(V,\tfrac V2,\tfrac V2,\tfrac{V^2}4\Big)
+$$
+
+([`half_law`](../../lean/CutLaw/Example.lean)). **Paper**, by Brownian scaling:
+$V$ has the law of $4^{2/3}$ times the point where $W(v)+v^2$ is smallest.
+
+**Proof.**
+
+1. The training gain near $s$ is noise minus excess loss, with an error that is
+   small next to the excess loss (`Scores`). The KMT coupling replaces the noise by
+   Brownian motions. Both steps come from the proof of `factor_four`.
+2. On a good event the fitted cuts are close to a displacement that nearly
+   maximizes the Gaussian process ([`shadow`](../../lean/CutLaw/Shadow.lean)).
+3. The limit process has one highest point almost surely
+   ([`ae_peak`](../../lean/CutLaw/Peak.lean)), and near maximizers of paths close to it
+   lie close to that point ([`stable`](../../lean/CutLaw/Peak.lean)). This gives the
+   law of the cuts and the gain ([`place_law`](../../lean/CutLaw/Weak.lean)).
+4. The heights and the loss follow by Taylor expansion at $s$
+   ([`report_law`](../../lean/CutLaw/Report.lean)).
+5. Multiply $Q$ by $b$. By scaling the mean height of $Z$ changes by the factor
+   $b^{-1/3}$, and the derivative at $b=1$ is $-E\,Q(U)$.
+
+**What Note I has beyond this.** It is still **Paper** for several optima, for a width floor
+that shrinks with $n$, for a tolerance that is $o_p(n^{-2/3})$ only in
+probability, and for $f\in H^1$ that is differentiable just at the best cuts.
+[`CutLawCheck.lean`](../../lean/CutLawCheck.lean) prints the axioms.
+
 ## Two rates in Lean
 
 **Lean.** For [the degree-six density](#an-explicit-degree-six-density),
@@ -839,8 +944,10 @@ lake env lean oracle/lean/FixedBinCheck.lean
 
 ## Lean feasibility
 
-The general fixed-$k$ theory and universality results remain **Paper**.
-The checked example adds no Lake dependency. It includes one
+The [regular limit](#the-regular-limit-in-lean) is in Lean for every fixed $k$. The theory of ties and
+flat optima and the universality results remain **Paper**. We recommend leaving them there: the proofs
+are long and a survey of histograms needs only the regular case.
+The degree-six example adds no Lake dependency. It includes one
 [Apache-2.0](../../../vendor/kmt/LICENSE) source file from Tetsuya Kaji's
 lean-empirical-process, adapted to Lean modules. Its [header](../../lean/FixedBin/GaussianArgmax.lean)
 records the upstream commit and changes.
@@ -878,7 +985,7 @@ handles the passage to the limit directly with bounded tests.
 
 ### Beyond two bins
 
-* **Finite orders.** Extend the two-bin result to KL, including empty
+* **Finite orders.** Extend the degree-six result to KL, including empty
   empirical bins. For general fixed $k$, prove the tridiagonal Hessian
   formula, invertibility after deleting the first row and column by the
   kernel recurrence, and quadratic loss transverse to the optimizing

@@ -237,28 +237,21 @@ theorem mean_bounds {c d : ℝ} {E : Paths k → ℝ} (hP : Setting P w η c d E
     rw [e2] at hle
     exact hle.trans (by linarith [hR,le_max_right (A n) (A' n)])
 
-/-- The limits with the scale written as widthScale n = n^(1/3). -/
-theorem limits (hf : Density P.f) (hw : 0 < w) (hk : 2 ≤ k) (hr : Regular P.D w P.s)
-    (hb : BestFor P.D w P.s) (hj : ∀ j, j ≠ 0 → j ≠ Fin.last k → P.coef j ≠ 0)
-    {risk gain : Curve k} (hS : Scores P w risk gain) :
-    ∃ C > 0, ∀ (o : ℕ → ℝ) (T : ∀ n, (Fin n → ℝ) → Fin (k+1) → ℝ),
-      Tendsto (fun n => widthScale n^2 * o n) atTop (𝓝 0) → (∀ n X, T n X ∈ Cuts k w) →
-      (∀ᶠ n in atTop, Integrable (fun X => risk n X (T n X)) (sampleLaw P.f n) ∧
+/-- The limits, with the constant written out. -/
+theorem limits_at {c d : ℝ} {E : Paths k → ℝ} (hP : Setting P w η c d E) (hQ : Approx P Q)
+    {risk gain : Curve k} (hS : Scores P w risk gain)
+    (o : ℕ → ℝ) (T : ∀ n, (Fin n → ℝ) → Fin (k+1) → ℝ)
+    (ho : Tendsto (fun n => widthScale n^2 * o n) atTop (𝓝 0)) (hTm : ∀ n X, T n X ∈ Cuts k w)
+    (hT : ∀ᶠ n in atTop, Integrable (fun X => risk n X (T n X)) (sampleLaw P.f n) ∧
         Integrable (fun X => gain n X (T n X)) (sampleLaw P.f n) ∧
-        ∀ᵐ X ∂sampleLaw P.f n, ∀ u ∈ Cuts k w, gain n X u ≤ gain n X (T n X) + o n) →
-      Tendsto (fun n => widthScale n^2 * ∫ X, risk n X (T n X) ∂sampleLaw P.f n) atTop (𝓝 (C/3)) ∧
-      Tendsto (fun n => widthScale n^2 * ∫ X, gain n X (T n X) ∂sampleLaw P.f n) atTop (𝓝 C) := by
-  have hs := hb.mem
-  have hD := hr.cont
-  obtain ⟨c,hc⟩ := coercive hw hr hb
-  obtain ⟨η,hη⟩ := exists_room hw hb
-  obtain ⟨Q,_,hQs,_,hQa⟩ := expansion hr hb
-  have hQ : Approx P Q := ⟨hQs,hQa⟩
-  obtain ⟨d,hd,E,hE,ht⟩ := exists_tame hf hc hη
-  have hP : Setting P w η c d E := ⟨hf,hw,hs,hD,hη,hc,hd,hE,ht⟩
+        ∀ᵐ X ∂sampleLaw P.f n, ∀ u ∈ Cuts k w, gain n X u ≤ gain n X (T n X) + o n) :
+    Tendsto (fun n => widthScale n^2 * ∫ X, risk n X (T n X) ∂sampleLaw P.f n) atTop
+      (𝓝 (constant P Q/3)) ∧
+    Tendsto (fun n => widthScale n^2 * ∫ X, gain n X (T n X) ∂sampleLaw P.f n) atTop
+      (𝓝 (constant P Q)) := by
+  have hP' := hP
+  obtain ⟨hf,hw,hs,hD,hη,hc,hd,hE,ht⟩ := hP'
   let C := constant P Q
-  have hC : 0 < C := constant_pos hf hD hw hk hs hj hη hQ hd hE ht
-  refine ⟨C,hC,fun o T ho hTm hT => ?_⟩
   let a := fun n => widthScale n^2 * ∫ X, risk n X (T n X) ∂sampleLaw P.f n
   let b := fun n => widthScale n^2 * ∫ X, gain n X (T n X) ∂sampleLaw P.f n
   have hup (q : ℝ) (hq : |q| ≤ 1/2) {y : ℝ} (hy : shrink (1+q) * C < y) :
@@ -322,5 +315,26 @@ theorem limits (hf : Density P.f) (hw : 0 < w) (hk : 2 ≤ k) (hr : Regular P.D 
     (fun n => ⟨(min_le_left _ _).trans (by linarith),by linarith⟩)
     (fun n q _ => min_le_left _ _)
   exact ⟨r1,r2⟩
+
+/-- The limits with the scale written as widthScale n = n^(1/3). -/
+theorem limits (hf : Density P.f) (hw : 0 < w) (hk : 2 ≤ k) (hr : Regular P.D w P.s)
+    (hb : BestFor P.D w P.s) (hj : ∀ j, j ≠ 0 → j ≠ Fin.last k → P.coef j ≠ 0)
+    {risk gain : Curve k} (hS : Scores P w risk gain) :
+    ∃ C > 0, ∀ (o : ℕ → ℝ) (T : ∀ n, (Fin n → ℝ) → Fin (k+1) → ℝ),
+      Tendsto (fun n => widthScale n^2 * o n) atTop (𝓝 0) → (∀ n X, T n X ∈ Cuts k w) →
+      (∀ᶠ n in atTop, Integrable (fun X => risk n X (T n X)) (sampleLaw P.f n) ∧
+        Integrable (fun X => gain n X (T n X)) (sampleLaw P.f n) ∧
+        ∀ᵐ X ∂sampleLaw P.f n, ∀ u ∈ Cuts k w, gain n X u ≤ gain n X (T n X) + o n) →
+      Tendsto (fun n => widthScale n^2 * ∫ X, risk n X (T n X) ∂sampleLaw P.f n) atTop (𝓝 (C/3)) ∧
+      Tendsto (fun n => widthScale n^2 * ∫ X, gain n X (T n X) ∂sampleLaw P.f n) atTop (𝓝 C) := by
+  have hs := hb.mem
+  have hD := hr.cont
+  obtain ⟨c,hc⟩ := coercive hw hr hb
+  obtain ⟨η,hη⟩ := exists_room hw hb
+  obtain ⟨Q,_,hQs,_,hQa⟩ := expansion hr hb
+  have hQ : Approx P Q := ⟨hQs,hQa⟩
+  obtain ⟨d,hd,E,hE,ht⟩ := exists_tame hf hc hη
+  exact ⟨constant P Q,constant_pos hf hD hw hk hs hj hη hQ hd hE ht,
+    limits_at ⟨hf,hw,hs,hD,hη,hc,hd,hE,ht⟩ hQ hS⟩
 
 end OracleCount.FactorFour
