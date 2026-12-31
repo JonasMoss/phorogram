@@ -67,7 +67,6 @@ B9 and B10 wait for B6, which is in group 4.
 | B9 | [bin-number](../entries/bin-number.md) §3 | A charge on the shortest bins, and a small validation set (the second not refereed). | [`exceptional_levels`](HistogramAIC/ClusterScale.lean) | The scan at the Poisson scale. | L | B6 |
 | W6 | [width-and-price](../entries/width-and-price.md) §2 | Total loss for q > 1 in the local model. | [`linear_jump`](Penalised/FastExample.lean) | Moments of the long bins. | L | none |
 | W7 | [width-and-price](../entries/width-and-price.md) §3; also §6 | The loss below the jump; then the RMG price on the bad side. | [`price_jump`](Penalised/FastExample.lean) | A lower bound inside the window. | L | none |
-| W10 | [width-and-price](../entries/width-and-price.md) §4 | The loss at the best number of bins, and dropping single cuts (the second not refereed). | [`positive_scan`](Penalised/FastScanCompact.lean) | The largest scan values, jointly. | L | none |
 
 ## Group 4: last
 

@@ -326,8 +326,9 @@ $$\frac1c\int_0^1f\;\mathcal C\Bigl(c^{3/2}\frac{f'}{\sqrt f},\frac pf\Bigr)$$
 for every $z\in(0,1)$ some $p$ maximises $\ell(p)-pz$, with $\ell$ given by its formula in the proof ([`Profile.support`](../lean/CountCurve/CurveEnds.lean)), and $\mathcal C$ is the derivative of the optimal score at
 prices of both signs ([`brownian_deriv_signed`](../lean/Penalised/BrownianPeak.lean)).
 
-**In the local model** (Brownian motion with slope one, bins of length at least $\delta$) the best number has loss $\sim\kappa\Lambda^{2/3}$ per unit of length as $\delta\to0$, with
-$\Lambda=2\log\frac1\delta$ and $\kappa=\frac1{2\sqrt[3]6}$. That is the loss just above the critical price (Paper, [proof](../notes/least-squares-count.md), refereed by an AI agent). An oracle that
+**In the local model** (Brownian motion with slope one, bins of length at least $\delta$) the best number, chosen with the truth known, has loss $\sim\kappa\Lambda^{2/3}$ per unit of length, with
+$\Lambda=2\log\frac1\delta$ and $\kappa=\frac1{2\sqrt[3]6}$. Precisely, for every $\varepsilon>0$, all small $\delta$ and then all large lengths, the ratio of the loss per unit of length to $\Lambda^{2/3}$ is within
+$\varepsilon$ of $\kappa$ with probability at least $1-\varepsilon$ (Lean, [`best_count`](../lean/BestCount/Main.lean), [idea](../notes/least-squares-count.md)). That is the loss just above the critical price. An oracle that
 drops single cuts does better: from the exact fit at any price up to $\frac12\Lambda+b\log\Lambda$, $b<\frac32$, it gets the constant of the best partition, because the cuts are dense there. Precisely, the
 least loss per unit of length after dropping tends to that constant, in the mean and in probability, as first the length grows and then $\delta\to0$ (Lean, [`drop_cuts`](../lean/DropCuts/Main.lean),
 [`drop_cuts_prob`](../lean/DropCuts/Main.lean), [idea](../notes/drop-cuts.md)).
