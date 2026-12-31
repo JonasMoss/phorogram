@@ -69,7 +69,7 @@ A *rule* says for each bin which cuts are allowed. A tree is *full* if no allowe
 * **One bound for all trees.** For each rule, one integrable function of the sample with mean at most $Kh^2$ bounds the loss of all these $P$ at once, for every $G$ and both scores. So ties may be broken in any way, and no tree has to be chosen in a measurable way.
 * **Idea.** On most samples the bins of $G$ have width about $h$. Then its bias is of order $h^2$, and its noise of order $\frac1{nh}\le h^2/c^3$. A pruning whose score is as good cannot have lost much more. The other samples are so rare that the crude bound from the second condition is enough.
 
-**Four cases** (Lean, each from Theorem 1). *The expected loss is at most $Kh^2$ for all large $n$ and all $h$ with $cn^{-1/3}\le h\le1$, for each $c>0$. $K$ does not depend on $n$ or $h$.*
+**Four cases** (Lean, each from Theorem 1). *The expected loss is at most $Kh^2$ for all large $n$ and all $h$ with $cn^{-1/3}\le h\le1$, for each $c>0$ and each fixed price $\lambda\ge0$ in price pruning. $K$ does not depend on $n$ or $h$.*
 
 | Allowed cuts | $h$ | For which trees | Density in $H^1[0,1]$ | Lean |
 |:--|:--|:--|:--|:--|
@@ -78,7 +78,7 @@ A *rule* says for each bin which cuts are allowed. A tree is *full* if no allowe
 | Fractions of the width from a finite set with a member in $(0,1)$, least width $w$ | $w$ | the same, and the [global fit](#3-a-finite-set-of-fractions) | any | [`menu_rate`](../lean/Greedy/GrownMenu.lean) |
 | Midpoints that leave a share $\eta\in(0,\frac12)$ of the count on both sides. Stop at $n^{2/3}$ observations | $n^{-1/3}$ | the stopped tree, best pruning | bounded away from zero | [`balance_rate`](../lean/Greedy/GrownBalance.lean), [section 2](#2-balance-instead-of-a-floor) |
 
-The hypotheses of all four hold for $f=\frac12+x$ ([examples](../lean/Greedy/GrownExample.lean)). What is left for the sections below is what happens when $h$ is smaller, and that $h^2$ is the right order.
+The density $f=\frac12+x$ satisfies the conditions in all four rows (Lean, [`line_smooth`](../lean/Greedy/GrownExample.lean)). The sections below say what happens when $h$ is smaller, and that $h^2$ is the right order.
 
 ## 1. All cuts
 
