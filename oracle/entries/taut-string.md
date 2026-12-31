@@ -138,9 +138,9 @@ What survives is uniformity. Let $\mathcal N_n(f,B)$ be the densities within $Bn
 $$\lim_{B\to\infty}\liminf_{n\to\infty}\sup_{g\in\mathcal N_n(f,B)}n^{2/3}\,\mathbb E_g\int(\hat g_n-g)^2\ge M\int_0^1(f|f'|)^{2/3},$$
 *where $M$ is the largest Bayes risk per unit of length in the local model.*
 
-* $M\ge0.2835$ (**Computer-assisted**) and about $0.60$ or more (**Simulation**). As $C<0.2382$ (**Computer-assisted**), nobody can have the constant $C$ uniformly near $f$.
-* For histograms the simulated bound is about $0.67\pm0.01$. That is $G$ up to the error, and we know no reason for it.
-* The worst case of the string is about $0.885$, at staircases with steps of about three local units (**Simulation**). So $G$ is not its number here, but it is within a factor of about $1.3$ of the best possible histogram rule. Rules that average the slope over ever longer windows have no bound (**Paper**, not refereed).
+* $M\ge0.2835$ (**Computer-assisted**) and $0.73$ or more (**Simulation**). As $C<0.2382$ (**Computer-assisted**), nobody can have the constant $C$ uniformly near $f$.
+* For histograms the bound is about $0.75$ (**Simulation**). So $G\approx0.664$ is not the best possible worst case.
+* The worst case of the string is about $0.885$, at staircases with steps of about three local units (**Simulation**). So no estimator of any kind, histogram or not, improves the string's worst case by more than about 17 percent. Rules that average the slope over ever longer windows have no bound (**Paper**, not refereed).
 
 So the string gives away a factor of three at smooth densities and is safe at rough ones.
 
