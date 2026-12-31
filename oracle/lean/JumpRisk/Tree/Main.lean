@@ -12,7 +12,7 @@ open scoped Topology
 noncomputable section
 @[expose] public section
 namespace OracleCount.JumpRisk
-open GeneralPilot
+open GeneralPilot LineRisk
 variable {f : ℝ → ℝ}
 
 /-- The density on the line. -/
@@ -37,10 +37,9 @@ theorem onLine_bv (h : BoundedVariationOn f (Icc 0 1)) : BoundedVariationOn (onL
   rcases lt_or_ge 0 x with p | p <;> rcases le_or_gt x 1 with q | q <;>
     simp [p, q, not_lt_of_ge, not_le_of_gt, le_of_lt]
 
-/-- **One estimate for all densities of bounded variation on [0,1].** -/
-theorem onePilot : OnePilot := by
-  obtain ⟨q, hq, h⟩ := lineOnePilot
-  refine ⟨q, fun f hf => ?_⟩
+/-- **An estimate on the line is good on [0,1], too.** -/
+theorem unit_pilot {q : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ} (hq : ∀ n, LinePilot (q n))
+    (h : ∀ f : ℝ → ℝ, LineBV f → LinePilotRisk f q) (hf : BVDensity f) : PilotRisk f q := by
   have hv := onLine_bv hf.bv
   have hm := hv.measurable
   have hL : LineBV (onLine f) := by
@@ -75,5 +74,10 @@ theorem onePilot : OnePilot := by
         (integral_nonneg fun _ => sqDist_nonneg _ _)) (h2.mono fun n hn => ?_)
     exact mul_le_mul_of_nonneg_left (integral_mono_of_nonneg
       (ae_of_all _ fun _ => sqDist_nonneg _ _) hn (ae_of_all _ (hle n))) (by positivity)
+
+/-- **One estimate for all densities of bounded variation on [0,1].** -/
+theorem onePilot : OnePilot :=
+  let ⟨q, hq, h⟩ := lineOnePilot
+  ⟨q, fun _ hf => unit_pilot hq h hf⟩
 
 end OracleCount.JumpRisk

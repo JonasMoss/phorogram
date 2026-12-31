@@ -63,8 +63,7 @@ condition on the tails, and the integral is finite in all these cases.
 
 | Statement | Status |
 |:--|:--|
-| $0.1131<C<0.32509$ | Lean, [`sharpC_between`](../lean/BrownianRange/Main.lean). [Smoothing bounds](../notes/brownian-constant.md#3a-two-bounds-from-smoothing-the-path) |
-| $C>0.11826$ | Paper. [Smoothing bounds](../notes/brownian-constant.md#3a-two-bounds-from-smoothing-the-path), reviewed by AI agents |
+| $0.11826<C<0.32509$ | Lean, [`sharpC_between`](../lean/BrownianRange/Main.lean). [Smoothing bounds](../notes/brownian-constant.md#3a-two-bounds-from-smoothing-the-path) |
 | $0.172709<C<0.238192$ | Computer-assisted. [Moving contacts](../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts), the [bin test](../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin) and the [two-time comparison](../notes/brownian-constant.md#3k-comparing-two-times) have an [independent AI review](../reviews/histogram-constants.md#moving-contacts-and-the-bin-test). The [recursive upper bound](../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts) has a [full AI review](../reviews/upper-constant-referee.md) of the proof, the rounding and the numbers |
 | $C$ is the limit for Brownian motion in [Why](#why), also when the first and the last bin pay no noise. For every length, the mean cost per unit is at least $C$, and at most $C$ if the two end bins pay no noise | Lean, [`sharpC_brownian`](../lean/BrownianC/Main.lean), [`sharpC_brownian_open`](../lean/BrownianC/Main.lean), [`sharpC_bracket`](../lean/BrownianC/Main.lean) |
 | $C<r_*=\frac3{2\sqrt[3]6}\approx0.8255$ | Lean, [`constant_gap`](../lean/Information/Spread.lean) |
@@ -82,7 +81,7 @@ about $0.27$ (Simulation, as $C$). In terms of sample size, let $N(n)$ be the le
 observations as hindsight does with $n$:
 $$N(n)=\min\Bigl\{N:\ \inf_{\pi\text{ fixed}}\mathbb E_N\,L(H_\pi)\le\mathbb E_n\,L_*\Bigr\},\qquad \frac{N(n)}n\to\Bigl(\frac{r_*}C\Bigr)^{3/2}\approx7.3 .$$
 Here $\mathbb E_n$ is the mean over samples of size $n$, and $f$ is known in both cases. The limit holds for every nonuniform $f\in H^1[0,1]$, since the integral cancels, and it equals $3/(4C^{3/2})>1$ (Lean).
-The bounds on $C$ give $4.046<3/(4C^{3/2})<19.72$ for this factor, so $N(n)/n$ lies in this range for all large $n$ (Lean, [`factor_between`](../lean/BrownianRange/Main.lean), [`hindsight_between`](../lean/BrownianRange/Main.lean)). The sharper bounds on $C$ give $6.45<3/(4C^{3/2})<10.45$ (Computer-assisted). The value 7.3 is a simulation estimate.
+The bounds on $C$ give $4.046<3/(4C^{3/2})<18.45$ for this factor, so $N(n)/n$ lies in this range for all large $n$ (Lean, [`factor_between`](../lean/BrownianRange/Main.lean), [`hindsight_between`](../lean/BrownianRange/Main.lean)). The sharper bounds on $C$ give $6.45<3/(4C^{3/2})<10.45$ (Computer-assisted). The value 7.3 is a simulation estimate.
 Equal bins of the best width have $r_*(\int f'^2)^{1/3}$, which is larger unless $f'^2/f$ is constant (Paper, classical, not in Lean).
 
 ### 2. How many bins are needed
@@ -149,7 +148,7 @@ $$O+\frac{c\,J^{3/2}}{\sqrt\lambda}+o(\lambda^{-1/2}).$$
   ([`menu_sample_sharp`](../lean/PhiFinite/LawFinal.lean)).
 * *The constant.* $c=2\beta\,\dfrac{-\zeta(1/2)}{\sqrt{2\pi}}\approx1.165\,\beta$, where $\beta$ measures how much the heights of neighbouring bins differ in the
   local model (Lean, [`lawC_eq_zeta`](../lean/PhiFinite/ConstZeta.lean)). [Cell ranges](../notes/constant-c.md#finer-grids-and-longer-windows) give $c\approx0.153$, consistent with $0.152\pm0.005$ from point grids (Simulation). The bounds are
-  $0.0094<c<1.1652$ (Lean, [`lawC_between`](../lean/SmallConstant/Main.lean)). With the larger lower bound on $C$ from section 1 the same formula gives $c>0.01005$ (Paper, [section 4](../notes/constant-c.md#a-lower-bound-by-charging-every-change-of-slope), refereed by two AI agents). The [averaged test](../notes/constant-c.md#averaging-the-bounded-test) and [Proposition 12](../notes/constant-c.md#an-explicit-gap-below-the-upper-bound) give $0.034318<c<1.16475$ (Computer-assisted, [AI review](../reviews/histogram-constants.md#grid-correction-and-tracking)). Both use the upper bound on $C$. The upper bound on $c$ uses ground state uniqueness.
+  $0.01005<c<1.1652$ (Lean, [`lawC_between`](../lean/SmallConstant/Main.lean), [proof](../notes/constant-c.md#a-lower-bound-by-charging-every-change-of-slope)). The [averaged test](../notes/constant-c.md#averaging-the-bounded-test) and [Proposition 12](../notes/constant-c.md#an-explicit-gap-below-the-upper-bound) give $0.034318<c<1.16475$ (Computer-assisted, [AI review](../reviews/histogram-constants.md#grid-correction-and-tracking)). Both use the upper bound on $C$. The upper bound on $c$ uses ground state uniqueness.
 
 **More edges than that.** Let $S$ be a grid with $G$ equal cells and let $f$ not be uniform. For large $n$ the excess $\mathbb E(L_S-L_*)$ is of the order
 $$(nG)^{-1/2}\ \text{ for }n^{1/3}\le G\le n,\qquad G^{-1}\ \text{ for }G\ge n,$$

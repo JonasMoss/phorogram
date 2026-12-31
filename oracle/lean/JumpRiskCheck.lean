@@ -23,3 +23,10 @@ open OracleCount.JumpRisk
 
 #check (halfOneRule : HalfOneRule)
 #print axioms halfOneRule
+
+#check @average_pilot
+#print axioms average_pilot
+#check @average_pilot_line
+#print axioms average_pilot_line
+#check @average_rule
+#print axioms average_rule
