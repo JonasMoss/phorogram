@@ -118,15 +118,15 @@ theorem sides_indep (ht : 0 ≤ t) (hT : t ≤ T) (σ σ' d m : ℝ) :
     _ = _ := by
         rw [lintegral_prod_mul mA.aemeasurable mB.aemeasurable, lintegral_map mA (pastPath_meas t)]
 
-theorem reach_exp (hσ : σ = 1 ∨ σ = -1) (ht : 0 ≤ t) (hT : t ≤ T) (hd : 0 < d) (hm : 0 < m)
-    (hmd : m < 2*d) : ∫⁻ W, ENNReal.ofReal (Real.exp (m*reach σ d T t W)) ∂wiener ≤
+theorem climb_exp (hσ : σ = 1 ∨ σ = -1) (ht : 0 ≤ t) (hT : t ≤ T) (hd : 0 < d) (hm : 0 < m)
+    (hmd : m < 2*d) : ∫⁻ W, ENNReal.ofReal (Real.exp (m*climb σ d T t W)) ∂wiener ≤
       ENNReal.ofReal ((2*d/(2*d-m))^2) := by
   have hσ' : -σ = 1 ∨ -σ = -1 := by rcases hσ with rfl | rfl <;> simp
   have hT' := sub_nonneg.2 hT
-  have e : ∀ W, ENNReal.ofReal (Real.exp (m*reach σ d T t W)) =
+  have e : ∀ W, ENNReal.ofReal (Real.exp (m*climb σ d T t W)) =
       ENNReal.ofReal (Real.exp (m*dmax (look (-σ) t W) d t)) *
         ENNReal.ofReal (Real.exp (m*dmax (ahead σ t W) d (T-t))) := fun W => by
-    rw [reach, mul_add, Real.exp_add, ENNReal.ofReal_mul (Real.exp_pos _).le]
+    rw [climb, mul_add, Real.exp_add, ENNReal.ofReal_mul (Real.exp_pos _).le]
   simp only [e]
   rw [sides_indep ht hT, sq, ENNReal.ofReal_mul (div_nonneg (by linarith) (by linarith))]
   refine mul_le_mul' (tail_exp (fun W => dmax_nonneg (look_cont _ _ _) (by simp [look]) d ht)
@@ -151,17 +151,17 @@ theorem side_mean (hσ : σ = 1 ∨ σ = -1) (ht : 0 ≤ t) (hT : t ≤ T) (hd :
 
 /-- The mean of the weight of a rise. -/
 theorem heavy_mean (hσ : σ = 1 ∨ σ = -1) (ht : 0 ≤ t) (hT : t ≤ T) {h : ℝ} (hh : 0 < h) :
-    ∫⁻ W, ENNReal.ofReal (heavy (reach σ (1.927/√h) T t W/√h)) ∂wiener ≤
+    ∫⁻ W, ENNReal.ofReal (heavy (climb σ (1.927/√h) T t W/√h)) ∂wiener ≤
       ENNReal.ofReal 0.0057 := by
   have hq : 0 < √h := Real.sqrt_pos.2 hh
-  have e : ∀ W, ENNReal.ofReal (heavy (reach σ (1.927/√h) T t W/√h)) =
+  have e : ∀ W, ENNReal.ofReal (heavy (climb σ (1.927/√h) T t W/√h)) =
       ENNReal.ofReal (3.2*Real.exp (-9.8976)) *
-        ENNReal.ofReal (Real.exp (3.2/√h*reach σ (1.927/√h) T t W)) := fun W => by
+        ENNReal.ofReal (Real.exp (3.2/√h*climb σ (1.927/√h) T t W)) := fun W => by
     rw [← ENNReal.ofReal_mul (by positivity), heavy, mul_assoc, ← Real.exp_add]
     congr 3; ring
   simp only [e]
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine (mul_le_mul_right (reach_exp hσ ht hT (by positivity) (by positivity) (by
+  refine (mul_le_mul_right (climb_exp hσ ht hT (by positivity) (by positivity) (by
     rw [mul_div_assoc']; gcongr; norm_num)) _).trans ?_
   rw [← ENNReal.ofReal_mul (by positivity)]
   refine ENNReal.ofReal_le_ofReal ?_

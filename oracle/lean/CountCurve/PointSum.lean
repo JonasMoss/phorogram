@@ -16,7 +16,7 @@ variable {a b t u θ : ℝ} {J : ℕ}
 
 /-- The part from the noise. -/
 def noisy (J : ℕ) (t : ℝ) (W : Path) : ℝ := ∑ j ∈ Finset.range J, 1.9/2^j *
-  (heavy (reach 1 (1.927/√(2^j)) J t W/√(2^j)) + heavy (reach (-1) (1.927/√(2^j)) J t W/√(2^j)))
+  (heavy (climb 1 (1.927/√(2^j)) J t W/√(2^j)) + heavy (climb (-1) (1.927/√(2^j)) J t W/√(2^j)))
 
 /-- The sign that makes the cross term negative. -/
 def turn (θ : ℝ) : ℝ := if 0 ≤ θ then -1 else 1
@@ -47,8 +47,8 @@ theorem heavy_cont : Continuous heavy := by unfold heavy; fun_prop
 theorem noisy_cont (J : ℕ) : Continuous fun p : ℝ × Path => noisy J p.1 p.2 := by
   unfold noisy
   refine continuous_finsetSum _ fun j _ => continuous_const.mul (Continuous.add ?_ ?_)
-  · exact heavy_cont.comp ((reach_cont _ _ _).div_const _)
-  · exact heavy_cont.comp ((reach_cont _ _ _).div_const _)
+  · exact heavy_cont.comp ((climb_cont _ _ _).div_const _)
+  · exact heavy_cont.comp ((climb_cont _ _ _).div_const _)
 
 theorem spent_cont (θ : ℝ) (J : ℕ) : Continuous fun p : ℝ × Path => spent θ J p.1 p.2 := by
   unfold spent
@@ -68,7 +68,7 @@ theorem noisy_ge (W : Path) (hu : 1.9*4.7^2 ≤ u) (ha : 0 ≤ a) (hat : a ≤ t
   refine (noise_point W (h := 2^j) (by positivity) hu ha hat htb hb h1
     (by rw [pow_succ] at h2; linarith)).trans ?_
   exact Finset.single_le_sum (f := fun j : ℕ => 1.9/2^j *
-    (heavy (reach 1 (1.927/√(2^j)) J t W/√(2^j)) + heavy (reach (-1) (1.927/√(2^j)) J t W/√(2^j))))
+    (heavy (climb 1 (1.927/√(2^j)) J t W/√(2^j)) + heavy (climb (-1) (1.927/√(2^j)) J t W/√(2^j))))
     (fun j _ => mul_nonneg (by positivity) (add_nonneg (heavy_pos _).le (heavy_pos _).le))
     (Finset.mem_range.mpr hj)
 
@@ -121,21 +121,21 @@ theorem cost_tiles (W : Path) (θ : ℝ) (hu : 1.9*4.7^2 ≤ u) {l : List Bin} (
 theorem noisy_mean (ht : 0 ≤ t) (hJ : t ≤ J) :
     ∫⁻ W, ENNReal.ofReal (noisy J t W) ∂wiener ≤ ENNReal.ofReal 0.0434 := by
   have hm (σ : ℝ) (j : ℕ) : Measurable fun W : Path =>
-      heavy (reach σ (1.927/√(2^j)) J t W/√(2^j)) :=
-    (heavy_cont.measurable.comp (((reach_cont σ (1.927/√(2^j)) J).comp
+      heavy (climb σ (1.927/√(2^j)) J t W/√(2^j)) :=
+    (heavy_cont.measurable.comp (((climb_cont σ (1.927/√(2^j)) J).comp
       (Continuous.prodMk_right t)).measurable.div_const _))
-  have hp : ∀ (j : ℕ) (W : Path), 0 ≤ 1.9/2^j * (heavy (reach 1 (1.927/√(2^j)) J t W/√(2^j)) +
-      heavy (reach (-1) (1.927/√(2^j)) J t W/√(2^j))) := fun j W =>
+  have hp : ∀ (j : ℕ) (W : Path), 0 ≤ 1.9/2^j * (heavy (climb 1 (1.927/√(2^j)) J t W/√(2^j)) +
+      heavy (climb (-1) (1.927/√(2^j)) J t W/√(2^j))) := fun j W =>
     mul_nonneg (by positivity) (add_nonneg (heavy_pos _).le (heavy_pos _).le)
   simp only [noisy, fun W : Path => ENNReal.ofReal_sum_of_nonneg
     (s := Finset.range J) (fun j _ => hp j W)]
   have hm2 : ∀ j ∈ Finset.range J, Measurable fun W : Path => ENNReal.ofReal (1.9/2^j *
-      (heavy (reach 1 (1.927/√(2^j)) J t W/√(2^j)) +
-        heavy (reach (-1) (1.927/√(2^j)) J t W/√(2^j)))) :=
+      (heavy (climb 1 (1.927/√(2^j)) J t W/√(2^j)) +
+        heavy (climb (-1) (1.927/√(2^j)) J t W/√(2^j)))) :=
     fun j _ => (((hm 1 j).add (hm (-1) j)).const_mul _).ennreal_ofReal
   rw [lintegral_finsetSum _ hm2]
   have h1 : ∀ j ∈ Finset.range J, ∫⁻ W, ENNReal.ofReal (1.9/2^j *
-      (heavy (reach 1 (1.927/√(2^j)) J t W/√(2^j)) + heavy (reach (-1) (1.927/√(2^j)) J t W/√(2^j))))
+      (heavy (climb 1 (1.927/√(2^j)) J t W/√(2^j)) + heavy (climb (-1) (1.927/√(2^j)) J t W/√(2^j))))
         ∂wiener ≤ ENNReal.ofReal (0.02166*(1/2)^j) := fun j _ => by
     simp only [ENNReal.ofReal_mul (show (0:ℝ) ≤ 1.9/2^j by positivity),
       ENNReal.ofReal_add (heavy_pos _).le (heavy_pos _).le]
