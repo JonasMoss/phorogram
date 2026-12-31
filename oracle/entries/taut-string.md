@@ -130,6 +130,20 @@ The oracle's constant can be reached from the string alone, by throwing its cuts
 * **Straight lines through averages** (**Paper**, [AI-refereed](../notes/string-pilot-samples.md)). Average the string over $k$ of its bins, join the averages by lines, and fit the best histogram. For some slowly growing $k$ that may depend on $f$, this has the constant $C$ too, if $f'\ne0$ almost everywhere.
 * **Is it worth it?** (**Simulation**, [tables](../notes/string-pilot-k.md)). At $n=10^5$ these rules have scaled losses between $0.34$ and $0.42$ for three densities. A kernel pilot with cross-validated width has $0.31$ to $0.37$. So [ordinary pilots](attainment.md) do at least as well.
 
+**Is $G$ the best constant in some sense?** ([note](../notes/string-optimality.md)) Not at a fixed density. Every class of rules that we tried either reaches $C$, has no finite worst case, or has no explicit best constant. At a fixed $f$ the slope is the same over many bins, so a rule can average and learn it. A line fitted to a window as long as two average pieces of the string is already as good a pilot as the string (**Simulation**).
+
+What survives is uniformity. Let $\mathcal N_n(f,B)$ be the densities within $Bn^{-1/3}$ of $f$ that increase where $f$ does and decrease where $f$ does.
+
+**Theorem 6** (**Paper**, proof rechecked by an AI agent). *Let $f$ be a positive $C^1$ density on $[0,1]$, not uniform. For all estimators $\hat g_n$, histograms or not,*
+$$\lim_{B\to\infty}\liminf_{n\to\infty}\sup_{g\in\mathcal N_n(f,B)}n^{2/3}\,\mathbb E_g\int(\hat g_n-g)^2\ge M\int_0^1(f|f'|)^{2/3},$$
+*where $M$ is the largest Bayes risk per unit of length in the local model.*
+
+* $M\ge0.2835$ (**Computer-assisted**) and about $0.60$ or more (**Simulation**). As $C<0.2382$ (**Computer-assisted**), nobody can have the constant $C$ uniformly near $f$.
+* For histograms the simulated bound is about $0.67\pm0.01$. That is $G$ up to the error, and we know no reason for it.
+* The worst case of the string is about $0.885$, at staircases with steps of about three local units (**Simulation**). So $G$ is not its number here, but it is within a factor of about $1.3$ of the best possible histogram rule. Rules that average the slope over ever longer windows have no bound (**Paper**, not refereed).
+
+So the string gives away a factor of three at smooth densities and is safe at rough ones.
+
 ## 5. At real sample sizes
 
 *All of this is **Simulation**.* The limit is approached from above and slowly, because the bin at a smooth mode has a share of order $n^{-1/6}$ of the loss.
@@ -152,7 +166,7 @@ The [first note](../notes/taut-string.md#algorithm) has the algorithm.
 ## Open
 
 * The limit for the tube that `pmden` chooses.
-* Is the number of bins of the string $2G\,n^{1/3}\int(f'^2/f)^{1/3}$ to first order? Is there a natural class of rules in which $G$ is the best constant?
+* Is the number of bins of the string $2G\,n^{1/3}\int(f'^2/f)^{1/3}$ to first order? What is the least worst case of a histogram rule near $f$, and is it $G$? Can one rule have the constant $C$ at every fixed $f$ and also a bounded worst case?
 
 ## Earlier work
 
