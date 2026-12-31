@@ -385,3 +385,8 @@ globs = ["ClosePair.+"]
 name = "PricedTree"
 srcDir = "oracle/lean"
 globs = ["PricedTree.+"]
+
+[[lean_lib]]
+name = "BrownianC"
+srcDir = "oracle/lean"
+globs = ["BrownianC.+"]
