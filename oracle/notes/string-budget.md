@@ -123,6 +123,15 @@ $$n^{2/3}L_{K_n}\le0.54\,J ,\qquad\text{while}\qquad n^{2/3}\,\mathbb E\,L(\text
 
 *Proof.* Choose $r'$ with $1.0797<r'<2G$. By Theorem 1, $K_n\ge\lfloor r'Hn^{1/3}\rfloor$ with probability tending to one. $L_K$ does not increase in $K$, and by the budget theorem and (1) $n^{2/3}L_{\lfloor r'Hn^{1/3}\rfloor}$ tends in probability to at most $E(r')J<0.5399J$. $\square$
 
+**Theorem 3a** (**Lean**, [`price_le`](../lean/StringBins/Price.lean) and [`curve_le`](../lean/StringBins/FewBins.lean)). *Let $a_k\ge0$ and $\arcsin x\le\sum_{k<N}a_kx^{2k+1}$ on $[0,1]$. For all $b,L>0$ and $s\ge0$*
+$$P(s)\le\frac b4+\frac{L^2}{12}+\frac{1}{2\pi b^3L}\sum_{k<N}\frac{a_k}{(2k+1)^3}+\frac{2s}L,\qquad\text{so}\qquad E(r)\le0.5436\ \text{ for }r\ge1.327 .$$
+
+This is weaker than Theorem 3, but it does not need the law of the zeros of a bridge. It is enough for $0.82$, since $0.5436/0.6635<0.8194$.
+
+*Proof.* Smooth $W$ at the scale $b$ as for the [bound on $C$](constant-c.md), and let $R$ be the residual. Cut the line into blocks of length $L$. In each block use the first and the last zero of $R$ as edges, so there are at most $2/L$ bins per unit. The noise is at most the energy of the smoothed path, with mean at most $b/4$. A bin inside a block costs at most $L^3/12$. Let $\alpha$ and $\beta$ be the distances from the end of a block to the nearest zeros on the two sides. Then $(\alpha+\beta)^3=\alpha^3+\beta^3+\int_0^\alpha\int_0^\beta6(x+y)\,dy\,dx$. An interval of length $z$ has no zero of $R$ with probability at most $q(z)=\frac2\pi\arcsin(e^{-2bz})$, so $\mathbb E(\alpha+\beta)^3\le12\int_0^\infty z^2q(z)\,dz$, and the series gives the third term. Take $b=1.063$ and $L=2/1.327$. $\square$
+
+**For samples** (**Lean**, [`best_partition`](../lean/StringBins/FewBins.lean)). *Let $f\in H^1[0,1]$ be a density with finitely many monotone pieces and not uniform, and let $l\ge1.327\,H$. There is $C$ such that for large $n$, with probability at least $1-C/n^2$, $n^{2/3}L_{\lfloor ln^{1/3}\rfloor}<0.8195\,GJ$.* That $H$ is finite and positive is also proved there.
+
 **How many bins would do** (**Paper**). Theorem 3 with $L=3/r$ and $r=0.698$ gives $E(r)<0.6634<G$. So the best partition does at least as well as the string with $1.9$ times fewer bins. In the other direction $P(s)\ge\frac14(6s)^{2/3}$ gives $E(r)\ge1/(12r^2)$, so it needs at least $(12G)^{-1/2}\approx0.354$ bins per unit. The simulated value is $0.387$.
 
 ## 6. Why the places are bad
@@ -167,15 +176,13 @@ So the string's fault is local. It gives each region a sensible number of bins a
 * The upper half of the count for the class of Theorem 1, and any condition that is easy to check.
 * The convergence of the bias share $\frac13$ for the loss of a sample. Theorem 2 is only about the local model.
 * A proved upper bound for $E(2G)$ near $0.23$. With the bounds in Lean for $C$, Theorem 3 does not show that most of the loss is due to the places. That part is simulated.
-* What is in Lean is named where it is stated. Theorems 1 and 3 are not.
+* What is in Lean is named where it is stated. Theorems 1 and 3 are not, but Theorem 3a is.
 
 ## 9. Plan for Lean
 
-*A plan by an AI agent. It was not written out in full and nobody has checked it, except for the number at the end of the first part.* It keeps $2G$ and $0.82$ but not the constant of Theorem 3.
+*A plan by an AI agent. The parts that are not marked as done were not written out in full and nobody has checked them.* It keeps $2G$ and $0.82$ but not the constant of Theorem 3.
 
-**The best partition, without the law of bridge zeros.** Cut the line into blocks of length $L$. In each block use the first and the last zero of the smoother's residual as edges, so at most $2/L$ bins per unit. The noise is at most $b/4$. A bin inside a block costs at most $L^3/12$. A bin across the edge of a block has mean cube at most $12\int_0^\infty z^2q(z)\,dz$ with $q(z)=\frac2\pi\arcsin(e^{-2bz})$. So
-$$E(2/L)\le\frac b4+\frac{L^2}{12}+\frac{S}{2\pi b^3L},\qquad S\approx1.00698.$$
-For $b=1.063$ and $L=2/1.327$ this is $0.54357$, and divided by $0.6635$ it is $0.81925$.
+**The best partition** is done, see [Theorem 3a](#5-a-proved-gap).
 
 **The count in the local model.** Let $S(x)$ be the slope of the string at $x$, $W$ the Brownian motion and $M$ the majorant at $0$. Gaussian integration by parts for the values $S(kh)$, $k<m$, uses that the trace of the derivative is at most the number of distinct values. With stationarity and $m\to\infty$ it gives $\mathbb E[S(0)W(h)]\le P(S(0)\ne S(h))$. The left side is at least $2Gh-o(h)$, by the identities for the height and the slope.
 
