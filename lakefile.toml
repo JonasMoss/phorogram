@@ -349,3 +349,8 @@ name = "GreedyStuck"
 srcDir = "oracle/lean"
 roots = ["Greedy.Stuck", "Greedy.StuckSample", "Greedy.StuckTheorem", "Greedy.StuckLinear",
          "Greedy.StuckPeak", "Greedy.StuckSharp", "Greedy.StuckFactor", "Greedy.StuckCheck"]
+
+[[lean_lib]]
+name = "BinNumber"
+srcDir = "oracle/lean"
+roots = ["BinNumber.Main", "BinNumber.Check"]

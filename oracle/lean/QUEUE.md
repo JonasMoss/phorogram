@@ -33,7 +33,6 @@ In this order. C2 is done together with C1 and counts as one item, so there are 
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| B1 | [bin-number](../entries/bin-number.md) §3, Theorem 3 | One spline score picks the number of bins for every least width and every list of candidates. | [`Near.attain`](ClassRule/Basic.lean), [`class_sharp`](ClassRule/Basic.lean), [`risk`](LinearTime/Choice.lean), [`oracle_floor`](Threshold/Enough.lean) | Lists whose cuts depend on the sample; a measurable choice; the convention at a cut. | S | none |
 | G3 | [greedy](../entries/greedy.md) §1 | Starting from equal bins is safe. | [`evenBins_loss_le`](FrequencyRule/Compare.lean), [`cbrtBins_loss`](FrequencyRule/Compare.lean) | Splitting only when the true loss falls, then expectations. | S | none |
 | C1 | [oracle-loss](../entries/oracle-loss.md) §1 | The best partition fixed before the data has its own limit constant, hence the sample-size factor. | [`few_fixed`](FewKnots/Main.lean), [`equalCost`](Information/Deterministic.lean), [`deterministic_upper`](Information/Achieve.lean) | The matching limit over all fixed partitions with any number of bins, and the inversion in n. | M | none |
 | C2 | [oracle-loss](../entries/oracle-loss.md) §1 | One third of the constant C is bias and two thirds is noise. | [`sharpC`](SharpRisk/Basic.lean), [`oracle_tendsto`](SharpRisk/Main.lean) | A scaling argument in the limit problem. | S | none |
