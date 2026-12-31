@@ -16,7 +16,7 @@ In the Brownian model the best equal width is $h=\sqrt[3]6$. A fresh block has l
 
 | Growth inside each prescribed block | Keep block boundaries | Allow merges of whole blocks | Evidence |
 |---|---:|---:|---|
-| One CART split, kept or undone | ≥ 3.006 | > 3.001 | [Lean in bridge coordinates](cart-blocks.md#lean-scope-and-reproduction) |
+| One CART split, kept or undone | ≥ 3.006 | > 3.001 | [Lean](cart-blocks.md#lean-scope-and-reproduction), 3.001 also for samples, 3.006 in bridge coordinates |
 | Arbitrary depth | ≥ 3.020 | ≥ 3.015 | [Computer-assisted draft](cart-two.md), awaiting independent review |
 
 The second argument gives a sharper bound even though the oracle has more options. The first bound was conservative. The key step is to keep the noise cost of the first two generations and allow free refinement below them. The draft bounds the expected savings over stopping by $0.024+1.371+0.585=1.980$. Subtracting from 4 and restoring one unit of root noise gives 3.020.
