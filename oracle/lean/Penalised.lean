@@ -24,6 +24,7 @@ public import Penalised.FastExpansion
 public import Penalised.FastRealized
 public import Penalised.FastTransfer
 public import Penalised.FastExample
+public import Penalised.FastFlatExample
 public import Penalised.FastExpectation
 public import Penalised.FastKL
 public import Penalised.FastSmoothKL
@@ -747,6 +748,6 @@ estimator_mise_of_block_approx is a conditional transfer that uses BlockApprox.
 estimator_mise_limit proves the full H¹ limit directly via fixed patches
 and interval bounds.
 Fast.price_jump and Fast.linear_jump show that the fast-width hypotheses hold
-for concrete densities. See oracle/entries/width-and-price.md for the model,
+for concrete densities. Fast.price_jump_pieces and Fast.flat_jump do this with flat pieces. See oracle/entries/width-and-price.md for the model,
 normalisation, scope and a table of the steps.
 -/
