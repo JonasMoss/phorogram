@@ -1,4 +1,5 @@
 import PseudoRegular
+import H1Counts.Public
 
 open OracleCount OracleCount.PseudoRegular
 
@@ -2199,3 +2200,16 @@ example : ∃ p u : ℝ,
     ∀ r, Tendsto (thinRate (fun t x => DyadicPath.path x t) preLaw r) atTop
       (𝓝 (thinGamma r)) :=
   ⟨cP, cU, stageH⟩
+
+#print axioms exchange_small
+#print axioms exchange_large
+
+/-- Both parts of the exchange rate hold for the density 1/2 + x. -/
+example : Filter.Tendsto (fun l => (Information.baseline density -
+      Information.D density (smallNats l)) /
+      (Information.baseline density - capG density l))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds 1) ∧
+    Budget.budgetQ density ≠ ⊤ :=
+  ⟨(exchange_small density_h1 ⟨0, by simp, by norm_num [density]⟩).1,
+    Budget.budgetQ_of_pos density_h1 one_half_pos fun x hx => by
+      unfold density; linarith [hx.1]⟩

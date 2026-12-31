@@ -25,6 +25,7 @@ public import PseudoRegular.MenuMaximum
 public import PseudoRegular.WindowNear
 public import PseudoRegular.StageG
 public import PseudoRegular.StageH
+public import PseudoRegular.Exchange
 public import PseudoRegular.ThinningRate
 public import PseudoRegular.StartEscape
 public import PseudoRegular.RunLawInfinite
@@ -142,4 +143,6 @@ at every hit, including the initial point. `brownian_stable` and
 rates and their strict separation. `thinRate_gapCubes` gives the open-gap
 formula. `normalized_step` compares the two charges on the same physical
 blocks, using `score_uniform` for data-dependent curves. `priceStep_limit`
-then transfers the bin law to the run law. -/
+then transfers the bin law to the run law.
+
+`exchange_small` and `exchange_large` compare a limit on runs with a limit on nats. -/
