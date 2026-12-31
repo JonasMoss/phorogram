@@ -303,6 +303,31 @@ theorem lines_risk (hf : H1Density f) (h : Steep f d σ c L H) (hr0 : 0 < r0)
     _ = (n:ℝ)^(2/3:ℝ) * b n + P * ((n:ℝ)^(2/3:ℝ)/n) := by field_simp
     _ = _ := by rw [rate_split hn1]
 
+/-- A function with a Lipschitz derivative without zeros on [0,1] is steep. -/
+theorem exists_steep (hd : ∀ x ∈ Icc (0:ℝ) 1, HasDerivWithinAt f (d x) (Icc 0 1) x)
+    (hH : ∀ x ∈ Icc (0:ℝ) 1, ∀ y ∈ Icc (0:ℝ) 1, |d x - d y| ≤ H * |x-y|)
+    (h0 : ∀ x ∈ Icc (0:ℝ) 1, d x ≠ 0) : ∃ σ c L H, Steep f d σ c L H := by
+  have hc : ContinuousOn d (Icc 0 1) := by
+    refine (LipschitzOnWith.of_dist_le_mul (K := (max H 0).toNNReal) fun x hx y hy => ?_).continuousOn
+    rw [Real.dist_eq, Real.dist_eq, Real.coe_toNNReal _ (le_max_right _ _)]
+    exact (hH x hx y hy).trans (by gcongr; exact le_max_left _ _)
+  have h1 : (0:ℝ) ∈ Icc (0:ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  obtain ⟨σ, hσ, hs⟩ : ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧ ∀ x ∈ Icc (0:ℝ) 1, 0 < σ * d x := by
+    have iv {x : ℝ} (hx : x ∈ Icc (0:ℝ) 1) : 0 ∉ uIcc (d 0) (d x) := fun h => by
+      obtain ⟨y, hy, e⟩ := intermediate_value_uIcc (hc.mono ((convex_Icc (0:ℝ) 1).ordConnected.uIcc_subset h1 hx)) h
+      exact h0 y ((convex_Icc (0:ℝ) 1).ordConnected.uIcc_subset h1 hx hy) e
+    rcases lt_or_gt_of_ne (h0 0 h1) with h | h
+    · refine ⟨-1, .inr rfl, fun x hx => ?_⟩
+      by_contra! h2
+      exact iv hx (mem_uIcc.mpr (.inl ⟨h.le, by linarith⟩))
+    · refine ⟨1, .inl rfl, fun x hx => ?_⟩
+      by_contra! h2
+      exact iv hx (mem_uIcc.mpr (.inr ⟨by linarith, h.le⟩))
+  obtain ⟨x, hx, hmin⟩ := isCompact_Icc.exists_isMinOn ⟨0, h1⟩ (hc.const_smul σ)
+  obtain ⟨L, hL⟩ := isCompact_Icc.exists_bound_of_continuousOn hc
+  exact ⟨σ, σ * d x, L, max H 0, hσ, hs x hx, le_max_right _ _, hd, fun y hy => hmin hy, hL,
+    fun y hy z hz => (hH y hy z hz).trans (by gcongr; exact le_max_left _ _)⟩
+
 /-- **One rule from straight lines through averages of the taut string.** -/
 theorem lines_rule {r : ℝ} (hr : 0 < r)
     (hk1 : Tendsto (fun n => (k n : ℝ) / Real.log n^3) atTop atTop)
@@ -314,7 +339,10 @@ theorem lines_rule {r : ℝ} (hr : 0 < r)
       (∀ᶠ n : ℕ in atTop, ∀ X : Fin n → ℝ, TautString.Good X → ∃ S m t w,
         Taut (upCdf X) (loCdf X) S (r/√n) m t w ∧ g n X = pilotLines n m (k n) t w) ∧
       (∀ n X, PilotNear (g n X) X (B n X) (τ n)) ∧
-      ∀ (f d : ℝ → ℝ) (σ c L H : ℝ), H1Density f → Steep f d σ c L H →
+      ∀ (f d : ℝ → ℝ) (H : ℝ), H1Density f →
+        (∀ x ∈ Icc (0:ℝ) 1, HasDerivWithinAt f (d x) (Icc 0 1) x) →
+        (∀ x ∈ Icc (0:ℝ) 1, ∀ y ∈ Icc (0:ℝ) 1, |d x - d y| ≤ H * |x-y|) →
+        (∀ x ∈ Icc (0:ℝ) 1, d x ≠ 0) →
         (∀ᶠ n : ℕ in atTop, Integrable (fun X => histLoss f X (B n X)) (sampleLaw f n)) ∧
         Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, histLoss f X (B n X) ∂sampleLaw f n) atTop
           (𝓝 (sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ))) := by
@@ -330,7 +358,8 @@ theorem lines_rule {r : ℝ} (hr : 0 < r)
       Taut (upCdf X) (loCdf X) S (r/√n) m t w ∧ g n X = pilotLines n m (k n) t w :=
     (radius_ok hr).mono fun n hn => hs n hn
   choose B hB hN using fun n => exists_near_rule (hg n) (hτ0 n)
-  refine ⟨g, B, hg, hB, hs', hN, fun f d σ c L H hf h => ?_⟩
+  refine ⟨g, B, hg, hB, hs', hN, fun f d H hf hd hH h0 => ?_⟩
+  obtain ⟨σ, c, L, H, h⟩ := exists_steep hd hH h0
   refine pilot_sharp_risk hf (lines_risk hf h hr hk1 hk2 hg (hs'.mono fun n hn => ?_))
     (fun n => (hτ0 n).le) hτ (fun n => ae_of_all _ (hN n)) fun n =>
     ((hB n).measurable_comp fun b => measurable_histLoss_fixed (h1_contOn hf) b).aestronglyMeasurable
