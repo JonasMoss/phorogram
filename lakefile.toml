@@ -533,3 +533,8 @@ globs = ["FixedPlaces.+"]
 name = "SmallClaims"
 srcDir = "oracle/lean"
 globs = ["SmallClaims.+"]
+
+[[lean_lib]]
+name = "BiasShare"
+srcDir = "oracle/lean"
+globs = ["BiasShare.+"]
