@@ -58,7 +58,8 @@ Least squares, except where noted.
 | [Closest to a spline](#one-score-for-every-width) | The sample | At every width | Lean |
 | [Two halves](#two-halves) | The sample | If $n^{1/3}w$ tends to a positive constant | Lean |
 | [Charge the shortest bins](#without-a-smooth-estimate) | The sample | If $n^2w\le n^{1/8}$ | Lean |
-| [Small validation set](#without-a-smooth-estimate) | The sample | At every width | Paper, AI-refereed. The smallest widths need no validation set (Lean) |
+| [Hold-out](#without-a-smooth-estimate) | The sample | If $w\to0$ and $nw/\log n\to\infty$, or if $w=n^{-\beta}$ with $\frac75<\beta<2$ | Lean |
+| [Small validation set, full-sample fit](#without-a-smooth-estimate) | The sample | At every width | Paper, AI-refereed. The smallest widths need no validation set (Lean) |
 | Likelihood, [corrected by a fitted line](#4-likelihood) | The sample, and that $f$ is linear | At $w=\frac1n$, cuts at observations, $f=\frac12+x$ | Lean |
 
 AIC itself has the rate $n^{-2/3}$ if $w$ is of order $n^{-1/3}$ (Lean, [Theorem 1 on prices](width-and-price.md#results) at price 2). If $w$ is much smaller than that, but
@@ -201,11 +202,23 @@ must satisfy $|jv-kw|\le v$. All hypotheses hold for $f=\frac12+x$, $b=\lfloor n
 
 ### Without a smooth estimate
 
+* **Hold-out.** Split the sample into $b$ training and $v$ validation observations, by position. Fit every $k$ with $kw\le1$ to the training part. Take the $k$ with the least
+  $\int\hat g_k^2-\frac2v\sum\hat g_k(X_i)$, summed over the validation part, and return that training fit. It is not refitted to the full sample. No correction is needed.
+
+  **Theorem 6** (Lean, [`hold_out`](../lean/HoldOut/Main.lean) and [`hold_out_short`](../lean/HoldOut/Short.lean), [idea of the proof](../notes/count-optimism.md#a-simpler-rule-plain-hold-out)). *Let $b/n\to1$. Let the fits to both the training part and the full sample be measurable, with scores within a common $\tau\ge0$ of the best, and let the choice be measurable. The mean loss of the returned fit, divided by the mean of the least loss over $k$ of the fits to the* full *sample, tends to one in each of these cases:*
+  1. *$f$ is smooth, $w\to0$, $nw/\log n\to\infty$, $v/(n^{2/3}\log n)\to\infty$, $n^{2/3}\tau\to0$ and $nw\tau\to0$.*
+  2. *$f\in H^1[0,1]$ is positive and not uniform, $n^\kappa\le n^2w\le n^{3/5-\kappa}$ for some $\kappa>0$ and all large $n$, $v(n^2w)^{1/3}/(n\log^2n)\to\infty$ and $(n^2w)^{2/3}\tau\to0$.*
+
+  The size $v=\lfloor n/\log n\rfloor$ satisfies the conditions on $b$ and $v$ in both cases (Paper). For $f=\frac12+x$, $\tau=\frac1{n+1}$ and $v=\lfloor n^{9/10}\rfloor$ such fits and choices exist, and the conclusion holds, at $w=(n+1)^{-1/2}$ and at $w=(n+1)^{-3/2}$
+  (Lean, [`linear_hold_out`](../lean/HoldOut/Example.lean), [`linear_hold_out_short`](../lean/HoldOut/Example.lean)). For $0<w\le1$ and $f\in H^1[0,1]$ the choice exists for every list of measurable fits (Lean, [`exists_rule`](../lean/HoldOut/Example.lean)).
+
+  Two steps give the theorem. The rule is nearly as good as hindsight over the training fits, at every least width and for every $n$ (Lean, [`selection`](../lean/HoldOut/Choose.lean)). And hindsight loses nothing to first order when $n$ is replaced by $b$ at the same $w$
+  (Lean, [`same_hindsight`](../lean/HoldOut/Main.lean), [`short_sizes`](../lean/HoldOut/Short.lean)). Lean does not cover widths from about $n^{-7/5}$ up to a constant times $\log n/n$, nor $n^2w\to\infty$ slower than every power of $n$, nor widths that do not tend to zero.
 * **Charge the shortest bins** (Lean, [`charge_matches`](../lean/ShortBins/ChargeMain.lean), [proof on paper](../notes/count-optimism.md#a-correction-from-short-fitted-bins)). Let $f\in H^1[0,1]$ be any density except the uniform one.
   Let $n^2w\le n^{1/8}$ for all large $n$, with $w>0$ as small as one likes, and let the scores be within a common tolerance of at most 1 of the best. Then
   the correction $2\sum N_I^2/(n^2|I|)$, summed over the fitted bins of width at most $\frac1n$, matches hindsight. The fits and the choice of $k$ must be measurable, and such a choice exists (Lean, [`exists_charged`](../lean/ShortBins/ChargeExample.lean)).
   It works for $f=\frac12+x$ at $w=1/(1000(n+1)^2)$ (Lean, [`linear_charge`](../lean/ShortBins/ChargeExample.lean)), where the perfect correction fails. The reason is that the charge is random: a close pair raises it.
-* **Small validation set** (Paper, [AI-refereed](../notes/count-optimism.md#check-of-this-section), [rule and proof](../notes/count-optimism.md#12-subsampling-with-a-correction-for-short-fitted-bins)). Fit with the same $k$ and $w$ on all but $n/\log n$ observations, and estimate the gap on the rest. If $n^2w\le n^{1/8}$ also charge the
+* **Small validation set, full-sample fit** (Paper, [AI-refereed](../notes/count-optimism.md#check-of-this-section), [rule and proof](../notes/count-optimism.md#12-subsampling-with-a-correction-for-short-fitted-bins)). Fit with the same $k$ and $w$ on all but $n/\log n$ observations, and estimate the gap on the rest. If $n^2w\le n^{1/8}$ also charge the
   shortest bins. This matches hindsight at every width $0<w\le1$ for smooth $f$ and scores within $\frac1n$ of the best.
 
 ## 4. Likelihood

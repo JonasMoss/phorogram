@@ -2983,15 +2983,22 @@ at a fixed cube-root constant uses a different transfer of counts.
 
 ### A simpler rule: plain hold-out
 
-*A plan by an AI agent for the Lean proof. It was not written out in full and nobody has checked it.*
+**Lean**, [`hold_out`](../lean/HoldOut/Main.lean) and [`hold_out_short`](../lean/HoldOut/Short.lean). The hypotheses are in [the entry](../entries/bin-number.md#without-a-smooth-estimate), Theorem 6. No human has read this.
 
-**Rule.** Fit every $k$ at least width $w$ on the first $b=n-v$ observations. Choose the $k$ with the least validation loss $\int\hat g_k^2-2P_V\hat g_k$ on the other $v$, and return that fit. There is no corrected training score. The rule returns the fit to $b$ observations, not the fit to the whole sample as the rule above does. The sizes need $v/n\to0$ and $n^{2/3}\log n/v\to0$, for example $v=\lfloor n/\log n\rfloor$.
+**Rule.** Fit every $k$ at least width $w$ to $b=n-v$ observations. Choose the $k$ with the least validation loss $\int\hat g_k^2-2P_V\hat g_k$ on the other $v$, and return that fit. There is no corrected training score. The rule returns the fit to $b$ observations, not the fit to the whole sample as the rule above does. Lean says nothing about the full-sample fit at the chosen $k$.
 
-**Selection.** Given the training part, a Bernstein bound for $\hat g_k-\hat g_j$, whose variance is at most $2\sup f\,(L_k+L_j)$, and a union over $k\le1/w$ give
-$$(1-\varepsilon)\,\mathbb E L(\hat k)\le(1+\varepsilon)\,\mathbb E\min_kL_b(k)+C_\varepsilon\,\frac{\log n}{v}\,(1+\mathbb E\max\hat g).$$
-The mean of the largest height is at most $C(1+\log n/(nw))$. So the error is $o(n^{-2/3})$ if $nw/\log n\to\infty$.
+**Selection** (Lean, [`selection`](../lean/HoldOut/Choose.lean)). Let $F>0$ bound $f$, let $0<w\le1$ and $\varepsilon>0$, and let $L_b(k)$ be the loss of the training fit. Then
+$$(1-\varepsilon)\,\mathbb E L_b(\hat k)\le(1+\varepsilon)\,\mathbb E\min_kL_b(k)+\frac{16\log(1/w)}v\Bigl(\frac F\varepsilon+6F+\frac{3(\log(1/w+1)+1)}{bw}\Bigr).$$
+Here is the proof. The validation loss at $k$ minus that at $j$ is $L_b(k)-L_b(j)$ minus twice the error of the mean of $\hat g_k-\hat g_j$ over the validation part. Given the training part this error has an exponential moment. The variance of $\hat g_k-\hat g_j$ is at most $2F(L_b(k)+L_b(j))$, and its size is at most $2H$, where $H$ is the largest height of a histogram with bins of width at least $w$. Sum the exponentials over all pairs $k,j\le1/w$, with a rate that depends on $H$. The mean of $H$ is at most $6F+3(\log(1/w+1)+1)/(bw)$ ([`heights`](../lean/HoldOut/Tall.lean)).
 
-**Hindsight is stable.** The least loss in the mean at sizes $b$ and $n$, with the same $w$, has a ratio that tends to one. Along subsequences one width sequence covers both sizes, so the limits of the count curves apply to both. The cases are $n^{1/3}w\to0$, $n^{1/3}w\to a>0$, and $n^{1/3}w\to\infty$, where both are compared with the least squared bias at width $w$.
+**Hindsight is stable.** At sizes $b$ and $n$ with the same $w$, the means of the least loss have a ratio that tends to one (Lean, [`same_hindsight`](../lean/HoldOut/Main.lean), [`short_sizes`](../lean/HoldOut/Short.lean)). Pass to a subsequence along which all the sizes $b$ and $n$ differ. Then one width sequence covers both ([`merge`](../lean/HoldOut/Merge.lean)), and limits proved for one sequence hold at both sizes. The cases are:
+
+* $n^{1/3}w\to0$ and $nw/\log n\to\infty$ ([`narrow_sizes`](../lean/HoldOut/Narrow.lean)). In units of $1/d^2$ the mean loss at $k$ is read off the price curve at a price that is nearly the best for $k/d$. As $d_b/d_n\to1$, one price serves both sizes. Hindsight is nearly reached at one $k$ that does not depend on the sample.
+* $n^{1/3}w\to a>0$ ([`middle_sizes`](../lean/HoldOut/Middle.lean)). The loss times $nw$ settles at a function of $kw$, the same function at both sizes. Hindsight settles at its least value over $k$.
+* $n^{1/3}w\to\infty$ ([`wide_sizes`](../lean/HoldOut/Wide.lean)). Hindsight is the least squared bias at width $w$ to first order, and that does not depend on $n$. No merged sequence is needed here.
+* $n^\kappa\le n^2w\le n^{3/5-\kappa}$ ([`short_sizes`](../lean/HoldOut/Short.lean)). Here $(n^2w)^{2/3}$ times hindsight has a positive limit, so the ratio is asymptotic to $(n/b)^{4/3}$.
+
+The selection error is $O(\log n/v)$ if $nw/\log n\to\infty$, and $O(\log^2n/(nwv))$ if $1\le n^2w\le n$. Hindsight is at least of order $n^{-2/3}$ in the first case and of order $(n^2w)^{-2/3}$ in the last. This gives the conditions on $v$.
 
 ### Check of this section
 
@@ -2999,7 +3006,8 @@ An AI agent, not the author, checked the section line by line and found no error
 the three facts in every regime, and the exponents at the cutoff $n^{1/8}$. It took the count curves and the bounds (8), (11), (14) and (15)
 from the linked sections as given. One simplification came out: for $n^2w\le n^{1/8}$
 the term from the validation set is not needed. The charge $2A_k$ alone matches hindsight there
-(Lean, [`charge_matches`](../lean/ShortBins/ChargeMain.lean)). Everything for $n^2w>n^{1/8}$ is on paper only.
+(Lean, [`charge_matches`](../lean/ShortBins/ChargeMain.lean)). For $n^2w>n^{1/8}$ the rule of this section is on paper only.
+[Plain hold-out](#a-simpler-rule-plain-hold-out) is in Lean on most of that range.
 
 ### Very small widths
 
