@@ -367,3 +367,8 @@ roots = ["BinNumber.Main", "BinNumber.Check"]
 [[lean_lib]]
 name = "AttainmentExample"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "ClosePair"
+srcDir = "oracle/lean"
+roots = ["ClosePair.Main", "ClosePair.Check"]
