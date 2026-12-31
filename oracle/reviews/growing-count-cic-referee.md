@@ -260,3 +260,153 @@ It states the density, the mixing, the sufficiently large $\beta$, the open comp
 * Section 7's concentration argument and the proof of (8) in fit-then-count.md. Both were refereed earlier. I checked only that their use for $\log f$ is legitimate.
 * Talagrand's inequality, the $L^p$ Efron-Stein induction beyond its first step, and the Poisson insertion formula.
 * The $m$-fold factorial moment upgrade of the scans (lines 2570 to 2587). I checked the first-moment exponents and the disjointness idea, not every size class. This is the least detailed step.
+
+## Attainment and inefficiency at 0165689d
+
+Three further AI referees independently reviewed [the CIC note](../notes/count-optimism.md)
+at [0165689d](https://github.com/JonasMoss/phorogram/commit/0165689d).
+These are edited summaries of their reports. No human has read these proofs or reports.
+The referees used earlier theorems as stated. They did not rebuild Lean.
+
+### Attainment
+
+**Sections 10 and 11 pass. Section 1 needs a finiteness qualification.**
+The referee checked the Lean hypotheses for the pilot and oracle floor,
+taking their proofs, the mean count curves and (13) as given.
+
+* With one candidate of infinite mean loss, $Z_n=0$ is possible while
+  the root risk difference is undefined. Even a raw likelihood histogram
+  on two fixed half-bins can give infinite population loss when a bin is
+  empty. Section 1 now gives the finiteness assumptions explicitly.
+  The pathwise argument then implies integrability of the selected loss.
+* For a fixed nonuniform $H^1$ density the spline error satisfies
+  $E e^2=o(n^{-2/3})$. The floor applies simultaneously to all real
+  empirical partitions on one event of probability $1-O_f(n^{-2})$.
+  There $\sqrt{L_{\hat k}/M}\le1+2n^{1/3}e/\sqrt{a_f}$.
+  No independence, individual mean loss bound or list size bound is
+  needed. The random-list application is a paper argument.
+* The referee also checked the bounded and diverging width-scale
+  cases in section 11, including oscillating sequences, the grid
+  comparison and the constants for the linear density.
+
+### Inefficiency and consistency
+
+**Section 11 passes.** The second referee checked the deductions using
+[Fit then count](../notes/fit-then-count.md) sections 5 and 6,
+the threshold in section 8 and the spline result in section 10.
+
+* For $n^2w\le M$ the selected points have separation at least $2/(3n)$
+  and endpoint clearance at least $1/(3n)$. The gaps can accommodate the
+  extra cuts through $k\le1/(2w)$. Above this range the grid gives
+  $Q_k\ge n/(2M)-1/n$. Thus $L_k\ge a\min(k,n)-C$ simultaneously
+  with high probability. Hindsight can use one bin, forcing its count
+  below a constant $K$ on this event. On a length-$u$ interval with
+  $|f'|\ge b>0$ the projection error is at least $b^2u^3/(12K^2)$.
+* If $n^2w\to\infty$ the two subsequence cases exhaust all possibilities.
+  At zero log-ratio limit, $2\ell\le\Lambda=n^{o(1)}$ and $\ell\to\infty$.
+  At positive limit $nw\le n^{-\eta}$ eventually and $d\to\infty$.
+  After extracting cluster limits both give $H_n\to0$ and
+  $n^{2/3}H_n\to\infty$. The bounded case rules out consistency whenever
+  $n^2w$ fails to diverge.
+* The grid is feasible and its risk is $O(n^{-2/3})$. The unrestricted
+  oracle can use it and has positive risk eventually by the oracle floor.
+  At $w=n^{-3/2}$ for the linear density, $d=n^{1/6}$ and
+  $4^{2/3}/(2\sqrt[3]6)=24^{2/3}/12$. Grid bias and variance give
+  $13/12$, hence the factor $24^{2/3}/13$ in the risk ratio.
+
+### Conditioning and the large-count bound
+
+**Both results in section 9 pass.** The third referee checked the
+large-count argument again, taking the sufficiency result and Poisson
+pair limit of section 8 and standard empirical process results as inputs.
+
+* The short-bin term cancels for any conditioning field containing its
+  vector. The remaining bound is independent of $1/w$. The exceptional
+  contribution has expectation $O(n^{-9})$. The regret bound
+  $O((\log n)^{-11})$ is negligible relative to the lower bound
+  of order $(\log n)^{-2}$.
+* The close-pair coupling changes the record with probability at most
+  $O(n^{3/2}h)=o(1)$, giving the claimed conditional convergence in
+  $L^1$. Omitting global ranks matters. The tolerance is negligible on
+  the Gaussian scale. When the three broad bins win, the smallest
+  stated asymptotic separation from competitors is $2s-2H_3=1/216>0$.
+* The isolation proof needs only separation of the selected points.
+  Other observations in their bins increase the reward bound. The note
+  now says this explicitly.
+
+## RMG at width one over n
+
+Three AI referees independently reviewed [the likelihood argument](../notes/likelihood-count.md#the-rmg-penalty-at-one-over-n)
+at commit 9bd9403a. Line numbers below refer to that commit. This is
+a summary of the reports and the checks of the repairs. No human has
+read the proof or these reports.
+
+**Capped rule, lines 1106–1348.** The referee found two errors and
+accepted the corrections after checking the revised text.
+
+* Lines 1161–63 claimed the pair bound for an arbitrary subset of
+  bins. One can select isolated high-scoring spacings with intervening
+  filler bins, losing the factor of two. The application only sums
+  over a whole partition, where consecutive pairing works.
+* Lines 1309–33 bounded $hR^2/n$ by a constant, although it equals
+  $(2/3)L^{1/5}$. Both proof referees caught this. At displacement
+  $s=Rv$ the scaled remainder is at most $C L^{-1/10}v^2$, apart
+  from negligible skips. Increasing both barrier slopes by
+  $C L^{-1/10}$ preserves the reflection estimate.
+
+**Unrestricted hindsight, lines 1350–1681.** The referee checked
+the conditional spacing laws, competing gaps, collapsed likelihood
+and subset argument. The rational lower sum for (22) came to
+$0.25382363779$ against a negative coefficient below $0.202$.
+Lines 1641–43 overstated the binomial tail as $\exp(-\omega(d))$.
+The corrected bound $\exp(-c d/\log L)$ suffices because the number
+of exceptional sets times the number of counts is $\exp(o(d/\log L))$.
+The referee rechecked this comparison and the walk repair above and
+found both objections resolved.
+
+**Removing the cap, lines 1683–1816.** The referee found no gap
+conditional on the two preceding results. The residue classes
+give a Hoeffding exponent at least of order $n^{0.8}/(\log n)^2$
+before conditioning. The analytic tail bound decreases from about
+$0.00684$ at $t=26$. The referee checked the convolution, gamma
+crossings, chord directions, exponential overshoot, outward rounding
+and truncation against [the certificate](../sim/lscount/rmg_bound.py).
+All 114 intervals passed with python-flint 0.9.0, including a
+second run with the threshold tightened from $0.99$ to $0.798$.
+The largest bound was about $0.797378897969$ on $[4.9,5.0]$.
+The committed check now enforces the tighter bound.
+
+## Random correction at 2a894876
+
+Three AI referees independently reviewed separate parts of the
+[one-sample consistency argument](../notes/likelihood-count.md#consistency-of-the-random-correction).
+Each rechecked the revisions in their part and found their concerns
+resolved. The theorem and count window are unchanged. This is a
+summary of their reports. No human has read the proof or the reports.
+
+**Broad perturbation and secants.** The referee checked the sign
+in (33), tangency at collisions, the trace estimate including the
+omitted final spacing, and the change of measure in (34). Interval
+concentration alone does not ensure that enough spacings receive
+positive weight. The revision explicitly intersects the interval
+event with the separated empty intervals event and bounds the
+change of the weight sums up to the first possible switch. The
+total variation bound decays as $n^{-.02}\mathrm{poly}(L)$ and
+the Hoeffding exponent grows as $n^{2/15}/\mathrm{poly}(L)$.
+
+**Short perturbation.** The referee checked the gamma density,
+conditioning, widths, cell switches, the $A+J$ derivative and the
+expected cost of active cells. The free-endpoint estimate excludes
+near ties to the witness. Two other candidates could still tie
+above it. The revised proof first uses the neighbour replacement
+bound and optimality to identify a retained fitted witness as the
+winner, then applies the switch test. The boundary count allows
+for multiple ranks at one anchor.
+
+**Block comparison.** The referee checked (32), count restoration,
+both parities of short runs and the passage to a deterministic
+price. The revision includes an endpoint deviance scan at every
+artificial boundary. The additive interval bound by itself can
+lose a factor of $\log L$ on small bins. The new comparison of
+the two priced objectives makes the cost of the split count
+explicit. No control of the distance between minimisers is needed.

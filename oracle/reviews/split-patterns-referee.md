@@ -1,6 +1,8 @@
 # Referee report on split-patterns.md
 
-*This report was written by an AI agent (Claude). No human has checked it.*
+*The original report through section 2 was written by an AI agent
+(Claude). The [reviews of Theorem 10](#independent-reviews-of-theorem-10)
+appear below. No human has checked these reports.*
 
 Read: [split-patterns.md](../notes/split-patterns.md) in full, [recursive-phase.md](../notes/recursive-phase.md) sections 1 to 5, [split-constants.md](../notes/split-constants.md) sections 1 to 3, [split-rate.md](../notes/split-rate.md) sections 1 and 2, the result and proof in [split-strict.md](../notes/split-strict.md), and [patterns.py](../sim/splitconst/patterns.py) with its output. Theorem 1 of split-rate.md was taken as given, since it is in Lean for arbitrary countable families of partitions (`counting_bound`).
 
@@ -88,3 +90,56 @@ The proof compares with $g(\log h)\le(\frac34)^{2/3}$ in the homogeneous model. 
 With (a): four equal pieces 0.8169, 0.9879 and mean 0.8968, five equal pieces 0.8231, 1.1286 and mean 0.9591, $(\frac14,\frac12,\frac14)$ 0.8503, 0.8587 and mean 0.8546. The swing for $f=\frac12+x$ is 3.06, 8.6, 14.5 and 35.4 percent for 3, 4, 5 and 10 equal pieces, against 3.0, 8.6, 14 and 35 in the note. The simulation (c) with 20,000 paths gives $0.791(3)$ and $0.852(2)$ for thirds near the two extreme phases, $0.831(5)$ and $1.789(4)$ for ten pieces, and $0.821(6)$ and $1.130(4)$ for five. All agree.
 
 **Not checked.** The proof of the counting bound, the KMT theorem, and the value $C\approx0.2197$.
+
+## Independent reviews of Theorem 10
+
+**Paper.** Two AI referees independently checked [section 7](../notes/split-patterns.md#7-which-additions-lower-the-profile)
+at [ec57989b](https://github.com/JonasMoss/phorogram/blob/ec57989b99a9cdea15db1c6965c12d056e51d190/oracle/notes/split-patterns.md#7-which-additions-lower-the-profile).
+Neither had helped develop or review this argument. Each checked both
+directions and accepted the theorem as stated, including infinite
+menus satisfying (0). Neither found a missing hypothesis or an error
+that changes the conclusion. This is a summary of their reports.
+No human has read this.
+
+**Equality.** The first referee concentrated on three possible failures.
+
+* The root intervals can differ between approximations. Ratios of
+  interior cell lengths cancel the root length. Comparing one cell
+  with an unchanged reference before and after a split identifies
+  the required periods even if the approximating roots are unrelated.
+* Several cuts can approach one mark. In a retained block, a branch
+  with $N$ cuts would already force $N+2$ endpoints at separation at
+  least $\eta^{N+1}\gamma$. If the target has $N$ knots this rules out
+  unbounded depth. No such conclusion is needed for the two discarded
+  ends.
+* The blocks are chosen after observing the path. The grid maximum
+  and the Brownian modulus in Lemma 7 bound the error simultaneously
+  on all intervals of the required length. The two transports relax
+  the width parameter from $\delta$ to $3\delta/4$ to $\delta/2$.
+  The density argument for countable menus applies to the unrestricted
+  infima before adding these constraints. It would not by itself
+  justify approximation subject to an exact width cutoff.
+
+**Strict gain.** The second referee concentrated on the path comparison.
+
+* A cluster near an occupied mark cannot erase the distinct cell
+  spans between successive occupied neighborhoods. Pruning the
+  earlier splits outside $S$ preserves every cut in the current
+  window. In the long terminal case even $1-d$ exceeds $\beta s^3+5d$.
+* Round the window endpoints inwards. This keeps the shift zero at
+  both actual endpoints and off the window, including on arbitrarily
+  short neighboring cells. The finite list permits a union bound over
+  deterministic shifts even when the successful shift depends on the
+  base path.
+* The outward increment processes are independent under the original
+  law. Conditioning on $W(c)$ would turn the left side into a bridge.
+  The lower bound on the event probability is uniform in the exterior
+  rules. Each activation has a nonnegative saving and the expectations
+  telescope without independence across blocks.
+
+**Follow-up.** Both referees checked the revised argument, including
+the width relaxation and the explicit positive margin. The formula for
+the grid maximum specifies the minimum interval length suggested in
+the second reading. The reviews concern the Brownian profile criterion.
+The algorithm in section 8 was outside their scope. The [entry](../notes/split-patterns.md#7-which-additions-lower-the-profile)
+records which parts of Theorem 10 have since been checked in Lean.

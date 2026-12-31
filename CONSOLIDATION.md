@@ -2,7 +2,8 @@
 
 **Status: approved by Jonas on 27 December 2026.** Step 1 is done. The pilot entry of
 step 2, [`width-and-price`](oracle/entries/width-and-price.md), is written and its absorbed notes are deleted.
-Step 3 has begun: [`oracle-loss`](oracle/entries/oracle-loss.md) is written and waits for a review by Jonas.
+Step 3 has drafts of [`oracle-loss`](oracle/entries/oracle-loss.md) and
+[`attainment`](oracle/entries/attainment.md) awaiting review by Jonas. The source notes remain in place.
 
 **Goal.** One readable entry per topic, then one survey over histogram results
 that refers to Lean for proofs. No new series of papers.
@@ -129,7 +130,7 @@ New results worth finishing. An entry does not wait for them. It lists them as o
 | Is the constant of plain greedy splitting constant? | `greedy` | Open. A possible first harmonic is below about $3\cdot10^{-5}$ in simulations | State as open |
 | Sharp price for positive polynomial densities with stationary points | `width-and-price` | [Stationary loss and growing-bin scan bounds](oracle/notes/critical-optimum.md#positive-stationary-points) are in **Lean** | [Pass from scans to selected cuts](oracle/notes/critical-optimum.md#from-scans-to-selected-cuts) |
 | Penalized likelihood with least width $1/n$ | `width-and-price` | Open | State as open |
-| Rigorous useful intervals for $C$, $\kappa$ and $v$ | `oracle-loss` | [Smoothing bounds (Paper) and parabolic chord and excursion bounds (Computer-assisted) for $C$](oracle/notes/brownian-constant.md). Refereed by AI agents. Short intervals still rely on simulation | Tighten the lower bound $C>0.125781$ |
+| Rigorous useful intervals for $C$, $\kappa$ and $v$ | `oracle-loss` | [Smoothing bounds (Paper) and parabolic chord and excursion bounds (Computer-assisted) for $C$](oracle/notes/brownian-constant.md). [AI reviews](oracle/reviews/histogram-constants.md#independent-review-of-the-histogram-bounds) through section 3k and partial review of the upper bound. Short intervals still rely on simulation | Review [section 3i](oracle/notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts), [section 3j](oracle/notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin), [section 3k](oracle/notes/brownian-constant.md#3k-comparing-two-times) and the [grid corollary](oracle/notes/constant-c.md#using-the-second-derivative) |
 | Can tied cuts have different rates even for an increasing polynomial density? | `width-and-price` | **Lean**. [A degree-six density gives exponents $1/3$ and $1/7$ with equal chances](oracle/note/fixed-bin/README.md#two-rates-in-lean) and [quadratic and quartic Brownian argmax laws for the cut and heights](oracle/note/fixed-bin/README.md#conditional-cut-and-height-laws-in-lean) | [Moss (2015) assumes uniqueness and nonsingular curvature](oracle/note/fixed-bin/README.md#the-fixed-bin-precedent). Review Notes I to V independently |
 | Normal limit of the count for general $f\in H^1[0,1]$ | `fluctuations` | Open | Hard and appealing |
 

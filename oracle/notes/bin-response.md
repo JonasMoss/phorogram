@@ -6,16 +6,20 @@ Computer-assisted bounds for [the homogeneous comparison](homogeneous-gap.md).
 The probabilistic arguments have not been formalised in Lean.
 
 [Section 8](#8-averaging-on-the-jump-plateaux) gives the strict
-comparison with $r_*$ from $2.539$ at every price, by averaging
+comparison with $r_*$ from $2.537$ at every price, by averaging
 the noise on each interval where the jump stays constant.
 [Section 6](#6-inverting-the-unit-average) gives the $0.83$ bound
 from $2.56$ at every price. The [rational checker](../sim/homogeneous/check-bin-response.py)
 covers §§1–6. Sections 7 and 8 have separate checks below.
 [Section 7](#7-a-lag-shorter-than-every-bin) gives lower bounds
 inside the remaining interval by measuring the jumps across cuts.
+[Section 9](#9-a-continuous-test-across-the-cuts) improves the interior
+bounds by using both measurements together. The
+[split test](#using-the-score-of-a-split) then gives $R>0.65363$
+from width $1.9$ and $R(1.9,0)>0.65377$.
 [Section 5](#5-a-bound-on-the-number-of-bins) bounds the bin count
-needed for low risk at any fixed tuning. The [long-bin correction](#increasing-the-derivative-cost-on-long-bins)
-raises the threshold to $0.358$ at risk at most $0.8255$.
+needed for low risk at any fixed tuning. The [odd derivative test](#a-count-bound-using-three-odd-derivatives)
+raises the threshold to $0.3647$ at risk at most $0.8255$.
 
 ## Theorem
 
@@ -598,6 +602,107 @@ $$
 with uniform slack. The three intervals end at $4.24,7.09,\infty$,
 with 80, 60 and 12 panels respectively. On the last interval use
 the reciprocal coordinate as before.
+
+### A count bound using three odd derivatives
+
+**Proposition (Computer-assisted).** Under the hypotheses of (5),
+$$
+ \liminf_{L\to\infty}(R_L+2.943\,Em/L)>1.8988121.
+$$
+In particular a subsequence with $R_L\le0.8255+o(1)$ has
+$\liminf Em/L>0.3647$. The [rational check](../sim/homogeneous/check-count.py)
+uses only the Python standard library. Two independent AI agents checked
+the proof and the arithmetic. No human has read this.
+
+The quadratic $K$ on a bin has a useful symmetry. Its centred part
+integrates twice with both boundary terms zero. The resulting
+polynomial has the same symmetry, so we can repeat the operation.
+This lets us use a filter with small fifth derivative to pay for
+variation within the bins.
+
+Put $K_0=K$ on a bin of length $l$, write $v_j$ for the mean of
+$K_j$ and $w_j$ for its variance under the uniform law there. For
+$j=0,1$ take $K_{j+1}''=K_j-v_j$ with value and derivative zero at
+the left end. They also vanish at the right end since both the
+integral and the first moment of $K_j-v_j$ vanish. Reflection
+therefore shows that $K_{j+1}$ is even about the midpoint, as needed
+for the next step. Integration of the polynomials gives
+$$
+ \begin{aligned}
+ (v_0,v_1,v_2)&=(l^2/12,-l^4/720,l^6/30240),\\
+ (w_0,w_1,w_2)&=(l^4/720,l^8/1209600,691l^{12}/1307674368000).
+ \end{aligned}
+$$
+
+Use the first test of §5 with coefficient $z_0$ and allow two
+more real numbers $z_1,z_2$ per bin. Set $z_3=0$. Two integrations
+by parts at each step give the exact identity
+$$
+ z_0\int_I K_0 h'=
+ \sum_{j=0}^2\int_I
+ [z_jv_j+(z_j-z_{j+1})(K_j-v_j)]h^{(2j+1)} .
+$$
+Subtract $c_j$ from each bracket, with $c=(0.6106,-0.0812,0.01318)$.
+This changes nothing after summing over bins by periodicity. By
+Young's inequality the analogue of $F$ at derivative costs
+$u=(u_0,u_1,u_2)>0$ is
+$$
+ F_u(l)=\max_{z_0,z_1,z_2}\left\{(2z_0-z_0^2)v_0-
+ \sum_{j=0}^2
+ \frac{(z_jv_j-c_j)^2+w_j(z_j-z_{j+1})^2}{u_j}\right\}.
+$$
+The associated charge is $\sum_j u_j\|h^{(2j+1)}\|_I^2$.
+The matrix of the subtracted quadratic is positive definite since
+all three $v_j$ are nonzero.
+
+Start with $t=(0.379,0.424,0.131)$ and take $u=t$ with $u_0$
+increased by the first $k$ increments $a_i$ from this list of
+increments and thresholds $(a_i,M_i)$,
+$$
+ (0.318,0.216),\quad (0.249,0.334),\quad
+ (0.181,0.466),\quad (0.728,0.693).
+$$
+As in the preceding bound, charge $\sum_{i\le k}a_i M_i^2$ per
+unit of the bin and $\sum_{i=1}^4 a_i(h'^2-M_i^2)_+$ everywhere.
+Thus we can choose $k$ separately at each width.
+
+For the Fourier multiplier put
+$$
+ D(x)=1+t_0x^2+t_1x^6+t_2x^{10},\qquad
+ P_n(y)=2\sum_{j=0}^n\frac{(-y)^j}{(2j+2)!}.
+$$
+Use the positive part of $P_{11}((3.1x)^2)/D(x)$ at the midpoint
+$x$ of each of 128 frequency intervals of width $1/64$ starting
+at zero. Round down to a multiple of $10^{-12}$ and use zero
+elsewhere. For this multiplier $\alpha$, the checker bounds
+$\pi^{-1}\int D\alpha^2$ and $\pi^{-1}\int x^2\alpha^2$ from
+above using $3.14159<\pi$. The latter is below $0.1721^2$. Charge
+the four excesses in expectation using this larger variance and
+the Gaussian formula above. For $z=M_i/0.1721>1$ the upper bound
+uses $\varphi(0)<0.398943$ and the Taylor upper polynomial of
+degree 62 for $e^{-v}$ at $v=x^2/2$ to bound both $\varphi(z)$ and
+$\int_0^z\varphi(x)\,dx$ above. Let $A$ include the norm costs and
+the four excesses. Up to $l=16$ use the doubled trace lower bound
+$$
+ T(l)=\frac2{3.14160}\int\alpha(x)P_{43}((lx)^2)\,dx .
+$$
+First lower the factor $2/\pi$ on the nonnegative squared sinc,
+then apply the cosine Taylor bound. Above 16 use zero.
+
+On the intervals with endpoints
+$0,1.02,1.75,2.2,3.36,4.02,4.923,8.195,16,\infty$ take
+$k=3,2,1,0,1,2,3,4,4$ respectively. The checker verifies
+$$
+ F_u(l)+T(l)-A-\sum_{i\le k}a_iM_i^2+2.943/l>1.8988121 .
+$$
+It multiplies the difference by $l$ times the determinant of the
+quadratic matrix and removes a common $l^{14}$. On the last interval
+it reverses the coefficients to test in $1/l$. It checks strictly
+positive Bernstein coefficients after bisection as needed, including
+at the reciprocal endpoint zero. This gives uniform slack, since the
+original difference diverges positively at zero and the cleared
+denominator after reversal is bounded near infinity. The response
+argument and averaging of §5 now give the claim.
 
 ## 6. Inverting the unit average
 
@@ -1284,7 +1389,7 @@ and the original difference grows quadratically at infinity.
 
 **Theorem (Computer-assisted).** Under the hypotheses of §7 the limiting
 lower mean risk per length exceeds $0.8256$ at every floor
-$\delta\ge 2.539$ and every fixed price $\lambda\ge0$.
+$\delta\ge 2.537$ and every fixed price $\lambda\ge0$.
 An independent AI agent checked the argument and reproduced the
 numerical bound. No human has read this.
 
@@ -1293,11 +1398,12 @@ around each cut. A test field for that difference therefore costs only
 the square of its average on each such plateau. We invert the unit
 average as in §6 to compute the cost on the selected plateaux. In the
 gaps between plateaux the moving average of the error has a known
-slope, which gives a second contribution.
+slope, which gives a second contribution. We continue the test into
+both neighbouring plateaux with zero mean on each.
 
 ### A square on the gaps
 
-Use $d=2.539$ as unit of length. Dividing Brownian increments by
+Use $d=2.537$ as unit of length. Dividing Brownian increments by
 $\sqrt d$ restores standard Brownian noise. Heights are multiplied
 by $\sqrt d$, the slope becomes $t=d^{3/2}$, and risk per length
 is multiplied by $d$. The unnormalised score and price stay unchanged.
@@ -1318,7 +1424,7 @@ $$
 $$
 On a gap of length $s=l-1$ we have $F'=-t-DH$. Use the
 [gap calculation](#what-the-two-squares-retain) with unit lag,
-signal slope $t$, $q=2.505$, $y=t-q$, $h=4.08$ and $a=h/5$.
+signal slope $t$, $q=2.533$, $y=t-q$, $h=3.85$ and $a=h/5$.
 Since $DH$ has limiting variance $6V$, for a standard normal $Z$
 we obtain
 $$
@@ -1331,15 +1437,15 @@ $$
 
 On positive frequencies write $\rho=0.99$, $u=\omega/(\pi\rho)$ and
 take the multiplier
-$m=0.803+0.136u^2-0.604u^6$ on $0< u\le1$, zero outside
+$m=0.8184+0.144u^2-0.615u^6$ on $0< u\le1$, zero outside
 the band. Extend evenly and omit the constant mode. Let
-$Y=c+D m W'$ with $c=4.115$, where $m$ acts on the circle in the
+$Y=c+D m W'$ with $c=4.1036$, where $m$ acts on the circle in the
 same way as $p$. Set $x=\omega/2$, $b(x)=\sin(x)/x$,
 $P=4\sin^2(x)$ and
 $$
  T_l=2\langle P m b_l^2\rangle,\qquad B=\langle P m^2 b(x)^2\rangle .
 $$
-Since $0.199\le m\le0.939$ on the band, $Pm/4$ is a nonnegative
+Since $0.2034\le m\le0.9624$ on the band, $Pm/4$ is a nonnegative
 contraction. The response estimate gives
 $2E\langle Dg,Y-c\rangle/L\ge\int T_l\,d\nu-o(1)$.
 As in §6 let $Q=M^{-1}[(MY)^2]$, which exists since $2\pi\rho<2\pi$.
@@ -1349,7 +1455,7 @@ $$
  \int_I (Dg)^2\ge2\int_I Dg\,Y-(MY(y))^2=2\int_I Dg\,Y-\int_I Q .
 $$
 On the gaps $Dg=0$. Use $\int Dg=tL$, $E Q=c^2+B+o(1)$ and charge
-$r^2$ per unit of gap with $r=2.143$. Thus
+$r^2$ per unit of gap with $r=2.042$. Thus
 $$
  L^{-1}E\|Dg-t\|^2\ge
  \int [T_l-B-(t-c)^2+r^2(1-1/l)]\,d\nu
@@ -1379,7 +1485,7 @@ $$
  \frac{b(x)b(y)}2\left(\frac1{b(x+y)}+\frac1{b(x-y)}\right)-1 .
 $$
 Each $f_x$ is centred. Project the first square onto the unit vector
-$(1-z f_{x_0}/\|f_{x_0}\|_\mu)/\sqrt{1+z^2}$, $z=0.375$.
+$(1-z f_{x_0}/\|f_{x_0}\|_\mu)/\sqrt{1+z^2}$, $z=0.385$.
 For the second square replace the quadratic form by its trace times
 one squared normal inside the expected positive part, an upper bound
 by Jensen as in §6. The two sets of normals are independent. Taking
@@ -1394,13 +1500,60 @@ $$
 $$
 with independent standard normals $X,Z$.
 
+### Extending the test into a plateau
+
+Put $\eta=0.344$ and $\beta=1.96$.
+We strengthen the estimate of $\int F^2$ on gaps of length $s$ by
+continuing the test for distance $\eta$ on each adjoining plateau.
+The continuations have zero integral, so the unknown jump drops out.
+
+Use $S=DH$ and $A,B$ as local notation in this calculation.
+As in [§9](#9-a-continuous-test-across-the-cuts) use
+$\int F^2\ge\int[-w F'-(w')^2/4]$. On the gap centred at zero
+put $w=A+B(1-4x^2/s^2)$ with $A,B\ge0$ and take both zero for $s=0$.
+On each adjoining plateau put
+$w=A(1-4v+3v^2)$ at distance $\eta v$ from the gap for $0\le v\le1$,
+then zero. The supports of these extensions are disjoint.
+On a plateau $F'=J-t-S$ for a constant jump $J$.
+The constant term integrates to zero against this extension, which
+costs $A^2/\eta$ in derivative energy. Its primitive from the gap
+edge vanishes at both ends and has squared integral $A^2\eta^3/105$.
+Thus by parts and Young's inequality the remaining integral
+of $wS$ is at least
+$$
+ -\beta A^2/2-\frac{\eta^3}{210\beta}\int_{\rm extension}(S')^2 .
+$$
+The mean cost per length from the last term is at most
+$K'=\eta^3\cdot5.04375/(210\beta)$. Indeed $H$ uses the mixture
+of triangular kernels of widths one and two. Its kernel derivative
+is odd, taking the values $-0.925,-0.025$ on the first two positive
+unit intervals, zero beyond. Its squared norm is $1.7125$ and its
+inner product with its unit shift is $-0.809375$. Taking the
+difference gives the stated variance. These integrations by parts
+are valid since $H$ has a square integrable weak derivative on every
+finite circle.
+
+On the gap use $w(t+S)\ge qw-hw^2/2-(q-t-S)_+^2/(2h)$.
+After charging $K$ and $K'$ everywhere, the remaining contribution is
+$$
+ qs(A+2B/3)-(E+hs/2)A^2-2hsAB/3-(4/(3s)+4hs/15)B^2,
+ \qquad E=2/\eta+\beta .
+$$
+Optimising over $B$ and then $A$ gives $lA_l$ plus
+$$
+ lG_l=\frac{[qs(1+hs^2/30)]^2}
+ {4D[ED+hs(1/2+hs^2/60)]},\qquad D=1+hs^2/5,\quad l=1+s .
+$$
+The optimal $A$ is $qs(1+hs^2/30)/(2[ED+hs(1/2+hs^2/60)])$,
+between zero and $q/h$, so the optimising $B$ is nonnegative.
+
 ### Checking all lengths
 
 The [rational checker](../sim/homogeneous/check-jump-plateau.py)
 verifies that for every $l\ge1$ the following integrand exceeds
 $0.8256d$ with uniform slack.
 $$
- t^2/12+2U_l-U+A_l-K+
+ t^2/12+2U_l-U+A_l+G_l-K-K'+
  [T_l-B-(t-c)^2+r^2(1-1/l)-C]/6 .
 $$
 It encloses $B,J,S$ on 16,384 equal frequency panels by interval
@@ -1416,15 +1569,17 @@ of degree 80 on cosine. Integrate the coefficients using the degree
 The sinc evaluations likewise use degree 38 and the next term.
 All these latter arguments have absolute value at most $\pi$.
 
-On $[1,6]$ use these estimates at mesh points of step $1/200$. For
-the actual integrand, bound the interpolation error by the step
+On $[1,6]$ enclose $G_l$ separately on each panel using interval
+arithmetic in the displayed formula for $lG_l$ and dividing by $l$.
+For the other terms use the estimates at mesh points of step $1/500$.
+Bound the interpolation error for these terms by the step
 squared times a second derivative bound divided by eight. The
 triangular representation gives $|\partial_l^2 b_l^2|\le\omega^2/6$.
 Hence $|2U_l''|\le 8/6$ using $\omega^2 b_1^2=P\le4$ and
 $\langle p\rangle\le1$, and $|T_l''|\le80/6$ by the frequency cutoff.
 For $A_l$ use the product of $s/(1+s)$ and $s^2/(1+as^2)$ times
 $q^2/12$. The function $s^2/(1+as^2)$ and its first two derivatives
-have absolute bounds $1/a,1/\sqrt a,2$. For $l\ge6$ drop $T_l\ge0$,
+have absolute bounds $1/a,1/\sqrt a,2$. For $l\ge6$ drop $T_l,G_l\ge0$,
 use $U_l\ge1/l-1/l^2$ by §7 and
 $A_l\ge q^2(1-1/l-36/(25al^2))/(12a)$.
 Thus if $b_*=q^2/(12a)$, the width-dependent terms left in the
@@ -1498,3 +1653,347 @@ $$
 $$
 Now $11/20+1.29/6=0.765$. Divide by $d$ to return to risk per
 original unit of length.
+
+## 9. A continuous test across the cuts
+
+**Theorem (Computer-assisted).** Under the hypotheses of §7, for
+$\delta\ge d$ the limiting lower risk per length exceeds the entry
+in the second row, at every price.
+
+| $d$ | 1.539 | 1.6 | 1.7 | 1.8 | 1.9 | 2 | 2.1 | 2.2 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| Risk | 0.587 | 0.596 | 0.613 | 0.631 | 0.6509 | 0.672 | 0.695 | 0.7198 |
+
+An independent AI agent checked the cubic test and its arithmetic.
+No human has read this.
+
+Section 7 tests the moving average on the gaps. At either end of a
+gap the average continues into a plateau, where its derivative
+contains the same jump as the second square in §7. This lets us
+extend the test across both plateaux. On a long gap the
+average must change substantially or the noise must pay for the
+change. Extending the test captures some of this cost even on short gaps.
+
+### A single charge for gaps and plateaux
+
+Use §8's units and centred operators, with slope $t=d^{3/2}$.
+Use a finite mixture $p$ of §7's triangular filters at widths $j\ge1$.
+Write $U_l,V_l$ for the resulting weighted averages of §7's kernels,
+and $U,V$ for their averages at the filter widths with the same
+weights. The response inequalities follow by linearity. Every
+multiplier is still a nonnegative contraction after the same
+normalisation.
+Set $S=DH$, $F=M(e-H)$, $Z=c+kS$ and $J=Dg$. Thus $F'=J-t-S$.
+By §7 the expected risk in these units is at least
+$$
+ \int [t^2/12+2U_l-U+2kV_l-k^2V-(t-c)^2/6]\,d\nu
+ +L^{-1}E\int [F^2+(J-Z)^2/6]\,dx-o(1).
+$$
+Here $c>t$, $0<k\le1$. For any nonnegative continuous piecewise
+smooth periodic function $w$ the integral of $F^2$ is at least
+$\int(-w F'-(w')^2/4)$ by completing a square and integrating
+by parts. We may choose $w$ after observing the fit.
+
+Take $0<r<c$, $0<y<t$, $y'\ge0$ and $h>0$, $0<h'\le18$. Put
+$$
+ C(S)=\max\left\{\frac{r^2-Z^2}6+\frac{(-S-y)_+^2}{2h},
+                    \frac{(-(1-k)S-y')_+^2}{2h'}\right\}.
+$$
+On a gap $J=0$. On a plateau minimise over all real $J$.
+In the two cases respectively this gives
+$$
+ -w F'+(J-Z)^2/6+C(S)\ \ge\
+ \begin{cases}
+ r^2/6+(t-y)w-hw^2/2,&\text{gap},\\
+ (t-c-y')w-(3+h')w^2/2,&\text{plateau}.
+ \end{cases}
+$$
+Indeed the minimum over $J$ is $w(t-c+(1-k)S)-3w^2/2$ before
+adding $C$. Both lines use $aw+hw^2/2\ge-(-a)_+^2/(2h)$ for $w\ge0$.
+The mean charge on the whole circle tends to $E C(\sqrt{6V}\,G)$
+for a standard normal $G$, by §7 and quadratic growth.
+
+### Choosing the continuous function
+
+In a bin of length $l=1+s$ the gap has length $s$ with half a
+plateau on each side. On the gap use $w=A+B(1-4x^2/s^2)$ in
+coordinates centred there. On a plateau between gaps with boundary values $A_-,A_+$, in
+coordinates $0\le x\le1$ measured from its left end, take
+$$
+ w(x)=A_-(1-x)^3+A_+ x^3.
+$$
+This gives a continuous, nonnegative test on the circle, including
+when a gap has zero length. Each boundary value contributes one
+quarter of its magnitude to the plateau integral. The charge
+$\int[(w')^2/4+(3+h')w^2/2]$ there is
+$$
+ \left(\frac9{20}+\frac{3+h'}{14}\right)(A_-^2+A_+^2)
+ +\left(\frac{3+h'}{140}-\frac3{20}\right)A_-A_+ .
+$$
+Indeed $\int_0^1x^2(1-x)^2\,dx=1/30$ and the cubic product
+integrates to $1/140$. For $h'\le18$ the mixed term is
+nonpositive and can be discarded in an upper bound on the
+charge. Thus each gap can use the entire adjacent plateau on
+each side without paying twice for their overlap.
+
+Use $A,B\ge0$, both zero when $s=0$. Integrating the previous
+inequalities less $(w')^2/4$ gives a lower bound of $r^2s/6$ plus
+$$
+ gA+jB-D_0 A^2-2C_0 AB-(E_0/s)B^2,
+$$
+where
+$$
+ \begin{aligned}
+ g&=(t-y)s+(t-c-y')/2,& j&=2(t-y)s/3,\\
+ D_0&=hs/2+9/10+(3+h')/7,& E_0&=4hs^2/15+4/3,& C_0&=hs/3 .
+ \end{aligned}
+$$
+The parabola costs $4B^2/(3s)$ in derivative energy. Write $H_s$ for the maximum,
+with $H_0=0$. The maximisers for $s>0$ are
+$$
+ A=\frac{(E_0 g-s C_0 j)_+}{2(D_0 E_0-s C_0^2)},\qquad
+ B=\frac{s(j-2C_0 A)}{2E_0}.
+$$
+The determinant is positive by expansion. Since $g\le 2D_0(t-y)/h$
+and $j=2C_0(t-y)/h$, we have $A\le(t-y)/h$ so $B\ge0$.
+This proves the lower bound after averaging the following expression
+against $\nu$ and dividing by $d$,
+$$
+ t^2/12+2U_l-U+2kV_l-k^2V-(t-c)^2/6
+ -E C(\sqrt{6V}\,G)+(r^2s/6+H_s)/l .
+$$
+
+### Rational checks and limitation
+
+Run [check-lag.py](../sim/homogeneous/check-lag.py) with Python 3.
+The rows for this test specify $d$, the target risk, $m,\rho,k,c,r,y,h,y',h'$.
+Use widths $1,m$ with weights $\rho,1-\rho$ unless the row
+specifies an extra component $(j,\gamma)$, in which case move
+weight $\gamma$ from $m$ to $j$.
+For the mean charge put $\sigma=\sqrt{6V}<1$. Only arguments
+$S=-\sigma z$, $z\ge0$ contribute. Adding $z^2/6$ to the charge
+makes it convex, so linear interpolation on $[0,6]$ at step $1/64$
+costs at most $1/(24\cdot64^2)$. At the nodes enclose $\sigma$ to
+$10^{-10}$. Integrate the nonnegative linear basis functions using
+the degree 99 and 100 Taylor sums for $e^{-v}$ at $v=z^2/2$,
+integrating in $z$ for the zeroth moment and using the exponential
+itself for the first. The checker rounds the primitive bounds outwards
+at $10^{-18}$. On $z>6$ the charge is at most $10z^2$ since
+$h,h'\ge0.1$ and $r<4$. Thus the omitted integral is at most
+$10(6+1/6)\varphi(6)<10^{-6}$ by Mills' bound.
+
+In the width test keep $t^2=d^3$ in the first term and round $t$
+down at $10^{-10}$ elsewhere, which only decreases the lower bound.
+Let $W$ be $l^2$ times the last display less $l^2 d$ times the
+target, omitting $H_s$ and using the upper charge. For every $s\ge0$
+the checker proves either
+$$
+ 4E_0 W+lsj^2>0
+$$
+by taking $A=0$, or both
+$$
+ E_0g-sC_0j\ge0,\qquad
+ 4(D_0E_0-sC_0^2)W+l(E_0g^2-2sC_0gj+sD_0j^2)>0
+$$
+using the displayed maximisers. Indeed §7 gives polynomials of degree
+at most five for $l^2 U_l,l^2 V_l$. Take all positive breakpoints
+$s=j-2,j-1,j$ for each filter width $j$, accounting for the
+positive part and the interchange of $l$ and $j$ in §7.
+The three tests therefore have degree at most eight on each piece.
+Use Bernstein coefficients with bisection through $s=128$. Beyond
+that point the last two degrees are at most three and five. For each
+polynomial of degree at most $n$ substitute $s=128+z/(1-z)$ and
+multiply by $(1-z)^n$, computing the endpoint at one by the $n$th
+forward difference divided by $n!$. Strict positivity there also
+gives uniform slack since the cleared denominator in the last risk
+test has degree five.
+
+**Limitation (Paper).** At $s=0$ the gain $H_s$ vanishes. Even
+dropping the charge and the square in $t-c$, completing squares in
+the two filters as in §8 bounds this test above by
+$d^2/12+(11/20+1/6)/d$, since $U_1=11/20$ and $V_1=1/6$ for the
+pure unit filter. At $d=1.9$ this is below $0.6781$. Further progress
+towards $r_*$ there needs a constraint beyond this scalar test.
+Two independent AI agents checked this observation. No human has read this.
+
+### Using both halves of a jump plateau
+
+Use separate triangular filters for the average and the jump. The two
+response inequalities in §7 allow this choice. Compute $U_l,U$ with
+the average filter $H_F$ and $V_l,V$ with the jump filter $H_J$.
+The widths are $1,m,j$ for both, with respective weights
+$(p_2,1-p_2-q_2,q_2)$ and $(p,1-p-q,q)$. Write
+$$
+ W=DH_F,\qquad X=DH_J,\qquad Z=c+kX,\qquad F'=J-t-W .
+$$
+Take $0<\theta<1$, $1\le n<2$, $a=\theta k^2/(24n)$,
+$v=6V$ and $b,z>0$. Replace the common charge by
+$$
+ C(W,X)=\max\left\{\frac{r^2-Z^2}6+\frac{(-W-y)_+^2}{2h}
+       +ab1_{X\ge-z\sqrt v},\quad
+       \frac{(kX-W-y')_+^2}{2h'}\right\}.
+$$
+On a gap this leaves the indicator term to spare. On a plateau the
+minimum over $J$ before adding the charge is
+$w(t-c+W-kX)-3w^2/2$ and the discarded term is $(J-Z-3w)^2/6$.
+
+**Using the same jump twice.** For $0\le x\le1/2$ put
+$\Delta f=f(x)-f(x+1/2)$ in plateau coordinates.
+Two squares against a common $J$ pay at least half the squared
+difference. Since $(u+v)^2\ge\theta u^2-\theta v^2/(1-\theta)$,
+the integral of the omitted square over the plateau pays at least
+$$
+ \int_0^{1/2}\left[\frac{\theta k^2}{12}(\Delta X)^2
+             -\frac{3\theta}{4(1-\theta)}(\Delta w)^2\right]dx .
+$$
+The two cubics in $\Delta w$ have opposite signs and the square
+of each integrates to $153/1280$. Thus increase $D_0$ by
+$3\theta(153/1280)/(2(1-\theta))$ to pay for both neighbours.
+The maximisers above still apply since $D_0$ only increases.
+
+**Sharing the contribution.** The cuts depend on the noise, so use
+a contribution valid for either partner. Set $L_\pm=X(x)-nX(x\pm1/2)$
+and $T=nz/(2-n)$. Credit each point of the circle
+$$
+ a\left[1_{X\ge-z\sqrt v}\min\{b,L_+^2,L_-^2\}
+       -(n-1)^2X^2 1_{X>-T\sqrt v}\right].
+$$
+On gaps the added charge pays this amount. For a plateau pair $X,X'$
+use
+$$
+ (X-nX')^2+(X'-nX)^2-(n-1)^2(X^2+X'^2)=2n(X-X')^2 .
+$$
+If $X\le-T\sqrt v$ and $X'\ge-z\sqrt v$ then
+$X-nX'\le(n-1)X$, so omitting the deduction there is valid.
+If both miss the threshold both contributions are nonpositive.
+Thus the positive term of the integral pays both contributions.
+Subtract the mean credit from $E C$. Gaussian convergence suffices
+since all discontinuity thresholds have probability zero and
+fourth moments are bounded.
+
+**Mean credit.** In the limiting stationary law write
+$Y=(L_++L_-)/2$, $Z'=(L_+-L_-)/2$, $A=\operatorname{Var}Y$,
+$B=\operatorname{Var}Z'$ and $D=\operatorname{Cov}(Y,X)>0$.
+Use the half-step covariances of §7. By symmetry $Z'$ is independent
+of $(X,Y)$. The uncapped minimum is $(|Y|-|Z'|)^2$, of mean
+$A+B-4\sqrt{AB}/\pi$. On $X<-z\sqrt v$ its contribution is
+$$
+ (A+B)\bar\Phi(z)+q_0^2z\varphi(z)-2\sqrt{2B/\pi}\,M,
+ \qquad q_0=D/\sqrt v,
+$$
+where, for $\sigma^2=A-q_0^2>0$,
+$$
+ M=E[|Y|1_{X<-z\sqrt v}]
+ =q_0\varphi(z)(2\Phi(q_0z/\sigma)-1)
+  +\sqrt{2A/\pi}\,\bar\Phi(z\sqrt A/\sigma).
+$$
+Indeed conditional on $X=-u\sqrt v$, the mean absolute value is
+$2\sigma\varphi(q_0u/\sigma)+q_0u(2\Phi(q_0u/\sigma)-1)$.
+Integrate against $\varphi(u)$ for $u>z$ using integration by parts
+on $u\varphi(u)$. The second moment follows by conditioning likewise.
+
+Capping at $b=w_0^2\max(A,B)$ costs at most
+$2(A+B)[w_0\varphi(w_0)+(1-w_0^2)\bar\Phi(w_0)]$ by
+bounding the minimum by $\max(Y^2,(Z')^2)$. Subtract both costs and
+$(n-1)^2v[1-T\varphi(T)-\bar\Phi(T)]$ from the uncapped mean,
+then multiply by $a$. Use the normal primitive bounds above and
+round square roots outwards at $10^{-10}$.
+
+**Mean charge.** Write $X=\sqrt v\,u$, $W=\gamma u+\eta s$ with
+independent standard normals $u,s$. Take
+$\gamma=\operatorname{Cov}(W,X)/\sqrt v$,
+$\eta=\sqrt{\operatorname{Var}W-\gamma^2}$. Compute the covariances
+from six times the second kernel of §7 averaged with the corresponding
+pair of filters. On $[-6,6]^2$ split the $u$ interval at $-z$ and
+include both one-sided limits. For fixed $s$ the charge plus $u^2/6$
+is convex on each piece. For fixed $u$ the charge is convex in $s$.
+Thus successive linear interpolation on meshes $1/128$ and $1/6$ is
+an upper bound after adding $1/(24\cdot128^2)$. Use the normal
+primitive enclosures above for the integrals of the linear basis
+functions. Round these nonnegative integrals up to multiples of
+$10^{-9}$. Round the three coefficients down to the same mesh,
+allowing errors of $12\cdot10^{-9}$ in $W,kX$ at the nodes.
+Outside the square the charge is at most $21(u^2+s^2)$ since
+$\operatorname{Var}W,v<1$, $ab<1$ and $h,h'\ge0.1$.
+A union bound and Mills' inequality give a tail at most
+$84(6+2/6)\varphi(6)<4\cdot10^{-6}$.
+
+The [checker](../sim/homogeneous/check-lag.py) uses $p$ in place
+of $\rho$ in the rows above. The arguments named weights, extra
+and pair specify $(p_2,q_2)$, $(j,q)$ and $(\theta,z,w_0,n)$.
+All width polynomials and their degrees stay as above.
+
+### Using the score of a split
+
+**Proposition (Computer-assisted).** Under the hypotheses of §7,
+$$
+ \begin{aligned}
+ R(\delta,\lambda)&>0.58871 &&(\delta\ge1.532,\ \lambda\ge0),\\
+ R(\delta,\lambda)&>0.65363 &&(\delta\ge1.9,\ \lambda\ge0),\\
+ R(1.9,0)&>0.65377 .
+ \end{aligned}
+$$
+A second AI agent checked the argument and the arithmetic.
+No human has read this.
+
+Long bins are unlikely because an empirical fit could split them
+unless the Brownian increments nearly cancel the signal contrast.
+This lets us spend less of the bound on those lengths.
+By the [local law](knot-noise.md#the-original-fit-with-data-chosen-width-and-price)
+it suffices to treat exact optima.
+
+For all three bounds use the [paired contribution](#using-both-halves-of-a-jump-plateau)
+with the two filters. For the last inequality take $d=1.9$. At zero price
+and floor $1.9$ a bin longer than two in these units admits a
+strictly improving split almost surely. Otherwise the cumulative
+data would be affine on an open interval. The
+[checker](../sim/homogeneous/check-lag.py) verifies the scalar
+test on $0\le s\le1$.
+
+For the first two inequalities it suffices to consider $d\le\delta<D$
+and $0\le\lambda<p$ in the corresponding row below. For $\delta\ge D$
+use the ordinary §9 bounds at $1.6$ and $2$ respectively. For
+$\lambda\ge p$ use the [price bounds](homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region)
+at $0.25$ and $0.8$ respectively. These use only the ordinary
+tests at $1.7$ and $2.2$.
+
+| $d$ | $D$ | $p$ | $H$ | $a_0$ | $r_0$ | $z_0$ | $b_0$ |
+|--:|--:|--:|--:|--:|--:|--:|--:|
+| 1.532 | 1.6 | 0.25 | 4.25 | 0.008 | 0.58873 | 3.418 | 1.373 |
+| 1.9 | 2 | 0.801 | 3.625 | 0.01 | 0.653655 | 3.39 | 1.75 |
+
+The checker verifies that the scalar lower bound of §9 divided
+by $d$ exceeds $r_0-a_0(l-H)_+$. Add $a_0d(s+1-H)_+$ to the constant term before multiplying
+by $l^2$, and include $s=H-1$ as a breakpoint. The last
+polynomial on the infinite ray now has degree six.
+
+Fix $h\ge H$ and take the middle fraction $\alpha=0.12$ of each
+bin of length $l\ge h$. Each point $x$ there splits it at distances
+$a,b$ from its ends with $a+b=l$ and $a,b\ge q=(1-\alpha)h/2>D/d$.
+Thus the split is feasible. The squared difference of the two
+empirical heights times $ab/l$ is the unpriced gain, at most
+$\lambda<p$. Since $ab/l\ge(1-\alpha^2)h/4$,
+$$
+ \frac{W(x)-W(x-a)}{a}+\frac{W(x)-W(x+b)}{b}
+ \ge th/2-2\sqrt{p/((1-\alpha^2)h)}.
+$$
+At a fixed $x$ the suprema of these two terms over distances at
+least $q$ are independent absolute standard normals divided by
+$\sqrt q$, by Brownian time inversion and reflection after extending
+$W$ to the line. Take a union bound over four signs and integrate in
+$x$. The expected length fraction of all bins of length at least $h$
+is at most
+$$
+ \frac4\alpha\bar\Phi(z(h)),\qquad
+ z(h)=\tfrac14\sqrt{1-\alpha}\,(dh)^{3/2}-\sqrt{p/(1+\alpha)} .
+$$
+The checker verifies $z(H)>z_0$ and $z'(H)>b_0$. Integrate
+this tail bound over $h\ge H$ to bound the mean deduction.
+By convexity of $z$ and Mills' inequality this costs at most
+$$
+ \frac{4a_0\varphi(z_0)}{\alpha b_0 z_0^2}.
+$$
+Indeed $\varphi(z(h))\le\varphi(z_0)e^{-z_0 b_0(h-H)}$.
+Using the reciprocal of the degree 40 exponential sum at
+$z_0^2/2$ gives costs below $0.000020$ and $0.000022$
+respectively. Subtracting from $r_0$ proves both claims.

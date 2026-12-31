@@ -95,13 +95,25 @@ motion with slope 1, least width $\delta$ and price $\lambda$, so $K_*=\min R$.
 | What is known | Status |
 |:--|:--|
 | $K_*\ge0.83$ at 99 percent confidence. The minimum in simulations is above 1 | Simulation, [test](../notes/global-risk.md), [minimum](../sim/fixed_width/README.md) |
-| $K_*>0.581$, which is over 1.352 times the constant of an oracle that places cuts by true loss | Computer-assisted, [bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region) |
-| $R>0.8255>r_*$ at every price for $\delta\le0.94$, at every width for $\lambda\ge1.58$, and in parts of the interior. At price two $R>0.87$ | Computer-assisted, [exclusions](../notes/homogeneous-gap.md#price-and-width-exclusions) |
-| So equal bins win when the price is at least two and $I/J^{1/3}\ge0.95$, for example on $\frac12+x$ | Computer-assisted, [proof](../notes/universal-heterogeneity.md#equal-bins-at-price-two) |
+| $K_*>0.58871$, which is over 2.47 times the constant of an oracle that places cuts by true loss | Computer-assisted, [bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region) |
+| $R>0.8255>r_*$ at every price for $\delta\le1.02$, at every width for $\lambda\ge1.48$, and in parts of the interior. At price two $R>0.884$ | Computer-assisted, [exclusions](../notes/homogeneous-gap.md#price-and-width-exclusions) |
+| Equal bins win when the price is at least two and $I/J^{1/3}\ge0.935$. For $\frac12+x$ they win at every price from $1.6$ on | Computer-assisted, [proof](../notes/universal-heterogeneity.md#equal-bins-at-price-two) |
 | At price zero $R>0.828$ for $\delta\le1.17$. At prices up to $0.016$, $R>r_*$ for $\delta\le1.16$ | Computer-assisted, [isotonic comparison](../notes/homogeneous-gap.md#isotonic-comparison-at-low-prices) |
-| At every price $R>0.647$ for $\delta\ge1.9$, and $R>0.8256>r_*$ for $\delta\ge2.539$ | Computer-assisted, [jump bound](../notes/bin-response.md#7-a-lag-shorter-than-every-bin), [wide bins](../notes/bin-response.md#8-averaging-on-the-jump-plateaux) |
+| At every price $R>0.65363$ for $\delta\ge1.9$, and $R>0.8256>r_*$ for $\delta\ge2.537$. At $\delta=1.9$ and zero price $R>0.65377$ | Computer-assisted, [split test](../notes/bin-response.md#using-the-score-of-a-split), [wide bins](../notes/bin-response.md#8-averaging-on-the-jump-plateaux) |
+| At any width and price, risk at most $0.8255$ requires a limiting bin count per unit length in $(0.3647,0.962/\delta)$. At $\delta=1.9$ the upper endpoint drops to $0.955/1.9$ and at zero price to $0.954/1.9$ | Computer-assisted, [ordered cuts](../notes/homogeneous-gap.md#ordered-cuts-and-little-spare-length) |
 
-At price zero the comparison is open for $1.17<\delta<2.539$.
+At price zero the comparison is open for $1.17<\delta<2.537$.
+At $\delta=1.9$ the [local test](../notes/knot-noise.md#how-many-paths-must-the-score-comparison-cover)
+cannot settle it by checking the score on only $7.5\%$ of paths
+and using the cheapest bin at each point elsewhere (Paper, checked by
+an independent AI agent). A [four-lattice bound](../notes/knot-noise.md#why-moving-the-cuts-alone-cannot-suffice)
+also rules out relying on comparisons at the same or higher bin count
+alone (Computer-assisted).
+
+The [proof dependencies](../notes/homogeneous-gap.md#where-to-resume)
+separate the global bounds from the open test at one width and price.
+See the [verification commands](../notes/knot-noise.md#how-to-recheck-the-calculation)
+for the numerical checks.
 
 **The minimum itself** (Paper, checked by an independent AI agent). It
 [is attained](../notes/knot-noise.md#hindsight-over-all-widths-and-prices). Even choosing the width and price after
@@ -113,8 +125,14 @@ in the width is strictly negative. It enters the risk exactly and gives
 [necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser).
 By a [curvature inequality](../notes/knot-noise.md#curvature-along-rays-of-prices) bias is more than one third of the risk there.
 
-**Why fitting the bins should cost more than $r_*$.** Bins chosen by their fit have more noise than fixed bins. This is
-shown in cases that come close to the original fit:
+**Why fitting the bins should cost more than $r_*$.** Cut selection changes both the width cost and the
+noise. The [noise difference can have either sign](../notes/knot-stein.md#noise-on-three-minimum-widths-with-moving-endpoints)
+even with every feasible cut available. It matters how much the two costs add to.
+
+* *Pooling downward jumps* (Paper). The [cost of deleting cuts](../notes/knot-stein.md#the-cost-of-pooling-downward-jumps)
+  gives a [short-window test of loss](../notes/knot-stein.md#a-local-test-using-the-lowest-selected-cut).
+  The [lattice replay](../notes/knot-stein.md#what-pooling-costs-on-long-lattices)
+  is encouraging (Simulation).
 
 * *Refit on new data* (Lean). There is a [uniform strict gap](../notes/knot-noise.md#a-uniform-gap-for-independent-refitting),
   even for data-chosen prices and widths ([`Free.Refit.fresh_mean`](../lean/HaarRisk/KnotFresh.lean)).
@@ -126,6 +144,18 @@ shown in cases that come close to the original fit:
   At the number that the price selects there is a [noise bound](../notes/knot-tilt.md#positive-excess-at-the-penalised-count)
   for some widths and prices. The sign in general is open, and
   [switching identities](../notes/knot-stein.md#switching-between-unrestricted-partitions) show why conditioning on one bridge can fail.
+* *Three bins against two* (Computer-assisted). On a
+  [fixed span of three minimum widths](../notes/knot-stein.md#three-bins-against-a-free-cut-on-a-fixed-span),
+  choosing between three equal bins and two bins with a free cut costs
+  strictly more than equal bins at their best width, even with a data-chosen price.
+  With moving endpoints the same comparison [raises the local lower bound](../notes/knot-noise.md#one-new-cut-in-place-of-two)
+  and [forces spare length](../notes/knot-noise.md#replacing-three-bins-near-the-maximum-count)
+  at minimum width $1.9$. The first result uses zero price, the second any nonnegative price.
+* *Testing both two and three bins* (Paper). At zero price the
+  [two local tests together](../notes/knot-noise.md#when-the-two-tests-require-different-cuts)
+  force a higher mean loss than taking the better bound separately on each path.
+  Their joint mean at width $1.9$ is above $r_*$ on
+  [four grids](../notes/knot-noise.md#testing-three-consecutive-bins-against-two-on-the-lattice) (Simulation).
 * *Prunings of a fixed tree* (Lean, Gaussian Haar coordinates). The [risk](../notes/knot-stein.md#selection-from-a-fixed-tree)
   is at least the best fixed cost among common refinements ([`SplitTree.tree_oracle`](../lean/HaarRisk/KnotPruning.lean)).
   On a straight line the excess over $r_*$ has a [cubic lower bound](../notes/knot-stein.md#how-much-width-cost-must-remain)
@@ -248,6 +278,12 @@ So $T_n(\hat g_k)+O_k$ estimates the loss without bias, up to a constant. That i
 * **Perfect AIC** uses the exact $O_k$. For fitted cuts the notes call it CIC, for *cube root information criterion*.
 * **Hindsight** sees $f$ and takes the $k$ with the least $L_k$.
 
+The [general CIC definition](../notes/count-optimism.md#definition-and-a-sufficient-condition-for-cic-attainment)
+also covers variable selection. See the [implication table](../notes/count-optimism.md#which-implications-can-fail)
+and [nested sieve example](../notes/count-optimism.md#is-this-a-sieve-problem)
+for the distinction between choosing the count and choosing which fits to retain
+(**Paper**, unrefereed).
+
 **How large is the optimism?** Fix $k\ge2$ and $w<\frac1k$ as $n\to\infty$. Let $f$ be positive and $C^1$, and let the best histogram with $k$ bins be unique,
 with positive definite curvature, bins wider than $w$ and different neighbouring heights. Let $L_k^*$ be its loss. Then
 $$n^{2/3}(\mathbb E L_k-L_k^*)\to m,\qquad n^{2/3}\,O_k\to4m,$$
@@ -292,6 +328,9 @@ Four consequences are useful here.
 
 * **Is the largest count best?** For $f=\frac12+x$ it is a strict local minimum of the limiting loss as a function of $kw$ at every $c>0$.
   At small fixed $c$ a much smaller count wins (Paper, [proof](../notes/count-optimism.md#does-perfect-cic-take-the-largest-count), refereed by an AI agent).
+  The exclusion covers $0<c\le1/25$ ([Paper](../notes/count-optimism.md#a-fixed-count-fraction-without-the-airy-estimate))
+  and $0<c\le1/12$ ([Computer-assisted](../notes/count-optimism.md#an-exclusion-through-one-twelfth)).
+  The [Lean checks](../lean/HistogramAIC/CountRange.lean) take the stochastic bounds as inputs.
   On a mesh of $w/256$ the ordinary price 9 beats the maximum at $c=0.4$, using about 11 percent of the available bins.
   At $c=1$ the maximum beats all 16 prices tried from $-80$ to $12$ (Simulation, [table and code](../notes/count-optimism.md#slope-and-mesh-check)).
   Whether it is globally best at $c=1$ with real cuts remains open.
@@ -319,6 +358,29 @@ $(1+t)\log(1+t)-t=\frac23\log n$. So $t\sim\frac23\log n/\log\log n$, but this s
 **In practice** $O_k$ has to be estimated. The mean optimism of fits to small blocks can be estimated without bias from pairs of
 independent blocks (Lean, [`paired_mean`](../lean/HistogramAIC/Pairs.lean)). For fixed $k$, rescaling by $(b/n)^{2/3}$ from blocks of size $b$ gives a consistent
 correction (Paper, [proof](../notes/count-optimism.md#a-paired-estimator)).
+
+**One score covers every minimum width** for least squares. Compare
+the fitted histograms with a common cross-validated spline. The
+[correction and proof](../notes/count-optimism.md#10-one-feasible-score-for-every-width)
+give first-order attainment of hindsight for each nonuniform $H^1$
+density (Paper, [AI report](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d)). This targets differences of realised
+optimism. The threshold in section 8 of the note concerns unconditional
+mean optimism.
+
+**What does attaining hindsight buy?** If $w=o(n^{-1/3})$ under
+part 2 of Theorem 3, even hindsight over the fitted counts loses by
+a diverging factor to the equal grid with $\lfloor n^{1/3}\rfloor$
+bins. At $w=n^{-3/2}$ both perfect CIC and the spline rule attain
+hindsight and both lose a factor of order $n^{1/3}$ to that grid
+(Paper, [AI reports](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d), [proof and example](../notes/count-optimism.md#11-perfect-correction-attainment-and-the-cost-of-fitting-first)).
+The [definition and comparison bound](../notes/count-optimism.md#definition-and-a-sufficient-condition-for-cic-attainment)
+separate exact mean correction from risk attainment.
+
+**Without a pilot** one can keep the same counts and widths on a
+training block of size $n-\lfloor n/\log n\rfloor$ and score against
+the held-out observations. At very small widths charge the narrow bins
+directly on the full sample. See [the rule and all-width proof](../notes/count-optimism.md#12-subsampling-with-a-correction-for-short-fitted-bins)
+for positive nonconstant $C^1$ densities (Paper, unrefereed).
 
 **One split suffices for growing counts** when $w\sim c n^{-1/3}$ (Paper, [rule and proof](../notes/one-sample-cic.md), refereed by an AI agent).
 Let $f$ and the fits be as in part 1 of Theorem 3. Fit on each half with wider minimum bins and proportionally fewer bins. Score each fit on both halves and rescale the average gap.
@@ -364,6 +426,23 @@ For cuts at observations, $w=1/n$, which is outside Theorem 2. With $L\approx\fr
 analogue, AIC has $q=0$ and BIC has $q=\frac34$, where $s^2+2/s\approx3.15$. The penalty of
 Rozenholc, Mildenberger and Gather charges $L+O(\log L)$ at the margin, which has $q=1$. In the local model that
 price is on the bad side of the window (Paper, [refereed](../reviews/logarithm-referee.md) by an AI agent).
+
+For forward KL at $w=1/n$ the irregular RMG penalty with coefficient
+one [attains the count oracle](../notes/likelihood-count.md#removing-the-count-cap)
+for $f(x)=1/2+x$ on the known unit interval, using observation cuts
+and exact optimisation over all counts (Computer-assisted, AI-refereed).
+The squared-error comparison remains open. In the same likelihood
+experiment, [the clipped linear pilot alone](../notes/likelihood-count.md#a-lower-bound-for-hindsight)
+also attains count hindsight (**Lean**,
+[`OracleCount.HistogramAIC.LikelihoodPilot.Search.pilot_attains`](../lean/HistogramAIC/LikelihoodAttainment.lean)).
+The pilot [retains attainment with the RMG price divided by $\log n$](../notes/likelihood-count.md#trading-cuts-for-a-long-gap)
+(**Lean**, [`OracleCount.HistogramAIC.LikelihoodPilot.Search.reduced_pilot_attains`](../lean/HistogramAIC/LikelihoodExchange.lean)).
+Its [mean correction matches perfect optimism in relative error](../notes/likelihood-count.md#a-pilot-correction-with-a-smaller-rmg-penalty)
+uniformly for $k\asymp(n/\log n)^{1/3}$ (**Lean**,
+[`OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.perfect_equivalence`](../lean/HistogramAIC/LikelihoodSnap.lean)).
+The [one-sample correction](../notes/likelihood-count.md#consistency-of-the-random-correction)
+also concentrates uniformly relative to perfect optimism on this window
+(**Paper**, AI-refereed).
 
 At real sample sizes this says little (Simulation, [design and code](../sim/lscount/README.md)). The table gives $n^{2/3}$ times the squared error,
 divided by $\int(f|f'|)^{2/3}$, at $n=10^3,10^4,10^5$.
@@ -437,7 +516,6 @@ Crude interval bounds handle the edges and zeros of $f$.
 * [The sharp price at positive stationary points](../notes/critical-optimum.md#positive-stationary-points).
 * The total loss for $q>1$ in the sample model.
 * For $f=\frac12+x$, at which fixed $c$ is the largest count globally best? See [the comparison](../notes/count-optimism.md#does-perfect-cic-take-the-largest-count).
-* Estimating the optimism from one sample below the cube-root width. Theorem 3 assumes that it is known.
 * Perfect AIC for [smoothed likelihood](../notes/likelihood-count.md) for $w$ between $n^{-\beta}$ and $n^{-2}$, with $\beta$ large, and at $w=1/n$.
 * Least width $1/n$ with a price per bin, or with likelihood. The counts are then not close to normal. For least squares with the best
   number of bins the answer is in section 4.

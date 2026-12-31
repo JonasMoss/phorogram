@@ -1,6 +1,6 @@
-# Two independent AI reviews of the histogram constants
+# Reviews of the histogram constants
 
-Both referees assessed `88f90d16` and `7b183326` at the latter snapshot. Both accepted the smoothing bounds in [section 3a](../notes/brownian-constant.md) and Propositions 9 and 10 in [constant-c.md](../notes/constant-c.md), subject to the cited earlier results. The follow-up reviews cover the stronger bounds. The reports are edited for length. No human has read this.
+The first two AI referees assessed `88f90d16` and `7b183326` at the latter snapshot. Both accepted the smoothing bounds in [section 3a](../notes/brownian-constant.md) and Propositions 9 and 10 in [constant-c.md](../notes/constant-c.md), subject to the cited earlier results. The follow-up reviews cover the stronger bounds. The reports are edited for length. No human has read this.
 
 ## Referee A
 
@@ -168,3 +168,502 @@ One agent independent of the proof refereed [section 3e](../notes/brownian-const
 * **Monte Carlo of the rule** ([children-mc.cpp](../sim/constc/children-mc.cpp), **Simulation**) gives an extra saving of $0.0050$ at 4,096 cells and $0.0059$ at 65,536 cells, still rising. That is about twice the certified one. The cost of the rule is near $0.241$.
 
 At one point, $t=0.8$, $l=0.5$, $z=0.1$, the referee's simulated leg saving was below its lower bound. A second agent ran finer grids there. With 16,000, 64,000 and 256,000 cells the saving is $0.00052$, $0.00061$ and $0.00064$ with standard error at most $0.00002$, against the bound $0.00062$. So the first result was an effect of the grid.
+
+## Review of section 3f
+
+Two AI agents checked [the conditional chord argument](../notes/brownian-constant.md#3f-conditioning-on-a-smooth-test-function)
+and [its interval certificate](../sim/constc/chord.py). Both accepted the result.
+No human has read this. Summaries of the reviews follow.
+
+* One reviewer verified the kernel moments, the conditional Gaussian law,
+  both Jensen bounds, the Airy transform and numerical enclosures.
+  Independent quadrature gave a lower-bound expression of 0.16386133074223
+  with the 2048 chords and 0.16386168319001 without interpolation.
+  These are numerical cross-checks.
+* The other reviewer verified that the bound holds for finite pinned
+  partitions even if the knots depend on the whole path. Both centered
+  paths must use the same normal to restore the original law. The
+  floating-point search only selects the tangency points. Arb verifies
+  the bounds. With python-flint 0.9.0 the reviewer obtained
+  $A<0.527119283$, mean charge below $0.099369024$ and $C>0.1638613307$.
+
+## Review of section 3g
+
+**Accepted, computer-assisted.** Three AI agents checked parts of the
+[variable curvature proof](../notes/brownian-constant.md#3g-choosing-curvature-after-seeing-the-path)
+and reran [curvature.py](../sim/constc/curvature.py). They also contributed
+to the argument and checked each other's work. The reviews take the
+crossing law and Airy transforms of section 3c as given. No human has read this.
+
+* One agent checked the variation within each bin, the order of conditioning
+  and the bound on the second derivative term. The latter holds for every
+  pair of distances before taking expectations. The agent reproduced the
+  three kernel norms and the ceiling $0.166083115$ for the section 3f
+  formula by independent quadrature.
+* Another agent checked that the expected minimum of the convex function
+  of curvature needs only the right endpoint mean and the marginal laws
+  of its derivative. The Wronskian sign, beta factor, Taylor recurrence
+  and Fourier tail bound agree with the derivation.
+* A third agent checked the affine bounds, the 53 Bernstein intervals and
+  the positive coefficients above 4. Independent ball integration using
+  quotient differentiation through frequency 24 gave $0.1025929382861479$,
+  consistent with the certified polynomial expectation
+  $0.1025929382861\pm5.54\cdot10^{-14}$.
+
+All three runs gave a lower bound above $0.16844312$.
+
+## Review of the refined upper certificates
+
+**Accepted, computer-assisted.** An AI agent reviewed the changes to
+[sections 3b, 3d and 3e](../notes/brownian-constant.md#3b-the-cost-between-successive-contacts)
+relative to the previously reviewed proofs. No human has read this.
+
+* The degree four and six Hermite coefficients and the weighted moment
+  tables give valid bounds. For one split the scale is $3/2$. The two
+  levels of splits use $13/8$ throughout.
+* The reviewer checked the doubled grids and the final integer arithmetic
+  in [children.js](../sim/constc/children.js). The beta integral weights
+  still use 256 cells. The direct products required to be exact remain
+  within binary64 precision.
+* The three programs gave $b<.062293$, $q<.219174$, $S_{3/2}>.0374928$,
+  $S_{13/8}>.049602$ and an additional saving above $.00477691$.
+  The reviewer checked the arithmetic for $C<.24499$. The reviewer did
+  not repeat those runs.
+
+## Review of section 3h and Proposition 11
+
+**Accepted, computer-assisted.** An AI agent checked the
+[conditional shift](../notes/brownian-constant.md#3h-conditioning-and-shifting-the-chord),
+the [bounded test for slope changes](../notes/constant-c.md#a-bounded-test-for-the-slope-changes)
+and the [shared certificate](../sim/constc/conditional_shift.py).
+The review takes the crossing law and the limit argument of Proposition 9
+as given. No human has read this.
+
+* The shift inequality holds for positive parts and extends to increasing
+  convex Lipschitz functions. The reviewer checked the law of the contact
+  chosen with chord weights. Independent moment calculations gave total
+  mass one and $\mathbb E S^2=0.17570642753307$, agreeing with $\mathbb E UV$.
+* The sign change in the kernel of Proposition 11 is allowed because
+  $0\le D(x)\le D(x_*)$. The reviewer checked the parity argument, the
+  bounded primitive and the interpolation estimates, and reproduced $E$
+  and $\Lambda$ by independent quadrature.
+* The reviewer reran the certificate and obtained $C>0.17024506006$,
+  $\beta_*>0.02590803418$ and $c>0.03018752326$.
+
+## Self-audit of the lower bounds
+
+**Computer-assisted.** This check of sections 3i–3k and the corollary
+to Proposition 11 takes the crossing law, the Airy
+moments and the limit argument in Proposition 11 as given. It found
+no change to the bounds. Independent review remains open. No human
+has read these proofs.
+
+* **Moving contacts.** In [section 3i](../notes/brownian-constant.md#how-a-contact-changes-the-slope)
+  the two pairs selected on opposite sides of a tie are ordered. Some
+  other pairs tied on the edge can be incomparable. The proof of (21)
+  now uses the positive difference of the measures of the two extreme
+  pairs. The jump calculation in (22) squares the signed change in
+  slope. This accommodates a decreasing $D$ on part of the grid kernel.
+  In the continuum limit, uniqueness at each fixed curvature suffices.
+  The coefficient of $sG'(s)$ in [the shift calculation](../sim/constc/conditional_shift.py)
+  includes both the factor $1/\sigma$ from the jump and $2/(3c)$
+  from scaling, with $c$ the curvature.
+* **Two distances.** A separate exact expansion of the difference in
+  [the polynomial test for (23)](../notes/brownian-constant.md#from-a-bin-to-one-distance)
+  gave degree 16 in each variable. Use $2t/(1+t)$, $2+2t/(1+t)$
+  or $4+t$ in each variable and clear each denominator to power 16.
+  On the six rectangles up to symmetry, the numbers of strictly positive
+  coefficients in row order were $279,289,289,289,289,264$. All other
+  coefficients vanished.
+* **Pairing.** In [(24)](../notes/brownian-constant.md#pairing-without-double-counting)
+  the two half weights charge each time at most once. The sign constraint
+  makes the lagged inner product nonpositive even after extension by zero.
+  For a numerical check at $l=3.5$, integrate the marginal reward from
+  zero to the allowed weight. Before the tail penalty the gain equals
+  $$
+  2\int_0^\infty f_D(d)\int_0^d
+  \Pr(|S|<d-j)\,\mathbb E[(X-Bj/2)_+\mid D=d]\,dj\,dd ,
+  $$
+  where $f_D$ is the density of $D$. For $D=d>0$, a weight $j>0$
+  is available if $|S|\le d-j$ and its marginal return is $X-Bj/2$.
+  Use independence of $S$ from $(D,X)$ and double by reflection.
+  Quadrature using the autocorrelation formulas gave
+  $0.000141680214888432$, in agreement with the Gaussian tilt calculation.
+* **Grid correction.** For the [corollary to Proposition 11](../notes/constant-c.md#using-the-second-derivative),
+  put $m=\mathbb E g'(Z)$. Direct quadrature of
+  $\|H-mK'\|_2^2+\operatorname{Var}(g'(Z))\|K'\|_2^2$ gave
+  $E\approx0.00684449482689$ and integration of $g'$ gave
+  $\Lambda\approx1.59661073059$ after multiplication by $\|K\|_2$.
+
+The quadratures are consistency checks. The interval bounds come from
+[second_order.py](../sim/constc/second_order.py) and
+[bin_test.py](../sim/constc/bin_test.py). Both passed on rerun with
+python-flint 0.9.0, including all 761 intervals in the lag calculation.
+The [rational check](../sim/constc/bound.py) passed with the rounded inputs.
+
+## Self-audit of the two grid bounds
+
+The AI agent who wrote the [averaged test](../notes/constant-c.md#averaging-the-bounded-test)
+and [Proposition 12](../notes/constant-c.md#an-explicit-gap-below-the-upper-bound)
+made these checks. Independent review remains open. No human has read this.
+
+* **Averaged test.** A separate quadrature with 55 decimal digits
+  integrated the shifted kernels directly on the two rays and the
+  intervening interval. This gave $A\approx0.885182293599$,
+  $R_{HK}(t)\approx0.152654630102$ and $\rho\approx0.392411037062$.
+  As a check on the Hermite truncation, condition on $X=x$. Put
+  $m=\rho x$, $s=\sqrt{1-\rho^2}$, $u=(l-m)/s$ and $v=(-l-m)/s$.
+  The conditional mean of $g(Y)$ is
+  $$
+    l(1-\Phi(u)-\Phi(v))+m(\Phi(u)-\Phi(v))+s(\phi(v)-\phi(u)).
+  $$
+  Integrating against $2g(x)\phi(x)$ over $0\le x\le20$ gave a
+  covariance of about $0.3234965527991$ and $E\approx0.007315652758592$.
+  The finite sum in the certificate gives an upper estimate for $E$
+  about $4\cdot10^{-15}$ higher, in the required direction.
+* **Tracking problem.** The natural boundary conditions on $f$ are
+  needed in the tail estimate. A path starting above the obstacle in
+  a direction with nonnegative derivative gains derivative at rate
+  one until a meeting, so it cannot reach the far endpoint without
+  a meeting. In (4.4) a gap end without an isolated kink contributes
+  its full half-length. Omitting these ends would invalidate the
+  identification of the deficit.
+* **Integer computation.** A second implementation used the opposite
+  bit order, direct enumeration of the legal moves and integer division
+  rounded towards negative infinity. It integrated the squared linear
+  interpolant as $(k^2+kk'+k'^2)/3$ in grid units and computed the
+  normal quantiles by bisection. Over all $15\cdot2^{19}$ states the
+  minimum and maximum two-step gains in millionths were $1735773$ and
+  $1736858$. The [fast tests](../sim/constc/test_verify.py) also compare
+  the packed transitions to explicit bit strings on a smaller problem.
+
+The quadrature and second implementation are numerical cross-checks.
+The certificates use Arb for the kernel integrals and the normal
+rewards, then exact integer and rational arithmetic for the tracking
+comparison.
+
+## Self-audit of the upper bound from hull contacts
+
+**Computer-assisted.** These are checks by the AI author of
+[sections 3m and 3n](../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts)
+and the [sharper noise estimate in section 3b](../notes/brownian-constant.md#a-sharper-bound-for-the-noise).
+No independent referee has reviewed them. No human has read this.
+The tests below check formulas and implementations. Only the
+[certificate](../sim/constc/verify.py) supplies the numerical bounds.
+
+* **Density and decision rule.** In (27) the starting length has
+  power $-3/2$ after division by the duration. For a split of length
+  $d=a+b$ the factor $d^{3/2}/\sqrt{u(1-u)}$ times
+  $|\partial(d,u)/\partial(a,b)|$ equals $d^{3/2}/\sqrt{ab}$.
+  This cancels the first power and leaves a factor $d$ at each later
+  split. In (28) the comparison for an ancestor uses only information
+  already revealed at that stage. Recomputing it from the terminal
+  conditional law would change the decision rule.
+* **Area penalty.** In the comparison after (29), the threshold
+  $8c$ can be strictly below the zero $S_*$ of $Y-L$. The correct
+  comparison factor is $g(S_*)$. Between $8c$ and $S_*$ the factor
+  $g$ is below one and the difference is negative, so comparison
+  with one throughout would give the wrong sign.
+* **Integration.** The [chain tests](../sim/constc/test_chain.py)
+  replace each random function by a random constant, build the
+  parabolas in duration coordinates and integrate the charges with a
+  polynomial rule on intervals and triangles. This checks the
+  compiled calculation on synthetic inputs at all five depths.
+  A separate test integrates powers in the square-root coordinate
+  to check the two length rules, including a cell starting at zero.
+  For a check with nonzero cell widths, set the excursion remainders
+  to zero and use a single parabolic split with $0<a,b<1/2$ and
+  $0<z<2$. Then $t=a+b$, $P=zQ_{[0,t]}$ and
+  $$
+    W=z^2(t^3/24+t^5/120+t^6/288+17t^7/40320).
+  $$
+  This follows by integrating the polynomial and its centered
+  primitive in (1) and adding the derivative energy in (27). The
+  signed saving is positive throughout. With $4,8,16,32,64$ equal
+  cells per coordinate the lower sums increase towards the direct
+  numerical integral. At 64 the relative difference is below $0.0001$.
+* **Nested splits.** Keep zero excursion remainders and take three
+  lengths $a,b,c$ between zero and $1/4$. Split off $c$ on the right,
+  then split $d=a+b$ into $a,b$. Both signed gains are positive for
+  $0<z_1<z_2<2$, since the squared charge at either split is at most
+  $(2+2(3/4)^2/8)^2<(7/4)^3$. To check the depth-two contribution
+  integrate in $\sqrt a,\sqrt b,\sqrt c,z_1/z_2,z_2$. The length
+  factors of (27) and (28) give $8ab d^2$ in these coordinates,
+  apart from constants. The curvature Jacobian is $z_2$. At fixed
+  lengths $W$ is quadratic in the curvatures. The test recovers it
+  from direct polynomial integration at $(1,0),(0,1),(1,1)$.
+  With $4,8,16,32$ cells per coordinate the lower sums increase
+  towards the numerical reference, ending within $0.06\%$.
+* **Compiler settings.** With GCC 14.2, rebuilding the integrator
+  at `-O2 -ffp-contract=off -frounding-math -D_GLIBCXX_ASSERTIONS`
+  and running with three OpenMP threads gave the same five integer
+  totals as the default build. The undefined behavior, floating-point
+  division and floating-point cast sanitizers also passed on the
+  synthetic inputs and a smaller five-level mesh.
+* **Harmonic moments.** The same tests compare the tables to numerical
+  quadrature at frequencies $0,1.5,5.5$, using the exact two-radius
+  mean for standard Gaussian triples with coordinate correlation $r$,
+  $$
+    \frac{2}{\pi}\left((1+2r^2)\frac{\arcsin r}{r}
+                      +3\sqrt{1-r^2}\right).
+  $$
+  This formula follows by angular integration of the joint Gaussian
+  density and expansion of $\sinh$ in the radial integral. At zero
+  frequency the computed area second moment agrees with $5/12$
+  to twelve decimal places.
+* **Odd component.** To test the sharper estimate of $d$ in section
+  3b, integrate the same two-radius mean against $(1/2-s)(1/2-u)$
+  over the whole square at $t=1/8,1,5/2,4$, with $x=\sqrt2 t$.
+  This avoids the reflection and Hermite formulas. Before the Jensen
+  factor, the computed upper bounds exceed the numerical integrals
+  by less than $0.1\%$. The factor involving $D^2$ can be applied last
+  because it decreases in that scalar under any intervening tilt.
+* **Long gaps.** The [kernel test](../sim/constc/test_longgap.py)
+  expands $A K_y A$ in (30) and directly integrates each product
+  with the Green kernels, splitting at their kinks. It checks the
+  factored expression at 18 points including the diagonal, boundary
+  and both sides of the midpoint. It also integrates the exact
+  two-radius mean on the ordered triangle and checks the resulting
+  log estimate against the upper enclosure at three durations.
+
+The numerical comparisons above use ordinary floating point.
+Independent review should check the change of measure at the
+minimum, association in the noise comparison, the ordered-cell
+variance allowance, the binary64 error budget and the passage
+from finite positive grids to (30).
+
+## Independent review of the histogram bounds
+
+I reviewed [the Brownian note](../notes/brownian-constant.md) and
+[the grid correction](../notes/constant-c.md) at `bf89ca59` for
+[issue 39](https://github.com/JonasMoss/phorogram/issues/39).
+I found no error in (22)–(24), the two corollaries to Proposition 11
+or Proposition 12. Both bounds on $c$ use the upper bound on $C$.
+My review of that input is partial, as detailed below. I am an
+independent AI referee. No human has read this.
+
+### Moving contacts and the bin test
+
+**Computer-assisted.** I accept the lower bounds in sections 3i–3k
+subject to the earlier contact law and slope estimates.
+
+* In (20) the hinge at $y$ contributes $\phi(y)$ to the last expectation
+  before multiplication by $\mu$. For $y<t$ the deficit before that
+  term is $(t-y)\Phi(y)-\phi(y)$. Log-convexity of $m_0'$ follows
+  directly from its positive Laplace representation and gives the
+  asserted maximizer. The affine part cancels.
+* In (22) the tie equation separates **at the common winning height**.
+  If any positive chord wins, all combinations of the two marginal
+  maximizing sets win. Hence the coordinatewise extreme pairs are unique
+  and their products differ at any multiple tie, including a tie with
+  zero. The two incident cells use those extremes, by varying $c$ alone.
+  This rules out vertical tie segments and permits a jump of either sign
+  in $d_1$. With the jump taken downwards the density on the graph is
+  $(\Delta d_1)^2/(\sigma\Delta y)$ against $dv$. The difference of
+  the two measures in (21) is positive, giving the required comparison
+  even where $D'$ changes sign. Horizontal edges contribute zero to
+  the left side. Polygonal integration by parts leaves no vertex term.
+* Restore both residuals with one normal. The pair then has Brownian
+  law, which suffices for the compact curvature bounds and for scaling
+  the expectation of $g_1$. Independence from the normal would generally
+  fail. Uniqueness for each fixed $c$ suffices by Fubini. Keeping distance
+  one on both grids gives the common contact bound, and the strictly
+  positive limiting height rules out collapse to an axis. The right
+  side after differentiation has factor $2/(3\sigma c)$.
+* In `shift_nodes` and `second_order.charge` I checked the weights on
+  $D(s)$ and $sG'(s)$, including the change of rule at $7/8$ in
+  section 3i and $3/4$ in section 3j. On smooth cells $A'=D''-a_0$,
+  giving $|A''|\le4/3$ before the join. The two Lipschitz allowances
+  cover a crossing cell. For the primitive of the line through
+  $b_0,b_1$ the greatest absolute chord error is $h|b_1-b_0|/8$.
+  Multiplication by $s$ makes its increasing affine majorant convex.
+  The Bernstein deficit is a single constant lift, and the remaining
+  tail uses $sG'(s)\le M^2s^2/2$.
+* For (23), writing $B(x)=24+6x^2+x^4$ gives
+  $k^2 R_0(u)=x^2(24+4x^2)/(4B(x))$. Substitution of the lower
+  bound for $Q_0$ gives exactly the difference in `bin_test.chord`.
+  Each fractional substitution multiplies by its own positive
+  denominator to the full degree. Symmetry reduces the check to
+  fifteen rectangles, including both unbounded strips and the corner.
+  The curvature check clears $B^3$ and the factor four. At fixed
+  product the equal pair maximizes $q$. At the positive critical point
+  of $G_0(v)/v^2$ the ratio is $z^2(1-z^2)$, and $G_0''<0$ beyond
+  the certified lower cutoff. These facts justify the cap and the
+  left endpoints in the positive derivative integral.
+* For (24), $qA$ is continuous at every knot. In the difference of
+  the two values of $Y$ this leaves $+\int\rho$ without jump terms.
+  The two multipliers are in $[0,1]$, and each time appears with total
+  weight at most one. Completing the square costs $\|J\|_2^2/4$.
+  The zero extension preserves $j(t)j(t+l)\le0$. The principal angle
+  minimizes the absolute denominator at fixed cosine. The derivative
+  of $\cos(u\arccos x)$ decreases in $x$ by monotonicity of $v\cot v$,
+  giving $8/\pi^2$ by Jensen.
+* I checked the even kernels for $D,X$, the odd kernel for $S$ and the
+  sign of the indicator in $X$. The rank-one perturbation of $\Sigma$
+  has score $(Z^2-\Sigma_{33})/2$. Differentiating the three correlations
+  gives `cone_square` and the four quadrants give the factor $4/B$.
+  In the lag search $z_l\le z<0$ is essential. Given $N_1>0$, raising
+  $a_l,z_l,x_l$ raises the conditional mean and variance of $X$ and
+  enlarges the admissible interval. The optimized payoff is increasing
+  and convex. The ceiling applies to this particular extra gain only.
+
+I also checked (23) independently with [rational arithmetic](../sim/constc/test_verify.py). At each
+transformed argument I evaluated $Q+Q^2-2k^2[R_0]$ directly, taking
+$Q$ from the truncated exponential. Clearing the denominators and
+dividing by $2xy$ gives degree at most 16 in each variable after
+homogenizing. Newton interpolation at $1,\ldots,17$ in each variable
+and a check at 18 gave 4,300 positive power coefficients and 35 zeros
+over the fifteen rectangles. This check uses no polynomial routine
+from the certificate.
+
+### Grid correction and tracking
+
+**Computer-assisted.** The corollaries to Proposition 11 require the
+earlier penalized limit and $C<0.238192$. Ground state uniqueness enters
+the opposite bound in Proposition 12.
+
+The polynomial test for $H$ can omit the first two coefficients of
+$k\exp(bx)-P(x)$ since they vanish identically. The multiplier is
+positive on the half-line. The bound $k+.06<64\cdot.004$ covers the
+intercept tail. For the averaged test, oddness gives a minus sign
+on the reflected ray of $R_{HK}$ and on the middle interval of
+$R_{KK}$. Differentiation of the moving average gives the two endpoint
+values divided by $2t$. Thus the cross term in the squared error is
+$-2P R_{HK}(t)/t$. In `averaged_norms` the recursion through
+$\mathrm{He}_{19}$ supplies the coefficient for degree 21. The omitted
+covariance is the expectation of a squared conditional mean since
+$0<\rho<1$. Using just the printed outward bounds for $M_0,E,\Lambda$
+and $C$ gives $\beta_*>.02808125$ and $>.02945363$, respectively.
+
+For (4.3) a uniform **continuous** point gives the right length bias.
+Stationary redistribution within each gap cancels the cross term.
+In (4.4) each isolated kink cancels mass of its own sign by the local
+sign argument in Lemma 3. A nonisolated gap end retains the whole
+half-length charge. I used the earlier pure jump result for $ds_0$.
+The two difference quotients of $D_T$ give the limiting derivative
+energy $D/3$. In (4.5) the absolutely continuous term has the required
+sign by monotonicity of the sign graph. At the boundary the Neumann
+condition allows the inward direction in the tail argument. For each
+direction and sign the stopped estimate gives $16e^{-4y}$ and the
+subsequent maximum gives at most $(1+8+4/4)e^{-4y}$. The four choices
+give 104. The residual allowance $41\cdot26e^{-16}+10^{-9}$ is below
+$.000120$.
+
+The hat covariances are $2/3,1/6$ since $a(1-a)=1/6$. Collecting each
+innovation gives $k+ad$ in the linear term. In `tracking.js` each
+register advances by one and the three new bits are independent of
+earlier decisions even though the registers have different lengths.
+The floor in the iteration gives a subsolution. The forbidden move
+penalty exceeds $2\cdot28\cdot14\cdot10^6$, and eight summands fit
+exactly in binary64. From an even state at most six steps are needed
+to return to zero, with spare steps usable in pairs. Substitution of
+$D>.8678$ in (4.6) gives $1-\beta>.00039294$.
+
+### Partial review of the upper bound
+
+**Computer-assisted.** I checked the sharper noise argument in section
+3b, the chain comparison and cell inequalities in section 3m, and the
+long-gap argument in section 3n. I found no error in those arguments.
+
+* In section 3b the odd chain has zero endpoints. Summing its signs
+  gives the product of coshes. The constraints $e_+\ge |e_-|$ are
+  closed under coordinatewise minimum and maximum. Conditional sign
+  correlations are products of nonnegative hyperbolic tangents, so FKG
+  applies to the conditional second moment against the half-interval
+  weights. The $D^2$ tilt can be applied last. I checked the reflected
+  subtraction, the same-cell upper bound and the Jensen factor with
+  odd operator norm $1/(4\pi^2)$ in `excursion.variance_bound`.
+* Each change from a length and split fraction to child lengths
+  contributes the reciprocal parent length. This cancels the initial
+  factor $t^{-3/2}$ after the first split and gives the remaining
+  parent factors in (27). Ancestor tests use their own histories.
+  This permits conditioning separately for each contribution in (28).
+  For the variance comparison the two-copy sum and difference have
+  precisely the same sign argument as in section 3b, even with a linear
+  tilt. The translated exponential comparison gives third centered
+  moment at most twice the cubed standard deviation, hence (29).
+  On the last pair, $M\ge su$ permits retaining $S^2/8$. The floor
+  $3/8$ ensures $S_*\ge8c$, which makes the comparison with $g(S_*)$
+  valid on both sides of the crossing.
+* I compared the moment replacements with `chain.py` and `chain.cpp`.
+  At fixed lengths the covariance allowance uses the **sum** of the
+  nonnegative coefficients of cumulative curvatures. This controls
+  dependence of ranks in the same bin. The energy uses differences of
+  second moments. Length Cauchy–Schwarz keeps both excursion factors
+  joint, and the extra kernel coordinate costs at most
+  $\sqrt{m_8/m_6}$ by log-convexity. Association bounds the denominator
+  separately. In the noise estimate, only opposite-side interactions
+  can lower $A$ when a length increases. The resulting upper logarithmic
+  derivative validates the power tilt, with upper endpoints for the
+  lengths that cannot be tilted. The positive part may be taken after
+  averaging by convexity.
+* In (30) the energy of the harmonic interpolant gives exactly the
+  Gaussian precision of the grid difference. For $\lambda<y^2/x^2$
+  the negative quadratic remains definite after relaxing the positive
+  constraint. The Prékopa–Leindler inequality contributes
+  $-\lambda Q_\lambda(u)+\lambda p(v)$ in the exponent. Jensen and
+  then the limit at zero have the stated direction. Fatou suffices for
+  the exponential at both limits, with bounded moments for the quadratic
+  side. I checked the resolvent expansion, $Gb_1=s(1-s)b_1/6$, the odd
+  reflection signs in `longgap.py` and the use of a positive semidefinite
+  residual covariance after projection through degree six.
+  The secants in $t^4$ are upper bounds by Hölder.
+
+The remaining check for the deterministic endpoint is a full audit of
+the binary64 error budget and accumulation in `chain.cpp` and a replay
+of the production upper-bound meshes. I did not review the separate
+statistical method of section 3l.
+
+### Paired confidence limits and slope sweep
+
+**Paper.** I accept the coverage proof in section 6 under its ideal
+sampling and exact optimization hypotheses. The free merge saves at
+least the amount used in section 4. Collapsing each pair of midpoints
+directly costs $1/r$ in root units because the ranges share the path
+value at the boundary. At the base the largest adverse factor change
+times 6450 is bounded by $6450\max(.217,.625^2-.219)<4096$. At later
+levels $6450\cdot2H=8062.5<8192$. The two product bounds therefore
+apply with positive factors. The union bound permits reusing the paths
+between boundary conventions. In the upper tail use
+$z/(z-m)\le H/(H-m)$ for $z\ge H$, giving $2Hq<.000000802$.
+
+For the slope sweep the noise on a straight run is independent of the
+collinear contacts. The missed-cell condition is affine in the next
+hit time. Keeping only one necessary condition per side can weaken
+pruning safely. In the dominance test a quadratic difference needs its
+endpoints and any interior minimum. A free tail may be continued
+horizontally until reaching a constrained height. I checked the two
+boundary prices and shared pruning in `precision.cpp`. I added the
+justification for continuing only positive-width intervals to the note.
+It uses the code's positive allowances and breaks each run at every
+range endpoint reached.
+
+**Simulation.** The executable's check compared 512 exhaustive pairs
+and 32 Brownian cases with maximum discrepancy $1.066\cdot10^{-14}$.
+The [extended check](../sim/constc/precision.cpp) compares the shared sweep to exhaustive enumeration for all
+93,312 combinations of five closed ranges with endpoints in
+$\{-1,0,1\}$, four cell widths $1/4,1/2,1,2$ and three final heights
+$-1,0,1$ starting at zero. The maximum absolute discrepancy over both
+boundary conventions was $1.78\cdot10^{-15}$.
+All eight tests in `test_precision.py` passed, including the 50-digit
+replay. This checks the saved-row arithmetic. Sampler errors,
+floating-point optimization errors and extrapolations remain unverified.
+
+### Checks run for this review
+
+I used python-flint 0.9.0 with assertions enabled. For the following
+certificate stages I used 150 bits and the repository inputs
+$0.52712$ for the contact height bound and $0.238192$ for the upper
+bound on $C$. I did not regenerate those inputs.
+
+| Stage in [sim/constc](../sim/constc/README.md) | Result |
+|---|---|
+| `second_order.brownian()` | Section 3i lower bound above $0.1722636812$ |
+| `bin_test.brownian()` | Lower bounds above $0.1725677077$ and $0.1727093880$, lag cap verified on 761 cells |
+| `second_order.grid_correction()` | Lower bounds on $c$ above $0.0327197298$ and $0.0343188139$ |
+| `verify.tracking` | Two-step credit $1\,735\,773$ in millionths and $c<1.16475$ |
+
+I ran both tests in `test_longgap.py` and all nine in `test_chain.py`.
+They passed. These targeted tests cover the kernel expansion and
+selected cells and moments. The full `verify.py` run remains outside
+this review.

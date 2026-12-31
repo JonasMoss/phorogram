@@ -1,6 +1,6 @@
 # The constant $c$ in $\sqrt r(\varphi(r)-C)\to c$
 
-**Status.** Two AI agents [independently refereed Propositions 9 and 10](../reviews/histogram-constants.md). No human has read these additions. The following review covers the earlier text only. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. The formula relating $c$ to `kinkLim` is in Lean. The numerical bounds are not. Code and output: [sim/constc](../sim/constc/README.md).
+**Status.** An independent AI agent [reviewed both corollaries to Proposition 11 and Proposition 12](../reviews/histogram-constants.md#grid-correction-and-tracking). All three use the [upper bound on $C$](brownian-constant.md#3m-following-one-chain-of-hull-contacts), whose numerical review is partial. An AI agent [reviewed Proposition 11](../reviews/histogram-constants.md#review-of-section-3h-and-proposition-11). Two AI agents [independently refereed Propositions 9 and 10](../reviews/histogram-constants.md). No human has read these additions. The following review covers the earlier text only. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. The formula relating $c$ to `kinkLim` is in Lean. The numerical bounds are not. Code and output: [sim/constc](../sim/constc/README.md).
 
 ## 1. Results
 
@@ -15,8 +15,8 @@ Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,
 | B | $ds_0$ consists of atoms at isolated knots, and neighbouring isolated knots have kinks of the same sign | **Paper**, section 2, same basis |
 | B | $\beta(r)-\beta$ is of order $r^{-1/5}$ | **Conjecture**. The simulation is compatible with this rate if the model includes a second term |
 | C | $0.01005<c\le2\gamma<1.1652$ | **Paper**, section 4, Proposition 9 and the upper bound of Theorem 4. Does not use the ground state |
-| C | $c>0.01103$ | **Computer-assisted**, Proposition 9 with the [section 3c lower bound on $C$](brownian-constant.md#3c-a-lower-bound-from-chords-over-a-parabola). Independent of section 3e |
-| C | $c<2\gamma$ | **Paper**, with the uniqueness of the ground state |
+| C | $c>0.034318$ | **Computer-assisted**, [averaged test](#averaging-the-bounded-test) with sections 3m and 3i of the Brownian note |
+| C | $c<1.16475$ | **Computer-assisted**, [Proposition 12](#an-explicit-gap-below-the-upper-bound), with the uniqueness of the ground state |
 | C | $\beta$ is the derivative at $0$ of the optimal cost with a price on kinks | **Paper**, section 5, with the uniqueness |
 | C | the excess $cr^{-1/2}$ is half bias and half noise, in the mean over $r$ | **Paper**, section 5 |
 
@@ -173,7 +173,145 @@ Here $r=1/h$ counts **ranges** per unit. The loss column uses the range problem.
 * **Changes.** Add independent estimates of successive differences on 4096, 1024 and 256 paths of length 32. Each pair uses the same Brownian path, taking unions of consecutive ranges for the coarser problem. Thus rows are strongly correlated. The last change in variation is $-0.00039(47)$. Trimming ten units at both ends instead of five gives $0.13185(85)$ at the finest level. The loss estimate without using the archive is $0.21995(55)$.
 * **Extrapolation.** If the remaining error is proportional to $h^p$, add the last change divided by $2^p-1$. The four changes in loss from $r=8$ onward are $0.002200(22)$, $0.001098(23)$, $0.000455(25)$ and $0.000249(26)$. Halving the error at each step ($p=1$) gives $C=0.22006(9)$ and $c=0.15294(119)$. The sampling errors account for reusing the last change. For $p=0.75$ to $1.5$ the estimates run from $0.22018$ to $0.21995$ and $0.15273$ to $0.15314$. A slower $p=0.5$ gives $0.22041$ and $0.15230$.
 
-I would use **$C\approx0.220$ and $c\approx0.153$**. The cost changes support a nearly linear correction over this range. The last two changes of variation are too noisy to fit its rate. Neither the finite horizon bias nor the remaining discretization error is included in the standard errors. The earlier $0.152\pm0.005$ remains a reasonable working range for $c$. The two methods use different optimizers and paths. For $C$ they share the estimate of $\varphi(16)$.
+The two methods use different optimizers and paths. For $C$ they
+share the estimate of $\varphi(16)$. Neither the finite horizon bias
+nor the remaining discretization error is included in the standard errors.
+
+### Finer grids and longer windows
+
+**Simulation.** The [fixed design](../sim/constc/precision.py) uses new
+seeds disjoint from the preceding experiment. The primary estimate of
+$C$ uses the archived $\varphi(16)$, a fresh range-minus-grid contrast
+at $T=256$, then independent paired changes up to $r=1024$ at $T=64$.
+Use the same ten-unit subtraction as above. Add the last change once
+more for the linear extrapolation, and report sensitivity to
+$p=0.5,0.75,1,1.25,1.5$. For each power predict changes to 256, 512
+and 1024 from the preceding experiment's change to 128 multiplied by
+$2^{-p},2^{-2p},2^{-3p}$. These predictions share the uncertainty in
+the change to 128. Compare the primary calculation to the one using the
+first half of each path, retaining the pairing. For $c$ report the direct
+estimate from variation on the fine side of each pair and compare both
+trims. No rate is assumed for variation.
+
+**Simulation.** The [33,952 rows](../sim/constc/precision.csv.gz)
+give **$C=0.219928$ (sampling SE $0.000071$)** under the linear
+extrapolation. The last few changes are small enough that even the
+widest spread across the five extrapolations is only $0.000021$.
+The choice of window matters more. I would quote $C \approx 0.220$.
+
+| Resolution | Paths | Change in cost (SE) | Direct $c$, trim 5 (SE) | Paired cumulative $c$ (SE) |
+|---:|---:|---:|---:|---:|
+| 16 | 4096 | base | 0.15173 (20) | 0.15173 (20) |
+| 32 | 4096 | 0.0010577 (138) | 0.15309 (43) | 0.15296 (25) |
+| 64 | 1536 | 0.0004964 (118) | 0.15263 (71) | 0.15358 (32) |
+| 128 | 512 | 0.0002171 (105) | 0.15288 (120) | 0.15348 (40) |
+| 256 | 192 | 0.0000972 (88) | 0.15229 (190) | 0.15312 (51) |
+| 512 | 80 | 0.0000477 (61) | 0.15178 (306) | 0.15343 (60) |
+| 1024 | 24 | 0.0000111 (58) | 0.15875 (650) | 0.15340 (67) |
+
+Errors in parentheses refer to the last digits. The last column starts
+at the base and adds sample means of within-path changes in $2\gamma$
+times variation per unit, with the same trim throughout. This exploratory
+estimate uses the same paths as the direct column. At 1024 the direct
+estimate with trim 10 is $0.15940$ (SE $0.00757$). The paired change
+on going from trim 5 to 10 is $0.00065$ (SE $0.00271$). The much
+smaller sampling error of the cumulative estimate gives no bound on
+its remaining grid or window bias.
+
+| Power $p$ | Forecast at 256 | At 512 | At 1024 | Joint discrepancy | Extrapolated $C$ |
+|---:|---:|---:|---:|---:|---:|
+| 0.5 | 0.0001763 | 0.0001246 | 0.0000881 | 57.91 | 0.219944 |
+| 0.75 | 0.0001482 | 0.0000881 | 0.0000524 | 28.47 | 0.219934 |
+| 1 | 0.0001246 | 0.0000623 | 0.0000312 | 9.54 | 0.219928 |
+| 1.25 | 0.0001048 | 0.0000441 | 0.0000185 | 2.39 | 0.219925 |
+| 1.5 | 0.0000881 | 0.0000312 | 0.0000110 | 5.75 | 0.219923 |
+
+For the vector $e$ of observed minus forecast changes, the discrepancy
+is $e^t(D+vww^t)^{-1}e$, where $D$ contains the three estimated
+variances of the new sample means, $v$ is the estimated variance of
+the old change to 128 and $w_k=2^{-kp}$. A chi-squared comparison
+with three degrees of freedom is approximate, especially with only
+24 paths at 1024. Linear decay overpredicts all three changes.
+The smallest discrepancy is at $p=1.25$ among those tried. These
+diagnostics do not identify an asymptotic exponent.
+
+Before extrapolation the estimate at 1024 is $0.219917$ (SE $0.000070$).
+Without the grid control the linear estimate is $0.220079$ (SE
+$0.000511$). The adjusted estimate on half windows is $0.219816$
+(SE $0.000097$), giving a paired full-minus-half difference of
+$0.000112$ (SE $0.000068$). The archive contributes $0.0000374$ in
+standard error to each adjusted estimate and cancels in the difference.
+Its [point solver](../sim/placement/multilevel.cpp) uses single
+precision, an observation window from 10 to 60 and a maximum gap of
+7. The confidence limits in the Brownian note use none of these inputs.
+
+**Simulation.** The first batch showed a paired change of $0.0001322$
+(SE $0.0000576$) in the base contrast on doubling $T$ from 128 to 256.
+A follow-up used the [prefixes](../sim/constc/prefix.csv.gz) of the
+4096 independent base paths in the [confidence experiment](brownian-constant.md#paired-confidence-limits-without-extrapolation).
+There the same change was $0.0000316$ (SE $0.0000571$), followed by
+$-0.0000284$ (SE $0.0000468$) from 256 to 1024. The repeat is
+consistent with no change. It cannot rule out smaller biases.
+
+With $T=1024$ throughout, the [long paths](../sim/constc/bracket.csv.gz)
+give $C=0.219953$ (SE $0.000049$) before extrapolation and $0.219970$
+(SE $0.0000495$) after the same linear correction. The latter is
+$0.000042$ above the primary estimate (SE of the difference $0.000068$
+after canceling the shared control). Without the control it is $0.219963$
+(SE $0.000253$). These diagnostics do not enter the confidence limits.
+
+For $c$ the long run gives $0.15316$ (SE $0.00040$) from the sum of
+paired changes. Its direct estimates at $r=1024$ are $0.15466$
+(SE $0.00138$) and $0.15520$ (SE $0.00141$) for the two trims.
+I would use **$c\approx0.153$**. The direct and cumulative calculations
+share data. Proposition 10 gives convergence under its hypotheses,
+without a rate that could turn a sampling SE into a confidence interval
+for the limit.
+
+**Paper.** The [slope sweep](../sim/constc/precision.cpp) implements the
+same minimum. An independent AI agent [reviewed the sweep](../reviews/histogram-constants.md#paired-confidence-limits-and-slope-sweep).
+No human has read this. From each fixed height $x$ at time $a$, sweep future
+cells in increasing time. Split the possible slopes $m$ into intervals
+according to which cells the line hits. At time $t$ the noise since $a$
+is $(t-a)m^2$, regardless of the hits. Add the cubic charge at each hit
+and offer the resulting price to both range endpoints that are reached.
+A line can end only between the extreme slopes to the remaining cells.
+Tangents to their lower and upper convex hulls give these extremes.
+
+Apply the sign and merge tests at the source and its first hit as above.
+After a miss at $s$ preceded by a hit at $u$, a line below the cell
+must satisfy
+$$
+ x+m(s-a)\le\mathrm{lo}(s)-(s-u)(t-s)/2
+$$
+if the next hit comes at or after $t$. Reverse the inequality and use
+the high endpoint plus the allowance for a line above the cell. Keeping
+one such affine constraint per side suffices for pruning. At a hit,
+a known path to a range endpoint with last slope $p$ and gap $d$ can
+move its final height by $v$ at extra cost at most $2pv+v^2/d$.
+Discard a slope interval if a competitor beats it throughout, testing
+the quadratic difference at both ends and any interior minimum.
+
+The code records endpoint hits even for a singleton slope interval.
+To see why only intervals of positive width need to continue, break
+a minimizing chain at **every** selected range endpoint. Between two
+such endpoints all hits lie strictly inside the ranges, and every miss
+is strict since adding a feasible collinear hit would save cubic cost.
+The necessary sign, merge, suffix and missed-cell inequalities all
+have a positive allowance in the code. In exact arithmetic the slope
+therefore stays inside an interval of positive width up to the next
+endpoint. A strictly cheaper competitor at an intermediate hit would
+contradict optimality by keeping the rest of the chain. A tied prefix
+at the source may be replaced by the stored one at the same height.
+
+For free ends the path is horizontal from the first selected knot up
+to the first bend, by differentiation at each flexible height. Use the
+same argument from the right. A path with only flexible heights can
+translate until one reaches an endpoint. Thus one can price both tails
+by including all hits of the horizontal line through a fixed height,
+charging all cubic gaps including those at the boundaries. Also test
+the single free gap. The implementation uses floating point and the
+range sampler of [section 5](brownian-constant.md#5-numerical-experiment-and-its-uncertainty).
 
 ## 4. Proved bounds
 
@@ -199,8 +337,6 @@ $$\frac1\ell\mathbb E\sum_Jf_J\sum_{p\in J}\lambda_p\le2\sqrt h\Bigl(e_1+\frac{\
 $\mathbb P(\sup|b|>x)\le2e^{-2x^2}$ gives $e_1\le\frac{e^{-2M^2}}{2M}$ and $e_2\le\frac{e^{-2M^2}}{4M^2}$. Together, with $\beta_K=\liminf\frac1\ell\mathbb E\sum|\kappa_p|$,
 $$M\beta_K\ \ge\ \frac1{\sqrt h}\Bigl(N-\sqrt{\frac Nh}\Bigr)-2\theta\Bigl(\frac{e^{-2M^2}}{2M}+\sqrt{4C}\,\frac{e^{-M^2}}{2Mh}\Bigr).\tag{4.2}$$
 The first bracket is increasing in $N$ for $Nh>\frac14$. Insert $N\ge\frac23\cdot0.030004$ and $4C\le1.718$. With $h=210$, $M=2.15$, $\theta=\frac12$ this gives $\beta(r)\ge3.11\cdot10^{-4}-o(1)$ for the plain chain. For the chain with a penalty $\theta=\frac32$ (Lemma 1 of [phi-law-finite.md](phi-law-finite.md)), and $h=210$, $M=2.3$ gives `kinkLim` $\ge2.91\cdot10^{-4}$. This second bound does not need section 2, and $2\cdot0.5825\cdot2.91\cdot10^{-4}>3.3\cdot10^{-4}$. The program `bound.py` computes (4.2) in rational arithmetic with directed rounding. $\square$
-
-*Not a proof, but better numbers.* (4.2) is of order $C^{3/2}$, and the lower bound for $C$ used in it is seven times too small. With the simulated interval $0.2075\le C\le0.2262$ (brownian-constant.md, section 6) it gives $c>0.0078$. This is a statement with 95 percent confidence.
 
 ### A lower bound by charging every change of slope
 
@@ -245,9 +381,428 @@ $$
 $$
 Indeed $\sqrt{2\pi}\,\gamma=\lim_m(2\sqrt m-S_m)$ by the zeta formula, or by differencing at $m$ and $2m$ in the alternating series. At $n=1024$ these bounds give $0.58259<\gamma<0.58260$. [Arithmetic check](../sim/constc/bound.py). $\square$
 
-**Computer-assisted.** Using $C^3>27/13568$ from [section 3c](brownian-constant.md) in Proposition 9 gives $c>0.01103$. The same arithmetic check uses this rational bound after the [chord certificate](../sim/constc/chord.py).
+**Computer-assisted.** Using $C>0.172709$ from [section 3k](brownian-constant.md#3k-comparing-two-times) in Proposition 9 gives $c>0.01774$. This bound is independent of the upper construction.
 
-**Simulation.** Inserting the lower endpoint $0.2075$ of the earlier [95% interval](brownian-constant.md) gives $c>0.0233$ at the same confidence under the sampling assumptions. This last number is statistical.
+### A bounded test for the slope changes
+
+**Proposition 11 (Computer-assisted).** With the penalized limit
+$\beta_*=$ `kinkLim` of Proposition 9,
+$$
+ \beta_*>0.025907,\qquad c>0.03018.
+$$
+We use the upper bound $C<0.24499$ from [section 3e](brownian-constant.md#3e-refining-both-sides-of-the-quartic-split)
+and the conditional shift of [section 3h](brownian-constant.md#3h-conditioning-and-shifting-the-chord).
+The argument does not require the uniqueness of the ground state.
+
+**Idea.** A smooth test $p$ that tracks the slope $s$ well gives a large
+$\int sp$. If $p$ were the derivative of a bounded function, summation
+by parts would turn this directly into a lower bound on the variation
+of $s$. We approximate $p$ by such a derivative and charge the mean
+square error against the known noise share.
+
+**Proof.** Use the same penalized chains and order of limits as in
+Proposition 9. For $x\ge0$ set
+$$
+ H(x)=(k(1+bx)-\epsilon x^2)e^{-bx},\quad
+ K(x)=(a x+z x^2)e^{-dx},\quad
+ (b,d,k,\epsilon,a,z)=(.53026,.53931,.19515,.04731,.18975,.10482).
+$$
+Extend $H$ evenly and $K$ oddly. Convolve them with two-sided white
+noise $dW$ to obtain $p$ and $T$, respectively. Both have continuously
+differentiable versions by integration by parts as in section 3f of the
+Brownian note. Put $\sigma=\|H'\|_2$.
+
+First bound $\int sp$ below. For a bin containing $t$ let $u,w$ be
+its endpoint distances and $\Delta$ the height of the chord above
+$W(t)$. Integration by parts as in section 3f gives
+$$
+ 2\mathbb E\int_0^\ell sp
+ =2\ell H(0)-\mathbb E\int_0^\ell 2p'\Delta.
+$$
+For the chord charge use section 3h with $\eta=1$ and
+$L(x)=D(x)=k-H(x)$. There is no within-bin correction here.
+We have $D\ge0$, and $D$ is bounded above by its value at
+$x_*=(kb^2+2\epsilon)/(b\epsilon)$, where $H$ takes its minimum. These are all the
+shape properties needed by the normal shift inequality. In particular
+the slopes defining its convex function $M$ are bounded by
+$D(x_*)/\sigma$ even though $H$ changes sign.
+Since $\int uw/2$ is the bias, the charge $M_0=\mathbb E R(|Z|)$
+in the notation of section 3h gives, for $Z$ standard normal,
+$$
+ \liminf\frac1\ell\mathbb E\int_0^\ell sp
+ \ge k-\tfrac12(C/3+M_0).
+$$
+
+For the other direction write $A=\|K\|_2$, $l=2.39635$, $h=e^{-l^2/2}$.
+Take $g(0)=0$, $g'(x)=(1-h e^{x^2/2})_+$ and
+$\psi=Ag(T/A)$. Then $|\psi|\le Ag(l)=:\Lambda$. In particular,
+for every finite partition
+$$
+ \int_0^\ell sp\le\Lambda V_0(s)+
+ \left(\int_0^\ell s^2\right)^{1/2}
+ \left(\int_0^\ell(p-\psi')^2\right)^{1/2}.
+$$
+Here $V_0$ includes both endpoint jumps as in Proposition 9.
+The Gaussian variable $T(t)$ is independent of $(p(t),T'(t))$ by
+parity of the kernels. Thus the mean squared error per unit length is
+$$
+ E=\|H\|_2^2-2\mathbb E g'(Z)\langle H,K'\rangle+
+ \mathbb E[g'(Z)^2]\|K'\|_2^2 .
+$$
+Use Cauchy–Schwarz in expectation and take the limits of Proposition 9,
+in which the noise tends to $2C/3$ per unit length. We obtain
+$$
+ \beta_*\ge\frac{k-(C/3+M_0)/2-\sqrt{2CE/3}}{\Lambda}.
+$$
+
+The [certificate](../sim/constc/conditional_shift.py) uses the shift
+and polynomial checks of section 3h with a separate set of shifts and
+coefficients. Below $r=1/2$ take $J=(kb^2+2\epsilon)r/2$.
+At the remaining nodes use a floor of $.004(r-t)$ for $J$.
+The second derivative bound for interpolation is
+$|D''|\le .26$. Indeed, for $A_0=kb^2+2\epsilon$ and $v=bx$ we have
+$D''(x)=(A_0-(A_0+\epsilon)v+\epsilon v^2)e^{-v}$, and we bound each term separately.
+Above $r=6$ the bound $r^2$ follows as there since
+$4\sigma<1$ and $2D(x_*)+2\sigma\mathbb E F_1<1$.
+
+For $I=\int_0^l e^{x^2/2}\,dx$, $P=\mathbb P(|Z|\le l)$ and
+$f=\sqrt{2/\pi}$ use $g(l)=l-hI$, $\mathbb E g'(Z)=P-flh$ and
+$\mathbb E[g'(Z)^2]=P-2flh+fh^2I$. Exponential integrals give the
+kernel norms and inner product. The results are $M_0<.15595590$,
+$E<.00638748$, $\Lambda<1.699901$. Substitution and
+$c=2\gamma\beta_*$ with $\gamma>.58259$ prove the claims. $\square$
+
+### Using the second derivative
+
+**Corollary to Proposition 11 (Computer-assisted).** We have
+$$
+ \beta_*>0.0280812,\qquad c>0.032719.
+$$
+An independent AI agent [reviewed this corollary](../reviews/histogram-constants.md#grid-correction-and-tracking).
+No human has read this.
+
+Use the proof of Proposition 11 with the same parity conventions and
+$l=2.35684178$. On the positive half-line take
+$$
+ H(x)=P(x)e^{-bx},\qquad K(x)=Q(x)e^{-bx},\qquad b=.85.
+$$
+The [certificate](../sim/constc/second_order.py) gives the coefficients
+of $P,Q$ in increasing order in the lists `H` and `K`. Their degrees are
+eight and ten. We have $P(0)=k=.1943746902$, $P'(0)=bk$ and $Q(0)=0$.
+Thus the extensions are continuously differentiable at zero.
+For the norms and inner product integrate products using
+$\int_0^\infty x^j e^{-2bx}\,dx=j!/(2b)^{j+1}$.
+
+For $M_0$ apply [section 3i](brownian-constant.md#3i-a-second-derivative-from-moving-contacts)
+with $\eta=1$, $D=L=k-H$ and the same $J$ floor as in Proposition 11.
+Below $r=1/2$ take $J=-rH''(0)/2$. Use the second derivative rule on
+$3/4\le r<27/8$ and a polynomial of degree fourteen. The rule applies
+even where $D'$ is negative because (21) squares the change in the
+chord average of $D$.
+
+Here is a check of all the shape bounds on $x\ge0$. Define
+$P_0=P$, $P_{j+1}=P_j'-bP_j$, so $H^{(j)}=P_j e^{-bx}$ on this side.
+We need $-.06\le H\le k$ and $|H^{(j)}|\le .26,1,2$ for
+$j=2,3,4$ respectively. For each required inequality
+$\pm H^{(j)}\le A$ the certificate checks nonnegative power
+coefficients of
+$$
+ (1+.3x)^{16}\left(A\sum_{i=0}^{23}\frac{(bx)^i}{i!}\mp P_j(x)\right).
+$$
+For $H\le k$ the first two coefficients vanish by construction.
+The truncated exponential is a lower bound and the multiplier is
+positive. In particular $0\le D\le k+.06<64\cdot.004$, as needed
+for both tails.
+
+The certificate gives $M_0<.15374695$, $E<.00684450$ and
+$\Lambda<1.596611$. Insert these in Proposition 11 with $C<.238192$
+from [section 3m](brownian-constant.md#3m-following-one-chain-of-hull-contacts)
+and use $2\gamma>1.16518$. This argument also avoids ground state
+uniqueness.
+
+### Averaging the bounded test
+
+**Corollary to Proposition 11 (Computer-assisted).** We have
+$$
+ \beta_*>0.0294536,\qquad c>0.034318 .
+$$
+This uses the same upper bound on $C$ and the same chord charge as
+[the preceding corollary](#using-the-second-derivative). It also avoids
+ground state uniqueness. An independent AI agent [reviewed this corollary](../reviews/histogram-constants.md#grid-correction-and-tracking).
+No human has read this.
+
+**Proof.** Keep $H,p,k,b,M_0$ unchanged. Only the bounded function
+used in the upper estimate for $\int sp$ changes. Clipping a Gaussian
+process gives a small uniform bound but distorts its derivative. Average
+the clipped process over a time interval so the derivative becomes a
+difference of two clipped values.
+
+Use the odd extension of $K(x)=Q(x)e^{-bx}$ on $x\ge0$ with $Q(0)=0$.
+The coefficients of $Q$ in increasing order are the list `K` in
+`averaged_norms` in the [certificate](../sim/constc/second_order.py).
+Put $T=K*dW$, $A=\|K\|_2$, $t=1.64$, $l=1.67686651$ and
+$g(z)=\max(-l,\min(z,l))$. Take
+$$
+ \psi(x)=\frac A{2t}\int_{x-t}^{x+t}g(T(y)/A)\,dy,\qquad
+ \Lambda=Al .
+$$
+The derivative exists by continuity and equals $A(g(X)-g(Y))/(2t)$
+with $X=T(x+t)/A$, $Y=T(x-t)/A$. For kernels $U,V$ write
+$R_{UV}(u)=\int_{\mathbb R}U(s)V(s+u)\,ds$.
+Then $X,Y$ are standard normals with correlation
+$\rho=R_{KK}(2t)/A^2\in(0,1)$. Put $P=\Pr(|X|<l)$ and let $\phi$
+be the standard normal density. Gaussian regression and integration by
+parts give $\mathbb E[Xg(X)]=P$. The oddness of $R_{HK}$ therefore gives
+$$
+ \begin{aligned}
+ E&=\mathbb E(p(x)-\psi'(x))^2\\
+  &=R_{HH}(0)-2P R_{HK}(t)/t+
+   \frac{A^2}{2t^2}\big(P-2l\phi(l)+l^2(1-P)-\mathbb E[g(X)g(Y)]\big).
+ \end{aligned}
+$$
+
+To bound the cross term below, take the probabilists' Hermite polynomials
+$\mathrm{He}_n$ with squared norm $n!$ under the standard normal law.
+The coefficient integral $\mathbb E[g(X)\mathrm{He}_n(X)]$ is zero for
+even $n$ and equals $P$ for $n=1$. For odd $n\ge3$ it is
+$-2\phi(l)\mathrm{He}_{n-2}(l)$ by integrating once against $g'$ and
+then integrating over $(-l,l)$. For correlated normals the products
+of matching polynomials have mean $n!\rho^n$, with mixed degrees
+orthogonal, by the exponential generating function. Subtract the
+projection through degree 21 from $g$. The remaining cross term is
+nonnegative since $X,Y$ can be realized as conditionally independent
+copies given their common Gaussian part of variance $\rho$. Thus
+$$
+ \mathbb E[g(X)g(Y)]\ge P^2\rho+
+ 4\phi(l)^2\sum_{n=3,5,\ldots,21}
+ \frac{\mathrm{He}_{n-2}(l)^2\rho^n}{n!}.
+$$
+
+For the correlations at $u>0$ split the integral at $-u$ and $0$.
+On each outer ray translate or reflect onto $[0,\infty)$ and use the
+exponential moments of the preceding corollary. In the middle use
+$\int_0^u x^i(u-x)^j\,dx=u^{i+j+1}i!j!/(i+j+1)!$.
+The certificate gives $E<.00731566$ and $\Lambda<1.484333$.
+Insert these in Proposition 11 with $M_0<.15374695$, $C<.238192$
+and $2\gamma>1.16518$. $\square$
+
+**Simulation.** On the [95% coverage event for $C$](brownian-constant.md#paired-confidence-limits-without-extrapolation),
+substituting $0.22216$ for the upper bound in the same inequality gives
+$c>0.03733$. With the ground state assumption, the same substitution
+in [Proposition 12](#an-explicit-gap-below-the-upper-bound) gives
+$c<1.16437$. The [arithmetic](../sim/constc/bracket.py) uses the
+rounded inputs of both proofs. Both conclusions are statistical.
+
+### An explicit gap below the upper bound
+
+**Proposition 12 (Computer-assisted).** With the ground state of section 2,
+$$
+ 1-\beta>0.000392,\qquad c<1.16475.
+$$
+This uses the upper bound $C<0.238192$ of
+[section 3m](brownian-constant.md#3m-following-one-chain-of-hull-contacts).
+An independent AI agent [reviewed this proposition](../reviews/histogram-constants.md#grid-correction-and-tracking).
+No human has read this.
+
+**Idea.** Bend each chord towards the path with curvature of magnitude one.
+The energy of this curve is the histogram cost. If every kink used all of
+its allowance, the bent curve would solve a convex approximation problem
+with an absolute error penalty. We show that the minimizer of that problem
+spends too much energy. The difference forces some unused allowance.
+
+**The bent curve.** On each gap $(a,b)$ let $\sigma$ be the constant sign
+of $c_0-W$ and put
+$$
+ q(t)=c_0(t)-\sigma(t-a)(b-t)/2 .
+$$
+Put $q=W$ on $K_0$. The split identity gives
+$|c_0(t)-W(t)|\ge(t-a)(b-t)/2$, so $\sigma\in\mathrm{Sign}(q-W)$
+almost everywhere, with $\mathrm{Sign}(0)=[-1,1]$. Writing $L=b-a$,
+we have $q'=s_0+\sigma(t-(a+b)/2)$ on the gap. The cross term in the
+square integrates to zero there. In particular, for the length $L(t)$
+of the gap over $t$,
+$$
+ \mathbb E q'(0)^2=\mathbb E\bigl(s_0(0)^2+L(0)^2/12\bigr)\le C .
+ \tag{4.3}
+$$
+For the inequality, use the local limit in [Lemma 9](limit-constants.md)
+at a uniform continuous point of a nearly optimal chain. Almost surely
+the origin lies inside a limiting gap, so both its length and slope
+converge in probability. Apply Fatou to their nonnegative cost density.
+For the equality, stationarity allows averaging over the gap containing
+the origin. Indeed, spread the quantity at each point uniformly over
+its gap. The expected amounts sent and received in a unit interval agree
+by summing over integer translates and using Tonelli.
+
+In the sense of measures,
+$$
+ dq'=\sigma\,dt+\mu,\qquad
+ \mathbb E|\mu|([0,1))=1-\beta .
+ \tag{4.4}
+$$
+Each gap contributes $-\sigma L/2$ at each end to the derivative of
+$q'-s_0$. The derivatives sum in total variation on compact intervals
+since the sum of lengths of intersecting gaps is locally finite. The
+parabolic corrections vanish at gap ends and give a locally absolutely
+continuous correction to $c_0$. By Corollary 2 the remaining measure
+$ds_0$ consists of isolated kinks. At each such knot the two signs
+equal the sign of the kink by the proof of Lemma 3. Thus $|\mu|$
+is exactly the endpoint masses $L/2$ less the absolute kinks, using
+$|\kappa_p|\le\lambda_p/2$. This includes the full mass at any
+nonisolated end. Sending half the length of each gap to either end
+gives mean mass one per unit length by the same stationarity argument.
+
+**The comparison problem.** For $a>0$ define
+$$
+ D_T(a)=\frac1T\mathbb E\min_{f\in H^1[0,T]}
+ \int_0^T (f'^2+2a|f-W|)\,dt,\qquad D=\lim_{T\to\infty}D_T(1).
+$$
+The endpoints are free. The total expected minimum is superadditive
+by restriction and stationary increments. It grows at most linearly
+for $T\ge1$ by interpolating at integers up to $\lceil T\rceil$.
+Thus the limit exists, by tiling with any fixed block and dropping
+the nonnegative remainder. Rescaling time by $a^{-2/3}$ and heights by
+$a^{-1/3}$ gives $D_T(a)=a^{2/3}D_{Ta^{2/3}}(1)$.
+
+At $a=1$ write $f$ for the minimizer. Compactness on bounded sublevels
+gives existence. Strict convexity in $f'$ fixes the derivative and the
+additive constant is fixed by the median of a continuous function on
+an interval. Such a median is unique since the range has no gaps.
+The minimizer depends measurably on $W$ by approximation with a
+countable dense family and compactness. Testing at $a=1\pm\epsilon$
+with this same $f$ sandwiches $2\mathbb E\int|f-W|/T$ between the two
+difference quotients. Let $T\to\infty$ and then $\epsilon\downarrow0$.
+The limit is $2/3$ times $D$, so
+$$
+ \lim_{T\to\infty}\frac1T\mathbb E\int_0^T f'^2=D/3 .
+$$
+
+The first variation gives $f''=\tau\in\mathrm{Sign}(f-W)$ almost everywhere
+and $f'(0)=f'(T)=0$. Indeed, the two directional inequalities bound
+$h\mapsto-\int f'h'-\int_{\{f\ne W\}}h\,\mathrm{sign}(f-W)$ by
+$\int_{\{f=W\}}|h|$. Extend from the restrictions of $H^1$ to $L^1$
+on the equality set to get the missing values of $\tau$ of magnitude
+at most one. The weak equation gives the asserted regularity and
+boundary conditions.
+
+Integrate by parts against $q-f$. The term
+$-\int(q-f)(\sigma-\tau)$ is nonpositive by monotonicity, and $\mu$
+is supported where $q=W$. Hence
+$$
+ \int_0^T(q'-f')^2\le [(q-f)q']_0^T+\int_{(0,T)}|W-f|\,d|\mu| .
+ \tag{4.5}
+$$
+The boundary term has bounded mean absolute value by (4.3) and the
+second moment bounds below. Indeed $|q-W|$ at a fixed time is bounded
+by the oscillation of $W$ on its gap, since $q$ lies between $W$
+and the chord. The dyadic gap tail below and Cauchy–Schwarz with the
+fourth moment of the Brownian maximum give a finite second moment.
+
+**Charging the residual.** For any unit interval $J\subset[0,T]$ let
+$R_J=\sup_J|f-W|$. We claim that for $x\ge6$,
+$$
+ \Pr(R_J>x)\le104e^{-4(x-2)}.
+$$
+At a point with $f-W>x$, go in the direction in which $f$ initially
+does not decrease. Until $f=W$, the increase at distance $u$ is at
+least $u^2/2$ by $f''=1$. A meeting must occur by the free boundary
+condition. At an endpoint take the inward direction. Reflect signs
+for $W-f>x$. Since $u^2/2\ge2u-2$, one of four choices of direction
+and sign gives an increase greater than $y=x-2$ in Brownian motion
+with drift $-2$, starting somewhere in a unit interval.
+
+For one choice start the drifted motion $X$ at the beginning of the
+interval and put $Y=X-\min_{[0,t]}X$. Up to time one, stop at the
+first hit of $y$ or at time one. Itô's formula for
+$g(v)=e^{4v}-1-4v$ gives expected stopped value at most $8$ since
+$g'(0)=0$ and $g''/2-2g'=8$. The hit probability is at most
+$16e^{-4y}$ for $y\ge4$. Also $\mathbb E g(Y_1)\le8$ by localization.
+By reversing the increments, $Y_1$ is dominated in law by the all-time
+maximum with drift $-2$, whose tail is $e^{-4v}$ by the exponential
+martingale. Hence $\mathbb E e^{4Y_1}\le10$. For an increase ending
+after time one, the future maximum is independent and the probability
+is at most $e^{-4y}\mathbb E e^{4Y_1}$. Summing gives the claim.
+
+For $J=[j,j+1)$ the total endpoint mass is at most
+$1+(L(j)+L(j+1))/2$. For $r\le L(t)<2r$, the split test at the gap
+midpoint forces
+$\sup_{|u|\le2r}|W(t+u)-W(t)|\ge r^2/16$.
+The reflection principle bounds the probability by $8e^{-r^3/1024}$.
+Summing over $r=40\cdot2^i$, $i\ge0$, gives
+$\mathbb E[L(t)^2\,1_{\{L(t)>40\}}]<10^{-18}$
+by bounding successive terms by half the preceding one. Thus
+$\|(|\mu|(J)-41)_+\|_2<10^{-9}$. The tail bound on $R_J$ gives
+$\|(R_J-6)_+\|_2<1$. By (4.4) and Cauchy–Schwarz,
+$$
+ \mathbb E\int_J|W-f|\,d|\mu|
+ \le 6(1-\beta)+41\cdot26e^{-16}+10^{-9}
+ < 6(1-\beta)+0.000121 .
+$$
+Use integer $T$ in (4.5) and the reverse triangle inequality in
+mean square over paths and time. If $D/3>C$ this yields
+$$
+ (\sqrt{D/3}-\sqrt C)^2\le 6(1-\beta)+0.000121 . \tag{4.6}
+$$
+
+**A finite lower bound for $D$.** For any piecewise linear $z$ with
+zero endpoints and $|z'|\le1$, completing the square and integrating
+by parts gives
+$$
+ \int_0^T(f'^2+2|f-W|)\ge 2\int_0^T z\,dW-\int_0^T z^2 .
+$$
+Here $\int z\,dW=-\int z'W$ pathwise. We may maximize over a finite
+family after observing the path.
+
+Take $h=(9/20)^2$, $T=nh$ and $z(ih)=hk_i$ where $k_0=k_n=0$,
+$|k_i|\le7$ and each step is $\pm1$. Use even $n$. The integrals
+of the interior unit-height hat functions against $dW$, divided by
+$\sqrt h$, are centered Gaussian with variance $2/3$, covariance
+$1/6$ for neighbours and zero otherwise. Thus they have the joint
+law of $aX_{i-1}+(1-a)X_i$ for independent standard normals $X_i$
+and $a=(1+1/\sqrt3)/2$. This identity in law applies to the whole
+finite maximum. On that probability space a step from $k$ to $k+d$
+contributes, in units of $h$,
+$$
+ 2\sqrt h(k+ad)X_i-h^2\left(\frac{k^2+(k+d)^2}{2}-\frac16\right).
+$$
+
+Use only the octile of each $X_i$, represented by three independent
+fair bits in descending significance. Replace $X_i$ by its conditional
+mean in that octile. This gives the expected reward for any rule using
+only octiles. For octile $j=0,\ldots,7$ the mean is
+$8(\phi(\Phi^{-1}(j/8))-\phi(\Phi^{-1}((j+1)/8)))$ with $\phi,\Phi$
+the standard normal density and distribution function.
+[The verifier](../sim/constc/verify.py) encloses these means with Arb
+and rounds each reward down to integer millionths.
+
+Keep registers of $9,6,4$ consecutive bits, one per significance,
+starting at the current step. At each step reveal one more independent
+bit per register, choose a legal move, then advance the three registers.
+The state consists of $k$ and the $19$ stored bits. The fresh bits are
+independent of the state and of all previous decisions. This rule can
+be evaluated on an infinite sequence, since extra bits beyond the
+horizon cannot improve the pathwise maximum.
+
+Let $B$ act on state values by averaging over the eight fresh triples
+the maximum over legal moves of the integer reward plus the next state
+value. Starting at $v_0=0$, the [integer calculation](../sim/constc/tracking.js)
+forms $v_{i+1}=\lfloor Bv_i\rfloor$ componentwise and checks
+$$
+ \min(v_{28}-v_{26})=1735773 .
+$$
+Each reward has magnitude at most $14\cdot10^6$. Thus all stored
+values fit signed 32-bit integers, the forbidden move penalty $10^9$
+exceeds the full range, and summing eight terms and dividing by eight
+is exact in binary64. Monotonicity and translation by constants give
+$B^{2m}v_{26}\ge v_{26}+1735773m$. The bounded terminal value has no
+effect on the limiting rate. From $k_0=0$ we can return to zero in
+eight additional steps after any even number of steps by parity and
+the height bound. The extra expected cost is bounded uniformly. Thus
+$D\ge1735773/(2\cdot10^6)>0.8678$.
+
+Finally (4.6) gives $1-\beta>0.000392$. Use $2\gamma<1.1652$
+and $c=2\gamma\beta$ to finish. The [arithmetic check](../sim/constc/bound.py)
+uses the displayed rounded inputs. $\square$
 
 ## 5. Exact identities
 
@@ -273,7 +828,7 @@ The third form in (c) needs no value of $C$. As an estimator $2B-N$ is useless: 
 ## 6. What is not proved, and what failed
 
 * **Rates.** The exponents $\frac15$ and $\frac25$ in section 2 are heuristic. A proof that $\beta(r)-\beta\le Kr^{-1/5}$, or any rate for $\beta_\rho\to\beta$, would turn section 3 into a much better estimate.
-* **An explicit upper bound below $2\gamma$.** The conditions $|\kappa_p|\le\frac12\lambda_p$ for all knots, with the known shares of bias and noise, allow $\beta=1$: take very short bins almost everywhere. So deterministic conditions at single knots are not enough. One needs an explicit lower bound for the length covered by long bins, or for $\frac12\lambda_p-|\kappa_p|$. A count of all points that look like a knot does not help, because its mean is infinite for short bins on one side.
-* **A better lower bound.** Proposition 9 still gives only about $0.025$ at the simulated $C$. It bounds the gain separately at each level, ignoring the constraint that the slopes come from a single partition with a given cubic cost.
+* **A useful upper bound on $c$.** [Proposition 12](#an-explicit-gap-below-the-upper-bound) quantifies the strict gap below $2\gamma$, but the result is still far above the simulation. The square in (4.6) and the factor six from charging all the unused allowance at a large residual both lose precision. A tighter bound on the residual at the charged knots would improve the latter.
+* **A better lower bound.** The [averaged test](#averaging-the-bounded-test) still pays for the full noise share in Cauchy–Schwarz. A possible refinement is to average several bounded tests. The new squared error must include all the cross terms, which are expectations of pairs of clipped normals.
 * **Monotonicity** of $\sqrt r(\varphi(r)-C)$. The simulation shows a decrease from $r=2^5$ to $2^{14}$. I have no proof. Proposition 7(a) is much weaker.
 * **In Lean.** The lower bound in Theorem 4 needs Lemma 5, the shares $\frac13,\frac23$, a tail bound for a bridge and `kinkLim`. The upper bound needs `plain_kinks_ge` and Lemma 3 of mesh-excess.md. These look short. Theorem 1 does not, since it uses the ground state. With finite chains it would need the count of near ties at a maximum, and Lemma 9 of phi-law-finite.md without a penalty.

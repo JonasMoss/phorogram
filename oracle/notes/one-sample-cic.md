@@ -12,7 +12,14 @@ fits. The limit does not need this, but [the loss does](#rounding-the-block-widt
 
 An AI agent refereed this note at commit 08538e8f and found no gap
 ([report](../reviews/growing-count-cic-referee.md)). No human has read this. Below the cube-root width
-the question is open.
+[short fitted bins](count-optimism.md#a-correction-from-short-fitted-bins)
+give another rule for $n^2w\le\log n$. For risk attainment at all widths see
+[the spline correction](count-optimism.md#10-one-feasible-score-for-every-width).
+
+A [different split](count-optimism.md#12-subsampling-with-a-correction-for-short-fitted-bins) uses
+a vanishing validation fraction, the same counts and widths on both
+fits, and a direct correction for short bins at very small widths.
+Its all-width result is a paper proof without referee review.
 
 The setting is [section 6 of count-optimism.md](count-optimism.md#6-perfect-cic-over-all-feasible-counts).
 Equation numbers (1) to (6) and section numbers refer to that note.

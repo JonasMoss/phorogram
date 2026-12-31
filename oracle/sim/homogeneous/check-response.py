@@ -1,4 +1,7 @@
 """Rational checks in noise-response.md, using 3.14159 < pi < 22/7."""
+if not __debug__:
+    raise RuntimeError("assertions required")
+
 from fractions import Fraction as F
 from math import isqrt
 

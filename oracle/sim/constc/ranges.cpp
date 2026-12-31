@@ -140,7 +140,7 @@ Stats trial(int seed, int T, int R, int r, bool check) {
 // or high endpoint, or used strictly inside. In the fourth case solve
 // the stationarity equations by linear interpolation between fixed sites.
 // Here even the subset of collinear knots is explicitly enumerated.
-double exhaustive(const vector<Site>& w) {
+double exhaustive(const vector<Site>& w, bool free_ends=false) {
     int n = w.size();
     double best = 1e100;
     for (int key=0; key<(1 << (2*(n-2))); ++key) {
@@ -153,9 +153,14 @@ double exhaustive(const vector<Site>& w) {
             if (mode==3) { interior.push_back(i); continue; }
             double y = mode==1 ? w[i].lo : w[i].hi;
             double dt = w[i].t-w[left].t;
-            cost += (y-x)*(y-x)/dt;
+            // At a free end the intervening flexible heights are
+            // constant. A path with no fixed heights can slide until
+            // one of its heights reaches a range endpoint.
+            bool flat = free_ends && (!left || i==n-1);
+            if (flat && !left && i==n-1 && !interior.empty()) cost=1e100;
+            if (!flat) cost += (y-x)*(y-x)/dt;
             for (int k:interior) {
-                double z = ((w[i].t-w[k].t)*x+(w[k].t-w[left].t)*y)/dt;
+                double z = flat ? (left ? x : y) : ((w[i].t-w[k].t)*x+(w[k].t-w[left].t)*y)/dt;
                 if (z<w[k].lo || z>w[k].hi) cost=1e100;
                 cost += cube(w[k].t-last);
                 last = w[k].t;
@@ -196,6 +201,7 @@ int check_cases() {
     return err>1e-9;
 }
 
+#ifndef RANGES_NO_MAIN
 int main(int argc, char **argv) {
     if (argc==2 && string(argv[1])=="--check") return check_cases();
     if (argc!=6) {
@@ -215,3 +221,4 @@ int main(int argc, char **argv) {
         }
     }
 }
+#endif

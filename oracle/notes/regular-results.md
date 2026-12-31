@@ -4,6 +4,8 @@ For the **anchored integer search**, all three domains have an empirical rule wi
 
 **Lean** links to a formal theorem in real arithmetic. **Paper** identifies an argument outside that formal guarantee. **Conditional** means a selector still has to satisfy the stated input bound. These are pointwise limits for fixed densities. They do not certify floating-point evaluation, kernel truncation, learned rescaling or a finite-sample advantage.
 
+For the separate forward KL problem on $[0,1]$, see the [classical AIC share and empty-cell convention](regular-ranking.md#13-classical-aic-and-forward-kl) and the [smoothness boundary and counting formula](regular-ranking.md#14-how-much-smoothness-does-aic-need). The [joint proposition](regular-ranking.md#15-the-second-order-cost-of-correcting-expected-optimism) compares AIC and LSCV to perfect correction for both losses. The benchmarks below use squared error.
+
 ## The benchmarks
 
 Take iid data, a known domain and fixed units. A grid has width $h$ and edges $(j+b)h$. The usual search has $b=0$ and

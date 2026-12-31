@@ -36,7 +36,11 @@ For the full penalised search the [width term has a uniform strict
 gap](knot-noise.md#a-uniform-gap-for-independent-refitting) in expectation
 asymptotically. A nonnegative liminf of expected excess noise per length
 at every parameter pair would therefore suffice for a uniform strict gap.
-A negative excess need not imply a win over regular bins.
+A negative excess need not imply a win over regular bins, as the
+[seven-step mesh](knot-stein.md#negative-excess-with-every-cut-on-a-regular-mesh)
+illustrates.
+The [width variation bound](homogeneous-gap.md#how-unequal-the-widths-must-be)
+gives a necessary magnitude for that deficit in any counterexample.
 
 In fact, with $N_j$ the noise in the equal-width partition of size $j$,
 $E\max_{1\le j\le L/\delta}|N_j-j|=O_\delta(\sqrt{L\log L})$.

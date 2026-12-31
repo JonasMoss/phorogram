@@ -191,18 +191,26 @@ already knowing that experiment passed.
 
 ## Rechecking
 
-From [the experiment directory](../sim/homogeneous/) run
+From the repository root, `python3 oracle/verify_gap.py quick` replays
+the saved experiment in a temporary directory. It compares the entire
+text report and the seven face tables byte for byte. The
+[full check](knot-noise.md#how-to-recheck-the-calculation) adds the
+[regression](../sim/homogeneous/global-regression.py) against scalar
+long-double arithmetic on a separate deterministic stream.
 
-```sh
-python3 global-check.py --report
-python3 global-regression.py
-MPLCONFIGDIR=/tmp/hist-mpl python3 global-plot.py
-```
+For just the statistical decision run `python3 global-check.py` in
+[the experiment directory](../sim/homogeneous/). A failed group returns
+a nonzero exit status. Giving group names restricts the decision to
+those groups. `--partial` uses complete blocks only. Both options skip
+the focus check, so a successful restricted run gives no global decision.
+On a complete run `--report` writes face tables in the current directory
+and can overwrite saved tables.
 
 The checker uses the standard library. It reads the saved input vertices,
 scores and gradients, verifies the analytic and geometric inequalities,
 recomputes products with integers and includes the earlier validation.
-The plot uses NumPy and Matplotlib. See the [plan](../sim/homogeneous/global-plan.txt)
+To recreate the plot use `MPLCONFIGDIR=/tmp/hist-mpl python3 global-plot.py`
+with NumPy and Matplotlib. See the [plan](../sim/homogeneous/global-plan.txt)
 and [driver](../sim/homogeneous/global.sh). For instance a new relaxed
 run can be made with `bash global.sh 720 1 <global-small.in >fresh.txt`.
 Use flag 0 on all meshes except small and tip. The data retain scores,

@@ -1,5 +1,28 @@
 # AIC for irregular histograms and the cube root information criterion
 
+**What can a correction fix?** A CIC can only return a fit that
+survived the first search. The [general definitions](#definition-and-a-sufficient-condition-for-cic-attainment)
+separate correction accuracy, attainment and efficiency.
+[Two nested sieves](#is-this-a-sieve-problem) illustrate why even
+the order in which coordinates enter can determine the risk rate.
+
+**To select a count from one sample at any width**, score each fitted
+histogram against the same cross-validated spline. This [feasible
+correction](#10-one-feasible-score-for-every-width) matches hindsight
+to first order for nonuniform $H^1$ densities and least squares
+(Paper, AI-refereed). It estimates differences in realised optimism.
+
+**How good is hindsight?** Below the cube-root width even the best
+count among the fitted irregular histograms loses to a simple equal
+grid by a diverging factor. See [the two risk ratios](#11-perfect-correction-attainment-and-the-cost-of-fitting-first)
+(Paper, AI-refereed). A [Gaussian best subset example](#best-subsets-can-miss-a-detectable-pair)
+shows the same cost of fitting first in variable selection, even with
+uniform relative correction accuracy (Paper, unrefereed).
+
+**Without a pilot**, [one split with a correction for short bins](#12-subsampling-with-a-correction-for-short-fitted-bins)
+also attains hindsight in the smooth least-squares setting across
+the width regimes (Paper, unrefereed).
+
 For a fixed number of bins the cube root information criterion (CIC)
 charges **four times the leading excess risk** under the smoothness and
 identification conditions of section 2.
@@ -36,14 +59,28 @@ gives the sharp threshold on paper. For $w=o(n^{-1/3})$, matching
 hindsight in expected least-squares risk holds exactly when
 $n^2w\to\infty$ under the hypotheses there. At $w=1/(100n^2)$
 section 7 gives a finite-sample counterexample for the linear density.
+This threshold is for unconditional optimism. [Section 9](#9-conditioning-on-extreme-spacings)
+gives a correction using short fitted bins and a counterexample for
+raw close pairs (Paper, AI-refereed).
 
 **Likelihood behaves differently** (Paper). For $f=1/2+x$, with uniform
 mixing at weight $1/n$, perfect CIC still matches hindsight in forward KL
 [far below $n^{-2}$](likelihood-count.md).
+For the same density at $w=1/n$, with observation cuts and no mixing,
+[irregular RMG with coefficient one](likelihood-count.md#removing-the-count-cap)
+matches forward KL hindsight (Computer-assisted, AI-refereed).
+Its penalty [exceeds perfect optimism to first order](likelihood-count.md#rmg-and-perfect-optimism)
+at the critical count (Paper, unrefereed).
+The [clipped linear pilot alone](likelihood-count.md#a-lower-bound-for-hindsight)
+attains forward KL hindsight in Lean.
+A [pilot correction with reduced RMG weight](likelihood-count.md#a-pilot-correction-with-a-smaller-rmg-penalty)
+matches perfect optimism in expectation near that count (**Lean**)
+and [attains hindsight](likelihood-count.md#trading-cuts-for-a-long-gap) (**Lean**).
 
 *No human has read this. AI agents refereed sections 6, 7 and 8 and the sparse
 cluster argument, and found no gap ([sections 6 and 7](../reviews/perfect-cic-referee.md),
-[largest count](../reviews/growing-count-cic-referee.md)). The paper arguments in
+[largest count](../reviews/growing-count-cic-referee.md)). For the comparison bound in section 1 and sections 9–11 see the
+[three further AI reports](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d). The paper arguments in
 sections 2 to 4 are unrefereed drafts. The literature
 check is incomplete. Build the Lean results with* `lake build HistogramAIC`
 *from the repository root.*
@@ -84,6 +121,221 @@ definition of each candidate.
    of cuts can change the fit even at fixed $k$. For likelihood a constant
    price per bin leaves that fit unchanged. The usual weighted least-squares
    price in this repository can change it.
+
+### Definition and a sufficient condition for CIC attainment
+
+Here CIC retains its historical name, cube root information criterion.
+The general definition requires no particular rate. An index can be
+a number of variables, a sieve dimension or a tuning parameter. Use the same units for training and testing.
+For a fixed action $g$ let $R_n(g)$ be a random training contrast
+with $E R_n(g)=R(g)$, the population contrast. Let $R(f)$ be
+the optimal population value. A procedure first generates a
+nonempty finite list of measurable fits $\hat g_k$ from the data.
+The rule for generating the list, including any search at fixed $k$,
+is specified before the correction. It can use any fitting method.
+Write
+$$
+ T_k=R_n(\hat g_k),\qquad L_k=R(\hat g_k)-R(f)\ge0,\qquad
+ \Delta_k=R(\hat g_k)-T_k .
+$$
+A **CIC procedure** chooses a measurable minimiser $\hat k_C$ of
+$C_k=T_k+p_k$ and returns the original $\hat g_{\hat k_C}$.
+Specify which gap the correction $p_k$ targets.
+
+* **Ideal** uses the realised gap $\Delta_k$, as in
+  [Arlot's terminology](#connections-with-model-selection).
+  It recovers the best loss on this list for this sample.
+* **Perfect** uses the expected optimism $O_k=E\Delta_k$ at each
+  fixed index. Then $E C_k=E L_k+R(f)$.
+* **Feasible** uses only the observations, known design and any
+  auxiliary randomness. It may estimate $O_k$ or the realised
+  differences $\Delta_j-\Delta_k$. Feasibility describes access
+  to information. A perfect correction can also be feasible.
+
+Use measurable tie rules throughout. For means and ratios use a
+deterministic finite index set $\mathcal K_n$, allowed to grow, with
+integrable losses, contrasts and penalties. If availability is random,
+specify a fallback for fixed-index expectations and say which indices
+enter the minimisation. The comparisons below using a best fixed index
+assume the entire list is available.
+
+### Which properties belong to the correction?
+
+Fix the centring of $p_k$ and $O_k$. On a specified deterministic
+window $W_n\subseteq\mathcal K_n$ with $O_k>0$, call
+$$
+ \max_{k\in W_n}|E p_k/O_k-1|\to0
+ \quad\text{mean calibration},\qquad
+ E\max_{k\in W_n}|p_k/O_k-1|\to0
+ \quad\text{correction consistency}.
+$$
+At a zero target use absolute error on a stated scale or remove
+that index from the ratio. Adding a common random offset to the
+penalties can change both properties while preserving every ranking.
+In particular, a good estimate of realised *differences* need not
+estimate the levels. These definitions concern penalties. Consistency
+of a fit usually means its loss tends to zero.
+
+### Which properties belong to the search?
+
+Specify a larger list or family $\mathcal G_n(X)$ of admissible
+outputs containing all $\hat g_k$. For example one could keep every
+subset least-squares fit before retaining only the training winner
+of each size. Require a measurable infimum. Define
+$$
+ B_n=E\inf_{g\in\mathcal G_n(X)}[R(g)-R(f)],\qquad
+ H_n=E\min_k L_k,\qquad F_n=\min_k E L_k,\qquad
+ R_C=E L_{\hat k_C}.
+$$
+For each index imagine a row of candidate fits. Training keeps
+one winner per row and discards the rest. The larger oracle can
+choose any retained or discarded output.
+Hindsight can choose among the fitted outputs after seeing the data.
+The fixed oracle must choose the index in advance. Thus $B_n\le H_n
+\le F_n$ and $H_n\le R_C$. Specify the larger family carefully.
+Allowing all parameter values, including the truth, can make
+$B_n=0$ even when every data-based fit has positive risk.
+
+**Paper.** With positive finite denominators,
+$$
+ \frac{R_C}{B_n}
+ =\underbrace{\frac{R_C}{H_n}}_{\text{selection cost}}
+  \underbrace{\frac{H_n}{B_n}}_{\text{cost of fitting first}} .
+$$
+Call $R_C/H_n\to1$ **attainment** and $H_n/B_n\to1$
+**path efficiency** relative to $\mathcal G_n(X)$.
+**Overall efficiency** relative to that family is equivalent to
+both together, since both factors are at least one. With zero
+denominators use the additive decomposition
+$R_C-B_n=(R_C-H_n)+(H_n-B_n)$ on a stated scale. All these are
+comparisons of expected losses. No AI agent has refereed this
+general argument and no human has read it.
+
+### When does correction accuracy suffice?
+
+**Paper.** Correction consistency implies mean calibration by
+Jensen's inequality. To connect either property with selection,
+write $\operatorname{osc}(u)=\max_k u_k-\min_k u_k$ over the
+whole list. For any correction,
+$$
+ 0\le R_C-H_n
+ \le E\operatorname{osc}(p-\Delta)
+ \le E\operatorname{osc}(p-O)+E\operatorname{osc}(\Delta-O).
+$$
+Indeed, for a hindsight minimiser $i$, compare $C_{\hat k_C}$
+with $C_i$. The upper bound on realised regret is
+$(p_i-\Delta_i)-(p_{\hat k_C}-\Delta_{\hat k_C})$. Take expectations
+and apply subadditivity. Thus the mean correction works if the
+second oscillation is $o(H_n)$ in expectation. For the estimated
+correction it then suffices to have consistency over the whole
+list and $\max_k O_k=O(H_n)$ with all $O_k>0$, since the first
+oscillation is bounded by twice the largest absolute error.
+A guarantee confined to a window needs additional control
+of regret when either minimiser escapes.
+
+There is also a route using only mean calibration and a bound on
+the bias **after** tuning. Put $X_C=E[\Delta_{\hat k_C}-p_{\hat k_C}]$,
+the expected shortfall of the reported score. For any fixed $j$,
+$$
+ R_C=X_C+E\min_k C_k-R(f)
+ \le X_C+E L_j+E p_j-O_j.
+$$
+Taking $j$ to minimise expected loss shows that $F_n/H_n\to1$,
+$X_C\le o(H_n)$ and $|E p_j-O_j|=o(H_n)$ suffice. Mean calibration
+at $j$ gives the last bound when $O_j=O(H_n)$. For perfect CIC
+this shortfall is the [excess optimism](#connections-with-model-selection)
+from tuning. No AI agent has refereed these comparisons and no
+human has read them.
+
+### Which implications can fail?
+
+**Paper.** The following table summarises the logical relations for positive
+optimisms and positive finite benchmarks, with correction accuracy
+evaluated over the entire list.
+
+| Property | What it forces without further assumptions |
+|---|---|
+| Mean calibration | None of the other properties |
+| Correction consistency | Mean calibration |
+| Attainment | No correction or efficiency guarantee |
+| Path efficiency | No correction or selection guarantee |
+| Overall efficiency | Attainment and path efficiency, which together also suffice |
+
+All $3\times2\times2$ combinations allowed by these statements
+occur even for two sizes and a search between two projections. This
+argument has had no independent AI review and no human has read it.
+
+**Proof.** Observe $Y=\theta+n^{-1/2}(s_1\sqrt U,s_2\sqrt V,s_3\sqrt W)$
+in a three-dimensional location experiment. The signs are mutually independent,
+fair and independent of the positive squared amplitudes. Their law
+and the amplitude law are known. Use the quadratic contrast
+$T(g)=\|g\|^2-2Y^\top g$, so the excess loss is $\|g-\theta\|^2$.
+At size one fit either coordinate 1 or coordinate 2. At size two
+add coordinate 3 to either choice. Each fit keeps the observed values
+on the chosen coordinates and sets the rest to zero. The full benchmark
+uses all four fits. Training keeps the larger of $|Y_1|,|Y_2|$ at
+both sizes, breaking ties in favour of the first.
+
+Evaluate at $\theta=0$. Put $A=\max(U,V)$ and $B=\min(U,V)$.
+The two training winners have losses $A/n$ and $(A+W)/n$, so the
+path and full hindsight risks are $EA/n$ and $EB/n$ respectively.
+The training scores are the negatives of those losses. Take $EW=1$.
+The perfect penalties are therefore $2EA/n$ and $(2EA+2)/n$.
+
+Three choices control the properties separately.
+
+* **Path efficiency.** Take $U=V=1$ for efficiency. For inefficiency
+  take $U,V$ independent, each equally likely to be $1/2$ or $3/2$.
+  The ratio of path to full risk is then $(5/4)/(3/4)=5/3$.
+* **Calibration and consistency.** Use $p_1=2EA/n$ and $p_2=p_1+d/n$.
+  Choose $d=2$ for perfect correction, $d=2+\operatorname{sign}(Y_1)/2$
+  for exact calibration without consistency, or $d=3$ for neither.
+  The second choice has constant absolute relative error
+  $1/(4EA+4)$ at size two. All formulas use only data and the
+  known noise law. The deviations change the penalty difference.
+* **Attainment.** Size two wins exactly when $W>d$. Take $W=1$
+  for attainment. For failure take $W=5$ with probability $1/9$
+  and $W=1/2$ otherwise, independently of $U,V$. Either way
+  $EW=1$. In the latter experiment every correction above has
+  selected risk $(EA+5/9)/n$ and fails to attain path hindsight.
+
+In particular perfect correction can fail on an efficient path, and
+a miscalibrated correction can achieve overall efficiency. The example
+concerns efficiency relative to the four specified fits. Allowing an
+empty fit at the null would make the full benchmark zero.
+
+### Comparing realised gaps on the root loss scale
+
+
+The score form alone imposes little restriction. Any ranking can be
+written this way. Here is a check on a proposed correction that does
+not refer to the selected count.
+
+**Paper.** Assume finite real contrasts, gaps and corrections almost
+surely, nonnegative losses and $H_n=E\min_k L_k<\infty$. Suppose a
+measurable $Z_n$ with $E Z_n^2<\infty$ satisfies almost surely,
+simultaneously for all $j,k$,
+$$
+ |(p_j-p_k)-(\Delta_j-\Delta_k)|
+ \le Z_n(\sqrt{L_j}+\sqrt{L_k}),\qquad Z_n\ge0 .
+$$
+Then $R_C=E L_{\hat k_C}$ is finite and
+$$
+ 0\le\sqrt{R_C}-\sqrt{H_n}\le\sqrt{E Z_n^2}.
+$$
+Indeed compare the selected score with that of a hindsight minimiser
+$i$. Since $T_k+\Delta_k=L_k+R(f)$,
+$L_{\hat k_C}-L_i\le Z_n(\sqrt{L_{\hat k_C}}+\sqrt{L_i})$.
+Cancel the sum of roots when positive. Thus
+$\sqrt{L_{\hat k_C}}\le\sqrt{L_i}+Z_n$ even when both losses vanish.
+Apply Minkowski.
+Thus $E Z_n^2=o(H_n)$ suffices for **attainment**, meaning
+$R_C/H_n\to1$ when $0<H_n<\infty$. The condition is sufficient only.
+Perfect refers to exact mean correction, and attainment to risk.
+Neither definition gives the selector access to other partitions.
+An [AI referee](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d) requested the finiteness assumptions above. No human has read this.
+
+### Mean optimism at fixed counts
 
 **Paper.** The [fixed-bin notes](../note/fixed-bin/README.md) give the
 [split and height limit](../note/fixed-bin/histogram-curvature.pdf) on
@@ -276,10 +528,8 @@ secants. No finite-sample equality to a Wiener process is assumed.
 
 ### What perfect CIC selects
 
-Use **perfect CIC** to mean minimisation of $R_n(\hat g_i)+O_n(i)$ with
-the exact deterministic expectation for each candidate. **Hindsight**
-minimises the realised loss of the same fitted candidates. The following
-comparisons isolate the role of the population gap.
+Compare [perfect CIC](#definition-and-a-sufficient-condition-for-cic-attainment)
+with hindsight on the same fits to isolate the role of the population gap.
 
 **Lean.** In the linear experiment above, offer one bin and the fitted
 two-bin histogram. [perfect_cic, leading_cic and regret](../lean/HistogramAIC/Selection.lean)
@@ -1039,8 +1289,11 @@ also converge almost surely.
 
 **Paper.** No. For $f(x)=1/2+x$ the largest count is a **strict local**
 minimum of the limiting loss for every fixed $c>0$. But for small
-fixed $c$ it loses to counts far below it. An AI agent refereed this
-subsection and found no gap ([report](../reviews/growing-count-cic-referee.md)). No human has read this.
+fixed $c$ it loses to counts far below it. An AI agent refereed the
+paper arguments through the elementary range $c\le1/50$ and the local
+comparison ([report](../reviews/growing-count-cic-referee.md)). The
+[extension through $1/12$](#an-exclusion-through-one-twelfth) has
+not had independent AI review. No human has read these proofs.
 
 With very little spare width, freeing the cuts lets the fit capture
 extra noise faster than the number of fitted heights decreases. Far
@@ -1150,6 +1403,203 @@ $$
 $$
 so $b<0.65$ and (1) gives the claim.
 
+#### An exclusion through one twelfth
+
+**Computer-assisted.** With the same linear density and assumptions as
+[above](#does-perfect-cic-take-the-largest-count),
+$$
+ 0<c\le1/12\quad\Longrightarrow\quad
+ d_c(c/6)<0.99<d_c(1).
+$$
+Thus perfect CIC and hindsight both leave a positive fraction of bins
+unused with probability tending to one, for each such fixed $c$.
+This compares to equal bins at the **width floor**. Equal bins at
+their own best width are a different comparison. This extension has
+had no independent AI review. No human has read this proof.
+
+**Proof.** Take $k/T\to z=c/6$. Write $a_n=\sqrt{nw^3}\to a=c^{3/2}$
+for the slope in the [path bound](#a-uniform-path-bound). For the
+training fit let
+$$
+ b=\limsup E B/T,\qquad \nu=\limsup E N/T,\qquad
+ j=\liminf E\#\{I:|I|\ge16\}/T .
+$$
+These are finite by (4). By (1), $d_c(z)\le b+\nu$. In expectations
+of $N/T$ and $X/T$ use the Brownian clock $U^0$ as in
+[the elementary bound](#an-explicit-range). All bounds on the fitted
+partition below hold for cuts selected using the entire path.
+
+**Counting large noise increments.** For $h=1,4,16,\ldots$ and
+$u>0$ count bins of lengths $\ell\in[h,4h)$ with
+$U^0(I)^2/\ell>u$. On a deterministic block where the clock speed is
+at most $v$, put $q=\sqrt u/(3\sqrt h)$. Since
+$\sqrt{u\ell}\ge q(\ell+2h)$, each counted bin inside the block has
+an increment of at least $2hq$ for one of $\pm U^0(t)-qt$.
+
+For each sign start at the block's left end. Mark the first rise of
+$2hq$ above the running minimum and restart at that time, continuing
+to the end. The number of marks dominates the count for this sign.
+Indeed the first mark comes no later than the first qualifying bin's
+right endpoint. Repeat using disjoint interiors. Between marks the
+height above the running minimum is the process reflected at zero.
+Test this height with
+$$
+ F(y)=\frac{v}{2q^2}\left(e^{2qy/v}-1-2qy/v\right).
+$$
+Here $F(0)=F'(0)=0$, $F''\ge0$ and $vF''/2-qF'=1$.
+Itô's formula therefore bounds the expected number of marks times
+$F(2hq)$ by the block length. Reflection costs zero, resetting costs
+$F(2hq)$ and the final value is nonnegative. The stochastic integral
+has bounded integrand up to the mark. One may first stop after a fixed
+number of marks and then use monotone convergence.
+
+For both signs together this gives an expected count per unit length
+at most
+$$
+ \frac1h\,\frac{t}{e^t-1-t},\qquad t=\frac{4u}{9v}.
+$$
+Divide $[0,T]$ into $M$ equal blocks and use the maximum speed on
+each. Fewer than $M$ bins cross block boundaries. First let $T\to\infty$
+and then $M\to\infty$ for fixed $h,u$. As $v=f(x)=1/2+x$, the limsup
+of the mean count divided by $T$ is bounded by
+$$
+ \frac1h\int_{1/2}^{3/2}\frac{t}{e^t-1-t}\,dv
+ \ \le\ \frac{3}{2h}\frac1{e^s-1-s},\qquad s=8u/27 .
+$$
+Indeed $1-(1+t)e^{-t}\ge1-(1+s)e^{-s}$ and substitution gives
+$\int t e^{-t}\,dv\le(4u/9)e^{-s}/s$ over this range.
+
+Charge 18 per bin below length 16 and 11 per longer bin. Pay the
+excess by integrating the last bound from the corresponding charge
+to infinity. The single-block estimate with $v=3/2$ dominates the
+normalized counts in expectation by an integrable function summed
+over all scales, so the limsup passes inside. For $s\ge s_0>0$
+use $(e^s-1-s)^{-1}\le e^{-s}/(1-(1+s_0)e^{-s_0})$.
+The sum of $1/h$ is $4/3$, with $1/16$ of it on the longer scales.
+Consequently
+$$
+ \nu\le 3c-7j+\frac{15R(18)+R(11)}{16},\qquad
+ R(y)=\frac{27/4}{e^{8y/27}-1-8y/27}.
+$$
+The last fraction is below $0.052$. To see how many cheaper charges
+are forced, put $x=c\ell$. Then
+$$
+ x\le16c+x^3/432+(8-16c)\mathbf1_{\{x\ge16c\}}
+$$
+by $(x-12)^2(x+24)\ge0$. Sum, divide by $T$ and take a subsequence
+realizing $j$. Since $B=a_n^2\sum_I |I|^3/12$, this gives
+$$
+ c\le 16c^2/6+b/36+(8-16c)j .
+$$
+
+**The mixed term.** For $u=5/2$ the
+[convex minorant bound (3)](homogeneous-gap.md#the-area-left-after-cancelling-the-noise)
+gives
+$$
+ \limsup E[-2X-(2/u^3)B]/T
+ \le 1.329\,u c\int_0^1 f(x)^{2/3}\,dx
+ \le 1.329\,u c .
+$$
+Here is the change to a variable clock. Set
+$H(t)=U^0(t)+a_nt^2/(2u^3)$. Integration by parts gives the
+expression inside the expectation as $2a_n$ times the integral of
+$H$ minus its interpolating chords. Bound this above using the
+greatest convex minorant on $[0,T]$ instead of the chords.
+
+At $Tx$, $0<x<1$, subtract the level and deterministic tangent. On
+either side represent the noise difference by an independent Brownian
+motion with deterministic clock, using the same two motions for
+all $n$ at this $x$. The clocks converge locally uniformly to speed
+$v=f(x)$. The gap to the minorant at the origin is the supremum of
+the downward deviations of chords there. These gaps converge in mean
+to the whole-line gap at constant speed $v$. In detail, the absolute
+noise on either side at distance $r$ is at most $K(1+r)$, with $K$
+having all moments, by the Brownian linear drift bound and the speed
+cap. For distances $r\le s$ the downward deviation is at most
+$K(1+2r)-a_nrs/(2u^3)$. This gives an integrable envelope independent
+of $x,n$ for large $n$. Along any sequence with $s\to\infty$, a
+positive deviation requires $r\to0$. Then the near noise vanishes by
+continuity and the far noise has weight $r/(r+s)$, giving a vanishing
+deviation from above. Compact convergence and dominated convergence
+now suffice. Scaling horizontal distance by $u^2 v^{1/3}/c$ multiplies
+the unit Brownian gap with parabola $t^2/2$ by $uv^{2/3}/\sqrt c$.
+Twice that unit mean is below $1.329$ by the
+[Airy integral estimate](homogeneous-gap.md#checking-the-brownian-constant)
+and its [rational check](../sim/homogeneous/check-bin-response.py).
+The last inequality uses Jensen.
+
+**A trial with low training cost.** Put $L=T/k\to6/c$. In the
+Brownian coupling, move each interior cut $iL$ to the minimum of the
+standard motion $W$ driving $U^0$ on $[iL-L/4,iL+L/4]$. The new
+positions $t_i=iL+\delta_i$ give widths at least $L/2>1$ eventually.
+Keep both outer endpoints fixed. Optimality permits this random trial
+pathwise. In its training cost discard $-N$ and apply the same coupling
+bound to $X$ as before, since the widths stay bounded for fixed $c$.
+
+The interior shifts are independent and symmetric, with variance
+$L^2/32$ by the arcsine law. Thus the trial's mean bias per length
+tends to $(1+3/16)a^2(6/c)^2/12=57c/16$. Write $v_i=f(iL/T)$.
+The Brownian minimum law gives
+$E U^0(t_i)=-\sqrt{v_i L/\pi}+o(1)$ uniformly at interior cuts.
+Indeed the value at the window's start has mean zero. Freezing
+$\sqrt f$ there at $\sqrt{v_i}$ costs $o(1)$ in mean supremum by the
+martingale maximal inequality on this bounded window.
+
+In $2X$ the term $-2a_n\int U^0$ has mean zero. An interior cut adds
+$$
+ a_n E[(2L+\delta_{i+1}-\delta_{i-1})U^0(t_i)] .
+$$
+The next shift is independent of the value here. For the preceding
+shift, only the increment across its window contributes to the
+covariance, by independence of disjoint Brownian increments. That
+increment has variance $v_{i-1}L/2$. Thus the absolute covariance is
+at most $L^{3/2}\sqrt{v_{i-1}}/8$ by Cauchy–Schwarz. The same bound
+handles the single terminal covariance, negligible after division by
+$T$. Summing gives the following upper bound on the limiting trial
+training cost per length, with $V=\int_0^1\sqrt f\ge49/50$.
+$$
+ c\left(\frac{57}{16}-\sqrt6(2/\sqrt\pi-1/8)V\right)\le6c/5 .
+$$
+For the bound on $V$ use $\sqrt{1+y}=1+y/2-y^2/(2(1+\sqrt{1+y})^2)$
+at $|y|\le1/2$ and integrate.
+
+**Conclusion.** Training optimality for $B-N+2X$ now gives
+$$
+ b\le6c/5+\nu+(16/125)b+1.329(5/2)c.
+$$
+For $c\le1/16$ use $j\ge0$. Above $1/16$ use
+$7j\ge c-16c^2/6-b/36\ge7c/9-b/36$. In either case
+$b+\nu<0.99$.
+
+**Lean, conditional.** [CountRange.count_bound](../lean/HistogramAIC/CountRange.lean)
+checks the last implication from the length, noise and training bounds,
+including the trial constant and both exponential tails. The same file
+checks the pointwise length inequality in `CountRange.long_bin`. The drawup count,
+trial construction, Brownian area estimate and sample transfer are
+inputs to the argument above.
+
+#### A fixed count fraction without the Airy estimate
+
+**Paper.** For $0<c\le1/25$ we have $d_c(1/180)<0.82<d_c(1)$.
+No independent AI agent has checked this argument. No human has read it.
+
+Take $k/T\to1/180$. Charge 18 on every scale in the
+[drawup count](#an-exclusion-through-one-twelfth), which applies to
+every partition. This gives $\nu\le18/180+R(18)<0.134$.
+In the [elementary bound](#an-explicit-range) take $r=1/16$.
+Use a separate $M_x^-$ for $y\le x$ and $M_x^+$ for $y\ge x$
+in the definition of $M_x$. Bound the difference from the left endpoint
+by $M_x^-+r(x-l)$ and the one from the right by $M_x^++r(u-x)$.
+Each supremum has mean at most $3/(4r)=12$. Thus comparison with
+deterministic equal bins gives, for $a=c^{3/2}\le1/125$,
+$$
+ b\le a^2\,180^2/12+\nu+\sqrt{12b}/16+24a .
+$$
+Use $\sqrt{12b}\le(12b+9)/6$ to get $b+\nu<0.82$.
+
+**Lean, conditional.** [CountRange.fixed_bound](../lean/HistogramAIC/CountRange.lean)
+checks the numerical implication from the noise and training bounds.
+
 #### Why removing a small fraction of the bins hurts
 
 **Paper.** For each $c>0$ there is $\eta_c>0$ with
@@ -1254,7 +1704,9 @@ uniformly over the slopes in question. Multiply by $v\ge1/2$ and
 integrate at $P=p_z/v$ to obtain $d_c(z)-d_c(1)\ge K(1-z)$.
 
 Finally the set of $c$ with $1\in Z_c$ is relatively closed by
-continuity and misses $(0,1/50]$. If nonempty it has a least element.
+continuity and misses $(0,1/25]$ by the fixed fraction proof. The
+computer-assisted bound excludes $(0,1/12]$. If nonempty the set
+has a least element.
 Approach that point from below and choose any minimisers. They stay
 away from one by the uniform bound just proved and away from zero
 by Jensen's bound $d_c(z)\ge c^3/(12z^2)$. Any subsequential limit
@@ -1964,11 +2416,896 @@ loss is bounded above by $H$, proving necessity in (13).
 ### Remaining questions
 
 The threshold concerns the exact expected optimism for the whole
-list of empirical least-squares fits. Below the cube-root width,
-estimating the correction from one sample remains open. The
-[one-split result](one-sample-cic.md)
-uses a positive finite scaled width limit. For smoothed likelihood the
+list of empirical least-squares fits. [Section 9](#9-conditioning-on-extreme-spacings) handles
+$n^2w\le\log n$ with an observable correction. [Section 10](#10-one-feasible-score-for-every-width)
+gives one selection rule across all widths. For smoothed likelihood the
 [same equivalence fails](likelihood-count.md).
+
+## 9. Conditioning on extreme spacings
+
+**Paper.** The distinction is between short **fitted bins** and close
+**observations**. Recording the former removes the lower width restriction
+in (13). Even the locations and distances of all very close pairs of
+observations can miss a tie between two kinds of fit. An [AI referee](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d) checked both arguments. No human has read this.
+
+### A correction from short fitted bins
+
+**Paper.** Keep all the hypotheses of section 8, including the fit
+tolerance. Write $c_n=n^2w$, $b=\log n$, $h=b^{14}/n^2$. When
+$c_n\le b$, record from the fitted partitions $\hat\pi_k$ the vector
+$$
+ A_k=\sum_{I\in\hat\pi_k:\ |I|\le h}\frac{N_I^2}{n^2|I|}.
+$$
+Only widths and occupancies of short bins are needed, including
+singletons. Let $\mathcal G$ contain this vector. Allow any further
+information, for instance the positions of close observations. Use either
+of these corrections to the training cost $-Q_k$:
+$$
+ E[2(Q_k-P\hat g_k)\mid\mathcal G]
+ \qquad\text{or}\qquad 2A_k .
+$$
+When $c_n>b$ use the ordinary unconditional perfect correction of
+section 8. Both rules satisfy $E L_{\hat k}/E\min_k L_k\to1$ for
+**every** width sequence in section 8. On $c_n\le b$ alone the second
+rule is fully observable. Both logarithmic choices are asymptotic devices.
+For example one can cap $h$ at $n^{-8/5}$ without changing the eventual
+sequence. The record depends on the fits and need not be ancillary.
+
+**Proof.** It suffices to work along $c_n\le b$, by (13) on the
+complementary subsequence. Put $r_k=\min(k,n)$, $F=\max f$,
+$D=\int f^2$, and
+$$
+ U_k=Q_k-A_k-P\hat g_k .
+$$
+The scores with the common constant $D$ added differ from $L_k$ by
+$2(E[U_k\mid\mathcal G]-U_k)$ and $-2U_k$ respectively. Even if $w$
+is exponentially small, $|U_k|\le 1/h+F$ deterministically.
+
+Except on an event of probability $O(n^{-12})$, simultaneously for
+every interval of length $l$,
+$$
+ |P_n I-P I|\le C(\sqrt{lb/n}+b/n).
+$$
+Apply Bernstein on a mesh of step $n^{-3}$ and sandwich arbitrary
+intervals between grid intervals. For $l>h$ put $p=P I$, $u=P_n I$.
+The contribution to $U_k$ is $u(u-p)/l$. In absolute value it is at most
+$F|u-p|+(u-p)^2/l\le C b^{-12}$ for large $n$. For $l\le h$ the
+contribution is bounded by $Fu\le Cb/n$. Only occupied intervals
+contribute. Thus $|U_k|\le C r_k b^{-12}$.
+In particular, with
+$Z=\max_k |U_k|/r_k$ we have
+$Z\le C b^{-12}+C n^2 1_{\rm bad}$. For either rule the absolute
+score errors are bounded by
+$$
+ C r_k b^{-12}+V,\qquad
+ V=Cn^3(1_{\rm bad}+\Pr({\rm bad}\mid\mathcal G)),\qquad EV=O(n^{-9}).
+$$
+
+We also need a lower bound on loss at large counts. With probability
+$1-O(n^{-12})$, simultaneously for all counts,
+$$
+ L_k\ge a r_k/b-C_0
+$$
+for fixed $a>0,C_0<\infty$. Indeed divide the line segment into $n$
+equal cells. A positive fraction of their middle thirds are occupied
+in expectation by positivity of $f$, and with exponentially high
+probability by bounded differences. Pick one point per occupied third.
+For $3\le k\le1/(2w)$ centre width-$w$ bins on
+$j=\min(\lfloor(k-1)/2\rfloor,\lfloor\eta n\rfloor)$ such points
+for small fixed $\eta>0$. The centres are separated by at least
+$2/(3n)$ and at least $1/(3n)$ from either endpoint. Additional
+observations in these bins only increase the reward. Each gap including the
+ends exceeds $w$. Splitting gaps allows every count from $2j+1$ to
+at least $1/w-(j+1)$ by rounding down the gap capacities.
+Hence $Q_k\ge j/c_n-1/n$. For $k>1/(2w)$ the equal grid gives
+$Q_k\ge k/n-1/n$ since $N_I^2\ge N_I$. Use $L_k\ge Q_k-2F$ and
+enlarge $C_0$ for the first two counts.
+
+Consequently $r_k\le C b(1+L_k)$ on this event. Off it use $r_k\le n$,
+adding $Cn$ times its indicator to $V$, still with $EV=O(n^{-9})$.
+Comparison with hindsight $k^\circ$ now gives
+$$
+ 0\le L_{\hat k}-L_{k^\circ}
+ \le C b^{-11}(2+L_{\hat k}+L_{k^\circ})+2V.
+$$
+Absorb the selected loss and use $L_{k^\circ}\le D-1$. The expected
+regret is $O(b^{-11})$. On the lower bound event $k^\circ\le Cb$
+for large $n$, so $L_{k^\circ}\ge a'/b^2$ by projection on an interval
+where $|f'|$ is bounded below (sum the cubes of the piece lengths).
+This proves the ratio. In particular the proof never multiplies a
+small exceptional probability by $1/w$.
+
+### Raw close pairs can miss a tie
+
+**Paper.** Let $f(x)=1/2+x$. Record the unordered collection of all
+pairs of sample locations at distance at most $h$ as above, and all
+observations within $h$ of an endpoint. Call this record $\mathcal A$.
+It includes the short adjacent gaps with their locations, without
+global ranks. Set
+$$
+ H_j=1/(12j^2),\quad B_j=D-H_j,\quad
+ s=H_2-H_3=5/432,\qquad 1/(n^2w)=s+1/\sqrt n .
+$$
+Under section 8's fitting rules, adding the exact optimism conditional
+on $\mathcal A$ to $-Q_k$ gives **a strictly positive lower limit for expected
+regret** over all counts. The same conclusion holds if we condition only on
+whether the record at radius $500/n^2$ is empty.
+
+**Proof.** Let $E$ mean no pair or endpoint observation within
+$500/n^2$. Its probability tends to $\exp(-500D)>0$ by the pair
+calculation in section 8. We work on $E$, writing convergence there
+for convergence in probability given $E$. With probability tending
+to one there are no triples of span $h$ and no points within $h$
+of an endpoint, by $O(n^3h^2+nh)=o(1)$. Thus every short bin has
+reward at most $s+1/\sqrt n$ on this event. A doubleton earns at
+most $4/500<s$.
+
+For any fixed number of bins the broad bins ($l>h$) contribute to
+$Q_k$ their population reward $\sum p^2/l$ up to $o_p(1)$ uniformly,
+by the interval bound above. With $j$ broad bins this reward is at
+most $B_j+o(1)$, since the projection error on length $l$ is $l^3/12$
+and the omitted length is $O(h)$. Equality in the limit requires
+equal limiting lengths. Short bins contribute $o_p(1)$ to $P\hat g_k$,
+and the broad contribution differs from the population reward by
+$o_p(1)$.
+
+For two bins $Q_2\to B_2$ and $L_2\to H_2$. For three bins the
+contenders are three broad bins and a short middle singleton with
+two broad bins. Both have limiting reward $B_3=B_2+s$. All other
+patterns lose by a fixed gap, including a short end bin (empty)
+and a doubleton. To decide the tie let $g_j$ denote the population
+projection on $j$ equal bins and $\mathbb G_n=\sqrt n(P_n-P)$.
+The two suprema of training reward are respectively
+$$
+ B_3+2\mathbb G_n g_3/\sqrt n+o_p(n^{-1/2}),\qquad
+ B_2+s+(1+2\mathbb G_n g_2)/\sqrt n+o_p(n^{-1/2}).
+$$
+Indeed the broad cuts of near maximisers converge to the equal
+grid for the corresponding number of broad bins. On lengths bounded
+away from zero expand $u^2/l$ about $p$, with uniform remainder
+$O_p(1/n)$ by the empirical cdf bound. Stochastic equicontinuity
+of the empirical cdf replaces the linear term by its value at the
+limiting cuts. For the second lower bound centre a width-$w$ bin on
+the observation nearest $1/2$, at distance $O_p(1/n)$, isolated on
+$E$. The population reward changes by $O_p(1/n)$. These arguments
+hold on $E$ since it has positive limiting probability.
+
+In fact the sign determining the winning fit is asymptotically
+independent of the record in the following strong sense. For
+$Y_n=2\mathbb G_n(g_3-g_2)$,
+$$
+ \Pr(Y_n<1\mid\mathcal A)\to p_*=\Pr(N(0,4\,{\rm Var}_f(g_3-g_2))<1)
+ \quad\text{in }L^1,\qquad 1/2<p_*<1 .
+$$
+To see this, draw the multinomial counts on the fixed common
+refinement of the two grids. Fill each cell from its own independent
+iid stream with the within-cell law. Redraw just the counts independently,
+using the same streams from their starts. The new record is independent
+of the old $Y_n$, which depends only on the old counts. The records
+agree with probability tending to one. Indeed the expected number
+of changed points is $O(\sqrt n)$, and given both count vectors
+each such point has probability $O(nh)$ of entering either record
+by bounded within-cell densities and independence of distinct stream
+entries. Testing against arbitrary bounded functions of the record
+and applying the ordinary CLT proves the assertion. The same coupling
+works for the indicator of $E$.
+
+The tolerance $1/n$ cannot affect the limiting sign decision
+since the Gaussian limit has no atom at 1. Thus
+on $E$, $Q_3\to B_3$ and
+$$
+ L_3=H_3+2s\,1_{\{Y_n<1\}}+o_p(1).
+$$
+The errors here and for two bins vanish also in $L^1$ on $E$.
+Indeed with polynomially high probability all short bins contain at
+most a fixed constant number of points by the interval union bound
+$n\binom{n-1}{m-1}(Fh)^{m-1}$ for $m$ points (take $m=10$).
+Together with the broad bound this bounds $Q_2,Q_3$ by a constant,
+and on the exceptional set use $1/w=O(n^2)$.
+
+Since $E$ is observed under either conditioning, the corrected
+three-bin score plus $D$ tends on $E$ to $H_3+2s p_*>H_2$.
+Indeed this score is the conditional mean loss plus the conditional
+mean of $Q_3$ minus $Q_3$. The two-bin score plus $D$ tends to $H_2$.
+Thus CIC rejects three bins with probability tending to one on $E$.
+
+Finally, when $Y_n>1$ on $E$ the three-bin loss tends to $H_3$,
+separated from every other count. For four bins isolate a singleton
+near a third and retain three nearly equal broad bins. This gives
+$Q_4\ge B_3+s-o_p(1)$ with $B_3+s>B_4$, forcing at most three broad
+bins and $L_4\ge H_3+s-o_p(1)$ by the bound on $P\hat g_4$.
+For each fixed $k\ge5$ isolate singletons near both thirds and
+subdivide the broad bins as needed. Refinement increases or preserves
+reward, so $Q_k\ge B_3+2s-o_p(1)$ and
+$L_k\ge Q_k-D-o_p(1)\ge 2s-H_3-o_p(1)$ with $2s-H_3>H_3$.
+Only finitely many such bounds are needed. The isolation argument
+in the previous proof gives $L_k\ge a r_k-C_0$ here since $c_n$
+is bounded. One bin has loss $H_1$. The event $E\cap\{Y_n>1\}$
+has limiting probability $\exp(-500D)(1-p_*)>0$, proving the claim.
+
+## 10. One feasible score for every width
+
+**Paper.** The [spline rule for classes of partitions](class-rule.md)
+also selects among the histograms already fitted at each count. This
+closes the gap between the [split](one-sample-cic.md) and
+[short-bin](#a-correction-from-short-fitted-bins) rules for least-squares
+**risk attainment**. The correction targets the realised training gap
+up to a common term. Estimation of each unconditional mean optimism
+is a different question. An [AI referee](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d) checked this application. No human has read this.
+
+### Rule and guarantee
+
+**Paper.** Take $n\ge2$ iid observations from a fixed density
+$f\in H^1[0,1]$ with $f\ne1$ in $L^2$. Use the absolutely continuous
+representative. This includes every density in section 8. Use any
+$0<w_n\le1$. At each feasible count keep the full-sample fit $\hat g_k$
+from section 8. The same rule works for any nonempty finite list of
+measurably chosen empirical histograms of the full sample with finite
+expected minimum loss. In particular one may include equal grids and
+several different minimum widths. Use the usual half-open bins.
+
+Compute **one** pilot $q$ on the whole sample. Project the empirical
+measure onto continuous linear splines on $J$ equal intervals, for
+$J=1,2,4,\ldots$ up to $n^{1/3}$. Choose the first minimum of
+$\int q_J^2-(2/n)\sum_i q_{J,-i}(X_i)$, where the deleted estimate
+uses the same $J$ and the other $n-1$ observations. See
+[the implementation of the pilot](linear-time-sharp.md#one-pass-for-all-cross-validation-scores).
+For $Q_k=\int\hat g_k^2=P_n\hat g_k$ minimise
+$$
+ -Q_k+\underbrace{2\big(Q_k-\langle q,\hat g_k\rangle\big)}
+                  _{\widehat O_k}
+ =\|\hat g_k-q\|_2^2-\|q\|_2^2 .
+$$
+The first term on the left is the training contrast. In the realised
+optimism $2(Q_k-\langle f,\hat g_k\rangle)$ we have replaced $f$ by
+$q$. The resulting penalty can be signed. It is the **difference**
+between two penalties that matters. Its error for candidates $j,k$ is
+$2\langle f-q,\hat g_j-\hat g_k\rangle$.
+
+In particular the error in **every** penalty difference is bounded by
+$2\|q-f\|_2(\sqrt{L_j}+\sqrt{L_k})$. This verifies
+[the comparison condition](#definition-and-a-sufficient-condition-for-cic-attainment)
+with $Z_n=2\|q-f\|_2$.
+
+For any measurable minimiser $\hat k$, writing $L_k=\|\hat g_k-f\|_2^2$,
+$$
+ \boxed{\frac{E L_{\hat k}}{E\min_k L_k}\longrightarrow1},
+ \qquad
+ \frac{L_{\hat k}}{\min_k L_k}\longrightarrow1
+ \quad\text{in probability}.
+$$
+The bounds are uniform over the candidate lists for fixed $f$. For the
+second ratio assign value one on a zero denominator. For $f=1$ retain
+only the additive root risk bound below, since one bin fits exactly.
+
+### Why the list may depend on the observations
+
+**Proof.** The [class theorem](../lean/ClassRule/Trees.lean) indexes
+fixed partitions. Here the cutpoints in the list can be random real
+numbers. Its deterministic argument still works. Put $e=\|q-f\|_2$
+and $M=\min_k L_k$. On each sample, simultaneously for every candidate,
+$$
+ \big|\|\hat g_k-q\|_2-\sqrt{L_k}\big|\le e ,
+ \qquad
+ \sqrt M\le\sqrt{L_{\hat k}}\le\sqrt M+2e .
+$$
+Compare the winner and the hindsight minimiser using the first
+inequality twice. Thus
+$$
+ 0\le \sqrt{E L_{\hat k}}-\sqrt{E M}\le 2\sqrt{E e^2}
+ =o(n^{-1/3})
+$$
+by Minkowski and the [spline pilot bound](../lean/LinearTime/Choice.lean)
+(Lean, `LinearTime.risk`). This step needs neither independence nor a bound on
+the number of candidates.
+
+Every listed loss is at least the sample infimum over **all** finite
+real partitions with empirical heights. Even if the cut convention
+differs, move each interior cut by an arbitrarily small amount to
+preserve its allocation. Almost surely there are no tied observations
+or observations at 0 or 1. Losses converge as the shifts vanish.
+For nonuniform $f$ this infimum
+is at least $a_f n^{-2/3}$ with probability $1-O_f(n^{-2})$ for some
+$a_f>0$ (Lean, [oracle_floor](../lean/Threshold/Enough.lean)).
+Hence $E M\ge (a_f-o(1))n^{-2/3}$, proving the first ratio.
+On the same high probability event the relative error in every root
+loss is at most $n^{1/3}e/\sqrt{a_f}=o_p(1)$, proving the second.
+In particular the rule matches perfect CIC in expected loss wherever
+(13) gives efficiency, and still attains hindsight where (13) fails.
+
+### Computing the score
+
+Use [cic_scores](../sim/linear_time/fit.py) on a sample in $[0,1)$ and a list of
+edge arrays, one per fitted histogram, including 0 and 1. Choose the
+smallest returned squared distance. The code integrates exactly up to
+floating-point arithmetic by splitting at the union of the spline knots
+and the supplied edges. Only the integration uses this refinement.
+The empirical heights stay on the original bins. The scorer assumes
+the fits have already been computed. The theorem gives no work bound
+for generating the entire list, which can be very large for tiny $w$.
+
+## 11. Perfect correction, attainment and the cost of fitting first
+
+**Paper.** Use exactly the sampling, smoothness, fitting and tolerance
+assumptions of [section 8](#8-the-threshold-for-perfect-cic), in
+particular $0<w=o(n^{-1/3})$. Keep **only** one ordinary least-squares
+fit per count. Let $R_{\rm perf}$ and $S_n$ be the expected squared losses
+of perfect CIC and the [spline rule](#10-one-feasible-score-for-every-width).
+Write $H_n=E\min_k L_k$ for the count oracle and $B_n$ for the
+expected loss of the [unrestricted partition oracle](../entries/oracle-loss.md).
+The latter keeps empirical heights but can move every cut using $f$.
+[Two AI referees](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d) checked this synthesis. No human has read this.
+
+* **Perfect correction.** $R_{\rm perf}/H_n\to1$ exactly when $n^2 w\to\infty$.
+* **Attainment.** $S_n/H_n\to1$ for every $w=o(n^{-1/3})$. Hence
+  $\limsup S_n/R_{\rm perf}\le1$, with $S_n/R_{\rm perf}\to1$ exactly when
+  $n^2 w\to\infty$. These are comparisons of expected losses.
+* **Cost of fitting first.** $H_n/B_n\to\infty$. Even the equal grid
+  with $\lfloor n^{1/3}\rfloor$ bins obeys the width constraint and
+  beats every selector on this list by a diverging factor in mean loss.
+  Furthermore $H_n\to0$ exactly when $n^2w\to\infty$.
+
+Thus when perfect CIC fails to attain the count oracle, even the best
+selection on this list fails to be consistent along some subsequence.
+In the [general factorisation](#which-properties-belong-to-the-search)
+the selection cost can approach one while the cost of fitting first diverges.
+For example take $f(x)=1/2+x$ and $w=n^{-3/2}$. By the
+[power law in section 8](#8-the-threshold-for-perfect-cic),
+$R_{\rm perf}\sim S_n\sim H_n\sim (24^{2/3}/12)n^{-1/3}$.
+The equal grid above has risk asymptotic to $(13/12)n^{-2/3}$,
+by adding $1/(12k^2)$ and $(k/n)(1-\sum_I P(I)^2)$.
+Thus either CIC risk divided by the equal-grid risk is asymptotic
+to $(24^{2/3}/13)n^{1/3}$.
+
+**Proof.** The first two assertions follow from (13), section 10 and
+$R_{\rm perf}\ge H_n$. For the last one it suffices to prove
+$n^{2/3}H_n\to\infty$ and the consistency claim. The density is
+Lipschitz, so the displayed grid has squared bias $O(k^{-2})$ and
+integrated variance at most $k/n$. Its width exceeds $w$ eventually.
+The unrestricted oracle can use this grid too.
+
+If $n^2w$ stays bounded, the [isolation argument](#a-correction-from-short-fitted-bins)
+gives $L_k\ge a\min(k,n)-C$ simultaneously with probability tending
+to one. Indeed the bound there uses $j/(n^2w)$ for $j$ isolated
+points, and $k/n$ for $k>1/(2w)$. For $n^2w\le M$ both give the stated linear bound after adjusting constants.
+Hindsight can take one bin, so its count is bounded on this event.
+Projection on a sloping interval then bounds its loss away from zero.
+
+Suppose $n^2w\to\infty$. Pass from any subsequence to a further one
+where $\log^+(1/m)/\log n$ converges, with $m=nw$.
+
+1. At limit zero use [section 7](#7-perfect-cic-below-the-cube-root-width)
+   after taking a limit of $m/\ell$, $\ell=\log(n^{-1/3}/w)$.
+   Then $H_n\sim r_*(\Lambda/n)^{2/3}$ with $r_*>0$.
+   In the [scale equation](fit-then-count.md#5-the-least-squares-count-curve-in-mean)
+   $m\psi(t_1/m)=\ell$, $\Lambda=t_1^2/m$. Since
+   $\psi(s)\le s^2/2$ for $s\ge0$, $\Lambda\ge2\ell\to\infty$.
+   Also $\Lambda=n^{o(1)}$ by the three scale formulas there,
+   since $\ell=O(\log n)$ and $1/m\le n^{o(1)}$.
+2. At positive limit use [the sparse count curve](fit-then-count.md#6-sparse-counts-and-exceptional-clusters),
+   passing to limits of the cluster scales. Then
+   $H_n\sim r_*(n^2w)^{-2/3}$ for a positive subsequence constant,
+   so $n^{2/3}H_n\sim r_*m^{-2/3}\to\infty$.
+
+Both cases give $H_n\to0$. Every subsequence has a further subsequence
+with $n^2w$ bounded or tending to infinity, which completes the proof.
+The restriction to the original list matters. Adding the one equal
+grid to the candidates already gives the spline rule risk $O(n^{-2/3})$
+by section 10.
+
+## 12. Subsampling with a correction for short fitted bins
+
+**Paper.** One split suffices without a pilot. Use nearly all the
+observations for the training block. This keeps the count and width
+unchanged, even at a transition where a particular cluster size first
+affects risk. At the smallest widths charge short fitted bins directly
+on the full sample and estimate only the remaining gap on the split.
+No AI agent has refereed this section and no human has read it.
+
+### Rule
+
+Take the iid density and least-squares fitting assumptions of section 8,
+including the one-unit total tolerance at **each** sample size. The
+following works for every $0<w=w_n\le1$ if $f$ is positive, nonconstant
+and $C^1$ on $[0,1]$. For $w=o(n^{-1/3})$ the piecewise smoothness
+in section 8 suffices. Use just the fitted list in section 11.
+
+For $n\ge3$ reserve $v=\lfloor n/\log n\rfloor$ observations for
+validation and use $b=n-v$ for training, with indices fixed in advance.
+Write $P_V,P_b$ for their empirical laws. Fit on the training block
+alone and on the full sample, both at the **same** $k,w$ for every
+feasible count. Put
+$$
+ u=\begin{cases}
+ 1/n & n^2w\le n^{1/8},\\
+ 0 & n^2w>n^{1/8}.
+ \end{cases}
+$$
+Write $Q_k=\int\hat g_{n,k}^2$. Let $A_k$ sum $N_I^2/(n^2|I|)$ on full-sample fitted bins
+of length at most $u$. Let $g_{b,k}^{>u}$ be the training histogram
+set to zero on its own bins of length at most $u$. Select a measurable
+minimum of
+$$
+ \boxed{\quad -Q_k+2A_k+2(P_b-P_V)g_{b,k}^{>u}.\quad}
+$$
+Return the corresponding **full-sample** fit. For $u=0$ the correction
+is unbiased for the mean optimism at size $b$. For $u>0$ the validation
+term targets only the contribution from the longer training bins.
+There is no claim of conditional unbiasedness given the full fit.
+The cutoff and validation size are theoretical choices.
+
+[split_cic_scores](../sim/linear_time/fit.py) takes the unsorted sample,
+the width and a function returning fitted partitions in count order.
+It reserves the last $v$ observations before sorting, calls the supplied
+optimiser twice and returns the full partitions and scores. Take the
+partition at the smallest score. The guarantee concerns the entire
+list. Generating it may be impractical at tiny widths.
+
+**Attainment.** With $H_n=E\min_k L_k$ the selected expected loss
+satisfies $E L_{\hat k}/H_n\to1$. For $w=o(n^{-1/3})$ the cost of restricting
+the list in section 11 still applies. The [balanced split](one-sample-cic.md)
+at a fixed cube-root constant uses a different transfer of counts.
+
+### Very small widths
+
+Write $r_k=\min(k,n)$. Use the interval Bernstein event in section 9
+on all three samples. The simultaneous concentration events below can be
+taken with failure $O(n^{-12})$ by increasing constants. In particular
+for empirical mass $p'$ in any of these samples and interval mass $p$
+of length $l$,
+$$
+ |p'-p|\le C(\sqrt{l\,a}+a),\qquad a=(\log n)^2/n.
+$$
+For $l>1/n$, the empirical height on either fitting sample is at most
+$C(1+a/l)$ and its product with any such mass error is at most
+$\epsilon_n=C(\log n)^4/\sqrt n$. For $l\le1/n$ the empirical mass
+is $O(a)$. Here $\hat g_k$ denotes the full fit. Thus $|Q_k-A_k-P\hat g_k|\le C r_k\epsilon_n$ and
+$|(P_b-P_V)g_{b,k}^{>u}|\le C r_k\epsilon_n$. Only occupied bins
+matter and the omitted part of $P\hat g_k$ is bounded by $\max f$
+times the omitted mass. The score plus $\int f^2$ therefore differs
+from $L_k$ by at most $C r_k\epsilon_n$. Even on failure the error is
+$O(n)$ since all long-bin heights are at most $n$ and the short
+quadratic terms cancel.
+
+The [isolation bound](#a-correction-from-short-fitted-bins) now gives
+$r_k\le C n^{1/8}(1+L_k)$ with the same failure probability. Indeed
+$w\le n^{-15/8}$ leaves room for the same construction and each
+selected point earns at least $n^{-1/8}$. Off this event use $r_k\le n$.
+Comparison with hindsight and absorption as in section 9 give expected
+regret $O(n^{1/8}\epsilon_n+n^{-11})$. The one-bin competitor bounds
+the hindsight count by $C n^{1/8}$ on the good event. Hence the sloping
+interval gives $H_n\ge c n^{-1/4}$, enough for the ratio.
+
+### What a vanishing validation fraction preserves
+
+Henceforth $n^2w>n^{1/8}$. Work in **total** units and use subscripts
+$n,b$ for the two fits. For $a=n,b$ put
+$S_{a,k}=a[R_a(\hat g_{a,k})-R_a(f)]$,
+$D_{a,k}=a\|\hat g_{a,k}-f\|_2^2$. After subtracting terms common to
+all candidates the score times $n$ is
+$$
+ C_k=S_{n,k}-(n/b)S_{b,k}+(n/b)D_{b,k}+V_k,\qquad
+ V_k=2n(P-P_V)(\hat g_{b,k}-f).
+ \tag{19}
+$$
+In particular the validation fluctuation acts on the **error** of the
+training fit. Another useful inequality is
+$$
+ E S_{n,k}-(n/b)E S_{b,k}\ge -n/b .
+ \tag{20}
+$$
+Average the training contrast of a fixed full fit over uniform
+$b$-subsets of the full data. On each subset, refitting the heights
+and optimising the cuts can only improve it up to $1/b$. The same
+averaging holds for the reference $f$. Take expectations. Exchangeability
+gives the training-block law, even for a rule depending on input order
+by taking each subset in original order.
+
+First suppose $w=o(n^{-1/3})$. Write $m=nw$ and pass to subsequences
+as in section 11. Use $d,\Lambda,T=d\Lambda=n/d^2$ from the applicable
+count theorem there. On every compact positive range of $k/d$,
+$$
+ E\max_k\frac{|S_{n,k}-(n/b)S_{b,k}|
+             +|D_{n,k}-(n/b)D_{b,k}|}{T}\to0 .
+ \tag{21}
+$$
+Indeed the two compact count curves have the same continuous limits.
+In the [first regime](fit-then-count.md#statement-and-consequences)
+$m_b/m\to1$ and $\ell_b=\ell+o(1)$, so each of the three scale
+formulas gives $\Lambda_b/\Lambda\to1$ and the same profile.
+In the [polynomially sparse regime](fit-then-count.md#6-sparse-counts-and-exceptional-clusters)
+$\Lambda=1/m$, $d=(n^2 w)^{1/3}$, and every fixed cluster scale
+$n m^{i-1}/d$ changes by a factor $(b/n)^{i-2/3}\to1$.
+Thus the exceptional intensity is preserved too. In both cases
+$d_b/d,T_b/T\to1$. Enlarge the compact slightly and use uniform
+continuity and the compact convergence in mean. The two samples may
+overlap. For $n^{1/3}w\to c\in(0,\infty)$ use instead section 6
+with $d=T=1/w$ and compacts $[\delta,1]$ in $kw$, including saturation.
+This proves (21) there too.
+
+### Bounds for transferring the selected count
+
+Here are details to justify using (21) at a random minimiser. In
+these regimes $T\gtrsim n^{1/3}$ and $1/w\le n^2$. All costs and
+losses in (19) are bounded by $O(n^3)$ even on exceptional samples.
+In the estimates below either fitting sample can be used, with its
+own size and scales, comparable to the full ones. We show, with
+failure $O(n^{-12})$, the following three facts.
+
+1. $C_k\ge (n/b)D_{b,k}-o(1)(T+D_{b,k})$ simultaneously.
+2. At $j$ nearest to $d$ (rounded down if necessary for feasibility),
+   $C_j\le C T$ for a fixed constant.
+3. For each fixed $A$, $D_{b,k}\le AT$ forces $k/d$ into a fixed
+   compact positive range.
+
+Conditional on the training block, Bernstein and a union bound give
+$$
+ |V_k|\le C\{\sqrt{D_{b,k}}\log n+
+             (1+\|\hat g_{b,k}\|_\infty)\log^2 n\}.
+$$
+The variance uses $\int(\hat g_{b,k}-f)^2 f\le(\max f)D_{b,k}/b$.
+Interval Bernstein bounds the height by $C(1+\log n/m)$.
+Thus $|V_k|=o(1)(T+D_{b,k})$ uniformly. Indeed when
+$1/m\le n^{o(1)}$ this is immediate, and otherwise
+$T=d/m$ with $d>n^{1/24}$.
+
+**Polynomially sparse case.** Put $Q_k^0=d^3/k^2+\min(k,n)$.
+By [the simultaneous bounds](fit-then-count.md#bounds-valid-over-the-entire-fitted-list),
+$mD_k\asymp Q_k^0$ and $m|S_k|\le C Q_k^0$. Also
+$$
+ m|S_k-E S_k|\le C(1+\sqrt{Q_k^0\log n})
+$$
+simultaneously. This is the sign-exchange proof of (14) before
+integration. Use its Lipschitz constant $C\sqrt{Q_k^0}/m$ in the
+median tail bound of (11), sum over $n^2$ counts and centre using
+an independent copy as there, starting with arbitrarily large
+failure exponent. Since $Q_k^0\gtrsim d>n^{1/24}$ the fluctuations
+are $o(Q_k^0/m)$. Now (20) proves fact 1. At $j$, $Q_j^0=O(d)$,
+giving fact 2. And $Q_k^0=O(d)$ forces $k\asymp d$ since $d=o(n)$,
+giving fact 3.
+
+**Remaining count curves.** Now $1/m\le n^{o(1)}$. The argument of
+(11) applies also at the cube-root scale since $nw^2=O(n^{1/3})$.
+Writing $R_k^0=n/k^2+k$, its simultaneous conclusion is
+$|S_k-E S_k|=o(R_k^0)$, since $R_k^0\gtrsim n^{1/3}$.
+
+We use [the cross term bound (8)](fit-then-count.md#uniform-control-of-the-cross-term)
+with $Z=O(1)$ at the stated high probability. To see this, Poissonise
+at the sample size. The cell oscillations $R_i$ there are independent
+and have bounded moments of every fixed order by the same cell argument
+(Poisson Bernstein for the count). For $p$ a fixed positive integer,
+the centred average of their squares has $2p$-th moment $O(n^{-p/3})$,
+by expansion since each surviving index occurs at least twice.
+Choose $p$ large, then condition on the total at cost $O(\sqrt n)$.
+In particular
+$$
+ -S_k\le D_k+C n^{1/3},\qquad
+ D_k\le 2 S_k+3N_k+C n^{1/3},
+$$
+using $S=B-N+2X$, $D=B+N$ and absorbing the cross term into $B$.
+The projection bound gives $n/k^2\le C D_k$. The equal-bin trial
+gives $E S_k\le Cn/k^2-k+C$ as in section 7. Consequently
+$R_k^0\le C(D_k+T)$ by absorption. This bound on the training block
+controls both samples' training fluctuations since their $R_k^0$
+are comparable. Together with (20) this proves fact 1.
+
+For fact 2 we need the noise $N$ at count $j$ bounded by $C T$ with
+high probability, not just in mean. At the cube-root scale all bin
+lengths are at least a fixed multiple of $n^{-1/3}$. Split their
+centred counts over the cells defining $Z$. Cauchy–Schwarz costs at
+most $C n^{1/3}|I|$ touched cells per bin and only boundedly many
+bins touch each cell, so $N\le C n^{1/3}Z$.
+
+Below that scale let $W$ be the supremum of $N$ over partitions
+with $j$ bins and widths at least $w/2$, restricting interior cuts
+to rationals. This dominates the fitted noise by approximation with
+the same allocations. We have $E W=O(T)$ by the [single-bin scan and
+long-bin bounds](fit-then-count.md#scanning-a-single-bin-or-two-touching-bins)
+at width $w/2$. Indeed $\ell$ changes by $\log 2$, $m$ halves, so
+the three scale formulas change $d,\Lambda$ by bounded factors.
+The long bins cost $o(T)$ in mean and the short bins cost at most
+$Cj\Lambda$ plus a remainder of mean $o(T)$.
+
+For clarity, the sign argument for $W$ uses the representation
+$$
+ W=\sup_{\pi,u}\{2\textstyle\sum_I u_I(N_I-nP(I))
+                       -n\sum_I |I|u_I^2\},
+$$
+with optimising heights $u_I=(N_I-nP(I))/(n|I|)$ for each partition.
+On two good samples from (11) the maximum for each partition is
+at most $CMj$, $M=(1+1/m)\log^2 n$, by interval Bernstein. Each
+pooled count is at most $CMn|I|$. Freeze the pairs and keep the
+optimising heights of **each** partition from every good sign vector.
+For any retained step function $u$, the sum of its squared values
+on the pool is at most $CMn\sum |I|u_I^2\le CM^2j$.
+The supremum of the corresponding affine functions of variable signs
+is convex, $CM\sqrt j$-Lipschitz, and agrees with $W$ at every good
+sign vector. Use zero if none are good. The rational cuts and finite
+sign cube give measurability. The median bound and centring step of
+(11) apply verbatim
+since $W=O(n/w+n)$ deterministically. Thus
+$W\le E W+CM\sqrt{j\log n}=O(T)$ with the required probability,
+as $j=O(T)$ and $M=n^{o(1)}$.
+
+At $j$, $R_j^0=O(T)$ and $E S_j=O(T)$ in absolute value by the
+compact curves. Hence $|S_j|+D_j=O(T)$ on both samples by the noise
+bound and the preceding inequalities. This proves fact 2.
+
+For fact 3 the projection bound excludes $k/d$ near zero. At the
+cube-root scale this suffices. Below it, $D_k\le AT$ implies
+$S_k\ge-AT-C n^{1/3}$ and $R_k^0=O_A(T)$. Concentration therefore
+gives $E S_k\ge-C_A T$ at any such index. But at $\lceil Ld\rceil$
+the mean divided by $T$ tends to $s(L)$, tending to minus infinity
+as $L$ increases. Every count from there through $1/(2w)$ can refine
+this trial, so its mean training cost is at most one unit higher.
+Above $1/(2w)$, $k/T\to\infty$ uniformly by
+$1/(wT)=e^\ell/\Lambda^{2/3}\to\infty$. This contradicts the bound
+on $R_k^0$. Apply this argument on the training block to finish.
+
+### From the bounds to attainment
+
+Facts 1–3 put the selected count in a fixed compact range with failure
+$O(n^{-12})$. Enlarge that range to include a deterministic count
+approaching a minimum of the limiting loss curve. On this compact,
+(19), (21) and the validation bound give
+$E\max_k |C_k-D_{n,k}|=o(T)$, using compact convergence in mean for
+$D_{b,k}$ and the polynomial bound on exceptional samples. Comparing
+to the deterministic competitor costs at most twice this error plus
+$O(n^3 n^{-12})$ in expectation. Its expected loss and $H_n$ share
+a positive leading constant in $T/n$ units by the count theorems.
+This proves the ratio on every extracted subsequence. On these
+compacts the split penalty also estimates **differences** in full
+mean optimism. For $p_k=2(P_b-P_V)\hat g_{b,k}$,
+$$
+ E\max_{j,k}|(p_k-p_j)-(O_n(k,w)-O_n(j,w))|=o(T/n).
+$$
+Indeed $n[p_k-2(P_b-P_V)f]=C_k-S_{n,k}$. The latter has the same
+compact limit in mean after scaling as $D_{n,k}-S_{n,k}$, whose
+expectation is $nO_n(k,w)$. Subtraction cancels the common term,
+which need not itself be negligible.
+
+### Wider bins
+
+If $n^{1/3}w\to\infty$, put $T=nw^2\gg n^{1/3}$. On the same good
+events $N\le C n^{1/3}Z$ for every partition as above and
+$|X|\le o(1)(T+B)$ by (8). An equal grid at $\lfloor1/w\rfloor$
+has $B=O(T)$, while every candidate has $B\ge cT$ by projection.
+For either fitted list $D_k=B_k+o(T)$ and $S_k=B_k+o(1)(T+B_k)$
+uniformly. In fact for the split correction only $D_{b,k}-S_{b,k}$
+is needed. At each $k$, the training fit has $B_{b,k}\le C n/k^2$
+by comparing its score with the equal grid at $k$ and absorbing
+the cross term. Thus $B_{b,k}\le C B_{n,k}$. By (19) and Bernstein
+as above $|C_k-D_{n,k}|\le o(1) D_{n,k}$ simultaneously. Comparing
+to hindsight and paying the polynomial bound on the exceptional
+event proves the result, including widths bounded away from zero.
+Every subsequence admits a further one with a fixed branch of the
+cutoff and a limit of $n^{1/3}w$ in $[0,\infty]$, so the arguments
+also cover oscillating widths.
+
+## 13. What carries over to variable selection?
+
+A penalty can estimate the full cost of searching within each model
+size and attain hindsight over sizes, yet leave a logarithmic risk
+gap to another search on the same data. The example below has
+known noise variance and no density estimation.
+
+### Connections with model selection
+
+* Arlot's [ideal penalty, equation (3)](https://arxiv.org/pdf/0906.3124#page=9)
+  is the realised $\Delta_k$ of [section 1](#definition-and-a-sufficient-condition-for-cic-attainment).
+  Perfect CIC uses its expectation. Arlot's [Theorem 1, (8)–(9)](https://arxiv.org/pdf/0906.3124#page=14)
+  already compares resampling penalisation to same-sample hindsight
+  in histogram regression under regularity assumptions on the model
+  collection. Our count index includes the search over cut positions.
+  Tibshirani and Rosset's [excess optimism,
+  Theorem 1 and Remark 2](https://arxiv.org/pdf/1612.09415#page=7)
+  concerns the additional tuning step and compares to the best
+  **fixed** tuning parameter. Here hindsight can vary with the sample.
+* Scoring by a pilot resembles [predictive projection, section 3.3
+  of Piironen, Paasiniemi and Vehtari](https://arxiv.org/pdf/1810.02406#page=12).
+  They project reference predictions into submodels. Here we rank
+  already fitted predictions and keep their original coefficients.
+* The divergence identity used in [the two likelihood perturbations](likelihood-count.md#consistency-of-the-random-correction)
+  has the form of [Bellec and Zhang, equation (2.15)](https://arxiv.org/pdf/1811.04121#page=9)
+  with $\psi=-\log\rho$. Their formula uses smooth compactly supported
+  fields in Euclidean space. Our integration by parts uses tangency
+  on the faces of the ordered simplex. We differentiate the motion
+  of the observations. A discontinuous best subset fit, for example,
+  need not satisfy the Lipschitz assumption in their SURE tuning
+  theorem (Theorem 3.7).
+
+### Best subsets can miss a detectable pair
+
+**Paper.** Let $p$ tend to infinity through even integers. Observe
+$Y\sim N(\theta,I_p)$ with a known partition into disjoint pairs.
+One unknown pair has both means $\sqrt{a\log p}$ for fixed $1<a<2$,
+all others zero. Let $g_k$ keep the $k$ largest absolute coordinates
+of $Y$ and zero the rest, $0\le k\le p$. These are the ordinary
+best subset fits. Let $q$ keep just the pair of largest Euclidean
+norm. Use total squared loss, training score
+$T(g)=\|g\|^2-2Y^\top g$ and penalties
+$$
+ C_k=2E[(Y-\theta)^\top g_k],\qquad
+ \widehat C_k=2(Y-q)^\top g_k .
+$$
+With $\hat k$ minimising training score plus the corresponding
+penalty and ties resolved measurably, we have
+$$
+ E\max_{1\le k\le p}|\widehat C_k/C_k-1|\to0,\qquad
+ E\|g_{\hat k}-\theta\|^2\sim E\min_{0\le k\le p}\|g_k-\theta\|^2
+ \sim 2a\log p,\qquad E\|q-\theta\|^2\to2 .
+$$
+Both corrections vanish at zero. The pilot uses the pairing but
+needs neither $a$ nor the active location. No AI agent has refereed
+this argument and no human has read it.
+
+Here $C_k$ is twice the covariance degrees of freedom. [Tibshirani,
+Theorem 2](https://arxiv.org/pdf/1402.1920#page=6) calculates this
+quantity for a fixed price in orthogonal regression. [Tian, Hurvich
+and Simonoff, Theorem 2 and Corollary 2.1](https://arxiv.org/pdf/1911.10191#page=18)
+compare heuristic and covariance degrees of freedom at prescribed size
+under the null with $k=\lfloor px\rfloor$. Here the signal is
+nonzero and the random correction is controlled over the whole
+path. The group search is related to the support recovery problem
+of [Butucea, Mammen, Ndaoud and Tsybakov, section 4](https://arxiv.org/pdf/2112.15042).
+
+**Proof.** Put $L=\log p$. For $1<b<a$ the largest null pair
+squared norm exceeds $2bL$ with probability at most $p^{1-b}$
+by the $\chi^2_2$ tail. The signal pair falls below that level
+with polynomially small probability by projection onto its mean
+direction. Since $E\max_i |Y_i|^4=O(L^2)$ by Gaussian tails,
+Cauchy–Schwarz gives $E\|q-\theta\|^2=2+o(1)$.
+
+Conversely take $a<d<2$. With probability tending to one both
+signal magnitudes are below $\sqrt{dL}$ and more than $L^2$
+noise magnitudes exceed it. Indeed the latter count has mean
+of order $p^{1-d/2}/\sqrt L$ and variance at most its mean.
+Then including a signal costs at least $dL^3$ in noise alone.
+Omitting both costs at least $2aL$, attained at zero. This proves
+the hindsight equivalent. Since $T(g_k)+\widehat C_k$ ranks by
+distance to $q$, the [root risk bound](#why-the-list-may-depend-on-the-observations)
+proves pilot attainment.
+
+Write $S_k=\|g_k\|^2$ and $m_k=E S_k$. For $k\ge1$,
+$m_k\gtrsim k+L$ by comparison with a fixed subset and the noise
+maximum. Although $g_k$ jumps, $\sqrt{S_k}$ is 1-Lipschitz as a
+maximum of projection norms. Gaussian concentration gives
+$$
+ P\left(\max_{k\ge1}
+ \frac{|\sqrt{S_k}-E\sqrt{S_k}|}{\sqrt{m_k}}>t\right)
+ \le 2\sum_{k=1}^p e^{-t^2m_k/2}.
+$$
+For every $t>0$ the sum vanishes, and for $t\ge1$ it is bounded
+by $C e^{-c t^2}$ by geometric summation. Thus the maximum tends
+to zero in $L^2$. Since $\operatorname{Var}\sqrt{S_k}\le1$ by
+Gaussian Poincaré, squaring gives
+$E\max_{k\ge1}|S_k/m_k-1|\to0$.
+
+Also $E\max_{k\ge1}|\theta^\top g_k|/m_k\to0$. The numerator is
+bounded by $2\sqrt{aL}\max_i|Y_i|$, of second moment $O(L^2)$,
+and vanishes for $k\le L^2$ on the preceding noise event. For
+$q-\theta$ in place of $\theta$ use Cauchy–Schwarz and
+$E\max_{k\ge1} S_k/m_k^2=O(1/L)$. Hence both $C_k/(2m_k)$
+and $\widehat C_k/(2m_k)$ converge uniformly to one in mean,
+proving the correction claim.
+
+Finally $T(g_k)=-S_k$. A positive perfect-CIC winner must have
+$S_k\ge C_k\ge 3m_k/2$ eventually. Gaussian concentration and
+tail integration give
+$\sum_{k\ge1}E[S_k\,1_{\{S_k\ge3m_k/2\}}]\le
+C\sum_{k\ge1}m_k e^{-c m_k}=o(1)$.
+Minkowski now proves perfect attainment. Adding just the pair
+fit to the list lets the pilot score return $q$ itself, removing
+the logarithmic gap without changing its correction formula.
+
+### Is this a sieve problem?
+
+A sieve approximates the parameter space by simpler spaces on which
+one can optimise the empirical criterion. See [Chen's survey](https://doi.org/10.1016/S1573-4412(07)06076-X).
+For nested sieves, increasing the index allows more fits. It need
+not preserve a particular fit as a training winner. A penalty
+constant within each sieve can only choose among those winners.
+
+In fact, suppose row $k$ contains fits $g_{ku}$ indexed by
+structure $u$, and training retains the smallest $T_{ku}$.
+Then even with data-dependent $p_k$,
+$$
+ \min_k\{\min_u T_{ku}+p_k\}=\min_{k,u}\{T_{ku}+p_k\}.
+$$
+Computing the two minima in sequence costs nothing. The restriction
+is that the correction cannot change the ranking **within** a row.
+To preserve a promising runner-up one can keep more candidates,
+split a row into finer indices, or change the fitting objective.
+
+There are two possible losses here. In the [pair example](#best-subsets-can-miss-a-detectable-pair)
+the sieves $\{g:\|g\|_0\le k\}$ are nested. The pair fit is
+already the least-squares fit on one two-coordinate support.
+With high probability it disappears when we keep just the training
+winner over supports of size two. In a single chain of linear subspaces, retaining one
+projection per dimension discards no competing subspace at that
+dimension. The chain itself can still be badly ordered.
+
+**Paper.** Even two dense nested linear sieves with the *same union*
+can have very different hindsight risks. This argument is unrefereed.
+No human has read it. Observe independent
+$Y_i=\theta_i+Z_i/\sqrt n$, $i\ge1$, with $Z_i$ standard normal
+and $\theta\in\ell^2$. Fix two coordinate orders in advance.
+
+* A uses the natural order.
+* B alternates the powers of two starting at 1 with the remaining
+  positive integers, each group in increasing order.
+
+At sample size $n$ restrict each order to $\{1,\dots,n\}$ before
+taking prefixes of length $1\le k\le n$. Each fit keeps the
+observations in the prefix and sets the rest to zero. Both paths
+use the same $n$ observations, have the same terminal space, and
+contain every fixed prefix of their infinite order eventually.
+The union of either infinite chain is the set of finitely supported
+sequences.
+
+Use squared error and $T(g)=\|g\|^2-2Y^\top g$. For either order
+the perfect correction is the feasible $2k/n$ by direct expectation.
+For any fixed signal with $\theta_{2^j}=\pm 2^{-j/2}$ for $j\ge0$
+and all other coordinates zero, the expected hindsight losses satisfy
+$$
+ H_A\asymp n^{-1/2},\qquad H_B\asymp (\log n)/n .
+$$
+Perfect CIC attains hindsight separately on A, on B and on their
+combined list. Thus even hindsight on A loses a factor of order
+$\sqrt n/\log n$ to a feasible procedure searching both orders.
+The latter uses neither the signs nor an indication of which order
+is better.
+
+**Proof.** For a prefix $I$ of length $k$, put
+$b_I=\sum_{i\notin I}\theta_i^2$ and $r_I=b_I+k/n$. This is its
+mean loss. In A the omitted energy is of order $1/k$. In B it is
+$2^{1-\min(\lceil k/2\rceil,1+\lfloor\log_2 n\rfloor)}$ for
+large $n$. The restriction only matters after the last available
+power of two has entered. For $k<\log_2 n$ this bias is at least
+of order $n^{-1/2}$, and at $k=2(1+\lfloor\log_2 n\rfloor)$
+it is $O(1/n)$. Minimising $r_I$ gives the displayed
+orders for the best fixed fits.
+
+To compare with hindsight let $J=\{1,\ldots,n\}$.
+Write $S_I=\sum_{i\in I}(Z_i^2-1)$ and
+$U_I=\sum_{i\in J\setminus I}\theta_i Z_i$. The realised loss is
+$r_I+S_I/n$. Adding the common term
+$\|\theta\|^2+2\sum_{i\in J}\theta_iZ_i/\sqrt n$ to the
+corrected score gives $r_I-S_I/n+2U_I/\sqrt n$.
+
+For $0<\delta<1$ both quantities differ from $r_I$ by at most
+$\delta r_I+W/n$ simultaneously with $E W\le C/\delta$.
+Indeed $\log E e^{t(Z_i^2-1)}\le 2t^2$ for $|t|\le1/4$.
+Take $t=\delta/4$ and apply the exponential supermartingale
+maximal inequality to the partial sums $\pm S_I-\delta k$.
+In reverse order, starting with the empty tail, apply it to $\pm2\sqrt n U_I-\delta n b_I$.
+The Gaussian log moment generating function for each added term
+before subtracting the drift is $2t^2n\theta_i^2$ and $b_I$
+includes all the omitted energy. Each maximum has upper tail at
+most $e^{-tx}$ at $x>0$. Sum their positive parts over both signs
+and both orders to obtain $W$.
+
+On any of the three lists, with $r_*=\min_I r_I$, hindsight is
+at least $(1-\delta)r_*-W/n$ samplewise. Score minimisation gives
+$(1-\delta)r_{\hat I}\le(1+\delta)r_*+2W/n$.
+Apply the simultaneous loss bound at $\hat I$ and take expectations
+with $\delta=(nr_*)^{-1/2}$. Since $nr_*\to\infty$, both expected
+losses are asymptotic to $r_*$.
+
+For A alone the larger benchmark here is hindsight over both
+orders. It is exactly the same benchmark against which the combined
+selector attains. Thus the loss comes from restricting the path
+to A. There is no within-dimension search cost on A itself.
+As a check, if the benchmark contains only the unique fitted
+projection in each space of a single chain, $B_n=H_n$ identically.
+
+The example illustrates why the choice of models matters alongside
+the penalty, a theme in [Birgé and Massart](https://ems.press/journals/jems/articles/125).
+The within-order comparison belongs to the setting of
+[Kneip's ordered linear smoothers](https://doi.org/10.1214/aos/1176325498).
+The rate gap concerns this structured signal family. It makes no
+minimax claim over all of $\ell^2$.
+
 
 ## Where to resume
 
@@ -1981,9 +3318,285 @@ uses a positive finite scaled width limit. For smoothed likelihood the
   For least squares at small widths $w$, the key scale is $n^2w$.
   The expected risk ratio can tend to one even when the leading
   constants vary across subsequences.
-* **Next question.** How can one estimate the correction from one sample
-  below the cube-root width? The [one-split rule](one-sample-cic.md) needs $w\sim cn^{-1/3}$.
-* **Likelihood.** The [comparison with hindsight](likelihood-count.md) is open for
+* **Paper.** [The spline correction](#10-one-feasible-score-for-every-width)
+  covers all widths for risk attainment. How well does it compare
+  with the [balanced split](one-sample-cic.md) and
+  [the split using short bins](#12-subsampling-with-a-correction-for-short-fitted-bins) at finite sample sizes?
+* **Likelihood with observation cuts.** Both [pilot-only attainment](likelihood-count.md#a-lower-bound-for-hindsight)
+  and [attainment with reduced RMG](likelihood-count.md#trading-cuts-for-a-long-gap)
+  are in **Lean**. The [mean optimism comparison](likelihood-count.md#a-pilot-correction-with-a-smaller-rmg-penalty)
+  is also in **Lean**. The [random correction](likelihood-count.md#consistency-of-the-random-correction)
+  is uniformly consistent in mean on every fixed growing window
+  $[cd,Md]$ with $0<c\le M$ and $d=(n/(\frac23\log n))^{1/3}$
+  (**Lean**, [<code>Mean.cic_consistency</code>](../lean/HistogramAIC/LikelihoodCICConsistency.lean)).
+  The [referee report](../reviews/growing-count-cic-referee.md#random-correction-at-2a894876)
+  covers the paper argument. No human has read the Lean proof.
+  The [training comparison](likelihood-count.md#training-comparison-in-lean)
+  removes the separate loss scan. The conditional results below
+  describe intermediate steps in the proof. The [finite price argument](likelihood-count.md#pricing-finite-block-paths-in-lean)
+  and [conditional concentration bound](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
+  are in **Lean**, as are the [histogram menus and boundary edits](likelihood-count.md#histogram-block-paths-in-lean).
+  The [spacing bound and price endpoint tests](likelihood-count.md#bracketing-histogram-prices-in-lean)
+  reduce the bracket to pair scans and a low-price trial (**Lean, conditional**).
+  The [fixed sample scan](likelihood-count.md#fixed-sample-spacings-in-lean)
+  is **Lean** for disjoint large-deviance pairs, uniformly over blocks.
+  Its application to centred gain is **Lean, conditional**. The
+  [residual bound](likelihood-count.md#residual-bounds-in-lean) is **Lean**
+  with a grid conversion from observed counts. The [two scans and
+  simultaneous one-bin bounds](likelihood-count.md#explicit-pair-budgets-in-lean)
+  are **Lean** with total failure probability of order $(\log n)^{-4}$.
+  The [common grid and prices](likelihood-count.md#a-common-grid-across-counts-in-lean)
+  reduce the bracket to one low-price trial (**Lean, conditional**).
+  The split and scan costs are negligible (**Lean**). An empty cdf
+  interval gives a legal short bin with a gain bound (**Lean**,
+  [<code>Rate.empty_trial</code>](../lean/HistogramAIC/LikelihoodGapTrial.lean)).
+  Every rank window of length at least $\alpha n/D_n$ contains
+  such a gap with high probability (**Lean**,
+  [<code>Pair.windows_event</code>](../lean/HistogramAIC/LikelihoodGapWindows.lean)).
+  The intervening long bins and the alternating path are proved
+  (**Lean**, [<code>Control.gap_path</code>](../lean/HistogramAIC/LikelihoodGapPath.lean)).
+  Tuning the rank window and threshold proves the simultaneous bracket
+  (**Lean**, [<code>Pair.bracket_event</code>](../lean/HistogramAIC/LikelihoodGapBudget.lean)).
+  The [independent block records](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
+  give concentration for bounded measurable local scores (**Lean**).
+  The clipped baseline has this representation (**Lean**,
+  [<code>PoissonGrid.clipped_sum</code>](../lean/HistogramAIC/LikelihoodLocalScore.lean)).
+  The [two moved scores and fixed-path test](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
+  are **Lean, conditional** on the local maps and their path estimates.
+  [<code>Moves.smooth</code>](../lean/HistogramAIC/LikelihoodSecant.lean)
+  controls the expected second difference (**Lean, conditional** on
+  inverse, increment, law-change and budget bounds).
+  [<code>Moves.increment</code>](../lean/HistogramAIC/LikelihoodMovedBound.lean)
+  controls both signed increments (**Lean, conditional** on local pair
+  and trial bounds, speed, price margin and width preservation). The short-bin
+  derivative estimate holds throughout the motion (**Lean, conditional**
+  on active dilation and caps,
+  [<code>Variation.active_error</code>](../lean/HistogramAIC/LikelihoodDilation.lean)).
+  The [width criteria](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
+  cover the broad spacing weights and the short cell switches
+  (**Lean, conditional** on increasing trajectories following these rules).
+  [<code>Width.cells_speed</code>](../lean/HistogramAIC/LikelihoodCellSpeed.lean)
+  gives the short speed bound (**Lean, conditional** on the cell
+  trajectories, candidate caps and count scan), with its price margin
+  **Lean** for fixed log powers. The [short candidate](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
+  is measurable and supplies those caps (**Lean**).
+  [<code>Rule.Initial.error</code>](../lean/HistogramAIC/LikelihoodCellPersist.lean)
+  gives persistence of activation (**Lean, conditional** on initial margins
+  and trajectories, with the numerical budget **Lean**).
+  [<code>Transport.shift_inverse</code>](../lean/HistogramAIC/LikelihoodFlow.lean)
+  gives inverse shifts on arbitrary batches (**Lean** for bounded locally
+  Lipschitz velocities fixing the ends and padding). For fixed initial ranks,
+  [<code>Rule.motion_stable</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
+  preserves width feasibility (**Lean** for ordered cells in the block).
+  [<code>Rule.path_deriv</code>](../lean/HistogramAIC/LikelihoodCellAgreement.lean)
+  identifies this flow with the short selector (**Lean** on blocks
+  in $[0,1]$).
+  [<code>Rule.move_inverse</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
+  inverts the sample-dependent short shift (**Lean** on grid blocks).
+  [<code>Rule.move_meas</code>](../lean/HistogramAIC/LikelihoodCellMeasurable.lean)
+  gives measurability (**Lean**), and
+  [<code>Rule.comparison</code>](../lean/HistogramAIC/LikelihoodCellMeasurable.lean)
+  gives the short comparison (**Lean, conditional** on the block tests,
+  count scan, price and cost bounds and change of law).
+  [<code>Broad.motion_stable</code>](../lean/HistogramAIC/LikelihoodBroadFlow.lean)
+  preserves widths (**Lean** for fixed groups of consecutive spacings).
+  [<code>Broad.selected_stable</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
+  gives this for the actual rank groups (**Lean** on decoded grid blocks).
+  [<code>Broad.active</code>](../lean/HistogramAIC/LikelihoodBroadSpeed.lean)
+  keeps the weights active (**Lean, conditional** on large initial
+  spacings, a bound on moving bridge increments and the time budget).
+  [<code>Broad.Initial.controlled</code>](../lean/HistogramAIC/LikelihoodBroadPersist.lean)
+  bounds moving increments (**Lean, conditional** on initial bridge
+  bounds and the time budget).
+  [<code>Broad.initial_event</code>](../lean/HistogramAIC/LikelihoodBroadScan.lean)
+  gives those initial bridge bounds (**Lean** on the fixed-sample
+  scan event under explicit size inequalities).
+  [<code>Broad.activation_event</code>](../lean/HistogramAIC/LikelihoodBroadWindows.lean)
+  supplies the large spacings and full activation (**Lean** for fixed
+  group size under the stated budgets).
+  [<code>Broad.scheduled_event</code>](../lean/HistogramAIC/LikelihoodBroadSchedule.lean)
+  checks the budgets (**Lean** for all sufficiently large sample sizes).
+  [<code>Broad.approximation_event</code>](../lean/HistogramAIC/LikelihoodBroadApprox.lean)
+  controls the broad velocity along the motion uniformly by the initial
+  bridge with error $D+18B\tau$ (**Lean** on the same event).
+  [<code>Broad.Ready.freeze</code>](../lean/HistogramAIC/LikelihoodBroadDerivative.lean)
+  bounds the cost of evaluating widths and densities at the initial
+  coordinates in the broad reward derivative (**Lean** on that event).
+  [<code>Broad.Window.linear_gap</code>](../lean/HistogramAIC/LikelihoodBroadMoment.lean)
+  reduces the centered bin gap to a discrete sum of discrepancies and
+  an endpoint term (**Lean** under the displayed height condition).
+  [<code>Broad.long_event</code>](../lean/HistogramAIC/LikelihoodBroadComparison.lean)
+  checks the height condition and compares the moving derivative with
+  the centered gap (**Lean** with explicit error for all long bins).
+  [<code>Broad.long_uniform</code>](../lean/HistogramAIC/LikelihoodBroadLimit.lean)
+  gives vanishing error (**Lean** with rate $O((\log n)^{-40})$).
+  [<code>Broad.tiny_uniform</code>](../lean/HistogramAIC/LikelihoodBroadTiny.lean)
+  gives a vanishing broad derivative for $y\le n^p$ (**Lean** for
+  fixed $0<p<1/3$).
+  [<code>Broad.speed_event</code>](../lean/HistogramAIC/LikelihoodBroadBound.lean)
+  supplies the logarithmic bound and <code>Speed</code> on every block
+  (**Lean** under the path count cap).
+  [<code>Short.scheduled</code>](../lean/HistogramAIC/LikelihoodCellSchedule.lean)
+  checks the short motion's cell counts, speed and price margin
+  (**Lean** on the decoded iid blocks).
+  [<code>Rate.Insert.pairs_bound</code>](../lean/HistogramAIC/LikelihoodInsertion.lean)
+  bounds the expected number of high pairs starting in any fixed
+  measurable region (**Lean**).
+  [<code>Short.Scale.tail</code>](../lean/HistogramAIC/LikelihoodCollar.lean)
+  bounds the boundary exceptions for the witness endpoints (**Lean**).
+  [<code>Short.Scale.edge_tail</code>](../lean/HistogramAIC/LikelihoodEdgeTest.lean)
+  covers the edge test for all cell points (**Lean**).
+  [<code>Short.Scale.width_tail</code>](../lean/HistogramAIC/LikelihoodWidthTest.lean)
+  covers widths near $1/n$ for every pair in the cell (**Lean**).
+  [<code>Short.Scale.tie_tail</code>](../lean/HistogramAIC/LikelihoodTieStrip.lean)
+  controls near ties with the witness (**Lean**).
+  [<code>Short.Scale.activate</code>](../lean/HistogramAIC/LikelihoodReplacement.lean)
+  gives the signed gap and <code>Rule.Initial</code> (**Lean, conditional**
+  on local optimality, scan and exception tests, legal flanks, cap
+  and neighbour error bounds).
+  [<code>Short.Flanks.fitted</code>](../lean/HistogramAIC/LikelihoodFlanks.lean)
+  verifies the flank and error bounds for long neighbours (**Lean,
+  conditional** on the scan and regularity).
+  [<code>Short.Flanks.winner</code>](../lean/HistogramAIC/LikelihoodBisection.lean)
+  discharges the three-bin cap for priced winners (**Lean, conditional**
+  on $W\ge600$ and $8\cdot10^6p\le W^3x$ under the schedule).
+  [<code>Short.MergePrice.bracket_event</code>](../lean/HistogramAIC/LikelihoodMergePrice.lean)
+  gives a common bracket within the bisection range (**Lean**).
+  [<code>Short.Retain.priced_damage</code>](../lean/HistogramAIC/LikelihoodRetained.lean)
+  bounds disrupted triples by twelve per join in total and
+  [<code>Short.Flanks.retained</code>](../lean/HistogramAIC/LikelihoodRetained.lean)
+  transfers activation to retained triples (**Lean, conditional** on
+  the pricing, scan and isolated high tiny bin hypotheses).
+  [<code>Short.Bisect.window_cap</code>](../lean/HistogramAIC/LikelihoodFitWidth.lean)
+  bounds the original fitted bin counts by the splitting cap
+  (**Lean, conditional** on validity, the scan and geometry with
+  $Vc\ge4$ and $W\ge20000V$).
+  [<code>Short.Blocks.event</code>](../lean/HistogramAIC/LikelihoodGoodBlocks.lean)
+  verifies validity and all the splitting and joining hypotheses on
+  the common bracket event throughout the count window (**Lean**).
+  [<code>Short.Slack.count</code>](../lean/HistogramAIC/LikelihoodLocalSlack.lean)
+  bounds the number of overlapping triples admitting priced gains
+  of $\delta$ by $3\varepsilon/\delta$ for paths within $\varepsilon$
+  of optimality (**Lean**).
+  [<code>Short.Strip.Small.move</code>](../lean/HistogramAIC/LikelihoodStripCost.lean)
+  and [<code>Short.Strip.Small.absorb</code>](../lean/HistogramAIC/LikelihoodStripCost.lean)
+  certify gains from moving cuts and absorbing a short pair
+  (**Lean, conditional** on the scan, triple cap, strip width and
+  deviance tests).
+  [<code>Short.Witness.event</code>](../lean/HistogramAIC/LikelihoodSpacingWitness.lean)
+  supplies simultaneous high spacings (**Lean**).
+  [<code>Short.Witness.total</code>](../lean/HistogramAIC/LikelihoodSpacingWitness.lean)
+  bounds the summed deviance deficit on capped triples (**Lean,
+  conditional** on the scan, spacing, size and near-optimality tests).
+  [<code>Short.LongGrid.event</code>](../lean/HistogramAIC/LikelihoodLongGrid.lean)
+  bounds the number of large grid deviances (**Lean**).
+  [<code>Short.LongGrid.uniform</code>](../lean/HistogramAIC/LikelihoodLongTransfer.lean)
+  transfers the bound to long bins on all capped paths under
+  the global scan (**Lean**).
+  [<code>Short.Isolated.Control.fitted</code>](../lean/HistogramAIC/LikelihoodIsolated.lean)
+  and [<code>Short.Isolated.Control.priced</code>](../lean/HistogramAIC/LikelihoodIsolated.lean)
+  bound isolated low-reward shorts (**Lean, conditional** on the
+  common event and retention or priced optimality).
+  [<code>Short.Sharp.uniform</code>](../lean/HistogramAIC/LikelihoodSharpGrid.lean)
+  bounds high-reward bins above the tiny cutoff uniformly over
+  paths under the global scan (**Lean**).
+  [<code>Short.Adjacent.uniform</code>](../lean/HistogramAIC/LikelihoodAdjacent.lean)
+  charges overlapping exceptional pairs (**Lean**).
+  [<code>Short.Adjacent.starts</code>](../lean/HistogramAIC/LikelihoodAdjacent.lean)
+  controls long–short–short triples (**Lean, conditional** on scans,
+  strip and price bounds and a local replacement loss).
+  [<code>Short.Run.schedule</code>](../lean/HistogramAIC/LikelihoodRunMerge.lean)
+  chooses one even stretch length for the price mesh (**Lean**).
+  [<code>Short.Run.pay</code>](../lean/HistogramAIC/LikelihoodRunMerge.lean)
+  charges a stretch of that many shorts to pair fees or suffix
+  gaps (**Lean, conditional** on scans, scheduled bounds and suffix
+  feasibility).
+  [<code>Short.Run.uniform</code>](../lean/HistogramAIC/LikelihoodRunCount.lean)
+  bounds adjacent short pairs uniformly across near-optimal paths
+  on the trimmed mesh under <code>Pair.Ready</code> (**Lean**).
+  [<code>Short.Run.reduce</code>](../lean/HistogramAIC/LikelihoodRunCount.lean)
+  handles individual bin charges and block ends (**Lean**).
+  [<code>Short.Activation.uniform</code>](../lean/HistogramAIC/LikelihoodActivation.lean)
+  and [<code>Short.Activation.rate</code>](../lean/HistogramAIC/LikelihoodActivation.lean)
+  bound uncertified short bins by $O(d/L)$ for price winners and
+  retained paths under the stated scan, damage and score bounds
+  (**Lean**).
+  [<code>Short.Pulse.leading</code>](../lean/HistogramAIC/LikelihoodTaperBound.lean)
+  controls the discrepancy times the short velocity difference
+  quotient on every legal bin (**Lean, conditional** on the interval
+  scan, layout and displacement budget).
+  [<code>Short.Pulse.uniform</code>](../lean/HistogramAIC/LikelihoodPulseSlope.lean)
+  gives the full short-motion derivative bound under the block scan,
+  including a vanishing bound on long bins (**Lean**).
+  [<code>Short.LocalData.fitted</code>](../lean/HistogramAIC/LikelihoodDecodedMotion.lean)
+  combines the two derivatives on decoded blocks within
+  $o(n^{1/3})$ of the unsplit gap (**Lean, conditional** on
+  <code>Pair.Ready</code>, validity and the split path, gap, damage
+  and score assumptions).
+  [<code>Short.ScorePair.test</code>](../lean/HistogramAIC/LikelihoodScorePair.lean)
+  tests the measurable paired scores (**Lean, conditional** on the chains,
+  upper clipping and combined derivative comparison).
+  [<code>Short.ScorePair.local_event</code>](../lean/HistogramAIC/LikelihoodScoreBudget.lean)
+  supplies clipping and the fitted local comparison (**Lean, conditional**
+  on two deterministic overhead inequalities). [<code>Short.ScorePair.fitted</code>](../lean/HistogramAIC/LikelihoodScoreRates.lean)
+  discharges both inequalities (**Lean**).
+  [<code>Short.ScorePair.joint</code>](../lean/HistogramAIC/LikelihoodScoreTail.lean)
+  adds simultaneous concentration on the price mesh (**Lean**). The
+  [exceptional sample bounds](../lean/HistogramAIC/LikelihoodScoreExceptions.lean)
+  now give <code>Short.ScorePair.Tuning.consistency</code> (**Lean, conditional**
+  on <code>Tuning.Population</code>).
+  [<code>Short.ScorePair.Tuning.population</code>](../lean/HistogramAIC/LikelihoodScoreSecants.lean)
+  supplies it (**Lean, conditional** on <code>Tuning.Rare</code> and
+  <code>Tuning.Changes</code>).
+  [<code>Short.ScorePair.iid_jumps</code>](../lean/HistogramAIC/LikelihoodScoreTests.lean)
+  bounds the signed increments simultaneously on the iid sample (**Lean**).
+  [<code>Short.ScorePair.record_transfer</code>](../lean/HistogramAIC/LikelihoodRecordTransfer.lean)
+  transfers the bound to a single Poisson block (**Lean**).
+  [<code>Choices.identity</code>](../lean/HistogramAIC/LikelihoodLocalChoices.lean)
+  gives the first integration by parts for both scheduled motions
+  (**Lean**, with fixed-count integrability proved in
+  [<code>Choices.integrable</code>](../lean/HistogramAIC/LikelihoodDivergenceMoment.lean)).
+  [<code>Tuning.of_moment</code>](../lean/HistogramAIC/LikelihoodDivergenceMoment.lean)
+  gives consistency in mean (**Lean, conditional** on
+  <code>Tuning.MomentBudget</code>).
+  [<code>Choices.Trace.moment_le</code>](../lean/HistogramAIC/LikelihoodTrace.lean)
+  bounds that moment by the Jacobian and density terms in (34)
+  (**Lean**).
+  [<code>Choices.Sparse.support</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+  charges moving short coordinates to observed high-score pairs
+  when the block fits in the decoder (**Lean**).
+  [<code>Choices.Sparse.weighted_energy</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+  sums the pair and overflow bounds (**Lean, conditional** on a common
+  derivative bound and block probability at most $1/8$).
+  [<code>Choices.Sparse.eventual</code>](../lean/HistogramAIC/LikelihoodSparseRate.lean)
+  closes the probability and rate estimates (**Lean**). The last two estimates enter through
+  [<code>Tuning.of_split</code>](../lean/HistogramAIC/LikelihoodSparseRate.lean)
+  (**Lean, conditional** on <code>Tuning.ShortDerivative</code> and
+  <code>Tuning.BroadTrace</code>).
+  [<code>Rule.Change.Close.gated</code>](../lean/HistogramAIC/LikelihoodTentBound.lean)
+  controls one short pulse given a bound on the gate change
+  (**Lean**).
+  [<code>Rule.Change.Close.velocity</code>](../lean/HistogramAIC/LikelihoodGateBound.lean)
+  controls the entire clipped short motion with fixed labels (**Lean**).
+  [<code>Tuning.short_derivative</code>](../lean/HistogramAIC/LikelihoodShortDerivative.lean)
+  proves the scheduled derivative bound (**Lean**).
+  [<code>Tuning.of_broad_trace</code>](../lean/HistogramAIC/LikelihoodShortDerivative.lean)
+  gives consistency in mean (**Lean, conditional** on
+  <code>Tuning.BroadTrace</code>).
+  [<code>Choices.Spacing.energy_bound</code>](../lean/HistogramAIC/LikelihoodSpacingTrace.lean)
+  gives a deterministic trace bound in spacing coordinates (**Lean**).
+  [<code>Choices.Spacing.Moves.ordinary</code>](../lean/HistogramAIC/LikelihoodSpacingShift.lean)
+  and [<code>Moves.rough</code>](../lean/HistogramAIC/LikelihoodSpacingShift.lean)
+  control broad velocity differences under one spacing shift (**Lean**).
+  [<code>Choices.Spacing.scheduled_energy</code>](../lean/HistogramAIC/LikelihoodSpacingLabels.lean)
+  bounds the actual broad energy on ordinary and exceptional draws
+  (**Lean**).
+  [<code>Choices.Spacing.poisson_energy</code>](../lean/HistogramAIC/LikelihoodSpacingTail.lean)
+  averages the estimates with an exceptional probability of order
+  $n^{-5/2}$ (**Lean**). [<code>Mean.broad_trace</code>](../lean/HistogramAIC/LikelihoodCICConsistency.lean)
+  puts the resulting sum below $n^{9/100}/4$ eventually (**Lean**).
+  This discharges the last hypothesis of the one-sample theorem.
+* **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
   [two sample blocks](fit-then-count.md#the-sample-on-a-fixed-block).

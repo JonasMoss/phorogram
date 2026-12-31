@@ -9,7 +9,8 @@ anywhere. The heights are still the usual ones, computed from the counts. How sm
 what does it take to get there?
 
 * **The gain is a constant factor.** The least loss is about $C\,n^{-2/3}\int(f|f'|)^{2/3}$ with $C\approx0.22$. The best bins
-  chosen before the data have the same formula with $0.83$. So hindsight is worth about 7 times the sample size, for every density that is not uniform.
+  chosen before the data have the same formula with $0.83$. For nonuniform densities in $H^1[0,1]$,
+  hindsight is worth more than 6.45 times the sample size asymptotically (Computer-assisted). Simulations suggest about 7 times.
 * **Few bins are enough.** The best histogram has of the order of $n^{2/3}$ bins, but nearly all of them buy almost nothing.
   With $K$ bins the loss is as good to first order exactly when $K/n^{1/3}\to\infty$. With $\lambda n^{1/3}$ bins the
   excess falls as fast as $\lambda^{-5}$.
@@ -50,7 +51,7 @@ Every theorem below that is marked Lean, and asks that $f$ is not uniform, appli
 *There is a universal constant $C>0$ such that for every density $f\in H^1[0,1]$*
 $$n^{2/3}L_*\;\to\;C\int_0^1(f|f'|)^{2/3}\qquad\text{in mean and almost surely.}$$
 
-**Using the sample alone** (Lean). A histogram fitted to a cross-validated linear spline attains the same almost sure limit for every $f\in H^1[0,1]$ ([`data_driven_ae`](../lean/SplineSure/Rule.lean)). Thus the numerical value of $C$ also applies to that data-driven rule.
+**Using the sample alone** (Lean). A histogram fitted to a cross-validated linear spline attains the same almost sure limit for every $f\in H^1[0,1]$ ([`data_driven_ae`](../lean/SplineSure/Rule.lean)). Thus the numerical value of $C$ also applies to that data-driven rule. [Matching the oracle from the sample](attainment.md) gives the construction and explains when the bin counts agree too.
 
 **On the line and with jumps** (Lean). The limit in mean holds for every density in $H^1(\mathbb R)$
 ([`line_sharp_risk`](../lean/LineRisk/Risk.lean)) and in $H^1[0,\infty)$ ([`half_sharp_risk`](../lean/HalfRisk/Risk.lean)). It also holds for every
@@ -63,17 +64,22 @@ condition on the tails, and the integral is finite in all these cases.
 | Statement | Status |
 |:--|:--|
 | $0.11826<C<0.32509$ | Paper. [Smoothing bounds, section 3a](../notes/brownian-constant.md), reviewed by AI agents |
-| $0.125781<C<0.245975$ | Computer-assisted. [Parabolic chords and two levels of splits, sections 3c and 3e](../notes/brownian-constant.md). Refereed by AI agents |
+| $0.172709<C<0.238192$ | Computer-assisted. [Moving contacts](../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts), the [bin test](../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin) and the [two-time comparison](../notes/brownian-constant.md#3k-comparing-two-times) have an [independent AI review](../reviews/histogram-constants.md#moving-contacts-and-the-bin-test). The [recursive upper bound](../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts) has a [partial numerical review](../reviews/histogram-constants.md#partial-review-of-the-upper-bound) |
 | $C<r_*=\frac3{2\sqrt[3]6}\approx0.8255$ | Lean, [`constant_gap`](../lean/Information/Spread.lean) |
-| $C\approx0.220$ | Simulation. [Cell ranges](../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell) give $0.22006$ with a linear extrapolation. [Point grids](../notes/brownian-constant.md) give $0.2197\pm0.0005$. Both involve judgment. |
-| $0.2075\le C\le0.2262$ with 95 percent confidence, no extrapolation | Simulation ([section 6](../notes/brownian-constant.md)) |
+| $C\approx0.220$ | Simulation. [Cell ranges](../notes/constant-c.md#finer-grids-and-longer-windows) give $0.21993$ (sampling SE $0.000071$) with a linear extrapolation. [Point grids](../notes/brownian-constant.md) give $0.2197\pm0.0005$. Both involve judgment. |
+| $C<0.237763$ at one-sided error probability $10^{-12}$ | Simulation. [Supporting slopes](../notes/brownian-constant.md#3l-integrating-the-supporting-slopes) under the independent uniform seed model. Awaiting independent review. |
+| $0.21743\le C\le0.22216$ with 95 percent confidence under ideal sampling, no extrapolation | Simulation. [Paired confidence limits](../notes/brownian-constant.md#paired-confidence-limits-without-extrapolation) include grid and boundary errors. An AI agent [reviewed coverage and the slope sweep](../reviews/histogram-constants.md#paired-confidence-limits-and-slope-sweep). |
 | The bias is $\frac13$ of $C$ and the noise $\frac23$ | Paper, by scaling (same note, section 7) |
+
+[One command](../sim/constc/README.md#verify-the-bounds) checks the numerical
+certificates for $C$, the grid correction $c$ and the sample-size comparison below.
 
 **Before and after the data.** The best partition fixed before the data has the limit $r_*\int(f|f'|)^{2/3}$ (classical, not in Lean). The ratio
 $C/r_*\approx0.27$ is the same for all $f$. In terms of sample size, let $N(n)$ be the least $N$ at which the best partition fixed in advance does as well with $N$
 observations as hindsight does with $n$:
 $$N(n)=\min\Bigl\{N:\ \inf_{\pi\text{ fixed}}\mathbb E_N\,L(H_\pi)\le\mathbb E_n\,L_*\Bigr\},\qquad \frac{N(n)}n\to\Bigl(\frac{r_*}C\Bigr)^{3/2}\approx7.3 .$$
-Here $\mathbb E_n$ is the mean over samples of size $n$, and $f$ is known in both cases. The integral cancels, so the factor is the same for every $f$ that is not uniform.
+Here $\mathbb E_n$ is the mean over samples of size $n$, and $f$ is known in both cases. For nonuniform $f\in H^1[0,1]$ the integral cancels.
+The bounds on $C$ give $6.45<3/(4C^{3/2})<10.45$ for this factor (Computer-assisted). The value 7.3 is a simulation estimate.
 Equal bins of the best width have $r_*(\int f'^2)^{1/3}$, which is larger unless $f'^2/f$ is constant.
 
 ### 2. How many bins are needed
@@ -139,8 +145,8 @@ $$O+\frac{c\,J^{3/2}}{\sqrt\lambda}+o(\lambda^{-1/2}).$$
 * *Unknown $f$.* The density of the edges can be estimated from the same sample at no cost to this order
   ([`menu_sample_sharp`](../lean/PhiFinite/LawFinal.lean)).
 * *The constant.* $c=2\beta\,\dfrac{-\zeta(1/2)}{\sqrt{2\pi}}\approx1.165\,\beta$, where $\beta$ measures how much the heights of neighbouring bins differ in the
-  local model (Lean, [`lawC_eq_zeta`](../lean/PhiFinite/ConstZeta.lean)). [Cell ranges](../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell) give $c\approx0.153$, consistent with $0.152\pm0.005$ from point grids (Simulation). The bounds are
-  $0.01005<c<1.1652$ (Paper, [section 4](../notes/constant-c.md), Proposition 9 refereed by two AI agents). The [parabolic lower bound](../notes/brownian-constant.md) improves this to $c>0.01103$ (Computer-assisted).
+  local model (Lean, [`lawC_eq_zeta`](../lean/PhiFinite/ConstZeta.lean)). [Cell ranges](../notes/constant-c.md#finer-grids-and-longer-windows) give $c\approx0.153$, consistent with $0.152\pm0.005$ from point grids (Simulation). The bounds are
+  $0.01005<c<1.1652$ (Paper, [section 4](../notes/constant-c.md), Proposition 9 refereed by two AI agents). The [averaged test](../notes/constant-c.md#averaging-the-bounded-test) and [Proposition 12](../notes/constant-c.md#an-explicit-gap-below-the-upper-bound) give $0.034318<c<1.16475$ (Computer-assisted, [AI review](../reviews/histogram-constants.md#grid-correction-and-tracking)). Both use the partially reviewed upper bound on $C$. The upper bound on $c$ uses ground state uniqueness.
 
 **More edges than that.** Let $S$ be a grid with $G$ equal cells and let $f$ not be uniform. For large $n$ the excess $\mathbb E(L_S-L_*)$ is of the order
 $$(nG)^{-1/2}\ \text{ for }n^{1/3}\le G\le n,\qquad G^{-1}\ \text{ for }G\ge n,$$

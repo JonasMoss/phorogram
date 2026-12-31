@@ -2,10 +2,11 @@
 
 from functools import lru_cache
 from flint import arb, ctx
+from bound import CUBIC, NOISE, SAVING, SCALE
 from excursion import moment_bounds
 
 ctx.prec = 100
-pi, one, h = arb.pi(), arb(1), arb(3) / 2
+pi, one = arb.pi(), arb(1)
 zero = arb(0)
 r3 = arb(3).sqrt()
 m = 80
@@ -142,7 +143,7 @@ def shift(t, lo, L):
     return total * L * L / (64 * lo * t * t)
 
 
-def gain(t, u, p, t0, du):
+def gain(t, u, p, t0, du, h):
     mean = second = extra = zero
     for l in [u, 1 - u]:
         lo, L = l.c - du, l.c + du
@@ -239,7 +240,7 @@ def integrate(X, G, left, right):
     return sum(p * i for p, i in zip(P, I)).max(zero)
 
 
-def certify(n, m):
+def certify(n, m, h, saving, ceiling, cubic=CUBIC, noise=NOISE):
     dt, du = arb(2) / n, one / (4 * m)
     bounds = [zero, one / 4, one / 2, one, 2 * one, 4 * one]
     total = zero
@@ -250,7 +251,7 @@ def certify(n, m):
         for j in range(1, m):
             u = Cell((2 * j + 1) * du, zero, du)
             p = u * (1 - u)
-            G = gain(t, u, p, t0, du)
+            G = gain(t, u, p, t0, du, h)
             log = t + 3 * (p.log() - t.log()) / 2 - (1 + t / 4).log() / 2
             for left, right in zip(bounds, bounds[1:]):
                 if sum(x.c * left**k for k, x in enumerate(G)) < 0:
@@ -263,11 +264,18 @@ def certify(n, m):
                 X[0] += log
                 total += integrate(X, G, left, right)
     save = total * 8 * dt * du / (h * pi * (2 * pi).sqrt())
-    upper = arb("0.062330") * h * h + arb("0.219178") / h - save
-    assert save > arb("0.0374928")
-    assert upper < arb("0.248869")
-    print(n, m, "savings", save.lower(), "upper", upper.upper())
+    upper = arb(cubic) * h * h + arb(noise) / h - save
+    assert save > arb(saving)
+    assert upper < arb(ceiling)
+    print(n, m, "h", h, "savings", save.lower(), "upper", upper.upper())
+    return saving
+
+
+def certify_splits(cubic=CUBIC, noise=NOISE):
+    certify(192, 96, arb(3)/2, "0.0374928", "0.24879", cubic, noise)
+    h = arb(SCALE.numerator)/SCALE.denominator
+    return certify(192, 96, h, SAVING, "0.249767", cubic, noise)
 
 
 if __name__ == "__main__":
-    certify(192, 96)
+    certify_splits()

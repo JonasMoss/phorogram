@@ -1,10 +1,13 @@
-"""Arb certificate for the unrefined upper bound in brownian-constant.md §3b.
+"""Arb certificate for the unrefined upper bound in brownian-constant.md §§3b and 3n.
 
 Requires python-flint (tested with 0.9.0). Each subinterval is enclosed
 by an Arb ball including its endpoints or bounded using monotonicity.
 """
 
 from flint import arb, ctx
+
+from bound import CHAIN_CUBIC, CHAIN_NOISE, CUBIC, NOISE
+import longgap
 
 if not __debug__:
     raise RuntimeError("Run without -O to enable all certificate checks.")
@@ -25,7 +28,7 @@ def frequency_sq(t):
 
 
 def moment_bounds(x, mesh, weighted=False):
-    """Upper bounds for (4a), separating the second Hermite degree."""
+    """Upper bounds for (4a), separating Hermite degrees two through six."""
     S = (lambda y: (x * y).sinh() / x) if not x.is_zero() else (lambda y: y)
     den = S(one)
 
@@ -33,10 +36,10 @@ def moment_bounds(x, mesh, weighted=False):
         return (S(y) * S(1 - y) / den).sqrt()
 
     def pair(y):
-        # H_2 and H_4, the two convex increasing factors.
+        # H_2 to H_8, the convex increasing factors.
         r = S(y) / S(1 - y)
         h = S(y) * (r / den).sqrt()
-        return h, h * r
+        return h, h * r, h * r**2, h * r**3
 
     ends = [pair(y) for y in mesh[:-1]]
     rows = []
@@ -62,8 +65,10 @@ def moment_bounds(x, mesh, weighted=False):
         rows.append(row)
 
     A = B = D = R = arb(0)
-    weights = (8 / pi, beta, 3 * z - beta)
-    prefix = [(arb(0), arb(0))] * 3
+    gamma = 1 / (15 * pi)
+    delta = gamma * 3 / 14
+    weights = (8 / pi, beta, gamma, delta, 3 * z - beta - gamma - delta)
+    prefix = [(arb(0), arb(0))] * 5
     for i, row in enumerate(rows):
         other = rows[-1 - i]  # reflect the second cell
         if i:
@@ -145,27 +150,37 @@ def variance_bound(t0, t1, m):
     T = lambda y: (x1 * y).sinh() / x1
     den, den1 = S(one), T(one)
 
-    def H(y):
-        return (S(y) ** 3 / (S(1 - y) * den)).sqrt()
+    def factors(y, kernel, normalizer):
+        a, b = kernel(y), kernel(1-y)
+        h, r = (a**3 / (b * normalizer)).sqrt(), a / b
+        return h, h*r, h*r*r, h*r**3
 
-    total = diagonal = prefix = opposite = arb(0)
-    values = [H(y) for y in half]
-    reflected = [None] + [H(1 - y) for y in half[1:]]
+    # Degrees two, four, six, and an upper bound for the remaining terms.
+    gamma, delta = one / (15*pi), one / (70*pi)
+    weights = (beta, gamma, delta, 3*z-beta-gamma-delta)
+    total = diagonal = arb(0)
+    prefix, opposite = [arb(0)]*4, [arb(0)]*3
+    values = [factors(y, S, den) for y in half]
+    reflected = [None] + [factors(1-y, S, den) for y in half[1:]]
     for i, (a, b) in enumerate(zip(half, half[1:])):
         wa, wb = one / 2 - a, one / 2 - b
         l, r = (2 * wa + wb) * (b - a) / 6, (wa + 2 * wb) * (b - a) / 6
         mass = l + r
         center = (a * l + b * r) / mass
-        if i:
-            total += prefix * (l * reflected[i] + r * reflected[i + 1])
-        prefix += l * values[i] + r * values[i + 1]
+        for j, weight in enumerate(weights):
+            if i:
+                total += weight * prefix[j] * (l*reflected[i][j] + r*reflected[i+1][j])
+            prefix[j] += l*values[i][j] + r*values[i+1][j]
         diagonal += mass**2 * S(center) * S(1 - center) / den
-        opposite += mass * (T(center) ** 3 / (T(1 - center) * den1)).sqrt()
-    d = 2 * (3 * z * (2 * total + diagonal) - beta * opposite**2)
+        for j, value in enumerate(factors(center, T, den1)[:3]):
+            opposite[j] += mass * value
+    cross = sum(w * v**2 for w, v in zip(weights, opposite))
+    d = 2 * (2 * total + 3*z*diagonal - cross)
     assert d > 0
-    # The even tilt can only decrease the noise. Pay for the odd tilt
-    # by Jensen in the denominator, and omit its factor in the numerator.
-    penalty = t1**4 / 2 * (3 * z / (48 * pi * pi) + d / (1 + t0 / 4))
+    # Apply the D^2 tilt last. It can only decrease the mean of D^2.
+    # Jensen now pays only for the Green form on odd functions.
+    trace = (x0/x0.tanh()-1)/(2*x0**2) if not x0.is_zero() else one/6
+    penalty = t1**4 / 2 * (3*z*trace / (8*pi*pi))
     bound = d * penalty.exp()
     assert bound < one / 720
     return bound
@@ -175,17 +190,23 @@ def certify(n, groups=512, m=96):
     assert -arb.airy_ai_zero(1) > arb("2.338")
     assert -arb.airy_ai_zero(2) > arb("3.9")
     assert n % groups == n % 32 == 0
-    # Both subtractions use t=4s^2, so the bias cutoff is a cell boundary.
+    # Both cubic cutoffs are cell boundaries in the t=4s^2 coordinate.
     cut = 4 * (arb(29) / 32) ** 2
+    chain_cut = 4 * (arb(27) / 32) ** 2
+    chain_gain = arb(0)
     bias_gain = noise_gain = simple_gain = tail = arb(0)
     for j, coeff in enumerate(moments(groups, m)):
         d = variance_bound(
             4 * (arb(j) / groups) ** 2, 4 * (arb(j + 1) / groups) ** 2, m
         )
-        for i in range(max(2, j * n // groups), (j + 1) * n // groups):
+        for i in range(j * n // groups, (j + 1) * n // groups):
             cell = arb(2 * i + 1, 1) / (2 * n)
             t = 4 * cell**2
             f = lower(t, 4 * (arb(i + 1) / n) ** 2, coeff)
+            if i < 27 * n // 32:
+                chain_gain += (chain_cut**2 - t*t) * f
+            if i < 2:
+                continue  # §3b omits the two initial cells, §3n keeps them
             if i < 29 * n // 32:
                 bias_gain += (cut * cut - t * t) * f
             gain = one / 4 - 1 / (4 + t) - t**3 * d / (1 + t / 4) ** 2
@@ -202,19 +223,34 @@ def certify(n, groups=512, m=96):
         + (14 - cut) * tail / (12 * pi * k)
         + 63 * (-arb(20)).exp() / 4
     )
+    chain_b = (
+        chain_cut**2 / 12
+        - chain_gain / (3 * pi * n)
+        + longgap.integral(chain_cut, upper)
+        + 63 * (-arb(20)).exp() / 4
+    )
     q0 = one / 4 - 4 * simple_gain / (pi * n)
     q = one / 4 - 4 * noise_gain / (pi * n)
     c = 3 * (b * q * q / 4).root(3)
     print("Cubic cost <=", b.upper())
+    print("Cubic cost using (30) <=", chain_b.upper())
+    assert 0 < chain_b < arb(CHAIN_CUBIC), "cubic cost exceeds the chain input"
     print("Noise before reflection <=", q0.upper())
     assert q0 < arb("0.219699")
     print("Noise <=", q.upper())
     print("C <=", c.upper())
-    assert b < arb("0.062330")
-    assert q < arb("0.219178")
-    assert c < arb("0.272394")
-    return b.upper(), q.upper()
+    assert 0 < b < arb(CUBIC), "cubic cost exceeds the split input"
+    assert 0 < q < arb(CHAIN_NOISE) < arb(NOISE), "noise exceeds the hull input"
+    assert c < arb("0.272329")
+    return b.upper(), q.upper(), chain_b.upper()
+
+
+def split_inputs():
+    cubic, noise, chain_cubic = certify(2**20, 512, 256)
+    assert cubic < arb(CUBIC) and noise < arb(CHAIN_NOISE) < arb(NOISE)
+    assert chain_cubic < arb(CHAIN_CUBIC)
+    return CUBIC, NOISE, CHAIN_CUBIC, CHAIN_NOISE
 
 
 if __name__ == "__main__":
-    certify(2**19)
+    split_inputs()
