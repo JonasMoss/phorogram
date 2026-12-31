@@ -185,7 +185,7 @@ theorem chi_budget_value {Θ : ℝ} (hΘ : 0 < Θ) (hl : 0 < l) :
     dsimp only
     linarith
   rw [Monotone.map_ciSup_of_continuousAt ENNReal.continuous_ofReal.continuousAt
-    (fun _ _ => ENNReal.ofReal_le_ofReal) hb, freeE, ENNReal.mul_iSup]
+    (fun _ _ => ENNReal.ofReal_le_ofReal) hb, freeE, conj, ENNReal.mul_iSup]
   refine iSup_congr fun t => ?_
   rw [← ENNReal.ofReal_mul hΘ.le]
   congr 1; field_simp
@@ -207,7 +207,7 @@ theorem chi_share (h : H1Density f) (hf : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x) (hl 
   refine ⟨⟨ae_of_all _ fun _ => by positivity, hi.mul_const _, ?_⟩, ?_, fun r hr => ?_⟩
   · rw [integral_mul_const, hΘ', mul_div_cancel₀ _ hΘ.ne']
   · rw [lintegral_mul_const'' _ hm, ← ofReal_integral_eq_lintegral_ofReal hi (theta_nonneg h), hΘ']
-  rw [freeE, ENNReal.mul_iSup]
+  rw [freeE, conj, ENNReal.mul_iSup]
   refine iSup_le fun ⟨s, hs⟩ => ?_
   have hi2 : Integrable (fun x => theta f x * priceP s - s * (theta f x * r x)) unitVol :=
     (hi.mul_const _).sub (hr.int.const_mul s)

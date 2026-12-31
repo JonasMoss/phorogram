@@ -134,6 +134,20 @@ since $\int\theta r\le\nu$. There is equality only when $r\propto f^{1/(1+p)}$. 
 | Many bins, placed freely | $5$ | $\lvert f'\rvert^{2/3}f^{-1/6}$ | $\frac{5^5}{6^6}c_P^6\,\nu^{-5}I_5^6$ | [Theorem 4](#2-how-many-bins-are-needed) |
 | All bins fixed, any number | | $\lvert f'\rvert^{2/3}f^{-1/3}$ | none | [the best such bins](#1-the-least-loss) |
 
+The second and third rows are one theorem.
+
+**Theorem (long budgets)** (Lean, [`ends_limit`](../lean/EdgePlaces/Ends.lean)). *Let $C\ge0$, $c>0$, $p>0$, and let $\psi$ satisfy*
+
+* *$r^p(\psi(r)-C)\to c$ as $r\to\infty$,*
+* *$\inf_{r\le R}\psi>C$ for every $R$, and*
+* *$\psi(r)-C\le A(r^{-p}+r^{-2})$ for all $r>0$ and some $A$.*
+
+*Let $f\in H^1[0,1]$ be a density with $I_p<\infty$. Then, with the infimum over all $\rho\ge0$ with $\int\rho=1$,*
+$$\nu^p\Bigl(\inf_\rho\int\theta f\,\psi(r)-CJ\Bigr)\to c\,I_p^{1+p}\qquad(\nu\to\infty).$$
+*If $I_p=\infty$, the excess over $CJ$ is of larger order than $\nu^{-p}$* ([`ends_slow`](../lean/EdgePlaces/Ends.lean)).
+
+*Idea.* Below, charge the right price for each edge and minimize at each $x$. Above, use $\rho_p$, mixed with a little of the uniform density if $p<2$. [Proof](../simplify/few-theorems.md#few-edges-one-computation). The cases in Lean are [menus](../lean/EdgePlaces/EndMenus.lean) (`menus_least`), [bins](../lean/EdgePlaces/EndBudgets.lean) (`bins_end`) and [runs](../lean/EdgePlaces/EndBudgets.lean) (`runs_end`, [Theorem 6 on freedom](freedom.md)). For bins and runs $\psi(r)=\sup_{s\ge0}(P(s)-rs)$, where $P(s)$ is the least loss when each costs $s$. No human has read this.
+
 In the last row edges are not scarce. Each place takes the same best $r$, so $\rho\propto\theta$, as for $p\to\infty$. A [script](../sim/placement/one_formula.py) checks the other rows for $f=2x$.
 
 * *The power of $f$ says how quickly extra edges stop being useful.* The edges of a menu stay useful for long, and are best spent where $f$ is large, since the loss weighs more there. Extra free bins soon stop being useful, so every place gets about as many as it can use.
