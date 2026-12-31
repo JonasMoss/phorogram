@@ -118,8 +118,8 @@ So $G$ is not the best constant for sample histograms with $O(n^{1/3})$ bins. Ho
 
 **It has enough bins, but in bad places** ([note](../notes/string-budget.md)). A unit below is one [natural length](oracle-loss.md#natural-lengths) $(f/(nf'^2))^{1/3}$, and costs are per unit.
 
-* The string has at least $(2G-\eta)\,n^{1/3}\int(f'^2/f)^{1/3}$ bins with probability tending to one, for every $\eta>0$ (**Paper**, proof rechecked by an AI agent). That is about $1.328$ per unit. That it has no more to first order is a **Conjecture** for this class.
-* The best partition with as many bins as the string has less than $0.82$ times the string's risk, for nonuniform $f$ (**Paper**, as above). By **Simulation** its cost is $0.231$ against $0.664$. Few bins explain only 2.6 percent of $G-C$.
+* The string has at least $(2G-\eta)\,n^{1/3}\int(f'^2/f)^{1/3}$ bins with probability tending to one, for every $\eta>0$ (**Paper**, proof rechecked by an AI agent). That is about $1.328$ per unit. For the mean count in the local model the same bound is proved (**Lean**, [`local_count`](../lean/StringBins/LocalCount.lean)). The step from there to samples is not in Lean. That the string has no more to first order is a **Conjecture** for this class.
+* Let $f$ not be uniform and $l\ge1.327\int(f'^2/f)^{1/3}$. The best partition with at most $l\,n^{1/3}$ bins has less than $0.82$ times the constant $GJ$ of the string, with probability at least $1-C/n^2$ (**Lean**, [`best_partition`](../lean/StringBins/FewBins.lean), with $f=\frac12+x$ as an [example](../lean/StringBinsCheck.lean)). Since $2G>1.327$, this holds for as many bins as the string has (**Paper**, by the first point). By **Simulation** its cost is $0.231$ against $0.664$. Few bins explain only 2.6 percent of $G-C$.
 * It takes $0.387$ bins per unit, $3.4$ times fewer than the string has, to match the string (**Simulation**).
 * In the local model exactly one third of $G$ is bias and two thirds are noise (**Lean**, [`bias_third`](../lean/StringShare/Third.lean), [proof](../notes/string-budget.md#3-bias-and-noise)). That the shares for a sample converge to these is a **Conjecture**.
 

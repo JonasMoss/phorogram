@@ -7,7 +7,7 @@
 The [taut string histogram](../entries/taut-string.md) has the risk $G\,n^{-2/3}J$ with $J=\int(f|f'|)^{2/3}$ and $G\approx0.664$. The best partition for the sample has $C\approx0.22$ in place of $G$. Is this because the string has few bins, or because it puts them in bad places?
 
 * **It is the places.** Of the difference $G-C$, about 2.6 percent is due to few bins and 97.4 percent to where they are (**Simulation**).
-* **The number of bins** is about $2G\,n^{1/3}\int(f'^2/f)^{1/3}$, with $2G\approx1.328$. The same $G$ appears in the risk and in the number of bins. The lower half is proved here for every $f$ in the theorem on the string (**Paper**, Theorem 1). The upper half is open for this class.
+* **The number of bins** is about $2G\,n^{1/3}\int(f'^2/f)^{1/3}$, with $2G\approx1.328$. The same $G$ appears in the risk and in the number of bins. The lower half is proved for the mean count in the local model (**Lean**, Theorem 1a) and for every $f$ in the theorem on the string (**Paper**, Theorem 1). The upper half is open for this class.
 * **With as many bins** the best partition has the constant $0.231$ (**Simulation**). It is at most $0.5399$ (**Paper**, Theorem 3), so the best partition with the string's number of bins has less than $0.82$ times the string's risk.
 * **To match the string** the best partition needs $0.387$ bins per unit in place of $1.328$. That is $3.4$ times fewer (**Simulation**), and at least $1.9$ times fewer (**Paper**).
 * **One third of the string's loss is bias and two thirds are noise**, exactly, in the local model (**Lean**, Theorem 2). The best partition has the same shares, but less of both.
@@ -48,7 +48,16 @@ The equality uses $\theta=(f|f'|)^{2/3}/f$. The right side is the loss if every 
 $$\frac{8\operatorname{Var}Z}{4^{1/3}}=2\cdot4^{2/3}\operatorname{Var}Z=2G\approx1.32826\text{ bins per unit}$$
 (**Paper**, [Groeneboom 2011](https://arxiv.org/abs/1011.0028), checked in the source). His Lemma 2.3 is $\mathbb EN[a,b]=k_1(b-a)$ for the number of vertices of the majorant of $W(u)-u^2$, with $k_1\approx2.10848$. His (2.19) and Lemma 2.4 are $k_1=8\operatorname{Var}Z$. For $W(t)-\frac12t^2$ his Remark 2.5 has $1.32826$ as well. The form $2G$ follows from $8/4^{1/3}=2\cdot4^{2/3}$.
 
-*Why the count is twice the risk (**Paper**, a sketch).* Let $\hat g$ be the slope of the majorant of $\sigma W-\frac12t^2$. It is the projection of the noisy slope on the decreasing functions, and $\frac12\int\hat g^2$ has the derivative $\hat g$ in the data. The mean of $\frac12\int\hat g^2$ exceeds its value without noise by $A\sigma^{4/3}$ per unit, by scaling. By Stein's identity its derivative in $\sigma$ is $\sigma$ times the mean trace of the derivative of the projection, and this trace is the number of pieces. So at $\sigma=1$ there are $\frac43A$ bins. The same scaling applied to the true slope gives the risk $\frac23A$. A second sketch works at one point. The bins per unit $u$ are $\mathbb E\frac1{b-a}$, in the notation of [Theorem 2](#3-bias-and-noise). By Gaussian integration by parts this is the derivative at $h=0$ of $\mathbb E\,sW(h)$, where $s$ is the slope at $0$. Write $W(h)$ as majorant plus $h^2$ minus height. The majorant gives $\mathbb Es^2=4v$. As $s$ changes by $2h$ on a bin and the height is $0$ at the vertices, the height gives $2\,\mathbb EM=4v$. The sum is $8v$. Both means are in Lean.
+**Theorem 1a** (**Lean**, [`local_count`](../lean/StringBins/LocalCount.lean) and [`vertex_rate`](../lean/StringBins/RateLimit.lean)). *Let $V(u)=W(u)-u^2$. The mean number of points in $(0,1)$ where $V$ touches its least concave majorant is at least $2\cdot4^{1/3}G$. For each $\eta>0$ and all small $h>0$, there is such a point in $(0,h)$ with probability at least $(2\cdot4^{1/3}G-\eta)h$.*
+
+Per local unit this is $2G$ (section 1). Only this last change of units is not in Lean. The equality is Groeneboom's and is not in Lean.
+
+*Proof.* It explains why the count is twice the risk. Let $s(x)$ be the slope of the majorant at $x$, $M$ its value at $0$, and $a<0<b$ the ends of the bin of $0$. Put $v=\operatorname{Var}Z$, so $4^{1/3}G=4v$.
+
+1. *$\mathbb E\,s(0)W(h)\le\mathbb E\frac{\min(b,h)}{b-a}$.* Subtract $\varepsilon\min(u^+,h)$ from $W$. The slope at $0$ falls by at most $\varepsilon\min(b,h)/(b-a_\varepsilon)$, where $a_\varepsilon$ is the new left end, and $\max(a_\varepsilon,a)\to a$. The law of the new path has the density $\exp(-\varepsilon W(h)-\varepsilon^2h/2)$. Let $\varepsilon\to0$.
+2. *The right side is at most $P(b<h)$.* For a point $x$ with the bin $(a,b)$ the function $\min(b-x,h)\frac{x-a}{b-a}$ is $0$ at the vertices and Lipschitz, and its law does not depend on $x$. So its derivative has mean $0$, which gives $\mathbb E\frac{\min(b,h)}{b-a}=\mathbb E\,1(b<h)\frac{-a}{b-a}$.
+3. *$\mathbb E\,s(0)W(h)\ge8vh-o(h)$.* Write $W(h)$ as $\int_0^hs$ plus $h^2$ minus the change of the height of the majorant over $V$. The first part gives $\mathbb Es(0)^2h=4vh$ to first order. By stationarity the height gives $\mathbb E\,M\,(s(0)-s(-h)+2h)$. The term $2h\,\mathbb EM$ is $4vh$. If $s(-h)\ne s(0)$ there is a vertex in $[-h,0]$, so $M$ is at most $h|s(0)|$ plus the largest value of $|W|$ on $[-h,0]$, which is of order $\sqrt h$. As $\mathbb E(s(-h)-s(0))=2h$, the rest is $o(h)$. In Lean $s(0)$ is cut at $\pm1/h$ here.
+4. *The count.* Cut $(0,1)$ into $n$ cells. The mean number of cells with a vertex is at least $nP(b<1/n)$. Let $n\to\infty$. $\square$
 
 **Theorem 1** (**Paper**, rechecked by an AI agent). *Let $f$ and $\varepsilon_n$ be as in [the theorem on the string](../entries/taut-string.md#1-the-constant): $f\in H^1[0,1]$ is a piecewise monotone density, $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. Let $K_n$ be the number of bins of the string. For every $\eta>0$, with probability tending to one,*
 $$K_n\ \ge\ (2G-\eta)\,H\,n^{1/3},\qquad H=\int_0^1(f'^2/f)^{1/3}.$$
@@ -123,6 +132,15 @@ $$n^{2/3}L_{K_n}\le0.54\,J ,\qquad\text{while}\qquad n^{2/3}\,\mathbb E\,L(\text
 
 *Proof.* Choose $r'$ with $1.0797<r'<2G$. By Theorem 1, $K_n\ge\lfloor r'Hn^{1/3}\rfloor$ with probability tending to one. $L_K$ does not increase in $K$, and by the budget theorem and (1) $n^{2/3}L_{\lfloor r'Hn^{1/3}\rfloor}$ tends in probability to at most $E(r')J<0.5399J$. $\square$
 
+**Theorem 3a** (**Lean**, [`price_le`](../lean/StringBins/Price.lean) and [`curve_le`](../lean/StringBins/FewBins.lean)). *Let $a_k\ge0$ and $\arcsin x\le\sum_{k<N}a_kx^{2k+1}$ on $[0,1]$. For all $b,L>0$ and $s\ge0$*
+$$P(s)\le\frac b4+\frac{L^2}{12}+\frac{1}{2\pi b^3L}\sum_{k<N}\frac{a_k}{(2k+1)^3}+\frac{2s}L,\qquad\text{so}\qquad E(r)\le0.5436\ \text{ for }r\ge1.327 .$$
+
+This is weaker than Theorem 3, but it does not need the law of the zeros of a bridge. It is enough for $0.82$, since $0.5436/0.6635<0.8194$.
+
+*Proof.* Smooth $W$ at the scale $b$ as for the [bound on $C$](constant-c.md), and let $R$ be the residual. Cut the line into blocks of length $L$. In each block use the first and the last zero of $R$ as edges, so there are at most $2/L$ bins per unit. The noise is at most the energy of the smoothed path, with mean at most $b/4$. A bin inside a block costs at most $L^3/12$. Let $\alpha$ and $\beta$ be the distances from the end of a block to the nearest zeros on the two sides. Then $(\alpha+\beta)^3=\alpha^3+\beta^3+\int_0^\alpha\int_0^\beta6(x+y)\,dy\,dx$. An interval of length $z$ has no zero of $R$ with probability at most $q(z)=\frac2\pi\arcsin(e^{-2bz})$, so $\mathbb E(\alpha+\beta)^3\le12\int_0^\infty z^2q(z)\,dz$, and the series gives the third term. Take $b=1.063$ and $L=2/1.327$. $\square$
+
+**For samples** (**Lean**, [`best_partition`](../lean/StringBins/FewBins.lean)). *Let $f\in H^1[0,1]$ be a density with finitely many monotone pieces and not uniform, and let $l\ge1.327\,H$. There is $C$ such that for large $n$, with probability at least $1-C/n^2$, $n^{2/3}L_{\lfloor ln^{1/3}\rfloor}<0.8195\,GJ$.* That $H$ is finite and positive is also proved there.
+
 **How many bins would do** (**Paper**). Theorem 3 with $L=3/r$ and $r=0.698$ gives $E(r)<0.6634<G$. So the best partition does at least as well as the string with $1.9$ times fewer bins. In the other direction $P(s)\ge\frac14(6s)^{2/3}$ gives $E(r)\ge1/(12r^2)$, so it needs at least $(12G)^{-1/2}\approx0.354$ bins per unit. The simulated value is $0.387$.
 
 ## 6. Why the places are bad
@@ -167,19 +185,23 @@ So the string's fault is local. It gives each region a sensible number of bins a
 * The upper half of the count for the class of Theorem 1, and any condition that is easy to check.
 * The convergence of the bias share $\frac13$ for the loss of a sample. Theorem 2 is only about the local model.
 * A proved upper bound for $E(2G)$ near $0.23$. With the bounds in Lean for $C$, Theorem 3 does not show that most of the loss is due to the places. That part is simulated.
-* What is in Lean is named where it is stated. Theorems 1 and 3 are not.
+* What is in Lean is named where it is stated. Theorems 1 and 3 are not, but Theorems 1a and 3a are.
 
 ## 9. Plan for Lean
 
-*A plan by an AI agent. It was not written out in full and nobody has checked it, except for the number at the end of the first part.* It keeps $2G$ and $0.82$ but not the constant of Theorem 3.
+*A plan by an AI agent. The parts that are not marked as done were not written out in full and nobody has checked them.* It keeps $2G$ and $0.82$ but not the constant of Theorem 3.
 
-**The best partition, without the law of bridge zeros.** Cut the line into blocks of length $L$. In each block use the first and the last zero of the smoother's residual as edges, so at most $2/L$ bins per unit. The noise is at most $b/4$. A bin inside a block costs at most $L^3/12$. A bin across the edge of a block has mean cube at most $12\int_0^\infty z^2q(z)\,dz$ with $q(z)=\frac2\pi\arcsin(e^{-2bz})$. So
-$$E(2/L)\le\frac b4+\frac{L^2}{12}+\frac{S}{2\pi b^3L},\qquad S\approx1.00698.$$
-For $b=1.063$ and $L=2/1.327$ this is $0.54357$, and divided by $0.6635$ it is $0.81925$.
+**The best partition** is done, see [Theorem 3a](#5-a-proved-gap).
 
-**The count in the local model.** Let $S(x)$ be the slope of the string at $x$, $W$ the Brownian motion and $M$ the majorant at $0$. Gaussian integration by parts for the values $S(kh)$, $k<m$, uses that the trace of the derivative is at most the number of distinct values. With stationarity and $m\to\infty$ it gives $\mathbb E[S(0)W(h)]\le P(S(0)\ne S(h))$. The left side is at least $2Gh-o(h)$, by the identities for the height and the slope.
+**The count in the local model** is done, see [Theorem 1a](#2-the-number-of-bins-of-the-string).
 
-**Samples.** The number of bins is at least about $1/h_n$ times the measure of the $x$ with an edge within $h_n/2$, where $h_n=hn^{-1/3}$. Such an edge exists if, for some slope on a finite grid, the tilted empirical distribution function has its maximum over a large window at a point of the small one. This needs the string near one point only, and no joint limits of slopes.
+**Samples.** The number of bins is at least about $1/h_n$ times the measure of the $x$ with an edge within $h_n/2$, where $h_n=hn^{-1/3}$. Such an edge exists if, for some slope on a finite grid, the tilted empirical distribution function has its maximum over a large window at a point of the small one. This needs the string near one point only, and no joint limits of slopes. The steps are:
+
+1. *From the local model to an event with margins.* `vertex_rate` gives a vertex in $(0,h)$. The event for samples must be open, so it needs a line that is strictly highest at a vertex inside the small window. For this, show first that almost surely no line touches the path at three points. A tool is a new increment of the path ([`split_lint`](../lean/StringBins/Resample.lean)).
+2. *A deterministic lemma.* If the tilted function has its maximum over the large window inside the small one, by a margin, and the string follows the majorant there, then the string has an edge in the small window. Decreasing pieces follow by reflection.
+3. *The string follows the majorant* near almost every point, and its bin ends touch the wall there. This repeats steps of [Near.lean](../lean/TautString/Near.lean).
+4. *The limit.* In the limit the probability of the event at $x$ is at least that in the local model. Two different points are asymptotically independent ([`event_cov`](../lean/TautString/Decouple.lean)), so the measure of the good $x$ concentrates.
+5. *The comparison.* Combine the count with [`best_partition`](../lean/StringBins/FewBins.lean) and $2G>1.327$.
 
 ## Code
 
