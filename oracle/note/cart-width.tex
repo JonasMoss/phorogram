@@ -12,7 +12,7 @@
 \raggedbottom
 \begin{document}
 \begin{center}
-{\small\color{MidnightBlue} RESEARCH DRAFT \quad / \quad UNREFEREED}\\[8pt]
+{\small\color{MidnightBlue} RESEARCH DRAFT \quad / \quad REFEREED BY AN AI AGENT, NO HUMAN HAS READ IT}\\[8pt]
 {\LARGE\bfseries Can pruning repair a histogram tree?}\\[7pt]
 {\large A minimum width or a minimum count for greedy density estimation}
 \end{center}
@@ -20,7 +20,7 @@
 A regular histogram with about $n^{1/3}$ bins attains squared error of order $n^{-2/3}$ on a smooth density. Suppose we allow a tree to search every gap between consecutive observations. Can we grow it very deep and recover the same rate by choosing the right subtree? Even if we know the density when pruning, the answer depends on how far we let the tree search towards the ends of each bin.
 
 \paragraph{The experiment.}
-Draw $n$ independent observations on $[0,1]$ from a fixed, strictly positive, nonconstant $C^1$ density $f$. Start at $[0,1]$. In each node try the midpoints of all consecutive observations in that node. Each child must have width at least $w_n\in[0,1]$ and count at least $k_n\in\{1,\ldots,n\}$. Split wherever possible, maximizing the immediate increase of either score
+Draw $n$ independent observations on $[0,1]$ from a fixed, strictly positive, nonconstant $C^1$ density $f$. Start at $[0,1]$. In each node try the midpoints of all consecutive observations in that node. Each child must have width at least $w_n\in[0,1]$ and count at least $k_n\in\{1,\ldots,n\}$, both fixed before the data. Split wherever possible, maximizing the immediate increase of either score
 \[
  S_2(H)=n\int H^2,\qquad S_{\log}(H)=2\sum_{i=1}^n\log H(X_i).
 \]
@@ -43,7 +43,7 @@ When $h_n\gtrsim n^{-1/3}$, the oracle, full growth and every maximizer of $S(H_
 \]
 \end{thm}
 
-Thus a count alone needs order $n^{2/3}$ observations per child. With one observation required, a width alone needs order $n^{-1/3}$. For example, at $f(x)=1/2+x$ even the best pruning with a fixed minimum count and $w_n=0$ loses at least a factor of order $(\log\log n)^{2/3}$ against regular bins. This is a lower bound for midpoint cuts. We do not assert a matching upper bound in this example.
+Thus a count alone needs order $n^{2/3}$ observations per child. With one observation required, a width alone needs order $n^{-1/3}$. For example, at $f(x)=1/2+x$ even the best pruning with a fixed minimum count and $w_n=0$ loses at least a factor of order $(\log\log n)^{2/3}$ against regular bins. This is a lower bound for midpoint cuts. We do not assert a matching upper bound in this example. All statements concern $n\to\infty$. The lower bound for small floors is purely asymptotic: with unit constants the range of scales used in its proof is empty until $n$ is about $10^{11}$. It should not be used to predict a finite loss.
 
 \newpage
 \section{When the floor is large enough}
@@ -58,7 +58,7 @@ Choose a closed interval $U$ of positive length with $|f'|$ bounded below there.
 \paragraph{Full growth.}
 Write $G$ for the full histogram. Its integrated approximation bias squared is $O(h^2)$ on the good event by Lipschitz continuity. For fixed $x$ the expected squared supremum of centered counts over all intervals containing $x$ of length at most $Ch$ is $O(nh)$. Condition on the number in the window of radius $Ch$ around $x$, use the empirical distribution maximal inequality there, and add the window count variance. Dividing by $(nah)^2$ and integrating bounds the expected noise on the good event by $O(1/(nh))=O(h^2)$. This argument allows completely data-dependent bins.
 
-On failure, if $w_n=h$ then $\int G^2\le 1/h$. Otherwise $k_n=nh$ grows at least as $c n^{2/3}$. If the shortest leaf length $L$ is below $u$, some three observations lie within length $u$ for large $n$. Using four observations instead gives $\Pp(L<u)\le C n^4 u^3$ by anchoring the leftmost one. Hence $\E L^{-2}=O(n^4)$ by integration. Since every pruning has squared norm at most $1/L$, Cauchy--Schwarz makes the exceptional contribution negligible.
+On failure, if $w_n=h$ then $\int G^2\le 1/h$. Otherwise $k_n=nh$ grows at least as $c n^{2/3}$. If the shortest leaf length $L$ is below $u$, some four observations lie within length $u$ for large $n$, since then $k_n\ge4$. This gives $\Pp(L<u)\le C n^4 u^3$ by anchoring the leftmost one. Hence $\E L^{-2}=O(n^4)$ by integration. Since every pruning has squared norm at most $1/L$, Cauchy--Schwarz makes the exceptional contribution negligible.
 
 \paragraph{Price pruning.}
 For any coarsening $H$ of $G$, the score drop is $n\norm{G-H}_2^2$ or $2n\int G\log(G/H)$ respectively. On the good event both heights are in $[b,B]$, so either drop dominates $c_B n\norm{G-H}_2^2$ by convexity. For a price maximizer the drop is at most $\lambda/(ah)$ by comparison with full growth. The triangle inequality and the same exceptional bound finish this half of the theorem.
@@ -69,7 +69,7 @@ This part uses the two-sided Brownian peak estimate in Section 3 of the companio
 \[
  m=\sqrt{\log\log M},\qquad \Lambda=\xi m^{2/3}
 \]
-for a sufficiently small fixed $\xi>0$. Use coordinates $y=Tx$, lengths $l$ in these coordinates, $s(y)=TF(y/T)$, and centered counts $Z(y)=(N([0,y/T])-nF(y/T))/T$. The empirical process coupling \cite{kmt} gives, with probability tending to one,
+for a sufficiently small fixed $\xi>0$. The constants are chosen in the order $\beta$, $\epsilon$, then $\xi$ and $c_0$, and finally $M$ large. Use coordinates $y=Tx$, lengths $l$ in these coordinates, $s(y)=TF(y/T)$, and centered counts $Z(y)=(N([0,y/T])-nF(y/T))/T$. The empirical process coupling \cite{kmt} gives, with probability tending to one,
 \[
  Z(y)=W(s(y))-\frac{s(y)}T W(T)+O(\log n/T)
 \]

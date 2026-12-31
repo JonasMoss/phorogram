@@ -25,7 +25,7 @@
 \newcommand{\cost}{\operatorname{cost}}
 \newcommand{\se}{\operatorname{se}}
 \begin{center}
-{\small\color{ink}\textsc{Research draft \quad / \quad unrefereed}}\\[10pt]
+{\small\color{ink}\textsc{Research draft \quad / \quad refereed by an AI agent, no human has read it}}\\[10pt]
 {\LARGE\bfseries CART histograms with tied or continuous cuts}\\[6pt]
 {\large When an unused cut matters, and how a small bin spoils a tree}
 \end{center}
@@ -337,7 +337,7 @@ The ratio stays in a fixed compact subset of $(0,\infty)$. The first term is bou
 Stop at first length at most $A D_n^{1/3}$, or before any unbalanced proposal. If the threshold exceeds $T$, the root suffices. Otherwise the expected bias per length is $O(D_n^{2/3})$ on the good event, and the noise bound of the preceding section is $O(D_n^{-1/3})$ since all lengths are at least $\beta' A D_n^{1/3}$ even on failure. The remaining expected bias is $O(T^2 n^{-4})$. This proves the upper bound.
 \end{proof}
 
-The two mechanisms leave an intermediate range open, notably $w_n$ of exact order $1/n$. Neither the Gaussian argument nor the boundary calculation above identifies the sharp order throughout that range.
+The two mechanisms leave an intermediate range open, from $nw_n=n^{-\epsilon_0}$ up to $w_n=n^{-2/3}$. It contains $w_n$ of exact order $1/n$. Neither the Gaussian argument nor the boundary calculation above identifies the sharp order throughout that range.
 
 
 \section{Finite roots and finite samples}

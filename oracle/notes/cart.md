@@ -97,9 +97,9 @@ So for small $\varepsilon$ CART is worse than a tree that never looks at the dat
 |:--|:--|
 | Theorem 1 ([proof](why-cart-fails.md)) | refereed |
 | Theorem 2 ([proof](window-cuts.md)) | refereed |
-| With $M$ random cuts, CART with perfect pruning has one constant, and it is strictly above 0.220 for every $M$ ([proof](grow-and-prune.md)) | draft |
-| With one random cut, no pruning that sees only the gains and the lengths comes near the perfect one, since a gain does not show the direction of the noise ([proof](grow-and-prune.md)) | draft |
-| With one random cut, the usual penalty $\lambda=2$ gives infinite mean cost if the tree is grown without limit. Stopping early with $\lambda=2$ does not ([proof](grow-and-prune.md), [proof](raw-trees.md)) | first part draft, second refereed |
+| With $M$ random cuts, CART with perfect pruning has one constant, and it is strictly above that of the best partition (0.22 in simulations) for every $M$ ([proof](grow-and-prune.md)) | refereed |
+| With one random cut, no pruning that sees only the gains and the lengths comes near the perfect one, since a gain does not show the direction of the noise ([proof](grow-and-prune.md)) | refereed |
+| With one random cut, the usual penalty $\lambda=2$ gives infinite mean cost if the tree is grown without limit. Stopping early with $\lambda=2$ does not ([proof](grow-and-prune.md), [proof](raw-trees.md)) | refereed |
 | CART costs more than greedy splitting for all $\varepsilon$ from 0.005 to 1/24, from bins of length 2.4 to 3.5 ([proof](window-fixed.md)) | draft, computer-assisted |
 | A middle-half CART split in each block of twice the optimal width loses to two equal bins, even if an oracle can undo splits and merge blocks ([proof](cart-blocks.md)) | Lean in bridge coordinates, sample argument in draft |
 | Middle-half CART to arbitrary depth in each block of twice the optimal width, even with perfect pruning ([two generations suffice](cart-two.md)) | computer-assisted draft, reductions in Lean |
