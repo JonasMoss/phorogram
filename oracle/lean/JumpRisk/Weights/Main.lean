@@ -179,8 +179,7 @@ theorem lik_rule {S : ℕ} (hS : 0 < S) {α θ : ℝ} (h0 : 0 < α) (h1 : α < 1
   exact ⟨B, hR, hB, fun f h => near_sharp h (lik_pilot h hS h0 h1 hθ.le hθ1 (.inl hθ) hJ hσ)
     (fun n => by positivity) tol_lim hR hB (oracleLimit f h)⟩
 
-/-- The density 1/2 + x with the constants of the simulation: α = 0.9, θ = 0.01 and 16 equally
-spaced shifts, on trees of depth ⌈log₂ n⌉. -/
+/-- The density 1/2 + x. -/
 theorem slope_bv : BVDensity fun x => 1/2 + x where
   bv := MonotoneOn.boundedVariationOn (C := 2) (fun x _ y _ h => add_le_add_right h _)
     fun x hx => by rw [abs_le]; constructor <;> linarith [hx.1, hx.2]
@@ -189,6 +188,8 @@ theorem slope_bv : BVDensity fun x => 1/2 + x where
     rw [intervalIntegral.integral_add (by simp) (by simp)]
     simp; norm_num
 
+/-- The density 1/2 + x, with the constants of the simulation: α = 0.9, θ = 0.01 and 16 equally
+spaced shifts, on trees of depth ⌈log₂ n⌉. -/
 example : PilotRisk (fun x => 1/2 + x)
     (likPilot (9/10) (1/100) (Nat.clog 2) fun i : Fin 16 => (i:ℝ) / 16) :=
   lik_pilot slope_bv (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
