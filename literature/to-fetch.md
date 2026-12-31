@@ -11,8 +11,7 @@ The twelve papers that matter most for what we may call new are here and their r
 
 | Paper | Link | Why |
 |:--|:--|:--|
-| Birgé (1997), Ann. Statist. 25, 970–981 | [doi](https://doi.org/10.1214/aos/1069362733) | Unimodal densities with unknown mode, with an algorithm. How close is it to the taut string? |
-| Birgé (1987b), *On the risk of histograms for estimating decreasing densities*, Ann. Statist. 15, 1013–1022 | [doi](https://doi.org/10.1214/aos/1176350489) | His histogram with growing bins. The abstract gives the bound $1.89(S/n)^{1/3}+0.20(S/n)^{2/3}$. We want the bins and the version for unknown $H$ and $L$ |
+| Shashiashvili (2020), *Nonasymptotic bounds for the quadratic risk of the Grenander estimator*, Proc. Roy. Soc. Edinburgh A | [doi](https://doi.org/10.1017/prm.2020.27) | The abstract seems to contradict us, see the [check](taut-string.md#a-paper-that-seems-to-contradict-us) |
 | Burman (1985) | [doi](https://doi.org/10.1007/BF00532670) | Cross-validation for histograms, optimality |
 | Daly (1988) | [doi](https://doi.org/10.1080/03610928808829780) | Optimal histograms |
 | Barron, Birgé and Massart (1999) | [doi](https://doi.org/10.1007/s004400050210) | Risk bounds over many partitions |
