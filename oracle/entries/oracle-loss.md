@@ -88,7 +88,8 @@ What the oracle may do after seeing the data decides $\psi$, and nothing else de
 
 *Status.* (1) is a summary. The theorems have the exact statements, with their conditions and the order of the limits.
 
-With few edges the bias decides alone, and seeing the data does not help. So the three curves start together.
+With few edges the bias decides alone, and seeing the data does not help. So the three curves start together. For $\psi=\varphi$ and $\psi=E$, $\frac1{12r^2}\le\psi(r)\le r+\frac1{12r^2}$ (Lean, [`phi_ge`](../lean/GridGeneral/BestPhi.lean), [`phi_le`](../lean/GridGeneral/BestPhi.lean), [`curve_bounds`](../lean/SmallClaims/Curve.lean)).
+With many bins $r^5(E(r)-C)\to\frac{5^5}{6^6}c_P^6$ (Lean, [`curve_end`](../lean/SmallClaims/Curve.lean)), with $c_P$ from [Theorem 4](#2-how-many-bins-are-needed).
 
 **What hindsight buys, step by step.** Start with the best bins fixed before the data, $r=6^{-1/3}\approx0.55$.
 
@@ -219,7 +220,7 @@ $$\lambda^5\bigl(G(\lambda)-O\bigr)\to\frac{5^5}{6^6}\,c_P^6\,Q^6 .$$
 about $\ell(\delta)\,n^{1/3}$, and $\delta^{1/5}\ell(\delta)\to5\cdot6^{-6/5}(c_PQ)^{6/5}$ as $\delta\to0$.*
 
 * *The constant.* $c_P=0.84\pm0.05$ (Simulation, [section 10](../notes/limit-constants.md)). The limit in $\lambda$ is approached slowly.
-* *Order of the limits.* First $n\to\infty$, then $\lambda\to\infty$ or $\delta\to0$. If $\lambda$ is a large multiple of $n^{1/3}$, the excess is exactly zero with probability tending to 1, so the formula cannot hold there.
+* *Order of the limits.* First $n\to\infty$, then $\lambda\to\infty$ or $\delta\to0$. If $\lambda$ is a large multiple of $n^{1/3}$, the excess is exactly zero almost surely for all large $n$ (Lean, [`enough_bins`](../lean/SmallClaims/ManyBins.lean)), so the formula cannot hold there. It is enough that the number of bins exceeds twice the [number of occupied bins of the best partition](#2-how-many-bins-are-needed) by $\varepsilon n^{2/3}$.
 * *When is $Q$ finite?* If $f$ is bounded below by a positive number, or $f^{3/4}$ has bounded variation, or $f$ has finitely many monotone pieces
   (Lean, [`budgetQ_of_pos`](../lean/Budget/OrderFinite.lean), [`budgetQ_of_variation`](../lean/Budget/OrderFinite.lean),
   [`budgetQ_of_pieces`](../lean/Budget/OrderFinite.lean)). Some $f\in H^1$ have $Q=\infty$ ([`exists_budgetQ_top`](../lean/Budget/OrderWave.lean)), and

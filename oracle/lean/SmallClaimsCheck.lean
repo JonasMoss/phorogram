@@ -2,12 +2,15 @@ import SmallClaims.Shift
 import SmallClaims.FixedCuts
 import SmallClaims.EmptyBin
 import SmallClaims.Prices
+import SmallClaims.Curve
+import SmallClaims.ManyBins
 import AttainmentExample
 import ClosePair.Pair
 import Mathlib.Tactic
 
-/-! Audit of four short claims in the entries: a constant added to a pilot, the gap with fixed cuts,
-the likelihood loss with an empty bin, and the numbers t₂ and t₄ for prices. Run with
+/-! Audit of short claims in the entries: a constant added to a pilot, the gap with fixed cuts,
+the likelihood loss with an empty bin, the two ends of the curve E(r), the limit on the number of
+bins, and the numbers t₂ and t₄ for prices. Run with
 `lake env lean oracle/lean/SmallClaimsCheck.lean`. The examples use the density 1/2 + x. -/
 
 open MeasureTheory Set
@@ -23,6 +26,10 @@ noncomputable section
 #print axioms mean_kl_top
 #print axioms price_two
 #print axioms price_four
+#print axioms curve_bounds
+#print axioms curve_start
+#print axioms curve_end
+#print axioms enough_bins
 
 theorem ramp_pos : ∀ x ∈ Icc (0:ℝ) 1, 0 < density x := fun x hx => by
   unfold density; linarith [hx.1]
@@ -62,3 +69,16 @@ example (n : ℕ) : (∫⁻ X, InformationTheory.klDiv (densLaw density)
     simp only [Finset.mem_insert, Finset.mem_singleton] at he
     rcases he with rfl | rfl <;> norm_num
   · rw [Finset.card_pair (by simp)]
+
+/-- For 1/2 + x: at most K bins with K a large multiple of n^(2/3) is no restriction. -/
+example : ∀ᵐ ω ∂AlmostSure.seqLaw density, ∀ᶠ n : ℕ in Filter.atTop, ∀ K : ℕ,
+    (2 * (SharpCount.countC * ∫ x in (0:ℝ)..1, (density x * |deriv density x|)^(1/3:ℝ)) + 1) *
+      (n:ℝ)^(2/3:ℝ) ≤ K →
+    Budget.budgetLoss density (AlmostSure.first n ω) K = oracleLoss density (AlmostSure.first n ω) :=
+  enough_bins density_h1 one_pos
+
+/-- One bin per natural length costs between 1/12 and 13/12. -/
+example : ENNReal.ofReal (1/12) ≤ EdgePlaces.freeE 1 ∧ EdgePlaces.freeE 1 ≤ ENNReal.ofReal (13/12) := by
+  have h := curve_bounds one_pos
+  norm_num at h ⊢
+  exact h
