@@ -12,7 +12,7 @@ IDs starting with B, T, G, C, A, W and S stand for the entries. F, D and Z are t
 
 **The rule.** Every claim in the entries should be in Lean in the end, except perhaps bounds that rest on large numerical searches. When a row is done, delete it here and put the declaration in the entry. When a row turns out to be wrong or much harder, say so here.
 
-**Running now.** B6, B9 and B10; W6 and W7; C6 and A3; S1, S2 and A4. Done so far: C5, T7c, T2, T13 up to three numerical bounds, G6, most of G7, W3, W10, T7b, T12, T6, C4, most of A5, B8, B12, most of B13, T9, G12, case 1 of G10, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2 and A1.
+**Running now.** B6, B9 and B10; T10 and B13; C6 and A3; S1, S2 and A4. Done so far: W6, W7 for samples, C5, T7c, T2, T13 up to three numerical bounds, G6, most of G7, W3, W10, T7b, T12, T6, C4, most of A5, B8, B12, most of B13, T9, G12, case 1 of G10, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2 and A1.
 
 ## Shared machinery
 
@@ -59,8 +59,7 @@ B9 and B10 wait for B6, which is in group 4.
 | B10 | [bin-number](../entries/bin-number.md) §4 | The perfect correction for likelihood at polynomial widths. | [`reduced_pilot_attains`](HistogramAIC/LikelihoodExchange.lean) | Scans over all short bins. | L | B6 |
 | B11 | [bin-number](../entries/bin-number.md) §4, **Computer-assisted** | Full RMG at least width 1/n. | [`pair_scan`](HistogramAIC/LikelihoodScan.lean), [`reduced_pilot_attains`](HistogramAIC/LikelihoodExchange.lean) | 114 interval checks with gamma tails. | L | none |
 | B9 | [bin-number](../entries/bin-number.md) §3 | A charge on the shortest bins, and a small validation set (the second not refereed). | [`exceptional_levels`](HistogramAIC/ClusterScale.lean) | The scan at the Poisson scale. | L | B6 |
-| W6 | [width-and-price](../entries/width-and-price.md) §2 | Total loss for q > 1 in the local model. | [`linear_jump`](Penalised/FastExample.lean) | Moments of the long bins. | L | none |
-| W7 | [width-and-price](../entries/width-and-price.md) §3; also §6 | The loss below the jump; then the RMG price on the bad side. | [`price_jump`](Penalised/FastExample.lean) | A lower bound inside the window. | L | none |
+| W7 | [price-per-bin](../notes/price-per-bin.md), Proposition A | Three times the best loss below the jump **in the local model**. For samples it is done, with the RMG price ([`price_below`](PriceSides/BelowMain.lean), [`rmg_below`](PriceSides/BelowMain.lean)). Little is gained. | [`local_above`](PriceSides/AboveLocal.lean), [`scan_sure`](PriceSides/BelowScan.lean) | Two neighbouring short bins gain at most about $\Lambda$ together, summed over all runs (Lemma 4 of the note). Then the improvement at a good cell for $W$ on $[0,L]$. | L | none |
 
 ## Group 4: last
 
@@ -72,7 +71,7 @@ Very large, frozen, or of low value.
 | T11 | [fitted-trees](../entries/fitted-trees.md) §3 | Leading constants with a phase. [Draft 1](../note/priced-trees.tex), [draft 2](../note/adaptive-trees.tex). | [`Renewal`](Patterns/Renewal.lean) | Limit laws for priced trees. | XL | none |
 | G8 | [greedy](../entries/greedy.md) §2 | The constant with a phase; averages converge. | [`scaled_binLoss`](Greedy/Affine.lean) | Rests on two drafts that must be settled first. | XL | none |
 | W8 | [width-and-price](../entries/width-and-price.md) §3 | The shape of the loss, with a Bessel function. | [`positive_scan`](Penalised/FastScanCompact.lean) | A full limit law in the window. | XL | W7 |
-| W4 | [width-and-price](../entries/width-and-price.md) §1 | Pooling jumps, a given number of bins, local tests, the four-lattice bound. | See the Lean list in the entry | Thread Z1, frozen. Low value. | L | none |
+| W4 | [width-and-price](../entries/width-and-price.md) §1 | Pooling jumps, a given number of bins, local tests, the four-lattice bound. | See the Lean list in the entry | Thread Z1, frozen. Low value. None of the parts is short (looked at in the notes only). The first step could be the inequality (PR) for [pooling downward jumps](../notes/knot-stein.md#the-cost-of-pooling-downward-jumps): Gaussian integration by parts for the winner of a finite menu, as in [`KnotIdentity`](HaarRisk/KnotIdentity.lean), then the residual of isotonic regression as a monotone Lipschitz map, then the limit to all cuts. | L | none |
 | F3 | [THREADS](../../THREADS.md) row F3 | The limit law of cuts and heights for a fixed number of bins. [Notes I to VI](../note/fixed-bin/README.md#where-to-resume). | [`cube_root_correction`](HistogramAIC/Calibration.lean); the degree-six example is in Lean | A limit theorem for the maximum of several cuts. Proofs not inspected. | L | none |
 | D1 | [THREADS](../../THREADS.md) row D1 | Four theorems on [forests](../../forest/README.md). Undecided as a chapter. | Nothing direct for forests | Everything. Proofs not inspected; size is a guess from the statements. | L | none |
 | Z3 | [THREADS](../../THREADS.md) row Z3 | Bin counts of a pilot and the oracle on finer grids. **Lean, conditional** on (J), no jump at price zero. | More than ten equivalent forms of (J) | (J) has no proof on paper either, so this is research. | XL | none |
