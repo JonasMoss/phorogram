@@ -227,7 +227,7 @@ must satisfy $|jv-kw|\le v$. All hypotheses hold for $f=\frac12+x$, $b=\lfloor n
 
 ## 4. Likelihood
 
-Now fit by maximum likelihood, with loss $\mathrm{KL}(f\Vert\hat g_k)$. All results here are for $f(x)=\frac12+x$ only.
+Now fit by maximum likelihood, with loss $\mathrm{KL}(f\Vert\hat g_k)$. Except where stated, all results here are for $f(x)=\frac12+x$ only.
 
 **Cuts anywhere, very small widths** (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md), [proof](../notes/likelihood-count.md#polynomial-widths-and-smaller)). Mix each fit with a uniform density of weight $\frac1n$ when scoring it. Without this,
 an empty bin makes the expected loss infinite for every $k\ge2$ and every $w>0$ (Lean, [`mean_kl_top`](../lean/SmallClaims/EmptyBin.lean), for every positive $f\in H^1[0,1]$ and every rule). Take fits within one unit of the best total log likelihood. There is a constant $K$ such that the perfect correction matches hindsight whenever $0<w\le n^{-K}$.
@@ -237,17 +237,17 @@ So the condition $n^2w\to\infty$ is not needed. The proof has $K>88$. For wider 
 hardly on the sample, and the correction removes it. In least squares the damage comes from close pairs, which most samples do not have.
 
 **Cuts at observations, $w=\frac1n$.** Every bin then contains an observation, and no mixing is needed. Estimate $f$ by the linear density with the same mean as the sample, with its slope clipped to $[-\frac32,\frac32]$. This uses that the true density is linear.
-Correct the likelihood by the actual gap with this line in place of $f$.
+Correct the likelihood by the actual gap with this line in place of $f$. The penalty of Rozenholc, Mildenberger and Gather (RMG) is a rival that uses no estimate of $f$.
 
-* This rule matches hindsight over all $k$ (Lean, [`pilot_attains`](../lean/HistogramAIC/LikelihoodAttainment.lean)).
-* It still does if we add a small price per bin, namely the penalty of Rozenholc, Mildenberger and Gather (RMG) divided by $\log n$ (Lean, [`reduced_pilot_attains`](../lean/HistogramAIC/LikelihoodExchange.lean)).
-* With that price the correction also estimates the perfect one. Their ratio tends to one in mean, uniformly over $k$ between any two fixed multiples of $(n/\log n)^{1/3}$, which is the order of the
-  best $k$ (Lean, [`cic_consistency`](../lean/HistogramAIC/LikelihoodCICConsistency.lean)).
-* The full RMG penalty, which uses no estimate of $f$, matches hindsight as well (Computer-assisted, [AI-refereed](../reviews/growing-count-cic-referee.md#rmg-at-width-one-over-n), [proof](../notes/likelihood-count.md#removing-the-count-cap)). It is much larger than the
-  perfect correction near the best $k$. Let $d=(n/(\frac23\log n))^{1/3}$ and let $B/k^2$ be the leading term of the least bias of $k$ bins. The perfect correction divided by the RMG penalty tends to zero, uniformly over $cd\le k\le(2B)^{1/3}d$ for
-  every fixed $c>0$ (Lean, [`rmg_exceeds`](../lean/RmgGap/Main.lean); [proof on paper](../notes/likelihood-count.md#rmg-and-perfect-optimism)). That the $k$ chosen with the RMG penalty is $(2B)^{1/3}d$ to first order is not in Lean (Computer-assisted, as above). So a rule can match hindsight with a wrong correction.
+| Correction | Matches hindsight over all $k$ |
+|:--|:--|
+| The fitted line | Lean, [`pilot_attains`](../lean/HistogramAIC/LikelihoodAttainment.lean) |
+| The fitted line, plus the RMG penalty divided by $\log n$ | Lean, [`reduced_pilot_attains`](../lean/HistogramAIC/LikelihoodExchange.lean) |
+| The RMG penalty | Computer-assisted, [AI-refereed](../reviews/growing-count-cic-referee.md#rmg-at-width-one-over-n), [proof](../notes/likelihood-count.md#removing-the-count-cap) |
+| The perfect correction | Not shown |
 
-The notes do not show that the perfect correction itself matches hindsight in this setting.
+**A rule can match hindsight with a wrong correction.** The second correction in the table estimates the perfect one: near the best $k$ their ratio tends to one in mean (Lean, [`cic_consistency`](../lean/HistogramAIC/LikelihoodCICConsistency.lean)). The RMG penalty is much larger. There the perfect correction divided by it tends to zero
+(Lean, [`rmg_exceeds`](../lean/RmgGap/Main.lean)). The ranges of $k$ and what is not in Lean are in [the notes](../notes/likelihood-count.md#rmg-and-perfect-optimism).
 
 ## 5. When is hindsight itself poor?
 
