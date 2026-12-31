@@ -64,6 +64,8 @@ These are easy to state and look hard. They suit the last section of the survey.
 | O9 | Is there a rule that is sharp for densities with jumps and also good at $n\le10^6$? | **Lean**: a sharp rule exists. **Simulation**: with two jumps [tree averaging](oracle/entries/attainment.md#finite-samples-and-open-questions) costs 4 to 8 times the best fine-grid loss | `attainment` |
 | O10 | At what rate does the scaled oracle loss converge? | Nothing | `oracle-loss` |
 | O11 | Does a rule have to estimate the slope well to be sharp? | A [heuristic](oracle/notes/knot-density-slope.md) says yes | `attainment` |
+| O12 | Is $G\approx0.664$ the best constant for a histogram with $O(n^{1/3})$ bins computed from the sample alone? *Verdict proposed on 31 December 2026, not yet approved* | Nothing | `taut-string` |
+| O13 | Does the taut string keep its constant on the line, and with the tube that `pmden` chooses? *Verdict proposed on 31 December 2026, not yet approved* | **Lean** on $[0,1]$ with a given tube. **Simulation** otherwise | `taut-string` |
 
 ## Freeze
 

@@ -1,0 +1,139 @@
+# The taut string histogram
+
+*Written by an AI agent. No human has read this. The literature check was a limited search, so nothing here is claimed to be new.*
+
+## The answer
+
+Draw a tube of radius $\varepsilon$ around the empirical distribution function, and pull a string tight through it. The string is piecewise
+linear. Its pieces are the bins of a histogram, and nobody had to choose a bin width, a number of bins or a pilot estimate. How good is it?
+
+* **It has the right rate and an exact constant.** For every piecewise monotone density $f\in H^1[0,1]$ the risk is
+  $G\,n^{-2/3}\int(f|f'|)^{2/3}(1+o(1))$, with $G=4^{2/3}\operatorname{Var}\arg\max_t(W(t)-t^2)$. This is proved in Lean.
+* **The value is $G\approx0.664$**, and Lean has
+$$0.466\approx\pi^{-2/3}\;\le\;G\;<\;(3/4)^{2/3}\approx0.825 .$$
+* **The upper bound means something.** $(3/4)^{2/3}$ is exactly the constant of the best bins fixed before the data, chosen with $f$ known. So the string, which knows nothing about $f$,
+  beats every partition that does not look at the sample, for every nonuniform $f$ in the class and all large $n$.
+* **It is not the best histogram.** The best partition for the sample has $C\approx0.22$ in place of $G$. The string has about three times that loss, and in Lean more than 1.43 times.
+* **Its bins cannot be repaired by cutting them further**, where $f$ is monotone. But its slope, averaged over a growing number of bins, is a pilot good enough to reach $C$.
+
+![The taut string and its histogram](../notes/taut-string.png)
+
+*A simulated sample with $n=200$ and $\varepsilon=0.06$. Code: [picture.R](../sim/tautstring/picture.R).*
+
+## Setting
+
+$X_1,\dots,X_n$ are independent with density $f\in H^1[0,1]$, that is $f$ is absolutely continuous and $\int f'^2<\infty$. $F_n$ is their empirical distribution function. The **string** $S$ is the shortest path with
+$$S(0)=0,\quad S(1)=1,\qquad F_n(x)-\varepsilon\le S(x)\le F_n(x-)+\varepsilon\quad(0<x<1).$$
+It is piecewise linear with vertices at observations. For $\varepsilon>1/n$ and a sample without ties inside $(0,1)$ it exists and is unique (**Lean**, [`string_exists`](../lean/TautString/Exists.lean), [`string_unique`](../lean/TautString/Penalty.lean)).
+
+* The **taut string histogram** has the pieces of $S$ as bins and the usual heights $N_I/(n|I|)$, where $N_I$ is the number of observations in $I$. An observation at an edge belongs to the bin where $S$ is steeper.
+* $f$ is **piecewise monotone** if $[0,1]$ is a finite union of intervals on which $f$ is monotone. Zeros and flat pieces are allowed.
+* The **constant** of a rule is the limit of $n^{2/3}\,\mathbb E\int(\hat f-f)^2$ divided by $J=\int_0^1(f|f'|)^{2/3}$, if there is one.
+* $W$ is a two-sided Brownian motion with $W(0)=0$, and $Z$ is the point where $W(t)-t^2$ is largest. It is unique (**Lean**, [`argmax_unique`](../lean/TautString/Chernoff.lean)).
+
+**It is a penalized fit** (**Lean**, [`string_minimizes`](../lean/TautString/Penalty.lean)). The slope $s=S'$ minimizes $\frac12\int g^2-\int g\,dF_n+\varepsilon\operatorname{TV}(g)$. The first two terms are the least squares criterion for a density. So the string is least
+squares with a price $\varepsilon$ on total variation, where other rules put a [price on each bin](width-and-price.md).
+
+**It is a tree** (**Paper**, [AI-refereed](../notes/raw-trees.md#1-the-string-is-a-tree)). Where $f$ is monotone with known direction, start with one bin, cut where $F_n$ is farthest on the wrong side of its chord, and go on until there is no such place. This gives the
+pieces of the string. It is a greedy tree that needs no stopping rule.
+
+## 1. The constant
+
+**Theorem 1** (**Lean**, [`taut_string_risk`](../lean/TautString/Risk.lean)). *Let $f\in H^1[0,1]$ be a piecewise monotone density. Suppose $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. Then the taut string histogram $h$ has*
+$$n^{2/3}\,\mathbb E\int(h-f)^2\;\to\;G\int_0^1(f|f'|)^{2/3},\qquad G=4^{2/3}\operatorname{Var}Z,$$
+*and the slope $s$ of the string has the same limit.*
+
+* **Nothing has to be tuned.** $\varepsilon_n=cn^{-1/2}$ works for every $c>0$. One measurable rule serves all $f$ (**Lean**, [`taut_string_rule`](../lean/TautString/Risk.lean)). The string need not find the right number of modes.
+* **The formula for $G$** is [`chernoff_constant`](../lean/TautString/Chernoff.lean) (**Lean**), for every pair of independent Brownian motions as the two sides of $W$.
+* $f(x)=\frac12+x$ is an example, see [the Lean check](../lean/TautRangeCheck.lean).
+
+**Why.** Between its peaks and dips the string touches one wall only. There it is the least concave majorant of $F_n$ minus $\varepsilon$, or the greatest convex minorant plus $\varepsilon$, and the shift does not change slopes. So locally it is the Grenander estimator, whose
+error at a point is $(4f|f'|/n)^{1/3}Z$ in the limit. Its square has mean $n^{-2/3}(4f|f'|)^{2/3}\operatorname{Var}Z$, and integrating over $x$ gives the theorem. The bins at the finitely many peaks and dips are too few to matter. The [written proof](../notes/taut-string-limit.md) has the details.
+
+**The conditions on $\varepsilon_n$.** For $\varepsilon_n=n^{-2/3}$ the constant looks larger than $G$ (**Simulation**, [table](../notes/taut-string-limit.md#7-simulation)). For a wider tube $n^{-\gamma}$ with $\gamma<\frac12$ there are $f$ in the class for which the scaled risk tends to infinity (a sketch in the
+[referee's report](../reviews/taut-string-limit-referee.md), not a full proof).
+
+## 2. The size of the constant
+
+**Theorem 2** (**Lean**, [`tautG_between`](../lean/TautRange/Main.lean)).
+$$\pi^{-2/3}\;\le\;G\;<\;(3/4)^{2/3}.$$
+
+**Theorem 3** (**Lean**, [`tautG_eq`](../lean/TautRange/Main.lean)). $\operatorname{Var}Z=\frac13\,\mathbb E\max_t(W(t)-t^2)$, *so $G=\frac13\,4^{2/3}\,\mathbb E\max_t(W(t)-t^2)$.*
+
+Theorem 3 is known, see [earlier work](#earlier-work). It turns a variance into the mean of a maximum, which is easy to bound from both sides.
+
+*Proof of Theorem 3.* Let $x=\mathbb E\,W(Z)$ and $v=\mathbb E Z^2=\operatorname{Var}Z$. For $s>0$ the path $sW(t/s^2)$ is again a Brownian motion, so its largest value above $t^2$ has mean $x-v$ as well. At $t=s^2Z$ that value is at least $sW(Z)-s^4Z^2$. Hence
+$sx-s^4v\le x-v$ for all $s>0$, with equality at $s=1$. The derivative there is zero, so $x=4v$, and $\mathbb E\max=x-v=3v$. $\square$
+
+*Proof of the upper bound.* Let $b>0$. By the same identity $4v-2b\,\mathbb E|Z|=\mathbb E(W(Z)-2b|Z|)$. This is at most the mean of the larger of $\sup_{t\ge0}(W(t)-2bt)$ and $\sup_{t\ge0}(W(-t)-2bt)$, which are independent and exceed $a$ with probability $e^{-4ab}$. So
+$$4v-2b\,\mathbb E|Z|\le\int_0^\infty\bigl(2e^{-4ab}-e^{-8ab}\bigr)\,da=\frac3{8b}.$$
+$|Z|$ is not constant, so $\mathbb E|Z|<\sqrt v$. With $b^3=\frac3{16}$ this gives $(2\sqrt v+b)(\sqrt v-b)<0$, that is $v<b^2=(\frac3{16})^{2/3}$. $\square$
+
+*Proof of the lower bound.* Stop at distance $a$. The maximum is at least $\max(S_1,S_2)-a^2$, where $S_1,S_2$ are the maxima of $W$ over $[0,a]$ and $[-a,0]$. By reflection they are distributed as $\sqrt a|x|$ and $\sqrt a|y|$ with $x,y$ independent standard normal. As $\max(|x|,|y|)=\frac12(|x+y|+|x-y|)$, the mean is $2/\sqrt\pi$.
+So $3v\ge2\sqrt{a/\pi}-a^2$, and $a^3=\frac1{4\pi}$ gives $v\ge a^2$. $\square$
+
+**The value $0.664$** (numerical). $\operatorname{Var}Z\approx0.2635596$, so $G\approx0.6641287$. [Two formulas](../sim/tautstring/chernoff.py) with the Airy function, Janson's integral and Groeneboom's density, agree to nine digits. The variance is also in print, see [earlier work](#earlier-work). They are not checked in Lean and the rounding is not certified.
+
+## 3. Compared with other histograms
+
+**Theorem 4** (**Lean**, [`string_between`](../lean/TautRange/Main.lean)). *Let $f$ and $\varepsilon_n$ be as in Theorem 1 and let $f$ not be uniform. For all large $n$ the taut string histogram has*
+
+1. *a smaller risk than every partition fixed before the data, also one chosen with $f$ known,*
+2. *more than $1.43$ times the risk of the best partition for the sample.*
+
+Part 1 is $G<(3/4)^{2/3}$, since $(3/4)^{2/3}=\frac32 6^{-1/3}$ is the [constant of the best fixed partition](oracle-loss.md#1-the-least-loss) (**Lean**, [`classicalK_eq`](../lean/TautRange/Main.lean)). Part 2 is $\pi^{-2/3}>1.43\cdot0.32509$, where $0.32509$ is the [bound for $C$ in Lean](oracle-loss.md#1-the-least-loss).
+
+| Rule | Knows $f$ | Constant | How the number is known |
+|:--|:--|--:|:--|
+| Best partition for the sample | yes | 0.22 | Simulation, [bounds](oracle-loss.md#1-the-least-loss) |
+| Greedy splitting | yes | 0.29 | Simulation, [entry](greedy.md#2-the-constant) |
+| **Taut string** | **no** | **0.664** | Numerical, bounds in Theorem 2 |
+| Best partition fixed before the data | yes | 0.8255 | Exact |
+
+Equal bins of the best width have $(\frac34)^{2/3}(\int f'^2)^{1/3}$ in place of $0.8255\,J$, which is never smaller. As risks are of order $n^{-2/3}$, a ratio of constants to the power $\frac32$ is a ratio of sample sizes. The best fixed partition needs about 1.39 times as many
+observations as the string, and the string about 5.2 times as many as hindsight.
+
+**It cannot be sharp with its own bins.** The string has of the order of $n^{1/3}$ bins, and by [the threshold theorem](oracle-loss.md#2-how-many-bins-are-needed) so few always lose a fixed share. Cutting them further does not help either: on a bin where $f$ is monotone and the string bends in the direction of $f$,
+no finite set of extra cuts lowers the loss, on any sample (**Paper**, [AI-refereed](../notes/raw-trees.md#1-the-string-is-a-tree)).
+
+## 4. The string as a pilot
+
+The oracle's constant can be reached from the string alone, by throwing its cuts away and keeping an average of its slope.
+
+* **Slope over $2k+1$ pieces** (**Lean**, [`adaptive_string`](../lean/StringSlope/One.lean), [note](../notes/string-slope.md)). Take the least squares slope of the sample over $2k+1$ neighbouring pieces, and choose the bins that this slope says are best. If $k/\log n\to\infty$ and $k^2(\log n/n)^{1/2}\to0$, for example $k=\operatorname{round}(n^{1/6})$,
+  there is one rule of this kind whose risk has the constant $C$ for every density in $H^1[0,1]$.
+* **Straight lines through averages** (**Paper**, [AI-refereed](../notes/string-pilot-samples.md)). Average the string over $k$ of its bins, join the averages by lines, and fit the best histogram. For some slowly growing $k$ that may depend on $f$, this has the constant $C$ too, if $f'\ne0$ almost everywhere.
+* **Is it worth it?** (**Simulation**, [tables](../notes/string-pilot-k.md)). At $n=10^5$ these rules have scaled losses between $0.34$ and $0.42$ for three densities. A kernel pilot with cross-validated width has $0.31$ to $0.37$. So [ordinary pilots](attainment.md) do at least as well.
+
+## 5. At real sample sizes
+
+*All of this is **Simulation**.* The limit is approached from above and slowly, because the bin at a smooth mode has a share of order $n^{-1/6}$ of the loss.
+
+| Density, tube $n^{-1/2}$ | $n=10^3$ | $10^4$ | $10^5$ |
+|:--|--:|--:|--:|
+| normal | 0.83 | 0.77 | 0.70 |
+| logistic | 0.80 | 0.72 | 0.72 |
+| Laplace | 0.87 | 0.83 | 0.81 |
+| skewed bimodal | 1.11 | 1.07 | 0.86 |
+
+*Risk times $n^{2/3}/J$, standard errors at most $0.02$ ([data](../sim/tautstring/constant.csv)). The limit in Theorem 1 is $0.664$. These densities are on the line, so the theorem does not cover them.*
+
+Over ten test densities the median ratio of the string's mean loss to that of the oracle on a grid is 7.1 at $n=20$, 3.4 at $n=100$, 3.5 at $n=1000$ and 3.1 at $n=4096$. A kernel estimate with cross-validated width followed by the best fit has 2.6, 2.1, 1.7 and 1.4 ([table](../notes/taut-string.md#3-simulations)).
+The string is poor for small $n$ and stable for large $n$.
+
+**The program `pmden`** of Davies and Kovac differs from the string above. It ties the string at the first and the last observation and chooses the tube from the sample, by tests of uniformity and local squeezing. Theorem 1 is not proved for that version. In the same simulation at $n=10^5$ its constants are 8 to 17 percent larger for the first three densities and smaller for the last ([table](../notes/taut-string.md#3-simulations)).
+The [first note](../notes/taut-string.md#algorithm) has the algorithm.
+
+## Open
+
+* The limit for densities on the line, and for the tube that `pmden` chooses.
+* Is $G$ the best constant for a histogram with $O(n^{1/3})$ bins that is computed from the sample alone?
+* The digits $0.664$ in Lean. This needs the law of $Z$ in terms of the Airy function, or finer versions of the two bounds.
+
+## Earlier work
+
+* **The estimator** is due to [Davies and Kovac (2004)](https://arxiv.org/abs/math/0410071), who study its modes. A risk constant for it was not found in a [limited search](../../literature/trees-and-hindsight.md).
+* **The limit for a decreasing density** is known. [Kulikov and Lopuhaä](https://arxiv.org/abs/math/0602244), Theorem 1.1 with $k=2$, have it for the Grenander estimator, in probability, if $f$ is twice continuously differentiable on $[0,1]$ and $f$ and $|f'|$ are bounded away from zero. $4^{2/3}\operatorname{Var}Z$ is their constant.
+* **The law of $Z$** is called Chernoff's distribution. Groeneboom found its density in 1985 and 1989. Its variance is printed as $0.26355964$ in [Groeneboom (2011)](https://arxiv.org/abs/1011.0028), (2.10), where the value is credited to Groeneboom and Wellner, *Computing Chernoff's distribution*, J. Comput. Graph. Statist. 10 (2001), 388–400 (not opened here).
+* **Theorem 3** is known. It is Lemma 2.4 of [Groeneboom (2011)](https://arxiv.org/abs/1011.0028), and [Janson](https://arxiv.org/abs/1209.3867) has it as (1.7), both from Airy integrals. Janson asks for a direct proof, and [Pimentel](https://arxiv.org/abs/1207.4469) gives one, Theorem 3, from a quadratic perturbation and Brownian scaling. The proof above has the same idea. Whether the bounds in Theorem 2 are known was not checked.
+* **The best fixed partition** and $\frac32 6^{-1/3}$ are [Kogure's](../../literature/README.md#closest-results).
