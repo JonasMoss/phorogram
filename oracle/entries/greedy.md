@@ -49,14 +49,14 @@ The constant is the cost per natural length from a long starting bin. For linear
 
 ## 1. The rate from one bin
 
-**Tame densities.** Call $f$ tame if it is continuous and $[0,1]$ splits into finitely many pieces, on each of which one of two things holds. Either $f$ is constant, or
+**Finitely many regular pieces.** We say that $f$ has finitely many regular pieces if it is continuous and $[0,1]$ splits into finitely many pieces, on each of which one of two things holds. Either $f$ is constant, or
 $f$ is $C^1$ inside with $f'\ne0$, and at each end $e$ of the piece $|f'(x)|$ behaves like $a|x-e|^{\alpha-1}$ with some $a>0$ and $\alpha\ge1$. The two exponents at a point may differ.
-Smooth densities whose critical points have finite order are tame. Corners and flat stretches are allowed.
+Smooth densities whose critical points have finite order are of this kind. Corners and flat stretches are allowed. (Lean calls this class `Tame`. In [the entry on the best partition](best-partition.md) that word means definable, which is another condition.)
 
-**Theorem 1** (Lean, [`greedy_one_bin`](../lean/Greedy/RateTheorem.lean), [another proof on paper](../notes/greedy-one-bin.md#2-the-rate-from-one-bin)). *Let $f$ be tame and not uniform. Then there is a constant $A_f$ with*
-$$CJ\,(1+o(1))\;\le\;n^{2/3}\,\mathbb E L_{\rm greedy}\;\le\;A_f .$$
+**Theorem 1** (Lean, [`greedy_one_bin`](../lean/Greedy/RateTheorem.lean), [another proof on paper](../notes/greedy-one-bin.md#2-the-rate-from-one-bin)). *Let $f$ have finitely many regular pieces. Then there is a constant $A_f$ with*
+$$n^{2/3}\,\mathbb E L_{\rm greedy}\le A_f\ \text{ for all }n\ge1,\qquad \liminf_{n\to\infty}n^{2/3}\,\mathbb E L_{\rm greedy}\ge CJ .$$
 
-The upper bound holds for every $n\ge1$. Ties between best cuts may be broken in any way, also with the help of the sample, as long as $L_{\rm greedy}$ is measurable. $A_f$ does not
+The uniform density is allowed. It has $J=0$, so there the second bound says nothing. Ties between best cuts may be broken in any way, also with the help of the sample, as long as $L_{\rm greedy}$ is measurable. $A_f$ does not
 depend on how. Without measurability, [`greedy_rate`](../lean/Greedy/RateTame.lean) still bounds the losses of all greedy rules at once by one function of the sample with mean at most
 $A_fn^{-2/3}$. Lean does not show that a measurable choice exists. For every sample there is a greedy rule ([`Tame.exists_greedy`](../lean/Greedy/RateTheorem.lean)), and
 $f=\frac12+x$ is an example ([`density_rate`](../lean/Greedy/RateTheorem.lean)).
@@ -99,7 +99,7 @@ $f\in H^1[0,1]$ that is not uniform. The best number is the one with the least m
 
 **Is it one number?** A long bin is cut close to its middle, again and again. So the final lengths could remember $\log_2$ of the starting length for ever. The constant would then be a periodic function of $\log n$.
 
-* *What is expected* (Paper, conditional, a sketch that rests on [two](../notes/greedy-risk.md) [drafts](../notes/greedy-entrance-audit.md) that have not been refereed in full). In the local model, the cost per length from a start of length $2^{j+s}$ tends to a continuous function $p(s)$ of period one as $j\to\infty$. For tame $f$ whose noiseless cuts are unique and regular,
+* *What is expected* (Paper, conditional, a sketch that rests on [two](../notes/greedy-risk.md) [drafts](../notes/greedy-entrance-audit.md) that have not been refereed in full). In the local model, the cost per length from a start of length $2^{j+s}$ tends to a continuous function $p(s)$ of period one as $j\to\infty$. For $f$ with finitely many regular pieces, whose noiseless cuts are unique and regular,
   $n^{2/3}\mathbb E L_{\rm greedy}$ is $\int(f|f'|)^{2/3}p$ up to $o(1)$, with a phase that depends on $x$ and $\log_2n$ ([Theorem 3](../notes/greedy-one-bin.md#3-the-formula-with-a-phase)). If $p$ is constant, all these densities share one constant.
 * *What is seen* (Simulation, [data](../notes/greedy-profile-constancy.md#3-numbers)). The first harmonic of $p$ is at most $2.9\cdot10^{-5}$ with 95 percent confidence, for starts of length 1024 to 2048 on a mesh of 1024 cells per unit. That is a ten-thousandth of the mean, but it does not prove that $p$ is constant.
 * *A warning* (**Lean**, [`midpoint_wave`](../lean/RandomCuts/Wave.lean), [proof](../notes/greedy-period.md#a-nearby-rule-with-genuine-periodicity)). Let the only allowed cut be the middle, used if it helps. In the local model this rule does have a wave. Its cost per length tends to at least $0.72379$ along the lengths $16\cdot2^j$ and to at most $0.7203$ along $21\cdot2^j$, and these limits differ by at least $0.0035$.
@@ -175,7 +175,7 @@ In Lean case 2 is proved if $f$ is linear and not uniform on $[0,1]$, for every 
 * $M=1$ and $f$ is continuous on $[0,1]$ and neither increasing nor decreasing there (**Lean**, [`one_candidate_sticks`](../lean/Greedy/Stick.lean)). So one critical point $z\in(0,1)$ with $f''(z)\ne0$ is enough ([`critical_point_sticks`](../lean/Greedy/Stick.lean), with [the density $6x(1-x)$](../lean/Greedy/StickCheck.lean) as an example. [Section 4](../notes/random-candidates-bumps.md#4-proof-of-c-d-and-e) has the proof). $\mathbb E L$ is a lower integral there.
 * Any $M$, if $f$ is continuous, $f=1$ on $[\frac14,\frac34]$, and on each outer quarter $f$ has mean 1, with $f\ne1$ somewhere (**Lean**, [`flat_middle_sticks`](../lean/Greedy/Candidates.lean), with [a density](../lean/Greedy/CandidatesCheck.lean) that satisfies this. [Proposition D](../notes/random-candidates-samples.md) has the short proof). The Lean theorem also gives the probability $2^{-M}$ below.
 
-**Why.** In the last example, no cut in the middle half removes any bias. With probability $2^{-M}$ all candidates of the first bin fall there, and splitting stops with one bin. With all cuts, Theorem 1 applies if the outer parts are tame.
+**Why.** In the last example, no cut in the middle half removes any bias. With probability $2^{-M}$ all candidates of the first bin fall there, and splitting stops with one bin. With all cuts, Theorem 1 applies if the outer parts split into finitely many regular pieces.
 In general, a long bin has some places where a cut gains nothing. One candidate falls close enough to such a place with probability of order $n^{-1/2}$. The loss is then of order one, against the usual $n^{-2/3}$. So one candidate is too few. Two are enough in the typical case, since both must fall there.
 
 **Many candidates.** $C_M\to\int_0^1p$ as $M\to\infty$, where $p$ is the function from section 2 (Paper, AI-refereed, conditional on the same two drafts, [Theorem 3](../notes/random-candidates.md#8-proof-of-theorem-3)). So each finite $M$ has one constant even if greedy splitting with all cuts has none.
