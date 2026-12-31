@@ -28,6 +28,20 @@ theorem total_one (l : List (ℝ × ℝ)) : ShortBins.total (fun _ => 1) l = l.l
   | nil => simp
   | cons e l ih => rw [ShortBins.total_cons, ih]; push_cast [List.length_cons]; ring
 
+theorem Chain.bins_mem {D : Bins} (h : ∀ φ : ℝ × ℝ → ℝ, ∑ e ∈ D, φ e = ShortBins.total φ l) :
+    ∀ e ∈ D, e ∈ l := by
+  classical
+  have h1 := h fun e => if e ∈ l then 0 else 1
+  have h2 : ShortBins.total (fun e => if e ∈ l then (0:ℝ) else 1) l = 0 := by
+    unfold ShortBins.total
+    refine List.sum_eq_zero fun x hx => ?_
+    obtain ⟨e, he, rfl⟩ := List.mem_map.mp hx
+    simp [he]
+  rw [h2, Finset.sum_eq_zero_iff_of_nonneg fun e _ => by split_ifs <;> norm_num] at h1
+  intro e he
+  by_contra hne
+  simpa [hne] using h1 e he
+
 theorem Reg.avg_mem (h : Reg f g c F K) {e : ℝ × ℝ} (h0 : 0 ≤ e.1) (h1 : e.1 < e.2) (h2 : e.2 ≤ 1) :
     c ≤ avg f e ∧ avg f e ≤ F := by
   obtain ⟨y, hy, e1⟩ := avg_exists h.dens.cont h1
