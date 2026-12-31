@@ -53,7 +53,7 @@ These are easy to state and look hard. They suit the last section of the survey.
 
 | | Question | What is known | Entry |
 |---|---|---|---|
-| O1 | Is the number of bins asymptotically normal for every $f\in H^1[0,1]$ that is constant on no interval? Is its variance at most $Cn$? | **Lean** for [tame densities](oracle/lean/TameBins/NormalAudit.lean), with flat pieces, zeros, jumps and poles. The variance divided by $n$ [need not converge](oracle/notes/variance-constant.md) (**Lean**) | `fluctuations` |
+| O1 | Is the number of bins asymptotically normal for every $f\in H^1[0,1]$ that is constant on no interval? Is its variance at most $Cn$? | **Lean** for [tame densities](oracle/lean/TameBins/NormalAudit.lean), with flat pieces, zeros, jumps and poles. The variance divided by $n$ [need not converge](oracle/notes/variance-constant.md) (**Lean**) | `best-partition` |
 | O2 | What is the best price per bin when $f$ has stationary points? | **Lean** for the loss near them and for scans of growing bins. The step to [selected cuts](oracle/notes/critical-optimum.md#from-scans-to-selected-cuts) is missing | `width-and-price` |
 | O3 | What happens at least width $1/n$ with a price per bin? On which side of the jump is the usual penalty of Rozenholc, Mildenberger and Gather for squared error? | **Paper** in the local model: the bad side. At width $1/n$ the counts are not close to normal | `width-and-price` |
 | O4 | Is the constant of plain greedy splitting really constant? | **Simulation**: a first harmonic is [at most about $3\cdot10^{-5}$](oracle/notes/greedy-profile-constancy.md) | [`greedy`](oracle/entries/greedy.md) |

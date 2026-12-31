@@ -6,6 +6,7 @@ Step 3 has drafts of [`oracle-loss`](oracle/entries/oracle-loss.md) and
 [`attainment`](oracle/entries/attainment.md) awaiting review by Jonas, and so has
 [`bin-number`](oracle/entries/bin-number.md), split from the pilot entry. From step 4,
 [`greedy`](oracle/entries/greedy.md), [`fitted-trees`](oracle/entries/fitted-trees.md) and [`taut-string`](oracle/entries/taut-string.md) have drafts too. The source notes remain in place.
+Step 5 has a draft of [`best-partition`](oracle/entries/best-partition.md).
 Step 6 has begun with one subsection of the [survey](oracle/survey.md), on equal bins and AIC. It awaits review by Jonas.
 
 **Goal.** One readable entry per topic, then one survey over histogram results
@@ -42,9 +43,7 @@ assigns to the entry. The first three carry the main story.
 | `greedy` | Greedy splitting when the density is known | 31 |
 | `fitted-trees` | CART and penalized trees, grown from the data | 16 |
 | `taut-string` | A data-driven tree without a price per bin | 6 |
-| `bin-counts` | How many bins the oracle has, and what is in them | 47 |
-| `fluctuations` | Variance, normal limits, ties and uniqueness | 28 |
-| `grid-counts` | The number of bins when edges lie on a grid | 47 |
+| `best-partition` | What does the best partition look like, and how random is it? The number of bins and their contents, normal limits, ties, and edges on a grid. Replaces the planned `bin-counts`, `fluctuations` and `grid-counts` | 122 |
 
 Another 22 files are project pages and older manuscripts. The seven notes on
 computing the ramp oracle stay parked. Splines, forests and Cantor histograms are
@@ -85,7 +84,7 @@ Referee reports are left alone.
    format works here, it works everywhere. Stop for a review by Jonas.
 3. **The main story.** `oracle-loss`, `attainment`, then the new front page.
 4. **Trees.** `split-trees`, `information`, `greedy`, `fitted-trees`, `taut-string`.
-5. **Counts.** `bin-counts`, `fluctuations`, `grid-counts`. Mostly in good order, and
+5. **Counts.** `best-partition`, one entry for the three that were planned. Mostly in good order, and
    last because it matters least for the main story.
 6. **Survey.**
 
