@@ -65,21 +65,21 @@ structure State (f : ℝ → ℝ) (a p w ε : ℝ) (X : Fin n → ℝ) (Δ : ℝ
   osc : Osc f ε B
 
 theorem insert_one (hf : H1Density f) (ha : 0 ≤ a) (hp : 0 ≤ p) (hm : 0 < m)
-    (hU : ∀ x, ext f x ≤ U) (hmU : m ≤ U) (hR : 0 ≤ R) :
-    ∃ K : ℝ, 0 < K ∧ ∀ {n : ℕ} {X : Fin n → ℝ} {B : Bins} {w Δ ε L z : ℝ},
-      0 < w → w ≤ z → z ≤ 1-w → 0 ≤ Δ → 8*ε ≤ m → Flat f X w ε → Slow f w ε →
+    (hU : ∀ x, ext f x ≤ U) (hmU : m ≤ U) :
+    ∃ K : ℝ, 0 < K ∧ ∀ {n : ℕ} {X : Fin n → ℝ} {B : Bins} {w Δ ε R L z : ℝ},
+      0 < w → 0 ≤ R → w ≤ z → z ≤ 1-w → 0 ≤ Δ → 8*ε ≤ m → Flat f X w ε → Slow f w ε →
       m ≤ ext f z → LocalHeights X w z (ext f z) L → n*w*L^2 ≤ R → State f a p w ε X Δ B →
-      ∃ D, State f a p w ε X (Δ+K) D ∧ HasCuts {z} D ∧
+      ∃ D, State f a p w ε X (Δ+K*(1+R)) D ∧ HasCuts {z} D ∧
         (∀ y, 6*w ≤ |z-y| → HasCuts {y} B → HasCuts {y} D) ∧
-        n*(∫ x in big f m, (histogram X D x-histogram X B x)^2) ≤ K*(1+Δ) := by
+        n*(∫ x in big f m, (histogram X D x-histogram X B x)^2) ≤ K*(1+Δ+R) := by
   obtain ⟨K₂,hK₂,hcap⟩ := Penalised.Extreme.Fast.curvature_cap (m := m/2) (U := 2*U)
     (by positivity) (by linarith) a
   obtain ⟨κ,hκ,hsq⟩ := dev_square (a := a) (m := m/2) ha (by positivity) (2*U)
   have hU0 : 0 < U := hm.trans_le hmU
   let P := p*(2*U)^a
   have hP : 0 ≤ P := by unfold P; positivity
-  refine ⟨12*P+6*K₂*R+2*((12*P+1)/κ+24*R)+1,by positivity,?_⟩
-  intro n X B w Δ ε L z hw hz hz1 hΔ hε hX hsl hfz hl hL hB
+  refine ⟨12*P+6*K₂+2*((12*P+1)/κ+24)+1,by positivity,?_⟩
+  intro n X B w Δ ε R L z hw hR hz hz1 hΔ hε hX hsl hfz hl hL hB
   have hε0 : 0 ≤ ε := (abs_nonneg _).trans (hsl 0 0 (by simp; positivity))
   have hBv := hB.max.valid
   obtain ⟨C,hC,hr,hcard,hfine⟩ := exists_fineAt_five (z := z) hBv hw
@@ -161,7 +161,7 @@ theorem insert_one (hf : H1Density f) (ha : 0 ≤ a) (hp : 0 ≤ p) (hm : 0 < m)
     rw [← hrefine] at h3
     rw [criterion_raw] at h1 ⊢
     rw [criterion_raw] at h1 ⊢
-    have h4 : 0 ≤ 2*((12*P+1)/κ+24*R)+1 := by positivity
+    have h4 : 0 ≤ 2*((12*P+1)/κ+24)+1+(12*P+2*((12*P+1)/κ+24)+1)*R + 6*K₂ := by positivity
     linarith
   · intro y hy e he
     rw [Finset.mem_singleton.mp hy]
@@ -219,8 +219,7 @@ theorem insert_one (hf : H1Density f) (ha : 0 ≤ a) (hp : 0 ≤ p) (hm : 0 < m)
       rw [div_mul_eq_mul_div]
       gcongr
       nlinarith [mul_nonneg hP hΔ]
-    have h8 : 0 ≤ R*Δ := mul_nonneg hR hΔ
-    have h9 : 0 ≤ (12*P+6*K₂*R+1)*(1+Δ) := by positivity
+    have h9 : 0 ≤ (12*P+6*K₂+1)*(1+Δ+R)+2*((12*P+1)/κ)*R+48*(1+Δ) := by positivity
     linarith
 
 end OracleCount.WidthPower
