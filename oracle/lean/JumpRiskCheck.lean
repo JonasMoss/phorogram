@@ -30,3 +30,10 @@ open OracleCount.JumpRisk
 #print axioms average_pilot_line
 #check @average_rule
 #print axioms average_rule
+
+#check @lik_pilot
+#print axioms lik_pilot
+#check @lik_rule
+#print axioms lik_rule
+#check @Weights.tree_rate
+#print axioms Weights.tree_rate
