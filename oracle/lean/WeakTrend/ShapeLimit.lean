@@ -22,9 +22,12 @@ namespace OracleCount.WeakTrend
 
 variable {b : ℕ → ℝ} {K : ℝ} {h : ℝ → ℝ}
 
+/-- The points s < t in (0,1). -/
+def pairs : Set (ℝ × ℝ) := {p | 0 < p.1 ∧ p.1 < p.2 ∧ p.2 < 1}
+
 /-- The limit D(h): the mean of the variance of h on a random interval (s,t) of [0,1], where s, t-s
 and 1-t have the density 1/(2π√(s(t-s)(1-t))). -/
-def zeroLoss (h : ℝ → ℝ) : ℝ := ∫ p in {p : ℝ × ℝ | 0 < p.1 ∧ p.1 < p.2 ∧ p.2 < 1},
+def zeroLoss (h : ℝ → ℝ) : ℝ := ∫ p in pairs,
   spread h p.1 p.2/(p.2-p.1) * (1/(2*Real.pi*√(p.1*(p.2-p.1)*(1-p.2))))
 
 /-- The variance of h on (s,t), written with primitives. -/
@@ -68,26 +71,32 @@ theorem spread_tendsto (hh : Continuous h) {s t : ℝ} (hst : s < t) {a c : ℕ 
   filter_upwards [ha.eventually_lt hc hst] with n hn
   exact (spread_prims hh hn).symm
 
+theorem pairs_meas : MeasurableSet pairs :=
+  (measurableSet_lt measurable_const measurable_fst).inter
+    ((measurableSet_lt measurable_fst measurable_snd).inter
+      (measurableSet_lt measurable_snd measurable_const))
+
+/-- From the two ends of an interval to its left end and its length. -/
+theorem thirds_change {g : ℝ → ℝ → ℝ} (hg : Measurable fun p : ℝ × ℝ => g p.1 p.2) :
+    ∫ p in pairs, g p.1 p.2 * (1/(2*Real.pi*√(p.1*(p.2-p.1)*(1-p.2)))) =
+      ∫ p, thirds p * g p.1 (p.1+p.2) := by
+  have h1 := (measurePreserving_prod_add (volume : Measure ℝ) (volume : Measure ℝ))
+  have hf : AEStronglyMeasurable (pairs.indicator fun p =>
+      g p.1 p.2 * (1/(2*Real.pi*√(p.1*(p.2-p.1)*(1-p.2)))))
+      (Measure.map (fun z : ℝ × ℝ => (z.1, z.1 + z.2)) (volume.prod volume)) :=
+    ((hg.mul (by fun_prop)).indicator pairs_meas).aestronglyMeasurable
+  have h2 := integral_map (μ := volume.prod volume) h1.measurable.aemeasurable hf
+  rw [h1.map_eq, ← Measure.volume_eq_prod, integral_indicator pairs_meas] at h2
+  rw [h2]
+  refine integral_congr_ae (ae_of_all _ fun p => ?_)
+  simp only [thirds, indicator, tri, pairs, Set.mem_ofPred_eq, lt_add_iff_pos_right,
+    add_sub_cancel_left, sub_sub]
+  split_ifs <;> ring
+
 theorem zeroLoss_eq (hh : Continuous h) :
     zeroLoss h = ∫ p, thirds p * vari h p.1 (p.1+p.2) := by
-  have hm : MeasurableSet {p : ℝ × ℝ | 0 < p.1 ∧ p.1 < p.2 ∧ p.2 < 1} :=
-    (measurableSet_lt measurable_const measurable_fst).inter
-      ((measurableSet_lt measurable_fst measurable_snd).inter
-        (measurableSet_lt measurable_snd measurable_const))
-  have h1 := (measurePreserving_prod_add (volume : Measure ℝ) (volume : Measure ℝ))
-  have hf : AEStronglyMeasurable ({p : ℝ × ℝ | 0 < p.1 ∧ p.1 < p.2 ∧ p.2 < 1}.indicator fun p =>
-      vari h p.1 p.2 * (1/(2*Real.pi*√(p.1*(p.2-p.1)*(1-p.2)))))
-      (Measure.map (fun z : ℝ × ℝ => (z.1, z.1 + z.2)) (volume.prod volume)) :=
-    (((vari_meas hh).mul (by fun_prop)).indicator hm).aestronglyMeasurable
-  have h2 := integral_map (μ := volume.prod volume) h1.measurable.aemeasurable hf
-  rw [h1.map_eq, ← Measure.volume_eq_prod, integral_indicator hm] at h2
-  rw [zeroLoss, setIntegral_congr_fun hm (g := fun p =>
-      vari h p.1 p.2 * (1/(2*Real.pi*√(p.1*(p.2-p.1)*(1-p.2))))) fun p hp => by
-    simp only [vari_eq hh hp.2.1], h2]
-  refine integral_congr_ae (ae_of_all _ fun p => ?_)
-  simp only [thirds, indicator, tri, Set.mem_ofPred_eq, lt_add_iff_pos_right, add_sub_cancel_left,
-    sub_sub]
-  split_ifs <;> ring
+  rw [← thirds_change (vari_meas hh), zeroLoss]
+  exact setIntegral_congr_fun pairs_meas fun p hp => by simp only [vari_eq hh hp.2.1]
 
 /-! ### The histogram that cuts where the distribution functions agree -/
 
@@ -112,6 +121,16 @@ theorem cross_int (hh : Shape K h) {b : ℝ} (hb : |b| * K < 1) {n : ℕ} (hn : 
     e.symm, ?_⟩
   rw [crossRisk, integral_congr_ae e, mean_ulst hh hb hn
     (fun l => b^2 * ∑ p ∈ spots n, ind (Cons p.2 p.1 l) * g p.2 p.1), tot_mul, mul_div_assoc, tot_gaps]
+
+theorem qt_tendsto (hh : Shape K h) (hb : Tendsto (fun n : ℕ => √(n:ℝ) * b n) atTop (𝓝 0))
+    {y : ℝ} (hy : y ∈ Set.Ioo (0:ℝ) 1) {d : ℕ → ℝ} (hd : Tendsto d atTop (𝓝 y)) :
+    Tendsto (fun n => qt h (b n) (d n)) atTop (𝓝 y) := by
+  have h4 : Tendsto (fun n => qt h (b n) (d n) - d n) atTop (𝓝 0) := by
+    rw [tendsto_zero_iff_abs_tendsto_zero]
+    refine squeeze_zero' (Eventually.of_forall fun _ => abs_nonneg _) ?_ (small_shape hb K)
+    filter_upwards [hd.eventually (Ioo_mem_nhds hy.1 hy.2)] with n hn
+    exact qt_near hh (Set.Ioo_subset_Icc_self hn)
+  simpa using h4.add hd
 
 theorem cross_mean (hh : Shape K h) (h0 : ∀ n, b n ≠ 0)
     (hb : Tendsto (fun n : ℕ => √(n:ℝ) * b n) atTop (𝓝 0)) :
@@ -139,17 +158,9 @@ theorem cross_mean (hh : Shape K h) (h0 : ∀ n, b n ≠ 0)
           le_trans (mul_le_mul_of_nonneg_right (by linarith) (sub_pos.mpr hq).le) hl
         nlinarith [mul_le_mul_of_nonneg_right a2 (sq_nonneg K)]
       · simp; positivity) (vari_meas hh.cont) (fun s t h1 h2 h3 a c ha hc => by
-      have near (y : ℝ) (hy : y ∈ Set.Ioo (0:ℝ) 1) (d : ℕ → ℝ) (hd : Tendsto d atTop (𝓝 y)) :
-          Tendsto (fun n => qt h (b n) (d n)) atTop (𝓝 y) := by
-        have h4 : Tendsto (fun n => qt h (b n) (d n) - d n) atTop (𝓝 0) := by
-          rw [tendsto_zero_iff_abs_tendsto_zero]
-          refine squeeze_zero' (Eventually.of_forall fun _ => abs_nonneg _) ?_ hs
-          filter_upwards [hd.eventually (Ioo_mem_nhds hy.1 hy.2)] with n hn
-          exact qt_near hh (Set.Ioo_subset_Icc_self hn)
-        simpa using h4.add hd
       rw [vari_eq hh.cont h2]
-      refine ((spread_tendsto hh.cont h2 (near s ⟨h1, h2.trans h3⟩ a ha)
-        (near t ⟨h1.trans h2, h3⟩ c hc)).div (hc.sub ha) (sub_pos.mpr h2).ne').congr' ?_
+      refine ((spread_tendsto hh.cont h2 (qt_tendsto hh hb ⟨h1, h2.trans h3⟩ ha)
+        (qt_tendsto hh hb ⟨h1.trans h2, h3⟩ hc)).div (hc.sub ha) (sub_pos.mpr h2).ne').congr' ?_
       filter_upwards [hev] with n hn
       simp only [ψ, hn, ite_true, Pi.div_apply])
   rw [← zeroLoss_eq hh.cont] at key

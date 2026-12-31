@@ -363,10 +363,18 @@ If $|b_n|KG\le4$, then for every sample no histogram on the grid is closer to $1
 have an excess mass that is a multiple of $1/G$, and moving one unit between two bins costs more than it gains. No human has read
 this proof.
 
-**Paper** ([weak trends](../notes/weak-trends.md), two AI reviews). In the limit the cuts are the zeros of a Brownian
-bridge, and $D(h)$ is the mean of $\int(h-\bar h)^2$ with $\bar h$ the mean of $h$ between two zeros. The limits above also hold for continuous $h$, and
-for grids with $b_nG\to\infty$. For the line and $n\mid G$ the bound $4$ is sharp: if $b_nG\to c$ with $4<c<\infty$, the ratio
-tends to a number strictly above $1$.
+**Lean** ([`gaps_bridge`](../lean/WeakTrend/BridgeMean.lean), [`bridge_loss`](../lean/WeakTrend/BridgeMean.lean),
+[`free_prob`](../lean/WeakTrend/Bridge.lean)). In the limit these cuts are the zeros of a Brownian bridge.
+Take the bin of this histogram that contains an independent uniform point. It converges in law to the
+interval between two zeros of the bridge that contains such a point. This interval has the density
+$1/(2\pi\sqrt{s(t-s)(1-t)})$ above, and $D(h)$ is the mean of $\int(h-\bar h)^2$, where $\bar h$ is the mean of $h$ between
+two neighbouring zeros. The density follows from the probability $\frac2\pi\arcsin\sqrt{s(1-t)/(t(1-s))}$ that the
+bridge has no zero in $[s,t]$. No human has read this proof.
+
+**Paper** ([weak trends](../notes/weak-trends.md), two AI reviews). The loss of the oracle divided by $b_n^2$ converges in law to the
+loss between the zeros of one bridge. The limits also hold for continuous $h$ and for grids with
+$b_nG\to\infty$. For the line and $n\mid G$ the bound $4$ is sharp: if $b_nG\to c$ with $4<c<\infty$, the ratio tends to a
+number strictly above $1$.
 
 ## Finite samples and open questions
 

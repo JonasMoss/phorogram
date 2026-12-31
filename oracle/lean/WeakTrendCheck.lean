@@ -1,6 +1,7 @@
 import WeakTrend.Main
 import WeakTrend.ShapeRatio
 import WeakTrend.Grid
+import WeakTrend.BridgeMean
 import Mathlib.Tactic
 
 /-! Audit of the results for weak trends, with examples. Run with
@@ -26,6 +27,11 @@ noncomputable section
 #print axioms shape_ratio
 #print axioms grid_one
 #print axioms grid_risk
+#print axioms bridge_cov
+#print axioms free_prob
+#print axioms zeros_law
+#print axioms bridge_loss
+#print axioms gaps_bridge
 
 /-- The slopes 1/(n+1). -/
 def weakSlope (n : ℕ) : ℝ := 1/((n:ℝ)+1)
@@ -102,3 +108,22 @@ example (n : ℕ) (hn : 0 < n) : ∫ X, SharpRisk.gridLoss (tilt (fun x => x - 1
   · rw [abs_of_nonneg h2, mul_one, weakSlope, div_lt_one (by positivity)]; linarith
   · rw [abs_of_nonneg h2, mul_one, weakSlope, one_div_mul_eq_div, div_le_iff₀ (by positivity)]
     push_cast; linarith
+
+/-! ### The Brownian bridge -/
+
+/-- For the line the mean loss between the zeros of a Brownian bridge is 1/60. -/
+example : ∫ W, (∫ x in (0:ℝ)..1, ((x-1/2) - avg (fun x => x-1/2) (lastZero W x) (nextZero W x))^2)
+    ∂Penalised.Local.wiener = 1/60 :=
+  (bridge_loss line_shape).trans zeroLoss_line
+
+/-- A function of the bin around a uniform point, for the line with slope 1/(n+1). -/
+example : Tendsto (fun n : ℕ => if hn : 0 < n then
+    ∫ X, ∑ e ∈ crossBins (fun x => x-1/2) (weakSlope n) hn X, (e.2-e.1)*(1/(1+(e.2-e.1)^2))
+      ∂sampleLaw (tilt (fun x => x-1/2) (weakSlope n)) n else 0) atTop
+    (𝓝 (∫ W, (∫ x in (0:ℝ)..1, 1/(1+(nextZero W x - lastZero W x)^2)) ∂Penalised.Local.wiener)) := by
+  have h (u : ℝ) : 0 < 1+u^2 := by positivity
+  refine gaps_bridge (ψ := fun s t => 1/(1+(t-s)^2)) (C := 1) line_shape weakSlope_zero
+    ?_ (fun s t => by positivity) fun s t => ?_
+  · exact continuous_const.div (show Continuous fun p : ℝ × ℝ => 1+(p.2-p.1)^2 by fun_prop)
+      fun p => (h _).ne'
+  · rw [div_le_one (h _)]; linarith [sq_nonneg (t-s)]

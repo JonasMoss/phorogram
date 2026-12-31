@@ -26,8 +26,14 @@ probability exactly:
 * for $n\mid G$ and $|b_n|KG\le4$, with $K$ the Lipschitz constant of $h$, no histogram on the grid beats one
   bin, for any sample ([`grid_one`](../lean/WeakTrend/Grid.lean)).
 
-The rest is on paper only: the law of $L_n/b_n^2$, that $D(h)$ is the mean over a Brownian bridge, Theorem 2 apart from the factor five, and grids with
-$|b_n|KG>4$.
+The connection with the Brownian bridge is also in Lean. The bridge has no zero in $[s,t]$ with the probability in
+section 4 ([`free_prob`](../lean/WeakTrend/Bridge.lean)). The two zeros around a point have the endpoint intensity as
+joint density ([`zeros_law`](../lean/WeakTrend/BridgeLaw.lean)). So $D(h)=\mathbb ED_B(h)$ for Lipschitz $h$
+([`bridge_loss`](../lean/WeakTrend/BridgeMean.lean)), and the bin around a uniform point converges in law to the
+excursion interval around it ([`gaps_bridge`](../lean/WeakTrend/BridgeMean.lean)).
+
+The rest is on paper only: the law of $L_n/b_n^2$, continuous $h$ that are not Lipschitz, grids with $b_nG\to\infty$,
+Theorem 2 apart from the factor five, and grids with $|b_n|KG>4$.
 [Numerical and exact checks](../sim/weak_trends_check.py) cover the linear
 projection, the onset coefficient and small instances of both grid problems.
 Two independent AI reviews ([A](../reviews/weak-trends-a.md),

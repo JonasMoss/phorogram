@@ -38,18 +38,18 @@ theorem thirds_meas : Measurable thirds := by
   fun_prop
 
 /-- A nonnegative derivative on an open interval. -/
-theorem lint_deriv {F f : ℝ → ℝ} {a : ℝ} (ha : 0 < a) (hF : ContinuousOn F (Icc 0 a))
-    (hd : ∀ x ∈ Ioo 0 a, HasDerivAt F (f x) x) (h0 : ∀ x ∈ Ioo 0 a, 0 ≤ f x) :
-    ∫⁻ x in Ioo 0 a, ENNReal.ofReal (f x) = ENNReal.ofReal (F a - F 0) := by
-  have hi : IntervalIntegrable f volume 0 a := by
-    refine intervalIntegral.intervalIntegrable_deriv_of_nonneg (g := F) (by rwa [uIcc_of_le ha.le])
-      ?_ ?_ <;> rw [min_eq_left ha.le, max_eq_right ha.le]
+theorem lint_deriv {F f : ℝ → ℝ} {a b : ℝ} (hab : a < b) (hF : ContinuousOn F (Icc a b))
+    (hd : ∀ x ∈ Ioo a b, HasDerivAt F (f x) x) (h0 : ∀ x ∈ Ioo a b, 0 ≤ f x) :
+    ∫⁻ x in Ioo a b, ENNReal.ofReal (f x) = ENNReal.ofReal (F b - F a) := by
+  have hi : IntervalIntegrable f volume a b := by
+    refine intervalIntegral.intervalIntegrable_deriv_of_nonneg (g := F) (by rwa [uIcc_of_le hab.le])
+      ?_ ?_ <;> rw [min_eq_left hab.le, max_eq_right hab.le]
     · exact hd
     · exact h0
-  rw [← intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ha.le hF hd hi,
-    intervalIntegral.integral_of_le ha.le, integral_Ioc_eq_integral_Ioo,
+  rw [← intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hab.le hF hd hi,
+    intervalIntegral.integral_of_le hab.le, integral_Ioc_eq_integral_Ioo,
     ofReal_integral_eq_lintegral_ofReal
-      ((intervalIntegrable_iff_integrableOn_Ioo_of_le ha.le).mp hi)
+      ((intervalIntegrable_iff_integrableOn_Ioo_of_le hab.le).mp hi)
       ((ae_restrict_iff' measurableSet_Ioo).mpr (ae_of_all _ h0))]
 
 theorem arc_int {a : ℝ} (ha : 0 < a) :
