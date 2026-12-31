@@ -14,7 +14,7 @@ IDs starting with B, T, G, C, A and W stand for the entries. F, D and Z are the 
 
 **Building.** `lake build Greedy` repeats one warning about the module system until the output is several GB. Filter it: `lake build Greedy 2>&1 | grep -v "module system"`.
 
-**Running now.** T2, C1 followed by T4, G5, and the small rows B7, W5, T7a, G11a and G2a. Done so far: T1, G1, G4, F2, F7, B1, G3, C2, B2, W2, A1, and B3 for least squares. T1 gave the [model of a tree grown from a sample](Greedy/Grown.lean).
+**Running now.** T2, G5, C3, and the small rows B7, W5, T7a, G11a and G2a. Done so far: T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2, A1, and B3 for least squares. T1 gave the [model of a tree grown from a sample](Greedy/Grown.lean).
 
 ## Shared machinery
 
@@ -35,9 +35,6 @@ In this order. C2 is done together with C1 and counts as one item, so there are 
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| C1 | [oracle-loss](../entries/oracle-loss.md) §1 | The best partition fixed before the data has its own limit constant, hence the sample-size factor. | [`few_fixed`](FewKnots/Main.lean), [`equalCost`](Information/Deterministic.lean), [`deterministic_upper`](Information/Achieve.lean) | The matching limit over all fixed partitions with any number of bins, and the inversion in n. | M | none |
-| T4 | [fitted-trees](../entries/fitted-trees.md) §2, §3 (Theorem 4, second case); also [width-and-price](../entries/width-and-price.md) §5 | Finite menus and balanced trees with a high enough price have the usual rate, also when the allowed cuts depend on the sample. [Proposition 1](../notes/allowed-bins.md). | [`pruning_count`](HaarRisk/KnotTreeCount.lean), [`sum_leaves_le`](JumpRisk/Tree/Basic.lean), [`poisson_occTest`](HaarRisk/Occupancy.lean) | A count of partitions by code, exponential tails for the noise in all boxes, and the sum over prices. | M | none |
-
 | G5 | [greedy](../entries/greedy.md) §4, Theorem 4, "if" | Several starts together reach the best constant. Now **Lean, conditional**. | [`sharp_with_one`](Greedy/Theorem.lean) under [`Known`](Greedy/Many.lean), [`Representation`](Greedy/Many.lean), [`Admissible`](Greedy/Bridge.lean) | Build the trees, the pool and the shortest path that meet the hypotheses. Lists without 1 also need moments at the sites. | M | none |
 | T2 | [fitted-trees](../entries/fitted-trees.md) §1 (Theorem 1 part 3, "only if" in part 1, lower bound in Theorem 2), §4 (growth in M) | CART without a floor loses a factor of order (log log n)^(2/3), however it is pruned. | [`exists_classicalKMT`](HaarRisk/PaperKmt.lean), [`survival`](Penalised/Survival.lean), [`quiet_prob`](PhiFinite/Quiet.lean) | An upper bound for a Brownian peak that is quiet on one side, one large swing per dyadic scale, and the charging argument. [`survival`](Penalised/Survival.lean) bounds the wrong side. | L | none |
 
@@ -56,7 +53,7 @@ Small ones first, then M. Many are independent and can be done in any order.
 | B4 | [bin-number](../entries/bin-number.md) §2 | Near ties: the chance of the right choice and its share of the cost. | [`perfect_cic`](HistogramAIC/Selection.lean) | The joint limit of neighbouring numbers of bins. | M | B3 |
 | C3 | [oracle-loss](../entries/oracle-loss.md) Why | The constant C is the Brownian limit. | [`sharpC`](SharpRisk/Basic.lean), [`brownian_deriv_signed`](Penalised/BrownianPeak.lean) | Coupling of the discrete and the continuous problem. Needed for every numerical bound. | M | none |
 | T3b | [fitted-trees](../entries/fitted-trees.md) §1, Theorem 2 | The rows for very small least widths. | Nothing direct | Counts in very short bins. | M | none |
-| T5 | [fitted-trees](../entries/fitted-trees.md) §3; also [width-and-price](../entries/width-and-price.md) §5 | Least squares fails when the least width is far below log n/n. [Proposition 2](../notes/allowed-bins.md). | Nothing direct | Poisson lower tails and disjoint boxes. | M | T4 |
+| T5 | [fitted-trees](../entries/fitted-trees.md) §3; also [width-and-price](../entries/width-and-price.md) §5 | Least squares fails when the least width is far below log n/n. [Proposition 2](../notes/allowed-bins.md). | Nothing direct | Poisson lower tails and disjoint boxes. | M | none |
 | T7b | [fitted-trees](../entries/fitted-trees.md) §3, **Computer-assisted** | The critical price is above 4.25 and at most 4.45. | Nothing direct | A verified integer calculation. | M | T7a |
 | G9 | [greedy](../entries/greedy.md) §5 | The limit constant for M random candidates in the Brownian model. | [`renewal_limit`](OneCut/Renewal.lean), [`nodeSum_limit`](OneCut/Renewal.lean) | A cut law with a density in place of a finite pattern. | M | none |
 | T8 | [fitted-trees](../entries/fitted-trees.md) §3 | Stopping early is safe above 0.455; pruning by price is not below 3.69 (one random cut). | [`renewal_limit`](OneCut/Renewal.lean) | The Brownian tree with one random cut. | M | G9 |

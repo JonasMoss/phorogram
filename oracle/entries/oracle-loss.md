@@ -74,13 +74,14 @@ condition on the tails, and the integral is finite in all these cases.
 [One command](../sim/constc/README.md#verify-the-bounds) checks the numerical
 certificates for $C$, the grid correction $c$ and the sample-size comparison below.
 
-**Before and after the data.** The best partition fixed before the data has the limit $r_*\int(f|f'|)^{2/3}$ (classical, not in Lean). The ratio
-$C/r_*\approx0.27$ is the same for all $f$. In terms of sample size, let $N(n)$ be the least $N$ at which the best partition fixed in advance does as well with $N$
+**Before and after the data** (Lean, [`fixed_tendsto`](../lean/Information/BestFixed.lean), [`sample_factor`](../lean/Information/SampleFactor.lean)). Let the partition depend on $f$ and $n$ but not on the sample, with any number of bins.
+*For every density $f\in H^1[0,1]$, $n^{2/3}\inf_\pi\mathbb E\,L(H_\pi)\to r_*\int(f|f'|)^{2/3}$* (classical for smoother $f$). For nonuniform $f$ the ratio of the two limits is $C/r_*$, the same for all $f$, and
+about $0.27$ (Simulation, as $C$). In terms of sample size, let $N(n)$ be the least $N\ge1$ at which the best partition fixed in advance does as well with $N$
 observations as hindsight does with $n$:
 $$N(n)=\min\Bigl\{N:\ \inf_{\pi\text{ fixed}}\mathbb E_N\,L(H_\pi)\le\mathbb E_n\,L_*\Bigr\},\qquad \frac{N(n)}n\to\Bigl(\frac{r_*}C\Bigr)^{3/2}\approx7.3 .$$
-Here $\mathbb E_n$ is the mean over samples of size $n$, and $f$ is known in both cases. For nonuniform $f\in H^1[0,1]$ the integral cancels.
+Here $\mathbb E_n$ is the mean over samples of size $n$, and $f$ is known in both cases. The limit holds for every nonuniform $f\in H^1[0,1]$, since the integral cancels, and it equals $3/(4C^{3/2})>1$ (Lean).
 The bounds on $C$ give $6.45<3/(4C^{3/2})<10.45$ for this factor (Computer-assisted). The value 7.3 is a simulation estimate.
-Equal bins of the best width have $r_*(\int f'^2)^{1/3}$, which is larger unless $f'^2/f$ is constant.
+Equal bins of the best width have $r_*(\int f'^2)^{1/3}$, which is larger unless $f'^2/f$ is constant (Paper, classical, not in Lean).
 
 ### 2. How many bins are needed
 
