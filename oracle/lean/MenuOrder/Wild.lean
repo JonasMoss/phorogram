@@ -191,4 +191,6 @@ theorem inner_le (w : Window f f' n N k (16^m)) (hA : 0 < A) (hm : 1 ≤ m) {X :
   unfold cinn
   linarith
 
+attribute [irreducible] cwild
+
 end OracleCount.MenuOrder
