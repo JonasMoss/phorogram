@@ -33,9 +33,9 @@ def strip(rect, n):
     for s in ax.spines.values(): s.set_visible(False)
     return ax
 # 1
-title(.972, "1. Cut the line into natural lengths", "Each grey or white band is one: the width where bias and noise balance. Here there are 20.")
+title(.972, "1. Cut the line into natural lengths", "Every band is one, light or dark: the width where bias and noise balance. Here there are 20.")
 ax = fig.add_axes([L, .775, W, .155])
-for k in range(0, N, 2): ax.axvspan(nat[k], nat[k+1], color="#e9e9e9", lw=0)
+for k in range(N): ax.axvspan(nat[k], nat[k+1], color="#e9e9e9" if k % 2 == 0 else "#bdbdbd", lw=0)
 ax.plot([0, 1], [0, 2], color=INK, lw=2); ax.set(xlim=(0, 1), ylim=(0, 2.1), xticks=[0, .5, 1], yticks=[0, 1, 2])
 ax.text(1.025, 1.95, "density f(x) = 2x", va="center", fontsize=11.5)
 for s in ("top", "right"): ax.spines[s].set_visible(False)
