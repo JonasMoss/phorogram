@@ -89,7 +89,8 @@ $|f'|/\sqrt f$ is a positive constant there, as for $3x^2$ (Lean, [`bestMise_eq`
 [`square_best`](../lean/Penalised/Homogeneous.lean)). In Lean $K_*$ is the least value of $\mathcal C(\delta^{3/2},\lambda)/\delta$. That this is
 the loss for slope 1 and least width $\delta$ is Brownian scaling (Paper). Also $K_*\ge C>0$, where $C$ is the constant of the
 [oracle](oracle-loss.md) (Lean, [`sharp_le_bestUnitRisk`](../lean/Penalised/HomogeneousFloor.lean)). The order of the best constant is $I\,(\log\frac{eJ^{1/3}}I)^{2/3}$
-(Paper, [proof](../notes/universal-heterogeneity.md)). So fitted bins win when $I/J^{1/3}$ is small, that is, when the
+for every nonconstant $f\in H^1$, zeros allowed, with absolute constants on both sides (Lean, [`bestMise_order`](../lean/WidthLog/Order.lean)). A price
+of order $\log\frac{eJ^{1/3}}I$ at $c=\sqrt{I/J}$ attains it ([`order_upper`](../lean/WidthLog/Order.lean)). So fitted bins win when $I/J^{1/3}$ is small, that is, when the
 steep part of $f$ holds little of the mass. If $K_*>r_*$, equal bins win when
 $I/J^{1/3}>r_*/K_*$, that is, when $f'^2/f$ is nearly constant. The density $\frac12+x$ has $I/J^{1/3}\approx0.99$.
 
@@ -382,6 +383,7 @@ and the limit for least squares applies to them.
 | Theorem 1: any interval where $f>0$, then all of $[0,1]$ | [GlueExpected](../lean/Penalised/GlueExpected.lean), [EdgeLimit](../lean/Penalised/EdgeLimit.lean) |
 | Theorem 1: other fitting powers, by exchange with least squares, zeros of $f$, and the mean | [Splice](../lean/WidthPower/Splice.lean), [Good](../lean/WidthPower/Good.lean), [LowZone](../lean/WidthPower/LowZone.lean), [Mean](../lean/WidthPower/Mean.lean) |
 | Theorem 2: noise of single bins, touching pairs and all short bins | [FastShort](../lean/Penalised/FastShort.lean), [FastPair](../lean/Penalised/FastPair.lean), [FastRate](../lean/Penalised/FastRate.lean) |
+| Section 1, order of the best constant | [bounds for all tilings](../lean/WidthLog/Bounds.lean), [score, price and loss](../lean/WidthLog/Key.lean), [cost of price and noise](../lean/WidthLog/Profile.lean), [theorem](../lean/WidthLog/Order.lean) |
 | Theorem 2: long bins, the price term and the expansion of the score | [FastLong](../lean/Penalised/FastLong.lean), [FastPenalty](../lean/Penalised/FastPenalty.lean), [FastExpansion](../lean/Penalised/FastExpansion.lean) |
 | Theorem 2: bias from below, and a partition that attains it | [FastProfile](../lean/Penalised/FastProfile.lean), [FastMatch](../lean/Penalised/FastMatch.lean) |
 | Theorem 2: stability above $L$, and prices between $\frac12L$ and $L$ | [FastPrice](../lean/Penalised/FastPrice.lean), [FastSubMean](../lean/Penalised/FastSubMean.lean), [FastMoving](../lean/Penalised/FastMoving.lean) |
