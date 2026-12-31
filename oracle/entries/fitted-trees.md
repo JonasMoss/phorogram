@@ -196,7 +196,7 @@ Then $t_{\mathrm c}$ is the least price at which $\mathbb EG_j(t)$ stays bounded
 (**Lean**, [`critical_price`](../lean/PricedTree/Main.lean), with [`exists_price`](../lean/PricedTree/Main.lean) for $t_k$ and [`gain_greatest`](../lean/PricedTree/Field.lean) for $G_j$ as a maximum over trees. The decimals are not in Lean). The link from this number to the loss of a histogram is the Paper part above.
 
 So AIC's price, 2 for likelihood, is too low here. Each cut in pure noise gains only 1 on average, but pruning searches very many subtrees for a lucky one. *Stopping early* does not search, since each cut must pay for itself. In the local model with one random cut per bin it has a finite expected cost at every price above $0.455$, so also at 2
-([Theorem 2 there](../notes/raw-trees.md#2-a-test-at-each-cut)). Price pruning without a floor has unbounded expected cost there below $3.69$ ([Theorem 5](../notes/grow-and-prune.md#4-a-price-per-bin)). (Both Paper, AI-refereed. The report on the first was not kept.)
+(**Lean**, [`early_safe_at`](../lean/RandomCuts/Stop.lean); at every price up to $0.4549$ it is infinite, [`early_unsafe_at`](../lean/RandomCuts/Stop.lean)). Price pruning without a floor has unbounded expected cost there at every price from $0$ to $3.69$ (**Lean**, [`price_unsafe`](../lean/RandomCuts/Stop.lean)). The proofs are in [raw-trees](../notes/raw-trees.md#2-a-test-at-each-cut) and [grow-and-prune](../notes/grow-and-prune.md#4-a-price-per-bin).
 
 The two drafts also give the leading constant of the loss in several cases, up to a possible oscillation in $\log n$.
 

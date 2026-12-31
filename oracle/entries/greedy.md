@@ -77,7 +77,7 @@ levels of the bias, so the bins need not be counted.
 
 **The first cuts.** Without noise, the best cut $u$ of a bin satisfies $f(u)=\frac12(m_1+m_2)$, where $m_1,m_2$ are the means of $f$ on the two sides. It has a simple meaning.
 
-**Theorem 2** (first part **Lean**, [`equal_shares`](../lean/Greedy/Shares.lean). The part on $C^4$ is Paper, [AI-refereed](../reviews/greedy-one-bin-referee.md), [proof](../notes/greedy-one-bin.md#1-the-greedy-tree-of-f)). *Let $f'$ be Hölder continuous with exponent $\alpha$ and not zero on a bin. In every
+**Theorem 2** (**Lean**, first part [`equal_shares`](../lean/Greedy/Shares.lean), second part [`cubic_shares`](../lean/Greedy/CubicShares.lean), with [the density $e^x/(e-1)$](../lean/Greedy/CubicCheck.lean) as an example. [Proof on paper](../notes/greedy-one-bin.md#1-the-greedy-tree-of-f)). *Let $f'$ be Hölder continuous with exponent $\alpha$ and not zero on a bin. In every
 sub-bin of small width $w$, the best noiseless cut leaves shares $\frac12\pm O(w^\alpha)$ of $\int|f'|^{2/3}$ on its two sides. If $f\in C^4$, the error is $O(w^3)$.*
 
 The Lean proof gives a constant for every sub-bin, narrow or not. If $|f'(x)-f'(y)|\le K|x-y|^\alpha$ and $|f'|\ge\beta>0$ on the bin, the error is at most $9\frac K\beta w^\alpha$ ([`share_near_half`](../lean/Greedy/Shares.lean)).
@@ -159,6 +159,11 @@ No human has read this. The versions for a fitted line ([`sharp_fitted`](../lean
 
 Now each bin gets $M$ fresh random cuts, uniform on the bin, and greedy splitting may use only the best of these. The cuts no longer remember the starting length, so for each $M$ there is one constant. The price is that splitting can get stuck.
 
+**In the local model** (Lean, [`random_cuts_constant`](../lean/RandomCuts/Main.lean)). *For every $M\ge1$ the mean cost of greedy splitting on $[0,l]$, divided by $l$, converges to a constant $C_M\ge C$ as $l\to\infty$.*
+The path is a Brownian motion, and the candidates of all bins are independent of it and of each other. In a long bin the best candidate is nearly always the one nearest the middle, whatever the noise. Its place has a density, so a renewal theorem gives the limit.
+
+The next theorem carries the constant over to samples.
+
 **Theorem 5** (Paper, AI-refereed, the repairs were not read again). *Fix $M\ge1$. There is a universal constant $C_M$ such that $n^{2/3}\mathbb E L\to C_MJ$ in the following cases.*
 
 1. *Greedy splitting starts from equal bins of width of order $A_nn^{-1/3}$, where $A_n\to\infty$ slowly enough, depending on $f$. Here $f$ is any density in $H^1[0,1]$ ([Theorem B](../notes/random-candidates-samples.md#2-theorem-b)).*
@@ -167,7 +172,7 @@ Now each bin gets $M$ fresh random cuts, uniform on the bin, and greedy splittin
 
 **When it gets stuck.** From one bin, $n^{2/3}\mathbb E L\to\infty$ in these cases:
 
-* $M=1$ and $f$ is as in case 3, with a critical point inside $(0,1)$ (Paper, AI-refereed, [Theorem F(c)](../notes/random-candidates-bumps.md)).
+* $M=1$ and $f$ is continuous on $[0,1]$ and neither increasing nor decreasing there (**Lean**, [`one_candidate_sticks`](../lean/Greedy/Stick.lean)). So one critical point $z\in(0,1)$ with $f''(z)\ne0$ is enough ([`critical_point_sticks`](../lean/Greedy/Stick.lean), with [the density $6x(1-x)$](../lean/Greedy/StickCheck.lean) as an example. [Section 4](../notes/random-candidates-bumps.md#4-proof-of-c-d-and-e) has the proof). $\mathbb E L$ is a lower integral there.
 * Any $M$, if $f$ is continuous, $f=1$ on $[\frac14,\frac34]$, and on each outer quarter $f$ has mean 1, with $f\ne1$ somewhere (**Lean**, [`flat_middle_sticks`](../lean/Greedy/Candidates.lean), with [a density](../lean/Greedy/CandidatesCheck.lean) that satisfies this. [Proposition D](../notes/random-candidates-samples.md) has the short proof). The Lean theorem also gives the probability $2^{-M}$ below.
 
 **Why.** In the last example, no cut in the middle half removes any bias. With probability $2^{-M}$ all candidates of the first bin fall there, and splitting stops with one bin. With all cuts, Theorem 1 applies if the outer parts are tame.
@@ -186,7 +191,7 @@ That best fit can be [computed directly](attainment.md#3-a-linear-time-fit), and
 * Is $P$ constant? A proof needs an identity that nobody has found.
 * Does greedy splitting with all cuts from one bin have the rate for every density in $H^1[0,1]$? No counterexample is known. Not covered are critical points of infinite order, and infinitely many flat stretches.
 * Is there a proved upper bound for the constant below $0.8255$?
-* Lean has nothing about random candidates.
+* For random candidates Lean has the constant in the local model and the two cases of getting stuck above, but no limit for samples.
 
 ## Earlier work
 
