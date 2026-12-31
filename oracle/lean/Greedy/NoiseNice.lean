@@ -15,15 +15,15 @@ namespace GrownNoise
 open OracleCount
 
 /-- Steps in a cell. -/
-def cell (r M : ℝ) : ℕ := ⌈r^4/M⌉₊
+def cellSteps (r M : ℝ) : ℕ := ⌈r^4/M⌉₊
 /-- Steps in a block. -/
-def block' (r Λ : ℝ) : ℕ := ⌈Λ*r^4⌉₊
+def blockSteps (r Λ : ℝ) : ℕ := ⌈Λ*r^4⌉₊
 
 /-- The windows are full, and at most a share η of the blocks is bad. -/
 def Nice (n : ℕ) (r M Λ : ℝ) (K : ℕ) (ε a₀ C η : ℝ) (τ : ℕ → ℝ) : Prop :=
-  Full n ⌈r⌉₊ τ ∧ ∀ F ⊆ Finset.range (n / block' r Λ + 1),
-    (∀ j ∈ F, BadBlock n (cell r M) (block' r Λ) K ε a₀ C M τ j) →
-      (F.card:ℝ) ≤ η * (n / block' r Λ + 1 : ℕ)
+  Full n ⌈r⌉₊ τ ∧ ∀ F ⊆ Finset.range (n / blockSteps r Λ + 1),
+    (∀ j ∈ F, BadBlock n (cellSteps r M) (blockSteps r Λ) K ε a₀ C M τ j) →
+      (F.card:ℝ) ≤ η * (n / blockSteps r Λ + 1 : ℕ)
 
 theorem BadCell.mono {n s N j₀ J k : ℕ} {a a' b θ c : ℝ} {τ : ℕ → ℝ} (ha : a ≤ a')
     (h : BadCell n s N j₀ J a b θ c τ k) : BadCell n s N j₀ J a' b θ c τ k := by
@@ -195,8 +195,8 @@ theorem nice_prob {K : ℕ} (hK : 0 < K) {ε a₀ C η : ℝ} (hε : 0 < ε) (ha
     calc r^2*M ≤ r^2*r^2 := by gcongr
       _ = _ := by ring
   have hr2 : 1 ≤ r^2 := one_le_pow₀ r1
-  set s := cell r M with hsdef
-  set g := block' r Λ with hgdef
+  set s := cellSteps r M with hsdef
+  set g := blockSteps r Λ with hgdef
   have s1 : r^4/M ≤ s := Nat.le_ceil _
   have s2 : (s:ℝ) ≤ 2*(r^4/M) := by
     have := Nat.ceil_lt_add_one (show 0 ≤ r^4/M by positivity)
