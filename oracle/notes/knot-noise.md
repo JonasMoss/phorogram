@@ -12513,6 +12513,104 @@ give $C_k$ bounded above and away from zero. Finally apply the earlier
 comparison for $k'\ge k$ and $a_{k+n+31}\le C\rho^{k+n+31}$,
 divide by $\rho^n$ and pass to the limit.
 
+**Time to a constant terminal difference (Paper).** In the
+translated coordinates define $T_k$ as the first $n\ge48$ at which the
+difference $D$ is constant on the final strip. Write $H_{n,k}$
+for its range there. By the strip comparison that difference
+then remains constant forever. In particular $\Pr(T_k>n)=\Pr(H_{n,k}>0)$. Uniformly for $k\ge1$,
+$$
+ \Pr(T_k>n)=(\lambda C_k n+C'_k)\rho^n+O(\sigma^n),
+ \qquad \sup_k|C'_k|<\infty.
+$$
+Conditional on $T_k>n$, the law of $nH_{n,k}$ tends to the
+same exponential of rate $\lambda$, with convergence of every
+positive moment. For each fixed integer $j\ge0$ the conditional
+probability that $T_k>n+j$ tends to $\rho^j$.
+
+Indeed apply the unsigned renewal with arbitrary small $t\ge0$
+to $E(H_{n,k}-t)_+$. In the two changed series the negative
+right derivatives are bounded by the no-mark probabilities
+with positive spread on the block extended by 31 earlier cells,
+uniformly over $k$. As with the values themselves this gives
+the same uniform analyticity bounds. Thus the pole and its
+derivative are unchanged, the numerator and its right derivative
+stay uniformly bounded on the contour, and the expansion follows
+by taking the negative right derivative
+at zero of the expectation. The leading constants are uniformly
+positive as above. At $t=x/n$ the pole numerator changes by
+$O(x/n)$ uniformly, and the term from its derivative is of
+relative order $O(1/n)$ for fixed $x$. The same tail argument
+works by $H_{n,k}\le A_{n+31}$. The last assertion follows by
+taking the ratio of two survival probabilities.
+A second AI agent reviewed the argument. No human has read this.
+
+#### The error before the terminal difference settles
+
+**Theorem (Paper).** In the [same continuous law](#the-two-sides-of-the-terminal-estimate)
+and translated coordinates, for $k,\ell\ge1$ write $D_k(j)=B(-k,j)-B(0,j)$ and put
+$$
+ V=D_k(n-1)-D_k(n-1+\ell).
+$$
+Then uniformly in the shifts, with the same constants as above,
+$$
+ E|V|=\frac{C_kC_\ell}{C}\rho^n+O(\sigma^n),\qquad
+ \Pr(V\ne0)\sim\lambda n\frac{C_kC_\ell}{C}\rho^n .
+$$
+Conditional on $V\ne0$, the law of $nV$ tends to the symmetric
+Laplace law of density $(\lambda/2)e^{-\lambda |x|}$.
+In particular both signs have limiting probability one half. The same
+formulas hold with the later value replaced by the eventual
+constant and $C_\ell$ replaced by $C_\infty$. A second AI
+agent reviewed this argument. No human has read this.
+
+**Proof.** Retain the same candidates on $0,\ldots,n-1$.
+Use the unsigned renewal with the two indicated starts
+and two indicated ends to compute $E(|V|-t)_+$.
+Only $F,G_b,H_b$ change. The same analytic bounds hold
+uniformly, also for the right derivatives, since $|V|$
+is bounded by the spread on $-31,\ldots,n+30$, and similarly
+for the end blocks extending just one side. Supply independent
+extra cells as needed. The new outer factors still use bounded
+input intervals by the 80-cell conditions at their marked ends.
+
+Every path to a later terminal visits the old final strip.
+Thus the same decomposition works with either or both pairs
+of endpoints changed. At threshold zero and on any
+fixed residue class the leading coefficient of the mean
+is a common multiplier times the
+product of the two outer factors evaluated at the pole.
+Changing only the starts replaces the full constant $C$ by
+$C_k$. Changing only the ends replaces it by $C_\ell$ by
+reversal, interchanging drops and rises. Thus changing both
+gives $C_k C_\ell/C$. The negative right derivative gives the
+expansion for $\Pr(V\ne0)$ and the exponential limit for $n|V|$
+conditional on being nonzero. Uniformity follows as before since
+the numerator and its right derivative are uniformly bounded
+on the contour, and $C_k,C_\ell$ are bounded away from zero.
+
+Now apply the signed renewal to
+$E[\operatorname{sgn}(V)(|V|-t)_+]$, inserting the sign of
+each factor in the truncated overlap identity. The signed
+interior series still satisfies $|cM_s(z,t)|<1$ on a fixed
+disk of radius greater than $R$ for all sufficiently small
+$t\ge0$, by continuity and the strict bound at zero. The
+negative right derivative is therefore $O(\sigma^n)$ uniformly
+on that interval, enlarging $\sigma<\rho$ if needed. It equals
+$\Pr(V>t)-\Pr(V<-t)$. Taking $t=x/n$ for $x\ge0$ gives the
+two equal limiting tails.
+
+**Error against the eventual value.** In particular
+$D_k(j)$ eventually equals a random constant $D_k^*$,
+almost surely. Indeed its terminal range vanishes with
+probability tending to one, and once zero remains zero.
+The initial strip bounds all later values by integrable
+variables, so $E D_k^*=khP_G$ by convergence of the means.
+For $V=D_k(n-1)-D_k^*$, let $\ell$ tend to infinity
+using uniformity in the shifts, domination for the mean and
+eventual equality for the tail events. Thus the mean absolute
+error has rate $\rho$, even though the signed mean has a
+strictly faster rate.
+
 #### All tilts from cell extrema
 
 **Theorem (Paper).** Both sides of [(EX)](#measuring-what-one-extra-interval-contributes)
