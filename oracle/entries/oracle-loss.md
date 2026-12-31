@@ -271,10 +271,14 @@ $$O+\frac{c\,J^{3/2}}{\sqrt\lambda}+o(\lambda^{-1/2}).$$
 
 **More edges than that.** Let $S$ be a grid with $G$ equal cells and let $f$ not be uniform. For large $n$ the excess $\mathbb E(L_S-L_*)$ is of the order
 $$(nG)^{-1/2}\ \text{ for }n^{1/3}\le G\le n,\qquad G^{-1}\ \text{ for }G\ge n,$$
-and no menu with as many edges has a smaller order (Paper, [up to $n$](../notes/many-knots-rate.md), beyond $n$ [above](../notes/grid-excess-upper.md) and
-[below](../notes/grid-excess-lower.md), all refereed by AI agents).
-Lean covers the lowest end of the range: $G=\lfloor\lambda n^{1/3}\rfloor$ with $\lambda$ large and fixed while $n\to\infty$, for the grid and for every menu of $G$ points
-(Lean, [`excess_order`](../lean/MenuLower/Order.lean)). The constants depend on $f$.
+and no menu with as many edges has a smaller order.
+
+* *Lower bound, for every menu* (Lean, [`menu_excess`](../lean/MenuOrder/Main.lean)). There are $c>0$ and $n_0$, depending on $f$, such that for all $n\ge n_0$, all $G\ge n^{1/3}$ and all sets $S$
+  of at most $G$ points besides $0,1$ that are fixed before the data, $\mathbb E(L_S-L_*)\ge c\min\{(nG)^{-1/2},G^{-1}\}$. The [proof](../notes/many-knots-rate.md#55-the-proof-in-lean) counts the points of $S$ that are nearly as good as the best place in their neighbourhood.
+* *Upper bound, for the grid* (Lean, [`grid_upper`](../lean/MenuOrder/Upper.lean)). There is $C$, depending on $f$, such that for all $n\ge1$ and all $G\ge n^{1/3}$ the excess is at most $C\min\{(nG)^{-1/2},G^{-1}\}$. Here $f$ may be uniform.
+  The [proof](../notes/many-knots-rate.md#45-the-proof-in-lean) halves the number of cells again and again and shows that knots with much noise next to them are rare.
+
+Both bounds together are [`grid_order`](../lean/MenuOrder/Upper.lean), with $f=\frac12+x$ as an example. For menus whose gaps are at most $d$, and which need not be equal grids, the upper bound with $\frac1d$ in place of $G$ is **Paper** ([up to $n$](../notes/many-knots-rate.md) and [beyond](../notes/grid-excess-upper.md#6-uneven-deterministic-menus)).
 
 ### 4. Allowed edges chosen from the data
 
