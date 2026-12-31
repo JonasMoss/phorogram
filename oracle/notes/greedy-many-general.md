@@ -1,6 +1,17 @@
 # Oracle risk from short greedy trees for every fixed $H^1$ density
 
-**Paper proof, [AI-refereed](../reviews/greedy-starts-referee.md), except the running time.** The statistical benefit of [pooling cuts](greedy-many-theory.md) extends beyond lines. The proof uses only the elementary pilot and oscillation estimates of [the block construction](greedy-general.md) and the established free and grid constants. In particular it needs no Brownian entrance theorem and no conjecture about periodicity.
+**Paper proof, [AI-refereed](../reviews/greedy-starts-referee.md), except the running time.** No human has read this.
+
+**What Lean has.** A variant is **Lean**: [`local_lines_best`](../lean/Greedy/BlockFitted.lean), from the uniform version [`local_lines_uniform`](../lean/Greedy/BlockTheorem.lean). It differs from the algorithm below in four ways.
+
+* The numbers of blocks and of starts depend on $f$. The resolution test, which finds the width from the sample, is not in Lean.
+* The line of a block comes from a spline whose cells hold many blocks. Its error on one block is then small compared with the noise in one bin. Below, the line is fitted on the block itself.
+* The greedy trees are complete. They have no smallest width and no rule that rejects cuts far from the middle.
+* The running time and the number of bins are not in Lean.
+
+The Lean proof is also different. It needs no Brownian limit for the trees and no moving of grid knots by distances. Fix a mesh of blocks with $m$ nodes each. If all nodes of a mesh block have a greedy cut just below them, these cuts keep the mesh optimum up to a small factor ([`mesh_env`](../lean/Greedy/BlockSharp.lean)). This holds for nearly all mesh blocks, by the count of odd parts ([`cover_place`](../lean/Greedy/BlockCover.lean)). The rest is filled with bins that end near cuts of the tree from one part. The mean loss of such a bin on a rare event is small ([`charge`](../lean/Greedy/BlockPrice.lean)). In blocks where the slope is small, only these bins are used ([`crude_env`](../lean/Greedy/BlockClass.lean)).
+
+**The paper proof.** The statistical benefit of [pooling cuts](greedy-many-theory.md) extends beyond lines. The proof uses only the elementary pilot and oscillation estimates of [the block construction](greedy-general.md) and the established free and grid constants. In particular it needs no Brownian entrance theorem and no conjecture about periodicity.
 
 Let $f$ be any fixed density in $H^1[0,1]$. Let $T=n^{1/3}$, $I(f)=\int_0^1(f|f'|)^{2/3}$ and $L_*$ be the unrestricted empirical histogram infimum against $f$. There is a sample-only histogram $H$ satisfying
 $$
