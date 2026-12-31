@@ -97,21 +97,29 @@ theorem inner (hw : 0 < w) (hs : s ∈ Cuts k w) {j : Fin (k+1)} (h0 : j ≠ 0)
   exact ⟨hs.1.symm.trans_lt (hm (Fin.pos_iff_ne_zero.mpr h0)),
     (hm (Fin.lt_last_iff_ne_last.mpr h1)).trans_eq hs.2.1⟩
 
-theorem energy_smooth (hf : Density f) (hw : 0 < w) (hs : s ∈ Cuts k w) :
-    ContDiffAt ℝ 2 (fun h => energy f (s + pin h)) 0 := by
+/-- The interior cuts, and the distribution function at them, are smooth in the displacement. -/
+theorem cut_smooth (hf : Density f) (hw : 0 < w) (hs : s ∈ Cuts k w) (j : Fin (k+1)) :
+    ContDiffAt ℝ 2 (fun h : Fin (k+1) → ℝ => (s + pin h) j) 0 ∧
+    ContDiffAt ℝ 2 (fun h : Fin (k+1) → ℝ => F f ((s + pin h) j)) 0 := by
   have hz : pin (0 : Fin (k+1) → ℝ) = 0 := pin_eq ⟨rfl,rfl⟩
-  have hp (j : Fin (k+1)) : ContDiffAt ℝ 2 (fun h : Fin (k+1) → ℝ => (s + pin h) j) 0 := by
+  have hp : ContDiffAt ℝ 2 (fun h : Fin (k+1) → ℝ => (s + pin h) j) 0 := by
     simp only [Pi.add_apply,pin]
     split_ifs
     · exact contDiffAt_const
     · exact contDiffAt_const.add (ContDiff.contDiffAt (by fun_prop))
-  have hF (j : Fin (k+1)) : ContDiffAt ℝ 2 (fun h : Fin (k+1) → ℝ => F f ((s + pin h) j)) 0 := by
-    by_cases hj : j = 0 ∨ j = Fin.last k
-    · simp only [Pi.add_apply,pin,hj,ite_true]
-      exact contDiffAt_const
-    · refine ContDiffAt.comp (g := F f) (0 : Fin (k+1) → ℝ) ?_ (hp j)
-      rw [hz,add_zero]
-      exact F_smooth hf (inner hw hs (fun h => hj (Or.inl h)) (fun h => hj (Or.inr h)))
+  refine ⟨hp,?_⟩
+  by_cases hj : j = 0 ∨ j = Fin.last k
+  · simp only [Pi.add_apply,pin,hj,ite_true]
+    exact contDiffAt_const
+  · refine ContDiffAt.comp (g := F f) (0 : Fin (k+1) → ℝ) ?_ hp
+    rw [hz,add_zero]
+    exact F_smooth hf (inner hw hs (fun h => hj (Or.inl h)) (fun h => hj (Or.inr h)))
+
+theorem energy_smooth (hf : Density f) (hw : 0 < w) (hs : s ∈ Cuts k w) :
+    ContDiffAt ℝ 2 (fun h => energy f (s + pin h)) 0 := by
+  have hz : pin (0 : Fin (k+1) → ℝ) = 0 := pin_eq ⟨rfl,rfl⟩
+  have hp := fun j => (cut_smooth hf hw hs j).1
+  have hF := fun j => (cut_smooth hf hw hs j).2
   unfold energy
   refine (ContDiffAt.sum fun i _ => ?_).neg
   refine (((hF _).sub (hF _)).pow 2).div ((hp _).sub (hp _)) ?_

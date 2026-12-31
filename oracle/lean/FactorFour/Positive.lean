@@ -58,7 +58,8 @@ theorem step_move {j : Fin (k+1)} {c : Fin k → ℝ} {t : Fin (k+1) → ℝ} (h
 /-- Uniqueness of the best cuts forces a jump at every interior cut, for any loss L that the bin
 averages minimize. -/
 theorem jump_ne {L : (ℝ → ℝ) → ℝ} (hw : 0 < w) (hb : BestFor (fun t => L (average f t)) w s)
-    (hL : ∀ t ∈ Cuts k w, L (average f t) ≤ L (step t (height f s))) (hη : Room k w s η)
+    (hL : ∀ t ∈ Cuts k w, step t (height f s) = step s (height f s) →
+      L (average f t) ≤ L (step t (height f s))) (hη : Room k w s η)
     {j : Fin (k+1)} (h0 : j ≠ 0) (h1 : j ≠ Fin.last k) : jump (height f s) j ≠ 0 := by
   intro hz
   let v : Fin (k+1) → ℝ := Pi.single j η
@@ -81,13 +82,13 @@ theorem jump_ne {L : (ℝ → ℝ) → ℝ} (hw : 0 < w) (hb : BestFor (fun t =>
     have b : (Fin.snoc (height f s) 0 : Fin (k+1) → ℝ) j = height f s i' := by rw [← hi']; simp
     rw [a,b] at this
     linarith
-  have h2 := hL _ ht
+  have h2 := hL _ ht hstep
   rw [hstep] at h2
   exact absurd (hb.unique _ ht hne) (not_lt.mpr h2)
 
 theorem coef_ne (hf : Density f) (hw : 0 < w) (hb : BestCuts f k w s) (hη : Room k w s η)
     {j : Fin (k+1)} (h0 : j ≠ 0) (h1 : j ≠ Fin.last k) : (squares f s).coef j ≠ 0 :=
-  mul_ne_zero two_ne_zero (jump_ne hw hb (fun _ ht => average_best hw ht hf _) hη h0 h1)
+  mul_ne_zero two_ne_zero (jump_ne hw hb (fun _ ht _ => average_best hw ht hf _) hη h0 h1)
 
 theorem peak_int (hf : Density P.f) (hD : ContinuousOn P.D (Cuts k w)) (hη : Room k w P.s η)
     (hQ : Approx P Q) {d : ℝ} {E : Paths k → ℝ} (hd : 0 < d) (hE : Integrable E (paths k))

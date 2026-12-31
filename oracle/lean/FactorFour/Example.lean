@@ -39,13 +39,6 @@ theorem tilt_density (h0 : 0 < a) (h1 : a < 1) : Density (tilt a) := by
   · unfold tilt; nlinarith [hx.1,hx.2]
   · rw [tilt_int]; ring
 
-theorem sum_steps (g : Fin (k+1) → ℝ) :
-    ∑ i : Fin k, (g i.succ - g i.castSucc) = g (Fin.last k) - g 0 := by
-  rw [Finset.sum_sub_distrib]
-  have h1 := Fin.sum_univ_succ g
-  have h2 := Fin.sum_univ_castSucc g
-  linarith
-
 theorem tilt_loss (h0 : 0 < a) (h1 : a < 1) (hw : 0 < w) (ht : t ∈ Cuts k w) :
     loss (tilt a) (average (tilt a) t) = a^2/3 * ∑ i, width t i^3 := by
   rw [average_loss (tilt_density h0 h1) hw ht,tilt_sq,sub_eq_iff_eq_add,Finset.mul_sum,
