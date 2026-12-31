@@ -19,9 +19,13 @@ open SharpRisk MeshExcess PhiFinite
 
 variable {k P G Nb J K m₀ a N : ℕ} {B : ℤ → Prop} {T : ℝ} {ε : ℝ≥0∞} {m : (ℕ → ℝ) → ℝ}
 
-/-- What the allowed points near the highest point of the window at a miss. -/
+/-- The places of a window that are not near an end. -/
+def inner (J n : ℕ) : Finset ℕ := (Finset.range (n+1)).filter fun j => J+1 ≤ j ∧ J+1 ≤ n-j
+
+/-- What the allowed points near the highest point of the window at a miss. It is 0 if the highest
+point is near an end. -/
 def winLoss (k J : ℕ) (T : ℝ) (B : ℤ → Prop) (σ : ℤ) (a N : ℕ) (g ν : ℕ → ℝ) : ℝ≥0∞ :=
-  ∑ j ∈ Finset.range (N-1+1), {s : ℕ → ℝ | Peak (N-1) j s}.indicator 1 (stepsFrom a g) *
+  ∑ j ∈ inner J (N-1), {s : ℕ → ℝ | Peak (N-1) j s}.indicator 1 (stepsFrom a g) *
     winMiss k J T B (σ + (k*(a+j) : ℕ)) a j g ν
 
 theorem winLoss_measurable (k J : ℕ) (T : ℝ) (B : ℤ → Prop) (σ : ℤ) (a N : ℕ) :
@@ -76,7 +80,7 @@ theorem pass_total (hm : Measurable m) (a n : ℕ) :
 
 /-- The mean of `winLoss` on the event, as a sum over the places. -/
 theorem winLoss_mean (k J : ℕ) (T : ℝ) (B : ℤ → Prop) (σ : ℤ) (hm : Measurable m) (a N : ℕ) :
-    ∑ j ∈ Finset.range (N-1+1), ∫⁻ f, (Pass a (N-1) j m).indicator 1 (groupSum k f) *
+    ∑ j ∈ inner J (N-1), ∫⁻ f, (Pass a (N-1) j m).indicator 1 (groupSum k f) *
         winMiss k J T B (σ + (k*(a+j) : ℕ)) a j (groupSum k f) (noise k f) ∂gaussLaw =
       ∫⁻ f, {g | m g < high a N g}.indicator 1 (groupSum k f) *
         winLoss k J T B σ a N (groupSum k f) (noise k f) ∂gaussLaw := by
@@ -147,13 +151,18 @@ theorem window_sum (hB : Pattern k P G Nb B) (hKJ : J+1 ≤ K) (H : Lower K m₀
       have q3 := Finset.mem_range.1 (Finset.mem_filter.1 hj).1
       rw [hS, ← shift_sum hB J K T (k*(a+j)), Finset.sum_mul]
       exact Finset.sum_le_sum fun σ _ => window_mean hB.k_pos hKJ H q1 (by omega) hm hO _
-    refine (Finset.sum_le_sum h3).trans ((Finset.sum_le_sum_of_subset
-      (Finset.filter_subset _ _)).trans ?_)
+    refine (Finset.sum_le_sum h3).trans ?_
     rw [Finset.sum_comm]
     simp only [Finset.sum_add_distrib]
-    refine add_le_add (le_of_eq (Finset.sum_congr rfl fun σ _ => winLoss_mean k J T B σ hm a N)) ?_
-    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← Finset.mul_sum, pass_total hm a n]
-    exact le_rfl
+    refine add_le_add (Finset.sum_le_sum fun σ _ => ?_) ?_
+    · rw [← winLoss_mean k J T B σ hm a N]
+      refine Finset.sum_le_sum_of_subset fun j hj => ?_
+      obtain ⟨q0, q1, q2⟩ := Finset.mem_filter.1 hj
+      exact Finset.mem_filter.2 ⟨q0, by omega, by omega⟩
+    · rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← Finset.mul_sum]
+      have h4 : ∑ j ∈ mid, gaussLaw (Pass a n j m) ≤ gaussLaw {g | m g < high a N g} :=
+        (Finset.sum_le_sum_of_subset (Finset.filter_subset _ _)).trans_eq (pass_total hm a n)
+      gcongr
   calc S*gaussLaw {g | m g < high a N g} ≤ S*(gaussLaw {g | m g < high a N g ∧
         stepsFrom a g ∈ Ends n (K+m₀)} + ∑ j ∈ mid, gaussLaw (Pass a n j m)) := mul_le_mul' le_rfl h1
     _ = S*gaussLaw {g | m g < high a N g ∧ stepsFrom a g ∈ Ends n (K+m₀)} +
