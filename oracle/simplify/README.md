@@ -7,4 +7,5 @@ Ways to say the same results with fewer ideas. These are proposals: nothing here
 | Proposal | In one line | Status |
 |:--|:--|:--|
 | [Who proposes, who picks](map.md) | A grid that places every method we have | Draft, for the survey |
+| [Natural lengths](natural-length.md) | Measure everything in natural lengths, and ask who picks the bins among how many places in each | Draft, for the survey |
 | One formula for the oracles | Every restricted oracle is one curve in the local model, and one inequality gives all the best placements | Accepted by Jonas. Now in [the entry on the oracle](../entries/oracle-loss.md#one-formula) |
