@@ -88,7 +88,8 @@ What the oracle may do after seeing the data decides $\psi$, and nothing else de
 
 *Status.* (1) is a summary. The theorems have the exact statements, with their conditions and the order of the limits.
 
-With few edges the bias decides alone, and seeing the data does not help. So the three curves start together.
+With few edges the bias decides alone, and seeing the data does not help. So the three curves start together. For $\psi=\varphi$ and $\psi=E$, $\frac1{12r^2}\le\psi(r)\le r+\frac1{12r^2}$ (Lean, [`phi_ge`](../lean/GridGeneral/BestPhi.lean), [`phi_le`](../lean/GridGeneral/BestPhi.lean), [`curve_bounds`](../lean/SmallClaims/Curve.lean)).
+With many bins $r^5(E(r)-C)\to\frac{5^5}{6^6}c_P^6$ (Lean, [`curve_end`](../lean/SmallClaims/Curve.lean)), with $c_P$ from [Theorem 4](#2-how-many-bins-are-needed).
 
 **What hindsight buys, step by step.** Start with the best bins fixed before the data, $r=6^{-1/3}\approx0.55$.
 
@@ -165,7 +166,8 @@ condition on the tails, and the integral is finite in all these cases.
 | $C\approx0.220$ | Simulation. [Cell ranges](../notes/constant-c.md#finer-grids-and-longer-windows) give $0.21993$ (sampling SE $0.000071$) with a linear extrapolation. [Point grids](../notes/brownian-constant.md) give $0.2197\pm0.0005$. Both involve judgment. |
 | $C<0.237763$ at one-sided error probability $10^{-12}$ | Simulation. [Supporting slopes](../notes/brownian-constant.md#3l-integrating-the-supporting-slopes) under the independent uniform seed model. Awaiting independent review. |
 | $0.21743\le C\le0.22216$ with 95 percent confidence under ideal sampling, no extrapolation | Simulation. [Paired confidence limits](../notes/brownian-constant.md#paired-confidence-limits-without-extrapolation) include grid and boundary errors. An AI agent [reviewed coverage and the slope sweep](../reviews/histogram-constants.md#paired-confidence-limits-and-slope-sweep). |
-| The bias is $\frac13$ of $C$ and the noise $\frac23$, for all partitions of long intervals with mean cost per length tending to $C$ | Lean, [`cost_shares`](../lean/SharpRisk/Shares.lean), in the local model on a mesh. The same shares for the loss $L_*$ of a sample: Paper ([scaling argument](../notes/brownian-constant.md#1-existence-bounded-boundary-error-and-a-scaling-identity)) |
+| The bias is $\frac13$ of $C$ and the noise $\frac23$, for all partitions of long intervals with mean cost per length tending to $C$ | Lean, [`cost_shares`](../lean/SharpRisk/Shares.lean), in the local model on a mesh. Idea: [scaling argument](../notes/brownian-constant.md#1-existence-bounded-boundary-error-and-a-scaling-identity) |
+| The same shares for a sample. Let $f\in H^1[0,1]$, and choose bins from the sample with loss at most $L_*+\tau_n$, where $n^{2/3}\tau_n\to0$. Then $n^{2/3}$ times the mean bias tends to $\frac13C\int(f\lvert f'\rvert)^{2/3}$, and $n^{2/3}$ times the mean noise to twice this. The bins must be chosen measurably, among countably many partitions | Lean, [`near_shares`](../lean/BiasShare/Main.lean). Such bins exist for every such $f$ ([`exists_near`](../lean/BiasShare/Main.lean)). It is enough that the risk is least to first order ([`loss_shares`](../lean/BiasShare/Main.lean)) |
 
 [One command](../sim/constc/README.md#verify-the-bounds) checks the numerical
 certificates for $C$, the grid correction $c$ and the sample-size comparison below.
@@ -178,8 +180,11 @@ $$N(n)=\min\Bigl\{N:\ \inf_{\pi\text{ fixed}}\mathbb E_N\,L(H_\pi)\le\mathbb E_n
 Here $\mathbb E_n$ is the mean over samples of size $n$, and $f$ is known in both cases. The limit holds for every nonuniform $f\in H^1[0,1]$, since the integral cancels, and it equals $3/(4C^{3/2})>1$ (Lean).
 The bounds on $C$ give $4.046<3/(4C^{3/2})<18.45$ for this factor, so $N(n)/n$ lies in this range for all large $n$ (Lean, [`factor_between`](../lean/BrownianRange/Main.lean), [`hindsight_between`](../lean/BrownianRange/Main.lean)). The sharper bounds on $C$ give $6.45<3/(4C^{3/2})<10.45$ (Computer-assisted). The value 7.3 is a simulation estimate.
 
-*These bins* have length $(6f/(nf'^2))^{1/3}$, that is $r=6^{-1/3}$ everywhere (Paper, classical, Kogure). Equal bins of the best width have $r_*(\int f'^2)^{1/3}$ in place of
-$r_*\int(f|f'|)^{2/3}$, which is larger unless $f'^2/f$ is constant (Paper, classical). In numbers, the limit of $n^{2/3}$ times the mean loss is
+*These bins* have length $(6f/(nf'^2))^{1/3}$, that is $r=6^{-1/3}$ everywhere (classical, Kogure). Lean covers bins placed by a density
+$\rho\ge c>0$, about $xn^{1/3}$ of them with $x$ fixed. They have the best limit exactly when $f'^2=6f(x\rho)^3$ almost everywhere, which is this length
+([`kogure_attains`](../lean/FixedPlaces/Main.lean), [`only_kogure`](../lean/FixedPlaces/Main.lean)). So Lean has these bins when $f'^2/f$ is bounded away from zero, as for $\frac12+x$.
+The best number of equal bins has the limit $r_*(\int f'^2)^{1/3}$ for every $f\in H^1[0,1]$ (Lean, [`equal_limit`](../lean/FixedPlaces/Main.lean)). This is larger than
+$r_*\int(f|f'|)^{2/3}$ unless $f'^2=af$ for a constant $a$ (Lean, [`equal_best_iff`](../lean/FixedPlaces/Main.lean)), as for $3x^2$. In numbers, the limit of $n^{2/3}$ times the mean loss is
 
 | Bins | Chosen | $\frac12+x$ | $2x$ | $6x(1-x)$ |
 |:--|:--|--:|--:|--:|
@@ -216,7 +221,7 @@ $$\lambda^5\bigl(G(\lambda)-O\bigr)\to\frac{5^5}{6^6}\,c_P^6\,Q^6 .$$
 about $\ell(\delta)\,n^{1/3}$, and $\delta^{1/5}\ell(\delta)\to5\cdot6^{-6/5}(c_PQ)^{6/5}$ as $\delta\to0$.*
 
 * *The constant.* $c_P=0.84\pm0.05$ (Simulation, [section 10](../notes/limit-constants.md)). The limit in $\lambda$ is approached slowly.
-* *Order of the limits.* First $n\to\infty$, then $\lambda\to\infty$ or $\delta\to0$. If $\lambda$ is a large multiple of $n^{1/3}$, the excess is exactly zero with probability tending to 1, so the formula cannot hold there.
+* *Order of the limits.* First $n\to\infty$, then $\lambda\to\infty$ or $\delta\to0$. If $\lambda$ is a large multiple of $n^{1/3}$, the excess is exactly zero almost surely for all large $n$ (Lean, [`enough_bins`](../lean/SmallClaims/ManyBins.lean)), so the formula cannot hold there. It is enough that the number of bins exceeds twice the [number of occupied bins of the best partition](#2-how-many-bins-are-needed) by $\varepsilon n^{2/3}$.
 * *When is $Q$ finite?* If $f$ is bounded below by a positive number, or $f^{3/4}$ has bounded variation, or $f$ has finitely many monotone pieces
   (Lean, [`budgetQ_of_pos`](../lean/Budget/OrderFinite.lean), [`budgetQ_of_variation`](../lean/Budget/OrderFinite.lean),
   [`budgetQ_of_pieces`](../lean/Budget/OrderFinite.lean)). Some $f\in H^1$ have $Q=\infty$ ([`exists_budgetQ_top`](../lean/Budget/OrderWave.lean)), and
@@ -251,7 +256,8 @@ $$O+\frac{c\,J^{3/2}}{\sqrt\lambda}+o(\lambda^{-1/2}).$$
 
 * *All menus.* The formula is also the lower bound for all sets of $\lambda n^{1/3}$ points fixed before the data, with or without a density. So no uneven or
   clustered pattern does better to this order (Lean, [`menu_sharp`](../lean/MenuSharp/Main.lean)). First $\lambda$ is large, then $n$, for all these sets at once.
-  Nearly best sets have nearly equal gaps in the local model (Paper, [Corollary 2](../notes/uneven-menus.md#1-results), refereed by an AI agent).
+  In the local model on a fine mesh, nearly best sets use nearly all the points that they may have (Lean, [`menu_count`](../lean/SmallClaims/MenuCount.lean)).
+  They also have nearly equal gaps (Paper, [Corollary 2](../notes/uneven-menus.md#1-results), refereed by an AI agent).
 * *Short menus.* If $f$ is not uniform, Kogure's bins are not the best menu of their size, or of any size (Lean, [`kogure_not_best`](../lean/EdgePlaces/Short.lean), if $\Theta<\infty$). They have the same $r$ everywhere. More generally, let $\rho$ have the same $r$ wherever $f'\ne0$. Then for each $\lambda$ some $\rho'$, bounded below by a positive number, has $R(\lambda,\rho')<R(\lambda,\rho)$ (Lean, [`equal_not_best`](../lean/EdgePlaces/Short.lean)). This compares values of $R$. They are limits of risks where Theorem 5 applies, so for $\rho'$ always, and for $\rho$ if it is bounded below.
   The idea: by [`best_placement`](../lean/GridGeneral/BestMain.lean) the best menu
   minimizes $f\varphi(r)+\mu r$ at almost every $x$ with $f'\ne0$, for some $\mu>0$. If one $r$ did so for two values of $f$, then $\varphi$ would have a corner there where the slope jumps up. It has none ([`best_once`](../lean/EdgePlaces/Short.lean)). With cells of width $h=1/r$, a bin of $k$ cells costs

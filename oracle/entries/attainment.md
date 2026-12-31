@@ -73,8 +73,9 @@ just one cut, at $1/3$ or $2/3$. A pilot $g(x)=c+sx$ chooses between two histogr
 
 **Lean** ([`heights`](../lean/AttainmentExample.lean), [`table`](../lean/AttainmentExample.lean),
 [`distance_difference`](../lean/AttainmentExample.lean), [`second_cut_iff`](../lean/AttainmentExample.lean)). The second squared distance minus the first is $0.045-s/30$. Every slope above $1.35$
-gives the second cut, whatever $c$ is. (**Paper** from here on.) Adding a constant to any pilot leaves all comparisons unchanged
-because each histogram integrates to one. Thus (1) is sufficient and can be stronger than needed.
+gives the second cut, whatever $c$ is. Adding a constant to any square integrable pilot leaves all comparisons unchanged
+(Lean, [`near_shift`](../lean/SmallClaims/Shift.lean)), because each histogram integrates to one. Thus (1) is sufficient and can be stronger than needed:
+the pilot $f+c$ gives the oracle loss for every $c$ (Lean, [`shift_exact`](../lean/SmallClaims/Shift.lean)).
 See [ranking two pilots](../notes/pilot-ranking.md) and [averaging](../notes/pilot-averaging.md).
 
 ## 2. One pilot for many partition classes
@@ -343,7 +344,7 @@ $[0,1]$ at the zeros of a Brownian bridge. The note also treats other shapes and
 for each density. On $1+0.7\cos(8\pi x)$ the mean squared loss at $n=500$ fell from $0.24920$ to
 $0.05016$ when the finest spline went from four to eight intervals on the same 32-cell histogram
 grid. Adding twelve observations then gave $0.04952$. The wave completes a whole cycle on each quarter
-and its inner product with every line there is zero.
+and its inner product with every line there is zero (Lean, [`waves_blind`](../lean/LinearStudy/Waves.lean)).
 
 **Lean** ([`lik_pilot`](../lean/JumpRisk/Weights/Main.lean), [`lik_rule`](../lean/JumpRisk/Weights/Main.lean)).
 A pilot can also weight trees by likelihood, in place of the squares of section 6. Fix a power $0<\alpha<1$, a weight $0<\theta<1$, shifts

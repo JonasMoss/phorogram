@@ -527,3 +527,18 @@ globs = ["WeakTrend.+"]
 name = "EdgePlaces"
 srcDir = "oracle/lean"
 globs = ["EdgePlaces.+"]
+
+[[lean_lib]]
+name = "FixedPlaces"
+srcDir = "oracle/lean"
+globs = ["FixedPlaces.+"]
+
+[[lean_lib]]
+name = "SmallClaims"
+srcDir = "oracle/lean"
+globs = ["SmallClaims.+"]
+
+[[lean_lib]]
+name = "BiasShare"
+srcDir = "oracle/lean"
+globs = ["BiasShare.+"]
