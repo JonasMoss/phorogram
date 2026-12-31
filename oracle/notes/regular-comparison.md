@@ -184,6 +184,9 @@ irregular-to-regular ratio tends to zero **if and only if**
 $H_f\to0$. These are iterated comparisons, taking the sample limit
 first for each fixed density. The later [lower bound](universal-heterogeneity.md) shows that
 the logarithm in the upper bound is necessary up to constants.
+The upper bound in (3) with an unspecified constant is Lean,
+[`order_upper`](../lean/WidthLog/Order.lean), by a different proof. The
+explicit test (4) is Paper.
 
 For the lower bound, on a nonzero slope scale Brownian motion to
 unit slope, then relax the floor and let the partition minimise

@@ -142,15 +142,26 @@ the grid oracle has the free risk to first order. This last argument works for *
 regular grid of positive size with that limit and any pilot satisfying (1), given an exact grid fit
 with measurable loss ([`grid_pilot_sharp`](../lean/SharpRisk/FewBins.lean)).
 
-**Paper** ([freedom of choice](../notes/two-theorems.md)). For any integers $p_n\ge1$ with $\log p_n=o(n^{1/3})$,
-on $[0,1]$ a rule using only grid counts can produce a finite family with at least $p_n$ distinct
-histogram functions with probability tending to one, for each $H^1$ density. Even the expected *maximum*
-loss in the family has scaled limit $O(f)$. On a dyadic grid of order $n^{5/12}$, adding one cut
-cannot increase squared bias and adds at most twice the largest interval noise. That maximum costs
-$O_f(\log n/n)$ in mean. Isolating and bisecting pairs of cells with unequal counts gives many choices
-for few extra cuts. An [AI referee](../reviews/full-sample-007.md) checked the [pilot](../notes/full-sample-counts.md)
-and supplied the refinement and counting arguments. The combined claim with a prescribed bin budget
-awaits review.
+**Lean** ([`many_sharp_fits`](../lean/ManyFits/Final.lean)). Many different histograms attain the risk. Let $p_n\ge1$ be integers
+with $\log p_n=o(n^{1/3})$. Take any regular grid of $G_n$ cells with $G_n/n^{1/3}\to\infty$ and $G_n=o(n^{2/3})$,
+for example the next power of two above $n^{5/12}$. One rule produces from the sample a finite family $\mathcal A_n$ of
+partitions with edges on this grid. For every density in $H^1[0,1]$
+$$
+n^{2/3}\,\mathbb E_f\max_{P\in\mathcal A_n}L(H_P)\to O(f),
+$$
+and with probability tending to one the family has at least $p_n$ histograms that differ in $L^2[0,1]$.
+Every member has at most $G_n$ bins, so $G_n$ also sets a budget.
+
+**Why.** Start with one sharp fit on the grid. Choose a few short windows whose total length tends to zero. In them replace the bins
+by equal bins of length about $n^{-1/3}$, and halve any of these. The windows have vanishing bias, and each bin costs noise $O_f(1/n)$.
+Cutting the first fit at the ends of the windows costs little, by fourth moments of the counts. A halved bin changes the function
+unless both halves hold the same number of observations, which is rare.
+The step from one fit to the family holds for every rule on the grid with a limit of the scaled risk
+([`worst_risk`](../lean/ManyFits/Main.lean), [`many_different`](../lean/ManyFits/Final.lean)).
+
+**Paper** ([proof](../notes/two-theorems.md)). The whole rule can use only grid counts. In Lean the first fit uses the
+cross-validated spline, which sees the observations within the cells. An [AI referee](../reviews/full-sample-007.md) checked the
+[pilot from counts](../notes/full-sample-counts.md).
 
 ## 4. Risk and bin counts answer different questions
 

@@ -105,7 +105,7 @@ This compares limiting mean integrated squared errors at fixed tunings.
 In particular it covers least squares with the matched penalty and
 twice log likelihood with penalty $2(m-1)$ at $\lambda=2$.
 The [sample loss law](h1-fixed-width.md#theorem) for general fitting
-powers is a paper argument. An independent AI agent checked the
+powers is in Lean ([`power_mise_limit`](../lean/WidthPower/Mean.lean)). An independent AI agent checked the
 deduction from that law. No human has read this corollary.
 
 Indeed the [price bound](homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region)
@@ -127,6 +127,14 @@ $$
  b I [\log(e/H_f)]^{2/3}\le L_f^*
  \le B I [\log(e/H_f)]^{2/3}.
 $$
+**Status.** Lean, [`bestMise_order`](../lean/WidthLog/Order.lean), for every nonconstant $f\in H^1[0,1]$,
+zeros allowed. The Lean proof differs from the one below. For slope $\theta$, price $\lambda$ and least width 1 let
+$h$ be the best score and $C$ the loss, both per unit of length. One inequality,
+$h+KC\ge\frac5{18}\lambda|\theta|/\sqrt C$, holds for all $\theta\ne0$ and $\lambda\ge0$. Equal bins bound $h$ from above
+and give the price cost. Cutting out single unit blocks with a large increment makes $h$ negative on a
+horizon of order $e^{3\lambda}$ and gives the noise cost with $A=3$. The upper bound uses that $h$ is concave
+in the weight of the loss. No human has read this. The explicit constants in the paper proof below are not in Lean.
+
 This does not give the required numerical constant near $H_f=1$.
 The upper bound is [the Gaussian comparison in §3](regular-comparison.md).
 It uses only $E_f[f'(X)^2/(f(X)J)]=1$ and the one-third moment

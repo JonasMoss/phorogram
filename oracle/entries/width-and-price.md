@@ -62,16 +62,22 @@ of section 3. It uses the derivative on $(0,1]$ as the input profile.
 
 ### 1. Width of order $n^{-1/3}$
 
-**Theorem 1** (Lean, [`estimator_mise_limit`](../lean/Penalised/EdgeLimit.lean)). *Let $f\in H^1[0,1]$ be any density,
-zeros allowed, and use least squares ($\alpha=1$). Let $n^{1/3}w\to c>0$, with a fixed price $\lambda\ge0$ and
-a fixed tolerance $\delta>0$ in place of one unit. Then*
+**Theorem 1** (Lean, [`power_mise_limit`](../lean/WidthPower/Mean.lean)). *Let $f\in H^1[0,1]$ be any density,
+zeros allowed. Fit with any power $\alpha\ge0$, so likelihood is included. Let $n^{1/3}w\to c>0$, with a fixed price
+$\lambda\ge0$. In place of one unit allow a tolerance $\Delta_n\ge0$ with $w\Delta_n\to0$ if $\alpha\le1$ and
+$\Delta_n=O(w^{\alpha-2})$ if $\alpha>1$. Then every fit with a measurable loss satisfies*
 $$n^{2/3}\,\mathbb E\int(\hat f-f)^2\;\to\;\frac1c\int_0^1f\;\mathcal C\Bigl(c^{3/2}\frac{f'}{\sqrt f},\lambda\Bigr),$$
 *where $\mathcal C(\theta,\lambda)$ is the loss per unit of length of the same rule for Brownian motion with slope
 $\theta$ and least width 1.*
 
 A finite-sample bound with the same rate is in [`h1_mise_bound`](../lean/Penalised/Rate.lean)
-(Lean). The function $\mathcal C$ has no closed form. For other fitting powers $\alpha$, likelihood included, there is a
-written proof of the same limit (Paper, [note](../notes/h1-fixed-width.md)).
+(Lean). The function $\mathcal C$ has no closed form. The fitting power does not enter the limit.
+
+One unit, or any other fixed tolerance, is allowed for $\alpha\le2$. The Lean theorem for a rule that
+sees only the sample is [`powerEstimator_mise_limit`](../lean/WidthPower/Mean.lean) (tolerance one unit), and
+[`estimator_mise_limit`](../lean/Penalised/EdgeLimit.lean) for $\alpha=1$ (any fixed tolerance). For $\alpha>2$ one unit is too much:
+some fits within one unit of the best score then have a loss of larger order for some densities
+(Paper, [section 6 of the note](../notes/h1-fixed-width.md#6-why-optimisation-accuracy-enters-for-high-powers)).
 
 **When do equal bins win?** The best equal bins have the limit $r_*J^{1/3}$, where
 $$r_*=\frac3{2\sqrt[3]6}\approx0.8255,\qquad J=\int_0^1f'^2,\qquad I=\int_0^1(f|f'|)^{2/3}\le J^{1/3}.$$
@@ -83,7 +89,8 @@ $|f'|/\sqrt f$ is a positive constant there, as for $3x^2$ (Lean, [`bestMise_eq`
 [`square_best`](../lean/Penalised/Homogeneous.lean)). In Lean $K_*$ is the least value of $\mathcal C(\delta^{3/2},\lambda)/\delta$. That this is
 the loss for slope 1 and least width $\delta$ is Brownian scaling (Paper). Also $K_*\ge C>0$, where $C$ is the constant of the
 [oracle](oracle-loss.md) (Lean, [`sharp_le_bestUnitRisk`](../lean/Penalised/HomogeneousFloor.lean)). The order of the best constant is $I\,(\log\frac{eJ^{1/3}}I)^{2/3}$
-(Paper, [proof](../notes/universal-heterogeneity.md)). So fitted bins win when $I/J^{1/3}$ is small, that is, when the
+for every nonconstant $f\in H^1$, zeros allowed, with absolute constants on both sides (Lean, [`bestMise_order`](../lean/WidthLog/Order.lean)). A price
+of order $\log\frac{eJ^{1/3}}I$ at $c=\sqrt{I/J}$ attains it ([`order_upper`](../lean/WidthLog/Order.lean)). So fitted bins win when $I/J^{1/3}$ is small, that is, when the
 steep part of $f$ holds little of the mass. If $K_*>r_*$, equal bins win when
 $I/J^{1/3}>r_*/K_*$, that is, when $f'^2/f$ is nearly constant. The density $\frac12+x$ has $I/J^{1/3}\approx0.99$.
 
@@ -360,7 +367,10 @@ with noise bins added next to its cuts when $\lambda<L$ ([`Model.matching_shorts
 Comparing scores then forces both the bias and the counts to their limits. For Theorem 1, the score is
 tilted by a small multiple of the loss, whose mean is the derivative of the optimal score. Long blocks share cuts with high
 probability, so the score is a sum of nearly independent terms, and a coupling replaces the sample by Brownian motion.
-Crude interval bounds handle the edges and zeros of $f$.
+Crude interval bounds handle the edges and zeros of $f$. Other fitting powers are compared with least squares.
+Where $f$ is nearly constant, the score with power $\alpha$ is nearly $f^{\alpha-1}$ times the least squares score, price included.
+So on a fine mesh the bins of a fit with power $\alpha$ can replace those of a least squares fit at a small cost in score,
+and the limit for least squares applies to them.
 
 ### Where the steps are in Lean
 
@@ -371,7 +381,9 @@ Crude interval bounds handle the edges and zeros of $f$.
 | Theorem 1: blocks can share cuts at a small cost | [BoundaryInsert](../lean/Penalised/BoundaryInsert.lean), [BoundaryBlocks](../lean/Penalised/BoundaryBlocks.lean) |
 | Theorem 1: from the sample to Brownian motion | [ClockLimit](../lean/Penalised/ClockLimit.lean), [SumCoupled](../lean/Penalised/SumCoupled.lean), [ErrorGrid](../lean/Penalised/ErrorGrid.lean) |
 | Theorem 1: any interval where $f>0$, then all of $[0,1]$ | [GlueExpected](../lean/Penalised/GlueExpected.lean), [EdgeLimit](../lean/Penalised/EdgeLimit.lean) |
+| Theorem 1: other fitting powers, by exchange with least squares, zeros of $f$, and the mean | [Splice](../lean/WidthPower/Splice.lean), [Good](../lean/WidthPower/Good.lean), [LowZone](../lean/WidthPower/LowZone.lean), [Mean](../lean/WidthPower/Mean.lean) |
 | Theorem 2: noise of single bins, touching pairs and all short bins | [FastShort](../lean/Penalised/FastShort.lean), [FastPair](../lean/Penalised/FastPair.lean), [FastRate](../lean/Penalised/FastRate.lean) |
+| Section 1, order of the best constant | [bounds for all tilings](../lean/WidthLog/Bounds.lean), [score, price and loss](../lean/WidthLog/Key.lean), [cost of price and noise](../lean/WidthLog/Profile.lean), [theorem](../lean/WidthLog/Order.lean) |
 | Theorem 2: long bins, the price term and the expansion of the score | [FastLong](../lean/Penalised/FastLong.lean), [FastPenalty](../lean/Penalised/FastPenalty.lean), [FastExpansion](../lean/Penalised/FastExpansion.lean) |
 | Theorem 2: bias from below, and a partition that attains it | [FastProfile](../lean/Penalised/FastProfile.lean), [FastMatch](../lean/Penalised/FastMatch.lean) |
 | Theorem 2: stability above $L$, and prices between $\frac12L$ and $L$ | [FastPrice](../lean/Penalised/FastPrice.lean), [FastSubMean](../lean/Penalised/FastSubMean.lean), [FastMoving](../lean/Penalised/FastMoving.lean) |

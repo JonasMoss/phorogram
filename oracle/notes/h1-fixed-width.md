@@ -3,6 +3,12 @@
 See [Universal heterogeneity](universal-heterogeneity.md) for the exact
 reduction, matching logarithmic bounds and improved exterior ranges.
 
+**Status.** The limit of the mean in (2) under (1) is proved (**Lean**, [`power_mise_limit`](../lean/WidthPower/Mean.lean)),
+and so is convergence in probability, for all near-maximisers at once (**Lean**,
+[`whp_total`](../lean/WidthPower/Total.lean)). The Lean proof differs from §§3–4 below: it compares
+a fit with power $\alpha$ to a least squares fit, and uses the Brownian limit only for least squares.
+Convergence in $L^p$ and §6 are not in Lean (**Paper**). No human has read this note.
+
 Research proof draft. The sample argument below uses the Brownian
 subadditive limit and differentiability argument in
 [Fixed relative width, §2](fixed-relative-width.md) and

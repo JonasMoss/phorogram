@@ -22,6 +22,15 @@ On $[0,1]$, for any prescribed $a_n\to\infty$, the rule can also ensure
 that every member has at most $a_n n^{1/3}$ bins for all sufficiently
 large $n$. On the line no moment condition is required.
 
+**Status on $[0,1]$.** Lean, [`many_sharp_fits`](../lean/ManyFits/Final.lean), for every grid with $G/n^{1/3}\to\infty$ and
+$G=o(n^{2/3})$. The bin budget follows, because a partition on the grid has at most $G$ bins. There the first fit uses the cross-validated spline.
+A rule from grid counts alone, and the line, are Paper. The Lean proof is simpler than the one below. It needs no bound for all grid intervals at once and
+no isolated pairs of cells. It uses equal bins in a few short windows, any of them halved
+([entry](../entries/attainment.md#3-a-linear-time-fit)). No human has read this.
+
+The number of functions means little without the grid. If the grid may be much finer than $1/(n^2p_n)$, any $p_n$ is possible: put
+one more cut at any of $p_n$ neighbouring grid points with no observations between them (Paper, only this sketch).
+
 ## Theorem 2. The cost of arbitrary refinement
 
 Use the common grid below. Start from any fixed finite number of sharp
@@ -87,7 +96,7 @@ pairwise distances.
 
 **Status.** The [AI referee](../reviews/full-sample-007.md) checked the
 full-sample pilot and supplied the refinement and counting arguments.
-The combined budget and cardinality statement and the converse are
+The converse, and the combined budget and cardinality statement outside the Lean theorem above, are
 working deductions. The [large pilot list](large-pilot-class.md) bound
 and [penalized selection](choosing-sharp-histograms.md) are optional
 extensions and are not prerequisites for either result.
