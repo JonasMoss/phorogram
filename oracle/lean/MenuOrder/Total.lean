@@ -108,7 +108,7 @@ structure Fits (f f' : ℝ → ℝ) (n N R₀ : ℕ) : Prop where
   odd : R₀ % 2 = 1
   low : (R₀:ℝ) * (9 * top f') ≤ N/n
   high : (N:ℝ)/n ≤ 27 * top f' * R₀
-  big : 406 * top f' ≤ (N:ℝ)/n
+  big : 1218 * top f' ≤ (N:ℝ)/n
 
 variable (h : Fits f f' n N R₀)
 include h
@@ -117,12 +117,12 @@ include h
 theorem part_one (S : Finset ℕ) (k i j : ℕ) (hk : 0 < k) :
     ∫ X, part f f' R₀ S N k i j X ∂iidLaw (densLaw f) n ≤
       (rad R₀ i + rad R₀ j) * dec (max i j) * (top f' / ((N:ℝ)/n))^2 *
-        (8*10^6 * ∫ X, inn f f' S N (k - rad R₀ i) (k + rad R₀ j) X ∂iidLaw (densLaw f) n +
-          96 * 2^(max i j) / top f' * ((vr f N k - vr f N (k - rad R₀ i)) + (vr f N (k + rad R₀ j) - vr f N k))) := by
+        (2*10^7 * ∫ X, inn f f' S N (k - rad R₀ i - 1) (k + rad R₀ j + 1) X ∂iidLaw (densLaw f) n +
+          240 * 2^(max i j) / top f' * ((vr f N k - vr f N (k - rad R₀ i)) + (vr f N (k + rad R₀ j) - vr f N k))) := by
   have ht := top_ge f'
   have hP : (0:ℝ) < (N:ℝ)/n := by have := h.big; linarith
   have hd := dec_pos (max i j)
-  have hI : 0 ≤ ∫ X, inn f f' S N (k - rad R₀ i) (k + rad R₀ j) X ∂iidLaw (densLaw f) n :=
+  have hI : 0 ≤ ∫ X, inn f f' S N (k - rad R₀ i - 1) (k + rad R₀ j + 1) X ∂iidLaw (densLaw f) n :=
     integral_nonneg fun X => inn_nonneg _ _ _ _ _
   have v1 : 0 ≤ vr f N k - vr f N (k - rad R₀ i) := sub_nonneg.2 (vr_mono f N (Nat.sub_le _ _))
   have v2 : 0 ≤ vr f N (k + rad R₀ j) - vr f N k := sub_nonneg.2 (vr_mono f N (Nat.le_add_right _ _))
@@ -142,16 +142,16 @@ theorem part_one (S : Finset ℕ) (k i j : ℕ) (hk : 0 < k) :
       ((vr f N k - vr f N (k - rad R₀ i)) + (vr f N (k + rad R₀ j) - vr f N k)))) :
       ∫ X, part f f' R₀ S N k i j X ∂iidLaw (densLaw f) n ≤
       (rad R₀ i + rad R₀ j) * dec (max i j) * (top f' / ((N:ℝ)/n))^2 *
-        (8*10^6 * ∫ X, inn f f' S N (k - rad R₀ i) (k + rad R₀ j) X ∂iidLaw (densLaw f) n +
-          96 * 2^(max i j) / top f' * ((vr f N k - vr f N (k - rad R₀ i)) + (vr f N (k + rad R₀ j) - vr f N k))) := by
+        (2*10^7 * ∫ X, inn f f' S N (k - rad R₀ i - 1) (k + rad R₀ j + 1) X ∂iidLaw (densLaw f) n +
+          240 * 2^(max i j) / top f' * ((vr f N k - vr f N (k - rad R₀ i)) + (vr f N (k + rad R₀ j) - vr f N k))) := by
     set W := (vr f N k - vr f N (k - rad R₀ i)) + (vr f N (k + rad R₀ j) - vr f N k)
-    refine (s.part_any h.out S).trans ?_
-    calc _ = 12 * ((rad R₀ i:ℝ) + rad R₀ j) * dec (max i j) / ((N:ℝ)/n)^2 *
+    refine (s.part_any h.out (by linarith [h.big]) S).trans ?_
+    calc _ = 30 * ((rad R₀ i:ℝ) + rad R₀ j) * dec (max i j) / ((N:ℝ)/n)^2 *
           (mea f N (k-1) * mea f N k) := by ring
-      _ ≤ 12 * ((rad R₀ i:ℝ) + rad R₀ j) * dec (max i j) / ((N:ℝ)/n)^2 *
+      _ ≤ 30 * ((rad R₀ i:ℝ) + rad R₀ j) * dec (max i j) / ((N:ℝ)/n)^2 *
           (top f' * (8 * 2^(max i j) * W)) := mul_le_mul_of_nonneg_left hm (by positivity)
       _ = (rad R₀ i + rad R₀ j) * dec (max i j) * (top f' / ((N:ℝ)/n))^2 *
-          (96 * 2^(max i j) / top f' * W) := by field_simp; ring
+          (240 * 2^(max i j) / top f' * W) := by field_simp; ring
       _ ≤ _ := by
           refine mul_le_mul_of_nonneg_left ?_ (by positivity)
           exact le_add_of_nonneg_left (by positivity)
@@ -172,11 +172,11 @@ theorem part_one (S : Finset ℕ) (k i j : ℕ) (hk : 0 < k) :
           mul_le_mul m1 h2 m4 (by linarith)
       _ ≤ _ := by gcongr; linarith
   refine (s.part_reg h.out hl hr h.big S).trans ?_
-  set I := ∫ X, inn f f' S N (k - rad R₀ i) (k + rad R₀ j) X ∂iidLaw (densLaw f) n
-  calc _ = (rad R₀ i + rad R₀ j) * dec (max i j) * (top f' / ((N:ℝ)/n))^2 * (7912128 * I) := by ring
+  set I := ∫ X, inn f f' S N (k - rad R₀ i - 1) (k + rad R₀ j + 1) X ∂iidLaw (densLaw f) n
+  calc _ = (rad R₀ i + rad R₀ j) * dec (max i j) * (top f' / ((N:ℝ)/n))^2 * (19780320 * I) := by ring
     _ ≤ _ := by
       refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-      have : 0 ≤ 96 * 2^(max i j) / top f' * ((vr f N k - vr f N (k - rad R₀ i)) +
+      have : 0 ≤ 240 * 2^(max i j) / top f' * ((vr f N k - vr f N (k - rad R₀ i)) +
         (vr f N (k + rad R₀ j) - vr f N k)) := by positivity
       linarith
 
@@ -202,38 +202,39 @@ theorem part_all (S O : Finset ℕ) (hO : O ⊆ Finset.Ico 1 N) (i j : ℕ) :
     have := mul_le_mul_of_nonneg_left h.low (show (0:ℝ) ≤ 2/9*9^m by positivity)
     linarith
   -- the sum of the ranges
-  have hin : ∀ X : Fin n → ℝ, ∑ k ∈ O, inn f f' S N (k - rad R₀ i) (k + rad R₀ j) X ≤ b * (1/8) := by
+  have hin : ∀ X : Fin n → ℝ, ∑ k ∈ O, inn f f' S N (k - rad R₀ i - 1) (k + rad R₀ j + 1) X ≤ 2 * b * (1/8) := by
     intro X
     unfold inn
     rw [← knotSum_sum O (rul f f' S X N) (fun k a q c =>
-        if k - rad R₀ i < q ∧ q < k + rad R₀ j then ph (al f f' N) a q c else 0) N]
+        if k - rad R₀ i - 1 < q ∧ q < k + rad R₀ j + 1 then ph (al f f' N) a q c else 0) N]
     have h1 : knotSum (rul f f' S X N) (fun a q c => ∑ k ∈ O,
-        if k - rad R₀ i < q ∧ q < k + rad R₀ j then ph (al f f' N) a q c else 0) N ≤
-        knotSum (rul f f' S X N) (fun a q c => b * ph (al f f' N) a q c) N := by
+        if k - rad R₀ i - 1 < q ∧ q < k + rad R₀ j + 1 then ph (al f f' N) a q c else 0) N ≤
+        knotSum (rul f f' S X N) (fun a q c => 2 * b * ph (al f f' N) a q c) N := by
       refine knotSum_mono fun a q c h2 h3 _ => ?_
       rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
       refine mul_le_mul_of_nonneg_right ?_ (ph_nonneg _ a q c)
-      have h4 : (O.filter fun k => k - rad R₀ i < q ∧ q < k + rad R₀ j) ⊆
-          Finset.Ico (q + 1 - rad R₀ j) (q + rad R₀ i) := by
+      have h4 : (O.filter fun k => k - rad R₀ i - 1 < q ∧ q < k + rad R₀ j + 1) ⊆
+          Finset.Ico (q - rad R₀ j) (q + rad R₀ i + 1) := by
         intro k hk
         simp only [Finset.mem_filter, Finset.mem_Ico] at hk ⊢
         omega
       have h5 := Finset.card_le_card h4
       rw [Nat.card_Ico] at h5
-      have h6 : (O.filter fun k => k - rad R₀ i < q ∧ q < k + rad R₀ j).card ≤ rad R₀ i + rad R₀ j := by
+      have h6 : (O.filter fun k => k - rad R₀ i - 1 < q ∧ q < k + rad R₀ j + 1).card ≤ 2 * (rad R₀ i + rad R₀ j) := by
+        have := rad_pos h.odd i
         omega
       rw [hb]; exact_mod_cast h6
     rw [knotSum_mul _ (ph (al f f' N))] at h1
-    refine h1.trans (mul_le_mul_of_nonneg_left ((ph_sum _ _ _).trans ?_) hb0)
+    refine h1.trans (mul_le_mul_of_nonneg_left ((ph_sum _ _ _).trans ?_) (by positivity))
     have := var_al h.dens h.N0 h.out
     linarith
-  have hin' : ∑ k ∈ O, ∫ X, inn f f' S N (k - rad R₀ i) (k + rad R₀ j) X ∂iidLaw (densLaw f) n ≤
-      b * (1/8) := by
-    have int (k : ℕ) : Integrable (inn f f' S N (k - rad R₀ i) (k + rad R₀ j)) (iidLaw (densLaw f) n) :=
+  have hin' : ∑ k ∈ O, ∫ X, inn f f' S N (k - rad R₀ i - 1) (k + rad R₀ j + 1) X ∂iidLaw (densLaw f) n ≤
+      2 * b * (1/8) := by
+    have int (k : ℕ) : Integrable (inn f f' S N (k - rad R₀ i - 1) (k + rad R₀ j + 1)) (iidLaw (densLaw f) n) :=
       Integrable.of_bound (inn_meas h.n0 _ _ _ _ _ _).aestronglyMeasurable (1/8) (ae_of_all _ fun X => by
         rw [Real.norm_of_nonneg (inn_nonneg _ _ _ _ _)]; exact inn_le h.dens h.N0 h.out _ _ _ X)
     rw [← integral_finsetSum O fun k _ => int k]
-    refine (integral_mono (integrable_finsetSum O fun k _ => int k) (integrable_const (b*(1/8))) hin).trans ?_
+    refine (integral_mono (integrable_finsetSum O fun k _ => int k) (integrable_const (2*b*(1/8))) hin).trans ?_
     simp
   have hvr : ∑ k ∈ O, ((vr f N k - vr f N (k - rad R₀ i)) + (vr f N (k + rad R₀ j) - vr f N k)) ≤
       b * (2 * top f') := by
@@ -251,10 +252,12 @@ theorem part_all (S O : Finset ℕ) (hO : O ⊆ Finset.Ico 1 N) (i j : ℕ) :
   rw [← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
   have h2m : (1:ℝ) ≤ 2^m := one_le_pow₀ (by norm_num)
   calc _ ≤ b * dec m * (top f' / ((N:ℝ)/n))^2 *
-        (8*10^6 * (b * (1/8)) + 96 * 2^m / top f' * (b * (2 * top f'))) := by gcongr
-    _ = (b * (top f' / ((N:ℝ)/n)))^2 * dec m * (10^6 + 192 * 2^m) := by field_simp; ring
-    _ ≤ (2/9 * 9^m)^2 * dec m * (10^6 * 2^m + 192 * 2^m) := by gcongr; linarith
-    _ = (4/81 * (10^6 + 192)) * (162^m * dec m) := by
+        (2*10^7 * (2 * b * (1/8)) + 240 * 2^m / top f' * (b * (2 * top f'))) := by gcongr
+    _ = (b * (top f' / ((N:ℝ)/n)))^2 * dec m * (5*10^6 + 480 * 2^m) := by field_simp; ring
+    _ ≤ (2/9 * 9^m)^2 * dec m * (5*10^6 * 2^m + 480 * 2^m) := by
+        have : (5*10^6 + 480 * (2:ℝ)^m) ≤ 5*10^6 * 2^m + 480 * 2^m := by linarith
+        gcongr
+    _ = (4/81 * (5*10^6 + 480)) * (162^m * dec m) := by
         have e : (162:ℝ)^m = 9^m*9^m*2^m := by rw [← mul_pow, ← mul_pow]; norm_num
         rw [e]; ring
     _ ≤ 10^6 * (324^m * dec m) := by gcongr <;> norm_num

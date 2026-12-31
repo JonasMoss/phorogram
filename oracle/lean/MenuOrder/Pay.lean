@@ -127,8 +127,8 @@ namespace Spot
 variable (s : Spot f f' n N R₀ k i j) (h1 : ∀ x, 1 < x → f' x = 0)
 include s h1
 
-theorem part_le (S : Finset ℕ) (X : Fin n → ℝ) : part f f' R₀ S N k i j X ≤
-    12 * ((rad R₀ i:ℝ) + rad R₀ j) := by
+theorem part_le (hbig : 162 * top f' < (N:ℝ)/n) (S : Finset ℕ) (X : Fin n → ℝ) : part f f' R₀ S N k i j X ≤
+    30 * ((rad R₀ i:ℝ) + rad R₀ j) := by
   have hi0 := rad_pos s.odd i
   have hj0 := rad_pos s.odd j
   have hi1 := s.left
@@ -137,70 +137,70 @@ theorem part_le (S : Finset ℕ) (X : Fin n → ℝ) : part f f' R₀ S N k i j 
   split_ifs with h
   · refine max_le (by positivity) ?_
     obtain ⟨hX, hF, hl, hr⟩ := h
-    have o := hF.1; have oi := rad_odd s.odd i; have oj := rad_odd s.odd j
-    have h2 := price_block (S := insert k S) (S' := S.erase k) s.dens s.n0 s.N0 h1 hX
-      (Mixed.refl X N (k - rad R₀ i) k (k + rad R₀ j)) (by omega) (by omega) hj1 (by omega) (by omega)
+    have h2 := price_block (S := insert k S) (S' := S.erase k) s.dens s.n0 s.N0 h1 hbig hX
+      (Mixed.refl X N (k - rad R₀ i) k (k + rad R₀ j)) (by omega) (by omega) hj1
       (fun q hq => by simp [hq]) (calm_two (by omega) (by omega) hl.2.1 hr.2.1)
-    have h3 := inn_le s.dens s.N0 h1 (insert k S) (k - rad R₀ i) (k + rad R₀ j) X
+    have h3 := inn_le s.dens s.N0 h1 (insert k S) (k - rad R₀ i - 1) (k + rad R₀ j + 1) X
     have e : ((k + rad R₀ j : ℕ):ℝ) - ((k - rad R₀ i : ℕ):ℝ) = (rad R₀ i:ℝ) + rad R₀ j := by
       rw [Nat.cast_sub hi1]; push_cast; ring
     rw [e] at h2
-    have h4 := mul_le_mul_of_nonneg_left h3 (show 0 ≤ 96 * ((rad R₀ i:ℝ) + rad R₀ j) by positivity)
+    have h4 := mul_le_mul_of_nonneg_left h3 (show 0 ≤ 240 * ((rad R₀ i:ℝ) + rad R₀ j) by positivity)
     unfold gap
     linarith
   · positivity
 
 /-- **Any density.** -/
-theorem part_any (S : Finset ℕ) : ∫ X, part f f' R₀ S N k i j X ∂iidLaw (densLaw f) n ≤
-    12 * ((rad R₀ i:ℝ) + rad R₀ j) * (mea f N (k-1) * mea f N k / ((N:ℝ)/n)^2 * dec (max i j)) := by
+theorem part_any (hbig : 162 * top f' < (N:ℝ)/n) (S : Finset ℕ) : ∫ X, part f f' R₀ S N k i j X ∂iidLaw (densLaw f) n ≤
+    30 * ((rad R₀ i:ℝ) + rad R₀ j) * (mea f N (k-1) * mea f N k / ((N:ℝ)/n)^2 * dec (max i j)) := by
   have hprob := s.dens.prob
   have hm := late_meas f' n N R₀ k i j
   have h2 : ∀ X : Fin n → ℝ, part f f' R₀ S N k i j X ≤
-      {X | Late f' R₀ k i j N X}.indicator (fun _ => 12 * ((rad R₀ i:ℝ) + rad R₀ j)) X := fun X => by
+      {X | Late f' R₀ k i j N X}.indicator (fun _ => 30 * ((rad R₀ i:ℝ) + rad R₀ j)) X := fun X => by
     by_cases h : Late f' R₀ k i j N X
-    · rw [indicator_of_mem (show X ∈ {X | Late f' R₀ k i j N X} from h)]; exact s.part_le h1 S X
+    · rw [indicator_of_mem (show X ∈ {X | Late f' R₀ k i j N X} from h)]; exact s.part_le h1 hbig S X
     · rw [indicator_of_notMem (show X ∉ {X | Late f' R₀ k i j N X} from h)]
       unfold part; rw [ite_eq_right fun a => h a.2]
   have i1 : Integrable (part f f' R₀ S N k i j) (iidLaw (densLaw f) n) :=
     Integrable.of_bound (part_meas s.n0 _ _ _ _ _ _ _ _).aestronglyMeasurable _ (ae_of_all _ fun X => by
-      rw [Real.norm_of_nonneg (part_nonneg _ _ _ _ _ _ _ _ _)]; exact s.part_le h1 S X)
+      rw [Real.norm_of_nonneg (part_nonneg _ _ _ _ _ _ _ _ _)]; exact s.part_le h1 hbig S X)
   refine (integral_mono i1 ((integrable_const _).indicator hm) h2).trans ?_
   rw [integral_indicator_const _ hm, smul_eq_mul, mul_comm]
   exact mul_le_mul_of_nonneg_left s.late_prob (by positivity)
 
 /-- **Regular density.** -/
 theorem part_reg (hl : Even f N (k - rad R₀ i) k i) (hr : Even f N k (k + rad R₀ j) j)
-    (hP : 406 * top f' ≤ (N:ℝ)/n) (S : Finset ℕ) :
+    (hP : 1218 * top f' ≤ (N:ℝ)/n) (S : Finset ℕ) :
     ∫ X, part f f' R₀ S N k i j X ∂iidLaw (densLaw f) n ≤
-      2 * (96 * ((rad R₀ i:ℝ) + rad R₀ j) *
+      2 * (240 * ((rad R₀ i:ℝ) + rad R₀ j) *
         ((203 * top f' / ((N:ℝ)/n)) * (203 * top f' / ((N:ℝ)/n)) * dec (max i j))) *
-      ∫ X, inn f f' S N (k - rad R₀ i) (k + rad R₀ j) X ∂iidLaw (densLaw f) n := by
+      ∫ X, inn f f' S N (k - rad R₀ i - 1) (k + rad R₀ j + 1) X ∂iidLaw (densLaw f) n := by
   have hprob := s.dens.prob
   have hi0 := rad_pos s.odd i
   have hj0 := rad_pos s.odd j
   have hi1 := s.left
   have hj1 := s.right
   have ht := top_ge f'
+  have hbig : 162 * top f' < (N:ℝ)/n := by linarith
   have hm := late_meas f' n N R₀ k i j
   set b : ℝ := (rad R₀ i:ℝ) + rad R₀ j with hb
   have hb0 : 0 ≤ b := by positivity
   have e : ((k + rad R₀ j : ℕ):ℝ) - ((k - rad R₀ i : ℕ):ℝ) = b := by
     rw [Nat.cast_sub hi1, hb]; push_cast; ring
-  refine exchange (U := lcell N R₀ k i) (V := rcell N R₀ k j) (K := 1/8 + 96*b)
-    (F := part f f' R₀ S N k i j) (N := inn f f' S N (k - rad R₀ i) (k + rad R₀ j))
-    (W := {X | Late f' R₀ k i j N X}.indicator fun _ => 96 * b)
+  refine exchange (U := lcell N R₀ k i) (V := rcell N R₀ k j) (K := 1/8 + 240*b)
+    (F := part f f' R₀ S N k i j) (N := inn f f' S N (k - rad R₀ i - 1) (k + rad R₀ j + 1))
+    (W := {X | Late f' R₀ k i j N X}.indicator fun _ => 240 * b)
     (𝒞 := {X | Unit X} ∩ ({X | Calm f' X N (k - rad R₀ i) k i} ∩ {X | Calm f' X N k (k + rad R₀ j) j}))
-    (G := {X | Flag X N k}ᶜ)
+    (G := {X | Flag X N k}ᶜ ∩ ({X | Flag X N (k - rad R₀ i)}ᶜ ∩ {X | Flag X N (k + rad R₀ j)}ᶜ))
     measurableSet_Ico measurableSet_Ico (cells_disjoint _ _ _ _ _) (s.lne hl) (s.rne hr)
     (part_meas s.n0 _ _ _ _ _ _ _ _) (inn_meas s.n0 _ _ _ _ _ _) (measurable_const.indicator hm)
     ((unit_meas n).inter ((calm_meas _ _ _ _ _ _).inter (calm_meas _ _ _ _ _ _)))
-    (flag_meas _ _ _).compl (part_nonneg _ _ _ _ _ _ _ _) (inn_nonneg _ _ _ _)
+    ((flag_meas _ _ _).compl.inter ((flag_meas _ _ _).compl.inter (flag_meas _ _ _).compl)) (part_nonneg _ _ _ _ _ _ _ _) (inn_nonneg _ _ _ _)
     (indicator_nonneg fun _ _ => by positivity)
-    (fun X => (s.part_le h1 S X).trans (by linarith))
+    (fun X => (s.part_le h1 hbig S X).trans (by linarith))
     (fun X => (inn_le s.dens s.N0 h1 _ _ _ X).trans (by linarith))
     (indicator_le' (fun _ _ => by linarith) fun _ _ => by linarith)
     (by have := dec_pos (max i j); have := s.P0; positivity) (fun X hX => ?_) (fun X Y hY => ?_)
-    (fun X Y hY hX hZ => ?_) (fun X hX => s.flag_new hl hr hP hX.2.1) (fun X hX => ?_)
+    (fun X Y hY hX hZ => ?_) (fun X hX => s.flag_new hl hr hP hX.2.1 hX.2.2) (fun X hX => ?_)
   · unfold part
     exact ite_eq_right fun h => hX ⟨h.1, h.2.2.1.2.1, h.2.2.2.2.1⟩
   · have hx := redraw_mixed (X := X) hY
@@ -211,7 +211,7 @@ theorem part_reg (hl : Even f N (k - rad R₀ i) k i) (hr : Even f N k (k + rad 
       rwa [gp_zero, gp_self s.N0] at this
     simp only [mem_inter_iff, mem_ofPred_eq, Calm, c1, c2, c3]
   · have hx := redraw_mixed (X := X) hY
-    have n0 := inn_nonneg (f := f) (f' := f') S N (k - rad R₀ i) (k + rad R₀ j)
+    have n0 := inn_nonneg (f := f) (f' := f') S N (k - rad R₀ i - 1) (k + rad R₀ j + 1)
       (redraw (lcell N R₀ k i) (rcell N R₀ k j) X Y)
     by_cases h : Late f' R₀ k i j N X
     · rw [indicator_of_mem (show X ∈ {X | Late f' R₀ k i j N X} from h)]
@@ -223,9 +223,8 @@ theorem part_reg (hl : Even f N (k - rad R₀ i) k i) (hr : Even f N k (k + rad 
           price_level s.dens s.n0 s.N0 h1 hX.1 (by have := s.odd; omega) s.low (by omega) hg
         obtain rfl := hi.uniq h.2.1
         obtain rfl := hj.uniq h.2.2
-        have o := hF.1; have oi := rad_odd s.odd i'; have oj := rad_odd s.odd j'
-        have h2 := price_le s.dens s.n0 s.N0 h1 hX.1 hx (by omega) (by omega) hj1 (by omega) (by omega)
-          (calm_two (by omega) (by omega) hX.2.1 hX.2.2) hO hpi hpj hZ
+        have h2 := price_le s.dens s.n0 s.N0 h1 hbig hX.1 hx (by omega) (by omega) hj1
+          (calm_two (by omega) (by omega) hX.2.1 hX.2.2) hO hpi hpj hZ.1 hZ.2.1 hZ.2.2
         rw [e] at h2
         unfold gap
         linarith
@@ -235,10 +234,10 @@ theorem part_reg (hl : Even f N (k - rad R₀ i) k i) (hr : Even f N k (k + rad 
       exact mul_nonneg n0 (indicator_nonneg (fun _ _ => by positivity) _)
   · have hR := (redraw_measurable (n := n) (U := lcell N R₀ k i) (V := rcell N R₀ k j)
       measurableSet_Ico measurableSet_Ico).comp (measurable_prodMk_left (x := X))
-    have h2 : ∀ Y, {X | Late f' R₀ k i j N X}.indicator (fun _ => 96 * b)
+    have h2 : ∀ Y, {X | Late f' R₀ k i j N X}.indicator (fun _ => 240 * b)
         (redraw (lcell N R₀ k i) (rcell N R₀ k j) X Y) =
         {Y | Late f' R₀ k i j N (redraw (lcell N R₀ k i) (rcell N R₀ k j) X Y)}.indicator
-          (fun _ => 96 * b) Y := fun Y => rfl
+          (fun _ => 240 * b) Y := fun Y => rfl
     have hR' : MeasurableSet {Y : Fin n → ℝ × ℝ |
         Late f' R₀ k i j N (redraw (lcell N R₀ k i) (rcell N R₀ k j) X Y)} := hR hm
     simp only [h2]

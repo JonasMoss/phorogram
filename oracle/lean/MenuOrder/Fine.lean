@@ -104,14 +104,6 @@ theorem fine_opt (hf : Continuous f) (hn : 0 < n) (hN : 0 < N) (X : Fin n → �
   funext i j
   rw [base_scale, nu_sq]
 
-theorem fine_opt_even {m : ℕ} (hf : Continuous f) (hn : 0 < n) (hm : 0 < m) (X : Fin n → ℝ) :
-    n * gridLoss f X m = n/((2*m:ℕ):ℝ) * opt (fun i j => base (mea f (2*m)) (exc f X (2*m)) (2*i) (2*j)) m +
-      rest f n (2*m) (2*m) := by
-  rw [grid_opt_even hf hn hm X, lev_mea, noi_exc hn (by omega), ← opt_smul _ (by positivity)]
-  congr 2
-  funext i j
-  rw [base_scale, nu_sq]
-
 /-- All observations lie in [0,1). -/
 def Unit (X : Fin n → ℝ) : Prop := ∀ i, X i ∈ Ico (0:ℝ) 1
 

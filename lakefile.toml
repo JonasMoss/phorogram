@@ -534,6 +534,11 @@ srcDir = "oracle/lean"
 globs = ["FixedPlaces.+"]
 
 [[lean_lib]]
+name = "OneFormula"
+srcDir = "oracle/lean"
+globs = ["OneFormula.+"]
+
+[[lean_lib]]
 name = "SmallClaims"
 srcDir = "oracle/lean"
 globs = ["SmallClaims.+"]
