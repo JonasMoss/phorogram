@@ -4,7 +4,7 @@ import Greedy.GrownCalm
 /-!
 # Bins without a spike at an end are cut well
 
-`Spike a w L z d`: the noise between z and d is large for a bin of width L that ends at z. If a bin has
+`NearSpike a w L z d`: the noise between z and d is large for a bin of width L that ends at z. If a bin has
 no spike at its two ends, its best cut leaves a fixed share on both sides, and it is a peak of the
 counts (`node_good`). `stop_tree` stops the tree at short bins and at bins with a spike, and adds
 up the cubes of the widths. A spike at an old end is paid for by the long bin that made the end.
@@ -18,12 +18,12 @@ open GreedyStuck OracleCount OracleCount.Penalised
 variable {X : List ℝ} {l c r d : Cut X} {f : ℝ → ℝ} {s : Cut X → Cut X → ℝ} {b B K : ℝ} {T P : Tree X}
 
 /-- Large noise between z and d, on the scale of a bin of width L. -/
-def Spike (f : ℝ → ℝ) (a w L : ℝ) (z d : Cut X) : Prop :=
+def NearSpike (f : ℝ → ℝ) (a w L : ℝ) (z d : Cut X) : Prop :=
   a*L^3*max |d.x-z.x| w < err f z d^2
 
 /-- No spike at the ends of the bin from l to r. -/
 def Smooth (f : ℝ → ℝ) (a w : ℝ) (l r : Cut X) : Prop :=
-  ∀ d, l.x ≤ d.x → d.x ≤ r.x → ¬ Spike f a w (r.x-l.x) l d ∧ ¬ Spike f a w (r.x-l.x) r d
+  ∀ d, l.x ≤ d.x → d.x ≤ r.x → ¬ NearSpike f a w (r.x-l.x) l d ∧ ¬ NearSpike f a w (r.x-l.x) r d
 
 /-- For all allowed neighbours of z the noise stays on one side of a line. -/
 def Peaky (f : ℝ → ℝ) (θ ρ : ℝ) (z : Cut X) : Prop :=

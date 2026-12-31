@@ -87,7 +87,7 @@ theorem gap_real (i k : ℕ) : (gap i k:ℝ) = |(i:ℝ)-k| := by
 theorem spike_rough (h : Shape f b B K) (hR : Reads f X τ) (hn : X.length = n) (hn0 : 0 < n)
     (hu : 0 < u) {a w L V : ℝ} {t : ℕ} (huw : (u:ℝ) ≤ n*w) (hV : 1 ≤ V)
     (hz : z.x ∈ Icc (0:ℝ) 1) (hd : d.x ∈ Icc (0:ℝ) 1) (ht : n*(B*|d.x-z.x|) + u + 1 ≤ t)
-    (hVa : (B+6)^2*V^2 ≤ a*L^3*n) (hs : Spike f a w L z d) :
+    (hVa : (B+6)^2*V^2 ≤ a*L^3*n) (hs : NearSpike f a w L z d) :
     Rough n u V t τ (idx n u f z*u) := by
   by_contra hno
   simp only [Rough, not_exists, not_and, not_lt] at hno

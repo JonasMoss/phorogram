@@ -33,8 +33,8 @@ structure Fits (n u J J' m : ℕ) (b β D l M r ρ H₁ θ q w₀ : ℝ) : Prop 
   Mn : M ≤ n
 
 set_option maxHeartbeats 1000000 in
-theorem sizes {b B a β Λ α δ D w₀ : ℝ} (hb : 0 < b) (hB : 1 ≤ B) (ha : 0 < a) (hβ : 0 < β)
-    (hΛ : 0 < Λ) (hα : 0 < α) (hδ : 0 < δ) (hD : 0 < D) (hw₀ : 0 < w₀)
+theorem sizes {b B a β Λ α δ D w₀ : ℝ} (hb : 0 < b) (hB : 1 ≤ B) (_ha : 0 < a) (hβ : 0 < β)
+    (hΛ : 0 < Λ) (hα : 0 < α) (hδ : 0 < δ) (_hD : 0 < D) (hw₀ : 0 < w₀)
     (hαa : a*α = 5120*(B+6)^2) (hδa : a*δ = 1536*(B+6)^2) :
     ∃ l₀ L₀ : ℝ, 3 ≤ l₀ ∧ 3 ≤ L₀ ∧ ∀ (n : ℕ) (r M l w : ℝ), 0 < n → 0 < r → r^3 = n → M = Real.exp l →
       w*(r*M) = 1 → l₀ ≤ l → L₀ ≤ Real.log n → Real.log n^3 ≤ n*w → ∃ u J J' m : ℕ,

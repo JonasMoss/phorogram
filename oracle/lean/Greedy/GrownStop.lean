@@ -55,7 +55,7 @@ theorem bad_end (h : Shape f b B K) (hR : Reads f X τ) (hn : X.length = n)
     (z' : Scales n u J J' m b B a β Λ w ρ H₁ H θ V₀ V) (ha : 0 ≤ a) (hΛ : 0 ≤ Λ) (hρ : 0 < ρ)
     {q : ℝ} (hq : (2:ℝ)^J'*u+u ≤ n*b*q) (h0 : 0 ≤ l.x) (h1 : r.x ≤ 1) (hL : ρ < r.x-l.x)
     (hz : z.x = l.x ∨ z.x = r.x) (d1 : l.x ≤ d.x) (d2 : d.x ≤ r.x)
-    (hs : Spike f a w (r.x-l.x) z d) :
+    (hs : NearSpike f a w (r.x-l.x) z d) :
     (r.x-l.x)^3 ≤ weight n u J J' m H₁ x θ V₀ V τ (idx n u f z) +
       H₁^2*(min r.x (q+H₁) - min l.x (q+H₁)) ∨
     (r.x-l.x)^3 ≤ H₁^3 ∧ ¬ Peaky f (Λ*H) (β*ρ/2) z := by
@@ -212,7 +212,7 @@ theorem stop_loss (h : Shape f b B K) {κ : ℝ} (hs : SlopeOn f 0 1 κ) :
       by change _ ≤ _-(l.x+r.x)/2; linarith⟩)
     (fun l r h0 h1 hL hns => by
       have hns : ∃ e d : Cut X, (e.x = l.x ∨ e.x = r.x) ∧ (e = l ∨ e = r) ∧ l.x ≤ d.x ∧ d.x ≤ r.x ∧
-          Spike f a w (r.x-l.x) e d := by
+          NearSpike f a w (r.x-l.x) e d := by
         simp only [Smooth, not_forall] at hns
         obtain ⟨d, d1, d2, h3⟩ := hns
         rw [not_and_or, not_not, not_not] at h3

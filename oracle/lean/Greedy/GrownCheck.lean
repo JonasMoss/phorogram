@@ -1,13 +1,14 @@
 import Greedy.GrownExample
 import Greedy.GrownRows
 import Greedy.GrownTinyOrder
+import Greedy.GrownMatch
 
 /-! # Axiom audit for the trees grown from a sample
 
-Theorem 1, Theorem 2 without the upper bound in its second row, Theorem 3 and the first case of
+Theorem 1, Theorem 2, Theorem 3 and the first case of
 Theorem 4 of oracle/entries/fitted-trees.md. The model is in Greedy/Grown.lean, and the examples for
-1/2 + x are in Greedy/GrownExample.lean and at the ends of Greedy/GrownOnly.lean and
-Greedy/GrownTinyOrder.lean. -/
+1/2 + x are in Greedy/GrownExample.lean and at the ends of Greedy/GrownOnly.lean,
+Greedy/GrownTinyOrder.lean and Greedy/GrownMatch.lean. -/
 
 open GrownTree
 
@@ -26,6 +27,8 @@ open GrownTree
 #check @tiny_up
 #check @ls_tiny_order
 #check @log_tiny_order
+#check @no_floor_up
+#check @no_floor_order
 
 #print axioms treeLoss_eq
 #print axioms lsScore_eq
@@ -53,4 +56,6 @@ open GrownTree
 #print axioms tiny_up
 #print axioms ls_tiny_order
 #print axioms log_tiny_order
+#print axioms no_floor_up
+#print axioms no_floor_order
 #print axioms line_steep
