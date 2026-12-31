@@ -321,10 +321,21 @@ the corresponding factor on the closed $H^1$ ball of radius $\delta$ about $f_0$
 with $c(f_0)>0$. The hard densities have small local perturbations whose signs affect the best partition
 but are difficult to learn from the data. See [uniformity](../notes/uniformity.md).
 
-**Paper** ([weak trends](../notes/weak-trends.md), two AI reviews). Take the two densities $1\pm b_n(x-1/2)$
-with $b_n>0$ and $\sqrt n b_n\to0$. For free cuts the best worst-case risk ratio to the corresponding
-oracle tends to five, even allowing arbitrary estimators. One bin attains that limit. The signs become
-indistinguishable. In the limit the oracle can split at the zeros of a Brownian bridge.
+**Lean** ([`ratio_five`](../lean/WeakTrend/Main.lean), [`ratio_lower`](../lean/WeakTrend/Main.lean),
+[`oracle_limit`](../lean/WeakTrend/Main.lean)). Take the two densities $1\pm b_n(x-1/2)$ with
+$b_n\ne0$ and $\sqrt n\,b_n\to0$. For free cuts the best worst-case ratio of the risk to that of the
+corresponding oracle tends to five. This allows every estimator that is jointly measurable, with or
+without a random seed. The constant $1$, which is the histogram with one bin, attains the limit.
+
+The risk of one bin is exactly $b_n^2/12$ and that of the oracle is $(1/60+o(1))b_n^2$. The oracle
+can cut where the empirical and the true distribution function agree. Then only the bias
+$b_n^2\ell^3/12$ of each bin of length $\ell$ is left. A partition that does no worse than one bin can
+only cut near such points. The mean sum of $\ell^3$ over the gaps between them tends to $1/5$, by an
+exact count of the observations in $n$ cells of equal probability. No estimator beats
+$(1-o(1))b_n^2/12$ for both signs, since the two sample laws merge. No human has read this proof.
+
+**Paper** ([weak trends](../notes/weak-trends.md), two AI reviews). In the limit the oracle splits
+$[0,1]$ at the zeros of a Brownian bridge. The note also treats other shapes and grids.
 
 ## Finite samples and open questions
 
