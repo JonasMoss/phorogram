@@ -78,14 +78,14 @@ theorem flat_zero (h : FactorFour.Density f) (hc : 0 < c) :
 
 /-- The score at z = 1. -/
 theorem dual_top (h : FactorFour.Density f) (hc : 0 < c) {ε : ℝ} (hε : 0 < ε) :
-    ∃ B ≥ 0, ∀ (D S : ℝ → ℝ) (L : ℕ) (p₀ e : ℝ), B ≤ p₀ → e ≤ min 1 (ε/2) →
-      Dual (sl f c) (ext f) D S L p₀ e → |S 1 - (packedLoss f c - 2)| ≤ ε := by
+    ∃ B ≥ 0, ∀ (D S : ℝ → ℝ) (p₀ e : ℝ), B ≤ p₀ → e ≤ min 1 (ε/2) →
+      Touch (sl f c) (ext f) D S p₀ e → |S 1 - (packedLoss f c - 2)| ≤ ε := by
   obtain ⟨m, M, Θ, P⟩ := exists_profile h c
   have h0 : |(0:ℝ)| ≤ 1/2 := by norm_num
   obtain ⟨B, hB, hp⟩ := P.curve_packed h0 (half_pos hε)
-  refine ⟨B, hB, fun D S L p₀ e hp₀ he H => ?_⟩
-  obtain ⟨J, hJ, -, H⟩ := H
-  obtain ⟨p, q, q0, q1, hS, -, -, qe, a1, a2, -⟩ := H 1 (by norm_num)
+  refine ⟨B, hB, fun D S p₀ e hp₀ he H => ?_⟩
+  obtain ⟨J, hJ, H⟩ := H
+  obtain ⟨p, q, q0, q1, hS, -, qe, a1, a2, -⟩ := H 1 (by norm_num)
   have e1 : e ≤ ε/2 := he.trans (min_le_right _ _)
   have e2 : e*q ≤ ε/2 := by
     have := mul_le_mul e1 (show q ≤ 1 by linarith) q0.le (by positivity)

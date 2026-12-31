@@ -60,7 +60,7 @@ def gapBad {n : ℕ} {w : ℝ} (f : ℝ → ℝ) (c : ∀ k : Numbers w, (Fin n 
   ε < |n*w*(gapOf f X (cutBins (c k X)) - 2*center f X) - G (g k)|}
 
 /-- **The gaps settle, and the common term is the centred mean of f over the sample.** The limit is
-read off the block curves of loss and score. -/
+read off the block curves of loss and score. The first part is the same for the losses. -/
 theorem anchor_dual {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
     {c : ℝ} (hc : 0 < c) {ι : Type} [Finite ι] {w : ι → ℕ → ℝ}
     (hw : ∀ i, Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w i n) atTop (𝓝 c)) {δ ε : ℝ} (hδ : 0 < δ)
@@ -68,6 +68,8 @@ theorem anchor_dual {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x �
       Dual (sl f c) (ext f) D S 1 p₀ ε ∧ ∀ i, ∀ᶠ n in atTop, ∀ (τ : ℝ)
       (d : ∀ k : Numbers (w i n), (Fin n → ℝ) → Fin (k + 1) → ℝ), Fits (w i n) τ d → 0 ≤ τ →
       n*w i n*τ ≤ κ → ∀ g : Numbers (w i n) → ℝ, (∀ k, |g k - k*w i n| ≤ ρ) →
+        (sampleLaw f n).real {X | ∃ k : Numbers (w i n), δ ≤ k*w i n ∧
+          ε < |n*w i n*listLoss f d k X - D (g k)|} ≤ ε ∧
         (sampleLaw f n).real (gapBad f d (fun z => D z - (S z - S 1 + D 1 - 2)) g δ ε) ≤ ε := by
   have hwin := fun i r (hr : 0 < r) => width_window hc hr (hw i)
   have up : ∀ i, Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*upWidth (w i n)) atTop (𝓝 c) := fun i =>
@@ -149,6 +151,17 @@ theorem anchor_dual {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x �
   have P2 := H2 _ d₂ F₂ hσ2.le (eσ2.le.trans (min_le_left _ _)) (fun k => ext' k) (fun k => k*v₂)
     near₂ (fun k => self v₂ k)
   have := sampleLaw_prob h.h1 n
+  have loss : ∀ X ∉ pairBad f d D S g g δ' e, ∀ k : Numbers w, δ ≤ k*w →
+      |n*w*histLoss f X (cutBins (d k X)) - D (g k)| ≤ e := fun X hX k hk => by
+    by_contra hlt
+    have hk1 : δ' ≤ k*w := (min_le_left _ _).trans (by linarith)
+    exact hX ⟨k, k, ⟨hk1, hk1⟩, .inl (not_le.mp hlt)⟩
+  refine ⟨(measureReal_mono ?_).trans (P0.trans (by simp only [e]; linarith)), ?_⟩
+  · rintro X ⟨k, hk, hX⟩
+    by_contra hno
+    have h1 := loss X hno k hk
+    change ε < |n*w*histLoss f X (cutBins (d k X)) - D (g k)| at hX
+    simp only [e] at h1; linarith
   have hsub : gapBad f d (fun z => D z - (S z - S 1 + D 1 - 2)) g δ ε ⊆
       pairBad f d D S g g δ' e ∪ (pairBad f d₁ D S (fun k => ext' k) (fun k => k*v₁) δ' e ∪
         (pairBad f d₂ D S (fun k => ext' k) (fun k => k*v₂) δ' e ∪
@@ -169,10 +182,7 @@ theorem anchor_dual {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x �
         linarith
       have h4 : (k:ℕ)*w*(1 - v₂/w) = (k:ℕ)*w - (k:ℕ)*v₂ := by field_simp
       linarith
-    have r0 : |n*w*histLoss f X (cutBins (d k X)) - D (g k)| ≤ e := by
-      by_contra hlt
-      have hk1 : δ' ≤ k*w := (min_le_left _ _).trans (by linarith)
-      exact x0 ⟨k, k, ⟨hk1, hk1⟩, .inl (not_le.mp hlt)⟩
+    have r0 := loss X x0 k hk
     have hgk : |g k| ≤ 2 := by
       have h1 := abs_le.mp ((hg k).trans (min_le_right _ _))
       have h2 : 0 ≤ (k:ℕ)*w := by positivity
@@ -218,6 +228,6 @@ theorem anchor {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Icc
       n*w i n*τ ≤ κ → ∀ g : Numbers (w i n) → ℝ, (∀ k, |g k - k*w i n| ≤ ρ) →
         (sampleLaw f n).real (gapBad f d G g δ ε) ≤ ε := by
   obtain ⟨D, S, κ, ρ, hκ, hρ, -, H⟩ := anchor_dual h hne hc hw hδ hε le_rfl
-  exact ⟨_, κ, ρ, hκ, hρ, H⟩
+  exact ⟨_, κ, ρ, hκ, hρ, fun i => (H i).mono fun n hn τ d hd hτ0 hτ g hg => (hn τ d hd hτ0 hτ g hg).2⟩
 
 end OracleCount.CountCurve

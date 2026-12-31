@@ -34,6 +34,31 @@ theorem H_mid (x p s : ℝ) {a b : ℝ} (ha : |a| ≤ 1/2) (hb : |b| ≤ 1/2) :
   rw [← add_div, ← mul_div_assoc]
   exact div_le_div_of_nonneg_right h (Nat.cast_nonneg n)
 
+/-- The part of `Dual` that compares with the curve itself: S is close to the largest value of the curve
+less s z over the prices s up to p₀, and D is close to its slope in the weight of the loss there. -/
+def Touch (θ F : ℝ → ℝ) (D S : ℝ → ℝ) (p₀ ε : ℝ) : Prop := ∃ J : ℕ, 0 < J ∧
+  ∀ z, |z| ≤ 1 → ∃ p q, 0 < q ∧ q ≤ 1/8 ∧ S z = curveAt θ F p 0 J - p*z ∧
+    D z = (curveAt θ F p q J - curveAt θ F p 0 J)/q ∧
+    q ≤ ε ∧ (∀ s, |s| ≤ p₀ → curve θ F s 0 - s*z ≤ S z + ε*q) ∧
+    curveAt θ F p 0 J ≤ curve θ F p 0 + ε*q ∧ curveAt θ F p q J ≤ curve θ F p q + ε*q ∧
+    2*curve θ F p 0 - curve θ F p q - curve θ F p (-q) ≤ ε*q
+
+theorem Dual.touch {θ F D S : ℝ → ℝ} {L : ℕ} {p₀ p₁ ε ε' : ℝ} (H : Dual θ F D S L p₁ ε) (hp : p₀ ≤ p₁)
+    (h : ε ≤ ε') : Touch θ F D S p₀ ε' := by
+  obtain ⟨J, hJ, -, H⟩ := H
+  refine ⟨J, hJ, fun z hz => ?_⟩
+  obtain ⟨p, q, q0, q1, a1, a2, -, a4, a5, a6, a7, a8⟩ := H z hz
+  have e : ε*q ≤ ε'*q := by gcongr
+  exact ⟨p, q, q0, q1, a1, a2, a4.trans h, fun s hs => (a5 s (hs.trans hp)).trans (by linarith),
+    a6.trans (by linarith), a7.trans (by linarith), a8.trans e⟩
+
+theorem Touch.mono {θ F D S : ℝ → ℝ} {p₀ p₁ ε : ℝ} (H : Touch θ F D S p₁ ε) (hp : p₀ ≤ p₁) :
+    Touch θ F D S p₀ ε := by
+  obtain ⟨J, hJ, H⟩ := H
+  refine ⟨J, hJ, fun z hz => ?_⟩
+  obtain ⟨p, q, q0, q1, a1, a2, a4, a5, a6⟩ := H z hz
+  exact ⟨p, q, q0, q1, a1, a2, a4, fun s hs => a5 s (hs.trans hp), a6⟩
+
 variable {θ F : ℝ → ℝ} {m M Θ p z : ℝ} (P : Profile θ F m M Θ)
 include P
 
@@ -113,15 +138,15 @@ theorem curve_deriv (p : ℝ) : HasDerivAt (fun q => curve θ F p q) (lossAt θ 
 
 /-- **Loss and score at z are those at a price for z.** Here D and S are the functions of `settle_dual`. -/
 theorem dual_value (hp : IsPrice θ F z p) (hz : |z| ≤ 1) {ε : ℝ} (hε : 0 < ε) :
-    ∃ η > 0, ∀ (D S : ℝ → ℝ) (L : ℕ) (p₀ e : ℝ), |p| ≤ p₀ → e ≤ η → Dual θ F D S L p₀ e →
+    ∃ η > 0, ∀ (D S : ℝ → ℝ) (p₀ e : ℝ), |p| ≤ p₀ → e ≤ η → Touch θ F D S p₀ e →
       |D z - lossAt θ F p| ≤ ε ∧ |S z - (curve θ F p 0 - p*z)| ≤ ε := by
   have h1 := (hasDerivAt_iff_isLittleO.mp (curve_deriv P p)).def (show 0 < ε/4 by positivity)
   obtain ⟨r, hr, hb⟩ := Metric.eventually_nhds_iff.mp h1
-  refine ⟨min (ε/8) (min 1 (r/2)), by positivity, fun D S L p₀ e hp₀ he H => ?_⟩
+  refine ⟨min (ε/8) (min 1 (r/2)), by positivity, fun D S p₀ e hp₀ he H => ?_⟩
   obtain ⟨e1, he⟩ := le_min_iff.mp he
   obtain ⟨e2, e3⟩ := le_min_iff.mp he
-  obtain ⟨J, hJ, -, H⟩ := H
-  obtain ⟨p', q, q0, q1, hS, hD, -, qe, a1, a2, a3, a4⟩ := H z hz
+  obtain ⟨J, hJ, H⟩ := H
+  obtain ⟨p', q, q0, q1, hS, hD, qe, a1, a2, a3, a4⟩ := H z hz
   have hq : |q| ≤ 1/2 := by rw [abs_of_pos q0]; linarith
   have hq' : |-q| ≤ 1/2 := by rwa [abs_neg]
   have b1 := a1 p hp₀

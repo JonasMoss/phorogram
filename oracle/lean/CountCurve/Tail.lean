@@ -189,6 +189,33 @@ theorem massErr_step (hc : BinNumber.Cuts c) {f : ℝ → ℝ} (h : H1Density f)
   field_simp
   ring
 
+/-- The mean square of a step function minus f is at most its loss times the largest height. -/
+theorem step_sq {f : ℝ → ℝ} (h : H1Density f) {F : ℝ} (hF : ∀ x, ext f x ≤ F) {L : ℝ}
+    (hC : BinNumber.Cuts c) (hL : ∑ i, ∫ x in c i.castSucc..c i.succ, (g i - ext f x)^2 ≤ L) :
+    ∫ x, (stepFn c g x - ext f x)^2 ∂densLaw f ≤ F*L := by
+  have hE := h.dens
+  have hF0 : 0 ≤ F := (hE.nonneg 0).trans (hF 0)
+  have hi : ∀ r a b, IntervalIntegrable (fun x => (r - ext f x)^2) volume a b := fun r a b =>
+    Continuous.intervalIntegrable (by have := hE.cont; fun_prop) _ _
+  let H := fun x => stepFn c g x - ext f x
+  change ∫ x, H x^2 ∂densLaw f ≤ F*L
+  rw [← h.law_ext, law_integral hE]
+  have e : ∫ x in (0:ℝ)..1, H x^2 * ext f x =
+      ∑ i, ∫ x in c i.castSucc..c i.succ, (g i - ext f x)^2 * ext f x :=
+    step_int hC (G := fun r x => (r - ext f x)^2 * ext f x) fun r => by
+      have := hE.cont; fun_prop
+  rw [e]
+  have : ∑ i, ∫ x in c i.castSucc..c i.succ, (g i - ext f x)^2 * ext f x ≤
+      ∑ i, F * ∫ x in c i.castSucc..c i.succ, (g i - ext f x)^2 := by
+    refine Finset.sum_le_sum fun i _ => ?_
+    rw [← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_mono_on (hC.lt i).le
+      (Continuous.intervalIntegrable (by have := hE.cont; fun_prop) _ _)
+      ((hi _ _ _).const_mul F) fun x _ => ?_
+    rw [mul_comm]; exact mul_le_mul_of_nonneg_right (hF x) (sq_nonneg _)
+  refine this.trans ?_
+  rw [← Finset.mul_sum]; exact mul_le_mul_of_nonneg_left hL hF0
+
 /-- **A step function with small loss, scored on an independent sample.** -/
 theorem step_tail {f : ℝ → ℝ} (h : H1Density f) {F : ℝ} (hF : ∀ x, ext f x ≤ F) (hn : 0 < n) {w L t : ℝ}
     (hw : 0 < w) (hc : WideCuts w c) (hL : stepLoss f c g ≤ L)
@@ -238,23 +265,7 @@ theorem step_tail {f : ℝ → ℝ} (h : H1Density f) {F : ℝ} (hF : ∀ x, ext
     have h2 : |ext f x| ≤ F := by rw [abs_of_nonneg (hE.nonneg x)]; exact hF x
     have := abs_sub (stepFn c g x) (ext f x)
     simp only [H]; linarith
-  have hHv : ∫ x, H x^2 ∂densLaw f ≤ F*L := by
-    rw [← h.law_ext, law_integral hE]
-    have e : ∫ x in (0:ℝ)..1, H x^2 * ext f x =
-        ∑ i, ∫ x in c i.castSucc..c i.succ, (g i - ext f x)^2 * ext f x :=
-      step_int hC (G := fun r x => (r - ext f x)^2 * ext f x) fun r => by
-        have := hE.cont; fun_prop
-    rw [e]
-    have : ∑ i, ∫ x in c i.castSucc..c i.succ, (g i - ext f x)^2 * ext f x ≤
-        ∑ i, F * ∫ x in c i.castSucc..c i.succ, (g i - ext f x)^2 := by
-      refine Finset.sum_le_sum fun i _ => ?_
-      rw [← intervalIntegral.integral_const_mul]
-      refine intervalIntegral.integral_mono_on (hC.lt i).le
-        (Continuous.intervalIntegrable (by have := hE.cont; fun_prop) _ _)
-        ((hi _ _ _).const_mul F) fun x _ => ?_
-      rw [mul_comm]; exact mul_le_mul_of_nonneg_right (hF x) (sq_nonneg _)
-    refine this.trans ?_
-    rw [← Finset.mul_sum]; exact mul_le_mul_of_nonneg_left hL hF0
+  have hHv : ∫ x, H x^2 ∂densLaw f ≤ F*L := step_sq h hF hC hL
   have hsm : √w*(2*(√(2*L)/√w + 3*F)) ≤ 1 := by
     have e : √w*(2*(√(2*L)/√w + 3*F)) = 2*√(2*L) + 6*F*√w := by
       field_simp; ring
