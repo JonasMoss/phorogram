@@ -19,30 +19,42 @@ open GeneralPilot SharpRisk
 variable {f : ℝ → ℝ} {ε lo hi : ℕ → ℝ}
 
 /-- For large n there are measurable functions of the sample and x that equal the slope and the
-histogram of every string, for every sample without ties in (0,1). -/
-theorem exists_rule (hε : Radius ε) : ∃ S H : (n : ℕ) → (Fin n → ℝ) → ℝ → ℝ,
+histogram of every string, for every sample without ties in (0,1). The radius r n X may depend on
+the sample. -/
+theorem exists_rule_of {r : (n : ℕ) → (Fin n → ℝ) → ℝ} (hr : ∀ n, Measurable (r n))
+    (hr' : ∀ᶠ n : ℕ in atTop, ∀ X, 1/(n:ℝ) ≤ 2*r n X) : ∃ S H : (n : ℕ) → (Fin n → ℝ) → ℝ → ℝ,
     (∀ n, Measurable (fun p : (Fin n → ℝ) × ℝ => S n p.1 p.2)) ∧
     (∀ n, Measurable (fun p : (Fin n → ℝ) × ℝ => H n p.1 p.2)) ∧
-    ∀ᶠ n in atTop, ∀ X : Fin n → ℝ, Good X → (∃ B v, IsString X (ε n) B v) ∧
-      ∀ B v, IsString X (ε n) B v → stepFn B v = S n X ∧ tautHist X B v = H n X := by
+    ∀ᶠ n in atTop, ∀ X : Fin n → ℝ, Good X → (∃ B v, IsString X (r n X) B v) ∧
+      ∀ B v, IsString X (r n X) B v → stepFn B v = S n X ∧ tautHist X B v = H n X := by
   classical
   have h (n : ℕ) : ∃ s H : (Fin n → ℝ) → ℝ → ℝ, Measurable (fun p : (Fin n → ℝ) × ℝ => s p.1 p.2) ∧
-      Measurable (fun p : (Fin n → ℝ) × ℝ => H p.1 p.2) ∧ (0 < n → 1/n ≤ 2*ε n → ∀ X, Good X →
-        ∀ B v, IsString X (ε n) B v → (∀ x, stepFn B v x = s X x) ∧ ∀ x, tautHist X B v x = H X x) := by
-    by_cases hn : 0 < n ∧ 1/n ≤ 2*ε n
-    · obtain ⟨s, H, h1, h2, h3⟩ := measurable_rule hn.1 hn.2
+      Measurable (fun p : (Fin n → ℝ) × ℝ => H p.1 p.2) ∧ (0 < n → (∀ X, 1/(n:ℝ) ≤ 2*r n X) →
+        ∀ X, Good X → ∀ B v, IsString X (r n X) B v →
+          (∀ x, stepFn B v x = s X x) ∧ ∀ x, tautHist X B v x = H X x) := by
+    by_cases hn : 0 < n ∧ ∀ X, 1/(n:ℝ) ≤ 2*r n X
+    · obtain ⟨s, H, h1, h2, h3⟩ := measurable_rule hn.1 (hr n) hn.2
       exact ⟨s, H, h1, h2, fun _ _ => h3⟩
     · exact ⟨fun _ _ => 0, fun _ _ => 0, measurable_const, measurable_const,
         fun h1 h2 => absurd ⟨h1, h2⟩ hn⟩
   choose S H h1 h2 h3 using h
   refine ⟨S, H, h1, h2, ?_⟩
+  filter_upwards [hr', eventually_gt_atTop 0] with n e hn X hX
+  exact ⟨string_exists' hn hX.1 hX.2 (e X), fun B v h => ⟨funext (h3 n hn e X hX B v h).1,
+    funext (h3 n hn e X hX B v h).2⟩⟩
+
+theorem Radius.enough (hε : Radius ε) : ∀ᶠ n : ℕ in atTop, 1/(n:ℝ) ≤ 2*ε n := by
   obtain ⟨c, -, -, hεn⟩ := hε.basic
-  filter_upwards [hεn, eventually_gt_atTop 0] with n ⟨e1, e2, _⟩ hn X hX
-  have e3 : 1/(n:ℝ) ≤ 2*ε n := by
-    have : 2/(n:ℝ) = 2*(1/n) := by ring
-    linarith
-  exact ⟨string_exists' hn hX.1 hX.2 e3, fun B v h => ⟨funext (h3 n hn e3 X hX B v h).1,
-    funext (h3 n hn e3 X hX B v h).2⟩⟩
+  filter_upwards [hεn] with n ⟨e1, e2, _⟩
+  have : 2/(n:ℝ) = 2*(1/n) := by ring
+  linarith
+
+theorem exists_rule (hε : Radius ε) : ∃ S H : (n : ℕ) → (Fin n → ℝ) → ℝ → ℝ,
+    (∀ n, Measurable (fun p : (Fin n → ℝ) × ℝ => S n p.1 p.2)) ∧
+    (∀ n, Measurable (fun p : (Fin n → ℝ) × ℝ => H n p.1 p.2)) ∧
+    ∀ᶠ n in atTop, ∀ X : Fin n → ℝ, Good X → (∃ B v, IsString X (ε n) B v) ∧
+      ∀ B v, IsString X (ε n) B v → stepFn B v = S n X ∧ tautHist X B v = H n X :=
+  exists_rule_of (r := fun n _ => ε n) (fun _ => measurable_const) (hε.enough.mono fun _ h _ => h)
 
 /-- The integrated squared error of T. -/
 def lossOf (f : ℝ → ℝ) (T : ℝ → ℝ) : ℝ := ∫ x in (0:ℝ)..1, (T x - f x)^2

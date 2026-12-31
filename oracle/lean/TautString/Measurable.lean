@@ -80,29 +80,37 @@ theorem orderCell_measurable (π : Equiv.Perm (Fin n)) : MeasurableSet (orderCel
   · exact measurable_pi_apply _
   · exact measurable_const
 
-/-- The path at the observations is a measurable function of the sample. -/
-theorem exists_values (hn : 0 < n) (hε : 1/n ≤ 2*ε) (π : Equiv.Perm (Fin n)) :
-    ∃ V : (Fin n → ℝ) → ℕ → ℝ, Measurable V ∧ ∀ X ∈ orderCell π, InBox n ε (knot X π) (V X) := by
-  have hε0 : 0 ≤ ε := by have : 0 ≤ 1/(n:ℝ) := by positivity
-                         linarith
+/-- The path at the observations is a measurable function of the sample. The radius r may depend
+on the sample. -/
+theorem exists_values {r : (Fin n → ℝ) → ℝ} (hn : 0 < n) (hr : Measurable r)
+    (hε : ∀ X, 1/n ≤ 2*r X) (π : Equiv.Perm (Fin n)) :
+    ∃ V : (Fin n → ℝ) → ℕ → ℝ, Measurable V ∧
+      ∀ X ∈ orderCell π, InBox n (r X) (knot X π) (V X) := by
+  have hε0 (X) : 0 ≤ r X := by have : 0 ≤ 1/(n:ℝ) := by positivity
+                               linarith [hε X]
   have hO {X : Fin n → ℝ} (hX : X ∈ orderCell π) : Order X (knot X π) := by
     obtain ⟨h, rfl⟩ := hX; exact order_sort h.1 h.2
-  refine exists_measurable_choice (Γ := {p : (Fin n → ℝ) × (ℕ → ℝ) | InBox n ε (knot p.1 π) p.2})
-    ?_ (orderCell_measurable π) (fun X hX => exists_inBox (hO hX).mono hε) fun X hX V V' h h' => ?_
+  refine exists_measurable_choice (Γ := {p : (Fin n → ℝ) × (ℕ → ℝ) | InBox n (r p.1) (knot p.1 π) p.2})
+    ?_ (orderCell_measurable π) (fun X hX => exists_inBox (hO hX).mono (hε X)) fun X hX V V' h h' => ?_
   · have hs (i : ℕ) : Measurable fun p : (Fin n → ℝ) × (ℕ → ℝ) => cellSlope (knot p.1 π) p.2 i := by
       unfold cellSlope; fun_prop
     have hv (i : ℕ) : Measurable fun p : (Fin n → ℝ) × (ℕ → ℝ) => p.2 i := by fun_prop
     refine measurableSet_setOfPred.mpr (Measurable.and (.forall fun i => ?_)
       (.forall fun i => .imp measurable_const (.and (.imp ?_ ?_) (.imp ?_ ?_))))
-    · exact measurableSet_setOfPred.mp (hv i measurableSet_Icc)
+    · have hlo : Measurable fun p : (Fin n → ℝ) × (ℕ → ℝ) => boxLo n (r p.1) i := by
+        unfold boxLo; split_ifs <;> fun_prop
+      have hhi : Measurable fun p : (Fin n → ℝ) × (ℕ → ℝ) => boxHi n (r p.1) i := by
+        unfold boxHi; split_ifs <;> fun_prop
+      exact measurableSet_setOfPred.mp ((measurableSet_le hlo (hv i)).inter
+        (measurableSet_le (hv i) hhi))
     · exact measurableSet_setOfPred.mp (measurableSet_lt (hs i) (hs (i+1)))
-    · exact (hv (i+1)).eq_const _
+    · exact measurableSet_setOfPred.mp (measurableSet_eq_fun (hv (i+1)) (by unfold boxHi; split_ifs <;> fun_prop))
     · exact measurableSet_setOfPred.mp (measurableSet_lt (hs (i+1)) (hs i))
-    · exact (hv (i+1)).eq_const _
+    · exact measurableSet_setOfPred.mp (measurableSet_eq_fun (hv (i+1)) (by unfold boxLo; split_ifs <;> fun_prop))
   · have hg := hX.1.2
-    obtain ⟨B, v, h1, -, h2⟩ := InBox.string h (hO hX) hn hε
-    obtain ⟨B', v', h1', -, h2'⟩ := InBox.string h' (hO hX) hn hε
-    have h3 := (string_unique h1 h1' hg hn hε0).1
+    obtain ⟨B, v, h1, -, h2⟩ := InBox.string h (hO hX) hn (hε X)
+    obtain ⟨B', v', h1', -, h2'⟩ := InBox.string h' (hO hX) hn (hε X)
+    have h3 := (string_unique h1 h1' hg hn (hε0 X)).1
     funext i
     rcases le_or_gt i (n+1) with hi | hi
     · exact (h2 i hi).symm.trans ((congrFun h3 _).trans (h2' i hi))
@@ -168,16 +176,17 @@ theorem blockSum_measurable :
     (.and measurable_const ((block_measurable hs j k).comp measurable_fst))
 end
 
-/-- **The slope and the histogram are measurable in (X, x).** -/
-theorem measurable_rule (hn : 0 < n) (hε : 1/n ≤ 2*ε) : ∃ s H : (Fin n → ℝ) → ℝ → ℝ,
+/-- **The slope and the histogram are measurable in (X, x).** The radius may depend on the sample. -/
+theorem measurable_rule {r : (Fin n → ℝ) → ℝ} (hn : 0 < n) (hr : Measurable r)
+    (hε : ∀ X, 1/n ≤ 2*r X) : ∃ s H : (Fin n → ℝ) → ℝ → ℝ,
     Measurable (fun p : (Fin n → ℝ) × ℝ => s p.1 p.2) ∧
     Measurable (fun p : (Fin n → ℝ) × ℝ => H p.1 p.2) ∧
-    ∀ X, Good X → ∀ B v, IsString X ε B v →
+    ∀ X, Good X → ∀ B v, IsString X (r X) B v →
       (∀ x, stepFn B v x = s X x) ∧ ∀ x, tautHist X B v x = H X x := by
   classical
-  have hε0 : 0 ≤ ε := by have : 0 ≤ 1/(n:ℝ) := by positivity
-                         linarith
-  choose V hVm hV using exists_values hn hε
+  have hε0 (X) : 0 ≤ r X := by have : 0 ≤ 1/(n:ℝ) := by positivity
+                               linarith [hε X]
+  choose V hVm hV using exists_values hn hr hε
   let y (π : Equiv.Perm (Fin n)) (X : Fin n → ℝ) : ℕ → ℝ := knot X π
   let σ (π : Equiv.Perm (Fin n)) (X : Fin n → ℝ) : ℕ → ℝ := cellSlope (y π X) (V π X)
   have hy (π i) : Measurable fun X => y π X i := knot_measurable π i
@@ -202,13 +211,13 @@ theorem measurable_rule (hn : 0 < n) (hε : 1/n ≤ 2*ε) : ∃ s H : (Fin n →
     fun X x => ∑ π, if X ∈ orderCell π then blockSum X (y π X) (σ π X) x else 0, m1, m2,
     fun X hX B v h => ?_⟩
   have hO := order_sort hX.1 hX.2
-  obtain ⟨B', v', h', h1, -⟩ := (hV _ X ⟨hX, rfl⟩).string hO hn hε
-  obtain ⟨-, rfl, h2⟩ := string_unique h h' hX.2 hn hε0
+  obtain ⟨B', v', h', h1, -⟩ := (hV _ X ⟨hX, rfl⟩).string hO hn (hε X)
+  obtain ⟨-, rfl, h2⟩ := string_unique h h' hX.2 hn (hε0 X)
   have h3 (x) : stepFn B v x = cellSum n (y (Tuple.sort X) X) (σ (Tuple.sort X) X) x := by
     rw [← stepFn_cells hO.mono, ← h1]
     exact Finset.sum_congr rfl fun e he => by rw [h2 e he]
   refine ⟨fun x => (h3 x).trans (g1 X hX x).symm, fun x => ?_⟩
-  refine (hO.hist_eq h hX.2 hn hε0 (s := σ (Tuple.sort X) X) (fun i hi => ?_) x).trans (g2 X hX x).symm
+  refine (hO.hist_eq h hX.2 hn (hε0 X) (s := σ (Tuple.sort X) X) (fun i hi => ?_) x).trans (g2 X hX x).symm
   rw [h3, ← stepFn_cells hO.mono, stepFn_eq (cells_partition hO.mono hO.zero hO.one) _
     (mem_cells.mpr ⟨i, by omega, rfl⟩) ⟨le_rfl, hO.mono (Nat.lt_succ_self i)⟩, cellFn_eq hO.mono]
 

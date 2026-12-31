@@ -6,7 +6,7 @@
 
 With a fixed radius $\varepsilon_n$ the taut string histogram has the constant $G=4^{2/3}\operatorname{Var}\arg\max_t(W(t)-t^2)\approx0.664$ ([entry](../entries/taut-string.md#1-the-constant), Lean). Does it survive a tube that is chosen from the data?
 
-* **Any global choice in the range is fine.** The convergence is uniform in $\varepsilon$ over $[\omega_nn^{-2/3},Kn^{-1/2}]$, for every $\omega_n\to\infty$. So every random radius $\hat\varepsilon$ in that range has the constant $G$, however it depends on the sample (**Paper**, Theorem 1).
+* **Any global choice in the range is fine.** The convergence is uniform in $\varepsilon$ over $[\omega_nn^{-2/3},Kn^{-1/2}]$, for every $\omega_n\to\infty$. So every random radius $\hat\varepsilon$ in that range has the constant $G$, however it depends on the sample (uniform version **Paper**, Theorem 1; for a radius chosen from the sample **Lean**, Corollary 1).
 * **The global tube of `pmden` is in the range.** It is one of 19 fixed multiples of $n^{-1/2}$, from $0.151$ to $1.137$, once $n>5000$ and $f$ is not uniform (**Paper**, section 4). It is never of the order $(\log n)^an^{-2/3}$.
 * **A tube $\varepsilon(x)$ may vary, but not much.** $\operatorname{TV}(\varepsilon)=o(n^{-5/12})$ is enough for the slope of the string (**Paper**, Theorem 2). That is $o(n^{1/12})$ jumps of the size $n^{-1/2}$, and not $o(n^{1/3})$. In simulations a few jumps already cost what this scale predicts.
 * **The local squeezing of `pmden` is rare enough.** It squeezes at $n^{o(1)}$ places. So the procedure of `pmden` has the constant $G$ too, in probability, if $f$ is not constant, piecewise monotone, Lipschitz and bounded away from zero on $[0,1]$ (**Paper**, Theorem 3).
@@ -30,10 +30,14 @@ $X_1,\dots,X_n$ are independent with density $f$ on $[0,1]$, $F_n$ is the empiri
 > $$\Big|n^{2/3}\int(h_\varepsilon-f)^2-GJ\Big|\le Y_n\qquad\text{for all }\varepsilon\in[\varepsilon_n^-,\varepsilon_n^+]\text{ at once,}$$
 > and the same holds for $s_\varepsilon$.
 
-**Corollary 1** (**Paper**). *Let $\hat\varepsilon$ be any function of the sample, also with extra randomness.*
+**Corollary 1.** *Let $\hat\varepsilon$ be any function of the sample, also with extra randomness.*
 
 1. *If $n^{2/3}\hat\varepsilon\to\infty$ in probability and $\hat\varepsilon=O_P(n^{-1/2})$, then $n^{2/3}\int(h_{\hat\varepsilon}-f)^2\to GJ$ in probability.*
 2. *If moreover $cn^{-2/3}\le\hat\varepsilon\le Kn^{-1/2}$ surely, for some constants $c,K>0$, then also $n^{2/3}\,\mathbb E\int(h_{\hat\varepsilon}-f)^2\to GJ$.*
+
+*Status.* Part 1 is **Lean** ([`any_tube`](../lean/TautString/AnyTube.lean)) for every measurable function $\hat\varepsilon$ of the sample. With extra randomness it is **Paper**. Part 2 is **Paper**. In **Lean** ([`any_tube_l1`](../lean/TautString/AnyTube.lean)) is the case where $cn^{-2/3}$ is replaced by a sequence $\varepsilon_n^-$ with $n^{2/3}\varepsilon_n^-\to\infty$. Then the scaled loss converges in $L^1$, and not only its mean.
+
+*The proof in Lean* does not need Theorem 1. The bounds for a fixed radius hold for every radius between $\varepsilon_n^-$ and $\varepsilon_n^+$ at once, so the mean converges. For the convergence in $L^1$ cut the squared error at $x$ off at $A^2(1+f'(x)^2)n^{-2/3}$. The part above is small in mean by the fourth moments. The part below is an average over $x$ and $t$ of the events $\{n^{1/3}|s(x)-f(x)|>t\}$. Up to a small probability such an event depends on the observations within $Kn^{-1/3}$ of $x$ only. Events of two disjoint sets of observations with probabilities at most $r$ have a covariance of at most $2r$ ([`event_cov`](../lean/TautString/Decouple.lean)). So the average does not vary.
 
 No net over $\varepsilon$ and no union bound is needed. The events in the [proof for fixed $\varepsilon_n$](taut-string-limit.md) concern the noise $\Gamma=F_n-F$ only, and they are monotone in $\varepsilon$.
 

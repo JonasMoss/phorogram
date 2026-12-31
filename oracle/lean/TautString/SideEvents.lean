@@ -27,9 +27,9 @@ theorem upCdf_step (H : SameOn (Icc (x-h) (x+h)) X Y) {y z : ℝ} (hy : y ∈ Ic
   · have key {t : ℝ} (ht : t ∉ Icc (x-h) (x+h)) :
         (if t ≤ z then (1:ℝ) else 0) - (if t ≤ y then (1:ℝ) else 0) = 0 := by
       rcases lt_or_ge t (x-h) with h3 | h3
-      · rw [if_pos (h3.le.trans hz.1), if_pos (h3.le.trans hy.1), sub_self]
+      · rw [ite_eq_left (h3.le.trans hz.1), ite_eq_left (h3.le.trans hy.1), sub_self]
       · have h4 : x+h < t := not_le.1 fun h4 => ht ⟨h3, h4⟩
-        rw [if_neg (hz.2.trans_lt h4).not_ge, if_neg (hy.2.trans_lt h4).not_ge, sub_self]
+        rw [ite_eq_right (hz.2.trans_lt h4).not_ge, ite_eq_right (hy.2.trans_lt h4).not_ge, sub_self]
     rw [key h1, key h2]
 
 theorem side_local (H : SameOn (Icc (x-h) (x+h)) X Y) (c : ℝ) :
@@ -63,8 +63,8 @@ theorem upCdf_usc (X : Fin n → ℝ) : UpperSemicontinuous (upCdf X) := by
     have := (isClosed_Ici (a := X i)).upperSemicontinuous_indicator (y := (1:ℝ)/n) (by positivity)
     convert this using 2 with x
     by_cases hx : X i ≤ x
-    · rw [if_pos hx, indicator_of_mem hx]
-    · rw [if_neg hx, indicator_of_notMem hx, zero_div]
+    · rw [ite_eq_left hx, indicator_of_mem hx]
+    · rw [ite_eq_right hx, indicator_of_notMem hx, zero_div]
   have e : upCdf X = fun x => ∑ i, (if X i ≤ x then (1:ℝ) else 0)/n := by
     funext x; rw [upCdf, Finset.sum_div]
   rw [e]

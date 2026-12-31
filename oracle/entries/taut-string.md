@@ -170,11 +170,12 @@ The string is poor for small $n$ and stable for large $n$.
 
 **The program `pmden`** of Davies and Kovac differs from the string above. It ties the string at the first and the last observation and chooses the tube from the sample, by tests of uniformity and local squeezing. In the simulation above at $n=10^5$ its constants are 8 to 17 percent larger for the first three densities and smaller for the last ([table](../notes/taut-string.md#3-simulations)). The [first note](../notes/taut-string.md#algorithm) has the algorithm.
 
-*For its tube the constant is still $G$* (**Paper**, AI-refereed, [note](../notes/taut-string-tube.md)).
+*For its tube the constant is still $G$* ([note](../notes/taut-string-tube.md)).
 
-* **Any tube chosen from the sample will do**, if $n^{2/3}\hat\varepsilon\to\infty$ and $\hat\varepsilon=O(n^{-1/2})$ in probability. Then $n^{2/3}\int(h-f)^2\to G\int(f|f'|)^{2/3}$ in probability, for every piecewise monotone density $f\in H^1[0,1]$.
-* **The procedure of `pmden`**, with local squeezing, has the same limit in probability if $f$ on $[0,1]$ is also Lipschitz, bounded away from zero and not constant.
-* **The program itself does not**, because of a safeguard. If two observations nearly coincide, it spreads the sample over a grid of fixed width. As $n\to\infty$ this happens with probability tending to one, and the scaled loss tends to infinity (proved without local squeezing). It matters from about $n=10^7$.
+* **Any tube chosen from the sample will do** (**Lean**, [`any_tube`](../lean/TautString/AnyTube.lean)). Let $f\in H^1[0,1]$ be a piecewise monotone density, and let the radius $\hat\varepsilon$ be a measurable function of the sample with $n^{2/3}\hat\varepsilon\to\infty$ and $\hat\varepsilon=O(n^{-1/2})$ in probability. Then $n^{2/3}\int(h-f)^2\to G\int(f|f'|)^{2/3}$ in probability, and the same holds for the slope.
+* **Within fixed limits the mean converges too** (**Lean**, [`any_tube_l1`](../lean/TautString/AnyTube.lean)). If almost surely $\varepsilon_n^-\le\hat\varepsilon\le\varepsilon_n^+$ and both limits satisfy the conditions of Theorem 1, then $\mathbb E\,\bigl|n^{2/3}\int(h-f)^2-G\int(f|f'|)^{2/3}\bigr|\to0$. For a fixed radius this says that the loss itself, not only its mean, has the constant $G$. The [Lean check](../lean/TautStringCheck.lean) has $f=\frac12+x$ and $\hat\varepsilon=\hat c\,n^{-1/2}$ with any $\hat c$ from $0.151$ to $1.137$, the range of the global tube of `pmden`.
+* **The procedure of `pmden`**, with local squeezing, has the same limit in probability if $f$ on $[0,1]$ is also Lipschitz, bounded away from zero and not constant (**Paper**, AI-refereed). Lean does not cover it, since its tube varies with $x$ and its string is tied at the first and the last observation.
+* **The program itself does not**, because of a safeguard. If two observations nearly coincide, it spreads the sample over a grid of fixed width. As $n\to\infty$ this happens with probability tending to one, and the scaled loss tends to infinity (**Paper**, AI-refereed, without local squeezing). It matters from about $n=10^7$.
 
 ## Open
 

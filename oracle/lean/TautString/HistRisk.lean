@@ -134,6 +134,24 @@ theorem tendsto_of_close {a b c : ℕ → ℝ} {l : ℝ} (ha : Tendsto a atTop (
       rw [Real.dist_eq, sub_zero]; exact (hM n hn.le).1.trans_lt (hM n hn.le).2⟩
   simpa using h1.add hb
 
+/-- Squares of close numbers are close. -/
+theorem sq_close {η : ℝ} (hη : 0 < η) (t s y : ℝ) :
+    |(t-y)^2 - (s-y)^2| ≤ (1+1/η)*(t-s)^2 + η*(s-y)^2 := by
+  obtain ⟨a, ha⟩ : ∃ a, a = t - s := ⟨_, rfl⟩
+  obtain ⟨b, hb⟩ : ∃ b, b = s - y := ⟨_, rfl⟩
+  have h5 : t - y = a + b := by rw [ha, hb]; ring
+  rw [← ha, ← hb, h5]
+  have h6 : (1+1/η)*a^2 + η*b^2 = a^2 + (a^2/η + η*b^2) := by ring
+  have h7 : 2*|a*b| ≤ a^2/η + η*b^2 := by
+    have h8 : a^2/η + η*b^2 - 2*|a*b| = (|a| - η*|b|)^2/η := by
+      rw [abs_mul, ← sq_abs a, ← sq_abs b]; field_simp; ring
+    have : 0 ≤ (|a| - η*|b|)^2/η := by positivity
+    linarith
+  rw [h6, show (a+b)^2 - b^2 = a^2 + 2*(a*b) by ring]
+  refine (abs_add_le _ _).trans ?_
+  rw [abs_of_nonneg (sq_nonneg a), abs_mul, abs_two]
+  linarith
+
 theorem roughness_nonneg (hf : H1Density f) : 0 ≤ roughness f :=
   intervalIntegral.integral_nonneg zero_le_one fun x hx =>
     Real.rpow_nonneg (mul_nonneg (hf.nonneg x hx) (abs_nonneg _)) _
@@ -172,22 +190,7 @@ theorem rule_risk (hf : H1Density f) (hp : PiecewiseMonotone f) (hl : Radius lo)
   rw [← mul_sub, abs_mul, abs_of_nonneg (sq_nonneg (cube n)), e, ← integral_sub i3 i1]
   refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
   rw [← integral_const_mul, ← integral_const_mul, ← integral_add (i2.const_mul _) (i1.const_mul _)]
-  refine (abs_integral_le_integral_abs).trans (integral_mono (i3.sub i1).abs
-    ((i2.const_mul _).add (i1.const_mul _)) fun p => ?_)
-  beta_reduce
-  obtain ⟨a, ha⟩ : ∃ a, a = T n p.1 p.2 - S n p.1 p.2 := ⟨_, rfl⟩
-  obtain ⟨b, hb⟩ : ∃ b, b = S n p.1 p.2 - ext f p.2 := ⟨_, rfl⟩
-  have h5 : T n p.1 p.2 - ext f p.2 = a + b := by rw [ha, hb]; ring
-  rw [← ha, ← hb, h5]
-  have h6 : (1+1/η)*a^2 + η*b^2 = a^2 + (a^2/η + η*b^2) := by ring
-  have h7 : 2*|a*b| ≤ a^2/η + η*b^2 := by
-    have h8 : a^2/η + η*b^2 - 2*|a*b| = (|a| - η*|b|)^2/η := by
-      rw [abs_mul, ← sq_abs a, ← sq_abs b]; field_simp; ring
-    have : 0 ≤ (|a| - η*|b|)^2/η := by positivity
-    linarith
-  rw [h6, show (a+b)^2 - b^2 = a^2 + 2*(a*b) by ring]
-  refine (abs_add_le _ _).trans ?_
-  rw [abs_of_nonneg (sq_nonneg a), abs_mul, abs_two]
-  linarith
+  exact (abs_integral_le_integral_abs).trans (integral_mono (i3.sub i1).abs
+    ((i2.const_mul _).add (i1.const_mul _)) fun p => sq_close hη _ _ _)
 
 end OracleCount.TautString

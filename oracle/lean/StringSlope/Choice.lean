@@ -228,7 +228,7 @@ theorem exists_measurable_choice (hn : 0 < n) (hε : 1/n ≤ 2*ε)
       ∀ X, TautString.Good X → ∃ B v m t w, IsString X ε B v ∧
         Taut (upCdf X) (loCdf X) (path B v) ε m t w ∧ g X = Φ X m t w := by
   classical
-  choose V hVm hV using exists_values hn hε
+  choose V hVm hV using exists_values hn measurable_const fun _ => hε
   let σ (π : Equiv.Perm (Fin n)) (X : Fin n → ℝ) : ℕ → ℝ := cellSlope (knot X π) (V π X)
   have hy (π i) : Measurable fun X : Fin n → ℝ => knot X π i := knot_measurable π i
   have hσ (π i) : Measurable fun X => σ π X i := by
