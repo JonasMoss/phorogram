@@ -14,10 +14,20 @@ shapes and compare with attainable statistical risk. These sequences
 approach the uniform density, excluded from the compact classes of
 [Uniform](../lean/Uniform.lean). The obstruction in
 [NoUniform](../lean/NoUniform.lean) works even away from uniformity.
-The factor five for the line with free cuts is in Lean
-([`ratio_five`](../lean/WeakTrend/Main.lean)), by a proof without the Brownian bridge: the
-observations in $n$ cells of equal probability are counted exactly. The other results below, for
-general shapes, grids and the limit law, are on paper only.
+In Lean, by a proof without the Brownian bridge that counts the observations in $n$ cells of equal
+probability exactly:
+
+* the factor five for the line with free cuts ([`ratio_five`](../lean/WeakTrend/Main.lean));
+* for free cuts and Lipschitz $h$, the limit of the mean and formula (1) in Theorem 1, with $D(h)$ given by the
+  integral over the endpoint intensity in section 4 ([`shape_limit`](../lean/WeakTrend/ShapeLimit.lean),
+  [`shape_ratio`](../lean/WeakTrend/ShapeRatio.lean));
+* cutting exactly where the two distribution functions agree costs only $o(b_n^2)$ in mean
+  ([`cross_oracle`](../lean/WeakTrend/ShapeLimit.lean));
+* for $n\mid G$ and $|b_n|KG\le4$, with $K$ the Lipschitz constant of $h$, no histogram on the grid beats one
+  bin, for any sample ([`grid_one`](../lean/WeakTrend/Grid.lean)).
+
+The rest is on paper only: the law of $L_n/b_n^2$, that $D(h)$ is the mean over a Brownian bridge, Theorem 2 apart from the factor five, and grids with
+$|b_n|KG>4$.
 [Numerical and exact checks](../sim/weak_trends_check.py) cover the linear
 projection, the onset coefficient and small instances of both grid problems.
 Two independent AI reviews ([A](../reviews/weak-trends-a.md),

@@ -68,6 +68,37 @@ theorem zeroBins_free (hb : |b| < 2) (hn : 0 < n) (hl : At0 0 n l) :
     · by_contra h
       exact Nat.find_min hex (show i < j by omega) ⟨by omega, b1, not_le.mp h⟩
 
+/-- A sum over the bins between the zeros is a sum over the gaps. -/
+theorem zeroBins_sum (hb : |b| < 2) (hn : 0 < n) (l : List ℕ) (φ : ℝ × ℝ → ℝ) :
+    ∑ e ∈ zeroBins b n l, φ e =
+      ∑ p ∈ spots n, ind (Cons p.2 p.1 l) * φ (tk b n p.2, tk b n (p.2+p.1)) := by
+  classical
+  have hinj : Set.InjOn (fun p : Σ _ : ℕ, ℕ => (tk b n p.2, tk b n (p.2+p.1)))
+      ((spots n).filter fun p => Cons p.2 p.1 l : Finset _) := by
+    intro p hp q hq h
+    have hp := mem_spots.mp (mem_filter.mp (mem_coe.mp hp)).1
+    have hq := mem_spots.mp (mem_filter.mp (mem_coe.mp hq)).1
+    have inj (i j : ℕ) (hi : i ≤ n) (hj : j ≤ n) (h : tk b n i = tk b n j) : i = j := by
+      rcases lt_trichotomy i j with h' | h' | h'
+      · exact absurd h (tk_lt hb hn hj h').ne
+      · exact h'
+      · exact absurd h (tk_lt hb hn hi h').ne'
+    have e1 := inj _ _ (by omega) (by omega) (Prod.mk.inj h).1
+    have e2 := inj _ _ hp.2 hq.2 (Prod.mk.inj h).2
+    obtain ⟨p1, p2⟩ := p
+    obtain ⟨q1, q2⟩ := q
+    simp only at e1 e2
+    obtain rfl := e1
+    obtain rfl : p1 = q1 := by omega
+    rfl
+  have e : zeroBins b n l = ((spots n).filter fun p => Cons p.2 p.1 l).image
+      fun p => (tk b n p.2, tk b n (p.2+p.1)) := by ext x; simp [mem_zeroBins, and_assoc]
+  rw [e, sum_image hinj, sum_filter]
+  refine sum_congr rfl fun p _ => ?_
+  by_cases h : Cons p.2 p.1 l
+  · rw [ind_true h, ite_eq_left h, one_mul]
+  · rw [ind_false h, ite_eq_right h, zero_mul]
+
 /-- **The oracle does at least as well as the cuts at the zeros.** -/
 theorem oracle_upper (hb : |b| < 2) (hn : 0 < n) (hX : ∀ r, X r ∈ Set.Ioo (0:ℝ) 1) :
     oracleLoss (wline b) X ≤ b^2/12 * (1/((1-|b|/2)^3 * (n:ℝ)^3)) * gapCubes n (lst b hn X) := by
@@ -105,33 +136,10 @@ theorem oracle_upper (hb : |b| < 2) (hn : 0 < n) (hX : ∀ r, X r ∈ Set.Ioo (0
     calc _ = b^2/12*(tk b n (p.2+p.1) - tk b n p.2)^3 := by ring
       _ ≤ b^2/12*((p.1:ℝ)/((1-|b|/2)*n))^3 := by gcongr
       _ = _ := by rw [div_pow, mul_pow]; ring
-  have hinj : Set.InjOn (fun p : Σ _ : ℕ, ℕ => (tk b n p.2, tk b n (p.2+p.1)))
-      ((spots n).filter fun p => Cons p.2 p.1 (lst b hn X) : Finset _) := by
-    intro p hp q hq h
-    have hp := mem_spots.mp (mem_filter.mp (mem_coe.mp hp)).1
-    have hq := mem_spots.mp (mem_filter.mp (mem_coe.mp hq)).1
-    have inj (i j : ℕ) (hi : i ≤ n) (hj : j ≤ n) (h : tk b n i = tk b n j) : i = j := by
-      rcases lt_trichotomy i j with h' | h' | h'
-      · exact absurd h (tk_lt hb hn hj h').ne
-      · exact h'
-      · exact absurd h (tk_lt hb hn hi h').ne'
-    have e1 := inj _ _ (by omega) (by omega) (Prod.mk.inj h).1
-    have e2 := inj _ _ hp.2 hq.2 (Prod.mk.inj h).2
-    obtain ⟨p1, p2⟩ := p
-    obtain ⟨q1, q2⟩ := q
-    simp only at e1 e2
-    obtain rfl := e1
-    obtain rfl : p1 = q1 := by omega
-    rfl
-  have e : zeroBins b n (lst b hn X) = ((spots n).filter fun p => Cons p.2 p.1 (lst b hn X)).image
-      fun p => (tk b n p.2, tk b n (p.2+p.1)) := by ext x; simp [mem_zeroBins, and_assoc]
-  rw [e, sum_image hinj]
-  refine (sum_le_sum key).trans_eq ?_
-  rw [← mul_sum, gapCubes, sum_filter]
-  congr 1
-  refine sum_congr rfl fun p _ => ?_
+  rw [zeroBins_sum hb hn, gapCubes, mul_sum]
+  refine sum_le_sum fun p hp => ?_
   by_cases h : Cons p.2 p.1 (lst b hn X)
-  · rw [ind_true h, ite_eq_left h, one_mul]
-  · rw [ind_false h, ite_eq_right h, zero_mul]
+  · rw [ind_true h, one_mul, one_mul]; exact key p (mem_filter.mpr ⟨hp, h⟩)
+  · rw [ind_false h]; simp
 
 end OracleCount.WeakTrend
