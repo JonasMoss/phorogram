@@ -280,4 +280,9 @@ see Barrow and Smith (1978) for splines in general. An oracle that minimizes the
 Celisse (2014), Lerasle (2012) and Arlot and Lerasle (2016), but over families of polynomial size. Birgé allows all subsets of a grid, and
 bounds the risk without a sharp constant. A [separate check](../../literature/irregular-count/README.md) covers the number of bins.
 
-The older notes give no source for $C$, for the threshold $n^{1/3}$ over all partitions, or for the exponents $5$ and $\frac12$. No systematic search for them is recorded.
+**Free knots for a Brownian path** are the closest problem to the one behind $C$. [Creutzig, Müller-Gronbach and Ritter (2007)](https://arxiv.org/abs/math/0612313) approximate the path by $k$ polynomial pieces, with knots chosen from the path.
+In the sup norm the error is asymptotic to $(\mathbb E\tau)^{-1/2}k^{-1/2}$ for an explicit stopping time $\tau$ (Theorem 2, p. 3 of the arXiv version). In $L_p$ with $p<\infty$ they have an upper and a lower bound with different constants.
+[Kon and Plaskota (2005)](https://doi.org/10.1016/j.jco.2004.11.001) have the order in the sup norm (Theorem 4, p. 223), and [Creutzig and Lifshits (2008)](https://doi.org/10.1007/978-3-540-74496-2_10) have it for fractional Brownian motion (Theorem 1, p. 196).
+That is another problem. There the path is the target, nothing is noisy and $k$ is given. Here the path is the noise, the target is a line and the number of bins is free. No change of units turns one into the other.
+
+A [targeted check](../../literature/trees-and-hindsight.md) found no source for $C$, for the threshold $n^{1/3}$ over all partitions, or for the exponents $5$ and $\frac12$. That does not show that they are new.
