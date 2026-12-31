@@ -31,6 +31,7 @@ The first list is done. New small rows go here.
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
+| C8 | [oracle-loss](../entries/oracle-loss.md#where-the-edges-go), the lemma, and the convex duality after Theorem 3 | The least value of $\int\theta f\,r^{-p}$ and the density that attains it, for every $p>0$. $G(\lambda)$ as a minimum over the sharing of the bins. | The cases $p=\frac12$, $2$ and $5$ are inside [`menu_score_attains`](PhiFinite/LawFinal.lean), [`few_placements`](FewKnots/Main.lean) and [`few_bins`](PriceLimit/FewBins.lean) | Hölder's inequality with equality. Then see if the three cases get shorter. | S | none |
 
 ## Group 2: next
 
