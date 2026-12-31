@@ -255,7 +255,8 @@ $$O+\frac{c\,J^{3/2}}{\sqrt\lambda}+o(\lambda^{-1/2}).$$
 
 * *All menus.* The formula is also the lower bound for all sets of $\lambda n^{1/3}$ points fixed before the data, with or without a density. So no uneven or
   clustered pattern does better to this order (Lean, [`menu_sharp`](../lean/MenuSharp/Main.lean)). First $\lambda$ is large, then $n$, for all these sets at once.
-  Nearly best sets have nearly equal gaps in the local model (Paper, [Corollary 2](../notes/uneven-menus.md#1-results), refereed by an AI agent).
+  In the local model on a fine mesh, nearly best sets use nearly all the points that they may have (Lean, [`menu_count`](../lean/SmallClaims/MenuCount.lean)).
+  They also have nearly equal gaps (Paper, [Corollary 2](../notes/uneven-menus.md#1-results), refereed by an AI agent).
 * *Short menus.* If $f$ is not uniform, Kogure's bins are not the best menu of their size, or of any size (Lean, [`kogure_not_best`](../lean/EdgePlaces/Short.lean), if $\Theta<\infty$). They have the same $r$ everywhere. More generally, let $\rho$ have the same $r$ wherever $f'\ne0$. Then for each $\lambda$ some $\rho'$, bounded below by a positive number, has $R(\lambda,\rho')<R(\lambda,\rho)$ (Lean, [`equal_not_best`](../lean/EdgePlaces/Short.lean)). This compares values of $R$. They are limits of risks where Theorem 5 applies, so for $\rho'$ always, and for $\rho$ if it is bounded below.
   The idea: by [`best_placement`](../lean/GridGeneral/BestMain.lean) the best menu
   minimizes $f\varphi(r)+\mu r$ at almost every $x$ with $f'\ne0$, for some $\mu>0$. If one $r$ did so for two values of $f$, then $\varphi$ would have a corner there where the slope jumps up. It has none ([`best_once`](../lean/EdgePlaces/Short.lean)). With cells of width $h=1/r$, a bin of $k$ cells costs

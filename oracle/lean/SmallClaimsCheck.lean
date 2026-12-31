@@ -4,13 +4,16 @@ import SmallClaims.EmptyBin
 import SmallClaims.Prices
 import SmallClaims.Curve
 import SmallClaims.ManyBins
+import SmallClaims.WidthLoss
+import SmallClaims.MenuCount
 import AttainmentExample
 import ClosePair.Pair
 import Mathlib.Tactic
 
 /-! Audit of short claims in the entries: a constant added to a pilot, the gap with fixed cuts,
 the likelihood loss with an empty bin, the two ends of the curve E(r), the limit on the number of
-bins, and the numbers t₂ and t₄ for prices. Run with
+bins, the numbers t₂ and t₄ for prices, the loss at a width and a price for a line, and the size of
+nearly best menus. Run with
 `lake env lean oracle/lean/SmallClaimsCheck.lean`. The examples use the density 1/2 + x. -/
 
 open MeasureTheory Set
@@ -30,6 +33,9 @@ noncomputable section
 #print axioms curve_start
 #print axioms curve_end
 #print axioms enough_bins
+#print axioms width_loss
+#print axioms menu_count
+#print axioms even_menu_near
 
 theorem ramp_pos : ∀ x ∈ Icc (0:ℝ) 1, 0 < density x := fun x hx => by
   unfold density; linarith [hx.1]
@@ -82,3 +88,10 @@ example : ENNReal.ofReal (1/12) ≤ EdgePlaces.freeE 1 ∧ EdgePlaces.freeE 1 �
   have h := curve_bounds one_pos
   norm_num at h ⊢
   exact h
+
+/-- Exact fits with bins of width 2 or more at price 1 meet the hypothesis of `width_loss`. -/
+example {L : ℝ} (hL : 2 ≤ L) (W : Penalised.Local.Path) :
+    ∃ l, BestWidth.NearBest 0 L W 2 1 l := by
+  obtain ⟨l, h1, h2⟩ := BestWidth.best_attained' (by norm_num : (0:ℝ) < 2) hL 1 0 W
+  exact ⟨l, h1, fun k hk => by
+    rw [h2, add_zero]; exact BestWidth.best_le (by norm_num) hL 1 0 W hk⟩

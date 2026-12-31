@@ -10,7 +10,7 @@ $W$ is a Brownian motion. A finite partition $K$ costs $F(K)=\sum(\frac{L^3}{12}
 
 So equal spacing is asymptotically best among all menus that are fixed before the path is seen. Theorem 1 does not say that $\varphi_*(r)=\varphi(r)$ for any $r$.
 
-**Corollary 2 (the best menus are nearly equally spaced).** Let $r_j\to\infty$, and let $t^j$ be patterns of length $\ell_j$ with $m_j\le r_j\ell_j$ cells and $\sqrt{r_j}(\mathbb EV(t^j)/\ell_j-C)\to c$. Then for every $\eta>0$ all but $o(r_j\ell_j)$ of the gaps of $t^j$ lie in $[\frac{1-\eta}{r_j},\frac{1+\eta}{r_j}]$, and $m_j/(r_j\ell_j)\to1$. So these gaps cover all but $o(\ell_j)$ of the length.
+**Corollary 2 (the best menus are nearly equally spaced).** Let $r_j\to\infty$, and let $t^j$ be patterns of length $\ell_j$ with $m_j\le r_j\ell_j$ cells and $\sqrt{r_j}(\mathbb EV(t^j)/\ell_j-C)\to c$. Then for every $\eta>0$ all but $o(r_j\ell_j)$ of the gaps of $t^j$ lie in $[\frac{1-\eta}{r_j},\frac{1+\eta}{r_j}]$, and $m_j/(r_j\ell_j)\to1$. So these gaps cover all but $o(\ell_j)$ of the length. (Lean has $m_j/(r_j\ell_j)\to1$ on a mesh, [`menu_count`](../lean/SmallClaims/MenuCount.lean). The gaps are on paper only.)
 
 **Corollary 3 (histograms).** Let $f\in H^1[0,1]$ be a density that is not uniform, $T=n^{1/3}$, $O=C\int(f|f'|)^{2/3}$ and $J=\int f^{1/3}|f'|^{2/3}$. For $\lambda>0$ let $E_n(\lambda)$ be the infimum of $n^{2/3}\,\mathbb E\min\{\int(H-f)^2:H$ a histogram of the sample with knots in $S\}$ over all deterministic sets $S$ of at most $\lambda T$ knots. Then
 $$\liminf_{\lambda\to\infty}\ \sqrt\lambda\,\Bigl(\liminf_{n\to\infty}E_n(\lambda)-O\Bigr)\ \ge\ cJ^{3/2}.$$
