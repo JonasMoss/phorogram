@@ -153,7 +153,7 @@ theorem steps_prob (h : IsPreBrownianReal X P) {V0 I0 H L : ℕ} {Ks : Set ℕ} 
 
 /-- From the cells to the shape. -/
 theorem steps_shape {I0 H L : ℕ} {α δ μ : ℝ} {y x : ℕ → ℝ} (hH : 0 < H) (h1 : Calm' I0 H L α x)
-    (h2 : Steps I0 H L δ y x) (hδ : 0 ≤ δ) (hy : ∀ i j, i ≤ I0+L*H → j ≤ H → |y (i+j) - y i| ≤ μ) (hL : 0 < L)
+    (h2 : Steps I0 H L δ y x) (hδ : 0 ≤ δ) (hy : ∀ i j, I0 ≤ i → i ≤ I0+L*H → j ≤ H → |y (i+j) - y i| ≤ μ) (hL : 0 < L)
     {i : ℕ} (i0 : I0 ≤ i) (i1 : i ≤ I0+L*H) : |x i - x I0 - (y i - y I0)| ≤ L*δ + α + δ + 2*μ := by
   have acc : ∀ c ≤ L, |x (I0+c*H) - x I0 - (y (I0+c*H) - y I0)| ≤ c*δ := by
     intro c
@@ -178,12 +178,12 @@ theorem steps_shape {I0 H L : ℕ} {α δ μ : ℝ} {y x : ℕ → ℝ} (hH : 0 
   have a1 := abs_le.mp (acc c hc.le)
   have a2 := abs_le.mp (h1 c hc j hj)
   have hcL : c*H ≤ L*H := Nat.mul_le_mul_right _ hc.le
-  have a3 := abs_le.mp (hy (I0+c*H) j (by omega) hj)
+  have a3 := abs_le.mp (hy (I0+c*H) j (by omega) (by omega) hj)
   have hj1 : 0 ≤ (j:ℝ)/H ∧ (j:ℝ)/H ≤ 1 :=
     ⟨by positivity, (div_le_one (by exact_mod_cast hH)).mpr (by exact_mod_cast hj)⟩
   have a4 : |x (I0+c*H+H) - x (I0+c*H)| ≤ δ+μ := by
     have b1 := abs_le.mp (h2 c hc)
-    have b2 := abs_le.mp (hy (I0+c*H) H (by omega) le_rfl)
+    have b2 := abs_le.mp (hy (I0+c*H) H (by omega) (by omega) le_rfl)
     rw [abs_le]; constructor <;> linarith [b1.1, b1.2, b2.1, b2.2]
   have a5 : |(j:ℝ)/H*(x (I0+c*H+H) - x (I0+c*H))| ≤ δ+μ := by
     rw [abs_mul, abs_of_nonneg hj1.1]
@@ -201,7 +201,7 @@ theorem tube_prob {θ V C Λ : ℝ} (hθ : 0 < θ) (hC : 0 < C) (hΛ : 0 ≤ Λ)
     ∃ p > 0, ∃ T0 : ℝ, 0 < T0 ∧ ∀ T ≥ T0, ∃ W : ℕ, C*T^2 ≤ W ∧ W ≤ 2*(C+1)*T^2 ∧
       ∀ {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {X : ℝ≥0 → Ω → ℝ}, IsPreBrownianReal X P →
         ∀ (n V0 I0 : ℕ) (y : ℕ → ℝ), 0 < V0 → V0 ≤ V*T^2 →
-          (∀ i j : ℕ, i ≤ I0+W → (j:ℝ) ≤ T^2 → |y (i+j) - y i| ≤ Λ*j/T) →
+          (∀ i j : ℕ, I0 ≤ i → i ≤ I0+W → (j:ℝ) ≤ T^2 → |y (i+j) - y i| ≤ Λ*j/T) →
             p ≤ P.real {ω | Tame n V0 (Ici k0) I0 (I0+W) T θ y (walk X ω)} := by
   -- the number N of cells per T² steps
   have hlim : Tendsto (fun N : ℕ => (C*N+1)*(4*Real.exp (-(θ^2/256)*N))) atTop (𝓝 0) := by
@@ -293,13 +293,13 @@ theorem tube_prob {θ V C Λ : ℝ} (hθ : 0 < θ) (hC : 0 < C) (hΛ : 0 ≤ Λ)
     rw [probReal_univ] at h1
     linarith
   -- the increments
-  have yH (i : ℕ) (j : ℕ) (hi : i ≤ I0+L*H) (hj : j ≤ H) : |y (i+j) - y i| ≤ Λ*H/T := by
+  have yH (i : ℕ) (j : ℕ) (h0 : I0 ≤ i) (hi : i ≤ I0+L*H) (hj : j ≤ H) : |y (i+j) - y i| ≤ Λ*H/T := by
     have hj' : (j:ℝ) ≤ H := by exact_mod_cast hj
-    exact (hy i j hi (hj'.trans hHT)).trans (by gcongr)
+    exact (hy i j h0 hi (hj'.trans hHT)).trans (by gcongr)
   have hstep (c : ℕ) (hc : c < L) : ρ ≤ γ.real {z | |√(H:ℝ)*z - (y (I0+c*H+H) - y (I0+c*H))| ≤ ε*T} := by
     have hcL : c*H ≤ L*H := Nat.mul_le_mul_right _ hc.le
     set d := y (I0+c*H+H) - y (I0+c*H)
-    have hd : |d| ≤ Λ*H/T := yH _ _ (by omega) le_rfl
+    have hd : |d| ≤ Λ*H/T := yH _ _ (by omega) (by omega) le_rfl
     refine (hnorm (d/√H) ?_).trans (measureReal_mono fun z hz => ?_)
     · rw [abs_div, abs_of_pos hs0, div_le_iff₀ hs0]
       refine hd.trans ?_
