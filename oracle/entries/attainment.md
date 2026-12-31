@@ -159,9 +159,12 @@ unless both halves hold the same number of observations, which is rare.
 The step from one fit to the family holds for every rule on the grid with a limit of the scaled risk
 ([`worst_risk`](../lean/ManyFits/Main.lean), [`many_different`](../lean/ManyFits/Final.lean)).
 
-**Paper** ([proof](../notes/two-theorems.md)). The whole rule can use only grid counts. In Lean the first fit uses the
-cross-validated spline, which sees the observations within the cells. An [AI referee](../reviews/full-sample-007.md) checked the
-[pilot from counts](../notes/full-sample-counts.md).
+**Lean** ([`many_count_fits`](../lean/CountFits/Final.lean), [`count_rule`](../lean/CountFits/Final.lean)). The whole rule can use the numbers of observations in the
+$G_n$ grid cells and nothing else. The family $\mathcal A_n$ is then a function of these counts, with the same two limits.
+The first fit alone needs only $G_n/n^{1/3}\to\infty$. Its pilot is the spline above, after both arguments of the kernel are averaged over the
+grid cells. For $f\in H^1[0,1]$ the averaging changes the mean square error by $O_f(G_n^{-2})=o(n^{-2/3})$, and it does not increase the variance bound.
+So cross-validation over the levels $1,2,4,\dots\le n^{1/3}$ works as before. No human has read this proof.
+The [paper proof](../notes/two-theorems.md) uses another [pilot from counts](../notes/full-sample-counts.md), which an [AI referee](../reviews/full-sample-007.md) checked.
 
 ## 4. Risk and bin counts answer different questions
 

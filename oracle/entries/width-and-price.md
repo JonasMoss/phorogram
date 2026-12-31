@@ -75,9 +75,10 @@ A finite-sample bound with the same rate is in [`h1_mise_bound`](../lean/Penalis
 
 One unit, or any other fixed tolerance, is allowed for $\alpha\le2$. The Lean theorem for a rule that
 sees only the sample is [`powerEstimator_mise_limit`](../lean/WidthPower/Mean.lean) (tolerance one unit), and
-[`estimator_mise_limit`](../lean/Penalised/EdgeLimit.lean) for $\alpha=1$ (any fixed tolerance). For $\alpha>2$ one unit is too much:
-some fits within one unit of the best score then have a loss of larger order for some densities
-(Paper, [section 6 of the note](../notes/h1-fixed-width.md#6-why-optimisation-accuracy-enters-for-high-powers)).
+[`estimator_mise_limit`](../lean/Penalised/EdgeLimit.lean) for $\alpha=1$ (any fixed tolerance). For $\alpha>2$ one unit is too much
+(Lean, [`one_unit_fails`](../lean/NearZero/HighPower.lean)): for the density $(m+1)x^m$ with an integer $m\ge1/(\alpha-2)$, at every such width and price, some fits within
+one unit of the best score have $n^{2/3}\,\mathbb E\int(\hat f-f)^2\to\infty$. For $\alpha=3$ this covers $f=2x$. These fits merge all bins
+in a short interval at zero, where the score hardly changes ([proof](../notes/h1-fixed-width.md#6-why-optimisation-accuracy-enters-for-high-powers)).
 
 **When do equal bins win?** The best equal bins have the limit $r_*J^{1/3}$, where
 $$r_*=\frac3{2\sqrt[3]6}\approx0.8255,\qquad J=\int_0^1f'^2,\qquad I=\int_0^1(f|f'|)^{2/3}\le J^{1/3}.$$
@@ -124,15 +125,28 @@ separate the global bounds from the open test at one width and price.
 See the [verification commands](../notes/knot-noise.md#how-to-recheck-the-calculation)
 for the numerical checks.
 
-**The minimum itself** (Paper, checked by an independent AI agent). It
-[is attained](../notes/knot-noise.md#hindsight-over-all-widths-and-prices). Even choosing the width and price after
-seeing the true loss of every penalised fit gives the same limit $K_*$. The proof uses a
+**The minimum itself.** Some width and price attain $K_*$
+(**Lean**, [`best_attained`](../lean/BestWidth/Attained.lean)), because the loss is
+[continuous](../lean/BestWidth/Continuous.lean) and large at extreme widths and prices. So for
+$f=3x^2$ the penalised rule reaches its best limiting risk at some width $cn^{-1/3}$ and price
+(**Lean**, [`square_attained`](../lean/BestWidth/Density.lean)).
+
+Let $P(d,\lambda)$ be the best mean score per unit of length at slope one, least width $d$ and price $\lambda$.
+At $t=1$ the function $t^{1/3}P(dt^{-2/3},\lambda/t)$ has the loss as its derivative
+(**Lean**, [`risk_identity`](../lean/BestWidth/Identity.lean)). At price zero this says that the loss is
+$(P-2d\,\partial_dP)/3$ (**Lean**, [`risk_free`](../lean/BestWidth/Identity.lean)).
+At a best width and price the bias is at least one third of the loss
+(**Lean**, [`bias_third`](../lean/BestWidth/Curvature.lean)).
+
+The rest is **Paper**, checked by an independent AI agent. No human has read this.
+Even choosing the width and price after
+seeing the true loss of every penalised fit gives the [same limit](../notes/knot-noise.md#hindsight-over-all-widths-and-prices) $K_*$. The proof uses a
 [stationary law for the cuts](../notes/knot-noise.md#the-original-fit-with-data-chosen-width-and-price)
 and [strict slack above the floor](../notes/noise-response.md#which-bins-can-attain-the-floor).
-The [derivative of the fitting score](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives)
-in the width is strictly negative. It enters the risk exactly and gives
+At every price $P$ has a [derivative in the width](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives),
+and it is strictly negative. This gives
 [necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser).
-By a [curvature inequality](../notes/knot-noise.md#curvature-along-rays-of-prices) bias is more than one third of the risk there.
+The [bias inequality](../notes/knot-noise.md#curvature-along-rays-of-prices) is strict.
 
 **Why fitting the bins should cost more than $r_*$.** Cut selection changes both the width cost and the
 noise. The [noise difference can have either sign](../notes/knot-stein.md#noise-on-three-minimum-widths-with-moving-endpoints)
@@ -253,10 +267,16 @@ near-maximisers. Put $B=L+\frac53\log L$.
   [StationaryExterior.discard](../lean/Penalised/FastStationaryExterior.lean)
   controls the entire loss of bins meeting [shrinking neighbourhoods of all stationary points](../notes/critical-optimum.md#removing-all-stationary-neighbourhoods-at-once).
   The sharp price for this larger class remains open.
-* **Why the positive floor matters** (Paper, no independent AI review).
-  For $f(x)=2x$ and $w=1/\lceil\sqrt n\rceil$, least-squares fitting with the
-  prescribed mixed KL loss admits one-unit fits for which the stated price
-  fails. See the [counterexample for polynomial densities](../notes/critical-optimum.md#counterexample-for-polynomial-densities).
+* **Why the positive floor matters** (Lean, [`stated_price_fails`](../lean/NearZero/Price.lean)).
+  The stated price fails for $f(x)=2x$. Take $w=n^{-1/2}$, least-squares fitting and the mixed KL loss.
+  For every constant $s$ there is a family of fits within one unit of the best score, one fit for each price, such that
+  the scaled expected loss at $L+\frac{11}3\log L+s$ exceeds its infimum over the prices by more than any multiple of $1/L$.
+  The same holds for every price sequence between $0$ and a multiple of $\log n$
+  ([`price_fails`](../lean/NearZero/Price.lean)). The reason is that near zero one can merge two bins of length about
+  $\frac12n^{-1/3}L^{-1/12}$ at almost no cost in score, and this changes the loss by much more than $1/L$.
+  No human has read this proof. For [other polynomial densities and powers](../notes/critical-optimum.md#counterexample-for-polynomial-densities)
+  the claim is Paper. One AI agent checked that proof for $2x$ only and found no error.
+
 **Estimates behind the best price** (Lean)
 
 | What | Lean | Explained in |

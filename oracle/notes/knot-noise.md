@@ -902,6 +902,10 @@ for each $L$, which proves the claim.
 
 ### Hindsight over all widths and prices
 
+**Status.** That the minimum is attained is Lean ([`best_attained`](../lean/BestWidth/Attained.lean)). The Lean
+proof does not use (A). It multiplies all costs by $\theta'/\theta$ to compare two slopes, and gets
+continuity of the loss from the tangents of a concave function. The limit (H) is Paper.
+
 **Corollary (Paper).** The risk is continuous and tends to infinity
 as the parameter pair leaves every compact subset of
 $(0,\infty)\times[0,\infty)$. Thus the infimum $K_*$ is attained.
@@ -25815,6 +25819,10 @@ numerical bounds still need independent review. No human has read this.
 
 ## Risk from the width and price derivatives
 
+**Status.** Lean has (D) at price zero ([`risk_free`](../lean/BestWidth/Identity.lean)) and, at every price, (D) as one
+derivative along a curve ([`risk_identity`](../lean/BestWidth/Identity.lean)). The separate derivatives in the width
+and the price at positive price, and their signs, are Paper.
+
 **Theorem (Paper).** In the unit-slope Brownian experiment put
 $$
  P(d,\lambda)=\lim_{L\to\infty}\frac1L E\max_\pi
@@ -26086,6 +26094,10 @@ passing to the limit gives the stated lower bound. Monotonicity
 then extends strict decrease to comparisons starting at zero.
 
 ### Curvature along rays of prices
+
+**Status.** At a global minimum $v\ge R/3$ is Lean ([`bias_third`](../lean/BestWidth/Curvature.lean)), with a shorter
+proof: test the best fit at one larger slope on the same ray, and use that the loss is least there.
+The strict inequality, local minima and (C) are Paper.
 
 **Theorem (Paper).** Fix $s\ge0$. Put $t=d^{3/2}$ and follow the
 price $\lambda=st$ as $d$ varies. Write $R_s(d)=R(d,st)$ and
