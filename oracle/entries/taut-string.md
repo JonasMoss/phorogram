@@ -33,8 +33,13 @@ It is piecewise linear with vertices at observations. For $\varepsilon>1/n$ and 
 **It is a penalized fit** (**Lean**, [`string_minimizes`](../lean/TautString/Penalty.lean)). The slope $s=S'$ minimizes $\frac12\int g^2-\int g\,dF_n+\varepsilon\operatorname{TV}(g)$. The first two terms are the least squares criterion for a density. So the string is least
 squares with a price $\varepsilon$ on total variation, where other rules put a [price on each bin](width-and-price.md).
 
-**It is a tree** (**Paper**, [AI-refereed](../notes/raw-trees.md#1-the-string-is-a-tree)). Where $f$ is monotone with known direction, start with one bin, cut where $F_n$ is farthest on the wrong side of its chord, and go on until there is no such place. This gives the
-pieces of the string. It is a greedy tree that needs no stopping rule.
+**It is a tree** (**Lean**, [`string_tree`](../lean/StringTree/String.lean), [idea](../notes/raw-trees.md#1-the-string-is-a-tree)). Let $a<c$ be two points where $S$ touches the upper wall, and let $S$ only turn up between them. Start with the one bin $[a,c]$. Cut each bin where $F_n(x-)$ is farthest below its chord, at the leftmost such place, until it is nowhere below.
+This stops, and the cuts are exactly the vertices of $S$ between $a$ and $c$. It is a greedy tree that needs no stopping rule.
+
+* With another choice among ties there may be more cuts, but $S$ is a line on every bin ([`string_tree_ties`](../lean/StringTree/String.lean)). If the tree stops early, its cuts are still points where $S$ touches the wall ([`string_tree_early`](../lean/StringTree/String.lean)).
+* Where $S$ touches the lower wall and turns down, the tree cuts where $F_n(x)$ is farthest above the chord ([`string_tree_down`](../lean/StringTree/String.lean)).
+* Without a tube, for a density known to increase, the tree starts from $[0,1]$ and gives the greatest convex minorant of $F_n(x-)$ ([`grenander_tree`](../lean/StringTree/String.lean)).
+* These are statements about every sample. That $S$ turns one way where $f$ is monotone is not part of them. It holds for large $n$ away from peaks and dips, see the idea of [Theorem 1](#1-the-constant).
 
 ## 1. The constant
 
@@ -118,8 +123,8 @@ So $G$ is not the best constant for sample histograms with $O(n^{1/3})$ bins. Ho
 
 The edges are corners of the upper hull of the path. The best partition cuts where the path crosses the fitted curve, which lowers the bias at no cost in noise.
 
-**It cannot be sharp with its own bins.** By [the threshold theorem](oracle-loss.md#2-how-many-bins-are-needed) order $n^{1/3}$ bins always lose a fixed share, though a small one here. Cutting the bins further does not help either: on a bin where $f$ is monotone and the string bends in the direction of $f$,
-no finite set of extra cuts lowers the loss, on any sample (**Paper**, [AI-refereed](../notes/raw-trees.md#1-the-string-is-a-tree)).
+**It cannot be sharp with its own bins.** By [the threshold theorem](oracle-loss.md#2-how-many-bins-are-needed) order $n^{1/3}$ bins always lose a fixed share, though a small one here. Cutting the bins further does not help either. Take a bin on which $f$ is nondecreasing and where the string turns up at both ends.
+No finite set of extra cuts lowers the loss there, on any sample, even if the cuts are chosen with $f$ known (**Lean**, [`string_no_cut`](../lean/StringTree/Refit.lean), and [`string_no_cut_down`](../lean/StringTree/Refit.lean) for nonincreasing $f$ and a string that turns down). The first and the last bin of the string are not covered. The [Lean check](../lean/StringTreeCheck.lean) has a sample and $f=\frac12+x$ as an example.
 
 ## 4. The string as a pilot
 

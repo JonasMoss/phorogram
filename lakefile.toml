@@ -468,3 +468,8 @@ globs = ["NoFloor.+"]
 name = "TautRange"
 srcDir = "oracle/lean"
 globs = ["TautRange.+"]
+
+[[lean_lib]]
+name = "StringTree"
+srcDir = "oracle/lean"
+globs = ["StringTree.+"]

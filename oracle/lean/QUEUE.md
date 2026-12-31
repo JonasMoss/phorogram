@@ -33,7 +33,6 @@ In this order. C2 is done together with C1 and counts as one item, so there are 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
 | T2 | [fitted-trees](../entries/fitted-trees.md) §4 (greedy splitting, growth in M) | Greedy splitting with known f costs at most a constant per unit of length, the same for all M. [Proof (b)](../notes/why-cart-fails.md#proof-of-b). The lower bound for CART is done. | [`random_cuts_constant`](RandomCuts/Main.lean) for each M, [`lost_mean`](RandomCuts/CartLost.lean) for sums over the bins of a random tree, given the path | The mean number of visited bins of each length around a point, given the path, and the mean of the squared oscillation over a window. | M | none |
-| S1 | [taut-string](../entries/taut-string.md) Setting and §3 | Where f is monotone, the string is a greedy tree, and extra cuts in a bin do not lower the loss. [Theorems 1 and 1'](../notes/raw-trees.md#1-the-string-is-a-tree). | [`string_unique`](TautString/Penalty.lean) | Deterministic. | S | none |
 
 ## Group 2: next
 
