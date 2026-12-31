@@ -81,9 +81,9 @@ Let $m_k$ be the number of bins with $k\ge1$ observations and $m_0=m$ the number
 $$\bar m_k=n\int f\,\rho_k(n\,d\,f)\,\Bigl(\frac{d\,|f'|}f\Bigr)^{1/3}dx,\qquad k=0,1,2,\dots$$
 *Then almost surely, for all best partitions at once, $m/\bar m_0\to1$ and $\sum_{k\ge1}|m_k-\bar m_k|/\bar m_0\to0$.*
 
-* Where $ndf$ is large, $\rho_0(t)\approx\kappa t^{-1/3}$ and $\rho_k\approx p_k\rho_0$. This gives Theorems 1 and 2 back ([proof](../notes/contents-high.md)).
+* Where $ndf$ is large, $\rho_0(t)\approx\kappa t^{-1/3}$ and $\rho_k\approx p_k\rho_0$ (Lean, [`profile_high`](../lean/TameBins/CriticalMain.lean)). This gives Theorems 1 and 2 back ([proof](../notes/contents-high.md)).
 * If $\int(f|f'|)^{1/3}<\infty$, the count is $\kappa n^{2/3}\int(f|f'|)^{1/3}$ and the shares are Borel (Lean, [`finite_ae`](../lean/TameBins/SureFinite.lean)). This holds for the normal, Cauchy, exponential, Gamma and nonuniform Beta densities ([`named_countLaw`](../lean/TameBins/NamedMain.lean), in probability).
-* For heavier tails or poles the shares converge to another law. It depends only on one index $p\in[1,\frac32]$, continuously, and it is the Borel law again at $p=\frac32$ (Lean, [`tame_contents_ae`](../lean/TameBins/SureAll.lean)). The tail $1/(x\log^px)$ has index $p$ (Paper, AI-refereed, repairs not reread, [definition and examples](../notes/contents-tame.md)).
+* For heavier tails or poles the shares converge to another law. It depends only on one index $p\in[1,\frac32]$, continuously, and it is the Borel law again at $p=\frac32$ (Lean, [`tame_contents_ae`](../lean/TameBins/SureAll.lean)). The density $(p-1)/(x\log^px)$ on $[e,\infty)$ has index $p$ (Lean, [`ex_index`](../lean/TameBins/ProfileExample.lean)), and so has every density with a tail of this type (Paper, AI-refereed, repairs not reread, [definition and examples](../notes/contents-tame.md)).
 
 ### 3. How random the number is
 
@@ -161,7 +161,7 @@ $$\min\{(n/\tau_n)^{1/5},\;n^{2/3}\}.$$
 
 * The two terms meet at $\tau_n=n^{-7/3}$. Theorem 1 asks for less than this, and for $f=\frac12+x$ a tolerance of that order is already too large for the limit (Paper, AI-refereed, last repairs not reread, [tolerance](../notes/tolerance.md)).
 * With $\varepsilon=\tau_nn^{2/3}$ this is the last row of the first table. The sharp form for a given number of bins is [Theorem 4 of the entry on the loss](oracle-loss.md#2-how-many-bins-are-needed).
-* *A price per bin is the same thing in another form.* In the local model with free edges a price $s$ raises the least cost by $\sim c\,s^{5/6}$ (Lean, [`exists_priceLaw`](../lean/PriceLimit/Law.lean)). The number of bins is the derivative in $s$, so its order is $s^{-1/6}$ (Paper, since the cost is concave in $s$).
+* *A price per bin is the same thing in another form.* In the local model with free edges a price $s$ raises the least cost by $\sim c\,s^{5/6}$ (Lean, [`exists_priceLaw`](../lean/PriceLimit/Law.lean)). The derivative of this cost in $s$ is $\sim\frac56c\,s^{-1/6}$ (Lean, [`price_slope`](../lean/PriceLaw/Slope.lean)). It is the number of bins per unit of length (Paper, since the cost is concave in $s$).
 
 ## Why
 
