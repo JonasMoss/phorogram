@@ -909,3 +909,4 @@ survey	entry	oracle/survey.md	1644	1
 regular	proof	oracle/lean/RegularSecond/AIC/Example.lean	483	0
 regular	keep	oracle/sim/regular/aic/ramp.py	318	0
 regular	keep	oracle/sim/regular/aic/ramp.csv	4	0
+regular	keep	oracle/sim/regular/aic/kernel.py	317	0

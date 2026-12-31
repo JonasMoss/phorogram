@@ -4,8 +4,8 @@
 a search over all partitions needs a price of order $\log n$. The identity behind the factor four is in print for one cut.
 I did not find the exact constants: the factor 3 at the critical price, the shares $-\frac12$ and $-(1+3r)^{-1/2}$,
 or perfect AIC over fitted partitions. For equal bins, the factor two between the best and the least price is known.
-I found no contradiction. Some close papers are still unread (last section), above all those of Hall, Marron and Johnstone
-on second-order terms. For the shares, "not found" is therefore weak evidence.
+For kernels, Hall, Marron and Johnstone asked our second-order question and answered it. The answers for histograms are different.
+I found no contradiction.
 
 *Literature check of 31 December 2026 by an AI agent, for thread F9. No human has read this.*
 
@@ -19,10 +19,30 @@ Pages of arXiv papers are those of the arXiv file.
 | Our statement | Closest earlier result | Verdict |
 |---|---|---|
 | The loss at the AIC count over the least loss tends to one ([ranking note, 13](../oracle/notes/regular-ranking.md#13-classical-aic-and-forward-kl)) | Saumard and Navarro [O], [arXiv:1803.02078](https://arxiv.org/abs/1803.02078), Theorem 3.2, p. 14: AIC with a slightly raised penalty has KL loss at most $1+O((\log n)^{-1/2})$ times the least, with high probability. Hall (1990) [O], [doi](https://doi.org/10.1007/BF01203164), Theorems 2.1, 2.2 and 3.1, pp. 454–457: for $f\in C^1$ on $[0,1]$, positive inside and like a power at the ends, AIC and the KL loss both equal bias plus $m/(2n)$, up to smaller terms, uniformly for $n^\varepsilon\le m\le n^{1-\varepsilon}$. The loss needs an observation in every bin. Taylor (1987) [O], [doi](https://doi.org/10.1093/biomet/74.3.636), p. 637, has the AIC width by a heuristic expansion | Known on that range of $m$, for $f$ bounded away from zero. Two points differ in ours: all $m$, and expected loss |
-| The same for LSCV and squared error | Rudemo (1982) [O], Scand. J. Statist. 9, 65–78, has the criterion, (2.8) and (3.4), pp. 68–69, but no optimality theorem. Stone (1984) [N], see the [reading list](README.md#supporting-papers). Celisse [O], [arXiv:0811.0802](https://arxiv.org/abs/0811.0802), Theorem 3.1. Arlot and Lerasle [O], [arXiv:1210.5830](https://arxiv.org/abs/1210.5830), Theorem 5, p. 10, for $V$-fold penalties | Known, under various conditions |
+| The same for LSCV and squared error | Rudemo (1982) [O], Scand. J. Statist. 9, 65–78, has the criterion, (2.8) and (3.4), pp. 68–69, but no optimality theorem. Stone (1984) [O], [report 34](https://digicoll.lib.berkeley.edu/record/85658/files/34.pdf), Theorem 1, p. 2: nearly the same criterion, for bounded densities in any dimension. The realized loss over the least loss tends to one almost surely, over a finite menu of widths and origins that may grow like a power of $n$. Celisse [O], [arXiv:0811.0802](https://arxiv.org/abs/0811.0802), Theorem 3.1. Arlot and Lerasle [O], [arXiv:1210.5830](https://arxiv.org/abs/1210.5830), Theorem 5, p. 10, for $V$-fold penalties | Known, under various conditions |
 | The usual correction and the perfect one cost the same to second order ([section 15](../oracle/notes/regular-ranking.md#15-the-second-order-cost-of-correcting-expected-optimism)) | Arlot and Lerasle [O], Theorem 6 and pp. 16–17: the variance of differences of the criterion is the same, up to smaller terms, for leave-one-out and for the exact expected penalty. They link variance to loss by a heuristic (p. 13) | Partly known, for least squares. The step to the loss was not found |
-| The shares: AIC $-\frac12$, LSCV $-(1+3r)^{-1/2}$, which is $-\sqrt{13}/7$ for $\frac12+x$ | For kernels: Hall and Marron (1987) [A], [doi](https://doi.org/10.1007/BF00363516), and Hall and Johnstone (1992) [A], [doi](https://doi.org/10.1111/j.2517-6161.1992.tb01892.x), who give information bounds for estimating the best bandwidth, and rules that attain them. Maillard [O], [arXiv:2106.09962](https://arxiv.org/abs/2106.09962), Theorem 1, p. 13: near the best model, hold-out for trigonometric series is a convex function plus a time-changed Brownian motion | Not found for histograms |
-| Some rules gain as much as hindsight, to second order (share 1) | Closest in aim: Hall and Johnstone (1992) [A] | Not found |
+| The shares: AIC $-\frac12$, LSCV $-(1+3r)^{-1/2}$, which is $-\sqrt{13}/7$ for $\frac12+x$ | The question is known for kernels, with other answers. Hall and Marron (1987) [O], [doi](https://doi.org/10.1007/BF00363516), Theorems 2.1 and 2.2, pp. 570–571: limit laws for the loss of cross-validation and of the best fixed bandwidth, each minus the least loss. Both are of order $\frac1n$, and for positive kernels cross-validation has the larger one (p. 573). See [below](#the-same-question-for-kernels). Maillard [O], [arXiv:2106.09962](https://arxiv.org/abs/2106.09962), Theorem 1, p. 13: near the best model, hold-out for trigonometric series is a convex function plus a time-changed Brownian motion | The question is known. The constants for histograms were not found |
+| Some rules gain as much as hindsight, to second order (share 1) | Hall and Johnstone (1992) [O], [doi](https://doi.org/10.1111/j.2517-6161.1992.tb01892.x), pp. 482–486 and 490–493: the same idea for kernels. Smooth the score, and nearly all that hindsight knows can be computed from the sample. What remains costs order $\frac1n$, which is the order of the whole gain for kernels, but less than the gain for histograms | The idea is known for kernels. Share 1 for histograms was not found |
+
+### The same question for kernels
+
+Let the *share* of a rule be its gain over the best fixed choice, divided by the gain of hindsight.
+
+| | Gain of hindsight | Share of cross-validation | Best share |
+|---|---|---|---|
+| Kernel, normal density | order $\frac1n$ | $-1.29$ | $0.28$ |
+| Kernel, signal in white noise | order $\frac1n$ | $-0.98$ | $0.21$ |
+| Equal bins | order $n^{-5/6}\sqrt{\log n}$ | $-(1+3r)^{-1/2}\ge-1$ | $1$ |
+
+The kernel is Gaussian. I computed its shares from the formulas of the two papers ([code](../oracle/sim/regular/aic/kernel.py)). For the normal density they are ratios
+of means of limit laws, since the papers do not prove convergence of the means there. In white noise Hall and Johnstone say that expectations can be taken, but leave out the proof
+(p. 492). The best share is that of their efficient rule. They prove its bound for the error of the bandwidth in white noise (Theorem 3, p. 492), and refer to an information bound for densities (p. 484).
+The row for equal bins is [ours](../oracle/notes/regular-results.md).
+
+**Why kernels and bins differ.** For a kernel the loss is a smooth function of the bandwidth. Chance moves its minimum a little, and that is worth only order $\frac1n$.
+Hall and Marron ([1987](https://doi.org/10.1214/aos/1176350259) [O], Theorem 2.1, p. 165, and [1991](https://doi.org/10.1007/BF01192160) [O], Theorem 2.2, pp. 154–155) show that no rule
+gets closer to the least loss than that order, even in a parametric model. For equal bins the losses at different counts have nearly independent noise, and hindsight
+picks the best of many. That is worth more than order $\frac1n$, so a cost of that order does no harm.
 
 ### All partitions, with a price per bin
 
@@ -59,21 +79,20 @@ the optimism is $2C$, and the ratio is 2. With $C=\frac32$ the optimism is 3, an
 
 ## Is anything contradicted?
 
-I found nothing that is. One point still needs papers I could not get.
+I found nothing that is.
 
 * **Hall (1990).** No conflict. His remark that AIC never gives the bin width that is best for $L^2$ (p. 451) is about
   densities on the whole line with power tails. For bounded densities that stay away from zero, both AIC and the KL loss
   want $n^{1/3}$ bins (p. 456). He adds a warning we should repeat: if $f$ vanishes fast at an end, the KL loss is infinite
   at that count, since some bin is empty. Then KL cross-validation stops at a smaller count, and AIC does not.
-* **Hall and Johnstone (1992).** They bound how well *any* rule can estimate the best bandwidth. We have rules that equal
-  hindsight to second order. Both can hold if that error costs less than our second-order term. This is still open: neither
-  their paper nor those of Hall and Marron could be found, in the owner's library either.
+* **Hall and Johnstone (1992).** No conflict. They bound how well any rule can match hindsight for kernels, and we have rules that equal hindsight to second order for equal bins.
+  Their unavoidable cost has order $\frac1n$, and our second-order term is larger ([above](#the-same-question-for-kernels)).
 
 ## What to cite and borrow
 
 1. Cite Janson and Groeneboom for the factor four in `width-and-price`, section 4.
 2. Cite Ninomiya beside it: the factor is 2 at a shrinking jump and 4 on a slope.
-3. Cite Arlot and Lerasle, Theorem 6, for equal bins. It explains why a perfect correction does not help.
+3. Cite Hall and Marron (1987) and Hall and Johnstone (1992) first for second-order loss, and Arlot and Lerasle, Theorem 6, for equal bins. The last one explains why a perfect correction does not help.
 4. Cite Arlot's survey, p. 70, for the open problem, with the caveat above, and Massart (2007), pp. 232–238, for equal bins.
 5. Cite Banerjee and McKeague [O], [arXiv:0708.1820](https://arxiv.org/abs/0708.1820), Theorem 2.1, pp. 4–5: a fitted split and
    both heights move together at the cube-root rate. They correct a claim of Bühlmann and Yu that the heights are faster.

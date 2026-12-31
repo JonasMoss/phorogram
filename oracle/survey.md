@@ -162,20 +162,20 @@ about 1.6 at $n=4\cdot10^3$ and 1.2 at $n=1.1\cdot10^5$ ([table](notes/regular-w
 
 #### Earlier work
 
-This paragraph rests on a [literature check](../literature/bins-and-penalties.md#equal-bins) by an AI agent, which could
-not open several of the closest papers.
+This section rests on a [literature check](../literature/bins-and-penalties.md#equal-bins) by an AI agent.
 
 * **AIC matches hindsight to first order.** This was known in close forms. Hall ([1990](https://doi.org/10.1007/BF01203164)) shows that AIC and the likelihood
   loss both equal the bias plus $m/(2n)$, up to smaller terms, uniformly for $n^\varepsilon\le m\le n^{1-\varepsilon}$. Saumard and Navarro
   ([2018](https://arxiv.org/abs/1803.02078)) bound the loss of AIC with a slightly raised penalty by $1+O((\log n)^{-1/2})$ times the least loss, with high probability.
   Taylor ([1987](https://doi.org/10.1093/biomet/74.3.636)) has the AIC width by a heuristic expansion.
 * **Cross-validation.** Rudemo (1982, Scand. J. Statist. 9, 65–78) has the criterion. First-order results, under various conditions, are due to
-  Celisse ([2008](https://arxiv.org/abs/0811.0802)) and to Arlot and Lerasle ([2012](https://arxiv.org/abs/1210.5830)).
+  Stone ([1984](https://digicoll.lib.berkeley.edu/record/85658/files/34.pdf)), Celisse ([2008](https://arxiv.org/abs/0811.0802)), and Arlot and Lerasle ([2012](https://arxiv.org/abs/1210.5830)).
 * **The exact correction does not help.** For least squares, Arlot and Lerasle show that differences of the criterion have the same variance, up to smaller terms, for
   leave-one-out and for the exact expected penalty. They link this to the loss by a heuristic.
-* **The constants.** The check did not find $\frac12$ or $(1+3r)^{-1/2}$ for histograms. That is weak evidence, since the closest
-  papers were seen only as abstracts: Hall and Marron ([1987](https://doi.org/10.1007/BF00363516)) and Hall and Johnstone
-  ([1992](https://doi.org/10.1111/j.2517-6161.1992.tb01892.x)), on second-order loss for kernel estimates. We make no claim that these results are new.
+* **The second-order question.** It is known for kernel estimates, with other answers. Hall and Marron ([1987](https://doi.org/10.1007/BF00363516)) find what cross-validation and the best fixed
+  bandwidth lose against hindsight. Hall and Johnstone ([1992](https://doi.org/10.1111/j.2517-6161.1992.tb01892.x)) find the least that a rule must lose, and rules that attain it by smoothing the score.
+  There hindsight gains only order $\frac1n$, and no rule gets all of it. For equal bins it gains more, and some rules get all of it to first order in $\Gamma$. The check has a [comparison](../literature/bins-and-penalties.md#the-same-question-for-kernels).
+* **The constants.** The check did not find $\frac12$ or $(1+3r)^{-1/2}$ for histograms.
 
 ## 6. What the best histogram looks like
 
