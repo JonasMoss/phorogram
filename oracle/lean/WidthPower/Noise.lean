@@ -54,26 +54,56 @@ def NoiseBound (f : ℝ → ℝ) (w : ℝ) (T : Set ℕ) (X : Fin n → ℝ) (y 
     ∀ s t : ℝ × ℝ → ℝ, (∀ e ∈ D, e.1 ≤ s e ∧ s e ≤ t e ∧ t e ≤ e.2) →
       ∑ e ∈ D, massErr (ext f) X (s e) (t e)^2/w ≤ y
 
-theorem noise_env : ∃ K : ℝ, 0 < K ∧ ∀ {f : ℝ → ℝ} {w H : ℝ} {n : ℕ},
-    H1Density f → 0 < w → w ≤ 1 → 0 < n → 0 ≤ H → ∀ T : Set ℕ,
-    (∀ i ∈ T, ∀ x ∈ Icc (lo w i) (hi w i), ext f x ≤ H) →
+/-- The windows of a set T that start in [0,1] have total length at most k/3. -/
+def Few (w : ℝ) (T : Set ℕ) (k : ℝ) : Prop :=
+  ∀ N : Finset ℕ, (∀ i ∈ N, i ∈ T ∧ i*w ≤ 1) → N.card*w ≤ k
+
+theorem few_before (hw : 0 < w) {z : ℝ} (hz : 0 ≤ z) {T : Set ℕ} (h : ∀ i ∈ T, i*w ≤ z) :
+    Few w T (z+w) := by
+  intro N hN
+  have h1 : N ⊆ Finset.range (⌊z/w⌋₊+1) := fun i hi => Finset.mem_range.mpr
+    (Nat.lt_succ_of_le (Nat.le_floor ((le_div_iff₀ hw).mpr (h i (hN i hi).1))))
+  have h2 : (N.card:ℝ) ≤ ⌊z/w⌋₊+1 := by exact_mod_cast (Finset.card_le_card h1).trans_eq (by simp)
+  have h3 := (le_div_iff₀ hw).mp (Nat.floor_le (div_nonneg hz hw.le))
+  nlinarith
+
+theorem few_after (hw : 0 < w) {z : ℝ} (hz : z ≤ 1) {T : Set ℕ} (h : ∀ i ∈ T, z ≤ i*w) :
+    Few w T (1-z+w) := by
+  intro N hN
+  rcases N.eq_empty_or_nonempty with rfl|hne
+  · simp; linarith
+  have hsub : N ⊆ Finset.Icc (N.min' hne) (N.max' hne) := fun i hi =>
+    Finset.mem_Icc.mpr ⟨N.min'_le i hi,N.le_max' i hi⟩
+  have h1 := Finset.card_le_card hsub
+  rw [Nat.card_Icc] at h1
+  have h2 : N.min' hne ≤ N.max' hne := N.min'_le _ (N.max'_mem hne)
+  have h3 : (N.card:ℝ) + N.min' hne ≤ N.max' hne + 1 := by exact_mod_cast (by omega)
+  have h4 := h _ (hN _ (N.min'_mem hne)).1
+  have h5 := (hN _ (N.max'_mem hne)).2
+  nlinarith
+
+theorem few_all (hw : 0 < w) (T : Set ℕ) : Few w T (1+w) := fun N hN =>
+  few_before (T := {i | i*w ≤ 1}) hw zero_le_one (fun _ h => h) N fun i hi => ⟨(hN i hi).2,(hN i hi).2⟩
+
+theorem noise_env : ∃ K : ℝ, 0 < K ∧ ∀ {f : ℝ → ℝ} {w H k : ℝ} {n : ℕ},
+    H1Density f → 0 < w → 0 < n → 0 ≤ H → 0 ≤ k → ∀ T : Set ℕ,
+    (∀ i ∈ T, ∀ x ∈ Icc (lo w i) (hi w i), ext f x ≤ H) → Few w T k →
     ∃ Y : (Fin n → ℝ) → ℝ, (∀ X, 0 ≤ Y X) ∧ Integrable Y (iidLaw (densLaw f) n) ∧
-      (∫ X, Y X ∂iidLaw (densLaw f) n) ≤ K*H/(n*w) ∧
+      (∫ X, Y X ∂iidLaw (densLaw f) n) ≤ K*(H*k)/(n*w) ∧
       ∀ᵐ X ∂iidLaw (densLaw f) n, NoiseBound f w T X (Y X) := by
   classical
   obtain ⟨K,hK,h⟩ := edge_window
-  refine ⟨6*K,by positivity,?_⟩
-  intro f w H n hf hw hw1 hn hH T hT
+  refine ⟨3*K,by positivity,?_⟩
+  intro f w H k n hf hw hn hH hk T hT hk'
   have hn' : 0 < (n:ℝ) := by exact_mod_cast hn
   choose Y hy hY hm hv using fun i => h (n := n) hf (lo_hi hw i).1 (lo_hi hw i).2.1
     (lo_hi hw i).2.2.1 hn
   let N := (Finset.range (⌊1/w⌋₊+1)).filter (· ∈ T)
-  have hN : (N.card:ℝ) ≤ 2/w := by
-    have h0 : (N.card:ℝ) ≤ ⌊1/w⌋₊+1 := by
-      exact_mod_cast (Finset.card_filter_le _ _).trans_eq (Finset.card_range _)
-    have h1 := Nat.floor_le (show 0 ≤ 1/w by positivity)
-    have h2 := (one_le_div hw).mpr hw1
-    exact h0.trans ((add_le_add h1 h2).trans_eq (by ring))
+  have hN : (N.card:ℝ) ≤ k/w := by
+    refine (le_div_iff₀ hw).mpr (hk' N fun i hi => ?_)
+    obtain ⟨h1,h2⟩ := Finset.mem_filter.mp hi
+    exact ⟨h2,(le_div_iff₀ hw).mp ((Nat.le_floor_iff (by positivity)).mp
+      (Nat.lt_succ_iff.mp (Finset.mem_range.mp h1)))⟩
   refine ⟨fun X => (∑ i ∈ N, Y i X)/w,
     fun X => div_nonneg (Finset.sum_nonneg fun i _ => hy i X) hw.le,
     (integrable_finsetSum N fun i _ => hY i).div_const _,?_,?_⟩
@@ -90,8 +120,8 @@ theorem noise_env : ∃ K : ℝ, 0 < K ∧ ∀ {f : ℝ → ℝ} {w H : ℝ} {n 
     calc
       _ ≤ (∑ _i ∈ N, K*(H*(3*w))/n)/w := by gcongr with i hi; exact hi' i hi
       _ = N.card*(K*(H*(3*w))/n)/w := by rw [Finset.sum_const,nsmul_eq_mul]
-      _ ≤ 2/w*(K*(H*(3*w))/n)/w := by gcongr
-      _ = _ := by field_simp; ring
+      _ ≤ k/w*(K*(H*(3*w))/n)/w := by gcongr
+      _ = _ := by field_simp
   filter_upwards [ae_all_iff.mpr hv] with X hX C hC hs D hD hDT s t hst
   rw [← Finset.sum_div]
   apply div_le_div_of_nonneg_right _ hw.le
