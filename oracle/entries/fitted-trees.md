@@ -49,9 +49,9 @@ Equal bins of the best length have $C\approx0.8255$.
 |:--|:--|:--|:--|
 | Best cut among all | Least width $\asymp n^{-1/3}$ or least count $\asymp n^{2/3}$ | Any fixed price, or none | Enough: Lean. Needed: Paper, AI-refereed ([1](#1-all-cuts)) |
 | Best cut that leaves a share $\eta$ of the count on each side | Nothing more | Stop at $n^{2/3}$ observations | Lean ([2](#2-balance-instead-of-a-floor)) |
-| Any cut that leaves a share $\eta$ of the width on each side | Least width at least $a\log n/n$ | A large fixed price | Paper, AI-refereed ([2](#2-balance-instead-of-a-floor)) |
-| Best among finitely many fractions | Least width well above $(\log n)^2/n$. None with likelihood | A high enough price | Paper, AI-refereed ([3](#3-a-finite-menu-of-fractions)) |
-| Best cut for a *known* density | Nothing | None, stop when no cut helps | Paper, AI-refereed ([1](#if-the-density-is-known-while-growing)) |
+| Any cut that leaves a share $\eta$ of the width on each side | Least width at least $a\log n/n$ | A large fixed price | Lean ([2](#2-balance-instead-of-a-floor)) |
+| Best among finitely many fractions | Least width at least $a\log n/n$. None with likelihood | A high enough price | With the least width: Lean. Without: Paper, AI-refereed ([3](#3-a-finite-menu-of-fractions)) |
+| Best cut for a *known* density | Nothing | None, stop when no cut helps | Lean ([1](#if-the-density-is-known-while-growing)) |
 
 ## 1. All cuts
 
@@ -135,7 +135,16 @@ its parent's observations. On each branch stop at the first bin with at most $n^
 Compare this with Theorem 1. A single observation per bin is allowed in both trees. Only the balanced one can be saved by pruning.
 
 **Balance in width, and a price.** If each part keeps at least a share $\eta$ of its parent's *width*, one large fixed price per bin gives the rate, even with bins as short as $a\log n/n$. The cuts may be chosen from the data in any way.
-The statement and its hypotheses are in [section 5 of the entry on width and price](width-and-price.md#5-fewer-partitions), and the trees are an [example there](../notes/allowed-bins.md#examples). Below $\log n/n$ least squares fails at every fixed price.
+In Lean this is [`balanced_rate`](../lean/AllowedBins/Menus.lean). Its hypotheses are:
+
+* The density is in $H^1[0,1]$. For likelihood it is also bounded away from zero.
+* The least width satisfies $w_n\ge a\log n/n$ for some fixed $a>0$, and $n^{1/3}w_n\to0$.
+* Every bin has at least one cut on offer. The offers may depend on the sample and on the bin.
+* The tree is grown until no offered cut leaves two parts of width at least $w_n$, and is then pruned at the price. Any rule may choose the cuts. Instead one may take the best of all trees with offered cuts.
+* The loss and the number of bins of the chosen tree are measurable functions of the sample.
+
+How high the price must be depends on $\eta$, $a$ and the bounds on $f$, not on $n$. The mean number of bins is $O(n^{1/3})$. The result is a case of a theorem on [similar neighbours](width-and-price.md#5-fewer-partitions).
+Below $\log n/n$ least squares fails at every fixed price (Paper, [AI-refereed](../reviews/allowed-bins-referee.md), [Proposition 2 there](../notes/allowed-bins.md)).
 
 ## 3. A finite menu of fractions
 
@@ -144,19 +153,22 @@ Offer only the fractions in a finite set $S$, for example $\{0.25,0.4\}$, where 
 * **Grow, then prune**, as above. CART commits to the best cut now.
 * **Global fit.** Among all trees with fractions in $S$, take the one with the best score minus price. A cut can now be chosen for the sake of later cuts.
 
-**Theorem 4** (first case Lean, the rest Paper, AI-refereed for [several fractions](../reviews/cart-width-referee.md) and [one fraction](../reviews/allowed-bins-referee.md), proofs in [adaptive-trees](../note/adaptive-trees.tex) and
+**Theorem 4** (the two cases Lean, the rest Paper, AI-refereed for [several fractions](../reviews/cart-width-referee.md) and [one fraction](../reviews/allowed-bins-referee.md), proofs in [adaptive-trees](../note/adaptive-trees.tex) and
 [priced-trees](../note/priced-trees.tex)). *Let $f$ be positive and $C^2$ with $f'\ne0$ on $[0,1]$. For both ways of fitting and both scores the expected loss is $O(n^{-2/3})$ if*
 
 * *$n^{1/3}w_n\to c>0$, at any fixed price $\lambda\ge0$, or*
-* *$n^{1/3}w_n\to0$ and $nw_n/(\log n)^2\to\infty$, at a large enough fixed price.*
+* *$n^{1/3}w_n\to0$ and $w_n\ge a\log n/n$ for some fixed $a>0$, at a large enough fixed price.*
 
 *With least squares, if $0<w_n=o(\log n/n)$, then $n^{2/3}$ times the expected loss tends to infinity at every fixed price. With likelihood a large enough price works for every $w_n$ with $n^{1/3}w_n\to0$, even $w_n=0$.*
 
 **The first case** (Lean, [`menu_usual_rate`](../lean/Greedy/GrownMenu.lean)) needs only a density in $H^1[0,1]$. It also covers the full tree and the best pruning.
 
+**The second case** (Lean, [`finite_menu_rate`](../lean/AllowedBins/Menus.lean)) needs only a density in $H^1[0,1]$, bounded away from zero for likelihood. The price depends on $S$, $a$ and the bounds on $f$. As above, the loss and the number of bins must be measurable.
+For the global fit this can be arranged: [`linear_example`](../lean/AllowedBins/Example.lean) gives a measurable best tree for $f=\frac12+x$, $w_n=\log n/n$ and any finite $S$. The proofs on paper assume that $nw_n/(\log n)^2\to\infty$.
+
 For several fractions the referee found no error, but checked parts of the sample argument less closely than for Theorem 1.
 
-**How high must the price be?** With one prescribed fraction $p$ there is nothing to choose except where to stop. Let $f\in H^1[0,1]$, positive for likelihood. Let the widths be as in the second case.
+**How high must the price be?** With one prescribed fraction $p$ there is nothing to choose except where to stop. Let $f\in H^1[0,1]$, positive for likelihood. Let $n^{1/3}w_n\to0$ and $nw_n/(\log n)^2\to\infty$.
 There is a critical price $t_{\mathrm c}$, the same for every $p$ (Paper, [AI-refereed](../reviews/allowed-bins-referee.md), [Theorem 1 there](../note/priced-trees.tex)):
 
 * Likelihood has the rate if $\lambda>t_{\mathrm c}$ and loses it if $\lambda<t_{\mathrm c}$. For least squares the critical price is $t_{\mathrm c}\max f$.
