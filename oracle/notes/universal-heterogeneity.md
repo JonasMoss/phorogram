@@ -105,7 +105,7 @@ This compares limiting mean integrated squared errors at fixed tunings.
 In particular it covers least squares with the matched penalty and
 twice log likelihood with penalty $2(m-1)$ at $\lambda=2$.
 The [sample loss law](h1-fixed-width.md#theorem) for general fitting
-powers is a paper argument. An independent AI agent checked the
+powers is in Lean ([`power_mise_limit`](../lean/WidthPower/Mean.lean)). An independent AI agent checked the
 deduction from that law. No human has read this corollary.
 
 Indeed the [price bound](homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region)
