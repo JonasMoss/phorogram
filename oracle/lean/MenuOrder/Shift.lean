@@ -75,55 +75,54 @@ theorem mid_ge {c : ℕ → ℕ → ℝ} (hc : ∀ i j, i < j → base α g i j 
   simp only [f] at h2 h3
   linarith
 
-/-- Moving the last knot q of a block to its left end l. The first bin i, …, q₁-1 and the last bin
-q, …, j-1 are long. -/
+/-- One knot l in place of the knots q₁, …, q of a block. The first bin i, …, q₁-1 and the last bin
+q, …, j-1 are long, and u₁ = q₁ - l, u₂ = q - l. -/
 theorem move_knot {u₁ u₂ w₁ w₂ x X G₁ G₂ b F : ℝ} (hT : 1 ≤ T) (hF : 0 < F) (hFT : F ≤ T) (hb : 1 ≤ b)
-    (hu1 : 0 ≤ u₁) (hu2 : 0 ≤ u₂) (hu1b : u₁ ≤ b) (hu2b : u₂ ≤ b) (hw1 : 0 < w₁) (hw2 : 0 < w₂)
+    (hu1 : |u₁| ≤ b) (hu2 : |u₂| ≤ b) (hw1 : 0 < w₁) (hw2 : 0 < w₂)
     (h1 : (2*T+1)*b < w₁*F) (h2 : (2*T+1)*b < w₂*F) (hx : |x| ≤ T*b) (hX : |X| ≤ T*b)
     (hs1 : |G₁/w₁| ≤ T) (hs2 : |G₂/w₂| ≤ T) (hs : |G₁/w₁ - G₂/w₂| ≤ F) :
-    0 < w₁ - u₁ ∧ 1/(w₁ - u₁) ≤ 2*F ∧
+    0 < w₁ - u₁ ∧ 0 < w₂ + u₂ ∧ 1/(w₁ - u₁) ≤ 2*F ∧ 1/(w₂ + u₂) ≤ 2*F ∧
     (G₁-x)^2/(w₁-u₁) + (G₂+X)^2/(w₂+u₂) ≤ G₁^2/w₁ + G₂^2/w₂ +
-      (2*(G₂/w₂)*(X-x) - (G₂/w₂)^2*(u₂-u₁)) + 10*T*b*F := by
+      (2*(G₂/w₂)*(X-x) - (G₂/w₂)^2*(u₂-u₁)) + 12*T*b*F := by
   have hT0 : 0 < T := by linarith
   have hb0 : 0 < b := by linarith
-  have k1 : 2*b < w₁ := by
-    refine lt_of_mul_lt_mul_right (lt_of_le_of_lt ?_ h1) hF.le
-    nlinarith
-  have hw : w₁/2 ≤ w₁ - u₁ := by linarith
-  have hp : 0 < w₁ - u₁ := by linarith
-  have k2 : 1/(w₁-u₁) ≤ 2*F/((2*T+1)*b) := by
+  have long {w u : ℝ} (hu : |u| ≤ b) (h1 : (2*T+1)*b < w*F) :
+      0 < w - u ∧ 1/(w-u) ≤ 2*F/((2*T+1)*b) := by
+    have k1 : 2*b < w := by
+      refine lt_of_mul_lt_mul_right (lt_of_le_of_lt ?_ h1) hF.le
+      nlinarith
+    have hu' := le_of_abs_le hu
+    have hp : 0 < w - u := by linarith
+    refine ⟨hp, ?_⟩
     rw [div_le_div_iff₀ hp (by positivity)]
     nlinarith
-  have k3 : 1/(w₂+u₂) ≤ F/((2*T+1)*b) := by
-    rw [div_le_div_iff₀ (by positivity) (by positivity)]
-    nlinarith
-  refine ⟨hp, k2.trans (div_le_self (by positivity) (by nlinarith)), ?_⟩
+  obtain ⟨hp, k2⟩ := long hu1 h1
+  obtain ⟨hp', k3⟩ := long (u := -u₂) (by rwa [abs_neg]) h2
+  rw [sub_neg_eq_add] at hp' k3
+  have k4 : 2*F/((2*T+1)*b) ≤ 2*F := div_le_self (by positivity) (by nlinarith)
+  refine ⟨hp, hp', k2.trans k4, k3.trans k4, ?_⟩
   set s := G₁/w₁ with hsd
   set t := G₂/w₂ with htd
   have e1 : (G₁-x)^2/(w₁-u₁) = G₁^2/w₁ - 2*s*x + s^2*u₁ + (x - s*u₁)^2*(1/(w₁-u₁)) := by
     rw [hsd]; field_simp; ring
   have e2 : (G₂+X)^2/(w₂+u₂) = G₂^2/w₂ + 2*t*X - t^2*u₂ + (X - t*u₂)^2*(1/(w₂+u₂)) := by
     rw [htd]; field_simp; ring
-  have r {y v z : ℝ} (hy : |y| ≤ T*b) (hv : |v| ≤ T) (hz : 0 ≤ z) (hzb : z ≤ b) :
+  have r {y v z : ℝ} (hy : |y| ≤ T*b) (hv : |v| ≤ T) (hz : |z| ≤ b) :
       (y - v*z)^2 ≤ 4*T^2*b^2 := by
     have h3 : |v*z| ≤ T*b := by
-      rw [abs_mul, abs_of_nonneg hz]; exact mul_le_mul hv hzb hz hT0.le
+      rw [abs_mul]; exact mul_le_mul hv hz (abs_nonneg _) hT0.le
     have h4 : |y - v*z| ≤ 2*(T*b) := (abs_sub _ _).trans (by linarith)
     calc (y - v*z)^2 ≤ (2*(T*b))^2 := sq_le_sq' (abs_le.1 h4).1 (abs_le.1 h4).2
       _ = _ := by ring
-  have m1 := mul_le_mul (r hx hs1 hu1 hu1b) k2 (by positivity) (by positivity)
-  have m2 := mul_le_mul (r hX hs2 hu2 hu2b) k3 (by positivity) (by positivity)
+  have m1 := mul_le_mul (r hx hs1 hu1) k2 (by positivity) (by positivity)
+  have m2 := mul_le_mul (r hX hs2 hu2) k3 (by positivity) (by positivity)
   have q1 : 4*T^2*b^2*(2*F/((2*T+1)*b)) ≤ 4*T*b*F := by
-    rw [mul_div_assoc', div_le_iff₀ (by positivity)]
-    have : 0 ≤ T*b^2*F := by positivity
-    nlinarith
-  have q2 : 4*T^2*b^2*(F/((2*T+1)*b)) ≤ 2*T*b*F := by
     rw [mul_div_assoc', div_le_iff₀ (by positivity)]
     have : 0 ≤ T*b^2*F := by positivity
     nlinarith
   have l1 : (s^2 - t^2)*u₁ ≤ 2*T*b*F := by
     have h3 : |(s-t)*(s+t)*u₁| ≤ F*(2*T)*b := by
-      rw [abs_mul, abs_mul, abs_of_nonneg hu1]
+      rw [abs_mul, abs_mul]
       have : |s+t| ≤ 2*T := (abs_add_le _ _).trans (by linarith)
       gcongr
     have := le_abs_self ((s-t)*(s+t)*u₁)

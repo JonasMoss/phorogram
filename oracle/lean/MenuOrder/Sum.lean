@@ -112,7 +112,7 @@ theorem gap_all : ∃ C : ℝ, 0 < C ∧ ∀ (f f' : ℝ → ℝ) (n N R₀ : �
     · have s : Spot f f' n N R₀ k i j := ⟨h.dens, h.n0, h.N0, h.odd, h.low, h.high, hs.1, hs.2⟩
       exact Integrable.of_bound (part_meas h.n0 _ _ _ _ _ _ _ _).aestronglyMeasurable _
         (ae_of_all _ fun X => by
-          rw [Real.norm_of_nonneg (part_nonneg _ _ _ _ _ _ _ _ _)]; exact s.part_le h.out S X)
+          rw [Real.norm_of_nonneg (part_nonneg _ _ _ _ _ _ _ _ _)]; exact s.part_le h.out (by linarith [h.big, top_ge f']) S X)
     · have : part f f' R₀ S N k i j = fun _ : Fin n → ℝ => 0 := funext fun X => part_zero hs X
       rw [this]; exact integrable_zero _ _ _
   have one (k : ℕ) (hk : k ∈ O) : ∫ X, gap f f' S N k X ∂iidLaw (densLaw f) n ≤
