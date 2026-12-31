@@ -73,7 +73,6 @@ theorem loss_likely {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x �
   refine le_trans (ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae ?_)) hb
   filter_upwards [H.all] with X hX hbad
   obtain ⟨k, hk, hlt⟩ := hbad
-  change (s/(n*w n))^2 ≤ Z X^2
   by_contra hno
   have hZ : Z X < s/(n*w n) := lt_of_pow_lt_pow_left₀ 2 (by positivity) (not_le.mp hno)
   rw [lt_div_iff₀ hs0] at hZ

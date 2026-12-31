@@ -201,4 +201,67 @@ theorem Profile.tilt_all (A : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ q, 0 < q ∧ 
   calc _ ≤ q/(1/8)*(ε/8) := by gcongr
     _ = _ := by ring
 
+/-- A supporting price for each interior number of bins, in a bounded range. -/
+theorem Profile.support {δ ρ : ℝ} (hδ : 0 < δ) (hρ : 0 < ρ) : ∃ B, 0 ≤ B ∧
+    ∀ z, δ ≤ z → z ≤ 1-ρ → ∃ p, |p| ≤ B ∧ ∀ s, curve θ F s 0 ≤ curve θ F p 0 + (s-p)*z := by
+  have h0 : |(0:ℝ)| ≤ 1/2 := by norm_num
+  have hM : 0 < M := (P.F_pos 0).trans_le (P.high 0)
+  have hV := V_nonneg
+  have up : ∀ (k : ℕ), 0 < k → ∀ s, curve θ F s 0 ≤ M*(Θ^2*k^2 + 1800*V) + s/k :=
+    fun k hk s => P.curve_up hk s
+  have low : -(M*(Θ^2 + 1800*V)) ≤ curve θ F 0 0 := by
+    have h := intervalIntegral.integral_mono_on zero_le_one
+      (intervalIntegrable_const (c := -(M*(Θ^2 + 1800*V)))) (P.H_int 0 h0) fun y _ => by
+        have := (abs_le.mp (P.bound 0 y (H_low (θ y) (0/F y) h0) (H_high _ _ h0))).1
+        simpa using this
+    simpa [curve] using h
+  set L := M*(Θ^2 + 1800*V) with hL
+  have hL0 : 0 ≤ L := by positivity
+  obtain ⟨k, hk⟩ := exists_nat_gt (2/δ)
+  have hk0 : (0:ℝ) < k := lt_trans (by positivity) hk
+  have hk1 : 1/(k:ℝ) ≤ δ/2 := by
+    rw [div_le_iff₀ hk0]; rw [div_lt_iff₀ hδ] at hk; linarith
+  set A := M*(Θ^2*k^2 + 1800*V)
+  have hA : 0 ≤ A := by positivity
+  let B := (A+L)/(δ/2) + 2*L/ρ
+  have hB : 0 ≤ B := by positivity
+  refine ⟨B, hB, fun z hz hz' => ?_⟩
+  let G := fun s => curve θ F s 0 - s*z
+  have hc : Continuous fun s => curve θ F s 0 := by
+    refine (LipschitzWith.of_dist_le_mul (K := 1) fun x y => ?_).continuous
+    simp only [Real.dist_eq, NNReal.coe_one, one_mul]
+    have a := P.curve_price x y h0
+    have b := P.curve_price y x h0
+    rw [abs_sub_comm] at b
+    rw [abs_le]; constructor <;> linarith
+  have hG : Continuous G := hc.sub (continuous_id.mul continuous_const)
+  obtain ⟨p, hp, hmax⟩ := isCompact_Icc.exists_isMaxOn
+    (nonempty_Icc.mpr (show -B ≤ B by linarith)) hG.continuousOn
+  refine ⟨p, abs_le.mpr hp, fun s => ?_⟩
+  suffices G s ≤ G p by simp only [G] at this; linarith
+  by_cases hs : s ∈ Icc (-B) B
+  · exact hmax hs
+  refine le_trans ?_ (hmax (show (0:ℝ) ∈ Icc (-B) B from ⟨by linarith, hB⟩))
+  have g0 : -L ≤ G 0 := by simpa [G] using low
+  refine le_trans ?_ g0
+  simp only [G]
+  rcases le_or_gt B s with h | h
+  · have h1 := up k (by exact_mod_cast hk0) s
+    have hs0 := hB.trans h
+    have h2 : s/k ≤ s*(δ/2) := by
+      rw [← mul_one_div]; exact mul_le_mul_of_nonneg_left hk1 hs0
+    have h3 : (A+L)/(δ/2) ≤ s := le_trans (le_add_of_nonneg_right (by positivity)) h
+    rw [div_le_iff₀ (by positivity)] at h3
+    have h4 := mul_le_mul_of_nonneg_left hz hs0
+    linarith
+  · have h5 : s ≤ -B := by
+      by_contra hn; exact hs ⟨(not_le.mp hn).le, h.le⟩
+    have h1 := up 1 one_pos s
+    norm_num at h1
+    have h6 : 2*L/ρ ≤ B := le_add_of_nonneg_left (by positivity)
+    have h3 : 2*L/ρ ≤ -s := h6.trans (by linarith)
+    rw [div_le_iff₀ hρ] at h3
+    have h4 := mul_le_mul_of_nonneg_left hz' (show 0 ≤ -s by linarith)
+    linarith
+
 end OracleCount.CountCurve
