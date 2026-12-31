@@ -73,14 +73,6 @@ The abstracts of [Fryzlewicz (2007)](https://doi.org/10.1198/016214507000000860)
 
 ## To fetch
 
-Not opened: the session could not reach the publishers or author pages, and the owner's library does not have them. The most useful come first.
-
-| Source | Look for |
-|---|---|
-| Breiman, Friedman, Olshen and Stone (1984), *Classification and Regression Trees*, ch. 11 | Theorem 11.1, and section 11.8, p. 313, on end cuts: any remark on pruning them away. The library copy has only the front matter and references |
-| Creutzig and Lifshits (2008), [10.1007/978-3-540-74496-2_10](https://doi.org/10.1007/978-3-540-74496-2_10) | Constants for free knots |
-| Coifman and Donoho (1995), [10.1007/978-1-4612-2544-7_9](https://doi.org/10.1007/978-1-4612-2544-7_9) | Any remark on one best shift |
-| Breiman (1996), [10.1007/BF00058655](https://doi.org/10.1007/BF00058655). Blum et al. (2016), [10.1016/j.cor.2015.10.014](https://doi.org/10.1016/j.cor.2015.10.014) | Issue 3 |
-| Nobel (1997), [10.1109/18.605573](https://doi.org/10.1109/18.605573) | Greedy splitting with known distribution |
+Not opened: see [Papers to fetch](to-fetch.md). For trees that is Breiman et al. (1984), Creutzig and Lifshits (2008), Coifman and Donoho (1995) and Nobel (1997). Two more are not on that list, since they concern only issue 3: Breiman (1996), [10.1007/BF00058655](https://doi.org/10.1007/BF00058655), and Blum et al. (2016), [10.1016/j.cor.2015.10.014](https://doi.org/10.1016/j.cor.2015.10.014).
 
 Not checked: Lugosi and Nobel (1996), Klemelä and Engel (see the earlier check), and [wild binary segmentation](https://arxiv.org/abs/1411.0858).

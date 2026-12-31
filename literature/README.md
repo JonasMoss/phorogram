@@ -13,6 +13,8 @@
 | Limit laws for cuts and heights with a fixed bin count | [Fixed-bin histograms](../oracle/note/fixed-bin/README.md#earlier-work) |
 | Best irregular partition fixed before the data | [Irregular histograms](../splines/notes/literature-histograms.md) |
 
+What is still missing is in [Papers to fetch](to-fetch.md).
+
 The rest of this page is the reading list for knot allocation.
 
 ## Knot allocation

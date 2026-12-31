@@ -89,19 +89,6 @@ ISE and MISE, minimal penalty, slope heuristics, irregular histogram, change poi
 cube root, parabolic drift.
 Castellan, Kanazawa, Massart, Rozenholc, Rudemo and Taylor were read in the owner's library. The page numbers for Rozenholc's results are left out, since that copy is a preprint.
 
-## Not opened, for the owner to fetch
+## Not opened
 
-Springer, HAL, Numdam, Berkeley, Orsay and AISM are blocked in this session, and Project Euclid refused automated access.
-The owner's library does not have these. Most important first:
-
-| Source | Why |
-|---|---|
-| Hall and Johnstone (1992), JRSS B 54, 475–530, [doi](https://doi.org/10.1111/j.2517-6161.1992.tb01892.x) | Second-order efficiency. Most important for equal bins |
-| Hall and Marron (1987), PTRF 74, 567–581, [doi](https://doi.org/10.1007/BF00363516), and Ann. Statist. 15, 163–181, [doi](https://doi.org/10.1214/aos/1176350259). Also (1991), PTRF 90, 149–173, [doi](https://doi.org/10.1007/BF01192160) | Limit of the loss of cross-validation minus the least loss. Do they treat histograms? |
-| Birgé and Massart (2007), PTRF 138, 33–73, [doi](https://doi.org/10.1007/s00440-006-0011-8), and (2001), JEMS 3, 203–268, [doi](https://doi.org/10.1007/s100970100031) | Risk below the minimal penalty. Massart's book (2007), which covers much of this, has no factor like 3 |
-| Sorba (2017), [thesis](https://tel.archives-ouvertes.fr/tel-01515957v1), chapters 8 and 9 | The closest work on minimal penalties for irregular histograms |
-| Stone (1984), [report](https://digicoll.lib.berkeley.edu/record/85658/files/34.pdf) | First-order theorem |
-| Lebarbier (2005), [doi](https://doi.org/10.1016/j.sigpro.2004.11.012), and Comte and Rozenholc (2004), [doi](https://doi.org/10.1007/BF02530536) | Calibrated price per segment or bin |
-| Ninomiya (2005), [doi](https://doi.org/10.1016/j.spl.2004.10.037), and Hinkley (1970), [doi](https://doi.org/10.1093/biomet/57.1.1). Yao and Au (1989), Sankhyā A 51, 370–381 (no DOI found) | Optimism and limit laws at true jumps |
-| Ye (1998), [doi](https://doi.org/10.1080/01621459.1998.10474094), Shen and Ye (2002), [doi](https://doi.org/10.1198/016214502753479356), and Efron (2004), [doi](https://doi.org/10.1198/016214504000000692) | Search and degrees of freedom |
-| Groeneboom (2011), [doi](https://doi.org/10.1214/EJP.v16-959) | The identity behind the factor four, now cited through Janson. It is Lemma 2.4 in the [preprint](https://arxiv.org/abs/1011.0028) [O]. Pimentel, [arXiv:1207.4469](https://arxiv.org/abs/1207.4469) [O], Theorem 3, has a direct proof |
+See [Papers to fetch](to-fetch.md). For equal bins the first four there matter most, and for prices per bin the two by Birgé and Massart and Sorba's thesis.
