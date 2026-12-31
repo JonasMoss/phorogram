@@ -3,7 +3,8 @@
 **Status: approved by Jonas on 27 December 2026.** Step 1 is done. The pilot entry of
 step 2, [`width-and-price`](oracle/entries/width-and-price.md), is written and its absorbed notes are deleted.
 Step 3 has drafts of [`oracle-loss`](oracle/entries/oracle-loss.md) and
-[`attainment`](oracle/entries/attainment.md) awaiting review by Jonas. The source notes remain in place.
+[`attainment`](oracle/entries/attainment.md) awaiting review by Jonas, and so has
+[`bin-number`](oracle/entries/bin-number.md), split from the pilot entry. The source notes remain in place.
 
 **Goal.** One readable entry per topic, then one survey over histogram results
 that refers to Lean for proofs. No new series of papers.
@@ -29,7 +30,8 @@ assigns to the entry. The first three carry the main story.
 | Entry | Question it answers | Notes |
 |---|---|--:|
 | `oracle-loss` | What does the best partition for the sample gain, and with how many bins, knots or allowed edges? | 33 |
-| `width-and-price` | What does fitting to the data itself cost, given a least width and a price per bin? | 96 |
+| `width-and-price` | What does fitting to the data itself cost, given a least width and a price per bin? | 95 |
+| `bin-number` | How should AIC be corrected to choose the number of fitted bins? Split from `width-and-price` | 4 |
 | `attainment` | When does a rule computed from the sample match the oracle? | 40 |
 | `regular` | Choosing the width and origin of a regular grid after seeing the sample | 15 |
 | `runs` | Few changes of bin width | 10 |
