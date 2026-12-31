@@ -25,7 +25,7 @@ theorem side_bound {m : ℕ} {a b : ℝ≥0} (ha : 0 < a) {Ω : Type*} [Measurab
     (hlaw : ∀ i, P.map (N i) = poissonMeasure a) (hi : iIndepFun N P) (s x : ℝ) {C : ℝ}
     (hC : 0 ≤ C) :
     P.real {w | Stays (fun k => s*((k:ℝ)-b)) x (fun i => N i w) ∧
-      1 ≤ ENNReal.ofReal C * ∏ i, weight a b (N i w)} ≤ C * stay (stepLaw s b) m x := by
+      1 ≤ ENNReal.ofReal C * ∏ i, ratio a b (N i w)} ≤ C * stay (stepLaw s b) m x := by
   have h := tilt_stay (weight_law b ha) (step_int s b) m x hC
   have e := (iIndepFun_iff_map_fun_eq_pi_map fun i => (hN i).aemeasurable).1 hi
   simp only [hlaw] at e
@@ -34,7 +34,7 @@ theorem side_bound {m : ℕ} {a b : ℝ≥0} (ha : 0 < a) {Ω : Type*} [Measurab
 
 variable {n : ℕ} {T ω : ℝ} {m : ℕ}
 
-theorem cell_eq (hω : 0 < ω) (hm : 0 < m) : ω/m*m = ω := by
+theorem part_mul (hω : 0 < ω) (hm : 0 < m) : ω/m*m = ω := by
   have : (m:ℝ) ≠ 0 := by exact_mod_cast hm.ne'
   field_simp
 
@@ -108,7 +108,7 @@ theorem near_batch {ω B M : ℝ} (hω : 0 < ω) (hB : 0 ≤ B) (hM : 0 ≤ M) :
   have hm4 : 4*T^4*ω^2 ≤ m := ((le_max_right _ _).trans (le_max_right _ _)).trans hm
   set η := ω/m with hη
   have hη0 : 0 < η := by positivity
-  have hηm : (m:ℝ)*η = ω := by rw [mul_comm]; exact cell_eq hω hmN
+  have hηm : (m:ℝ)*η = ω := by rw [mul_comm]; exact part_mul hω hmN
   have hTη : 2*T*η ≤ h := by
     rw [div_le_iff₀ hh] at hmh
     rw [hη, ← mul_div_assoc, div_le_iff₀ hm0]; linarith
@@ -177,9 +177,9 @@ theorem near_batch {ω B M : ℝ} (hω : 0 < ω) (hB : 0 ≤ B) (hM : 0 ≤ M) :
   have mz (A : Fin m → Set ℝ) (hA : ∀ i, MeasurableSet (A i)) (i) : Measurable (countIn (A i)) :=
     measurable_countIn (hA i)
   let Er := {w : Batch | Stays (fun k => 1/T*((k:ℝ)-b1)) h (fun i => countIn (Ar i) w) ∧
-      1 ≤ ENNReal.ofReal K * ∏ i, weight a b1 (countIn (Ar i) w)}
+      1 ≤ ENNReal.ofReal K * ∏ i, ratio a b1 (countIn (Ar i) w)}
   let El := {w : Batch | Stays (fun k => -(1/T)*((k:ℝ)-b2)) h' (fun i => countIn (Al i) w) ∧
-      1 ≤ ENNReal.ofReal K * ∏ i, weight a b2 (countIn (Al i) w)}
+      1 ≤ ENNReal.ofReal K * ∏ i, ratio a b2 (countIn (Al i) w)}
   have pr : (batchLaw n).real Er ≤ K*(C1*4/√ω)*h := by
     refine (side_bound ha0 (mz Ar fun _ => measurableSet_Ioc) lawr
       (countIn_independent uniformTime n (fun _ => measurableSet_Ioc) disr) _ _ hK.le).trans ?_
@@ -221,7 +221,7 @@ theorem near_batch {ω B M : ℝ} (hω : 0 < ω) (hB : 0 ≤ B) (hM : 0 ≤ M) :
           (div_le_div_of_nonneg_right (by linarith [hi0 i]) hT0.le)
           (div_le_div_of_nonneg_right (by linarith [hi1 i]) hT0.le))
     exact hf (t := {k | Stays (fun k => 1/T*((k:ℝ)-b1)) h k ∧
-      1 ≤ ENNReal.ofReal K * ∏ i, weight a b1 (k i)}) (.of_discrete)
+      1 ≤ ENNReal.ofReal K * ∏ i, ratio a b1 (k i)}) (.of_discrete)
   have cl : MeasurableSet[countField (zone T (t-ω) t)] El := by
     have hf : Measurable[countField (zone T (t-ω) t)] (fun w => fun i => countIn (Al i) w) :=
       @Measurable.of_eval _ _ _ (countField (zone T (t-ω) t)) _ _ fun i =>
@@ -229,7 +229,7 @@ theorem near_batch {ω B M : ℝ} (hω : 0 < ω) (hB : 0 ≤ B) (hM : 0 ≤ M) :
           (div_le_div_of_nonneg_right (by linarith [hi1 i]) hT0.le)
           (div_le_div_of_nonneg_right (by linarith [hi0 i]) hT0.le))
     exact hf (t := {k | Stays (fun k => -(1/T)*((k:ℝ)-b2)) h' k ∧
-      1 ≤ ENNReal.ofReal K * ∏ i, weight a b2 (k i)}) (.of_discrete)
+      1 ≤ ENNReal.ofReal K * ∏ i, ratio a b2 (k i)}) (.of_discrete)
   have hz : (t-ω)/T ≤ t/T := div_le_div_of_nonneg_right (by linarith) hT0.le
   have hz' : t/T ≤ (t+ω)/T := div_le_div_of_nonneg_right (by linarith) hT0.le
   refine ⟨El ∩ Er, ?_, ?_, fun w hw => ⟨⟨?_, ?_⟩, ?_, ?_⟩⟩

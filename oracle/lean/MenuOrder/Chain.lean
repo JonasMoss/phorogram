@@ -1,189 +1,232 @@
-import MenuOrder.Tax
+import Count.BlockLaw
 
-/-! # The knots of the optimal chain, and a cost with a rule
+/-! # A bump in the noise
 
-`On c M q` says that q is a knot of the optimal chain that ends in M. `ruled w` is the base cost with
-the penalty 1/(j-i) and the price w at each end. A high price forbids a knot. -/
+With positive probability the noise follows any given polygon (`chain_tube`). `Bump` is the polygon
+used here: 0 at distance more than 1 from the centre, H between, and 1/1000 at the centre. Outside
+the block the noise grows at most linearly (`bump_law`). -/
 
-open Set
+open MeasureTheory Set
 noncomputable section
 namespace OracleCount.MenuOrder
-open SharpRisk MeshExcess
 
-variable {c : ℕ → ℕ → ℝ} {α g w : ℕ → ℝ} {i j k q r m M : ℕ}
+theorem chain_tube {M Y δ : ℝ} (hM : 0 < M) (hY : 0 < Y) (hδ : 0 < δ) (m : ℕ) (x y : ℕ → ℝ)
+    (hx : ∀ i < m, x i < x (i+1)) (hy : ∀ i < m, |y i| ≤ Y) :
+    ∃ q N : ℝ, 0 < q ∧ ∀ (n : ℕ) (T p A : ℝ), 1 ≤ T → N ≤ T → (n:ℝ) = T^3 → 0 ≤ p + x 0 →
+      p + x m ≤ T → |A| ≤ M → ZoneSuccess n T (p + x 0) (p + x m) q
+        fun w => ∀ i < m, LinearTube (batchZ n T w) (p + x i) (x (i+1) - x i) (A*y i) δ := by
+  induction m with
+  | zero =>
+    refine ⟨1, 0, one_pos, fun n T p A _ _ _ _ _ _ => ⟨univ, @MeasurableSet.univ _ (_), by simp,
+      fun w _ i hi => absurd hi (Nat.not_lt_zero i)⟩⟩
+  | succ m ih =>
+    obtain ⟨q, N, hq, h⟩ := ih (fun i hi => hx i (by omega)) fun i hi => hy i (by omega)
+    obtain ⟨r, N', hr, h'⟩ := linear_tube (sub_pos.2 (hx m (by omega))) hδ (mul_pos hM hY)
+    have mono : ∀ i ≤ m, x 0 ≤ x i := fun i => by
+      induction i with
+      | zero => exact fun _ => le_rfl
+      | succ i ih' => exact fun hi => (ih' (by omega)).trans (hx i (by omega)).le
+    refine ⟨q*r, max N N', by positivity, fun n T p A hT hN hn h0 h1 hA => ?_⟩
+    have hxm := hx m (by omega)
+    have hxm0 := mono m le_rfl
+    have a1 := h n T p A hT ((le_max_left _ _).trans hN) hn h0 (by linarith) hA
+    have a2 : ZoneSuccess n T (p + x m) (p + x (m+1)) r fun w =>
+        LinearTube (batchZ n T w) (p + x m) (x (m+1) - x m) (A*y m) δ := by
+      have := h' n T (p + x m) (A*y m) hT ((le_max_right _ _).trans hN) hn (by linarith)
+        (by linarith) (by rw [abs_mul]; exact mul_le_mul hA (hy m (by omega)) (abs_nonneg _) hM.le)
+      rwa [show p + x m + (x (m+1) - x m) = p + x (m+1) by ring] at this
+    obtain ⟨E, e1, e2, e3⟩ := a1.append a2 (by linarith) (by linarith) (by linarith) hq.le
+    refine ⟨E, e1, e2, fun w hw i hi => ?_⟩
+    rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
+    exacts [(e3 w hw).1 i hi, (e3 w hw).2]
 
-/-- The knots of the chain that ends in M. -/
-inductive On (c : ℕ → ℕ → ℝ) (M : ℕ) : ℕ → Prop
-  | top : On c M M
-  | step {q : ℕ} : On c M q → 0 < q → On c M (prev c q)
+/-- On a piece the noise lies between the values at its ends. -/
+theorem chain_range {Z : ℝ → ℝ} {p A δ : ℝ} {m : ℕ} {x v : ℕ → ℝ} (hx : ∀ i < m, x i < x (i+1))
+    (hA : 0 ≤ A) (hδ : 0 ≤ δ) (hv : v 0 = 0)
+    (h : ∀ i < m, LinearTube Z (p + x i) (x (i+1) - x i) (A*(v (i+1) - v i)) δ) {i : ℕ} (him : i < m)
+    {t lo hi : ℝ} (ht : t ∈ Icc (x i) (x (i+1))) (h1 : lo ≤ v i) (h2 : lo ≤ v (i+1))
+    (h3 : v i ≤ hi) (h4 : v (i+1) ≤ hi) :
+    A*lo - m*δ ≤ Z (p+t) - Z (p + x 0) ∧ Z (p+t) - Z (p + x 0) ≤ A*hi + m*δ := by
+  have knot : ∀ j ≤ m, |Z (p + x j) - Z (p + x 0) - A*v j| ≤ j*δ := by
+    intro j
+    induction j with
+    | zero => intro _; simp [hv]
+    | succ j ih =>
+      intro hj
+      have e1 := ih (by omega)
+      have e2 := (h j (by omega)).at_time (t := p + x (j+1)) (sub_pos.2 (hx j (by omega)))
+        ⟨by linarith [hx j (by omega)], by linarith⟩
+      have e3 : (p + x (j+1) - (p + x j))/(x (j+1) - x j) = 1 := by
+        rw [add_sub_add_left_eq_sub]; exact div_self (sub_pos.2 (hx j (by omega))).ne'
+      rw [e3, one_mul] at e2
+      rw [abs_le] at e1 e2 ⊢
+      push_cast
+      constructor <;> linarith
+  have e1 := knot i him.le
+  have hw := sub_pos.2 (hx i him)
+  have e2 := (h i him).at_time (t := p+t) hw ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  rw [add_sub_add_left_eq_sub] at e2
+  set θ := (t - x i)/(x (i+1) - x i)
+  have t0 : 0 ≤ θ := div_nonneg (by linarith [ht.1]) hw.le
+  have t1 : θ ≤ 1 := (div_le_one hw).2 (by linarith [ht.2])
+  have im : ((i:ℝ)+1)*δ ≤ m*δ := mul_le_mul_of_nonneg_right (by exact_mod_cast him) hδ
+  have k1 : lo ≤ (1-θ)*v i + θ*v (i+1) := by nlinarith
+  have k2 : (1-θ)*v i + θ*v (i+1) ≤ hi := by nlinarith
+  have k3 := mul_le_mul_of_nonneg_left k1 hA
+  have k4 := mul_le_mul_of_nonneg_left k2 hA
+  rw [abs_le] at e1 e2
+  constructor <;> linarith
 
-theorem On.le (h : On c M q) : q ≤ M := by
-  induction h with
-  | top => exact le_rfl
-  | step _ hq ih => exact (prev_lt c hq).le.trans ih
+/-- The noise near a centre c, in time. Z is the noise, A the unit of height, z its level. -/
+structure Bump (Z : ℝ → ℝ) (c l r H A ε μ z : ℝ) : Prop where
+  flat : ∀ t ∈ Icc (-l) r, 1-1/(8*10^8) ≤ |t| → |Z (c+t) - z| ≤ ε
+  floor : ∀ t ∈ Icc (-l) r, -ε ≤ Z (c+t) - z
+  top : ∀ t ∈ Icc (-l) r, Z (c+t) - z ≤ A*H + ε
+  wall : ∀ t, 1/(2*10^8) ≤ |t| → |t| ≤ 1-1/(2*10^8) → A*H - ε ≤ Z (c+t) - z
+  high : ∀ t, |t| ≤ 1-1/(2*10^8) → A*(1/1000) - ε ≤ Z (c+t) - z
+  core : ∀ t, |t| ≤ 2*μ → Z (c+t) - z ≤ A*(1/1000) + ε
 
-theorem On.trans (h : On c M q) (h' : On c q r) : On c M r := by
-  induction h' with
-  | top => exact h
-  | step _ hq ih => exact ih.step hq
+/-- The corners and the values of the polygon. -/
+def corner (l r μ : ℝ) : ℕ → ℝ
+  | 0 => -l | 1 => -1+1/(4*10^8) | 2 => -1+1/(2*10^8) | 3 => -1/(2*10^8) | 4 => -(2*μ)
+  | 5 => 2*μ | 6 => 1/(2*10^8) | 7 => 1-1/(2*10^8) | 8 => 1-1/(4*10^8) | _ => r
 
-theorem On.cases_top (h : On c M q) : q = M ∨ (0 < M ∧ On c (prev c M) q) := by
-  induction h with
-  | top => exact Or.inl rfl
-  | step _ hq ih =>
-    rcases ih with rfl | ⟨h0, h1⟩
-    · exact Or.inr ⟨hq, On.top⟩
-    · exact Or.inr ⟨h0, h1.step hq⟩
+def value (H : ℝ) : ℕ → ℝ
+  | 2 => H | 3 => H | 4 => 1/1000 | 5 => 1/1000 | 6 => H | 7 => H | _ => 0
 
-/-- The first knot at or after r. -/
-theorem hit (c : ℕ → ℕ → ℝ) (hr : 0 < r) (h : r ≤ M) : ∃ j, On c M j ∧ r ≤ j ∧ prev c j < r := by
-  revert h
-  induction M using chain_ind c with
-  | h0 => intro h; omega
-  | hs M hM ih =>
-    intro h
-    rcases lt_or_ge (prev c M) r with h1 | h1
-    · exact ⟨M, On.top, h, h1⟩
-    · obtain ⟨j, h2, h3, h4⟩ := ih h1
-      exact ⟨j, (On.top.step hM).trans h2, h3, h4⟩
+set_option maxHeartbeats 1600000 in
+theorem bump_tube {l r H M μ ε : ℝ} (hl : 1 ≤ l) (hr : 1 ≤ r) (hH : 1 ≤ H) (hM : 0 < M)
+    (hμ : 0 < μ) (hμ' : μ ≤ 1/10^10) (hε : 0 < ε) :
+    ∃ q N : ℝ, 0 < q ∧ ∀ (n : ℕ) (T c A : ℝ), 1 ≤ T → N ≤ T → (n:ℝ) = T^3 → 0 ≤ c-l →
+      c+r ≤ T → 0 ≤ A → A ≤ M → ZoneSuccess n T (c-l) (c+r) q fun w =>
+        Bump (batchZ n T w) c l r H A ε μ (batchZ n T w (c-l)) := by
+  have hx : ∀ i < 9, corner l r μ i < corner l r μ (i+1) := by
+    intro i hi
+    interval_cases i <;> simp only [corner] <;> norm_num at hμ' ⊢ <;> linarith
+  obtain ⟨q, N, hq, h⟩ := chain_tube hM (show 0 < H by linarith) (by positivity : 0 < ε/9) 9
+    (corner l r μ) (fun i => value H (i+1) - value H i) hx (by
+      intro i hi
+      interval_cases i <;> simp only [value] <;> rw [abs_le] <;> constructor <;> linarith)
+  refine ⟨q, N, hq, fun n T c A hT hN hn h0 h1 hA hAM => ?_⟩
+  obtain ⟨E, e1, e2, e3⟩ := h n T c A hT hN hn (by simpa only [corner, ← sub_eq_add_neg] using h0)
+    (by simpa only [corner] using h1) (by rwa [abs_of_nonneg hA])
+  change MeasurableSet[regionField (zone T (c + -l) (c+r))] E at e1
+  rw [← sub_eq_add_neg] at e1
+  refine ⟨E, e1, e2, fun w hw => ?_⟩
+  have key {i : ℕ} (hi : i < 9) {t lo hi' : ℝ}
+      (ht : t ∈ Icc (corner l r μ i) (corner l r μ (i+1))) (h1 : lo ≤ value H i)
+      (h2 : lo ≤ value H (i+1)) (h3 : value H i ≤ hi') (h4 : value H (i+1) ≤ hi') :
+      A*lo - ε ≤ batchZ n T w (c+t) - batchZ n T w (c-l) ∧
+        batchZ n T w (c+t) - batchZ n T w (c-l) ≤ A*hi' + ε := by
+    have := chain_range (v := value H) hx hA (by positivity : 0 ≤ ε/9) rfl (e3 w hw) hi ht
+      h1 h2 h3 h4
+    rw [show ((9:ℕ):ℝ)*(ε/9) = ε by push_cast; ring] at this
+    simpa only [corner, ← sub_eq_add_neg] using this
+  have H0 : (0:ℝ) ≤ H := by linarith
+  have H1 : (1/1000:ℝ) ≤ H := by linarith
+  have all (t) (ht : t ∈ Icc (-l) r) : A*0 - ε ≤ batchZ n T w (c+t) - batchZ n T w (c-l) ∧
+      batchZ n T w (c+t) - batchZ n T w (c-l) ≤ A*H + ε := by
+    by_cases c1 : t ≤ corner l r μ 1
+    · exact key (i := 0) (by norm_num) ⟨ht.1, c1⟩ (by simp [value]) (by simp [value])
+        (by simpa [value]) (by simpa [value])
+    by_cases c2 : t ≤ corner l r μ 2
+    · exact key (i := 1) (by norm_num) ⟨(not_le.1 c1).le, c2⟩ (by simp [value]) (by simpa [value])
+        (by simpa [value]) (by simp [value])
+    by_cases c3 : t ≤ corner l r μ 3
+    · exact key (i := 2) (by norm_num) ⟨(not_le.1 c2).le, c3⟩ (by simpa [value]) (by simpa [value])
+        (by simp [value]) (by simp [value])
+    by_cases c4 : t ≤ corner l r μ 4
+    · exact key (i := 3) (by norm_num) ⟨(not_le.1 c3).le, c4⟩ (by simpa [value]) (by simp [value])
+        (by simp [value]) (by simpa [value] using H1)
+    by_cases c5 : t ≤ corner l r μ 5
+    · exact key (i := 4) (by norm_num) ⟨(not_le.1 c4).le, c5⟩ (by simp [value]) (by simp [value])
+        (by simpa [value] using H1) (by simpa [value] using H1)
+    by_cases c6 : t ≤ corner l r μ 6
+    · exact key (i := 5) (by norm_num) ⟨(not_le.1 c5).le, c6⟩ (by simp [value]) (by simpa [value])
+        (by simpa [value] using H1) (by simp [value])
+    by_cases c7 : t ≤ corner l r μ 7
+    · exact key (i := 6) (by norm_num) ⟨(not_le.1 c6).le, c7⟩ (by simpa [value]) (by simpa [value])
+        (by simp [value]) (by simp [value])
+    by_cases c8 : t ≤ corner l r μ 8
+    · exact key (i := 7) (by norm_num) ⟨(not_le.1 c7).le, c8⟩ (by simpa [value]) (by simp [value])
+        (by simp [value]) (by simpa [value])
+    · exact key (i := 8) (by norm_num) ⟨(not_le.1 c8).le, ht.2⟩ (by simp [value]) (by simp [value])
+        (by simpa [value]) (by simpa [value])
+  refine ⟨fun t ht h => ?_, fun t ht => by linarith [(all t ht).1], fun t ht => (all t ht).2,
+    fun t h h' => ?_, fun t h => ?_, fun t h => ?_⟩
+  · rcases le_total 0 t with h0 | h0
+    · rw [abs_of_nonneg h0] at h
+      have := key (i := 8) (t := t) (lo := 0) (hi' := 0) (by norm_num)
+        ⟨by simp only [corner]; norm_num at h ⊢; linarith, ht.2⟩ (by simp [value]) (by simp [value])
+        (by simp [value]) (by simp [value])
+      rw [abs_le]; constructor <;> linarith
+    · rw [abs_of_nonpos h0] at h
+      have := key (i := 0) (t := t) (lo := 0) (hi' := 0) (by norm_num)
+        ⟨ht.1, by simp only [corner]; norm_num at h ⊢; linarith⟩ (by simp [value]) (by simp [value])
+        (by simp [value]) (by simp [value])
+      rw [abs_le]; constructor <;> linarith
+  · rcases le_total 0 t with h0 | h0
+    · rw [abs_of_nonneg h0] at h h'
+      exact (key (i := 6) (by norm_num) (hi' := H) ⟨h, h'⟩ (by simp [value]) (by simp [value])
+        (by simp [value]) (by simp [value])).1
+    · rw [abs_of_nonpos h0] at h h'
+      exact (key (i := 2) (by norm_num) (hi' := H) ⟨by simp only [corner]; linarith,
+        by simp only [corner]; norm_num at h ⊢; linarith⟩ (by simp [value]) (by simp [value])
+        (by simp [value]) (by simp [value])).1
+  · obtain ⟨h1, h2⟩ := abs_le.1 h
+    by_cases c3 : t ≤ corner l r μ 3
+    · exact (key (i := 2) (hi' := H) (by norm_num) ⟨by simp only [corner]; linarith, c3⟩
+        (by simpa [value] using H1) (by simpa [value] using H1) (by simp [value]) (by simp [value])).1
+    by_cases c4 : t ≤ corner l r μ 4
+    · exact (key (i := 3) (hi' := H) (by norm_num) ⟨(not_le.1 c3).le, c4⟩
+        (by simpa [value] using H1) (by simp [value]) (by simp [value]) (by simpa [value] using H1)).1
+    by_cases c5 : t ≤ corner l r μ 5
+    · exact (key (i := 4) (hi' := H) (by norm_num) ⟨(not_le.1 c4).le, c5⟩
+        (by simp [value]) (by simp [value]) (by simpa [value] using H1)
+        (by simpa [value] using H1)).1
+    by_cases c6 : t ≤ corner l r μ 6
+    · exact (key (i := 5) (hi' := H) (by norm_num) ⟨(not_le.1 c5).le, c6⟩
+        (by simp [value]) (by simpa [value] using H1) (by simpa [value] using H1) (by simp [value])).1
+    · exact (key (i := 6) (hi' := H) (by norm_num) ⟨(not_le.1 c6).le, h2⟩
+        (by simpa [value] using H1) (by simpa [value] using H1) (by simp [value]) (by simp [value])).1
+  · obtain ⟨h1, h2⟩ := abs_le.1 h
+    exact (key (i := 4) (by norm_num) (lo := 0) (hi' := 1/1000) ⟨h1, h2⟩ (by simp [value])
+      (by simp [value]) (by simp [value]) (by simp [value])).2
 
-theorem binSum_tail (f : ℕ → ℕ → ℝ) (h : On c M q) :
-    binSum c f M = binSum c f q + binSum c (fun i j => if q ≤ i then f i j else 0) M := by
-  revert h
-  induction M using chain_ind c with
-  | h0 =>
-    intro h
-    have : q = 0 := by have := h.le; omega
-    subst this; simp [binSum_zero]
-  | hs M hM ih =>
-    intro h
-    rcases h.cases_top with rfl | ⟨-, h1⟩
-    · have : binSum c (fun i j => if q ≤ i then f i j else 0) q = binSum c (fun _ _ => 0) q :=
-        binSum_congr fun i j h1 h2 => ite_eq_right (by omega)
-      rw [this]
-      have := binSum_mul c (fun _ _ => 0) 0 q
-      simp only [mul_zero, zero_mul] at this
-      rw [this, add_zero]
-    · rw [binSum_pos _ f hM, ih h1, binSum_pos _ _ hM, ite_eq_left h1.le]; ring
+/-- The bump together with linear growth up to distance Q outside. -/
+structure Calmed (Z : ℝ → ℝ) (c l r H A ε μ K Q z : ℝ) : Prop where
+  bump : Bump Z c l r H A ε μ z
+  left : ∀ t ∈ Icc (-l-Q) (-l), |Z (c+t) - z| ≤ K + |t+l|
+  right : ∀ t ∈ Icc r (r+Q), |Z (c+t) - z| ≤ K + |t-r|
 
-theorem knotSum_le_of_on {h : ℕ → ℕ → ℕ → ℝ} (h0 : ∀ i k j, 0 ≤ h i k j) (hq : On c M q) :
-    knotSum c h q ≤ knotSum c h M := by
-  induction hq with
-  | top => exact le_rfl
-  | step _ hq ih =>
-    refine le_trans ?_ ih
-    rw [knotSum_pos c h hq]
-    split_ifs
-    · exact le_add_of_nonneg_right (h0 _ _ _)
-    · rw [add_zero]
-
-theorem binSum_mono_on {f f' : ℕ → ℕ → ℝ}
-    (h : ∀ j, On c M j → 0 < j → f (prev c j) j ≤ f' (prev c j) j) : binSum c f M ≤ binSum c f' M := by
-  revert h
-  induction M using chain_ind c with
-  | h0 => intro _; simp only [binSum_zero, le_refl]
-  | hs M hM ih =>
-    intro h
-    rw [binSum_pos _ f hM, binSum_pos _ f' hM]
-    exact add_le_add (ih fun j h1 h2 => h j ((On.top.step hM).trans h1) h2) (h M On.top hM)
-
-/-- Range of α on the two bins at the knot q. -/
-def ph (α : ℕ → ℝ) (i q j : ℕ) : ℝ := osc α i q + osc α q j
-
-theorem ph_nonneg (α : ℕ → ℝ) (i q j : ℕ) : 0 ≤ ph α i q j :=
-  add_nonneg (osc_nonneg _ _ _) (osc_nonneg _ _ _)
-
-/-- Base cost, penalty, and the price w of the knots. -/
-def ruled (w α g : ℕ → ℝ) (i j : ℕ) : ℝ := pen 1 α g i j + (w i + w j)
-
-theorem ruled_knot (hw : 0 ≤ w k) (h1 : i < k) (h2 : k < j)
-    (h : ruled w α g i k + ruled w α g k j ≤ ruled w α g i j) :
-    |MeshExcess.slope g k j - MeshExcess.slope g i k| ≤ ph α i k j ∧
-    1 / ((k:ℝ) - i) + 1 / ((j:ℝ) - k) ≤ 2 * ph α i k j := by
-  have h' : pen 1 α g i k + pen 1 α g k j ≤ pen 1 α g i j := by unfold ruled at h; linarith
-  have h3 := pen_inv (w := 1) one_pos h1 h2 (by simpa using h')
-  rw [div_one] at h3
-  refine ⟨?_, h3⟩
-  have ha := len_pos h1
-  have hb := len_pos h2
-  have hj := jump_le (α := α) h1 h2
-  have hy0 := ph_nonneg α i k j
-  unfold MeshExcess.slope at hj ⊢
-  unfold pen base at h'
-  have e1 : (j:ℝ) - i = ((k:ℝ) - i) + ((j:ℝ) - k) := by ring
-  have e2 : psum g j - psum g i = (psum g k - psum g i) + (psum g j - psum g k) := by ring
-  have e3 : psum α j - psum α i = (psum α k - psum α i) + (psum α j - psum α k) := by ring
-  rw [e1, e2, e3] at h'
-  change _ ≤ ph α i k j at hj
-  set a := (k:ℝ) - i
-  set b := (j:ℝ) - k
-  set y := ph α i k j
-  have hc := core (e := 1) (τ := 0) zero_le_one ha hb hj (by linarith)
-  have hx0 : 0 < a*b/(a+b) := by positivity
-  have h4 : 0 ≤ (1:ℝ)*(3/4 * ((a+b)/(a*b))) := by positivity
-  exact abs_le_of_sq_le_sq (le_of_mul_le_mul_left (by linarith) hx0) hy0
-
-theorem ph_sum (c : ℕ → ℕ → ℝ) (α : ℕ → ℝ) (m : ℕ) : knotSum c (ph α) m ≤ 2 * var α m := jumps_le c α m
-
-/-- Means of two bins of the chain, with all knots between them. -/
-theorem walk {s : ℕ → ℕ → ℝ} (hs : ∀ i k j, i < k → k < j → c i k + c k j ≤ c i j →
-      |s k j - s i k| ≤ ph α i k j) (hq : 0 < q) (h : On c M q) :
-    |s (prev c q) q - s (prev c M) M| ≤ knotSum c (fun i k j => if q ≤ k then ph α i k j else 0) M := by
-  revert h
-  induction M using chain_ind c with
-  | h0 => intro h; have := h.le; omega
-  | hs M hM ih =>
-    intro h
-    rcases h.cases_top with rfl | ⟨-, h1⟩
-    · rw [sub_self, abs_zero]
-      refine knotSum_nonneg fun i k j _ _ _ => ?_
-      split_ifs
-      · exact ph_nonneg _ _ _ _
-      · exact le_rfl
-    · have hp : 0 < prev c M := hq.trans_le h1.le
-      have h2 := ih h1
-      have h3 := hs _ _ _ (prev_lt c hp) (prev_lt c hM) (knot_opt c hM hp)
-      rw [knotSum_pos _ _ hM, ite_eq_left hp, ite_eq_left h1.le]
-      rw [abs_sub_comm] at h3
-      exact (abs_sub_le _ _ _).trans (add_le_add h2 h3)
-
-theorem knotSum_cut {h : ℕ → ℕ → ℕ → ℝ} (h0 : ∀ i k j, 0 ≤ h i k j) (P : ℕ → Prop) [DecidablePred P] :
-    knotSum c (fun i k j => if P k then h i k j else 0) m ≤ knotSum c h m :=
-  knotSum_mono fun i k j _ _ _ => by split_ifs; exacts [le_rfl, h0 _ _ _]
-
-theorem ruled_slopes (hw : ∀ q, 0 ≤ w q) (i k j : ℕ) (h1 : i < k) (h2 : k < j)
-    (h : ruled w α g i k + ruled w α g k j ≤ ruled w α g i j) :
-    |MeshExcess.slope g k j - MeshExcess.slope g i k| ≤ ph α i k j := (ruled_knot (hw k) h1 h2 h).1
-
-/-- All bins of the chain have small mean noise. -/
-theorem slopes_bdd (hw : ∀ q, 0 ≤ w q) (h0 : psum g M = 0) (hM : 0 < M)
-    (h : On (ruled w α g) M q) (hq : 0 < q) :
-    |MeshExcess.slope g (prev (ruled w α g) q) q| ≤ 4 * var α M := by
-  set c := ruled w α g with hc
-  set S := MeshExcess.slope g (prev c M) M with hS
-  have key : ∀ q, On c M q → 0 < q → |MeshExcess.slope g (prev c q) q - S| ≤ 2 * var α M :=
-    fun q h hq => (walk (ruled_slopes hw) hq h).trans
-      ((knotSum_cut (ph_nonneg α) _).trans (ph_sum _ _ _))
-  have e : binSum c (fun i j => MeshExcess.slope g i j * ((j:ℝ) - i)) M = 0 := by
-    have : binSum c (fun i j => MeshExcess.slope g i j * ((j:ℝ) - i)) M =
-        binSum c (fun i j => psum g j - psum g i) M := binSum_congr fun i j h _ => by
-      have := len_pos h
-      unfold MeshExcess.slope; field_simp
-    rw [this, binSum_telescope, h0, psum_zero, sub_zero]
-  have hM' : (0:ℝ) < M := by exact_mod_cast hM
-  have tel (x : ℝ) : binSum c (fun i j => x * ((j:ℝ) - i)) M = x * M := by
-    rw [binSum_mul, binSum_telescope c (fun j => (j:ℝ))]; simp
-  have a1 : (S - 2*var α M) * M ≤ 0 := by
-    rw [← tel, ← e]
-    refine binSum_mono_on fun j h1 h2 => mul_le_mul_of_nonneg_right ?_ (len_pos (prev_lt c h2)).le
-    have := (abs_le.1 (key j h1 h2)).1; linarith
-  have a2 : 0 ≤ (S + 2*var α M) * M := by
-    rw [← tel, ← e]
-    refine binSum_mono_on fun j h1 h2 => mul_le_mul_of_nonneg_right ?_ (len_pos (prev_lt c h2)).le
-    have := (abs_le.1 (key j h1 h2)).2; linarith
-  have b1 : S - 2*var α M ≤ 0 := by by_contra h; push Not at h; have := mul_pos h hM'; linarith
-  have b2 : 0 ≤ S + 2*var α M := nonneg_of_mul_nonneg_left a2 hM'
-  have := abs_le.1 (key q h hq)
-  rw [abs_le]; constructor <;> linarith
+theorem bump_law : ∃ K : ℝ, 0 ≤ K ∧ ∀ {l r H M μ ε : ℝ}, 1 ≤ l → 1 ≤ r → 1 ≤ H → 0 < M →
+    0 < μ → μ ≤ 1/10^10 → 0 < ε → ε ≤ 1 → ∃ q N : ℝ, 0 < q ∧ ∀ (n : ℕ) (T c A Q : ℝ), 1 ≤ T → N ≤ T →
+      (n:ℝ) = T^3 → 0 < Q → 0 ≤ c-l-Q → c+r+Q ≤ T → 0 ≤ A → A ≤ M →
+      ZoneSuccess n T (c-l-Q) (c+r+Q) q fun w =>
+        Calmed (batchZ n T w) c l r H A ε μ K Q (batchZ n T w (c-l)) := by
+  obtain ⟨K, hK, hg⟩ := zone_guard
+  refine ⟨K+1, by linarith, fun {l r H M μ ε} hl hr hH hM hμ hμ' hε hε1 => ?_⟩
+  obtain ⟨q, N, hq, h⟩ := bump_tube hl hr hH hM hμ hμ' hε
+  refine ⟨1/2*q*(1/2), N, by positivity, fun n T c A Q hT hN hn hQ h0 h1 hA hAM => ?_⟩
+  have g1 : ZoneSuccess n T (c-l-Q) (c-l) (1/2) fun w => ∀ t ∈ Icc (c-l-Q) (c-l),
+      |batchZ n T w t - batchZ n T w (c-l)| ≤ K + |t-(c-l)| :=
+    hg n T _ _ _ hT hn h0 (by linarith) (by linarith) ⟨by linarith, le_rfl⟩
+  have g2 : ZoneSuccess n T (c+r) (c+r+Q) (1/2) fun w => ∀ t ∈ Icc (c+r) (c+r+Q),
+      |batchZ n T w t - batchZ n T w (c+r)| ≤ K + |t-(c+r)| :=
+    hg n T _ _ _ hT hn (by linarith) (by linarith) h1 ⟨le_rfl, by linarith⟩
+  obtain ⟨E, e1, e2, e3⟩ := (g1.append (h n T c A hT hN hn (by linarith) (by linarith) hA hAM)
+    (by linarith) (by linarith) (by linarith) (by norm_num)).append g2 (by linarith) (by linarith)
+    (by linarith) (by positivity)
+  refine ⟨E, e1, e2, fun w hw => ?_⟩
+  obtain ⟨⟨a1, a2⟩, a3⟩ := e3 w hw
+  refine ⟨a2, fun t ht => ?_, fun t ht => ?_⟩
+  · have := a1 (c+t) ⟨by linarith [ht.1], by linarith [ht.2]⟩
+    rw [show c+t-(c-l) = t+l by ring] at this
+    linarith
+  · have b1 := a3 (c+t) ⟨by linarith [ht.1], by linarith [ht.2]⟩
+    have b2 := a2.flat r ⟨by linarith, le_rfl⟩ (by rw [abs_of_nonneg (by linarith)]; norm_num; linarith)
+    rw [show c+t-(c+r) = t-r by ring] at b1
+    have := abs_sub_le (batchZ n T w (c+t)) (batchZ n T w (c+r)) (batchZ n T w (c-l))
+    linarith
 
 end OracleCount.MenuOrder

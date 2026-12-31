@@ -11,12 +11,12 @@ noncomputable section
 namespace OracleCount.MenuOrder
 
 /-- The density of the Poisson law of mean b with respect to the one of mean a. -/
-def weight (a b : ℝ≥0) (k : ℕ) : ℝ≥0∞ := ENNReal.ofReal (Real.exp (a-b) * (b/a:ℝ)^k)
+def ratio (a b : ℝ≥0) (k : ℕ) : ℝ≥0∞ := ENNReal.ofReal (Real.exp (a-b) * (b/a:ℝ)^k)
 
 theorem weight_law {a : ℝ≥0} (b : ℝ≥0) (ha : 0 < a) :
-    poissonMeasure b = (poissonMeasure a).withDensity (weight a b) := by
+    poissonMeasure b = (poissonMeasure a).withDensity (ratio a b) := by
   refine Measure.ext_of_singleton fun k => ?_
-  rw [withDensity_apply _ (.of_discrete), lintegral_singleton, weight, poissonMeasure_singleton,
+  rw [withDensity_apply _ (.of_discrete), lintegral_singleton, ratio, poissonMeasure_singleton,
     poissonMeasure_singleton, ← ENNReal.ofReal_mul (by positivity)]
   congr 1
   have ha' : (a:ℝ) ≠ 0 := by exact_mod_cast ha.ne'
@@ -24,9 +24,9 @@ theorem weight_law {a : ℝ≥0} (b : ℝ≥0) (ha : 0 < a) :
   field_simp
 
 theorem weight_prod {a : ℝ≥0} (b : ℝ≥0) {m : ℕ} (k : Fin m → ℕ) :
-    ∏ i, weight a b (k i) =
+    ∏ i, ratio a b (k i) =
       ENNReal.ofReal (Real.exp (m*(a-b)) * (b/a:ℝ)^(∑ i, k i)) := by
-  simp only [weight]
+  simp only [ratio]
   rw [← ENNReal.ofReal_prod_of_nonneg fun i _ => by positivity, Finset.prod_mul_distrib,
     Finset.prod_pow_eq_pow_sum, Finset.prod_const, ← Real.exp_natCast_mul]
   simp
@@ -35,7 +35,7 @@ theorem weight_prod {a : ℝ≥0} (b : ℝ≥0) {m : ℕ} (k : Fin m → ℕ) :
 theorem weight_right {a b : ℝ≥0} {m : ℕ} {T B ω M : ℝ} (hT : 1 ≤ T) (hB : 0 ≤ B) (hBT : 2*B ≤ T)
     (hM : 0 ≤ M) (hω : 0 < ω) (ha : (m:ℝ)*a = T^2*ω) (hb : (b:ℝ) = (1-B/T)*a) (k : Fin m → ℕ)
     (hk : ((∑ i, k i : ℕ):ℝ) ≤ T^2*ω + T*M) :
-    1 ≤ ENNReal.ofReal (Real.exp (2*M*B + 2*B^2*ω)) * ∏ i, weight a b (k i) := by
+    1 ≤ ENNReal.ofReal (Real.exp (2*M*B + 2*B^2*ω)) * ∏ i, ratio a b (k i) := by
   have hT0 : 0 < T := by linarith
   have ha0 : (0:ℝ) < a := by
     have : 0 < (m:ℝ)*a := by rw [ha]; positivity
@@ -69,7 +69,7 @@ theorem weight_right {a b : ℝ≥0} {m : ℕ} {T B ω M : ℝ} (hT : 1 ≤ T) (
 theorem weight_left {a b : ℝ≥0} {m : ℕ} {T B ω M : ℝ} (hT : 1 ≤ T) (hB : 0 ≤ B) (hBT : 2*B ≤ T)
     (hM : 0 ≤ M) (hω : 0 < ω) (ha : (m:ℝ)*a = T^2*ω) (hb : (b:ℝ) = (1+B/T)*a) (k : Fin m → ℕ)
     (hk : T^2*ω - T*M ≤ ((∑ i, k i : ℕ):ℝ)) :
-    1 ≤ ENNReal.ofReal (Real.exp (2*M*B + 2*B^2*ω)) * ∏ i, weight a b (k i) := by
+    1 ≤ ENNReal.ofReal (Real.exp (2*M*B + 2*B^2*ω)) * ∏ i, ratio a b (k i) := by
   have hT0 : 0 < T := by linarith
   have ha0 : (0:ℝ) < a := by
     have : 0 < (m:ℝ)*a := by rw [ha]; positivity

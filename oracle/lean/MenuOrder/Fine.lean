@@ -1,5 +1,5 @@
 import MenuOrder.Energy
-import MenuOrder.Chain
+import MenuOrder.Knots
 
 /-! # Fine grids: cell means and heights
 

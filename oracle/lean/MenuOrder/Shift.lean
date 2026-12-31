@@ -1,4 +1,4 @@
-import MenuOrder.Chain
+import MenuOrder.Knots
 
 /-! # A block without knots
 

@@ -1,5 +1,5 @@
 import MenuOrder.Total
-import MenuOrder.Drop
+import MenuOrder.Random
 
 /-! # All prices together cost a bounded amount -/
 
