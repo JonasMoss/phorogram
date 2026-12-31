@@ -119,6 +119,10 @@ otherwise a violating sequence has a convergent subsequence of starts.
 
 ## 3. Removing the Brownian boundary conditions
 
+**Lean:** the limits of A(T)/T and D(T)/T and the bracket D(T)/T ≤ C ≤ A(T)/T, with a simpler proof
+([`sharpC_brownian`](../lean/BrownianC/Main.lean), [`sharpC_brownian_open`](../lean/BrownianC/Main.lean),
+[`sharpC_bracket`](../lean/BrownianC/Main.lean)).
+
 Write A=A_{1,1}, D=D_{1,1}. Concatenation gives subadditivity of A by
 stationarity of increments. The one-piece bound A(s)≤1+s³/12 controls
 bounded remainders, giving the stated limit by tiling with intervals of
