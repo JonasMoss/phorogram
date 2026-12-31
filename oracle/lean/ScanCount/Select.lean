@@ -79,11 +79,12 @@ theorem int_five {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabil
 set_option maxHeartbeats 1600000 in
 /-- **The two mean losses are both close to one number s.** -/
 theorem select (h₀ : H1Density f₀) (h : Reg (ext f₀) g c₁ F K) {w : ℕ → ℝ} (hw : Dense w) :
-    ∃ m₀ > 0, ∀ ε > 0, ∃ ε₁ > 0, ∀ᶠ n : ℕ in atTop, ∃ s : ℝ, m₀ - ε ≤ s ∧
+    ∃ m₀ > 0, ∃ C : ℝ, ∀ ε > 0, ∃ ε₁ > 0, ∀ᶠ n : ℕ in atTop, ∃ s : ℝ, m₀ - ε ≤ s ∧
       ∀ (τ : ℝ) (c : ∀ k : Numbers (w n), (Fin n → ℝ) → Fin (k + 1) → ℝ), Fits (w n) τ c → dd w n^2*τ ≤ ε₁ →
         (∀ κ : (Fin n → ℝ) → Numbers (w n), PerfectChoice f₀ c κ →
           ∫ X, lo f₀ (dd w n) c (κ X) X ∂sampleLaw f₀ n ≤ s + ε) ∧
-        s - ε ≤ dd w n^2*∫ X, hindsight f₀ c X ∂sampleLaw f₀ n := by
+        s - ε ≤ dd w n^2*(∫ X, hindsight f₀ c X ∂sampleLaw f₀ n) ∧
+        dd w n^2*(∫ X, hindsight f₀ c X ∂sampleLaw f₀ n) ≤ C := by
   have hF := h.F_pos
   have hK := h.K_pos
   obtain ⟨c₀, hc₀, hleast⟩ := h.least
@@ -108,7 +109,7 @@ theorem select (h₀ : H1Density f₀) (h : Reg (ext f₀) g c₁ F K) {w : ℕ 
     have h2 : x^2 ≤ x := by nlinarith
     calc _ ≤ (4*(C+F+5)+B+5)*x := by gcongr
       _ ≤ c₀ := by linarith
-  refine ⟨c₀/M^2, by positivity, fun ε hε => ?_⟩
+  refine ⟨c₀/M^2, by positivity, B, fun ε hε => ?_⟩
   set D := 5*(3*K^2+3*F+10) with hD
   have hD0 : 0 < D := by positivity
   set ε' := min 1 (ε/(100*(D+1))) with hε'
@@ -213,7 +214,11 @@ theorem select (h₀ : H1Density f₀) (h : Reg (ext f₀) g c₁ F K) {w : ℕ 
     rw [le_div_iff₀ hL] at Wm; linarith
   have hUL : Λ*∫ X, U X ∂sampleLaw f₀ n ≤ ε' := by
     rw [le_div_iff₀ hL] at Um; linarith
-  constructor
+  have hw1 : w n ≤ 1 := by
+    have := k₁.2.2
+    have h1 : (1:ℝ) ≤ ((k₁:ℕ):ℝ) := by exact_mod_cast k₁.2.1
+    nlinarith
+  refine ⟨?_, ?_, ?_⟩
   · intro κ hκ
     have hgp := S.gp_top hc k₁
     have hgp1 := hmean1 τ c hc hτ
@@ -258,10 +263,6 @@ theorem select (h₀ : H1Density f₀) (h : Reg (ext f₀) g c₁ F K) {w : ℕ 
     have q2 := mul_le_mul_of_nonneg_left hWm hD0.le
     linarith
   · obtain ⟨j1, j2⟩ := int_five Zi Yi Ti Ti (s - 2*ε') (-1) (-1) (-1) 0
-    have hw1 : w n ≤ 1 := by
-      have := k₁.2.2
-      have h1 : (1:ℝ) ≤ ((k₁:ℕ):ℝ) := by exact_mod_cast k₁.2.1
-      nlinarith
     have hpt := integral_mono_ae j1 ((ShortBins.hind_int h₀ hw0 hw1 hc).const_mul (d^2)) (by
       filter_upwards [hall τ c hc hτ, S.lo_su hc, hT] with X g1 g2 g3
       obtain ⟨j, hj⟩ := hindsight_attained (f := f₀) (c := c) hw0 X k₁
@@ -289,5 +290,11 @@ theorem select (h₀ : H1Density f₀) (h : Reg (ext f₀) g c₁ F K) {w : ℕ 
         linarith)
     rw [j2, integral_const_mul] at hpt
     linarith
+  · have h1 := integral_mono ((ShortBins.hind_int h₀ hw0 hw1 hc).const_mul (d^2)) (S.lo_int hc k₁) fun X => by
+      have h2 := mul_le_mul_of_nonneg_left (hindsight_le (f := f₀) (c := c) X k₁) (sq_nonneg d)
+      have e : lo f₀ d c k₁ X = d^2*listLoss f₀ c k₁ X := by rw [lo, ShortBins.los]; field_simp
+      rw [e]; exact h2
+    rw [integral_const_mul] at h1
+    exact h1.trans (hmean1 τ c hc hτ)
 
 end OracleCount.ScanCount
