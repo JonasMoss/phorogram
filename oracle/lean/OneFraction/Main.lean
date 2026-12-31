@@ -1,10 +1,12 @@
 import OneFraction.Below
+import NearZero.Power
 import Mathlib.Tactic
 
 /-! # The critical price decides the rate of a tree with one prescribed cut per bin
 
-`above` and `below` are the two halves, `critical_rate` puts them together, and `linear_example` is a case
-that meets every hypothesis. The proof on paper is oracle/note/priced-trees.tex, Theorem 1. The price
+`above` and `below` are the two halves, `critical_rate` puts them together. `linear_example`, `zero_example` (least
+squares with a zero of f) and `thin_example` (tiny least widths) are cases
+that meet every hypothesis. The proof on paper is oracle/note/priced-trees.tex, Theorem 1. The price
 at the critical value itself is not covered. -/
 open Real MeasureTheory Set Filter Topology
 noncomputable section
@@ -139,4 +141,36 @@ theorem linear_example :
   · simp only [size]; linarith
   · have := (h .squares _ (by norm_num) (by simp only [size]; intro q; linarith)).1 k
     simp only [size] at this; linarith
+
+/-- **A density with a zero.** For f = 2x, cuts at 2/5 of the width of a bin and least width n^(-1/2), least
+squares has the usual rate at the price 9 per bin and not at the price 8. -/
+theorem zero_example :
+    let rate := fun (price : ℝ) => ∃ C : ℝ, ∀ᶠ n : ℕ in atTop, ∀ fit : (Fin n → ℝ) → Bins,
+      Fits .squares price ((n:ℝ)^(-(1/2):ℝ)) (fun _ => one fun _ _ => 2/5) fit →
+      ∫⁻ X, ENNReal.ofReal (histLoss (NearZero.powDens 1) X (fit X)) ∂GeneralPilot.sampleLaw (NearZero.powDens 1) n ≤
+        ENNReal.ofReal (C*(n:ℝ)^(-(2/3):ℝ))
+    rate 9 ∧ ¬rate 8 := by
+  have hF : Away (fun _ _ => (2/5:ℝ)) (2/5) := ⟨by norm_num, fun _ _ => le_rfl, fun _ _ => by norm_num⟩
+  have h := fun price h0 h1 => critical_rate .squares (NearZero.powDens_h1 1) one_pos (fun h => nomatch h) (x₀ := 1) (by simp)
+    (fun x hx => NearZero.powDens_mono hx.1 hx.2) hF (price := price) h0 h1 root_width.1 root_width.2
+  have e : NearZero.powDens 1 1 = 2 := by norm_num [NearZero.powDens]
+  simp only [e, size] at h
+  obtain ⟨c1, c2⟩ := critical_bounds
+  exact ⟨(h 9 (by norm_num) (by intro q; linarith)).2 (by linarith),
+    fun k => by have := (h 8 (by norm_num) (by intro q; linarith)).1 k; linarith⟩
+
+/-- **Very small least widths.** For f = 1/2 + x, likelihood and the price 17/4, the rate is lost also with
+the least width n^(-2), where many bins are empty. Best trees exist by `exists_fit`. -/
+theorem thin_example (C : ℝ) : ∀ᶠ n : ℕ in atTop, ∀ fit : (Fin n → ℝ) → Bins,
+    Fits .likelihood (17/4) ((n:ℝ)^(-2:ℝ)) (fun _ => one fun _ _ => 2/5) fit →
+      ENNReal.ofReal (C*(n:ℝ)^(-(2/3):ℝ)) ≤
+        ∫⁻ X, ENNReal.ofReal (histLoss density X (fit X)) ∂GeneralPilot.sampleLaw density n := by
+  have hF : Away (fun _ _ => (2/5:ℝ)) (2/5) := ⟨by norm_num, fun _ _ => le_rfl, fun _ _ => by norm_num⟩
+  refine below .likelihood density_h1 (m := 1/2) (by norm_num) (fun _ x hx => by unfold density; linarith [hx.1])
+    hF (x₀ := 1) (by simp) (by norm_num) (by simp only [size]; linarith [critical_bounds.1]) ?_ C
+  refine ((tendsto_rpow_neg_atTop (show (0:ℝ) < 5/3 by norm_num)).comp tendsto_natCast_atTop_atTop).congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  have hn' : (0:ℝ) < n := by exact_mod_cast hn
+  simp only [Function.comp_apply]
+  rw [← rpow_add hn']; norm_num
 end OracleCount.OneFraction
