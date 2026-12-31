@@ -9,6 +9,7 @@ Page numbers count the pages of the arXiv PDF. "Not found" means a limited searc
   Xu, Cai and Tan (August) and Fedchenko (December).
 * **Greedy splitting at rate $n^{-2/3}$ up to logarithms is known** in one dimension, for regression.
 * **The hindsight constants were not found.** Oracles in the literature mostly fix the partition before the noise, or give rates without constants.
+* **Limits on hindsight.** That little information buys little is known, and so is the split between cuts that oscillate and cuts that do not, without noise. The thresholds and curves were not found. See [below](#freedom-nats-runs-and-fixed-fractions).
 * **Nothing opened contradicts us.** One claim needs a clearer scope, see [below](#does-anything-contradict-us).
 
 **Sources.** Marks in the table: **O** opened (the cited statement was read in the full text), **A** abstract only, **S** seen only through another paper or a search summary.
@@ -94,6 +95,28 @@ No least number of observations per cell is needed. The proof takes the worst ca
 So the best regression tree with $k_n\to\infty$ leaves is consistent if $k_n=o(n/\log n)$ (Nobel 1996, Theorem 7, bounded responses).
 
 *The link to our prices.* This count of partitions is $\log\frac{en}k$ per bin. The [critical price](../oracle/entries/width-and-price.md) is $2\log\frac nk$ to first order, with $k$ of order $n^{1/3}$ bins and a least width near $1/n$. It is twice the same logarithm. Nobel needs it only to be small against $n/k$, for consistency. We need its constant, for the loss.
+
+## Freedom: nats, runs and fixed fractions
+
+*A second search, 31 December 2026, for the entry [How much freedom does hindsight need](../oracle/entries/freedom.md). Marks as above.*
+
+| Our statement | Closest earlier result | Verdict |
+|---|---|---|
+| With $o(n^{1/3})$ nats hindsight gains nothing to first order | **O** Xu and Raginsky, [arXiv:1705.07809](https://arxiv.org/abs/1705.07809), Lemma 1, p. 3: a choice that carries $I$ nats about noise of size $\sigma$ gains at most $\sigma\sqrt{2I}$ | The tool is known. The threshold for partitions: not found |
+| The curve of loss against nats, starting with infinite slope | **O** Zhu and Lafferty, [arXiv:1503.07368](https://arxiv.org/abs/1503.07368), pp. 1–2: a sharp curve of minimax risk against bits, for Sobolev classes. There the estimator is stored in bits, and few bits hurt. **O** Kipnis, Rini and Goldsmith, [arXiv:1602.02201](https://arxiv.org/abs/1602.02201), pp. 1–3: the *data* are stored in bits | Other problems. In ours the heights are free, and bits only choose the partition. Not found |
+| A list of $e^b$ partitions does as well as $b$ nats, at both ends of the curve | Shannon's source coding theorem gives this kind of statement for independent blocks, and our proof for few nats [uses it](../oracle/notes/small-rate.md) | The idea is known. Equality at every rate is open in our entry, and this theorem is the natural tool |
+| $\log(4q)$ nats per cut for trees with $q$ fractions | **O** Cohen and Mirebeau, [arXiv:1101.1587](https://arxiv.org/abs/1101.1587), p. 7: a dyadic partition with $N$ cells takes $2N$ bits | The count is known. What it costs in loss: not found |
+| Halving is worse than free cuts by a constant factor | **O** Cohen and Mirebeau, Theorems 2.2 and 2.3, pp. 6 and 8: without noise, in the sup norm, both have order $N^{-1}$. For halving the proof has a constant that is not sharp, and needs slightly more than $f'\in L^1$ | The order is known. Sharp constants with noise: not found |
+| The loss for halving oscillates in $\log n$. It converges unless all pieces are powers of one number | **O** Keßeböhmer and Niemann (December 2026), [arXiv:2612.20693](https://arxiv.org/abs/2612.20693), Example 3.13, pp. 15–16: the least number of cells with local error below $1/x$ has the same two cases, by the renewal theorem. Halving with uniform mass oscillates. In their Example 3.14, p. 16, one smooth density has a limit even for halving. **O** Janson and Neininger, [arXiv:math/0609350](https://arxiv.org/abs/math/0609350), Example 8.1, p. 35, for fragmentation | **Partly known.** The two cases are known without noise. For the loss of an oracle that sees the sample: not found |
+| A limited number of runs of equal bins | Nothing beyond the [bin counts](irregular-count/README.md) | Not found |
+
+**On the smooth example.** Their Example 3.14 does not contradict our result that halving has no limit for $f=\alpha+cx$. It is about another quantity, and one chosen density. There $f$ falls from 2 to $\frac12$, and the local error of an interval of length $l$ is close to $fl^2$. So the phase runs through exactly one full period.
+It does show that oscillation depends on $f$, and that "halving oscillates" is not true for every density and every criterion.
+
+**The best fixed bins again.** **O** Li, Guo and Munk, [arXiv:1708.03942](https://arxiv.org/abs/1708.03942), call the best partition fixed before the data the *oracle* (Theorem 4, p. 17). That is our $K$, not our $C$. For $f(x)=x$ with Gaussian noise their Example 2, p. 17, gives the constant as $(6^{2/3}+6^{-1/3})/12\approx0.321$.
+By our calculation this is a slip. With $m=(n/6)^{1/3}$ bins the loss is $\frac1{12m^2}+\frac mn=(\frac{6^{2/3}}{12}+6^{-1/3})n^{-2/3}$, which is $0.8255\,n^{-2/3}$, that is $K$.
+
+**Free knots for a Brownian path.** The constant of Creutzig, Müller-Gronbach and Ritter in the sup norm is now explicit for free lines: **O** Chen (2026), [arXiv:2609.08068](https://arxiv.org/abs/2609.08068), Theorem 1.2, p. 2, has $\mathbb E\tau=40\zeta(3)/\pi^2-\frac43\approx3.538$. It does not help with $C$, since the cost is another.
 
 ## To fetch
 
