@@ -113,7 +113,7 @@ For the fit with a price and for CART, $g=\ell/w$, and the least width $w$ must 
   | Resource | Loss if there is less than order one | Lean |
   |:--|:--|:--|
   | [Bins](../entries/oracle-loss.md#2-how-many-bins-are-needed) | larger order than $n^{-2/3}$ | [`threshold_iff`](../lean/Threshold/Final.lean) |
-  | [Allowed edges](../entries/oracle-loss.md#3-allowed-edges-fixed-before-the-data), if well placed, as on an equal grid | larger order than $n^{-2/3}$ | [`menu_excess`](../lean/MenuOrder/Main.lean) for every menu, [`grid_upper`](../lean/MenuOrder/Upper.lean) for the grid |
+  | [Allowed edges](../entries/oracle-loss.md#3-allowed-edges-fixed-before-the-data), if well placed, as on an equal grid | larger order than $n^{-2/3}$ | [`menu_excess`](../lean/MenuOrder/Main.lean) for every menu, [`menu_upper`](../lean/MenuOrder/Menus.lean) for menus with small gaps |
   | [Changes of bin width](../entries/freedom.md#2-runs), if their number tends to infinity | $C_{\rm fix}$, as without the sample | [`oracle_gap_iff`](../lean/PseudoRegular/Critical.lean), [`capG_strictAnti`](../lean/PseudoRegular/RunFifth.lean), [`supercritical_l1`](../lean/PseudoRegular/RunSuper.lean) |
   | [Information about the sample](../entries/freedom.md#1-nats), in nats | $C_{\rm fix}$ | [`budget_iff`](../lean/Information/Main.lean), [`sharp_budget_iff`](../lean/HaarRisk/FiniteRate.lean) |
 

@@ -299,7 +299,10 @@ and no menu with as many edges has a smaller order. Both bounds together are [`g
 * *Upper bound, for the grid* (Lean, [`grid_upper`](../lean/MenuOrder/Upper.lean)). There is $A$, depending on $f$, such that for all $n\ge1$ and all $m\ge n^{1/3}$ the excess is at most $A\min\{(nm)^{-1/2},m^{-1}\}$. Here $f$ may be uniform.
   The [proof](../notes/many-knots-rate.md#45-the-proof-in-lean) halves the number of cells again and again and shows that knots with much noise next to them are rare.
 
-For menus whose gaps are at most $d$, and which need not be equal grids, the upper bound with $\frac1d$ in place of $m$ is **Paper** ([up to $n$](../notes/many-knots-rate.md) and [beyond](../notes/grid-excess-upper.md#6-uneven-deterministic-menus)).
+* *Upper bound, for every menu* (Lean, [`menu_upper`](../lean/MenuOrder/Menus.lean)). There is $A$, depending on $f$, such that for all $n\ge1$, all $0<d\le n^{-1/3}$ and all sets $S\ni0,1$ that are fixed before the data and meet every closed interval of length $d$ in $[0,1]$,
+  $$\mathbb E(L_S-L_*)\le A\min\{(d/n)^{1/2},d\}.$$
+  The gaps may be uneven, and $f$ may be uniform. The equal grid is the case $d=\frac1m$ ([`grid_from_menu`](../lean/MenuOrder/Menus.lean)). So a menu of at most $m$ points with gaps of order $\frac1m$ has the same order of excess as the grid. Both bounds for a finite menu are [`menu_order`](../lean/MenuOrder/Menus.lean), with $f=\frac12+x$ as an example.
+  The [proof](../notes/many-knots-rate.md#45-the-proof-in-lean) moves the edges of the best histogram on a grid to allowed places nearby. For an infinite $S$ the Lean statement uses Lean's integral, which is 0 if $L_S$ is not integrable. That $L_S$ is measurable then is **Paper** ([proof](../notes/grid-excess-upper.md#6-uneven-deterministic-menus)).
 
 ### 4. Allowed edges chosen from the data
 

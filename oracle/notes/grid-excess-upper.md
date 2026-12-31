@@ -17,7 +17,11 @@ For equal grids the bound is also proved in **Lean**
 ([`grid_upper`](../lean/MenuOrder/Upper.lean)), for each density
 with a constant that may depend on it. The [proof
 there](many-knots-rate.md#45-the-proof-in-lean) has the same main steps
-as sections 1 to 5. Section 6 is not in Lean.
+as sections 1 to 5. The bound of section 6 is in Lean too, for every
+set fixed before the data
+([`menu_upper`](../lean/MenuOrder/Menus.lean)). The proof there
+compares the menu with an equal grid in one step, so no grid with
+uneven cells is needed.
 
 ## 1. A local change of menu
 
