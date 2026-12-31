@@ -64,7 +64,7 @@ theorem spread_le (hf : Continuous f) (hη : 0 < η) (ht : t.Balanced η) (hlr :
 
 /-- The gain over one bin: never negative, and at most a constant times the spread. -/
 theorem part_gain (s : Score) (hη : 0 < η) (ht : t.Balanced η) (hlr : l < r) :
-    part s X (l,r) ≤ ∑ e ∈ t.bins l r, part s X e ∧ (0 < m → m/2 ≤ sampleHeight X l r →
+    part s X (l,r) ≤ ∑ e ∈ t.bins l r, part s X e ∧ (0 < m → (s = .likelihood → m/2 ≤ sampleHeight X l r) →
       ∑ e ∈ t.bins l r, part s X e - part s X (l,r) ≤ (1+4/m)*spread X t l r) := by
   have hw (e) (he : e ∈ t.bins l r) := ((bins_facts hη ht hlr).1 e he).2.1
   obtain ⟨s1, s2⟩ := sum_mass hη ht hlr X
@@ -112,6 +112,7 @@ theorem part_gain (s : Score) (hη : 0 < η) (ht : t.Balanced η) (hlr : l < r) 
             (xlog (height_nonneg' X (hw e he)) hz0).1 (sub_pos.2 (hw e he)).le
         linarith
     · intro hm hz2
+      have hz2 := hz2 rfl
       have hz0 : 0 < z := by linarith
       rw [e1]
       have : ∑ e ∈ t.bins l r, (e.2-e.1)*(sampleHeight X e.1 e.2*(log (sampleHeight X e.1 e.2) - log z)) ≤
@@ -135,7 +136,7 @@ theorem sum_node {p : ℝ} {u : CutTree} (hη : 0 < η) (ht : (node p t u).Balan
 set_option maxHeartbeats 800000 in
 theorem versus (sc : Score) (hf : Continuous f) (hη : 0 < η) (hF : ∀ e, one F e ⊆ Icc η (1-η)) (hm : 0 < m)
     (ht : t.Uses (one F) l r) (hs : s.Uses (one F) l r) (hlr : l < r)
-    (hh : ∀ e ∈ s.bins l r, m/2 ≤ sampleHeight X e.1 e.2) :
+    (hh : sc = .likelihood → ∀ e ∈ s.bins l r, m/2 ≤ sampleHeight X e.1 e.2) :
     ∑ e ∈ t.bins l r, part sc X e - ∑ e ∈ s.bins l r, part sc X e ≤
       2*(1+4/m)*(∑ e ∈ t.bins l r, binErr f X e + ∑ e ∈ s.bins l r, binErr f X e) := by
   have hbt := ht.balanced hF
@@ -155,7 +156,7 @@ theorem versus (sc : Score) (hf : Continuous f) (hη : 0 < η) (hF : ∀ e, one 
   | node p t u iht ihu =>
     cases s with
     | leaf =>
-      have a := (part_gain (X := X) (m := m) sc hη hbt hlr).2 hm (hh _ (Finset.mem_singleton_self _))
+      have a := (part_gain (X := X) (m := m) sc hη hbt hlr).2 hm (fun h => hh h _ (Finset.mem_singleton_self _))
       have b := mul_le_mul_of_nonneg_left (spread_le (X := X) hf hη hbt hlr) c0
       simp only [bins, Finset.sum_singleton] at a b ⊢
       linarith
@@ -163,8 +164,8 @@ theorem versus (sc : Score) (hf : Continuous f) (hη : 0 < η) (hF : ∀ e, one 
       have : p' = p := hs.1.trans ht.1.symm
       subst this
       obtain ⟨h1, h2⟩ := cut_in hη hbt.1 hlr
-      have a := iht ht.2.1 hs.2.1 h1 (fun e he => hh e (Finset.mem_union_left _ he)) hbt.2.1 hbs.2.1
-      have b := ihu ht.2.2 hs.2.2 h2 (fun e he => hh e (Finset.mem_union_right _ he)) hbt.2.2 hbs.2.2
+      have a := iht ht.2.1 hs.2.1 h1 (fun h e he => hh h e (Finset.mem_union_left _ he)) hbt.2.1 hbs.2.1
+      have b := ihu ht.2.2 hs.2.2 h2 (fun h e he => hh h e (Finset.mem_union_right _ he)) hbt.2.2 hbs.2.2
       have k (x1 x2 y1 y2 u1 u2 v1 v2 c : ℝ) (a : x1 - y1 ≤ c*(u1+v1)) (b : x2 - y2 ≤ c*(u2+v2)) :
           (x1+x2) - (y1+y2) ≤ c*((u1+u2)+(v1+v2)) := by linarith
       rw [sum_node hη hbt hlr, sum_node hη hbs hlr, sum_node hη hbt hlr, sum_node hη hbs hlr]

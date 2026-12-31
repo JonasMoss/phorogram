@@ -27,7 +27,7 @@ theorem tidy_height (h : Tidy f X θ l r) (hlr : l < r) : |sampleHeight X l r - 
   exact le_of_mul_le_mul_right h w
 
 set_option maxHeartbeats 1000000 in
-theorem good_cut (s : Score) (hf : Dens f g) (hm0 : 0 < m) (hm : ∀ x ∈ Icc (0:ℝ) 1, m ≤ f x) (hF : Away F η)
+theorem good_cut (s : Score) (hf : Dens f g) (hm0 : 0 < m) (hm : ∀ x ∈ Icc l r, m ≤ f x) (hF : Away F η)
     (hω0 : 0 < ω) (hω : ω ≤ 1/8) (h0 : 0 ≤ l) (hlr : l < r) (h1 : r ≤ 1) (hn : 0 < n)
     (hτ : r-l ≤ τ) (hθ : 16*θ ≤ ω*m) (hθκ : 6*θ ≤ κ*m) (hE : (τ*slopeEnergy g)*16^2 ≤ (ω*m)^2)
     (T : Tidy f X θ l r) (T1 : Tidy f X θ l (cut F l r)) (T2 : Tidy f X θ (cut F l r) r) :
@@ -54,7 +54,7 @@ theorem good_cut (s : Score) (hf : Dens f g) (hm0 : 0 < m) (hm : ∀ x ∈ Icc (
   set z := sampleHeight X l r
   set u := sampleHeight X l c
   set v := sampleHeight X c r
-  have I (x : ℝ) (a : l ≤ x) (b : x ≤ r) : x ∈ Icc (0:ℝ) 1 := ⟨h0.trans a, b.trans h1⟩
+  have I (x : ℝ) (a : l ≤ x) (b : x ≤ r) : x ∈ Icc l r := ⟨a, b⟩
   have hZ : m ≤ Z := ex ▸ hm x (I x hx.1.le hx.2.le)
   have hU : m ≤ U := ey ▸ hm y (I y hy.1.le (hy.2.le.trans k2.le))
   have hV : m ≤ V := ey' ▸ hm y' (I y' (k1.le.trans hy'.1.le) hy'.2.le)

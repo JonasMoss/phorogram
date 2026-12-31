@@ -44,7 +44,7 @@ theorem best_mean (hf : Dens f g) (hm0 : 0 < m) (hm : ∀ x ∈ Icc (0:ℝ) 1, m
   have hq : ∀ l r, 0 ≤ share f F l r ∧ share f F l r ≤ 1 := fun l r =>
     ⟨qp.le.trans (q0 l r).1, (q0 l r).2.trans (by linarith)⟩
   have id : Grid.Convex fun u => u := ⟨monotone_id, LipschitzWith.id, convexOn_id convex_univ⟩
-  rw [seen_mean hF.proper J hlr h0 h1 (share_mass hf hm0 hm hF) hq n]
+  rw [seen_mean hF.proper J hlr h0 h1 (share_mass hf hF) hq n]
   have a := fun N => best_le (F := F) (E := payUp f F δ κ N₀) (t := v) (y := fun z => z^2) hq (by fun_prop) sq_int
     (fun l r N ψ hψ => by
       refine le_of_eq_of_le (binMean_congr (hq l r).1 (hq l r).2 N fun a ha => ?_) (hcut _ (q0 l r).1 (q0 l r).2 N ψ hψ)
