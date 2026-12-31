@@ -26,16 +26,17 @@ theorem lossBad_meas (h : H1Density f) (hw : 0 < w) {τ : ℝ}
   exact (MeasurableSet.const _).inter (measurableSet_lt measurable_const
     (continuous_abs.measurable.comp (((hd.loss_meas hw h k).const_mul _).sub_const _)))
 
-/-- The losses settle at one function D of k w. -/
-theorem loss_family (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
+/-- The losses settle at one function D of k w, which is read off a block curve. -/
+theorem loss_dual (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
     {c : ℝ} (hc : 0 < c) {ι : Type} [Finite ι] {w : ι → ℕ → ℝ}
     (hw : ∀ i, Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w i n) atTop (𝓝 c)) {δ ε : ℝ} (hδ : 0 < δ)
-    (hε : 0 < ε) : ∃ (D : ℝ → ℝ) (κ ρ : ℝ), 0 < κ ∧ 0 < ρ ∧ ∀ i, ∀ᶠ n in atTop, ∀ (τ : ℝ)
+    (hε : 0 < ε) {L : ℕ} (hL : 0 < L) {p₀ : ℝ} (hp₀ : 0 ≤ p₀) :
+    ∃ (D S : ℝ → ℝ) (κ ρ : ℝ), 0 < κ ∧ 0 < ρ ∧ Dual (sl f c) (ext f) D S L p₀ ε ∧ ∀ i, ∀ᶠ n in atTop, ∀ (τ : ℝ)
       (d : ∀ k : Numbers (w i n), (Fin n → ℝ) → Fin (k + 1) → ℝ), Fits (w i n) τ d → 0 ≤ τ →
       n*w i n*τ ≤ κ → ∀ g : Numbers (w i n) → ℝ, (∀ k : Numbers (w i n), δ ≤ k*w i n → |g k - k*w i n| ≤ ρ) →
         (sampleLaw f n).real (lossBad f d D g δ ε) ≤ ε := by
-  obtain ⟨D, S, κ, ρ, hκ, hρ, -, H⟩ := settle_near h hne hc hw hδ hε
-  refine ⟨D, κ, ρ, hκ, hρ, fun i => ?_⟩
+  obtain ⟨D, S, κ, ρ, hκ, hρ, -, hdual, H⟩ := settle_dual h hne hc hw hδ hε hL hp₀
+  refine ⟨D, S, κ, ρ, hκ, hρ, hdual, fun i => ?_⟩
   filter_upwards [H i, width_window hc one_pos (hw i)] with n hn hn' τ d hd hτ0 hτ g hg
   obtain ⟨Ω, mΩ, μ, hμ, X, r, hX, hbad⟩ := hn τ d hd hτ0 hτ
   have hmeas := lossBad_meas h.h1 hn'.2.1 hd D g δ ε
@@ -48,6 +49,17 @@ theorem loss_family (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f
   intro ω hω hN
   obtain ⟨k, hk, hlt⟩ := hω
   exact absurd hlt (not_lt.mpr (hN k hk _ (hg k hk)).1)
+
+/-- The losses settle at one function D of k w. -/
+theorem loss_family (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
+    {c : ℝ} (hc : 0 < c) {ι : Type} [Finite ι] {w : ι → ℕ → ℝ}
+    (hw : ∀ i, Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w i n) atTop (𝓝 c)) {δ ε : ℝ} (hδ : 0 < δ)
+    (hε : 0 < ε) : ∃ (D : ℝ → ℝ) (κ ρ : ℝ), 0 < κ ∧ 0 < ρ ∧ ∀ i, ∀ᶠ n in atTop, ∀ (τ : ℝ)
+      (d : ∀ k : Numbers (w i n), (Fin n → ℝ) → Fin (k + 1) → ℝ), Fits (w i n) τ d → 0 ≤ τ →
+      n*w i n*τ ≤ κ → ∀ g : Numbers (w i n) → ℝ, (∀ k : Numbers (w i n), δ ≤ k*w i n → |g k - k*w i n| ≤ ρ) →
+        (sampleLaw f n).real (lossBad f d D g δ ε) ≤ ε := by
+  obtain ⟨D, -, κ, ρ, hκ, hρ, -, H⟩ := loss_dual h hne hc hw hδ hε one_pos le_rfl
+  exact ⟨D, κ, ρ, hκ, hρ, H⟩
 
 /-- Two sets of small probability do not cover the samples. -/
 theorem exists_good (h : H1Density f) {A B : Set (Fin n → ℝ)} {a b : ℝ}

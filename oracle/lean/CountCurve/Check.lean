@@ -82,7 +82,7 @@ example (f : ℝ → ℝ) (c : ℝ) :
 
 example {n : ℕ} {w : ℝ} (d : ∀ k : Numbers w, (Fin n → ℝ) → Fin (k + 1) → ℝ) (ρ : ℝ) :
     topGood lin d ρ = {X | ∃ k : Numbers w, 1-ρ ≤ k*w ∧
-      n*w*listLoss (fun x => 1/2 + x) d k X ≤ n*w*(⨅ j, listLoss (fun x => 1/2 + x) d j X) + 1/4} :=
+      n*w*listLoss (fun x => 1/2 + x) d k X ≤ n*w*(⨅ j, listLoss (fun x => 1/2 + x) d j X) + 1/20} :=
   rfl
 
 #check @even_unique
@@ -99,7 +99,7 @@ example {n : ℕ} {w : ℝ} (d : ∀ k : Numbers w, (Fin n → ℝ) → Fin (k +
 #print axioms top_mean
 #print axioms even_mean
 #print axioms match_le_even
-#print axioms few_bins
+#print axioms lin_dual
 #print axioms hindsight_leaves
 #print axioms match_leaves
 #print axioms perfect_leaves

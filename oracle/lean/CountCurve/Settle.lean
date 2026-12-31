@@ -100,13 +100,73 @@ def Near {n : ℕ} {w : ℝ} (f : ℝ → ℝ) (X : Fin n → ℝ) (d : ∀ k : 
     (D S : ℝ → ℝ) (r δ ρ ε : ℝ) : Prop := ∀ k : Numbers w, δ ≤ k*w → ∀ z, |z - k*w| ≤ ρ →
   |n*w*histLoss f X (cutBins (d k)) - D z| ≤ ε ∧ |n*w*score X (cutBins (d k)) + r - S z| ≤ ε
 
+section
+variable {θ F : ℝ → ℝ} {m M Θ q : ℝ} (P : Profile θ F m M Θ)
+include P
+
+theorem Profile.curveAt_price (p s : ℝ) (hq : |q| ≤ 1/2) {J : ℕ} (hJ : 0 < J) :
+    curveAt θ F p q J ≤ curveAt θ F s q J + |p-s| := by
+  have hJ' : (0:ℝ) < J := by exact_mod_cast hJ
+  have h := intervalIntegral.integral_mono_on (μ := volume) zero_le_one
+    ((P.mean_cont p hq J).intervalIntegrable 0 1)
+    (((P.mean_cont s hq J).intervalIntegrable 0 1).add (intervalIntegrable_const (c := |p-s|)))
+    fun y _ => by
+      have hF := P.F_pos y
+      have h1 := div_le_div_of_nonneg_right (mean_price_le (θ y) (p/F y) (s/F y) hq J) hJ'.le
+      have h2 : F y * |p/F y - s/F y| = |p-s| := by
+        rw [← sub_div, abs_div, abs_of_pos hF]; field_simp
+      have h3 := mul_le_mul_of_nonneg_left h1 hF.le
+      rw [add_div, mul_div_cancel_right₀ _ hJ'.ne', mul_add, h2] at h3
+      exact h3
+  rw [intervalIntegral.integral_add ((P.mean_cont s hq J).intervalIntegrable 0 1)
+    intervalIntegrable_const] at h
+  simpa [curveAt] using h
+
+/-- The price in `Profile.top_price` can be taken as large as wanted. -/
+theorem Profile.top_large {δ : ℝ} (hδ : 0 < δ) (p₀ : ℝ) :
+    ∃ A, 0 < A ∧ p₀ ≤ A ∧ curve θ F A 0 - curve θ F 0 0 + 3 ≤ A*δ := by
+  obtain ⟨k, hk⟩ := exists_nat_gt (2/δ)
+  have hk0 : (0:ℝ) < k := lt_trans (by positivity) hk
+  have hk1 : 1/(k:ℝ) ≤ δ/2 := by
+    rw [div_le_iff₀ hk0]; rw [div_lt_iff₀ hδ] at hk; linarith
+  let C := |M*(Θ^2*k^2 + 1800*V)| + |curve θ F 0 0| + 3 + |p₀| *(δ/2)
+  have hC : 0 < C := by positivity
+  have h1 := P.curve_up (k := k) (by exact_mod_cast hk0) (C/(δ/2))
+  have h2 : C/(δ/2)/k ≤ C := by
+    rw [← mul_one_div]
+    calc _ ≤ C/(δ/2)*(δ/2) := by gcongr
+      _ = C := by field_simp
+  have h3 : C/(δ/2)*δ = 2*C := by field_simp
+  have h4 : 0 ≤ |p₀| *(δ/2) := by positivity
+  refine ⟨C/(δ/2), by positivity, ?_, ?_⟩
+  · rw [le_div_iff₀ (by positivity)]
+    have h5 := mul_le_mul_of_nonneg_right (le_abs_self p₀) (show 0 ≤ δ/2 by positivity)
+    have : 0 ≤ |M*(Θ^2*k^2 + 1800*V)| + |curve θ F 0 0| + 3 := by positivity
+    simp only [C]; linarith
+  · rw [h3]
+    have := le_abs_self (M*(Θ^2*k^2 + 1800*V))
+    have := neg_abs_le (curve θ F 0 0)
+    simp only [C] at *
+    linarith
+
+end
+
+/-- What D and S are. For z in [-1,1] there is a price p at which S is the value of the block curve
+less p z, up to ε q, against all prices between p and p₀, and D is the slope of the curve there in the
+weight of the loss, over [0,q]. The blocks can have a length J divisible by L. -/
+def Dual (θ F : ℝ → ℝ) (D S : ℝ → ℝ) (L : ℕ) (p₀ ε : ℝ) : Prop := ∃ J : ℕ, 0 < J ∧ L ∣ J ∧
+  ∀ z, |z| ≤ 1 → ∃ p q, 0 < q ∧ q ≤ 1/8 ∧ S z = curveAt θ F p 0 J - p*z ∧
+    D z = (curveAt θ F p q J - curveAt θ F p 0 J)/q ∧
+    ∀ s ∈ uIcc p p₀, curveAt θ F s 0 J - s*z ≤ S z + ε*q
+
 /-- **Loss and score settle.** The functions D and S are the same for finitely many sequences of
-least widths with the same limit of n^(1/3) w. -/
-theorem settle_near {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
+least widths with the same limit of n^(1/3) w, and they are read off a block curve. -/
+theorem settle_dual {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
     {c : ℝ} (hc : 0 < c) {ι : Type} [Finite ι] {w : ι → ℕ → ℝ}
     (hw : ∀ i, Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w i n) atTop (𝓝 c)) {δ ε : ℝ} (hδ : 0 < δ)
-    (hε : 0 < ε) : ∃ (D S : ℝ → ℝ) (κ ρ : ℝ), 0 < κ ∧ 0 < ρ ∧
-      (∃ B, ∀ z, |z| ≤ 2 → |S z| ≤ B) ∧ ∀ i, ∀ᶠ n in atTop, ∀ (τ : ℝ)
+    (hε : 0 < ε) {L : ℕ} (hL : 0 < L) {p₀ : ℝ} (hp₀ : 0 ≤ p₀) :
+    ∃ (D S : ℝ → ℝ) (κ ρ : ℝ), 0 < κ ∧ 0 < ρ ∧
+      (∃ B, ∀ z, |z| ≤ 2 → |S z| ≤ B) ∧ Dual (sl f c) (ext f) D S L p₀ ε ∧ ∀ i, ∀ᶠ n in atTop, ∀ (τ : ℝ)
       (d : ∀ k : Numbers (w i n), (Fin n → ℝ) → Fin (k + 1) → ℝ), Fits (w i n) τ d → 0 ≤ τ →
       n*w i n*τ ≤ κ → ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω)
         (_ : IsProbabilityMeasure μ) (X : Ω → Fin n → ℝ) (r : Ω → ℝ),
@@ -121,7 +181,7 @@ theorem settle_near {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x �
   have hKK : ∀ i, K' i ≤ K := fun i => (hK₀ (mem_range_self i)).trans (le_max_left _ _)
   let e := ε/8
   have he : 0 < e := by positivity
-  obtain ⟨A, hA, htop⟩ := P.top_price (half_pos hδ)
+  obtain ⟨A, hA, hAp, htop⟩ := P.top_large (half_pos hδ) p₀
   obtain ⟨η, η0, η1, η2, htilt⟩ := P.tilt_all A (show 0 < min (e/2) (e/(4*K)) by positivity)
   have η3 : 4*η*K ≤ e := by
     have := η1.trans (min_le_right _ _)
@@ -178,8 +238,11 @@ theorem settle_near {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x �
       (gt_mem_nhds (show _ < curve (sl f c) (ext f) (A-t*r) 0 + σ by linarith))).mono
         fun J hJ => hJ.le
   obtain ⟨N, hN⟩ := exists_nat_ge (7*B/σ)
-  obtain ⟨J, hJl, hJ0, hJN⟩ := (hlim.and ((eventually_ge_atTop J₀).and
-    (eventually_ge_atTop (N+1)))).exists
+  obtain ⟨T, hT⟩ := (hlim.and ((eventually_ge_atTop J₀).and
+    (eventually_ge_atTop (N+1)))).exists_forall_of_atTop
+  have hTL : T ≤ L*(T+1) := by nlinarith
+  obtain ⟨J, hJT, hLJ⟩ : ∃ J, T ≤ J ∧ L ∣ J := ⟨L*(T+1), hTL, Dvd.intro _ rfl⟩
+  obtain ⟨hJl, hJ0, hJN⟩ := hT J hJT
   have hJp : 0 < J := by omega
   have hJ' : (0:ℝ) < J := by exact_mod_cast hJp
   have hJB : 7*B/J ≤ σ := by
@@ -197,7 +260,8 @@ theorem settle_near {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x �
       fun t ht => hj' t (Finset.mem_range.mpr (by omega))⟩
   choose j hj hjmax using hmax
   refine ⟨fun z => (u (j z) - a (j z))/η, fun z => a (j z) - (A-(j z)*r)*z, σ, σ/B, hσ,
-    by positivity, ?_, fun i => ?_⟩
+    by positivity, ?_, ⟨J, hJp, hLJ, fun z hz => ⟨A-(j z)*r, η, η0, η2, rfl, rfl, fun s hs => ?_⟩⟩,
+    fun i => ?_⟩
   · refine ⟨∑ t ∈ Finset.range (m+1), |a t| + B*2, fun z hz => ?_⟩
     have h1 : |a (j z)| ≤ ∑ t ∈ Finset.range (m+1), |a t| :=
       Finset.single_le_sum (f := fun t => |a t|) (fun t _ => abs_nonneg _)
@@ -205,6 +269,35 @@ theorem settle_near {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x �
     refine (abs_sub _ _).trans (add_le_add h1 ?_)
     rw [abs_mul]
     exact mul_le_mul (hB _ (hj z)) hz (abs_nonneg _) (by linarith)
+  · -- a price between p₀ and a price of the list is close to a price of the list
+    have q1 : A-(j z)*r ≤ A := by have : 0 ≤ ((j z:ℕ):ℝ)*r := by positivity
+                                  linarith
+    have q2 : -P₀ ≤ A-(j z)*r := by
+      have : ((j z:ℕ):ℝ)*r ≤ m*r := by have := hj z; gcongr
+      linarith
+    have s1 : s ≤ A := hs.2.trans (max_le q1 hAp)
+    have s2 : -P₀ ≤ s := (le_min q2 (by linarith)).trans hs.1
+    have hr0 : 0 < r := by simp only [r]; exact div_pos (by linarith) hm0
+    let t := ⌊(A-s)/r⌋₊
+    have t0 : 0 ≤ (A-s)/r := div_nonneg (by linarith) hr
+    have t1 : (t:ℝ)*r ≤ A-s := by
+      rw [← le_div_iff₀ hr0]; exact Nat.floor_le t0
+    have t2 : A-s < (t+1)*r := by
+      rw [← div_lt_iff₀ hr0]; exact Nat.lt_floor_add_one _
+    have t3 : t ≤ m := by
+      have : (t:ℝ)*r ≤ m*r := by linarith
+      exact_mod_cast le_of_mul_le_mul_right this hr0
+    have t4 : |s-(A-t*r)| ≤ σ := by rw [abs_le]; constructor <;> linarith
+    have u1 := P.curveAt_price s (A-t*r) h00 hJp
+    have u2 := hjmax z t t3
+    have u3 : (A-t*r-s)*z ≤ σ := by
+      refine (le_abs_self _).trans ?_
+      rw [abs_mul, abs_sub_comm]
+      calc _ ≤ σ*1 := mul_le_mul t4 hz (abs_nonneg _) hσ.le
+        _ = σ := mul_one _
+    have u4 : e*η ≤ ε*η := by gcongr; simp only [e]; linarith
+    simp only [a] at u2 ⊢
+    linarith
   filter_upwards [hloss' i, hgood i J ((hJ₀ (mem_range_self i)).trans hJ0) Q hQ,
     width_window hc (show 0 < min (δ/2) (σ/(2*B*J)) by positivity) (hw i)] with n hK₂ hg hn τ d hd hτ0 hτ
   obtain ⟨hn2, hpos, hwle, hone, -⟩ := hn
@@ -337,6 +430,19 @@ theorem settle_near {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x �
     constructor <;> linarith [b2.1, b2.2, res'.1, res'.2]
   refine (measureReal_mono hsub).trans ((measureReal_union_le _ _).trans ?_)
   linarith [(pull S₁).trans hK₂]
+
+theorem settle_near {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
+    {c : ℝ} (hc : 0 < c) {ι : Type} [Finite ι] {w : ι → ℕ → ℝ}
+    (hw : ∀ i, Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w i n) atTop (𝓝 c)) {δ ε : ℝ} (hδ : 0 < δ)
+    (hε : 0 < ε) : ∃ (D S : ℝ → ℝ) (κ ρ : ℝ), 0 < κ ∧ 0 < ρ ∧
+      (∃ B, ∀ z, |z| ≤ 2 → |S z| ≤ B) ∧ ∀ i, ∀ᶠ n in atTop, ∀ (τ : ℝ)
+      (d : ∀ k : Numbers (w i n), (Fin n → ℝ) → Fin (k + 1) → ℝ), Fits (w i n) τ d → 0 ≤ τ →
+      n*w i n*τ ≤ κ → ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω)
+        (_ : IsProbabilityMeasure μ) (X : Ω → Fin n → ℝ) (r : Ω → ℝ),
+        MeasurePreserving X μ (iidLaw (densLaw f) n) ∧
+        μ.real {ω | ¬Near f (X ω) (fun k => d k (X ω)) D S (r ω) δ ρ ε} ≤ ε := by
+  obtain ⟨D, S, κ, ρ, hκ, hρ, hB, -, H⟩ := settle_dual h hne hc hw hδ hε one_pos le_rfl
+  exact ⟨D, S, κ, ρ, hκ, hρ, hB, H⟩
 
 /-- Fits of losses near D, and gaps that settle at D - S, read off at any numbers g k near k w. -/
 theorem settle_family {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)

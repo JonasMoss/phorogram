@@ -1358,23 +1358,18 @@ also converge almost surely.
 
 ### Does perfect CIC take the largest count?
 
-**In Lean, for small $c$.** No. For $f(x)=1/2+x$ there are $c_0>0$ and, for
-each $0<c\le c_0$, a $\rho>0$ with the following property. With probability
+**In Lean, for $c\le1/25$.** No. For $f(x)=1/2+x$ and each $0<c\le1/25$
+there is a $\rho>0$ with the following property. With probability
 tending to one every fit with at least $(1-\rho)/w$ bins has loss at least
-$1/(4nw)$ above hindsight
+$1/(20nw)$ above hindsight
 ([`hindsight_leaves`](../lean/CountCurve/Avoid.lean)). Every choice of $k$
 whose mean loss matches hindsight then takes fewer than $(1-\rho)/w$ bins
 ([`match_leaves`](../lean/CountCurve/Avoid.lean)). This holds for the
 perfect correction ([`perfect_leaves`](../lean/CountCurve/Avoid.lean), with
-$w=c(n+1)^{-1/3}$ for one such $c$). Lean gives no value for $c_0$.
-The proof has two parts.
+$w=(n+1)^{-1/3}/25$ as the example). The proof has two parts.
 
-* **Few bins.** For small $c$ and one fixed $z\le1/2$, fits with $kw$ between
-  $z/2$ and $z$ have mean loss at most $1/(2nw)$
-  ([`few_bins`](../lean/CountCurve/FewBins.lean)). The proof compares the fit
-  with equal bins and charges the noise in cells of one length, using fourth
-  moments. It is simpler than the bounds below, which use drawups and
-  exponential tails, but its constants are poor.
+* **Few bins.** The limiting loss at $kw=1/180$ is at most $0.91$
+  ([below](#an-explicit-range)).
 * **Many bins.** For every positive nonconstant $C^1$ density, the losses of all fits with $kw$
   close to one are close to $(1+\frac{c^3}{12}\int f'^2)/(nw)$, in probability
   ([`top_loss`](../lean/CountCurve/TopLoss.lean)) and in mean
@@ -1384,13 +1379,12 @@ The proof has two parts.
   the losses settle at one curve for both widths, this gives the value near one.
 
 The rest of this part is not in Lean: the strict local minimum at every
-$c$, the behaviour as $c\downarrow0$, and the ranges $1/50$, $1/25$ and $1/12$.
+$c$, the behaviour as $c\downarrow0$, and the range $1/25<c\le1/12$.
 
 **Paper.** For $f(x)=1/2+x$ the largest count is a **strict local**
 minimum of the limiting loss for every fixed $c>0$. But for small
 fixed $c$ it loses to counts far below it. An AI agent refereed the
-paper arguments through the elementary range $c\le1/50$ and the local
-comparison ([report](../reviews/growing-count-cic-referee.md)). The
+local comparison ([report](../reviews/growing-count-cic-referee.md)). The
 [extension through $1/12$](#an-exclusion-through-one-twelfth) has
 not had independent AI review. No human has read these proofs.
 
@@ -1447,60 +1441,46 @@ no uniformity in $c$ of the fixed-width theorem.
 
 #### An explicit range
 
-**Paper.** For every $0<c\le1/50$,
+**Lean** ([`lin_dual`](../lean/CountCurve/LinDual.lean)). For $f(x)=1/2+x$ and
+every $0<c\le1/25$,
 $$
- d_c(1/500)<0.83<d_c(1).
+ d_c(1/180)\le0.91<1\le d_c(1).
 $$
-Consequently for each such $c$, with probability tending to one both
-perfect CIC and hindsight leave a positive fraction of the bins unused,
-by [count localisation](#the-limiting-correction-also-works).
-This conservative bound needs no small-width asymptotic.
+In Lean the left side is the number at which the losses of all fits with
+$kw$ near $1/180$ settle. No human has read this proof.
 
-Take $k/T\to1/500$, put $a=\sqrt{nw^3}$ and use $B,N,X$ from
-[the path bound](#a-uniform-path-bound) for the fitted partition.
-Write $b=\limsup E B/T$, finite by (4). In $E N/T$ and $E X/T$ we
-may replace $U$ by $U^0$ while keeping the selected cuts. Indeed the
-uniform coupling error $e$ excluding the bridge is $o_{L^2}(1)$.
-Its noise sum divided by $T$ is at most $4e^2 k/T$ and the bridge's
-is bounded by $9U^0(T)^2/(4T^2)$. Apply Cauchy–Schwarz and (3) to
-the mixed terms. In $X/T$, integration by parts costs at most $2ae$
-for the coupling error. The bridge has derivative bounded by
-$3|U^0(T)|/(2T)$, so Cauchy–Schwarz against $\sqrt{B/T}$ suffices.
+The proof uses the block curve directly. On a Brownian path $W$ with
+slope $\theta$ give a bin $e=[a,b]$ of length $L\ge1$ the cost
+$$
+ (1+q)\frac{\theta^2L^3}{12}-(1-q)\frac{(W_b-W_a)^2}{L}+2\theta X_e+p ,
+ \qquad X_e=\int_e\Big(\frac{W_a+W_b}2-W_t\Big)\,dt .
+$$
+The least mean cost of tilings per unit length is concave in $(p,q)$. Its
+slope in $q$ at $q=0$ is the loss. So a lower bound at one negative $q$,
+here $q=-9/10$, bounds the loss from above
+([`Profile.curveAt_chord`](../lean/CountCurve/Chord.lean)). With $K$ such that
+every tiling costs at least $-K$ per unit length at $q=-9/10$ and price
+$p'/f$, and equal bins of length $L$ as the trial at $q=0$,
+$$
+ \tfrac9{10}\,d_c(1/L)\le \frac{c^3L^2}{12}-\frac1L+\frac{p'}L+K .
+$$
+Take $L=180$ and $p'=63$. What is left is $K\le0.279$.
 
-For lengths in $[h,2h)$, $h=1,2,4,\ldots\le T$, group starts in
-cells of length $h$. At most one such bin starts in each cell.
-Its contribution to $N$ is bounded by $Y$, the squared oscillation
-of $U^0$ over that cell and the next two, truncated at $T$, divided
-by $h$. On this window $U^0$ runs for at most $9h/2$ units of Brownian time.
-Thus $\Pr(Y>u)\le4e^{-u/9}$. Indeed the maximum rise and fall each
-have the law of the maximum of absolute Brownian motion by reflection
-at the running minimum or maximum. Use the reflection principle and
-the bound $\Pr(Z>x)\le e^{-x^2/2}/2$ for standard normal $Z$, $x\ge0$.
-Charge 81 per selected bin and
-$(Y-81)_+$ for **all** cells, at most $2T+O(\log T)$ over all scales.
-This gives
-$$
- \limsup E N/T\le81/500+72e^{-9}<0.171.
-$$
+**All cuts at once.** Let $t$ be any point of a bin. The increment over the bin is at
+most the largest rises of $W$ on the two sides of $t$ above lines of
+slope $d$, plus $dL$. These two suprema are independent with tail
+$e^{-2da}$. Charge the cost of the bin to its points, evenly. No mesh of cuts is needed.
 
-For the cross term take $r=0.06$ and
-$M_x=\sup_{0\le y\le T}\{U^0(x)-U^0(y)-r|x-y|\}$.
-In either direction the Brownian clock runs at speed at most $3/2$,
-so the supremum on that side is bounded in law by the all-time
-maximum of Brownian motion with drift $-2r/3$, of mean $3/(4r)$.
-Hence $E M_x\le25$. On $I=[l,u]$ the contribution to $-2X$ is
-$$
- a\int_I[2U^0(x)-U^0(l)-U^0(u)]\,dx
- \le a r |I|^2+2a\int_I M_x\,dx .
-$$
-Since $a\sum_I |I|^2\le\sqrt{12TB}$, this bounds $-2E X/T$ by
-$r\sqrt{12 E B/T}+50a+o(1)$. The equal-width trial at this count
-has expected training cost per length at most $a^2(T/k)^2/12$,
-with limit at most $1/6$. Optimality for $B-N+2X$ now gives
-$$
- b\le1/6+0.171+0.06\sqrt{12b}+50(1/50)^{3/2},
-$$
-so $b<0.65$ and (1) gives the claim.
+* Noise ([`noise_point`](../lean/CountCurve/PointPrice.lean)). For $L\in[h,2h]$ take
+  $d=1.927/\sqrt h$. The price $p'/f\ge42$ leaves, per point, an excess with
+  mean at most $0.0217/h$. Sum over $h=1,2,4,\dots$ to get $0.0434$.
+* Cross term ([`cost_bin`](../lean/CountCurve/PointSum.lean)). With slope $r=1/19$,
+  $-2\theta X_e\le|\theta|\int_e A_t\,dt+|\theta|rL^2$, where $A_t$ is the sum of the two
+  rises and has mean at most $1/r$. A tenth of the bias pays for
+  $|\theta|rL^2$ up to $30r^2L$. This gives $19|\theta|+30/361$ per unit length.
+
+With $\theta=c^{3/2}/\sqrt f$ the average with weight $f$ is at most
+$0.0434+19/125+30/361<0.279$.
 
 #### An exclusion through one twelfth
 
@@ -1523,9 +1503,15 @@ $$
  b=\limsup E B/T,\qquad \nu=\limsup E N/T,\qquad
  j=\liminf E\#\{I:|I|\ge16\}/T .
 $$
-These are finite by (4). By (1), $d_c(z)\le b+\nu$. In expectations
-of $N/T$ and $X/T$ use the Brownian clock $U^0$ as in
-[the elementary bound](#an-explicit-range). All bounds on the fitted
+These are finite by (4). By (1), $d_c(z)\le b+\nu$. In $E N/T$ and $E X/T$ we
+may replace $U$ by $U^0$ while keeping the selected cuts. Indeed the
+uniform coupling error $e$ excluding the bridge is $o_{L^2}(1)$.
+Its noise sum divided by $T$ is at most $4e^2 k/T$ and the bridge's
+is bounded by $9U^0(T)^2/(4T^2)$. Apply Cauchy–Schwarz and (3) to
+the mixed terms. In $X/T$, integration by parts costs at most $2ae$
+for the coupling error. The bridge has derivative bounded by
+$3|U^0(T)|/(2T)$, so Cauchy–Schwarz against $\sqrt{B/T}$ suffices.
+All bounds on the fitted
 partition below hold for cuts selected using the entire path.
 
 **Counting large noise increments.** For $h=1,4,16,\ldots$ and
@@ -1677,28 +1663,6 @@ checks the pointwise length inequality in `CountRange.long_bin`. The drawup coun
 trial construction, Brownian area estimate and sample transfer are
 inputs to the argument above.
 
-#### A fixed count fraction without the Airy estimate
-
-**Paper.** For $0<c\le1/25$ we have $d_c(1/180)<0.82<d_c(1)$.
-No independent AI agent has checked this argument. No human has read it.
-
-Take $k/T\to1/180$. Charge 18 on every scale in the
-[drawup count](#an-exclusion-through-one-twelfth), which applies to
-every partition. This gives $\nu\le18/180+R(18)<0.134$.
-In the [elementary bound](#an-explicit-range) take $r=1/16$.
-Use a separate $M_x^-$ for $y\le x$ and $M_x^+$ for $y\ge x$
-in the definition of $M_x$. Bound the difference from the left endpoint
-by $M_x^-+r(x-l)$ and the one from the right by $M_x^++r(u-x)$.
-Each supremum has mean at most $3/(4r)=12$. Thus comparison with
-deterministic equal bins gives, for $a=c^{3/2}\le1/125$,
-$$
- b\le a^2\,180^2/12+\nu+\sqrt{12b}/16+24a .
-$$
-Use $\sqrt{12b}\le(12b+9)/6$ to get $b+\nu<0.82$.
-
-**Lean, conditional.** [CountRange.fixed_bound](../lean/HistogramAIC/CountRange.lean)
-checks the numerical implication from the noise and training bounds.
-
 #### Why removing a small fraction of the bins hurts
 
 **Paper.** For each $c>0$ there is $\eta_c>0$ with
@@ -1803,7 +1767,7 @@ uniformly over the slopes in question. Multiply by $v\ge1/2$ and
 integrate at $P=p_z/v$ to obtain $d_c(z)-d_c(1)\ge K(1-z)$.
 
 Finally the set of $c$ with $1\in Z_c$ is relatively closed by
-continuity and misses $(0,1/25]$ by the fixed fraction proof. The
+continuity and misses $(0,1/25]$ by [the explicit range](#an-explicit-range). The
 computer-assisted bound excludes $(0,1/12]$. If nonempty the set
 has a least element.
 Approach that point from below and choose any minimisers. They stay

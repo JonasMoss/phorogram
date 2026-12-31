@@ -223,8 +223,10 @@ These results are in the local model, on a long interval. The constant for a sam
 * **Greedy splitting with known $f$ does not suffer.** Its cost per unit of length has a limit for every $M$ (**Lean**, [`random_cuts_constant`](../lean/RandomCuts/Main.lean)). The limits stay bounded as $M\to\infty$
   (**Lean**, [`greedyConst_bounded`](../lean/RandomCuts/CalmMain.lean)). In fact one constant $C$ bounds the mean cost by $Cl$ for all $M\ge1$ and all lengths $l\ge1$ (**Lean**, [`greedy_bounded`](../lean/RandomCuts/CalmMain.lean)). Lean gives no value for $C$.
   The same for all cuts at once, without a least length, is on paper (Paper, AI-refereed but the report was not kept, [proof](../notes/why-cart-fails.md#proof-of-b)). No human has read this.
-* **Even a little choice hurts.** Always cut in the middle, then let each cut move by a small share $\varepsilon$ of the bin. From a fixed length, CART with the best pruning gets worse by order $\sqrt\varepsilon$, and greedy splitting with known $f$ gets better by order $\sqrt\varepsilon$
-  (Paper, [proof](../notes/window-cuts.md)). The note says that an AI agent refereed it, but the report was not kept.
+* **Even a little choice hurts.** Always cut in the middle, then let each cut move by at most a share $\varepsilon$ of the bin. CART with the best pruning gets worse by order $\sqrt\varepsilon$, and greedy splitting with known $f$ gets better by order $\sqrt\varepsilon$.
+  Exactly: start from the interval $[0,l]$, for any fixed $l>0$. For all small $\varepsilon$ the mean cost of CART rises by at least $c\sqrt\varepsilon$ and at most $C\sqrt\varepsilon$, and that of greedy splitting falls by at least $c\sqrt\varepsilon$ and at most $C\sqrt\varepsilon$
+  (**Lean**, [`window_cuts`](../lean/WindowCuts/Main.lean)). The constants, and how small $\varepsilon$ must be, depend on $l$, so this says nothing about the cost per unit of length on long intervals. Lean gives no values.
+  The limits of the two changes divided by $\sqrt\varepsilon$ have explicit formulas (Paper, AI-refereed but the report was not kept, [proof](../notes/window-cuts.md#the-theorem)). No human has read this.
 * **For each $M$ there is one limiting constant** for the best pruning, and it is strictly larger than that of the best partition (**Lean**, [`prune_constant`](../lean/RandomCuts/PruneMain.lean), [definitions](../lean/RandomCuts/Prune.lean), [notes](../notes/grow-and-prune.md#results)). Lean gives no size for the difference. No human has read this.
 
 | Cuts offered | CART, best pruning | CART, best price |

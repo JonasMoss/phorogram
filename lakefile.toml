@@ -430,6 +430,16 @@ srcDir = "oracle/lean"
 globs = ["RandomCuts.+"]
 
 [[lean_lib]]
+name = "OneBin"
+srcDir = "oracle/lean"
+globs = ["OneBin.+"]
+
+[[lean_lib]]
+name = "WindowCuts"
+srcDir = "oracle/lean"
+globs = ["WindowCuts.+"]
+
+[[lean_lib]]
 name = "NearZero"
 srcDir = "oracle/lean"
 globs = ["NearZero", "NearZero.+"]

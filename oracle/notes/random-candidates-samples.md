@@ -1,6 +1,6 @@
 # Random candidate cuts: from the Brownian model to samples
 
-*By an AI agent. Proofs on paper and a [simulation](../sim/candidates/samples.cpp). It builds on Theorems 1 and 2 of [the note on the Brownian model](random-candidates.md), not on Theorem 3 or the greedy drafts. A referee, also an AI agent, found the statements correct and two small gaps, in section 3 and in Lemma 3. They are repaired here; the repairs have not been refereed. No human has checked the note, and only Theorem B for equal bins and Proposition D are in Lean.*
+*By an AI agent. Proofs on paper and a [simulation](../sim/candidates/samples.cpp). It builds on Theorems 1 and 2 of [the note on the Brownian model](random-candidates.md), not on Theorem 3 or the greedy drafts. A referee, also an AI agent, found the statements correct and two small gaps, in section 3 and in Lemma 3. They are repaired here; the repairs have not been refereed. No human has checked the note, and only Theorem B for equal bins, Theorem C and Proposition D are in Lean.*
 
 $X_1,\dots,X_n$ are independent draws from a density $f\in H^1[0,1]$, and $m=n^{1/3}$. At each bin there are $M$ fresh uniform candidate cuts, independent of the sample, with $1\le M<\infty$ fixed. The tree may use $f$, the heights are empirical, and $L$ is the integrated squared error. $C_M^{\rm opt}$ and $C_M^{\rm gr}$ are the constants of the Brownian model. Put
 $$J=\int_0^1(f|f'|)^{2/3}dx.$$
@@ -14,6 +14,8 @@ So there are $A_n\to\infty$, depending on $f$, for which $m^2E\,L\to C_M^{\rm gr
 **Lean.** For $k$ equal starting bins this is [`random_cuts_uniform`](../lean/RandomCuts/Starting.lean), and the last sentence is [`random_cuts_samples`](../lean/RandomCuts/Starting.lean). Starting bins of different lengths are not covered. The proof is that of section 2, with one change. Instead of a coupling it uses the central limit theorem for the counts at the finitely many places that a fixed number of rounds can reach. Later rounds gain at most the bias that is left, and that is small because the longest bin shrinks to zero.
 
 **Theorem C (greedy from one bin, linear density).** If $f$ is linear and not constant, greedy splitting from the single bin $[0,1]$ has $m^2E\,L\to C_M^{\rm gr}J$.
+
+**Lean.** Theorem C is [`one_bin_linear`](../lean/OneBin/Main.lean). The proof there is [shorter](random-candidates-monotone.md#7-a-shorter-proof-for-linear-densities) than the one in section 3.
 
 **Proposition D.** Theorem C is false for some densities in $H^1[0,1]$, for every $M$. Let $f=1$ on $[\frac14,\frac34]$ and $f=1+h$ outside, where $h\ge-1$ is smooth on the outer quarters, vanishes at $\frac14$ and $\frac34$, is not zero, and has integral zero over each of the outer quarters. Then greedy splitting from one bin stops at once with probability at least $2^{-M}$, and $m^2E\,L\to\infty$.
 

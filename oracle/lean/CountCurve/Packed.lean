@@ -1,4 +1,4 @@
-import CountCurve.FewBins
+import CountCurve.Meet
 import FewKnots.Menu
 
 /-! # The largest number of bins
