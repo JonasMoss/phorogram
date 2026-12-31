@@ -2,7 +2,9 @@
 
 See [the information threshold theorem](information-theorem.md) for the main statement, proof dependencies and open questions.
 
-Draft proof, pending review and Lean verification. Extends [the fixed Haar calculation](wavelet-oracle.md) and [issue 8](https://github.com/JonasMoss/phorogram/issues/8).
+**Paper.** An AI agent [refereed the proof](../reviews/translated-haar-referee.md) and found it correct. The repairs are included. No human has read it. For menus of finite trees the two inputs are in **Lean**: [`geometry_probability`](../lean/HaarRisk.lean) and the entropy bound in [Graph.lean](../lean/Information/Graph.lean). The step over all origins is on paper only. Extends [the fixed Haar calculation](wavelet-oracle.md) and [issue 8](https://github.com/JonasMoss/phorogram/issues/8).
+
+**What it does not say.** The constant below, about 0.686, is a floor for shifted trees. It is not the risk of the fixed dyadic tree, which is about [0.722 numerically](split-constants.md). Whether the best shift does better than the fixed tree in the limit is open. The limit is also slow. In the referee's simulation for $f=\frac12+x$ at $n=10^6$, the best of 200 shifts averaged 0.496 and the mean over shifts was 0.622 (**Simulation**, 12 samples).
 
 ## Claim
 
@@ -15,7 +17,9 @@ $$
 
 Here retention means using the empirical coefficient. This covers optimal histogram pruning. Only full interior nodes enter the proof, so for clipped trees one can first split at the origin and complete boundary details separately. No periodic smoothness is needed.
 
-The same bound holds for selection from any deterministic menu of complete binary interval trees with child fractions in $[\eta,1-\eta]$, fixed $0<\eta\le1/2$, and log menu size $o(n^{1/3})$. Trees may depend on n. Finite trees can be extended by bisection. One can also condition on an independent random menu. This covers fixed-ratio longest-interval refinements in any order. It does not automatically cover arbitrarily unbalanced random fractions, averaging fits or a tree trained on the same observations.
+The same bound holds for selection from any deterministic menu of complete binary interval trees with child fractions in $[\eta,1-\eta]$, fixed $0<\eta\le1/2$, and log menu size $o(n^{1/3})$. Trees may depend on n. Finite trees can be extended by bisection. For an independent random menu whose log size divided by $n^{1/3}$ tends to zero in probability, restrict to log size at most $\delta_nn^{1/3}$ with $\delta_n\to0$ slowly and condition. The bound is uniform over balanced trees and the loss is nonnegative. This covers fixed-ratio longest-interval refinements in any order. It does not automatically cover arbitrarily unbalanced random fractions, averaging fits or a tree trained on the same observations.
+
+The infimum over origins is measurable. For fixed kept nodes the loss is left-continuous in the origin, except at countably many origins where a clipped cell degenerates. So a countable set of origins suffices.
 
 ## Concentration on a band
 
@@ -70,4 +74,4 @@ Nonnegativity transfers the high-probability bound to expectation. Send a down t
 
 A finite realized tree with m leaves has m-1 orthonormal contrasts plus the constant. They span the leaf step functions by dimension. If nested refinements have vanishing mesh, their union spans a dense subspace of L². Learning the splits from the same observations preserves these geometric statements pathwise while changing the distribution of the empirical coefficients. The union of all possible trees is a redundant dictionary.
 
-A single global phase is inexpensive to search statistically. A local choice in each of order $n^{1/3}$ blocks can instead give exponentially many trees, precisely where the union bound stops proving the same conclusion. This is a possible route around the proof, not a sufficiency theorem.
+A single global phase is inexpensive to search statistically. A local choice in each of order $n^{1/3}$ blocks can instead give exponentially many trees, precisely where the union bound stops proving the same conclusion. Local choice does beat this floor (**Lean**, [`layout_separation` and `adaptive_separation`](../lean/HaarRisk/Aggregate.lean)).
