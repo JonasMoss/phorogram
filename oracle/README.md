@@ -15,6 +15,7 @@ Each entry covers one topic and can be read alone. More are planned in
 For a fixed number of bins, see the [handoff on fitted splits and heights](note/fixed-bin/README.md)
 for the cube-root limit, ties, sharp rates and multiscale examples.
 - [Greedy splitting when the density is known](entries/greedy.md): what is lost by never taking back a cut
+- [Histogram trees grown from the data](entries/fitted-trees.md): when CART has the rate $n^{-2/3}$, and why pruning cannot repair its cuts
 - [Matching the oracle from the sample](entries/attainment.md) explains when a pilot recovers the oracle risk, and why the number of bins can still differ
 
 ## Manuscripts
@@ -80,7 +81,8 @@ The [recursive split dictionary results](notes/recursive-phase.md) include the G
 comparison with equal bins, the two-generation bound and the open question
 for growth from one long interval.
 
-These are **unrefereed drafts** with separate numerical checks.
+The [entry on fitted trees](entries/fitted-trees.md) has the results. These are its sources, written
+proofs refereed by AI agents, with separate numerical checks.
 
 * [Allowed bins](notes/allowed-bins.md) treats neighbouring widths and constant
   penalties. [Pruning a prescribed hierarchy](note/priced-trees.pdf) studies a

@@ -19,7 +19,7 @@ Each cut is the best one now, but it is never taken back. How much is lost again
 * **It is open whether $0.29$ is one number.** It could be a tiny wave in $\log n$. Simulations put its first harmonic below about $3\cdot10^{-5}$.
 
 This is a benchmark, not an estimator, because it uses $f$. A tree that has to learn its cuts from the sample behaves differently. Even with perfect pruning, CART has the
-rate $n^{-2/3}$ only if its leaves are forced to have width of order $n^{-1/3}$ ([note](../note/cart-width.tex)).
+rate $n^{-2/3}$ only if its leaves are forced to have width of order $n^{-1/3}$ ([fitted trees](fitted-trees.md#1-all-cuts)).
 
 ## Setting
 
