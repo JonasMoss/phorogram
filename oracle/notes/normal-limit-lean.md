@@ -1,5 +1,7 @@
 # The normal limit in Lean: windows, flat intervals, rest
 
+**Update.** Both missing parts are proved in Lean now ([`Rest.armSmall`](../lean/TameBins/NormalLimitAll.lean), [`flat_compare`](../lean/TameBins/FlatTheorem.lean)), and so is [`normalLimit`](../lean/TameBins/NormalLimitAll.lean) without hypotheses. The status below is that of these files alone.
+
 By an AI agent. Status: `NormalLimit` (in `lean/TameBins/Goals.lean`) is reduced in Lean to **two** statements on single pieces of the line: `ArmSmall`, on one-sided neighbourhoods of the special points and of $\pm\infty$, and `FlatCompare`, on flat intervals. Both are hypotheses of the theorem below, and are not proved in the files of this note. The limit in the windows, the windows themselves (`WindowClose`) and the assembly are proved here, the limit on the flat intervals (`FlatLimit`) is proved in [flat-rayleigh.md](flat-rayleigh.md), part A. This note has not been refereed, but sections 2 to 4 and 6 to 8 are checked by Lean without `sorry` and with the three standard axioms only.
 
 ```

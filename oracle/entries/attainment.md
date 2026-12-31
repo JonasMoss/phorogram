@@ -169,6 +169,8 @@ The [paper proof](../notes/two-theorems.md) uses another [pilot from counts](../
 
 ## 4. Risk and bin counts answer different questions
 
+The counts of the oracle itself are in [What the best partition looks like](best-partition.md).
+
 **Lean** ([`uniform_rule`](../lean/Uniform/Rule.lean), [`FittedRule`](../lean/SharpCount/ContentsRules.lean)).
 Choose a free fit to the cross-validated spline within $n^{-3}$. One such rule works for every fixed
 $H^1[0,1]$ density and gives the following limits almost surely along an iid sequence.

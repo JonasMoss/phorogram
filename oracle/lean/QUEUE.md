@@ -12,7 +12,7 @@ IDs starting with B, T, G, C, A, W and S stand for the entries. L is for claims 
 
 **The rule.** Every claim in the entries should be in Lean in the end, except perhaps bounds that rest on large numerical searches. When a row is done, delete it here and put the declaration in the entry. When a row turns out to be wrong or much harder, say so here.
 
-**Running now.** S5. Done so far: S3, L8 up to refinements, most of B9, L18, L22, L24, most of L21, S6, A3, C6 for equal grids, S4 and parts of S3 and S5, 11 claims from the audit, most of Z7, A5, T10, C8, B6 on most of the range, S1, A4, S2 for piecewise Lipschitz $f'$, W6, W7 for samples, C5, T7c, T2, T13 up to three numerical bounds, G6, most of G7, W3, W10, T7b, T12, T6, C4, B8, B12, most of B13, T9, G12, case 1 of G10 and case 2 for linear densities, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F3 for a unique regular optimum, F7, B1, G3, C2, B2, W2 and A1.
+**Running now.** S5; L12; `Survey.lean`; the oracle for weighted losses. Done so far: S3, L8 up to refinements, most of B9, L18, L22, L24, most of L21, S6, A3, C6 for equal grids, S4 and parts of S3 and S5, 11 claims from the audit, most of Z7, A5, T10, C8, B6 on most of the range, S1, A4, S2 for piecewise Lipschitz $f'$, W6, W7 for samples, C5, T7c, T2, T13 up to three numerical bounds, G6, most of G7, W3, W10, T7b, T12, T6, C4, B8, B12, most of B13, T9, G12, case 1 of G10 and case 2 for linear densities, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F3 for a unique regular optimum, F7, B1, G3, C2, B2, W2 and A1.
 
 ## Shared machinery
 

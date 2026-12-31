@@ -32,7 +32,7 @@ budget. [FullCount](../lean/GridH1/FullCount.lean) proves both statements.
 A comparable theorem allowing zeros and the general pilot comparison
 remain open.
 
-**Lean update for the linear oracle.** The [middle proof](grid-middle-lean-plan.md)
+**Lean update for the linear oracle.** The [middle proof](../lean/GridMiddle/Main.lean)
 reaches $n^2/(\log n)^{21}$, hence every fixed power strictly between
 $n$ and $n^2$. The [quadratic proof](grid-quadratic.md) gives order
 $n^{2/3}$ for every fixed $D>0$ and $G\ge Dn^2$, including $G=n^2$.
@@ -59,7 +59,7 @@ bounds the expected supremum of the largest occupied count over all
 grid sizes by $C_f n^{2/3}$, even for the uniform density. Thus both
 extremal means have order $n^{2/3}$ for nonuniform densities throughout
 $G\ge Dn^2$.
-For strictly positive $H^1$ densities the [strict merging proof](grid-h1-strict.md)
+For strictly positive $H^1$ densities the [strict merging proof](../lean/GridH1/AllUpper.lean)
 gives the least-count mean upper bound
 $C_f\min\{G,n^{4/15}G^{1/5},n^{2/3}\}$ for every grid size. The matching
 lower bound is formalized in particular on

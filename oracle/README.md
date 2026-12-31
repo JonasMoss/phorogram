@@ -9,6 +9,7 @@ Each entry covers one topic and can be read alone. More are planned in
 [CONSOLIDATION.md](../CONSOLIDATION.md).
 
 - [The best partition for the sample](entries/oracle-loss.md): what hindsight gains, and how many bins or allowed edges it takes
+- [What the best partition looks like](entries/best-partition.md): the number of its bins, what is in them, how random this is, and what a grid changes
 - [Least width and price per bin](entries/width-and-price.md): what it costs to choose the bins by their fit to the data
 - [Choosing the number of fitted bins with a corrected AIC](entries/bin-number.md): how much a fit flatters itself, and when a correction does as well as hindsight
 

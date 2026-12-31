@@ -2,7 +2,7 @@
 
 $X_1,\dots,X_n$ iid with density $f\in H^1[0,1]$. $H$ runs over histograms with empirical bin masses and knots in $\{i/G\}$. $L=\int(H-f)^2$. $m_G^-\le m_G^+$ are the extreme numbers of occupied bins among exact minimizers. $T=n^{1/3}$. $g=f'$. A *cell* is a grid cell, a *site* is a grid point.
 
-**Status.** New. Sections 2 and 3 (Theorems A and B, Corollary A'') are verified in Lean, `oracle/lean/GridGeneral`: `grid_critical_risk`, `grid_pilot_risk`, `grid_critical_count`. Theorems D1 and D3 in section 5 were read by a referee, who repaired details in both. The repaired steps 1 to 4 of 5.3 and the quotation of the blocks at the start of 5.1 had one further partial reading. The rest of section 5 is open or heuristic, as marked. No human has read any of it. The Lean blocks in section 6 elaborate, with `sorry`. Marks: **[P]** proved here, **[Q]** quoted, **[H]** heuristic.
+**Status.** New. Sections 2 and 3 (Theorems A and B, Corollary A'') are verified in Lean, `oracle/lean/GridGeneral`: `grid_critical_risk`, `grid_pilot_risk`, `grid_critical_count`. Theorems D1 and D3 in section 5 were read by a referee, who repaired details in both. The repaired steps 1 to 4 of 5.3 and the quotation of the blocks at the start of 5.1 had one further partial reading. The rest of section 5 is open or heuristic, as marked. **Update:** For the least count the order is now proved in Lean on every grid, for every positive nonuniform density in $H^1[0,1]$ ([`grid_count_full`](../lean/GridH1/FullCount.lean), by another route: [count-upper-gap.md](count-upper-gap.md)). No human has read any of it. The Lean blocks in section 6 elaborate, with `sorry`. Marks: **[P]** proved here, **[Q]** quoted, **[H]** heuristic.
 Quoted notes: [sharp-risk-lean.md](sharp-risk-lean.md) (all of it is now verified in Lean, `SharpRisk`), [grid-law.md](grid-law.md) and [tolerance.md](tolerance.md) (refereed).
 
 ## 1. Results
@@ -33,11 +33,11 @@ In general $\Psi(\lambda)\le\liminf\mathbb Em_G^-/T\le\limsup\mathbb Em_G^+/T\le
 The upper bound $m_G^-\le Cn^{4/15}G^{1/5}$ is known up to $n^2$ [Q, tolerance.md, see the start of 5.1 for general linear $f$]. **So the order of $m_G^-$ is now known up to $n^{8/9}$, and again at $G\asymp n^2$ (where it is $n^{2/3}$).** In between the bounds differ by at most $n^{1/30}$ and a logarithm (at $G=n^{4/3}$). The old lower bound was $n^{5/12}/\log$ throughout.
 
 **Theorem D3 (zeros) [P, by the proof of Proposition 4 of grid-law.md].** *Checked by a second reader, no human has read it. The upper bound for $\alpha<2$ is verified in Lean, in mean (`grid_upper_zero`, `grid_upper_power` in `GridH1/ZeroOrder.lean`). The lower bound is verified for every nonuniform $f\in H^1[0,1]$, with no condition on the zeros (`grid_lower_mean` in `GridH1/SpotOrder.lean`). The upper bound for $\alpha\ge2$ is not in Lean.* Let $f\in H^1$ be positive except at finitely many points $z$, and near each let $c|x-z|^\alpha\le f\le C|x-z|^\alpha$, $|f'|\le C|x-z|^{\alpha-1}$ with $\frac12<\alpha<2$. Then $m_G^\pm\asymp n^{4/15}G^{1/5}$ with probability tending to one, uniformly for $T\le G\le C_0n^{3/4}$ (for $G/T$ bounded the order is $T$).
-For $\alpha\ge2$ the same holds for $T\le G\le n^{\gamma_\alpha-\epsilon}$, for every $\epsilon>0$, where
+For $\alpha\ge2$ the same holds for $T\le G\le n^{\gamma_\alpha-\epsilon}$, for every $\epsilon>0$ (the case $\alpha<2$ is in Lean for $T\le G\le n^{3/4}$, [`grid_count_order_zero`](../lean/GridH1/SpotOrder.lean); a hand calculation, not written out, suggests that $\gamma_\alpha$ can be raised to $\frac{4\alpha+10}{7\alpha+10}$), where
 $$\gamma_\alpha=\frac{49+16\alpha}{42+33\alpha}\in\bigl(\tfrac{16}{33},\tfrac34\bigr],\qquad\gamma_2=\tfrac34,\qquad\text{is the solution of }\ 1-\bigl(\tfrac43-\gamma\bigr)\frac{3(1+\alpha)}{1+4\alpha}=\frac4{15}+\frac\gamma5 .$$
 The power may differ from zero to zero. Then $G$ has to satisfy the condition for each of them.
 
-**What is still open** is in sections 5.2, 5.4 and 5.5: the order for $n^{8/9}\ll G\ll n^2$, reduced to one lemma; the constant for $T\ll G\ll n^{3/4}$, reduced to two; a sharp condition on the zeros.
+**What is still open** is in sections 5.2, 5.4 and 5.5: the constant for $T\ll G\ll n^{3/4}$, reduced to two; a sharp condition on the zeros.
 
 **Lean advice in one paragraph.** Theorem A costs little: the only real work is to restate `block_limit` and `average_limit` for a general cell width. Theorem B is a medium project and needs no chaining. The order $n^{4/15}G^{1/5}$ for *Lipschitz* $f$ is mostly a change of constants in `GridCounts`. **For $f\in H^1$ only, one new hard lemma is needed** (section 4.4).
 
@@ -324,7 +324,9 @@ So the expected number of surviving chains tends to $0$ for $N\le\eta'J_w/\log(2
 
 **What to referee first.** Lemma D4(1), the union over fractions and the use of Lemma 1 at a set of small intervals. Then Lemma D2(b), the runs.
 
-### 5.2 What is missing between $n^{8/9}$ and $n^2$
+### 5.2 What is missing in this proof between $n^{8/9}$ and $n^2$
+
+*The order itself is proved now, see the status at the top. The missing lemma below is no longer needed for it.*
 
 *Update.* [fine-grid-counts.md](fine-grid-counts.md) removes the logarithms of Theorem D1 (Theorem F there, refereed). The gap is now a factor of at most $n^{1/30}$. It also localizes the missing lemma to windows close to the ends of bins that are not long (Lemma M there).
 

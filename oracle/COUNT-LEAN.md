@@ -426,7 +426,7 @@ The count and the contents almost surely are **oracle_count_ae** and **oracle_co
 
 **Equal spacing** (`oracle/lean/EqualSpacing`, check with `lake env lean oracle/lean/EqualSpacingCheck.lean`, proof in [equal-spacing.md](notes/equal-spacing.md)). Let $W$ be seen at times with periodic gaps $g_i\ge0$ of mean $\bar g$, and let the number of steps be geometric. **equal_spacing**: the expected maximum over the times, averaged over the starting point in the period, is at most its value for equal gaps $\bar g$. **swept_le**: the same for the mean length of $\bigcup_k(B-W_{t_k})$, for every $B$ of finite measure. The limit for a long path, a loss of at least $\gamma\sqrt{\bar g}$, is proved on paper only.
 
-The variance of the count for a general $f\in H^1[0,1]$, and the sharp limit of the count for densities on the line, are not proved in Lean.
+The variance of the count for a general $f\in H^1[0,1]$ is not proved in Lean. The sharp limit of the count on the line is, under a tail condition (`line_count_law`).
 
 ## Targets and order
 

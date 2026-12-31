@@ -1,6 +1,6 @@
 # Variance and central limit theorem for the bin count
 
-Track D of the [count plan](count-plan.md). Notation as in [count-law.md](count-law.md).
+Notation as in [count-law.md](count-law.md).
 
 **Status.** Written proofs. Refereed by two other agents ([A](../reviews/variance-referee-a.md): sections 1 to 5, [B](../reviews/variance-referee-b.md): sections 6 to 10).
 Their points are repaired below. Both referees reread the repairs and found them correct. **Nothing is formalized.** Theorems 1 to 3 use only the
