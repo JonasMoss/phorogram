@@ -11497,7 +11497,9 @@ $$
  =\rho\qquad(0<p<\infty).
 $$
 This rate also determines the [best local errors](#sharp-errors-for-local-estimates)
-and the terminal errors.
+and the terminal errors. The
+[conditional distribution](#the-limiting-spread-on-a-failed-block)
+explains the different prefactors for probability and spread.
 A second AI agent reviewed
 the argument. No human has read this.
 
@@ -11949,6 +11951,418 @@ the loss is nonnegative. Average over $T=k+n+120+mk$ and
 telescope to replace $E D_k(T)$ by $khP_G$. This bounds each error below
 by $e^{-2CK^2}a_{n+31}(K)/2$, as required.
 A second AI agent reviewed the proof. No human has read this.
+
+#### The limiting spread on a failed block
+
+**Theorem (Paper).** For the [continuous cell law](#the-exact-exponential-rate-for-local-estimates)
+there are $C,\lambda>0$ and $0<\sigma<\rho$ such that
+$$
+ a_r=C\rho^r+O(\sigma^r),\qquad
+ q_r=(\lambda C r+C')\rho^r+O(\sigma^r)
+$$
+for some real $C'$. Conditional on $A_r>0$, the law of $r A_r$
+converges to the exponential of rate $\lambda$, with convergence
+of every positive moment. Thus for each fixed $p>0$,
+$$
+ E A_r^p\sim C\lambda^{1-p}\Gamma(p+1)r^{1-p}\rho^r .
+$$
+Two other AI agents reviewed the argument. No human has read this.
+
+The idea is to find a stretch where every optimal path must
+use one of two connections. A random shift between the two
+scores then lets us multiply the spreads on the two sides
+exactly after integration. We need these stretches to occur
+often enough even when we weight the data by the spread.
+
+**A pair of preferred sites in each layer.** For use below,
+fix two adjacent starts and two adjacent ends in a bounded
+block. Let $m$ be the number of sites from the first start
+to the last end inclusive, with $m-2\ge400$. Write $m-2$ as a sum
+of gaps $p_j\in\{20,21\}$ using $\lfloor(m-2)/20\rfloor$ gaps.
+Place pairs of preferred sites at the partial sums (including
+zero) and one site later. Work in raw cost units with cubic term $p^3h^2/6$.
+Set the preferred heights on layer $j$ to a common value $w_j$,
+where $w_0=-1$ and $w_j+w_{j+1}=-(3p_j^2+1)h^2/6$ with
+$p_j$ the outgoing gap. Set all other heights between the pairs to a
+sufficiently large positive number. Such a configuration is in the support
+since the Brownian endpoint at the start of the first
+preferred cell can be near zero and all subsequent endpoints
+can be higher than every prescribed minimum. Heights before
+or after this span do not affect its mixed difference.
+An optimum between the prescribed ends must visit only preferred
+sites by taking the other heights sufficiently high, and must
+use one site per layer by the gap bounds. For a step of length
+$p_j+c-b$ between members $b,c\in\{0,1\}$ of successive layers,
+the change from the cost at $p_j$ is exactly $p_j h^2|c-b|/2$.
+Thus the constant choices win and any change costs strictly
+more. Continuity gives a positive lower bound on the absolute
+mixed difference on a bounded open set of positive probability. Take
+$K$ large enough for these finitely many constructions.
+
+**A mark at a fixed site.** Take spacing $L=1500$ or $1501$.
+At each of a set of candidate sites $z$ at this spacing use
+the [two-cell connection](#two-sided-bounds-on-the-common-cut-rate)
+with exceptional sites $z,z+1$.
+The two entrance sites are $z-32,z-31$ and the exits are
+$z+32,z+33$. Require all drops and rises on $z-80,\ldots,z-1$
+and $z+2,\ldots,z+81$ to be at most $K$. Call these the
+neighbouring bounds. Take $K$ sufficiently large, fixed throughout.
+
+Conditional on all cells except the two exceptional cells, if the
+neighbouring bounds hold, thin the connection event to have
+measure exactly $c_K\,dy$ on $[-960K,960K]$ and zero elsewhere
+for the connection score difference $y$. Indeed change variables
+from the two exceptional cell pairs to
+$(y,D_{z+1},X_z,X_{z+1})$. The density on the indicated interval
+times the three unit intervals in the connection argument is at
+least $c_K$. Accept there with probability $c_K$ divided by this
+density, using an independent private uniform for each candidate.
+Otherwise leave the candidate unmarked. A mark forces the
+connection as before. Its decision uses only the two cells, their
+two neighbouring stretches and the private draw.
+
+Write $\nu_r=A_r\Pr/a_r$, retaining independent auxiliary draws.
+For candidates at least 700 sites from each end, with at least
+$r/L-O(1)$ candidates, we have for some $c>0$
+$$
+ \nu_r(\text{no mark})\le C_0 e^{-cr}.
+$$
+Here and below a fixed number of missing candidates at the ends
+costs only a change of constant.
+
+**Proof of the mark estimate.** At a candidate $z$ consider the
+window $z-500,\ldots,z+499$. Condition on all data outside.
+Require the 80 cells immediately outside either end to be bounded
+by $K$. These exterior guards are disjoint across windows.
+Write $\alpha,\gamma$ for the two exterior block spreads.
+The conditional expectation of $A_r$ is at most $8.4\alpha\gamma$
+by using the first 32 window cells as a
+[bridge](#multiplying-disagreements-across-a-short-bridge) and bounding the
+remaining block's spread by $\gamma$.
+
+For a lower bound with the mark imposed, pick an adjacent pair
+of columns of the left exterior block whose differences have
+range at least $\alpha/31$ over the rows, and similarly two rows
+on the right giving a range at least $\gamma/31$. These choices
+may depend on the exterior data. From the left selected pair
+advance by 64 to obtain the first two sites of an intermediate
+core ending at $z-32,z-31$. Put a second intermediate core
+starting at $z+32,z+33$ and ending at the selected right pair
+less 64. In each intermediate core the distance from first site
+to penultimate site lies between 404 and 436.
+By the preferred-layer construction, each has a bounded event
+of fixed positive probability and absolute mixed difference
+bounded below by a positive constant for the specified pairs.
+Impose those events and bound the remaining 30 cells immediately
+before $z$ and 30 cells after $z+1$ by requiring drops and rises
+in $[1/2,1]$. The neighbouring bounds for the central mark hold.
+Impose the two exterior connections and the central mark.
+Given the exterior and intermediate cores, the three shift
+densities have fixed positive lower bounds on $[-960K,960K]$.
+Indeed for the central mark condition on its neighbouring cells,
+including the 60 extra cells just specified, before integrating its
+two exceptional cells. The two other connections use disjoint
+additional cells.
+
+Integrate over the shifts to get a conditional lower bound
+$c'\alpha\gamma$ on $E[A_r{\bf1}_{\rm mark}\mid\text{outside}]$.
+For this lower bound one can keep just two outside starts and
+ends attaining the chosen ranges, then use the repeated overlap
+calculation. Only the left exterior map's range and the right
+exterior map's active interval must be bounded, which follows
+from the exterior guards. The extra construction serves only
+to lower bound the probability of the original mark.
+
+Thus under $\nu_r$ each candidate with bounded exterior guards
+has conditional mark probability at least a fixed positive
+constant, given everything outside its window. The probability
+under the original law that more than half the guards' pairs
+are unbounded is at most $e^{-Cr}$ for any prescribed $C$ if
+$K$ is sufficiently large, by independence and a union bound.
+This remains exponentially small under $\nu_r$ by
+Cauchy–Schwarz, $A_r\le A_{79}$ on the first 79 cells, and
+$a_r\asymp\rho^r$. Condition on the exterior guards and expose
+the windows in order. The same conditional lower bound holds by
+averaging over the other unexposed data. This proves the estimate.
+
+Also
+$$
+ \Pr(A_r>0,\ \text{no mark})\le C_1(\rho e^{-c_1})^r
+$$
+for some $c_1>0$. Take $\delta=e^{-cr/2}$. For $A_r>\delta$
+use the preceding estimate multiplied by $a_r/\delta$.
+For small positive spreads we have
+$$
+ \Pr(0<A_r\le\delta)
+ \le C_2\delta\sum_{j=0}^{r-1}q_j q_{r-1-j}
+ \le\delta\exp(r\log\rho+o(r)).
+$$
+When $A_r>0$ the two optimal paths in its positive
+terms are disjoint, since a meeting would allow a swap.
+By the [boundary argument](#a-boundary-criterion), some site
+$j$ has a different coefficient on its minimum in the two
+path sums. Reveal all cells except $j$, then its increment
+$x$. For each endpoint pair the optimum as a function of
+the drop at $j$ is a maximum of at most 65 affine functions,
+one per slope in $h\{0,1,\ldots,64\}$. For fixed endpoints
+and four choices with a nonzero slope difference, the allowed
+interval has length at most $\delta/h$. There are only
+constantly many choices. The conditional density of the drop
+at $d\ge\max(0,-x)$ is
+$$
+ (2/h)(2d+x)\exp[-2d(d+x)/h]\le C(1+|x|).
+$$
+Both subblocks on either side of $j$ must fail, independently
+of each other and of $x$. Integrate and sum to obtain the
+bound. For the exponential estimate use
+$q_j\le C_t t^j$ for each $t>\rho$.
+
+**Splitting at marks.** Fix $b\in\{0,\ldots,L-1\}$ and
+$r=nL+b$, $n\ge1$. Put candidates at $L,2L,\ldots,(n-1)L$.
+For $t\ge0$ set $S_r(t)=E(A_r-t)_+$. Use four series
+$H_b,F,M,G_b$ in the variable $z$ with powers $z^n$, $n\ge1$.
+Their coefficients are expectations of $(W-t)_+$ multiplied by
+the specified event indicators, as follows. All indices in
+each block start at zero. Require no mark at the internal
+candidate sites in each case, and at an end described as bounded
+require the first or last 80 cells to obey the bound $K$.
+
+* $H_b$ uses length $r$, neither end bounded, $W=A_r$.
+* $F$ uses length $nL$, the right end bounded. Use the first two
+  columns of the last strip, with $W$ the range of their
+  difference across all rows.
+* $M$ uses length $nL-2$, both ends bounded. Take the last two
+  rows of the first strip and first two columns of the last.
+  Use $W$ equal to their absolute mixed difference.
+* $G_b$ uses length $r-2$, the left end bounded. Take the last
+  two rows of the first strip, with $W$ the range of their
+  difference across all columns.
+
+Internal candidates are $jL$ for $H_b,F$ and $jL-2$ for
+$M,G_b$, always $1\le j<n$. Thus except for the prescribed
+end bounds the no-mark constraints are the same as in the two
+preceding estimates. In particular these series and their right
+derivatives in $t$ converge absolutely on a disk of radius
+strictly larger than $R=\rho^{-L}$, uniformly on its closed
+subdisks for $t\ge0$. Indeed $W\le A$ for the corresponding
+block, and the negative right derivative uses
+$\mathbf{1}_{W>t}$.
+
+With $c=c_K$ we claim the identity of series
+$$
+ \sum_{n\ge1} S_{nL+b}(t)z^n
+ = H_b(z,t)+\frac{cF(z,t)G_b(z,t)}{1-cM(z,t)} .
+$$
+Fix the exact set of marks and delete the two exceptional cells
+of each mark. The remaining blocks have precisely the lengths
+and end conditions above. All other candidate decisions occur
+within individual blocks, since the spacing exceeds their
+neighbourhood size. In particular the 30 cells between each
+entrance pair and the exceptional cells remain in the left
+block and the 30 between the exceptional cells and the exits
+remain in the right one. Their boundedness is already included
+in the 80-cell conditions. The score of each remaining segment
+uses only its own cells. Conditional integration of the two
+deleted cells supplies $c\,dy$ regardless of the other data
+satisfying these conditions. The additive score common to
+the two connections cancels in the mixed differences.
+
+Before integration the score uses only
+the two channels at each mark. Start with the interval between
+the extreme left row differences, then translate by the first
+shift, apply the next matrix map, and so on. These maps are
+monotone, so even though the initial rows give a finite set of
+inputs its two extremes suffice. At the final block, the largest
+variation of a difference between two output columns is the
+length of overlap with the interval between the two extreme
+breakpoints. Indeed each column pair retains precisely the
+part between its breakpoints, so the extreme pair gives the
+maximum. The resulting length is exactly the full spread.
+
+For intervals $I,J$, integration over a shift $y$ gives
+$$
+ \int_{\mathbb R} (|(I+y)\cap J|-t)_+\,dy
+   =(|I|-t)_+(|J|-t)_+ .
+$$
+This follows by shortening both intervals at their right ends
+by $t$ before applying Fubini. Every relevant shift is in
+$[-960K,960K]$ by the end bounds, including for an interval
+after any number of previous maps since its image is contained
+in the range of its last map. Integrate the shifts from right
+to left to obtain exactly one factor $c$ for each mark and one
+of the displayed coefficients for each block. This proves the
+series identity, including the first term when there is no mark.
+
+**The pole and the limit.** At $t=0$ the first coefficients of
+$F,M,G_b$ are positive by the same preferred-layer construction
+on the indicated adjacent pairs, with $K$ enlarged if necessary.
+The distance from the first to the penultimate preferred site
+can always be a sum of 20 and 21. For a pair inside a block set
+the first preferred minimum below zero and choose the surrounding
+cell endpoints sufficiently high. Only finitely many lengths
+are used here. Since $a_r\asymp\rho^r$, the series on the left
+has radius $R$ and tends to infinity as $z\uparrow R$. Hence
+$cM(R,0)=1$, with a simple root of $1-cM$ there by positivity.
+There are no other zeros on $|z|\le R$. Equality in the
+triangle bound on the circle requires the positive first term
+to have positive real phase.
+
+For some $R_1>R$ and all small $t\ge0$ the only zero inside
+$|z|\le R_1$ is still simple, real and positive, say $R(t)$,
+by uniform convergence and isolation of zeros. It has
+$R'(0+)=-M_t(R,0+)/M_z(R,0)>0$. Right derivatives at small
+$t$ obey the analogous formula and converge to that at zero,
+by the uniform series bounds and continuity from the right
+of the probabilities $\Pr(W>t,\ldots)$ at zero.
+Taking out the simple pole gives
+$$
+ S_{nL+b}(t)=D_b(t)R(t)^{-n}+O(R_1^{-n}),\qquad
+ D_b(t)=\frac{F(R(t),t)G_b(R(t),t)}
+                    {R(t)M_z(R(t),t)}>0 .
+$$
+The error and its right derivative are both $O(R_1^{-n})$
+uniformly. Indeed the difference from $D_b(t)/(1-z/R(t))$
+is analytic through the pole. Apply Cauchy's coefficient
+formula on $|z|=R_1$, differentiating the integral from the
+right using the same uniform bounds.
+
+At $t=0$ this gives the stated expansion for $a_r$ on each
+residue class. The negative right derivative gives that for
+$q_r$ with $\lambda=R'(0+)/(LR)>0$. The constants at different
+residues agree by using both coprime spacings $1500,1501$.
+Indeed every pair of residue classes for the two spacings
+has an infinite intersection. Compare the leading coefficients
+there, then the constant term in the linear polynomial.
+Enlarge $\sigma<\rho$ if needed to take a common error bound.
+
+Finally evaluate the negative right derivative at $t=x/r$.
+For fixed $x\ge0$ the leading term divided by $q_r$ tends to
+$e^{-\lambda x}$ since $n\log(R(x/r)/R)\to\lambda x$.
+For $0\le t\le t_0$ with $t_0$ fixed small, the same estimate
+bounds $\Pr(A_r>t)/q_r$ by $C_2e^{-c_2rt}$ using
+$R(t)\ge R(1+c_3t)$. For the remaining tail use Cauchy–Schwarz
+with $E A_r^{2p}\le (E A_{79}^{2p})q_{r-79}=O_p(q_r)$ and
+the exponential bound at $t_0$. This proves convergence of
+every positive moment and the stated formula.
+
+#### Faster convergence of the ordinary finite means
+
+**Theorem (Paper).** For the same law there is a real constant
+$b_\infty$ and some $0<\sigma<\rho$
+such that
+$$
+ b_n=nhP_G+b_\infty+O(\sigma^n).
+$$
+In particular the error in $b_{n+k}-b_n$ as an estimate of $khP_G$
+is $O(\sigma^n)$ uniformly over $k\ge1$. Thus cancellation
+gives a strictly faster rate for the means than for the
+[two terminal bounds](#sharp-errors-for-local-estimates).
+The argument supplies no useful numerical prefactor at $n=880$.
+Two other AI agents reviewed the proof. No human has read this.
+
+**A signed renewal.** At $t=0$ repeat the [mark decomposition](#the-limiting-spread-on-a-failed-block)
+with the signed mixed difference in place of the spread. Use rows
+0 and 1 and columns $r-2,r-1$ of the full boundary matrix.
+In each of $H_b,F,M,G_b$ retain just the corresponding first
+two outside starts or last two outside ends where applicable.
+Use the signed difference
+$\Delta(C)=C_{00}+C_{11}-C_{01}-C_{10}$ of each two by two
+matrix. The absolute values of these new coefficients are bounded
+by the old ones. The same renewal identity holds with all four
+series signed. Indeed the orientation of each matrix map is the
+sign of $\Delta(C)$, since its value at $+\infty$ minus its
+value at $-\infty$ is $\Delta(C)$. Thus the signed output
+difference is the overlap length times the product of the signs.
+A zero difference gives zero throughout.
+
+Both signs occur with positive probability for the first
+coefficient of $M$. The preferred-layer construction gives the
+positive sign. For the negative sign take $w_0=-2$, change the
+two minima of the first layer to $w_0+b$, $b=0,1$, and impose
+$$
+ w_0+w_1=-(3p_0^2+1)h^2/6-1/2.
+$$
+Use the former prescription from layer 1 onwards. For the first
+step from $b$ to $d$, the difference of raw costs for $d=1$
+minus $d=0$ is
+$(2b-1)(1-p_0h^2)/2$. Thus the first step strictly prefers
+a change and all later steps strictly prefer no change. From
+each fixed start its preferred sequence ends at the opposite
+choice and is strictly cheaper than any path to the same choice.
+This gives a negative mixed difference, again on a bounded open
+set. Enlarge $K$ for this construction as well. In the first
+coefficient there are no internal candidates.
+
+Consequently for the signed series $M_s$ we have
+$|cM_s(z)|<cM(R,0)=1$ throughout $|z|\le R$, by the strict
+triangle bound on its first coefficient. The signed renewal
+has a larger disk of analyticity. Its coefficients are therefore
+$O(\sigma^r)$ for some $\sigma<\rho$, uniformly over the
+finitely many residues. These coefficients equal
+$$
+ 2b_{r-2}-b_{r-1}-b_{r-3}
+$$
+by stationarity. Thus the successive differences of $b_n$
+converge with an exponentially small remainder. Their limit
+is $hP_G$ by $b_n/n\to hP_G$. Sum the remainders once more
+to obtain the result.
+
+#### The two sides of the terminal estimate
+
+**Theorem (Paper).** For the [terminal errors](#sharp-errors-for-local-estimates)
+$e^\pm_{n,k}$ in the same continuous law
+there are constants $C_k$ bounded above and away from zero such
+that uniformly for all $k\ge1$,
+$$
+ e^+_{n,k}=C_k\rho^n/2+O(\sigma^n),\qquad
+ e^-_{n,k}=C_k\rho^n/2+O(\sigma^n)
+$$
+for some $0<\sigma<\rho$. Thus the leading error is the same
+on both sides, whereas the ordinary finite difference converges
+strictly faster. The constants converge as $k\to\infty$ with
+$|C_k-C_\infty|=O(\rho^k)$.
+
+A second AI agent reviewed this argument. No human has read this.
+
+**Proof.** Translate the starts to $-k,0$, keeping the last strip of the
+$n$ cells $0,\ldots,n-1$. Let $H$ be the range over that strip
+of $D(j)=B(-k,j)-B(0,j)$. Repeat the unsigned renewal at $t=0$
+with just these two starting rows, so only $H_b,F$ change.
+The no-mark bounds are uniform in $k$, since $H$ is bounded
+by the spread on $-31,\ldots,n-1$, and similarly for the first
+block. Supply independent cells to the left when $k<31$.
+The candidate spacing is unchanged. Adding 31 sites only
+changes the end margin by a bounded amount.
+At a mark the range of the two arriving row differences is
+bounded using only the last 80 cells of the preceding block.
+The same pole and comparison of the two spacings give
+$E H=C_k\rho^n+O(\sigma^n)$ with uniform error.
+This quantity equals $e^+_{n,k}+e^-_{n,k}$.
+
+Next apply the signed renewal to
+$$
+ T=(\max D+\min D)/2-D(n-1).
+$$
+On a block without marks use $T$ itself, bounded by $H$ in
+absolute value. After the last mark, let $J$ be the final matrix
+with two rows. Put $u_j=J_{1j}-J_{0j}$. The function $D(j)$ is
+a constant plus $(x-u_j)_+-(y-u_j)_+$ for the two score
+differences $x,y$ arriving from the two starts. It is therefore
+monotone in $u_j$. Thus the midrange uses columns with the
+smallest and largest $u_j$, in either order, chosen from the
+last block alone. The variable $T$ is the average of the signed
+differences between those columns and the last column. Use
+the corresponding average of signed differences as the final
+factor $G_b$ in the signed renewal. All first and last factors
+satisfy the same uniform bounds, and the signed interior kernel
+is unchanged. Consequently $E T=O(\sigma^n)$. The ordinary
+finite difference $E D(n-1)$ differs from $khP_G$ by the same
+order, proving the two expansions.
+
+The [uniform two-sided bounds](#sharp-errors-for-local-estimates)
+give $C_k$ bounded above and away from zero. Finally apply the earlier
+comparison for $k'\ge k$ and $a_{k+n+31}\le C\rho^{k+n+31}$,
+divide by $\rho^n$ and pass to the limit.
 
 #### All tilts from cell extrema
 
