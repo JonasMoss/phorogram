@@ -10,6 +10,7 @@ Four projects on density estimation share a [reference library](literature/READM
 | [Cantor](cantor/README.md) | How well can translated Cantor staircases approximate a smooth density? | [Research notebook](cantor/notes/cantor-histograms.md) |
 
 The notes are being cleaned up, see the [plan](CONSOLIDATION.md).
+Open questions, and what we mean to do about each, are in [Open threads](THREADS.md).
 Work that was stopped halfway is listed in [Handoffs](HANDOFFS.md).
 
 ## Working directories

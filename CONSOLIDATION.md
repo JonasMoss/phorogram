@@ -120,21 +120,8 @@ includes the stochastic estimates for expected loss.
 
 ## Stragglers
 
-New results worth finishing. An entry does not wait for them. It lists them as open.
-
-| Question | Entry | State | Suggestion |
-|---|---|---|---|
-| An example of `Model` in Lean with several slopes or a flat piece | `width-and-price` | One slope is done ([`price_jump`](oracle/lean/Penalised/FastExample.lean)) | Leave |
-| Penalized best fit against equal bins when the least width is of order $n^{-1/3}$: is the constant for a straight line above $3/(2\sqrt[3]6)\approx0.8255$? | `width-and-price` | [At least 0.83 with 99 percent confidence](oracle/notes/global-risk.md), by a statistical test. The finite reduction is on paper. [One score comparison covers many height boxes](oracle/notes/knot-noise.md#grouping-paths-by-height-barriers) at radius six (**Computer-assisted**) | Certify the remaining expectations |
-| Does CART with cuts in the middle half lose to equal bins from one long interval? | `fitted-trees` | One split per block is in Lean, any depth per block is computer-assisted | Finish |
-| Is the constant of plain greedy splitting constant? | `greedy` | Open. A possible first harmonic is below about $3\cdot10^{-5}$ in simulations | State as open |
-| Sharp price for positive polynomial densities with stationary points | `width-and-price` | [Stationary loss and growing-bin scan bounds](oracle/notes/critical-optimum.md#positive-stationary-points) are in **Lean** | [Pass from scans to selected cuts](oracle/notes/critical-optimum.md#from-scans-to-selected-cuts) |
-| Penalized likelihood with least width $1/n$ | `width-and-price` | Open | State as open |
-| Rigorous useful intervals for $C$, $\kappa$ and $v$ | `oracle-loss` | [Smoothing bounds (Paper) and parabolic chord and excursion bounds (Computer-assisted) for $C$](oracle/notes/brownian-constant.md). [AI reviews](oracle/reviews/histogram-constants.md#independent-review-of-the-histogram-bounds) through section 3k and partial review of the upper bound. Short intervals still rely on simulation | Review [section 3i](oracle/notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts), [section 3j](oracle/notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin), [section 3k](oracle/notes/brownian-constant.md#3k-comparing-two-times) and the [grid corollary](oracle/notes/constant-c.md#using-the-second-derivative) |
-| Can tied cuts have different rates even for an increasing polynomial density? | `width-and-price` | **Lean**. [A degree-six density gives exponents $1/3$ and $1/7$ with equal chances](oracle/note/fixed-bin/README.md#two-rates-in-lean) and [quadratic and quartic Brownian argmax laws for the cut and heights](oracle/note/fixed-bin/README.md#conditional-cut-and-height-laws-in-lean) | [Moss (2015) assumes uniqueness and nonsingular curvature](oracle/note/fixed-bin/README.md#the-fixed-bin-precedent). Review Notes I to V independently |
-| Normal limit of the count for general $f\in H^1[0,1]$ | `fluctuations` | Open | Hard and appealing |
-
-In the [paired CART calculation](oracle/notes/cart-propagation.md#9-two-lines-in-the-82-range-calculation), the endpoint slopes move in opposite directions with the winning noise, so the floor checks every nonpositive range.
+All open threads are in [THREADS.md](THREADS.md), each with a verdict. An entry does not wait for them. It lists
+those marked *State as open* and *Freeze*.
 
 ## Decisions
 

@@ -6,9 +6,9 @@ The phase of collecting new results is ending. The job now is to clean up:
 make what exists findable, correct and stated once. The route is
 [CONSOLIDATION.md](CONSOLIDATION.md). Its status line says what is approved and what is done.
 
-Do not open new lines of research unless asked. Work that is still open is
-listed as stragglers in CONSOLIDATION.md. If you notice something new and
-interesting, write one line there and go on with the task.
+Do not open new lines of research unless asked. Every open thread is
+listed in [THREADS.md](THREADS.md) with a verdict. Work only on those marked *Finish*.
+If you notice something new and interesting, add one row there and go on with the task.
 
 ## What we are writing
 
