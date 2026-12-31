@@ -18,20 +18,26 @@ def lossAt (θ F : ℝ → ℝ) (p : ℝ) : ℝ := ∫ y in (0:ℝ)..1, F y * lo
 /-- p is a price for z. -/
 def IsPrice (θ F : ℝ → ℝ) (z p : ℝ) : Prop := ∀ s, curve θ F s 0 - s*z ≤ curve θ F p 0 - p*z
 
-theorem H_mid (x p s : ℝ) {a b : ℝ} (ha : |a| ≤ 1/2) (hb : |b| ≤ 1/2) :
-    H x p a + H x s b ≤ 2*H x ((p+s)/2) ((a+b)/2) := by
-  have hab : |(a+b)/2| ≤ 1/2 := by
-    rw [abs_le] at *; constructor <;> linarith [ha.1, ha.2, hb.1, hb.2]
-  refine le_of_tendsto_of_tendsto' ((mean_limit_signed x p ha).add (mean_limit_signed x s hb))
-    ((mean_limit_signed x ((p+s)/2) hab).const_mul 2) fun n => ?_
-  have h := integral_mono ((value_int_signed x p ha n).add (value_int_signed x s hb n))
-    ((value_int_signed x ((p+s)/2) hab n).const_mul 2) fun W => by
-      have := value_concave x p s a b n W (s := 1/2) (t := 1/2) (by norm_num) (by norm_num) (by norm_num)
-      rw [show 1/2*p+1/2*s = (p+s)/2 by ring, show 1/2*a+1/2*b = (a+b)/2 by ring] at this
-      simp only [Pi.add_apply]; linarith
+theorem comb_le {a b s t : ℝ} (ha : |a| ≤ 1/2) (hb : |b| ≤ 1/2) (hs : 0 ≤ s) (ht : 0 ≤ t)
+    (hst : s + t = 1) : |s*a + t*b| ≤ 1/2 := by
+  refine (abs_add_le _ _).trans ?_
+  rw [abs_mul, abs_mul, abs_of_nonneg hs, abs_of_nonneg ht]
+  have := mul_le_mul_of_nonneg_left ha hs
+  have := mul_le_mul_of_nonneg_left hb ht
+  linarith
+
+theorem H_conc (x p r : ℝ) {a b s t : ℝ} (ha : |a| ≤ 1/2) (hb : |b| ≤ 1/2) (hs : 0 ≤ s) (ht : 0 ≤ t)
+    (hst : s + t = 1) : s*H x p a + t*H x r b ≤ H x (s*p + t*r) (s*a + t*b) := by
+  have hab := comb_le ha hb hs ht hst
+  refine le_of_tendsto_of_tendsto' (((mean_limit_signed x p ha).const_mul s).add
+    ((mean_limit_signed x r hb).const_mul t)) (mean_limit_signed x (s*p + t*r) hab) fun n => ?_
+  have h := integral_mono (((value_int_signed x p ha n).const_mul s).add
+    ((value_int_signed x r hb n).const_mul t)) (value_int_signed x (s*p + t*r) hab n) fun W => by
+      simpa only [Pi.add_apply] using value_concave x p r a b n W hs ht hst
   simp only [Pi.add_apply] at h
-  rw [integral_add (value_int_signed x p ha n) (value_int_signed x s hb n), integral_const_mul] at h
-  rw [← add_div, ← mul_div_assoc]
+  rw [integral_add ((value_int_signed x p ha n).const_mul s) ((value_int_signed x r hb n).const_mul t),
+    integral_const_mul, integral_const_mul] at h
+  rw [← mul_div_assoc, ← mul_div_assoc, ← add_div]
   exact div_le_div_of_nonneg_right h (Nat.cast_nonneg n)
 
 /-- The part of `Dual` that compares with the curve itself: S is close to the largest value of the curve
@@ -78,16 +84,22 @@ theorem Profile.curve_sub_le (p : ℝ) : curve θ F p 0 - p ≤ flat θ F 0 := b
   linarith
 
 /-- The curve is concave in price and weight together. -/
-theorem curve_mid (p s : ℝ) {a b : ℝ} (ha : |a| ≤ 1/2) (hb : |b| ≤ 1/2) :
-    curve θ F p a + curve θ F s b ≤ 2*curve θ F ((p+s)/2) ((a+b)/2) := by
-  have hab : |(a+b)/2| ≤ 1/2 := by
-    rw [abs_le] at *; constructor <;> linarith [ha.1, ha.2, hb.1, hb.2]
+theorem curve_conc (p r : ℝ) {a b s t : ℝ} (ha : |a| ≤ 1/2) (hb : |b| ≤ 1/2) (hs : 0 ≤ s) (ht : 0 ≤ t)
+    (hst : s + t = 1) : s*curve θ F p a + t*curve θ F r b ≤ curve θ F (s*p + t*r) (s*a + t*b) := by
+  have hab := comb_le ha hb hs ht hst
   unfold curve
-  rw [← intervalIntegral.integral_add (P.H_int p ha) (P.H_int s hb), ← intervalIntegral.integral_const_mul]
-  refine intervalIntegral.integral_mono_on zero_le_one ((P.H_int p ha).add (P.H_int s hb))
-    ((P.H_int _ hab).const_mul 2) fun y _ => ?_
-  have h := mul_le_mul_of_nonneg_left (H_mid (θ y) (p/F y) (s/F y) ha hb) (P.F_pos y).le
-  rw [show (p/F y + s/F y)/2 = (p+s)/2/F y by ring] at h
+  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
+    ← intervalIntegral.integral_add ((P.H_int p ha).const_mul s) ((P.H_int r hb).const_mul t)]
+  refine intervalIntegral.integral_mono_on zero_le_one
+    (((P.H_int p ha).const_mul s).add ((P.H_int r hb).const_mul t)) (P.H_int _ hab) fun y _ => ?_
+  have h := mul_le_mul_of_nonneg_left (H_conc (θ y) (p/F y) (r/F y) ha hb hs ht hst) (P.F_pos y).le
+  rw [show s*(p/F y) + t*(r/F y) = (s*p + t*r)/F y by ring] at h
+  linarith
+
+theorem curve_mid (p r : ℝ) {a b : ℝ} (ha : |a| ≤ 1/2) (hb : |b| ≤ 1/2) :
+    curve θ F p a + curve θ F r b ≤ 2*curve θ F ((p+r)/2) ((a+b)/2) := by
+  have := curve_conc P p r ha hb (s := 1/2) (t := 1/2) (by norm_num) (by norm_num) (by norm_num)
+  rw [show 1/2*p + 1/2*r = (p+r)/2 by ring, show 1/2*a + 1/2*b = (a+b)/2 by ring] at this
   linarith
 
 /-- The slope of the curve in the weight of the loss is the limiting loss. -/

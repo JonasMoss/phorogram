@@ -205,7 +205,7 @@ theorem number_limit (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, 
       have x0 : 0 ≤ n*w n*listLoss f d k X := mul_nonneg hs0.le (histLoss_nonneg _ _ _)
       rw [abs_of_nonneg x0]
       simpa using hX.1 k hk2
-    · have := abs_le.mp (not_lt.mp (Set.notMem_setOf_iff.mp hX))
+    · have := abs_le.mp (not_lt.mp (Set.notMem_ofPred_iff.mp hX))
       rw [abs_le]; constructor <;> linarith [this.1, this.2]
   · obtain ⟨m1, m2⟩ := center_mean h.h1 (n := n) (by omega)
     have iG := iG k
@@ -226,7 +226,7 @@ theorem number_limit (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, 
       have x3 := hX.1 k hk2
       have x4 := mul_pos hA (zero_lt_one.trans_le (E1 X))
       rw [abs_le]; constructor <;> linarith
-    · have := abs_le.mp (not_lt.mp (Set.notMem_setOf_iff.mp hX))
+    · have := abs_le.mp (not_lt.mp (Set.notMem_ofPred_iff.mp hX))
       rw [abs_le]; constructor <;> linarith [this.1, this.2]
 
 end OracleCount.CountCurve
