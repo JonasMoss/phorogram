@@ -41,11 +41,10 @@ theorem risk_identity (hδ : 0 < δ) (hp : 0 ≤ p) :
   rw [J,sub_sub_cancel]
   field_simp
 
-/-- **At price zero the width derivative of the best score gives the loss**: 3R = S - 2δS'. -/
-theorem risk_free (hδ : 0 < δ) : HasDerivAt (fun d => bestScore d 0)
-    ((bestScore δ 0-3*unitRisk δ 0)/(2*δ)) δ := by
-  have h := risk_identity hδ (le_refl (0:ℝ))
-  simp only [zero_div] at h
+/-- The same as a derivative in the width, along a curve on which the price changes with the width. -/
+theorem risk_curve (hδ : 0 < δ) (hp : 0 ≤ p) : HasDerivAt (fun d => bestScore d (p*(d/δ)^(3/2:ℝ)))
+    ((bestScore δ p-3*unitRisk δ p)/(2*δ)) δ := by
+  have h := risk_identity hδ hp
   -- substitute t = (d/δ)^(-3/2)
   have hs : HasDerivAt (fun d : ℝ => (d/δ)^(-(3/2):ℝ)) (-(3/2)/δ) δ := by
     have h1 := ((hasDerivAt_id' δ).div_const δ).rpow_const (p := (-(3/2):ℝ))
@@ -53,7 +52,7 @@ theorem risk_free (hδ : 0 < δ) : HasDerivAt (fun d => bestScore d 0)
     rw [div_self hδ.ne',Real.one_rpow] at h1
     convert h1 using 1; ring
   have e0 : (δ/δ)^(-(3/2):ℝ) = 1 := by rw [div_self hδ.ne',Real.one_rpow]
-  have h2 := HasDerivAt.comp δ (h₂ := fun t : ℝ => t^(1/3:ℝ)*bestScore (δ*t^(-(2/3):ℝ)) 0)
+  have h2 := HasDerivAt.comp δ (h₂ := fun t : ℝ => t^(1/3:ℝ)*bestScore (δ*t^(-(2/3):ℝ)) (p/t))
     (by rw [e0]; exact h) hs
   have hr : HasDerivAt (fun d : ℝ => (d/δ)^(1/2:ℝ)) ((1/2)/δ) δ := by
     have h1 := ((hasDerivAt_id' δ).div_const δ).rpow_const (p := (1/2:ℝ))
@@ -61,19 +60,25 @@ theorem risk_free (hδ : 0 < δ) : HasDerivAt (fun d => bestScore d 0)
     rw [div_self hδ.ne',Real.one_rpow] at h1
     convert h1 using 1; ring
   have h3 := hr.mul h2
-  have e : (fun d : ℝ => bestScore d 0) =ᶠ[𝓝 δ] (fun d : ℝ => (d/δ)^(1/2:ℝ)) *
-      ((fun t : ℝ => t^(1/3:ℝ)*bestScore (δ*t^(-(2/3):ℝ)) 0) ∘ fun d => (d/δ)^(-(3/2):ℝ)) := by
+  have e : (fun d : ℝ => bestScore d (p*(d/δ)^(3/2:ℝ))) =ᶠ[𝓝 δ] (fun d : ℝ => (d/δ)^(1/2:ℝ)) *
+      ((fun t : ℝ => t^(1/3:ℝ)*bestScore (δ*t^(-(2/3):ℝ)) (p/t)) ∘ fun d => (d/δ)^(-(3/2):ℝ)) := by
     filter_upwards [lt_mem_nhds hδ] with d hd
     have hx : 0 < d/δ := div_pos hd hδ
     simp only [Pi.mul_apply,Function.comp_apply]
-    rw [← Real.rpow_mul hx.le,← Real.rpow_mul hx.le,← mul_assoc,← Real.rpow_add hx]
+    rw [div_eq_mul_inv p,← Real.rpow_neg hx.le,neg_neg,← Real.rpow_mul hx.le,← Real.rpow_mul hx.le,
+      ← mul_assoc,← Real.rpow_add hx]
     norm_num
     rw [mul_div_cancel₀ _ hδ.ne']
   refine (h3.congr_of_eventuallyEq e).congr_deriv ?_
   simp only [Function.comp_apply]
   rw [e0,div_self hδ.ne']
-  simp only [Real.one_rpow,mul_one,one_mul]
+  simp only [Real.one_rpow,mul_one,one_mul,div_one]
   field_simp
   ring
+
+/-- **At price zero the width derivative of the best score gives the loss**: 3R = S - 2δS'. -/
+theorem risk_free (hδ : 0 < δ) : HasDerivAt (fun d => bestScore d 0)
+    ((bestScore δ 0-3*unitRisk δ 0)/(2*δ)) δ := by
+  simpa using risk_curve hδ (le_refl (0:ℝ))
 
 end OracleCount.BestWidth

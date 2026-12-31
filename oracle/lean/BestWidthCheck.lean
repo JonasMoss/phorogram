@@ -24,7 +24,22 @@ example : ∃ δ p a : ℝ, 0 < δ ∧ 0 ≤ p ∧ unitRisk δ p = bestUnitRisk 
   exact ⟨δ,p,a,h1,h2,h3,by rw [← h3]; linarith,l,h l fun n => ae_of_all _ fun W => ⟨hl n W,(he n W).symm⟩⟩
 
 /-- Width one at price zero, and a positive rate of decrease at price two. -/
-example : bestScore 1 0 < 3*unitRisk 1 0 := score_lt_risk one_pos
+example : bestScore 1 0 < 3*unitRisk 1 0 := by simpa using score_lt_risk one_pos (le_refl (0:ℝ))
+
+/-- Width one at price two: both derivatives exist, and exact fits have the stated number of bins. -/
+example : HasDerivAt (fun d => bestScore d 2) ((bestScore 1 2-3*unitRisk 1 2+3*(2*binRate 1 2))/(2*1)) 1 ∧
+    HasDerivAt (bestScore 1) (-binRate 1 2) 2 ∧ ∃ l : ℕ → Path → List Bin,
+      (∀ n : ℕ, ∀ W, Tiles 0 n (l n W) ∧ total (cost W (1^(3/2:ℝ)) 2 0) (l n W) = value (1^(3/2:ℝ)) 2 0 n W) ∧
+      Tendsto (fun n : ℕ => (∫ W, ((l n W).length:ℝ) ∂wiener)/(n*1)) atTop (nhds (binRate 1 2)) := by
+  choose l hl he using fun n W => attained (1^(3/2:ℝ)) 2 0 n W
+  exact ⟨width_deriv one_pos zero_le_two,price_deriv 1 two_pos,l,fun n W => ⟨hl n W,(he n W).symm⟩,
+    binRate_limit 1 two_pos l fun n => ae_of_all _ fun W => ⟨hl n W,(he n W).symm⟩⟩
+
+/-- At a best width and price the score and the bins bound the least loss from below. -/
+example : ∃ δ p : ℝ, 0 < δ ∧ 0 ≤ p ∧ unitRisk δ p = bestUnitRisk ∧
+    bestScore δ p+3*(p*binRate δ p) < 3*bestUnitRisk := by
+  obtain ⟨δ,p,h1,h2,h3⟩ := best_attained
+  exact ⟨δ,p,h1,h2,h3,h3 ▸ score_lt_risk h1 h2⟩
 
 example : ∃ c > 0, ∀ᶠ h in nhdsWithin (0:ℝ) (Set.Ioi 0), c*h ≤ bestScore 1 2-bestScore ((1+h)*1) 2 :=
   width_gain one_pos zero_le_two
@@ -54,6 +69,17 @@ example (W : Path) : ∃ l, Fitted 0 1 W l :=
 #print axioms bias_third
 #print axioms width_gain
 #print axioms width_deriv_neg
+#check @width_deriv
+#check @width_deriv_continuous
+#check @price_deriv
+#check @binRate_continuous
+#check @binRate_limit
+#check @score_lt_risk
+#print axioms width_deriv
+#print axioms width_deriv_continuous
+#print axioms price_deriv
+#print axioms binRate_continuous
+#print axioms binRate_limit
 #print axioms score_lt_risk
 #print axioms gap_mass
 #print axioms bias_strict

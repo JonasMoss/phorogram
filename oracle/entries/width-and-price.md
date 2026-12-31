@@ -131,14 +131,24 @@ $f=3x^2$ the penalised rule reaches its best limiting risk at some width $cn^{-1
 (**Lean**, [`square_attained`](../lean/BestWidth/Density.lean)).
 
 Let $P(d,\lambda)$ be the best mean score per unit of length at slope one, least width $d$ and price $\lambda$.
-At $t=1$ the function $t^{1/3}P(dt^{-2/3},\lambda/t)$ has the loss as its derivative
-(**Lean**, [`risk_identity`](../lean/BestWidth/Identity.lean)). At price zero this says that the loss is
-$(P-2d\,\partial_dP)/3$ (**Lean**, [`risk_free`](../lean/BestWidth/Identity.lean)).
+Let $R$ be the loss and $\mu$ the limiting mean number of bins per unit of length.
+
+*For $d>0$ and $\lambda\ge0$, $P$ has a derivative in the width, continuous in $(d,\lambda)$ down to price zero, and*
+$$2d\,\partial_dP=P-3R+3\lambda\mu.$$
+*For $\lambda>0$ also $\partial_\lambda P=-\mu$, which is continuous in $(d,\lambda)$, and every choice of exact fits
+has $\mu$ bins per unit of length on average in the limit.* **Lean**
+([`width_deriv`](../lean/BestWidth/WidthDeriv.lean), [`width_deriv_continuous`](../lean/BestWidth/WidthDeriv.lean),
+[`price_deriv`](../lean/BestWidth/WidthDeriv.lean), [`binRate_continuous`](../lean/BestWidth/WidthDeriv.lean), [`binRate_limit`](../lean/BestWidth/WidthDeriv.lean)).
+The idea: on a bounded interval all exact fits at a positive price have the same fitted heights, so the same number of bins.
+That number is the price derivative there. Cuts forced by large peaks separate the two ends of a long interval, uniformly in the
+price, so the derivative survives the limit. Brownian scaling gives the loss as the derivative of $P$ along
+one curve in $(d,\lambda)$ ([`risk_curve`](../lean/BestWidth/Identity.lean)), and the price derivative turns it into the one in the
+width ([proof](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives)).
 
 **Two strict inequalities** (**Lean**). At every width and price some $c>0$ has
 $P(d,\lambda)-P((1+h)d,\lambda)\ge ch$ for all small $h>0$ ([`width_gain`](../lean/BestWidth/WidthStrict.lean)). So the width
-derivative is strictly negative wherever it exists ([`width_deriv_neg`](../lean/BestWidth/WidthStrict.lean)), and at price zero $P$ is strictly less
-than three times the loss ([`score_lt_risk`](../lean/BestWidth/WidthStrict.lean)). At a best width and price the bias is strictly
+derivative is strictly negative ([`width_deriv_neg`](../lean/BestWidth/WidthStrict.lean)), and
+$P+3\lambda\mu<3R$ ([`score_lt_risk`](../lean/BestWidth/WidthDeriv.lean)). At a best width and price the bias is strictly
 more than one third of the loss ([`bias_strict`](../lean/BestWidth/BiasStrict.lean)).
 The idea for both: with positive probability a block of the path holds two sharp peaks that every best fit must cut, and
 a shape between them that gains from the change of width or slope ([proofs](../notes/knot-noise.md#strict-response-to-the-floor-and-the-price)).
@@ -152,9 +162,9 @@ fit between them from below. Finitely many such pairs cover all widths and price
 ([proof](../notes/knot-noise.md#hindsight-over-all-widths-and-prices)).
 
 The rest is **Paper**, checked by an independent AI agent. No human has read this.
-At every price $P$ has a [derivative in the width](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives),
-which is continuous. In Lean the derivative exists at price zero only. This gives
-[necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser).
+The number of bins and the loss have [derivatives of every order in the width](../notes/knot-noise.md#smoothness-in-the-floor). This gives
+[necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser). The one condition in Lean is
+$P+3\lambda\mu<3K_*$.
 
 **Why fitting the bins should cost more than $r_*$.** Cut selection changes both the width cost and the
 noise. The [noise difference can have either sign](../notes/knot-stein.md#noise-on-three-minimum-widths-with-moving-endpoints)
