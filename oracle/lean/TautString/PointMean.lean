@@ -15,7 +15,7 @@ noncomputable section
 namespace OracleCount.TautString
 open GeneralPilot SharpRisk
 
-variable {f : ℝ → ℝ} {ε : ℕ → ℝ} {x : ℝ} {k : ℕ}
+variable {f : ℝ → ℝ} {ε lo hi : ℕ → ℝ} {x : ℝ} {k : ℕ}
 
 theorem pow_add_two {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (k : ℕ) :
     (a+b)^k ≤ 2^k*(a^k+b^k) := by
@@ -46,26 +46,26 @@ theorem pow_add_three {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
       · rcases max_choice a b with h | h <;> rw [h] <;> linarith
       · linarith
 
-/-- **The k-th moment of the error at x**, for the scales h of the noise and r of the zones. -/
+/-- **The k-th moment of the error at x**, for the scales h of the noise and r of the zones, for radii between a and b. -/
 theorem error_moment (hf : H1Density f) (hk : 2 ≤ k) : ∃ C N₀ : ℝ, 0 ≤ C ∧
-    ∀ n : ℕ, 2 ≤ n → ∀ ε : ℝ, 0 < ε → N₀ ≤ n*ε → ∀ h : ℝ, 0 < h → 1 ≤ n*h → ∀ r : ℝ, 0 < r →
+    ∀ n : ℕ, 2 ≤ n → ∀ a b : ℝ, 0 < a → N₀ ≤ n*a → 0 ≤ b → ∀ h : ℝ, 0 < h → 1 ≤ n*h → ∀ r : ℝ, 0 < r →
       1 ≤ n*r → ∀ x ∈ Icc (0:ℝ) 1, ∀ Z : Finset ℝ, ↑Z ⊆ Icc (0:ℝ) 1 → ∀ K Y : (Fin n → ℝ) → ℝ,
       Measurable Y → (∀ X, 0 ≤ Y X) → (∀ X, 0 ≤ K X) →
       Integrable (fun X => K X ^ k) (sampleLaw f n) →
-      (∀ᵐ X ∂sampleLaw f n, (∀ q ∈ Z, |x-q| < r → Y X ≤ K X) ∧ ErrAt f Z ε X x (Y X)) →
+      (∀ᵐ X ∂sampleLaw f n, (∀ q ∈ Z, |x-q| < r → Y X ≤ K X) ∧ ErrAt f Z a b X x (Y X)) →
       Integrable (fun X => Y X ^ k) (sampleLaw f n) ∧ (∫ X, Y X ^ k ∂sampleLaw f n) ≤
-        3^k*(modulus f h x ^ k + C*√(1/(n*h))^k + C*(1/(n*ε))^k) +
+        3^k*(modulus f h x ^ k + C*√(1/(n*h))^k + C*(1/(n*a))^k) +
         ∑ q ∈ Z, if |x-q| < r then ∫ X, K X ^ k ∂sampleLaw f n else
-          2^k*((2*ε)^k + C*√(1/n)^k) / |x-q|^k := by
+          2^k*((2*b)^k + C*√(1/n)^k) / |x-q|^k := by
   have := hf.prob
   obtain ⟨C₁, N₀, hC₁, -, h1⟩ := noise_moment hf hk
   obtain ⟨C₂, hC₂, h2⟩ := farNoise_moment hf hk
   obtain ⟨M, hM, h3⟩ := gapErr_moment hf
   let C := C₁ + C₂ + M k
   have hC : 0 ≤ C := add_nonneg (add_nonneg hC₁ hC₂) (hM k)
-  refine ⟨C, N₀, hC, fun n hn ε hε hN h hh hnh r hr hnr x hx Z hZ K Y hY hY0 hK0 hK hall => ?_⟩
+  refine ⟨C, N₀, hC, fun n hn a b hε hN hb0 h hh hnh r hr hnr x hx Z hZ K Y hY hY0 hK0 hK hall => ?_⟩
   have hn0 : (0:ℝ) < n := by exact_mod_cast (show 0 < n by omega)
-  obtain ⟨a1, a2⟩ := h1 n hn ε hN x hx
+  obtain ⟨a1, a2⟩ := h1 n hn a hN x hx
   obtain ⟨b1, b2⟩ := h2 n hn h hnh x hx
   let G (q : ℝ) (X : Fin n → ℝ) : ℝ := gapErr f X (min x q) (max x q)
   have hG (q : ℝ) (hq : q ∈ Z) (hqr : ¬ |x-q| < r) : Integrable (fun X => G q X ^ k) (sampleLaw f n) ∧
@@ -80,10 +80,10 @@ theorem error_moment (hf : H1Density f) (hk : 2 ≤ k) : ∃ C N₀ : ℝ, 0 ≤
     gcongr
     simp only [C]; linarith
   let W (q : ℝ) (X : Fin n → ℝ) : ℝ := if |x-q| < r then K X ^ k else
-    2^k*((2*ε)^k + G q X ^ k) / |x-q|^k
+    2^k*((2*b)^k + G q X ^ k) / |x-q|^k
   have hW (q : ℝ) (hq : q ∈ Z) : Integrable (W q) (sampleLaw f n) ∧ (∫ X, W q X ∂sampleLaw f n) ≤
       if |x-q| < r then ∫ X, K X ^ k ∂sampleLaw f n else
-        2^k*((2*ε)^k + C*√(1/n)^k) / |x-q|^k := by
+        2^k*((2*b)^k + C*√(1/n)^k) / |x-q|^k := by
     by_cases hqr : |x-q| < r
     · simp only [W, hqr, ite_true]; exact ⟨hK, le_rfl⟩
     · simp only [W, hqr, ite_false]
@@ -98,8 +98,8 @@ theorem error_moment (hf : H1Density f) (hk : 2 ≤ k) : ∃ C N₀ : ℝ, 0 ≤
     · exact pow_nonneg (hK0 X) k
     · positivity
   let V (X : Fin n → ℝ) : ℝ :=
-    3^k*(modulus f h x ^ k + farNoise f X h x ^ k + noise f X ε x ^ k) + ∑ q ∈ Z, W q X
-  have hV1 : Integrable (fun X => 3^k*(modulus f h x ^ k + farNoise f X h x ^ k + noise f X ε x ^ k))
+    3^k*(modulus f h x ^ k + farNoise f X h x ^ k + noise f X a x ^ k) + ∑ q ∈ Z, W q X
+  have hV1 : Integrable (fun X => 3^k*(modulus f h x ^ k + farNoise f X h x ^ k + noise f X a x ^ k))
       (sampleLaw f n) := (((integrable_const _).add b1).add a1).const_mul _
   have hV2 : Integrable (fun X => ∑ q ∈ Z, W q X) (sampleLaw f n) :=
     integrable_finsetSum Z fun q hq => (hW q hq).1
@@ -107,7 +107,7 @@ theorem error_moment (hf : H1Density f) (hk : 2 ≤ k) : ∃ C N₀ : ℝ, 0 ≤
     filter_upwards [hall] with X ⟨d1, d2⟩
     have hm : 0 ≤ modulus f h x := Real.sqrt_nonneg _
     have hf0 : 0 ≤ farNoise f X h x := farNoise_nonneg
-    have hn0 : 0 ≤ noise f X ε x := noise_nonneg
+    have hn0 : 0 ≤ noise f X a x := noise_nonneg
     rcases d2 h hh with d3 | ⟨q, hq, d3⟩
     · have := (pow_le_pow_left₀ (hY0 X) d3 k).trans (pow_add_three hm hf0 hn0 k)
       exact this.trans (le_add_of_nonneg_right (Finset.sum_nonneg fun q _ => hW0 q X))
@@ -134,7 +134,7 @@ theorem error_moment (hf : H1Density f) (hk : 2 ≤ k) : ∃ C N₀ : ℝ, 0 ≤
   refine add_le_add (mul_le_mul_of_nonneg_left (add_le_add (add_le_add le_rfl (b2.trans ?_))
     (a2.trans ?_)) (by positivity)) (Finset.sum_le_sum fun q hq => (hW q hq).2)
   · gcongr; simp only [C]; linarith [hM k]
-  · have : 0 ≤ (n:ℝ)*ε := by positivity
+  · have : 0 ≤ (n:ℝ)*a := by positivity
     gcongr; simp only [C]; linarith [hM k]
 
 /-! ### Rates -/
@@ -198,16 +198,17 @@ theorem rate_modulus (hf : H1Density f) {c K : ℝ} (hd : HasDerivAt (energy f) 
   congr 1; field_simp
 
 /-- **The moments at a fixed point.** -/
-theorem point_moment (hf : H1Density f) (hε : Radius ε) (hk : 2 ≤ k) {Z : Finset ℝ}
+theorem point_moment (hf : H1Density f) (hl : Radius lo) (hr' : Radius hi) (hk : 2 ≤ k) {Z : Finset ℝ}
     (hZ : ↑Z ⊆ Icc (0:ℝ) 1) : ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ Icc (0:ℝ) 1, x ∉ Z → ∀ d : ℝ,
       HasDerivAt (energy f) (d^2) x → ∀ K > 0, ∀ Y : (n : ℕ) → (Fin n → ℝ) → ℝ,
       (∀ᶠ n in atTop, Measurable (Y n) ∧ (∀ X, 0 ≤ Y n X) ∧
-        ∀ᵐ X ∂sampleLaw f n, ErrAt f Z (ε n) X x (Y n X)) → ∀ η > 0, ∀ᶠ n in atTop,
+        ∀ᵐ X ∂sampleLaw f n, ErrAt f Z (lo n) (hi n) X x (Y n X)) → ∀ η > 0, ∀ᶠ n in atTop,
       Integrable (fun X => Y n X ^ k) (sampleLaw f n) ∧ cube n ^ k * (∫ X, Y n X ^ k ∂sampleLaw f n) ≤
         3^k*(√(K^2*(2*d^2))^k + C*(1/√K)^k) + η := by
   obtain ⟨C, N₀, hC, h⟩ := error_moment hf hk
   refine ⟨C, hC, fun x hx hxZ d hd K hK Y hY η hη => ?_⟩
-  obtain ⟨c, hc, -, hεn⟩ := hε.basic
+  obtain ⟨_, _, _, hεn⟩ := hl.basic
+  obtain ⟨_, _, _, hin⟩ := hr'.basic
   -- the distance to Z
   obtain ⟨r, hr, hrZ⟩ : ∃ r > 0, ∀ q ∈ Z, r ≤ |x-q| := by
     rcases Z.eq_empty_or_nonempty with rfl | hne
@@ -216,11 +217,11 @@ theorem point_moment (hf : H1Density f) (hε : Radius ε) (hk : 2 ≤ k) {Z : Fi
       exact ⟨|x-q|, abs_pos.mpr (sub_ne_zero.mpr fun h => hxZ (h ▸ hq)), hmin⟩
   have hk0 : k ≠ 0 := by omega
   let β (n : ℕ) : ℝ := 3^k*((cube n * modulus f (K/cube n) x)^k + C*(1/√K)^k +
-    C*(cube n * (1/(n*ε n)))^k) + ∑ q ∈ Z, 2^k*((2*(cube n * ε n))^k + C*(cube n * √(1/n))^k)/|x-q|^k
+    C*(cube n * (1/(n*lo n)))^k) + ∑ q ∈ Z, 2^k*((2*(cube n * hi n))^k + C*(cube n * √(1/n))^k)/|x-q|^k
   have hβ : Tendsto β atTop (𝓝 (3^k*(√(K^2*(2*d^2))^k + C*(1/√K)^k))) := by
     have h1 := (((((rate_modulus hf hd hK).pow k).add_const (C*(1/√K)^k)).add
-      (((rate_noise hε).pow k).const_mul C)).const_mul (3^k)).add
-      (tendsto_finsetSum Z fun q _ => ((((((rate_radius hε).const_mul 2).pow k).add
+      (((rate_noise hl).pow k).const_mul C)).const_mul (3^k)).add
+      (tendsto_finsetSum Z fun q _ => ((((((rate_radius hr').const_mul 2).pow k).add
         ((rate_root.pow k).const_mul C)).const_mul (2^k)).div_const (|x-q|^k)))
     convert h1 using 2
     simp [hk0]
@@ -233,10 +234,10 @@ theorem point_moment (hf : H1Density f) (hε : Radius ε) (hk : 2 ≤ k) {Z : Fi
     have hT := cube_pos hn
     refine h2.trans (le_of_eq ?_)
     rw [← cube_pow n]; field_simp
-  filter_upwards [hY, hεn, hrn, hhn, hε.eventually_large N₀, eventually_ge_atTop 2,
-    hβ.eventually_le_const (lt_add_of_pos_right _ hη)] with n ⟨y1, y2, y3⟩ ⟨e1, _, _⟩ hr1 hh1 hN hn hβn
+  filter_upwards [hY, hεn, hin, hrn, hhn, hl.eventually_large N₀, eventually_ge_atTop 2,
+    hβ.eventually_le_const (lt_add_of_pos_right _ hη)] with n ⟨y1, y2, y3⟩ ⟨e1, _, _⟩ ⟨e2, _, _⟩ hr1 hh1 hN hn hβn
   have hT := cube_pos (show 0 < n by omega)
-  obtain ⟨g1, g2⟩ := h n hn (ε n) e1 hN.1 (K/cube n) (by positivity) hh1 r hr hr1 x hx Z hZ
+  obtain ⟨g1, g2⟩ := h n hn (lo n) (hi n) e1 hN.1 e2.le (K/cube n) (by positivity) hh1 r hr hr1 x hx Z hZ
     (fun _ => 0) (Y n) y1 y2 (fun _ => le_rfl) (by simp [hk0]) (y3.mono fun X hX =>
       ⟨fun q hq hqr => absurd hqr (not_lt.mpr (hrZ q hq)), hX⟩)
   refine ⟨g1, le_trans ?_ hβn⟩

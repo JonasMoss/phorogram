@@ -16,7 +16,7 @@ noncomputable section
 namespace OracleCount.TautString
 open GeneralPilot SharpRisk
 
-variable {f : ℝ → ℝ} {ε : ℕ → ℝ}
+variable {f : ℝ → ℝ} {ε lo hi : ℕ → ℝ}
 
 /-- For large n there are measurable functions of the sample and x that equal the slope and the
 histogram of every string, for every sample without ties in (0,1). -/
@@ -56,14 +56,14 @@ theorem cube_sq (n : ℕ) : cube n^2 = (n:ℝ)^(2/3:ℝ) := by
   rw [cube, ← Real.rpow_natCast, ← Real.rpow_mul (Nat.cast_nonneg n)]; norm_num
 
 /-- The risk of a rule that equals the slope or the histogram. -/
-theorem loss_risk (hf : H1Density f) (hp : PiecewiseMonotone f) (hε : Radius ε)
-    {S H T : (n : ℕ) → (Fin n → ℝ) → ℝ → ℝ} (hS : HistOf f ε S H) (hT : T = S ∨ T = H)
+theorem loss_risk (hf : H1Density f) (hp : PiecewiseMonotone f) (hl : Radius lo) (hr : Radius hi)
+    {S H T : (n : ℕ) → (Fin n → ℝ) → ℝ → ℝ} (hS : HistOf f lo hi S H) (hT : T = S ∨ T = H)
     {U : (n : ℕ) → (Fin n → ℝ) → ℝ → ℝ} (hU : ∀ᶠ n in atTop, ∀ᵐ X ∂sampleLaw f n, U n X = T n X) :
     (∀ᶠ n in atTop, Integrable (fun X => lossOf f (U n X)) (sampleLaw f n)) ∧
     Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, lossOf f (U n X) ∂sampleLaw f n) atTop
       (𝓝 (tautG * roughness f)) := by
   have := hf.prob
-  obtain ⟨h1, h2⟩ := rule_risk hf hp hε hS T hT
+  obtain ⟨h1, h2⟩ := rule_risk hf hp hl hr hS T hT
   have e : ∀ᶠ n in atTop, (fun X => lossOf f (U n X)) =ᵐ[sampleLaw f n]
       fun X => ∫ x, (T n X x - ext f x)^2 ∂unitVol := by
     filter_upwards [hU] with n h
@@ -95,11 +95,11 @@ theorem taut_string_risk (hf : H1Density f) (hp : PiecewiseMonotone f) (hε : Ra
       stepFn (B n X) (v n X) = S n X ∧ tautHist X (B n X) (v n X) = H n X := by
     filter_upwards [hs, h] with n h2 h3
     filter_upwards [h2, good_ae hf n] with X h4 h5 using ⟨h4, (h3 X h5).2 _ _ h4⟩
-  have hS : HistOf f ε S H := h1.mono fun n h2 => ⟨m1 n, m2 n, h2.mono fun X h3 =>
-    ⟨_, _, h3.1, fun x => congrFun h3.2.1 x, fun x => congrFun h3.2.2 x⟩⟩
-  exact ⟨loss_risk hf hp hε hS (.inr rfl) (U := fun n X => tautHist X (B n X) (v n X))
+  have hS : HistOf f ε ε S H := h1.mono fun n h2 => ⟨m1 n, m2 n, h2.mono fun X h3 =>
+    ⟨ε n, ⟨le_rfl, le_rfl⟩, _, _, h3.1, fun x => congrFun h3.2.1 x, fun x => congrFun h3.2.2 x⟩⟩
+  exact ⟨loss_risk hf hp hε hε hS (.inr rfl) (U := fun n X => tautHist X (B n X) (v n X))
       (h1.mono fun n h2 => h2.mono fun X h3 => h3.2.2),
-    loss_risk hf hp hε hS (.inl rfl) (U := fun n X => stepFn (B n X) (v n X))
+    loss_risk hf hp hε hε hS (.inl rfl) (U := fun n X => stepFn (B n X) (v n X))
       (h1.mono fun n h2 => h2.mono fun X h3 => h3.2.1)⟩
 
 /-- **One measurable rule for all densities.** For every ε there are measurable functions S n and
@@ -121,14 +121,14 @@ theorem taut_string_rule (hε : Radius ε) : ∃ S H : (n : ℕ) → (Fin n → 
   refine ⟨S, H, m1, m2, h.mono fun n h1 X h2 h3 => ?_, fun f hf hp => ?_⟩
   · obtain ⟨⟨B, v, h4⟩, h5⟩ := h1 X ⟨h2, h3⟩
     exact ⟨B, v, h4, h5 B v h4⟩
-  have hS : HistOf f ε S H := by
+  have hS : HistOf f ε ε S H := by
     filter_upwards [h] with n h1
     refine ⟨m1 n, m2 n, ?_⟩
     filter_upwards [good_ae hf n] with X hX
     obtain ⟨⟨B, v, h4⟩, h5⟩ := h1 X hX
     obtain ⟨h6, h7⟩ := h5 B v h4
-    exact ⟨B, v, h4, fun x => congrFun h6 x, fun x => congrFun h7 x⟩
-  exact ⟨(loss_risk hf hp hε hS (.inr rfl) (U := H) (.of_forall fun n => ae_of_all _ fun X => rfl)).2,
-    (loss_risk hf hp hε hS (.inl rfl) (U := S) (.of_forall fun n => ae_of_all _ fun X => rfl)).2⟩
+    exact ⟨ε n, ⟨le_rfl, le_rfl⟩, B, v, h4, fun x => congrFun h6 x, fun x => congrFun h7 x⟩
+  exact ⟨(loss_risk hf hp hε hε hS (.inr rfl) (U := H) (.of_forall fun n => ae_of_all _ fun X => rfl)).2,
+    (loss_risk hf hp hε hε hS (.inl rfl) (U := S) (.of_forall fun n => ae_of_all _ fun X => rfl)).2⟩
 
 end OracleCount.TautString
