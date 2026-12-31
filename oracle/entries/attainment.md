@@ -238,16 +238,27 @@ first order. Finer branches handle jumps. Total variation bounds the number of e
 on the line the bounds for scaled risk on successive unit intervals are summable. This gives one
 pilot ([`lineOnePilot`](../lean/JumpRisk/LineTree/Main.lean)) satisfying (1). See the [bounded variation proof](../notes/bounded-variation.md).
 
+**Lean** ([`jump_order`](../lean/PilotJump/Main.lean), [`jump_floor`](../lean/PilotJump/Main.lean)).
+Suppose instead that $f$ is piecewise $H^1$ on finitely many pieces of $[0,1]$ with at least one
+interior jump. Take the reflected Gaussian pilot with deterministic bandwidth $b$, fix $K\ge0$, and
+fit it with free edges to tolerance at most $K/n$, with measurable loss. There are $b_0,c,C>0$ that
+depend on $f$ and $K$, such that for all $n\ge1$ and $0<b\le b_0$
+$$
+c\Bigl(\frac1{nb}+b\Bigr)\le\mathbb E\|\widehat H-f\|^2\le C\Bigl(\frac1{nb}+b\Bigr).
+$$
+So no choice of $b\le b_0$ gives a faster rate than $n^{-1/2}$. The density $\frac32$ on
+$[0,\frac12)$ and $\frac12$ on $[\frac12,1]$ is [an example](../lean/PilotJump/Main.lean) (`half_rule`).
+
+**Why.** Long bins average more points than the pilot does, so they are closer to the pilot than $f$ is, by order $1/(nb)$.
+One bin across the ramp that replaces the jump is also closer than the jump itself, by order $b$. The fit is at
+least as close as both of these. If it were much closer to $f$ than the pilot is, its distance
+to the pilot would be nearly that of $f$.
+
 **Paper** ([kernel pilots at jumps](../notes/pilot-jumps.md), AI-refereed subject to the quoted local
-estimates, last repairs not reread). Suppose instead that $f$ is piecewise $H^1$ on finitely many
-pieces of $[0,1]$ with at least one interior jump. Take the reflected Gaussian pilot on this interval,
-with deterministic $b\to0$ and $b\ge n^{-1+\delta}$ for fixed $\delta>0$. Here the fit is an exact
-free minimizer and an observation at a cut may go to either side. The mean loss has order
-$$
-\frac1{nb}+b\sum_j\Delta_j^2,
-$$
-where $\Delta_j$ are the jumps. Smoothing turns a jump into a ramp. A bin straddling the jump then
-costs order $b$ in squared error. Even balancing the two terms gives only order $n^{-1/2}$.
+estimates, last repairs not reread). If $b\to0$ and $b\ge n^{-1+\delta}$ for a fixed $\delta>0$, the
+mean loss of an exact fit is $(1+o(1))\bigl(\frac{c_1}{nb}+c_2b\sum_j\Delta_j^2\bigr)$. Here $\Delta_j$ are the
+jumps, $c_1$ depends on the kernel only and $c_2=\frac12\Phi^{-1}(\frac34)$. An observation at a cut
+may go to either side.
 
 ## 6. Other ways to attain the risk
 
