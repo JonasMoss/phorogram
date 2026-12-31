@@ -15,7 +15,8 @@ and `EndsSmall` is that of `ends_small_all`. They are hypotheses here.
 
 * `slope_law_of`: the derivative in θ. The number of kinks that the level counts in a window does
   not depend on whether the window is coarse. So the factors θ and 1-θ cancel.
-* `local_law_of`: the integral over θ, with the two ends of [0,1].
+* `local_law_small`: the integral over θ, with the two ends of [0,1]. It holds for all small e.
+  `local_law_of` keeps one e.
 * `phi_law_sums`: together with `kinks_agree` this gives `PhiLaw c` for some c > 0. -/
 
 open MeasureTheory ProbabilityTheory Set Filter
@@ -210,21 +211,26 @@ theorem winMean_ends {δ e : ℝ} (hδ : 0 < δ) (he : 0 < e) {N : ℕ} (hN2 : E
   · conv_rhs => rw [← winMean_const m θ (meanCost δ e (odds N (Finset.range m)) (N*m))]
     exact winMean_mono h0 h1 fun T hT => key hT
 
-/-- **Proposition 4** from the two statements. -/
-theorem local_law_of (hw : WindowSums) (hs : EndsSmall) : LocalLaw := by
+/-- **Proposition 4 for all small e**, from the two statements. -/
+theorem local_law_small (hw : WindowSums) (hs : EndsSmall) : ∀ ε : ℝ, 0 < ε → ∃ e₀ : ℝ, 0 < e₀ ∧
+    e₀ ≤ 1 ∧ ∀ e : ℝ, 0 < e → e ≤ e₀ → ∃ (δ₀ : ℝ) (N : ℕ), 0 < δ₀ ∧ 0 < N ∧ Even N ∧
+    ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ → ∀ᶠ m : ℕ in atTop,
+      |dgap (1 / (2*δ)) - 2 * √(1/2) * gammaTwo *
+        ∫ θ in (0:ℝ)..1, winMean m θ fun T => beta δ e (odds N T) (N*m)| ≤ ε := by
   intro ε hε
   let x := min 1 (ε/22)
   have hx : 0 < x := lt_min one_pos (by positivity)
   have hx1 : 22*x ≤ ε := by linarith [min_le_right 1 (ε/22)]
   obtain ⟨θ₀, e₀, hθ₀, hθ₁, hθx, he₀, he₀1, δ₁, L, hδ₁, -, hs⟩ := hs x hx
   obtain ⟨e₁, he₁, -, hw⟩ := slope_law_of hw θ₀ x hθ₀ hθ₁ hx
-  let e := min (min e₀ e₁) (x^2)
-  have he : 0 < e := by positivity
-  have hee₀ : e ≤ e₀ := (min_le_left _ _).trans (min_le_left _ _)
+  refine ⟨min (min e₀ e₁) (x^2), by positivity,
+    ((min_le_left _ _).trans (min_le_left _ _)).trans he₀1, fun e he hee => ?_⟩
+  have hee₀ : e ≤ e₀ := hee.trans ((min_le_left _ _).trans (min_le_left _ _))
   have he1 : e ≤ 1 := hee₀.trans he₀1
-  have hse : √e ≤ x := Real.sqrt_le_iff.2 ⟨hx.le, min_le_right _ _⟩
-  obtain ⟨δ₀, N, hδ₀, hN, hN2, hw⟩ := hw e he ((min_le_left _ _).trans (min_le_right _ _))
-  refine ⟨e, min δ₀ δ₁, N, he, he1, lt_min hδ₀ hδ₁, hN, hN2, fun δ hδ hδ' => ?_⟩
+  have hse : √e ≤ x := Real.sqrt_le_iff.2 ⟨hx.le, hee.trans (min_le_right _ _)⟩
+  obtain ⟨δ₀, N, hδ₀, hN, hN2, hw⟩ := hw e he
+    (hee.trans ((min_le_left _ _).trans (min_le_right _ _)))
+  refine ⟨min δ₀ δ₁, N, lt_min hδ₀ hδ₁, hN, hN2, fun δ hδ hδ' => ?_⟩
   have hNr : (0:ℝ) < N := Nat.cast_pos.2 hN
   have t1 : Tendsto (fun m : ℕ => δ * ((N*m : ℕ) : ℝ)) atTop atTop :=
     (tendsto_natCast_atTop_atTop.comp (tendsto_id.const_mul_atTop' hN)).const_mul_atTop hδ
@@ -337,6 +343,12 @@ theorem local_law_of (hw : WindowSums) (hs : EndsSmall) : LocalLaw := by
   change |dgap (1/(2*δ)) - 2*√(1/2)*gammaTwo*I| ≤ ε
   rw [abs_le] at k3 k4 ⊢
   constructor <;> linarith [k3.1, k3.2, k4.1, k4.2]
+
+/-- **Proposition 4** from the two statements, with one e. -/
+theorem local_law_of (hw : WindowSums) (hs : EndsSmall) : LocalLaw := fun ε hε => by
+  obtain ⟨e, he, he1, h⟩ := local_law_small hw hs ε hε
+  obtain ⟨δ₀, N, h⟩ := h e he le_rfl
+  exact ⟨e, δ₀, N, he, he1, h⟩
 
 /-- **The law** from the two statements. -/
 theorem phi_law_sums (hw : WindowSums) (hs : EndsSmall) :
