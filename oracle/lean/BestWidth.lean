@@ -5,6 +5,7 @@ public import BestWidth.BiasStrict
 public import BestWidth.Box
 public import BestWidth.Charge
 public import BestWidth.Continuous
+public import BestWidth.CountSlope
 public import BestWidth.Crossing
 public import BestWidth.Curvature
 public import BestWidth.Cuts
@@ -18,10 +19,12 @@ public import BestWidth.Identity
 public import BestWidth.Law
 public import BestWidth.MidTent
 public import BestWidth.PathGain
+public import BestWidth.PriceSlope
 public import BestWidth.Reach
 public import BestWidth.Real
 public import BestWidth.Spike
 public import BestWidth.SpikeEvent
 public import BestWidth.Telescope
 public import BestWidth.TwoSpikes
+public import BestWidth.WidthDeriv
 public import BestWidth.WidthStrict

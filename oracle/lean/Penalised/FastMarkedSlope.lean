@@ -70,6 +70,8 @@ theorem approximation (reg : Regime atTop N V Y W) (P : MarkedCell.Model f g b U
     ∃ r : ℕ → ℝ, Tendsto (fun i => V i*r i) atTop (𝓝 0) ∧
       ∀ᶠ i in atTop, |expected γ f (data f (N i)) (fit i) (Y i) (V i) J -
         Y i*countMean (data f (N i)) (fit i) (Y i) (V i) (Icc p q) (fun x => (f x)^γ)| ≤
+          spread γ f (data f (N i)) (fit i) (Y i) (V i) (Icc p q) J (fun x => (f x)^γ) ∧
+        spread γ f (data f (N i)) (fit i) (Y i) (V i) (Icc p q) J (fun x => (f x)^γ) ≤
         ε*(3+U^γ)*(Y i*countMean (data f (N i)) (fit i) (Y i) (V i) (Icc p q)
           (fun _ => 1)) + r i := by
   obtain ⟨m,hm,hc⟩ := covers_slope reg P hg ha hz hs hp hq hf hj he

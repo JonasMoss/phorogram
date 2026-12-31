@@ -48,11 +48,11 @@ theorem even_loss {a K : ℝ} (hf : Dens f g) (hK : 0 ≤ K) (hη : 0 < η) (hη
 
 /-- **A large loss.** Let price ≤ A v, where every cut of a narrow bin gains at least A times its payment
 minus B times the bias it removes. -/
-theorem gap (s : Score) {a K : ℝ} (hf : Dens f g) (hm0 : 0 < m) (hm : ∀ x ∈ Icc (0:ℝ) 1, m ≤ f x)
+theorem gap (s : Score) {a K : ℝ} (hf : Dens f g) (hm0 : 0 < m) (hm : s = .likelihood → ∀ x ∈ Icc (0:ℝ) 1, m ≤ f x)
     (hF : Away F η) {price w v A B : ℝ} (hK : 0 ≤ K) (hB : 0 ≤ B) (hp : 0 ≤ price)
     (hv : price ≤ A*v) (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) (hτ : 0 < τ) (hτ1 : η*τ ≤ 1)
     (hc : AllowedBins.Calm f a M K X) (ha : 0 < a*log n/n) (hθ : heightError a M ≤ m/2)
-    {J k : ℕ} (hk : (1-η)^k ≤ τ) (hw : w ≤ η^J*(η*τ)) (haw : a*log n/n ≤ w)
+    {J k : ℕ} (hk : (1-η)^k ≤ τ) (hw : w ≤ η^J*(η*τ)) (haw : a*log n/n ≤ η^J*(η*τ))
     {E : ℝ → ℝ → ℕ → ℕ → ℝ} (hcut : ∀ x y, 0 ≤ x → x < y → y ≤ 1 → a*log n/n ≤ y-x → y-x ≤ τ →
       Tidy f X (heightError a M) x y → Tidy f X (heightError a M) x (cut F x y) →
       Tidy f X (heightError a M) (cut F x y) y →
@@ -76,7 +76,7 @@ theorem gap (s : Score) {a K : ℝ} (hf : Dens f g) (hm0 : 0 < m) (hm : ∀ x �
   have huw : ∀ e ∈ u.bins 0 1, w ≤ e.2-e.1 := fun e he => hw.trans (u2 e he)
   have hpr := trim_prunes τ u 0 1
   have hbP := hpr.balanced hbu
-  have hηs : a*log n/n ≤ η*τ := haw.trans (hw.trans (mul_le_of_le_one_left (by positivity) (pow_le_one₀ hη.le hη2)))
+  have hηs : a*log n/n ≤ η*τ := haw.trans (mul_le_of_le_one_left (by positivity) (pow_le_one₀ hη.le hη2))
   have h1 := hopt _ ⟨u, u1, huw, rfl⟩
   rw [value_part s (bins_free hη hbu) hn hX, value_part s (bins_free hη hbt) hn hX,
     sum_trim (τ := τ) hη hbu h01 (part s X)] at h1
@@ -98,7 +98,7 @@ theorem gap (s : Score) {a K : ℝ} (hf : Dens f g) (hm0 : 0 < m) (hm : ∀ x �
       (τ := τ) (S := one F) (t := u) (l := 0) (r := 1) (fun x p y a1 a2 a3 d e => by
         have hp : p = F x y := d
         subst hp
-        have cell := fun x y (h : Cell u 0 1 (x,y)) => calm_cell hη hc ha hbu (fun e he => haw.trans (huw e he)) h
+        have cell := fun x y (h : Cell u 0 1 (x,y)) => calm_cell hη hc ha hbu (fun e he => haw.trans (u2 e he)) h
         obtain ⟨x0, xy, y1, wxy, T0⟩ := cell _ _ a1
         have := hcut x y x0 xy y1 wxy e T0 (cell _ _ a2).2.2.2.2 (cell _ _ a3).2.2.2.2
         unfold cut at this
@@ -115,10 +115,10 @@ theorem gap (s : Score) {a K : ℝ} (hf : Dens f g) (hm0 : 0 < m) (hm : ∀ x �
     linarith
   have h5 : ∑ e ∈ t.bins 0 1, part s X e - ∑ e ∈ (trim τ u 0 1).bins 0 1, part s X e ≤
       2*(1+4/m)*(ise f X (t.bins 0 1) + ise f X ((trim τ u 0 1).bins 0 1)) :=
-    versus s hf.cont hη hF.one hm0 ht (hpr.uses u1) h01 fun e he => by
+    versus s hf.cont hη hF.one hm0 ht (hpr.uses u1) h01 fun hs e he => by
       obtain ⟨x0, xy, y1, -, T⟩ := calm_cell hη hc ha hbP (fun e he => hηs.trans (u3 e he).1) (cell_bin he)
       have h1 := (abs_le.1 (tidy_height T xy)).1
-      have h2 := (avg_range hf.cont hm (fun x hx => (le_refl (f x)).trans (?_ : f x ≤ sSup (f '' Icc 0 1))) x0 xy y1).1
+      have h2 := (avg_range hf.cont (hm hs) (fun x hx => (le_refl (f x)).trans (?_ : f x ≤ sSup (f '' Icc 0 1))) x0 xy y1).1
       · linarith
       · exact le_csSup (isCompact_Icc.image hf.cont).bddAbove ⟨x, hx, rfl⟩
   have h6 := even_loss hf hK hη hη2 hn hc hτ hηs hbP u3

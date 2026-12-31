@@ -50,6 +50,8 @@ theorem transfer (reg : Regime atTop N V Y W) (P : MarkedCell.Model f g b U T)
     ∃ r : ℕ → ℝ, Tendsto (fun i => V i*r i) atTop (𝓝 0) ∧
       ∀ᶠ i in atTop, |expected γ f (data f (N i)) (fit i) (Y i) (V i) J -
         Y i*countMean (data f (N i)) (fit i) (Y i) (V i) I v| ≤
+          spread γ f (data f (N i)) (fit i) (Y i) (V i) I J v ∧
+        spread γ f (data f (N i)) (fit i) (Y i) (V i) I J v ≤
         ε*(Y i*countMean (data f (N i)) (fit i) (Y i) (V i) I (fun _ => 1)) + r i := by
   obtain ⟨H,hH,k,hpoly⟩ := MarkedCrude.polynomial reg P.dens P.positive hg
   obtain ⟨C,hC,hsparse⟩ := ShapeSparse.uniform reg P.dens P.slopes P.pos P.ordered
@@ -79,9 +81,12 @@ theorem transfer (reg : Regime atTop N V Y W) (P : MarkedCell.Model f g b U T)
   obtain ⟨S,a,c,F,htiles,hF,hlocal⟩ := hcov
   have hN : 1 ≤ (N i:ℝ) := by exact_mod_cast hn
   have hL := zero_lt_one.trans_le hl
-  refine (MarkedMean.compare (R := R) (S := S) (F := F) P.dens.cont hg hI hJ hmeas
+  have hcmp := MarkedMean.compare (fit := fit i) (γ := γ) (v := v) (J := J) (ε := ε) (K := K)
+    (E := E) (R := R) (S := S) (F := F) P.dens.cont hg hI hJ hmeas
     hM hv ho (hfit'.mono fun _ h => h.valid) hh hl hw hnw.1
-    (fun X D => hp X D _ _) hE hi hr hK he ?_).trans ?_
+    (fun X D => hp X D _ _) hE hi hr hK he ?_
+  refine ⟨hcmp.1,hcmp.2.trans ?_⟩
+  rotate_left
   · filter_upwards [hfit',hgood] with X hd hx he'
     have hsub : RawSparse.failed S F X ⊆ S := fun _ h => (RawSparse.mem_failed.mp h).1
     have htile := (hx he').2 hz' hd (RawSparse.restrict_tiles htiles hsub)

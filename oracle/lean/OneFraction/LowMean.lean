@@ -64,7 +64,8 @@ theorem half_count {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) (hn : 8 ≤ n*p) :
 /-- **A large mean gain below the critical price.** -/
 theorem best_low (hη' : 0 < η) (hκ : 0 < κ) (hκ2 : κ ≤ η/2) (hv : ¬Bounded v) (hv0 : 0 ≤ v) (G : ℝ) :
     ∃ (J : ℕ) (C : ℝ), ∀ (f g : ℝ → ℝ) (F : ℝ → ℝ → ℝ) (x₁ x₂ : ℝ), Dens f g → Proper F → 0 ≤ x₁ → x₂ ≤ 1 →
-      (∀ l r, η ≤ share f F l r ∧ share f F l r ≤ 1-η) →
+      (∀ l r, 0 ≤ share f F l r ∧ share f F l r ≤ 1) →
+      (∀ l r, x₁ ≤ l → l < r → r ≤ x₂ → η ≤ share f F l r ∧ share f F l r ≤ 1-η) →
       (∀ l r, 0 ≤ l → l < r → r ≤ 1 → (densLaw f).real (Ico l (cut F l r)) = share f F l r*(densLaw f).real (Ico l r) ∧
         (densLaw f).real (Ico (cut F l r) r) = (1-share f F l r)*(densLaw f).real (Ico l r)) →
       ∀ (n : ℕ) (l r : ℝ), x₁ ≤ l → l < r → r ≤ x₂ → C ≤ n*(densLaw f).real (Ico l r) →
@@ -94,11 +95,10 @@ theorem best_low (hη' : 0 < η) (hκ : 0 < κ) (hκ2 : κ ≤ η/2) (hv : ¬Bou
     simp only [B]; nlinarith)
   obtain ⟨N₁, hN₁, hcut⟩ := cut_low (η := η) (δ := δ) (κ := κ) (K := K) (L := 2*B) hη' hδ hδ1 hκ hK (by positivity)
   set R := 2/η
-  refine ⟨J, max 8 (2*(N₁*R^J)), fun f g F x₁ x₂ hf hF hx₁ hx₂ hq hmass n l r hl hlr hr hC => ?_⟩
+  refine ⟨J, max 8 (2*(N₁*R^J)), fun f g F x₁ x₂ hf hF hx₁ hx₂ hq1 hq hmass n l r hl hlr hr hC => ?_⟩
   have := hf.prob
-  have hq1 : ∀ l r, 0 ≤ share f F l r ∧ share f F l r ≤ 1 := fun l r => ⟨hη'.le.trans (hq l r).1, by linarith [(hq l r).2]⟩
   have R1 : 1 ≤ R := by
-    have := (hq 0 0).1; have := (hq 0 0).2
+    have := (hq l r hl hlr hr).1; have := (hq l r hl hlr hr).2
     rw [le_div_iff₀ hη']; linarith
   let S : ℕ → ℝ → ℝ → Set ℕ := fun j l r => {N | (x₁ ≤ l ∧ l < r ∧ r ≤ x₂) ∧ N₁*R^j ≤ (N:ℝ)}
   have low := fun N (hN : N ∈ S J l r) => le_best (F := F) (q := share f F) (E := payLow f F κ x₁ x₂) (t := v) (y := y)
@@ -106,7 +106,7 @@ theorem best_low (hη' : 0 < η) (hκ : 0 < κ) (hκ2 : κ ≤ η/2) (hv : ¬Bou
       obtain ⟨⟨a1, a2, a3⟩, hN2⟩ := hN
       obtain ⟨k1, k2⟩ := hF.mem a2
       set q := share f F l r
-      have q0 := hq l r
+      have q0 := hq l r a1 a2 a3
       have R0 : 0 < R := by linarith
       have hj1 : (1:ℝ) ≤ R^(j+1) := one_le_pow₀ R1
       have N1 : (N₁:ℝ) ≤ N := le_trans (le_mul_of_one_le_right (Nat.cast_nonneg _) hj1) hN2

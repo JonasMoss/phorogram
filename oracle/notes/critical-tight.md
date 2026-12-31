@@ -1,7 +1,7 @@
 # An order-one bracket for the global histogram transition
 
 Research proof draft. The global argument is on paper. Lean checks three
-local algebraic steps listed at the end. The mean loss on the lower side is in Lean by
+local algebraic steps listed at the end. The limits on both sides are in Lean by
 [another proof](#the-lower-side-in-lean).
 It builds on the [global first-order reduction](critical-global.md)
 and the [two endpoint scan bounds](critical-extremes.md#1-continuous-scan-estimates).
@@ -49,7 +49,8 @@ and are independent of $L,A$ and the block size.
 
 **Lean**, [`price_below_pieces`](../lean/PriceSides/BelowMain.lean): if $\lambda/L\to1$ and $\lambda-B_L\to-\infty$, then
 $d^2\,\mathbb E D_\gamma\to3C_\gamma$ for the assumptions above, a fixed measurable choice of the fit and heights mixed with
-uniform mass $1/n$. It does not state the limits in probability or for the number of bins. No human has read it. The proof is shorter than
+uniform mass $1/n$. [`abs_below`](../lean/PriceSides/InProb.lean) and [`abs_above`](../lean/PriceSides/InProb.lean) give the limits of the loss and
+of the number of bins in mean absolute error, on both sides. No human has read it. The proof is shorter than
 the one below and does not count paths.
 
 1. *Prices between $L$ and $B_L$.* On a tile that is short compared with $h$, a noise bin that pays for itself is found
@@ -60,6 +61,9 @@ the one below and does not count paths.
 3. *Upper bound.* Outside rare tiles a long bin ends where a short one starts. So for every weight $v\ge0$ the short bins weigh at most as much as
    the long ones, up to $o(1)$. Used for $Kf^\alpha-f^\gamma\ge0$, this carries step 2 from the fitting power to every other power.
 4. The noise in a short bin is $L$ to first order, so the short bins cost $T_\gamma=2C_\gamma$, and the long ones $C_\gamma$.
+5. *From means to probability.* The first-order result gives the limit of the weighted number of long bins in probability. Being nonnegative with
+   the same limit in mean, it converges in mean absolute error. By step 3 the short bins exceed the long ones by $o(1)$ in mean, and their
+   means agree. So the short bins converge too, and with them the number of all bins and the loss.
 
 ## Inputs and uniform comparisons
 

@@ -2,6 +2,7 @@ module
 public import PriceSides.AboveMain
 public import PriceSides.AboveLocal
 public import PriceSides.BelowMain
+public import PriceSides.InProbMain
 import Mathlib.Tactic
 
 /-! Examples and axioms for the loss at prices above and below the critical one. -/
@@ -32,3 +33,11 @@ example : ∃ d L : ℝ, 0 < d ∧ d < 1/100 ∧ (∀ W, ∃ l, IsFit d (8*(2*Re
 #print axioms rmg_below
 #print axioms linear_rmg
 #print axioms rmg_eq
+#check @below_prob
+#check @above_prob
+#check @linear_prob
+#print axioms abs_below
+#print axioms abs_above
+#print axioms below_prob
+#print axioms above_prob
+#print axioms linear_prob

@@ -1,5 +1,6 @@
 import OneFraction.Gap
 import OneFraction.Above
+import OneFraction.Flat
 import Mathlib.Tactic
 
 /-! # Failure below the critical price -/
@@ -35,6 +36,17 @@ theorem near_interval (hf : Continuous f) {x₀ c : ℝ} (hx : x₀ ∈ Icc (0:�
     have := hx.2.trans (min_le_right _ _)
     rw [Real.dist_eq, abs_lt]; constructor <;> linarith
 
+/-- A cut never lowers the score. -/
+theorem change_nonneg (s : Score) (X : Fin n → ℝ) (hF : Away F η) {x y : ℝ} (hxy : x < y) :
+    0 ≤ change (part s X) x (cut F x y) y := by
+  have hu : (CutTree.node (F x y) leaf leaf).Uses (one F) x y := ⟨rfl, trivial, trivial⟩
+  have hb := hu.balanced hF.one
+  have h := (part_gain (X := X) (m := 1) s hF.pos hb hxy).1
+  rw [sum_bins hF.pos hb hxy] at h
+  simp only [nodeSum, add_zero] at h
+  change part s X (x,y) ≤ part s X (x,y) + change (part s X) x (cut F x y) y at h
+  linarith
+
 theorem total_num (X : Fin n → ℝ) (hF : Away F η) (c : ℝ) (k : ℕ) {l r : ℝ} (hlr : l < r) :
     total F τ (fun x y => c*num X (Ico x y)) k l r = c*num X (Ico l r) := by
   induction k generalizing l r with
@@ -48,11 +60,12 @@ theorem total_num (X : Fin n → ℝ) (hF : Away F η) (c : ℝ) (k : ℕ) {l r 
 theorem num_le (X : Fin n → ℝ) (S : Set ℝ) : num X S ≤ n := by
   unfold num; exact (Finset.card_le_univ _).trans_eq (by simp)
 
-theorem payLow_le {κ x₁ x₂ p : ℝ} (hp : 0 < p) (hq : ∀ l r, p ≤ share f F l r ∧ share f F l r ≤ 1-p) (l r : ℝ) (a b : ℕ) :
+theorem payLow_le {κ x₁ x₂ p : ℝ} (hp : 0 < p)
+    (hq : ∀ l r, x₁ ≤ l → l < r → r ≤ x₂ → p ≤ share f F l r ∧ share f F l r ≤ 1-p) (l r : ℝ) (a b : ℕ) :
     payLow f F κ x₁ x₂ l r a b ≤ κ^2/p^2*(a+b:ℕ) := by
   unfold payLow
   split_ifs with h
-  · obtain ⟨q1, q2⟩ := hq l r
+  · obtain ⟨q1, q2⟩ := hq l r h.1.1 h.1.2.1 h.1.2.2
     set q := share f F l r
     rcases Nat.eq_zero_or_pos (a+b) with h0 | h0
     · rw [h0]; simp [st]
@@ -68,7 +81,7 @@ theorem payLow_le {κ x₁ x₂ p : ℝ} (hp : 0 < p) (hq : ∀ l r, p ≤ share
 
 /-- All best gains together are at most of order n. -/
 theorem total_crude {κ x₁ x₂ p v : ℝ} (hF : Away F η) (hv : 0 ≤ v) (hp : 0 < p)
-    (hq : ∀ l r, p ≤ share f F l r ∧ share f F l r ≤ 1-p) (X : Fin n → ℝ) (J k : ℕ) :
+    (hq : ∀ l r, x₁ ≤ l → l < r → r ≤ x₂ → p ≤ share f F l r ∧ share f F l r ≤ 1-p) (X : Fin n → ℝ) (J k : ℕ) :
     total F τ (fun x y => best F (payLow f F κ x₁ x₂) v J x y (seen F X J x y)) k 0 1 ≤ (2^J-1)*(κ^2/p^2)*n := by
   have p1 : (1:ℝ) ≤ 2^J := one_le_pow₀ one_le_two
   have h := total_mono (F := F) (τ := τ) (G := fun x y => best F (payLow f F κ x₁ x₂) v J x y (seen F X J x y))
@@ -82,10 +95,12 @@ theorem total_crude {κ x₁ x₂ p v : ℝ} (hF : Away F η) (hv : 0 ≤ v) (hp
 set_option maxHeartbeats 2000000 in
 /-- **Failure below the critical price.** Every bin has one prescribed cut. The price per bin is below
 `critical` for likelihood, and below `critical` times the density at one point for least squares. Then
-the mean loss of the best tree, and of the best pruning of a fully grown tree, is not O(n^(-2/3)). -/
-theorem below (s : Score) (hf : H1Density f) (hm0 : 0 < m) (hm : ∀ x ∈ Icc (0:ℝ) 1, m ≤ f x)
+the mean loss of the best tree, and of the best pruning of a fully grown tree, is not O(n^(-2/3)). The least
+width may be anything of smaller order than n^(-1/3). For likelihood the density is at least m > 0. For least
+squares it may have zeros. -/
+theorem below (s : Score) (hf : H1Density f) (hm0 : 0 < m) (hm : s = .likelihood → ∀ x ∈ Icc (0:ℝ) 1, m ≤ f x)
     (hF : Away F η) {price x₀ : ℝ} (hx₀ : x₀ ∈ Icc (0:ℝ) 1) (hp0 : 0 ≤ price)
-    (hp : price < critical*size s (f x₀)) {w : ℕ → ℝ} (hw1 : Tendsto (fun n : ℕ => n*w n/log n) atTop atTop)
+    (hp : price < critical*size s (f x₀)) {w : ℕ → ℝ}
     (hw2 : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w n) atTop (𝓝 0)) (C : ℝ) :
     ∀ᶠ n : ℕ in atTop, ∀ fit : (Fin n → ℝ) → Bins, Fits s price (w n) (fun _ => one F) fit →
       ENNReal.ofReal (C*(n:ℝ)^(-(2/3):ℝ)) ≤ ∫⁻ X, ENNReal.ofReal (histLoss f X (fit X)) ∂GeneralPilot.sampleLaw f n := by
@@ -98,13 +113,16 @@ theorem below (s : Score) (hf : H1Density f) (hm0 : 0 < m) (hm : ∀ x ∈ Icc (
   set g := (Ioc (0:ℝ) 1).indicator (deriv f)
   set S := slopeEnergy g
   have hS : 0 ≤ S := slopeEnergy_nonneg g
-  have hDm : ∀ x ∈ Icc (0:ℝ) 1, m ≤ D x := fun x hx => by simp only [D]; rw [ext_eq hx]; exact hm x hx
   obtain ⟨M, hDM⟩ : ∃ M, ∀ x ∈ Icc (0:ℝ) 1, D x ≤ M := by
     obtain ⟨M, hM⟩ := (isCompact_Icc.image hf.dens.cont).bddAbove
     exact ⟨M, fun x hx => hM ⟨x, hx, rfl⟩⟩
-  have hmM : m ≤ M := (hDm 0 (by simp)).trans (hDM 0 (by simp))
-  have M0 : 0 < M := hm0.trans_le hmM
-  have fx0 : 0 < f x₀ := hm0.trans_le (hm x₀ hx₀)
+  have M0 : 0 < M := density_pos hf fun x hx => ext_eq (f := f) hx ▸ hDM x hx
+  have fx0 : 0 < f x₀ := by
+    cases s with
+    | likelihood => exact hm0.trans_le (hm rfl x₀ hx₀)
+    | squares =>
+      have := hp0.trans_lt hp
+      exact (pos_iff_pos_of_mul_pos this).1 (by linarith [critical_bounds.1])
   -- a price between the given one and the critical one
   have c0 := size_pos s fx0
   obtain ⟨v, v1, v2⟩ := _root_.exists_between ((div_lt_iff₀ c0).2 hp)
@@ -116,10 +134,18 @@ theorem below (s : Score) (hf : H1Density f) (hm0 : 0 < m) (hm : ∀ x ∈ Icc (
   obtain ⟨c, hc0, hcf, hcv⟩ := lower_height s v0 fx0 v1
   obtain ⟨x₁, x₂, hx1, hx12, hx2, hcx⟩ := near_interval (f := D) hf.dens.cont hx₀ (by simp only [D]; rwa [ext_eq hx₀])
   obtain ⟨ω, hω0, hω, hωv⟩ := small_low hcv
+  obtain ⟨m, hm0, hDl, hDm⟩ : ∃ m, 0 < m ∧ (∀ x ∈ Icc x₁ x₂, m ≤ D x) ∧ (s = .likelihood → ∀ x ∈ Icc (0:ℝ) 1, m ≤ D x) := by
+    cases s with
+    | likelihood =>
+      have h : ∀ x ∈ Icc (0:ℝ) 1, m ≤ D x := fun x hx => by simp only [D]; rw [ext_eq hx]; exact hm rfl x hx
+      exact ⟨m, hm0, fun x hx => h x ⟨hx1.trans hx.1, hx.2.trans hx2⟩, fun _ => h⟩
+    | squares => exact ⟨c, hc0, hcx, fun h => nomatch h⟩
   -- the constants
   set p := η*m/M
   have p0 : 0 < p := by positivity
-  have hq := share_range (F := F) hf.dens.cont hm0 hDm hDM hF
+  have hq : ∀ l r, x₁ ≤ l → l < r → r ≤ x₂ → p ≤ share D F l r ∧ share D F l r ≤ 1-p := fun l r a b c =>
+    share_in hf.dens.cont hm0 (fun x hx => hDl x ⟨a.trans hx.1, hx.2.trans c⟩)
+      (fun x hx => hDM x ⟨(hx1.trans a).trans hx.1, hx.2.trans (c.trans hx2)⟩) hF (hx1.trans a) b (c.trans hx2)
   set κ := p/2
   have hκ : 0 < κ := by positivity
   set ε := min (min (ω*m/16) (κ*m/6)) (m/2)
@@ -145,19 +171,22 @@ theorem below (s : Score) (hf : H1Density f) (hm0 : 0 < m) (hm : ∀ x ∈ Icc (
   have hS2 : Tendsto (fun n : ℕ => 1/(n:ℝ)^(1/3:ℝ)*S*16^2) atTop (𝓝 0) := by
     have h1 : Tendsto (fun n : ℕ => 1/(n:ℝ)^(1/3:ℝ)) atTop (𝓝 0) := tendsto_const_nhds.div_atTop hTop
     simpa using (h1.mul_const S).mul_const (16^2)
-  filter_upwards [hnoise D g hf.dens hDM, scale_facts a, hw1.eventually_ge_atTop a,
+  filter_upwards [hnoise D g hf.dens hDM, scale_facts a, scale_facts (a/(η^J*η)),
     hw2.eventually_le_const (show 0 < η^J*η by positivity),
     hS2.eventually_le_const (show 0 < (ω*m)^2 by positivity), hTop.eventually_ge_atTop (4/(x₂-x₁)),
     hTop.eventually_ge_atTop (C₀/(m*η)), hTop.eventually_ge_atTop (A*R), eventually_ge_atTop 1]
-    with n ⟨Bad, hBad, hBadp, hcalm⟩ ⟨hn3, hL, hT, hLT, hT3, hsτ⟩ hwn hwη hSn hT4 hTC hTR _ fit hfit
+    with n ⟨Bad, hBad, hBadp, hcalm⟩ ⟨hn3, hL, hT, hLT, hT3, hsτ⟩ ⟨_, _, _, _, _, hsJ⟩ hwη hSn hT4 hTC hTR _ fit hfit
   have hn : 0 < n := by omega
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   set T := (n:ℝ)^(1/3:ℝ)
   have hT0 : 0 < T := zero_lt_one.trans_le hT
   have hL0 : 0 < log (n:ℝ) := by linarith
-  have hw : a*log n/n ≤ w n := by
-    rw [le_div_iff₀ hL0] at hwn
-    rw [div_le_iff₀ hn']; linarith
+  have hw : a*log n/n ≤ η^J*(η*(1/T)) := by
+    have q : 0 < η^J*η := by positivity
+    have := mul_le_mul_of_nonneg_left hsJ q.le
+    calc a*log n/n = η^J*η*(a/(η^J*η)*log n/n) := by field_simp
+      _ ≤ _ := this
+      _ = _ := by ring
   have hs0 : 0 < a*log n/n := by positivity
   have hτ : 0 < 1/T := by positivity
   have hτ1 : η*(1/T) ≤ 1 := by rw [mul_one_div, div_le_one hT0]; linarith
@@ -176,11 +205,13 @@ theorem below (s : Score) (hf : H1Density f) (hm0 : 0 < m) (hm : ∀ x ∈ Icc (
     have h := total_ge (F := F) (k := k) (G := fun x y => ∫ X, best F (payLow D F κ x₁ x₂) v J x y (seen F X J x y) ∂iidLaw (densLaw D) n)
       (x₁ := x₁) (x₂ := x₂) hF hτ G0 one_pos (by simpa using hτ1) (by simpa using hk)
       (fun x y _ _ _ _ => integral_nonneg fun X => best_nonneg _ _ _ _)
-      (fun x y h0 hxy h1 k1 _ k2 k3 => hbest D g F x₁ x₂ hf.dens hF.proper hx1 hx2 hq
-        (share_mass hf.dens hm0 hDm hF) n x y k2 hxy k3 (by
+      (fun x y h0 hxy h1 k1 _ k2 k3 => hbest D g F x₁ x₂ hf.dens hF.proper hx1 hx2 (share_unit hf.dens hF) hq
+        (share_mass hf.dens hF) n x y k2 hxy k3 (by
           have h2 : m*(y-x) ≤ (densLaw D).real (Ico x y) := by
             rw [densLaw_Ico hf.dens h0 hxy.le h1]
-            have := (avg_range hf.dens.cont hDm hDM h0 hxy h1).1
+            have : m ≤ Penalised.Extreme.Fast.Bias.avg D (x,y) := by
+              obtain ⟨z, hz, ez⟩ := Penalised.Extreme.Fast.Bias.avg_attained hf.dens.cont (e := (x,y)) ⟨h0, hxy, h1⟩
+              rw [← ez]; exact hDl z ⟨k2.trans hz.1.le, hz.2.le.trans k3⟩
             simp only [Penalised.Extreme.Fast.Bias.avg] at this
             rwa [le_div_iff₀ (sub_pos.2 hxy)] at this
           have h3 : C₀ ≤ T*(m*η) := (div_le_iff₀ (by positivity)).1 hTC
@@ -241,24 +272,30 @@ theorem below (s : Score) (hf : H1Density f) (hm0 : 0 < m) (hm : ∀ x ∈ Icc (
         rw [e]; exact bins_free η0 (ht.balanced hF.one)
       have hg := gap (X := X) (E := payLow D F κ x₁ x₂) (A := A) (B := B) (v := v) (J := J) (k := k) s hf.dens hm0 hDm hF hK.le B0 hp0
         hωv.le hn hX hτ hτ1 (hcalm X hXB) hs0 (hθ.trans (min_le_right _ _)) hk hwJ hw (fun x y h0 hxy h1 _ h2 T0 T1 T2 => by
-          obtain ⟨-, b2, b3, -⟩ := good_cut (κ := κ) s hf.dens hm0 hDm hF hω0 (by linarith) h0 hxy h1 hn h2
-            (by have := hθ.trans ((min_le_left _ _).trans (min_le_left _ _)); linarith)
-            (by have := hθ.trans ((min_le_left _ _).trans (min_le_right _ _)); linarith) hSn T0 T1 T2
           obtain ⟨k1, k2, -⟩ := hF.halves hxy
           have e := num_split X k1 k2
           unfold payLow
           rw [← e]
           split_ifs with hin
           · obtain ⟨⟨j1, -, j3⟩, -⟩ := hin
+            obtain ⟨-, b2, b3, -⟩ := good_cut (κ := κ) s hf.dens hm0 (fun z hz => hDl z ⟨j1.trans hz.1, hz.2.trans j3⟩)
+              hF hω0 (by linarith) h0 hxy h1 hn h2
+              (by have := hθ.trans ((min_le_left _ _).trans (min_le_left _ _)); linarith)
+              (by have := hθ.trans ((min_le_left _ _).trans (min_le_right _ _)); linarith) hSn T0 T1 T2
             refine b2 c hc0.le ?_
             obtain ⟨z, hz, ez⟩ := Penalised.Extreme.Fast.Bias.avg_attained hf.dens.cont (e := (x,cut F x y)) ⟨h0, k1, k2.le.trans h1⟩
             rw [← ez]
             exact hcx z ⟨j1.trans hz.1.le, hz.2.le.trans (k2.le.trans j3)⟩
-          · refine le_trans ?_ (b2 0 le_rfl (hm0.le.trans (avg_range hf.dens.cont hDm hDM h0 k1 (k2.le.trans h1)).1))
-            have z0 : 0 ≤ size s 0 := by cases s <;> simp [size]
-            have : 0 ≤ (1-8*ω)*(1-ω)^3*size s 0*cutSt D F X x y^2 :=
-              mul_nonneg (mul_nonneg (mul_nonneg (by linarith) (pow_nonneg (by linarith) 3)) z0) (sq_nonneg _)
-            rw [mul_zero]; linarith) hb
+          · have g1 := change_nonneg s X hF hxy
+            have g2 : 0 ≤ -change (fun e => bias D e.1 e.2) x (cut F x y) y := by
+              rw [(change_bias hf.dens.cont hF hxy).1]
+              have := hF.proper.pos x y
+              have := sub_pos.2 (hF.proper.lt x y)
+              have := sub_pos.2 hxy
+              positivity
+            have := mul_nonneg B0 (mul_nonneg hn'.le g2)
+            have := mul_nonneg hn'.le g1
+            linarith) hb
       simp only [U, indicator_of_notMem hXB, sub_zero]
       rw [div_le_iff₀ (by positivity), histLoss_ise hf hfree]
       have e2 : 1/(η*(1/T)) = 1/η*T := by field_simp
