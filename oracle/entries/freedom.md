@@ -95,7 +95,7 @@ So $T_1=C_{\rm fix}(\int f'^2)^{1/3}$, the value for equal bins, and $T_k\downar
 * *Few runs.* *As $\nu\downarrow0$, $\;B_{\rm run}(\nu)=C_{\rm fix}J-\sqrt{6^{-1/3}\,J_1\,\nu\log\frac1\nu}\,(1+o(1))$.*
 * *Many runs.* *If $I_5<\infty$, then as $\nu\to\infty$, $\;\nu^5(B_{\rm run}(\nu)-CJ)\to\frac{5^5}{6^6}(c_UI_5)^6$, with a constant $c_U>0$ that does not depend on $f$.*
 
-The second formula is the one for [few and many bins](oracle-loss.md#2-how-many-bins-are-needed), with $c_U$ for $c_P$. So with many runs, as with many bins, the misses have the same form, and a run is worth more than a bin by a constant factor.
+The second formula is the one for [few and many bins](oracle-loss.md#2-how-many-bins-are-needed), with $c_U$ for $c_P$. Both are cases of [one theorem](oracle-loss.md#where-the-edges-go) (Lean, [`runs_end`](../lean/EdgePlaces/EndBudgets.lean)). So with many runs, as with many bins, the misses have the same form, and a run is worth more than a bin by a constant factor.
 Lean has $\frac12c_P<c_U<c_P$ ([`cU_strict`](../lean/PseudoRegular/StageH.lean)). The excess over $CJ$ is then smaller by the factor $(c_U/c_P)^6$, which is about $0.64$ (Simulation, [note](../notes/pseudo-ratio.md)).
 
 **Where the runs go.** With few of them, a near-optimal oracle changes the bin width most often where $f^{5/3}|f'|^{2/3}$ is large (Lean, [`small_budget_starts`](../lean/PseudoRegular/StageG.lean)). With many, where $|f'|^{2/3}f^{-1/6}$ is large, if $I_5<\infty$ (last part of `stageH_large_budget`).
