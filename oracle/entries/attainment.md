@@ -343,7 +343,7 @@ $[0,1]$ at the zeros of a Brownian bridge. The note also treats other shapes and
 for each density. On $1+0.7\cos(8\pi x)$ the mean squared loss at $n=500$ fell from $0.24920$ to
 $0.05016$ when the finest spline went from four to eight intervals on the same 32-cell histogram
 grid. Adding twelve observations then gave $0.04952$. The wave completes a whole cycle on each quarter
-and its inner product with every line there is zero.
+and its inner product with every line there is zero (Lean, [`waves_blind`](../lean/LinearStudy/Waves.lean)).
 
 **Lean** ([`lik_pilot`](../lean/JumpRisk/Weights/Main.lean), [`lik_rule`](../lean/JumpRisk/Weights/Main.lean)).
 A pilot can also weight trees by likelihood, in place of the squares of section 6. Fix a power $0<\alpha<1$, a weight $0<\theta<1$, shifts
