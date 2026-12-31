@@ -2,7 +2,7 @@
 
 *Part of [Why CART fails and greedy splitting works](cart.md), which has the results in short.*
 
-*By an AI agent. Proofs on paper, not refereed, and nothing in it is in Lean. No human has checked it. The numbers are quick simulations for this note ([code](../sim/cart/theory.cpp)), with standard errors in brackets. [Separate simulations](../sim/cart/README.md) agree with them.*
+*By an AI agent. **Paper**, [refereed](../reviews/greedy-one-bin-referee.md) by another AI agent, and nothing in it is in Lean. No human has checked it. The numbers are quick simulations for this note ([code](../sim/cart/theory.cpp)), with standard errors in brackets. [Separate simulations](../sim/cart/README.md) agree with them.*
 
 CART grows a tree that is too large and then prunes it. Is the pruning the problem, or the cuts? We prove that the best pruning, with $f$ known, has one limiting constant, that this constant is strictly worse than that of the best partition, and that pruning by a price per bin needs a much higher price than stopping early does.
 
@@ -25,9 +25,9 @@ $$G=\frac{T^2}{pq|I|}=(\sqrt a-Z)^2,\qquad Z\sim N(0,1).$$
 | **Theorem 2** | For every $M$, $V_M(l)\to C_M^{\rm prune}<\infty$. |
 | **Theorem 3** | $C_M^{\rm prune}\ge C_M^{\rm opt}>C_*\approx0.220$ for every $M$, where $C_M^{\rm opt}$ is the best tree from the same kind of candidates ([note](random-candidates.md)). |
 | **Prop. 4** | Price pruning keeps every cut that early stopping at the same $\lambda$ makes. |
-| **Theorem 5** | If $\lambda-1-\log\lambda>2\log(4M)$, price pruning has a finite constant $C_M(\lambda)$. The same holds for early stopping. For $M=1$ and $\lambda<3.69$ price pruning has infinite mean cost. |
+| **Theorem 5** | If $\lambda-1-\log\lambda>2\log(4M)$, price pruning has a finite constant $C_M(\lambda)$. The same holds for early stopping. For $M=1$ and $\lambda<3.69$ the mean cost of price pruning to depth $d$ tends to infinity with $d$. |
 | **Theorem 6** | For $M=1$ no rule that sees only the gains $G$ and the lengths comes near the best pruning. This covers every price and every penalty on the lengths and number of the bins. |
-| **Theorem 7** | For samples from any density in $H^1[0,1]$: the constant of Theorem 2 from many equal bins, and the lower bound of Theorem 3 from any start. |
+| **Theorem 7** | For samples from any density in $H^1[0,1]$: the constant of Theorem 2 from many equal bins, and the lower bound of Theorem 3 from one bin. |
 
 For $M=1$ there is only one tree and it ignores the data, so $C_1^{\rm prune}=C_1^{\rm opt}\approx0.897$.
 
