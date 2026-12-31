@@ -11,7 +11,7 @@ and how much does this vary from sample to sample?
 * **Most bins are tiny.** The share of bins with exactly one observation tends to $e^{-1}$, and with $k$ observations to $e^{-k}k^{k-1}/k!$. The density $f$ does not matter.
 * **The number is close to normal**, with a variance of about $0.375\,n$. Again $f$ does not matter, as long as it has no flat piece.
 * **Flat pieces cause ties.** Where $f$ is constant one can cut some bins at no cost. This gives a random number of extra bins, of order $\sqrt n$.
-* **On a grid there are fewer bins.** With $G$ cells the number grows like $G$, then like $n^{4/15}G^{1/5}$, and stops at $n^{2/3}$ when $G$ reaches $n^2$.
+* **On a grid there are fewer bins.** With $M$ cells the number grows like $M$, then like $n^{4/15}M^{1/5}$, and stops at $n^{2/3}$ when $M$ reaches $n^2$.
 
 **One idea explains all of these.** Measure length in [natural lengths](oracle-loss.md#natural-lengths). Then every density looks the same: a line plus noise.
 Most of the many bins sit in clusters of very short ones, and they gain almost nothing. So their number depends on one thing only, the shortest bin that is still worth having.
@@ -19,7 +19,7 @@ Most of the many bins sit in clusters of very short ones, and they gain almost n
 | What limits the bins | Shortest useful bin, in natural lengths | Bins per natural length | Theorem |
 |:--|:--|:--|:--|
 | Only the sample, $N$ observations per natural length | $N^{-1}$ | $N^{1/2}$ | [1](#1-the-number-of-bins) |
-| A grid with $g\ge1$ places per natural length | $g^{-2/5}$ | $g^{1/5}$ | [6](#5-edges-on-a-grid) |
+| A grid with $r\ge1$ places per natural length | $r^{-2/5}$ | $r^{1/5}$ | [6](#5-edges-on-a-grid) |
 | A price $s\le1$ for each bin | $s^{1/3}$ | $s^{-1/6}$ | [7](#6-fewer-bins-at-almost-no-cost) |
 | A loss of $\varepsilon\le1$ more than the least | $\varepsilon^{2/5}$ | $\varepsilon^{-1/5}$ | [7](#6-fewer-bins-at-almost-no-cost) |
 
@@ -29,6 +29,7 @@ Most of the many bins sit in clusters of very short ones, and they gain almost n
 
 A sample of size $n$ comes from a density $f$. A histogram has finitely many bins, and the height of a bin $I$ is $N_I/(n|I|)$, where $N_I$ is its number of observations.
 Its loss is $\int(H-f)^2$. The partition is chosen after seeing the sample, with $f$ known. It is the *oracle* of [the entry on the loss](oracle-loss.md).
+The symbols are in the [common table](../README.md#symbols).
 
 A best partition need not exist, since an edge may want to be just before or just after an observation. So we look at partitions whose loss comes arbitrarily close to the infimum.
 $m^-$ and $m^+$ are the least and the greatest number of **occupied** bins among them. A statement about $m^\pm$ holds for both.
@@ -37,9 +38,9 @@ $m^-$ and $m^+$ are the least and the greatest number of **occupied** bins among
 * **Flat piece**: a maximal interval on which $f$ is constant and positive.
 * *Not uniform*: $f$ is not constant on $[0,1]$. The density $\frac12+x$ satisfies the hypotheses of Theorems 1, 2, 6 and 7 ([`density_h1`](../lean/H1Counts/Public.lean), [`linear_nonuniform`](../lean/StatementAudit.lean)).
 
-**Two sizes.** Near $x$ the natural length is $\ell=(f/(nf'^2))^{1/3}$. It holds about
+**Two sizes.** The natural length $\ell(x)$ holds about
 $$N(x)=nf\ell=\Bigl(\frac{n^2f^4}{f'^2}\Bigr)^{1/3}$$
-observations, and a grid with $G$ cells on $[0,1]$ has $g(x)=G\ell(x)$ places in it. $N$ is of order $n^{2/3}$.
+observations, and a grid with $M$ cells on $[0,1]$ has $r(x)=M\ell(x)$ places in it. $N$ is of order $n^{2/3}$.
 
 ## Results
 
@@ -52,7 +53,7 @@ $$\frac{m^\pm}{n^{2/3}}\to\kappa\int_0^1(f|f'|)^{1/3}.$$
 *The same holds for every sequence of partitions with loss within $\tau_n=o(n^{-7/3})$ of the infimum.*
 
 For the uniform density the limit is zero. In Lean $\kappa$ is `countC`, and it is positive ([`countC_pos`](../lean/SharpCount/KappaConst.lean)). The value $0.52\pm0.04$ is Simulation ([local model](../notes/local-model.md)).
-The limit also holds on the line and the half-line, in probability, if $f\in H^1$, $f$ is monotone far out and $\mathbb E|X|^\delta<\infty$ for some $\delta>0$ (Lean, [`line_count_law`](../lean/LineCount/Main.lean), [`half_law`](../lean/LineCount/Bridge.lean)).
+The limit also holds on the line and the half-line, in probability, if $f\in H^1$, $f$ is monotone far out and $\mathbb E|X|^a<\infty$ for some $a>0$ (Lean, [`line_count_law`](../lean/LineCount/Main.lean), [`half_law`](../lean/LineCount/Bridge.lean)).
 
 **What tails can do.** The lower bound never fails, and the upper bound can.
 
@@ -73,14 +74,14 @@ $$p_k=\frac{e^{-k}k^{k-1}}{k!},\qquad k=1,2,\dots,$$
 The first shares are $0.368$, $0.135$ and $0.075$. This is the **Borel law**, the number of customers served in one busy period of a queue at full load. It has infinite mean: most bins have few observations, but most observations are in large bins.
 
 **One formula for the number and the contents.** For heavy tails $N$ stays bounded far out, and the Borel law cannot hold there. One integral covers all cases.
-Let $d(x)$ be the distance from $x$ to the nearest pole of $f$ or to $0$, and $\vartheta=d|f'|/f$.
+Let $d(x)$ be the distance from $x$ to the nearest pole of $f$ or to $0$.
 
 **Theorem 3** (Lean, [`tame_total_ae`](../lean/TameBins/SureAll.lean)). *There are universal functions $\rho_0,\rho_1,\dots$ with this property. Let $f$ be definable in an o-minimal structure that contains the exponential function, and not piecewise constant.
 Let $m_k$ be the number of bins with $k\ge1$ observations and $m_0=m$ the number of all occupied bins. Put*
-$$M_k=n\int f\,\rho_k(n\,d\,f)\,\vartheta^{1/3}\,dx,\qquad k=0,1,2,\dots$$
-*Then almost surely, for all best partitions at once, $m/M_0\to1$ and $\sum_{k\ge1}|m_k-M_k|/M_0\to0$.*
+$$\bar m_k=n\int f\,\rho_k(n\,d\,f)\,\Bigl(\frac{d\,|f'|}f\Bigr)^{1/3}dx,\qquad k=0,1,2,\dots$$
+*Then almost surely, for all best partitions at once, $m/\bar m_0\to1$ and $\sum_{k\ge1}|m_k-\bar m_k|/\bar m_0\to0$.*
 
-* Where $ndf$ is large, $\rho_0(\lambda)\approx\kappa\lambda^{-1/3}$ and $\rho_k\approx p_k\rho_0$. This gives Theorems 1 and 2 back ([proof](../notes/contents-high.md)).
+* Where $ndf$ is large, $\rho_0(t)\approx\kappa t^{-1/3}$ and $\rho_k\approx p_k\rho_0$. This gives Theorems 1 and 2 back ([proof](../notes/contents-high.md)).
 * If $\int(f|f'|)^{1/3}<\infty$, the count is $\kappa n^{2/3}\int(f|f'|)^{1/3}$ and the shares are Borel (Lean, [`finite_ae`](../lean/TameBins/SureFinite.lean)). This holds for the normal, Cauchy, exponential, Gamma and nonuniform Beta densities ([`named_countLaw`](../lean/TameBins/NamedMain.lean), in probability).
 * For heavier tails or poles the shares converge to another law. It depends only on one index $p\in[1,\frac32]$, continuously, and it is the Borel law again at $p=\frac32$ (Lean, [`tame_contents_ae`](../lean/TameBins/SureAll.lean)). The tail $1/(x\log^px)$ has index $p$ (Paper, [definition and examples](../notes/contents-tame.md)).
 
@@ -114,7 +115,7 @@ So the ambiguity comes from the flat pieces alone, to this order. For smoother d
 |:--|:--|:--|
 | Positive and $C^2$ on $[0,1]$, may have flat pieces | The function, with probability at least $1-Ce^{-cn^{1/6}}$ | Lean, [`one_histogram`](../lean/OneFunction/Main.lean) |
 | The same, and finitely many turning points, no flat piece | The list of edges, with the same probability | Lean, [`one_list`](../lean/UniqueKnots/CutMain.lean) |
-| Tame pieces, continuous and positive inside its interval, no flat piece | The number of bins, with probability tending to one | Lean, [`oneNumber`](../lean/OneCount/Main.lean). It covers the normal, Cauchy and exponential densities and most Beta and Gamma densities ([`named_sameNumber`](../lean/OneCount/Named.lean)) |
+| Tame, no flat piece, continuous on its interval including finite ends, and positive inside | The number of bins, with probability tending to one | Lean, [`oneNumber`](../lean/OneCount/Main.lean). It covers the normal, Cauchy and exponential densities, Gamma densities with shape at least $1$, and Beta densities with both parameters at least $1$ and not both equal to $1$ ([`named_sameNumber`](../lean/OneCount/Named.lean)) |
 | $2x$ on $[0,1]$ | The function and the number, almost surely for every $n$ | Lean, [`ramp_unique`](../lean/LinearZero/RampMain.lean) |
 
 * *Not for every $n$.* For each $n\ge2$ some positive, strictly decreasing, analytic density has $m^-=1$ and $m^+\ge2$ with positive probability (Lean, [`ties_exist`](../lean/TieBins/TieMain.lean)).
@@ -122,33 +123,33 @@ So the ambiguity comes from the flat pieces alone, to this order. For smoother d
 
 ### 5. Edges on a grid
 
-Now the edges must be multiples of $1/G$, and the bins partition $[0,1]$. $m_G^-$ and $m_G^+$ are the least and the greatest number of occupied bins of a best partition.
-By the table, a grid starts to limit the bins when $g^{1/5}<N^{1/2}$, that is when $G$ is below order $n^2$. It is so coarse that nearly every place is used when $g<1$, that is when $G$ is below order $n^{1/3}$.
+Now the edges must be multiples of $1/M$, and the bins partition $[0,1]$. $m_M^-$ and $m_M^+$ are the least and the greatest number of occupied bins of a best partition.
+By the table, a grid starts to limit the bins when $r^{1/5}<N^{1/2}$, that is when $M$ is below order $n^2$. It is so coarse that nearly every place is used when $r<1$, that is when $M$ is below order $n^{1/3}$.
 
 **Theorem 6.** *Let $f\in H^1[0,1]$ be a density.*
 
-*(a) Order* (Lean, [`grid_count_full`](../lean/GridH1/FullCount.lean)). *If $f$ is positive on $[0,1]$ and not uniform, there are $c,C>0$ such that for all large $n$ and all $G\ge1$ at once $\mathbb E\,m_G^-$ is between $c$ and $C$ times*
-$$\min\bigl\{G,\;n^{4/15}G^{1/5},\;n^{2/3}\bigr\}.$$
+*(a) Order* (Lean, [`grid_count_full`](../lean/GridH1/FullCount.lean)). *If $f$ is positive on $[0,1]$ and not uniform, there are $c,C>0$ such that for all large $n$ and all $M\ge1$ at once $\mathbb E\,m_M^-$ is between $c$ and $C$ times*
+$$\min\bigl\{M,\;n^{4/15}M^{1/5},\;n^{2/3}\bigr\}.$$
 
-*(b) Limit on coarse grids* (Lean, [`grid_critical_count`](../lean/GridGeneral/Count.lean)). *If $G/n^{1/3}\to\lambda\in(0,\infty)$ and $f>0$ almost everywhere, then in mean*
-$$\frac{m_G^\pm}G\to\int_{f'\ne0}\psi\bigl(g(x)^{-3}\bigr)\,dx,\qquad g=\lambda\,\Bigl(\frac f{f'^2}\Bigr)^{1/3}.$$
+*(b) Limit on coarse grids* (Lean, [`grid_critical_count`](../lean/GridGeneral/Count.lean)). *If $M/n^{1/3}\to\nu\in(0,\infty)$ and $f>0$ almost everywhere, then in mean*
+$$\frac{m_M^\pm}M\to\int_{f'\ne0}\psi\bigl(r(x)^{-3}\bigr)\,dx,\qquad r=\nu/\theta.$$
 
-Here $\psi(\theta)$ is the share of places that are used in the local model with $\theta^{-1/3}$ places per natural length. So (b) is the same rule as before: count bins per natural length, and add up.
+Here $\psi(r^{-3})$ is the share of places that are used in the local model with $r$ places per natural length. So (b) is the same rule as before: count bins per natural length, and add up.
 
-* *The next range.* $\psi(\theta)$ is of order $\theta^{4/15}$ for small $\theta$ (Paper, AI-refereed, [grid law](../notes/grid-law.md)). This gives $n^{4/15}G^{1/5}\int(f'^2/f)^{4/15}$ up to a factor. That the factor tends to a constant is a Conjecture ([what is left](../notes/micro-bridge.md)).
-* *The greatest number* has the same order for $n^{1/3}\le G\le n^{3/4}$ (Lean, [`grid_count_order`](../lean/GridH1/CountOrder.lean)) and for $G\ge Dn^2$ ([`grid_quadratic_order`](../lean/GridH1/FineUpper.lean)). In between Lean only has the upper bound of order $n^{2/3}$, for all grids at once ([`grid_sup_upper`](../lean/GridH1/FineUpper.lean)). For densities with finitely many pieces of slope bounded away from zero the order is right there too (Paper, AI-refereed, [equal heights](../notes/grid-subdivisions.md)).
-* *Zeros.* For $n^{1/3}\le G\le n^{3/4}$ zeros of power below 2 change nothing (Lean, [`grid_count_order_zero`](../lean/GridH1/SpotOrder.lean)). Wilder zeros can ruin the order (Paper, AI-refereed, [grid law](../notes/grid-law.md)).
-* *Near $G=n^2$* one meets the single observations, and the two counts can differ by a factor. For linear densities and $G/n^2\to d$ both have limits. They differ for small $d$, and for large $d$ they are equal and the same as for free edges (Paper, AI-refereed, [phases](../notes/grid-phase.md), [ties](../notes/grid-ties.md)).
+* *The next range.* $\psi(u)$ is of order $u^{4/15}$ for small $u$ (Paper, AI-refereed, [grid law](../notes/grid-law.md)). This gives $n^{4/15}M^{1/5}\int\theta^{4/5}$ up to a factor. That the factor tends to a constant is a Conjecture ([what is left](../notes/micro-bridge.md)).
+* *The greatest number* has the same order for $n^{1/3}\le M\le n^{3/4}$ (Lean, [`grid_count_order`](../lean/GridH1/CountOrder.lean)) and for $M\ge Dn^2$ ([`grid_quadratic_order`](../lean/GridH1/FineUpper.lean)). In between Lean only has the upper bound of order $n^{2/3}$, for all grids at once ([`grid_sup_upper`](../lean/GridH1/FineUpper.lean)). For densities with finitely many pieces of slope bounded away from zero the order is right there too (Paper, AI-refereed, [equal heights](../notes/grid-subdivisions.md)).
+* *Zeros.* For $n^{1/3}\le M\le n^{3/4}$ isolated zeros of power $a<2$ change nothing, if near them $f$ is between multiples of $|x-z|^a$ and $\int_{|x-z|\le t}f'^2$ is at most of order $t^{2a-1}$ (Lean, [`grid_count_order_zero`](../lean/GridH1/SpotOrder.lean)). Wilder zeros can ruin the order (Paper, AI-refereed, [grid law](../notes/grid-law.md)).
+* *Near $M=n^2$* one meets the single observations, and the two counts can differ by a factor. For positive linear densities and $M/n^2\to d>0$ both have limits. They differ for small $d$, and for large $d$ they are equal and the same as for free edges (Paper, AI-refereed, [phases](../notes/grid-phase.md), [ties](../notes/grid-ties.md)).
 
 **The same number from the sample alone.** A fit to a kernel estimate from the same sample can have as many bins as the oracle. For free edges and coarse grids see [Matching the oracle](attainment.md#4-risk-and-bin-counts-answer-different-questions).
-In the middle range the loss gives no hold on the number, and one asks if the ratio of the two counts tends to one. Let $f$ be positive, not uniform and $C^{1}$ with $f'$ Lipschitz, and take a reflected Gaussian kernel with bandwidth of order $n^{-1/5}$ and $G/n^{1/3}\to\infty$.
+In the middle range the loss gives no hold on the number, and one asks if the ratio of the two counts tends to one. Let $f$ be positive, not uniform and $C^{1}$ with $f'$ Lipschitz, and take a reflected Gaussian kernel with bandwidth of order $n^{-1/5}$ and $M/n^{1/3}\to\infty$.
 
 | Grid | Ratio tends to one, for all best partitions at once |
 |:--|:--|
-| $G\le n^a$, $a<\frac{22}{51}$ | Lean, [`reflected_ratio_one`](../lean/GridCounts/RatioOne.lean) |
-| $G\le n^a$, $a<\frac7{11}$ | Lean, conditional, [`reflected_ratio_two`](../lean/GridCounts/PriceRatio.lean). The hypothesis is [`NoJump`](../lean/GridCounts/PricePsi.lean) |
+| $M\le n^a$, $a<\frac{22}{51}$ | Lean, [`reflected_ratio_one`](../lean/GridCounts/RatioOne.lean) |
+| $M\le n^a$, $a<\frac7{11}$ | Lean, conditional, [`reflected_ratio_two`](../lean/GridCounts/PriceRatio.lean). The hypothesis is [`NoJump`](../lean/GridCounts/PricePsi.lean) |
 
-**No jump at price zero.** In the local model let every bin cost a small amount $h$ extra, or $h$ less. `NoJump` says that the number of bins changes by a small share when $h$ is small, even on very fine grids. It is a statement about the local model only. It is open, and no density enters it.
+**No jump at price zero.** A grid with $r$ places per natural length acts like a price $r^{-6/5}$ per bin ([Why](#why)). In the local model let every bin cost a small multiple $h$ of this price extra, or as much less. `NoJump` says that the number of bins changes only by a small share if $h$ is small: first $r\to\infty$ for fixed $h$, then $h\to0$. It is a statement about the local model only. It is open, and no density enters it.
 
 ### 6. Fewer bins at almost no cost
 
@@ -158,7 +159,7 @@ The many short bins gain little. So one needs far fewer if a slightly larger los
 $$\min\{(n/\tau_n)^{1/5},\;n^{2/3}\}.$$
 *The lower bound holds with probability tending to one. For the upper bound the constant depends on the allowed probability of failure.*
 
-* The two terms meet at $\tau_n=n^{-7/3}$. Theorem 1 asks for less than this, and for linear densities a tolerance of that order is already too large for the limit (Paper, AI-refereed, [tolerance](../notes/tolerance.md)).
+* The two terms meet at $\tau_n=n^{-7/3}$. Theorem 1 asks for less than this, and for $f=\frac12+x$ a tolerance of that order is already too large for the limit (Paper, AI-refereed, last repairs not reread, [tolerance](../notes/tolerance.md)).
 * With $\varepsilon=\tau_nn^{2/3}$ this is the last row of the first table. The sharp form for a given number of bins is [Theorem 4 of the entry on the loss](oracle-loss.md#2-how-many-bins-are-needed).
 * *A price per bin is the same thing in another form.* In the local model with free edges a price $s$ raises the least cost by $\sim c\,s^{5/6}$ (Lean, [`exists_priceLaw`](../lean/PriceLimit/Law.lean)). The number of bins is the derivative in $s$, so its order is $s^{-1/6}$ (Paper, since the cost is concave in $s$).
 
@@ -166,7 +167,7 @@ $$\min\{(n/\tau_n)^{1/5},\;n^{2/3}\}.$$
 
 **The model.** Zoom in at a place where $f'\ne0$ until a natural length has size one, and measure loss in units of $f/n$. The empirical distribution function minus the true one becomes Brownian motion $W$, with small steps of size $N^{-1/2}$, and a bin of length $l$ costs
 $$\frac{l^3}{12}+\frac{(\Delta W)^2}l.$$
-The first term is the bias and the second the noise. Neither $f$ nor $n$ is left, only $N$, the number of observations per natural length, and on a grid also $g$, the number of allowed places.
+The first term is the bias and the second the noise. Neither $f$ nor $n$ is left, only $N$, the number of observations per natural length, and on a grid also $r$, the number of allowed places.
 
 **Bins are gaps between meetings.** The fitted distribution function touches the empirical one at the edges. At a small scale the fit is almost a straight line, so nearly every return of $W$ to this line can be an edge. It pays to cut a gap of length $x$ there, since this saves bias of order $x^3$ and costs no noise.
 Returns of Brownian motion to a level come in clusters, and the number of gaps longer than $x$ is of order $x^{-1/2}$ per unit of time. The gaps shorter than $x$ add up to a length of order $x^{1/2}$, and each saves bias. This gives the table:
@@ -175,9 +176,9 @@ Returns of Brownian motion to a level come in clusters, and the number of gaps l
 2. *Sample:* no gap is shorter than the distance between observations, so $x=1/N$.
 3. *Price:* a gap must save its price, so $x^3=s$.
 4. *Tolerance:* dropping all gaps shorter than $x$ costs $x^3$ for each gap of length about $x$, so $\varepsilon=x^3\cdot x^{-1/2}=x^{5/2}$.
-5. *Grid:* an edge that misses the line by $\delta$ costs noise $\delta^2/x$. This must be below $x^3$, so $\delta\le x^2$. In a gap of length $x$ the path has size $x^{1/2}$, so a given place is good enough with probability $x^{3/2}$. There are $gx$ places. One is good if $gx\cdot x^{3/2}\approx1$, which gives $x=g^{-2/5}$.
+5. *Grid:* an edge that misses the line by $y$ costs noise $y^2/x$. This must be below $x^3$, so $y\le x^2$. In a gap of length $x$ the path has size $x^{1/2}$, so a given place is good enough with probability $x^{3/2}$. There are $rx$ places. One is good if $rx\cdot x^{3/2}\approx1$, which gives $x=r^{-2/5}$.
 
-This also says which limits are interchangeable: a grid with $g$ places acts like a price $g^{-6/5}$, and the sample like a price $N^{-3}$.
+This also says which limits are interchangeable: a grid with $r$ places acts like a price $r^{-6/5}$, and the sample like a price $N^{-3}$.
 
 **Contents.** Near a level the sample is a random walk that goes up at each observation and down in between. The number of observations between two returns to a level has the Borel law. This needs many observations in a natural length. If there are few, the law depends on their number, and this is $\rho_k$ in Theorem 3.
 
@@ -185,10 +186,10 @@ This also says which limits are interchangeable: a grid with $g$ places acts lik
 
 | Sum | Mean per natural length | Sum over all natural lengths | Limit theorem |
 |:--|:--|:--|:--|
-| Loss | $C\,f/n$ | $C\,n^{-2/3}\int(f\lvert f'\rvert)^{2/3}$ | [Theorem 1 there](oracle-loss.md#1-the-least-loss) |
+| Loss | $C\,f/n$ | $C\,n^{-2/3}J$ | [Theorem 1 there](oracle-loss.md#1-the-least-loss) |
 | Occupied bins | $\kappa\sqrt N$ | $\kappa\,n^{2/3}\int(f\lvert f'\rvert)^{1/3}$ | Theorem 1 |
 | Bins with $k$ observations | $\kappa p_k\sqrt N$ | $\kappa p_k\,n^{2/3}\int(f\lvert f'\rvert)^{1/3}$ | Theorem 2 |
-| Bins on a grid, $g$ fixed | $g\,\psi(g^{-3})$ | $G\int\psi(g^{-3})$ | Theorem 6 |
+| Bins on a grid, $r$ fixed | $r\,\psi(r^{-3})$ | $M\int\psi(r^{-3})$ | Theorem 6 |
 | Variance of the number of bins | $vN$ | $v\,n\,P\{f'(X)\ne0\}$ | Theorem 4 |
 
 *The first two columns are a summary. The theorems carry the status.* A normal limit is proved only for the number of bins, not for the loss or on grids.
@@ -201,7 +202,7 @@ This also says which limits are interchangeable: a grid with $g$ places acts lik
 |:--|:--|:--|
 | Theorems 1 to 7 | yes | |
 | Price $s$ per bin, $s\to0$ | | order $s^{-1/6}$, free edges |
-| Constant in $n^{4/15}G^{1/5}$ | | open there already |
+| Constant in $n^{4/15}M^{1/5}$ | | open there already |
 | Ratio one for $\frac{22}{51}\le a<\frac7{11}$ | follows from `NoJump` | `NoJump` is open |
 | Values of $\kappa$ and $v$ | | Simulation |
 
@@ -222,7 +223,7 @@ Proofs in Lean are linked above. These are the written ones.
 ## Open
 
 * Is there no jump at price zero? This would extend the ratio result to $a<\frac7{11}$.
-* Does the count on grids between $n^{1/3}$ and $n^2$ have a limit after division by $n^{4/15}G^{1/5}$? Do $m_G^-$ and $m_G^+$ agree there to first order?
+* Does the count on grids between $n^{1/3}$ and $n^2$ have a limit after division by $n^{4/15}M^{1/5}$? Do $m_M^-$ and $m_M^+$ agree there to first order?
 * Is $\operatorname{Var}m\le Cn$, and is $m$ asymptotically normal, for every $f\in H^1[0,1]$ that is constant on no interval?
 * Is the least loss asymptotically normal? By the argument above its variance should be of order $n^{-5/3}$ (Conjecture).
 * Is the best partition unique with probability tending to one if $f$ has poles like $|x-z|^{-b}$ inside its support?
