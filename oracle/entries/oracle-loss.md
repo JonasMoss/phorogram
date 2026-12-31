@@ -43,6 +43,53 @@ $O$ is the limit of $n^{2/3}L_*$, $Q$ is the price of few bins and $J$ is the pr
 Every theorem below that is marked Lean, and asks that $f$ is not uniform, applies to $f(x)=\frac12+x$. Lean has that it is in $H^1[0,1]$
 ([`density_h1`](../lean/H1Counts/Public.lean)) and not uniform ([`linear_nonuniform`](../lean/StatementAudit.lean)).
 
+## Natural lengths
+
+*How to think about the numbers of bins below.* A **natural length** is how far one must walk along the axis before the change in $f$ stands out from the noise. In a much shorter bin the data cannot
+tell that $f$ has moved. In a much longer one a flat bar is clearly a bad fit. It is the resolution of the sample at that place.
+
+**The formula.** Over a bin of width $w$ the density rises by about $|f'|w$, and the height of the bar has the standard error $(f/(nw))^{1/2}$. They are equal at
+$$w(x)=\Bigl(\frac{f}{nf'^2}\Bigr)^{1/3}=\bigl(4n\,(\sqrt f)'^2\bigr)^{-1/3}.$$
+Relative errors give the same $w$, since both sides are divided by $f$. $[0,1]$ holds $\Theta\,n^{1/3}$ natural lengths, where $\Theta=\int_0^1(f'^2/f)^{1/3}$.
+
+**Why they are not equal.** They depend on the slope and on the noise. For $f(x)=2x$ the slope is the same everywhere, but the noise is not. Take $n=1185$, so that there are 20 natural lengths, and bins of width $0.05$:
+
+| Near | $f$ | Expected observations | Rise of $f$ | Standard error of the height | Natural length |
+|:--|--:|--:|--:|--:|--:|
+| $x=0.1$ | 0.2 | 12 | 0.10 | 0.06 | 0.035 |
+| $x=0.9$ | 1.8 | 107 | 0.10 | 0.17 | 0.072 |
+
+The bar on the right has more observations and still a larger error. A count of 107 varies by about $\sqrt{107}$, a count of 12 only by about $\sqrt{12}$. So on the right one needs a longer bin to see the same rise.
+
+* The natural length measures how fast $\sqrt f$ changes, because the square root evens out the noise of counts. They are all equal if $\sqrt f$ is linear, as for $3x^2$.
+* Where $f$ is flat the natural length is infinite. There is nothing to resolve, and one bin is enough.
+
+**Bins per natural length.** Let $r$ be the number of bins divided by the number of natural lengths. So $\lambda n^{1/3}$ bins are
+$$\lambda=r\,\Theta .$$
+$\lambda$ can be set without knowing $f$, so the theorems use it. $r$ makes densities comparable. Seen in natural lengths every density is a line plus Brownian noise, and neither $f$ nor $n$ is left. A fixed $\lambda$ is generous for a flat density and
+stingy for a steep one: $\Theta=1.02$, $1.89$ and $2.29$ for $\frac12+x$, $2x$ and $3x^2$.
+
+**What $r$ costs.** Let $c(r)$ be the least loss per unit in the [local model](#why) with $r$ bins per unit. With the same $r$ everywhere the loss is about $c(r)\,n^{-2/3}\int(f|f'|)^{2/3}$.
+
+| $r$ | 0.39 | 0.53 | 0.76 | 1.0 | 1.33 | 1.7 | 2.2 | $\infty$ |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| $c(r)$ | 0.664 | 0.425 | 0.296 | 0.250 | 0.231 | 0.224 | 0.221 | $C\approx0.220$ |
+
+*Simulation, [note](../notes/string-budget.md#4-the-trade-off-curve).* The best bins fixed before the data have $r=6^{-1/3}\approx0.55$ and cost $0.826$. The [taut string](taut-string.md#3-compared-with-other-histograms) has $r\approx1.33$ and costs $0.664$. So the places of the bins matter much more than their number.
+
+![Natural lengths, bins per natural length and their cost](../notes/bins-per-length.png)
+
+*For $f(x)=2x$. The bins are drawn evenly, but the best ones are irregular, and that is where the gain comes from. The curve joins simulated values. Code: [picture.py](../sim/string-budget/picture.py).*
+
+**Sharing the bins, and the power $\frac16$.** The noise of one bin is $\frac f{nw}\cdot w=\frac fn$, whatever its width. So a natural length costs $\frac fn c(r)$, and more where $f$ is large. With a limited number of bins, the last bin must be worth the same everywhere,
+so $f\,|c'(r)|$ is constant.
+
+* *Many bins.* $c(r)-C$ is of order $r^{-5}$, so $f\,r^{-6}$ is constant and $r\propto f^{1/6}$. Along the axis there are $r/w$ bins per length, and $1/w\propto|f'|^{2/3}f^{-1/3}$. So the bins have density proportional to $|f'|^{2/3}f^{-1/6}$, as in [Theorem 4](#2-how-many-bins-are-needed) (Lean there).
+  The powers are $-\frac13+\frac16=-\frac16$.
+* *Few bins.* Bias decides, $c(r)\approx\frac1{12r^2}$, and $r\propto f^{1/3}$. Then $f$ cancels and the density is proportional to $|f'|^{2/3}$ (Paper, this argument).
+* *It hardly matters.* If $f$ doubles, $r$ grows by 12 percent. At $r=1.33$ the best sharing lowers the loss by at most about 2 percent for the three densities above (Simulation, [table](../notes/string-budget.md#6-why-the-places-are-bad)). That is why $G(\lambda)$ in Theorem 3 is at most, and nearly, $c(\lambda/\Theta)\int(f|f'|)^{2/3}$.
+* *It comes from the loss.* With $\int(H-f)^2/f$ all natural lengths would cost the same, and the same $r$ everywhere should be best (Conjecture).
+
 ## Results
 
 ### 1. The least loss

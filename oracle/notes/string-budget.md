@@ -24,6 +24,10 @@ The [taut string histogram](../entries/taut-string.md) has the risk $G\,n^{-2/3}
 
 *The rows for the string and for fixed bins are exact formulas, rounded. The others are **Simulation**, with errors of about $0.002$ in the cost, and $C$ from [here](constant-c.md#finer-grids-and-longer-windows). In the local model the best partition has infinitely many bins per unit. In a sample it has of the order $n^{2/3}$ bins.*
 
+![Natural lengths, bins per natural length and their cost](bins-per-length.png)
+
+*For $f(x)=2x$ with 20 natural lengths. The bins are drawn evenly, and the curve joins simulated values. Code: [picture.py](../sim/string-budget/picture.py).*
+
 ## 1. Setting
 
 **The local model** is that of [the entry on the oracle](../entries/oracle-loss.md#why). $W$ is a two-sided Brownian motion. A bin $I$ costs $\frac{|I|^3}{12}+\frac{(\Delta_IW)^2}{|I|}$, bias plus noise. A unit of length stands for $(f/(nf'^2))^{1/3}$, so an interval $dx$ has $n^{1/3}\theta\,dx$ units, where
