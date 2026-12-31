@@ -105,22 +105,31 @@ because the noise peaked there. For the bin to be calm, the path must be a peak 
 
 Now let the cut be anywhere, with least width $w_n$ and no least count. Assume that $f$ is positive and $C^2$ with $f'\ne0$ on $[0,1]$.
 
-**Theorem 2** (first row and the lower bound in the second row Lean, the rest Paper, [AI-refereed](../reviews/cart-width-referee.md), [proof](../note/cart-limits.tex)). *The expected loss of the best pruning has the following order.*
+**Theorem 2** (Lean, [`no_floor_order`](../lean/Greedy/GrownMatch.lean) for the second row, the others below, [proof on paper](../note/cart-limits.tex)). *The expected loss of the best pruning has the following order.*
 
 | Least width | Order of the expected loss |
 |:--|:--|
 | $n^{1/3}w_n\ge c>0$, $w_n\le1$ | $w_n^2$ |
-| $w_n\ge n^{-2/3}$, $n^{1/3}w_n\to0$ | $n^{-2/3}\bigl(\log\log\frac{n^{-1/3}}{w_n}\bigr)^{2/3}$ |
+| $w_n\ge(\log n)^3/n$, $n^{1/3}w_n\to0$ | $n^{-2/3}\bigl(\log\log\frac{n^{-1/3}}{w_n}\bigr)^{2/3}$ |
 | $n^{-2}\le w_n\le n^{-1-\epsilon}$, least squares | $(n^2w_n)^{-2/3}$ |
 | $e^{-n}/n\le w_n\le n^{-1-\epsilon}$, likelihood | $n^{-2/3}\bigl(\log\frac1{nw_n}\bigr)^{2/3}$ |
 
 *Here $\epsilon>0$ is fixed. For smaller widths than in the last two rows the loss does not tend to zero.*
 
 * **The first row** (Lean, [`real_order`](../lean/Greedy/GrownTheorem.lean)) holds for every positive, nonconstant $C^1$ density. It also holds for the full tree and for price pruning at any fixed $\lambda\ge0$.
+* **The second row** (Lean, [`no_floor_order`](../lean/Greedy/GrownMatch.lean)) holds for every positive $C^1$ density whose derivative has no zero on $[0,1]$, and for each of the two scores. The constants depend on $f$ only.
+  The upper bound alone is [`no_floor_up`](../lean/Greedy/GrownMatch.lean). It holds for all large $n$ and all $w$ from $(\log n)^3/n$ up to a small constant times $n^{-1/3}$ at once. The same file applies the theorem to $f=\frac12+x$ and $w_n=n^{-1/2}$.
+* **Why pruning reaches this order.** Put $M=n^{-1/3}/w_n$. Stop at the first bin of length about $n^{-1/3}(\log\log M)^{1/3}$, or just before the first very uneven cut. All bins that remain are long, so they have little noise.
+  A bin that stops early was about to be cut near an end, so the noise makes a large jump next to that end. Divide $[0,1]$ into cells of the least width and ask in how many of them such an end can lie.
+  An end left by an earlier cut is a peak of the noise, and a peak with a jump next to it is rare. For bins longer than about $n^{-1/3}(\log M)^{1/3}$ the jump alone is rare enough. Summed over all cells, the bins that stop early add only $O(n^{-2/3})$.
 * **The lower bound in the second row** (Lean, [`real_no_floor_risk`](../lean/Greedy/GrownRows.lean)) holds for every positive, nonconstant $C^1$ density, and for all prunings at once. It also holds with probability tending to one ([`real_no_floor`](../lean/Greedy/GrownOnly.lean)).
-* **Between $n^{-1-\epsilon}$ and $n^{-2/3}$** the exact order is open. There the expected loss is at least of order $n^{-2/3}(\log\log n)^{2/3}$. This holds for all positive $w_n<n^{-2/3}$ (Lean, the same theorem).
+* **The last two rows** (Lean, [`ls_tiny_order`](../lean/Greedy/GrownTinyOrder.lean), [`log_tiny_order`](../lean/Greedy/GrownTinyOrder.lean)) hold for every positive $C^1$ density whose derivative has no zero on $[0,1]$.
+  The lower bounds need only a positive, nonconstant $C^1$ density and $nw_n\to0$. They hold for all prunings at once, with probability tending to one,
+  and they also give the sentence after the table ([`ls_tiny`](../lean/Greedy/GrownTinyLow.lean), [`log_tiny`](../lean/Greedy/GrownTinyLow.lean)). For $f=\frac12+x$ and $w_n=n^{-3/2}$ the order with least squares is $n^{-1/3}$.
+* **Between $n^{-1-\epsilon}$ and $(\log n)^3/n$** the exact order is open. There the expected loss is at least of order $n^{-2/3}(\log\log n)^{2/3}$. This holds for all positive $w_n<n^{-2/3}$ (Lean, [`real_no_floor_risk`](../lean/Greedy/GrownRows.lean)).
 * **Very small widths fail for another reason.** With cuts anywhere, the best cut always lies right at an observation. The next cut can then shave off a tiny bin around that observation.
   Its height, and with least squares its score, is enormous.
+  This is also the worst that happens: a bin much longer than the length in the table still gains most from a cut that leaves a fixed share on both sides. So the tree passes through bins of about that length, and stopping there gives the upper bound.
 
 ### If the density is known while growing
 
@@ -147,7 +156,10 @@ In Lean this is [`balanced_rate`](../lean/AllowedBins/Menus.lean). Its hypothese
 * The loss and the number of bins of the chosen tree are measurable functions of the sample.
 
 How high the price must be depends on $\eta$, $a$ and the bounds on $f$, not on $n$. The mean number of bins is $O(n^{1/3})$. The result is a case of a theorem on [similar neighbours](width-and-price.md#5-fewer-partitions).
-Below $\log n/n$ least squares fails at every fixed price (Paper, [AI-refereed](../reviews/allowed-bins-referee.md), [Proposition 2 there](../notes/allowed-bins.md)).
+
+**Far below $\log n/n$ least squares fails at every fixed price** (Lean, [`sparse_fails`](../lean/AllowedBins/SparseMain.lean)). Let $f\in H^1[0,1]$ be bounded away from zero, let $w_n=o(\log n/n)$, and let every bin have an offered cut, with
+the share $\eta$ on both sides. Fix any price and any $\delta>0$. For all large $n$, with probability at least $1-\frac1n$, the loss is at least $n^{-\delta}$. This holds at once for all offers, for the best tree and for the best pruning of every fully grown tree.
+The mean loss is at least $n^{-\delta}$ as well ([`sparse_mean`](../lean/AllowedBins/SparseMain.lean)). [`halving_fails`](../lean/AllowedBins/SparseMain.lean) is the case $f=\frac12+x$, $w_n=\frac1n$ with halving.
 
 ## 3. A finite menu of fractions
 
@@ -156,7 +168,7 @@ Offer only the fractions in a finite set $S$, for example $\{0.25,0.4\}$, where 
 * **Grow, then prune**, as above. CART commits to the best cut now.
 * **Global fit.** Among all trees with fractions in $S$, take the one with the best score minus price. A cut can now be chosen for the sake of later cuts.
 
-**Theorem 4** (the two cases Lean, the rest Paper, AI-refereed for [several fractions](../reviews/cart-width-referee.md) and [one fraction](../reviews/allowed-bins-referee.md), proofs in [adaptive-trees](../note/adaptive-trees.tex) and
+**Theorem 4** (the two cases and the failure of least squares Lean, the rest Paper, AI-refereed for [several fractions](../reviews/cart-width-referee.md) and [one fraction](../reviews/allowed-bins-referee.md), proofs in [adaptive-trees](../note/adaptive-trees.tex) and
 [priced-trees](../note/priced-trees.tex)). *Let $f$ be positive and $C^2$ with $f'\ne0$ on $[0,1]$. For both ways of fitting and both scores the expected loss is $O(n^{-2/3})$ if*
 
 * *$n^{1/3}w_n\to c>0$, at any fixed price $\lambda\ge0$, or*
@@ -168,6 +180,8 @@ Offer only the fractions in a finite set $S$, for example $\{0.25,0.4\}$, where 
 
 **The second case** (Lean, [`finite_menu_rate`](../lean/AllowedBins/Menus.lean)) needs only a density in $H^1[0,1]$, bounded away from zero for likelihood. The price depends on $S$, $a$ and the bounds on $f$. As above, the loss and the number of bins must be measurable.
 For the global fit this can be arranged: [`linear_example`](../lean/AllowedBins/Example.lean) gives a measurable best tree for $f=\frac12+x$, $w_n=\log n/n$ and any finite $S$. The proofs on paper assume that $nw_n/(\log n)^2\to\infty$.
+
+**The failure of least squares** (Lean, [`sparse_mean`](../lean/AllowedBins/SparseMain.lean)) needs only a density in $H^1[0,1]$ that is bounded away from zero. The mean loss is then larger than every power $n^{-\delta}$.
 
 For several fractions the referee found no error, but checked parts of the sample argument less closely than for Theorem 1.
 
@@ -247,7 +261,7 @@ A branch that is not merged, `codex/cart-packing`, reports a bound of about $2.1
 
 ## Open
 
-* The order of the loss for all real cuts when $n^{-1-\epsilon}<w_n<n^{-2/3}$, in particular at $w_n=\frac1n$.
+* The order of the loss for all real cuts when $n^{-1-\epsilon}<w_n<(\log n)^3/n$, in particular at $w_n=\frac1n$.
 * A matching upper bound in part 3 of Theorem 1, for cuts at midpoints.
 * Is CART with the best pruning worse than equal bins for an ordinary number of candidate cuts, or for the middle half from one interval?
 * The lowest price for a global fit with several fractions, and for likelihood without any floor.
