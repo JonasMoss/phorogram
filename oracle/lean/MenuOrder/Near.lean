@@ -1,12 +1,14 @@
 import MenuOrder.Weight
 import Count.ZoneMax
 import Count.TubeProb
+import CountClt.PointsLaw
+import CountClt.WindowMoments
 
 /-! # A place is rarely almost the lowest point nearby
 
 Z is the centred Poisson path in the units of the block, with jumps 1/T. The chance that Z stays
-above Z(t) - h - B|s - t| for all s within ω of t is at most C h (h + 1/T) (`near_batch`), if Z
-moves by at most M. The first factor comes from the right of t, where Z falls without jumps. The
+above Z(t) - h - B|s - t| to the right of t and above Z(t) - h' - B|s - t| to the left, for all s
+within ω of t, is at most C h (h' + 1/T) (`near_batch`), if Z moves by at most M. The first factor comes from the right of t, where Z falls without jumps. The
 second comes from the left, where Z falls by jumps of size 1/T.
 
 `oracle/notes/many-knots-rate.md`, section 5. -/
@@ -15,6 +17,7 @@ open MeasureTheory Set ProbabilityTheory
 open scoped NNReal ENNReal
 noncomputable section
 namespace OracleCount.MenuOrder
+open CLT
 
 /-- One side, in terms of independent counts in m cells. -/
 theorem side_bound {m : ℕ} {a b : ℝ≥0} (ha : 0 < a) {Ω : Type*} [MeasurableSpace Ω]
@@ -72,16 +75,18 @@ theorem path_left (hT : 0 < T) (hn : (n:ℝ) = T^3) {η : ℝ} (hη : 0 ≤ η) 
     push_cast; rw [neg_div, ← this]; ring
 
 /-- Z stays above a tent below its value at t. -/
-structure NearLow (Z : ℝ → ℝ) (t h B ω M : ℝ) : Prop where
+structure NearLow (Z : ℝ → ℝ) (t h h' B ω M : ℝ) : Prop where
   right : ∀ s ∈ Icc 0 ω, Z t - h - B*s ≤ Z (t+s)
-  left : ∀ s ∈ Icc 0 ω, Z t - h - B*s ≤ Z (t-s)
+  left : ∀ s ∈ Icc 0 ω, Z t - h' - B*s ≤ Z (t-s)
   end_right : Z (t+ω) ≤ Z t + M
   end_left : Z (t-ω) ≤ Z t + M
 
+set_option maxHeartbeats 1000000 in
+/-- Few samples have a place that is nearly lowest on both sides. -/
 theorem near_batch {ω B M : ℝ} (hω : 0 < ω) (hB : 0 ≤ B) (hM : 0 ≤ M) :
-    ∃ C T₀ : ℝ, 0 < C ∧ 1 ≤ T₀ ∧ ∀ (n : ℕ) (T t h : ℝ), T₀ ≤ T → (n:ℝ) = T^3 → ω ≤ t → t+ω ≤ T →
-      0 < h → ∃ E : Set Batch, MeasurableSet[regionField (zone T (t-ω) (t+ω))] E ∧
-        (batchLaw n).real E ≤ C*(h*(h+1/T)) ∧ ∀ w, NearLow (batchZ n T w) t h B ω M → w ∈ E := by
+    ∃ C T₀ : ℝ, 0 < C ∧ 1 ≤ T₀ ∧ ∀ (n : ℕ) (T t h h' : ℝ), T₀ ≤ T → (n:ℝ) = T^3 → ω ≤ t → t+ω ≤ T →
+      0 < h → 0 < h' → ∃ E : Set Batch, MeasurableSet[countField (zone T (t-ω) (t+ω))] E ∧
+        (batchLaw n).real E ≤ C*(h*(h'+1/T)) ∧ ∀ w, NearLow (batchZ n T w) t h h' B ω M → w ∈ E := by
   obtain ⟨C1, R1, hC1, h1⟩ := stay_right
   obtain ⟨C2, R2, hC2, h2⟩ := stay_left
   let K := Real.exp (2*M*B + 2*B^2*ω)
@@ -89,7 +94,7 @@ theorem near_batch {ω B M : ℝ} (hω : 0 < ω) (hB : 0 ≤ B) (hM : 0 ≤ M) :
   let R := max (max R1 R2) 1
   have hR : 1 ≤ R := le_max_right _ _
   refine ⟨(K*(C1*4/√ω))*(K*(C2*4/√ω)), max (max 1 (2*B)) (2*R/ω), by positivity,
-    (le_max_left _ _).trans (le_max_left _ _), fun n T t h hT hn ht ht' hh => ?_⟩
+    (le_max_left _ _).trans (le_max_left _ _), fun n T t h h' hT hn ht ht' hh hh' => ?_⟩
   have hT1 : 1 ≤ T := ((le_max_left _ _).trans (le_max_left _ _)).trans hT
   have hTB : 2*B ≤ T := ((le_max_right _ _).trans (le_max_left _ _)).trans hT
   have hTR : 2*R/ω ≤ T := (le_max_right _ _).trans hT
@@ -173,7 +178,7 @@ theorem near_batch {ω B M : ℝ} (hω : 0 < ω) (hB : 0 ≤ B) (hM : 0 ≤ M) :
     measurable_countIn (hA i)
   let Er := {w : Batch | Stays (fun k => 1/T*((k:ℝ)-b1)) h (fun i => countIn (Ar i) w) ∧
       1 ≤ ENNReal.ofReal K * ∏ i, weight a b1 (countIn (Ar i) w)}
-  let El := {w : Batch | Stays (fun k => -(1/T)*((k:ℝ)-b2)) h (fun i => countIn (Al i) w) ∧
+  let El := {w : Batch | Stays (fun k => -(1/T)*((k:ℝ)-b2)) h' (fun i => countIn (Al i) w) ∧
       1 ≤ ENNReal.ofReal K * ∏ i, weight a b2 (countIn (Al i) w)}
   have pr : (batchLaw n).real Er ≤ K*(C1*4/√ω)*h := by
     refine (side_bound ha0 (mz Ar fun _ => measurableSet_Ioc) lawr
@@ -190,49 +195,50 @@ theorem near_batch {ω B M : ℝ} (hω : 0 < ω) (hB : 0 ≤ B) (hM : 0 ≤ M) :
           refine div_le_div₀ (by positivity) ?_ (by positivity) (hroot.trans (Real.sqrt_le_sqrt hmb1))
           exact mul_le_mul_of_nonneg_left (by linarith) hC1.le
       _ = C1*4/√ω*h := by field_simp; ring
-  have pl : (batchLaw n).real El ≤ K*(C2*4/√ω)*(h+1/T) := by
+  have pl : (batchLaw n).real El ≤ K*(C2*4/√ω)*(h'+1/T) := by
     refine (side_bound ha0 (mz Al fun _ => measurableSet_Ioc) lawl
       (countIn_independent uniformTime n (fun _ => measurableSet_Ioc) disl) _ _ hK.le).trans ?_
     rw [mul_assoc]
     refine mul_le_mul_of_nonneg_left ?_ hK.le
-    refine (h2 T b2 m h hT0 (((le_max_right _ _).trans (le_max_left _ _)).trans
-      (hbig.trans hmb2)) hh.le).trans ?_
+    refine (h2 T b2 m h' hT0 (((le_max_right _ _).trans (le_max_left _ _)).trans
+      (hbig.trans hmb2)) hh'.le).trans ?_
     have hb : (m:ℝ)*b2^2 ≤ 1 := by
       have h3 : (b2:ℝ) ≤ 2*a := by rw [hb2]; nlinarith [a.2]
       have h4 : (m:ℝ)*b2^2 ≤ m*(2*a)^2 := by gcongr
       have h5 : (m:ℝ)*(2*a)^2 = 4*T^4*ω^2/m := by rw [ha, hη]; field_simp; ring
       rw [h5] at h4
       exact h4.trans ((div_le_one hm0).2 hm4)
-    calc C2*(T*h+1+m*b2^2)/√(m*b2) ≤ C2*(2*(T*h+1))/(T*√ω/2) := by
+    calc C2*(T*h'+1+m*b2^2)/√(m*b2) ≤ C2*(2*(T*h'+1))/(T*√ω/2) := by
           refine div_le_div₀ (by positivity) ?_ (by positivity) (hroot.trans (Real.sqrt_le_sqrt hmb2))
           refine mul_le_mul_of_nonneg_left ?_ hC2.le
-          have : 0 < T*h := by positivity
+          have : 0 < T*h' := by positivity
           linarith
-      _ = C2*4/√ω*(h+1/T) := by field_simp; ring
-  have cr : MeasurableSet[regionField (zone T t (t+ω))] Er := by
-    have hf : Measurable[regionField (zone T t (t+ω))] (fun w => fun i => countIn (Ar i) w) :=
-      @Measurable.of_eval _ _ _ (regionField (zone T t (t+ω))) _ _ fun i =>
-        region_count measurableSet_Ioc measurableSet_Ioc (Ioc_subset_Ioc
+      _ = C2*4/√ω*(h'+1/T) := by field_simp; ring
+  have cr : MeasurableSet[countField (zone T t (t+ω))] Er := by
+    have hf : Measurable[countField (zone T t (t+ω))] (fun w => fun i => countIn (Ar i) w) :=
+      @Measurable.of_eval _ _ _ (countField (zone T t (t+ω))) _ _ fun i =>
+        countIn_field measurableSet_Ioc (Ioc_subset_Ioc
           (div_le_div_of_nonneg_right (by linarith [hi0 i]) hT0.le)
           (div_le_div_of_nonneg_right (by linarith [hi1 i]) hT0.le))
     exact hf (t := {k | Stays (fun k => 1/T*((k:ℝ)-b1)) h k ∧
       1 ≤ ENNReal.ofReal K * ∏ i, weight a b1 (k i)}) (.of_discrete)
-  have cl : MeasurableSet[regionField (zone T (t-ω) t)] El := by
-    have hf : Measurable[regionField (zone T (t-ω) t)] (fun w => fun i => countIn (Al i) w) :=
-      @Measurable.of_eval _ _ _ (regionField (zone T (t-ω) t)) _ _ fun i =>
-        region_count measurableSet_Ioc measurableSet_Ioc (Ioc_subset_Ioc
+  have cl : MeasurableSet[countField (zone T (t-ω) t)] El := by
+    have hf : Measurable[countField (zone T (t-ω) t)] (fun w => fun i => countIn (Al i) w) :=
+      @Measurable.of_eval _ _ _ (countField (zone T (t-ω) t)) _ _ fun i =>
+        countIn_field measurableSet_Ioc (Ioc_subset_Ioc
           (div_le_div_of_nonneg_right (by linarith [hi1 i]) hT0.le)
           (div_le_div_of_nonneg_right (by linarith [hi0 i]) hT0.le))
-    exact hf (t := {k | Stays (fun k => -(1/T)*((k:ℝ)-b2)) h k ∧
+    exact hf (t := {k | Stays (fun k => -(1/T)*((k:ℝ)-b2)) h' k ∧
       1 ≤ ENNReal.ofReal K * ∏ i, weight a b2 (k i)}) (.of_discrete)
   have hz : (t-ω)/T ≤ t/T := div_le_div_of_nonneg_right (by linarith) hT0.le
   have hz' : t/T ≤ (t+ω)/T := div_le_div_of_nonneg_right (by linarith) hT0.le
   refine ⟨El ∩ Er, ?_, ?_, fun w hw => ⟨⟨?_, ?_⟩, ?_, ?_⟩⟩
-  · exact ((region_mono measurableSet_Ioc measurableSet_Ioc (Ioc_subset_Ioc_right hz')) _ cl).inter
-      ((region_mono measurableSet_Ioc measurableSet_Ioc (Ioc_subset_Ioc_left hz)) _ cr)
+  · exact ((countField_mono (Ioc_subset_Ioc_right hz')) _ cl).inter
+      ((countField_mono (Ioc_subset_Ioc_left hz)) _ cr)
   · rw [batchLaw, region_pair n measurableSet_Ioc measurableSet_Ioc
-      (Ioc_disjoint_Ioc_of_le le_rfl) cl cr]
-    calc _ ≤ (K*(C2*4/√ω)*(h+1/T)) * (K*(C1*4/√ω)*h) :=
+      (Ioc_disjoint_Ioc_of_le le_rfl)
+      (countField_le_region measurableSet_Ioc _ cl) (countField_le_region measurableSet_Ioc _ cr)]
+    calc _ ≤ (K*(C2*4/√ω)*(h'+1/T)) * (K*(C1*4/√ω)*h) :=
           mul_le_mul pl pr measureReal_nonneg (by positivity)
       _ = _ := by ring
   · intro k hk
@@ -295,5 +301,50 @@ theorem near_batch {ω B M : ℝ} (hω : 0 < ω) (hB : 0 ≤ B) (hM : 0 ≤ M) :
     have h5 := hw.end_right
     rw [← sub_le_iff_le_add', h4, div_le_iff₀ hT0] at h5
     push_cast; linarith
+
+/-- The same for a sample of fixed size with density f. -/
+theorem near_sample {ω B M : ℝ} (hω : 0 < ω) (hB : 0 ≤ B) (hM : 0 ≤ M) :
+    ∃ C T₀ : ℝ, 0 < C ∧ 1 ≤ T₀ ∧ ∀ (f g : ℝ → ℝ), Dens f g → ∀ (n : ℕ) (T t h h' : ℝ), T₀ ≤ T →
+      (n:ℝ) = T^3 → ω ≤ t → t+ω ≤ T → 0 < h → 0 < h' → ∃ E : Set (Fin n → ℝ), MeasurableSet E ∧
+        (iidLaw (densLaw f) n).real E ≤ C*(h*(h'+1/T)) ∧
+        ∀ X, NearLow (batchZ n T (times f X)) t h h' B ω M → X ∈ E := by
+  obtain ⟨C, T₀, hC, hT₀, H⟩ := near_batch hω hB hM
+  refine ⟨3*C, max T₀ (max 2 (4*ω)), by positivity, hT₀.trans (le_max_left _ _),
+    fun f g hD n T t h h' hT hn ht ht' hh hh' => ?_⟩
+  have hT2 : 2 ≤ T := ((le_max_left _ _).trans (le_max_right _ _)).trans hT
+  have hTω : 4*ω ≤ T := ((le_max_right _ _).trans (le_max_right _ _)).trans hT
+  obtain ⟨E, hE, hp, hw⟩ := H n T t h h' ((le_max_left _ _).trans hT) hn ht ht' hh hh'
+  have hEm : MeasurableSet E := countField_le _ _ hE
+  refine ⟨times f ⁻¹' E, hD.measurable_times n hEm, ?_, fun X hX => hw _ hX⟩
+  have hn4 : 4 ≤ n := by
+    have : (4:ℝ) ≤ n := by rw [hn]; nlinarith [sq_nonneg T]
+    exact_mod_cast this
+  have hmass : uniformTime.real (zone T (t-ω) (t+ω)) ≤ 1/2 := by
+    have h1 := zone_mean (a := t-ω) (b := 2*ω) (by linarith : 0 < T) hn (by linarith)
+      (by linarith) (by linarith)
+    rw [show t-ω+2*ω = t+ω by ring] at h1
+    have h2 : (n:ℝ) * uniformTime.real (zone T (t-ω) (t+ω)) = T^2*(2*ω) := by
+      rw [← h1]; rfl
+    have hn0 : (0:ℝ) < n := by rw [hn]; positivity
+    have h3 : T^2*(2*ω) ≤ n*(1/2) := by rw [hn]; nlinarith [sq_nonneg T]
+    exact le_of_mul_le_mul_left (h2.trans_le h3) hn0
+  have tr := CLT.local_transfer (μ := uniformTime) (n := n) measurableSet_Ioc hmass hn4
+    (X := E.indicator fun _ => (1:ℝ)) ((@measurable_const _ _ (_) (countField _) 1).indicator hE)
+    (fun w => indicator_nonneg (fun _ _ => zero_le_one) w)
+    ((integrable_const 1).indicator hEm)
+  have e1 : ∫ x, E.indicator (fun _ => (1:ℝ)) (draw n x) ∂iidLaw uniformTime n =
+      (iidLaw uniformTime n).real (draw n ⁻¹' E) := by
+    rw [← integral_indicator_one (measurable_draw n hEm)]; rfl
+  rw [e1, integral_indicator_const _ hEm, smul_eq_mul, mul_one] at tr
+  have e2 : (iidLaw (densLaw f) n).real (times f ⁻¹' E) =
+      (iidLaw uniformTime n).real (draw n ⁻¹' E) := by
+    have hm : Measurable fun (X : Fin n → ℝ) i => prim f (X i) := Measurable.of_eval fun i =>
+      (prim_cont hD.cont).measurable.comp (measurable_pi_apply i)
+    rw [← hD.pi_map n, map_measureReal_apply hm (measurable_draw n hEm)]
+    rfl
+  rw [e2]
+  refine tr.trans ?_
+  change 3*(batchLaw n).real E ≤ _
+  linarith
 
 end OracleCount.MenuOrder
