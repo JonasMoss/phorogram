@@ -1,6 +1,8 @@
 module
 
 public import MenuLower.Main
+public import MenuLower.Sharp
+public import MenuLower.Order
 
 /-! # No menu of allowed knots beats the order l^{-1/2}
 
@@ -12,4 +14,7 @@ in MeshExcess this order cannot be improved.
 
 * `Bar`, `Compare`, `Cells`, `Limit`: from the sample to Gaussian blocks with a set of allowed cells.
 * `Group`, `Mesh`, `Model`: the Gaussian block, with `mean_excess` from MeshExcess.
-* `Integral`: the integral over [0,1]. -/
+* `Integral`: the integral over [0,1].
+* `Sharp`: a lower bound for menus of a normal walk, with a constant c, gives the bound for
+  histograms with the same c.
+* `Order`: the excess over free knots has the order (nG)^{-1/2} for G = l n^{1/3} knots, l fixed. -/

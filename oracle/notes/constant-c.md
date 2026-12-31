@@ -14,7 +14,7 @@ Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,
 | B | the plain optimal chain has the same $\beta$ as the penalized limit: $\beta(r)\to\beta$ | **Paper**, section 2, with the uniqueness of the ground state |
 | B | $ds_0$ consists of atoms at isolated knots, and neighbouring isolated knots have kinks of the same sign | **Paper**, section 2, same basis |
 | B | $\beta(r)-\beta$ is of order $r^{-1/5}$ | **Conjecture**. The simulation is compatible with this rate if the model includes a second term |
-| C | $0.01005<c\le2\gamma<1.1652$ | **Paper**, section 4, Proposition 9 and the upper bound of Theorem 4. Does not use the ground state |
+| C | $0.01005<c\le2\gamma<1.1652$ | **Lean**, [`lawC_between`](../lean/SmallConstant/Main.lean), [`lawC_formula`](../lean/SmallConstant/Main.lean). The lower bound is Proposition 9 with $C>0.11826$. It does not use the ground state |
 | C | $c>0.034318$ | **Computer-assisted**, [averaged test](#averaging-the-bounded-test) with sections 3m and 3i of the Brownian note |
 | C | $c<1.16475$ | **Computer-assisted**, [Proposition 12](#an-explicit-gap-below-the-upper-bound), with the uniqueness of the ground state |
 | C | $\beta$ is the derivative at $0$ of the optimal cost with a price on kinks | **Paper**, section 5, with the uniqueness |
@@ -319,6 +319,8 @@ range sampler of [section 5](brownian-constant.md#5-numerical-experiment-and-its
 
 This weaker lower bound uses $0.030004<C<0.4295$ ([brownian-constant.md](brownian-constant.md), section 3, and [parabolic-excursions.md](parabolic-excursions.md), section 4, both with certificates in rational arithmetic). Proposition 9 below improves it.
 
+**Lean** for $c\le2\gamma<1.1652$ ([`lawC_formula`](../lean/SmallConstant/Main.lean), [`gamma_between`](../lean/SmallConstant/Gamma.lean)). The strict inequality $c<2\gamma$ and the proof of the weaker lower bound are on paper.
+
 *Upper bound.* By Lemma 3 of mesh-excess.md $|\kappa_p|\le\frac12\lambda_p$ in $K_r$, and $\sum\lambda_p\le2\ell$. So $\beta(r)\le1$. With `plain_kinks_ge` alone, without section 2, $c\le2\gamma$. The strict inequality uses the uniqueness of the ground state: at an isolated $p\in K_0$ with $|\kappa_p|=\frac12\lambda_p$ the point $p$ could be dropped at no cost, by the split identity. Then $K_0\setminus\{p\}$ would be a second ground state. So $|\kappa_p|<\frac12\lambda_p$ almost surely for all $p\in\mathcal K$, and $\beta<\frac12\mathbb E\sum_{p\in\mathcal K\cap[0,1)}\lambda_p\le1$. $\square$
 
 **Lemma 5 (an identity for the noise).** Let $N(K)=\sum s^2L$ be the noise of a partition $K$ of $[0,\ell]$, and let $\bar W$ be an absolutely continuous function, $Y=W-\bar W$. Then
@@ -340,11 +342,18 @@ The first bracket is increasing in $N$ for $Nh>\frac14$. Insert $N\ge\frac23\cdo
 
 ### A lower bound by charging every change of slope
 
-**Proposition 9 (Paper, refereed by two AI agents).** Write $\beta_*$ for the penalized limit `kinkLim`. Then
+**Proposition 9.** Write $\beta_*$ for the penalized limit `kinkLim`. Then
 $$
  \beta_*\ \ge\ \frac{2}{3\pi}C^{3/2},\qquad
  c\ \ge\ \frac{4\gamma}{3\pi}C^{3/2}>0.01005 .
 $$
+**Lean** for both inequalities in $C$ ([`kinkLim_ge`](../lean/SmallConstant/KinkLower.lean), [`lawC_formula`](../lean/SmallConstant/Main.lean)). The number $0.01005$ uses $C>0.11826$
+and is **Lean** too ([`lawC_between`](../lean/SmallConstant/Main.lean)).
+
+The Lean proof follows the idea below without Brownian paths. The partition lives on a mesh, and its slope earns on a random walk with normal steps. The remaining gain at one height of the slope is at most
+the sum of the pushes of a reflected walk ([`earn_le`](../lean/SmallConstant/Walk.lean)). An exponential martingale bounds their mean by the Brownian value
+([`push_mean`](../lean/SmallConstant/Walk.lean)). The integral over the heights is [`gain_le`](../lean/SmallConstant/Levels.lean), and the noise share $\frac23C$ is [`noise_ge`](../lean/SmallConstant/Noise.lean).
+
 This uses the penalized definition of [`kinkLim`](../lean/PhiFinite/ConstDensity.lean) and [`lawC_eq_zeta`](../lean/PhiFinite/ConstZeta.lean). It does not require uniqueness of the ground state or the convergence of the plain kinks in section 2.
 
 **Idea.** A step function can earn a large sum $\sum s_i\Delta W_i$ by changing sign often. Charge it both for the size of the slopes and for the variation. At each positive height of the step function the remaining gain is bounded by the upward moves of a Brownian motion with negative drift, after a fixed charge per move.

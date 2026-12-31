@@ -41,15 +41,14 @@ theorem price_le_menu (f : ℝ → ℝ) (T k n : ℕ) {μ : ℝ} (hμ : 0 ≤ μ
     (Finset.mem_powerset.2 (Finset.filter_subset _ _))
 
 /-- The bound at a fixed price, with a factor close to one. -/
-theorem priced_factor : ∃ κ > 0, ∃ c > 0, ∀ {f g : ℝ → ℝ}, Dens f g → ∀ {τ ς ε l : ℝ}, 0 < τ →
-    0 < ς → 0 < ε → ε ≤ 1/3 → ∀ᶠ n : ℕ in atTop, ∀ M : Finset ℝ, (M : Set ℝ) ⊆ Icc 0 1 →
+theorem priced_factor {κ c : ℝ} (hκ : 0 < κ) (hc : 0 < c) (H : ModelGain κ c) {f g : ℝ → ℝ}
+    (hD : Dens f g) {τ ς ε₀ l : ℝ} (hτ : 0 < τ) (hς : 0 < ς) (hε₀ : 0 < ε₀) (hε₀1 : ε₀ ≤ 1/3) :
+    ∀ᶠ n : ℕ in atTop, ∀ M : Finset ℝ, (M : Set ℝ) ⊆ Icc 0 1 →
       (M.card : ℝ) ≤ l * (n:ℝ)^(1/3:ℝ) →
       sharpC * (∫ x, freeF f g x ∂unitVol) + c * (∫ x, gainF κ τ f g x ∂unitVol) - τ^3*l - 23*ς ≤
-        (1+3*ε) * menuRisk f n M := by
-  obtain ⟨κ, hκ, c, hc, H⟩ := price_large
+        (1+3*ε₀) * menuRisk f n M := by
   obtain ⟨M₀, hM₀, hcomp⟩ := bar_compare_mean
-  refine ⟨κ, hκ, c, hc, fun {f g} hD {τ ς ε₀ l} hτ hς hε₀ hε₀1 => ?_⟩
-  obtain ⟨q, hq0, hq⟩ := H hD hτ hς
+  obtain ⟨q, hq0, hq⟩ := price_large hκ hc H hD hτ hς
   obtain ⟨δ, hδ, h⟩ := hcomp f g hD hς
   have hq' : (0:ℝ) < q := by exact_mod_cast hq0
   have hμ : 0 ≤ τ^3 := by positivity
@@ -129,13 +128,11 @@ theorem priced_factor : ∃ κ > 0, ∃ c > 0, ∀ {f g : ℝ → ℝ}, Dens f g
   linarith
 
 /-- The bound at a fixed price. -/
-theorem priced_lower : ∃ κ > 0, ∃ c > 0, ∀ {f g : ℝ → ℝ}, Dens f g → ∀ {τ ς l : ℝ}, 0 < τ →
-    0 < ς → ∀ᶠ n : ℕ in atTop, ∀ M : Finset ℝ, (M : Set ℝ) ⊆ Icc 0 1 →
+theorem priced_lower {κ c : ℝ} (hκ : 0 < κ) (hc : 0 < c) (H : ModelGain κ c) {f g : ℝ → ℝ}
+    (hD : Dens f g) {τ ς l : ℝ} (hτ : 0 < τ) (hς : 0 < ς) : ∀ᶠ n : ℕ in atTop, ∀ M : Finset ℝ, (M : Set ℝ) ⊆ Icc 0 1 →
       (M.card : ℝ) ≤ l * (n:ℝ)^(1/3:ℝ) →
       sharpC * (∫ x, freeF f g x ∂unitVol) + c * (∫ x, gainF κ τ f g x ∂unitVol) - τ^3*l - ς ≤
         menuRisk f n M := by
-  obtain ⟨κ, hκ, c, hc, H⟩ := priced_factor
-  refine ⟨κ, hκ, c, hc, fun {f g} hD {τ ς l} hτ hς => ?_⟩
   set Λ := sharpC * (∫ x, freeF f g x ∂unitVol) + c * (∫ x, gainF κ τ f g x ∂unitVol) - τ^3*l
   let e := min (1/3) (ς/(6*(|Λ|+1)))
   have he : 0 < e := lt_min (by norm_num) (by positivity)
@@ -143,7 +140,7 @@ theorem priced_lower : ∃ κ > 0, ∃ c > 0, ∀ {f g : ℝ → ℝ}, Dens f g 
     have h1 : e ≤ ς/(6*(|Λ|+1)) := min_le_right _ _
     rw [le_div_iff₀ (by positivity)] at h1
     linarith
-  filter_upwards [H hD (l := l) hτ (div_pos hς (by norm_num : (0:ℝ) < 46)) he (min_le_left _ _)]
+  filter_upwards [priced_factor hκ hc H hD (l := l) hτ (div_pos hς (by norm_num : (0:ℝ) < 46)) he (min_le_left _ _)]
     with n h1 M hM hcard
   have h2 := h1 M hM hcard
   by_contra! h3
@@ -151,9 +148,9 @@ theorem priced_lower : ∃ κ > 0, ∃ c > 0, ∀ {f g : ℝ → ℝ}, Dens f g 
   have h5 := mul_le_mul_of_nonneg_left h4 he.le
   linarith
 
-/-- The choice of the price: τ = s/√l. -/
+/-- The best choice of the price: τ = s/√l. -/
 theorem exists_slope {c J ε : ℝ} (hc : 0 < c) (hJ : 0 ≤ J) (hε : 0 < ε) : ∃ s > 0, ∃ e > 0,
-    c/2*√(c/2) * J^(3/2:ℝ) - ε/2 ≤ c*(s*(J-e)) - s^3 := by
+    2/3*c*√(c/3) * J^(3/2:ℝ) - ε/2 ≤ c*(s*(J-e)) - s^3 := by
   rcases hJ.eq_or_lt with rfl | hJ
   · let s := min 1 (ε/4)
     have hs : 0 < s := lt_min one_pos (by positivity)
@@ -164,13 +161,13 @@ theorem exists_slope {c J ε : ℝ} (hc : 0 < c) (hJ : 0 ≤ J) (hε : 0 < ε) :
     have h3 : s ≤ ε/4 := min_le_right _ _
     rw [h1, Real.zero_rpow (by norm_num), mul_zero]
     linarith
-  · have hs : 0 < √(c/2*J) := Real.sqrt_pos.2 (by positivity)
-    refine ⟨√(c/2*J), hs, ε/(2*(c*√(c/2*J))), by positivity, le_of_eq ?_⟩
-    have h1 : √(c/2*J)^3 = c/2*J*√(c/2*J) := by
+  · have hs : 0 < √(c/3*J) := Real.sqrt_pos.2 (by positivity)
+    refine ⟨√(c/3*J), hs, ε/(2*(c*√(c/3*J))), by positivity, le_of_eq ?_⟩
+    have h1 : √(c/3*J)^3 = c/3*J*√(c/3*J) := by
       rw [pow_succ, Real.sq_sqrt (by positivity)]
     have h2 : J^(3/2:ℝ) = J*√J := by
       rw [show (3/2:ℝ) = 1 + 1/2 by norm_num, Real.rpow_add hJ, Real.rpow_one, Real.sqrt_eq_rpow]
-    have h3 : c*(√(c/2*J)*(J - ε/(2*(c*√(c/2*J))))) = c*J*√(c/2*J) - ε/2 := by field_simp
+    have h3 : c*(√(c/3*J)*(J - ε/(2*(c*√(c/3*J))))) = c*J*√(c/3*J) - ε/2 := by field_simp
     rw [h1, h2, h3, Real.sqrt_mul (by positivity)]
     ring
 
@@ -181,18 +178,13 @@ theorem menu_integrable {f : ℝ → ℝ} (h : H1Density f) {n : ℕ} (hn : 0 < 
   have h1 := knot_int h.dens hn hM
   simpa only [h.law_ext, knotLoss_ext] using h1
 
-/-- **The lower bound for every menu.** A menu M is a finite set of allowed knots in [0,1]. It may
-depend on f and n but not on the sample; 0 and 1 are always allowed. The loss is the least loss over
-the histograms with knots in the menu. For large l, all large n and all menus of at most l n^(1/3)
-knots, the mean loss times n^(2/3) is at least the constant of free knots plus
-(c J^(3/2) - ε)/√l, where J = ∫ f^(1/3)|f'|^(2/3). The constant c does not depend on f. -/
-theorem menu_lower : ∃ c : ℝ, 0 < c ∧ ∀ f : ℝ → ℝ, H1Density f → ∀ ε : ℝ, 0 < ε →
+/-- The lower bound for every menu with the best constant that a gain per price allows. -/
+theorem ModelGain.menu {κ c : ℝ} (hκ : 0 < κ) (hc : 0 < c) (H : ModelGain κ c) {f : ℝ → ℝ}
+    (hf : H1Density f) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ l : ℝ in atTop, ∀ᶠ n : ℕ in atTop, ∀ M : Finset ℝ, (M : Set ℝ) ⊆ Icc 0 1 →
       (M.card : ℝ) ≤ l * (n:ℝ)^(1/3:ℝ) →
-      freeConst f + (c * (scoreJ f)^(3/2:ℝ) - ε)/√l ≤
+      freeConst f + (2/3*c*√(c/3) * (scoreJ f)^(3/2:ℝ) - ε)/√l ≤
         (n:ℝ)^(2/3:ℝ) * ∫ X, knotLoss f X (M ∪ {0,1}) ∂sampleLaw f n := by
-  obtain ⟨κ, hκ, c, hc, H⟩ := priced_lower
-  refine ⟨c/2*√(c/2), by positivity, fun f hf ε hε => ?_⟩
   have hD := hf.dens
   set g := (Ioc (0:ℝ) 1).indicator (deriv f)
   have eF : sharpC * (∫ x, freeF (ext f) g x ∂unitVol) = freeConst f := by
@@ -211,7 +203,7 @@ theorem menu_lower : ∃ c : ℝ, 0 < c ∧ ∀ f : ℝ → ℝ, H1Density f →
     exact div_pos hs (Real.sqrt_pos.2 hl)
   filter_upwards [hlim.eventually (gain_small hD hκ he), eventually_gt_atTop 0] with l h1 hl
   have hr : 0 < √l := Real.sqrt_pos.2 hl
-  filter_upwards [H hD (l := l) (div_pos hs hr) (by positivity : 0 < ε/2/√l)] with n h2 M hM hcard
+  filter_upwards [priced_lower hκ hc H hD (l := l) (div_pos hs hr) (by positivity : 0 < ε/2/√l)] with n h2 M hM hcard
   have h3 := h2 M hM hcard
   rw [menuRisk, hf.law_ext] at h3
   simp only [knotLoss_ext] at h3
@@ -221,11 +213,24 @@ theorem menu_lower : ∃ c : ℝ, 0 < c ∧ ∀ f : ℝ → ℝ, H1Density f →
   have h5 := mul_le_mul_of_nonneg_left h1 hc.le
   have h6 : (s/√l)^3*l = s^3/√l := by
     rw [div_pow, pow_succ (√l), Real.sq_sqrt hl.le]; field_simp
-  have h7 : (c/2*√(c/2) * (scoreJ f)^(3/2:ℝ) - ε)/√l ≤ (c*(s*(scoreJ f-e)) - s^3 - ε/2)/√l :=
+  have h7 : (2/3*c*√(c/3) * (scoreJ f)^(3/2:ℝ) - ε)/√l ≤ (c*(s*(scoreJ f-e)) - s^3 - ε/2)/√l :=
     div_le_div_of_nonneg_right (by linarith) hr.le
   have h8 : (c*(s*(scoreJ f-e)) - s^3 - ε/2)/√l =
       c*(s/√l*(scoreJ f-e)) - s^3/√l - ε/2/√l := by field_simp
   rw [h6]
   linarith
+
+/-- **The lower bound for every menu.** A menu M is a finite set of allowed knots in [0,1]. It may
+depend on f and n but not on the sample; 0 and 1 are always allowed. The loss is the least loss over
+the histograms with knots in the menu. For large l, all large n and all menus of at most l n^(1/3)
+knots, the mean loss times n^(2/3) is at least the constant of free knots plus
+(c J^(3/2) - ε)/√l, where J = ∫ f^(1/3)|f'|^(2/3). The constant c does not depend on f. -/
+theorem menu_lower : ∃ c : ℝ, 0 < c ∧ ∀ f : ℝ → ℝ, H1Density f → ∀ ε : ℝ, 0 < ε →
+    ∀ᶠ l : ℝ in atTop, ∀ᶠ n : ℕ in atTop, ∀ M : Finset ℝ, (M : Set ℝ) ⊆ Icc 0 1 →
+      (M.card : ℝ) ≤ l * (n:ℝ)^(1/3:ℝ) →
+      freeConst f + (c * (scoreJ f)^(3/2:ℝ) - ε)/√l ≤
+        (n:ℝ)^(2/3:ℝ) * ∫ X, knotLoss f X (M ∪ {0,1}) ∂sampleLaw f n := by
+  obtain ⟨κ, hκ, c, hc, H⟩ := natural_price
+  exact ⟨2/3*c*√(c/3), by positivity, fun f hf ε hε => ModelGain.menu hκ hc (H.model hκ) hf hε⟩
 
 end OracleCount.MenuLower

@@ -19,15 +19,27 @@ open SharpRisk
 
 variable {a b τ μ : ℝ} {T k : ℕ}
 
+/-- In natural units, long blocks with fine cells and a price of θ³ for each allowed cell cost at
+least C + cθ per unit length, for θ ≤ κ. Three cells are free. -/
+def NaturalPrice (κ c : ℝ) : Prop := ∃ L η : ℝ, 0 < η ∧
+  ∀ {θ ν d : ℝ} {m : ℕ} {B A : Finset ℕ}, 0 < θ → θ ≤ κ →
+    θ^3 ≤ ν → 0 < d → d ≤ η * θ^2 → L ≤ m*d → m ∈ B → B.card ≤ 3 →
+    (sharpC + c*θ) * (m*d) ≤ barRisk (B ∪ A) 1 1 d m + ν * A.card
+
+/-- The same for all slopes a and densities b, for blocks of T units and k cells per unit. -/
+def ModelGain (κ c : ℝ) : Prop := ∀ {a b τ : ℝ}, 0 < a → 0 < b → 0 < τ →
+    ∃ q : ℕ, ∀ T k : ℕ, q ≤ T → q ≤ k →
+      T * (sharpC * (b*a)^(2/3:ℝ) +
+        c * min (κ * (b*a)^(2/3:ℝ)) (τ * (b^(1/3:ℝ) * a^(2/3:ℝ)))) ≤ modelPrice T k (τ^3) a b
+
 /-- The bound in natural units. -/
-theorem natural_price : ∃ κ > 0, ∃ c > 0, ∀ {θ ν d : ℝ} {m : ℕ} {B A : Finset ℕ}, 0 < θ → θ ≤ κ →
-    θ^3 ≤ ν → 0 < d → 2*d ≤ θ^2 → 178 ≤ m*d → m ∈ B → B.card ≤ 3 →
-    (sharpC + c*θ) * (m*d) ≤ barRisk (B ∪ A) 1 1 d m + ν * A.card := by
+theorem natural_price : ∃ κ > 0, ∃ c > 0, NaturalPrice κ c := by
   obtain ⟨μ₀, hμ₀, c₀, hc₀, H⟩ := window_excess
   let c := min c₀ 1
   have hc : 0 < c := lt_min hc₀ one_pos
-  refine ⟨min 1 μ₀, lt_min one_pos hμ₀, c/8, by positivity,
+  refine ⟨min 1 μ₀, lt_min one_pos hμ₀, c/8, by positivity, 178, 1/2, by norm_num,
     fun {θ ν d m B A} hθ hκ hν hd hd2 hL hm hB => ?_⟩
+  replace hd2 : 2*d ≤ θ^2 := by linarith
   have hθ1 : θ ≤ 1 := hκ.trans (min_le_left _ _)
   have hθμ : θ^2 ≤ μ₀ := by nlinarith [hκ.trans (min_le_right _ _)]
   have hm0 : 0 < m := Nat.pos_of_ne_zero fun h0 => by rw [h0] at hL; norm_num at hL
@@ -136,12 +148,9 @@ theorem modelPrice_free (hT : 0 < T) (hk : 0 < k) (hμ : 0 ≤ μ) (ha : 0 ≤ a
   linarith
 
 /-- With gain, if T and k are large. The threshold depends on the slope, the density and τ. -/
-theorem modelPrice_gain : ∃ κ > 0, ∃ c > 0, ∀ {a b τ : ℝ}, 0 < a → 0 < b → 0 < τ →
-    ∃ q : ℕ, ∀ T k : ℕ, q ≤ T → q ≤ k →
-      T * (sharpC * (b*a)^(2/3:ℝ) +
-        c * min (κ * (b*a)^(2/3:ℝ)) (τ * (b^(1/3:ℝ) * a^(2/3:ℝ)))) ≤ modelPrice T k (τ^3) a b := by
-  obtain ⟨κ, hκ, c, hc, H⟩ := natural_price
-  refine ⟨κ, hκ, c, hc, fun {a b τ} ha hb hτ => ?_⟩
+theorem NaturalPrice.model {κ c : ℝ} (hκ : 0 < κ) (h : NaturalPrice κ c) : ModelGain κ c := by
+  obtain ⟨L, η, hη, H⟩ := h
+  intro a b τ ha hb hτ
   obtain ⟨t, ht, h1, h2⟩ := exists_scale ha hb
   let β := b^(1/3:ℝ)
   have hβ : 0 < β := Real.rpow_pos_of_pos hb _
@@ -152,7 +161,7 @@ theorem modelPrice_gain : ∃ κ > 0, ∃ c > 0, ∀ {a b τ : ℝ}, 0 < a → 0
   have hθ3 : θ^3 ≤ τ^3/b := by
     have : θ^3 ≤ (τ/β)^3 := pow_le_pow_left₀ hθ.le (min_le_right _ _) 3
     rwa [div_pow, hβ3] at this
-  obtain ⟨q, hq⟩ := exists_nat_ge (max (178/t) (max (2*t/θ^2) 1))
+  obtain ⟨q, hq⟩ := exists_nat_ge (max (L/t) (max (t/(η*θ^2)) 1))
   have q1 := (le_max_left _ _).trans hq
   have q2 := ((le_max_left _ _).trans (le_max_right _ _)).trans hq
   have q3 := ((le_max_right _ _).trans (le_max_right _ _)).trans hq
@@ -176,7 +185,7 @@ theorem modelPrice_gain : ∃ κ > 0, ∃ c > 0, ∀ {a b τ : ℝ}, 0 < a → 0
   have h3 := H (θ := θ) (ν := τ^3/b) (d := t*(1/k)) (m := T*k) (B := baseCells T k) (A := A)
     hθ (min_le_left _ _) hθ3 (by positivity) (by
       have := (div_le_iff₀ (by positivity)).1 (q2.trans hk')
-      rw [mul_one_div, ← mul_div_assoc, div_le_iff₀ hk0]; linarith)
+      rw [mul_one_div, div_le_iff₀ hk0]; linarith)
     (by rw [hlen]; have := (div_le_iff₀ ht).1 (q1.trans hT'); linarith)
     (by simp [baseCells]) (base_card T k)
   rw [hlen] at h3

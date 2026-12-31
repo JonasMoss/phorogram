@@ -138,9 +138,9 @@ theorem second_moment {E : ℕ → Type*} [∀ n, MeasurableSpace (E n)] (P : (n
 
 /-- **The risk of the slope at a point.** -/
 theorem risk_point (hf : H1Density f) (hx : x ∈ Ioo (0:ℝ) 1) (hd : HasDerivAt f d x)
-    (hd0 : d ≠ 0) (hp : 0 < f x) (r : ℕ → ℝ) (s : (n : ℕ) → (Fin n → ℝ) → ℝ)
+    (hd0 : d ≠ 0) (hp : 0 < f x) (s : (n : ℕ) → (Fin n → ℝ) → ℝ)
     (hs : ∀ ε : ℝ, 0 < ε → ∃ κ₀ : ℝ, ∀ κ ≥ κ₀, ∀ᶠ n : ℕ in atTop,
-      (sampleLaw f n).real {X | ¬ Fits X (r n) x (κ/cube n) d (s n X)} ≤ ε)
+      (sampleLaw f n).real {X | ¬ ∃ r, Fits X r x (κ/cube n) d (s n X)} ≤ ε)
     (hm : ∀ᶠ n in atTop, AEMeasurable (s n) (sampleLaw f n)) {C : ℝ} (hC : 0 ≤ C)
     (h4 : ∀ᶠ n in atTop, ∫⁻ X, ENNReal.ofReal ((cube n*(s n X - f x))^4) ∂sampleLaw f n ≤
       ENNReal.ofReal C) :
@@ -154,7 +154,7 @@ theorem risk_point (hf : H1Density f) (hx : x ∈ Ioo (0:ℝ) 1) (hd : HasDerivA
     rw [← Real.mul_rpow (by norm_num) (by positivity), ← mul_assoc]
     unfold a slopeUnit
     rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]; norm_num
-  have h := slope_tendsto hf hx hd hd0 hp r s hs
+  have h := slope_tendsto hf hx hd hd0 hp s hs
   let Y (n : ℕ) (X : Fin n → ℝ) : ℝ := cube n/a*(s n X - f x)
   have hY {n : ℕ} (hn : 0 < n) (u : ℝ) (X : Fin n → ℝ) :
       (u < Y n X ↔ f x + u*a/cube n < s n X) ∧ (Y n X < u ↔ s n X < f x + u*a/cube n) := by

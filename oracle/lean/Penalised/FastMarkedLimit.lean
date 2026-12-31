@@ -84,9 +84,11 @@ theorem mean (hx : Tendsto x atTop atTop) (hz : Tendsto (fun i => x i/V i) atTop
   have hfit' : ∀ᶠ i in atTop, ∀ᵐ X ∂data (ext f) (N i),
       NearMax (W i) 1 (criterion α (ScanBlocks.threshold (V i) (x i) 0) X) (fit i X) := by
     simpa only [data,hf.law_ext]
-  have hc := MarkedSlope.approximation reg P hg ha (ScanBlocks.threshold_ratio reg.level hz 0)
+  obtain ⟨u,hu,hc⟩ := MarkedSlope.approximation reg P hg ha (ScanBlocks.threshold_ratio reg.level hz 0)
     hs piece.left piece.right hst hJ hj hj' obs' hfit' he
+  replace hc := hc.mono fun _ h => h.1.trans h.2
   have hdata (n) : data (ext f) n = data f n := by rw [data,hf.law_ext]
+  refine ⟨u,hu,?_⟩
   simpa only [hdata,MarkedMean.mean_eq] using hc
 
 /-- The critical price window, with arbitrary deterministic sublinear

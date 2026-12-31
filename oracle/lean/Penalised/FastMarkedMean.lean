@@ -20,7 +20,7 @@ theorem average {Y A R : (Fin n → ℝ) → ℝ} {S : Finset ℤ} {F : ℤ → 
     (hr : Integrable R μ) (hn : ∀ X, 0 ≤ R X)
     (hbound : ∀ᵐ X ∂μ, 0 ≤ A X ∧ |Y X| ≤ C ∧
       (X ∉ E → |Y X| ≤ A X + K*(((RawSparse.failed S F X).card:ℝ)+R X/L))) :
-    |∫ X, Y X ∂μ| ≤ (∫ X, A X ∂μ) + K*((∑ i ∈ S, μ.real (F i)) + (∫ X, R X ∂μ)/L)
+    (∫ X, |Y X| ∂μ) ≤ (∫ X, A X ∂μ) + K*((∑ i ∈ S, μ.real (F i)) + (∫ X, R X ∂μ)/L)
       + C*μ.real E := by
   have hs : ∀ᵐ X ∂μ, RawSparse.failed S F X ⊆ S ∧
       ∀ k ∈ RawSparse.failed S F X, X ∈ F k :=
@@ -47,7 +47,7 @@ theorem average {Y A R : (Fin n → ℝ) → ℝ} {S : Finset ℤ} {F : ℤ → 
   rw [integral_add ha' hj,integral_add ha hi,integral_const_mul,
     integral_add hN (hr.div_const L),integral_div,integral_const_mul,integral_indicator_one hm,
     hmean] at hu
-  exact (abs_integral_le_integral_abs ..).trans hu
+  exact hu
 
 theorem total_int (obs : EventMeas.Observable fit μ) (hv : ∀ᵐ X ∂μ, Valid w (fit X))
     (hw : 0 < w) (hI : MeasurableSet I) (hmeas : Measurable v) (hM : 0 ≤ M)
@@ -89,6 +89,11 @@ theorem mean_eq (f : ℝ → ℝ) (fit : (Fin n → ℝ) → Bins) (h L p q : �
   simp_rw [total_eq]
   rfl
 
+/-- The mean distance of the scaled short loss from the scaled weighted count. -/
+def spread (γ : ℝ) (f : ℝ → ℝ) (μ : Measure (Fin n → ℝ)) (fit : (Fin n → ℝ) → Bins)
+    (h L : ℝ) (I J : Set ℝ) (v : ℝ → ℝ) :=
+  h * ∫ X, |(n:ℝ)/L*loss γ f X (fit X) (h/L^6) J - MarkedSum.total v (fit X) (h/L^6) I| ∂μ
+
 theorem compare {R : (Fin n → ℝ) → ℝ} {E : Set (Fin n → ℝ)}
     {S : Finset ℤ} {F : ℤ → Set (Fin n → ℝ)}
     (hf : Continuous f) (hg : 0 ≤ γ) (hI : MeasurableSet I) (hJ : MeasurableSet J)
@@ -102,8 +107,8 @@ theorem compare {R : (Fin n → ℝ) → ℝ} {E : Set (Fin n → ℝ)}
       |(n:ℝ)/L*loss γ f X (fit X) (h/L^6) J - MarkedSum.total v (fit X) (h/L^6) I| ≤
         ε*MarkedSum.total (fun _ => 1) (fit X) (h/L^6) I +
           K*(((RawSparse.failed S F X).card:ℝ)+R X/L)) :
-    |expected γ f μ fit h L J - h*countMean μ fit h L I v| ≤
-      ε*(h*countMean μ fit h L I (fun _ => 1)) + h*(K*((∑ i ∈ S, μ.real (F i)) +
+    |expected γ f μ fit h L J - h*countMean μ fit h L I v| ≤ spread γ f μ fit h L I J v ∧
+    spread γ f μ fit h L I J v ≤ ε*(h*countMean μ fit h L I (fun _ => 1)) + h*(K*((∑ i ∈ S, μ.real (F i)) +
         (∫ X, R X ∂μ)/L) + ((n:ℝ)*H+n*M)*μ.real E) := by
   have hl := (MarkedCrude.integrable hf hg hJ obs hd hH).const_mul ((n:ℝ)/L)
   have ht := total_int obs hd hw hI hmeas hM hv (h/L^6)
@@ -115,9 +120,13 @@ theorem compare {R : (Fin n → ℝ) → ℝ} {E : Set (Fin n → ℝ)}
     (ho.const_mul ε) hr hn (by
       filter_upwards [hd,hb] with X hX hx
       exact ⟨by rw [MarkedSum.one]; positivity,rough hL hw hN hM hv hX (hH X _ hX),hx⟩)
-  rw [integral_sub hl ht,integral_const_mul,integral_const_mul] at hresult
-  unfold expected countMean
+  rw [integral_const_mul] at hresult
+  refine ⟨?_,(mul_le_mul_of_nonneg_left hresult hh.le).trans_eq (by unfold countMean; ring)⟩
+  have habs := abs_integral_le_integral_abs (μ := μ) (f := fun X =>
+    (n:ℝ)/L*loss γ f X (fit X) (h/L^6) J - MarkedSum.total v (fit X) (h/L^6) I)
+  rw [integral_sub hl ht,integral_const_mul] at habs
+  unfold expected countMean spread
   rw [integral_const_mul, mul_assoc,← mul_sub,abs_mul,abs_of_pos hh]
-  exact (mul_le_mul_of_nonneg_left hresult hh.le).trans_eq (by ring)
+  exact mul_le_mul_of_nonneg_left habs hh.le
 
 end OracleCount.Penalised.Extreme.Fast.MarkedMean

@@ -641,7 +641,10 @@ split-trees	proof	oracle/lean/Patterns/TemplateExample.lean	691	0
 split-trees	proof	oracle/lean/Patterns/TemplateMinimum.lean	1020	0
 split-trees	proof	oracle/lean/Patterns/TemplateOrder.lean	1346	0
 split-trees	proof	oracle/lean/Patterns/TemplateSharp.lean	861	0
-split-trees	proof	oracle/lean/Patterns/WindowAverage.lean	1301	0
+split-trees	proof	oracle/lean/Patterns/WindowAverage.lean	1386	0
+split-trees	proof	oracle/lean/Patterns/Pruning.lean	1683	0
+split-trees	proof	oracle/lean/Patterns/Arithmetic.lean	1281	0
+split-trees	proof	oracle/lean/Patterns/Infinite.lean	2495	0
 split-trees	proof	oracle/lean/Patterns/Single.lean	1894	0
 split-trees	proof	oracle/lean/Patterns/Contrast.lean	1069	0
 split-trees	proof	oracle/lean/Patterns/ContrastMoments.lean	687	0
@@ -905,6 +908,9 @@ fitted-trees	keep	oracle/reviews/cart-width-referee.md	1821	0
 greedy	keep	oracle/reviews/greedy-one-bin-referee.md	1804	0
 greedy	keep	oracle/reviews/greedy-starts-referee.md	1877	0
 project	keep	oracle/lean/QUEUE.md	3794	0
+oracle-loss	keep	oracle/simplify/README.md	127	0
+oracle-loss	keep	oracle/simplify/map.md	296	0
+oracle-loss	deleted	oracle/simplify/oracle-formula.md	834	0
 survey	entry	oracle/survey.md	1644	1
 regular	proof	oracle/lean/RegularSecond/AIC/Example.lean	483	0
 regular	keep	oracle/sim/regular/aic/ramp.py	318	0

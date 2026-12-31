@@ -46,7 +46,7 @@ open MeasureTheory Filter Topology
 #check @exists_fineAt_five
 #check @exists_fineAt
 #check @boundary_repair
-#check @boundary_small
+#check @OracleCount.Penalised.boundary_small
 #check @boundary_tail
 #check @nearMax_tilt
 #check @weight_change
@@ -80,7 +80,7 @@ open MeasureTheory Filter Topology
 #print axioms exists_fineAt_five
 #print axioms exists_fineAt
 #print axioms boundary_repair
-#print axioms boundary_small
+#print axioms OracleCount.Penalised.boundary_small
 #print axioms boundary_tail
 #print axioms nearMax_tilt
 #print axioms weight_change

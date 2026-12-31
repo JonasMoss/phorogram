@@ -33,7 +33,7 @@ This finiteness holds for $p>\frac32$, so for every tame density with a moment o
 
 More generally, any first estimate with risk $o(n^{-2/3})$ gives the sharp risk. Another rule has the sharp risk in at most $161n$ steps, in a model where table look-ups count as one step. (`data_driven_ae`, `pilot_sharp_risk`, `linear_time_sharp`)
 
-Jumps are the limit of this. If $f$ has a jump, a kernel first estimate with a fixed bandwidth gives order $n^{-1/2}$ at best, while the oracle keeps order $n^{-2/3}$ or better. [pilot-jumps.md](pilot-jumps.md) has the exact constant. That is a written and refereed proof, not in Lean.
+Jumps are the limit of this. If $f$ has a jump, a kernel first estimate with a fixed bandwidth gives order $n^{-1/2}$ at best, while the oracle keeps order $n^{-2/3}$ or better. The order is in Lean ([`jump_order`](../lean/PilotJump/Main.lean)). [pilot-jumps.md](pilot-jumps.md) has the exact constant, with a written and refereed proof that is not in Lean.
 
 > **With jumps the oracle's loss has the same limit, and a rule attains it.** For every density $f$ of bounded variation on $\mathbb R$, $n^{2/3}\,\mathbb EL_*\to C\int(f|f'|)^{2/3}<\infty$, where $f'$ is the derivative almost everywhere, so that jumps cost nothing. One rule computed from the sample has the same limit for all these $f$: fit a histogram to lines on dyadic trees, where parts of the sample choose the tree and the height.
 
@@ -55,7 +55,7 @@ The oracle uses about $n^{2/3}$ bins, but nearly all of them buy next to nothing
 > $$n^{-2/3}\,\frac{c}{\sqrt\lambda}\Bigl(\int f^{1/3}|f'|^{2/3}\Bigr)^{3/2},\qquad c>0\text{ universal}.$$
 > No other density does better, and every other fixed density is strictly worse.
 
-The comparison is with other densities of edges, through the limit of the risk. For densities of edges that are not bounded below, that limit is a formula and not proved. Estimating the density of the edges from the same sample costs nothing to this order. No other set of edges fixed before the data does better either, with the same constant $c$ (on paper and refereed by an AI agent, [uneven-menus.md](uneven-menus.md); Lean has it with a smaller constant). (`menu_score_attains`, `menu_score_lower`, `menu_score_unique`, `menu_sample_sharp`, `menu_lower`)
+The comparison is with other densities of edges, through the limit of the risk. For densities of edges that are not bounded below, that limit is a formula and not proved. Estimating the density of the edges from the same sample costs nothing to this order. No other set of edges fixed before the data does better either, with the same constant $c$ ([uneven-menus.md](uneven-menus.md)). (`menu_score_attains`, `menu_score_lower`, `menu_score_unique`, `menu_sample_sharp`, `menu_sharp`)
 
 ## 5. How far this is uniform in $f$
 
@@ -170,7 +170,7 @@ What goes wrong if $f$ is not tame. Each density here is constant on no interval
 * **4:** the sharp constant for arbitrary sets of edges, and more than order $n^{1/3}$ of them.
 * **6:** general $f\in H^1[0,1]$.
 * **7:** two *different* histograms can tie with positive probability, even for an analytic, strictly monotone $f$. For each $n\ge2$ there is such an $f$ with $m^-=1<2\le m^+$ with positive probability. For generic $f$ this does not happen: the best histogram is almost surely unique for every $n$. (The first is `ties_exist` in Lean, the second on paper, refereed: [ties.md](ties.md).) For a positive $C^2$ density on $[0,1]$ with finitely many turning points and no flat part, $\Pr(m^+\ne m^-)\to0$ ([unique.md](unique.md), `one_list` in Lean). The same holds for all continuous tame densities without flat parts, with any zeros at the ends and any tails (`oneNumber` in Lean). On paper also with jumps and zeros inside and with poles at the ends, so for every Beta density except the uniform one and every Gamma density ([unique-poles.md](unique-poles.md)). Open: poles $|x-z|^{-b}$ inside, and poles of order one.
-* **Jumps:** a rule with the oracle's constant exists ([bounded-variation.md](bounded-variation.md), in Lean), but it is poor for $n\le10^6$. An average over dyadic trees is much better there ([practical-first-estimate.md](practical-first-estimate.md), theorem on paper, refereed by an agent), but jumps are still expensive. Open: a rule without a first estimate.
+* **Jumps:** a rule with the oracle's constant exists ([bounded-variation.md](bounded-variation.md), in Lean), but it is poor for $n\le10^6$. An average over dyadic trees is much better there ([practical-first-estimate.md](practical-first-estimate.md), theorem on paper, refereed by an agent, and in Lean for a close variant), but jumps are still expensive. Open: a rule without a first estimate.
 * The numbers $C$, $\kappa$, $c$ and $v$ are not proved. See [issue 5](https://github.com/JonasMoss/phorogram/issues/5).
 
 ## What the paper is about

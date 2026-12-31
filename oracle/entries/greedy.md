@@ -49,7 +49,7 @@ The constant is the cost per unit of length from a long starting bin. For linear
 | Best bins fixed before the data | 0.8255 | Exact, $\frac32 6^{-1/3}$, [due to Kogure](../../literature/README.md#closest-results) |
 | Greedy, one random cut | 1.15 | Numerical solution of an integral equation, same note |
 
-Equal bins of the best width have $\frac32 6^{-1/3}(\int f'^2)^{1/3}$ in place of $0.8255\,J$. This is larger unless $f'^2/f$ is constant. For $f=\frac12+x$ it is $0.834\,J$.
+Equal bins of the best width have $\frac32 6^{-1/3}(\int f'^2)^{1/3}$ in place of $0.8255\,J$. This is larger unless $f'^2/f$ is constant (Lean, [`equal_limit`](../lean/FixedPlaces/Main.lean), [`equal_best_iff`](../lean/FixedPlaces/Main.lean)). For $f=\frac12+x$ it is $0.834\,J$.
 
 ## 1. The rate from one bin
 
@@ -77,7 +77,7 @@ levels of the bias, so the bins need not be counted.
 
 **The first cuts.** Without noise, the best cut $u$ of a bin satisfies $f(u)=\frac12(m_1+m_2)$, where $m_1,m_2$ are the means of $f$ on the two sides. It has a simple meaning.
 
-**Theorem 2** (first part **Lean**, [`equal_shares`](../lean/Greedy/Shares.lean). The part on $C^4$ is Paper, [AI-refereed](../reviews/greedy-one-bin-referee.md), [proof](../notes/greedy-one-bin.md#1-the-greedy-tree-of-f)). *Let $f'$ be Hölder continuous with exponent $\alpha$ and not zero on a bin. In every
+**Theorem 2** (**Lean**, first part [`equal_shares`](../lean/Greedy/Shares.lean), second part [`cubic_shares`](../lean/Greedy/CubicShares.lean), with [the density $e^x/(e-1)$](../lean/Greedy/CubicCheck.lean) as an example. [Proof on paper](../notes/greedy-one-bin.md#1-the-greedy-tree-of-f)). *Let $f'$ be Hölder continuous with exponent $\alpha$ and not zero on a bin. In every
 sub-bin of small width $w$, the best noiseless cut leaves shares $\frac12\pm O(w^\alpha)$ of $\int|f'|^{2/3}$ on its two sides. If $f\in C^4$, the error is $O(w^3)$.*
 
 The Lean proof gives a constant for every sub-bin, narrow or not. If $|f'(x)-f'(y)|\le K|x-y|^\alpha$ and $|f'|\ge\beta>0$ on the bin, the error is at most $9\frac K\beta w^\alpha$ ([`share_near_half`](../lean/Greedy/Shares.lean)).
@@ -108,7 +108,7 @@ $f\in H^1[0,1]$ that is not uniform. The best number is the one with the least m
 * *What is expected* (Paper, conditional, a sketch that rests on [two](../notes/greedy-risk.md) [drafts](../notes/greedy-entrance-audit.md) that have not been refereed in full). In the local model, the cost per length from a start of length $2^{j+s}$ tends to a continuous function $P(s)$ of period one as $j\to\infty$. For tame $f$ whose noiseless cuts are unique and regular,
   $n^{2/3}\mathbb E L$ is $\int(f|f'|)^{2/3}P$ up to $o(1)$, with a phase that depends on $x$ and $\log_2n$ ([Theorem 3](../notes/greedy-one-bin.md#3-the-formula-with-a-phase)). If $P$ is constant, all these densities share one constant.
 * *What is seen* (Simulation, [data](../notes/greedy-profile-constancy.md#3-numbers)). The first harmonic of $P$ is at most $2.9\cdot10^{-5}$ with 95 percent confidence, for starts of length 1024 to 2048 on a mesh of 1024 cells per unit. That is a ten-thousandth of the mean, but it does not prove that $P$ is constant.
-* *A warning* (Computer-assisted, not refereed, [proof](../notes/greedy-period.md#a-nearby-rule-with-genuine-periodicity)). Let the only allowed cut be the middle, used if it helps. In the local model this rule does have a wave, of height at least $0.0035$ around a mean of $0.722$.
+* *A warning* (**Lean**, [`midpoint_wave`](../lean/RandomCuts/Wave.lean), [proof](../notes/greedy-period.md#a-nearby-rule-with-genuine-periodicity)). Let the only allowed cut be the middle, used if it helps. In the local model this rule does have a wave. Its cost per length tends to at least $0.72379$ along the lengths $16\cdot2^j$ and to at most $0.7203$ along $21\cdot2^j$, and these limits differ by at least $0.0035$. No human has read this.
 
 **Averages converge** (Paper, conditional on the same drafts, [section 4](../notes/greedy-one-bin.md#4-is-there-one-constant)). The average of $n^{2/3}\mathbb E L$ over $N\le n<8N$ with weights $\frac1n$ tends to $J\int_0^1P$.
 
@@ -135,23 +135,38 @@ Only adding cuts wins back less than 1 percent.
 
 Cuts are close to the middle, so starting from 2 equal bins leads to nearly the same cuts as starting from 1. Starting from 3 does not. What counts is the **odd part** of the starting number: remove all factors 2. So 3, 6 and 12 belong together.
 
-**Theorem 4** ("If", for the two limits in mean: **Lean**, [`greedy_starts`](../lean/Greedy/PoolAny.lean), with a [paper proof](../notes/greedy-many-theory.md). "Only if" and the last sentence: Paper, [proof](../notes/greedy-finite-gap.md). Both paper proofs are [AI-refereed](../reviews/greedy-starts-referee.md).) *Let $f(x)=1+b(x-\frac12)$ with $0<b\le2$. For each $n$ take a nonempty list of starting numbers, fixed before the data, with
+**Theorem 4** (**Lean**: the equivalence is [`reaches_best_iff`](../lean/Greedy/FewTheorem.lean), its "if" part [`greedy_starts`](../lean/Greedy/PoolAny.lean), and the last sentence [`few_starts`](../lean/Greedy/FewTheorem.lean). Older paper proofs, both [AI-refereed](../reviews/greedy-starts-referee.md): ["if"](../notes/greedy-many-theory.md), ["only if"](../notes/greedy-finite-gap.md).) *Let $f(x)=1+b(x-\frac12)$ with $0<b\le2$. For each $n$ take a nonempty list of starting numbers, fixed before the data, with
 maximum $o(n^{1/3})$. Split greedily from each, on the same sample. Pool all the cuts, with or without the starting boundaries, and let $L_{\rm pool}$ be the least loss of a histogram with all edges among them. Then*
 $$n^{2/3}\,\mathbb E[L_{\rm pool}-L_*]\to0\quad\Longleftrightarrow\quad\text{the number of different odd parts in the list tends to infinity.}$$
 *If that number stays at most $K$, there is $\delta>0$, depending on $b$ and $K$, with $\Pr\bigl(n^{2/3}(L_{\rm pool}-L_*)\ge\delta\bigr)\to1$.*
 
-* **One tree is not enough.** With the list $\{1\}$, the theorem says that for these $f$ greedy splitting loses a fixed share to the best partition, even after its bad cuts are deleted.
+* **One tree is not enough.** With the list $\{1\}$, the theorem says that for these $f$ greedy splitting loses a fixed share to the best partition, even after its bad cuts are deleted (Lean for $f=\frac12+x$, [`one_tree_example`](../lean/Greedy/FewCheck.lean)). The starts $1,2,4,8$ do not help ([`doubled_starts_example`](../lean/Greedy/FewCheck.lean)).
+* **Why.** Repeated halving from starts with equal odd part leads to the same equal bins. So with $K$ odd parts there is one bin width $g$ of order $n^{-1/3}$ for each, and all early cuts lie near multiples of these $K$ widths. At a positive share of the places the noise is low near these multiples and high in between.
+  A greedy cut in a bin is only worth making if the noise there differs from the chord by less than about $\frac b2$ times the product of its distances to the two ends. This keeps all later cuts out of the high parts too. So the pool has only few cuts at such a place. New cuts at high points in between lower the loss by a fixed multiple of $1/n$. There are of order $n^{1/3}$ such places.
 * **The first few odd numbers go far** (Simulation, [table](../notes/greedy-many.md#paired-experiment)). For $f=\frac12+x$ and $n=10^5$ the scaled loss is $0.258$ from one bin. Pooling the starts 1 and 3 gives $0.231$, and the starts 1, 3, 5, 7 give $0.218$. The starts 1, 2, 4, 8 give only $0.234$.
-* **Other densities** (Paper, [AI-refereed](../reviews/greedy-starts-referee.md), [proof](../notes/greedy-many-general.md)). Let $f\in H^1[0,1]$ be any density. Cut $[0,1]$ into equal blocks, with a width chosen from the sample by a test, so that the number of blocks is $o_P(n^{1/3})$.
-  Fit a line to the sample on each block. Split greedily against this line from the first $K$ odd numbers of equal parts of the block, where $K\to\infty$ slowly. Pool the greedy cuts and the block ends, and take the best fit to the lines.
-  The loss of this histogram exceeds $L_*$ by $o(n^{-2/3})$ in mean. The rule does not use $f$.
+* **Other densities, one rule that does not know $f$** (**Lean**, [`greedy_rule`](../lean/Greedy/RuleTheorem.lean), with [$f=3x^2$](../lean/Greedy/RuleCheck.lean) as an example). There is one measurable histogram $H$ of the sample whose loss exceeds $L_*$ by $o(n^{-2/3})$ in mean, for every density $f\in H^1[0,1]$. It is built like this.
+  1. Fit a continuous linear spline $\hat g$ to the sample, with the number of cells chosen by cross-validation.
+  2. For every $M\le n$, cut $[0,1]$ into $M$ equal blocks. On each block take the least squares line of $\hat g$. Split greedily against this line from $1,3,\dots,2K-1$ equal parts of the block, where $K=\lceil(n^{1/3}/M)^{1/2}\rceil$. Pool the greedy cuts and the block ends.
+  3. Among all $M\le n$ and all histograms with edges in the pool of $M$, take one for which $\int(H-\hat g)^2+\frac Mn$ is least, up to $\frac1n$.
 
-**What Lean has.** The arithmetic is unconditional. Two starts share a generation under repeated halving exactly if their odd parts agree (Lean, [`common_generation_iff`](../lean/Greedy/Starts.lean)). The "if" part of Theorem 4 is [`greedy_starts`](../lean/Greedy/PoolAny.lean). The trees, the pool and the best histogram on the pool are built from the sample ([`pool`](../lean/Greedy/Pool.lean), [`poolLoss`](../lean/Greedy/Pool.lean)). The only hypotheses are $0<b\le2$ and, for the lists, [`Starts`](../lean/Greedy/PoolTheorem.lean):
-from some $n$ on all starts are positive, the maximum is $o(n^{1/3})$, and the number of different odd parts tends to infinity. The conclusion is [`ReachesBest`](../lean/Greedy/PoolTheorem.lean):
+  The rule does not test for a width. The price $\frac1n$ per block does the work: it makes the chosen number of blocks $o(n^{1/3})$ in mean, and $K\to\infty$ in probability.
+* **Why no test is needed.** Take a fixed $M$ with wide blocks, that is $n^{1/3}/M$ near a large constant. For large $n$ the best histogram on its pool loses at most $\varepsilon n^{-2/3}$, where $\varepsilon$ is small if the constant is large. Its price is $\frac Mn$, also small against $n^{-2/3}$. The choice in step 3 is at least as good, for the loss against $\hat g$ plus the price. And $\hat g$ is so close to $f$ that this carries over to $f$. How large $n$ must be depends on $f$, but the rule need not know it.
+* **Lines from the sample on each block** (Paper, [AI-refereed](../reviews/greedy-starts-referee.md), [proof](../notes/greedy-many-general.md)). The same holds if each line is fitted directly to the observations in its own block, with a block width chosen by a test on two halves of the sample.
+
+**What Lean has.** The arithmetic is unconditional. Two starts share a generation under repeated halving exactly if their odd parts agree (Lean, [`common_generation_iff`](../lean/Greedy/Starts.lean)). Theorem 4 needs only $0<b\le2$ and lists of positive starts with maximum $o(n^{1/3})$. The trees, the pool and the best histogram on the pool are built from the sample ([`pool`](../lean/Greedy/Pool.lean), [`poolLoss`](../lean/Greedy/Pool.lean)). In [`reaches_best_iff`](../lean/Greedy/FewTheorem.lean) the left side of the equivalence is [`ReachesBest`](../lean/Greedy/PoolTheorem.lean):
 
 * There are integrable $U_n$ with $n^{2/3}\,\mathbb E\,U_n\to C_*\int_0^1(bf)^{2/3}$ and $n^{2/3}\,\mathbb E[U_n-L_*]\to0$, where $C_*$ is the best constant. For almost every sample $L_*\le L_{\rm pool}\le U_n$, for all greedy rules at the same time and for every pool that contains their cuts, so also with the starting boundaries.
 * Any best cut may be taken when there are several, with another rule for each start and each sample. Such a choice need not be measurable, which is why the statement uses $U_n$. If $L_{\rm pool}$ is measurable, it has both limits itself ([`ReachesBest.selection`](../lean/Greedy/PoolTheorem.lean)).
-* Examples are $f=\frac12+x$ with the starts $1,3,\dots,2\lfloor\log_2n\rfloor-1$ and with $3,5,\dots,2\lfloor\log_2n\rfloor+1$ ([`greedy_starts_example`](../lean/Greedy/PoolExample.lean), [`greedy_starts_without_one`](../lean/Greedy/PoolExample.lean)).
+* The last sentence of the theorem is stronger in Lean ([`few_starts`](../lean/Greedy/FewTheorem.lean)). The bound $L_{\rm pool}\ge L_*+\delta n^{-2/3}$ holds outside an event of small probability for all greedy rules at once, and for every set of knots among their cuts and the starting boundaries. The starts need only be at most $\rho n^{1/3}$, where $\rho>0$ depends on $b$ and $K$. The event may depend on the list.
+* Examples for the "if" part are $f=\frac12+x$ with the starts $1,3,\dots,2\lfloor\log_2n\rfloor-1$ and with $3,5,\dots,2\lfloor\log_2n\rfloor+1$ ([`greedy_starts_example`](../lean/Greedy/PoolExample.lean), [`greedy_starts_without_one`](../lean/Greedy/PoolExample.lean)).
+
+For other densities, Lean says this:
+
+* [`greedy_rule`](../lean/Greedy/RuleTheorem.lean) needs only that $f$ is a density in $H^1[0,1]$. The spline, the number of blocks $M$ and the histogram $H$ come first, and then the claim holds for all $f$. The description of $H$ is [`IsGreedyFit`](../lean/Greedy/RuleBound.lean), and the claim is [`Reaches`](../lean/Greedy/RuleTheorem.lean): $n^{2/3}\,\mathbb E[\int(H-f)^2-L_*]\to0$, $n^{2/3}\,\mathbb E\int(H-f)^2\to C_*\int_0^1(f|f'|)^{2/3}$, $n^{-1/3}\,\mathbb EM\to0$, and $\Pr(K\le k)\to0$ for every $k$.
+* Here the greedy rule itself is measurable. Of all best cuts of a bin it takes one that depends measurably on the sample, the line and the two ends of the bin ([`exists_step`](../lean/Greedy/RuleStep.lean)).
+* Other ways to break ties do no harm. One integrable $U_n$ with $n^{2/3}\,\mathbb E[U_n-L_*]\le\varepsilon$ bounds the loss for all histograms that fit the description ([`fit_bound`](../lean/Greedy/RuleBound.lean)).
+* The spline can be replaced by any continuous, jointly measurable estimate with mean squared error $o(n^{-2/3})$ ([`reaches`](../lean/Greedy/RuleTheorem.lean)).
+* The proof rests on [`local_lines_uniform`](../lean/Greedy/BlockTheorem.lean), which allows any measurable lines in $M$ equal blocks. For every $\varepsilon>0$ there are $A_0$ and $K_0$, for every $A_1$ there is $\eta>0$, and from some $n$ on the following holds. Let the list contain 1 and have at least $K_0$ odd parts. Let the block width times $n^{1/3}$ be at least $A_0j$ for every start $j$, and at most $A_1$. Let the lines have mean squared error at most $\eta n^{-2/3}$. Then $L_*\le L_{\rm pool}\le U$ for almost every sample, for all greedy rules and all pools that contain their cuts and the block ends, with $n^{2/3}\,\mathbb E[U-L_*]\le\varepsilon$.
 
 No human has read this. The versions for a fitted line ([`sharp_fitted`](../lean/Greedy/Fitted.lean), [`sharp_histogram`](../lean/Greedy/Histogram.lean)) are **Lean, conditional**: trees with the properties they assume have not been constructed in Lean.
 
@@ -159,15 +174,24 @@ No human has read this. The versions for a fitted line ([`sharp_fitted`](../lean
 
 Now each bin gets $M$ fresh random cuts, uniform on the bin, and greedy splitting may use only the best of these. The cuts no longer remember the starting length, so for each $M$ there is one constant. The price is that splitting can get stuck.
 
-**Theorem 5** (Paper, AI-refereed, the repairs were not read again). *Fix $M\ge1$. There is a universal constant $C_M$ such that $n^{2/3}\mathbb E L\to C_MJ$ in the following cases.*
+**In the local model** (Lean, [`random_cuts_constant`](../lean/RandomCuts/Main.lean)). *For every $M\ge1$ the mean cost of greedy splitting on $[0,l]$, divided by $l$, converges to a constant $C_M\ge C$ as $l\to\infty$.*
+The path is a Brownian motion, and the candidates of all bins are independent of it and of each other. In a long bin the best candidate is nearly always the one nearest the middle, whatever the noise. Its place has a density, so a renewal theorem gives the limit.
+
+The next theorem carries the constant over to samples.
+
+**Theorem 5** (case 1 **Lean**, [`random_cuts_samples`](../lean/RandomCuts/Starting.lean); case 2 for linear densities **Lean**, [`one_bin_linear`](../lean/OneBin/Main.lean); the rest of case 2 and case 3 Paper, AI-refereed, the repairs were not read again). *Fix $M\ge1$. There is a universal constant $C_M$ such that $n^{2/3}\mathbb E L\to C_MJ$ in the following cases. It is the constant of the local model above.*
 
 1. *Greedy splitting starts from equal bins of width of order $A_nn^{-1/3}$, where $A_n\to\infty$ slowly enough, depending on $f$. Here $f$ is any density in $H^1[0,1]$ ([Theorem B](../notes/random-candidates-samples.md#2-theorem-b)).*
 2. *It starts from one bin, $f\in H^1[0,1]$ is monotone, and $|f'|$ is bounded away from zero ([Theorem E](../notes/random-candidates-monotone.md)).*
 3. *It starts from one bin, $f\in C^2[0,1]$, $f''\ne0$ wherever $f'=0$, and $M\ge5$. For $M\ge2$ this holds if in addition finitely many numbers computed from $f$ do not coincide ([Theorem F](../notes/random-candidates-bumps.md)).*
 
+In Lean case 1 starts from $k_n$ equal bins. There is a sequence $a_n\to\infty$, depending on $f$ and $M$, such that the limit holds whenever $n^{1/3}/k_n\to\infty$ and $n^{1/3}/k_n\le a_n$ from some $n$ on. [`random_cuts_uniform`](../lean/RandomCuts/Starting.lean) is the version that is uniform in $k$. The loss there is the limit over the rounds of splitting. An example is [$f=\frac12+x$](../lean/RandomCuts/StartingCheck.lean). No human has read this.
+
+In Lean case 2 is proved if $f=\alpha+\beta x$ on $[0,1]$ with $\beta\ne0$, for every $M\ge1$. The example is $f=\frac12+x$. The [proof](../notes/random-candidates-monotone.md#7-a-shorter-proof-for-linear-densities) is much shorter than the one on paper: a bound for windows of width of order $n^{-1/3}$ is carried up to the whole interval, one forced cut at a time. No human has read this.
+
 **When it gets stuck.** From one bin, $n^{2/3}\mathbb E L\to\infty$ in these cases:
 
-* $M=1$ and $f$ is as in case 3, with a critical point inside $(0,1)$ (Paper, AI-refereed, [Theorem F(c)](../notes/random-candidates-bumps.md)).
+* $M=1$ and $f$ is continuous on $[0,1]$ and neither increasing nor decreasing there (**Lean**, [`one_candidate_sticks`](../lean/Greedy/Stick.lean)). So one critical point $z\in(0,1)$ with $f''(z)\ne0$ is enough ([`critical_point_sticks`](../lean/Greedy/Stick.lean), with [the density $6x(1-x)$](../lean/Greedy/StickCheck.lean) as an example. [Section 4](../notes/random-candidates-bumps.md#4-proof-of-c-d-and-e) has the proof). $\mathbb E L$ is a lower integral there.
 * Any $M$, if $f$ is continuous, $f=1$ on $[\frac14,\frac34]$, and on each outer quarter $f$ has mean 1, with $f\ne1$ somewhere (**Lean**, [`flat_middle_sticks`](../lean/Greedy/Candidates.lean), with [a density](../lean/Greedy/CandidatesCheck.lean) that satisfies this. [Proposition D](../notes/random-candidates-samples.md) has the short proof). The Lean theorem also gives the probability $2^{-M}$ below.
 
 **Why.** In the last example, no cut in the middle half removes any bias. With probability $2^{-M}$ all candidates of the first bin fall there, and splitting stops with one bin. With all cuts, Theorem 1 applies if the outer parts are tame.
@@ -177,7 +201,7 @@ In general, a long bin has some places where a cut gains nothing. One candidate 
 
 ## 6. Using an estimate of the density
 
-In practice an estimate takes the place of $f$. For plain greedy splitting there is only a simulation ([table](../notes/greedy-bins.md#what-can-a-statistician-actually-fit)), with a linear spline
+In practice an estimate takes the place of $f$. With many starts in blocks there is a [theorem](#4-several-starts-together). For plain greedy splitting there is only a simulation ([table](../notes/greedy-bins.md#what-can-a-statistician-actually-fit)), with a linear spline
 chosen by cross-validation. For four densities and $n=10^4$, greedy splitting against the spline has 0.38 to 0.48 of the mean loss of equal bins, even if the number of equal bins is chosen with $f$ known. The best fit to the same spline is better: greedy loses 11 to 17 percent more.
 That best fit can be [computed directly](attainment.md#3-a-linear-time-fit), and there is a theorem for it.
 
@@ -186,7 +210,7 @@ That best fit can be [computed directly](attainment.md#3-a-linear-time-fit), and
 * Is $P$ constant? A proof needs an identity that nobody has found.
 * Does greedy splitting with all cuts from one bin have the rate for every density in $H^1[0,1]$? No counterexample is known. Not covered are critical points of infinite order, and infinitely many flat stretches.
 * Is there a proved upper bound for the constant below $0.8255$?
-* Lean has nothing about random candidates.
+* For random candidates Lean has the constant in the local model, the limit for samples from many equal bins, and the two cases of getting stuck above. It also has the limit from one bin for linear densities. The rest of case 2 of Theorem 5 and case 3 are not in Lean.
 
 ## Earlier work
 

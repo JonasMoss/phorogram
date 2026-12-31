@@ -19,9 +19,12 @@ It develops [the small gap argument](grid-research-leads.md#1-excess-risk-beyond
 and checks [Lemmas 10–12](many-knots-rate.md#5-the-lower-bound) below.
 See the [matching upper bound](grid-excess-upper.md) and
 [independent AI review](../reviews/grid-excess-ref.md).
-There is no Lean formalization here. The quantifiers in
-[menu_lower](../lean/MenuLower/Main.lean) take $n$ large depending on a
-fixed multiple of $n^{1/3}$ for the menu size. Here $G$ has no upper cutoff.
+The theorem is also proved in **Lean**
+([`menu_excess_ranges`](../lean/MenuOrder/Main.lean)): for $n\ge n_f$,
+every integer $G\ge n$ and every set $M\subset[0,1]$ of at most $G$ points,
+the excess with knots in $M\cup\{0,1\}$ is at least $c_f/G$. The
+[Lean proof](many-knots-rate.md#55-the-proof-in-lean) treats all
+$G\ge n^{1/3}$ at once and differs from the one below. No human has read either.
 
 The key asymmetry is that one observation on the right of a centre
 can lift the path by a whole jump, however short the gap. On the left

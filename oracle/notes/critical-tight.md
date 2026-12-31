@@ -1,7 +1,8 @@
 # An order-one bracket for the global histogram transition
 
 Research proof draft. The global argument is on paper. Lean checks three
-local algebraic steps listed at the end.
+local algebraic steps listed at the end. The limits on both sides are in Lean by
+[another proof](#the-lower-side-in-lean).
 It builds on the [global first-order reduction](critical-global.md)
 and the [two endpoint scan bounds](critical-extremes.md#1-continuous-scan-estimates).
 The key change is to count possible paths of cuts by their discrete
@@ -43,6 +44,26 @@ $A\to\infty$ and $A\le\log L$. The remaining indices satisfy the
 fixed-gap results of Sections 3–5 of the global argument. In the proof
 below constants $c,C$ are strictly positive, can change between uses
 and are independent of $L,A$ and the block size.
+
+## The lower side in Lean
+
+**Lean**, [`price_below_pieces`](../lean/PriceSides/BelowMain.lean): if $\lambda/L\to1$ and $\lambda-B_L\to-\infty$, then
+$d^2\,\mathbb E D_\gamma\to3C_\gamma$ for the assumptions above, a fixed measurable choice of the fit and heights mixed with
+uniform mass $1/n$. [`abs_below`](../lean/PriceSides/InProb.lean) and [`abs_above`](../lean/PriceSides/InProb.lean) give the limits of the loss and
+of the number of bins in mean absolute error, on both sides. No human has read it. The proof is shorter than
+the one below and does not count paths.
+
+1. *Prices between $L$ and $B_L$.* On a tile that is short compared with $h$, a noise bin that pays for itself is found
+   next to the best cut with probability tending to one. So for each weight $v$ the sum of $v$ over the short bins, times $h$, has the same limit as
+   over the cuts between long bins. That limit is $\int v/r$ on a slope, with $r=(6f/f'^2)^{1/3}$.
+2. *Lower prices.* Compare with the price $\max(\lambda+1,L)$. A higher price cannot give a higher paid weight, so at $\lambda$ the short
+   bins weigh at least as much in the limit, at the fitting power.
+3. *Upper bound.* Outside rare tiles a long bin ends where a short one starts. So for every weight $v\ge0$ the short bins weigh at most as much as
+   the long ones, up to $o(1)$. Used for $Kf^\alpha-f^\gamma\ge0$, this carries step 2 from the fitting power to every other power.
+4. The noise in a short bin is $L$ to first order, so the short bins cost $T_\gamma=2C_\gamma$, and the long ones $C_\gamma$.
+5. *From means to probability.* The first-order result gives the limit of the weighted number of long bins in probability. Being nonnegative with
+   the same limit in mean, it converges in mean absolute error. By step 3 the short bins exceed the long ones by $o(1)$ in mean, and their
+   means agree. So the short bins converge too, and with them the number of all bins and the loss.
 
 ## Inputs and uniform comparisons
 

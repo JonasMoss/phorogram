@@ -73,8 +73,9 @@ just one cut, at $1/3$ or $2/3$. A pilot $g(x)=c+sx$ chooses between two histogr
 
 **Lean** ([`heights`](../lean/AttainmentExample.lean), [`table`](../lean/AttainmentExample.lean),
 [`distance_difference`](../lean/AttainmentExample.lean), [`second_cut_iff`](../lean/AttainmentExample.lean)). The second squared distance minus the first is $0.045-s/30$. Every slope above $1.35$
-gives the second cut, whatever $c$ is. (**Paper** from here on.) Adding a constant to any pilot leaves all comparisons unchanged
-because each histogram integrates to one. Thus (1) is sufficient and can be stronger than needed.
+gives the second cut, whatever $c$ is. Adding a constant to any square integrable pilot leaves all comparisons unchanged
+(Lean, [`near_shift`](../lean/SmallClaims/Shift.lean)), because each histogram integrates to one. Thus (1) is sufficient and can be stronger than needed:
+the pilot $f+c$ gives the oracle loss for every $c$ (Lean, [`shift_exact`](../lean/SmallClaims/Shift.lean)).
 See [ranking two pilots](../notes/pilot-ranking.md) and [averaging](../notes/pilot-averaging.md).
 
 ## 2. One pilot for many partition classes
@@ -142,15 +143,29 @@ the grid oracle has the free risk to first order. This last argument works for *
 regular grid of positive size with that limit and any pilot satisfying (1), given an exact grid fit
 with measurable loss ([`grid_pilot_sharp`](../lean/SharpRisk/FewBins.lean)).
 
-**Paper** ([freedom of choice](../notes/two-theorems.md)). For any integers $p_n\ge1$ with $\log p_n=o(n^{1/3})$,
-on $[0,1]$ a rule using only grid counts can produce a finite family with at least $p_n$ distinct
-histogram functions with probability tending to one, for each $H^1$ density. Even the expected *maximum*
-loss in the family has scaled limit $O(f)$. On a dyadic grid of order $n^{5/12}$, adding one cut
-cannot increase squared bias and adds at most twice the largest interval noise. That maximum costs
-$O_f(\log n/n)$ in mean. Isolating and bisecting pairs of cells with unequal counts gives many choices
-for few extra cuts. An [AI referee](../reviews/full-sample-007.md) checked the [pilot](../notes/full-sample-counts.md)
-and supplied the refinement and counting arguments. The combined claim with a prescribed bin budget
-awaits review.
+**Lean** ([`many_sharp_fits`](../lean/ManyFits/Final.lean)). Many different histograms attain the risk. Let $p_n\ge1$ be integers
+with $\log p_n=o(n^{1/3})$. Take any regular grid of $G_n$ cells with $G_n/n^{1/3}\to\infty$ and $G_n=o(n^{2/3})$,
+for example the next power of two above $n^{5/12}$. One rule produces from the sample a finite family $\mathcal A_n$ of
+partitions with edges on this grid. For every density in $H^1[0,1]$
+$$
+n^{2/3}\,\mathbb E_f\max_{P\in\mathcal A_n}L(H_P)\to O(f),
+$$
+and with probability tending to one the family has at least $p_n$ histograms that differ in $L^2[0,1]$.
+Every member has at most $G_n$ bins, so $G_n$ also sets a budget.
+
+**Why.** Start with one sharp fit on the grid. Choose a few short windows whose total length tends to zero. In them replace the bins
+by equal bins of length about $n^{-1/3}$, and halve any of these. The windows have vanishing bias, and each bin costs noise $O_f(1/n)$.
+Cutting the first fit at the ends of the windows costs little, by fourth moments of the counts. A halved bin changes the function
+unless both halves hold the same number of observations, which is rare.
+The step from one fit to the family holds for every rule on the grid with a limit of the scaled risk
+([`worst_risk`](../lean/ManyFits/Main.lean), [`many_different`](../lean/ManyFits/Final.lean)).
+
+**Lean** ([`many_count_fits`](../lean/CountFits/Final.lean), [`count_rule`](../lean/CountFits/Final.lean)). The whole rule can use the numbers of observations in the
+$G_n$ grid cells and nothing else. The family $\mathcal A_n$ is then a function of these counts, with the same two limits.
+The first fit alone needs only $G_n/n^{1/3}\to\infty$. Its pilot is the spline above, after both arguments of the kernel are averaged over the
+grid cells. For $f\in H^1[0,1]$ the averaging changes the mean square error by $O_f(G_n^{-2})=o(n^{-2/3})$, and it does not increase the variance bound.
+So cross-validation over the levels $1,2,4,\dots\le n^{1/3}$ works as before. No human has read this proof.
+The [paper proof](../notes/two-theorems.md) uses another [pilot from counts](../notes/full-sample-counts.md), which an [AI referee](../reviews/full-sample-007.md) checked.
 
 ## 4. Risk and bin counts answer different questions
 
@@ -223,16 +238,27 @@ first order. Finer branches handle jumps. Total variation bounds the number of e
 on the line the bounds for scaled risk on successive unit intervals are summable. This gives one
 pilot ([`lineOnePilot`](../lean/JumpRisk/LineTree/Main.lean)) satisfying (1). See the [bounded variation proof](../notes/bounded-variation.md).
 
+**Lean** ([`jump_order`](../lean/PilotJump/Main.lean), [`jump_floor`](../lean/PilotJump/Main.lean)).
+Suppose instead that $f$ is piecewise $H^1$ on finitely many pieces of $[0,1]$ with at least one
+interior jump. Take the reflected Gaussian pilot with deterministic bandwidth $b$, fix $K\ge0$, and
+fit it with free edges to tolerance at most $K/n$, with measurable loss. There are $b_0,c,C>0$ that
+depend on $f$ and $K$, such that for all $n\ge1$ and $0<b\le b_0$
+$$
+c\Bigl(\frac1{nb}+b\Bigr)\le\mathbb E\|\widehat H-f\|^2\le C\Bigl(\frac1{nb}+b\Bigr).
+$$
+So no choice of $b\le b_0$ gives a faster rate than $n^{-1/2}$. The density $\frac32$ on
+$[0,\frac12)$ and $\frac12$ on $[\frac12,1]$ is [an example](../lean/PilotJump/Main.lean) (`half_rule`).
+
+**Why.** Long bins average more points than the pilot does, so they are closer to the pilot than $f$ is, by order $1/(nb)$.
+One bin across the ramp that replaces the jump is also closer than the jump itself, by order $b$. The fit is at
+least as close as both of these. If it were much closer to $f$ than the pilot is, its distance
+to the pilot would be nearly that of $f$.
+
 **Paper** ([kernel pilots at jumps](../notes/pilot-jumps.md), AI-refereed subject to the quoted local
-estimates, last repairs not reread). Suppose instead that $f$ is piecewise $H^1$ on finitely many
-pieces of $[0,1]$ with at least one interior jump. Take the reflected Gaussian pilot on this interval,
-with deterministic $b\to0$ and $b\ge n^{-1+\delta}$ for fixed $\delta>0$. Here the fit is an exact
-free minimizer and an observation at a cut may go to either side. The mean loss has order
-$$
-\frac1{nb}+b\sum_j\Delta_j^2,
-$$
-where $\Delta_j$ are the jumps. Smoothing turns a jump into a ramp. A bin straddling the jump then
-costs order $b$ in squared error. Even balancing the two terms gives only order $n^{-1/2}$.
+estimates, last repairs not reread). If $b\to0$ and $b\ge n^{-1+\delta}$ for a fixed $\delta>0$, the
+mean loss of an exact fit is $(1+o(1))\bigl(\frac{c_1}{nb}+c_2b\sum_j\Delta_j^2\bigr)$. Here $\Delta_j$ are the
+jumps, $c_1$ depends on the kernel only and $c_2=\frac12\Phi^{-1}(\frac34)$. An observation at a cut
+may go to either side.
 
 ## 6. Other ways to attain the risk
 
@@ -271,6 +297,19 @@ with prescribed cuts. The prescribed cuts fix the mass of each subblock, so a fl
 block is possible only if its subblocks have matching empirical heights. The [budget construction](../notes/intrinsic-budget.md)
 has a regular fallback when the required cuts would exceed the budget.
 
+**Lean** ([`average_pilot`](../lean/JumpRisk/AverageMain.lean), [`average_rule`](../lean/JumpRisk/AverageMain.lean)).
+A pilot can average trees instead of selecting one. Cut the sample into three parts of size $m=\lfloor n/3\rfloor$. The first gives the
+least squares line on every piece of every dyadic tree of depth at most $m$, clipped to $[0,B]$. Call the fit $g_T$. The second part
+$W_1,\ldots,W_m$ gives a tree with $L_T$ pieces the weight $e^{-mS_T/(2B)}$, where
+$$
+S_T=\int_0^1g_T^2-\frac2m\sum_ig_T(W_i)+\frac{32B}mL_T .
+$$
+The pilot is the weighted mean of all $g_T$. The third part selects $B$ from $2\lfloor\log_2m\rfloor+4$ values by its own least squares score. This pilot
+satisfies the risk condition in (1) for every density of bounded variation on $[0,1]$, so the nearest histogram attains the risk.
+The same holds on $\mathbb R$ for the pilot ([`average_pilot_line`](../lean/JumpRisk/AverageMain.lean)). The averaged score is at most the
+score of any one tree plus a price per piece ([`gibbs`](../lean/JumpRisk/Tree/Average.lean)), and the loss of a mean is at most the mean loss.
+So the bound for the best single tree carries over ([`avg_risk`](../lean/JumpRisk/Tree/Average.lean)). A pilot with likelihood weights is [below](#finite-samples-and-open-questions).
+
 ## 7. Can one sample size work for a whole class?
 
 Here uniform attainment means that the ratio of the rule's risk to the free oracle risk tends to
@@ -294,10 +333,48 @@ the corresponding factor on the closed $H^1$ ball of radius $\delta$ about $f_0$
 with $c(f_0)>0$. The hard densities have small local perturbations whose signs affect the best partition
 but are difficult to learn from the data. See [uniformity](../notes/uniformity.md).
 
-**Paper** ([weak trends](../notes/weak-trends.md), two AI reviews). Take the two densities $1\pm b_n(x-1/2)$
-with $b_n>0$ and $\sqrt n b_n\to0$. For free cuts the best worst-case risk ratio to the corresponding
-oracle tends to five, even allowing arbitrary estimators. One bin attains that limit. The signs become
-indistinguishable. In the limit the oracle can split at the zeros of a Brownian bridge.
+**Lean** ([`ratio_five`](../lean/WeakTrend/Main.lean), [`ratio_lower`](../lean/WeakTrend/Main.lean),
+[`oracle_limit`](../lean/WeakTrend/Main.lean)). Take the two densities $1\pm b_n(x-1/2)$ with
+$b_n\ne0$ and $\sqrt n\,b_n\to0$. For free cuts the best worst-case ratio of the risk to that of the
+corresponding oracle tends to five. This allows every estimator that is jointly measurable, with or
+without a random seed. The constant $1$, which is the histogram with one bin, attains the limit.
+
+The risk of one bin is exactly $b_n^2/12$ and that of the oracle is $(1/60+o(1))b_n^2$. The oracle
+can cut where the empirical and the true distribution function agree. Then only the bias
+$b_n^2\ell^3/12$ of each bin of length $\ell$ is left. A partition that does no worse than one bin can
+only cut near such points. The mean sum of $\ell^3$ over the gaps between them tends to $1/5$, by an
+exact count of the observations in $n$ cells of equal probability. No estimator beats
+$(1-o(1))b_n^2/12$ for both signs, since the two sample laws merge. No human has read this proof.
+
+**Lean** ([`shape_limit`](../lean/WeakTrend/ShapeLimit.lean), [`cross_oracle`](../lean/WeakTrend/ShapeLimit.lean),
+[`shape_ratio`](../lean/WeakTrend/ShapeRatio.lean)). The same holds for other shapes. Take the densities
+$1\pm b_nh$ with $\int_0^1h=0$, where $h$ is Lipschitz and not zero on $[0,1]$, and $b_n$ is as above. Then the risk of
+the free oracle is $(D(h)+o(1))b_n^2$ and the best worst-case ratio tends to $\int h^2/D(h)$. One bin attains it. Here
+$$
+D(h)=\int_{0<s<t<1}\operatorname{Var}_{(s,t)}(h)\,\frac{ds\,dt}{2\pi\sqrt{s(t-s)(1-t)}}>0,
+$$
+and $\operatorname{Var}_{(s,t)}(h)$ is the variance of $h$ at a uniform point of $(s,t)$. For the line $D=1/60$.
+The oracle splits $[0,1]$ where the empirical and the true distribution function agree: the histogram with exactly these
+cuts has the same loss up to $o(b_n^2)$ in mean. No human has read this proof.
+
+**Lean** ([`grid_one`](../lean/WeakTrend/Grid.lean), [`grid_risk`](../lean/WeakTrend/Grid.lean)). On a coarse
+grid the oracle gains nothing. Let the cuts be multiples of $1/G$, let $n$ divide $G$, and let $h$ have Lipschitz constant $K$.
+If $|b_n|KG\le4$, then for every sample no histogram on the grid is closer to $1+b_nh$ than one bin. A bin can only
+have an excess mass that is a multiple of $1/G$, and moving one unit between two bins costs more than it gains. No human has read
+this proof.
+
+**Lean** ([`gaps_bridge`](../lean/WeakTrend/BridgeMean.lean), [`bridge_loss`](../lean/WeakTrend/BridgeMean.lean),
+[`free_prob`](../lean/WeakTrend/Bridge.lean)). In the limit these cuts are the zeros of a Brownian bridge.
+Take the bin of this histogram that contains an independent uniform point. It converges in law to the
+interval between two zeros of the bridge that contains such a point. This interval has the density
+$1/(2\pi\sqrt{s(t-s)(1-t)})$ above, and $D(h)$ is the mean of $\int(h-\bar h)^2$, where $\bar h$ is the mean of $h$ between
+two neighbouring zeros. The density follows from the probability $\frac2\pi\arcsin\sqrt{s(1-t)/(t(1-s))}$ that the
+bridge has no zero in $[s,t]$. No human has read this proof.
+
+**Paper** ([weak trends](../notes/weak-trends.md), two AI reviews). The loss of the oracle divided by $b_n^2$ converges in law to the
+loss between the zeros of one bridge. The limits also hold for continuous $h$ and for grids with
+$b_nG\to\infty$. For the line and $n\mid G$ the bound $4$ is sharp: if $b_nG\to c$ with $4<c<\infty$, the ratio tends to a
+number strictly above $1$.
 
 ## Finite samples and open questions
 
@@ -305,14 +382,40 @@ indistinguishable. In the limit the oracle can split at the zeros of a Brownian 
 for each density. On $1+0.7\cos(8\pi x)$ the mean squared loss at $n=500$ fell from $0.24920$ to
 $0.05016$ when the finest spline went from four to eight intervals on the same 32-cell histogram
 grid. Adding twelve observations then gave $0.04952$. The wave completes a whole cycle on each quarter
-and its inner product with every line there is zero.
+and its inner product with every line there is zero (Lean, [`waves_blind`](../lean/LinearStudy/Waves.lean)).
 
-**Paper** ([tree averaging](../notes/practical-first-estimate.md), [AI review](../reviews/practical-first-estimate-referee.md)).
-On $[0,1]$ the note's pilot averages dyadic trees of constants and lines using likelihood raised
-to a fixed power $0<\alpha<1$. It uses a fixed uniform mixture weight $0<\theta<1$, a fixed positive
-number of shifts and $n\le2^J\le4n$ cells. With the prior and clipping rule in that note, the pilot
-satisfies the risk condition in (1) for every density of bounded variation. The proof compares the
-mixture with a good approximating tree and bounds the cost of concentrating the prior near it.
+**Lean** ([`lik_pilot`](../lean/JumpRisk/Weights/Main.lean), [`lik_rule`](../lean/JumpRisk/Weights/Main.lean)).
+A pilot can also weight trees by likelihood, in place of the squares of section 6. Fix a power $0<\alpha<1$, a weight $0<\theta<1$, shifts
+$\sigma_1,\ldots,\sigma_S\in[0,1]$ with $S\ge1$, and depths $J_n$ with $2^{J_n}\ge n$. The pilot is built as follows.
+
+* *The prior.* Put $N=n/(1-\theta)$. A dyadic interval of length $w$ that is not at depth $J_n$ is split with probability $\frac12$, and carries a constant
+  or a line with probability $\frac14$ each. At depth $J_n$ it carries a constant. A split gives the left half the share $\frac{1+t}2$ of the mass.
+  A line is proportional to $1+tu$, where $u\in[-1,1]$ is the position in the interval. The numbers $t$ are independent and symmetric on $[-1,1]$. With $\tau=(Nw+1)^{-1/2}$,
+  $P(|t|\le x)$ is proportional to $1-(1+\log(1+x/\tau))^{-1}$.
+* *The weights.* A density $g$ from the prior gets the weight $\mathcal L(g)^\alpha$, where
+  $\mathcal L(g)=\prod_ig(X_i)\cdot\exp\bigl(\frac{n\theta}{1-\theta}\int\log g\bigr)$. The second factor acts like
+  $\frac{n\theta}{1-\theta}$ evenly spread observations. The weighted mean of all $g$ estimates $(1-\theta)f+\theta$.
+* *The shifts.* Move the sample by $\sigma_i$ around the circle, take the weighted mean, and move it back. Average over $i$.
+* *The cap.* Subtract $\theta$, divide by $1-\theta$, and clip to $[0,\widehat B]$. Here $\widehat B$ is twice the largest height of the
+  histogram with $\lceil n^{3/4}\rceil$ equal bins.
+
+This pilot satisfies the risk condition in (1) for every density of bounded variation on $[0,1]$. So the histogram of the same sample
+nearest to it, up to $\frac1{n+1}$ in squared distance, attains the risk of the free oracle. The rule does not depend on $f$. With $\theta=0$ the
+risk condition holds for densities of bounded variation that are bounded away from zero. Lean checks the density $\frac12+x$ with
+$\alpha=0.9$, $\theta=0.01$ and 16 shifts, and a density with a jump with $\theta=0$. No human has read this proof.
+
+*Idea of the proof.* Three steps.
+
+1. Write $h=(1-\theta)f+\theta$ and let $\Pi$ be the prior. Let $A$ be any set of densities that are at least a constant $a>0$. The mean squared
+   Hellinger distance of the weighted mean from $h$ is at most a constant, which depends on $\alpha$ and $a$, times
+   $\sup_{g\in A}\int(g-h)^2+\frac1N\log\frac1{\Pi(A)}$ ([`mixture_bound`](../lean/JumpRisk/Weights/MixtureRisk.lean)).
+2. Take a dyadic tree with about $\delta n^{1/3}$ pieces whose lines are close to $h$. Let $A$ be the trees with this shape and nearly the same $t$.
+   Then $\log\frac1{\Pi(A)}$ is at most about $\delta n^{1/3}\log\frac1\delta$. So the bound is $o(n^{-2/3})$ as $\delta\to0$ ([`tree_rate`](../lean/JumpRisk/Weights/RateLimit.lean)).
+3. The cap is between $\sup f$ and a multiple of it with high probability. Then squared error is at most a multiple of the squared Hellinger distance.
+
+**Paper** ([tree averaging](../notes/practical-first-estimate.md), [AI review](../reviews/practical-first-estimate-referee.md)). The same holds
+for the version in the simulation. It differs in three ways. The sample is first counted in $2^{J_n}\le4n$ cells. A line needs at least four cells. The shifts
+move the root, an interval of length 2, so that intervals are cut off by 0 and 1 and get their own prior.
 
 **Simulation.** For a line with two jumps the mean loss of the tree averaging rule was about 7.9
 times the best fine-grid loss at $10^3$ observations and 4.3 times at $10^6$. The latter comparison

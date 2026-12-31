@@ -13,6 +13,12 @@ Together with the [lower bound](grid-excess-lower.md) this proves the
 optimal order $1/G$ for nonuniform densities. An [independent AI
 review](../reviews/grid-excess-ref.md) checked both proofs.
 
+For equal grids the bound is also proved in **Lean**
+([`grid_upper`](../lean/MenuOrder/Upper.lean)), for each density
+with a constant that may depend on it. The [proof
+there](many-knots-rate.md#45-the-proof-in-lean) has the same main steps
+as sections 1 to 5. Section 6 is not in Lean.
+
 ## 1. A local change of menu
 
 Put $V=\int|f'|\le\sqrt Q$, $M=\max f\le1+V$ and $K=M+2V$. Write $H,\mu,s=H-\mu$ for a bin's

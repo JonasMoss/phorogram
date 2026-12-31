@@ -1020,6 +1020,23 @@ for perfect likelihood CIC to match hindsight over all small
 width sequences. Take $w=\min(n^{-K},b_n/n)$. This leaves open
 whether equivalence to hindsight can fail at intermediate widths.
 
+### Steps for a Lean proof
+
+None of these steps is in Lean yet for real cuts and small $w$. The [least-squares proof](count-optimism.md#how-the-lean-proof-differs-at-short-widths)
+does not carry over. There a bound on the score also bounds the loss. Here an empty gap gains $y$ in training and costs about $Ly$ in loss,
+so the loss needs its own argument (steps 5 and 6).
+
+1. *Good samples.* The least spacing is at least $n^{-b}$, the largest is $O(L/n)$, and all interval counts are close to their means.
+2. *Spikes.* For $w\le n^{-K}$ and $cd\le j\le n$, every near-best fit isolates $j$ observations. This is (33), and gives (19).
+3. *Loss.* The identity (20) for the fits of step 2, with mixing.
+4. *Concentration.* $F_j-E F_j=o(T)$ for all $cd\le j\le dL^2$ at once. A shorter way than the moments in (22) may do: the sum of squared changes there
+   gives a variance of $O(jL^3)$ by Efron–Stein, and neighbouring $F_j$ differ by $O(L)$, so a grid of $j$ with step $d/L^2$ is enough. This has not been checked in detail.
+5. *Scans.* The limits (21) and the exchange of a high gap for an empty one, (24).
+6. *Selection.* The bound on [empty gaps after selection](#empty-gaps-after-selection).
+7. *The two ends.* Few bins by (32), and more than $2n$ bins.
+
+Steps 1 to 3 and 7 can be done on their own. Steps 5 and 6 are the hard part.
+
 ## The corrected scores at the pair scale
 
 **Paper.** At $w=1/n^2$ the corrected scores still track the mean loss curve.
@@ -1852,7 +1869,31 @@ This is $n$ times the [perfect CIC correction](count-optimism.md#definition-and-
 For a fixed index unavailable on a sample use the uniform density
 there to define this expectation only. Conditioning on feasibility
 gives the same asymptotics below for deterministic counts.
-No AI agent has refereed this comparison and no human has read it.
+No human has read this comparison.
+
+**Lean.** For every $c>0$ the ratio $C_n(k)/p(k)$ is positive for large
+$n$ and tends to zero uniformly in $cd\le k\le u_0d$
+([`rmg_exceeds`](../lean/RmgGap/Main.lean)). Here $u_0=(2b)^{1/3}$ and
+$b=(\int_0^1 f^{-1/3})^3/24$, which is the $b$ of
+[the penalty](#the-rmg-penalty-at-one-over-n). The proof checks the
+argument below for $k\le u_0d$ and found no error in it. Four steps differ.
+
+* The best deterministic grid is the trial. Its bias is at most
+  $b/k^2(1+9/k^2)$ ([`optimal_upper`](../lean/RmgGap/Shares.lean)).
+  Bins that nearly cover $[0,1]$ have a bias of at least $b/k^2$ up to a
+  small relative error ([`bias_lower`](../lean/RmgGap/Shares.lean)).
+  Both use the exact bias of one bin.
+* The centred sum $X$ is bounded bin by bin. On a grid it has a Gaussian
+  tail ([`wobble_tail`](../lean/RmgGap/Noise.lean)), and all but few long
+  bins have a value of at most $(\log n)^{3/4}$.
+* The number of short bins is not estimated in the mean. Its square is
+  bounded by the shortfall of the training gain on each sample, and only
+  the mean gain is needed ([`good_trade`](../lean/RmgGap/Trade.lean)).
+* The scans fail with probability at most $4/(\log n)^4$. The bound of
+  order $k\log^2n$ for all fits covers these samples.
+
+Lean does not prove the explicit rate below, the statements for
+$k>u_0d$, or those for the selected count.
 
 Fix $0<c<u_0<M<\infty$. Uniformly for $z=k/d\in[c,M]$,
 $$

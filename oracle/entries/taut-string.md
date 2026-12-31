@@ -33,8 +33,13 @@ It is piecewise linear with vertices at observations. For $\varepsilon>1/n$ and 
 **It is a penalized fit** (**Lean**, [`string_minimizes`](../lean/TautString/Penalty.lean)). The slope $s=S'$ minimizes $\frac12\int g^2-\int g\,dF_n+\varepsilon\operatorname{TV}(g)$. The first two terms are the least squares criterion for a density. So the string is least
 squares with a price $\varepsilon$ on total variation, where other rules put a [price on each bin](width-and-price.md).
 
-**It is a tree** (**Paper**, [AI-refereed](../notes/raw-trees.md#1-the-string-is-a-tree)). Where $f$ is monotone with known direction, start with one bin, cut where $F_n$ is farthest on the wrong side of its chord, and go on until there is no such place. This gives the
-pieces of the string. It is a greedy tree that needs no stopping rule.
+**It is a tree** (**Lean**, [`string_tree`](../lean/StringTree/String.lean), [idea](../notes/raw-trees.md#1-the-string-is-a-tree)). Let $a<c$ be two points where $S$ touches the upper wall, and let $S$ only turn up between them. Start with the one bin $[a,c]$. Cut each bin where $F_n(x-)$ is farthest below its chord, at the leftmost such place, until it is nowhere below.
+This stops, and the cuts are exactly the vertices of $S$ between $a$ and $c$. It is a greedy tree that needs no stopping rule.
+
+* With another choice among ties there may be more cuts, but $S$ is a line on every bin ([`string_tree_ties`](../lean/StringTree/String.lean)). If the tree stops early, its cuts are still points where $S$ touches the wall ([`string_tree_early`](../lean/StringTree/String.lean)).
+* Where $S$ touches the lower wall and turns down, the tree cuts where $F_n(x)$ is farthest above the chord ([`string_tree_down`](../lean/StringTree/String.lean)).
+* Without a tube, for a density known to increase, the tree starts from $[0,1]$ and gives the greatest convex minorant of $F_n(x-)$ ([`grenander_tree`](../lean/StringTree/String.lean)).
+* These are statements about every sample. That $S$ turns one way where $f$ is monotone is not part of them. It holds for large $n$ away from peaks and dips, see the idea of [Theorem 1](#1-the-constant).
 
 ## 1. The constant
 
@@ -49,9 +54,11 @@ $$n^{2/3}\,\mathbb E\int(h-f)^2\;\to\;G\int_0^1(f|f'|)^{2/3},\qquad G=4^{2/3}\op
 **Why.** Between its peaks and dips the string touches one wall only. There it is the least concave majorant of $F_n$ minus $\varepsilon$, or the greatest convex minorant plus $\varepsilon$, and the shift does not change slopes. So locally it is the Grenander estimator, whose
 error at a point is $(4f|f'|/n)^{1/3}Z$ in the limit. Its square has mean $n^{-2/3}(4f|f'|)^{2/3}\operatorname{Var}Z$, and integrating over $x$ gives the theorem. The bins at the finitely many peaks and dips are too few to matter. The [written proof](../notes/taut-string-limit.md) has the details.
 
-**The conditions on $\varepsilon_n$.** For $\varepsilon_n=n^{-2/3}$ the constant looks larger than $G$ (**Simulation**, [table](../notes/taut-string-limit.md#7-simulation)). For a wider tube $n^{-\gamma}$ with $\gamma<\frac12$ there are $f$ in the class for which the scaled risk tends to infinity (**Paper**, AI-refereed, [note](../notes/taut-string-line.md#6-h1-is-needed-at-the-ends)).
+**The conditions on $\varepsilon_n$.** For $\varepsilon_n=n^{-2/3}$ the constant looks larger than $G$ (**Simulation**, [table](../notes/taut-string-limit.md#7-simulation)). A wider tube $n^{-\gamma}$ with $0<\gamma<\frac12$ is too wide. For $f(x)=(2-\gamma)(1-x)^{1-\gamma}$, which is monotone and in $H^1[0,1]$, the scaled risk tends to infinity (**Lean**, [`wide_tube`](../lean/StringEnds/Examples.lean), [proof](../notes/taut-string-line.md#6-h1-is-needed-at-the-ends)).
 
-**On the line** (**Paper**, AI-refereed, [note](../notes/taut-string-line.md)). Theorem 1 holds for $\mathbb R$ and $[0,\infty)$ too: *let $f\in H^1$ be a density there with finitely many monotone pieces, let $\varepsilon_n$ be as above, and tie the string to $0$ and $1$ at the first and the last observation. Then $n^{2/3}\mathbb E\int(h-f)^2\to G\int(f|f'|)^{2/3}<\infty$.* There is no condition on the tails, since $f(x)^3\le3(1-F(x))\int_x^\infty f'^2$ far out makes the last bin harmless. $H^1$ is needed at an end where $f$ falls to zero: for the semicircle density and $\varepsilon_n=n^{-1/2}$ the limit inferior is above $G\int(f|f'|)^{2/3}$.
+**$H^1$ is needed at the ends.** The limit $J$ may be finite and the theorem false. For $f(x)=(1+\beta)(1-x)^\beta$ with $0<\beta<\frac12$ and $\varepsilon_n=n^{-1/2}$ the scaled risk tends to infinity, although $J<\infty$ (**Lean**, [`steep_end`](../lean/StringEnds/Examples.lean)).
+
+**On the line** (**Paper**, AI-refereed, [note](../notes/taut-string-line.md)). Theorem 1 holds for $\mathbb R$ and $[0,\infty)$ too: *let $f\in H^1$ be a density there with finitely many monotone pieces, let $\varepsilon_n$ be as above, and tie the string to $0$ and $1$ at the first and the last observation. Then $n^{2/3}\mathbb E\int(h-f)^2\to G\int(f|f'|)^{2/3}<\infty$.* There is no condition on the tails, since $f(x)^3\le3(1-F(x))\int_x^\infty f'^2$ far out makes the last bin harmless. At the borderline $\beta=\frac12$, for the semicircle density and $\varepsilon_n=n^{-1/2}$ the limit inferior is above $G\int(f|f'|)^{2/3}$.
 
 ## 2. The size of the constant
 
@@ -111,15 +118,15 @@ So $G$ is not the best constant for sample histograms with $O(n^{1/3})$ bins. Ho
 
 **It has enough bins, but in bad places** ([note](../notes/string-budget.md)). A unit below is one [natural length](oracle-loss.md#natural-lengths) $(f/(nf'^2))^{1/3}$, and costs are per unit.
 
-* The string has at least $(2G-\eta)\,n^{1/3}\int(f'^2/f)^{1/3}$ bins with probability tending to one, for every $\eta>0$ (**Paper**, proof rechecked by an AI agent). That is about $1.328$ per unit. That it has no more to first order is a **Conjecture** for this class.
-* The best partition with as many bins as the string has less than $0.82$ times the string's risk, for nonuniform $f$ (**Paper**, as above). By **Simulation** its cost is $0.231$ against $0.664$. Few bins explain only 2.6 percent of $G-C$.
+* The string has at least $(2G-\eta)\,n^{1/3}\int(f'^2/f)^{1/3}$ bins with probability tending to one, for every $\eta>0$ (**Paper**, proof rechecked by an AI agent). That is about $1.328$ per unit. For the mean count in the local model the same bound is proved (**Lean**, [`local_count`](../lean/StringBins/LocalCount.lean)). The step from there to samples is not in Lean. That the string has no more to first order is a **Conjecture** for this class.
+* Let $f$ not be uniform and $l\ge1.327\int(f'^2/f)^{1/3}$. The best partition with at most $l\,n^{1/3}$ bins has less than $0.82$ times the constant $GJ$ of the string, with probability at least $1-C/n^2$ (**Lean**, [`best_partition`](../lean/StringBins/FewBins.lean), with $f=\frac12+x$ as an [example](../lean/StringBinsCheck.lean)). Since $2G>1.327$, this holds for as many bins as the string has (**Paper**, by the first point). By **Simulation** its cost is $0.231$ against $0.664$. Few bins explain only 2.6 percent of $G-C$.
 * It takes $0.387$ bins per unit, $3.4$ times fewer than the string has, to match the string (**Simulation**).
-* In the local model exactly one third of $G$ is bias and two thirds are noise (**Paper**, as above).
+* In the local model exactly one third of $G$ is bias and two thirds are noise (**Lean**, [`bias_third`](../lean/StringShare/Third.lean), [proof](../notes/string-budget.md#3-bias-and-noise)). That the shares for a sample converge to these is a **Conjecture**.
 
 The edges are corners of the upper hull of the path. The best partition cuts where the path crosses the fitted curve, which lowers the bias at no cost in noise.
 
-**It cannot be sharp with its own bins.** By [the threshold theorem](oracle-loss.md#2-how-many-bins-are-needed) order $n^{1/3}$ bins always lose a fixed share, though a small one here. Cutting the bins further does not help either: on a bin where $f$ is monotone and the string bends in the direction of $f$,
-no finite set of extra cuts lowers the loss, on any sample (**Paper**, [AI-refereed](../notes/raw-trees.md#1-the-string-is-a-tree)).
+**It cannot be sharp with its own bins.** By [the threshold theorem](oracle-loss.md#2-how-many-bins-are-needed) order $n^{1/3}$ bins always lose a fixed share, though a small one here. Cutting the bins further does not help either. Take a bin on which $f$ is nondecreasing and where the string turns up at both ends.
+No finite set of extra cuts lowers the loss there, on any sample, even if the cuts are chosen with $f$ known (**Lean**, [`string_no_cut`](../lean/StringTree/Refit.lean), and [`string_no_cut_down`](../lean/StringTree/Refit.lean) for nonincreasing $f$ and a string that turns down). The first and the last bin of the string are not covered. The [Lean check](../lean/StringTreeCheck.lean) has a sample and $f=\frac12+x$ as an example.
 
 ## 4. The string as a pilot
 
@@ -127,20 +134,29 @@ The oracle's constant can be reached from the string alone, by throwing its cuts
 
 * **Slope over $2k+1$ pieces** (**Lean**, [`adaptive_string`](../lean/StringSlope/One.lean), [note](../notes/string-slope.md)). Take the least squares slope of the sample over $2k+1$ neighbouring pieces, and choose the bins that this slope says are best. If $k/\log n\to\infty$ and $k^2(\log n/n)^{1/2}\to0$, for example $k=\operatorname{round}(n^{1/6})$,
   there is one rule of this kind whose risk has the constant $C$ for every density in $H^1[0,1]$.
-* **Straight lines through averages** (**Paper**, [AI-refereed](../notes/string-pilot-samples.md)). Average the string over $k$ of its bins, join the averages by lines, and fit the best histogram. For some slowly growing $k$ that may depend on $f$, this has the constant $C$ too, if $f'\ne0$ almost everywhere.
+* **Straight lines through averages** (**Lean** for piecewise smooth densities, [`lines_rule`](../lean/StringLines/Risk.lean)). Average the string over every run of $k$ neighbouring bins and place the average at the midpoint of the run. Join two neighbouring averages by a straight line if the string turns the same way at all knots from two bins before to two bins after them, and if the $k+1$ bins are together at most $\lambda_n$ long. Elsewhere keep the slope of the string. Cut the result to $[0,\sqrt n]$ and fit the best histogram to within $o(n^{-2/3})$. Let the tube have radius $r/\sqrt n$.
+  Let $k/(\log n)^3\to\infty$, $k(\log n/n)^{1/3}/\lambda_n\to0$ and $n^{2/3}\lambda_n^3\to0$, for example $k=\lceil n^{1/10}\rceil$ and $\lambda_n=(n+1)^{-9/40}$ ([`tenth_window`](../lean/StringLines/Zeros.lean)). Then one measurable rule of this kind has the constant $C$ for every piecewise monotone density in $H^1[0,1]$ that meets two conditions. Outside a finite set $f'$ exists, is bounded and is Lipschitz between the points of the set, with one constant. And $f'\ne0$ almost everywhere. So peaks, dips and corners are allowed, and the density may be zero at some points. If $f'$ has finitely many zeros, piecewise monotone and $f'\ne0$ almost everywhere follow ([`finite_zeros`](../lean/StringLines/Zeros.lean)). An [example](../lean/StringLinesCheck.lean) is $f=6x(1-x)$.
+  The idea: near a point with $f'\ne0$ the string turns one way and its bins have length $O((\log n/n)^{1/3})$, so the lines are used there for large $n$ ([`block_near`](../lean/StringLines/Lines.lean)). All corners of such a stretch lie on one wall of the tube, and the radius cancels in the averages. A run of $k$ bins is unlikely where $f$ is nearly constant, and this makes the error of an average $o(n^{-1/3})$ ([`avg_err`](../lean/StringLines/Lines.lean)). The lines remove the first-order bias. At every other point the pilot is the string or has a small error, so its risk is at most that of the string plus a small term. The risk of the string converges, so Pratt's lemma gives the limit zero for the integrated risk times $n^{2/3}$.
+* **The same for more densities** (**Paper**, [AI-refereed](../notes/string-pilot-samples.md)). Let $f$ be piecewise monotone in $H^1$ with $f'\ne0$ almost everywhere, and nothing more on $f'$. Keep the lines within $An^{-1/3}$ of the string. For some slowly growing $k$ and $A$ that may depend on $f$, the constant is $C$ too. The bound for the mean number of bins in the proof is in Lean where the density is constant ([`face_region`](../lean/StringLines/Mean.lean)).
 * **Is it worth it?** (**Simulation**, [tables](../notes/string-pilot-k.md)). At $n=10^5$ these rules have scaled losses between $0.34$ and $0.42$ for three densities. A kernel pilot with cross-validated width has $0.31$ to $0.37$. So [ordinary pilots](attainment.md) do at least as well.
 
 **Is $G$ the best constant in some sense?** ([note](../notes/string-optimality.md)) Not at a fixed density. Every class of rules that we tried either reaches $C$, has no finite worst case, or has no explicit best constant. At a fixed $f$ the slope is the same over many bins, so a rule can average and learn it. A line fitted to a window as long as two average pieces of the string is already as good a pilot as the string (**Simulation**).
 
-What survives is uniformity. Let $\mathcal N_n(f,B)$ be the densities within $Bn^{-1/3}$ of $f$ that increase where $f$ does and decrease where $f$ does.
+What survives is uniformity. Let $\mathcal N_n(f,B)$ be the positive densities $g\in H^1[0,1]$ within $Bn^{-1/3}$ of $f$ that are nondecreasing on every interval where $f$ is, and nonincreasing on every interval where $f$ is.
 
-**Theorem 6** (**Paper**, proof rechecked by an AI agent). *Let $f$ be a positive $C^1$ density on $[0,1]$, not uniform. For all estimators $\hat g_n$, histograms or not,*
-$$\lim_{B\to\infty}\liminf_{n\to\infty}\sup_{g\in\mathcal N_n(f,B)}n^{2/3}\,\mathbb E_g\int(\hat g_n-g)^2\ge M\int_0^1(f|f'|)^{2/3},$$
-*where $M$ is the largest Bayes risk per unit of length in the local model.*
+**Theorem 6** (**Lean**, [`local_minimax`](../lean/LocalMinimax/Theorem.lean), [`above_oracle`](../lean/LocalMinimax/Theorem.lean)). *Let $f$ be a positive $C^1$ density on $[0,1]$. There is $B$ such that for all large $n$ and every estimator $\hat g$, histogram or not, some $g\in\mathcal N_n(f,B)$ has*
+$$n^{2/3}\,\mathbb E_g\int(\hat g-g)^2\ge0.34\int_0^1(f|f'|)^{2/3}.$$
+*If $f$ is not uniform, the right side is more than $1.04\,C\int_0^1(f|f'|)^{2/3}$.*
 
-* $M\ge0.2835$ (**Computer-assisted**) and $0.73$ or more (**Simulation**). As $C<0.2382$ (**Computer-assisted**), nobody can have the constant $C$ uniformly near $f$.
-* For histograms the bound is about $0.75$ (**Simulation**). So $G\approx0.664$ is not the best possible worst case.
-* The worst case of the string is about $0.885$, at staircases with steps of about three local units (**Simulation**). So no estimator of any kind, histogram or not, improves the string's worst case by more than about 17 percent. Rules that average the slope over ever longer windows have no bound (**Paper**, not refereed).
+So nobody can have the constant $C$ uniformly near $f$, although one rule has it at every fixed $f\in H^1[0,1]$.
+
+* An estimator is any measurable function of the sample and the place. How large $n$ must be depends on $f$ only. The [Lean check](../lean/LocalMinimaxCheck.lean) has $f=\frac12+x$ as an example, and [`local_minimax_liminf`](../lean/LocalMinimax/Theorem.lean) states the bound for the limit inferior of the worst case.
+* The comparison is with $C\int(f|f'|)^{2/3}$ at $f$. It is not with the best partition for $g$, whose loss at a density with steps can be larger than that (**Simulation**, [table](../notes/string-optimality.md#43-the-worst-case-of-the-string)).
+* **Why.** Cut the axis into blocks of $1.86$ natural lengths. In each block replace $f$ by one steep ramp, which starts at one of five places and has the full rise of $f$. The sample leaves the place uncertain, so any estimator must err near the ramp. The error is bounded from below by completing one square, where only the integrals $\int\sqrt{g_1g_2}$ of pairs of densities enter ([proof](../notes/string-optimality.md#41-the-lower-bound)).
+* **A larger constant** (**Paper**, proof rechecked by an AI agent). As $B\to\infty$ the constant $0.34$ can be replaced by $M$, the largest Bayes risk per unit of length in the local model. By **Simulation** $M$ is $0.73$ or more.
+* For histograms the simulated bound is about $0.75$. So $G\approx0.664$ is not the best possible worst case.
+* The worst case of the string is about $0.885$, at staircases with steps of about three local units (**Simulation**). So no estimator of any kind, histogram or not, improves its worst case by more than about 17 percent.
+* **Averaging over long windows is not safe.** A rule that chooses the best bins for a pilot has no bound as $B\to\infty$, if the pilot stays within $o(n^{-1/3})$ of $f$ in mean square at all $g\in\mathcal N_n(f,B)$ (**Paper**, not refereed, [proof](../notes/string-optimality.md#43-the-worst-case-of-the-string)). Such pilots smooth the steps of $g$ away. Local linear fits on windows of $K_n$ natural lengths are of this kind if $K_n\to\infty$ slowly. For averages over many pieces of the string this is a **Conjecture**.
 
 So the string gives away a factor of three at smooth densities and is safe at rough ones.
 
@@ -162,11 +178,12 @@ The string is poor for small $n$ and stable for large $n$.
 
 **The program `pmden`** of Davies and Kovac differs from the string above. It ties the string at the first and the last observation and chooses the tube from the sample, by tests of uniformity and local squeezing. In the simulation above at $n=10^5$ its constants are 8 to 17 percent larger for the first three densities and smaller for the last ([table](../notes/taut-string.md#3-simulations)). The [first note](../notes/taut-string.md#algorithm) has the algorithm.
 
-*For its tube the constant is still $G$* (**Paper**, AI-refereed, [note](../notes/taut-string-tube.md)).
+*For its tube the constant is still $G$* ([note](../notes/taut-string-tube.md)).
 
-* **Any tube chosen from the sample will do**, if $n^{2/3}\hat\varepsilon\to\infty$ and $\hat\varepsilon=O(n^{-1/2})$ in probability. Then $n^{2/3}\int(h-f)^2\to G\int(f|f'|)^{2/3}$ in probability, for every piecewise monotone density $f\in H^1[0,1]$.
-* **The procedure of `pmden`**, with local squeezing, has the same limit in probability if $f$ on $[0,1]$ is also Lipschitz, bounded away from zero and not constant.
-* **The program itself does not**, because of a safeguard. If two observations nearly coincide, it spreads the sample over a grid of fixed width. As $n\to\infty$ this happens with probability tending to one, and the scaled loss tends to infinity (proved without local squeezing). It matters from about $n=10^7$.
+* **Any tube chosen from the sample will do** (**Lean**, [`any_tube`](../lean/TautString/AnyTube.lean)). Let $f\in H^1[0,1]$ be a piecewise monotone density, and let the radius $\hat\varepsilon$ be a measurable function of the sample with $n^{2/3}\hat\varepsilon\to\infty$ and $\hat\varepsilon=O(n^{-1/2})$ in probability. Then $n^{2/3}\int(h-f)^2\to G\int(f|f'|)^{2/3}$ in probability, and the same holds for the slope.
+* **Within fixed limits the mean converges too** (**Lean**, [`any_tube_l1`](../lean/TautString/AnyTube.lean)). If almost surely $\varepsilon_n^-\le\hat\varepsilon\le\varepsilon_n^+$ and both limits satisfy the conditions of Theorem 1, then $\mathbb E\,\bigl|n^{2/3}\int(h-f)^2-G\int(f|f'|)^{2/3}\bigr|\to0$. For a fixed radius this says that the loss itself, not only its mean, has the constant $G$. The [Lean check](../lean/TautStringCheck.lean) has $f=\frac12+x$ and $\hat\varepsilon=\hat c\,n^{-1/2}$ with any $\hat c$ from $0.151$ to $1.137$, the range of the global tube of `pmden`.
+* **The procedure of `pmden`**, with local squeezing, has the same limit in probability if $f$ on $[0,1]$ is also Lipschitz, bounded away from zero and not constant (**Paper**, AI-refereed). Lean does not cover it, since its tube varies with $x$ and its string is tied at the first and the last observation.
+* **The program itself does not**, because of a safeguard. If two observations nearly coincide, it spreads the sample over a grid of fixed width. As $n\to\infty$ this happens with probability tending to one, and the scaled loss tends to infinity (**Paper**, AI-refereed, without local squeezing). It matters from about $n=10^7$.
 
 ## Open
 

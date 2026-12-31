@@ -902,7 +902,25 @@ for each $L$, which proves the claim.
 
 ### Hindsight over all widths and prices
 
-**Corollary (Paper).** The risk is continuous and tends to infinity
+**Status.** Lean. That the minimum is attained is [`best_attained`](../lean/BestWidth/Attained.lean), and (H) is
+[`hindsight_limit`](../lean/BestWidth/HindsightMain.lean). The remark at the end, on parameters chosen from the data with a mean
+deficit $o(L)$, is Paper. Neither Lean proof uses (A).
+
+*The Lean proof of (H).* For a tilt $q$ let $V_q(d,\lambda)$ be the least value of $(1+q)B-(1-q)N+2X+\lambda m$ at floor $d$.
+1. $V_q(d,\lambda)/L$ converges in $L^1$ at each fixed pair. Split the horizon in long blocks, whose values are
+   independent ([`value_l1`](../lean/BestWidth/Law.lean)). Brownian scaling and one extra bin at the end give every floor and
+   every real length ([`best_l1`](../lean/BestWidth/Floor.lean)).
+2. For $d'\le d\le d''$, $\lambda'\le\lambda\le\lambda''$ and $q>0$, every fit at $(d,\lambda)$ with deficit at most $s$ has
+   $q(B+N)\ge V_q(d',\lambda')-V_0(d'',\lambda'')-s$ ([`corner_low`](../lean/BestWidth/Hindsight.lean)). For $q$ small and
+   the two pairs close, the limit of the right side over $qL$ is at least $K_*-\epsilon$.
+3. The cross term of every partition, with bins of any width, is at most $B/4$ plus a random toll whose mean is $O(L)$
+   ([`cross_toll`](../lean/BestWidth/Charge.lean)). So a fit with loss at most $ML$ has its floor and price in a compact set
+   ([`box`](../lean/BestWidth/Box.lean)). Large prices lose to wide bins, and small floors lose to
+   $V_0$ at one tiny fixed floor. A finite cover finishes the proof.
+
+This is shorter than the proof below, which needs the law (A), the merge inequality and the drift bound.
+
+**Corollary (Lean).** The risk is continuous and tends to infinity
 as the parameter pair leaves every compact subset of
 $(0,\infty)\times[0,\infty)$. Thus the infimum $K_*$ is attained.
 Let $s_L\ge0$ be deterministic with $s_L=o(L)$. Even if an oracle
@@ -25815,7 +25833,19 @@ numerical bounds still need independent review. No human has read this.
 
 ## Risk from the width and price derivatives
 
-**Theorem (Paper).** In the unit-slope Brownian experiment put
+**Status.** **Lean** for all $d>0$, $\lambda>0$, and for the width derivative also at $\lambda=0$
+([`width_deriv`](../lean/BestWidth/WidthDeriv.lean), [`width_deriv_continuous`](../lean/BestWidth/WidthDeriv.lean), [`price_deriv`](../lean/BestWidth/WidthDeriv.lean),
+[`binRate_continuous`](../lean/BestWidth/WidthDeriv.lean), [`binRate_limit`](../lean/BestWidth/WidthDeriv.lean)).
+The right derivative in the price at price zero, and its continuity there, are Paper. In Lean $\mu$ is the
+limit for exact fits only, not for fits with deficit $o(L)$.
+
+**The proof in Lean** differs from the one below. It does not use the continuity of $n,v,\mu$. At a price $\lambda\ne0$ all exact
+fits on a bounded interval have the same fitted heights almost surely, so the same number of bins ([`count_agree`](../lean/BestWidth/CountSlope.lean)). A forced
+cut makes the second differences in the length vanish outside an event of geometrically small probability, the same for
+all prices near $\lambda$. So the price derivative passes to the limit ([`H_price_deriv`](../lean/BestWidth/PriceSlope.lean)). Continuity follows since
+$P$ is convex in the price. Then (D) follows from the derivative along a curve ([`risk_curve`](../lean/BestWidth/Identity.lean)).
+
+**Theorem.** In the unit-slope Brownian experiment put
 $$
  P(d,\lambda)=\lim_{L\to\infty}\frac1L E\max_\pi
      (N-B-2X-\lambda m),\qquad \mu(d,\lambda)=m_0(d,\lambda).
@@ -25929,6 +25959,16 @@ $(P/\sqrt d)_d=3(\lambda\mu-R)/(2d^{3/2})$ by (D), giving the
 claim for $P$ as well.
 
 ### Strict response to the floor and the price
+
+**Status.** At every price, $P(d,\lambda)-P((1+h)d,\lambda)\ge ch$ for some $c>0$ and all small $h>0$, and
+$P+3\lambda\mu<3R$: **Lean** ([`width_gain`](../lean/BestWidth/WidthStrict.lean), [`score_lt_risk`](../lean/BestWidth/WidthDeriv.lean)). The uniformity on compact sets and the
+statements on $\mu$ are Paper.
+
+**The proof in Lean** is shorter than the one below and needs no change of measure. Take floors $v_k=(1+h)^k$ up to
+$1+10^{-5}$ and slopes $(d/v_k)^{3/2}$. By Brownian scaling every step $v_k\to v_{k+1}$ costs the same score on average,
+up to the factor $v_k$. On one path, in a block with two sharp peaks and a tent of half-width one between them, the costs of
+all steps add up to a fixed amount, because the slope hardly changes ([`path_gain`](../lean/BestWidth/PathGain.lean)). There are about
+$10^{-5}/h$ steps, so each costs at least a constant times $h$.
 
 **Theorem (Paper).** For the limiting centred score per length
 $P(d,\lambda)$ and bin count per length $\mu=-P_\lambda$,
@@ -26086,6 +26126,17 @@ passing to the limit gives the stated lower bound. Monotonicity
 then extends strict decrease to comparisons starting at zero.
 
 ### Curvature along rays of prices
+
+**Status.** At a global minimum $v\ge R/3$ is Lean ([`bias_third`](../lean/BestWidth/Curvature.lean)), with a shorter
+proof: test the best fit at one larger slope on the same ray, and use that the loss is least there.
+The strict inequality $v>R/3$ there is Lean too ([`bias_strict`](../lean/BestWidth/BiasStrict.lean)).
+Local minima and (C) are Paper.
+
+**The strict part in Lean.** It is enough that the best fit at slope $\theta$ loses at least $ch^2$ per unit of length at slope
+$(1+h)\theta$. Take a block with two sharp peaks, and between them a high spike at 18 and a deep one at 18.5, too close for both to
+be cuts. Lower the second spike in about $1/h$ steps. At some step the first spike is the better cut at slope $\theta$ and the second at
+$(1+h)\theta$, both by order $h$ ([`spike_gap`](../lean/BestWidth/Crossing.lean)). Each step changes probabilities by a bounded factor, so
+this happens with probability at least of order $h$ ([`gap_mass`](../lean/BestWidth/SpikeEvent.lean)).
 
 **Theorem (Paper).** Fix $s\ge0$. Put $t=d^{3/2}$ and follow the
 price $\lambda=st$ as $d$ varies. Write $R_s(d)=R(d,st)$ and
