@@ -439,6 +439,7 @@ bin-number	proof	oracle/lean/HistogramAIC/LikelihoodCellAgreement.lean	1788	0
 bin-number	proof	oracle/lean/HistogramAIC/LikelihoodCellInverse.lean	1069	0
 bin-number	proof	oracle/lean/HistogramAIC/LikelihoodCellMeasurable.lean	2197	0
 width-and-price	keep	oracle/sim/lscount/rmg_bound.py	287	0
+bin-number	keep	oracle/reviews/fixed-count-cic-referee.md	1885	0
 bin-number	keep	oracle/reviews/growing-count-cic-referee.md	3454	0
 bin-number	keep	oracle/reviews/perfect-cic-referee.md	2531	0
 bin-number	proof	oracle/notes/fit-then-count.md	10259	6
