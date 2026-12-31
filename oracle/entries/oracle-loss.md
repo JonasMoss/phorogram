@@ -144,7 +144,7 @@ $$O+\frac{c\,J^{3/2}}{\sqrt\lambda}+o(\lambda^{-1/2}).$$
 
 * *All menus.* The formula is also the lower bound for all sets of $\lambda n^{1/3}$ points fixed before the data, with or without a density. So no uneven or
   clustered pattern does better to this order (Paper, [proof](../notes/uneven-menus.md), refereed by an AI agent). Lean has this with a smaller constant in place of $c$
-  ([`menu_lower`](../lean/MenuLower/Main.lean)).
+  ([`menu_lower`](../lean/MenuLower/Main.lean)). Lean also reduces the claim with $c$ to the same bound for a normal walk (Lean, conditional on `MenuGap`, [`menu_lower_of_gap`](../lean/MenuLower/Sharp.lean)).
 * *Unknown $f$.* The density of the edges can be estimated from the same sample at no cost to this order
   ([`menu_sample_sharp`](../lean/PhiFinite/LawFinal.lean)).
 * *The constant.* $c=2\beta\,\dfrac{-\zeta(1/2)}{\sqrt{2\pi}}\approx1.165\,\beta$, where $\beta$ measures how much the heights of neighbouring bins differ in the
