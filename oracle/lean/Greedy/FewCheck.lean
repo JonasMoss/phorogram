@@ -27,7 +27,8 @@ theorem one_tree_example : ∃ δ > 0, ∀ η > 0, ∀ᶠ n : ℕ in atTop, ∃ 
     obtain rfl := List.mem_singleton.mp hj
     refine ⟨one_pos, ?_⟩
     rw [div_le_iff₀ hρ, mul_comm] at hT
-    simpa using hT) (by decide)
+    change ((1:ℕ):ℝ) ≤ ρ*scale n
+    rw [Nat.cast_one]; exact hT) (by decide)
   refine ⟨Bad, h1, fun X hX pick hp S hS => h2 X hX (fun _ => pick) (fun _ _ => hp) S fun c hc => Or.inl ⟨1, by simp, hS hc⟩⟩
 
 theorem doubled_starts_example : ¬ ReachesBest (fun x => 1/2 + x) (fun _ => [1, 2, 4, 8])
