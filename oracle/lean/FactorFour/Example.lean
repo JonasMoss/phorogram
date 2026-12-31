@@ -34,17 +34,22 @@ theorem tilt_sq (a : ℝ) : (∫ x in (0:ℝ)..1, tilt a x^2) = 1 + a^2/3 := by
         (hasDerivAt_id' x)).const_mul (a^2)) using 1
     unfold tilt; norm_num; ring
 
-theorem tilt_density (h0 : 0 < a) (h1 : a < 1) : Density (tilt a) := by
+theorem tilt_density' (h : |a| < 1) : Density (tilt a) := by
+  have h := abs_lt.mp h
   refine ⟨ContDiff.contDiffOn (by unfold tilt; fun_prop),fun x hx => ?_,?_⟩
-  · unfold tilt; nlinarith [hx.1,hx.2]
+  · unfold tilt
+    rcases le_total 0 a with h0 | h0 <;> nlinarith [hx.1,hx.2]
   · rw [tilt_int]; ring
 
-theorem tilt_loss (h0 : 0 < a) (h1 : a < 1) (hw : 0 < w) (ht : t ∈ Cuts k w) :
+theorem tilt_density (h0 : 0 < a) (h1 : a < 1) : Density (tilt a) :=
+  tilt_density' (by rwa [abs_of_pos h0])
+
+theorem tilt_loss' (h : |a| < 1) (hw : 0 < w) (ht : t ∈ Cuts k w) :
     loss (tilt a) (average (tilt a) t) = a^2/3 * ∑ i, width t i^3 := by
-  rw [average_loss (tilt_density h0 h1) hw ht,tilt_sq,sub_eq_iff_eq_add,Finset.mul_sum,
+  rw [average_loss (tilt_density' h) hw ht,tilt_sq,sub_eq_iff_eq_add,Finset.mul_sum,
     ← Finset.sum_add_distrib]
   let g := fun j => t j + a*(t j^2-t j) + (a*(t j^2-t j) + a^2*(4/3*t j^3-2*t j^2+t j))
-  have h : ∀ i, a^2/3*width t i^3 + mass (tilt a) t i^2/width t i = g i.succ - g i.castSucc := by
+  have hs : ∀ i, a^2/3*width t i^3 + mass (tilt a) t i^2/width t i = g i.succ - g i.castSucc := by
     intro i
     have := width_pos hw ht i
     have e : mass (tilt a) t i = width t i*(1+a*(t i.castSucc + t i.succ-1)) := tilt_int _ _ _
@@ -54,10 +59,14 @@ theorem tilt_loss (h0 : 0 < a) (h1 : a < 1) (hw : 0 < w) (ht : t ∈ Cuts k w) :
     rw [this]
     unfold width g
     ring
-  simp only [h]
+  simp only [hs]
   rw [sum_steps]
   simp only [g,ht.1,ht.2.1]
   ring
+
+theorem tilt_loss (h0 : 0 < a) (h1 : a < 1) (hw : 0 < w) (ht : t ∈ Cuts k w) :
+    loss (tilt a) (average (tilt a) t) = a^2/3 * ∑ i, width t i^3 :=
+  tilt_loss' (by rwa [abs_of_pos h0]) hw ht
 
 /-- Equally spaced cuts. -/
 def even (k : ℕ) (j : Fin (k+1)) : ℝ := (j:ℕ)/(k:ℝ)
@@ -65,17 +74,57 @@ def even (k : ℕ) (j : Fin (k+1)) : ℝ := (j:ℕ)/(k:ℝ)
 theorem even_step (_ : 0 < k) (i : Fin k) : even k i.succ - even k i.castSucc = 1/k := by
   unfold even; simp; ring
 
-theorem tilt_best (h0 : 0 < a) (h1 : a < 1) (hk : 0 < k) (hw : 0 < w) (hw' : w < 1/k) :
+/-- The second derivative of the loss at equal bins. -/
+theorem tilt_second (h1 : |a| < 1) (hk : 0 < k) (hw : 0 < w) (hw' : w < 1/k)
+    {v : Fin (k+1) → ℝ} (hv0 : v 0 = 0) (hv1 : v (Fin.last k) = 0) :
+    iteratedDeriv 2 (fun r : ℝ => loss (tilt a) (average (tilt a) (even k + r • v))) 0 =
+      a^2/3*∑ i : Fin k, 6*(1/k)*(v i.succ - v i.castSucc)^2 := by
+  have hk' : (0:ℝ) < k := by exact_mod_cast hk
+  have e0 : even k 0 = 0 := by simp [even]
+  have e1 : even k (Fin.last k) = 1 := by simp [even,hk'.ne']
+  let d := fun i : Fin k => v i.succ - v i.castSucc
+  obtain ⟨ρ,hρ,hn⟩ := near_cuts e0 e1 fun i => by rw [even_step hk]; exact hw'
+  have hev : (fun r : ℝ => loss (tilt a) (average (tilt a) (even k + r • v))) =ᶠ[𝓝 0]
+      fun r => a^2/3*∑ i, (1/k + r*d i)^3 := by
+    have hz : Tendsto (fun r : ℝ => ‖r • v‖) (𝓝 0) (𝓝 0) := by
+      have : Continuous fun r : ℝ => ‖r • v‖ := by fun_prop
+      simpa using this.tendsto 0
+    filter_upwards [hz.eventually_lt_const hρ] with r hr
+    have hm := hn (r • v) (Moves.smul ⟨hv0,hv1⟩ r) hr
+    rw [tilt_loss' h1 hw hm]
+    congr 1
+    refine Finset.sum_congr rfl fun i _ => ?_
+    have := even_step hk i
+    rw [← this]
+    simp only [width,Pi.add_apply,Pi.smul_apply,smul_eq_mul,d]
+    ring
+  have d1 : deriv (fun r : ℝ => a^2/3*∑ i, (1/k + r*d i)^3) =
+      fun r => a^2/3*∑ i, 3*(1/k + r*d i)^2*d i := by
+    funext r
+    refine (HasDerivAt.const_mul _ (HasDerivAt.fun_sum fun i _ => ?_)).deriv
+    simpa using (((hasDerivAt_id' r).mul_const (d i)).const_add (1/(k:ℝ))).fun_pow 3
+  have d2 : deriv (fun r : ℝ => a^2/3*∑ i, 3*(1/k + r*d i)^2*d i) 0 =
+      a^2/3*∑ i, 6*(1/k)*d i^2 := by
+    refine (HasDerivAt.const_mul _ (HasDerivAt.fun_sum fun i _ => ?_)).deriv
+    convert ((((((hasDerivAt_id' (0:ℝ)).mul_const (d i)).const_add (1/(k:ℝ))).pow 2).const_mul
+      3).mul_const (d i)) using 1
+    simp; ring
+  rw [hev.iteratedDeriv_eq 2]
+  simp only [iteratedDeriv_succ,iteratedDeriv_zero]
+  rw [d1,d2]
+
+/-- The slope may have either sign. -/
+theorem tilt_best' (h0 : a ≠ 0) (h1 : |a| < 1) (hk : 0 < k) (hw : 0 < w) (hw' : w < 1/k) :
     BestCuts (tilt a) k w (even k) := by
   have hk' : (0:ℝ) < k := by exact_mod_cast hk
   have e0 : even k 0 = 0 := by simp [even]
   have e1 : even k (Fin.last k) = 1 := by simp [even,hk'.ne']
   have hs : even k ∈ Cuts k w := ⟨e0,e1,fun i => by rw [even_step hk]; exact hw'.le⟩
   have hl : loss (tilt a) (average (tilt a) (even k)) = a^2/3*(k*(1/k)^3) := by
-    rw [tilt_loss h0 h1 hw hs]
+    rw [tilt_loss' h1 hw hs]
     simp only [width,even_step hk,Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
   refine ⟨e0,e1,fun i => by rw [even_step hk]; exact hw',fun t ht hne => ?_,fun v hv0 hv1 hv => ?_⟩
-  · rw [hl,tilt_loss h0 h1 hw ht]
+  · rw [hl,tilt_loss' h1 hw ht]
     refine mul_lt_mul_of_pos_left ?_ (by positivity)
     have hex : ∃ i, width t i ≠ 1/k := by
       by_contra! h
@@ -106,36 +155,8 @@ theorem tilt_best (h0 : 0 < a) (h1 : a < 1) (hk : 0 < k) (hw : 0 < w) (hw' : w <
       have h2 : 0 < (width t i-1/k)^2*(width t i+2*(1/k)) := by
         have := sq_pos_of_ne_zero (sub_ne_zero.mpr hi); positivity
       linarith [hid (width t i)]
-  · let d := fun i : Fin k => v i.succ - v i.castSucc
-    obtain ⟨ρ,hρ,hn⟩ := near_cuts e0 e1 fun i => by rw [even_step hk]; exact hw'
-    have hev : (fun r : ℝ => loss (tilt a) (average (tilt a) (even k + r • v))) =ᶠ[𝓝 0]
-        fun r => a^2/3*∑ i, (1/k + r*d i)^3 := by
-      have hz : Tendsto (fun r : ℝ => ‖r • v‖) (𝓝 0) (𝓝 0) := by
-        have : Continuous fun r : ℝ => ‖r • v‖ := by fun_prop
-        simpa using this.tendsto 0
-      filter_upwards [hz.eventually_lt_const hρ] with r hr
-      have hm := hn (r • v) (Moves.smul ⟨hv0,hv1⟩ r) hr
-      rw [tilt_loss h0 h1 hw hm]
-      congr 1
-      refine Finset.sum_congr rfl fun i _ => ?_
-      have := even_step hk i
-      rw [← this]
-      simp only [width,Pi.add_apply,Pi.smul_apply,smul_eq_mul,d]
-      ring
-    have d1 : deriv (fun r : ℝ => a^2/3*∑ i, (1/k + r*d i)^3) =
-        fun r => a^2/3*∑ i, 3*(1/k + r*d i)^2*d i := by
-      funext r
-      refine (HasDerivAt.const_mul _ (HasDerivAt.fun_sum fun i _ => ?_)).deriv
-      simpa using (((hasDerivAt_id' r).mul_const (d i)).const_add (1/(k:ℝ))).fun_pow 3
-    have d2 : deriv (fun r : ℝ => a^2/3*∑ i, 3*(1/k + r*d i)^2*d i) 0 =
-        a^2/3*∑ i, 6*(1/k)*d i^2 := by
-      refine (HasDerivAt.const_mul _ (HasDerivAt.fun_sum fun i _ => ?_)).deriv
-      convert ((((((hasDerivAt_id' (0:ℝ)).mul_const (d i)).const_add (1/(k:ℝ))).pow 2).const_mul
-        3).mul_const (d i)) using 1
-      simp; ring
-    rw [hev.iteratedDeriv_eq 2]
-    simp only [iteratedDeriv_succ,iteratedDeriv_zero]
-    rw [d1,d2]
+  · rw [tilt_second h1 hk hw hw' hv0 hv1]
+    let d := fun i : Fin k => v i.succ - v i.castSucc
     have hex : ∃ i, d i ≠ 0 := by
       by_contra! h
       apply hv
@@ -150,6 +171,9 @@ theorem tilt_best (h0 : 0 < a) (h1 : a < 1) (hk : 0 < k) (hw : 0 < w) (hw' : w <
     obtain ⟨i,hi⟩ := hex
     refine mul_pos (by positivity) (Finset.sum_pos' (fun j _ => by positivity)
       ⟨i,Finset.mem_univ i,by positivity⟩)
+
+theorem tilt_best (h0 : 0 < a) (h1 : a < 1) (hk : 0 < k) (hw : 0 < w) (hw' : w < 1/k) :
+    BestCuts (tilt a) k w (even k) := tilt_best' h0.ne' (by rwa [abs_of_pos h0]) hk hw hw'
 
 /-- The tolerance 1/(n+1) is small enough. -/
 theorem tolerance : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * (1/((n:ℝ)+1))) atTop (𝓝 0) := by

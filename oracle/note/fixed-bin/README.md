@@ -21,6 +21,7 @@ It found small omissions, now fixed, and took the KMT coupling as known. That re
 | [VI. Universal laws](histogram-universal-laws.pdf) | General fixed $k$, sharp normalization criterion, joint limits of signs and exponents | [TeX](histogram-universal-laws.tex) |
 
 All six are **Paper**. The regular limit of Note I at a unique optimum is **Lean** in the form of Theorem 1 of the entry.
+Positive widths, distinct neighbouring heights and the equation for the density at a cut (Note I, p. 1) are **Lean** for squares and $x\log x$, see [Where a target cuts](../../entries/fixed-bins.md#setting).
 
 * IV proves its relative approximation for two bins only. For general $k$ cite [the section below](#relative-accuracy-on-all-scales).
 * VI redoes the finite-law argument of V, and the second construction in V is Theorem 4 of IV.
