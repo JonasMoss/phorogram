@@ -33,13 +33,14 @@ def total (f : ℝ → ℝ) (ψ : ℝ → ℝ≥0∞) (r : ℝ → ℝ) : ℝ≥
   ∫⁻ x in Icc (0:ℝ) 1, ENNReal.ofReal (natural f x * f x) * ψ (r x)
 
 /-- The curve φ of the menus. `phi r` is the least mean cost per unit of length in the model of
-`Survey.constant`, when the edges must lie on a grid with `r` points per unit of length. -/
+`Survey.constant`, when the edges must lie on a grid with `r` points per unit of length. No statement
+in this folder proves that description. -/
 def menuCurve (r : ℝ) : ℝ≥0∞ :=
   if 0 < r then ENNReal.ofReal (OracleCount.GridGeneral.phi r) else ⊤
 
 /-- The curve E of the oracle with a limited number of bins. `priceP s` is the least mean cost per unit
 of length in the same model when each bin costs `s` more, and E(r) is the largest of
-`priceP s - r s` over s ≥ 0. -/
+`priceP s - r s` over s ≥ 0. No statement in this folder proves that description. -/
 def binCurve (r : ℝ) : ℝ≥0∞ := OracleCount.EdgePlaces.freeE r
 
 /-- `ρ` is a density on [0,1], used to place edges. -/
@@ -48,7 +49,8 @@ structure EdgeDensity (ρ : ℝ → ℝ) : Prop where
   nonneg : ∀ᵐ x ∂volume.restrict (Icc (0:ℝ) 1), 0 ≤ ρ x
   mass : ∫ x in Icc (0:ℝ) 1, ρ x = 1
 
-/-- The menu of `G` cells with the density `ρ`: the integral of `ρ` over each cell is 1/G. -/
+/-- The menu of `G` cells with the density `ρ`: the integral of `ρ` over each cell is 1/G. If ρ is 0 on an
+interval, more points than needed are allowed. The theorems take ρ ≥ c > 0. -/
 def menu (ρ : ℝ → ℝ) (G : ℕ) : Set ℝ :=
   {x | x ∈ Icc (0:ℝ) 1 ∧ ∃ i ≤ G, ∫ t in (0:ℝ)..x, ρ t = i / G}
 

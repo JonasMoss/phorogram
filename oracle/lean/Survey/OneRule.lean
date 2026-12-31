@@ -8,8 +8,9 @@ import NoUniform.Main
 What a rule that sees only the sample can do for all densities at once, from
 oracle/entries/attainment.md, sections 4 and 7.
 
-* `one_rule`: the oracle's risk, loss, number of bins and contents of the bins, by one rule. The risk is
-  uniform over compact sets of densities.
+* `one_rule`: one rule with the risk and the loss of the oracle, and with a known number of bins and known contents
+  of the bins. The risk is uniform over compact sets of densities. That the oracle has the same number of bins and
+  the same contents is not restated here, see oracle/entries/best-partition.md.
 * `no_uniform`: it cannot be uniform over all densities with |f'| ≤ L.
 * `bins_rule`: a rule that matches the oracle with at most l n^(1/3) bins, for all densities. -/
 
@@ -26,7 +27,8 @@ def occupied (X : Sample n) (B : Bins) : ℕ := (B.filter fun e => 0 < count X e
 /-- The number of bins with exactly `k` observations. -/
 def withCount (X : Sample n) (B : Bins) (k : ℕ) : ℕ := (B.filter fun e => count X e = k).card
 
-/-- The constant κ of the number of bins. It is positive (`bin_constant`). Its value is not used. -/
+/-- The constant κ of the number of bins. It is positive (`bin_constant`). No statement here says more about
+it, see oracle/entries/best-partition.md. -/
 def κ : ℝ := countC
 
 theorem bin_constant : 0 < κ := countC_pos
@@ -130,9 +132,10 @@ theorem no_uniform : ∃ c : ℝ, 0 < c ∧ ∀ L : ℝ, 0 < L → ∃ N : ℕ, 
   · simp only [samples_eq, oracle_eq, loss_hist] at hm ⊢
     exact h6 hm
 
-/-- **A budget of bins.** For every l > 0 one rule computed from the sample alone has at most
-max(1, l n^(1/3)) bins, and for every density f in H¹[0,1] the risk of the oracle with at most as many
-bins: if that oracle has the risk a n^(-2/3), so has the rule. `bins_limit` gives a. -/
+/-- **A budget of bins.** For every l one rule computed from the sample alone has at most
+max(1, ⌊l n^(1/3)⌋) bins, and for every density f in H¹[0,1] the risk of the oracle with at most as many
+bins: if that oracle has the risk a n^(-2/3), so has the rule. For l > 0 and a density that is not uniform
+`bins_limit` gives a. -/
 theorem bins_rule (l : ℝ) : ∃ B : ∀ n, Sample n → Bins, IsRule B ∧
     (∀ n, 0 < n → ∀ X, (B n X).card ≤ max 1 ⌊l * (n:ℝ)^(1/3:ℝ)⌋₊) ∧
     ∀ f, Density f → ∀ a,

@@ -35,7 +35,8 @@ theorem greedy_loss (hf : Density f) (X : Sample n) {cs : List ℝ} (hcs : Incre
 /-- **Greedy splitting from one bin has the usual rate.** Let the density be tame: continuous, with finitely many
 pieces on which it is constant, or C¹ with a derivative that has no zero inside and behaves like a power at the
 ends. There is C₁ such that the risk is at most C₁ n^(-2/3) for every n ≥ 1, for every greedy rule with a
-measurable loss. The limit of n^(2/3) times the risk, if there is one, is at least C J. -/
+measurable loss. The limit of n^(2/3) times the risk, if there is one, is at least C J. Every sample has a greedy
+rule (`Survey/GreedyCheck.lean`). That one of them has a measurable loss is not proved. -/
 theorem one_bin (h : Tame f) : ∃ C₁ : ℝ, 0 < C₁ ∧
     ∀ pick : ∀ n, ∀ X : Sample n, GreedyStuck.Rule (List.ofFn X),
       (∀ n, (∀ᵐ X ∂samples f n, Greedy f (pick n X)) ∧
