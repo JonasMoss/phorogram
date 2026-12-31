@@ -56,7 +56,7 @@ Least squares, except where noted.
 |:--|:--|:--|:--|
 | Perfect correction | $f$ | If $w\to0$ and $n^2w\to\infty$ | Lean if also $\liminf n^{1/3}w>0$. Otherwise Paper, AI-refereed |
 | [Closest to a spline](#one-score-for-every-width) | The sample | At every width | Lean |
-| [Two halves](#two-halves) | The sample | If $n^{1/3}w$ tends to a positive constant | Paper, AI-refereed |
+| [Two halves](#two-halves) | The sample | If $n^{1/3}w$ tends to a positive constant | Lean |
 | [Charge the shortest bins](#without-a-smooth-estimate) | The sample | If $n^2w\le\log n$ | Paper, AI-refereed |
 | [Small validation set](#without-a-smooth-estimate) | The sample | At every width | Paper, not refereed |
 | Likelihood, [corrected by a fitted line](#4-likelihood) | The sample, and that $f$ is linear | At $w=\frac1n$, cuts at observations, $f=\frac12+x$ | Lean |
@@ -239,11 +239,17 @@ noise, and a fit with few bins is too coarse. Only a different list of fits help
 
 **Widths of order $n^{-1/3}$.** Let $f$ be smooth and $n^{1/3}w\to c>0$. Both sides now have the rate $n^{-2/3}$.
 
-* The largest $k$ gives nearly equal bins of width $w$. So the perfect correction is never worse than those, to first order (Paper, [AI-refereed](../reviews/perfect-cic-referee.md)). Equal bins with
+* If $1/w$ is a whole number, the largest $k$ forces equal bins of width $w$ (Lean, [`even_unique`](../lean/CountCurve/Anchor.lean)). In general, if $kw$ is close to one, $k$ fitted bins have mean loss close to
+  $(1+\frac{c^3}{12}\int f'^2)/(nw)$ (Lean, [`top_mean`](../lean/CountCurve/TopMean.lean)). That is also the mean loss of $\lfloor1/w\rfloor$ equal bins to first order (Lean, [`even_mean`](../lean/CountCurve/Leave.lean)).
+  So a choice of $k$ that matches hindsight, such as the perfect correction, is never worse than those equal bins, to first order
+  (Lean, [`match_le_even`](../lean/CountCurve/Leave.lean), for every positive nonconstant $C^1$ density). Equal bins with
   their own best width can still win. For $f=\frac12+x$ their advantage grows without bound as $c\to0$ (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md)).
 * At $n=262144$, $f=\frac12+x$ and cuts on a mesh of $w/4$, equal bins with $k$ chosen by the correction $2k/n$ have loss $0.93$ to $0.95$, times $n^{-2/3}$. Hindsight over the fitted
   histograms has $1.60$, $1.06$ and $0.81$ for $c=0.4$, $1$ and $2$ (Simulation, [table](../notes/one-sample-cic.md#one-sample-simulation)).
-* For $f=\frac12+x$ the largest $k$ is a strict local minimum of the limiting loss at every $c$, but a much smaller $k$ is better if $c\le\frac1{50}$ (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md),
+* For $f=\frac12+x$ there is a $c_0>0$ such that hindsight and the perfect correction avoid the largest $k$ whenever $c\le c_0$. For some $\rho>0$, with probability tending to one, every fit with at least $(1-\rho)/w$
+  bins loses at least $1/(4nw)$ more than hindsight, and the perfect correction takes fewer than $(1-\rho)/w$ bins (Lean, [`hindsight_leaves`](../lean/CountCurve/Avoid.lean),
+  [`match_leaves`](../lean/CountCurve/Avoid.lean), [`perfect_leaves`](../lean/CountCurve/Avoid.lean)). Lean gives no value for $c_0$.
+* For the same density the largest $k$ is a strict local minimum of the limiting loss at every $c$, but a much smaller $k$ is better if $c\le\frac1{50}$ (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md),
   [proof](../notes/count-optimism.md#does-perfect-cic-take-the-largest-count)). This extends to [$c\le\frac1{25}$](../notes/count-optimism.md#a-fixed-count-fraction-without-the-airy-estimate) (Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md)) and
   [$c\le\frac1{12}$](../notes/count-optimism.md#an-exclusion-through-one-twelfth) (Computer-assisted, [AI-refereed](../reviews/fixed-count-cic-referee.md)).
 

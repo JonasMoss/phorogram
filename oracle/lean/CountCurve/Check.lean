@@ -1,5 +1,6 @@
 import CountCurve.Main
 import CountCurve.HalvesExists
+import CountCurve.Avoid
 
 /-! # Axiom audit for the perfect correction at least widths from order n^(-1/3) -/
 
@@ -73,3 +74,32 @@ example {n b : ℕ} {w v : ℝ} (d : ∀ k : Numbers v, (Fin b → ℝ) → Fin 
 #print axioms halves_example
 #print axioms joint_match
 #print axioms joint_example
+
+/-! ## The largest number of bins -/
+
+example (f : ℝ → ℝ) (c : ℝ) :
+    packedLoss f c = 1 + c^3/12*∫ x in (0:ℝ)..1, (deriv f x)^2 := rfl
+
+example {n : ℕ} {w : ℝ} (d : ∀ k : Numbers w, (Fin n → ℝ) → Fin (k + 1) → ℝ) (ρ : ℝ) :
+    topGood lin d ρ = {X | ∃ k : Numbers w, 1-ρ ≤ k*w ∧
+      n*w*listLoss (fun x => 1/2 + x) d k X ≤ n*w*(⨅ j, listLoss (fun x => 1/2 + x) d j X) + 1/4} :=
+  rfl
+
+#check @even_unique
+#check @top_mean
+#check @even_mean
+#check @match_le_even
+#check @hindsight_leaves
+#check @match_leaves
+#check @perfect_leaves
+
+#print axioms even_unique
+#print axioms even_top
+#print axioms top_loss
+#print axioms top_mean
+#print axioms even_mean
+#print axioms match_le_even
+#print axioms few_bins
+#print axioms hindsight_leaves
+#print axioms match_leaves
+#print axioms perfect_leaves
