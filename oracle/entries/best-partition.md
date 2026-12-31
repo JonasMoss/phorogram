@@ -71,7 +71,19 @@ The limit also holds on the line and the half-line, in probability, if $f\in H^1
 $$p_k=\frac{e^{-k}k^{k-1}}{k!},\qquad k=1,2,\dots,$$
 *and the sum over $k$ of the absolute errors tends to zero.*
 
-The first shares are $0.368$, $0.135$ and $0.075$. This is the **Borel law**, the number of customers served in one busy period of a queue at full load. It has infinite mean: most bins have few observations, but most observations are in large bins.
+The first shares are $0.368$, $0.135$ and $0.075$. This is the **Borel law**, the total size of a family tree in which each member has a Poisson number of children with mean one. It has infinite mean: most bins have few observations, but most observations are in large bins.
+
+**Bins are trees.** For the uniform density, which Theorem 2 leaves out, this picture is exact for every $n$. In a map of $\{1,\dots,n\}$ to itself every point ends on a cycle. Each point on a cycle is the root of a tree, which holds the points that first reach a cycle there.
+Many partitions are best for the uniform density. Exactly one of them, the *finest*, has all edges of all the others.
+
+*Take $n$ uniform observations. The contents of the bins of the finest best partition, from left to right, have the joint law of the sizes of the trees of a uniformly random map of $\{1,\dots,n\}$ to itself, listed in uniformly random order* (Lean, [`bins_are_trees`](../lean/StepCounts/TreeLaw.lean)). *They are $k_1,\dots,k_r\ge1$ with sum $n$ with probability*
+$$\frac{n!}{n^n}\prod_{i=1}^r\frac{k_i^{k_i-1}}{k_i!}$$
+([`bins_law`](../lean/StepCounts/TreeLaw.lean)). Two laws follow:
+
+* *The number of bins* is the number of points on cycles. This plus one has the law of the first shared birthday in a year of $n$ days (Lean, [`bins_count_trees`](../lean/StepCounts/TreeLaw.lean), [`uniform_oracle_birthday`](../lean/StepCounts/Law.lean)).
+* *The contents of one bin.* The first bin holds $k$ observations with a probability that tends to $p_k$ (Lean, [`first_bin_borel`](../lean/StepCounts/TreeLaw.lean)).
+
+For other densities the picture is only a heuristic: it explains why the shares in Theorem 2 are those of small trees, and does not prove it. It is exact inside a flat piece, given its number of observations, if both ends of the piece must be edges (Paper, not refereed, [proof](../notes/step-counts.md#bins-are-trees)).
 
 **One formula for the number and the contents.** For heavy tails $N$ stays bounded far out, and the Borel law cannot hold there. One integral covers all cases.
 Let $d(x)$ be the distance from $x$ to the nearest pole of $f$ or to $0$.
@@ -95,7 +107,7 @@ $$\frac{m^--\mathbb E\,m^-}{\sqrt n}\to\sqrt{vq}\,Z,\qquad
 *Here $q=P\{f'(X)\ne0\}=1-\sum p_k$, $Z$ is standard normal, the $R_k$ have the density $xe^{-x^2/2}$ on $x>0$, and all are independent.*
 
 * Without flat pieces both limits are $N(0,v)$, and $\operatorname{Var}m^\pm\sim vn$. This includes the normal, Cauchy, exponential, Gamma and nonuniform Beta densities ([`named_normalLimit`](../lean/TameBins/NormalPlainNamed.lean)). The simulated value is $v=0.375\pm0.015$ (Simulation, [local model](../notes/local-model.md)).
-* For the uniform density $m^-=1$ and $\mathbb E\,m^+\sim\sqrt{\pi n/2}$ (Lean, [`uniform_oracle_mean_tendsto`](../lean/StepCounts/Asymptotics.lean)). For each $n$ the number $m^++1$ has the law of the first shared birthday in a year of $n$ days ([`uniform_oracle_birthday`](../lean/StepCounts/Law.lean)).
+* For the uniform density $m^-=1$ and $\mathbb E\,m^+\sim\sqrt{\pi n/2}$ (Lean, [`uniform_oracle_mean_tendsto`](../lean/StepCounts/Asymptotics.lean)). For each $n$ the law of $m^+$ is the birthday law of [section 2](#2-what-is-in-the-bins).
 * *Beyond tame densities.* $\liminf\operatorname{Var}m^\pm/n\ge v\,P\{f'(X)\ne0\}$ for every $f\in H^1[0,1]$ (Paper, AI-refereed, [variance in $H^1$](../notes/variance-h1.md)). There is no matching upper bound in general.
 * *Some condition is needed.* There is a $C^\infty$ density, as close to $1$ as one likes and constant on no interval, for which $\operatorname{Var}m^\pm/n$ has no limit (Lean, [`noVarianceLimit`](../lean/TwoNormal/NoLimit.lean)). Its slope is almost zero on a large set, and it looks flat at some sample sizes and not at others.
 
@@ -180,7 +192,7 @@ Returns of Brownian motion to a level come in clusters, and the number of gaps l
 
 This also says which limits are interchangeable: a grid with $r$ places acts like a price $r^{-6/5}$, and the sample like a price $N^{-3}$.
 
-**Contents.** Near a level the sample is a random walk that goes up at each observation and down in between. The number of observations between two returns to a level has the Borel law. This needs many observations in a natural length. If there are few, the law depends on their number, and this is $\rho_k$ in Theorem 3.
+**Contents.** Near a level the sample is a random walk that goes up at each observation and down in between. The number of observations between two returns to a level has the Borel law, like the size of a tree. For the uniform density the level is the diagonal, and the bins are the trees of a [random map](#2-what-is-in-the-bins). This needs many observations in a natural length. If there are few, the law depends on their number, and this is $\rho_k$ in Theorem 3.
 
 **Sums over natural lengths.** The least loss, the number of bins, and the number with $k$ observations are all sums of local terms. Far apart, the terms are almost independent, since a good common edge separates them. So each has a law of large numbers of the same form:
 
@@ -194,7 +206,7 @@ This also says which limits are interchangeable: a grid with $r$ places acts lik
 
 *The first two columns are a summary. The theorems carry the status.* A normal limit is proved only for the number of bins, not for the loss or on grids.
 
-**Flat pieces.** There the natural length is infinite, and one bin is enough. But the fitted line and the empirical distribution function still meet, about $\sqrt{pn}$ times, and cutting there changes nothing. These free cuts are counted by $m^+$ and not by $m^-$. The fit is the line through two points of a bridge, which gives the birthday law.
+**Flat pieces.** There the natural length is infinite, and one bin is enough. But the fitted line and the empirical distribution function still meet, about $\sqrt{pn}$ times, and cutting there changes nothing. These free cuts are counted by $m^+$ and not by $m^-$. To first order their number is that of the trees of a random map of $pn$ points, which has the birthday law. This is why the limit in Theorem 4 has a Rayleigh term for each flat piece.
 
 ## Sample or local model?
 
@@ -235,8 +247,8 @@ The [literature check](../../literature/irregular-count/README.md) was a limited
 
 * **The same oracle.** Celisse (2014), Lerasle (2012) and Arlot and Lerasle (2016) compare rules with an oracle that minimizes the realized squared error. They study its loss, not its number of bins, and over smaller families of partitions. We found no earlier result on that number.
 * **Another optimal number.** Kanazawa (1993) has a number of order $n^{1/3}$ that minimizes the *mean* Hellinger distance, under a condition on the spacings.
-* **The laws are classical, their use for bins was not found.** This is so for the Borel law and the first shared birthday. For the uniform density both come from one picture: the contents of the bins are the sizes of the trees in a [random map of $\{1,\dots,n\}$ to itself](../../literature/irregular-count/README.md#bins-are-trees)
-  (Paper, not refereed). How often an empirical distribution function meets a line is an old question (Dwass 1959, 1961), and those papers were not read. The birthday law may be in them.
+* **The laws are classical, their use for bins was not found.** This is so for the Borel law and the first shared birthday. For the uniform density both come from one picture, [bins are trees](#2-what-is-in-the-bins). That a random map is coded by the returns of a walk is known (Aldous and Pitman [2004](https://arxiv.org/abs/math/0402399), p. 6).
+  How often an empirical distribution function meets a line is an old question (Dwass 1959, 1961), and those papers were not read. The birthday law may be in them.
 * **A price per bin.** Boysen et al. ([2007](https://arxiv.org/abs/math/0609347), [2009](https://arxiv.org/abs/0902.4838)) study least squares with a price per jump. They have consistency and rates, and the right number of jumps in the end if $f$ is a step function. For other $f$ we found no law for that number.
   A relative is solved exactly: Dunlap ([2015](https://arxiv.org/abs/1511.03633)) cuts a Brownian path to make $\sum|\Delta W|$ large, at a price $\lambda$ per cut. There the pieces have mean length $\lambda^2$. In our problem the exponents $-\frac16$ and $\frac56$ come from a different cost, and were not found.
 * **Grids and the normal limit.** Nothing earlier was found.
