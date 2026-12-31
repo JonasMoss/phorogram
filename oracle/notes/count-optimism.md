@@ -2983,7 +2983,7 @@ at a fixed cube-root constant uses a different transfer of counts.
 
 ### A simpler rule: plain hold-out
 
-**Lean**, [`hold_out`](../lean/HoldOut/Main.lean) and [`hold_out_short`](../lean/HoldOut/Short.lean). The hypotheses are in [the entry](../entries/bin-number.md#without-a-smooth-estimate), Theorem 6. No human has read this.
+**Lean**, [`hold_out`](../lean/HoldOut/Main.lean) and [`hold_out_short`](../lean/HoldOut/Short.lean). The hypotheses are in [the entry](../entries/bin-number.md#without-a-smooth-estimate), Theorem 5. No human has read this.
 
 **Rule.** Fit every $k$ at least width $w$ to $b=n-v$ observations. Choose the $k$ with the least validation loss $\int\hat g_k^2-2P_V\hat g_k$ on the other $v$, and return that fit. There is no corrected training score. The rule returns the fit to $b$ observations, not the fit to the whole sample as the rule above does. Lean says nothing about the full-sample fit at the chosen $k$.
 

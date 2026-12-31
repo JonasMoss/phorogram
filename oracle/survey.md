@@ -6,7 +6,7 @@
 
 Each result carries one mark. **Lean** means that the stated theorem is proved in the proof assistant Lean, and the link goes to
 the proof. **Paper** means a written proof. **Simulation** means numerical evidence only. The full list
-is in [AGENTS.md](../AGENTS.md#status-of-a-result).
+is in [AGENTS.md](../AGENTS.md#status-of-a-result). The symbols are those of the [entries](README.md#symbols).
 
 ## 1. One local model, one functional and one table of constants
 
@@ -54,8 +54,8 @@ This is the usual AIC divided by $2n$. The search is over **all** positive integ
 
 The loss is the Kullback-Leibler divergence
 $$
-L_m=\int_0^1 f\log\frac f{G_m},\qquad
-G_m=\begin{cases}H_m&\text{if no bin is empty,}\\(1-\frac1n)H_m+\frac1n&\text{if some bin is empty.}\end{cases}
+L_m=\int_0^1 f\log\frac f{\tilde H_m},\qquad
+\tilde H_m=\begin{cases}H_m&\text{if no bin is empty,}\\(1-\frac1n)H_m+\frac1n&\text{if some bin is empty.}\end{cases}
 $$
 The second case is needed because the loss of $H_m$ itself is infinite if a bin is empty. The change is made only when the loss is computed. AIC
 sees the raw histogram. Without the change the question has no useful answer in expectation: for every $n\ge2$ the expected
@@ -70,8 +70,8 @@ So $R^*$ is the expected loss of the best fixed count, and $R^*-\Gamma$ is that 
 **Conditions on $f$.**
 
 * **(A)** $f$ is not constant on $[0,1]$, and it is the integral of a derivative $f'$ with $\int_0^1 f'^2<\infty$.
-* **(S)** For some $C$ and all $0<t\le1$, $\int_0^{1-t}(f'(x+t)-f'(x))^2dx\le Ct$. Kinks are allowed. Jumps in $f$ are not.
-* **(P)** $f\ge c$ on $[0,1]$ for some $c>0$.
+* **(S)** For some $A$ and all $0<t\le1$, $\int_0^{1-t}(f'(x+t)-f'(x))^2dx\le At$. Kinks are allowed. Jumps in $f$ are not.
+* **(P)** $f\ge\varepsilon$ on $[0,1]$ for some $\varepsilon>0$.
 
 A nonconstant density with a bounded second derivative satisfies (A) and (S). The endpoints may have any height. In Lean, (A) and (S) together are
 [`UnitDensity`](lean/RegularSecond/GoalsUnit.lean).
@@ -89,7 +89,7 @@ $$
 It is enough that $\hat m$ is a minimizer with probability one for all large $n$. Such a measurable rule exists, and it can
 take the smallest minimizer. **Lean**: [`likelihood_winner`](lean/RegularSecond/AIC/LogSelector.lean).
 
-**The sizes.** Put $J=\int_0^1f'^2/f$ and $a=(nJ/6)^{1/3}$. Under the same conditions
+**The sizes.** Put $a=\bigl(\frac n6\int_0^1f'^2/f\bigr)^{1/3}$. Under the same conditions
 $$
 \Gamma=(1+o(1))\frac{\sqrt{a\log a}}{2n},\qquad R^*=\frac{3a}{4n}+o(\Gamma).
 $$
@@ -113,7 +113,7 @@ over all positive integers. The loss is $\int_0^1(H_m-f)^2$, with the raw histog
 
 **Theorem 2.** *Assume (A) and (S). The density may have zeros. Then the conclusions of Theorem 1 hold for this rule and this loss, with $\frac12$ replaced by*
 $$
-\frac1{\sqrt{1+3r}},\qquad r=\frac{\int f f'^2}{\int f'^2\int f^2}.
+\frac1{\sqrt{1+3u}},\qquad u=\frac{\int f f'^2}{\int f'^2\int f^2}.
 $$
 **Lean**: [`squared_costs`](lean/RegularSecond/AIC/Squared.lean). It includes the exact expected correction, which again has the same constant. A
 measurable rule that takes the smallest minimizer exists: [`first_winner`](lean/RegularSecond/AIC/Selector.lean). Here
@@ -126,7 +126,7 @@ that AIC picks.
 
 For $f(x)=\frac12+x$ all conditions hold. AIC loses $\frac12\Gamma$ in likelihood. Cross-validation loses $\frac{\sqrt{13}}7\Gamma\approx0.52\,\Gamma$ in
 squared error. The two $\Gamma$ are different numbers. **Lean**: [`ramp_aic`](lean/RegularSecond/AIC/Example.lean) and [`ramp_lscv`](lean/RegularSecond/AIC/Example.lean) state this in full
-for the rule with the smallest minimizer, and [`ramp_fisher`](lean/RegularSecond/AIC/Example.lean) gives $J=\log3$.
+for the rule with the smallest minimizer, and [`ramp_fisher`](lean/RegularSecond/AIC/Example.lean) gives $\int f'^2/f=\log3$.
 
 #### What the numbers mean in practice
 
@@ -175,7 +175,7 @@ This section rests on a [literature check](../literature/bins-and-penalties.md#e
 * **The second-order question.** It is known for kernel estimates, with other answers. Hall and Marron ([1987](https://doi.org/10.1007/BF00363516)) find what cross-validation and the best fixed
   bandwidth lose against hindsight. Hall and Johnstone ([1992](https://doi.org/10.1111/j.2517-6161.1992.tb01892.x)) find the least that a rule must lose, and rules that attain it by smoothing the score.
   There hindsight gains only order $\frac1n$, and no rule gets all of it. For equal bins it gains more, and some rules get all of it to first order in $\Gamma$. The check has a [comparison](../literature/bins-and-penalties.md#the-same-question-for-kernels).
-* **The constants.** The check did not find $\frac12$ or $(1+3r)^{-1/2}$ for histograms.
+* **The constants.** The check did not find $\frac12$ or $(1+3u)^{-1/2}$ for histograms.
 
 ## 6. What the best histogram looks like
 
