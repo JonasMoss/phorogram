@@ -70,11 +70,11 @@ Call a rule **scale-free** if its law in natural lengths is the same at every $x
 * If all bins are fixed and their number is free, a constant $r=6^{-1/3}$ is best (Lean, [`only_kogure`](../lean/FixedPlaces/Main.lean), among placements bounded below).
 * The mistake is small for free bins: at most about 2 percent at $r=1.33$ for three densities (Simulation).
 
-**For chi-square or likelihood loss, yes in the formula.** There the weight $f$ is replaced by $1$. *If $\Theta<\infty$, then $\int\theta E(r)\ge\Theta E(\lambda/\Theta)$ for all $r\ge0$ with $\int\theta r\le\lambda$, with equality for constant $r$* (**Paper**).
+**For chi-square loss, yes.** There the weight $f$ is replaced by $1$. For $f\in H^1[0,1]$ with $f>0$ on $[0,1]$, the best loss $\int(H-f)^2/f$ with at most $\lambda n^{1/3}$ bins, times $n^{2/3}$, tends to $\Theta E(\lambda/\Theta)$ if $f$ is not uniform. No way to share the bins has a smaller $\int\theta E(r)$, and the constant $r=\lambda/\Theta$ attains it (Lean, [the theorem](../entries/oracle-loss.md#where-the-edges-go)).
 
-*Proof.* $E(r)=\sup_{s\ge0}(P(s)-rs)$, so $\int\theta E(r)\ge\Theta P(s)-\lambda s$ for each $s\ge0$. Take the supremum over $s$. $\square$
+*Why a constant is best.* $E(r)=\sup_{s\ge0}(P(s)-rs)$, so $\int\theta E(r)\ge\Theta P(s)-\lambda s$ for each $s\ge0$. Take the supremum over $s$. $\square$
 
-The same holds for any convex $\psi$, so also for fixed bins and for excesses $r^{-p}$. The powers of $f$ in [the lemma](../entries/oracle-loss.md#where-the-edges-go) then disappear in every row. For menus of a given length it is open, since $\varphi$ is not known to be convex. That the formula is the limit for samples under such a loss is a **Conjecture**, with one exception. Just above the critical price the limit of twice the Kullback–Leibler loss is $\frac12 6^{-1/3}\,\Theta\,(L/n)^{2/3}$ (Lean, [`price_jump`](../lean/Penalised/FastExample.lean) with $\gamma=0$). There every natural length costs the same.
+In the formula the same holds for any convex $\psi$, so also for fixed bins and for excesses $r^{-p}$ (**Paper**). The powers of $f$ in [the lemma](../entries/oracle-loss.md#where-the-edges-go) then disappear in every row. For menus of a given length it is open, since $\varphi$ is not known to be convex. For the likelihood loss, that the formula is the limit for samples is a **Conjecture**, with one exception. Just above the critical price the limit of twice the Kullback–Leibler loss is $\frac12 6^{-1/3}\,\Theta\,(L/n)^{2/3}$ (Lean, [`price_jump`](../lean/Penalised/FastExample.lean) with $\gamma=0$). There every natural length costs the same.
 
 So $\lambda=\int\theta r$ is $r\Theta$ for constant $r$. Keep $\lambda$ for theorems about budgets, and $r$ for everything else.
 

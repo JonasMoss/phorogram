@@ -140,7 +140,15 @@ In the last row edges are not scarce. Each place takes the same best $r$, so $\r
 
 * *So the power of $f$ says how quickly extra edges stop being useful.* The edges of a menu stay useful for long, and are best spent where $f$ is large, since the loss weighs more there. Extra free bins soon stop being useful, so every place gets about as many as it can use.
 * *For free bins the placement hardly matters.* If $f$ doubles, $r$ grows by 12 percent. At $r=1.33$ the best sharing lowers the loss by at most about 2 percent for the three densities above (Simulation, [table](../notes/string-budget.md#6-why-the-places-are-bad)).
-* *The powers of $f$ come from the loss.* With $\int(H-f)^2/f$ all natural lengths would weigh the same, and the same $r$ everywhere should be best (Conjecture).
+* *The powers of $f$ come from the loss.* With $\int(H-f)^2/f$ all natural lengths weigh the same, and the same $r$ everywhere is best. The next theorem makes this exact.
+
+**Theorem (other weights)** (Lean, [`oracle_weighted`](../lean/LossWeight/Main.lean) and [`budget_weighted`](../lean/LossWeight/Main.lean)). *Let $f\in H^1[0,1]$ be a density, and let $v$ be continuous and positive on $[0,1]$. Then the least value over all histograms satisfies*
+$$n^{2/3}\inf_H\int_0^1v\,(H-f)^2\;\to\;C\int_0^1v\,(f|f'|)^{2/3}\qquad\text{in mean and almost surely.}$$
+*With at most $\lambda n^{1/3}$ bins, $\lambda>0$, the limit is $\sup_{t\ge0}\bigl(\int_0^1v\,(f|f'|)^{2/3}P(\frac t{vf})\,dx-\lambda t\bigr)$, in the same two senses.*
+
+**The weight $1/f$** (Lean, [`chi_oracle`](../lean/LossWeight/Main.lean), [`chi_budget`](../lean/LossWeight/Main.lean), [`chi_budget_value`](../lean/LossWeight/Main.lean) and [`chi_share`](../lean/LossWeight/Main.lean)). *Let also $f>0$ on $[0,1]$. For $\int(H-f)^2/f$ the first limit is $C\,\Theta$. If $f$ is not uniform, then $\Theta>0$ ([`theta_pos`](../lean/LossWeight/Main.lean)) and the second is $\Theta\,E(\lambda/\Theta)$. This is the least value of $\int\theta E(r)$ over all $r\ge0$ with $\int\theta r\le\lambda$, and the constant $r=\lambda/\Theta$ attains it.*
+
+*Idea.* On a short block $v$ is nearly a constant $w$. There $w$ times the loss plus $t$ for each bin is $w$ times the squared error with the price $t/w$. So the proof for $v=1$ works on each block, and the blocks add up. The limit with a price may have corners in $t$ when $vf$ is constant on a set, as for $v=1/f$. Then $v$ is replaced by $v(1+ax)$ with a small $a$, for which there are none. No human has read this. The [example](../lean/LossWeightCheck.lean) is $\frac12+x$. The likelihood loss, and bins fixed before the data under a weight, are not covered.
 
 ## Results
 

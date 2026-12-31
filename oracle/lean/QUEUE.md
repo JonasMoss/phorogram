@@ -48,7 +48,11 @@ The first list is done. New small rows go here.
 
 ## Group 2: next
 
-This list is done. New rows of middle size go here.
+New rows of middle size go here.
+
+| ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
+|---|---|---|---|---|---|---|
+| L26 | [oracle-loss](../entries/oracle-loss.md#where-the-edges-go), "Other weights" | Bins fixed before the data, for the loss $\int v(H-f)^2$ with $v$ continuous and positive: $x n^{1/3}$ bins placed by a density $r\ge c>0$ have the limit $\int v\,(\frac{f'^2}{12x^2r^2}+x f r)$. So for $v=1/f$ and a given number of bins the best $r$ is proportional to $\theta$. | [`placed_limit`](FixedPlaces/Placed.lean) for $v=1$, [`Weight.near`, `lossW_mono`](LossWeight/Loss.lean) | A version with $v$ of `mean_mesh`, `menu_bias_limit` and `noise_limit`. The bins are short, so on each one $v$ lies within a factor $1+\delta$ of its value at the left end, which leaves sums over bins with these values as weights. Then the lower bound for each place, as in `Best.lean`. | M | none |
 
 ## Group 3: large, after the shared machinery
 

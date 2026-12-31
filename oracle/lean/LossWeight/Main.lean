@@ -121,6 +121,20 @@ theorem theta_int (h : H1Density f) (hf : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x) :
   refine Integrable.congr h2 ((ae_restrict_mem measurableSet_Ioc).mono fun x hx => ?_)
   exact chi_weight (hf x (Ioc_subset_Icc_self hx))
 
+/-- Θ is positive if f is not uniform. -/
+theorem theta_pos (h : H1Density f) (hf : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x)
+    (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) : 0 < ∫ x in (0:ℝ)..1, theta f x := by
+  have h0 := theta_nonneg h
+  rw [unit_integral]
+  refine (integral_nonneg_of_ae h0).lt_of_ne' fun h1 => Tolerance.slope_ne h hne ?_
+  filter_upwards [(integral_eq_zero_iff_of_nonneg_ae h0 (theta_int h hf)).1 h1,
+    ae_restrict_mem measurableSet_Ioc] with x hx hx1
+  have hp := hf x (Ioc_subset_Icc_self hx1)
+  have h2 : |deriv f x|^2 / f x = 0 := by
+    by_contra h3
+    exact (Real.rpow_pos_of_pos ((div_nonneg (sq_nonneg _) hp.le).lt_of_ne' h3) _).ne' hx
+  simpa [hp.ne'] using h2
+
 /-- **The oracle for ∫ (H - f)²/f.** The limit is C ∫ (f'^2/f)^(1/3). -/
 theorem chi_oracle (h : H1Density f) (hf : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x) :
     Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, oracleW (fun x => 1 / f x) f X ∂sampleLaw f n)

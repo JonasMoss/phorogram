@@ -14,6 +14,7 @@ noncomputable section
 #print axioms oracle_weighted
 #print axioms budget_weighted
 #print axioms lossW_chi
+#print axioms theta_pos
 #print axioms chi_oracle
 #print axioms chi_budget
 #print axioms chi_budget_value
