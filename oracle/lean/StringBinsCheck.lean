@@ -1,4 +1,5 @@
 import StringBins.FewBins
+import StringBins.LocalCount
 
 /-! Audit of the bounds for a partition with as many bins as the taut string, with an example. Run
 with `lake env lean oracle/lean/StringBinsCheck.lean`. -/
@@ -12,6 +13,8 @@ open scoped Topology
 #print axioms curve_le
 #print axioms theta_integrable
 #print axioms best_partition
+#print axioms vertex_rate
+#print axioms local_count
 
 theorem density_monotone : PiecewiseMonotone density := by
   refine ⟨1, fun i => (i:ℝ), Nat.mono_cast, by simp, by simp, fun i _ => .inl ?_⟩
