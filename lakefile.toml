@@ -483,3 +483,8 @@ globs = ["TautRange.+"]
 name = "MenuSharp"
 srcDir = "oracle/lean"
 globs = ["MenuSharp.+"]
+
+[[lean_lib]]
+name = "MenuOrder"
+srcDir = "oracle/lean"
+globs = ["MenuOrder.+"]
