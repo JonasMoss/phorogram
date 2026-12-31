@@ -187,13 +187,11 @@ theorem line_bounds (hf : LineH1 f) (hp : Pieces f) (hε : Radius ε) (hT : ∀�
           ENNReal.ofReal (4*tautG*ν) + (ENNReal.ofReal (M*ν) + ENNReal.ofReal (M*ν)) := le_self_add
       _ = _ := by rw [e1]; ring
 
-/-- **The limit of the risk on the line.** -/
-theorem line_limit (hf : LineH1 f) (hp : Pieces f) (hε : Radius ε) (hT : ∀ᶠ n in atTop,
-      Measurable (fun p : (Fin n → ℝ) × ℝ => T n p.1 p.2) ∧
-      ∀ᵐ X ∂lineSample f n, ∃ l u, Within X l u ∧ Kind X (ε n) k l u (T n X)) :
-    Tendsto (fun n => scale n * ∫⁻ X, lineErr f (T n X) univ ∂lineSample f n) atTop
-      (𝓝 (ENNReal.ofReal (tautG * ∫ x, rough f x))) := by
-  obtain ⟨C, hC, h1⟩ := line_bounds hf hp hε hT
+/-- From bounds with a small parameter to a limit. -/
+theorem tendsto_of_bounds {a : ℕ → ℝ≥0∞} {r : ℝ} (h : ∃ C : ℝ, 0 < C ∧ ∀ ν : ℝ, 0 < ν → ν ≤ 1/2 →
+    ∀ᶠ n in atTop, a n ≤ ENNReal.ofReal r + ENNReal.ofReal (C*ν) ∧
+      ENNReal.ofReal r ≤ a n + ENNReal.ofReal (C*ν)) : Tendsto a atTop (𝓝 (ENNReal.ofReal r)) := by
+  obtain ⟨C, hC, h1⟩ := h
   refine (ENNReal.tendsto_nhds ENNReal.ofReal_ne_top).mpr fun η hη => ?_
   obtain ⟨ν, hν, hν1, h2⟩ : ∃ ν : ℝ, 0 < ν ∧ ν ≤ 1/2 ∧ ENNReal.ofReal (C*ν) ≤ η := by
     rcases eq_or_ne η ⊤ with rfl | h
@@ -205,5 +203,13 @@ theorem line_limit (hf : LineH1 f) (hp : Pieces f) (hε : Radius ε) (hT : ∀�
       _ = _ := by field_simp
   filter_upwards [h1 ν hν hν1] with n h
   exact ⟨tsub_le_iff_right.mpr (h.2.trans (add_le_add le_rfl h2)), h.1.trans (add_le_add le_rfl h2)⟩
+
+/-- **The limit of the risk on the line.** -/
+theorem line_limit (hf : LineH1 f) (hp : Pieces f) (hε : Radius ε) (hT : ∀ᶠ n in atTop,
+      Measurable (fun p : (Fin n → ℝ) × ℝ => T n p.1 p.2) ∧
+      ∀ᵐ X ∂lineSample f n, ∃ l u, Within X l u ∧ Kind X (ε n) k l u (T n X)) :
+    Tendsto (fun n => scale n * ∫⁻ X, lineErr f (T n X) univ ∂lineSample f n) atTop
+      (𝓝 (ENNReal.ofReal (tautG * ∫ x, rough f x))) :=
+  tendsto_of_bounds (line_bounds hf hp hε hT)
 
 end OracleCount.StringLine
