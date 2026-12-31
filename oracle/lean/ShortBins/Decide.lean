@@ -141,7 +141,7 @@ theorem Fact.noise_big (h : Fact x y R N B C e) (hx : 2 ≤ x) :
 the squared error. -/
 theorem select_small {m : ℝ} (h : Fact x y R N B C e) (hθ : 0 < θ) (hθ1 : θ ≤ 1/4) (ht : 0 ≤ t)
     (hs : 0 ≤ s) (hm : 0 ≤ m) (hsel : R + 2*m ≤ 1 + t)
-    (h1 : 1 ≤ x → x ≤ 2 → 4*(x-1) - s ≤ 2*m)
+    (h1 : 1 ≤ x → x < 2 → 4*(x-1) - s ≤ 2*m)
     (h2 : 2 ≤ x → 2*(x - 4/x^2 + (if x ≤ 3 then 1/4 else 0)) - s ≤ 2*m) :
     R + 2*N ≤ 1 + 4*θ + (20+1/θ)*(t+s+3*e) ∧ (x ≤ 2 ∨ x ≤ 8*(t+s+3*e)) := by
   have he := h.e_nonneg
@@ -161,9 +161,9 @@ theorem select_small {m : ℝ} (h : Fact x y R N B C e) (hθ : 0 < θ) (hθ1 : �
   · refine ⟨key ?_ ?_, .inl (by linarith)⟩
     · rw [abs_of_nonpos (by linarith)]; linarith
     · rw [max_eq_right (by linarith)]; linarith
-  rcases le_total x 2 with hx2 | hx2
+  rcases lt_or_ge x 2 with hx2 | hx2
   · have h4 := h1 hx hx2
-    refine ⟨key ?_ ?_, .inl hx2⟩
+    refine ⟨key ?_ ?_, .inl hx2.le⟩
     · rw [abs_of_nonneg (by linarith)]; linarith
     · rw [max_eq_left (by linarith)]; linarith
   · have h4 := h2 hx2
