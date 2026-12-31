@@ -175,55 +175,46 @@ Yes, in several ways.
 ### One score for every width
 
 **Corollary 3** (of the [pilot bound](attainment.md#1-how-accurate-must-the-pilot-be) and the [rate of hindsight](oracle-loss.md#1-the-least-loss). Lean, [`spline_count`](../lean/BinNumber/Main.lean); [proof on paper](../notes/count-optimism.md#10-one-feasible-score-for-every-width)).
-*Let $f\in H^1[0,1]$ be any density except the uniform one. Let $0<w\le1$ depend on $n$ in any way. Compute a linear spline $q$ from the whole sample, with the
+*Let $f\in H^1[0,1]$ be any density except the uniform one. Let $0<w\le1$ depend on $n$ in any way, and let $\tau$ be anything. Compute a linear spline $q$ from the whole sample, with the
 number of pieces chosen by [cross-validation](attainment.md#2-one-pilot-for-many-partition-classes). Choose the $k$ that minimizes $\int(\hat g_k-q)^2$. This rule matches hindsight.*
-
-The tolerance of the fits plays no role. The fitted cuts and the choice of $k$ must be measurable functions of the sample. Such fits exist for every positive tolerance (Lean, [`exists_fits`](../lean/BinNumber/Main.lean)).
-
-This is a corrected training score. Up to a constant the distance equals $T_k+2\int\hat g_k\,(dP_n-q\,dx)$, with $P_n$ the empirical distribution (Lean, [`distance_eq`](../lean/BinNumber/Main.lean)). The last term is the actual gap for this sample, with $q$ in place of $f$.
-Because it targets the actual gap and not its mean, the rule also works below $n^{-2}$, where the perfect correction fails.
 
 *Proof.* Replacing $f$ by $q$ changes every distance $\sqrt{L_k}$ by at most $e=\sqrt{\int(q-f)^2}$. So the chosen fit has $\sqrt{L_{\hat k}}\le\min_k\sqrt{L_k}+2e$, on every sample and
 for any list of candidates. The spline has $\mathbb E\,e^2=o(n^{-2/3})$ (Lean, [`risk`](../lean/LinearTime/Choice.lean)), and no histogram with these heights has loss of
-smaller order than $n^{-2/3}$ (Lean, [`oracle_floor`](../lean/Threshold/Enough.lean)). $\square$ The list may therefore include equal bins and several widths. Any countable list with measurable cuts will do, if the mean of its least loss is finite (Lean, [`list_attains`](../lean/BinNumber/Lists.lean)). One can also [choose the cuts by the spline](attainment.md), which avoids the problem of section 5.
+smaller order than $n^{-2/3}$ (Lean, [`oracle_floor`](../lean/Threshold/Enough.lean)). $\square$
+
+* **Any list will do.** Add equal bins or several widths. A countable list with measurable cuts is enough, if the mean of its least loss is finite (Lean, [`list_attains`](../lean/BinNumber/Lists.lean)). One can also [choose the cuts by the spline](attainment.md), which avoids the problem of section 5.
+* **It is a corrected training score.** Up to a constant the distance equals $T_k+2\int\hat g_k\,(dP_n-q\,dx)$, with $P_n$ the empirical distribution (Lean, [`distance_eq`](../lean/BinNumber/Main.lean)). The last term is the actual gap for this sample, with $q$ in place of $f$.
+  Because it targets the actual gap and not its mean, the rule also works below $n^{-2}$, where the perfect correction fails.
 
 ### Two halves
 
-**Theorem 4** (Lean, [`halves_match`](../lean/CountCurve/Halves.lean); [proof on paper](../notes/one-sample-cic.md)). *Let $f$, the fits and their tolerance be as in part 1 of Theorem 2, with $n^{1/3}w\to c\in(0,\infty)$. Split the sample into two halves.
-On each half fit the histograms with least width $2^{1/3}w$, within the same tolerance for that sample size. For $k$ bins on the full sample use the fits with about $2^{-1/3}k$ bins. Average their gaps between the score on the other half and the score on
-their own half, and multiply by $2^{-2/3}$. With this as the correction, the rule matches hindsight.*
+**Theorem 4** (Lean, [`halves_match`](../lean/CountCurve/Halves.lean); [proof on paper](../notes/one-sample-cic.md)). *Let $f$ be smooth, $n^{1/3}w\to c\in(0,\infty)$ and $nw\tau\to0$. Take two disjoint parts of the sample, each of size $b\to\infty$.
+On each part fit the histograms with least width $v$, where $b^{1/3}v\to c$, with scores within $\tau'$ of the best and $bv\tau'\to0$. For each $k$ on the full sample take the fits with $j$ bins on the parts, where $|jv-kw|\le v$. Average their two gaps between the score on the other part and the score on
+their own part, and multiply by $bv/(nw)$. With this as the correction, the rule matches hindsight.*
 
-The Lean theorem allows two disjoint parts of any size $b\to\infty$, with least width $v$ and $b^{1/3}v\to c$. Its factor is $bv/(nw)$, which is $2^{-2/3}$ for two halves of an even sample. The number of bins $j$ on the parts
-must satisfy $|jv-kw|\le v$. All hypotheses hold for $f=\frac12+x$, $b=\lfloor n/2\rfloor$ and $w=(n+1)^{-1/3}$ (Lean, [`halves_example`](../lean/CountCurve/HalvesExists.lean)).
+For two halves this means $v=2^{1/3}w$, $j$ about $2^{-1/3}k$ and the factor $2^{-2/3}$, which make the half sample look like the full one in units of $n^{-1/3}$. All hypotheses hold for $f=\frac12+x$, $b=\lfloor n/2\rfloor$ and $w=(n+1)^{-1/3}$ (Lean, [`halves_example`](../lean/CountCurve/HalvesExists.lean)).
+The average gap is exactly unbiased for a sample of size $b$ (Lean, [`paired_mean`](../lean/HistogramAIC/Pairs.lean)).
 
-* **Why.** The factors make the half sample look like the full one in units of $n^{-1/3}$. The average gap is exactly unbiased for a half sample
-  (Lean, [`paired_mean`](../lean/HistogramAIC/Pairs.lean)).
-* **Round the least width** of the halves so that a whole number of bins fits. The limit does not need it, but at $n=262144$, with $f=\frac12+x$ and $w=n^{-1/3}$, the loss times $n^{2/3}$ is $1.21$ with
-  rounding and $1.38$ without (Simulation, [table](../notes/one-sample-cic.md#rounding-the-block-width)).
-* **Average several splits.** At $n=884736$, one split loses 12 percent to hindsight, and seven splits 6 percent (Simulation, [table](../notes/one-sample-cic.md#one-sample-simulation)).
-* **Add equal bins** to the list, with correction $2k/n$. The rule then matches hindsight over the joint list (Lean, [`joint_match`](../lean/CountCurve/Joint.lean)). Both mean losses, times $nw$, tend to the smaller of the two limiting losses:
-  that of the best price per bin, and the least $z+\frac{c^3}{12z^2}\int f'^2$ over $0<z\le1$, which is that of equal bins (Lean, [`joint_limit`](../lean/NumberPrice/Joint.lean), [`hindsight_price`](../lean/NumberPrice/Main.lean), [proof on paper](../notes/one-sample-cic.md#comparing-with-equal-bins)).
+* **Add equal bins** to the list, with correction $2k/n$. The rule then matches hindsight over the joint list (Lean, [`joint_match`](../lean/CountCurve/Joint.lean)). The limit of the loss is in [section 6](#6-a-number-of-bins-is-a-price-per-bin).
+* **In practice**, averaging seven splits halves the loss above hindsight, from 12 to 6 percent at $n=884736$. Rounding $v$ so that a whole number of bins fits helps too (Simulation, $f=\frac12+x$, [splits](../notes/one-sample-cic.md#one-sample-simulation), [rounding](../notes/one-sample-cic.md#rounding-the-block-width)).
 
 ### Without a smooth estimate
 
-* **Hold-out.** Split the sample into $b$ training and $v$ validation observations, by position. Fit every $k$ with $kw\le1$ to the training part. Take the $k$ with the least
-  $\int\hat g_k^2-\frac2v\sum\hat g_k(X_i)$, summed over the validation part, and return that training fit. It is not refitted to the full sample. No correction is needed.
+**Hold-out.** Split the sample into $b$ training and $v$ validation observations, by position. Fit every $k$ with $kw\le1$ to the training part. Take the $k$ with the least
+$\int\hat g_k^2-\frac2v\sum\hat g_k(X_i)$, summed over the validation part, and return that training fit. It is not refitted to the full sample. No correction is needed.
 
-  **Theorem 5** (Lean, [`hold_out`](../lean/HoldOut/Main.lean) and [`hold_out_short`](../lean/HoldOut/Short.lean), [idea of the proof](../notes/count-optimism.md#a-simpler-rule-plain-hold-out)). *Let $b/n\to1$. Let the fits to both the training part and the full sample be measurable, with scores within a common $\tau\ge0$ of the best, and let the choice be measurable. The mean loss of the returned fit, divided by the mean of the least loss over $k$ of the fits to the* full *sample, tends to one in each of these cases:*
-  1. *$f$ is smooth, with many observations per bin, $v/(n^{2/3}\log n)\to\infty$, $n^{2/3}\tau\to0$ and $nw\tau\to0$.*
-  2. *$f\in H^1[0,1]$ is positive and not uniform, $w$ is in the range of close pairs, $v(n^2w)^{1/3}/(n\log^2n)\to\infty$ and $(n^2w)^{2/3}\tau\to0$.*
+**Theorem 5** (Lean, [`hold_out`](../lean/HoldOut/Main.lean) and [`hold_out_short`](../lean/HoldOut/Short.lean), [idea of the proof](../notes/count-optimism.md#a-simpler-rule-plain-hold-out)). *Let $b/n\to1$. Fit both the training part and the full sample with the same tolerance $\tau$. The mean loss of the returned fit, divided by the mean of the least loss over $k$ of the fits to the* full *sample, tends to one in each of these cases:*
 
-  The size $v=\lfloor n/\log n\rfloor$ satisfies the conditions on $b$ and $v$ in both cases (Lean, [`hold_out_log`](../lean/HoldOut/LogSize.lean) and [`hold_out_short_log`](../lean/HoldOut/LogSize.lean)). For $f=\frac12+x$, $\tau=\frac1{n+1}$ and $v=\lfloor n^{9/10}\rfloor$ such fits and choices exist, and the conclusion holds, at $w=(n+1)^{-1/2}$ and at $w=(n+1)^{-3/2}$
-  (Lean, [`linear_hold_out`](../lean/HoldOut/Example.lean), [`linear_hold_out_short`](../lean/HoldOut/Example.lean)). For $0<w\le1$ and $f\in H^1[0,1]$ the choice exists for every list of measurable fits (Lean, [`exists_rule`](../lean/HoldOut/Example.lean)).
+1. *$f$ is smooth, with many observations per bin, $v/(n^{2/3}\log n)\to\infty$, $n^{2/3}\tau\to0$ and $nw\tau\to0$.*
+2. *$f\in H^1[0,1]$ is positive and not uniform, $w$ is in the range of close pairs, $v(n^2w)^{1/3}/(n\log^2n)\to\infty$ and $(n^2w)^{2/3}\tau\to0$.*
 
-  Two steps give the theorem. The rule is nearly as good as hindsight over the training fits, at every least width and for every $n$ (Lean, [`selection`](../lean/HoldOut/Choose.lean)). And hindsight loses nothing to first order when $n$ is replaced by $b$ at the same $w$
-  (Lean, [`same_hindsight`](../lean/HoldOut/Main.lean), [`short_sizes`](../lean/HoldOut/Short.lean)). Widths that do not tend to zero are not covered.
-* **Charge the shortest bins** (Lean, [`charge_matches`](../lean/ShortBins/ChargeMain.lean), [proof on paper](../notes/count-optimism.md#a-correction-from-short-fitted-bins)). Let $f\in H^1[0,1]$ be any density except the uniform one.
-  Let $n^2w\le n^{1/8}$ for all large $n$, with $w>0$ as small as one likes, and let the scores be within a common tolerance of at most 1 of the best. Then
-  the correction $2\sum N_I^2/(n^2|I|)$, summed over the fitted bins of width at most $\frac1n$, matches hindsight. The fits and the choice of $k$ must be measurable, and such a choice exists (Lean, [`exists_charged`](../lean/ShortBins/ChargeExample.lean)).
-  It works for $f=\frac12+x$ at $w=1/(1000(n+1)^2)$ (Lean, [`linear_charge`](../lean/ShortBins/ChargeExample.lean)), where the perfect correction fails. The reason is that the charge is random: a close pair raises it.
-* **Small validation set, full-sample fit** (Paper, [AI-refereed](../notes/count-optimism.md#check-of-this-section), [rule and proof](../notes/count-optimism.md#12-subsampling-with-a-correction-for-short-fitted-bins)). Fit with the same $k$ and $w$ on all but $n/\log n$ observations, and estimate the gap on the rest. If $n^2w\le n^{1/8}$ also charge the
-  shortest bins. This matches hindsight at every width $0<w\le1$ for smooth $f$ and scores within $\frac1n$ of the best.
+The size $v=\lfloor n/\log n\rfloor$ will do in both cases (Lean, [`hold_out_log`](../lean/HoldOut/LogSize.lean), [`hold_out_short_log`](../lean/HoldOut/LogSize.lean)). [Examples](../lean/HoldOut/Example.lean) with $f=\frac12+x$ are in Lean.
+*Idea.* The rule is nearly as good as hindsight over the training fits, and hindsight loses nothing to first order when $n$ is replaced by $b$ at the same $w$. Widths that do not tend to zero are not covered.
+
+**Charge the shortest bins** (Lean, [`charge_matches`](../lean/ShortBins/ChargeMain.lean), [proof on paper](../notes/count-optimism.md#a-correction-from-short-fitted-bins)). *Let $f\in H^1[0,1]$ be any density except the uniform one.
+Let $n^2w\le n^{1/8}$ for all large $n$, with $w>0$ as small as one likes, and $\tau\le1$. Then
+the correction $2\sum N_I^2/(n^2|I|)$, summed over the fitted bins of width at most $\frac1n$, matches hindsight.*
+It works for $f=\frac12+x$ at $w=1/(1000(n+1)^2)$ (Lean, [`linear_charge`](../lean/ShortBins/ChargeExample.lean)), where the perfect correction fails. The reason is that the charge is random: a close pair raises it.
 
 ## 4. Likelihood
 
