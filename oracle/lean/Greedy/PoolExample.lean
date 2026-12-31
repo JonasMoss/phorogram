@@ -1,9 +1,10 @@
-import Greedy.PoolTheorem
+import Greedy.PoolAny
 
 /-!
 # The density 1/2 + x with the odd numbers as starts
 
-The starts 1, 3, 5, ..., 2k-1 with k = ⌊log₂ n⌋ satisfy the conditions of Greedy/PoolTheorem.lean.
+The k = ⌊log₂ n⌋ odd numbers from 1 on satisfy the conditions of Greedy/PoolAny.lean, and so do the k
+odd numbers from 3 on.
 -/
 
 open Filter MeasureTheory GreedyAffine GreedyLimits GreedyMany
@@ -74,12 +75,18 @@ theorem log_starts (a : ℕ) : Starts fun n => odds a (Nat.log 2 n) := by
 
 theorem line_one : line 1 = fun x => 1/2 + x := by funext x; unfold line; ring
 
+theorem example_odds (a : ℕ) : ReachesBest (fun x => 1/2 + x) (fun n => odds a (Nat.log 2 n))
+    (OracleCount.SharpRisk.sharpC * ∫ x in (0:ℝ)..1, (1/2 + x)^(2/3:ℝ)) := by
+  have h := greedy_starts one_pos one_le_two (log_starts a)
+  simpa only [coefficient, line_one, mul_one] using h
+
 /-- The density 1/2 + x and the starts 1, 3, 5, ..., 2⌊log₂ n⌋ - 1. -/
 theorem greedy_starts_example : ReachesBest (fun x => 1/2 + x) (fun n => odds 0 (Nat.log 2 n))
-    (OracleCount.SharpRisk.sharpC * ∫ x in (0:ℝ)..1, (1/2 + x)^(2/3:ℝ)) := by
-  have h := greedy_starts_with_one one_pos one_le_two (log_starts 0) (by
-    filter_upwards [eventually_ge_atTop 2] with n hn
-    exact List.mem_map.mpr ⟨0, List.mem_range.mpr (Nat.log_pos (by decide) hn), rfl⟩)
-  simpa only [coefficient, line_one, mul_one] using h
+    (OracleCount.SharpRisk.sharpC * ∫ x in (0:ℝ)..1, (1/2 + x)^(2/3:ℝ)) := example_odds 0
+
+/-- The density 1/2 + x and the starts 3, 5, 7, ..., 2⌊log₂ n⌋ + 1. No tree starts from one bin. -/
+theorem greedy_starts_without_one :
+    ReachesBest (fun x => 1/2 + x) (fun n => odds 1 (Nat.log 2 n))
+      (OracleCount.SharpRisk.sharpC * ∫ x in (0:ℝ)..1, (1/2 + x)^(2/3:ℝ)) := example_odds 1
 
 end GreedyPool

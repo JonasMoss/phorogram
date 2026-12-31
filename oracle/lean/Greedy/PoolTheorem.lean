@@ -1,7 +1,7 @@
 import Greedy.PoolCompare
 
 /-!
-# Several greedy starts together reach the best constant
+# The best constant for pooled greedy cuts, from a tail bound
 
 Let f(x) = 1 + b(x - 1/2) with 0 < b ≤ 2, and let js n be a list of starting numbers with maximum
 o(n^(1/3)) in which the number of different odd parts tends to infinity. Split greedily from every
@@ -10,8 +10,8 @@ least loss over all partitions by o(n^(-2/3)) in mean.
 
 Every start and every sample may have its own way to choose among equally good cuts, also one that is
 not measurable. So the bound is an integrable majorant that works for all choices together.
-This file proves it from a tail bound for the distance to the pool. Greedy/PoolOne.lean has the tail
-for lists that contain 1.
+This file proves it from a tail bound for the distance to the pool. Greedy/PoolAny.lean has the tail
+bound and the final theorem.
 -/
 
 open Filter MeasureTheory Set OracleCount OracleCount.GeneralPilot OracleCount.SharpRisk GreedyStuck
@@ -75,9 +75,10 @@ theorem single_bdd (hb : 0 ≤ b) (hb' : b ≤ 2) {n : ℕ} (hn : 0 < n) : ∃ B
   exact add_le_add le_rfl (div_le_div_of_nonneg_right
     (sq_le_sq' (by linarith [(abs_le.mp h1).1]) (abs_le.mp h1).2) ht.le)
 
-/-- What the theorem says for one density and one family of lists of starts: some integrable U n
-bounds the loss of the pool for all greedy rules and all larger pools, and both n^(2/3) E U tends to C
-and n^(2/3) E(U - L_*) tends to 0. -/
+/-- What the theorem says for one density f and one family of lists of starts. Some integrable U n
+bounds the least loss of a histogram on the pool, for all greedy rules together. Here n^(2/3) E U
+tends to C and n^(2/3) E(U - L_*) tends to 0, where L_* is the least loss over all partitions. The set
+S may have more cuts than the pool, for example the boundaries of the starting bins. -/
 def ReachesBest (f : ℝ → ℝ) (js : ℕ → List ℕ) (C : ℝ) : Prop :=
   ∃ U : ∀ n : ℕ, (Fin n → ℝ) → ℝ,
     (∀ᶠ n in atTop, Integrable (U n) (sampleLaw f n)) ∧
@@ -217,19 +218,5 @@ theorem ReachesBest.selection (hb : 0 < b) (hb' : b ≤ 2)
     · filter_upwards [hLi, hb2, hU, hpos] with n h3 h4 h5 hn
       exact mul_le_mul_of_nonneg_left (integral_mono_ae (h3.sub (hor n hn).1) (h5.sub (hor n hn).1)
         (h4.mono fun X h => sub_le_sub_right h.2.2 _)) (hq n)
-
-/-- Lists that contain 1. The tree from one bin gives the tail bound. -/
-theorem greedy_starts_with_one (hb : 0 < b) (hb' : b ≤ 2) (h : Starts js)
-    (h1 : ∀ᶠ n in atTop, 1 ∈ js n) : ReachesBest (line b) js (coefficient b) := by
-  obtain ⟨hs, hd⟩ := h.geometry
-  obtain ⟨C, hC, hwin⟩ := forest_moments hb hb'
-  refine reaches_of_tail hb hb' hs hd (GreedyCoverage.gapBound_nonneg hC le_rfl) fun pick hp => ?_
-  filter_upwards [h1, eventually_ge_atTop 2] with n h1 hn2 x e hx hx' he hpool u hu
-  have hn : 0 < n := by omega
-  have hprob := sampleLaw_prob (GreedyAffine.density hb.le hb') n
-  refine GreedyCoverage.one_tail (js := [1]) (B := 0) (F := forest hb hn (fun X => pick n X 1)
-      (fun X => hp n X 1) (places js pick n)) (by simp) hC le_rfl (hwin n hn hn2 _ _ _) ?_
-    (forest_grows fun X c hc => ⟨c, ⟨1, h1, hc⟩, rfl⟩) hx hx' (fun X => (he X).trans hx'.le) hpool u hu
-  exact (bad_null hb.le hb' n).trans_le (by simp)
 
 end GreedyPool

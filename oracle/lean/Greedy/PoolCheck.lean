@@ -6,6 +6,7 @@ import Greedy.PoolExample
 Each must be `[propext, Classical.choice, Quot.sound]`.
 -/
 
-#print axioms GreedyPool.greedy_starts_with_one
+#print axioms GreedyPool.greedy_starts
 #print axioms GreedyPool.ReachesBest.selection
 #print axioms GreedyPool.greedy_starts_example
+#print axioms GreedyPool.greedy_starts_without_one

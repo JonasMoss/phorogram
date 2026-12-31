@@ -6,7 +6,7 @@ import Greedy.RateLower
 For each number j in a list, split [0,1] into j equal bins and go on with a greedy rule as in
 Greedy/RateTree.lean, on the same sample. Pool the cuts of all these trees. The loss of a pool is the
 least loss of a histogram on [0,1] with all its cuts in the pool. The boundaries of the starting bins
-are not in the pool, unless they are added.
+are not in the pool. A larger set of cuts has a smaller least loss (`poolLoss_anti`).
 -/
 
 open MeasureTheory Set
@@ -26,10 +26,6 @@ def treeCuts (pick : Rule X) (j : ℕ) : Set (Cut X) :=
 
 /-- The pooled cuts of the trees from all starts in the list js. Each start has its own rule. -/
 def pool (pick : ℕ → Rule X) (js : List ℕ) : Set (Cut X) := {c | ∃ j ∈ js, c ∈ treeCuts (pick j) j}
-
-/-- The inner boundaries of the starting bins. -/
-def starts (X : List ℝ) (js : List ℕ) : Set (Cut X) :=
-  {c | ∃ j ∈ js, ∃ i, 0 < i ∧ i < j ∧ c = mark X j i}
 
 /-- The least loss of a histogram on [0,1] whose inner cuts all lie in S. -/
 def poolLoss (f : ℝ → ℝ) (S : Set (Cut X)) : ℝ :=
