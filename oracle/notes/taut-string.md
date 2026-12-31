@@ -9,7 +9,7 @@
 * **Between modes** the string touches one side of the tube only. Where $f$ decreases it is the least concave majorant of $F_n-\varepsilon$, and where $f$ increases the greatest convex minorant of $F_n+\varepsilon$. The shift does not change slopes. So there it is locally the Grenander estimator, and the height of a bin is $N_I/(n|I|)$.
 * **At a local extreme** the string crosses the tube. At a peak its slope is $(N_I-2\varepsilon n)/(n|I|)$, too low. The program `pmden` replaces it by $N_I/(n|I|)$ (`extrema.mean=TRUE`, the default). With that it is a histogram in the usual sense.
 
-Details of `pmden`: edges are at observations, and a bin counts gaps, so $n$ is replaced by $n-1$. The tube is the widest that passes tests of uniformity based on generalized Kuiper metrics, followed by local squeezing. There is no pilot and no bandwidth.
+Details of `pmden`: edges are at observations, and a bin counts gaps, so $n$ is replaced by $n-1$. The radius is half the first bound that is exceeded in tests of uniformity based on generalized Kuiper metrics, repeated until none is, followed by local squeezing. After squeezing, the height of some bins is the slope of the string and not the share of the sample ([details](taut-string-tube.md#4-what-pmden-does)). There is no pilot and no bandwidth.
 
 ![The taut string and its histogram](taut-string.png)
 
