@@ -341,7 +341,7 @@ An [AI referee](../reviews/growing-count-cic-referee.md#attainment-and-inefficie
 **Paper.** The [fixed-bin notes](../note/fixed-bin/README.md) give the
 [split and height limit](../note/fixed-bin/histogram-curvature.pdf) on
 page 4 for a vanishing width floor. **Lean** for a fixed floor and a unique
-optimum: [`square_law`](../note/fixed-bin/README.md#the-regular-limit-in-lean).
+optimum: [`square_law`](../entries/fixed-bins.md#1-the-regular-case).
 
 **Paper.** For any deterministic reference $g_k^*$ and finite expectations put
 $$

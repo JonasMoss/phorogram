@@ -7,6 +7,7 @@ Step 3 has drafts of [`oracle-loss`](oracle/entries/oracle-loss.md) and
 [`bin-number`](oracle/entries/bin-number.md), split from the pilot entry. From step 4,
 [`greedy`](oracle/entries/greedy.md), [`fitted-trees`](oracle/entries/fitted-trees.md), [`taut-string`](oracle/entries/taut-string.md), [`freedom`](oracle/entries/freedom.md) and [`regular`](oracle/entries/regular.md) have
 drafts too. Most source notes remain in place, as written proofs.
+On 31 December 2026 agents added an entry that was not in the approved list, [`fixed-bins`](oracle/entries/fixed-bins.md), on a fixed number of fitted bins. It awaits review by Jonas.
 Step 5 has a draft of [`best-partition`](oracle/entries/best-partition.md). Its notes have been sorted, and the written proofs stay.
 The step "absorb and delete" is done for all entries (31 December 2026). No row of the ledger is waiting to be absorbed or retired. Plans, handoffs and
 Lean contracts that had been carried out are deleted, and the [front page of the oracle project](oracle/README.md) lists the entries.
@@ -37,8 +38,9 @@ One Markdown file each in `oracle/entries/`. *Notes* counts the files in
 | Entry | Question it answers | Notes |
 |---|---|--:|
 | `oracle-loss` | What does the best partition for the sample gain, and with how many bins, knots or allowed edges? | 21 |
-| `width-and-price` | What does fitting to the data itself cost, given a least width and a price per bin? | 72 |
+| `width-and-price` | What does fitting to the data itself cost, given a least width and a price per bin? | 57 |
 | `bin-number` | How should AIC be corrected to choose the number of fitted bins? Split from `width-and-price` | 4 |
+| `fixed-bins` | With a fixed number of bins, how far are the fitted cuts and heights from the best ones? Added by agents, not in the list that Jonas approved | 16 |
 | `attainment` | When does a rule computed from the sample match the oracle? | 33 |
 | `regular` | Choosing the width and origin of a regular grid after seeing the sample | 14 |
 | `freedom` | How much freedom does hindsight need? Limits on information, on changes of bin width and on the allowed cuts, with the best pruning. Holds the planned entries `split-trees`, `information` and `runs` | 32 |

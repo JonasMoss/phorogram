@@ -11,7 +11,7 @@
 | The taut string and monotone densities (December 2026) | [Taut string](taut-string.md) |
 | Greedy splits, CART and local widths | [CART and width](../oracle/notes/cart-width-literature.md) |
 | Number and contents of the bins of the irregular oracle, ties, prices per bin (December 2026) | [Bin count](irregular-count/README.md) |
-| Limit laws for cuts and heights with a fixed bin count | [Fixed-bin histograms](../oracle/note/fixed-bin/README.md#earlier-work) |
+| Limit laws for cuts and heights with a fixed bin count | [A fixed number of fitted bins](../oracle/entries/fixed-bins.md#earlier-work), and [passage by passage](../oracle/note/fixed-bin/README.md#earlier-work) |
 | Best irregular partition fixed before the data | [Irregular histograms](../splines/notes/literature-histograms.md) |
 
 What is still missing is in [Papers to fetch](to-fetch.md).
