@@ -65,7 +65,7 @@ These are easy to state and look hard. They suit the last section of the survey.
 | O10 | At what rate does the scaled oracle loss converge? | Nothing | `oracle-loss` |
 | O11 | Does a rule have to estimate the slope well to be sharp? | A [heuristic](oracle/notes/knot-density-slope.md) says yes | `attainment` |
 | O12 | What is the least worst case of a histogram rule over the monotone densities within $Bn^{-1/3}$ of $f$, and is it $G\approx0.664$? Can one rule also have the constant $C$ at every fixed $f$? | **Lean**: $G$ is not the best among [sample rules with $O(n^{1/3})$ bins](oracle/entries/taut-string.md#3-compared-with-other-histograms). **Paper**: [a lower bound above $C$](oracle/notes/string-optimality.md). **Simulation**: about $0.67$ or more for histograms, $0.885$ for the string | `taut-string` |
-| O13 | Does the taut string keep its constant with the tube that `pmden` chooses? *Being explored at Jonas's request, 31 December 2026* | With a given tube, **Lean** on $[0,1]$ and **Paper** [on the line](oracle/notes/taut-string-line.md). **Simulation** otherwise | `taut-string` |
+| O13 | Does the *risk* of `pmden` converge, and does it keep the constant of the taut string on the line? | With a given tube, **Lean** on $[0,1]$ and **Paper** [on the line](oracle/notes/taut-string-line.md). The procedure of `pmden` on $[0,1]$, in probability: [**Paper**](oracle/notes/taut-string-tube.md) | `taut-string` |
 
 ## Freeze
 

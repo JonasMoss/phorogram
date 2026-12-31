@@ -160,12 +160,17 @@ So the string gives away a factor of three at smooth densities and is safe at ro
 Over ten test densities the median ratio of the string's mean loss to that of the oracle on a grid is 7.1 at $n=20$, 3.4 at $n=100$, 3.5 at $n=1000$ and 3.1 at $n=4096$. A kernel estimate with cross-validated width followed by the best fit has 2.6, 2.1, 1.7 and 1.4 ([table](../notes/taut-string.md#3-simulations)).
 The string is poor for small $n$ and stable for large $n$.
 
-**The program `pmden`** of Davies and Kovac differs from the string above. It ties the string at the first and the last observation and chooses the tube from the sample, by tests of uniformity and local squeezing. The limit is not proved for that version. In the same simulation at $n=10^5$ its constants are 8 to 17 percent larger for the first three densities and smaller for the last ([table](../notes/taut-string.md#3-simulations)).
-The [first note](../notes/taut-string.md#algorithm) has the algorithm.
+**The program `pmden`** of Davies and Kovac differs from the string above. It ties the string at the first and the last observation and chooses the tube from the sample, by tests of uniformity and local squeezing. In the simulation above at $n=10^5$ its constants are 8 to 17 percent larger for the first three densities and smaller for the last ([table](../notes/taut-string.md#3-simulations)). The [first note](../notes/taut-string.md#algorithm) has the algorithm.
+
+*For its tube the constant is still $G$* (**Paper**, AI-refereed, [note](../notes/taut-string-tube.md)).
+
+* **Any tube chosen from the sample will do**, if $n^{2/3}\hat\varepsilon\to\infty$ and $\hat\varepsilon=O(n^{-1/2})$ in probability. Then $n^{2/3}\int(h-f)^2\to G\int(f|f'|)^{2/3}$ in probability, for every piecewise monotone density $f\in H^1[0,1]$.
+* **The procedure of `pmden`**, with local squeezing, has the same limit in probability if $f$ on $[0,1]$ is also Lipschitz, bounded away from zero and not constant.
+* **The program itself does not**, because of a safeguard. If two observations nearly coincide, it spreads the sample over a grid of fixed width. As $n\to\infty$ this happens with probability tending to one, and the scaled loss tends to infinity (proved without local squeezing). It matters from about $n=10^7$.
 
 ## Open
 
-* The limit for the tube that `pmden` chooses.
+* The convergence of the risk for `pmden`, and its limit on the line.
 * Is the number of bins of the string $2G\,n^{1/3}\int(f'^2/f)^{1/3}$ to first order? What is the least worst case of a histogram rule near $f$, and is it $G$? Can one rule have the constant $C$ at every fixed $f$ and also a bounded worst case?
 
 ## Earlier work
