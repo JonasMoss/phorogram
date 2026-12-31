@@ -114,7 +114,7 @@ observations as the string, and the string about 5.2 times as many as hindsight.
 
 So $G$ is not the best constant for sample histograms with $O(n^{1/3})$ bins. How large $\lambda$ must be depends on $f$. The rule is the one [with a cap on the number of bins](attainment.md#6-other-ways-to-attain-the-risk). It matches the best partition with as many bins, and [that loss](oracle-loss.md#2-how-many-bins-are-needed) tends to the constant $C$ as $\lambda\to\infty$.
 
-**It has enough bins, but in bad places** ([note](../notes/string-budget.md)). A unit below is the local length $(f/(nf'^2))^{1/3}$, and costs are per unit.
+**It has enough bins, but in bad places** ([note](../notes/string-budget.md)). A unit below is one [natural length](oracle-loss.md#natural-lengths) $(f/(nf'^2))^{1/3}$, and costs are per unit.
 
 * The string has at least $(2G-\eta)\,n^{1/3}\int(f'^2/f)^{1/3}$ bins with probability tending to one, for every $\eta>0$ (**Paper**, proof rechecked by an AI agent). That is about $1.328$ per unit. That it has no more to first order is a **Conjecture** for this class.
 * The best partition with as many bins as the string has less than $0.82$ times the string's risk, for nonuniform $f$ (**Paper**, as above). By **Simulation** its cost is $0.231$ against $0.664$. Few bins explain only 2.6 percent of $G-C$.
