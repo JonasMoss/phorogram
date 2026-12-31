@@ -6,11 +6,10 @@
 
 See [the two-triangle test](knot-triangle.md) for a simultaneous statistical lower bound in the low-penalty interior.
 
-**Paper.** The [best fixed pair exists](knot-noise.md#hindsight-over-all-widths-and-prices)
+**Lean**, [`best_attained`](../lean/BestWidth/Attained.lean) and [`hindsight_limit`](../lean/BestWidth/HindsightMain.lean). The [best fixed pair exists](knot-noise.md#hindsight-over-all-widths-and-prices)
 and has the same limiting loss as hindsight choice over all widths
 and prices in this Brownian experiment. Hence a strict comparison
-at each pair suffices. An independent AI agent reviewed the proof.
-No human has read this.
+at each pair suffices.
 
 **Paper.** A [local alternative](knot-noise.md#finite-windows-with-unknown-endpoints)
 allows the outer cuts of a short window to be chosen against us.

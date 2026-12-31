@@ -14,6 +14,22 @@ example : ∃ δ p : ℝ, 0 < δ ∧ 0 ≤ p ∧ unitRisk δ p = bestUnitRisk �
   exact ⟨δ,p,h1,h2,h3,l,fun a ha => bias_third h1 h2 h3 l
     (fun n => ae_of_all _ fun W => ⟨hl n W,(he n W).symm⟩) (by rw [h3]; linarith)⟩
 
+/-- Hindsight over all exact fits, and over all fits within √L of the best score. The set of fits is not empty. -/
+example : Tendsto (fun L => ∫⁻ W, ENNReal.ofReal |hindsight 0 L W-bestUnitRisk| ∂wiener) atTop (nhds 0) :=
+  hindsight_l1 (s := fun _ => 0) (fun _ => le_rfl) (by simp)
+
+example : Tendsto (fun L => ∫⁻ W, ENNReal.ofReal |hindsight √L L W-bestUnitRisk| ∂wiener) atTop (nhds 0) := by
+  refine hindsight_l1 (s := fun L => √L) (fun L => Real.sqrt_nonneg L) ?_
+  refine (tendsto_const_nhds.div_atTop Real.tendsto_sqrt_atTop : Tendsto (fun L => 1/√L) atTop (nhds 0)).congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with L hL
+  rw [div_eq_div_iff (Real.sqrt_pos.mpr hL).ne' hL.ne',one_mul,Real.mul_self_sqrt hL.le]
+
+example (W : Path) : ∃ l, Fitted 0 1 W l :=
+  (exact_fit (d := 1) (p := 0) one_pos le_rfl le_rfl le_rfl W).imp fun _ h => h.1
+
+#print axioms hindsight_limit
+#print axioms hindsight_l1
+#print axioms value_l1
 #print axioms loss_continuous
 #print axioms best_attained
 #print axioms density_attained
