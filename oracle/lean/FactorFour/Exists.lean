@@ -58,24 +58,31 @@ theorem shift_left (ht : t ∈ Cuts k w) {δ : ℝ} (hδ : 0 < δ) :
       linarith [(hu i.castSucc).2.2]
     · linarith [le_max_right (r i.succ:ℝ) (u i.castSucc + w)]
 
-theorem exists_marks (hw : 0 < w) (ht : t ∈ Cuts k w) (X : Fin n → ℝ) {e : ℝ} (he : 0 < e) :
-    ∃ u ∈ Cuts k w, (∀ j, u j ∈ Marks w) ∧ score X (fitted X u) ≤ score X (fitted X t) + e := by
+/-- On the marks the same counts are possible, with widths that are hardly larger. -/
+theorem exists_shift (hw : 0 < w) (ht : t ∈ Cuts k w) (X : Fin n → ℝ) {e : ℝ} (he : 0 < e) :
+    ∃ u ∈ Cuts k w, (∀ j, u j ∈ Marks w) ∧ (∀ i, freq X u i = freq X t i) ∧
+      ∀ i, width u i - width t i ≤ e := by
   have hl (j : Fin (k+1)) : ∃ δ > 0, ∀ y, t j - δ < y → y ≤ t j → leftCDF X y = leftCDF X (t j) := by
     obtain ⟨l,hl,hs⟩ := (mem_nhdsLE_iff_exists_Ioc_subset (a := t j)).mp
       (left_const X (t j))
     have hl' : l < t j := hl
     exact ⟨t j - l,by linarith,fun y h1 h2 => hs ⟨by linarith,h2⟩⟩
   choose δ hδ hc using hl
-  let ρ := min (Finset.univ.inf' ⟨0,Finset.mem_univ _⟩ δ) (e*w^2/(k+1))
-  have hρ : 0 < ρ := lt_min ((Finset.lt_inf'_iff _).mpr fun j _ => hδ j) (by positivity)
+  let ρ := min (Finset.univ.inf' ⟨0,Finset.mem_univ _⟩ δ) e
+  have hρ : 0 < ρ := lt_min ((Finset.lt_inf'_iff _).mpr fun j _ => hδ j) he
   obtain ⟨u,hu,hm,hn⟩ := shift_left ht hρ
-  refine ⟨u,hu,hm,?_⟩
   have hq (j) : leftCDF X (u j) = leftCDF X (t j) := by
     refine hc j _ ?_ (hn j).2
     have := (min_le_left _ _ : ρ ≤ _).trans (Finset.inf'_le δ (Finset.mem_univ j))
     linarith [(hn j).1]
-  have hf (i) : freq X u i = freq X t i := by
-    rw [freq_cdf hw.le hu,freq_cdf hw.le ht,hq,hq]
+  refine ⟨u,hu,hm,fun i => by rw [freq_cdf hw.le hu,freq_cdf hw.le ht,hq,hq],fun i => ?_⟩
+  unfold width
+  linarith [(hn i.succ).2,(hn i.castSucc).1,(min_le_right _ _ : ρ ≤ e)]
+
+theorem exists_marks (hw : 0 < w) (ht : t ∈ Cuts k w) (X : Fin n → ℝ) {e : ℝ} (he : 0 < e) :
+    ∃ u ∈ Cuts k w, (∀ j, u j ∈ Marks w) ∧ score X (fitted X u) ≤ score X (fitted X t) + e := by
+  obtain ⟨u,hu,hm,hf,hn⟩ := exists_shift hw ht X (show 0 < e*w^2/(k+1) by positivity)
+  refine ⟨u,hu,hm,?_⟩
   rw [score_fitted hw hu,score_fitted hw ht]
   simp only [hf]
   have h1 (i : Fin k) : freq X t i^2/width t i ≤ freq X t i^2/width u i + e/(k+1) := by
@@ -83,18 +90,17 @@ theorem exists_marks (hw : 0 < w) (ht : t ∈ Cuts k w) (X : Fin n → ℝ) {e :
     have b := width_pos hw hu i
     have c : freq X t i^2 ≤ 1 := by
       rw [← sq_abs]; exact pow_le_one₀ (abs_nonneg _) (freq_abs hw.le ht X i)
-    have d : width u i - width t i ≤ ρ := by
-      unfold width; linarith [(hn i.succ).2,(hn i.castSucc).1]
+    have d := hn i
     have g : freq X t i^2/width t i - freq X t i^2/width u i =
         freq X t i^2*(width u i - width t i)/(width t i*width u i) := by field_simp
     have hww : w^2 ≤ width t i*width u i := by
       rw [sq]; exact mul_le_mul (ht.2.2 i) (hu.2.2 i) hw.le a.le
     have : freq X t i^2*(width u i - width t i)/(width t i*width u i) ≤ e/(k+1) := by
       rw [div_le_iff₀ (mul_pos a b)]
-      have h2 : freq X t i^2*(width u i - width t i) ≤ ρ :=
-        (mul_le_mul_of_nonneg_left d (sq_nonneg _)).trans (mul_le_of_le_one_left hρ.le c)
+      have h2 : freq X t i^2*(width u i - width t i) ≤ e*w^2/(k+1) :=
+        (mul_le_mul_of_nonneg_left d (sq_nonneg _)).trans (mul_le_of_le_one_left (by positivity) c)
       have h3 : e*w^2/(k+1) = e/(k+1)*w^2 := by ring
-      exact (h2.trans (min_le_right _ _)).trans
+      exact h2.trans
         (h3.trans_le (mul_le_mul_of_nonneg_left hww (by positivity)))
     linarith
   have h2 := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => h1 i
@@ -103,47 +109,51 @@ theorem exists_marks (hw : 0 < w) (ht : t ∈ Cuts k w) (X : Fin n → ℝ) {e :
     rw [mul_div_assoc',div_le_iff₀ (by positivity)]; nlinarith
   linarith
 
-/-- For every width and positive tolerance there is a measurable fit. -/
-theorem exists_fits (hw : 0 < w) (hs : s ∈ Cuts k w) (n : ℕ) {e : ℝ} (he : 0 < e) :
-    ∃ T : (Fin n → ℝ) → Fin (k+1) → ℝ, Fits w e T := by
+/-- A score that is measurable in the sample, bounded below, and nearly as small on the marks,
+has measurable fits with any positive tolerance. -/
+theorem exists_fitsFor {S : (Fin n → ℝ) → (Fin (k+1) → ℝ) → ℝ} (hs : s ∈ Cuts k w)
+    (hc : ∀ t ∈ Cuts k w, Measurable fun X => S X t) (b : ℝ) (hb : ∀ X, ∀ t ∈ Cuts k w, b ≤ S X t)
+    (hS : ∀ X, ∀ t ∈ Cuts k w, ∀ e > 0, ∃ u ∈ Cuts k w, (∀ j, u j ∈ Marks w) ∧ S X u ≤ S X t + e)
+    {e : ℝ} (he : 0 < e) : ∃ T : (Fin n → ℝ) → Fin (k+1) → ℝ, FitsFor S w e T := by
   classical
-  let S : Set (Fin (k+1) → ℝ) := {u | u ∈ Cuts k w ∧ ∀ j, u j ∈ Marks w}
-  have hS : S.Countable := by
+  let R : Set (Fin (k+1) → ℝ) := {u | u ∈ Cuts k w ∧ ∀ j, u j ∈ Marks w}
+  have hR : R.Countable := by
     have h := Set.countable_univ_pi (s := fun _ : Fin (k+1) => Marks w) fun _ => countable_range _
     exact h.mono fun u hu => mem_univ_pi.mpr hu.2
-  have hne : S.Nonempty := by
+  have hne : R.Nonempty := by
     obtain ⟨u,hu,hm,_⟩ := shift_left hs one_pos
     exact ⟨u,hu,hm⟩
-  obtain ⟨g,hg⟩ := hS.exists_eq_range hne
-  have hgm (i) : g i ∈ S := hg ▸ mem_range_self i
-  let c := fun (X : Fin n → ℝ) i => score X (fitted X (g i))
-  have hc (i) : Measurable fun X => c X i := by
-    unfold c
-    simp only [score_fitted hw (hgm i).1]
-    exact (Finset.measurable_fun_sum _ fun l _ => ((freq_meas (T := fun _ => g i) hw.le
-      measurable_const (fun _ => (hgm i).1) l).pow_const 2).div_const _).neg
-  have hb (X) (i) : -(k*(1/w)) ≤ c X i := by
-    unfold c
-    rw [score_fitted hw (hgm i).1,neg_le_neg_iff]
-    have := Finset.sum_le_card_nsmul Finset.univ
-      (fun l => freq X (g i) l^2/width (g i) l) (1/w) fun l _ => by
-        refine div_le_div₀ zero_le_one ?_ hw ((hgm i).1.2.2 l)
-        rw [← sq_abs]; exact pow_le_one₀ (abs_nonneg _) (freq_abs hw.le (hgm i).1 X l)
-    rwa [Finset.card_univ,Fintype.card_fin,nsmul_eq_mul] at this
-  let P := fun X i => ∀ l, c X i ≤ c X l + e/2
+  obtain ⟨g,hg⟩ := hR.exists_eq_range hne
+  have hgm (i) : g i ∈ R := hg ▸ mem_range_self i
+  let P := fun X i => ∀ l, S X (g i) ≤ S X (g l) + e/2
   have hP (X) : ∃ i, P X i := by
-    obtain ⟨i,hi⟩ := exists_lt_of_ciInf_lt (show ⨅ i, c X i < (⨅ i, c X i) + e/2 by linarith)
+    obtain ⟨i,hi⟩ := exists_lt_of_ciInf_lt
+      (show ⨅ i, S X (g i) < (⨅ i, S X (g i)) + e/2 by linarith)
     exact ⟨i,fun l => hi.le.trans (add_le_add_left (ciInf_le
-      ⟨-(k*(1/w)),by rintro _ ⟨i,rfl⟩; exact hb X i⟩ l) _)⟩
+      ⟨b,by rintro _ ⟨i,rfl⟩; exact hb X _ (hgm i).1⟩ l) _)⟩
   refine ⟨fun X => g (Nat.find (hP X)),?_,fun X => (hgm _).1,fun X t ht => ?_⟩
   · refine (measurable_from_nat (f := g)).comp (measurable_find hP fun i => ?_)
     rw [ofPred_forall]
-    exact MeasurableSet.iInter fun l => measurableSet_le (hc i) ((hc l).add_const _)
-  · obtain ⟨u,hu,hm,h⟩ := exists_marks hw ht X (half_pos he)
+    exact MeasurableSet.iInter fun l => measurableSet_le (hc _ (hgm i).1)
+      ((hc _ (hgm l).1).add_const _)
+  · obtain ⟨u,hu,hm,h⟩ := hS X t ht _ (half_pos he)
     obtain ⟨l,rfl⟩ : u ∈ range g := hg ▸ ⟨hu,hm⟩
     have := Nat.find_spec (hP X) l
-    change c X _ ≤ _
-    change c X l ≤ _ at h
     linarith
+
+/-- For every width and positive tolerance there is a measurable fit. -/
+theorem exists_fits (hw : 0 < w) (hs : s ∈ Cuts k w) (n : ℕ) {e : ℝ} (he : 0 < e) :
+    ∃ T : (Fin n → ℝ) → Fin (k+1) → ℝ, Fits w e T := by
+  refine exists_fitsFor hs (fun t ht => ?_) (-(k*(1/w))) (fun X t ht => ?_)
+    (fun X t ht e he => exists_marks hw ht X he) he
+  · simp only [score_fitted hw ht]
+    exact (Finset.measurable_fun_sum _ fun l _ => ((freq_meas (T := fun _ => t) hw.le
+      measurable_const (fun _ => ht) l).pow_const 2).div_const _).neg
+  · rw [score_fitted hw ht,neg_le_neg_iff]
+    have := Finset.sum_le_card_nsmul Finset.univ
+      (fun l => freq X t l^2/width t l) (1/w) fun l _ => by
+        refine div_le_div₀ zero_le_one ?_ hw (ht.2.2 l)
+        rw [← sq_abs]; exact pow_le_one₀ (abs_nonneg _) (freq_abs hw.le ht X l)
+    rwa [Finset.card_univ,Fintype.card_fin,nsmul_eq_mul] at this
 
 end OracleCount.FactorFour
