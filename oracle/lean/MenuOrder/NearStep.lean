@@ -28,6 +28,22 @@ theorem twoE_sum (hD : Dens f f') (h1 : ∀ x, 1 < x → f' x = 0) (N : ℕ) :
     rw [show 1+i-1 = i by omega, show 1+i+1 = i+2 by omega]
   unfold top; linarith
 
+/-- The choice of the allowed knots. The points 0 and N stay. -/
+theorem exists_moves (hN : 0 < N) (h0 : (0:ℝ) ∈ S) (h1 : (1:ℝ) ∈ S)
+    (hS : ∀ k : ℕ, 0 < k → k < N → ∃ p : ℝ, |p - k| ≤ 1/4 ∧ p/N ∈ S) :
+    ∃ ρ : ℕ → ℝ, ρ 0 = 0 ∧ ρ N = N ∧ (∀ k ≤ N, |ρ k - k| ≤ 1/4) ∧ ∀ k ≤ N, ρ k/N ∈ S := by
+  have hN' : (0:ℝ) < N := by exact_mod_cast hN
+  have hex : ∀ k : ℕ, ∃ p : ℝ, k ≤ N → |p - k| ≤ 1/4 ∧ p/N ∈ S ∧ (k = 0 → p = 0) ∧ (k = N → p = N) := fun k => by
+    rcases Nat.eq_zero_or_pos k with rfl | hk
+    · exact ⟨0, fun _ => ⟨by norm_num, by simpa using h0, fun _ => rfl, fun h => by rw [← h]; simp⟩⟩
+    · rcases lt_trichotomy k N with h | rfl | h
+      · obtain ⟨p, a, b⟩ := hS k hk h
+        exact ⟨p, fun _ => ⟨a, b, fun h => by omega, fun h => by omega⟩⟩
+      · exact ⟨k, fun _ => ⟨by norm_num, by rwa [div_self hN'.ne'], fun h => by omega, fun _ => rfl⟩⟩
+      · exact ⟨0, fun h => by omega⟩
+  choose ρ hρ using hex
+  exact ⟨ρ, (hρ 0 hN.le).2.2.1 rfl, (hρ N le_rfl).2.2.2 rfl, fun k hk => (hρ k hk).1, fun k hk => (hρ k hk).2.1⟩
+
 /-- **Allowed knots near every grid point.** -/
 theorem near_step (hD : Dens f f') (h1 : ∀ x, 1 < x → f' x = 0) (σ : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (n N : ℕ) (T : ℝ) (S : Set ℝ), 0 < N → (N:ℝ) ≤ wid σ * n → 1 ≤ T → (n:ℝ) = T^3 →
@@ -54,18 +70,9 @@ theorem near_step (hD : Dens f f') (h1 : ∀ x, 1 < x → f' x = 0) (σ : ℝ) :
   have hN1 : (1:ℝ) ≤ N := by exact_mod_cast hN
   have hn0 : 0 < n := pos_of_wid hN hmn
   have hn' : (0:ℝ) < n := by exact_mod_cast hn0
-  -- the moves
-  have hex : ∀ k : ℕ, ∃ p : ℝ, k ≤ N → |p - k| ≤ 1/4 ∧ p/N ∈ S ∧ (k = 0 → p = 0) ∧ (k = N → p = N) := fun k => by
-    rcases Nat.eq_zero_or_pos k with rfl | hk
-    · exact ⟨0, fun _ => ⟨by norm_num, by simpa using h0, fun _ => rfl, fun h => by rw [← h]; simp⟩⟩
-    · rcases lt_trichotomy k N with h | rfl | h
-      · obtain ⟨p, a, b⟩ := hS k hk h
-        exact ⟨p, fun _ => ⟨a, b, fun h => by omega, fun h => by omega⟩⟩
-      · exact ⟨k, fun _ => ⟨by norm_num, by rwa [div_self hN'.ne'], fun h => by omega, fun _ => rfl⟩⟩
-      · exact ⟨0, fun h => by omega⟩
-  choose ρ hρ using hex
+  obtain ⟨ρ, ρ0, ρN, hρ, hρS⟩ := exists_moves hN h0 hS1 hS
   obtain ⟨hν1, hV, -, ic, b7, b3, iw, b5, iv, b6⟩ := fine_means hD h1 hN hmn hT hn hκ hA
-  obtain ⟨im, b8⟩ := move_mean (ρ := ρ) hD hN hmn (fun k hk => (hρ k hk).1) A iw
+  obtain ⟨im, b8⟩ := move_mean (ρ := ρ) hD hN hmn hρ A iw
   have ir := ranges_int (n := n) (f := f) A (lev f n N) N
   have iF := (integrable_gridLoss hD hn0 hN).const_mul (n:ℝ)
   have hν0 := nu_pos hn0 hN
@@ -91,7 +98,7 @@ theorem near_step (hD : Dens f f') (h1 : ∀ x, 1 < x → f' x = 0) (σ : ℝ) :
         2 * (chainBase A α (noi f X N) N / (N:ℝ)^2))))) := by
     have e1 := grid_opt hD.cont hn0 hN X
     have e2 := near_sum (A := A) (S := S) hD hn0 hN (far_dom (noi f X N) N) (far_nonneg _ _)
-      ((hρ 0 hN.le).2.2.1 rfl) ((hρ N le_rfl).2.2.2 rfl) (fun k hk => (hρ k hk).1) fun k hk => (hρ k hk).2.1
+      ρ0 ρN hρ hρS
     have e3 := chain_le A α (noi f X N) hN
     rw [hK]; linarith
   have i4 := (iv.const_mul 25).add ((ic.div_const ((N:ℝ)^2)).const_mul 2)
