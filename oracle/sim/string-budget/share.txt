@@ -1,0 +1,4 @@
+excess at the density of the string: 0.0114 here, 0.0115 from the paths
+1/2+x  t 0.0309  excess/J 0.0109  bins in [0,1/2]: string 0.544 best 0.513
+2x     t 0.0171  excess/J 0.0072  bins in [0,1/2]: string 0.630 best 0.537
+3x^2   t 0.0173  excess/J 0.0058  bins in [0,1/2]: string 0.500 best 0.361

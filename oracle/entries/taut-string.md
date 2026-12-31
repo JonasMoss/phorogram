@@ -108,7 +108,16 @@ observations as the string, and the string about 5.2 times as many as hindsight.
 
 So $G$ is not the best constant for sample histograms with $O(n^{1/3})$ bins. How large $\lambda$ must be depends on $f$. The rule is the one [with a cap on the number of bins](attainment.md#6-other-ways-to-attain-the-risk). It matches the best partition with as many bins, and [that loss](oracle-loss.md#2-how-many-bins-are-needed) tends to the constant $C$ as $\lambda\to\infty$.
 
-**It cannot be sharp with its own bins.** The string has of the order of $n^{1/3}$ bins, and by [the threshold theorem](oracle-loss.md#2-how-many-bins-are-needed) so few always lose a fixed share. Cutting them further does not help either: on a bin where $f$ is monotone and the string bends in the direction of $f$,
+**It has enough bins, but in bad places** ([note](../notes/string-budget.md)). A unit below is the local length $(f/(nf'^2))^{1/3}$, and costs are per unit.
+
+* The string has at least $(2G-\eta)\,n^{1/3}\int(f'^2/f)^{1/3}$ bins with probability tending to one, for every $\eta>0$ (**Paper**, proof rechecked by an AI agent). That is about $1.328$ per unit. That it has no more to first order is a **Conjecture** for this class.
+* The best partition with as many bins as the string has less than $0.82$ times the string's risk, for nonuniform $f$ (**Paper**, as above). By **Simulation** its cost is $0.231$ against $0.664$. Few bins explain only 2.6 percent of $G-C$.
+* It takes $0.387$ bins per unit, $3.4$ times fewer than the string has, to match the string (**Simulation**).
+* In the local model exactly one third of $G$ is bias and two thirds are noise (**Paper**, as above).
+
+The edges are corners of the upper hull of the path. The best partition cuts where the path crosses the fitted curve, which lowers the bias at no cost in noise.
+
+**It cannot be sharp with its own bins.** By [the threshold theorem](oracle-loss.md#2-how-many-bins-are-needed) order $n^{1/3}$ bins always lose a fixed share, though a small one here. Cutting the bins further does not help either: on a bin where $f$ is monotone and the string bends in the direction of $f$,
 no finite set of extra cuts lowers the loss, on any sample (**Paper**, [AI-refereed](../notes/raw-trees.md#1-the-string-is-a-tree)).
 
 ## 4. The string as a pilot
@@ -142,7 +151,7 @@ The [first note](../notes/taut-string.md#algorithm) has the algorithm.
 ## Open
 
 * The limit for densities on the line, and for the tube that `pmden` chooses.
-* How does the string compare with the best partition that has exactly as many bins? Is there a natural class of rules in which $G$ is the best constant?
+* Is the number of bins of the string $2G\,n^{1/3}\int(f'^2/f)^{1/3}$ to first order? Is there a natural class of rules in which $G$ is the best constant?
 
 ## Earlier work
 
