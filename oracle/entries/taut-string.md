@@ -119,7 +119,7 @@ So $G$ is not the best constant for sample histograms with $O(n^{1/3})$ bins. Ho
 * The string has at least $(2G-\eta)\,n^{1/3}\int(f'^2/f)^{1/3}$ bins with probability tending to one, for every $\eta>0$ (**Paper**, proof rechecked by an AI agent). That is about $1.328$ per unit. That it has no more to first order is a **Conjecture** for this class.
 * The best partition with as many bins as the string has less than $0.82$ times the string's risk, for nonuniform $f$ (**Paper**, as above). By **Simulation** its cost is $0.231$ against $0.664$. Few bins explain only 2.6 percent of $G-C$.
 * It takes $0.387$ bins per unit, $3.4$ times fewer than the string has, to match the string (**Simulation**).
-* In the local model exactly one third of $G$ is bias and two thirds are noise (**Paper**, as above).
+* In the local model exactly one third of $G$ is bias and two thirds are noise (**Lean**, [`bias_third`](../lean/StringShare/Third.lean), [proof](../notes/string-budget.md#3-bias-and-noise)). That the shares for a sample converge to these is a **Conjecture**.
 
 The edges are corners of the upper hull of the path. The best partition cuts where the path crosses the fitted curve, which lowers the bias at no cost in noise.
 

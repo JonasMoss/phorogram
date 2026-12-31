@@ -18,7 +18,8 @@ variable {w : Path} {a b c x y z t σ τ R : ℝ}
 /-- The fundamental theorem for Lipschitz functions. -/
 theorem ftc {f g : ℝ → ℝ} {K : ℝ} (hab : a ≤ b)
     (hL : ∀ x ∈ Icc a b, ∀ y ∈ Icc a b, x ≤ y → |f y - f x| ≤ K*(y-x))
-    (hd : ∀ᵐ x, HasDerivAt f (g x) x) : ∫ x in a..b, g x = f b - f a := by
+    (hd : ∀ᵐ x, HasDerivAt f (g x) x) :
+    IntervalIntegrable g volume a b ∧ ∫ x in a..b, g x = f b - f a := by
   have h1 : LipschitzOnWith K.toNNReal f (uIcc a b) := by
     refine LipschitzOnWith.of_dist_le_mul fun x hx y hy => ?_
     rw [uIcc_of_le hab] at hx hy
@@ -28,6 +29,8 @@ theorem ftc {f g : ℝ → ℝ} {K : ℝ} (hab : a ≤ b)
       exact (hL x hx y hy h).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (sub_nonneg.2 h))
     · rw [abs_of_nonneg (sub_nonneg.2 h)]
       exact (hL y hy x hx h).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (sub_nonneg.2 h))
+  refine ⟨h1.absolutelyContinuousOnInterval.intervalIntegrable_deriv.congr_ae
+    (ae_restrict_of_ae (hd.mono fun x h => h.deriv)), ?_⟩
   rw [← h1.absolutelyContinuousOnInterval.integral_deriv_eq_sub]
   exact intervalIntegral.integral_congr_ae (hd.mono fun x h _ => h.deriv.symm)
 
@@ -78,7 +81,7 @@ theorem same_near (hw : Tame w) (h : ¬ Touch w x) :
 
 /-- **The majorant is the integral of its slope.** -/
 theorem hull_ftc (hw : Tame w) (ht : ∀ᵐ x, ¬ Touch w x) (hab : a ≤ b) :
-    ∫ x in a..b, slope w x = hull w b - hull w a := by
+    IntervalIntegrable (slope w) volume a b ∧ ∫ x in a..b, slope w x = hull w b - hull w a := by
   obtain ⟨K, hK, h⟩ := local_bound hw (max |a| |b|)
   have hsub : Icc a b ⊆ Icc (-(max |a| |b|)) (max |a| |b|) := fun x hx =>
     ⟨by linarith [neg_abs_le a, le_max_left |a| |b|, hx.1], by
@@ -162,8 +165,8 @@ theorem bin_ftc (hw : Tame w) (ht : ∀ᵐ x, ¬ Touch w x) (σ τ : ℝ) :
     obtain ⟨h1, h2, h3⟩ := h₀ x ⟨by linarith [hx.1], hx.2⟩
     have h4 : |x| ≤ 1 := abs_le.2 ⟨by linarith [hx.1], hx.2⟩
     exact ⟨by linarith, by linarith, by linarith, by linarith⟩
-  refine ftc (K := 4*K*(|σ| * K + |τ| * (4*K)) + 8 * |τ| * K^2) zero_le_one (fun x hx y hy hxy => ?_)
-    (ht.mono fun x hx => ?_)
+  refine (ftc (K := 4*K*(|σ| * K + |τ| * (4*K)) + 8 * |τ| * K^2) zero_le_one (fun x hx y hy hxy => ?_)
+    (ht.mono fun x hx => ?_)).2
   · obtain ⟨n1, a1, b1, x1⟩ := h x hx
     obtain ⟨n2, a2, b2, x2⟩ := h y hy
     obtain ⟨c, c1, c2, c3, c4⟩ := bin_spec hw x

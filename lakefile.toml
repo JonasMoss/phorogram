@@ -523,3 +523,8 @@ globs = ["WeakTrend.+"]
 name = "EdgePlaces"
 srcDir = "oracle/lean"
 globs = ["EdgePlaces.+"]
+
+[[lean_lib]]
+name = "StringShare"
+srcDir = "oracle/lean"
+globs = ["StringShare.+"]
