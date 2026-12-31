@@ -142,4 +142,67 @@ theorem fill_widths {y : ℕ → ℝ} {φ : ℕ → ℕ} (hφ : StrictMono φ) {
       rw [mul_left_comm, ← Real.rpow_add p]; norm_num
     rw [e, dist_self]; exact hε
 
+/-- The rows of a sequence with n^(1/3) w → r. -/
+theorem rows_along {N : ℕ → ℕ} (hN : StrictMono N) {w τ : ℕ → ℝ} {r : ℝ} (hr : 0 < r)
+    (hw : Tendsto (fun i => (N i:ℝ)^(1/3:ℝ) * w i) atTop (𝓝 r)) (hτ : ∀ i, 0 ≤ τ i)
+    (hτ0 : Tendsto (fun i => N i * w i * τ i) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ i in atTop, w i ≤ ε ∧ 2 ≤ N i ∧ r^3/2 ≤ N i*w i*w i^2 ∧
+      Scale (N i) (w i) (τ i) (r^3+1) := by
+  obtain ⟨W, hW, eW⟩ := fill_widths hN hw
+  have tN := hN.tendsto_atTop
+  have hr3 : 0 < r^3 := by positivity
+  filter_upwards [tN.eventually (width_window hr (show 0 < min ε (1/2) by positivity) hW),
+    ((cube_limit hW).comp tN).eventually
+    (Icc_mem_nhds (show r^3/2 < r^3 from half_lt_self hr3) (lt_add_one _)),
+    hτ0.eventually (gt_mem_nhds zero_lt_one)] with i h1 h2 h3
+  simp only [Function.comp, eW] at h1 h2
+  have e : (N i:ℝ)*w i^3 = N i*w i*w i^2 := by ring
+  rw [e] at h2
+  obtain ⟨h4, h5⟩ := le_min_iff.mp h1.2.2.1
+  exact ⟨h4, h1.1, h2.1, h1.2.1, h5, h1.2.2.2.1, hτ i, h3.le, h2.2⟩
+
+/-- Small numbers that make the bound for the regret small. -/
+theorem small_total {B M A η p u : ℝ} (hB : 0 < B) (hM : 0 < M) (hA : 0 < A) (hη : 0 < η)
+    (hp : 0 < p) (hu : 0 < u) : ∃ q δ t : ℝ, 0 < q ∧ 0 < δ ∧ 0 < t ∧
+      p*t + B*(q*M + (u*t + B*M/(A/δ^2))/q) ≤ 3*η := by
+  let q := η/(B*M)
+  have hq : 0 < q := by positivity
+  let δ := min 1 (η*q*A/(B*(B*M)))
+  have hδ : 0 < δ := by positivity
+  let t := η/(p + u*B/q)
+  have ht : 0 < t := by positivity
+  refine ⟨q, δ, t, hq, hδ, ht, ?_⟩
+  have u1 : B*(q*M) = η := by simp only [q]; field_simp
+  have u2 : p*t + B*(u*t/q) = η := by simp only [t]; field_simp
+  have u3 : B*(B*M/(A/δ^2)/q) ≤ η := by
+    have d1 : δ ≤ 1 := min_le_left _ _
+    have d2 : δ ≤ η*q*A/(B*(B*M)) := min_le_right _ _
+    rw [le_div_iff₀ (by positivity)] at d2
+    have d3 : δ^2 ≤ δ := by nlinarith
+    have e2 : B*(B*M/(A/δ^2)/q) = δ^2*(B*(B*M))/(q*A) := by field_simp
+    rw [e2, div_le_iff₀ (by positivity)]
+    have := mul_le_mul_of_nonneg_right d3 (show 0 ≤ B*(B*M) by positivity)
+    linarith
+  have e3 : p*t + B*(q*M + (u*t + B*M/(A/δ^2))/q) =
+      B*(q*M) + (p*t + B*(u*t/q)) + B*(B*M/(A/δ^2)/q) := by ring
+  rw [e3]; linarith
+
+/-- From the scaled regret to the ratio. -/
+theorem ratio_lt {s E H b a l₀ w : ℝ} (hs : 0 < s) (ha : 0 < a) (hb : 1 < b) (hl : 0 < l₀)
+    (hlow : l₀ ≤ s*w^2) (hH : a*w^2 ≤ H) (h : s*(E - H) ≤ (b-1)/2*(a*l₀)) : E/H < b := by
+  have h6 : a*l₀ ≤ s*H := by
+    calc _ ≤ a*(s*w^2) := by gcongr
+      _ = s*(a*w^2) := by ring
+      _ ≤ _ := by gcongr
+  have hpos : 0 < H := by
+    have : 0 < s*H := lt_of_lt_of_le (by positivity) h6
+    exact (pos_iff_pos_of_mul_pos this).mp hs
+  rw [div_lt_iff₀ hpos]
+  have h7 : s*(E - H) ≤ s*((b-1)/2*H) := by
+    refine h.trans ?_
+    have := mul_le_mul_of_nonneg_left h6 (show 0 ≤ (b-1)/2 by linarith)
+    linarith
+  have h8 := le_of_mul_le_mul_left h7 hs
+  nlinarith [mul_pos (sub_pos.mpr hb) hpos]
+
 end OracleCount.CountCurve

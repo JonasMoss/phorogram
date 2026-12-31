@@ -29,76 +29,37 @@ theorem halves_along {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x �
   obtain ⟨V, hV, eV⟩ := fill_widths hβ hv
   have tN := hN.tendsto_atTop
   have tβ := hβ.tendsto_atTop
-  let Λ := r^3+1
-  let l₀ := r^3/2
-  have hr3 : 0 < r^3 := by positivity
-  have hΛ : 0 ≤ Λ := by positivity
-  have hl : 0 < l₀ := by positivity
-  -- the rows
-  have rowW : ∀ ε > 0, ∀ᶠ i in atTop, 0 < w i ∧ w i ≤ ε ∧ 2 ≤ N i ∧ l₀ ≤ N i*w i*w i^2 ∧
-      (w i ≤ 1/2 → Scale (N i) (w i) (τ i) Λ) := fun ε hε => by
-    filter_upwards [tN.eventually (width_window hr hε hW), ((cube_limit hW).comp tN).eventually
-      (Icc_mem_nhds (show l₀ < r^3 from half_lt_self hr3) (lt_add_one _)),
-      hτ0.eventually (gt_mem_nhds zero_lt_one)] with i h1 h2 h3
-    simp only [Function.comp, eW] at h1 h2
-    have e : (N i:ℝ)*w i^3 = N i*w i*w i^2 := by ring
-    rw [e] at h2
-    exact ⟨h1.2.1, h1.2.2.1, h1.1, h2.1, fun hle => ⟨h1.2.1, hle, h1.2.2.2.1, hτ i, h3.le, h2.2⟩⟩
-  have rowV : ∀ ε > 0, ∀ᶠ i in atTop, 0 < v i ∧ v i ≤ ε ∧ 2 ≤ β i ∧
-      (v i ≤ 1/2 → Scale (β i) (v i) (σ i) Λ) := fun ε hε => by
-    filter_upwards [tβ.eventually (width_window hr hε hV), ((cube_limit hV).comp tβ).eventually
-      (Icc_mem_nhds (show l₀ < r^3 from half_lt_self hr3) (lt_add_one _)),
-      hσ0.eventually (gt_mem_nhds zero_lt_one)] with i h1 h2 h3
-    simp only [Function.comp, eV] at h1 h2
-    have e : (β i:ℝ)*v i^3 = β i*v i*v i^2 := by ring
-    rw [e] at h2
-    exact ⟨h1.2.1, h1.2.2.1, h1.1, fun hle => ⟨h1.2.1, hle, h1.2.2.2.1, hσ i, h3.le, h2.2⟩⟩
-  have hw1 : 0 < min w₀ (1/2) := by positivity
-  let e := 1/(32*(1 + C*Λ/(a*l₀)))
-  have he : 0 < e := by positivity
-  let B := 8*C/e + 4*C + 12*C*Λ + Λ + 1
-  have hB : 0 < B := by positivity
-  let M := 9*(2*C+2)
-  have hM : 0 < M := by positivity
+  have hΛ : 0 ≤ r^3+1 := by positivity
+  have hl : 0 < r^3/2 := by positivity
+  have hB := lossSize_pos hC ha hΛ hl
+  have rowW := fun ε (hε : 0 < ε) => rows_along hN hr hw hτ hτ0 hε
+  have rowV := fun ε (hε : 0 < ε) => rows_along hβ hr hv hσ hσ0 hε
   refine tendsto_order.mpr ⟨fun b hb => ?_, fun b hb => ?_⟩
-  · filter_upwards [rowW _ hw1] with i ⟨p, h2, h4, _, hsc⟩
-    obtain ⟨h2, h2'⟩ := le_min_iff.mp h2
-    have hsc := hsc h2'
-    obtain ⟨R, Z, H⟩ := hctl (N i) h4 (w i) p h2 hsc.one
-    obtain ⟨g1, g2⟩ := H.hindsight_ge h.h1 p hC ha (hc i) (hK i).meas (hτ i)
-    have hpos : 0 < meanHindsight f (c i) := (mul_pos ha (pow_pos p 2)).trans_le g1
-    exact hb.trans_le ((one_le_div hpos).mpr g2)
-  let η := (b-1)/2*(a*l₀)/3
-  have hη : 0 < η := by have := sub_pos.mpr hb; positivity
-  let q := η/(B*M)
-  have hq : 0 < q := by positivity
-  let δ := min 1 (η*q*(a*l₀)/(B*(B*M)))
-  have hδ : 0 < δ := by positivity
-  let t := η/(6 + 5*B/q)
-  have ht : 0 < t := by positivity
+  · filter_upwards [rowW _ hw₀] with i ⟨h2, h4, _, hsc⟩
+    obtain ⟨R, Z, H⟩ := hctl (N i) h4 (w i) hsc.pos h2 hsc.one
+    obtain ⟨g1, g2⟩ := H.hindsight_ge h.h1 hsc.pos hC ha (hc i) (hK i).meas (hτ i)
+    exact hb.trans_le ((one_le_div ((mul_pos ha (pow_pos hsc.pos 2)).trans_le g1)).mpr g2)
+  obtain ⟨q, δ, t, hq, hδ, ht, hsum⟩ := small_total hB (M := 9*(2*C+2)) (by positivity)
+    (A := a*(r^3/2)) (by positivity) (η := (b-1)/2*(a*(r^3/2))/3)
+    (by have := sub_pos.mpr hb; positivity) (p := 6) (u := 5) (by norm_num) (by norm_num)
   obtain ⟨G, κ, ρ, hκ, hρ, hset⟩ := settle_family h hne hr (ι := Bool)
     (w := fun i => cond i W V) (fun i => by cases i <;> assumption) (half_pos hδ) ht
   have hset₁ := tN.eventually (hset true)
   have hset₂ := tβ.eventually (hset false)
   have hcr := tβ.eventually (cross_likely h hne hr hV (half_pos hδ) ht ht)
-  have hmin : 0 < min (min w₀ (1/2)) (min ρ (δ/2)) := by positivity
-  filter_upwards [rowW _ hw1, rowV _ hmin, hset₁, hset₂, hcr, hτ0.eventually (gt_mem_nhds hκ),
-    hσ0.eventually (gt_mem_nhds hκ)] with i ⟨p, h2, h4, h5, hsc⟩ ⟨p', h2', h4', hsc'⟩ s1 s2 s3 k1 k2
-  obtain ⟨h2, h3⟩ := le_min_iff.mp h2
+  filter_upwards [rowW _ hw₀, rowV (min w₀ (min ρ (δ/2))) (by positivity), hset₁, hset₂, hcr,
+    hτ0.eventually (gt_mem_nhds hκ), hσ0.eventually (gt_mem_nhds hκ)]
+    with i ⟨h2, h4, h5, hsc⟩ ⟨h2', h4', _, hsc'⟩ s1 s2 s3 k1 k2
   obtain ⟨h2', h3'⟩ := le_min_iff.mp h2'
-  obtain ⟨h2', h6⟩ := le_min_iff.mp h2'
   obtain ⟨h7, h8⟩ := le_min_iff.mp h3'
   dsimp only [cond] at s1 s2
   rw [eW] at s1
   rw [eV] at s2 s3
-  have hsc := hsc h3
-  have hsc' := hsc' h6
-  obtain ⟨R, Z, H⟩ := hctl (N i) h4 (w i) p h2 hsc.one
-  obtain ⟨R', Z', H'⟩ := hctl (β i) h4' (v i) p' h2' hsc'.one
-  obtain ⟨g1, g2⟩ := H.hindsight_ge h.h1 p hC ha (hc i) (hK i).meas (hτ i)
+  obtain ⟨R, Z, H⟩ := hctl (N i) h4 (w i) hsc.pos h2 hsc.one
+  obtain ⟨R', Z', H'⟩ := hctl (β i) h4' (v i) hsc'.pos h2' hsc'.one
+  obtain ⟨g1, g2⟩ := H.hindsight_ge h.h1 hsc.pos hC ha (hc i) (hK i).meas (hτ i)
   have := sampleLaw_prob h.h1 (N i)
-  have hBX := halves_env H H' h.h1 hC ha hsc hsc' (hs i) (hc i) (hd i) (hm i) (e := e) rfl (hK i)
-    hΛ hl h5
+  have hBX := halves_env H H' h.h1 hC ha hsc hsc' (hs i) (hc i) (hd i) (hm i) (hK i) hΛ hl h5
   have full : (sampleLaw f (N i)).real (unsettled f (c i) (fun k => G (m i k*v i)) δ t) ≤ t := by
     refine (measureReal_mono ?_).trans (s1 _ _ (hc i) (hτ i) k1.le (fun k => m i k*v i)
       fun k => (hm i k).trans h7)
@@ -107,39 +68,8 @@ theorem halves_along {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x �
   have g3 := halves_regret H H' h.h1 hC ha hsc hsc' (hs i) (hc i) (hd i) (hm i) (hK i) hl h5 hB hBX
     hδ ht hq h8 full (s2 _ _ (hd i) (hσ i) k2.le (fun j => j*v i) fun k => by
       rw [sub_self, abs_zero]; exact hρ.le) (s3 _ _ (hd i) hsc'.small)
-  have hpos : 0 < meanHindsight f (c i) := (mul_pos ha (pow_pos p 2)).trans_le g1
-  have hs0 : 0 < N i*w i := zero_lt_one.trans_le hsc.one
-  rw [div_lt_iff₀ hpos]
-  change N i*w i*(meanChoice f (c i) (K i) - meanHindsight f (c i)) ≤ _ at g3
-  change a*w i^2 ≤ meanHindsight f (c i) at g1
-  have e1 : 6*t + B*(q*M + (5*t + B*M/(a*l₀/δ^2))/q) ≤ (b-1)/2*(a*l₀) := by
-    have u1 : B*(q*M) = η := by simp only [q]; field_simp
-    have u2 : 6*t + B*(5*t/q) = η := by
-      simp only [t]; field_simp
-    have u3 : B*(B*M/(a*l₀/δ^2)/q) ≤ η := by
-      have d1 : δ ≤ 1 := min_le_left _ _
-      have d2 : δ ≤ η*q*(a*l₀)/(B*(B*M)) := min_le_right _ _
-      rw [le_div_iff₀ (by positivity)] at d2
-      have d3 : δ^2 ≤ δ := by nlinarith
-      have e2 : B*(B*M/(a*l₀/δ^2)/q) = δ^2*(B*(B*M))/(q*(a*l₀)) := by field_simp
-      rw [e2, div_le_iff₀ (by positivity)]
-      have := mul_le_mul_of_nonneg_right d3 (show 0 ≤ B*(B*M) by positivity)
-      linarith
-    have e3 : 6*t + B*(q*M + (5*t + B*M/(a*l₀/δ^2))/q) =
-        B*(q*M) + (6*t + B*(5*t/q)) + B*(B*M/(a*l₀/δ^2)/q) := by ring
-    have e4 : (b-1)/2*(a*l₀) = η + η + η := by simp only [η]; ring
-    rw [e3, e4]; linarith
-  have h6 : a*l₀ ≤ N i*w i*meanHindsight f (c i) := by
-    calc _ ≤ a*(N i*w i*w i^2) := by gcongr
-      _ = N i*w i*(a*w i^2) := by ring
-      _ ≤ _ := by gcongr
-  have h7 : N i*w i*(meanChoice f (c i) (K i) - meanHindsight f (c i)) ≤
-      N i*w i*((b-1)/2*meanHindsight f (c i)) := by
-    refine (g3.trans e1).trans ?_
-    have := mul_le_mul_of_nonneg_left h6 (show 0 ≤ (b-1)/2 by linarith)
-    linarith
-  have h8 := le_of_mul_le_mul_left h7 hs0
-  nlinarith [mul_pos (sub_pos.mpr hb) hpos]
+  exact ratio_lt (zero_lt_one.trans_le hsc.one) ha hb hl h5 g1
+    (g3.trans (hsum.trans_eq (by ring)))
 
 /-- **Two halves of the sample pick the number of bins as well as hindsight.** Draw n observations
 independently from a positive nonconstant C¹ density f on [0,1], and let n^(1/3) w → r > 0. For

@@ -136,22 +136,110 @@ theorem half_count (hv0 : 0 < v) (k : Numbers w) : k*w ≤ 2*(m k*v) := by
   have h2 : (1:ℝ) ≤ (m k : ℕ) := by exact_mod_cast (m k).2.1
   nlinarith
 
+/-- The size of the errors against the loss. -/
+def errRate (C a Λ l₀ : ℝ) : ℝ := 1/(32*(1 + C*Λ/(a*l₀)))
+
+/-- The factor in the bound for all corrected gaps. -/
+def errSize (C a Λ l₀ : ℝ) : ℝ := 2*C/errRate C a Λ l₀ + Λ + C + 2
+
 include H H' h hC ha hw hv hs hc hd hm in
-/-- The loss of the choice by two halves. -/
-theorem halves_env {e : ℝ} (hedef : e = 1/(32*(1 + C*Λ/(a*l₀)))) (hK : HalvesChoice c d s m K) (hΛ : 0 ≤ Λ) (hl : 0 < l₀) (hlow : l₀ ≤ n*w*w^2) :
-    ∀ᵐ X ∂sampleLaw f n, n*w*listLoss f c (K X) X ≤
-      (8*C/e + 4*C + 12*C*Λ + Λ + 1)*envs w v Z Z' s X := by
-  have he : 0 < e := by rw [hedef]; positivity
+/-- The gap of every fit minus its correction, with the common term apart. -/
+theorem corrected_env (hΛ : 0 ≤ Λ) (hl : 0 < l₀) (hlow : l₀ ≤ n*w*w^2) :
+    ∀ᵐ X ∂sampleLaw f n, ∀ k, |n*w*(gapOf f X (cutBins (c k X)) -
+      b*v/(n*w)*splitGap (d (m k)) (part₁ s X) (part₂ s X)) - 2*(n*w*R X)| ≤
+        errSize C a Λ l₀*envs w v Z Z' s X + n*w*listLoss f c k X/2 := by
+  let e := errRate C a Λ l₀
+  have he : 0 < e := by simp only [e, errRate]; positivity
   have := sampleLaw_prob h b
   have hw0 := hw.pos
   have hv0 := hv.pos
   have hs0 : 0 < n*w := zero_lt_one.trans_le hw.one
+  have hs1 : 0 < b*v := zero_lt_one.trans_le hv.one
   obtain ⟨S, hS, hsplit⟩ := H'.split_le h hC hv hd he
   have P := parts_law (n := n) h hs
   have P₁ : MeasurePreserving (part₁ s) (sampleLaw f n) (sampleLaw f b) :=
     measurePreserving_fst.comp P
   have P₂ : MeasurePreserving (part₂ s) (sampleLaw f n) (sampleLaw f b) :=
     measurePreserving_snd.comp P
+  have he1 : e ≤ 1/32 :=
+    one_div_le_one_div_of_le (by norm_num) (by linarith [show 0 ≤ C*Λ/(a*l₀) by positivity])
+  have he2 : e*(16*(C*Λ/(a*l₀))) + 16*e = 1/2 := by simp only [e, errRate]; field_simp; ring
+  filter_upwards [H.dev_le h hw0 hC hc he, P₁.quasiMeasurePreserving.ae hS,
+    P₂.quasiMeasurePreserving.ae hS] with X h1 h4 h5 k
+  have h6 := hsplit _ h4 _ h5
+  set Y := env v Z' (part₁ s X) + env v Z' (part₂ s X) with hY
+  have hY2 : 2 ≤ Y := by linarith [env_ge H' hv (part₁ s X), env_ge H' hv (part₂ s X)]
+  have hz : 0 ≤ n*w*Z X := mul_nonneg hs0.le (H.nonneg X)
+  -- the correction is small against the loss
+  have few : 4*C*(b*v/((m k:ℕ):ℝ)^2) ≤ 16*(C*Λ/(a*l₀))*(n*w*listLoss f c k X) := by
+    have hk0 : (0:ℝ) < (k:ℕ) := by exact_mod_cast k.2.1
+    have hm0 : (0:ℝ) < (m k:ℕ) := by exact_mod_cast (m k).2.1
+    have q1 := H.low X k (c k X) ((hc.near k X).wide.cuts hw0)
+    have q2 : b*v/((m k:ℕ):ℝ)^2 ≤ 4*Λ/(k*w)^2 := by
+      rw [div_le_div_iff₀ (by positivity) (by positivity)]
+      have := pow_le_pow_left₀ (by positivity) (half_count hm hv0 k) 2
+      calc b*v*(k*w)^2 ≤ b*v*(2*(m k*v))^2 := by gcongr
+        _ = 4*(b*v*v^2)*((m k:ℕ):ℝ)^2 := by ring
+        _ ≤ _ := by gcongr; exact hv.bound
+    have q3 : a*l₀/(k*w)^2 ≤ n*w*listLoss f c k X := by
+      calc _ ≤ a*(n*w*w^2)/(k*w)^2 := by gcongr
+        _ = n*w*(a/((k:ℕ):ℝ)^2) := by field_simp
+        _ ≤ _ := mul_le_mul_of_nonneg_left q1 hs0.le
+    calc _ ≤ 4*C*(4*Λ/(k*w)^2) := by gcongr
+      _ = 16*(C*Λ/(a*l₀))*(a*l₀/(k*w)^2) := by field_simp; ring
+      _ ≤ _ := by gcongr
+  have pen : b*v*|splitGap (d (m k)) (part₁ s X) (part₂ s X)| ≤
+      2*(C/e*Y) + e*(4*Λ + 2*C*Y) + e*(16*(C*Λ/(a*l₀)))*(n*w*listLoss f c k X) := by
+    refine (h6 (m k)).trans ?_
+    have := mul_le_mul_of_nonneg_left few he.le
+    have r1 : 2*C/e*Y = 2*(C/e*Y) := by ring
+    linarith
+  have dv : n*w*|dev f R c k X| ≤ C/e*(n*w*Z X) + e*(n*w*listLoss f c k X) + e*Λ := by
+    refine (mul_le_mul_of_nonneg_left (h1 k) hs0.le).trans ?_
+    have := mul_le_mul_of_nonneg_left hw.bound he.le
+    linarith
+  have l0 : 0 ≤ n*w*listLoss f c k X := mul_nonneg hs0.le (histLoss_nonneg _ _ _)
+  have d1 := scaled_abs hs0 dv
+  have d3 := scaled_abs hs1 pen
+  have e0 : n*w*(gapOf f X (cutBins (c k X)) -
+      b*v/(n*w)*splitGap (d (m k)) (part₁ s X) (part₂ s X)) - 2*(n*w*R X) =
+      2*(n*w*dev f R c k X) - b*v*splitGap (d (m k)) (part₁ s X) (part₂ s X) := by
+    have := hs0.ne'
+    have e1 : ∀ x y : ℝ, n*w*(x - b*v/(n*w)*y) = n*w*x - b*v*y := fun x y => by
+      rw [mul_sub, ← mul_assoc, mul_div_cancel₀ _ this]
+    rw [e1]; unfold dev; ring
+  rw [e0]
+  set q := e*(16*(C*Λ/(a*l₀)))
+  set L := n*w*listLoss f c k X
+  have eK : q*L + 16*(e*L) = L/2 := by linear_combination L*he2
+  have pK : 0 ≤ e*L := by positivity
+  have pe1 : e*Λ ≤ 1/32*Λ := mul_le_mul_of_nonneg_right he1 hΛ
+  have pe2 : e*(C*Y) ≤ 1/32*(C*Y) := mul_le_mul_of_nonneg_right he1 (by positivity)
+  generalize hz' : n*w*Z X = z at *
+  have hE : envs w v Z Z' s X = z + 1 + Y := by rw [← hz']; rfl
+  have t1 : 0 ≤ C*z := by positivity
+  have t3 : 0 ≤ Λ*(z+Y) := by positivity
+  have t4 : 0 ≤ C*Y := by positivity
+  have t5 : 0 ≤ C/e := by positivity
+  have e9 : errSize C a Λ l₀*(z+1+Y) = 2*(C/e*z) + 2*(C/e) + 2*(C/e*Y) + Λ*(z+Y) + Λ +
+      C*z + C + C*Y + 2*(z+1+Y) := by simp only [errSize]; ring
+  rw [hE, e9, abs_le]
+  constructor <;> linarith [d1.1, d1.2, d3.1, d3.2]
+
+/-- The factor in the bound for the loss of the choice. -/
+def lossSize (C a Λ l₀ : ℝ) : ℝ := 3*C*(1 + 4*Λ) + 4*errSize C a Λ l₀
+
+include hC ha in
+theorem lossSize_pos (hΛ : 0 ≤ Λ) (hl : 0 < l₀) : 0 < lossSize C a Λ l₀ := by
+  unfold lossSize errSize errRate; positivity
+
+/-- One member of the list has a small loss. -/
+theorem exists_low (H : Control f n w C a R Z) (h : H1Density f) (hC : 0 < C) (hw : Scale n w τ Λ)
+    (hc : Fits w τ c) (hΛ : 0 ≤ Λ) (hge : ∀ X, env w Z X ≤ envs w v Z Z' s X) :
+    ∃ o : Numbers w, ∀ᵐ X ∂sampleLaw f n,
+      n*w*listLoss f c o X ≤ C*(1 + 4*Λ)*envs w v Z Z' s X := by
+  have hw0 := hw.pos
+  have hs0 : 0 < n*w := zero_lt_one.trans_le hw.one
   let o : Numbers w := ⟨⌊1/w⌋₊, Nat.le_floor (by
     rw [Nat.cast_one, le_div_iff₀ hw0]; linarith [hw.le]), by
     have := Nat.floor_le (show 0 ≤ 1/w by positivity)
@@ -163,92 +251,45 @@ theorem halves_env {e : ℝ} (hedef : e = 1/(32*(1 + C*Λ/(a*l₀)))) (hK : Halv
     have h1 : 1/w/2 ≤ ((o:ℕ):ℝ) := by linarith
     calc _ ≤ 1/(1/w/2)^2 := by gcongr
       _ = _ := by field_simp; norm_num
-  filter_upwards [H.dev_le h hw0 hC hc he, H.loss_le h hw0 hC hc, H.all,
-    P₁.quasiMeasurePreserving.ae hS, P₂.quasiMeasurePreserving.ae hS] with X h1 h2 h3 h4 h5
-  have h6 := hsplit _ h4 _ h5
-  set Y := env v Z' (part₁ s X) + env v Z' (part₂ s X) with hY
-  have hY2 : 2 ≤ Y := by linarith [env_ge H' hv (part₁ s X), env_ge H' hv (part₂ s X)]
+  refine ⟨o, ?_⟩
+  filter_upwards [H.loss_le h hw0 hC hc] with X h2
   have hz : 0 ≤ n*w*Z X := mul_nonneg hs0.le (H.nonneg X)
-  -- the correction is small against the loss
-  have few : ∀ k : Numbers w, 4*C*(b*v/((m k:ℕ):ℝ)^2) ≤ 16*(C*Λ/(a*l₀))*(n*w*listLoss f c k X) :=
-    fun k => by
-      have hk0 : (0:ℝ) < (k:ℕ) := by exact_mod_cast k.2.1
-      have hm0 : (0:ℝ) < (m k:ℕ) := by exact_mod_cast (m k).2.1
-      have q1 := (h3 k (c k X) τ k.2.1 k.2.2 (hc.near k X)).2.1
-      have q2 : b*v/((m k:ℕ):ℝ)^2 ≤ 4*Λ/(k*w)^2 := by
-        rw [div_le_div_iff₀ (by positivity) (by positivity)]
-        have := pow_le_pow_left₀ (by positivity) (half_count hm hv0 k) 2
-        calc b*v*(k*w)^2 ≤ b*v*(2*(m k*v))^2 := by gcongr
-          _ = 4*(b*v*v^2)*((m k:ℕ):ℝ)^2 := by ring
-          _ ≤ _ := by gcongr; exact hv.bound
-      have q3 : a*l₀/(k*w)^2 ≤ n*w*listLoss f c k X := by
-        calc _ ≤ a*(n*w*w^2)/(k*w)^2 := by gcongr
-          _ = n*w*(a/((k:ℕ):ℝ)^2) := by field_simp
-          _ ≤ _ := mul_le_mul_of_nonneg_left q1 hs0.le
-      calc _ ≤ 4*C*(4*Λ/(k*w)^2) := by gcongr
-        _ = 16*(C*Λ/(a*l₀))*(a*l₀/(k*w)^2) := by field_simp; ring
-        _ ≤ _ := by gcongr
-  have pen : ∀ k : Numbers w, b*v*|splitGap (d (m k)) (part₁ s X) (part₂ s X)| ≤
-      2*C/e*Y + e*(4*Λ + 2*C*Y) + e*(16*(C*Λ/(a*l₀)))*(n*w*listLoss f c k X) := fun k => by
-    refine (h6 (m k)).trans ?_
-    have := mul_le_mul_of_nonneg_left (few k) he.le
-    linarith
-  have he1 : e ≤ 1/32 := by
-    rw [hedef]
-    exact one_div_le_one_div_of_le (by norm_num) (by linarith [show 0 ≤ C*Λ/(a*l₀) by positivity])
-  have he2 : e*(16*(C*Λ/(a*l₀))) + 16*e = 1/2 := by rw [hedef]; field_simp; ring
-  have bst := mul_le_mul_of_nonneg_left (hK.best X o) hs0.le
-  have ep : ∀ k, n*w*(score X (cutBins (c k X)) +
-      b*v/(n*w)*splitGap (d (m k)) (part₁ s X) (part₂ s X)) =
-      n*w*score X (cutBins (c k X)) + b*v*splitGap (d (m k)) (part₁ s X) (part₂ s X) := fun k => by
-    have := hs0.ne'
-    rw [mul_add, ← mul_assoc, mul_div_cancel₀ _ this]
-  rw [ep, ep] at bst
-  have dv : ∀ k, n*w*|dev f R c k X| ≤ C/e*(n*w*Z X) + e*(n*w*listLoss f c k X) + e*Λ := fun k => by
-    refine (mul_le_mul_of_nonneg_left (h1 k) hs0.le).trans ?_
-    have := mul_le_mul_of_nonneg_left hw.bound he.le
-    linarith
   have lo : n*w*listLoss f c o X ≤ C*(1 + n*w*Z X + 4*Λ) := by
     calc _ ≤ n*w*(C*(τ + Z X + 1/((o:ℕ):ℝ)^2)) := mul_le_mul_of_nonneg_left (h2 o) hs0.le
       _ ≤ n*w*(C*(τ + Z X + 4*w^2)) := by gcongr
       _ = C*(n*w*τ + n*w*Z X + 4*(n*w*w^2)) := by ring
       _ ≤ _ := by gcongr; exacts [hw.small, hw.bound]
-  have lk0 : 0 ≤ n*w*listLoss f c (K X) X := mul_nonneg hs0.le (histLoss_nonneg _ _ _)
-  have lo0 : 0 ≤ n*w*listLoss f c o X := mul_nonneg hs0.le (histLoss_nonneg _ _ _)
-  have hs1 : 0 < b*v := zero_lt_one.trans_le hv.one
-  have d1 := (scaled_abs hs0 (dv (K X))).2
-  have d2 := (scaled_abs hs0 (dv o)).1
-  have d3 := (scaled_abs hs1 (pen (K X))).1
-  have d4 := (scaled_abs hs1 (pen o)).2
-  have hreg : n*w*listLoss f c (K X) X - n*w*listLoss f c o X = n*w*score X (cutBins (c (K X) X)) -
-      n*w*score X (cutBins (c o X)) + 2*(n*w*dev f R c (K X) X) - 2*(n*w*dev f R c o X) := by
-    unfold dev gapOf listLoss; ring
-  set q := e*(16*(C*Λ/(a*l₀))) with hq
-  set LK := n*w*listLoss f c (K X) X
-  set LO := n*w*listLoss f c o X
-  have hq0 : 0 ≤ q := by positivity
-  have eK : q*LK + 16*(e*LK) = LK/2 := by linear_combination LK*he2
-  have eO : q*LO + 16*(e*LO) = LO/2 := by linear_combination LO*he2
-  have pK : 0 ≤ e*LK := by positivity
-  have pO : 0 ≤ e*LO := by positivity
-  have pe1 : e*Λ ≤ 1/32*Λ := mul_le_mul_of_nonneg_right he1 hΛ
-  have pe2 : e*(C*Y) ≤ 1/32*(C*Y) := mul_le_mul_of_nonneg_right he1 (by positivity)
-  generalize hz' : n*w*Z X = z at *
-  have hE : envs w v Z Z' s X = z + 1 + Y := by rw [← hz']; rfl
-  have t4 : 0 ≤ C*Y := by positivity
-  have k1 : LK ≤ 3*LO + 8*(C/e*Y) + 8*(C/e*z) + Λ + C*Y := by
-    have r1 : 2*C/e*Y = 2*(C/e*Y) := by ring
-    rw [r1] at d3 d4
-    linarith
-  rw [hE]
-  refine k1.trans ?_
-  have t1 : 0 ≤ C*z := by positivity
-  have t2 : 0 ≤ C*Λ*(z+Y) := by positivity
-  have t3 : 0 ≤ Λ*(z+Y) := by positivity
-  have t5 : 0 ≤ C/e := by positivity
-  have e9 : (8*C/e + 4*C + 12*C*Λ + Λ + 1)*(z+1+Y) = 8*(C/e*z) + 8*(C/e) + 8*(C/e*Y) + 4*(C*z) +
-      4*C + 4*(C*Y) + 12*(C*Λ*(z+Y)) + 12*(C*Λ) + Λ*(z+Y) + Λ + (z+1+Y) := by ring
-  rw [e9]
+  have h3 := hge X
+  unfold env at h3
+  calc _ ≤ C*(1 + n*w*Z X + 4*Λ) := lo
+    _ ≤ C*((1 + 4*Λ)*envs w v Z Z' s X) := by
+        gcongr
+        nlinarith [mul_nonneg hΛ hz]
+    _ = _ := by ring
+
+/-- From a small regret against one member of the list to a bound for the loss. -/
+theorem loss_of_regret {LK LO gK gO r P E A : ℝ} (hreg : LK - LO ≤ gK - gO)
+    (hK : |gK - r| ≤ P*E + LK/2) (hO : |gO - r| ≤ P*E + LO/2) (hLO : LO ≤ A*E) :
+    LK ≤ (3*A + 4*P)*E := by
+  have h1 := (abs_le.mp hK).2
+  have h2 := (abs_le.mp hO).1
   linarith
+
+include H H' hw hv in
+theorem envs_ge (X : Fin n → ℝ) : env w Z X ≤ envs w v Z Z' s X ∧ 3 ≤ envs w v Z Z' s X := by
+  unfold envs
+  constructor <;>
+    linarith [env_ge H hw X, env_ge H' hv (part₁ s X), env_ge H' hv (part₂ s X)]
+
+include H H' h hC ha hw hv hs hc hd hm in
+/-- The loss of the choice by two halves. -/
+theorem halves_env (hK : HalvesChoice c d s m K) (hΛ : 0 ≤ Λ) (hl : 0 < l₀) (hlow : l₀ ≤ n*w*w^2) :
+    ∀ᵐ X ∂sampleLaw f n, n*w*listLoss f c (K X) X ≤ lossSize C a Λ l₀*envs w v Z Z' s X := by
+  have hs0 : 0 < n*w := zero_lt_one.trans_le hw.one
+  obtain ⟨o, ho⟩ := exists_low H h hC hw hc hΛ fun X => (envs_ge (s := s) H H' hw hv X).1
+  filter_upwards [corrected_env H H' h hC ha hw hv hs hc hd hm hΛ hl hlow, ho] with X h1 h2
+  refine (loss_of_regret ?_ (h1 (K X)) (h1 o) h2).trans_eq (by unfold lossSize; ring)
+  have := mul_le_mul_of_nonneg_left (hK.best X o) hs0.le
+  unfold gapOf listLoss; linarith
 
 end OracleCount.CountCurve

@@ -27,6 +27,8 @@ structure Control (f : ℝ → ℝ) (n : ℕ) (w C a : ℝ) (R Z : (Fin n → �
     NearBest w τ X c → (gapOf f X (cutBins c)/2 - R X)^2 ≤
       Z X * (C*histLoss f X (cutBins c) + C*w^2) ∧
     a/k^2 ≤ histLoss f X (cutBins c) ∧ histLoss f X (cutBins c) ≤ C*(τ + Z X + 1/k^2)
+  /-- Any k bins have a loss of at least a/k². -/
+  low : ∀ (X : Fin n → ℝ) (k : ℕ) (c : Fin (k+1) → ℝ), BinNumber.Cuts c → a/k^2 ≤ histLoss f X (cutBins c)
   /-- The noise in the mean of any step function g, also one that comes from other data. -/
   other : ∀ᵐ X ∂sampleLaw f n, ∀ (k : ℕ) (c : Fin (k+1) → ℝ) (g : Fin k → ℝ), WideCuts w c →
     (∑ i, g i * massErr f X (c i.castSucc) (c i.succ) - R X)^2 ≤ Z X * (C*stepLoss f c g + C*w^2)
@@ -173,7 +175,7 @@ theorem control {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Ic
   obtain ⟨Z, hZm, hZ0, hZi, hZe, hZa⟩ := hcell n hn w hw hw1 hnw m (1/m) r1 r2 hmr
   rw [H.law_ext] at hZi hZe hZa
   have hn0 : 0 < n := by omega
-  refine ⟨common (ext f) m (1/m), Z, ?_, ?_, hZm, hZ0, hZi, hZe.trans ?_, ?_, ?_⟩
+  refine ⟨common (ext f) m (1/m), Z, ?_, ?_, hZm, hZ0, hZi, hZe.trans ?_, ?_, fun X k c hC => ?_, ?_⟩
   · exact Finset.measurable_sum _ fun j _ => (massErr_meas _ _).const_mul _
   · refine integrable_finsetSum _ fun j hj => Integrable.const_mul ?_ _
     have hj' : (j:ℝ)+1 ≤ m := by exact_mod_cast Finset.mem_range.mp hj
@@ -205,6 +207,9 @@ theorem control {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Ic
       rw [show 136*L^2/(k:ℝ)^2 = 136*L^2*(1/k^2) by ring]
       nlinarith [mul_nonneg hL2 t0, mul_nonneg hL2 z0, mul_nonneg hL2 k0, mul_nonneg hD.le t0,
         mul_nonneg hD.le z0, mul_nonneg hD.le k0]
+  · have e2 := loss_lower hf hs hC X
+    rw [GeneralPilot.histLoss_ext] at e2
+    exact e2
   · filter_upwards [hZa] with X ⟨M, hM, hMZ⟩ k c g hc
     have hC := hc.cuts hw
     have e1 := heights_sq hw r1 r2 hmr hc hf hL0 hL hM g
