@@ -443,3 +443,8 @@ globs = ["BestWidth", "BestWidth.+"]
 name = "RmgGap"
 srcDir = "oracle/lean"
 globs = ["RmgGap.+"]
+
+[[lean_lib]]
+name = "MenuSharp"
+srcDir = "oracle/lean"
+globs = ["MenuSharp.+"]
