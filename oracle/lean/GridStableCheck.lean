@@ -330,6 +330,10 @@ open OracleCount.GridCone
 #check stable_toll_band
 #check StableTollBand
 #check noJump_iff_stableTollBand
+#check Route.toll_core_eq
+#check Route.toll_core_loss
+#check stable_toll_core_margin
+#check noJump_iff_stableTollCore
 #check Route.tollSpan_strip
 #print scaleLoss
 #print priceGain
@@ -2713,3 +2717,18 @@ open OracleCount.GridCone
 #print axioms Route.toll_average_le
 #print axioms Route.toll_average_nonneg
 #print axioms Route.toll_trim
+
+#print axioms Route.toll_core_eq
+#print axioms tollCore.eq
+#print axioms tollCore.compare
+#print axioms tollCoreBand.compare
+#print axioms tollCoreBand.mono
+#print axioms Route.toll_capped
+#print axioms Route.toll_core_loss
+#print axioms StableTollCore.stableTollBand
+#print axioms noJump_iff_stableTollCore
+#print axioms Route.toll_core_margin
+#print axioms stable_toll_core_margin
+#print axioms Route.toll_pair_core
+#print axioms Route.toll_pair_core_mono
+#print axioms StableTollBand.stableTollCore

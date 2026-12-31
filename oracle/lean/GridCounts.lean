@@ -132,6 +132,11 @@ public import GridCounts.StableTollBandTest
 public import GridCounts.StableTollBandNecessary
 public import GridCounts.StableTollBandPins
 public import GridCounts.StableTollBandCriterion
+public import GridCounts.StableTollCore
+public import GridCounts.StableTollCoreBound
+public import GridCounts.StableTollCoreTest
+public import GridCounts.StableTollCoreMargin
+public import GridCounts.StableTollCoreCriterion
 public import GridCounts.StableScaleProfile
 public import GridCounts.StableLongBridgeSigned
 public import GridCounts.StablePriceAttackSigned
