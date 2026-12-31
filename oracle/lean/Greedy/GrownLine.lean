@@ -267,7 +267,8 @@ theorem quad_compare_small (hX : X ≠ []) (hs : s = lsScore ∨ s = logScore)
     simp only [scoreGain, logScore_mass hX] at a2
     have a3 : mass l d*Real.log (height l d) + mass d r*Real.log (height d r) -
         mass l r*Real.log (height l r) ≤ 1/η*quad l c r :=
-      le_of_mul_le_mul_left (a := 2*(X.length:ℝ)) (by linarith) (by positivity)
+      le_of_mul_le_mul_left (a := 2*(X.length:ℝ))
+        (by rw [show 2/η*quad l c r = 2*(1/η*quad l c r) by ring] at a2; linarith) (by positivity)
     have ent {h v : ℝ} (h0 : 0 ≤ h) (hv : 0 < v) :
         (√h-√v)^2 ≤ h*Real.log h - h*Real.log v - h + v := by
       obtain ⟨a, ha, rfl⟩ : ∃ a, 0 ≤ a ∧ a^2 = h := ⟨√h, Real.sqrt_nonneg _, Real.sq_sqrt h0⟩
@@ -296,7 +297,7 @@ theorem quad_compare_small (hX : X ≠ []) (hs : s = lsScore ∨ s = logScore)
       rw [← m1, ← m2] at m4
       rw [← m1, ← m2, ← m3]
       rw [← m3] at m4
-      linear_combination (-(Real.log u) - 1) * m4 + 2*Real.log u*m4
+      linear_combination (Real.log u + 1) * m4
     have small {y w : ℝ} (hy : 0 ≤ y) (hw : 0 < w) (hq : quad l c r ≤ η*w)
         (h : (√y-√u)^2*w ≤ 1/η*quad l c r) : y ≤ (√H+1)^2 := by
       have k1 : 1/η*quad l c r ≤ w := by
