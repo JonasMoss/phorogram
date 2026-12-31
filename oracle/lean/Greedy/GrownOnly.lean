@@ -156,33 +156,40 @@ theorem RiskGe.le_of {n : ℕ} {R R' : ℝ} {Q Q' : ∀ X : List ℝ, Cut X → 
   filter_upwards [h2, h2', he] with Y a a' ⟨l, r, T, hR, hQ, hQ'⟩
   exact (a l r T hR hQ).trans (a' l r T hR hQ')
 
-/-- The best pruning of a full tree grown by one of the two scores. -/
-def BestCart (f : ℝ → ℝ) {X : List ℝ} (A : Rule X) (l : Cut X) (P : Tree X) (r : Cut X) : Prop :=
-  ∃ s, (s = lsScore ∨ s = logScore) ∧ ∃ T, Grown A (scoreGain s) l T r ∧ BestPruning f l P T r
+/-- The best pruning of a full tree grown with the score s. -/
+def BestCart (f : ℝ → ℝ) {X : List ℝ} (s : Cut X → Cut X → ℝ) (A : Rule X) (l : Cut X) (P : Tree X)
+    (r : Cut X) : Prop :=
+  ∃ T, Grown A (scoreGain s) l T r ∧ BestPruning f l P T r
 
-theorem BestCart.fit {X : List ℝ} {A : Rule X} {l r : Cut X} {P : Tree X}
-    (h : BestCart f A l P r) (lam : ℝ) : CartFit f lam A l P r := by
-  obtain ⟨s, hs, T, hT, hP⟩ := h
+theorem BestCart.fit {X : List ℝ} {s : Cut X → Cut X → ℝ} {A : Rule X} {l r : Cut X} {P : Tree X}
+    (h : BestCart f s A l P r) (hs : s = lsScore ∨ s = logScore) (lam : ℝ) :
+    CartFit f lam A l P r := by
+  obtain ⟨T, hT, hP⟩ := h
   exact ⟨s, hs, T, hT, .inr (.inr hP)⟩
 
 /-- **Theorem 1, part 1.** Let f be a positive, nonconstant C^1 density on [0,1]. Allow cuts at
 midpoints that leave width at least w and at least k ≥ 1 observations on both sides, where
-h = max(w, k/n) ≤ 1. The expected loss of the best pruning is O(n^(-2/3)) if and only if h has the
-order n^(-1/3). -/
+h = max(w, k/n) ≤ 1, and grow the tree with either score s. The expected loss of the best pruning is
+O(n^(-2/3)) if and only if h has the order n^(-1/3). -/
 theorem usual_rate_iff (hf : SmoothDensity f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ f 0) (w : ℕ → ℝ)
-    (k : ℕ → ℕ) (hk : ∀ n, 1 ≤ k n) (h1 : ∀ᶠ n : ℕ in atTop, max (w n) (k n/n) ≤ 1) :
-    (∃ K : ℝ, ∀ᶠ n : ℕ in atTop, RiskLe f n (K * (n:ℝ)^(-(2/3):ℝ)) fun _ =>
-        BestCart f (floorRule (w n) (k n))) ↔
+    (k : ℕ → ℕ) (s : ∀ X : List ℝ, Cut X → Cut X → ℝ)
+    (hs : (s = fun _ => lsScore) ∨ s = fun _ => logScore) (hk : ∀ n, 1 ≤ k n)
+    (h1 : ∀ᶠ n : ℕ in atTop, max (w n) (k n/n) ≤ 1) :
+    (∃ K : ℝ, ∀ᶠ n : ℕ in atTop, RiskLe f n (K * (n:ℝ)^(-(2/3):ℝ)) fun X =>
+        BestCart f (s X) (floorRule (w n) (k n))) ↔
       ∃ c C : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, c * (n:ℝ)^(-(1/3):ℝ) ≤ max (w n) (k n/n) ∧
         max (w n) (k n/n) ≤ C * (n:ℝ)^(-(1/3):ℝ) := by
+  have hsX (X : List ℝ) : s X = lsScore ∨ s X = logScore := by
+    rcases hs with rfl | rfl
+    exacts [.inl rfl, .inr rfl]
   constructor
   · rintro ⟨K, hK⟩
     have hex (n : ℕ) : ∀ᵐ Y ∂iidLaw (densLaw f) n, ∃ (l r : Cut (List.ofFn Y))
-        (T : Tree (List.ofFn Y)), Root l r ∧ BestCart f (floorRule (w n) (k n)) l T r := by
+        (T : Tree (List.ofFn Y)), Root l r ∧ BestCart f (s _) (floorRule (w n) (k n)) l T r := by
       filter_upwards [exists_root_ae hf.h1 n] with Y ⟨l, r, hR⟩
-      obtain ⟨T, hT⟩ := exists_grown_floor (gain := scoreGain lsScore) (.inr (hk n)) (w := w n) l r
+      obtain ⟨T, hT⟩ := exists_grown_floor (gain := scoreGain (s _)) (.inr (hk n)) (w := w n) l r
       obtain ⟨P, hP⟩ := exists_bestPruning f T l r
-      exact ⟨l, r, P, hR, lsScore, .inl rfl, T, hT, hP⟩
+      exact ⟨l, r, P, hR, T, hT, hP⟩
     -- the floor is not too small
     obtain ⟨c, hc, H⟩ := low_floor hf hne
     obtain ⟨M₀, N, H⟩ := H (1/2) (by norm_num)
@@ -211,7 +218,7 @@ theorem usual_rate_iff (hf : SmoothDensity f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f 
         positivity)
       have h3 := h2.le_of hKn (by
         filter_upwards [hex n] with Y ⟨l, r, T, hR, hT⟩
-        exact ⟨l, r, T, hR, ⟨_, .inl ⟨w n, k n, hlow, rfl⟩, (hT.fit 0).pruned⟩, hT⟩)
+        exact ⟨l, r, T, hR, ⟨_, .inl ⟨w n, k n, hlow, rfl⟩, (hT.fit (hsX _) 0).pruned⟩, hT⟩)
       have h4 : 0 < (n:ℝ)^(-(2/3):ℝ) := by positivity
       have h5 := mul_lt_mul_of_pos_right hMK h4
       linarith
@@ -236,7 +243,7 @@ theorem usual_rate_iff (hf : SmoothDensity f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f 
     have h2 := (H' n hN (w n) (k n) (le_trans (by gcongr) hneg.le) h1n).1
     have h3 := h2.le_of hKn (by
       filter_upwards [hex n] with Y ⟨l, r, T, hR, hT⟩
-      exact ⟨l, r, T, hR, hT.fit 0, hT⟩)
+      exact ⟨l, r, T, hR, hT.fit (hsX _) 0, hT⟩)
     have e : ((n:ℝ)^(-(1/3):ℝ))^2 = (n:ℝ)^(-(2/3):ℝ) := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul hn'.le]; norm_num
     have h4 : 0 < (n:ℝ)^(-(2/3):ℝ) := by positivity
@@ -249,7 +256,7 @@ theorem usual_rate_iff (hf : SmoothDensity f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f 
     obtain ⟨K, N, H⟩ := floor_usual_rate hf.h1 hf.lower (C := C) hc (le_refl (0:ℝ))
     refine ⟨K, ?_⟩
     filter_upwards [h, eventually_ge_atTop N] with n h hn
-    exact (H n hn (w n) (k n) h.1 h.2).mono le_rfl fun _ _ _ _ h => BestCart.fit h 0
+    exact (H n hn (w n) (k n) h.1 h.2).mono le_rfl fun _ _ _ _ h => BestCart.fit h (hsX _) 0
 
 /-- For 1/2 + x a least count of five observations is not enough. With high probability the loss is
 at least c (log log n^(1/3))^(2/3) n^(-2/3), however the tree is pruned. -/
