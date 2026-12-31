@@ -420,6 +420,11 @@ srcDir = "oracle/lean"
 globs = ["SmallConstant.+"]
 
 [[lean_lib]]
+name = "MiddleCut"
+srcDir = "oracle/lean"
+globs = ["MiddleCut.+"]
+
+[[lean_lib]]
 name = "RandomCuts"
 srcDir = "oracle/lean"
 globs = ["RandomCuts.+"]
