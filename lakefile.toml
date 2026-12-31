@@ -405,6 +405,11 @@ srcDir = "oracle/lean"
 globs = ["PricedTree.+"]
 
 [[lean_lib]]
+name = "OneFraction"
+srcDir = "oracle/lean"
+globs = ["OneFraction.+"]
+
+[[lean_lib]]
 name = "BrownianC"
 srcDir = "oracle/lean"
 globs = ["BrownianC.+"]
@@ -453,6 +458,11 @@ globs = ["BestCount.+"]
 name = "RmgGap"
 srcDir = "oracle/lean"
 globs = ["RmgGap.+"]
+
+[[lean_lib]]
+name = "DeepCut"
+srcDir = "oracle/lean"
+globs = ["DeepCut.+"]
 
 [[lean_lib]]
 name = "MiddleCut"

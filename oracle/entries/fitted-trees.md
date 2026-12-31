@@ -192,15 +192,18 @@ A bin narrower than $\log n/n$ needs of order $\log n$ cuts below such a bin, wh
 
 For several fractions the referee found no error, but checked parts of the sample argument less closely than for Theorem 1.
 
-**How high must the price be?** With one prescribed fraction $p$ there is nothing to choose except where to stop. Let $f\in H^1[0,1]$, positive for likelihood. Let $n^{1/3}w_n\to0$ and $nw_n/(\log n)^2\to\infty$.
-There is a critical price $t_{\mathrm c}$, the same for every $p$ (Paper, [AI-refereed](../reviews/allowed-bins-referee.md), [Theorem 1 there](../note/priced-trees.tex)):
+**How high must the price be?** With one prescribed cut in every bin there is nothing to choose except where to stop. There is a critical price $t_{\mathrm c}$, the same for every rule that prescribes the cuts:
 
-* Likelihood has the rate if $\lambda>t_{\mathrm c}$ and loses it if $\lambda<t_{\mathrm c}$. For least squares the critical price is $t_{\mathrm c}\max f$.
+* **Lean**, [`critical_rate`](../lean/OneFraction/Main.lean): let $f\in H^1[0,1]$ be bounded away from zero. Let the cut of each bin take a prescribed share of its width, which may differ from bin to bin but stays in $[\eta,1-\eta]$ for some $\eta>0$. Let $nw_n/\log n\to\infty$ and $n^{1/3}w_n\to0$. Likelihood has the rate $O(n^{-2/3})$ if $\lambda>t_{\mathrm c}$ and loses it if $0\le\lambda<t_{\mathrm c}$. For least squares the critical price is $t_{\mathrm c}\max f$. This holds for the best tree and for the best pruning of a full tree. Below the critical price $n^{2/3}$ times the expected loss tends to infinity ([`below`](../lean/OneFraction/Below.lean)). For $f=\frac12+x$, the share $\frac25$ and $w_n=n^{-1/2}$, likelihood has the rate at price 4.5 and not at 4.25 ([`linear_example`](../lean/OneFraction/Main.lean)).
+* **Paper** ([AI-refereed](../reviews/allowed-bins-referee.md), [Theorem 1 there](../note/priced-trees.tex)): for one fixed fraction, least squares may have zeros in $f$, and below the critical price the rate is lost for every $w_n>0$ with $n^{1/3}w_n\to0$.
+* The price $\lambda=t_{\mathrm c}$ itself is open.
 * $4.25<t_{\mathrm c}\le4.45$ (**Lean**, [`critical_bounds`](../lean/PricedTree/Numbers.lean)). The kernel of Lean checks the integer calculation.
 
 The price $t_{\mathrm c}$ is defined on pure noise. Give each node $v$ of the infinite binary tree an independent standard normal variable $Z_v$. Let $G_j(t)$ be the largest sum of $Z_v^2-t$ over the cuts of a pruned tree, with cuts at the first $j$ levels only.
 Then $t_{\mathrm c}$ is the least price at which $\mathbb EG_j(t)$ stays bounded as $j\to\infty$. It exists, and the mean is bounded exactly for $t\ge t_{\mathrm c}$. If $t_k>1$ solves $t_k-1-\log t_k=2\log k$, then $t_2\le t_{\mathrm c}\le t_4$, which is about $3.69$ to $5.47$
-(**Lean**, [`critical_price`](../lean/PricedTree/Main.lean), with [`exists_price`](../lean/PricedTree/Main.lean) for $t_k$ and [`gain_greatest`](../lean/PricedTree/Field.lean) for $G_j$ as a maximum over trees. The decimals are not in Lean). The link from this number to the loss of a histogram is the Paper part above.
+(**Lean**, [`critical_price`](../lean/PricedTree/Main.lean), with [`exists_price`](../lean/PricedTree/Main.lean) for $t_k$ and [`gain_greatest`](../lean/PricedTree/Field.lean) for $G_j$ as a maximum over trees. The decimals are not in Lean).
+
+*Idea of `critical_rate`.* Only bins narrower than $n^{-1/3}$ matter, since there are $O(n^{1/3})$ wider ones. In a narrow bin the density is nearly flat, so a cut gains about $Z^2$ for likelihood and $f(x)Z^2$ for least squares, up to the squared bias it removes. Given its count, a bin splits its observations by a binomial law. The largest gain below a bin is a convex increasing function of these gains, so binomial splits can be compared with normal ones in the convex order, cut by cut. Above the critical price each of the $O(n^{1/3})$ blocks of width about $n^{-1/3}$ then has a bounded expected number of extra bins. Below it the expected gain in a block exceeds any bound if one searches deep enough, and the loss is at least a constant times the total gain. No human has read this.
 
 So AIC's price, 2 for likelihood, is too low here. Each cut in pure noise gains only 1 on average, but pruning searches very many subtrees for a lucky one. *Stopping early* does not search, since each cut must pay for itself. In the local model with one random cut per bin it has a finite expected cost at every price above $0.455$, so also at 2
 (**Lean**, [`early_safe_at`](../lean/RandomCuts/Stop.lean); at every price up to $0.4549$ it is infinite, [`early_unsafe_at`](../lean/RandomCuts/Stop.lean)). Price pruning without a floor has unbounded expected cost there at every price from $0$ to $3.69$ (**Lean**, [`price_unsafe`](../lean/RandomCuts/Stop.lean)). The proofs are in [raw-trees](../notes/raw-trees.md#2-a-test-at-each-cut) and [grow-and-prune](../notes/grow-and-prune.md#4-a-price-per-bin).
@@ -218,7 +221,8 @@ These results are in the local model, on a long interval. The constant for a sam
   $l\ge(\log\log M)^{1/3}$ its mean cost is at least $10^{-8}(\log\log M)^{2/3}\,l$ (**Lean**, [`cart_mean`](../lean/RandomCuts/CartMain.lean)). With $10^{-7}$ in place of $10^{-8}$ the bound holds for the cost itself, for all prunings at once,
   with probability tending to one ([`cart_low`](../lean/RandomCuts/CartMain.lean)). How large $M$ must be was not computed. [The proof](../notes/why-cart-fails.md) is the one for samples in section 1.
 * **Greedy splitting with known $f$ does not suffer.** Its cost per unit of length has a limit for every $M$ (**Lean**, [`random_cuts_constant`](../lean/RandomCuts/Main.lean)). The limits stay bounded as $M\to\infty$
-  (Paper, AI-refereed but the report was not kept, [proof](../notes/why-cart-fails.md#proof-of-b)).
+  (**Lean**, [`greedyConst_bounded`](../lean/RandomCuts/CalmMain.lean)). In fact one constant $C$ bounds the mean cost by $Cl$ for all $M\ge1$ and all lengths $l\ge1$ (**Lean**, [`greedy_bounded`](../lean/RandomCuts/CalmMain.lean)). Lean gives no value for $C$.
+  The same for all cuts at once, without a least length, is on paper (Paper, AI-refereed but the report was not kept, [proof](../notes/why-cart-fails.md#proof-of-b)). No human has read this.
 * **Even a little choice hurts.** Always cut in the middle, then let each cut move by a small share $\varepsilon$ of the bin. From a fixed length, CART with the best pruning gets worse by order $\sqrt\varepsilon$, and greedy splitting with known $f$ gets better by order $\sqrt\varepsilon$
   (Paper, [proof](../notes/window-cuts.md)). The note says that an AI agent refereed it, but the report was not kept.
 * **For each $M$ there is one limiting constant** for the best pruning, and it is strictly larger than that of the best partition (**Lean**, [`prune_constant`](../lean/RandomCuts/PruneMain.lean), [definitions](../lean/RandomCuts/Prune.lean), [notes](../notes/grow-and-prune.md#results)). Lean gives no size for the difference. No human has read this.
@@ -260,7 +264,8 @@ Divide the line into blocks of twice the best equal width. Two equal bins cost 3
 | Growth | Cost per block, best pruning | Status |
 |:--|:--|:--|
 | One CART cut in each block, merging of blocks allowed | More than $3.001$ | Lean, [`local_blocks`](../lean/MiddleCut/Local.lean); for samples [`middle_half_sample`](../lean/MiddleCut/Sample.lean) |
-| Any depth in each block, no merging | At least $3.020$ | Computer-assisted, [draft](../notes/cart-two.md), not refereed |
+| Any depth in each block, no merging | At least $3.020$ | Lean, conditional on three numerical bounds, [`any_depth`](../lean/DeepCut/Local.lean). The bounds are Computer-assisted, [note](../notes/cart-two.md) |
+| Any depth in each block, merging of blocks allowed | At least $3.015$ | The same, [`any_depth_joined`](../lean/DeepCut/Local.lean) |
 | From one long interval | More than $1.059$ | Computer-assisted, [draft](../notes/cart-propagation.md#8-one-long-root), not refereed |
 | From one long interval, 128 to 256 blocks | $3.28$ to $3.32$ | Simulation, [table](../sim/cart/README.md#one-root-across-a-doubling-of-length) |
 
@@ -268,6 +273,10 @@ Divide the line into blocks of twice the best equal width. Two equal bins cost 3
 In each block let CART cut in the middle half, with a gain within $o(1/n)$ of the largest one there. Then for all large $n$ the loss of every pruning is at least a random variable with mean at least $\frac{3.001}3Kn^{-2/3}$.
 Here $K=\frac{3}{2\sqrt[3]6}\int_0^1|ff'|^{2/3}$ is the constant of the best fixed bins. The pruning may depend on the sample and on $f$.
 For $f(x)=\frac37(1+x)^2$ the blocks are equal, and all hypotheses hold ([`square_sample`](../lean/MiddleCut/Example.lean)). The blocks are given in advance and use $f$. The proof is in the [note](../notes/cart-blocks.md). No human has read it.
+
+**The rows for any depth** (Lean, conditional, `any_depth`). CART cuts every block and both of its parts, each time at the largest gain in the middle half. Below that any cuts are allowed, so trees that CART grows further are included.
+Then one random variable with mean at least $3.020$ per block is below the true cost of every pruning that does not join blocks. The hypothesis is [`Charges`](../lean/DeepCut/Local.lean): three functions of one Brownian path cover the savings of the two generations, and their means are at most $0.024$, $1.371$ and $0.585$.
+Lean does not prove it. The bounds come from a program and from error bounds done by hand. An AI agent checked the argument and ran the program again, with the same sums. The CART cuts exist for every path ([`side_example`](../lean/DeepCut/Example.lean)). These two rows are about Brownian blocks. For samples the step is on paper only. No human has read this.
 
 **From one long interval the question is open.** CART chooses its bins by looking at the noise, so a bin deep in the tree is not a typical piece of Brownian motion. The attempts are listed in [the status page](../notes/cart-status.md).
 A branch that is not merged, `codex/cart-packing`, reports a bound of about $2.10$ (Computer-assisted, not refereed). The goal is 3.
