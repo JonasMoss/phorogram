@@ -1,5 +1,6 @@
 import Survey.TreePrices
 import AllowedBins.Example
+import FrequencyRule.Compare
 
 /-! The hypotheses of `Survey.TreePrices` hold for f = ½ + x, and the axioms. Run with
 `lake env lean oracle/lean/Survey/TreePricesCheck.lean`. -/
@@ -57,6 +58,49 @@ example (s : Survey.Score) : ∃ price A : ℝ, ∀ᶠ n : ℕ in atTop, ∃ B :
       simp only [loss_hist]
       exact OracleCount.GeneralPilot.measurable_histLoss_fixed (OracleCount.ClassRule.h1_cont line_density.h1) D).aestronglyMeasurable
   · exact (h2 (fun _ D => (D.card : ℝ)) fun _ _ => measurable_const).aestronglyMeasurable
+
+/-- `similar_neighbours` for ½ + x and the menu with one member, ⌊n^(1/3)⌋ equal bins. Its log variation is 0. -/
+example (s : Survey.Score) : ∃ A : ℝ, ∀ᶠ n : ℕ in atTop,
+    Good (n := n) line A fun _ => OracleCount.FrequencyRule.evenBins ⌊(n:ℝ)^(1/3:ℝ)⌋₊ := by
+  obtain ⟨p, -, H⟩ := similar_neighbours s (a := 1) (β := 0) (m := 1/2) (M := 3/2) one_pos le_rfl
+    (by norm_num) (by norm_num)
+  obtain ⟨A, hA⟩ := H p le_rfl 2 two_pos line line_density (fun x hx => by unfold line; linarith [hx.2])
+    (fun _ x hx => by unfold line; linarith [hx.1])
+  refine ⟨A, ?_⟩
+  filter_upwards [hA, eventually_ge_atTop 1, log_width.eventually_le_const one_pos] with n h hn hl
+  have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
+  have hT : (1:ℝ) ≤ (n:ℝ)^(1/3:ℝ) := Real.one_le_rpow hn' (by norm_num)
+  set N := ⌊(n:ℝ)^(1/3:ℝ)⌋₊ with hN
+  have h0 : 0 < N := Nat.floor_pos.mpr hT
+  have h0' : (0:ℝ) < N := by exact_mod_cast h0
+  have h1 : (N:ℝ) ≤ (n:ℝ)^(1/3:ℝ) := Nat.floor_le (by positivity)
+  have h2 : (n:ℝ)^(1/3:ℝ) < N + 1 := Nat.lt_floor_add_one _
+  have h3 : (1:ℝ) ≤ N := by exact_mod_cast h0
+  have hw : ∀ e ∈ OracleCount.FrequencyRule.evenBins N, e.2 - e.1 = 1/(N:ℝ) := by
+    simp only [OracleCount.FrequencyRule.evenBins, Finset.forall_mem_image]
+    intro i _; ring
+  have hp : IsPartition (OracleCount.FrequencyRule.evenBins N) :=
+    isPartition_iff.mpr (OracleCount.FrequencyRule.evenBins_short h0).1
+  refine h (fun _ => {OracleCount.FrequencyRule.evenBins N}) _ (fun X D hD => ?_) (fun X D hD => ?_)
+    (fun X => ⟨_, rfl, ?_, fun e he => ?_⟩) (fun X => ⟨rfl, fun D hD => ?_⟩) ⟨?_, ?_⟩
+  · rw [Set.mem_singleton_iff] at hD; subst hD
+    refine ⟨hp, fun e he => ?_⟩
+    rw [hw e he, one_mul, le_div_iff₀ h0', mul_comm]
+    exact (mul_le_mul_of_nonneg_right h1 (div_nonneg (Real.log_nonneg hn') (by positivity))).trans hl
+  · rw [Set.mem_singleton_iff] at hD; subst hD
+    rw [zero_mul, logVariation]
+    refine (Finset.sum_eq_zero fun e he => Finset.sum_eq_zero fun g hg => ?_).le
+    rw [hw e he, hw g (Finset.mem_filter.mp hg).1, div_self (by positivity), Real.log_one, abs_zero]
+  · have : (OracleCount.FrequencyRule.evenBins N).card ≤ N :=
+      Finset.card_image_le.trans (Finset.card_range N).le
+    have : ((OracleCount.FrequencyRule.evenBins N).card : ℝ) ≤ N := by exact_mod_cast this
+    linarith
+  · rw [hw e he, div_le_div_iff₀ h0' (by positivity)]; linarith
+  · rw [Set.mem_singleton_iff] at hD; subst hD; linarith
+  · simp only [loss_hist]
+    exact (OracleCount.GeneralPilot.measurable_histLoss_fixed
+      (OracleCount.ClassRule.h1_cont line_density.h1) _).aestronglyMeasurable
+  · exact aestronglyMeasurable_const
 
 /-- Halving with bins of width at least 1/n and any price: least squares fails. -/
 example {price δ : ℝ} (hp : 0 ≤ price) (hδ : 0 < δ) := low_width line_density (m := 1/2) (η := 1/2) (w := fun n => 1/n)

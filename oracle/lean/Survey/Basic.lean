@@ -5,8 +5,8 @@ import SharpCount.Basic
 
 /-! # The words of the survey
 
-All statements in the folder `Survey` use the definitions of this file and no others, except where a
-theorem brings its own object. The libraries behind the proofs have their own definitions. The second
+The statements in the folder `Survey` use the definitions of this file. Some files add their own at the top, and the
+files on greedy splitting and trees use the models of the libraries, which they describe. The libraries behind the proofs have their own definitions. The second
 half of the file proves that they are the same. A reader needs only the first half.
 
 The setting is a sample from a density on [0,1] and a histogram whose bins may depend on the sample. -/
@@ -82,7 +82,8 @@ def edgesIn (S : Set ℝ) : Set Bins := {B | IsPartition B ∧ ∀ e ∈ B, e.1 
 /-- The partitions with at most `K` bins. -/
 def atMost (K : ℕ) : Set Bins := {B | IsPartition B ∧ B.card ≤ K}
 
-/-- The least loss at this sample over a class of partitions. It is chosen with `f` known. -/
+/-- The least loss at this sample over a class of partitions, chosen with `f` known. It is an infimum, and
+it is 0 for a class without partitions. -/
 def best (P : Set Bins) (f : ℝ → ℝ) (X : Sample n) : ℝ := ⨅ B : P, loss f (hist X B)
 
 /-- The loss of the oracle: the least loss at this sample over all partitions. -/

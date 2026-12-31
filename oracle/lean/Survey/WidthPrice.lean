@@ -34,8 +34,8 @@ n^(1/3) w → c > 0 and let the price be fixed. Then the fit has the risk a n^(-
 a = (1/c) ∫ f K(c^(3/2) f'/√f, price), and a ≥ C J(f). The power α of the score is not in the limit. The
 tolerance τ may be any constant if α ≤ 2.
 
-K(s, price) is the loss per unit of length of the same rule for Brownian motion with slope s and least width 1,
-see `OracleCount.SmallClaims.width_loss`. -/
+K(s, price) is the loss per unit of length of the same rule for Brownian motion with slope s and least width 1.
+The statement only says that some K works. For what K is see `OracleCount.SmallClaims.width_loss`. -/
 theorem wide_fit : ∃ K : ℝ → ℝ → ℝ, ∀ {f : ℝ → ℝ}, Density f → NotUniform f →
     ∀ {α c price τ : ℝ} {w : ℕ → ℝ} {B : ∀ n, Sample n → Bins}, 0 ≤ α → α ≤ 2 → 0 < c → 0 ≤ price → 0 ≤ τ →
       Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ) * w n) atTop (𝓝 c) →

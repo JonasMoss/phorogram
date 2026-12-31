@@ -78,9 +78,12 @@ theorem odd_parts {b : ℝ} (hb : 0 < b) (hb' : b ≤ 2) :
   · simpa only [samples_eq, oracle_eq] using GreedyFew.few_starts hb hb' K
 
 /-- **One greedy rule for all densities.** There is one measurable rule that computes a histogram H n X from the
-sample X alone. It fits a linear spline g by cross-validation, splits greedily against lines fitted to g on M equal
+sample X alone. It takes a linear spline g with 2^(s X) cells, splits greedily against lines fitted to g on M equal
 blocks, pools the cuts and takes a histogram on the pool that is close to g, with a price 1/n per block. This is
-`IsGreedyFit`. For every density in H¹[0,1] its risk is that of the oracle, to first order. -/
+`IsGreedyFit`. For every density in H¹[0,1] its risk is that of the oracle, to first order.
+
+The statement only says that some choice s works. In the proof s is measurable and minimizes the cross-validation
+score, see `GreedyRule.greedy_rule`. -/
 theorem sample_rule : ∃ (s : ∀ n : ℕ, Sample n → Fin (OracleCount.GeneralPilot.top n + 1))
     (M : ∀ n : ℕ, Sample n → ℕ) (H : ∀ n : ℕ, Sample n → ℝ → ℝ), (∀ n, Measurable (Function.uncurry (H n))) ∧
       (∀ n, 0 < n → ∀ X, GreedyRule.IsGreedyFit (OracleCount.GeneralPilot.cvSpline n (s n) X) X (M n X) (H n X)) ∧

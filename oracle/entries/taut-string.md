@@ -21,16 +21,18 @@ linear. Its pieces are the bins of a histogram, and nobody had to choose a bin w
 
 ## Setting
 
+Names after *short:* are readable restatements of the theorems in Lean, collected in [one folder](../lean/Survey/README.md).
+
 $X_1,\dots,X_n$ are independent with density $f\in H^1[0,1]$, that is $f$ is absolutely continuous and $\int f'^2<\infty$. $F_n$ is their empirical distribution function. The **string** $S$ is the shortest path with
 $$S(0)=0,\quad S(1)=1,\qquad F_n(x)-\varepsilon\le S(x)\le F_n(x-)+\varepsilon\quad(0<x<1).$$
-It is piecewise linear with vertices at observations. For $\varepsilon>1/n$ and a sample without ties inside $(0,1)$ it exists and is unique (**Lean**, [`string_exists`](../lean/TautString/Exists.lean), [`string_unique`](../lean/TautString/Penalty.lean)).
+It is piecewise linear with vertices at observations. It turns up only at the upper wall and down only at the lower wall. The Lean files take this as the definition. That this path is the shortest one is well known, and is not proved in Lean. For $\varepsilon\ge\frac1{2n}$ and a sample without ties inside $(0,1)$ there is exactly one such path (**Lean**, [`string_exists'`](../lean/TautString/Exists.lean), [`string_unique`](../lean/TautString/Penalty.lean); short: [`string_exists`](../lean/Survey/TautString.lean)).
 
 * The **taut string histogram** has the pieces of $S$ as bins and the usual heights $N_I/(n|I|)$, where $N_I$ is the number of observations in $I$. An observation at an edge belongs to the bin where $S$ is steeper.
 * $f$ is **piecewise monotone** if $[0,1]$ is a finite union of intervals on which $f$ is monotone. Zeros and flat pieces are allowed.
 * The **constant** of a rule is the limit of $n^{2/3}\,\mathbb E\int(\hat f-f)^2$ divided by $J=\int_0^1(f|f'|)^{2/3}$, if there is one. The symbols are in the [common table](../README.md#symbols).
 * $W$ is a two-sided Brownian motion with $W(0)=0$, and $Z$ is the point where $W(t)-t^2$ is largest. It is unique (**Lean**, [`argmax_unique`](../lean/TautString/Chernoff.lean)).
 
-**It is a penalized fit** (**Lean**, [`string_minimizes`](../lean/TautString/Penalty.lean)). The slope $s=S'$ minimizes $\frac12\int g^2-\int g\,dF_n+\varepsilon\operatorname{TV}(g)$. The first two terms are the least squares criterion for a density. So the string is least
+**It is a penalized fit** (**Lean**, [`string_minimizes`](../lean/TautString/Penalty.lean); short: [`string_minimizes`](../lean/Survey/TautString.lean)). The slope $s=S'$ minimizes $\frac12\int g^2-\int g\,dF_n+\varepsilon\operatorname{TV}(g)$ if all observations are in $(0,1)$. At an observation where $g$ jumps, $g$ counts with the larger of its two one-sided limits. The first two terms are the least squares criterion for a density. So the string is least
 squares with a price $\varepsilon$ on total variation, where other rules put a [price on each bin](width-and-price.md).
 
 **It is a tree** (**Lean**, [`string_tree`](../lean/StringTree/String.lean), [idea](../notes/raw-trees.md#1-the-string-is-a-tree)). Let $a<c$ be two points where $S$ touches the upper wall, and let $S$ only turn up between them. Start with the one bin $[a,c]$. Cut each bin where $F_n(x-)$ is farthest below its chord, at the leftmost such place, until it is nowhere below.
@@ -43,7 +45,7 @@ This stops, and the cuts are exactly the vertices of $S$ between $a$ and $c$. It
 
 ## 1. The constant
 
-**Theorem 1** (**Lean**, [`taut_string_risk`](../lean/TautString/Risk.lean)). *Let $f\in H^1[0,1]$ be a piecewise monotone density. Suppose $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. Then the taut string histogram $h$ has*
+**Theorem 1** (**Lean**, [`taut_string_risk`](../lean/TautString/Risk.lean); short: [`string_risk`](../lean/Survey/TautString.lean)). *Let $f\in H^1[0,1]$ be a piecewise monotone density. Suppose $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. Then the taut string histogram $h$ has*
 $$n^{2/3}\,\mathbb E\int(h-f)^2\;\to\;G\int_0^1(f|f'|)^{2/3},\qquad G=4^{2/3}\operatorname{Var}Z,$$
 *and the slope $s$ of the string has the same limit.*
 
@@ -56,7 +58,7 @@ error at a point is $(4f|f'|/n)^{1/3}Z$ in the limit. Its square has mean $n^{-2
 
 **The conditions on $\varepsilon_n$.** For $\varepsilon_n=n^{-2/3}$ the constant looks larger than $G$ (**Simulation**, [table](../notes/taut-string-limit.md#7-simulation)). A wider tube $n^{-\gamma}$ with $0<\gamma<\frac12$ is too wide. For $f(x)=(2-\gamma)(1-x)^{1-\gamma}$, which is monotone and in $H^1[0,1]$, the scaled risk tends to infinity (**Lean**, [`wide_tube`](../lean/StringEnds/Examples.lean), [proof](../notes/taut-string-line.md#6-h1-is-needed-at-the-ends)).
 
-**$H^1$ is needed at the ends.** The limit $J$ may be finite and the theorem false. For $f(x)=(1+\beta)(1-x)^\beta$ with $0<\beta<\frac12$ and $\varepsilon_n=n^{-1/2}$ the scaled risk tends to infinity, although $J<\infty$ (**Lean**, [`steep_end`](../lean/StringEnds/Examples.lean)).
+**$H^1$ is needed at the ends.** The limit $J$ may be finite and the theorem false. For $f(x)=(1+\beta)(1-x)^\beta$ with $0<\beta<\frac12$ and $\varepsilon_n=n^{-1/2}$ the scaled risk tends to infinity, although $J<\infty$ (**Lean**, [`steep_end`](../lean/StringEnds/Examples.lean); short: [`string_fails`](../lean/Survey/TautString.lean)).
 
 **Theorem 1 on the line** (**Lean**, [`string_line`](../lean/StringLine/Risk.lean)). *Let $f$ be a density in $H^1(\mathbb R)$ with finitely many monotone pieces, and let $\varepsilon_n$ be as in Theorem 1. Let the string start at the least observation with the value $0$ and end at the greatest with the value $1$. Then*
 $$n^{2/3}\,\mathbb E\int(h-f)^2\to GJ,\qquad J=\int(f|f'|)^{2/3}<\infty .$$
@@ -69,7 +71,7 @@ $$n^{2/3}\,\mathbb E\int(h-f)^2\to GJ,\qquad J=\int(f|f'|)^{2/3}<\infty .$$
 
 ## 2. The size of the constant
 
-**Theorem 2** (**Lean**, [`tautG_digits`](../lean/TautRange/Digits.lean)).
+**Theorem 2** (**Lean**, [`tautG_digits`](../lean/TautRange/Digits.lean); short: [`string_constant`](../lean/Survey/TautString.lean)).
 $$0.6635\;<\;G\;<\;0.6645 .$$
 
 **Theorem 3** (**Lean**, [`tautG_eq`](../lean/TautRange/Main.lean)). $\operatorname{Var}Z=\frac13\,\mathbb E\max_t(W(t)-t^2)$, *so $G=\frac13\,4^{2/3}\,\mathbb E\max_t(W(t)-t^2)$.*
@@ -102,7 +104,7 @@ So $3v\ge2\sqrt{a/\pi}-a^2$, and $a^3=\frac1{4\pi}$ gives $v\ge a^2$. $\square$
 
 ## 3. Compared with other histograms
 
-**Corollary 4** (of Theorems 1 and 2; **Lean**, [`string_between`](../lean/TautRange/Digits.lean)). *Let $f$ and $\varepsilon_n$ be as in Theorem 1 and let $f$ not be uniform. For all large $n$ the taut string histogram has*
+**Corollary 4** (of Theorems 1 and 2; **Lean**, [`string_between`](../lean/TautRange/Digits.lean); short: [`string_rule`](../lean/Survey/TautString.lean)). *Let $f$ and $\varepsilon_n$ be as in Theorem 1 and let $f$ not be uniform. For all large $n$ the taut string histogram has*
 
 1. *less than $0.81$ times the risk of every partition fixed before the data, also one chosen with $f$ known,*
 2. *more than $2.04$ times the risk of the best partition for the sample.*
@@ -151,7 +153,7 @@ The oracle's constant can be reached from the string alone, by throwing its cuts
 
 What survives is uniformity. Let $\mathcal N_n(f,B)$ be the positive densities $g\in H^1[0,1]$ within $Bn^{-1/3}$ of $f$ that are nondecreasing on every interval where $f$ is, and nonincreasing on every interval where $f$ is.
 
-**Theorem 6** (**Lean**, [`local_minimax`](../lean/LocalMinimax/Theorem.lean), [`above_oracle`](../lean/LocalMinimax/Theorem.lean)). *Let $f$ be a positive $C^1$ density on $[0,1]$. There is $B$ such that for all large $n$ and every estimator $\hat g$, histogram or not, some $g\in\mathcal N_n(f,B)$ has*
+**Theorem 6** (**Lean**, [`local_minimax`](../lean/LocalMinimax/Theorem.lean), [`above_oracle`](../lean/LocalMinimax/Theorem.lean); short: [`local_bound`](../lean/Survey/TautString.lean)). *Let $f$ be a positive $C^1$ density on $[0,1]$. There is $B$ such that for all large $n$ and every estimator $\hat g$, histogram or not, some $g\in\mathcal N_n(f,B)$ has*
 $$n^{2/3}\,\mathbb E_g\int(\hat g-g)^2\ge0.34\int_0^1(f|f'|)^{2/3}.$$
 *If $f$ is not uniform, the right side is more than $1.04\,C\int_0^1(f|f'|)^{2/3}$.*
 

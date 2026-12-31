@@ -139,6 +139,23 @@ example {k : ℕ} {w : ℝ} (hk : 2 ≤ k) (hw : 0 < w) (hw' : w < 1/k) : ∃ s 
   rw [← ClosePair.line_eq] at h
   exact ⟨_, (bestCuts_iff hw).mpr h⟩
 
+/-- The conclusion of `gap_four` for ½ + x and fits that exist. -/
+example {k : ℕ} {w : ℝ} (hk : 2 ≤ k) (hw : 0 < w) (hw' : w < 1/k) :
+    ∃ m > 0, ∃ T : ∀ n, Sample n → Fin (k+1) → ℝ, (∀ n : ℕ, Fit w (1/((n:ℝ)+1)) (T n)) ∧
+      Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * gap line (T n)) atTop (𝓝 (4 * m)) := by
+  have h := FactorFour.tilt_best (a := 1/2) (by norm_num) (by norm_num) (by omega : 0 < k) hw hw'
+  rw [← ClosePair.line_eq] at h
+  obtain ⟨m, hm, H⟩ := gap_four line_density line_smooth line_pos hw hk ((bestCuts_iff hw).mpr h)
+  have hk' : (0:ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+  have hkw : k * w ≤ 1 := by rw [lt_div_iff₀ hk'] at hw'; linarith
+  choose c hc using fun n : ℕ => fits_exist n hw (τ := 1/((n:ℝ)+1)) (by positivity)
+  refine ⟨m, hm, fun n => c n ⟨k, by omega, hkw⟩, fun n => hc n _, (H _ _ ?_ fun n => hc n _).2⟩
+  exact ScanCount.half_widths.2.2.2.1
+
+/-- `gap_two` for ½ + x and two equal bins. -/
+example {n : ℕ} (hn : 0 < n) := gap_two (n := n) line_density line_smooth line_pos (w := 1/2) (by norm_num)
+  (s := ![0, 1/2, 1]) ⟨rfl, rfl, fun j => by fin_cases j <;> norm_num [Fin.succ, Fin.castSucc]⟩ hn
+
 /-- The perfect correction at n = 200 and w = 1/(1000 · 200²). -/
 example : ∃ (c : Survey.Fits (1/(1000*(200:ℕ)^2) : ℝ) 200)
     (K : Sample 200 → Survey.Numbers (1/(1000*(200:ℕ)^2) : ℝ)),

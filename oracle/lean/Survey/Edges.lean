@@ -34,7 +34,7 @@ theorem bins_needed (hf : Density f) (hu : NotUniform f) (K : ℕ → ℕ) :
     and_assoc]
 
 /-- **A limited number of bins** (Theorem 3). The best histogram with at most l n^(1/3) bins, chosen
-after the data, has the loss `least f binCurve l`, and some sharing of the bins attains this least
+after the data, has the mean loss n^(-2/3) `least f binCurve l`, and some sharing of the bins attains this least
 value. -/
 theorem bins_limit (hf : Density f) (hu : NotUniform f) {l : ℝ} (hl : 0 < l) :
     HasRisk f (fun n => best (atMost ⌊l * (n:ℝ)^(1/3:ℝ)⌋₊) f) (least f binCurve l).toReal ∧
@@ -51,8 +51,8 @@ theorem bins_limit (hf : Density f) (hu : NotUniform f) {l : ℝ} (hl : 0 < l) :
 /-! ## Menus -/
 
 /-- **A menu with a given density of edges** (Theorem 5). Let ρ be bounded below by a positive number
-and let G(n)/n^(1/3) → l. The best histogram on the menu of G(n) cells with density ρ has the loss
-∫ θ f φ(l ρ/θ). With ρ = 1 this is the regular grid. -/
+and let G(n)/n^(1/3) → l. The best histogram on the menu of G(n) cells with density ρ has the mean loss
+n^(-2/3) ∫ θ f φ(l ρ/θ). With ρ = 1 this is the regular grid. -/
 theorem menu_limit (hf : Density f) (hu : NotUniform f) (hρ : EdgeDensity ρ) {c l : ℝ} (hc : 0 < c)
     (hlow : ∀ᵐ x ∂volume.restrict (Icc (0:ℝ) 1), c ≤ ρ x) (hl : 0 < l) {G : ℕ → ℕ}
     (hG : Tendsto (fun n : ℕ => (G n:ℝ) / (n:ℝ)^(1/3:ℝ)) atTop (𝓝 l)) :
@@ -67,7 +67,7 @@ theorem menu_limit (hf : Density f) (hu : NotUniform f) (hρ : EdgeDensity ρ) {
   exact GridGeneral.placed_critical_risk hf.h1 hc hl hP hG
 
 /-- **The best density of a menu.** For each l > 0 exactly one density of edges has the least total
-loss. -/
+loss, up to sets of measure zero. -/
 theorem best_menu (hf : Density f) (hu : NotUniform f) {l : ℝ} (hl : 0 < l) :
     least f menuCurve l ≠ ⊤ ∧ ∃ ρ, EdgeDensity ρ ∧
       total f menuCurve (perLength f ρ l) = least f menuCurve l ∧
@@ -90,7 +90,7 @@ theorem best_menu (hf : Density f) (hu : NotUniform f) {l : ℝ} (hl : 0 < l) :
 
 /-- **Where the edges go.** Suppose a natural length with r edges costs r^(-p). Then no density of
 l n^(1/3) edges has a smaller total loss than l^(-p) I_p^(1+p). If I_p is finite, exactly one density
-attains this, θ f^(1/(1+p)) / I_p. -/
+attains this, up to sets of measure zero: θ f^(1/(1+p)) / I_p. -/
 theorem best_density (hf : Density f) (hu : NotUniform f) {p l : ℝ} (hp : 0 < p) (hl : 0 < l) :
     least f (fun r => ENNReal.ofReal r^(-p)) l = ENNReal.ofReal (l^(-p)) * powerSum f p^(1+p) ∧
     (powerSum f p ≠ ⊤ → ∀ ρ, EdgeDensity ρ →
@@ -137,7 +137,7 @@ theorem bins_tail : ∃ c : ℝ, 0 < c ∧ Tail binCurve 5 c := by
     rfl
 
 /-- **Menus, the end of the curve** (Theorem 7). With r allowed edges per natural length the excess is
-of order r^(-1/2) only. The bound also holds for every set of allowed edges, however uneven. -/
+of order r^(-1/2) only. The lower bound also holds for every set of allowed edges, however uneven. -/
 theorem menus_tail : ∃ c : ℝ, 0 < c ∧ Tail menuCurve (1/2) c ∧
     ∀ {f : ℝ → ℝ}, Density f → ∀ ε : ℝ, 0 < ε → ∀ᶠ l : ℝ in atTop, ∀ᶠ n : ℕ in atTop,
       ∀ K : ℕ, (K:ℝ) ≤ l * (n:ℝ)^(1/3:ℝ) → ∀ M ∈ menus K,
@@ -207,7 +207,7 @@ theorem curves {r : ℝ} (hr : 0 < r) :
 
 /-- **With few edges hindsight does not help.** Let K → ∞ and K/n^(1/3) → 0. The best histogram with at
 most K bins chosen after the data, and the best menu of K cells fixed before the data, have the same
-loss (∫ |f'|^(2/3))³ / (12 K²). -/
+mean loss (∫ |f'|^(2/3))³ / (12 K²), to first order. -/
 theorem few_edges (hf : Density f) {K : ℕ → ℕ} (hK : Tendsto K atTop atTop)
     (hs : Tendsto (fun n : ℕ => (K n:ℝ) / (n:ℝ)^(1/3:ℝ)) atTop (𝓝 0)) :
     Tendsto (fun n : ℕ => (K n:ℝ)^2 * ∫ X, best (atMost (K n)) f X ∂samples f n) atTop

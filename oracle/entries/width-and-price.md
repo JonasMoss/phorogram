@@ -29,6 +29,8 @@ very many partitions by their fit.
 
 ## Setting
 
+Names after *short:* are readable restatements of the theorems in Lean, collected in [one folder](../lean/Survey/README.md).
+
 A sample of size $n$ comes from a density $f$ on $[0,1]$. A partition $D$ has half-open
 bins $I$ with counts $N_I$ and heights $\hat f_I=N_I/(n|I|)$. Let $\phi_1(y)=y^2-y$ and $\phi_0(y)=2y\log y$,
 and in general $\phi_\alpha''(y)=2y^{\alpha-1}$ with $\alpha\ge0$. The rule picks any partition
@@ -61,7 +63,7 @@ of section 3. It uses the derivative on $(0,1]$ as the input profile.
 
 ### 1. Width of order $n^{-1/3}$
 
-**Theorem 1** (Lean, [`power_mise_limit`](../lean/WidthPower/Mean.lean)). *Let $f\in H^1[0,1]$ be any density,
+**Theorem 1** (Lean, [`power_mise_limit`](../lean/WidthPower/Mean.lean); short: [`wide_fit`](../lean/Survey/WidthPrice.lean)). *Let $f\in H^1[0,1]$ be any density,
 zeros allowed. Fit with any power $\alpha\ge0$, so likelihood is included. Let $n^{1/3}w\to c>0$, with a fixed
 $\lambda\ge0$ and the price of the Setting, proportional to $\hat f_I^\alpha$. In place of one unit allow a tolerance $\tau\ge0$ with $w\tau\to0$ if $\alpha\le1$ and
 $\tau=O(w^{\alpha-2})$ if $\alpha>1$. Then every fit with a measurable loss satisfies*
@@ -163,7 +165,7 @@ and [a given number of bins](../notes/knot-tilt.md#many-movable-knots-near-the-l
 
 ### 2. The jump at the critical price
 
-**Theorem 2** (Lean, [`price_jump`](../lean/Penalised/FastExample.lean)). *Let $f\in C^2$ be positive with $f'\ne0$ on $[0,1]$.
+**Theorem 2** (Lean, [`price_jump`](../lean/Penalised/FastExample.lean); short: [`price_loss`](../lean/Survey/WidthPrice.lean), [`price_floor`](../lean/Survey/WidthPrice.lean)). *Let $f\in C^2$ be positive with $f'\ne0$ on $[0,1]$.
 Let $\alpha,\gamma\ge0$, let $w$ be a fast width, and take a fixed choice of the fit with heights mixed as
 above. The price is that of the Setting, proportional to $\hat f_I^\alpha$. Let $b_n>0$ with $b_n\to0$ and*
 $$\sqrt{\frac{\log \Lambda}\Lambda}+\sqrt{\frac{\log n}{nw}}=o(b_n).$$
@@ -293,7 +295,7 @@ Here every bin costs the same. The rule minimises $-n\int\hat f^2+\lambda|D|$, o
 the score in the Setting. The least squares price in the Setting is different, since it is proportional to the height.
 Both results are **Lean**. The [note](../notes/allowed-bins.md) has the proofs on paper, [refereed](../reviews/allowed-bins-referee.md) by an AI agent.
 
-* **Similar neighbours** (Lean, [`price_rate`](../lean/AllowedBins/Main.lean)). Suppose every allowed partition has widths at least $a\log n/n$, and that the sum of
+* **Similar neighbours** (Lean, [`price_rate`](../lean/AllowedBins/Main.lean); short: [`similar_neighbours`](../lean/Survey/TreePrices.lean)). Suppose every allowed partition has widths at least $a\log n/n$, and that the sum of
   $|\log(|I_{i+1}|/|I_i|)|$ over neighbouring bins is at most a constant times its number of bins. Suppose also
   that some allowed partition has $O(n^{1/3})$ bins, all of width $O(n^{-1/3})$. Then a large fixed $\lambda$, the same for each bin, gives
   expected squared error $O(n^{-2/3})$ for every density $f\in H^1$. The same holds for likelihood, still with squared error as the loss, if $f$ is bounded away

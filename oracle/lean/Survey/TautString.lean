@@ -6,8 +6,10 @@ import LocalMinimax.Theorem
 
 /-! # The taut string
 
-The main statements of oracle/entries/taut-string.md. The string is the shortest path in the tube of
-radius ε around the empirical distribution function. Its bins and the usual heights are a histogram.
+The main statements of oracle/entries/taut-string.md. The string is a path in the tube of radius ε
+around the empirical distribution function that turns only at the walls. It is known to be the shortest path in the
+tube. The statements do not use that, and it is not proved here. The bins of the string and the usual heights are a
+histogram.
 
 * `string_exists`, `string_minimizes`: there is one string, and it is a penalized least squares fit.
 * `string_risk`: its risk is G J(f) n^(-2/3), also if the radius depends on the sample.
@@ -161,7 +163,7 @@ theorem string_constant :
   ⟨fun _ _ _ _ _ _ h1 h2 h3 => ⟨TautString.argmax_unique h1 h2 h3,
     fun _ hZ => TautString.chernoff_constant h1 h2 h3 hZ⟩, TautRange.tautG_digits⟩
 
-/-- **One rule, and the two oracles** (Theorem 4). For every radius there is one measurable function H of
+/-- **One rule, and the two oracles** (Corollary 4). For every radius there is one measurable function H of
 the sample and the place that is the histogram of the string at every sample with distinct observations,
 if n is large. It has the risk G J(f) n^(-2/3) for every piecewise monotone density in H¹[0,1]. If f is
 not uniform and n is large, then its risk is more than 2.04 times that of the oracle, and less than 0.81
@@ -214,7 +216,8 @@ def StringFails (f : ℝ → ℝ) (γ : ℝ) : Prop :=
 
 /-- **Neither the radius nor H¹ can be relaxed much.** The density (2-γ)(1-x)^(1-γ) is monotone and in
 H¹[0,1], and the string of radius n^(-γ) fails, for 0 < γ < 1/2. The density (1+β)(1-x)^β is monotone
-and has a finite J, and the string of radius n^(-1/2) fails, for 0 < β < 1/2. -/
+and has a finite J, and the string of radius n^(-1/2) fails, for 0 < β < 1/2. That the second density is not in
+H¹[0,1] is easy to see and is not part of the statement. -/
 theorem string_fails :
     (∀ γ : ℝ, 0 < γ → γ < 1/2 → ∃ f, (f = fun x => (1 + (1-γ)) * (1-x)^(1-γ)) ∧ Density f ∧
       PiecewiseMonotone f ∧ StringFails f γ) ∧

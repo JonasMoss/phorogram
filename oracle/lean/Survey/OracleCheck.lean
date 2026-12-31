@@ -21,6 +21,9 @@ example := any_fine_edges line_density (d := fun n : ℕ => 1/(n:ℝ)) (fun n =>
   rw [Function.comp_apply, one_div, ← Real.rpow_neg_one, ← Real.rpow_add hn']
   norm_num)
 
+/-- Brownian motion exists, so the first part of `constant` is about something. -/
+example := constant.1 _ _ _ OracleCount.Penalised.Local.wiener_brownian
+
 #print axioms oracle_loss
 #print axioms constant
 #print axioms fixed_bins

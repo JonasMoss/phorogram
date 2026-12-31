@@ -2,7 +2,8 @@
 
 This folder restates the main theorems of the [entries](../../entries) in one vocabulary. Read it instead of
 the libraries: each proof here is a few lines that call a library. Lean checks the proofs, but only a reader can
-check that the statements say what we claim. No human has read this.
+check that the statements say what we claim. No human has read this. An AI agent has compared the statements with the
+entries, see the [review](../../reviews/survey-statements.md).
 
 **Start with the first half of [Basic.lean](Basic.lean).** It defines a density on $[0,1]$, the law of a sample,
 partitions, histograms, the loss $\int(h-f)^2$, the oracle, the constant $C$ and
@@ -23,12 +24,15 @@ $J(f)=\int_0^1(f|f'|)^{2/3}$. The second half proves that these are the definiti
 | [Greedy](Greedy.lean) | `one_bin`, `safe_start`, `equal_shares`, `stuck` | [greedy](../../entries/greedy.md) |
 | [GreedyStarts](GreedyStarts.lean) | `odd_parts`, `sample_rule` | [greedy](../../entries/greedy.md) |
 
-Each topic has a file `...Check.lean` that applies the theorems to a concrete density, mostly $\frac12+x$, and
-prints the axioms. They are the three standard ones. To run one:
+Each topic has a file `...Check.lean` that applies most of the theorems to a concrete density, mostly $\frac12+x$, and
+prints the axioms. They are the three standard ones. The [review](../../reviews/survey-statements.md) says which
+theorems have no full example. To run one:
 
     lake env lean oracle/lean/Survey/OracleCheck.lean
 
-The files are separate because importing all libraries at once needs too much memory.
+The files are separate because importing all libraries at once needs too much memory. Some of them also cannot be
+imported together: `hindsight` is a theorem in `Oracle.lean` and a definition in `Counts.lean`, and `Near` is defined in
+`TautString.lean` and in `TreePrices.lean`.
 
 ## What holds them together
 
