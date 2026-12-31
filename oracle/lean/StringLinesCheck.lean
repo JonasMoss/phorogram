@@ -40,8 +40,8 @@ example : ∫⁻ y in region 5 (Icc 0 1) 0 4, sampleFaces 1 (Ioo (1/10) (1/5)) 0
 
 /-- The density 2x on [0,1]. It is zero at 0. -/
 theorem line_h1 : H1Density (fun x : ℝ => 2*x) := by
-    funext x; have h := (hasDerivAt_id x).const_mul 2; rw [mul_one] at h; exact h.deriv
-    funext x; simp ((hasDerivAt_id x).const_mul 2).deriv
+  have hd : deriv (fun x : ℝ => 2*x) = fun _ => 2 := by
+    funext x; simp
   refine ⟨?_, by rw [hd]; exact intervalIntegrable_const, fun x hx => by linarith [hx.1], ?_⟩
   · exact (LipschitzWith.of_dist_le_mul (K := 2) fun x y => by
       rw [Real.dist_eq, Real.dist_eq, ← mul_sub, abs_mul]; norm_num).lipschitzOnWith
