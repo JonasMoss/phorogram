@@ -82,13 +82,13 @@ theorem Shape.sq_ii (s : Shape h U c M) (ha : 0 ≤ a) (hw : 0 < w) (h1 : a + w 
 /-- **The models near a tree** are bounded away from zero and their error is small. The number q is
 the density that the nodes above give to the interval. -/
 theorem near_err (s : Shape h U c M) (hN : 0 < N) (hη : 0 < η) (hη1 : η ≤ c / (8 * M)) :
-    ∀ (d : ℕ) (T : Tree) (a w q : ℝ) (m : Conf (d+1)), 0 ≤ a → 0 < w → a + w ≤ 1 → Fits (d+1) T →
-    2 ^ d ≤ N * w → m ∈ near N η h (d+1) T a w →
+    ∀ (d k : ℕ) (T : Tree) (a w q : ℝ) (m : Conf (d+1)), 0 ≤ a → 0 < w → a + w ≤ 1 → k ≤ d →
+    Fits (k+1) T → 2 ^ k ≤ N * w → m ∈ near N η h (d+1) T a w →
     Real.exp (-(3 * level N w)) * mean h a w ≤ q → q ≤ Real.exp (3 * level N w) * mean h a w →
     (∀ x ∈ Ioc a (a+w), c / 2 * Real.exp (-4) ≤ q * dens (d+1) m a w x ∧
       q * dens (d+1) m a w x ≤ 2 * M * Real.exp 4) ∧
     ∫ x in a..(a+w), (q * dens (d+1) m a w x - h x) ^ 2 ≤ 2 * err h T a w + errC M * T.leaves / N
-  | d, .leaf, a, w, q, ((k, t), l, r), ha, hw, h1, _, hNw, hm, q1, q2 => by
+  | d, _, .leaf, a, w, q, ((k, t), l, r), ha, hw, h1, _, _, hNw, hm, q1, q2 => by
       obtain ⟨⟨hk, ht, -⟩, -⟩ := hm
       simp only [mem_singleton_iff] at hk ht
       subst hk
@@ -182,8 +182,8 @@ theorem near_err (s : Shape h U c M) (hN : 0 < N) (hη : 0 < η) (hη1 : η ≤ 
         intervalIntegrable_const, intervalIntegral.integral_const_mul, intervalIntegral.integral_const,
         smul_eq_mul, y3, err, Tree.leaves]
       field_simp; simp; ring
-  | 0, .node l r, _, _, _, _, _, _, _, hf, _, _, _, _ => hf.1.elim
-  | d+1, .node l r, a, w, q, ((k, t), ml, mr), ha, hw, h1, hf, hNw, hm, q1, q2 => by
+  | _, 0, .node l r, _, _, _, _, _, _, _, _, hf, _, _, _, _ => hf.1.elim
+  | d+1, i+1, .node l r, a, w, q, ((k, t), ml, mr), ha, hw, h1, hd', hf, hNw, hm, q1, q2 => by
       obtain ⟨⟨hk, ht, ht1⟩, hml, hmr⟩ := hm
       simp only [mem_singleton_iff] at hk ht ht1
       subst hk
@@ -202,7 +202,7 @@ theorem near_err (s : Shape h U c M) (hN : 0 < N) (hη : 0 < η) (hη1 : η ≤ 
       have hη2 : 8 * η ≤ c / M := by
         have : c / (8 * M) = c / M / 8 := by field_simp
         linarith
-      have hw2 : 2 ^ d ≤ N * (w/2) := by rw [pow_succ] at hNw; linarith
+      have hw2 : 2 ^ i ≤ N * (w/2) := by rw [pow_succ] at hNw; linarith
       have hd : 4 * |t - tNode h a w| ≤ c / M * y := by
         have p2 := mul_le_mul_of_nonneg_left y2 hη.le
         have p3 := mul_le_mul_of_nonneg_right hη2 y0.le
@@ -230,10 +230,10 @@ theorem near_err (s : Shape h U c M) (hN : 0 < N) (hη : 0 < η) (hη1 : η ≤ 
       obtain ⟨r1, r2⟩ := go (1-t) _ s2 (by rw [← abs_neg]; congr 1; ring)
       rw [m1] at l1 l2
       rw [m2] at r1 r2
-      obtain ⟨bl, el⟩ := near_err s hN hη hη1 d l a (w/2) (q * (1+t)) ml ha hw' (by linarith) hf.1
-        hw2 hml l1 l2
-      obtain ⟨br, er⟩ := near_err s hN hη hη1 d r (a + w/2) (w/2) (q * (1-t)) mr (by linarith) hw'
-        (by linarith) hf.2 hw2 hmr r1 r2
+      obtain ⟨bl, el⟩ := near_err s hN hη hη1 d i l a (w/2) (q * (1+t)) ml ha hw' (by linarith)
+        (by omega) hf.1 hw2 hml l1 l2
+      obtain ⟨br, er⟩ := near_err s hN hη hη1 d i r (a + w/2) (w/2) (q * (1-t)) mr (by linarith) hw'
+        (by linarith) (by omega) hf.2 hw2 hmr r1 r2
       have e0 : a + w/2 + w/2 = a + w := by ring
       rw [e0] at br er
       have c1 : ∀ x ∈ Ioc a (a + w/2), q * dens (d+1+1) ((.split, t), ml, mr) a w x =
