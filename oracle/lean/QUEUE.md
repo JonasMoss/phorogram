@@ -75,10 +75,9 @@ B9 and B10 wait for B6, which is in group 4.
 | G6 | [greedy](../entries/greedy.md) §4, Theorem 4, "only if" | Without the right starts the constant is not reached. | [`common_generation_iff`](Greedy/Starts.lean) | A strict lower bound for one shared generation. | L | none |
 | G7 | [greedy](../entries/greedy.md) §4 | The same for other densities, through local lines. | [`sharp_with_one`](Greedy/Theorem.lean) | Blocks and the change between them. | L | none |
 | G10 | [greedy](../entries/greedy.md) §5, Theorem 5 | The constant for M candidates holds for samples. | [`exists_classicalKMT`](HaarRisk/PaperKmt.lean) | Coupling inside a random tree. | L | G9 |
-| C4 | [oracle-loss](../entries/oracle-loss.md) §1 | C > 0.11826. Lean has 0.1131 < C < 0.32509, and the factor 4.046 to 19.72. | [`sharpC_between`](BrownianRange/Main.lean), [`lower_bound`](BrownianRange/Lower.lean) | The joint law of a maximum with drift and its time, and time inversion for the two signs. | M | none |
-| C5 | [oracle-loss](../entries/oracle-loss.md) §3 | All menus share the sharp constant c. | [`menu_lower`](MenuLower/Main.lean) (some constant) | The sharp local problem. | L | none |
-| C6 | [oracle-loss](../entries/oracle-loss.md) §3 | The orders in the menu size G. | [`peak_prob`](MeshExcess/LowerEvent.lean), [`phi_limit`](PhiFinite/LawFinal.lean) | Matching upper and lower bounds. | L | none |
-| C7 | [oracle-loss](../entries/oracle-loss.md) §3 | 0.01005 < c < 1.1652. | [`lawC_eq_zeta`](PhiFinite/ConstZeta.lean) | Combine with bounds on C. | L | C4 |
+| C4 | [oracle-loss](../entries/oracle-loss.md) §1 | C > 0.11826. Lean has 0.1131 < C < 0.32509, and the factor 4.046 to 19.72. The sharper bound also gives c > 0.01005 in §3, where Lean has [0.0094](SmallConstant/Main.lean). | [`sharpC_between`](BrownianRange/Main.lean), [`lower_bound`](BrownianRange/Lower.lean) | The joint law of a maximum with drift and its time, and time inversion for the two signs. | M | none |
+| C5 | [oracle-loss](../entries/oracle-loss.md) §3 | All menus share the sharp constant c. | [`menu_lower`](MenuLower/Main.lean) (some constant), [`menu_lower_of_gap`](MenuLower/Sharp.lean) (the step from a normal walk to histograms, with the same constant) | [`MenuGap c'`](MenuLower/Sharp.lean) for all c' below [`lawC`](PhiFinite/LawFinal.lean), a statement on normal walks only. [Lemma list](../notes/uneven-menus.md#11-theorem-1-in-lean), not started. | L | none |
+| C6 | [oracle-loss](../entries/oracle-loss.md) §3 | The orders in the menu size G, for G much larger than n^(1/3). | [`excess_order`](MenuLower/Order.lean) for G = λn^(1/3) with λ fixed, [`peak_prob`](MeshExcess/LowerEvent.lean) | Bounds uniform in G, on the sample itself. Not started. First [Theorem 2](../notes/many-knots-rate.md#5-the-lower-bound) for G ≤ n: redraw the points in a block given their number, then the geometry of [`gain`](MeshExcess/LowerGain.lean). Then [Theorem 1](../notes/many-knots-rate.md#3-rounding), then G ≥ n ([below](../notes/grid-excess-lower.md), [above](../notes/grid-excess-upper.md)). | L | none |
 | A3 | [attainment](../entries/attainment.md) §5 | Kernel pilots at jumps. | Nothing direct | The spread of cuts near a jump. | L | none |
 | A4 | [attainment](../entries/attainment.md) §7 | Weak trends: the ratio tends to five. | Nothing direct | Two-point part is short; the Brownian bridge part is not. | L | none |
 | B10 | [bin-number](../entries/bin-number.md) §4 | The perfect correction for likelihood at polynomial widths. | [`reduced_pilot_attains`](HistogramAIC/LikelihoodExchange.lean) | Scans over all short bins. | L | B6 |
@@ -116,7 +115,6 @@ Very large, frozen, or of low value.
 | Critical price at most 4.45 (T7b) | Yes, modest. Six convolution steps on about 1600 points, in integers. |
 | Critical price above 4.25 (T7b) | Yes, but larger: 199 steps in integers. |
 | Midpoint wave at least 0.0035 (G12) | Yes, modest. |
-| C > 0.030004, from sliding windows | Yes, modest: 128 midpoints. Weaker than 0.11826, but easier. |
 | Three-digit arithmetic in the paper bounds on C (C4) | Yes, modest. The probability is the hard part. |
 | Blocks at least 3.020 (T13) | Perhaps. The integral of the maximum is modest; the two-dimensional sums are larger. |
 | Exclusion up to c = 1/12 (B13) | Perhaps. Needs an Airy estimate in Lean. |

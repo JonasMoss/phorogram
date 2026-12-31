@@ -144,17 +144,19 @@ $$O+\frac{c\,J^{3/2}}{\sqrt\lambda}+o(\lambda^{-1/2}).$$
 
 * *All menus.* The formula is also the lower bound for all sets of $\lambda n^{1/3}$ points fixed before the data, with or without a density. So no uneven or
   clustered pattern does better to this order (Paper, [proof](../notes/uneven-menus.md), refereed by an AI agent). Lean has this with a smaller constant in place of $c$
-  ([`menu_lower`](../lean/MenuLower/Main.lean)).
+  ([`menu_lower`](../lean/MenuLower/Main.lean)). Lean also reduces the claim with $c$ to the same bound for a normal walk (Lean, conditional on `MenuGap`, [`menu_lower_of_gap`](../lean/MenuLower/Sharp.lean)).
 * *Unknown $f$.* The density of the edges can be estimated from the same sample at no cost to this order
   ([`menu_sample_sharp`](../lean/PhiFinite/LawFinal.lean)).
 * *The constant.* $c=2\beta\,\dfrac{-\zeta(1/2)}{\sqrt{2\pi}}\approx1.165\,\beta$, where $\beta$ measures how much the heights of neighbouring bins differ in the
   local model (Lean, [`lawC_eq_zeta`](../lean/PhiFinite/ConstZeta.lean)). [Cell ranges](../notes/constant-c.md#finer-grids-and-longer-windows) give $c\approx0.153$, consistent with $0.152\pm0.005$ from point grids (Simulation). The bounds are
-  $0.01005<c<1.1652$ (Paper, [section 4](../notes/constant-c.md), Proposition 9 refereed by two AI agents). The [averaged test](../notes/constant-c.md#averaging-the-bounded-test) and [Proposition 12](../notes/constant-c.md#an-explicit-gap-below-the-upper-bound) give $0.034318<c<1.16475$ (Computer-assisted, [AI review](../reviews/histogram-constants.md#grid-correction-and-tracking)). Both use the upper bound on $C$. The upper bound on $c$ uses ground state uniqueness.
+  $0.0094<c<1.1652$ (Lean, [`lawC_between`](../lean/SmallConstant/Main.lean)). With the larger lower bound on $C$ from section 1 the same formula gives $c>0.01005$ (Paper, [section 4](../notes/constant-c.md#a-lower-bound-by-charging-every-change-of-slope), refereed by two AI agents). The [averaged test](../notes/constant-c.md#averaging-the-bounded-test) and [Proposition 12](../notes/constant-c.md#an-explicit-gap-below-the-upper-bound) give $0.034318<c<1.16475$ (Computer-assisted, [AI review](../reviews/histogram-constants.md#grid-correction-and-tracking)). Both use the upper bound on $C$. The upper bound on $c$ uses ground state uniqueness.
 
 **More edges than that.** Let $S$ be a grid with $G$ equal cells and let $f$ not be uniform. For large $n$ the excess $\mathbb E(L_S-L_*)$ is of the order
 $$(nG)^{-1/2}\ \text{ for }n^{1/3}\le G\le n,\qquad G^{-1}\ \text{ for }G\ge n,$$
 and no menu with as many edges has a smaller order (Paper, [up to $n$](../notes/many-knots-rate.md), beyond $n$ [above](../notes/grid-excess-upper.md) and
 [below](../notes/grid-excess-lower.md), all refereed by AI agents).
+Lean covers the lowest end of the range: $G=\lfloor\lambda n^{1/3}\rfloor$ with $\lambda$ large and fixed while $n\to\infty$, for the grid and for every menu of $G$ points
+(Lean, [`excess_order`](../lean/MenuLower/Order.lean)). The constants depend on $f$.
 
 ### 4. Allowed edges chosen from the data
 
@@ -221,7 +223,7 @@ each side and stretch the two end bins. They then have length at least $S$, so f
 * The constant when $n$ and the number of edges grow together, $n^{1/3}\ll G$. Only the order is known.
 * Is equal spacing the best menu in the local model at every $r$, and not only as $r\to\infty$?
 * Is $\varphi$ decreasing? Only $\varphi(2r)<\varphi(r)$ is known.
-* In Lean: the constant $c$ for menus without a density, and the orders for $G\gg n^{1/3}$.
+* In Lean: the constant $c$ for menus without a density ([lemma list](../notes/uneven-menus.md#11-theorem-1-in-lean)), and the orders for $G\gg n^{1/3}$.
 
 ## Earlier work
 
