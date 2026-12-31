@@ -325,6 +325,11 @@ open OracleCount.GridCone
 #check tollTotal.sliding
 #check tollTotal.cuts
 #check stable_toll_cuts
+#check tollBand.eq
+#check Route.toll_band_bound
+#check stable_toll_band
+#check StableTollBand
+#check noJump_iff_stableTollBand
 #check Route.tollSpan_strip
 #print scaleLoss
 #print priceGain
@@ -2675,3 +2680,36 @@ open OracleCount.GridCone
 #print axioms tollTotal.cuts
 #print axioms tollFamily.phase
 #print axioms tollTotal.sliding
+
+#print axioms tollAverage.step
+#print axioms tollBand.eq
+#print axioms tollWindows.linear
+#print axioms tollAverage.linear
+#print axioms toll_band_budget
+#print axioms Route.toll_band_bound
+#print axioms Route.toll_band_loss
+#print axioms StableTollBand.stablePins
+#print axioms noJump_iff_stableTollBand
+#print axioms NoJump.stableTollBand
+#print axioms tollBandSuccess.pins
+#print axioms stable_toll_band
+#print axioms tollShort.windows
+#print axioms tollShort.average
+#print axioms Route.toll_pair_band
+#print axioms Route.toll_pin_gain
+#print axioms tollPad.mono
+#print axioms tollWindows.shift
+#print axioms tollWindows.zero
+#print axioms tollSplits.eq
+#print axioms Route.toll_diag
+#print axioms Route.toll_data_nonneg
+#print axioms Route.toll_data_split
+#print axioms Route.toll_splits_nonneg
+#print axioms Route.toll_gain_zero
+#print axioms tollPeak.before
+#print axioms Route.toll_peak_local
+#print axioms tollTrim.windows
+#print axioms tollTrim.average
+#print axioms Route.toll_average_le
+#print axioms Route.toll_average_nonneg
+#print axioms Route.toll_trim
