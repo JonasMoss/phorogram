@@ -27,6 +27,8 @@ So use a least width of order $n^{-1/3}$, and let equal bins compete with the fi
 
 ## Setting
 
+Names after *short:* are readable restatements of the theorems in Lean, collected in [one folder](../lean/Survey/README.md).
+
 Draw $X_1,\dots,X_n$ independently from a density $f$ on $[0,1]$. A histogram with bins $I$ has heights $N_I/(n|I|)$,
 where $N_I$ is the number of observations in $I$. Cuts can be anywhere. For every $k$ with $kw\le1$ let
 $\hat g_k$ be a histogram with $k$ bins of width at least $w$ whose training score is the least possible, up to a small tolerance.
@@ -91,7 +93,7 @@ much larger than $\log n/n$, its loss is of larger order than with a good price 
 [simulation](../sim/cic/selection.txt). For $f(x)=0.2+1.6x$ the simulated ratio is $3.2$, $3.7$ and $3.9$ at $n=250$, $2000$ and $16000$
 ([table](../notes/count-optimism.md#4-computing-the-brownian-constant)).
 
-**Theorem 1** (Lean, [`factor_four`](../lean/FactorFour/Main.lean), [proof](../notes/count-optimism.md#2-fixed-count-and-a-width-floor-with-slack)). *Fix $k\ge2$ and $w>0$. Let $f$ be positive and $C^1$ on $[0,1]$.
+**Theorem 1** (Lean, [`factor_four`](../lean/FactorFour/Main.lean); short: [`gap_four`](../lean/Survey/BinNumber.lean), [proof](../notes/count-optimism.md#2-fixed-count-and-a-width-floor-with-slack)). *Fix $k\ge2$ and $w>0$. Let $f$ be positive and $C^1$ on $[0,1]$.
 Suppose that the population loss over $k$-bin histograms has a unique minimum, with value $L_k^*$, all bins wider than $w$, and a
 positive definite second derivative in the cuts. Let the score of the fit be within a deterministic $o(n^{-2/3})$ of the best, for every sample. Then for some $m>0$, the same for all such fits,*
 $$n^{2/3}(\mathbb E L_k-L_k^*)\to m,\qquad n^{2/3}\Delta_k\to4m .$$
@@ -109,7 +111,7 @@ There $m=0.214$ in place of $0.418$ (Simulation, [referee's run](../reviews/fixe
 **Why four.** Near the best cut the score is Brownian motion minus a parabola. The noise has size $\sqrt u$ at distance $u$, so making
 the parabola $a$ times steeper multiplies the expected maximum by $a^{-1/3}$. Differentiate at $a=1$: if the maximum is $M$ on average, the parabola has
 cost $\frac13M$ there. So the training score improves by $M$ and the loss grows by $\frac13M$. The gap is $\frac43M$, which is four times the growth of the loss.
-With fixed cuts only the heights are fitted, the two parts are equal, and the factor is exactly two for every $n$ (Lean, [`gap_fixed`](../lean/SmallClaims/FixedCuts.lean), least squares).
+With fixed cuts only the heights are fitted, the two parts are equal, and the factor is exactly two for every $n$ (Lean, [`gap_fixed`](../lean/SmallClaims/FixedCuts.lean), least squares; short: [`gap_two`](../lean/Survey/BinNumber.lean)).
 
 **The factor depends on the shape of the loss** (Lean for the Brownian limit, [`meanMax_scale`](../lean/HistogramAIC/PowerFactor.lean), [`power_factor`](../lean/HistogramAIC/PowerFactor.lean)). Let $M(a)$ be the expected maximum of two-sided Brownian motion minus $a|u|^p$, with $p>\frac12$. Scaling gives $M(a)=a^{-1/(2p-1)}M(1)$, so the same
 argument gives the factor $2p$. In Lean it holds for every sequence of cuts whose score comes within a tolerance tending to zero of the maximum. For a fixed density this applies when $p>1$ (Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md)), since the window around the best cut then holds more and more observations. A smooth density has $p=2$ and factor four. For samples Lean covers only the example above.
@@ -131,9 +133,9 @@ on the jump, and was 1.6 to 2.0 (Simulation, [table](../reviews/fixed-count-cic-
 
 **Theorem 2.** *Choose $\hat k$ by the perfect correction among all $k$ with $kw\le1$.*
 
-1. (Lean, [`perfect_dense`](../lean/ScanCount/Main.lean)) *Let $f$ be smooth, with many observations per bin. Let all scores be within a common $\tau\ge0$ of the best, with $n^{2/3}\tau\to0$ and $nw\tau\to0$. Then the rule matches hindsight.*
+1. (Lean, [`perfect_dense`](../lean/ScanCount/Main.lean); short: [`perfect_matches`](../lean/Survey/BinNumber.lean)) *Let $f$ be smooth, with many observations per bin. Let all scores be within a common $\tau\ge0$ of the best, with $n^{2/3}\tau\to0$ and $nw\tau\to0$. Then the rule matches hindsight.*
 2. (Paper, AI-refereed) *Let $f$ be piecewise smooth, $n^{1/3}w\to0$, and let all scores be within $\frac1n$ of the best. Then the rule matches hindsight if and only if $n^2w\to\infty$.*
-3. (Lean, [`perfect_short`](../lean/ShortBins/Main.lean)) *Let $f\in H^1[0,1]$ be positive and not uniform, and let $w$ be in the range of close pairs.
+3. (Lean, [`perfect_short`](../lean/ShortBins/Main.lean); short: [`perfect_matches`](../lean/Survey/BinNumber.lean)) *Let $f\in H^1[0,1]$ be positive and not uniform, and let $w$ be in the range of close pairs.
    Let all scores be within a common $o((n^2w)^{-2/3})$ of the best. Then the rule matches hindsight, and*
 $$(n^2w)^{2/3}\,\mathbb E L_{\hat k}\to3^{-1/3}\int_0^1|f'|^{2/3},\qquad (n^2w)^{2/3}\,\mathbb E\min_kL_k\to3^{-1/3}\int_0^1|f'|^{2/3}.$$
 
@@ -151,7 +153,7 @@ $[0,1]$, so it is small compared with the loss, for all $k$ at once.
 
 **Why it fails at $n^{-2}$.** Now two observations can fall within $w$ of each other. This is rare, but a bin around them has an
 enormous score. If it happens, the rule takes that fit, and the loss is so large that the rare event decides the mean. For $f=\frac12+x$, every $n\ge200$, every $w\le\frac1{1000n^2}$ and scores within $\frac1n$ of the best, the expected loss is
-at least $\frac53$. Hindsight has at most $\frac1{12}$, so the factor is at least 20 (Lean, [`perfect_fails`](../lean/ClosePair/Main.lean), [`factor_twenty`](../lean/ClosePair/Main.lean)).
+at least $\frac53$. Hindsight has at most $\frac1{12}$, so the factor is at least 20 (Lean, [`perfect_fails`](../lean/ClosePair/Main.lean), [`factor_twenty`](../lean/ClosePair/Main.lean); short: [`perfect_fails`](../lean/Survey/BinNumber.lean)).
 At $w=\frac1{100n^2}$ the factor is at least 19 (Paper, AI-refereed, [proof](../notes/count-optimism.md#a-width-where-perfect-cic-fails)).
 
 *Proofs on paper:* part 1 for $\liminf n^{1/3}w>0$ [here](../notes/count-optimism.md#6-perfect-cic-over-all-feasible-counts), with the limit of the loss, and part 2 [down to about $\frac1n$](../notes/count-optimism.md#7-perfect-cic-below-the-cube-root-width), for [sparse counts](../notes/fit-then-count.md#6-sparse-counts-and-exceptional-clusters) and at the [threshold](../notes/count-optimism.md#8-the-threshold-for-perfect-cic). There are [referee reports](../reviews/perfect-cic-referee.md) for the first two. The reports on the last two were not kept.
@@ -174,7 +176,7 @@ Yes, in several ways.
 
 ### One score for every width
 
-**Corollary 3** (of the [pilot bound](attainment.md#1-how-accurate-must-the-pilot-be) and the [rate of hindsight](oracle-loss.md#1-the-least-loss). Lean, [`spline_count`](../lean/BinNumber/Main.lean); [proof on paper](../notes/count-optimism.md#10-one-feasible-score-for-every-width)).
+**Corollary 3** (of the [pilot bound](attainment.md#1-how-accurate-must-the-pilot-be) and the [rate of hindsight](oracle-loss.md#1-the-least-loss). Lean, [`spline_count`](../lean/BinNumber/Main.lean); short: [`spline_matches`](../lean/Survey/BinNumber.lean); [proof on paper](../notes/count-optimism.md#10-one-feasible-score-for-every-width)).
 *Let $f\in H^1[0,1]$ be any density except the uniform one. Let $0<w\le1$ depend on $n$ in any way. Compute a linear spline $q$ from the whole sample, with the
 number of pieces chosen by [cross-validation](attainment.md#2-one-pilot-for-many-partition-classes). Choose the $k$ that minimizes $\int(\hat g_k-q)^2$. This rule matches hindsight.*
 
@@ -209,7 +211,7 @@ must satisfy $|jv-kw|\le v$. All hypotheses hold for $f=\frac12+x$, $b=\lfloor n
 * **Hold-out.** Split the sample into $b$ training and $v$ validation observations, by position. Fit every $k$ with $kw\le1$ to the training part. Take the $k$ with the least
   $\int\hat g_k^2-\frac2v\sum\hat g_k(X_i)$, summed over the validation part, and return that training fit. It is not refitted to the full sample. No correction is needed.
 
-  **Theorem 5** (Lean, [`hold_out`](../lean/HoldOut/Main.lean) and [`hold_out_short`](../lean/HoldOut/Short.lean), [idea of the proof](../notes/count-optimism.md#a-simpler-rule-plain-hold-out)). *Let $b/n\to1$. Let the fits to both the training part and the full sample be measurable, with scores within a common $\tau\ge0$ of the best, and let the choice be measurable. The mean loss of the returned fit, divided by the mean of the least loss over $k$ of the fits to the* full *sample, tends to one in each of these cases:*
+  **Theorem 5** (Lean, [`hold_out`](../lean/HoldOut/Main.lean) and [`hold_out_short`](../lean/HoldOut/Short.lean); short: [`held_out_matches`](../lean/Survey/BinNumber.lean), [idea of the proof](../notes/count-optimism.md#a-simpler-rule-plain-hold-out)). *Let $b/n\to1$. Let the fits to both the training part and the full sample be measurable, with scores within a common $\tau\ge0$ of the best, and let the choice be measurable. The mean loss of the returned fit, divided by the mean of the least loss over $k$ of the fits to the* full *sample, tends to one in each of these cases:*
   1. *$f$ is smooth, with many observations per bin, $v/(n^{2/3}\log n)\to\infty$, $n^{2/3}\tau\to0$ and $nw\tau\to0$.*
   2. *$f\in H^1[0,1]$ is positive and not uniform, $w$ is in the range of close pairs, $v(n^2w)^{1/3}/(n\log^2n)\to\infty$ and $(n^2w)^{2/3}\tau\to0$.*
 
@@ -218,7 +220,7 @@ must satisfy $|jv-kw|\le v$. All hypotheses hold for $f=\frac12+x$, $b=\lfloor n
 
   Two steps give the theorem. The rule is nearly as good as hindsight over the training fits, at every least width and for every $n$ (Lean, [`selection`](../lean/HoldOut/Choose.lean)). And hindsight loses nothing to first order when $n$ is replaced by $b$ at the same $w$
   (Lean, [`same_hindsight`](../lean/HoldOut/Main.lean), [`short_sizes`](../lean/HoldOut/Short.lean)). Widths that do not tend to zero are not covered.
-* **Charge the shortest bins** (Lean, [`charge_matches`](../lean/ShortBins/ChargeMain.lean), [proof on paper](../notes/count-optimism.md#a-correction-from-short-fitted-bins)). Let $f\in H^1[0,1]$ be any density except the uniform one.
+* **Charge the shortest bins** (Lean, [`charge_matches`](../lean/ShortBins/ChargeMain.lean); short: [`charged_matches`](../lean/Survey/BinNumber.lean), [proof on paper](../notes/count-optimism.md#a-correction-from-short-fitted-bins)). Let $f\in H^1[0,1]$ be any density except the uniform one.
   Let $n^2w\le n^{1/8}$ for all large $n$, with $w>0$ as small as one likes, and let the scores be within a common tolerance of at most 1 of the best. Then
   the correction $2\sum N_I^2/(n^2|I|)$, summed over the fitted bins of width at most $\frac1n$, matches hindsight. The fits and the choice of $k$ must be measurable, and such a choice exists (Lean, [`exists_charged`](../lean/ShortBins/ChargeExample.lean)).
   It works for $f=\frac12+x$ at $w=1/(1000(n+1)^2)$ (Lean, [`linear_charge`](../lean/ShortBins/ChargeExample.lean)), where the perfect correction fails. The reason is that the charge is random: a close pair raises it.
@@ -254,7 +256,7 @@ The notes do not show that the perfect correction itself matches hindsight in th
 **Theorem 6** (Lean on part of the range, see below. Otherwise Paper, [AI-refereed](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d), [proof](../notes/count-optimism.md#11-perfect-correction-attainment-and-the-cost-of-fitting-first)). *Let $f$ and the fits be as in part 2 of Theorem 2, so
 $n^{1/3}w\to0$. Then the expected loss of hindsight over $k$, divided by that of $\lfloor n^{1/3}\rfloor$ equal bins, tends to infinity. The hindsight loss itself tends to zero if and only if $n^2w\to\infty$.*
 
-Lean has two ranges. In both the factor tends to infinity and the hindsight loss tends to zero.
+Lean has two ranges (short: [`hindsight_beaten`](../lean/Survey/BinNumber.lean)). In both the factor tends to infinity and the hindsight loss tends to zero.
 
 * **Close pairs**, for $f$, $w$ and the fits as in part 3 of Theorem 2 (Lean, [`equal_beat`](../lean/ShortBins/Equal.lean) for the factor, [`perfect_short`](../lean/ShortBins/Main.lean) for the loss and its rate).
 * **Many observations per bin** (Lean, [`equal_dense`](../lean/ScanCount/Main.lean)). *Let $f$ be smooth, $n^{1/3}w\to0$ and $nw/\log n\to\infty$. Let all scores be within a common $o(n^{-2/3})$ of the best. Then the hindsight loss lies between two positive multiples of*

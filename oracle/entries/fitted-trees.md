@@ -27,6 +27,8 @@ Two warnings:
 
 ## Setting
 
+Names after *short:* are readable restatements of the theorems in Lean, collected in [one folder](../lean/Survey/README.md).
+
 Draw $X_1,\dots,X_n$ independently from a density $f$ on $[0,1]$. A bin $I$ with $N_I$ observations has height $N_I/(n|I|)$, and the loss of a
 histogram $H$ is $\int(H-f)^2$. The fit is measured by one of two scores:
 $$\text{least squares: } n\int H^2,\qquad\text{likelihood: } 2\sum_i\log H(X_i).$$
@@ -93,9 +95,9 @@ $$n^{2/3}\int(H-f)^2\ \ge\ c_f\,(\log\log M)^{2/3}.$$
 
 Status of the parts:
 
-* **Part 2** (Lean, [`floor_order`](../lean/Greedy/GrownTheorem.lean)). The upper bound is the first case of Theorem 1. For the lower bound, take an interval where $|f'|\ge b>0$. With high probability all bins there have width at least a multiple of $h$, and a bin of width $u$ has bias at least $b^2u^3/12$.
-* **Part 1** (Lean, [`usual_rate_iff`](../lean/Greedy/GrownOnly.lean)), for each of the two scores. It follows from the other two parts. "If" needs only a density in $H^1[0,1]$ that is bounded away from zero ([`floor_usual_rate`](../lean/Greedy/GrownTheorem.lean)).
-* **Part 3** (Lean, [`no_floor`](../lean/Greedy/GrownOnly.lean)). The bound for the expected loss is [`no_floor_risk`](../lean/Greedy/GrownRows.lean).
+* **Part 2** (Lean, [`floor_order`](../lean/Greedy/GrownTheorem.lean); short: [`large_floor`](../lean/Survey/Trees.lean)). The upper bound is the first case of Theorem 1. For the lower bound, take an interval where $|f'|\ge b>0$. With high probability all bins there have width at least a multiple of $h$, and a bin of width $u$ has bias at least $b^2u^3/12$.
+* **Part 1** (Lean, [`usual_rate_iff`](../lean/Greedy/GrownOnly.lean); short: [`rate_iff`](../lean/Survey/Trees.lean)), for each of the two scores. It follows from the other two parts. "If" needs only a density in $H^1[0,1]$ that is bounded away from zero ([`floor_usual_rate`](../lean/Greedy/GrownTheorem.lean)).
+* **Part 3** (Lean, [`no_floor`](../lean/Greedy/GrownOnly.lean); short: [`small_floor`](../lean/Survey/Trees.lean)). The bound for the expected loss is [`no_floor_risk`](../lean/Greedy/GrownRows.lean).
 
 **What the Lean theorems say.** The bounds hold for all large $n$, with constants that depend on $f$, $\lambda$ and $c$ but not on the floor. In part 3 the constant depends on $f$ only, but how large $n$ must be depends on the sequence of floors.
 As in Theorem 1, one bound holds for all these trees at once.
@@ -131,7 +133,7 @@ because the noise peaked there. For the bin to be calm, the path must be a peak 
 
 Now let the cut be anywhere, with least width $w$ and no least count. Assume that $f$ is positive and $C^2$ with $f'\ne0$ on $[0,1]$.
 
-**Theorem 3** (Lean, [`no_floor_order`](../lean/Greedy/GrownMatch.lean) for the second row, the others below, [proof on paper](../note/cart-limits.tex)). *The expected loss of the best pruning has the following order.*
+**Theorem 3** (Lean, [`no_floor_order`](../lean/Greedy/GrownMatch.lean) for the second row, the others below; short: [`real_cuts`](../lean/Survey/Trees.lean), [proof on paper](../note/cart-limits.tex)). *The expected loss of the best pruning has the following order.*
 
 | Least width | Order of the expected loss |
 |:--|:--|
@@ -167,7 +169,7 @@ $n^{-2/3}$ for all continuous densities with *finitely many regular pieces*, mon
 
 A floor is the same everywhere. Balance is relative to the parent: long bins cannot be cut near their ends, so the tree always passes through a partition into bins of useful size.
 
-**Corollary of Theorem 1** (Lean, [`balance_rate`](../lean/Greedy/GrownBalance.lean), [proof on paper, section 3](../note/cart-width.tex)). *Let $f$ be a density in $H^1[0,1]$ that is bounded away from zero, for example a positive $C^1$ density, and let $0<\eta<\frac12$. Grow with either score, with no floor, but give each part at least a share $\eta$ of
+**Corollary of Theorem 1** (Lean, [`balance_rate`](../lean/Greedy/GrownBalance.lean); short: [`balanced_counts`](../lean/Survey/Trees.lean), [proof on paper, section 3](../note/cart-width.tex)). *Let $f$ be a density in $H^1[0,1]$ that is bounded away from zero, for example a positive $C^1$ density, and let $0<\eta<\frac12$. Grow with either score, with no floor, but give each part at least a share $\eta$ of
 its parent's observations. On each branch stop at the first bin with at most $n^{2/3}$ observations. The expected loss is $O(n^{-2/3})$. So is that of the best pruning.*
 
 *Proof.* Call a cut allowed if it leaves the share $\eta$ on both sides and its bin has more than $n^{2/3}$ observations. The stopped tree is then full, and all its bins have at least $\eta n^{2/3}$ observations. A bin with more than $n^{2/3}$ observations has an allowed cut near its median, if $n$ is large. So on typical samples the shares of the bins are of order $n^{-1/3}$, and so are their widths. Theorem 1 applies with $h=n^{-1/3}$. $\square$
@@ -175,7 +177,7 @@ its parent's observations. On each branch stop at the first bin with at most $n^
 Compare this with Theorem 2. A single observation per bin is allowed in both trees. Only the balanced one can be saved by pruning.
 
 **Balance in width, and a price.** Let each part keep at least a share $\eta$ of its parent's *width*. Then one large fixed price, the same for each bin, gives the rate, even with bins as short as $a\log n/n$, and the cuts may be chosen from the data in any way
-(Lean, [`balanced_rate`](../lean/AllowedBins/Menus.lean)). This is a case of the theorem on [similar neighbours](width-and-price.md#5-fewer-partitions). The hypotheses are:
+(Lean, [`balanced_rate`](../lean/AllowedBins/Menus.lean); short: [`high_price`](../lean/Survey/TreePrices.lean)). This is a case of the theorem on [similar neighbours](width-and-price.md#5-fewer-partitions). The hypotheses are:
 
 * $f\in H^1[0,1]$, and for likelihood it is bounded away from zero.
 * $w\ge a\log n/n$ for some fixed $a>0$, and $n^{1/3}w\to0$.
@@ -185,7 +187,7 @@ Compare this with Theorem 2. A single observation per bin is allowed in both tre
 
 The price depends on $\eta$, $a$ and the bounds on $f$, not on $n$. The mean number of bins is $O(n^{1/3})$.
 
-**Far below $\log n/n$ least squares fails at every fixed price** (Lean, [`sparse_fails`](../lean/AllowedBins/SparseMain.lean), [`sparse_mean`](../lean/AllowedBins/SparseMain.lean)). Let $f\in H^1[0,1]$ be bounded away from zero, let $w=o(\log n/n)$, and let every bin have an offered cut, with
+**Far below $\log n/n$ least squares fails at every fixed price** (Lean, [`sparse_fails`](../lean/AllowedBins/SparseMain.lean), [`sparse_mean`](../lean/AllowedBins/SparseMain.lean); short: [`low_width`](../lean/Survey/TreePrices.lean)). Let $f\in H^1[0,1]$ be bounded away from zero, let $w=o(\log n/n)$, and let every bin have an offered cut, with
 the share $\eta$ on both sides. Fix any price, the same for each bin, and any $\varepsilon>0$. For all large $n$, with probability at least $1-\frac1n$, the loss is at least $n^{-\varepsilon}$, and so is the mean loss. This holds at once for all offers, for the best tree and for the best pruning of every fully grown tree.
 [`halving_fails`](../lean/AllowedBins/SparseMain.lean) is the case $f=\frac12+x$, $w=\frac1n$ with halving.
 
@@ -206,12 +208,12 @@ Offer only the fractions in a finite set $S$, for example $\{0.25,0.4\}$, where 
 
 **The first case** (Lean, [`menu_usual_rate`](../lean/Greedy/GrownMenu.lean)) is a case of Theorem 1, and needs only a density in $H^1[0,1]$. It also covers the full tree and the best pruning. A global fit is covered because every tree of allowed cuts is a pruning of a full one, and its score minus price is at least that of the full one.
 
-**The second case** (Lean, [`finite_menu_rate`](../lean/AllowedBins/Menus.lean)) needs only a density in $H^1[0,1]$, bounded away from zero for likelihood. The price depends on $S$, $a$ and the bounds on $f$. As above, the loss and the number of bins must be measurable.
+**The second case** (Lean, [`finite_menu_rate`](../lean/AllowedBins/Menus.lean); short: [`high_price`](../lean/Survey/TreePrices.lean)) needs only a density in $H^1[0,1]$, bounded away from zero for likelihood. The price depends on $S$, $a$ and the bounds on $f$. As above, the loss and the number of bins must be measurable.
 For the global fit this can be arranged: [`linear_example`](../lean/AllowedBins/Example.lean) gives a measurable best tree for $f=\frac12+x$, $w=\log n/n$ and any finite $S$. The proofs on paper assume that $nw/(\log n)^2\to\infty$.
 
 **The failure of least squares** is that of [section 2](#2-balance-instead-of-a-floor) (Lean).
 
-**Likelihood without a least width** (Lean, [`no_floor`](../lean/NoFloor/Main.lean)) needs only a density in $H^1[0,1]$ that is bounded away from zero. The price depends on $S$ and the bounds on $f$, and Lean gives no number for it. The offered fractions may depend on the sample and on the bin, as long as they lie in $S$. The fit need only be within 1 of the best score minus price, for almost every sample. The loss and the number of bins must be measurable.
+**Likelihood without a least width** (Lean, [`no_floor`](../lean/NoFloor/Main.lean); short: [`high_price`](../lean/Survey/TreePrices.lean)) needs only a density in $H^1[0,1]$ that is bounded away from zero. The price depends on $S$ and the bounds on $f$, and Lean gives no number for it. The offered fractions may depend on the sample and on the bin, as long as they lie in $S$. The fit need only be within 1 of the best score minus price, for almost every sample. The loss and the number of bins must be measurable.
 At $w=0$ a grown tree never ends. Pruning it means taking the best finite tree when each bin is offered only the one fraction that the growing rule picked, and the theorem covers this.
 For $f=\frac12+x$, any finite $S$ and $w=0$ a measurable fit of this kind exists ([`linear_example`](../lean/NoFloor/Example.lean)).
 

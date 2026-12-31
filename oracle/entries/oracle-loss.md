@@ -30,6 +30,8 @@ Data and code: [fewbins](../sim/fewbins/entry_figure.py), [placement](../sim/pla
 
 ## Setting
 
+Names after *short:* are readable restatements of the theorems in Lean, collected in [one folder](../lean/Survey/README.md).
+
 A sample of size $n$ comes from a density $f$ on $[0,1]$. A histogram $H$ has a finite partition into
 bins $I$ and heights $N_I/(n|I|)$, where $N_I$ is the number of observations in $I$. Its loss is $L(H)=\int_0^1(H-f)^2$.
 
@@ -89,7 +91,7 @@ What the oracle may do after seeing the data decides $\psi$, and nothing else de
 
 (1) is a summary. The theorems have the exact statements, with their conditions and the order of the limits. The same formula with other curves covers [greedy splitting](greedy.md), the [taut string](taut-string.md) and [fits with a least width or a price](width-and-price.md).
 
-With few edges the bias decides alone, and seeing the data does not help. So the three curves start together. For $\psi=\varphi$ and $\psi=E$, $\frac1{12r^2}\le\psi(r)\le r+\frac1{12r^2}$ (Lean, [`phi_ge`](../lean/GridGeneral/BestPhi.lean), [`phi_le`](../lean/GridGeneral/BestPhi.lean), [`curve_bounds`](../lean/SmallClaims/Curve.lean)).
+With few edges the bias decides alone, and seeing the data does not help. So the three curves start together. For $\psi=\varphi$ and $\psi=E$, $\frac1{12r^2}\le\psi(r)\le r+\frac1{12r^2}$ (Lean, [`phi_ge`](../lean/GridGeneral/BestPhi.lean), [`phi_le`](../lean/GridGeneral/BestPhi.lean), [`curve_bounds`](../lean/SmallClaims/Curve.lean); short: [`curves`](../lean/Survey/Edges.lean)).
 With many bins $r^5(E(r)-C)\to\frac{5^5}{6^6}c_P^6$ (Lean, [`curve_end`](../lean/SmallClaims/Curve.lean)), with $c_P$ from [Theorem 4](#2-how-many-bins-are-needed).
 
 **What hindsight buys, step by step.** Start with the best bins fixed before the data, $r=6^{-1/3}\approx0.55$.
@@ -117,7 +119,7 @@ Most of the gain comes from moving edges. In numbers, the curve for freely place
 
 With a limited number of edges, where should they be? The last edge must be worth the same everywhere, so $f\,|\psi'(r)|$ is constant. If the excess is a power of $r$, one inequality gives the whole answer.
 
-**Lemma** (Lean, [`edges_lower`](../lean/EdgePlaces/Power.lean) and [`best_edges`](../lean/EdgePlaces/Power.lean)). *Let $f\in H^1[0,1]$ be a density that is not uniform, $p>0$, $\nu>0$ and $I_p<\infty$. Among all $\rho\ge0$ on $[0,1]$ with $\int\rho=1$, the least value of $\int\theta f\,r^{-p}$ with $r=\nu\rho/\theta$ is*
+**Lemma** (Lean, [`edges_lower`](../lean/EdgePlaces/Power.lean) and [`best_edges`](../lean/EdgePlaces/Power.lean); short: [`best_density`](../lean/Survey/Edges.lean)). *Let $f\in H^1[0,1]$ be a density that is not uniform, $p>0$, $\nu>0$ and $I_p<\infty$. Among all $\rho\ge0$ on $[0,1]$ with $\int\rho=1$, the least value of $\int\theta f\,r^{-p}$ with $r=\nu\rho/\theta$ is*
 $$\nu^{-p}I_p^{1+p},\qquad\text{at}\quad\rho_p=\frac1{I_p}\,\theta f^{1/(1+p)}=\frac1{I_p}\,|f'|^{2/3}\,f^{\frac1{1+p}-\frac13}.$$
 *Every other $\rho$, up to sets of measure zero, has a larger value.*
 
@@ -174,13 +176,13 @@ $$n^{2/3}\,\mathbb E\int_0^1v\,(H-f)^2\;\to\;\int_0^1v\,\Bigl(\frac{f'^2}{12\,x^
 
 ### 1. The least loss
 
-**Theorem 1** (Lean, [`oracle_tendsto`](../lean/SharpRisk/Main.lean) and [`oracle_loss_ae`](../lean/AlmostSure/OracleLoss.lean)).
+**Theorem 1** (Lean, [`oracle_tendsto`](../lean/SharpRisk/Main.lean) and [`oracle_loss_ae`](../lean/AlmostSure/OracleLoss.lean); short: [`oracle_loss`](../lean/Survey/Oracle.lean)).
 *There is a universal constant $C>0$ such that for every density $f\in H^1[0,1]$*
 $$n^{2/3}L_*\;\to\;CJ\qquad\text{in mean and almost surely.}$$
 
 **Using the sample alone** (Lean). A histogram fitted to a cross-validated linear spline has the same almost sure limit for every $f\in H^1[0,1]$ ([`data_driven_ae`](../lean/SplineSure/Rule.lean)). See [Matching the oracle from the sample](attainment.md).
 
-**On the line and with jumps** (Lean). The limit in mean holds for every density in $H^1(\mathbb R)$
+**On the line and with jumps** (Lean; short: [`jumps`](../lean/Survey/Domains.lean), [`unbounded`](../lean/Survey/Domains.lean)). The limit in mean holds for every density in $H^1(\mathbb R)$
 ([`line_sharp_risk`](../lean/LineRisk/Risk.lean)) and in $H^1[0,\infty)$ ([`half_sharp_risk`](../lean/HalfRisk/Risk.lean)). It also holds for every
 density of bounded variation on $\mathbb R$, where $f'$ is the derivative almost everywhere
 ([`lineOracleLimit`](../lean/JumpRisk/Line/Main.lean), [note](../notes/bounded-variation.md)). So a jump costs nothing to first order. There is no
@@ -192,18 +194,18 @@ condition on the tails, and the integral is finite in all these cases.
 |:--|:--|
 | $0.11826<C<0.32509$ | Lean, [`sharpC_between`](../lean/BrownianRange/Main.lean). [Smoothing bounds](../notes/brownian-constant.md#3a-two-bounds-from-smoothing-the-path) |
 | $0.172709<C<0.238192$ | Computer-assisted. [Moving contacts](../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts), the [bin test](../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin) and the [two-time comparison](../notes/brownian-constant.md#3k-comparing-two-times) have an [independent AI review](../reviews/histogram-constants.md#moving-contacts-and-the-bin-test). The [recursive upper bound](../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts) has a [full AI review](../reviews/upper-constant-referee.md) of the proof, the rounding and the numbers |
-| $C$ is the limit for Brownian motion in [Why](#why), also when the first and the last bin pay no noise. For every length, the mean cost per unit is at least $C$, and at most $C$ if the two end bins pay no noise | Lean, [`sharpC_brownian`](../lean/BrownianC/Main.lean), [`sharpC_brownian_open`](../lean/BrownianC/Main.lean), [`sharpC_bracket`](../lean/BrownianC/Main.lean) |
+| $C$ is the limit for Brownian motion in [Why](#why), also when the first and the last bin pay no noise. For every length, the mean cost per unit is at least $C$, and at most $C$ if the two end bins pay no noise | Lean, [`sharpC_brownian`](../lean/BrownianC/Main.lean), [`sharpC_brownian_open`](../lean/BrownianC/Main.lean), [`sharpC_bracket`](../lean/BrownianC/Main.lean); short: [`constant`](../lean/Survey/Oracle.lean) |
 | $C<C_{\rm fix}=\frac3{2\sqrt[3]6}\approx0.8255$, the constant of the best bins fixed before the data | Lean, [`constant_gap`](../lean/Information/Spread.lean) |
 | $C\approx0.220$ | Simulation. [Cell ranges](../notes/constant-c.md#finer-grids-and-longer-windows) give $0.21993$ (sampling SE $0.000071$) with a linear extrapolation. [Point grids](../notes/brownian-constant.md) give $0.2197\pm0.0005$. Both involve judgment. |
 | $C<0.237763$ at one-sided error probability $10^{-12}$ | Simulation. [Supporting slopes](../notes/brownian-constant.md#3l-integrating-the-supporting-slopes) under the independent uniform seed model. Awaiting independent review. |
 | $0.21743\le C\le0.22216$ with 95 percent confidence under ideal sampling, no extrapolation | Simulation. [Paired confidence limits](../notes/brownian-constant.md#paired-confidence-limits-without-extrapolation) include grid and boundary errors. An AI agent [reviewed coverage and the slope sweep](../reviews/histogram-constants.md#paired-confidence-limits-and-slope-sweep). |
 | The bias is $\frac13$ of $C$ and the noise $\frac23$, for all partitions of long intervals with mean cost per length tending to $C$ | Lean, [`cost_shares`](../lean/SharpRisk/Shares.lean), in the local model on a mesh. Idea: [scaling argument](../notes/brownian-constant.md#1-existence-bounded-boundary-error-and-a-scaling-identity) |
-| The same shares for a sample. Let $f\in H^1[0,1]$, and choose bins from the sample with loss at most $L_*+\tau_n$, where $n^{2/3}\tau_n\to0$. Then $n^{2/3}$ times the mean bias tends to $\frac13CJ$, and $n^{2/3}$ times the mean noise to twice this. The bins must be chosen measurably, among countably many partitions | Lean, [`near_shares`](../lean/BiasShare/Main.lean). Such bins exist for every such $f$ ([`exists_near`](../lean/BiasShare/Main.lean)). It is enough that the risk is least to first order ([`loss_shares`](../lean/BiasShare/Main.lean)) |
+| The same shares for a sample. Let $f\in H^1[0,1]$, and choose bins from the sample with loss at most $L_*+\tau_n$, where $n^{2/3}\tau_n\to0$. Then $n^{2/3}$ times the mean bias tends to $\frac13CJ$, and $n^{2/3}$ times the mean noise to twice this. The bins must be chosen measurably, among countably many partitions | Lean, [`near_shares`](../lean/BiasShare/Main.lean); short: [`shares`](../lean/Survey/Oracle.lean). Such bins exist for every such $f$ ([`exists_near`](../lean/BiasShare/Main.lean)). It is enough that the risk is least to first order ([`loss_shares`](../lean/BiasShare/Main.lean)) |
 
 [One command](../sim/constc/README.md#verify-the-bounds) checks the numerical
 certificates for $C$, the grid correction $c_\varphi$ and the sample-size comparison below.
 
-**Before and after the data** (Lean, [`fixed_tendsto`](../lean/Information/BestFixed.lean), [`sample_factor`](../lean/Information/SampleFactor.lean)). Let the partition depend on $f$ and $n$ but not on the sample, with any number of bins.
+**Before and after the data** (Lean, [`fixed_tendsto`](../lean/Information/BestFixed.lean), [`sample_factor`](../lean/Information/SampleFactor.lean); short: [`fixed_bins`](../lean/Survey/Oracle.lean), [`hindsight`](../lean/Survey/Oracle.lean)). Let the partition depend on $f$ and $n$ but not on the sample, with any number of bins.
 *For every density $f\in H^1[0,1]$, $n^{2/3}\inf_\pi\mathbb E\,L(H_\pi)\to C_{\rm fix}J$* (classical for smoother $f$). For nonuniform $f$ the ratio of the two limits is $C/C_{\rm fix}$, the same for all $f$, and
 about $0.27$ (Simulation, as $C$). In terms of sample size, let $N(n)$ be the least $N\ge1$ at which the best partition fixed in advance does as well with $N$
 observations as hindsight does with $n$:
@@ -227,7 +229,7 @@ The gain from unequal bins depends on $f$. The gain from hindsight is the factor
 
 ### 2. How many bins are needed
 
-**Theorem 2** (Lean, [`threshold_iff`](../lean/Threshold/Final.lean)). *Let $f$ not be uniform. Then*
+**Theorem 2** (Lean, [`threshold_iff`](../lean/Threshold/Final.lean); short: [`bins_needed`](../lean/Survey/Edges.lean)). *Let $f$ not be uniform. Then*
 $$L_{K_n}/L_*\to1\ \text{ in probability}\quad\Longleftrightarrow\quad K_n/n^{1/3}\to\infty .$$
 
 If $K_n\le\nu n^{1/3}$ the loss is at least $(1+\eta)L_*$, with $\eta>0$ depending on $f$ and $\nu$, almost surely for all large $n$
@@ -241,7 +243,7 @@ This is far fewer bins than the best histogram has. [Its number of bins](best-pa
 **The whole curve.** Let $P(s)$ be the least cost per unit of length in the local model when each bin costs $s$ extra, the same for each bin, so $P(0)=C$. For a sample this is a price $tn^{-1}$ for each bin, which is $s=t/f$ in the units of the local model. Define
 $$B^*(t)=\int_0^1(f|f'|)^{2/3}\,P(t/f),\qquad B(\nu)=\sup_{t\ge0}\bigl(B^*(t)-\nu t\bigr).$$
 
-**Theorem 3** (Lean, [`budget_tendsto`](../lean/Budget/LimitBudget.lean)). *For every $\nu>0$, $\;n^{2/3}\,L_{\lfloor\nu n^{1/3}\rfloor}\to B(\nu)$,
+**Theorem 3** (Lean, [`budget_tendsto`](../lean/Budget/LimitBudget.lean); short: [`bins_limit`](../lean/Survey/Edges.lean)). *For every $\nu>0$, $\;n^{2/3}\,L_{\lfloor\nu n^{1/3}\rfloor}\to B(\nu)$,
 in mean and in probability.*
 
 The step from a price per bin to a limit on their number uses nothing about bins. The same [theorem](../simplify/few-theorems.md#from-prices-to-budgets) (Lean, [`budget_of_prices`](../lean/Budget/Duality.lean)) gives the limit for [runs](freedom.md).
@@ -249,7 +251,7 @@ The step from a price per bin to a limit on their number uses nothing about bins
 This is (1) for the best sharing of the bins. Put $E(r)=\sup_{s\ge0}(P(s)-rs)$, so $E(0)=\infty$. This is the least loss per natural length with $r$ bins. *For every density $f\in H^1[0,1]$ and $\nu>0$, $B(\nu)$ is the least value of $\int\theta f\,E(r)$ over all $r\ge0$ with $\int\theta r\le\nu$* (Lean, [`share_least`](../lean/EdgePlaces/Share.lean)). It is attained at $r=P'(t/f)$, where $t$ is the price with $B(\nu)=B^*(t)-\nu t$ ([`share_attains`](../lean/EdgePlaces/Share.lean), $f$ not uniform).
 With the same $r$ everywhere one gets the upper bound $B(\nu)\le E(\nu/\Theta)J$ if $\Theta<\infty$ (Lean, [`share_equal`](../lean/EdgePlaces/Share.lean)). It is nearly sharp (Simulation, [table](../notes/string-budget.md#6-why-the-places-are-bad)).
 
-**Theorem 4** (Lean, [`few_bins`](../lean/PriceLimit/FewBins.lean)). *There is a universal $c_P>0$ such that for every $f$ that is not uniform and has $I_5<\infty$, as $\nu\to\infty$*
+**Theorem 4** (Lean, [`few_bins`](../lean/PriceLimit/FewBins.lean); short: [`bins_tail`](../lean/Survey/Edges.lean)). *There is a universal $c_P>0$ such that for every $f$ that is not uniform and has $I_5<\infty$, as $\nu\to\infty$*
 $$\nu^5\bigl(B(\nu)-CJ\bigr)\to\frac{5^5}{6^6}\,c_P^6\,I_5^6 .$$
 *The bins then have the density $\rho_5\propto|f'|^{2/3}f^{-1/6}$ of [the lemma](#where-the-edges-go). The least number of bins with loss at most $L_*+\tau n^{-2/3}$ is
 about $\nu(\tau)\,n^{1/3}$, and $\tau^{1/5}\nu(\tau)\to5\cdot6^{-6/5}(c_PI_5)^{6/5}$ as $\tau\to0$.*
@@ -265,7 +267,7 @@ about $\nu(\tau)\,n^{1/3}$, and $\tau^{1/5}\nu(\tau)\to5\cdot6^{-6/5}(c_PI_5)^{6
   given by a formula in $P'$ ([`bins_place`](../lean/Budget/OrderPlace.lean), [note](../notes/bin-budget.md)).
 
 **Very few bins** (the lemma with $p=2$). *If $K\to\infty$ and $K/n^{1/3}\to0$, then* $K^2\,\mathbb E L_K\to\frac1{12}I_2^3$, *where* $I_2=\int|f'|^{2/3}$ (Lean,
-[`few_knots`](../lean/FewKnots/Main.lean)). Here the bias decides alone, and edges fixed before the data do as well as hindsight.
+[`few_knots`](../lean/FewKnots/Main.lean); short: [`few_edges`](../lean/Survey/Edges.lean)). Here the bias decides alone, and edges fixed before the data do as well as hindsight.
 
 ### 3. Allowed edges fixed before the data
 
@@ -273,18 +275,18 @@ Let $\varphi(r)$ be the least cost per unit of length in the local model when th
 that form $\nu n^{1/3}$ cells and have density $\rho$ on $[0,1]$, formula (1) is
 $$B_{\rm edge}(\nu,\rho)=\int_0^1\theta f\,\varphi\bigl(\nu\rho/\theta\bigr).$$
 
-**Theorem 5** (Lean, [`placed_critical_risk`](../lean/GridGeneral/PlacedLimit.lean)). *If $\rho$ is bounded below by a positive number, then
+**Theorem 5** (Lean, [`placed_critical_risk`](../lean/GridGeneral/PlacedLimit.lean); short: [`menu_limit`](../lean/Survey/Edges.lean)). *If $\rho$ is bounded below by a positive number, then
 $n^{2/3}\,\mathbb E L_S\to B_{\rm edge}(\nu,\rho)$ for these sets $S$ of allowed edges.*
 
 With $\rho=1$ this is the equally spaced grid. The limit is always above $CJ$ if $f$ is not uniform, since $\varphi(r)>\varphi(2r)>C$ for every $r$
 ([`phi_double`](../lean/GridGeneral/BestStrict.lean), [`sharpC_lt_phi`](../lean/GridGeneral/BestStrict.lean)). For each $\nu$ there is exactly one
-$\rho$ that minimizes $B_{\rm edge}$ ([`best_placement`](../lean/GridGeneral/BestMain.lean)). It is one for the formula, and need not itself be bounded below.
+$\rho$ that minimizes $B_{\rm edge}$ ([`best_placement`](../lean/GridGeneral/BestMain.lean); short: [`best_menu`](../lean/Survey/Edges.lean)). It is one for the formula, and need not itself be bounded below.
 
-**Theorem 6** (Lean, [`phi_limit`](../lean/PhiFinite/LawFinal.lean), [`lawC_pos`](../lean/PhiFinite/LawFinal.lean)).
+**Theorem 6** (Lean, [`phi_limit`](../lean/PhiFinite/LawFinal.lean), [`lawC_pos`](../lean/PhiFinite/LawFinal.lean); short: [`menus_tail`](../lean/Survey/Edges.lean)).
 *$\sqrt r\,(\varphi(r)-C)\to c_\varphi$ as $r\to\infty$, with $c_\varphi>0$.*
 
 **Theorem 7** (Lean, [`menu_score_lower`](../lean/PhiFinite/LawFinal.lean), [`menu_score_attains`](../lean/PhiFinite/LawFinal.lean),
-[`menu_score_unique`](../lean/PhiFinite/LawFinal.lean)). *Let $f$ not be uniform. As $\nu\to\infty$, the least of $B_{\rm edge}(\nu,\rho)$ over all densities $\rho$ is*
+[`menu_score_unique`](../lean/PhiFinite/LawFinal.lean); short: [`menus_tail`](../lean/Survey/Edges.lean)). *Let $f$ not be uniform. As $\nu\to\infty$, the least of $B_{\rm edge}(\nu,\rho)$ over all densities $\rho$ is*
 $$CJ+c_\varphi I_{1/2}^{3/2}\nu^{-1/2}+o(\nu^{-1/2}).$$
 *It is attained by $\rho=(1-\nu^{-1/2})\rho_{1/2}+\nu^{-1/2}$, with $\rho_{1/2}\propto|f'|^{2/3}f^{1/3}$ from [the lemma](#where-the-edges-go). Every fixed density other than $\rho_{1/2}$ has a strictly larger constant.*
 
@@ -304,7 +306,7 @@ This is Theorem 6 and the lemma with $p=\frac12$. The limit in Theorem 4 comes f
 
 **More edges than that.** Let $S$ be a grid with $m$ equal cells and let $f$ not be uniform. For large $n$ the excess $\mathbb E(L_S-L_*)$ is of the order
 $$(nm)^{-1/2}\ \text{ for }n^{1/3}\le m\le n,\qquad m^{-1}\ \text{ for }m\ge n,$$
-and no other set of as many allowed edges has a smaller order. Both bounds together are [`grid_order`](../lean/MenuOrder/Upper.lean) (Lean), with $f=\frac12+x$ as an example.
+and no other set of as many allowed edges has a smaller order. Both bounds together are [`grid_order`](../lean/MenuOrder/Upper.lean) (Lean; short: [`menu_order`](../lean/Survey/Edges.lean)), with $f=\frac12+x$ as an example.
 
 * *Lower bound, for every set of allowed edges* (Lean, [`menu_excess`](../lean/MenuOrder/Main.lean)). There are $a>0$ and $n_0$, depending on $f$, such that for all $n\ge n_0$, all $m\ge n^{1/3}$ and all sets $S$
   of at most $m$ points besides $0,1$ that are fixed before the data, $\mathbb E(L_S-L_*)\ge a\min\{(nm)^{-1/2},m^{-1}\}$. The [proof](../notes/many-knots-rate.md#55-the-proof-in-lean) counts the points of $S$ that are nearly as good as the best place in their neighbourhood.
@@ -315,7 +317,7 @@ For allowed edges whose gaps are at most $d$, and which need not be an equal gri
 
 ### 4. Allowed edges chosen from the data
 
-**Theorem 8** (Lean, [`knots_uniform`](../lean/SharpRisk/KnotRisk.lean)). *Let $f\in H^1[0,1]$ and let $d$ depend on $n$ with $d=o(n^{-1/3})$. There are $\varepsilon_n\ge0$, which may depend on the sample, with $n^{2/3}\,\mathbb E\varepsilon_n\to0$
+**Theorem 8** (Lean, [`knots_uniform`](../lean/SharpRisk/KnotRisk.lean); short: [`any_fine_edges`](../lean/Survey/Oracle.lean)). *Let $f\in H^1[0,1]$ and let $d$ depend on $n$ with $d=o(n^{-1/3})$. There are $\varepsilon_n\ge0$, which may depend on the sample, with $n^{2/3}\,\mathbb E\varepsilon_n\to0$
 such that, for almost every sample, $L_S\le L_*+\varepsilon_n$ for **every** set $S\ni0,1$ that meets each interval of length $d$ in $[0,1]$.*
 
 The set may depend on the sample in any way, since $\varepsilon_n$ does not depend on $S$. So the origin, spacing and range of a fine grid
