@@ -263,7 +263,8 @@ Divide the line into blocks of twice the best equal width. Two equal bins cost 3
 | Growth | Cost per block, best pruning | Status |
 |:--|:--|:--|
 | One CART cut in each block, merging of blocks allowed | More than $3.001$ | Lean, [`local_blocks`](../lean/MiddleCut/Local.lean); for samples [`middle_half_sample`](../lean/MiddleCut/Sample.lean) |
-| Any depth in each block, no merging | At least $3.020$ | Computer-assisted, [draft](../notes/cart-two.md), not refereed |
+| Any depth in each block, no merging | At least $3.020$ | Lean, conditional on three numerical bounds, [`any_depth`](../lean/DeepCut/Local.lean). The bounds are Computer-assisted, [note](../notes/cart-two.md) |
+| Any depth in each block, merging of blocks allowed | At least $3.015$ | The same, [`any_depth_joined`](../lean/DeepCut/Local.lean) |
 | From one long interval | More than $1.059$ | Computer-assisted, [draft](../notes/cart-propagation.md#8-one-long-root), not refereed |
 | From one long interval, 128 to 256 blocks | $3.28$ to $3.32$ | Simulation, [table](../sim/cart/README.md#one-root-across-a-doubling-of-length) |
 
@@ -271,6 +272,10 @@ Divide the line into blocks of twice the best equal width. Two equal bins cost 3
 In each block let CART cut in the middle half, with a gain within $o(1/n)$ of the largest one there. Then for all large $n$ the loss of every pruning is at least a random variable with mean at least $\frac{3.001}3Kn^{-2/3}$.
 Here $K=\frac{3}{2\sqrt[3]6}\int_0^1|ff'|^{2/3}$ is the constant of the best fixed bins. The pruning may depend on the sample and on $f$.
 For $f(x)=\frac37(1+x)^2$ the blocks are equal, and all hypotheses hold ([`square_sample`](../lean/MiddleCut/Example.lean)). The blocks are given in advance and use $f$. The proof is in the [note](../notes/cart-blocks.md). No human has read it.
+
+**The rows for any depth** (Lean, conditional, `any_depth`). CART cuts every block and both of its parts, each time at the largest gain in the middle half. Below that any cuts are allowed, so trees that CART grows further are included.
+Then one random variable with mean at least $3.020$ per block is below the true cost of every pruning that does not join blocks. The hypothesis is [`Charges`](../lean/DeepCut/Local.lean): three functions of one Brownian path cover the savings of the two generations, and their means are at most $0.024$, $1.371$ and $0.585$.
+Lean does not prove it. The bounds come from a program and from error bounds done by hand. An AI agent checked the argument and ran the program again, with the same sums. The CART cuts exist for every path ([`side_example`](../lean/DeepCut/Example.lean)). These two rows are about Brownian blocks. For samples the step is on paper only. No human has read this.
 
 **From one long interval the question is open.** CART chooses its bins by looking at the noise, so a bin deep in the tree is not a typical piece of Brownian motion. The attempts are listed in [the status page](../notes/cart-status.md).
 A branch that is not merged, `codex/cart-packing`, reports a bound of about $2.10$ (Computer-assisted, not refereed). The goal is 3.
