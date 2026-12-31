@@ -243,6 +243,7 @@ theorem Good.repair (h : Good b A κ M Gs x ζ X) (hb : 0 < b) (hn : 0 < n) (hκ
     have hgM := mul_le_mul_of_nonneg_left hgain hM0
     have hlow2 := mul_le_mul_of_nonneg_left (c1.trans' (add_le_add le_rfl c2)) (by positivity : 0 ≤ b^2/12)
     have h5 : 0 ≤ (M:ℝ)*(b^2*(κ:ℝ)^5) := by positivity
+    have h6 : 0 ≤ b^2*(κ:ℝ)^5 := by positivity
     unfold Long at hM
     rw [f3, mul_add, mul_sub, e1, mul_add]
     have e3 : b^2/12*((s 0 - pos u)^3 + 3*(s 0 - pos u)^2 + ((273*(κ:ℝ)^2)^3*M + ((pos v - s N)^3 + 3*(pos v - s N)^2))) =
