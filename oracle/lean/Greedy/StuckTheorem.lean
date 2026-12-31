@@ -1,4 +1,5 @@
 import Greedy.StuckSample
+import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
@@ -41,8 +42,15 @@ theorem primitive_convex {u v : ℝ} (hf : MonotoneOn f (Ioo u v))
   have p1 := sub_pos.mpr hxy
   have p2 := sub_pos.mpr hyz
   refine le_trans (b := f y) ?_ ?_
-  · rw [div_le_iff₀ p1]; dsimp only; linarith
-  · rw [le_div_iff₀ p2]; dsimp only; linarith
+  · rw [div_le_iff₀ p1]; linarith
+  · rw [le_div_iff₀ p2]; linarith
+
+theorem line_affine (A w u v : ℝ) : ConcaveOn ℝ (Icc u v) (fun x => A * (x - w)) ∧
+    ConvexOn ℝ (Icc u v) (fun x => A * (x - w)) := by
+  constructor <;> refine ⟨convex_Icc _ _, fun x _ y _ a b _ _ hab => le_of_eq ?_⟩ <;>
+    simp only [smul_eq_mul]
+  · linear_combination (-A * w) * hab
+  · linear_combination (A * w) * hab
 
 /-- The ends of the bin and all cuts inside it. -/
 def InBin (l r c : Cut X) : Prop := c = l ∨ c = r ∨ (l.x < c.x ∧ c.x < r.x)
@@ -122,10 +130,7 @@ theorem stuck_general {l r : Cut X} {cs : List (Cut X)} (hcs : Cuts l cs r)
     ext c; unfold target A; ring
   rcases hf with hf | hf
   · have hc : ConcaveOn ℝ (Icc l.x r.x) (fun x => A * (x - l.x) - ∫ y in l.x..x, f y) := by
-      refine ConcaveOn.sub ⟨convex_Icc _ _, fun x _ y _ a b _ _ hab => ?_⟩ (primitive_convex hf h1)
-      simp only [smul_eq_mul]
-      have : b = 1 - a := by linarith
-      subst this; linarith
+      exact (line_affine A l.x _ _).1.sub (primitive_convex hf h1)
     have e : (fun c : Cut X => -target f l r c) =
         fun c => (fun x => A * (x - l.x) - ∫ y in l.x..x, f y) c.x := by
       ext c; rw [ht]; ring
@@ -135,15 +140,12 @@ theorem stuck_general {l r : Cut X} {cs : List (Cut X)} (hcs : Cuts l cs r)
     · rw [← e, energy_neg]; exact hs c hc
   · have hc : ConcaveOn ℝ (Icc l.x r.x) (fun x => (∫ y in l.x..x, f y) - A * (x - l.x)) := by
       have h3 := (primitive_convex hf.neg h1.neg).neg
-      have h4 : (-fun x => ∫ y in l.x..x, (-f) y) = fun x => ∫ y in l.x..x, f y := by
+      have h4 : (-fun x => ∫ y in l.x..x, -f y) = fun x => ∫ y in l.x..x, f y := by
         ext x; simp
-      rw [h4] at h3
-      refine h3.sub ⟨convex_Icc _ _, fun x _ y _ a b _ _ hab => ?_⟩
-      simp only [smul_eq_mul]
-      have : b = 1 - a := by linarith
-      subst this; linarith
+      have h5 : ConcaveOn ℝ (Icc l.x r.x) (fun x => ∫ y in l.x..x, f y) := h4 ▸ h3
+      exact h5.sub (line_affine A l.x _ _).2
     rw [ht] at hs ⊢
-    refine concave_energy hc (by simp) ?_ (by rw [← ht]; exact noise_ends hlr) hcs hs
+    refine concave_energy hc (by simp) ?_ (noise_ends hlr) hcs hs
     unfold A; field_simp; ring
 
 /-- **Theorem 3, part 1.** Let f be monotone on the bin from l to r. If no single cut of
