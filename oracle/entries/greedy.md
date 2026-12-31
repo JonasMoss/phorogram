@@ -1,6 +1,6 @@
 # Greedy splitting when the density is known
 
-*Written by an AI agent. No human has read this. The literature check is not done, so nothing here is claimed to be new.*
+*Written by an AI agent. No human has read this. The literature check was a limited search, so nothing here is claimed to be new.*
 
 ## The answer
 
