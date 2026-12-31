@@ -118,6 +118,6 @@ The next natural target is inequality (1), using the elementary covariance calcu
 
 1. Turn average coverage plus a moment bound on the distance to the nearest retained site into a comparison with the established sharp grid risk. This lemma can be stated for any random candidate set.
 2. Verify these hypotheses for the balanced early-stopped trees, using the midpoint displacement inequality, deterministic-window count moments and the first tree's gap bound. For distinct odd starts, necessity in this version follows from the existing bin-budget theorem.
-3. Prove the stronger [missing-cut lower bound](greedy-finite-gap.md) for boundedly many odd parts, including complete trees and arbitrarily many repeated doublings. The local empirical path probability and the uniformity over menus are additional work. Bin counts alone cannot do this step.
+3. The stronger [missing-cut lower bound](greedy-finite-gap.md) for boundedly many odd parts, including complete trees and arbitrarily many repeated doublings, is in Lean for lists fixed before the data ([`few_starts`](../lean/Greedy/FewTheorem.lean)). Uniformity over lists chosen from the data is not. Bin counts alone cannot do this step.
 
 Neither the entrance from infinity nor uniqueness of the AMISE constant of a single tree is a prerequisite for this sequence.
