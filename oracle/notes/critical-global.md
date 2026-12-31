@@ -1,6 +1,7 @@
 # The global logarithmic correction for fast-width histograms
 
-Research proof draft, not Lean-checked. This argument uses the scan
+Research proof draft. The limit $3C_\gamma$ of the mean loss below the jump is in Lean by [another proof](critical-tight.md#the-lower-side-in-lean),
+the limits in probability and for the bin count below the jump are not. This argument uses the scan
 estimates in [the local calculation](critical-extremes.md) and the
 first-order fast-width results. The new issue is simultaneous selection
 of all the exterior endpoints. We allow the number of bins to vary.
