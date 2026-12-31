@@ -67,7 +67,10 @@ def global_reports(tmp):
 
 
 def guard_tests(tmp):
-    guarded = ["global-check", "global-regression", "check-response", "check-exclusions",
+    guarded = ["check-banded-filter", "check-finite-scores", "check-product-leaves",
+               "check-cut-insertion", "check-cut-confidence", "check-periodic-filter",
+               "check-endpoint-envelope",
+               "global-check", "global-regression", "check-response", "check-exclusions",
                "check-fractional", "check-half-bridge", "check-three-noise",
                "check-local-cylinders", "strip-e"]
     guarded.extend("check-" + name for name in BOUNDS)
@@ -75,7 +78,7 @@ def guard_tests(tmp):
     for stem in guarded:
         run(PYTHON, "-O", stem + ".py", status=1, diagnostic=b"assertions")
     for stem in ("check-half-bridge", "check-local-halves", "check-local-strips",
-                 "check-local-arms", "check-local-rivals", "check-local-mixture"):
+                 "check-local-arms", "check-local-rivals", "check-local-mixture", "check-local-scan"):
         run("g++", "-std=c++17", "-DNDEBUG", "-E", stem + ".cpp", "-o", "/dev/null",
             status=1, diagnostic=b"assertions required")
     for cmd in ("local-triples --overlap 128 2", "local-triples 8a", "local-triples 8 1",
@@ -422,7 +425,8 @@ def batch(pool, tasks):
 
 
 def verify(tmp, pool, quick, jobs):
-    flags = {"check-local-halves": ["-march=native"],
+    flags = {"check-local-scan": ["-DMESH=32"] if quick else [],
+             "check-local-halves": ["-march=native"],
              "check-local-strips": ["-fsanitize=undefined", "-fno-sanitize-recover=all"],
              "check-local-rivals": ["-Wall", "-Wextra"],
              "local-triples": ["-Wall", "-Wextra"]}
@@ -432,6 +436,9 @@ def verify(tmp, pool, quick, jobs):
     builds = {"build " + stem: partial(run, "g++", "-std=c++17", "-O3", *options,
                                       stem + ".cpp", "-o", tmp / stem)
               for stem, options in flags.items()}
+    builds["build relaxed scan"] = partial(
+        run, "g++", "-std=c++17", "-O3", "-DRELAXED", "check-local-scan.cpp",
+        "-o", tmp / "relaxed-scan")
     batch(pool, {"entries": partial(run, PYTHON, ORACLE / "check_entries.py"), **builds})
 
     halves = tmp / "check-local-halves"
@@ -484,6 +491,30 @@ def verify(tmp, pool, quick, jobs):
         tasks["local " + stem] = partial(run, tmp / ("local-" + stem), "--check", diagnostic=message)
     tasks["pressure matrix"] = partial(run, PYTHON, "check-local-pressure.py",
                                        diagnostic=b"Pressure matrix checks passed")
+    tasks["finite scores"] = partial(run, PYTHON, "check-finite-scores.py",
+                                     diagnostic=b"512 upper cap cost in millionths")
+    tasks["endpoint envelopes"] = partial(
+        run, PYTHON, "check-endpoint-envelope.py", *(["--quick"] if quick else []),
+        diagnostic=b"Endpoint envelopes passed 16 3009" if quick else b"Endpoint envelopes passed 512 96257")
+    tasks["common cut sampling"] = partial(
+        run, PYTHON, "check-cut-confidence.py", "--check",
+        diagnostic=b"Interval paths and limited independence checks passed")
+    tasks["common cut"] = partial(run, tmp / "check-local-scan",
+                                  diagnostic=b"or at least 179868 " if quick else b"or at least 253020 ")
+    tasks["relaxed scan"] = partial(run, tmp / "relaxed-scan",
+                                    diagnostic=b"or at least 9370692 ")
+    tasks["periodic repair"] = partial(
+        run, PYTHON, "check-periodic-filter.py", *(["--check"] if quick else []),
+        diagnostic=(b"Periodic repair checks passed" if quick else
+                    b"Periodic transfer ratio in millionths at most 781037"))
+    tasks["cut insertion"] = partial(run, PYTHON, "check-cut-insertion.py",
+                                     diagnostic=b"Exponential sum in millionths at most 982596")
+    tasks["cell partitions"] = partial(run, PYTHON, "check-product-leaves.py",
+                                       diagnostic=b"Product partition bounds passed")
+    tasks["cyclic covariance"] = partial(run, PYTHON, "check-banded-filter.py",
+                                         *(["--check"] if quick else []),
+                                         diagnostic=(b"523 cyclic terms passed" if quick else
+                                                     b"Residual in millionths at most"))
     tasks["squared norm"] = partial(run, PYTHON, "check-local-filter.py",
                                     diagnostic=b"Squared norm checks passed")
     tasks["vector bounds"] = partial(run, PYTHON, "check-local-vectors.py",
