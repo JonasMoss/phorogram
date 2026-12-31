@@ -150,8 +150,8 @@ theorem order_cdf (hO : Order X y) {j : ℕ} (hj : j < n) :
 /-- The knots and the slopes of the string, from its values at the observations. -/
 theorem taut_of_box (hV : InBox n ε y V) (hO : Order X y) (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1)
     (hn : 0 < n) (hε : 1/n ≤ 2*ε) (hK : Kinks n (cellSlope y V) K) :
-    ∃ S, Taut (upCdf X) (loCdf X) S ε (pieces (n+1) K) (fun i => y (pos (n+1) K i))
-      (fun i => cellSlope y V (pos (n+1) K i)) := by
+    ∃ B v, IsString X ε B v ∧ Taut (upCdf X) (loCdf X) (path B v) ε (pieces (n+1) K)
+      (fun i => y (pos (n+1) K i)) (fun i => cellSlope y V (pos (n+1) K i)) := by
   have hε0 : 0 ≤ ε := by have : 0 ≤ 1/(n:ℝ) := by positivity
                          linarith
   obtain ⟨B, v, hB, h1, h2⟩ := hV.string hO hn hε
@@ -166,7 +166,7 @@ theorem taut_of_box (hV : InBox n ε y V) (hO : Order X y) (hX : ∀ i, X i ∈ 
     have h3 := pos_pieces (n+1) K
     rw [show pieces (n+1) K = 0 by omega, pos_zero] at h3
     omega
-  refine ⟨path B v, hp, fun i j h => hO.mono.monotone (hm.monotone h), fun i _ =>
+  refine ⟨B, v, hB, hp, fun i j h => hO.mono.monotone (hm.monotone h), fun i _ =>
     hO.mono (hm (Nat.lt_succ_self i)), by simp only [pos_zero, hO.zero],
     by simp only [pos_pieces, hO.one], fun i hi => ?_, T.left, T.right, T.low, T.high,
     fun i hi => ?_⟩
@@ -225,7 +225,8 @@ theorem exists_measurable_choice (hn : 0 < n) (hε : 1/n ≤ 2*ε)
     (hL : ∀ X m t w, MemLp (Φ X m t w) 2 unitVol) :
     ∃ g : (Fin n → ℝ) → ℝ → ℝ, Measurable (fun p : (Fin n → ℝ) × ℝ => g p.1 p.2) ∧
       (∀ X, MemLp (g X) 2 unitVol) ∧
-      ∀ X, TautString.Good X → ∃ S m t w, Taut (upCdf X) (loCdf X) S ε m t w ∧ g X = Φ X m t w := by
+      ∀ X, TautString.Good X → ∃ B v m t w, IsString X ε B v ∧
+        Taut (upCdf X) (loCdf X) (path B v) ε m t w ∧ g X = Φ X m t w := by
   classical
   choose V hVm hV using exists_values hn hε
   let σ (π : Equiv.Perm (Fin n)) (X : Fin n → ℝ) : ℕ → ℝ := cellSlope (knot X π) (V π X)
@@ -264,8 +265,8 @@ theorem exists_measurable_choice (hn : 0 < n) (hε : 1/n ≤ 2*ε)
     have hc : X ∈ orderCell (Tuple.sort X) := ⟨hX, rfl⟩
     have hK : Kinks n (σ (Tuple.sort X) X) (ks X) := by
       intro i _ h2; simp [ks, h2]
-    obtain ⟨S, T⟩ := taut_of_box (hV _ X hc) hO hX.2 hn hε hK
-    refine ⟨S, _, _, _, T, ?_⟩
+    obtain ⟨B, v, hB, T⟩ := taut_of_box (hV _ X hc) hO hX.2 hn hε hK
+    refine ⟨B, v, _, _, _, hB, T, ?_⟩
     funext x
     change (∑ π, ∑ K ∈ (Finset.range (n+1)).powerset, if X ∈ A π K then G π K X x else 0) =
       G (Tuple.sort X) (ks X) X x
@@ -280,8 +281,11 @@ theorem exists_measurable_choice (hn : 0 < n) (hε : 1/n ≤ 2*ε)
 theorem exists_measurable_slope (hn : 0 < n) (hε : 1/n ≤ 2*ε) (k : ℕ) (z : ℝ) :
     ∃ g : (Fin n → ℝ) → ℝ → ℝ, Measurable (fun p : (Fin n → ℝ) × ℝ => g p.1 p.2) ∧
       (∀ X, MemLp (g X) 2 unitVol) ∧
-      ∀ X, TautString.Good X → ∃ S m t w, Taut (upCdf X) (loCdf X) S ε m t w ∧ g X = stringSlope X k z m t w :=
-  exists_measurable_choice hn hε (fun _ _ ht hw m => stringSlope_joint ht hw k z m)
-    fun X m t w => stringSlope_memLp X k z m t w
+      ∀ X, TautString.Good X → ∃ S m t w, Taut (upCdf X) (loCdf X) S ε m t w ∧ g X = stringSlope X k z m t w := by
+  obtain ⟨g, h1, h2, h3⟩ := exists_measurable_choice hn hε
+    (fun _ _ ht hw m => stringSlope_joint ht hw k z m) fun X m t w => stringSlope_memLp X k z m t w
+  refine ⟨g, h1, h2, fun X hX => ?_⟩
+  obtain ⟨B, v, m, t, w, -, T, e⟩ := h3 X hX
+  exact ⟨_, m, t, w, T, e⟩
 
 end OracleCount.StringSlope
