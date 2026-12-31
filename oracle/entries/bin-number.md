@@ -1,0 +1,238 @@
+# Choosing the number of fitted bins with a corrected AIC
+
+*Written by an AI agent. No human has read this. The literature check is not done, so nothing here is claimed to be new.*
+
+## The answer
+
+For each number of bins $k$, let the data place the cuts: take the histogram with $k$ bins that fits best, among all
+with bins of width at least $w$. Then choose $k$. The fit improves with $k$ even when the density estimate gets worse, so
+the training score needs a correction. AIC adds one that is right when the cuts are fixed in advance. Here they are
+chosen from the same data, and the correction has to be larger.
+
+Call the exact expected gap between test and training score the **perfect correction**. It is what AIC would add
+if it knew how much each fit flatters itself. Adding it gives a generalized AIC. The benchmark is **hindsight**: look at the true loss
+of every fit and take the best $k$.
+
+* **The gap is larger than AIC assumes.** For a fixed $k$ it is of order $n^{-2/3}$, not $\frac1n$. It is four times
+  the extra loss caused by fitting. With fixed cuts it would be two times.
+* **The perfect correction usually suffices.** With least squares its expected loss equals that of hindsight to first order, as long as
+  $w$ is much larger than $n^{-2}$. At $n^{-2}$ and below it fails.
+* **One sample is enough.** The simplest rule that works at every width is to take the fitted histogram closest to a
+  smooth density estimate.
+* **Likelihood is more forgiving** at very small widths, in the one density that has been worked out.
+* **But hindsight over $k$ can itself be poor.** If $w$ is much smaller than $n^{-1/3}$, the best $k$ still loses to
+  equal bins by a factor that tends to infinity. The correction repairs the choice of $k$. It cannot repair fits that chased noise.
+
+So use a least width of order $n^{-1/3}$, and let equal bins compete with the fitted ones.
+
+## Setting
+
+Draw $X_1,\dots,X_n$ independently from a density $f$ on $[0,1]$. A histogram with bins $I$ has heights $N_I/(n|I|)$,
+where $N_I$ is the number of observations in $I$. Cuts can be anywhere. For every $k$ with $kw\le1$ let
+$\hat g_k$ be a histogram with $k$ bins of width at least $w$ whose training score is the least possible, up to a small tolerance.
+
+Sections 1, 2, 3 and 5 use least squares. Lower scores are better.
+
+| | Definition |
+|:--|:--|
+| Training score | $T_k=\int\hat g_k^2-\frac2n\sum_i\hat g_k(X_i)$ |
+| Loss | $L_k=\int(\hat g_k-f)^2$ |
+| Test score | $L_k-\int f^2$, the mean of the training score on fresh data |
+| Perfect correction | $G_k=\mathbb E\bigl[L_k-\int f^2-T_k\bigr]$ |
+| AIC's correction | $\frac2n\sum_I\frac{N_I}{n\lvert I\rvert}\bigl(1-\frac{N_I}n\bigr)$, about $2k/n$ for equal bins |
+
+By definition $T_k+G_k$ has the same mean as $L_k$, up to the constant $\int f^2$. The notes and the Lean files call the rule that minimizes it
+*perfect CIC*, for cube root information criterion. A rule **matches hindsight** if
+$$\frac{\mathbb E\,L_{\hat k}}{\mathbb E\min_kL_k}\longrightarrow1 .$$
+
+Two classes of densities appear. **Smooth** means positive, not constant and $C^1$ on $[0,1]$. **Piecewise smooth** means positive, continuous, not constant
+and $C^1$ up to the ends of finitely many pieces. The density $f(x)=\frac12+x$ is in both.
+
+## The rules compared
+
+Least squares, except where noted.
+
+| Rule for $k$ | Needs | Matches hindsight | Status |
+|:--|:--|:--|:--|
+| Perfect correction | $f$ | If $w\to0$ and $n^2w\to\infty$ | Paper, AI-refereed |
+| [Closest to a spline](#one-score-for-every-width) | The sample | At every width | Paper, AI-refereed |
+| [Two halves](#two-halves) | The sample | If $n^{1/3}w$ tends to a positive constant | Paper, AI-refereed |
+| [Charge the shortest bins](#without-a-smooth-estimate) | The sample | If $n^2w\le\log n$ | Paper, AI-refereed |
+| [Small validation set](#without-a-smooth-estimate) | The sample | At every width | Paper, not refereed |
+| Likelihood, [corrected by a fitted line](#4-likelihood) | The sample, and that $f$ is linear | At $w=\frac1n$, cuts at observations, $f=\frac12+x$ | Lean |
+
+AIC itself has the rate $n^{-2/3}$ if $w$ is of order $n^{-1/3}$ (Lean, [Theorem 1 on prices](width-and-price.md#results) at price 2). If $w$ is much smaller than that, but
+much larger than $\log n/n$, its loss is of larger order than with a good price per bin (Lean, under the hypotheses of [Theorem 2 there](width-and-price.md#2-the-jump-at-the-critical-price)).
+
+## 1. How large is the gap?
+
+### A fixed number of bins
+
+**Example.** Take $f(x)=\frac12+x$, two bins, and $w=\frac1{10}$. The best cut is $\frac12$, with loss $\frac1{48}\approx0.021$. The fitted cut misses it by order $n^{-1/3}$. To first order, at $n=1000$:
+
+| Quantity | Formula | Value |
+|:--|--:|--:|
+| Extra loss from fitting | $0.42\,n^{-2/3}$ | $0.0042$ |
+| Perfect correction | $1.67\,n^{-2/3}$ | $0.0167$ |
+| Correction if the cut were fixed at $\frac12$ | $\frac{15}8n^{-1}$ | $0.0019$ |
+
+AIC's correction is too small by a factor of 9 here, and the factor grows like $n^{1/3}$. The ratio of the first two rows tends to four (Lean,
+[`linear_cic`](../lean/HistogramAIC/Linear.lean), [`factor_four`](../lean/HistogramAIC/Linear.lean)). The number $0.42$ is from a
+[simulation](../sim/cic/selection.txt). For $f(x)=0.2+1.6x$ the simulated ratio is $3.2$, $3.7$ and $3.9$ at $n=250$, $2000$ and $16000$
+([table](../notes/count-optimism.md#4-computing-the-brownian-constant)).
+
+**Theorem 1** (Paper, not refereed, [proof](../notes/count-optimism.md#2-fixed-count-and-a-width-floor-with-slack)). *Fix $k\ge2$ and $w<\frac1k$. Let $f$ be positive and $C^1$.
+Suppose that the population loss over $k$-bin histograms has a unique minimum, with value $L_k^*$, all bins wider than $w$, neighbouring heights that differ, and a
+positive definite second derivative in the cuts. Let the fits be within $o(n^{-2/3})$ of the best score. Then for some $m>0$*
+$$n^{2/3}(\mathbb E L_k-L_k^*)\to m,\qquad n^{2/3}G_k\to4m .$$
+
+The same holds for likelihood, if the fit is mixed with a uniform density of weight $\frac1n$ when it is scored.
+
+**Why four.** Near the best cut the score is a random walk minus a parabola. The walk has size $\sqrt u$ at distance $u$, so making
+the parabola $a$ times steeper multiplies the expected maximum by $a^{-1/3}$. Differentiate at $a=1$: if the maximum is $M$ on average, the parabola has
+cost $\frac13M$ there. So the training score improves by $M$ and the loss grows by $\frac13M$. The gap is $\frac43M$, which is four times the growth of the loss.
+With fixed cuts only the heights are fitted, the two parts are equal, and the factor is two.
+
+### When the number of bins grows
+
+* **Widths of order $n^{-1/3}$** (Paper, [AI-refereed](../reviews/perfect-cic-referee.md)). Let $f$ be smooth, $n^{1/3}w\to c>0$ and $kw\to z\in(0,1]$. Then $n^{2/3}G_k$ has a finite limit
+  ([proof](../notes/count-optimism.md#the-count-curve)). At $z=1$ the cuts can hardly move, and the limit is
+  that of AIC's $2k/n$. With fewer bins the gap can be larger. For $f=\frac12+x$, $n=262144$, $w=\frac1{64}$ and 32 bins, it is 2.8 to 3.4 times $2k/n$, depending on
+  how finely the cuts can move (Simulation, [text below the table](../notes/one-sample-cic.md#one-sample-simulation)).
+* **Smaller widths** (Paper, [AI-refereed](../reviews/perfect-cic-referee.md)). Take $w=\frac1n$ and a piecewise smooth $f$. There is a critical number $k_*$, of order $n^{1/3}$ up to
+  logarithms. For $k$ of this order but below $k_*$ the gap is negligible compared with the loss. From $k_*$ to $2k_*$ every further bin fits noise and adds about $2t^2/n$ to the gap, where
+  $(1+t)\log(1+t)-t=\frac23\log n$ ([count curve](../notes/fit-then-count.md#statement-and-consequences), (5) and (6)). AIC adds about $2/n$. At $n=10^6$ this formula has $t^2\approx46$.
+
+## 2. When does the perfect correction match hindsight?
+
+**Theorem 2** (Paper, AI-refereed). *Choose $\hat k$ by the perfect correction among all $k$ with $kw\le1$.*
+
+1. *Let $f$ be smooth, $w\to0$ and $\liminf n^{1/3}w>0$. Let all scores be within a common $o(\frac1{nw})$ of the best. Then the rule matches hindsight.*
+2. *Let $f$ be piecewise smooth, $n^{1/3}w\to0$, and let all scores be within $\frac1n$ of the best. Then the rule matches hindsight if and only if $n^2w\to\infty$.*
+
+So $w=n^{-1.9}$ is enough, far below the typical distance $\frac1n$ between observations.
+
+**Why it works.** The corrected score is the mean loss at $k$ plus the random error of the training score around its mean. That error is an average over many nearly independent stretches of
+$[0,1]$, so it is small compared with the loss, for all $k$ at once.
+
+**Why it fails at $n^{-2}$.** Now two observations can fall within $w$ of each other. This is rare, but a bin around them has an
+enormous score. If it happens, the rule takes that fit, and the loss is so large that the rare event decides the mean. For $f=\frac12+x$, $w=\frac1{100n^2}$ and scores within $\frac1n$ of the best, the expected loss is
+at least 19 times that of hindsight for every $n\ge200$ (Paper, AI-refereed, [proof](../notes/count-optimism.md#a-width-where-perfect-cic-fails)).
+
+*Proofs and checks.* [Part 1](../notes/count-optimism.md#6-perfect-cic-over-all-feasible-counts) and the widths in part 2
+[down to about $\frac1n$](../notes/count-optimism.md#7-perfect-cic-below-the-cube-root-width) had one AI referee each ([reports](../reviews/perfect-cic-referee.md)). The notes say that two referees read the
+[threshold](../notes/count-optimism.md#8-the-threshold-for-perfect-cic) and the [sparse case](../notes/fit-then-count.md#6-sparse-counts-and-exceptional-clusters) it uses, but
+those reports were not kept. Only the last step is formalized (Lean, conditional on uniform bounds on the scores:
+[`Row.oracle_limit`](../lean/HistogramAIC/FullRange.lean), [`Clusters.selected_mean`](../lean/HistogramAIC/Clusters.lean)).
+
+**Slow in practice** (Simulation, [table](../notes/count-optimism.md#a-finite-sample-check)). For $f=\frac12+x$, $w=n^{-1/3}$ and cuts on a mesh of $w/4$, the rule with a
+simulated perfect correction loses 51 percent to hindsight at $n=512$, 13 percent at $n=32768$ and 2 percent at $n=884736$.
+
+**Near ties cost something.** If two candidates have the same bias, the random error decides.
+In the example of section 1, compare the fitted cut with one fixed at $\frac12$, which is the best cut. The rule still takes the fitted cut with
+probability about $0.25$, and pays about $0.45$ of the extra loss from fitting (limits: Paper, not refereed, [proof](../notes/count-optimism.md#what-perfect-cic-selects); numbers: Simulation).
+With one bin against two fitted bins, whose biases differ, the rule and hindsight have the same limit (Lean, [`perfect_cic`](../lean/HistogramAIC/Selection.lean)).
+
+## 3. Can one sample estimate the correction?
+
+Yes, in several ways.
+
+### One score for every width
+
+**Theorem 3** (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d), [proof](../notes/count-optimism.md#10-one-feasible-score-for-every-width)).
+*Let $f\in H^1[0,1]$ be any density except the uniform one. Let $0<w\le1$ depend on $n$ in any way. Compute a linear spline $q$ from the whole sample, with the
+number of pieces chosen by [cross-validation](attainment.md#2-one-pilot-for-many-partition-classes). Choose the $k$ that minimizes $\int(\hat g_k-q)^2$. This rule matches hindsight.*
+
+This is a corrected training score. Up to a constant the distance equals $T_k+2\int\hat g_k\,(dP_n-q\,dx)$, with $P_n$ the empirical distribution. The last term is the actual gap for this sample, with $q$ in place of $f$.
+Because it targets the actual gap and not its mean, the rule also works below $n^{-2}$, where the perfect correction fails.
+
+**Why.** Replacing $f$ by $q$ changes every distance $\sqrt{L_k}$ by at most $e=\sqrt{\int(q-f)^2}$. So the chosen fit has $\sqrt{L_{\hat k}}\le\min_k\sqrt{L_k}+2e$, on every sample and
+for any list of candidates. The spline has $\mathbb E\,e^2=o(n^{-2/3})$ (Lean, [`risk`](../lean/LinearTime/Choice.lean)), and no histogram with these heights has loss of
+smaller order than $n^{-2/3}$ (Lean, [`oracle_floor`](../lean/Threshold/Enough.lean)). The list may therefore include equal bins and several widths. One can also [choose the cuts by the spline](attainment.md), which avoids the problem of section 5.
+
+### Two halves
+
+**Theorem 4** (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md), [proof](../notes/one-sample-cic.md)). *Let $f$, the fits and their tolerance be as in part 1 of Theorem 2, with $n^{1/3}w\to c\in(0,\infty)$. Split the sample into two halves.
+On each half fit the histograms with least width $2^{1/3}w$, within the same tolerance for that sample size. For $k$ bins on the full sample use the fits with about $2^{-1/3}k$ bins. Average their gaps between the score on the other half and the score on
+their own half, and multiply by $2^{-2/3}$. With this as the correction, the rule matches hindsight.*
+
+* **Why.** The factors make the half sample look like the full one in units of $n^{-1/3}$. The average gap is exactly unbiased for a half sample
+  (Lean, [`paired_mean`](../lean/HistogramAIC/Pairs.lean)).
+* **Round the least width** of the halves so that a whole number of bins fits. The limit does not need it, but at $n=262144$, with $f=\frac12+x$ and $w=n^{-1/3}$, the loss times $n^{2/3}$ is $1.21$ with
+  rounding and $1.38$ without (Simulation, [table](../notes/one-sample-cic.md#rounding-the-block-width)).
+* **Average several splits.** At $n=884736$, one split loses 12 percent to hindsight, and seven splits 6 percent (Simulation, [table](../notes/one-sample-cic.md#one-sample-simulation)).
+* **Add equal bins** to the list, with correction $2k/n$. The rule then attains the smaller of the two limiting losses (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md), [proof](../notes/one-sample-cic.md#comparing-with-equal-bins)).
+
+### Without a smooth estimate
+
+* **Charge the shortest bins** (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md#conditioning-and-the-large-count-bound), [proof](../notes/count-optimism.md#a-correction-from-short-fitted-bins)). Let $f$ and the fits be as in part 2 of Theorem 2 and $n^2w\le\log n$.
+  The correction $2\sum N_I^2/(n^2|I|)$, summed over the fitted bins of width at most $(\log n)^{14}/n^2$, matches hindsight.
+* **Small validation set** (Paper, not refereed, [rule and proof](../notes/count-optimism.md#12-subsampling-with-a-correction-for-short-fitted-bins)). Fit with the same $k$ and $w$ on all but $n/\log n$ observations, and estimate the gap on the rest. At very small widths also charge the
+  shortest bins. This matches hindsight at every width $0<w\le1$ for smooth $f$ and scores within $\frac1n$ of the best.
+
+## 4. Likelihood
+
+Now fit by maximum likelihood, with loss $\mathrm{KL}(f\Vert\hat g_k)$. All results here are for $f(x)=\frac12+x$ only.
+
+**Cuts anywhere, very small widths** (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md), [proof](../notes/likelihood-count.md#polynomial-widths-and-smaller)). Mix each fit with a uniform density of weight $\frac1n$ when scoring it. Without this,
+an empty bin makes the expected loss infinite for every $k\ge2$. Take fits within one unit of the best total log likelihood. There is a constant $K$ such that the perfect correction matches hindsight whenever $0<w\le n^{-K}$.
+So the condition $n^2w\to\infty$ is not needed. The proof has $K>88$. For wider bins the comparison with hindsight is open.
+
+*Why it differs.* Isolating one observation in a bin of width $w$ gains $\log\frac1{nw}$ in log likelihood. This is huge, but the same for every observation. So the total depends on $k$ and
+hardly on the sample, and the correction removes it. In least squares the damage comes from close pairs, which most samples do not have.
+
+**Cuts at observations, $w=\frac1n$.** Every bin then contains an observation, and no mixing is needed. Estimate $f$ by the linear density with the same mean as the sample, with its slope clipped to $[-\frac32,\frac32]$. This uses that the true density is linear.
+Correct the likelihood by the actual gap with this line in place of $f$.
+
+* This rule matches hindsight over all $k$ (Lean, [`pilot_attains`](../lean/HistogramAIC/LikelihoodAttainment.lean)).
+* It still does if we add a small price per bin, namely the penalty of Rozenholc, Mildenberger and Gather (RMG) divided by $\log n$ (Lean, [`reduced_pilot_attains`](../lean/HistogramAIC/LikelihoodExchange.lean)).
+* With that price the correction also estimates the perfect one. Their ratio tends to one in mean, uniformly over $k$ between any two fixed multiples of $(n/\log n)^{1/3}$, which is the order of the
+  best $k$ (Lean, [`cic_consistency`](../lean/HistogramAIC/LikelihoodCICConsistency.lean)).
+* The full RMG penalty, which uses no estimate of $f$, matches hindsight as well (Computer-assisted, [AI-refereed](../reviews/growing-count-cic-referee.md#rmg-at-width-one-over-n), [proof](../notes/likelihood-count.md#removing-the-count-cap)). It is much larger than the
+  perfect correction near the best $k$ (Paper, not refereed, [proof](../notes/likelihood-count.md#rmg-and-perfect-optimism)). So a rule can match hindsight with a wrong correction.
+
+The notes do not show that the perfect correction itself matches hindsight in this setting.
+
+## 5. When is hindsight itself poor?
+
+**Theorem 5** (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d), [proof](../notes/count-optimism.md#11-perfect-correction-attainment-and-the-cost-of-fitting-first)). *Let $f$ and the fits be as in part 2 of Theorem 2, so
+$n^{1/3}w\to0$. Then the expected loss of hindsight over $k$, divided by that of $\lfloor n^{1/3}\rfloor$ equal bins, tends to infinity. The hindsight loss itself tends to zero if and only if $n^2w\to\infty$.*
+
+For $f=\frac12+x$, where these equal bins have loss $\frac{13}{12}n^{-2/3}$, the leading terms are (Paper, AI-refereed, [first two](../notes/count-optimism.md#7-perfect-cic-below-the-cube-root-width), [third](../notes/count-optimism.md#8-the-threshold-for-perfect-cic)):
+
+| Least width | Loss of the best $k$ | Loss relative to equal bins |
+|:--|:--|:--|
+| $n^{-1/2}$ | $\frac1{12}(3\log n/n)^{2/3}$ | Grows like $(\log n)^{2/3}$ |
+| $n^{-1}$ | $0.275\,(t^2/n)^{2/3}$, $t$ as in section 1 | Grows like $t^{4/3}$, about 3 at $n=10^6$ |
+| $n^{-3/2}$ | $0.69\,n^{-1/3}$ | $0.64\,n^{1/3}$ |
+
+**Why.** Hindsight chooses among one fit per $k$, and each was selected for its training score. When $w$ is small there are so many places for a short bin that some of them fit noise very well. So a fit with many bins spends them on
+noise, and a fit with few bins is too coarse. Only a different list of fits helps.
+[Least width and price per bin](width-and-price.md#why) explains the size of the effect.
+
+**Widths of order $n^{-1/3}$.** Let $f$ be smooth and $n^{1/3}w\to c>0$. Both sides now have the rate $n^{-2/3}$.
+
+* The largest $k$ gives nearly equal bins of width $w$. So the perfect correction is never worse than those, to first order (Paper, [AI-refereed](../reviews/perfect-cic-referee.md)). Equal bins with
+  their own best width can still win. For $f=\frac12+x$ their advantage grows without bound as $c\to0$ (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md)).
+* At $n=262144$, $f=\frac12+x$ and cuts on a mesh of $w/4$, equal bins with $k$ chosen by the correction $2k/n$ have loss $0.93$ to $0.95$, times $n^{-2/3}$. Hindsight over the fitted
+  histograms has $1.60$, $1.06$ and $0.81$ for $c=0.4$, $1$ and $2$ (Simulation, [table](../notes/one-sample-cic.md#one-sample-simulation)).
+* For $f=\frac12+x$ the largest $k$ is a strict local minimum of the limiting loss at every $c$, but a much smaller $k$ is better if $c\le\frac1{50}$ (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md),
+  [proof](../notes/count-optimism.md#does-perfect-cic-take-the-largest-count)). This extends to [$c\le\frac1{25}$](../notes/count-optimism.md#a-fixed-count-fraction-without-the-airy-estimate) (Paper, not refereed) and
+  [$c\le\frac1{12}$](../notes/count-optimism.md#an-exclusion-through-one-twelfth) (Computer-assisted, not refereed).
+
+**Choosing $k$ is like choosing one price per bin** ([count curve](../notes/count-optimism.md#the-count-curve), Paper, [AI-refereed](../reviews/perfect-cic-referee.md)). The price must stop noise bins where $f$ is largest, and is then too high elsewhere. A
+price [proportional to the height](width-and-price.md#2-the-jump-at-the-critical-price) does better. For $f=\frac12+x$ and $w=n^{-1/2}$ its limiting constant is $0.273$ (Lean), against $0.361$ for the best $k$ (Paper, AI-refereed).
+
+## Open
+
+* Does the factor four hold when $k\to\infty$ slowly?
+* Does the perfect correction match hindsight for likelihood with $w>n^{-K}$, in particular at $n^{-2}$ and $\frac1n$? And for other densities?
+* For $f=\frac12+x$ and $w=cn^{-1/3}$, for which $c$ is the largest $k$ the best one? At $c=1$ it beats every price tried (Simulation, cuts on a mesh, [table](../notes/count-optimism.md#slope-and-mesh-check)).
+
+## Earlier work
+
+According to [an MSc thesis](https://github.com/JonasMoss/cuberoot) that treats four versions for a fixed number of bins, the name CIC and a likelihood version with prescribed bin masses are from
+Hjort (2007), *Model selection for cube root asymptotics*.
+
+The gap for the actual sample is the *ideal penalty* of [Arlot](https://arxiv.org/pdf/0906.3124), who compares resampling penalties with hindsight for histograms in regression. Here each $k$ also involves a search over cuts.
+[Tibshirani and Rosset](https://arxiv.org/pdf/1612.09415) study the further optimism from tuning, against the best *fixed* tuning parameter. For variable selection see [a best subset example](../notes/count-optimism.md#13-what-carries-over-to-variable-selection) (Paper, not refereed).
