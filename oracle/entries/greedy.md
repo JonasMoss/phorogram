@@ -77,8 +77,10 @@ levels of the bias, so the bins need not be counted.
 
 **The first cuts.** Without noise, the best cut $u$ of a bin satisfies $f(u)=\frac12(m_1+m_2)$, where $m_1,m_2$ are the means of $f$ on the two sides. It has a simple meaning.
 
-**Theorem 2** (Paper, [AI-refereed](../reviews/greedy-one-bin-referee.md), [proof](../notes/greedy-one-bin.md#1-the-greedy-tree-of-f)). *Let $f'$ be Hölder continuous with exponent $\alpha$ and not zero on a bin. In every
+**Theorem 2** (first part **Lean**, [`equal_shares`](../lean/Greedy/Shares.lean). The part on $C^4$ is Paper, [AI-refereed](../reviews/greedy-one-bin-referee.md), [proof](../notes/greedy-one-bin.md#1-the-greedy-tree-of-f)). *Let $f'$ be Hölder continuous with exponent $\alpha$ and not zero on a bin. In every
 sub-bin of small width $w$, the best noiseless cut leaves shares $\frac12\pm O(w^\alpha)$ of $\int|f'|^{2/3}$ on its two sides. If $f\in C^4$, the error is $O(w^3)$.*
+
+The Lean proof gives a constant for every sub-bin, narrow or not. If $|f'(x)-f'(y)|\le K|x-y|^\alpha$ and $|f'|\ge\beta>0$ on the bin, the error is at most $9\frac K\beta w^\alpha$ ([`share_near_half`](../lean/Greedy/Shares.lean)).
 
 Bins with equal shares have the same bias, to first order. For $f(x)=\frac12+x$ the noiseless cut of the first bin is $\frac12$. The cut from the
 sample misses it by $0.009$ at $n=1000$ and by $0.0003$ at $n=300{,}000$ (medians, Simulation, [data](../notes/greedy-one-bin.md#5-checks)).
@@ -133,7 +135,7 @@ Only adding cuts wins back less than 1 percent.
 
 Cuts are close to the middle, so starting from 2 equal bins leads to nearly the same cuts as starting from 1. Starting from 3 does not. What counts is the **odd part** of the starting number: remove all factors 2. So 3, 6 and 12 belong together.
 
-**Theorem 4** (Paper, [AI-refereed](../reviews/greedy-starts-referee.md), [if](../notes/greedy-many-theory.md) and [only if](../notes/greedy-finite-gap.md)). *Let $f(x)=1+b(x-\frac12)$ with $0<b\le2$. For each $n$ take a nonempty list of starting numbers, fixed before the data, with
+**Theorem 4** ("If", for the two limits in mean: **Lean**, [`greedy_starts`](../lean/Greedy/PoolAny.lean), with a [paper proof](../notes/greedy-many-theory.md). "Only if" and the last sentence: Paper, [proof](../notes/greedy-finite-gap.md). Both paper proofs are [AI-refereed](../reviews/greedy-starts-referee.md).) *Let $f(x)=1+b(x-\frac12)$ with $0<b\le2$. For each $n$ take a nonempty list of starting numbers, fixed before the data, with
 maximum $o(n^{1/3})$. Split greedily from each, on the same sample. Pool all the cuts, with or without the starting boundaries, and let $L_{\rm pool}$ be the least loss of a histogram with all edges among them. Then*
 $$n^{2/3}\,\mathbb E[L_{\rm pool}-L_*]\to0\quad\Longleftrightarrow\quad\text{the number of different odd parts in the list tends to infinity.}$$
 *If that number stays at most $K$, there is $\delta>0$, depending on $b$ and $K$, with $\Pr\bigl(n^{2/3}(L_{\rm pool}-L_*)\ge\delta\bigr)\to1$.*
@@ -144,10 +146,14 @@ $$n^{2/3}\,\mathbb E[L_{\rm pool}-L_*]\to0\quad\Longleftrightarrow\quad\text{the
   Fit a line to the sample on each block. Split greedily against this line from the first $K$ odd numbers of equal parts of the block, where $K\to\infty$ slowly. Pool the greedy cuts and the block ends, and take the best fit to the lines.
   The loss of this histogram exceeds $L_*$ by $o(n^{-2/3})$ in mean. The rule does not use $f$.
 
-**What Lean has.** The arithmetic is unconditional. Two starts share a generation under repeated halving exactly if their odd parts agree (Lean, [`common_generation_iff`](../lean/Greedy/Starts.lean)). The "if" part of Theorem 4 is **Lean, conditional** for lists that contain 1 ([`sharp_with_one`](../lean/Greedy/Theorem.lean), and
-[`sharp_odds`](../lean/Greedy/Theorem.lean) for the first $K_n\to\infty$ odd numbers with $K_n=o(n^{1/3})$).
-It assumes `Known` (the trees come from a rule that makes best cuts, and enough of their cuts are in the pool), `Representation` (the final fit solves its shortest path problem, with suitable
-choices) and `Admissible` (its loss is integrable and at least $L_*$). Trees with these properties have not been constructed in Lean for any density. The versions for a fitted line ([`sharp_fitted`](../lean/Greedy/Fitted.lean), [`sharp_histogram`](../lean/Greedy/Histogram.lean)) have the same gap.
+**What Lean has.** The arithmetic is unconditional. Two starts share a generation under repeated halving exactly if their odd parts agree (Lean, [`common_generation_iff`](../lean/Greedy/Starts.lean)). The "if" part of Theorem 4 is [`greedy_starts`](../lean/Greedy/PoolAny.lean). The trees, the pool and the best histogram on the pool are built from the sample ([`pool`](../lean/Greedy/Pool.lean), [`poolLoss`](../lean/Greedy/Pool.lean)). The only hypotheses are $0<b\le2$ and, for the lists, [`Starts`](../lean/Greedy/PoolTheorem.lean):
+from some $n$ on all starts are positive, the maximum is $o(n^{1/3})$, and the number of different odd parts tends to infinity. The conclusion is [`ReachesBest`](../lean/Greedy/PoolTheorem.lean):
+
+* There are integrable $U_n$ with $n^{2/3}\,\mathbb E\,U_n\to C_*\int_0^1(bf)^{2/3}$ and $n^{2/3}\,\mathbb E[U_n-L_*]\to0$, where $C_*$ is the best constant. For almost every sample $L_*\le L_{\rm pool}\le U_n$, for all greedy rules at the same time and for every pool that contains their cuts, so also with the starting boundaries.
+* Any best cut may be taken when there are several, with another rule for each start and each sample. Such a choice need not be measurable, which is why the statement uses $U_n$. If $L_{\rm pool}$ is measurable, it has both limits itself ([`ReachesBest.selection`](../lean/Greedy/PoolTheorem.lean)).
+* Examples are $f=\frac12+x$ with the starts $1,3,\dots,2\lfloor\log_2n\rfloor-1$ and with $3,5,\dots,2\lfloor\log_2n\rfloor+1$ ([`greedy_starts_example`](../lean/Greedy/PoolExample.lean), [`greedy_starts_without_one`](../lean/Greedy/PoolExample.lean)).
+
+No human has read this. The versions for a fitted line ([`sharp_fitted`](../lean/Greedy/Fitted.lean), [`sharp_histogram`](../lean/Greedy/Histogram.lean)) are **Lean, conditional**: trees with the properties they assume have not been constructed in Lean.
 
 ## 5. Random candidate cuts
 
@@ -159,10 +165,10 @@ Now each bin gets $M$ fresh random cuts, uniform on the bin, and greedy splittin
 2. *It starts from one bin, $f\in H^1[0,1]$ is monotone, and $|f'|$ is bounded away from zero ([Theorem E](../notes/random-candidates-monotone.md)).*
 3. *It starts from one bin, $f\in C^2[0,1]$, $f''\ne0$ wherever $f'=0$, and $M\ge5$. For $M\ge2$ this holds if in addition finitely many numbers computed from $f$ do not coincide ([Theorem F](../notes/random-candidates-bumps.md)).*
 
-**When it gets stuck** (Paper, AI-refereed). From one bin, $n^{2/3}\mathbb E L\to\infty$ in these cases:
+**When it gets stuck.** From one bin, $n^{2/3}\mathbb E L\to\infty$ in these cases:
 
-* $M=1$ and $f$ is as in case 3, with a critical point inside $(0,1)$ ([Theorem F(c)](../notes/random-candidates-bumps.md)).
-* Any $M$, if $f$ is continuous, $f=1$ on $[\frac14,\frac34]$, and on each outer quarter $f$ is smooth, has mean 1 and is not constant ([Proposition D](../notes/random-candidates-samples.md)).
+* $M=1$ and $f$ is as in case 3, with a critical point inside $(0,1)$ (Paper, AI-refereed, [Theorem F(c)](../notes/random-candidates-bumps.md)).
+* Any $M$, if $f$ is continuous, $f=1$ on $[\frac14,\frac34]$, and on each outer quarter $f$ has mean 1, with $f\ne1$ somewhere (**Lean**, [`flat_middle_sticks`](../lean/Greedy/Candidates.lean), with [a density](../lean/Greedy/CandidatesCheck.lean) that satisfies this. [Proposition D](../notes/random-candidates-samples.md) has the short proof). The Lean theorem also gives the probability $2^{-M}$ below.
 
 **Why.** In the last example, no cut in the middle half removes any bias. With probability $2^{-M}$ all candidates of the first bin fall there, and splitting stops with one bin. With all cuts, Theorem 1 applies if the outer parts are tame.
 In general, a long bin has some places where a cut gains nothing. One candidate falls close enough to such a place with probability of order $n^{-1/2}$. The loss is then of order one, against the usual $n^{-2/3}$. So one candidate is too few. Two are enough in the typical case, since both must fall there.

@@ -132,6 +132,8 @@ This definition gives a test from below. A finite mean in the limit requires $\E
 \begin{lem}\label{noise}
 We have $t_2\le\tc\le t_4$. For every $v>\tc$, simultaneously over all prunings with $k$ cuts, the sum of squared standardized Gaussian leaf noises is at most $vk+U$, where $\PP(U>u)\le C e^{-cu}$. The statement holds for white noise of variance at most one, including a spatially varying variance density.
 \end{lem}
+The bounds $t_2\le\tc\le t_4$, and that the mean is bounded exactly for $t\ge\tc$, are proved in Lean (\texttt{critical\_price} in \texttt{oracle/lean/PricedTree/Main.lean}). The upper bound there uses the recursion for an exponential moment instead of the count of shapes. The tail bound is not in Lean.
+
 \begin{proof}
 There are at most $4^k$ full plane binary tree shapes with $k$ internal nodes. For fixed shape the cut energy is $\chi^2_k$. Its upper tail at $vk$ for $v>1$ is bounded by $\exp[-k(v-1-\log v)/2]$ by the exponential moment at $(1-1/v)/2$. This proves the upper bound, including exponential tails for excess at $v>t_4$.
 

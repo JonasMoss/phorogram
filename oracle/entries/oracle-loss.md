@@ -65,22 +65,24 @@ condition on the tails, and the integral is finite in all these cases.
 |:--|:--|
 | $0.11826<C<0.32509$ | Paper. [Smoothing bounds, section 3a](../notes/brownian-constant.md), reviewed by AI agents |
 | $0.172709<C<0.238192$ | Computer-assisted. [Moving contacts](../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts), the [bin test](../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin) and the [two-time comparison](../notes/brownian-constant.md#3k-comparing-two-times) have an [independent AI review](../reviews/histogram-constants.md#moving-contacts-and-the-bin-test). The [recursive upper bound](../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts) has a [full AI review](../reviews/upper-constant-referee.md) of the proof, the rounding and the numbers |
+| $C$ is the limit for Brownian motion in [Why](#why), also when the first and the last bin pay no noise. For every length, the mean cost per unit is at least $C$, and at most $C$ if the two end bins pay no noise | Lean, [`sharpC_brownian`](../lean/BrownianC/Main.lean), [`sharpC_brownian_open`](../lean/BrownianC/Main.lean), [`sharpC_bracket`](../lean/BrownianC/Main.lean) |
 | $C<r_*=\frac3{2\sqrt[3]6}\approx0.8255$ | Lean, [`constant_gap`](../lean/Information/Spread.lean) |
 | $C\approx0.220$ | Simulation. [Cell ranges](../notes/constant-c.md#finer-grids-and-longer-windows) give $0.21993$ (sampling SE $0.000071$) with a linear extrapolation. [Point grids](../notes/brownian-constant.md) give $0.2197\pm0.0005$. Both involve judgment. |
 | $C<0.237763$ at one-sided error probability $10^{-12}$ | Simulation. [Supporting slopes](../notes/brownian-constant.md#3l-integrating-the-supporting-slopes) under the independent uniform seed model. Awaiting independent review. |
 | $0.21743\le C\le0.22216$ with 95 percent confidence under ideal sampling, no extrapolation | Simulation. [Paired confidence limits](../notes/brownian-constant.md#paired-confidence-limits-without-extrapolation) include grid and boundary errors. An AI agent [reviewed coverage and the slope sweep](../reviews/histogram-constants.md#paired-confidence-limits-and-slope-sweep). |
-| The bias is $\frac13$ of $C$ and the noise $\frac23$, for all partitions of long intervals with mean cost per length tending to $C$ | Lean, [`cost_shares`](../lean/SharpRisk/Shares.lean), in the local model on a mesh, which defines $C$ in Lean. The same shares for the loss $L_*$ of a sample: Paper ([scaling argument](../notes/brownian-constant.md#1-existence-bounded-boundary-error-and-a-scaling-identity)) |
+| The bias is $\frac13$ of $C$ and the noise $\frac23$, for all partitions of long intervals with mean cost per length tending to $C$ | Lean, [`cost_shares`](../lean/SharpRisk/Shares.lean), in the local model on a mesh. The same shares for the loss $L_*$ of a sample: Paper ([scaling argument](../notes/brownian-constant.md#1-existence-bounded-boundary-error-and-a-scaling-identity)) |
 
 [One command](../sim/constc/README.md#verify-the-bounds) checks the numerical
 certificates for $C$, the grid correction $c$ and the sample-size comparison below.
 
-**Before and after the data.** The best partition fixed before the data has the limit $r_*\int(f|f'|)^{2/3}$ (classical, not in Lean). The ratio
-$C/r_*\approx0.27$ is the same for all $f$. In terms of sample size, let $N(n)$ be the least $N$ at which the best partition fixed in advance does as well with $N$
+**Before and after the data** (Lean, [`fixed_tendsto`](../lean/Information/BestFixed.lean), [`sample_factor`](../lean/Information/SampleFactor.lean)). Let the partition depend on $f$ and $n$ but not on the sample, with any number of bins.
+*For every density $f\in H^1[0,1]$, $n^{2/3}\inf_\pi\mathbb E\,L(H_\pi)\to r_*\int(f|f'|)^{2/3}$* (classical for smoother $f$). For nonuniform $f$ the ratio of the two limits is $C/r_*$, the same for all $f$, and
+about $0.27$ (Simulation, as $C$). In terms of sample size, let $N(n)$ be the least $N\ge1$ at which the best partition fixed in advance does as well with $N$
 observations as hindsight does with $n$:
 $$N(n)=\min\Bigl\{N:\ \inf_{\pi\text{ fixed}}\mathbb E_N\,L(H_\pi)\le\mathbb E_n\,L_*\Bigr\},\qquad \frac{N(n)}n\to\Bigl(\frac{r_*}C\Bigr)^{3/2}\approx7.3 .$$
-Here $\mathbb E_n$ is the mean over samples of size $n$, and $f$ is known in both cases. For nonuniform $f\in H^1[0,1]$ the integral cancels.
+Here $\mathbb E_n$ is the mean over samples of size $n$, and $f$ is known in both cases. The limit holds for every nonuniform $f\in H^1[0,1]$, since the integral cancels, and it equals $3/(4C^{3/2})>1$ (Lean).
 The bounds on $C$ give $6.45<3/(4C^{3/2})<10.45$ for this factor (Computer-assisted). The value 7.3 is a simulation estimate.
-Equal bins of the best width have $r_*(\int f'^2)^{1/3}$, which is larger unless $f'^2/f$ is constant.
+Equal bins of the best width have $r_*(\int f'^2)^{1/3}$, which is larger unless $f'^2/f$ is constant (Paper, classical, not in Lean).
 
 ### 2. How many bins are needed
 
@@ -190,13 +192,17 @@ this density is close to zero.
 **From the model to samples, in Lean.** Cut $[0,1]$ into blocks of length $qn^{-1/3}$ and each block into $q^2$ cells. For fixed $q$ only
 finitely many counts per block matter, and the central limit theorem applies. The upper bound glues blocks together. For the lower bound, a single inequality
 that holds for all partitions at once moves every edge to a cell boundary, after merging very short bins. Then $q\to\infty$. No Brownian motion
-is needed: $C$ is defined as an infimum over finite Gaussian chains. That this is the limit for $W$ above is a [written proof](../notes/sharp-honest-oracle.md).
+is needed: in Lean $C$ is defined as an infimum over finite Gaussian chains. The limit for $W$ above is the same number
+(**Lean**, [`sharpC_brownian`](../lean/BrownianC/Main.lean), for the infimum over all finite partitions). For a fixed length, partitions on finer and finer
+meshes reach the infimum on each path. The numerical upper bounds on $C$ let the two end bins pay no noise. This has the same limit: lengthen the interval by $S$ on
+each side and stretch the two end bins. They then have length at least $S$, so for an interval of length $\ell$ their noise is of order $\ell/S$ on average.
 
 ### Where the steps are
 
 | Step | Lean | Text |
 |:--|:--|:--|
 | Theorem 1, $[0,1]$ | [SharpRisk](../lean/SharpRisk.lean), [AlmostSure](../lean/AlmostSure.lean) | [proof](../notes/sharp-risk-lean.md), [with Brownian motion](../notes/sharp-honest-oracle.md) |
+| $C$ as the limit for Brownian motion | [BrownianC](../lean/BrownianC/Main.lean) | [older proof, with a rate](../notes/brownian-constant.md#1-existence-bounded-boundary-error-and-a-scaling-identity) |
 | Theorem 1, line and jumps | [LineRisk](../lean/LineRisk.lean), [HalfRisk](../lean/HalfRisk.lean), [JumpRisk](../lean/JumpRisk.lean) | [jumps](../notes/bounded-variation.md) |
 | Theorem 2 | [Threshold](../lean/Threshold.lean), [LineThreshold](../lean/LineThreshold.lean) | [proof](../notes/threshold.md) |
 | Theorem 3, and the orders in Theorem 4 | [Budget](../lean/Budget.lean), [FewKnots](../lean/FewKnots.lean) | [proof](../notes/bin-budget.md) |

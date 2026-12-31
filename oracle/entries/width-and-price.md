@@ -190,8 +190,12 @@ $$\sqrt{\frac{\log L}L}+\sqrt{\frac{\log n}{nw}}=o(b_n).$$
 [`linear_jump`](../lean/Penalised/FastExample.lean) (Lean) is the case $f(x)=\frac12+x$, $w=n^{-1/2}$, with squared error
 and explicit prices, and has no hypotheses left. There $C_1\approx0.273$.
 
-For all densities in `Model`, with several slopes and flat pieces (Lean, conditional on
-`Model` when $f$ has more than one piece):
+**With flat pieces** (Lean, [`price_jump_pieces`](../lean/Penalised/FastFlatExample.lean)). Theorem 2 also holds for every $f\in H^1[0,1]$
+that is bounded away from zero and has finitely many pieces, each flat or $C^{1,\eta}$ with $|f'|$ bounded away from zero. At least one piece must have a slope.
+Flat pieces add nothing to $C_\gamma$. [`flat_jump`](../lean/Penalised/FastFlatExample.lean) (Lean) is the case
+$f=\frac34$ on $[0,\frac12]$ and $f(x)=2x-\frac14$ on $[\frac12,1]$, with the same width, loss and prices as `linear_jump`. It has no hypotheses left.
+
+For all densities in `Model`, which includes both classes above (Lean):
 
 * The number of bins, divided by $(n/L)^{1/3}$, tends to $6^{-1/3}\int(f'^2/f)^{1/3}$ just above $L$
   ([`Model.bin_count`](../lean/Penalised/FastTransfer.lean)).
@@ -295,13 +299,13 @@ Dropping them with a second sample brings the logarithm back (Paper, not referee
 
 Here every bin costs the same. The rule minimises $-n\int\hat f^2+\lambda|D|$, or for likelihood
 the score in the Setting. The least squares price in the Setting is different, since it is proportional to the height.
-Both results are **Paper** ([proofs](../notes/allowed-bins.md), [refereed](../reviews/allowed-bins-referee.md) by an AI agent).
+The first result is **Lean**, the second **Paper** ([proofs](../notes/allowed-bins.md), [refereed](../reviews/allowed-bins-referee.md) by an AI agent).
 
-* **Similar neighbours.** Suppose every allowed partition has widths at least $a\log n/n$, and that the sum of
+* **Similar neighbours** (Lean, [`price_rate`](../lean/AllowedBins/Main.lean)). Suppose every allowed partition has widths at least $a\log n/n$, and that the sum of
   $|\log(|I_{i+1}|/|I_i|)|$ over neighbouring bins is at most a constant times its number of bins. Suppose also
   that some allowed partition has $O(n^{1/3})$ bins, all of width $O(n^{-1/3})$. Then a large fixed $\lambda$ gives
   expected squared error $O(n^{-2/3})$ for every density $f\in H^1$. The same holds for likelihood, still with squared error as the loss, if $f$ is bounded away
-  from zero and $a$ is large enough. An example is trees whose splits leave both parts at least a fixed fraction of
+  from zero. The allowed partitions may depend on the sample. The loss and the number of bins of the chosen partition must be measurable. An example (Lean, [`balanced_rate`](../lean/AllowedBins/Menus.lean)) is trees whose splits leave both parts at least a fixed fraction of
   the parent, if they may grow until every width is at most $n^{-1/3}$.
 * **The least width is needed also for trees.** For halving with least squares, every fixed price fails for
   $f(x)=\frac12+x$ when $0<w=o(\log n/n)$. This holds for the price in the Setting too.

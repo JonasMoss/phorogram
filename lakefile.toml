@@ -1,5 +1,6 @@
 name = "Phorograms"
 defaultTargets = ["Phorograms"]
+allowNonModules = true
 
 [[require]]
 name = "mathlib"
@@ -210,6 +211,10 @@ name = "Information"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "AllowedBins"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "HaarRisk"
 srcDir = "oracle/lean"
 
@@ -371,3 +376,18 @@ globs = ["LinearStudy.+"]
 name = "LinearTime"
 srcDir = "oracle/lean"
 globs = ["LinearTime.+"]
+
+[[lean_lib]]
+name = "ClosePair"
+srcDir = "oracle/lean"
+globs = ["ClosePair.+"]
+
+[[lean_lib]]
+name = "PricedTree"
+srcDir = "oracle/lean"
+globs = ["PricedTree.+"]
+
+[[lean_lib]]
+name = "BrownianC"
+srcDir = "oracle/lean"
+globs = ["BrownianC.+"]
