@@ -46,7 +46,6 @@ Small ones first, then M. Many are independent and can be done in any order.
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| T7a | [fitted-trees](../entries/fitted-trees.md) §3 | The critical price exists and lies between t₂ and t₄. | [`mean_subadditive`](Penalised/Mean.lean) | The definition and two comparisons. | S | none |
 | G11a | [greedy](../entries/greedy.md) §5 | With M candidates greedy can stick on a flat middle half. [Proposition D](../notes/random-candidates-samples.md). | Nothing direct | A direct construction. | S | none |
 | G2a | [greedy](../entries/greedy.md) §2, Theorem 2, first part | Greedy children have nearly equal shares, for a Hölder slope. | [`scaled_binLoss`](Greedy/Affine.lean) | A Taylor bound. | S | none |
 | B3 | [bin-number](../entries/bin-number.md) §1, Theorem 1 | For a fixed number of bins the gap is four times the excess, for likelihood. Least squares is in Lean, [`factor_four`](FactorFour/Main.lean). | [`factor_four`](FactorFour/Main.lean), [`cube_root_correction`](HistogramAIC/Calibration.lean) | The likelihood score in place of least squares, and the mixing with a uniform density. | M | none |

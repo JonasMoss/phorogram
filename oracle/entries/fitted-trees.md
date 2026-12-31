@@ -150,6 +150,10 @@ There is a critical price $t_{\mathrm c}$, the same for every $p$ (Paper, [AI-re
 * Likelihood has the rate if $\lambda>t_{\mathrm c}$ and loses it if $\lambda<t_{\mathrm c}$. For least squares the critical price is $t_{\mathrm c}\max f$.
 * $4.25<t_{\mathrm c}\le4.45$ (Computer-assisted, [AI-refereed](../reviews/allowed-bins-referee.md)).
 
+The price $t_{\mathrm c}$ is defined on pure noise. Give each node $v$ of the infinite binary tree an independent standard normal variable $Z_v$. Let $G_j(t)$ be the largest sum of $Z_v^2-t$ over the cuts of a pruned tree, with cuts at the first $j$ levels only.
+Then $t_{\mathrm c}$ is the least price at which $\mathbb EG_j(t)$ stays bounded as $j\to\infty$. It exists, and the mean is bounded exactly for $t\ge t_{\mathrm c}$. If $t_k>1$ solves $t_k-1-\log t_k=2\log k$, then $t_2\le t_{\mathrm c}\le t_4$, which is about $3.69$ to $5.47$
+(**Lean**, [`critical_price`](../lean/PricedTree/Main.lean), with [`exists_price`](../lean/PricedTree/Main.lean) for $t_k$ and [`gain_greatest`](../lean/PricedTree/Field.lean) for $G_j$ as a maximum over trees. The decimals are not in Lean). The link from this number to the loss of a histogram is the Paper part above.
+
 So AIC's price, 2 for likelihood, is too low here. Each cut in pure noise gains only 1 on average, but pruning searches very many subtrees for a lucky one. *Stopping early* does not search, since each cut must pay for itself. In the local model with one random cut per bin it has a finite expected cost at every price above $0.455$, so also at 2
 ([Theorem 2 there](../notes/raw-trees.md#2-a-test-at-each-cut)). Price pruning without a floor has unbounded expected cost there below $3.69$ ([Theorem 5](../notes/grow-and-prune.md#4-a-price-per-bin)). (Both Paper, AI-refereed. The report on the first was not kept.)
 

@@ -372,3 +372,8 @@ srcDir = "oracle/lean"
 name = "ClosePair"
 srcDir = "oracle/lean"
 roots = ["ClosePair.Main", "ClosePair.Check"]
+
+[[lean_lib]]
+name = "PricedTree"
+srcDir = "oracle/lean"
+roots = ["PricedTree.Main", "PricedTree.Check"]
