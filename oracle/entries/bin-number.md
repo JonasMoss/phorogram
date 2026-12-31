@@ -13,8 +13,8 @@ Call the exact expected gap between test and training score the **perfect correc
 if it knew how much each fit flatters itself. Adding it gives a generalized AIC. The benchmark is **hindsight**: look at the true loss
 of every fit and take the best $k$.
 
-* **The gap is larger than AIC assumes.** For a fixed $k$ it is of order $n^{-2/3}$, not $\frac1n$. It is four times
-  the extra loss caused by fitting. With fixed cuts it would be two times.
+* **The gap is larger than AIC assumes.** For a fixed $k$, and a smooth density whose best cuts are [unique and well determined](#a-fixed-number-of-bins), it is of order $n^{-2/3}$, not $\frac1n$. It is four times
+  the extra loss caused by fitting, to first order. With fixed cuts it would be two times.
 * **The perfect correction usually suffices.** With least squares its expected loss equals that of hindsight to first order, as long as
   $w$ is much larger than $n^{-2}$. At $n^{-2}$ and below it fails.
 * **One sample is enough.** The simplest rule that works at every width is to take the fitted histogram closest to a
@@ -68,33 +68,37 @@ much larger than $\log n/n$, its loss is of larger order than with a good price 
 
 ### A fixed number of bins
 
-**Example.** Take $f(x)=\frac12+x$, two bins, and $w=\frac1{10}$. The best cut is $\frac12$, with loss $\frac1{48}\approx0.021$. The fitted cut misses it by order $n^{-1/3}$. To first order, at $n=1000$:
+**Example.** Take $f(x)=\frac12+x$, two bins, and $w=\frac1{10}$. The best cut is $\frac12$, with loss $\frac1{48}\approx0.021$. The fitted cut misses it by order $n^{-1/3}$.
 
-| Quantity | Formula | Value |
-|:--|--:|--:|
-| Extra loss from fitting | $0.42\,n^{-2/3}$ | $0.0042$ |
-| Perfect correction | $1.67\,n^{-2/3}$ | $0.0167$ |
-| Correction if the cut were fixed at $\frac12$ | $\frac{15}8n^{-1}$ | $0.0019$ |
+| Quantity | Leading term | Its value at $n=1000$ | Simulated at $n=1000$ |
+|:--|--:|--:|--:|
+| Extra loss from fitting | $0.42\,n^{-2/3}$ | $0.0042$ | $0.0055$ |
+| Perfect correction | $1.67\,n^{-2/3}$ | $0.0167$ | $0.0187$ |
+| Correction if the cut were fixed at $\frac12$ | $\frac{15}8n^{-1}$ | $0.0019$ | exact |
 
-AIC's correction is too small by a factor of 9 here, and the factor grows like $n^{1/3}$. The ratio of the first two rows tends to four (Lean,
+(Simulation, [referee's run](../reviews/fixed-count-cic-referee.md).) AIC's correction is too small by a factor of about 10 here, and the factor grows like $n^{1/3}$. The ratio of the first two rows tends to four (Lean,
 [`linear_cic`](../lean/HistogramAIC/Linear.lean), [`factor_four`](../lean/HistogramAIC/Linear.lean)). The number $0.42$ is from a
 [simulation](../sim/cic/selection.txt). For $f(x)=0.2+1.6x$ the simulated ratio is $3.2$, $3.7$ and $3.9$ at $n=250$, $2000$ and $16000$
 ([table](../notes/count-optimism.md#4-computing-the-brownian-constant)).
 
-**Theorem 1** (Paper, not refereed, [proof](../notes/count-optimism.md#2-fixed-count-and-a-width-floor-with-slack)). *Fix $k\ge2$ and $w<\frac1k$. Let $f$ be positive and $C^1$.
+**Theorem 1** (Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md), [proof](../notes/count-optimism.md#2-fixed-count-and-a-width-floor-with-slack)). *Fix $k\ge2$ and $0<w<\frac1k$. Let $f$ be positive and $C^1$.
 Suppose that the population loss over $k$-bin histograms has a unique minimum, with value $L_k^*$, all bins wider than $w$, neighbouring heights that differ, and a
-positive definite second derivative in the cuts. Let the fits be within $o(n^{-2/3})$ of the best score. Then for some $m>0$*
+positive definite second derivative in the cuts. Let the fits be within a deterministic $o(n^{-2/3})$ of the best score. Then for some $m>0$*
 $$n^{2/3}(\mathbb E L_k-L_k^*)\to m,\qquad n^{2/3}G_k\to4m .$$
 
-The same holds for likelihood, if the fit is mixed with a uniform density of weight $\frac1n$ when it is scored.
+The same holds for likelihood, with these changes. The loss is $\mathrm{KL}(f\Vert\hat g_k)$, and the conditions are on its minimum. The fits are nearly best for the plain likelihood. Then they are mixed with a uniform density
+of weight $\frac1n$, for both the training and the test score. The best cuts and $m$ differ: for $f=\frac12+x$ and two bins the best cut is $0.457$, with $m=0.214$ in place of $0.418$.
 
-**Why four.** Near the best cut the score is a random walk minus a parabola. The walk has size $\sqrt u$ at distance $u$, so making
+**Why four.** Near the best cut the score is Brownian motion minus a parabola. The noise has size $\sqrt u$ at distance $u$, so making
 the parabola $a$ times steeper multiplies the expected maximum by $a^{-1/3}$. Differentiate at $a=1$: if the maximum is $M$ on average, the parabola has
 cost $\frac13M$ there. So the training score improves by $M$ and the loss grows by $\frac13M$. The gap is $\frac43M$, which is four times the growth of the loss.
 With fixed cuts only the heights are fitted, the two parts are equal, and the factor is two.
 
-**One rule for all cases** (Paper, not refereed, for the Brownian limit). Let $M(a)$ be the expected maximum of a two-sided random walk minus $a|u|^p$, with $p>\frac12$. Scaling gives $M(a)=a^{-1/(2p-1)}M(1)$, so the same
-argument gives the factor $2p$. A smooth density has $p=2$ and factor four. A cut at a true jump has $p=1$ and factor two, as in Ninomiya's AIC for change points, which charges 6 per jump.
+**The factor depends on the shape of the loss** (Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md), for the Brownian limit). Let $M(a)$ be the expected maximum of two-sided Brownian motion minus $a|u|^p$, with $p>\frac12$. Scaling gives $M(a)=a^{-1/(2p-1)}M(1)$, so the same
+argument gives the factor $2p$. For a fixed density this applies when $p>1$, since the window around the best cut then holds more and more observations. A smooth density has $p=2$ and factor four.
+
+The case $p=1$ describes a jump that shrinks slowly as $n$ grows. Its factor is two, as in Ninomiya's AIC, which charges 6 per change point. At a jump of *fixed* size only finitely many observations lie in the window. The factor then depends
+on the jump, and was 1.6 to 2.0 (Simulation, [table](../reviews/fixed-count-cic-referee.md#findings)).
 
 ### When the number of bins grows
 
@@ -133,7 +137,7 @@ simulated perfect correction loses 51 percent to hindsight at $n=512$, 13 percen
 
 **Near ties cost something.** If two candidates have the same bias, the random error decides.
 In the example of section 1, compare the fitted cut with one fixed at $\frac12$, which is the best cut. The rule still takes the fitted cut with
-probability about $0.25$, and pays about $0.45$ of the extra loss from fitting (limits: Paper, not refereed, [proof](../notes/count-optimism.md#what-perfect-cic-selects); numbers: Simulation).
+probability about $0.25$, and pays about $0.45$ of the extra loss from fitting in the limit (limits: Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md), [proof](../notes/count-optimism.md#what-perfect-cic-selects); numbers: Simulation). At $n=1000$ the cost is $0.35$.
 With one bin against two fitted bins, whose biases differ, the rule and hindsight have the same limit (Lean, [`perfect_cic`](../lean/HistogramAIC/Selection.lean)).
 
 ## 3. Can one sample estimate the correction?
@@ -220,8 +224,8 @@ noise, and a fit with few bins is too coarse. Only a different list of fits help
 * At $n=262144$, $f=\frac12+x$ and cuts on a mesh of $w/4$, equal bins with $k$ chosen by the correction $2k/n$ have loss $0.93$ to $0.95$, times $n^{-2/3}$. Hindsight over the fitted
   histograms has $1.60$, $1.06$ and $0.81$ for $c=0.4$, $1$ and $2$ (Simulation, [table](../notes/one-sample-cic.md#one-sample-simulation)).
 * For $f=\frac12+x$ the largest $k$ is a strict local minimum of the limiting loss at every $c$, but a much smaller $k$ is better if $c\le\frac1{50}$ (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md),
-  [proof](../notes/count-optimism.md#does-perfect-cic-take-the-largest-count)). This extends to [$c\le\frac1{25}$](../notes/count-optimism.md#a-fixed-count-fraction-without-the-airy-estimate) (Paper, not refereed) and
-  [$c\le\frac1{12}$](../notes/count-optimism.md#an-exclusion-through-one-twelfth) (Computer-assisted, not refereed).
+  [proof](../notes/count-optimism.md#does-perfect-cic-take-the-largest-count)). This extends to [$c\le\frac1{25}$](../notes/count-optimism.md#a-fixed-count-fraction-without-the-airy-estimate) (Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md)) and
+  [$c\le\frac1{12}$](../notes/count-optimism.md#an-exclusion-through-one-twelfth) (Computer-assisted, [AI-refereed](../reviews/fixed-count-cic-referee.md)).
 
 **Choosing $k$ is like choosing one price per bin** ([count curve](../notes/count-optimism.md#the-count-curve), Paper, [AI-refereed](../reviews/perfect-cic-referee.md)). The price must stop noise bins where $f$ is largest, and is then too high elsewhere. A
 price [proportional to the height](width-and-price.md#2-the-jump-at-the-critical-price) does better. For $f=\frac12+x$ and $w=n^{-1/2}$ its limiting constant is $0.273$ (Lean), against $0.361$ for the best $k$ (Paper, AI-refereed).
@@ -240,6 +244,6 @@ Hjort (2007), *Model selection for cube root asymptotics*.
 The gap for the actual sample is the *ideal penalty* of [Arlot](https://arxiv.org/pdf/0906.3124), who compares resampling penalties with hindsight for histograms in regression. Here each $k$ also involves a search over cuts.
 
 The identity behind the factor four is in print for one cut: [Janson](https://arxiv.org/abs/1209.3867), (1.7) and (1.8), who credits Groeneboom (2011). Its use as a correction of AIC was not found. That the correction is of order $n^{-2/3}$ for fixed $k$ is in the
-MSc thesis above, Proposition 4.9.2. For true jumps see [Nakajima and Ninomiya](https://arxiv.org/abs/2506.08760), Theorem 5. Theorem 2 was not found.
+MSc thesis above, Proposition 4.9.2. For jumps see [Nakajima and Ninomiya](https://arxiv.org/abs/2506.08760), Theorem 4 for fixed size and Theorem 5 for jumps that tend to zero. Theorem 2 was not found.
 
 [Tibshirani and Rosset](https://arxiv.org/pdf/1612.09415) study the further optimism from tuning, against the best *fixed* tuning parameter. For variable selection see [a best subset example](../notes/count-optimism.md#13-what-carries-over-to-variable-selection) (Paper, not refereed).

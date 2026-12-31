@@ -80,8 +80,8 @@ and [attains hindsight](likelihood-count.md#trading-cuts-for-a-long-gap) (**Lean
 *No human has read this. AI agents refereed sections 6, 7 and 8 and the sparse
 cluster argument, and found no gap ([sections 6 and 7](../reviews/perfect-cic-referee.md),
 [largest count](../reviews/growing-count-cic-referee.md)). For the comparison bound in section 1 and sections 9–11 see the
-[three further AI reports](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d). The paper arguments in
-sections 2 to 4 are unrefereed drafts. The literature
+[three further AI reports](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d). [Section 2](../reviews/fixed-count-cic-referee.md)
+is refereed too. Sections 3 and 4 are unrefereed drafts, except the formulas for the linear density. The literature
 check is incomplete. Build the Lean results with* `lake build HistogramAIC`
 *from the repository root.*
 

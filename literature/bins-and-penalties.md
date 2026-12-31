@@ -46,7 +46,7 @@ jump in the number of bins there.
 | Training error is too small by more than the parameter count when the model is searched | Ye (1998) [N], Efron (2004) [A]. Tibshirani [O], [arXiv:1402.1920](https://arxiv.org/abs/1402.1920), Theorem 2 and (10), p. 6: an exact formula for the extra *search degrees of freedom* of best subsets with orthogonal predictors | Known |
 | For fixed $k$ the correction is of order $n^{-2/3}$ | Hjort (2007) and Moss (2015), see [fixed-bin histograms](../oracle/note/fixed-bin/README.md#the-fixed-bin-precedent). Moss [O], Proposition 4.9.2, p. 131, gives the correction $\sum_j\sigma_jE\,W_j(Z_j)$, for KL and squared error | Known, in the thesis behind this project |
 | The correction is **four** times the excess loss | Janson [O], [arXiv:1209.3867](https://arxiv.org/abs/1209.3867), (1.7)–(1.8), p. 2, credited to Groeneboom (2011) [N], [doi](https://doi.org/10.1214/EJP.v16-959): if $M=\max_t(W(t)-\gamma t^2)$ is attained at $V$, then $E\,W(V)=\frac43E M$ and $E\,\gamma V^2=\frac13E M$. The ratio is four | The identity is known for one cut. Its use as optimism, and the version for several cuts, were not found |
-| The factor is not universal | Ninomiya (2015) [A], [doi](https://doi.org/10.1007/s10463-014-0481-x), and Nakajima and Ninomiya [O], [arXiv:2506.08760](https://arxiv.org/abs/2506.08760), Theorem 5, p. 15: a true jump costs 6 in AIC, and other parameters 2. Lunde et al. [O], [arXiv:2008.05926](https://arxiv.org/abs/2008.05926), (22)–(24), pp. 11–12: one split on pure noise | Known for true jumps and for no signal |
+| The factor is not universal | Ninomiya (2015) [A], [doi](https://doi.org/10.1007/s10463-014-0481-x), and Nakajima and Ninomiya [O], [arXiv:2506.08760](https://arxiv.org/abs/2506.08760), Theorem 5, p. 15: a jump costs 6 in AIC, and other parameters 2, if the jumps tend to zero slowly as $n$ grows (Assumption 2). For jumps of fixed size the cost depends on the law of the data (Theorem 4). Lunde et al. [O], [arXiv:2008.05926](https://arxiv.org/abs/2008.05926), (22)–(24), pp. 11–12: one split on pure noise | Known for jumps and for no signal |
 | Perfect AIC over fitted partitions attains hindsight exactly when $n^2w\to\infty$ (Theorem 3) | Theorem 3.1 of Celisse and Theorem 5 of Arlot and Lerasle cover families that are not too rich | Not found |
 | One sample suffices to estimate the correction | Subsampling the correction for fixed $k$: Moss (2015) [O], pp. 132–133. Lunde et al. simulate it | Partly known, for fixed $k$ |
 | Below width $n^{-1/3}$, hindsight over the count loses to equal bins | Gao et al. explain why a logarithm appears. Simulations comparing the two kinds: Davies et al. (2009) [A], [doi](https://doi.org/10.1051/ps:2008005), Rozenholc et al. (2010) [O], [doi](https://doi.org/10.1016/j.csda.2010.04.021), where equal bins sometimes win and plain AIC does very badly over all partitions, and Simensen et al. [O], [arXiv:2505.22034](https://arxiv.org/abs/2505.22034), §5 | Not found as a theorem |
@@ -54,8 +54,8 @@ jump in the number of bins there.
 
 **Why four and six agree.** Let $C=E\max(W-Q)$. If $Q$ is quadratic, scaling gives $E\max(W-aQ)=a^{-1/3}C$. So the excess
 loss is $\frac C3$, the optimism is $\frac{4C}3$, and the ratio is 4. If $Q(u)=|u|/2$, the power is $a^{-1}$, the excess loss is $C$,
-the optimism is $2C$, and the ratio is 2. With $C=\frac32$ the optimism is 3, and twice that is Ninomiya's 6.
-(**Paper**, my calculation, not refereed.)
+the optimism is $2C$, and the ratio is 2. With $C=\frac32$ the optimism is 3, and twice that is Ninomiya's 6. This needs jumps that shrink as $n$ grows. At a jump of fixed size the noise is not Brownian, and the ratio was below 2 in a [simulation](../oracle/reviews/fixed-count-cic-referee.md#findings).
+(**Paper**, [AI-refereed](../oracle/reviews/fixed-count-cic-referee.md).)
 
 ## Is anything contradicted?
 
@@ -72,7 +72,7 @@ I found nothing that is. One point still needs papers I could not get.
 ## What to cite and borrow
 
 1. Cite Janson and Groeneboom for the factor four in `width-and-price`, section 4.
-2. Cite Ninomiya beside it: the factor is 2 at a jump and 4 on a slope.
+2. Cite Ninomiya beside it: the factor is 2 at a shrinking jump and 4 on a slope.
 3. Cite Arlot and Lerasle, Theorem 6, for equal bins. It explains why a perfect correction does not help.
 4. Cite Arlot's survey, p. 70, for the open problem, with the caveat above, and Massart (2007), pp. 232–238, for equal bins.
 5. Cite Banerjee and McKeague [O], [arXiv:0708.1820](https://arxiv.org/abs/0708.1820), Theorem 2.1, pp. 4–5: a fitted split and
