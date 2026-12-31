@@ -1,4 +1,5 @@
 import PseudoRegular
+import H1Counts.Public
 
 open OracleCount OracleCount.PseudoRegular
 
@@ -2199,3 +2200,19 @@ example : ∃ p u : ℝ,
     ∀ r, Tendsto (thinRate (fun t x => DyadicPath.path x t) preLaw r) atTop
       (𝓝 (thinGamma r)) :=
   ⟨cP, cU, stageH⟩
+
+-- One theorem for budgets, and its cases.
+#print axioms Budget.three_prices
+#print axioms Budget.budget_of_prices
+#print axioms Budget.bestPrice_of_smooth
+#print axioms Budget.corner
+#print axioms count_budget
+#print axioms bins_case
+#print axioms runs_case
+
+open MeasureTheory in
+/-- At most n^(1/3) runs for the density 1/2 + x. -/
+example (ε : ℝ) (hε : 0 < ε) : Tendsto (fun n : ℕ => GeneralPilot.sampleLaw density n
+    {X : Fin n → ℝ | ε ≤ |(n:ℝ)^(2/3:ℝ) * runLoss density X ⌊1 * scale n⌋₊ -
+      capG density 1|}) atTop (𝓝 0) :=
+  runs_case density_h1 one_pos (critical_floor one_pos) ε hε

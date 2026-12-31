@@ -71,7 +71,7 @@ theorem price_number {s : ℝ} (hs : 0 ≤ s) : priceP s ≤ 0.5436 + 1.327*s :=
 
 /-- **The curve at 1.327 bins per natural length.** -/
 theorem curve_le (hr : 1.327 ≤ r) : freeE r ≤ ENNReal.ofReal 0.5436 :=
-  SmallClaims.freeE_le fun s hs => by
+  EdgePlaces.conj_le fun s hs => by
     have := price_number hs
     have := mul_le_mul_of_nonneg_right hr hs
     linarith

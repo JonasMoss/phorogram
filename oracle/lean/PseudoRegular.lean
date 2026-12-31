@@ -17,6 +17,7 @@ public import PseudoRegular.Critical
 public import PseudoRegular.StageC
 public import PseudoRegular.RunCurve
 public import PseudoRegular.StageE
+public import PseudoRegular.BudgetCases
 public import PseudoRegular.StageF
 public import PseudoRegular.SmallStarts
 public import PseudoRegular.MenuError
@@ -142,4 +143,7 @@ at every hit, including the initial point. `brownian_stable` and
 rates and their strict separation. `thinRate_gapCubes` gives the open-gap
 formula. `normalized_step` compares the two charges on the same physical
 blocks, using `score_uniform` for data-dependent curves. `priceStep_limit`
-then transfers the bin law to the run law. -/
+then transfers the bin law to the run law.
+
+`BudgetCases` derives the limits for at most K bins and at most K runs from one
+theorem on budgets, `Budget.budget_of_prices`. -/
