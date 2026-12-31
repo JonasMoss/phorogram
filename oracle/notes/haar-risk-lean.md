@@ -31,7 +31,8 @@ and the selected tree may use the same observations. All rates are in nats.
   stays below $HJ-\epsilon$ on that section of A. Only splits in
   $[1/(bm),b/m]$ contribute. Descriptions specifying just those splits can
   use any compatible completion. The code states the representative criterion
-  directly. Handling continuous global translations by nets remains separate.
+  directly. Continuous global translations are handled in
+  [`translated_haar`](../lean/HaarRisk/TranslatedHaar.lean).
 * **prescribed** covers finite prunings of a fixed infinite balanced hierarchy,
   even with a sample-dependent depth bound. **kakutani** specializes to any
   fixed fraction $0<\alpha<1$, including Haar at $1/2$. The theorem includes
