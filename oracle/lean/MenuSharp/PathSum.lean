@@ -81,7 +81,7 @@ theorem path_sum {d e ρ s s' U Y h x x' η Λ w T A Λ' Kw : ℝ} {k N M m H R 
     have hcM : y.1*N + N ≤ M := by
       rw [hM, mul_comm N m, ← Nat.succ_mul]; exact Nat.mul_le_mul_right N hc
     rcases window_split (T := T) (B := B) (σ := σ) (η := η) (Λ := Λ) (A := A) (H := H) (R := R)
-      (L := L) (n := n) (J₁ := J₁) (K := K) S.hk hx1 hs hh hs' hN hcM hKB (hO y.2 y.1 hc) (fun hq => (hK y.2 y.1 hc hq).1)
+      (L := L) (n := n) (J₁ := J₁) (K := K) S.hk hx1 hs hh hs' hN S.hd S.hL hcM hKB (hO y.2 y.1 hc) (fun hq => (hK y.2 y.1 hc hq).1)
       (fun hq => (hK y.2 y.1 hc hq).2) with h1 | ⟨i, p, j, τ, h1, h2, h3, h4⟩
     · exact Or.inl h1
     · refine Or.inr ⟨i, p, j, τ, h1, h2, h3, h4.trans (add_le_add ?_ le_rfl)⟩

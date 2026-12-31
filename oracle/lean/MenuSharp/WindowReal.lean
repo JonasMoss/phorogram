@@ -156,9 +156,9 @@ def BadCalm (d e ρ Y η Λ : ℝ) (k N M H R : ℕ) (K : Finset ℕ) (c : ℕ) 
   ∃ i p j, Mild (k*d) ρ Y (chain (k*d) e ∅ M (groupSum k f)) (c*N) N (groupSum k f) i p j ∧
     ¬ Calm d f k M (chain (k*d) e ∅ M (groupSum k f)) K p H R η Λ
 
-/-- The far event holds at some place of the window. -/
+/-- The far event holds at some place τ of the window with 2L ≤ τ. -/
 def BadFar (d T A Kw : ℝ) (k N J₁ L n c : ℕ) (f : ℕ → ℝ) : Prop :=
-  ∃ τ, c*N ≤ τ ∧ τ < c*N + N ∧ FarEv (3*Kw) (T+4*A) (2*Kw*√(k*d)+2*A) (2*Kw*√(k*d)) (2*k) L J₁ n
+  ∃ τ, c*N ≤ τ ∧ τ < c*N + N ∧ 2*L ≤ τ ∧ FarEv (3*Kw) (T+4*A) (2*Kw*√(k*d)+2*A) (2*Kw*√(k*d)) (2*k) L J₁ n
     (τ/2) (k*τ) (groupSum (2*k) f) (noise (2*k) f)
 
 open scoped Classical in
@@ -166,7 +166,7 @@ open scoped Classical in
 the small terms. -/
 theorem window_split {d e ρ s s' U Y h x η Λ w A Kw : ℝ} {H R J₁ L n c : ℕ} {K : Finset ℕ}
     (hk : 0 < k) (hx1 : x < 1) (hs : 0 ≤ s) (hh : 0 ≤ h) (hs' : s' ≤ (1-x)*s) (hN : 0 < N)
-    (hc : c*N + N ≤ M) (hKB : ∀ q ∈ K, q = 0 ∨ k*M ≤ q ∨ B (σ+q)) (hO : OnePeak (c*N) N (groupSum k f))
+    (hd : 0 < d) (hL : k*d*(2*L+2) ≤ w) (hc : c*N + N ≤ M) (hKB : ∀ q ∈ K, q = 0 ∨ k*M ≤ q ∨ B (σ+q)) (hO : OnePeak (c*N) N (groupSum k f))
     (hK : Quiet (k*d) Y (c*N) (groupSum k f) →
       LevelKnot (k*d) e ρ s U Y h x ∅ (c*N) N M (groupSum k f))
     (hUn : Quiet (k*d) Y (c*N) (groupSum k f) →
@@ -224,7 +224,12 @@ theorem window_split {d e ρ s s' U Y h x η Λ w A Kw : ℝ} {H R J₁ L n c : 
   refine ⟨i, p, j, c*N+j', ⟨hm, ?_, hs'.trans h2, hunder, by omega, hlt, ?_, ?_⟩, h0, ?_, ?_⟩
   · by_contra h; exact hb1 ⟨i, p, j, hm, h⟩
   · rw [high, peak_top hj', steps_psum]
-  · intro h; exact hb2 ⟨_, by omega, hlt, h⟩
+  · intro h
+    have hk0 : (0:ℝ) < k := by exact_mod_cast hk
+    have h3 := le_of_mul_le_mul_left (hL.trans hunder.1) (mul_pos hk0 hd)
+    have : ((2*L+2:ℕ):ℝ) ≤ (c*N:ℕ) := by push_cast; push_cast at h3; linarith
+    have h4 : 2*L+2 ≤ c*N := by exact_mod_cast this
+    exact hb2 ⟨_, by omega, hlt, by omega, h⟩
   · intro q hq h4 h5
     change winLoss _ _ _ _ _ _ _ _ _ ≤ _
     rw [hat]
