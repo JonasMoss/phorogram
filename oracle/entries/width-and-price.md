@@ -292,13 +292,13 @@ Dropping them with a second sample brings the logarithm back (Paper, not referee
 
 Here every bin costs the same. The rule minimises $-n\int\hat f^2+\lambda|D|$, or for likelihood
 the score in the Setting. The least squares price in the Setting is different, since it is proportional to the height.
-Both results are **Paper** ([proofs](../notes/allowed-bins.md), [refereed](../reviews/allowed-bins-referee.md) by an AI agent).
+The first result is **Lean**, the second **Paper** ([proofs](../notes/allowed-bins.md), [refereed](../reviews/allowed-bins-referee.md) by an AI agent).
 
-* **Similar neighbours.** Suppose every allowed partition has widths at least $a\log n/n$, and that the sum of
+* **Similar neighbours** (Lean, [`price_rate`](../lean/AllowedBins/Main.lean)). Suppose every allowed partition has widths at least $a\log n/n$, and that the sum of
   $|\log(|I_{i+1}|/|I_i|)|$ over neighbouring bins is at most a constant times its number of bins. Suppose also
   that some allowed partition has $O(n^{1/3})$ bins, all of width $O(n^{-1/3})$. Then a large fixed $\lambda$ gives
   expected squared error $O(n^{-2/3})$ for every density $f\in H^1$. The same holds for likelihood, still with squared error as the loss, if $f$ is bounded away
-  from zero and $a$ is large enough. An example is trees whose splits leave both parts at least a fixed fraction of
+  from zero. The allowed partitions may depend on the sample. The loss and the number of bins of the chosen partition must be measurable. An example (Lean, [`balanced_rate`](../lean/AllowedBins/Menus.lean)) is trees whose splits leave both parts at least a fixed fraction of
   the parent, if they may grow until every width is at most $n^{-1/3}$.
 * **The least width is needed also for trees.** For halving with least squares, every fixed price fails for
   $f(x)=\frac12+x$ when $0<w=o(\log n/n)$. This holds for the price in the Setting too.
