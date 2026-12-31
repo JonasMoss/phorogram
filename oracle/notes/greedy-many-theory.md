@@ -1,6 +1,6 @@
 # The free oracle constant from a growing collection of greedy starts
 
-**Paper proof, pending independent review.** The construction uses only cuts made by greedy splitting. It discards every forced starting boundary. A slowly growing number of starts suffices, and the total work can be limited to sorting order. No assertion about constancy of the risk of any *individual* greedy tree is needed.
+**Paper proof, [AI-refereed](../reviews/greedy-starts-referee.md), except the running time and the remarks on bin budgets.** The construction uses only cuts made by greedy splitting. It discards every forced starting boundary. A slowly growing number of starts suffices, and the total work can be limited to sorting order. No assertion about constancy of the risk of any *individual* greedy tree is needed.
 
 The ingredients from the main project are the sharp free and fine-grid risk theorems on the unit interval, discussed in [grid-general.md](grid-general.md) and [any-knots.md](any-knots.md). Their fine-set theorem requires uniform control of the largest gap. Here some gaps near special rational locations may remain large, so we prove an averaged version.
 

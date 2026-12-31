@@ -103,10 +103,10 @@ $f\in H^1[0,1]$ that is not uniform.
 
 ## 3. Where the loss comes from
 
-**Theorem 3** (Paper, not refereed, [proof](../notes/greedy-refinement.md)). *Take a bin of any histogram and any sample.*
+**Theorem 3** (Paper, [AI-refereed](../reviews/greedy-starts-referee.md), [proof](../notes/greedy-refinement.md)). *Take a bin of any histogram and any sample. An observation at a cut may go to either side.*
 
 1. *If $f$ is monotone on the bin and no single cut of it lowers the loss, then no finite set of cuts does.*
-2. *If $f$ is linear on the bin, the best finite set of cuts gains at most twice as much as the best single cut.*
+2. *If $f$ is linear on the bin, every finite set of cuts gains at most twice as much as the best single cut.*
 
 Part 1 can fail at a peak: there are samples where one cut does
 not help and two cuts do.
@@ -121,14 +121,16 @@ Only adding cuts wins back less than 1 percent.
 
 Cuts are close to the middle, so starting from 2 equal bins leads to nearly the same cuts as starting from 1. Starting from 3 does not. What counts is the **odd part** of the starting number: remove all factors 2. So 3, 6 and 12 belong together.
 
-**Theorem 4** (Paper, not refereed, [if](../notes/greedy-many-theory.md) and [only if](../notes/greedy-finite-gap.md)). *Let $f(x)=1+b(x-\frac12)$ with $0<b\le2$. For each $n$ take a list of starting numbers, fixed before the data, with
-maximum $o(n^{1/3})$. Split greedily from each, on the same sample. Pool all the cuts, and let $L_{\rm pool}$ be the least loss of a histogram with all edges among them. Then*
+**Theorem 4** (Paper, [AI-refereed](../reviews/greedy-starts-referee.md), [if](../notes/greedy-many-theory.md) and [only if](../notes/greedy-finite-gap.md)). *Let $f(x)=1+b(x-\frac12)$ with $0<b\le2$. For each $n$ take a nonempty list of starting numbers, fixed before the data, with
+maximum $o(n^{1/3})$. Split greedily from each, on the same sample. Pool all the cuts, with or without the starting boundaries, and let $L_{\rm pool}$ be the least loss of a histogram with all edges among them. Then*
 $$n^{2/3}\,\mathbb E[L_{\rm pool}-L_*]\to0\quad\Longleftrightarrow\quad\text{the number of different odd parts in the list tends to infinity.}$$
-*If that number stays bounded, there is $\delta>0$ with $\Pr\bigl(n^{2/3}(L_{\rm pool}-L_*)\ge\delta\bigr)\to1$.*
+*If that number stays at most $K$, there is $\delta>0$, depending on $b$ and $K$, with $\Pr\bigl(n^{2/3}(L_{\rm pool}-L_*)\ge\delta\bigr)\to1$.*
 
 * **One tree is not enough.** With the list $\{1\}$, the theorem says that for these $f$ greedy splitting loses a fixed share to the best partition, even after its bad cuts are deleted.
 * **The first few odd numbers go far** (Simulation, [table](../notes/greedy-many.md#paired-experiment)). For $f=\frac12+x$ and $n=10^5$ the scaled loss is $0.258$ from one bin. Pooling the starts 1 and 3 gives $0.231$, and the starts 1, 3, 5, 7 give $0.218$. The starts 1, 2, 4, 8 give only $0.234$.
-* **Other densities** (Paper, not refereed, [proof](../notes/greedy-many-general.md)). A version that fits lines on blocks of the sample and pools greedy cuts inside each block has the constant $C$ for every $f\in H^1[0,1]$. It does not use $f$.
+* **Other densities** (Paper, [AI-refereed](../reviews/greedy-starts-referee.md), [proof](../notes/greedy-many-general.md)). Let $f\in H^1[0,1]$ be any density. Cut $[0,1]$ into equal blocks, with a width chosen from the sample by a test, so that the number of blocks is $o_P(n^{1/3})$.
+  Fit a line to the sample on each block. Split greedily against this line from the first $K$ odd numbers of equal parts of the block, where $K\to\infty$ slowly. Pool the greedy cuts and the block ends, and take the best fit to the lines.
+  The loss of this histogram exceeds $L_*$ by $o(n^{-2/3})$ in mean. The rule does not use $f$.
 
 **What Lean has.** The arithmetic is unconditional. Two starts share a generation under repeated halving exactly if their odd parts agree (Lean, [`common_generation_iff`](../lean/Greedy/Starts.lean)). The "if" part of Theorem 4 is **Lean, conditional** for lists that contain 1 ([`sharp_with_one`](../lean/Greedy/Theorem.lean), and
 [`sharp_odds`](../lean/Greedy/Theorem.lean) for the first $K_n\to\infty$ odd numbers with $K_n=o(n^{1/3})$).
