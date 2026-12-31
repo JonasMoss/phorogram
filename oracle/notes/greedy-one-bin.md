@@ -1,6 +1,6 @@
 # Plain greedy splitting from one bin, for densities that are not linear
 
-*By an AI agent. **Paper**, except Theorem 3. Another AI agent [refereed it](../reviews/greedy-one-bin-referee.md), and the repairs are included. No human has read it. Theorems 1 and 2 have proofs on paper that use no draft except section 2 of [greedy-risk.md](greedy-risk.md), which stands alone. Theorem 3 is conditional, and its proof is a sketch: it uses the drafts [greedy-risk.md](greedy-risk.md) (sections 3 to 5) and [greedy-entrance-audit.md](greedy-entrance-audit.md). Nothing here is in Lean.*
+*By an AI agent. **Paper**, except Theorems 2 and 3. Another AI agent [refereed it](../reviews/greedy-one-bin-referee.md), and the repairs are included. No human has read it. Theorem 2 is also proved in **Lean**, in another way ([`greedy_one_bin`](../lean/Greedy/RateTheorem.lean)). Theorems 1 and 2 have proofs on paper that use no draft except section 2 of [greedy-risk.md](greedy-risk.md), which stands alone. Theorem 3 is conditional, and its proof is a sketch: it uses the drafts [greedy-risk.md](greedy-risk.md) (sections 3 to 5) and [greedy-entrance-audit.md](greedy-entrance-audit.md). Nothing else here is in Lean.*
 
 Setting: $n$ independent draws from a known density $f$ on $[0,1]$. Start from the bin $[0,1]$. In each bin make the cut that lowers $\int(\hat f-f)^2$ most, among **all** cuts, and stop if none lowers it. Heights are empirical. $T=n^{1/3}$, $L$ is the limit of the loss as the depth grows, $J=\int_0^1(f|f'|)^{2/3}$, and $P$ is the profile of the Brownian model with slope one (continuous, period one, numerically about $0.29$, not known to be constant). The loss falls at every cut, so the limit exists. The cutting itself need not stop: for $f=6x(1-x)$ and one observation at $\frac12$, the best cuts remove an empty piece on the left, then on the right, and so on for ever. For linear $f$ the drafts give $n^{2/3}E\,L=\int f^{2/3}P(\log_2T-\frac13\log_2f)+o(1)$ if $f'=1$.
 
@@ -43,11 +43,11 @@ In words: greedy cuts share out $\int|f'|^{2/3}$ equally. This is the density of
 
 ## 2. The rate from one bin
 
-**Tame densities.** $f$ is continuous. There is a finite set $S\ni0,1$ such that between two neighbours in $S$ either $f$ is constant, or $f\in C^1$ with $f'\ne0$ and $|f'(x)|=a|x-e|^{\alpha-1}(1+o(1))$ at each end $e$ of the piece, with $a>0$, $\alpha\ge1$. If both sides of a point of $S$ are not constant, their exponents $\alpha$ are equal.
+**Tame densities.** $f$ is continuous. There is a finite set $S\ni0,1$ such that between two neighbours in $S$ either $f$ is constant, or $f\in C^1$ with $f'\ne0$ and $|f'(x)|=a|x-e|^{\alpha-1}(1+o(1))$ at each end $e$ of the piece, with $a>0$, $\alpha\ge1$. If both sides of a point of $S$ are not constant, their exponents $\alpha$ are equal. The proof in Lean does not need this last condition.
 
 This covers smooth densities with nondegenerate critical points ($\alpha=2$), degenerate ones of finite order, corners ($\alpha=1$) and flat stretches. It covers the density of Proposition D in [the note on samples](random-candidates-samples.md) (if its outer parts are tame), where every finite $M$ fails.
 
-**Theorem 2.** Let $f$ be a tame density, not uniform. Then greedy splitting with all cuts from one bin has
+**Theorem 2** (Lean, [`greedy_one_bin`](../lean/Greedy/RateTheorem.lean)). Let $f$ be a tame density, not uniform. Then greedy splitting with all cuts from one bin has
 $$C_*J\,(1+o(1))\le n^{2/3}E\,L\le C_f .$$
 
 The lower bound is the oracle theorem. Its constant satisfies $0.1727<C_*<0.2382$ (**Computer-assisted**, [note](brownian-constant.md)), and simulations give about $0.220$. For the upper bound use the local coordinate $t=Tx$ and $Z(t)=(N[0,t/T)-nF(t/T))/T$. Then $nL=\sum_I\bigl(n\int_I(f-\bar f_I)^2+(\Delta Z)^2/l\bigr)$ with $l=Tw$. A cut at $u$ changes this by $-nB_I(u)+V_I(u)$, where

@@ -10,7 +10,8 @@ left by a small amount to the right. -/
 open MeasureTheory Set Filter
 open scoped Topology
 noncomputable section
-namespace GreedyStuck
+namespace GreedySafe
+open GreedyStuck
 open OracleCount OracleCount.GeneralPilot
 
 variable {n : ℕ} {f : ℝ → ℝ} {X : Fin n → ℝ}
@@ -142,4 +143,4 @@ theorem oracle_le (h : H1Density f) (hX : Function.Injective X) {cs : List (Cut 
   rw [← e, loss_cutAt h X hε]
   exact oracleLoss_le f X (chain_free hε)
 
-end GreedyStuck
+end GreedySafe

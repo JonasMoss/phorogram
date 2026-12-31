@@ -12,13 +12,13 @@ IDs starting with B, T, G, C, A and W stand for the entries. F, D and Z are the 
 
 **The rule.** Every claim in the entries should be in Lean in the end, except perhaps bounds that rest on large numerical searches. When a row is done, delete it here and put the declaration in the entry. When a row turns out to be wrong or much harder, say so here.
 
-**Running now.** T1 with the shared tree model, C1 followed by T4, G1, and the small rows B7, W5, T7a, G11a and G2a. Done so far: G4, F2, F7, B1, G3, C2, B2, W2, A1, and B3 for least squares.
+**Running now.** T1 with the shared tree model, C1 followed by T4, G5, and the small rows B7, W5, T7a, G11a and G2a. Done so far: G1, G4, F2, F7, B1, G3, C2, B2, W2, A1, and B3 for least squares.
 
 ## Shared machinery
 
 | Machinery | Unlocks | Start from |
 |---|---|---|
-| Trees grown by a greedy rule: a measurable Lean model with pruning | T1, T2, T3, T3b, T12, G1, G5 | [`truncate_tree`](HaarRisk/Truncate.lean) |
+| Trees grown by a greedy rule: a measurable Lean model with pruning | T1, T2, T3, T3b, T12, G5 | [`truncate_tree`](HaarRisk/Truncate.lean) |
 | Entropy bounds for tree menus, with noise in all boxes | T4, T5, T6, T7c | [`pruning_count`](HaarRisk/KnotTreeCount.lean), [`poisson_occTest`](HaarRisk/Occupancy.lean) |
 | The noise at the ends of a bin, for CART | T2, T3, T10 | [`quiet_prob`](PhiFinite/Quiet.lean) |
 | A Brownian local limit for several fitted cuts | B3, B4 | [`cube_root_correction`](HistogramAIC/Calibration.lean) |
@@ -36,7 +36,6 @@ In this order. C2 is done together with C1 and counts as one item, so there are 
 | C1 | [oracle-loss](../entries/oracle-loss.md) §1 | The best partition fixed before the data has its own limit constant, hence the sample-size factor. | [`few_fixed`](FewKnots/Main.lean), [`equalCost`](Information/Deterministic.lean), [`deterministic_upper`](Information/Achieve.lean) | The matching limit over all fixed partitions with any number of bins, and the inversion in n. | M | none |
 | T4 | [fitted-trees](../entries/fitted-trees.md) §2, §3 (Theorem 4, second case); also [width-and-price](../entries/width-and-price.md) §5 | Finite menus and balanced trees with a high enough price have the usual rate, also when the allowed cuts depend on the sample. [Proposition 1](../notes/allowed-bins.md). | [`pruning_count`](HaarRisk/KnotTreeCount.lean), [`sum_leaves_le`](JumpRisk/Tree/Basic.lean), [`poisson_occTest`](HaarRisk/Occupancy.lean) | A count of partitions by code, exponential tails for the noise in all boxes, and the sum over prices. | M | none |
 | T1 | [fitted-trees](../entries/fitted-trees.md) §1 (Theorem 1 upper parts, first row of Theorem 2), §2 (Theorem 3), §3 (Theorem 4, first case) | CART with a floor of order n^(-1/3), and trees with balanced counts, have the usual rate. | [`dkw`](Penalised/DKW.lean), [`h1_noise`](Penalised/Rate.lean), [`truncate_tree`](HaarRisk/Truncate.lean) | A Lean definition of the grown tree, a local moment bound for windows, and the rare bad event. | M | none |
-| G1 | [greedy](../entries/greedy.md) §1, Theorem 1; also [fitted-trees](../entries/fitted-trees.md) §1 | Greedy splitting with the density known has the usual rate from one bin. | [`scaled_binLoss`](Greedy/Affine.lean) and [`Window32`](Greedy/Window32.lean) | Comparison with the noiseless cut, regular nodes and their grouping, bins at the tips. Start with a monotone density whose slope is bounded below. | M | none |
 | G5 | [greedy](../entries/greedy.md) §4, Theorem 4, "if" | Several starts together reach the best constant. Now **Lean, conditional**. | [`sharp_with_one`](Greedy/Theorem.lean) under [`Known`](Greedy/Many.lean), [`Representation`](Greedy/Many.lean), [`Admissible`](Greedy/Bridge.lean) | Build the trees, the pool and the shortest path that meet the hypotheses. Lists without 1 also need moments at the sites. | M | none |
 | T2 | [fitted-trees](../entries/fitted-trees.md) §1 (Theorem 1 part 3, "only if" in part 1, lower bound in Theorem 2), §4 (growth in M) | CART without a floor loses a factor of order (log log n)^(2/3), however it is pruned. | [`exists_classicalKMT`](HaarRisk/PaperKmt.lean), [`survival`](Penalised/Survival.lean), [`quiet_prob`](PhiFinite/Quiet.lean) | An upper bound for a Brownian peak that is quiet on one side, one large swing per dyadic scale, and the charging argument. [`survival`](Penalised/Survival.lean) bounds the wrong side. | L | T1 (tree model) |
 
@@ -110,7 +109,7 @@ Very large, frozen, or of low value.
 |---|---|---|---|---|---|---|
 | B6 | [bin-number](../entries/bin-number.md) §1, §2 (Theorem 2, part 2), §5 (Theorem 5) | The perfect correction below width n^(-1/3) and its threshold. L if stopped near 1/n. The last step is in Lean, **conditional** on uniform bounds on the scores. | [`exceptional_levels`](HistogramAIC/ClusterScale.lean), [`selected_mean`](HistogramAIC/Clusters.lean), [`localize`](HistogramAIC/SmallWidth.lean) | A sample scan at the Poisson scale, clusters of short bins, and all numbers of bins at once. | XL | B5 |
 | T11 | [fitted-trees](../entries/fitted-trees.md) §3 | Leading constants with a phase. [Draft 1](../note/priced-trees.tex), [draft 2](../note/adaptive-trees.tex). | [`Renewal`](Patterns/Renewal.lean) | Limit laws for priced trees. | XL | T4, T9 |
-| G8 | [greedy](../entries/greedy.md) §2 | The constant with a phase; averages converge. | [`scaled_binLoss`](Greedy/Affine.lean) | Rests on two drafts that must be settled first. | XL | G1 |
+| G8 | [greedy](../entries/greedy.md) §2 | The constant with a phase; averages converge. | [`scaled_binLoss`](Greedy/Affine.lean) | Rests on two drafts that must be settled first. | XL | none |
 | W8 | [width-and-price](../entries/width-and-price.md) §3 | The shape of the loss, with a Bessel function. | [`positive_scan`](Penalised/FastScanCompact.lean) | A full limit law in the window. | XL | W7 |
 | W4 | [width-and-price](../entries/width-and-price.md) §1 | Pooling jumps, a given number of bins, local tests, the four-lattice bound. | See the Lean list in the entry | Thread Z1, frozen. Low value. | L | W3 |
 | F3 | [THREADS](../../THREADS.md) row F3 | The limit law of cuts and heights for a fixed number of bins. [Notes I to VI](../note/fixed-bin/README.md#where-to-resume). | [`cube_root_correction`](HistogramAIC/Calibration.lean); the degree-six example is in Lean | A limit theorem for the maximum of several cuts. Proofs not inspected. | L | B3 |
