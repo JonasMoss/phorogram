@@ -1,9 +1,10 @@
 module
 public import PriceSides.AboveMain
 public import PriceSides.AboveLocal
+public import PriceSides.BelowMain
 import Mathlib.Tactic
 
-/-! Examples and axioms for the loss at prices above the critical one. -/
+/-! Examples and axioms for the loss at prices above and below the critical one. -/
 open MeasureTheory Set Filter Topology
 open OracleCount OracleCount.BestCount OracleCount.DropCuts OracleCount.Penalised.Local OracleCount.PriceSides
 
@@ -26,3 +27,8 @@ example : ∃ d L : ℝ, 0 < d ∧ d < 1/100 ∧ (∀ W, ∃ l, IsFit d (8*(2*Re
 #print axioms linear_above
 #print axioms local_above
 #print axioms noise_zero
+#print axioms price_below
+#print axioms price_below_pieces
+#print axioms rmg_below
+#print axioms linear_rmg
+#print axioms rmg_eq
