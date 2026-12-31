@@ -88,11 +88,12 @@ theorem noise_two (h : Inside l c r) {D : ℝ} (h1 : err f l c^2 ≤ D*(c.x-l.x)
   have b3 : 0 ≤ err f l r^2/(r.x-l.x) := div_nonneg (sq_nonneg _) (by linarith)
   unfold noiseSq; linarith
 
-/-- The gain of the middle cut. -/
-theorem middle_gain {w θ C Δ κ : ℝ} (h : Tame f s w θ C Δ) (hS : Shape f b B K)
-    (hs : SlopeOn f 0 1 κ) (hX : X ≠ []) (hsc : s = lsScore ∨ s = logScore) (h0 : 0 ≤ l.x)
-    (h1 : r.x ≤ 1) (hlr : l.x < r.x) (hd : d.x = (l.x+r.x)/2) (h2 : 2*θ ≤ r.x-l.x)
-    (h3 : 2*(C*Δ) ≤ (b/2)^2*(r.x-l.x)) (h4 : 128*(C*Δ) ≤ κ^2*(r.x-l.x)^3) :
+/-- The gain of the middle cut, if the noise is small. -/
+theorem mid_gain {κ D : ℝ} (hS : Shape f b B K) (hs : SlopeOn f 0 1 κ) (hX : X ≠ [])
+    (hsc : s = lsScore ∨ s = logScore) (h0 : 0 ≤ l.x) (h1 : r.x ≤ 1) (hlr : l.x < r.x)
+    (hd : d.x = (l.x+r.x)/2) (k1 : GreedyStuck.height l d ≤ B+1)
+    (k2 : GreedyStuck.height d r ≤ B+1) (hN : noiseSq f l d r ≤ 2*D)
+    (h4 : 128*D ≤ κ^2*(r.x-l.x)^3) :
     X.length*(κ^2/(128*(B+1))*(r.x-l.x)^3) ≤ scoreGain s l d r := by
   have hn : (0:ℝ) < X.length := by simpa [Nat.pos_iff_ne_zero] using hX
   have hB := hS.one_le
@@ -101,10 +102,6 @@ theorem middle_gain {w θ C Δ κ : ℝ} (h : Tame f s w θ C Δ) (hS : Shape f 
   have i2 : d.x < r.x := by linarith
   have w1 : d.x-l.x = (r.x-l.x)/2 := by linarith
   have w2 : r.x-d.x = (r.x-l.x)/2 := by linarith
-  have k1 := h.height hS h0 (i2.le.trans h1) i1 (by linarith) (by rw [w1]; linarith)
-  have k2 := h.height hS (h0.trans i1.le) h1 i2 (by linarith) (by rw [w2]; linarith)
-  have hN := noise_two (f := f) ⟨i1, i2⟩ (h.long l d h0 (i2.le.trans h1) (by linarith))
-    (h.long d r (h0.trans i1.le) h1 (by linarith))
   have hb := middle_bend hS.cont hs h0 h1 hlr hd
   -- the least squares gain
   have hq : κ^2/64*(r.x-l.x)^3 ≤ quad l d r := by
@@ -126,10 +123,10 @@ theorem middle_gain {w θ C Δ κ : ℝ} (h : Tame f s w θ C Δ) (hS : Shape f 
       have := pow_le_pow_left₀ (by positivity) hb 2
       rw [sq_abs] at this
       refine le_trans (le_of_eq ?_) this; ring
-    have h5 : 128*(C*Δ)*L^3 ≤ κ^2*L^3*L^3 := by gcongr
+    have h5 : 128*D*L^3 ≤ κ^2*L^3*L^3 := by gcongr
     nlinarith [sq_nonneg (2*N+H)]
   have a1 := score_drop (T := .node d .leaf .leaf) (P := .leaf) hX hsc (M := B+1) (by linarith)
-    (.stop _) (l := l) (r := r) ⟨⟨i1, k1.2⟩, ⟨i2, k2.2⟩⟩
+    (.stop _) (l := l) (r := r) ⟨⟨i1, k1⟩, ⟨i2, k2⟩⟩
   simp only [Tree.sum] at a1
   have a2 : X.length*(κ^2/64*(r.x-l.x)^3) ≤ 2*(B+1)*scoreGain s l d r := by
     refine le_trans ?_ a1
@@ -137,6 +134,22 @@ theorem middle_gain {w θ C Δ κ : ℝ} (h : Tame f s w θ C Δ) (hS : Shape f 
   refine le_of_mul_le_mul_left ?_ (show 0 < 2*(B+1) by linarith)
   refine le_trans (le_of_eq ?_) a2
   field_simp; ring
+
+/-- The gain of the middle cut, for tame noise. -/
+theorem middle_gain {w θ C Δ κ : ℝ} (h : Tame f s w θ C Δ) (hS : Shape f b B K)
+    (hs : SlopeOn f 0 1 κ) (hX : X ≠ []) (hsc : s = lsScore ∨ s = logScore) (h0 : 0 ≤ l.x)
+    (h1 : r.x ≤ 1) (hlr : l.x < r.x) (hd : d.x = (l.x+r.x)/2) (h2 : 2*θ ≤ r.x-l.x)
+    (h3 : 2*(C*Δ) ≤ (b/2)^2*(r.x-l.x)) (h4 : 128*(C*Δ) ≤ κ^2*(r.x-l.x)^3) :
+    X.length*(κ^2/(128*(B+1))*(r.x-l.x)^3) ≤ scoreGain s l d r := by
+  have i1 : l.x < d.x := by linarith
+  have i2 : d.x < r.x := by linarith
+  have w1 : d.x-l.x = (r.x-l.x)/2 := by linarith
+  have w2 : r.x-d.x = (r.x-l.x)/2 := by linarith
+  exact mid_gain hS hs hX hsc h0 h1 hlr hd
+    (h.height hS h0 (i2.le.trans h1) i1 (by linarith) (by rw [w1]; linarith)).2
+    (h.height hS (h0.trans i1.le) h1 i2 (by linarith) (by rw [w2]; linarith)).2
+    (noise_two (f := f) ⟨i1, i2⟩ (h.long l d h0 (i2.le.trans h1) (by linarith))
+      (h.long d r (h0.trans i1.le) h1 (by linarith))) h4
 
 /-- Taking a piece of mass m and width v off a bin raises its score by little. -/
 theorem rest_score (hX : X ≠ []) (hsc : s = lsScore ∨ s = logScore) (hlr : l.x < r.x)
