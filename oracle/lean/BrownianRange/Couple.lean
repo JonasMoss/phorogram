@@ -28,7 +28,7 @@ def quant (c : ι → ℝ) (u : ℝ) (i : ι) : ℝ := -Real.log u / c i
 
 private def level (c g : ℝ) (y : ℝ) : ℝ := if y < g then 1 else Real.exp (-(c * √(y-g)))
 
-private theorem level_le (hc : 0 < c) (g y : ℝ) : level c g y ≤ 1 := by
+private theorem level_le {c : ℝ} (hc : 0 < c) (g y : ℝ) : level c g y ≤ 1 := by
   unfold level; split_ifs
   · exact le_rfl
   · exact Real.exp_le_one_iff.2 (by have := Real.sqrt_nonneg (y-g); nlinarith)
