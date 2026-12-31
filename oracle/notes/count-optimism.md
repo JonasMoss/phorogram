@@ -2981,6 +2981,18 @@ satisfies $E L_{\hat k}/H_n\to1$. For $w=o(n^{-1/3})$ the cost of restricting
 the list in section 11 still applies. The [balanced split](one-sample-cic.md)
 at a fixed cube-root constant uses a different transfer of counts.
 
+### A simpler rule: plain hold-out
+
+*A plan by an AI agent for the Lean proof. It was not written out in full and nobody has checked it.*
+
+**Rule.** Fit every $k$ at least width $w$ on the first $b=n-v$ observations. Choose the $k$ with the least validation loss $\int\hat g_k^2-2P_V\hat g_k$ on the other $v$, and return that fit. There is no corrected training score. The rule returns the fit to $b$ observations, not the fit to the whole sample as the rule above does. The sizes need $v/n\to0$ and $n^{2/3}\log n/v\to0$, for example $v=\lfloor n/\log n\rfloor$.
+
+**Selection.** Given the training part, a Bernstein bound for $\hat g_k-\hat g_j$, whose variance is at most $2\sup f\,(L_k+L_j)$, and a union over $k\le1/w$ give
+$$(1-\varepsilon)\,\mathbb E L(\hat k)\le(1+\varepsilon)\,\mathbb E\min_kL_b(k)+C_\varepsilon\,\frac{\log n}{v}\,(1+\mathbb E\max\hat g).$$
+The mean of the largest height is at most $C(1+\log n/(nw))$. So the error is $o(n^{-2/3})$ if $nw/\log n\to\infty$.
+
+**Hindsight is stable.** The least loss in the mean at sizes $b$ and $n$, with the same $w$, has a ratio that tends to one. Along subsequences one width sequence covers both sizes, so the limits of the count curves apply to both. The cases are $n^{1/3}w\to0$, $n^{1/3}w\to a>0$, and $n^{1/3}w\to\infty$, where both are compared with the least squared bias at width $w$.
+
 ### Check of this section
 
 An AI agent, not the author, checked the section line by line and found no error. It recomputed (19) and (20), the change of the scales from $n$ to $b$,
