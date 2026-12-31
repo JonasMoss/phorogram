@@ -1,6 +1,6 @@
 # A middle-half CART split loses to two equal bins
 
-*By an AI agent. The Brownian inequalities in bridge coordinates, the optimal equal width and the deterministic depth bounds are in Lean. The identification of the coordinates, the sample argument and the interpretation as histogram losses are on paper, not refereed. No human review.*
+*By an AI agent. The bound 3.001 is in Lean, on the Brownian path ([`local_blocks`](../lean/MiddleCut/Local.lean)) and for samples ([`middle_half_sample`](../lean/MiddleCut/Sample.lean)). The optimal equal width and the deterministic depth bounds are also in Lean. The bound 3.006 without merging is in Lean only in bridge coordinates. No human has read this.*
 
 A fixed midpoint is available to CART. Let it compare **every** fraction from $1/4$ to $3/4$, then give an oracle the power to undo the winning cut. At the scale where the midpoint makes two optimal bins, the expected cost still goes up. This happens with both endpoints excluded and with the exact continuum of cuts.
 
@@ -56,7 +56,7 @@ For a standard normal $X$, $E\min(12,X^2)>0.995$. In fact, for $x^2>12$ set $t=\
 
 ## Samples on the unit interval
 
-**Paper corollary (draft).** Let $f$ be a positive $C^1$ density on $[0,1]$ with $|f'|$ bounded away from zero. Put
+**Corollary.** (Lean for 3.001 with blocks as described [below](#lean-scope-and-reproduction). Paper, not refereed, for 3.006 and for the limit of fixed midpoints.) Let $f$ be a positive $C^1$ density on $[0,1]$ with $|f'|$ bounded away from zero. Put
 $$w=(f'^2/f)^{1/3},\qquad J=\int_0^1 fw,\qquad m=n^{1/3}.$$
 Divide into $k_n\sim m\int w/L$ deterministic blocks of equal $w$-mass. Use the same $n$ independent observations for the empirical cuts and histogram heights. In each block choose a middle-half CART cut as specified below. For integrated squared error $\mathcal L$ of any pruning as in the theorem,
 $$\liminf_n n^{2/3} E\mathcal L\ \ge\ \frac{3.001}{L}J.$$
@@ -115,4 +115,14 @@ lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartL
 lake env lean oracle/lean/CartCheck.lean
 ```
 
-[CartCut](../lean/HaarRisk/CartCut.lean), [CartBridge](../lean/HaarRisk/CartBridge.lean) and [CartAverage](../lean/HaarRisk/CartAverage.lean) prove the deterministic implication, the drifted Brownian crossing and its integration. `middle_half` holds at every fixed endpoint difference. [CartCap](../lean/HaarRisk/CartCap.lean) and [CartBlocks](../lean/HaarRisk/CartBlocks.lean) prove the clipping and aggregation, culminating in `middle_half_blocks`. For each block the latter assumes a representation of the experiment with the independent center and Brownian innovation exposed. It takes measurable winning outputs and a pruning satisfying the displayed cost rules. [CartEqual](../lean/HaarRisk/CartEqual.lean) proves the optimal width and checks the direct comparison of the minimum of the stop and split costs against 1.002 times the best fixed equal-bin risk (`versus_equal`). The Gaussian coordinate identification and the construction of a measurable winner from a continuous path are outside the Lean statement. A leftmost maximum works on continuous paths by comparing maxima over closed subintervals. [CartDepth](../lean/HaarRisk/CartDepth.lean) proves the pathwise bounds for arbitrary depth. [Axiom check](../lean/CartCheck.lean) covers the six main statements and the follow-up reductions.
+[CartCut](../lean/HaarRisk/CartCut.lean), [CartBridge](../lean/HaarRisk/CartBridge.lean) and [CartAverage](../lean/HaarRisk/CartAverage.lean) prove the deterministic implication, the drifted Brownian crossing and its integration. `middle_half` holds at every fixed endpoint difference. [CartCap](../lean/HaarRisk/CartCap.lean) and [CartBlocks](../lean/HaarRisk/CartBlocks.lean) prove the clipping and aggregation, culminating in `middle_half_blocks`. For each block the latter assumes a representation of the experiment with the independent center and Brownian innovation exposed. The folder below removes this assumption. [CartEqual](../lean/HaarRisk/CartEqual.lean) proves the optimal width and checks the direct comparison of the minimum of the stop and split costs against 1.002 times the best fixed equal-bin risk (`versus_equal`). [CartDepth](../lean/HaarRisk/CartDepth.lean) proves the pathwise bounds for arbitrary depth. [Axiom check](../lean/CartCheck.lean) covers the six main statements and the follow-up reductions.
+
+**The full statement.** The folder [MiddleCut](../lean/MiddleCut/Sample.lean) proves the 3.001 bound without assumed coordinates.
+
+* [`bridge_cross`](../lean/MiddleCut/Segment.lean): the crossing probability is at least $e^{-x^2/2}/\sqrt2$ for the Wiener path itself.
+* [`peak_mean`](../lean/MiddleCut/Peak.lean): already for finitely many competing fractions $E\,H(M)>1.006$.
+* [`local_blocks`](../lean/MiddleCut/Local.lean): for $k$ blocks there is one integrable $B$ with mean at least $3.001k$ that is at most the cost of every pruning, on every path and for every largest cut. No measurable choice of the cut is needed.
+* [`middle_half_sample`](../lean/MiddleCut/Sample.lean): the same for samples, with mean at least $\frac{3.001}{L}Jn^{-2/3}$ for all large $n$. The gain may be $\delta_n/n$ below the largest, with $\delta_n\to0$. Such cuts exist for every sample ([`nearBest_exists`](../lean/MiddleCut/Example.lean)).
+* [`square_sample`](../lean/MiddleCut/Example.lean): all hypotheses hold for $f(x)=\frac37(1+x)^2$ with equal blocks.
+
+Differences from the paper proof. The blocks are described by $nf'^2\rho^3/f\to48$ uniformly instead of equal $w$-mass. That equal $w$-mass gives this is on paper. The Gaussian limit comes from the Hungarian coupling of the empirical distribution, not from Lindeberg's theorem. Long merges follow from merges of two and three blocks, since the bias is superadditive. The limit $3J/L$ for fixed midpoints and the bound 3.006 for samples are not in this folder. The [axiom check](../lean/MiddleCut/Check.lean) is clean.

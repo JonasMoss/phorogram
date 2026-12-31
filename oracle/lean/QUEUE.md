@@ -41,7 +41,6 @@ Small ones first, then M. Many are independent and can be done in any order.
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| T12 | [fitted-trees](../entries/fitted-trees.md) §5 | CART cuts in the middle half are worse than 3.001 per block. The block theorem is in Lean; its representation and the passage to samples are not. | [`middle_half_blocks`](HaarRisk/CartBlocks.lean), [`versus_equal`](HaarRisk/CartEqual.lean) | Build the block coordinates it assumes; couple to the sample. | M | none |
 | G12 | [greedy](../entries/greedy.md) §2, **Computer-assisted** | A midpoint rule near greedy has a genuine wave, at least 0.0035. | [`profile_gap`](Halving/Profile.lean) (a similar gap) | A small interval calculation. | M | none |
 | W1b | [width-and-price](../entries/width-and-price.md) §1, after Theorem 1 | For a fitting power above 2 a tolerance of one unit is too large. | [`power_mise_limit`](WidthPower/Mean.lean) with the right tolerance | The [counterexample](../notes/h1-fixed-width.md#6-why-optimisation-accuracy-enters-for-high-powers) f = (p+1)x^p. | S | none |
 | W9 | [width-and-price](../entries/width-and-price.md) §3 | The stated price fails for f = 2x with least squares and least width n^(-1/2) (no independent AI review). | Nothing direct | Referee first, then the calculation. | M | none |

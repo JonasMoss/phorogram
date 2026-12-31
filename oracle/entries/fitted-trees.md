@@ -252,12 +252,15 @@ Divide the line into blocks of twice the best equal width. Two equal bins cost 3
 
 | Growth | Cost per block, best pruning | Status |
 |:--|:--|:--|
-| One CART cut in each block, merging of blocks allowed | More than $3.001$ | Lean, [`middle_half_blocks`](../lean/HaarRisk/CartBlocks.lean) |
+| One CART cut in each block, merging of blocks allowed | More than $3.001$ | Lean, [`local_blocks`](../lean/MiddleCut/Local.lean); for samples [`middle_half_sample`](../lean/MiddleCut/Sample.lean) |
 | Any depth in each block, no merging | At least $3.020$ | Computer-assisted, [draft](../notes/cart-two.md), not refereed |
 | From one long interval | More than $1.059$ | Computer-assisted, [draft](../notes/cart-propagation.md#8-one-long-root), not refereed |
 | From one long interval, 128 to 256 blocks | $3.28$ to $3.32$ | Simulation, [table](../sim/cart/README.md#one-root-across-a-doubling-of-length) |
 
-The Lean theorem is stated for Brownian motion in special coordinates and assumes that the experiment has that representation. That it does, and the step to samples, are on paper and not refereed ([note](../notes/cart-blocks.md)).
+**The first row for samples** (Lean, `middle_half_sample`). Let $f$ be a positive $C^1$ density on $[0,1]$ whose slope is nowhere zero. Divide $[0,1]$ into blocks of width $\rho$ with $nf'^2\rho^3/f\to48$ uniformly, which is twice the best local width.
+In each block let CART cut in the middle half, with a gain within $o(1/n)$ of the largest one there. Then for all large $n$ the loss of every pruning is at least a random variable with mean at least $\frac{3.001}3Kn^{-2/3}$.
+Here $K=\frac{3}{2\sqrt[3]6}\int_0^1|ff'|^{2/3}$ is the constant of the best fixed bins. The pruning may depend on the sample and on $f$.
+For $f(x)=\frac37(1+x)^2$ the blocks are equal, and all hypotheses hold ([`square_sample`](../lean/MiddleCut/Example.lean)). The blocks are given in advance and use $f$. The proof is in the [note](../notes/cart-blocks.md). No human has read it.
 
 **From one long interval the question is open.** CART chooses its bins by looking at the noise, so a bin deep in the tree is not a typical piece of Brownian motion. The attempts are listed in [the status page](../notes/cart-status.md).
 A branch that is not merged, `codex/cart-packing`, reports a bound of about $2.10$ (Computer-assisted, not refereed). The goal is 3.
