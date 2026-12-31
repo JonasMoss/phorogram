@@ -81,7 +81,7 @@ theorem crosses_mean [IsProbabilityMeasure (densLaw f)] (hB : ∀ x, f x ≤ B) 
   rw [integral_finsetSum _ fun i _ => hi' i]
   have he (i : Fin n) : ∫ X : Fin n → ℝ, crosses s u D (X i) ∂iidLaw (densLaw f) n =
       ∫ x, crosses s u D x ∂densLaw f := by
-    have h := integral_map (hp i).measurable.aemeasurable
+    have h := integral_map (μ := iidLaw (densLaw f) n) (hp i).measurable.aemeasurable
       (crosses_measurable s u D).aestronglyMeasurable
     rw [(hp i).map_eq] at h
     exact h.symm
