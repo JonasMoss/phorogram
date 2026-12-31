@@ -17,7 +17,9 @@ include P
 
 theorem Profile.unit_cont (hq : |q| ≤ 1/2) : Continuous fun y => F y * unit (θ y) q := by
   have h1 : Continuous fun y => ((θ y, 0) : ℝ × ℝ) := P.slope_cont.prodMk continuous_const
-  have h2 : Continuous fun y => mean (θ y) 0 q 1 := (CountCurve.mean_cont hq 1).comp h1
+  have h3 := CountCurve.mean_cont hq 1
+  have h2 := h3.comp h1
+  simp only [Function.comp_def] at h2
   exact P.height_cont.mul h2
 
 theorem Profile.flat_affine (hq : |q| ≤ 1/2) :
