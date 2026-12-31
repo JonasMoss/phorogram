@@ -51,6 +51,21 @@ theorem gap_abs_le (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) (hB : FreePa
   rw [histogram_one hn hX hB] at h3
   rw [gapF, abs_le]; constructor <;> linarith [h1.1, h1.2]
 
+/-- A lower bound for the criterion that does not depend on the partition. -/
+theorem slopeCrit_ge (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) (hs : MemLp s 2 unitVol)
+    (hB : FreePartition B) : -(2 * ∫ x in (0:ℝ)..1, |s x|) ≤ slopeCrit X s B := by
+  have i1 := FrequencyRule.mul_int (gap_memLp hB X) hs
+  have i2 : IntervalIntegrable s volume 0 1 := by
+    simpa using FrequencyRule.mul_int (memLp_const (1:ℝ)) hs
+  have h1 : ∫ x in (0:ℝ)..1, gapF X B x * s x ≤ ∫ x in (0:ℝ)..1, |s x| := by
+    refine intervalIntegral.integral_mono_on zero_le_one i1 i2.abs fun x hx => ?_
+    refine (le_abs_self _).trans ?_
+    rw [abs_mul]
+    exact mul_le_of_le_one_left (abs_nonneg _) (gap_abs_le hn hX hB hx)
+  have h2 : 0 ≤ ∫ x in (0:ℝ)..1, histogram X B x ^ 2 :=
+    intervalIntegral.integral_nonneg_of_forall zero_le_one fun _ => sq_nonneg _
+  rw [slopeCrit]; linarith
+
 /-- For a positive tolerance there is a near minimizer. -/
 theorem exists_slopeFit (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) (hs : MemLp s 2 unitVol)
     (hτ : 0 < τ) (hw : ∃ B, Short w B) : ∃ B, SlopeFit X w s τ B := by
@@ -58,17 +73,7 @@ theorem exists_slopeFit (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) (hs : M
   have hb : BddBelow S := by
     refine ⟨-(2 * ∫ x in (0:ℝ)..1, |s x|), ?_⟩
     rintro _ ⟨B, hB, rfl⟩
-    have i1 := FrequencyRule.mul_int (gap_memLp hB.1 X) hs
-    have i2 : IntervalIntegrable s volume 0 1 := by
-      simpa using FrequencyRule.mul_int (memLp_const (1:ℝ)) hs
-    have h1 : ∫ x in (0:ℝ)..1, gapF X B x * s x ≤ ∫ x in (0:ℝ)..1, |s x| := by
-      refine intervalIntegral.integral_mono_on zero_le_one i1 i2.abs fun x hx => ?_
-      refine (le_abs_self _).trans ?_
-      rw [abs_mul]
-      exact mul_le_of_le_one_left (abs_nonneg _) (gap_abs_le hn hX hB.1 hx)
-    have h2 : 0 ≤ ∫ x in (0:ℝ)..1, histogram X B x ^ 2 :=
-      intervalIntegral.integral_nonneg_of_forall zero_le_one fun _ => sq_nonneg _
-    rw [slopeCrit]; linarith
+    exact slopeCrit_ge hn hX hs hB.1
   obtain ⟨B₀, h0⟩ := hw
   obtain ⟨_, ⟨B, hB, rfl⟩, h⟩ := exists_lt_of_csInf_lt (s := S) ⟨_, B₀, h0, rfl⟩
     (lt_add_of_pos_right (sInf S) hτ)

@@ -86,10 +86,11 @@ theorem gap_parts_ac (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) (hB : Free
 def lossConst {n : ℕ} (f : ℝ → ℝ) (X : Fin n → ℝ) : ℝ :=
   (∫ x in (0:ℝ)..1, f x ^ 2) - 2 * ((∑ i, f (X i)) / n)
 
-/-- **The identity.** Up to a constant the loss is the criterion with the slope of f. -/
-theorem histLoss_slope (h : H1Density f) (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1)
-    (hB : FreePartition B) : histLoss f X B = slopeCrit X (deriv f) B + lossConst f X := by
-  have hc : ContinuousOn f (uIcc 0 1) := h.ac.continuousOn
+/-- The identity for any absolutely continuous target. -/
+theorem histLoss_slope_ac (h : AbsolutelyContinuousOnInterval f 0 1) (hn : 0 < n)
+    (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) (hB : FreePartition B) :
+    histLoss f X B = slopeCrit X (deriv f) B + lossConst f X := by
+  have hc : ContinuousOn f (uIcc 0 1) := h.continuousOn
   have i1 := memLp_sq_int (histogram_memLp X B)
   have i2 : IntervalIntegrable (fun x => histogram X B x * f x) volume 0 1 :=
     (hB.histogram_integrable X).mul_continuousOn hc
@@ -99,8 +100,13 @@ theorem histLoss_slope (h : H1Density f) (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (
     rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub i1 (i2.const_mul 2),
       ← intervalIntegral.integral_add (i1.sub (i2.const_mul 2)) i3]
     exact intervalIntegral.integral_congr fun x _ => by ring
-  have k := gap_parts_ac hn hX hB h.ac
+  have k := gap_parts_ac hn hX hB h
   rw [e, slopeCrit, lossConst, ← k]; ring
+
+/-- **The identity.** Up to a constant the loss is the criterion with the slope of f. -/
+theorem histLoss_slope (h : H1Density f) (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1)
+    (hB : FreePartition B) : histLoss f X B = slopeCrit X (deriv f) B + lossConst f X :=
+  histLoss_slope_ac h.ac hn hX hB
 
 /-- The price of a wrong slope. -/
 theorem crit_sub (h : H1Density f) (hs : MemLp s 2 unitVol) (hB : FreePartition B) :
