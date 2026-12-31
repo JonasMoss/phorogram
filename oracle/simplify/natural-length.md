@@ -21,7 +21,7 @@ What explains the loss is **who picks the bins, and from which list of partition
 | $g$ | places on offer in one: allowed edges, or one over the least width | set by the method |
 | $r$ | bins used in one | set by us, or an outcome |
 
-The other letters are in the [table of symbols](../README.md#symbols). $T$ is used only here. $N$ and $g$ are as in [the entry on the best partition](../entries/best-partition.md#setting). $N$, $g$ and $r$ depend on $x$. Allowed edges are counted by $g$ here, to tell them from the bins in use.
+The other letters are in the [table of symbols](../README.md#symbols). $T$ is used only here. $N$ is as in [the entry on the best partition](../entries/best-partition.md#setting), which writes $r$ for $g$. $N$, $g$ and $r$ depend on $x$. Allowed edges are counted by $g$ here, to tell them from the bins in use.
 
 The local model is the limit $T,N\to\infty$. Then only $g$, $r$ and the rule are left, and the loss is $\int\theta f\,\psi\,dx$ times $n^{-2/3}$ ([one formula](../entries/oracle-loss.md#one-formula)). $\psi$ is the loss per natural length, in units of $f/n$.
 
