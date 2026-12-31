@@ -115,14 +115,14 @@ theorem Reg.com_bound (h : Reg f g c F K) (hn : 0 < n) (X : Fin n → ℝ) : |co
   rw [abs_le]; constructor <;> nlinarith [sq_nonneg F]
 
 /-- The bound on the effect of an observation. -/
-def eff (f : ℝ → ℝ) (d : (Fin n → ℝ) → Fin (k+1) → ℝ) (i : Fin n) (X : Fin n → ℝ) (z : ℝ) : ℝ :=
-  1/(n:ℝ)^2 + 2/n*(|hgt X (d X) (X i) - cut1 f (X i)| + |hgt X (d X) z - cut1 f z|)
+def eff (f : ℝ → ℝ) (ρ : ℝ) (d : (Fin n → ℝ) → Fin (k+1) → ℝ) (i : Fin n) (X : Fin n → ℝ) (z : ℝ) : ℝ :=
+  ρ + 2/n*(|hgt X (d X) (X i) - cut1 f (X i)| + |hgt X (d X) z - cut1 f z|)
 
 /-- The sum of the squared effects. -/
 theorem Reg.eff_sum (h : Reg f g c F K) (hn : 0 < n) (hw : 0 < w) {d : (Fin n → ℝ) → Fin (k+1) → ℝ}
     (hdm : Measurable d) (hl : Chain w 0 1 l)
-    (hgl : ∀ z, hgt X (d X) z = ShortBins.total (one X z) l) (hlow : Low X w (F+1)) :
-    ∑ i, ∫ z, eff f d i X z^2 ∂densLaw f ≤ 3/(n:ℝ)^3 + 12/n*((5*F+4)*(ShortBins.total (ShortBins.bias f) l +
+    (hgl : ∀ z, hgt X (d X) z = ShortBins.total (one X z) l) (hlow : Low X w (F+1)) (ρ : ℝ) :
+    ∑ i, ∫ z, eff f ρ d i X z^2 ∂densLaw f ≤ 3*n*ρ^2 + 12/n*((5*F+4)*(ShortBins.total (ShortBins.bias f) l +
       ShortBins.total (ShortBins.noise f X) l) + (F+1)*(16*K^2*w^2)) := by
   have hprob := h.dens.prob
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
@@ -142,9 +142,9 @@ theorem Reg.eff_sum (h : Reg f g c F K) (hn : 0 < n) (hw : 0 < w) {d : (Fin n �
   have hi : Integrable (fun z => (hgt X (d X) z - cut1 f z)^2) (densLaw f) :=
     Integrable.of_bound hm.aestronglyMeasurable ((1/w+F)^2) (ae_of_all _ fun z => by
       rw [Real.norm_of_nonneg (sq_nonneg _), ← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hbd z) 2)
-  have h1 : ∀ i, ∫ z, eff f d i X z^2 ∂densLaw f ≤ 3/(n:ℝ)^4 + 12/(n:ℝ)^2*A i +
+  have h1 : ∀ i, ∫ z, eff f ρ d i X z^2 ∂densLaw f ≤ 3*ρ^2 + 12/(n:ℝ)^2*A i +
       12/(n:ℝ)^2*∫ z, (hgt X (d X) z - cut1 f z)^2 ∂densLaw f := fun i => by
-    have h2 : ∫ z, eff f d i X z^2 ∂densLaw f ≤ ∫ z, ((3/(n:ℝ)^4 + 12/(n:ℝ)^2*A i) +
+    have h2 : ∫ z, eff f ρ d i X z^2 ∂densLaw f ≤ ∫ z, ((3*ρ^2 + 12/(n:ℝ)^2*A i) +
         12/(n:ℝ)^2*(hgt X (d X) z - cut1 f z)^2) ∂densLaw f := by
       refine integral_mono_of_nonneg (ae_of_all _ fun _ => sq_nonneg _)
         ((integrable_const _).add (hi.const_mul _)) (ae_of_all _ fun z => ?_)
@@ -152,10 +152,10 @@ theorem Reg.eff_sum (h : Reg f g c F K) (hn : 0 < n) (hw : 0 < w) {d : (Fin n �
       rw [← sq_abs (hgt X (d X) (X i) - cut1 f (X i)), ← sq_abs (hgt X (d X) z - cut1 f z)]
       set p := |hgt X (d X) (X i) - cut1 f (X i)|
       set q := |hgt X (d X) z - cut1 f z|
-      have e : 3/(n:ℝ)^4 + 12/(n:ℝ)^2*p^2 + 12/(n:ℝ)^2*q^2 =
-          3*((1/(n:ℝ)^2)^2 + (2/n*p)^2 + (2/n*q)^2) := by ring
+      have e : 3*ρ^2 + 12/(n:ℝ)^2*p^2 + 12/(n:ℝ)^2*q^2 =
+          3*(ρ^2 + (2/n*p)^2 + (2/n*q)^2) := by ring
       rw [e, mul_add]
-      nlinarith [sq_nonneg (1/(n:ℝ)^2 - 2/n*p), sq_nonneg (1/(n:ℝ)^2 - 2/n*q), sq_nonneg (2/n*p - 2/n*q)]
+      nlinarith [sq_nonneg (ρ - 2/n*p), sq_nonneg (ρ - 2/n*q), sq_nonneg (2/n*p - 2/n*q)]
     refine h2.trans (le_of_eq ?_)
     rw [integral_add (integrable_const _) (hi.const_mul _), integral_const_mul]; simp
   have h3 : ∑ i, A i ≤ n*(F+1)*(4*L + 16*K^2*w^2) := by
@@ -172,8 +172,11 @@ theorem Reg.eff_sum (h : Reg f g c F K) (hn : 0 < n) (hw : 0 < w) {d : (Fin n �
   refine (Finset.sum_le_sum fun i _ => h1 i).trans ?_
   rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  calc (n:ℝ)*(3/(n:ℝ)^4) + 12/(n:ℝ)^2*∑ i, A i + n*(12/(n:ℝ)^2*∫ z, (hgt X (d X) z - cut1 f z)^2 ∂densLaw f)
-      ≤ (n:ℝ)*(3/(n:ℝ)^4) + 12/(n:ℝ)^2*(n*(F+1)*(4*L + 16*K^2*w^2)) + n*(12/(n:ℝ)^2*(F*L)) := by gcongr
-    _ = _ := by field_simp; ring
+  have h6 : 12/(n:ℝ)^2*∑ i, A i ≤ 12/(n:ℝ)^2*(n*(F+1)*(4*L + 16*K^2*w^2)) := by gcongr
+  have h7 : (n:ℝ)*(12/(n:ℝ)^2*∫ z, (hgt X (d X) z - cut1 f z)^2 ∂densLaw f) ≤ n*(12/(n:ℝ)^2*(F*L)) := by gcongr
+  have h8 : 12/(n:ℝ)^2*(n*(F+1)*(4*L + 16*K^2*w^2)) + n*(12/(n:ℝ)^2*(F*L)) =
+      12/n*((5*F+4)*L + (F+1)*(16*K^2*w^2)) := by field_simp; ring
+  rw [Finset.mul_sum] at h6
+  linarith
 
 end OracleCount.ScanCount
