@@ -4,34 +4,37 @@
 
 ## The answer
 
-For each number of bins $k$, let the data place the cuts: take the histogram with $k$ bins that fits best, among all
-with bins of width at least $w$. Then choose $k$. The fit improves with $k$ even when the density estimate gets worse, so
-the training score needs a correction. AIC adds one that is right when the cuts are fixed in advance. Here they are
-chosen from the same data, and the correction has to be larger.
+Let the data place the cuts of a histogram. For each number of bins $k$, take the histogram that fits the sample best, among all
+with $k$ bins of width at least $w$. Which $k$ should we use? The training score gets better with $k$ even when the estimate gets worse, so it needs a correction.
+AIC adds one that is right when the cuts are fixed in advance. Here they are chosen from the same data, and the correction has to be larger.
 
 Call the exact expected gap between test and training score the **perfect correction**. It is what AIC would add
-if it knew how much each fit flatters itself. Adding it gives a generalized AIC. The benchmark is **hindsight**: look at the true loss
+if it knew how much each fit flatters itself. The benchmark is **hindsight**: look at the true loss
 of every fit and take the best $k$.
 
-* **The gap is larger than AIC assumes.** For a fixed $k$, and a smooth density whose best cuts are [unique and well determined](#a-fixed-number-of-bins), it is of order $n^{-2/3}$, not $\frac1n$. It is four times
-  the extra loss caused by fitting, to first order. With fixed cuts it would be two times.
-* **The perfect correction usually suffices.** With least squares its expected loss equals that of hindsight to first order, as long as
-  $w$ is much larger than $n^{-2}$. At $n^{-2}$ and below it fails.
-* **One sample is enough.** The simplest rule that works at every width is to take the fitted histogram closest to a
-  smooth density estimate.
-* **Likelihood is more forgiving** at very small widths, in the one density that has been worked out.
-* **But hindsight over $k$ can itself be poor.** If $w$ is much smaller than $n^{-1/3}$, the best $k$ still loses to
-  equal bins by a factor that tends to infinity. The correction repairs the choice of $k$. It cannot repair fits that chased noise.
+![Loss of fitted bins and of equal bins against the number of bins.](bin-number.svg)
+
+*Limit of the mean loss, times $nw$, for $f(x)=\frac12+x$ and $w=0.4\,n^{-1/3}$. Each dot is the best fit at one price per bin, written beside it. Fitted bins: Simulation, except the last dot ([data](../sim/cic/packed.txt), [code](../sim/cic/number_figure.py)). Equal bins and the last dot: Lean ([`equal_count`](../lean/FixedPlaces/Main.lean), [`number_top`](../lean/NumberPrice/Main.lean)).*
+
+* **A number of bins is a price per bin.** Charge a price for each bin and take the best fit. In the limit this is the best fit with some number of bins, and every number below the largest has its price ([section 6](#6-a-number-of-bins-is-a-price-per-bin)).
+* **The perfect correction finds the lowest point of the blue curve.** With least squares its loss equals that of hindsight to first order, as long as
+  $w$ is much larger than $n^{-2}$ ([section 2](#2-when-does-the-perfect-correction-match-hindsight)).
+* **It is larger than AIC's.** For fixed $k$ and a smooth density with [well determined best cuts](#a-fixed-number-of-bins) it is of order $n^{-2/3}$, not $\frac1n$, and four times
+  the extra loss caused by fitting. With fixed cuts it would be two times.
+* **One sample is enough.** Take the fitted histogram closest to a smooth density estimate. This works at every width ([section 3](#3-can-one-sample-estimate-the-correction)).
+* **But the lowest point can itself be poor.** If $w$ is much smaller than $n^{-1/3}$, the best $k$ loses to
+  equal bins by a factor that tends to infinity. No correction repairs fits that chased noise ([section 5](#5-when-is-hindsight-itself-poor)).
+* **Likelihood is more forgiving** at very small widths, in the one density that has been worked out ([section 4](#4-likelihood)).
 
 So use a least width of order $n^{-1/3}$, and let equal bins compete with the fitted ones.
 
 ## Setting
 
 Draw $X_1,\dots,X_n$ independently from a density $f$ on $[0,1]$. A histogram with bins $I$ has heights $N_I/(n|I|)$,
-where $N_I$ is the number of observations in $I$. Cuts can be anywhere. For every $k$ with $kw\le1$ let
-$\hat g_k$ be a histogram with $k$ bins of width at least $w$ whose training score is the least possible, up to a small tolerance.
+where $N_I$ is the number of observations in $I$. Cuts can be anywhere. The least width $w$ may depend on $n$. For every $k\ge1$ with $kw\le1$ let
+$\hat g_k$ be a histogram with $k$ bins of width at least $w$ whose training score is within a tolerance $\tau\ge0$ of the least possible. The tolerance may depend on $n$, but not on $k$ or the sample.
 
-Sections 1, 2, 3 and 5 use least squares. Lower scores are better.
+Lower scores are better. All sections except 4 use least squares.
 
 | | Definition |
 |:--|:--|
@@ -42,24 +45,26 @@ Sections 1, 2, 3 and 5 use least squares. Lower scores are better.
 | AIC's correction | $\frac2n\sum_I\frac{N_I}{n\lvert I\rvert}\bigl(1-\frac{N_I}n\bigr)$, about $2k/n$ for equal bins. For cuts fixed in advance its mean is $1-\frac1n$ times $\Delta_k$ (Lean, [`aic_mean`](../lean/SmallClaims/FixedCuts.lean)) |
 
 By definition $T_k+\Delta_k$ has the same mean as $L_k$, up to the constant $\int f^2$. The notes and the Lean files call the rule that minimizes it
-*perfect CIC*, for cube root information criterion. A rule **matches hindsight** if
+*perfect CIC*, for cube root information criterion. A rule $\hat k$ **matches hindsight** if
 $$\frac{\mathbb E\,L_{\hat k}}{\mathbb E\min_kL_k}\longrightarrow1 .$$
 
-Two classes of densities appear. **Smooth** means positive, not constant and $C^1$ on $[0,1]$. **Piecewise smooth** means positive, continuous, not constant
-and $C^1$ up to the ends of finitely many pieces. The density $f(x)=\frac12+x$ is in both.
+The fitted cuts and the choice of $k$ are always measurable functions of the sample. Such fits and choices exist for every $0<w\le1$ and $\tau>0$ (Lean, [`exists_perfect`](../lean/CountCurve/Exists.lean), for the rules of section 3 [`exists_fits`](../lean/BinNumber/Main.lean), [`exists_rule`](../lean/HoldOut/Example.lean), [`exists_charged`](../lean/ShortBins/ChargeExample.lean)).
 
-Two ranges of widths appear in many Lean theorems.
+**Densities.** *Smooth* means positive, not constant and $C^1$ on $[0,1]$. *Piecewise smooth* means positive, continuous, not constant
+and $C^1$ up to the ends of finitely many pieces. $H^1[0,1]$ is the class of absolutely continuous $f$ with $\int f'^2<\infty$. The density $\frac12+x$ is in all three, and is the example throughout.
 
-* **Many observations per bin:** $w\to0$ and $nw/\log n\to\infty$. An example is $w=n^{-\beta}$ with $0<\beta<1$.
-* **Close pairs:** $n^\varepsilon\le n^2w\le n^{3/5-\varepsilon}$ for some $\varepsilon>0$ and all large $n$. An example is $w=n^{-\beta}$ with $\frac75<\beta<2$.
+**Two ranges of widths** appear in many Lean theorems.
 
-What lies between them, from about $n^{-7/5}$ up to a constant times $\log n/n$, and $n^2w\to\infty$ slower than every power of $n$, is not in Lean for these theorems.
+* *Many observations per bin:* $w\to0$ and $nw/\log n\to\infty$. An example is $w=n^{-\beta}$ with $0<\beta<1$.
+* *Close pairs:* $n^\varepsilon\le n^2w\le n^{3/5-\varepsilon}$ for some $\varepsilon>0$ and all large $n$. An example is $w=n^{-\beta}$ with $\frac75<\beta<2$.
+
+For these theorems Lean does not cover the widths between the two ranges, or $n^2w\to\infty$ slower than every power of $n$.
 
 The other symbols are in the [common table](../README.md#symbols).
 
 ## The rules compared
 
-Least squares, except where noted.
+Least squares, except in the last row.
 
 | Rule for $k$ | Needs | Matches hindsight | Status |
 |:--|:--|:--|:--|
@@ -68,10 +73,10 @@ Least squares, except where noted.
 | [Two halves](#two-halves) | The sample | If $n^{1/3}w$ tends to a positive constant | Lean |
 | [Charge the shortest bins](#without-a-smooth-estimate) | The sample | If $n^2w\le n^{1/8}$ | Lean |
 | [Hold-out](#without-a-smooth-estimate) | The sample | In the two ranges above | Lean |
-| [Small validation set, full-sample fit](#without-a-smooth-estimate) | The sample | At every width | Paper, AI-refereed. The smallest widths need no validation set (Lean) |
+| [Small validation set, then the full-sample fit](../notes/count-optimism.md#12-subsampling-with-a-correction-for-short-fitted-bins) | The sample | At every width $0<w\le1$, for smooth $f$ and $\tau=\frac1n$ | Paper, [AI-refereed](../notes/count-optimism.md#check-of-this-section) |
 | Likelihood, [corrected by a fitted line](#4-likelihood) | The sample, and that $f$ is linear | At $w=\frac1n$, cuts at observations, $f=\frac12+x$ | Lean |
 
-AIC itself has the rate $n^{-2/3}$ if $w$ is of order $n^{-1/3}$ (Lean, [Theorem 1 on prices](width-and-price.md#results) at price 2). If $w$ is much smaller than that, but
+AIC itself has the rate $n^{-2/3}$ if $w$ is of order $n^{-1/3}$ (Lean, [Theorem 1 on prices](width-and-price.md#1-width-of-order-n-13) at price 2). If $w$ is much smaller than that, but
 much larger than $\log n/n$, its loss is of larger order than with a good price per bin (Lean, under the hypotheses of [Theorem 2 there](width-and-price.md#2-the-jump-at-the-critical-price)).
 
 ## 1. How large is the gap?
