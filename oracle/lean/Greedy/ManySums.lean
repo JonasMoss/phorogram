@@ -28,7 +28,7 @@ theorem one_deviation {Ψ : ℝ → ℝ} (hm : Measurable Ψ) (h1 : ∀ x, |Ψ x
       exact pow_le_one₀ (abs_nonneg _) (h1 x))
   have habs (x : ℝ) : |t * Ψ x| ≤ 1 := by
     rw [abs_mul, abs_of_nonneg ht]
-    exact mul_le_one₀ ht' (abs_nonneg _) (h1 x)
+    exact (mul_le_of_le_one_right ht (h1 x)).trans ht'
   have i3 : Integrable (fun x => exp (t * Ψ x)) μ :=
     Integrable.of_bound (hm.const_mul t).exp.aestronglyMeasurable (exp 1) (ae_of_all _ fun x => by
       rw [Real.norm_of_nonneg (exp_pos _).le]

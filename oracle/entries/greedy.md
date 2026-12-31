@@ -133,7 +133,7 @@ Only adding cuts wins back less than 1 percent.
 
 Cuts are close to the middle, so starting from 2 equal bins leads to nearly the same cuts as starting from 1. Starting from 3 does not. What counts is the **odd part** of the starting number: remove all factors 2. So 3, 6 and 12 belong together.
 
-**Theorem 4** (Paper, [AI-refereed](../reviews/greedy-starts-referee.md), [if](../notes/greedy-many-theory.md) and [only if](../notes/greedy-finite-gap.md)). *Let $f(x)=1+b(x-\frac12)$ with $0<b\le2$. For each $n$ take a nonempty list of starting numbers, fixed before the data, with
+**Theorem 4** ("If", for the two limits in mean: **Lean**, [`greedy_starts`](../lean/Greedy/PoolAny.lean), with a [paper proof](../notes/greedy-many-theory.md). "Only if" and the last sentence: Paper, [proof](../notes/greedy-finite-gap.md). Both paper proofs are [AI-refereed](../reviews/greedy-starts-referee.md).) *Let $f(x)=1+b(x-\frac12)$ with $0<b\le2$. For each $n$ take a nonempty list of starting numbers, fixed before the data, with
 maximum $o(n^{1/3})$. Split greedily from each, on the same sample. Pool all the cuts, with or without the starting boundaries, and let $L_{\rm pool}$ be the least loss of a histogram with all edges among them. Then*
 $$n^{2/3}\,\mathbb E[L_{\rm pool}-L_*]\to0\quad\Longleftrightarrow\quad\text{the number of different odd parts in the list tends to infinity.}$$
 *If that number stays at most $K$, there is $\delta>0$, depending on $b$ and $K$, with $\Pr\bigl(n^{2/3}(L_{\rm pool}-L_*)\ge\delta\bigr)\to1$.*
@@ -144,8 +144,14 @@ $$n^{2/3}\,\mathbb E[L_{\rm pool}-L_*]\to0\quad\Longleftrightarrow\quad\text{the
   Fit a line to the sample on each block. Split greedily against this line from the first $K$ odd numbers of equal parts of the block, where $K\to\infty$ slowly. Pool the greedy cuts and the block ends, and take the best fit to the lines.
   The loss of this histogram exceeds $L_*$ by $o(n^{-2/3})$ in mean. The rule does not use $f$.
 
-**What Lean has.** The arithmetic is unconditional. Two starts share a generation under repeated halving exactly if their odd parts agree (Lean, [`common_generation_iff`](../lean/Greedy/Starts.lean)). The "if" part of Theorem 4 is **Lean** for lists that contain 1 ([`greedy_starts_with_one`](../lean/Greedy/PoolTheorem.lean)), with the example $f=\frac12+x$ and the starts $1,3,\dots,2\lfloor\log_2n\rfloor-1$ ([`greedy_starts_example`](../lean/Greedy/PoolExample.lean)). Lists without 1 are Paper.
-The versions for a fitted line ([`sharp_fitted`](../lean/Greedy/Fitted.lean), [`sharp_histogram`](../lean/Greedy/Histogram.lean)) are **Lean, conditional**: trees with the properties they assume have not been constructed in Lean.
+**What Lean has.** The arithmetic is unconditional. Two starts share a generation under repeated halving exactly if their odd parts agree (Lean, [`common_generation_iff`](../lean/Greedy/Starts.lean)). The "if" part of Theorem 4 is [`greedy_starts`](../lean/Greedy/PoolAny.lean). The trees, the pool and the best histogram on the pool are built from the sample ([`pool`](../lean/Greedy/Pool.lean), [`poolLoss`](../lean/Greedy/Pool.lean)). The only hypotheses are $0<b\le2$ and, for the lists, [`Starts`](../lean/Greedy/PoolTheorem.lean):
+from some $n$ on all starts are positive, the maximum is $o(n^{1/3})$, and the number of different odd parts tends to infinity. The conclusion is [`ReachesBest`](../lean/Greedy/PoolTheorem.lean):
+
+* There are integrable $U_n$ with $n^{2/3}\,\mathbb E\,U_n\to C_*\int_0^1(bf)^{2/3}$ and $n^{2/3}\,\mathbb E[U_n-L_*]\to0$, where $C_*$ is the best constant. For almost every sample $L_*\le L_{\rm pool}\le U_n$, for all greedy rules at the same time and for every pool that contains their cuts, so also with the starting boundaries.
+* Any best cut may be taken when there are several, with another rule for each start and each sample. Such a choice need not be measurable, which is why the statement uses $U_n$. If $L_{\rm pool}$ is measurable, it has both limits itself ([`ReachesBest.selection`](../lean/Greedy/PoolTheorem.lean)).
+* Examples are $f=\frac12+x$ with the starts $1,3,\dots,2\lfloor\log_2n\rfloor-1$ and with $3,5,\dots,2\lfloor\log_2n\rfloor+1$ ([`greedy_starts_example`](../lean/Greedy/PoolExample.lean), [`greedy_starts_without_one`](../lean/Greedy/PoolExample.lean)).
+
+No human has read this. The versions for a fitted line ([`sharp_fitted`](../lean/Greedy/Fitted.lean), [`sharp_histogram`](../lean/Greedy/Histogram.lean)) are **Lean, conditional**: trees with the properties they assume have not been constructed in Lean.
 
 ## 5. Random candidate cuts
 
