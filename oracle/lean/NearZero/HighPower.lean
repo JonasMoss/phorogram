@@ -16,22 +16,18 @@ theorem small_pow (K : ℝ) {b : ℝ} (hb : b < 0) :
   have h := (tendsto_rpow_neg_atTop (y := -b) (by linarith)).comp (tendsto_natCast_atTop_atTop (R := ℝ))
   simpa [Function.comp_def] using h.const_mul K
 
-/-- **One unit is too much.** For every fitting power above two there is a density in H¹ such that,
-at every width of order n^(-1/3) and every price, some fits within one unit of the best score have
-a scaled loss that tends to infinity. -/
-theorem one_unit_fails (hα : 2 < α) : ∃ m : ℕ, H1Density (fun x => (m+1)*x^m) ∧
-    ∀ (p c : ℝ) (w : ℕ → ℝ), 0 ≤ p → 0 < c →
-      Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w n) atTop (𝓝 c) →
-      ∃ fit : ∀ n : ℕ, (Fin n → ℝ) → Bins,
-        (∀ᶠ n in atTop, Coded (fit n) ∧ ∀ X, NearMax (w n) 1 (criterion α p X) (fit n X)) ∧
-        Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ)*mise (fun x => (m+1)*x^m) (fit n)) atTop atTop := by
+/-- **One unit is too much.** Let the fitting power α be above two, and take the density (m+1)x^m
+with m ≥ 1/(α-2). At every width of order n^(-1/3) and every price, some fits within one unit of
+the best score have a scaled expected loss that tends to infinity. -/
+theorem one_unit_fails (hα : 2 < α) (hmα : 1 ≤ m*(α-2)) (hp : 0 ≤ p) (hc : 0 < c)
+    (hw : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w n) atTop (𝓝 c)) :
+    ∃ fit : ∀ n : ℕ, (Fin n → ℝ) → Bins,
+      (∀ᶠ n in atTop, Coded (fit n) ∧ ∀ X, NearMax (w n) 1 (criterion α p X) (fit n X)) ∧
+      Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ)*mise (fun x => (m+1)*x^m) (fit n)) atTop atTop := by
   classical
   have hα2 : 0 < α-2 := by linarith
-  let m := ⌈1/(α-2)⌉₊
-  have hm0 : m ≠ 0 := (Nat.ceil_pos.mpr (by positivity)).ne'
-  have hmα : 1 ≤ m*(α-2) := (div_le_iff₀ hα2).mp (Nat.le_ceil _)
+  have hm0 : m ≠ 0 := by rintro rfl; norm_num at hmα
   have hm1 : (1:ℝ) ≤ m := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hm0
-  refine ⟨m,powDens_h1 m,fun p c w hp hc hw => ?_⟩
   let s : ℝ := 4/(12*m+7)
   have hs : 0 < s := by positivity
   have hsm : s*(12*m+7) = 4 := by unfold s; field_simp

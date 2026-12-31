@@ -76,8 +76,8 @@ A finite-sample bound with the same rate is in [`h1_mise_bound`](../lean/Penalis
 One unit, or any other fixed tolerance, is allowed for $\alpha\le2$. The Lean theorem for a rule that
 sees only the sample is [`powerEstimator_mise_limit`](../lean/WidthPower/Mean.lean) (tolerance one unit), and
 [`estimator_mise_limit`](../lean/Penalised/EdgeLimit.lean) for $\alpha=1$ (any fixed tolerance). For $\alpha>2$ one unit is too much
-(Lean, [`one_unit_fails`](../lean/NearZero/HighPower.lean)): for the density $(m+1)x^m$ with $m$ large, at every such width and price, some fits within
-one unit of the best score have $n^{2/3}\,\mathbb E\int(\hat f-f)^2\to\infty$. Here $m\ge1/(\alpha-2)$ is enough. These fits merge all bins
+(Lean, [`one_unit_fails`](../lean/NearZero/HighPower.lean)): for the density $(m+1)x^m$ with an integer $m\ge1/(\alpha-2)$, at every such width and price, some fits within
+one unit of the best score have $n^{2/3}\,\mathbb E\int(\hat f-f)^2\to\infty$. For $\alpha=3$ this covers $f=2x$. These fits merge all bins
 in a short interval at zero, where the score hardly changes ([proof](../notes/h1-fixed-width.md#6-why-optimisation-accuracy-enters-for-high-powers)).
 
 **When do equal bins win?** The best equal bins have the limit $r_*J^{1/3}$, where
