@@ -1,6 +1,6 @@
 module
 
-public import RegularSecond.Aggregate.PhaseNoMoment
+public import RegularSecond.Aggregate.Phases
 
 /-! # Localization via the expected regret theorem -/
 
@@ -45,7 +45,7 @@ theorem competitive_likely :
     have ht := hr.const_mul (100:ℝ)
     rw [mul_zero] at ht
     refine tendsto_measure_of_le ht ?_
-    filter_upwards [selected_integrable hf,selected_ge eight_covers f,line_pos D]
+    filter_upwards [Origins.selected_integrable edge hf,Origins.selected_ge edge eight_covers f,line_pos D]
       with n hi hp hg
     rw [scale_congr (Filter.EventuallyEq.rfl : f =ᵐ[volume] f) hv] at hg
     have := D.weak.isProbability_sample n

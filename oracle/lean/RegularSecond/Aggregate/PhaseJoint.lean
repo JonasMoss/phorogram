@@ -29,10 +29,10 @@ def fluctuation (f' : ℝ → ℝ) (n : ℕ) := √(lineCount f' n) / n
 theorem accurate_le (hf : LineH1 univ f f') :
     ∀ᶠ n : ℕ in atTop, ∀ (X : Fin n → ℝ) t, accurate f t X →
       selected f X - bestLoss eightGrids f X ≤ t := by
-  filter_upwards [pick_spec,menu_pos,eventually_gt_atTop 0] with n hp hm hn X t h
+  filter_upwards [Origins.pick_spec edge,menu_pos,eventually_gt_atTop 0] with n hp hm hn X t h
   obtain ⟨j,hj,q,he,ha⟩ := h
   obtain ⟨hw,hs⟩ := hp X
-  obtain ⟨a,hi,hu⟩ := compare_grids hf.sq hn X (hm _ hw) (hm _ hj)
+  obtain ⟨a,hi,hu⟩ := Origins.compare_grids edge hf.sq hn X (hm _ hw) (hm _ hj)
     (phase (pick X) X) q (hs j hj q).1
   rw [← he]
   exact hu.trans (ha a hi)
@@ -43,7 +43,7 @@ theorem failure_rate (hf : LineH1 univ f f') :
         pilotTail f n (η * gapScale f' n) + K * (η + (n:ℝ)^(-(1/400):ℝ)) := by
   obtain ⟨K,hK,h⟩ := gap_eight_rate hf
   refine ⟨K,hK,?_⟩
-  filter_upwards [h,accurate_le hf,pick_spec,menu_pos] with n ht hu hp hm η he
+  filter_upwards [h,accurate_le hf,Origins.pick_spec edge,menu_pos] with n ht hu hp hm η he
   have := (hf.weak domain).isProbability_sample n
   have hη := he.1
   refine (measureReal_mono ?_).trans ((measureReal_union_le _ _).trans (add_le_add
@@ -106,8 +106,8 @@ theorem mean_rate (hf : LineH1 univ f f') :
       (∫ X, selected f X - bestLoss eightGrids f X ∂sampleLaw f n) / fluctuation f' n ≤
         A * (sampleLaw f n).real {X | ¬ Recovers f X} +
         2 * (n:ℝ)^2 * pilotTail f n (A * fluctuation f' n) := by
-  filter_upwards [hf.scale_facts domain 1,selected_integrable hf,accurate_le hf,
-    tendsto_natCast_atTop_atTop.eventually_ge_atTop (∫ x, f x ^ 2),menu_le,menu_pos,pick_spec]
+  filter_upwards [hf.scale_facts domain 1,Origins.selected_integrable edge hf,accurate_le hf,
+    tendsto_natCast_atTop_atTop.eventually_ge_atTop (∫ x, f x ^ 2),menu_le,menu_pos,Origins.pick_spec edge]
     with n ⟨hn,hM,_,_,_⟩ hi hu hq hle hp hw A hA
   have := (hf.weak domain).isProbability_sample n
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
@@ -130,7 +130,7 @@ theorem mean_rate (hf : LineH1 univ f f') :
       (h := 1 / pick X) (hf.weak domain) (by positivity) hn X
     rw [one_div_one_div] at hb
     change selected f X - bestLoss eightGrids f X ≤ _
-    unfold selected
+    unfold selected Origins.selected
     linarith only [hb,hq,hmn,bestLoss_nonneg eightGrids f X]
   · unfold pilotTail
     rw [add_mul]

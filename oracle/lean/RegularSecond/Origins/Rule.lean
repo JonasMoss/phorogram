@@ -1,6 +1,6 @@
 module
 
-public import RegularSecond.Aggregate.PhaseCompare
+public import RegularSecond.Aggregate.PhaseKernel
 
 /-! # A rule that picks the number of bins and one of finitely many origins
 
@@ -50,14 +50,17 @@ def selected (f : ℝ → ℝ) (X : Fin n → ℝ) : ℝ :=
 
 private theorem positive : 0 < slopeEnergy (fun _ => 1) := by simp [slopeEnergy]
 
-/-- The rule picks a count in the menu, and no grid in the search has a smaller score. -/
+/-- The rule picks a count in the menu. No grid in the search has a smaller score, and a grid with the same
+score has at least as many bins. -/
 theorem pick_spec : ∀ᶠ n : ℕ in atTop, ∀ X : Fin n → ℝ, pick o X ∈ menu n ∧
-    ∀ m ∈ menu n, ∀ p, score o (pick o X) X (phase o (pick o X) X) ≤ score o m X p := by
+    ∀ m ∈ menu n, ∀ p, score o (pick o X) X (phase o (pick o X) X) ≤ score o m X p ∧
+      (score o m X p = score o (pick o X) X (phase o (pick o X) X) → pick o X ≤ m) := by
   filter_upwards [count_spec (profile o) positive] with n h X
-  obtain ⟨⟨hm, hw⟩, -⟩ := h X
+  obtain ⟨⟨hm, hw⟩, ht⟩ := h X
   refine ⟨hm, fun m hj p => ?_⟩
   rw [(phase_spec o _ _).1]
-  exact (hw m hj).trans (Finset.inf'_le _ (Finset.mem_univ p))
+  have hp : profile o n m X ≤ score o m X p := Finset.inf'_le _ (Finset.mem_univ p)
+  exact ⟨(hw m hj).trans hp, fun he => ht m ⟨hj, fun j hq => hp.trans (he.le.trans (hw j hq))⟩⟩
 
 theorem score_measurable (hn : 0 < n) (m : ℕ) (p : Fin (q+1)) :
     Measurable (fun X : Fin n → ℝ => score o m X p) := by
@@ -165,7 +168,7 @@ theorem compare_anchor (h0 : ∀ m, o m 0 = 0) (hf : MemLp f 2 volume) :
   filter_upwards [pick_spec o, count_spec (empiricalLine lineMultipliers (lineKernels domain)) positive,
     menu_pos, eventually_gt_atTop 0] with n h hw hu hn X
   have hj : anchor X ∈ menu n := (hw X).1.1
-  have ht := compare_grids o hf hn X (hu _ (h X).1) (hu _ hj) _ 0 ((h X).2 _ hj 0)
+  have ht := compare_grids o hf hn X (hu _ (h X).1) (hu _ hj) _ 0 ((h X).2 _ hj 0).1
   simpa only [selected, lossAt, h0] using ht
 
 end OracleCount.RegularSecond.Aggregate.Origins

@@ -138,7 +138,7 @@ theorem exact_eight_of_spread
     calc _ ≤ T * (e/(2*T)) := by gcongr; exact min_le_right _ _
          _ = _ := by field_simp
   filter_upwards [hT η ⟨hη,min_le_left _ _⟩,bound_gap D hv hL hη hr,
-    accurate_le hf,pick_spec,menu_pos,
+    accurate_le hf,Origins.pick_spec edge,menu_pos,
     ENNReal.tendsto_nhds_zero.1 h (ENNReal.ofReal (e/2)) (ENNReal.ofReal_pos.mpr (by positivity))]
     with n ht hg ha hp hm hb
   refine le_trans ?_ heε

@@ -167,6 +167,6 @@ Under (S), [window_attainment_rate](../lean/RegularSecond/Aggregate/PhaseAttainm
 $$
 (D_n-2A u)_+\le 5Z+d(4D_n+4B+2Y).
 $$
-The earlier [expected gain theorem](../lean/RegularSecond/Aggregate/PhaseNoMoment.lean) gives $\mathbb E D_n=o(\gamma)$. Since $u$ is a fixed multiple of $s$, [excess_rate](../lean/RegularSecond/Aggregate/PhaseExcess.lean) yields $\mathbb E(D_n-A' s)_+\le K s n^{-1/2000}$ for a fixed $A'\ge0$.
+The earlier [expected gain theorem](../lean/RegularSecond/Aggregate/Phases.lean) gives $\mathbb E D_n=o(\gamma)$. Since $u$ is a fixed multiple of $s$, [excess_rate](../lean/RegularSecond/Aggregate/PhaseExcess.lean) yields $\mathbb E(D_n-A' s)_+\le K s n^{-1/2000}$ for a fixed $A'\ge0$.
 
 Finally $D_n\le t_n$ on the fine comparison event. On its complement charge $A's$ plus the excess. Thus $\mathbb E D_n\le t_n+A's p_n(t_n)+K s n^{-1/2000}$. This proves the separate mean bound. The exponent $1/2000$ applies to the excess, while the final exponent also depends on the fine comparison.

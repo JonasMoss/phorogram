@@ -1,6 +1,6 @@
 module
 
-public import RegularSecond.Aggregate.PhaseUnion
+public import RegularSecond.Aggregate.Phases
 public import RegularSecond.LineGap.Main
 
 /-! # Separation of the two best integer count and phase pairs -/
