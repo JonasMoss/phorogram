@@ -81,12 +81,16 @@ much larger than $\log n/n$, its loss is of larger order than with a good price 
 [simulation](../sim/cic/selection.txt). For $f(x)=0.2+1.6x$ the simulated ratio is $3.2$, $3.7$ and $3.9$ at $n=250$, $2000$ and $16000$
 ([table](../notes/count-optimism.md#4-computing-the-brownian-constant)).
 
-**Theorem 1** (Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md), [proof](../notes/count-optimism.md#2-fixed-count-and-a-width-floor-with-slack)). *Fix $k\ge2$ and $0<w<\frac1k$. Let $f$ be positive and $C^1$.
-Suppose that the population loss over $k$-bin histograms has a unique minimum, with value $L_k^*$, all bins wider than $w$, neighbouring heights that differ, and a
-positive definite second derivative in the cuts. Let the fits be within a deterministic $o(n^{-2/3})$ of the best score. Then for some $m>0$*
+**Theorem 1** (Lean, [`factor_four`](../lean/FactorFour/Main.lean), [proof](../notes/count-optimism.md#2-fixed-count-and-a-width-floor-with-slack)). *Fix $k\ge2$ and $w>0$. Let $f$ be positive and $C^1$ on $[0,1]$.
+Suppose that the population loss over $k$-bin histograms has a unique minimum, with value $L_k^*$, all bins wider than $w$, and a
+positive definite second derivative in the cuts. Let the score of the fit be within a deterministic $o(n^{-2/3})$ of the best, for every sample. Then for some $m>0$, the same for all such fits,*
 $$n^{2/3}(\mathbb E L_k-L_k^*)\to m,\qquad n^{2/3}G_k\to4m .$$
 
-The same holds for likelihood, with these changes. The loss is $\mathrm{KL}(f\Vert\hat g_k)$, and the conditions are on its minimum. The fits are nearly best for the plain likelihood. Then they are mixed with a uniform density
+Neighbouring heights of the best histogram then differ (Lean, [`coef_ne`](../lean/FactorFour/Positive.lean)): otherwise the cut between them could move without changing the histogram.
+Measurable fits with any positive tolerance exist (Lean, [`exists_fits`](../lean/FactorFour/Exists.lean)). The conditions hold for $f(x)=1+a(2x-1)$ with $0<a<1$, every $k\ge2$ and every $w<\frac1k$. The best cuts are then equally spaced
+and $L_k^*=\frac{a^2}{3k^2}$ (Lean, [`tilt_factor_four`](../lean/FactorFour/Example.lean)).
+
+The same holds for likelihood (Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md)), with these changes. The loss is $\mathrm{KL}(f\Vert\hat g_k)$, and the conditions are on its minimum. The fits are nearly best for the plain likelihood. Then they are mixed with a uniform density
 of weight $\frac1n$, for both the training and the test score. The best cuts and $m$ differ: for $f=\frac12+x$ and two bins the best cut is $0.457$, with $m=0.214$ in place of $0.418$.
 
 **Why four.** Near the best cut the score is Brownian motion minus a parabola. The noise has size $\sqrt u$ at distance $u$, so making
