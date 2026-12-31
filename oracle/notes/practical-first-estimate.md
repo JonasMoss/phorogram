@@ -110,7 +110,7 @@ Outside of $\mathcal A$ the loss is at most $2\widehat B^2+2M_f^2=O(n^{3/2})$. F
 
 **The constants** are finite, and the theorem needs no more. For $\alpha=0.9$ Lemma 1 has the factors $9$ and $10$, and then comes a factor of about $12M_f$. So the proof does not explain the numbers below. For $\alpha=1$, the usual posterior mean, it fails. The report has a proof for $\alpha=1$ at a random sample size.
 
-**Quadratic loss.** With $\int g^2-2P_ng$ in place of the likelihood the proof is much shorter and needs no pseudo-counts, but the rule is worse in practice (section 5 of the [report](../reviews/practical-first-estimate-referee.md)).
+**Quadratic loss.** With $\int g^2-2P_ng$ in place of the likelihood the proof is much shorter and needs no pseudo-counts, but the rule is worse in practice (section 5 of the [report](../reviews/practical-first-estimate-referee.md)). A rule of this kind is in Lean: [`average_pilot`](../lean/JumpRisk/AverageMain.lean) averages clipped least squares lines over all dyadic trees ([entry](../entries/attainment.md#6-other-ways-to-attain-the-risk)).
 
 **The whole line.** That version extends to all densities of bounded variation on $\mathbb R$, with two parts of the sample. For the likelihood there is a sketch (section 6 of the report).
 

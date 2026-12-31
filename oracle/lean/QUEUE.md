@@ -45,7 +45,7 @@ Small ones first, then M. Many are independent and can be done in any order.
 | T12 | [fitted-trees](../entries/fitted-trees.md) §5 | CART cuts in the middle half are worse than 3.001 per block. The block theorem is in Lean; its representation and the passage to samples are not. | [`middle_half_blocks`](HaarRisk/CartBlocks.lean), [`versus_equal`](HaarRisk/CartEqual.lean) | Build the block coordinates it assumes; couple to the sample. | M | none |
 | G12 | [greedy](../entries/greedy.md) §2, **Computer-assisted** | A midpoint rule near greedy has a genuine wave, at least 0.0035. | [`profile_gap`](Halving/Profile.lean) (a similar gap) | A small interval calculation. | M | none |
 | B12 | [bin-number](../entries/bin-number.md) §4 | RMG is much larger than the perfect correction (not refereed). | [`cic_consistency`](HistogramAIC/LikelihoodCICConsistency.lean), [`perfect_equivalence`](HistogramAIC/LikelihoodSnap.lean) | Compare the two at the same width. | M | none |
-| A5 | [attainment](../entries/attainment.md) §6 | A pilot that averages trees. | [`fit_risk`](JumpRisk/Tree/Fit.lean), [`entropy_test`](Information/KL.lean) | A bound for averages with exponential weights. | M | none |
+| A5 | [attainment](../entries/attainment.md), Finite samples | The pilot with likelihood weights: a prior on constants and lines, power α, shifts. An average of trees with least squares weights is done. | [`average_pilot`](JumpRisk/AverageMain.lean), [`gibbs`](JumpRisk/Tree/Average.lean), [`approx`](JumpRisk/Tree/Smooth.lean) | All of the [note](../notes/practical-first-estimate.md)'s proof: Lemma 1 for a prior on densities, the good tree with lines above θ/2, the prior mass near it, and the cap. | L | none |
 
 ## Group 3: large, after the shared machinery
 
