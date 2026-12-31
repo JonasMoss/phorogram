@@ -320,6 +320,11 @@ open OracleCount.GridCone
 #check stable_toll_sweep
 #check Route.toll_overlap_close
 #check stable_toll_overlap
+#check stable_regional_near
+#check stable_regional
+#check tollTotal.sliding
+#check tollTotal.cuts
+#check stable_toll_cuts
 #check Route.tollSpan_strip
 #print scaleLoss
 #print priceGain
@@ -2622,3 +2627,51 @@ open OracleCount.GridCone
 #print axioms tollSweepStat.diff
 #print axioms tollSweepStat.mono
 #print axioms tollSweepStat.bound
+
+#print axioms stable_regional_near
+#print axioms stable_regional
+#print axioms regional_tubes
+#print axioms regional_block
+#print axioms regional_sum
+#print axioms regionalBudget.le
+#print axioms Route.regional_cost
+#print axioms stable_regional_cost
+#print axioms regional_factors
+#print axioms regional_leaves
+#print axioms regional_light
+#print axioms regional_depth
+#print axioms stable_regional_light
+#print axioms regional_fourth
+#print axioms regional_tube
+#print axioms regional_log
+#print axioms Route.regional_mass
+#print axioms stable_regional_span
+#print axioms regional_cell
+#print axioms regional_rare
+#print axioms regional_cells
+#print axioms regional_quiet
+#print axioms regionalBudget.mean
+#print axioms regional_root
+#print axioms regional_bills
+#print axioms regional_slide
+#print axioms regional_sparse
+#print axioms Route.regional_truncated
+#print axioms stable_regional_truncated
+#print axioms regional_tail
+#print axioms regionalRatio_pos
+#print axioms regional_tree
+#print axioms regionalLoss_pos
+#print axioms regional_nodes
+#print axioms regional_card
+#print axioms Route.toll_advance_sum
+#print axioms Route.toll_pin_sum
+#print axioms Route.toll_pin_le_advance
+#print axioms Route.toll_pin_good
+#print axioms toll_cut_budget
+#print axioms toll_cut_length
+#print axioms stable_toll_cuts
+#print axioms Route.toll_full
+#print axioms tollTotal.fixed_cut
+#print axioms tollTotal.cuts
+#print axioms tollFamily.phase
+#print axioms tollTotal.sliding
