@@ -142,15 +142,21 @@ The oracle's constant can be reached from the string alone, by throwing its cuts
 
 **Is $G$ the best constant in some sense?** ([note](../notes/string-optimality.md)) Not at a fixed density. Every class of rules that we tried either reaches $C$, has no finite worst case, or has no explicit best constant. At a fixed $f$ the slope is the same over many bins, so a rule can average and learn it. A line fitted to a window as long as two average pieces of the string is already as good a pilot as the string (**Simulation**).
 
-What survives is uniformity. Let $\mathcal N_n(f,B)$ be the densities within $Bn^{-1/3}$ of $f$ that increase where $f$ does and decrease where $f$ does.
+What survives is uniformity. Let $\mathcal N_n(f,B)$ be the positive densities $g\in H^1[0,1]$ within $Bn^{-1/3}$ of $f$ that are nondecreasing on every interval where $f$ is, and nonincreasing on every interval where $f$ is.
 
-**Theorem 6** (**Paper**, proof rechecked by an AI agent). *Let $f$ be a positive $C^1$ density on $[0,1]$, not uniform. For all estimators $\hat g_n$, histograms or not,*
-$$\lim_{B\to\infty}\liminf_{n\to\infty}\sup_{g\in\mathcal N_n(f,B)}n^{2/3}\,\mathbb E_g\int(\hat g_n-g)^2\ge M\int_0^1(f|f'|)^{2/3},$$
-*where $M$ is the largest Bayes risk per unit of length in the local model.*
+**Theorem 6** (**Lean**, [`local_minimax`](../lean/LocalMinimax/Theorem.lean), [`above_oracle`](../lean/LocalMinimax/Theorem.lean)). *Let $f$ be a positive $C^1$ density on $[0,1]$. There is $B$ such that for all large $n$ and every estimator $\hat g$, histogram or not, some $g\in\mathcal N_n(f,B)$ has*
+$$n^{2/3}\,\mathbb E_g\int(\hat g-g)^2\ge0.34\int_0^1(f|f'|)^{2/3}.$$
+*If $f$ is not uniform, the right side is more than $1.04\,C\int_0^1(f|f'|)^{2/3}$.*
 
-* $M\ge0.2835$ (**Computer-assisted**) and about $0.60$ or more (**Simulation**). As $C<0.2382$ (**Computer-assisted**), nobody can have the constant $C$ uniformly near $f$.
+So nobody can have the constant $C$ uniformly near $f$, although one rule has it at every fixed $f\in H^1[0,1]$.
+
+* An estimator is any measurable function of the sample and the place. How large $n$ must be depends on $f$ only. The [Lean check](../lean/LocalMinimaxCheck.lean) has $f=\frac12+x$ as an example, and [`local_minimax_liminf`](../lean/LocalMinimax/Theorem.lean) states the bound for the limit inferior of the worst case.
+* The comparison is with $C\int(f|f'|)^{2/3}$ at $f$. It is not with the best partition for $g$, whose loss at a density with steps can be larger than that (**Simulation**, [table](../notes/string-optimality.md#43-the-worst-case-of-the-string)).
+* **Why.** Cut the axis into blocks of $1.86$ natural lengths. In each block replace $f$ by one steep ramp, which starts at one of five places and has the full rise of $f$. The sample leaves the place uncertain, so any estimator must err near the ramp. The error is bounded from below by completing one square, where only the integrals $\int\sqrt{g_1g_2}$ of pairs of densities enter ([proof](../notes/string-optimality.md#41-the-lower-bound)).
+* **A larger constant** (**Paper**, proof rechecked by an AI agent). As $B\to\infty$ the constant $0.34$ can be replaced by $M$, the largest Bayes risk per unit of length in the local model. By **Simulation** $M$ is about $0.60$ or more.
 * For histograms the simulated bound is about $0.67\pm0.01$. That is $G$ up to the error, and we know no reason for it.
-* The worst case of the string is about $0.885$, at staircases with steps of about three local units (**Simulation**). So $G$ is not its number here, but it is within a factor of about $1.3$ of the best possible histogram rule. Rules that average the slope over ever longer windows have no bound (**Paper**, not refereed).
+* The worst case of the string is about $0.885$, at staircases with steps of about three local units (**Simulation**). So $G$ is not its number here, but it is within a factor of about $1.3$ of the best possible histogram rule.
+* **Averaging over long windows is not safe.** A rule that chooses the best bins for a pilot has no bound as $B\to\infty$, if the pilot stays within $o(n^{-1/3})$ of $f$ in mean square at all $g\in\mathcal N_n(f,B)$ (**Paper**, not refereed, [proof](../notes/string-optimality.md#43-the-worst-case-of-the-string)). Such pilots smooth the steps of $g$ away. Local linear fits on windows of $K_n$ natural lengths are of this kind if $K_n\to\infty$ slowly. For averages over many pieces of the string this is a **Conjecture**.
 
 So the string gives away a factor of three at smooth densities and is safe at rough ones.
 

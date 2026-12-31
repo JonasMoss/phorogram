@@ -567,3 +567,8 @@ globs = ["ScanCount.+"]
 name = "PilotJump"
 srcDir = "oracle/lean"
 globs = ["PilotJump.+"]
+
+[[lean_lib]]
+name = "LocalMinimax"
+srcDir = "oracle/lean"
+globs = ["LocalMinimax.+"]
