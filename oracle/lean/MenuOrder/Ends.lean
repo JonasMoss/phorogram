@@ -15,7 +15,7 @@ theorem lev_nonneg (hD : Dens f f') (n N l : ℕ) : 0 ≤ lev f n N l := by
   unfold lev nu; positivity
 
 /-- An irregular point has a density of the order of its variation nearby. -/
-theorem irr_point (hD : Dens f f') (hk : k ∈ Finset.Ico 1 N) (h : ¬ Reg f n N L k) :
+theorem irr_point (hD : Dens f f') (hk : k ∈ Finset.Ico 1 N) (h : ¬ Steady f n N L k) :
     lev f n N (k-1) + lev f n N k ≤
       12 * (var (lev f n N) (min (k+16^L) N) - var (lev f n N) (k-16^L)) := by
   rw [Finset.mem_Ico] at hk
@@ -35,7 +35,7 @@ theorem irr_point (hD : Dens f f') (hk : k ∈ Finset.Ico 1 N) (h : ¬ Reg f n N
     rcases le_total x y with h | h
     · have := sub_le_var (α := α) h; rw [abs_le] at this; linarith
     · have := sub_le_var (α := α) h; rw [abs_le] at this; linarith
-  unfold Reg at h
+  unfold Steady at h
   push Not at h
   obtain ⟨l, hl, l', hl', h1⟩ := h
   have hq {q : ℕ} (hq : q ∈ Finset.Icc a b) : α q ≤ 6*(var α b - var α a) := by
@@ -51,10 +51,10 @@ theorem irr_point (hD : Dens f f') (hk : k ∈ Finset.Ico 1 N) (h : ¬ Reg f n N
   have q2 := hq (q := k) (Finset.mem_Icc.2 ⟨by omega, kb⟩)
   linarith
 
-theorem irr_sum (hD : Dens f f') : ∑ k ∈ Finset.Ico 1 N, (if Reg f n N L k then 0 else
+theorem irr_sum (hD : Dens f f') : ∑ k ∈ Finset.Ico 1 N, (if Steady f n N L k then 0 else
     (lev f n N (k-1) + lev f n N k)) ≤ 24*16^L * var (lev f n N) N := by
   set α := lev f n N with hα
-  have h1 : ∀ k ∈ Finset.Ico 1 N, (if Reg f n N L k then 0 else (α (k-1) + α k)) ≤
+  have h1 : ∀ k ∈ Finset.Ico 1 N, (if Steady f n N L k then 0 else (α (k-1) + α k)) ≤
       12 * ∑ q ∈ Finset.range N, if q ∈ Finset.Ico (k-16^L) (k+16^L) then |α (q+1) - α q| else 0 := by
     intro k hk
     have h0 : 0 ≤ ∑ q ∈ Finset.range N,

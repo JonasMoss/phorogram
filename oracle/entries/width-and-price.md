@@ -71,8 +71,8 @@ $$n^{2/3}\,\mathbb E\int(\hat f-f)^2\;\to\;\frac1c\int_0^1f\;\mathcal C\Bigl(c^{
 *where $\mathcal C(v,\lambda)$ is the loss per unit of length of the same rule for Brownian motion with slope
 $v$ and least width 1.*
 
-**This is one curve again** (Paper, one line). Let $R(\delta,\lambda)=\mathcal C(\delta^{3/2},\lambda)/\delta$. By Brownian scaling this is the loss per unit of length at slope one, when bins have at least length $\delta$
-(Lean, [`width_loss`](../lean/SmallClaims/WidthLoss.lean), in the mean over long intervals and for all near best fits). At $x$ the least width is $\delta(x)=c\,\theta(x)$ [natural lengths](oracle-loss.md#natural-lengths). Since $|f'|/\sqrt f=\theta^{3/2}$, and the sign of the slope does not matter, the limit is
+**This is one curve again** (Lean, [`width_constant`](../lean/OneFormula/Main.lean), with the limit in [`least_width`](../lean/OneFormula/Main.lean)). Let $R(\delta,\lambda)=\mathcal C(\delta^{3/2},\lambda)/\delta$. By Brownian scaling this is the loss per unit of length at slope one, when bins have at least length $\delta$
+(Lean, [`width_loss`](../lean/SmallClaims/WidthLoss.lean), in the mean over long intervals and for all near best fits). At $x$ the least width is $\delta(x)=c\,\theta(x)$ [natural lengths](oracle-loss.md#natural-lengths). Since $|f'|/\sqrt f=\theta^{3/2}$, and the sign of the slope does not matter, the limit in Theorem 1 is, for every density $f\in H^1[0,1]$, $c>0$ and $\lambda\ge0$,
 $$\int_{f'\ne0}\theta f\,R\bigl(\delta(x),\lambda\bigr)\,dx\;+\;\frac{\mathcal C(0,\lambda)}c\int_{f'=0}f .$$
 The first term is [formula (1)](oracle-loss.md#one-formula) of the oracles with another curve. The second is noise fitted on flat pieces. The same width is therefore short for a flat density and long for a steep one.
 
@@ -270,11 +270,12 @@ but at small widths [hindsight over $k$ itself](bin-number.md#5-when-is-hindsigh
 
 **A number is a price.** The best fit at a price $p$, the same for each bin, is also the best fit for its own number of bins. Conversely, in the limit every
 number below the largest possible one has a price, which is negative for numbers above the one that the best fit without a price has.
-Let $n^{1/3}w\to c>0$ and $kw\to z\in(0,1)$, let $f$ be positive, $C^1$ and not constant, and let $g(p)$ be the limit of the least score plus price
-([proof](../notes/count-optimism.md#the-count-curve)). A price for $z$ is any real $p$ that maximises $g(p)-pz$. With such a $p$, the expected squared error of the best fit with $k$ bins, times $n^{2/3}$, tends to
+Let $n^{1/3}w\to c>0$ and $kw\to z\in(0,1]$, let the scores be within $o(\frac1{nw})$ of the best, let $f$ be positive, $C^1$ and not constant, and let $g(p)$ be the limit of the least score plus price, called $h$ in
+[the proof](../notes/count-optimism.md#the-count-curve). A price for $z$ is any real $p$ that maximises $g(p)-pz$. With such a $p$, the expected squared error of the best fit with $k$ bins, times $n^{2/3}$, tends to
 $$\frac1c\int_0^1f\;\mathcal C\Bigl(c^{3/2}\frac{f'}{\sqrt f},\frac pf\Bigr)$$
-(Paper, [refereed](../reviews/perfect-cic-referee.md) by an AI agent). This is Theorem 1 with the price $p/f(x)$ in place of $\lambda$, and with $\mathcal C$ extended to negative prices. In Lean:
-for every $z\in(0,1)$ some $p$ maximises $g(p)-pz$, with $g$ given by its formula in the proof ([`Profile.support`](../lean/CountCurve/CurveEnds.lean)), and $\mathcal C$ is the derivative of the optimal score at
+(Lean, [`number_is_price`](../lean/NumberPrice/Main.lean)). This is Theorem 1 with the price $p/f(x)$ in place of $\lambda$, and with $\mathcal C$ extended to negative prices.
+For $p\ne0$ the best fit at the price $p$ has the same limit, and its number of bins times $w$ tends to $g'(p)$ in probability (Lean, [`price_is_number`](../lean/NumberPrice/Main.lean)). At $z=1$ a finite price need not exist, but the loss still has a limit
+(Lean, [`number_top`](../lean/NumberPrice/Main.lean)). For every $z\in(0,1)$ some $p$ maximises $g(p)-pz$, with $g$ given by its formula in the proof ([`Profile.support`](../lean/CountCurve/CurveEnds.lean)), and $\mathcal C$ is the derivative of the optimal score at
 prices of both signs ([`brownian_deriv_signed`](../lean/Penalised/BrownianPeak.lean)).
 
 **In the local model** (Brownian motion with slope one, bins of length at least $\delta$) the best number, chosen with the truth known, has loss $\sim\frac13C_{\rm fix}\Lambda^{2/3}$ per unit of length, with

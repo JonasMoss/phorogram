@@ -89,7 +89,30 @@ What the oracle may do after seeing the data decides $\psi$, and nothing else de
 | At most so many bins | $E(r)$ | $\frac1{12r^2}$ | $C$ plus order $r^{-5}$ | [Theorems 3 and 4](#2-how-many-bins-are-needed) |
 | No restriction | $C$ | | | [Theorem 1](#1-the-least-loss) |
 
-(1) is a summary. The theorems have the exact statements, with their conditions and the order of the limits. The same formula with other curves covers [greedy splitting](greedy.md), the [taut string](taut-string.md) and [fits with a least width or a price](width-and-price.md).
+(1) is a summary. The theorems have the exact statements, with their conditions and the order of the limits.
+
+**Why it is always the same formula.** Let a local problem cost $c(a,b,s)$ per unit of $x$, at slope $a$, density $b$ and with $s$ of some resource per unit of $x$. Say that it *has the curve* $\psi$ if, for $a,b,s>0$ and with $\theta=(a^2/b)^{1/3}$, $c(a,b,s)=\theta b\,\psi(s/\theta)$.
+
+**Lemma** (Lean, [`one_formula`](../lean/OneFormula/Basic.lean)). *Let $f\in H^1[0,1]$ be a density, let $c$ have the curve $\psi$, let $s(x)>0$ for almost every $x$, and let $c(|f'|,f,s)$ be integrable. Then*
+$$\int_0^1c(|f'|,f,s)=\int_0^1\theta f\,\psi(s/\theta)+\int_{f'=0}c(0,f,s).$$
+
+The last term is what a rule loses where $f$ is flat and there are no natural lengths. The proof is a change of units. So the limits below are one statement with different curves
+(Lean, all in [OneFormula](../lean/OneFormula/Main.lean), each from the theorem with its limit).
+
+| Rule | Curve | At $x$ it is taken at | Flat pieces add | Lean |
+|:--|:--|:--|:--|:--|
+| Best partition for the sample | $C$ | | 0 | [`free_oracle`](../lean/OneFormula/Main.lean) |
+| Best bins fixed before the data | $C_{\rm fix}$ | | 0 | [`best_fixed`](../lean/OneFormula/Main.lean) |
+| $\nu n^{1/3}$ fixed bins with a density $\rho\ge\rho_0>0$ | $r+\frac1{12r^2}$ | $r=\nu\rho/\theta$ | $\nu\int_{f'=0}f\rho$ | [`fixed_bins`](../lean/OneFormula/Main.lean) |
+| Allowed edges, $\nu n^{1/3}$ cells with a density $\rho\ge\rho_0>0$ | $\varphi(r)$ | $r=\nu\rho/\theta$ | 0 | [`allowed_edges`](../lean/OneFormula/Main.lean) |
+| A price $t$ per bin, or per [run](freedom.md#2-runs) | $P(s)$, or $U(s)$ | $s=t/f$ | 0 | [`priced_bins`](../lean/OneFormula/Main.lean), [`priced_runs`](../lean/OneFormula/Main.lean) |
+| At most $\nu n^{1/3}$ bins | $E(r)$ | the best $r$ with $\int\theta r\le\nu$ | 0 | [`bin_budget`](../lean/OneFormula/Main.lean) |
+| [Least width](width-and-price.md#1-width-of-order-n-13) $cn^{-1/3}$ and a price $\lambda$ | $R(\delta,\lambda)$ | $\delta=c\,\theta$ | $\frac{\mathcal C(0,\lambda)}c\int_{f'=0}f$ | [`least_width`](../lean/OneFormula/Main.lean) |
+| [Taut string](taut-string.md#1-the-constant), $f$ piecewise monotone | $G$ | | 0 | [`taut_string`](../lean/OneFormula/Main.lean) |
+
+* *What really uses the lemma:* the two rows with a density $\rho$, and the least width. For one number $\psi=K$ the formula is $KJ$ and there is nothing to prove. With a price the loss includes the price, and the natural unit of the price is $f$, not $\theta$.
+* *A budget of $\nu n^{1/3}$ runs* has the limit $\sup_{t\ge0}\bigl(\int\theta f\,U(t/f)-\nu t\bigr)$ ([`run_budget`](../lean/OneFormula/Main.lean)). For $f$ not uniform this is again the row for bins, with the curve $\sup_{s\ge0}(U(s)-rs)$ in place of $E(r)$ (Lean, [`runs_leastLoss`](../lean/EdgePlaces/EndBudgets.lean)).
+* *Not covered:* [greedy splitting](greedy.md#2-the-constant), where no limit is proved.
 
 With few edges the bias decides alone, and seeing the data does not help. So the three curves start together. For $\psi=\varphi$ and $\psi=E$, $\frac1{12r^2}\le\psi(r)\le r+\frac1{12r^2}$ (Lean, [`phi_ge`](../lean/GridGeneral/BestPhi.lean), [`phi_le`](../lean/GridGeneral/BestPhi.lean), [`curve_bounds`](../lean/SmallClaims/Curve.lean); short: [`curves`](../lean/Survey/Edges.lean)).
 With many bins $r^5(E(r)-C)\to\frac{5^5}{6^6}c_P^6$ (Lean, [`curve_end`](../lean/SmallClaims/Curve.lean)), with $c_P$ from [Theorem 4](#2-how-many-bins-are-needed).
@@ -313,7 +336,10 @@ and no other set of as many allowed edges has a smaller order. Both bounds toget
 * *Upper bound, for the grid* (Lean, [`grid_upper`](../lean/MenuOrder/Upper.lean)). There is $A$, depending on $f$, such that for all $n\ge1$ and all $m\ge n^{1/3}$ the excess is at most $A\min\{(nm)^{-1/2},m^{-1}\}$. Here $f$ may be uniform.
   The [proof](../notes/many-knots-rate.md#45-the-proof-in-lean) halves the number of cells again and again and shows that knots with much noise next to them are rare.
 
-For allowed edges whose gaps are at most $d$, and which need not be an equal grid, the upper bound with $\frac1d$ in place of $m$ is **Paper** ([up to $n$](../notes/many-knots-rate.md) and [beyond](../notes/grid-excess-upper.md#6-uneven-deterministic-menus)).
+* *Upper bound, for every set* (Lean, [`menu_upper`](../lean/MenuOrder/Menus.lean)). There is $A$, depending on $f$, such that for all $n\ge1$, all $0<d\le n^{-1/3}$ and all sets $S\ni0,1$ that are fixed before the data and meet every closed interval of length $d$ in $[0,1]$,
+  $$\mathbb E(L_S-L_*)\le A\min\{(d/n)^{1/2},d\}.$$
+  The gaps may be uneven, and $f$ may be uniform. The equal grid is the case $d=\frac1m$ ([`grid_from_menu`](../lean/MenuOrder/Menus.lean)). So a set of at most $m$ points with gaps of order $\frac1m$ has the same order of excess as the grid. Both bounds for a finite set are [`menu_order`](../lean/MenuOrder/Menus.lean), with $f=\frac12+x$ as an example.
+  The [proof](../notes/many-knots-rate.md#45-the-proof-in-lean) moves the edges of the best histogram on a grid to allowed places nearby. For an infinite $S$ the Lean statement uses Lean's integral, which is 0 if $L_S$ is not integrable. That $L_S$ is measurable then is **Paper** ([proof](../notes/grid-excess-upper.md#6-uneven-deterministic-menus)).
 
 ### 4. Allowed edges chosen from the data
 
@@ -365,6 +391,7 @@ each side and stretch the two end bins. They then have length at least $S$, so f
 | Theorem 3, and the orders in Theorem 4 | [Budget](../lean/Budget.lean), [FewKnots](../lean/FewKnots.lean) | [proof](../notes/bin-budget.md) |
 | Theorem 4, the limits | [PriceLimit](../lean/PriceLimit.lean), [Tolerance](../lean/Tolerance.lean) | [proof](../notes/price-law-lean.md), [another proof and the constant](../notes/limit-constants.md) |
 | Theorem 5, best placement | [GridGeneral](../lean/GridGeneral.lean) | [note with numbers](../notes/placement.md) |
+| One formula | [OneFormula](../lean/OneFormulaCheck.lean) | in the text above |
 | The lemma on edges, sharing of the bins, few allowed edges | [EdgePlaces](../lean/EdgePlacesCheck.lean) | in the text above |
 | Theorem 6, the order | [MeshExcess](../lean/MeshExcess.lean) | [proof](../notes/mesh-excess.md), shorter [lower](../notes/wip/mesh-lower.md) and [upper](../notes/wip/mesh-upper.md) bounds |
 | Theorem 6, the limit | [PhiFinite](../lean/PhiFinite.lean) | [proof](../notes/phi-law-finite.md) |

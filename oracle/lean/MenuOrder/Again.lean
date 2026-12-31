@@ -161,10 +161,13 @@ theorem late_new (hcl : Calm f' X N (k - rad R₀ i) k i) (hcr : Calm f' X N k (
           (Ico_subset_Ico (gp_mono N (by omega)) le_rfl) p).trans (by simp), ← e]
         exact not_calm s.n0 s.N0 (hZ.2.1.2.2 _ (by omega))
 
-/-- **New points: k is often not flagged.** -/
-theorem flag_new (hP : 406 * top f' ≤ (N:ℝ)/n) (hcl : Calm f' X N (k - rad R₀ i) k i) :
+/-- **New points: often neither k nor an end of the block is flagged.** -/
+theorem flag_new (hP : 1218 * top f' ≤ (N:ℝ)/n) (hcl : Calm f' X N (k - rad R₀ i) k i)
+    (hcr : Calm f' X N k (k + rad R₀ j) j) :
     1/2 ≤ (newPi (densLaw f) (lcell N R₀ k i) (rcell N R₀ k j) n).real
-      {Y | ¬ Flag (redraw (lcell N R₀ k i) (rcell N R₀ k j) X Y) N k} := by
+      {Y | ¬ Flag (redraw (lcell N R₀ k i) (rcell N R₀ k j) X Y) N k ∧
+        ¬ Flag (redraw (lcell N R₀ k i) (rcell N R₀ k j) X Y) N (k - rad R₀ i) ∧
+        ¬ Flag (redraw (lcell N R₀ k i) (rcell N R₀ k j) X Y) N (k + rad R₀ j)} := by
   have hprob := s.dens.prob
   have p1 := cond_isProbabilityMeasure (s.lne hl)
   have p2 := cond_isProbabilityMeasure (s.rne hr)
@@ -174,31 +177,65 @@ theorem flag_new (hP : 406 * top f' ≤ (N:ℝ)/n) (hcl : Calm f' X N (k - rad R
   have : IsProbabilityMeasure (newPi (densLaw f) U V n) := by unfold newPi; infer_instance
   have hd : Disjoint U V := cells_disjoint N R₀ k i j
   have hi0 := rad_pos s.odd i
+  have hj0 := rad_pos s.odd j
   have hi1 := s.left
   have hj1 := s.right
   have c1 := s.cell_mean (a := k-1) hl (by omega) (by omega) (by omega) (by omega) hcl
-  set E : Set (ℝ × ℝ) := Ico (gp N (k-1)) (gp N (k-1+1)) ×ˢ univ with hE
-  have hEm : MeasurableSet E := measurableSet_Ico.prod MeasurableSet.univ
-  have h1 := one_prob (ρ := newLaw (densLaw f) U V) (idx X U) hEm
-  have e : (newLaw (densLaw f) U V).real E = ((densLaw f)[|U]).real (Ico (gp N (k-1)) (gp N (k-1+1))) := by
-    rw [hE, newLaw, measureReal_prod_prod, probReal_univ, mul_one]
-  rw [e] at h1
-  have h2 : 203 * top f' / ((N:ℝ)/n) ≤ 1/2 := by rw [div_le_iff₀ s.P0]; linarith
-  set B : Set (Fin n → ℝ × ℝ) := {Y | ∃ p ∈ idx X U, Y p ∈ E} with hB
-  have hBm : MeasurableSet B := by
-    have : B = ⋃ p ∈ idx X U, (fun Y => Y p) ⁻¹' E := by ext Y; simp [hB]
-    rw [this]; exact Finset.measurableSet_biUnion _ fun i _ => measurable_pi_apply i hEm
-  have h3 := probReal_compl_eq_one_sub (μ := newPi (densLaw f) U V n) hBm
-  have h4 : (newPi (densLaw f) U V n).real B ≤ 1/2 := h1.trans (c1.trans h2)
-  have h5 : (newPi (densLaw f) U V n).real Bᶜ ≤ (newPi (densLaw f) U V n).real
-      {Y | ¬ Flag (redraw U V X Y) N k} := by
+  have c2 := s.cell_mean (a := k - rad R₀ i) hl (by omega) (by omega) le_rfl (by omega) hcl
+  have c3 := s.cell_mean (a := k + rad R₀ j - 1) hr (by omega) (by omega) (by omega) (by omega) hcr
+  have h2 : 203 * top f' / ((N:ℝ)/n) ≤ 1/6 := by rw [div_le_iff₀ s.P0]; linarith
+  let B (W : Set ℝ) (E : Set (ℝ × ℝ)) : Set (Fin n → ℝ × ℝ) := {Y | ∃ p ∈ idx X W, Y p ∈ E}
+  have hBm (W : Set ℝ) {E : Set (ℝ × ℝ)} (hE : MeasurableSet E) : MeasurableSet (B W E) := by
+    have : B W E = ⋃ p ∈ idx X W, (fun Y => Y p) ⁻¹' E := by ext Y; simp [B]
+    rw [this]; exact Finset.measurableSet_biUnion _ fun i _ => measurable_pi_apply i hE
+  let E₁ : Set (ℝ × ℝ) := Ico (gp N (k-1)) (gp N (k-1+1)) ×ˢ univ
+  let E₂ : Set (ℝ × ℝ) := Ico (gp N (k - rad R₀ i)) (gp N (k - rad R₀ i+1)) ×ˢ univ
+  let E₃ : Set (ℝ × ℝ) := univ ×ˢ Ico (gp N (k + rad R₀ j - 1)) (gp N (k + rad R₀ j - 1 + 1))
+  have m1 : MeasurableSet E₁ := measurableSet_Ico.prod MeasurableSet.univ
+  have m2 : MeasurableSet E₂ := measurableSet_Ico.prod MeasurableSet.univ
+  have m3 : MeasurableSet E₃ := MeasurableSet.univ.prod measurableSet_Ico
+  have e1 : (newLaw (densLaw f) U V).real E₁ = ((densLaw f)[|U]).real (Ico (gp N (k-1)) (gp N (k-1+1))) := by
+    simp only [E₁]; rw [newLaw, measureReal_prod_prod, probReal_univ, mul_one]
+  have e2 : (newLaw (densLaw f) U V).real E₂ =
+      ((densLaw f)[|U]).real (Ico (gp N (k - rad R₀ i)) (gp N (k - rad R₀ i+1))) := by
+    simp only [E₂]; rw [newLaw, measureReal_prod_prod, probReal_univ, mul_one]
+  have e3 : (newLaw (densLaw f) U V).real E₃ =
+      ((densLaw f)[|V]).real (Ico (gp N (k + rad R₀ j - 1)) (gp N (k + rad R₀ j - 1 + 1))) := by
+    simp only [E₃]; rw [newLaw, measureReal_prod_prod, probReal_univ, one_mul]
+  have q1 := one_prob (ρ := newLaw (densLaw f) U V) (idx X U) m1
+  have q2 := one_prob (ρ := newLaw (densLaw f) U V) (idx X U) m2
+  have q3 := one_prob (ρ := newLaw (densLaw f) U V) (idx X V) m3
+  rw [e1] at q1; rw [e2] at q2; rw [e3] at q3
+  have hBm' := (hBm U m1).union ((hBm U m2).union (hBm V m3))
+  have h3 := probReal_compl_eq_one_sub (μ := newPi (densLaw f) U V n) hBm'
+  have h4 : (newPi (densLaw f) U V n).real (B U E₁ ∪ (B U E₂ ∪ B V E₃)) ≤ 1/2 := by
+    have a1 := measureReal_union_le (μ := newPi (densLaw f) U V n) (B U E₁) (B U E₂ ∪ B V E₃)
+    have a2 := measureReal_union_le (μ := newPi (densLaw f) U V n) (B U E₂) (B V E₃)
+    have b1 : (newPi (densLaw f) U V n).real (B U E₁) ≤ 1/6 := q1.trans (c1.trans h2)
+    have b2 : (newPi (densLaw f) U V n).real (B U E₂) ≤ 1/6 := q2.trans (c2.trans h2)
+    have b3 : (newPi (densLaw f) U V n).real (B V E₃) ≤ 1/6 := q3.trans (c3.trans h2)
+    linarith
+  have h5 : (newPi (densLaw f) U V n).real (B U E₁ ∪ (B U E₂ ∪ B V E₃))ᶜ ≤ (newPi (densLaw f) U V n).real
+      {Y | ¬ Flag (redraw U V X Y) N k ∧ ¬ Flag (redraw U V X Y) N (k - rad R₀ i) ∧
+        ¬ Flag (redraw U V X Y) N (k + rad R₀ j)} := by
     refine real_mono_ae ?_
-    filter_upwards [new_inside measurableSet_Ico measurableSet_Ico (s.lne hl) (s.rne hr) n] with Y hY hZ hF
-    obtain ⟨p, hp⟩ := hF.2.1
-    have hs1 : Ico (gp N (k-1)) (gp N (k-1+1)) ⊆ U :=
-      Ico_subset_Ico (gp_mono N (by omega)) (gp_mono N (by omega))
-    rw [redraw_left hd hY hs1] at hp
-    exact hZ ⟨p, Finset.mem_filter.2 ⟨Finset.mem_univ _, hp.1⟩, hp.2, mem_univ _⟩
+    filter_upwards [new_inside measurableSet_Ico measurableSet_Ico (s.lne hl) (s.rne hr) n] with Y hY hZ
+    refine ⟨fun hF => ?_, fun hF => ?_, fun hF => ?_⟩
+    · obtain ⟨p, hp⟩ := hF.2.1
+      have hs1 : Ico (gp N (k-1)) (gp N (k-1+1)) ⊆ U :=
+        Ico_subset_Ico (gp_mono N (by omega)) (gp_mono N (by omega))
+      rw [redraw_left hd hY hs1] at hp
+      exact hZ (Or.inl ⟨p, Finset.mem_filter.2 ⟨Finset.mem_univ _, hp.1⟩, hp.2, mem_univ _⟩)
+    · obtain ⟨p, hp⟩ := hF.2.2
+      have hs1 : Ico (gp N (k - rad R₀ i)) (gp N (k - rad R₀ i+1)) ⊆ U :=
+        Ico_subset_Ico (gp_mono N (by omega)) (gp_mono N (by omega))
+      rw [redraw_left hd hY hs1] at hp
+      exact hZ (Or.inr (Or.inl ⟨p, Finset.mem_filter.2 ⟨Finset.mem_univ _, hp.1⟩, hp.2, mem_univ _⟩))
+    · obtain ⟨p, hp⟩ := hF.2.1
+      have hs1 : Ico (gp N (k + rad R₀ j - 1)) (gp N (k + rad R₀ j - 1 + 1)) ⊆ V :=
+        Ico_subset_Ico (gp_mono N (by omega)) (gp_mono N (by omega))
+      rw [redraw_right hd hY hs1] at hp
+      exact hZ (Or.inr (Or.inr ⟨p, Finset.mem_filter.2 ⟨Finset.mem_univ _, hp.1⟩, mem_univ _, hp.2⟩))
   linarith
 
 end Spot
