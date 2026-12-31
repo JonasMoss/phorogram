@@ -189,7 +189,7 @@ theorem cut_tendsto {x : ℝ} (hx : 0 ≤ x) (h1 : x < 1) :
     simpa [pow_mul] using this
   simpa using ((h2.div_const (1-x^2)).mul_const x).const_sub (arcsin x)
 
-private theorem cut_one (M : ℕ) : cut M 1 ≤ π/2 := by
+theorem cut_one (M : ℕ) : cut M 1 ≤ π/2 := by
   have hc : Continuous (cut M) := by unfold cut; fun_prop
   refine le_of_tendsto (hc.continuousWithinAt (s := Iio 1) (x := 1)) ?_
   filter_upwards [Ioo_mem_nhdsLT (zero_lt_one' ℝ)] with x hx
