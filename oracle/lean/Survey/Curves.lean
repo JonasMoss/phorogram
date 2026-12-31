@@ -78,8 +78,6 @@ structure Tail (ψ : ℝ → ℝ≥0∞) (p c : ℝ) : Prop where
 
 open OracleCount OracleCount.GeneralPilot OracleCount.SharpRisk OracleCount.EdgePlaces
 
-theorem unit_eq : volume.restrict (Icc (0:ℝ) 1) = unitVol := restrict_Ioc_eq_restrict_Icc.symm
-
 theorem natural_eq (f : ℝ → ℝ) : natural f = theta f := by
   funext x; rw [natural, theta, sq_abs]
 

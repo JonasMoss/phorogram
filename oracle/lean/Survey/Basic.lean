@@ -141,6 +141,8 @@ theorem Density.h1 (h : Density f) : H1Density f := density_iff.mp h
 theorem notUniform_iff : NotUniform f ↔ ¬ ∀ x ∈ Icc (0:ℝ) 1, f x = 1 := by
   simp [NotUniform, and_assoc]
 
+theorem unit_eq : volume.restrict (Icc (0:ℝ) 1) = GeneralPilot.unitVol := restrict_Ioc_eq_restrict_Icc.symm
+
 theorem law_eq (f : ℝ → ℝ) : law (Icc 0 1) f = densLaw f := by
   rw [law, densLaw, restrict_Ioc_eq_restrict_Icc]
 
