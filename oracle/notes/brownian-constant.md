@@ -30,9 +30,9 @@ AI agents [reviewed the original sections 3a through 3h](../reviews/histogram-co
 A further [independent AI review](../reviews/histogram-constants.md#independent-review-of-the-histogram-bounds)
 covers sections 3i through 3k and the paired confidence limits.
 It also covers the sharper noise estimate in section 3b and the arguments
-in sections 3m and 3n. The full rounding audit and production mesh
-replay for the upper bound remain open, as does review of the separate
-statistical calculation in section 3l.
+in sections 3m and 3n. A [second AI review](../reviews/upper-constant-referee.md) checked these again, audited the
+rounding and replayed the production meshes. The separate statistical
+calculation in section 3l has not been reviewed.
 No human has read this.
 
 **Paper.** Sections 1, 2 and 4 give the scaling and boundary arguments,
@@ -293,7 +293,7 @@ The first equality of integrals follows by exchanging the order of integration, 
 **Computer-assisted.** The unrefined construction gives $C<0.272329$.
 AI agents [reviewed the original argument and moment bounds](../reviews/histogram-constants.md).
 An independent AI agent [checked the sharper odd tilt](../reviews/histogram-constants.md#partial-review-of-the-upper-bound)
-and its implementation. A full numerical replay remains open. No human has read this. The [interval calculation](../sim/constc/excursion.py) checks the Gaussian moment bound and the final one-dimensional integrals.
+and its implementation, and a [second AI review](../reviews/upper-constant-referee.md) replayed the numbers. No human has read this. The [interval calculation](../sim/constc/excursion.py) checks the Gaussian moment bound and the final one-dimensional integrals.
 
 Use the same exponential smoother as in section 3a. That argument overpays twice. It bounds gap lengths by comparison with another process, and charges the energy of the entire smoother even though only its chords are used. We can compute both costs from the law of the gap containing a fixed time.
 
@@ -2230,8 +2230,8 @@ $$
 The comparison in section 3d and the gap law of section 3b are needed.
 No random inputs enter this bound. An independent AI agent
 [reviewed the cell inequalities and compared them to the code](../reviews/histogram-constants.md#partial-review-of-the-upper-bound).
-A full audit of rounding and accumulation and a replay of the five
-production meshes remain open. No human has read this.
+A [second AI review](../reviews/upper-constant-referee.md) audited rounding and accumulation, replayed the five
+production meshes and found no error. No human has read this.
 
 **Paper.** The saving from a finite tree of candidate splits admits a
 deterministic lower bound. At depth $j$ it needs only $2j+1$ integration
@@ -2564,7 +2564,8 @@ $$
  w=D^{3/2}\left(z_j+K+\min(H,K)+\frac{4\int P}{4+t}+c\right).
 $$
 Use lower length and curvature endpoints throughout, except for an
-upper bound on $4+t$. This is valid by the same positive expansions
+upper bound on $4+t$. This includes $c$: the law keeps its true value, but the
+bound $wv^2/(1+wv)$ on the reduction increases with $w$, so a smaller $w$ may be used there. This is valid by the same positive expansions
 as for the mass. In the minimum one can even take the smaller of the
 two endpoint contributions of **each** incremental parabola before
 summing. For this last operation first evaluate $H,K$ at the lower
@@ -2743,7 +2744,7 @@ Use $g=2^{-22}$.
 $b<0.06221025$. The [calculation](../sim/constc/longgap.py) uses the
 harmonic excursion from (4) for an upper estimate as well.
 An independent AI agent [reviewed the proof and kernel expansion](../reviews/histogram-constants.md#partial-review-of-the-upper-bound).
-A full numerical replay remains open. No human has read this.
+A [second AI review](../reviews/upper-constant-referee.md) replayed the numbers. No human has read this.
 
 ### Comparing the two quadratic weights
 

@@ -20,8 +20,8 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
 * **Review.** [AI reviews](../../reviews/histogram-constants.md) cover
   sections 3a through 3k, Proposition 11, both corollaries and
   Proposition 12. The [upper bound review](../../reviews/histogram-constants.md#partial-review-of-the-upper-bound)
-  covers the arguments in sections 3m and 3n and selected numerical
-  checks. Both bounds on $c$ use that upper bound on $C$.
+  covers the arguments in sections 3m and 3n. A [second review](../../reviews/upper-constant-referee.md)
+  also audits the rounding and replays all five meshes. Both bounds on $c$ use that upper bound on $C$.
   No human has read these proofs.
 * **Simulation.** [Route 3](../../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell)
   gives $C\approx0.220$ and $c\approx0.153$. The [finer grids](../../notes/constant-c.md#finer-grids-and-longer-windows)
@@ -42,9 +42,8 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
   separations in (24), bound the total weight spent at each time by
   $|p'|$ and charge the square of the sum of the interval integrals.
   Adding the individual gains would count the same error repeatedly.
-* **Upper bound to check.** Audit rounding and accumulation and replay
-  the five production meshes in the [recursive calculation](../../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts).
-  The [self-audit](../../reviews/histogram-constants.md#self-audit-of-the-upper-bound-from-hull-contacts)
+* **Upper bound.** The review of the [recursive calculation](../../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts) is complete.
+  The margin is only $1.5\cdot10^{-7}$. The [self-audit](../../reviews/histogram-constants.md#self-audit-of-the-upper-bound-from-hull-contacts)
   lists the numerical cross-checks. The [supporting-slope calculation](../../notes/brownian-constant.md#3l-integrating-the-supporting-slopes)
   gives a separate statistical endpoint of $0.237763$ and awaits review.
 
