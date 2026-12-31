@@ -77,8 +77,10 @@ levels of the bias, so the bins need not be counted.
 
 **The first cuts.** Without noise, the best cut $u$ of a bin satisfies $f(u)=\frac12(m_1+m_2)$, where $m_1,m_2$ are the means of $f$ on the two sides. It has a simple meaning.
 
-**Theorem 2** (Paper, [AI-refereed](../reviews/greedy-one-bin-referee.md), [proof](../notes/greedy-one-bin.md#1-the-greedy-tree-of-f)). *Let $f'$ be Hölder continuous with exponent $\alpha$ and not zero on a bin. In every
+**Theorem 2** (first part **Lean**, [`equal_shares`](../lean/Greedy/Shares.lean). The part on $C^4$ is Paper, [AI-refereed](../reviews/greedy-one-bin-referee.md), [proof](../notes/greedy-one-bin.md#1-the-greedy-tree-of-f)). *Let $f'$ be Hölder continuous with exponent $\alpha$ and not zero on a bin. In every
 sub-bin of small width $w$, the best noiseless cut leaves shares $\frac12\pm O(w^\alpha)$ of $\int|f'|^{2/3}$ on its two sides. If $f\in C^4$, the error is $O(w^3)$.*
+
+The Lean proof gives a constant for every sub-bin, narrow or not. If $|f'(x)-f'(y)|\le K|x-y|^\alpha$ and $|f'|\ge\beta>0$ on the bin, the error is at most $9\frac K\beta w^\alpha$ ([`share_near_half`](../lean/Greedy/Shares.lean)).
 
 Bins with equal shares have the same bias, to first order. For $f(x)=\frac12+x$ the noiseless cut of the first bin is $\frac12$. The cut from the
 sample misses it by $0.009$ at $n=1000$ and by $0.0003$ at $n=300{,}000$ (medians, Simulation, [data](../notes/greedy-one-bin.md#5-checks)).
@@ -159,10 +161,10 @@ Now each bin gets $M$ fresh random cuts, uniform on the bin, and greedy splittin
 2. *It starts from one bin, $f\in H^1[0,1]$ is monotone, and $|f'|$ is bounded away from zero ([Theorem E](../notes/random-candidates-monotone.md)).*
 3. *It starts from one bin, $f\in C^2[0,1]$, $f''\ne0$ wherever $f'=0$, and $M\ge5$. For $M\ge2$ this holds if in addition finitely many numbers computed from $f$ do not coincide ([Theorem F](../notes/random-candidates-bumps.md)).*
 
-**When it gets stuck** (Paper, AI-refereed). From one bin, $n^{2/3}\mathbb E L\to\infty$ in these cases:
+**When it gets stuck.** From one bin, $n^{2/3}\mathbb E L\to\infty$ in these cases:
 
-* $M=1$ and $f$ is as in case 3, with a critical point inside $(0,1)$ ([Theorem F(c)](../notes/random-candidates-bumps.md)).
-* Any $M$, if $f$ is continuous, $f=1$ on $[\frac14,\frac34]$, and on each outer quarter $f$ is smooth, has mean 1 and is not constant ([Proposition D](../notes/random-candidates-samples.md)).
+* $M=1$ and $f$ is as in case 3, with a critical point inside $(0,1)$ (Paper, AI-refereed, [Theorem F(c)](../notes/random-candidates-bumps.md)).
+* Any $M$, if $f$ is continuous, $f=1$ on $[\frac14,\frac34]$, and on each outer quarter $f$ has mean 1, with $f\ne1$ somewhere (**Lean**, [`flat_middle_sticks`](../lean/Greedy/Candidates.lean), with [a density](../lean/Greedy/CandidatesCheck.lean) that satisfies this. [Proposition D](../notes/random-candidates-samples.md) has the short proof). The Lean theorem also gives the probability $2^{-M}$ below.
 
 **Why.** In the last example, no cut in the middle half removes any bias. With probability $2^{-M}$ all candidates of the first bin fall there, and splitting stops with one bin. With all cuts, Theorem 1 applies if the outer parts are tame.
 In general, a long bin has some places where a cut gains nothing. One candidate falls close enough to such a place with probability of order $n^{-1/2}$. The loss is then of order one, against the usual $n^{-2/3}$. So one candidate is too few. Two are enough in the typical case, since both must fall there.

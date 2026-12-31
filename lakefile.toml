@@ -375,3 +375,13 @@ globs = ["LinearStudy.+"]
 name = "LinearTime"
 srcDir = "oracle/lean"
 globs = ["LinearTime.+"]
+
+[[lean_lib]]
+name = "ClosePair"
+srcDir = "oracle/lean"
+globs = ["ClosePair.+"]
+
+[[lean_lib]]
+name = "PricedTree"
+srcDir = "oracle/lean"
+globs = ["PricedTree.+"]

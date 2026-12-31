@@ -1,6 +1,6 @@
 # Random candidate cuts: from the Brownian model to samples
 
-*By an AI agent. Proofs on paper and a [simulation](../sim/candidates/samples.cpp). It builds on Theorems 1 and 2 of [the note on the Brownian model](random-candidates.md), not on Theorem 3 or the greedy drafts. A referee, also an AI agent, found the statements correct and two small gaps, in section 3 and in Lemma 3. They are repaired here; the repairs have not been refereed. No human has checked the note, and nothing in it is in Lean.*
+*By an AI agent. Proofs on paper and a [simulation](../sim/candidates/samples.cpp). It builds on Theorems 1 and 2 of [the note on the Brownian model](random-candidates.md), not on Theorem 3 or the greedy drafts. A referee, also an AI agent, found the statements correct and two small gaps, in section 3 and in Lemma 3. They are repaired here; the repairs have not been refereed. No human has checked the note, and only Proposition D is in Lean.*
 
 $X_1,\dots,X_n$ are independent draws from a density $f\in H^1[0,1]$, and $m=n^{1/3}$. At each bin there are $M$ fresh uniform candidate cuts, independent of the sample, with $1\le M<\infty$ fixed. The tree may use $f$, the heights are empirical, and $L$ is the integrated squared error. $C_M^{\rm opt}$ and $C_M^{\rm gr}$ are the constants of the Brownian model. Put
 $$J=\int_0^1(f|f'|)^{2/3}dx.$$
@@ -16,6 +16,8 @@ So there are $A_n\to\infty$, depending on $f$, for which $m^2E\,L\to C_M^{\rm gr
 **Proposition D.** Theorem C is false for some densities in $H^1[0,1]$, for every $M$. Let $f=1$ on $[\frac14,\frac34]$ and $f=1+h$ outside, where $h\ge-1$ is smooth on the outer quarters, vanishes at $\frac14$ and $\frac34$, is not zero, and has integral zero over each of the outer quarters. Then greedy splitting from one bin stops at once with probability at least $2^{-M}$, and $m^2E\,L\to\infty$.
 
 *Proof of D.* $\int_0^p(f-1)=0$ for every $p$ in the middle half. With probability $2^{-M}$ all candidates are there. Then no cut lowers the bias at all, and each cut raises the noise term or leaves it. So greedy splitting stops with one bin, and $L\ge\|f-1\|^2$. $\square$
+
+**Lean.** Proposition D is [`flat_middle_sticks`](../lean/Greedy/Candidates.lean). There $f$ only has to be continuous, equal to 1 on the middle half and not everywhere, with mass $\frac14$ on each outer quarter. The mean loss is a lower integral, so no measurability is claimed. The density of section 6 is [checked](../lean/Greedy/CandidatesCheck.lean) as an example.
 
 The best tree does not have this problem, because it can take a useless cut now for the sake of later ones.
 
