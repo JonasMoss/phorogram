@@ -82,7 +82,19 @@ observations as hindsight does with $n$:
 $$N(n)=\min\Bigl\{N:\ \inf_{\pi\text{ fixed}}\mathbb E_N\,L(H_\pi)\le\mathbb E_n\,L_*\Bigr\},\qquad \frac{N(n)}n\to\Bigl(\frac{r_*}C\Bigr)^{3/2}\approx7.3 .$$
 Here $\mathbb E_n$ is the mean over samples of size $n$, and $f$ is known in both cases. The limit holds for every nonuniform $f\in H^1[0,1]$, since the integral cancels, and it equals $3/(4C^{3/2})>1$ (Lean).
 The bounds on $C$ give $4.046<3/(4C^{3/2})<18.45$ for this factor, so $N(n)/n$ lies in this range for all large $n$ (Lean, [`factor_between`](../lean/BrownianRange/Main.lean), [`hindsight_between`](../lean/BrownianRange/Main.lean)). The sharper bounds on $C$ give $6.45<3/(4C^{3/2})<10.45$ (Computer-assisted). The value 7.3 is a simulation estimate.
-Equal bins of the best width have $r_*(\int f'^2)^{1/3}$, which is larger unless $f'^2/f$ is constant (Paper, classical, not in Lean).
+
+**Three levels of choice.** All three have loss of order $n^{-2/3}$. The table gives the limit of $n^{2/3}$ times the mean loss.
+
+| Bins | Chosen | Limit | $\frac12+x$ | $2x$ | $6x(1-x)$ | Status |
+|:--|:--|:--|--:|--:|--:|:--|
+| Equal, of the best width | before the data | $r_*(\int f'^2)^{1/3}$ | 0.825 | 1.31 | 1.89 | Paper, classical |
+| Any (Kogure) | before the data | $r_*\int(f\lvert f'\rvert)^{2/3}$ | 0.818 | 1.25 | 1.37 | Lean, `fixed_tendsto` |
+| Any | after the data | $C\int(f\lvert f'\rvert)^{2/3}$ | 0.218 | 0.33 | 0.36 | Lean, Theorem 1. The numbers use $C\approx0.220$ (Simulation) |
+
+* *From the first row to the second* one gains by using unequal bins. The gain depends on $f$, and there is none if $f'^2/f$ is constant.
+* *From the second row to the third* one gains by cutting where the noise is small. The factor $r_*/C\approx3.75$ (Simulation) is the same for all nonuniform $f$, and more than $2.5$ (Lean, from `sharpC_between`).
+* *Between the last two rows* are the menus of [section 3](#3-allowed-edges-fixed-before-the-data): the list of allowed edges is fixed before the data, and the edges are picked from it afterwards. If the list is just Kogure's bins, the limit is at most that of the second row. For long lists it comes down to the third row, with an excess of $cJ^{3/2}/\sqrt\lambda$ for the best list of $\lambda n^{1/3}$ edges.
+* *The two best densities differ.* Kogure's bins have length $(6f/(nf'^2))^{1/3}$, so their density is proportional to $f^{-1/3}|f'|^{2/3}$, and there are about $6^{-1/3}n^{1/3}\int f^{-1/3}|f'|^{2/3}$ of them (Paper, classical). The best long menu has density proportional to $f^{1/3}|f'|^{2/3}$.
 
 ### 2. How many bins are needed
 
