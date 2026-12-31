@@ -2577,6 +2577,19 @@ rule is fully observable. Both logarithmic choices are asymptotic devices.
 For example one can cap $h$ at $n^{-8/5}$ without changing the eventual
 sequence. The record depends on the fits and need not be ancillary.
 
+**Lean.** [`charge_matches`](../lean/ShortBins/ChargeMain.lean) proves a stronger form of the second rule. The cutoff is $h=1/n$, and
+the range is $c_n\le n^{1/8}$. The density may be any in $H^1[0,1]$ but the uniform one, and may vanish. The tolerance of the training score may be up to 1, not $1/n$.
+The rule is $2A_k$ alone, for $n^2w\le n^{1/8}$. The first correction and the combination with
+the perfect correction at larger $c_n$ are not in Lean.
+
+The Lean proof is simpler in two places. Let every interval of length $1/n$ hold at most $M=n^{o(1)}$ observations.
+
+* *Error of the charge.* A bin longer than $1/n$ has height at most $2M$, and the error of its mass is at most $2\sup|F_n-F|$. So it adds
+  $O(M n^{-1/2+o(1)})$ to $U_k$, with no Bernstein bound for single intervals ([`charge_err`](../lean/ShortBins/Charge.lean)). This is why the cutoff $1/n$ is enough.
+* *Loss at large counts.* Cut $[0,1]$ into cells of width $w$ up to the point where $j$ observations have been met, and merge empty neighbours. This gives
+  at most $2j+2$ bins and a reward of at least $(j-2M)/c_n$, for every $w\le1/n$ and with no count of
+  occupied cells ([`many_lose`](../lean/ShortBins/Lose.lean)).
+
 **Proof.** It suffices to work along $c_n\le b$, by (13) on the
 complementary subsequence. Put $r_k=\min(k,n)$, $F=\max f$,
 $D=\int f^2$, and
@@ -2934,7 +2947,7 @@ observations for the training block. This keeps the count and width
 unchanged, even at a transition where a particular cluster size first
 affects risk. At the smallest widths charge short fitted bins directly
 on the full sample and estimate only the remaining gap on the split.
-No AI agent has refereed this section and no human has read it.
+An AI agent has refereed this section, see [below](#check-of-this-section). No human has read it.
 
 ### Rule
 
@@ -2979,6 +2992,14 @@ list. Generating it may be impractical at tiny widths.
 satisfies $E L_{\hat k}/H_n\to1$. For $w=o(n^{-1/3})$ the cost of restricting
 the list in section 11 still applies. The [balanced split](one-sample-cic.md)
 at a fixed cube-root constant uses a different transfer of counts.
+
+### Check of this section
+
+An AI agent, not the author, checked the section line by line and found no error. It recomputed (19) and (20), the change of the scales from $n$ to $b$,
+the three facts in every regime, and the exponents at the cutoff $n^{1/8}$. It took the count curves and the bounds (8), (11), (14) and (15)
+from the linked sections as given. One simplification came out: for $n^2w\le n^{1/8}$
+the term from the validation set is not needed. The charge $2A_k$ alone matches hindsight there
+(Lean, [`charge_matches`](../lean/ShortBins/ChargeMain.lean)). Everything for $n^2w>n^{1/8}$ is on paper only.
 
 ### Very small widths
 
