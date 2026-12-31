@@ -423,3 +423,18 @@ globs = ["SmallConstant.+"]
 name = "RandomCuts"
 srcDir = "oracle/lean"
 globs = ["RandomCuts.+"]
+
+[[lean_lib]]
+name = "NearZero"
+srcDir = "oracle/lean"
+globs = ["NearZero.+"]
+
+[[lean_lib]]
+name = "CountFits"
+srcDir = "oracle/lean"
+globs = ["CountFits.+"]
+
+[[lean_lib]]
+name = "BestWidth"
+srcDir = "oracle/lean"
+globs = ["BestWidth.+"]

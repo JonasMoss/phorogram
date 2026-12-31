@@ -7,7 +7,8 @@ reduction, matching logarithmic bounds and improved exterior ranges.
 and so is convergence in probability, for all near-maximisers at once (**Lean**,
 [`whp_total`](../lean/WidthPower/Total.lean)). The Lean proof differs from §§3–4 below: it compares
 a fit with power $\alpha$ to a least squares fit, and uses the Brownian limit only for least squares.
-Convergence in $L^p$ and §6 are not in Lean (**Paper**). No human has read this note.
+The failure of tolerance one for $\alpha>2$ in §6 is proved too (**Lean**, [`one_unit_fails`](../lean/NearZero/HighPower.lean)).
+Convergence in $L^p$ and the sharpness of (1) in §6 are not in Lean (**Paper**). No human has read this note.
 
 Research proof draft. The sample argument below uses the Brownian
 subadditive limit and differentiability argument in
@@ -464,6 +465,11 @@ $$
 This completes the reduction to the two local Brownian results.
 
 ## 6. Why optimisation accuracy enters for high powers
+
+**Lean:** [`one_unit_fails`](../lean/NearZero/HighPower.lean) for the first construction below, with an integer
+$p=m\ge1/(\alpha-2)$. The Lean proof is simpler in three places. It merges all bins that end before the bin containing $r$,
+so that one bin covers half of $[0,r)$. It takes $r=n^{-4/(12m+7)}$. It bounds the counts in cells of width $w$ by Chebyshev's
+inequality, which is enough here, because a chance of one half for the merge already sends the mean to infinity.
 
 For every $\alpha>2$ even a deterministic total score tolerance of
 one can fail. Fix $p>\max\{1/2,1/[2(\alpha-2)]\}$ and set
