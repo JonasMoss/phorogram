@@ -27,6 +27,11 @@ structure Control (f : ℝ → ℝ) (n : ℕ) (w C a : ℝ) (R Z : (Fin n → �
     NearBest w τ X c → (gapOf f X (cutBins c)/2 - R X)^2 ≤
       Z X * (C*histLoss f X (cutBins c) + C*w^2) ∧
     a/k^2 ≤ histLoss f X (cutBins c) ∧ histLoss f X (cutBins c) ≤ C*(τ + Z X + 1/k^2)
+  /-- Any k bins have a loss of at least a/k². -/
+  low : ∀ (X : Fin n → ℝ) (k : ℕ) (c : Fin (k+1) → ℝ), BinNumber.Cuts c → a/k^2 ≤ histLoss f X (cutBins c)
+  /-- The noise in the mean of any step function g, also one that comes from other data. -/
+  other : ∀ᵐ X ∂sampleLaw f n, ∀ (k : ℕ) (c : Fin (k+1) → ℝ) (g : Fin k → ℝ), WideCuts w c →
+    (∑ i, g i * massErr f X (c i.castSucc) (c i.succ) - R X)^2 ≤ Z X * (C*stepLoss f c g + C*w^2)
 
 /-- A density with a continuous derivative that is not constant moves on some interval. -/
 theorem exists_moves {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
@@ -120,6 +125,22 @@ theorem gapOf_ext {f : ℝ → ℝ} {n : ℕ} (X : Fin n → ℝ) (B : Bins) :
   rw [uIcc_of_le zero_le_one] at hx
   simp only [ext_eq hx]
 
+theorem stepLoss_ext {f : ℝ → ℝ} {k : ℕ} {c : Fin (k+1) → ℝ} (hc : BinNumber.Cuts c) (g : Fin k → ℝ) :
+    stepLoss (ext f) c g = stepLoss f c g := by
+  refine Finset.sum_congr rfl fun i _ => intervalIntegral.integral_congr fun x hx => ?_
+  rw [uIcc_of_le (hc.lt i).le] at hx
+  simp only [ext_eq (show x ∈ Icc (0:ℝ) 1 from ⟨(hc.mem _).1.trans hx.1, hx.2.trans (hc.mem _).2⟩)]
+
+theorem prim_ext {f : ℝ → ℝ} {x : ℝ} (hx : x ∈ Icc (0:ℝ) 1) : prim (ext f) x = prim f x := by
+  refine intervalIntegral.integral_congr fun y hy => ?_
+  rw [uIcc_of_le hx.1] at hy
+  exact ext_eq ⟨hy.1, hy.2.trans hx.2⟩
+
+theorem massErr_ext {f : ℝ → ℝ} {k n : ℕ} {c : Fin (k+1) → ℝ} (hc : BinNumber.Cuts c)
+    (X : Fin n → ℝ) (i : Fin k) :
+    massErr (ext f) X (c i.castSucc) (c i.succ) = massErr f X (c i.castSucc) (c i.succ) := by
+  rw [massErr, massErr, prim_ext (hc.mem _), prim_ext (hc.mem _)]
+
 /-- **Loss and gap of all near-best histograms**, for every sample size and least width with
 n w ≥ 1. -/
 theorem control {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
@@ -154,7 +175,7 @@ theorem control {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Ic
   obtain ⟨Z, hZm, hZ0, hZi, hZe, hZa⟩ := hcell n hn w hw hw1 hnw m (1/m) r1 r2 hmr
   rw [H.law_ext] at hZi hZe hZa
   have hn0 : 0 < n := by omega
-  refine ⟨common (ext f) m (1/m), Z, ?_, ?_, hZm, hZ0, hZi, hZe.trans ?_, ?_⟩
+  refine ⟨common (ext f) m (1/m), Z, ?_, ?_, hZm, hZ0, hZi, hZe.trans ?_, ?_, fun X k c hC => ?_, ?_⟩
   · exact Finset.measurable_sum _ fun j _ => (massErr_meas _ _).const_mul _
   · refine integrable_finsetSum _ fun j hj => Integrable.const_mul ?_ _
     have hj' : (j:ℝ)+1 ≤ m := by exact_mod_cast Finset.mem_range.mp hj
@@ -186,5 +207,17 @@ theorem control {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Ic
       rw [show 136*L^2/(k:ℝ)^2 = 136*L^2*(1/k^2) by ring]
       nlinarith [mul_nonneg hL2 t0, mul_nonneg hL2 z0, mul_nonneg hL2 k0, mul_nonneg hD.le t0,
         mul_nonneg hD.le z0, mul_nonneg hD.le k0]
+  · have e2 := loss_lower hf hs hC X
+    rw [GeneralPilot.histLoss_ext] at e2
+    exact e2
+  · filter_upwards [hZa] with X ⟨M, hM, hMZ⟩ k c g hc
+    have hC := hc.cuts hw
+    have e1 := heights_sq hw r1 r2 hmr hc hf hL0 hL hM g
+    rw [hMZ, stepLoss_ext hC] at e1
+    simp only [massErr_ext hC] at e1
+    refine e1.trans (mul_le_mul_of_nonneg_left ?_ (hZ0 X))
+    have l0 : 0 ≤ stepLoss f c g := stepLoss_nonneg hC
+    nlinarith [sq_nonneg L, sq_nonneg w, mul_nonneg (sq_nonneg L) l0,
+      mul_nonneg (sq_nonneg L) (sq_nonneg w), mul_nonneg hD.le l0, mul_nonneg hD.le (sq_nonneg w)]
 
 end OracleCount.CountCurve

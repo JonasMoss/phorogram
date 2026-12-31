@@ -1852,7 +1852,31 @@ This is $n$ times the [perfect CIC correction](count-optimism.md#definition-and-
 For a fixed index unavailable on a sample use the uniform density
 there to define this expectation only. Conditioning on feasibility
 gives the same asymptotics below for deterministic counts.
-No AI agent has refereed this comparison and no human has read it.
+No human has read this comparison.
+
+**Lean.** For every $c>0$ the ratio $C_n(k)/p(k)$ is positive for large
+$n$ and tends to zero uniformly in $cd\le k\le u_0d$
+([`rmg_exceeds`](../lean/RmgGap/Main.lean)). Here $u_0=(2b)^{1/3}$ and
+$b=(\int_0^1 f^{-1/3})^3/24$, which is the $b$ of
+[the penalty](#the-rmg-penalty-at-one-over-n). The proof checks the
+argument below for $k\le u_0d$ and found no error in it. Four steps differ.
+
+* The best deterministic grid is the trial. Its bias is at most
+  $b/k^2(1+9/k^2)$ ([`optimal_upper`](../lean/RmgGap/Shares.lean)).
+  Bins that nearly cover $[0,1]$ have a bias of at least $b/k^2$ up to a
+  small relative error ([`bias_lower`](../lean/RmgGap/Shares.lean)).
+  Both use the exact bias of one bin.
+* The centred sum $X$ is bounded bin by bin. On a grid it has a Gaussian
+  tail ([`wobble_tail`](../lean/RmgGap/Noise.lean)), and all but few long
+  bins have a value of at most $(\log n)^{3/4}$.
+* The number of short bins is not estimated in the mean. Its square is
+  bounded by the shortfall of the training gain on each sample, and only
+  the mean gain is needed ([`good_trade`](../lean/RmgGap/Trade.lean)).
+* The scans fail with probability at most $4/(\log n)^4$. The bound of
+  order $k\log^2n$ for all fits covers these samples.
+
+Lean does not prove the explicit rate below, the statements for
+$k>u_0d$, or those for the selected count.
 
 Fix $0<c<u_0<M<\infty$. Uniformly for $z=k/d\in[c,M]$,
 $$

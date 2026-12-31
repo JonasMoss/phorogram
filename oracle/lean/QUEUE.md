@@ -12,7 +12,7 @@ IDs starting with B, T, G, C, A and W stand for the entries. F, D and Z are the 
 
 **The rule.** Every claim in the entries should be in Lean in the end, except perhaps bounds that rest on large numerical searches. When a row is done, delete it here and put the declaration in the entry. When a row turns out to be wrong or much harder, say so here.
 
-**Running now.** T2, T7b, T12 and T6; C4, A5 and the rest of W3; B8, B12 and B13; G6 and G7. Done so far: T9, G12, case 1 of G10, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, T2 for samples, B3, B4, most of C4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2 and A1.
+**Running now.** T2, T7b, T12 and T6; C4, A5 and the rest of W3; C5; G6 and G7. Done so far: B8, B12, most of B13, T9, G12, case 1 of G10, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, T2 for samples, B3, B4, most of C4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2 and A1.
 
 ## Shared machinery
 
@@ -22,7 +22,7 @@ IDs starting with B, T, G, C, A and W stand for the entries. F, D and Z are the 
 | Entropy bounds for tree menus, with noise in all boxes | T6, T7c | [`pruning_count`](HaarRisk/KnotTreeCount.lean), [`poisson_occTest`](HaarRisk/Occupancy.lean) |
 | The noise at the ends of a bin, for CART (**built**) | T2, T10 | [`no_floor_order`](Greedy/GrownMatch.lean) |
 | A Brownian local limit for several fitted cuts | (**built**, [`factor_four_log`](FactorFour/LikeMain.lean)) F3 | [`cube_root_correction`](HistogramAIC/Calibration.lean) |
-| The loss curve at an exact number of bins (**built** for differences of gaps; the limits of the scores and the loss are not) | B8, B13, B6 | [`perfect_matches`](CountCurve/Main.lean), [`Profile.support`](CountCurve/CurveEnds.lean) |
+| The loss curve at an exact number of bins (**built** for differences of gaps; the limits of the scores and the loss are not) | B13, B6 | [`perfect_matches`](CountCurve/Main.lean), [`Profile.support`](CountCurve/CurveEnds.lean) |
 | The constant C as a Brownian limit (**built**) | C4 | [`sharpC_brownian`](BrownianC/Main.lean) |
 | Renewal for random cuts (**built** for cuts independent of the noise) | G10 | [`random_cuts_constant`](RandomCuts/Main.lean) |
 | Scans at the Poisson scale, with clusters of short bins | B6, B9, B10 | [`exceptional_levels`](HistogramAIC/ClusterScale.lean) |
@@ -43,7 +43,6 @@ Small ones first, then M. Many are independent and can be done in any order.
 |---|---|---|---|---|---|---|
 | T7b | [fitted-trees](../entries/fitted-trees.md) §3, **Computer-assisted** | The critical price is above 4.25 and at most 4.45. | Nothing direct | A verified integer calculation. | M | none |
 | T12 | [fitted-trees](../entries/fitted-trees.md) §5 | CART cuts in the middle half are worse than 3.001 per block. The block theorem is in Lean; its representation and the passage to samples are not. | [`middle_half_blocks`](HaarRisk/CartBlocks.lean), [`versus_equal`](HaarRisk/CartEqual.lean) | Build the block coordinates it assumes; couple to the sample. | M | none |
-| B12 | [bin-number](../entries/bin-number.md) §4 | RMG is much larger than the perfect correction (not refereed). | [`cic_consistency`](HistogramAIC/LikelihoodCICConsistency.lean), [`perfect_equivalence`](HistogramAIC/LikelihoodSnap.lean) | Compare the two at the same width. | M | none |
 | A5 | [attainment](../entries/attainment.md) §6 | A pilot that averages trees. | [`fit_risk`](JumpRisk/Tree/Fit.lean), [`entropy_test`](Information/KL.lean) | A bound for averages with exponential weights. | M | none |
 
 ## Group 3: large, after the shared machinery
@@ -52,8 +51,7 @@ B9 and B10 wait for B6, which is in group 4.
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| B8 | [bin-number](../entries/bin-number.md) §3, Theorem 4 | Two halves pick the number of bins; equal bins may be added. | [`paired_mean`](HistogramAIC/Pairs.lean) | The limit of the paired score. | M | none |
-| B13 | [bin-number](../entries/bin-number.md) §5, last bound **Computer-assisted** | At fixed relative width the largest number of bins gives equal bins, and hindsight avoids it for c up to 1/12. | [`count_bound`](HistogramAIC/CountRange.lean), [`fixed_bound`](HistogramAIC/CountRange.lean) | The curve near its end; an Airy estimate for the last bound. | L | none |
+| B13 | [bin-number](../entries/bin-number.md) §5, last bound **Computer-assisted** | Lean has the claim for all c up to some positive c₀ without a value. Left, for f = 1/2 + x: hindsight avoids the largest number of bins for c up to 1/50, 1/25 and 1/12; the largest number is a strict local minimum of the limiting loss at every c. | [`hindsight_leaves`](CountCurve/Avoid.lean), [`few_bins`](CountCurve/FewBins.lean), [`top_loss`](CountCurve/TopLoss.lean), [`count_bound`](HistogramAIC/CountRange.lean), [`fixed_bound`](HistogramAIC/CountRange.lean) | For 1/50: replace the fourth moments in `few_bins` by the exponential tail bounds of [the note](../notes/count-optimism.md#an-explicit-range), then repeat the proof of `hindsight_leaves` with the constants of the note. For the local minimum: the curve near its end. For 1/12: an Airy estimate. | L | none |
 | T6 | [fitted-trees](../entries/fitted-trees.md) §3 | Likelihood with a high price needs no floor. | [`poisson_occTest`](HaarRisk/Occupancy.lean) | Likelihood tails in very short bins. | L | none |
 | T7c | [fitted-trees](../entries/fitted-trees.md) §3 | The usual rate above the critical price, failure below it. | [`mean_subadditive`](Penalised/Mean.lean) | Gaussian concentration and transfer to samples. | L | none |
 | T10 | [fitted-trees](../entries/fitted-trees.md) §4 | Cuts kept away from the ends lose of order √ε (reports not kept). | Nothing direct | Recover the written proof, then the end estimate. | L | none |

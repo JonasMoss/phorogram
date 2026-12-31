@@ -56,7 +56,7 @@ Least squares, except where noted.
 |:--|:--|:--|:--|
 | Perfect correction | $f$ | If $w\to0$ and $n^2w\to\infty$ | Lean if also $\liminf n^{1/3}w>0$. Otherwise Paper, AI-refereed |
 | [Closest to a spline](#one-score-for-every-width) | The sample | At every width | Lean |
-| [Two halves](#two-halves) | The sample | If $n^{1/3}w$ tends to a positive constant | Paper, AI-refereed |
+| [Two halves](#two-halves) | The sample | If $n^{1/3}w$ tends to a positive constant | Lean |
 | [Charge the shortest bins](#without-a-smooth-estimate) | The sample | If $n^2w\le\log n$ | Paper, AI-refereed |
 | [Small validation set](#without-a-smooth-estimate) | The sample | At every width | Paper, not refereed |
 | Likelihood, [corrected by a fitted line](#4-likelihood) | The sample, and that $f$ is linear | At $w=\frac1n$, cuts at observations, $f=\frac12+x$ | Lean |
@@ -174,16 +174,20 @@ smaller order than $n^{-2/3}$ (Lean, [`oracle_floor`](../lean/Threshold/Enough.l
 
 ### Two halves
 
-**Theorem 4** (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md), [proof](../notes/one-sample-cic.md)). *Let $f$, the fits and their tolerance be as in part 1 of Theorem 2, with $n^{1/3}w\to c\in(0,\infty)$. Split the sample into two halves.
+**Theorem 4** (Lean, [`halves_match`](../lean/CountCurve/Halves.lean); [proof on paper](../notes/one-sample-cic.md)). *Let $f$, the fits and their tolerance be as in part 1 of Theorem 2, with $n^{1/3}w\to c\in(0,\infty)$. Split the sample into two halves.
 On each half fit the histograms with least width $2^{1/3}w$, within the same tolerance for that sample size. For $k$ bins on the full sample use the fits with about $2^{-1/3}k$ bins. Average their gaps between the score on the other half and the score on
 their own half, and multiply by $2^{-2/3}$. With this as the correction, the rule matches hindsight.*
+
+The Lean theorem allows two disjoint parts of any size $b\to\infty$, with least width $v$ and $b^{1/3}v\to c$. Its factor is $bv/(nw)$, which is $2^{-2/3}$ for two halves of an even sample. The number of bins $j$ on the parts
+must satisfy $|jv-kw|\le v$. All hypotheses hold for $f=\frac12+x$, $b=\lfloor n/2\rfloor$ and $w=(n+1)^{-1/3}$ (Lean, [`halves_example`](../lean/CountCurve/HalvesExists.lean)).
 
 * **Why.** The factors make the half sample look like the full one in units of $n^{-1/3}$. The average gap is exactly unbiased for a half sample
   (Lean, [`paired_mean`](../lean/HistogramAIC/Pairs.lean)).
 * **Round the least width** of the halves so that a whole number of bins fits. The limit does not need it, but at $n=262144$, with $f=\frac12+x$ and $w=n^{-1/3}$, the loss times $n^{2/3}$ is $1.21$ with
   rounding and $1.38$ without (Simulation, [table](../notes/one-sample-cic.md#rounding-the-block-width)).
 * **Average several splits.** At $n=884736$, one split loses 12 percent to hindsight, and seven splits 6 percent (Simulation, [table](../notes/one-sample-cic.md#one-sample-simulation)).
-* **Add equal bins** to the list, with correction $2k/n$. The rule then attains the smaller of the two limiting losses (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md), [proof](../notes/one-sample-cic.md#comparing-with-equal-bins)).
+* **Add equal bins** to the list, with correction $2k/n$. The rule then matches hindsight over the joint list (Lean, [`joint_match`](../lean/CountCurve/Joint.lean)). Both losses, times $nw$, tend to the smaller of the two limiting losses
+  (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md), [proof](../notes/one-sample-cic.md#comparing-with-equal-bins)).
 
 ### Without a smooth estimate
 
@@ -211,7 +215,8 @@ Correct the likelihood by the actual gap with this line in place of $f$.
 * With that price the correction also estimates the perfect one. Their ratio tends to one in mean, uniformly over $k$ between any two fixed multiples of $(n/\log n)^{1/3}$, which is the order of the
   best $k$ (Lean, [`cic_consistency`](../lean/HistogramAIC/LikelihoodCICConsistency.lean)).
 * The full RMG penalty, which uses no estimate of $f$, matches hindsight as well (Computer-assisted, [AI-refereed](../reviews/growing-count-cic-referee.md#rmg-at-width-one-over-n), [proof](../notes/likelihood-count.md#removing-the-count-cap)). It is much larger than the
-  perfect correction near the best $k$ (Paper, not refereed, [proof](../notes/likelihood-count.md#rmg-and-perfect-optimism)). So a rule can match hindsight with a wrong correction.
+  perfect correction near the best $k$. Let $d=(n/(\frac23\log n))^{1/3}$ and let $B/k^2$ be the leading term of the least bias of $k$ bins. The perfect correction divided by the RMG penalty tends to zero, uniformly over $cd\le k\le(2B)^{1/3}d$ for
+  every fixed $c>0$ (Lean, [`rmg_exceeds`](../lean/RmgGap/Main.lean); [proof on paper](../notes/likelihood-count.md#rmg-and-perfect-optimism)). That the $k$ chosen with the RMG penalty is $(2B)^{1/3}d$ to first order is not in Lean (Computer-assisted, as above). So a rule can match hindsight with a wrong correction.
 
 The notes do not show that the perfect correction itself matches hindsight in this setting.
 
@@ -234,11 +239,17 @@ noise, and a fit with few bins is too coarse. Only a different list of fits help
 
 **Widths of order $n^{-1/3}$.** Let $f$ be smooth and $n^{1/3}w\to c>0$. Both sides now have the rate $n^{-2/3}$.
 
-* The largest $k$ gives nearly equal bins of width $w$. So the perfect correction is never worse than those, to first order (Paper, [AI-refereed](../reviews/perfect-cic-referee.md)). Equal bins with
+* If $1/w$ is a whole number, the largest $k$ forces equal bins of width $w$ (Lean, [`even_unique`](../lean/CountCurve/Anchor.lean)). In general, if $kw$ is close to one, $k$ fitted bins have mean loss close to
+  $(1+\frac{c^3}{12}\int f'^2)/(nw)$ (Lean, [`top_mean`](../lean/CountCurve/TopMean.lean)). That is also the mean loss of $\lfloor1/w\rfloor$ equal bins to first order (Lean, [`even_mean`](../lean/CountCurve/Leave.lean)).
+  So a choice of $k$ that matches hindsight, such as the perfect correction, is never worse than those equal bins, to first order
+  (Lean, [`match_le_even`](../lean/CountCurve/Leave.lean), for every positive nonconstant $C^1$ density). Equal bins with
   their own best width can still win. For $f=\frac12+x$ their advantage grows without bound as $c\to0$ (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md)).
 * At $n=262144$, $f=\frac12+x$ and cuts on a mesh of $w/4$, equal bins with $k$ chosen by the correction $2k/n$ have loss $0.93$ to $0.95$, times $n^{-2/3}$. Hindsight over the fitted
   histograms has $1.60$, $1.06$ and $0.81$ for $c=0.4$, $1$ and $2$ (Simulation, [table](../notes/one-sample-cic.md#one-sample-simulation)).
-* For $f=\frac12+x$ the largest $k$ is a strict local minimum of the limiting loss at every $c$, but a much smaller $k$ is better if $c\le\frac1{50}$ (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md),
+* For $f=\frac12+x$ there is a $c_0>0$ such that hindsight and the perfect correction avoid the largest $k$ whenever $c\le c_0$. For some $\rho>0$, with probability tending to one, every fit with at least $(1-\rho)/w$
+  bins loses at least $1/(4nw)$ more than hindsight, and the perfect correction takes fewer than $(1-\rho)/w$ bins (Lean, [`hindsight_leaves`](../lean/CountCurve/Avoid.lean),
+  [`match_leaves`](../lean/CountCurve/Avoid.lean), [`perfect_leaves`](../lean/CountCurve/Avoid.lean)). Lean gives no value for $c_0$.
+* For the same density the largest $k$ is a strict local minimum of the limiting loss at every $c$, but a much smaller $k$ is better if $c\le\frac1{50}$ (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md),
   [proof](../notes/count-optimism.md#does-perfect-cic-take-the-largest-count)). This extends to [$c\le\frac1{25}$](../notes/count-optimism.md#a-fixed-count-fraction-without-the-airy-estimate) (Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md)) and
   [$c\le\frac1{12}$](../notes/count-optimism.md#an-exclusion-through-one-twelfth) (Computer-assisted, [AI-refereed](../reviews/fixed-count-cic-referee.md)).
 

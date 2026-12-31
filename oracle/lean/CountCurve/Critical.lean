@@ -1,4 +1,5 @@
 import CountCurve.Envelope
+import CountCurve.Penalty
 
 /-! # From settled gaps to the regret of the choice
 
@@ -35,25 +36,6 @@ theorem unsettled_meas (h : H1Density f) (hw : 0 < w) (hc : Fits w τ c) (γ : N
   refine MeasurableSet.iUnion fun k => MeasurableSet.iUnion fun j => ?_
   exact (MeasurableSet.const _).inter (measurableSet_lt measurable_const
     (continuous_abs.measurable.comp ((((hg k).sub (hg j)).const_mul _).sub_const _)))
-
-private theorem cut_mean {μ : Measure (Fin n → ℝ)} [IsProbabilityMeasure μ] {Y : (Fin n → ℝ) → ℝ}
-    {A : Set (Fin n → ℝ)} (hA : MeasurableSet A) (hY : Integrable (fun X => Y X^2) μ) {t : ℝ}
-    (ht : 0 < t) (i : Integrable Y μ) :
-    ∫ X, A.indicator Y X ∂μ ≤ t*(∫ X, Y X^2 ∂μ) + μ.real A/t := by
-  have h1 : Integrable (A.indicator fun _ => 1/t) μ := (integrable_const _).indicator hA
-  have := integral_mono (i.indicator hA) ((hY.const_mul t).add h1) fun X => by
-    simp only [Pi.add_apply]
-    have p0 : 0 ≤ t*Y X^2 := by positivity
-    by_cases hX : X ∈ A
-    · rw [indicator_of_mem hX, indicator_of_mem hX]
-      have : 0 ≤ (t*Y X - 1)^2/t := by positivity
-      have e : (t*Y X - 1)^2/t = t*Y X^2 + 1/t - 2*Y X := by field_simp; ring
-      linarith [one_div_pos.mpr ht]
-    · rw [indicator_of_notMem hX, indicator_of_notMem hX, add_zero]; exact p0
-  simp only [Pi.add_apply] at this
-  rw [integral_add (hY.const_mul t) h1, integral_const_mul,
-    integral_indicator_const (1/t) hA, smul_eq_mul] at this
-  exact this.trans_eq (by ring)
 
 variable (H : Control f n w C a R Z) (h : H1Density f) (hC : 0 < C) (ha : 0 < a)
   (hs : Scale n w τ Λ) (hc : Fits w τ c)
@@ -154,89 +136,39 @@ theorem settled_regret (hK : PerfectChoice f c K) (hΛ : 0 ≤ Λ) {l₀ : ℝ} 
     n*w*(∫ X, listLoss f c (K X) X ∂sampleLaw f n - ∫ X, hindsight f c X ∂sampleLaw f n) ≤
       (2 + B*(2*C+3) + B^2*(2*C+2)/(a*l₀))*δ := by
   have := sampleLaw_prob h n
+  have := numbers_finite hs.pos
   have hw := hs.pos
   have hs0 : 0 < n*w := zero_lt_one.trans_le hs.one
   obtain ⟨m1, m2, m3, m4⟩ := env_moments H h hC hs
   obtain ⟨γ, hγ⟩ := hset
-  set U := unsettled f c γ δ (t^2) with hU
-  have hUm : MeasurableSet U := unsettled_meas h hw hc γ δ _
-  -- few bins mean a large loss
-  let V := {X | a*l₀/δ^2 ≤ B*env w Z X}
-  have hYm : Measurable (env w Z) := (H.meas.const_mul _).add_const 1
-  have hVm : MeasurableSet V := measurableSet_le measurable_const (hYm.const_mul B)
-  have hV : (sampleLaw f n).real V ≤ B*(2*C+2)*δ^2/(a*l₀) := by
-    have p : 0 < a*l₀/δ^2 := by positivity
-    have := mul_meas_ge_le_integral_of_nonneg (μ := sampleLaw f n) (ae_of_all _ fun X =>
-      mul_nonneg hB.le (zero_le_one.trans (env_ge H hs X))) (m1.const_mul B) (a*l₀/δ^2)
-    rw [integral_const_mul] at this
-    have h2 : a*l₀/δ^2*(sampleLaw f n).real V ≤ B*(2*C+2) := this.trans (by gcongr)
-    calc _ = (a*l₀/δ^2*(sampleLaw f n).real V)*(δ^2/(a*l₀)) := by field_simp
-      _ ≤ B*(2*C+2)*(δ^2/(a*l₀)) := by gcongr
-      _ = _ := by ring
-  have hUV : MeasurableSet (U ∪ V) := hUm.union hVm
-  obtain ⟨i1, i2⟩ := H.choice_int h hw hC ha hc hK hs.tol
-  have main : ∀ᵐ X ∂sampleLaw f n, n*w*(listLoss f c (K X) X - hindsight f c X) ≤
-      2*δ + B*(U ∪ V).indicator (env w Z) X := by
-    filter_upwards [hBX, H.all] with X h1 h2
-    obtain ⟨o, ho⟩ := hindsight_attained (f := f) (c := c) hw X (K X)
-    have hle := hindsight_le (f := f) (c := c) X (K X)
-    have h0 : 0 ≤ hindsight f c X := by rw [← ho]; exact histLoss_nonneg _ _ _
-    by_cases hX : X ∈ U ∪ V
-    · rw [indicator_of_mem hX]
-      nlinarith
-    rw [indicator_of_notMem hX, mul_zero, add_zero]
-    have hXU : X ∉ U := fun hx => hX (.inl hx)
-    have hXV : B*env w Z X < a*l₀/δ^2 := not_le.mp fun hx => hX (.inr hx)
-    have many : ∀ k : Numbers w, listLoss f c k X ≤ listLoss f c (K X) X → δ ≤ k*w := by
-      intro k hk
+  obtain ⟨i1, i2⟩ := H.choice_int h hw hC ha hc hK.meas hs.tol
+  have t2 : t^2 ≤ δ := by nlinarith
+  refine (list_regret (L := fun k => listLoss f c k) (z := fun k : Numbers w => k*w) (δ := δ)
+    (g := fun k X => gapOf f X (cutBins (c k X)) - meanGap f c k) (U := unsettled f c γ δ (t^2))
+    (t := 2*δ) (A := a*l₀/δ^2) hs0 (by positivity) (by positivity) hB hδ
+    (fun k X => histLoss_nonneg _ _ _) i1 i2 (fun X o => ?_) (env_ge H hs)
+    ((H.meas.const_mul _).add_const 1) m1 m2 m3 m4 hBX ?_ (hγ.trans (pow_le_pow_left₀ ht.le htδ 2))
+    fun X hX k j hk hj => ?_).trans (le_of_eq (by field_simp; ring))
+  · have := hK.best X o
+    unfold gapOf listLoss; linarith
+  · filter_upwards [H.all] with X h2 k hk
+    have hk0 : (0:ℝ) < (k:ℕ) := by exact_mod_cast k.2.1
+    have h3 := (h2 k (c k X) τ k.2.1 k.2.2 (hc.near k X)).2.1
+    have h4 : w^2/δ^2 ≤ 1/((k:ℕ):ℝ)^2 := by
+      rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul]
+      calc _ = ((k:ℕ)*w)^2 := by ring
+        _ ≤ δ^2 := pow_le_pow_left₀ (by positivity) hk.le 2
+    calc a*l₀/δ^2 ≤ a*(n*w*w^2)/δ^2 := by gcongr
+      _ = n*w*a*(w^2/δ^2) := by ring
+      _ ≤ n*w*a*(1/((k:ℕ):ℝ)^2) := by gcongr
+      _ = n*w*(a/((k:ℕ):ℝ)^2) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left h3 hs0.le
+  · have h3 : |n*w*(gapOf f X (cutBins (c k X)) - gapOf f X (cutBins (c j X))) - (γ k - γ j)| ≤
+        t^2 := by
       by_contra hlt
-      have hk0 : (0:ℝ) < (k:ℕ) := by exact_mod_cast k.2.1
-      have h3 := (h2 k (c k X) τ k.2.1 k.2.2 (hc.near k X)).2.1
-      have h4 : w^2/δ^2 ≤ 1/((k:ℕ):ℝ)^2 := by
-        rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul]
-        calc _ = ((k:ℕ)*w)^2 := by ring
-          _ ≤ δ^2 := pow_le_pow_left₀ (by positivity) (not_le.mp hlt).le 2
-      have h5 : a*l₀/δ^2 ≤ n*w*(a/((k:ℕ):ℝ)^2) := by
-        calc _ ≤ a*(n*w*w^2)/δ^2 := by gcongr
-          _ = n*w*a*(w^2/δ^2) := by ring
-          _ ≤ n*w*a*(1/((k:ℕ):ℝ)^2) := by gcongr
-          _ = _ := by ring
-      have h6 := mul_le_mul_of_nonneg_left (h3.trans hk) hs0.le
-      linarith
-    have k1 := many (K X) le_rfl
-    have k2 := many o (ho.trans_le hle)
-    have h3 : |n*w*(gapOf f X (cutBins (c (K X) X)) - gapOf f X (cutBins (c o X))) -
-        (γ (K X) - γ o)| ≤ t^2 := by
-      by_contra hlt
-      exact hXU ⟨K X, o, k1, k2, not_le.mp hlt⟩
-    have h4 := settled_mean H h hC hs hc hδ hΛ ht ht2 hM hγ (K X) o k1 k2
-    have h5 := mul_le_mul_of_nonneg_left (hK.best X o) hs0.le
-    rw [← ho]
-    have e : ∀ k, listLoss f c k X = score X (cutBins (c k X)) + (∫ x in (0:ℝ)..1, f x^2) +
-        gapOf f X (cutBins (c k X)) := fun k => by unfold gapOf listLoss; ring
-    rw [e, e]
-    rw [abs_le] at h3 h4
-    have t2 : t^2 ≤ δ := by nlinarith
-    nlinarith [h3.2, h4.1]
-  have i3 : Integrable (fun X => 2*δ + B*(U ∪ V).indicator (env w Z) X) (sampleLaw f n) :=
-    (integrable_const _).add ((m1.indicator hUV).const_mul B)
-  have h1 := integral_mono_ae ((i1.sub i2).const_mul (n*w)) i3 main
-  simp only [Pi.sub_apply] at h1
-  rw [integral_const_mul, integral_sub i1 i2, integral_add (integrable_const _)
-    ((m1.indicator hUV).const_mul B), integral_const_mul] at h1
-  simp only [integral_const, probReal_univ, one_smul] at h1
-  refine h1.trans ?_
-  have h2 := cut_mean hUV m2 hδ m1
-  have h3 : (sampleLaw f n).real (U ∪ V)/δ ≤ (1 + B*(2*C+2)/(a*l₀))*δ := by
-    rw [div_le_iff₀ hδ]
-    have h4 := (measureReal_union_le U V).trans (add_le_add hγ hV)
-    have h5 : t^2 ≤ δ^2 := pow_le_pow_left₀ ht.le htδ 2
-    refine h4.trans ((add_le_add_left h5 _).trans_eq (by ring))
-  have h4 : δ*(∫ X, env w Z X^2 ∂sampleLaw f n) ≤ δ*(2*C+2) := by gcongr
-  have h5 : B*(∫ X, (U ∪ V).indicator (env w Z) X ∂sampleLaw f n) ≤
-      B*(δ*(2*C+2) + (1 + B*(2*C+2)/(a*l₀))*δ) := by gcongr; linarith
-  calc _ ≤ 2*δ + B*(δ*(2*C+2) + (1 + B*(2*C+2)/(a*l₀))*δ) := by
-        rw [integral_const_mul]; linarith
-    _ = _ := by ring
+      exact hX ⟨k, j, hk, hj, not_le.mp hlt⟩
+    have h4 := settled_mean H h hC hs hc hδ hΛ ht ht2 hM hγ k j hk hj
+    rw [abs_le] at h3 h4 ⊢
+    constructor <;> linarith [h3.1, h3.2, h4.1, h4.2]
 
 end OracleCount.CountCurve

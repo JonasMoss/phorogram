@@ -438,3 +438,8 @@ globs = ["CountFits", "CountFits.+"]
 name = "BestWidth"
 srcDir = "oracle/lean"
 globs = ["BestWidth", "BestWidth.+"]
+
+[[lean_lib]]
+name = "RmgGap"
+srcDir = "oracle/lean"
+globs = ["RmgGap.+"]

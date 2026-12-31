@@ -60,7 +60,7 @@ theorem ratio_wide {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈
   refine tendsto_order.mpr ⟨fun b hb => ?_, fun b hb => ?_⟩
   · filter_upwards [good] with i ⟨_, h2, h3, h4⟩
     obtain ⟨R, Z, H⟩ := hctl (N i) h4 (w i) (hw i) h2 h3
-    obtain ⟨g1, g2⟩ := H.hindsight_ge h.h1 (hw i) hC ha (hc i) (hK i) (hτ i)
+    obtain ⟨g1, g2⟩ := H.hindsight_ge h.h1 (hw i) hC ha (hc i) (hK i).meas (hτ i)
     have hpos : 0 < meanHindsight f (c i) :=
       (mul_pos ha (pow_pos (hw i) 2)).trans_le g1
     exact hb.trans_le ((one_le_div hpos).mpr g2)
@@ -79,7 +79,7 @@ theorem ratio_wide {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈
   filter_upwards [good, hlim.eventually (gt_mem_nhds h1)] with i ⟨_, h5, h6, h7⟩ h8
   refine lt_of_le_of_lt ?_ h8
   obtain ⟨R, Z, H⟩ := hctl (N i) h7 (w i) (hw i) h5 h6
-  obtain ⟨g1, g2⟩ := H.hindsight_ge h.h1 (hw i) hC ha (hc i) (hK i) (hτ i)
+  obtain ⟨g1, g2⟩ := H.hindsight_ge h.h1 (hw i) hC ha (hc i) (hK i).meas (hτ i)
   have g3 := H.mean_le h.h1 (hw i) hC ha (hc i) (hK i) (hτ i) (by omega) he
   have hwi := hw i
   have hNi : (0:ℝ) < N i := by exact_mod_cast (show 0 < N i by omega)
