@@ -7,7 +7,7 @@ import ClosePair.Pair
 import Mathlib.Tactic
 
 /-! Audit of four short claims in the entries: a constant added to a pilot, the gap with fixed cuts,
-the likelihood loss with an empty bin, and the critical price in numbers. Run with
+the likelihood loss with an empty bin, and the numbers t₂ and t₄ for prices. Run with
 `lake env lean oracle/lean/SmallClaimsCheck.lean`. The examples use the density 1/2 + x. -/
 
 open MeasureTheory Set
@@ -19,10 +19,10 @@ noncomputable section
 #print axioms shift_exact
 #print axioms FactorFour.FixedCuts.gap_fixed
 #print axioms FactorFour.FixedCuts.gap_value
+#print axioms FactorFour.FixedCuts.aic_mean
 #print axioms mean_kl_top
 #print axioms price_two
 #print axioms price_four
-#print axioms critical_between
 
 theorem ramp_pos : ∀ x ∈ Icc (0:ℝ) 1, 0 < density x := fun x hx => by
   unfold density; linarith [hx.1]

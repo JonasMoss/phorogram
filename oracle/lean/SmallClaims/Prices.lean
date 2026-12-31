@@ -1,11 +1,10 @@
-import PricedTree.Main
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic
 
 /-! # The two bounds on the critical price in numbers
 
 `critical_price` puts the critical price between the solutions of t - 1 - log t = 2 log k for k = 2
-and k = 4. These are 3.69… and 5.47…, so the critical price lies between 3.69 and 5.48. -/
+and k = 4. These are 3.69… and 5.47…. -/
 
 open Real
 noncomputable section
@@ -65,13 +64,5 @@ theorem price_four {t : ℝ} (ht : 1 < t) (h : t - 1 - log t = 2*log 4) : 5.47 <
   rw [← h] at a b
   exact ⟨(lt_of_price ht.le a).resolve_right (by norm_num),
     (lt_of_price (by norm_num) b).resolve_right (not_lt.2 ht.le)⟩
-
-/-- **The critical price in numbers.** The expected gain is bounded exactly at prices of at least a
-number between 3.69 and 5.48. -/
-theorem critical_between : 3.69 < PricedTree.critical ∧ PricedTree.critical < 5.48 := by
-  obtain ⟨a, ⟨ha, ha'⟩, -⟩ := PricedTree.exists_price (c := 2*log 2) (by positivity)
-  obtain ⟨b, ⟨hb, hb'⟩, -⟩ := PricedTree.exists_price (c := 2*log 4) (by positivity)
-  obtain ⟨h1, h2, -⟩ := PricedTree.critical_price ha ha' hb hb'
-  exact ⟨(price_two ha ha').1.trans_le h1, h2.trans_lt (price_four hb hb').2⟩
 
 end OracleCount.SmallClaims

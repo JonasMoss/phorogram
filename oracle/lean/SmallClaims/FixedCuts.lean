@@ -6,7 +6,8 @@ import Mathlib.Tactic
 
 If the cuts of a histogram do not depend on the sample, the expected gap between test and training
 score is exactly twice the extra loss caused by fitting the heights (`gap_fixed`). It is twice the
-sum of m(1-m)/(n l) over the bins, with m the mass and l the length of a bin (`gap_value`). -/
+sum of m(1-m)/(n l) over the bins, with m the mass and l the length of a bin (`gap_value`). The mean of AIC's
+correction is 1 - 1/n times this (`aic_mean`). -/
 
 open MeasureTheory Set
 noncomputable section
@@ -69,6 +70,51 @@ theorem gap_value (hf : Density f) (hw : 0 < w) (hs : s ∈ Cuts k w) (hn : 0 < 
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [integral_div, hq i, mass_eq hf hw.le hs, F]
+  ring
+
+/-- AIC's correction for least squares, computed from the sample. -/
+def aic (X : Fin n → ℝ) (s : Fin (k+1) → ℝ) : ℝ :=
+  2 / n * ∑ i, freq X s i * (1 - freq X s i) / width s i
+
+/-- **AIC is right for fixed cuts**, up to the factor 1 - 1/n. -/
+theorem aic_mean (hf : Density f) (hw : 0 < w) (hs : s ∈ Cuts k w) (hn : 0 < n) :
+    ∫ X : Fin n → ℝ, aic X s ∂sampleLaw f n = (1 - 1/n) * meanGap (n := n) f (fun _ => s) := by
+  have hn' : (n:ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+  have := hf.prob
+  have hD := hf.h1.dens
+  have hi (i : Fin k) : Integrable (fun X : Fin n → ℝ => freq X s i) (sampleLaw f n) := by
+    simp only [freq_cdf hw.le hs]
+    exact (left_int hf _).sub (left_int hf _)
+  have hm (i : Fin k) : (∫ X : Fin n → ℝ, freq X s i ∂sampleLaw f n) = mass f s i := by
+    simp only [freq_cdf hw.le hs]
+    rw [integral_sub (left_int hf _) (left_int hf _), left_mean hf hn (mem01 hw.le hs _),
+      left_mean hf hn (mem01 hw.le hs _), mass_eq hf hw.le hs]
+  have e (i : Fin k) (X : Fin n → ℝ) : (freq X s i - mass f s i)^2 =
+      massErr (ext f) X (s i.castSucc) (s i.succ)^2 := by
+    rw [mass_eq hf hw.le hs]; rfl
+  have hle (i : Fin k) := mono hw.le hs (Fin.castSucc_le_succ i)
+  have hv (i : Fin k) := (hD.mass_var (n := n) hn (mem01 hw.le hs i.castSucc).1 (hle i)
+    (mem01 hw.le hs i.succ).2).1
+  have hq (i : Fin k) := mass_var_eq hD hn (mem01 hw.le hs i.castSucc).1 (hle i)
+    (mem01 hw.le hs i.succ).2
+  simp only [hf.h1.law_ext, ← e] at hv hq
+  have e2 (i : Fin k) (X : Fin n → ℝ) : freq X s i * (1 - freq X s i) / width s i =
+      ((1 - 2*mass f s i) * freq X s i + mass f s i^2 - (freq X s i - mass f s i)^2) / width s i := by
+    ring
+  have h1 (i : Fin k) : Integrable (fun X : Fin n → ℝ => (1 - 2*mass f s i) * freq X s i +
+      mass f s i^2) (sampleLaw f n) := ((hi i).const_mul (1 - 2*mass f s i)).add (integrable_const (mass f s i^2))
+  have h2 (i : Fin k) : Integrable (fun X : Fin n → ℝ => ((1 - 2*mass f s i) * freq X s i +
+      mass f s i^2 - (freq X s i - mass f s i)^2) / width s i) (sampleLaw f n) :=
+    ((h1 i).sub (hv i)).div_const (width s i)
+  rw [gap_value hf hw hs hn]
+  simp only [aic, e2]
+  rw [integral_const_mul, integral_finsetSum _ fun i _ => h2 i]
+  have key : ∀ A B c d : ℝ, A = d * B → c * A = d * (c * B) := fun A B c d h => by rw [h]; ring
+  refine key _ _ _ _ ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [integral_div, integral_sub (h1 i) (hv i), integral_add ((hi i).const_mul _) (integrable_const _),
+    integral_const_mul, hm i, hq i, integral_const, probReal_univ, one_smul, mass_eq hf hw.le hs, F]
   ring
 
 end OracleCount.FactorFour.FixedCuts

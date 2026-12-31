@@ -6,7 +6,7 @@
 
 For each number of bins $k$, let the data place the cuts: take the histogram with $k$ bins that fits best, among all
 with bins of width at least $w$. Then choose $k$. The fit improves with $k$ even when the density estimate gets worse, so
-the training score needs a correction. AIC adds one that is right when the cuts are fixed in advance. Here they are
+the training score needs a correction. AIC adds one that is right when the cuts are fixed in advance (Lean, [`aic_mean`](../lean/SmallClaims/FixedCuts.lean): its mean is $1-\frac1n$ times the exact gap, for least squares). Here they are
 chosen from the same data, and the correction has to be larger.
 
 Call the exact expected gap between test and training score the **perfect correction**. It is what AIC would add
