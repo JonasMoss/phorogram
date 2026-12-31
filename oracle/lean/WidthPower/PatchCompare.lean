@@ -52,15 +52,16 @@ theorem refines_cuts {e : ℝ × ℝ} (hr : Refines C E) (hE : FreePartition E) 
 def score (a p : ℝ) (X : Fin n → ℝ) (e : ℝ × ℝ) :=
   n*((e.2-e.1)*phi a (sampleHeight X e.1 e.2)) - p*(sampleHeight X e.1 e.2^a*(1-sampleMass X e.1 e.2))
 
-/-- Loss, energy, noise and price of a partition. -/
-def burden (f : ℝ → ℝ) (X : Fin n → ℝ) (E : Bins) (p w y U : ℝ) :=
-  n*(2*(∫ x in (0:ℝ)..1, (ext f x-histogram X E x)^2) + 4*w^2*h1Energy f + 12*y) + p*U/w
+/-- Loss, energy, noise and price of a partition between two cuts. -/
+def burden (f : ℝ → ℝ) (X : Fin n → ℝ) (E : Bins) (p w y U s t : ℝ) :=
+  n*(2*(∫ x in s..t, (ext f x-histogram X E x)^2) + 4*w^2*h1Energy f + 12*y) + p*U/w
 
 /-- On each bin the score for the power a is a multiple of the least squares score, plus a term
 common to all partitions, plus κ times an amount whose sum over the bins is bounded. -/
 theorem bin_compare (hf : H1Density f) (hn : 0 < n) (hw : 0 < w) (hp : 0 ≤ p)
     (hE : Valid w E) (hU₀ : 0 ≤ U₀) (hy : NoiseBound f w univ X y) :
-    ∃ β : ℝ × ℝ → ℝ, (∀ e ∈ E, 0 ≤ β e) ∧ ∑ e ∈ E, β e ≤ burden f X E p w y U₀ ∧
+    ∃ β : ℝ × ℝ → ℝ, (∀ e ∈ E, 0 ≤ β e) ∧ (∀ s t, 0 ≤ s → s < t → t ≤ 1 → HasCuts {s,t} E →
+        ∑ e ∈ children E (s,t), β e ≤ burden f X E p w y U₀ s t) ∧
       ∀ e ∈ E, ∀ a v κ L U : ℝ, Band a v κ L U → U ≤ U₀ → (∀ x ∈ Icc e.1 e.2, ext f x ∈ Icc L U) →
         sampleHeight X e.1 e.2 ∈ Icc L U →
         |common a v L U (ext f) X e.2-common a v L U (ext f) X e.1 -
@@ -89,15 +90,6 @@ theorem bin_compare (hf : H1Density f) (hn : 0 < n) (hw : 0 < w) (hp : 0 ≤ p)
   have hG (c) : 0 ≤ G c := by unfold G; positivity
   let β := fun e : ℝ × ℝ => n*(2*(∫ x in e.1..e.2, (ext f x-histogram X E x)^2) +
     4*w^2*(∫ x in e.1..e.2, g₀ x^2) + 12*∑ c ∈ children C e, G c) + p*U₀/w*(e.2-e.1)
-  have hu : FreePartition ({(0,1)} : Bins) := (unit_partition (G := 1) (by decide)).free
-  have hl2 (F : ℝ × ℝ → ℝ) : ∑ e ∈ children E (0,1), F e = ∑ e ∈ E, F e := by
-    rw [children_unit hE.1]
-  have h01 : HasCuts {(0:ℝ),1} E := by
-    intro z hz e he
-    obtain ⟨h2,h3,h4⟩ := hE.1.proper e he
-    rcases Finset.mem_insert.mp hz with rfl|h
-    · exact .inr h2
-    · rw [Finset.mem_singleton.mp h]; exact .inl h4
   refine ⟨β,fun e he => ?_,?_,?_⟩
   · have h3 := (hE.1.proper e he).2.1.le
     have q1 := intervalIntegral.integral_nonneg_of_forall (μ := volume) h3
@@ -108,20 +100,30 @@ theorem bin_compare (hf : H1Density f) (hn : 0 < n) (hw : 0 < w) (hp : 0 ≤ p)
     have q4 := sub_nonneg.mpr h3
     unfold β
     positivity
-  · unfold β
+  · intro s t h0 hst h1 hz
+    unfold β
     rw [Finset.sum_add_distrib,← Finset.mul_sum,← Finset.mul_sum,Finset.sum_add_distrib,
       Finset.sum_add_distrib,← Finset.mul_sum,← Finset.mul_sum,← Finset.mul_sum]
-    have r1 := sum_children_interval hE.1 h01 le_rfl zero_le_one le_rfl
-      (hE.1.integrate X (fun c x => (ext f x-c)^2)
-        (fun _ => (hd.cont.sub continuous_const).pow 2)).1
-    have r2 := sum_children_interval hE.1 h01 le_rfl zero_le_one le_rfl (hd.sq 0 1)
-    have r3 := telescope hE.1 h01 le_rfl zero_lt_one le_rfl id
-    rw [hl2] at r1 r2 r3
+    have r1 := sum_children_interval hE.1 hz h0 hst.le h1
+      ((hE.1.integrate X (fun c x => (ext f x-c)^2)
+        (fun _ => (hd.cont.sub continuous_const).pow 2)).1.mono_set (by
+          rw [uIcc_of_le hst.le,uIcc_of_le zero_le_one]; exact Icc_subset_Icc h0 h1))
+    have r2 := sum_children_interval hE.1 hz h0 hst.le h1 (hd.sq s t)
+    have r3 := telescope hE.1 hz h0 hst h1 id
     simp only [id] at r3
-    rw [r1,r2,r3,hr.sum_children hE.1 hC.1]
-    unfold burden h1Energy derivativeEnergy
-    have : ∑ e ∈ C, G e ≤ y := hnoise
-    rw [sub_zero,mul_one]
+    rw [r1,r2,r3]
+    have r4 : (∫ x in s..t, g₀ x^2) ≤ h1Energy f := by
+      unfold h1Energy derivativeEnergy
+      exact intervalIntegral.integral_mono_interval h0 hst.le h1 (ae_of_all _ fun _ => sq_nonneg _)
+        (hd.sq 0 1)
+    have r5 : ∑ e ∈ children E (s,t), ∑ c ∈ children C e, G c ≤ y := by
+      refine (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun _ _ _ =>
+        Finset.sum_nonneg fun c _ => hG c).trans ?_
+      rw [hr.sum_children hE.1 hC.1]
+      exact hnoise
+    have r6 : p*U₀/w*(t-s) ≤ p*U₀/w := mul_le_of_le_one_right (by positivity) (by linarith)
+    change n*(2*(∫ x in s..t, (ext f x-histogram X E x)^2) + 4*w^2*(∫ x in s..t, g₀ x^2) + _) + _ ≤ _
+    unfold burden
     gcongr
   intro e heE a v κ L U h hUU hb hg
   obtain ⟨h2,h3,h4⟩ := hE.1.proper e heE

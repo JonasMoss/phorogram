@@ -75,7 +75,7 @@ theorem cuts_pair (h1 : HasCuts {s} E) (h2 : HasCuts {t} E) : HasCuts {s,t} E :=
 
 /-- The bins of D between two grid points satisfy the exchange inequality for the power a.
 Dividing each cell by its own weight gives nearly the exchange inequality of least squares. -/
-theorem splice {v L U : ℕ → ℝ} {lam : ℝ} (hm : Mesh z k) (hlam : 0 < lam) (hU₀ : 0 ≤ U₀)
+theorem splice {v L U : ℕ → ℝ} {lam : ℝ} (hm : Mesh z k) (hk : 0 < k) (hlam : 0 < lam) (hU₀ : 0 ≤ U₀)
     (hb : ∀ i < k, Band a (v i) κ (L i) (U i) ∧ U i ≤ U₀ ∧ lam ≤ v i^(a-1))
     (hκ : 0 ≤ κ) (hf : H1Density f) (hn : 0 < n) (hw : 0 < w) (hp : 0 ≤ p) (hΔ : 0 ≤ Δ)
     (hD : NearMax w Δ (criterion a p X) D) (hA : NearMax w Δ' (criterion 1 p X) A)
@@ -84,7 +84,8 @@ theorem splice {v L U : ℕ → ℝ} {lam : ℝ} (hm : Mesh z k) (hlam : 0 < lam
     (hhD : ∀ i < k, ∀ e ∈ children D (z i,z (i+1)), sampleHeight X e.1 e.2 ∈ Icc (L i) (U i))
     (hhA : ∀ i < k, ∀ e ∈ children A (z i,z (i+1)), sampleHeight X e.1 e.2 ∈ Icc (L i) (U i))
     (hy : NoiseBound f w univ X y) :
-    ∃ F, NearMax w (Δ' + (k*Δ + κ*(burden f X A p w y U₀+burden f X D p w y U₀))/lam)
+    ∃ F, NearMax w (Δ' + (k*Δ + κ*(burden f X A p w y U₀ (z 0) (z k)+
+        burden f X D p w y U₀ (z 0) (z k)))/lam)
         (criterion 1 p X) F ∧ ∀ x ∈ Ico (z 0) (z k), histogram X F x = histogram X D x := by
   classical
   obtain ⟨βA,hA0,hAs,hAb⟩ := bin_compare hf hn hw hp hA.valid hU₀ hy
@@ -138,10 +139,10 @@ theorem splice {v L U : ℕ → ℝ} {lam : ℝ} (hm : Mesh z k) (hlam : 0 < lam
   simp only [S,T] at total
   rw [mesh_sum hm hA.valid.1 hzA,mesh_sum hm hD.valid.1 hzD,mesh_sum hm hA.valid.1 hzA,
     mesh_sum hm hD.valid.1 hzD] at total
-  have sub {E : Bins} {β : ℝ × ℝ → ℝ} (h : ∀ e ∈ E, 0 ≤ β e) :
-      ∑ e ∈ children E (z 0,z k), β e ≤ ∑ e ∈ E, β e :=
-    Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun e he _ => h e he
-  have h6 := mul_le_mul_of_nonneg_left (add_le_add ((sub hA0).trans hAs) ((sub hD0).trans hDs)) hκ
+  have hzz : z 0 < z k := (hm.step 0 hk).trans_le (hm.mono (by omega) le_rfl)
+  have sA := hAs _ _ hm.zero hzz hm.one h0k
+  have sD := hDs _ _ hm.zero hzz hm.one (cuts_pair (hzD 0 (Nat.zero_le _)) (hzD k le_rfl))
+  have h6 := mul_le_mul_of_nonneg_left (add_le_add sA sD) hκ
   refine ⟨F,⟨hF,fun B hB => ?_⟩,hFh X⟩
   have h3 := hA.bound B hB
   have h4 : criterion 1 p X F = criterion 1 p X A - (∑ e ∈ children A (z 0,z k), score 1 p X e) +
