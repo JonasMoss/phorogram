@@ -366,6 +366,10 @@ name = "FactorFour"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "CutLaw"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "AttainmentExample"
 srcDir = "oracle/lean"
 
