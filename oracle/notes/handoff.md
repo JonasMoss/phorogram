@@ -8,7 +8,7 @@ Work left half done by single agents is listed in [HANDOFFS.md](../../HANDOFFS.m
 
 1. [Main theorems](main-theorems.md): the results on one page, with what they assume and where they stop.
 2. [COUNT-LEAN.md](../COUNT-LEAN.md) and [INTRINSIC-LEAN.md](../INTRINSIC-LEAN.md): what is proved in Lean, under which name, and how to check it.
-3. [Tree histograms](tree-histograms.md): one page on recursive partitions.
+3. [How much freedom does hindsight need?](../entries/freedom.md): limits on information, on changes of bin width and on cuts.
 
 Run Lake at the root of the repository, simulations from `oracle/`, and TeX from `oracle/note/`.
 

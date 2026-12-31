@@ -2,7 +2,7 @@
 
 See [the information threshold theorem](information-theorem.md) for the main statement, proof dependencies and open questions.
 
-Working proof and literature map. The argument below is a mathematical draft, not Lean-checked or a claim of priority. The normalization is that of [the manuscript](../note/histograms.tex), equations labelled loss and brownian. Take iid observations on [0,1] and a density $f\in H^1[0,1]$. Write $J=\int |ff'|^{2/3}$.
+Working proof and literature map. The argument below is a mathematical draft, not a claim of priority. The bound is now a case of [`translated_haar`](../lean/HaarRisk/TranslatedHaar.lean) in Lean, which allows the best shift of the grid. The upper bound $C<0.621$ is superseded by [the constant](../entries/oracle-loss.md#1-the-least-loss). The normalization is that of [the manuscript](../note/histograms.tex), equations labelled loss and brownian. Take iid observations on [0,1] and a density $f\in H^1[0,1]$. Write $J=\int |ff'|^{2/3}$.
 
 ## Two freedoms
 

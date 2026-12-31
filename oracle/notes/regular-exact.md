@@ -220,4 +220,11 @@ which is $\gamma_n$ times a factor tending to infinity. So also $P(\hat m=\tilde
 - [check_exact.py](../sim/regular/exact/check_exact.py). $c_*/\|f\|^2$ (over $\kappa<60$) is $0.250$ for Beta(2,2) and $0.239$ for the tent. For the tent with kink at $0.37$, $2|a(m)-\mathrm{median}|$ over $\sqrt V/\sqrt{\log n}$, for 41 grids with $|k|\le60$: median $0.105,0.076,0.020$ and maximum $2.7,0.22,0.08$ at $m_0=100,300,1000$.
 - The same script, Theorem E with one wave, $\gamma=N^{-0.3}$: the dip of the risk at $m=N$ is $0.34,0.38,0.44$ times $\gamma_n$ at $N=100,300,1000$, and that of the deterministic part of the criterion is $0.003,0.001,0.000$.
 
-- [exact.py](../sim/regular/exact/exact.py): share of samples with $\hat m=\tilde m$, in the [table here](regular-conjectures.md).
+- [exact.py](../sim/regular/exact/exact.py), counts from a Brownian bridge, 100 to 400 samples. Share of samples in which the rule picks exactly the number of bins with least loss, and mean extra loss over $\gamma_n$:
+
+| density | $m_0$ | spline, $\frac12n^{1/4}$ cells | spline, $n^{1/4}$ cells | biased cross-validation |
+|---|---|---|---|---|
+| Beta(2,2) | 100 | 0.83, 0.007 | 0.79, 0.014 | 0.45, 0.110 |
+| Beta(2,2) | 300 | 0.90, 0.003 | 0.81, 0.007 | 0.41, 0.095 |
+| Beta(2,2) | 1000 | 0.93, 0.001 | 0.87, 0.003 | 0.50, 0.068 |
+| tent, kink at 0.37 | 300 | 0.54, 0.064 | 0.62, 0.034 | 0.44, 0.087 |
