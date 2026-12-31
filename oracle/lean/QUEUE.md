@@ -12,7 +12,7 @@ IDs starting with B, T, G, C, A and W stand for the entries. F, D and Z are the 
 
 **The rule.** Every claim in the entries should be in Lean in the end, except perhaps bounds that rest on large numerical searches. When a row is done, delete it here and put the declaration in the entry. When a row turns out to be wrong or much harder, say so here.
 
-**Running now.** T2, T7b, T12 and T6; W1b, W9, A2 and W3; B8, B12 and B13; G9, T8, G11b and G2b. Done so far: T5, T3b, T3, W1, W2b, most of A2, B5, C7, the lowest range of C6, T2 for samples, B3, B4, most of C4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2 and A1.
+**Running now.** T2, T7b, T12 and T6; W1b, W9, A2 and W3; B8, B12 and B13; G10, T9 and G12. Done so far: G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, most of A2, B5, C7, the lowest range of C6, T2 for samples, B3, B4, most of C4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2 and A1.
 
 ## Shared machinery
 
@@ -24,7 +24,7 @@ IDs starting with B, T, G, C, A and W stand for the entries. F, D and Z are the 
 | A Brownian local limit for several fitted cuts | (**built**, [`factor_four_log`](FactorFour/LikeMain.lean)) F3 | [`cube_root_correction`](HistogramAIC/Calibration.lean) |
 | The loss curve at an exact number of bins (**built** for differences of gaps; the limits of the scores and the loss are not) | B8, B13, B6 | [`perfect_matches`](CountCurve/Main.lean), [`Profile.support`](CountCurve/CurveEnds.lean) |
 | The constant C as a Brownian limit (**built**) | C4, T9 | [`sharpC_brownian`](BrownianC/Main.lean) |
-| Renewal for random cuts | G9, G10, T8, T9 | [`renewal_limit`](OneCut/Renewal.lean) |
+| Renewal for random cuts (**built** for cuts independent of the noise) | G10, T9 | [`random_cuts_constant`](RandomCuts/Main.lean) |
 | Scans at the Poisson scale, with clusters of short bins | B6, B9, B10 | [`exceptional_levels`](HistogramAIC/ClusterScale.lean) |
 
 ## Group 1: do these first
@@ -60,12 +60,12 @@ B9 and B10 wait for B6, which is in group 4.
 | B13 | [bin-number](../entries/bin-number.md) §5, last bound **Computer-assisted** | At fixed relative width the largest number of bins gives equal bins, and hindsight avoids it for c up to 1/12. | [`count_bound`](HistogramAIC/CountRange.lean), [`fixed_bound`](HistogramAIC/CountRange.lean) | The curve near its end; an Airy estimate for the last bound. | L | none |
 | T6 | [fitted-trees](../entries/fitted-trees.md) §3 | Likelihood with a high price needs no floor. | [`poisson_occTest`](HaarRisk/Occupancy.lean) | Likelihood tails in very short bins. | L | none |
 | T7c | [fitted-trees](../entries/fitted-trees.md) §3 | The usual rate above the critical price, failure below it. | [`mean_subadditive`](Penalised/Mean.lean) | Gaussian concentration and transfer to samples. | L | none |
-| T9 | [fitted-trees](../entries/fitted-trees.md) §4 | One limit constant for each M, strictly above the best partition. | [`converge`](Patterns/Renewal.lean) | Renewal for cuts that depend on the noise. | L | G9 |
+| T9 | [fitted-trees](../entries/fitted-trees.md) §4 | One limit constant for each M, strictly above the best partition. | [`converge`](Patterns/Renewal.lean) | Renewal for cuts that depend on the noise. | L | none |
 | T10 | [fitted-trees](../entries/fitted-trees.md) §4 | Cuts kept away from the ends lose of order √ε (reports not kept). | Nothing direct | Recover the written proof, then the end estimate. | L | none |
 | T13 | [fitted-trees](../entries/fitted-trees.md) §5, **Computer-assisted** | CART in blocks costs at least 3.020 at any depth. | [`two_steps`](HaarRisk/CartTwo.lean), [`tubes`](HaarRisk/CartTwo.lean) | The expectation bounds, now inputs. | L | T12 |
 | G6 | [greedy](../entries/greedy.md) §4, Theorem 4, "only if" | Without the right starts the constant is not reached. | [`common_generation_iff`](Greedy/Starts.lean) | A strict lower bound for one shared generation. | L | none |
 | G7 | [greedy](../entries/greedy.md) §4 | The same for other densities, through local lines. | [`sharp_with_one`](Greedy/Theorem.lean) | Blocks and the change between them. | L | none |
-| G10 | [greedy](../entries/greedy.md) §5, Theorem 5 | The constant for M candidates holds for samples. | [`exists_classicalKMT`](HaarRisk/PaperKmt.lean) | Coupling inside a random tree. | L | G9 |
+| G10 | [greedy](../entries/greedy.md) §5, Theorem 5 | The constant for M candidates holds for samples. | [`exists_classicalKMT`](HaarRisk/PaperKmt.lean) | Coupling inside a random tree. | L | none |
 | C4 | [oracle-loss](../entries/oracle-loss.md) §1 | C > 0.11826. Lean has 0.1131 < C < 0.32509, and the factor 4.046 to 19.72. The sharper bound also gives c > 0.01005 in §3, where Lean has [0.0094](SmallConstant/Main.lean). | [`sharpC_between`](BrownianRange/Main.lean), [`lower_bound`](BrownianRange/Lower.lean) | The joint law of a maximum with drift and its time, and time inversion for the two signs. | M | none |
 | C5 | [oracle-loss](../entries/oracle-loss.md) §3 | All menus share the sharp constant c. | [`menu_lower`](MenuLower/Main.lean) (some constant), [`menu_lower_of_gap`](MenuLower/Sharp.lean) (the step from a normal walk to histograms, with the same constant) | [`MenuGap c'`](MenuLower/Sharp.lean) for all c' below [`lawC`](PhiFinite/LawFinal.lean), a statement on normal walks only. [Lemma list](../notes/uneven-menus.md#11-theorem-1-in-lean), not started. | L | none |
 | C6 | [oracle-loss](../entries/oracle-loss.md) §3 | The orders in the menu size G, for G much larger than n^(1/3). | [`excess_order`](MenuLower/Order.lean) for G = λn^(1/3) with λ fixed, [`peak_prob`](MeshExcess/LowerEvent.lean) | Bounds uniform in G, on the sample itself. Not started. First [Theorem 2](../notes/many-knots-rate.md#5-the-lower-bound) for G ≤ n: redraw the points in a block given their number, then the geometry of [`gain`](MeshExcess/LowerGain.lean). Then [Theorem 1](../notes/many-knots-rate.md#3-rounding), then G ≥ n ([below](../notes/grid-excess-lower.md), [above](../notes/grid-excess-upper.md)). | L | none |
