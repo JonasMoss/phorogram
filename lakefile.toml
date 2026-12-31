@@ -338,6 +338,18 @@ name = "Penalised"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "WidthPower"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "WidthLog"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "ManyFits"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "PseudoRegular"
 srcDir = "oracle/lean"
 
