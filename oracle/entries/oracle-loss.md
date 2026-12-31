@@ -178,8 +178,11 @@ $$N(n)=\min\Bigl\{N:\ \inf_{\pi\text{ fixed}}\mathbb E_N\,L(H_\pi)\le\mathbb E_n
 Here $\mathbb E_n$ is the mean over samples of size $n$, and $f$ is known in both cases. The limit holds for every nonuniform $f\in H^1[0,1]$, since the integral cancels, and it equals $3/(4C^{3/2})>1$ (Lean).
 The bounds on $C$ give $4.046<3/(4C^{3/2})<18.45$ for this factor, so $N(n)/n$ lies in this range for all large $n$ (Lean, [`factor_between`](../lean/BrownianRange/Main.lean), [`hindsight_between`](../lean/BrownianRange/Main.lean)). The sharper bounds on $C$ give $6.45<3/(4C^{3/2})<10.45$ (Computer-assisted). The value 7.3 is a simulation estimate.
 
-*These bins* have length $(6f/(nf'^2))^{1/3}$, that is $r=6^{-1/3}$ everywhere (Paper, classical, Kogure). Equal bins of the best width have $r_*(\int f'^2)^{1/3}$ in place of
-$r_*\int(f|f'|)^{2/3}$, which is larger unless $f'^2/f$ is constant (Paper, classical). In numbers, the limit of $n^{2/3}$ times the mean loss is
+*These bins* have length $(6f/(nf'^2))^{1/3}$, that is $r=6^{-1/3}$ everywhere (classical, Kogure). Lean covers bins placed by a density
+$\rho\ge c>0$, about $xn^{1/3}$ of them with $x$ fixed. They have the best limit exactly when $f'^2=6f(x\rho)^3$ almost everywhere, which is this length
+([`kogure_attains`](../lean/FixedPlaces/Main.lean), [`only_kogure`](../lean/FixedPlaces/Main.lean)). So Lean has these bins when $f'^2/f$ is bounded away from zero, as for $\frac12+x$.
+The best number of equal bins has the limit $r_*(\int f'^2)^{1/3}$ for every $f\in H^1[0,1]$ (Lean, [`equal_limit`](../lean/FixedPlaces/Main.lean)). This is larger than
+$r_*\int(f|f'|)^{2/3}$ unless $f'^2=af$ for a constant $a$ (Lean, [`equal_best_iff`](../lean/FixedPlaces/Main.lean)), as for $3x^2$. In numbers, the limit of $n^{2/3}$ times the mean loss is
 
 | Bins | Chosen | $\frac12+x$ | $2x$ | $6x(1-x)$ |
 |:--|:--|--:|--:|--:|
