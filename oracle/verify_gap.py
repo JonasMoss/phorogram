@@ -436,6 +436,9 @@ def verify(tmp, pool, quick, jobs):
     builds = {"build " + stem: partial(run, "g++", "-std=c++17", "-O3", *options,
                                       stem + ".cpp", "-o", tmp / stem)
               for stem, options in flags.items()}
+    builds["build relaxed scan"] = partial(
+        run, "g++", "-std=c++17", "-O3", "-DRELAXED", "check-local-scan.cpp",
+        "-o", tmp / "relaxed-scan")
     batch(pool, {"entries": partial(run, PYTHON, ORACLE / "check_entries.py"), **builds})
 
     halves = tmp / "check-local-halves"
@@ -498,6 +501,8 @@ def verify(tmp, pool, quick, jobs):
         diagnostic=b"Interval paths and limited independence checks passed")
     tasks["common cut"] = partial(run, tmp / "check-local-scan",
                                   diagnostic=b"or at least 179868 " if quick else b"or at least 253020 ")
+    tasks["relaxed scan"] = partial(run, tmp / "relaxed-scan",
+                                    diagnostic=b"or at least 9370692 ")
     tasks["periodic repair"] = partial(
         run, PYTHON, "check-periodic-filter.py", *(["--check"] if quick else []),
         diagnostic=(b"Periodic repair checks passed" if quick else

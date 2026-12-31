@@ -174,6 +174,42 @@ def check_rate():
     assert gain > (F(".686")*a/3+a*a/6)*(1/H+1/(2*t))
 
 
+def check_labels():
+    """Contraction after the relaxed common-cut scan."""
+    def upper_exp(x):
+        assert 0 <= x <= 1
+        return sum(x**k/factorial(k) for k in range(12))+2*x**12/factorial(12)
+
+    h = H
+    d = F(17, 20)
+    gamma = 20*h
+    tau = F("0.04092")
+    assert tau**2 < h**3
+    # Tilted second moment and the uniform martingale moment bounds.
+    w = F("2.136")
+    assert 3+6*d*d+d**4 < w*w*(1+d*d)
+    k = 2*upper_exp(d*d)*(1+d*d)*w/(w+d)
+    sigma = F("2.85")
+    assert 3+k < sigma**2
+    assert 4+3*k+2*upper_exp(d*d)**3*(1+4*d*d) < 88
+    assert F("3.141")*F(".798")**2 > 2
+    assert F("3.141")*F("2.7") > 8
+    # Smooth by adding 625 centred normal summands.
+    n = 550**2
+    assert n+625 <= 551**2
+    assert n+625 < 624*F("2.7")**7
+    assert (88+F("1.596")*sigma**3)*7 < 9*12*sigma**2
+    u = 551*sigma
+    z = 32*tau*d
+    q = F("0.402")
+    assert u*F(".798")*(gamma+F(9,8)*z)+9*(gamma+z) < q*(tau*d*(n-31)+u*z/2)
+    p = F("0.0000093")
+    rate = F("0.0000016")
+    assert q*upper_exp(rate*(n+95))*p < p-2*rate
+    assert F("19.6")*upper_exp(rate*(n+95)) < 32
+    assert 32 < F(".0032")*exp_lower(rate*(5760000-47))
+
+
 def check_cap():
     qs = range(16, 33)
     t = root(H**3)[1]
@@ -252,6 +288,7 @@ if __name__ == "__main__":
     check_lattice()
     check_strip()
     check_rate()
+    check_labels()
     check_rounded_bridge()
     check_cap()
     check_negative()

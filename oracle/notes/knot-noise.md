@@ -12611,6 +12611,245 @@ eventual equality for the tail events. Thus the mean absolute
 error has rate $\rho$, even though the signed mean has a
 strictly faster rate.
 
+#### An explicit decay rate from two competing starts
+
+**Result (Computer-assisted).** In the continuous cell model put
+$\eta=1.6\cdot10^{-6}$. Then
+$$
+ \rho\le e^{-\eta},\qquad
+ |(b_{L+64}-b_L)-7.6P_G|<32e^{-\eta(L-47)}
+ \quad(L\ge47).
+$$
+Consequently at $L=5\,760\,000$ the error is below
+$0.0032$. At this length $b_{L+64}-b_L<6.624$ alone would
+give $P_G<0.872$. This is a much longer calculation than the
+[two tests at 944](#the-effect-of-a-rare-failure-on-the-whole-terminal-strip).
+It removes the need for a separate estimate of the common-cut
+probability. The finite inequality remains open. The
+[scan](../sim/homogeneous/check-local-scan.cpp) with
+`-DRELAXED` checks a local event, and the
+[constant check](../sim/homogeneous/check-finite-scores.py)
+uses rational inequalities. A second AI agent reviewed
+the proof and tested the label changes against direct
+path recursions. No human has read this.
+
+The common-cut test required every optimum to pass through
+a particular site. Here we first find a site through which
+all crossing paths can be rerouted at bounded cost. We can then
+control how often two starts still win different terminals
+by seeing how much one cut at a time can change the scores.
+
+**A relaxed scan.** Use the [95-site test](#a-quantitative-common-cut-bound)
+with $F=32$, but allow an extra 10 units of the raw cost on
+each ray. Add 10 to $T$ in the inequalities for $i<16$.
+Accordingly add 10 to the right side defining $15m$ and
+subtract 10 from the numerator defining $v_i$, before the
+factor $F$. Leave the tests at $i\ge16$ unchanged. A successful
+centre $z$ ensures that for endpoints at least 16 sites to
+either side, requiring a visit at $z$ reduces the optimal
+crossing score by at most $\gamma=20h=2.375$.
+
+Scan from the right using centres at offsets $47,49,51,\ldots$
+from the rightmost cell. Only even separations from 18 to 94
+can contribute to the dependent pair sum. At scale $2^{52}$
+the single probability lies between $82183103062$ and
+$82183103083$, and the new sum is at most $39941313129$.
+For the induction on first success replace 94 previous positions
+by 47 and $10^{-5}$ by $2\cdot10^{-5}$. The upper bound on the
+single probability is below $1.9\cdot10^{-5}$, with
+$1.9\cdot1.001<2$ and
+$(1-2\cdot10^{-5})^{-47}<1.001$. Thus in a scan extended
+indefinitely with independent cells, the number $J$ of failures
+before the first success satisfies
+$$
+ \Pr(J\ge j)\le(1-p)^j,\qquad p=9.3\cdot10^{-6}.
+$$
+The success uses a suffix of $95+2J$ cells, including all the
+tests already made. Its exact location can be determined from
+this suffix and its private draws.
+
+**Conditional competition.** Fix an initial block of cells with
+two specified starts reaching every site of its last strip.
+Fix also a terminal block ending at the rightmost cell, with
+a successful centre $z$ of the relaxed test. Leave
+$n=550^2$ independent cells between these blocks. For a fixed
+real charge $a$ on the first start, add $a$ to its score and label
+each of the last 32 terminals by its winning start, 1 or 2.
+Subtract $B(z,t)$ from
+the winning score at terminal $t$. These adjusted scores lie
+in a common interval of length $\gamma$. Indeed their values
+with a compulsory visit to $z$ are all the same, and the
+relaxed test bounds the loss. It suffices throughout to use
+almost every $a$ to avoid ties.
+
+Put $\tau=h^{3/2}$, $d=0.85$, $M=\gamma+32\tau d$. When both
+labels occur, define $F_*$ as the highest adjusted score among
+terminals of label 1 minus the highest among those of label 2.
+Otherwise put $F_*=M$ for label 1 alone, $-M$ for label 2 alone.
+At an intervening site $i$ increase the radius $R_i$ by $d$
+holding the standard increment $Z_i$ fixed, and write $F_*^{(i)}$
+for the result. Let $s_i(r)$ be $+1$ if the best charged prefix
+to $i$ with radius $r$ starts at 1, and $-1$ otherwise.
+Then
+$$
+ |F_*^{(i)}-F_*|=s_i(R_i+d)(F_*^{(i)}-F_*).
+$$
+In fact every path avoiding $i$ keeps its score. Any terminal
+whose winning score increases or whose label changes has the
+label of that new prefix. Its group's maximum cannot decrease,
+and the other group's maximum cannot increase. The same holds
+when the set of labels changes, by the choice of $M$.
+
+When both labels occur, follow a winning path to the terminal
+of highest adjusted score. Each intervening cut $i$ on it has
+weight $c_i$ equal to half the sum of the incident durations.
+Increasing its radius improves that terminal by at least
+$\tau c_i d$. This raises the new prefix label's group maximum
+by at least that amount if both labels remain, even if the
+terminal changed labels. If only one label remains, the change
+in $F_*$ has magnitude at least $32\tau d$. Moreover
+$\sum_i c_i\ge n-31$ over these cuts. With the first and last
+cuts at offsets $u,v$ from the respective ends of the intervening
+block, their incident exterior gaps are at least $u+1,v+1$,
+and $0\le u,v\le31$. The sum is therefore at least
+$n-1-u-v+(u+v+2)/2$. It follows that
+$$
+ \tau d(n-31)\Pr(\text{both labels occur})
+ \le\sum_i E|F_*^{(i)}-F_*|.
+$$
+
+**Comparing the martingale sum with a normal.** Reveal the
+intervening pairs $(Z_i,R_i)$ from left to right. Conditional on
+$Z_i$, the density of $R_i$ is $r e^{(Z_i^2-r^2)/2}$ above
+$|Z_i|$. Write $w_i$ for the density ratio of $R_i+d$ to $R_i$,
+evaluated at $R_i$. Explicitly,
+$$
+ w_i={\bf1}_{R_i\ge |Z_i|+d}\frac{R_i-d}{R_i}
+          \exp(dR_i-d^2/2).
+$$
+Changing variables gives
+$$
+ E|F_*^{(i)}-F_*|=E[T_i F_*],\qquad
+ T_i=w_i s_i(R_i)-s_i(R_i+d).
+$$
+The $T_i$ are martingale differences. The prefix rule is known
+given the previous pairs and $Z_i$, so the same change of
+variable gives conditional mean zero.
+
+Given the previous pairs alone, the conditional second and third
+absolute moments of $T_i$ are at most $\sigma^2$ and 88, with
+$\sigma=2.85$. Indeed use $|T_i|\le1+w_i$, $Ew_i=1$ and
+$$
+ E w_i^2=E\left[\frac{R}{R+d}e^{dR+d^2/2}\right]
+ \le 2e^{d^2}(1+d^2)\frac{v}{v+d},\quad
+ v=\sqrt{\frac{3+6d^2+d^4}{1+d^2}},
+ \qquad E w_i^3\le2e^{3d^2}(1+4d^2).
+$$
+For the first inequality integrate over the standard
+three-dimensional radius $R$. Completing the square gives
+$2e^{d^2} E[X^2 X_+/(X_++d)]$ with $X\sim N(d,1)$.
+Tilt by $X^2$, apply concavity to $u/(u+d)$ and bound the
+tilted mean of $X_+$ by $v$. For the last inequality the
+change of variable squares the expression inside the expectation
+for $E w_i^2$. Drop the squared fraction and complete the square.
+
+Put $S=\sum T_i$, $U=551\sigma$ and $G\sim N(0,1)$. For
+$f(x)=|x|$ or $f(x)=\max(U/2,|x|)$,
+$$
+ Ef(S)\le Ef(UG)+9.
+$$
+First add an independent centred normal of variance $625\sigma^2$,
+which increases the expectation by convexity. Replace the
+increments from last to first by independent $N(0,\sigma^2)$
+variables. With $j$ normal summands still beyond the current
+increment, including the initial 625, the smoothed test function
+is convex and its third derivative has absolute value at most
+$1/(2j\sigma^2)$. Indeed for the absolute value this uses
+$2\max_t|t|\varphi(t)<1/2$, and the second function averages
+two translates of the first. Taylor-expand to second order
+conditionally on the earlier pairs. The linear terms vanish
+and the second-order comparison favours the normal. The sum of
+the two remainder bounds over the replacements is at most
+$$
+ \frac{88+1.596\sigma^3}{12\sigma^2}
+ \sum_{j=625}^{624+n}\frac1j<9
+$$
+since the sum is below 7. The final normal has standard deviation
+at most $U$.
+
+Write $P$ for the conditional probability of both labels and
+$A=32\tau d$. Using $|F_*|\le\gamma$ on this event gives
+$$
+ \begin{aligned}
+ (\tau d(n-31)+AU/2)P
+ &\le \gamma E|S|+A E\max(U/2,|S|)\\
+ &\le 0.798U(\gamma+9A/8)+9(\gamma+A).
+ \end{aligned}
+$$
+Indeed $E[F_*S]\le \gamma E|S|+A E[|S|{\bf1}_{\rm one\ label}]$.
+Here $E|G|<0.798$, and integrating
+$\Pr(|G|\le t)\le0.798t$ up to $1/2$ pays for the maximum.
+Dividing by $\tau d$ before using $\tau>0.04092$ gives
+$P<0.402$. Integrating over $a$ gives at most $0.402$
+times the incoming range for the expected outgoing range of
+score differences. Indeed the set of charges giving both
+labels has length exactly the outgoing range, and lies inside
+the incoming interval by splitting at the last cut in the
+initial block.
+
+**Iteration.** For two fixed starts let $D_r$ denote the
+expected range of their complete-score differences over the
+last strip of an $r$-cell block. Start at length $r_0$ large
+enough that both starts reach every site of that strip. Use
+$r_0=79$ for starts in the first strip, or $112$ for 0 and 64.
+Set $D_u=D_{r_0}/0.402$ for $u<r_0$. Then
+$$
+ D_r\le0.402 E D_{r-n-95-2J}\qquad(r\ge r_0).
+$$
+For a first success leaving at least $r_0$ initial cells
+besides the $n$ intervening ones, condition on the suffix
+through that success. All previous cells remain independent
+of it, so apply the conditional contraction. If success comes
+too late, the outgoing range is at most the initial range
+at $r_0$. This failure event uses only tests fitting after
+the first $r_0+n$ cells, hence is independent of the first
+$r_0$ cells.
+
+Put $b=n+95$, $c=0.402$ and $\theta=p/2$. We claim
+$$
+ D_r\le D_{r_0} e^{-\eta(r-r_0-b)}
+ \qquad (r\ge r_0).
+$$
+This holds up to $r_0+b$ by monotonicity. For the induction
+step put $m=r-r_0-b>0$. The recursion and induction hypothesis
+bound $D_r$ by $D_{r_0}$ times the expectation of
+$$
+ f(2J),\qquad
+ f(x)=\begin{cases}
+ c e^{\eta b}e^{-\eta(m-x)},& x\le m,\\
+ 1,& x>m .
+ \end{cases}
+$$
+The checker gives $c e^{\eta b}\theta/(\theta-\eta)<1$.
+Thus $f$ is increasing. The scan tail shows that $2J$ is
+stochastically dominated by an exponential of rate $\theta$.
+Integrating against that law gives
+$$
+ E f(2J)\le
+ \frac{c e^{\eta b}\theta}{\theta-\eta}
+ (e^{-\eta m}-e^{-\theta m})+e^{-\theta m}
+ \le e^{-\eta m}.
+$$
+This proves the claim.
+
+Sum over adjacent starts in the first strip to bound
+$E A_r$ and take roots. For starts 0 and 64 use the
+[initial estimate](#the-cost-of-inserting-the-missing-start)
+$D_{112}<19.6$, $19.6 e^{\eta b}<32$ and $r=L+65$. Comparison with all later
+terminals and averaging as in the
+[finite-score argument](#two-ordinary-finite-scores)
+bounds the error by $D_r$ and gives the stated bound.
+
 #### All tilts from cell extrema
 
 **Theorem (Paper).** Both sides of [(EX)](#measuring-what-one-extra-interval-contributes)
@@ -25080,6 +25319,8 @@ in each section. Both modes also reproduce the
 [finite records](#learning-which-signs-to-remember) through
 three steps per floor. The [common-cut calculation](#a-quantitative-common-cut-bound)
 uses height mesh $1/32$ in Quick and $1/64$ in Full.
+Both modes repeat the [relaxed scan](#an-explicit-decay-rate-from-two-competing-starts)
+on mesh $1/32$.
 The [endpoint calculation](#integrating-the-endpoint-cells)
 uses grid 16 in Quick and adds grids 128 and 512 in Full.
 Both modes check the forced-cut repairs. Full also checks

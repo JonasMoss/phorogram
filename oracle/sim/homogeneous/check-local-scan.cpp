@@ -1,5 +1,6 @@
 // Deterministic certificate for the 95-cell common-cut test in knot-noise.md.
 // Compile with g++ -std=c++17 -O3 check-local-scan.cpp.
+// Add -DRELAXED for the terminal-label contraction estimate.
 #ifdef NDEBUG
 #error "assertions required"
 #endif
@@ -15,7 +16,11 @@ using I = int64_t;
 using Big = __int128_t;
 using Entry = uint32_t;
 #ifndef MESH
+#ifdef RELAXED
+#define MESH 32
+#else
 #define MESH 64
+#endif
 #endif
 constexpr int F = MESH; // reciprocal height spacing
 constexpr int left_end = -4*F, right_end = 7*F;
@@ -24,6 +29,12 @@ constexpr int R = 5*F/2; // discard a Gaussian at and beyond this distance
 constexpr I Q = 1LL<<32, S = 1LL<<52;
 constexpr I B = 16*153600;
 static_assert(F == 32 || F == 64);
+#ifdef RELAXED
+static_assert(F == 32);
+constexpr I SUB = 10*B*F;
+#else
+constexpr I SUB = 0;
+#endif
 using Row = array<I,N>;
 
 // B F times the unscaled cubic.
@@ -37,9 +48,9 @@ struct Test {
     bool build(int a, int e) {
         for (Gate& g : gate) g = {left_end, right_end};
         // m is chosen to give v_15 = e/F before rounding.
-        I m15 = 32*B*e - cubic(31) + cubic(16) + 15*cubic(16)/16;
+        I m15 = 32*B*e + SUB - cubic(31) + cubic(16) + 15*cubic(16)/16;
         for (int i=1; i<16; ++i) {
-            I c = cubic(31) - cubic(31-i) - i*cubic(16)/16;
+            I c = cubic(31) - cubic(31-i) - i*cubic(16)/16 - SUB;
             gate[i].l = max(1, up(15*c + i*m15, 15*B*(47-i)));
         }
         gate[16] = {a - F/8, a};
@@ -47,7 +58,7 @@ struct Test {
             gate[r].l = max(left_end,up(-I(F)*361*r*(2*r+1),153600));
         for (int i=1; i<16; ++i) {
             for (int r=i+16; r<=i+32; ++r) {
-                I cost = cubic(r-i) + i*cubic(16)/16 + (r+16-i)*B*gate[i].l;
+                I cost = SUB + cubic(r-i) + i*cubic(16)/16 + (r+16-i)*B*gate[i].l;
                 Gate& g = gate[r];
                 if (r<32) g.u = min(g.u,down(cost-cubic(r),B*i));
                 else g.l = max(g.l,up(cubic(16)+cubic(r-16)+r*B*a-cost,B*(16-i)));
@@ -236,9 +247,22 @@ int main() {
     for (int i=16;i<=47;++i) cout << ' ' << prefix[i];
     cout << '\n';
     Big sum=0;
+#ifdef RELAXED
+    for (int k=18;k<=94;k+=2)
+#else
     for (int k=17;k<=94;++k)
+#endif
         sum+=Big(prefix[min(k-1,47)])*half_hi;
     I pairs=I((sum*121+100*S-1)/(100*S));
+#ifdef RELAXED
+    assert(Big(p_hi)*100000<Big(S)*19/10);
+    assert(pairs>=0 && pairs<100000000000LL);
+    // (1-2*10^-5)^(-47) < 1.001 by the same Bernoulli inequality.
+    I beta=p_lo-(pairs*1001+999)/1000;
+    assert(p_lo>=82183103062LL && p_hi<=82183103083LL);
+    assert(pairs<=39941313129LL);
+    assert(Big(beta)*10000000>=Big(S)*93);
+#else
     assert(Big(p_hi)*1000000<S);
     assert(pairs>=0 && pairs<10000000000LL);
     I beta=p_lo-(pairs*1001+999)/1000;
@@ -248,6 +272,7 @@ int main() {
     } else {
         assert(Big(beta)*10000000000 >= Big(S)*1798);
     }
+#endif
     cout << "pairs " << pairs << "\nbeta " << beta
          << " or at least " << I(Big(beta)*1000000000000LL/S) << " * 10^-12\n";
 }
