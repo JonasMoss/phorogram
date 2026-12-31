@@ -22,7 +22,7 @@
 \raggedbottom
 \begin{document}
 \begin{center}
-{\small\color{ink}\textsc{Research draft \quad / \quad unrefereed}}\\[10pt]
+{\small\color{ink}\textsc{Research draft \quad / \quad refereed by an AI agent, no human has read it}}\\[10pt]
 {\LARGE\bfseries Pruning a histogram tree with and without\\[4pt] a minimum bin width}\\[8pt]
 {\large Fixed split fractions, empirical heights and a price per leaf}
 \end{center}
@@ -112,6 +112,7 @@ For likelihood write $B=\log(1/\eta)$. At $w_n=0$ the score is unbounded almost 
 \end{equation}
 Then the likelihood conclusion of Theorem~\ref{fine} holds for \emph{every} $Tw_n\to0$, including zero. This price is sufficient and conservative.
 \end{thm}
+In \eqref{high} the first condition follows from the second.
 
 For example $p=0.4$, $\lambda=12$, $\theta=0.4$ satisfy \eqref{high}.
 
@@ -283,7 +284,7 @@ For almost every $x$ with $a>0$, every sufficiently small ancestor of length $l$
 Reverse Fatou for fixed $L$ in \eqref{force}, followed by $L^2a^2 e^{-c_2L^3a^2}\le C/L$, proves a limiting error $O(1/L)$.
 
 \paragraph{A refinement for positive scaled floors.}
-The deterministic cap alone would charge $O(L)$ per stopped block even at flat points. First consider $t(x)\ge\tc$ on the flat set. For fixed $L$ the local convergence below gives a forced cost $o(L)$ there as $L$ grows by the pure-noise result. On the set $a>0$ use Cauchy--Schwarz with \eqref{noiseineq} and the cap to bound the additional contribution by $C\int_{\{a>0\}}\PP(x\in S)^{1/2}\dd$, which vanishes in the iterated limit. More generally, where $a=0$ and $t(x)<\tc$, stopping can also be excluded at large $L$. We detail this point because large ancestors may be exactly flat.
+The deterministic cap alone would charge $O(L)$ per stopped block even at flat points. First consider $t(x)\ge\tc$ on the flat set. For fixed $L$ the local convergence below gives a forced cost $o(L)$ there as $L$ grows by the pure-noise result. On the set $a>0$ use Cauchy--Schwarz with \eqref{noiseineq} and the cap to bound the additional noise contribution by $C\int_{\{a>0\}}\PP(x\in S)^{1/2}\dd$, which vanishes in the iterated limit. The bias contributes at most $CL^2\int |f'|^2\PP(x\in S)^{1/2}\dd$, with block averages of $|f'|^2$. By the bound on $\PP(x\in S)$ above and reverse Fatou its limit superior in $n$ is at most $C/L$, so it vanishes too. More generally, where $a=0$ and $t(x)<\tc$, stopping can also be excluded at large $L$. We detail this point because large ancestors may be exactly flat.
 
 
 The sum of all optimal block gains over $S$ is at most $\lambda\#\calB$. Indeed the gains could be collected by forcing the intervening cuts, each of which costs at most $\lambda$ net. Hence the length of stopped blocks with gain $>\sqrt L$ is $O(L^{-1/2})$. At a flat point with $b>0$ and $t(x)<\tc$, the fixed-$L$ limit for the block gain is pure noise with root length $T|I|/c_n$ in units of the minimum width, multiplied by $b$ for least squares. The independent-block argument of Section~\ref{sec:renewal} gives gain at least a positive multiple of $L$ with probability tending to one, uniformly over the possible lengths at that point. This holds also for all subsequential floor conventions at ties, by fitting a fixed additional depth strictly inside the floor. Integrate by bounded convergence in the two limits. Thus the expected stopped length on this set vanishes. Cauchy--Schwarz as above completes the argument. Where $b=0$ the fixed-$L$ limiting cost is zero. In all cases $\lim_{L\to\infty}\limsup_n|R_n-R_{n,L}|=0$.
@@ -449,7 +450,7 @@ $L$ & Parent cutoff & Draws & $t=6$ & $t=8$ & $t=12$ & $t=20$\\
 \end{tabular}
 \end{table}
 
-For an independent sample check take $f(x)=1/2+x$, price six in \eqref{lik}, and $w_n=n^{-2/3}$. Generate counts by exact conditional binomial splits. Use the empirical score to prune and integrate the loss on each selected leaf analytically. The estimates of $T^2\mathcal R_n/J(f)$ at $10^4,10^5,10^6$ observations were $1.380,1.403,1.420$, respectively, each with standard error about $0.005$. The last is consistent with Table~\ref{tab}. Code, seeds, raw results and build commands are in \texttt{oracle/sim/priced\_fraction/}.
+For an independent sample check take $f(x)=1/2+x$, price six in \eqref{lik}, and $w_n=n^{-2/3}$. Generate counts by exact conditional binomial splits. Use the empirical score to prune and integrate the loss on each selected leaf analytically. The estimates of $T^2\mathcal R_n/J(f)$ at $10^4,10^5,10^6$ observations were $1.380,1.403,1.420$, respectively, each with standard error about $0.005$. The last is consistent with Table~\ref{tab}. Convergence can be slow. At price zero, $p=0.4$ and $c=0.7$ the limit is $0.986$, while direct calculation gives $1.003$, $0.942$ and $0.971$ at $n=10^6,10^{10},10^{25}$. Errors of a few percent should therefore be expected at every practical sample size. Code, seeds, raw results and build commands are in \texttt{oracle/sim/priced\_fraction/}.
 
 \paragraph{Scope and open problems.}
 The critical Gaussian price is characterized recursively. A sharper numerical enclosure and the risk at equality remain open. For least squares the window $nw_n\asymp\log n$ needs a separate analysis. For likelihood the price ensuring the no-floor asymptotic formula is probably conservative. It remains to check whether every price above both the Gaussian and finite-risk thresholds suffices. For halving the formulas allow oscillations but do not establish them. Finally, maximizing over several cut locations, growing by the largest empirical gain before pruning, and imposing a bound on neighbouring widths all change the possible descendants. None is the prescribed hierarchy studied here.

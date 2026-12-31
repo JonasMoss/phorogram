@@ -1,6 +1,6 @@
 # Which families of bins admit a constant price?
 
-Research draft, unrefereed, no Lean verification. This addresses the question about neighbouring widths in [issue 12](https://github.com/JonasMoss/phorogram/issues/12). The results below concern rates for samples. They do not give sharp risk constants. For those see [Least width and price per bin](../entries/width-and-price.md).
+**Paper.** An AI agent [refereed both propositions](../reviews/allowed-bins-referee.md) and found them correct. The repairs are included. No human has read them, and nothing here is in Lean. This addresses the question about neighbouring widths in [issue 12](https://github.com/JonasMoss/phorogram/issues/12). The results below concern rates for samples. They do not give sharp risk constants. For those see [Least width and price per bin](../entries/width-and-price.md).
 
 For a prescribed split fraction the [risk profile draft](priced-fraction.md) gives a proposed leading term for actual samples under stronger floor assumptions.
 
@@ -21,6 +21,8 @@ $$
 -n\|H_P\|_2^2+\lambda D
 $$
 gives $E\|H_{\hat P}-f\|_2^2=O(n^{-2/3})$ and $E\hat D=O(T)$. Measurable choices within 1 of the infimum suffice throughout. Alternatively, drop condition 2 and use $\lambda(D+V)$, with $V=O(T)$ for the comparator in 3.
+
+**A price proportional to height is different.** The proposition charges $\lambda$ for every bin. The entry's least squares price $\lambda\sum_I\widehat f_I(1-N_I/n)$ charges little where $f$ is small. If $f\ge m>0$ and $a$ is large, it lies between fixed multiples of $D-1$ with high probability, and the proof below applies. Without $f\ge m$ the referee gives an argument that it fails for $f(x)=2x$ (**Conjecture** until someone else has checked it).
 
 **Likelihood version.** If also $f\ge m>0$ and $a$ is sufficiently large depending on $m,M$, the same conclusions hold for minimizing $-2nP_n\log H_P$ plus the indicated penalty, with a sufficiently large fixed multiplier depending also on $m$. Loss is still integrated squared error. We make no claim about expected forward KL with empty bins.
 
@@ -74,7 +76,7 @@ For likelihood, take $a$ large. Uniformly over allowed intervals, empirical heig
 
 In the local model $dS=x\,dx+dW$ on $[0,L]$, $L\ge1$, put $H_I=S(I)/|I|$. Allow arbitrarily short bins. Assume the family includes some partition with $D+V\le BL$ and maximum width at most $B$. Minimize $-\sum_I |I|H_I^2+\lambda(D+V)$ within 1. For sufficiently large fixed $\lambda$, expected true cost and expected bin count are both $O_B(L)$ (constants may depend on $\lambda$). Again one can use $\lambda D$ alone under $V\le bD$, choosing the multiplier accordingly.
 
-To see this, measure scales relative to $L$, using $s_i=L2^{-k_i}$. At least one width is $\ge L/D$, so $k_1\le\log_2 D+A$. This replaces the finite range for the first scale in the code count. Use $Z(I)=\sup_{J\subseteq I}|W(J)|/\sqrt{|I|}$. Reflection gives a uniform exponential moment for $Z(B)^2$ at every scale with a sufficiently small positive exponent. The same two parity sums yield, simultaneously for all finite partitions,
+To see this, measure scales relative to $L$, using $s_i=L2^{-k_i}$. At least one width is $\ge L/D$, so $k_1\le\log_2 D+1+A$. This replaces the finite range for the first scale in the code count. Use $Z(I)=\sup_{J\subseteq I}|W(J)|/\sqrt{|I|}$. Reflection gives a uniform exponential moment for $Z(B)^2$ at every scale with a sufficiently small positive exponent. The same two parity sums yield, simultaneously for all finite partitions,
 $$
 \sum Z(I)^2\le C(D+V+U)
 $$
@@ -101,6 +103,12 @@ $$
 B_P-N_P-2\nu(f_P-f)+\mathrm{pen}(P).
 $$
 Uniformly over partitions, $|\nu(f_P-f)|=O_P(\sqrt n)$ by the empirical CDF inequality and bounded variation, since $f_P$ is increasing with range at most one. For the constructed partition $B_P\le n/(12K^2)$ and $N_P\ge K(k-3u/2)^2/u\ge A^2 K\log(n)/4$ eventually. Choose $A$ large enough to dominate the penalty. The selected score is then at most $-cK\log n$ with high probability. Nonnegativity of bias and penalty forces $N_{\hat P}\ge c'K\log n$, proving the claim.
+
+**A price proportional to height.** The same bound holds for the price $\lambda\sum_I\widehat f_I(1-N_I/n)$. On the constructed partition, with $\bar f_I$ the average of $f$ over $I$,
+$$
+\sum_I\widehat f_I\le\tfrac32D+\Bigl(D\sum_I(\widehat f_I-\bar f_I)^2\Bigr)^{1/2}\le\tfrac32D+(DN_P)^{1/2},
+$$
+since every $n|I|\ge u\ge1$. With $D\le CK\log n$ and $N_P\ge A^2K\log(n)/4$ the last term is at most $2\sqrt C\,N_P/A$. Choose $A$ large.
 
 ## Limits of the argument
 

@@ -416,13 +416,18 @@ follow the mean loss curve, but the comparison with hindsight is open there and 
 
 ### 5. Fewer partitions
 
-* **Similar neighbours** (Paper). Suppose the widths are at least $a\log n/n$ and the sum of
-  $|\log(|I_{i+1}|/|I_i|)|$ over neighbouring bins is at most a constant times the number of bins. If the family also has a partition into
-  $O(n^{1/3})$ bins of width $O(n^{-1/3})$, a large fixed price gives $n^{-2/3}$ for
-  bounded $f\in H^1$ ([proof](../notes/allowed-bins.md)). An example is trees whose splits have both parts at least a fixed fraction of
-  the parent.
-* **The least width is needed also for trees** (Paper). For halving with least squares, a fixed price and $w=o(\log n/n)$ fail for
-  $f(x)=\frac12+x$ ([same note](../notes/allowed-bins.md)).
+Here every bin costs the same. The rule minimises $-n\int\hat f^2+\lambda|D|$, or for likelihood
+the score in the Setting. The least squares price in the Setting is different, since it is proportional to the height.
+Both results are **Paper** ([proofs](../notes/allowed-bins.md), [refereed](../reviews/allowed-bins-referee.md) by an AI agent).
+
+* **Similar neighbours.** Suppose every allowed partition has widths at least $a\log n/n$, and that the sum of
+  $|\log(|I_{i+1}|/|I_i|)|$ over neighbouring bins is at most a constant times its number of bins. Suppose also
+  that some allowed partition has $O(n^{1/3})$ bins, all of width $O(n^{-1/3})$. Then a large fixed $\lambda$ gives
+  expected squared error $O(n^{-2/3})$ for every density $f\in H^1$. The same holds for likelihood, still with squared error as the loss, if $f$ is bounded away
+  from zero and $a$ is large enough. An example is trees whose splits leave both parts at least a fixed fraction of
+  the parent, if they may grow until every width is at most $n^{-1/3}$.
+* **The least width is needed also for trees.** For halving with least squares, every fixed price fails for
+  $f(x)=\frac12+x$ when $0<w=o(\log n/n)$. This holds for the price in the Setting too.
 
 ### 6. Usual penalties
 
