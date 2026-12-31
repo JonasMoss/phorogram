@@ -25835,7 +25835,7 @@ numerical bounds still need independent review. No human has read this.
 
 **Status.** Lean has (D) at price zero ([`risk_free`](../lean/BestWidth/Identity.lean)) and, at every price, (D) as one
 derivative along a curve ([`risk_identity`](../lean/BestWidth/Identity.lean)). The separate derivatives in the width
-and the price at positive price, and their signs, are Paper.
+and the price at positive price are Paper. The sign in the width is Lean ([below](#strict-response-to-the-floor-and-the-price)).
 
 **Theorem (Paper).** In the unit-slope Brownian experiment put
 $$
@@ -25951,6 +25951,16 @@ $(P/\sqrt d)_d=3(\lambda\mu-R)/(2d^{3/2})$ by (D), giving the
 claim for $P$ as well.
 
 ### Strict response to the floor and the price
+
+**Status.** At every price, $P(d,\lambda)-P((1+h)d,\lambda)\ge ch$ for some $c>0$ and all small $h>0$, and at price zero
+$P<3R$: **Lean** ([`width_gain`, `score_lt_risk`](../lean/BestWidth/WidthStrict.lean)). The uniformity on compact sets and the
+statements on $\mu$ are Paper.
+
+**The proof in Lean** is shorter than the one below and needs no change of measure. Take floors $v_k=(1+h)^k$ up to
+$1+10^{-5}$ and slopes $(d/v_k)^{3/2}$. By Brownian scaling every step $v_k\to v_{k+1}$ costs the same score on average,
+up to the factor $v_k$. On one path, in a block with two sharp peaks and a tent of half-width one between them, the costs of
+all steps add up to a fixed amount, because the slope hardly changes ([`path_gain`](../lean/BestWidth/PathGain.lean)). There are about
+$10^{-5}/h$ steps, so each costs at least a constant times $h$.
 
 **Theorem (Paper).** For the limiting centred score per length
 $P(d,\lambda)$ and bin count per length $\mu=-P_\lambda$,
@@ -26111,7 +26121,14 @@ then extends strict decrease to comparisons starting at zero.
 
 **Status.** At a global minimum $v\ge R/3$ is Lean ([`bias_third`](../lean/BestWidth/Curvature.lean)), with a shorter
 proof: test the best fit at one larger slope on the same ray, and use that the loss is least there.
-The strict inequality, local minima and (C) are Paper.
+The strict inequality $v>R/3$ there is Lean too ([`bias_strict`](../lean/BestWidth/BiasStrict.lean)).
+Local minima and (C) are Paper.
+
+**The strict part in Lean.** It is enough that the best fit at slope $\theta$ loses at least $ch^2$ per unit of length at slope
+$(1+h)\theta$. Take a block with two sharp peaks, and between them a high spike at 18 and a deep one at 18.5, too close for both to
+be cuts. Lower the second spike in about $1/h$ steps. At some step the first spike is the better cut at slope $\theta$ and the second at
+$(1+h)\theta$, both by order $h$ ([`spike_gap`](../lean/BestWidth/Crossing.lean)). Each step changes probabilities by a bounded factor, so
+this happens with probability at least of order $h$ ([`gap_mass`](../lean/BestWidth/SpikeEvent.lean)).
 
 **Theorem (Paper).** Fix $s\ge0$. Put $t=d^{3/2}$ and follow the
 price $\lambda=st$ as $d$ varies. Write $R_s(d)=R(d,st)$ and
