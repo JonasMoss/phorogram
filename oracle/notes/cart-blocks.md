@@ -4,7 +4,7 @@
 
 A fixed midpoint is available to CART. Let it compare **every** fraction from $1/4$ to $3/4$, then give an oracle the power to undo the winning cut. At the scale where the midpoint makes two optimal bins, the expected cost still goes up. This happens with both endpoints excluded and with the exact continuum of cuts.
 
-The restriction is on the generations where CART chooses the cuts. We allow any fixed tree above the blocks and perfect pruning of the entire tree. Each block gets one CART cut. A [follow-up computer-assisted draft](cart-two.md) treats unrestricted depth inside each block. Growth from one long root is still open. See [the recursive problem](#the-recursive-problem) below.
+The restriction is on the generations where CART chooses the cuts. We allow any fixed tree above the blocks and perfect pruning of the entire tree. Each block gets one CART cut. A [second note](cart-two.md) treats unrestricted depth inside each block (Lean, conditional on three numerical bounds). Growth from one long root is still open. See [the recursive problem](#the-recursive-problem) below.
 
 ## Matched blocks
 
@@ -91,7 +91,7 @@ For the lower bound, a frontier subtree can only add nonnegative cost. For the u
 
 For one fresh block of length $L$, a sufficient inequality for **unlimited depth** is just
 $$E\min\{4,Z^2+\min(4p^3,Z_l^2)+\min(4(1-p)^3,Z_r^2)\}>2.$$
-The root noise supplies the other unit. The noises on the right are at the child winners, with the same Brownian path used throughout. The [two-generation calculation](cart-two.md) gives a draft proof for a fresh block. The long-root case remains, since the intervals found by earlier CART cuts need not have fresh bridges.
+The root noise supplies the other unit. The noises on the right are at the child winners, with the same Brownian path used throughout. The [two-generation calculation](cart-two.md) treats a fresh block (Lean, conditional on three numerical bounds). The long-root case remains, since the intervals found by earlier CART cuts need not have fresh bridges.
 
 [Simulation](../sim/cart/README.md#whole-intervals-at-the-equal-bin-scale) from a single root of length $kL$, 4096 mesh cells per $L$. All entries include one unit of expected root noise **per tree** and are divided by $k$. There are no imposed interior boundaries. The benchmark is 3 in every row.
 

@@ -12,15 +12,14 @@ IDs starting with B, T, G, C, A, W and S stand for the entries. F, D and Z are t
 
 **The rule.** Every claim in the entries should be in Lean in the end, except perhaps bounds that rest on large numerical searches. When a row is done, delete it here and put the declaration in the entry. When a row turns out to be wrong or much harder, say so here.
 
-**Running now.** T7c and T13; W6 and W7; C5; S1 and S2. Done so far: G6, most of G7, W3, W10, T7b, T12, T6, most of T2, C4, most of A5, B8, B12, most of B13, T9, G12, case 1 of G10, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, T2 for samples, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2 and A1.
+**Running now.** B6, B9 and B10; W6 and W7; C5; S1 and S2. Done so far: T7c, T2, T13 up to three numerical bounds, G6, most of G7, W3, W10, T7b, T12, T6, C4, most of A5, B8, B12, most of B13, T9, G12, case 1 of G10, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2 and A1.
 
 ## Shared machinery
 
 | Machinery | Unlocks | Start from |
 |---|---|---|
-| Trees grown by a greedy rule, with pruning (**built**) | T2, T12 | [`Grown`](Greedy/Grown.lean) for finite trees, [`Greedy`](Greedy/RateTree.lean) for splitting with $f$ known |
-| Entropy bounds for tree menus, with noise in all boxes | T7c | [`pruning_count`](HaarRisk/KnotTreeCount.lean), [`poisson_occTest`](HaarRisk/Occupancy.lean) |
-| The noise at the ends of a bin, for CART (**built**) | T2, T10 | [`no_floor_order`](Greedy/GrownMatch.lean) |
+| Trees grown by a greedy rule, with pruning (**built**) | T10 | [`Grown`](Greedy/Grown.lean) for finite trees, [`Greedy`](Greedy/RateTree.lean) for splitting with $f$ known |
+| The noise at the ends of a bin, for CART (**built**) | T10 | [`no_floor_order`](Greedy/GrownMatch.lean) |
 | A Brownian local limit for several fitted cuts | (**built**, [`factor_four_log`](FactorFour/LikeMain.lean)) F3 | [`cube_root_correction`](HistogramAIC/Calibration.lean) |
 | The loss curve at an exact number of bins (**built** for differences of gaps; the limits of the scores and the loss are not) | B13, B6 | [`perfect_matches`](CountCurve/Main.lean), [`Profile.support`](CountCurve/CurveEnds.lean) |
 | Renewal for random cuts (**built** for cuts independent of the noise) | G10 | [`random_cuts_constant`](RandomCuts/Main.lean) |
@@ -28,11 +27,10 @@ IDs starting with B, T, G, C, A, W and S stand for the entries. F, D and Z are t
 
 ## Group 1: do these first
 
-In this order. C2 is done together with C1 and counts as one item, so there are ten items.
+The first list is done. New small rows go here.
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| T2 | [fitted-trees](../entries/fitted-trees.md) §4 (greedy splitting, growth in M) | Greedy splitting with known f costs at most a constant per unit of length, the same for all M. [Proof (b)](../notes/why-cart-fails.md#proof-of-b). The lower bound for CART is done. | [`random_cuts_constant`](RandomCuts/Main.lean) for each M, [`lost_mean`](RandomCuts/CartLost.lean) for sums over the bins of a random tree, given the path | The mean number of visited bins of each length around a point, given the path, and the mean of the squared oscillation over a window. | M | none |
 | S1 | [taut-string](../entries/taut-string.md) Setting and §3 | Where f is monotone, the string is a greedy tree, and extra cuts in a bin do not lower the loss. [Theorems 1 and 1'](../notes/raw-trees.md#1-the-string-is-a-tree). | [`string_unique`](TautString/Penalty.lean) | Deterministic. | S | none |
 
 ## Group 2: next
@@ -50,10 +48,9 @@ B9 and B10 wait for B6, which is in group 4.
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
 | B13 | [bin-number](../entries/bin-number.md) §5, last bound **Computer-assisted** | Lean has the claim for all c up to some positive c₀ without a value. Left, for f = 1/2 + x: hindsight avoids the largest number of bins for c up to 1/50, 1/25 and 1/12; the largest number is a strict local minimum of the limiting loss at every c. | [`hindsight_leaves`](CountCurve/Avoid.lean), [`few_bins`](CountCurve/FewBins.lean), [`top_loss`](CountCurve/TopLoss.lean), [`count_bound`](HistogramAIC/CountRange.lean), [`fixed_bound`](HistogramAIC/CountRange.lean) | For 1/50: replace the fourth moments in `few_bins` by the exponential tail bounds of [the note](../notes/count-optimism.md#an-explicit-range), then repeat the proof of `hindsight_leaves` with the constants of the note. For the local minimum: the curve near its end. For 1/12: an Airy estimate. | L | none |
-| T7c | [fitted-trees](../entries/fitted-trees.md) §3 | The usual rate above the critical price, failure below it. | [`mean_subadditive`](Penalised/Mean.lean) | Gaussian concentration and transfer to samples. | L | none |
 | S2 | [taut-string](../entries/taut-string.md) §4 | Straight lines through averages of the string reach the constant C. | [`adaptive_string`](StringSlope/One.lean) (another average) | Mixing of the bins in the local model. | L | none |
 | T10 | [fitted-trees](../entries/fitted-trees.md) §4 | Cuts kept away from the ends lose of order √ε (reports not kept). | Nothing direct | Recover the written proof, then the end estimate. | L | none |
-| T13 | [fitted-trees](../entries/fitted-trees.md) §5, **Computer-assisted** | CART in blocks costs at least 3.020 at any depth. | [`two_steps`](HaarRisk/CartTwo.lean), [`tubes`](HaarRisk/CartTwo.lean) | The expectation bounds, now inputs. | L | none |
+| T13 | [fitted-trees](../entries/fitted-trees.md) §5, **Lean, conditional** | CART in blocks costs at least 3.020 at any depth. Done from three numerical bounds, the hypothesis `Charges`. | [`any_depth`](DeepCut/Local.lean), [`local_blocks`](MiddleCut/Local.lean) and [`middle_half_sample`](MiddleCut/Sample.lean) for the step to samples | The three bounds: formula (1) of the [note](../notes/cart-two.md) and the sums. The sums are too large for the kernel, more than 10^10 evaluations, so a cheaper bound is needed first. Also the step to samples, from Brownian blocks to blocks of a sample, for two generations. | L | none |
 | G7 | [greedy](../entries/greedy.md) §4 | For other densities, the numbers of blocks and starts are found from the sample, with each line fitted on its own block. Lean has the theorem with numbers that depend on $f$ and lines from wider cells. | [`local_lines_uniform`](Greedy/BlockTheorem.lean) (any lines, uniform in the numbers), [`fitted_uniform`](Greedy/BlockFitted.lean) | The [resolution test](../notes/greedy-general.md#choosing-a-resolution-without-knowing-the-smoothness): it picks one of at most two levels with high probability, and moments on the other levels. For a line fitted on its own block, `block_env` needs a drift bound near each place instead of on the whole block. Not started. | L | none |
 | G10 | [greedy](../entries/greedy.md) §5, Theorem 5, cases 2 and 3 | The constant for M candidates holds for samples from one starting bin. Case 1 (many equal bins) is done. | [`random_cuts_uniform`](RandomCuts/Starting.lean), [`mean_converges`](RandomCuts/Limit.lean) | Case 2: compare with the cut nearest the zero of the gain while bins are long, then renewal along the branch of a random point ([proof](../notes/random-candidates-monotone.md)). [`last_limit`](RandomCuts/Point.lean) gives the limit once bins have width of order $n^{-1/3}$. Case 3 needs case 2 and the critical points. | XL | none |
 | C5 | [oracle-loss](../entries/oracle-loss.md) §3 | All menus share the sharp constant c. | [`menu_lower`](MenuLower/Main.lean) (some constant), [`menu_lower_of_gap`](MenuLower/Sharp.lean) (the step from a normal walk to histograms, with the same constant) | [`MenuGap c'`](MenuLower/Sharp.lean) for all c' below [`lawC`](PhiFinite/LawFinal.lean), a statement on normal walks only. [Lemma list](../notes/uneven-menus.md#11-theorem-1-in-lean), not started. | L | none |
@@ -72,7 +69,7 @@ Very large, frozen, or of low value.
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| B6 | [bin-number](../entries/bin-number.md) §1, §2 (Theorem 2, part 2), §5 (Theorem 5) | The perfect correction below width n^(-1/3) and its threshold. L if stopped near 1/n. The last step is in Lean, **conditional** on uniform bounds on the scores. | [`exceptional_levels`](HistogramAIC/ClusterScale.lean), [`selected_mean`](HistogramAIC/Clusters.lean), [`localize`](HistogramAIC/SmallWidth.lean) | A sample scan at the Poisson scale, clusters of short bins, and all numbers of bins at once. | XL | B5 |
+| B6 | [bin-number](../entries/bin-number.md) §1, §2 (Theorem 2, part 2), §5 (Theorem 5) | The perfect correction below width n^(-1/3) and its threshold. L if stopped near 1/n. The last step is in Lean, **conditional** on uniform bounds on the scores. | [`exceptional_levels`](HistogramAIC/ClusterScale.lean), [`selected_mean`](HistogramAIC/Clusters.lean), [`localize`](HistogramAIC/SmallWidth.lean) | A sample scan at the Poisson scale, clusters of short bins, and all numbers of bins at once. | XL | none |
 | T11 | [fitted-trees](../entries/fitted-trees.md) §3 | Leading constants with a phase. [Draft 1](../note/priced-trees.tex), [draft 2](../note/adaptive-trees.tex). | [`Renewal`](Patterns/Renewal.lean) | Limit laws for priced trees. | XL | none |
 | G8 | [greedy](../entries/greedy.md) §2 | The constant with a phase; averages converge. | [`scaled_binLoss`](Greedy/Affine.lean) | Rests on two drafts that must be settled first. | XL | none |
 | W8 | [width-and-price](../entries/width-and-price.md) §3 | The shape of the loss, with a Bessel function. | [`positive_scan`](Penalised/FastScanCompact.lean) | A full limit law in the window. | XL | W7 |
@@ -90,7 +87,7 @@ Very large, frozen, or of low value.
 
 | Bound | Lean by a verified calculation? |
 |---|---|
-| Blocks at least 3.020 (T13) | Perhaps. The integral of the maximum is modest; the two-dimensional sums are larger. |
+| Blocks at least 3.020 (T13) | No in the present form. The child sum needs more than 10^10 evaluations. All the rest for Brownian blocks is in Lean, [`any_depth`](DeepCut/Local.lean). |
 | Exclusion up to c = 1/12 (B13) | Perhaps. Needs an Airy estimate in Lean. |
 | Full RMG at width 1/n (B11) | Perhaps. 114 checks with gamma tails. |
 | 0.172709 < C < 0.238192 | No. The margin is 1.5e-7 and it uses five meshes. |

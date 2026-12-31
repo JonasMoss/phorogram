@@ -1,6 +1,6 @@
 # Two generations of middle-half CART
 
-*Computer-assisted proof draft by an AI agent. No independent review. The analytic argument and numerical bounds below need review. Lean checks the deterministic pruning reduction and the final implication from expectation bounds, not the Brownian decomposition or the numerical integration.*
+*By an AI agent. Lean proves the claim for Brownian blocks from three numerical bounds ([`any_depth`](../lean/DeepCut/Local.lean), Lean, conditional). The three bounds are Computer-assisted: formula (1) and the error bounds in sections 2 and 3 are on paper. Another AI agent checked sections 1 and 2 and found no error, and got the same sums from the program. It did not check the bounds for quadrature and rounding line by line. No human has read this.*
 
 Use the [matched block](cart-blocks.md) of length $L=2\sqrt[3]6$. Grow **all** generations by maximizing squared empirical contrast in the middle half of each node. All cuts use the same path. Give the oracle any finite pruning, including stopping at the root.
 
@@ -100,6 +100,16 @@ Exactly as for the Brownian cost, the block cost is bounded below by $X_i^2$ plu
 
 ## 5. Status
 
-[CartTwo.lean](../lean/HaarRisk/CartTwo.lean) checks the chord and its application to arbitrary finite prunings, the finite tube sum and the implication of the three expectation bounds for comparison with optimal equal bins. The expectation bounds are **inputs** to the Lean comparison. The probability calculation, including (1), and the numerical bounds are outside Lean. The sample transfer is also a paper argument and uses deterministic starting blocks.
+**Lean, conditional.** [`any_depth`](../lean/DeepCut/Local.lean) gives a mean of at least $3.020k$ for $k$ blocks that are not joined, and [`any_depth_joined`](../lean/DeepCut/Local.lean) gives $3.015k$ when blocks may be joined. One random variable is below the cost of all prunings at once. The hypothesis is `Charges`: three functions of one Brownian path have means at most $0.024$, $1.371$ and $0.585$. For almost every path they must cover the three charges of section 1 at every largest signed contrast ([`Charged`](../lean/DeepCut/Score.lean)). So uniqueness of the maximum is not needed.
+
+The steps in Lean are:
+
+* the three charges cover both generations, for a winner of either sign ([`charged_pays`](../lean/DeepCut/Score.lean)), with the chord and the 16 tubes from [CartTwo.lean](../lean/HaarRisk/CartTwo.lean),
+* bins below the four pieces only add noise, and the charges of the blocks add up over every pruning ([`Deep.charge`](../lean/DeepCut/Trees.lean)),
+* scaling a Brownian block to $[0,1]$ keeps the CART cuts and the costs ([`block_least`](../lean/DeepCut/Local.lean)).
+
+**Not in Lean.** The three bounds, with formula (1), the program and its error bounds. A check by the kernel of Lean is out of reach in this form: the child sum alone needs more than $10^{10}$ evaluations. The step to samples in section 4 is also on paper, and uses starting blocks that are given in advance.
+
+**Checks outside Lean.** The program gave $1.369873011$ and $0.584291245$ again. A simulation of 20,000 paths on a mesh of 4096 gave $1.364$ (standard error $0.008$) for the second charge and $0.564$ ($0.004$) for the third. It gave $0.0069$ ($0.0006$) for the probability in the first, which is bounded by $0.008$. The charges covered the savings on every path (Simulation).
 
 To go from this result to a long interval grown entirely by CART one cannot simply apply the result at random nodes. Equation (1) exhibits the extra information even a single parent supplies. One possible continuation is to retain inherited walls and track how often they can be discarded because the entire new search window lies outside their domain.
