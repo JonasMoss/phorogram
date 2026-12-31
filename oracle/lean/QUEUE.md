@@ -53,7 +53,6 @@ Small ones first, then M. Many are independent and can be done in any order.
 | W1 | [width-and-price](../entries/width-and-price.md) §1, Theorem 1 | The limit for fitting powers other than one. | [`estimator_mise_limit`](Penalised/EdgeLimit.lean) (power 1) | The same proof with other weights. | M | none |
 | W2b | [width-and-price](../entries/width-and-price.md) §1 | The logarithmic order for some densities. | [`h1_mise_order`](Penalised/Order.lean) | A lower bound on the pieces with small slope. | M | none |
 | W9 | [width-and-price](../entries/width-and-price.md) §3 | The stated price fails for f = 2x with least squares and least width n^(-1/2) (no independent AI review). | Nothing direct | Referee first, then the calculation. | M | none |
-| B12 | [bin-number](../entries/bin-number.md) §4 | RMG is much larger than the perfect correction (not refereed). | [`cic_consistency`](HistogramAIC/LikelihoodCICConsistency.lean), [`perfect_equivalence`](HistogramAIC/LikelihoodSnap.lean) | Compare the two at the same width. | M | none |
 | A2 | [attainment](../entries/attainment.md) §3 | Many different fits are sharp. [Proof](../notes/two-theorems.md). | [`PilotNear.attain`](GeneralPilot/Compact.lean) | A count of nearly best partitions. | M | none |
 | A5 | [attainment](../entries/attainment.md) §6 | A pilot that averages trees. | [`fit_risk`](JumpRisk/Tree/Fit.lean), [`entropy_test`](Information/KL.lean) | A bound for averages with exponential weights. | M | none |
 

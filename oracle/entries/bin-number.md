@@ -215,7 +215,8 @@ Correct the likelihood by the actual gap with this line in place of $f$.
 * With that price the correction also estimates the perfect one. Their ratio tends to one in mean, uniformly over $k$ between any two fixed multiples of $(n/\log n)^{1/3}$, which is the order of the
   best $k$ (Lean, [`cic_consistency`](../lean/HistogramAIC/LikelihoodCICConsistency.lean)).
 * The full RMG penalty, which uses no estimate of $f$, matches hindsight as well (Computer-assisted, [AI-refereed](../reviews/growing-count-cic-referee.md#rmg-at-width-one-over-n), [proof](../notes/likelihood-count.md#removing-the-count-cap)). It is much larger than the
-  perfect correction near the best $k$ (Paper, not refereed, [proof](../notes/likelihood-count.md#rmg-and-perfect-optimism)). So a rule can match hindsight with a wrong correction.
+  perfect correction near the best $k$. Let $d=(n/(\frac23\log n))^{1/3}$ and let $B/k^2$ be the leading term of the least bias of $k$ bins. The perfect correction divided by the RMG penalty tends to zero, uniformly over $cd\le k\le(2B)^{1/3}d$ for
+  every fixed $c>0$ (Lean, [`rmg_exceeds`](../lean/RmgGap/Main.lean); [proof on paper](../notes/likelihood-count.md#rmg-and-perfect-optimism)). That the $k$ chosen with the RMG penalty is $(2B)^{1/3}d$ to first order is not in Lean (Computer-assisted, as above). So a rule can match hindsight with a wrong correction.
 
 The notes do not show that the perfect correction itself matches hindsight in this setting.
 

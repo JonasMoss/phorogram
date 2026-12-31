@@ -406,3 +406,8 @@ globs = ["BrownianRange.+"]
 name = "SmallConstant"
 srcDir = "oracle/lean"
 globs = ["SmallConstant.+"]
+
+[[lean_lib]]
+name = "RmgGap"
+srcDir = "oracle/lean"
+globs = ["RmgGap.+"]
