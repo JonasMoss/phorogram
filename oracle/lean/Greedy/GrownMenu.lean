@@ -102,4 +102,34 @@ theorem menu_rate (hf : H1Density f) {S : Finset ℝ} (hS : ∃ p ∈ S, 0 < p �
   · obtain ⟨G, g1, g2, g3⟩ := hP.1.refine hw fun _ _ _ h => h.2.1
     exact h l r P hR ⟨G, s, hs, g2, g3, g1, hP.2 G g2⟩
 
+/-- **Theorem 4, first case.** If n^(1/3) w(n) tends to a positive number, both ways of fitting
+have expected loss at most K n^(-2/3) for all large n, at any fixed price lam. -/
+theorem menu_usual_rate (hf : H1Density f) {S : Finset ℝ} (hS : ∃ p ∈ S, 0 < p ∧ p < 1)
+    {c lam : ℝ} (hc : 0 < c) (hlam : 0 ≤ lam) {w : ℕ → ℝ}
+    (hw : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ) * w n) atTop (𝓝 c)) :
+    ∃ K : ℝ, ∀ᶠ n : ℕ in atTop, RiskLe f n (K * (n:ℝ)^(-(2/3):ℝ)) fun _ l P r =>
+      CartFit f lam (menuRule S (w n)) l P r ∨ GlobalFit lam (menuRule S (w n)) l P r := by
+  obtain ⟨K, N, hK, H⟩ := menu_rate hf hS (half_pos hc) hlam
+  have hlarge : ∀ᶠ n : ℕ in atTop, max 1 (2*c) ≤ (n:ℝ)^(1/3:ℝ) :=
+    ((tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop).eventually_ge_atTop _
+  refine ⟨K*(2*c)^2, ?_⟩
+  filter_upwards [eventually_ge_atTop N, hlarge, hw.eventually (eventually_ge_nhds (half_lt_self hc)),
+    hw.eventually (eventually_le_nhds (by linarith : c < 2*c))] with n h1 h2 h3 h4
+  obtain ⟨t1, t2⟩ := max_le_iff.mp h2
+  have e : (n:ℝ)^(-(2/3):ℝ) = (((n:ℝ)^(1/3:ℝ))⁻¹)^2 := by
+    rw [← Real.rpow_neg n.cast_nonneg, ← Real.rpow_natCast, ← Real.rpow_mul n.cast_nonneg]
+    norm_num
+  rw [e]
+  have h5 := H n h1 (w n) h3
+  generalize (n:ℝ)^(1/3:ℝ) = t at *
+  have ht : 0 < t := by linarith
+  have h6 : w n ≤ 2*c*t⁻¹ := by rw [← div_eq_mul_inv, le_div_iff₀ ht]; linarith
+  have h7 : 0 ≤ w n := by
+    by_contra hneg
+    nlinarith [mul_pos ht (neg_pos.mpr (not_le.mp hneg))]
+  have h8 : w n ≤ 1 := h6.trans (by rw [← div_eq_mul_inv, div_le_one ht]; exact t2)
+  refine (h5 h8).mono ?_ fun _ _ _ _ h => h
+  calc _ ≤ K * (2*c*t⁻¹)^2 := by gcongr
+    _ = _ := by ring
+
 end GrownTree

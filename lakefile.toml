@@ -354,4 +354,6 @@ roots = ["Greedy.Stuck", "Greedy.StuckSample", "Greedy.StuckTheorem", "Greedy.St
 name = "GrownTree"
 srcDir = "oracle/lean"
 roots = ["Greedy.Grown", "Greedy.GrownScore", "Greedy.GrownNoise", "Greedy.GrownPairs",
-         "Greedy.GrownRate", "Greedy.GrownCore", "Greedy.GrownFit", "Greedy.GrownFloor"]
+         "Greedy.GrownRate", "Greedy.GrownCore", "Greedy.GrownFit", "Greedy.GrownFloor",
+         "Greedy.GrownLower", "Greedy.GrownTheorem", "Greedy.GrownBalance", "Greedy.GrownMenu",
+         "Greedy.GrownExists", "Greedy.GrownExample", "Greedy.GrownCheck"]
