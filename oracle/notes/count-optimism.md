@@ -366,7 +366,14 @@ as in the next paragraph. Heights that differ need not be assumed:
 [coef_ne](../lean/FactorFour/Positive.lean) derives this from uniqueness. The theorem says that the
 limit $C/3$ is positive and the same for all fits. In the proof $C$ is the mean of a
 [Brownian maximum](../lean/FactorFour/Limit.lean), but the theorem does not state this formula.
-Likelihood and prescribed masses remain on paper.
+
+**Lean.** For likelihood with empirical heights, [factor_four_log](../lean/FactorFour/LikeMain.lean)
+proves the same two limits, again for every $k\ge2$ and with ratio four. The fit is within
+$o(n^{-2/3})$ of the best plain likelihood, and is scored after the mixing described below. Heights that differ
+follow from uniqueness here too ([log_coef_ne](../lean/FactorFour/LikeLocal.lean)). The conditions hold for
+$f(x)=1/2+x$ and two bins ([line_factor_four_log](../lean/FactorFour/LikeExample.lean)).
+
+Prescribed masses remain on paper.
 [Where the Lean proof differs](#how-the-lean-proof-differs) is described below.
 
 **Paper.** Fix $k\ge2$, $0<w<1/k$ and $f$ positive and $C^1$ on $[0,1]$.
@@ -415,8 +422,8 @@ $$
 $$
 Then $A\to C/3$, $B\to C$ and $A+B\to4C/3$. Two secants at zero
 squeeze the slope. This reuses [the price argument](../lean/Penalised/Secant.lean).
-For least squares the hypothesis is verified in Lean, see
-[below](#how-the-lean-proof-differs). The verification that follows is on paper and also covers likelihood.
+For empirical heights the hypothesis is verified in Lean, for both losses, see
+[below](#how-the-lean-proof-differs). The verification that follows is on paper and also covers prescribed masses.
 
 **Paper.** Write $A_n(t),B_n(t)$ for the same comparisons using $g_{n,t}$
 with the stated scoring convention and reference $g_{t^*}$. Take
@@ -491,7 +498,7 @@ is of the deterministic height map, which differs between mass rules.
 ### How the Lean proof differs
 
 The steps are in [oracle/lean/FactorFour](../lean/FactorFour.lean). They follow the argument above for
-least squares, with these changes.
+both losses, with these changes.
 
 * The cuts are real. Suprema are taken over rational displacements near $t^*$. A real cut is moved slightly to the
   left, which does not change the strict-left counts ([round](../lean/FactorFour/Compare.lean)).
@@ -504,6 +511,11 @@ least squares, with these changes.
   [integrable envelope](../lean/FactorFour/Noise.lean) with an arbitrarily small quadratic term gives convergence in mean.
 * $\Delta(t^*+h)=Q(h)+o(|h|^2)$ is the only expansion of the loss that is used
   ([expansion](../lean/FactorFour/Local.lean)).
+* The limit theorem is stated once, for any loss whose scores have the expansion above up to a small error
+  ([limits](../lean/FactorFour/Ratio.lean)). Least squares and likelihood are two cases of it.
+* For likelihood the error is at most a constant times $(1+\log n)(e_n^2+n^{-2})$ for every sample in $[0,1)$. If $e_n$ is small, this is the
+  Taylor bound above. Otherwise the scores are $O(1+\log n)$ and $e_n^2$ is bounded below. So the second moment of $e_n$ is
+  enough, and the exponential DKW bound is not used.
 
 ### Two bins under iid sampling
 
@@ -571,7 +583,12 @@ and the unscaled penalty difference are at most $1/256$ and $m\ge1$,
 both choices agree on two bins whenever the CDF discrepancy is at most
 $1/256$. Bounded losses and the DKW second moment suffice.
 
-**Paper.** Now keep two bins and choose between the fixed midpoint
+**Lean.** [near_ties](../lean/HistogramAIC/NearTies.lean) proves the limits in the next
+paragraph, for every measurable fit with the tolerance above. It also proves $0<\Pr(M>\tau)<1$.
+[near_ties_price](../lean/HistogramAIC/NearTies.lean) gives the same for any penalty difference with scaled
+limit $\tau>0$. Ties go to the fitted cut.
+
+Now keep two bins and choose between the fixed midpoint
 and the free fit above. This is a choice of width floor ($1/2$ versus
 $1/10$). Both population losses are $1/48$. With $\tau=4C/3$,
 $$
@@ -583,7 +600,7 @@ scale. Thus the expression on the right is also the limiting scaled
 regret. The same result holds for any deterministic free minus fixed
 penalty with scaled limit $\tau$.
 
-To see this, $A_n(1/2)=B_n(1/2)=h_{1/2}$ has expectation $15/(16n)$
+The proof on paper is as follows. Here $A_n(1/2)=B_n(1/2)=h_{1/2}$ has expectation $15/(16n)$
 by the binomial variance. The fixed penalty is twice that, so the scaled
 penalty difference $\tau_n$ tends to $\tau$. Put
 $J_n(q)=\sup_t m^2[B_n(t)-qA_n(t)]$. For each fixed $|q|\le1/2$,
@@ -594,7 +611,7 @@ The Gaussian window convergence applies also along the two varying
 curvatures. The midpoint gives $J_n(q)\ge0$, so first moment convergence
 gives uniform integrability.
 
-There is no atom at $\tau>0$. Regress $W(u)$ on
+There is no atom at $\tau>0$ (Lean, [peak_ne](../lean/HistogramAIC/PeakAtom.lean)). Regress $W(u)$ on
 $Z=(W(1)+W(-1))/2$. The coefficient is $\min(|u|,1)$ and the residual
 process is independent of $Z$. Conditional on the residual, increasing
 $Z$ strictly increases any positive maximum, by testing a maximiser
@@ -614,6 +631,11 @@ Take $n\to\infty$ at fixed positive and negative $q$, then $q\to0$.
 The no-atom argument and domination by a constant times $M$ give
 $-V'(0)=E[M\,\mathbf 1_{\{M>\tau\}}]/3$. The secants therefore
 give the formula without taking a joint argmax limit.
+
+The Lean proof uses secants for the probability too, by moving $\tau$ in place of $q$. It shows
+$E(J_n(q)-\tau_n)_+\to V(q)$ directly from the pathwise comparisons
+([aboveMean_limit](../lean/HistogramAIC/Truncated.lean)), without a limit in law. A positive maximum is shown to increase
+strictly in $Z$ from points near the supremum, so no maximiser is needed.
 
 **Simulation.** [Code](../sim/cic/selection.cpp) and
 [output](../sim/cic/selection.txt) give $\Pr(M>4C/3)\approx0.2493$

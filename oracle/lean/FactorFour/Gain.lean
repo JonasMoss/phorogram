@@ -21,12 +21,36 @@ def height (f : ℝ → ℝ) (t : Fin (k+1) → ℝ) (i : Fin k) := mass f t i /
 /-- Error of the bin frequency. -/
 def dev (f : ℝ → ℝ) (X : Fin n → ℝ) (t : Fin (k+1) → ℝ) (i : Fin k) :=
   G f X (t i.succ) - G f X (t i.castSucc)
-/-- Excess population loss over the cuts s. -/
-def excess (f : ℝ → ℝ) (s t : Fin (k+1) → ℝ) := loss f (average f t) - loss f (average f s)
+/-- What the limit theorem needs to know about a way of fitting: the density f, the best cuts s,
+the population loss D of a cut vector, and the coefficient of the empirical process at each cut. -/
+structure Problem (k : ℕ) where
+  f : ℝ → ℝ
+  s : Fin (k+1) → ℝ
+  D : (Fin (k+1) → ℝ) → ℝ
+  coef : Fin (k+1) → ℝ
+/-- Excess population loss over the best cuts. -/
+def excess (P : Problem k) (t : Fin (k+1) → ℝ) := P.D t - P.D P.s
+/-- The leading noise term. -/
+def noise (P : Problem k) (X : Fin n → ℝ) (t : Fin (k+1) → ℝ) :=
+  ∑ j, P.coef j * (G P.f X (t j) - G P.f X (P.s j))
+/-- The excess loss dominates the squared distance from the best cuts. -/
+def Coercive (P : Problem k) (w c : ℝ) : Prop :=
+  0 < c ∧ ∀ t ∈ Cuts k w, c * ‖t - P.s‖^2 ≤ excess P t
 def risk (f : ℝ → ℝ) (s : Fin (k+1) → ℝ) (X : Fin n → ℝ) (t : Fin (k+1) → ℝ) :=
   loss f (fitted X t) - loss f (average f s)
 def gain (f : ℝ → ℝ) (s : Fin (k+1) → ℝ) (X : Fin n → ℝ) (t : Fin (k+1) → ℝ) :=
   score X (average f s) - score X (fitted X t)
+
+/-- The jump of the heights c at each cut, with zero outside [0,1]. -/
+def jump (c : Fin k → ℝ) (j : Fin (k+1)) : ℝ :=
+  (Fin.cons 0 c : Fin (k+1) → ℝ) j - (Fin.snoc c 0 : Fin (k+1) → ℝ) j
+
+/-- Least squares: twice the jump of the best histogram at each cut. -/
+def squares (f : ℝ → ℝ) (s : Fin (k+1) → ℝ) : Problem k where
+  f := f
+  s := s
+  D t := loss f (average f t)
+  coef j := 2 * jump (height f s) j
 
 theorem mass_eq (hf : Density f) (hw : 0 ≤ w) (ht : t ∈ Cuts k w) (i : Fin k) :
     mass f t i = F f (t i.succ) - F f (t i.castSucc) := by
@@ -64,9 +88,10 @@ theorem fitted_loss (hf : Density f) (hw : 0 < w) (ht : t ∈ Cuts k w) (X : Fin
 
 theorem gain_eq (hf : Density f) (hw : 0 < w) (hs : s ∈ Cuts k w) (ht : t ∈ Cuts k w)
     (X : Fin n → ℝ) :
-    gain f s X t = 2 * ∑ i, height f s i * (dev f X t i - dev f X s i) - excess f s t +
+    gain f s X t = 2 * ∑ i, height f s i * (dev f X t i - dev f X s i) - excess (squares f s) t +
       2 * ∑ i, (height f t i - height f s i) * dev f X t i + ∑ i, dev f X t i^2 / width t i := by
-  rw [excess,average_loss hf hw ht,average_loss hf hw hs,gain,average,score_step hw.le hs,fitted,
+  simp only [excess,squares]
+  rw [average_loss hf hw ht,average_loss hf hw hs,gain,average,score_step hw.le hs,fitted,
     score_step hw.le ht,sub_sub_sub_cancel_left,Finset.mul_sum,Finset.mul_sum,
     ← Finset.sum_sub_distrib,← Finset.sum_sub_distrib,← Finset.sum_sub_distrib,
     ← Finset.sum_add_distrib,← Finset.sum_add_distrib]
@@ -80,9 +105,6 @@ theorem gain_eq (hf : Density f) (hw : 0 < w) (hs : s ∈ Cuts k w) (ht : t ∈ 
   ring
 
 /-- Summation by parts. -/
-def jump (c : Fin k → ℝ) (j : Fin (k+1)) : ℝ :=
-  (Fin.cons 0 c : Fin (k+1) → ℝ) j - (Fin.snoc c 0 : Fin (k+1) → ℝ) j
-
 theorem sum_jump (c : Fin k → ℝ) (x : Fin (k+1) → ℝ) :
     ∑ i, c i * (x i.succ - x i.castSucc) = ∑ j, jump c j * x j := by
   simp only [jump,sub_mul,mul_sub,Finset.sum_sub_distrib]
@@ -90,14 +112,10 @@ theorem sum_jump (c : Fin k → ℝ) (x : Fin (k+1) → ℝ) :
     Fin.sum_univ_castSucc (fun j => (Fin.snoc c 0 : Fin (k+1) → ℝ) j * x j)]
   simp
 
-/-- The leading noise term. -/
-def noise (f : ℝ → ℝ) (s : Fin (k+1) → ℝ) (X : Fin n → ℝ) (t : Fin (k+1) → ℝ) :=
-  ∑ j, 2 * jump (height f s) j * (G f X (t j) - G f X (s j))
-
 theorem noise_eq (X : Fin n → ℝ) :
-    2 * ∑ i, height f s i * (dev f X t i - dev f X s i) = noise f s X t := by
+    2 * ∑ i, height f s i * (dev f X t i - dev f X s i) = noise (squares f s) X t := by
   have h := sum_jump (height f s) fun j => G f X (t j) - G f X (s j)
-  simp only [noise,mul_assoc]
+  simp only [noise,squares,mul_assoc]
   rw [← Finset.mul_sum,← h]
   congr 1
   exact Finset.sum_congr rfl fun i _ => by unfold dev; ring
@@ -159,16 +177,12 @@ theorem height_lip (hf : Density f) (hw : 0 < w) : ∃ L : ℝ, 0 < L ∧
     mul_le_mul hm hd (abs_nonneg _) zero_le_one
   linarith
 
-/-- The excess loss dominates the squared distance from the best cuts. -/
-def Coercive (f : ℝ → ℝ) (k : ℕ) (w : ℝ) (s : Fin (k+1) → ℝ) (c : ℝ) : Prop :=
-  0 < c ∧ ∀ t ∈ Cuts k w, c * ‖t - s‖^2 ≤ excess f s t
-
 theorem profit_bounds (hf : Density f) (hw : 0 < w) (hs : s ∈ Cuts k w) {c : ℝ}
-    (hc : Coercive f k w s c) {e : ℝ} (he : 0 < e) :
+    (hc : Coercive (squares f s) w c) {e : ℝ} (he : 0 < e) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ (n : ℕ) (X : Fin n → ℝ) (δ q : ℝ), |q| ≤ 1/2 →
       (∀ x ∈ Icc (0:ℝ) 1, |G f X x| ≤ δ) → ∀ t ∈ Cuts k w,
-      |gain f s X t - q * risk f s X t - (noise f s X t - (1+q) * excess f s t)| ≤
-        e * excess f s t + K * δ^2 := by
+      |gain f s X t - q * risk f s X t - (noise (squares f s) X t - (1+q) * excess (squares f s) t)| ≤
+        e * excess (squares f s) t + K * δ^2 := by
   obtain ⟨L,hL,hl⟩ := height_lip (k := k) hf hw
   let K₁ := 4*(k:ℝ)*L
   refine ⟨K₁^2/(4*(e*c)) + 2*(k*(4/w)),by have := hc.1; positivity,fun n X δ q hq hG t ht => ?_⟩
@@ -191,7 +205,7 @@ theorem profit_bounds (hf : Density f) (hw : 0 < w) (hs : s ∈ Cuts k w) {c : �
         (2*(e*c)*‖t-s‖-K₁*δ)^2/(4*(e*c)) := by have := hc.1.ne'; field_simp; ring
     have : 0 ≤ (2*(e*c)*‖t-s‖-K₁*δ)^2/(4*(e*c)) := by positivity
     linarith
-  have h3 := mul_le_mul_of_nonneg_left (hc.2 t ht) he.le
+  have h3 : e*(c*‖t-s‖^2) ≤ _ := mul_le_mul_of_nonneg_left (hc.2 t ht) he.le
   have h4 : 0 ≤ ∑ i, dev f X t i^2 / width t i := Finset.sum_nonneg fun i _ =>
     div_nonneg (sq_nonneg _) (width_pos hw ht i).le
   have h5 : ∑ i, dev f X t i^2 / width t i ≤ k*(4/w)*δ^2 := by
@@ -202,10 +216,10 @@ theorem profit_bounds (hf : Density f) (hw : 0 < w) (hs : s ∈ Cuts k w) {c : �
     rw [Finset.card_univ,Fintype.card_fin,nsmul_eq_mul] at this
     convert this using 1; ring
   have hq' := abs_le.mp hq
-  have he : gain f s X t - q * risk f s X t - (noise f s X t - (1+q) * excess f s t) =
+  have he : gain f s X t - q * risk f s X t - (noise (squares f s) X t - (1+q) * excess (squares f s) t) =
       2 * ∑ i, (height f t i - height f s i) * dev f X t i +
         (1-q) * ∑ i, dev f X t i^2 / width t i := by
-    rw [gain_eq hf hw hs ht,noise_eq,risk,fitted_loss hf hw ht,excess]; ring
+    rw [gain_eq hf hw hs ht,noise_eq,risk,fitted_loss hf hw ht]; simp only [excess,squares]; ring
   have h6 : (1-q) * ∑ i, dev f X t i^2 / width t i ≤ 2*(k*(4/w)*δ^2) :=
     mul_le_mul (by linarith) h5 h4 (by norm_num)
   have h7 : 0 ≤ (1-q) * ∑ i, dev f X t i^2 / width t i := mul_nonneg (by linarith) h4
