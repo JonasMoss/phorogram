@@ -137,8 +137,39 @@ def calmL (A : ℝ) (k m : ℕ) : Set (ℕ → ℝ) := calm k (16^m) (A*8^m)
 def rareL (A : ℝ) (k m : ℕ) : Set (ℕ → ℝ) := if m = 1 then univ else (calmL A k (m-1))ᶜ
 
 /-- A bad point: not regular, or large noise next to k, or level L is not calm. -/
-def badL (A : ℝ) (Reg : ℕ → Prop) (k L : ℕ) : Set (ℕ → ℝ) :=
-  {g | ¬ Reg k ∨ 4^L ≤ cell2 g k ∨ g ∉ calmL A k L}
+def badL (A : ℝ) (Reg : ℕ → Prop) (M k L : ℕ) : Set (ℕ → ℝ) :=
+  {g | ¬ Reg k ∨ 4^L ≤ cell2 g k ∨ (16^L < k ∧ k + 16^L < M ∧ g ∉ calmL A k L)}
+
+/-- A knot with small ranges has long bins. -/
+theorem room (h : 0 < jump A α k M g) {R : ℕ} (hR : 2 * jump A α k M g * (R+1) ≤ 1) :
+    ∃ i j, i + R < k ∧ k + R < j ∧ j ≤ M ∧ taxed A α g i k + taxed A α g k j ≤ taxed A α g i j ∧
+      (jump A α k M g = osc α i k + osc α k j) ∧
+      ∀ f f' : ℕ → ℕ → ℝ, (∀ a b, a < b → b ≤ M → (b ≤ i ∨ j ≤ a) → f a b = f' a b) →
+        binSum (taxed A α g) f M - binSum (taxed A α g) f' M =
+          (f i k - f' i k) + (f k j - f' k j) := by
+  rcases knot_cases (taxed A α g) k M with h1 | ⟨i, j, h1, h2, h3, h4, h5, h6⟩
+  · rw [jump, h1 fun i q j => osc α i q + osc α q j] at h; exact absurd h (lt_irrefl _)
+  have e : jump A α k M g = osc α i k + osc α k j := h5 fun i q j => osc α i q + osc α q j
+  have h7 := (taxed_knot h1 h2 h4).2
+  rw [← e] at h7
+  have ha := len_pos h1
+  have hb := len_pos h2
+  have h8 : 0 < 1/((k:ℝ)-i) := by positivity
+  have h9 : 0 < 1/((j:ℝ)-k) := by positivity
+  have key {x : ℝ} (hx : 0 < x) (h : 1/x < 2 * jump A α k M g) : (R:ℝ) + 1 < x := by
+    by_contra hc
+    push Not at hc
+    have a1 := one_div_le_one_div_of_le hx hc
+    have a2 : 2 * jump A α k M g ≤ 1/((R:ℝ)+1) := by
+      rw [le_div_iff₀ (by positivity)]; exact hR
+    linarith
+  have k1 := key ha (by linarith)
+  have k2 := key hb (by linarith)
+  refine ⟨i, j, ?_, ?_, h3, h4, e, h6⟩
+  · have : (i:ℝ) + R < k := by linarith
+    exact_mod_cast this
+  · have : (k:ℝ) + R < j := by linarith
+    exact_mod_cast this
 
 /-- A flagged knot with small ranges, with first calm level m. -/
 def levelSet (A Λ : ℝ) (α : ℕ → ℝ) (Reg : ℕ → Prop) (M k m : ℕ) : Set (ℕ → ℝ) :=
@@ -154,13 +185,14 @@ theorem levelT_nonneg (A Λ : ℝ) (α : ℕ → ℝ) (Reg : ℕ → Prop) (M k 
   · exact mul_nonneg (jump_nonneg _ _ _ _ _) (cell2_nonneg _ _)
   · exact le_rfl
 
-theorem point_le (hκ : 0 < κ) (hA : 0 ≤ A) (hL : 1 ≤ L) (Reg : ℕ → Prop) (hk : k ≠ 0) (g : ℕ → ℝ) :
+theorem point_le (hκ : 0 < κ) (hA : 0 ≤ A) (hL : 1 ≤ L) (hr : 2*(4^L/κ)*(16^L+1) ≤ 1)
+    (Reg : ℕ → Prop) (hk : k ≠ 0) (g : ℕ → ℝ) :
     jump A α k M g * cell2 g k ≤ 2*A^2 * jump A α k M g + κ * jump A α k M g ^ 2 +
-      1/κ * (badL A Reg k L).indicator (fun g => cell2 g k ^ 2) g +
+      1/κ * (badL A Reg M k L).indicator (fun g => cell2 g k ^ 2) g +
       ∑ m ∈ Finset.Icc 1 L, levelT A (4^L/κ) α Reg M k m g := by
   have hs : 0 ≤ ∑ m ∈ Finset.Icc 1 L, levelT A (4^L/κ) α Reg M k m g :=
     Finset.sum_nonneg fun m _ => levelT_nonneg _ _ _ _ _ _ _ _
-  have hb : 0 ≤ 1/κ * (badL A Reg k L).indicator (fun g => cell2 g k ^ 2) g :=
+  have hb : 0 ≤ 1/κ * (badL A Reg M k L).indicator (fun g => cell2 g k ^ 2) g :=
     mul_nonneg (by positivity) (indicator_nonneg (fun _ _ => by positivity) _)
   have hl := jump_nonneg A α k M g
   have hw := cell2_nonneg g k
@@ -182,15 +214,15 @@ theorem point_le (hκ : 0 < κ) (hA : 0 ≤ A) (hL : 1 ≤ L) (Reg : ℕ → Pro
         rw [hwdef, cell2]; linarith
     have := mul_le_mul_of_nonneg_left h2 hl
     linarith
-  by_cases c2 : g ∈ badL A Reg k L
+  by_cases c2 : g ∈ badL A Reg M k L
   · rw [indicator_of_mem c2]
     have h3 : 0 ≤ 1/κ * (κ*l - w)^2 := by positivity
     have h4 : 1/κ * (κ*l - w)^2 = κ*l^2 - 2*(l*w) + 1/κ*w^2 := by field_simp; ring
     have : 0 ≤ l*w := by positivity
     change _ ≤ _ + _ + 1/κ * w^2 + _
     linarith
-  simp only [badL, mem_ofPred_eq, not_or, not_le, not_not] at c2
-  obtain ⟨c3, c4, c5⟩ := c2
+  simp only [badL, mem_ofPred_eq, not_or, not_le, not_not, not_and] at c2
+  obtain ⟨c3, c4, c5'⟩ := c2
   by_cases c6 : l ≤ 4^L/κ
   swap
   · push Not at c6
@@ -199,6 +231,12 @@ theorem point_le (hκ : 0 < κ) (hA : 0 ≤ A) (hL : 1 ≤ L) (Reg : ℕ → Pro
     linarith
   rcases hl.eq_or_lt with h | hpos
   · rw [← h] at h0 h1 ⊢; linarith
+  have c5 : g ∈ calmL A k L := by
+    obtain ⟨i, j, h1, h2, h3, -⟩ := room (R := 16^L) hpos (by
+      push_cast
+      refine le_trans ?_ hr
+      gcongr)
+    exact c5' (by omega) (by omega)
   have hex : ∃ m, 1 ≤ m ∧ g ∈ calmL A k m := ⟨L, hL, c5⟩
   obtain ⟨hm1, hm2⟩ := Nat.find_spec hex
   set m := Nat.find hex with hm
@@ -217,33 +255,45 @@ theorem point_le (hκ : 0 < κ) (hA : 0 ≤ A) (hL : 1 ≤ L) (Reg : ℕ → Pro
   linarith
 
 /-- **Bound for every sample.** -/
-theorem weight_le (hκ : 0 < κ) (hA : 0 ≤ A) (hL : 1 ≤ L) (Reg : ℕ → Prop) (g : ℕ → ℝ) (M : ℕ) :
+theorem weight_le (hκ : 0 < κ) (hA : 0 ≤ A) (hL : 1 ≤ L) (hr : 2*(4^L/κ)*(16^L+1) ≤ 1)
+    (Reg : ℕ → Prop) (g : ℕ → ℝ) (M : ℕ) :
     weight A α g M ≤ 4*A^2 * var α M + κ * ranges A α g M +
-      1/κ * ∑ k ∈ Finset.Icc 1 M, (badL A Reg k L).indicator (fun g => cell2 g k ^ 2) g +
-      ∑ m ∈ Finset.Icc 1 L, ∑ k ∈ Finset.Icc 1 M, levelT A (4^L/κ) α Reg M k m g := by
-  have e1 : weight A α g M = ∑ k ∈ Finset.Icc 1 M, jump A α k M g * cell2 g k := by
-    rw [weight, ← knot_total]
+      1/κ * ∑ k ∈ Finset.Ico 1 M, (badL A Reg M k L).indicator (fun g => cell2 g k ^ 2) g +
+      ∑ m ∈ Finset.Icc 1 L, ∑ k ∈ Finset.Ico 1 M, levelT A (4^L/κ) α Reg M k m g := by
+  have tot (h : ℕ → ℕ → ℕ → ℝ) : ∑ k ∈ Finset.Ico 1 M,
+      knotSum (taxed A α g) (fun i q j => if q = k then h i q j else 0) M =
+      knotSum (taxed A α g) h M := by
+    rw [← knot_total]
+    refine Finset.sum_subset (fun k hk => ?_) fun k hk hk' => ?_
+    · rw [Finset.mem_Ico] at hk; exact Finset.mem_Icc.2 ⟨hk.1, hk.2.le⟩
+    · have : k = M := by rw [Finset.mem_Icc] at hk; rw [Finset.mem_Ico] at hk'; omega
+      subst this
+      rcases knot_cases (taxed A α g) k k with h1 | ⟨i, j, h1, h2, h3, -⟩
+      · exact h1 h
+      · omega
+  have e1 : weight A α g M = ∑ k ∈ Finset.Ico 1 M, jump A α k M g * cell2 g k := by
+    rw [weight, ← tot]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [jump, mul_comm, ← knotSum_mul]
     refine knotSum_congr fun i q j _ _ _ => ?_
     split_ifs with h
     · rw [h]; ring
     · rw [mul_zero]
-  have e2 : ranges A α g M = ∑ k ∈ Finset.Icc 1 M, jump A α k M g ^ 2 := by
-    rw [ranges, ← knot_total]
+  have e2 : ranges A α g M = ∑ k ∈ Finset.Ico 1 M, jump A α k M g ^ 2 := by
+    rw [ranges, ← tot]
     refine Finset.sum_congr rfl fun k _ => ?_
     rcases knot_cases (taxed A α g) k M with h | ⟨i, j, -, -, -, -, h, -⟩
     · rw [jump, h fun i q j => (osc α i q + osc α q j)^2, h fun i q j => osc α i q + osc α q j]
       ring
     · rw [jump, h fun i q j => (osc α i q + osc α q j)^2, h fun i q j => osc α i q + osc α q j]
-  have e3 : ∑ k ∈ Finset.Icc 1 M, jump A α k M g ≤ 2*var α M := by
+  have e3 : ∑ k ∈ Finset.Ico 1 M, jump A α k M g ≤ 2*var α M := by
     unfold jump
-    rw [knot_total (taxed A α g) (fun i q j => osc α i q + osc α q j) M]
+    rw [tot fun i q j => osc α i q + osc α q j]
     exact jumps_le _ _ _
-  have h1 := Finset.sum_le_sum fun k (hk : k ∈ Finset.Icc 1 M) =>
-    point_le (α := α) (M := M) (k := k) hκ hA hL Reg (by have := (Finset.mem_Icc.1 hk).1; omega) g
+  have h1 := Finset.sum_le_sum fun k (hk : k ∈ Finset.Ico 1 M) =>
+    point_le (α := α) (M := M) (k := k) hκ hA hL hr Reg (by have := (Finset.mem_Ico.1 hk).1; omega) g
   rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
-    ← Finset.mul_sum, ← Finset.mul_sum, Finset.sum_comm (s := Finset.Icc 1 M), ← e1, ← e2] at h1
+    ← Finset.mul_sum, ← Finset.mul_sum, Finset.sum_comm (s := Finset.Ico 1 M), ← e1, ← e2] at h1
   have := mul_le_mul_of_nonneg_left e3 (show 0 ≤ 2*A^2 by positivity)
   linarith
 
