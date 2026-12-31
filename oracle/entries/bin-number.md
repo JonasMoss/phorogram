@@ -54,7 +54,7 @@ Least squares, except where noted.
 
 | Rule for $k$ | Needs | Matches hindsight | Status |
 |:--|:--|:--|:--|
-| Perfect correction | $f$ | If $w\to0$ and $n^2w\to\infty$ | Lean if also $\liminf n^{1/3}w>0$, or if $w=n^{-\beta}$ with $\frac75<\beta<2$. Otherwise Paper, AI-refereed |
+| Perfect correction | $f$ | If $w\to0$ and $n^2w\to\infty$ | Lean if also $nw/\log n\to\infty$, or if $w=n^{-\beta}$ with $\frac75<\beta<2$. Otherwise Paper, AI-refereed |
 | [Closest to a spline](#one-score-for-every-width) | The sample | At every width | Lean |
 | [Two halves](#two-halves) | The sample | If $n^{1/3}w$ tends to a positive constant | Lean |
 | [Charge the shortest bins](#without-a-smooth-estimate) | The sample | If $n^2w\le n^{1/8}$ | Lean |
@@ -129,11 +129,13 @@ on the jump, and was 1.6 to 2.0 (Simulation, [table](../reviews/fixed-count-cic-
    Let all scores be within a common $o((n^2w)^{-2/3})$ of the best. Then the rule matches hindsight, and*
 $$(n^2w)^{2/3}\,\mathbb E L_{\hat k}\to3^{-1/3}\int_0^1|f'|^{2/3},\qquad (n^2w)^{2/3}\,\mathbb E\min_kL_k\to3^{-1/3}\int_0^1|f'|^{2/3}.$$
 
-Part 3 proves the "if" of part 2 for widths such as $n^{-3/2}$ and $n^{-1.9}$. A piecewise smooth $f$ is in $H^1$, and a tolerance of $\frac1n$ is small enough there. In that direction Lean does not cover widths from
-about $n^{-7/5}$ up to $n^{-1/3}$, nor $n^2w\to\infty$ slower than every power of $n$. The "only if" is in Lean only for one density and $w\le\frac1{1000n^2}$, see below.
+4. (Lean, [`perfect_dense`](../lean/ScanCount/Main.lean)) *Let $f$ be smooth, $w\to0$ and $nw/\log n\to\infty$. Let all scores be within a common $\tau\ge0$ of the best, with $n^{2/3}\tau\to0$ and $nw\tau\to0$. Then the rule matches hindsight.*
 
-In parts 1 and 3 the fits and $\hat k$ must be measurable functions of the sample. For every $0<w\le1$ and every positive tolerance they exist
-(Lean, [`exists_perfect`](../lean/CountCurve/Exists.lean)). The hypotheses of part 1 hold for $f=\frac12+x$ and $w=(n+1)^{-1/3}$ (Lean, [example](../lean/CountCurve/Check.lean)), those of part 3 for the same $f$ and $w=(n+1)^{-3/2}$ (Lean, [`linear_short`](../lean/ShortBins/Example.lean)).
+Parts 3 and 4 prove the "if" of part 2 for widths such as $n^{-1/2}$, $n^{-0.99}$, $n^{-3/2}$ and $n^{-1.9}$. A tolerance of $\frac1n$ is small enough in both. In that direction Lean does not cover widths from
+about $n^{-7/5}$ up to a constant times $\log n/n$, nor $n^2w\to\infty$ slower than every power of $n$. For the wider bins of part 4 it needs $f$ to be $C^1$ on all of $[0,1]$. A piecewise smooth $f$ is covered only by part 3, since it is in $H^1$. The "only if" is in Lean only for one density and $w\le\frac1{1000n^2}$, see below.
+
+In parts 1, 3 and 4 the fits and $\hat k$ must be measurable functions of the sample. For every $0<w\le1$ and every positive tolerance they exist
+(Lean, [`exists_perfect`](../lean/CountCurve/Exists.lean)). The hypotheses of part 1 hold for $f=\frac12+x$ and $w=(n+1)^{-1/3}$ (Lean, [example](../lean/CountCurve/Check.lean)), those of part 3 for the same $f$ and $w=(n+1)^{-3/2}$ (Lean, [`linear_short`](../lean/ShortBins/Example.lean)), and those of part 4 for $w=(n+1)^{-1/2}$ (Lean, [`linear_dense`](../lean/ScanCount/Example.lean)).
 
 By part 2, $w=n^{-1.9}$ is enough, far below the typical distance $\frac1n$ between observations.
 
@@ -148,7 +150,7 @@ At $w=\frac1{100n^2}$ the factor is at least 19 (Paper, AI-refereed, [proof](../
 *Proofs and checks.* The paper proof of [part 1](../notes/count-optimism.md#6-perfect-cic-over-all-feasible-counts) also gives the limit of the loss. The [Lean proof](../notes/count-optimism.md#how-the-lean-proof-of-the-ratio-differs) is shorter and does not. That paper proof and the widths in part 2
 [down to about $\frac1n$](../notes/count-optimism.md#7-perfect-cic-below-the-cube-root-width) had one AI referee each ([reports](../reviews/perfect-cic-referee.md)). The notes say that two referees read the
 [threshold](../notes/count-optimism.md#8-the-threshold-for-perfect-cic) and the [sparse case](../notes/fit-then-count.md#6-sparse-counts-and-exceptional-clusters) it uses, but
-those reports were not kept. The [Lean proof of part 3](../notes/count-optimism.md#how-the-lean-proof-differs-at-short-widths) replaces the scan over clusters by moment bounds. For the other widths of the positive half of part 2, only the last step is formalized (Lean, conditional on uniform bounds on the scores:
+those reports were not kept. The [Lean proof of part 3](../notes/count-optimism.md#how-the-lean-proof-differs-at-short-widths) replaces the scan over clusters by moment bounds. The [Lean proof of part 4](../notes/count-optimism.md#how-the-lean-proof-differs-above-logarithmic-counts) bounds how far the scores can fall below their means by fourth moments. For the other widths of the positive half of part 2, only the last step is formalized (Lean, conditional on uniform bounds on the scores:
 [`Row.oracle_limit`](../lean/HistogramAIC/FullRange.lean), [`Clusters.selected_mean`](../lean/HistogramAIC/Clusters.lean)).
 
 **Slow in practice** (Simulation, [table](../notes/count-optimism.md#a-finite-sample-check)). For $f=\frac12+x$, $w=n^{-1/3}$ and cuts on a mesh of $w/4$, the rule with a
@@ -235,8 +237,13 @@ The notes do not show that the perfect correction itself matches hindsight in th
 **Theorem 5** (Lean on part of the range, see below. Otherwise Paper, [AI-refereed](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d), [proof](../notes/count-optimism.md#11-perfect-correction-attainment-and-the-cost-of-fitting-first)). *Let $f$ and the fits be as in part 2 of Theorem 2, so
 $n^{1/3}w\to0$. Then the expected loss of hindsight over $k$, divided by that of $\lfloor n^{1/3}\rfloor$ equal bins, tends to infinity. The hindsight loss itself tends to zero if and only if $n^2w\to\infty$.*
 
-Lean has two parts, for $f$, $w$ and the fits as in part 3 of Theorem 2. The factor tends to infinity (Lean, [`equal_beat`](../lean/ShortBins/Equal.lean)), and the hindsight loss tends to zero, at the rate given there
-(Lean, [`perfect_short`](../lean/ShortBins/Main.lean)).
+Lean has two ranges. In both the factor tends to infinity and the hindsight loss tends to zero.
+
+* **Very short bins**, for $f$, $w$ and the fits as in part 3 of Theorem 2 (Lean, [`equal_beat`](../lean/ShortBins/Equal.lean) for the factor, [`perfect_short`](../lean/ShortBins/Main.lean) for the loss and its rate).
+* **Longer bins** (Lean, [`equal_dense`](../lean/ScanCount/Main.lean)). *Let $f$ be smooth, $n^{1/3}w\to0$ and $nw/\log n\to\infty$. Let all scores be within a common $o(n^{-2/3})$ of the best. Then the hindsight loss lies between two positive multiples of*
+  $\bigl(2\log(n^{-1/3}/w)/n\bigr)^{2/3}$ *for large $n$.* So the factor is at least of order $\bigl(\log(n^{-1/3}/w)\bigr)^{2/3}$. The leading constant is not in Lean.
+
+Lean does not have the widths in between, nor $n^2w\to\infty$ slower than every power, nor that the hindsight loss stays away from zero when $n^2w$ does not tend to infinity.
 
 For $f=\frac12+x$, where these equal bins have loss $\frac{13}{12}n^{-2/3}$ to first order (Lean, from [`equal_count`](../lean/FixedPlaces/Main.lean)), the leading terms are (Paper, AI-refereed, [first two](../notes/count-optimism.md#7-perfect-cic-below-the-cube-root-width), [third](../notes/count-optimism.md#8-the-threshold-for-perfect-cic)). The loss in the third row is also in Lean, as $3^{-1/3}n^{-1/3}$ ([`linear_short`](../lean/ShortBins/Example.lean), with $n+1$ for $n$ in $w$):
 
