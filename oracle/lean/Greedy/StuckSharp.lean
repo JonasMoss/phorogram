@@ -75,21 +75,22 @@ theorem cell_gain {a b e e' ε : ℝ} (hs : 0 ≤ s) (hs' : s ≤ 1/2) (ha : 0 �
         ((G s b + e' - (b/2+b^2/2)) - (G s a + e - (a/2+a^2/2)))^2) / (b-a) := by
   have hd := sub_pos.mpr hab
   let D := (G s b - (b/2+b^2/2)) - (G s a - (a/2+a^2/2))
-  have key : Phi s b - Phi s a - (b-a)^3/12 =
+  have key : Phi s b - Phi s a - (b-a)^3/12 ≤
       ((b*(1-b)/2 - a*(1-a)/2)^2 - D^2) / (b-a) := by
-    rw [eq_div_iff hd.ne']
+    rw [le_div_iff₀ hd]
     unfold D Phi G lo hi
     rcases h with h | ⟨h, h'⟩ | h
     · rw [max_eq_right (by linarith : 0 ≤ s - b), max_eq_right (by linarith : 0 ≤ s - a),
         max_eq_left (by linarith : b - (1 - s) ≤ 0), max_eq_left (by linarith : a - (1 - s) ≤ 0)]
-      ring
+      exact le_of_eq (by ring)
     · rw [max_eq_left (by linarith : s - b ≤ 0), max_eq_left (by linarith : s - a ≤ 0),
         max_eq_left (by linarith : b - (1 - s) ≤ 0), max_eq_left (by linarith : a - (1 - s) ≤ 0)]
-      ring
+      nlinarith [pow_pos hd 4]
     · rw [max_eq_left (by linarith : s - b ≤ 0), max_eq_left (by linarith : s - a ≤ 0),
         max_eq_right (by linarith : 0 ≤ b - (1 - s)), max_eq_right (by linarith : 0 ≤ a - (1 - s))]
-      ring
-  rw [key, ← sub_div]
+      exact le_of_eq (by ring)
+  refine (sub_le_sub_right key _).trans ?_
+  rw [← sub_div]
   refine div_le_div_of_nonneg_right ?_ hd.le
   have hDa := G_bounds hs hs' ha (hab.le.trans hb)
   have hDb := G_bounds hs hs' (ha.trans hab.le) hb
@@ -113,7 +114,7 @@ theorem cell_gain {a b e e' ε : ℝ} (hs : 0 ≤ s) (hs' : s ≤ 1/2) (ha : 0 �
 
 /-- Counting integers below u. -/
 theorem count_lower (u : ℝ) (N : ℕ) :
-    min (N:ℝ) u ≤ ((List.range N).countP (fun i => (i:ℝ) < u) : ℕ) := by
+    min (N:ℝ) u ≤ ((List.range N).countP (fun i : ℕ => (i:ℝ) < u) : ℕ) := by
   induction N with
   | zero => simp
   | succ N ih =>
@@ -128,7 +129,7 @@ theorem count_lower (u : ℝ) (N : ℕ) :
       exact (min_le_right _ _).trans (ih.trans (le_add_of_nonneg_right (Nat.cast_nonneg _)))
 
 theorem count_upper {u : ℝ} (hu : 0 ≤ u) (N : ℕ) :
-    (((List.range N).countP (fun i => (i:ℝ) ≤ u) : ℕ) : ℝ) ≤ min (N:ℝ) (u + 1) := by
+    (((List.range N).countP (fun i : ℕ => (i:ℝ) ≤ u) : ℕ) : ℝ) ≤ min (N:ℝ) (u + 1) := by
   induction N with
   | zero => simp; linarith
   | succ N ih =>
@@ -175,14 +176,14 @@ theorem exists_sample (hs : 0 ≤ s) (hs' : s ≤ 1/2) {N : ℕ} (hN : 0 < N) :
     have hG0 : 0 ≤ G s c.x := le_trans (by positivity) (G_bounds hs hs' hc hc').1
     have hG1 : G s c.x ≤ 1 := (G_bounds hs hs' hc hc').2.2.trans hc'
     have e1 : ((List.range N).map y).countP (fun z => z < c.x) =
-        (List.range N).countP (fun i => (i:ℝ) < N * G s c.x) := by
+        (List.range N).countP (fun i : ℕ => (i:ℝ) < N * G s c.x) := by
       rw [List.countP_map]
       refine List.countP_congr fun i hi => ?_
       obtain ⟨h1, h2⟩ := hy i (List.mem_range.mp hi)
       simp only [Function.comp, decide_eq_true_eq]
       rw [mono h1.1 hc, h2, div_lt_iff₀ hN', mul_comm]
     have e2 : ((List.range N).map y).countP (fun z => z ≤ c.x) =
-        (List.range N).countP (fun i => (i:ℝ) ≤ N * G s c.x) := by
+        (List.range N).countP (fun i : ℕ => (i:ℝ) ≤ N * G s c.x) := by
       rw [List.countP_map]
       refine List.countP_congr fun i hi => ?_
       obtain ⟨h1, h2⟩ := hy i (List.mem_range.mp hi)

@@ -103,13 +103,16 @@ $f\in H^1[0,1]$ that is not uniform.
 
 ## 3. Where the loss comes from
 
-**Theorem 3** (Paper, [AI-refereed](../reviews/greedy-starts-referee.md), [proof](../notes/greedy-refinement.md)). *Take a bin of any histogram and any sample. An observation at a cut may go to either side.*
+**Theorem 3** (Lean, [`stuck_of_monotone`](../lean/Greedy/StuckTheorem.lean) and [`gain_le_two_mul`](../lean/Greedy/StuckLinear.lean), [proof on paper](../notes/greedy-refinement.md)). *Take a bin of any histogram and any sample. An observation at a cut may go to either side.*
 
 1. *If $f$ is monotone on the bin and no single cut of it lowers the loss, then no finite set of cuts does.*
 2. *If $f$ is linear on the bin, every finite set of cuts gains at most twice as much as the best single cut.*
 
-Part 1 can fail at a peak: there are samples where one cut does
-not help and two cuts do.
+In part 2 the best single cut can be taken from the set itself. The gain of a set of cuts is the energy of a path made from $f$ minus the energy of a path made from the errors of the counts.
+Compared edge by edge, it is at most a weighted sum of the gains of the single cuts. For monotone $f$ the weights are not negative, and for linear $f$ they add up to less than 2.
+
+* **Two is the best factor** (Lean, [`two_is_sharp`](../lean/Greedy/StuckFactor.lean)). For every $C<2$ there are a sample and a set of cuts for $f=\frac12+x$ that gains more than $C$ times what any single cut of $[0,1]$ gains.
+* **Part 1 can fail at a peak** (Lean, [`peak_example`](../lean/Greedy/StuckPeak.lean)). There is a continuous positive density for which two observations, one anywhere in $(0,0.4)$ and one anywhere in $(0.4,0.5)$, make every single cut of $[0,1]$ harmful, while two cuts lower the loss by $\frac1{40}$.
 
 **Bins do not measure quality** (Simulation, [table](../notes/greedy-bins.md#a-controlled-comparison)). For $f=\frac12+x$ and $n=10^6$, full greedy splitting has 4900 occupied bins. If one stops at bins shorter than half
 a unit of the local model, there are 197, and the loss is only 0.8 percent larger.
