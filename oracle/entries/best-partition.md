@@ -83,7 +83,7 @@ $$\bar m_k=n\int f\,\rho_k(n\,d\,f)\,\Bigl(\frac{d\,|f'|}f\Bigr)^{1/3}dx,\qquad 
 
 * Where $ndf$ is large, $\rho_0(t)\approx\kappa t^{-1/3}$ and $\rho_k\approx p_k\rho_0$. This gives Theorems 1 and 2 back ([proof](../notes/contents-high.md)).
 * If $\int(f|f'|)^{1/3}<\infty$, the count is $\kappa n^{2/3}\int(f|f'|)^{1/3}$ and the shares are Borel (Lean, [`finite_ae`](../lean/TameBins/SureFinite.lean)). This holds for the normal, Cauchy, exponential, Gamma and nonuniform Beta densities ([`named_countLaw`](../lean/TameBins/NamedMain.lean), in probability).
-* For heavier tails or poles the shares converge to another law. It depends only on one index $p\in[1,\frac32]$, continuously, and it is the Borel law again at $p=\frac32$ (Lean, [`tame_contents_ae`](../lean/TameBins/SureAll.lean)). The tail $1/(x\log^px)$ has index $p$ (Paper, [definition and examples](../notes/contents-tame.md)).
+* For heavier tails or poles the shares converge to another law. It depends only on one index $p\in[1,\frac32]$, continuously, and it is the Borel law again at $p=\frac32$ (Lean, [`tame_contents_ae`](../lean/TameBins/SureAll.lean)). The tail $1/(x\log^px)$ has index $p$ (Paper, AI-refereed, repairs not reread, [definition and examples](../notes/contents-tame.md)).
 
 ### 3. How random the number is
 
