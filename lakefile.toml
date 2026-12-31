@@ -210,6 +210,10 @@ name = "Information"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "AllowedBins"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "HaarRisk"
 srcDir = "oracle/lean"
 
