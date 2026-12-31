@@ -1,6 +1,7 @@
 module
 
 public import BrownianRange.PeakLaw
+public import BrownianRange.Least
 public import BrownianRange.SplitSum
 import Mathlib.Topology.ContinuousMap.SecondCountableSpace
 import Mathlib.Tactic
@@ -118,57 +119,57 @@ private theorem peak_pos : ∀ᵐ z ∂peakLaw, 0 < z := by
   have h2 : 0 < q.2 := hq.2
   positivity
 
-private theorem cut_comm (x y : ℝ) : cut x y = cut y x := by rw [cut, cut, min_comm]
+private theorem trim_comm (x y : ℝ) : trim x y = trim y x := by rw [trim, trim, min_comm]
 
-private theorem cut_joint : Measurable fun z : ℝ × ℝ => cut z.1 z.2 :=
+private theorem trim_joint : Measurable fun z : ℝ × ℝ => trim z.1 z.2 :=
   ENNReal.measurable_ofReal.comp (measurable_snd.min measurable_fst)
 
 /-- The mean of the smaller of two independent decreases. -/
 private theorem pair_mean {d e : ℝ} (hd : 0 < d) (he : 0 < e) (hδ : 0 < δ) :
-    ∫⁻ q, ∫⁻ p, cut (slopeAt e δ q) (slopeAt d δ p) ∂wiener ∂wiener ≤
-      ∫⁻ z, ∫⁻ y, cut (z/d^3) (y/e^3) ∂peakLaw ∂peakLaw := by
+    ∫⁻ q, ∫⁻ p, trim (slopeAt e δ q) (slopeAt d δ p) ∂wiener ∂wiener ≤
+      ∫⁻ z, ∫⁻ y, trim (z/d^3) (y/e^3) ∂peakLaw ∂peakLaw := by
   have key {d : ℝ} (hd : 0 < d) {c : ℝ} (hc : 0 ≤ c) :
-      ∫⁻ p, cut c (slopeAt d δ p) ∂wiener ≤ ∫⁻ z, cut c (z/d^3) ∂peakLaw := by
+      ∫⁻ p, trim c (slopeAt d δ p) ∂wiener ≤ ∫⁻ z, trim c (z/d^3) ∂peakLaw := by
     have := peak_le hd (show d < d+δ by linarith) hc
     simp only [slopeAt]
     simpa only [add_sub_cancel_left] using this
   have hs : ∀ᵐ q ∂wiener, 0 ≤ slopeAt e δ q := by
     filter_upwards [upE_finite he] with q hq
     refine div_nonneg (sub_nonneg.2 (pow_le_pow_left₀ (up_nonneg _ _) (up_anti hq (by linarith)) 2)) hδ.le
-  calc _ ≤ ∫⁻ q, ∫⁻ z, cut (slopeAt e δ q) (z/d^3) ∂peakLaw ∂wiener := by
+  calc _ ≤ ∫⁻ q, ∫⁻ z, trim (slopeAt e δ q) (z/d^3) ∂peakLaw ∂wiener := by
         refine lintegral_mono_ae ?_
         filter_upwards [hs] with q hq using key hd hq
-    _ = ∫⁻ z, ∫⁻ q, cut (slopeAt e δ q) (z/d^3) ∂wiener ∂peakLaw := by
+    _ = ∫⁻ z, ∫⁻ q, trim (slopeAt e δ q) (z/d^3) ∂wiener ∂peakLaw := by
         refine lintegral_lintegral_swap (Measurable.aemeasurable ?_)
-        exact cut_joint.comp (((slope_meas e δ).comp measurable_fst).prodMk
+        exact trim_joint.comp (((slope_meas e δ).comp measurable_fst).prodMk
           (measurable_snd.div_const _))
     _ ≤ _ := by
         refine lintegral_mono_ae ?_
         filter_upwards [peak_pos] with z hz
-        simp only [cut_comm _ (z/d^3)]
+        simp only [trim_comm _ (z/d^3)]
         exact key he (by positivity)
 
 private theorem sum_mean (hm : 0 < m) (hmn : 2*m ≤ n) (hH : 0 < H) :
     ∑ i ∈ Finset.Ico m (n-m), ENNReal.ofReal (H/n) * (∫⁻ z, ∫⁻ y,
-      cut (z/((i:ℝ)/n*H)^3) (y/(((n:ℝ)-i-1)/n*H)^3) ∂peakLaw ∂peakLaw) ≤
+      trim (z/((i:ℝ)/n*H)^3) (y/(((n:ℝ)-i-1)/n*H)^3) ∂peakLaw ∂peakLaw) ≤
     ENNReal.ofReal ((1+1/(m:ℝ))^3 * (9/7) / H^2) := by
   have hn0 : (0:ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hc (i : ℕ) : Measurable (Function.uncurry fun z y : ℝ =>
-      cut (z/((i:ℝ)/n*H)^3) (y/(((n:ℝ)-i-1)/n*H)^3)) :=
-    cut_joint.comp ((measurable_fst.div_const _).prodMk (measurable_snd.div_const _))
+      trim (z/((i:ℝ)/n*H)^3) (y/(((n:ℝ)-i-1)/n*H)^3)) :=
+    trim_joint.comp ((measurable_fst.div_const _).prodMk (measurable_snd.div_const _))
   set K := (1+1/(m:ℝ))^3 * (3/2) / H^2 with hK
   have hK0 : 0 ≤ K := by positivity
   let f (r z : ℝ) : ℝ≥0∞ := ENNReal.ofReal (z^r)
   have hf (r) : Measurable (f r) := by simp only [f]; fun_prop
   calc _ = ∫⁻ z, ∫⁻ y, ∑ i ∈ Finset.Ico m (n-m), ENNReal.ofReal (H/n) *
-        cut (z/((i:ℝ)/n*H)^3) (y/(((n:ℝ)-i-1)/n*H)^3) ∂peakLaw ∂peakLaw := by
+        trim (z/((i:ℝ)/n*H)^3) (y/(((n:ℝ)-i-1)/n*H)^3) ∂peakLaw ∂peakLaw := by
         simp only [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
         rw [← lintegral_finsetSum _ fun (i : ℕ) _ => Measurable.lintegral_prod_right'
           (f := fun q : ℝ × ℝ => ENNReal.ofReal (H/n) *
-            cut (q.1/((i:ℝ)/n*H)^3) (q.2/(((n:ℝ)-i-1)/n*H)^3)) ((hc i).const_mul _)]
+            trim (q.1/((i:ℝ)/n*H)^3) (q.2/(((n:ℝ)-i-1)/n*H)^3)) ((hc i).const_mul _)]
         refine lintegral_congr fun z => ?_
         have hz (i : ℕ) : Measurable fun y => ENNReal.ofReal (H/n) *
-            cut (z/((i:ℝ)/n*H)^3) (y/(((n:ℝ)-i-1)/n*H)^3) :=
+            trim (z/((i:ℝ)/n*H)^3) (y/(((n:ℝ)-i-1)/n*H)^3) :=
           ((hc i).comp (measurable_prodMk_left (x := z))).const_mul _
         rw [lintegral_finsetSum _ fun i _ => hz i]
     _ ≤ ∫⁻ z, ∫⁻ y, ENNReal.ofReal K * (f (2/3) z * f (1/3) y + f (1/3) z * f (2/3) y)
@@ -184,7 +185,7 @@ private theorem sum_mean (hm : 0 < m) (hmn : 2*m ≤ n) (hH : 0 < H) :
           rw [← Real.rpow_mul_natCast hx.le]; norm_num
         have c2 {x : ℝ} (hx : 0 < x) : x^(2/3:ℝ) = (x^(1/3:ℝ))^2 := by
           rw [← Real.rpow_mul_natCast hx.le]; norm_num
-        simp only [f, cut]
+        simp only [f, trim]
         rw [c2 hz, c2 hy, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
           ← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_mul hK0]
         rw [c3 hz, c3 hy] at h
@@ -236,9 +237,9 @@ theorem best_mean (hm : 0 < m) (hmn : 2*m ≤ n) (hH : 0 < H) :
   let A : Path → ℝ≥0∞ := fun p => ENNReal.ofReal (up ((1-(m:ℝ)/n)*H) p^2)
   have hA : Measurable A := ENNReal.measurable_ofReal.comp ((up_meas _).pow_const 2)
   let T (i : ℕ) (q p : Path) : ℝ≥0∞ :=
-    cut (slopeAt (((n:ℝ)-i-1)/n*H) (H/n) q) (slopeAt ((i:ℝ)/n*H) (H/n) p)
+    trim (slopeAt (((n:ℝ)-i-1)/n*H) (H/n) q) (slopeAt ((i:ℝ)/n*H) (H/n) p)
   have hT (i : ℕ) : Measurable (Function.uncurry (T i)) :=
-    cut_joint.comp (((slope_meas _ _).comp measurable_fst).prodMk ((slope_meas _ _).comp measurable_snd))
+    trim_joint.comp (((slope_meas _ _).comp measurable_fst).prodMk ((slope_meas _ _).comp measurable_snd))
   have hTs : Measurable (Function.uncurry fun q p =>
       ∑ i ∈ Finset.Ico m (n-m), ENNReal.ofReal (H/n) * T i q p) := by
     unfold Function.uncurry

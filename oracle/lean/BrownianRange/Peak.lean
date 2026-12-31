@@ -27,15 +27,15 @@ theorem dens_nonneg (hm : 0 ≤ m) (d s : ℝ) (hs : 0 ≤ s) : 0 ≤ dens d m s
 theorem dens_meas (d : ℝ) : Measurable fun p : ℝ × ℝ => dens d p.1 p.2 := by unfold dens; fun_prop
 
 /-- The mean of min(2mT, c) for the passage time T of the level m. -/
-def layer (d c m : ℝ) : ℝ≥0∞ := ∫⁻ s in Ioi (0:ℝ), ENNReal.ofReal (dens d m s) * cut c (2*m*s)
+def layer (d c m : ℝ) : ℝ≥0∞ := ∫⁻ s in Ioi (0:ℝ), ENNReal.ofReal (dens d m s) * trim c (2*m*s)
 
 theorem layer_meas (d c : ℝ) : Measurable (layer d c) := by
   refine Measurable.lintegral_prod_right' (f := fun p : ℝ × ℝ =>
-    ENNReal.ofReal (dens d p.1 p.2) * cut c (2*p.1*p.2)) ?_
-  exact (ENNReal.measurable_ofReal.comp (dens_meas d)).mul ((cut_cont c).measurable.comp (by fun_prop))
+    ENNReal.ofReal (dens d p.1 p.2) * trim c (2*p.1*p.2)) ?_
+  exact (ENNReal.measurable_ofReal.comp (dens_meas d)).mul ((trim_cont c).measurable.comp (by fun_prop))
 
 theorem level_bound (hd : 0 < d) (hdd : d < d') (hm : 0 < m) (hε : 0 < ε) (hc : 0 ≤ c) :
-    ∫⁻ W in {W | m < up d W ∧ up d W < m+ε}, cut c (2*m*((m - up d' W)/(d'-d))) ∂wiener ≤
+    ∫⁻ W in {W | m < up d W ∧ up d W < m+ε}, trim c (2*m*((m - up d' W)/(d'-d))) ∂wiener ≤
       ENNReal.ofReal (2*d*ε) *
         (layer d c (m+ε) + ENNReal.ofReal (c*ε) * ENNReal.ofReal (2*d*exp (-(2*d)*m))) := by
   have hmε := add_pos hm hε
@@ -43,7 +43,7 @@ theorem level_bound (hd : 0 < d) (hdd : d < d') (hm : 0 < m) (hε : 0 < ε) (hc 
   · filter_upwards [start_zero] with W hW h using pass_spec hmε hW h
   have hθ : 1 - exp (-(2*d*ε)) ≤ 2*d*ε := by linarith [add_one_le_exp (-(2*d*ε))]
   refine mul_le_mul' (ENNReal.ofReal_le_ofReal hθ) (add_le_add (le_of_eq ?_) ?_)
-  · exact pass_law hd hmε (g := fun s => cut c (2*(m+ε)*s)) ((cut_cont c).measurable.comp (by fun_prop))
+  · exact pass_law hd hmε (g := fun s => trim c (2*(m+ε)*s)) ((trim_cont c).measurable.comp (by fun_prop))
   · rw [ENNReal.ofReal_mul hc, mul_assoc, ← ENNReal.ofReal_mul hε.le]
     refine mul_le_mul_right ?_ _
     have hs : Reach d (m+ε) ≤ᵐ[wiener] {W | m ≤ up d W} := by
@@ -61,24 +61,24 @@ theorem level_bound (hd : 0 < d) (hdd : d < d') (hm : 0 < m) (hε : 0 < ε) (hc 
     linarith
 
 private def lhs (d d' c ε : ℝ) (m : ℝ) (W : Path) : ℝ≥0∞ :=
-  {W | m < up d W ∧ up d W < m+ε}.indicator (fun W => cut c (2*m*((m - up d' W)/(d'-d)))) W
+  {W | m < up d W ∧ up d W < m+ε}.indicator (fun W => trim c (2*m*((m - up d' W)/(d'-d)))) W
 
 private theorem lhs_meas (d d' c ε : ℝ) : Measurable (Function.uncurry (lhs d d' c ε)) := by
   have h1 : Measurable fun p : ℝ × Path => up d p.2 := (up_meas d).comp measurable_snd
   have h2 : Measurable fun p : ℝ × Path => up d' p.2 := (up_meas d').comp measurable_snd
-  have h3 : Measurable fun p : ℝ × Path => cut c (2*p.1*((p.1 - up d' p.2)/(d'-d))) :=
-    (cut_cont c).measurable.comp (by fun_prop)
+  have h3 : Measurable fun p : ℝ × Path => trim c (2*p.1*((p.1 - up d' p.2)/(d'-d))) :=
+    (trim_cont c).measurable.comp (by fun_prop)
   exact h3.indicator ((measurableSet_lt measurable_fst h1).inter
     (measurableSet_lt h1 (measurable_fst.add_const ε)))
 
 private theorem lhs_ge (hdd : d < d') (h : ε < up d W) (hε : 0 < ε) :
-    ENNReal.ofReal ε * cut c (2*(up d W-ε)*((up d W - ε - up d' W)/(d'-d))) ≤
+    ENNReal.ofReal ε * trim c (2*(up d W-ε)*((up d W - ε - up d' W)/(d'-d))) ≤
       ∫⁻ m in Ioi (0:ℝ), lhs d d' c ε m W := by
   have hδ := sub_pos.2 hdd
   set U := up d W
   set V := up d' W
   have hV : 0 ≤ V := up_nonneg _ _
-  calc _ = ∫⁻ m in Ioo (U-ε) U, cut c (2*(U-ε)*((U - ε - V)/(d'-d))) := by
+  calc _ = ∫⁻ m in Ioo (U-ε) U, trim c (2*(U-ε)*((U - ε - V)/(d'-d))) := by
         rw [setLIntegral_const, Real.volume_Ioo, sub_sub_cancel, mul_comm]
     _ ≤ ∫⁻ m in Ioo (U-ε) U, lhs d d' c ε m W := by
         refine setLIntegral_mono' measurableSet_Ioo fun m hm => ?_
@@ -89,11 +89,11 @@ private theorem lhs_ge (hdd : d < d') (h : ε < up d W) (hε : 0 < ε) :
         · have h2 : 2*(U-ε)*((U - ε - V)/(d'-d)) ≤ 0 :=
             mul_nonpos_of_nonneg_of_nonpos (by linarith)
               (div_nonpos_of_nonpos_of_nonneg (by linarith) hδ.le)
-          have h3 : cut c (2*(U-ε)*((U - ε - V)/(d'-d))) = 0 :=
+          have h3 : trim c (2*(U-ε)*((U - ε - V)/(d'-d))) = 0 :=
             ENNReal.ofReal_of_nonpos ((min_le_left _ _).trans h2)
           rw [h3]; exact zero_le
         · have hm1 := hm.1
-          refine cut_mono c (mul_le_mul (by linarith) (by gcongr) ?_ (by linarith))
+          refine trim_mono c (mul_le_mul (by linarith) (by gcongr) ?_ (by linarith))
           exact div_nonneg (by linarith) hδ.le
     _ ≤ _ := lintegral_mono_set fun m hm => show 0 < m by linarith [hm.1]
 
@@ -106,7 +106,7 @@ private theorem exp_mass (hd : 0 < d) :
 
 private theorem mean_step (hd : 0 < d) (hdd : d < d') (hε : 0 < ε) (hc : 0 ≤ c) :
     ∫⁻ W, {W | ε < up d W}.indicator
-        (fun W => cut c (2*(up d W-ε)*((up d W - ε - up d' W)/(d'-d)))) W ∂wiener ≤
+        (fun W => trim c (2*(up d W-ε)*((up d W - ε - up d' W)/(d'-d)))) W ∂wiener ≤
       ENNReal.ofReal (2*d) * (∫⁻ m in Ioi (0:ℝ), layer d c m) + ENNReal.ofReal (2*d*c*ε) := by
   have hε' : ENNReal.ofReal ε ≠ 0 := by simpa using hε
   rw [← ENNReal.mul_le_mul_iff_right hε' ENNReal.ofReal_ne_top, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
@@ -147,38 +147,38 @@ private theorem mean_step (hd : 0 < d) (hdd : d < d') (hε : 0 < ε) (hc : 0 ≤
 
 /-- **The decrease of the squared maximum.** -/
 theorem peak_mean (hd : 0 < d) (hdd : d < d') (hc : 0 ≤ c) :
-    ∫⁻ W, cut c ((up d W^2 - up d' W^2)/(d'-d)) ∂wiener ≤
+    ∫⁻ W, trim c ((up d W^2 - up d' W^2)/(d'-d)) ∂wiener ≤
       ENNReal.ofReal (2*d) * ∫⁻ m in Ioi (0:ℝ), layer d c m := by
   have hδ := sub_pos.2 hdd
   let f (j : ℕ) : Path → ℝ≥0∞ := {W | mesh j < up d W}.indicator
-    (fun W => cut c (2*(up d W-mesh j)*((up d W - mesh j - up d' W)/(d'-d))))
+    (fun W => trim c (2*(up d W-mesh j)*((up d W - mesh j - up d' W)/(d'-d))))
   have hf (j) : Measurable (f j) := by
     have h1 := up_meas d
     have h2 := up_meas d'
-    exact ((cut_cont c).measurable.comp (by fun_prop)).indicator (measurableSet_lt measurable_const h1)
-  have h1 : ∫⁻ W, cut c ((up d W^2 - up d' W^2)/(d'-d)) ∂wiener ≤
+    exact ((trim_cont c).measurable.comp (by fun_prop)).indicator (measurableSet_lt measurable_const h1)
+  have h1 : ∫⁻ W, trim c ((up d W^2 - up d' W^2)/(d'-d)) ∂wiener ≤
       ∫⁻ W, liminf (fun j => f j W) atTop ∂wiener := by
     refine lintegral_mono_ae ?_
     filter_upwards [upE_finite hd] with W hW
     have h2 := up_anti hW hdd.le
     have h3 := up_nonneg d' W
     rcases (up_nonneg d W).eq_or_lt with h | h
-    · have h4 : cut c ((up d W^2 - up d' W^2)/(d'-d)) = 0 := by
+    · have h4 : trim c ((up d W^2 - up d' W^2)/(d'-d)) = 0 := by
         refine ENNReal.ofReal_of_nonpos ((min_le_left _ _).trans (div_nonpos_of_nonpos_of_nonneg ?_ hδ.le))
         rw [← h]; nlinarith [sq_nonneg (up d' W)]
       rw [h4]; exact zero_le
-    · have h5 : Tendsto (fun j => cut c (2*(up d W-mesh j)*((up d W - mesh j - up d' W)/(d'-d)))) atTop
-          (𝓝 (cut c (2*up d W*((up d W - up d' W)/(d'-d))))) := by
-        refine ((cut_cont c).tendsto _).comp ?_
+    · have h5 : Tendsto (fun j => trim c (2*(up d W-mesh j)*((up d W - mesh j - up d' W)/(d'-d)))) atTop
+          (𝓝 (trim c (2*up d W*((up d W - up d' W)/(d'-d))))) := by
+        refine ((trim_cont c).tendsto _).comp ?_
         have h6 : Tendsto (fun j => up d W - mesh j) atTop (𝓝 (up d W)) := by
           simpa using mesh_tendsto.const_sub (up d W)
         exact (h6.const_mul 2).mul ((h6.sub_const _).div_const _)
       have h7 : (fun j => f j W) =ᶠ[atTop]
-          fun j => cut c (2*(up d W-mesh j)*((up d W - mesh j - up d' W)/(d'-d))) := by
+          fun j => trim c (2*(up d W-mesh j)*((up d W - mesh j - up d' W)/(d'-d))) := by
         filter_upwards [mesh_tendsto.eventually_lt_const h] with j hj
         exact indicator_of_mem (show W ∈ {W | mesh j < up d W} from hj) _
       rw [(h5.congr' h7.symm).liminf_eq]
-      refine cut_mono c ?_
+      refine trim_mono c ?_
       rw [mul_div_assoc']
       gcongr
       nlinarith [sq_nonneg (up d W - up d' W)]

@@ -79,7 +79,7 @@ theorem random_cuts_constant (hM : 1 ≤ M) :
 /-- The constant C_M. -/
 def greedyConst (M : ℕ) (hM : 1 ≤ M) : ℝ := (random_cuts_constant hM).choose
 
-theorem greedyConst_spec (hM : 1 ≤ M) : 0.1131 < greedyConst M hM ∧
+theorem greedyConst_spec (hM : 1 ≤ M) : 0.11826 < greedyConst M hM ∧
     Tendsto (fun l => meanCost M l / l) atTop (𝓝 (greedyConst M hM)) :=
   ⟨BrownianRange.sharpC_gt.trans_le (random_cuts_constant hM).choose_spec.1,
     (random_cuts_constant hM).choose_spec.2⟩

@@ -23,14 +23,14 @@ open Penalised.Extreme.Fast.ScanUnique (pastPath pastPath_meas pastPath_eq pastP
 variable {d d' m ε c η : ℝ} {W : Path} {k : ℕ}
 
 /-- The value min(x,c), as a nonnegative extended number. -/
-def cut (c x : ℝ) : ℝ≥0∞ := ENNReal.ofReal (min x c)
+def trim (c x : ℝ) : ℝ≥0∞ := ENNReal.ofReal (min x c)
 
-theorem cut_mono (c : ℝ) : Monotone (cut c) := fun _ _ h =>
+theorem trim_mono (c : ℝ) : Monotone (trim c) := fun _ _ h =>
   ENNReal.ofReal_le_ofReal (min_le_min_right c h)
 
-theorem cut_le (c x : ℝ) : cut c x ≤ ENNReal.ofReal c := ENNReal.ofReal_le_ofReal (min_le_right _ _)
+theorem trim_le (c x : ℝ) : trim c x ≤ ENNReal.ofReal c := ENNReal.ofReal_le_ofReal (min_le_right _ _)
 
-theorem cut_cont (c : ℝ) : Continuous (cut c) :=
+theorem trim_cont (c : ℝ) : Continuous (trim c) :=
   ENNReal.continuous_ofReal.comp (by fun_prop)
 
 /-- The first grid time with value at least m is kη. -/
@@ -84,7 +84,7 @@ theorem hits_step (hd : 0 < d) (hη : 0 ≤ η) (hε : 0 ≤ ε) :
 
 /-- The sum over the possible crossing times. -/
 def scan (d m η c : ℝ) (W : Path) : ℝ≥0∞ :=
-  ∑' k : ℕ, (Hits d m η k).indicator (fun _ => cut c (2*m*(k*η))) W
+  ∑' k : ℕ, (Hits d m η k).indicator (fun _ => trim c (2*m*(k*η))) W
 
 theorem scan_meas (d m η c : ℝ) : Measurable (scan d m η c) :=
   Measurable.tsum fun k => measurable_const.indicator (hits_meas ..)
@@ -93,7 +93,7 @@ theorem scan_none (h : ∀ k : ℕ, W (k*η) - d*(k*η) < m) : scan d m η c W =
   tsum_eq_zero_iff.2 fun k => indicator_of_notMem (fun hk => (hk.1.trans_lt (h k)).false) _
 
 theorem scan_some (h : ∃ k : ℕ, m ≤ W (k*η) - d*(k*η)) :
-    ∃ k : ℕ, W ∈ Hits d m η k ∧ scan d m η c W = cut c (2*m*(k*η)) := by
+    ∃ k : ℕ, W ∈ Hits d m η k ∧ scan d m η c W = trim c (2*m*(k*η)) := by
   classical
   refine ⟨Nat.find h, ⟨Nat.find_spec h, fun i hi => not_le.1 (Nat.find_min h hi)⟩, ?_⟩
   have hk : W ∈ Hits d m η (Nat.find h) :=
@@ -109,13 +109,13 @@ theorem scan_some (h : ∃ k : ℕ, m ≤ W (k*η) - d*(k*η)) :
 theorem scan_le (d m η c : ℝ) (W : Path) : scan d m η c W ≤ ENNReal.ofReal c := by
   by_cases h : ∃ k : ℕ, m ≤ W (k*η) - d*(k*η)
   · obtain ⟨k, _, hk⟩ := scan_some (c := c) h
-    rw [hk]; exact cut_le _ _
+    rw [hk]; exact trim_le _ _
   · push Not at h; rw [scan_none h]; exact zero_le
 
 theorem scan_step (hd : 0 < d) (hη : 0 ≤ η) (hε : 0 ≤ ε) (c : ℝ) :
     ∫⁻ W in {W | up d W < m+ε}, scan d m η c W ∂wiener ≤
       ENNReal.ofReal (1 - exp (-(2*d*ε))) * ∫⁻ W, scan d m η c W ∂wiener := by
-  have hm (k : ℕ) : Measurable ((Hits d m η k).indicator fun _ => cut c (2*m*(k*η))) :=
+  have hm (k : ℕ) : Measurable ((Hits d m η k).indicator fun _ => trim c (2*m*(k*η))) :=
     measurable_const.indicator (hits_meas ..)
   unfold scan
   rw [lintegral_tsum fun k => (hm k).aemeasurable, lintegral_tsum fun k => (hm k).aemeasurable,
@@ -128,10 +128,10 @@ theorem scan_step (hd : 0 < d) (hη : 0 ≤ η) (hε : 0 ≤ ε) (c : ℝ) :
 /-- The slope d' ≥ d shows the time: a crossing of m at time t gives d' - d ≤ (m - U')/t. -/
 theorem scan_ge (hdd : d < d') (hη : 0 ≤ η) (hm : 0 ≤ m) (hW : upE d' W ≠ ∞)
     (h : ∃ k : ℕ, m ≤ W (k*η) - d*(k*η)) :
-    cut c (2*m*((m - up d' W)/(d'-d))) ≤ scan d m η c W := by
+    trim c (2*m*((m - up d' W)/(d'-d))) ≤ scan d m η c W := by
   obtain ⟨k, hk, he⟩ := scan_some (c := c) h
   rw [he]
-  refine cut_mono c (mul_le_mul_of_nonneg_left ?_ (by positivity))
+  refine trim_mono c (mul_le_mul_of_nonneg_left ?_ (by positivity))
   rw [div_le_iff₀ (sub_pos.2 hdd)]
   have h1 := le_up hW (show (0:ℝ) ≤ k*η by positivity)
   have h2 := hk.1
@@ -166,18 +166,18 @@ theorem grid_sees {t : ℝ} (ht : 0 ≤ t) (h : m < W t - d*t) :
 abbrev Reach (d m : ℝ) : Set Path := {W | ∃ s : ℝ≥0, m ≤ W s - d*s}
 
 theorem scan_limsup (hm : 0 < m) (hε : 0 < ε) {t : ℝ} (ht : 0 ≤ t) (h : m+ε ≤ W t - d*t) :
-    limsup (fun j => scan d m (mesh j) c W) atTop ≤ cut c (2*(m+ε)*t) := by
-  have h1 : Tendsto (fun j => cut c (2*m*(t + mesh j))) atTop (𝓝 (cut c (2*m*t))) := by
+    limsup (fun j => scan d m (mesh j) c W) atTop ≤ trim c (2*(m+ε)*t) := by
+  have h1 : Tendsto (fun j => trim c (2*m*(t + mesh j))) atTop (𝓝 (trim c (2*m*t))) := by
     have : Tendsto (fun j => 2*m*(t + mesh j)) atTop (𝓝 (2*m*t)) := by
       simpa using (mesh_tendsto.const_add t).const_mul (2*m)
-    exact ((cut_cont c).tendsto _).comp this
-  refine le_trans ?_ (cut_mono c (show 2*m*t ≤ 2*(m+ε)*t by gcongr; linarith))
+    exact ((trim_cont c).tendsto _).comp this
+  refine le_trans ?_ (trim_mono c (show 2*m*t ≤ 2*(m+ε)*t by gcongr; linarith))
   rw [← h1.limsup_eq]
   refine limsup_le_limsup ?_
   filter_upwards [grid_sees (m := m) ht (by linarith : m < W t - d*t)] with j ⟨k, hk, hkt⟩
   obtain ⟨i, hi, he⟩ := scan_some (c := c) ⟨k, hk⟩
   rw [he]
-  refine cut_mono c (mul_le_mul_of_nonneg_left (le_trans ?_ hkt) (by positivity))
+  refine trim_mono c (mul_le_mul_of_nonneg_left (le_trans ?_ hkt) (by positivity))
   have := (mesh_pos j).le
   have hik : i ≤ k := by
     by_contra hc
@@ -188,9 +188,9 @@ theorem scan_limsup (hm : 0 < m) (hε : 0 < ε) {t : ℝ} (ht : 0 ≤ t) (h : m+
 theorem level_step (hd : 0 < d) (hdd : d < d') (hm : 0 < m) (hε : 0 < ε) {τ : Path → ℝ}
     (hτ : ∀ᵐ W : Path ∂wiener, W ∈ Reach d (m+ε) → 0 ≤ τ W ∧ m+ε ≤ W (τ W) - d*τ W)
     (hB : MeasurableSet (Reach d (m+ε))) (c : ℝ) :
-    ∫⁻ W in {W | m < up d W ∧ up d W < m+ε}, cut c (2*m*((m - up d' W)/(d'-d))) ∂wiener ≤
+    ∫⁻ W in {W | m < up d W ∧ up d W < m+ε}, trim c (2*m*((m - up d' W)/(d'-d))) ∂wiener ≤
       ENNReal.ofReal (1 - exp (-(2*d*ε))) *
-        (∫⁻ W in Reach d (m+ε), cut c (2*(m+ε)*τ W) ∂wiener +
+        (∫⁻ W in Reach d (m+ε), trim c (2*(m+ε)*τ W) ∂wiener +
           ENNReal.ofReal c * wiener ({W | m ≤ up d W} \ Reach d (m+ε))) := by
   have hA : MeasurableSet {W | m < up d W ∧ up d W < m+ε} :=
     (measurableSet_lt measurable_const (up_meas d)).inter (measurableSet_lt (up_meas d) measurable_const)
@@ -226,7 +226,7 @@ theorem level_step (hd : 0 < d) (hdd : d < d') (hm : 0 < m) (hε : 0 < ε) {τ :
         refine mul_le_mul_right ?_ _
         exact limsup_lintegral_le (fun _ => ENNReal.ofReal c) (fun j => scan_meas ..)
           (fun j => Eventually.of_forall fun W => scan_le ..) (by simp)
-    _ ≤ θ * ∫⁻ W, ((Reach d (m+ε)).indicator (fun W => cut c (2*(m+ε)*τ W)) W +
+    _ ≤ θ * ∫⁻ W, ((Reach d (m+ε)).indicator (fun W => trim c (2*(m+ε)*τ W)) W +
           ({W | m ≤ up d W} \ Reach d (m+ε)).indicator (fun _ => ENNReal.ofReal c) W) ∂wiener := by
         refine mul_le_mul_right (lintegral_mono_ae ?_) _
         filter_upwards [upE_finite hd, hτ] with W hW hW2

@@ -62,8 +62,8 @@ private theorem dens_scale (hd : 0 < d) {m s : ℝ} (hs : 0 < s) :
 
 /-- The change of scale. -/
 theorem layer_scale (hd : 0 < d) (c : ℝ) : ENNReal.ofReal (2*d) * ∫⁻ m in Ioi (0:ℝ), layer d c m =
-    ∫⁻ z, cut c (z/d^3) ∂peakLaw := by
-  rw [peakLaw_int (φ := fun z => cut c (z/d^3)) ((cut_cont c).measurable.comp (by fun_prop)), scale (a := 1/d) (by positivity),
+    ∫⁻ z, trim c (z/d^3) ∂peakLaw := by
+  rw [peakLaw_int (φ := fun z => trim c (z/d^3)) ((trim_cont c).measurable.comp (by fun_prop)), scale (a := 1/d) (by positivity),
     ← mul_assoc, ← lintegral_const_mul' _ _ (by finiteness)]
   refine setLIntegral_congr_fun measurableSet_Ioi fun m hm => ?_
   have hm : 0 < m := hm
@@ -78,7 +78,7 @@ theorem layer_scale (hd : 0 < d) (c : ℝ) : ENNReal.ofReal (2*d) * ∫⁻ m in 
 
 /-- **The decrease of the squared maximum**, in terms of the law for drift one. -/
 theorem peak_le (hd : 0 < d) (hdd : d < d') (hc : 0 ≤ c) :
-    ∫⁻ W, cut c ((up d W^2 - up d' W^2)/(d'-d)) ∂wiener ≤ ∫⁻ z, cut c (z/d^3) ∂peakLaw :=
+    ∫⁻ W, trim c ((up d W^2 - up d' W^2)/(d'-d)) ∂wiener ≤ ∫⁻ z, trim c (z/d^3) ∂peakLaw :=
   (peak_mean hd hdd hc).trans_eq (layer_scale hd c)
 
 /-! ### Moments -/

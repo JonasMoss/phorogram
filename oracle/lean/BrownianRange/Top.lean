@@ -206,9 +206,9 @@ theorem copy_mean {X : ℝ≥0 → Ω → ℝ} (h : IsBrownianReal X P) {F : Pat
   rw [← scaledPath_map h le_rfl one_pos, lintegral_map' hF.aemeasurable
     (scaledPath_aemeasurable h le_rfl one_pos)]
 
-theorem copy_eq {X : ℝ≥0 → Ω → ℝ} (h : IsBrownianReal X P) (h0 : ∀ ω, X 0 ω = 0) :
-    ∀ᵐ ω ∂P, ∀ t : ℝ, 0 ≤ t → copy X ω t = X t.toNNReal ω := by
+theorem copy_eq' {X : ℝ≥0 → Ω → ℝ} (h : IsBrownianReal X P) :
+    ∀ᵐ ω ∂P, ∀ t : ℝ, 0 ≤ t → copy X ω t = X t.toNNReal ω - X (0:ℝ).toNNReal ω := by
   filter_upwards [scaledPath_ae h le_rfl one_pos] with ω hω t ht
-  rw [hω t ht]; simp [h0]
+  rw [hω t ht]; simp
 
 end OracleCount.BrownianRange
