@@ -72,7 +72,7 @@ Call a rule **scale-free** if its law in natural lengths is the same at every $x
 * If all bins are fixed and their number is free, a constant $r=6^{-1/3}$ is best (Lean, [`only_kogure`](../lean/FixedPlaces/Main.lean), among placements bounded below).
 * The mistake is small for free bins: at most about 2 percent at $r=1.33$ for three densities (Simulation).
 
-**For chi-square loss, yes.** There the weight $f$ is replaced by $1$. For $f\in H^1[0,1]$ with $f>0$ on $[0,1]$, not uniform, the best loss $\int(H-f)^2/f$ with at most $\nu n^{1/3}$ bins, times $n^{2/3}$, tends to $\Theta E(\nu/\Theta)$. No way to share the bins has a smaller $\int\theta E(r)$, and the constant $r=\nu/\Theta$ attains it (Lean, [the theorem](../entries/oracle-loss.md#where-the-edges-go)).
+**For chi-square loss, yes.** There the weight $f$ is replaced by $1$. For $f\in H^1[0,1]$ with $f>0$ on $[0,1]$, not uniform, the best loss $\int(H-f)^2/f$ with at most $\nu n^{1/3}$ bins, times $n^{2/3}$, tends to $\Theta E(\nu/\Theta)$. No way to share the bins has a smaller $\int\theta E(r)$, and the constant $r=\nu/\Theta$ attains it (Lean, [the theorem](../entries/oracle-loss.md#other-weights-in-the-loss)).
 
 *Why a constant is best.* $E(r)=\sup_{s\ge0}(P(s)-rs)$, so for each $s\ge0$
 $$\int\theta E(r)\ge\Theta P(s)-s\int\theta r\ge\Theta P(s)-s\nu .$$

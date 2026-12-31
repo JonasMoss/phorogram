@@ -13,8 +13,8 @@ In Lean already: $n^{2/3}EL_*\to C\int(f|f'|)^{2/3}$ ([SharpRisk](../lean/SharpR
 | (3) small prices | **in Lean**, both sides (`priceP_order`) |
 | (4) order $\lambda^{-5}$ | **in Lean** (`budget_order`, `budget_slow`, and `budgetQ_of_pos`, `budgetQ_of_variation`, `budgetQ_of_pieces`, `exists_budgetQ_top` for $Q$). The lower bound holds for $\lambda\ge\lambda_0(f)$ only |
 | (5) $\lambda\to0$ | **in Lean** (`budget_small`) |
-| (6) allocation | the exact density of bins is **in Lean** (`bins_place`). Its order is proved on paper. The simple shape $m\propto|f'|^{2/3}f^{-1/6}$ for large $\lambda$ is proved on paper if $Q<\infty$ ([limit-constants.md](limit-constants.md), Corollary B) |
-| $s^{-5/6}(P(s)-C)$ converges | [proof on paper](limit-constants.md), [refereed](../reviews/limit-constants-referee.md) by a second agent |
+| (6) allocation | the exact density of bins is **in Lean** (`bins_place`). Its order is proved on paper. The simple shape $m\propto|f'|^{2/3}f^{-1/6}$ for large $\lambda$ is **in Lean** if $Q<\infty$ (`few_bins`, on paper in [limit-constants.md](limit-constants.md), Corollary B) |
+| $s^{-5/6}(P(s)-C)$ converges | **in Lean** (`exists_priceLaw`), [proof on paper](limit-constants.md), [refereed](../reviews/limit-constants-referee.md) by a second agent |
 
 **Changes to the conjectures.**
 
@@ -99,6 +99,16 @@ $$nL(B)\le\Phi_{t_*}+1-t_*|B|\le\big(G^*(t_*)-\lambda t_*+\varepsilon'\big)T,\qq
 So in both cases $n^{2/3}L_{\lfloor(\lambda+\varepsilon)T\rfloor}\le G(\lambda)+\varepsilon'$ for large $n$, Sure. $G$ is a supremum of affine functions and finite on $(0,\infty)$, so it is convex and continuous there. Apply the bound to $\lambda-\varepsilon$ in place of $\lambda$ and let $\varepsilon\to0$.
 
 **Mean.** $0\le L_{\lfloor\lambda T\rfloor}\le\int(f-1)^2$ as soon as $\lambda T\ge1$. So the exceptional events do not matter. $\square$
+
+### For any loss and any count
+
+The upper bound uses nothing about bins. This is the proof of [Theorem B of the entry](../entries/oracle-loss.md#from-a-price-to-a-budget) ([`budget_of_prices`](../lean/Budget/Duality.lean)), in its notation: a loss $a(i)$, a count $N(i)$, $G(t)$ the limit of the infimum of $a+tN$, a limit $\kappa\to\nu$ on the count, and $t_l$ the best price for the budget $l$. A second AI agent checked it. No human has read it.
+
+*Proof.* Below: $a\ge(a+tN)-t\kappa$ if $N\le\kappa$, for the best $t$. Above: take $l<\nu$ near $\nu$ and a nearly best candidate at the price $t_l$. It is not better than the optimum at the prices $t_l\pm\eta$. Since $G$ has slope $l$ at $t_l$, this forces $N\approx l<\kappa$, so $a\approx G(t_l)-lt_l$. If $t_l=0$, use a small price in place of $t_l$ and compare with the price $0$. $\square$
+
+*$G$ must have no corner.* For two candidates with $(a,N)=(0,2)$ and $(1,0)$, $G(t)=\min(2t,1)$. With the budget $1$ the least loss is $1$, but the supremum is $\frac12$ ([`corner`](../lean/Budget/Duality.lean)).
+
+*Where it is used.* The finite form, [`three_prices`](../lean/Budget/Duality.lean), is the step in Lean for a limited number of bins, of bins with a weight in the loss, of runs, and of [bins with allowed partitions](../lean/Intrinsic/Budget.lean). The limits at a fixed price, $\int\theta f\,P(t/f)$ and $\int\theta f\,U(t/f)$, are inputs with separate proofs. A weight for which $G$ has corners, such as $v=1/f$, needs an [extra step](placement.md#5-other-weights-in-the-loss).
 
 ## 5. Small prices (3)
 

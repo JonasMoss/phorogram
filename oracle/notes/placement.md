@@ -1,6 +1,6 @@
 # Where to place a given number of grid points, and a stress test for the pilot
 
-**Status.** Heuristics and small computations, most of which are now theorems, see [the entry](../entries/oracle-loss.md#3-allowed-edges-fixed-before-the-data). In particular $p=\frac12$ and the best placement below are proved in Lean. Code: [sim/placement](../sim/placement/README.txt). $T=n^{1/3}$.
+**Status.** Sections 1 to 3: heuristics and small computations, most of which are now theorems, see [the entry](../entries/oracle-loss.md#3-allowed-edges-fixed-before-the-data). Sections 4 and 5: proofs and ideas behind theorems of the entry that are in Lean. In particular $p=\frac12$ and the best placement below are proved in Lean. Code: [sim/placement](../sim/placement/README.txt). $T=n^{1/3}$.
 
 ## 1. Placement
 
@@ -102,3 +102,29 @@ The oracle's mean risk is $0.66$ to $0.83$ times its limiting value here. With o
 1. The full rule in simulations: one pilot gives the weights of the knots and is the target of the fit. Compare with uniform grids and quantiles at the same $G$, and with the oracle at the same $n$. So far [rule.py](../sim/placement/README.txt) and section 7 of [score-knots.md](score-knots.md) fit the histogram to the true $f$.
 2. The excess of the fitted histogram, in place of the error of the pilot, in both stress tests.
 3. Pilots that adapt to a jump, such as splines with free knots.
+
+## 4. Proofs for a general curve
+
+The notation is that of [the entry](../entries/oracle-loss.md#where-the-edges-go): $\theta=(f'^2/f)^{1/3}$, a budget $\nu$, $r=\nu\rho/\theta$, $I_p=\int\theta f^{1/(1+p)}$ and $\rho_p=\theta f^{1/(1+p)}/I_p$. The statements are there and in Lean. No human has read this.
+
+**The lemma on the best places** ([`best_edges`](../lean/EdgePlaces/Power.lean)). Hölder's inequality with the exponents $1+p$ and $(1+p)/p$ gives
+$$I_p=\int(\theta f\,r^{-p})^{\frac1{1+p}}\,(\theta r)^{\frac p{1+p}}\le\Bigl(\int\theta f\,r^{-p}\Bigr)^{\frac1{1+p}}\nu^{\frac p{1+p}},$$
+since $\int\theta r\le\nu$. There is equality only when $r\propto f^{1/(1+p)}$. $\square$
+
+**Theorem C, large budgets** ([`ends_limit`](../lean/EdgePlaces/Ends.lean)). A second AI agent checked this proof. $\psi$ is the curve, $C$ its end, and $c$ and $p$ are the constant and the power with which it gets there.
+
+*Lower bound.* Let $0\le\kappa<c$ and $0<N<I_p$, put $k=\nu/N$, and charge $\kappa p\,k^{-1-p}$ for each edge. By calculus $f\,r^{-p}+p\,k^{-1-p}\,r\ge(1+p)\,k^{-p}f^{1/(1+p)}$ for all $r>0$, with equality at $r=k f^{1/(1+p)}$. Let $R$ be such that the excess of $\psi$ is at least $\kappa r^{-p}$ for $r>R$ and at least $m>0$ for $r\le R$. Then
+$$\theta f\,(\psi(r)-C)+\kappa p\,k^{-1-p}\,\theta r\ge\kappa(1+p)\,k^{-p}\,\theta f^{1/(1+p)}\quad\text{where}\quad mf^{p/(1+p)}\ge\kappa(1+p)k^{-p},$$
+and elsewhere the left side is at least zero. For large $\nu$ the set on the right has more than $N$ of $I_p$. Integrate and use $\int\theta r\le\nu$: the excess is at least $\kappa N^{1+p}\nu^{-p}$. Let $\kappa\to c$ and $N\to I_p$. This holds for all $\rho$ at once.
+
+*Upper bound.* If $p\ge2$ take $\rho=\rho_p$, so $r=\frac\nu{I_p}f^{1/(1+p)}$. Where $r\ge R$ the excess is at most $\kappa r^{-p}$ with $\kappa>c$ near $c$, and this is the lemma. Where $r<R$ it is at most $Br^{-p}$, and the share of $I_p$ from there tends to zero. If $p<2$ take $\rho=(1-\delta)\rho_p+\delta$ with $\delta=\nu^{-(2-p)/4}$. Where $r<R$ the extra excess is at most $Br^{-2}$. There $r\ge\delta\nu/\theta$ and $\theta^3f=f'^2$, so it adds at most $B(\delta\nu)^{-2}\int f'^2=O(\nu^{-p-(2-p)/2})$. If $f$ is uniform, both sides are zero. $\square$
+
+**Equal $r$ is never best for allowed edges** ([`equal_not_best`](../lean/EdgePlaces/Short.lean)). The idea: the best $r$ minimizes $f\varphi(r)+\mu r$ at almost every $x$ with $f'\ne0$, for some $\mu>0$. If one $r$ did so for two values of $f$, then $\varphi$ would have a corner there where the slope jumps up. It has none ([`best_once`](../lean/EdgePlaces/Short.lean)), because the least cost per cell is a concave function of the cube of the cell width.
+
+## 5. Other weights in the loss
+
+Ideas of the proofs of [the theorem in the entry](../entries/oracle-loss.md#other-weights-in-the-loss) on the loss $\int v\,(H-f)^2$. The proofs are in [LossWeight](../lean/LossWeight/Main.lean). No human has read this.
+
+*Bins chosen after the data.* On a short block $v$ is nearly a constant $w$. There $w$ times the loss plus $t$ for each bin is $w$ times the squared error with the price $t/w$. So the proof for $v=1$ works on each block, and the blocks add up. The limit with a price may have corners in $t$ when $vf$ is constant on a set, as for $v=1/f$. Then $v$ is replaced by $v(1+ax)$ with a small $a$, for which there are none.
+
+*Bins fixed before the data.* The bins are short, so on each one $v$ is within a factor $1+\delta$ of its value at the left end. That leaves the bias and the noise of each bin, with these values as weights. For $1/f$ the noise is $\nu$ wherever the bins are, so only the bias depends on $\rho$, and $\theta^3\rho^{-2}\ge3\Theta^2\theta-2\Theta^3\rho$. For $v=1$ the noise does depend on $\rho$, and $\theta/\Theta$ is best only at the best number $\nu=6^{-1/3}\Theta$ (**Paper**, by Lagrange multipliers, not refereed).
