@@ -74,7 +74,7 @@ much larger than $\log n/n$, its loss is of larger order than with a good price 
 |:--|--:|--:|--:|
 | Extra loss from fitting | $0.42\,n^{-2/3}$ | $0.0042$ | $0.0055$ |
 | Perfect correction | $1.67\,n^{-2/3}$ | $0.0167$ | $0.0187$ |
-| Correction if the cut were fixed at $\frac12$ | $\frac{15}8n^{-1}$ | $0.0019$ | exact |
+| Correction if the cut were fixed at $\frac12$ | $\frac{15}8n^{-1}$, exact (Lean, [`gap_value`](../lean/SmallClaims/FixedCuts.lean)) | $0.0019$ | |
 
 (Simulation, [referee's run](../reviews/fixed-count-cic-referee.md).) AIC's correction is too small by a factor of about 10 here, and the factor grows like $n^{1/3}$. The ratio of the first two rows tends to four (Lean,
 [`linear_cic`](../lean/HistogramAIC/Linear.lean), [`factor_four`](../lean/HistogramAIC/Linear.lean)). The number $0.42$ is from a
@@ -99,7 +99,7 @@ There $m=0.214$ in place of $0.418$ (Simulation, [referee's run](../reviews/fixe
 **Why four.** Near the best cut the score is Brownian motion minus a parabola. The noise has size $\sqrt u$ at distance $u$, so making
 the parabola $a$ times steeper multiplies the expected maximum by $a^{-1/3}$. Differentiate at $a=1$: if the maximum is $M$ on average, the parabola has
 cost $\frac13M$ there. So the training score improves by $M$ and the loss grows by $\frac13M$. The gap is $\frac43M$, which is four times the growth of the loss.
-With fixed cuts only the heights are fitted, the two parts are equal, and the factor is two.
+With fixed cuts only the heights are fitted, the two parts are equal, and the factor is exactly two for every $n$ (Lean, [`gap_fixed`](../lean/SmallClaims/FixedCuts.lean), least squares).
 
 **The factor depends on the shape of the loss** (Lean for the Brownian limit, [`meanMax_scale`](../lean/HistogramAIC/PowerFactor.lean), [`power_factor`](../lean/HistogramAIC/PowerFactor.lean)). Let $M(a)$ be the expected maximum of two-sided Brownian motion minus $a|u|^p$, with $p>\frac12$. Scaling gives $M(a)=a^{-1/(2p-1)}M(1)$, so the same
 argument gives the factor $2p$. In Lean it holds for every sequence of cuts whose score comes within a tolerance tending to zero of the maximum. For a fixed density this applies when $p>1$ (Paper, [AI-refereed](../reviews/fixed-count-cic-referee.md)), since the window around the best cut then holds more and more observations. A smooth density has $p=2$ and factor four. For samples Lean covers only the example above.
@@ -209,7 +209,7 @@ must satisfy $|jv-kw|\le v$. All hypotheses hold for $f=\frac12+x$, $b=\lfloor n
 Now fit by maximum likelihood, with loss $\mathrm{KL}(f\Vert\hat g_k)$. All results here are for $f(x)=\frac12+x$ only.
 
 **Cuts anywhere, very small widths** (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md), [proof](../notes/likelihood-count.md#polynomial-widths-and-smaller)). Mix each fit with a uniform density of weight $\frac1n$ when scoring it. Without this,
-an empty bin makes the expected loss infinite for every $k\ge2$. Take fits within one unit of the best total log likelihood. There is a constant $K$ such that the perfect correction matches hindsight whenever $0<w\le n^{-K}$.
+an empty bin makes the expected loss infinite for every $k\ge2$ and every $w>0$ (Lean, [`mean_kl_top`](../lean/SmallClaims/EmptyBin.lean), for every positive $f\in H^1[0,1]$ and every rule). Take fits within one unit of the best total log likelihood. There is a constant $K$ such that the perfect correction matches hindsight whenever $0<w\le n^{-K}$.
 So the condition $n^2w\to\infty$ is not needed. The proof has $K>88$. For wider bins the comparison with hindsight is open.
 
 *Why it differs.* Isolating one observation in a bin of width $w$ gains $\log\frac1{nw}$ in log likelihood. This is huge, but the same for every observation. So the total depends on $k$ and
@@ -236,7 +236,7 @@ $n^{1/3}w\to0$. Then the expected loss of hindsight over $k$, divided by that of
 Lean has two parts, for $f$, $w$ and the fits as in part 3 of Theorem 2. The factor tends to infinity (Lean, [`equal_beat`](../lean/ShortBins/Equal.lean)), and the hindsight loss tends to zero, at the rate given there
 (Lean, [`perfect_short`](../lean/ShortBins/Main.lean)).
 
-For $f=\frac12+x$, where these equal bins have loss $\frac{13}{12}n^{-2/3}$, the leading terms are (Paper, AI-refereed, [first two](../notes/count-optimism.md#7-perfect-cic-below-the-cube-root-width), [third](../notes/count-optimism.md#8-the-threshold-for-perfect-cic)). The loss in the third row is also in Lean, as $3^{-1/3}n^{-1/3}$ ([`linear_short`](../lean/ShortBins/Example.lean), with $n+1$ for $n$ in $w$):
+For $f=\frac12+x$, where these equal bins have loss $\frac{13}{12}n^{-2/3}$ to first order (Lean, from [`equal_count`](../lean/FixedPlaces/Main.lean)), the leading terms are (Paper, AI-refereed, [first two](../notes/count-optimism.md#7-perfect-cic-below-the-cube-root-width), [third](../notes/count-optimism.md#8-the-threshold-for-perfect-cic)). The loss in the third row is also in Lean, as $3^{-1/3}n^{-1/3}$ ([`linear_short`](../lean/ShortBins/Example.lean), with $n+1$ for $n$ in $w$):
 
 | Least width | Loss of the best $k$ | Loss relative to equal bins |
 |:--|:--|:--|

@@ -15,6 +15,7 @@ noncomputable section
 #print axioms placed_limit
 #print axioms best_number
 #print axioms equal_limit
+#print axioms equal_count
 #print axioms equal_ge
 #print axioms equal_best_iff
 #print axioms kogure_attains
@@ -31,6 +32,17 @@ example : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * equalRisk density n) atTop
     (𝓝 (3/(2*(6:ℝ)^(1/3:ℝ)))) := by
   have h := equal_limit density_h1
   simpa [ramp_deriv] using h
+
+/-- For 1/2 + x the mean loss of ⌊n^(1/3)⌋ equal bins is 13/12 n^(-2/3) to first order. -/
+example : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) *
+    ∫ X, histLoss density X (FrequencyRule.evenBins ⌊(n:ℝ)^(1/3:ℝ)⌋₊) ∂sampleLaw density n) atTop
+    (𝓝 (13/12)) := by
+  have hK : Tendsto (fun n : ℕ => (⌊(n:ℝ)^(1/3:ℝ)⌋₊:ℝ)/(n:ℝ)^(1/3:ℝ)) atTop (𝓝 1) :=
+    (tendsto_nat_floor_div_atTop (R := ℝ)).comp
+      ((tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop)
+  have h := equal_count density_h1 one_pos hK
+  norm_num [ramp_deriv] at h ⊢
+  exact h
 
 /-- For 1/2 + x equal bins are not as good as the best fixed bins. -/
 example : ∫ y in (0:ℝ)..1, (density y * |deriv density y|)^(2/3:ℝ) <

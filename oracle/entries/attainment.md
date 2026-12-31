@@ -73,8 +73,9 @@ just one cut, at $1/3$ or $2/3$. A pilot $g(x)=c+sx$ chooses between two histogr
 
 **Lean** ([`heights`](../lean/AttainmentExample.lean), [`table`](../lean/AttainmentExample.lean),
 [`distance_difference`](../lean/AttainmentExample.lean), [`second_cut_iff`](../lean/AttainmentExample.lean)). The second squared distance minus the first is $0.045-s/30$. Every slope above $1.35$
-gives the second cut, whatever $c$ is. (**Paper** from here on.) Adding a constant to any pilot leaves all comparisons unchanged
-because each histogram integrates to one. Thus (1) is sufficient and can be stronger than needed.
+gives the second cut, whatever $c$ is. Adding a constant to any square integrable pilot leaves all comparisons unchanged
+(Lean, [`near_shift`](../lean/SmallClaims/Shift.lean)), because each histogram integrates to one. Thus (1) is sufficient and can be stronger than needed:
+the pilot $f+c$ gives the oracle loss for every $c$ (Lean, [`shift_exact`](../lean/SmallClaims/Shift.lean)).
 See [ranking two pilots](../notes/pilot-ranking.md) and [averaging](../notes/pilot-averaging.md).
 
 ## 2. One pilot for many partition classes

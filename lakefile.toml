@@ -528,3 +528,8 @@ globs = ["EdgePlaces.+"]
 name = "FixedPlaces"
 srcDir = "oracle/lean"
 globs = ["FixedPlaces.+"]
+
+[[lean_lib]]
+name = "SmallClaims"
+srcDir = "oracle/lean"
+globs = ["SmallClaims.+"]

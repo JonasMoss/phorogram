@@ -58,6 +58,16 @@ theorem equal_limit (h : H1Density f) :
   rw [numberCost_one h] at this
   simp only [equalRisk_eq]; exact this
 
+/-- **A given number of equal bins.** If K/n^(1/3) → x > 0, then n^(2/3) times the mean loss of K
+equal bins tends to ∫ f'^2/(12x²) + x. -/
+theorem equal_count (h : H1Density f) (hx : 0 < x) {K : ℕ → ℕ}
+    (hK : Tendsto (fun n : ℕ => (K n:ℝ)/(n:ℝ)^(1/3:ℝ)) atTop (𝓝 x)) :
+    Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, histLoss f X (evenBins (K n)) ∂sampleLaw f n) atTop
+      (𝓝 ((∫ y in (0:ℝ)..1, (deriv f y)^2)/(12*x^2) + x)) := by
+  have h1 := placed_limit h one_pos uniform_placement (p := evenPoint) (fun K hK => even_placed hK) hx hK
+  simp only [even_bins, placedCost, one_pow, div_one, mul_one, mass_one h] at h1
+  rwa [div_div] at h1
+
 /-- Equal bins are not better than the best fixed bins. -/
 theorem equal_ge (h : H1Density f) : ∫ y in (0:ℝ)..1, (f y * |deriv f y|)^(2/3:ℝ) ≤
     (∫ y in (0:ℝ)..1, (deriv f y)^2)^(1/3:ℝ) := by
