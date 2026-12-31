@@ -11,7 +11,7 @@ import LossWeight.Budget
   ∫ θ E(r) over all r ≥ 0 with ∫ θ r ≤ l. The constant r = l/Θ attains it.
 
 Here f is any density in H¹[0,1] and v is continuous and positive on [0,1]. For v = 1/f the density
-must be positive on [0,1]. -/
+must be positive on [0,1]. Bins fixed before the data are in `Placed.lean` and `PlacedBest.lean`. -/
 
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped Topology ENNReal
