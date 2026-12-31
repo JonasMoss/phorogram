@@ -1,6 +1,6 @@
 # Audit of the statements of the main Lean theorems
 
-Question: does each statement say what [COUNT-LEAN.md](../COUNT-LEAN.md), section 1 of [handoff-parallel.md](../notes/handoff-parallel.md) and [unit-interval-plan.md](../notes/unit-interval-plan.md) claim? The proofs were not read, except where noted. The author of this audit is an AI agent. No human has read it.
+Question: does each statement say what [COUNT-LEAN.md](../COUNT-LEAN.md), section 1 of `handoff-parallel.md` and `unit-interval-plan.md` claim? The proofs were not read, except where noted. The author of this audit is an AI agent. No human has read it.
 
 **Result.**
 

@@ -1,9 +1,9 @@
 entry	role	file	words	lean_mentions
-project	base	oracle/notes/main-theorems.md	3406	0
-project	retire	oracle/notes/handoff-parallel.md	1186	0
-project	retire	oracle/notes/next-plan.md	2160	0
-project	retire	oracle/notes/tiers.md	1112	0
-project	retire	oracle/notes/unit-interval-plan.md	1626	0
+best-partition	deleted	oracle/notes/main-theorems.md	3406	0
+oracle-loss	deleted	oracle/notes/handoff-parallel.md	1186	0
+oracle-loss	deleted	oracle/notes/next-plan.md	2160	0
+project	deleted	oracle/notes/tiers.md	1112	0
+best-partition	deleted	oracle/notes/unit-interval-plan.md	1626	0
 project	keep	oracle/AGENTS.md	179	0
 project	keep	oracle/COUNT-LEAN.md	14748	1
 project	keep	oracle/INTRINSIC-LEAN.md	3038	0
@@ -19,7 +19,7 @@ project	keep	oracle/note/study.tex	140	0
 project	keep	oracle/note/supplement.tex	501	0
 project	keep	oracle/note/uncertainty.tex	37	0
 project	keep	oracle/note/wins.tex	51	0
-project	keep	oracle/notes/handoff.md	1346	3
+project	deleted	oracle/notes/handoff.md	1346	3
 project	keep	oracle/notes/three-intervals.md	495	0
 forest	keep	forest/notes/irregular.svg	462	0
 forest	keep	forest/sim/irregular.py	935	0
@@ -182,7 +182,7 @@ width-and-price	proof	oracle/notes/response-dilation.md	1211	0
 width-and-price	proof	oracle/notes/response-fine.md	743	0
 width-and-price	proof	oracle/notes/response-hull.md	859	0
 width-and-price	proof	oracle/notes/response-pressure.md	1016	0
-width-and-price	retire	oracle/PENALISED-CURVE-PLAN.md	964	0
+width-and-price	deleted	oracle/PENALISED-CURVE-PLAN.md	964	0
 width-and-price	entry	oracle/entries/width-and-price.md	4077	1
 bin-number	entry	oracle/entries/bin-number.md	3030	0
 width-and-price	deleted	oracle/PENALISED-LEAN.md	722	0
@@ -465,7 +465,7 @@ width-and-price	proof	oracle/notes/knot-triangle-tail.md	663	0
 width-and-price	proof	oracle/notes/knot-triangle.md	1459	0
 width-and-price	proof	oracle/notes/knot-two.md	1015	0
 width-and-price	proof	oracle/notes/noise-response.md	1605	0
-width-and-price	retire	oracle/notes/penalised-lean-plan.md	2300	0
+width-and-price	deleted	oracle/notes/penalised-lean-plan.md	2300	0
 width-and-price	proof	oracle/notes/power-penalties.md	2311	0
 width-and-price	proof	oracle/notes/regular-comparison.md	2269	0
 width-and-price	proof	oracle/notes/tess-audit.md	575	0
@@ -491,7 +491,7 @@ fitted-trees	proof	oracle/notes/why-cart-fails.md	2978	0
 fitted-trees	proof	oracle/notes/window-cuts.md	2537	0
 fitted-trees	proof	oracle/notes/window-fixed.md	1553	0
 fitted-trees	absorb	oracle/notes/cart-width-literature.md	593	0
-fitted-trees	retire	oracle/notes/priced-fraction.md	2417	0
+fitted-trees	deleted	oracle/notes/priced-fraction.md	2417	0
 fitted-trees	proof	oracle/notes/cart-align.md	2206	4
 fitted-trees	proof	oracle/notes/cart-anchor.md	1485	2
 fitted-trees	proof	oracle/notes/cart-audit.md	1761	2
@@ -771,7 +771,7 @@ oracle-loss	proof	oracle/notes/sharp-risk-lean.md	7628	2
 oracle-loss	proof	oracle/notes/threshold.md	3866	0
 oracle-loss	proof	oracle/notes/uneven-menus.md	5241	0
 oracle-loss	absorb	oracle/notes/honest-oracle.md	690	0
-oracle-loss	retire	oracle/notes/menu-plan.md	957	0
+oracle-loss	deleted	oracle/notes/menu-plan.md	957	0
 oracle-loss	deleted	oracle/notes/wip/best-placement.md	278	0
 oracle-loss	deleted	oracle/notes/wip/budget-contract.md	557	0
 oracle-loss	deleted	oracle/notes/wip/menu-lean-contract.md	481	0
@@ -898,8 +898,8 @@ attainment	absorb	oracle/notes/pooled-pilot-sharp.md	1169	0
 attainment	absorb	oracle/notes/relaxed-cuts.md	1239	0
 attainment	absorb	oracle/notes/search-df.md	1013	0
 attainment	absorb	oracle/notes/whole-line-pilot.md	852	0
-attainment	retire	oracle/notes/general-pilots-lean.md	2518	2
-attainment	retire	oracle/notes/handoff-pilot-menus.md	1014	0
+attainment	deleted	oracle/notes/general-pilots-lean.md	2518	2
+attainment	deleted	oracle/notes/handoff-pilot-menus.md	1014	0
 attainment	deleted	oracle/notes/wip/few-spline-contract.md	504	0
 oracle-loss	deleted	oracle/notes/wip/score-weight.md	312	0
 attainment	proof	oracle/notes/uniformity.md	8387	0

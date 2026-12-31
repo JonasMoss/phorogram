@@ -99,8 +99,6 @@ The oracle's mean risk is $0.66$ to $0.83$ times its limiting value here. With o
 
 ## 3. Questions
 
-1. The limit for nonuniform grids that depend on the same sample.
-2. The order of $\varphi(r)-C$.
-3. The same with an estimated $\rho$, in simulations with real samples.
-4. The excess of the fitted histogram, in place of the error of the pilot, in both stress tests.
-5. Pilots that adapt to a jump, such as splines with free knots.
+1. The full rule in simulations: one pilot gives the weights of the knots and is the target of the fit. Compare with uniform grids and quantiles at the same $G$, and with the oracle at the same $n$. So far [rule.py](../sim/placement/README.txt) and section 7 of [score-knots.md](score-knots.md) fit the histogram to the true $f$.
+2. The excess of the fitted histogram, in place of the error of the pilot, in both stress tests.
+3. Pilots that adapt to a jump, such as splines with free knots.

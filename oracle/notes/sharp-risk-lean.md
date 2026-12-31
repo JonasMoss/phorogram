@@ -381,7 +381,7 @@ The line counts are guesses from the size of similar files here.
 
 **Imports.** `H1Counts.Local` and `BorelCounts.Closure` declare `H1Counts.Near` and `BorelCounts.Near`. `MeshLaws.max_envelope` is private in `WindowMax.lean`. Copy it and `fixed_sample_max` with the changed numbers to `Window.lean`, importing `Count.FixedSample`. `Dens.sup_le` can be reproved in a few lines to avoid importing `LineUpper`.
 
-**After the theorem.** It discharges the first sharp input in [general-pilots-lean.md](general-pilots-lean.md). With `compact_excess` it gives the sharp risk of every pilot that satisfies (R).
+**After the theorem.** With `compact_excess` it gives the sharp risk of every pilot that satisfies (R).
 
 ## 4. Lean statements
 
@@ -668,6 +668,6 @@ I found no error that affects the theorem in [one-rule.md, section 2](one-rule.m
 3. *One-rule, section 2, "The oracle on $[0,1]$".* The paragraph says that the paper's proof applies without its tail step. It does. The paper's blocks have length $hT_n$ with $T_n\to T$. On $[0,1]$ one takes $hT_n=1/N$, and since the blocks fill $[0,1]$ exactly, no snapping is needed.
 4. *Appendix A, "Local limit".* The proof asks for common Lebesgue points of $f'$ and $f'^2$. For the bias in the local limit differentiability of $f$ at $x$ is enough. Points for $f'^2$ matter only for the domination.
 
-The plan in [general-pilots-lean.md](general-pilots-lean.md) asks for convergence of the free and of the pinned local risks to a common constant. That is not needed with the route above.
+An earlier plan asked for convergence of the free and of the pinned local risks to a common constant. That is not needed with the route above.
 
 **After the formalization.** Small differences: the bias half of Lemma 12 uses a pointwise bound instead of seminorms. Lemma 17 uses a lower bound for the indicator of $G$ by means only, with $\theta<\frac13$. The corollaries for pilots are `pilot_sharp_risk` and `data_driven_sharp` in [Pilot](../lean/SharpRisk/Pilot.lean).

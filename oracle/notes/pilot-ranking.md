@@ -102,9 +102,23 @@ $$
 
 Every positive $\lambda$ preserves **the entire ordering**, ties
 included. At zero all partitions tie. This extends the
-[half-amplitude identity](handoff-pilot-menus.md) to arbitrary pilots.
+half-amplitude identity below to arbitrary pilots.
 It concerns exact comparisons with a common tie rule. Rounding,
 absolute tolerances or an additional penalty may change the result.
+
+*The half-amplitude identity* (**Lean**, [Half.lean](../lean/LinearStudy/Half.lean)). Shrink the
+empirical grid histogram itself, $q=1+t(x-1)$. Since $\langle h-1,x-1\rangle=\|h-1\|^2$,
+
+$$
+\|h-q\|^2=t^2\|x-1\|^2+(1-2t)\|h-1\|^2 .
+$$
+
+For $t<\frac12$ the single bin is best, for $t>\frac12$ the finest grid, and at $\frac12$
+all partitions tie. The same holds for true bin probabilities with a smoothed density as pilot.
+For $f=1+0.7\cos8\pi x$ reflected Gaussian smoothing multiplies the cosine by
+$t=\exp(-32\pi^2b^2)$, so the best histogram jumps from the finest grid to one bin at
+$b=\sqrt{2\log2}/(8\pi)$. An estimate from the sample has noise in many frequencies, and
+the identity does not give such a jump for it.
 
 For example, consider mixing any reference $b$ with the empirical
 histogram. For $t<1/2$ the following two scores order all partitions

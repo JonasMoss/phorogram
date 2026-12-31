@@ -1,6 +1,6 @@
 # Constant for likelihood pruning at one prescribed fraction
 
-See the [proof draft](../../notes/priced-fraction.md). Run in this directory with a C++17 compiler. The text files record runs with g++ and libstdc++. All prices are on the twice-log-likelihood scale.
+The proof is in [priced-trees.tex](../../note/priced-trees.tex). Run in this directory with a C++17 compiler. The text files record runs with g++ and libstdc++. All prices are on the twice-log-likelihood scale.
 
 ## Gaussian model
 

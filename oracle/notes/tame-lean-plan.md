@@ -2,7 +2,7 @@
 
 *By an AI agent. This plan is carried out: the count, the contents, the normal limit and the gap law are proved in Lean, the first two almost surely too. The list of theorems is in [COUNT-LEAN.md](../COUNT-LEAN.md). The text below is the plan as it was. Its line counts are estimates.*
 
-Goal: the theorems on tame densities in [main-theorems.md](main-theorems.md) (sections 1, 6, 7) in Lean. The written proofs are [contents-tame.md](contents-tame.md) = [CT], [normal-limit.md](normal-limit.md) = [NL], [unbounded-densities.md](unbounded-densities.md) = [U], [count-gap.md](count-gap.md) = [CG], and their sources [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T], [variance-general.md](variance-general.md) = [V]. All are refereed.
+Goal: the theorems on tame densities in [theorems.md](theorems.md) (sections A to D) in Lean. The written proofs are [contents-tame.md](contents-tame.md) = [CT], [normal-limit.md](normal-limit.md) = [NL], [unbounded-densities.md](unbounded-densities.md) = [U], [count-gap.md](count-gap.md) = [CG], and their sources [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T], [variance-general.md](variance-general.md) = [V]. All are refereed.
 
 ## 1. The final statements
 

@@ -1,6 +1,6 @@
 # Referee report on tolerance-general.md
 
-The note is [tolerance-general.md](../notes/tolerance-general.md). I read it in full, with [tolerance.md](../notes/tolerance.md), sections 1 to 5 of [bin-budget.md](../notes/bin-budget.md), section D of [next-plan.md](../notes/next-plan.md), Lemma 1 of [count-growth.tex](../note/count-growth.tex) and the cited Lean statements. I did not run Lean. Notation is that of the note: $T=n^{1/3}$, $w=T2^{-N}$, $\lambda=T^2w$, $X=Tw^{-1/2}$, $s=\tau n^{2/3}$.
+The note is [tolerance-general.md](../notes/tolerance-general.md). I read it in full, with [tolerance.md](../notes/tolerance.md), sections 1 to 5 of [bin-budget.md](../notes/bin-budget.md), section D of `next-plan.md`, Lemma 1 of [count-growth.tex](../note/count-growth.tex) and the cited Lean statements. I did not run Lean. Notation is that of the note: $T=n^{1/3}$, $w=T2^{-N}$, $\lambda=T^2w$, $X=Tw^{-1/2}$, $s=\tau n^{2/3}$.
 
 ## 1. Verdict
 
