@@ -1,4 +1,4 @@
-import StringBins.Trace
+import StringBins.Next
 import Penalised.Fourth
 import Mathlib.Tactic
 
