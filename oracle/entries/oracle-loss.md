@@ -142,8 +142,8 @@ $$O+\frac{c\,J^{3/2}}{\sqrt\lambda}+o(\lambda^{-1/2}).$$
 *It is attained by $\rho=(1-\lambda^{-1/2})\,f^{1/3}|f'|^{2/3}/J+\lambda^{-1/2}$. Every fixed density other than $f^{1/3}|f'|^{2/3}/J$ has a strictly larger constant.*
 
 * *All menus.* The formula is also the lower bound for all sets of $\lambda n^{1/3}$ points fixed before the data, with or without a density. So no uneven or
-  clustered pattern does better to this order (Paper, [proof](../notes/uneven-menus.md), refereed by an AI agent). Lean has this with a smaller constant in place of $c$
-  ([`menu_lower`](../lean/MenuLower/Main.lean)). Lean also reduces the claim with $c$ to the same bound for a normal walk (Lean, conditional on `MenuGap`, [`menu_lower_of_gap`](../lean/MenuLower/Sharp.lean)).
+  clustered pattern does better to this order (Lean, [`menu_sharp`](../lean/MenuSharp/Main.lean)). First $\lambda$ is large, then $n$, for all these sets at once.
+  Nearly best sets have nearly equal gaps in the local model (Paper, [Corollary 2](../notes/uneven-menus.md#1-results), refereed by an AI agent).
 * *Unknown $f$.* The density of the edges can be estimated from the same sample at no cost to this order
   ([`menu_sample_sharp`](../lean/PhiFinite/LawFinal.lean)).
 * *The constant.* $c=2\beta\,\dfrac{-\zeta(1/2)}{\sqrt{2\pi}}\approx1.165\,\beta$, where $\beta$ measures how much the heights of neighbouring bins differ in the
@@ -213,6 +213,7 @@ each side and stretch the two end bins. They then have length at least $S$, so f
 | Theorem 6, the order | [MeshExcess](../lean/MeshExcess.lean) | [proof](../notes/mesh-excess.md), shorter [lower](../notes/wip/mesh-lower.md) and [upper](../notes/wip/mesh-upper.md) bounds |
 | Theorem 6, the limit | [PhiFinite](../lean/PhiFinite.lean) | [proof](../notes/phi-law-finite.md) |
 | Theorem 7 | [ScoreWeight](../lean/ScoreWeight.lean), [MenuLower](../lean/MenuLower.lean), [SampleMenu](../lean/SampleMenu.lean) | [proof](../notes/score-knots.md) |
+| Theorem 7, all menus | [MenuSharp](../lean/MenuSharp/Main.lean) | [proof](../notes/uneven-menus.md), [the finite proof in Lean](../notes/uneven-menus.md#11-theorem-1-in-lean) |
 | Theorem 8 | [KnotRisk](../lean/SharpRisk/KnotRisk.lean), [LineRisk](../lean/LineRisk.lean) | [proof](../notes/any-knots.md) |
 
 ## Open
@@ -222,7 +223,7 @@ each side and stretch the two end bins. They then have length at least $S$, so f
 * The constant when $n$ and the number of edges grow together, $n^{1/3}\ll G$. Only the order is known.
 * Is equal spacing the best menu in the local model at every $r$, and not only as $r\to\infty$?
 * Is $\varphi$ decreasing? Only $\varphi(2r)<\varphi(r)$ is known.
-* In Lean: the constant $c$ for menus without a density ([lemma list](../notes/uneven-menus.md#11-theorem-1-in-lean)), and the orders for $G\gg n^{1/3}$.
+* In Lean: the orders for $G\gg n^{1/3}$.
 
 ## Earlier work
 
