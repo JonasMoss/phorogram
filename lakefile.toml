@@ -353,4 +353,5 @@ roots = ["Greedy.Stuck", "Greedy.StuckSample", "Greedy.StuckTheorem", "Greedy.St
 [[lean_lib]]
 name = "GrownTree"
 srcDir = "oracle/lean"
-roots = ["Greedy.Grown"]
+roots = ["Greedy.Grown", "Greedy.GrownScore", "Greedy.GrownNoise", "Greedy.GrownPairs",
+         "Greedy.GrownRate", "Greedy.GrownCore", "Greedy.GrownFit", "Greedy.GrownFloor"]
