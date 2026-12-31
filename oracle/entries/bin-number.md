@@ -131,18 +131,18 @@ on the jump, and was 1.6 to 2.0 (Simulation, [table](../reviews/fixed-count-cic-
 
 **Theorem 2.** *Choose $\hat k$ by the perfect correction among all $k$ with $kw\le1$.*
 
-1. (Lean, [`perfect_matches`](../lean/CountCurve/Main.lean)) *Let $f$ be smooth, $w\to0$ and $\liminf n^{1/3}w>0$. Let all scores be within a common $o(\frac1{nw})$ of the best. Then the rule matches hindsight.*
+1. (Lean, [`perfect_dense`](../lean/ScanCount/Main.lean)) *Let $f$ be smooth, with many observations per bin. Let all scores be within a common $\tau\ge0$ of the best, with $n^{2/3}\tau\to0$ and $nw\tau\to0$. Then the rule matches hindsight.*
 2. (Paper, AI-refereed) *Let $f$ be piecewise smooth, $n^{1/3}w\to0$, and let all scores be within $\frac1n$ of the best. Then the rule matches hindsight if and only if $n^2w\to\infty$.*
 3. (Lean, [`perfect_short`](../lean/ShortBins/Main.lean)) *Let $f\in H^1[0,1]$ be positive and not uniform, and let $w$ be in the range of close pairs.
    Let all scores be within a common $o((n^2w)^{-2/3})$ of the best. Then the rule matches hindsight, and*
 $$(n^2w)^{2/3}\,\mathbb E L_{\hat k}\to3^{-1/3}\int_0^1|f'|^{2/3},\qquad (n^2w)^{2/3}\,\mathbb E\min_kL_k\to3^{-1/3}\int_0^1|f'|^{2/3}.$$
 
-4. (Lean, [`perfect_dense`](../lean/ScanCount/Main.lean)) *Let $f$ be smooth, with many observations per bin. Let all scores be within a common $\tau\ge0$ of the best, with $n^{2/3}\tau\to0$ and $nw\tau\to0$. Then the rule matches hindsight.*
+Part 1 covers every $w\to0$ with $\liminf n^{1/3}w>0$. There $nw$ is at least a multiple of $n^{2/3}$, so $\tau=o(\frac1{nw})$ is enough (Lean, also as [`perfect_matches`](../lean/CountCurve/Main.lean)).
 
-Parts 3 and 4 prove the "if" of part 2 in the two ranges, and a tolerance of $\frac1n$ is small enough in both. Part 4 needs $f$ to be $C^1$ on all of $[0,1]$. The "only if" is in Lean only for one density and $w\le\frac1{1000n^2}$, see below.
+Parts 1 and 3 prove the "if" of part 2 in the two ranges, and a tolerance of $\frac1n$ is small enough in both. Part 1 needs $f$ to be $C^1$ on all of $[0,1]$. The "only if" is in Lean only for one density and $w\le\frac1{1000n^2}$, see below.
 
-In parts 1, 3 and 4 the fits and $\hat k$ must be measurable functions of the sample. For every $0<w\le1$ and every positive tolerance they exist
-(Lean, [`exists_perfect`](../lean/CountCurve/Exists.lean)). The hypotheses of part 1 hold for $f=\frac12+x$ and $w=(n+1)^{-1/3}$ (Lean, [example](../lean/CountCurve/Check.lean)), those of part 3 for the same $f$ and $w=(n+1)^{-3/2}$ (Lean, [`linear_short`](../lean/ShortBins/Example.lean)), and those of part 4 for $w=(n+1)^{-1/2}$ (Lean, [`linear_dense`](../lean/ScanCount/Example.lean)).
+In parts 1 and 3 the fits and $\hat k$ must be measurable functions of the sample. For every $0<w\le1$ and every positive tolerance they exist
+(Lean, [`exists_perfect`](../lean/CountCurve/Exists.lean)). The hypotheses of part 1 hold for $f=\frac12+x$ with $w=(n+1)^{-1/3}$ (Lean, [example](../lean/CountCurve/Check.lean)) and with $w=(n+1)^{-1/2}$ (Lean, [`linear_dense`](../lean/ScanCount/Example.lean)), and those of part 3 for the same $f$ and $w=(n+1)^{-3/2}$ (Lean, [`linear_short`](../lean/ShortBins/Example.lean)).
 
 By part 2, $w=n^{-1.9}$ is enough, far below the typical distance $\frac1n$ between observations.
 
@@ -154,8 +154,8 @@ enormous score. If it happens, the rule takes that fit, and the loss is so large
 at least $\frac53$. Hindsight has at most $\frac1{12}$, so the factor is at least 20 (Lean, [`perfect_fails`](../lean/ClosePair/Main.lean), [`factor_twenty`](../lean/ClosePair/Main.lean)).
 At $w=\frac1{100n^2}$ the factor is at least 19 (Paper, AI-refereed, [proof](../notes/count-optimism.md#a-width-where-perfect-cic-fails)).
 
-*Proofs on paper:* [part 1](../notes/count-optimism.md#6-perfect-cic-over-all-feasible-counts), with the limit of the loss, and part 2 [down to about $\frac1n$](../notes/count-optimism.md#7-perfect-cic-below-the-cube-root-width), for [sparse counts](../notes/fit-then-count.md#6-sparse-counts-and-exceptional-clusters) and at the [threshold](../notes/count-optimism.md#8-the-threshold-for-perfect-cic). There are [referee reports](../reviews/perfect-cic-referee.md) for the first two. The reports on the last two were not kept.
-*Ideas of the Lean proofs:* parts [1](../notes/count-optimism.md#how-the-lean-proof-of-the-ratio-differs), [3](../notes/count-optimism.md#how-the-lean-proof-differs-at-short-widths) and [4](../notes/count-optimism.md#how-the-lean-proof-differs-above-logarithmic-counts). At the other widths only the last step of part 2 is formalized (Lean, conditional on uniform bounds on the scores:
+*Proofs on paper:* part 1 for $\liminf n^{1/3}w>0$ [here](../notes/count-optimism.md#6-perfect-cic-over-all-feasible-counts), with the limit of the loss, and part 2 [down to about $\frac1n$](../notes/count-optimism.md#7-perfect-cic-below-the-cube-root-width), for [sparse counts](../notes/fit-then-count.md#6-sparse-counts-and-exceptional-clusters) and at the [threshold](../notes/count-optimism.md#8-the-threshold-for-perfect-cic). There are [referee reports](../reviews/perfect-cic-referee.md) for the first two. The reports on the last two were not kept.
+*Ideas of the Lean proofs:* part 1 if [$\liminf n^{1/3}w>0$](../notes/count-optimism.md#how-the-lean-proof-of-the-ratio-differs) and [in general](../notes/count-optimism.md#how-the-lean-proof-differs-above-logarithmic-counts), and [part 3](../notes/count-optimism.md#how-the-lean-proof-differs-at-short-widths). At the other widths only the last step of part 2 is formalized (Lean, conditional on uniform bounds on the scores:
 [`Row.oracle_limit`](../lean/HistogramAIC/FullRange.lean), [`Clusters.selected_mean`](../lean/HistogramAIC/Clusters.lean)).
 
 **Slow in practice** (Simulation, [table](../notes/count-optimism.md#a-finite-sample-check)). For $f=\frac12+x$, $w=n^{-1/3}$ and cuts on a mesh of $w/4$, the rule with a
@@ -174,7 +174,7 @@ Yes, in several ways.
 
 ### One score for every width
 
-**Theorem 3** (Lean, [`spline_count`](../lean/BinNumber/Main.lean); [proof on paper](../notes/count-optimism.md#10-one-feasible-score-for-every-width)).
+**Corollary 3** (of the [pilot bound](attainment.md#1-how-accurate-must-the-pilot-be) and the [rate of hindsight](oracle-loss.md#1-the-least-loss). Lean, [`spline_count`](../lean/BinNumber/Main.lean); [proof on paper](../notes/count-optimism.md#10-one-feasible-score-for-every-width)).
 *Let $f\in H^1[0,1]$ be any density except the uniform one. Let $0<w\le1$ depend on $n$ in any way. Compute a linear spline $q$ from the whole sample, with the
 number of pieces chosen by [cross-validation](attainment.md#2-one-pilot-for-many-partition-classes). Choose the $k$ that minimizes $\int(\hat g_k-q)^2$. This rule matches hindsight.*
 
@@ -183,9 +183,9 @@ The tolerance of the fits plays no role. The fitted cuts and the choice of $k$ m
 This is a corrected training score. Up to a constant the distance equals $T_k+2\int\hat g_k\,(dP_n-q\,dx)$, with $P_n$ the empirical distribution (Lean, [`distance_eq`](../lean/BinNumber/Main.lean)). The last term is the actual gap for this sample, with $q$ in place of $f$.
 Because it targets the actual gap and not its mean, the rule also works below $n^{-2}$, where the perfect correction fails.
 
-**Why.** Replacing $f$ by $q$ changes every distance $\sqrt{L_k}$ by at most $e=\sqrt{\int(q-f)^2}$. So the chosen fit has $\sqrt{L_{\hat k}}\le\min_k\sqrt{L_k}+2e$, on every sample and
+*Proof.* Replacing $f$ by $q$ changes every distance $\sqrt{L_k}$ by at most $e=\sqrt{\int(q-f)^2}$. So the chosen fit has $\sqrt{L_{\hat k}}\le\min_k\sqrt{L_k}+2e$, on every sample and
 for any list of candidates. The spline has $\mathbb E\,e^2=o(n^{-2/3})$ (Lean, [`risk`](../lean/LinearTime/Choice.lean)), and no histogram with these heights has loss of
-smaller order than $n^{-2/3}$ (Lean, [`oracle_floor`](../lean/Threshold/Enough.lean)). The list may therefore include equal bins and several widths. Any countable list with measurable cuts will do, if the mean of its least loss is finite (Lean, [`list_attains`](../lean/BinNumber/Lists.lean)). One can also [choose the cuts by the spline](attainment.md), which avoids the problem of section 5.
+smaller order than $n^{-2/3}$ (Lean, [`oracle_floor`](../lean/Threshold/Enough.lean)). $\square$ The list may therefore include equal bins and several widths. Any countable list with measurable cuts will do, if the mean of its least loss is finite (Lean, [`list_attains`](../lean/BinNumber/Lists.lean)). One can also [choose the cuts by the spline](attainment.md), which avoids the problem of section 5.
 
 ### Two halves
 

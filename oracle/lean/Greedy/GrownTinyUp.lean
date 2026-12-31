@@ -247,7 +247,7 @@ theorem steep_slopeOn (hf : ContDiffOn ℝ 1 f (Icc 0 1))
         rw [hda t ht]; linarith) x ⟨hx, hxy.trans hy⟩ y ⟨hx.trans hxy, hy⟩ hxy
     linarith
 
-/-- **Rows 3 and 4 of Theorem 2, upper bounds.** Let f be a positive density with a continuous
+/-- **Rows 3 and 4 of Theorem 3, upper bounds.** Let f be a positive density with a continuous
 derivative that has no zero on [0,1], and let ε > 0. For all large n and all least widths
 w ≤ n^(-1-ε), the best pruning has expected loss at most K (1/(n^2 w))^(2/3) for least squares and
 K (log(1/(nw))/n)^(2/3) for the likelihood. -/

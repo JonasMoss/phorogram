@@ -1,10 +1,10 @@
 # How few theorems are needed?
 
-*Written by an AI agent. No human has read this. The derivations were made for this note. Unless a row says that Lean has the step, they are **Paper**, not refereed. A proposal for the survey. The entries keep the exact statements and their status. A mark is repeated here only where it decides something.*
+*Written by an AI agent. No human has read this. The derivations were made for this note. Unless a row says that Lean has the step, they are **Paper**. A second AI agent checked every argument in [The derivations](#the-derivations) on 31 December 2026 and compared the statements that they use with Lean. It found no wrong conclusion and filled three gaps: where many bins go, which numbers of equal bins count in the hindsight gain, and what happens off the subsequence for CART with a floor. It did not check the rows marked *Independent*, or the lists after the derivations. The entries now follow the note where it says so. The rest is a proposal for the survey. The entries keep the exact statements and their status. A mark is repeated here only where it decides something.*
 
 ## The answer
 
-The entries and the [survey](../survey.md) have 54 numbered statements: 53 theorems and propositions, and one lemma. [Matching the oracle](../entries/attainment.md) has no numbers and is treated by section. **Ten statements give 24 of the 54.** Of these, 15 are on the list and 9 follow. Another 5 follow in part. The other 25 do not follow from the list, as far as I can derive.
+The entries and the [survey](../survey.md) have 54 numbered statements: theorems, corollaries and one lemma. [Matching the oracle](../entries/attainment.md) has no numbers and is treated by section. **Ten statements give 24 of the 54.** Of these, 16 are on the list and 8 follow. Another 5 follow in part. The other 25 do not follow from the list, as far as I can derive.
 
 So the hoped-for "most" is true for one part of the work only. What the best histogram loses, with or without a limit on bins, edges, runs or nats, comes from five statements (2 to 6). That a rule attains such a loss comes from one more (1). The number of bins, equal bins, corrected AIC, greedy splitting and the lower bounds for CART are separate theorems with separate proofs.
 
@@ -41,8 +41,8 @@ A run is a longest group of neighbouring bins of equal width. Let $U(s)$ be the 
 *Let $f\in H^1[0,1]$ not be uniform.*
 
 * *If $k_n\ge1$ and $k_n=o(n^{1/3})$, then $n^{2/3}L^{(k_n)}-T_{k_n}\to0$ in mean and almost surely, where $T_k=C_{\rm fix}\inf\sum_B(\int_Bf'^2)^{1/3}(\int_Bf)^{2/3}$ over partitions of $[0,1]$ into at most $k$ intervals $B$.*
-* *If $k_n/n^{1/3}\to\nu\in(0,\infty)$, then $n^{2/3}L^{(k_n)}\to R(\nu)=\sup_{t\ge0}(\int_0^1\theta f\,U(t/f)-\nu t)$ in mean. If $k_n/n^{1/3}\to\infty$ the limit is $CJ$. $R$ is strictly decreasing, from $C_{\rm fix}J$ to $CJ$.*
-* *$R(\nu)=C_{\rm fix}J-(1+o(1))\sqrt{6^{-1/3}J_1\,\nu\log\frac1\nu}$ as $\nu\downarrow0$, with $J_1=\int f^{5/3}|f'|^{2/3}$. And $s^{-5/6}(U(s)-C)\to c_U$ as $s\downarrow0$, with $c_U$ universal and $\frac12c_P<c_U<c_P$.*
+* *If $k_n/n^{1/3}\to\nu\in(0,\infty)$, then $n^{2/3}L^{(k_n)}\to B_{\rm run}(\nu)=\sup_{t\ge0}(\int_0^1\theta f\,U(t/f)-\nu t)$ in mean. If $k_n/n^{1/3}\to\infty$ the limit is $CJ$. $B_{\rm run}$ is strictly decreasing, from $C_{\rm fix}J$ to $CJ$.*
+* *$B_{\rm run}(\nu)=C_{\rm fix}J-(1+o(1))\sqrt{6^{-1/3}J_1\,\nu\log\frac1\nu}$ as $\nu\downarrow0$, with $J_1=\int f^{5/3}|f'|^{2/3}$. And $s^{-5/6}(U(s)-C)\to c_U$ as $s\downarrow0$, with $c_U$ universal and $\frac12c_P<c_U<c_P$.*
 
 **Lean**: [`subcritical_oracle`](../lean/PseudoRegular/StageB.lean), [`critical_l1`](../lean/PseudoRegular/StageD.lean), [`supercritical_l1`](../lean/PseudoRegular/RunSuper.lean), [`capG_strictAnti`](../lean/PseudoRegular/RunFifth.lean), [`small_budget_saving`](../lean/PseudoRegular/StageG.lean), [`cU_law`](../lean/PseudoRegular/StageH.lean), [`cU_strict`](../lean/PseudoRegular/StageH.lean). These are several theorems about one curve, not one theorem.
 
@@ -58,7 +58,7 @@ Let $\varphi(r)$ be the least cost per unit of length in the local model with $r
 
 ### 6. A limited number of nats
 
-$D(\nu)$ and $D_{\rm menu}(\nu)$ are the least limiting values of $n^{2/3}\,\mathbb E L$ when the partition is described with at most $\nu n^{1/3}$ nats, or taken from a list of at most $e^{\nu n^{1/3}}$ partitions ([definition](../entries/freedom.md#1-nats)).
+$D(\nu)$ and $D_{\rm list}(\nu)$ are the least limiting values of $n^{2/3}\,\mathbb E L$ when the partition is described with at most $\nu n^{1/3}$ nats, or taken from a list of at most $e^{\nu n^{1/3}}$ partitions ([definition](../entries/freedom.md#1-nats)).
 
 *Let $f\in H^1[0,1]$ not be uniform. Both curves start at $C_{\rm fix}J$, do not increase, and tend to $CJ$. As $\nu\downarrow0$ both are $C_{\rm fix}J-(1+o(1))\sqrt{\frac89C_{\rm fix}J_1\nu}$. If $I_5<\infty$, both excesses over $CJ$ lie between $c$ and $c'$ times $I_5^6(\log\nu/\nu)^5$ for all large $\nu$, where $c,c'>0$ are universal.*
 
@@ -87,9 +87,9 @@ $$\frac{m^--\mathbb E m^-}{\sqrt n}\to\sqrt{vq}\,Z,\qquad\frac{m^+-m^-}{\sqrt n}
 * *every bin of every tree of allowed cuts has width at least $h$ or at least four observations, and*
 * *on samples where the share of observations in every interval is within $\varepsilon h$ of its probability, every tree that cannot be cut further has bins of width between $ah$ and $C'h$.*
 
-*Let $G$ be such a full tree, and $P$ a pruning of $G$ whose score minus $\lambda$ per bin is at least that of $G$. Then the mean loss of $P$ is at most $Kh^2$. One integrable bound holds for all rules, $G$ and $P$ at once, with least squares and with likelihood.*
+*Let $G$ be such a full tree, and $P$ a pruning of $G$ whose score minus $\lambda$ per bin is at least that of $G$. Then the mean loss of $P$ is at most $Kh^2$. For each rule, one integrable bound holds for all $G$ and $P$ at once, with least squares and with likelihood.*
 
-**Lean**: [`rule_rate`](../lean/Greedy/GrownFit.lean). No entry states it. It is the lemma from which four theorems on fitted trees are proved.
+**Lean**: [`rule_rate`](../lean/Greedy/GrownFit.lean). It is Theorem 1 of the entry on [fitted trees](../entries/fitted-trees.md#one-rate-for-every-rule). Four upper bounds there are its cases.
 
 ### 10. The taut string
 
@@ -109,21 +109,21 @@ $$\frac{m^--\mathbb E m^-}{\sqrt n}\to\sqrt{vq}\,Z,\qquad\frac{m^+-m^-}{\sqrt n}
 | 2, bins needed | Follows from 2 and 3 | [Below](#bins-needed) | In Lean by another route |
 | 3, the whole curve | On the list, 3 | | |
 | 4, many bins | Follows from 3 | [Below](#few-edges-one-computation), with $p=5$ | Lean corollary |
-| 5, menus | On the list, 5 | | |
-| 6, long menus | On the list, 5 | | |
-| 7, best long menu | Follows from 5 | [Below](#few-edges-one-computation), with $p=\frac12$ | Lean corollary |
+| 5, allowed edges | On the list, 5 | | |
+| 6, many allowed edges | On the list, 5 | | |
+| 7, best places for them | Follows from 5 | [Below](#few-edges-one-computation), with $p=\frac12$ | Lean corollary |
 | 8, edges from the data | Independent | One bound for all edge sets at once. With 5 it gives the mean in 2 back for $H^1[0,1]$, [below](#the-oracle-limit-from-grids) | |
 | **[Number of fitted bins](../entries/bin-number.md)** | | | |
 | 1, factor four | Independent | | |
-| 2, perfect correction | Independent | Part 1 is a case of part 4, [below](#two-parts-of-one-theorem) | Paper |
-| 3, spline | Follows from 1 and 2 | The list is the fits for $k=1,2,\dots$. By 1 the root risks differ by $o(n^{-1/3})$, and by 2 the least root risk is at least a constant times $n^{-1/3}$ | Lean corollary of [`list_attains`](../lean/BinNumber/Lists.lean) |
+| 2, perfect correction | Independent | Parts 1 and 4 of an earlier version are now one, [below](#two-parts-of-one-theorem) | Paper |
+| 3, spline (corollary) | Follows from 1 and 2 | The list is the fits for $k=1,2,\dots$. By 1 the root risks differ by $o(n^{-1/3})$, and by 2 the least root risk is at least a constant times $n^{-1/3}$ | Lean corollary of [`list_attains`](../lean/BinNumber/Lists.lean) |
 | 4, two halves | Independent | | |
 | 5, hold-out | Independent | | |
 | 6, hindsight is poor | Independent | For close pairs it follows from part 3 of Theorem 2: hindsight loses about $3^{-1/3}I_2(n^2w)^{-2/3}$, equal bins $O(n^{-2/3})$, and the ratio is at least a constant times $(nw)^{-2/3}\to\infty$ | Paper |
 | **[What it looks like](../entries/best-partition.md)** | | | |
 | 1, number of bins | On the list, 7 | | |
 | 2, contents | On the list, 7 | | |
-| 3, one formula | Independent | For tame $f$ in $H^1[0,1]$ it contains 7 for exact best partitions. It has no tolerance and does not cover all of $H^1$ | |
+| 3, one formula | Independent | For its densities in $H^1[0,1]$ it contains 7 for exact best partitions. It has no tolerance and does not cover all of $H^1$ | |
 | 4, normal law | On the list, 8 | For $m^+$ add the two limits in 8 and use $\mathbb ER_k=\sqrt{\pi/2}$. The entry has it for a wider class than 8 | |
 | 5, the gap | On the list, 8 | | |
 | 6, grids | Independent | | |
@@ -132,18 +132,18 @@ $$\frac{m^--\mathbb E m^-}{\sqrt n}\to\sqrt{vq}\,Z,\qquad\frac{m^+-m^-}{\sqrt n}
 | 1, threshold in nats | In part from 6 | Both "if" parts: $D<C_{\rm fix}J$ at every $\nu>0$, and $D\to CJ$. The "only if" parts need more, since $D$ says nothing about a budget that is small only for some $n$ | Paper |
 | 2, curve in nats | On the list, 6 | | |
 | 3, few runs | On the list, 4 | | |
-| 4, threshold in runs | Follows from 2 and 4 | [Below](#threshold-in-runs) | Lean, from the same facts |
+| 4, threshold in runs (corollary) | Follows from 2 and 4 | [Below](#threshold-in-runs) | Lean, from the same facts |
 | 5, curve in runs | On the list, 4 | | |
 | 6, two ends in runs | On the list, 4 | The many-runs end follows from the law of $U$, [below](#few-edges-one-computation) | Lean corollary |
-| 7, exchange rate | Follows from 4 and 6 | Arithmetic, in the [entry](../entries/freedom.md#one-exchange-rate) | Paper |
-| 8, one constant per menu of fractions | Independent | | |
+| 7, exchange rate (corollary) | Follows from 4 and 6 | Arithmetic, in the [entry](../entries/freedom.md#one-exchange-rate) | Paper |
+| 8, one constant per set of fractions | Independent | | |
 | 9, price of $q$ fractions | Independent | The lower bound follows from a count of trees, [`counting_bound`](../lean/CountGap/Final.lean) | |
 | 10, floor for pruning | Independent | For a depth bound that does not depend on the sample it is the case of zero nats of [`geometry`](../lean/HaarRisk.lean) | Paper |
 | **[Fitted trees](../entries/fitted-trees.md)** | | | |
-| 1, all cuts | In part from 9 | Part 2 from 9 and [a bias bound](#cart-with-a-floor). Part 3 is independent. Part 1 follows from 2 and 3 | Upper bound: Lean corollary. Rest: Paper |
-| 2, cuts at every real number | In part from 9 | First row, in the same way. Three rows are independent | As above |
-| 3, balance | Follows from 9 | Take $h$ of order $n^{-1/3}$ | Lean corollary |
-| 4, finite menu | In part from 9 | First case. The second is a case of [`price_rate`](../lean/AllowedBins/Main.lean). The two statements on tiny widths are independent | Lean corollaries |
+| 1, one rate for every rule | On the list, 9 | Its four cases are the upper bounds in 2 to 4 below, and balance | Lean corollaries |
+| 2, all cuts | In part from 9 | Part 2 from 9 and [a bias bound](#cart-with-a-floor). Part 3 is independent. Part 1 follows from 2 and 3 | Upper bound: Lean corollary. Rest: Paper |
+| 3, cuts at every real number | In part from 9 | First row, in the same way. Three rows are independent | As above |
+| 4, finite set of fractions | In part from 9 | First case. The second is a case of [`price_rate`](../lean/AllowedBins/Main.lean). The two statements on tiny widths are independent | Lean corollaries |
 | **[Greedy](../entries/greedy.md)** | | | |
 | 1, rate from one bin | In part from 2 | The lower bound, since greedy loses at least $L_*$ | Lean corollary |
 | 2, equal shares | Independent | No sample in it | |
@@ -158,8 +158,8 @@ $$\frac{m^--\mathbb E m^-}{\sqrt n}\to\sqrt{vq}\,Z,\qquad\frac{m^+-m^-}{\sqrt n}
 | 1, the constant | On the list, 10 | The version on the line is a separate proof | |
 | 2, its size | On the list, 10 | | |
 | 3, a formula for it | Independent | Used to prove 2 | |
-| 4, compared | Follows from 2 and 10 | $G<0.81\,C_{\rm fix}$ and $G>2.04\,C$, with the Lean bound $C<0.32509$ | Lean corollary |
-| 5, not the best | Follows from 1, 3 and 10 | [Below](#a-rule-with-few-bins). The entry uses another rule | Paper. Lean by the other rule |
+| 4, compared (corollary) | Follows from 2 and 10 | $G<0.81\,C_{\rm fix}$ and $G>2.04\,C$, with the Lean bound $C<0.32509$ | Lean corollary |
+| 5, not the best | Follows from 1, 3 and 10 | [Below](#a-rule-with-few-bins). The entry names this rule after the one in Lean | Paper. Lean by the other rule |
 | 6, local minimax | Independent | The last sentence is $0.34>1.04\cdot0.32509$ | |
 | **[Width and price](../entries/width-and-price.md)** | | | |
 | 1, width of order $n^{-1/3}$ | Independent | | |
@@ -174,7 +174,7 @@ $$\frac{m^--\mathbb E m^-}{\sqrt n}\to\sqrt{vq}\,Z,\qquad\frac{m^+-m^-}{\sqrt n}
 
 ## The derivations
 
-All are **Paper**, not refereed.
+All are **Paper**, checked by a second AI agent.
 
 ### Bins needed
 
@@ -191,19 +191,19 @@ $$\nu^p\Bigl(\inf_\rho\int\theta f\,\psi(r)-CJ\Bigr)\to c\,I_p^{1+p}\qquad(\nu\t
 
 *Upper bound.* If $p\ge2$ take $\rho=\rho_p$. Then $r^{-2}\le r^{-p}$ for $r\le1$, so the scaled integrand is at most $A$ times that of the lemma. It converges at each point, and dominated convergence gives the limit. If $p<1$ take $\rho=(1-\delta)\rho_p+\delta$ with $\delta=\nu^{-1/2}$. On $r\ge1$ the same argument works. On $r\le1$, $r\ge\delta\nu/\theta$ and $\theta^3f=f'^2$, so the excess is at most $A(\delta\nu)^{-2}\int f'^2=O(\nu^{-1})=o(\nu^{-p})$. For $1\le p<2$ let $\delta\to0$ so slowly that $\delta^2\nu^{2-p}\to\infty$. $\square$
 
-* **Menus**, $\psi=\varphi$ and $p=\frac12$. This gives the least value in Theorem 7 and shows that the mixture there attains it. The conditions hold by 5, $\varphi(r)\le r+\frac1{12r^2}$ ([`phi_le`](../lean/GridGeneral/BestPhi.lean)) and $\varphi(r)>\varphi(2r)$ ([`phi_double`](../lean/GridGeneral/BestStrict.lean)). Doubling $r$ until it is in $[R,2R)$, with $R$ large, shows that $\varphi$ is bounded away from $C$ on $r\le R$. A fixed $\rho$ has at least the constant $c_\varphi\int\theta f(\rho/\theta)^{-1/2}$ by Fatou's lemma, and the lemma says that only $\rho_{1/2}$ makes it least.
-* **Bins**, $\psi=E$ and $p=5$. The conditions hold by the law of $P$: $\sup_s(c_Ps^{5/6}-rs)=\frac{5^5}{6^6}c_P^6r^{-5}$. For $r\le1$ use $E(r)\le r+\frac1{12r^2}$ ([`curve_bounds`](../lean/SmallClaims/Curve.lean)). By 3 the infimum is $B(\nu)$. This is the limit in Theorem 4. The number of bins for a given loss is its inverse function. The places are the derivative: the bins have density $\theta P'(t/f)$. $P$ is concave, so $P'(s)\sim\frac56c_Ps^{-1/6}$, which gives $\rho_5$ at each point where $\theta>0$. The total is $\nu$, so convergence in $L^1$ follows by Scheffé's lemma.
+* **Allowed edges**, $\psi=\varphi$ and $p=\frac12$. This gives the least value in Theorem 7 and shows that the mixture there attains it. The conditions hold by 5, $\varphi(r)\le r+\frac1{12r^2}$ ([`phi_le`](../lean/GridGeneral/BestPhi.lean)) and $\varphi(r)>\varphi(2r)$ ([`phi_double`](../lean/GridGeneral/BestStrict.lean)). Doubling $r$ until it is in $[R,2R)$, with $R$ large, shows that $\varphi$ is bounded away from $C$ on $r\le R$. A fixed $\rho$ has at least the constant $c_\varphi\int\theta f(\rho/\theta)^{-1/2}$ by Fatou's lemma, and the lemma says that only $\rho_{1/2}$ makes it least.
+* **Bins**, $\psi=E$ and $p=5$. The conditions hold by the law of $P$: $\sup_s(c_Ps^{5/6}-rs)=\frac{5^5}{6^6}c_P^6r^{-5}$. For $r\le1$ use $E(r)\le r+\frac1{12r^2}$ ([`curve_bounds`](../lean/SmallClaims/Curve.lean)). By 3 the infimum is $B(\nu)$. This is the limit in Theorem 4. The number of bins for a given loss is its inverse function. The places are the derivative: the bins have density $\theta P'(t/f)$. $P$ is concave, so $P'(s)\sim\frac56c_Ps^{-1/6}$, and $t^{1/6}\theta P'(t/f)\to\frac56c_P\theta f^{1/6}$ where $\theta>0$. Concavity also gives $P'(s)\le(P(s)-C)/s\le As^{-1/6}$ for all $s>0$, so the left side is at most $A\theta f^{1/6}$. By dominated convergence it converges in $L^1$, and its integral $t^{1/6}\nu$ tends to $\frac56c_PI_5$. Divide the two: the bins, as shares of $\nu$, have the density $\rho_5$ in the limit.
 * **Runs.** The same with $U$ and $c_U$ for $P$ and $c_P$. In place of `share_least`, compute directly: $\int\theta f\,(U(t/f)-C)\sim c_UI_5t^{5/6}$ by dominated convergence, and $\sup_t(at^{5/6}-\nu t)=\frac{5^5}{6^6}a^6\nu^{-5}$ with $a=c_UI_5$. For large $\nu$ the supremum is reached near $t=0$, because $\int\theta f\,U(t/f)$ is concave in $t$.
 
 "Very few bins" in the entry has the value of the case $p=2$, but it is a joint limit in $n$ and $K$ and does not follow.
 
 ### Threshold in runs
 
-*Theorem 4 on freedom, from 2 and 4.* Let $F_k$ be the least mean loss with at most $k$ runs fixed before the data, so $\mathbb EL^{(k)}\le F_k$.
+*Corollary 4 on freedom, from 2 and 4.* Let $F_k$ be the least mean loss with at most $k$ runs fixed before the data, so $\mathbb EL^{(k)}\le F_k$.
 
 *If.* Let $k_n=o(n^{1/3})$. For a fixed $k$, $\limsup n^{2/3}F_k\le T_k$: put equal bins of the best width in each region $B$ and add bias and noise. It is enough to look at subsequences on which $k_n$ is constant or tends to infinity. In the first case $\mathbb EL^{(k_n)}$ and $F_{k_n}$ have the same limit $T_k$. In the second $n^{2/3}F_{k_n}\le T_k+o(1)$ for each $k$, and $T_k\downarrow C_{\rm fix}J$ (Lean, [`growing_cap_oracle`](../lean/PseudoRegular/StageB.lean)), while $n^{2/3}\mathbb EL^{(k_n)}\to C_{\rm fix}J$.
 
-*Only if.* Otherwise $k_n\ge\nu n^{1/3}$ along a subsequence for some $\nu>0$. There $n^{2/3}\mathbb EL^{(k_n)}\le R(\nu)+o(1)$, and $R(\nu)<C_{\rm fix}J\le\liminf n^{2/3}F_{k_n}$ by 2. $\square$
+*Only if.* Otherwise $k_n\ge\nu n^{1/3}$ along a subsequence for some $\nu>0$. There $n^{2/3}\mathbb EL^{(k_n)}\le B_{\rm run}(\nu)+o(1)$, and $B_{\rm run}(\nu)<C_{\rm fix}J\le\liminf n^{2/3}F_{k_n}$ by 2. $\square$
 
 ### The oracle limit from grids
 
@@ -211,17 +211,17 @@ $$\nu^p\Bigl(\inf_\rho\int\theta f\,\psi(r)-CJ\Bigr)\to c\,I_p^{1+p}\qquad(\nu\t
 
 ### Two parts of one theorem
 
-*Part 1 of Theorem 2 on the [number of fitted bins](../entries/bin-number.md#2-when-does-the-perfect-correction-match-hindsight) is a case of part 4.* Both ask that $f$ is smooth and $w\to0$. If $n^{1/3}w\ge l>0$, then $nw\ge ln^{2/3}$, so $nw/\log n\to\infty$. If $nw\tau\to0$, then $n^{2/3}\tau\le nw\tau/l\to0$. These are all the hypotheses of [`perfect_dense`](../lean/ScanCount/Main.lean). $\square$
+*[`perfect_matches`](../lean/CountCurve/Main.lean) is a case of [`perfect_dense`](../lean/ScanCount/Main.lean), part 1 of Theorem 2 on the [number of fitted bins](../entries/bin-number.md#2-when-does-the-perfect-correction-match-hindsight).* The first asks for $\liminf n^{1/3}w>0$ and $nw\tau\to0$. Both ask that $f$ is smooth and $w\to0$. If $n^{1/3}w\ge l>0$, then $nw\ge ln^{2/3}$, so $nw/\log n\to\infty$. If $nw\tau\to0$, then $n^{2/3}\tau\le nw\tau/l\to0$. These are all the hypotheses of [`perfect_dense`](../lean/ScanCount/Main.lean). $\square$
 
 ### CART with a floor
 
-*Part 2 of Theorem 1 on fitted trees.* The upper bound is 9, with $h=\max(w,k/n)$. *Lower bound.* Since $f$ is $C^1$ and not constant, $|f'|\ge b>0$ on some interval $A$. With probability tending to one every bin has width at least $c_1h$, because the share of observations in every interval is within $o(n^{-1/3})$ of its probability. A bin of width $u$ inside $A$ has bias at least $b^2u^3/12$. If the bins inside $A$ cover half of it, the loss is at least a constant times $h^2$. If not, one of the at most two bins that stick out covers a fourth of $A$, and the loss is at least a constant. $\square$
+*Part 2 of Theorem 2 on fitted trees.* The upper bound is 9, with $h=\max(w,k/n)$. *Lower bound.* Since $f$ is $C^1$ and not constant, $|f'|\ge b>0$ on some interval $A$. With probability tending to one every bin has width at least $c_1h$, because the share of observations in every interval is within $o(n^{-1/3})$ of its probability. A bin of width $u$ inside $A$ has bias at least $b^2u^3/12$. If the bins inside $A$ cover half of it, the loss is at least a constant times $h^2$. If not, one of the at most two bins that stick out covers a fourth of $A$, and the loss is at least a constant. $\square$
 
-*Part 1 from parts 2 and 3.* Let the risk be $O(n^{-2/3})$. If $n^{1/3}h$ is unbounded, part 2 along a subsequence contradicts this. If it is not bounded below, it tends to zero along a subsequence. Change the floors off the subsequence so that it tends to zero for all $n$, and apply part 3. $\square$
+*Part 1 from parts 2 and 3.* Let the risk be $O(n^{-2/3})$. If $n^{1/3}h$ is unbounded, it tends to infinity along a subsequence. Off the subsequence change the floors to $h=1$ and apply part 2. If $n^{1/3}h$ is not bounded below, it tends to zero along a subsequence. Off the subsequence change the floors to $w=0$, $k=1$ and apply part 3. $\square$
 
 ### The hindsight gain of equal bins
 
-*Theorem 2 on [equal bins](../entries/regular.md#what-hindsight-gains) from Theorem 1 there, first under (S).* Let $h=\frac1m$. On each bin compare $f'$ with its mean. By (S) the difference has $L^2$ norm $O(h^{1/2})$ on $[0,1]$. So the bias of $m$ equal bins is $\frac{h^2}{12}\int f'^2+O(h^{5/2})$, and the noise is $\frac mn+O(\frac1n)$. For $m$ of order $m_0$ both errors are $O(\sqrt{m_0}/n)=o(\gamma_n)$. The main part exceeds its minimum by an amount of order $(m-m_0)^2/(nm_0)$. Hence $N_n(t)=m_0^{3/4+o(1)}$ for each fixed $t>0$, and the bracket in Theorem 1 tends to $1-t$. $N_n$ increases in $t$, so the bracket is at most $1+o(1)$ for small $t$. For large $t$ it is negative, since $N_n(t)\le m_0^{1+o(1)}$ as long as $t\gamma_n\le R^*$, and beyond that $t$ is far larger than the root. So the supremum tends to one.
+*Theorem 2 on [equal bins](../entries/regular.md#what-hindsight-gains) from Theorem 1 there, first under (S).* Let $h=\frac1m$. On each bin compare $f'$ with its mean. By (S) the difference has $L^2$ norm $O(h^{1/2})$ on $[0,1]$. So the bias of $m$ equal bins is $\frac{h^2}{12}\int f'^2+O(h^{5/2})$, and the noise is $\frac mn+O(\frac1n)$. For $m$ of order $m_0$ both errors are $O(\sqrt{m_0}/n)=o(\gamma_n)$. The main part exceeds its minimum by an amount of order $(m-m_0)^2/(nm_0)$. For all other $m$ the mean loss is above $R^*$ by at least a constant times $R^*$, far more than $t\gamma_n$: the bias is too large if $m/m_0$ is small, also for bounded $m$ since $f$ is not constant, and the noise if $m/m_0$ is large. Hence $N_n(t)=m_0^{3/4+o(1)}$ for each fixed $t>0$, and the bracket in Theorem 1 tends to $1-t$. $N_n$ increases in $t$, so the bracket is at most $1+o(1)$ for small $t$. For large $t$ it is negative, since $N_n(t)\le m_0^{1+o(1)}$ as long as $t\gamma_n\le R^*$, and beyond that $t$ is far larger than the root. So the supremum tends to one.
 
 *In general.* $t=0$ gives at least $0$, since $N_n(0)\ge1$ (the best $m$ exists because the noise grows with $m$). The bound $N_n(t)\le m_0^{1+o(1)}$ gives at most $2/\sqrt3+o(1)$. $\square$
 
@@ -242,8 +242,7 @@ One row each. These are gaps between statements that exist, not proposals for ne
 | Theorems 1 to 3 on what it looks like | Theorem 3 for a class that contains $H^1[0,1]$, or with a tolerance | No. The proofs for $H^1$ and for tame densities are separate |
 | Theorems 4 and 5 there | Theorem 5 for all tame densities | Nearly. Only the condition [`GapEnds`](../lean/TameBins/Defs.lean) on the ends is extra. Its comment says that the proof needs it |
 | Oracle limits on $\mathbb R$ for $H^1$ and for bounded variation | One class: $f'$ is a square integrable function plus a finite measure. Neither class contains the other on $\mathbb R$. $J$ is finite for the sum, by Hölder's inequality | No limit theorem for it. On $[0,1]$ there is nothing to do for the mean. Almost sure limits with jumps are missing |
-| Parts 1 to 4 of Theorem 2 on fitted bins, and the cases of Theorem 5 | One theorem for $w\to0$ and $n^2w\to\infty$. Missing are the widths between about $n^{-7/5}$ and $\log n/n$, and $n^2w$ that grows slower than every power | Parts 1 and 4: yes, [above](#two-parts-of-one-theorem). The middle: only the last step, conditional |
-| Upper bounds for CART with a floor, balance and a menu | None is missing. State 9 once in the entry | Yes, [`rule_rate`](../lean/Greedy/GrownFit.lean) |
+| Parts 1 to 3 of Theorem 2 on fitted bins, and the cases of Theorem 5 | One theorem for $w\to0$ and $n^2w\to\infty$. Missing are the widths between about $n^{-7/5}$ and $\log n/n$, and $n^2w$ that grows slower than every power | Only the last step for the middle, conditional |
 | Statement 9 and [`price_rate`](../lean/AllowedBins/Main.lean) | A rate for bins of any width at least $a\log n/n$ with a high price, which at $h\asymp n^{-1/3}$ allows any price | No. The two proofs share little |
 | Theorems 1 and 2 of the survey, and the table of rules on equal bins | One theorem: a rule whose score noise has correlation $-\varrho$ with the loss noise loses $\varrho\,\Gamma$ more than $R^*$. At $u=1$ the constant for squared error is also $\frac12$ | Partly. [`ranking_unit`](../lean/RegularSecond/Noise/Main.lean) does this for a family of scores in squared error. Likelihood is separate |
 
@@ -255,29 +254,29 @@ One row each. These are gaps between statements that exist, not proposals for ne
 |:--|:--|:--|
 | $f\in H^1[0,1]$ for the loss | 1 to 6 | Not needed for 1 and the mean in 2: bounded variation is enough. For few runs $\int f'^2$ is in the formula. For the others it is what the proofs use |
 | $I_5<\infty$ | Many bins, runs or nats | Needed. Otherwise the excess is of larger order ([`budget_slow`](../lean/Budget/Main.lean), [`high_information_slow`](../lean/HaarRisk/HighInformation.lean)) |
-| $\rho$ bounded below | Menus (5) | Used by the proof. The best $\rho$ for the formula need not satisfy it, and the theorems mix in a little of the uniform density |
+| $\rho$ bounded below | Allowed edges (5) | Used by the proof. The best $\rho$ for the formula need not satisfy it, and the theorems mix in a little of the uniform density |
 | $f>0$ | Order of the count on grids | Some condition at zeros is needed (Paper, AI-refereed, in the [entry](../entries/best-partition.md#5-edges-on-a-grid)) |
 | $f>0$ | Fewer bins at almost no cost | Used only for the upper bound: in Lean [`needed_small`](../lean/Tolerance/Small.lean), the lower bound, does without it |
 | $f$ bounded below | CART with a floor on counts, balance in counts | Used to turn counts into widths. Statement 9 does without it |
 | $f$ positive and $C^1$, not constant | Lower bounds for CART | Used by the proof. Not constant is needed |
 | Tame, for the variance and the gap | Theorems 4 and 5 on what it looks like | Some condition is needed ([`noVarianceLimit`](../lean/TwoNormal/NoLimit.lean), [`smoothLargeGap`](../lean/CantorBins/SmoothMain.lean)). Lean uses a list of properties ([`Shape`](../lean/TameBins/Defs.lean)), and definability is one way to get them |
 | Exponential function definable | Theorem 3 there | The property behind it, [`LogShape`](../lean/TameBins/Defs.lean), is needed for the part on contents, by the comment in Lean. For the count I do not know |
-| Tame, for greedy | Theorem 1 on greedy | Used by the proof, which needs only that $f$ is Lipschitz and that in every bin some cut removes a fixed share of the bias ([`OneCut`](../lean/Greedy/RateDescent.lean)). *Not uniform* is not needed for the rate |
+| Finitely many regular pieces | Theorem 1 on greedy | Used by the proof, which needs only that $f$ is Lipschitz and that in every bin some cut removes a fixed share of the bias ([`OneCut`](../lean/Greedy/RateDescent.lean)). *Not uniform* is not needed, and the entry no longer asks for it |
 | Piecewise monotone | Taut string | Used by the proof. I know no counterexample. $H^1$ cannot be replaced by $J<\infty$ ([`steep_end`](../lean/StringEnds/Examples.lean)) |
 | (S) | Equal bins | Close to necessary ([`sharp_unit`](../lean/RegularSecond/Counter/Unit.lean)) |
 | $C^2$ with $f'\ne0$ | The jump at the critical price | Not needed as stated: flat pieces and Hölder slopes are allowed ([`price_jump_pieces`](../lean/Penalised/FastFlatExample.lean)). Points where $f'=0$ alone are open |
 
 ## Words with two meanings, things with two names
 
-Only what a reader of the survey would trip over.
+Only what a reader of the survey would trip over. The first five rows are settled in the entries, as the last column says. Lean and the notes keep the old words and letters. The rest is open.
 
 | What | Where | Suggestion |
 |:--|:--|:--|
-| *Tame* | Definable in an o-minimal structure ([what it looks like](../entries/best-partition.md)), finitely many pieces with powers at the ends ([greedy](../entries/greedy.md)), monotone tails with a moment ([Lean, on the line](../lean/LineCount/Basic.lean)). The first allows jumps and poles, the second does not | Keep it for the first. Say "finitely many regular pieces" for greedy |
-| *Menu* | Allowed edges ([loss](../entries/oracle-loss.md)), a list of partitions (nats), a set of fractions (trees) | Allowed edges, list of partitions, set of fractions |
-| *Price per bin* in least squares | Proportional to the height in the [setting](../entries/width-and-price.md#setting) of width and price, the same for each bin in section 5 there and for [fitted trees](../entries/fitted-trees.md). The two have different critical prices | Say which one in every theorem |
-| $\psi$ | Loss per natural length ([one formula](../entries/oracle-loss.md#one-formula)), share of used places ([grids](../entries/best-partition.md#5-edges-on-a-grid)) | Another letter on grids |
-| $R$ | Loss of a menu, curve for runs, curve for width and price, risk of equal bins ($R^*$) | One letter for each in the survey |
+| *Tame* | Definable in an o-minimal structure ([what it looks like](../entries/best-partition.md)), finitely many pieces with powers at the ends ([greedy](../entries/greedy.md)), monotone tails with a moment ([Lean, on the line](../lean/LineCount/Basic.lean)). The first allows jumps and poles, the second does not | It is kept for the first. Greedy says "finitely many regular pieces" |
+| *Menu* | Allowed edges ([loss](../entries/oracle-loss.md)), a list of partitions (nats), a set of fractions (trees) | Now *allowed edges*, *list of partitions*, *set of fractions* |
+| *Price per bin* in least squares | Proportional to the height in the [setting](../entries/width-and-price.md#setting) of width and price, the same for each bin in section 5 there and for [fitted trees](../entries/fitted-trees.md). The two have different critical prices | Now each theorem says which one |
+| $\psi$ | Loss per natural length ([one formula](../entries/oracle-loss.md#one-formula)), share of used places ([grids](../entries/best-partition.md#5-edges-on-a-grid)) | Now $\chi$ on grids |
+| $R$ | Loss with allowed edges, curve for runs, curve for width and price, risk of equal bins ($R^*$) | Now $B_{\rm edge}$, $B_{\rm run}$, $R(\delta,\lambda)$ and $R^*$, in the [common table](../README.md#symbols) |
 | *Not uniform* | In Lean: $f\ne1$ somewhere, not equal to $1$ everywhere, or $f\ne f(0)$ somewhere. The same for a continuous density | One definition in the survey file |
 | $\int(f\lvert f'\rvert)^{2/3}$ | [`Information.J`](../lean/Information/Achieve.lean), [`roughness`](../lean/TautString/Basic.lean). Times $C$: [`limitRisk`](../lean/FrequencyRule/Basic.lean), [`freeConst`](../lean/ScoreWeight/Defs.lean), [`oracleC`](../lean/Tolerance/Budget.lean) | One name in the survey file |
 | $C_{\rm fix}$ | [`classicalK`](../lean/Information/Classical.lean), [`regularK`](../lean/PseudoRegular/Regional.lean). Times $J$: [`baseline`](../lean/Information/Achieve.lean), [`limitingC`](../lean/PseudoRegular/Constants.lean) | The same |
@@ -290,7 +289,7 @@ Nothing here is wrong or worthless. It stays in the entries.
 
 * **Consequences.** The threshold in runs, the exchange rate, and the comparisons of the taut string need one sentence each. The threshold in bins follows too, but is the most quotable form of 3. Keep it, without a proof.
 * **Steps of proofs.** The formula for $G$ with $\mathbb E\max(W(t)-t^2)$. Theorem 8 on the loss, reduced to "fine edges may depend on the data". Equal shares of greedy cuts.
-* **Cases.** Part 1 of the perfect correction. Two halves and hold-out, since the spline rule is stronger and simpler. The last two rows for cuts at every real number. Cases 2 and 3 of random candidate cuts.
+* **Cases.** Two halves and hold-out, since the spline rule is stronger and simpler. The last two rows for cuts at every real number. Cases 2 and 3 of random candidate cuts.
 * **Rules that attain what 1 already attains.** The slope, the penalty, the average of trees and the likelihood weights: one line and a link. The spline is the easiest to describe.
 * **The formula for the number of bins with heavy tails.** The table of examples in the entry says enough.
 

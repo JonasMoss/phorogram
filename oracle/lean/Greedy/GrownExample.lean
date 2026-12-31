@@ -27,13 +27,13 @@ theorem line_smooth : SmoothDensity line where
 
 theorem line_ne : ∃ x ∈ Icc (0:ℝ) 1, line x ≠ line 0 := ⟨1, by simp, by norm_num [line]⟩
 
-/-- Theorem 1 with least width n^(-1/3): the rate is n^(-2/3), and no constant can be removed. -/
+/-- Theorem 2 with least width n^(-1/3): the rate is n^(-2/3), and no constant can be removed. -/
 example : ∃ (K₁ K₂ : ℝ) (N : ℕ), 0 < K₁ ∧ 0 ≤ K₂ ∧ ∀ n : ℕ, N ≤ n → ∀ (w : ℝ) (k : ℕ),
     1 * (n:ℝ)^(-(1/3):ℝ) ≤ max w (k/n) → max w (k/n) ≤ 1 →
       RiskOrder line n K₁ K₂ (max w (k/n) ^ 2) fun _ => CartFit line 2 (floorRule w k) :=
   floor_order line_smooth line_ne one_pos zero_le_two
 
-/-- Theorem 1 with a least count: ⌈n^(2/3)⌉ observations in each bin. -/
+/-- Theorem 2 with a least count: ⌈n^(2/3)⌉ observations in each bin. -/
 example : ∃ (K : ℝ) (N : ℕ), ∀ n : ℕ, N ≤ n → RiskLe line n (K * (n:ℝ)^(-(2/3):ℝ)) fun _ =>
     CartFit line 0 (floorRule 0 ⌈(n:ℝ)^(2/3:ℝ)⌉₊) := by
   obtain ⟨K, N, H⟩ := floor_usual_rate line_smooth.h1 line_smooth.lower (C := 2) one_pos le_rfl
@@ -51,7 +51,7 @@ example : ∃ (K : ℝ) (N : ℕ), ∀ n : ℕ, N ≤ n → RiskLe line n (K * (
     exact div_le_div_of_nonneg_right (by linarith [Nat.ceil_lt_add_one (by positivity :
       0 ≤ (n:ℝ)^(2/3:ℝ))]) hn0.le
 
-/-- Theorem 3 with a quarter of the observations on each side. -/
+/-- Balance with a quarter of the observations on each side. -/
 example := balance_rate line_smooth.h1 line_smooth.lower (η := 1/4) (by norm_num) (by norm_num)
 
 /-- Theorem 4, first case, with the fractions 0.25 and 0.4, price 2 and least width n^(-1/3). -/

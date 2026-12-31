@@ -1,7 +1,7 @@
 import Greedy.GrownLower
 
 /-!
-# Theorem 1, part 2, and the first row of Theorem 2
+# Theorem 2, part 2, and the first row of Theorem 3
 
 oracle/entries/fitted-trees.md. For a positive, nonconstant C^1 density, CART with a floor of size h
 has expected loss of order h^2 if h is at least of order n^(-1/3). `floor_order` is for cuts at
@@ -107,7 +107,7 @@ def RiskOrder (f : ℝ → ℝ) (n : ℕ) (K₁ K₂ R : ℝ)
     (Q : ∀ X : List ℝ, Cut X → Tree X → Cut X → Prop) : Prop :=
   RiskGe f n (K₁ * R) Q ∧ RiskLe f n (K₂ * R) Q
 
-/-- **Theorem 1, part 2.** Let f be a positive, nonconstant C^1 density on [0,1]. Allow cuts at
+/-- **Theorem 2, part 2.** Let f be a positive, nonconstant C^1 density on [0,1]. Allow cuts at
 midpoints of consecutive observations that leave width at least w and at least k observations on both
 sides, and put h = max(w, k/n). If h stays above c n^(-1/3), the full CART tree, its best pruning and
 its price pruning at any fixed lam all have expected loss of order h^2, for both scores and however
@@ -155,7 +155,7 @@ theorem floor_order (hf : SmoothDensity f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x �
   · simp only [max_le_iff] at hn
     exact H₂ n hn.2.2 w k hch h1
 
-/-- **Theorem 1, part 1, "if".** A floor between c n^(-1/3) and C n^(-1/3) gives the rate n^(-2/3).
+/-- **Theorem 2, part 1, "if".** A floor between c n^(-1/3) and C n^(-1/3) gives the rate n^(-2/3).
 Here f need not be smooth, and it may be constant. -/
 theorem floor_usual_rate (hf : H1Density f) (hpos : ∃ κ > 0, ∀ x ∈ Icc (0:ℝ) 1, κ ≤ f x)
     {c C lam : ℝ} (hc : 0 < c) (hlam : 0 ≤ lam) : ∃ (K : ℝ) (N : ℕ), ∀ n : ℕ, N ≤ n →
@@ -180,7 +180,7 @@ theorem floor_usual_rate (hf : H1Density f) (hpos : ∃ κ > 0, ∀ x ∈ Icc (0
   calc _ ≤ K * (C * (n:ℝ)^(-(1/3):ℝ))^2 := by gcongr
     _ = _ := by rw [mul_pow, e, mul_assoc]
 
-/-- **First row of Theorem 2, upper bound.** Any density in H^1[0,1], cuts at every real number, and
+/-- **First row of Theorem 3, upper bound.** Any density in H^1[0,1], cuts at every real number, and
 least width w between c n^(-1/3) and 1. -/
 theorem real_rate (hf : H1Density f) {c lam : ℝ} (hc : 0 < c) (hlam : 0 ≤ lam) :
     ∃ (K : ℝ) (N : ℕ), 0 ≤ K ∧ ∀ n : ℕ, N ≤ n → ∀ w : ℝ, c * (n:ℝ)^(-(1/3):ℝ) ≤ w → w ≤ 1 →
@@ -206,7 +206,7 @@ theorem real_rate (hf : H1Density f) {c lam : ℝ} (hc : 0 < c) (hlam : 0 ≤ la
       by change (l.x+r.x)/2 < _; linarith⟩, by change _ ≤ (l.x+r.x)/2 - _; linarith,
       by change _ ≤ _ - (l.x+r.x)/2; linarith⟩
 
-/-- **First row of Theorem 2.** For a nonconstant C^1 density the order is w^2. -/
+/-- **First row of Theorem 3.** For a nonconstant C^1 density the order is w^2. -/
 theorem real_order (hf : SmoothDensity f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ f 0) {c lam : ℝ}
     (hc : 0 < c) (hlam : 0 ≤ lam) : ∃ (K₁ K₂ : ℝ) (N : ℕ), 0 < K₁ ∧ 0 ≤ K₂ ∧ ∀ n : ℕ, N ≤ n →
       ∀ w : ℝ, c * (n:ℝ)^(-(1/3):ℝ) ≤ w → w ≤ 1 →

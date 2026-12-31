@@ -5,7 +5,7 @@ import Greedy.GrownMatch
 
 /-! # Axiom audit for the trees grown from a sample
 
-Theorem 1, Theorem 2, Theorem 3 and the first case of
+Theorems 1, 2 and 3 with their corollaries and the first case of
 Theorem 4 of oracle/entries/fitted-trees.md. The model is in Greedy/Grown.lean, and the examples for
 1/2 + x are in Greedy/GrownExample.lean and at the ends of Greedy/GrownOnly.lean,
 Greedy/GrownTinyOrder.lean and Greedy/GrownMatch.lean. -/

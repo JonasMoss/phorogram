@@ -14,7 +14,7 @@ and an oracle is described by one curve: its least loss per natural length, when
 | Fixed before the data | Least loss per natural length | How fast it is reached |
 |:--|:--|:--|
 | All bins | $0.826$ | at $r\approx0.55$. More bins make it worse |
-| A list of allowed edges, a **menu** | $C\approx0.220$ | slowly, the excess is of order $r^{-1/2}$ |
+| **Allowed edges**, a list made before the data | $C\approx0.220$ | slowly, the excess is of order $r^{-1/2}$ |
 | Only the number of bins | $C$ | fast, the excess is of order $r^{-5}$ |
 | Nothing | $C$ | |
 
@@ -35,7 +35,7 @@ bins $I$ and heights $N_I/(n|I|)$, where $N_I$ is the number of observations in 
 
 * $L_*$ is the infimum of $L$ over all partitions. The partition may depend on $f$ and on the sample. A best one need not exist.
 * $L_K$ is the infimum over partitions with at most $K$ bins, also chosen after the data.
-* $L_S$ is the infimum over partitions with all edges in a set $S\ni0,1$. If $S$ is fixed before the data we call it a **menu**.
+* $L_S$ is the infimum over partitions with all edges in a set $S\ni0,1$. Unless we say otherwise, these **allowed edges** are fixed before the data.
 
 Always $f\in H^1[0,1]$: it is absolutely continuous with $\int f'^2<\infty$. Zeros and flat pieces are allowed. *Not uniform* means
 that $f$ is not constant on $[0,1]$. For the uniform density $L_*=0$, with one bin.
@@ -83,7 +83,7 @@ What the oracle may do after seeing the data decides $\psi$, and nothing else de
 | Oracle | Curve $\psi$ | Few edges | Many edges | (1) as a theorem |
 |:--|:--|:--|:--|:--|
 | All bins fixed before the data | $r+\frac1{12r^2}$ | $\frac1{12r^2}$ | grows like $r$, best at $r=6^{-1/3}$ | [the best such bins](#1-the-least-loss) |
-| Menu | $\varphi(r)$ | $\frac1{12r^2}$ | $C+c_\varphi\,r^{-1/2}$ | [Theorems 5 and 6](#3-allowed-edges-fixed-before-the-data) |
+| Allowed edges | $\varphi(r)$ | $\frac1{12r^2}$ | $C+c_\varphi\,r^{-1/2}$ | [Theorems 5 and 6](#3-allowed-edges-fixed-before-the-data) |
 | At most so many bins | $E(r)$ | $\frac1{12r^2}$ | $C$ plus order $r^{-5}$ | [Theorems 3 and 4](#2-how-many-bins-are-needed) |
 | No restriction | $C$ | | | [Theorem 1](#1-the-least-loss) |
 
@@ -130,13 +130,13 @@ since $\int\theta r\le\nu$. There is equality only when $r\propto f^{1/(1+p)}$. 
 | Situation | $p$ | Best density of edges | Least excess, or loss if few | Theorem |
 |:--|--:|:--|:--|:--|
 | Few bins, any oracle | $2$ | $\lvert f'\rvert^{2/3}$ | $\frac1{12}\,\nu^{-2}I_2^3$ | [Very few bins](#2-how-many-bins-are-needed) |
-| Long menu | $\frac12$ | $\lvert f'\rvert^{2/3}f^{1/3}$ | $c_\varphi\,\nu^{-1/2}I_{1/2}^{3/2}$ | [Theorem 7](#3-allowed-edges-fixed-before-the-data) |
+| Many allowed edges | $\frac12$ | $\lvert f'\rvert^{2/3}f^{1/3}$ | $c_\varphi\,\nu^{-1/2}I_{1/2}^{3/2}$ | [Theorem 7](#3-allowed-edges-fixed-before-the-data) |
 | Many bins, placed freely | $5$ | $\lvert f'\rvert^{2/3}f^{-1/6}$ | $\frac{5^5}{6^6}c_P^6\,\nu^{-5}I_5^6$ | [Theorem 4](#2-how-many-bins-are-needed) |
 | All bins fixed, any number | | $\lvert f'\rvert^{2/3}f^{-1/3}$ | none | [the best such bins](#1-the-least-loss) |
 
 In the last row edges are not scarce. Each place takes the same best $r$, so $\rho\propto\theta$, as for $p\to\infty$. A [script](../sim/placement/one_formula.py) checks the other rows for $f=2x$.
 
-* *The power of $f$ says how quickly extra edges stop being useful.* The edges of a menu stay useful for long, and are best spent where $f$ is large, since the loss weighs more there. Extra free bins soon stop being useful, so every place gets about as many as it can use.
+* *The power of $f$ says how quickly extra edges stop being useful.* Allowed edges stay useful for long, and are best spent where $f$ is large, since the loss weighs more there. Extra free bins soon stop being useful, so every place gets about as many as it can use.
 * *For free bins the placement hardly matters.* If $f$ doubles, $r$ grows by 12 percent. At $r=1.33$ the best sharing lowers the loss by at most about 2 percent for the three densities above (Simulation, [table](../notes/string-budget.md#6-why-the-places-are-bad)).
 * *The powers of $f$ come from the loss.* With $\int(H-f)^2/f$ all natural lengths weigh the same, and the same $r$ everywhere is best. The next theorem makes this exact.
 
@@ -220,9 +220,11 @@ If $K_n\le\nu n^{1/3}$ the loss is at least $(1+\eta)L_*$, with $\eta>0$ dependi
 ([`bins_not_enough_ae`](../lean/Threshold/Final.lean)). The same equivalence holds on $\mathbb R$ and
 $[0,\infty)$ if $f$ is monotone far out ([`line_threshold_iff`](../lean/LineThreshold/Main.lean), [`half_threshold_iff`](../lean/LineThreshold/Main.lean)).
 
+The equivalence also follows from Theorems 1 and 3, because $B(\nu)>CJ$ for every $\nu$ and $B(\nu)\to CJ$ (Paper, checked by a second AI agent, [derivation](../simplify/few-theorems.md#bins-needed)).
+
 This is far fewer bins than the best histogram has. [Its number of bins](best-partition.md#1-the-number-of-bins) is of order $n^{2/3}$.
 
-**The whole curve.** Let $P(s)$ be the least cost per unit of length in the local model when each bin costs $s$ extra, so $P(0)=C$. Define
+**The whole curve.** Let $P(s)$ be the least cost per unit of length in the local model when each bin costs $s$ extra, the same for each bin, so $P(0)=C$. For a sample this is a price $tn^{-1}$ for each bin, which is $s=t/f$ in the units of the local model. Define
 $$B^*(t)=\int_0^1(f|f'|)^{2/3}\,P(t/f),\qquad B(\nu)=\sup_{t\ge0}\bigl(B^*(t)-\nu t\bigr).$$
 
 **Theorem 3** (Lean, [`budget_tendsto`](../lean/Budget/LimitBudget.lean)). *For every $\nu>0$, $\;n^{2/3}\,L_{\lfloor\nu n^{1/3}\rfloor}\to B(\nu)$,
@@ -251,31 +253,33 @@ about $\nu(\tau)\,n^{1/3}$, and $\tau^{1/5}\nu(\tau)\to5\cdot6^{-6/5}(c_PI_5)^{6
 
 ### 3. Allowed edges fixed before the data
 
-Let $\varphi(r)$ be the least cost per unit of length in the local model when the edges must lie on a grid with $r$ cells per unit. For a menu
-of $\nu n^{1/3}$ cells whose edges have density $\rho$ on $[0,1]$, formula (1) is
-$$R(\nu,\rho)=\int_0^1\theta f\,\varphi\bigl(\nu\rho/\theta\bigr).$$
+Let $\varphi(r)$ be the least cost per unit of length in the local model when the edges must lie on a grid with $r$ cells per unit. For allowed edges
+that form $\nu n^{1/3}$ cells and have density $\rho$ on $[0,1]$, formula (1) is
+$$B_{\rm edge}(\nu,\rho)=\int_0^1\theta f\,\varphi\bigl(\nu\rho/\theta\bigr).$$
 
 **Theorem 5** (Lean, [`placed_critical_risk`](../lean/GridGeneral/PlacedLimit.lean)). *If $\rho$ is bounded below by a positive number, then
-$n^{2/3}\,\mathbb E L_S\to R(\nu,\rho)$ for these menus $S$.*
+$n^{2/3}\,\mathbb E L_S\to B_{\rm edge}(\nu,\rho)$ for these sets $S$ of allowed edges.*
 
 With $\rho=1$ this is the equally spaced grid. The limit is always above $CJ$ if $f$ is not uniform, since $\varphi(r)>\varphi(2r)>C$ for every $r$
 ([`phi_double`](../lean/GridGeneral/BestStrict.lean), [`sharpC_lt_phi`](../lean/GridGeneral/BestStrict.lean)). For each $\nu$ there is exactly one
-$\rho$ that minimizes $R$ ([`best_placement`](../lean/GridGeneral/BestMain.lean)). It is one for the formula, and need not itself be bounded below.
+$\rho$ that minimizes $B_{\rm edge}$ ([`best_placement`](../lean/GridGeneral/BestMain.lean)). It is one for the formula, and need not itself be bounded below.
 
 **Theorem 6** (Lean, [`phi_limit`](../lean/PhiFinite/LawFinal.lean), [`lawC_pos`](../lean/PhiFinite/LawFinal.lean)).
 *$\sqrt r\,(\varphi(r)-C)\to c_\varphi$ as $r\to\infty$, with $c_\varphi>0$.*
 
 **Theorem 7** (Lean, [`menu_score_lower`](../lean/PhiFinite/LawFinal.lean), [`menu_score_attains`](../lean/PhiFinite/LawFinal.lean),
-[`menu_score_unique`](../lean/PhiFinite/LawFinal.lean)). *Let $f$ not be uniform. As $\nu\to\infty$, the least of $R(\nu,\rho)$ over all densities $\rho$ is*
+[`menu_score_unique`](../lean/PhiFinite/LawFinal.lean)). *Let $f$ not be uniform. As $\nu\to\infty$, the least of $B_{\rm edge}(\nu,\rho)$ over all densities $\rho$ is*
 $$CJ+c_\varphi I_{1/2}^{3/2}\nu^{-1/2}+o(\nu^{-1/2}).$$
 *It is attained by $\rho=(1-\nu^{-1/2})\rho_{1/2}+\nu^{-1/2}$, with $\rho_{1/2}\propto|f'|^{2/3}f^{1/3}$ from [the lemma](#where-the-edges-go). Every fixed density other than $\rho_{1/2}$ has a strictly larger constant.*
 
-* *All menus.* The formula is also the lower bound for all sets of $\nu n^{1/3}$ points fixed before the data, with or without a density. So no uneven or
+This is Theorem 6 and the lemma with $p=\frac12$. The limit in Theorem 4 comes from the law of $P$ and the lemma with $p=5$ in the same way ([one computation for both](../simplify/few-theorems.md#few-edges-one-computation), Paper, checked by a second AI agent).
+
+* *All sets of allowed edges.* The formula is also the lower bound for all sets of $\nu n^{1/3}$ points fixed before the data, with or without a density. So no uneven or
   clustered pattern does better to this order (Lean, [`menu_sharp`](../lean/MenuSharp/Main.lean)). First $\nu$ is large, then $n$, for all these sets at once.
   In the local model on a fine mesh, nearly best sets use nearly all the points that they may have (Lean, [`menu_count`](../lean/SmallClaims/MenuCount.lean)).
   They also have nearly equal gaps (Paper, [Corollary 2](../notes/uneven-menus.md#1-results), refereed by an AI agent).
-* *Short menus.* Equal $r$ everywhere is never best. If $f$ is not uniform and $\rho$ has the same $r$ wherever $f'\ne0$, then for each $\nu$ some $\rho'$, bounded below by a positive number, has $R(\nu,\rho')<R(\nu,\rho)$ (Lean, [`equal_not_best`](../lean/EdgePlaces/Short.lean)). So Kogure's bins are not the best menu of their size, or of any size (Lean, [`kogure_not_best`](../lean/EdgePlaces/Short.lean), if $\Theta<\infty$).
-  The idea: the best menu minimizes $f\varphi(r)+\mu r$ at almost every $x$ with $f'\ne0$, for some $\mu>0$. If one $r$ did so for two values of $f$, then $\varphi$ would have a corner there where the slope jumps up. It has none ([`best_once`](../lean/EdgePlaces/Short.lean)), because the least cost per cell is a concave function of the cube of the cell width.
+* *Few allowed edges.* Equal $r$ everywhere is never best. If $f$ is not uniform and $\rho$ has the same $r$ wherever $f'\ne0$, then for each $\nu$ some $\rho'$, bounded below by a positive number, has $B_{\rm edge}(\nu,\rho')<B_{\rm edge}(\nu,\rho)$ (Lean, [`equal_not_best`](../lean/EdgePlaces/Short.lean)). So the edges of Kogure's bins are not the best allowed edges of their number, or of any number (Lean, [`kogure_not_best`](../lean/EdgePlaces/Short.lean), if $\Theta<\infty$).
+  The idea: the best density $r$ of allowed edges minimizes $f\varphi(r)+\mu r$ at almost every $x$ with $f'\ne0$, for some $\mu>0$. If one $r$ did so for two values of $f$, then $\varphi$ would have a corner there where the slope jumps up. It has none ([`best_once`](../lean/EdgePlaces/Short.lean)), because the least cost per cell is a concave function of the cube of the cell width.
 * *Unknown $f$.* The density of the edges can be estimated from the same sample at no cost to this order
   ([`menu_sample_sharp`](../lean/PhiFinite/LawFinal.lean)).
 * *The constant.* $c_\varphi=2\beta\,\dfrac{-\zeta(1/2)}{\sqrt{2\pi}}\approx1.165\,\beta$, where $\beta$ measures how much the heights of neighbouring bins differ in the
@@ -284,21 +288,21 @@ $$CJ+c_\varphi I_{1/2}^{3/2}\nu^{-1/2}+o(\nu^{-1/2}).$$
 
 **More edges than that.** Let $S$ be a grid with $m$ equal cells and let $f$ not be uniform. For large $n$ the excess $\mathbb E(L_S-L_*)$ is of the order
 $$(nm)^{-1/2}\ \text{ for }n^{1/3}\le m\le n,\qquad m^{-1}\ \text{ for }m\ge n,$$
-and no menu with as many edges has a smaller order. Both bounds together are [`grid_order`](../lean/MenuOrder/Upper.lean) (Lean), with $f=\frac12+x$ as an example.
+and no other set of as many allowed edges has a smaller order. Both bounds together are [`grid_order`](../lean/MenuOrder/Upper.lean) (Lean), with $f=\frac12+x$ as an example.
 
-* *Lower bound, for every menu* (Lean, [`menu_excess`](../lean/MenuOrder/Main.lean)). There are $a>0$ and $n_0$, depending on $f$, such that for all $n\ge n_0$, all $m\ge n^{1/3}$ and all sets $S$
+* *Lower bound, for every set of allowed edges* (Lean, [`menu_excess`](../lean/MenuOrder/Main.lean)). There are $a>0$ and $n_0$, depending on $f$, such that for all $n\ge n_0$, all $m\ge n^{1/3}$ and all sets $S$
   of at most $m$ points besides $0,1$ that are fixed before the data, $\mathbb E(L_S-L_*)\ge a\min\{(nm)^{-1/2},m^{-1}\}$. The [proof](../notes/many-knots-rate.md#55-the-proof-in-lean) counts the points of $S$ that are nearly as good as the best place in their neighbourhood.
 * *Upper bound, for the grid* (Lean, [`grid_upper`](../lean/MenuOrder/Upper.lean)). There is $A$, depending on $f$, such that for all $n\ge1$ and all $m\ge n^{1/3}$ the excess is at most $A\min\{(nm)^{-1/2},m^{-1}\}$. Here $f$ may be uniform.
   The [proof](../notes/many-knots-rate.md#45-the-proof-in-lean) halves the number of cells again and again and shows that knots with much noise next to them are rare.
 
-For menus whose gaps are at most $d$, and which need not be equal grids, the upper bound with $\frac1d$ in place of $m$ is **Paper** ([up to $n$](../notes/many-knots-rate.md) and [beyond](../notes/grid-excess-upper.md#6-uneven-deterministic-menus)).
+For allowed edges whose gaps are at most $d$, and which need not be an equal grid, the upper bound with $\frac1d$ in place of $m$ is **Paper** ([up to $n$](../notes/many-knots-rate.md) and [beyond](../notes/grid-excess-upper.md#6-uneven-deterministic-menus)).
 
 ### 4. Allowed edges chosen from the data
 
-**Theorem 8** (Lean, [`knots_uniform`](../lean/SharpRisk/KnotRisk.lean)). *Let $f\in H^1[0,1]$ and let $d$ depend on $n$ with $d=o(n^{-1/3})$. There are $R_n\ge0$ with $n^{2/3}\,\mathbb ER_n\to0$
-such that, for almost every sample, $L_S\le L_*+R_n$ for **every** set $S\ni0,1$ that meets each interval of length $d$ in $[0,1]$.*
+**Theorem 8** (Lean, [`knots_uniform`](../lean/SharpRisk/KnotRisk.lean)). *Let $f\in H^1[0,1]$ and let $d$ depend on $n$ with $d=o(n^{-1/3})$. There are $\varepsilon_n\ge0$, which may depend on the sample, with $n^{2/3}\,\mathbb E\varepsilon_n\to0$
+such that, for almost every sample, $L_S\le L_*+\varepsilon_n$ for **every** set $S\ni0,1$ that meets each interval of length $d$ in $[0,1]$.*
 
-The set may depend on the sample in any way, since $R_n$ does not depend on $S$. So the origin, spacing and range of a fine grid
+The set may depend on the sample in any way, since $\varepsilon_n$ does not depend on $S$. So the origin, spacing and range of a fine grid
 do not matter to first order, even if they are computed from the data. On the line the same holds if the gaps are $o(n^{-1/3})$ in the middle and
 $O(n^{-1/3})$ in the tails ([`line_knots_uniform`](../lean/LineRisk/Risk.lean)). The number of bins, unlike the loss, does depend on the grid
 ([Theorem 6 there](best-partition.md#5-edges-on-a-grid)).
@@ -321,7 +325,7 @@ $P(s)-C\sim c_Ps^{5/6}$ precise ([`exists_priceLaw`](../lean/PriceLimit/Law.lean
 **Why many edges are needed.** At a few of the edges the fitted curve has a kink, and $W$ only touches it there. An edge that is
 off by $x$ misses $W$ by about $\sqrt x$. The cost then grows in proportion to $\sqrt x$ and to the size of the kink. With $x\approx1/r$
 this is the order $r^{-1/2}$. The factor $-\zeta(1/2)/\sqrt{2\pi}$ is the mean amount by which the maximum of a Brownian motion exceeds its maximum over whole times.
-A budget for the bins drops only small bins. A menu moves every edge, the important ones too.
+A budget for the bins drops only small bins. A list of allowed edges moves every edge, the important ones too.
 
 **From the model to samples, in Lean.** Cut $[0,1]$ into blocks of length $qn^{-1/3}$ and each block into $q^2$ cells. For fixed $q$ only
 finitely many counts per block matter, and the central limit theorem applies. The upper bound glues blocks together. For the lower bound, a single inequality
@@ -343,11 +347,11 @@ each side and stretch the two end bins. They then have length at least $S$, so f
 | Theorem 3, and the orders in Theorem 4 | [Budget](../lean/Budget.lean), [FewKnots](../lean/FewKnots.lean) | [proof](../notes/bin-budget.md) |
 | Theorem 4, the limits | [PriceLimit](../lean/PriceLimit.lean), [Tolerance](../lean/Tolerance.lean) | [proof](../notes/price-law-lean.md), [another proof and the constant](../notes/limit-constants.md) |
 | Theorem 5, best placement | [GridGeneral](../lean/GridGeneral.lean) | [note with numbers](../notes/placement.md) |
-| The lemma on edges, sharing of the bins, short menus | [EdgePlaces](../lean/EdgePlacesCheck.lean) | in the text above |
+| The lemma on edges, sharing of the bins, few allowed edges | [EdgePlaces](../lean/EdgePlacesCheck.lean) | in the text above |
 | Theorem 6, the order | [MeshExcess](../lean/MeshExcess.lean) | [proof](../notes/mesh-excess.md), shorter [lower](../notes/wip/mesh-lower.md) and [upper](../notes/wip/mesh-upper.md) bounds |
 | Theorem 6, the limit | [PhiFinite](../lean/PhiFinite.lean) | [proof](../notes/phi-law-finite.md) |
 | Theorem 7 | [ScoreWeight](../lean/ScoreWeight.lean), [MenuLower](../lean/MenuLower.lean), [SampleMenu](../lean/SampleMenu.lean) | [proof](../notes/score-knots.md) |
-| Theorem 7, all menus | [MenuSharp](../lean/MenuSharp/Main.lean) | [proof](../notes/uneven-menus.md), [the finite proof in Lean](../notes/uneven-menus.md#11-theorem-1-in-lean) |
+| Theorem 7, all sets of allowed edges | [MenuSharp](../lean/MenuSharp/Main.lean) | [proof](../notes/uneven-menus.md), [the finite proof in Lean](../notes/uneven-menus.md#11-theorem-1-in-lean) |
 | Theorem 8 | [KnotRisk](../lean/SharpRisk/KnotRisk.lean), [LineRisk](../lean/LineRisk.lean) | [proof](../notes/any-knots.md) |
 
 ## Open
@@ -355,7 +359,7 @@ each side and stretch the two end bins. They then have length at least $S$, so f
 * Short proved intervals for $C$, $c_\varphi$, $c_P$ and $\kappa$.
 * A rate in Theorem 1.
 * The constant when $n$ and the number $m$ of edges grow together, $n^{1/3}\ll m$. Only the order is known.
-* Is equal spacing the best menu in the local model at every $r$, and not only as $r\to\infty$?
+* Is equal spacing of the allowed edges best in the local model at every $r$, and not only as $r\to\infty$?
 * Is $\varphi$ decreasing? Only $\varphi(2r)<\varphi(r)$ is known.
 
 ## Earlier work
