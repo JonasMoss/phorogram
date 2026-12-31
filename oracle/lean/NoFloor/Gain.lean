@@ -47,18 +47,22 @@ theorem term_eq (hn : 0 < n) (hν : 0 < ν) (hlr : l < r) :
   field_simp
   ring
 
+/-- The log likelihood of a tree is a sum of deviances plus a term that depends on the root only. -/
+theorem sum_term (hn : 0 < n) (hη : 0 < η) (ht : t.Balanced η) (hν : 0 < ν) (hlr : l < r) :
+    ∑ e ∈ t.bins l r, term X e =
+      2*∑ e ∈ t.bins l r, devAt ν X e + 2*(cnt X l r*(log (ν/n)+1) - ν*(r-l)) := by
+  induction t generalizing l r with
+  | leaf => simpa [bins] using term_eq hn hν hlr
+  | node p t u iht ihu =>
+    obtain ⟨h1, h2⟩ := cut_in hη ht.1 hlr
+    rw [sum_node hη ht hlr, sum_node hη ht hlr, iht ht.2.1 h1, ihu ht.2.2 h2,
+      cnt_split hn h1.le h2.le]
+    ring
+
 /-- The gain of a tree over its root bin is at most twice the sum of the deviances. -/
 theorem gain_le (hn : 0 < n) (hη : 0 < η) (ht : t.Balanced η) (hν : 0 < ν) (hlr : l < r) :
     ∑ e ∈ t.bins l r, term X e - term X (l,r) ≤ 2*∑ e ∈ t.bins l r, devAt ν X e := by
-  have key : ∑ e ∈ t.bins l r, term X e =
-      2*∑ e ∈ t.bins l r, devAt ν X e + 2*(cnt X l r*(log (ν/n)+1) - ν*(r-l)) := by
-    induction t generalizing l r with
-    | leaf => simpa [bins] using term_eq hn hν hlr
-    | node p t u iht ihu =>
-      obtain ⟨h1, h2⟩ := cut_in hη ht.1 hlr
-      rw [sum_node hη ht hlr, sum_node hη ht hlr, iht ht.2.1 h1, ihu ht.2.2 h2,
-        cnt_split hn h1.le h2.le]
-      ring
+  have key := sum_term (X := X) hn hη ht hν hlr
   have := term_eq (X := X) hn hν hlr
   have h3 : 0 ≤ devAt ν X (l,r) := dev_nonneg (mul_pos hν (sub_pos.2 hlr)) _
   linarith
