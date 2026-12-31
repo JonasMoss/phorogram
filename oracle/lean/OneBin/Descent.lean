@@ -11,7 +11,7 @@ which pays for the error. See oracle/notes/random-candidates-monotone.md, sectio
 
 open MeasureTheory Set Filter
 noncomputable section
-namespace OracleCount.OneBin
+namespace OracleCount.RandomCuts.OneBin
 
 /-- The law of the place of a cut: no place has density above m+1. -/
 structure CutLaw (m : ℕ) (μ : Measure ℝ) : Prop where
@@ -305,4 +305,4 @@ theorem descent (m : ℕ) {D C ε A₀ : ℝ} (hD : 0 ≤ D) (hC : 0 ≤ C) (hε
   have : 0 ≤ K*(r*w)^(7/8:ℝ) := by positivity
   linarith
 
-end OracleCount.OneBin
+end OracleCount.RandomCuts.OneBin
