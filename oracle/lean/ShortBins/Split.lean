@@ -22,16 +22,16 @@ def noise (f : ℝ → ℝ) (X : Fin n → ℝ) (e : ℝ × ℝ) : ℝ := massEr
 def cross (f : ℝ → ℝ) (X : Fin n → ℝ) (e : ℝ × ℝ) : ℝ :=
   (prim f e.2 - prim f e.1)/(e.2-e.1) * massErr f X e.1 e.2
 def gain (X : Fin n → ℝ) (e : ℝ × ℝ) : ℝ := sampleMass X e.1 e.2^2/(e.2-e.1)
-def sq (f : ℝ → ℝ) (e : ℝ × ℝ) : ℝ := ∫ x in e.1..e.2, f x^2
+def square (f : ℝ → ℝ) (e : ℝ × ℝ) : ℝ := ∫ x in e.1..e.2, f x^2
 
 theorem noise_nonneg {e : ℝ × ℝ} (h : e.1 ≤ e.2) : 0 ≤ noise f X e :=
   div_nonneg (sq_nonneg _) (by linarith)
 
 theorem bias_eq (hf : Continuous f) (h : a < r) :
-    bias f (a, r) = sq f (a, r) - (prim f r - prim f a)^2/(r-a) := by
+    bias f (a, r) = square f (a, r) - (prim f r - prim f a)^2/(r-a) := by
   have h0 := (sub_pos.mpr h).ne'
   have e (c : ℝ) : (fun x => (f x - c)^2) = fun x => f x^2 - (2*c*f x - c^2) := by funext x; ring
-  rw [bias, SharpRisk.bias, sq, e, intervalIntegral.integral_sub
+  rw [bias, SharpRisk.bias, square, e, intervalIntegral.integral_sub
       (by apply Continuous.intervalIntegrable; fun_prop)
       (by apply Continuous.intervalIntegrable; fun_prop),
     intervalIntegral.integral_sub (by apply Continuous.intervalIntegrable; fun_prop)
@@ -41,7 +41,7 @@ theorem bias_eq (hf : Continuous f) (h : a < r) :
   ring
 
 theorem gain_eq (hf : Continuous f) (h : a < r) :
-    sq f (a, r) - gain X (a, r) = bias f (a, r) - noise f X (a, r) - 2*cross f X (a, r) := by
+    square f (a, r) - gain X (a, r) = bias f (a, r) - noise f X (a, r) - 2*cross f X (a, r) := by
   have h0 := (sub_pos.mpr h).ne'
   rw [bias_eq hf h]
   simp only [gain, noise, cross, massErr]
@@ -49,13 +49,13 @@ theorem gain_eq (hf : Continuous f) (h : a < r) :
   ring
 
 theorem Chain.gain_eq (h : Chain w a b l) (hw : 0 < w) (hf : Continuous f) :
-    sq f (a, b) - total (gain X) l =
+    square f (a, b) - total (gain X) l =
       total (bias f) l - total (noise f X) l - 2*total (cross f X) l := by
   induction h with
-  | nil a => simp [sq]
+  | nil a => simp [square]
   | @cons a r b l h t ih =>
     have h1 := ShortBins.gain_eq (X := X) hf (show a < r by linarith)
-    have h2 : sq f (a, b) = sq f (a, r) + sq f (r, b) :=
+    have h2 : square f (a, b) = square f (a, r) + square f (r, b) :=
       (intervalIntegral.integral_add_adjacent_intervals
         (by apply Continuous.intervalIntegrable; fun_prop)
         (by apply Continuous.intervalIntegrable; fun_prop)).symm
