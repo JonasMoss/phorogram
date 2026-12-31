@@ -703,6 +703,7 @@ oracle-loss	proof	oracle/notes/any-knots.md	1593	0
 oracle-loss	proof	oracle/notes/brownian-constant.md	26653	0
 oracle-loss	proof	oracle/notes/constant-c.md	10019	0
 oracle-loss	keep	oracle/reviews/histogram-constants.md	4707	0
+oracle-loss	keep	oracle/reviews/upper-constant-referee.md	1649	0
 oracle-loss	keep	oracle/sim/constc/verify.py	448	0
 oracle-loss	keep	oracle/sim/constc/chain.py	890	0
 oracle-loss	keep	oracle/sim/constc/chain.cpp	2056	0

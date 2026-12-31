@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cfenv>
+#include <cfloat>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -15,6 +16,7 @@
 
 using std::array;
 using std::vector;
+static_assert(FLT_EVAL_METHOD == 0, "The error budget requires true binary64 arithmetic.");
 static_assert(std::numeric_limits<double>::is_iec559 && std::numeric_limits<double>::digits == 53);
 
 constexpr double h3 = 343.0 / 64;
