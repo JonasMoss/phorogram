@@ -22,6 +22,5 @@ Every method does two jobs. Something **proposes** cuts, and something **picks**
 * The jump at the critical price and the exact constants are inside the cells.
 * The first two columns agree for a fixed density. If the trend shrinks with $n$ they do not: the best worst-case ratio can tend to five ([attainment](../entries/attainment.md)).
 * That a pilot finds bins as good as Kogure's is expected of a plug-in rule. It is not one of our theorems.
-* For [greedy splitting](../entries/greedy.md) towards a pilot, Lean lets the numbers of blocks and starts depend on $f$, except where the entry says otherwise.
 
 **To do before it goes in the survey.** Mark the status of each cell.
