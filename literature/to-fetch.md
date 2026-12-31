@@ -11,6 +11,8 @@ The twelve papers that matter most for what we may call new are here and their r
 
 | Paper | Link | Why |
 |:--|:--|:--|
+| Birgé (1997), Ann. Statist. 25, 970–981 | [doi](https://doi.org/10.1214/aos/1069362733) | Unimodal densities with unknown mode, with an algorithm. How close is it to the taut string? |
+| Birgé (1987b), *On the risk of histograms for estimating decreasing densities*, Ann. Statist. 15, 1013–1022 | [doi](https://doi.org/10.1214/aos/1176350489) | His histogram with growing bins. The abstract gives the bound $1.89(S/n)^{1/3}+0.20(S/n)^{2/3}$. We want the bins and the version for unknown $H$ and $L$ |
 | Burman (1985) | [doi](https://doi.org/10.1007/BF00532670) | Cross-validation for histograms, optimality |
 | Daly (1988) | [doi](https://doi.org/10.1080/03610928808829780) | Optimal histograms |
 | Barron, Birgé and Massart (1999) | [doi](https://doi.org/10.1007/s004400050210) | Risk bounds over many partitions |
@@ -24,7 +26,6 @@ The twelve papers that matter most for what we may call new are here and their r
 | Groeneboom (1985), *Estimating a monotone density*, Berkeley conference in honor of Neyman and Kiefer, vol. 2, 539–555 | none | Origin of the constant for monotone densities. No DOI found |
 | Groeneboom, Hooghiemstra and Lopuhaä (1999) | [doi](https://doi.org/10.1214/aos/1017938928) | The same for $L^1$ |
 | Groeneboom and Wellner (2001) | [doi](https://doi.org/10.1198/10618600152627997) | Digits of the variance in $G$ |
-| Birgé (1987b), *On the risk of histograms for estimating decreasing densities*, Ann. Statist. 15, 1013–1022 | [doi](https://doi.org/10.1214/aos/1176350489) | Unequal bins for decreasing densities. Probably the source of a bound we cite |
 | Durot (2002) | [doi](https://doi.org/10.1007/s004400100171) | Sharp constants for isotonic regression |
 | Nussbaum (1996) | [doi](https://doi.org/10.1214/aos/1032181160) | When a density problem equals the Brownian one |
 | Ninomiya (2005) | [doi](https://doi.org/10.1016/j.spl.2004.10.037) | Optimism at true jumps |

@@ -64,6 +64,7 @@ Relative errors give the same $w$, since both sides are divided by $f$. $[0,1]$ 
 The bar on the right has more observations and still a larger error. A count of 107 varies by about $\sqrt{107}$, a count of 12 only by about $\sqrt{12}$. So on the right one needs a longer bin to see the same rise.
 
 * The natural length measures how fast $\sqrt f$ changes, because the square root evens out the noise of counts. They are all equal if $\sqrt f$ is linear, as for $3x^2$.
+* They all hold the same expected number of observations if $1/f$ is linear (Paper: the count is $(n^2f^4/f'^2)^{1/3}$). Then they grow in proportion to the distance from the pole of $f$. This is Birgé's hardest density for $L^1$ loss ([more](../../literature/taut-string.md#birgés-worst-case)).
 * Where $f$ is flat the natural length is infinite. There is nothing to resolve, and one bin is enough.
 
 **Bins per natural length.** Let $r$ be the number of bins divided by the number of natural lengths. So $\lambda n^{1/3}$ bins are

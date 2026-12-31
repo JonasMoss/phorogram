@@ -68,11 +68,35 @@ Of little use here: Klusowski ([2006.04266](https://arxiv.org/abs/2006.04266)) a
 are logarithmic in $n$ in general. Syrgkanis and Zampetakis ([2007.03210](https://arxiv.org/abs/2007.03210)) treat binary features (**A**).
 Hang and Wen ([1905.03729](https://arxiv.org/abs/1905.03729), Theorem 7, p. 10) bound density forests with rates that are not sharp.
 Gey and Nédélec (2005), [doi](https://doi.org/10.1109/TIT.2004.840903), pp. 661–664 (**O**), bound the risk of pruned CART given the grown tree, and say that approximation results for CART are lacking.
-[Nobel (1996)](https://doi.org/10.1214/aos/1032526958) (**O**) proves consistency, without rates.
+[Nobel (1996)](https://doi.org/10.1214/aos/1032526958) (**O**) proves consistency, without rates, see below.
 The abstracts of [Fryzlewicz (2007)](https://doi.org/10.1198/016214507000000860), Toth and Eltinge (2011) and Davies and Kovac (2001) mention no such constant.
+
+## Nobel in detail
+
+Three papers, all opened. They ask when histograms with data-chosen cells work at all. They have no rates and no constants. Those are what we add.
+
+**Greedy splitting cannot get stuck** ([1997](https://doi.org/10.1109/18.605573), Theorem 2). Split $\mathbb R^d$ greedily under a known distribution $P$ and replace $x$ by the mean of its cell. The squared error tends to zero whenever $\int|x|^2dP<\infty$. The proof is short (Lemmas 1 and 3):
+
+* With $j$ cells there are $j$ candidate cuts, and greedy takes the best. So its gain is at least $\frac1j$ times the sum of the gains on offer.
+* All gains together are at most $\int|x|^2dP$. Since $1+\frac12+\frac13+\dots$ diverges, the sum on offer must become small at some step.
+* If the error is large, some mass is far from its cell mean. Then a cut there gains a fixed amount. So the sum on offer cannot be small while the error is large.
+
+The first two steps hold for any function in place of $x$. The third is where one needs something about it. Our rate in the [entry on greedy splitting](../oracle/entries/greedy.md#1-the-rate-from-one-bin) uses a stronger form: in every bin one cut removes a fixed *share* of the bias.
+Used as they stand, Nobel's steps bound only the least sum on offer, by a constant over $\log k$ after $k$ cuts.
+
+**When data-chosen cells are consistent** ([Lugosi and Nobel 1996](https://doi.org/10.1214/aos/1032894460), Theorem 1, for densities in $L^1$; Nobel 1996, Theorem 1, for regression). Three conditions are enough:
+
+1. The number of cells is $o(n)$.
+2. The logarithm of the number of ways in which the rule can divide $n$ points is $o(n)$.
+3. The cells shrink, for almost every observation.
+
+No least number of observations per cell is needed. The proof takes the worst case over all partitions, since the sample is "used twice", once for the cells and once for the heights. For $k$ intervals condition 2 follows from condition 1, since the logarithm is about $k\log\frac{en}k$.
+So the best regression tree with $k_n\to\infty$ leaves is consistent if $k_n=o(n/\log n)$ (Nobel 1996, Theorem 7, bounded responses).
+
+*The link to our prices.* This count of partitions is $\log\frac{en}k$ per bin. The [critical price](../oracle/entries/width-and-price.md) is $2\log\frac nk$ to first order, with $k$ of order $n^{1/3}$ bins and a least width near $1/n$. It is twice the same logarithm. Nobel needs it only to be small against $n/k$, for consistency. We need its constant, for the loss.
 
 ## To fetch
 
 Not opened: see [Papers to fetch](to-fetch.md). For trees that is Breiman et al. (1984) and Coifman and Donoho (1995). Of Creutzig and Lifshits (2008) only the first two pages were at hand, with the theorem but not its proof. Two more are not on that list, since they concern only issue 3: Breiman (1996), [10.1007/BF00058655](https://doi.org/10.1007/BF00058655), and Blum et al. (2016), [10.1016/j.cor.2015.10.014](https://doi.org/10.1016/j.cor.2015.10.014).
 
-Not checked: Lugosi and Nobel (1996), Klemelä and Engel (see the earlier check), and [wild binary segmentation](https://arxiv.org/abs/1411.0858).
+Not checked: Klemelä and Engel (see the earlier check), and [wild binary segmentation](https://arxiv.org/abs/1411.0858).
