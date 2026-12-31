@@ -234,6 +234,8 @@ $$B^*(t)=\int_0^1(f|f'|)^{2/3}\,P(t/f),\qquad B(\nu)=\sup_{t\ge0}\bigl(B^*(t)-\n
 **Theorem 3** (Lean, [`budget_tendsto`](../lean/Budget/LimitBudget.lean)). *For every $\nu>0$, $\;n^{2/3}\,L_{\lfloor\nu n^{1/3}\rfloor}\to B(\nu)$,
 in mean and in probability.*
 
+The step from a price per bin to a limit on their number uses nothing about bins. The same [theorem](../simplify/few-theorems.md#from-prices-to-budgets) (Lean, [`budget_of_prices`](../lean/Budget/Duality.lean)) gives the limit for [runs](freedom.md).
+
 This is (1) for the best sharing of the bins. Put $E(r)=\sup_{s\ge0}(P(s)-rs)$, so $E(0)=\infty$. This is the least loss per natural length with $r$ bins. *For every density $f\in H^1[0,1]$ and $\nu>0$, $B(\nu)$ is the least value of $\int\theta f\,E(r)$ over all $r\ge0$ with $\int\theta r\le\nu$* (Lean, [`share_least`](../lean/EdgePlaces/Share.lean)). It is attained at $r=P'(t/f)$, where $t$ is the price with $B(\nu)=B^*(t)-\nu t$ ([`share_attains`](../lean/EdgePlaces/Share.lean), $f$ not uniform).
 With the same $r$ everywhere one gets the upper bound $B(\nu)\le E(\nu/\Theta)J$ if $\Theta<\infty$ (Lean, [`share_equal`](../lean/EdgePlaces/Share.lean)). It is nearly sharp (Simulation, [table](../notes/string-budget.md#6-why-the-places-are-bad)).
 

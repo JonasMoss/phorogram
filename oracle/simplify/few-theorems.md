@@ -202,6 +202,20 @@ No human has read this. The examples in [Lean](../lean/EdgePlacesCheck.lean) are
 
 "Very few bins" in the entry has the value of the case $p=2$, but it is a joint limit in $n$ and $K$ and does not follow.
 
+### From prices to budgets
+
+**Lean**, [`budget_of_prices`](../lean/Budget/Duality.lean). *Let each candidate $i$ have a loss $a(i)\ge0$ and a count $N(i)\ge0$, which may be random. Suppose that for every $t\ge0$ the least value of $a+tN$ tends to a number $G(t)$, and that for every $l>0$ some $t_l\ge0$ maximizes $G(t)-lt$, with $G'(t_l)=l$ if $t_l>0$. If $\kappa\to\nu>0$, then*
+$$\min\{a(i):N(i)\le\kappa\}\to\sup_{t\ge0}\bigl(G(t)-\nu t\bigr).$$
+*The maximum exists if $G$ is continuous on $[0,\infty)$, differentiable on $(0,\infty)$, and $G(t)-lt$ is bounded above for every $l>0$* ([`bestPrice_of_smooth`](../lean/Budget/Duality.lean)). The convergence can be of any kind that is a filter: at each point, in probability, or outside events of probability $O(n^{-2})$. "Least" means infimum.
+
+*Proof.* Below: $a\ge(a+tN)-t\kappa$ if $N\le\kappa$, for the best $t$. Above: take $l<\nu$ near $\nu$ and a nearly best candidate at the price $t_l$. It is not better than the optimum at the prices $t_l\pm\eta$. Since $G$ has slope $l$ at $t_l$, this forces $N\approx l<\kappa$, so $a\approx G(t_l)-lt_l$. If $t_l=0$, use a small price in place of $t_l$ and compare with the price $0$. $\square$
+
+$G$ must have no corner. For two candidates with $(a,N)=(0,2)$ and $(1,0)$, $G(t)=\min(2t,1)$. With the budget $1$ the least loss is $1$, but the supremum is $\frac12$ ([`corner`](../lean/Budget/Duality.lean)).
+
+*Cases.* In [`count_budget`](../lean/PseudoRegular/BudgetCases.lean) $N$ is any count on partitions of $[0,1]$, divided by $n^{1/3}$, and the limits are in probability. Bins and runs are [`bins_case`](../lean/PseudoRegular/BudgetCases.lean) and [`runs_case`](../lean/PseudoRegular/BudgetCases.lean), for any $K_n$ with $K_n/n^{1/3}\to\nu$. The finite form, [`three_prices`](../lean/Budget/Duality.lean), is now also the step in Lean for a limited number of bins, of bins with a weight in the loss, of runs, and of [bins with allowed partitions](../lean/Intrinsic/Budget.lean). Each had its own copy before.
+
+*Not covered.* The limits at a fixed price, $\int\theta f\,P(t/f)$ and $\int\theta f\,U(t/f)$, are inputs. Their proofs are separate. A weight for which $G$ has corners, such as $v=1/f$, needs the extra step in the [entry](../entries/oracle-loss.md#where-the-edges-go). No human has read this.
+
 ### Threshold in runs
 
 *Theorem 4 on freedom, from 2 and 4.* Let $F_k$ be the least mean loss with at most $k$ runs fixed before the data, so $\mathbb EL^{(k)}\le F_k$.
@@ -240,7 +254,7 @@ One row each. These are gaps between statements that exist, not proposals for ne
 
 | Theorems | Missing generalization | Does Lean have the step? |
 |:--|:--|:--|
-| Bins (3) and runs (4) | One theorem for a budget on any charge that adds up over neighbouring bins, with its own price curve. Only "at most so many" and $P$ or $U$ differ | Partly. The laws of $P$ and $U$ are proved together, with a switch for bins or runs ([StageH.lean](../lean/PseudoRegular/StageH.lean)). The two limits for samples are in separate libraries |
+| Bins (3) and runs (4) | One theorem for a budget on any charge that adds up over neighbouring bins, with its own price curve. Only "at most so many" and $P$ or $U$ differ | Half of it. From a limit at every price to a limit at every budget: yes, for any count, [above](#from-prices-to-budgets). The limit at a fixed price is still proved twice, once for $P$ and once for $U$. The laws of $P$ and $U$ near $0$ are proved together, with a switch for bins or runs ([StageH.lean](../lean/PseudoRegular/StageH.lean)) |
 | Theorems 4 and 7 on the loss, and the end of Theorem 6 on freedom | The computation [above](#few-edges-one-computation) for a general curve and power | Yes, [`ends_limit`](../lean/EdgePlaces/Ends.lean) |
 | Theorems 1 and 2 on freedom (nats) | A lower bound at each fixed $\nu$ that holds for all large $n$, not only for the limit value $D(\nu)$ | Partly. [`finite_rate_gap`](../lean/HaarRisk/FiniteRate.lean) and `high_information` say it near $CJ$. Near $C_{\rm fix}J$ I found it only for budgets $o(n^{1/3})$ |
 | Theorem 4 on the loss and Theorem 7 on [what it looks like](../entries/best-partition.md#6-fewer-bins-at-almost-no-cost) | Both say $\mathbb E(L_K-L_*)\asymp n/K^5$. One has the constant but lets $n\to\infty$ first, the other lets $K$ grow with $n$ and has orders only. Missing: the constant for all $n^{1/3}\ll K\ll n^{2/3}$ | No |

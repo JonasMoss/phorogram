@@ -14,80 +14,29 @@ namespace OracleCount.PseudoRegular
 open GeneralPilot AlmostSure
 
 variable {f : ℝ → ℝ} {l ε : ℝ} {K : ℕ → ℕ}
+/-- Every budget has a best price. -/
+theorem runs_bestPrice (h : H1Density f) (hl : 0 < l) : ∃ t, Budget.BestPrice (runG f) l t := by
+  obtain ⟨t, ht, hm⟩ := runG_max h hl
+  exact ⟨t, ht, hm, fun h0 => runG_slope h h0 hm⟩
+
 /-- **Upper bound.** Some partition has few runs and a loss close to G(l). -/
 theorem policy_few_runs (h : H1Density f) (hl : 0 < l) (hε : 0 < ε) :
     Sure f fun n X => ∃ B, FreePartition B ∧ (runs B:ℝ) ≤ (l+ε) * (n:ℝ)^(1/3:ℝ) ∧
       n * histLoss f X B ≤ (capG f l + ε) * (n:ℝ)^(1/3:ℝ) := by
-  obtain ⟨t₀, ht, hm⟩ := runG_max h hl
-  rw [capG_eq ht hm]
-  rcases ht.eq_or_lt with rfl | ht0
-  · -- At zero use the nearby positive price to control the paid count.
-    set η := min 1 (ε/(2*(l+1))) with hη
-    have hη0 : 0 < η := lt_min one_pos (by positivity)
-    have hηε : l*η + η ≤ ε/2 := by
-      have h1 : η ≤ ε/(2*(l+1)) := min_le_right _ _
-      rw [le_div_iff₀ (by positivity)] at h1
-      linarith
-    have hη1 : η ≤ 1 := min_le_left _ _
-    have hδ : 0 < ε*η/4 := by positivity
-    obtain ⟨q,hq,hp,hz⟩ := ((eventually_gt_atTop 0).and
-      ((gridSum_sure h hη0.le hδ).and (gridSum_sure h le_rfl hδ))).exists
-    refine (hp.and hz).mono ?_
-    filter_upwards [eventually_gt_atTop 0] with n hn X ⟨h1,h2⟩
-    set T := (n:ℝ)^(1/3:ℝ)
-    unfold scale at h1 h2
-    have hT0 : 0 ≤ T := by positivity
-    obtain ⟨B,R,hB,hR,h3,hz'⟩ := grid_policy h hq hn hη0.le X
-    have h4 := hz' 0
-    have h5 := mul_le_mul_of_nonneg_right (hm η hη0.le) hT0
-    have h6 := abs_le.mp h1
-    have h7 := abs_le.mp h2
-    have h8 := mul_nonneg hη0.le ((Nat.cast_nonneg _).trans hR)
-    refine ⟨B, hB, ?_, ?_⟩
-    · refine hR.trans (le_of_mul_le_mul_left ?_ hη0)
-      linarith [h6.2, h7.1]
-    · have h9 := mul_le_mul_of_nonneg_right hηε hT0
-      have h10 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hη1 hε.le) hT0
-      linarith [h6.2, mul_nonneg hη0.le hT0]
-  · -- Compare the same policy at both neighboring prices.
-    set e := ε/(t₀+2) with he
-    have he0 : 0 < e := by positivity
-    have he1 : (t₀+2)*e = ε := by rw [he]; field_simp
-    obtain ⟨η, hη0, hηt, hη1, hp, hq⟩ := Budget.slope_step (runG_slope h ht0 hm) ht0
-      (show 0 < e/4 by positivity)
-    have hδ : 0 < e*η/8 := by positivity
-    obtain ⟨q,hpos,hd,hu,hlow⟩ := ((eventually_gt_atTop 0).and
-      ((gridSum_sure h ht hδ).and ((gridSum_sure h (show 0 ≤ t₀+η by positivity) hδ).and
-      (gridSum_sure h (show 0 ≤ t₀-η by linarith) hδ)))).exists
-    refine (hd.and (hu.and hlow)).mono ?_
-    filter_upwards [eventually_gt_atTop 0] with n hn X ⟨h1,h2,h3⟩
-    set T := (n:ℝ)^(1/3:ℝ)
-    unfold scale at h1 h2
-    have hT0 : 0 ≤ T := by positivity
-    unfold scale at h3
-    obtain ⟨B,R,hB,hR,h4,hpol⟩ := grid_policy h hpos hn ht X
-    have k1 := hpol (t₀+η)
-    have k2 := hpol (t₀-η)
-    have k3 := mul_le_mul_of_nonneg_right hp hT0
-    have k4 := mul_le_mul_of_nonneg_right hq hT0
-    rw [abs_le] at h1 h2 h3
-    have c1 : (l-e)*T ≤ R := by
-      refine le_of_mul_le_mul_left ?_ hη0
-      linarith [h1.2, h2.1]
-    have c2 : R ≤ (l+e)*T := by
-      refine le_of_mul_le_mul_left ?_ hη0
-      linarith [h1.2, h3.1]
-    have heε : e ≤ ε := by linarith [mul_nonneg ht he0.le]
-    refine ⟨B, hB, (hR.trans c2).trans (by gcongr), ?_⟩
-    have c3 := mul_le_mul_of_nonneg_left c1 ht
-    have c4 : e*η*T ≤ e*T := by
-      have := mul_le_mul_of_nonneg_left hη1 (mul_nonneg he0.le hT0)
-      linarith
-    rw [← he1]
-    linarith [h1.2, mul_nonneg he0.le hT0]
-
-
-
+  obtain ⟨t, ht⟩ := runs_bestPrice h hl
+  obtain ⟨p, q, r, δ, hp, hq, hr, hδ, h1⟩ := Budget.three_prices ht hl hε
+  rw [capG_eq ht.nonneg ht.max]
+  -- the same grid at all three prices
+  obtain ⟨m, hm, h2, h3, h4⟩ := ((eventually_gt_atTop 0).and ((gridSum_sure h hp.le hδ).and
+    ((gridSum_sure h hq hδ).and (gridSum_sure h hr hδ)))).exists
+  refine (h2.and (h3.and h4)).mono ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn X ⟨h2, h3, h4⟩
+  unfold scale at h2 h3 h4
+  obtain ⟨B, R, hB, hR, h5, h6⟩ := grid_policy h hm hn hp.le X
+  obtain ⟨h7, h8⟩ := h1 ((n:ℝ)^(1/3:ℝ)) (n * histLoss f X B) R (by positivity) ((Nat.cast_nonneg _).trans hR)
+    (by linarith [h6 q, (abs_le.1 h3).1]) (by linarith [h6 r, (abs_le.1 h4).1])
+    (by linarith [(abs_le.1 h2).2])
+  exact ⟨B, hB, hR.trans h7, h8⟩
 
 theorem critical_sure_upper (h : H1Density f) (hl : 0 < l)
     (hk : CriticalRatio K l) (he : 0 < ε) :

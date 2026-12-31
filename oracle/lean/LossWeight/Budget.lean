@@ -30,69 +30,18 @@ theorem fewW_ge (hv : Weight v a b) (h : H1Density f) (hl : 0 < l) (hε : 0 < ε
 theorem fewW_generic (hv : Weight v a b) (h : H1Density f) (hg : Generic v (ext f)) (hl : 0 < l) (hε : 0 < ε) :
     Sure f fun n X => ∃ B, FreePartition B ∧ (B.card:ℝ) ≤ (l+ε) * (n:ℝ)^(1/3:ℝ) ∧
       n * lossW v f X B ≤ (budgetGW v f l + ε) * (n:ℝ)^(1/3:ℝ) := by
-  obtain ⟨t₀, ht, hm⟩ := priceW_max hv h hl
-  rw [budgetGW_eq ht hm]
-  rcases ht.eq_or_lt with rfl | ht0
-  · -- the maximizer 0
-    set η := min 1 (ε/(2*(l+1))) with hη
-    have hη0 : 0 < η := lt_min one_pos (by positivity)
-    have hηε : l*η + η ≤ ε/2 := by
-      have h1 : η ≤ ε/(2*(l+1)) := min_le_right _ _
-      rw [le_div_iff₀ (by positivity)] at h1
-      linarith
-    have hη1 : η ≤ 1 := min_le_left _ _
-    have hδ : 0 < ε*η/4 := by positivity
-    refine (((pricedW_sure hv h hη0.le) hδ).and ((pricedW_sure hv h le_rfl) hδ)).mono ?_
-    filter_upwards [cube_tendsto.eventually_ge_atTop (4/(ε*η))] with n hT X ⟨h1, h2⟩
-    set T := (n:ℝ)^(1/3:ℝ)
-    rw [div_le_iff₀ (by positivity)] at hT
-    have hT0 : 0 ≤ T := by positivity
-    obtain ⟨B, hB, h3⟩ := pricedW_near v f η X one_pos
-    have h4 := pricedW_le hv f le_rfl X hB
-    have h5 := mul_le_mul_of_nonneg_right (hm η hη0.le) hT0
-    have h6 := abs_le.mp h1
-    have h7 := abs_le.mp h2
-    have h8 : 0 ≤ η * (B.card:ℝ) := by positivity
-    refine ⟨B, hB, ?_, ?_⟩
-    · refine le_of_mul_le_mul_left ?_ hη0
-      linarith [h6.2, h7.1]
-    · have h9 := mul_le_mul_of_nonneg_right hηε hT0
-      have h10 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hη1 hε.le) hT0
-      linarith [h6.2, mul_nonneg hη0.le hT0]
-  · -- a positive maximizer
-    set e := ε/(t₀+2) with he
-    have he0 : 0 < e := by positivity
-    have he1 : (t₀+2)*e = ε := by rw [he]; field_simp
-    obtain ⟨η, hη0, hηt, hη1, hp, hq⟩ := slope_step (priceW_slope hv h hg ht0 hm) ht0
-      (show 0 < e/4 by positivity)
-    have hδ : 0 < e*η/8 := by positivity
-    refine (((pricedW_sure hv h ht hδ).and
-      ((pricedW_sure hv h (show 0 ≤ t₀+η by positivity)) hδ)).and
-      ((pricedW_sure hv h (show 0 ≤ t₀-η by linarith)) hδ)).mono ?_
-    filter_upwards [cube_tendsto.eventually_ge_atTop (2/(e*η))] with n hT X ⟨⟨h1, h2⟩, h3⟩
-    set T := (n:ℝ)^(1/3:ℝ)
-    rw [div_le_iff₀ (by positivity)] at hT
-    have hT0 : 0 ≤ T := by positivity
-    obtain ⟨B, hB, h4⟩ := pricedW_near v f t₀ X one_pos
-    have k1 := pricedW_le hv f (show 0 ≤ t₀+η by positivity) X hB
-    have k2 := pricedW_le hv f (show 0 ≤ t₀-η by linarith) X hB
-    have k3 := mul_le_mul_of_nonneg_right hp hT0
-    have k4 := mul_le_mul_of_nonneg_right hq hT0
-    rw [abs_le] at h1 h2 h3
-    have c1 : (l-e)*T ≤ B.card := by
-      refine le_of_mul_le_mul_left ?_ hη0
-      linarith [h1.2, h2.1]
-    have c2 : (B.card:ℝ) ≤ (l+e)*T := by
-      refine le_of_mul_le_mul_left ?_ hη0
-      linarith [h1.2, h3.1]
-    have heε : e ≤ ε := by linarith [mul_nonneg ht he0.le]
-    refine ⟨B, hB, c2.trans (by gcongr), ?_⟩
-    have c3 := mul_le_mul_of_nonneg_left c1 ht
-    have c4 : e*η*T ≤ e*T := by
-      have := mul_le_mul_of_nonneg_left hη1 (mul_nonneg he0.le hT0)
-      linarith
-    rw [← he1]
-    linarith [h1.2, mul_nonneg he0.le hT0]
+  obtain ⟨t, ht0, hm⟩ := priceW_max hv h hl
+  have ht : BestPrice (priceW v f) l t := ⟨ht0, hm, fun h0 => priceW_slope hv h hg h0 hm⟩
+  obtain ⟨p, q, r, δ, hp, hq, hr, hδ, h1⟩ := three_prices ht hl hε
+  rw [budgetGW_eq ht0 hm]
+  refine (((pricedW_sure hv h hp.le (half_pos hδ)).and (pricedW_sure hv h hq hδ)).and
+    (pricedW_sure hv h hr hδ)).mono ?_
+  filter_upwards [cube_tendsto.eventually_ge_atTop (2/δ)] with n hT X ⟨⟨h2, h3⟩, h4⟩
+  rw [div_le_iff₀ hδ] at hT
+  obtain ⟨B, hB, h5⟩ := pricedW_near v f p X one_pos
+  exact ⟨B, hB, h1 _ _ _ (by positivity) (Nat.cast_nonneg _)
+    (by linarith [pricedW_le hv f hq X hB, (abs_le.1 h3).1])
+    (by linarith [pricedW_le hv f hr X hB, (abs_le.1 h4).1]) (by linarith [(abs_le.1 h2).2])⟩
 
 /-- **Upper bound** for every weight. -/
 theorem fewW_le (hv : Weight v a b) (h : H1Density f) (hl : 0 < l) (hε : 0 < ε) :
