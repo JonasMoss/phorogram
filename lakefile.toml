@@ -390,3 +390,8 @@ globs = ["PricedTree.+"]
 name = "BrownianC"
 srcDir = "oracle/lean"
 globs = ["BrownianC.+"]
+
+[[lean_lib]]
+name = "BrownianRange"
+srcDir = "oracle/lean"
+globs = ["BrownianRange.+"]
