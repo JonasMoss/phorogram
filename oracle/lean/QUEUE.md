@@ -12,7 +12,7 @@ IDs starting with B, T, G, C, A and W stand for the entries. F, D and Z are the 
 
 **The rule.** Every claim in the entries should be in Lean in the end, except perhaps bounds that rest on large numerical searches. When a row is done, delete it here and put the declaration in the entry. When a row turns out to be wrong or much harder, say so here.
 
-**Running now.** B1 with G3 and C2, F7, B3 (least squares), and the last step of F2. Done so far: G4.
+**Running now.** B1 with G3 and C2, F7, and B3 (least squares). Done so far: G4, F2.
 
 ## Shared machinery
 
@@ -76,7 +76,6 @@ Small ones first, then M. Many are independent and can be done in any order.
 | B12 | [bin-number](../entries/bin-number.md) §4 | RMG is much larger than the perfect correction (not refereed). | [`cic_consistency`](HistogramAIC/LikelihoodCICConsistency.lean), [`perfect_equivalence`](HistogramAIC/LikelihoodSnap.lean) | Compare the two at the same width. | M | none |
 | A2 | [attainment](../entries/attainment.md) §3 | Many different fits are sharp. [Proof](../notes/two-theorems.md). | [`PilotNear.attain`](GeneralPilot/Compact.lean) | A count of nearly best partitions. | M | none |
 | A5 | [attainment](../entries/attainment.md) §6 | A pilot that averages trees. | [`fit_risk`](JumpRisk/Tree/Fit.lean), [`entropy_test`](Information/KL.lean) | A bound for averages with exponential weights. | M | none |
-| F2 | [THREADS](../../THREADS.md) row F2 (not in an entry) | AIC for equal bins in expected likelihood loss. | [`exact_regret`](HistogramAIC/Regret.lean) | Empty bins and the mixing step. | M | none |
 
 ## Group 3: large, after the shared machinery
 

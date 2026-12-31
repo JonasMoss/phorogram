@@ -840,10 +840,8 @@ Use $\Gamma/g=\Phi(1)+o(1)$, bounded above and bounded away from zero.
 ## 15. The second-order cost of correcting expected optimism
 
 The [squared-error row](#154-unconditional-squared-error-comparison-in-lean)
-is proved in Lean. The [likelihood row](#153-lean-status-of-the-second-order-comparison)
-still uses the paper argument for the unrestricted expectation.
-The [realized likelihood share on the menu](#1514-the-realized-likelihood-share-on-the-full-menu-in-lean)
-is proved in Lean.
+and the [likelihood row](#1515-the-expected-likelihood-cost-over-all-counts-in-lean)
+are both proved in Lean, for the usual and the perfect corrections.
 
 **Paper.** **Proposition.** Take iid observations on $[0,1]$ with a
 nonconstant $H^1$ density bounded away from zero and satisfying (S)
@@ -1123,7 +1121,8 @@ units of $\Gamma$. Indeed the winner satisfies
 $t(L_{\hat m}-R^*)\le D$. Apply this at both signs and let $t$
 approach zero. [<code>AIC.TiltBound.change</code>](../lean/RegularSecond/AIC/Secants.lean)
 allows score perturbations uniformly bounded almost surely by a
-deterministic $o(\Gamma)$. The likelihood bounds remain open in Lean. Build with
+deterministic $o(\Gamma)$. Section 15.4 uses this route for squared
+error. Section 15.15 proves the likelihood costs without it. Build with
 <code>lake build RegularSecond.AIC.Secants</code>.
 No human has read this proof.
 
@@ -1142,7 +1141,14 @@ training conventions for perfect likelihood correction. It assumes
 raw perfect likelihood, LSCV and perfect squared error), and
 $1/n=o(\Gamma)$ and $\Gamma=o(R^*-\Gamma)$ with eventual positive
 gain for KL. Section 15.4 supplies both squared-error bounds,
-leaving only the KL hypotheses. For every almost sure minimizing rule over all positive
+leaving only the KL hypotheses.
+The two KL tilted bounds cannot hold, so this theorem says nothing
+about likelihood (**Paper**, not refereed). Take $t>0$ fixed and
+$m=n$. A positive fraction of cells is empty and each costs about $\log n$ times
+its mass, so $L_n$ is of order $\log n$, while $S_k-S_n$ is bounded below
+for every $k$ with high probability. Hence $D$ would be at least of order
+$t\log n$. Section 15.15 replaces it for likelihood.
+For every almost sure minimizing rule over all positive
 integers with measurable selected loss, it gives eventual
 integrability, strict excess over fixed risk, the cost limit in the
 proposition and ratio one to expected hindsight. This implication
@@ -1168,9 +1174,8 @@ after subtracting the deterministic risk differences. Section 15.11 gives
 the sharp likelihood bias expansion under (S). Section 15.12 proves
 the realized share on the critical band. Section 15.13 localizes
 minimizers on the full menu and section 15.14 proves the realized
-share there. Next control expectations on the menu and exclude
-winners outside it, including their contribution to expected loss.
-The unrestricted expected hindsight gain also remains open in Lean.
+share there. Section 15.15 excludes the other counts and passes to
+expectations, which completes the likelihood row.
 
 ### 15.4 Unconditional squared-error comparison in Lean
 
@@ -2020,7 +2025,69 @@ opposite sign at zero to cancel the score fluctuation. The same
 lower bound on the risk difference controls the remaining term.
 
 These are probability limits for realized losses on the menu.
-The unrestricted expected-loss comparison still needs estimates
-outside the menu and control of expectations.
+Section 15.15 gives the expected losses over all positive counts.
 Build with <code>lake build RegularSecond.AIC.LogWinner</code>.
+No human has read this proof.
+
+### 15.15 The expected likelihood cost over all counts in Lean
+
+**Lean.** Assume iid data, <code>UnitDensity</code> and $f\ge c>0$
+on $(0,1]$. Use $G_m$ of section 13 in the loss, and put
+$R^*=\inf_{m\ge1}E L_m$ and $\Gamma=R^*-E\inf_{m\ge1}L_m$.
+Take any sequence of almost sure minimizers $\hat m$ over **all positive
+integers** with measurable selected loss.
+[<code>LogScore.classical_cost</code>](../lean/RegularSecond/AIC/LogCosts.lean) for classical AIC
+and [<code>LogScore.perfect_cost</code>](../lean/RegularSecond/AIC/LogCosts.lean) for either
+training convention of the perfect correction give, for all large $n$,
+integrability and $E L_{\hat m}>R^*$, and
+$$
+ \frac{E L_{\hat m}-R^*}{\Gamma}\longrightarrow\frac12,\qquad
+ \frac{E L_{\hat m}}{E\inf_m L_m}\longrightarrow1 .
+$$
+
+**Lean.** With $a_n$ and $g_n$ of section 15.14,
+[<code>LogScore.risk_level</code>](../lean/RegularSecond/AIC/LogCosts.lean) gives
+$R^*=3a_n/(4n)+o(g_n)$, [<code>LogScore.gain_limit</code>](../lean/RegularSecond/AIC/LogCosts.lean)
+gives $\Gamma/g_n\to1$, and
+[<code>LogScore.likelihood_separated</code>](../lean/RegularSecond/AIC/LogCosts.lean) gives
+$\Gamma>0$ eventually and $\Gamma=o(R^*-\Gamma)$.
+
+**Lean.** [<code>LogScore.likelihood_winner</code>](../lean/RegularSecond/AIC/LogSelector.lean)
+constructs a measurable rule that picks the least minimizing count
+almost surely for all large $n$, for each of the three scores.
+[<code>LogScore.likelihood_share</code>](../lean/RegularSecond/AIC/LogSelector.lean) states the
+result as an expected hindsight share of $-1/2$ for any measurable rule.
+[<code>LogScore.ramp_cost</code>](../lean/RegularSecond/AIC/LogSelector.lean) checks every
+hypothesis for $f(x)=\tfrac12+x$ with $c=\tfrac12$.
+
+The proof has four steps. Let $s_n=n^{-2/3}$, the order of $R^*$, and let
+$\chi_m=\sum_j(u_j-p_j)^2/p_j$.
+
+1. *One event.* Off an event of probability $O(n^{-12})$, $\chi_m$ is
+   within $C(g_n+\alpha_n m/n)$ of $m/n$ for all $m\le n^4$, where
+   $\alpha_n\log n\to0$. The centered average of $\log(f/f_m)$ is at
+   most $C(g_n+\alpha_n b_m)$, where $b_m=\int(f_m-f)^2$. Each count has
+   its Bernstein bound ([<code>chi_control</code>](../lean/RegularSecond/AIC/LogChi.lean),
+   [<code>slant_control</code>](../lean/RegularSecond/AIC/LogNoise.lean),
+   [<code>calm_strong</code>](../lean/RegularSecond/AIC/LogCalm.lean)).
+2. *Other counts.* On this event every loss outside the menu, and every
+   score there after adding the common term $P_n\log f$, exceeds
+   $As_n$ for any fixed $A$ and large $n$
+   ([<code>away</code>](../lean/RegularSecond/AIC/LogDecide.lean)). For small $m$ the bias does
+   this. For $m\log n\le c'n$ both divergences are close to $\chi_m/2$. Up to
+   $n^2$ the training divergence is at most $\log(1+\chi_m)$ and the
+   loss is at least $c''/\log n$. Beyond $n^2$ the penalty $m/n$ exceeds
+   $\log m$, and the loss is at least $\log n-O(1)$. For the perfect
+   correction, McDiarmid's inequality bounds the training contrast from
+   below up to $n^2$ ([<code>swing</code>](../lean/RegularSecond/AIC/LogSwing.lean)). Beyond that
+   the score exceeds $-P\log f$ by a positive constant.
+3. *Domination.* On the menu all scores and losses follow the risk
+   curve up to a constant times $g_n$ plus $\alpha_n$ times the curve. So $|L_{\hat m}-L_{k_n}|$ and
+   $L_{k_n}-\inf_mL_m$ are at most $Cg_n$ on the event
+   ([<code>near</code>](../lean/RegularSecond/AIC/LogFlat.lean)).
+4. *Expectations.* Always $0\le L_m\le C+\log n$. With step 3 and the
+   probability limits of section 15.14 this gives convergence of the means
+   ([<code>mean_limit</code>](../lean/RegularSecond/AIC/LogCosts.lean)).
+
+Build with <code>lake build RegularSecond.AIC.LogSelector</code>.
 No human has read this proof.
