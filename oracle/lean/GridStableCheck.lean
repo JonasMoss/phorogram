@@ -334,6 +334,16 @@ open OracleCount.GridCone
 #check Route.toll_core_loss
 #check stable_toll_core_margin
 #check noJump_iff_stableTollCore
+#check toll_pick_many
+#check stable_toll_sweep_many
+#check stable_toll_overlap_many
+#check stable_toll_cuts_many
+#check tollMany.mixture
+#check stable_toll_weighted
+#check stable_toll_ratio
+#check NoJump.toll_gain_success
+#check Route.toll_pair_mean_scale
+#check noJump_iff_stableTollMean
 #check Route.tollSpan_strip
 #print scaleLoss
 #print priceGain
@@ -2732,3 +2742,30 @@ open OracleCount.GridCone
 #print axioms Route.toll_pair_core
 #print axioms Route.toll_pair_core_mono
 #print axioms StableTollBand.stableTollCore
+
+#print axioms stable_toll_cuts_many
+#print axioms tollMany.total
+#print axioms tollMany.price
+#print axioms tollMany.mixture
+#print axioms stable_toll_overlap_many
+#print axioms tollMany.mono
+#print axioms tollMany.exists_lt
+#print axioms toll_pick_many
+#print axioms tollWeight.nonneg
+#print axioms tollWeight.sum
+#print axioms tollCoreBand.weighted
+#print axioms stable_toll_ratio
+#print axioms stable_toll_sweep_many
+#print axioms Route.toll_core_bound
+#print axioms Route.toll_weighted
+#print axioms stable_toll_weighted
+
+#print axioms NoJump.toll_gain_success
+#print axioms Route.toll_data_scale
+#print axioms Route.toll_average_scale
+#print axioms Route.toll_pair_mean_scale
+#print axioms tollGainSuccess.mean
+#print axioms NoJump.stableTollMean
+#print axioms Route.toll_pair_band_mean
+#print axioms StableTollMean.stableTollBand
+#print axioms noJump_iff_stableTollMean

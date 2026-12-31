@@ -137,6 +137,12 @@ public import GridCounts.StableTollCoreBound
 public import GridCounts.StableTollCoreTest
 public import GridCounts.StableTollCoreMargin
 public import GridCounts.StableTollCoreCriterion
+public import GridCounts.StableTollMixture
+public import GridCounts.StableTollWeighted
+public import GridCounts.StableTollWeightedProb
+public import GridCounts.StableTollRatio
+public import GridCounts.StableTollMean
+public import GridCounts.StableTollMeanCriterion
 public import GridCounts.StableScaleProfile
 public import GridCounts.StableLongBridgeSigned
 public import GridCounts.StablePriceAttackSigned
