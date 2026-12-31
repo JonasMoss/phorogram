@@ -69,6 +69,16 @@ public import RegularSecond.AIC.LogTail
 public import RegularSecond.AIC.LogMenuRate
 public import RegularSecond.AIC.LogLocalize
 public import RegularSecond.AIC.LogWinner
+public import RegularSecond.AIC.LogChi
+public import RegularSecond.AIC.LogNoise
+public import RegularSecond.AIC.LogGap
+public import RegularSecond.AIC.LogCalm
+public import RegularSecond.AIC.LogAway
+public import RegularSecond.AIC.LogSwing
+public import RegularSecond.AIC.LogDecide
+public import RegularSecond.AIC.LogFlat
+public import RegularSecond.AIC.LogCosts
+public import RegularSecond.AIC.LogSelector
 public import RegularSecond.Noise.Share
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main
