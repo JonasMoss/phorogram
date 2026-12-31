@@ -1,4 +1,4 @@
-import MenuOrder.Near
+import MenuOrder.NearSample
 
 /-! # Every knot moved to an allowed knot nearby: the sum over the bins
 
