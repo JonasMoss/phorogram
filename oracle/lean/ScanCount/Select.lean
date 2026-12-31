@@ -77,10 +77,13 @@ theorem int_five {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabil
   simp only [integral_const_mul, integral_const, probReal_univ, one_smul]
 
 set_option maxHeartbeats 1600000 in
-/-- **The two mean losses are both close to one number s.** -/
-theorem select (h₀ : H1Density f₀) (h : Reg (ext f₀) g c₁ F K) {w : ℕ → ℝ} (hw : Dense w) :
-    ∃ m₀ > 0, ∃ C : ℝ, ∀ ε > 0, ∃ ε₁ > 0, ∀ᶠ n : ℕ in atTop, ∃ s : ℝ, m₀ - ε ≤ s ∧
+/-- **The two mean losses are both close to one number s**, and so is the mean loss at one number of
+bins k₂ that does not depend on the sample. -/
+theorem select_count (h₀ : H1Density f₀) (h : Reg (ext f₀) g c₁ F K) {w : ℕ → ℝ} (hw : Dense w) :
+    ∃ m₀ > 0, ∃ C : ℝ, ∃ δ > 0, ∃ M ≥ δ, ∀ ε > 0, ∃ ε₁ > 0, ∀ᶠ n : ℕ in atTop, ∃ s : ℝ, m₀ - ε ≤ s ∧
+      ∃ k₂ : Numbers (w n), δ ≤ ((k₂:ℕ):ℝ)/dd w n ∧ ((k₂:ℕ):ℝ)/dd w n ≤ M ∧
       ∀ (τ : ℝ) (c : ∀ k : Numbers (w n), (Fin n → ℝ) → Fin (k + 1) → ℝ), Fits (w n) τ c → dd w n^2*τ ≤ ε₁ →
+        ∫ X, lo f₀ (dd w n) c k₂ X ∂sampleLaw f₀ n ≤ s + ε ∧
         (∀ κ : (Fin n → ℝ) → Numbers (w n), PerfectChoice f₀ c κ →
           ∫ X, lo f₀ (dd w n) c (κ X) X ∂sampleLaw f₀ n ≤ s + ε) ∧
         s - ε ≤ dd w n^2*(∫ X, hindsight f₀ c X ∂sampleLaw f₀ n) ∧
@@ -109,7 +112,7 @@ theorem select (h₀ : H1Density f₀) (h : Reg (ext f₀) g c₁ F K) {w : ℕ 
     have h2 : x^2 ≤ x := by nlinarith
     calc _ ≤ (4*(C+F+5)+B+5)*x := by gcongr
       _ ≤ c₀ := by linarith
-  refine ⟨c₀/M^2, by positivity, B, fun ε hε => ?_⟩
+  refine ⟨c₀/M^2, by positivity, B, δ, hδ0, M, by linarith, fun ε hε => ?_⟩
   set D := 5*(3*K^2+3*F+10) with hD
   have hD0 : 0 < D := by positivity
   set ε' := min 1 (ε/(100*(D+1))) with hε'
@@ -207,7 +210,7 @@ theorem select (h₀ : H1Density f₀) (h : Reg (ext f₀) g c₁ F K) {w : ℕ 
       exact ((hRm k').mp hk').2
     linarith
   have hεs : 0 ≤ c₀/M^2 := by positivity
-  refine ⟨s, by linarith, fun τ c hc hτ => ?_⟩
+  refine ⟨s, by linarith, k', ((hRm k').mp hk').1, ((hRm k').mp hk').2, fun τ c hc hτ => ?_⟩
   have hτ1 : d^2*τ ≤ 1 := hτ.trans (min_le_left _ _)
   have hUm : ∫ X, U X ∂sampleLaw f₀ n ≤ ε' := Um.trans (div_le_self hε0.le hL1)
   have hWm : Λ*∫ X, W X ∂sampleLaw f₀ n ≤ ε' := by
@@ -218,7 +221,7 @@ theorem select (h₀ : H1Density f₀) (h : Reg (ext f₀) g c₁ F K) {w : ℕ 
     have := k₁.2.2
     have h1 : (1:ℝ) ≤ ((k₁:ℕ):ℝ) := by exact_mod_cast k₁.2.1
     nlinarith
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨by linarith [(abs_le.mp (hmean τ c hc hτ k' hk').1).2], ?_, ?_, ?_⟩
   · intro κ hκ
     have hgp := S.gp_top hc k₁
     have hgp1 := hmean1 τ c hc hτ
@@ -296,5 +299,19 @@ theorem select (h₀ : H1Density f₀) (h : Reg (ext f₀) g c₁ F K) {w : ℕ 
       rw [e]; exact h2
     rw [integral_const_mul] at h1
     exact h1.trans (hmean1 τ c hc hτ)
+
+theorem select (h₀ : H1Density f₀) (h : Reg (ext f₀) g c₁ F K) {w : ℕ → ℝ} (hw : Dense w) :
+    ∃ m₀ > 0, ∃ C : ℝ, ∀ ε > 0, ∃ ε₁ > 0, ∀ᶠ n : ℕ in atTop, ∃ s : ℝ, m₀ - ε ≤ s ∧
+      ∀ (τ : ℝ) (c : ∀ k : Numbers (w n), (Fin n → ℝ) → Fin (k + 1) → ℝ), Fits (w n) τ c → dd w n^2*τ ≤ ε₁ →
+        (∀ κ : (Fin n → ℝ) → Numbers (w n), PerfectChoice f₀ c κ →
+          ∫ X, lo f₀ (dd w n) c (κ X) X ∂sampleLaw f₀ n ≤ s + ε) ∧
+        s - ε ≤ dd w n^2*(∫ X, hindsight f₀ c X ∂sampleLaw f₀ n) ∧
+        dd w n^2*(∫ X, hindsight f₀ c X ∂sampleLaw f₀ n) ≤ C := by
+  obtain ⟨m, hm, C, _, _, _, _, H⟩ := select_count h₀ h hw
+  refine ⟨m, hm, C, fun ε hε => ?_⟩
+  obtain ⟨ε₁, h1, h2⟩ := H ε hε
+  refine ⟨ε₁, h1, ?_⟩
+  filter_upwards [h2] with n ⟨s, h3, _, _, _, h4⟩
+  exact ⟨s, h3, fun τ c hc hτ => (h4 τ c hc hτ).2⟩
 
 end OracleCount.ScanCount
