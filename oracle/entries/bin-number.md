@@ -96,7 +96,7 @@ Suppose that the population loss over $k$-bin histograms has a unique minimum, w
 positive definite second derivative in the cuts. Let the score of the fit be within a deterministic $o(n^{-2/3})$ of the best, for every sample. Then for some $m>0$, the same for all such fits,*
 $$n^{2/3}(\mathbb E L_k-L_k^*)\to m,\qquad n^{2/3}\Delta_k\to4m .$$
 
-The constant $m$ is the mean of the limit law of $n^{2/3}(L_k-L_k^*)$ (Lean, [`square_law`](../lean/CutLaw/Main.lean), [statement](../note/fixed-bin/README.md#the-regular-limit-in-lean)).
+The constant $m$ is the mean of the limit law of $n^{2/3}(L_k-L_k^*)$ (Lean, [`square_law`](../lean/CutLaw/Main.lean), [statement](fixed-bins.md#1-the-regular-case)).
 
 Measurable fits with any positive tolerance exist (Lean, [`exists_fits`](../lean/FactorFour/Exists.lean)). The conditions hold for $f(x)=1+a(2x-1)$ with $0<a<1$, every $k\ge2$ and every $w<\frac1k$. The best cuts are then equally spaced
 and $L_k^*=\frac{a^2}{3k^2}$ (Lean, [`tilt_factor_four`](../lean/FactorFour/Example.lean)).

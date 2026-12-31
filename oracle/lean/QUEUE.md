@@ -4,7 +4,7 @@
 
 ## What is not in Lean
 
-The ten entries and the survey were read on 31 December 2026, and every claim was collected whose mark is not plain **Lean**. A theorem with several parts counts once for each part that is missing. A table of simulated values counts once. So the numbers depend a little on how one counts.
+Ten entries and the survey were read on 31 December 2026, and every claim was collected whose mark is not plain **Lean**. A theorem with several parts counts once for each part that is missing. A table of simulated values counts once. So the numbers depend a little on how one counts. The entry `fixed-bins` was written later that day and counted by its author.
 
 | Entry | Paper | Lean, conditional | Computer-assisted | Simulation | Conjecture | No mark | Sum | Of these on hold |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -12,6 +12,7 @@ The ten entries and the survey were read on 31 December 2026, and every claim wa
 | [best-partition](../entries/best-partition.md) | 9 | 1 | 0 | 2 | 3 | 1 | 16 | 0 |
 | [bin-number](../entries/bin-number.md) | 15 | 2 | 3 | 9 | 0 | 1 | 30 | 0 |
 | [fitted-trees](../entries/fitted-trees.md) | 1 | 1 | 2 | 7 | 0 | 2 | 13 | 5 |
+| [fixed-bins](../entries/fixed-bins.md) | 13 | 0 | 0 | 0 | 1 | 0 | 14 | 0 |
 | [freedom](../entries/freedom.md) | 5 | 0 | 0 | 5 | 0 | 3 | 13 | 0 |
 | [greedy](../entries/greedy.md) | 5 | 0 | 0 | 8 | 0 | 0 | 13 | 0 |
 | [oracle-loss](../entries/oracle-loss.md) | 2 | 0 | 3 | 14 | 0 | 1 | 20 | 7 |
@@ -19,21 +20,21 @@ The ten entries and the survey were read on 31 December 2026, and every claim wa
 | [taut-string](../entries/taut-string.md) | 8 | 0 | 0 | 10 | 3 | 0 | 21 | 0 |
 | [width-and-price](../entries/width-and-price.md) | 11 | 0 | 9 | 3 | 0 | 1 | 24 | 15 |
 | [survey](../survey.md) | 2 | 0 | 0 | 2 | 0 | 0 | 4 | 0 |
-| **Sum** | 64 | 4 | 17 | 65 | 7 | 12 | 169 | 27 |
+| **Sum** | 77 | 4 | 17 | 65 | 8 | 12 | 183 | 27 |
 
 "No mark" means a claim in the text without a mark that no Lean theorem covers. Arithmetic, definitions and open questions are not counted. "On hold" are the constants for CART, the constant for a price per bin and the bounds for $C$. No human has read this list.
 
 ## How to read the rows
 
-Each row is one Lean theorem, or a few that share a proof. A row has status **Paper** unless it says otherwise. There are 52 rows: 9 of size S, 9 M, 26 L and 8 XL.
+Each row is one Lean theorem, or a few that share a proof. A row has status **Paper** unless it says otherwise. There are 60 rows: 11 of size S, 10 M, 29 L and 10 XL.
 
 **Sizes.** S: deterministic or short. M: a few weeks of human work with tools that exist. L: needs new probability machinery. XL: larger still. The sizes are guesses, not measurements.
 
-**IDs.** They are names only and are never changed. B, T, G, C, A, W and S stand for the first seven entries, P for `best-partition`, R for `regular`, N for `freedom` and V for the survey. L is for claims found in earlier audits. Z is for rows of [THREADS.md](../../THREADS.md).
+**IDs.** They are names only and are never changed. B, T, G, C, A, W and S stand for the first seven entries, P for `best-partition`, R for `regular`, N for `freedom`, K for `fixed-bins` and V for the survey. L is for claims found in earlier audits. Z is for rows of [THREADS.md](../../THREADS.md).
 
 **Limits.** The names in "Lean has" were found in the source; Lean was not built. "Nothing direct" means that searches found nothing, not that nothing exists.
 
-**Threads without a claim in an entry.** D1, F3 and Z8 of [THREADS.md](../../THREADS.md) are listed there only. So is what is left of Z7, the lower bound for infinite split menus.
+**Threads without a claim in an entry.** D1 and Z8 of [THREADS.md](../../THREADS.md) are listed there only. So is what is left of Z7, the lower bound for infinite split menus.
 
 **Claims without a row.** These have no mark in the entries and are remarks or classical facts: a menu costs at most the logarithm of its length, the miss of a tree in terms of nats per cut, and the effect of adding 50 to 40 and 60 ([freedom](../entries/freedom.md)); the best fixed bins for a general density, which is classical ([oracle-loss](../entries/oracle-loss.md)); the formal analogues of AIC and BIC ([width-and-price](../entries/width-and-price.md)); a grid as a price per bin ([best-partition](../entries/best-partition.md)); the size of $n$ from which one proof says something ([fitted-trees](../entries/fitted-trees.md)).
 
@@ -65,6 +66,8 @@ In this order. The last three are of middle size, and L13 needs L12.
 | R2 | [regular](../entries/regular.md), "Setting", and [survey](../survey.md#setting) | A bounded second derivative implies (S). | Nothing direct | $\lvert f'(x+t)-f'(x)\rvert\le Kt$, then square and integrate. No mark in the text. | S | none |
 | W11 | [width-and-price](../entries/width-and-price.md) §1, "This is one curve again" | The limit in Theorem 1 is $\int_{f'\ne0}\theta f\,R(\delta,\lambda)$ plus a term for flat pieces. | [`power_mise_limit`](WidthPower/Mean.lean), [`width_loss`](SmallClaims/WidthLoss.lean) | A change of variables under the integral, and the scaling and sign symmetry of $\mathcal C$. Running, see above. | S | none |
 | P3 | [best-partition](../entries/best-partition.md) §6 | In the local model the number of bins per unit of length at price $s$ is the derivative of the least cost. | [`price_slope`](PriceLaw/Slope.lean) for the size of the derivative, [`bins_place`](Budget/OrderPlace.lean) for samples with a given number of bins | The cost is concave in $s$, so compare the best partition at $s$ with prices just above and below. | S | none |
+| K1 | [fixed-bins](../entries/fixed-bins.md), "The link to many bins" | For a linear density the limit process has no bin width in it, and one cut alone errs by $V$ natural lengths. Not refereed. | [`square_law`](CutLaw/Main.lean), [`half_curve`, `half_path`](CutLaw/Example.lean) for one density, [`tilt_loss`](FactorFour/Example.lean) | The quadratic form for $k$ equal bins, and Brownian scaling of the highest point. The proof is in the entry. | S | none |
+| K2 | [fixed-bins](../entries/fixed-bins.md), "The link to many bins" | $k^2L_k^*\to\frac1{12}(\int\lvert f'\rvert^{2/3})^3$, and hindsight with a fixed number of bins gains at most $\frac1n\sum a_i$. Not refereed. | [`few_free`](FewKnots/Main.lean), [`gap_fixed`](SmallClaims/FixedCuts.lean) | The proofs are in the entry. The first needs a diagonal sequence. | S | none |
 | P1 | [best-partition](../entries/best-partition.md) §5 | $\psi(u)$ is of order $u^{4/15}$ for small $u$. | [`grid_count_full`](GridH1/FullCount.lean), [`grid_critical_count`](GridGeneral/Count.lean) | Untested plan: compare the two theorems at $M\sim\nu n^{1/3}$ for a linear density. This gives $c\nu^{1/5}\le\nu\int\psi(r^{-3})\le C\nu^{1/5}$ for large $\nu$, an average of $\psi$. For single $u$ it also needs that $\psi$ is monotone, or a density for which $r$ is constant. [Paper proof](../notes/grid-law.md). | M | none |
 | L13 | [bin-number](../entries/bin-number.md) §5 | For $f=\frac12+x$ the advantage of the best equal bins over hindsight grows without bound as $c\to0$. | [`even_mean`](CountCurve/Leave.lean), [`best_count`](BestCount/Main.lean) in the local model | A lower bound for the count curve of L12. | M | L12 |
 
@@ -121,6 +124,12 @@ The claims are side remarks, refinements or special cases. For most of them it i
 | P6 | [best-partition](../entries/best-partition.md) §5, "Near $M=n^2$" | For positive linear densities and $M/n^2\to d$ both counts have limits, which differ for small $d$ and agree for large $d$. | Orders only, [`grid_quadratic_order`](GridH1/FineUpper.lean) | [Phases](../notes/grid-phase.md), [ties](../notes/grid-ties.md). A law for ties at the scale of single observations. **May be dropped**. | L | none |
 | P7 | [best-partition](../entries/best-partition.md) §6 | For $f=\frac12+x$ a tolerance of order $n^{-7/3}$ is too large for the limit of the count. | [`needed_small_order`](Tolerance/Order.lean) for the order | Theorem 2 of the [note](../notes/tolerance.md): a positive share of places where one bin fewer costs a small multiple of $1/n^3$. **May be dropped**. | L | none |
 | Z6 | [THREADS](../../THREADS.md) row Z6 | The rest of the regular-grid proofs, six items. | See the issue linked in THREADS | Proofs not inspected. | L | none |
+| K3 | [fixed-bins](../entries/fixed-bins.md), "Setting" and §3 | At a target every cut has the mean of its two heights as density, and for $C^\infty$ densities the second derivative of the loss vanishes in at most one direction. | [`coef_ne`](FactorFour/Positive.lean), [`log_coef_ne`](FactorFour/LikeLocal.lean) for a unique target | [Note VI, p. 3](../note/fixed-bin/histogram-universal-laws.tex): the Hessian is tridiagonal, then a recurrence for its kernel. | M | none |
+| K4 | [fixed-bins](../entries/fixed-bins.md) §3 | The limit laws for smooth densities with finitely many targets of any orders, for every $k$ and also likelihood, with a least width that tends to zero. | [`two_rates`, `argmax_laws`](FixedBin.lean) for one density and two bins, [`ae_maximizer_even`](FixedBin/Maximizer.lean) | [Proof](../note/fixed-bin/README.md#different-orders-at-the-winning-cut), [plan](../note/fixed-bin/README.md#beyond-two-bins). | L | K3 |
+| K5 | [fixed-bins](../entries/fixed-bins.md) §2, Theorem 2, two rows of its table, and infinitely many targets | One Brownian motion minus the loss describes the fit for every shape of the loss. The report on Theorem 2 was not kept. | [`exists_density_kmt`](Penalised/EmpiricalKMT.lean), [`zoom`](FixedBin/Zoom.lean) | [Proof](../note/fixed-bin/README.md#relative-accuracy-on-all-scales). The bound for near ties must be uniform in the drift. | XL | none |
+| K6 | [fixed-bins](../entries/fixed-bins.md) §3, Theorem 3 | One rate exists if and only if $d_n/d_{2n}$ is bounded. | Nothing direct | [Note II](../note/fixed-bin/histogram-margin-rates.tex). | L | none |
+| K7 | [fixed-bins](../entries/fixed-bins.md) §3 and §5, Theorem 5 | Prescribed orders and probabilities, and every law as a limit. The report was not kept. | Nothing direct | [Prescribed orders](../note/fixed-bin/README.md#prescribing-the-orders-together), [Note VI](../note/fixed-bin/histogram-universal-laws.tex). A smooth density is built in stages. | XL | K5 |
+| K8 | [fixed-bins](../entries/fixed-bins.md) §1 | The regular case holds for almost every polynomial perturbation and on an open dense set in $C^1$, but not for the typical density in $H^1$. | Nothing direct | [Note I](../note/fixed-bin/histogram-curvature.tex): the area formula and a Baire argument. | L | none |
 
 ## On hold
 
@@ -167,5 +176,6 @@ These are numerical evidence and cannot be Lean theorems as they stand.
 ## Conjectures
 
 * [best-partition](../entries/best-partition.md): the factor in $n^{4/15}M^{1/5}\int\theta^{4/5}$ tends to a constant; `NoJump` (Z3); the variance of the least loss has order $n^{-5/3}$.
+* [fixed-bins](../entries/fixed-bins.md#open): a positive nonconstant analytic density has finitely many targets.
 * [regular](../entries/regular.md#open): no rule matches hindsight to first order in $\gamma_n$ for every $f\in H^1$.
 * [taut-string](../entries/taut-string.md): the string has at most $2G$ bins per unit; the shares in samples tend to one third and two thirds; averages over many pieces of the string have no bound as $B\to\infty$.
