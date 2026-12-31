@@ -1,7 +1,8 @@
 import FixedLink.BestLoss
 import FixedLink.Linear
+import FixedLink.Hindsight
 
-/-! Audit for oracle/entries/fixed-bins.md, section "The link to many bins". Run with
+/-! Audit for oracle/entries/fixed-bins.md, sections "Where a target cuts" and "The link to many bins". Run with
 `lake env lean oracle/lean/FixedLinkCheck.lean`. The examples use the density 1/2 + x. -/
 
 open MeasureTheory ProbabilityTheory Filter Set
@@ -40,6 +41,23 @@ example : Tendsto (fun K : ℕ => (K:ℝ)^2 * bestLoss (line 1) K) atTop (𝓝 (
   have h := best_loss_limit (line_dens (b := 1) (by norm_num)).h1
   simpa [line_deriv] using h
 
+/-! What a best choice of cuts means. Bins may be empty. -/
+example {k : ℕ} (f : ℝ → ℝ) (t : Fin (k+1) → ℝ) : SquareBest f t ↔ t ∈ Cuts k 0 ∧
+    ∀ u ∈ Cuts k 0, loss f (average f t) ≤ loss f (average f u) := Iff.rfl
+example {k : ℕ} (f : ℝ → ℝ) (t : Fin (k+1) → ℝ) : LogBest f t ↔ t ∈ Cuts k 0 ∧
+    ∀ u ∈ Cuts k 0, kl f (average f t) ≤ kl f (average f u) := Iff.rfl
+/-- For 1/2 + x a best choice of three cuts satisfies the equation at the first inner cut. -/
+example : ∃ t : Fin 4 → ℝ, SquareBest (line 1) t ∧ (∀ i : Fin 3, t i.castSucc < t i.succ) ∧
+    line 1 (t 1) = (height (line 1) t 0 + height (line 1) t 1) / 2 := by
+  have h := (line_dens (b := 1) (by norm_num)).h1
+  have hne : ∃ x ∈ Icc (0:ℝ) 1, ∃ y ∈ Icc (0:ℝ) 1, line 1 x ≠ line 1 y :=
+    ⟨0, by norm_num, 1, by norm_num, by norm_num [line]⟩
+  obtain ⟨t, ht⟩ := exists_square (k := 3) h (by norm_num)
+  obtain ⟨h1, h2⟩ := square_cuts h hne ht
+  exact ⟨t, ht, h1, (h2 0 1 rfl).2⟩
+example : ∃ t : Fin 4 → ℝ, LogBest (line 1) t :=
+  exists_log (line_dens (b := 1) (by norm_num)).h1 (by norm_num)
+
 #print axioms best_loss_limit
 #print axioms bestLoss_le
 #print axioms fixed_loss
@@ -48,3 +66,9 @@ example : Tendsto (fun K : ℕ => (K:ℝ)^2 * bestLoss (line 1) K) atTop (𝓝 (
 #print axioms linear_cuts
 #print axioms one_cut
 #print axioms two_bins
+#print axioms square_cuts
+#print axioms log_cuts
+#print axioms exists_square
+#print axioms exists_log
+#print axioms bestLoss_eq
+#print axioms hindsight_cuts
