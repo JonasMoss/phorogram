@@ -569,6 +569,11 @@ srcDir = "oracle/lean"
 globs = ["ScanCount.+"]
 
 [[lean_lib]]
+name = "HoldOut"
+srcDir = "oracle/lean"
+globs = ["HoldOut.+"]
+
+[[lean_lib]]
 name = "PilotJump"
 srcDir = "oracle/lean"
 globs = ["PilotJump.+"]

@@ -100,13 +100,17 @@ theorem Reg.high_price (h : Reg f g c F K) {p δ κ : ℝ} (hp : F ≤ 2*p) (hδ
   linarith
 
 set_option maxHeartbeats 1000000 in
-/-- **The score and the loss with a moderate number of bins.** -/
-theorem Reg.moderate (h : Reg f g c F K) {w : ℕ → ℝ} (hw : Dense w) {δ M ε : ℝ} (hδ : 0 < δ) (hM : δ ≤ M)
-    (hε : 0 < ε) : ∃ V ℓ : ℝ → ℝ, ∃ ε₁ > 0, ∀ᶠ n : ℕ in atTop, ∃ Y : (Fin n → ℝ) → ℝ, (∀ X, 0 ≤ Y X) ∧
-      Integrable Y (sampleLaw f n) ∧ ∫ X, Y X ∂sampleLaw f n ≤ ε ∧ ∀ᵐ X ∂sampleLaw f n, ∀ σ l,
-        dd w n^2*σ ≤ ε₁ → Best X (w n) σ l → δ ≤ l.length/dd w n → l.length/dd w n ≤ M →
-          |rr f X (dd w n) l - V (l.length/dd w n)| ≤ ε + Y X ∧
-          |bb f (dd w n) l + nn f X (dd w n) l - ℓ (l.length/dd w n)| ≤ ε + Y X := by
+/-- The score and the loss with a moderate number of bins, read off at any price p that is within η
+of the best one. -/
+theorem Reg.moderate_price (h : Reg f g c F K) {w : ℕ → ℝ} (hw : Dense w) {δ M ε : ℝ} (hδ : 0 < δ)
+    (hM : δ ≤ M) (hε : 0 < ε) : ∃ P, F ≤ P ∧ ∃ η > 0, η ≤ ε ∧ ∀ᶠ n : ℕ in atTop, ∃ Y : (Fin n → ℝ) → ℝ,
+      (∀ X, 0 ≤ Y X) ∧ Integrable Y (sampleLaw f n) ∧ ∫ X, Y X ∂sampleLaw f n ≤ ε ∧
+      ∀ᵐ X ∂sampleLaw f n, ∀ σ l, dd w n^2*σ ≤ η → Best X (w n) σ l →
+        δ ≤ l.length/dd w n → l.length/dd w n ≤ M → ∀ p, F ≤ 2*p → p ≤ P →
+          val f g F P (l.length/dd w n) - η < curve f g p - p*(l.length/dd w n) →
+          |rr f X (dd w n) l - val f g F P (l.length/dd w n)| ≤ ε + Y X ∧
+          |bb f (dd w n) l + nn f X (dd w n) l - (2*(curve f g p/3) - val f g F P (l.length/dd w n))| ≤
+            ε + Y X := by
   have hF := h.F_pos
   have hK := h.K_pos
   have hM0 : 0 < M := hδ.trans_le hM
@@ -138,8 +142,11 @@ theorem Reg.moderate (h : Reg f g c F K) {w : ℕ → ℝ} (hw : Dense w) {δ M 
     rw [le_div_iff₀ (by positivity)] at h1
     linarith
   obtain ⟨P, hP, ht⟩ := h.trial hw hδ hM hη0
-  choose! q hq using fun κ (hκ : 0 ≤ κ) => (h.val_spec hP hκ).2 η hη0
-  refine ⟨val f g F P, fun κ => 2*(curve f g (q κ)/3) - val f g F P κ, η, hη0, ?_⟩
+  have hηε : η ≤ ε := by
+    have : η*1 ≤ D*η := by rw [mul_comm]; gcongr; linarith
+    have : ε*θ ≤ ε*1 := by gcongr; linarith
+    linarith
+  refine ⟨P, hP, η, hη0, hηε, ?_⟩
   filter_upwards [ht, h.facts hw P hη0, (dd_top hw).eventually_gt_atTop 0, hw.positive, eventually_gt_atTop 0]
     with n ⟨Y, Y0, Yi, Ym, hY⟩ ⟨Z, Z0, Zi, Zm, hZ⟩ hd hw0 hn
   refine ⟨fun X => 40/θ*(Y X + Z X), fun X => mul_nonneg (by positivity) (add_nonneg (Y0 X) (Z0 X)),
@@ -148,15 +155,13 @@ theorem Reg.moderate (h : Reg f g c F K) {w : ℕ → ℝ} (hw : Dense w) {δ M 
     calc _ ≤ 40/θ*(η+η) := by gcongr
       _ = 80*η/θ := by ring
       _ ≤ ε := by rw [div_le_iff₀ hθ0]; nlinarith
-  filter_upwards [hY, hZ] with X hY hZ σ l hσ hl k1 k2
+  filter_upwards [hY, hZ] with X hY hZ σ l hσ hl k1 k2 p q1 q2 q3
   set κ := (l.length:ℝ)/dd w n with hκ
   have y0 := Y0 X
   have z0 := Z0 X
   have hκ0 : 0 ≤ κ := hδ.le.trans k1
-  obtain ⟨v1, v2⟩ := h.val_spec hP hκ0
-  obtain ⟨q1, q2, q3⟩ := hq κ hκ0
+  obtain ⟨v1, -⟩ := h.val_spec hP hκ0
   set V := val f g F P κ
-  set p := q κ
   have hκF : F*κ ≤ F*M := by gcongr
   -- the bounds of the value
   have V1 : -(F*M) ≤ V := by
@@ -250,5 +255,21 @@ theorem Reg.moderate (h : Reg f g c F K) {w : ℕ → ℝ} (hw : Dense w) {δ M 
   have k5 := abs_le.mp SV
   change |b + ν - (2*(H/3) - V)| ≤ _
   rw [abs_le]; constructor <;> linarith [k4.1, k4.2, k5.1, k5.2, x2.1, x2.2]
+
+/-- **The score and the loss with a moderate number of bins.** -/
+theorem Reg.moderate (h : Reg f g c F K) {w : ℕ → ℝ} (hw : Dense w) {δ M ε : ℝ} (hδ : 0 < δ) (hM : δ ≤ M)
+    (hε : 0 < ε) : ∃ V ℓ : ℝ → ℝ, ∃ ε₁ > 0, ∀ᶠ n : ℕ in atTop, ∃ Y : (Fin n → ℝ) → ℝ, (∀ X, 0 ≤ Y X) ∧
+      Integrable Y (sampleLaw f n) ∧ ∫ X, Y X ∂sampleLaw f n ≤ ε ∧ ∀ᵐ X ∂sampleLaw f n, ∀ σ l,
+        dd w n^2*σ ≤ ε₁ → Best X (w n) σ l → δ ≤ l.length/dd w n → l.length/dd w n ≤ M →
+          |rr f X (dd w n) l - V (l.length/dd w n)| ≤ ε + Y X ∧
+          |bb f (dd w n) l + nn f X (dd w n) l - ℓ (l.length/dd w n)| ≤ ε + Y X := by
+  obtain ⟨P, hP, η, hη, _, hn⟩ := h.moderate_price hw hδ hM hε
+  choose! q hq using fun κ (hκ : 0 ≤ κ) => (h.val_spec hP hκ).2 η hη
+  refine ⟨val f g F P, fun κ => 2*(curve f g (q κ)/3) - val f g F P κ, η, hη, ?_⟩
+  filter_upwards [hn] with n ⟨Y, Y0, Yi, Ym, hY⟩
+  refine ⟨Y, Y0, Yi, Ym, ?_⟩
+  filter_upwards [hY] with X hX σ l hσ hl k1 k2
+  obtain ⟨q1, q2, q3⟩ := hq _ (hδ.le.trans k1)
+  exact hX σ l hσ hl k1 k2 _ q1 q2 q3
 
 end OracleCount.ScanCount
