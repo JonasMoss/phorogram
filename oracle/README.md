@@ -38,18 +38,23 @@ The entries and the [survey](survey.md) use these letters with these meanings on
 | $J=\int\theta f=\int(f\lvert f'\rvert)^{2/3}$ | How much structure $f$ has. Most limits are a constant times $J$ |
 | $r$ | Bins, or allowed edges, per natural length |
 | $\nu$ | Budget: at most $\nu n^{1/3}$ bins or allowed edges. With $r$ the same everywhere, $\nu=r\Theta$ |
+| $B(\nu)$, $B_{\rm edge}(\nu,\rho)$, $B_{\rm run}(\nu)$ | Least limiting $n^{2/3}L$ at a budget $\nu$: for [bins](entries/oracle-loss.md#2-how-many-bins-are-needed), for [allowed edges](entries/oracle-loss.md#3-allowed-edges-fixed-before-the-data) with density $\rho$, and for [runs](entries/freedom.md#2-runs) of equal bins |
 | $L$ | Loss: $L(H)=\int(H-f)^2$, and $L_*$ for the best partition for the sample |
 | $C\approx0.220$ | The constant of the best partition for the sample: $n^{2/3}L_*\to CJ$ |
 | $C_{\rm fix}=\frac32\,6^{-1/3}\approx0.8255$ | The same for the best bins fixed before the data |
 | $G\approx0.664$ | The same for the [taut string](entries/taut-string.md) |
 | $w$ | Least allowed bin width. It may depend on $n$ |
 | $\delta$ | Least allowed bin width in natural lengths |
-| $\lambda$ | Price per bin in a penalized fit |
+| $\lambda$ | Price per bin in a penalized fit. For likelihood it is the same for each bin. For least squares it is the same for each bin or proportional to the height, and each theorem says which |
 | $\Lambda=2\log(n^{-1/3}/w)$ | The [critical price](entries/width-and-price.md#2-the-jump-at-the-critical-price) |
+| $R(\delta,\lambda)$ | Loss per natural length of a [penalized fit](entries/width-and-price.md#1-width-of-order-n-13) with least width $\delta$ and price $\lambda$ |
+| $R^*$ | Expected loss of the best number of [equal bins](entries/regular.md) fixed before the data |
 | $\kappa\approx0.52$ | Constant in the number of bins of the best partition, $\kappa n^{2/3}\int(f\lvert f'\rvert)^{1/3}$ |
 | $\tau$ | Tolerance: how far a choice may be from the least value |
 
 *Oracle* means the best histogram over all partitions, chosen with $f$ and the sample known. *Hindsight* means the best one of a given list, chosen in the same way.
+*Allowed edges* are a set of places for edges, a *list of partitions* is what it says, and a *set of fractions* gives the places at which a tree may cut a bin. All three are fixed before the data. The Lean files and the notes call each of them a menu.
+*Tame* means definable in an o-minimal structure ([best partition](entries/best-partition.md)).
 *Pilot* means an estimate of $f$ that is used to choose the bins.
 
 The Lean files and the older notes still write $\lambda$ or $l$ for the budget, $L$ for the critical price, and $G$ for the number of cells of a grid.

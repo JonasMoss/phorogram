@@ -132,11 +132,11 @@ By the table, a grid starts to limit the bins when $r^{1/5}<N^{1/2}$, that is wh
 $$\min\bigl\{M,\;n^{4/15}M^{1/5},\;n^{2/3}\bigr\}.$$
 
 *(b) Limit on coarse grids* (Lean, [`grid_critical_count`](../lean/GridGeneral/Count.lean)). *If $M/n^{1/3}\to\nu\in(0,\infty)$ and $f>0$ almost everywhere, then in mean*
-$$\frac{m_M^\pm}M\to\int_{f'\ne0}\psi\bigl(r(x)^{-3}\bigr)\,dx,\qquad r=\nu/\theta.$$
+$$\frac{m_M^\pm}M\to\int_{f'\ne0}\chi\bigl(r(x)^{-3}\bigr)\,dx,\qquad r=\nu/\theta.$$
 
-Here $\psi(r^{-3})$ is the share of places that are used in the local model with $r$ places per natural length. So (b) is the same rule as before: count bins per natural length, and add up.
+Here $\chi(r^{-3})$ is the share of places that are used in the local model with $r$ places per natural length. So (b) is the same rule as before: count bins per natural length, and add up.
 
-* *The next range.* $\psi(u)$ is of order $u^{4/15}$ for small $u$ (Paper, AI-refereed, [grid law](../notes/grid-law.md)). This gives $n^{4/15}M^{1/5}\int\theta^{4/5}$ up to a factor. That the factor tends to a constant is a Conjecture ([what is left](../notes/micro-bridge.md)).
+* *The next range.* $\chi(u)$ is of order $u^{4/15}$ for small $u$ (Paper, AI-refereed, [grid law](../notes/grid-law.md)). This gives $n^{4/15}M^{1/5}\int\theta^{4/5}$ up to a factor. That the factor tends to a constant is a Conjecture ([what is left](../notes/micro-bridge.md)).
 * *The greatest number* has the same order for $n^{1/3}\le M\le n^{3/4}$ (Lean, [`grid_count_order`](../lean/GridH1/CountOrder.lean)) and for $M\ge Dn^2$ ([`grid_quadratic_order`](../lean/GridH1/FineUpper.lean)). In between Lean only has the upper bound of order $n^{2/3}$, for all grids at once ([`grid_sup_upper`](../lean/GridH1/FineUpper.lean)). For densities with finitely many pieces of slope bounded away from zero the order is right there too (Paper, AI-refereed, [equal heights](../notes/grid-subdivisions.md)).
 * *Zeros.* For $n^{1/3}\le M\le n^{3/4}$ isolated zeros of power $a<2$ change nothing, if near them $f$ is between multiples of $|x-z|^a$ and $\int_{|x-z|\le t}f'^2$ is at most of order $t^{2a-1}$ (Lean, [`grid_count_order_zero`](../lean/GridH1/SpotOrder.lean)). Wilder zeros can ruin the order (Paper, AI-refereed, [grid law](../notes/grid-law.md)).
 * *Near $M=n^2$* one meets the single observations, and the two counts can differ by a factor. For positive linear densities and $M/n^2\to d>0$ both have limits. They differ for small $d$, and for large $d$ they are equal and the same as for free edges (Paper, AI-refereed, [phases](../notes/grid-phase.md), [ties](../notes/grid-ties.md)).
@@ -189,7 +189,7 @@ This also says which limits are interchangeable: a grid with $r$ places acts lik
 | Loss | $C\,f/n$ | $C\,n^{-2/3}J$ | [Theorem 1 there](oracle-loss.md#1-the-least-loss) |
 | Occupied bins | $\kappa\sqrt N$ | $\kappa\,n^{2/3}\int(f\lvert f'\rvert)^{1/3}$ | Theorem 1 |
 | Bins with $k$ observations | $\kappa p_k\sqrt N$ | $\kappa p_k\,n^{2/3}\int(f\lvert f'\rvert)^{1/3}$ | Theorem 2 |
-| Bins on a grid, $r$ fixed | $r\,\psi(r^{-3})$ | $M\int\psi(r^{-3})$ | Theorem 6 |
+| Bins on a grid, $r$ fixed | $r\,\chi(r^{-3})$ | $M\int\chi(r^{-3})$ | Theorem 6 |
 | Variance of the number of bins | $vN$ | $v\,n\,P\{f'(X)\ne0\}$ | Theorem 4 |
 
 *The first two columns are a summary. The theorems carry the status.* A normal limit is proved only for the number of bins, not for the loss or on grids.

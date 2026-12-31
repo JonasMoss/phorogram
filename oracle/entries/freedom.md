@@ -49,22 +49,22 @@ $J_1$ rules when there is little freedom, $I_5$ when there is much. $I_5$ is the
 ## 1. Nats
 
 Let a description $Y$ of the partition be any random variable, computed from the sample, from $f$ and from outside randomness. Its cost is the mutual information $I(X;Y)$ with the sample, in nats. A nat is $1.44$ bits. Only the partition is charged, not the heights.
-A **menu** is a finite list of partitions fixed before the data. Choosing from a menu costs at most the logarithm of its length. So a menu is a special case.
+A **list of partitions** is finite and fixed before the data. Choosing from a list costs at most the logarithm of its length. So a list is a special case.
 
-Let $D(\nu)$ be the least limiting value of $n^{2/3}\,\mathbb E L$ with at most $\nu n^{1/3}$ nats, and $D_{\rm menu}(\nu)$ the same for menus with at most $e^{\nu n^{1/3}}$ members. Then $D\le D_{\rm menu}$.
-(Precisely: the infimum of the $R$ such that for each $\varepsilon>0$ and all large $n$, $(\nu+\varepsilon)n^{1/3}$ nats give $n^{2/3}\,\mathbb E L\le R+\varepsilon$.)
+Let $D(\nu)$ be the least limiting value of $n^{2/3}\,\mathbb E L$ with at most $\nu n^{1/3}$ nats, and $D_{\rm list}(\nu)$ the same for lists of at most $e^{\nu n^{1/3}}$ partitions. Then $D\le D_{\rm list}$.
+(Precisely: the infimum of the numbers $y$ such that for each $\varepsilon>0$ and all large $n$, $(\nu+\varepsilon)n^{1/3}$ nats give $n^{2/3}\,\mathbb E L\le y+\varepsilon$.)
 
 **Theorem 1 (the threshold)** (Lean, [`budget_iff`](../lean/Information/Main.lean) and [`sharp_budget_iff`](../lean/HaarRisk/FiniteRate.lean)). *Let $f$ not be uniform and let $b_n$ be any budgets in nats.*
 
 * *The oracle beats $C_{\rm fix}J$ by a fixed margin for all large $n$ if and only if $b_n\ge c\,n^{1/3}$ for some $c>0$ and all large $n$.*
 * *It reaches $CJ$ if and only if $b_n/n^{1/3}\to\infty$.*
 
-*Both hold for descriptions and for menus.*
+*Both hold for descriptions and for lists of partitions.*
 
 With $o(n^{1/3})$ nats the failure is also in probability: for each $\varepsilon>0$ the chance that $n^{2/3}L<C_{\rm fix}J-\varepsilon$ tends to zero (Lean, [`probability_converse`](../lean/Information.lean)).
 
 **Theorem 2 (the curve)** (Lean, [`theorem_one`](../lean/Information/Main.lean), [`sharp_rate`](../lean/Information/SharpRate.lean) and [`high_information`](../lean/HaarRisk/HighInformation.lean)).
-*Let $f$ not be uniform. Both $D$ and $D_{\rm menu}$ start at $C_{\rm fix}J$, do not increase, and tend to $CJ$.*
+*Let $f$ not be uniform. Both $D$ and $D_{\rm list}$ start at $C_{\rm fix}J$, do not increase, and tend to $CJ$.*
 
 * *Few nats.* *As $\nu\downarrow0$, both curves equal*
 $$C_{\rm fix}J-\sqrt{\tfrac89C_{\rm fix}J_1\,\nu}\,(1+o(1)).$$
@@ -86,12 +86,12 @@ So $T_1=C_{\rm fix}(\int f'^2)^{1/3}$, the value for equal bins, and $T_k\downar
 **Theorem 4 (the threshold)** (Lean, [`oracle_gap_iff`](../lean/PseudoRegular/Critical.lean)). *Let $f$ not be uniform and $k_n\ge1$. Seeing the sample lowers the expected loss of the best partition with at most $k_n$ runs by $o(n^{-2/3})$ if and only if $k_n=o(n^{1/3})$.*
 
 **Theorem 5 (the curve)** (Lean, [`critical_l1`](../lean/PseudoRegular/StageD.lean), [`supercritical_l1`](../lean/PseudoRegular/RunSuper.lean), [`capG_strictAnti`](../lean/PseudoRegular/RunFifth.lean), [`capG_tendsto_limitingC`](../lean/PseudoRegular/RunEndpoints.lean) and [`capG_tendsto_atTop`](../lean/PseudoRegular/RunDual.lean)).
-*Let $f$ not be uniform. If $k_n/n^{1/3}\to\nu>0$, then $n^{2/3}L^{(k_n)}\to R(\nu)$ in mean. $R$ is strictly decreasing, from $C_{\rm fix}J$ at $\nu\downarrow0$ to $CJ$ as $\nu\to\infty$. If $k_n/n^{1/3}\to\infty$ the limit is $CJ$.*
+*Let $f$ not be uniform. If $k_n/n^{1/3}\to\nu>0$, then $n^{2/3}L^{(k_n)}\to B_{\rm run}(\nu)$ in mean. $B_{\rm run}$ is strictly decreasing, from $C_{\rm fix}J$ at $\nu\downarrow0$ to $CJ$ as $\nu\to\infty$. If $k_n/n^{1/3}\to\infty$ the limit is $CJ$.*
 
 **Theorem 6 (the two ends)** (Lean, [`small_budget_saving`](../lean/PseudoRegular/StageG.lean) and [`stageH_large_budget`](../lean/PseudoRegular/StageH.lean)). *Let $f$ not be uniform.*
 
-* *Few runs.* *As $\nu\downarrow0$, $\;R(\nu)=C_{\rm fix}J-\sqrt{6^{-1/3}\,J_1\,\nu\log\frac1\nu}\,(1+o(1))$.*
-* *Many runs.* *If $I_5<\infty$, then as $\nu\to\infty$, $\;\nu^5(R(\nu)-CJ)\to\frac{5^5}{6^6}(c_UI_5)^6$, with a constant $c_U>0$ that does not depend on $f$.*
+* *Few runs.* *As $\nu\downarrow0$, $\;B_{\rm run}(\nu)=C_{\rm fix}J-\sqrt{6^{-1/3}\,J_1\,\nu\log\frac1\nu}\,(1+o(1))$.*
+* *Many runs.* *If $I_5<\infty$, then as $\nu\to\infty$, $\;\nu^5(B_{\rm run}(\nu)-CJ)\to\frac{5^5}{6^6}(c_UI_5)^6$, with a constant $c_U>0$ that does not depend on $f$.*
 
 The second formula is the one for [few and many bins](oracle-loss.md#2-how-many-bins-are-needed), with $c_U$ for $c_P$. So with many runs, as with many bins, the misses have the same form, and a run is worth more than a bin by a constant factor.
 Lean has $\frac12c_P<c_U<c_P$ ([`cU_strict`](../lean/PseudoRegular/StageH.lean)). The excess over $CJ$ is then smaller by the factor $(c_U/c_P)^6$, which is about $0.64$ (Simulation, [note](../notes/pseudo-ratio.md)).
@@ -120,7 +120,7 @@ for ever, however large $n$ is. In terms of the nats per cut, $s=\log(4q)$, the 
 
 Start with $[0,1]$. Each interval is left as a bin or cut at one of $q$ fixed fractions, and so on. A histogram with such a partition is a **tree histogram**. The oracle picks the best one for the sample. For halving only, $q=1$ and the fraction is 50 percent.
 
-**Theorem 8 (one constant)** (Lean, [`pattern_limit`](../lean/Patterns/Empirical.lean)). *For every finite nonempty menu of cuts there is one constant $C_S>C$ such that $n^{2/3}\,\mathbb E L\to C_SJ$ for every $f\in H^1[0,1]$, unless all pieces are powers of one number.
+**Theorem 8 (one constant)** (Lean, [`pattern_limit`](../lean/Patterns/Empirical.lean)). *For every finite nonempty set $S$ of allowed cuts there is one constant $C_S>C$ such that $n^{2/3}\,\mathbb E L\to C_SJ$ for every $f\in H^1[0,1]$, unless all pieces are powers of one number.
 A cut may have two or more pieces, with fixed proportions.*
 
 If all pieces are powers of one number, as for halving, the loss follows a continuous function that repeats itself in $\log n$ (Lean, [`pattern_profile`](../lean/Patterns/Empirical.lean)). It need not settle. For halving and $f=\alpha+cx$, $c\ne0$, it has no limit (Lean, [`linear_no_limit`](../lean/Halving/Linear.lean)).
@@ -146,7 +146,7 @@ These are from [split-constants](../notes/split-constants.md), with error bars. 
 
 The lower bound only uses that there are few trees. In the Brownian model on a long interval, take any family of partitions fixed in advance, with at most $A^N$ members with $N$ cuts, where $A\ge1$. It misses $C$ by at least $aA^{-2}$ per unit of length, up to a bounded total (Lean, [`counting_bound`](../lean/CountGap/Final.lean)).
 
-**Which fractions.** For $f$ not uniform, each new fraction lowers the loss for all large $n$. The margin in $n^{2/3}\,\mathbb E L$ is $aJ$, where $a>0$ depends only on the old and the new fractions (Lean, [`strict_price`](../lean/MenuStrict/Strict.lean)). For cuts into several pieces this can fail, if the old cuts can already make the same partitions almost everywhere. Then nothing is gained to first order. There is no middle way: the gain is zero or has a fixed margin (Lean for the limiting profiles of finite menus, [`dichotomy`](../lean/Patterns/WindowStrict.lean). The exact condition is in the [note](../notes/split-patterns.md)).
+**Which fractions.** For $f$ not uniform, each new fraction lowers the loss for all large $n$. The margin in $n^{2/3}\,\mathbb E L$ is $aJ$, where $a>0$ depends only on the old and the new fractions (Lean, [`strict_price`](../lean/MenuStrict/Strict.lean)). For cuts into several pieces this can fail, if the old cuts can already make the same partitions almost everywhere. Then nothing is gained to first order. There is no middle way: the gain is zero or has a fixed margin (Lean for the limiting profiles of finite sets of cuts, [`dichotomy`](../lean/Patterns/WindowStrict.lean). The exact condition is in the [note](../notes/split-patterns.md)).
 If all fractions with denominators up to $d_n$ are allowed, the loss tends to $CJ$ if and only if $d_n\to\infty$, for $f$ not uniform (Lean, [`rational_sharp_iff`](../lean/HaarRisk/RationalRisk.lean)).
 
 ### Pruning is worth little
@@ -158,7 +158,7 @@ Halving is a case, and so is Kakutani's scheme, which always cuts the longest in
 
 **The tree itself may cost nats.** The floor stays if the tree is chosen after the data, as long as the choice uses $o(n^{1/3})$ nats and pruning is free (Lean, [`geometry`](../lean/HaarRisk.lean)). So no balanced tree with cheap choices helps:
 
-* a menu of trees whose length has logarithm $o(n^{1/3})$ (Lean, [`menu_floor`](../lean/HaarRisk/MenuFloor.lean)), and
+* a list of trees whose length has logarithm $o(n^{1/3})$ (Lean, [`menu_floor`](../lean/HaarRisk/MenuFloor.lean)), and
 * halving with the best common shift of the whole grid (Lean, [`translated_haar`](../lean/HaarRisk/TranslatedHaar.lean)).
 
 Many small local choices do help. Fix short cells before the data, with a length suited to $f$. If each cell may stay whole, or be cut at 40 or at 60 percent, the loss falls below $C_{\rm prune}J$ (Lean, [`adaptive_separation`](../lean/HaarRisk/Aggregate.lean), for some finite rate of nats, $f$ not uniform).
@@ -167,7 +167,7 @@ Many small local choices do help. Fix short cells before the data, with a length
 
 ### Trees with few nats
 
-Now both limits at once: only cuts from a menu $S$, *and* at most $\nu n^{1/3}$ nats, pruning included. How fast does the loss fall when $\nu$ is small? For partitions of any kind the gain is $\sqrt{\frac89C_{\rm fix}J_1\nu}$, by Theorem 2. For trees it depends on how many good trees there are to choose from.
+Now both limits at once: only cuts from a finite set $S$ of fractions, *and* at most $\nu n^{1/3}$ nats, pruning included. How fast does the loss fall when $\nu$ is small? For partitions of any kind the gain is $\sqrt{\frac89C_{\rm fix}J_1\nu}$, by Theorem 2. For trees it depends on how many good trees there are to choose from.
 
 | Allowed cuts, percent | Gain at a small budget $\nu$ | Status |
 |:--|:--|:--|
@@ -177,15 +177,15 @@ Now both limits at once: only cuts from a menu $S$, *and* at most $\nu n^{1/3}$ 
 | 50, and 25, 75 | $\sqrt{\frac89C_{\rm fix}J_1\nu}$, as for all partitions | Paper, [AI-refereed](../notes/menu-arithmetic.md), repairs not refereed |
 | 50, and 40, 60 | between $\nu$ and $\nu$ times a power of $\log\frac1\nu$, up to constants | Paper, [AI-refereed](../notes/menu-arithmetic.md), repairs not refereed |
 
-In the first row $J_2=\int f^{8/3}|f'|^{2/3}$, and $\mu$ and $t_*$ depend on the fraction ([Theorem 2 there](../notes/menu-rate.md)). *Dense* means that the two pieces are not powers of one number. The last two rows show that no simple rule holds for all menus: adding 50 to 40 and 60 lowers the value at $\nu=0$ from about $0.87\,J$ to $C_{\rm fix}J$, and slows the first gain.
+In the first row $J_2=\int f^{8/3}|f'|^{2/3}$, and $\mu$ and $t_*$ depend on the fraction ([Theorem 2 there](../notes/menu-rate.md)). *Dense* means that the two pieces are not powers of one number. The last two rows show that no simple rule holds for all sets of fractions: adding 50 to 40 and 60 lowers the value at $\nu=0$ from about $0.87\,J$ to $C_{\rm fix}J$, and slows the first gain.
 
 ## The sample is enough
 
-The oracles for menus, runs and trees know $f$. Rules that see only the sample do as well to first order.
+The oracles for lists of partitions, runs and trees know $f$. Rules that see only the sample do as well to first order.
 
 * **Any class.** Pick from the class the partition whose histogram is closest to a certain cross-validated spline from the same sample. It has the loss of the oracle of that class to first order, for $f$ not uniform. The class may be any countable set of partitions fixed before the data, and may change with $n$ (Lean, [`class_data_driven`](../lean/ClassRule/Trees.lean)).
-* **Tree histograms** from a finite menu of cuts are a case (Lean, [`tree_rule`](../lean/ClassRule/Trees.lean)), and so are menus of partitions.
-* **Runs.** One rule, fitted to such a spline, has the limit $R(\nu)$ of the oracle whenever $k_n/n^{1/3}\to\nu\in(0,\infty)$. It is the same rule for every $\nu$ and every $f$ (Lean, [`attain_curve`](../lean/PseudoRegular/StageE.lean)).
+* **Tree histograms** from a finite set of cuts are a case (Lean, [`tree_rule`](../lean/ClassRule/Trees.lean)), and so are lists of partitions.
+* **Runs.** One rule, fitted to such a spline, has the limit $B_{\rm run}(\nu)$ of the oracle whenever $k_n/n^{1/3}\to\nu\in(0,\infty)$. It is the same rule for every $\nu$ and every $f$ (Lean, [`attain_curve`](../lean/PseudoRegular/StageE.lean)).
 
 [Matching the oracle from the sample](attainment.md) explains why. For small samples it is not free: at $n=2000$ the rule has $1.14$ times the loss of its oracle for halving, and $1.37$ times for 30, 50, 70 (Simulation, [table](attainment.md#2-one-pilot-for-many-partition-classes)).
 These rules know which partitions are allowed. Growing a tree from the data by CART is another matter. See [trees grown from the data](fitted-trees.md).
@@ -199,7 +199,7 @@ With $b$ nats in all, spread over $n^{1/3}$ natural lengths, the gain per natura
 
 **Many nats, many runs.** To gain the last bit, the oracle must place very short and very precise bins at rare lucky places. A limit on their number has a price $t$ per bin. The value of the best partition with price $t$ differs from $C$ by a multiple of $t^{5/6}$, and this turns into a miss of order $\nu^{-5}$ for a budget $\nu$.
 
-**One constant for a menu of cuts.** Near a point the problem looks the same at each scale, apart from the length of the interval. Cutting multiplies this length by the pieces. If the logarithms of the pieces are not all multiples of one number, a long tree visits all lengths evenly, and the length of the first interval is forgotten. If they are, it is remembered for ever, and $n$ plays the role of that length.
+**One constant for a set of cuts.** Near a point the problem looks the same at each scale, apart from the length of the interval. Cutting multiplies this length by the pieces. If the logarithms of the pieces are not all multiples of one number, a long tree visits all lengths evenly, and the length of the first interval is forgotten. If they are, it is remembered for ever, and $n$ plays the role of that length.
 
 **The floor for pruning.** In a fixed tree every interval has a definite length and a definite noise. Pruning can only weigh, at each cut, the bias it removes against one squared normal variable. A bound for each cut, with a potential that sums along the tree, gives $C_{\rm fix}\,\mathbb E|Z|^{4/3}$. Trees that cost few nats cannot change the law of these variables by much.
 
@@ -219,11 +219,11 @@ With $b$ nats in all, spread over $n^{1/3}$ natural lengths, the gain per natura
 
 ## Open
 
-* Is $D=D_{\rm menu}$ at every rate? The two agree at both ends, to first order for few nats and in order for many.
+* Is $D=D_{\rm list}$ at every rate? The two agree at both ends, to first order for few nats and in order for many.
 * How fast does the cost of $q$ fractions fall, between $q^{-2}$ and $q^{-1/2}$? The simulations suggest $q^{-1}$. Which $q$ fractions are best?
 * Does any balanced fixed tree reach $0.686$? That 50 percent is the best single fraction is also only read off the numbers.
 * Is the best shifted halving grid better than a fixed one in the limit?
-* The gain of trees with few nats, for a general menu.
+* The gain of trees with few nats, for a general set of fractions.
 
 ## Earlier work
 

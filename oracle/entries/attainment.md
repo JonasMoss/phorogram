@@ -106,7 +106,7 @@ $$
 For nonuniform $f$ the ratio of these risks tends to one. The error bound is independent of the class.
 Indeed the comparison in section 1 uses only competitors in the class, and the free risk bounds the
 denominator from below. In an enumeration take the first sufficiently close fit. This covers recursive partitions
-with any fixed nonempty finite menu of split patterns ([`tree_rule`](../lean/ClassRule/Trees.lean)).
+with any fixed nonempty finite set of split patterns ([`tree_rule`](../lean/ClassRule/Trees.lean)).
 
 At real sample sizes the oracle's risk is reached slowly, and more slowly for larger classes. **Simulation**
 ([data](../sim/haar_adaptive/scaling.csv), rows `Truth` and `SplineWide`): mean loss of the rule divided by that of the oracle of the same
@@ -419,7 +419,7 @@ used only eight samples. The program uses numerical integration and a restricted
 * Can a rule with the bounded variation guarantee bring the excess down appreciably at jumps in this
   range of sample sizes?
 * What is the best uniform excess on small $H^1$ balls as the radius shrinks?
-* How fast can one compute the best tree from a menu other than halving? The nodes of different trees rarely coincide. Rounding the cuts
+* How fast can one compute the best tree from a set of fractions other than halving? The nodes of different trees rarely coincide. Rounding the cuts
   to $M$ cells leaves at most $M^2$ nodes, but the limit theorem with rounded cuts is not proved.
 * How far can the grid count comparison of section 4 extend without further hypotheses on the lattice problem?
 

@@ -68,7 +68,7 @@ Call a rule **scale-free** if its law in natural lengths is the same at every $x
 
 **For squared error, no.** Each natural length weighs $f/n$, so bins should go where $f$ is large.
 
-* With a limited number of free bins the best $r$ is $P'(t/f)$ (Lean, [`share_attains`](../lean/EdgePlaces/Share.lean)). $P$ is concave, so $r$ does not fall where $f$ is larger. With many bins it grows like $f^{1/6}$. For menus a constant $r$ is never best (Lean, [`equal_not_best`](../lean/EdgePlaces/Short.lean)).
+* With a limited number of free bins the best $r$ is $P'(t/f)$ (Lean, [`share_attains`](../lean/EdgePlaces/Share.lean)). $P$ is concave, so $r$ does not fall where $f$ is larger. With many bins it grows like $f^{1/6}$. For allowed edges a constant $r$ is never best (Lean, [`equal_not_best`](../lean/EdgePlaces/Short.lean)).
 * If all bins are fixed and their number is free, a constant $r=6^{-1/3}$ is best (Lean, [`only_kogure`](../lean/FixedPlaces/Main.lean), among placements bounded below).
 * The mistake is small for free bins: at most about 2 percent at $r=1.33$ for three densities (Simulation).
 
@@ -79,7 +79,7 @@ $$\int\theta E(r)\ge\Theta P(s)-s\int\theta r\ge\Theta P(s)-s\nu .$$
 The supremum of the right side over $s$ is $\Theta E(\nu/\Theta)$. The left side is defined, since $E\ge P(0)=C>0$. It may be infinite, as $E(0)=\infty$. $\square$
 
 By Jensen's inequality the same holds in the formula (**Paper**, checked by a second AI agent) for every convex curve $\psi$ that does not increase, such as the excess $r^{-p}$. If $\psi$ increases somewhere, it holds when the whole budget must be used. For bins fixed before the data $\psi=r+\frac1{12r^2}$ is least at $6^{-1/3}$, so the best is $r=\min\{\nu/\Theta,6^{-1/3}\}$ everywhere.
-So in every row of [the lemma](../entries/oracle-loss.md#where-the-edges-go) the best density of edges becomes $\theta/\Theta$. For menus of a given length this is open, since $\varphi$ is not known to be convex, or even to decrease.
+So in every row of [the lemma](../entries/oracle-loss.md#where-the-edges-go) the best density of edges becomes $\theta/\Theta$. For a given number of allowed edges this is open, since $\varphi$ is not known to be convex, or even to decrease.
 
 For the likelihood loss, that the formula is the limit for samples is a **Conjecture**. Two cases are known, both for twice the Kullback–Leibler loss. The heights are mixed with a uniform density of weight $\frac1n$, in the second case only if a bin is empty. In both cases every natural length has the weight one.
 
@@ -113,7 +113,7 @@ For the fit with a price and for CART, $g=\ell/w$, and the least width $w$ must 
   | Resource | Loss if there is less than order one | Lean |
   |:--|:--|:--|
   | [Bins](../entries/oracle-loss.md#2-how-many-bins-are-needed) | larger order than $n^{-2/3}$ | [`threshold_iff`](../lean/Threshold/Final.lean) |
-  | [Allowed edges](../entries/oracle-loss.md#3-allowed-edges-fixed-before-the-data), if well placed, as on an equal grid | larger order than $n^{-2/3}$ | [`menu_excess`](../lean/MenuOrder/Main.lean) for every menu, [`grid_upper`](../lean/MenuOrder/Upper.lean) for the grid |
+  | [Allowed edges](../entries/oracle-loss.md#3-allowed-edges-fixed-before-the-data), if well placed, as on an equal grid | larger order than $n^{-2/3}$ | [`menu_excess`](../lean/MenuOrder/Main.lean) for every set, [`grid_upper`](../lean/MenuOrder/Upper.lean) for the grid |
   | [Changes of bin width](../entries/freedom.md#2-runs), if their number tends to infinity | $C_{\rm fix}$, as without the sample | [`oracle_gap_iff`](../lean/PseudoRegular/Critical.lean), [`capG_strictAnti`](../lean/PseudoRegular/RunFifth.lean), [`supercritical_l1`](../lean/PseudoRegular/RunSuper.lean) |
   | [Information about the sample](../entries/freedom.md#1-nats), in nats | $C_{\rm fix}$ | [`budget_iff`](../lean/Information/Main.lean), [`sharp_budget_iff`](../lean/HaarRisk/FiniteRate.lean) |
 
