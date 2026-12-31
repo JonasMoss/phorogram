@@ -108,7 +108,7 @@ $f\in H^1[0,1]$ that is not uniform. The best number is the one with the least m
 * *What is expected* (Paper, conditional, a sketch that rests on [two](../notes/greedy-risk.md) [drafts](../notes/greedy-entrance-audit.md) that have not been refereed in full). In the local model, the cost per length from a start of length $2^{j+s}$ tends to a continuous function $P(s)$ of period one as $j\to\infty$. For tame $f$ whose noiseless cuts are unique and regular,
   $n^{2/3}\mathbb E L$ is $\int(f|f'|)^{2/3}P$ up to $o(1)$, with a phase that depends on $x$ and $\log_2n$ ([Theorem 3](../notes/greedy-one-bin.md#3-the-formula-with-a-phase)). If $P$ is constant, all these densities share one constant.
 * *What is seen* (Simulation, [data](../notes/greedy-profile-constancy.md#3-numbers)). The first harmonic of $P$ is at most $2.9\cdot10^{-5}$ with 95 percent confidence, for starts of length 1024 to 2048 on a mesh of 1024 cells per unit. That is a ten-thousandth of the mean, but it does not prove that $P$ is constant.
-* *A warning* (Computer-assisted, not refereed, [proof](../notes/greedy-period.md#a-nearby-rule-with-genuine-periodicity)). Let the only allowed cut be the middle, used if it helps. In the local model this rule does have a wave, of height at least $0.0035$ around a mean of $0.722$.
+* *A warning* (**Lean**, [`midpoint_wave`](../lean/RandomCuts/Wave.lean), [proof](../notes/greedy-period.md#a-nearby-rule-with-genuine-periodicity)). Let the only allowed cut be the middle, used if it helps. In the local model this rule does have a wave. Its cost per length tends to at least $0.72379$ along the lengths $16\cdot2^j$ and to at most $0.7203$ along $21\cdot2^j$, and these limits differ by at least $0.0035$. No human has read this.
 
 **Averages converge** (Paper, conditional on the same drafts, [section 4](../notes/greedy-one-bin.md#4-is-there-one-constant)). The average of $n^{2/3}\mathbb E L$ over $N\le n<8N$ with weights $\frac1n$ tends to $J\int_0^1P$.
 
@@ -164,11 +164,13 @@ The path is a Brownian motion, and the candidates of all bins are independent of
 
 The next theorem carries the constant over to samples.
 
-**Theorem 5** (Paper, AI-refereed, the repairs were not read again). *Fix $M\ge1$. There is a universal constant $C_M$ such that $n^{2/3}\mathbb E L\to C_MJ$ in the following cases.*
+**Theorem 5** (case 1 **Lean**, [`random_cuts_samples`](../lean/RandomCuts/Starting.lean); cases 2 and 3 Paper, AI-refereed, the repairs were not read again). *Fix $M\ge1$. There is a universal constant $C_M$ such that $n^{2/3}\mathbb E L\to C_MJ$ in the following cases. It is the constant of the local model above.*
 
 1. *Greedy splitting starts from equal bins of width of order $A_nn^{-1/3}$, where $A_n\to\infty$ slowly enough, depending on $f$. Here $f$ is any density in $H^1[0,1]$ ([Theorem B](../notes/random-candidates-samples.md#2-theorem-b)).*
 2. *It starts from one bin, $f\in H^1[0,1]$ is monotone, and $|f'|$ is bounded away from zero ([Theorem E](../notes/random-candidates-monotone.md)).*
 3. *It starts from one bin, $f\in C^2[0,1]$, $f''\ne0$ wherever $f'=0$, and $M\ge5$. For $M\ge2$ this holds if in addition finitely many numbers computed from $f$ do not coincide ([Theorem F](../notes/random-candidates-bumps.md)).*
+
+In Lean case 1 starts from $k_n$ equal bins. There is a sequence $a_n\to\infty$, depending on $f$ and $M$, such that the limit holds whenever $n^{1/3}/k_n\to\infty$ and $n^{1/3}/k_n\le a_n$ from some $n$ on. [`random_cuts_uniform`](../lean/RandomCuts/Starting.lean) is the version that is uniform in $k$. The loss there is the limit over the rounds of splitting. An example is [$f=\frac12+x$](../lean/RandomCuts/StartingCheck.lean). No human has read this.
 
 **When it gets stuck.** From one bin, $n^{2/3}\mathbb E L\to\infty$ in these cases:
 
@@ -191,7 +193,7 @@ That best fit can be [computed directly](attainment.md#3-a-linear-time-fit), and
 * Is $P$ constant? A proof needs an identity that nobody has found.
 * Does greedy splitting with all cuts from one bin have the rate for every density in $H^1[0,1]$? No counterexample is known. Not covered are critical points of infinite order, and infinitely many flat stretches.
 * Is there a proved upper bound for the constant below $0.8255$?
-* For random candidates Lean has the constant in the local model and the two cases of getting stuck above, but no limit for samples.
+* For random candidates Lean has the constant in the local model, the limit for samples from many equal bins, and the two cases of getting stuck above. The limits from one bin (cases 2 and 3 of Theorem 5) are not in Lean.
 
 ## Earlier work
 

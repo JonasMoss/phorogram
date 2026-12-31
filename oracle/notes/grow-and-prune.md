@@ -2,7 +2,7 @@
 
 *Part of [Why CART fails and greedy splitting works](cart.md), which has the results in short.*
 
-*By an AI agent. **Paper**, [refereed](../reviews/greedy-one-bin-referee.md) by another AI agent. No human has checked it. In Lean are only the last claim of Theorem 5(b) and (4) as a maximum over trees. The numbers are quick simulations for this note ([code](../sim/cart/theory.cpp)), with standard errors in brackets. [Separate simulations](../sim/cart/README.md) agree with them.*
+*By an AI agent. **Paper**, [refereed](../reviews/greedy-one-bin-referee.md) by another AI agent. No human has checked it. In Lean are Theorem 2, the inequality $C_M^{\rm prune}>C_*$ of Theorem 3, the last claim of Theorem 5(b), and (4) as a maximum over trees. The numbers are quick simulations for this note ([code](../sim/cart/theory.cpp)), with standard errors in brackets. [Separate simulations](../sim/cart/README.md) agree with them.*
 
 CART grows a tree that is too large and then prunes it. Is the pruning the problem, or the cuts? We prove that the best pruning, with $f$ known, has one limiting constant, that this constant is strictly worse than that of the best partition, and that pruning by a price per bin needs a much higher price than stopping early does.
 
@@ -103,6 +103,11 @@ For $\epsilon<\frac12|e_1-e_2|$ and small $v$ this is negative, also after addin
 *Longer intervals.* Use induction on the depth of the trees, as in Lemma 3 of [the note on samples](random-candidates-samples.md). A tree stops or uses one of the $M$ candidates, and $K_\infty(I)\le K_\infty(I_1)+K_\infty(I_2)$. The pieces are independent given the cut. So for uniform $p$
 $$\varphi(l)\le E\,e^{-\theta(c(I)-K_\infty(I))}+M\,E\,\varphi(pl)\varphi(ql).$$
 As $c(I)-K_\infty(I)\ge(\frac{l^3}{16}-Z^2)^+$ for the midpoint, the first term is at most $e^{-\theta l^3/32}+2e^{-l^3/64}\le\frac k4e^{-l/r}$ for $r$ and $\theta$ large. If both pieces are at least $r$ long, the product is at most $k^2e^{-l/r}$. If one is shorter, with probability at most $\frac{2r}l\le\frac2\rho$, bound its factor by one. The product is then at most $ke\,e^{-l/r}$. The sum is at most $(\frac k4+Mk^2+\frac{2M}\rho ke)e^{-l/r}\le ke^{-l/r}$. (Depth-limited trees cost more than $K_M$, so the bound on $[r,R]$ holds for them, and the limit in the depth is monotone.) $\square$
+
+**Lean.** [`prune_constant`](../lean/RandomCuts/PruneMain.lean) is Theorem 2 together with $C_M^{\rm prune}>C_*$. That $C_M^{\rm opt}>C_*$ for the best tree from the candidates is not in Lean. Two steps differ from the proofs above.
+
+* *Lemma 1.* No competitor is built. The cost is at most that of the two pieces, whichever candidate was taken. So $E\,K(l)^n\le M\,E(\|K(pl)\|_n+\|K(ql)\|_n)^n$ for a uniform $p$. For $a>1$ and large $n$ the factor $M\,E(p^a+q^a)^n$ is below one, which gives $\|K(l)\|_n\le Cl^a$ ([`mom_growth`](../lean/RandomCuts/Growth.lean)). With $\Pr(B)\le Cl^{-9/8}$ and Hölder's inequality, $l\,\varepsilon(l)=O(l^{-1/32})$ ([`prune_error`](../lean/RandomCuts/PruneLimit.lean)).
+* *Theorem 3.* A knot forced at $m$ costs at least a constant in the mean, uniformly in $m>1$, because the path has a high point at $m$ with positive probability ([`best_double`](../lean/RandomCuts/Share.lean)). So $E\,K_\infty(l)\ge C_*l+c$ ([`best_excess`](../lean/RandomCuts/Share.lean)). By (1) with an error that tends to zero, the excess $lV_M(l)-C_*l$ nearly doubles with every cut, so it grows in proportion to $l$. Lemma 2 is not needed.
 
 $\gamma_M$ comes from a compactness argument and says nothing about the size. For the size see section 6.
 
