@@ -465,6 +465,11 @@ srcDir = "oracle/lean"
 globs = ["RmgGap.+"]
 
 [[lean_lib]]
+name = "ShortBins"
+srcDir = "oracle/lean"
+globs = ["ShortBins.+"]
+
+[[lean_lib]]
 name = "DeepCut"
 srcDir = "oracle/lean"
 globs = ["DeepCut.+"]
