@@ -7,7 +7,7 @@ floor for keep-or-drop estimators. -/
 open MeasureTheory Set Filter
 open scoped ENNReal Topology
 noncomputable section
-public section
+@[expose] public section
 namespace OracleCount.HaarRisk
 open Information GeneralPilot
 
