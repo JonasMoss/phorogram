@@ -74,14 +74,14 @@ theorem summand_le {n S : ℝ} (hn : 0 < n) (hS : 0 ≤ S) {k b : ℕ} (hb : b �
   rw [e, add_div, add_mul]
   gcongr
 
-theorem potential_mean (hD : Dens f g) {F B : ℝ} (hF : ∀ x, f x ≤ F) (hB : 0 < B) :
+theorem potential_mean (hD : Dens f g) {F B : ℝ} (hF : ∀ x ∈ Icc (0:ℝ) 1, f x ≤ F) (hB : 0 < B) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 2 ≤ n → ∀ j : ℕ, (2:ℝ)^j ≤ B * n →
       ∃ P : (Fin n → ℝ) → ℝ, Measurable P ∧ (∀ X, 0 ≤ P X) ∧ Integrable P (iidLaw (densLaw f) n) ∧
         (∫ X, P X ∂iidLaw (densLaw f) n) ≤ C * 2^j / n ∧
         ∀ᵐ X ∂iidLaw (densLaw f) n, ∃ A : ℝ → ℝ, Monotone A ∧
           Pays f (List.ofFn X) (1/2^(j+1)) A ∧ A 1 - A 0 ≤ P X := by
   obtain ⟨M, hM, h⟩ := window_cuts
-  have hF0 : 0 ≤ F := (hD.nonneg 0).trans (hF 0)
+  have hF0 : 0 ≤ F := (hD.nonneg 0).trans (hF 0 ⟨le_rfl, zero_le_one⟩)
   set S := M * (2*F+B)^2 with hSdef
   have hS : 0 ≤ S := by positivity
   refine ⟨48*(4+12*S), by positivity, fun n hn j hj => ?_⟩
@@ -109,7 +109,8 @@ theorem potential_mean (hD : Dens f g) {F B : ℝ} (hF : ∀ x, f x ≤ F) (hB :
         have h1 : prim f (min 1 (((i:ℝ)+2)/2^k)) - prim f (i/2^k) ≤ F * (2/2^k) := by
           rw [prim_sub hD.cont]
           have := intervalIntegral.integral_mono_on (μ := volume) hpq (hD.cont.intervalIntegrable _ _)
-            intervalIntegrable_const (fun x _ => hF x)
+            intervalIntegrable_const (fun x hx => hF x
+              ⟨(by positivity : (0:ℝ) ≤ i/2^k).trans hx.1, hx.2.trans (min_le_left _ _)⟩)
           rw [intervalIntegral.integral_const, smul_eq_mul, mul_comm] at this
           refine this.trans (mul_le_mul_of_nonneg_left ?_ hF0)
           have h2 := min_le_right 1 (((i:ℝ)+2)/2^k)
