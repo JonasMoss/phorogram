@@ -13,7 +13,8 @@ import Mathlib.Tactic
 /-! Audit of short claims in the entries: a constant added to a pilot, the gap with fixed cuts,
 the likelihood loss with an empty bin, the two ends of the curve E(r), the limit on the number of
 bins, the numbers t₂ and t₄ for prices, the loss at a width and a price for a line, and the size of
-nearly best menus. Run with
+nearly best menus. `AllCutsCheck.lean` has greedy
+splitting with all cuts on offer. Run with
 `lake env lean oracle/lean/SmallClaimsCheck.lean`. The examples use the density 1/2 + x. -/
 
 open MeasureTheory Set
