@@ -542,3 +542,8 @@ globs = ["SmallClaims.+"]
 name = "BiasShare"
 srcDir = "oracle/lean"
 globs = ["BiasShare.+"]
+
+[[lean_lib]]
+name = "SecondSample"
+srcDir = "oracle/lean"
+globs = ["SecondSample.+"]

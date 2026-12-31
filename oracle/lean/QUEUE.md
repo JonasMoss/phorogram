@@ -12,7 +12,7 @@ IDs starting with B, T, G, C, A, W and S stand for the entries. L is for claims 
 
 **The rule.** Every claim in the entries should be in Lean in the end, except perhaps bounds that rest on large numerical searches. When a row is done, delete it here and put the declaration in the entry. When a row turns out to be wrong or much harder, say so here.
 
-**Running now.** C6 and A3; B6 and B9; S3 to S5; L24, L11, L22 and L21. Done so far: 12 claims from the audit, most of Z7, A5, T10, C8, B6 and B9 on part of the range, S1, A4, S2 for piecewise Lipschitz $f'$, W6, W7 for samples, C5, T7c, T2, T13 up to three numerical bounds, G6, most of G7, W3, W10, T7b, T12, T6, C4, B8, B12, most of B13, T9, G12, case 1 of G10 and case 2 for linear densities, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F3 for a unique regular optimum, F7, B1, G3, C2, B2, W2 and A1.
+**Running now.** C6 and A3; B6 and B9; S3 to S5; L11, L22 and L21. Done so far: 13 claims from the audit, most of Z7, A5, T10, C8, B6 and B9 on part of the range, S1, A4, S2 for piecewise Lipschitz $f'$, W6, W7 for samples, C5, T7c, T2, T13 up to three numerical bounds, G6, most of G7, W3, W10, T7b, T12, T6, C4, B8, B12, most of B13, T9, G12, case 1 of G10 and case 2 for linear densities, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F3 for a unique regular optimum, F7, B1, G3, C2, B2, W2 and A1.
 
 ## Shared machinery
 
@@ -46,7 +46,6 @@ The first list is done. New small rows go here.
 | L21 | [width-and-price](../entries/width-and-price.md) §1, "The minimum itself" | At every price $P$ has a continuous derivative in the width, with conditions at a minimum. | [`risk_free`](BestWidth/Identity.lean) (price zero) | [Proof](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives). | M | none |
 | L22 | [width-and-price](../entries/width-and-price.md) §3, "Below the jump" | The limits in probability and for the number of bins. | [`below_full`](PriceSides/BelowMass.lean) in mean | [Proof](../notes/critical-global.md). | M | none |
 | L23 | [width-and-price](../entries/width-and-price.md) §3, "Why the positive floor matters" | The stated price also fails for other polynomial densities and powers. | [`price_fails`](NearZero/Price.lean) for $2x$ | [Proof](../notes/critical-optimum.md#counterexample-for-polynomial-densities), checked for $2x$ only. **May be dropped**: one counterexample is enough. | M | none |
-| L24 | [width-and-price](../entries/width-and-price.md) §4 | Dropping cuts with a second sample brings the logarithm back. | [`drop_cuts`](DropCuts/Main.lean) | [Proof](../notes/drop-cuts.md). | M | none |
 | L25 | [greedy](../entries/greedy.md) §5, "Many candidates" | $C_M\to\int_0^1P$. | [`random_cuts_constant`](RandomCuts/Main.lean) | Rests on the two drafts of G8. | XL | G8 |
 
 ## Group 2: next

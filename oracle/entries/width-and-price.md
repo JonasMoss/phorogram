@@ -337,7 +337,10 @@ $\varepsilon$ of $\kappa$ with probability at least $1-\varepsilon$ (Lean, [`bes
 drops single cuts does better: from the exact fit at any price up to $\frac12\Lambda+b\log\Lambda$, $b<\frac32$, it gets the constant of the best partition, because the cuts are dense there. Precisely, the
 least loss per unit of length after dropping tends to that constant, in the mean and in probability, as first the length grows and then $\delta\to0$ (Lean, [`drop_cuts`](../lean/DropCuts/Main.lean),
 [`drop_cuts_prob`](../lean/DropCuts/Main.lean), [idea](../notes/drop-cuts.md)).
-Dropping them with a second sample brings the logarithm back (Paper, checked by a second AI agent, [proof](../notes/drop-cuts.md)).
+Dropping them with a second sample brings the logarithm back. Fit the first sample at the price $\lambda=\rho\Lambda$ with $0\le\rho<\frac12$, and for each $m$ take the $m$ bins from these cuts that fit the second sample best. With
+probability at least $1-\varepsilon$, for small $\delta$ and then large lengths, the loss per unit of length is at least $\frac1{40}\bigl((\frac12-\rho)\Lambda\bigr)^{2/3}$ for every $m$ at once (Lean, [`second_sample_ratio`](../lean/SecondSample/Main.lean)).
+For $\lambda\le\frac12\Lambda+b\log\Lambda$ with $b<\frac32$ it still exceeds every fixed bound (Lean, [`second_sample_unbounded`](../lean/SecondSample/Main.lean)).
+The first sample leaves so many cuts that some pair of them has much new noise between it, near almost every place. The best fit takes these pairs. The exact constant is $\kappa|2\rho-1|^{2/3}$ for $0\le\rho\le1$ (Paper, checked by a second AI agent, [Theorem 2](../notes/drop-cuts.md#1-statements)).
 
 ### 5. Fewer partitions
 
