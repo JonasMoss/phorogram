@@ -122,6 +122,31 @@ theorem Profile.curveAt_price (p s : ℝ) (hq : |q| ≤ 1/2) {J : ℕ} (hJ : 0 <
     intervalIntegrable_const] at h
   simpa [curveAt] using h
 
+/-- A price between -P₀ and A is close to one of the prices A, A - r, ..., A - m r = -P₀. -/
+theorem Profile.ladder_top {J m : ℕ} {A P₀ r σ z s x ε : ℝ} (hJ : 0 < J) (hr : 0 ≤ r) (hrσ : r ≤ σ)
+    (hlast : A - m*r = -P₀) (hz : |z| ≤ 1) (s2 : -P₀ ≤ s) (s1 : s ≤ A)
+    (hmax : ∀ t ≤ m, curveAt θ F (A-(t:ℝ)*r) 0 J - (A-t*r)*z ≤ x) (hε : 2*σ ≤ ε) :
+    curveAt θ F s 0 J - s*z ≤ x + ε := by
+  obtain ⟨t, ht, t1, t2⟩ : ∃ t ≤ m, (t:ℝ)*r ≤ A-s ∧ A-s ≤ (t+1)*r := by
+    rcases hr.eq_or_lt with h0 | hr0
+    · subst h0
+      exact ⟨0, Nat.zero_le _, by simp; linarith, by simp at hlast ⊢; linarith⟩
+    have t0 : 0 ≤ (A-s)/r := div_nonneg (by linarith) hr
+    have t1 : (⌊(A-s)/r⌋₊:ℝ)*r ≤ A-s := by
+      rw [← le_div_iff₀ hr0]; exact Nat.floor_le t0
+    refine ⟨⌊(A-s)/r⌋₊, ?_, t1, ?_⟩
+    · have : (⌊(A-s)/r⌋₊:ℝ)*r ≤ m*r := by linarith
+      exact_mod_cast le_of_mul_le_mul_right this hr0
+    · rw [← div_le_iff₀ hr0]; exact (Nat.lt_floor_add_one _).le
+  have t4 : |s-(A-t*r)| ≤ σ := by rw [abs_le]; constructor <;> linarith
+  have u1 := P.curveAt_price (q := 0) s (A-t*r) (by norm_num) hJ
+  have u3 : (A-t*r-s)*z ≤ σ := by
+    refine (le_abs_self _).trans ?_
+    rw [abs_mul, abs_sub_comm]
+    calc _ ≤ σ*1 := mul_le_mul t4 hz (abs_nonneg _) (hr.trans hrσ)
+      _ = σ := mul_one _
+  linarith [hmax t ht]
+
 /-- The price in `Profile.top_price` can be taken as large as wanted. -/
 theorem Profile.top_large {δ : ℝ} (hδ : 0 < δ) (p₀ : ℝ) :
     ∃ A, 0 < A ∧ p₀ ≤ A ∧ curve θ F A 0 - curve θ F 0 0 + 3 ≤ A*δ := by
@@ -153,12 +178,27 @@ end
 
 /-- What D and S are. For z in [-1,1] there is a price p at which S is the value of the block curve
 less p z, up to ε q, against all prices between p and p₀, and D is the slope of the curve there in the
-weight of the loss, over [0,q]. The blocks can have a length J divisible by L. -/
+weight of the loss, over [0,q]. The blocks can have a length J divisible by L. The last part compares the
+block curve with its limit `curve`, up to ε q. There S is as good as every price up to p₀. -/
 def Dual (θ F : ℝ → ℝ) (D S : ℝ → ℝ) (L : ℕ) (p₀ ε : ℝ) : Prop := ∃ J : ℕ, 0 < J ∧ L ∣ J ∧
   ∀ z, |z| ≤ 1 → ∃ p q, 0 < q ∧ q ≤ 1/8 ∧ S z = curveAt θ F p 0 J - p*z ∧
     D z = (curveAt θ F p q J - curveAt θ F p 0 J)/q ∧
-    ∀ s ∈ uIcc p p₀, curveAt θ F s 0 J - s*z ≤ S z + ε*q
+    (∀ s ∈ uIcc p p₀, curveAt θ F s 0 J - s*z ≤ S z + ε*q) ∧
+    q ≤ ε ∧ (∀ s, |s| ≤ p₀ → curve θ F s 0 - s*z ≤ S z + ε*q) ∧
+    curveAt θ F p 0 J ≤ curve θ F p 0 + ε*q ∧ curveAt θ F p q J ≤ curve θ F p q + ε*q ∧
+    2*curve θ F p 0 - curve θ F p q - curve θ F p (-q) ≤ ε*q
 
+theorem Dual.mono {θ F D S : ℝ → ℝ} {L : ℕ} {p₀ ε ε' : ℝ} (H : Dual θ F D S L p₀ ε) (h : ε ≤ ε') :
+    Dual θ F D S L p₀ ε' := by
+  obtain ⟨J, hJ, hL, H⟩ := H
+  refine ⟨J, hJ, hL, fun z hz => ?_⟩
+  obtain ⟨p, q, q0, q1, a1, a2, a3, a4, a5, a6, a7, a8⟩ := H z hz
+  have e : ε*q ≤ ε'*q := by gcongr
+  exact ⟨p, q, q0, q1, a1, a2, fun s hs => (a3 s hs).trans (by linarith), a4.trans h,
+    fun s hs => (a5 s hs).trans (by linarith), a6.trans (by linarith), a7.trans (by linarith),
+    a8.trans e⟩
+
+set_option maxHeartbeats 400000 in
 /-- **Loss and score settle.** The functions D and S are the same for finitely many sequences of
 least widths with the same limit of n^(1/3) w, and they are read off a block curve. -/
 theorem settle_dual {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
@@ -195,7 +235,9 @@ theorem settle_dual {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x �
   have h00 : |(0:ℝ)| ≤ 1/2 := by norm_num
   have hη' : |η| ≤ 1/2 := by rw [abs_of_pos η0]; linarith
   have hη'' : |-η| ≤ 1/2 := by rwa [abs_neg]
-  obtain ⟨P₀, hP0, hpack⟩ := P.curve_packed h00 hσ
+  obtain ⟨P₁, hP1, hpack⟩ := P.curve_packed h00 hσ
+  let P₀ := max P₁ p₀
+  have hP0 : 0 ≤ P₀ := hP1.trans (le_max_left _ _)
   -- the prices A, A - r, ..., -P₀
   obtain ⟨m, hm⟩ := exists_nat_gt ((A+P₀)/σ)
   have hm0 : (0:ℝ) < m := lt_of_le_of_lt (by positivity) hm
@@ -237,12 +279,17 @@ theorem settle_dual {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x �
     (Finset.eventually_all _).mpr fun t _ => ((P.curveAt_tendsto (A-t*r) h00).eventually
       (gt_mem_nhds (show _ < curve (sl f c) (ext f) (A-t*r) 0 + σ by linarith))).mono
         fun J hJ => hJ.le
+  have hlim' : ∀ᶠ J : ℕ in atTop, ∀ t ∈ Finset.range (m+1),
+      curveAt (sl f c) (ext f) (A-t*r) η J ≤ curve (sl f c) (ext f) (A-t*r) η + σ :=
+    (Finset.eventually_all _).mpr fun t _ => ((P.curveAt_tendsto (A-t*r) hη').eventually
+      (gt_mem_nhds (show _ < curve (sl f c) (ext f) (A-t*r) η + σ by linarith))).mono
+        fun J hJ => hJ.le
   obtain ⟨N, hN⟩ := exists_nat_ge (7*B/σ)
-  obtain ⟨T, hT⟩ := (hlim.and ((eventually_ge_atTop J₀).and
+  obtain ⟨T, hT⟩ := ((hlim.and hlim').and ((eventually_ge_atTop J₀).and
     (eventually_ge_atTop (N+1)))).exists_forall_of_atTop
   have hTL : T ≤ L*(T+1) := by nlinarith
   obtain ⟨J, hJT, hLJ⟩ : ∃ J, T ≤ J ∧ L ∣ J := ⟨L*(T+1), hTL, Dvd.intro _ rfl⟩
-  obtain ⟨hJl, hJ0, hJN⟩ := hT J hJT
+  obtain ⟨⟨hJl, hJl'⟩, hJ0, hJN⟩ := hT J hJT
   have hJp : 0 < J := by omega
   have hJ' : (0:ℝ) < J := by exact_mod_cast hJp
   have hJB : 7*B/J ≤ σ := by
@@ -259,9 +306,18 @@ theorem settle_dual {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x �
     exact ⟨j, by have := Finset.mem_range.mp hj; omega,
       fun t ht => hj' t (Finset.mem_range.mpr (by omega))⟩
   choose j hj hjmax using hmax
+  have σε : 2*σ ≤ ε*η := by
+    have : e*η ≤ ε*η := by gcongr; simp only [e]; linarith
+    linarith [mul_pos he η0]
+  have ηε : η ≤ ε := by
+    have := η1.trans (min_le_left _ _)
+    simp only [e] at this; linarith
+  have top : ∀ z : ℝ, |z| ≤ 1 → ∀ s, -P₀ ≤ s → s ≤ A →
+      curveAt (sl f c) (ext f) s 0 J - s*z ≤ a (j z) - (A-(j z)*r)*z + ε*η :=
+    fun z hz s s2 s1 => P.ladder_top hJp hr hrσ hlast hz s2 s1 (hjmax z) (by linarith)
   refine ⟨fun z => (u (j z) - a (j z))/η, fun z => a (j z) - (A-(j z)*r)*z, σ, σ/B, hσ,
-    by positivity, ?_, ⟨J, hJp, hLJ, fun z hz => ⟨A-(j z)*r, η, η0, η2, rfl, rfl, fun s hs => ?_⟩⟩,
-    fun i => ?_⟩
+    by positivity, ?_, ⟨J, hJp, hLJ, fun z hz => ⟨A-(j z)*r, η, η0, η2, rfl, rfl, fun s hs => ?_,
+      ηε, fun s hs => ?_, ?_, ?_, ?_⟩⟩, fun i => ?_⟩
   · refine ⟨∑ t ∈ Finset.range (m+1), |a t| + B*2, fun z hz => ?_⟩
     have h1 : |a (j z)| ≤ ∑ t ∈ Finset.range (m+1), |a t| :=
       Finset.single_le_sum (f := fun t => |a t|) (fun t _ => abs_nonneg _)
@@ -269,35 +325,23 @@ theorem settle_dual {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x �
     refine (abs_sub _ _).trans (add_le_add h1 ?_)
     rw [abs_mul]
     exact mul_le_mul (hB _ (hj z)) hz (abs_nonneg _) (by linarith)
-  · -- a price between p₀ and a price of the list is close to a price of the list
-    have q1 : A-(j z)*r ≤ A := by have : 0 ≤ ((j z:ℕ):ℝ)*r := by positivity
+  · have q1 : A-(j z)*r ≤ A := by have : 0 ≤ ((j z:ℕ):ℝ)*r := by positivity
                                   linarith
     have q2 : -P₀ ≤ A-(j z)*r := by
       have : ((j z:ℕ):ℝ)*r ≤ m*r := by have := hj z; gcongr
       linarith
-    have s1 : s ≤ A := hs.2.trans (max_le q1 hAp)
-    have s2 : -P₀ ≤ s := (le_min q2 (by linarith)).trans hs.1
-    have hr0 : 0 < r := by simp only [r]; exact div_pos (by linarith) hm0
-    let t := ⌊(A-s)/r⌋₊
-    have t0 : 0 ≤ (A-s)/r := div_nonneg (by linarith) hr
-    have t1 : (t:ℝ)*r ≤ A-s := by
-      rw [← le_div_iff₀ hr0]; exact Nat.floor_le t0
-    have t2 : A-s < (t+1)*r := by
-      rw [← div_lt_iff₀ hr0]; exact Nat.lt_floor_add_one _
-    have t3 : t ≤ m := by
-      have : (t:ℝ)*r ≤ m*r := by linarith
-      exact_mod_cast le_of_mul_le_mul_right this hr0
-    have t4 : |s-(A-t*r)| ≤ σ := by rw [abs_le]; constructor <;> linarith
-    have u1 := P.curveAt_price s (A-t*r) h00 hJp
-    have u2 := hjmax z t t3
-    have u3 : (A-t*r-s)*z ≤ σ := by
-      refine (le_abs_self _).trans ?_
-      rw [abs_mul, abs_sub_comm]
-      calc _ ≤ σ*1 := mul_le_mul t4 hz (abs_nonneg _) hσ.le
-        _ = σ := mul_one _
-    have u4 : e*η ≤ ε*η := by gcongr; simp only [e]; linarith
-    simp only [a] at u2 ⊢
-    linarith
+    exact top z hz s ((le_min q2 (by linarith)).trans hs.1) (hs.2.trans (max_le q1 hAp))
+  · have hs' := abs_le.mp hs
+    refine (sub_le_sub_right (P.curve_le_at s h00 hJp) _).trans
+      (top z hz s ?_ (hs'.2.trans hAp))
+    linarith [le_max_right P₁ p₀]
+  · exact (hJl _ (Finset.mem_range.mpr (by have := hj z; omega))).trans (by linarith)
+  · exact (hJl' _ (Finset.mem_range.mpr (by have := hj z; omega))).trans (by linarith)
+  · have t1 := htilt (A-(j z)*r) (by have : 0 ≤ ((j z:ℕ):ℝ)*r := by positivity
+                                     linarith)
+    have t5 : min (e/2) (e/(4*K))*η ≤ ε*η := by
+      gcongr; exact (min_le_left _ _).trans (by simp only [e]; linarith)
+    exact t1.trans t5
   filter_upwards [hloss' i, hgood i J ((hJ₀ (mem_range_self i)).trans hJ0) Q hQ,
     width_window hc (show 0 < min (δ/2) (σ/(2*B*J)) by positivity) (hw i)] with n hK₂ hg hn τ d hd hτ0 hτ
   obtain ⟨hn2, hpos, hwle, hone, -⟩ := hn
@@ -368,7 +412,7 @@ theorem settle_dual {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x �
       have cP := P.curve_le_at (-P₀) h00 hJp
       have cA := hJl 0 (by simp)
       simp only [Nat.cast_zero, zero_mul, sub_zero] at cA
-      have hp := hpack P₀ le_rfl
+      have hp := hpack P₀ (le_max_left _ _)
       obtain ⟨t, ht, hhigh⟩ := G.frame.high (A := A) (r := r) (ε' := 5*σ) (B := B) (τ := τ) (k := k)
         (m := m) hnode H hr (by positivity) hA hk1 k.2.2 hB (by
           have : A*(δ/2) ≤ A*(w*((k:ℕ)-1)) := by

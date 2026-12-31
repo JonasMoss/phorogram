@@ -49,7 +49,7 @@ theorem slope_lin {c : ℝ} (hc : 0 < c) (y : ℝ) (hy : y ∈ Icc (0:ℝ) 1) :
 theorem lin_dual {c : ℝ} (hc : 0 < c) (hc' : c ≤ 1/25) {D S : ℝ → ℝ} {ε : ℝ} (hε : 0 < ε)
     (hε' : ε ≤ 1/100) (H : Dual (sl lin c) (ext lin) D S 180 63 ε) : D (1/180) ≤ 0.91 := by
   obtain ⟨J, hJ, hdv, H⟩ := H
-  obtain ⟨p, q, hq, hq', hS, hD, hmax⟩ := H (1/180) (by rw [abs_of_pos] <;> norm_num)
+  obtain ⟨p, q, hq, hq', hS, hD, hmax, -⟩ := H (1/180) (by rw [abs_of_pos] <;> norm_num)
   obtain ⟨m, M, Θ, P⟩ := exists_profile linear_density.1 c
   have hc3 : c^3 ≤ (1/25)^3 := pow_le_pow_left₀ hc.le hc' 3
   have hr : √(c^3) ≤ 1/125 := by

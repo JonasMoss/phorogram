@@ -611,3 +611,8 @@ globs = ["SecondSample.+"]
 name = "Survey"
 srcDir = "oracle/lean"
 globs = ["Survey.+"]
+
+[[lean_lib]]
+name = "NumberPrice"
+srcDir = "oracle/lean"
+globs = ["NumberPrice.+"]
