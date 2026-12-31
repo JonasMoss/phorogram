@@ -285,14 +285,14 @@ theorem lines_risk (hp : PiecewiseMonotone f) (hd : ∀ᵐ x ∂unitVol, deriv f
   obtain ⟨M, hM1, hM⟩ := exists_bound hf
   have hR := radius_root hr0
   obtain ⟨S, H0, hSm, -, hSs⟩ := exists_rule hR
-  have hSO : SlopeOf f (fun n => r0/√n) S := by
+  have hSO : SlopeOf f (fun n => r0/√n) (fun n => r0/√n) S := by
     filter_upwards [hSs] with n hn
     refine ⟨hSm n, ?_⟩
     filter_upwards [good_ae hf n] with X hX
     obtain ⟨⟨B, v, hB⟩, h1⟩ := hn X hX
-    exact ⟨B, v, hB, fun x => congrFun (h1 B v hB).1 x⟩
-  obtain ⟨C, hC, hdom⟩ := slope_dom hf hp hR
-  obtain ⟨hSi, hSl⟩ := slope_risk hf hp hR hSO
+    exact ⟨_, ⟨le_rfl, le_rfl⟩, B, v, hB, fun x => congrFun (h1 B v hB).1 x⟩
+  obtain ⟨C, hC, hdom⟩ := slope_dom hf hp hR hR
+  obtain ⟨hSi, hSl⟩ := slope_risk hf hp hR hR hSO
   obtain ⟨P, hdomg⟩ := point_dom hf h W hg hb hs hM hM1
     (hSs.mono fun n hn X hX B v hB => ((hn X hX).2 B v hB).1)
     ((hdom S hSO 1 one_pos).mono fun n ⟨z, _, _, _, z4⟩ x hx => (z4 x hx).1)
@@ -339,7 +339,7 @@ theorem lines_risk (hp : PiecewiseMonotone f) (hd : ∀ᵐ x ∂unitVol, deriv f
       exact (tendsto_add_atTop_iff_nat N).1 hp
     · filter_upwards [hI, hZ, hd] with x a1 a2 a3
       exact (point_zero hf h hr0 W hg hb hs a1 a2 a3).comp hsh
-    · filter_upwards [slope_point hf hp hR hSO, hZ] with x a1 a2
+    · filter_upwards [slope_point hf hp hR hR hSO, hZ] with x a1 a2
       have := (a1.add (lineErr_point (M := M) (H := H) W a2)).add hpw
       rw [add_zero, add_zero] at this
       exact this.comp hsh

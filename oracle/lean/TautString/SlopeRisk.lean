@@ -16,7 +16,7 @@ noncomputable section
 namespace OracleCount.TautString
 open GeneralPilot SharpRisk
 
-variable {f : ℝ → ℝ} {ε : ℕ → ℝ} {S : (n : ℕ) → (Fin n → ℝ) → ℝ → ℝ} {x : ℝ}
+variable {f : ℝ → ℝ} {lo hi : ℕ → ℝ} {S : (n : ℕ) → (Fin n → ℝ) → ℝ → ℝ} {x : ℝ}
 
 instance : IsProbabilityMeasure unitVol := by
   unfold unitVol; exact ⟨by simp⟩
@@ -53,21 +53,21 @@ theorem zone_bump {A B q r : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hr : 0 < r) :
     nlinarith [mul_nonneg hA (mul_nonneg (sq_nonneg r) h2.le), mul_le_mul_of_nonneg_left h1 hB]
 
 /-- The dominating function of Lemma 5. -/
-def domFn (f : ℝ → ℝ) (C : ℝ) (ε : ℕ → ℝ) (n : ℕ) (x : ℝ) : ℝ :=
-  9*(winEnergy f (1/cube n) x / (1/cube n) + C + C*(cube n*(1/(n*ε n)))^2)
+def domFn (f : ℝ → ℝ) (C : ℝ) (lo : ℕ → ℝ) (n : ℕ) (x : ℝ) : ℝ :=
+  9*(winEnergy f (1/cube n) x / (1/cube n) + C + C*(cube n*(1/(n*lo n)))^2)
 
-theorem domFn_cont (hf : H1Density f) (C : ℝ) (n : ℕ) : Continuous (domFn f C ε n) := by
+theorem domFn_cont (hf : H1Density f) (C : ℝ) (n : ℕ) : Continuous (domFn f C lo n) := by
   have := winEnergy_cont hf (1/cube n)
   unfold domFn; fun_prop
 
-theorem domFn_int (hf : H1Density f) (C : ℝ) (n : ℕ) : Integrable (domFn f C ε n) unitVol :=
+theorem domFn_int (hf : H1Density f) (C : ℝ) (n : ℕ) : Integrable (domFn f C lo n) unitVol :=
   ((domFn_cont hf C n).continuousOn.integrableOn_Icc (a := 0) (b := 1)).mono_set Ioc_subset_Icc_self
 
 theorem unit_width : Tendsto (fun n => 1/cube n) atTop (𝓝 0) ∧ ∀ᶠ n : ℕ in atTop, 0 < 1/cube n :=
   ⟨unit_tendsto 1, (eventually_gt_atTop 0).mono fun _ hn => one_div_pos.mpr (cube_pos hn)⟩
 
-theorem domFn_point (hf : H1Density f) (hε : Radius ε) (C : ℝ) : ∀ᵐ x ∂unitVol,
-    Tendsto (fun n => domFn f C ε n x) atTop (𝓝 (9*(2*deriv f x^2 + C))) := by
+theorem domFn_point (hf : H1Density f) (hε : Radius lo) (C : ℝ) : ∀ᵐ x ∂unitVol,
+    Tendsto (fun n => domFn f C lo n x) atTop (𝓝 (9*(2*deriv f x^2 + C))) := by
   filter_upwards [deriv_ae hf] with x ⟨_, _, h⟩
   have h1 := (((winEnergy_point h unit_width.1 unit_width.2).add_const C).add
     (((rate_noise hε).pow 2).const_mul C)).const_mul 9
@@ -79,8 +79,8 @@ theorem deriv_sq_int (hf : H1Density f) : Integrable (fun x => 2*deriv f x^2) un
   filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx
   simp only [slopeIn, indicator_of_mem hx]
 
-theorem domFn_integral (hf : H1Density f) (hε : Radius ε) (C : ℝ) :
-    Tendsto (fun n => ∫ x, domFn f C ε n x ∂unitVol) atTop
+theorem domFn_integral (hf : H1Density f) (hε : Radius lo) (C : ℝ) :
+    Tendsto (fun n => ∫ x, domFn f C lo n x ∂unitVol) atTop
       (𝓝 (∫ x, 9*(2*deriv f x^2 + C) ∂unitVol)) := by
   have h1 := (((winEnergy_integral hf unit_width.1 unit_width.2).add_const C).add
     (((rate_noise hε).pow 2).const_mul C)).const_mul 9
@@ -89,8 +89,8 @@ theorem domFn_integral (hf : H1Density f) (hε : Radius ε) (C : ℝ) :
       (a := 0) (b := 1)).mono_set Ioc_subset_Icc_self
   have e0 : ∫ x, 9*(2*deriv f x^2 + C) ∂unitVol = 9*(∫ x, 2*deriv f x^2 ∂unitVol + C) := by
     rw [integral_const_mul, integral_add (deriv_sq_int hf) (integrable_const _)]; simp
-  have e (n : ℕ) : ∫ x, domFn f C ε n x ∂unitVol = 9*(∫ x, winEnergy f (1/cube n) x / (1/cube n) ∂unitVol
-      + C + C*(cube n*(1/(n*ε n)))^2) := by
+  have e (n : ℕ) : ∫ x, domFn f C lo n x ∂unitVol = 9*(∫ x, winEnergy f (1/cube n) x / (1/cube n) ∂unitVol
+      + C + C*(cube n*(1/(n*lo n)))^2) := by
     have h2 : Integrable (fun x => winEnergy f (1/cube n) x / (1/cube n) + C) unitVol :=
       (hw n).add (integrable_const _)
     unfold domFn
@@ -103,14 +103,15 @@ theorem domFn_integral (hf : H1Density f) (hε : Radius ε) (C : ℝ) :
 
 /-- **Lemmas 4 and 5 in mean.** The scaled mean squared error at x is at most `domFn` plus a term
 with a small integral. -/
-theorem slope_dom (hf : H1Density f) (hp : PiecewiseMonotone f) (hε : Radius ε) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ S, SlopeOf f ε S → ∀ η > 0, ∀ᶠ n : ℕ in atTop, ∃ z : ℝ → ℝ,
+theorem slope_dom (hf : H1Density f) (hp : PiecewiseMonotone f) (hl : Radius lo) (hr' : Radius hi) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ S, SlopeOf f lo hi S → ∀ η > 0, ∀ᶠ n : ℕ in atTop, ∃ z : ℝ → ℝ,
       Integrable z unitVol ∧ (∀ x, 0 ≤ z x) ∧ ∫ x, z x ∂unitVol ≤ η ∧ ∀ x ∈ Ioo (0:ℝ) 1,
         Integrable (fun X => |S n X x - ext f x|^2) (sampleLaw f n) ∧
-        pointRisk f S n x ≤ domFn f C ε n x + z x := by
-  obtain ⟨Z, hZ, herr⟩ := slope_errors hf hp hε
+        pointRisk f S n x ≤ domFn f C lo n x + z x := by
+  obtain ⟨Z, hZ, herr⟩ := slope_errors hf hp hl hr'
   obtain ⟨C, N₀, hC, hmom⟩ := error_moment hf (k := 2) le_rfl
-  obtain ⟨c, hc, -, hεn⟩ := hε.basic
+  obtain ⟨_, _, _, hln⟩ := hl.basic
+  obtain ⟨c, hc, -, hεn⟩ := hr'.basic
   refine ⟨C, hC, fun S hS η hη => ?_⟩
   let W : ℝ := Z.card * (2*Real.pi) + 1
   have hW : 0 < W := by have := Real.pi_pos; positivity
@@ -123,9 +124,9 @@ theorem slope_dom (hf : H1Density f) (hp : PiecewiseMonotone f) (hε : Radius ε
     rw [← mul_div_assoc, div_le_iff₀ hL]
     have : η/2*L = D*W + η/2 := by simp only [L]; field_simp
     rw [this]; linarith
-  filter_upwards [herr S hS (η/(2*W*L)) (by positivity), hS, hεn, hε.eventually_large N₀,
+  filter_upwards [herr S hS (η/(2*W*L)) (by positivity), hS, hln, hεn, hl.eventually_large N₀,
     eventually_ge_atTop 2, cube_atTop.eventually_ge_atTop 1]
-    with n ⟨K, k1, k2, k3, k4⟩ ⟨hSm, _⟩ ⟨e1, _, e3⟩ hN hn hT1
+    with n ⟨K, k1, k2, k3, k4⟩ ⟨hSm, _⟩ ⟨l1, _, _⟩ ⟨e1, _, e3⟩ hN hn hT1
   have hn0 : 0 < n := by omega
   have hn' : (0:ℝ) < n := by exact_mod_cast hn0
   have hT := cube_pos hn0
@@ -136,7 +137,7 @@ theorem slope_dom (hf : H1Density f) (hp : PiecewiseMonotone f) (hε : Radius ε
   let r := L/cube n
   have hr : 0 < r := by positivity
   let A := cube n^2 * ∫ X, K X^2 ∂sampleLaw f n
-  let B := cube n^2 * (2^2*((2*ε n)^2 + C*√(1/n)^2))
+  let B := cube n^2 * (2^2*((2*hi n)^2 + C*√(1/n)^2))
   have hA : 0 ≤ A := mul_nonneg (sq_nonneg _) (integral_nonneg fun _ => sq_nonneg _)
   have hB : 0 ≤ B := by positivity
   have hc0 : 0 ≤ 2*(A + B/r^2) := by positivity
@@ -147,15 +148,15 @@ theorem slope_dom (hf : H1Density f) (hp : PiecewiseMonotone f) (hε : Radius ε
       _ = _ := by field_simp
   have hBr : B/r ≤ D/L := by
     have h1 : √(1/(n:ℝ))^2 = 1/n := Real.sq_sqrt (by positivity)
-    have h2 : B/r = 4*(4*(ε n*√(n:ℝ))^2 + C)/L := by
+    have h2 : B/r = 4*(4*(hi n*√(n:ℝ))^2 + C)/L := by
       have h3 : √(n:ℝ)^2 = n := Real.sq_sqrt hn'.le
       simp only [B, r]
-      rw [h1, mul_pow (ε n), h3]
+      rw [h1, mul_pow (hi n), h3]
       have h4 : cube n^3 = n := cube_pow n
       field_simp
       rw [h4]; field_simp; ring
     rw [h2]; simp only [D]
-    have : 0 ≤ ε n*√(n:ℝ) := by positivity
+    have : 0 ≤ hi n*√(n:ℝ) := by positivity
     gcongr
   refine ⟨fun x => ∑ q ∈ Z, bump q r (2*(A + B/r^2)) x,
     integrable_finsetSum Z fun q _ => (bump_integral hr hc0).1,
@@ -170,7 +171,7 @@ theorem slope_dom (hf : H1Density f) (hp : PiecewiseMonotone f) (hε : Radius ε
       _ = η/2 + W*(D/L) := by field_simp
       _ ≤ η := by linarith
   · have hx01 := Ioo_subset_Icc_self hx
-    obtain ⟨g1, g2⟩ := hmom n hn (ε n) e1 hN.1 (1/cube n) (by positivity) (big 1 le_rfl) r hr
+    obtain ⟨g1, g2⟩ := hmom n hn (lo n) (hi n) l1 hN.1 e1.le (1/cube n) (by positivity) (big 1 le_rfl) r hr
       (big L hL1) x hx01 Z hZ K (fun X => |S n X x - ext f x|)
       (continuous_abs.measurable.comp ((slope_col hSm x).sub_const _)) (fun _ => abs_nonneg _) k1 k2
       (k4.mono fun X h => ⟨fun _ _ _ => (h x hx).1, (h x hx).2⟩)
@@ -206,19 +207,19 @@ theorem pointRisk_meas (hf : H1Density f) {n : ℕ}
     (f := fun X x => |S n X x - ext f x|^2) h).measurable.const_mul _
 
 /-- **The risk of the slope**, with the integral over the sample inside. -/
-theorem slope_risk (hf : H1Density f) (hp : PiecewiseMonotone f) (hε : Radius ε)
-    (hS : SlopeOf f ε S) :
+theorem slope_risk (hf : H1Density f) (hp : PiecewiseMonotone f) (hl : Radius lo) (hr' : Radius hi)
+    (hS : SlopeOf f lo hi S) :
     (∀ᶠ n in atTop, Integrable (fun p : (Fin n → ℝ) × ℝ => |S n p.1 p.2 - ext f p.2|^2)
       ((sampleLaw f n).prod unitVol) ∧ Integrable (pointRisk f S n) unitVol) ∧
     Tendsto (fun n => ∫ x, pointRisk f S n x ∂unitVol) atTop (𝓝 (tautG * roughness f)) := by
   have := hf.prob
-  obtain ⟨C₁, hC₁, hdom⟩ := slope_dom hf hp hε
-  obtain ⟨Z, hZ, herr⟩ := slope_errors hf hp hε
-  obtain ⟨C₂, hC₂, h2⟩ := point_moment hf hε (k := 2) le_rfl hZ
+  obtain ⟨C₁, hC₁, hdom⟩ := slope_dom hf hp hl hr'
+  obtain ⟨Z, hZ, herr⟩ := slope_errors hf hp hl hr'
+  obtain ⟨C₂, hC₂, h2⟩ := point_moment hf hl hr' (k := 2) le_rfl hZ
   have hI : ∀ᵐ x ∂unitVol, x ∈ Ioo (0:ℝ) 1 := (deriv_ae hf).mono fun x h => h.1
   have hint : ∀ᶠ n in atTop, Integrable (pointRisk f S n) unitVol := by
     filter_upwards [hS, hdom S hS 1 one_pos] with n ⟨hSm, _⟩ ⟨z, z1, _, _, z4⟩
-    refine ((domFn_int (ε := ε) hf C₁ n).add z1).mono' (pointRisk_meas hf hSm).aestronglyMeasurable ?_
+    refine ((domFn_int (lo := lo) hf C₁ n).add z1).mono' (pointRisk_meas hf hSm).aestronglyMeasurable ?_
     filter_upwards [hI] with x hx
     rw [Real.norm_of_nonneg (pointRisk_nonneg n x)]
     exact (z4 x hx).2
@@ -234,21 +235,21 @@ theorem slope_risk (hf : H1Density f) (hp : PiecewiseMonotone f) (hε : Radius �
   -- the limit
   let C := C₁ + C₂
   have hC : 0 ≤ C := add_nonneg hC₁ hC₂
-  let φ (n : ℕ) (x : ℝ) : ℝ := min (pointRisk f S n x) (domFn f C ε n x)
-  have hd0 (n : ℕ) (x : ℝ) : 0 ≤ domFn f C ε n x := by
+  let φ (n : ℕ) (x : ℝ) : ℝ := min (pointRisk f S n x) (domFn f C lo n x)
+  have hd0 (n : ℕ) (x : ℝ) : 0 ≤ domFn f C lo n x := by
     have hT := cube_nonneg n
     have := winEnergy_nonneg (x := x) hf (one_div_nonneg.mpr hT)
     unfold domFn; positivity
-  have hdC (n : ℕ) (x : ℝ) : domFn f C₁ ε n x ≤ domFn f C ε n x := by
+  have hdC (n : ℕ) (x : ℝ) : domFn f C₁ lo n x ≤ domFn f C lo n x := by
     have : C₁ ≤ C := le_add_of_nonneg_right hC₂
     unfold domFn; gcongr
-  have hpt := slope_point hf hp hε hS
+  have hpt := slope_point hf hp hl hr' hS
   have hne : ∀ᵐ x ∂unitVol, x ∉ Z := by
     unfold unitVol
     exact ae_restrict_of_ae (measure_eq_zero_iff_ae_notMem.mp (Z.finite_toSet.measure_zero _))
   have hlim : ∀ᵐ x ∂unitVol, Tendsto (fun n => φ n x) atTop
       (𝓝 (tautG * (f x * |deriv f x|)^(2/3:ℝ))) := by
-    filter_upwards [hpt, domFn_point hf hε C, deriv_ae hf, hne] with x h3 h4 ⟨hx, _, hd2⟩ hxZ
+    filter_upwards [hpt, domFn_point hf hl C, deriv_ae hf, hne] with x h3 h4 ⟨hx, _, hd2⟩ hxZ
     have h5 : tautG * (f x * |deriv f x|)^(2/3:ℝ) ≤ 9*(2*deriv f x^2 + C) := by
       refine le_of_forall_pos_le_add fun η hη => le_of_tendsto h3 ?_
       have h6 := h2 x (Ioo_subset_Icc_self hx) hxZ (deriv f x) hd2 1 one_pos
@@ -263,12 +264,12 @@ theorem slope_risk (hf : H1Density f) (hp : PiecewiseMonotone f) (hε : Radius �
     have h6 := h3.min h4
     rwa [min_eq_left h5] at h6
   have hφ : Tendsto (fun n => ∫ x, φ n x ∂unitVol) atTop (𝓝 (tautG * roughness f)) := by
-    have h := GridGeneral.pratt_eventually (φ := φ) (H := domFn f C ε)
+    have h := GridGeneral.pratt_eventually (φ := φ) (H := domFn f C lo)
       (((deriv_sq_int hf).add (integrable_const C)).const_mul 9)
       (hS.mono fun n hn => ⟨((pointRisk_meas hf hn.1).min
         (domFn_cont hf C n).measurable).aestronglyMeasurable, domFn_int hf C n,
         fun x => ⟨le_min (pointRisk_nonneg n x) (hd0 n x), min_le_right _ _⟩⟩)
-      hlim (domFn_point hf hε C) (domFn_integral hf hε C)
+      hlim (domFn_point hf hl C) (domFn_integral hf hl C)
     rwa [integral_const_mul, unitVol, ← intervalIntegral.integral_of_le zero_le_one] at h
   have hdiff : Tendsto (fun n => ∫ x, pointRisk f S n x ∂unitVol - ∫ x, φ n x ∂unitVol) atTop
       (𝓝 0) := by
@@ -287,7 +288,7 @@ theorem slope_risk (hf : H1Density f) (hp : PiecewiseMonotone f) (hε : Radius �
     filter_upwards [hI] with x hx
     have h5 := (z4 x hx).2.trans (add_le_add_left (hdC n x) (z x))
     simp only [Pi.sub_apply, φ]
-    rcases min_choice (pointRisk f S n x) (domFn f C ε n x) with h | h <;> rw [h]
+    rcases min_choice (pointRisk f S n x) (domFn f C lo n x) with h | h <;> rw [h]
     · simpa using z2 x
     · linarith
   simpa using hdiff.add hφ
