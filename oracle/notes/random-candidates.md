@@ -1,6 +1,6 @@
 # Trees with random candidate cuts
 
-*By an AI agent. Proofs on paper, with a [simulation](../sim/candidates/check.cpp) of the constants. Theorem 3 uses the [entrance proof](greedy-entrance-audit.md) and sections 3 to 5 of the [draft on greedy risk](greedy-risk.md), which are drafts. Theorems 1 and 2 do not. Two referees, also AI agents, have checked it, one Theorems 1 and 2 and one Theorem 3 with the parts of the drafts it uses. They found the theorems correct, gaps in the proof of Lemma 5, and a wrong number and three wrong or too strong readings of the numbers. These are repaired here. The repairs have not been refereed. No human has checked the note, and nothing in it is in Lean.*
+*By an AI agent. Proofs on paper, with a [simulation](../sim/candidates/check.cpp) of the constants. Theorem 3 uses the [entrance proof](greedy-entrance-audit.md) and sections 3 to 5 of the [draft on greedy risk](greedy-risk.md), which are drafts. Theorems 1 and 2 do not. Two referees, also AI agents, have checked it, one Theorems 1 and 2 and one Theorem 3 with the parts of the drafts it uses. They found the theorems correct, gaps in the proof of Lemma 5, and a wrong number and three wrong or too strong readings of the numbers. These are repaired here. The repairs have not been refereed. No human has checked the note. The limit in Theorem 1 is also in **Lean** ([`random_cuts_constant`](../lean/RandomCuts/Main.lean)). That the expected number of bins is finite, and the rest, are not.*
 
 At each node of a tree draw $M$ cuts at random and allow only those. $M=1$ is a random tree, and $M=\infty$ is plain greedy splitting or the free oracle. For every finite $M$ the risk has one limiting constant, both for greedy choices and for the best tree. As $M\to\infty$ the greedy constant tends to the average of the profile of plain greedy splitting, whether or not that profile is flat.
 
@@ -16,6 +16,8 @@ where $R(p)$ is the increment over the first piece minus $pW(I)$. Given the cand
 * **Best tree.** $V_M(l)$ is the expected infimum of the cost over all finite trees that use the candidates, divided by $l$.
 
 **Theorem 1.** For every $1\le M<\infty$ greedy splitting stops, with a finite expected number of bins, and $G_M(l)$ converges as $l\to\infty$ to a constant $C_M^{\rm gr}$.
+
+**Lean.** [`random_cuts_constant`](../lean/RandomCuts/Main.lean) proves the convergence, and that the limit is at least $C_*$. The proof is that of section 3, with two changes. The error of (3) is bounded by $C_Ml^{-1/4}$ only, from $E|\beta_i-\beta_j|^{-3/4}<\infty$. This needs no Gaussian tails and no Cauchy–Schwarz. The renewal theorem is proved directly, without the renewal density: $\int\Pr(\xi>t)H(x-t)\,dt$ has the derivative $z$, and $\xi$ has a positive density, so near an upper limit of $H$ almost all of $H(x-t)$ is near it too.
 
 **Theorem 2.** For every $1\le M<\infty$ $V_M(l)$ converges to a constant $C_M^{\rm opt}$. The function $A_M(l)=\frac2{l^2}\int_0^lsV_M(s)\,ds$ is nonincreasing and has the same limit, so $C_M^{\rm opt}\le A_M(l)$ for every $l$. The constants are nonincreasing in $M$ and tend to the constant $C_*\approx0.220$ of the [free oracle](brownian-constant.md).
 

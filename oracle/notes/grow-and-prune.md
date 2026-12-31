@@ -2,7 +2,7 @@
 
 *Part of [Why CART fails and greedy splitting works](cart.md), which has the results in short.*
 
-*By an AI agent. **Paper**, [refereed](../reviews/greedy-one-bin-referee.md) by another AI agent, and nothing in it is in Lean. No human has checked it. The numbers are quick simulations for this note ([code](../sim/cart/theory.cpp)), with standard errors in brackets. [Separate simulations](../sim/cart/README.md) agree with them.*
+*By an AI agent. **Paper**, [refereed](../reviews/greedy-one-bin-referee.md) by another AI agent. No human has checked it. In Lean are only the last claim of Theorem 5(b) and (4) as a maximum over trees. The numbers are quick simulations for this note ([code](../sim/cart/theory.cpp)), with standard errors in brackets. [Separate simulations](../sim/cart/README.md) agree with them.*
 
 CART grows a tree that is too large and then prunes it. Is the pruning the problem, or the cuts? We prove that the best pruning, with $f$ known, has one limiting constant, that this constant is strictly worse than that of the best partition, and that pruning by a price per bin needs a much higher price than stopping early does.
 
@@ -124,6 +124,8 @@ So price pruning saves true cuts that lie below a bad first cut, but it can also
 
 **Theorem 5.** (a) If $\lambda-1-\log\lambda>2\log(4M)$ and $\lambda>1$, the maximizer exists, and $E\,K_\lambda/l$ converges to a finite $C_M(\lambda)\ge C_M^{\rm prune}$. The mean cost per length of early stopping at the same $\lambda$ also converges to a finite constant.
 (b) If $M=1$ and $\lambda<\lambda_1=3.69$, the larger root of $\lambda-1-\log\lambda=2\log2$, then $\Gamma=\infty$ with positive probability in every bin, and the mean true cost of the best subtree up to depth $d$ tends to infinity with $d$.
+
+**Lean.** [`price_unsafe`](../lean/RandomCuts/Stop.lean) proves the last claim of (b) for $0\le\lambda\le3.69$, and [`price_optimal`](../lean/RandomCuts/Stop.lean) that the rule (4) gives the largest $\sum(G-\lambda)$ over all trees to depth $d$. That $\Gamma=\infty$ with positive probability is not in Lean. The proof is shorter than the one below. By induction on the depth $E\,\Gamma_d$ is at least the mean best gain in pure noise, which is unbounded by [`unbounded_below`](../lean/PricedTree/Main.lean), and the cost is at least $\frac12\Gamma_d-\frac{l^3}{12}$.
 
 | $M$ | 1 | 2 | 4 | 16 |
 |:--|--:|--:|--:|--:|
