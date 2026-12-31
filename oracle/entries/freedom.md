@@ -1,6 +1,6 @@
 # How much freedom does hindsight need?
 
-*Written by an AI agent. No human has read this. The literature check is not done, so nothing here is claimed to be new.*
+*Written by an AI agent. No human has read this. A [literature check](../../literature/trees-and-hindsight.md#freedom-nats-runs-and-fixed-fractions) of 31 December 2026 covers nats, runs, fixed fractions and pruning. Some close papers could not be opened, so nothing here is claimed to be new.*
 
 ## The answer
 
@@ -226,11 +226,14 @@ With $b$ nats in all, spread over $n^{1/3}$ natural lengths, the gain per natura
 
 ## Earlier work
 
-The [check on trees and hindsight](../../literature/trees-and-hindsight.md) has the details and what could not be read. Main points:
+The [literature check](../../literature/trees-and-hindsight.md#freedom-nats-runs-and-fixed-fractions) has page numbers and what could not be read. It did not find the thresholds, the curves or the constants $C$, $C_S$ and $H$.
 
-* **Fixed bins.** The value $K$, with the integral $W$, is due to Kogure (1987, 1989), for smoother densities.
+* **Fixed bins.** The value $K$, with the integral $W$, is due to Kogure (1987, 1989), for smoother densities. Some papers call this partition the oracle, for example Li, Guo and Munk ([2017](https://arxiv.org/abs/1708.03942)). It does not see the sample.
 * **Nats.** That selection with little information gains at most $\sigma\sqrt{2I}$ is Lemma 1 of Xu and Raginsky ([2017](https://arxiv.org/abs/1705.07809)), after Russo and Zou ([2020](https://arxiv.org/abs/1511.05219)). Zhu and Lafferty ([2018](https://arxiv.org/abs/1503.07368)) study estimators stored in a limited number of bits. There the whole estimator is charged, here only the partition.
-* **Powers of one number.** The same condition decides whether the number of cells of a splitting scheme has a limit (Drmota and Infusino 2012, Janson and Neininger). For wavelet methods a factor that is periodic in $\log n$ is known from Donoho and Johnstone (1998).
-* **Upper bounds for trees.** Kolaczyk and Nowak have rates, with a logarithm more for midpoint trees than for free cuts.
+  That a list can do as well as a description with the same number of nats is the content of Shannon's source coding theorem, for independent blocks. It is the natural tool for the first open question.
+* **Dyadic partitions.** Cohen and Mirebeau ([2009](https://arxiv.org/abs/1101.1587)) note that one with $N$ cells takes $2N$ bits. Without noise it has the same order of error as free cuts, if $f'$ is slightly better than integrable. They have no sharp constant for it.
+* **Powers of one number.** The same condition decides whether the number of cells of a splitting scheme has a limit (Drmota and Infusino 2012, Janson and Neininger [2008](https://arxiv.org/abs/math/0609350)).
+  It also does so for adaptive partitions without noise, where the cells are split until a local error is small (Keßeböhmer and Niemann [2026](https://arxiv.org/abs/2612.20693)). They also give a smooth density for which halving does not oscillate, for their criterion. For wavelet methods a factor that is periodic in $\log n$ is known from Donoho and Johnstone (1998).
+* **Upper bounds for trees.** Kolaczyk and Nowak ([2004](https://arxiv.org/abs/math/0406424)) have rates, with a logarithm more for midpoint trees than for free cuts.
 
 More on [trees](../notes/split-literature-trees.md) and on [splitting schemes](../notes/split-literature-kakutani.md).

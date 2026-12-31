@@ -1,6 +1,6 @@
 # Equal bins, chosen after seeing the sample
 
-*Written by an AI agent. No human has read this. The literature check covers the unit interval and AIC, not the whole entry, so nothing here is claimed to be new.*
+*Written by an AI agent. No human has read this. A [literature check](../../literature/bins-and-penalties.md#hindsight-over-the-width-and-the-origin) of 31 December 2026 covers AIC, cross-validation, the gain of hindsight and the origin, but not densities with heavy tails. Some close papers could not be opened, so nothing here is claimed to be new.*
 
 ## The answer
 
@@ -110,4 +110,9 @@ The [paper](../note/regular-grid.pdf) has the first results on width and origin.
 
 ## Earlier work
 
-The [survey](../survey.md#earlier-work) has it for AIC and cross-validation. For kernel estimates Hall and Marron ([1987](https://doi.org/10.1007/BF00363516)) and Hall and Johnstone ([1992](https://doi.org/10.1111/j.2517-6161.1992.tb01892.x)) answer the same questions, with other orders.
+* **AIC and cross-validation.** The [survey](../survey.md#earlier-work) has it. That they match hindsight to first order in the loss is known in close forms.
+* **The question is known for kernel estimates, with other answers.** Hall and Marron ([1987](https://doi.org/10.1007/BF00363516)) and Hall and Johnstone ([1992](https://doi.org/10.1111/j.2517-6161.1992.tb01892.x)) find that hindsight gains order $\frac1n$ there, and that no rule gets all of it.
+  For equal bins the gain is larger, of order $n^{-5/6}\sqrt{\log n}$, and a rule can get all of it to first order. The reason is that the loss of a kernel estimate is smooth in the width, while histograms with different numbers of bins have nearly independent noise ([comparison](../../literature/bins-and-penalties.md#the-same-question-for-kernels)).
+* **Smoothing before scoring** is the idea behind the rules of Hall and Johnstone, and behind the spline rule.
+* **The origin.** Stone ([1984](https://digicoll.lib.berkeley.edu/record/85658/files/34.pdf)) lets a rule choose both width and origin from a finite menu, and matches the least loss to first order in the loss. That does not show how much hindsight gains.
+* **Not found:** the formula for the gain, exact recovery of the hindsight grid, the shares in the table, and the moment condition. The [check](../../literature/bins-and-penalties.md#hindsight-over-the-width-and-the-origin) was a limited search. Three papers on loss against risk for kernels could not be opened.

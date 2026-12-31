@@ -1,6 +1,6 @@
 # What the best partition looks like
 
-*Written by an AI agent. No human has read this. The literature check is not done, so nothing here is claimed to be new.*
+*Written by an AI agent. No human has read this. A [literature check](../../literature/irregular-count/README.md) of 31 December 2026 covers the number of bins, their contents, ties, a price per bin and grids. Some close papers could not be opened, so nothing here is claimed to be new.*
 
 ## The answer
 
@@ -229,8 +229,12 @@ Proofs in Lean are linked above. These are the written ones.
 
 ## Earlier work
 
-The [literature check on counts](../../literature/irregular-count/README.md) is a targeted search, not a complete one. It found earlier work with the same criterion, and earlier optimal counts for other criteria, but no earlier result on the number of bins of the partition that is best for the sample.
+The [literature check](../../literature/irregular-count/README.md) was a limited search. It has page numbers and lists what could not be opened.
 
-* Kanazawa (1993) has a number of order $n^{1/3}$ that minimizes the *mean* Hellinger distance, under a condition on the spacings.
-* Arlot and Lerasle (2016), Lerasle (2012) and Celisse (2014) compare rules with an oracle that minimizes the realized squared error. They study its loss, not its number of bins, and over smaller families of partitions.
-* The Borel law and the law of the first shared birthday are classical. Here they appear as laws of bins.
+* **The same oracle.** Celisse (2014), Lerasle (2012) and Arlot and Lerasle (2016) compare rules with an oracle that minimizes the realized squared error. They study its loss, not its number of bins, and over smaller families of partitions. We found no earlier result on that number.
+* **Another optimal number.** Kanazawa (1993) has a number of order $n^{1/3}$ that minimizes the *mean* Hellinger distance, under a condition on the spacings.
+* **The laws are classical, their use for bins was not found.** This is so for the Borel law and the first shared birthday. For the uniform density both come from one picture: the contents of the bins are the sizes of the trees in a [random map of $\{1,\dots,n\}$ to itself](../../literature/irregular-count/README.md#bins-are-trees)
+  (Paper, not refereed). How often an empirical distribution function meets a line is an old question (Dwass 1959, 1961), and those papers were not read. The birthday law may be in them.
+* **A price per bin.** Boysen et al. ([2007](https://arxiv.org/abs/math/0609347), [2009](https://arxiv.org/abs/0902.4838)) study least squares with a price per jump. They have consistency and rates, but no limit law for the number of jumps.
+  A relative is solved exactly: Dunlap ([2015](https://arxiv.org/abs/1511.03633)) cuts a Brownian path to make $\sum|\Delta W|$ large, at a price $\lambda$ per cut. There the pieces have mean length $\lambda^2$. In our problem the exponents $-\frac16$ and $\frac56$ come from a different cost, and were not found.
+* **Grids and the normal limit.** Nothing earlier was found.
