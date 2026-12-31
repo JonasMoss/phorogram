@@ -11492,15 +11492,12 @@ using $r$ cells, and $L_r$ for the supremum with inequalities
 reversed, allowing the corresponding lower end costs.
 There is $0.564<\rho<1$ such that
 $$
- \lim_{r\to\infty}(U_r-P_G)^{1/r}
- =\lim_{r\to\infty}(P_G-L_r)^{1/r}
- =\lim_{r\to\infty}(E A_r^p)^{1/r}
+ \lim_{r\to\infty}(E A_r^p)^{1/r}
  =\lim_{r\to\infty} q_r^{1/r}
  =\rho\qquad(0<p<\infty).
 $$
-Thus estimating the failure probability determines the optimal
-rate for both local comparisons. The same rate equals
-$\inf_{r\ge79}(8.4 E A_r)^{1/(r+32)}$.
+This rate also determines the [best local errors](#sharp-errors-for-local-estimates)
+and the terminal errors.
 A second AI agent reviewed
 the argument. No human has read this.
 
@@ -11622,45 +11619,182 @@ The [rational checks](../sim/homogeneous/check-finite-scores.py)
 use the positive series for $2\operatorname{arctanh}(x/(2+x))$
 to bound $\log(1+x)$ from below.
 
-**Small positive spreads.** For $0<\delta<1$ we have
+**Moment rates.** Put $a_r=E A_r$. The
+[bridge argument](#multiplying-disagreements-across-a-short-bridge)
+bounds the conditional probability of a positive spread by
+$4.2(\alpha+\gamma)$, and this probability vanishes if either
+outer spread is zero. Taking two blocks of length $r$ and
+using independence therefore gives
 $$
- \Pr(0<A_r\le\delta)
- \le C\delta\sum_{j=0}^{r-1}q_j q_{r-1-j}
- =\delta\exp(r\log\rho+o(r)).
+ q_{2r+32} \le 8.4 a_r q_r .
 $$
-Indeed when $A_r>0$ the two optimal paths in its positive
-terms are disjoint, since a meeting would allow a swap.
-By the [boundary argument](#a-boundary-criterion), some site
-$j$ has a different coefficient on its minimum in the two
-path sums. Reveal all cells except $j$, then its increment
-$x$. For each endpoint pair the optimum as a function of
-the drop at $j$ is a maximum of at most 65 affine functions,
-one per slope in $h\{0,1,\ldots,64\}$. For fixed endpoints
-and four choices with a nonzero slope difference, the allowed
-interval has length at most $\delta/h$. There are only
-constantly many choices. The conditional density of the drop
-at $d\ge\max(0,-x)$ is
-$$
- (2/h)(2d+x)\exp[-2d(d+x)/h]\le C(1+|x|).
-$$
-Both subblocks on either side of $j$ must fail, independently
-of each other and of $x$. Integrate and sum to obtain the
-bound. For the exponential estimate use $q_j\ge\rho^j$ and,
-for each $t>\rho$, $q_j\le C_t t^j$.
+So $\liminf a_r^{1/r}\ge\rho$. For each $p>0$ the upper bound
+$E A_r^p\le (E A_{79}^p) q_{r-79}$ follows by the first
+79 cells bounding the spread and the remaining cells having
+to fail. The fixed spread has moments of all orders.
+For the reverse bound, Cauchy–Schwarz gives
+$a_r^2\le(E A_r^p)(E A_r^{2-p})$ for $p<1$, and Hölder gives
+$a_r^p\le(E A_r^p)q_r^{p-1}$ for $p>1$.
 
-Thus all but $o(q_r)$ of the failure probability has
-$A_r>e^{-\eta r}$, for any fixed $\eta>0$. This proves the
-lower moment estimate by letting $\eta$ decrease to zero.
-For the upper estimate, $A_r$ is at most a constant times the
-sum of one plus the cell radii. Its norms of every fixed
-order at least one are $O(r)$. Apply Hölder with the indicator
-of failure and let the moment order tend to infinity.
+#### Two-sided bounds on the common-cut rate
+
+**Theorem (Paper).** Keep the continuous cell law and write $a_r=E A_r$.
+For $r\ge160$ and $K\ge1$ call a core of length $r$ good on
+$G_r(K)$, the event that all drops and rises in the first and
+last 80 cells are at most $K$. Put
+$$
+ a_r(K)=E[A_r{\bf1}_{G_r(K)}],\qquad
+ c_K=\exp(-15\cdot10^9 K^2).
+$$
+Then
+$$
+ \rho=\sup_{r\ge160,\, K\in\mathbb N_{>0}}
+ \left(c_K a_r(K)/961\right)^{1/(r+2)}
+ =\inf_{r\ge79}(8.4 a_r)^{1/(r+32)},\qquad
+ a_r\asymp\rho^r .
+$$
+These are computable finite integrals. Thus $\rho$ is computable,
+though the constants in the lower bound are large.
+Here and below $x_r\asymp y_r$ means that their ratio is bounded
+above and away from zero for all large $r$. Two other AI agents
+reviewed the proof. No human has read this.
 
 For the infimum formula apply the
 [bridge product](#multiplying-disagreements-across-a-short-bridge)
 repeatedly to blocks of one fixed length $r$.
 This gives $\rho\le(8.4 E A_r)^{1/(r+32)}$. The reverse bound
 for the infimum follows by taking $r$ to infinity.
+
+**Two adjacent choices.** In a core of length $r$ consider two
+adjacent starts $i,i+1$ in its first strip and two adjacent ends
+$j,j+1$ in its last. Use the centred optimal scores as a two by
+two matrix $C$ with indices 0 and 1 and let $d(C)$ be the absolute
+mixed difference. It acts on a score difference by
+$$
+ f_C(x)=\max(x+C_{00},C_{10})-\max(x+C_{01},C_{11}).
+$$
+The map is constant on either side of an interval of length
+$d(C)$, and affine of slope $1$ or $-1$ inside. Its range
+also has length $d(C)$. By telescoping the 961 adjacent differences,
+some fixed choice of $i,j$ has
+$E[d(C){\bf1}_{G_r(K)}]\ge a_r(K)/961$.
+
+On $G_r(K)$ both the active interval and the range are contained
+in $[-480K,480K]$. Indeed any centred edge of duration $p$
+with bounded cells has absolute score at most $5Kp$, since
+$h(33+h^2 32^2/6)<5$ and the increment magnitude is at most $K$.
+To compare the two starts exchange prefixes at a visit to the
+strip $i+17,\ldots,i+48$. Both prefixes to such a visit cost
+at most $240K$ in absolute value and both spans are feasible.
+To compare the two ends reverse the same argument.
+
+**Connecting two cores.** Place a second core after the first,
+with its chosen first start 64 cells after the first core's
+chosen first end. This leaves $g\in[2,62]$ intervening cells.
+In absolute coordinates write $j$ for that first end, $z=j+32$.
+Both $z,z+1$ lie in the intervening cells. There is an event on
+these cells such that every optimum between the outside pairs
+uses one of the two connections
+$$
+ j+b\longrightarrow z+b\longrightarrow j+64+b,\qquad b=0,1.
+$$
+Write $L_b$ for the centred score on this connection.
+Conditional on any two given good cores, the law of $L_0-L_1$
+restricted to the event dominates $c_K$ times Lebesgue measure
+on $[-960K,960K]$. These claims hold also inside any chain of
+good cores joined in this way. Conditional on all core data the
+different connections use independent intervening cells.
+
+Here are explicit details. Except at $z,z+1$, require all drops
+and rises in the intervening cells to lie in $[1/2,1]$.
+At $z,z+1$ require increments $X=Y-D\in[0,1]$ and take
+$$
+ D_{z+1}\in[20000K,20000K+1],\qquad
+ D_z\in[(20000-256)K,(20000+257)K].
+$$
+Retain the old path's last cut at or before $z-48$ and first at
+or after $z+49$. They lie between $z-79$ and $z+80$ and exist
+because the cores have length at least 160. All ordinary cells
+in this range satisfy the required bound $K$. A path can visit
+at most one of $z,z+1$. Through that site, or either if neither
+was visited, insert the indicated connection. The remaining
+spans are between 16 and 48 so feasible. Unless the connection
+was already present, the deep cut rewards gain at least
+$h(20000-256)K$, exceeding $2\cdot159\cdot5K$.
+Indeed the drop and rise there have coefficients $h$ times
+the incoming and outgoing durations. All other terms are bounded
+as before, since the two exceptional increments are bounded.
+Thus every optimum uses such a connection.
+
+Holding the increments fixed, the difference of connection scores is
+$$
+ L_0-L_1=64h(D_z-D_{z+1})+R,\qquad |R|\le644K,
+$$
+by applying the edge bound to the two length-64 connections
+after removing both deep cut rewards, then allowing $32h$ for
+the exceptional increment difference. Varying $D_z$ therefore
+covers the stated interval. The density in $(D,X)=(d,x)$ is
+$$
+ 2(2d+x)\phi_h(2d+x)/h.
+$$
+On each exceptional rectangle it exceeds $\exp(-7\cdot10^9 K^2)$,
+since $2d+x\le40515K$. Each ordinary intervening cell has
+probability at least $e^{-19}$ of its constraint, and the change
+of variable costs $1/(64h)>1/8$. Integration gives the claimed
+density bound.
+
+**Multiplication from below.** For two successive cores with
+matrices $C,C'$ and a permitted connection of difference $y$,
+the composite map is $f_{C'}(f_C(x)+y)$. Indeed all optimal paths
+use one of the two connections and both concatenations are feasible.
+Its range length is the length of overlap of the range of $f_C$
+shifted by $y$ with the active interval of $f_{C'}$. Integrating
+that length against Lebesgue measure gives exactly $d(C)d(C')$
+by Fubini. All contributing shifts are in the indicated interval.
+This applies also with a composition in place of $f_C$, since
+its range remains inside that of the last core map.
+
+Use $m$ independent copies of the same type of core with the
+fixed adjacent pairs described above. Integrating over the
+connections from right to left, the spread across the full block
+has expectation at least
+$$
+ a_{mr+(m-1)g}\ge c_K^{m-1}(a_r(K)/961)^m .
+$$
+Pass to roots using the moment rate to get
+$c_K a_r(K)/961\le\rho^{r+g}\le\rho^{r+2}$.
+
+**Uniform constants.** For $r\ge239$ the spread is bounded by
+that of the middle $r-160$ sites regardless of the endpoint
+data. Hence by independence
+$$
+ a_r\le961 c_K^{-1}\rho^{r+2}
+        +\Pr(G_r(K)^c)a_{r-160}.
+$$
+Take $K$ fixed so large that $\Pr(G_r(K)^c)<\rho^{160}/2$,
+using the Gaussian tails or the explicit lower rate.
+Induction after division by $\rho^r$ gives a uniform upper bound.
+The matching lower bound $a_r\ge\rho^{r+32}/8.4$ follows from
+the upper infimum. Increasing the fixed integer $K$ if necessary,
+the same tail estimate now gives $a_r(K)\ge a_r/2$ uniformly for
+$r\ge239$. Taking $r\to\infty$ proves the lower supremum.
+To approximate each finite integral, truncate the independent
+cell pairs to a box using Gaussian tail bounds, then integrate
+the continuous piecewise affine spread against the product density
+on that box, splitting at $K$ where needed. For instance the
+maximum over finitely many affine functions has a computable
+Lipschitz bound there. Enumerate the lower and upper candidates
+in parallel with increasing precision and stop once the best
+certified endpoints differ by less than the requested tolerance.
+
+#### Sharp errors for local estimates
+
+**Theorem (Paper).** With the [local estimates](#the-exact-exponential-rate-for-local-estimates)
+defined above,
+$$
+ U_r-P_G\asymp P_G-L_r\asymp\rho^r.
+$$
+Two other AI agents reviewed this argument. No human has read this.
 
 **Upper estimate on local errors.** Use the maximum or
 minimum of $(B(0,j)-B(1,j))/h$ for $r-32\le j\le r-1$ as $H$.
@@ -11673,13 +11807,10 @@ $U_r-L_r\le E A_r/h$.
 
 **Matching lower estimate.** We use a dependence across the
 block that preserves the product law on each $r$ consecutive
-sites. Fix $\eta>0$ and put $K=\sqrt{\eta r}$ for large $r$.
-Keep only cores of length $r$ with $A_r>e^{-\eta r}$ and
-with drop and rise both at most $K$ at each of the first and
-last 80 sites. Their total probability is at least $q_r/2$ for
-large $r$. Indeed the additional exclusion on failure costs
-at most $Ce^{-c\eta r}q_{r-160}$ by independence of the
-interior, which must fail.
+sites. Fix $K$ so large that $a_r(K)\ge a_r/2$ for all large
+$r$, by the [two-sided estimate](#two-sided-bounds-on-the-common-cut-rate).
+Keep cores with positive spread and all the indicated
+boundary drops and rises at most $K$.
 
 Adjoin 120 independent cells on each side of a core. Given a
 kept core choose a maximizing quadruple $i,i',j,j'$ for
@@ -11718,19 +11849,43 @@ For fixed outside data the change in expected optimum
 conditional on a kept core is exactly
 $\pm e^{-2C K^2}A_r$. Indeed on each event pair the optimum
 splits at the prescribed strip sites, and the terms from
-either side cancel. Use independent enlarged blocks throughout,
-with a fixed sign. At horizon $N$ a multiple of $r+240$,
-change the blocks one at a time, leaving the cell at $N$
-unchanged. The change per block has magnitude
-at least $q_r e^{-(2C+1)\eta r}/2$. Both laws are absolutely
-continuous on finite sets of cells, so the pathwise bounds
-apply with unchanged expectations of local terms and unchanged
-bounds on end terms. Divide by $Nh$ and let $N$ tend to
-infinity. Each local error is therefore at least
+either side cancel.
+
+In a block of $2r$ cells, for $r\ge480$, take all candidate
+cores of length $r$ starting at
 $$
- \frac{q_r e^{-(2C+1)\eta r}}{2h(r+240)}.
+ 120+160j,\qquad 0\le j\le\lfloor r/320\rfloor .
 $$
-Letting $\eta$ decrease to zero proves the theorem.
+For each core both 120-cell sides fit inside the block. Extend each signed
+change of measure to the block by the independent original law on
+the remaining cells. **Their densities have disjoint supports up to
+null sets.** Indeed let two starts differ by $d$, with
+$160\le d\le r/2$. On the support of the later change, the deep
+site on its left has offset between $d-32$ and $d-1$ in the
+earlier core. Its entire forcing neighbourhood of radius 79
+lies inside the earlier core. All other sites there have drops
+and rises at most $K$, by the later core's left event and
+its first 80 good cells. Every path between the two strips of
+the earlier core has endpoints at least 48 sites to either
+side of the deep site. The same insertion of two gaps of 32
+therefore forces every optimum to visit it. Thus the earlier
+spread is zero, which excludes the earlier change.
+
+Consequently one can add all the signed changes, with the same
+sign, to a single product law on the block. The resulting
+density is nonnegative, as at most one summand is nonzero.
+All required local marginals remain unchanged by linearity.
+Use independent blocks of this form up to a multiple $N$ of
+$2r$, and keep the original cell at $N$. Change the blocks
+one at a time. The laws on finite lists remain absolutely
+continuous, so the pathwise estimates apply with unchanged
+expectations of local terms and unchanged bounds on end costs.
+At fixed outside data the expected optimum changes by
+$\pm c(\lfloor r/320\rfloor+1)a_r(K)$ per block, by linearity
+again. Here $c=e^{-2CK^2}$. Divide by $Nh$ and let $N$ increase.
+The contribution per block divided by $2rh$ gives the matching lower bounds for
+the two local errors since $a_r\asymp\rho^r$. Their sum is
+at most $a_r/h$.
 
 **The terminal comparison has the same rate (Paper).** For $n\ge48$,
 $k\ge1$ write
@@ -11741,7 +11896,7 @@ $$
 These are the unnormalised errors of the [terminal tests](#two-ordinary-finite-scores).
 Both are nonincreasing with $n$ by the strip comparison. They satisfy
 $$
- \lim_{n\to\infty}(e^\pm_{n,k})^{1/n}=\rho
+ e^\pm_{n,k}\asymp \rho^n
  \quad\text{uniformly in }k\ge1,\qquad
  |e^\pm_{n,k'}-e^\pm_{n,k}|\le E A_{k+n+31}\quad(k'\ge k).
 $$
@@ -11772,6 +11927,8 @@ many shorter horizons are absorbed by the same type of end costs.
 Dividing by $k$ therefore gives
 $e^+_{n,k}\ge kh(U_r-P_G)$ and $e^-_{n,k}\ge kh(P_G-L_r)$.
 
+For $1\le k<151$ this gives a uniform lower bound of order
+$\rho^n$ since there are only finitely many such shifts.
 For uniformity only $k\ge151$ remains. Take a kept core from
 $k-31$ through $k+n-1$, now of length $n+31$, with the two
 120-cell sides as before. Some row $i$ of its first strip has
@@ -11789,9 +11946,8 @@ The loss against the chosen terminal comparison is at least
 $A_{n+31}/2$. Both events occur together with conditional
 probability at least $e^{-2C K^2}$ on each kept core. Elsewhere
 the loss is nonnegative. Average over $T=k+n+120+mk$ and
-telescope to replace $E D_k(T)$ by $khP_G$. The same retained
-core bound and then letting $\eta$ decrease to zero give the
-uniform estimate.
+telescope to replace $E D_k(T)$ by $khP_G$. This bounds each error below
+by $e^{-2CK^2}a_{n+31}(K)/2$, as required.
 A second AI agent reviewed the proof. No human has read this.
 
 #### All tilts from cell extrema
