@@ -72,8 +72,9 @@ theorem treeLoss_ext {X : List ℝ} {l r : Cut X} (hR : Root l r) (T : Tree X) :
   rw [hR.left, hR.right, uIcc_of_le zero_le_one] at hx
   simp only [ext_eq hx]
 
-/-- The rate under any rule A. The trees need not be grown greedily: G is any full tree of allowed
-cuts, and P is a pruning of G with at least the priced score of G. -/
+/-- **Theorem 1** of oracle/entries/fitted-trees.md, the rate under any rule A. The trees need not
+be grown greedily: G is any full tree of allowed cuts, and P is a pruning of G with at least the
+priced score of G. -/
 theorem rule_rate (hf : H1Density f) {c a C ε lam : ℝ} (hc : 0 < c) (ha : 0 < a) (hε : 0 < ε)
     (hlam : 0 ≤ lam) : ∃ (K : ℝ) (N : ℕ), 0 ≤ K ∧ ∀ n : ℕ, N ≤ n → ∀ h : ℝ,
       c ≤ h * (n:ℝ)^(1/3:ℝ) → h ≤ 1 → ∀ A : ∀ X : List ℝ, Rule X,

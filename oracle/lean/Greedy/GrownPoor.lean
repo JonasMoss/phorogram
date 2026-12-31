@@ -6,7 +6,7 @@ import Greedy.GrownTheorem
 
 `poor_event`: if the rule allows cuts within a share 1/M of the scale n^(-1/3), then with probability
 close to one every pruning of every grown tree has loss at least c (log log M)^(2/3) n^(-2/3).
-Theorem 1, part 3, of oracle/entries/fitted-trees.md, for both kinds of rules at once.
+Theorem 2, part 3, of oracle/entries/fitted-trees.md, for both kinds of rules at once.
 -/
 
 open MeasureTheory ProbabilityTheory Set Filter

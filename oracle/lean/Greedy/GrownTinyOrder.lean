@@ -4,7 +4,7 @@ import Greedy.GrownExample
 /-!
 # The order of the loss for very small least widths
 
-`ls_tiny_order` and `log_tiny_order` are the last two rows of Theorem 2 of
+`ls_tiny_order` and `log_tiny_order` are the last two rows of Theorem 3 of
 oracle/entries/fitted-trees.md. They join GrownTinyLow.lean and GrownTinyUp.lean. The minimum with 1
 also covers the widths below n^(-2) and e^(-n)/n, where the loss does not tend to zero.
 -/
@@ -60,7 +60,7 @@ theorem tiny_zero {w : ℕ → ℝ} {ε : ℝ} (hε : 0 < ε) (hw : ∀ n, 0 < w
   calc (n:ℝ)*w n ≤ (n:ℝ)^(1:ℝ)*(n:ℝ)^(-(1+ε)) := by rw [Real.rpow_one]; gcongr
     _ = _ := by rw [← Real.rpow_add hn']; congr 1; ring
 
-/-- **Theorem 2, least squares and very small widths.** Let f be a positive C^1 density on [0,1]
+/-- **Theorem 3, least squares and very small widths.** Let f be a positive C^1 density on [0,1]
 whose derivative has no zero, and let 0 < w ≤ n^(-1-ε). The expected loss of the best pruning has the
 order min(1, 1/(n^2 w))^(2/3). -/
 theorem ls_tiny_order (hf : SmoothDensity f)
@@ -80,7 +80,7 @@ theorem ls_tiny_order (hf : SmoothDensity f)
   rw [mul_assoc]
   exact (h1.mono fun _ _ _ _ h => h.prunedBy).risk hf.h1 (by positivity)
 
-/-- **Theorem 2, likelihood and very small widths.** The same with the order
+/-- **Theorem 3, likelihood and very small widths.** The same with the order
 min(1, log(1/(n w))/n)^(2/3). -/
 theorem log_tiny_order (hf : SmoothDensity f)
     (h : ∀ x ∈ Icc (0:ℝ) 1, derivWithin f (Icc 0 1) x ≠ 0) {ε : ℝ} (hε : 0 < ε) :

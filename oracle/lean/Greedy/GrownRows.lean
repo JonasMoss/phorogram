@@ -3,7 +3,7 @@ import Greedy.GrownOnly
 /-!
 # Expected loss without a floor
 
-The bounds of `no_floor` and `real_no_floor` for the expected loss, in the form of Theorem 2 of
+The bounds of `no_floor` and `real_no_floor` for the expected loss, in the form of Theorem 3 of
 oracle/entries/fitted-trees.md.
 -/
 
@@ -15,7 +15,7 @@ open GreedyStuck OracleCount OracleCount.Penalised
 
 variable {f : ℝ → ℝ}
 
-/-- Expected loss in Theorem 1, part 3, for all prunings at once. -/
+/-- Expected loss in Theorem 2, part 3, for all prunings at once. -/
 theorem no_floor_risk (hf : SmoothDensity f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ f 0) :
     ∃ c : ℝ, 0 < c ∧ ∀ (w : ℕ → ℝ) (k : ℕ → ℕ), (∀ n, 1 ≤ k n) →
       Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ) * max (w n) (k n/n)) atTop (𝓝 0) →
@@ -51,7 +51,7 @@ theorem no_floor_risk (hf : SmoothDensity f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x
   refine cast (congrArg (fun R => RiskGe f n R _) ?_) this
   ring
 
-/-- **Theorem 2, lower bounds.** Allow cuts at every real number, with least width w > 0. If w is
+/-- **Theorem 3, lower bounds.** Allow cuts at every real number, with least width w > 0. If w is
 at least n^(-2/3) and of smaller order than n^(-1/3), the expected loss of all prunings is at least
 of order n^(-2/3) (log log (n^(-1/3)/w))^(2/3). If w is below n^(-2/3), it is at least of order
 n^(-2/3) (log log n)^(2/3). -/

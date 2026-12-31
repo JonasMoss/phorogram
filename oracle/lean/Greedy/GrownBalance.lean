@@ -3,9 +3,9 @@ import Greedy.GrownFloor
 /-!
 # Balance instead of a floor
 
-Theorem 3 of oracle/entries/fitted-trees.md: every cut leaves at least a share η of the count of its
-bin on both sides. Stop each branch at the first bin with at most n^(2/3) observations. The expected
-loss is of order n^(-2/3). Section 3 of oracle/note/cart-width.tex.
+The corollary of Theorem 1 in section 2 of oracle/entries/fitted-trees.md: every cut leaves at least
+a share η of the count of its bin on both sides. Stop each branch at the first bin with at most
+n^(2/3) observations. The expected loss is of order n^(-2/3). Section 3 of oracle/note/cart-width.tex.
 -/
 
 open MeasureTheory ProbabilityTheory Set Filter
@@ -61,7 +61,7 @@ theorem median_cut (hf : Dens f g) {h ε : ℝ} (hh : 0 < h) (hη : 0 < η) (hε
   obtain ⟨c, hc, hi, hk⟩ := exists_midpoint hl hr p1 p2
   exact ⟨c, hi, hc, hk ▸ p1, hk ▸ p2, hk ▸ share c1, hk ▸ share c2⟩
 
-/-- **Theorem 3.** Let f be a density in H^1[0,1] that is bounded away from zero, for example a
+/-- **Balance.** Let f be a density in H^1[0,1] that is bounded away from zero, for example a
 positive C^1 density, and let 0 < η < 1/2. Grow CART at midpoints, by least squares or likelihood,
 with no floor except one observation, but let each part keep a share η of the observations of its
 bin. Stop each branch at the first bin with at most n^(2/3) observations. The expected loss of this
