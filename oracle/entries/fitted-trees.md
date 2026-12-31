@@ -207,10 +207,13 @@ the loss at price 2 is 3.08 for the global fit and 1.92 for CART. At price 9 bot
 
 These results are in the local model, on a long interval. The constant for a sample is the cost per unit of length.
 
-* **More choice hurts in the end.** Offer $M$ random cuts per bin. As $M\to\infty$, the cost of the best pruning grows at least like $(\log\log M)^{2/3}$, while greedy splitting with known $f$ stays bounded
-  (Paper, [proof](../notes/why-cart-fails.md)).
+* **More choice hurts in the end.** Offer $M$ independent uniform cuts in each bin, and grow by the largest gain in the data. The best pruning then costs at least of order $(\log\log M)^{2/3}$ per unit of length. More exactly, for all large $M$ and all lengths
+  $l\ge(\log\log M)^{1/3}$ its mean cost is at least $10^{-8}(\log\log M)^{2/3}\,l$ (**Lean**, [`cart_mean`](../lean/RandomCuts/CartMain.lean)). With $10^{-7}$ in place of $10^{-8}$ the bound holds for the cost itself, for all prunings at once,
+  with probability tending to one ([`cart_low`](../lean/RandomCuts/CartMain.lean)). How large $M$ must be was not computed. [The proof](../notes/why-cart-fails.md) is the one for samples in section 1.
+* **Greedy splitting with known $f$ does not suffer.** Its cost per unit of length has a limit for every $M$ (**Lean**, [`random_cuts_constant`](../lean/RandomCuts/Main.lean)). The limits stay bounded as $M\to\infty$
+  (Paper, AI-refereed but the report was not kept, [proof](../notes/why-cart-fails.md#proof-of-b)).
 * **Even a little choice hurts.** Always cut in the middle, then let each cut move by a small share $\varepsilon$ of the bin. From a fixed length, CART with the best pruning gets worse by order $\sqrt\varepsilon$, and greedy splitting with known $f$ gets better by order $\sqrt\varepsilon$
-  (Paper, [proof](../notes/window-cuts.md)). For these two the notes say that an AI agent refereed them, but the reports were not kept.
+  (Paper, [proof](../notes/window-cuts.md)). The note says that an AI agent refereed it, but the report was not kept.
 * **For each $M$ there is one limiting constant**, and it is strictly larger than that of the best partition (Paper, [AI-refereed](../reviews/greedy-one-bin-referee.md), [Theorems 2 and 3 there](../notes/grow-and-prune.md#results)).
 
 | Cuts offered | CART, best pruning | CART, best price |

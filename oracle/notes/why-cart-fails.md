@@ -2,7 +2,7 @@
 
 *Part of [Why CART fails and greedy splitting works](cart.md), which has the results in short.*
 
-*By an AI agent. Proofs on paper. Another agent refereed the theorem and found it correct, and the repairs that it asked for are made below. The theorem here is not in Lean, but its analogue for samples is ([entry](../entries/fitted-trees.md#1-all-cuts)). No human has checked this note. The proof of the theorem uses no earlier draft, except where the statement for samples says so.*
+*By an AI agent. Proofs on paper. Another agent refereed the theorem and found it correct, and the repairs that it asked for are made below. Part (a) of the theorem for $M$ random candidates is in Lean ([`cart_low`](../lean/RandomCuts/CartMain.lean), [`cart_mean`](../lean/RandomCuts/CartMain.lean)), and so is its analogue for samples ([entry](../entries/fitted-trees.md#1-all-cuts)). Part (b) and part (a) for all cuts with a least length are on paper only. No human has checked this note. The proof of the theorem uses no earlier draft, except where the statement for samples says so.*
 
 **In words.** Greedy splitting with known $f$ cuts where signal minus noise is largest. More possible cuts give it more places where the noise is *small*. A tree that sees only the data cuts where signal plus noise is largest *in size*. In a short bin there is little signal, so it cuts where the noise is largest, and more possible cuts give it more extreme noise. The largest of the noise over $M$ random cuts, squared, grows like $\log\log M$. Every pruning has to pay for it: either it keeps such a cut and pays the noise, or it removes the cut and keeps a long bin. So the loss tends to infinity with $M$, even if the pruning knows $f$ and the noise. Greedy splitting with known $f$ has a loss that is bounded for all $M$.
 
@@ -106,6 +106,9 @@ Here $\kappa\sqrt{h_1}=1$, and $E^{(3)}[(X/\sqrt{h_1})^{-2}e^{2X/\sqrt{h_1}}]\le
 On the side of $I_1$, (4) and $y\ll\sqrt{h_0}$ give $X(h)\le\frac23m\sqrt h$ on $[h_0,h_1]$, for large $M$. The Bessel process is the length of a Brownian motion $B$ in $\mathbb R^3$. At $s_i=4^ih_0$ we have $|B(s_{i+1})|\le\frac43m\sqrt{s_i}$. Given $B(s_i)$, the probability of this is largest for $B(s_i)=0$ (Anderson's inequality), so at most $\Pr(|N_1|\le\frac{4m}{3\sqrt3})$ for one normal coordinate $N_1$. As $(\frac4{3\sqrt3})^2/2<0.3$, this is at most $1-e^{-0.4m^2}=1-(\log M)^{-0.4}$ for large $m$. There are at least $c\log M$ steps. So $P^{(3)}\le\exp(-c(\log M)^{0.6})$. The product of the two sides is at most $C\frac{y^2}{h_1}\exp(-\frac c2(\log M)^{0.6})$, and $\frac{y^2}{h_1}=\frac{(\log M)^8}M$. $\square$
 
 So the probability that $x$ is in case 2 and not good is at most $150\cdot\mathrm{pl}\cdot e^{-c(\log M)^{1/2}}+\Pr(\mathcal O)+o(1)\to0$. This proves (a). $\square$
+
+*What the Lean proof does differently.* It uses cells of length $M^{-1/2}$, so that $\log\log$ changes by a constant only and every short bin has a candidate in every cell with overwhelming probability. Then all cells near $x$ can be tried at once, and (5) is not needed.
+It never uses that the candidates miss the exceptional points. In a bin longer than $100\Lambda$ a cut counts as balanced if it is more than $\Lambda$ away from both ends. So a long bin never leaves a piece shorter than $\Lambda$ by a balanced cut, and case 3 disappears.
 
 ## Proof of (b)
 

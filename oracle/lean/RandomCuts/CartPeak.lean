@@ -24,7 +24,7 @@ def Fine (N : ℝ) (w : ℝ → ℝ) (k : ℕ) : Prop :=
 
 /-- A calm two-sided peak at the grid point k. -/
 def PeakAt (N : ℝ) (w : ℝ → ℝ) (k : ℕ) : Prop :=
-  ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧ Peak (steps N) (first N) (blocks N) (9*√(Real.log N)) (slope N) (calm 3 N)
+  steps N ≤ k ∧ ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧ Peak (steps N) (first N) (blocks N) (9*√(Real.log N)) (slope N) (calm 3 N)
     (fun j => σ*(w ((k-j : ℕ)/N) - w (k/N))*√N) (fun j => σ*(w ((k+j : ℕ)/N) - w (k/N))*√N)
 
 /-- What the argument needs of N and L. -/
@@ -217,7 +217,7 @@ theorem cheap_peak (h : Big N L) {M' : ℕ} {U : Fin M → ℝ} {U' : Fin M' →
     rw [Nat.cast_sub (hkj hj)] at hv1 hv2
     simp only [split2, sub_div] at hv1 hv2 ⊢
     rw [abs_le]; constructor <;> linarith [show (0:ℝ) ≤ j/N by positivity]
-  refine ⟨σ, hσ, fun j hj1 hj => ?_, fun j hj1 hj => ?_, ?_⟩
+  refine ⟨hkj le_rfl, σ, hσ, fun j hj1 hj => ?_, fun j hj1 hj => ?_, ?_⟩
   · obtain ⟨b1, b2⟩ := left hj1 hj
     obtain ⟨m, m1, m2⟩ := hD _ b1 (by linarith)
     exact side_below h hσa (dl hj m1 m2) (peak m) (hf _ b1 (by linarith) _ m1 m2) f2

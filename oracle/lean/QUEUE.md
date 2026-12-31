@@ -33,7 +33,7 @@ In this order. C2 is done together with C1 and counts as one item, so there are 
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| T2 | [fitted-trees](../entries/fitted-trees.md) §4 (growth in M) | In the local model with M random cuts per bin, the best pruning costs at least order (log log M)^(2/3) per unit of length. The version for samples, in §1, is done. | [`peak_rare`](Greedy/NoiseCount.lean), [`cost_lower`](Greedy/GrownCost.lean) | A model of the tree in the local model with random candidates. The estimates for the noise can be reused. | M | none |
+| T2 | [fitted-trees](../entries/fitted-trees.md) §4 (greedy splitting, growth in M) | Greedy splitting with known f costs at most a constant per unit of length, the same for all M. [Proof (b)](../notes/why-cart-fails.md#proof-of-b). The lower bound for CART is done. | [`random_cuts_constant`](RandomCuts/Main.lean) for each M, [`lost_mean`](RandomCuts/CartLost.lean) for sums over the bins of a random tree, given the path | The mean number of visited bins of each length around a point, given the path, and the mean of the squared oscillation over a window. | M | none |
 
 ## Group 2: next
 
