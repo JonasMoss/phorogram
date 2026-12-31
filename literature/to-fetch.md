@@ -1,28 +1,13 @@
 # Papers to fetch
 
 **What the literature check still needs.** The papers live in the owner's Paperpile library, not in this repository. This is the one list of what is missing there.
-When a paper arrives and has been read, delete its row and put the finding in the check it belongs to: [equal bins and penalties](bins-and-penalties.md) or [trees and hindsight](trees-and-hindsight.md).
+When a paper arrives and has been read, delete its row and put the finding in the check it belongs to: [equal bins and penalties](bins-and-penalties.md), [trees and hindsight](trees-and-hindsight.md) or [the taut string](taut-string.md).
+
+The twelve papers that matter most for what we may call new are here and their relevant parts have been read. The checks say which parts were not.
 
 *Compared with the library on 31 December 2026 by an AI agent, from file titles only. A paper filed under a wrong name would show as missing. The column "Why" is what we hope to learn, not what the paper says.*
 
-## First: these decide what we may call new
-
-| Paper | Link | Why |
-|:--|:--|:--|
-| Hall and Johnstone (1992), JRSS B 54, 475–530 | [doi](https://doi.org/10.1111/j.2517-6161.1992.tb01892.x) | Second-order efficiency of the best bandwidth. The most important one for equal bins |
-| Hall and Marron (1987), PTRF 74, 567–581 | [doi](https://doi.org/10.1007/BF00363516) | Limit of the loss of cross-validation minus the least loss. Do they treat histograms? |
-| Hall and Marron (1987), Ann. Statist. 15, 163–181 | [doi](https://doi.org/10.1214/aos/1176350259) | How much noise any bandwidth rule must have |
-| Hall and Marron (1991), PTRF 90, 149–173 | [doi](https://doi.org/10.1007/BF01192160) | Lower bounds of the same kind |
-| Birgé and Massart (2007), PTRF 138, 33–73 | [doi](https://doi.org/10.1007/s00440-006-0011-8) | Risk just below the minimal penalty. Compare with our factor 3 |
-| Birgé and Massart (2001), JEMS 3, 203–268 | [doi](https://doi.org/10.1007/s100970100031) | The same for all partitions |
-| Creutzig and Lifshits (2008) | [doi](https://doi.org/10.1007/978-3-540-74496-2_10) | Free knots and Brownian paths. Closest to our constant $C$ |
-| Kon and Plaskota (2005), J. Complexity 21, 211–229 | [doi](https://doi.org/10.1016/j.jco.2004.11.001) | Best approximation of random functions with free knots, on average. We have only a one-page abstract |
-| Birgé (1987), Ann. Statist. 15, 995–1012 | [doi](https://doi.org/10.1214/aos/1176350488) | Minimax risk for monotone densities. Compare with our worst case for the taut string |
-| Birgé (1989), Ann. Statist. 17, 1532–1549 | [doi](https://doi.org/10.1214/aos/1176347380) | The worst case of the Grenander estimator |
-| Nobel (1997), IEEE Trans. Inf. Theory 43 | [doi](https://doi.org/10.1109/18.605573) | Greedy splitting with a known distribution |
-| Meyer and Woodroofe (2000), Ann. Statist. 28 | [doi](https://doi.org/10.1214/aos/1015956708) | Degrees of freedom of monotone fits. Compare with the number of bins of the string |
-
-## Second: closest methods and constants
+## First: closest methods and constants
 
 | Paper | Link | Why |
 |:--|:--|:--|
@@ -39,13 +24,14 @@ When a paper arrives and has been read, delete its row and put the finding in th
 | Groeneboom (1985), *Estimating a monotone density*, Berkeley conference in honor of Neyman and Kiefer, vol. 2, 539–555 | none | Origin of the constant for monotone densities. No DOI found |
 | Groeneboom, Hooghiemstra and Lopuhaä (1999) | [doi](https://doi.org/10.1214/aos/1017938928) | The same for $L^1$ |
 | Groeneboom and Wellner (2001) | [doi](https://doi.org/10.1198/10618600152627997) | Digits of the variance in $G$ |
+| Birgé (1987b), *On the risk of histograms for estimating decreasing densities*, Ann. Statist. 15, 1013–1022 | [doi](https://doi.org/10.1214/aos/1176350489) | Unequal bins for decreasing densities. Probably the source of a bound we cite |
 | Durot (2002) | [doi](https://doi.org/10.1007/s004400100171) | Sharp constants for isotonic regression |
 | Nussbaum (1996) | [doi](https://doi.org/10.1214/aos/1032181160) | When a density problem equals the Brownian one |
 | Ninomiya (2005) | [doi](https://doi.org/10.1016/j.spl.2004.10.037) | Optimism at true jumps |
 | Ye (1998) | [doi](https://doi.org/10.1080/01621459.1998.10474094) | Degrees of freedom of a search |
 | Efron (2004), *The estimation of prediction error* | [doi](https://doi.org/10.1198/016214504000000692) | The same. The library has another paper of his from 2004 |
 
-## Third: to cite correctly, when convenient
+## Second: to cite correctly, when convenient
 
 | Paper | Link | Why |
 |:--|:--|:--|
@@ -68,19 +54,3 @@ When a paper arrives and has been read, delete its row and put the finding in th
 | Zhao, Krishnaiah and Chen (1990) | [doi](https://doi.org/10.1137/1135057) | Data-based histograms. The DOI is the English translation |
 | Kim and Van Ryzin (1975) | [doi](https://doi.org/10.1080/03610917508548363) | Data-based histograms |
 | Mammen and van de Geer (1997) | [doi](https://doi.org/10.1214/aos/1034276635) | Splines with chosen knots |
-
-## Found, not yet read
-
-Free copies that were not in the library, fetched on 31 December 2026.
-
-| Paper | Source | Why |
-|:--|:--|:--|
-| Sorba (2017), thesis, in French, chapters 8 and 9 | [HAL](https://theses.hal.science/tel-01515957v1/document) | The closest work on minimal penalties for irregular histograms |
-| Creutzig, Müller-Gronbach and Ritter (2007) | [arXiv](https://arxiv.org/abs/math/0612313) | Free-knot splines for Brownian motion. Closest to $C$ |
-| Stone (1984), report 34 | [Berkeley](https://digicoll.lib.berkeley.edu/record/85658/files/34.pdf) | First-order theorem for equal bins |
-| Lebarbier (2005), as an INRIA report | [HAL](https://inria.hal.science/inria-00071847v1/file/RR-4740.pdf) | A calibrated price per segment |
-| Comte and Rozenholc (2004) | [HAL](https://hal.science/hal-00748959/document) | A calibrated price per bin |
-| Durot (2007) | [arXiv](https://arxiv.org/abs/0708.2219) | Sharp constants for monotone estimators |
-| Cator (2011), as a technical report | [arXiv](https://arxiv.org/abs/0805.1855) | Local minimax bounds for monotone estimators. Two theorems are cited already |
-| Groeneboom (1989), as a CWI report | [CWI](https://ir.cwi.nl/pub/6435/6435D.pdf) | The law behind $G$ |
-| Groeneboom (2011) | [arXiv](https://arxiv.org/abs/1011.0028) | The identity behind the factor four. Lemma 2.4 is cited already |

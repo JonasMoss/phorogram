@@ -52,6 +52,8 @@ tell that $f$ has moved. In a much longer one a flat bar is clearly a bad fit. I
 $$w(x)=\Bigl(\frac{f}{nf'^2}\Bigr)^{1/3}=\bigl(4n\,(\sqrt f)'^2\bigr)^{-1/3}.$$
 Relative errors give the same $w$, since both sides are divided by $f$. $[0,1]$ holds $\Theta\,n^{1/3}$ natural lengths, where $\Theta=\int_0^1(f'^2/f)^{1/3}$.
 
+[Birgé (1989)](https://doi.org/10.1214/aos/1176347380), p. 1535, has $4^{1/3}w$ as the best bin width for $L^1$ loss.
+
 **Why they are not equal.** They depend on the slope and on the noise. For $f(x)=2x$ the slope is the same everywhere, but the noise is not. Take $n=1185$, so that there are 20 natural lengths, and bins of width $0.05$:
 
 | Near | $f$ | Expected observations | Rise of $f$ | Standard error of the height | Natural length |

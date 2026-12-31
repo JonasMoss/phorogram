@@ -8,6 +8,7 @@
 | Kakutani splitting, renewal and periodic limits | [Splitting](../oracle/notes/split-literature-kakutani.md) |
 | CART, greedy splitting, forests and the best partition in hindsight (December 2026) | [Trees, forests and hindsight](trees-and-hindsight.md) |
 | AIC and cross-validation for equal bins, prices per bin, and corrections for selected cuts (December 2026) | [Bins and penalties](bins-and-penalties.md) |
+| The taut string and monotone densities (December 2026) | [Taut string](taut-string.md) |
 | Greedy splits, CART and local widths | [CART and width](../oracle/notes/cart-width-literature.md) |
 | Number of bins of the irregular oracle | [Bin count](irregular-count/README.md) |
 | Limit laws for cuts and heights with a fixed bin count | [Fixed-bin histograms](../oracle/note/fixed-bin/README.md#earlier-work) |

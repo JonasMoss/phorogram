@@ -1,6 +1,6 @@
 # The taut string histogram
 
-*Written by an AI agent. No human has read this. The literature check was a limited search, so nothing here is claimed to be new.*
+*Written by an AI agent. No human has read this. A [literature check](../../literature/taut-string.md) is done. "Not found" there does not mean new.*
 
 ## The answer
 
@@ -176,8 +176,12 @@ The string is poor for small $n$ and stable for large $n$.
 ## Earlier work
 
 * **The estimator** is due to [Davies and Kovac (2004)](https://arxiv.org/abs/math/0410071), who study its modes. A risk constant for it was not found in a [limited search](../../literature/trees-and-hindsight.md).
-* **The limit for a decreasing density** is known. [Kulikov and Lopuhaä](https://arxiv.org/abs/math/0602244), Theorem 1.1 with $k=2$, have it for the Grenander estimator, in probability, if $f$ is twice continuously differentiable on $[0,1]$ and $f$ and $|f'|$ are bounded away from zero. $4^{2/3}\operatorname{Var}Z$ is their constant.
-* **The law of $Z$** is called Chernoff's distribution. Groeneboom found its density in 1985 and 1989. Its variance is printed as $0.26355964$ in [Groeneboom (2011)](https://arxiv.org/abs/1011.0028), (2.10), where the value is credited to Groeneboom and Wellner, *Computing Chernoff's distribution*, J. Comput. Graph. Statist. 10 (2001), 388–400 (not opened here).
+* **The limit for a monotone density** is known for the Grenander estimator, in probability. [Kulikov and Lopuhaä](https://arxiv.org/abs/math/0602244), Theorem 1.1 with $k=2$, have it if $f$ is twice continuously differentiable on $[0,1]$ and $f$ and $|f'|$ are bounded away from zero.
+  [Durot (2007)](https://arxiv.org/abs/0708.2219), Theorems 2 and 6 with $p=2$, needs less smoothness and adds a central limit theorem. $4^{2/3}\operatorname{Var}Z$ is their constant. The mean of this loss is infinite for the Grenander estimator if $f(0)>0$, so for the risk the tube matters ([note](../notes/taut-string-limit.md), Remark 3).
+* **In regression** the limit of the risk is known. [Meyer and Woodroofe (2000)](https://doi.org/10.1214/aos/1015956708), Theorem 2, have it for the increasing least squares fit with normal errors, if the regression function has a positive continuous derivative.
+* **The number of bins** is known for that fit too: $2G$ per unit, so the risk is half the number of bins times the noise variance (their Corollary 4, with [Groeneboom (2011)](https://arxiv.org/abs/1011.0028) for the exact values).
+* **The worst case.** Birgé ([1987](https://doi.org/10.1214/aos/1176350488), [1989](https://doi.org/10.1214/aos/1176347380)) has bounds for all decreasing or unimodal densities, for $L^1$ loss. The [check](../../literature/taut-string.md#birgés-worst-case) has the numbers. A sharp constant for squared error was not found.
+* **The law of $Z$** is called Chernoff's distribution. Groeneboom found its density in 1985 and 1989, and by his account Daniels and Skyrme did so independently. Its variance is printed as $0.26355964$ in [Groeneboom (2011)](https://arxiv.org/abs/1011.0028), (2.10), where the value is credited to Groeneboom and Wellner, *Computing Chernoff's distribution*, J. Comput. Graph. Statist. 10 (2001), 388–400 (not opened here).
 * **Theorem 3** is known. It is Lemma 2.4 of [Groeneboom (2011)](https://arxiv.org/abs/1011.0028), and [Janson](https://arxiv.org/abs/1209.3867) has it as (1.7), both from Airy integrals. Janson asks for a direct proof, and [Pimentel](https://arxiv.org/abs/1207.4469) gives one, Theorem 3, from a quadratic perturbation and Brownian scaling. The proof above has the same idea. 
 * **Theorem 2.** The value was known numerically, see above. We found no earlier proof with certified rounding, in a limited search on the web. Whether the bounds by hand are known was not checked.
 * **The best fixed partition** and $\frac32 6^{-1/3}$ are [Kogure's](../../literature/README.md#closest-results).
