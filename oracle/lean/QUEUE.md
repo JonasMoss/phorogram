@@ -12,7 +12,7 @@ IDs starting with B, T, G, C, A and W stand for the entries. F, D and Z are the 
 
 **The rule.** Every claim in the entries should be in Lean in the end, except perhaps bounds that rest on large numerical searches. When a row is done, delete it here and put the declaration in the entry. When a row turns out to be wrong or much harder, say so here.
 
-**Running now.** B1 with G3 and C2, B3 (least squares), T1 with the shared tree model, and C1 followed by T4. Done so far: G4, F2, F7.
+**Running now.** B1 with G3 and C2, T1 with the shared tree model, C1 followed by T4, and G1. Done so far: G4, F2, F7, and B3 for least squares.
 
 ## Shared machinery
 
@@ -57,7 +57,7 @@ Small ones first, then M. Many are independent and can be done in any order.
 | T7a | [fitted-trees](../entries/fitted-trees.md) §3 | The critical price exists and lies between t₂ and t₄. | [`mean_subadditive`](Penalised/Mean.lean) | The definition and two comparisons. | S | none |
 | G11a | [greedy](../entries/greedy.md) §5 | With M candidates greedy can stick on a flat middle half. [Proposition D](../notes/random-candidates-samples.md). | Nothing direct | A direct construction. | S | none |
 | G2a | [greedy](../entries/greedy.md) §2, Theorem 2, first part | Greedy children have nearly equal shares, for a Hölder slope. | [`scaled_binLoss`](Greedy/Affine.lean) | A Taylor bound. | S | none |
-| B3 | [bin-number](../entries/bin-number.md) §1, Theorem 1 | For a fixed number of bins the gap is four times the excess, for a general density and for likelihood. | [`linear_cic`](HistogramAIC/Linear.lean), [`factor_four`](HistogramAIC/Linear.lean), [`cube_root_correction`](HistogramAIC/Calibration.lean) | Several cuts at once, a general density, mixing for likelihood, and a positive constant. | M | none |
+| B3 | [bin-number](../entries/bin-number.md) §1, Theorem 1 | For a fixed number of bins the gap is four times the excess, for likelihood. Least squares is in Lean, [`factor_four`](FactorFour/Main.lean). | [`factor_four`](FactorFour/Main.lean), [`cube_root_correction`](HistogramAIC/Calibration.lean) | The likelihood score in place of least squares, and the mixing with a uniform density. | M | none |
 | B4 | [bin-number](../entries/bin-number.md) §2 | Near ties: the chance of the right choice and its share of the cost. | [`perfect_cic`](HistogramAIC/Selection.lean) | The joint limit of neighbouring numbers of bins. | M | B3 |
 | C3 | [oracle-loss](../entries/oracle-loss.md) Why | The constant C is the Brownian limit. | [`sharpC`](SharpRisk/Basic.lean), [`brownian_deriv_signed`](Penalised/BrownianPeak.lean) | Coupling of the discrete and the continuous problem. Needed for every numerical bound. | M | none |
 | T3b | [fitted-trees](../entries/fitted-trees.md) §1, Theorem 2 | The rows for very small least widths. | Nothing direct | Counts in very short bins. | M | T1 |

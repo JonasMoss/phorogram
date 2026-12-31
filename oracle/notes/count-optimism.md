@@ -83,7 +83,7 @@ cluster argument, and found no gap ([sections 6 and 7](../reviews/perfect-cic-re
 [three further AI reports](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d). [Section 2](../reviews/fixed-count-cic-referee.md)
 is refereed too. Sections 3 and 4 are unrefereed drafts, except the formulas for the linear density. The literature
 check is incomplete. Build the Lean results with* `lake build HistogramAIC`
-*from the repository root.*
+*from the repository root, and* `lake build FactorFour` *for section 2.*
 
 ## 1. Three problems with different targets
 
@@ -360,6 +360,15 @@ scaling and quadratic curvature. A jump limit would need its own calculation.
 
 ## 2. Fixed count and a width floor with slack
 
+**Lean.** For least squares with empirical heights, [factor_four](../lean/FactorFour/Main.lean)
+proves the limits of $n^{2/3}EA_n$ and $n^{2/3}O_n$ below, with ratio four, for every $k\ge2$ and every $f$
+as in the next paragraph. Heights that differ need not be assumed:
+[coef_ne](../lean/FactorFour/Positive.lean) derives this from uniqueness. The theorem says that the
+limit $C/3$ is positive and the same for all fits. In the proof $C$ is the mean of a
+[Brownian maximum](../lean/FactorFour/Limit.lean), but the theorem does not state this formula.
+Likelihood and prescribed masses remain on paper.
+[Where the Lean proof differs](#how-the-lean-proof-differs) is described below.
+
 **Paper.** Fix $k\ge2$, $0<w<1/k$ and $f$ positive and $C^1$ on $[0,1]$.
 Use either mass rule above. Keep any prespecified masses fixed across
 sample sizes. For each cut vector $t$ let $g_t$ use population masses
@@ -406,8 +415,8 @@ $$
 $$
 Then $A\to C/3$, $B\to C$ and $A+B\to4C/3$. Two secants at zero
 squeeze the slope. This reuses [the price argument](../lean/Penalised/Secant.lean).
-The general verification below is on paper. For the linear two-bin
-case the hypothesis is proved in Lean further down.
+For least squares the hypothesis is verified in Lean, see
+[below](#how-the-lean-proof-differs). The verification that follows is on paper and also covers likelihood.
 
 **Paper.** Write $A_n(t),B_n(t)$ for the same comparisons using $g_{n,t}$
 with the stated scoring convention and reference $g_{t^*}$. Take
@@ -478,6 +487,23 @@ $n^{1/3}(\hat t-t^*,\hat c-c)\Rightarrow (Z,Dc(t^*)Z)$.
 This needs a unique limiting argmax or a tie argument. At fixed cuts
 the empirical height error is only $O_P(n^{-1/2})$. The derivative here
 is of the deterministic height map, which differs between mass rules.
+
+### How the Lean proof differs
+
+The steps are in [oracle/lean/FactorFour](../lean/FactorFour.lean). They follow the argument above for
+least squares, with these changes.
+
+* The cuts are real. Suprema are taken over rational displacements near $t^*$. A real cut is moved slightly to the
+  left, which does not change the strict-left counts ([round](../lean/FactorFour/Compare.lean)).
+* Away from $t^*$ the noise is bounded by $e_n$, so $Cn^{2/3}e_n^2$ controls the gain there
+  ([upper](../lean/FactorFour/Bounds.lean)). No sum over shells is needed.
+* In the window all errors are at most $\epsilon\Delta(t)$ plus terms that vanish in mean. This changes $1+q$ to
+  $1+q\pm2\epsilon$, and $\epsilon\to0$ at the end.
+* In the window the Gaussian noise has exactly the law of independent two-sided Brownian motions, one for each cut
+  ([field_law](../lean/FactorFour/Law.lean)). An
+  [integrable envelope](../lean/FactorFour/Noise.lean) with an arbitrarily small quadratic term gives convergence in mean.
+* $\Delta(t^*+h)=Q(h)+o(|h|^2)$ is the only expansion of the loss that is used
+  ([expansion](../lean/FactorFour/Local.lean)).
 
 ### Two bins under iid sampling
 
