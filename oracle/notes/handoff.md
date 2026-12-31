@@ -23,7 +23,7 @@ Run Lake at the root of the repository, simulations from `oracle/`, and TeX from
 | Tree histograms and split fractions | Lean, constants from simulation |
 | Count for every bandwidth of a kernel pilot, the function $\Phi$ | Paper, refereed: [limit-law.md](limit-law.md), [one-rule.md](one-rule.md) |
 | Counts on grids | Partly Lean, partly paper: [grid-general.md](grid-general.md), [grid-pilots.md](grid-pilots.md) |
-| The kernel pilot has as many bins as the oracle to first order, for $n^{1/3}\ll G\le n^{22/51-\epsilon}$ and in the normal example of the risk paper | Paper, refereed twice, last repairs not reread: [ratio-one-general.md](ratio-one-general.md) |
+| The kernel pilot has as many bins as the oracle to first order, for $n^{1/3}\ll G\le n^{22/51-\epsilon}$ and in the normal example of the risk paper | The [reflected pilot result](ratio-one-general.md) is **Lean** under the first row’s hypotheses. The normal example remains **Paper**, AI-refereed with the final repairs awaiting a reread |
 
 ## Open
 

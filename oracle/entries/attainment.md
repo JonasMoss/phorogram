@@ -184,15 +184,12 @@ by a random variable of mean tending to zero. Only the pilot uses the spline gri
 rule has at most $2\sqrt n$ bins. Its count divided by $n^{2/3}$ must therefore tend to zero, even
 though it reaches the same risk. This example separates the two requirements.
 
-**Paper** ([grid counts](../notes/ratio-one-general.md), reviewed by AI agents with the final repairs
-awaiting a reread). A different comparison puts *both* fits on the same regular grid. For nonconstant
-$f\in C^{1,1}[0,1]$ bounded away from zero, use the same-sample reflected Gaussian pilot with deterministic
-bandwidth $b\asymp n^{-1/5}$. If $G/n^{1/3}\to\infty$ and $G\le n^{22/51-\epsilon}$ for fixed $\epsilon>0$,
-write $m_g$ and $m_f$ for occupied counts of grid fits to the pilot and the density respectively.
-Under its quoted estimates the note gives $m_g/m_f\to1$ in probability for all minimizing choices. Its Lemma 1 forces shared
-knots so that counts can be compared in windows. The [cone estimate](../lean/GridCounts/ConeSample.lean)
-and [final replacement](../lean/GridCounts/ConeReplace.lean) are proved in Lean. The full lemma remains
-on paper. None of the risk arguments above requires it.
+**Lean** ([`reflected_ratio_one`](../lean/GridCounts/RatioOne.lean)). When both fits use the same
+regular grid, the reflected Gaussian pilot recovers the oracle's occupied count to vanishing relative
+error in probability, even allowing all ties. See [the first row of the grid comparison](../notes/ratio-one-general.md)
+for the density, bandwidth and grid assumptions. The proof compares both counts with the same sum of
+local Gaussian means. [The quadratic example](../lean/GridCounts/RatioOne.lean) works even though reflection
+forces the pilot slope to vanish at an endpoint where the density has nonzero slope.
 
 ## 5. Tails and jumps
 
