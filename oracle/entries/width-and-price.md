@@ -135,8 +135,14 @@ Let $P(d,\lambda)$ be the best mean score per unit of length at slope one, least
 At $t=1$ the function $t^{1/3}P(dt^{-2/3},\lambda/t)$ has the loss as its derivative
 (**Lean**, [`risk_identity`](../lean/BestWidth/Identity.lean)). At price zero this says that the loss is
 $(P-2d\,\partial_dP)/3$ (**Lean**, [`risk_free`](../lean/BestWidth/Identity.lean)).
-At a best width and price the bias is at least one third of the loss
-(**Lean**, [`bias_third`](../lean/BestWidth/Curvature.lean)).
+
+**Two strict inequalities** (**Lean**). At every width and price some $c>0$ has
+$P(d,\lambda)-P((1+h)d,\lambda)\ge ch$ for all small $h>0$ ([`width_gain`](../lean/BestWidth/WidthStrict.lean)). So the width
+derivative is strictly negative wherever it exists ([`width_deriv_neg`](../lean/BestWidth/WidthStrict.lean)), and at price zero $P$ is strictly less
+than three times the loss ([`score_lt_risk`](../lean/BestWidth/WidthStrict.lean)). At a best width and price the bias is strictly
+more than one third of the loss ([`bias_strict`](../lean/BestWidth/BiasStrict.lean)).
+The idea for both: with positive probability a block of the path holds two sharp peaks that every best fit must cut, and
+a shape between them that gains from the change of width or slope ([proofs](../notes/knot-noise.md#strict-response-to-the-floor-and-the-price)).
 
 **Hindsight does not help** (**Lean**, [`hindsight_limit`](../lean/BestWidth/HindsightMain.lean)).
 *On a path of length $L$ at slope one, take the least loss per unit of length over all widths in $(0,L]$, all prices
@@ -148,9 +154,8 @@ fit between them from below. Finitely many such pairs cover all widths and price
 
 The rest is **Paper**, checked by an independent AI agent. No human has read this.
 At every price $P$ has a [derivative in the width](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives),
-and it is strictly negative. This gives
+which is continuous. In Lean the derivative exists at price zero only. This gives
 [necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser).
-The [bias inequality](../notes/knot-noise.md#curvature-along-rays-of-prices) is strict.
 
 **Why fitting the bins should cost more than $r_*$.** Cut selection changes both the width cost and the
 noise. The [noise difference can have either sign](../notes/knot-stein.md#noise-on-three-minimum-widths-with-moving-endpoints)
@@ -321,10 +326,13 @@ $$\frac1c\int_0^1f\;\mathcal C\Bigl(c^{3/2}\frac{f'}{\sqrt f},\frac pf\Bigr)$$
 for every $z\in(0,1)$ some $p$ maximises $\ell(p)-pz$, with $\ell$ given by its formula in the proof ([`Profile.support`](../lean/CountCurve/CurveEnds.lean)), and $\mathcal C$ is the derivative of the optimal score at
 prices of both signs ([`brownian_deriv_signed`](../lean/Penalised/BrownianPeak.lean)).
 
-**In the local model** (Brownian motion with slope one, bins of length at least $\delta$) the best number has loss $\sim\kappa\Lambda^{2/3}$ per unit of length as $\delta\to0$, with
-$\Lambda=2\log\frac1\delta$ and $\kappa=\frac1{2\sqrt[3]6}$. That is the loss just above the critical price (Paper, [proof](../notes/least-squares-count.md), refereed by an AI agent). An oracle that
-drops single cuts does better: from the fit at any price up to $\frac12\Lambda+b\log\Lambda$, $b<\frac32$, it gets the constant of the best partition, because the cuts are dense there.
-Dropping them with a second sample brings the logarithm back (Paper, not refereed, [proof](../notes/drop-cuts.md)).
+**In the local model** (Brownian motion with slope one, bins of length at least $\delta$) the best number, chosen with the truth known, has loss $\sim\kappa\Lambda^{2/3}$ per unit of length, with
+$\Lambda=2\log\frac1\delta$ and $\kappa=\frac1{2\sqrt[3]6}$. Precisely, for every $\varepsilon>0$, all small $\delta$ and then all large lengths, the ratio of the loss per unit of length to $\Lambda^{2/3}$ is within
+$\varepsilon$ of $\kappa$ with probability at least $1-\varepsilon$ (Lean, [`best_count`](../lean/BestCount/Main.lean), [idea](../notes/least-squares-count.md)). That is the loss just above the critical price. An oracle that
+drops single cuts does better: from the exact fit at any price up to $\frac12\Lambda+b\log\Lambda$, $b<\frac32$, it gets the constant of the best partition, because the cuts are dense there. Precisely, the
+least loss per unit of length after dropping tends to that constant, in the mean and in probability, as first the length grows and then $\delta\to0$ (Lean, [`drop_cuts`](../lean/DropCuts/Main.lean),
+[`drop_cuts_prob`](../lean/DropCuts/Main.lean), [idea](../notes/drop-cuts.md)).
+Dropping them with a second sample brings the logarithm back (Paper, checked by a second AI agent, [proof](../notes/drop-cuts.md)).
 
 ### 5. Fewer partitions
 

@@ -14,6 +14,21 @@ example : ∃ δ p : ℝ, 0 < δ ∧ 0 ≤ p ∧ unitRisk δ p = bestUnitRisk �
   exact ⟨δ,p,h1,h2,h3,l,fun a ha => bias_third h1 h2 h3 l
     (fun n => ae_of_all _ fun W => ⟨hl n W,(he n W).symm⟩) (by rw [h3]; linarith)⟩
 
+/-- The same for the strict bound `bias_strict`. -/
+example : ∃ δ p a : ℝ, 0 < δ ∧ 0 ≤ p ∧ unitRisk δ p = bestUnitRisk ∧ bestUnitRisk*δ/3 < a ∧ ∃ l : ℕ → Path → List Bin,
+    ∀ᶠ n : ℕ in atTop, ENNReal.ofReal (a*n) ≤
+      ∫⁻ W, ENNReal.ofReal (total (bias (δ^(3/2:ℝ))) (l n W)) ∂wiener := by
+  obtain ⟨δ,p,h1,h2,h3⟩ := best_attained
+  obtain ⟨a,ha,h⟩ := bias_strict h1 h2 h3
+  choose l hl he using fun n W => attained (δ^(3/2:ℝ)) p 0 n W
+  exact ⟨δ,p,a,h1,h2,h3,by rw [← h3]; linarith,l,h l fun n => ae_of_all _ fun W => ⟨hl n W,(he n W).symm⟩⟩
+
+/-- Width one at price zero, and a positive rate of decrease at price two. -/
+example : bestScore 1 0 < 3*unitRisk 1 0 := score_lt_risk one_pos
+
+example : ∃ c > 0, ∀ᶠ h in nhdsWithin (0:ℝ) (Set.Ioi 0), c*h ≤ bestScore 1 2-bestScore ((1+h)*1) 2 :=
+  width_gain one_pos zero_le_two
+
 /-- Hindsight over all exact fits, and over all fits within √L of the best score. The set of fits is not empty. -/
 example : Tendsto (fun L => ∫⁻ W, ENNReal.ofReal |hindsight 0 L W-bestUnitRisk| ∂wiener) atTop (nhds 0) :=
   hindsight_l1 (s := fun _ => 0) (fun _ => le_rfl) (by simp)
@@ -37,3 +52,8 @@ example (W : Path) : ∃ l, Fitted 0 1 W l :=
 #print axioms risk_identity
 #print axioms risk_free
 #print axioms bias_third
+#print axioms width_gain
+#print axioms width_deriv_neg
+#print axioms score_lt_risk
+#print axioms gap_mass
+#print axioms bias_strict

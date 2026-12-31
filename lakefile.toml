@@ -440,6 +440,16 @@ srcDir = "oracle/lean"
 globs = ["BestWidth", "BestWidth.+"]
 
 [[lean_lib]]
+name = "DropCuts"
+srcDir = "oracle/lean"
+globs = ["DropCuts.+"]
+
+[[lean_lib]]
+name = "BestCount"
+srcDir = "oracle/lean"
+globs = ["BestCount.+"]
+
+[[lean_lib]]
 name = "RmgGap"
 srcDir = "oracle/lean"
 globs = ["RmgGap.+"]
