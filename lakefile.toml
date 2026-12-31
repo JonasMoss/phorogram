@@ -443,3 +443,13 @@ globs = ["BestWidth", "BestWidth.+"]
 name = "RmgGap"
 srcDir = "oracle/lean"
 globs = ["RmgGap.+"]
+
+[[lean_lib]]
+name = "MiddleCut"
+srcDir = "oracle/lean"
+globs = ["MiddleCut.+"]
+
+[[lean_lib]]
+name = "NoFloor"
+srcDir = "oracle/lean"
+globs = ["NoFloor.+"]

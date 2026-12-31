@@ -1,7 +1,9 @@
 import RandomCuts.Main
 import RandomCuts.Stop
+import RandomCuts.CartMain
 
-/-! # Axiom audit for greedy splitting with random candidate cuts, and for the two ways to stop -/
+/-! # Axiom audit for greedy splitting with random candidate cuts, for the two ways to stop, and for
+CART with random candidates -/
 
 open OracleCount.RandomCuts
 #check @random_cuts_constant
@@ -19,3 +21,12 @@ open OracleCount.RandomCuts
 #print axioms price_unsafe
 #print axioms price_optimal
 #print axioms run_sum
+
+#check @cart_low
+#check @cart_mean
+#check @cart_unbounded
+#print axioms cart_low
+#print axioms cart_mean
+#print axioms cart_unbounded
+#print axioms bestPruned_le
+#print axioms pruned_pruning

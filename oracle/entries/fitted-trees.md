@@ -50,7 +50,7 @@ Equal bins of the best length have $C\approx0.8255$.
 | Best cut among all | Least width $\asymp n^{-1/3}$ or least count $\asymp n^{2/3}$ | Any fixed price, or none | Lean ([1](#1-all-cuts)) |
 | Best cut that leaves a share $\eta$ of the count on each side | Nothing more | Stop at $n^{2/3}$ observations | Lean ([2](#2-balance-instead-of-a-floor)) |
 | Any cut that leaves a share $\eta$ of the width on each side | Least width at least $a\log n/n$ | A large fixed price | Lean ([2](#2-balance-instead-of-a-floor)) |
-| Best among finitely many fractions | Least width at least $a\log n/n$. None with likelihood | A high enough price | With the least width: Lean. Without: Paper, AI-refereed ([3](#3-a-finite-menu-of-fractions)) |
+| Best among finitely many fractions | Least width at least $a\log n/n$. None with likelihood | A high enough price | Lean, with and without the least width ([3](#3-a-finite-menu-of-fractions)) |
 | Best cut for a *known* density | Nothing | None, stop when no cut helps | Lean ([1](#if-the-density-is-known-while-growing)) |
 
 ## 1. All cuts
@@ -168,7 +168,7 @@ Offer only the fractions in a finite set $S$, for example $\{0.25,0.4\}$, where 
 * **Grow, then prune**, as above. CART commits to the best cut now.
 * **Global fit.** Among all trees with fractions in $S$, take the one with the best score minus price. A cut can now be chosen for the sake of later cuts.
 
-**Theorem 4** (the two cases and the failure of least squares Lean, the rest Paper, AI-refereed for [several fractions](../reviews/cart-width-referee.md) and [one fraction](../reviews/allowed-bins-referee.md), proofs in [adaptive-trees](../note/adaptive-trees.tex) and
+**Theorem 4** (Lean; the proofs on paper are AI-refereed for [several fractions](../reviews/cart-width-referee.md) and [one fraction](../reviews/allowed-bins-referee.md), proofs in [adaptive-trees](../note/adaptive-trees.tex) and
 [priced-trees](../note/priced-trees.tex)). *Let $f$ be positive and $C^2$ with $f'\ne0$ on $[0,1]$. For both ways of fitting and both scores the expected loss is $O(n^{-2/3})$ if*
 
 * *$n^{1/3}w_n\to c>0$, at any fixed price $\lambda\ge0$, or*
@@ -183,13 +183,20 @@ For the global fit this can be arranged: [`linear_example`](../lean/AllowedBins/
 
 **The failure of least squares** (Lean, [`sparse_mean`](../lean/AllowedBins/SparseMain.lean)) needs only a density in $H^1[0,1]$ that is bounded away from zero. The mean loss is then larger than every power $n^{-\delta}$.
 
+**Likelihood without a least width** (Lean, [`no_floor`](../lean/NoFloor/Main.lean)) needs only a density in $H^1[0,1]$ that is bounded away from zero. The price depends on $S$ and the bounds on $f$, and Lean gives no number for it. The offered fractions may depend on the sample and on the bin, as long as they lie in $S$. The fit need only be within 1 of the best score minus price, for almost every sample. The loss and the number of bins must be measurable.
+At $w_n=0$ a grown tree never ends. Pruning it means taking the best finite tree when each bin is offered only the one fraction that the growing rule picked, and the theorem covers this.
+For $f=\frac12+x$, any finite $S$ and $w_n=0$ a measurable fit of this kind exists ([`linear_example`](../lean/NoFloor/Example.lean)).
+
+*Idea.* Take a bin narrower than $n^{-3/4}$. There the density is so flat that cuts gain at most the sum of the Poisson deviances of the leaves. The leaves are independent, and each deviance has a bounded exponential moment, whatever the mean. So at a high price $\lambda$ the sum of $e^{\text{gain}/4-\lambda k/8}$ over all trees below the bin, where $k$ is the number of leaves, has a bounded mean.
+A bin narrower than $\log n/n$ needs of order $\log n$ cuts below such a bin, which makes this sum larger than any fixed power of $n$. All other fits have bins of width at least $\log n/n$, and the second case applies. No human has read this.
+
 For several fractions the referee found no error, but checked parts of the sample argument less closely than for Theorem 1.
 
 **How high must the price be?** With one prescribed fraction $p$ there is nothing to choose except where to stop. Let $f\in H^1[0,1]$, positive for likelihood. Let $n^{1/3}w_n\to0$ and $nw_n/(\log n)^2\to\infty$.
 There is a critical price $t_{\mathrm c}$, the same for every $p$ (Paper, [AI-refereed](../reviews/allowed-bins-referee.md), [Theorem 1 there](../note/priced-trees.tex)):
 
 * Likelihood has the rate if $\lambda>t_{\mathrm c}$ and loses it if $\lambda<t_{\mathrm c}$. For least squares the critical price is $t_{\mathrm c}\max f$.
-* $4.25<t_{\mathrm c}\le4.45$ (Computer-assisted, [AI-refereed](../reviews/allowed-bins-referee.md)).
+* $4.25<t_{\mathrm c}\le4.45$ (**Lean**, [`critical_bounds`](../lean/PricedTree/Numbers.lean)). The kernel of Lean checks the integer calculation.
 
 The price $t_{\mathrm c}$ is defined on pure noise. Give each node $v$ of the infinite binary tree an independent standard normal variable $Z_v$. Let $G_j(t)$ be the largest sum of $Z_v^2-t$ over the cuts of a pruned tree, with cuts at the first $j$ levels only.
 Then $t_{\mathrm c}$ is the least price at which $\mathbb EG_j(t)$ stays bounded as $j\to\infty$. It exists, and the mean is bounded exactly for $t\ge t_{\mathrm c}$. If $t_k>1$ solves $t_k-1-\log t_k=2\log k$, then $t_2\le t_{\mathrm c}\le t_4$, which is about $3.69$ to $5.47$
@@ -207,10 +214,13 @@ the loss at price 2 is 3.08 for the global fit and 1.92 for CART. At price 9 bot
 
 These results are in the local model, on a long interval. The constant for a sample is the cost per unit of length.
 
-* **More choice hurts in the end.** Offer $M$ random cuts per bin. As $M\to\infty$, the cost of the best pruning grows at least like $(\log\log M)^{2/3}$, while greedy splitting with known $f$ stays bounded
-  (Paper, [proof](../notes/why-cart-fails.md)).
+* **More choice hurts in the end.** Offer $M$ independent uniform cuts in each bin, and grow by the largest gain in the data. The best pruning then costs at least of order $(\log\log M)^{2/3}$ per unit of length. More exactly, for all large $M$ and all lengths
+  $l\ge(\log\log M)^{1/3}$ its mean cost is at least $10^{-8}(\log\log M)^{2/3}\,l$ (**Lean**, [`cart_mean`](../lean/RandomCuts/CartMain.lean)). With $10^{-7}$ in place of $10^{-8}$ the bound holds for the cost itself, for all prunings at once,
+  with probability tending to one ([`cart_low`](../lean/RandomCuts/CartMain.lean)). How large $M$ must be was not computed. [The proof](../notes/why-cart-fails.md) is the one for samples in section 1.
+* **Greedy splitting with known $f$ does not suffer.** Its cost per unit of length has a limit for every $M$ (**Lean**, [`random_cuts_constant`](../lean/RandomCuts/Main.lean)). The limits stay bounded as $M\to\infty$
+  (Paper, AI-refereed but the report was not kept, [proof](../notes/why-cart-fails.md#proof-of-b)).
 * **Even a little choice hurts.** Always cut in the middle, then let each cut move by a small share $\varepsilon$ of the bin. From a fixed length, CART with the best pruning gets worse by order $\sqrt\varepsilon$, and greedy splitting with known $f$ gets better by order $\sqrt\varepsilon$
-  (Paper, [proof](../notes/window-cuts.md)). For these two the notes say that an AI agent refereed them, but the reports were not kept.
+  (Paper, [proof](../notes/window-cuts.md)). The note says that an AI agent refereed it, but the report was not kept.
 * **For each $M$ there is one limiting constant** for the best pruning, and it is strictly larger than that of the best partition (**Lean**, [`prune_constant`](../lean/RandomCuts/PruneMain.lean), [definitions](../lean/RandomCuts/Prune.lean), [notes](../notes/grow-and-prune.md#results)). Lean gives no size for the difference. No human has read this.
 
 | Cuts offered | CART, best pruning | CART, best price |
@@ -249,12 +259,15 @@ Divide the line into blocks of twice the best equal width. Two equal bins cost 3
 
 | Growth | Cost per block, best pruning | Status |
 |:--|:--|:--|
-| One CART cut in each block, merging of blocks allowed | More than $3.001$ | Lean, [`middle_half_blocks`](../lean/HaarRisk/CartBlocks.lean) |
+| One CART cut in each block, merging of blocks allowed | More than $3.001$ | Lean, [`local_blocks`](../lean/MiddleCut/Local.lean); for samples [`middle_half_sample`](../lean/MiddleCut/Sample.lean) |
 | Any depth in each block, no merging | At least $3.020$ | Computer-assisted, [draft](../notes/cart-two.md), not refereed |
 | From one long interval | More than $1.059$ | Computer-assisted, [draft](../notes/cart-propagation.md#8-one-long-root), not refereed |
 | From one long interval, 128 to 256 blocks | $3.28$ to $3.32$ | Simulation, [table](../sim/cart/README.md#one-root-across-a-doubling-of-length) |
 
-The Lean theorem is stated for Brownian motion in special coordinates and assumes that the experiment has that representation. That it does, and the step to samples, are on paper and not refereed ([note](../notes/cart-blocks.md)).
+**The first row for samples** (Lean, `middle_half_sample`). Let $f$ be a positive $C^1$ density on $[0,1]$ whose slope is nowhere zero. Divide $[0,1]$ into blocks of width $\rho$ with $nf'^2\rho^3/f\to48$ uniformly, which is twice the best local width.
+In each block let CART cut in the middle half, with a gain within $o(1/n)$ of the largest one there. Then for all large $n$ the loss of every pruning is at least a random variable with mean at least $\frac{3.001}3Kn^{-2/3}$.
+Here $K=\frac{3}{2\sqrt[3]6}\int_0^1|ff'|^{2/3}$ is the constant of the best fixed bins. The pruning may depend on the sample and on $f$.
+For $f(x)=\frac37(1+x)^2$ the blocks are equal, and all hypotheses hold ([`square_sample`](../lean/MiddleCut/Example.lean)). The blocks are given in advance and use $f$. The proof is in the [note](../notes/cart-blocks.md). No human has read it.
 
 **From one long interval the question is open.** CART chooses its bins by looking at the noise, so a bin deep in the tree is not a typical piece of Brownian motion. The attempts are listed in [the status page](../notes/cart-status.md).
 A branch that is not merged, `codex/cart-packing`, reports a bound of about $2.10$ (Computer-assisted, not refereed). The goal is 3.
