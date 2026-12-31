@@ -64,7 +64,7 @@ B9 and B10 wait for B6, which is in group 4.
 | B10 | [bin-number](../entries/bin-number.md) §4 | The perfect correction for likelihood at polynomial widths. | [`reduced_pilot_attains`](HistogramAIC/LikelihoodExchange.lean) | Scans over all short bins. | L | B6 |
 | B11 | [bin-number](../entries/bin-number.md) §4, **Computer-assisted** | Full RMG at least width 1/n. | [`pair_scan`](HistogramAIC/LikelihoodScan.lean), [`reduced_pilot_attains`](HistogramAIC/LikelihoodExchange.lean) | 114 interval checks with gamma tails. | L | none |
 | B9 | [bin-number](../entries/bin-number.md) §3 | A charge on the shortest bins, and a small validation set (the second not refereed). | [`exceptional_levels`](HistogramAIC/ClusterScale.lean) | The scan at the Poisson scale. | L | B6 |
-| W7 | [width-and-price](../entries/width-and-price.md) §3; also §6 | The loss below the jump; then the RMG price on the bad side. | [`price_jump`](Penalised/FastExample.lean) | A lower bound inside the window. | L | none |
+| W7 | [price-per-bin](../notes/price-per-bin.md), Proposition A | Three times the best loss below the jump **in the local model**. For samples it is done, with the RMG price ([`price_below`](PriceSides/BelowMain.lean), [`rmg_below`](PriceSides/BelowMain.lean)). Little is gained. | [`local_above`](PriceSides/AboveLocal.lean), [`scan_sure`](PriceSides/BelowScan.lean) | Two neighbouring short bins gain at most about $\Lambda$ together, summed over all runs (Lemma 4 of the note). Then the improvement at a good cell for $W$ on $[0,L]$. | L | none |
 
 ## Group 4: last
 

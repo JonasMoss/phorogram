@@ -259,9 +259,13 @@ near-maximisers. Put $B=L+\frac53\log L$.
   up to $o(1)$ exactly when $\lambda/L\to1$ and $\lambda-B\to+\infty$
   ([`AttainedInfimum.first_order_iff`](../lean/Penalised/FastAttainedInfimum.lean),
   [proof and constants](../notes/price-localisation.md#first-order-risk)).
-* **Below the jump** (Paper). The limit is $3C_\gamma$ if $\lambda-B\to-\infty$
-  and $\lambda/L\to1$, including $\lambda=L$
-  ([proof](../notes/critical-global.md), [sharper window](../notes/critical-tight.md)).
+* **Below the jump** (Lean, [`price_below_pieces`](../lean/PriceSides/BelowMain.lean), for positive $f\in C^2$ with $f'\ne0$
+  [`price_below`](../lean/PriceSides/BelowMain.lean)). The limit is $3C_\gamma$ if $\lambda-B\to-\infty$
+  and $\lambda/L\to1$, including $\lambda=L$. The Lean theorems are for a fixed choice of the fit with heights mixed as above.
+  [`below_full`](../lean/PriceSides/BelowMass.lean) (Lean) is the same for every observable family of near-maximisers, with mixing only at $\gamma=0$.
+  Every cut between long bins on a slope gets one short bin. The proof is not
+  the one in the notes ([in short](../notes/critical-tight.md#the-lower-side-in-lean)). No human has read it. The notes also claim limits in
+  probability and for the number of bins (Paper, [proof](../notes/critical-global.md), [sharper window](../notes/critical-tight.md)).
 * **Its shape** (Paper). At $\lambda=B+x$, with $r=(6f/f'^2)^{1/3}$ and the integral over the slopes, the limit is
   $$C_\gamma+\int\frac{f^\gamma}rF_r(x),\qquad F_r(x)=1-I_0\Bigl(\sqrt{\tfrac{2r}{3\sqrt{2\pi}}e^{-x/2}}\Bigr)^{-2}$$
   ([proof](../notes/critical-curve.md), [audit](../reviews/critical-curve-audit.md)).
@@ -354,8 +358,12 @@ Both results are **Lean**. The [note](../notes/allowed-bins.md) has the proofs o
 
 For cuts at observations, $w=1/n$, which is outside Theorem 2. With $L\approx\frac43\log n$ as a formal
 analogue, AIC has $q=0$ and BIC has $q=\frac34$, where $s^2+2/s\approx3.15$. The penalty of
-Rozenholc, Mildenberger and Gather charges $L+O(\log L)$ at the margin, which has $q=1$. In the local model that
-price is on the bad side of the window (Paper, [refereed](../reviews/logarithm-referee.md) by an AI agent).
+Rozenholc, Mildenberger and Gather charges $L+O(\log L)$ at the margin, which has $q=1$. For fast widths that price is on the bad side of the window
+(Lean, [`rmg_below`](../lean/PriceSides/BelowMain.lean)): let $f\in C^2$ be positive with $f'\ne0$ and $nw/(\log n)^3\to\infty$.
+Then for every constant $c>0$ the price $2\log(l/w)+2=L+\frac23\log L+O(1)$ with $l=c(L/n)^{1/3}$, the order of a good bin length, costs $3C_\gamma$ in the limit.
+[`linear_rmg`](../lean/PriceSides/BelowMain.lean) (Lean) is the case $f(x)=\frac12+x$, $w=n^{-1/2}$ with squared error, and has no hypotheses left.
+No human has read this proof. The same holds in the local model
+(Paper, [refereed](../reviews/logarithm-referee.md) by an AI agent). For $w=1/n$ itself it is open.
 
 That comparison is for squared error. For forward KL at $w=1/n$ and $f(x)=\frac12+x$, the same penalty matches the best number of bins
 (Computer-assisted, AI-refereed), as does a rule that corrects the score with a fitted line (Lean). See [likelihood](bin-number.md#4-likelihood) in the entry on the number of bins.
@@ -422,6 +430,7 @@ and the limit for least squares applies to them.
 | Theorem 2: long bins, the price term and the expansion of the score | [FastLong](../lean/Penalised/FastLong.lean), [FastPenalty](../lean/Penalised/FastPenalty.lean), [FastExpansion](../lean/Penalised/FastExpansion.lean) |
 | Theorem 2: bias from below, and a partition that attains it | [FastProfile](../lean/Penalised/FastProfile.lean), [FastMatch](../lean/Penalised/FastMatch.lean) |
 | Theorem 2: stability above $L$, and prices between $\frac12L$ and $L$ | [FastPrice](../lean/Penalised/FastPrice.lean), [FastSubMean](../lean/Penalised/FastSubMean.lean), [FastMoving](../lean/Penalised/FastMoving.lean) |
+| Section 3, below the jump | [a short bin is found with probability tending to 1](../lean/PriceSides/BelowScan.lean), [selection](../lean/PriceSides/BelowSelect.lean), [tiles](../lean/PriceSides/BelowTile.lean), [one slope](../lean/PriceSides/BelowLaw.lean), [short bins start at long ones](../lean/PriceSides/BelowOwn.lean), [all pieces](../lean/PriceSides/BelowMass.lean), [theorem](../lean/PriceSides/BelowMain.lean) |
 | Section 2, prices $qL$ with $q>1$ | [limit in probability](../lean/PriceSides/Above.lean), [mean](../lean/PriceSides/AboveMean.lean), [theorem](../lean/PriceSides/AboveMain.lean), [local model](../lean/PriceSides/AboveLocal.lean) |
 | Theorem 2: other powers $\gamma$, expectations and mixing | [FastTransfer](../lean/Penalised/FastTransfer.lean), [FastPowerMean](../lean/Penalised/FastPowerMean.lean), [FastSmoothKL](../lean/Penalised/FastSmoothKL.lean) |
 | Theorem 2: prices up to $\frac12L$, and the bound for all prices | [FastEscape](../lean/Penalised/FastEscape.lean), [FastUniversal](../lean/Penalised/FastUniversal.lean), [FastOptimum](../lean/Penalised/FastOptimum.lean) |

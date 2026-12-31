@@ -79,6 +79,8 @@ At $\rho=1$ both $r=0$ and $r=1$ are optimal to first order, and the theorem say
 
 So all but $o(k)$ runs have $r=1$, and $m=2k+o(k)$. The formula in the case $\rho<1$ gives the noise $u\to k_*=2\kappa$. The cost is $3\kappa$. $\square$
 
+*For samples* with a least width $w$ with $nw/(\log n)^3\to\infty$ the same is in Lean, for all prices with $\lambda/L\to1$ and $\lambda-L-\frac53\log L\to-\infty$ ([`price_below`](../lean/PriceSides/BelowMain.lean)). Proposition A itself, for the local model, is on paper only.
+
 *Remarks.* The exponent $\frac53$ needs cuts that can be anywhere. On a mesh $\delta$ the same argument gives only $b<-\frac73$. For $b>\frac{11}3$ the limit is perhaps 1. This is not proved. At practical sizes the terms of order one win. In the referee's simulations ([output](../sim/lscount/referee.txt)) with a mesh $\frac\delta{16}$ more than half of the cuts have a noise bin at $\lambda=\Lambda$ for $\delta$ from $2^{-5}$ to $2^{-16}$, and the cost there is 1.8 to 2.8 times the least one. A growth like $\frac53\log\Lambda$ is not visible.
 
 **The theorem in simulations.** Cost over the limit in the theorem, for a mesh $\delta$, with errors of 0.01 to 0.05 in the first three rows. The last row is rough.
@@ -109,7 +111,7 @@ $$\lambda_D=2\log\frac nD+2+5\,\frac{(\log D)^{3/2}}D .$$
 
 and the loss just above $\rho=1$, without noise bins, would be $\frac13\bigl(\frac{\log n}n\bigr)^{2/3}\int(f|f'|)^{2/3}$.
 
-*A warning.* For a noise bin that expects about one observation, the squared error is much more than its gain in likelihood, by a factor of order $\frac{\log n}{(\log\log n)^2}$. So in $L^2$ too low a price is even worse than in the theorem. On which side of the jump RMG ends up as $n\to\infty$ depends on terms of order $\log\log n$. In the local model its price is $2\log\frac l\delta+2=\Lambda+\frac23\log\Lambda+O(1)$ with the length $l=(6\Lambda)^{1/3}$ of a real bin. As $\frac23<\frac53$, this is on the bad side by Proposition A. For samples with the least width $\frac1n$ the shortest bins have few observations, and the question is open. For all practical $n$ the terms $2+5(\log D)^{3/2}/D$ are large and keep it above.
+*A warning.* For a noise bin that expects about one observation, the squared error is much more than its gain in likelihood, by a factor of order $\frac{\log n}{(\log\log n)^2}$. So in $L^2$ too low a price is even worse than in the theorem. On which side of the jump RMG ends up as $n\to\infty$ depends on terms of order $\log\log n$. In the local model its price is $2\log\frac l\delta+2=\Lambda+\frac23\log\Lambda+O(1)$ with the length $l=(6\Lambda)^{1/3}$ of a real bin. As $\frac23<\frac53$, this is on the bad side by Proposition A. For samples with $nw/(\log n)^3\to\infty$ this is in Lean ([`rmg_below`](../lean/PriceSides/BelowMain.lean)). For samples with the least width $\frac1n$ the shortest bins have few observations, and the question is open. For all practical $n$ the terms $2+5(\log D)^{3/2}/D$ are large and keep it above.
 
 ## Samples
 
