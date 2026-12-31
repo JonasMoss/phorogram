@@ -32,6 +32,13 @@ def check_products():
         sums.append(max(sums[max(0, n-q)] + sum(data[q, min(n, q)]) for q in gaps))
     for k in (64, 512):
         assert sums[k] <= 15*k
+    # After integration the first gap starts at zero but only its entries
+    # at positions 16 and beyond contribute to the product estimate.
+    cases = [(64, F("6.63"), 769, F(".2"), (22, 16, 17)),
+             (512, F("6.747"), 7489, F(".03")*512*h, (512, 433, 476))]
+    check_endpoint_costs(cases)
+    for k, _, b, _, _ in cases:
+        assert max(sum(data[q, q][16:])+sums[k-q] for q in gaps) <= b
     for r in range(1, 31):
         cost = {pair: prod(max(r, a) for a in row) for pair, row in data.items()}
         best = [1]
@@ -40,6 +47,12 @@ def check_products():
         for k in (64, 512):
             m = 7*k//8
             assert best[k] >= r**(k-m)*F("6.66")**m
+        for k, c, _, _, _ in cases:
+            a = k-16
+            m = 7*a//8
+            for q in gaps:
+                partial = prod(max(r, x) for x in data[q, q][16:])
+                assert partial*best[k-q] >= r**(a-m)*c**m
 
     for k, grid, gap, exponent in [
             (64, 0, F(".2"), 80), (64, 128, F(".2"), 66),
@@ -47,6 +60,34 @@ def check_products():
             (512, 16, F(".03")*512*h, 255), (512, 128, F(".03")*512*h, 517)]:
         cost = gap*64/k + (F(20, grid) if grid else 0)
         assert (F("5.5")/cost)**(7*k//8) > 10**exponent
+
+
+def check_endpoint_costs(cases):
+    """Product leaves after integrating the first sixteen cells."""
+    h, mass = cells["H"], cells["MASS"]
+    lo, hi = F(".04092"), F(".04093")
+    assert lo**2 < h**3 < hi**2
+    # Continuous half-normal and Gaussian sum, with pi > 3.141 and pi < 22/7.
+    assert (1+(1-F(14, 22))/30)**2*15 < F("1.57")**2*2*F("3.141")
+    assert 16*hi*F("1.57") < F("1.03")
+    for grid in (128, 512):
+        z, v = cells["tables"](grid)
+
+        def second(cdf):
+            return sum(F(i*i*(b-a), grid**2*mass)
+                       for i, (a, b) in enumerate(zip([0]+cdf, cdf)))
+
+        z2, v2 = second(z), second(v)
+        assert z2+v2+F(36, cells["UNIT"]) < F("3.02")
+        assert 15*z2+(F("3.02")+z2)/4 < F("16.1")
+    assert (8*hi)**2*F("16.1") < F("1.32")**2
+
+    for k, c, b, target, exponents in cases:
+        a = k-16
+        m = 7*a//8
+        for grid, exponent in zip((0, 128, 512), exponents):
+            cost = target+(F("1.32")+hi*b/(2*grid) if grid else F("1.03"))
+            assert (F("2.5")*lo*m*c/cost)**m > 10**exponent*(2*F("2.719"))**a
 
 
 def check_periods():

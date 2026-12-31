@@ -11423,6 +11423,62 @@ path recursions and table averages with direct sums. It also
 tests separable arrays and exchange of the two ends.
 No human has read this.
 
+**Product partitions after integration (Computer-assisted).**
+Let $\bar F$ be the conditional expectation of $F$ given all
+cells from 16 onwards, in the original or integer law. Allow
+the same [product leaves](#an-obstruction-to-enclosing-the-finite-scores-on-boxes),
+now on just the $k-16$ cells from 16 through $k-1$.
+For a leafwise constant $U\ge\bar F$ almost surely, the table
+gives lower bounds on the number of leaves $N$ if the indicated
+accuracy holds. Each entry $e$ means $N>10^e$.
+The [checker](../sim/homogeneous/check-product-leaves.py)
+verifies the arithmetic. No human has read this.
+
+| $k$ | Required $E(U-\bar F)$ | Original | $g=128$ | $g=512$ |
+|---:|:---|---:|---:|---:|
+| 64 | $\le0.2$ | 22 | 16 | 17 |
+| 512 | $\le0.03kh$ | 512 | 433 | 476 |
+
+For the proof replace $L$ by its mean $\mu$ in the upper
+envelope to obtain $F_0$. Convexity and the range of slopes give
+$$
+ 0\le\bar F-F_0\le16\tau E(L-\mu)_+.
+$$
+The right side is below $1.03$ in the original law. Indeed the
+function $x\mapsto E(S+x)_+$ for $S\sim N(0,15)$ has second
+derivative bounded by $1/\sqrt{30\pi}$. Expand at zero with
+$x=Y_0/\sqrt h-\mu$ to get
+$$
+ E(L-\mu)_+\le\sqrt{15/(2\pi)}
+   +(1-2/\pi)/(2\sqrt{30\pi})<1.57 .
+$$
+In the integer law use $E(L-\mu)_+\le\sqrt{\operatorname{Var}L}/2$.
+The variance is at most $15 E Z^2+(E R^2+E Z^2)/4<16.1$
+by symmetry and the tables, using the rounded radius.
+Rounding the radius up adds at most $36/T$ to its square
+since the unrounded radius is below $8.5$. Thus the bound
+on $\bar F-F_0$ is below $1.32$.
+
+Now $U\ge F_0$ and the winning path in $F_0$ has the same
+interior coefficients on the remaining cells. Put $a=k-16$,
+$m=7a/8$. Their $m$ largest absolute weights have product
+at least $c^m$, and the sum of all $a$ weights is at most $b$,
+where $(c,b)=(6.63,769)$ or $(6.747,7489)$ in row order.
+Apply the same product and sum recursions as before. In the
+first gap of length $q$ keep only ages 16 through $q-1$,
+then use the previous recursion on $k-q$ cells. The product
+test at threshold one also requires at most $a-m$ zeros.
+Indeed when $q<32$ there is no zero left in the first gap
+and at most $a/16$ further gaps start before $k$. At $q=32$
+there is one zero left but at most $a/16-1$ further gaps.
+The same rank and entropy calculation gives
+$$
+ E(U-F_0)+\tau b/(2g)
+ \ \ge\ 2.5\tau mc \exp\{(-\log N-a(1+\log2))/m\}.
+$$
+Use $1/g=0$ for the original law. Substituting the respective
+upper bounds on $E(U-F_0)$ gives the table.
+
 #### A limit on pathwise estimates from short windows
 
 **Proposition (Paper).** At $d=1.9,m=16,h=19/160$, consider an
