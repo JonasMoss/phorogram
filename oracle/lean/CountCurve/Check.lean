@@ -1,5 +1,5 @@
 import CountCurve.Main
-import CountCurve.Exists
+import CountCurve.HalvesExists
 
 /-! # Axiom audit for the perfect correction at least widths from order n^(-1/3) -/
 
@@ -57,3 +57,19 @@ example : ∃ (w : ℕ → ℝ) (c : ∀ n, ∀ k : Numbers (w n), (Fin n → �
 #print axioms settle
 #print axioms exists_perfect
 #print axioms linear_density
+
+/-- The score on the other half, written out. -/
+example {b : ℕ} (X Y : Fin b → ℝ) (B : Bins) : testScore X Y B =
+    (∫ x in (0:ℝ)..1, histogram X B x ^ 2) - 2 * ((∑ i, histogram X B (Y i)) / b) := rfl
+
+example {n b : ℕ} {w v : ℝ} (d : ∀ k : Numbers v, (Fin b → ℝ) → Fin (k + 1) → ℝ)
+    (s : Fin b ⊕ Fin b → Fin n) (m : Numbers w → Numbers v) (X : Fin n → ℝ) (k : Numbers w) :
+    jointCorrection d s m X (.inr k) = 2 * (k:ℕ) / n := rfl
+
+#check @halves_match
+#check @joint_match
+
+#print axioms halves_match
+#print axioms halves_example
+#print axioms joint_match
+#print axioms joint_example

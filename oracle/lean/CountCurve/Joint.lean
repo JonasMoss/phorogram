@@ -1,5 +1,5 @@
 import CountCurve.JointRow
-import CountCurve.HalvesExists
+import CountCurve.Halves
 
 /-! # Equal bins added to the list -/
 

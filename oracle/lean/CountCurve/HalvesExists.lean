@@ -1,4 +1,4 @@
-import CountCurve.Halves
+import CountCurve.Joint
 
 /-! # The rule with two halves exists, and a concrete case -/
 
@@ -78,9 +78,36 @@ theorem exists_halves (s : Fin b ⊕ Fin b → Fin n) (hw : 0 < w) (hw1 : w ≤ 
   have hp : Measurable fun X : Fin n → ℝ => (part₁ s X, part₂ s X) :=
     Measurable.prodMk (Measurable.of_eval fun i => measurable_pi_apply (s (.inl i)))
       (Measurable.of_eval fun i => measurable_pi_apply (s (.inr i)))
-  obtain ⟨K, h1, h2⟩ := exists_least hw hw1 (S := fun X k => score X (cutBins (c k X)) +
-      b*v/(n*w)*splitGap (d (m k)) (part₁ s X) (part₂ s X)) fun k =>
-    (hF.score_meas hw k).add (((splitGap_meas hv hG (m k)).comp hp).const_mul _)
+  have : Nonempty (Numbers w) := ⟨⟨1, le_rfl, by simpa using hw1⟩⟩
+  have := numbers_finite hw
+  have corr := fun k => ((splitGap_meas hv hG (m k)).comp hp).const_mul (b*v/(n*w))
+  obtain ⟨K, h1, h2⟩ := exists_least (S := fun X k => score X (cutBins (c k X)) +
+    b*v/(n*w)*splitGap (d (m k)) (part₁ s X) (part₂ s X)) fun k => (hF.score_meas hw k).add (corr k)
+  exact ⟨c, d, m, K, hF, hG, hm, h1, h2⟩
+
+/-- The same for the joint list. -/
+theorem exists_joint (s : Fin b ⊕ Fin b → Fin n) (hw : 0 < w) (hw1 : w ≤ 1) (hv : 0 < v)
+    (hv1 : v ≤ 1) (hτ : 0 < τ) (hσ : 0 < σ) :
+    ∃ (c : ∀ k : Numbers w, (Fin n → ℝ) → Fin (k + 1) → ℝ)
+      (d : ∀ k : Numbers v, (Fin b → ℝ) → Fin (k + 1) → ℝ) (m : Numbers w → Numbers v)
+      (K : (Fin n → ℝ) → Numbers w ⊕ Numbers w), Fits w τ c ∧ Fits v σ d ∧
+        (∀ k, |m k*v - k*w| ≤ v) ∧ JointChoice c d s m K := by
+  obtain ⟨c, d, m, -, hF, hG, hm, -⟩ := exists_halves s hw hw1 hv hv1 hτ hσ
+  have hp : Measurable fun X : Fin n → ℝ => (part₁ s X, part₂ s X) :=
+    Measurable.prodMk (Measurable.of_eval fun i => measurable_pi_apply (s (.inl i)))
+      (Measurable.of_eval fun i => measurable_pi_apply (s (.inr i)))
+  have : Nonempty (Numbers w) := ⟨⟨1, le_rfl, by simpa using hw1⟩⟩
+  have := numbers_finite hw
+  have corr := fun k => ((splitGap_meas hv hG (m k)).comp hp).const_mul (b*v/(n*w))
+  obtain ⟨K, h1, h2⟩ := exists_least (S := fun X i => score X (cutBins (joint c i X)) +
+      jointCorrection d s m X i) fun i => by
+    rcases i with k | k
+    · exact (hF.score_meas hw k).add (corr k)
+    · have e := fun X : Fin n → ℝ => score_eq (evenCuts_cuts k.2.1) X
+      change Measurable fun X => score X (cutBins (evenCuts k)) + 2*(k:ℕ)/n
+      simp only [e]
+      exact ((Finset.measurable_sum _ fun j _ =>
+        ((mass_meas measurable_const measurable_const).pow_const 2).div_const _).neg).add_const _
   exact ⟨c, d, m, K, hF, hG, hm, h1, h2⟩
 
 /-- The width (n+1)^(-1/3), with tolerance 1/(n+1). -/
@@ -124,6 +151,26 @@ theorem halves_example : ∃ (s : ∀ n, Fin (n/2) ⊕ Fin (n/2) → Fin n)
     (by positivity) (by positivity)
   have hb : Tendsto (fun n : ℕ => n/2) atTop atTop := Nat.tendsto_div_const_atTop two_ne_zero
   exact ⟨s, c, d, m, K, hs, hK, halves_match linear_density.1 linear_density.2 hb one_pos
+    cubeWidth_lim (cubeWidth_lim.comp hb) (fun n => by positivity) cubeWidth_tol
+    (fun n => by positivity) (cubeWidth_tol.comp hb) hc hd hm hs hK⟩
+
+/-- All hypotheses of `joint_match` hold together in the same case. -/
+theorem joint_example : ∃ (s : ∀ n, Fin (n/2) ⊕ Fin (n/2) → Fin n)
+    (c : ∀ n, ∀ k : Numbers (cubeWidth n), (Fin n → ℝ) → Fin (k + 1) → ℝ)
+    (d : ∀ n, ∀ k : Numbers (cubeWidth (n/2)), (Fin (n/2) → ℝ) → Fin (k + 1) → ℝ)
+    (m : ∀ n, Numbers (cubeWidth n) → Numbers (cubeWidth (n/2)))
+    (K : ∀ n, (Fin n → ℝ) → Numbers (cubeWidth n) ⊕ Numbers (cubeWidth n)),
+    (∀ n, Function.Injective (s n)) ∧ (∀ n, JointChoice (c n) (d n) (s n) (m n) (K n)) ∧
+    Tendsto (fun n => (∫ X, listLoss (fun x => 1/2 + x) (joint (c n)) (K n X) X
+        ∂sampleLaw (fun x => 1/2 + x) n) /
+      ∫ X, hindsight (fun x => 1/2 + x) (joint (c n)) X ∂sampleLaw (fun x => 1/2 + x) n)
+      atTop (𝓝 1) := by
+  choose s hs using fun n : ℕ => exists_split (b := n/2) (n := n) (by omega)
+  choose c d m K hc hd hm hK using fun n : ℕ => exists_joint (s n) (cubeWidth_pos n)
+    (cubeWidth_le n) (cubeWidth_pos (n/2)) (cubeWidth_le (n/2)) (τ := 1/((n:ℝ)+1))
+    (σ := 1/(((n/2:ℕ):ℝ)+1)) (by positivity) (by positivity)
+  have hb : Tendsto (fun n : ℕ => n/2) atTop atTop := Nat.tendsto_div_const_atTop two_ne_zero
+  exact ⟨s, c, d, m, K, hs, hK, joint_match linear_density.1 linear_density.2 hb one_pos
     cubeWidth_lim (cubeWidth_lim.comp hb) (fun n => by positivity) cubeWidth_tol
     (fun n => by positivity) (cubeWidth_tol.comp hb) hc hd hm hs hK⟩
 

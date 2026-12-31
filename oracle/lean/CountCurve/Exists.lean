@@ -10,13 +10,11 @@ namespace OracleCount.CountCurve
 open BinNumber GeneralPilot FrequencyRule
 
 /-- A measurable choice of the least of finitely many measurable numbers. -/
-theorem exists_least {Ω : Type*} [MeasurableSpace Ω] {w : ℝ} (hw : 0 < w) (hw1 : w ≤ 1)
-    {S : Ω → Numbers w → ℝ} (hS : ∀ k, Measurable fun X => S X k) :
-    ∃ K : Ω → Numbers w, (∀ k, MeasurableSet {X | K X = k}) ∧ ∀ X k, S X (K X) ≤ S X k := by
+theorem exists_least {Ω ι : Type*} [MeasurableSpace Ω] [Finite ι] [Nonempty ι]
+    {S : Ω → ι → ℝ} (hS : ∀ k, Measurable fun X => S X k) :
+    ∃ K : Ω → ι, (∀ k, MeasurableSet {X | K X = k}) ∧ ∀ X k, S X (K X) ≤ S X k := by
   classical
-  have : Nonempty (Numbers w) := ⟨⟨1, le_rfl, by simpa using hw1⟩⟩
-  have := numbers_finite hw
-  obtain ⟨e, he⟩ := exists_surjective_nat (Numbers w)
+  obtain ⟨e, he⟩ := exists_surjective_nat ι
   have hex (X) : ∃ m, ∀ k, S X (e m) ≤ S X k := by
     obtain ⟨k, hk⟩ := Finite.exists_min (S X)
     obtain ⟨m, rfl⟩ := he k
@@ -34,7 +32,9 @@ theorem exists_perfect (f : ℝ → ℝ) (n : ℕ) {w τ : ℝ} (hw : 0 < w) (hw
       Fits w τ c ∧ PerfectChoice f c K := by
   choose c hc hb using fun k : Numbers w => exists_nearBest n hw k.2.1 k.2.2 hτ
   have hF : Fits w τ c := ⟨hc, hb⟩
-  obtain ⟨K, h1, h2⟩ := exists_least hw hw1
+  have : Nonempty (Numbers w) := ⟨⟨1, le_rfl, by simpa using hw1⟩⟩
+  have := numbers_finite hw
+  obtain ⟨K, h1, h2⟩ := exists_least
     (S := fun X k => score X (cutBins (c k X)) + meanGap f c k)
     fun k => (hF.score_meas hw k).add_const _
   exact ⟨c, K, hF, h1, h2⟩
