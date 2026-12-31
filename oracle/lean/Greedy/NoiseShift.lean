@@ -76,9 +76,8 @@ theorem small_ball {r : ℝ} (hr : 0 ≤ r) : γ.real {x | |x| < r} ≤ r := by
   rw [smul_eq_mul]; ring
 
 /-- The density of the shifted law against the original one. -/
-theorem shift_law {E : Set ℝ} (hE : MeasurableSet E) {s A : ℝ} (hs : 0 ≤ s) (hs1 : s ≤ 1)
-    (hA : 0 ≤ A) :
-    γ {x | x - s ∈ E} ≤ ENNReal.ofReal (Real.exp A) * γ E + γ (Iio (1 - A)) := by
+theorem shift_law {E : Set ℝ} (hE : MeasurableSet E) {s A : ℝ} (hs : 0 ≤ s) (hs1 : s ≤ 1) :
+    γ {x | x - s ∈ E} ≤ ENNReal.ofReal (Real.exp (s*A)) * γ E + γ (Iio (1 - A)) := by
   have h1 : γ.map (fun x => x - s) = gaussianReal (-s) 1 := by
     have := gaussianReal_map_sub_const (μ := 0) (v := 1) s
     simpa using this
@@ -93,7 +92,7 @@ theorem shift_law {E : Set ℝ} (hE : MeasurableSet E) {s A : ℝ} (hs : 0 ≤ s
     refine measure_mono fun x hx => ?_
     simp only [mem_preimage, mem_Iio] at hx ⊢
     linarith
-  have h3 : gaussianReal (-s) 1 (E ∩ Ici (-A)) ≤ ENNReal.ofReal (Real.exp A) * γ E := by
+  have h3 : gaussianReal (-s) 1 (E ∩ Ici (-A)) ≤ ENNReal.ofReal (Real.exp (s*A)) * γ E := by
     rw [gaussianReal_apply _ one_ne_zero, gaussianReal_apply _ one_ne_zero,
       ← lintegral_const_mul _ (measurable_gaussianPDF 0 1)]
     refine (setLIntegral_mono' (hE.inter measurableSet_Ici) fun x hx => ?_).trans
@@ -106,8 +105,7 @@ theorem shift_law {E : Set ℝ} (hE : MeasurableSet E) {s A : ℝ} (hs : 0 ≤ s
     rw [mul_left_comm, ← Real.exp_add]
     refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity)
     simp only [NNReal.coe_one]
-    nlinarith [mul_nonneg hs (by linarith : 0 ≤ x + A), mul_nonneg hA (sub_nonneg.mpr hs1),
-      sq_nonneg s]
+    nlinarith [mul_nonneg hs (by linarith : 0 ≤ x + A), sq_nonneg s]
   rw [e]
   exact (measure_mono hsub).trans ((measure_union_le _ _).trans (add_le_add h3 h2))
 
@@ -147,20 +145,20 @@ theorem shift_prob (hZ : AEMeasurable Z P) (hY : AEMeasurable Y P) (hl : P.map Z
     (hi : IndepFun Z Y P) {A : Set (ℝ × G)} (hA : MeasurableSet A) {s a : ℝ} (hs : 0 ≤ s)
     (hs1 : s ≤ 1) (ha : 1 ≤ a) :
     P.real {ω | (Z ω - s, Y ω) ∈ A} ≤
-      Real.exp a * P.real {ω | (Z ω, Y ω) ∈ A} + Real.exp (-(a-1)^2/2) := by
+      Real.exp (s*a) * P.real {ω | (Z ω, Y ω) ∈ A} + Real.exp (-(a-1)^2/2) := by
   have hA' : MeasurableSet {p : ℝ × G | (p.1 - s, p.2) ∈ A} :=
     (show Measurable fun p : ℝ × G => (p.1 - s, p.2) by fun_prop) hA
   have : IsProbabilityMeasure (P.map Y) := (Measure.isProbabilityMeasure_map_iff hY).mpr inferInstance
   have h1 := indep_prob hZ hY hl hi hA'
   have h2 := indep_prob hZ hY hl hi hA
   have h3 : P {ω | (Z ω - s, Y ω) ∈ A} ≤
-      ENNReal.ofReal (Real.exp a) * P {ω | (Z ω, Y ω) ∈ A} + γ (Iio (1 - a)) := by
+      ENNReal.ofReal (Real.exp (s*a)) * P {ω | (Z ω, Y ω) ∈ A} + γ (Iio (1 - a)) := by
     rw [h2]
     refine (le_of_eq h1).trans ?_
     have hm : Measurable fun y => γ {z | (z, y) ∈ A} := measurable_measure_prodMk_right hA
     rw [← lintegral_const_mul _ hm]
-    refine (lintegral_mono fun y => shift_law (E := {z | (z, y) ∈ A})
-      ((show Measurable fun z : ℝ => (z, y) by fun_prop) hA) hs hs1 (by linarith)).trans ?_
+    refine (lintegral_mono fun y => shift_law (A := a) (E := {z | (z, y) ∈ A})
+      ((show Measurable fun z : ℝ => (z, y) by fun_prop) hA) hs hs1).trans ?_
     rw [lintegral_add_right _ measurable_const, lintegral_const, measure_univ, mul_one]
   have h4 := lower_tail (b := a - 1) (by linarith)
   rw [neg_sub] at h4
