@@ -215,11 +215,17 @@ theorem taut_of_box (hV : InBox n ε y V) (hO : Order X y) (hX : ∀ i, X i ∈ 
       simp only [boxLo, Nat.succ_ne_zero, show l+1 ≤ n by omega, ite_false, ite_true]
       push_cast; ring
 
-/-- **The slope of the taut string can be chosen measurable in (X, x).** -/
-theorem exists_measurable_slope (hn : 0 < n) (hε : 1/n ≤ 2*ε) (k : ℕ) (z : ℝ) :
+/-- **A function of the taut string can be chosen measurable in (X, x).** Φ X m t w is a function
+computed from the sample, the number of pieces, the knots and the slopes. -/
+theorem exists_measurable_choice (hn : 0 < n) (hε : 1/n ≤ 2*ε)
+    {Φ : (Fin n → ℝ) → ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ → ℝ}
+    (hΦ : ∀ t w : (Fin n → ℝ) → ℕ → ℝ, (∀ i, Measurable fun X => t X i) →
+      (∀ i, Measurable fun X => w X i) → ∀ m, Measurable fun p : (Fin n → ℝ) × ℝ =>
+        Φ p.1 m (t p.1) (w p.1) p.2)
+    (hL : ∀ X m t w, MemLp (Φ X m t w) 2 unitVol) :
     ∃ g : (Fin n → ℝ) → ℝ → ℝ, Measurable (fun p : (Fin n → ℝ) × ℝ => g p.1 p.2) ∧
       (∀ X, MemLp (g X) 2 unitVol) ∧
-      ∀ X, TautString.Good X → ∃ S m t w, Taut (upCdf X) (loCdf X) S ε m t w ∧ g X = stringSlope X k z m t w := by
+      ∀ X, TautString.Good X → ∃ S m t w, Taut (upCdf X) (loCdf X) S ε m t w ∧ g X = Φ X m t w := by
   classical
   choose V hVm hV using exists_values hn hε
   let σ (π : Equiv.Perm (Fin n)) (X : Fin n → ℝ) : ℕ → ℝ := cellSlope (knot X π) (V π X)
@@ -240,10 +246,11 @@ theorem exists_measurable_slope (hn : 0 < n) (hε : 1/n ≤ 2*ε) (k : ℕ) (z :
     exact measurableSet_setOfPred.mpr (.forall fun i => .iff (.and measurable_const (.not
       (measurableSet_setOfPred.mp (measurableSet_eq_fun (hσ π (i-1)) (hσ π i))))) measurable_const)
   let G (π : Equiv.Perm (Fin n)) (K : Finset ℕ) (X : Fin n → ℝ) : ℝ → ℝ :=
-    stringSlope X k z (pieces (n+1) K) (fun i => knot X π (pos (n+1) K i))
+    Φ X (pieces (n+1) K) (fun i => knot X π (pos (n+1) K i))
       (fun i => σ π X (pos (n+1) K i))
   have hG (π K) : Measurable fun p : (Fin n → ℝ) × ℝ => G π K p.1 p.2 :=
-    stringSlope_joint (fun i => hy π _) (fun i => hσ π _) k z _
+    hΦ (fun X i => knot X π (pos (n+1) K i)) (fun X i => σ π X (pos (n+1) K i)) (fun i => hy π _)
+      (fun i => hσ π _) _
   let g (X : Fin n → ℝ) (x : ℝ) : ℝ := ∑ π, ∑ K ∈ (Finset.range (n+1)).powerset,
     if X ∈ A π K then G π K X x else 0
   refine ⟨g, ?_, fun X => ?_, fun X hX => ?_⟩
@@ -251,7 +258,7 @@ theorem exists_measurable_slope (hn : 0 < n) (hε : 1/n ≤ 2*ε) (k : ℕ) (z :
       Measurable.ite (measurable_fst (hA π K)) (hG π K) measurable_const
   · refine memLp_finsetSum _ fun π _ => memLp_finsetSum _ fun K _ => ?_
     by_cases h : X ∈ A π K
-    · simp only [h, ite_true]; exact stringSlope_memLp X k z _ _ _
+    · simp only [h, ite_true]; exact hL X _ _ _
     · simp only [h, ite_false]; exact MemLp.zero
   · have hO := order_sort hX.1 hX.2
     have hc : X ∈ orderCell (Tuple.sort X) := ⟨hX, rfl⟩
@@ -268,5 +275,13 @@ theorem exists_measurable_slope (hn : 0 < n) (hε : 1/n ≤ 2*ε) (k : ℕ) (z :
     · exact fun h => absurd (Finset.mem_powerset.mpr (Finset.filter_subset _ _)) h
     · exact fun π _ hne => Finset.sum_eq_zero fun K _ => ite_eq_right fun h => hne h.1.2.symm
     · exact fun h => absurd (Finset.mem_univ _) h
+
+/-- **The slope of the taut string can be chosen measurable in (X, x).** -/
+theorem exists_measurable_slope (hn : 0 < n) (hε : 1/n ≤ 2*ε) (k : ℕ) (z : ℝ) :
+    ∃ g : (Fin n → ℝ) → ℝ → ℝ, Measurable (fun p : (Fin n → ℝ) × ℝ => g p.1 p.2) ∧
+      (∀ X, MemLp (g X) 2 unitVol) ∧
+      ∀ X, TautString.Good X → ∃ S m t w, Taut (upCdf X) (loCdf X) S ε m t w ∧ g X = stringSlope X k z m t w :=
+  exists_measurable_choice hn hε (fun _ _ ht hw m => stringSlope_joint ht hw k z m)
+    fun X m t w => stringSlope_memLp X k z m t w
 
 end OracleCount.StringSlope
