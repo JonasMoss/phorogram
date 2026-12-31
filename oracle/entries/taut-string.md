@@ -102,12 +102,12 @@ So $3v\ge2\sqrt{a/\pi}-a^2$, and $a^3=\frac1{4\pi}$ gives $v\ge a^2$. $\square$
 
 ## 3. Compared with other histograms
 
-**Theorem 4** (**Lean**, [`string_between`](../lean/TautRange/Digits.lean)). *Let $f$ and $\varepsilon_n$ be as in Theorem 1 and let $f$ not be uniform. For all large $n$ the taut string histogram has*
+**Corollary 4** (of Theorems 1 and 2; **Lean**, [`string_between`](../lean/TautRange/Digits.lean)). *Let $f$ and $\varepsilon_n$ be as in Theorem 1 and let $f$ not be uniform. For all large $n$ the taut string histogram has*
 
 1. *less than $0.81$ times the risk of every partition fixed before the data, also one chosen with $f$ known,*
 2. *more than $2.04$ times the risk of the best partition for the sample.*
 
-Both parts follow from Theorem 2. Part 1 is $G<0.81\,C_{\rm fix}$, where $C_{\rm fix}=(3/4)^{2/3}=\frac32 6^{-1/3}$ (**Lean**, [`classicalK_eq`](../lean/TautRange/Main.lean)) is the [constant of the best fixed partition](oracle-loss.md#1-the-least-loss). Part 2 is $G>2.04\cdot0.32509$, where $0.32509$ is the [bound for $C$ in Lean](oracle-loss.md#1-the-least-loss).
+*Proof.* The risk has the limit $GJ$ by Theorem 1. Part 1 is $G<0.81\,C_{\rm fix}$, where $C_{\rm fix}=(3/4)^{2/3}=\frac32 6^{-1/3}$ (**Lean**, [`classicalK_eq`](../lean/TautRange/Main.lean)) is the [constant of the best fixed partition](oracle-loss.md#1-the-least-loss). Part 2 is $G>2.04\cdot0.32509$, where $0.32509$ is the [bound for $C$ in Lean](oracle-loss.md#1-the-least-loss). Theorem 2 gives both. $\square$
 
 | Rule | Knows $f$ | Constant | How the number is known |
 |:--|:--|--:|:--|
@@ -119,9 +119,9 @@ Both parts follow from Theorem 2. Part 1 is $G<0.81\,C_{\rm fix}$, where $C_{\rm
 [Equal bins](oracle-loss.md#1-the-least-loss) of the best width are never better than the best fixed partition. As risks are of order $n^{-2/3}$, a ratio of constants to the power $\frac32$ is a ratio of sample sizes. The best fixed partition needs about 1.39 times as many
 observations as the string, and the string about 5.2 times as many as hindsight.
 
-**Theorem 5** (**Lean**, [`string_not_best`](../lean/TautRange/Few.lean)). *For each budget $\nu>0$ there is one rule, computed from the sample alone, with at most $\max(1,\nu n^{1/3})$ bins, such that the following holds. For each $f$ as in Theorem 4 and all large $\nu$, the string has more than $2.04$ times the constant of this rule.*
+**Theorem 5** (**Lean**, [`string_not_best`](../lean/TautRange/Few.lean)). *For each budget $\nu>0$ there is one rule, computed from the sample alone, with at most $\max(1,\nu n^{1/3})$ bins, such that the following holds. For each $f$ as in Corollary 4 and all large $\nu$, the string has more than $2.04$ times the constant of this rule.*
 
-So $G$ is not the best constant for sample histograms with $O(n^{1/3})$ bins. How large $\nu$ must be depends on $f$. The rule is the one [with a cap on the number of bins](attainment.md#6-other-ways-to-attain-the-risk). It matches the best partition with as many bins, and [that loss](oracle-loss.md#2-how-many-bins-are-needed) tends to the constant $C$ as $\nu\to\infty$.
+So $G$ is not the best constant for sample histograms with $O(n^{1/3})$ bins. How large $\nu$ must be depends on $f$. The rule is the one [with a cap on the number of bins](attainment.md#6-other-ways-to-attain-the-risk). It matches the best partition with as many bins, and [that loss](oracle-loss.md#2-how-many-bins-are-needed) tends to the constant $C$ as $\nu\to\infty$. A simpler rule does the same: among the histograms with at most $\max(1,\nu n^{1/3})$ bins and rational edges, take one that is nearest to a [pilot](attainment.md#1-how-accurate-must-the-pilot-be), up to $n^{-3}$ (**Paper**, checked by a second AI agent, [proof](../simplify/few-theorems.md#a-rule-with-few-bins)).
 
 **It has enough bins, but in bad places** ([note](../notes/string-budget.md)). A unit below is one [natural length](oracle-loss.md#natural-lengths), and costs are per unit. There are $\Theta n^{1/3}$ units, with $\Theta=\int(f'^2/f)^{1/3}$.
 

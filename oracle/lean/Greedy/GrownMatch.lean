@@ -6,7 +6,7 @@ import Greedy.GrownTinyOrder
 # The order of the loss without a floor
 
 `no_floor_up` is the upper bound that matches `real_no_floor_risk`, for least widths from
-(log n)^3/n on. `no_floor_order` joins the two: the second row of Theorem 2 of
+(log n)^3/n on. `no_floor_order` joins the two: the second row of Theorem 3 of
 oracle/entries/fitted-trees.md.
 
 Idea of the upper bound. Stop the tree just before the first very uneven cut, or at a bin of length
@@ -105,7 +105,7 @@ theorem match_up (hf : SmoothDensity f) (h : ∀ x ∈ Icc (0:ℝ) 1, derivWithi
     (show 0 ≤ (6*B+6)/b by positivity) hsum
   rwa [hrn] at this
 
-/-- **Theorem 2, second row, upper bound.** Let f be a positive C^1 density on [0,1] whose derivative
+/-- **Theorem 3, second row, upper bound.** Let f be a positive C^1 density on [0,1] whose derivative
 has no zero. Allow cuts at every real number, with least width w ≥ (log n)^3/n. If n^(1/3) w is small,
 the expected loss of the best pruning is at most of order n^(-2/3) (log log (n^(-1/3)/w))^(2/3), for
 both scores. -/
@@ -132,7 +132,7 @@ theorem no_floor_up (hf : SmoothDensity f) (h : ∀ x ∈ Icc (0:ℝ) 1, derivWi
   rw [hr2, mul_one_div]
   exact this
 
-/-- **Theorem 2, second row.** Let f be a positive C^1 density on [0,1] whose derivative has no zero.
+/-- **Theorem 3, second row.** Let f be a positive C^1 density on [0,1] whose derivative has no zero.
 Allow cuts at every real number, with least widths w at least (log n)^3/n and of smaller order than
 n^(-1/3). For both scores the expected loss of the best pruning has the order
 n^(-2/3) (log log (n^(-1/3)/w))^(2/3). -/

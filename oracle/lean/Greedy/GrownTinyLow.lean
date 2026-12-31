@@ -4,7 +4,7 @@ import Greedy.GrownRows
 /-!
 # Lower bounds for very small least widths
 
-The lower bounds in the last two rows of Theorem 2 of oracle/entries/fitted-trees.md: `ls_tiny` for
+The lower bounds in the last two rows of Theorem 3 of oracle/entries/fitted-trees.md: `ls_tiny` for
 least squares and `log_tiny` for likelihood. A proof on paper is in oracle/note/cart-limits.tex,
 section 5.
 -/
@@ -231,7 +231,7 @@ theorem tiny_event (hf : SmoothDensity f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x �
       _ = _ := by ring
   linarith
 
-/-- **Least squares, third row of Theorem 2, lower bound.** Let f be a positive, nonconstant C^1
+/-- **Least squares, third row of Theorem 3, lower bound.** Let f be a positive, nonconstant C^1
 density on [0,1], and allow all real cuts with least width w. If n w tends to 0, then with
 probability tending to one every pruning of the full tree has loss at least
 c min(1, 1/(n^2 w))^(2/3). -/
@@ -254,7 +254,7 @@ theorem ls_tiny (hf : SmoothDensity f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ f
     show 1/((n:ℝ)*w n)/n = 1/(n^2*w n) by field_simp] at this
   exact this
 
-/-- **Likelihood, last row of Theorem 2, lower bound.** The same for the likelihood score, with loss
+/-- **Likelihood, last row of Theorem 3, lower bound.** The same for the likelihood score, with loss
 at least c min(1, log(1/(n w))/n)^(2/3). -/
 theorem log_tiny (hf : SmoothDensity f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ f 0) :
     ∃ c : ℝ, 0 < c ∧ ∀ w : ℕ → ℝ, (∀ n, 0 < w n) → Tendsto (fun n : ℕ => n * w n) atTop (𝓝 0) →

@@ -48,6 +48,8 @@ In words: hindsight draws the best of $N$ nearly independent noises, and pays $t
 * *Under (S), $\Gamma_n/\gamma_n\to1$* (Lean, [`hindsight_unit`](../lean/RegularSecond/Noise/Main.lean)).
 * *In general, all limit points of $\Gamma_n/\gamma_n$ lie in $[0,2/\sqrt3]$. For some $f$ they fill this interval* (Lean, [`limit_points_unit`](../lean/RegularSecond/Values/Main.lean)).
 
+The value under (S) and the range $[0,2/\sqrt3]$ also follow from Theorem 1 (Paper, checked by a second AI agent, [derivation](../simplify/few-theorems.md#the-hindsight-gain-of-equal-bins)). That some $f$ fill the range does not.
+
 (S) is close to necessary. There is an $f\ge\frac12$ that misses (S) by a hair, whose slope has every smoothness exponent below $\frac12$, and with $\Gamma_n/\gamma_n\to0$ along a subsequence (Lean, [`sharp_unit`](../lean/RegularSecond/Counter/Unit.lean)).
 
 ### Rules computed from the sample
@@ -114,5 +116,5 @@ The [paper](../note/regular-grid.pdf) has the first results on width and origin.
 * **The question is known for kernel estimates, with other answers.** Hall and Marron ([1987](https://doi.org/10.1007/BF00363516)) and Hall and Johnstone ([1992](https://doi.org/10.1111/j.2517-6161.1992.tb01892.x)) find that hindsight gains order $\frac1n$ there, and that no rule gets all of it.
   For equal bins the gain is larger, of order $n^{-5/6}\sqrt{\log n}$, and a rule can get all of it to first order. The reason is that the loss of a kernel estimate is smooth in the width, while histograms with different numbers of bins have nearly independent noise ([comparison](../../literature/bins-and-penalties.md#the-same-question-for-kernels)).
 * **Smoothing before scoring** is the idea behind the rules of Hall and Johnstone, and behind the spline rule.
-* **The origin.** Stone ([1984](https://digicoll.lib.berkeley.edu/record/85658/files/34.pdf)) lets a rule choose both width and origin from a finite menu, and matches the least loss to first order in the loss. That does not show how much hindsight gains.
+* **The origin.** Stone ([1984](https://digicoll.lib.berkeley.edu/record/85658/files/34.pdf)) lets a rule choose both width and origin from a finite list, and matches the least loss to first order in the loss. That does not show how much hindsight gains.
 * **Not found:** the formula for the gain, exact recovery of the hindsight grid, the shares in the table, and the moment condition. The [check](../../literature/bins-and-penalties.md#hindsight-over-the-width-and-the-origin) was a limited search. Three papers on loss against risk for kernels could not be opened.
