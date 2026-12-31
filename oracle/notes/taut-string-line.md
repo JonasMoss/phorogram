@@ -261,3 +261,14 @@ Standard errors are at most $0.02$ for $n\le10^4$ and at most $0.035$ otherwise.
 * **Infinitely many pieces**, for example a tail with infinitely many bumps. The proof uses the finite number in Lemma 6 and in 4.5.
 * **`pmden`**: $F_n$ linear between observations, and a tube chosen from the sample.
 * **Jumps inside $\mathbb I$.** The oracle has the limit $CJ$ for every density of [bounded variation](../entries/attainment.md#5-tails-and-jumps). For the string this is not known.
+
+## 9. Plan for a shorter proof, for Lean
+
+*A plan by an AI agent. It was not written out in full and nobody has checked it.* It would replace Lemma 2, the fixed zones and most of 4.5. The rule is the string with tie D on the line, and with tie Z on the half line.
+
+1. **Inner part, by a coupling.** Take a window $[a_0,a_1]$ with $f>0$ at its ends. Keep the observations inside it. Move those to the left by $x\mapsto a_0-(F(a_0)-F(x))/f(a_0)$, and those to the right by the mirror image. The new sample is independent with a density that equals $f$ inside and is constant on each side. After scaling it is a density in $H^1[0,1]$, and $F_n$ is unchanged inside.
+   Two taut strings $S,S'$ in the same tube agree between any two points where they meet: at the last maximum of $S-S'$ either $S$ turns down or $S'$ turns up, and both are impossible. They meet on every interval where $f$ falls and both have a lower vertex, and this happens except with probability smaller than every power of $n$. So Theorem 1 on $[0,1]$ gives the loss inside the window.
+2. **Noise.** $F(X_i)$ is uniform, so the noise bounds for the uniform density can be used again. Let $\rho$ be the sum of the squared noise terms over the dyadic windows $[j2^k,(j+2)2^k)$. Windows of length about $h$ and total mass $q$ contribute at most $Cq/(nh)$ in the mean, and $\mathbb E\int\rho\le C/(n\varepsilon)^2$.
+3. **A crude bound on every sample.** $0\le s,h\le2\sup f+\sqrt\rho$, and both integrate to one. This covers the rare events.
+4. **The tail**, where $f$ is nonincreasing. The part $(s-f)_-$ needs no zone. The part $(s-f)_+$ needs one only beyond the point $d$ given by $\int_d^t(f(d)-f)=\varepsilon$ and $1-F(t)=\varepsilon$, where $f(d)\le4(\eta\varepsilon)^{1/3}$ with $\eta=\int f'^2$ over the tail. There $s-f\le2\sqrt\rho+\min\{A,2\varepsilon/(X_{(n)}-x)\}$ costs at most $4\varepsilon A$ besides the noise, and $A$ is bounded by averaging over $[d-h,d]$. For the histogram a last bin that starts at a lower vertex costs at most $2\int\rho+2\varepsilon A$, and $\rho$ pays for the rest.
+5. **Existence and measurability.** Scale to $[0,1]$ and clamp the sample to $[\delta,1-\delta]$ with a tiny $\delta$ that depends on the sample. Then the results on $[0,1]$ apply.
