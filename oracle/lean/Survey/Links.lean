@@ -16,8 +16,8 @@ The libraries were written one at a time, and several of them define their own d
 connects them to `Survey/Basic.lean`. No statement of the survey needs it. It is for a reader who goes from the survey
 to a library.
 
-The densities on [0,1] form a chain: C¹ and positive, or with a Hölder continuous derivative, then Lipschitz, then H¹,
-then of bounded variation. Each class is contained in the next. -/
+On [0,1] every density that is C¹ and positive, has a Hölder continuous derivative, or is Lipschitz, is a density of the
+survey, which is in H¹. And every density of the survey has bounded variation. -/
 
 open MeasureTheory Set
 open OracleCount

@@ -14,9 +14,7 @@ radius ε around the empirical distribution function. Its bins and the usual hei
 * `string_constant`: what G is, and 0.6635 < G < 0.6645.
 * `string_rule`: one rule for all densities, compared with the two oracles.
 * `string_fails`: what goes wrong outside the conditions.
-* `local_bound`: no estimator has the constant C uniformly near a density.
-
-The string as a greedy tree is in `Survey/Trees.lean`. -/
+* `local_bound`: no estimator has the constant C uniformly near a density. -/
 
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped Topology ENNReal NNReal

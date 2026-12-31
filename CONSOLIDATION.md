@@ -109,10 +109,9 @@ commit. Results of others get a precise citation.
 
 Two things decide whether readers can trust it:
 
-* **One file of statements.** `oracle/lean/Survey.lean` restates each cited theorem
-  in readable form, gives an example density, and prints the axioms. A human then
-  reads this one file instead of the libraries.
-  The existing [statement audit](oracle/lean/StatementAudit.lean) is a start.
+* **One place for the statements.** [oracle/lean/Survey](oracle/lean/Survey/README.md) restates
+  the main theorems in one vocabulary, gives an example density, and prints the axioms.
+  A human reads this folder instead of the libraries. No human has read it yet.
 * **The literature.** This is the weakest part now. Several notes say that the search
   was limited to arXiv or that sources were not opened
   ([issue 3](https://github.com/JonasMoss/phorogram/issues/3)).

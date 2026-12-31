@@ -16,7 +16,7 @@ the bins, over all partitions with bins of width at least w. The loss is the int
   jumps by the factor three at L.
 * `price_floor`: no price does better than the price just above L, and prices up to L/2 do much worse.
 
-With fewer partitions a fixed price is enough at much smaller widths, see `Survey/Trees.lean`.
+With fewer partitions a fixed price is enough at much smaller widths, see `Survey/TreePrices.lean`.
 Not here: the best price to second order, and the results for Brownian motion with a slope. -/
 
 open MeasureTheory Set Filter
