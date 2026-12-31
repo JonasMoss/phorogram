@@ -15,7 +15,7 @@ open TwoNormal PricedTree PricedTree.Grid
 
 /-- A line below ψ that touches it at A. To the left of A its slope bounds the increase of ψ. -/
 theorem support {ψ : ℝ → ℝ} (h : Grid.Convex ψ) (A : ℝ) : ∃ m : ℝ, 0 ≤ m ∧ (∀ x, ψ A + m*(x-A) ≤ ψ x) ∧
-    ∀ x y, x ≤ y → y ≤ A → ψ y - ψ x ≤ m*(y-x) := by
+    (∀ x y, x ≤ y → y ≤ A → ψ y - ψ x ≤ m*(y-x)) ∧ ∀ x y, A ≤ x → x ≤ y → m*(y-x) ≤ ψ y - ψ x := by
   obtain ⟨h1, -, h3⟩ := h
   let m := derivWithin ψ (Ioi A) A
   have hint : A ∈ interior (univ : Set ℝ) := by simp
@@ -33,7 +33,7 @@ theorem support {ψ : ℝ → ℝ} (h : Grid.Convex ψ) (A : ℝ) : ∃ m : ℝ,
       rw [slope_def_field, le_div_iff₀ (sub_pos.2 hx)] at a
       change m*(x-A) ≤ ψ x - ψ A at a
       linarith
-  refine ⟨m, ?_, hs, fun x y hxy hy => ?_⟩
+  refine ⟨m, ?_, hs, fun x y hxy hy => ?_, fun x y hx hxy => ?_⟩
   · have a := hs (A-1); have b := h1 (show A-1 ≤ A by linarith); linarith
   · rcases hxy.eq_or_lt with rfl | hxy
     · simp
@@ -44,6 +44,15 @@ theorem support {ψ : ℝ → ℝ} (h : Grid.Convex ψ) (A : ℝ) : ∃ m : ℝ,
       have c : (ψ A - ψ y)/(A-y) ≤ m := by rw [div_le_iff₀ (sub_pos.2 hy)]; linarith
       have d := a.trans c
       rwa [div_le_iff₀ (sub_pos.2 hxy)] at d
+  · rcases hxy.eq_or_lt with rfl | hxy
+    · simp
+    rcases hx.eq_or_lt with rfl | hx
+    · have := hs y; linarith
+    · have a := h3.slope_mono_adjacent (mem_univ A) (mem_univ y) hx hxy
+      have b := hs x
+      have c : m ≤ (ψ x - ψ A)/(x-A) := by rw [le_div_iff₀ (sub_pos.2 hx)]; linarith
+      have d := c.trans a
+      rwa [le_div_iff₀ (sub_pos.2 hxy)] at d
 
 theorem convex_meas {ψ : ℝ → ℝ} (h : Grid.Convex ψ) : Measurable ψ := h.1.measurable
 
