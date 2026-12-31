@@ -17,7 +17,7 @@ Pages of arXiv papers are those of the arXiv file.
 
 | Our statement | Closest earlier result | Verdict |
 |---|---|---|
-| The loss at the AIC count over the least loss tends to one ([ranking note, 13](../oracle/notes/regular-ranking.md#13-classical-aic-and-forward-kl)) | Saumard and Navarro [O], [arXiv:1803.02078](https://arxiv.org/abs/1803.02078), Theorem 3.2, p. 14: AIC with a slightly raised penalty has KL loss at most $1+O((\log n)^{-1/2})$ times the least, with high probability. Hall (1990) [A], [doi](https://doi.org/10.1007/BF01203164), relates AIC, KL loss and KL cross-validation | Partly known. The theorem opened is for a raised penalty |
+| The loss at the AIC count over the least loss tends to one ([ranking note, 13](../oracle/notes/regular-ranking.md#13-classical-aic-and-forward-kl)) | Saumard and Navarro [O], [arXiv:1803.02078](https://arxiv.org/abs/1803.02078), Theorem 3.2, p. 14: AIC with a slightly raised penalty has KL loss at most $1+O((\log n)^{-1/2})$ times the least, with high probability. Hall (1990) [O], [doi](https://doi.org/10.1007/BF01203164), Theorems 2.1, 2.2 and 3.1, pp. 454–457: for $f\in C^1$ on $[0,1]$, positive inside and like a power at the ends, AIC and the KL loss both equal bias plus $m/(2n)$, up to smaller terms, uniformly for $n^\varepsilon\le m\le n^{1-\varepsilon}$. The loss needs an observation in every bin | Known on that range of $m$, for $f$ bounded away from zero. Two points differ in ours: all $m$, and expected loss |
 | The same for LSCV and squared error | Stone (1984) [N], see the [reading list](README.md#supporting-papers). Celisse [O], [arXiv:0811.0802](https://arxiv.org/abs/0811.0802), Theorem 3.1. Arlot and Lerasle [O], [arXiv:1210.5830](https://arxiv.org/abs/1210.5830), Theorem 5, p. 10, for $V$-fold penalties | Known, under various conditions |
 | The usual correction and the perfect one cost the same to second order ([section 15](../oracle/notes/regular-ranking.md#15-the-second-order-cost-of-correcting-expected-optimism)) | Arlot and Lerasle [O], Theorem 6 and pp. 16–17: the variance of differences of the criterion is the same, up to smaller terms, for leave-one-out and for the exact expected penalty. They link variance to loss by a heuristic (p. 13) | Partly known, for least squares. The step to the loss was not found |
 | The shares: AIC $-\frac12$, LSCV $-(1+3r)^{-1/2}$, which is $-\sqrt{13}/7$ for $\frac12+x$ | For kernels: Hall and Marron (1987) [A], [doi](https://doi.org/10.1007/BF00363516), and Hall and Johnstone (1992) [A], [doi](https://doi.org/10.1111/j.2517-6161.1992.tb01892.x), who give information bounds for estimating the best bandwidth, and rules that attain them. Maillard [O], [arXiv:2106.09962](https://arxiv.org/abs/2106.09962), Theorem 1, p. 13: near the best model, hold-out for trigonometric series is a convex function plus a time-changed Brownian motion | Not found for histograms |
@@ -57,11 +57,12 @@ the optimism is $2C$, and the ratio is 2. With $C=\frac32$ the optimism is 3, an
 
 ## Is anything contradicted?
 
-I found nothing that is. Two points need the full papers.
+I found nothing that is. One point still needs the full paper.
 
-* **Hall (1990).** A search extract says that neither AIC nor KL cross-validation ever gives the order of bin width
-  that is best for $L^2$. Our densities are bounded away from zero on a known interval, where both losses want
-  $n^{1/3}$ bins. The extract stresses tails, so the settings probably differ.
+* **Hall (1990).** No conflict. His remark that AIC never gives the bin width that is best for $L^2$ (p. 451) is about
+  densities on the whole line with power tails. For bounded densities that stay away from zero, both AIC and the KL loss
+  want $n^{1/3}$ bins (p. 456). He adds a warning we should repeat: if $f$ vanishes fast at an end, the KL loss is infinite
+  at that count, since some bin is empty. Then KL cross-validation stops at a smaller count, and AIC does not.
 * **Hall and Johnstone (1992).** They bound how well *any* rule can estimate the best bandwidth. We have rules that equal
   hindsight to second order. Both can hold if that error costs less than our second-order term. Check this.
 
@@ -93,7 +94,6 @@ Most important first:
 |---|---|
 | Hall and Johnstone (1992), JRSS B 54, 475–530, [doi](https://doi.org/10.1111/j.2517-6161.1992.tb01892.x) | Second-order efficiency. Most important for equal bins |
 | Hall and Marron (1987), PTRF 74, 567–581, [doi](https://doi.org/10.1007/BF00363516), and Ann. Statist. 15, 163–181, [doi](https://doi.org/10.1214/aos/1176350259). Also (1991), PTRF 90, 149–173, [doi](https://doi.org/10.1007/BF01192160) | Limit of the loss of cross-validation minus the least loss. Do they treat histograms? |
-| Hall (1990), PTRF 85, 449–467, [doi](https://doi.org/10.1007/BF01203164) | The apparent conflict above |
 | Taylor (1987), [doi](https://doi.org/10.1093/biomet/74.3.636) | First AIC for histograms |
 | Birgé and Massart (2007), PTRF 138, 33–73, [doi](https://doi.org/10.1007/s00440-006-0011-8), and (2001), JEMS 3, 203–268, [doi](https://doi.org/10.1007/s100970100031) | Risk below the minimal penalty. Is there a factor like 3? |
 | Sorba (2017), [thesis](https://tel.archives-ouvertes.fr/tel-01515957v1), chapters 8 and 9 | The closest work on minimal penalties for irregular histograms |
