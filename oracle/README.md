@@ -19,6 +19,8 @@ for the cube-root limit, ties, sharp rates and multiscale examples.
 - [The taut string histogram](entries/taut-string.md): a rule without tuning, with a proved risk constant that beats every partition fixed before the data
 - [Matching the oracle from the sample](entries/attainment.md) explains when a pilot recovers the oracle risk, and why the number of bins can still differ
 
+Ways to say the same with fewer ideas are collected under [proposals for simplification](simplify/README.md).
+
 ## Manuscripts
 
 - [Histogram bin selection before and after sampling](note/histograms.pdf) and [supplement](note/supplement.pdf)
