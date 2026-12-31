@@ -41,6 +41,8 @@ There is no condition on the tails or the support. $[0,\infty)$ and $[0,1]$ are 
 
 The search uses $f$ through its slope only, and any consistent estimate $\hat s$ of $f'$ will do, however slow, if long bins are excluded: with bins of length at most $\beta_nn^{-1/3}$, $\beta_n\to\infty$ and $\beta_n^4\,\mathbb E\|\hat s-f'\|^2\to0$, the risk is sharp. The bound can be computed from the sample, in the same way for every $f$ and every $\hat s$. Without a bound on the bins the claim is false. (`slope_sharp_grow`, `data_cap`, `adaptive_sharp`, `cap_needed`)
 
+The converse holds in this sense: a histogram with the oracle's constant is nearly the best one for the slope $f'$, and for no other slope that varies slowly compared with the bins, up to sets where $f'=0$. So a rule that fits to such a slope has the constant only if the slope is consistent on $\{f'\ne0\}$. (On paper, refereed by an agent: [slope-necessary.md](slope-necessary.md).)
+
 ## 3. Far fewer bins are enough
 
 > **The threshold is $n^{1/3}$.** Let $f$ not be uniform, and let $L_K$ be the least loss with at most $K$ bins. Then $L_{K_n}/L_*\to1$ in probability **if and only if** $K_n/n^{1/3}\to\infty$.
