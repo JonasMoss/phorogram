@@ -49,7 +49,7 @@ theorem ratio_critical {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x
   refine tendsto_order.mpr ⟨fun b hb => ?_, fun b hb => ?_⟩
   · filter_upwards [good] with i ⟨h2, h4, _, hs⟩
     obtain ⟨R, Z, H⟩ := hctl (N i) h4 (w i) (hw i) h2 hs.one
-    obtain ⟨g1, g2⟩ := H.hindsight_ge h.h1 (hw i) hC ha (hc i) (hK i) (hτ i)
+    obtain ⟨g1, g2⟩ := H.hindsight_ge h.h1 (hw i) hC ha (hc i) (hK i).meas (hτ i)
     have hpos : 0 < meanHindsight f (c i) := (mul_pos ha (pow_pos (hw i) 2)).trans_le g1
     exact hb.trans_le ((one_le_div hpos).mpr g2)
   let δ := (b-1)/(2*Q)
@@ -66,7 +66,7 @@ theorem ratio_critical {f : ℝ → ℝ} (h : FactorFour.Density f) (hne : ∃ x
     rw [le_div_iff₀ (by positivity)] at this; linarith
   filter_upwards [good, hset δ hδ (t^2) (by positivity)] with i ⟨h2, h4, h5, hs⟩ hsi
   obtain ⟨R, Z, H⟩ := hctl (N i) h4 (w i) (hw i) h2 hs.one
-  obtain ⟨g1, g2⟩ := H.hindsight_ge h.h1 (hw i) hC ha (hc i) (hK i) (hτ i)
+  obtain ⟨g1, g2⟩ := H.hindsight_ge h.h1 (hw i) hC ha (hc i) (hK i).meas (hτ i)
   obtain ⟨B', hB', hBe, hBX⟩ := loss_env H h.h1 hC ha hs (hc i) (hK i) hΛ
   obtain rfl : B' = B := hBe
   have g3 := settled_regret H h.h1 hC ha hs (hc i) (hK i) hΛ hl h5 hB hBX hδ ht t1 rfl t3 t2 hsi

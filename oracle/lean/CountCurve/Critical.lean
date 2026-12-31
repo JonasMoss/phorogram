@@ -141,7 +141,7 @@ theorem settled_regret (hK : PerfectChoice f c K) (hΛ : 0 ≤ Λ) {l₀ : ℝ} 
   have hs0 : 0 < n*w := zero_lt_one.trans_le hs.one
   obtain ⟨m1, m2, m3, m4⟩ := env_moments H h hC hs
   obtain ⟨γ, hγ⟩ := hset
-  obtain ⟨i1, i2⟩ := H.choice_int h hw hC ha hc hK hs.tol
+  obtain ⟨i1, i2⟩ := H.choice_int h hw hC ha hc hK.meas hs.tol
   have t2 : t^2 ≤ δ := by nlinarith
   refine (list_regret (L := fun k => listLoss f c k) (z := fun k : Numbers w => k*w) (δ := δ)
     (g := fun k X => gapOf f X (cutBins (c k X)) - meanGap f c k) (U := unsettled f c γ δ (t^2))
