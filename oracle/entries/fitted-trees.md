@@ -147,7 +147,10 @@ In Lean this is [`balanced_rate`](../lean/AllowedBins/Menus.lean). Its hypothese
 * The loss and the number of bins of the chosen tree are measurable functions of the sample.
 
 How high the price must be depends on $\eta$, $a$ and the bounds on $f$, not on $n$. The mean number of bins is $O(n^{1/3})$. The result is a case of a theorem on [similar neighbours](width-and-price.md#5-fewer-partitions).
-Below $\log n/n$ least squares fails at every fixed price (Paper, [AI-refereed](../reviews/allowed-bins-referee.md), [Proposition 2 there](../notes/allowed-bins.md)).
+
+**Far below $\log n/n$ least squares fails at every fixed price** (Lean, [`sparse_fails`](../lean/AllowedBins/SparseMain.lean)). Let $f\in H^1[0,1]$ be bounded away from zero, let $w_n=o(\log n/n)$, and let every bin have an offered cut, with
+the share $\eta$ on both sides. Fix any price and any $\delta>0$. For all large $n$, with probability at least $1-\frac1n$, the loss is at least $n^{-\delta}$. This holds at once for all offers, for the best tree and for the best pruning of every fully grown tree.
+The mean loss is at least $n^{-\delta}$ as well ([`sparse_mean`](../lean/AllowedBins/SparseMain.lean)). [`halving_fails`](../lean/AllowedBins/SparseMain.lean) is the case $f=\frac12+x$, $w_n=\frac1n$ with halving.
 
 ## 3. A finite menu of fractions
 
@@ -156,7 +159,7 @@ Offer only the fractions in a finite set $S$, for example $\{0.25,0.4\}$, where 
 * **Grow, then prune**, as above. CART commits to the best cut now.
 * **Global fit.** Among all trees with fractions in $S$, take the one with the best score minus price. A cut can now be chosen for the sake of later cuts.
 
-**Theorem 4** (the two cases Lean, the rest Paper, AI-refereed for [several fractions](../reviews/cart-width-referee.md) and [one fraction](../reviews/allowed-bins-referee.md), proofs in [adaptive-trees](../note/adaptive-trees.tex) and
+**Theorem 4** (the two cases and the failure of least squares Lean, the rest Paper, AI-refereed for [several fractions](../reviews/cart-width-referee.md) and [one fraction](../reviews/allowed-bins-referee.md), proofs in [adaptive-trees](../note/adaptive-trees.tex) and
 [priced-trees](../note/priced-trees.tex)). *Let $f$ be positive and $C^2$ with $f'\ne0$ on $[0,1]$. For both ways of fitting and both scores the expected loss is $O(n^{-2/3})$ if*
 
 * *$n^{1/3}w_n\to c>0$, at any fixed price $\lambda\ge0$, or*
@@ -168,6 +171,8 @@ Offer only the fractions in a finite set $S$, for example $\{0.25,0.4\}$, where 
 
 **The second case** (Lean, [`finite_menu_rate`](../lean/AllowedBins/Menus.lean)) needs only a density in $H^1[0,1]$, bounded away from zero for likelihood. The price depends on $S$, $a$ and the bounds on $f$. As above, the loss and the number of bins must be measurable.
 For the global fit this can be arranged: [`linear_example`](../lean/AllowedBins/Example.lean) gives a measurable best tree for $f=\frac12+x$, $w_n=\log n/n$ and any finite $S$. The proofs on paper assume that $nw_n/(\log n)^2\to\infty$.
+
+**The failure of least squares** (Lean, [`sparse_mean`](../lean/AllowedBins/SparseMain.lean)) needs only a density in $H^1[0,1]$ that is bounded away from zero. The mean loss is then larger than every power $n^{-\delta}$.
 
 For several fractions the referee found no error, but checked parts of the sample argument less closely than for Theorem 1.
 

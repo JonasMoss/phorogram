@@ -1,6 +1,6 @@
 # Which families of bins admit a constant price?
 
-Proposition 1, its likelihood version and the balanced trees are **Lean**: [`price_rate`](../lean/AllowedBins/Main.lean) and [`balanced_rate`](../lean/AllowedBins/Menus.lean). Everything else is **Paper**, unless marked otherwise. An AI agent [refereed both propositions](../reviews/allowed-bins-referee.md) and found them correct. The repairs are included. No human has read them. This addresses the question about neighbouring widths in [issue 12](https://github.com/JonasMoss/phorogram/issues/12). The results below concern rates for samples. They do not give sharp risk constants. For those see [Least width and price per bin](../entries/width-and-price.md).
+Proposition 1, its likelihood version and the balanced trees are **Lean**: [`price_rate`](../lean/AllowedBins/Main.lean) and [`balanced_rate`](../lean/AllowedBins/Menus.lean). Proposition 2 is **Lean** for trees, [`sparse_fails`](../lean/AllowedBins/SparseMain.lean), but not for the smaller class with neighbouring ratios in $[1/2,2]$. Everything else is **Paper**, unless marked otherwise. An AI agent [refereed both propositions](../reviews/allowed-bins-referee.md) and found them correct. The repairs are included. No human has read them. This addresses the question about neighbouring widths in [issue 12](https://github.com/JonasMoss/phorogram/issues/12). The results below concern rates for samples. They do not give sharp risk constants. For those see [Least width and price per bin](../entries/width-and-price.md).
 
 For a prescribed split fraction the [risk profile draft](priced-fraction.md) gives a proposed leading term for actual samples under stronger floor assumptions.
 
@@ -30,6 +30,14 @@ gives $E\|H_{\hat P}-f\|_2^2=O(n^{-2/3})$ and $E\hat D=O(T)$. Measurable choices
 **Likelihood version.** If also $f\ge m>0$, the same conclusions hold for minimizing $-2nP_n\log H_P$ plus the indicated penalty, with a sufficiently large fixed multiplier depending also on $m$. Every $a>0$ is allowed (Lean). The proof on paper below needs $a$ large, depending on $m,M$. Loss is still integrated squared error. We make no claim about expected forward KL with empty bins.
 
 **Proposition 2.** For least squares the lower width condition matters. For $1/n\le w_n=o(\log(n)/n)$, even the class of dyadic prunings with adjacent ratios in $[1/2,2]$ and widths at least $w_n$ fails for every fixed price. For $f(x)=1/2+x$, with probability tending to one the selected loss is at least $c n^{-1/4}\log n$. The same lower bound works for any larger family with a nonnegative penalty bounded by a fixed multiple of $D$ on these prunings. This includes $\lambda(D+V)$ and unrestricted families with a fixed neighbouring ratio bound of at least two. The exponent in this example is only a convenient witness.
+
+**What Lean proves** ([`sparse_fails`](../lean/AllowedBins/SparseMain.lean), [`sparse_mean`](../lean/AllowedBins/SparseMain.lean)). Let $f\in H^1$ be bounded away from zero and let $w_n=o(\log n/n)$, with no lower limit on $w_n$. Every bin is offered at least one cut, and offered cuts leave the share $\eta$ on both sides. Then the best tree, and the best pruning of every fully grown tree, have loss at least $n^{-\delta}$ for every $\delta>0$ and all large $n$, with probability at least $1-1/n$ and in the mean. The price is $\lambda D$ or $\lambda\sum_I\widehat f_I(1-N_I/n)$.
+The step for one sample ([`sparse_event`](../lean/AllowedBins/Sparse.lean)) holds for every larger family of partitions too, if the penalty is nonnegative and at most a multiple of $\sum_I(1+\widehat f_I)$ on the prunings of one such tree.
+
+The proof is simpler than the one below in two places.
+
+* *Data-dependent trees.* A dense cell of width $w$ meets at most two bins of width at least $w$, so one of them holds half of its points. Hence every fully grown tree has a hot leaf in each block, whichever cuts were chosen. Keep the paths to these leaves and stop elsewhere at width $n^{-1/5}$. Each path has $O(\log n)$ cuts.
+* *No cross term.* Let $Q$ be the coarse pruning at width $n^{-1/5}$. The chosen fit has $\int H^2\ge\int H_Q^2+\varepsilon$ with $\varepsilon=\frac12n^{-\delta}$, while $H_Q$ is close to $f$. The two histograms can differ this much in $\int H^2$ only if the loss is of order $\varepsilon^2$ or more. With $n^{1-\delta}$ blocks this works for every small $\delta$.
 
 ## Examples
 
