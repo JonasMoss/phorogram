@@ -12,15 +12,13 @@ IDs starting with B, T, G, C, A and W stand for the entries. F, D and Z are the 
 
 **The rule.** Every claim in the entries should be in Lean in the end, except perhaps bounds that rest on large numerical searches. When a row is done, delete it here and put the declaration in the entry. When a row turns out to be wrong or much harder, say so here.
 
-**Building.** `lake build Greedy` repeats one warning about the module system until the output is several GB. Filter it: `lake build Greedy 2>&1 | grep -v "module system"`.
-
-**Running now.** T2, G5, C4 and B3 (likelihood). Done so far: C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2, A1, and B3 for least squares. T1 gave the [model of a tree grown from a sample](Greedy/Grown.lean).
+**Running now.** T2, C4, B5 and B3 (likelihood). Done so far: G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F7, B1, G3, C2, B2, W2, A1, and B3 for least squares. T1 gave the [model of a tree grown from a sample](Greedy/Grown.lean).
 
 ## Shared machinery
 
 | Machinery | Unlocks | Start from |
 |---|---|---|
-| Trees grown by a greedy rule, with pruning (**built**) | T2, T3, T3b, T12, G5 | [`Grown`](Greedy/Grown.lean) for finite trees, [`Greedy`](Greedy/RateTree.lean) for splitting with $f$ known |
+| Trees grown by a greedy rule, with pruning (**built**) | T2, T3, T3b, T12 | [`Grown`](Greedy/Grown.lean) for finite trees, [`Greedy`](Greedy/RateTree.lean) for splitting with $f$ known |
 | Entropy bounds for tree menus, with noise in all boxes | T4, T5, T6, T7c | [`pruning_count`](HaarRisk/KnotTreeCount.lean), [`poisson_occTest`](HaarRisk/Occupancy.lean) |
 | The noise at the ends of a bin, for CART | T2, T3, T10 | [`quiet_prob`](PhiFinite/Quiet.lean) |
 | A Brownian local limit for several fitted cuts | B3, B4 | [`cube_root_correction`](HistogramAIC/Calibration.lean) |
@@ -35,7 +33,6 @@ In this order. C2 is done together with C1 and counts as one item, so there are 
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| G5 | [greedy](../entries/greedy.md) §4, Theorem 4, "if" | Several starts together reach the best constant. Now **Lean, conditional**. | [`sharp_with_one`](Greedy/Theorem.lean) under [`Known`](Greedy/Many.lean), [`Representation`](Greedy/Many.lean), [`Admissible`](Greedy/Bridge.lean) | Build the trees, the pool and the shortest path that meet the hypotheses. Lists without 1 also need moments at the sites. | M | none |
 | T2 | [fitted-trees](../entries/fitted-trees.md) §1 (Theorem 1 part 3, "only if" in part 1, lower bound in Theorem 2), §4 (growth in M) | CART without a floor loses a factor of order (log log n)^(2/3), however it is pruned. | [`exists_classicalKMT`](HaarRisk/PaperKmt.lean), [`survival`](Penalised/Survival.lean), [`quiet_prob`](PhiFinite/Quiet.lean) | An upper bound for a Brownian peak that is quiet on one side, one large swing per dyadic scale, and the charging argument. [`survival`](Penalised/Survival.lean) bounds the wrong side. | L | none |
 
 ## Group 2: next
@@ -77,8 +74,8 @@ B9 and B10 wait for B6, which is in group 4.
 | T9 | [fitted-trees](../entries/fitted-trees.md) §4 | One limit constant for each M, strictly above the best partition. | [`converge`](Patterns/Renewal.lean) | Renewal for cuts that depend on the noise. | L | G9 |
 | T10 | [fitted-trees](../entries/fitted-trees.md) §4 | Cuts kept away from the ends lose of order √ε (reports not kept). | Nothing direct | Recover the written proof, then the end estimate. | L | T2 |
 | T13 | [fitted-trees](../entries/fitted-trees.md) §5, **Computer-assisted** | CART in blocks costs at least 3.020 at any depth. | [`two_steps`](HaarRisk/CartTwo.lean), [`tubes`](HaarRisk/CartTwo.lean) | The expectation bounds, now inputs. | L | T12 |
-| G6 | [greedy](../entries/greedy.md) §4, Theorem 4, "only if" | Without the right starts the constant is not reached. | [`common_generation_iff`](Greedy/Starts.lean) | A strict lower bound for one shared generation. | L | G5 |
-| G7 | [greedy](../entries/greedy.md) §4 | The same for other densities, through local lines. | [`sharp_with_one`](Greedy/Theorem.lean) | Blocks and the change between them. | L | G5 |
+| G6 | [greedy](../entries/greedy.md) §4, Theorem 4, "only if" | Without the right starts the constant is not reached. | [`common_generation_iff`](Greedy/Starts.lean) | A strict lower bound for one shared generation. | L | none |
+| G7 | [greedy](../entries/greedy.md) §4 | The same for other densities, through local lines. | [`sharp_with_one`](Greedy/Theorem.lean) | Blocks and the change between them. | L | none |
 | G10 | [greedy](../entries/greedy.md) §5, Theorem 5 | The constant for M candidates holds for samples. | [`exists_classicalKMT`](HaarRisk/PaperKmt.lean) | Coupling inside a random tree. | L | G9 |
 | C4 | [oracle-loss](../entries/oracle-loss.md) §1 | 0.11826 < C < 0.32509. It would cut the bound on the sample-size factor from 6.45 to about 4.04 (my arithmetic). | [`sharpC_range`](StatementAudit.lean) (C < 5/6) | A cosine expansion, the law of a maximum with drift, and a Gaussian comparison. | L | none |
 | C5 | [oracle-loss](../entries/oracle-loss.md) §3 | All menus share the sharp constant c. | [`menu_lower`](MenuLower/Main.lean) (some constant) | The sharp local problem. | L | none |

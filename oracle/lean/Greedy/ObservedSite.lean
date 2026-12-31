@@ -14,17 +14,25 @@ open MeasureTheory OracleCount OracleCount.GeneralPilot GreedyLimits GreedyRisk 
 noncomputable section
 namespace GreedyEmpirical
 
+/-- Near the site the change of the count is bounded by the counts of a fixed window of width about r. -/
+def LocalWindow (f : ℝ → ℝ) {n : ℕ} (p : Params) (s : (Fin n → ℝ) → Site) (A : ℝ) : Prop :=
+  ∃ l r : ℝ, Window f n A p.r l r ∧
+    ∀ᵐ X ∂sampleLaw f n, ∀ R : ℝ, 0 ≤ R → Counts f X l r R →
+      (s X).e ≤ 2*p.r → |(s X).err| ≤ R
+
+/-- The same for each displacement up to u, with a fixed window of width about u. -/
+def LargeWindows (f : ℝ → ℝ) {n : ℕ} (s : (Fin n → ℝ) → Site) (D : ℝ) : Prop :=
+  ∀ u : ℝ, 512 ≤ u → ∃ l r : ℝ, Window f n D u l r ∧
+    ∀ᵐ X ∂sampleLaw f n, ∀ R : ℝ, 0 ≤ R → Counts f X l r R →
+      (s X).e ≤ u → |(s X).err| ≤ R ∧ |(s X).osc| ≤ R
+
 structure ObservedSite (f : ℝ → ℝ) {n : ℕ} (p : Params) (s : (Fin n → ℝ) → Site)
     (A D : ℝ) : Prop where
   measE : Measurable (fun X => (s X).e)
   measErr : Measurable (fun X => (s X).err)
   measOsc : Measurable (fun X => (s X).osc)
-  localWindow : ∃ l r : ℝ, Window f n A p.r l r ∧
-    ∀ᵐ X ∂sampleLaw f n, ∀ R : ℝ, 0 ≤ R → Counts f X l r R →
-      (s X).e ≤ 2*p.r → |(s X).err| ≤ R
-  largeWindow : ∀ u : ℝ, 512 ≤ u → ∃ l r : ℝ, Window f n D u l r ∧
-    ∀ᵐ X ∂sampleLaw f n, ∀ R : ℝ, 0 ≤ R → Counts f X l r R →
-      (s X).e ≤ u → |(s X).err| ≤ R ∧ |(s X).osc| ≤ R
+  localWindow : LocalWindow f p s A
+  largeWindow : LargeWindows f s D
 
 /-- The measured power suffices to recover measurability of a nonnegative
 variable. Normalizing at b preserves the power of the window width. -/
@@ -65,13 +73,14 @@ variable {f : ℝ → ℝ} {n : ℕ} {p : Params} {s : (Fin n → ℝ) → Site}
 
 /-- Transfer the two deterministic-window comparisons to the random site.
 The count envelope has a 32nd moment at scale √u, which yields the local
-second moment and the sixteenth moment for every larger window. -/
-theorem ObservedSite.windows (h : ObservedSite f p s A D) (hf : H1Density f)
+second moment and the sixteenth moment for every larger window. The site need not be
+a measurable function of the sample. -/
+theorem site_windows (hl : LocalWindow f p s A) (hl' : LargeWindows f s D) (hf : H1Density f)
     (hn : 2 ≤ n) (hr : 1 ≤ scale n ^ 2 * p.r) (hm : Bound f A M) (hw : Bound f D W) :
-    SiteWindows (sampleLaw f n) p s (1+M) (1+W) := by
+    LocalBound (sampleLaw f n) p s (1+M) ∧ LargeBound (sampleLaw f n) s (1+W) := by
   have hp := hf.prob
-  refine ⟨h.measE,h.measErr,h.measOsc,?_,?_⟩
-  · obtain ⟨l,r,hwin,hdom⟩ := h.localWindow
+  refine ⟨?_,?_⟩
+  · obtain ⟨l,r,hwin,hdom⟩ := hl
     obtain ⟨R,hR,hi,hmean,ha⟩ := hm n hn p.r l r p.hr hr hwin
     obtain ⟨hi',hm'⟩ := lower_moment (μ := sampleLaw f n) (k := 15)
       (V := fun X => R X ^ 2) (M := M) (fun X => sq_nonneg _) p.hr
@@ -85,7 +94,7 @@ theorem ObservedSite.windows (h : ObservedSite f p s A D) (hf : H1Density f)
     have hu0 : 0 < u := zero_lt_one.trans_le hu1
     have ht : 1 ≤ scale n := Real.one_le_rpow
       (by exact_mod_cast (show 1 ≤ n by omega)) (by norm_num)
-    obtain ⟨l,r,hwin,hdom⟩ := h.largeWindow u hu
+    obtain ⟨l,r,hwin,hdom⟩ := hl' u hu
     obtain ⟨R,hR,hi,hmean,ha⟩ := hw n hn u l r hu0
       (one_le_mul_of_one_le_of_one_le (one_le_pow₀ ht) hu1) hwin
     obtain ⟨hi',hm'⟩ := lower_moment (μ := sampleLaw f n) (k := 1)
@@ -95,6 +104,12 @@ theorem ObservedSite.windows (h : ObservedSite f p s A D) (hf : H1Density f)
     refine ⟨R,hi',?_,hm'⟩
     filter_upwards [hdom,ha] with X hX hcnt
     exact hX (R X) (hR X) hcnt
+
+theorem ObservedSite.windows (h : ObservedSite f p s A D) (hf : H1Density f)
+    (hn : 2 ≤ n) (hr : 1 ≤ scale n ^ 2 * p.r) (hm : Bound f A M) (hw : Bound f D W) :
+    SiteWindows (sampleLaw f n) p s (1+M) (1+W) :=
+  have hs := site_windows h.localWindow h.largeWindow hf hn hr hm hw
+  ⟨h.measE,h.measErr,h.measOsc,hs.1,hs.2⟩
 
 end GreedyEmpirical
 

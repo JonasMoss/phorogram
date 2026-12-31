@@ -1,6 +1,7 @@
 import Greedy.RoundingNet
 import Mathlib.Data.Finset.Max
-import Mathlib.Data.Finset.Powerset
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Order.Interval.Set.Basic
 import Mathlib.Data.Finset.Card
 
 /-!
@@ -19,18 +20,42 @@ variable (p : Params)
 def Separated (S : Finset ℝ) : Prop :=
   ∀ x ∈ S, ∀ y ∈ S, x ≠ y → p.r ≤ |y-x|
 
-/-- Extend any prescribed separated seed to a separated subset of a
-finite pool covering the whole pool at distance at most r. -/
-theorem thin {pool seed : Finset ℝ} (hseed : seed ⊆ pool) (hsep : Separated p seed) :
-    ∃ S : Finset ℝ, seed ⊆ S ∧ S ⊆ pool ∧ Separated p S ∧
+/-- A separated set in an interval has at most a fixed number of points. -/
+theorem separated_card {S : Finset ℝ} {a b : ℝ} (hS : Separated p S) (hb : (S : Set ℝ) ⊆ Set.Icc a b) :
+    S.card ≤ ⌊(b-a)/p.r⌋₊ + 1 := by
+  have hr := p.hr
+  rw [← Finset.card_range (⌊(b-a)/p.r⌋₊ + 1)]
+  have hlt {x y : ℝ} (hx : x ∈ S) (hy : y ∈ S) (h : x < y) :
+      ⌊(x-a)/p.r⌋₊ < ⌊(y-a)/p.r⌋₊ := by
+    have h1 := hS x hx y hy h.ne
+    rw [abs_of_pos (sub_pos.mpr h)] at h1
+    have h2 : 0 ≤ (x-a)/p.r := div_nonneg (sub_nonneg.mpr (hb hx).1) hr.le
+    have h3 : (x-a)/p.r + 1 ≤ (y-a)/p.r := by
+      rw [div_add_one hr.ne']; exact div_le_div_of_nonneg_right (by linarith) hr.le
+    have h4 := Nat.floor_le_floor h3
+    rw [Nat.floor_add_one h2] at h4
+    exact h4
+  refine Finset.card_le_card_of_injOn (fun x => ⌊(x-a)/p.r⌋₊) (fun x hx => ?_) fun x hx y hy h => ?_
+  · refine Finset.mem_coe.mpr (Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.floor_le_floor ?_)))
+    exact div_le_div_of_nonneg_right (by linarith [(hb hx).2]) hr.le
+  · rcases lt_trichotomy x y with h1 | h1 | h1
+    · exact absurd h (hlt hx hy h1).ne
+    · exact h1
+    · exact absurd h (hlt hy hx h1).ne'
+
+/-- Extend any prescribed separated seed to a finite separated subset of a bounded
+pool, which may be infinite, covering the whole pool at distance at most r. -/
+theorem thin {pool : Set ℝ} {seed : Finset ℝ} {a b : ℝ} (hpool : pool ⊆ Set.Icc a b)
+    (hseed : (seed : Set ℝ) ⊆ pool) (hsep : Separated p seed) :
+    ∃ S : Finset ℝ, seed ⊆ S ∧ (S : Set ℝ) ⊆ pool ∧ Separated p S ∧
       ∀ t ∈ pool, ∃ s ∈ S, |s-t| ≤ p.r := by
   classical
-  let A := pool.powerset.filter (fun S => seed ⊆ S ∧ Separated p S)
-  have h : A.Nonempty :=
-    ⟨seed, Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr hseed, Finset.Subset.refl _, hsep⟩⟩
-  obtain ⟨S,hS,hmax⟩ := A.exists_max_image Finset.card h
-  obtain ⟨h1,h2,h3⟩ := Finset.mem_filter.mp hS
-  have hs := Finset.mem_powerset.mp h1
+  let Q (m : ℕ) := ∃ S : Finset ℝ, seed ⊆ S ∧ (S : Set ℝ) ⊆ pool ∧ Separated p S ∧ S.card = m
+  let M := ⌊(b-a)/p.r⌋₊ + 1
+  have hM {S : Finset ℝ} (h1 : (S : Set ℝ) ⊆ pool) (h2 : Separated p S) : S.card ≤ M :=
+    separated_card p h2 (h1.trans hpool)
+  obtain ⟨S,h2,hs,h3,hcard⟩ : Q (Nat.findGreatest Q M) :=
+    Nat.findGreatest_spec (hM hseed hsep) ⟨seed,Finset.Subset.refl _,hseed,hsep,rfl⟩
   refine ⟨S,h2,hs,h3,?_⟩
   intro t ht
   by_contra! hfar
@@ -49,16 +74,14 @@ theorem thin {pool seed : Finset ℝ} (hseed : seed ⊆ pool) (hsep : Separated 
       · rw [abs_sub_comm]
         exact (hfar x hxS).le
       · exact h3 x hxS y hy hxy
-  have hmem : insert t S ∈ A := by
-    refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr ?_, ?_, hnew⟩
-    · intro x hx
-      rcases Finset.mem_insert.mp hx with rfl|hx
-      · exact ht
-      · exact hs hx
-    · intro x hx
-      exact Finset.mem_insert_of_mem (h2 hx)
-  have hcard := hmax _ hmem
-  rw [Finset.card_insert_of_notMem hnot] at hcard
+  have hsub : ((insert t S : Finset ℝ) : Set ℝ) ⊆ pool := by
+    intro x hx
+    rcases Finset.mem_insert.mp hx with rfl|hx
+    · exact ht
+    · exact hs hx
+  have hle := Nat.le_findGreatest (hM hsub hnew)
+    (show Q (insert t S).card from ⟨_,fun x hx => Finset.mem_insert_of_mem (h2 hx),hsub,hnew,rfl⟩)
+  rw [Finset.card_insert_of_notMem hnot] at hle
   omega
 
 /-- Choose a nearest image and take as oscillation the largest change
