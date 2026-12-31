@@ -155,6 +155,8 @@ $$O+\frac{c\,J^{3/2}}{\sqrt\lambda}+o(\lambda^{-1/2}).$$
 $$(nG)^{-1/2}\ \text{ for }n^{1/3}\le G\le n,\qquad G^{-1}\ \text{ for }G\ge n,$$
 and no menu with as many edges has a smaller order (Paper, [up to $n$](../notes/many-knots-rate.md), beyond $n$ [above](../notes/grid-excess-upper.md) and
 [below](../notes/grid-excess-lower.md), all refereed by AI agents).
+Lean covers the lowest end of the range: $G=\lfloor\lambda n^{1/3}\rfloor$ with $\lambda$ large and fixed while $n\to\infty$, for the grid and for every menu of $G$ points
+(Lean, [`excess_order`](../lean/MenuLower/Order.lean)). The constants depend on $f$.
 
 ### 4. Allowed edges chosen from the data
 
@@ -221,7 +223,7 @@ each side and stretch the two end bins. They then have length at least $S$, so f
 * The constant when $n$ and the number of edges grow together, $n^{1/3}\ll G$. Only the order is known.
 * Is equal spacing the best menu in the local model at every $r$, and not only as $r\to\infty$?
 * Is $\varphi$ decreasing? Only $\varphi(2r)<\varphi(r)$ is known.
-* In Lean: the constant $c$ for menus without a density, and the orders for $G\gg n^{1/3}$.
+* In Lean: the constant $c$ for menus without a density ([lemma list](../notes/uneven-menus.md#11-theorem-1-in-lean)), and the orders for $G\gg n^{1/3}$.
 
 ## Earlier work
 
