@@ -15,13 +15,13 @@ Each entry covers one topic and can be read alone.
 | [How much freedom does hindsight need?](entries/freedom.md) | Limits on information, on changes of bin width and on the allowed cuts, in one table |
 | [Equal bins, chosen after seeing the sample](entries/regular.md) | The best width and origin, what hindsight gains, and a rule that finds it |
 | [Least width and price per bin](entries/width-and-price.md) | What it costs to choose the bins by their fit to the data |
+| [A fixed number of fitted bins](entries/fixed-bins.md) | How far the fitted cuts and heights are from the best ones: Brownian motion against the loss |
 | [Choosing the number of fitted bins](entries/bin-number.md) | How much a fit flatters itself, and when a corrected AIC does as well as hindsight |
 | [Greedy splitting when the density is known](entries/greedy.md) | What is lost by never taking back a cut |
 | [Histogram trees grown from the data](entries/fitted-trees.md) | When CART has the rate $n^{-2/3}$, and why pruning cannot repair its cuts |
 | [The taut string histogram](entries/taut-string.md) | A rule without a pilot, with a risk constant that beats every partition fixed before the data |
 
-The [survey](survey.md) will put these results and the literature together. One part is written. For a fixed number of bins there is
-no entry yet, see the [notes on fitted cuts and heights](note/fixed-bin/README.md).
+The [survey](survey.md) will put these results and the literature together. One part is written.
 
 **Proofs in Lean** are in [lean/](lean/), one library per topic. [COUNT-LEAN.md](COUNT-LEAN.md) and, for rules without a pilot,
 [INTRINSIC-LEAN.md](INTRINSIC-LEAN.md) say what is proved under which name and how to check it.
