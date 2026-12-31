@@ -44,8 +44,9 @@ theorem mem_unit (hf : Dens f g) (n : ℕ) :
     exact Ioc_subset_Icc_self hx
   exact (withDensity_absolutelyContinuous _ _).ae_le h1
 
-theorem reads_tal (h : Shape f b B K) (hn : 0 < n) {Y : Fin n → ℝ} (hY : Function.Injective Y)
-    (hu : ∀ i, Y i ∈ Icc (0:ℝ) 1) : Reads f (List.ofFn Y) (tal (unif f Y)) := by
+/-- The counts of the transformed sample, for a primitive that increases strictly on [0,1]. -/
+theorem reads_strict (h : ∀ x y, 0 ≤ x → x < y → y ≤ 1 → prim f x < prim f y) (hn : 0 < n) {Y : Fin n → ℝ}
+    (hY : Function.Injective Y) (hu : ∀ i, Y i ∈ Icc (0:ℝ) 1) : Reads f (List.ofFn Y) (tal (unif f Y)) := by
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   have e (i : ℕ) (hi : i ≤ n) : tal (unif f Y) i + i = n*leftCDF (unif f Y) ((i:ℝ)/n) := by
     simp only [tal, tally, min_eq_left hi]; ring
@@ -70,10 +71,10 @@ theorem reads_tal (h : Shape f b B K) (hn : 0 < n) {Y : Fin n → ℝ} (hY : Fun
       (sum_le_sum' fun k hk => ?_) hn'.le) hn'.le) h2
     have h3 : (i:ℝ)/n ≤ prim f c.x := by rw [div_le_iff₀ hn']; linarith
     by_contra hneg
-    have := h.prim_low h0 (not_lt.mp hneg) (hu k).2
-    have h4 := mul_nonneg h.pos.le (sub_nonneg.mpr (not_lt.mp hneg))
     have h5 : prim f (Y k) < i/n := hk
-    linarith
+    rcases (not_lt.mp hneg).eq_or_lt with h4 | h4
+    · rw [← h4] at h5; linarith
+    · linarith [h _ _ h0 h4 (hu k).2]
   · rw [hlen] at hi hc
     rw [e i hi]
     have h2 := (cut_count hY c).2
@@ -81,10 +82,15 @@ theorem reads_tal (h : Shape f b B K) (hn : 0 < n) {Y : Fin n → ℝ} (hY : Fun
     refine h2.trans (add_le_add_left (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right
       (sum_le_sum' fun k hk => ?_) hn'.le) hn'.le) _)
     have h3 : prim f c.x ≤ (i:ℝ)/n := by rw [le_div_iff₀ hn']; linarith
-    have := h.prim_low (hu k).1 hk.le h1
-    have h4 := mul_pos h.pos (sub_pos.mpr hk)
     change prim f (Y k) < i/n
-    linarith
+    exact (h _ _ (hu k).1 hk h1).trans_le h3
+
+theorem reads_tal (h : Shape f b B K) (hn : 0 < n) {Y : Fin n → ℝ} (hY : Function.Injective Y)
+    (hu : ∀ i, Y i ∈ Icc (0:ℝ) 1) : Reads f (List.ofFn Y) (tal (unif f Y)) :=
+  reads_strict (fun x y h0 hxy h1 => by
+    have := h.prim_low h0 hxy.le h1
+    have h4 := mul_pos h.pos (sub_pos.mpr hxy)
+    linarith) hn hY hu
 
 /-- p full windows hold at least pG/2 observations. -/
 theorem full_windows {G : ℕ} (h : Full n G τ) (i p : ℕ) (hp : i+p*G ≤ n) :
