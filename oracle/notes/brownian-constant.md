@@ -88,7 +88,7 @@ In particular for some finite K and all T,
 This controls the order of boundary effects. It does not imply that the
 two finite-size biases cancel in their midpoint.
 
-**Cost shares.** For any b>0 the limiting expected minimum per time of
+**Cost shares.** (**Lean** for the local model on a mesh, [`cost_shares`](../lean/SharpRisk/Shares.lean). **Paper** for samples.) For any b>0 the limiting expected minimum per time of
 bB+Q equals b^(1/3) C, by changing the time unit to b^(-1/3) and using
 Brownian scaling. For any sequence of partitions with E V/T→C, testing
 them in the b problem gives
@@ -3170,7 +3170,7 @@ The rest $\varphi(4096)-C$ is extrapolated from $cr^{-1/2}+c'r^{-e}$, fitted to 
 
 **Lean.** The leading exponent $\frac12$ follows from the grid limit ([`phi_limit`](../lean/PhiFinite/LawFinal.lean)).
 
-**Paper.** The exact shares of bias and noise follow from the [scaling argument in section 1](#1-existence-bounded-boundary-error-and-a-scaling-identity).
+**Lean** in the local model on a mesh, [`cost_shares`](../lean/SharpRisk/Shares.lean). The exact shares of bias and noise follow from the [scaling argument in section 1](#1-existence-bounded-boundary-error-and-a-scaling-identity).
 
 **Paper.** With deterministic knots of the best variable spacing the limit of the scaled risk is $\frac32 6^{-1/3}\int(f|f'|)^{2/3}$, with $\frac32 6^{-1/3}\approx0.8255$ (classical). The oracle that sees the sample has $C\int(f|f'|)^{2/3}$. So the ratio of the risks does not depend on $f$. Equal bins are worse by the factor $(\int f'^2)^{1/3}/\int(f|f'|)^{2/3}\ge1$, by Hölder's inequality.
 

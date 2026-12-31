@@ -2,6 +2,7 @@ module
 
 public import SharpRisk.FewBins
 public import SharpRisk.KnotPilot
+public import SharpRisk.Shares
 
 /-! # The sharp risk of oracle histograms on [0,1]
 
@@ -20,5 +21,6 @@ for histograms fitted to an accurate estimate, and for one rule computed from th
 * `KnotStep`, `KnotRisk`, `KnotPilot`: one error bound for all sets of allowed knots without a gap
   longer than o(n^{-1/3}), and for all fits to an accurate pilot (`knots_uniform`, `any_knots`).
 * `MassVar`, `LinearBlock`, `Positive`: the constant is positive.
+* `Shares`: one third of the constant is bias and two thirds are noise (`cost_shares`).
 
 The proof is written out in `oracle/notes/sharp-risk-lean.md`. -/
