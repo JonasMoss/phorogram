@@ -33,14 +33,17 @@ PROB = (
 STEPS = range(16, 33)
 BITS = range(2)
 SCALE = 4*D
-PRECISION = 384
+PRECISION = 448
 S = 1 << PRECISION
-Q = 10**80
+Q = 10**94
 N = 8
-BETA = F(".0494")
-SLOPE = F(73,4)
-PRICE = F("6.98")-SLOPE*H*F(".872")
-COUNT = 60
+BETA = F(".048")
+SLOPE = 17
+PRICE = F("6.95")-SLOPE*H*F(".872")
+COUNT = 72
+GAMMA = F(24,25)
+# Upper bound on 3/2*(log gamma + 1/gamma - 1).
+SHIFT = F(3,2)*(1/GAMMA-1-sum((1-GAMMA)**j/j for j in range(1,6)))
 
 
 def plus(x, y):
@@ -90,7 +93,7 @@ def constants():
     c, d = atan(F(1, 239))
     lo, hi = 16*a-4*d, 16*b-4*c
     density = isqrt(int(2*S*S/hi)), isqrt(int(2*S*S/lo))+1
-    r = isqrt(int(BETA**2*H**3*S*S/SCALE**2))
+    r = isqrt(int(BETA**2*H**3*GAMMA*S*S/SCALE**2))
     return density, (r, r+1)
 
 
@@ -246,7 +249,7 @@ def observations(p, q, x):
 
 @cache
 def cost(v, q, r):
-    z = BETA*((PROFILES[q][2]+PROFILES[r][2])/2-v*PRICE)
+    z = v*SHIFT+BETA*((PROFILES[q][2]+PROFILES[r][2])/2-v*PRICE)
     return exp_bound(constant(z))
 
 
@@ -312,8 +315,8 @@ def adaptive(u, e, f, x, y, v, X, Y):
 def parameter(u, w, x, i):
     # Floating point only selects rational witness coefficients.
     m = u+w-39
-    e = (.6311+.0440*m)*(i/3-.0066*(u-w-1))
-    r = exp(-sqrt((.1899+.0094*m)**2+e*e))
+    e = (.6481+.0446*m)*(i/3-.0030*(u-w-1))
+    r = exp(-sqrt((.1883+.0098*m)**2+e*e))
     t = F(round(10000*r/(1+sqrt(1-r*r))), 10000)
     assert 0 <= t < 1
     return (2*t if x else 1+t*t)/(1-t*t)
@@ -399,7 +402,7 @@ def verify(rows, start, u):
         x, d = values[i]
         assert 0 < x-d <= x+d < v*Q
         ratio = max(ratio, -((-(x+d)*10**6)//(Q*v)))
-    assert ratio <= 905084
+    assert ratio <= 781037
     print('Periodic transfer ratio in millionths at most', ratio)
 
 
@@ -410,10 +413,10 @@ def audit():
 
     assert len(PROB) == 17 and all(len(row) == 10 for row in PROB)
     assert (D*SLOPE).denominator == 1
-    assert PRICE == F("5.0902125")
-    assert (944-SLOPE)*H*F(".872")-PRICE == F("90.7712")
-    assert PRICE+SLOPE*H*F("1.0426") < F("7.35")
-    assert PRICE+(64+SLOPE)*H*F("1.0426") < F("15.274")
+    assert PRICE == F("5.18965")
+    assert (944-SLOPE)*H*F(".872")-PRICE == F("90.8012")
+    assert PRICE+SLOPE*H*F("1.0426") < F("7.295")
+    assert PRICE+(64+SLOPE)*H*F("1.0426") < F("15.219")
 
     for q0 in STEPS:
         widths = (q0, 16, 48-q0, 32, 17, 31, 25, 16)

@@ -9811,16 +9811,15 @@ sum is at most $0.982596$.
 **Result (Computer-assisted).** At $d=1.9,m=16,h=19/160$ every
 integer $n\ge126$ satisfies
 $$
- 0\le hnP_G-b_n<5.0902125+18.25hP_G<7.35 .
+ 0\le hnP_G-b_n<5.18965+17hP_G<7.295 .
 $$
 Consequently
 $$
- b_n<nh(0.872)-6.98\quad\Longrightarrow\quad P_G<0.872 .
+ b_n<nh(0.872)-6.95\quad\Longrightarrow\quad P_G<0.872 .
 $$
-In particular the target at $n=944$ is $b_{944}<90.7712$.
-This finite inequality is open. The test needs only that
-one mean. The unconditional
-result and superadditivity give $b_{944}-b_{880}<15.274$ by
+In particular the target at $n=944$ is $b_{944}<90.8012$.
+This finite inequality is open. The unconditional result
+and superadditivity give $b_{944}-b_{880}<15.219$ by
 the [pressure bound](#a-covariance-change-across-fourteen-cells).
 The [integer checker](../sim/homogeneous/check-periodic-filter.py)
 uses the signed transfer below. Two other AI agents reviewed
@@ -9897,9 +9896,9 @@ $x-31\le i\le y+31$. The left replacement starts at $x$ for
 $x+32\le i\le y+31$ and the right replacement ends at $y$ for
 $x-31\le i\le y-32$. Hence the conditional expected sum of the
 $C_i$ has one term per edge. To form its profile subtract also
-$18.25$ times the original edge score. The result is
+$17$ times the original edge score. The result is
 $$
- (q+63-18.25) S(x,y)
+ (q+63-17) S(x,y)
   -\sum_{s=32}^{q+31}\left[U(x,x+s)+V(y-s,y)\right],
 $$
 where $S$ is the complete one-edge score and $U,V$ are the
@@ -9925,10 +9924,25 @@ both directly and integrated in $x$.
 
 **A signed transfer.** Identify the endpoints of $[0,N]$ and
 sum the profiles around this cycle. Again the difference has
-bounded expected absolute value. Use $\beta=0.0494$ and
-$z=5.0902125$, charging $z$ per site. At each fixed length
+bounded expected absolute value. Use $\beta=0.048$ and
+$z=5.18965$, charging $z$ per site. At each fixed length
 and count use the adjusted exponent $\beta$ times the sum of
-the rounded profiles less $\beta zN$. Apply the [one-position transform](#an-upper-bound-from-neighboring-paths)
+the rounded profiles less $\beta zN$. Then add a common mean-zero
+variable to every list. Use
+$$
+ (1/\gamma-1)\sum_{i=0}^{N-1}(3-R_i^2)/2,\qquad \gamma=24/25.
+$$
+Inside an exponential expectation this scales all three coordinates
+by $\sqrt\gamma$ and contributes a factor $e^{NG}$ with
+$G=\tfrac32(\log\gamma+1/\gamma-1)$. Bound $G$ from above by
+keeping the first five terms of $\log\gamma=-\sum_{j\ge1}(1-\gamma)^j/j$.
+The bound increases a common positive factor at each fixed total
+length and so applies to the sum of squares even with signed
+coefficients. Evaluate the filter on triples standardised by
+dividing by $\sqrt\gamma$. This change of measure takes place
+after computing the expected repairs.
+
+Apply the [one-position transform](#an-upper-bound-from-neighboring-paths)
 to exponentials of half the adjusted exponents. Keep three
 consecutive cuts fixed around each group boundary. The state is
 $$
@@ -9956,8 +9970,9 @@ $G_{pqr}(j+x)$ while $j+x<q$, and $G_{qr,16}(0)$ at
 $j+x=q$. Indeed the next profile beyond $r$ cannot reach
 across an entire edge to affect a cut. Charge half the
 two current constant terms and subtract $zv$. Multiply
-the cell moments $E e^{\beta\tau(aR+fZ)}$ at the averaged
-weights by the resulting constant exponential.
+the cell moments $E e^{\beta\tau\sqrt\gamma(aR+fZ)}$ at the averaged
+weights by the resulting constant exponential and by $e^{vG}$
+with the upper bound for $G$ throughout.
 
 For a free cut multiply also by the expectation of the
 two signed filter coefficients under the resulting
@@ -9977,8 +9992,8 @@ moments. No two anchors observe the same site.
 Use bins $b(a)=\min(7,\lfloor3a\rfloor)$ for the unit rise
 and drop. For gaps $u,v'=v-X$ put $m=u+v'-39$ and
 $$
- d=(0.6311+0.0440m)(\Delta/3-0.0066(u-v'-1)),\qquad
- r'=\exp(-\sqrt{(0.1899+0.0094m)^2+d^2}),
+ d=(0.6481+0.0446m)(\Delta/3-0.0030(u-v'-1)),\qquad
+ r'=\exp(-\sqrt{(0.1883+0.0098m)^2+d^2}),
 $$
 with the difference $\Delta$ of the two bin indices as
 before. Use the one-position rule with $t$ rounded to
@@ -10008,20 +10023,20 @@ lists. The fixed durations agree on concatenation by
 the common boundary state.
 
 For each large count partition the cycle into groups of
-60 edges and a final group of 60 through 119 edges. The
+72 edges and a final group of 72 through 143 edges. The
 trace of the product of the restricted matrices sums
 the expected transformed squares over all lengths.
 The inverse-row inequality bounds the expected maximum
 exponential at any one length by this trace. Take the sum over
 counts between $N/32$ and $N/16$ to cover the optimum, whose
 count can depend on the data.
-The checker verifies $H_{60}u\le 0.905084u$ on the restriction for a
+The checker verifies $H_{72}u\le 0.781037u$ on the restriction for a
 positive integer vector $u$. The finitely many last groups
 contribute only a bounded factor. The resulting geometric
 decay and Jensen give a strictly negative limsup for the
 expected adjusted exponent divided by $N$. Adding back
 the subtracted score and price bounds $hnP_G-b_n$
-strictly by $z+18.25hP_G$. Use $P_G<1.0426$ for the
+strictly by $z+17hP_G$. Use $P_G<1.0426$ for the
 last inequality.
 
 **Enclosures.** The checker uses the [half-line Gaussian
@@ -10032,7 +10047,7 @@ terms and their tails by the last two absolute terms once
 the ratios two orders apart are below $1/2$.
 The base transition and the row multiplier are each enclosed
 by an integer centre with error at most one, in units
-of $1/Q$ with $Q=10^{80}$. For centre $a>0$ of a base
+of $1/Q$ with $Q=10^{94}$. For centre $a>0$ of a base
 transition and a vector component $x$ with error $d$,
 the numerator product has error at most $ad+|x|+d$.
 For a row sum with centre $v$ and error $e$, multiplying

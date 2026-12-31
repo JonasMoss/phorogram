@@ -497,7 +497,7 @@ def verify(tmp, pool, quick, jobs):
     tasks["periodic repair"] = partial(
         run, PYTHON, "check-periodic-filter.py", *(["--check"] if quick else []),
         diagnostic=(b"Periodic repair checks passed" if quick else
-                    b"Periodic transfer ratio in millionths at most 905084"))
+                    b"Periodic transfer ratio in millionths at most 781037"))
     tasks["cut insertion"] = partial(run, PYTHON, "check-cut-insertion.py",
                                      diagnostic=b"Exponential sum in millionths at most 982596")
     tasks["cell partitions"] = partial(run, PYTHON, "check-product-leaves.py",
