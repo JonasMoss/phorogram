@@ -1,8 +1,8 @@
 # Closing the middle grid range by replacing a cluster of bins
 
-**Conditional paper argument.** The full result remains open in Lean.
-The [Lean plan](grid-middle-lean-plan.md) records the proved slope-one
-oracle bounds and the remaining visit estimate. See the AI reviews of
+**Conditional paper argument.** For the least count of the oracle the order is now
+proved in Lean on every grid ([`grid_count_full`](../lean/GridH1/FullCount.lean)).
+The statement for the pilot is on paper only. See the AI reviews of
 [the combined proof](../reviews/grid-middle.md), [the drift and scales](../reviews/grid-middle-b.md)
 and [the chain test and lower extension](../reviews/tube-chain.md).
 Two fresh referees ([one](../reviews/middle-fresh-one.md),

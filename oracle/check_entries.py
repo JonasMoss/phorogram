@@ -25,7 +25,7 @@ def declared(name, text):
     """A theorem may be declared under any suffix of its full name."""
     parts = name.split(".")
     return any(re.search(rf"^(?:@\[[^\]]*\]\s*)?(?:noncomputable )?(?:theorem|lemma|def|structure|abbrev) "
-                         rf"{re.escape('.'.join(parts[i:]))}(?![\w.'])", text, re.M)
+                         rf"(?:_root_\.(?:\w+\.)*)?{re.escape('.'.join(parts[i:]))}(?![\w']|\.(?!\{{))", text, re.M)
                for i in range(len(parts)))
 
 

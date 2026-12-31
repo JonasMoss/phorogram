@@ -11,7 +11,7 @@
 
 **Quoted:** only the setting and Theorem 4 of RO, and the counterexample and Lemma 1 of RG. No proof below rests on the last three. **Fails:** (T) is false for arbitrary far data (section 5, remark), so it is stated for the data that occur. **(J) of RG is not proved either** (end of section 8).
 
-Marks: **[P]** proved here, **[H]** heuristic, **[N]** simulated. RO = [ratio-one.md](../ratio-one.md), RG = [ratio-one-general.md](../ratio-one-general.md). The plan is [ratio-one-plan.md](ratio-one-plan.md).
+Marks: **[P]** proved here, **[H]** heuristic, **[N]** simulated. RO = [ratio-one.md](../ratio-one.md), RG = [ratio-one-general.md](../ratio-one-general.md).
 
 ## 1. The state
 

@@ -53,7 +53,7 @@ These are easy to state and look hard. They suit the last section of the survey.
 
 | | Question | What is known | Entry |
 |---|---|---|---|
-| O1 | Is the number of bins asymptotically normal for every $f\in H^1[0,1]$ that is constant on no interval? Is its variance at most $Cn$? | **Lean** for [tame densities](oracle/lean/TameBins/NormalAudit.lean), with flat pieces, zeros, jumps and poles. The variance divided by $n$ [need not converge](oracle/notes/variance-constant.md) (**Lean**) | `fluctuations` |
+| O1 | Is the number of bins asymptotically normal for every $f\in H^1[0,1]$ that is constant on no interval? Is its variance at most $Cn$? | **Lean** for [tame densities](oracle/lean/TameBins/NormalAudit.lean), with flat pieces, zeros, jumps and poles. The variance divided by $n$ [need not converge](oracle/notes/variance-constant.md) (**Lean**) | `best-partition` |
 | O2 | What is the best price per bin when $f$ has stationary points? | **Lean** for the loss near them and for scans of growing bins. The step to [selected cuts](oracle/notes/critical-optimum.md#from-scans-to-selected-cuts) is missing | `width-and-price` |
 | O3 | What happens at least width $1/n$ with a price per bin? On which side of the jump is the usual penalty of Rozenholc, Mildenberger and Gather for squared error? | **Paper** in the local model: the bad side. At width $1/n$ the counts are not close to normal | `width-and-price` |
 | O4 | Is the constant of plain greedy splitting really constant? | **Simulation**: a first harmonic is [at most about $3\cdot10^{-5}$](oracle/notes/greedy-profile-constancy.md) | [`greedy`](oracle/entries/greedy.md) |
@@ -104,9 +104,7 @@ Each needs a small edit in the old text. Do it when the entry is written.
 
 | Text | What it says | What is true |
 |---|---|---|
-| [`handoff.md`](oracle/notes/handoff.md), [`fine-grid-counts.md`](oracle/notes/fine-grid-counts.md), [`grid-general.md`](oracle/notes/grid-general.md), [`grid-middle-lean-plan.md`](oracle/notes/grid-middle-lean-plan.md) | The order of the count is open for $n^{8/9}\ll G\ll n^2$, or known only up to a logarithm | **Lean** for all grids ([`grid_count_full`](oracle/lean/GridH1/FullCount.lean)) |
 | [`recursive-phase.md`](oracle/notes/recursive-phase.md) | Strict improvement from a larger menu, and the cycle for midpoints, lack formal proofs | **Lean** ([MenuStrict](oracle/lean/MenuStrict.lean), [Halving](oracle/lean/Halving.lean)) |
-| [`normal-limit-lean.md`](oracle/notes/normal-limit-lean.md) | `ArmSmall` and `FlatCompare` are open | **Lean** ([NormalLimitAll](oracle/lean/TameBins/NormalLimitAll.lean), [FlatTheorem](oracle/lean/TameBins/FlatTheorem.lean)) |
 | [`score-knots.md`](oracle/notes/score-knots.md) | Hypothesis (H) is open | **Lean** ([`phi_limit`](oracle/lean/PhiFinite/LawFinal.lean)) |
 | [Issue 12](https://github.com/JonasMoss/phorogram/issues/12) | "The theorem for samples" is a conjecture | **Lean** for a price per bin ([Theorem 2](oracle/entries/width-and-price.md#2-the-jump-at-the-critical-price)). The question about single cuts is answered too (X4) |
 | [Issue 8](https://github.com/JonasMoss/phorogram/issues/8) | Asks whether a finite information rate can attain the oracle | **Lean**: [no](oracle/notes/finite-rate-gap.md) |

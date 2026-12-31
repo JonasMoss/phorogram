@@ -180,7 +180,7 @@ The statement is not empty: `profile_goal` gives a profile, and the densities of
 
 ## 8. What is open
 
-- Almost sure versions and convergence of the mean of $m/N_0(n)$. The deterministic part of this note does not change.
+- Convergence of the mean of $m/N_0(n)$. The almost sure version is proved, see [tame-almost-sure.md](tame-almost-sure.md).
 - The size of the error. The formula contains lower orders (the shift by $\log c$, the factor $\theta^{1/3}$), but nothing is proved about them.
 - Values of $\rho_0$ and of the constants for $1<p<3/2$, other than by simulation.
 - `TotalLowCount.lean` repeats a part of the proofs of `tails_goal` and `law_of_window`. If those two statements kept the ends and the levels, the file would become short.

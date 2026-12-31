@@ -1,6 +1,6 @@
 # The count and the bin contents under one condition
 
-Track G of the [count plan](count-plan.md). Target: Theorems A and B of [theorems.md](theorems.md) under (T) alone.
+Target: Theorems A and B of [theorems.md](theorems.md) under (T) alone.
 
 **Result.** Both hold under (T), with nothing added. Both hold **almost surely**, A also in every $L^p$, $p<\infty$.
 

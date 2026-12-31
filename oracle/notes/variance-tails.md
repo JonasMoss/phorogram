@@ -1,6 +1,6 @@
 # The variance theorem for heavy tails
 
-Track K of the [count plan](count-plan.md). Continues section 8 of [variance-general.md](variance-general.md), written [V]. Also used: [variance-clt.md](variance-clt.md) = [D], [tail-criterion.md](tail-criterion.md) = [I].
+Continues section 8 of [variance-general.md](variance-general.md), written [V]. Also used: [variance-clt.md](variance-clt.md) = [D], [tail-criterion.md](tail-criterion.md) = [I].
 
 **Status.** Written proof. Refereed by two other agents ([A](../reviews/variance-tails-referee-a.md): sections 1 to 5 and 7, [B](../reviews/variance-tails-referee-b.md): section 6). Both found Theorem 1 correct, with no gap, and asked for minor repairs. The repairs (list in [section 8](#8-quoted-heuristic-open)) were reread by both referees and found correct. Not formalized. Section 8 also lists what is quoted.
 
