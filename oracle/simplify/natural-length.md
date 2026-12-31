@@ -72,16 +72,16 @@ Call a rule **scale-free** if its law in natural lengths is the same at every $x
 * If all bins are fixed and their number is free, a constant $r=6^{-1/3}$ is best (Lean, [`only_kogure`](../lean/FixedPlaces/Main.lean), among placements bounded below).
 * The mistake is small for free bins: at most about 2 percent at $r=1.33$ for three densities (Simulation).
 
-**For chi-square or likelihood loss, yes in the formula.** There the weight $f$ is replaced by $1$. *Let $0<\Theta<\infty$ and $\nu>0$. Then $\int\theta E(r)\ge\Theta E(\nu/\Theta)$ for all measurable $r\ge0$ with $\int\theta r\le\nu$, with equality for the constant $r=\nu/\Theta$* (**Paper**, checked by a second AI agent).
+**For chi-square loss, yes.** There the weight $f$ is replaced by $1$. For $f\in H^1[0,1]$ with $f>0$ on $[0,1]$, not uniform, the best loss $\int(H-f)^2/f$ with at most $\nu n^{1/3}$ bins, times $n^{2/3}$, tends to $\Theta E(\nu/\Theta)$. No way to share the bins has a smaller $\int\theta E(r)$, and the constant $r=\nu/\Theta$ attains it (Lean, [the theorem](../entries/oracle-loss.md#where-the-edges-go)).
 
-*Proof.* $E(r)=\sup_{s\ge0}(P(s)-rs)$, so for each $s\ge0$
+*Why a constant is best.* $E(r)=\sup_{s\ge0}(P(s)-rs)$, so for each $s\ge0$
 $$\int\theta E(r)\ge\Theta P(s)-s\int\theta r\ge\Theta P(s)-s\nu .$$
 The supremum of the right side over $s$ is $\Theta E(\nu/\Theta)$. The left side is defined, since $E\ge P(0)=C>0$. It may be infinite, as $E(0)=\infty$. $\square$
 
-By Jensen's inequality the same holds for every convex curve $\psi$ that does not increase, such as the excess $r^{-p}$. If $\psi$ increases somewhere, it holds when the whole budget must be used. For bins fixed before the data $\psi=r+\frac1{12r^2}$ is least at $6^{-1/3}$, so the best is $r=\min\{\nu/\Theta,6^{-1/3}\}$ everywhere.
+By Jensen's inequality the same holds in the formula (**Paper**, checked by a second AI agent) for every convex curve $\psi$ that does not increase, such as the excess $r^{-p}$. If $\psi$ increases somewhere, it holds when the whole budget must be used. For bins fixed before the data $\psi=r+\frac1{12r^2}$ is least at $6^{-1/3}$, so the best is $r=\min\{\nu/\Theta,6^{-1/3}\}$ everywhere.
 So in every row of [the lemma](../entries/oracle-loss.md#where-the-edges-go) the best density of edges becomes $\theta/\Theta$. For menus of a given length this is open, since $\varphi$ is not known to be convex, or even to decrease.
 
-That the formula is the limit for samples under such a loss is a **Conjecture**. Two cases are known, both for twice the Kullback–Leibler loss. The heights are mixed with a uniform density of weight $\frac1n$, in the second case only if a bin is empty. In both cases every natural length has the weight one.
+For the likelihood loss, that the formula is the limit for samples is a **Conjecture**. Two cases are known, both for twice the Kullback–Leibler loss. The heights are mixed with a uniform density of weight $\frac1n$, in the second case only if a bin is empty. In both cases every natural length has the weight one.
 
 * Just above the critical price the limit is $\frac12 6^{-1/3}\,\Theta\,(\Lambda/n)^{2/3}$ (Lean, [`price_jump`](../lean/Penalised/FastExample.lean) with $\gamma=0$, for positive $f\in C^2$ with $f'\ne0$).
 * The best number of equal bins costs $C_{\rm fix}\,(\int f'^2/f)^{1/3}n^{-2/3}$ (Lean, [`risk_level`](../lean/RegularSecond/AIC/LogCosts.lean), with the conditions in [the survey](../survey.md#likelihood)). That is (1) with $r=\nu/\theta$, the best $\nu$, and weight one.
