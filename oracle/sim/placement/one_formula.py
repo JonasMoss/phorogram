@@ -1,4 +1,4 @@
-"""Check of oracle-formula.md for f(x) = 2x: loss at the knot densities |f'|^(2/3) f^a, divided by the
+"""Check of the lemma in entries/oracle-loss.md for f(x) = 2x: loss at the knot densities |f'|^(2/3) f^a, divided by the
 claimed least loss. It should be 1 at a = 1/(1+p) - 1/3 and larger elsewhere."""
 import numpy as np
 N = 200000
