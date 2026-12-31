@@ -453,3 +453,8 @@ globs = ["MiddleCut.+"]
 name = "NoFloor"
 srcDir = "oracle/lean"
 globs = ["NoFloor.+"]
+
+[[lean_lib]]
+name = "TautRange"
+srcDir = "oracle/lean"
+globs = ["TautRange.+"]

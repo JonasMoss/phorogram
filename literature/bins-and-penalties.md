@@ -104,4 +104,4 @@ The owner's library does not have these. Most important first:
 | Lebarbier (2005), [doi](https://doi.org/10.1016/j.sigpro.2004.11.012), and Comte and Rozenholc (2004), [doi](https://doi.org/10.1007/BF02530536) | Calibrated price per segment or bin |
 | Ninomiya (2005), [doi](https://doi.org/10.1016/j.spl.2004.10.037), and Hinkley (1970), [doi](https://doi.org/10.1093/biomet/57.1.1). Yao and Au (1989), Sankhyā A 51, 370–381 (no DOI found) | Optimism and limit laws at true jumps |
 | Ye (1998), [doi](https://doi.org/10.1080/01621459.1998.10474094), Shen and Ye (2002), [doi](https://doi.org/10.1198/016214502753479356), and Efron (2004), [doi](https://doi.org/10.1198/016214504000000692) | Search and degrees of freedom |
-| Groeneboom (2011), [doi](https://doi.org/10.1214/EJP.v16-959) | The identity behind the factor four, now cited through Janson |
+| Groeneboom (2011), [doi](https://doi.org/10.1214/EJP.v16-959) | The identity behind the factor four, now cited through Janson. It is Lemma 2.4 in the [preprint](https://arxiv.org/abs/1011.0028) [O]. Pimentel, [arXiv:1207.4469](https://arxiv.org/abs/1207.4469) [O], Theorem 3, has a direct proof |

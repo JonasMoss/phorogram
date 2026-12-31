@@ -655,12 +655,17 @@ split-trees	proof	oracle/lean/Patterns/EqualPieces.lean	754	0
 split-trees	proof	oracle/lean/Patterns/EqualMaximum.lean	652	0
 split-trees	proof	oracle/lean/Patterns/EqualBinary.lean	500	0
 split-trees	proof	oracle/lean/Patterns/EqualLinear.lean	567	0
+taut-string	entry	oracle/entries/taut-string.md	1963	0
 taut-string	base	oracle/notes/taut-string.md	1290	0
+taut-string	proof	oracle/notes/string-budget.md	3405	0
+taut-string	proof	oracle/notes/string-optimality.md	3288	0
 taut-string	proof	oracle/notes/string-pilot-k.md	1401	0
 taut-string	proof	oracle/notes/string-pilot-samples.md	2189	0
 taut-string	proof	oracle/notes/string-pilot.md	1888	0
 taut-string	proof	oracle/notes/string-slope.md	2531	0
 taut-string	proof	oracle/notes/taut-string-limit.md	2978	0
+taut-string	proof	oracle/notes/taut-string-tube.md	6396	0
+taut-string	proof	oracle/notes/taut-string-line.md	4301	0
 grid-counts	base	oracle/notes/grid-count-conjecture.md	1743	0
 grid-counts	proof	oracle/notes/constant-bridge.md	2342	0
 grid-counts	proof	oracle/notes/count-short-tail.md	2919	0

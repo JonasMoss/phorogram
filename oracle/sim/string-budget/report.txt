@@ -1,0 +1,55 @@
+String, 60 paths of length 1000, 4096 points per unit (standard error)
+  bins   1.3198 (0.0037)   exact 1.3283
+  bias   0.2217 (0.0014)   exact 0.2214
+  noise  0.4426 (0.0032)   exact 0.4428
+  cost   0.6643 (0.0033)   exact 0.6641
+  share of bins shorter than 0.1: 0.191, 0.3: 0.350
+Best partition among the vertices of the string: price, bins, bias, noise, cost, string minus this (se)
+  0     0.934 0.2652 0.3369 0.6021   0.0622 (0.0009)
+  0.02  0.811 0.2709 0.3320 0.6029   0.0615 (0.0009)
+  0.1   0.705 0.2897 0.3188 0.6085   0.0558 (0.0009)
+  0.3   0.606 0.3297 0.2969 0.6267   0.0376 (0.0009)
+Best partition, 64 cells: cost at price 0 0.2257 (0.0022)
+  mesh correction at price 0: 0.0037, corrected cost 0.2220
+Trade-off curve: price s, bins r, cost E(r) = C + excess, excess (se), and by scaling bias P/3, noise E - P/3
+  0.003 2.180  0.2211  0.0012 (0.0000)   0.0759 0.1452
+  0.01  1.714  0.2239  0.0040 (0.0000)   0.0803 0.1435
+  0.02  1.495  0.2266  0.0067 (0.0000)   0.0855 0.1411
+  0.03  1.358  0.2304  0.0105 (0.0000)   0.0904 0.1400
+  0.04  1.272  0.2334  0.0135 (0.0001)   0.0947 0.1386
+  0.1   1.014  0.2502  0.0303 (0.0001)   0.1172 0.1330
+  0.3   0.757  0.2961  0.0762 (0.0003)   0.1744 0.1217
+  1     0.530  0.4246  0.2047 (0.0006)   0.3182 0.1064
+  2     0.427  0.5709  0.3510 (0.0008)   0.4749 0.0960
+  2.5   0.398  0.6346  0.4147 (0.0010)   0.5433 0.0913
+  3     0.375  0.6986  0.4787 (0.0011)   0.6077 0.0909
+At the density of the string, r = 1.3283: price 0.0331, excess 0.0115, cost 0.2314
+  share of G - C lost by few bins: 0.026
+Density at which the best partition costs G: 0.3874, ratio 3.43
+Samples from 1/2 + x. Losses times n^(2/3)/J. H = integral of theta = 1.0206
+ n=10000 tube 0.5n^-1/2, 400 samples
+   bins 25.552 (0.169), limit 29.2, without the two end stretches 23.2; midpoint in [.2,.8] 17.095 (0.140), limit 17.3
+   string: loss 0.743 (0.012) bias 0.271 (0.004), sum of heights/(2n) 0.590 (0.004), left half 0.548
+   best with as many bins: loss 0.218 (0.005) bias 0.105 (0.002) left half 0.530; any number 0.199 (0.005)
+   difference to any number 0.019 (0.001), curve at this many bins 0.021; least number of bins that beats the string 8.508 (0.059)
+ n=10000 tube 1n^-1/2, 400 samples
+   bins 23.100 (0.156), limit 29.2, without the two end stretches 20.7; midpoint in [.2,.8] 17.080 (0.140), limit 17.3
+   string: loss 0.807 (0.011) bias 0.393 (0.007), sum of heights/(2n) 0.535 (0.004), left half 0.547
+   best with as many bins: loss 0.226 (0.005) bias 0.116 (0.002) left half 0.533; any number 0.199 (0.005)
+   difference to any number 0.028 (0.001), curve at this many bins 0.028; least number of bins that beats the string 8.102 (0.049)
+ n=100000 tube 0.5n^-1/2, 100 samples
+   bins 57.850 (0.520), limit 62.9, without the two end stretches 55.6; midpoint in [.2,.8] 37.190 (0.379), limit 37.2
+   string: loss 0.719 (0.014) bias 0.270 (0.007), sum of heights/(2n) 0.618 (0.006), left half 0.536
+   best with as many bins: loss 0.232 (0.007) bias 0.103 (0.003) left half 0.522; any number 0.218 (0.007)
+   difference to any number 0.014 (0.001), curve at this many bins 0.017; least number of bins that beats the string 17.880 (0.168)
+ n=100000 tube 1n^-1/2, 100 samples
+   bins 54.850 (0.537), limit 62.9, without the two end stretches 52.6; midpoint in [.2,.8] 37.190 (0.379), limit 37.2
+   string: loss 0.809 (0.014) bias 0.382 (0.010), sum of heights/(2n) 0.587 (0.006), left half 0.535
+   best with as many bins: loss 0.236 (0.007) bias 0.107 (0.003) left half 0.523; any number 0.218 (0.007)
+   difference to any number 0.017 (0.001), curve at this many bins 0.021; least number of bins that beats the string 16.650 (0.147)
+ n=1000000 tube 0.5n^-1/2, 60 samples
+   bins 128.117 (1.100), limit 135.6, without the two end stretches 126.6; midpoint in [.2,.8] 79.717 (0.932), limit 80.2
+   string: loss 0.691 (0.012) bias 0.275 (0.006), sum of heights/(2n) 0.632 (0.006), left half 0.543
+ n=1000000 tube 1n^-1/2, 60 samples
+   bins 124.233 (1.099), limit 135.6, without the two end stretches 123.0; midpoint in [.2,.8] 79.717 (0.932), limit 80.2
+   string: loss 0.778 (0.015) bias 0.378 (0.009), sum of heights/(2n) 0.613 (0.006), left half 0.543

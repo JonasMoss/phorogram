@@ -8,7 +8,7 @@ Each row is one Lean theorem, or a few that share a proof. A row has status **Pa
 
 **Limits of this list.** There are six entries, not seven. The names in "Lean has" were found in the source; Lean was not built. "Nothing direct" means that searches found nothing, not that nothing exists. These proofs were judged from their headings and the entry text only: the counterexample in [critical-optimum](../notes/critical-optimum.md), [drop-cuts](../notes/drop-cuts.md), [least-squares-count](../notes/least-squares-count.md), [constant-c](../notes/constant-c.md), [one-sample-cic](../notes/one-sample-cic.md), the `knot-*` notes, and the random-candidate notes on [samples](../notes/random-candidates-samples.md), [monotone densities](../notes/random-candidates-monotone.md) and [bumps](../notes/random-candidates-bumps.md).
 
-IDs starting with B, T, G, C, A and W stand for the entries. F, D and Z are the rows of THREADS.md.
+IDs starting with B, T, G, C, A, W and S stand for the entries. F, D and Z are the rows of THREADS.md.
 
 **The rule.** Every claim in the entries should be in Lean in the end, except perhaps bounds that rest on large numerical searches. When a row is done, delete it here and put the declaration in the entry. When a row turns out to be wrong or much harder, say so here.
 
@@ -33,6 +33,7 @@ In this order. C2 is done together with C1 and counts as one item, so there are 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
 | T2 | [fitted-trees](../entries/fitted-trees.md) §4 (greedy splitting, growth in M) | Greedy splitting with known f costs at most a constant per unit of length, the same for all M. [Proof (b)](../notes/why-cart-fails.md#proof-of-b). The lower bound for CART is done. | [`random_cuts_constant`](RandomCuts/Main.lean) for each M, [`lost_mean`](RandomCuts/CartLost.lean) for sums over the bins of a random tree, given the path | The mean number of visited bins of each length around a point, given the path, and the mean of the squared oscillation over a window. | M | none |
+| S1 | [taut-string](../entries/taut-string.md) Setting and §3 | Where f is monotone, the string is a greedy tree, and extra cuts in a bin do not lower the loss. [Theorems 1 and 1'](../notes/raw-trees.md#1-the-string-is-a-tree). | [`string_unique`](TautString/Penalty.lean) | Deterministic. | S | none |
 
 ## Group 2: next
 
@@ -50,6 +51,7 @@ B9 and B10 wait for B6, which is in group 4.
 |---|---|---|---|---|---|---|
 | B13 | [bin-number](../entries/bin-number.md) §5, last bound **Computer-assisted** | Lean has the claim for all c up to some positive c₀ without a value. Left, for f = 1/2 + x: hindsight avoids the largest number of bins for c up to 1/50, 1/25 and 1/12; the largest number is a strict local minimum of the limiting loss at every c. | [`hindsight_leaves`](CountCurve/Avoid.lean), [`few_bins`](CountCurve/FewBins.lean), [`top_loss`](CountCurve/TopLoss.lean), [`count_bound`](HistogramAIC/CountRange.lean), [`fixed_bound`](HistogramAIC/CountRange.lean) | For 1/50: replace the fourth moments in `few_bins` by the exponential tail bounds of [the note](../notes/count-optimism.md#an-explicit-range), then repeat the proof of `hindsight_leaves` with the constants of the note. For the local minimum: the curve near its end. For 1/12: an Airy estimate. | L | none |
 | T7c | [fitted-trees](../entries/fitted-trees.md) §3 | The usual rate above the critical price, failure below it. | [`mean_subadditive`](Penalised/Mean.lean) | Gaussian concentration and transfer to samples. | L | none |
+| S2 | [taut-string](../entries/taut-string.md) §4 | Straight lines through averages of the string reach the constant C. | [`adaptive_string`](StringSlope/One.lean) (another average) | Mixing of the bins in the local model. | L | none |
 | T10 | [fitted-trees](../entries/fitted-trees.md) §4 | Cuts kept away from the ends lose of order √ε (reports not kept). | Nothing direct | Recover the written proof, then the end estimate. | L | none |
 | T13 | [fitted-trees](../entries/fitted-trees.md) §5, **Computer-assisted** | CART in blocks costs at least 3.020 at any depth. | [`two_steps`](HaarRisk/CartTwo.lean), [`tubes`](HaarRisk/CartTwo.lean) | The expectation bounds, now inputs. | L | none |
 | G6 | [greedy](../entries/greedy.md) §4, Theorem 4, "only if" | Without the right starts the constant is not reached. | [`common_generation_iff`](Greedy/Starts.lean) | A strict lower bound for one shared generation. | L | none |
