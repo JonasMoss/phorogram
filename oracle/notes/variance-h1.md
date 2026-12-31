@@ -2,7 +2,7 @@
 
 Continues [variance-general.md](variance-general.md) = [V]. Also used: [variance-clt.md](variance-clt.md) = [D], [limit-theorem.md](limit-theorem.md) = [L], [compact-h1-counts.md](compact-h1-counts.md) = [H].
 
-**Status.** Written proof, not in Lean. [Refereed](../reviews/variance-h1-referee.md), repairs reread (second reading, same file), S1 to S4 edited afterwards. All changes are listed in [section 11](#11-changes-after-the-referee-report).
+**Status.** Written proof. Lean has Theorem 1 for densities with two continuous derivatives near almost every point with $f'\ne0$, by another proof, see [section 12](#12-theorem-1-in-lean). The rest is not in Lean. [Refereed](../reviews/variance-h1-referee.md), repairs reread (second reading, same file), S1 to S4 edited afterwards. All changes are listed in [section 11](#11-changes-after-the-referee-report).
 **The full target is not proved.** Proved are the sharp lower bound for every density, and the full statement under one extra condition (R) on long irregular stretches. [Section 9](#9-the-obstacle) shows by an explicit example what is missing, already for $f'=\pm c$.
 
 ## 1. Results
@@ -407,3 +407,20 @@ Numbers of issues are those of [variance-h1-referee.md](../reviews/variance-h1-r
 | 1 | "Good" on $\mathbb R$. Theorem 1 for partitions of $[0,1]$ and of $\mathbb R$ | S2 |
 | 7 | Lemma 4 without Lemma 3 inside one window | S3 |
 | 9, 1 | Step 2: both values on one side of $x$. Constants in the referee's computations | S4 |
+
+## 12. Theorem 1 in Lean
+
+**Lean**, [`variance_lower_all`](../lean/VarLower/Final.lean): there is a $v>0$ that is the variance in the normal limit of all tame densities, and for *every* density $f$ on the line
+$$
+\liminf_{n\to\infty}\frac{\operatorname{Var}m^\pm}n\ \ge\ v\,P(U_f),\qquad U_f=\{x:\ f\text{ is }C^2\text{ near }x,\ f'(x)\ne0\}.
+$$
+The bins partition a closed interval outside of which $f=0$, and $n$ is fixed. If $f$ is $C^2$ near almost every point with $f'\ne0$, then $P(U_f)=P\{f'\ne0\}$ ([`variance_lower`](../lean/VarLower/Final.lean)). [`ramp_example`](../lean/VarLower/Example.lean) checks this for $\frac12+x$, and [`wavy_variance`](../lean/VarLower/Example.lean) for a density that is not tame. **Paper** only: points of $\mathcal D$ near which $f$ is not $C^2$, and the Poisson model.
+
+**The proof in Lean** does not use sections 3 to 7. It has no forced knots, no Efron–Stein inequality and no conditioning on the events $C_a$. Let $W_1,\dots,W_M$ be disjoint intervals of fixed length in $U_f$, and $Y_j$ the count of the problem on $W_j$.
+
+1. Let $X'$ be the sample $X$ with fresh observations in the windows, given the numbers there. Then $m(X)-m(X')=\sum_j(Y_j(X)-Y_j(X'))+o_P(\sqrt n)$. For one window this holds since two optimal partitions share knots just outside of it ([`twin_likely`](../lean/VarLower/Window.lean)). For several, change one window after the other.
+2. By Cauchy–Schwarz $|\mathbb Ee^{itm/\sqrt n}|^2\le|\mathbb Ee^{it(m(X)-m(X'))/\sqrt n}|$ ([`square_le`](../lean/VarLower/Resample.lean)).
+3. In the limit each $Y_j$ is normal and independent of the data outside $W_j$, also of the number of observations in $W_j$. So the right side of step 2 tends to $\exp(-v\,t^2\sum_jP(W_j))$ ([`wave_square`](../lean/VarLower/Bound.lean)).
+4. $1-\frac{t^2}2\operatorname{Var}(m/\sqrt n)\le|\mathbb Ee^{itm/\sqrt n}|$. Divide by $t^2$ and let $t\to0$ ([`var_windows`](../lean/VarLower/Main.lean)). Then let the windows fill $U_f$.
+
+**How to go on to all of $H^1[0,1]$.** Only the windows are missing. Steps 2 and 4 hold for any count. Step 3 needs the normal limit of $Y_j$, which Lean has for $C^2$ windows only (`WindowNormal`). For a rough $f$ use cells of length $\lambda n^{-1/3}$ around points where (7) holds, with buffers of length of order $\sqrt\lambda\,n^{-1/3}$ between them. Three things have to be proved: a forced knot in the buffer when $f$ is only nearly linear (Lemma 1), no long bins at such points without a global Lipschitz bound (Lemma 2), and the limit of the count on one cell. For the last one the sample on a cell is close in total variation to one from the linear density, but the loss also changes with $f$. So one needs that a partition with another number of bins is rarely within $o(1)$ of the least cost, in local units. No human has read this section.
