@@ -2,7 +2,7 @@ import Greedy.SafeRate
 
 /-! # Axiom audit for the safe start in section 1 of oracle/entries/greedy.md -/
 
-open GreedyStuck OracleCount OracleCount.GeneralPilot OracleCount.FrequencyRule MeasureTheory Set
+open GreedySafe GreedyStuck OracleCount OracleCount.GeneralPilot OracleCount.FrequencyRule MeasureTheory Set
 
 /-- The loss at the start is the loss of the usual histogram with k equal bins. -/
 example {f : ℝ → ℝ} (h : H1Density f) {n : ℕ} (X : Fin n → ℝ) {k : ℕ} (hk : 0 < k) :

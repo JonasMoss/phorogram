@@ -12,7 +12,8 @@ the k equal bins, on any sample. -/
 open MeasureTheory Set Filter
 open scoped Topology
 noncomputable section
-namespace GreedyStuck
+namespace GreedySafe
+open GreedyStuck
 open OracleCount OracleCount.GeneralPilot OracleCount.FrequencyRule
 
 section run
@@ -228,4 +229,4 @@ theorem safe_start (h : H1Density f) (X : Fin n → ℝ) {k : ℕ} (hk : 0 < k)
     finalLoss f (cutAt X 0) (cutAt X 1) P ≤ histLoss f X (evenBins k) :=
   (hP.safe (show (0:ℝ) < 1 from one_pos)).trans_eq (even_loss h X hk)
 
-end GreedyStuck
+end GreedySafe

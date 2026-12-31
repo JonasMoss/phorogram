@@ -113,7 +113,7 @@ Now let the cut be anywhere, with least width $w_n$ and no least count. Assume t
 
 Let the tree make the cut that lowers the *true* loss most. Noise then counts against a cut. The middle always has the strongest signal, so the chosen cut is no noisier than the middle one, and more choice does no harm. From one bin this *greedy splitting* has the rate
 $n^{-2/3}$ for all *tame* densities, roughly those with finitely many monotone or flat pieces
-(Paper, AI-refereed, [Theorem 1 on greedy splitting](greedy.md#1-the-rate-from-one-bin)). So knowing $f$ helps when the cuts are made. With all cuts on offer, pruning is too late.
+(Lean, [Theorem 1 on greedy splitting](greedy.md#1-the-rate-from-one-bin)). So knowing $f$ helps when the cuts are made. With all cuts on offer, pruning is too late.
 
 ## 2. Balance instead of a floor
 

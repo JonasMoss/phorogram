@@ -9,7 +9,8 @@ expected loss of order n^{-2/3} for every density in H¹[0,1] that is not unifor
 open MeasureTheory Set Filter
 open scoped Topology
 noncomputable section
-namespace GreedyStuck
+namespace GreedySafe
+open GreedyStuck
 open OracleCount OracleCount.GeneralPilot OracleCount.FrequencyRule OracleCount.SharpRisk
 
 variable {n : ℕ} {f : ℝ → ℝ}
@@ -152,4 +153,4 @@ theorem safe_rate (h : H1Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
       (ae_of_all _ fun X => histLoss_nonneg f X _)]
     exact lintegral_mono fun X => ENNReal.ofReal_le_ofReal (safe_start h X hk.1 (hP X))
 
-end GreedyStuck
+end GreedySafe
