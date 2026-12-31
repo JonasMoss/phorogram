@@ -81,16 +81,20 @@ theorem price_slope (hp : p ≠ 0) : HasDerivAt (fun s => curve θ F s 0)
   · exact ae_of_all _ fun y _ => hd y
 
 /-- The loss at a price is at most a chord of the curve in the weight of the loss. -/
-theorem lossAt_le (s : ℝ) : lossAt θ F s ≤ 2*(curve θ F s 0 - curve θ F s (-(1/2))) := by
+theorem lossAt_chord (s : ℝ) {q : ℝ} (hq : 0 < q) (hq' : q ≤ 1/2) :
+    q*lossAt θ F s ≤ curve θ F s 0 - curve θ F s (-q) := by
   have hc : ConcaveOn ℝ (Icc (-(1/2):ℝ) (1/2)) fun q => curve θ F s q := by
     refine ⟨convex_Icc _ _, fun a ha b hb u v hu hv huv => ?_⟩
     have := curve_conc P s s (abs_le.mpr ha) (abs_le.mpr hb) hu hv huv
     rw [show u*s + v*s = s by rw [← add_mul, huv, one_mul]] at this
     simpa only [smul_eq_mul] using this
-  have := hc.le_slope_of_hasDerivAt (x := -(1/2)) (y := 0) (by constructor <;> norm_num)
-    (by constructor <;> norm_num) (by norm_num) (curve_deriv P s)
-  rw [slope_def_field, show (0:ℝ) - -(1/2) = 1/2 by norm_num, div_div_eq_mul_div, div_one] at this
+  have := hc.le_slope_of_hasDerivAt (x := -q) (y := 0) (by constructor <;> linarith)
+    (by constructor <;> norm_num) (by linarith) (curve_deriv P s)
+  rw [slope_def_field, le_div_iff₀ (by linarith)] at this
   linarith
+
+theorem lossAt_le (s : ℝ) : lossAt θ F s ≤ 2*(curve θ F s 0 - curve θ F s (-(1/2))) := by
+  linarith [lossAt_chord P s (q := 1/2) (by norm_num) le_rfl]
 
 /-- If the curve does not grow with the price, then the losses at all prices are bounded. -/
 theorem loss_bounded (hμ : μ ≤ 0) (h : IsPrice θ F μ p) : ∃ B, 0 ≤ B ∧ ∀ s, lossAt θ F s ≤ B := by
