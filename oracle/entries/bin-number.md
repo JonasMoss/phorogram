@@ -174,16 +174,20 @@ smaller order than $n^{-2/3}$ (Lean, [`oracle_floor`](../lean/Threshold/Enough.l
 
 ### Two halves
 
-**Theorem 4** (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md), [proof](../notes/one-sample-cic.md)). *Let $f$, the fits and their tolerance be as in part 1 of Theorem 2, with $n^{1/3}w\to c\in(0,\infty)$. Split the sample into two halves.
+**Theorem 4** (Lean, [`halves_match`](../lean/CountCurve/Halves.lean); [proof on paper](../notes/one-sample-cic.md)). *Let $f$, the fits and their tolerance be as in part 1 of Theorem 2, with $n^{1/3}w\to c\in(0,\infty)$. Split the sample into two halves.
 On each half fit the histograms with least width $2^{1/3}w$, within the same tolerance for that sample size. For $k$ bins on the full sample use the fits with about $2^{-1/3}k$ bins. Average their gaps between the score on the other half and the score on
 their own half, and multiply by $2^{-2/3}$. With this as the correction, the rule matches hindsight.*
+
+The Lean theorem allows two disjoint parts of any size $b\to\infty$, with least width $v$ and $b^{1/3}v\to c$. Its factor is $bv/(nw)$, which is $2^{-2/3}$ for two halves of an even sample. The number of bins $j$ on the parts
+must satisfy $|jv-kw|\le v$. All hypotheses hold for $f=\frac12+x$, $b=\lfloor n/2\rfloor$ and $w=(n+1)^{-1/3}$ (Lean, [`halves_example`](../lean/CountCurve/HalvesExists.lean)).
 
 * **Why.** The factors make the half sample look like the full one in units of $n^{-1/3}$. The average gap is exactly unbiased for a half sample
   (Lean, [`paired_mean`](../lean/HistogramAIC/Pairs.lean)).
 * **Round the least width** of the halves so that a whole number of bins fits. The limit does not need it, but at $n=262144$, with $f=\frac12+x$ and $w=n^{-1/3}$, the loss times $n^{2/3}$ is $1.21$ with
   rounding and $1.38$ without (Simulation, [table](../notes/one-sample-cic.md#rounding-the-block-width)).
 * **Average several splits.** At $n=884736$, one split loses 12 percent to hindsight, and seven splits 6 percent (Simulation, [table](../notes/one-sample-cic.md#one-sample-simulation)).
-* **Add equal bins** to the list, with correction $2k/n$. The rule then attains the smaller of the two limiting losses (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md), [proof](../notes/one-sample-cic.md#comparing-with-equal-bins)).
+* **Add equal bins** to the list, with correction $2k/n$. The rule then matches hindsight over the joint list (Lean, [`joint_match`](../lean/CountCurve/Joint.lean)). Both losses, times $nw$, tend to the smaller of the two limiting losses
+  (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md), [proof](../notes/one-sample-cic.md#comparing-with-equal-bins)).
 
 ### Without a smooth estimate
 
