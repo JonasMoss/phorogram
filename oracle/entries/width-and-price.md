@@ -386,7 +386,7 @@ Crude interval bounds handle the edges and zeros of $f$.
 *From the older notes and a [literature check](../../literature/bins-and-penalties.md#all-partitions-with-a-price-per-bin) that could not open several of the closest papers.*
 
 That a penalty of order $D\log\frac nD$ is needed when all partitions into $D$ bins compete, and that $2D\log\frac nD$ should be about right, is known from
-Birgé and Massart (2007), Durot, Lebarbier and Tocquet (2009) and Abramovich et al. (2006). The *slope heuristic* of Birgé and Massart takes twice the least price
+Birgé and Massart (2007), Durot, Lebarbier and Tocquet (2009) and Abramovich et al. (2006). The *slope heuristic* of Birgé and Massart, also in [Massart's book (2007), pp. 316–318](https://doi.org/10.1007/978-3-540-48503-2), takes twice the least price
 at which the fit does not explode. Here that is $2\cdot\frac12L=L$, which is right to first order but on
 the bad side of the jump. [Arlot's survey](https://arxiv.org/abs/1901.07277) covers the heuristic. For change points it conjectures (p. 70) that the best price is between one and two times the price where the number of pieces jumps, and calls a sharp result open. Our result does not settle this: our lower price is where the loss diverges, and we assume a least width. Birgé and Rozenholc (2006) give the
 rule for equal bins, and Rozenholc, Mildenberger and Gather (2010) the penalty for irregular ones, both in the
