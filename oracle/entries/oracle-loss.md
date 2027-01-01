@@ -267,7 +267,7 @@ Equal bins then need $(R^{1/3}/J)^{3/2}$ times as many observations for the same
 
 * If $a$ and $b$ are at least $5$, equal bins cost 12 to 20 percent more. Large $a$ and $b$ give the normal density, with $1.12$.
 * For $a<2$ the slope at $0$ is infinite, and free bins are short there. For fixed $a$ and $b\to\infty$ the ratio tends to that of the Gamma density with shape $a$: $2.4$, $1.55$ and $1.3$ for $a=1.6$, $2$ and $3$.
-* For $1<a\le\frac32$ we have $R=\infty$ and $J<\infty$. Equal bins lose the rate $n^{-2/3}$. For $a<\frac32$ and $b\ge a$ the best ones have order $n^{-(2a-1)/(2a)}$. This is slow to show: for Beta$(1.25,1.25)$ the ratio is $1.8$ at $n=10^3$ and $2.9$ at $n=10^6$.
+* For $1<a\le\frac32$ we have $R=\infty$ and $J<\infty$. Here $f$ is not in $H^1$, so the theorem on equal bins does not apply, and they lose the rate $n^{-2/3}$. For $a<\frac32$ and $b\ge a$ the best ones have order $n^{-(2a-1)/(2a)}$, because the first bin alone has a bias of order $h^{2a-1}$. That is the usual rate for smoothness $a-\frac12$ in $L^2$. The density has bounded variation, so the oracle after the data still has the limit $CJ$ ([jumps](../lean/Survey/Domains.lean), Lean). This is slow to show: for Beta$(1.25,1.25)$ the ratio is $1.8$ at $n=10^3$ and $2.9$ at $n=10^6$.
 * Beta$(3,1)$, the density $3x^2$, has ratio $1$: its natural length is the same everywhere.
 
 ### 2. How many bins are needed
