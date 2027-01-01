@@ -9,6 +9,8 @@ The best histogram has the loss $CJn^{-2/3}$, with $J=\int_0^1(f|f'|)^{2/3}$. Th
 * **For tame densities:** these are the ones given by the usual formulas ([definition](#setting)). For the best bins the limit holds *always*. If $J=\infty$, the loss is larger, and [one integral](#4-the-rate-for-every-tame-density) gives its order. There is nothing else to check.
 * **For all densities:** the limit holds on the class $\mathcal F$. It asks that $f^2$ has a finite roughness of some order $p>\frac23$. One rule, computed from the sample alone, has the limit for all of $\mathcal F$. The number $\frac23$ cannot be lowered for rules.
 
+At a pole with $J=\infty$ [one histogram computed from the sample](#6-a-histogram-from-the-sample-with-these-rates) still has the rate of the best bins, up to logarithms. Equal bins have [half the exponent](#4-the-rate-for-every-tame-density).
+
 Bounded variation and $H^1$ are two steps on this scale, with $p=1$ and $p=2$. So the theorem has no list of cases.
 
 ![Nested classes of densities.](roughness.svg)
@@ -213,44 +215,79 @@ So $J=\infty$ needs $f\notin L^2$ or infinite variation. Since $\int f^2\le\sup 
 $$n^{-(1+2b)/(1+a+2b)}.$$
 For $b=0$ this is the order of $M_n$, for example $n^{-1/2}$ for $\sin\frac1x$. For $b>0$ the order of $M_n$ is $n^{-1/(1+a-b)}$, which is larger. So Theorem 5 should fail for such waves. Perhaps one formula covers poles and waves, with the variance of $f$ over a natural length in place of $f^2$.
 
-**A rule with this rate, up to logarithms** (**Paper**, [checked](../reviews/roughness.md#equal-bins-several-poles-and-the-haar-estimate) by a second AI agent. It is a short consequence of a known theorem). Take the estimate of [Reynaud-Bouret, Rivoirard and Tuleau-Malot (2011)](https://doi.org/10.1016/j.jspi.2010.05.017) with the Haar basis. It keeps the Haar coefficients that are larger than a threshold computed from the sample. Use their $c=2$, $c'=0$ and $\gamma>2$. Then for every $0<\beta<\frac12$ and $f=(1-\beta)x^{-\beta}$ on $(0,1]$ its mean loss is, for large $n$, at most a constant times
-$$\Bigl(\frac{\log n}n\Bigr)^{2/3}\ \Bigl(\beta<\tfrac14\Bigr),\qquad\Bigl(\frac{\log n}n\Bigr)^{2/3}\log n\ \Bigl(\beta=\tfrac14\Bigr),\qquad\Bigl(\frac{\log n}n\Bigr)^{\frac{1-2\beta}{1-\beta}}\ \Bigl(\beta>\tfrac14\Bigr).$$
-The constant depends on $\beta$ and $\gamma$, and our bound for it is unbounded near $\beta=\frac14$ and $\beta=\frac12$. The rule does not depend on $\beta$. So the sample is enough for the rate $M_n$ up to powers of $\log n$, without knowing $\beta$. The estimate is constant on dyadic pieces, but its heights need not be the counts over the lengths. So it need not be a histogram in our sense.
-
-*Proof.* Their Theorem 1 needs only $f\in L^2$, $c\ge1$ and $\gamma>c$, and it allows the Haar basis. For large $n$ it bounds the mean loss by a constant times
-$$\sum_{2^j\le n^2}\sum_k\min\bigl(b_{jk}^2,\ t^2\sigma_{jk}^2\bigr)+\sum_{2^j>n^2}\sum_kb_{jk}^2+\frac{\log n}n,\qquad t^2=\frac{\log n}n.$$
-The constant may depend on $\int f^2$. Their sum starts with the coefficient of $1_{[0,1]}$. It is $1$ for every sample, so its variance is $0$ and it adds nothing. The choice $c=1$ would not do for $\beta>\frac16$: the levels with $2^j>n$ are left out, which costs a loss of order $n^{-(1-2\beta)}$.
-
-Here $b_{jk}$ is the coefficient of $f$ on the interval $[k2^{-j},(k+1)2^{-j})$, and $\sigma_{jk}^2$ is $n$ times the variance of its estimate. The square $b_{jk}^2$ is of order $2^{-j(1-2\beta)}(k+1)^{-2-2\beta}$, and $\sigma_{jk}^2$ is of order $2^{j\beta}(k+1)^{-\beta}$, since it is at most $2^j$ times the probability of the interval.
-
-* *Fine levels,* $2^{j(1-\beta)}>t^{-2}$. Here $\sum_kb_{jk}^2$ is of order $2^{-j(1-2\beta)}$. The sum over these $j$ is of order $t^{2(1-2\beta)/(1-\beta)}$. This is the rate for $\beta>\frac14$, and at most $t^{4/3}$ for $\beta\le\frac14$. The levels with $2^j>n^2$ are among them for large $n$, since $\frac1{1-\beta}<2$.
-* *Middle levels.* The two terms are equal near $K_j=(t^{-2}2^{-j(1-\beta)})^{1/(2+\beta)}$, if this is below $2^j$. Then the sum over $k$ is of order $2^{-j(1-2\beta)}K_j^{-1-2\beta}$, a constant times $2^{j(4\beta-1)/(2+\beta)}$ for fixed $t$. So for $\beta>\frac14$ the finest of these levels decides, which gives the same as above. For $\beta<\frac14$ the coarsest decides. It has $2^j=t^{-2/3}$, which gives $t^{4/3}$. For $\beta=\frac14$ all levels give the same, and there are of order $\log n$ of them.
-* *Coarse levels,* $2^j<t^{-2/3}$. The sum is at most $t^2\sum_k\sigma_{jk}^2$, which is of order $t^22^j$. Together this is $O(t^{4/3})$. $\square$
+**From the sample alone** a histogram can have this rate up to powers of $\log n$, at least at $(1-\beta)x^{-\beta}$ ([section 6](#6-a-histogram-from-the-sample-with-these-rates)).
 
 ### 5. The worst case over a class
 
-Sections 1 to 4 fix one $f$. For a whole class with poles, the Haar estimate also settles the exponent.
+Sections 1 to 4 fix one $f$. For a whole class with poles, the exponent is settled too, up to logarithms.
 
 **Theorem 8** (**Paper**, [checked](../reviews/roughness.md#the-worst-case-over-a-class) by a second AI agent). *Let $0<\alpha\le1$, $0<p\le2$ and $0<b=\frac1p-\alpha<\frac12$. Let $\mathcal D$ be the densities $f$ on $[0,1]$ with $\bigl(\int_0^{1-h}|f(x+h)-f(x)|^pdx\bigr)^{1/p}\le Lh^\alpha$ for $0<h<1$, and let*
 $$r=\min\Bigl\{\frac{2\alpha}{2\alpha+1},\ \frac{1-2b}{1-b}\Bigr\}.$$
-*There are $c,C,A>0$, which depend only on $\alpha,p,L$, such that, for large $n$, every estimate has mean loss at least $cn^{-r}$ for some $f\in\mathcal D$, and the thresholded Haar estimate of [section 4](#4-the-rate-for-every-tame-density) has at most $C(\log n)^An^{-r}$ for all $f\in\mathcal D$.* How large $n$ must be depends on the same numbers.
+*There are $c,C,A>0$, which depend only on $\alpha,p,L$, such that, for large $n$, every estimate has mean loss at least $cn^{-r}$ for some $f\in\mathcal D$, and the pruned tree of [section 6](#6-a-histogram-from-the-sample-with-these-rates), which is a histogram, has at most $C(\log n)^An^{-r}$ for all $f\in\mathcal D$.* How large $n$ must be depends on the same numbers.
 
 * The second exponent is the smaller one if $b>\frac1{2(\alpha+1)}$. For $\alpha=1$ this is $b>\frac14$.
 * The density $(1-\beta)x^{-\beta}$ is in such a class, for large $L$, with $b=\beta$ if $\alpha<1$, and with every $b>\beta$ if $\alpha=1$. It just fails for $\alpha=1$ and $b=\beta$: there the norm at step $h$ is of order $h(\log\frac1h)^{1/p}$. Let $\beta>\frac14$ and $b=\beta$, and take $\alpha<1$ with $\beta>\frac1{2(\alpha+1)}$. Then $r$ is the exponent of the best bins at this one pole. So for them, in exponent, the pole is as bad as anything in its class.
-* The lower bound with the second exponent is Birgé's (see [Earlier work](#earlier-work)). He left the rate open. The upper bound uses only Theorem 1 of Reynaud-Bouret, Rivoirard and Tuleau-Malot.
+* The lower bound with the second exponent is Birgé's (see [Earlier work](#earlier-work)). He left the rate open. The upper bound also holds for thresholded Haar coefficients, and a second AI agent checked it in that form.
 * For $\beta\ge\frac14$ the best equal bins at a pole have only half the exponent ([Theorem 7](#4-the-rate-for-every-tame-density)). Efromovich's rate for Sobolev classes in $L^2$ comes to the same half: $x^{-\beta}$ is in such a class for every smoothness $\alpha<\frac12-\beta$, but not for $\alpha=\frac12-\beta$, where $\frac{2\alpha}{2\alpha+1}=\frac{1-2\beta}{2(1-\beta)}$.
 
 *Proof of the lower bound.* The first exponent is classical, from bumps of width $w$ and height $c'w^\alpha$ on a uniform density. If $c'$ is small, all these densities satisfy $|f(x+h)-f(x)|\le Lh^\alpha$. So they are in $\mathcal D$ for every $p$ and $L$. For the second, compare the uniform density with one that is $1-\frac1n$ plus a block of mass $\frac1n$, width $h$ and height $H=2^{-1/p}Lh^{-b}$. Then $h^{1-b}$ is of order $\frac1n$. At step $h'$ the density changes by $H$ on a set of length at most $2\min(h,h')$, and nowhere else. So the norm is at most $Lh^{-b}\min(h,h')^{\alpha+b}\le Lh'^\alpha$. The likelihood ratio of the samples is at least $(1-\frac1n)^n$, so no test tells the two apart. Their squared distance is $H^2h-n^{-2}$. This is of order $H^2h$, which is of order $h^{1-2b}$, that is $n^{-(1-2b)/(1-b)}$.
 
-*Proof of the upper bound.* Write $b_{jk}$ for the Haar coefficients, $m_{jk}$ for the mass of $f$ on the dyadic interval, $\delta=\frac12-b$ and $t^2=\frac{\log n}n$. Then $\sigma^2_{jk}\le2^jm_{jk}$. Constants depend on $\alpha,p,L$, and $q=\frac1b$. The bound of section 4 holds for all $f\in\mathcal D$ with the same constant and for the same $n$. For in the proof of the known theorem these depend on $f$ only through an upper bound of $\int f^2$, and the first step below gives one for the class.
+*Two facts for the upper bound.* Let $I$ run over the dyadic intervals of level $j$, which have the length $2^{-j}$. Let $b_I$ be the Haar coefficients of $f$, $P(I)$ the mass, $\delta=\frac12-b$ and $q=\frac1b$. Constants depend on $\alpha,p,L$.
 
-* *Coefficients:* $\bigl(\sum_k|b_{jk}|^p\bigr)^{1/p}\le C2^{-j\delta}$. For $p\ge1$ this is Hölder's inequality. For $p<1$ take constants $s_i$ on the dyadic intervals of level $i$ with $\lVert f-s_i\rVert_p\le C2^{-i\alpha}$. On each interval a value $f(y)$ will do: average $|f(x)-f(y)|^p$ over $x$ and $y$ in it. A step function of level $i$ has $L^1$ norm at most $2^{i(1/p-1)}$ times its $L^p$ norm, on each interval. Since $2^{i(1/p-1)}2^{-i\alpha}=2^{-i(1-b)}$, the differences $s_{i+1}-s_i$ can be summed over $i\ge j$. The coefficients of $s_j$ at level $j$ are $0$.
-* *Masses:* $\bigl(\sum_km_{jk}^q\bigr)^{1/q}\le Cj2^{-j(1-b)}$ for $j\ge1$. Go from level to level. The averages $2^jm_{jk}$ change by $2^{j/2}|b_{jk}|$, and $\lVert b_j\rVert_q\le\lVert b_j\rVert_p$ since $q>2\ge p$. So $2^{-jb}$ times the $L^q$ norm of the averages grows by at most a constant at each level.
-* *One level.* Let $a=\frac{1-b}{2\alpha+b}$. Then $0<a\le1$ and $\frac{2a}p+\frac{1-a}q=1$. By Hölder's inequality
-$$\sum_k\min(b_{jk}^2,t^2\sigma_{jk}^2)\le\sum_k|b_{jk}|^{2a}(t^22^jm_{jk})^{1-a}\le C(1+j)\,t^{2(1-a)}2^{je},\qquad e=\frac{2b(\alpha+1)-1}{2\alpha+b}.$$
-* *Sum.* For $2^j\le t^{-2/(2\alpha+1)}$ use $t^22^j$ instead. It sums to order $t^{4\alpha/(2\alpha+1)}$. For $2^{j(1-b)}\ge t^{-2}$ use $\sum_kb_{jk}^2\le C2^{-2j\delta}$, which sums to order $t^{2(1-2b)/(1-b)}$. This also covers the levels beyond $n^2$ that the estimate leaves out, since $\frac1{1-b}<2$. In between there are $O(\log n)$ levels. Apart from the factor $1+j$ the bound above is geometric in $j$, or constant if $e=0$. So it is largest at one of the two ends, where it agrees with these two values up to logarithms. $\square$
+* *Coefficients:* $\bigl(\sum_I|b_I|^p\bigr)^{1/p}\le C2^{-j\delta}$. For $p\ge1$ this is Hölder's inequality. For $p<1$ take constants $s_i$ on the dyadic intervals of level $i$ with $\lVert f-s_i\rVert_p\le C2^{-i\alpha}$. On each interval a value $f(y)$ will do: average $|f(x)-f(y)|^p$ over $x$ and $y$ in it. A step function of level $i$ has $L^1$ norm at most $2^{i(1/p-1)}$ times its $L^p$ norm, on each interval. Since $2^{i(1/p-1)}2^{-i\alpha}=2^{-i(1-b)}$, the differences $s_{i+1}-s_i$ can be summed over $i\ge j$. The coefficients of $s_j$ at level $j$ are $0$.
+* *Masses:* $\bigl(\sum_IP(I)^q\bigr)^{1/q}\le Cj2^{-j(1-b)}$ for $j\ge1$. Go from level to level. The averages $2^jP(I)$ change by $2^{j/2}|b_I|$, and $\lVert(b_I)\rVert_q\le\lVert(b_I)\rVert_p$ since $q>2\ge p$. So $2^{-jb}$ times the $L^q$ norm of the averages grows by at most a constant at each level.
 
-### 6. Is this the largest class?
+The first fact also bounds $\int f^2$ on the class. The proof ends in [section 6](#6-a-histogram-from-the-sample-with-these-rates).
+
+### 6. A histogram from the sample with these rates
+
+**The rule.** Cut $[0,1]$ into halves, quarters and so on. An interval $I$ may be cut if $|I|\ge n^{-2}$. Let it hold $N_I$ observations, $N_I^-$ and $N_I^+$ in its halves. Its gain and its price are
+$$\hat b_I^2=\frac{(N_I^+-N_I^-)^2}{n^2|I|},\qquad\hat v_I=\frac{N_I\log n+\log^2n}{n^2|I|}.$$
+A *tree* is a set $T$ of intervals that may be cut, such that with $I$ it has all dyadic intervals that contain $I$. Cut them all. What is left are the *leaves*. Let $\widehat T$ be a tree with the largest $\sum_{I\in T}(\hat b_I^2-\lambda\hat v_I)$, and put count over length on its leaves. This is CART with halving, pruned with a price that depends on the count.
+
+Let $f_T$ have the averages of $f$ on the leaves of $T$, and let
+$$v_I=\frac{P(I)\log n}{n|I|}+\frac{\log^2n}{n^2|I|}.$$
+
+**Theorem 9** (**Paper**, nobody has checked it). *There is $\lambda_0$ such that for each $\lambda\ge\lambda_0$ there is $A$ with the following property. For every density $f\in L^2[0,1]$ and $n\ge2$ the pruned tree has*
+$$\mathbb EL\le A\min_T\Bigl\{\int_0^1(f-f_T)^2+\sum_{I\in T}v_I\Bigr\}+An^{-4}\Bigl(1+\int_0^1f^2\Bigr).$$
+
+*The price is fair.* For every tree, $\sum_{I\in T}\frac{P(I)}{|I|}\le\sum_Q\frac{P(Q)}{|Q|}$, with the sum over the leaves. For the intervals of $T$ that contain $Q$ have the lengths $2|Q|,4|Q|,\dots$. So the first part of the price is at most $\log n$ times the usual noise of the leaves, and the ancestors that a tree must have cost nothing extra.
+
+*Proof of Theorem 9.* The Haar functions and $1$ are an orthonormal basis, so the histogram of a tree $T$ has the loss
+$$\sum_{I\in T}(\hat b_I-b_I)^2+\sum_{I\notin T}b_I^2,\tag{5}$$
+and the second sum, over all other dyadic intervals, is $\int(f-f_T)^2$.
+
+* *A good event.* By Bernstein's inequality $|N_J-nP(J)|\le6\bigl(\sqrt{nP(J)\log n}+\log n\bigr)$ fails with probability at most $2n^{-8}$ for one interval $J$. There are less than $6n^2$ intervals that may be cut or are halves of these. So it holds for all of them with probability at least $1-12n^{-6}$. Then, for constants $c_0,c_1$,
+$$(\hat b_I-b_I)^2\le c_0v_I,\qquad c_1^{-1}v_I\le\hat v_I\le c_1v_I.$$
+* *Comparison.* Let $T$ be any tree. Since $\widehat T$ is best, and the intervals in both trees cancel,
+$$\sum_{\widehat T\setminus T}(\lambda\hat v_I-\hat b_I^2)\le\sum_{T\setminus\widehat T}(\lambda\hat v_I-\hat b_I^2).$$
+On the good event $\frac12b_I^2-c_0v_I\le\hat b_I^2\le2b_I^2+2c_0v_I$. With $\lambda\ge\lambda_0=4c_0c_1$ this gives
+$$2c_0\sum_{\widehat T\setminus T}v_I+\frac12\sum_{T\setminus\widehat T}b_I^2\le2\sum_{\widehat T\setminus T}b_I^2+(\lambda c_1+c_0)\sum_{T\setminus\widehat T}v_I.$$
+By (5) the loss of $\widehat T$ is at most $c_0\sum_Tv_I+c_0\sum_{\widehat T\setminus T}v_I+\sum_{T\setminus\widehat T}b_I^2+\sum_{I\notin T}b_I^2$. So it is at most a constant times $\sum_Tv_I+\sum_{I\notin T}b_I^2$.
+* *Otherwise* the leaves have length at least $\frac12n^{-2}$. So the histogram has $\int\widehat H^2\le2n^2$, and $L\le4n^2+2\int f^2$. This has probability at most $12n^{-6}$. $\square$
+
+**At a pole** (**Paper**, nobody has checked it). For $0<\beta<\frac12$, $f=(1-\beta)x^{-\beta}$ and large $n$, the mean loss of the pruned tree is at most a constant times
+$$\Bigl(\frac{\log n}n\Bigr)^{2/3}\ \Bigl(\beta<\tfrac14\Bigr),\qquad\Bigl(\frac{\log n}n\Bigr)^{2/3}\log n\ \Bigl(\beta=\tfrac14\Bigr),\qquad\Bigl(\frac{\log n}n\Bigr)^{\frac{1-2\beta}{1-\beta}}\ \Bigl(\beta>\tfrac14\Bigr).$$
+The rule does not know $\beta$. The constant depends on $\beta$ and $\lambda$.
+
+*Proof.* Put $t^2=\frac{\log n}n$. The $k$-th interval of level $j$, $k\ge0$, has $P(I)\le C2^{-j(1-\beta)}(k+1)^{-\beta}$ and $b_I^2\le C2^{-j(1-2\beta)}(k+1)^{-2-2\beta}$. On the levels with $t^22^{j(1-\beta)}\le1$ put $y_j=(t^{-2}2^{-j(1-\beta)})^{1/(2+\beta)}$, and let $T$ have the first $K_j=\min(2^j,\lceil y_j\rceil)$ intervals. This is a tree since $y_j$ decreases, and it may be cut since $\frac1{1-\beta}<2$.
+
+* *One level.* The price is at most $Ct^22^j\bigl(2^{-j(1-\beta)}K_j^{1-\beta}+t^2K_j\bigr)$. Here the second term is at most twice the first, by the choice of $K_j$. The intervals outside $T$ have $\sum b_I^2\le C2^{-j(1-2\beta)}K_j^{-1-2\beta}$, or nothing if $K_j=2^j$.
+* *Coarse levels,* $2^j\le t^{-2/3}$. Then $y_j\ge2^j$, and the price is at most $Ct^22^j$. Together this is $O(t^{4/3})$.
+* *Middle levels.* Both parts are at most $Ct^{2(1+2\beta)/(2+\beta)}2^{j(4\beta-1)/(2+\beta)}$. This is geometric in $j$, or constant if $\beta=\frac14$. At the lower end it is $t^{4/3}$, and at the upper end $t^{2(1-2\beta)/(1-\beta)}$.
+* *Fine levels,* $2^{j(1-\beta)}>t^{-2}$. They have no interval in $T$, and $\sum b_I^2\le C2^{-j(1-2\beta)}$ sums to order $t^{2(1-2\beta)/(1-\beta)}$. $\square$
+
+**Over a class: the upper bound of Theorem 8.** Let $B_j=C2^{-j\delta}$ be the bound for the coefficients. On the levels with $2^j\le t^{-2/(2\alpha+1)}$ take all intervals. On the other levels with $t^22^{j(1-b)}\le1$ take the $N_j=\lceil(t^{-2}2^{-j(1-b)})^{1/(2\alpha+b)}\rceil\le2^j$ intervals with the largest $|b_I|$. Let $T$ be these and all their ancestors.
+
+* *Bias of a middle level.* The sum of $b_I^2$ over the intervals that were not taken is at most $B_j^2N_j^{1-2/p}$.
+* *Price of a middle level.* $N_j$ decreases in $j$ and there are $O(\log n)$ levels. So $T$ has at most $M_j=O(\log n)N_j$ intervals of level $j$. By Hölder's inequality and the bound for the masses they have together at most the mass $M_j^{1-b}Cj2^{-j(1-b)}$. So up to powers of $\log n$ the price is at most $t^22^{jb}N_j^{1-b}+t^42^jN_j$. The second term is at most twice the first, as above.
+* *Sum.* $N_j$ makes the bias and the first term equal, up to a constant, since $\frac2p-b=2\alpha+b$. Both are of order
+$$t^{2(1-a)}2^{je},\qquad a=\frac{1-b}{2\alpha+b},\qquad e=\frac{2b(\alpha+1)-1}{2\alpha+b}.$$
+This is geometric in $j$, or constant if $e=0$. At the lower end it is $t^{4\alpha/(2\alpha+1)}$, and at the upper end $t^{2(1-2b)/(1-b)}$. The coarse levels have together the price $O(t^{4\alpha/(2\alpha+1)})$. The fine levels have the bias $\sum_jB_j^2$, which is of order $t^{2(1-2b)/(1-b)}$. Here $\int f^2$ is bounded on the class, and $T$ may be cut since $\frac1{1-b}<2$. Now use Theorem 9. $\square$
+
+**Simulation.** With $\lambda=0.3$ and 12 to 40 samples, the exponent between $n=10^5$ and $10^6$ is $0.55$ for $\beta=0.3$ and $0.29$ for $\beta=0.4$. The exponents of $M_n$ are $0.571$ and $0.333$, and those of equal bins $0.286$ and $0.167$. The $\lambda_0$ of the proof is far larger.
+
+### 7. Is this the largest class?
 
 **Paper**, [checked](../reviews/spaces-and-rates.md#the-largest-class).
 
@@ -274,7 +311,7 @@ Very slow. The theorem says nothing useful about sample sizes of interest at a s
 ## Open
 
 1. A rule for the tame densities with $J<\infty$ outside of $\mathcal F$, such as $x^{-1/4}/\log\frac1x$.
-2. A histogram computed from the data with the rate $M_n$ for every tame density, without the logarithms of the [Haar estimate](#4-the-rate-for-every-tame-density). Does it also have the constant $\kappa$? Far from the pole the sample shows $a$ and $\beta$. But it shows the place of an interior pole only to within the width of the bins that matter. So the constant may be out of reach there.
+2. The pruned tree has the rate $M_n$ up to logarithms [at a pole](#6-a-histogram-from-the-sample-with-these-rates). Does it for every tame density? Is there a rule without the logarithms? Can it have the constant $\kappa$? Far from the pole the sample shows $a$ and $\beta$. But it shows the place of an interior pole only to within the width of the bins that matter. So the constant may be out of reach there.
 3. One formula for the rate at poles and at waves.
 4. The exact class for the best bins after the data, and for unbounded densities.
 5. Densities on the whole line with poles. For [bounded variation](attainment.md#5-tails-and-jumps) the limit holds there without a condition on the tails.
@@ -284,8 +321,8 @@ Very slow. The theorem says nothing useful about sample sizes of interest at a s
 The papers on the class and on the number $\frac23$ are in [which-densities](../explore/which-densities.md). Here are those on unbounded densities and the $L^2$ loss.
 
 * **The border $\frac14$ and the exponent at a pole are in [Birgé (2014)](https://doi.org/10.1007/s00440-013-0488-x)**, for a whole class (read in the [2013 version](https://arxiv.org/abs/0808.1416), pp. 1–8 and 12–23). He considers densities with smoothness $\alpha$ in $L^p$, which may be unbounded if $\alpha<\frac1p$. For every estimate the worst loss over such a class is at least of order $n^{-4\delta/(2\delta+1)}$, with $\delta=\alpha+\frac12-\frac1p$. This is slower than the usual rate if $\frac1p>\alpha+\frac1{2(\alpha+1)}$. Put $\alpha=1$. A pole $x^{-\beta}$ is in his class if $\beta\le\frac1p-1$. (He uses Besov spaces. For $\alpha=1$ these take second differences, so they are a little larger than the class of Theorem 8.) At equality the condition is $\beta>\frac14$, and the bound is $n^{-(1-2\beta)/(1-\beta)}$, as in our table. He writes that his upper bound does not match, and that he has "no idea about the true minimax rate". This is about $p\le2$ and $\alpha<\frac1p$. [Theorem 8](#5-the-worst-case-over-a-class) gives the rate up to logarithms for $\alpha<1$, and for $\alpha=1$ with first differences. It says nothing about $\alpha>1$. He also shows (pp. 3–4) why irregular bins and the $L^2$ loss go badly together at high peaks.
-* **Poles are an example in [Reynaud-Bouret and Rivoirard (2010)](https://doi.org/10.1214/08-EJS319)**, Proposition 2.1, for Poisson processes. They show that Haar thresholding has the loss $(\frac{\log n}n)^{(1-2\beta)/3}$ at $x^{-\beta}$. This is only an upper bound. Their Theorem 2.3 describes all $f\in L^1\cap L^2$ with a given rate, and a closer look at the sum in it gives the rates of section 4, as above.
-* **[Reynaud-Bouret, Rivoirard and Tuleau-Malot (2011)](https://doi.org/10.1016/j.jspi.2010.05.017)**, read on pp. 1–10 and 16–26 of the preprint, has the same for densities. Their rates for $p\le2$ assume that $f$ is bounded, and they cite Birgé for why some condition is needed.
+* **Poles are an example in [Reynaud-Bouret and Rivoirard (2010)](https://doi.org/10.1214/08-EJS319)**, Proposition 2.1, for Poisson processes. They show that Haar thresholding has the loss $(\frac{\log n}n)^{(1-2\beta)/3}$ at $x^{-\beta}$. This is only an upper bound. Their Theorem 2.3 describes all $f\in L^1\cap L^2$ with a given rate, and a closer look at the sum in it gives the rates of section 6.
+* **[Reynaud-Bouret, Rivoirard and Tuleau-Malot (2011)](https://doi.org/10.1016/j.jspi.2010.05.017)**, read on pp. 1–10 and 16–26 of the preprint, has the same for densities. Their Theorem 1 is an inequality like our Theorem 9 for thresholded Haar coefficients. That estimate need not be a histogram, since its heights need not be counts over lengths. Their rates for $p\le2$ assume that $f$ is bounded, and they cite Birgé for why some condition is needed.
 * **[Juditsky and Lambert-Lacroix (2004)](https://doi.org/10.3150/bj/1082380217)**, read on pp. 1–9, treat the whole line. Their densities have a bounded slope of some order, so they have no poles. The tails change the rate there, since it is the worst case over a class.
 * **[Efromovich (2008)](https://doi.org/10.1214/009053607000000965)**, read on pp. 1127–1140, has the rate $n^{-2\alpha/(2\alpha+1)}$ with its sharp constant for Sobolev classes in $L^2$, for every $\alpha>0$. So unbounded densities are allowed. In this scale a pole costs as much as with equal bins.
 * **[Goldenshluger and Lepski (2014)](https://doi.org/10.1007/s00440-013-0512-1)**, read on pp. 479–494, have the rates for smoothness classes in $\mathbb R^d$ and every $L^p$ loss, $1<p<\infty$. They assume $\lVert f\rVert_\infty\le M$ (p. 489). Lepski and Willer ([2017](https://arxiv.org/abs/1704.04420), p. 13) call unbounded densities that are observed directly an open problem.
