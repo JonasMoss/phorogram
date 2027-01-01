@@ -1,6 +1,6 @@
 # Unbounded densities: look at the square
 
-*Written by an AI agent. No human has read this. A second AI agent checked sections 1 to 3, replaced the cutting argument in Lemma 2 and added Lemma 3 ([review](../reviews/square.md)). The first agent then checked both of these. All results are **Paper** (written proof) unless marked. We have not searched for earlier work.*
+*Written by an AI agent. No human has read this. Other AI agents checked it ([review](../reviews/square.md)). One checked sections 1 to 3, replaced the cutting argument in Lemma 2 and added Lemma 3, and the author then checked both of these. Another checked section 4 and found no gap. All results are **Paper** (written proof) unless marked. We have not searched for earlier work.*
 
 **Question.** The [limit $CJ$](rule-for-rough-densities.md#1-results) is proved for densities with $f\le M$ and a condition on the roughness of $f$. Is there one natural condition without $M$?
 
@@ -111,29 +111,28 @@ Also $\limsup\beta_n\le|\{f>0,\ e_T\ge KT\}|+\delta$. Let $n\to\infty$, $\delta\
 
 ## 4. A rule
 
-**Paper**, written by an AI agent. No second agent has checked it.
-
 > **Theorem 3 (one rule).** There is a histogram rule $\widehat H$, computed from the sample alone, with this property. Let $f$ be any density on $[0,1]$ with $V_p(f^2)<\infty$ for some $p>\frac23$. Then
 > $$n^{2/3}\,\mathbb E\int(q-f)^2\to0\qquad\text{and}\qquad n^{2/3}\,\mathbb EL(\widehat H)\to C\,J,$$
-> where $q$ is its first estimate. The rule knows neither $p$ nor a bound on $f$. The limits also hold for all bounded $f$ with condition (D) of [the note on the rule](rule-for-rough-densities.md#1-results).
+> where $q$ is its first estimate. The rule knows neither $p$ nor a bound on $f$.
 
-The second limit follows from the first. Step 5 of [the old rule](../notes/bounded-variation.md#2-the-rule) gives $\|\widehat H-f\|\le\|H-f\|+2\|q-f\|+(n+1)^{-1/2}$ for every fit $H$, for any $f\in L^2$. Take the best $H$ and use Theorem 2, which applies since $V_p(f^2)<\infty$ with $p>\frac23$ implies (A) for $f^2$. For bounded $f$ with (D), use Theorem 1 of the note on the rule. So only $q$ is new.
+For bounded $f$ it is enough that $V_p(f)<\infty$ for some $p>\frac23$, by [section 1](#1-results).
+
+The second limit follows from the first. Step 5 of [the old rule](../notes/bounded-variation.md#2-the-rule) gives $\|\widehat H-f\|\le\|H-f\|+2\|q-f\|+(n+1)^{-1/2}$ for every fit $H$, for any $f\in L^2$. Here $f\in L^2$, since $b_{[0,1]}(f^2)<\infty$. Take the best $H$ and use Theorem 2, which applies since $V_p(f^2)<\infty$ with $p>\frac23$ implies (A) for $f^2$. And $L(\widehat H)\ge L_*$. So only $q$ is new.
 
 **Idea.** Start from lines on equal pieces. Halve a piece only if the lines on its halves differ clearly from the line on the whole. The limit for "clearly" is in proportion to the local height, which is estimated by the number of observations in the piece itself. It grows slowly for short pieces. Then a piece $I$ costs about $\min(b_I(f)^2,\bar f_I/n)$, and $\min(a^2,b)\le(a\,b)^{2/3}$ turns this into the roughness of $f^2$, by Lemma 1.
 
 ### The rule
 
-Let $m=\lfloor n/2\rfloor$. Sample A is the first $m$ observations, sample B the next $m$. For a dyadic interval $I$ of length $w$, $N_I$ is the number of observations of sample A in $I$. The *step* $\widehat D_I$ is the least squares line of sample A on each half of $I$, minus the least squares line on $I$. (For the formula see step 2 of the old rule, without clipping.)
+Let $n\ge2$ and $m=\lfloor n/2\rfloor$. Sample A is the first $m$ observations, sample B the next $m$. For a dyadic interval $I$ of length $w$, $N_I$ is the number of observations of sample A in $I$. The *step* $\widehat D_I$ is the least squares line of sample A on each half of $I$, minus the least squares line on $I$. (For the formula see step 2 of the old rule, without clipping.)
 
 1. *Lines with a threshold.* For $K=1,2,\dots,\lfloor\log m\rfloor+1$ let $2^{j_0}$ be the largest power of two that is at most $\max(1,m^{1/3}/K)$. Take the least squares lines on the $2^{j_0}$ equal pieces. Add $\widehat D_I$ for each dyadic $I$ with $w\le2^{-j_0}$, $N_I\ge2$ and
 $$\int\widehat D_I^2\ \ge\ K\Bigl(1+\log\Bigl(1+\frac{N_I}{m^{4/3}w^2}\Bigr)\Bigr)\frac{N_I}{m^2w}.\tag{1}$$
 Call the result $q_K$.
-2. *The old estimate.* Let $q_0$ be the first estimate of the old rule, computed from sample A.
-3. *Clip* all of them to $[0,m^{1/3}]$.
-4. *Choose.* $q$ is the one that minimizes $\int q_K^2-2\,\widehat{\mathbb E}_Bq_K$, with the mean over sample B.
-5. *Histogram.* As step 5 of the old rule, with this $q$ and the full sample.
+2. *Clip* all of them to $[0,m^{1/3}]$.
+3. *Choose.* $q$ is the one that minimizes $\int q_K^2-2\,\widehat{\mathbb E}_Bq_K$, with the mean over sample B.
+4. *Histogram.* As step 5 of the old rule, with this $q$ and the full sample.
 
-Only finitely many $I$ have $N_I\ge2$, so $q_K$ is a finite sum. For large $K$ (1) already forces $N_I=0$ or $N_I\ge2$, by (2) below. Step 2 is needed only for the last sentence of Theorem 3.
+Almost surely the observations are distinct. Then only finitely many $I$ have $N_I\ge2$, and $q_K$ is a finite sum. (With ties put $q_K=0$.) There are countably many $I$ and finitely many $K$, so $q$ is measurable.
 
 ### Notation for the proof
 
@@ -141,20 +140,20 @@ Let $f$ have $V_p(f^2)<\infty$. We may take $\frac23<p<1$, since by Hölder $V_{
 $$N=m\int_If,\qquad z=m^{2/3}w,\qquad u=\frac N{z^2}=\frac{\bar f_I}{m^{1/3}w},\qquad\kappa(u)=K(1+\log(1+u)),\qquad T_I=\kappa(u)\frac N{m^2w}.$$
 So (1) says $\int\widehat D_I^2\ge\widehat T_I$, where $\widehat T_I$ is $T_I$ with $N_I$ in place of $N$. Two units are useful: $m^{2/3}\frac1w\frac N{m^2w}=u$, so $m^{2/3}T_I/w=\kappa(u)u$.
 
-The steps lie in a space of dimension 2, and the spaces for different $I$ are orthogonal to each other and to the lines on the $2^{j_0}$ pieces. This space has an orthonormal basis with $|\psi|\le C/\sqrt w$, and $\int\widehat D_I\psi$ is the mean of $\psi$ over sample A. So
+The steps on $I$ lie in a space of dimension 2. The spaces for different $I$ are orthogonal to each other and to the lines on the $2^{j_0}$ pieces, and a function in $L^2$ is the sum of its projections on all of them. Each has an orthonormal basis with $|\psi|\le C/\sqrt w$, and $\int\widehat D_I\psi$ is the mean of $\psi$ over sample A. So
 $$\int D_I^2\le\min\Bigl(b_I(f)^2,\ C_1\frac{N^2}{m^2w}\Bigr),\qquad\int\widehat D_I^2\le C_1\frac{N_I^2}{m^2w},\qquad\mathbb E\int(\widehat D_I-D_I)^2\le C_1\frac N{m^2w}.\tag{2}$$
-Let $R(x)$ be the largest $b_I(f^2)/|I|^{3/2}$ over dyadic $I\ni x$.
+Let $R(x)$ be the supremum of $b_I(f^2)/|I|^{3/2}$ over dyadic $I\ni x$.
 
 ### Step 1: one interval
 
-> **Lemma 4.** For $K\ge K_0$ and every $I$, with $\mathbf 1$ for (1),
+> **Lemma 4.** There are a number $K_0$ and $\delta_K$, the same for all $f$, $m$ and $I$, such that for $K\ge K_0$, with $\mathbf 1$ for (1) and $N_I\ge2$,
 > $$\mathbb E\int\bigl(\mathbf 1\widehat D_I-D_I\bigr)^2\le C\min\Bigl(\int D_I^2,\,T_I\Bigr)+\delta_K\frac N{m^2w}\min\bigl(N^2,(1+u)^{-3}\bigr),\qquad\delta_K\to0\ (K\to\infty).$$
 
-*Proof.* Write $|D|$ for the norm in $L^2$ and $a=(m^{4/3}w^2)^{-1}$, so $u=aN$.
+*Proof.* Write $|D|$ for the norm in $L^2$ and $a=(m^{4/3}w^2)^{-1}$, so $u=aN$. For $K>C_1$, (1) fails if $N_I=1$, by (2). If $N_I=0$, then $\widehat D_I=0$. So the condition $N_I\ge2$ changes nothing.
 
 *A clear step, $|D_I|^2\ge T_I/100$.* By (2), $N\ge K/(100C_1)\ge1$. If $\widehat D_I$ is used, the error is at most $C_1N/(m^2w)\le T_I$ in the mean. If not, $|D_I|^2\le2|\widehat D_I-D_I|^2+2\widehat T_I$. For a binomial count, $\mathbb E\,N_Ig(N_I)\le N\,\mathbb E\,g(N_I+1)\le N\,g(N+1)$ if $g$ is concave and increasing. So $\mathbb E\widehat T_I\le2T_I$, as $N\ge1$. The total is at most $CT_I\le100C\min(|D_I|^2,T_I)$.
 
-*No clear step, $|D_I|^2<T_I/100$.* The error is at most $|D_I|^2+\mathbb E|\widehat D_I-D_I|^2\mathbf 1$. Bound the last term. Let $k=\frac K{C_1}(1+\log(1+a))$. By (1) and (2), $\mathbf 1=1$ needs $N_I\ge k$.
+*No clear step, $|D_I|^2<T_I/100$.* The error is at most $|D_I|^2+\mathbb E|\widehat D_I-D_I|^2\mathbf 1$. Bound the last term. Let $k=\frac K{C_1}(1+\log(1+a))$. By (1) and (2), $\mathbf 1=1$ needs $N_I\ge k$. Take $K_0$ so large that $k\ge9$.
 
 * *Few observations, $N<k/9$.* Then $|\widehat D_I-D_I|^2\le4C_1N_I^2/(m^2w)$ where $N_I\ge k$. Also $\mathbb P(N_I\ge j)\le(eN/j)^j$. For $j\ge k$ we have $eN/j\le e^{-1}$, so this is at most $(eN/j)^3e^{-(j-3)}\le N\min(1,N^2)\,e^{-(j-3)}$. Sum $j^2$ times this over $j\ge k$. We get at most $CN\min(1,N^2)\,e^{-k/2}$. Since $1+u\le1+ak\le(1+a)(1+k)$ and $(1+a)^3\le e^{k/4}$ for large $K$, $e^{-k/2}\le(1+u)^{-3}(1+k)^3e^{-k/4}$.
 * *Many observations, $N\ge k/9$.* For large $K$ this gives $N\ge1+\log(1+a)$. So $1+\log(1+u)\le1+\log(1+a)+\log(1+N)\le2N$. If $\mathbf 1=1$, one of two things has happened.
@@ -181,7 +180,7 @@ $$S(x)=\sum_{I\ni x}\frac{m^{2/3}}w\min\Bigl(\int D_I^2,\,T_I\Bigr),\qquad F(x)=
 $$\min\bigl(R^2/u^2,\ Rz,\ \kappa(u)u\bigr).\tag{3}$$
 Call $I$ *regular* if $\frac12f(x)\le\bar f_I\le2f(x)$.
 
-*Regular intervals.* Here $u$ is, up to a factor $2$, equal to $f(x)/(m^{1/3}w)$, which doubles from level to level. In $S$ use $\kappa(u)u$ while this number is at most $R^{2/3}$, and $R^2/u^2$ after that. Both are geometric sums of the size claimed. In $F$ the sum of $u(1+u)^{-3}$ is at most $C$.
+*Regular intervals.* If $f(x)=0$, then $\bar f_I=0$ and the terms are $0$. Otherwise $u$ is, up to a factor $2$, equal to $f(x)/(m^{1/3}w)$, which doubles from level to level. In $S$ use $\kappa(u)u$ while this number is at most $R^{2/3}$, and $R^2/u^2$ after that. Both are geometric sums of the size claimed. In $F$ the sum of $u(1+u)^{-3}$ is at most $C$.
 
 *The others.* By (F3), $\bar f_I^2\le6Rw$, so $u\le\sqrt{6R/z}$. Also $z$ halves from level to level. In $S$ use $Rz$ for $z\le R^{-1/3}$. This sums to at most $2R^{2/3}$. For $z>R^{-1/3}$ we have $u\le\sqrt6R^{2/3}$, and $\kappa(u)u\le\kappa(\sqrt6R^{2/3})\sqrt{6R/z}$ sums to at most $CK(1+\log(1+R))R^{2/3}$. In $F$ use $u$ for $z\ge1+R$, which sums to at most $C$. There are at most $2+\log_2(1+R)$ levels with $1<z<1+R$, with terms at most $1$. For $z\le1$ the term is at most $\min(u^3z^4,u^{-2})\le z^{8/5}$. $\square$
 
@@ -190,46 +189,53 @@ Call $I$ *regular* if $\frac12f(x)\le\bar f_I\le2f(x)$.
 *Proof.* By (F1) and Lemma 5 it is enough that $S(x)\to0$ for almost every $x$. For large $n$ all $I$ in the sum have $w\le2Km^{-1/3}$.
 
 * *$f(x)>0$.* By [section 3](#3-the-limit), $f$ has a mean-square slope at almost every such $x$. So the squared error of the best line on $I$, and with it $\int D_I^2$, is $o(w^3)$. Then $S(x)\le o(1)\,m^{2/3}\sum w^2=o(1)\,K^2$.
-* *$f(x)=0$.* By section 3 the slope of $f^2$ is $0$ at almost every such $x$. So $b_I(f^2)=o(w^{3/2})$. The proof of Lemma 5 needs $R$ only for the $I$ in the sum and for shorter ones. So we may replace $R$ by the largest of these ratios, which goes to $0$. $\square$
+* *$f(x)=0$.* By section 3 the slope of $f^2$ is $0$ at almost every such $x$. So $b_I(f^2)=o(w^{3/2})$. The proof of Lemma 5 needs $R$ only for the $I$ in the sum and for shorter ones that contain $x$. So we may replace $R$ by the largest of these ratios, which goes to $0$. $\square$
 
 ### Step 4: the first estimate
 
-*Fixed $K\ge K_0$.* The $2^{j_0}$ lines have noise at most $4\cdot2^{j_0}/m\le4m^{-2/3}/K$ for large $m$, whatever $f$ is, since $\sum_I\bar f_I=2^{j_0}$. All other errors are orthogonal to each other and to this one. So by Lemmas 4 to 6
+*Fixed $K\ge K_0$.* For $m\ge e^K$ this $K$ is on the list. The $2^{j_0}$ lines have noise at most $4\cdot2^{j_0}/m\le4m^{-2/3}/K$ for large $m$, whatever $f$ is, since $\sum_I\bar f_I=2^{j_0}$. The other errors are the $\mathbf 1\widehat D_I-D_I$. They are orthogonal to each other and to this one. So by Lemmas 4 to 6
 $$\limsup_m\,m^{2/3}\,\mathbb E\int(q_K-f)^2\le\omega_K:=\frac4K+C\delta_K\int(1+\log(1+R)),\qquad\omega_K\to0.$$
 Clipping to $[0,G]$ with $G=m^{1/3}$ adds at most $\bigl(\int_{f>G}f^2\bigr)^{1/2}$ to the distance from $f$. By (F4) the square of this is $O(G^{-2-\delta})=o(m^{-2/3})$.
 
-*The choice.* Fix sample A. Let $g_0,\dots,g_s$ be the clipped estimates, $s\le\log m+1$, and $g=g_r$ any one of them. Let $\nu(h)=\widehat{\mathbb E}_Bh-\int hf$. Since $q$ is at least as good as $g$ in step 4, $\|q-f\|^2\le\|g-f\|^2+2\nu(q-g)$. Let $t=m^{1/3}/(1+\log m)^2$ and $\mu=\int_{f>t}f$. For $\Delta=g_i-g$ we have $|\Delta|\le G$, so
+*The choice.* Fix sample A. Let $g_1,\dots,g_s$ be the clipped estimates, $s\le\log m+1$, and $g=g_r$ any one of them. Let $\nu(h)=\widehat{\mathbb E}_Bh-\int hf$. Since $q$ is at least as good as $g$ in step 3 of the rule, $\|q-f\|^2\le\|g-f\|^2+2\nu(q-g)$. Let $t=m^{1/3}/(1+\log m)^2$ and $\mu=\int_{f>t}f$. For $\Delta=g_i-g$ we have $|\Delta|\le G$, so
 $$m\operatorname{Var}\nu(\Delta)\le\int\Delta^2f\le t\|\Delta\|^2+G^2\mu.$$
-Let $Z$ be the sum over $i$ of $\nu(\Delta)^2/(t\|\Delta\|^2+G^2\mu)$. Its mean is at most $(s+1)/m$. So
+Let $Z$ be the sum over $i$ of $\nu(\Delta)^2/(t\|\Delta\|^2+G^2\mu)$. (Leave out terms with $\Delta=0$.) Its mean is at most $s/m$. So
 $$2|\nu(q-g)|\le2\sqrt{Zt}\,\|q-g\|+2G\sqrt{\mu Z}\le4Zt+\tfrac12\|q-f\|^2+\tfrac12\|g-f\|^2+2G\sqrt{\mu Z}.$$
 Take means, also over sample A:
-$$\mathbb E\|q-f\|^2\le3\,\mathbb E\|g_r-f\|^2+\frac{8t(s+1)}m+4G\sqrt{\frac{\mu(s+1)}m}.$$
-The second term is $O(m^{-2/3}/\log m)$. By (F4) $\mu=O(t^{-3-\delta})$, so up to powers of $\log m$ the third is $m^{1/3-1/2-1/2-\delta/6}=m^{-2/3-\delta/6}$. Hence $\limsup m^{2/3}\,\mathbb E\|q-f\|^2\le3\omega_K$ for every $K\ge K_0$. Let $K\to\infty$.
+$$\mathbb E\|q-f\|^2\le3\,\mathbb E\|g_r-f\|^2+\frac{8ts}m+4G\sqrt{\frac{\mu s}m}.$$
+The second term is $O(m^{-2/3}/\log m)$. By (F4) $\mu=O(t^{-3-\delta})$, so up to powers of $\log m$ the third is $m^{1/3-1/2-1/2-\delta/6}=m^{-2/3-\delta/6}$. Hence $\limsup m^{2/3}\,\mathbb E\|q-f\|^2\le3\omega_K$ for every $K\ge K_0$. Let $K\to\infty$. As $n\le3m$, the same holds with $n$. $\blacksquare$
 
-*Bounded $f$ with (D).* Take $r=0$. By Theorem 2 of the note on the rule, $m^{2/3}\,\mathbb E\|g_0-f\|^2\to0$, and clipping does not hurt once $m^{1/3}\ge M$. The choice costs $o(m^{-2/3})$ as above, with $\mu=0$ for large $m$. $\blacksquare$
+**Uniform rate.** With $K=K_0$ all bounds depend on $f$ only through $p$ and $V_p(f^2)$, as $\int f^2\le1+b_{[0,1]}(f^2)$ by (F2). So $\mathbb E\int(q-f)^2\le C(p,V)\,n^{-2/3}$ for all $n\ge2$ and all densities on $[0,1]$ with $V_p(f^2)\le V$. (For $m<e^{K_0}$ use $0\le q\le m^{1/3}$.)
 
-**Uniform rate.** With $K=K_0$ all bounds depend on $f$ only through $p$ and $V_p(f^2)$, as $\int f^2\le1+b_{[0,1]}(f^2)$ by (F2). So $\mathbb E\int(q-f)^2\le C(p,V)\,n^{-2/3}$ for all $n\ge6$ and all densities on $[0,1]$ with $V_p(f^2)\le V$.
-
-**Simulation** ([code](square_rule.py)). $n^{2/3}\int(q_K-f)^2$ for $f\propto|x-\frac13|^{-\beta}$, mean over 60, 20, 5 and 1 samples, so the last rows are rough. "Chosen" is step 4 among these five, without steps 2 and 3.
+**Simulation** ([code](square_rule.py)). $n^{2/3}\int(q_K-f)^2$ for $f\propto|x-\frac13|^{-\beta}$, mean over 200, 100, 30 and 8 samples. "Chosen" is step 3 among these five, without clipping.
 
 | $\beta$ | $n$ | $K=2$ | $4$ | $8$ | $16$ | $32$ | Chosen |
 |:--|:--|--:|--:|--:|--:|--:|--:|
-| $0$ | $10^3$ | 23.0 | 3.33 | 0.37 | 0.25 | 0.25 | 0.28 |
-| $0$ | $10^4$ | 40.2 | 3.67 | 0.63 | 0.15 | 0.07 | 0.11 |
-| $0$ | $10^5$ | 62.4 | 4.26 | 0.45 | 0.14 | 0.02 | 0.18 |
-| $0$ | $10^6$ | 85.2 | 3.36 | 0.40 | 0.06 | 0.04 | 0.06 |
-| $0.1$ | $10^3$ | 26.4 | 4.19 | 1.44 | 1.25 | 1.25 | 1.32 |
-| $0.1$ | $10^4$ | 43.3 | 4.92 | 2.36 | 3.54 | 4.71 | 2.63 |
-| $0.1$ | $10^5$ | 63.5 | 4.40 | 2.43 | 2.56 | 4.56 | 2.32 |
-| $0.1$ | $10^6$ | 96.5 | 3.77 | 2.21 | 2.09 | 4.53 | 2.09 |
-| $0.2$ | $10^3$ | 28.6 | 7.24 | 5.02 | 5.91 | 6.12 | 4.91 |
-| $0.2$ | $10^4$ | 42.0 | 8.42 | 5.85 | 8.38 | 11.0 | 5.86 |
-| $0.2$ | $10^5$ | 59.4 | 8.92 | 8.04 | 11.2 | 13.9 | 8.15 |
-| $0.2$ | $10^6$ | 94.0 | 10.6 | 11.1 | 10.8 | 15.8 | 10.6 |
+| $0$ | $10^3$ | 23.3 | 3.08 | 0.42 | 0.23 | 0.23 | 0.28 |
+| $0$ | $10^4$ | 39.0 | 3.59 | 0.46 | 0.10 | 0.09 | 0.15 |
+| $0$ | $10^5$ | 59.9 | 3.30 | 0.40 | 0.11 | 0.04 | 0.07 |
+| $0$ | $10^6$ | 92.0 | 3.35 | 0.43 | 0.17 | 0.09 | 0.11 |
+| $0.1$ | $10^3$ | 24.8 | 4.02 | 1.45 | 1.26 | 1.23 | 1.43 |
+| $0.1$ | $10^4$ | 41.4 | 4.69 | 2.51 | 3.33 | 4.76 | 2.56 |
+| $0.1$ | $10^5$ | 62.8 | 4.78 | 2.14 | 2.98 | 4.18 | 2.15 |
+| $0.1$ | $10^6$ | 90.6 | 4.49 | 2.27 | 2.57 | 4.00 | 2.21 |
+| $0.2$ | $10^3$ | 26.7 | 6.14 | 5.03 | 5.79 | 6.01 | 4.94 |
+| $0.2$ | $10^4$ | 43.3 | 8.36 | 6.65 | 8.30 | 11.8 | 6.55 |
+| $0.2$ | $10^5$ | 63.5 | 8.98 | 8.28 | 10.6 | 15.0 | 8.09 |
+| $0.2$ | $10^6$ | 97.7 | 10.7 | 10.1 | 12.9 | 19.2 | 9.30 |
 
-For small $K$ noise is taken for steps, as Lemma 4 warns. The choice is close to the best $K$. For $\beta=0$ the chosen error falls from $0.28$ to $0.06$. For the poles no fall to $0$ is visible at these $n$, so the numbers do not confirm Theorem 3 there.
+For small $K$ noise is taken for steps, so Lemma 4 needs $K\ge K_0$. The choice is close to the best $K$. For $\beta=0$ the chosen error falls from $0.28$ to about $0.1$.
+
+For the poles no fall to $0$ is visible at these $n$. Theory predicts this, so it does not point to an error. An *ideal* rule keeps exactly the steps of $f$ that pass the threshold. Its error is computed without random numbers (`square_rule.py ideal`). For $K=8$:
+
+| $\beta$ | $n=10^3$ | $10^4$ | $10^5$ | $10^6$ | $10^8$ | $10^{10}$ | $10^{12}$ | $10^{16}$ | $10^{20}$ |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| $0.1$ | 1.45 | 2.19 | 2.14 | 2.03 | 1.70 | 1.15 | 0.73 | 0.48 | 0.28 |
+| $0.2$ | 4.68 | 6.38 | 8.38 | 11.1 | 9.59 | 11.3 | 9.58 | 6.65 | 4.35 |
+
+Up to $10^6$ this agrees with the simulation up to about 15%. The fall comes later and is slow. (For fixed $K$ a rest of at most order $\frac1K$ stays.) The heuristic of [section 1](#1-results) for the pole gives a factor $n^{-(1-4\beta)/(3(1-\beta))}$, which is $n^{-1/12}$ for $\beta=0.2$, and the logarithm in (1) slows it further. So the simulation does not confirm the limit for poles, but it is what the theory gives at these $n$.
 
 ## 5. Open
 
 1. **The largest class.** It is not this one. [A density with $V(f^2)=\infty$](which-densities.md#not-the-largest-class) has a loss of order $o(n^{-2/3})$. By Lemma 3, $\sup\sum(\bar f_Ib_I(f))^{2/3}$ gives the same class as $V(f^2)$. For bounded $f$ a weak version of (A) is enough. What is the weak version without a bound?
-2. **The border for rules.** The proof of Theorem 3 uses only (F1) and (F4). Is condition (D) for $f^2$ enough?
+2. **The border for rules.** The proof of Theorem 3 uses $p>\frac23$ only for (F1) and (F4). Is [condition (D)](rule-for-rough-densities.md#1-results) for $f^2$ enough? For bounded $f$ the old rule needs only (D) for $f$.
