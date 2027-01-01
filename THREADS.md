@@ -52,6 +52,7 @@ What is missing, and in which order to do it, is in the [Lean queue](oracle/lean
 |---|---|---|---|
 | D1 | Are [forests](forest/README.md) a chapter? | Four theorems on paper, AI-refereed. The rest is not refereed. The pilot missed a fine ripple at $n=10^4$ | Yes, a short chapter with the four theorems, and forests in F1. No new theory |
 | D4 | Merge the branch `codex/cart-packing`? | 103 commits. It raises the CART bound from 1.059 to about 2.10 and has a register of failed approaches | Merge, then freeze (Z2) |
+| D5 | For which densities does the loss follow $n^{-2/3}J$, and is there a largest class? | Sketches and numbers in [exploration](oracle/explore/which-densities.md). Jonas asked for it on 1 January 2027 | Explore a little, then decide |
 
 ## State as open
 
