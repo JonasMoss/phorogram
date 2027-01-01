@@ -151,6 +151,12 @@ By our calculation this is a slip. With $m=(n/6)^{1/3}$ bins the loss is $\frac1
 
 **Free knots for a Brownian path.** The constant of Creutzig, Müller-Gronbach and Ritter in the sup norm is now explicit for free lines: **O** Chen (2026), [arXiv:2609.08068](https://arxiv.org/abs/2609.08068), Theorem 1.2, p. 2, has $\mathbb E\tau=40\zeta(3)/\pi^2-\frac43\approx3.538$. It does not help with $C$, since the cost is another.
 
+## Opened, and not close to ours
+
+* Breiman (1996), *Some properties of splitting criteria*, [doi](https://doi.org/10.1007/BF00117831): for classification with no limit on the possible splits, the Gini criterion sends the largest class to one side and entropy balances the two sides (sections 2 and 3). Nothing on ordered values or end cuts.
+* Prandoni and Vetterli (1999), [doi](https://doi.org/10.1098/rsta.1999.0449): upper bounds on the error against the number of bits, for signals that are piecewise polynomials. They write that they look at the rate of decay and not at the constants. Searched for its main results, not read whole.
+* Kempe (2004), thesis, [doi](https://doi.org/10.5282/edoc.2334): least squares with a price $\gamma_n$ per jump finds any $f\in L^2[0,1]$ in regression, if $\gamma_n\to0$ and $n\gamma_n/\log n\to\infty$ (Theorem 12.0.5, p. 135). No constant. Searched for its theorems, not read whole.
+
 ## To fetch
 
 Not opened: see [Papers to fetch](to-fetch.md). For trees that is Breiman et al. (1984). Of Creutzig and Lifshits (2008) only the first two pages were at hand, with the theorem but not its proof. Two more are not on that list, since they concern only issue 3: Breiman (1996), [10.1007/BF00058655](https://doi.org/10.1007/BF00058655), and Blum et al. (2016), [10.1016/j.cor.2015.10.014](https://doi.org/10.1016/j.cor.2015.10.014).

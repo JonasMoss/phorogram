@@ -57,6 +57,5 @@ The two by Grund, Hall and Marron (1994) and Mammen (1990) matter most.
 | Hall and Marron (1991), *Local minima in cross-validation functions* | [doi](https://doi.org/10.1111/j.2517-6161.1991.tb01822.x) | How rough the score is near its minimum |
 | Dwass (1974), *Poisson process and distribution-free statistics* | [doi](https://doi.org/10.2307/1426298) | Poisson walks for empirical distribution functions |
 | Neveu and Pitman (1989), *Renewal property of the extrema and tree property of the excursion of a one-dimensional Brownian motion*, Séminaire de Probabilités XXIII | none | The solved relative of the problem with a price. DOI not found |
-| Kempe (2004), *Statistical analysis of discontinuous phenomena with Potts functionals*, thesis | [doi](https://doi.org/10.5282/edoc.2334) | Any result on the jumps of pure noise |
-| Wittich, Kempe, Winkler and Liebscher (2008), *Complexity penalized least squares estimators: analytical results* | [doi](https://doi.org/10.1002/mana.200510627) | The same |
+| Wittich, Kempe, Winkler and Liebscher (2008), *Complexity penalized least squares estimators: analytical results* | [doi](https://doi.org/10.1002/mana.200510627) | Any result on the jumps of pure noise |
 | Cohen, Daubechies, Guleryuz and Orchard (2002), *On the importance of combining wavelet-based nonlinear approximation with coding strategies* | [doi](https://doi.org/10.1109/TIT.2002.1013132) | The logarithm for saying where the pieces are |
