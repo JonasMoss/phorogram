@@ -41,7 +41,7 @@ So the product of height and bias, which is all that the proof of Theorem 1 uses
 | $0.3$ | $\infty$ | 4.21 | 8.49 | 14.99 | 25.59 | 40.56 |
 | $0.4$ | $\infty$ | 23 | 110 | 511 | 2354 | 10877 |
 
-The greedy bins are not quite the best ones. For $n=10^3$ and $10^5$ the best bins on a fine mesh are at most 3% better.
+The greedy bins are not quite the best ones. For $n=10^3$ and $10^5$ the best bins on a fine mesh are at most 5% better.
 
 Near $\beta=\frac14$ the limit is reached very slowly. For $\beta>\frac14$ the loss goes like $n^{-(1-2\beta)/(1-\beta)}$ (heuristic: the bin at the pole has length $x$ with $x^{1-2\beta}=x^{-\beta}/n$). In the last two rows the factor from $10^9$ to $10^{11}$ is $1.59$ and $4.62$. The heuristic gives $1.55$ and $4.64$.
 
@@ -64,7 +64,7 @@ So $\sum b_I^2\le(1+\delta)V_Bn^{-2/3}+\delta$ over disjoint full bins.
 
 *Cutting.* Go from left to right. From the point $z$, cut at the first $t$ for which $[z,t)$ is full. For short $[z,t)$ we have $b^2<\tau$, and both sides are continuous in $t$. So either there is a first such $t$, or $b_I^2<\bar f_I/n+\tau$ for the rest $I=[z,\text{end of }B)$, which is the last bin. Each full bin has $b_I^2\ge\tau$, and $\sum b_I^2\le\int_Bf^2<\infty$. So there are finitely many.
 
-The small number $\tau$ is needed. With $\tau=0$, $b_I^2>\bar f_I/n$ is possible for arbitrarily short bins at $z$, and there can be infinitely many cuts.
+The small number $\tau$ is needed. With $\tau=0$, $b_I^2>\bar f_I/n$ is possible for arbitrarily short bins at $z$, and then there is no first cut. Also, infinitely many cuts can gather at a point from the left. Both happen if ever higher and much thinner spikes gather at a point.
 
 *The last bin.* Let $L$ be the last bin, with $b_L^2<\bar f_L/n+\tau$. It can be short and high, so its noise is not yet paid for. Grow $L$ to the left until it is full or equal to $B$. Call the result $L'$.
 
