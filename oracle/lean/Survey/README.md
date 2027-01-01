@@ -13,6 +13,7 @@ $J(f)=\int_0^1(f|f'|)^{2/3}$. The second half proves that these are the definiti
 | File | Statements | Entry |
 |---|---|---|
 | [Oracle](Oracle.lean) | `oracle_loss`, `constant`, `fixed_constant`, `fixed_bins`, `more_observations`, `any_fine_edges`, `shares` | [oracle-loss](../../entries/oracle-loss.md) |
+| [EqualFree](EqualFree.lean), words in [EqualParts](EqualParts.lean) | `theta_means`, `equal_free`, `equal_free_sharp`, `equal_free_unbounded`, `price_values` | [oracle-loss](../../entries/oracle-loss.md) |
 | [Formula](Formula.lean) | `one_formula`, `weighted_loss` | [oracle-loss](../../entries/oracle-loss.md) |
 | [Edges](Edges.lean), words in [Curves](Curves.lean) | `menu_curve`, `bin_curve`, `bins_needed`, `bins_limit`, `menu_limit`, `best_menu`, `best_density`, `bins_tail`, `menus_tail`, `curves`, `few_edges`, `menu_order` | [oracle-loss](../../entries/oracle-loss.md) |
 | [Domains](Domains.lean) | `jumps`, `unbounded` | [oracle-loss](../../entries/oracle-loss.md), [attainment](../../entries/attainment.md) |

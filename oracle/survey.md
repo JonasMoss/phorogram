@@ -134,8 +134,8 @@ For bins of varying width Kogure (1987) has the first part for smoother densitie
 $$
 J=\mathbb E\,\theta(X),\qquad R^{1/3}=\bigl(\mathbb E\,\theta(X)^3\bigr)^{1/3},
 $$
-and $\theta$ is one over the natural length, in units of $n^{1/3}$. If the longest natural length is at most $t$ times the shortest, equal bins cost at most 12 percent more for $t=2$, 70 percent for $t=5$ and 156 percent for $t=10$ (**Paper**,
-[sharp bound](entries/oracle-loss.md#equal-bins-against-free-widths)). Without such a condition there is no bound: a short steep stretch makes $R^{1/3}/J$ as large as one likes.
+and $\theta$ is one over the natural length, in units of $n^{1/3}$. If the longest natural length is at most $t$ times the shortest, equal bins cost at most 13 percent more for $t=2$, 70 percent for $t=5$ and 156 percent for $t=10$ (**Lean**, [`equal_free`](lean/Survey/EqualFree.lean), [`price_values`](lean/Survey/EqualFree.lean);
+[the bound for every $t$](entries/oracle-loss.md#equal-bins-against-free-widths), which is sharp). Without such a condition there is no bound: a short steep stretch makes $R^{1/3}/J$ as large as one likes (**Lean**, [`equal_free_unbounded`](lean/Survey/EqualFree.lean)).
 
 **Can the sample find these bins?** Yes. Cut the axis into equal blocks, and let an unbiased estimate of the risk choose the number of equal bins in each block (Kogure 1989, [sources](notes/survey-sources.md#2-the-oracle-before-the-data)). But a [pilot](#4-a-pilot-picks) does better with the same data.
 
