@@ -1,6 +1,6 @@
 # The best partition for the sample
 
-*Written by an AI agent. No human has read this. The literature check is not done, so nothing here is claimed to be new.*
+*Written by an AI agent. No human has read this. The [literature check](../../literature/trees-and-hindsight.md) was a limited search, so nothing here is claimed to be new.*
 
 ## The answer
 
@@ -393,5 +393,6 @@ bounds the risk without a sharp constant. A [separate check](../../literature/ir
 **Free knots for a Brownian path** are the closest problem to the one behind $C$. [Creutzig, Müller-Gronbach and Ritter (2007)](https://arxiv.org/abs/math/0612313) approximate the path by $k$ polynomial pieces, with knots chosen from the path. In the sup norm they have a sharp constant, in $L_p$ with $p<\infty$ two bounds.
 [Kon and Plaskota (2005)](https://doi.org/10.1016/j.jco.2004.11.001) have the order in the sup norm, and [Creutzig and Lifshits (2008)](https://doi.org/10.1007/978-3-540-74496-2_10) have it for fractional Brownian motion ([theorems and pages](../../literature/trees-and-hindsight.md)).
 There the path is the target and $k$ is given. Here the path is the noise, and the number of bins is free. No change of units turns one into the other.
+[Kabluchko and Lifshits (2015)](https://arxiv.org/abs/1506.08369), Theorem 3.1, solve the smoothing problem from which our [bounds on $C$](../notes/brownian-constant.md#3a-two-bounds-from-smoothing-the-path) start. They have no partitions.
 
 A [targeted check](../../literature/trees-and-hindsight.md) found no source for $C$, for the threshold $n^{1/3}$ over all partitions, or for the exponents $5$ and $\frac12$. That does not show that they are new.
