@@ -33,9 +33,9 @@ $$
 \sqrt{L(\widehat H)}\;\le\;\sqrt{L_*}+2\sqrt{\int(g-f)^2}+\sqrt\tau .
 $$
 
-*Proof.* Replacing $f$ by $g$ changes the distance to any histogram by at most the distance between $f$ and $g$. We pay this once for $\widehat H$ and once for its best competitor. That is the factor two. $\square$
+*Proof.* Replacing $f$ by $g$ changes the distance to any histogram by at most the distance between $f$ and $g$. We pay this once for $\widehat H$ and once for its best competitor. $\square$
 
-Nothing here is random, so it does no harm that pilot and heights come from the same data.
+This is the factor two. Nothing here is random, so it does no harm that pilot and heights come from the same data.
 
 **How good must the pilot be?** The loss of the truth is of order $n^{-2/3}$. So a pilot with a mean squared error of smaller order is enough
 (**Lean**, [`attain`](lean/Survey/Attainment.lean)). A histogram of the sample is never that good, unless $f$ is uniform. But many smooth estimates are. They follow the slope of $f$ and average over many natural lengths.
@@ -46,19 +46,18 @@ intervals, where $q$ is a power of two with $q^3\le n$, chosen by cross-validati
 *For each $n$ fix a list of partitions before the data: all of them, or all with at most $K_n\ge1$ bins, or any nonempty countable list. One rule, computed from the sample alone, picks from the list a histogram whose squared distance
 to $g_n$ is within $n^{-3}$ of the least. For every density $f\in H^1[0,1]$ and every number $a$: if $n^{2/3}\,\mathbb EL_*\to a$, then $n^{2/3}\,\mathbb EL(\widehat H)\to a$.*
 
-For all partitions $a=CJ$ with $C\approx0.22$, as in [section 3](#3-the-truth-picks). For a shorter list the rule matches the truth with the same list. Other pilots work too: a Gaussian kernel with cross-validated width, for $H^1$ densities on the whole line
-(**Lean**, [`gauss_cv_rule`](lean/KernelCv/Kernels.lean)). There is also a rule for every density of bounded variation on $[0,1]$, so jumps are allowed (**Lean**, [`jumps`](lean/Survey/Domains.lean)). A kernel with one fixed width does not work there. It turns a jump into a ramp,
-and the histogram follows the ramp.
+For all partitions $a=CJ$ with $C\approx0.22$, as in [section 3](#3-the-truth-picks). On the whole line a Gaussian kernel with cross-validated width is a good pilot for all $H^1$ densities
+(**Lean**, [`gauss_cv_rule`](lean/KernelCv/Kernels.lean)). There is also one rule for all densities of bounded variation on $[0,1]$, so jumps are allowed (**Lean**, [`jumps`](lean/Survey/Domains.lean)).
 
-**Why does this not chase noise?** The rules of the [next section](#5-the-fit-picks) choose the bins by their fit to the sample, and they do chase it. The two kinds of rule look almost the same. Both make a score small:
+**Why does this not chase noise?** The rules of the [next section](#5-the-fit-picks) choose the bins by their fit to the sample, and they do chase it. Yet the two scores look almost the same. Both rules minimize:
 $$
 \text{fit: }\int H^2-\frac2n\sum_iH(X_i),\qquad\text{pilot: }\int H^2-2\int Hg .
 $$
 Suppose that five observations happen to lie close together. A narrow bin around them is tall. The first score likes this, since the same five observations vouch for the bar. The second score asks the pilot. It has averaged
 over hundreds of neighbours, sees nothing special there, and counts the tall bar as an error. So the noise in the heights is judged by something that hardly shares it.
 
-**The pilot need not even be close to $f$.** It only has to rank the partitions. Add a constant to it, and the same bins are chosen, because all histograms have the same integral. So the pilot $f+100$ is perfect
-(**Lean**, [`shift_exact`](lean/SmallClaims/Shift.lean)). What matters is its slope.
+**The pilot need not even be close to $f$.** It only has to rank the partitions. All histograms have the same integral, so adding a constant to it changes no comparison, and the pilot $f+100$ is perfect
+(**Lean**, [`shift_exact`](lean/SmallClaims/Shift.lean)).
 
 **How soon is this true?** Suppose we know that our density $\frac12+x$ is a line, and fit one. This pilot has mean squared error $\frac{11}{12n}$ (**Paper**: only the slope is estimated). By Theorem 4.1 the mean loss is then at most about
 $5.3$ times that of the truth at $n=10^3$, $2.0$ times at $10^6$ and $1.3$ times at $10^9$. In practice it is better. With the spline, and edges on a fine grid, the average ratio over six densities was $2.65$, $1.84$ and $1.46$ at $n=125$, $500$ and $2000$
@@ -66,7 +65,7 @@ $5.3$ times that of the truth at $n=10^3$, $2.0$ times at $10^6$ and $1.3$ times
 
 ### What is impossible
 
-So far $f$ was fixed while $n$ grew. No sample size works for all densities at once.
+So far $f$ was fixed while $n$ grew. No sample size is enough for all densities at once.
 
 **Theorem 4.3 (no uniform rule)** (**Lean**, [`no_uniform`](lean/Survey/OneRule.lean)). *There is $c>0$ such that for every $A>0$ and all large $n$ the following holds. For every rule that computes a partition from the sample there is a density $f\ge\frac12$ on $[0,1]$
 with $|f(x)-f(y)|\le A|x-y|$, at which the rule has at least $1+c$ times the mean loss of the best histogram for the sample.*
@@ -81,12 +80,121 @@ sample, and the larger of the two ratios. The least possible value of this, over
 *Idea.* With $n=1000$ and $b=0.01$ the slope is a tenth of its own standard error. Nobody can see its sign, so nobody beats one flat bin, which costs $b^2/12$. The truth knows the sign. It cuts where the empirical and the true
 distribution function happen to agree. Such cuts add no noise, and they bring the loss down to about $b^2/60$.
 
-*Earlier work.* To estimate first and then approximate is a known plan. Kon and Plaskota ([2005](https://doi.org/10.1016/j.jco.2004.11.001)) study it for random functions with a known prior. The [entry](entries/attainment.md) says what differs here,
-and has more pilots, tails, a rule that takes linear time, and rules without a pilot.
+*Earlier work.* To estimate first and then approximate is a known plan. Kon and Plaskota ([2005](https://doi.org/10.1016/j.jco.2004.11.001)) study it for random functions with a known prior. The [entry](entries/attainment.md) says what differs here.
+It also has more pilots, and a rule that takes linear time.
 
 ## 5. The fit picks
 
-Not yet written.
+**Now there is no pilot.** Each histogram is scored by its fit to the sample, and the best score wins. Most rules in use work like this, and so do trees.
+
+**Why it chases noise.** Least squares minimizes $\int H^2-\frac2n\sum_iH(X_i)$, which for the usual heights is just $-\int H^2$. So it wants tall bars. Take $n=1000$ and put a bin of width $10^{-6}$ around one observation.
+Its bar has height $1000$ and adds $1$ to $\int H^2$. That is almost as much as our whole density, with $\int f^2=\frac{13}{12}$.
+
+In general, loss is bias plus noise, but the score rewards noise minus bias. The heights follow the noise, so a noisy bin fits well. Consider a natural length with room for $g$ separate short bins. In units of $f/n$ the noise of each is about a $\chi^2_1$ variable, with mean $1$.
+The largest of $g$ such variables is about $2\log g$, which is $9$ for $g=100$. The more places there are, the better the noise looks. There are four ways out.
+
+### A least width
+
+Let every bin have width at least $w$, and charge a price $\lambda$ for each bin. For likelihood the rule maximizes $2\sum_i\log H(X_i)-\lambda\cdot\#\text{bins}$, so AIC is $\lambda=2$. For least squares
+it maximizes $n\int H^2-\lambda\sum_IH_I(1-\frac{N_I}n)$, where the bin $I$ has height $H_I$ and $N_I$ observations. This price grows with the height, as the noise does.
+
+**Theorem 5.1 (least width)** (**Lean**, [`wide_fit`](lean/Survey/WidthPrice.lean)). *Let $f\in H^1[0,1]$ be a density that is not uniform. Let $n^{1/3}w\to c>0$, and fix a price $\lambda\ge0$. Use either score, and let the rule pick, measurably, a partition whose score is within a fixed tolerance
+of the best. Then*
+$$
+n^{2/3}\,\mathbb E\int(H-f)^2\;\to\;\frac1c\int_0^1f\;\mathcal C\Bigl(c^{3/2}\frac{f'}{\sqrt f},\lambda\Bigr)dx\;\ge\;CJ ,
+$$
+*where the function $\mathcal C$ depends on neither $f$ nor the score.*
+
+Any price gives the right rate, even zero, because a natural length has room for only a few bins. *Idea.* On this scale the sample looks like Brownian motion with a slope, and $\mathcal C$ is the loss of the same rule there.
+The constant need not be good, as the picture shows.
+
+![Loss of fitted bins and of equal bins against the number of bins.](entries/bin-number.svg)
+
+*Limit of the mean loss, times $nw$, for $\frac12+x$ and $w=0.4\,n^{-1/3}$. Each dot is the best fit at the price per bin beside it. Equal bins do better than the best of them. Fitted bins are **Simulation**, except the last dot. That dot and equal bins are **Lean** ([sources](entries/bin-number.md#the-answer)).*
+
+### A price per bin
+
+Can a price replace the width? Only if it grows. Let $w$ be much smaller than $n^{-1/3}$ and put $\Lambda=2\log(n^{-1/3}/w)$. This is $2\log g$ up to a constant, since a natural length has room for about $n^{-1/3}/w$ bins.
+
+**Theorem 5.2 (the critical price)** (**Lean**, [`price_loss`](lean/Survey/WidthPrice.lean) and [`price_floor`](lean/Survey/WidthPrice.lean)). *Let $f>0$ be a density on $[0,1]$ with two continuous derivatives and $f'\ne0$. Let $\Lambda\to\infty$ and $nw/\log n\to\infty$. Use either score, and let the rule pick, measurably, a
+partition whose score is within one unit of the best. Let $\lambda/\Lambda\to q$. Then $(n/\Lambda)^{2/3}\int(H-f)^2$ tends in mean to*
+$$
+\tfrac13C_{\rm fix}J\cdot\begin{cases}q^{2/3}&\text{if }q>1,\\ s^2+\frac2s\ \text{ with }s=(2q-1)^{1/3}&\text{if }\frac12<q<1,\end{cases}
+$$
+*and its mean tends to infinity if $0\le q\le\frac12$. For no sequence of prices $\lambda\ge0$ is the lower limit of the mean below $\frac13C_{\rm fix}J$.*
+
+As $q$ passes $1$ the loss falls by a factor three.
+
+*Why there.* A noise bin gains about $\Lambda$. In the middle of a long bin it needs two new cuts, so it pays only if $2\lambda<\Lambda$. Next to an existing cut it needs one, and pays if $\lambda<\Lambda$. So just below $\Lambda$ every ordinary cut carries one
+noise bin. Just above, none does. Then the noise is gone, but the bins are $(6\Lambda)^{1/3}$ natural lengths long, and what is left is bias. The logarithm is the cost of searching.
+
+Every fixed price, such as AIC's, is too low in the end. BIC grows, but with cuts at the observations and $n$ up to $10^5$ it lost $4.5$ to $7.1$ for our density, in units of $n^{-2/3}J$. A rule for equal bins lost about $1$. For $0.9+10e^{-100x}$, which has a sharp peak, BIC had $2.2$ to $2.9$ and equal bins about $6$ (**Simulation**,
+[table](entries/width-and-price.md#6-usual-penalties)). Fitted bins are for peaks.
+
+### A number of bins
+
+Instead one can fit with each number of bins $k$, and then choose $k$. At widths of order $n^{-1/3}$ this is the same thing.
+
+**Theorem 5.3 (a number is a price)** (**Lean**, [`prices`](lean/NumberPrice/Main.lean), [`number_is_price`](lean/NumberPrice/Main.lean), [`price_is_number`](lean/NumberPrice/Main.lean), [`hindsight_price`](lean/NumberPrice/Main.lean)). *Let $f$ be a positive $C^1$ density on $[0,1]$ that is not uniform, and $n^{1/3}w\to c>0$.
+For each $k\le1/w$ let $H_k$ have $k$ bins of width at least $w$, chosen measurably, and a score $T_k=\int H_k^2-\frac2n\sum_iH_k(X_i)$ within $\tau\ge0$ of the least, with $nw\tau\to0$. Let $L_k$ be its loss. There is a function $D$ on the real line, which depends on $f$ and $c$ only, such that:*
+
+* *Every $z\in(0,1)$ has a price $p$: if $kw\to z$, then $nw\,\mathbb EL_k\to D(p)$.*
+* *Let $p\ne0$ and let $\hat k$ minimize $T_k+\frac pnk$, measurably. Then $\hat kw$ tends in probability to a $z\in(0,1]$ that has the price $p$, and $nw\,\mathbb EL_{\hat k}\to D(p)$.*
+* *$nw\,\mathbb E\min_kL_k\to\inf_pD(p)$.*
+
+*Idea.* The best fit at a price is also the best fit with its own number of bins. A negative price is a reward for bins.
+
+A hold-out sample finds a $k$ that is as good as the best one, to first order. But if $w$ is much smaller than $n^{-1/3}$, the best $k$ is itself poor. It loses to
+$\lfloor n^{1/3}\rfloor$ equal bins by a factor that tends to infinity. Both are **Lean** under [conditions on $w$](entries/bin-number.md#setting) ([`held_out_matches`](lean/Survey/BinNumber.lean), [`hindsight_beaten`](lean/Survey/BinNumber.lean)).
+Each $H_k$ has already chased the noise, and choosing among them comes too late.
+
+### Fewer cuts on offer
+
+The same happens with trees. CART makes the cut that improves the fit most, goes on in both parts, and then *prunes*, that is, undoes cuts that were not worth it. Cuts lie midway between observations. Growth stops at a *least size* $h=\max(w,m/n)$: every bin must have width
+at least $w$ and at least $m\ge1$ observations.
+
+**Theorem 5.4 (CART)** (**Lean**, [`rate_iff`](lean/Survey/Trees.lean) and [`small_floor`](lean/Survey/Trees.lean)). *Let $f$ be a positive $C^1$ density on $[0,1]$ that is not uniform. Grow with least squares or with likelihood, and let $h\le1$. The best pruning, chosen with $f$ known, has mean loss $O(n^{-2/3})$ if and
+only if $h$ lies between two positive multiples of $n^{-1/3}$. If $n^{1/3}h\to0$, there is $c_f>0$ such that, with probability tending to one, every pruning has loss at least*
+$$
+c_f\,(\log\log M)^{2/3}\,n^{-2/3},\qquad M=\min\bigl(n^{1/3},1/(n^{1/3}h)\bigr).
+$$
+
+*Idea.* Near the ends of a bin the noise is wildest and the slope weakest, so CART cuts there. Pruning can drop a cut but not move it. The effect is slow: at $n=10^6$ the double logarithm is at most about $1.5$.
+
+The cure is to offer fewer cuts. Let every offered cut leave a fixed share of the width on both sides, as halving does. Then a high enough fixed price per bin is enough for the rate $n^{-2/3}$, for least widths far below $n^{-1/3}$, down to any multiple of $\log n/n$
+(**Lean**, [`high_price`](lean/Survey/TreePrices.lean), for $f\in H^1[0,1]$, and with likelihood also $f$ bounded away from zero).
+
+### A price on turns: the taut string
+
+One fitted rule searches all partitions without a least width, and still beats all bins fixed in advance. Draw a tube of radius $\varepsilon$ around the empirical distribution function and pull a string tight through it, from $(0,0)$ to $(1,1)$. Its straight pieces
+are the bins. Its slope $s$ minimizes
+$$
+\frac12\int s^2-\frac1n\sum_is(X_i)+\varepsilon\cdot\mathrm{TV}(s),
+$$
+where $\mathrm{TV}$ is the total variation, the sum of all ups and downs (**Lean**, [`string_minimizes`](lean/Survey/TautString.lean), where $s(X_i)$ at a jump is the larger value).
+
+So the price is not on bins. A staircase that only goes up costs the same with ten steps as with a thousand. A spike costs twice its height, because one has to come down again. On a rising stretch a chance cluster cannot get its own bar. It is averaged with what
+comes after it.
+
+![The taut string and its histogram.](notes/taut-string.png)
+
+*A simulated sample with $n=200$ and $\varepsilon=0.06$.*
+
+**Theorem 5.5 (taut string)** (**Lean**, [`string_risk`](lean/Survey/TautString.lean), [`string_constant`](lean/Survey/TautString.lean), [`string_rule`](lean/Survey/TautString.lean)). *Let $f\in H^1[0,1]$ be a density, and let $[0,1]$ be a finite union of intervals on which $f$ is monotone. Let $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. The histogram $H$ with the
+bins of the string has*
+$$
+n^{2/3}\,\mathbb E\int(H-f)^2\;\to\;G\int_0^1(f|f'|)^{2/3},\qquad0.6635<G<0.6645 .
+$$
+*If $f$ is not uniform and $n$ is large, its mean loss is less than $0.81$ times that of every partition fixed before the data, and more than $2.04$ times that of the best partition for the sample.*
+
+So $\varepsilon_n=cn^{-1/2}$ will do for any $c>0$. *Idea.* On a rising stretch the string is, up to a shift, the greatest convex minorant of the empirical distribution function. That is the classical estimator of a monotone density, and its local error is known.
+
+Its loss $G$ is three times $C$. Yet it has enough bins, at least $1.33$ per natural length to first order (**Lean**, [`string_count`](lean/StringBins/Count.lean)). With that many the truth would lose only $0.23$ (**Simulation**). But the string cuts at the corners of a hull, and the
+best cuts are [elsewhere](#7-what-the-best-histogram-looks-like).
+
+*Earlier work.* Sorba ([2017](https://theses.hal.science/tel-01515957)) has the lower price $\frac12\Lambda$ for regression on a grid. That trees cut near the ends is well known, see
+[Ishwaran (2015)](https://doi.org/10.1007/s10994-014-5451-2). The string is due to Davies and Kovac ([2004](https://arxiv.org/abs/math/0410071)). More in the entries on [width and price](entries/width-and-price.md#earlier-work), [the number of bins](entries/bin-number.md#earlier-work), [trees](entries/fitted-trees.md#earlier-work) and the
+[taut string](entries/taut-string.md#earlier-work).
 
 ## 6. Picking among few
 
