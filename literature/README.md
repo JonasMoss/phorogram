@@ -4,6 +4,7 @@
 
 | Topic | Note |
 |---|---|
+| Citations for the survey, by section, and which of our main theorems were found in print (January 2027) | [Sources for the survey](../oracle/notes/survey-sources.md) |
 | What published tree and adaptive histograms do, and whether our tree constants were known | [Trees](../oracle/notes/split-literature-trees.md) |
 | Kakutani splitting, renewal and periodic limits | [Splitting](../oracle/notes/split-literature-kakutani.md) |
 | CART, greedy splitting, forests, the best partition in hindsight, and limits on hindsight (December 2026) | [Trees, forests and hindsight](trees-and-hindsight.md) |
