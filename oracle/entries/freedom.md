@@ -182,7 +182,7 @@ For small samples it is [not free](attainment.md#2-one-pilot-for-many-partition-
 
 * Is $D=D_{\rm list}$ at every rate? The two agree at both ends, to first order for few nats and in order for many.
 * How fast does the cost of $q$ fractions fall, between $q^{-2}$ and $q^{-1/2}$? The simulations suggest $q^{-1}$. Which $q$ fractions are best?
-* Does any balanced fixed tree reach $0.686$? That 50 percent is the best single fraction is also only read off the numbers.
+* Does any balanced fixed tree reach the lower bound $0.68586$? That 50 percent is the best single fraction is also only read off the numbers.
 * Is the best shifted halving grid better than a fixed one in the limit?
 * The gain of trees with few nats, for a general set of fractions.
 
