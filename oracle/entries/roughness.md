@@ -185,17 +185,21 @@ Here $f$ is tame, not piecewise constant, and bounded outside of every neighbour
 
 **Equal bins at a pole.** They do much worse.
 
-> **Theorem 7 (equal bins)** (**Paper**, [checked](../reviews/roughness.md#equal-bins-several-poles-and-the-haar-estimate) by a second AI agent). Let $f$ be a tame density on $[0,1]$ with a pole, and let $0<\beta<\frac12$ be the largest order of its poles, with $f\sim a|x-p|^{-\beta}$ on each side of order $\beta$, where $a>0$ may depend on the side. Then the least mean loss of $k$ equal bins, over all $k$, is of order
+> **Theorem 7 (equal bins)** (**Lean**, [`tame_equal`](../lean/PoleRisk/Tame.lean), and for $(1-\beta)x^{-\beta}$ [`equal_poles`](../lean/Survey/Poles.lean)). Let $f$ be a tame density on $[0,1]$ with a pole, and let $0<\beta<\frac12$ be the largest order of its poles, with $f\sim a|x-p|^{-\beta}$ on each side of order $\beta$, where $a>0$ may depend on the side. Then the least mean loss of $k$ equal bins, over all $k$, is of order
 > $$n^{-\frac{1-2\beta}{2(1-\beta)}}.$$
+
+In Lean "of order" means between two positive multiples for all large $n$. The side of a pole with a smaller order is described by the limit of $|x-p||f'|/f$, as before Theorem 6. Every $k\ge1$ counts, and $f\in L^2$ follows. The same holds without tameness if $f$ has finitely many monotone pieces, is $O(|x-p|^{-\beta})$ at every $p$, and is $\sim a|x-p|^{-\beta}$ on one side of one $p$ ([`equal_rate`](../lean/PoleRisk/Main.lean)). The comparison with the best bins in the next paragraph is **Paper**, since it needs Theorem 5.
 
 For $\frac14<\beta<\frac12$ this is exactly half the exponent of the best bins. So the loss of the best bins is the square of the loss of equal bins, up to constant factors. For $\beta\le\frac14$ the exponent is at least $\frac13$ and below $\frac12$, while the best bins have $n^{-2/3}$, with a factor $\log n$ at $\beta=\frac14$. The steepest pole decides, since one width $h$ serves all of $[0,1]$.
 
-*Proof.* Let $h=\frac1k$. The mean loss is the bias $\sum_Ib_I(f)^2$ plus the noise $\frac1{nh}\bigl(1-\sum_IP(I)^2\bigr)$. As $h\to0$, the noise is $\frac{1+o(1)}{nh}$.
+*Proof* ([checked](../reviews/roughness.md#equal-bins-several-poles-and-the-haar-estimate) by a second AI agent). Let $h=\frac1k$. The mean loss is the bias $\sum_Ib_I(f)^2$ plus the noise $\frac1{nh}\bigl(1-\sum_IP(I)^2\bigr)$. As $h\to0$, the noise is $\frac{1+o(1)}{nh}$.
 
 * *Bias from above.* Take a side of order $\beta$. The bins that come within distance $h$ of the pole lie within distance $2h$ of it. So they have at most the integral of $f^2$ there, which is $O(h^{1-2\beta})$. The other bins start at a distance between $jh$ and $(j+1)h$ with $j\ge1$. As $f'$ is of order $x^{-\beta-1}$, such a bin has at most $h^3\sup f'^2=O(h^{1-2\beta}j^{-2\beta-2})$, and the sum over $j$ converges. A side of smaller order has $f\le x^{-\gamma}$ and $|f'|\le x^{-\gamma-1}$ near the pole for some $\gamma<\beta$, so it gives $O(h^{1-2\gamma})$. On the rest $f$ has bounded variation, which gives $O(h)$.
 * *Bias from below.* Some bin lies within distance $2h$ of the pole, on a side of order $\beta$, and does not contain the pole inside. In units of $h$ it is $(\delta,\delta+1)$ with $0\le\delta\le1$. Its bias is at least $ch^{1-2\beta}$, since the variance of $y^{-\beta}$ on $(\delta,\delta+1)$ is positive and continuous in $\delta\in[0,1]$, and $f(h\,\cdot)h^\beta\to ay^{-\beta}$ in $L^2(0,2)$.
 
 So for $h$ below some $h_0$ the mean loss is of order $h^{1-2\beta}+\frac1{nh}$, and the best $h$ is of order $n^{-1/(2-2\beta)}$. The finitely many $k<\frac1{h_0}$ have a positive bias that does not depend on $n$, since $f$ is unbounded. So the lower bound holds for every $k$. $\square$
+
+The Lean proof differs in three steps, and no human has read it. From above it needs no derivative: where $f$ is monotone, a bin has a bias of at most $h$ times the change of $f^2$, and on a piece that stays at distance $h$ from the poles these changes add up to $O(h^{-2\beta})$. From below, $f$ on the first third of the bin $(\delta,\delta+1)$ exceeds $f$ on the last third by at least a multiple of $h^{-\beta}$. Few bins have at least the bias of many, since cutting the bins further never adds bias.
 
 The same formula with $\beta=1-a$ holds for Beta$(a,b)$ with $1<a<\frac32$ and $b\ge a$, which have no pole at $0$ ([there](oracle-loss.md#equal-bins-against-free-widths)). An exact calculation for $(1-\beta)x^{-\beta}$ with $\beta=0.1,0.2,0.3,0.4$ agrees with the exponent: between $n=10^6$ and $10^8$ it differs by less than $0.001$.
 

@@ -104,7 +104,6 @@ If this holds, a histogram computed from the sample has the rate at poles up to 
 | ID | Claim | Size | Lean has | To do |
 |---|---|---|---|---|
 | E0 | The rule above: full proof on paper, checked by a second agent. It replaces the Haar rule in Theorem 8 and section 4 | S | | Before E4 |
-| E1 | Theorem 7: the best equal bins at $(1-\beta)x^{-\beta}$ have the order $n^{-(1-2\beta)/(2(1-\beta))}$. Then for tame $f$ with poles | M | [`pow_dens`](TameRisk/Shape/Power.lean), [`fixedLoss`](TameRisk/Interface.lean), [`mono_pieces`](TameRisk/Shape/Main.lean) | Bias of equal bins at a power, above and below |
 | E2 | Theorem 8, lower bound: a block of mass $\frac1n$ cannot be seen, so no estimator beats $n^{-(1-2b)/(1-b)}$ on the class | S | The form of the statement in [`local_bound`](Survey/TautString.lean) | The class as a definition; two densities with likelihood ratio at least $(1-\frac1n)^n$ |
 | E3 | Theorem 8, the classical lower bound $n^{-2\alpha/(2\alpha+1)}$ | M | Perhaps the proof of [`local_bound`](Survey/TautString.lean) | Many bumps at once. Can wait |
 | E4 | The inequality above for the pruned tree | M | The moment step in [`chernoff`](TameBins/SparseProbCount.lean) | Tail bound for a count; comparison of trees; the bad event |
@@ -113,9 +112,11 @@ If this holds, a histogram computed from the sample has the rate at poles up to 
 | E7 | Theorem 5: the order of the best bins is $M_n$. First for $(1-\beta)x^{-\beta}$, then for tame $f$ | L | [`piecesCheap`](TameRisk/Pieces/Cheap.lean), [`lowerInfinite`](TameRisk/Infinite/Main.lean), [`block_limit`](TameRisk/Infinite/Patch.lean) | A bound below on each $(x,2x]$, uniform in $x$ (Lemma 7 of [square](../explore/square.md#5-tame-densities-with-jinfty)) |
 | E8 | Theorem 6: the constants $\kappa$ | XL | | On hold, as other constants |
 
-**Order.** E0, E1 and E2 do not depend on each other. Then E4, E5, E6, and E7 beside them. E3 last.
+**Done:** E1, equal bins at poles ([`tame_equal`](PoleRisk/Tame.lean), [`equal_poles`](Survey/Poles.lean)). Its bound for one bin at a pole, [`bin_above`](PoleRisk/Near.lean), and its count of the changes of $f^2$, [`changes_le`](PoleRisk/Near.lean), may help in E5 and E7.
 
-**In the survey** there would be two statements. *At a pole:* equal bins lose half the exponent, and one rule reaches the exponent of the best bins (E1, E5, E7). *Over a class:* no estimator does better, and the same rule does as well, up to logarithms (E2, E3, E6). Each needs the density $(1-\beta)x^{-\beta}$ as its example.
+**Order.** E0 and E2 do not depend on each other. Then E4, E5, E6, and E7 beside them. E3 last.
+
+**In the survey** there would be two statements. *At a pole:* equal bins lose half the exponent, and one rule reaches the exponent of the best bins (E1, done, with E5 and E7). *Over a class:* no estimator does better, and the same rule does as well, up to logarithms (E2, E3, E6). Each needs the density $(1-\beta)x^{-\beta}$ as its example.
 
 ## Group 1: short and useful for the survey
 
