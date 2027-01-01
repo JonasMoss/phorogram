@@ -345,6 +345,50 @@ So the price is at most a constant times $W^{2/(3p)}t^{4/3}$, since $V\le W^{2/(
 
 The constant grows like $(p-\frac23)^{-1}$. For $p=\frac23$ the integral can diverge.
 
+#### Every density, and the rate for tame ones
+
+If $V_{2/3}(f^2)=\infty$, split off the part of $f$ that is too rough and pay for it with its square.
+
+**Theorem 11** (**Paper**, nobody has checked it). *Let $\lambda\ge6\cdot10^4$. There is $C$, which depends only on $\lambda$, such that for every density $f\in L^2[0,1]$ and every $n\ge2$ the pruned tree has*
+$$\mathbb EL\le C\Bigl(1+\int_0^1f^2\Bigr)\log n\ \Bigl(\inf_{0\le f_1\le f}\Bigl\{\Bigl(\frac{\log n}n\Bigr)^{2/3}V_{2/3}(f_1^2)+\int_0^1(f-f_1)^2\Bigr\}+\frac1n\Bigr).$$
+
+The rule does not know the best $f_1$. With $f_1=f$ this is Theorem 10 again, with a worse constant.
+
+*Proof.* Fix $f_1$ with $V_1=V_{2/3}(f_1^2)<\infty$. Put $f_2=f-f_1$, $D=\int f_2^2$, $t^2=\frac{\log n}n$, and for the averages $\bar f_{1,I}$ and $\bar f_{2,I}$ on $I$
+$$u_I=t^2\bar f_{1,I}+\frac{t^4}{|I|}.$$
+
+* *The tree.* Go down from $[0,1]$. Cut $I$ if it may be cut and $b_I(f_1)^2>u_I$. This gives a tree $T$. The bound (6) uses only that the function is not negative. So $u_I\le2t^{4/3}b_I(f_1^2)^{2/3}$ for $I\in T$, and $\sum_{I\in T}u_I\le10\,t^{4/3}V_1\log n$, since there are at most $5\log n$ levels.
+* *Price.* By the Cauchy-Schwarz inequality
+$$t^2\bar f_{2,I}\le\frac{t^2}{|I|^{1/2}}\Bigl(\int_If_2^2\Bigr)^{1/2}\le\frac{t^4}{|I|}+\int_If_2^2.$$
+So $v_I\le2u_I+\int_If_2^2$. The intervals of one level are disjoint, so $\sum_{I\in T}v_I\le2\sum_{I\in T}u_I+5D\log n$.
+* *Bias.* On a leaf $b_Q(f)^2\le2b_Q(f_1)^2+2\int_Qf_2^2$. The second terms have the sum $2D$. For the first, as in the proof of Theorem 10:
+    * Leaves that may be cut have $b_Q(f_1)^2\le u_Q$. Together this is at most $4\sum_{I\in T}u_I$, or at most $t^2+t^4$ if $T$ is empty.
+    * The other leaves have $|Q|<n^{-2}$. Their sum $S$ is at most $n^{-1}V_1^{3/2}$, and also at most $\int f_1^2\le\int f^2$. So $S\le(n^{-1}V_1^{3/2})^{2/3}(\int f^2)^{1/3}=n^{-2/3}V_1(\int f^2)^{1/3}$.
+
+Now use Theorem 9. Its last term is at most $32n^{-4}(1+\int f^2)$, and $t^2+t^4\le2t^2=\frac{2\log n}n$. $\square$
+
+**Theorem 12 (tame densities)** (**Paper**, nobody has checked it). *Let $\lambda\ge6\cdot10^4$, and let $f\in L^2$ be a tame density on $[0,1]$, not piecewise constant. There is $C$, which depends on $f$ and $\lambda$, such that for large $n$ the pruned tree has*
+$$\mathbb EL\le C(\log n)^{5/3}M_n.$$
+
+So up to logarithms one rule has the loss of the best bins for every tame density, also if $J=\infty$ ([Theorem 5](#4-the-rate-for-every-tame-density)).
+
+*Proof.* Put $g=f^2$ and $m=\min\{g,t^{4/3}|g'|^{2/3}\}$. Since $|g'|=2f|f'|$, we have $\int m\le(2\log n)^{2/3}M_n$ for $n\ge2$. As $f$ is not piecewise constant, $f$ and $|f'|$ lie between positive constants on some interval. So $M_n\ge cn^{-2/3}$ for large $n$. By Theorem 11 it is enough to find $f_1$ with
+$$t^{4/3}V_{2/3}(f_1^2)+\int(f-f_1)^2\le C\Bigl(t^{4/3}+\int m\Bigr).\tag{7}$$
+
+* *Pieces.* Cut $[0,1]$ into finitely many intervals on which $f$, $|g'|$ and $|(1/f)'|$ are monotone, or $f=0$. Do this so that $f$ is bounded on each of them, except on the *pole pieces*. There $f\to\infty$ at one end.
+* *The crossover.* Take a pole piece, and let $x$ be the distance to its pole. Where $f>0$,
+$$g\le t^{4/3}|g'|^{2/3}\iff|(1/f)'|\ge\frac1{2t^2}.$$
+    As $x\to0$, $|(1/f)'|$ has a limit, since it is monotone. The limit is $\infty$: else $1/f\le Cx$ near the pole, and $f\notin L^2$. So $|(1/f)'|$ falls in $x$, and for large $n$ there is $x_n$ in the piece such that $m=g$ for $x<x_n$ and $m=t^{4/3}|g'|^{2/3}$ for $x>x_n$. Also $x_n\to0$.
+* *The choice.* Let $f_1=f(x_n)$ for $x<x_n$ on each pole piece, and $f_1=f$ elsewhere. Then $\int(f-f_1)^2\le\int m$.
+* *Roughness of $f_1^2$.* Put $g_1=f_1^2$, and cut each pole piece at $x_n$ too. The number $K$ of pieces does not depend on $n$. On each piece $g_1$ and $|g_1'|$ are monotone. So by the proof of [Theorem 4](#3-densities-given-by-a-formula) $b_I(g_1)^{2/3}\le\int_I|g_1'|^{2/3}$ for every $I$ inside a piece. At most $K$ intervals of a family contain a cut inside, and each of them has $b_I(g_1)^{2/3}\le(\int g_1^2)^{1/3}$. So
+$$V_{2/3}(g_1)\le\int_0^1|g_1'|^{2/3}+K\Bigl(\int_0^1g_1^2\Bigr)^{1/3}.$$
+* *The first term.* On the pieces where $f$ is bounded $\int|g'|^{2/3}$ is finite, by Hölder's inequality. On the pole pieces $t^{4/3}|g_1'|^{2/3}\le m$. So $t^{4/3}\int|g_1'|^{2/3}\le Ct^{4/3}+\int m$.
+* *The second term.* It is at most a constant times $1+\int|g_1'|^{2/3}$:
+    * On a piece $P$ with $x>x_n$, or with $f$ bounded, $\int_Pg_1^2=b_P(g_1)^2+\frac1{|P|}\bigl(\int_Pg_1\bigr)^2$. Here $b_P(g_1)^2\le\bigl(\int_P|g_1'|^{2/3}\bigr)^3$, $\int g_1\le\int f^2$, and $|P|$ stays away from $0$.
+    * On $x<x_n$ the integral is $x_ng(x_n)^2$. As $(1/f)'$ falls in $x$ and $1/f\to0$ at the pole, $1/f$ is concave, and $\frac1{f(2x_n)}\le\frac2{f(x_n)}$. So $g\ge\frac14g(x_n)$ on $(x_n,2x_n)$, and $x_ng(x_n)^2\le16\int_{x_n}^{2x_n}g^2$. This is a part of the integral just treated.
+
+This gives (7). $\square$
+
 ### 7. Is this the largest class?
 
 **Paper**, [checked](../reviews/spaces-and-rates.md#the-largest-class).
@@ -369,7 +413,7 @@ Very slow. The theorem says nothing useful about sample sizes of interest at a s
 ## Open
 
 1. A rule for the tame densities with $J<\infty$ outside of $\mathcal F$, such as $x^{-1/4}/\log\frac1x$.
-2. The pruned tree has the rate $M_n$ up to logarithms [at a pole](#6-a-histogram-from-the-sample-with-these-rates), and for tame densities with $J<\infty$ (Theorem 10). Does it for every tame density? Is there a rule without the logarithms? Can it have the constant $\kappa$? Far from the pole the sample shows $a$ and $\beta$. But it shows the place of an interior pole only to within the width of the bins that matter. So the constant may be out of reach there.
+2. The pruned tree has the rate $M_n$ up to logarithms for every tame density in $L^2$ (Theorem 12). Is there a rule without the logarithms? Can it have the constant $\kappa$? Far from the pole the sample shows $a$ and $\beta$. But it shows the place of an interior pole only to within the width of the bins that matter. So the constant may be out of reach there.
 3. One formula for the rate at poles and at waves.
 4. The exact class for the best bins after the data, and for unbounded densities.
 5. Densities on the whole line with poles. For [bounded variation](attainment.md#5-tails-and-jumps) the limit holds there without a condition on the tails.
