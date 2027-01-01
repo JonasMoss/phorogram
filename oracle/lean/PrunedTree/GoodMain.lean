@@ -9,7 +9,7 @@ x = 1/(1-b) those with large coefficients, and after that none. -/
 
 open MeasureTheory Finset
 noncomputable section
-namespace OracleCount.PrunedTree
+namespace OracleCount.PrunedTree.Good
 
 variable {f : ℝ → ℝ} {α b p D s κ : ℝ} {m : ℕ}
 
@@ -225,4 +225,4 @@ theorem good_tree (hα : 0 < α) (hb : 0 < b) (hb1 : b < 1/2) (hab : 1/2 ≤ α+
   calc _ ≤ (3+K)*D^2*(5*Real.log n)^(2*m+3)*(Real.log n * (n:ℝ)^(-rate α b)) := by gcongr
     _ = _ := by rw [mul_pow]; ring
 
-end OracleCount.PrunedTree
+end OracleCount.PrunedTree.Good

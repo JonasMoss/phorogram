@@ -7,7 +7,7 @@ the price of a set of intervals of one level. `expo`: the exponents at the two e
 
 open MeasureTheory Finset
 noncomputable section
-namespace OracleCount.PrunedTree
+namespace OracleCount.PrunedTree.Good
 
 variable {f : ℝ → ℝ} {α b p D : ℝ} {m : ℕ}
 
@@ -100,4 +100,4 @@ theorem expo {x : ℝ} (hα : 0 < α) (hb : 0 < b) (hb1 : b < 1/2) (h0 : 1/(2*α
         rw [← add_mul, e2, one_mul]
     _ ≤ _ := by gcongr
 
-end OracleCount.PrunedTree
+end OracleCount.PrunedTree.Good

@@ -8,7 +8,7 @@ around x tend to f(x) for almost every x, and then Fatou's lemma applies. -/
 open Set MeasureTheory Filter
 open scoped ENNReal Topology
 noncomputable section
-namespace OracleCount.PrunedTree
+namespace OracleCount.PrunedTree.Good
 
 variable {f : ℝ → ℝ}
 
@@ -72,4 +72,4 @@ theorem square_le (hf : IntegrableOn f (Ioc 0 1)) (h2 : IntegrableOn (fun x => f
         obtain ⟨j, hj⟩ := hb.exists
         exact hj.trans ((avg_square f j).trans_le (ENNReal.ofReal_le_ofReal (hS j)))
 
-end OracleCount.PrunedTree
+end OracleCount.PrunedTree.Good

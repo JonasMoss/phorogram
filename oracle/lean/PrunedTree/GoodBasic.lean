@@ -8,7 +8,7 @@ squared Haar coefficients. -/
 open Set MeasureTheory Finset
 open scoped ENNReal
 noncomputable section
-namespace OracleCount.PrunedTree
+namespace OracleCount.PrunedTree.Good
 
 variable {f : ℝ → ℝ} {j k : ℕ}
 
@@ -32,6 +32,10 @@ theorem right_eq (j k : ℕ) : cell (j+1, 2*k+1) = Set.Ioc (((k:ℝ)+1/2)/2^j) (
 theorem halves (j k : ℕ) : cell (j+1, 2*k) ∪ cell (j+1, 2*k+1) = cell (j,k) := by
   rw [left_eq, right_eq, cell]
   exact Set.Ioc_union_Ioc_eq_Ioc (by gcongr; linarith) (by gcongr; linarith)
+
+theorem left_sub (j k : ℕ) : cell (j+1, 2*k) ⊆ cell (j,k) := by rw [← halves j k]; exact Set.subset_union_left
+
+theorem right_sub (j k : ℕ) : cell (j+1, 2*k+1) ⊆ cell (j,k) := by rw [← halves j k]; exact Set.subset_union_right
 
 theorem halves_disj (j k : ℕ) : Disjoint (cell (j+1, 2*k)) (cell (j+1, 2*k+1)) := by
   rw [left_eq, right_eq]; exact Set.Ioc_disjoint_Ioc_of_le le_rfl
@@ -114,4 +118,4 @@ theorem exists_cell (j : ℕ) {x : ℝ} (hx : x ∈ Set.Ioc (0:ℝ) 1) : ∃ k <
   · rw [div_lt_iff₀ h2]; linarith [Nat.ceil_lt_add_one (mul_pos hx.1 h2).le]
   · rw [le_div_iff₀ h2]; linarith [Nat.le_ceil (x*2^j)]
 
-end OracleCount.PrunedTree
+end OracleCount.PrunedTree.Good

@@ -7,7 +7,7 @@ bounds the mass of any M intervals of level j by D (j+1)^(m+1) 2^(-j(1-b)) M^(1-
 
 open MeasureTheory Finset
 noncomputable section
-namespace OracleCount.PrunedTree
+namespace OracleCount.PrunedTree.Good
 
 variable {f : ℝ → ℝ} {b p D : ℝ} {m : ℕ}
 
@@ -114,4 +114,4 @@ theorem mass_set (hf : IntegrableOn f (Set.Ioc 0 1)) (h1 : ∫ x in (0:ℝ)..1, 
     calc _ ≤ (D * (((j+1:ℕ):ℝ)+1)^(m+1)) * X * _ := mul_le_mul (by gcongr) this (by positivity) (by positivity)
       _ = _ := by ring
 
-end OracleCount.PrunedTree
+end OracleCount.PrunedTree.Good

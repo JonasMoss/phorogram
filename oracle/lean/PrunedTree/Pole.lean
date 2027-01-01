@@ -9,7 +9,7 @@ the powers 1/(1+β) over a level is harmonic, and `good_tree` applies with α = 
 open MeasureTheory Finset
 open OracleCount.TameRisk (Shape.pow)
 noncomputable section
-namespace OracleCount.PrunedTree
+namespace OracleCount.PrunedTree.Good
 open TameRisk.Shape ClassRisk
 
 variable {β : ℝ} {j k : ℕ}
@@ -67,8 +67,8 @@ theorem pole_coef (h0 : 0 < β) (h1 : β < 1/2) (hk0 : 0 < k) (hk : k < 2^j) :
     |coef (pow β) (j,k)| ≤ (2:ℝ)^(-(j*(1/2-β))) * (k:ℝ)^(-(β+1)) := by
   have hkr : (0:ℝ) < k := by exact_mod_cast hk0
   have h2 : (0:ℝ) < 2^j := by positivity
-  have s0 := half_mass h0 h1 hk0 hk (i := (j+1,2*k)) rfl (by rw [← halves j k]; exact Set.subset_union_left)
-  have s1 := half_mass h0 h1 hk0 hk (i := (j+1,2*k+1)) rfl (by rw [← halves j k]; exact Set.subset_union_right)
+  have s0 := half_mass h0 h1 hk0 hk (i := (j+1,2*k)) rfl (left_sub j k)
+  have s1 := half_mass h0 h1 hk0 hk (i := (j+1,2*k+1)) rfl (right_sub j k)
   have hfall := fall_le h0.le (by linarith) (div_pos hkr h2) (one_div_pos.mpr h2)
   rw [← add_div] at hfall
   have e : ((k:ℝ)/2^j)^(-(β+1)) = (2:ℝ)^(j*(β+1)) * (k:ℝ)^(-(β+1)) := by
@@ -139,4 +139,4 @@ theorem pole_tree (h0 : 0 < β) (h1 : β < 1/2) :
   have := h n hn _ (pole_int h1) (pole_sq h1) (pow_dens h1).mass (pole_small h0 h1)
   rwa [rate, show (2:ℝ)*1/(2*1+1) = 2/3 by norm_num] at this
 
-end OracleCount.PrunedTree
+end OracleCount.PrunedTree.Good

@@ -8,7 +8,7 @@ squared coefficients of the levels from J on. -/
 
 open MeasureTheory Finset
 noncomputable section
-namespace OracleCount.PrunedTree
+namespace OracleCount.PrunedTree.Good
 
 variable {f : ℝ → ℝ} {J : ℕ} {Mk : ℕ → ℕ → Prop}
 
@@ -94,4 +94,4 @@ theorem tree_cost {n : ℕ} {B P R : ℝ} (hf : IntegrableOn f (Set.Ioc 0 1))
     exact (sum_le_sum fun j hj => hP j (mem_range.mp hj)).trans (by simp)
   rw [cost, bias]; linarith
 
-end OracleCount.PrunedTree
+end OracleCount.PrunedTree.Good
