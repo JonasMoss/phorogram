@@ -30,7 +30,6 @@ The papers that mattered most for what we may call new have been read in their r
 | Birgé and Massart (2000), *An adaptive compression algorithm in Besov spaces* | [doi](https://doi.org/10.1007/s003659910001) | Adaptive approximation |
 | Zhao, Krishnaiah and Chen (1990), *Almost sure $L_r$-norm convergence for data-based histogram density estimates* | [doi](https://doi.org/10.1137/1135057) | Data-based histograms. The DOI is the English translation |
 | Kim and Van Ryzin (1975), *Uniform consistency of a histogram density estimator and modal estimation* | [doi](https://doi.org/10.1080/03610917508548363) | Data-based histograms |
-| Autin, Freyermuth and von Sachs (2011), *Ideal denoising within a family of tree-structured wavelet estimators* | [doi](https://doi.org/10.1214/11-EJS628), free | Trees of wavelet coefficients |
 | Baraniuk (1999), *Optimal tree approximation with wavelets* | [doi](https://doi.org/10.1117/12.366780) | Best tree of wavelet coefficients |
 | Baraniuk, DeVore, Kyriazis and Yu (2002), *Near best tree approximation* | [doi](https://doi.org/10.1023/A:1014554317692) | May have explicit factors for dyadic trees |
 | Galatenko (2012), *A tree labeling problem with an application to optimal approximation of continuous functions* | [doi](https://doi.org/10.1134/S0001434612010038) | Fewest dyadic intervals for a given error |
@@ -64,13 +63,8 @@ The two by Grund, Hall and Marron (1994) and Mammen (1990) matter most.
 | Wittich, Kempe, Winkler and Liebscher (2008), *Complexity penalized least squares estimators: analytical results* | [doi](https://doi.org/10.1002/mana.200510627) | Any result on the jumps of pure noise |
 | Cohen, Daubechies, Guleryuz and Orchard (2002), *On the importance of combining wavelet-based nonlinear approximation with coding strategies* | [doi](https://doi.org/10.1109/TIT.2002.1013132) | The logarithm for saying where the pieces are |
 | Plaskota (2018), *On linear versus nonlinear approximation in the average case setting* | [doi](https://doi.org/10.1007/978-3-319-72456-0_46) | What is known on free knots for random functions |
-| Ferger and Venz (2017), *Density estimation via best $L^2$-approximation on classes of step functions* | [doi](https://doi.org/10.14736/kyb-2017-2-0198) | Best step functions from a sample |
 | Hall, Kerkyacharian and Picard (1999), *A note on the wavelet oracle* | [doi](https://doi.org/10.1016/S0167-7152%2898%2900282-X) | What the oracle means |
-| Wu and Zhou (2013), *Model selection and sharp asymptotic minimaxity* | [doi](https://doi.org/10.1007/s00440-012-0424-5) | Exact constants for model selection |
 | Jones (1995), *On two recent papers of Y. Kanazawa* | [doi](https://doi.org/10.1016/0167-7152%2894%2900183-9) | To cite Kanazawa (1993) correctly |
 | Chiu and Marron (1990), *The negative correlations between data-determined bandwidths and the optimal bandwidth* | [doi](https://doi.org/10.1016/0167-7152%2890%2990014-X) | Kernels: do the usual scores lean the wrong way there too? |
 | Hall (1987), *Cross-validation and the smoothing of orthogonal series density estimators* | [doi](https://doi.org/10.1016/0047-259X%2887%2990001-7) | Cross-validation over a discrete index |
-| Kneip (1994), *Ordered linear smoothers* | [doi](https://doi.org/10.1214/aos/1176325498), free | Known only through another paper |
 | Scott and Terrell (1987), *Biased and unbiased cross-validation in density estimation* | [doi](https://doi.org/10.1080/01621459.1987.10478550) | The source of a rule in our table |
-| Kou (2003), *On the efficiency of selection criteria in spline regression* | [doi](https://doi.org/10.1007/s00440-003-0277-z) | Compares rules |
-| Girard (1998), *Asymptotic comparison of (partial) cross-validation, GCV and randomized GCV in nonparametric regression* | [doi](https://doi.org/10.1214/aos/1030563988), free | Ranks rules by their distance to hindsight |
