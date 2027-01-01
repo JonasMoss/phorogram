@@ -72,11 +72,62 @@ $$\sum b_I^{2/3}\le\Bigl(\sum\omega_I^{\,p}|I|^{1-p}\Bigr)^{\frac2{3p}}\Bigl(\su
 
 So "$V_p<\infty$ for some $p>\frac23$" is a simple class that should be large enough for all practical use. Panel 2 has some examples. For the zigzag with ratio $\rho$, level $k$ adds $4^k2^{-pk}\rho^{(1-p)k}$. This stays bounded for $p\le\frac23$ if $\rho=\frac1{16}$ and for $p\le\frac12$ if $\rho=\frac18$. One family can mix levels, and this matters at the border: for $\rho=\frac1{16}$ we have $V_{2/3}<\infty$, but for $\rho=\frac18$ we have $V_p<\infty$ only for $p<\frac12$ ([review](../reviews/rule-for-rough-densities.md#the-zigzag-at-the-border)).
 
+## What the spaces are like
+
+**Paper**, no second agent has checked this section. Write $|f|_p=V_p(f)^{1/p}$. Since $\omega_I^{\,p}|I|^{1-p}=(\omega_I/|I|)^p|I|$, this is the $L^p$ norm of a slope, taken over the worst partition. So $|f|_p$ grows with $p$ on $[0,1]$. Functions that differ by a constant are the same here.
+
+| $p$ | Space | Type |
+|:--|:--|:--|
+| $p>1$ | The Sobolev space $W^{1,p}$ | Banach, reflexive, separable. A Hilbert space for $p=2$ |
+| $p=1$ | Bounded variation | Banach, not separable |
+| $p<1$ | Brudnyi's spaces | Quasi-Banach. Not locally convex, so neither Banach nor Fréchet |
+
+* *$p>1$.* This is the proof above for $p=2$. The broken line through the means has $\int|g_h'|^p\le c_pV_p$, and $L^p$ is reflexive. Conversely $\omega_I\le\int_I|f'|\le|I|^{1-1/p}(\int_I|f'|^p)^{1/p}$.
+* *$p<1$.* $\omega_I$ is a seminorm and $t\mapsto t^p$ is subadditive, so $V_p(f+g)\le V_p(f)+V_p(g)$. So $V_p(f-g)$ is a metric. It is complete: $V_p$ controls the $L^2$ norm and does not jump up under limits in $L^2$.
+* *Not convex.* Take $N$ disjoint bumps of width $\frac1N$ and height $N^{(1-p)/p}$. Each has $V_p$ of order $1$, but their average has $V_p$ of order $N^{1-p}$.
+* *Why $\frac23$.* The unit ball is compact in $L^2$ exactly for $p>\frac23$. Above the border this is the count of intervals in the next section. At the border a spike of width $w$ and height $w^{-1/2}$ has $V_{2/3}$ of order $1$ and $L^2$ norm $1$ for every $w$. So $\frac23$ is the critical Sobolev exponent: $\frac1p=1+\frac12$, with one derivative and the $L^2$ loss.
+
+## Minimax rates
+
+**Paper**, no second agent has checked this section. Let $\mathcal F_p(v)$ be the densities on $[0,1]$ with $f\le M$ and $V_p(f)\le v$. Constants depend on $p$, $v$ and $M$.
+
+| $p$ | All estimators | Best bins in hindsight | Equal bins, one width for the class |
+|:--|:--|:--|:--|
+| $2$ | $n^{-2/3}$ | $n^{-2/3}$ | $n^{-2/3}$ |
+| $1\le p\le2$ | $n^{-2/3}$ | $n^{-2/3}$ | $n^{-(3p-2)/(4p-2)}$ |
+| $\frac23<p\le1$ | $n^{-2/3}$ | $n^{-2/3}$ | $n^{-p/(p+1)}$ |
+| $\frac23$ | $(\log n/n)^{2/3}$ | $n^{-2/3}$ | $n^{-2/5}$ |
+| $p<\frac23$ | $n^{-p}$ | $n^{-p}$ | $n^{-p/(p+1)}$ |
+
+The first estimate of [our rule](rule-for-rough-densities.md#3-the-first-estimate) has the rate of the first column for every $p$, without knowing $p$, $v$ or $M$. For $p>\frac23$ its risk is at most
+$$C_p\,(M|f|_p)^{2/3}n^{-2/3}+C\,\frac{M\log n}n,$$
+and $(M|f|_p)^{2/3}$ has the right size in $|f|_p$. So the price of not knowing where $f$ is rough is a logarithm at $p=\frac23$ and only a constant factor elsewhere.
+
+*Upper bounds.* Halve $I$ as long as $b_I^2>\lambda$. Let $N_j$ intervals of length $2^{-j}$ be halved. Then
+$$N_j\le\min\bigl(2^j,\ v\,\lambda^{-p/2}\,2^{-j(3p/2-1)}\bigr),$$
+and $N_j=0$ if $2^{-j}<\lambda/M^2$. The tree has $|T|=1+\sum_jN_j$ pieces, and the risk is at most $800\{e+(|T|+s)\frac Mm\}$, where $e$ is the sum of $b_I^2$ over the pieces.
+
+* $p>\frac23$: take $\lambda=\frac Mm$. The two bounds meet at $2^j=v^{2/(3p)}\lambda^{-1/3}$ and fall off geometrically on both sides. So $|T|\le1+C_pv^{2/(3p)}\lambda^{-1/3}$ and $e\le\lambda|T|$. Here $C_p$ grows like $(p-\frac23)^{-1}$.
+* $p=\frac23$: each of about $\log n$ levels can have $v\lambda^{-1/3}$ intervals. Also $e\le\lambda^{2/3}v$. Take $\lambda=\frac{\log n}n$.
+* $p<\frac23$: the sum is dominated by the shortest intervals, so $|T|\le C\lambda^{p-1}$. As $|I|\ge b_I^2/M^2$, also $e\le C\lambda^p$. Take $\lambda=\frac1n$.
+
+*Lower bounds.*
+
+* $p>\frac23$: a density with slopes at most $L$ has $V_p\le L^p$. The usual $n^{1/3}$ bumps with unknown signs have risk $cL^{2/3}n^{-2/3}$. Take $L=v^{1/p}$.
+* $p=\frac23$: about $(n/\log n)^{1/3}$ spikes of height $1$ and width $c\log n/n$ at unknown places, far apart.
+* $p<\frac23$: now it is best to put the spikes side by side. On one stretch of length $cw^p$, with $w=\frac cn$, let $f$ be $1\pm\frac12$ on neighbouring cells of length $w$, and choose the order of each pair at random. Families of intervals of length $L\ge w$ have sum at most about $w^pL^{-p}\le1$. Each pair is unknown after $n$ observations, so the risk is of order $w^p$.
+
+*Best bins.* They beat the rules, and the greedy cut of statement 1 above gives the same rates without the logarithm. The stretches above also give the lower bounds, as each piece costs $\frac1n$ or its bias.
+
+*Equal bins of width $h$.* $\sum b_I^2=h\sum\omega_I^2$. For $p\le1$ use $\omega_I^2\le M^{2-p}\omega_I^p$, for $p\ge1$ use $\sum\omega_I^2\le(\sum\omega_I^p)^{2/p}$. This gives $h^p$ and $h^{3-2/p}$. Jumps in about $h^{p-1}$ bins, and one steep rise in one bin, show that the worst case is not better.
+
+**Earlier work.** For $p\ge1$ the rate $n^{-2/3}$ for all estimators and a slower one for linear estimators are classical (Nemirovski; [Donoho, Johnstone, Kerkyacharian and Picard 1996](https://doi.org/10.1214/aos/1032894451)). We have not searched for $p<1$. The sharp minimax constant is known to us only for $p=2$ (Pinsker), for all estimators.
+
 ## Goal: CJ
 
 * **No minimax theorem is needed for the constant.** No histogram beats the best histogram. So a rule with limit $CJ$ is optimal among histograms, to the order $n^{-2/3}$, at every single density of the class. Where $J=0$ this only says that its loss is $o(n^{-2/3})$, and the best bins can be much better. It is a statement for each density, so it neither contains nor follows from a minimax theorem, which needs uniform bounds.
 * **The limit cannot be uniform over a class like $V_p\le v$.** Take a staircase with $n^{1/3}$ steps, which changes with $n$. It has $J=0$ and loss of order $n^{-2/3}$. This already happens for bounded variation, so for every $p\le1$. For $p>1$ let the slope alternate between $0$ and $2$ on pieces much shorter than $n^{-1/3}$. Then $J$ stays below its value for the line with slope $1$, but the loss is that of the line. Uniform limits need sets of densities on which the approximation by lines is uniform.
-* **At $p=\frac23$ a rule pays a logarithm in the worst case, the best bins do not.** Put about $(n/\log n)^{1/3}$ spikes of height 1 and width $c\log n/n$ at unknown places. Their $V$ is bounded, and no estimator finds them if $c$ is small. So the worst case over $V\le v$ is at least of order $(\log n/n)^{2/3}$. By 1, the best bins have $n^{-2/3}$ uniformly. For $\frac23<p\le1$ there is room for fewer spikes of height 1, and their loss is of order $(\log n/n)^p$, which is smaller than $n^{-2/3}$. This is only an explanation: lower spikes were not ruled out here, so it does not prove a uniform rate for $p>\frac23$.
+* **At $p=\frac23$ a rule pays a logarithm in the worst case, the best bins do not.** For $p>\frac23$ nobody pays one, see [minimax rates](#minimax-rates).
 * **Largest class.** (A) and $V<\infty$ are sufficient. Whether they are necessary is open. A weaker condition, only on the bins cut in the proof of 1, may be the exact one.
 * **The logarithm also hurts at a single density.** For every rule there is one density with (A) and $J=0$ for which the loss times $n^{2/3}$ is unbounded ([Theorem 3](rule-for-rough-densities.md#5-no-rule-at-the-border)).
 
