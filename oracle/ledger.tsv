@@ -43,8 +43,8 @@ regular	proof	oracle/note/regular-grid.tex	810	0
 regular	proof	oracle/notes/regular-eight-exact.md	2936	0
 regular	proof	oracle/notes/regular-exact-line.md	6374	8
 regular	proof	oracle/notes/regular-exact.md	3618	4
-regular	proof	oracle/notes/regular-formula-line.md	6969	2
-regular	proof	oracle/notes/regular-formula.md	3779	1
+regular	proof	oracle/notes/regular-formula-line.md	5336	2
+regular	proof	oracle/notes/regular-formula.md	2806	1
 regular	proof	oracle/notes/regular-ranking.md	10427	2
 regular	proof	oracle/lean/RegularSecond/AIC/LogExpansion.lean	500	0
 regular	proof	oracle/lean/RegularSecond/AIC/Mixing.lean	973	0

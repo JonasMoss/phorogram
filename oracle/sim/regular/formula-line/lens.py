@@ -1,4 +1,4 @@
-# Deterministic checks of the two-lens construction (section 8.3 of notes/regular-formula-line.md).
+# Deterministic checks of the two-lens construction (section 8.3 of notes/regular-formula-line.md at commit cfc6952c).
 # (a) the profile: sup_u[g1(u)+g2(u+w)] = T(w) on |w|<=1/8 and <= T(w) elsewhere.
 # (b) exact risk of grids with free origin on R, triangle base density, N=1e4: least risk over the origin as a function of 1/h.
 import numpy as np
