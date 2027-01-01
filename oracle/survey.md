@@ -352,7 +352,71 @@ This section rests on a [literature check](../literature/bins-and-penalties.md#e
 
 ## 7. What the best histogram looks like
 
-Not yet written.
+**How many bins does the best histogram have, and what is in them?** We are back with the truth of [section 3](#3-the-truth-picks), which knows $f$ and the sample. For $\frac12+x$ and $n=10^6$ the best number of equal bins is $55$. The best histogram of all has about $5000$ bins,
+and most of them hold a handful of observations.
+
+A best partition need not exist, because an edge may want to be just before or just after an observation. So we look at partitions whose loss is almost the least, and count their occupied bins.
+
+**Theorem 7.1 (number and contents)** (**Lean**, [`oracle_count_ae`](lean/AlmostSure/FinalMain.lean) and [`oracle_contents_ae`](lean/AlmostSure/FinalMain.lean)). *Let $f\in H^1[0,1]$ be a density. Almost surely the following holds for all sequences of partitions with loss within $\tau_n$ of the
+least, where $n^{7/3}\tau_n\to0$. The number $m$ of occupied bins has*
+$$
+\frac m{n^{2/3}}\;\to\;\kappa\int_0^1(f|f'|)^{1/3}dx ,
+$$
+*where $\kappa>0$ is the same for all $f$. If $f$ is not uniform, the share of occupied bins with exactly $k$ observations tends to $e^{-k}k^{k-1}/k!$ for $k=1,2,\dots$*
+
+Simulations give $\kappa=0.52\pm0.04$ (**Simulation**). So for our density the formula has about $51$ bins at $n=1000$, five per natural length, and about $5150$ at $n=10^6$. The shares do not depend on $f$: $37$ percent of the bins hold one observation, $14$ percent two,
+$7$ percent three. This is the *Borel law*. It is the law of the size of a family tree in which each member has a Poisson number of children with mean one, and its mean is infinite. So most bins are tiny, but most observations are in large bins.
+
+### Why so many, and why so small
+
+The distribution function of a histogram is made of straight pieces, and it meets the empirical one at every edge. At a small scale the best fit is nearly one straight line. The empirical distribution function wanders around
+this line and crosses it again and again. At a crossing one can cut almost for nothing: the slope of the line stays the same, so the cut adds no noise, and shorter bins have less bias.
+
+Crossings come in clusters, like the zeros of a random walk. Take the natural length as one. Then there are about $x^{-1/2}$ gaps longer than $x$. A natural length holds $N$ observations, with $N$ of order $n^{2/3}$, so
+the shortest gap is about $1/N$. This gives about $\sqrt N$ bins, which is of order $n^{1/3}$. There are of order $n^{1/3}$ natural lengths, and the product is $n^{2/3}$.
+
+**They are not needed.** Cutting a gap of length $x$ saves a bias of order $x^3$, which is next to nothing for short gaps. In section 3, two bins per natural length were within about one percent of the least loss. That is $20$ bins at $n=1000$, not $51$. In general, let
+$f\in H^1[0,1]$ be positive and not uniform, and $n^{2/3}\tau_n\to0$ with $\tau_n>0$. The least number of bins with a loss within $\tau_n$ of the least is of order $\min\{(n/\tau_n)^{1/5},n^{2/3}\}$ in probability (**Lean**, [`needed_small_order`](lean/Tolerance/Order.lean)).
+
+So the number of bins says little about the quality of a histogram. A rule with a pilot can have the same number and the same contents as the truth, to first order (**Lean**, [`one_rule`](lean/Survey/OneRule.lean)). Another reaches the same risk on a grid of at most $2\sqrt n$ cells (**Lean**, [`linear_time`](lean/Survey/Attainment.lean), [`square_bound`](lean/LinearTime/Work.lean)).
+
+### How much the number varies
+
+**Theorem 7.2 (normal limit)** (**Lean**, [`named_normalLimit`](lean/TameBins/NormalPlainNamed.lean)). *Let $f$ be a normal, Cauchy, exponential or Gamma density, or a Beta density that is not uniform. Let $m$ be the least number of occupied bins of partitions with loss arbitrarily close to the least, or the greatest. Then*
+$$
+\frac{m-\mathbb Em}{\sqrt n}\;\to\;N(0,v)\quad\text{in law},
+$$
+*with one $v>0$ for all these densities.*
+
+Simulations give $v=0.375\pm0.015$ (**Simulation**), so the standard deviation is about $610$ at $n=10^6$.
+
+*Idea.* In one natural length the number of bins has a size of order $\sqrt N$ and varies by as much, so its variance is of order $N$. Distant natural lengths are nearly independent, so the variances add up. But the sum of all $N$ is $n$, the whole sample. This is why $f$ drops out. The limit
+is not true for every smooth density. There are smooth densities, constant on no interval, for which the variance divided by $n$ has no limit (**Lean**, [`noVarianceLimit`](lean/TwoNormal/NoLimit.lean)).
+
+### Flat pieces
+
+Where $f$ is constant, the natural length is infinite and one bin is enough. But the empirical distribution function still crosses the line, and a cut at a crossing costs nothing and gains nothing. So there are ties. For the uniform density the least number of bins is $1$. The greatest
+has mean about $\sqrt{\pi n/2}$ (**Lean**, [`uniform_oracle_mean_tendsto`](lean/StepCounts/Asymptotics.lean)), which is $40$ at $n=1000$. All these partitions give the same histogram, the flat one.
+
+More generally, if $f$ is positive with two continuous derivatives on $[0,1]$, flat pieces allowed, then all best partitions give the same function, with probability at least $1-Ce^{-cn^{1/6}}$ for some $c,C>0$ that depend on $f$ (**Lean**, [`one_histogram`](lean/OneFunction/Main.lean)).
+
+### Edges on a grid
+
+Programs search a grid. Then the crossings are missed by a little, and the shortest bins no longer pay.
+
+**Theorem 7.3 (grids)** (**Lean**, [`grid_count_full`](lean/GridH1/FullCount.lean)). *Let $f\in H^1[0,1]$ be a positive density that is not uniform. Let $m_M$ be the least number of occupied bins of a best partition with edges at multiples of $1/M$. There are $c,C>0$ such that for all large $n$ and all $M\ge1$ at once $\mathbb Em_M$ is
+between $c$ and $C$ times*
+$$
+\min\bigl\{M,\;n^{4/15}M^{1/5},\;n^{2/3}\bigr\}.
+$$
+
+A coarse grid, with $M$ up to order $n^{1/3}$, is mostly used up. A very fine one, with $M$ of order $n^2$ or more, limits the order no longer. In between the number grows very slowly, like the fifth root of $M$.
+
+*Idea.* A cut that misses the line by $y$ next to a gap $x$ costs noise $y^2/x$. The gap is worth $x^3$, so the miss may be at most $x^2$. The path in the gap has size $\sqrt x$, so a grid point is good enough with probability about $x^{3/2}$. With $r$ grid points per natural length the gap has $rx$ of them, so it needs $rx\cdot x^{3/2}\ge1$. The shortest useful gap is then $r^{-2/5}$, and there are about
+$r^{1/5}$ bins per natural length.
+
+*Earlier work.* The Borel law and the count of crossings belong to classical probability. The [entry](entries/best-partition.md) has the sources, the laws for heavy tails, the normal limit with flat pieces, and what is open. For the number of bins of this oracle the [literature check](../literature/irregular-count/README.md) found nothing earlier. It
+was a limited search.
 
 ## 8. Where the picture ends
 
