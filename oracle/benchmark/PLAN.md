@@ -1,157 +1,204 @@
 # Plan: a benchmark set of densities
 
-**Status: first draft, 1 January 2027, written by an AI agent. Not yet reviewed. No human has read this. Nothing is implemented.**
+**Status: second draft, 2 January 2027, written by an AI agent. Three AI agents reviewed the first draft (mathematics, design, numerics). No human has read this. Nothing is implemented.**
 
 ## What it is for
 
-A large set of densities that covers the ground where this project has theorems, with exact tags for each density. The paired study of all rules (F1 in [THREADS.md](../../THREADS.md)) will run on it, and so can any later simulation here. This plan is about the densities only. It does not choose rules to compare.
+A large set of densities with exact tags, which covers the ground where this project has theorems. The paired study of all rules (F1 in [THREADS.md](../../THREADS.md)) will run on it, and so can any later simulation here. This plan is about densities only. It does not choose the rules to compare.
 
 Decided by Jonas:
 
 * The loss is $\int(H-f)^2$ only.
 * The domains are $[0,1]$, $[0,\infty)$ and $\mathbb R$. Rules that do not know the domain may be run too.
-* The set is big. It keeps to classes that we cover with some result.
-* It is designed for its purpose. It does not extend or contain the sets of Marron and Wand, Jones and Henderson, or anyone else. No density gets in because it is in another set.
+* The set is big, below 1000. It keeps to classes that we cover with some result.
+* Densities have tags for the problems they serve. There are no small, medium and full versions.
+* It is designed for its purpose. It does not extend or contain the sets of Marron and Wand, Jones and Henderson, or anyone else.
 
-**Why not a list from the literature?** The 15 mixtures of Marron and Wand are all analytic with normal tails. They have no jump, pole, flat piece or heavy tail. So most of our theorems cannot show on them, and we cannot say what an average over them means.
+## Principles
 
-## Three principles
+1. **Every density earns its place by what it tests.** Its entry names the reason. Being well known is not a reason.
+2. **Tags are proved or computed, never judged by eye.**
+3. **Each problem is an experiment.** One thing moves, and the rest is held as still as possible.
+4. **The set is frozen before any rule is run on it.**
 
-1. **Every density earns its place by what it tests**: it fills a cell of the design in the tag space, or it is one step on a dial. Its entry names that reason. Being well known is not a reason.
-2. **Tags are proved or computed, never judged by eye.** A class tag follows from how the density is built. A number is computed to a stated accuracy in two ways.
-3. **Coverage is checked by a program.** Each theorem of the survey becomes a condition on the tags. Each density must meet the condition of at least one theorem, and each theorem must be met by at least eight densities in at least two families.
+## 1. Tags of a density
 
-## Tags
+**Tags belong to a density together with a declared domain.** On $[0,\infty)$ the exponential density is smooth, and on $\mathbb R$ it has a jump.
 
-### A. Class tags, exact
+### Rough points
 
-| Tag | Values | Matters for |
+The basic data of a density are its special points. On each side of such a point $x_0$ it behaves like $c_0+c|x-x_0|^e$. We store $x_0$, the side, $e$, $c$, and whether $c_0=0$. A pole of order $\beta$ has $e=-\beta$, a kink $e=1$, a smooth peak $e=2$. A jump is stored as such. Everything in this table follows by rule, if there are finitely many such points and $f$ is $C^2$ elsewhere, on a bounded domain.
+
+| Property | Holds if |
+|:--|:--|
+| $f\in L^2$ | all $e>-\frac12$ |
+| $J<\infty$ | all $e>-\frac14$ |
+| Bounded variation | no pole |
+| $f\in H^1$ | no jump, and all $e>\frac12$ |
+| Condition (S) of [Theorem 6.1](../survey.md#equal-bins-aic-and-hindsight) | no jump, and all $e\ge1$ |
+
+### Roughness
+
+Let $p^*=\sup\{p:V_p(f^2)<\infty\}$, see [the entry](../entries/roughness.md#setting). On unbounded domains it is taken over bounded intervals. Each point gives a value, and the least one counts:
+
+| Point | $p^*$ | Is $V_{p^*}$ finite? |
 |:--|:--|:--|
-| Domain | $[0,1]$, $[0,\infty)$, $\mathbb R$ | which limit theorem |
-| Rough points | list of (place, side, exponent, does $f$ vanish there) | all below |
-| Roughness $p^*=\sup\{p:V_p(f^2)<\infty\}$ | $(\frac12,\infty]$ | rates, [Theorem 8.1](../survey.md#six-limits) |
-| $f\in H^1$, bounded variation, $C^1$, $C^2$, tame | yes or no | hypotheses |
-| Lower bound $f\ge\varepsilon$ | yes or no | AIC |
-| Largest pole order $\beta$ | $[0,\frac12)$ | the rate if $\beta\ge\frac14$ |
-| Jumps, kinks, cusps | numbers | equal bins, trees |
-| Stationary points, mass on flat pieces | number, share | prices, ties |
-| Turns | number of monotone pieces | taut string |
-| Tail | none, exponential, power $a$ for $x^{-1-a}$ | number of bins |
-| Place of rough points | dyadic, rational, other | trees, [Theorem 11](../entries/roughness.md#a-floor-by-the-crowd) |
+| Cusp $c_0+c\lvert x\rvert^e$, $0<e<1$, $c_0>0$ | $\frac1{1-e}$ | no |
+| Zero $\lvert x\rvert^e$, $0<e<\frac12$ | $\frac1{1-2e}$ | no |
+| Jump | $1$ | yes |
+| Pole of order $0<\beta<\frac14$ | $\frac1{1+2\beta}$ | no |
+| Pole of order $\beta\ge\frac14$ | none: $\int f^4=\infty$, so $V_p(f^2)=\infty$ for every $p$ | |
+| Endless wiggles $x^b\sin x^{-a}$ on a positive background, $a>b\ge0$ | $\frac1{1+a-b}$ | |
+| Anything smoother | $\infty$ | |
 
-If $f^2$ behaves like $c_1+c_2|x|^s$ at a point with $0\ne s<1$, or jumps there ($s=0$), this point gives $p^*=\frac1{1-s}$. The least value over all points counts. Here $s$ is the exponent $e$ of $f$ where $f>0$, $s=2e$ where $f$ vanishes, and $s=-2\beta$ at a pole. So
+$p^*$ does not decide $H^1$: $x^{0.4}$ has $p^*=5$ and is not in $H^1$.
 
-| | $s$ | $p^*$ |
+### Numbers from the natural length
+
+Let $\theta=(f'^2/f)^{1/3}$, so the natural length is $\ell=\theta^{-1}n^{-1/3}$ ([survey](../survey.md#1-the-natural-length)).
+
+| Number | Formula | Why |
 |:--|:--|:--|
-| Cusp $1+\lvert x\rvert^{0.3}$ | $0.3$ | $\frac{10}7$ |
-| Zero $\sqrt x$ | $1$ | $\infty$, though $f\notin H^1$ |
-| Jump | $0$ | $1$ |
-| Pole $x^{-\beta}$ | $-2\beta$ | $\frac1{1+2\beta}$, and $\frac23$ at $\beta=\frac14$ |
+| $J$ | $\int\theta f$ | the loss is $CJn^{-2/3}$ |
+| $\Theta$ | $\int\theta$ | $S_n=\Theta n^{1/3}$ is the number of natural lengths |
+| $F$ | $\frac{(\int f'^2)^{1/3}}J=\frac{\lVert\theta(X)\rVert_3}{\lVert\theta(X)\rVert_1}$, $X\sim f$ | the limiting price of equal bins |
+| Profile | quantiles of $\log\theta$ under the weight $\theta f$, minus their median | where the unevenness comes from |
+| $q$ | $P(f'(X)=0)$ | flat mass. $F\ge(1-q)^{-2/3}$ |
+| $u$ | $\int ff'^2/(\int f'^2\int f^2)$ | the constant of cross-validation, [Theorem 6.2](../survey.md#equal-bins-aic-and-hindsight) |
+| $K$ | $\int\lvert f'\rvert^{2/3}$ | few bins (Theorem 2.2) and close pairs (Theorem 8.6) |
+| $B$ | $\int(f\lvert f'\rvert)^{1/3}$ | the number of bins, [Theorem 7.1](../survey.md#7-what-the-best-histogram-looks-like) |
+| $M_n$ | $\int\min\{f^2,n^{-2/3}(f\lvert f'\rvert)^{2/3}\}$ | the order of the loss when $J=\infty$ |
 
-### B. Numbers from the natural length
+* *Units.* If $x$ is rescaled by $\sigma$, then $F$, $\Theta$, $q$, $u$ and the profile stay, and $J$ becomes $J/\sigma$.
+* *$F=1$* exactly if $|(\sqrt f)'|$ is constant where $f>0$, as for $3x^2$ and for $12(x-\frac12)^2$.
+* *When not defined.* $\int f'^2=\infty$ if $f\notin H^1$, and then $F=\infty$. If $J$ is $0$ or $\infty$, then $F$ and the profile are `NA`, with the reason. Whether a number is finite is decided by the rough points, never by numerical integration.
 
-The natural length is $\ell(x)=\bigl(\frac f{nf'^2}\bigr)^{1/3}=\frac{1}{\theta(x)n^{1/3}}$ with $\theta=(f'^2/f)^{1/3}$ ([survey, section 1](../survey.md#1-the-natural-length)). It can be computed for every density in the set, almost everywhere. Everything to first order is a functional of it.
+### Other tags
 
-| Number | Formula | Meaning |
-|:--|:--|:--|
-| $J$ | $\int\theta f$ | the loss of the best histogram is $CJn^{-2/3}$ |
-| $\Theta$ | $\int\theta$ | there are $\Theta n^{1/3}$ natural lengths |
-| $F$ | $\frac{(\int f'^2)^{1/3}}J=\frac{\lVert\theta(X)\rVert_3}{\lVert\theta(X)\rVert_1}$, $X\sim f$ | the price of equal bins. It is $1$ exactly if $\theta$ is constant, that is, if $\sqrt f$ is linear |
-| Profile | the quantiles of $\log\theta$, weighted by $\theta f$ | how much the natural length varies where the loss is |
-| $N(x)$ | $nf\ell=(n^2f^4/f'^2)^{1/3}$ | expected observations in one natural length |
+$\min f$. Changes of direction (turns). Number of jumps, and of isolated zeros of $f'$ with their order. Tame or not. Place of each rough point: dyadic, other rational, other. On unbounded domains the tail: power $a$ for $x^{-1-a}$, exponential, or between (log-normal). The value of $f$ at the ends of the domain.
 
-$F$ and the profile do not change if $x$ is rescaled. $J$ and $\Theta$ must be read per unit of length.
+### Curves over $n$
 
-### C. Numbers for a real sample size
+For $n=10^2,10^{2.5},\dots,10^6$ we store
 
-The limit says nothing about a given $n$ (open problem 8 of the survey). Two numbers say when it starts.
+* **$V_n$**: the least mean loss over partitions fixed before the data. No simulation is needed.
+* **$E_n$**: the same for equal bins. On $[0,1]$ it is the least over $K$ of the mean over $K\le k\le1.2K$ bins. On $\mathbb R$ it is the mean over 16 origins, and on $[0,\infty)$ the origin is $0$. The reason for the means is jumps: single values of $k$ hit them by luck. The least over single $k$ is stored too.
+* **The ratio of $V_n$ to its limit**: $0.8255Jn^{-2/3}$ if $0<J<\infty$. If $J=\infty$ the ratio to $M_n$, and if $f$ is a step function $V_n$ itself.
+* **The onset**: the least listed $n$ from which on all listed ratios are within 20 percent of $1$, or "$>10^6$".
 
-* **Resolved share.** The local model needs that one natural length holds many observations, and that $f$ is nearly a line over it. Let $\kappa(x)=\ell(x)\,|f''|/|f'|$. The share of $J$ that comes from the $x$ with $N(x)\ge10$ and $\kappa(x)\le1$ is computed for each $n$.
-* **Onset.** Let $V_n$ be the least mean loss over partitions fixed before the data. It can be computed without simulation, by dynamic programming with edges on a fine grid. The onset $n_0$ is the least $n$ from which on $V_n$ stays within 20 percent of $0.8255\,Jn^{-2/3}$.
+$E_n/V_n$ is the price of equal bins at $n$, and $F$ is its limit. They can differ much: a spike with mass $0.001$ and width $10^{-4}$ has $F=31$ and $E_n/V_n=1.0$ at $n=1000$ (one reviewer's number).
 
-Also $V_n$ and the least mean loss $E_n$ of equal bins are stored for $n=10^2,10^{2.5},\dots,10^6$. So the real price of equal bins at $n$, $E_n/V_n$, stands beside its limit $F$.
+**A gap in our theory.** For partitions fixed before the data, the limit $0.8255J$ is proved on $[0,1]$ only. On $[0,\infty)$ and $\mathbb R$ we have the limit for the best partition of the sample, but this one is a **Conjecture** until someone writes the proof. It should be short.
 
-## The densities
+## 2. Problems
 
-All are mixtures of a few parts with closed forms for $f$, $f'$ and the distribution function. So the loss of any histogram is exact, and sampling is exact up to rounding.
+Each problem has a **card**: the factor, its levels (at least five), what is held fixed and how well, at least two families where the theory allows, a control, the range of $n$, and the expected result with its theorem. A program prints how all other tags move along the factor.
 
-### Dials on $[0,1]$
+**Membership.** One row per density and problem: the role (*series*, *control* or *composite*), the name of the series, and the value of the factor. The rule below is necessary, and a test checks it on every row. It does not pull densities in by itself.
 
-| Family | Dial | Tests |
-|:--|:--|:--|
-| Uniform and steps | number, place and size of the steps | $J=0$, ties, flat pieces |
-| Slope $1+b(x-\frac12)$ | $b$ from $0.1$ to $2$ | weak trends |
-| Powers $ax^{a-1}$ | $a$ from $1.1$ to $10$ | zeros, $F=1$ at $a=3$ |
-| Beta | $(a,b)$ | both ends at once |
-| Cut normal and exponential | width | concentration |
-| Slope plus jump | size, place, number | bounded variation |
-| Cusps up and down, kinks | exponent, place | $1<p^*<\infty$ |
-| Poles | $\beta=0.05,\dots,0.45$; at $0$, $\frac13$, $\frac1{\sqrt2}$; one or two sides; share of the mass | $p^*<1$, rates |
-| Spike on a slope | mass and width, each over three decades | $F$ and the onset |
-| Waves $1+a\sin2\pi kx$ | $k$ to $32$, $a$ | turns |
-| Bumps with widths $2^{-k}$ | number | unequal scales |
-| Endless zigzags at a point | $p^*$ between $\frac23$ and $2$ | not tame |
-| Plateaus with ramps | share of flat mass | flat pieces |
+| Problem | Factor | Rule | Expected |
+|:--|:--|:--|:--|
+| `equal-vs-free` | $F$ from $1$ to $30$ | $H^1$, $J>0$, $q=0$. Two families: a spike, and a monotone smooth step | equal bins lose the factor $F$ |
+| `onset` | $S_n$ at $n=1000$, from $1$ to $300$ | $H^1$, $F$ near $1.1$. Includes nearly uniform densities | the limit fails for $S_n\lesssim3$ |
+| `constants` | different shapes | $H^1$, onset at most $10^4$ | $0.22$, $0.664$, $0.8255$ times $J$ |
+| `equal-choice` | $u$, as far as it can move | $H^1$, (S), $J>0$. Near misses: (S) fails, or $\min f=0$ | AIC and cross-validation lose to hindsight |
+| `poles` | $\beta$ from $0.05$ to $0.45$, with $\frac14$ | one pole at a fixed place. Arms: one or two sides | rates of [Theorem 8.3](../survey.md#six-limits). Equal bins lose half the exponent for $\beta\ge\frac14$ |
+| `roughness` | $p^*$ | matched $V_n$ at $n=10^4$. Cusps, zeros, jumps, poles, wiggles | the limit for $p^*>\frac23$, equal bins lose the rate if not in $H^1$ |
+| `jumps` | size and number | at least one jump, Lipschitz elsewhere | free bins do not notice, equal bins do |
+| `flat` | $q$ from $0$ to $1$ | $q>0$. Arm $q=1$: $J=0$, losses and not ratios | false cuts |
+| `stationary` | order of the zero of $f'$ | $H^1$, $q=0$, $f>0$ there. Inflections and peaks apart | prices per bin |
+| `turns` | natural lengths per monotone piece | $H^1$, at least 2 turns | the taut string loses at each turn |
+| `first-cut` | share of the bias that one cut removes, against two | $H^1$ | greedy and CART: one cut of a centred bump removes almost nothing |
+| `few-cuts` | is the best step function with $k\le5$ pieces unique? | $C^1$, $\min f>0$ | [Theorem 6.3](../survey.md#a-fixed-number-of-fitted-bins), and what happens at ties |
+| `hidden` | bends of $1$ to $10$ natural lengths | $H^1$ | a pilot misses them |
+| `place` | place of one rough point | copies that differ only in the place. Includes a one-sided pole, $\beta>\frac14$, just beside a dyadic point | dyadic trees, and the case [Theorem 11](../entries/roughness.md#a-floor-by-the-crowd) leaves out |
+| `tails` | tail power $a$ | unbounded domain | number of bins |
+| `bin-count` | $B$, and $B=\infty$ | tame, not a step function | order $n^{2/3}$, the [normal limit](../survey.md#how-much-the-number-varies) |
+| `domain` | value of $f$ at the end of the domain | the same $f$ under two declared domains | the price of not knowing the domain |
+| `trap` | a sequence $f_n$ or a pair | see below | no rule does well |
 
-### Dials on $[0,\infty)$ and $\mathbb R$
+**Levels are set by effect, not by parameter.** Equal steps in $\log S_n$ or in $\log(E_n/V_n)$ at a stated $n$. For a local feature, its mass is given in expected observations and its width in natural lengths of the background. The reason: many dials are copies of each other. For $1+b(x-\frac12)$ a smaller $b$ acts like a smaller $n$, and the ratio of $V_n$ to its limit is $0.76$, $0.76$ and $0.74$ for $b=0.1$, $0.2$ and $1$ at $b^2n=100$.
 
-Gamma, Weibull, log-normal, Lomax, log-logistic, Fréchet and half-Cauchy. Normal, Student $t$, Laplace, logistic, Gumbel, generalized normal. Mixtures of two scales (ratio to $1000$), of two places (distance to $1000$), with a spike, a jump or a wave. Here only densities of bounded variation or in $H^1$ have a limit theorem. Gamma densities with a pole are covered by the [law of the number of bins](../survey.md#how-much-the-number-varies) only.
+**No padding.** A density leaves if all its curves are within 5 percent of those of another one with the same problem, unless a theorem needs it.
+
+**Places.** The default place of a feature is $\frac1{\sqrt2}$. At $\frac13$ or a dyadic point equal bins and trees hit it by luck. Such places occur only in `place`, and for poles at the end $0$.
 
 ### Composites
 
-A design that fills the space: pairs and triples of features (pole, jump, cusp, spike, wave, plateau, tail) on one domain, with dials drawn so that the cells of the tag space are filled. Cells: $p^*$ in $\{\infty,(1,\infty),1,(\frac23,1),\le\frac23\}$, $F$ in $\{<1.1,<1.5,<3,\ge3,\infty\}$, turns in $\{0,1,2\text{–}4,\ge5\}$, flat mass in $\{0,\text{some},\text{all}\}$. Impossible cells are listed with a reason.
+Real densities have several features at once. Composites cover every possible *pair* of levels of roughness, $E_n/V_n$ at $n=10^4$, turns per natural length, flat mass, place and tail, each at least twice and in different families. Impossible pairs are listed with the reason. For instance $p^*<2$ forces $F=\infty$, $F<1.5$ forces $q<0.46$, and on $\mathbb R$ every density turns.
 
 ### Traps
 
-Densities that change with $n$, from our lower bounds: $1\pm b_n(x-\frac12)$ ([Theorem 4.4](../survey.md#what-is-impossible)), the densities of Theorem 4.3, and the one where every rule fails at $p=\frac23$. They are kept apart and never enter an average.
+A trap is a separate type, `sequence`. It must be asked for by name and never enters an average.
 
-### A random population
+* *Families* ([Theorems 4.3 and 4.4](../survey.md#what-is-impossible), 8.5): the result is the worst loss over the family. One member proves nothing.
+* *Densities made against a given rule* (at $p=\frac23$): only if they can be constructed for that rule.
 
-A distribution over densities: draw the domain, the number of parts, the parts and their dials. An average over the fixed set depends on who chose it. An average over this population has a meaning, with a visible choice. It uses the same parts and gets the same tags.
+Fixed densities that are strange, such as the heavy tails of Theorem 8.4, are ordinary members with the flag "never averaged".
 
-## Size and problem tags
+## 3. Building blocks
 
-There is no target for the size. A density stays if it tests something the others do not. Anything below 1000 is fine.
+All densities are mixtures of parts with closed forms for $f$, $f'$ and the distribution function.
 
-There is no small or medium version. Instead each density has **problem tags**, and a study takes the subset with the tag of its problem. A density can have several. Each problem tag has one sentence that says what the subset tests, a rule on the tags A to C that decides membership, and the densities in it are chosen so that the thing in question moves and the rest stays as still as possible.
+| Domain | Parts |
+|:--|:--|
+| $[0,1]$ | uniform, steps, piecewise linear, one-sided powers with $e>-\frac12$ on an interval, cusps that point up, raised cosine, waves, smooth (logistic) step, cut normal and exponential |
+| $[0,\infty)$ | Gamma, Weibull, Lomax, log-normal, log-logistic |
+| $\mathbb R$ | normal, Student $t$, Laplace, logistic, generalized normal |
+| Any | the parts of $[0,1]$, moved and rescaled |
 
-| Problem tag | What it tests | Rule, roughly |
-|:--|:--|:--|
-| `equal-vs-free` | what free widths are worth | $F$ from $1$ to $\infty$, smooth otherwise |
-| `h1-limit` | does a rule reach its constant | $H^1$, early onset |
-| `onset` | small samples | fixed $F$, onset from $10^2$ to beyond $10^6$ |
-| `poles` | rates at poles | $\beta$ from $0.05$ to $0.45$ |
-| `roughness` | $p^*$ | all levels of $p^*$ |
-| `jumps` | edges at the right place | bounded variation, not $H^1$ |
-| `flat` | false cuts | flat mass, $J=0$ |
-| `stationary` | prices where $f'=0$ | isolated zeros of $f'$ |
-| `turns` | the taut string | many monotone pieces against natural lengths |
-| `grid-place` | dyadic trees | the same feature at different places |
-| `tails` | unbounded domains, unknown domain | tail power |
-| `bin-count` | the number of bins | the densities of the count theorems and their neighbours |
-| `weak-trend` | nearly uniform | few natural lengths |
-| `trap` | our lower bounds | may change with $n$, never averaged |
+Endless wiggles are cut in the code, at 2000 pieces or at double precision. Their tags are those of the endless density. The entry gives the $n$ up to which the cut changes $V_n$ by less than $10^{-4}$, and $J$ includes the missing tail of the sum.
 
-## Checks
+On $[0,\infty)$ and $\mathbb R$ our limit theorems cover bounded variation and $H^1$. Poles are there only for `bin-count`, where Gamma densities have a theorem.
 
-1. The mass is 1, $f'$ agrees with differences of $f$, and samples agree with the distribution function (Kolmogorov distance, $10^6$ points).
-2. $J$, $R$ and $\Theta$ by two methods, equal to $10^{-3}$, and equal to closed forms where we have them.
-3. Each class tag is derived by rule from the rough points, and tested with numbers: for instance the sum in $V_p$ on finer partitions stays bounded below $p^*$ and grows above it.
-4. $V_n$ on grids of two sizes, and never below the bounds we have.
-5. The coverage table of theorems against densities has no empty row or column.
-6. A second AI agent checks by hand the tags of at least one density from each family.
+## 4. Coverage
 
-## Files
+A program builds the table of theorems against densities from the tags.
 
-`oracle/benchmark/`: `parts.py` (building blocks), `catalogue.py` (the set), `tags.py`, `coverage.py`, `test.py`, `catalogue.tsv` (all tags), a gallery of plots, and `README.md`, which replaces this plan. Python with NumPy and SciPy. An export as tables for other languages.
+* Each density meets the conditions of a theorem that gives a limit or a rate. "Every $f\in L^2$" does not count.
+* Each theorem has densities from two families inside its conditions. For each condition that can fail it has one **near miss** that breaks only that one.
+* Exempt are theorems about one density (8.7), about pure powers (8.3), and about sequences or classes (4.3, 4.4, 8.4, 8.5).
 
-## Order of work
+## 5. Trust
 
-1. Parts and their tests. 2. The $[0,1]$ dials and class tags. 3. Numbers B and C. 4. The other domains. 5. Coverage table, then composites to fill the holes. 6. Problem tags, gallery. 7. Population and traps. 8. Check by a second agent.
+Our own rules will be run on this set, so a reader has reason to be suspicious.
 
-## Left out for now
+1. Version 1.0 has the densities, tags, cards, seeds and list of $n$. It is frozen, with a hash, before any rule is run on it. Until then we look only at $f$, $V_n$ and $E_n$.
+2. Later changes get a new version and a line in a log. Nothing is removed because of a result. Old versions stay runnable.
+3. Each card names a rule that is expected to lose. Each of our own rules is expected to lose somewhere.
+4. A study reports all densities of its problem, and every exclusion. It averages within a series first. It never averages over the whole set, nor raw losses.
+5. Tuning on this set is not allowed.
+6. Conclusions that hang on a threshold, such as the 20 percent in the onset, are also given at half and at double.
+7. The README begins with what favours us: our classes, our loss, and a known domain.
 
-* Rounded data and ties: a property of the data, not of the density. A wrapper can round any sample later.
-* Poles on $[0,\infty)$ and $\mathbb R$ as a topic of its own, densities outside $L^2$, and densities that are not in any class of ours.
-* Smoothness beyond $C^2$: it does not help a histogram.
+**Unknown domain.** Three tracks: the true domain, $\mathbb R$, and the range of the sample. Rules are compared within a track. The price of ignorance is a paired ratio for one rule across tracks. The loss always runs over all of $\mathbb R$.
+
+## 6. Computation
+
+* **Integrals.** Double exponential quadrature between rough points, zeros of $f'$ and a few quantiles of each part. A point near a rough point $c$ is given as $(c,d)$ with $x=c+d$, since $x$ alone loses digits: at $c=\frac1{\sqrt2}$ and $\beta=0.24$ the error of $J$ is 61 percent. Aim: $10^{-6}$, checked against closed forms. Poles with $0.24<\beta<0.25$ are not used.
+* **$V_n$.** A bin with probability $p$ and width $h$ costs $\frac p{nh}-(1+\frac1n)\frac{p^2}h$, and $V_n$ is $\int f^2$ plus the least sum. Dynamic programming over 8000 to 16000 edges, most of them equally spaced in $\int\theta$. Error about $10^{-3}$ with 7 edges per natural length. A test checks $V_n\le E_n$.
+* **Cost.** One reviewer measured below 0.3 seconds per density and $n$, and estimates half an hour for 1000 densities on one core.
+* **Sampling.** A fixed recipe: raw 64-bit integers of PCG64, then the inverse distribution function of a part. NumPy does not promise that its own generators stay the same.
+* **Loss of a histogram.** From $\int f^2$ and the distribution function, over the nonempty bins.
+
+**Checks.** $|F(F^{-1}(u))-u|<10^{-13}$ for each part, and one sampling test. $f'$ against differences. The stored exponent of each rough point against the slope of $\log|f'|$ very near it. Integrals in two ways. $V_n$ on two grids. All of it in under a minute, with a separate program for the full table.
+
+## 7. Files
+
+`oracle/benchmark/`: `parts.py`, `tags.py`, `cards/` (one short page per problem), `catalogue.json` (parts, parameters, weights, so that other languages can read it), `members.tsv`, `numbers.tsv`, `build.py`, `test.py`, a gallery, and `README.md`, which replaces this plan. `select(problem, domain, role)` returns the densities. Test vectors of $f$, $f'$ and the distribution function for other languages.
+
+## 8. Order of work
+
+1. Parts, integrals, $V_n$, $E_n$, with tests.
+2. The cards, before any density is chosen.
+3. Series for the problems on $[0,1]$, then on $[0,\infty)$ and $\mathbb R$.
+4. Coverage table, near misses, composites.
+5. Gallery and README. A second agent checks by hand the tags of one density per family.
+6. Jonas looks. Then version 1.0 is frozen.
+
+## Left out of version 1.0
+
+* **A random population.** An average over chosen densities depends on who chose them. An average over draws from a stated law means something. But the law is a choice that needs its own thought. A sketch: draw $S_n$ first, log-uniform, then the number of features, then the kind, strength and width of each in natural lengths, then a uniform place.
+* Rounded data. Any sample can be rounded later.
+* Limits at poles on $[0,\infty)$ and $\mathbb R$, and densities outside $L^2$.
 * Real data.
