@@ -35,6 +35,8 @@ The papers that mattered most for what we may call new have been read in their r
 | Zhao, Krishnaiah and Chen (1990), *Almost sure $L_r$-norm convergence for data-based histogram density estimates* | [doi](https://doi.org/10.1137/1135057) | Data-based histograms. The DOI is the English translation |
 | Kim and Van Ryzin (1975), *Uniform consistency of a histogram density estimator and modal estimation* | [doi](https://doi.org/10.1080/03610917508548363) | Data-based histograms |
 | Mammen and van de Geer (1997), *Locally adaptive regression splines* | [doi](https://doi.org/10.1214/aos/1034276635), free | Splines with chosen knots |
+| Autin, Freyermuth and von Sachs (2011), *Ideal denoising within a family of tree-structured wavelet estimators* | [doi](https://doi.org/10.1214/11-EJS628), free | Trees of wavelet coefficients |
+| Baraniuk (1999), *Optimal tree approximation with wavelets* | [doi](https://doi.org/10.1117/12.366780) | Best tree of wavelet coefficients |
 
 ## Exploration: rough densities
 

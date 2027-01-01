@@ -249,7 +249,7 @@ The first fact also gives $\int f^2\le1+\sum_j\lVert(b_I)\rVert_2^2\le C$ on the
 
 **The rule.** Cut $[0,1]$ into halves, quarters and so on. The intervals are half-open, and the last one of each level contains $1$. An interval $I$ may be cut if $|I|\ge n^{-2}$. Let it hold $N_I$ observations, $N_I^-$ and $N_I^+$ in its halves. Its gain and its price are
 $$\hat b_I^2=\frac{(N_I^+-N_I^-)^2}{n^2|I|},\qquad\hat v_I=\frac{N_I\log n+\log^2n}{n^2|I|}.$$
-A *tree* is a set $T$ of intervals that may be cut, such that with $I$ it has all dyadic intervals that contain $I$. Cut them all. What is left are the *leaves*. The empty set is a tree with the leaf $[0,1]$. Let $\widehat T$ be a tree with the largest $\sum_{I\in T}(\hat b_I^2-\lambda\hat v_I)$. There are finitely many trees, so one exists. If there are several, choose by the counts $N_I$ alone, for example by a fixed order of the trees. Put $\frac{N_Q}{n|Q|}$ on each leaf $Q$. This is CART with halving, pruned with a price that depends on the count.
+A *tree* is a set $T$ of intervals that may be cut, such that with $I$ it has all dyadic intervals that contain $I$. Cut them all. What is left are the *leaves*. The empty set is a tree with the leaf $[0,1]$. Let $\widehat T$ be a tree with the largest $\sum_{I\in T}(\hat b_I^2-\lambda\hat v_I)$. There are finitely many trees, so one exists. If there are several, choose by the counts $N_I$ alone, for example by a fixed order of the trees. Put $\frac{N_Q}{n|Q|}$ on each leaf $Q$. This is CART with halving, pruned with a price that depends on the count. In wavelet terms it keeps a tree of Haar coefficients. Both are old ideas, see [Dyadic trees](#dyadic-trees).
 
 Let $f_T$ have the averages of $f$ on the leaves of $T$, and let
 $$v_I=\frac{P(I)\log n}{n|I|}+\frac{\log^2n}{n^2|I|}.$$
@@ -431,3 +431,16 @@ The papers on the class and on the number $\frac23$ are in [which-densities](../
 * **[Uppal, Singh and Póczos (2019)](https://arxiv.org/abs/1902.03511)** treat Besov classes and many losses, but their theorems assume $\alpha\ge\frac1p$. Only the statements were searched.
 
 So the exponent is not new as a lower bound for a class. In these papers we have not found the integral $M_n$, the limits with $C$ and $\kappa$, or a statement about the best bins for a single density with a pole. We also found no paper with Theorem 8, but it follows quickly from known results, so it may be known. This is not a full literature check.
+
+### Dyadic trees
+
+The rule of section 6 is close to old ones.
+
+* **[Engel (1997)](https://doi.org/10.1007/BF02717165)**, *The multiresolution histogram*, read on pp. 41–51, is the closest in form. He shows that a set of empirical Haar terms is a histogram exactly if it is a tree (p. 48). He keeps a cut if it, or a cut below it, has $(N_I^+-N_I^-)^2>2N_I$ (p. 49). So his price also depends on the count, but it has no logarithm, and he does not choose the best total. There are no rates in these pages. At the finest level he recommends, the rule is [not consistent](../notes/split-literature-trees.md#f-what-the-methods-do) by our reading.
+* **[Donoho (1997)](https://doi.org/10.1214/aos/1069362377)**, *CART and best-ortho-basis*, has dyadic CART: the best total over all dyadic trees, found from the bottom up. It is for regression on a grid in the plane with Gaussian noise, and the price is the same for every bin. His Theorem 7.2 comes within a factor of order $\log N$ of an ideal risk.
+* **[Klemelä (2009)](https://www3.stat.sinica.edu.tw/sstest/oldpdf/A19n18.pdf)**, read on pp. 161 and 167–171, is the closest in what it proves: dyadic histograms, the best total, $L^2$ loss. The price is $CB_\infty\frac{\log n}n$ for every bin, where $f\le B_\infty$. His Theorem 1 has the rate $\bigl(\frac{\log n}n\bigr)^{2\alpha/(2\alpha+1)}$ in one dimension, for bounded densities with smoothness $\alpha\le1$ in $L^p$, $p\ge1$. The price uses $B_\infty$, and the finest level uses $\alpha$. With a price that follows the count neither is needed, and $f$ may be unbounded.
+* **[Kolaczyk and Nowak (2004)](https://arxiv.org/abs/math/0406424)** and **[Willett and Nowak (2007)](https://doi.org/10.1109/TIT.2007.903139)** prune dyadic trees by penalized likelihood, with Hellinger loss. The second (read on pp. 4–5 of the author version) fits polynomials, and its Theorem 1 is for Besov classes with $\frac1p=\alpha+\frac12$. So $\alpha=1$ gives our exponent $p=\frac23$, with the rate $\bigl(\frac{\log^2n}n\bigr)^{2/3}$. It assumes that $f$ lies between two positive constants.
+* **[Autin, Freyermuth and von Sachs (2011)](https://doi.org/10.1214/11-EJS628)** find all functions with a given rate for some rules that keep a tree of wavelet coefficients. Only the abstract was read.
+* **[Cohen, Dahmen, Daubechies and DeVore (2001)](https://doi.org/10.1006/acha.2001.0336)** show that approximation by trees of wavelets costs little in the rate against free choice of terms. Only the abstract was read.
+
+So the rule is a variant of known ones. We have not found Theorems 9 to 12 for unbounded densities in these papers. This too is not a full literature check.

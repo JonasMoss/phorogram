@@ -284,7 +284,7 @@ width-and-price	keep	oracle/sim/homogeneous/strip-test.cpp	582	0
 width-and-price	keep	oracle/sim/homogeneous/strip-validation.txt	12288	0
 width-and-price	keep	oracle/verify_gap.py	3470	0
 fixed-bins	entry	oracle/entries/fixed-bins.md	3382	0
-roughness	entry	oracle/entries/roughness.md	8464	0
+roughness	entry	oracle/entries/roughness.md	8872	0
 fixed-bins	keep	oracle/note/fixed-bin/.gitattributes	0	0
 fixed-bins	proof	oracle/note/fixed-bin/README.md	7498	52
 fixed-bins	keep	oracle/note/fixed-bin/check.py	400	0
