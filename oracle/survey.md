@@ -573,7 +573,7 @@ over all finite families of disjoint intervals in $[0,1]$, where $\omega_I$ is t
 * **Jumps.** All densities of bounded variation are covered (also **Lean**, [`jumps`](lean/Survey/Domains.lean)).
 * **Poles.** A pole $x^{-\beta}$ is allowed for $\beta<\frac14$, which is also when $J<\infty$. If $f$ has finitely many rising and falling pieces, the condition says $\int f^{4+\delta}<\infty$ for some $\delta>0$ (**Paper**). Near a strong pole the limit is reached so slowly that it says nothing about samples of ordinary size.
 * **The number $\frac23$** cannot be lowered. At $p=\frac23$ every rule fails for some density (**Paper**).
-* **Densities given by the usual formulas** need no condition. For the oracle the limit is $CJ$ also if $J=\infty$ (**Paper**, [entry](entries/roughness.md#3-densities-given-by-a-formula)).
+* **Tame densities** need no condition. These are the ones that can be defined in an o-minimal structure, and all usual named densities are among them. For the oracle the limit is $CJ$ also if $J=\infty$ (**Paper**, [entry](entries/roughness.md#3-densities-given-by-a-formula)).
 
 Simple pilots can do worse, see [a kernel pilot at jumps](entries/attainment.md#5-tails-and-jumps).
 
