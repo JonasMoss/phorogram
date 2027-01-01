@@ -771,7 +771,7 @@ oracle-loss	proof	oracle/notes/sharp-honest-oracle.md	1471	0
 oracle-loss	proof	oracle/notes/sharp-risk-lean.md	4190	2
 oracle-loss	proof	oracle/notes/threshold.md	3866	0
 oracle-loss	proof	oracle/notes/uneven-menus.md	5241	0
-oracle-loss	proof	oracle/notes/honest-oracle.md	690	0
+oracle-loss	deleted	oracle/notes/honest-oracle.md	690	0	merged into oracle/notes/sharp-honest-oracle.md, section 6 (the order is a case of sharp_oracle_risk)
 oracle-loss	deleted	oracle/notes/menu-plan.md	957	0
 oracle-loss	deleted	oracle/notes/wip/best-placement.md	278	0
 oracle-loss	deleted	oracle/notes/wip/budget-contract.md	557	0
