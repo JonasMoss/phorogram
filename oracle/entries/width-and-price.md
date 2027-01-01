@@ -166,7 +166,7 @@ and [a given number of bins](../notes/knot-tilt.md#many-movable-knots-near-the-l
 **Theorem 2** (Lean, [`price_jump`](../lean/Penalised/FastExample.lean)). *Let $f\in C^2$ be positive with $f'\ne0$ on $[0,1]$.
 Let $\alpha,\gamma\ge0$, let $w$ be a fast width, and take a fixed choice of the fit with heights mixed as
 above. The price is that of the Setting, proportional to $\hat f_I^\alpha$. Let $b_n>0$ with $b_n\to0$ and*
-$$\sqrt{\frac{\log \Lambda}\Lambda}+\sqrt{\frac{\log n}{nw}}=o(b_n).$$
+$$e_n=\sqrt{\frac{\log \Lambda}\Lambda}+\sqrt{\frac{\log n}{nw}}=o(b_n).$$
 *Then:*
 
 | Price $\lambda$ | Limit of $\bar L_n(\lambda)$ |
@@ -178,33 +178,28 @@ $$\sqrt{\frac{\log \Lambda}\Lambda}+\sqrt{\frac{\log n}{nw}}=o(b_n).$$
 
 *For all prices $\lambda\ge0$ fixed in advance, which may depend on $n$, $\liminf\bar L_n(\lambda)\ge C_\gamma$.*
 
-[`linear_jump`](../lean/Penalised/FastExample.lean) (Lean) is the case $f(x)=\frac12+x$, $w=n^{-1/2}$, with squared error
-and explicit prices, and has no hypotheses left. There $C_1\approx0.273$.
+The fitting power $\alpha$ is not in the constant. Least squares and likelihood cost the same to
+first order at the same price. The reasons for the numbers are [below](#why).
 
-**With flat pieces** (Lean, [`price_jump_pieces`](../lean/Penalised/FastFlatExample.lean)). Theorem 2 also holds for every $f\in H^1[0,1]$
-that is bounded away from zero and has finitely many pieces, each flat or $C^{1,\eta}$ with $|f'|$ bounded away from zero. At least one piece must have a slope.
-Flat pieces add nothing to $C_\gamma$. [`flat_jump`](../lean/Penalised/FastFlatExample.lean) (Lean) is the case
-$f=\frac34$ on $[0,\frac12]$ and $f(x)=2x-\frac14$ on $[\frac12,1]$, with the same width, loss and prices as `linear_jump`. It has no hypotheses left.
+**Examples without hypotheses** (Lean). [`linear_jump`](../lean/Penalised/FastExample.lean) is the case $f(x)=\frac12+x$, $w=n^{-1/2}$, with squared error
+and explicit prices. There $C_1\approx0.273$. [`flat_jump`](../lean/Penalised/FastFlatExample.lean) is the same for
+$f=\frac34$ on $[0,\frac12]$ and $f(x)=2x-\frac14$ on $[\frac12,1]$.
 
-For all densities in `Model`, which includes both classes above (Lean):
+**More densities.** Theorem 2 also holds for every $f\in H^1[0,1]$
+that is bounded away from zero and has finitely many pieces, each flat or $C^{1,\eta}$ with $|f'|$ bounded away from zero, and at least one with a slope (Lean, [`price_jump_pieces`](../lean/Penalised/FastFlatExample.lean)).
+Flat pieces add nothing to $C_\gamma$. The Lean proofs use a wider class, [`Model`](../lean/Penalised/FastAssembly.lean), of positive continuous densities with conditions on their pieces. It contains both classes (Lean, [`model_of_slope`](../lean/Penalised/FastExample.lean), [`AttainedModel.build`](../lean/Penalised/FastAttainedModel.lean)).
 
-* The number of bins, divided by $(n/\Lambda)^{1/3}$, tends to $6^{-1/3}\Theta$ just above $\Lambda$
-  ([`Model.bin_count`](../lean/Penalised/FastTransfer.lean)).
-* The bound from below is the best possible, and is attained at the explicit price $(1+\sqrt{e_n})\Lambda$, where $e_n$ is
-  the sum of roots in Theorem 2 ([`Model.sharp_floor`](../lean/Penalised/FastOptimum.lean),
-  [`Model.sqrt_attains`](../lean/Penalised/FastOptimum.lean)).
-* At any price with $\limsup\lambda/\Lambda\le\frac12$ the scaled loss tends to infinity
+For all densities in `Model` (Lean):
+
+* **The best price to first order.** The bound from below is attained at the explicit price $(1+\sqrt{e_n})\Lambda$ ([`Model.sharp_floor`](../lean/Penalised/FastOptimum.lean),
+  [`Model.sqrt_attains`](../lean/Penalised/FastOptimum.lean)). Just above $\Lambda$ the number of bins, divided by $(n/\Lambda)^{1/3}$, tends to $2C_0=6^{-1/3}\int\theta$ ([`Model.bin_count`](../lean/Penalised/FastTransfer.lean)).
+* **Low prices.** If $\limsup\lambda/\Lambda\le\frac12$, the scaled loss tends to infinity
   ([`Model.expected_escape`](../lean/Penalised/FastUniversal.lean)). This does not mean that the histogram is inconsistent.
-* If $\lambda/\Lambda\to q\ge1$, the bias part tends to $q^{2/3}C_\gamma$ ([`Model.bias_fixed`](../lean/Penalised/FastOptimal.lean)).
-  For $q>1$ this is the limit of $\bar L_n(\lambda)$ itself, since the noise is of smaller order (Lean, [`price_above`](../lean/PriceSides/AboveMain.lean),
-  with flat pieces [`price_above_pieces`](../lean/PriceSides/AboveMain.lean)). For $f(x)=\frac12+x$, $w=n^{-1/2}$ and squared error,
-  the price $8\Lambda$ costs $4C_1$ ([`linear_above`](../lean/PriceSides/AboveMain.lean), no hypotheses left).
-* For $\gamma>0$ mixing is not needed ([`Model.expected_power`](../lean/Penalised/FastPowerMean.lean)).
+* **High prices.** If $\lambda/\Lambda\to q\ge1$, the bias part tends to $q^{2/3}C_\gamma$ ([`Model.bias_fixed`](../lean/Penalised/FastOptimal.lean)).
+  For $q>1$ this is the limit of $\bar L_n(\lambda)$ itself ([`price_above`](../lean/PriceSides/AboveMain.lean) and [`price_above_pieces`](../lean/PriceSides/AboveMain.lean), for the two classes above). The price $8\Lambda$ costs $4C_1$ for $f=\frac12+x$, $w=n^{-1/2}$ and squared error ([`linear_above`](../lean/PriceSides/AboveMain.lean)).
+* **Mixing** is not needed for $\gamma>0$ ([`Model.expected_power`](../lean/Penalised/FastPowerMean.lean)).
   Without it the expected Kullback–Leibler loss just above $\Lambda$ is infinite for all large $n$
   ([`eventual_infinite_kl`](../lean/Penalised/FastKL.lean)).
-
-The fitting power $\alpha$ is not in the constant. Least squares and likelihood cost the same to
-first order at the same price.
 
 ### 3. Inside the window
 
