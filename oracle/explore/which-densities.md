@@ -1,6 +1,6 @@
 # Which densities follow the formula?
 
-*Written by an AI agent. No human has read this, and no second agent has checked it. Proofs are sketches unless they say otherwise.*
+*Written by an AI agent. No human has read this, and no second agent has checked it. Proofs are sketches unless they say otherwise. Full proofs of the limits and the answers for rules are in [rule-for-rough-densities.md](rule-for-rough-densities.md).*
 
 The loss of the best histogram is a constant times $J\,n^{-2/3}$, with $J=\int(f|f'|)^{2/3}$ ([entry](../entries/oracle-loss.md)). Our theorems assume $f\in H^1$ or bounded variation. Here we ask for the largest natural class. This page is about the best bins chosen *before* the data, with limit $0.8255\,J$. For the best bins chosen after the data the goal is $CJ$. Densities are on $[0,1]$ and bounded by $M$, unless a pole is mentioned.
 
@@ -33,6 +33,8 @@ With $(\bar f_Ib_I)^{2/3}$ in place of $b_I^{2/3}$ the sum approaches $12^{-1/3}
 
 **2. The limit.** *If also $\sum b_I^{2/3}\to0$ uniformly over families of bins whose total length goes to 0, then $n^{2/3}$ times the loss tends to $0.8255\,J$.* We call the extra condition (A).
 
+**Paper**, with a full proof in [the note on the rule](rule-for-rough-densities.md#4-the-best-bins). There $f'$ in $J$ is the slope in the mean-square sense, which agrees with $f'$ where $f'$ exists. After the data the limit is $CJ$, under the same conditions.
+
 *Idea.* Finite $V$ gives $b_I\le c_x|I|^{3/2}$ for short bins at almost every $x$, so $f$ has a derivative in the mean-square sense almost everywhere (Calderón and Zygmund; Brudnyi). Outside a set of small length the approximation by lines is uniform, and the usual calculation works. On the small set, use the proof of 1. By (A) this costs little.
 
 **3. Countably many bad points are harmless.** *If $V<\infty$ and every point outside a countable set has a neighbourhood where $f$ has bounded variation, then (A) holds.*
@@ -52,13 +54,13 @@ For the zigzag with $\frac1{16}$, $m$ is a multiple of the natural measure on it
 Let $\omega_I=b_I/|I|^{1/2}$ be the mean-square oscillation in the bin, and for $p>0$
 $$V_p=\sup\sum_I\omega_I^{\,p}\,|I|^{1-p}.$$
 
-| $p$ | $V_p<\infty$ means | Formula |
-|:--|:--|:--|
-| $2$ | $H^1$, like F. Riesz's description of Sobolev functions | Yes. Equal bins also get the rate |
-| $1$ | bounded variation | Yes |
-| $\frac23<p<1$ | infinite variation is allowed, but not too much of it | Yes |
-| $\frac23$ | the class of 1, since $V_{2/3}=V$ | Rate yes, limit if (A) |
-| below $\frac23$ | | Can fail |
+| $p$ | $V_p<\infty$ means | Formula | Our rule has the limit |
+|:--|:--|:--|:--|
+| $2$ | $H^1$, like F. Riesz's description of Sobolev functions | Yes. Equal bins also get the rate | Yes |
+| $1$ | bounded variation | Yes | Yes |
+| $\frac23<p<1$ | infinite variation is allowed, but not too much of it | Yes | Yes |
+| $\frac23$ | the class of 1, since $V_{2/3}=V$ | Rate yes, limit if (A) | No rule has it for all $f$ with (A) |
+| below $\frac23$ | | Can fail | Can fail |
 
 On $[0,1]$ the classes grow as $p$ falls, and for $p>\frac23$ condition (A) comes for free. Both are Hölder:
 $$\sum b_I^{2/3}\le\Bigl(\sum\omega_I^{\,p}|I|^{1-p}\Bigr)^{\frac2{3p}}\Bigl(\sum|I|\Bigr)^{1-\frac2{3p}}.$$
@@ -71,8 +73,9 @@ So "$V_p<\infty$ for some $p>\frac23$" is a simple class that should be large en
 * **The limit cannot be uniform over a class like $V_p\le v$.** Take a staircase with $n^{1/3}$ steps, which changes with $n$. It has $J=0$ and loss of order $n^{-2/3}$. This already happens for bounded variation. Uniform limits need sets of densities on which the approximation by lines is uniform.
 * **At $p=\frac23$ a rule pays a logarithm in the worst case, the best bins do not.** Put about $(n/\log n)^{1/3}$ spikes of height 1 and width $c\log n/n$ at unknown places. Their $V$ is bounded, and no estimator finds them if $c$ is small. So the worst case over $V\le v$ is at least of order $(\log n/n)^{2/3}$. By 1, the best bins have $n^{-2/3}$ uniformly. For $p>\frac23$ there is room for fewer such spikes, and their loss is of order $(\log n/n)^p$, which is smaller than $n^{-2/3}$.
 * **Largest class.** (A) and $V<\infty$ are sufficient. Whether they are necessary is open. A weaker condition, only on the bins cut in the proof of 1, may be the exact one.
+* **The logarithm also hurts at a single density.** For every rule there is one density with (A) and $J=0$ for which the loss times $n^{2/3}$ is unbounded ([Theorem 3](rule-for-rough-densities.md#5-no-rule-at-the-border)).
 
-So there are two natural classes. The largest one for the *best bins* is $p=\frac23$ with (A). For a *rule from the data*, $p>\frac23$ looks like the natural home.
+So there are two natural classes. For the *best bins*, $p=\frac23$ with (A) is enough. For a *rule from the data* it is not, and $p>\frac23$ is enough.
 
 ## Earlier work
 
@@ -87,8 +90,6 @@ We have not searched for the noise part, for the limit, or for the logarithm at 
 
 ## Open
 
-1. Write out the proof of 2, and have it checked.
-2. Is (A) necessary?
-3. Does the limit $CJ$ after the data hold under (A)? Our proof for bounded variation may adapt.
-4. Does our rule for bounded variation also work for $p>\frac23$?
-5. Poles: $x^{a-1}$ has finite $J$ for $a>\frac34$. For Beta$(0.9,2)$ the loss before the data, times $n^{2/3}$, is $2.35$ at $n=10^{10}$, and $0.8255\,J=2.35$ (**Simulation**, [code](poles.py)).
+1. Is (A) necessary?
+2. What is the exact border for rules? It lies inside $p=\frac23$, see [the note on the rule](rule-for-rough-densities.md#6-open).
+3. Poles: $x^{a-1}$ has finite $J$ for $a>\frac34$. For Beta$(0.9,2)$ the loss before the data, times $n^{2/3}$, is $2.35$ at $n=10^{10}$, and $0.8255\,J=2.35$ (**Simulation**, [code](poles.py)).
