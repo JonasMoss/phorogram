@@ -1,6 +1,6 @@
 # What can a histogram gain from its bins?
 
-*A first draft, written by AI agents. No human has read this. Other agents have checked it against Lean ([opening and sections 1, 2, 3 and 6](reviews/survey-text.md), [sections 4, 5, 7 and 8](reviews/survey-text-2.md), and [all of it](reviews/survey-text-3.md) after the wording was edited).
+*A first draft, written by AI agents. No human has read this. Other agents have checked it against Lean ([opening and sections 1, 2, 3 and 6](reviews/survey-text.md), [sections 4, 5, 7 and 8](reviews/survey-text-2.md), and [all of it](reviews/survey-text-3.md) after the wording was edited). Theorems 8.2 and 8.3 are newer, and only their author has compared them with Lean.
 The plan is in [CONSOLIDATION.md](../CONSOLIDATION.md#the-survey).*
 
 Draw a histogram of $n$ independent observations from a density $f$ on $[0,1]$. First the interval is cut into bins. Where two bins meet there is an *edge*, also called a *cut*. Then a bin $I$ with $N_I$ observations gets the height $N_I/(n|I|)$.
@@ -572,16 +572,45 @@ over all finite families of disjoint intervals in $[0,1]$, where $\omega_I$ is t
 
 * **Jumps.** All densities of bounded variation are covered (also **Lean**, [`jumps`](lean/Survey/Domains.lean)).
 * **Poles.** A pole $x^{-\beta}$ is allowed for $\beta<\frac14$, which is also when $J<\infty$. If $f$ has finitely many rising and falling pieces, the condition says $\int f^{4+\delta}<\infty$ for some $\delta>0$ (**Lean**, [`piecesPower`](lean/TameRisk/Pieces/Power.lean)). Near a strong pole the limit is reached so slowly that it says nothing about samples of ordinary size.
-* **A simple rule** has the rate on the same class, up to logarithms, but not the constant: a dyadic tree, pruned with a price that depends on the count. Its loss is $O\bigl((\frac{\log n}n)^{2/3}\bigr)$, and uniformly if $V_p(f^2)$ is bounded for one $p>\frac23$ (**Lean**, [`rough_rate`](lean/Survey/RoughRate.lean)).
 * **The number $\frac23$** cannot be lowered. At $p=\frac23$ every rule fails for some density (**Paper**).
-* **Tame densities** need no condition. These are the ones that can be defined in an o-minimal structure, and all usual named densities are among them. If $\int f^2<\infty$, the oracle has the limit $CJ$, also if $J=\infty$ (**Lean**, [`tame`](lean/Survey/Tame.lean)). In every case, unless $f$ is piecewise constant, its mean loss is of the order of $\int_0^1\min\{f^2,n^{-2/3}(f|f'|)^{2/3}\}$ (**Lean**, [`best_rate`](lean/Survey/BestRate.lean)). At a pole $x^{-\beta}$ with $\frac14<\beta<\frac12$ this is $n^{-(1-2\beta)/(1-\beta)}$, and the best equal bins have only half this exponent (**Lean** for $(1-\beta)x^{-\beta}$, [`best_poles`](lean/Survey/BestRate.lean) and [`equal_poles`](lean/Survey/Poles.lean); [entry](entries/roughness.md#4-the-rate-for-every-tame-density)). One histogram computed from the sample has the exponent of the best bins there, for every $\beta<\frac12$, up to powers of $\log n$. It is the pruned tree above (**Lean**, [`pruned_rate`](lean/Survey/ClassRate.lean)). On [classes of densities with such poles](entries/roughness.md#5-the-worst-case-over-a-class) it also has the best exponent that any estimate can have in the worst case, again up to logarithms (**Lean**, [`class_bound`](lean/Survey/ClassBound.lean)). The exponent of that lower bound is from Birgé ([2014](https://doi.org/10.1007/s00440-013-0488-x)).
+* **Tame densities** need no condition. These are the ones that can be defined in an o-minimal structure, and all usual named densities are among them. If $\int f^2<\infty$, the oracle has the limit $CJ$, also if $J=\infty$ (**Lean**, [`tame`](lean/Survey/Tame.lean)). In every case, unless $f$ is piecewise constant, its mean loss is of the order of $\int_0^1\min\{f^2,n^{-2/3}(f|f'|)^{2/3}\}$ (**Lean**, [`best_rate`](lean/Survey/BestRate.lean)). What this gives at a pole is in Theorem 8.3.
 
 Simple pilots can do worse, see [a kernel pilot at jumps](entries/attainment.md#5-tails-and-jumps).
+
+**A simple rule.** The rule in Theorem 8.1 is built for the constant, and it is complicated. For the rate a dyadic tree is enough. Cut $[0,1]$ into halves, some of these into halves, and so on, down to length $n^{-2}$. Let $I$ have $N$ observations, $N^-$ and $N^+$ in its halves. Cutting $I$ has the gain and the price
+$$
+\frac{(N^+-N^-)^2}{n^2|I|},\qquad\lambda\,\frac{N\log n+\log^2n}{n^2|I|}.
+$$
+Take the tree with the largest sum of gain minus price. This is [CART](#fewer-cuts-on-offer) for squared error that may only halve, and whose price depends on the count. We call it the **pruned tree**.
+
+**Theorem 8.2 (one simple rule)** (**Lean**, [`simple_rule`](lean/Survey/SimpleRule.lean), and [`class_bound`](lean/Survey/ClassBound.lean) for the last sentence). *Let $\lambda=60000$. The pruned tree has the following mean loss.*
+
+* *At most $C\bigl(\frac{\log n}n\bigr)^{2/3}$ for every $n\ge2$ and every $f$ as in Theorem 8.1. Here $C$ depends only on $p$ and a bound for $V_p(f^2)$.*
+* *Let $0<\alpha\le1$, $0<p\le2$, $L>0$ and $0<b=\frac1p-\alpha<\frac12$. Consider all densities $f\in L^2$ with $\int_0^{1-h}|f(x+h)-f(x)|^pdx\le(Lh^\alpha)^p$ for $0<h<1$. For large $n$ the mean loss is at most $C(\log n)^kn^{-r}$ for all of them, with*
+$$
+r=\min\Bigl\{\frac{2\alpha}{2\alpha+1},\ \frac{1-2b}{1-b}\Bigr\}.
+$$
+
+*No estimator of any kind has a better exponent than $r$ in the worst case over this class.*
+
+The densities in the second part can have poles $x^{-\beta}$ with $\beta<\frac12$, where $J$ may be infinite. The rule knows nothing about $f$, not even which part applies. It pays for this with powers of $\log n$, and its constant is not known. The $\lambda$ of the theorem is far too large for practice. In simulations at poles $\lambda=0.3$ has about the right exponent (**Simulation**), but no theorem covers it. The second exponent in $r$ is from a lower bound by Birgé ([2014](https://doi.org/10.1007/s00440-013-0488-x)).
+
+*Idea.* On a tree the loss is a sum over the intervals. So the pruned tree loses at most a multiple of what the best tree costs, chosen with $f$ known ([`pruned_tree`](lean/Survey/PrunedTree.lean)). This holds for every $f\in L^2$, and only needs that counts are close to their means. What is left is to find one good tree for each $f$. Steps: [entry, section 6](entries/roughness.md#6-a-histogram-from-the-sample-with-these-rates).
+
+**Theorem 8.3 (poles)** (**Lean**, [`best_poles`](lean/Survey/BestRate.lean), [`equal_poles`](lean/Survey/Poles.lean) and [`simple_rule`](lean/Survey/SimpleRule.lean)). *Let $f(x)=(1-\beta)x^{-\beta}$ with $0<\beta<\frac12$. The mean loss has the following order. For the pruned tree it is an upper bound, up to a power of $\log n$.*
+
+| | $\beta<\frac14$ | $\beta=\frac14$ | $\beta>\frac14$ |
+|:--|:-:|:-:|:-:|
+| Oracle, any bins, before or after the data | $n^{-2/3}$ | $n^{-2/3}\log n$ | $n^{-(1-2\beta)/(1-\beta)}$ |
+| Pruned tree | $n^{-2/3}$ | $n^{-2/3}$ | $n^{-(1-2\beta)/(1-\beta)}$ |
+| Oracle, equal bins | $n^{-(1-2\beta)/(2(1-\beta))}$ | $n^{-1/3}$ | $n^{-(1-2\beta)/(2(1-\beta))}$ |
+
+For $\beta\ge\frac14$ equal bins have half the exponent of free bins, even if their number is chosen with $f$ known. Near the pole they are too wide, and far from it too narrow.
 
 **Tails.** The loss needs no condition on them. For densities of bounded variation on the whole line both limits still hold (**Lean**, [`unbounded`](lean/Survey/Domains.lean)). The number of bins does. On $[0,1]$ it is of order $n^{2/3}$ ([section 7](#7-what-the-best-histogram-looks-like)), but in a heavy tail the best histogram puts bins around
 single observations.
 
-**Theorem 8.2 (tails)** (**Lean**, [`heavy_tails`](lean/Survey/Tails.lean)). *Let $r_n>0$ and $r_n/n\to0$. Some smooth, positive, symmetric density in $H^1(\mathbb R)$ decreases on $[0,\infty)$, and for it the least number of occupied bins of a best histogram, divided by $r_n$, tends to infinity in probability.*
+**Theorem 8.4 (tails)** (**Lean**, [`heavy_tails`](lean/Survey/Tails.lean)). *Let $r_n>0$ and $r_n/n\to0$. Some smooth, positive, symmetric density in $H^1(\mathbb R)$ decreases on $[0,\infty)$, and for it the least number of occupied bins of a best histogram, divided by $r_n$, tends to infinity in probability.*
 
 So no rate below $n$ covers all tails ([entry](entries/best-partition.md#1-the-number-of-bins)).
 
@@ -590,14 +619,14 @@ So no rate below $n$ covers all tails ([entry](entries/best-partition.md#1-the-n
 
 **Whole classes.** All limits are for one $f$ at a time. Over all densities with bounded slope no rule keeps up with the oracle ([Theorem 4.3](#what-is-impossible)). Even near one good density $f$, no estimator stays at $CJ(f)$ uniformly.
 
-**Theorem 8.3 (near one density)** (**Lean**, [`local_bound`](lean/Survey/TautString.lean)). *Let $f$ be a positive $C^1$ density on $[0,1]$, not uniform. There is $A$ such that for all large $n$ every estimator, histogram or not, has a density $g$ with $|g-f|\le An^{-1/3}$ everywhere, rising and falling where $f$ does, at which its mean
+**Theorem 8.5 (near one density)** (**Lean**, [`local_bound`](lean/Survey/TautString.lean)). *Let $f$ be a positive $C^1$ density on $[0,1]$, not uniform. There is $A$ such that for all large $n$ every estimator, histogram or not, has a density $g$ with $|g-f|\le An^{-1/3}$ everywhere, rising and falling where $f$ does, at which its mean
 loss is at least $0.34\,n^{-2/3}J(f)$. This is more than $1.04\,CJ(f)n^{-2/3}$.*
 
 This compares with the oracle at $f$. At $g$ it may lose more too. Such a $g$ bends unseen, within a few natural lengths ([entry](entries/taut-string.md#4-the-string-as-a-pilot)).
 
 **Very small widths.** Fit by least squares with $k$ bins of width at least $w$. If $w$ is tiny, the fit finds the closest pairs of observations and puts a spike on them.
 
-**Theorem 8.4 (close pairs)** (**Lean**, [`close_pairs`](lean/Survey/ClosePairs.lean)). *Let $f\in H^1[0,1]$ be a positive density, not uniform. Let $n^{\eta}\le n^2w\le n^{3/5-\eta}$ for some $\eta>0$ and all large $n$, and let each fit be within $\tau$ of the best score, with $(n^2w)^{2/3}\tau\to0$. Let $L_k$ be the loss with $k$ bins, $k\le1/w$. Then*
+**Theorem 8.6 (close pairs)** (**Lean**, [`close_pairs`](lean/Survey/ClosePairs.lean)). *Let $f\in H^1[0,1]$ be a positive density, not uniform. Let $n^{\eta}\le n^2w\le n^{3/5-\eta}$ for some $\eta>0$ and all large $n$, and let each fit be within $\tau$ of the best score, with $(n^2w)^{2/3}\tau\to0$. Let $L_k$ be the loss with $k$ bins, $k\le1/w$. Then*
 $$
 (n^2w)^{2/3}\,\mathbb E\min_kL_k\;\to\;3^{-1/3}\int_0^1|f'|^{2/3}.
 $$
@@ -606,14 +635,14 @@ For $w=n^{-3/2}$ this is order $n^{-1/3}$ in place of $n^{-2/3}$, and $J$ is gon
 
 **Flat densities.** If $f$ is uniform, one bin has loss zero, and by chance [finer partitions](#flat-pieces) fit perfectly too.
 
-**Theorem 8.5 (birthdays)** (**Lean**, [`birthdays`](lean/Survey/FlatPieces.lean)). *Let $f$ be uniform on $[0,1]$ and $n\ge1$. Almost surely there is one finest best partition. It has $r$ occupied bins with probability $r\,n(n-1)\cdots(n-r+1)/n^{r+1}$, for $1\le r\le n$.*
+**Theorem 8.7 (birthdays)** (**Lean**, [`birthdays`](lean/Survey/FlatPieces.lean)). *Let $f$ be uniform on $[0,1]$ and $n\ge1$. Almost surely there is one finest best partition. It has $r$ occupied bins with probability $r\,n(n-1)\cdots(n-r+1)/n^{r+1}$, for $1\le r\le n$.*
 
 That is the number of people one can ask before a birthday repeats, if a year has $n$ days ([entry](entries/best-partition.md#2-what-is-in-the-bins)).
 
 ### Eight open problems
 
 1. **The cost of not knowing the slope.** Let $f$ be increasing, positive and $C^1$. Take the worst mean loss of a histogram rule, in units of $n^{-2/3}J(f)$, over increasing densities within $Bn^{-1/3}$ of $f$, for large $n$ and then large $B$. What is the least value, and can one rule reach it and also have $CJ$ at every fixed $f$?
-   Theorem 8.3 gives the lower bound $0.34$. In simulations no estimator gets below $0.73$, and the string has about [$0.885$](entries/taut-string.md#4-the-string-as-a-pilot). An answer would say how good the [taut string](entries/taut-string.md#open) is.
+   Theorem 8.5 gives the lower bound $0.34$. In simulations no estimator gets below $0.73$, and the string has about [$0.885$](entries/taut-string.md#4-the-string-as-a-pilot). An answer would say how good the [taut string](entries/taut-string.md#open) is.
 2. **Equal bins or fitted bins?** Let $f=3x^2$, where all natural lengths are equal and equal bins reach $C_{\rm fix}J$. Does the limit in [Theorem 5.1](#5-the-fit-picks) exceed this by a fixed amount, for all widths $c$ and prices? Simulations say yes, and there are [proofs for some widths and prices](entries/width-and-price.md#1-width-of-order-n-13).
    If so, choosing edges by their fit, with a least width and a price, does not pay when natural lengths are nearly equal.
 3. **CART with central cuts.** Let CART cut only in the middle half of each bin, start from one bin, go on to widths far below $n^{-1/3}$, and prune with $f$ known. Is its limiting loss above $C_{\rm fix}J$? So far this is proved only for positive $C^1$ densities with $f'\ne0$ and growth from given blocks, twice the best bin width and cut once each, with a tiny excess (**Lean**, [entry](entries/fitted-trees.md#5-cuts-in-the-middle-half-against-equal-bins)).

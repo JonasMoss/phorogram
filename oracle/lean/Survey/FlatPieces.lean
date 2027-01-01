@@ -4,7 +4,7 @@ import StepCounts.Asymptotics
 
 /-! # The uniform density
 
-Theorem 8.5 of oracle/survey.md, and the remark on flat pieces in section 7. For the uniform density a best partition
+Theorem 8.7 of oracle/survey.md, and the remark on flat pieces in section 7. For the uniform density a best partition
 exists, and there are many.
 
 * `flat_best`: all best histograms are the flat one, and their partitions have no empty bins. So the number of occupied
@@ -82,7 +82,7 @@ theorem flat_best (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) (h : BestPart
     rw [sampleHeight, ← count_eq, h0] at this
     simp at this
 
-/-- **Birthdays** (Theorem 8.5). Take n ≥ 1 observations from the uniform density. Almost surely there is exactly one
+/-- **Birthdays** (Theorem 8.7). Take n ≥ 1 observations from the uniform density. Almost surely there is exactly one
 finest best partition. It has r bins, all of them occupied, with probability r n(n-1)⋯(n-r+1)/n^(r+1), for 1 ≤ r ≤ n. -/
 theorem birthdays (hn : 0 < n) : (∀ᵐ X ∂samples uniform n, ∃! B, Finest uniform X B) ∧
     ∀ r : ℕ, 1 ≤ r → r ≤ n → (samples uniform n).real {X | ∃ B, Finest uniform X B ∧ B.card = r} =

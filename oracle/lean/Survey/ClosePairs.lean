@@ -2,7 +2,7 @@ import Survey.BinNumber
 
 /-! # Very small least widths
 
-Theorem 8.4 of oracle/survey.md. If the least width is far below 1/n, a fit finds the closest pairs of observations and
+Theorem 8.6 of oracle/survey.md. If the least width is far below 1/n, a fit finds the closest pairs of observations and
 puts a narrow bin around them. Then even the best number of bins for the sample is poor. The words are in
 Counts.lean. -/
 
@@ -12,7 +12,7 @@ noncomputable section
 namespace Survey
 variable {f : ℝ → ℝ}
 
-/-- **Close pairs** (Theorem 8.4). Let f be a positive density that is not uniform. Let n²w be between n^κ and
+/-- **Close pairs** (Theorem 8.6). Let f be a positive density that is not uniform. Let n²w be between n^κ and
 n^(3/5-κ) for some κ > 0 and all large n. For every k ≤ 1/w take a fit with k bins of width at least w and a training
 score within τ of the best, where (n²w)^(2/3) τ → 0. Then the mean of the least loss over k, times (n²w)^(2/3), tends to
 3^(-1/3) ∫ |f'|^(2/3). -/

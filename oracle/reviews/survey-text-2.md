@@ -37,7 +37,7 @@ No theorem marked Lean was found to be false.
 11. *Section 5, trees with balanced cuts.* "A high enough price" hid that the price depends on the bounds of $f$.
 12. *Theorem 7.2.* The normal, Cauchy, exponential and Gamma densities live on unbounded intervals. The text did not say what a histogram is there.
 13. *Section 5, peaks.* "Fitted bins are for peaks" rests on one density in one simulation. The sentence is gone.
-14. *Theorem 8.3.* The bound is compared with the oracle at $f$, not at $g$. At $g$ the oracle may lose more too. The text now says so.
+14. *Theorem 8.5.* The bound is compared with the oracle at $f$, not at $g$. At $g$ the oracle may lose more too. The text now says so.
 15. *Problem 1.* Smoothness of $f$ and the unit of the loss were missing. The simulated values $0.73$ and $0.885$ are added.
 16. *Problem 5.* "A tree, built with $f$ known" could be a greedy tree. [`equal_price`](../lean/CountGap/Upper.lean) is about the best tree for the sample.
 17. *Problem 7.* The constant may depend on $f$. The normal limit needs its scaling, because the variance divided by $n$ need not converge.

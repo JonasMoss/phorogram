@@ -4,7 +4,7 @@ import LineUpper.Sublinear
 
 /-! # The number of bins in heavy tails
 
-Theorem 8.2 of oracle/survey.md. In a heavy tail the best histogram puts bins around single observations, and no rate
+Theorem 8.4 of oracle/survey.md. In a heavy tail the best histogram puts bins around single observations, and no rate
 below n covers all tails. `fewest` is the least number of occupied bins of a best histogram on ℝ, see
 CountLimit.lean. -/
 
@@ -31,7 +31,7 @@ theorem fewest_line (hf : OracleCount.SquareDensity f) (X : Sample n) :
   rw [e B hB, e A hA]
   constructor <;> intro <;> linarith
 
-/-- **No rate below n covers all tails** (Theorem 8.2). Let r n > 0 and r n / n → 0. There is a smooth, positive, even
+/-- **No rate below n covers all tails** (Theorem 8.4). Let r n > 0 and r n / n → 0. There is a smooth, positive, even
 density f on ℝ, in H¹(ℝ) and strictly decreasing on [0,∞), for which the least number of occupied bins of a best
 histogram, divided by r n, tends to infinity in probability. -/
 theorem heavy_tails {r : ℕ → ℝ} (hr : ∀ n, 0 < r n) (hr' : Tendsto (fun n : ℕ => r n / n) atTop (𝓝 0)) :
