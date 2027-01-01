@@ -92,15 +92,21 @@ Lean names exist, and that each note has a row in the ledger.
 
 ## The survey
 
-Working title: *What can a histogram gain from its bins?* In outline:
+Working title: *What can a histogram gain from its bins?*
 
-1. One local model, one functional $\int(f|f'|)^{2/3}$, and one table of constants
-2. Bins fixed in advance, from Scott and Kogure on
-3. Bins chosen with hindsight: free edges, budgets, grids, trees
-4. Bins fitted to the data: width, price, CART, the taut string
-5. Rules that match the oracle
-6. What the best histogram looks like
-7. Open problems
+**The question behind it: who picks the bins, and from which list of partitions?** Jonas chose this on 1 January 2027.
+The argument is in [the proposal](oracle/simplify/natural-length.md#verdict). The natural length gives the coordinates.
+
+| Section | Holds | Main entries |
+|:--|:--|:--|
+| 1. The natural length | the local model, one formula, what other losses change | [oracle-loss](oracle/entries/oracle-loss.md) |
+| 2. Nobody picks | bins fixed before the data: Scott, Kogure, few bins | [oracle-loss](oracle/entries/oracle-loss.md), [regular](oracle/entries/regular.md) |
+| 3. The truth picks | the least loss, then the price of each limit: bins, edges, runs, information, trees, greedy cuts | [oracle-loss](oracle/entries/oracle-loss.md), [freedom](oracle/entries/freedom.md), [greedy](oracle/entries/greedy.md) |
+| 4. A pilot picks | matching the oracle from the sample | [attainment](oracle/entries/attainment.md) |
+| 5. The fit picks | width, price, number of bins, trees, the taut string | [width-and-price](oracle/entries/width-and-price.md), [bin-number](oracle/entries/bin-number.md), [fitted-trees](oracle/entries/fitted-trees.md), [taut-string](oracle/entries/taut-string.md) |
+| 6. Picking among few | equal bins and AIC at second order, a fixed number of bins | [regular](oracle/entries/regular.md), [fixed-bins](oracle/entries/fixed-bins.md) |
+| 7. What the best histogram looks like | sizes, contents, grids, fluctuations | [best-partition](oracle/entries/best-partition.md) |
+| 8. Where the picture ends | jumps, weak trends, extreme widths, open problems | all |
 
 Each result of ours gets its status, and a link to the Lean declaration at a fixed
 commit. Results of others get a precise citation.

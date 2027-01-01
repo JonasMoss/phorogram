@@ -137,6 +137,8 @@ The columns of [the map](map.md) stay: truth, pilot, fit. Its rows become values
 
 ## Verdict
 
+*Accepted by Jonas on 1 January 2027 as the outline of the survey. The working version is in [CONSOLIDATION.md](../../CONSOLIDATION.md#the-survey).*
+
 **Coordinate system: yes. Backbone: no.** The backbone is the question *who picks, and from which list of partitions*. The first version of this proposal had *among how many places per natural length* as the second half. That is the right measure where the truth picks from a grid, or where the fit pays per bin. It fails in three places:
 
 * The taut string. The fit picks, among all places, and the loss stays at $0.664$. What saves it is the kind of price, not the number of places.
@@ -156,4 +158,4 @@ So $g$ belongs in the sections on allowed edges and on fits, and not in the titl
 | 7. What the best histogram looks like | $\kappa\sqrt N$ bins per natural length, their contents, grids, fluctuations |
 | 8. Where the picture ends | jumps, weak trends, extreme widths, exact identities, open problems |
 
-Compared with the [current outline](../../CONSOLIDATION.md#the-survey), rules that match the oracle move ahead of fitted bins, and equal bins with AIC get a section of their own.
+Compared with the earlier outline, rules that match the oracle move ahead of fitted bins, and equal bins with AIC get a section of their own.
