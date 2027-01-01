@@ -50,6 +50,8 @@ Both are proved with no hypothesis left and only the standard axioms. The statem
 
 - [`hindsight_unit`](../lean/RegularSecond/Noise/Main.lean): $\Gamma_n/\gamma_n\to1$, where $\Gamma_n$ is the least risk over all $m\ge1$ minus the expectation of the least loss over all $m\ge1$.
 - [`ranking_unit`](../lean/RegularSecond/Noise/Main.lean): for every lag rule $sT_0-2\sum_{l\le K}a_lS_l+\beta\frac mn$ with positive slope in the risk, every minimizer over the menu has $(\inf M-L)/\gamma_n\to\rho$ in probability, with $\rho$ as in (1) of [regular-ranking.md](regular-ranking.md). Biased cross-validation is such a rule with $\rho=3/\sqrt{10}$ (`bcv_rule`, `bcv_share`).
+- [`share_law`](../lean/RegularSecond/Share/Main.lean): the general statement behind it, Theorem 1 of [regular-ranking.md](regular-ranking.md), for any score that is a multiple of the leading risk plus a local form with fixed lag weights plus a small remainder. Its [cases](../lean/RegularSecond/Share/Rows.lean) are hindsight, the lag rules and the exact leave-one-out criterion.
+- [`plug_in_share`](../lean/RegularSecond/Share/PlugIn.lean): Theorem 6 there, an estimated number of bins on a coarse list has share $0$.
 - [`share_le`, `bestWeights_share`, `bestWeights_rule`](../lean/RegularSecond/Select/Weights.lean): the best weights with $K$ lags and total weight $0$.
 
 | Part | Folder |
@@ -60,7 +62,7 @@ Both are proved with no hypothesis left and only the standard axioms. The statem
 
 The proof uses neither comparison theorems for Gaussian maxima nor the Giné-Latała-Zinn inequality. The simplifications are in section 11 of [regular-ranking.md](regular-ranking.md).
 
-**Not covered.** Criteria with an estimate $\hat B$ (such as the energy rule with a separate estimate of $A$), growing $K$, the spline rules, plug-in rules, expected loss of the rules, optimality among position-dependent weights, and $\mathbb R$ and $[0,\infty)$. Least squares cross-validation is covered as $\frac{2m}n-T_0$, which differs from the exact criterion by $O_p(1/n)$ up to logs and a term free of $m$.
+**Not covered.** Criteria with an estimate $\hat B$ (such as the energy rule with a separate estimate of $A$), growing $K$, weights that depend on the place of the bin, that $\rho$ is the limit of a correlation, expected loss of the rules, optimality among position-dependent weights, and $\mathbb R$ and $[0,\infty)$. The spline rules are [below](#done-all-of-h101-and-the-exact-choice).
 
 ## Done: all of $H^1[0,1]$, and the exact choice
 

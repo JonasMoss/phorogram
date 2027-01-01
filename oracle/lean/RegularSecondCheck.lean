@@ -236,3 +236,18 @@ example {f f' : ℝ → ℝ} {c : ℝ} (hf : UnitDensity f f') (hc : 0 < c)
 #print axioms AIC.ramp_aic
 #print axioms AIC.ramp_lscv
 #print axioms AIC.ramp_fisher
+
+/-! One theorem for the share of every rule on equal bins, and its cases. -/
+#print axioms share_law
+#print axioms share_law_mean
+#print axioms HasShare.over_gain
+#print axioms hindsight_share
+#print axioms lag_share
+#print axioms best_share
+#print axioms biased_cv_share
+#print axioms cv_share
+#print axioms spline_share
+#print axioms plug_in_share
+#print axioms geometric_coarse
+#print axioms ramp_shares
+#print axioms ramp_plug_in
