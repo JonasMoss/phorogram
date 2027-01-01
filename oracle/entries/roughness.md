@@ -294,6 +294,28 @@ The rule does not know $\beta$. The constant depends on $\beta$ and $\lambda$.
 $$t^{2(1-a)}2^{je},\qquad a=\frac{1-b}{2\alpha+b},\qquad e=\frac{2b(\alpha+1)-1}{2\alpha+b}.$$
 This is geometric in $j$, or constant if $e=0$. At the lower end it is $t^{4\alpha/(2\alpha+1)}$, and at the upper end $t^{2(1-2b)/(1-b)}$. The coarse levels have together the price $O(t^{4\alpha/(2\alpha+1)})$. The fine levels, with $t^22^{j(1-b)}>1$, have at most the bias $\sum_jB_j^2$, since $p\le2$. This is of order $t^{2(1-2b)/(1-b)}$. Here $\int f^2$ is bounded on the class, and the intervals of $T$ may be cut since $\frac1{1-b}<2$. Now use Theorem 9. $\square$
 
+**Finite roughness of order $\frac23$.** For an interval $I$ let $b_I(g)^2=\int_I(g-\bar g_I)^2$, and infinite if $g\notin L^2(I)$. Then $V_{2/3}(g)=\sup\sum_Ib_I(g)^{2/3}$ over finite families of disjoint intervals.
+
+**Theorem 10** (**Paper**, nobody has checked it). *Let $\lambda\ge6\cdot10^4$. There is $C$, which depends only on $\lambda$, such that for every density $f$ on $[0,1]$ with $V=V_{2/3}(f^2)<\infty$ and every $n\ge2$ the pruned tree has*
+$$\mathbb EL\le C(1+V)^{3/2}\log n\Bigl(\frac{\log n}n\Bigr)^{2/3}.$$
+
+* *It contains both classes.* On $\mathcal F$ we have $V_{2/3}\le V_p^{2/(3p)}<\infty$ by Hölder's inequality. Condition [(A)](../explore/square.md#1-results) for $f^2$ asks for $V<\infty$, and also that the sums go to $0$ with the total length of the intervals. So the theorem holds for every tame density with $J<\infty$.
+* *It is uniform,* since $f$ enters only through $V$. The limit $CJ$ is not uniform over such a class.
+* *A logarithm is needed.* Over the densities with $f\le M$ and $V_{2/3}(f)\le v$ no estimator has a better order than $(\frac{\log n}n)^{2/3}$ in the worst case ([table](#2-the-usual-classes-are-steps-on-one-scale)). There $V_{2/3}(f^2)\le(2M)^{2/3}v$. So at most one factor $\log n$ could be saved.
+* *It does not contain Theorem 8, nor the other way round.* Theorem 10 has jumps and all $f$ of bounded variation, but only poles with $\beta<\frac14$.
+
+*Proof.* Put $g=f^2$, $t^2=\frac{\log n}n$ and $\bar f_I=\frac{P(I)}{|I|}$. So $v_I=t^2\bar f_I+\frac{t^4}{|I|}$, and $b_I(f)^2$ is the whole bias of the bin $I$.
+
+* *Two inequalities.* For $f\ge0$
+$$\bar f_I\,b_I(f)\le b_I(g),\qquad b_I(f)^2\le|I|^{1/2}b_I(g).$$
+Let $c\ge0$ with $c^2=\bar g_I$. Then $c\ge\bar f_I$, and $|g-c^2|=|f-c|(f+c)$ is at least $c|f-c|$ and at least $(f-c)^2$. Also $b_I(f)^2\le\int_I(f-c)^2$. The first bound gives $b_I(g)^2\ge c^2b_I(f)^2$. The second gives $b_I(f)^2\le\int_I|g-\bar g_I|\le|I|^{1/2}b_I(g)$.
+* *The tree.* Go down from $[0,1]$. Cut $I$ if it may be cut and $b_I(f)^2>v_I$, and stop otherwise. The intervals that are cut are a tree $T$.
+* *Price.* Let $I\in T$. If $t^2\bar f_I\ge\frac{t^4}{|I|}$, then $v_I\le2t^2\bar f_I$. By the first inequality $t^2\bar f_I^3<\bar f_I^2b_I(f)^2\le b_I(g)^2$, so $t^2\bar f_I\le t^{4/3}b_I(g)^{2/3}$. Otherwise put $x=\frac{t^4}{|I|}$, so $v_I\le2x$. By the second inequality $x<|I|^{1/2}b_I(g)=t^2x^{-1/2}b_I(g)$, so $x\le t^{4/3}b_I(g)^{2/3}$. In both cases $v_I\le2t^{4/3}b_I(g)^{2/3}$. The intervals of one level are disjoint, so a level costs at most $2t^{4/3}V$. There are at most $1+2\log_2n$ levels.
+* *Bias of the leaves that may be cut.* They have $b_Q(f)^2\le v_Q$. If $Q$ is a half of $I\in T$, then $v_Q\le2v_I$. So together they have at most $4\sum_{I\in T}v_I$, or $v_{[0,1]}=t^2+t^4$ if $T$ is empty.
+* *Bias of the other leaves.* They are disjoint with $|Q|<n^{-2}$. So they have at most $\sum_Qn^{-1}b_Q(g)\le n^{-1}V^{3/2}$, since $\sum x_Q\le(\sum x_Q^{2/3})^{3/2}$ for $x_Q\ge0$.
+
+On $[0,1]$ the second inequality gives $\int f^2\le1+V^{3/2}$. Now use Theorem 9. $\square$
+
 **Simulation.** With $\lambda=0.3$ and 12 to 40 samples, the exponent between $n=10^5$ and $10^6$ is $0.55$ for $\beta=0.3$ and $0.29$ for $\beta=0.4$. The exponents of $M_n$ are $0.571$ and $0.333$, and those of equal bins $0.286$ and $0.167$. The proof needs a far larger $\lambda$.
 
 ### 7. Is this the largest class?
@@ -320,7 +342,7 @@ Very slow. The theorem says nothing useful about sample sizes of interest at a s
 ## Open
 
 1. A rule for the tame densities with $J<\infty$ outside of $\mathcal F$, such as $x^{-1/4}/\log\frac1x$.
-2. The pruned tree has the rate $M_n$ up to logarithms [at a pole](#6-a-histogram-from-the-sample-with-these-rates). Does it for every tame density? Is there a rule without the logarithms? Can it have the constant $\kappa$? Far from the pole the sample shows $a$ and $\beta$. But it shows the place of an interior pole only to within the width of the bins that matter. So the constant may be out of reach there.
+2. The pruned tree has the rate $M_n$ up to logarithms [at a pole](#6-a-histogram-from-the-sample-with-these-rates), and for tame densities with $J<\infty$ (Theorem 10). Does it for every tame density? Is there a rule without the logarithms? Can it have the constant $\kappa$? Far from the pole the sample shows $a$ and $\beta$. But it shows the place of an interior pole only to within the width of the bins that matter. So the constant may be out of reach there.
 3. One formula for the rate at poles and at waves.
 4. The exact class for the best bins after the data, and for unbounded densities.
 5. Densities on the whole line with poles. For [bounded variation](attainment.md#5-tails-and-jumps) the limit holds there without a condition on the tails.
