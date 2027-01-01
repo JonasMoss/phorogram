@@ -1,4 +1,5 @@
 import Survey.Edges
+import Penalised.Mean
 
 /-! The hypotheses of `Survey.Edges` hold for f = ½ + x, and the axioms. Run with
 `lake env lean oracle/lean/Survey/EdgesCheck.lean`. -/
@@ -46,6 +47,11 @@ example := few_edges (K := fun n => ⌊(n:ℝ)^(1/6:ℝ)⌋₊) line_density
   norm_num
   exact Nat.floor_le (by positivity))
 
+/-- There is a Brownian motion, so the two statements about the curves are not empty. -/
+example := menu_curve OracleCount.Penalised.Local.wiener_brownian one_pos
+
+#print axioms menu_curve
+#print axioms bin_curve
 #print axioms bins_needed
 #print axioms bins_limit
 #print axioms menu_limit

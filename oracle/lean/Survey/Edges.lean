@@ -7,18 +7,49 @@ lists of edges fixed before the data. Both kinds of oracle have a curve ψ (`bin
 the loss is n^(-2/3) ∫ θ f ψ(r), where r is the number of edges per natural length. `Survey/Curves.lean`
 has the definitions.
 
+* `menu_curve`, `bin_curve`: what the two curves are, as limits for Brownian motion.
 * `bins_needed`: about n^(1/3) bins are not enough, and more are.
 * `bins_limit`, `menu_limit`, `best_menu`: the limits of the loss.
 * `curves`, `bins_tail`, `menus_tail`: the two curves, and their ends r^(-5) and r^(-1/2).
 * `best_density`: the best density of edges for a cost r^(-p).
 * `few_edges`, `menu_order`: fewer than n^(1/3) edges, and many more. -/
 
-open MeasureTheory Set Filter
-open scoped Topology ENNReal
+open MeasureTheory ProbabilityTheory Set Filter
+open scoped Topology ENNReal NNReal
 noncomputable section
 namespace Survey
 variable {f ρ : ℝ → ℝ}
 open OracleCount OracleCount.GeneralPilot OracleCount.SharpRisk OracleCount.EdgePlaces
+
+/-! ## What the curves are -/
+
+/-- **What φ is.** Let W be a Brownian motion. Cut [0,T) into bins with their edges at multiples of 1/r, where a bin of
+length ℓ costs ℓ³/12 + (ΔW)²/ℓ. Choose the bins after seeing W. The least cost per unit of length has mean φ(r) in
+the limit T → ∞. Here T = m/r. Without the grid the limit is C, see `constant`. -/
+theorem menu_curve {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ} (h : IsBrownianReal W P)
+    {r : ℝ} (hr : 0 < r) :
+    Tendsto (fun m : ℕ => (∫ ω, ⨅ B : {B : Bins // Cuts 0 (m/r) B ∧ ∀ e ∈ B, ∃ i j : ℕ, e = (i/r, j/r)},
+      ∑ e ∈ B.1, ((e.2 - e.1)^3 / 12 + (W e.2.toNNReal ω - W e.1.toNNReal ω)^2 / (e.2 - e.1)) ∂P) / (m/r))
+      atTop (𝓝 (menuCurve r).toReal) := by
+  rw [menuCurve, ite_eq_left hr, ENNReal.toReal_ofReal (GridGeneral.phi_nonneg hr)]
+  refine (BrownianC.phi_tendsto h hr).congr fun m => ?_
+  congr 1
+  exact integral_congr_ae (ae_of_all _ fun ω => (iInf_class (fun _ => and_congr_left' cuts_iff) fun B =>
+    ∑ e ∈ B, ((e.2 - e.1)^3 / 12 + (W e.2.toNNReal ω - W e.1.toNNReal ω)^2 / (e.2 - e.1))).symm)
+
+/-- **What E is.** Let each bin cost s more in the model of `constant`, and let c(s) be the limit of the least mean
+cost per unit of length. Then E(r) is the largest value of c(s) - r s over s ≥ 0. -/
+theorem bin_curve : ∃ c : ℝ → ℝ,
+    (∀ (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω) (W : ℝ≥0 → Ω → ℝ), IsBrownianReal W P → ∀ s, 0 ≤ s →
+      Tendsto (fun T : ℝ => (∫ ω, ⨅ B : {B : Bins // Cuts 0 T B}, ∑ e ∈ B.1,
+        ((e.2 - e.1)^3 / 12 + (W e.2.toNNReal ω - W e.1.toNNReal ω)^2 / (e.2 - e.1) + s) ∂P) / T)
+        atTop (𝓝 (c s))) ∧
+    ∀ r, binCurve r = ⨆ s : {s : ℝ // 0 ≤ s}, ENNReal.ofReal (c s - r * s) := by
+  refine ⟨Budget.priceP, fun Ω _ P W h s hs => ?_, fun r => rfl⟩
+  refine (BrownianC.priceP_tendsto h hs).congr fun T => ?_
+  congr 1
+  exact integral_congr_ae (ae_of_all _ fun ω => (iInf_class (fun _ => cuts_iff) fun B =>
+    ∑ e ∈ B, ((e.2 - e.1)^3 / 12 + (W e.2.toNNReal ω - W e.1.toNNReal ω)^2 / (e.2 - e.1) + s)).symm)
 
 /-! ## The number of bins -/
 
