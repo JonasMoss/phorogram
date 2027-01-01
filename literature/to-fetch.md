@@ -68,12 +68,3 @@ The first six matter most.
 | Wittich, Kempe, Winkler and Liebscher (2008), *Complexity penalized least squares estimators: analytical results* | [doi](https://doi.org/10.1002/mana.200510627) | The same |
 | Cohen, Daubechies, Guleryuz and Orchard (2002), *On the importance of combining wavelet-based nonlinear approximation with coding strategies* | [doi](https://doi.org/10.1109/TIT.2002.1013132) | The logarithm for saying where the pieces are |
 | Prandoni and Vetterli (1999), *Approximation and compression of piecewise smooth functions* | [doi](https://doi.org/10.1098/rsta.1999.0449), [free copy](https://infoscience.epfl.ch/bitstreams/5d9229c0-47ad-4280-9a2a-8dfa8aeb7e36/download) | Bits for free break points |
-
-## Fourth: for the citations of the survey
-
-| Paper | Link | Why |
-|:--|:--|:--|
-| Cline and Hart (1991), *Kernel estimation of densities with discontinuities or discontinuous derivatives* | [doi](https://doi.org/10.1080/02331889108802286) | The rate of kernel estimates at a jump |
-| van Eeden (1985), *Mean integrated squared error of kernel estimators when the density and its derivative are not necessarily continuous* | [doi](https://doi.org/10.1007/bf02481114) | The same |
-| Lecoutre (1985), *The $L_2$-optimal cell width for the histogram* | [doi](https://doi.org/10.1016/0167-7152%2885%2990060-4) | Conditions for the best equal bins |
-| Terrell and Scott (1985), *Oversmoothed nonparametric density estimates* | [doi](https://doi.org/10.1080/01621459.1985.10477163) | The least number of equal bins |
