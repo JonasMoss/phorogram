@@ -113,7 +113,7 @@ private theorem centered_rate (D : LineSpline.Dens univ f v C) (hv : v =ᵐ[volu
   have hwide : m ∈ window (LineSpline.pr v) (1/20) n :=
     mem_window.mpr ((mem_window.mp hwin).trans (rpow_le_rpow_of_exponent_le hM (by norm_num)))
   obtain ⟨d,r,F,hF⟩ := ht p
-  unfold errorAt
+  unfold errorAt Origins.errorAt
   rw [hF m hm]
   refine ⟨hco _ _ _ _ F m hwide, fun hgood => ?_⟩
   have he := hfi p _ _ _ F m hwide (not_lt.mp fun hbad =>

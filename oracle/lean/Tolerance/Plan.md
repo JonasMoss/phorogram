@@ -32,6 +32,6 @@ Common part, for (a) and (b), about 900 lines. The exponent b of the bound for v
 (b) all of H^1: the common part, plus Lemma 1(b) with an exponent above 1/6.
 
 5. One more step of the chain with the variance bound min(μ, C μ^(33/200) w) and ε ≤ μ^(39/50) in place of ε^2 ≤ μ. Gives the exponent 11/50. The arithmetic, the chain, one path, all sets, the envelope. 550 lines.
-6. The same for samples, one window, quiet cells and visited cells: copies of `rare_window`, `node_factor`, `good_cells_in`, `visited_in` with 11/50 and the final exponent 17/100. 450 lines.
+6. The same for samples, one window, quiet cells and visited cells: `rare_window` and `node_factor` with 11/50, then `good_energy` and `visited_scales` of `GridH1` with the final exponent 17/100.
 
 Total for (b) about 1900 lines, below 2500. So (b) is done directly.

@@ -1,6 +1,6 @@
 module
 
-public import PhiFinite.ConstLaw
+public import PhiFinite.SumsMain
 public import PhiFinite.LawFinal
 import Mathlib.Tactic
 

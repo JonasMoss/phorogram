@@ -104,61 +104,16 @@ theorem good_block {A₀ : ℝ} (hA₀ : 0 ≤ A₀) (hβ : 0 < β) (hβ' : β <
           exact_mod_cast Finset.card_le_card (Finset.filter_subset _ _)
         linarith
     have hsum := hUs X t fun j hj => htc j (by omega)
-    let V (j : ℕ) (i : Fin (2^(d+j))) := S.filter fun k =>
-      left (d+j) i ≤ left (d+m) k ∧ right (d+m) k ≤ left (d+j) i + width (d+j)
-    have hsub : S ⊆ (Finset.range (m+1)).biUnion fun j => (t j).biUnion (V j) := by
-      intro k hk
-      obtain ⟨hk1, _⟩ := hS k hk
-      have hx : right (d+m) k ∈ Ioc (0:ℝ) 1 :=
-        ⟨(left_nonneg _ _).trans_lt (left_lt_right _ _), right_le hk1⟩
-      obtain ⟨j, hj, i, hi, hxi⟩ := hcov _ hx
-      have hin := dyadic_inside hj rfl hxi
-      exact Finset.mem_biUnion.mpr ⟨j, Finset.mem_range_succ_iff.mpr hj, Finset.mem_biUnion.mpr
-        ⟨i, Finset.mem_filter.mpr ⟨hi, k, Finset.mem_filter.mpr ⟨hSS hk, hin⟩⟩,
-          Finset.mem_filter.mpr ⟨hk, hin⟩⟩⟩
-    have hcard : (S.card:ℝ) ≤ ∑ j ∈ Finset.range (m+1), ∑ i ∈ t j, ((V j i).card:ℝ) := by
-      exact_mod_cast (Finset.card_le_card hsub).trans (Finset.card_biUnion_le.trans
-        (Finset.sum_le_sum fun j _ => Finset.card_biUnion_le))
-    have hleaf (j : ℕ) (hj : j ∈ Finset.range (m+1)) (i) (hi : i ∈ t j) :
-        ((V j i).card:ℝ) ≤ 45*s*√((2:ℝ)^m)*μ^β/K*(K/√((2:ℝ)^j)*(W j i X/μ^β)) := by
-      have hj' : j ≤ m := Finset.mem_range_succ_iff.mp hj
-      have hK1 := (hW j i hj').1 X
-      have hK2 := hW0 j hj' i X
-      have hsj : 0 < √((2:ℝ)^j) := by positivity
-      have hWS : V j i ⊆ inNode d m j i S₀ := Finset.filter_subset_filter _ hSS
-      have hwm := width_pos (d+m)
-      have hwj := width_pos (d+j)
-      have e : 45*s*√((2:ℝ)^m)*μ^β/K*(K/√((2:ℝ)^j)*(W j i X/μ^β)) =
-          45*s*W j i X*(√((2:ℝ)^m)/√((2:ℝ)^j)) := by field_simp
-      rw [e]
-      rcases htp' j hj' i (Finset.mem_filter.mp hi).1 with rfl | hen
-      · have h1 : ((V j i).card:ℝ) ≤ (inNode d j j i S₀).card := by
-          exact_mod_cast Finset.card_le_card hWS
-        rw [nodeShare, div_self hwj.ne', mul_one] at hK1
-        rw [div_self hsj.ne', mul_one]
-        nlinarith
-      · have e2 : √(width (d+m)/width (d+j)) = √((2:ℝ)^j)/√((2:ℝ)^m) := by
-          rw [← sqrt_div (by positivity)]
-          congr 1
-          rw [div_eq_div_iff hwj.ne' (by positivity)]
-          unfold width
-          rw [pow_add, pow_add, mul_assoc, ← mul_pow, mul_left_comm, ← mul_pow]
-          norm_num
-        have h1 := leaf_good_in (w := times f X) (a := left (d+j) i) (b := width (d+j)) (T := T)
-          (K := W j i X) (v := v) (N := d+m) (S := V j i) hR.inj hwj hT' hs1 hcube
-          hcount (width_anti.antitone (by omega)) hen hWS hK1 (hX j i hj')
-          (fun k hk => by
-            obtain ⟨hk1, h2, h3⟩ := Finset.mem_filter.mp hk
-            obtain ⟨_, h4, h5⟩ := hS k hk1
-            exact ⟨h2, h3, h4, h5⟩)
-        rw [e2] at h1
-        calc ((V j i).card:ℝ) =
-              (V j i).card*(√((2:ℝ)^j)/√((2:ℝ)^m))*(√((2:ℝ)^m)/√((2:ℝ)^j)) := by field_simp
-          _ ≤ _ := mul_le_mul_of_nonneg_right h1 (by positivity)
-    refine hcard.trans ((Finset.sum_le_sum fun j hj =>
-      Finset.sum_le_sum fun i hi => hleaf j hj i hi).trans ?_)
-    refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left hsum (by positivity))
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun j _ => (Finset.mul_sum _ _ _).symm
+    have h1 := leaves_count (w := times f X) (v := v) hR.inj hT' hs1 hcube hcount hSS t
+      (fun j i => W j i X) (fun j hj i _ => (hW j i hj).1 X) (fun j hj i _ => hX j i hj)
+      (fun j hj i hi => htp' j hj i (Finset.mem_filter.mp hi).1)
+      (fun k hk => by
+        obtain ⟨j, hj, i, hi, hxi⟩ := hcov (right (d+m) k)
+          ⟨(left_nonneg _ _).trans_lt (left_lt_right _ _), right_le (hS k hk).1⟩
+        exact ⟨j, hj, i, Finset.mem_filter.mpr
+          ⟨hi, k, Finset.mem_filter.mpr ⟨hSS hk, dyadic_inside hj rfl hxi⟩⟩, hxi⟩)
+      fun k hk => (hS k hk).2
+    rw [leaves_scale hK' hμβ] at h1
+    exact h1.trans (mul_le_mul_of_nonneg_left hsum (by positivity))
 
 end OracleCount.GridH1

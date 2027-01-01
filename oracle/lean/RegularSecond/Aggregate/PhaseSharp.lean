@@ -61,7 +61,7 @@ theorem sharp_likely (η : ℝ) (hη : 0 < η) : Likely f fun _ X => Sharp f v �
   obtain ⟨⟨t,ht⟩,he'⟩ := hx
   refine ⟨t, fun m hm p hl => ?_⟩
   obtain ⟨d,r,F,hF⟩ := ht p
-  unfold errorAt
+  unfold errorAt Origins.errorAt
   rw [hF m hm]
   exact he' p (Finset.mem_univ _) _ _ _ F m hm hl
 

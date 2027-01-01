@@ -2,7 +2,7 @@ module
 
 public import RegularSecond.Origins.Noise
 public import RegularSecond.Origins.Curvature
-public import RegularSecond.Aggregate.PhaseNoMoment
+public import RegularSecond.Aggregate.PhaseFinite
 
 /-! # Finitely many origins
 
@@ -64,10 +64,10 @@ private theorem union_bound {n : ℕ} (hγ : 0 < lineScale f f' n) (X : Fin n �
       (Finset.mem_univ p)
   exact sub_le_iff_le_add'.mp ((le_max_left _ _).trans hs)
 
-private theorem anchor_integrable (hf : LineH1 univ f f') :
+private theorem anchor_integrable (hf : LineH1 univ f f') (hs : HalfSmooth univ f') :
     ∀ᶠ n : ℕ in atTop, Integrable (fun X : Fin n → ℝ => lossAt f (anchor X) X) (sampleLaw f n) :=
-  (Phases.fixed_integrable hf 0).mono fun n h => by
-    rwa [show Phases.atPhase f 0 (n := n) = _ from funext (Phases.at_zero f)] at h
+  (empirical_line_bound domain hf hs lineMultipliers_nonempty (lineKernels_valid domain) one_pos).mono
+    fun _ h => h.1
 
 /-- **Origin zero is enough.** The rule that only picks the count, at origin zero, matches hindsight over
 finitely many origins up to o(γ). No moment is needed. -/
@@ -88,7 +88,7 @@ theorem anchor_regret (h0 : ∀ m, o m 0 = 0) (hf : LineH1 univ f f') (hs : Half
     have hj : 0 < anchor X := hp _ (hc X).1.1
     have h := bestLoss_le f X (G := (1/(anchor X:ℝ),o (anchor X) 0)) (grids_covers o _ hj 0)
     simpa only [h0,lossAt] using h
-  filter_upwards [anchor_integrable hf,hf.scale_facts domain 1] with n hi ⟨_,_,_,_,hg⟩
+  filter_upwards [anchor_integrable hf hs,hf.scale_facts domain 1] with n hi ⟨_,_,_,_,hg⟩
   have := (hf.weak domain).isProbability_sample n
   have hb := best_integrable o hf n
   have he (p) : Integrable (excess o f f' p (n := n)) (sampleLaw f n) :=
@@ -149,12 +149,17 @@ private theorem pathwise (h0 : ∀ m, o m 0 = 0) {F : Set (ℝ × ℝ)} (hF : Co
   exact absorb (hr X) h2 he he1 (hb _ (hw X).1 (phase o (pick o X) X)) hc0
     (by simpa only [sub_sub_sub_cancel_right] using h1) (cen _ hm 0) (cen _ (hw X).1 _)
 
-theorem regret (h0 : ∀ m, o m 0 = 0) (hf : LineH1 univ f f') (hs : HalfSmooth univ f') :
-    Tendsto (fun n => (∫ X, selected o f X - bestLoss (grids o) f X ∂sampleLaw f n) /
+/-- If the rule that only uses origin zero matches hindsight over a family F that contains all the grids,
+then so does the rule that also picks an origin. -/
+theorem regret_transfer (h0 : ∀ m, o m 0 = 0) (hf : LineH1 univ f f') (hs : HalfSmooth univ f')
+    {F : Set (ℝ × ℝ)} (hF : Covers o F)
+    (hI : ∀ n, Integrable (bestLoss F f (n := n)) (sampleLaw f n))
+    (ha : Tendsto (fun n => (∫ X, lossAt f (anchor X) X - bestLoss F f X ∂sampleLaw f n) /
+      lineScale f f' n) atTop (𝓝 0)) :
+    Tendsto (fun n => (∫ X, selected o f X - bestLoss F f X ∂sampleLaw f n) /
       lineScale f f' n) atTop (𝓝 0) := by
   obtain ⟨v,C,D,hv⟩ := exists_dens (Or.inl ⟨rfl,rfl⟩ : Pair univ univ) hf hs
   rw [Set.indicator_univ] at D
-  have hF := grids_covers o
   obtain ⟨L,hl,hu⟩ := curvature_for o hf hs D hv h0 hF
   rw [Metric.tendsto_nhds]
   intro ε he
@@ -163,20 +168,19 @@ theorem regret (h0 : ∀ m, o m 0 = 0) (hf : LineH1 univ f f') (hs : HalfSmooth 
   have hη2 : η * (2*(7+8*L)) ≤ ε :=
     (le_div_iff₀ (by positivity : 0 < 2*(7+8*L))).mp (min_le_right _ _)
   obtain ⟨Y,hy,hY⟩ := pathwise o h0 hF D hη (min_le_left _ _)
-  filter_upwards [hY,hu,Anchored.small D hy hη,(anchor_regret o h0 hf hs).eventually (gt_mem_nhds hη),
-    selected_integrable o hf,anchor_integrable hf,selected_ge o hF f,hf.scale_facts domain 1]
+  filter_upwards [hY,hu,Anchored.small D hy hη,ha.eventually (gt_mem_nhds hη),
+    selected_integrable o hf,anchor_integrable hf hs,selected_ge o hF f,hf.scale_facts domain 1]
     with n h1 h2 h3 h4 hi hj hr ⟨_,_,_,_,hg⟩
   obtain ⟨B,hb,hB,hw⟩ := h2
   rw [scale_congr (Filter.EventuallyEq.rfl : f =ᵐ[volume] f) hv] at hB h3
-  have hI := best_integrable o hf n
-  have hA : Integrable (fun X => lossAt f (anchor X) X - bestLoss (grids o) f X) (sampleLaw f n) :=
-    hj.sub hI
-  have hle : ∀ᵐ X ∂sampleLaw f n, selected o f X - bestLoss (grids o) f X ≤
-      3*(lossAt f (anchor X) X - bestLoss (grids o) f X) + 8*η*B X + 4*Y ⟨n,X⟩ := by
+  have hA : Integrable (fun X => lossAt f (anchor X) X - bestLoss F f X) (sampleLaw f n) :=
+    hj.sub (hI n)
+  have hle : ∀ᵐ X ∂sampleLaw f n, selected o f X - bestLoss F f X ≤
+      3*(lossAt f (anchor X) X - bestLoss F f X) + 8*η*B X + 4*Y ⟨n,X⟩ := by
     filter_upwards [h1,hw] with X hx hh
     exact hx _ hh
   have hi' := (hA.const_mul 3).add (hb.const_mul (8*η))
-  have ht := integral_mono_ae (hi.sub hI) (hi'.add (h3.1.const_mul 4)) hle
+  have ht := integral_mono_ae (hi.sub (hI n)) (hi'.add (h3.1.const_mul 4)) hle
   erw [integral_add hi' (h3.1.const_mul 4), integral_add (hA.const_mul 3) (hb.const_mul (8*η)),
     integral_const_mul, integral_const_mul, integral_const_mul] at ht
   simp only [Pi.sub_apply] at ht
@@ -186,6 +190,26 @@ theorem regret (h0 : ∀ m, o m 0 = 0) (hf : LineH1 univ f f') (hs : HalfSmooth 
   apply ht.trans_lt
   linarith only [h5, h3.2, mul_le_mul_of_nonneg_left hB hη.le,
     mul_le_mul_of_nonneg_right hη2 hg.le, mul_pos he hg]
+
+/-- With a logarithmic moment the same holds against hindsight over all widths and all origins. -/
+theorem free_origins (h0 : ∀ m, o m 0 = 0) (hf : LineH1 univ f f') (hs : HalfSmooth univ f')
+    (hm : LogMoment f (1/4)) :
+    Tendsto (fun n => (∫ X, selected o f X - bestLoss freeGrids f X ∂sampleLaw f n) /
+      lineScale f f' n) atTop (𝓝 0) ∧
+    Tendsto (fun n => (bestRisk freeGrids f n - ∫ X, selected o f X ∂sampleLaw f n) /
+      lineScale f f' n) atTop (𝓝 1) := by
+  have hG : freeGrids ∈ lineFamilies univ := Or.inl ⟨rfl, rfl⟩
+  have hr := regret_transfer o h0 hf hs (F := freeGrids)
+    (fun m hm _ => (show 0 < 1/(m:ℝ) by positivity)) (hf.integrable_best domain hG)
+    (frozen_line_family_regret domain hf hs hG hm)
+  refine ⟨hr, ?_⟩
+  have ht := (hindsight_line univ domain f f' hf hs freeGrids hG (Or.inl hm)).sub hr
+  rw [sub_zero] at ht
+  refine ht.congr' ?_
+  filter_upwards [selected_integrable o hf] with n hi
+  dsimp only [gain]
+  rw [integral_sub hi (hf.integrable_best domain hG n)]
+  ring
 
 /-- **Any fixed finite number of origins.** Let f and f' be square integrable on ℝ, with the half-order
 modulus (S) for f'. Fix origins o m 0 = 0, o m 1, …, o m q for the grids of width 1/m, m ≥ 1. The rule
@@ -199,13 +223,13 @@ theorem finite_origins (h0 : ∀ m, o m 0 = 0) (hf : LineH1 univ f f') (hs : Hal
       lineScale f f' n) atTop (𝓝 1) ∧
     Tendsto (fun n => (bestRisk freeGrids f n - ∫ X, bestLoss (grids o) f X ∂sampleLaw f n) /
       lineScale f f' n) atTop (𝓝 1) := by
-  have hr := regret o h0 hf hs
+  have hr := regret_transfer o h0 hf hs (grids_covers o) (best_integrable o hf) (anchor_regret o h0 hf hs)
   have hg := (frozen_line_family_gain domain hf hs (Or.inl ⟨rfl,rfl⟩)).add (anchor_regret o h0 hf hs)
   rw [add_zero] at hg
   have h3 : Tendsto (fun n => (bestRisk freeGrids f n - ∫ X, bestLoss (grids o) f X ∂sampleLaw f n) /
       lineScale f f' n) atTop (𝓝 1) := by
     refine hg.congr' ?_
-    filter_upwards [anchor_integrable hf] with n hi
+    filter_upwards [anchor_integrable hf hs] with n hi
     rw [integral_sub hi (best_integrable o hf n)]
     unfold anchor
     ring
@@ -231,7 +255,7 @@ theorem family_gain (h0 : ∀ m, o m 0 = 0) (hf : LineH1 univ f f') (hs : HalfSm
     have h : bestRisk freeGrids f n ≤ bestRisk (grids o) f n :=
       le_ciInf fun g : grids o => bestRisk_le f n (grids_free o g.2)
     exact div_le_div_of_nonneg_right (sub_le_sub h le_rfl) hp.le
-  · filter_upwards [hf.scale_facts domain 1, anchor_integrable hf] with n ⟨_,_,_,_,hp⟩ hi
+  · filter_upwards [hf.scale_facts domain 1, anchor_integrable hf hs] with n ⟨_,_,_,_,hp⟩ hi
     have : Nonempty integerGrids := ⟨⟨_,1,one_pos,rfl⟩⟩
     have h : bestRisk (grids o) f n ≤ bestRisk integerGrids f n :=
       le_ciInf fun g : integerGrids => bestRisk_le f n (hI g.2)
