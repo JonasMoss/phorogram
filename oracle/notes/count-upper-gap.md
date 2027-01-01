@@ -398,3 +398,28 @@ Choose $\delta\sqrt{J+1}\le\sigma/4$. Equation (1) now yields
 $V\lesssim Q(m^-+1)$, hence $m^-\gtrsim S$ since $S\to\infty$.
 All estimates hold for sufficiently large $h,n$ with fixed budgets.
 Combining the other ranges as at the start proves the claim.
+
+## What holds for densities with zeros
+
+All of this is proved in Lean, for deterministic grids and every nonuniform $f\in H^1[0,1]$. Zeros are allowed. Write $m^-$ for the least and $m^+$ for the greatest occupied count, and $T=n^{1/3}$.
+
+| Range | Bound | File |
+|---|---|---|
+| $n^{3/4}\le G\le n^2$ | $m^-\ge c_f\,n^{5/12}/(1+\log n)$ | [WideLower](../lean/GridH1/WideLower.lean) |
+| $C_fn\le G\le n^2$ | $m^-\ge c_f\,n^{1/6}G^{1/4}/\sqrt{1+\log n}$ | [EdgeLower](../lean/GridH1/EdgeLower.lean) |
+| $G\ge C_fn$ | $m^-\ge c_f\,n^{2/3}/(1+n/\sqrt G)$ | [FineLower](../lean/GridH1/FineLower.lean) |
+| all grids at once, also for the uniform density | $\mathbb E\sup_Gm^+\le C_fn^{2/3}$ | [FineUpper](../lean/GridH1/FineUpper.lean) |
+
+The lower bounds hold in mean and with probability tending to one, uniformly in $G$. So $\mathbb Em^-\asymp\mathbb Em^+\asymp n^{2/3}$ for $G\ge Dn^2$, for each fixed $D>0$.
+
+**Ideas.**
+
+* *Supply.* The sample alone has at least $\alpha T^2$ places near which the fitted cumulative count crosses the empirical one with a margin $\beta/n$, for every minimizer at once ([StripEvent](../lean/GridH1/StripEvent.lean)). So it is enough to bound the number of crossings in one bin.
+* *FineLower.* Between two crossings in one bin there is a grid point where the drift is small and has the sign that makes a cut at this point profitable, unless one crossing is within $w=\sqrt{24M/(|a|G)}$ of an end of the bin. So at most one crossing is interior. Crossings are at least $\beta/(Mn)$ apart, so the two end strips hold $O(1+wn)$ of them ([CrossPack](../lean/GridH1/CrossPack.lean)).
+* *EdgeLower.* The crossings in an end strip force visits of a random walk to a band of bounded height on an auxiliary grid of mesh $1/(N_fn)$. A walk of $D$ steps makes $O(\sqrt{D\log n})$ such visits outside of an event of polynomially small probability, and here $D=O(n/\sqrt G)$. A union bound covers all lines ([FastHits](../lean/GridH1/FastHits.lean), [EdgeOccupation](../lean/GridH1/EdgeOccupation.lean)).
+* *FineUpper.* Round the knots $i/\lceil T\rceil$ down to the grid. Each rounded bin lies between two fixed intervals, so one random variable of mean $O_f(T)$ bounds $n$ times the least loss for all grids with $G\ge4T^2$. A histogram with loss $L$ has at most $O_f(T^2)+24T\,nL$ occupied bins.
+
+## Two shortcuts that fail
+
+* **Count the bins in resonant bands one by one.** For a strict fit the number of bins with a height within $v/2$ of a fraction $p/(\nu d)$, $R\le d<2R$, is bounded through the variation of $f$ ([VariationBands](../lean/GridH1/VariationBands.lean)). Multiplied by the worst number $Q$ of sites per bin this bound is at least of order $G$, whatever $Q$ is ([resonanceCost_floor](../lean/GridH1/Resonance.lean)). At $G=n^{4/3}$ the supply of sites is only $n^{17/15}$. So the sites must be counted along a whole run of bins near one fraction, as above.
+* **Use only the cancellation of $f'$ in each cell.** There is a density with $|f'|=1$ for which every dyadic cell of depth $N$ has reversals of total size at least $d/(N+2)^2$, where $d=2^{-N}$: flip the sign of $f'$ at $x$ whenever the $j$-th block of $\lceil2\log_2j\rceil$ binary digits of $x$ is zero. So a bound that charges reversals cell by cell saves no power of $n$ for all of $H^1$ ([extraRuns_lower](../lean/GridH1/ReversalBudget.lean)). The proof uses the excursions of the fitted histogram instead ([FittedRuns](../lean/GridH1/FittedRuns.lean), [ShortJumps](../lean/GridH1/ShortJumps.lean)).

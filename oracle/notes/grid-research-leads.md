@@ -61,7 +61,7 @@ small denominators by a separate variation estimate. Both count theorems
 are now [proved in Lean](../lean/GridH1/FullCount.lean).
 
 Take a strictly positive nonuniform $H^1$ density bounded between
-$\lambda$ and $M$. Use the [certified site proof](grid-h1-sites.md)
+$\lambda$ and $M$. Use the [certified site proof](count-upper-gap.md)
 for the least occupied count of exact minimizers. Work along deterministic
 $n^{11/8}\le G=o(n^2)$, overlapping the formal interval at its upper
 end. Put
