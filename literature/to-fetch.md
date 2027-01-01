@@ -11,12 +11,8 @@ The papers that mattered most for what we may call new have been read in their r
 
 | Paper | Link | Why |
 |:--|:--|:--|
-| Hall and Hannan (1988), *On stochastic complexity and nonparametric density estimation* | [doi](https://doi.org/10.1093/biomet/75.4.705) | Stochastic complexity and histograms |
-| Devroye and Lugosi (2004), *Bin width selection in multivariate histograms by the combinatorial method* | [doi](https://doi.org/10.1007/bf02603004) | The exact $L^1$ inequality, also for unequal widths |
-| Devroye and Lugosi (2001), *Combinatorial methods in density estimation* | [doi](https://doi.org/10.1007/978-1-4613-0125-7) | The chapter on histograms |
-| Breiman, Friedman, Olshen and Stone (1984), *Classification and regression trees*, chapter 11 | [doi](https://doi.org/10.1201/9781315139470) | Theorem 11.1, and section 11.8, p. 313, on end cuts. **The library copy has only the front matter and the references** |
-| Coifman and Donoho (1995), *Translation-invariant de-noising*, Lecture Notes in Statistics 103, 125–150 | [doi](https://doi.org/10.1007/978-1-4612-2544-7_9) | Any remark on one best shift. **The library copy has only the first 2 of 26 pages** |
-| Binev and DeVore (2004), *Fast computation in adaptive tree approximation* | [doi](https://doi.org/10.1007/s00211-003-0493-6) | Nearly best trees by a greedy rule |
+| Devroye and Lugosi (2001), *Combinatorial methods in density estimation*, chapter 10, *Additive estimates and data splitting*, pp. 98–107 | [the chapter](https://doi.org/10.1007/978-1-4613-0125-7_10) | Section 10.3 is on histograms, p. 103. **The library copy has only the front matter** |
+| Breiman, Friedman, Olshen and Stone (1984), *Classification and regression trees*, chapter 11, *Construction of trees from a learning sample*, pp. 297–317 | [the chapter](https://doi.org/10.1201/9781315139470-11) | Theorem 11.1, and section 11.8, p. 313, on end cuts. **The library copy has only the front matter and the references** |
 
 ## Second: to cite correctly, when convenient
 
@@ -69,3 +65,14 @@ The first six matter most.
 | van Eeden (1985), *Mean integrated squared error of kernel estimators when the density and its derivative are not necessarily continuous* | [doi](https://doi.org/10.1007/bf02481114) | The same |
 | Lecoutre (1985), *The $L_2$-optimal cell width for the histogram* | [doi](https://doi.org/10.1016/0167-7152%2885%2990060-4) | Conditions for the best equal bins |
 | Terrell and Scott (1985), *Oversmoothed nonparametric density estimates* | [doi](https://doi.org/10.1080/01621459.1985.10477163) | The least number of equal bins |
+
+## In the library, waiting to be read
+
+Nothing to fetch here. Read the part named under "Why", put the finding in its check or in the [sources for the survey](../oracle/notes/survey-sources.md), and delete the row.
+
+| Paper | Link | Why |
+|:--|:--|:--|
+| Hall and Hannan (1988), *On stochastic complexity and nonparametric density estimation* | [doi](https://doi.org/10.1093/biomet/75.4.705) | Stochastic complexity and histograms |
+| Devroye and Lugosi (2004), *Bin width selection in multivariate histograms by the combinatorial method* | [doi](https://doi.org/10.1007/bf02603004) | The exact $L^1$ inequality, also for unequal widths |
+| Coifman and Donoho (1995), *Translation-invariant de-noising*, Lecture Notes in Statistics 103, 125–150 | [doi](https://doi.org/10.1007/978-1-4612-2544-7_9) | Any remark on one best shift. |
+| Binev and DeVore (2004), *Fast computation in adaptive tree approximation* | [doi](https://doi.org/10.1007/s00211-003-0493-6) | Nearly best trees by a greedy rule |
