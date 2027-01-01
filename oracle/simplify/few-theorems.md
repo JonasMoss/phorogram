@@ -4,7 +4,7 @@
 
 ## The answer
 
-The entries and the [survey](../survey.md) have 54 numbered statements: theorems, corollaries and one lemma. [Matching the oracle](../entries/attainment.md) has no numbers and is treated by section. **Nine statements give 24 of the 54.** Of these, 13 are on the list and 11 follow. Another 5 follow in part. The other 25 do not follow from the list, as far as I can derive.
+The entries, and the part on AIC in the [survey](../survey.md#equal-bins-aic-and-hindsight), have 54 numbered statements: theorems, corollaries and one lemma. The other theorems of the survey repeat statements of the entries and are not counted. [Matching the oracle](../entries/attainment.md) has no numbers and is treated by section. **Nine statements give 24 of the 54.** Of these, 13 are on the list and 11 follow. Another 5 follow in part. The other 25 do not follow from the list, as far as I can derive.
 
 The list had ten. Three general theorems, all in Lean, shorten it: [A, B and C in the entry on the loss](../entries/oracle-loss.md#one-formula).
 
@@ -166,8 +166,8 @@ $$\frac{m^--\mathbb E m^-}{\sqrt n}\to\sqrt{vq}\,Z,\qquad\frac{m^+-m^-}{\sqrt n}
 | 1, width of order $n^{-1/3}$ | Independent | | |
 | 2, the jump | Independent | | |
 | **[Survey](../survey.md#equal-bins-aic-and-hindsight)** | | | |
-| 1, AIC and likelihood | Independent | | |
-| 2, squared error | Independent | | |
+| 6.1, AIC and likelihood | Independent | | |
+| 6.2, squared error | Independent | | |
 
 **If the list could be longer.** The next three would be Theorem 1 on equal bins, which gives most of Theorem 2 there, the two theorems on width and price, and `price_rate`.
 
@@ -258,7 +258,7 @@ One row each. These are gaps between statements that exist, not proposals for ne
 | Oracle limits on $\mathbb R$ for $H^1$ and for bounded variation | One class: $f'$ is a square integrable function plus a finite measure. Neither class contains the other on $\mathbb R$. $J$ is finite for the sum, by Hölder's inequality | No limit theorem for it. On $[0,1]$ there is nothing to do for the mean. Almost sure limits with jumps are missing |
 | Parts 1 to 3 of Theorem 2 on fitted bins, and the cases of Theorem 5 | One theorem for $w\to0$ and $n^2w\to\infty$. Missing are the widths between about $n^{-7/5}$ and $\log n/n$, and $n^2w$ that grows slower than every power | Only the last step for the middle, conditional |
 | Statement 9 and [`price_rate`](../lean/AllowedBins/Main.lean) | A rate for bins of any width at least $a\log n/n$ with a high price, which at $h\asymp n^{-1/3}$ allows any price | No. The two proofs share little |
-| Theorems 1 and 2 of the survey, and the table of rules on equal bins | One theorem: a rule whose score noise has correlation $-\varrho$ with the loss noise loses $\varrho\,\Gamma$ more than $R^*$. At $u=1$ the constant for squared error is also $\frac12$ | Partly. [`ranking_unit`](../lean/RegularSecond/Noise/Main.lean) does this for a family of scores in squared error. Likelihood is separate |
+| Theorems 6.1 and 6.2 of the survey, and the table of rules on equal bins | One theorem: a rule whose score noise has correlation $-\varrho$ with the loss noise loses $\varrho\,\Gamma$ more than $R^*$. At $u=1$ the constant for squared error is also $\frac12$ | Partly. [`ranking_unit`](../lean/RegularSecond/Noise/Main.lean) does this for a family of scores in squared error. Likelihood is separate |
 
 ### Which conditions on $f$ are needed?
 

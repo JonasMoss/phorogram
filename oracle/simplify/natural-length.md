@@ -84,14 +84,14 @@ So in every row of [the lemma](../entries/oracle-loss.md#where-the-edges-go) the
 For the likelihood loss, that the formula is the limit for samples is a **Conjecture**. Two cases are known, both for twice the Kullback–Leibler loss. The heights are mixed with a uniform density of weight $\frac1n$, in the second case only if a bin is empty. In both cases every natural length has the weight one.
 
 * Just above the critical price the limit is $\frac12 6^{-1/3}\,\Theta\,(\Lambda/n)^{2/3}$ (Lean, [`price_jump`](../lean/Penalised/FastExample.lean) with $\gamma=0$, for positive $f\in C^2$ with $f'\ne0$).
-* The best number of equal bins costs $C_{\rm fix}\,(\int f'^2/f)^{1/3}n^{-2/3}$ (Lean, [`risk_level`](../lean/RegularSecond/AIC/LogCosts.lean), with the conditions in [the survey](../survey.md#likelihood)). That is (1) with $r=\nu/\theta$, the best $\nu$, and weight one.
+* The best number of equal bins costs $C_{\rm fix}\,(\int f'^2/f)^{1/3}n^{-2/3}$ (Lean, [`risk_level`](../lean/RegularSecond/AIC/LogCosts.lean), with the conditions [there](../entries/regular.md#aic-and-cross-validation)). That is (1) with $r=\nu/\theta$, the best $\nu$, and weight one.
 
 So the budget $\nu=\int\theta r$ is $r\Theta$ for constant $r$. Keep $\nu$ for theorems about budgets, and $r$ for everything else.
 
 ## 4. $T$ as the effective sample size
 
 * **Weak trends are the case $T\to0$.** For $1\pm b_n(x-\frac12)$ with $b_n\to0$ we have $T\sim(nb_n^2)^{1/3}$, so the condition $\sqrt n\,b_n\to0$ in [attainment](../entries/attainment.md#7-can-one-sample-size-work-for-a-whole-class) says exactly $T\to0$. In units of $1/n$ one bin costs $T^3/12$ and the oracle $T^3/60$ (Lean, there). At the other end, for a fixed $f$ close to $1$ and $n\to\infty$, the best fixed bins cost about $0.826\,T$ and the oracle $0.220\,T$. So hindsight gains a factor 5 at one end and 3.75 at the other. What happens in between is not known.
-* **Equal bins at second order, for likelihood.** Let all natural lengths be equal, and put $a=6^{-1/3}T$. AIC picks about $a\approx0.55\,T$ bins, and hindsight gains the share $\frac23\sqrt{\log a/a}$ of the loss, to first order (from Theorem 1 in [the survey](../survey.md#likelihood)). For squared error the share is $\sqrt{\int f^2}$ times this, so there $T$ is not enough. Nor does it give the constants in Theorems 1 and 2 of the survey, $\frac12$ for AIC and another one for cross-validation.
+* **Equal bins at second order, for likelihood.** Let all natural lengths be equal, and put $a=6^{-1/3}T$. AIC picks about $a\approx0.55\,T$ bins, and hindsight gains the share $\frac23\sqrt{\log a/a}$ of the loss, to first order (from the sizes in [equal bins](../entries/regular.md#aic-and-cross-validation)). For squared error the share is $\sqrt{\int f^2}$ times this, so there $T$ is not enough. Nor does it give the constants in Theorems 6.1 and 6.2 of the survey, $\frac12$ for AIC and another one for cross-validation.
 * **Peaks and flat parts.** A flat part has no natural lengths. It costs an oracle nothing, but a fit with least width $cn^{-1/3}$ pays there to first order. At a peak the formula gives an infinite length at one point. This does not matter to first order, but the string's bin at a smooth mode still has a share of order $n^{-1/6}$ of its loss.
 
 ## 5. The number of places, $g$
