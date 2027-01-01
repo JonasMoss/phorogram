@@ -421,7 +421,7 @@ The price of the rule above has a logarithm, since it guards against all $n^2$ i
 **The rule.** Let $\lambda\ge2500$ and $K\ge100$. An interval $I$ may be cut if $|I|\ge n^{-2}$ and $N_I\ge K\log n$. Let $\widehat T$ be a tree with the largest
 $$\sum_{I\in T}\Bigl(\hat b_I^2-\lambda\frac{N_I}{n^2|I|}\Bigr).$$
 
-**Theorem 13** (**Paper**, [checked](../reviews/roughness.md#a-constant-price-and-a-floor) by a second AI agent). *For every density $f\in L^2[0,1]$ and every $n\ge2$ this rule has*
+**Theorem 13** (**Lean**, [`flat_tree`](../lean/Survey/FlatPrice.lean)). *For every density $f\in L^2[0,1]$ and every $n\ge2$ this rule has*
 $$\mathbb EL\le5\lambda\min_T\Bigl\{\int_0^1(f-f_T)^2+\frac1n\sum_{I\in T}\bar f_I\Bigr\}+\frac{5\lambda}n+\frac{16}{n^2}\Bigl(1+\int_0^1f^2\Bigr),$$
 *over all trees $T$ whose intervals have $|I|\ge n^{-2}$ and $P(I)\ge\frac{2K\log n}n$.*
 
@@ -455,15 +455,17 @@ $$\sum w_I\le\frac{40}K\sum_Qb_Q(f)^2\le\frac{40}K\int_0^1(f-f_T)^2.$$
 $$\mathbb EX1_\Omega\le320\Bigl(\frac1n+\sum_{I\in T}w_I\Bigr)+128\int_0^1(f-f_T)^2.$$
 With (8) the factors are at most $5+128$, $4\lambda+2+320$ and $320$. All are at most $5\lambda$. $\square$
 
-**Theorem 14 (rates)** (**Paper**, [checked](../reviews/roughness.md#a-constant-price-and-a-floor) by a second AI agent). *Fix $\lambda$ and $K$ as above. The constants $C$ do not depend on $n$.*
+**Theorem 14 (rates)** (**Lean**: parts 1 and 2 are [`flat_rate`](../lean/Survey/FlatPrice.lean), parts 3 and 4 are [`flat_tame`](../lean/Survey/FlatTame.lean), and part 5 is in [`flat_rule`](../lean/Survey/FlatRule.lean), which has all rates for one rule). *Fix $\lambda$ and $K$ as above. The constants $C$ do not depend on $n$.*
 
 1. *Let $V=V_{2/3}(f^2)<\infty$. Then $\mathbb EL\le C(1+V)^{3/2}\bigl(\frac{\log n}n\bigr)^{2/3}$ for $n\ge2$, where $C$ depends only on $\lambda$ and $K$.*
 2. *Let $f\ge m>0$ and $V_p(f^2)\le W$ with $p>\frac23$. Then $\mathbb EL\le Cn^{-2/3}$, where $C$ depends only on $\lambda,K,p,m,W$.*
-3. *Let $f\in L^2$ be tame and not piecewise constant. For each pole and each side of it let $h$ be the distance from the pole with $\int_0^hf=\frac{\log n}n$, where $f$ is a function of the distance. Let $F_n$ be the sum of the integrals $\int_0^hf^2$. Then for large $n$*
+3. *Let $f\in L^2$ be tame and not piecewise constant. Let $F_n$ be the supremum of $\int_Af^2$ over the sets $A\subset[0,1]$ with $\int_Af\le\frac{\log n}n$. Then for large $n$*
 $$\mathbb EL\le C(M_n+F_n).$$
 4. *Let $f$ be tame with $J<\infty$. Then $\mathbb EL=O(n^{-2/3})$. If $f$ is piecewise constant, even $\mathbb EL=O(\frac{\log n}n)$.*
+5. *The upper bound of [Theorem 8](#5-the-worst-case-over-a-class) holds for this rule too, perhaps with another power of $\log n$.*
 
 * **Part 1** has one factor $\log n$ less than Theorem 10. For a bound that is uniform in $V$ no estimator has a smaller power of $\log n$, by the [minimax rate](#2-the-usual-classes-are-steps-on-one-scale) at $p=\frac23$ and the remark after Theorem 10.
+* **In part 3** $F_n\le C(\log n)^{2/3}M_n$ always (**Lean**, [`unseen_le_M`](../lean/Survey/FlatRule.lean)). So the rule has at most $C(\log n)^{2/3}$ times the loss of the best bins.
 * **Part 4** covers densities outside $\mathcal F$, such as $x^{-1/4}/\log\frac1x$ up to a factor.
 * **In part 3** $F_n$ is what the floor costs: the rule does not see the part of a pole that holds fewer than about $\log n$ observations. For $x^{-\beta}$ with $0<\beta<\frac12$, up to a factor:
 
@@ -471,11 +473,11 @@ $$\mathbb EL\le C(M_n+F_n).$$
 |:--|:--|:--|
 | Order of $F_n$ | $(\frac{\log n}n)^{(1-2\beta)/(1-\beta)}=O(M_n)$ | $(\log n)^{(1-2\beta)/(1-\beta)}M_n$ |
 
-So at these poles one rule has the order of the best bins for $\beta\le\frac14$, and for larger $\beta$ it loses at most a power of $\log n$ below $\frac23$. At an end of $[0,1]$ it does lose this power: the leaf at the pole is a half of an interval with $N_I\ge K\log n$, or it is $[0,1]$. So on $\Omega$ it has at least a fixed multiple of the mass $\frac{\log n}n$, and its bias is at least a fixed multiple of $F_n$. For $f\in\mathcal F$ that comes near $0$ and is not tame, we have only part 1.
+So at these poles one rule has the order of the best bins for $\beta\le\frac14$, and for larger $\beta$ it loses at most a power of $\log n$ below $\frac23$. At an end of $[0,1]$ it does lose this power: the leaf at the pole is a half of an interval with $N_I\ge K\log n$, or it is $[0,1]$. So on $\Omega$ it has at least a fixed multiple of the mass $\frac{\log n}n$, and its bias is at least a fixed multiple of $F_n$ (**Paper**). For $f\in\mathcal F$ that comes near $0$ and is not tame, we have only part 1.
 
 **Simulation** ([code](../sim/constant_price/constant_price.py), [output](../sim/constant_price/output.txt)), with $\lambda=6$, $K=2$ and 5 to 60 samples. For $f=\frac12+x$ the numbers $n^{2/3}L$ are $1.42$, $1.40$, $1.33$ and $1.33$ at $n=10^3,\dots,10^6$. So no logarithm is seen. For $\beta=0.2$ and $0.3$ they still grow, up to $3.9$ and $19.5$. The proof needs a far larger $\lambda$ and $K$.
 
-*Proof.* Put $\mu=\frac{2K\log n}n$ and $g=f^2$. Let $s>0$. Go down from $[0,1]$, and cut $I$ if $P(I)\ge\mu$, $|I|\ge n^{-2}$ and $b_I(f)^2>s^2\bar f_I$. This gives $T$. A leaf $Q$ is *good* if $b_Q(f)^2\le s^2\bar f_Q$. Otherwise it is *light*, $P(Q)<\mu$, or *short*, $|Q|<n^{-2}$. By (6), $s^2\bar f_I\le s^{4/3}b_I(g)^{2/3}$ for $I\in T$.
+*Proof* ([checked](../reviews/roughness.md#a-constant-price-and-a-floor) by a second AI agent; the Lean proof of parts 2 to 4 differs). Put $\mu=\frac{2K\log n}n$ and $g=f^2$. Let $s>0$. Go down from $[0,1]$, and cut $I$ if $P(I)\ge\mu$, $|I|\ge n^{-2}$ and $b_I(f)^2>s^2\bar f_I$. This gives $T$. A leaf $Q$ is *good* if $b_Q(f)^2\le s^2\bar f_Q$. Otherwise it is *light*, $P(Q)<\mu$, or *short*, $|Q|<n^{-2}$. By (6), $s^2\bar f_I\le s^{4/3}b_I(g)^{2/3}$ for $I\in T$.
 
 *Part 1.* Take $s^2=\frac{\log n}n$.
 
@@ -491,7 +493,7 @@ For if $\bar f_Q^2\ge\frac12\bar g_Q$, then $b_Q(f)^2=|Q|(\bar g_Q-\bar f_Q^2)\l
 * *Price, good and short leaves.* As in [One logarithm less](#one-logarithm-less), with $t^2=\frac1n$, the price is at most $Cn^{-2/3}W^{2/(3p)}$. Good leaves have at most $n^{-2/3}V$, and short ones $n^{-1}V^{3/2}$.
 * *Light leaves.* Let $Q$ be light and a half of $I\in T$. Then $|Q|\le\frac\mu m$. By (6) $s_I=b_I(g)|I|^{-3/2}$ has $\bar f_I\le n^{1/3}s_I^{2/3}|I|$, so $s_I\ge n^{-1/2}\bigl(\frac{m^2}{2\mu}\bigr)^{3/2}$. As in [One logarithm less](#one-logarithm-less), the set of all such $I$ has at most the length $\ell=Wn^{p/2}\bigl(\frac{2\mu}{m^2}\bigr)^{3p/2}\le Cn^{-p}(\log n)^{3p/2}$. By Hölder's inequality the light leaves have $\sum b_Q(g)^{2/3}\le W^{2/(3p)}\ell^{1-2/(3p)}$. This is at most a constant times a negative power of $n$, and (9) has only the factor $2\mu^{2/3}$ in front. If $[0,1]$ itself is light, then $n$ is bounded.
 
-*Part 3.* Take $s^2=\frac1n$ again. Let $E$ be the set of the ends of the pieces in the proof of Theorem 12. On a side of a pole write $f(x)$ for the density at distance $x$. Let $h^*$ have $\int_0^{h^*}f=\mu$, and let $F^*$ be the sum of the $\int_0^{h^*}f^2$. As a function of the mass, $\int_0^hf^2$ has the slope $f(h)$, which falls. So it is concave, and $F^*\le2KF_n$. In the same way
+*Part 3.* Take $s^2=\frac1n$ again. Let $E$ be the set of the ends of the pieces in the proof of Theorem 12. On a side of a pole write $f(x)$ for the density at distance $x$. Let $h^*$ have $\int_0^{h^*}f=\mu$, and let $F^*$ be the sum of the $\int_0^{h^*}f^2$. As a function of the mass, $\int_0^hf^2$ has the slope $f(h)$, which falls. So it is concave, and $F^*\le2K\sum\int_0^hf^2\le CF_n$, where $h$ has $\int_0^hf=\frac{\log n}n$. In the same way
 $$f(h^*)\mu\le F^*.\tag{10}$$
 
 * *Good leaves* have together at most $\sum_Qw_Q=\frac1n+\sum_{I\in T}w_I$, which is the price.
@@ -510,7 +512,7 @@ $$f(h^*)\mu\le F^*.\tag{10}$$
 
 Since $M_n\ge cn^{-2/3}$, Theorem 13 gives the claim.
 
-*Part 4.* If $f$ is piecewise constant, then in the proof of part 3 no far interval is cut, and there are no poles. So everything is $O(\frac{\log n}n)$. Otherwise $f\in L^2$ by [Theorem 4](#3-densities-given-by-a-formula), and $M_n\le Jn^{-2/3}$. It remains to show $F_n=O(n^{-2/3})$. Let $\psi(x)=x^{1/3}f(x)^{4/3}$ on a side of a pole.
+*Part 4.* If $f$ is piecewise constant, then in the proof of part 3 no far interval is cut, and there are no poles. So everything is $O(\frac{\log n}n)$. Otherwise $f\in L^2$ by [Theorem 4](#3-densities-given-by-a-formula), and $M_n\le Jn^{-2/3}$. It remains to show $F_n=O(n^{-2/3})$. The supremum in $F_n$ is reached by a set that has the highest values of $f$. If $f\le H$, then $F_n\le H\frac{\log n}n$. Otherwise this set is, for large $n$, an interval next to a pole on some sides of poles, and each has at most the mass $\frac{\log n}n$. So $F_n\le\sum\int_0^hf^2$, and we can look at one side. Let $\psi(x)=x^{1/3}f(x)^{4/3}$ on a side of a pole.
 
 * *$\psi(x)\log\frac1x$ is bounded.* If $\beta=0$, then $f\le Cx^{-1/8}$, and this is clear. If $\beta>0$, then $(f|f'|)^{2/3}$ is between constants times $\frac{\psi(x)}x$, so $\int_0\frac{\psi(x)}xdx<\infty$. Since $\psi$ is monotone near $0$, it goes to $0$ and grows with $x$. So $\frac12\psi(x)\log\frac1x\le\int_x^{\sqrt x}\frac{\psi(u)}udu$, which is bounded.
 * *The floor.* $J<\infty$ gives $\beta\le\frac14$, so $\int_0^hf^2\le3hf(h)^2$ for small $h$. Also $hf(h)\le\int_0^hf=\frac{\log n}n$, and $h\le\frac{\log n}n$ since $f\ge1$ near the pole. So
