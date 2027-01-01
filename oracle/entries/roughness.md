@@ -9,9 +9,11 @@ The best histogram has the loss $CJn^{-2/3}$, with $J=\int_0^1(f|f'|)^{2/3}$. Th
 * **For tame densities:** these are the ones given by the usual formulas ([definition](#setting)). For the best bins the limit holds *always*. If $J=\infty$, the loss is larger, and [one integral](#4-the-rate-for-every-tame-density) gives its order. There is nothing else to check.
 * **For all densities:** the limit holds on the class $\mathcal F$. It asks that $f^2$ has a finite roughness of some order $p>\frac23$. One rule, computed from the sample alone, has the limit for all of $\mathcal F$. The number $\frac23$ cannot be lowered for rules.
 
-One simple rule, a [pruned dyadic tree](#6-a-histogram-from-the-sample-with-these-rates), has the loss $O\bigl((\frac{\log n}n)^{2/3}\bigr)$ for every $f\in\mathcal F$, and uniformly if $V_p(f^2)$ is bounded for one $p>\frac23$. It does not have the constant. With [a constant price and a floor on the counts](#without-logarithms-a-constant-price-and-a-floor) it has $O(n^{-2/3})$ for every tame density with $J<\infty$.
+One simple rule, the [pruned tree](#6-a-histogram-from-the-sample-with-these-rates), does not have the constant, but it has the rates:
 
-For every tame density in $L^2$ that is not piecewise constant [the same rule](#every-density-and-the-rate-for-tame-ones) still has the rate of the best bins, up to logarithms, also if $J=\infty$. At a pole $x^{-\beta}$ with $\frac14\le\beta<\frac12$ equal bins have [half the exponent](#4-the-rate-for-every-tame-density).
+* $O(n^{-2/3})$ for every tame density with $J<\infty$.
+* At most $C(\log n)^{2/3}$ times the loss of the best bins for every tame density in $L^2$ that is not piecewise constant, also if $J=\infty$. At a pole $x^{-\beta}$ with $\frac14\le\beta<\frac12$ equal bins have [half the exponent](#4-the-rate-for-every-tame-density).
+* $O\bigl((\frac{\log n}n)^{2/3}\bigr)$ for every $f\in\mathcal F$, and uniformly if $V_p(f^2)$ is bounded for one $p\ge\frac23$.
 
 Bounded variation and $H^1$ are two steps on this scale, with $p=1$ and $p=2$. So the theorem has no list of cases.
 
@@ -221,15 +223,15 @@ So $J=\infty$ needs $f\notin L^2$ or infinite variation. Since $\int f^2\le\sup 
 $$n^{-(1+2b)/(1+a+2b)}.$$
 For $b=0$ this is the order of $M_n$, for example $n^{-1/2}$ for $\sin\frac1x$. For $b>0$ the order of $M_n$ is $n^{-1/(1+a-b)}$, which is larger. So Theorem 5 should fail for such waves. Perhaps one formula covers poles and waves, with the variance of $f$ over a natural length in place of $f^2$.
 
-**From the sample alone** a histogram can have this rate up to powers of $\log n$, for every $f$ as in Theorem 5 that is in $L^2$ ([Theorem 12](#every-density-and-the-rate-for-tame-ones)).
+**From the sample alone** a histogram can have this rate up to the factor $(\log n)^{2/3}$, for every $f$ as in Theorem 5 that is in $L^2$ ([Theorem 10](#the-rates)).
 
 ### 5. The worst case over a class
 
 Sections 1 to 4 fix one $f$. For a whole class with poles, the exponent is settled too, up to logarithms.
 
-**Theorem 8** (**Lean**: the lower bound is [`class_bound`](../lean/Survey/ClassBound.lean), the upper bound [`pruned_rate`](../lean/Survey/ClassRate.lean)). *Let $0<\alpha\le1$, $0<p\le2$ and $0<b=\frac1p-\alpha<\frac12$. Let $\mathcal D$ be the densities $f$ on $[0,1]$ with $\bigl(\int_0^{1-h}|f(x+h)-f(x)|^pdx\bigr)^{1/p}\le Lh^\alpha$ for $0<h<1$, and let*
+**Theorem 8** (**Lean**: the lower bound is [`class_bound`](../lean/Survey/ClassBound.lean), the upper bound [`flat_rule`](../lean/Survey/FlatRule.lean), and [`FlatBound.class`](../lean/Survey/FlatRule.lean) for other $\lambda,K$). *Let $0<\alpha\le1$, $0<p\le2$ and $0<b=\frac1p-\alpha<\frac12$. Let $\mathcal D$ be the densities $f$ on $[0,1]$ with $\bigl(\int_0^{1-h}|f(x+h)-f(x)|^pdx\bigr)^{1/p}\le Lh^\alpha$ for $0<h<1$, and let*
 $$r=\min\Bigl\{\frac{2\alpha}{2\alpha+1},\ \frac{1-2b}{1-b}\Bigr\}.$$
-*There are $c,C,A>0$, which depend only on $\alpha,p,L$, such that, for large $n$, every estimate has mean loss at least $cn^{-r}$ for some $f\in\mathcal D$, and the pruned tree of [section 6](#6-a-histogram-from-the-sample-with-these-rates), which is a histogram, with a fixed $\lambda\ge6\cdot10^4$ has at most $C(\log n)^An^{-r}$ for all $f\in\mathcal D$.* Here $C$ depends on $\lambda$ too. How large $n$ must be depends on the same numbers. One pruned tree serves all $\alpha,p,L$, all of $\mathcal F$ and the poles ([`simple_rule`](../lean/Survey/SimpleRule.lean)). In Lean $f\in L^2$ is part of the definition of $\mathcal D$. By the first fact below it holds anyway (**Paper**).
+*There are $c,C,A>0$, which depend only on $\alpha,p,L$, such that, for large $n$, every estimate has mean loss at least $cn^{-r}$ for some $f\in\mathcal D$, and the pruned tree of [section 6](#6-a-histogram-from-the-sample-with-these-rates), which is a histogram, with fixed $\lambda\ge2500$ and $K\ge100$ has at most $C(\log n)^An^{-r}$ for all $f\in\mathcal D$.* Here $C$ depends on $\lambda$ and $K$ too. How large $n$ must be depends on the same numbers. One pruned tree serves all $\alpha,p,L$, all of $\mathcal F$ and the tame densities ([Theorem 10](#the-rates)). In Lean $f\in L^2$ is part of the definition of $\mathcal D$. By the first fact below it holds anyway (**Paper**).
 
 * The second exponent is the smaller one if $b>\frac1{2(\alpha+1)}$. For $\alpha=1$ this is $b>\frac14$.
 * The density $(1-\beta)x^{-\beta}$ is in such a class, for large $L$, with $b=\beta$ if $\alpha<1$ (**Lean**, [`pole_in_class`](../lean/Survey/ClassBound.lean)), and with every $b>\beta$ if $\alpha=1$. It just fails for $\alpha=1$ and $b=\beta$: there the norm at step $h$ is of order $h(\log\frac1h)^{1/p}$. Let $\beta>\frac14$ and $b=\beta$, and take $\alpha<1$ with $\beta>\frac1{2(\alpha+1)}$. Then $r$ is the exponent of the best bins at this one pole. So for them, in exponent, the pole is as bad as anything in its class.
@@ -243,193 +245,38 @@ $$r=\min\Bigl\{\frac{2\alpha}{2\alpha+1},\ \frac{1-2b}{1-b}\Bigr\}.$$
 * *Coefficients:* $\bigl(\sum_I|b_I|^p\bigr)^{1/p}\le C2^{-j\delta}$. For $p\ge1$ this is Hölder's inequality. For $p<1$ take constants $s_i$ on the dyadic intervals of level $i$ with $\lVert f-s_i\rVert_p\le C2^{-i\alpha}$. On each interval a value $f(y)$ will do: average $|f(x)-f(y)|^p$ over $x$ and $y$ in it. A step function of level $i$ has $L^1$ norm at most $2^{i(1/p-1)}$ times its $L^p$ norm, on each interval. Since $2^{i(1/p-1)}2^{-i\alpha}=2^{-i(1-b)}$, the differences $s_{i+1}-s_i$ can be summed over $i\ge j$. So $s_i$ converges in $L^1$, and the limit is $f$, since $s_i\to f$ in $L^p$. The coefficients of $s_j$ at level $j$ are $0$.
 * *Masses:* $\bigl(\sum_IP(I)^q\bigr)^{1/q}\le Cj2^{-j(1-b)}$ for $j\ge1$. Go from level to level. The averages $2^jP(I)$ change by $2^{j/2}|b_I|$, and $\lVert(b_I)\rVert_q\le\lVert(b_I)\rVert_p$ since $q>2\ge p$. So $2^{-jb}$ times the $\ell_q$ norm of the averages of level $j$ grows by at most a constant at each level.
 
-The first fact also gives $\int f^2\le1+\sum_j\lVert(b_I)\rVert_2^2\le C$ on the class, since $p\le2$. The proof ends in [section 6](#6-a-histogram-from-the-sample-with-these-rates).
+The first fact also gives $\int f^2\le1+\sum_j\lVert(b_I)\rVert_2^2\le C$ on the class, since $p\le2$. The proof ends with part 5 in the [proof of the rates](#proof-of-the-rates).
 
 ### 6. A histogram from the sample with these rates
 
-**The rule.** Cut $[0,1]$ into halves, quarters and so on. The intervals are half-open, and the last one of each level contains $1$. An interval $I$ may be cut if $|I|\ge n^{-2}$. Let it hold $N_I$ observations, $N_I^-$ and $N_I^+$ in its halves. Its gain and its price are
-$$\hat b_I^2=\frac{(N_I^+-N_I^-)^2}{n^2|I|},\qquad\hat v_I=\frac{N_I\log n+\log^2n}{n^2|I|}.$$
-A *tree* is a set $T$ of intervals that may be cut, such that with $I$ it has all dyadic intervals that contain $I$. Cut them all. What is left are the *leaves*. The empty set is a tree with the leaf $[0,1]$. Let $\widehat T$ be a tree with the largest $\sum_{I\in T}(\hat b_I^2-\lambda\hat v_I)$. There are finitely many trees, so one exists. If there are several, choose by the counts $N_I$ alone, for example by a fixed order of the trees. Put $\frac{N_Q}{n|Q|}$ on each leaf $Q$. This is CART with halving, pruned with a price that depends on the count. In wavelet terms it keeps a tree of Haar coefficients. Both are old ideas, see [Dyadic trees](#dyadic-trees).
+One simple rule has the rates of sections 4 and 5, for steep poles and for classes up to a power of $\log n$. It knows nothing about $f$.
 
-Let $f_T$ have the averages of $f$ on the leaves of $T$, and let
-$$v_I=\frac{P(I)\log n}{n|I|}+\frac{\log^2n}{n^2|I|}.$$
+**The rule.** Cut $[0,1]$ into halves, quarters and so on. The intervals are half-open, and the last one of each level contains $1$. Let $I$ hold $N_I$ observations, $N_I^-$ and $N_I^+$ in its halves. Cutting $I$ has the gain and the price
+$$\hat b_I^2=\frac{(N_I^+-N_I^-)^2}{n^2|I|},\qquad\lambda\,\frac{N_I}{n^2|I|}.$$
+Fix $\lambda\ge2500$ and $K\ge100$. An interval $I$ may be cut if $|I|\ge n^{-2}$ and $N_I\ge K\log n$. This is the *floor* on the counts. A *tree* is a finite set $T$ of dyadic intervals that has with $I$ every dyadic interval that contains $I$. Cut them all. What is left are the *leaves*. The empty set is a tree with the leaf $[0,1]$. Among the trees of intervals that may be cut, let $\widehat T$ be one with the largest sum of gain minus price. If there are several, choose by the counts alone. Put $\frac{N_Q}{n|Q|}$ on each leaf $Q$. This histogram is the **pruned tree**. It is CART with halving, pruned with a price that depends on the count. In wavelet terms it keeps a tree of Haar coefficients. Both are old ideas, see [Dyadic trees](#dyadic-trees).
 
-**Theorem 9** (**Lean**, [`pruned_tree`](../lean/Survey/PrunedTree.lean)). *Let $\lambda\ge6\cdot10^4$. For every density $f\in L^2[0,1]$ and every $n\ge2$ the pruned tree has*
-$$\mathbb EL\le100\lambda\min_T\Bigl\{\int_0^1(f-f_T)^2+\sum_{I\in T}v_I\Bigr\}+32n^{-4}\Bigl(1+\int_0^1f^2\Bigr).$$
+**Why this price?** Let $\bar f_I=\frac{P(I)}{|I|}$ and $w_I=\frac{\bar f_I}n$. Without a trend the mean gain is about $w_I$, and the price is about $\lambda w_I$. A cut of $I$ replaces the height $\bar f_I$ by two heights with the sum $2\bar f_I$. So the leaves $Q$ of every tree $T$ have (**Lean**, [`noise_leaves`](../lean/FlatPrice/Spread.lean))
+$$\sum_Qw_Q=\frac1n+\sum_{I\in T}w_I.\tag{6}$$
+The left side is the usual bound for the noise of a histogram with the bins $Q$. So the price is fair: the ancestors that a tree must have cost nothing extra.
+
+**Why a floor?** There are at most $4^D$ trees with $D$ cuts, so a constant price is enough against chance cuts, if no interval with few observations is cut.
+
+#### The best tree
+
+Let $f_T$ have the averages of $f$ on the leaves of $T$. The pruned tree loses at most a multiple of what the best tree costs, chosen with $f$ known.
+
+**Theorem 9** (**Lean**, [`flat_tree`](../lean/Survey/FlatPrice.lean)). *For every density $f\in L^2[0,1]$ and every $n\ge2$ the pruned tree has*
+$$\mathbb EL\le5\lambda\min_T\Bigl\{\int_0^1(f-f_T)^2+\sum_{I\in T}w_I\Bigr\}+\frac{5\lambda}n+\frac{16}{n^2}\Bigl(1+\int_0^1f^2\Bigr),$$
+*over all trees $T$ whose intervals have $|I|\ge n^{-2}$ and $P(I)\ge\frac{2K\log n}n$.*
 
 In Lean the bins are $[a,b)$, so an observation at $1$ is in no bin. This has probability zero.
 
-*The price is fair* (**Paper**). For every tree, $\sum_{I\in T}\frac{P(I)}{|I|}\le\sum_Q\frac{P(Q)}{|Q|}$, with the sum over the leaves. For each $I\in T$ is a union of leaves, and the intervals of $T$ that contain $Q$ have the lengths $2|Q|,4|Q|,\dots$. So the first part of the price is at most $\log n$ times $\sum_Q\frac{P(Q)}{n|Q|}$, the usual bound for the noise of the leaves, and the ancestors that a tree must have cost nothing extra.
-
-*Proof of Theorem 9.* Let $b_I$ be the Haar coefficients of $f$. The function $1$ and the Haar functions of $T$ are an orthonormal basis of the step functions on the leaves of $T$. So $f_T$ has the coefficients $1$ and $b_I$, the histogram of $T$ has $1$ and $\hat b_I$, and its loss is
-$$\sum_{I\in T}(\hat b_I-b_I)^2+\int_0^1(f-f_T)^2,\qquad\int_0^1(f-f_T)^2=\int_0^1f^2-1-\sum_{I\in T}b_I^2.\tag{5}$$
-All dyadic intervals together give a basis of $L^2$, so the last integral is also $\sum_{I\notin T}b_I^2$. The proof needs only that it is at least the sum of $b_I^2$ over any finitely many $I\notin T$.
-
-* *A good event.* By Bernstein's inequality $|N_J-nP(J)|\le6\bigl(\sqrt{nP(J)\log n}+\log n\bigr)$ fails with probability at most $2n^{-8}$ for one interval $J$. The intervals that may be cut have $2^j\le n^2$. So these and their halves are less than $4n^2$ intervals, and the bound holds for all of them with probability at least $1-8n^{-6}$. Then, with $c_0=288$ and $c_1=49$,
-$$(\hat b_I-b_I)^2\le c_0v_I,\qquad c_1^{-1}v_I\le\hat v_I\le c_1v_I.$$
-For put $\ell=\log n$ and $m=nP(I)$, so $v_I=\frac{m\ell+\ell^2}{n^2|I|}$. The two halves give $|\hat b_I-b_I|n|I|^{1/2}\le6(\sqrt{2m\ell}+2\ell)$, and the square of this is at most $288(m\ell+\ell^2)$. Since $6\sqrt{m\ell}$ is at most $3m+3\ell$ and at most $\frac12m+18\ell$, we get $N_I\le4m+9\ell$ and $m\le2N_I+48\ell$.
-* *Comparison.* Let $T$ be any tree. Since $\widehat T$ is best, and the intervals in both trees cancel,
-$$\sum_{\widehat T\setminus T}(\lambda\hat v_I-\hat b_I^2)\le\sum_{T\setminus\widehat T}(\lambda\hat v_I-\hat b_I^2).$$
-On the good event $\frac12b_I^2-c_0v_I\le\hat b_I^2\le2b_I^2+2c_0v_I$. Since $\lambda\ge4c_0c_1$ this gives
-$$2c_0\sum_{\widehat T\setminus T}v_I+\frac12\sum_{T\setminus\widehat T}b_I^2\le2\sum_{\widehat T\setminus T}b_I^2+(\lambda c_1+c_0)\sum_{T\setminus\widehat T}v_I.$$
-Call the right side $R$. By (5) the loss of $\widehat T$ is at most
-$$c_0\sum_Tv_I+c_0\sum_{\widehat T\setminus T}v_I+\sum_{T\setminus\widehat T}b_I^2+\int_0^1(f-f_T)^2.$$
-The two terms in the middle are at most $2R$, and $\sum_{\widehat T\setminus T}b_I^2\le\int(f-f_T)^2$. So the loss is at most $5\int(f-f_T)^2+(2\lambda c_1+3c_0)\sum_Tv_I$. Both factors are at most $100\lambda$.
-* *Otherwise* the leaves have length at least $\frac12n^{-2}$. So the histogram has $\int\widehat H^2=\sum_Q\frac{N_Q^2}{n^2|Q|}\le2n^2$, and $L\le4n^2+2\int f^2$. This has probability at most $8n^{-6}$. $\square$
-
-**At a pole** (**Lean** with some fixed power of $\log n$, [`pruned_rate`](../lean/Survey/ClassRate.lean); the powers below are **Paper**, [checked](../reviews/roughness.md#the-histogram-from-the-sample) by a second AI agent). For $\lambda\ge6\cdot10^4$, $0<\beta<\frac12$, $f=(1-\beta)x^{-\beta}$ and large $n$, the mean loss of the pruned tree is at most a constant times
-$$\Bigl(\frac{\log n}n\Bigr)^{2/3}\ \Bigl(\beta<\tfrac14\Bigr),\qquad\Bigl(\frac{\log n}n\Bigr)^{2/3}\log n\ \Bigl(\beta=\tfrac14\Bigr),\qquad\Bigl(\frac{\log n}n\Bigr)^{\frac{1-2\beta}{1-\beta}}\ \Bigl(\beta>\tfrac14\Bigr).$$
-The rule does not know $\beta$. The constant depends on $\beta$ and $\lambda$.
-
-*Proof.* Put $t^2=\frac{\log n}n$. The $k$-th interval of level $j$, $k\ge0$, has $b_I^2\le C2^{-j(1-2\beta)}(k+1)^{-2-2\beta}$, from the second difference of $x^{1-\beta}$. The first $K$ intervals have together the mass $(2^{-j}K)^{1-\beta}$. On the levels with $t^22^{j(1-\beta)}\le1$ put $y_j=(t^{-2}2^{-j(1-\beta)})^{1/(2+\beta)}$, and let $T$ have the first $K_j=\min(2^j,\lceil y_j\rceil)$ intervals. Here $y_j\ge1$. This is a tree: $y_j$ decreases in $j$, and the parent of the $k$-th interval is the $\lfloor k/2\rfloor$-th. Its intervals may be cut, since $2^j\le t^{-2/(1-\beta)}\le n^2$ for $n\ge3$.
-
-* *One level.* The price is $t^22^j\bigl(2^{-j(1-\beta)}K_j^{1-\beta}+t^2K_j\bigr)$. Here the second term is at most twice the first. For $u=t^22^{j(1-\beta)}\le1$ gives $K_j\le2u^{-1/(2+\beta)}$, so $uK_j^\beta\le2$. The intervals outside $T$ have $\sum b_I^2\le C2^{-j(1-2\beta)}K_j^{-1-2\beta}$, or nothing if $K_j=2^j$.
-* *Coarse levels,* $2^j\le t^{-2/3}$. Then $y_j\ge2^j$, and the price is at most $Ct^22^j$. Together this is $O(t^{4/3})$.
-* *Middle levels,* the others with $t^22^{j(1-\beta)}\le1$. Here $y_j<2^j$, so $y_j\le K_j\le2y_j$. Both parts are at most $Ct^{2(1+2\beta)/(2+\beta)}2^{j(4\beta-1)/(2+\beta)}$. This is geometric in $j$, or constant if $\beta=\frac14$. At the lower end it is $t^{4/3}$, and at the upper end $t^{2(1-2\beta)/(1-\beta)}$.
-* *Fine levels,* $2^{j(1-\beta)}>t^{-2}$. They have no interval in $T$, and $\sum b_I^2\le C2^{-j(1-2\beta)}$ sums to order $t^{2(1-2\beta)/(1-\beta)}$. $\square$
-
-**Over a class: the upper bound of Theorem 8** (**Lean**, [`pruned_rate`](../lean/Survey/ClassRate.lean)). Let $B_j=C2^{-j\delta}$ be the bound for the coefficients. On the levels with $2^j\le t^{-2/(2\alpha+1)}$ take all intervals. On the other levels with $t^22^{j(1-b)}\le1$ take the $N_j=\lceil(t^{-2}2^{-j(1-b)})^{1/(2\alpha+b)}\rceil\le2^j$ intervals with the largest $|b_I|$. Let $T$ be these and all their ancestors.
-
-* *Bias of a middle level.* The sum of $b_I^2$ over the intervals that were not taken is at most $B_j^2N_j^{1-2/p}$. For each of them has $|b_I|^p\le B_j^p/N_j$, and $p\le2$.
-* *Price of a middle level.* $N_j$ decreases in $j$ and there are $O(\log n)$ levels. So $T$ has at most $M_j=O(\log n)N_j$ intervals of level $j$. By Hölder's inequality and the bound for the masses they have together at most the mass $M_j^{1-b}Cj2^{-j(1-b)}$. So up to powers of $\log n$ the price is at most $t^22^{jb}N_j^{1-b}+t^42^jN_j$. The second term is at most twice the first, as above.
-* *Sum.* $N_j$ makes the bias and the first term equal, up to a constant, since $\frac2p-b=2\alpha+b$. Both are of order
-$$t^{2(1-a)}2^{je},\qquad a=\frac{1-b}{2\alpha+b},\qquad e=\frac{2b(\alpha+1)-1}{2\alpha+b}.$$
-This is geometric in $j$, or constant if $e=0$. At the lower end it is $t^{4\alpha/(2\alpha+1)}$, and at the upper end $t^{2(1-2b)/(1-b)}$. The coarse levels have together the price $O(t^{4\alpha/(2\alpha+1)})$. The fine levels, with $t^22^{j(1-b)}>1$, have at most the bias $\sum_jB_j^2$, since $p\le2$. This is of order $t^{2(1-2b)/(1-b)}$. Here $\int f^2$ is bounded on the class, and the intervals of $T$ may be cut since $\frac1{1-b}<2$. Now use Theorem 9. $\square$
-
-**Finite roughness of order $\frac23$.** For an interval $I$ let $b_I(g)^2=\int_I(g-\bar g_I)^2$, and infinite if $g\notin L^2(I)$. Then $V_{2/3}(g)=\sup\sum_Ib_I(g)^{2/3}$ over finite families of disjoint intervals.
-
-**Theorem 10** (**Lean**, [`rough_rate`](../lean/Survey/RoughRate.lean), with $C=5600\lambda+216$). *Let $\lambda\ge6\cdot10^4$. There is $C$, which depends only on $\lambda$, such that for every density $f$ on $[0,1]$ with $V=V_{2/3}(f^2)<\infty$ and every $n\ge2$ the pruned tree has*
-$$\mathbb EL\le C(1+V)^{3/2}\log n\Bigl(\frac{\log n}n\Bigr)^{2/3}.$$
-
-In Lean $\int f^4<\infty$ is a separate hypothesis. On paper it is part of $V<\infty$.
-
-* *It contains both classes* (**Lean**, [`Rough.two_thirds`](../lean/Survey/RoughRate.lean), [`ConditionA.two_thirds`](../lean/Survey/RoughRate.lean), [`tame_two_thirds`](../lean/Survey/RoughRate.lean)). On $\mathcal F$ we have $V_{2/3}\le V_p^{2/(3p)}<\infty$ by Hölder's inequality. Condition [(A)](../explore/square.md#1-results) for $f^2$ asks for $V<\infty$, and also that the sums go to $0$ with the total length of the intervals. By the proof of Theorem 4 every tame density with $J<\infty$ has (A). So the theorem holds for all of these.
-* *It is uniform,* since $f$ enters only through $V$. The limit $CJ$ is not uniform over such a class.
-* *A logarithm is needed* (**Paper**). Fix $M>1$ and $v>0$. Over the densities with $f\le M$ and $V_{2/3}(f)\le v$ no estimator has a better order than $(\frac{\log n}n)^{2/3}$ in the worst case ([table](#2-the-usual-classes-are-steps-on-one-scale)). There $V_{2/3}(f^2)\le(2M)^{2/3}v$, since $b_I(f^2)\le2M\,b_I(f)$. So in a bound that is uniform in $V$ at most one factor $\log n$ could be saved. Another price [saves it](#without-logarithms-a-constant-price-and-a-floor). For $p>\frac23$ [this rule does too](#one-logarithm-less).
-* *It does not contain Theorem 8, nor the other way round* (**Paper**). For $f=(1-\beta)x^{-\beta}$ with $\frac14\le\beta<\frac12$ we have $V=\infty$, but Theorem 8 gives a rate. All $f$ of bounded variation are in both theorems, with the exponent $\frac23$: in Theorem 8 take $\alpha=1$ and $\frac45\le p<1$. But there is a bounded density with $V<\infty$ for which no choice of $\alpha$ and $p$ in Theorem 8 gives an exponent above $1-\frac1{\sqrt5}\approx0.553$.
-
-*Proof of the last claim* (**Paper**, [checked](../reviews/roughness.md#finite-roughness-of-order-frac23) by a second AI agent). Let $f$ be a positive constant plus spikes of height $1$: for each $k\ge k_0$, $\lceil2^k/k^2\rceil$ spikes of width $w_k=8^{-k}$, equally spaced in $[2^{-k},2^{1-k})$. For large $k_0$ the mass can be $1$, and the gaps are longer than the spikes beside them.
-
-* A spike has two jumps, so at most two intervals of a family have one of them inside. A spike has squared norm $w_k$. So $V_{2/3}(f)\le2\sum_k\lceil2^k/k^2\rceil w_k^{1/3}<\infty$, and the same holds for $f^2$.
-* At step $h=w_k$ the density changes by $1$ on all spikes of stage $k$. So $\int|f(x+h)-f(x)|^pdx\ge2^kk^{-2}w_k=h^{2/3}k^{-2}$. If $f$ is in the class of Theorem 8, then $\alpha p\le\frac23$. With $s=\frac1p$ this is $\alpha\le\frac{2s}3$, so $b\ge\frac s3$ and $r\le\min\bigl\{\frac{4s}{4s+3},\frac{3-2s}{3-s}\bigr\}$. The first term grows in $s$ and the second falls. They are equal at $s=\frac34(\sqrt5-1)$, with the value $1-\frac1{\sqrt5}$. $\square$
-
-*Proof of Theorem 10.* Put $g=f^2$, $t^2=\frac{\log n}n$ and $\bar f_I=\frac{P(I)}{|I|}$. So $v_I=t^2\bar f_I+\frac{t^4}{|I|}$, and $b_I(f)^2$ is the whole bias of the bin $I$.
-
-* *Two inequalities.* For $f\ge0$
-$$\bar f_I\,b_I(f)\le b_I(g),\qquad b_I(f)^2\le|I|^{1/2}b_I(g).$$
-Let $c\ge0$ with $c^2=\bar g_I$. Then $c\ge\bar f_I$, and $|g-c^2|=|f-c|(f+c)$ is at least $c|f-c|$ and at least $(f-c)^2$. Also $b_I(f)^2\le\int_I(f-c)^2$. The first bound gives $b_I(g)^2\ge c^2b_I(f)^2$. The second gives $b_I(f)^2\le\int_I|g-\bar g_I|\le|I|^{1/2}b_I(g)$.
-* *The tree.* Go down from $[0,1]$. Cut $I$ if it may be cut and $b_I(f)^2>v_I$, and stop otherwise. The intervals that are cut are a tree $T$.
-* *Price.* Let $I\in T$, so $b_I(f)^2$ is larger than both parts of $v_I$. By the first inequality $t^2\bar f_I^3\le\bar f_I^2b_I(f)^2\le b_I(g)^2$. By the second $\frac{t^4}{|I|}\le|I|^{1/2}b_I(g)$. So
-$$t^2\bar f_I\le t^{4/3}b_I(g)^{2/3},\qquad\frac{t^4}{|I|}\le t^{4/3}b_I(g)^{2/3},\tag{6}$$
-and $v_I\le2t^{4/3}b_I(g)^{2/3}$. The intervals of one level are disjoint, so a level costs at most $2t^{4/3}V$. There are at most $1+2\log_2n\le5\log n$ levels.
-* *Bias of the leaves that may be cut.* They have $b_Q(f)^2\le v_Q$. If $Q$ is a half of $I\in T$, then $v_Q\le2v_I$. So together they have at most $4\sum_{I\in T}v_I$, or $v_{[0,1]}=t^2+t^4$ if $T$ is empty.
-* *Bias of the other leaves.* They are disjoint with $|Q|<n^{-2}$. So they have at most $\sum_Qn^{-1}b_Q(g)\le n^{-1}V^{3/2}$, since $\sum x_Q\le(\sum x_Q^{2/3})^{3/2}$ for $x_Q\ge0$.
-
-The family $\{[0,1]\}$ alone gives $b_{[0,1]}(g)\le V^{3/2}$. So $\int f^2=1+b_{[0,1]}(f)^2\le1+V^{3/2}$ by the second inequality, and $f\in L^2$. Now use Theorem 9. The price and the bias together are at most $50Vt^{4/3}\log n+2t^2+n^{-1}V^{3/2}$, and the last term of Theorem 9 is at most $32n^{-4}(2+V^{3/2})$. Since $t\le1$, $n^{-1}\le2t^{4/3}$ and $\log n\ge\log2$, all of this is at most a constant times $(1+V)^{3/2}t^{4/3}\log n$. $\square$
-
-**Simulation.** With $\lambda=0.3$ and 12 to 40 samples, the exponent between $n=10^5$ and $10^6$ is $0.55$ for $\beta=0.3$ and $0.29$ for $\beta=0.4$. The exponents of $M_n$ are $0.571$ and $0.333$, and those of equal bins $0.286$ and $0.167$. The proof needs a far larger $\lambda$.
-
-#### One logarithm less
-
-**For $p>\frac23$ the factor $\log n$ in front goes away** (**Lean**, [`rough_rate`](../lean/Survey/RoughRate.lean), with $\int f^4<\infty$ as a separate hypothesis). *Let $\lambda\ge6\cdot10^4$ and $p>\frac23$. There is $C$, which depends only on $\lambda$ and $p$, such that for every density $f$ with $W=V_p(f^2)<\infty$ and every $n\ge2$ the pruned tree has*
-$$\mathbb EL\le C(1+W^{1/p})\Bigl(\frac{\log n}n\Bigr)^{2/3}.$$
-
-*Proof.* Take the same tree $T$. Only the bound for the price changes. Let $T$ be nonempty, or the price is $0$.
-
-* *Second part of the price.* Each $I\in T$ contains a smallest interval $K$ of $T$. The intervals that contain $K$ have $\sum\frac1{|I|}\le\frac2{|K|}$, and the smallest ones are disjoint. So by (6) $\sum_{I\in T}\frac{t^4}{|I|}\le2\sum_K\frac{t^4}{|K|}\le2t^{4/3}V$.
-* *First part.* As [the price is fair](#6-a-histogram-from-the-sample-with-these-rates), $\sum_{I\in T}\bar f_I\le\sum_Q\bar f_Q$ over the leaves. Each leaf $Q$ is a half of some $I\in T$, so $\bar f_Q\le2\bar f_I$. Let $s_I=b_I(g)|I|^{-3/2}$, and let $G(x)$ be the supremum of $s_I$ over all dyadic $I$ that contain $x$. By (6) $\bar f_I\le t^{-2/3}s_I^{2/3}|I|$, so $\bar f_Q|Q|^{-1}\le4t^{-2/3}G^{2/3}$ on $Q$. The leaves are disjoint, so $t^2\sum_Q\bar f_Q\le4t^{4/3}\int_0^1G^{2/3}$.
-* *The integral.* The set where $G>x$ is a union of disjoint dyadic intervals with $s_I>x$. Since $\sum_Is_I^p|I|\le W$ over disjoint intervals, its length is at most $\min(1,Wx^{-p})$. So
-$$\int_0^1G^{2/3}\le\int_0^\infty\tfrac23x^{-1/3}\min(1,Wx^{-p})dx=\frac{3p}{3p-2}W^{2/(3p)}.$$
-
-So the price is at most a constant times $W^{2/(3p)}t^{4/3}$, since $V\le W^{2/(3p)}$. The rest is as before, with $V^{3/2}\le W^{1/p}$. $\square$
-
-The constant grows like $(p-\frac23)^{-1}$. For $p=\frac23$ the integral can diverge.
-
-#### Every density, and the rate for tame ones
-
-If $V_{2/3}(f^2)=\infty$, split off the part of $f$ that is too rough and pay for it with its square.
-
-**Theorem 11** (**Lean**, [`every_density`](../lean/Survey/TameTree.lean), with $(26000\lambda+72)(1+\int f^2)$ as the constant, if also $\int f_1^4<\infty$). *Let $\lambda\ge6\cdot10^4$. There is $C$, which depends only on $\lambda$, such that for every density $f\in L^2[0,1]$ and every $n\ge2$ the pruned tree has*
-$$\mathbb EL\le C\Bigl(1+\int_0^1f^2\Bigr)\log n\ \Bigl(\inf_{0\le f_1\le f}\Bigl\{\Bigl(\frac{\log n}n\Bigr)^{2/3}V_{2/3}(f_1^2)+\int_0^1(f-f_1)^2\Bigr\}+\frac1n\Bigr).$$
-
-The infimum is over measurable $f_1$. It is finite, since $f_1=0$ has $V_{2/3}=0$. The rule does not know the best $f_1$. With $f_1=f$ this is Theorem 10 with $(1+V)^{5/2}$ in place of $(1+V)^{3/2}$, since $\int f^2\le1+V^{3/2}$.
-
-*Proof.* Fix $f_1$ with $V_1=V_{2/3}(f_1^2)<\infty$. Put $f_2=f-f_1$, $D=\int f_2^2$, $t^2=\frac{\log n}n$, and for the averages $\bar f_{1,I}$ and $\bar f_{2,I}$ on $I$
-$$u_I=t^2\bar f_{1,I}+\frac{t^4}{|I|}.$$
-
-* *The tree.* Go down from $[0,1]$. Cut $I$ if it may be cut and $b_I(f_1)^2>u_I$. This gives a tree $T$. The bound (6) and the two inequalities before it use only that the function is not negative, not that its integral is $1$. So $u_I\le2t^{4/3}b_I(f_1^2)^{2/3}$ for $I\in T$, and $\sum_{I\in T}u_I\le10\,t^{4/3}V_1\log n$, since there are at most $5\log n$ levels.
-* *Price.* By the Cauchy-Schwarz inequality
-$$t^2\bar f_{2,I}\le\frac{t^2}{|I|^{1/2}}\Bigl(\int_If_2^2\Bigr)^{1/2}\le\frac{t^4}{|I|}+\int_If_2^2.$$
-So $v_I\le2u_I+\int_If_2^2$. The intervals of one level are disjoint, so $\sum_{I\in T}v_I\le2\sum_{I\in T}u_I+5D\log n$.
-* *Bias.* On a leaf $b_Q(f)^2\le2b_Q(f_1)^2+2\int_Qf_2^2$. The second terms have the sum $2D$. For the first, as in the proof of Theorem 10:
-    * Leaves that may be cut have $b_Q(f_1)^2\le u_Q$. Together this is at most $4\sum_{I\in T}u_I$, or at most $t^2+t^4$ if $T$ is empty.
-    * The other leaves have $|Q|<n^{-2}$. Their sum $S$ is at most $n^{-1}V_1^{3/2}$, and also at most $\int f_1^2\le\int f^2$. So $S\le(n^{-1}V_1^{3/2})^{2/3}(\int f^2)^{1/3}=n^{-2/3}V_1(\int f^2)^{1/3}$.
-
-Now use Theorem 9. Its last term is at most $32n^{-4}(1+\int f^2)$, and $t^2+t^4\le2t^2=\frac{2\log n}n$. In $S$ we have $(\int f^2)^{1/3}\le\int f^2$, as $\int f^2\ge1$, and $n^{-2/3}\le2t^{4/3}\log n$ for $n\ge2$. $\square$
-
-**Theorem 12 (tame densities)** (**Lean**, [`tame_tree`](../lean/Survey/TameTree.lean) against the best bins for $\lambda=6\cdot10^4$, and [`TreeBound.tame`](../lean/Survey/TameTree.lean) against $M_n$). *Let $\lambda\ge6\cdot10^4$, and let $f\in L^2$ be a tame density on $[0,1]$, not piecewise constant. There is $C$, which depends on $f$ and $\lambda$, such that for large $n$ the pruned tree has*
-$$\mathbb EL\le C(\log n)^{2/3}M_n.$$
-
-So up to logarithms one rule has the loss of the best bins for every tame density, also if $J=\infty$ ([Theorem 5](#4-the-rate-for-every-tame-density)). With another $C$ the bound holds for every $n\ge2$: for each $n$ the left side is finite by Theorem 9, and $M_n>0$.
-
-The Lean proof is another one. It bounds the height at each point of an interval that is cut. Here is the written proof, which was [checked](../reviews/roughness.md#every-density-and-the-rate-for-tame-ones) by a second AI agent. This subsection has a good $f_1$, which with Theorem 11 gives the power $\frac53$. [The next one](#fewer-logarithms-for-tame-densities) gives $\frac23$.
-
-*Proof, first part.* Put $g=f^2$ and $m=\min\{g,t^{4/3}|g'|^{2/3}\}$. Since $|g'|=2f|f'|$, we have $\int m\le(2\log n)^{2/3}M_n$ for $n\ge2$. As $f$ is not piecewise constant, $f$ and $|f'|$ lie between positive constants on some interval. So $M_n\ge cn^{-2/3}$ for large $n$. We look for $f_1$ with
-$$t^{4/3}V_{2/3}(f_1^2)+\int(f-f_1)^2\le C\Bigl(t^{4/3}+\int m\Bigr).\tag{7}$$
-
-* *Pieces.* Cut $[0,1]$ into finitely many intervals on which $f$, $|g'|$ and $|(1/f)'|$ are monotone, or $f=0$. Do this so that $f$ is bounded on each of them, except on the *pole pieces*. There $f\to\infty$ at one end.
-* *The crossover.* Take a pole piece, and let $x$ be the distance to its pole. Where $f>0$,
-$$g\le t^{4/3}|g'|^{2/3}\iff|(1/f)'|\ge\frac1{2t^2}.$$
-    As $x\to0$, $|(1/f)'|$ has a limit, since it is monotone. The limit is $\infty$: else $1/f\le Cx$ near the pole, and $f\notin L^2$. So $|(1/f)'|$ falls in $x$, and for large $n$ there is $x_n$ in the piece such that $m=g$ for $x<x_n$ and $m=t^{4/3}|g'|^{2/3}$ for $x>x_n$. If the two terms are equal on an interval, take its right end. Also $x_n\to0$, since $|(1/f)'|$ is finite at each $x>0$ in the piece and $t\to0$. So $2x_n$ is in the piece for large $n$.
-* *The choice.* Let $f_1=f(x_n)$ for $x<x_n$ on each pole piece, and $f_1=f$ elsewhere. Since $f$ falls in $x$ there, $f_1\le f$, and $f_1$ is bounded. Also $\int(f-f_1)^2\le\int m$, since $(f-f_1)^2\le g=m$ for $x<x_n$.
-* *Roughness of $f_1^2$.* Put $g_1=f_1^2$, and cut each pole piece at $x_n$ too. The number $K$ of pieces does not depend on $n$. On each piece $g_1$ and $|g_1'|$ are monotone. So by the proof of [Theorem 4](#3-densities-given-by-a-formula) $b_I(g_1)^{2/3}\le\int_I|g_1'|^{2/3}$ for every $I$ inside a piece. At most $K$ intervals of a family contain a cut inside, and each of them has $b_I(g_1)^{2/3}\le(\int g_1^2)^{1/3}$. So
-$$V_{2/3}(g_1)\le\int_0^1|g_1'|^{2/3}+K\Bigl(\int_0^1g_1^2\Bigr)^{1/3}.$$
-* *The first term.* On the pieces where $f$ is bounded $\int|g'|^{2/3}$ is finite, by Hölder's inequality. On the pole pieces $t^{4/3}|g_1'|^{2/3}\le m$. So $t^{4/3}\int|g_1'|^{2/3}\le Ct^{4/3}+\int m$.
-* *The second term.* It is at most a constant times $1+\int|g_1'|^{2/3}$:
-    * On a piece $P$ with $x>x_n$, or with $f$ bounded, $\int_Pg_1^2=b_P(g_1)^2+\frac1{|P|}\bigl(\int_Pg_1\bigr)^2$. Here $b_P(g_1)^2\le\bigl(\int_P|g_1'|^{2/3}\bigr)^3$, $\int g_1\le\int f^2$, and $|P|$ stays away from $0$, since $x_n\to0$.
-    * On $x<x_n$ the integral is $x_ng(x_n)^2$. As $(1/f)'$ falls in $x$ and $1/f\to0$ at the pole, $1/f$ is concave, and $\frac1{f(2x_n)}\le\frac2{f(x_n)}$. So $g\ge\frac14g(x_n)$ on $(x_n,2x_n)$, and $x_ng(x_n)^2\le16\int_{x_n}^{2x_n}g^2$. This is a part of the integral just treated.
-
-This gives (7). With Theorem 11 it gives Theorem 12 with the power $\frac53$.
-
-#### Fewer logarithms for tame densities
-
-*Proof of Theorem 12, second part* ([checked](../reviews/roughness.md#fewer-logarithms-for-tame-densities) by a second AI agent). Take $f_1$ from the first part and the tree $T$ from the proof of Theorem 11. Write $a\lesssim b$ if $a\le Cb$, where $C$ does not depend on $n$. Put $B=t^{4/3}+\int m$. We know $t^{4/3}V_1+D\lesssim B$, and $B\lesssim(\log n)^{2/3}M_n$. So it is enough that price and bias are $\lesssim B$. If $T$ is empty, this is clear. Otherwise every leaf $Q$ is a half of some $I_Q\in T$. Let
-$$A=t^2\sum_Q\bar f_{1,I_Q}.$$
-
-* *Only $A$ is left.* As in [One logarithm less](#one-logarithm-less), $\sum_{I\in T}\frac{t^4}{|I|}\le2t^{4/3}V_1$. So $\sum_Q\frac{t^4}{|Q|}\le8t^{4/3}V_1$. The price is fair, so $\sum_{I\in T}t^2\bar f_I\le\sum_Qt^2\bar f_Q$. Here $\bar f_{1,Q}\le2\bar f_{1,I_Q}$, and $t^2\bar f_{2,Q}\le\frac{t^4}{|Q|}+\int_Qf_2^2$. So the price is at most $2A+10t^{4/3}V_1+D$. The bias is at most $2D+2S+2\sum_Qu_Q$, with $S$ as before and $\sum_Qu_Q\le2A+8t^{4/3}V_1$.
-* *Far intervals.* Let $E$ be the set of the ends of all pieces, also of the cuts at $x_n$. Call $I$ *far* if its distance to $E$ is at least $|I|$. Then $I$ is inside a piece $P$. Put $\varphi=|g_1'|^{2/3}$. It is monotone on $P$, so let it fall with the distance $y$ to one end of $P$. Let $y_I\ge|I|$ be the smallest distance in $I$. Then $b_I(g_1)^2\le|I|^3\varphi(y_I)^3$, and by (6)
-$$t^2\bar f_{1,I}\le t^{4/3}|I|\varphi(y_I)=2t^{4/3}|Q|\varphi(y_I)\qquad(I=I_Q\text{ far}).$$
-    For $s>0$ let $\{\varphi>s\}$ on $P$ have length $z$. Look at the leaves with $\varphi(y_{I_Q})>s$. Those with $I_Q$ inside $\{\varphi>s\}$ have together at most the length $z$. For the others $I_Q$ contains the point at distance $z$. So these $I_Q$ are nested, and the largest has length at most its $y_I\le z$. Together this is at most $2z$. Integrate over $s$: $\sum_Q|Q|\varphi(y_{I_Q})\le2\int_P\varphi$. So the far intervals add at most $4t^{4/3}\int_0^1\varphi\lesssim B$ to $A$.
-* *Near intervals away from poles.* Each level has a bounded number of intervals that are not far. Fix a small $\delta$. Those with $|I|>\delta$ add $\lesssim t^2$. Those with $|I|\le\delta$ near a point of $E$ that does not belong to a pole have $\bar f_{1,I}\lesssim1$. There are $O(\log n)$ levels, so they add $\lesssim t^2\log n\lesssim t^{4/3}$.
-* *Near intervals at a pole.* Here $E$ has the pole and the point $x_s$ on each side $s$ with a pole. Let $f_s(x)$ be $f$ at distance $x$ on side $s$, and $H_s=f_s(x_s)$. Let $\beta_s\le\frac12$ be its order, the limit of $x|f_s'|/f_s$. For $x\le h\le\delta$ we have $f_s(x)\le(h/x)^{3/4}f_s(h)$. Let $|I|=h\le\delta$. If $h\ge\frac14x_s$, then the part of $I$ on side $s$ is within $6h$ of the pole, so $\int f_1$ over it is at most $9hf_s(h)$. If $h<\frac14x_s$, use $f_1\le H_s$. So in both cases
-$$\frac1h\int_{I\cap s}f_1\lesssim\min\{f_s(h),H_s\}.$$
-    A side without a pole is as in the step before. It remains to sum this over the levels.
-    * *If $\beta_s=0$,* then $f_s(h)\lesssim h^{-1/8}\le n^{1/4}$. All levels together give $\lesssim t^2n^{1/4}\log n\lesssim t^{4/3}$.
-    * *If $\beta_s>0$,* then $f_s(2h)\le2^{-\beta_s/2}f_s(h)$, so the levels with $h\ge x_s$ give $\lesssim t^2H_s$. The other levels give $\lesssim t^2H_s$ each, and we must count them. Let $H$ be the sum of $n^{1/4}$ and the $H_s$ of the sides of this pole with $\beta_s>0$. A side of order $0$ has $\int_{I\cap s}f_1^2\lesssim h^{3/4}\le hn^{1/2}$. So $\frac{t^4}h<b_I(f_1)^2\lesssim hH^2$, and $h\ge ct^2/H$. On the other hand $\frac1{H_s}\ge\frac{x_s}{2t^2}$, since $(1/f_s)'\ge\frac1{2t^2}$ up to $x_s$. So $x_s\le2t^2/H_s$, and there are at most $C+\log_2\frac H{H_s}$ of these levels. They give $\lesssim t^2H$.
-    * *The size of $t^2H$.* If $\beta_s>0$, then just above $x_s$ we have $|f_s'|\le\frac{f_s^2}{2t^2}$ and $x|f_s'|\ge\frac{\beta_s}2f_s$. So $x_sH_s\ge\beta_st^2$, and $t^2H_s\le\frac1{\beta_s}x_sH_s^2\le\frac1{\beta_s}\int m$. Also $t^2n^{1/4}\lesssim t^{4/3}$. So $t^2H\lesssim B$.
-
-So $A\lesssim B$. $\square$
-
-The first step also shows that in Theorem 11 the factor $\log n$ is not needed in front of $\int(f-f_1)^2$ (**Paper**).
-
-#### Without logarithms: a constant price and a floor
-
-The price of the rule above has a logarithm, since it guards against all $n^2$ intervals one by one. But there are at most $4^D$ trees with $D$ cuts, so a constant price is enough, if no interval with few observations is cut.
-
-**The rule.** Let $\lambda\ge2500$ and $K\ge100$. An interval $I$ may be cut if $|I|\ge n^{-2}$ and $N_I\ge K\log n$. Let $\widehat T$ be a tree with the largest
-$$\sum_{I\in T}\Bigl(\hat b_I^2-\lambda\frac{N_I}{n^2|I|}\Bigr).$$
-
-**Theorem 13** (**Lean**, [`flat_tree`](../lean/Survey/FlatPrice.lean)). *For every density $f\in L^2[0,1]$ and every $n\ge2$ this rule has*
-$$\mathbb EL\le5\lambda\min_T\Bigl\{\int_0^1(f-f_T)^2+\frac1n\sum_{I\in T}\bar f_I\Bigr\}+\frac{5\lambda}n+\frac{16}{n^2}\Bigl(1+\int_0^1f^2\Bigr),$$
-*over all trees $T$ whose intervals have $|I|\ge n^{-2}$ and $P(I)\ge\frac{2K\log n}n$.*
-
-Here $\bar f_I=\frac{P(I)}{|I|}$. The price $\frac{\bar f_I}n$ is about the variance of one coefficient. So the only trace of a logarithm is the condition on $P(I)$.
-
-*Proof.* Put $w_I=\frac{\bar f_I}n$ and $\xi_I=\hat b_I-b_I$. Then $\mathbb E\xi_I^2\le w_I$.
+*Proof* ([checked](../reviews/roughness.md#a-constant-price-and-a-floor) by a second AI agent). Let $b_I$ be the Haar coefficients of $f$, and $\xi_I=\hat b_I-b_I$. Then $\mathbb E\xi_I^2\le w_I$. The function $1$ and the Haar functions of a tree $T$ are an orthonormal basis of the step functions on its leaves. So $f_T$ has the coefficients $1$ and $b_I$, the histogram of $T$ has $1$ and $\hat b_I$, and its loss is
+$$\sum_{I\in T}\xi_I^2+\int_0^1(f-f_T)^2,\qquad\int_0^1(f-f_T)^2=\int_0^1f^2-1-\sum_{I\in T}b_I^2=\sum_{I\notin T}b_I^2.\tag{5}$$
 
 * *A good event $\Omega$.* All dyadic $I$ with $|I|\ge n^{-2}$ have: if $P(I)\ge\frac{K\log n}{2n}$ then $\frac12nP(I)\le N_I\le2nP(I)$, and otherwise $N_I<K\log n$. There are less than $2n^2$ such $I$. By Chernoff's inequality $\mathbb P(\Omega^c)\le4n^2n^{-K/16}\le4n^{-4.25}$. Every leaf is at least $\frac12n^{-2}$ long, so always $L\le2\int f^2+4n^2$. Thus $\mathbb EL1_{\Omega^c}\le16n^{-2}(1+\int f^2)$.
-* *Comparison.* Take $T$ as in the theorem. On $\Omega$ its intervals may be cut. So $\widehat T$ is at least as good as $T$. Use $b_I^2\le2\hat b_I^2+2\xi_I^2$ on $T\setminus\widehat T$, $\hat b_I^2\le2b_I^2+2\xi_I^2$ on $\widehat T\setminus T$, and $\frac12w_I\le\frac{N_I}{n^2|I|}\le2w_I$ on both. By (5)
-$$L\le5\sum_{I\notin T}b_I^2+\sum_{I\in T}(4\lambda w_I+2\xi_I^2)+X,\qquad X=\sum_{I\in\widehat T\setminus T}(5\xi_I^2-\lambda w_I).\tag{8}$$
+* *Comparison.* Take $T$ as in the theorem. On $\Omega$ its intervals may be cut. So $\widehat T$ is at least as good as $T$, and the intervals in both trees cancel. Use $b_I^2\le2\hat b_I^2+2\xi_I^2$ on $T\setminus\widehat T$, $\hat b_I^2\le2b_I^2+2\xi_I^2$ on $\widehat T\setminus T$, and $\frac12w_I\le\frac{N_I}{n^2|I|}\le2w_I$ on both. By (5)
+$$L\le5\sum_{I\notin T}b_I^2+\sum_{I\in T}(4\lambda w_I+2\xi_I^2)+X,\qquad X=\sum_{I\in\widehat T\setminus T}(5\xi_I^2-\lambda w_I).\tag{7}$$
 It remains to bound $\mathbb EX1_\Omega$. Let $\mathcal A$ be the set of $I$ with $|I|\ge n^{-2}$ and $P(I)\ge\frac{K\log n}{2n}$. On $\Omega$ it contains $\widehat T$.
 * *Clusters.* $\widehat T\setminus T$ is a union of trees, each with a leaf $Q\in\mathcal A$ of $T$ as its root. Leaves of $T$ outside $\mathcal A$ are not cut on $\Omega$. Each $Q\in\mathcal A$ is the root of a cluster. If $J$ is the root of a cluster, then the largest $I\subset J$ in $\mathcal A$ with $\bar f_I\notin[\frac12\bar f_J,2\bar f_J]$ are roots of new clusters. The cluster $C(J)$ has the $I\subset J$ in $\mathcal A$ that are in none of these. With $I$ it has every interval between $I$ and $J$. So $\widehat T\setminus T$ meets a cluster in nothing or in a tree $R$ with root $J$. Hence $X\le\sum_JY_J$ with
 $$Y_J=\max\Bigl(0,\max_{R\subset C(J)}\sum_{I\in R}(5\xi_I^2-\lambda w_I)\Bigr).$$
@@ -446,75 +293,146 @@ $$Y_J=\max\Bigl(0,\max_{R\subset C(J)}\sum_{I\in R}(5\xi_I^2-\lambda w_I)\Bigr).
     $$\mathbb EY_J1_\Omega\le320w_J\sum_{D\ge1}\Bigl(4\cdot\frac{16}3e^{-\lambda/640}\Bigr)^D\le320w_J.$$
 * *All clusters.* Let $I$ be a new root in the cluster of $J$. Then $\bar f_I\le2|\bar f_I-\bar f_J|$. Since $nP(I)\ge\frac K2\log n$,
 $$w_I=\frac{|I|\bar f_I^2}{nP(I)}\le\frac{8}{K\log n}|I|(\bar f_I-\bar f_J)^2.$$
-The new roots in $J$ are disjoint, so together they have $\sum w_I\le\frac8{K\log n}b_J(f)^2$. There are at most $5\log n$ levels, so at most $5\log n$ roots lie in each other. Hence all new roots together have
-$$\sum w_I\le\frac{40}K\sum_Qb_Q(f)^2\le\frac{40}K\int_0^1(f-f_T)^2.$$
+The new roots in $J$ are disjoint, so together they have $\sum w_I\le\frac8{K\log n}\int_J(f-\bar f_J)^2$. There are at most $1+2\log_2n\le5\log n$ levels, so at most $5\log n$ roots lie in each other. Hence all new roots together have
+$$\sum w_I\le\frac{40}K\int_0^1(f-f_T)^2.$$
 **The floor cancels the number of levels.**
-* *Sum.* A cut of $I$ replaces $\bar f_I$ by two heights with the sum $2\bar f_I$. So the leaves of $T$ have $\sum_Qw_Q=\frac1n+\sum_{I\in T}w_I$. Thus
+* *Sum.* The first roots are leaves of $T$, and (6) gives their $\sum w_Q$. Thus
 $$\mathbb EX1_\Omega\le320\Bigl(\frac1n+\sum_{I\in T}w_I\Bigr)+128\int_0^1(f-f_T)^2.$$
-With (8) the factors are at most $5+128$, $4\lambda+2+320$ and $320$. All are at most $5\lambda$. $\square$
+With (7) the factors are at most $5+128$, $4\lambda+2+320$ and $320$. All are at most $5\lambda$. $\square$
 
-**Theorem 14 (rates)** (**Lean**: parts 1 and 2 are [`flat_rate`](../lean/Survey/FlatPrice.lean), parts 3 and 4 are [`flat_tame`](../lean/Survey/FlatTame.lean), and part 5 is in [`flat_rule`](../lean/Survey/FlatRule.lean), which has all rates for one rule). *Fix $\lambda$ and $K$ as above. The constants $C$ do not depend on $n$.*
+#### The rates
 
-1. *Let $V=V_{2/3}(f^2)<\infty$. Then $\mathbb EL\le C(1+V)^{3/2}\bigl(\frac{\log n}n\bigr)^{2/3}$ for $n\ge2$, where $C$ depends only on $\lambda$ and $K$.*
-2. *Let $f\ge m>0$ and $V_p(f^2)\le W$ with $p>\frac23$. Then $\mathbb EL\le Cn^{-2/3}$, where $C$ depends only on $\lambda,K,p,m,W$.*
-3. *Let $f\in L^2$ be tame and not piecewise constant. Let $F_n$ be the supremum of $\int_Af^2$ over the sets $A\subset[0,1]$ with $\int_Af\le\frac{\log n}n$. Then for large $n$*
-$$\mathbb EL\le C(M_n+F_n).$$
+For an interval $I$ let $b_I(g)^2=\int_I(g-\bar g_I)^2$, and infinite if $g\notin L^2(I)$. Then $V_{2/3}(g)=\sup\sum_Ib_I(g)^{2/3}$ over finite families of disjoint intervals. Let $F_n$ be the supremum of $\int_Af^2$ over the sets $A\subset[0,1]$ with $\int_Af\le\frac{\log n}n$. This is what the floor can hide.
+
+**Theorem 10** (**Lean**. [`flat_rule`](../lean/Survey/FlatRule.lean) has parts 1, 3, 4 and 5 for one rule with $\lambda=2500$ and $K=100$. Part 1 with the power of $1+V$, and part 2, are in [`flat_rate`](../lean/Survey/FlatPrice.lean). Piecewise constant $f$ are in [`flat_tame`](../lean/Survey/FlatTame.lean), and the bound for $F_n$ is [`unseen_le_M`](../lean/Survey/FlatRule.lean). For other $\lambda,K$ see `flat_rate`, `flat_tame`, [`FlatBound.best`](../lean/Survey/FlatRule.lean) and [`FlatBound.class`](../lean/Survey/FlatRule.lean)). *The pruned tree has the following mean loss. The constants $C$ do not depend on $n$, but they depend on $\lambda$ and $K$.*
+
+1. *Let $V=V_{2/3}(f^2)<\infty$. Then $\mathbb EL\le C(1+V)^{3/2}\bigl(\frac{\log n}n\bigr)^{2/3}$ for $n\ge2$, where $C$ does not depend on $f$.*
+2. *Let $f\ge m>0$ and $V_p(f^2)\le W$ with $p>\frac23$. Then $\mathbb EL\le Cn^{-2/3}$ for $n\ge2$, where $C$ depends on $f$ only through $p,m,W$.*
+3. *Let $f\in L^2$ be tame and not piecewise constant. Then for large $n$*
+$$\mathbb EL\le C(M_n+F_n),\qquad F_n\le C(\log n)^{2/3}M_n.$$
+*So $\mathbb EL$ is at most $C(\log n)^{2/3}$ times the mean loss of the best bins after the data, also if $J=\infty$. Here $C$ depends on $f$.*
 4. *Let $f$ be tame with $J<\infty$. Then $\mathbb EL=O(n^{-2/3})$. If $f$ is piecewise constant, even $\mathbb EL=O(\frac{\log n}n)$.*
-5. *The upper bound of [Theorem 8](#5-the-worst-case-over-a-class) holds for this rule too, perhaps with another power of $\log n$.*
+5. *Let $\mathcal D$ and $r$ be as in [Theorem 8](#5-the-worst-case-over-a-class). There are $C$ and $A$, which depend only on $\alpha,p,L$, such that for large $n$ all $f\in\mathcal D$ have $\mathbb EL\le C(\log n)^An^{-r}$.*
 
-* **Part 1** has one factor $\log n$ less than Theorem 10. For a bound that is uniform in $V$ no estimator has a smaller power of $\log n$, by the [minimax rate](#2-the-usual-classes-are-steps-on-one-scale) at $p=\frac23$ and the remark after Theorem 10.
-* **In part 3** $F_n\le C(\log n)^{2/3}M_n$ always (**Lean**, [`unseen_le_M`](../lean/Survey/FlatRule.lean)). So the rule has at most $C(\log n)^{2/3}$ times the loss of the best bins.
-* **Part 4** covers densities outside $\mathcal F$, such as $x^{-1/4}/\log\frac1x$ up to a factor.
-* **In part 3** $F_n$ is what the floor costs: the rule does not see the part of a pole that holds fewer than about $\log n$ observations. For $x^{-\beta}$ with $0<\beta<\frac12$, up to a factor:
+In Lean $\int f^4<\infty$ is a separate hypothesis of parts 1 and 2. On paper it is part of $V<\infty$.
 
-| | $\beta\le\frac14$ | $\frac14<\beta<\frac12$ |
-|:--|:--|:--|
-| Order of $F_n$ | $(\frac{\log n}n)^{(1-2\beta)/(1-\beta)}=O(M_n)$ | $(\log n)^{(1-2\beta)/(1-\beta)}M_n$ |
+**Poles** (**Lean**, [`flat_rule`](../lean/Survey/FlatRule.lean), and [`best_poles`](../lean/Survey/BestRate.lean) for the best bins). *For $f=(1-\beta)x^{-\beta}$ with $0<\beta<\frac12$ and large $n$ the mean loss of the pruned tree is at most of the order in the table. That of the best bins has the order given there.*
 
-So at these poles one rule has the order of the best bins for $\beta\le\frac14$, and for larger $\beta$ it loses at most a power of $\log n$ below $\frac23$. At an end of $[0,1]$ it does lose this power: the leaf at the pole is a half of an interval with $N_I\ge K\log n$, or it is $[0,1]$. So on $\Omega$ it has at least a fixed multiple of the mass $\frac{\log n}n$, and its bias is at least a fixed multiple of $F_n$ (**Paper**). For $f\in\mathcal F$ that comes near $0$ and is not tame, we have only part 1.
+| | $\beta<\frac14$ | $\beta=\frac14$ | $\beta>\frac14$ |
+|:--|:--|:--|:--|
+| Best bins | $n^{-2/3}$ | $n^{-2/3}\log n$ | $n^{-(1-2\beta)/(1-\beta)}$ |
+| Pruned tree | $n^{-2/3}$ | $n^{-2/3}\log n$ | $(\frac{\log n}n)^{(1-2\beta)/(1-\beta)}$ |
 
-**Simulation** ([code](../sim/constant_price/constant_price.py), [output](../sim/constant_price/output.txt)), with $\lambda=6$, $K=2$ and 5 to 60 samples. For $f=\frac12+x$ the numbers $n^{2/3}L$ are $1.42$, $1.40$, $1.33$ and $1.33$ at $n=10^3,\dots,10^6$. So no logarithm is seen. For $\beta=0.2$ and $0.3$ they still grow, up to $3.9$ and $19.5$. The proof needs a far larger $\lambda$ and $K$.
+So only for $\beta>\frac14$ a power of $\log n$ is lost, and it is below $\frac23$. This comes from part 3, since $F_n$ has the order $(\frac{\log n}n)^{(1-2\beta)/(1-\beta)}$ for $0<\beta<\frac12$. The loss is real (**Paper**): the leaf at the pole is a half of an interval with $N_I\ge K\log n$, or it is $[0,1]$. So on $\Omega$ it has at least a fixed multiple of the mass $\frac{\log n}n$, and its bias is at least a fixed multiple of $F_n$.
 
-*Proof* ([checked](../reviews/roughness.md#a-constant-price-and-a-floor) by a second AI agent; the Lean proof of parts 2 to 4 differs). Put $\mu=\frac{2K\log n}n$ and $g=f^2$. Let $s>0$. Go down from $[0,1]$, and cut $I$ if $P(I)\ge\mu$, $|I|\ge n^{-2}$ and $b_I(f)^2>s^2\bar f_I$. This gives $T$. A leaf $Q$ is *good* if $b_Q(f)^2\le s^2\bar f_Q$. Otherwise it is *light*, $P(Q)<\mu$, or *short*, $|Q|<n^{-2}$. By (6), $s^2\bar f_I\le s^{4/3}b_I(g)^{2/3}$ for $I\in T$.
+**Which densities are in part 1?**
 
-*Part 1.* Take $s^2=\frac{\log n}n$.
+* *All of $\mathcal F$, and more* (**Lean**, [`Rough.two_thirds`](../lean/Survey/RoughRate.lean), [`ConditionA.two_thirds`](../lean/Survey/RoughRate.lean), [`tame_two_thirds`](../lean/Survey/RoughRate.lean)). On $\mathcal F$ we have $V_{2/3}\le V_p^{2/(3p)}<\infty$ by Hölder's inequality. Densities with condition [(A)](../explore/square.md#1-results) for $f^2$ have $V<\infty$ too, and so do all tame densities with $J<\infty$. For these part 4 is better. It covers densities outside $\mathcal F$, such as $x^{-1/4}/\log\frac1x$ up to a factor.
+* *The bound is uniform,* since $f$ enters only through $V$. The limit $CJ$ is not uniform over such a class. For $f\in\mathcal F$ that comes near $0$ and is not tame, we have only this part.
+* *Its logarithm is needed* (**Paper**). Fix $M>1$ and $v>0$. Over the densities with $f\le M$ and $V_{2/3}(f)\le v$ no estimator has a better order than $(\frac{\log n}n)^{2/3}$ in the worst case ([table](#2-the-usual-classes-are-steps-on-one-scale)). There $V_{2/3}(f^2)\le(2M)^{2/3}v$, since $b_I(f^2)\le2M\,b_I(f)$.
+* *It does not contain part 5, nor the other way round* (**Paper**). For $(1-\beta)x^{-\beta}$ with $\frac14\le\beta<\frac12$ we have $V=\infty$, but part 5 gives a rate. All $f$ of bounded variation are in both, with the exponent $\frac23$: in Theorem 8 take $\alpha=1$ and $\frac45\le p<1$. But there is a bounded density with $V<\infty$ for which no choice of $\alpha$ and $p$ in Theorem 8 gives an exponent above $1-\frac1{\sqrt5}\approx0.553$.
 
-* *Price.* $\frac1n\sum_{I\in T}\bar f_I=\frac1{\log n}\sum_{I\in T}s^2\bar f_I\le5s^{4/3}V$, as there are at most $5\log n$ levels.
+*Proof of the last claim* ([checked](../reviews/roughness.md#finite-roughness-of-order-frac23) by a second AI agent). Let $f$ be a positive constant plus spikes of height $1$: for each $k\ge k_0$, $\lceil2^k/k^2\rceil$ spikes of width $w_k=8^{-k}$, equally spaced in $[2^{-k},2^{1-k})$. For large $k_0$ the mass can be $1$, and the gaps are longer than the spikes beside them.
+
+* A spike has two jumps, so at most two intervals of a family have one of them inside. A spike has squared norm $w_k$. So $V_{2/3}(f)\le2\sum_k\lceil2^k/k^2\rceil w_k^{1/3}<\infty$, and the same holds for $f^2$.
+* At step $h=w_k$ the density changes by $1$ on all spikes of stage $k$. So $\int|f(x+h)-f(x)|^pdx\ge2^kk^{-2}w_k=h^{2/3}k^{-2}$. If $f$ is in the class of Theorem 8, then $\alpha p\le\frac23$. With $s=\frac1p$ this is $\alpha\le\frac{2s}3$, so $b\ge\frac s3$ and $r\le\min\bigl\{\frac{4s}{4s+3},\frac{3-2s}{3-s}\bigr\}$. The first term grows in $s$ and the second falls. They are equal at $s=\frac34(\sqrt5-1)$, with the value $1-\frac1{\sqrt5}$. $\square$
+
+#### Proof of the rates
+
+By Theorem 9 it is enough to find one good tree for each $f$. Put $\tau=\frac{\log n}n$, $\mu=2K\tau$ and $g=f^2$.
+
+**The tree for parts 1 to 4.** Let $s>0$. Go down from $[0,1]$, and cut $I$ if $P(I)\ge\mu$, $|I|\ge n^{-2}$ and $b_I(f)^2>s^2\bar f_I$. This gives $T$. A leaf $Q$ is *good* if $b_Q(f)^2\le s^2\bar f_Q$. Otherwise it is *light*, $P(Q)<\mu$, or *short*, $|Q|<n^{-2}$. The bias $\int(f-f_T)^2$ is the sum of $b_Q(f)^2$ over the leaves, and $\sum_{I\in T}w_I$ is the *price*.
+
+**Two inequalities.** For $f\ge0$
+$$\bar f_I\,b_I(f)\le b_I(g),\qquad b_I(f)^2\le|I|^{1/2}b_I(g).$$
+Let $c\ge0$ with $c^2=\bar g_I$. Then $c\ge\bar f_I$, and $|g-c^2|=|f-c|(f+c)$ is at least $c|f-c|$ and at least $(f-c)^2$. Also $b_I(f)^2\le\int_I(f-c)^2$. The first bound gives $b_I(g)^2\ge c^2b_I(f)^2$. The second gives $b_I(f)^2\le\int_I|g-\bar g_I|\le|I|^{1/2}b_I(g)$. For $I\in T$ the first inequality gives $s^2\bar f_I^3\le\bar f_I^2b_I(f)^2\le b_I(g)^2$, so
+$$s^2\bar f_I\le s^{4/3}b_I(g)^{2/3}\qquad(I\in T).\tag{8}$$
+
+*Part 1* ([checked](../reviews/roughness.md#a-constant-price-and-a-floor) by a second AI agent). Take $s^2=\tau$.
+
+* *Price.* $\sum_{I\in T}w_I=\frac1{\log n}\sum_{I\in T}s^2\bar f_I\le5s^{4/3}V$, as the intervals of one level are disjoint and there are at most $5\log n$ levels.
 * *Good leaves.* $b_Q(f)^6\le b_Q(f)^2s^4\bar f_Q^2\le s^4b_Q(g)^2$. So they have at most $s^{4/3}V$ together.
 * *Light leaves.* For every $Q$
 $$b_Q(f)^2\le2P(Q)^{2/3}b_Q(g)^{2/3}.\tag{9}$$
-For if $\bar f_Q^2\ge\frac12\bar g_Q$, then $b_Q(f)^2=|Q|(\bar g_Q-\bar f_Q^2)\le|Q|\bar f_Q^2$ and $b_Q(f)\le b_Q(g)/\bar f_Q$. So $b_Q(f)^{4/3}b_Q(f)^{2/3}\le(|Q|\bar f_Q^2)^{2/3}(b_Q(g)/\bar f_Q)^{2/3}$, which is (9). Otherwise $\frac12|Q|\bar g_Q\le b_Q(f)^2\le|Q|^{1/2}b_Q(g)$, so $\int_Qf^4=b_Q(g)^2+|Q|\bar g_Q^2\le5b_Q(g)^2$. By Hölder's inequality $\int_Qf^2\le P(Q)^{2/3}(\int_Qf^4)^{1/3}$, and $5^{1/3}<2$. So the light leaves have at most $2\mu^{2/3}V$.
-* *Short leaves* have at most $n^{-1}V^{3/2}$, as for Theorem 10. Use Theorem 13 and $\int f^2\le1+V^{3/2}$.
+For if $\bar f_Q^2\ge\frac12\bar g_Q$, then $b_Q(f)^2=|Q|(\bar g_Q-\bar f_Q^2)\le|Q|\bar f_Q^2$ and $b_Q(f)\le b_Q(g)/\bar f_Q$. So $b_Q(f)^{4/3}b_Q(f)^{2/3}\le(|Q|\bar f_Q^2)^{2/3}(b_Q(g)/\bar f_Q)^{2/3}$, which is $P(Q)^{2/3}b_Q(g)^{2/3}$. Otherwise $\frac12|Q|\bar g_Q\le b_Q(f)^2\le|Q|^{1/2}b_Q(g)$, so $\int_Qf^4=b_Q(g)^2+|Q|\bar g_Q^2\le5b_Q(g)^2$. By Hölder's inequality $\int_Qf^2\le P(Q)^{2/3}(\int_Qf^4)^{1/3}$, and $5^{1/3}<2$. So the light leaves have at most $2\mu^{2/3}V$.
+* *Short leaves* have at most $\sum_Qn^{-1}b_Q(g)\le n^{-1}V^{3/2}$, by the second inequality.
 
-*Part 2.* Take $s^2=\frac1n$, and let $\frac23<p$. By Hölder's inequality $V\le W^{2/(3p)}$.
+The family $\{[0,1]\}$ alone gives $b_{[0,1]}(g)\le V^{3/2}$. So $\int f^2=1+b_{[0,1]}(f)^2\le1+V^{3/2}$, and $f\in L^2$. Now use Theorem 9.
 
-* *Price, good and short leaves.* As in [One logarithm less](#one-logarithm-less), with $t^2=\frac1n$, the price is at most $Cn^{-2/3}W^{2/(3p)}$. Good leaves have at most $n^{-2/3}V$, and short ones $n^{-1}V^{3/2}$.
-* *Light leaves.* Let $Q$ be light and a half of $I\in T$. Then $|Q|\le\frac\mu m$. By (6) $s_I=b_I(g)|I|^{-3/2}$ has $\bar f_I\le n^{1/3}s_I^{2/3}|I|$, so $s_I\ge n^{-1/2}\bigl(\frac{m^2}{2\mu}\bigr)^{3/2}$. As in [One logarithm less](#one-logarithm-less), the set of all such $I$ has at most the length $\ell=Wn^{p/2}\bigl(\frac{2\mu}{m^2}\bigr)^{3p/2}\le Cn^{-p}(\log n)^{3p/2}$. By Hölder's inequality the light leaves have $\sum b_Q(g)^{2/3}\le W^{2/(3p)}\ell^{1-2/(3p)}$. This is at most a constant times a negative power of $n$, and (9) has only the factor $2\mu^{2/3}$ in front. If $[0,1]$ itself is light, then $n$ is bounded.
+*Part 2* ([checked](../reviews/roughness.md#a-constant-price-and-a-floor) by a second AI agent). Take $s^2=\frac1n$, so $w_I=s^2\bar f_I$. By Hölder's inequality $V\le W^{2/(3p)}$. Good leaves have at most $n^{-2/3}V$ and short ones $n^{-1}V^{3/2}$, as in part 1. Let $\sigma_I=b_I(g)|I|^{-3/2}$, and let $G(x)$ be the supremum of $\sigma_I$ over all dyadic $I$ that contain $x$.
 
-*Part 3.* Take $s^2=\frac1n$ again. Let $E$ be the set of the ends of the pieces in the proof of Theorem 12. On a side of a pole write $f(x)$ for the density at distance $x$. Let $h^*$ have $\int_0^{h^*}f=\mu$, and let $F^*$ be the sum of the $\int_0^{h^*}f^2$. As a function of the mass, $\int_0^hf^2$ has the slope $f(h)$, which falls. So it is concave, and $F^*\le2K\sum\int_0^hf^2\le CF_n$, where $h$ has $\int_0^hf=\frac{\log n}n$. In the same way
-$$f(h^*)\mu\le F^*.\tag{10}$$
+* *Where $G$ is large.* The set where $G>y$ is a union of disjoint dyadic intervals with $\sigma_I>y$. Since $\sum_I\sigma_I^p|I|\le W$ over disjoint intervals, its length is at most $\min(1,Wy^{-p})$. So
+$$\int_0^1G^{2/3}\le\int_0^\infty\tfrac23y^{-1/3}\min(1,Wy^{-p})dy=\frac{3p}{3p-2}W^{2/(3p)}.$$
+* *Price.* Let $T$ be nonempty. By (6) the price is at most $\sum_Qw_Q$. Each leaf $Q$ is a half of some $I\in T$, so $w_Q\le2w_I$. By (8) $w_I\le n^{-2/3}\sigma_I^{2/3}|I|$, so $w_Q\le4n^{-2/3}\int_QG^{2/3}$. Together this is at most $4n^{-2/3}\int_0^1G^{2/3}$. So the number of levels does not count. For $p=\frac23$ the integral can diverge.
+* *Light leaves.* Let $Q$ be light and a half of $I\in T$. Then $|Q|\le\frac\mu m$. By (8) $m\le\bar f_I\le n^{1/3}\sigma_I^{2/3}|I|$, so $\sigma_I\ge n^{-1/2}\bigl(\frac{m^2}{2\mu}\bigr)^{3/2}$. So by the first step all such $I$ together have at most the length $\ell=Wn^{p/2}\bigl(\frac{2\mu}{m^2}\bigr)^{3p/2}\le Cn^{-p}(\log n)^{3p/2}$. By Hölder's inequality the light leaves have $\sum b_Q(g)^{2/3}\le W^{2/(3p)}\ell^{1-2/(3p)}$. This is at most a constant times a negative power of $n$, and (9) has only the factor $2\mu^{2/3}$ in front. If $[0,1]$ itself is light, then $n$ is bounded.
 
-* *Good leaves* have together at most $\sum_Qw_Q=\frac1n+\sum_{I\in T}w_I$, which is the price.
-* *Light leaves inside a piece.* Let $f$ be monotone on a piece. Take disjoint $Q$ in it with $P(Q)<\mu$ and $\sup_Qf\in(2^k,2^{k+1}]$.
-    * Those with $\inf_Qf\ge\frac14\sup_Qf$ have $|Q|\le4\mu2^{-k}$, and their oscillations add up to at most $2^{k+1}$. So $\sum b_Q(f)^2\le\sum|Q|\,(\sup_Qf-\inf_Qf)^2\le16\mu2^k$.
-    * At most one $Q$ has $\inf_Qf<\frac14\sup_Qf$, since $f$ is monotone. It has $\int_Qf^2\le2^{k+1}\mu$.
-    
-    Sum over $k$. If $f\le H$ on all these $Q$, they have at most $36\mu H$. For a bounded piece this is $O(\mu)$. On a pole piece the $Q$ beyond $h^*$ have at most $36\mu f(h^*)\le36F^*$ by (10). Those in $(0,h^*)$ have at most $\int_0^{h^*}f^2$, and one that contains $h^*$ has at most $\int_0^{h^*}f^2+\mu f(h^*)$.
-* *Light leaves with a point of $E$ inside.* There is a bounded number of them, and for large $n$ each has one such point, or $f$ is bounded on it. On a side where $f$ is bounded $\int f^2\le C\mu$. On the side of a pole such a leaf reaches at most to $h^*$, as its mass is less than $\mu$.
-* *Short leaves.* In $(0,h^*)$ they have at most $F^*$. Elsewhere $f\le H$, with $H=f(h^*)$ or a constant. There are boundedly many pieces, and on each $\sum|Q|(\sup_Qf-\inf_Qf)^2\le n^{-2}H^2$. By (10) and $\mu\ge\frac1n$ this is at most $F^{*2}\le F^*\int f^2$, or $Cn^{-2}$. Leaves with a point of $E$ or $h^*$ inside have at most the sum of these amounts.
-* *Price.* Let $T$ be nonempty. By the identity for the leaves, $\sum_{I\in T}w_I\le\sum_Qw_Q\le2\sum_Qw_{I_Q}$, where $Q$ is a half of $I_Q\in T$. Call $I$ *far* if its distance to $E$ is at least $|I|$.
-    * *Far.* With $\varphi=|g'|^{2/3}$, as in [Fewer logarithms](#fewer-logarithms-for-tame-densities), $w_I\le n^{-2/3}|I|\varphi(y_I)$. Summed over the leaves with $I_Q$ in a bounded piece this is at most $4n^{-2/3}\int\varphi\le Cn^{-2/3}$. In a pole piece a far $I$ has distance $y\ge|I|$ from the pole. Since $f$ falls, $\int_0^yf\ge P(I)\ge\mu$, so $y\ge h^*$. So we may replace $\varphi$ by $\varphi(h^*)$ on $(0,h^*)$, and the sum is at most
-    $$4n^{-2/3}\Bigl(h^*\varphi(h^*)+\int_{h^*}\varphi\Bigr)\le8n^{-2/3}\int_{h^*/2}\varphi.$$
-    * *This is $O(M_n)$.* Let $x_n$ be the crossover of Theorem 12 for $t^2=\frac1n$. It is enough that $h^*\ge2x_n$. We have $(1/f)'\ge\frac n2$ on $(0,x_n)$, so $x_nf(x_n)\le\frac2n$. The limit $\beta$ of $x|f'|/f$ at the pole is at most $\frac12$, as $f\in L^2$. So $(xf)'\ge\frac13f$ for small $x$, and $\int_0^{2x_n}f\le3\cdot2x_nf(2x_n)\le\frac{12}n<\mu$.
-    * *Near.* Each level has boundedly many near intervals. Those longer than a fixed $\delta$ have $O(\frac1n)$ together. Let $|I|\le\delta$. At least half of $P(I)$ is on one side of a point of $E$. If $f$ is bounded there, $w_I\le\frac Cn$. Otherwise the part of $I$ on this side lies in $(0,2|I|)$ and has mass at least $\frac\mu2$. So $w_I\le\frac2{n|I|}\int_0^{2|I|}f\le\frac{12}nf(2|I|)$. Let $h'$ have $\int_0^{h'}f=\frac\mu2$. Then $2|I|\ge h'$ and $f(h')\frac\mu2\le F^*$, so $w_I\le\frac{24}{n\mu}F^*=\frac{12}{K\log n}F^*$. There are at most $5\log n$ levels. So the near intervals have $O(F^*+\frac{\log n}n)$.
+*Part 3, the tree* ([checked](../reviews/roughness.md#part-3-and-the-classes-with-a-floor) by a second AI agent). The Lean proof is another one: it drops the light intervals from a tree for the [older price](#an-older-price). Take $s^2=\frac1n$ again, and let $C$ depend on $f$ and $K$. Let $F$ be the supremum of $\int_Af^2$ over the sets with $\int_Af\le\mu$. Such a set is a union of at most $2K+1$ sets with mass at most $\tau$. So $F\le(2K+1)F_n$. Put
+$$H=\frac{2F}\mu.$$
+A set $A\subset\{f>H\}$ with mass at most $\mu$ has $H\int_Af\le\int_Af^2\le F$, so its mass is at most $\frac\mu2$. So $\{f>H\}$ itself has at most the mass $\frac\mu2$, and it holds at most $F$ of $\int f^2$.
 
-Since $M_n\ge cn^{-2/3}$, Theorem 13 gives the claim.
+Cut $[0,1]$ into finitely many pieces on which $f$ and $|g'|$ are monotone. Do this so that $f$ is bounded on each of them, except on the *pole pieces*. There $f\to\infty$ at one end, and $f$ and $|g'|$ fall with the distance from it. Let $E$ be the set of all ends of pieces.
 
-*Part 4.* If $f$ is piecewise constant, then in the proof of part 3 no far interval is cut, and there are no poles. So everything is $O(\frac{\log n}n)$. Otherwise $f\in L^2$ by [Theorem 4](#3-densities-given-by-a-formula), and $M_n\le Jn^{-2/3}$. It remains to show $F_n=O(n^{-2/3})$. The supremum in $F_n$ is reached by a set that has the highest values of $f$. If $f\le H$, then $F_n\le H\frac{\log n}n$. Otherwise this set is, for large $n$, an interval next to a pole on some sides of poles, and each has at most the mass $\frac{\log n}n$. So $F_n\le\sum\int_0^hf^2$, and we can look at one side. Let $\psi(x)=x^{1/3}f(x)^{4/3}$ on a side of a pole.
+* *Good leaves* have together at most $\sum_Qw_Q$, which by (6) is $\frac1n$ plus the price.
+* *Light and short leaves.* Let $f_1=\min(f,H)$. It has variation at most $CH$. If $c$ is the infimum of $f_1$ on $Q$, and $v_Q$ its variation there, then
+$$b_Q(f)^2\le2\int_Q(f-f_1)^2+2\int_Q(f_1-c)^2\le2\int_{Q\cap\{f>H\}}f^2+2v_Q\int_Qf_1.$$
+For light $Q$ the last integral is at most $\mu$. For short $Q$ it is at most $n^{-2}H$, which is at most $\mu$ for large $n$, as $2F\le2\int f^2\le(2K\log n)^2$. So these leaves have together at most $2F+2\mu CH\le CF$.
+* *Price.* Let $T$ be nonempty, and let the leaf $Q$ be a half of $I_Q\in T$. By (6) the price is at most $\sum_Qw_Q\le2\sum_Qw_{I_Q}$. Call $I$ *far* if its distance to $E$ is at least $|I|$, and *near* otherwise.
+    * *Near.* For $I\in T$ we have $P(I)\le|I|H+\frac\mu2\le|I|H+\frac12P(I)$. So $\bar f_I\le2H$, and $w_I\le\frac{2H}n=\frac{2F}{K\log n}$. Each level has boundedly many near intervals, and there are at most $5\log n$ levels. So they add at most $CF$. Again the floor cancels the number of levels.
+    * *Far, one interval.* Then $I$ is inside a piece. Let $|g'|$ fall with the distance $y$ from one end of it, and let $y_I\ge|I|$ be the smallest distance in $I$. Then $b_I(g)^2\le|I|^3g'(y_I)^2$, and by (8) $w_I\le|I|n^{-2/3}|g'(y_I)|^{2/3}$. On a pole piece also $1\le nP(I)\le n|I|f(y_I)$, so $w_I\le\frac{f(y_I)}n\le|I|f(y_I)^2$. Hence $w_I\le|I|\psi(y_I)$, where
+    $$\psi=\min\bigl\{f^2,n^{-2/3}|g'|^{2/3}\bigr\}\text{ on pole pieces},\qquad\psi=n^{-2/3}|g'|^{2/3}\text{ on the others}.$$
+    * *Far, the sum.* On a piece $\psi$ falls in $y$. Let $\{\psi>u\}$ have length $z$ there, and look at the leaves with $\psi(y_{I_Q})>u$. Those with $I_Q$ inside $\{\psi>u\}$ have together at most the length $z$. For the others $I_Q$ contains the point at distance $z$. So these $I_Q$ are nested, and the largest has length at most its $y_I\le z$. Together this is at most $2z$. Integrate over $u$: $\sum_Q|Q|\psi(y_{I_Q})\le2\int\psi$. Since $|I_Q|=2|Q|$, the far intervals add at most $8\int_0^1\psi$ to the price.
+    * *The integral.* As $|g'|=2f|f'|$, the pole pieces have $\int\psi\le2M_n$. On the other pieces $\int|g'|^{2/3}$ is finite by Hölder's inequality, which gives $Cn^{-2/3}$.
 
-* *$\psi(x)\log\frac1x$ is bounded.* If $\beta=0$, then $f\le Cx^{-1/8}$, and this is clear. If $\beta>0$, then $(f|f'|)^{2/3}$ is between constants times $\frac{\psi(x)}x$, so $\int_0\frac{\psi(x)}xdx<\infty$. Since $\psi$ is monotone near $0$, it goes to $0$ and grows with $x$. So $\frac12\psi(x)\log\frac1x\le\int_x^{\sqrt x}\frac{\psi(u)}udu$, which is bounded.
-* *The floor.* $J<\infty$ gives $\beta\le\frac14$, so $\int_0^hf^2\le3hf(h)^2$ for small $h$. Also $hf(h)\le\int_0^hf=\frac{\log n}n$, and $h\le\frac{\log n}n$ since $f\ge1$ near the pole. So
-$$\int_0^hf^2\le3(hf(h))^{2/3}\psi(h)\le C\Bigl(\frac{\log n}n\Bigr)^{2/3}\frac1{\log n}.\qquad\square$$
+On some interval $f$ and $|f'|$ lie between positive constants. So $M_n\ge cn^{-2/3}$ for large $n$, and Theorem 9 gives the first claim of part 3.
+
+*Part 3, the bound for $F_n$* ([checked](../reviews/roughness.md#part-3-and-the-classes-with-a-floor) by a second AI agent). In Lean the bound comes from a tree with the older price. Here is a direct argument. Let $x$ be the distance from a pole on one side, and $\beta$ the limit of $\frac{x|f'|}f$ there, as [before Theorem 6](#4-the-rate-for-every-tame-density). We have $\beta\le\frac12$, since $f\in L^2$. Near the pole $f$ falls. Let $\int_0^hf=\tau$. For large $n$
+$$F_n\le C\tau+\sum_{\text{sides}}\int_0^hf^2,\tag{10}$$
+since $f$ is bounded away from the poles, and a set next to a pole with mass at most $\tau$ holds most if it has the highest values of $f$.
+
+* *If $\beta=0$,* then $f\le Cx^{-1/8}$. Also $h\le\tau$, since $f\ge1$ near the pole. So $\int_0^hf^2\le C\tau^{3/4}$, which is $O(n^{-2/3})$.
+* *If $\beta>0$,* let $x\le h$. Then $xf(x)\le\int_0^xf\le\tau$, and $|f'|\ge\frac{\beta f}{2x}\ge\frac{\beta f^2}{2\tau}$. So $\tau^{2/3}(f|f'|)^{2/3}\ge(\frac\beta2)^{2/3}f^2$, and with $\tau=\frac{\log n}n$
+$$f^2\le C\min\bigl\{f^2,\tau^{2/3}(f|f'|)^{2/3}\bigr\}\le C(\log n)^{2/3}\min\bigl\{f^2,n^{-2/3}(f|f'|)^{2/3}\bigr\}.$$
+So $\int_0^hf^2\le C(\log n)^{2/3}M_n$.
+
+*Part 4* ([checked](../reviews/roughness.md#a-constant-price-and-a-floor) by a second AI agent; the Lean proof bounds $\int f^2$ above a height instead). If $f$ is piecewise constant, then in the proof of part 3 no far interval is cut, and $f$ is bounded. So everything is $O(F_n+\frac1n)=O(\frac{\log n}n)$. Otherwise $f\in L^2$ by [Theorem 4](#3-densities-given-by-a-formula), and $M_n\le Jn^{-2/3}$. It remains to show $F_n=O(n^{-2/3})$. By (10) we can look at one side of a pole, and by the case $\beta=0$ above we may take $\beta>0$. Let $\psi(x)=x^{1/3}f(x)^{4/3}$.
+
+* *$\psi(x)\log\frac1x$ is bounded.* $(f|f'|)^{2/3}$ is between constants times $\frac{\psi(x)}x$, so $\int_0\frac{\psi(x)}xdx<\infty$. Since $\psi$ is monotone near $0$, it goes to $0$ and grows with $x$. So $\frac12\psi(x)\log\frac1x\le\int_x^{\sqrt x}\frac{\psi(u)}udu$, which is bounded.
+* *The floor.* $J<\infty$ gives $\beta\le\frac14$, so $\int_0^hf^2\le3hf(h)^2$ for small $h$. Also $hf(h)\le\tau$ and $h\le\tau$. So
+$$\int_0^hf^2\le3(hf(h))^{2/3}\psi(h)\le C\Bigl(\frac{\log n}n\Bigr)^{2/3}\frac1{\log n}.$$
+
+*Part 5, and the upper bound of Theorem 8.* This is the Lean proof, up to powers of $\log n$. Write $a\lesssim b$ if $a\le C(\log n)^Ab$, with $C,A$ that depend only on $\alpha,p,L,\lambda,K$. Let $B_j=C2^{-j\delta}$ be the bound for the coefficients in [section 5](#5-the-worst-case-over-a-class). First build a tree $T_0$ without the floor.
+
+* *Coarse levels,* $2^j\le n^{1/(2\alpha+1)}$. Take all intervals. A level costs $\sum_Iw_I=\frac{2^j}n$, and all of them $O(n^{-2\alpha/(2\alpha+1)})$.
+* *Middle levels,* the others with $2^{j(1-b)}\le n$. Take the $N_j=\lceil(n2^{-j(1-b)})^{1/(2\alpha+b)}\rceil\le2^j$ intervals with the largest $|b_I|$. Let $T_0$ be all these intervals and their ancestors.
+    * *Bias.* Each interval that was not taken has $|b_I|^p\le B_j^p/N_j$. As $p\le2$, they have together $\sum b_I^2\le B_j^2N_j^{1-2/p}$.
+    * *Price.* $N_j$ decreases in $j$ and there are $O(\log n)$ levels. So $T_0$ has $M_j\lesssim N_j$ intervals of level $j$. By Hölder's inequality and the bound for the masses they have together at most the mass $M_j^{1-b}Cj2^{-j(1-b)}$. So the price is $\lesssim n^{-1}2^{jb}N_j^{1-b}$.
+    * *Sum.* $N_j$ makes both equal, up to a constant, since $\frac2p-b=2\alpha+b$. Both are $\lesssim n^{-(1-a)}2^{je}$ with $a=\frac{1-b}{2\alpha+b}$ and $e=\frac{2b(\alpha+1)-1}{2\alpha+b}$. This is geometric in $j$, or constant if $e=0$. At the lower end it is $n^{-2\alpha/(2\alpha+1)}$, and at the upper end $n^{-(1-2b)/(1-b)}$.
+* *Fine levels,* $2^{j(1-b)}>n$. They have no interval in $T_0$, and at most the bias $\sum_jB_j^2$, since $p\le2$. This is $O(n^{-(1-2b)/(1-b)})$.
+* *The floor.* Drop all intervals with $P(I)<\mu$ from $T_0$. What is left is a tree $T$, and its price is no larger. Its bias grows by the $b_I^2$ of the dropped intervals. These have $|b_I|\le2^{j/2}P(I)\le2^{j/2}\mu$. So on one level their sum is at most each of
+$$(2^j\mu)^2,\qquad(2^{j/2}\mu)^{2-p}B_j^p,\qquad B_j^2.$$
+Use the first for $2^j\le\mu^{-1/(1+\alpha)}$, the third for $2^j\ge\mu^{-1/(1-b)}$, and the second between. The second is monotone in $j$. At the two ends it is, up to a constant, $\mu^{2\alpha/(1+\alpha)}$ and $\mu^{(1-2b)/(1-b)}$. Since $\frac{2\alpha}{1+\alpha}\ge\frac{2\alpha}{2\alpha+1}$, each level adds at most $C\mu^r\lesssim n^{-r}$, and there are at most $5\log n$ levels.
+
+The intervals of $T$ have $|I|\ge n^{-2}$, since $\frac1{1-b}<2$. Also $r<1$, and $\int f^2$ is bounded on the class. Now use Theorem 9. $\square$
+
+#### Simulation
+
+The rule was run with $\lambda=6$, $K=2$ and 5 to 60 samples (**Simulation**, [code](../sim/constant_price/constant_price.py), [output](../sim/constant_price/output.txt)). For $f=\frac12+x$ the numbers $n^{2/3}L$ are $1.42$, $1.40$, $1.33$ and $1.33$ at $n=10^3,\dots,10^6$. So no logarithm is seen. For $(1-\beta)x^{-\beta}$ with $\beta=0.2$ and $0.3$ they still grow, up to $3.9$ and $19.5$. The proof needs a far larger $\lambda$ and $K$.
+
+#### An older price
+
+An older version of the rule has no floor, and the price $\lambda\frac{N_I\log n+\log^2n}{n^2|I|}$ with $\lambda\ge6\cdot10^4$. The logarithm guards against all intervals one by one. Lean has these theorems for it:
+
+* [`pruned_tree`](../lean/Survey/PrunedTree.lean) (**Lean**): an inequality like Theorem 9, over all trees with $|I|\ge n^{-2}$.
+* [`rough_rate`](../lean/Survey/RoughRate.lean) (**Lean**): the rate of part 1 for $p>\frac23$, and one more factor $\log n$ for $p=\frac23$.
+* [`tame_tree`](../lean/Survey/TameTree.lean) (**Lean**): at most $C(\log n)^{2/3}$ times the loss of the best bins for the densities of part 3.
+* [`simple_rule`](../lean/Survey/SimpleRule.lean) (**Lean**): one such rule for $\mathcal F$, the classes of Theorem 8, the poles and tame densities.
+* [`every_density`](../lean/Survey/TameTree.lean) (**Lean**): two bounds for every $f\in L^2$. If $f=f_1+f_2$ with $f_1,f_2\ge0$ and $\int f_1^4<\infty$, the loss is at most
+$$C\Bigl(1+\int f^2\Bigr)\log n\Bigl(\bigl(\tfrac{\log n}n\bigr)^{2/3}V_{2/3}(f_1^2)+\int f_2^2+\frac1n\Bigr).$$
+Against any fixed bins $Q$ it is at most $C(1+\int f^2)\log n$ times the sum of their bias and $\frac{\log n}n\sum_Q\bar f_Q$.
+
+The two bounds of `every_density` are not in Lean for the pruned tree. The other rates are no better than those of Theorem 10.
+
+In a **Simulation** with $\lambda=0.3$ and 12 to 40 samples, whose code was not kept, the exponent between $n=10^5$ and $10^6$ was $0.55$ for $\beta=0.3$ and $0.29$ for $\beta=0.4$, against $0.571$ and $0.333$ for $M_n$.
 
 ### 7. Is this the largest class?
 
@@ -539,8 +457,8 @@ Very slow. The theorem says nothing useful about sample sizes of interest at a s
 
 ## Open
 
-1. A rule with the constant $CJ$ for the tame densities with $J<\infty$ outside of $\mathcal F$, such as $x^{-1/4}/\log\frac1x$. [Theorem 14](#without-logarithms-a-constant-price-and-a-floor) has the rate.
-2. The pruned tree has the rate $M_n$ up to logarithms for every tame density in $L^2$ that is not piecewise constant ([Theorem 12](#every-density-and-the-rate-for-tame-ones)). With a constant price for powers $x^{-\beta}$ a logarithm is left only if $\beta>\frac14$ (Theorem 14). Is there a rule without it? Can it have the constant $\kappa$? Far from the pole the sample shows $a$ and $\beta$. But it shows the place of an interior pole only to within the width of the bins that matter. So the constant may be out of reach there.
+1. A rule with the constant $CJ$ for the tame densities with $J<\infty$ outside of $\mathcal F$, such as $x^{-1/4}/\log\frac1x$. The pruned tree has the rate ([Theorem 10](#the-rates)).
+2. The pruned tree has the rate $M_n$ up to $(\log n)^{2/3}$ for every tame density in $L^2$ that is not piecewise constant ([Theorem 10](#the-rates)). For powers $x^{-\beta}$ a logarithm is left only if $\beta>\frac14$. Is there a rule without it? Can it have the constant $\kappa$? Far from the pole the sample shows $a$ and $\beta$. But it shows the place of an interior pole only to within the width of the bins that matter. So the constant may be out of reach there.
 3. One formula for the rate at poles and at waves.
 4. The exact class for the best bins after the data, and for unbounded densities.
 5. Densities on the whole line with poles. For [bounded variation](attainment.md#5-tails-and-jumps) the limit holds there without a condition on the tails.
@@ -550,7 +468,7 @@ Very slow. The theorem says nothing useful about sample sizes of interest at a s
 The papers on the class and on the number $\frac23$ are in [which-densities](../explore/which-densities.md). Here are those on unbounded densities and the $L^2$ loss.
 
 * **The border $\frac14$ and the exponent at a pole are in [Birgé (2014)](https://doi.org/10.1007/s00440-013-0488-x)**, for a whole class (read in the [2013 version](https://arxiv.org/abs/0808.1416), pp. 1–8 and 12–23). He considers densities with smoothness $\alpha$ in $L^p$, which may be unbounded if $\alpha<\frac1p$. For every estimate the worst loss over such a class is at least of order $n^{-4\delta/(2\delta+1)}$, with $\delta=\alpha+\frac12-\frac1p$. This is slower than the usual rate if $\frac1p>\alpha+\frac1{2(\alpha+1)}$. Put $\alpha=1$. A pole $x^{-\beta}$ is in his class if $\beta\le\frac1p-1$. (He uses Besov spaces. For $\alpha=1$ these take second differences, so they are a little larger than the class of Theorem 8.) At equality the condition is $\beta>\frac14$, and the bound is $n^{-(1-2\beta)/(1-\beta)}$, as in our table. He writes that his upper bound does not match, and that he has "no idea about the true minimax rate". This is about $p\le2$ and $\alpha<\frac1p$. [Theorem 8](#5-the-worst-case-over-a-class) gives the rate up to logarithms for $\alpha<1$, and for $\alpha=1$ with first differences. It says nothing about $\alpha>1$. He also shows (pp. 3–4) why irregular bins and the $L^2$ loss go badly together at high peaks.
-* **Poles are an example in [Reynaud-Bouret and Rivoirard (2010)](https://doi.org/10.1214/08-EJS319)**, Proposition 2.1, for Poisson processes. They show that Haar thresholding has the loss $(\frac{\log n}n)^{(1-2\beta)/3}$ at $x^{-\beta}$. This is only an upper bound. Their Theorem 2.3 describes all $f\in L^1\cap L^2$ with a given rate, and a closer look at the sum in it gives the rates of section 6.
+* **Poles are an example in [Reynaud-Bouret and Rivoirard (2010)](https://doi.org/10.1214/08-EJS319)**, Proposition 2.1, for Poisson processes. They show that Haar thresholding has the loss $(\frac{\log n}n)^{(1-2\beta)/3}$ at $x^{-\beta}$. This is only an upper bound. Their Theorem 2.3 describes all $f\in L^1\cap L^2$ with a given rate, and a closer look at the sum in it gives the exponents of the [pruned tree](#the-rates) at a pole.
 * **[Reynaud-Bouret, Rivoirard and Tuleau-Malot (2011)](https://doi.org/10.1016/j.jspi.2010.05.017)**, read on pp. 1–10 and 16–26 of the preprint, has the same for densities. Their Theorem 1 is an inequality like our Theorem 9 for thresholded Haar coefficients. That estimate need not be a histogram, since its heights need not be counts over lengths. Their rates for $p\le2$ assume that $f$ is bounded, and they cite Birgé for why some condition is needed.
 * **[Juditsky and Lambert-Lacroix (2004)](https://doi.org/10.3150/bj/1082380217)**, read on pp. 1–9, treat the whole line. Their densities have a bounded slope of some order, so they have no poles. The tails change the rate there, since it is the worst case over a class.
 * **[Efromovich (2008)](https://doi.org/10.1214/009053607000000965)**, read on pp. 1127–1140, has the rate $n^{-2\alpha/(2\alpha+1)}$ with its sharp constant for Sobolev classes in $L^2$, for every $\alpha>0$. So unbounded densities are allowed. In this scale a pole costs as much as with equal bins.
@@ -563,11 +481,11 @@ So the exponent is not new as a lower bound for a class. In these papers we have
 
 The rule of section 6 is close to old ones.
 
-* **[Engel (1997)](https://doi.org/10.1007/BF02717165)**, *The multiresolution histogram*, read on pp. 41–51, is the closest in form. He shows that a set of empirical Haar terms is a histogram exactly if it is a tree (p. 48). He keeps a cut if it, or a cut below it, has $(N_I^+-N_I^-)^2>2N_I$ (p. 49). So his price also depends on the count, but it has no logarithm, and he does not choose the best total. There are no rates in these pages. At the finest level he recommends, the rule is [not consistent](../notes/split-literature-trees.md#f-what-the-methods-do) by our reading.
+* **[Engel (1997)](https://doi.org/10.1007/BF02717165)**, *The multiresolution histogram*, read on pp. 41–51, is the closest in form. He shows that a set of empirical Haar terms is a histogram exactly if it is a tree (p. 48). He keeps a cut if it, or a cut below it, has $(N_I^+-N_I^-)^2>2N_I$ (p. 49). So his price also depends on the count and has no logarithm, but he does not choose the best total. There are no rates in these pages. At the finest level he recommends, the rule is [not consistent](../notes/split-literature-trees.md#f-what-the-methods-do) by our reading.
 * **[Donoho (1997)](https://doi.org/10.1214/aos/1069362377)**, *CART and best-ortho-basis*, has dyadic CART: the best total over all dyadic trees, found from the bottom up. It is for regression on a grid in the plane with Gaussian noise, and the price is the same for every bin. His Theorem 7.2 comes within a factor of order $\log N$ of an ideal risk.
 * **[Klemelä (2009)](https://www3.stat.sinica.edu.tw/sstest/oldpdf/A19n18.pdf)**, read on pp. 161 and 167–171, is the closest in what it proves: dyadic histograms, the best total, $L^2$ loss. The price is $CB_\infty\frac{\log n}n$ for every bin, where $f\le B_\infty$. His Theorem 1 has the rate $\bigl(\frac{\log n}n\bigr)^{2\alpha/(2\alpha+1)}$ in one dimension, for bounded densities with smoothness $\alpha\le1$ in $L^p$, $p\ge1$. The price uses $B_\infty$, and the finest level uses $\alpha$. With a price that follows the count neither is needed, and $f$ may be unbounded.
 * **[Kolaczyk and Nowak (2004)](https://arxiv.org/abs/math/0406424)** and **[Willett and Nowak (2007)](https://doi.org/10.1109/TIT.2007.903139)** prune dyadic trees by penalized likelihood, with Hellinger loss. The second (read on pp. 4–5 of the author version) fits polynomials, and its Theorem 1 is for Besov classes with $\frac1p=\alpha+\frac12$. So $\alpha=1$ gives our exponent $p=\frac23$, with the rate $\bigl(\frac{\log^2n}n\bigr)^{2/3}$. It assumes that $f$ lies between two positive constants.
 * **[Autin, Freyermuth and von Sachs (2011)](https://doi.org/10.1214/11-EJS628)** find all functions with a given rate for some rules that keep a tree of wavelet coefficients. Only the abstract was read.
 * **[Cohen, Dahmen, Daubechies and DeVore (2001)](https://doi.org/10.1006/acha.2001.0336)** show that approximation by trees of wavelets costs little in the rate against free choice of terms. Only the abstract was read.
 
-So the rule is a variant of known ones. We have not found Theorems 9 to 12 for unbounded densities in these papers. This too is not a full literature check.
+So the rule is a variant of known ones. We have not found Theorems 9 and 10 for unbounded densities in these papers. This too is not a full literature check.

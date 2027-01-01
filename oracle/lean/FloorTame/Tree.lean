@@ -3,7 +3,7 @@ import Survey.TameTree
 
 /-! # The tree with a floor on the mass
 
-Take the tree of Theorem 12 (`Good.place_tree`) with the price 1/n in place of log n / n, and drop its intervals with a mass below
+Take the tree of `Good.place_tree` with the price 1/n in place of log n / n, and drop its intervals with a mass below
 2K log n / n. The dropped intervals cost at most a multiple of peak(f, log n / n), by `light_sum`. So the price and the
 bias of the far and the near intervals need no new proof. -/
 

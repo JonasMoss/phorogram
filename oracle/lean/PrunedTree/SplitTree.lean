@@ -2,7 +2,7 @@ import PrunedTree.RoughMain
 
 /-! # The pruned tree for every density in L²
 
-Theorem 11 of `oracle/entries/roughness.md`. Let 0 ≤ f₁ ≤ f. The tree of f costs at most log n times
+The first bound of `Survey.every_density`. Let 0 ≤ f₁ ≤ f. The tree of f costs at most log n times
 (log n / n)^(2/3) V + ∫(f-f₁)² + 1/n, if V bounds the roughness of f₁² of order 2/3. The constant is 260 (1 + ∫f²). -/
 
 open MeasureTheory Finset

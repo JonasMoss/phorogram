@@ -1,6 +1,6 @@
 import FlatPrice.Grow
 
-/-! # Theorem 14, part 1
+/-! # Theorem 10, part 1
 
 Let the sums of b(f²)^(2/3) over disjoint intervals be at most V. `grow_bias`: the bias of the tree `grow`, except for
 the leaves with mass below μ. `rough_flat`: with μ = 2K log n / n and s = log n / n the tree costs at most a constant times

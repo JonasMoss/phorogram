@@ -3,7 +3,8 @@ import PrunedTree.RoughCell
 /-! # Condition (A) gives a finite roughness of order 2/3
 
 Condition (A) says that the sums of b(g)^(2/3) are small if the intervals are short together. Then they are bounded for
-all families of disjoint intervals, if g² has a finite integral. So (A) needs no second condition in Theorem 10. -/
+all families of disjoint intervals, if g² has a finite integral. So (A) needs no second condition in
+`Survey.rough_rate`. -/
 
 open MeasureTheory Finset
 noncomputable section

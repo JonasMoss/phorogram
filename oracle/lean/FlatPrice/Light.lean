@@ -1,6 +1,6 @@
 import FlatPrice.Rate
 
-/-! # Theorem 14, part 2
+/-! # Theorem 10, part 2
 
 Let f ≥ m > 0 and let V_p(f²) be at most W for some p > 2/3. Take the tree `grow` with μ = 2K log n / n and s = 1/n.
 

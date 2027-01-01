@@ -5,7 +5,7 @@ import TameRisk.Interface
 
 /-! # One bin of a density with a rough square
 
-For section 6 of `oracle/entries/roughness.md`, Theorem 10. On an interval of length r let v be the squared distance of
+For (8) in section 6 of `oracle/entries/roughness.md`. On an interval of length r let v be the squared distance of
 f ≥ 0 from its average m, and B the same for f². Then m² v ≤ B and v² ≤ r B. So if v is above the price s m + s²/r, then
 the cubes of both parts of the price are at most s² B. -/
 

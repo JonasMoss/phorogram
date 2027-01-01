@@ -1,11 +1,11 @@
 import PrunedTree.Rule
 import PrunedTree.Tail
 
-/-! # Theorem 9: the inequality for the pruned tree
+/-! # The inequality for the pruned tree with the older price
 
 `pruned_bound`: the mean loss of the pruned tree is at most 100 lam times the cost of any tree, and a remainder of order
-n^(-4). The proof follows section 6 of `oracle/entries/roughness.md`. On the event `Good` the counts of all intervals
-that are used are near their means, and no observation is at 1. -/
+n^(-4). On the event `Good` the counts of all intervals that are used are near their means, and no observation is at 1.
+Then the trees are compared as in the proof of Theorem 9 of `oracle/entries/roughness.md`, with (5) there. -/
 
 open Set MeasureTheory Filter
 noncomputable section
@@ -143,7 +143,7 @@ theorem cost_nonneg (h0 : ∀ x ∈ Icc (0:ℝ) 1, 0 ≤ f x) (h1 : ∫ x in (0:
     (hT : IsTree n T) : 0 ≤ cost f n T :=
   add_nonneg (hT.bias_nonneg hf h1) (Finset.sum_nonneg fun i hi => pay_nonneg (mass_nonneg h0 (hT i hi).1.1))
 
-/-- **Theorem 9.** The mean loss of the pruned tree, against any tree T. -/
+/-- **The inequality.** The mean loss of the pruned tree, against any tree T. -/
 theorem pruned_bound (hn : 0 < n) (hlam : 60000 ≤ lam) (h0 : ∀ x ∈ Icc (0:ℝ) 1, 0 ≤ f x)
     (h1 : ∫ x in (0:ℝ)..1, f x = 1) (hf : MemLp f 2 unitVol) :
     Integrable (fun X => histLoss f X (pruned lam X)) (GeneralPilot.sampleLaw f n) ∧

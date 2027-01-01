@@ -1,6 +1,6 @@
 import FlatPrice.Light
 
-/-! # Theorem 14, part 2: no logarithm is left
+/-! # Theorem 10, part 2: no logarithm is left
 
 `power_flat`: let f ≥ m > 0 and V_p(f²) ≤ W with p > 2/3. Then there is a tree whose cost is at most a constant times
 n^(-2/3). The constant depends only on K, p, m and W. The leaves with little mass give (log n)^(2/3) times a negative power
