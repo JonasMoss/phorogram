@@ -10,3 +10,6 @@ import PrunedTree.ClassTree
 import PrunedTree.RoughMain
 import PrunedTree.RoughGather
 import PrunedTree.RoughLeaf
+import PrunedTree.AnyTree
+import PrunedTree.SplitTree
+import PrunedTree.BinsTree
