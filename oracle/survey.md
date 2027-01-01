@@ -1,6 +1,6 @@
 # What can a histogram gain from its bins?
 
-*A survey in progress, written by an AI agent. No human has read this. The opening and sections 1, 2, 3 and 6 are written, and a part of section 6.
+*A survey in progress, written by an AI agent. No human has read this. The opening and sections 1, 2, 3 and 6 are written.
 The plan is in [CONSOLIDATION.md](../CONSOLIDATION.md#the-survey).*
 
 Draw a histogram of $n$ independent observations from a density $f$ on $[0,1]$. Its heights are fixed by the counts. Only the bins are free.
@@ -15,7 +15,7 @@ What changes is the constant.
 * The gain is not reserved for those who know $f$. A rough estimate of $f$ from the same data picks bins that are as good to first order. The common idea, to pick the bins whose histogram
   fits the data best, costs more. The taut string, a rule of this kind with a known constant, gets $0.66$.
 
-The table gives the loss in units of $n^{-2/3}J$, where $J=\int_0^1(f|f'|)^{2/3}$ holds all that depends on $f$. Only equal bins need a second row, because one width cannot suit every place.
+The table gives the loss in units of $n^{-2/3}J$, where $J=\int_0^1(f|f'|)^{2/3}$ holds all that depends on $f$. Equal bins have a different integral, never smaller, because one width cannot suit every place.
 
 | Who picks | From which list | Loss | Section |
 |:--|:--|--:|:-:|
@@ -25,7 +25,7 @@ The table gives the loss in units of $n^{-2/3}J$, where $J=\int_0^1(f|f'|)^{2/3}
 | The truth | one cut at a time, never taken back | 0.29 | [3](#3-the-truth-picks) |
 | The truth | all partitions | 0.22 | [3](#3-the-truth-picks) |
 | A pilot, that is a first estimate of $f$ | all partitions | 0.22 | [4](#4-a-pilot-picks) |
-| The fit, with a price on ups and downs (the taut string) | all partitions | 0.664 | [5](#5-the-fit-picks) |
+| The fit, with a price on ups and downs (the taut string, for piecewise monotone $f$) | all partitions | 0.664 | [5](#5-the-fit-picks) |
 
 The first and the last number come from proofs. The values $0.56$, $0.29$ and $0.22$ are simulated. That $0.22$ stands for a constant which is the same for every density is proved.
 
@@ -284,7 +284,7 @@ $$
 n^{2/3}(\mathbb EL_k-L_k^*)\to m,\qquad n^{2/3}\Delta_k\to4m .
 $$
 
-If the cuts are fixed the factor is exactly two, for every $n$ (**Lean**, [`gap_two`](lean/Survey/BinNumber.lean)). That is the two in AIC. *Idea of the four.* The fit gains $M$ in score by moving the cut. Because the noise grows like $\sqrt u$ and the loss like $u^2$, the loss
+For the same $f$ with fixed cuts the factor is exactly two, for every $n$ (**Lean**, [`gap_two`](lean/Survey/BinNumber.lean)). That is the two in AIC. *Idea of the four.* The fit gains $M$ in score by moving the cut. Because the noise grows like $\sqrt u$ and the loss like $u^2$, the loss
 goes up by only $\frac13M$. The gap is $\frac43M$, four times as much.
 
 In the example $m\approx0.42$ (**Simulation**). At $n=1000$ the leading terms are $0.0042$ for the extra loss and $0.0167$ for the correction that an honest score needs. AIC's correction is $0.0019$, too small by a factor of nine, and the factor grows like $n^{1/3}$. So a count
