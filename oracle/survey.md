@@ -1,6 +1,6 @@
 # What can a histogram gain from its bins?
 
-*A survey in progress, written by an AI agent. No human has read this. The opening and section 1 are written, and a part of section 6.
+*A survey in progress, written by an AI agent. No human has read this. The opening and sections 1 and 2 are written, and a part of section 6.
 The plan is in [CONSOLIDATION.md](../CONSOLIDATION.md#the-survey).*
 
 Draw a histogram of $n$ independent observations from a density $f$ on $[0,1]$. Its heights are fixed by the counts. Only the bins are free.
@@ -84,7 +84,59 @@ $\frac12\int(H-f)^2/f$, but there it is proved [for some rules only](simplify/na
 
 ## 2. Nobody picks
 
-Not yet written.
+**The classical histogram has its bins fixed before the data.** The best case is a statistician who knows $f$, chooses a partition from that, and then draws the sample. Nobody has looked at the
+observations, so each bin pays the average noise. A bin of $h$ natural lengths costs $\frac{h^3}{12}+1$, which is
+$$
+\frac{h^2}{12}+\frac1h\quad\text{per natural length.}
+$$
+This is least for $h=6^{1/3}\approx1.8$ natural lengths, and the least value is
+$$
+C_{\rm fix}=\tfrac32\,6^{-1/3}=(3/4)^{2/3}\approx0.8255 .
+$$
+One third of it is bias and two thirds are noise.
+
+So the best bins are everywhere $1.8$ natural lengths long. Equal bins are not, unless the natural length is the same everywhere.
+
+**Theorem 2.1 (bins fixed before the data)** (**Lean**, [`fixed_bins`](lean/Survey/Oracle.lean)). *Let $f$ be any density in $H^1[0,1]$. As $n\to\infty$,*
+
+* *the least expected loss over all partitions fixed before the data, times $n^{2/3}$, tends to $C_{\rm fix}\int_0^1(f|f'|)^{2/3}$,*
+* *the least expected loss over all numbers of equal bins, times $n^{2/3}$, tends to $C_{\rm fix}\bigl(\int_0^1f'^2\bigr)^{1/3}$.*
+
+*The two limits are equal if and only if $f'^2=af$ almost everywhere, for some number $a$.*
+
+For smoother densities this is classical. Scott (1979) and Freedman and Diaconis (1981) have equal bins, and Kogure (1987) has bins of varying width
+([sources](../literature/README.md#closest-results)). *Idea.* The bias of a short bin is its length cubed times $f'^2/12$, and its noise is about $f/n$. Hölder's inequality gives the best lengths. The work is to show that nothing is lost where $f'$ is
+rough or $f$ is zero.
+
+**Our example.** For $f=\frac12+x$ one can do better than a limit. With $m$ equal bins the expected loss is exactly (**Paper**, add up the variances of the heights)
+$$
+\frac1{12m^2}+\frac1n\Bigl(m-\frac{13}{12}+\frac1{12m^2}\Bigr).
+$$
+
+| $n$ | Natural lengths | Best number of equal bins | Its expected loss | The limit $0.8255\,n^{-2/3}$ |
+|--:|--:|--:|--:|--:|
+| 1,000 | 10 | 6 | 0.00723 | 0.00825 |
+| 10,000 | 22 | 12 | 0.00167 | 0.00178 |
+| 1,000,000 | 102 | 55 | 0.0000815 | 0.0000825 |
+
+With a thousand observations six bins are best. Their edges are five numbers. With varying widths the bins would go from about $0.14$ on the left to $0.21$ on the right, and the limit falls from $0.8255$ to $0.8175$, by one percent. For this
+density it is not worth the trouble.
+
+It is for others. For $6x(1-x)$ the two constants are $1.89$ and $1.37$. This density is flat in the middle, where the bins should be long, and steep at the ends.
+
+**With few bins nobody can do better.** So far the number of bins was free, and came out near half a bin per natural length. What if there are fewer, say ten bins for a million observations? Then a bin
+covers many natural lengths and the noise hardly matters. The only question is how to approximate $f$ by a step function, and looking at the sample does not help with that.
+
+**Theorem 2.2 (few bins)** (**Lean**, [`few_edges`](lean/Survey/Edges.lean)). *Let $f$ be a density in $H^1[0,1]$, $K\to\infty$ and $K/n^{1/3}\to0$. Then*
+$$
+K^2\,\mathbb E L\;\to\;\frac1{12}\Bigl(\int_0^1|f'|^{2/3}\Bigr)^3,
+$$
+*both for the best histogram with at most $K$ bins, chosen with $f$ and the sample known, and for the best one with edges on a list of $K$ cells, when the list is the best that can be fixed before the data.*
+
+For $\frac12+x$ this is $1/(12K^2)$, the bias of $K$ equal bins. The edges should be dense where $|f'|^{2/3}$ is large. The height of $f$ plays no role, because the noise plays none
+([where the edges go](entries/oracle-loss.md#where-the-edges-go)).
+
+So hindsight can only gain something when there are enough bins to compete with the noise, that is, at least of the order of one per natural length. That case is next.
 
 ## 3. The truth picks
 
