@@ -29,7 +29,7 @@ The local model is the limit $T,N\to\infty$. Then only $g$, $r$ and the rule are
 
 | Method | $r$ | Loss | |
 |:--|--:|--:|:--|
-| Equal bins, or any fixed bins | $r$ | $r+\frac1{12r^2}$ | a curve, least at $(0.55,0.826)$ |
+| Equal bins, or any fixed bins | $r$ | $r+\frac1{12r^2}$ | a curve, least at $(0.55,0.825)$ |
 | Best partition with $r$ bins | $r$ | $E(r)$ | a curve, and the lower limit for every method |
 | Best partition, or best fit to a good pilot | $\infty$ | $0.220$ | no point, only a height |
 | Taut string | $1.328$ | $0.664$ | a point. That it has no more bins is a conjecture |

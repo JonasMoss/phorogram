@@ -13,7 +13,7 @@ How much is lost against the best histogram for the same sample?
 Greedy splitting only lowers the loss, and it never moves a cut. So two things decide how well it does: **where it starts, and which cuts are on offer.**
 
 * **Stuck.** If a wide bin has no useful cut on offer, splitting stops there and the rate is lost.
-* **The rate.** With all cuts on offer, it is enough that in every bin some cut removes a fixed share of the bias. It is also enough to start from the best number of equal bins, since splitting can only improve them.
+* **The rate.** With all cuts on offer and a Lipschitz density, it is enough that in every bin some cut removes a fixed share of the bias. It is also enough to start from the best number of equal bins, since splitting can only improve them.
 * **The best constant.** One start is not enough, since early cuts stay in the wrong places. Combining the cuts from more and more different starts is enough.
 
 | Start | Cuts on offer | Result | For which $f$ | Status |
@@ -33,7 +33,7 @@ This is a benchmark, not an estimator, because it uses $f$. CART grows the same 
 The setting is that of [the best partition](oracle-loss.md#setting). Names after *short:* are readable restatements of the theorems in Lean, collected in [one folder](../lean/Survey/README.md).
 
 * We have $n$ independent observations from a density $f$ on $[0,1]$. A histogram $H$ has on each bin the height count$/(n\cdot$width$)$. Its loss is $L=\int(H-f)^2$.
-* $f\in H^1[0,1]$ means that $f$ is continuous, with a derivative $f'$ whose square is integrable. Put $J=\int_0^1(f|f'|)^{2/3}$.
+* $f\in H^1[0,1]$ means that $f$ is absolutely continuous with $\int f'^2<\infty$. Put $J=\int_0^1(f|f'|)^{2/3}$.
 * The **bias** of a bin is $\int(f-\bar f)^2$ over the bin, where $\bar f$ is the mean of $f$ there. The rest of its loss is the **noise**, which comes from the count.
 * $L_*$ is the least loss over all partitions. For $f\in H^1[0,1]$, $n^{2/3}\mathbb E L_*\to CJ$ with $C\approx0.22$ ([Theorem 1 there](oracle-loss.md#1-the-least-loss)).
 * $L_{\rm greedy}$ is the loss of greedy splitting from the single bin $[0,1]$. Cuts can be anywhere, and an observation at a cut may go to either side.
@@ -102,7 +102,7 @@ It comes from cuts already made. Where $f$ is monotone, extra cuts cannot improv
 **Theorem 3** (Lean, [`stuck_of_monotone`](../lean/Greedy/StuckTheorem.lean) and [`gain_le_two_mul`](../lean/Greedy/StuckLinear.lean); short: [`stuck`](../lean/Survey/Greedy.lean), [proof on paper](../notes/greedy-refinement.md)). *Take a bin of any histogram and any sample. An observation at a cut may go to either side.*
 
 1. *If $f$ is monotone on the bin and no single cut of it lowers the loss, then no finite set of cuts does.*
-2. *If $f$ is linear on the bin, every finite set of cuts gains at most twice as much as the best single cut, which can be taken from the set.*
+2. *If $f$ is linear on the bin, every finite set of cuts that lowers the loss gains at most twice as much as the best single cut in the set.*
 
 *Idea.* The gain of a set of cuts is at most a weighted sum of the gains of its single cuts. For monotone $f$ the weights are not negative, and for linear $f$ they add up to less than 2.
 
