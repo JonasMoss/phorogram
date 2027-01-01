@@ -154,7 +154,7 @@ So if $S\le7w^p$, all intervals together stay below $v$ for a small $a$ that dep
 * **No minimax theorem is needed for the constant.** No histogram beats the best histogram. So a rule with limit $CJ$ is optimal among histograms, to the order $n^{-2/3}$, at every single density of the class. Where $J=0$ this only says that its loss is $o(n^{-2/3})$, and the best bins can be much better. It is a statement for each density, so it neither contains nor follows from a minimax theorem, which needs uniform bounds.
 * **The limit cannot be uniform over a class like $V_p\le v$.** Take a staircase with $n^{1/3}$ steps, which changes with $n$. It has $J=0$ and loss of order $n^{-2/3}$. This already happens for bounded variation, so for every $p\le1$. For $p>1$ let the slope alternate between $0$ and $2$ on pieces much shorter than $n^{-1/3}$. Then $J$ stays below its value for the line with slope $1$, but the loss is that of the line. Uniform limits need sets of densities on which the approximation by lines is uniform.
 * **At $p=\frac23$ a rule pays a logarithm in the worst case, the best bins do not.** For every other $p$ nobody pays one, see [minimax rates](#minimax-rates).
-* **Largest class.** (A) and $V<\infty$ are sufficient. Whether they are necessary is open. A weaker condition, only on the bins cut in the proof of 1, may be the exact one.
+* **Largest class.** (A) is sufficient but not necessary, see [below](#not-the-largest-class).
 * **The logarithm also hurts at a single density.** For every rule there is one density with (A) and $J=0$ for which the loss times $n^{2/3}$ is unbounded ([Theorem 3](rule-for-rough-densities.md#5-no-rule-at-the-border)).
 
 So there are two natural classes. For the *best bins*, $p=\frac23$ with (A) is enough. For a *rule from the data* it is not, and $p>\frac23$ is enough.
@@ -196,8 +196,21 @@ Brudnyi (2015, p. 8) says the same of the closure of the smooth functions in his
 
 **What we have not found** in these papers is the limit $CJ$ with noise, the bins chosen after the data, a rule with this limit, and a single density on which a rule fails (our Theorem 3). This is not yet a full literature check.
 
+## Not the largest class
+
+**(A) is not necessary** (**Paper**, no second agent has checked this). Let $w_i=(i\log i)^{-3}$, and let $f$ be a constant plus a spike of height 1 and width $w_i$ at $\frac1i$, for all $i\ge i_0$. Here $i_0$ is so large that the mass can be 1.
+
+* *$V=\infty$.* A bin around the spike with twice its width has $b_I^{2/3}\ge c\,w_i^{1/3}=\frac c{i\log i}$, and this has an infinite sum.
+* *The formula holds.* Away from $0$ there are finitely many spikes, so $J=0$. Give the spikes with $i\le k$ their own bins, and use one bin for $[0,\frac1k]$. This costs at most $\frac{CM}n\,k+\sum_{i>k}w_i$, where the sum is at most $\frac1{k^2(\log k)^3}$. With $k=n^{1/3}/\log n$ both parts are $o(n^{-2/3})$. So both limits are $0=J$. $\square$
+
+**What the proof needs.** For $f\le M$ the bins cut in statement 1 all have the same bias $\lambda=\frac Mn$. So only their *number* matters, not the sum of $b_I^{2/3}$. It is enough that
+$$\limsup_{\lambda\to0}\ \lambda^{1/3}\,\#\{\text{disjoint }I:\ b_I^2\ge\lambda,\ \textstyle\sum|I|\le\eta\}\ \to0\qquad(\eta\to0),$$
+with the largest number over all such families, and a slope almost everywhere with $J<\infty$. This is to (A) as weak $L^1$ is to $L^1$.
+
+**Conjecture.** For densities between two positive bounds this weak condition is also necessary. The idea: an interval with $b_I^2\ge\lambda$ needs a cut inside or costs $\lambda$. So about $\lambda^{-1/3}$ of them on a very small set cost order $n^{-2/3}$, which $J$ does not see.
+
 ## Open
 
-1. Is (A) necessary?
+1. Is the weak condition above exact for the best bins?
 2. What is the exact border for rules? It lies inside $p=\frac23$, see [the note on the rule](rule-for-rough-densities.md#6-open).
 3. Poles: $x^{a-1}$ has finite $J$ for $a>\frac34$. For Beta$(0.9,2)$ the loss before the data, times $n^{2/3}$, is $2.35$ at $n=10^{10}$, and $0.8255\,J=2.35$ (**Simulation**, [code](poles.py)).
