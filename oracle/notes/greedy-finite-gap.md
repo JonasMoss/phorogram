@@ -1,6 +1,6 @@
 # The number of distinct odd parts is necessary as well as sufficient
 
-**Lean** for a list fixed before the data and the true line: [`few_starts`](../lean/Greedy/FewTheorem.lean), and the criterion [`reaches_best_iff`](../lean/Greedy/FewTheorem.lean). The Lean proof is different and shorter. It uses no common grid boundary and no dip in the path. Its idea is in [the entry](../entries/greedy.md).
+**Lean** for a list fixed before the data and the true line: [`few_starts`](../lean/Greedy/FewTheorem.lean), and the criterion [`reaches_best_iff`](../lean/Greedy/FewTheorem.lean). The Lean proof is different and shorter. It uses no common grid boundary and no dip in the path. Its idea is [below](#the-idea-of-the-lean-proof), and the statement is in [the entry](../entries/greedy.md#4-several-starts-together).
 **Paper**, [AI-refereed](../reviews/greedy-starts-referee.md): the extra claims that the bound holds simultaneously over all lists, so also for a list chosen after seeing the data, and that the cuts may be made against the estimated line. The proof below covers all of it. No human has read this.
 
 Here $f(x)=1+b(x-1/2)$ with fixed $0<b\le2$, $T=n^{1/3}$, and all greedy trees are computed on the same observations with arbitrary cut locations. Start $j$ forces $j$ equal bins. Use the true line or the estimated line of [the growing-menu theorem](greedy-many-theory.md). Let $\mathcal J_n$ be a deterministic nonempty set of positive integers with $\max\mathcal J_n=o(T)$. Define
@@ -21,6 +21,11 @@ Together with [the growing-menu upper bound](greedy-many-theory.md), for determi
 ### Why it works
 
 There are many locations at which the ideal midpoint grids of **all** the trees have a nearby boundary, even if the starts themselves vary with $n$. On a rare path the trees all commit to a high point near such a boundary. The empirical mass constraint prevents their descendants from reaching a nearby low point which would help the global fit. Even discarding the high knot cannot introduce that missing low point.
+
+### The idea of the Lean proof
+
+Repeated halving from two starts leads to the same equal bins exactly if their odd parts agree ([`common_generation_iff`](../lean/Greedy/Starts.lean)). So with $K$ odd parts there is one bin width $g$ of order $n^{-1/3}$ for each, and all early cuts lie near multiples of these $K$ widths. At a positive share of the places the noise is low near these multiples and high in between.
+A greedy cut in a bin is only worth making if the noise there differs from the chord by less than about $\frac b2$ times the product of its distances to the two ends. This keeps all later cuts out of the high parts too. So the pool has only few cuts at such a place. New cuts at high points in between lower the loss by a fixed multiple of $1/n$. There are of order $n^{1/3}$ such places.
 
 ## 1. Simultaneous alignment
 
