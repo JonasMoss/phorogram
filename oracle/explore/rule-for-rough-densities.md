@@ -38,12 +38,12 @@ $L_*$ is the smallest loss of a histogram on a finite partition of $[0,1)$, chos
 > **Theorem 2 (the rule)** (**Lean**, [`roughRule`](../lean/RoughRisk/Final.lean), for $V_p$ [`rough_rule`](../lean/RoughRisk/Final.lean))**.** Let (D) hold, for example $V_p<\infty$ with $p>\frac23$. Let $q$ be the first estimate of the [rule](../notes/bounded-variation.md#2-the-rule), and $\widehat H$ the rule for $[0,1]$. Then
 > $$n^{2/3}\,\mathbb E\int(q-f)^2\to0\qquad\text{and}\qquad n^{2/3}\,\mathbb EL(\widehat H)\to C\,J.$$
 
-> **Theorem 3 (no rule at the border)** (**Paper**)**.** For every sequence of measurable estimates $q_n$ from $n$ observations, with values in $L^2[0,1]$, there is a density $f$ with $\frac12\le f\le\frac32$, condition (A) and $J=0$, such that
+> **Theorem 3 (no rule at the border)** (**Lean**, [`rule_fails`](../lean/Survey/RuleFails.lean), for histogram rules [`histogram_rule_fails`](../lean/Survey/RuleFails.lean))**.** For every sequence of measurable estimates $q_n$ from $n$ observations, with values in $L^2[0,1]$, there is a density $f$ with $\frac12\le f\le\frac32$, condition (A) and $J=0$, such that
 > $$\limsup_n\,n^{2/3}\,\mathbb E\int(q_n-f)^2=\infty.$$
 
-For the density in Theorem 3 the best bins after the data have $n^{2/3}\,\mathbb EL_*\to0$, by Theorem 1. A histogram rule is an estimate, so every histogram rule fails for some $f$ with (A).
+For the density in Theorem 3 the best bins after the data have $n^{2/3}\,\mathbb EL_*\to0$, by Theorem 1 (also in Lean). A histogram rule is an estimate, so every histogram rule fails for some $f$ with (A).
 
-**Where the border is.** Theorem 3 can be made to work with $\alpha(\eta)$ just above $(\log\frac1\eta)^{-2/3}$. Condition (D) needs about $(\log\frac1\eta)^{-1}$. In between we do not know.
+**Where the border is** (**Paper**). Theorem 3 can be made to work with $\alpha(\eta)$ just above $(\log\frac1\eta)^{-2/3}$. Condition (D) needs about $(\log\frac1\eta)^{-1}$. In between we do not know.
 
 ## 2. A slope almost everywhere
 
@@ -214,4 +214,4 @@ The code is in `oracle/lean/RoughRisk`, about 3700 lines. Check it with `lake bu
 * *Lemma 2.* Count the levels from the first $K$ with $2^K>m^{1/3}V$. Each level has $o(m^{1/3})$ bad intervals, and (D) gives a summable bound. So one use of dominated convergence replaces the long, middle and short intervals.
 * *Theorem 1, lower bound.* The comparison with a line from the proof for bounded variation still works if the distance to the line is measured in $L^2$. Lemma 3, steps 2 to 4 and the convergence of processes are not needed.
 
-**Not in Lean:** the limit before the data in Theorem 1, the lower bounds on a part of $[0,1]$, and Theorem 3. Theorem 3 needs Fano's inequality and a random density.
+**Not in Lean:** the limit before the data in Theorem 1, and the lower bounds on a part of $[0,1]$. For Theorem 3 Lean has another proof than section 5: it picks the spikes stage by stage, with second moments in place of Fano's inequality.
