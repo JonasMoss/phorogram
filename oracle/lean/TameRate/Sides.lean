@@ -136,6 +136,43 @@ theorem fine_slow (h : Piece f s p R) (hS : SDens f)
   refine (Real.rpow_le_rpow (mul_nonneg hf (abs_nonneg _)) h4 (by norm_num)).trans_eq ?_
   rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul hy0.le]; norm_num
 
+/-- If f changes fast, it does not fall with the distance, since it would be at least c/|x-p|. -/
+theorem fast_up (h : Piece f s p R) (hS : SDens f) (hp : ∀ y ∈ Ioo 0 R, 0 < f (pt s p y))
+    (hc : ∀ y ∈ Ioo 0 R, f (pt s p y) < y*|deriv f (pt s p y)|) :
+    ¬ AntitoneOn (fun y => f (pt s p y)) (Ioo 0 R) := by
+  intro hm
+  have hd (y) (hy : y ∈ Ioo 0 R) := pt_deriv (h.diffAt hy)
+  have hr := half_pos h.pos
+  have hrR : R/2 < R := by linarith [h.pos]
+  have hdown : AntitoneOn (fun y => y * f (pt s p y)) (Ioo 0 R) := by
+    refine antitoneOn_of_deriv_nonpos (convex_Ioo _ _) (fun y hy => ?_) (fun y hy => ?_) fun y hy => ?_
+    · obtain ⟨D, h1, -⟩ := hd y hy
+      exact ((hasDerivAt_id y).mul h1).continuousAt.continuousWithinAt
+    · obtain ⟨D, h1, -⟩ := hd y (interior_subset hy)
+      exact ((hasDerivAt_id y).mul h1).differentiableAt.differentiableWithinAt
+    · have hy := interior_subset hy
+      obtain ⟨D, h1, h2⟩ := hd y hy
+      have e : deriv (fun y => y * f (pt s p y)) y = 1 * f (pt s p y) + y*D := ((hasDerivAt_id y).mul h1).deriv
+      have h0 : D ≤ 0 := by
+        rw [← h1.deriv, ← derivWithin_of_isOpen isOpen_Ioo hy]; exact hm.derivWithin_nonpos
+      have h3 := hc y hy
+      rw [← h2, abs_of_nonpos h0] at h3
+      rw [e]; linarith
+  set c := R/2 * f (pt s p (R/2)) with hc'
+  have hc0 : 0 < c := mul_pos hr (hp _ ⟨hr, hrR⟩)
+  have hi : IntervalIntegrable (fun y => f (pt s p y)) volume 0 (R/2) := side_integrable' hS.int
+  have hi2 := (intervalIntegrable_iff_integrableOn_Ioo_of_le hr.le).mp (hi.const_mul c⁻¹)
+  have h1 : IntegrableOn (fun y : ℝ => y^(-1:ℝ)) (Ioo 0 (R/2)) := by
+    refine hi2.mono' (measurable_id.pow_const _).aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with y hy
+    have hy0 := hy.1
+    have h2 : c ≤ y * f (pt s p y) := hdown ⟨hy.1, hy.2.trans hrR⟩ ⟨hr, hrR⟩ hy.2.le
+    rw [Real.norm_of_nonneg (by positivity), Real.rpow_neg_one, inv_le_iff_one_le_mul₀ hy0, mul_assoc,
+      le_inv_mul_iff₀ hc0]
+    linarith
+  have := (intervalIntegral.integrableOn_Ioo_rpow_iff hr).mp h1
+  linarith
+
 /-- The case of a fast change. -/
 theorem fine_fast (h : Piece f s p R) (hS : SDens f) (hp : ∀ y ∈ Ioo 0 R, 0 < f (pt s p y))
     (hc : ∀ y ∈ Ioo 0 R, f (pt s p y) < y*|deriv f (pt s p y)|) : Fine f s p := by
@@ -167,35 +204,7 @@ theorem fine_fast (h : Piece f s p R) (hS : SDens f) (hp : ∀ y ∈ Ioo 0 R, 0 
     calc _ ≤ (1 + f (pt s p y)*|deriv f (pt s p y)|)^(2/3:ℝ) := Real.rpow_le_rpow h4 (by linarith) (by norm_num)
       _ ≤ (1 + f (pt s p y)*|deriv f (pt s p y)|)^(1:ℝ) := Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
       _ ≤ _ := by rw [Real.rpow_one]; linarith
-  · exfalso
-    have hdown : AntitoneOn (fun y => y * f (pt s p y)) (Ioo 0 R) := by
-      refine antitoneOn_of_deriv_nonpos (convex_Ioo _ _) (fun y hy => ?_) (fun y hy => ?_) fun y hy => ?_
-      · obtain ⟨D, h1, -⟩ := hd y hy
-        exact ((hasDerivAt_id y).mul h1).continuousAt.continuousWithinAt
-      · obtain ⟨D, h1, -⟩ := hd y (interior_subset hy)
-        exact ((hasDerivAt_id y).mul h1).differentiableAt.differentiableWithinAt
-      · have hy := interior_subset hy
-        obtain ⟨D, h1, h2⟩ := hd y hy
-        have e : deriv (fun y => y * f (pt s p y)) y = 1 * f (pt s p y) + y*D := ((hasDerivAt_id y).mul h1).deriv
-        have h0 : D ≤ 0 := by
-          rw [← h1.deriv, ← derivWithin_of_isOpen isOpen_Ioo hy]; exact hm.derivWithin_nonpos
-        have h3 := hc y hy
-        rw [← h2, abs_of_nonpos h0] at h3
-        rw [e]; linarith
-    set c := R/2 * f (pt s p (R/2)) with hc'
-    have hc0 : 0 < c := mul_pos hr (hp _ ⟨hr, hrR⟩)
-    have hi : IntervalIntegrable (fun y => f (pt s p y)) volume 0 (R/2) := side_integrable' hS.int
-    have hi2 := (intervalIntegrable_iff_integrableOn_Ioo_of_le hr.le).mp (hi.const_mul c⁻¹)
-    have h1 : IntegrableOn (fun y : ℝ => y^(-1:ℝ)) (Ioo 0 (R/2)) := by
-      refine hi2.mono' (measurable_id.pow_const _).aestronglyMeasurable ?_
-      filter_upwards [ae_restrict_mem measurableSet_Ioo] with y hy
-      have hy0 := hy.1
-      have h2 : c ≤ y * f (pt s p y) := hdown ⟨hy.1, hy.2.trans hrR⟩ ⟨hr, hrR⟩ hy.2.le
-      rw [Real.norm_of_nonneg (by positivity), Real.rpow_neg_one, inv_le_iff_one_le_mul₀ hy0, mul_assoc,
-        le_inv_mul_iff₀ hc0]
-      linarith
-    have := (intervalIntegral.integrableOn_Ioo_rpow_iff hr).mp h1
-    linarith
+  · exact absurd hm (h.fast_up hS hp hc)
 
 /-- The case of a power. -/
 theorem fine_steady (h : Piece f s p R) (hS : SDens f) {k : ℝ} (hk : 0 < k) (hk1 : k ≤ 1)
