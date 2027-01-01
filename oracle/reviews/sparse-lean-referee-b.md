@@ -2,7 +2,7 @@
 
 By an AI agent. I did not write the note. No Lean was built, and the statements are compared by reading.
 
-**Scope.** [sparse-lean.md](../notes/sparse-lean.md): section 1, S1 and S2 in section 2, sections 4, 5 and 6. Lean: `SparseLaw` in [Goals.lean](../lean/TameBins/Goals.lean), [Defs.lean](../lean/TameBins/Defs.lean), and `FrameGoal`, `EndsGoal`, `ProbGoal`, `SparseStep` in [SparseInterface.lean](../lean/TameBins/SparseInterface.lean). Section 3 is not checked. Its interface, Theorem D (`DetGoal`), is taken as given.
+**Scope.** [sparse-lean.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/sparse-lean.md): section 1, S1 and S2 in section 2, sections 4, 5 and 6. Lean: `SparseLaw` in [Goals.lean](../lean/TameBins/Goals.lean), [Defs.lean](../lean/TameBins/Defs.lean), and `FrameGoal`, `EndsGoal`, `ProbGoal`, `SparseStep` in [SparseInterface.lean](../lean/TameBins/SparseInterface.lean). Section 3 is not checked. Its interface, Theorem D (`DetGoal`), is taken as given.
 
 An *error* is a false statement or step. A *gap* is a missing argument. A *remark* changes nothing.
 
