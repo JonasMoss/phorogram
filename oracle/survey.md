@@ -1,6 +1,6 @@
 # What can a histogram gain from its bins?
 
-*A survey in progress, written by an AI agent. No human has read this. The opening and sections 1 and 2 are written, and a part of section 6.
+*A survey in progress, written by an AI agent. No human has read this. The opening and sections 1 to 3 are written, and a part of section 6.
 The plan is in [CONSOLIDATION.md](../CONSOLIDATION.md#the-survey).*
 
 Draw a histogram of $n$ independent observations from a density $f$ on $[0,1]$. Its heights are fixed by the counts. Only the bins are free.
@@ -140,7 +140,76 @@ So hindsight can only gain something when there are enough bins to compete with 
 
 ## 3. The truth picks
 
-Not yet written.
+**Now let someone pick who knows both $f$ and the sample.** Among all partitions this *oracle* takes the one whose histogram is closest to $f$. Write $L_*$ for its loss. It shows how much there is to gain. [Section 4](#4-a-pilot-picks) says that it can be reached.
+
+**Theorem 3.1 (the least loss)** (**Lean**, [`oracle_loss`](lean/Survey/Oracle.lean)). *There is a number $C>0$ such that for every density $f$ in $H^1[0,1]$*
+$$
+n^{2/3}L_*\;\to\;C\int_0^1(f|f'|)^{2/3}
+$$
+*in expectation and almost surely.*
+
+Simulations give $C\approx0.220$ (**Simulation**). Lean has $0.118<C<0.326$ ([`constant`](lean/Survey/Oracle.lean)). So the loss is $C_{\rm fix}/C\approx3.75$ times smaller than with the best fixed bins.
+
+*Idea.* Cut the axis into blocks of many natural lengths. In each block the problem is the one of section 1, a line plus Brownian motion. There the oracle looks for the partition with the least total of $\frac{h^3}{12}+\frac{(\Delta W)^2}h$.
+Distant blocks are nearly independent, so the cost per natural length settles at a mean value, and that is $C$.
+
+**Where does the gain come from?** From the noise. A fixed bin has to take the increment $\Delta W$ that it gets. The oracle puts its edges where increments are small, so that high and low counts cancel within bins. Still two thirds of its
+loss is noise and one third is bias, as for fixed bins (**Lean**, [`shares`](lean/Survey/Oracle.lean)).
+
+**In observations.** A factor of $3.75$ in the loss is a factor of $3.75^{3/2}\approx7.3$ in the sample size.
+
+**Theorem 3.2 (what hindsight is worth)** (**Lean**, [`hindsight`](lean/Survey/Oracle.lean)). *Let $f$ be a density in $H^1[0,1]$ that is not constant. Let $N$ be the least sample size at which the best partition fixed before the data has an expected loss of at most $\mathbb EL_*$ at $n$
+observations. Then $N/n\to\frac34C^{-3/2}$.*
+
+Lean has this number between $4$ and $19$. For $\frac12+x$ and $n=1000$ the leading terms are $0.0022$ for the oracle and $0.0082$ for fixed bins. Fixed bins need about 7000 observations to get down to the first number.
+
+### What each limit costs
+
+![The loss against the number of bins or edges per natural length.](entries/oracle-loss.svg)
+
+*The curve $\psi$ of section 1 for three rules. The horizontal line is $C$ (**Simulation**).*
+
+**Bins are cheap.** Let the oracle have at most $\nu n^{1/3}$ bins, in any places. Then its loss follows formula (1) with a curve $E(r)$ that depends on the bins per natural length. With one bin per natural length it loses 14 percent against $C$, with two about 1 percent
+(**Simulation**). But it never gets all of the gain:
+
+**Theorem 3.3 (how many bins)** (**Lean**, [`bins_needed`](lean/Survey/Edges.lean)). *Let $f$ be a density in $H^1[0,1]$ that is not constant, and let $L_{K_n}$ be the least loss for the sample with at most $K_n$ bins. Then $L_{K_n}/L_*\to1$ in probability if and only if $K_n/n^{1/3}\to\infty$.*
+
+**Allowed edges are expensive.** In practice the edges come from a list, such as the multiples of $0.01$.
+
+**Theorem 3.4 (a list of edges)** (**Lean**, [`menu_limit`](lean/Survey/Edges.lean)). *Let $f$ be a density in $H^1[0,1]$ that is not constant, and let $\rho$ be a density on $[0,1]$ with $\rho\ge c>0$. Allow as edges the ends of $G_n$ cells that each hold the
+share $1/G_n$ of $\rho$, with $G_n/n^{1/3}\to\nu>0$. Then the best histogram for the sample with these edges has*
+$$
+n^{2/3}\,\mathbb E L\to\int_0^1\theta f\,\varphi\Bigl(\frac{\nu\rho}\theta\Bigr)dx .
+$$
+
+*The curve $\varphi$ is the same for all $f$ and $\rho$.* Equally spaced edges are $\rho=1$. Simulated values are
+
+| Allowed edges per natural length | 1 | 2 | 4 | 8 | 16 | 64 |
+|:--|--:|--:|--:|--:|--:|--:|
+| Loss $\varphi$ (**Simulation**) | 0.56 | 0.43 | 0.36 | 0.31 | 0.28 | 0.25 |
+
+For $\frac12+x$ and $n=1000$ the multiples of $0.01$ are about ten edges per natural length. By the formula that costs a third more than free edges. Free placement of ten *bins* costs a seventh more.
+
+**Why the difference?** With $r$ bins per natural length the oracle misses $C$ by order $r^{-5}$, and with $r$ allowed edges by order $r^{-1/2}$ (**Lean**, [`bins_tail`, `menus_tail`](lean/Survey/Edges.lean)). An oracle that is short of bins merges the pairs that matter
+least. An oracle with a list has to move *every* edge to the next allowed point, and Brownian motion is rough: over a short distance $\delta$ it moves by $\sqrt\delta$, not by $\delta$.
+
+**Few choices, no gain.** Now give the oracle a list of whole partitions. The list may depend on $f$ but not on the sample.
+
+**Theorem 3.5 (how much freedom)** (**Lean**, [`budget_iff`](lean/Information/Main.lean), [`sharp_budget_iff`](lean/HaarRisk/FiniteRate.lean)). *Let $f$ be a density in $H^1[0,1]$ that is not constant, and consider lists of at most $e^{b_n}$ partitions.*
+
+* *The best lists beat the best fixed partition by a fixed factor, for all large $n$, if and only if $b_n\ge cn^{1/3}$ for some $c>0$ and all large $n$.*
+* *They reach $C\int(f|f'|)^{2/3}$ in the limit if and only if $b_n/n^{1/3}\to\infty$.*
+
+So the oracle needs a real choice in every natural length, or at least in a fixed share of them. Changes of bin width have the same threshold, $n^{1/3}$ of them ([freedom](entries/freedom.md)).
+The number of equal bins is a single choice, and [section 6](#6-picking-among-few) shows how little it gives.
+
+**Cuts that stay.** Let the truth build a tree. It starts with one bin, always makes the cut that lowers the true loss most, never takes a cut back, and stops where no cut helps.
+
+**Theorem 3.6 (greedy cuts)** (**Lean**, [`one_bin`](lean/Survey/Greedy.lean)). *Let $f$ be continuous and made of finitely many pieces. On each piece $f$ is constant, or it is $C^1$ inside with $f'\ne0$ and $|f'|$ behaves like a power $|x-e|^{\alpha-1}$, $\alpha\ge1$, at each end $e$. Then there is a number
+$A_f$ such that every greedy rule with a measurable loss has $\mathbb E L\le A_fn^{-2/3}$ for all $n\ge1$.*
+
+The loss is about $0.29\,n^{-2/3}J$ (**Simulation**), 1.3 times the best. Splitting does not stop too early: where $f$ is monotone, no further cuts can improve a bin at which it has stopped (**Lean**, [`stuck`](lean/Survey/Greedy.lean)).
+The trouble is old edges in the wrong places ([greedy splitting](entries/greedy.md)).
 
 ## 4. A pilot picks
 
