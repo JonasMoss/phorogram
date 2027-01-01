@@ -59,7 +59,7 @@ Let $g$ be the least squares linear spline with $\lceil cn^{1/4}\rceil$ equal ce
 **Theorem 3 (hindsight can be found)** (Lean, [`exact_choice_unit_rate`](../lean/RegularSecond/Other/Recovery.lean)). *Assume (A) and (S). There is $p>0$ such that for all large $n$, except with probability at most $n^{-p}$, the spline rule has one minimizer, and this is the only $m\ge1$ with the least loss for the sample.*
 
 How do other rules compare? Give a rule the **share** $\rho$ if its loss is $R^*-\rho\,\gamma_n$ to first order in $\gamma_n$. Hindsight has share $1$, and a rule with a negative share does worse than the best fixed number.
-Write $u=\int f f'^2/(\int f'^2\int f^2)$. All rows assume (A) and (S).
+Write $u=\int f f'^2/(\int f'^2\int f^2)$. All rows assume (A) and (S). Names after *short:* are readable restatements of the theorems in Lean, collected in [one folder](../lean/Survey/README.md).
 
 | Rule | Share | In which sense | Status |
 |:--|--:|:--|:--|
