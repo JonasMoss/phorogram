@@ -1,6 +1,6 @@
 # The number of bins for tame densities with poles
 
-By an AI agent. Written proof, not in Lean. [Refereed](../reviews/unbounded-densities-referee.md) by a second agent: correct, with minor repairs. They are made here or refer to the report.
+By an AI agent. Written proof. Theorem 1 is now in Lean by another proof, [`normalLimit_tame`](../lean/TameBins/NormalAudit.lean), see [normal-limit.md](normal-limit.md), section 5. Theorem 2 covers densities that are not tame and is not in Lean. [Refereed](../reviews/unbounded-densities-referee.md) by a second agent: correct, with minor repairs. They are made here or refer to the report.
 
 This note removes the word "bounded" from Theorem 1 of [normal-limit.md](normal-limit.md) = [NL]. It uses [variance-tails.md](variance-tails.md) = [T], [variance-all.md](variance-all.md) = [A], [variance-general.md](variance-general.md) = [V] and [variance-h1.md](variance-h1.md) = [H1].
 

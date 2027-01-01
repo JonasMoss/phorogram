@@ -6,8 +6,8 @@ import Mathlib.Tactic
 /-!
 # The least loss to second order near the end
 
-Sections 4 and 5 of `oracle/notes/gap-critical-lean.md`. A list is given by its places `t 0, ..., t N`
-(`exists_places`, `exists_list`). `sum_cost` is the identity of Lemma 7, before the squares are
+Section 9 of `oracle/notes/gap-lean.md`. A list is given by its places `t 0, ..., t N`
+(`exists_places`, `exists_list`). `sum_cost` is the identity of Lemma E7, before the squares are
 completed. `close` says that `f(x y)/ψ(x)` tends to `1/(x y)` uniformly on `[l,1]`.
 -/
 
@@ -82,7 +82,7 @@ end Prim
 
 /-! ## The identity -/
 
-/-- **Lemma 7.** `v i` is the difference between the length of the bin and its length in the list with
+/-- **Lemma E7.** `v i` is the difference between the length of the bin and its length in the list with
 equal heights `H`. -/
 theorem sum_cost {κ τ v : ℕ → ℝ} {G : ℝ → ℝ} {C H L : ℝ} (hτ : ∀ i < N, τ i < τ (i + 1))
     (hH : H ≠ 0) (hC : ∑ i ∈ range N, κ i = C) (hL : τ N - τ 0 = L) (hL0 : L ≠ 0) (hHL : C = H * L)

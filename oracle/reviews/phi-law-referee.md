@@ -1,6 +1,6 @@
 # Referee report on phi-law-finite.md
 
-Read: [phi-law-finite.md](../notes/phi-law-finite.md) completely (commit 8b44185), [mesh-upper.md](../notes/wip/mesh-upper.md) completely, and in Lean `SharpCount/Pinning`, parts of `SharpCount/Pins`, `ShiftCost`, `Shift`, `Chains`, `Block`, and the statements in `ScoreWeight/Main`. I looked for errors and rederived the steps by hand. Small programs tested some inequalities (section 7). I built nothing in Lean.
+Read: [phi-law-finite.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/phi-law-finite.md) completely (commit 8b44185), [mesh-upper.md](../notes/wip/mesh-upper.md) completely, and in Lean `SharpCount/Pinning`, parts of `SharpCount/Pins`, `ShiftCost`, `Shift`, `Chains`, `Block`, and the statements in `ScoreWeight/Main`. I looked for errors and rederived the steps by hand. Small programs tested some inequalities (section 7). I built nothing in Lean.
 
 ## 1. Verdict
 

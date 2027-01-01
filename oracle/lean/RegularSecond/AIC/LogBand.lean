@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogExtrema
 
 /-! # The likelihood level on power windows
-See oracle/notes/regular-ranking.md sections 13.3 and 15.9. -/
+See oracle/notes/regular-ranking.md sections 13.3 and 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise
 open scoped Topology

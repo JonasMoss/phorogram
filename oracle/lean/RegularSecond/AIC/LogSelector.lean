@@ -3,7 +3,7 @@ public import RegularSecond.AIC.LogCosts
 public import Count.UniformTime
 
 /-! # Existence of the likelihood winners, the negative share, and an example
-See oracle/notes/regular-ranking.md section 15.15. -/
+See oracle/notes/regular-ranking.md section 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise OracleCount.RegularSecond.Upper
 open scoped Topology

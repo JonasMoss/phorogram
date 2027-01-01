@@ -2,7 +2,7 @@
 
 *Referee report by an AI agent.*
 
-This agent did not write [the note](../notes/contents-critical.md). I read the whole note, the definitions in `Defs.lean` and `Goals.lean`, and the statements (and where needed the proofs) of the cited Lean lemmas. Nothing was built in Lean.
+This agent did not write [the note](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/contents-critical.md). I read the whole note, the definitions in `Defs.lean` and `Goals.lean`, and the statements (and where needed the proofs) of the cited Lean lemmas. Nothing was built in Lean.
 
 ## Verdict
 
@@ -118,7 +118,7 @@ Yes. I tried to break it and could not.
 - What lies outside $J_i$ does not matter, since $f$ is regular on a neighbourhood whose length is a fixed share of $w_i$. Without the words "on a neighbourhood" this would need another argument at the ends of the window.
 - Some condition like $\varphi'\ne0$ is needed. If $\varphi$ is constant, then $w_i^*=o(N_i^{2/3})$, and nothing makes the count follow $w_i^*$.
 - For one fixed window it is `window_goal`, in Lean.
-- [contents-lean.md](../notes/contents-lean.md), section 3, has a short way from a fixed density to a sequence: transport $\varphi_i$ to $\varphi$ by the increasing map $T_i$. I checked the main point. The count error of a bin changes by the factor $1+o(1)$ because $T_i'\to1$. The bias $\frac1{2h}\iint(\varphi(x)-\varphi(y))^2$ does too, for bins of every length, since $\varphi'$ has one sign and $\varphi_i'/\varphi'\to1$ uniformly. So `unit_law` applies to the moved histogram. What is still missing is a uniform form of the cheap cuts at the two ends (`hcut₁`, `hcut₂` in `inside_law`). The note should cite this section.
+- [contents-lean.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/contents-lean.md), section 3, has a short way from a fixed density to a sequence: transport $\varphi_i$ to $\varphi$ by the increasing map $T_i$. I checked the main point. The count error of a bin changes by the factor $1+o(1)$ because $T_i'\to1$. The bias $\frac1{2h}\iint(\varphi(x)-\varphi(y))^2$ does too, for bins of every length, since $\varphi'$ has one sign and $\varphi_i'/\varphi'\to1$ uniformly. So `unit_law` applies to the moved histogram. What is still missing is a uniform form of the cheap cuts at the two ends (`hcut₁`, `hcut₂` in `inside_law`). The note should cite this section.
 
 ## Simplifications
 

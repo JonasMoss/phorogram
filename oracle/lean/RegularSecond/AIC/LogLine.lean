@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogCenter
 
 /-! # The linear density in the log correlation theorem
-See oracle/notes/regular-ranking.md section 15.7. -/
+See oracle/notes/regular-ranking.md section 15.4. -/
 open MeasureTheory Real Filter Set
 open scoped Topology
 noncomputable section

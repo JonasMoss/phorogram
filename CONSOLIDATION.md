@@ -68,12 +68,14 @@ The ledger gives every note one entry and one role. The provisional roles
 | `entry` | The entry itself |
 | `proof` | Stays where it is, as the written proof. The entry links to it |
 | `keep` | Project page, data, code or an older text that stays |
-| `deleted` | Gone. The entry in the first column has the content |
+| `deleted` | Gone. The last column of the ledger, `destination`, names the file and section that has the content. If it is empty, the entry in the first column has it |
 
 Proof notes keep their paths, because Lean comments cite them. Before the first
 deletion we tag commit `ab53043` as `before-consolidation`, so everything can be found.
 A deleted note keeps its ledger row, with the role `deleted`, and the row names the entry that has the content.
 To read one, use `git show ab53043:oracle/PENALISED-EDGE-LEAN.md`.
+The notes deleted on 1 January 2027 are in commit `cfc6952c`. The [second audit](oracle/reviews/notes-audit-2.md) lists them,
+says what each remaining note is for, and which can go next.
 Referee reports are left alone.
 
 ## Order of work

@@ -8,7 +8,7 @@ import Mathlib.Tactic
 
 /-! # The count in a window and the up-crossings
 
-Line 2b of `oracle/notes/variance-limit-lean.md`. In a window, the up-crossings of a partition are
+Step 1 of section 10.3 of `oracle/notes/clt-lean.md`. In a window, the up-crossings of a partition are
 its occupied bins and its contacts. A contact of a nearly optimal partition has an observation close
 to it, which gives a weak up-crossing, or lies in a high bin. High bins are expensive. -/
 

@@ -1,6 +1,6 @@
 # Referee report on price-law-lean.md
 
-Read: [price-law-lean.md](../notes/price-law-lean.md) completely (commit 519a489), and in [limit-constants.md](../notes/limit-constants.md) the new Lemmas 6 and 7 with (3.1) and (4.1). I worked through every step and every constant by hand. A small program tested A4, A5, Lemma E(b) and the constants of $h$ (section 6). I built nothing in Lean. I compared the names used in section 5 of the note with the statements in `oracle/lean`.
+Read: [price-law-lean.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/price-law-lean.md) completely (commit 519a489), and in [limit-constants.md](../notes/limit-constants.md) the new Lemmas 6 and 7 with (3.1) and (4.1). I worked through every step and every constant by hand. A small program tested A4, A5, Lemma E(b) and the constants of $h$ (section 6). I built nothing in Lean. I compared the names used in section 5 of the note with the statements in `oracle/lean`.
 
 ## 1. Verdict
 

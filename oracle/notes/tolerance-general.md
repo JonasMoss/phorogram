@@ -291,26 +291,6 @@ The Lean proof differs from section 4 in five points.
 * The good windows come from finitely many pieces on which $f'$ is close to a constant in $L^1$, and from the maximal function, not from Lebesgue's theorem.
 * The window length need not be dyadic.
 
-**Library results from before (L).** The last column says where the note uses them. The Lean proof of (L) does not use all of them.
-
-| Name | What it says | Use |
-|---|---|---|
-| `ups_piece` | one interval with $l<r$ and $f>0$ on $[l,r]$, all $B$ with excess $eT$ | Lemma 2 |
-| `unit_shift` | energy one, all $\lvert b\rvert\le\beta$ at once | Lemma 2 |
-| `grid_sum` | every density in $H^1$, any $[t_0,t_1]$, remainder with mean $C(1+L)wT^2$ | Lemma 2 |
-| `level_cell` | every density, $f(X_i)>0$ | Lemma 2 |
-| `level_sum` in `Budget/SmallTube.lean` | the linear density only, on $[0,1]$ | the proof carries over, the theorem does not |
-| `rare_envelope`, `rare_window` | any set, $\beta<\frac16$, $\varepsilon^2\le\mu\le1$ | Lemma 5 |
-| `near_time_le`, `wide_tube_le` | reduction to compensated sums | Lemma 1(b) |
-| `good_cells_in`, `rare_leaves_at` | every density. The second is for events of probability at least $1-2e^{-21s}$ | Lemma 7 for indicators only |
-| `nodes_split_le` | (5.2), for cells that contain knots | (U) |
-| `curve_cells_all` | Lemma 8(a) for zeros of the gap, one constant for all depths, `PosDens`, a bound in mean only | (U) |
-| `visited_in` | Lemma 8(b) for zeros, exponent $\frac18$, `PosDens`, a bound in mean only | (U) |
-| `thin_out` | any increasing cell ends, $2V+1$ bins | (U) |
-| `needed_whp`, `needL_slow`, `exists_budgetQ_top` | the scale $\delta n^{-2/3}$ | the condition in (U) |
-
-`PosDens` means $f\ge\text{const}>0$ on $[0,1]$. This is no loss for (U). It would be one for (L), but the proof of (L) does not use these two theorems.
-
 **(U) is proved in Lean** with a constant that depends on the allowed probability of failure, for every density in $H^1$ with $f>0$ on $[0,1]$. The final theorem has both bounds. It is `needed_small_order` in `oracle/lean/Tolerance/Order.lean`, for $f$ not uniform:
 
 > There is $c>0$ such that for every $\delta>0$ there is $K$ such that for all $\tau$ with $\tau_n>0$ for all $n$ and $n^{2/3}\tau_n\to0$, for all large $n$, with probability at least $1-\delta$,

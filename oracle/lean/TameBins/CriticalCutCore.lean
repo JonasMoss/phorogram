@@ -8,7 +8,7 @@ import Mathlib.Tactic
 
 `Sides` lists what is needed of the density around `v`. `Lo` is the side on which the density falls,
 `Hi` the other one. `cut_core` bounds the cost of all cuts at `v`. Lemma C and Lemma E of
-`oracle/notes/contents-high.md` are the two cases of `Sides`.
+`oracle/notes/contents-proof.md` are the two cases of `Sides`.
 -/
 
 open MeasureTheory ProbabilityTheory Set Filter

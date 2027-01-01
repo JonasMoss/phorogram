@@ -1,6 +1,6 @@
 # Referee report on `variance-constant.md`
 
-*By an AI agent. I read the note line by line and rederived its steps by hand. I read the cited places in [variance-general.md](../notes/variance-general.md) = [V], [mean-constant.md](../notes/mean-constant.md) (Corollary 4), [limit-theorem.md](../notes/limit-theorem.md) (estimate (1.1)), [cantor-lean.md](../notes/cantor-lean.md) and [cantor-densities.md](../notes/cantor-densities.md), and in Lean the statements around `full_count`, `stable`, `near_full`, `gap_ui` and `stair_error`. Two small computations, section 7. Nobody has checked this report. The new arguments in sections 3 and 4 need a second reader.*
+*By an AI agent. I read the note line by line and rederived its steps by hand. I read the cited places in [variance-general.md](../notes/variance-general.md) = [V], [mean-constant.md](../notes/mean-constant.md) (Corollary 4), [limit-theorem.md](../notes/limit-theorem.md) (estimate (1.1)), [cantor-lean.md](../notes/cantor-lean.md) and [cantor-densities.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/cantor-densities.md), and in Lean the statements around `full_count`, `stable`, `near_full`, `gap_ui` and `stair_error`. Two small computations, section 7. Nobody has checked this report. The new arguments in sections 3 and 4 need a second reader.*
 
 ## 1. Verdict
 

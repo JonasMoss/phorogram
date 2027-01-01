@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogVector
 
 /-! # Passing from finite log coefficients to the continuum covariance
-See oracle/notes/regular-ranking.md section 15.8. -/
+See oracle/notes/regular-ranking.md section 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise
 open scoped Topology

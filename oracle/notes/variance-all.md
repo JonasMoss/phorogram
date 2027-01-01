@@ -481,7 +481,7 @@ A second run for $s=0.3$, $K=400$ with bins of up to 120 plateaus gave $1.29$ $(
 3. The converse of Theorem 3: whether a uniform bound for all almost flat densities would give the statement for all $f$. I did not prove it. The ends of a run are not forced knots, so the bound would be needed for general conditions at the ends.
 4. A proof that the convergence in Theorem 1 is really as slow as in the heuristic of section 1. It would need $v\ne2-\frac\pi2$ or a control of third moments.
 5. Densities with poles. Tails are treated in section 14.
-6. $f'=0$ on a set of positive probability that contains no interval. [cantor-densities.md](cantor-densities.md) has an example with normal limits and, if $v\ne2-\frac\pi2$, no limit of $\operatorname{Var}m/n$.
+6. $f'=0$ on a set of positive probability that contains no interval. [cantor-lean.md](cantor-lean.md) has an example with normal limits and, if $v\ne2-\frac\pi2$, no limit of $\operatorname{Var}m/n$.
 
 *Not open any more:* Theorems 1 and 4 with flat intervals and power-like tails allowed. See [normal-limit.md](normal-limit.md).
 

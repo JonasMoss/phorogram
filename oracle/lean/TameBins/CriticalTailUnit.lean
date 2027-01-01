@@ -10,7 +10,7 @@ import Mathlib.Tactic
 `tail_unit` is `LineCount.flat_unit` with a mesh of about `m` points and intervals of length at
 least `1/R`. The random part has mean of order `m + √R`. The price is a deterministic part of
 order `k/R + k/m²`. For `m` and `√R` a small multiple of `k^(1/3)` both parts are small compared
-with `k^(2/3)` and `k^(1/3)` in the right way (Lemma 3 of contents-critical.md, Step 2).
+with `k^(2/3)` and `k^(1/3)` in the right way (Lemma H3 of contents-proof.md, Step 2).
 -/
 
 open MeasureTheory ProbabilityTheory Set Filter

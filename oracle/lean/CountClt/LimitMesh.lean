@@ -8,7 +8,7 @@ import Mathlib.Tactic
 
 /-! # The mesh model of a window
 
-Section 4.5 of `oracle/notes/variance-limit-lean.md`. For a fixed number of cells and a large
+For step 3 of section 10.3 of `oracle/notes/clt-lean.md`. For a fixed number of cells and a large
 sample, the cost and the tube mass of a mesh step are those of the model with the path of
 `winNoise`. -/
 

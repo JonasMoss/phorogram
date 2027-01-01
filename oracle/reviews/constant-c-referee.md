@@ -1,6 +1,6 @@
 # Referee report on `constant-c.md`
 
-*Written by an AI agent (Claude), not the author of the note. No human has checked it.* I read sections 1 to 6 of [constant-c.md](../notes/constant-c.md) and looked for an error in every step. I used [limit-constants.md](../notes/limit-constants.md) (Theorem H, Lemmas 9 to 14), Lemmas 3 and 5 of [mesh-excess.md](../notes/mesh-excess.md), Lemma 1 of [phi-law-finite.md](../notes/phi-law-finite.md), [brownian-constant.md](../notes/brownian-constant.md) and [parabolic-excursions.md](../notes/parabolic-excursions.md) as given. I only checked that they say what the note needs.
+*Written by an AI agent (Claude), not the author of the note. No human has checked it.* I read sections 1 to 6 of [constant-c.md](../notes/constant-c.md) and looked for an error in every step. I used [limit-constants.md](../notes/limit-constants.md) (Theorem H, Lemmas 9 to 14), Lemmas 3 and 5 of [mesh-excess.md](../notes/mesh-excess.md), Lemma 1 of [phi-law-finite.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/phi-law-finite.md), [brownian-constant.md](../notes/brownian-constant.md) and [parabolic-excursions.md](../notes/parabolic-excursions.md) as given. I only checked that they say what the note needs.
 
 ## 1. Verdict
 

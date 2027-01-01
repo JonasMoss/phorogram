@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-!
 # The inequality for one bin in a critical tail
 
-Lemma 4(b) of `oracle/notes/gap-critical-lean.md`, as a statement on real numbers (`Bin.step`). `fa`,
+Lemma E4(b) of `oracle/notes/gap-lean.md`, as a statement on real numbers (`Bin.step`). `fa`,
 `fb`, `mf` are the values of the density at the two ends of a bin `[a,b)` and its mean, and `ga`, `gb`,
 `mg` are those of `g = -(t f)'`. `H` is the height, and `m²`, `k²` are the energies at the two ends.
 -/

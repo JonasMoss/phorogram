@@ -8,7 +8,7 @@ import Mathlib.Tactic
 /-!
 # The law on [0,1], uniformly for densities close to a smooth one
 
-Proposition A1 of `oracle/notes/contents-high.md`, given the transport of `TransportGoal`. The
+Proposition A1 of `oracle/notes/contents-proof.md`, given the transport of `TransportGoal`. The
 upper bound of the count and the contents come from the fixed density φ, where the transported
 partition has small excess. The lower bound of the count compares up-crossings with tube time for
 the density g itself, and the tube time is carried to φ.

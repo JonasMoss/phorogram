@@ -7,7 +7,7 @@ import Mathlib.Tactic
 /-!
 # Chains of bins
 
-Section 3 of `oracle/notes/gap-critical-lean.md`. From the state `(x,E)` at the right end of a bin
+Section 9 of `oracle/notes/gap-lean.md`. From the state `(x,E)` at the right end of a bin
 with the content `κ`, `step` gives the state at the left end, where `E_r = E`. `state c (b,E)` is the
 state at the left end of a chain with the contents `c` and the right end `b`, and `total` is its
 loss. The states for which the chain exists are `dom c`. This set is open, it is closed under larger

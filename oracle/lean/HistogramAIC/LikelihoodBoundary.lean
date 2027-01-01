@@ -6,7 +6,7 @@ public import HistogramAIC.LikelihoodRestore
 import Mathlib.Tactic
 
 /-! Histogram instances of the boundary costs in the finite price comparison.
-See oracle/notes/likelihood-count.md, "Histogram block paths in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open MeasureTheory Set
 noncomputable section
 @[expose] public section

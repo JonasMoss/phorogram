@@ -3,7 +3,7 @@ public import HistogramAIC.LikelihoodGapTrial
 import Mathlib.Tactic
 
 /-! Large spacings in every sufficiently long rank interval.
-See oracle/notes/likelihood-count.md, "A common grid across counts in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open Set MeasureTheory ProbabilityTheory Real Filter
 noncomputable section
 @[expose] public section

@@ -10,7 +10,7 @@ import Mathlib.Tactic
 `tail_stat` is `LineCount.flat_stat` with other parameters. For every `ε` there are constants such
 that the hypotheses of `Few.count_le` hold with a random part of mean at most `ε k^(2/3)`, and a
 deterministic part `K k^(2/3)`. The window of `tail_ups` has length `β`, and the comparison of
-`tail_unit` has about `ϱ₁ k^(1/3)` places (Lemma 3 of contents-critical.md, Steps 1 and 2).
+`tail_unit` has about `ϱ₁ k^(1/3)` places (Lemma H3 of contents-proof.md, Steps 1 and 2).
 -/
 
 open MeasureTheory ProbabilityTheory Set Filter

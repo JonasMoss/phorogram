@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogNoise
 
 /-! # Global bounds on the two discrete divergences
-See oracle/notes/regular-ranking.md sections 13.1 and 15.15. -/
+See oracle/notes/regular-ranking.md sections 13.1 and 15.4. -/
 open MeasureTheory Real Finset Filter
 noncomputable section
 @[expose] public section

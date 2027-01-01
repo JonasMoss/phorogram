@@ -2,7 +2,7 @@
 
 # Check of the Lean statements for the contents law, index below 3/2
 
-This agent wrote neither the note nor the statements. Scope: `ProfileInterface.lean` and `ProfileLawInterface.lean` against [contents-proof.md](../notes/contents-proof.md), with `chain_goal`, `few_goal`, `Sparse.frame_goal`, `sample_le`, `err_fail` and `sparse_law` as they are in Lean.
+This agent wrote neither the note nor the statements. Scope: `ProfileInterface.lean` and `ProfileLawInterface.lean` against [contents-proof.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/contents-proof.md), with `chain_goal`, `few_goal`, `Sparse.frame_goal`, `sample_le`, `err_fail` and `sparse_law` as they are in Lean.
 
 ## Verdict
 

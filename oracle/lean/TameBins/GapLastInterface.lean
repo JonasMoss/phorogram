@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-!
 # Critical ends with an analytic density: definitions, statements, and what they give
 
-See `oracle/notes/gap-critical-lean.md`. In the coordinate `t` of an end, `f` is analytic on the zone
+See `oracle/notes/gap-lean.md`. In the coordinate `t` of an end, `f` is analytic on the zone
 `(R,∞)` (a tail) or `(0,R)` (a pole), and `t f(t)` varies slowly (`Near`). Almost surely all best
 histograms are equal between two common knots at observations (`SureAgree`). With one such knot at
 the base of the arm (`BaseKnot`) and one near the tip (`TipKnot`) this gives `Agree.GapAnalytic`.

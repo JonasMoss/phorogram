@@ -7,8 +7,8 @@ import Mathlib.Tactic
 /-!
 # The contents law at index 3/2: statements on the line
 
-The written proofs are `oracle/notes/contents-high.md` (windows with many observations) and
-`oracle/notes/contents-critical.md` (index 3/2, and continuity of the laws there).
+See `oracle/notes/contents-proof.md`, section 8 (windows with many observations) and
+section 9 (index 3/2, and continuity of the laws there).
 -/
 
 open MeasureTheory ProbabilityTheory Set Filter Asymptotics
@@ -83,7 +83,7 @@ def cellLimit (e : End) (s : ℝ) : ℝ :=
   let c : ℝ := if e.σ = 1 then √2 - 1 else 1 / √2 - 1
   c / Real.log (1 + c) / (1 + c * s)
 
-/-- Part 4 of contents-critical.md, as it is used in block G. -/
+/-- The density in a cell far out is close to its limit shape (`CriticalCells` uses this). -/
 def CellShape : Prop := ∀ f, Shape f → LogShape f → ∀ (e : End) (p : ℝ), Live f e →
   HasLim f e (p : EReal) → ∀ σ : ℝ, 0 < σ → ∃ v₀ : ℝ, ∀ v ≥ v₀, ∃ q : ℝ, 0 < q ∧
     (∫ x in cellLeft e v..cellLeft e v + cellLen e v, f x) = q ∧

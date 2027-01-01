@@ -50,7 +50,7 @@ lower bound $n^{5/12}/(1+\log n)$ up to a fixed factor in mean and
 with probability tending to one throughout $n^{3/4}\le G\le n^2$.
 [EdgeLower](../lean/GridH1/EdgeLower.lean) improves this to
 $n^{1/6}G^{1/4}/\sqrt{1+\log n}$ up to a constant for $C_f n\le G\le n^2$
-by [counting visits inside the edge strips](grid-h1-sites.md#counting-visits-inside-the-edge-strips).
+by [counting visits inside the edge strips](count-upper-gap.md#what-holds-for-densities-with-zeros).
 [FineLower](../lean/GridH1/FineLower.lean) adds the lower bound
 $n^{2/3}/(1+n/\sqrt G)$ for $G\ge C_f n$ in both senses. This
 gives the conjectured lower order $n^{2/3}$ on $G\ge Dn^2$ for
@@ -67,14 +67,7 @@ $n^{319/240}\le G\le a_f n^{13/9}$ in mean
 ([CriticalOrder](../lean/GridH1/CriticalOrder.lean)).
 The all-grid Lean theorem above covers the remaining grids for strictly
 positive nonuniform densities.
-[The local site estimate](grid-h1-sites.md) reaches $G=n^2$ without
-logarithms. [The occupied-bin reduction](../lean/GridH1/Excess.lean)
-localizes the remaining problem above $n^{3/4}$ to excess visits inside
-occupied bins of controlled slope. The excess tail remains open.
-For $C_fn\le G\le n^2$, the [two-width alternative](grid-h1-sites.md#crossings-in-a-family-of-rational-bands)
-forces order $n^{2/3}$ robust crossings in intermediate bins if the
-conjectured lower bound fails, and bounds the contribution of any
-collection of separated rational bands.
+
 
 | Question | Paper result |
 |---|---|

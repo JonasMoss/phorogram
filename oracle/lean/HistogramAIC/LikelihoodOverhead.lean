@@ -3,7 +3,7 @@ public import HistogramAIC.LikelihoodSchedule
 import Mathlib.Tactic
 
 /-! The costs of splitting the trial and scanning the blocks.
-See oracle/notes/likelihood-count.md, "A common grid across counts in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open Set MeasureTheory Real Filter
 open scoped Topology
 noncomputable section

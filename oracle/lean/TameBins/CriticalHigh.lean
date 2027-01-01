@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-!
 # The profile where there are many observations
 
-Lemma 7 of `oracle/notes/contents-critical.md`. In the example density with index `5/4` the places
+Lemma H7 of `oracle/notes/contents-proof.md`. In the example density with index `5/4` the places
 with `lam < n x f(x) < b` are a row of cells up to a short strip. The law of the row and the law of
 `IsProfile` give the mean of `ρ k` over `(lam, b)`.
 -/

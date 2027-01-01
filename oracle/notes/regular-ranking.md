@@ -840,8 +840,8 @@ Use $\Gamma/g=\Phi(1)+o(1)$, bounded above and bounded away from zero.
 
 ## 15. The second-order cost of correcting expected optimism
 
-The [squared-error row](#154-unconditional-squared-error-comparison-in-lean)
-and the [likelihood row](#1515-the-expected-likelihood-cost-over-all-counts-in-lean)
+The [squared-error row](#153-the-lean-proof-for-squared-error)
+and the [likelihood row](#154-the-lean-proof-for-likelihood)
 are both proved in Lean, for the usual and the perfect corrections.
 
 **Paper.** **Proposition.** Take iid observations on $[0,1]$ with a
@@ -1072,971 +1072,55 @@ Finally both losses have $R^*\asymp n^{-2/3}$ and
 $\Gamma\asymp n^{-5/6}\sqrt{\log n}=o(R^*)$, proving the ratio claim.
 
 
-### 15.3 Lean status of the second-order comparison
-
-**Lean.** [<code>AIC.cv_menu</code> and <code>AIC.perfect_menu</code>](../lean/RegularSecond/AIC/Ranking.lean)
-prove the negative least-squares share in probability for all
-minimizers on the menu of section 0. The sample law is iid and
-<code>UnitDensity</code> suffices, including densities with zeros.
-[<code>shifted_ranking</code>](../lean/RegularSecond/Select/Ranking.lean)
-allows a deterministic score change bounded by $P/n$ on that menu
-for any fixed $P$. For LSCV multiply by $(n-1)/(n+1)$, which
-preserves the ordering and gives $-A_m+2m/(n+1)$. Its difference
-from $C_m^0$ has magnitude $2m/[n(n+1)]\le 2/n$ eventually on the
-menu. For perfect correction use $B_m\le\int f^2$.
-Build with <code>lake build RegularSecond.AIC.Ranking</code>.
-No human has read this proof.
-
-**Lean.** [<code>AIC.unrestricted_lower</code>](../lean/RegularSecond/AIC/Fine.lean)
-proves the lower bound for the unrestricted search in squared error.
-For every $0<c<(1+3r)^{-1/2}$ and all sufficiently large $n$, every
-almost sure minimizer over all positive integers of either score
-with measurable loss satisfies $E L_{\hat m}\ge R^*+c\Gamma$.
-By [<code>AIC.unrestricted_cost</code>](../lean/RegularSecond/AIC/Cost.lean),
-menu winners pay the cost in probability, and winners outside
-the menu pay at least as much by the curvature bound on loss.
-Integrate the nonnegative difference from hindsight, using the
-known mean value of hindsight. This argument avoids imposing
-any probability estimate on the event of selecting outside the menu.
-The matching upper bound follows from the tilted estimates below.
-Build with <code>lake build RegularSecond.AIC.Fine</code>.
-No human has read this proof.
-
-**Lean.** A common sufficient condition for the two
-expected costs is [<code>AIC.TiltBound</code>](../lean/RegularSecond/AIC/Secants.lean).
-Write $S$ for the corrected score and take $\sigma=2$ for KL or
-$\sigma=\sqrt{1+3r}$ for squared error. For each fixed sufficiently
-small signed $t$, suppose there is an integrable upper bound $D$
-such that almost surely some positive integer $k$ satisfies
-$$
- S_k-S_m+t(L_m-R^*)\le D\quad\text{for every }m\ge1,\qquad
- E D\le (\sqrt{\sigma^2+2t+t^2}-\sigma+o(1))\Gamma .
-$$
-The benchmark $k$ can depend on the sample. This is a bound on the
-improvement obtained by minimizing a perturbed score, with no
-assumption on the loss of any particular winner. Given eventual
-positivity of $\Gamma$ and measurability of the selected loss,
-[<code>AIC.secant_cost</code>](../lean/RegularSecond/AIC/Secants.lean)
-proves eventual integrability and the expected cost $1/\sigma$ in
-units of $\Gamma$. Indeed the winner satisfies
-$t(L_{\hat m}-R^*)\le D$. Apply this at both signs and let $t$
-approach zero. [<code>AIC.TiltBound.change</code>](../lean/RegularSecond/AIC/Secants.lean)
-allows score perturbations uniformly bounded almost surely by a
-deterministic $o(\Gamma)$. Section 15.4 uses this route for squared
-error. Section 15.15 proves the likelihood costs without it. Build with
-<code>lake build RegularSecond.AIC.Secants</code>.
-No human has read this proof.
-
-**Lean.** [<code>LogScore.ideal_difference</code>](../lean/RegularSecond/AIC/Experiment.lean)
-specializes the mixing estimate to iid observations under
-<code>UnitH1</code>. For $n>1$ the two perfectly corrected scores
-differ by at most $2/(n-1)$ almost surely simultaneously for all
-positive counts. Fixed-grid integrability follows because the
-count vector has finite range. No human has read this proof.
-Build with <code>lake build RegularSecond.AIC.Experiment</code>.
-
-**Lean, conditional.** [<code>AIC.joint</code>](../lean/RegularSecond/AIC/Joint.lean)
-applies this argument to the scores in the table, including both
-training conventions for perfect likelihood correction. It assumes
-<code>UnitDensity</code>, the four tilted bounds (classical AIC,
-raw perfect likelihood, LSCV and perfect squared error), and
-$1/n=o(\Gamma)$ and $\Gamma=o(R^*-\Gamma)$ with eventual positive
-gain for KL. Section 15.4 supplies both squared-error bounds,
-leaving only the KL hypotheses.
-The two KL tilted bounds cannot hold, so this theorem says nothing
-about likelihood (**Paper**, not refereed). Take $t>0$ fixed and
-$m=n$. A positive fraction of cells is empty and each costs about $\log n$ times
-its mass, so $L_n$ is of order $\log n$, while $S_k-S_n$ is bounded below
-for every $k$ with high probability. Hence $D$ would be at least of order
-$t\log n$. Section 15.15 replaces it for likelihood.
-For every almost sure minimizing rule over all positive
-integers with measurable selected loss, it gives eventual
-integrability, strict excess over fixed risk, the cost limit in the
-proposition and ratio one to expected hindsight. This implication
-does not establish existence of minimizers. Build with
-<code>lake build RegularSecond.AIC.Joint</code>.
-No human has read this proof.
-
-**Lean.** [<code>AIC.squared_separated</code>](../lean/RegularSecond/AIC/Joint.lean)
-proves eventual positivity and $\Gamma=o(R^*-\Gamma)$ in squared
-error under <code>UnitDensity</code>.
-[<code>AIC.line_cost</code>](../lean/RegularSecond/AIC/Joint.lean)
-evaluates the squared-error coefficient for the line and derivative
-one on $[0,1]$ by computing the three integrals.
-No human has read this proof.
-
-**Where to resume.** Section 15.5 transfers the menu to a single
-Gaussian bridge and gives the exact correction for removing the
-bridge. Sections 15.6 and 15.7 give the quadratic and linear
-correlation limits. Section 15.8 combines them on a common
-refinement. Section 15.9 gives the centered Gaussian extrema.
-Section 15.10 transfers them to differences of sample scores
-after subtracting the deterministic risk differences. Section 15.11 gives
-the sharp likelihood bias expansion under (S). Section 15.12 proves
-the realized share on the critical band. Section 15.13 localizes
-minimizers on the full menu and section 15.14 proves the realized
-share there. Section 15.15 excludes the other counts and passes to
-expectations, which completes the likelihood row.
-
-### 15.4 Unconditional squared-error comparison in Lean
+### 15.3 The Lean proof for squared error
 
 **Lean.** [<code>AIC.squared_costs</code>](../lean/RegularSecond/AIC/Squared.lean)
 proves the squared-error row of section 15 under
-<code>UnitDensity</code>, allowing zeros of the density. For either
+<code>UnitDensity</code>, which allows zeros of the density. For either
 score, take any sequence of almost sure minimizers over all positive
-integer counts with measurable selected loss, for all sufficiently
-large $n$. The selected loss is eventually integrable, its expectation
-eventually exceeds $R^*$, its excess divided by $\Gamma$ tends to
+integer counts with measurable selected loss. For large $n$ the
+selected loss is integrable and its expectation
+exceeds $R^*$. Its excess divided by $\Gamma$ tends to
 $1/\sqrt{1+3r}$, and its ratio in expectation to hindsight tends to
-one. [<code>AIC.squared_tilt</code>](../lean/RegularSecond/AIC/Squared.lean)
-proves the two tilted bounds without additional assumptions.
+one. [<code>AIC.first_winner</code>](../lean/RegularSecond/AIC/Selector.lean)
+gives a measurable rule that picks the least minimizing count, and
 [<code>AIC.ramp_lscv</code>](../lean/RegularSecond/AIC/Example.lean) writes the
 result out for $f(x)=\tfrac12+x$, where the constant is $\sqrt{13}/7$.
-Build with <code>lake build RegularSecond.AIC.Squared</code>.
-No human has read this proof.
-
-**Lean.** [<code>AIC.first_winner</code>](../lean/RegularSecond/AIC/Selector.lean)
-constructs a measurable rule choosing the smallest minimizing count
-for all sufficiently large samples almost surely. It returns one
-if no minimizer exists.
-[<code>AIC.negative_share</code>](../lean/RegularSecond/AIC/Selector.lean)
-states the limit directly with the hindsight sign convention,
-for **every** measurable choice of an almost sure minimizer.
-[<code>AIC.selected_measurable</code>](../lean/RegularSecond/AIC/Selector.lean)
-supplies measurability of the selected loss.
-Build with <code>lake build RegularSecond.AIC.Selector</code>.
-No human has read this proof.
-
-**Lean.** For the very fine grids one can avoid counting forests.
-Call a grid crowded if some $k$ cells contain at least $2k$
-observations in total. For $1\le k\le m$, outside this event
-[<code>AIC.sparse</code>](../lean/RegularSecond/AIC/Crowding.lean)
-gives $\sum_j N_j^2\le n+4k^3$. Indeed fewer than $k$ cells
-contain two or more points and each contains fewer than $2k$.
-For iid data with a <code>UnitH1</code> density bounded by $F$,
-[<code>AIC.crowded_bound</code>](../lean/RegularSecond/AIC/Crowding.lean)
-bounds the event probability by $m^k n^{2k}(kF/m)^{2k}$ by
-choosing the cells and the sample indices. Build with
-<code>lake build RegularSecond.AIC.Crowding</code>.
-No human has read this proof.
-
-**Lean.** [<code>AIC.fine_envelope</code>](../lean/RegularSecond/AIC/Envelope.lean)
-gives a nonnegative integrable $D_n$ such that $E D_n=O(n^{-4})$
-and almost surely $m\le D_n$ on every crowded grid with $k=8$
-and $m>n^4$. Sum $m$ times the crowding indicators. The expected
-summands are bounded by $(8F)^{16}n^{16}/m^7\le (8F)^{16}/(n^4m^2)$.
-Build with <code>lake build RegularSecond.AIC.Envelope</code>.
-No human has read this proof.
-
-**Lean.** [<code>AIC.fine_comparison</code>](../lean/RegularSecond/AIC/Fine.lean)
-proves that for either squared-error score, eventually for every
-$m>n^4$ and $|t|\le 1/10$, the improvement
-$S_1-S_m+t(L_m-L_1)$ is at most $2m$ and is strictly negative
-unless the grid is crowded. At $t=0$ all counts competitive with
-one bin are thus bounded by $n^4+D_n$.
-[<code>AIC.winners</code>](../lean/RegularSecond/AIC/Fine.lean)
-deduces almost sure existence of unrestricted winners for all
-sufficiently large $n$ and integrability of every measurable
-selected loss, under <code>UnitH1</code>. Use
-$L_m\le A_m+\int f^2\le m+\int f^2$.
-Build with <code>lake build RegularSecond.AIC.Fine</code>.
-No human has read this proof.
-
-**Lean.** [<code>AIC.extend_tilt</code>](../lean/RegularSecond/AIC/Truncate.lean)
-reduces the squared-error tilted bounds to the finite search
-$1\le m\le n^4$. For either score under <code>UnitDensity</code>,
-add $2D_n$ to the finite upper bound and compare each further
-count to the one-bin term already included. The resulting extra
-expectation is $o(\Gamma)$. The reduction is unconditional.
-The proof of the finite estimate follows below.
-Build with <code>lake build RegularSecond.AIC.Truncate</code>.
-No human has read this proof.
-
-**Lean.** [<code>AIC.grid_poisson</code>](../lean/RegularSecond/AIC/Clipped.lean)
-bounds the upper tail for a Poisson sample of mean $n$.
-Let $V=6Fn^2/m+2n$, where $F\ge1$ bounds the
-<code>UnitH1</code> density. For $B\ge0$, $x>0$ and positive
-$n,m$, the probability that
-$\sum_j\min\{(N_j-np_j)^2,B\}\ge n+2(\sqrt{Vx}+xB)$
-is at most $e^{-x}$. The exponential moment bound clips the
-squares while retaining their original means and second moments.
-Build with <code>lake build RegularSecond.AIC.Clipped</code>.
-No human has read this proof.
-
-**Lean.** [<code>AIC.upper_sum</code>](../lean/RegularSecond/AIC/Upper.lean)
-removes clipping and returns to exactly $n$ iid observations.
-With $B=4(nF/m+4x)x$, the probability that the sum of the
-original squared deviations exceeds the same threshold is at
-most $(K\sqrt n+2m)e^{-x}$. The first term pays for conditioning
-on the sample size, the second for any cell exceeding the cap.
-Taking $x=20\log n$, [<code>AIC.uniform_upper</code>](../lean/RegularSecond/AIC/Upper.lean)
-gives simultaneous control through $n^4$ with failure probability
-$O(n^{-12})$. Build with <code>lake build RegularSecond.AIC.Upper</code>.
-No human has read this proof.
-
-**Lean.** [<code>AIC.uniform_linear</code>](../lean/RegularSecond/AIC/Linear.lean)
-controls the linear term in the same finite search. With any
-$0<\theta\le 1/(2F)$, the bound
-$|W_m|\le \theta F E_m+20\log n/(n\theta)$ holds for every
-$1\le m\le n^4$ except with probability at most $2/n^{16}$.
-It follows by bounding the second moment of $f_m-f$ under the
-sampling law by $F E_m$.
-Build with <code>lake build RegularSecond.AIC.Linear</code>.
-No human has read this proof.
-
-**Lean.** [<code>AIC.prices</code> and <code>AIC.radius_le</code>](../lean/RegularSecond/AIC/Scale.lean)
-put these bounds on the same scale. Set $M=m_0$, $q=n\gamma_n$,
-$a=q/M$, $x=20\log n$. Eventually $x^3\le q\le an$ and
-$x\le Haq$ for a fixed $H$. The quadratic threshold above
-the Poisson mean, multiplied by $m/n^2$, is then at most
-$(2(6F+2)H+8F+32)(\gamma_n+am/n)$ for every $m\ge1$.
-[<code>AIC.rate_small</code>](../lean/RegularSecond/AIC/Scale.lean)
-gives $a\to0$. Build with <code>lake build RegularSecond.AIC.Scale</code>.
-No human has read this proof.
-
-**Lean.** [<code>AIC.control</code>](../lean/RegularSecond/AIC/Control.lean)
-combines both tails of the quadratic term with the linear bound.
-For every <code>UnitH1</code> density, except on an event of
-probability $O(n^{-12})$, simultaneously for $1\le m\le n^4$,
-$$
- |D_m|+|W_m|\le C\{\gamma_n+a(E_m+m/n)\}.
-$$
-Here $C$ depends only on the density. The lower tail uses
-<code>Noise.loss_tail_one</code> with the same threshold.
-Build with <code>lake build RegularSecond.AIC.Control</code>.
-No human has read this proof.
-
-**Lean.** [<code>AIC.outer_risk</code> and <code>AIC.inner_risk</code>](../lean/RegularSecond/AIC/Window.lean)
-localize by fixed risk under <code>UnitDensity</code>. For each
-$0<\eta<1/4$ and fixed $D>0$, eventually every positive count
-with $R_m-R^*\le D\gamma_n$ lies in the outer window of radius
-$M^{3/4+\eta}$. In the inner window of radius $M^{3/4-\eta}$,
-the excess is uniformly $o(\gamma_n)$. Build with
-<code>lake build RegularSecond.AIC.Window</code>.
-No human has read this proof.
-
-**Lean.** [<code>AIC.score_gain</code>](../lean/RegularSecond/AIC/Slack.lean)
-gives an exact simplification. Up to a term common to the grids,
-the score is $R_m-d(D_m+2W_m)$, with $d=1$ for perfect correction
-and $d=1+2/(n-1)$ for LSCV. Write $b_m=R_m-R^*$.
-[<code>AIC.moderate</code>](../lean/RegularSecond/AIC/Slack.lean)
-bounds $|D_m|+|W_m|$ by $C\gamma_n+b_m/16$ through $n^4$,
-under <code>UnitDensity</code>, except with probability $O(n^{-12})$.
-Build with <code>lake build RegularSecond.AIC.Slack</code>.
-No human has read this proof.
-
-**Lean.** [<code>AIC.peaks</code>](../lean/RegularSecond/AIC/Peak.lean)
-gives the sharp tilted maximum on the event of
-<code>AIC.moderate</code>. For each fixed $|t|\le1/4$, with
-probability tending to one on this event, the maximum over
-$1\le m\le n^4$ of
-$$
- d(D_m+2W_m)+tD_m-(1-t)b_m
-$$
-divided by $\gamma_n$ is within any fixed positive tolerance of
-$\sqrt{(1+t)^2+3r}$, uniformly over $1\le d\le 1+2/(n-1)$.
-[<code>AIC.gain_bounds</code>](../lean/RegularSecond/AIC/Peak.lean)
-excludes $b_m>20C\gamma_n$ from the upper bound.
-Use the window theorem with coefficient $1+t$ on the quadratic
-noise and $2$ on the linear noise. Build with
-<code>lake build RegularSecond.AIC.Peak</code>.
-No human has read this proof.
-
-**Lean.** [<code>AIC.typical</code> and <code>AIC.crude</code>](../lean/RegularSecond/AIC/Payment.lean)
-give fallback bounds for $|t|\le1/4$ on the finite search.
-Comparing to a count within $\gamma_n$ of the best fixed risk
-costs at most $(10C+2)\gamma_n$ on the event of
-<code>AIC.moderate</code>. Comparing to one bin costs $O(n^4)$
-almost surely. [<code>AIC.charge</code>](../lean/RegularSecond/AIC/Payment.lean)
-combines the sharp and fallback bounds using measurable supersets
-of the exceptional events, allowing a negative sharp bound.
-Build with <code>lake build RegularSecond.AIC.Payment</code>.
-No human has read this proof.
-
-
-**Lean.** [<code>AIC.finite_tilt</code>](../lean/RegularSecond/AIC/Squared.lean)
-subtracts the untilted maximum from the tilted maximum. On the
-main event this gives the difference of the two sharp coefficients
-up to arbitrary tolerance. The two exceptional contributions are
-$o(\gamma_n)$ by the preceding estimates, since $n^4 n^{-12} =
-n^{-8}$. [<code>AIC.budget</code>](../lean/RegularSecond/AIC/Squared.lean)
-uses $\Gamma/\gamma_n\to1$ to change scales for either sign of
-the difference. Apply the infinite-tail reduction and the secant
-argument of section 15.3. No human has read this proof.
-
-### 15.5 Likelihood on the integer menu in Lean
-
-**Lean.** [<code>LogScore.all_close</code>](../lean/RegularSecond/AIC/LogMenu.lean)
-proves that under <code>UnitH1</code> with $f\ge c>0$ on $(0,1]$,
-for all sufficiently large $n$, except with probability at most
-$2/n^{18}$, every menu cell satisfies $|u_j-p_j|\le n^{-7/24}p_j$.
-Indeed $4(20\log n)\le n^{-7/12}np_j$ throughout the menu.
-Apply the single-cell bound and sum over at most $n^2$ cells.
-Build with <code>lake build RegularSecond.AIC.LogMenu</code>.
-No human has read this proof.
-
-**Lean.** Write $Z_m=\sum_j(u_j-p_j)^2/(2p_j)$.
-[<code>LogScore.local_scores</code>](../lean/RegularSecond/AIC/LogLocal.lean)
-proves, on the preceding event with observations in $(0,1]$,
-$$
- |-P\log G_m+P\log f_m-Z_m|\le 2n^{-7/8},\qquad
- |{-P_n\log f_m}-T_m-Z_m|\le4n^{-7/8}.
-$$
-Both training conventions agree there. Summing the Taylor
-remainders uses $|u_j-p_j|^3/p_j^2\le n^{-7/8}p_j$.
-[<code>LogScore.quadratic_mean</code>](../lean/RegularSecond/AIC/LogLocal.lean)
-gives $E Z_m=(m-1)/(2n)$ exactly for any positive $m,n$ and
-positive cell probabilities. Thus the $Q_m$ of section 13.2
-has mean $-1/(2n)$. Build with
-<code>lake build RegularSecond.AIC.LogLocal</code>.
-No human has read this proof.
-
-**Lean.** [<code>LogScore.global_scores</code>](../lean/RegularSecond/AIC/LogGlobal.lean)
-bounds both absolute remainders by $3n^3$ for every sample in
-$(0,1]^n$ when $1\le m\le n$ and $c\ge1/n$. Positive empirical
-heights, mixed heights and population heights lie in $[1/n,n]$.
-An empty raw cell contributes zero to training. Also $p_j\ge1/n^2$,
-so $Z_m\le n^3$. Build with
-<code>lake build RegularSecond.AIC.LogGlobal</code>.
-No human has read this proof.
-
-**Lean.** [<code>LogScore.envelope</code>](../lean/RegularSecond/AIC/LogExpected.lean)
-bounds both remainders simultaneously over the integer menu by a
-single integrable random variable with mean at most $10n^{-7/8}$.
-Use $4n^{-7/8}$ plus $3n^3$ on a measurable cover of the exceptional
-event. The latter costs at most $6/n^{15}$ in expectation.
-[<code>LogScore.calibration</code>](../lean/RegularSecond/AIC/LogExpected.lean)
-therefore gives, uniformly over the menu, for either training convention,
-$$
- |E[-P\log G_m]+P\log f_m-(m-1)/(2n)|\le10n^{-7/8},\qquad
- |p_m^*-(m-1)/n|\le20n^{-7/8}.
-$$
-Here the linear training term has mean $-P\log f_m$ by
-[<code>LogScore.linear_mean</code>](../lean/RegularSecond/AIC/LogExpected.lean).
-This verifies calibration at the hindsight scale on the menu.
-The sharper rate over the wider range in section 15.1 remains on paper.
-Build with <code>lake build RegularSecond.AIC.LogExpected</code>.
-No human has read this proof.
-
-**Lean.** [<code>LogScore.tilted_menu</code>](../lean/RegularSecond/AIC/LogTilt.lean)
-applies simultaneously to classical AIC and both perfectly corrected
-scores $S_m$ in the unshifted convention. For $|t|\le1$ put
-$$
- A_m(t)=-P_n\log f_m+(m-1)/n-t B_m-(1+t)Z_m,
- \qquad B_m=P\log f-P\log f_m.
-$$
-For all sufficiently large $n$ there is a single integrable $D_n$
-with $E D_n\le40n^{-7/8}$ such that almost surely
-$$
- |S_m-tL_m-A_m(t)|\le D_n
-$$
-for every menu count, score and tilt above. Take twice the preceding
-envelope plus the penalty error bound. The factor $1+t$ comes from
-the opposite signs of the training and test quadratic terms.
-Build with <code>lake build RegularSecond.AIC.LogTilt</code>.
-No human has read this proof.
-
-**Lean.** On a common refinement of size $M$, put
-$v_j=p_j+[H((j+1)M/m)-H(jM/m)]/n$. For the centered empirical
-cumulative counts this recovers $u_j$ by
-[<code>LogScore.grid_data</code>](../lean/RegularSecond/AIC/LogBridge.lean).
-If $H$ differs from those counts by at most $d$ in supremum norm,
-[<code>LogScore.linear_bridge</code>](../lean/RegularSecond/AIC/LogBridge.lean)
-bounds the change in the linear term by $Cd/n$.
-Summation by parts uses the bounded total variation of the log
-heights, since $\log$ is $1/c$-Lipschitz above $c$.
-[<code>LogScore.quadratic_bridge</code>](../lean/RegularSecond/AIC/LogBridge.lean)
-bounds the change in $Z_m$ by $2n^{-7/8}$ when
-$|u_j-p_j|\le\delta p_j$, $2d\le\delta^2np_j$ for every cell
-and $\delta=n^{-7/24}\le1/2$. Indeed $|u_j-v_j|\le\delta^2p_j$,
-so factoring the difference of squares costs at most $2\delta^3p_j$
-per cell. Build with <code>lake build RegularSecond.AIC.LogBridge</code>.
-No human has read this proof.
-
-**Lean.** [<code>LogScore.transfer</code>](../lean/RegularSecond/AIC/LogTransfer.lean)
-compares sample events to events for a single Gaussian bridge.
-Take any common refinement $M$ of the integer menu, for example $n!$
-for large $n$. Use the cumulative Gaussian bridge $H$ in count units
-and the preceding $v_j$. Write
-$$
- Z^H_m=\sum_j (v_j-p_j)^2/(2p_j),\quad
- L^H_m=B_m+Z^H_m,\quad
- S^H_m=-\sum_j v_j\log(mp_j)+(m-1)/n-Z^H_m.
-$$
-Suppose a measurable sample event $E$ forces a measurable cumulative
-path event $S$ for every path satisfying, simultaneously over the menu,
-$$
- |L_m-L^H_m|\le4n^{-7/8},\qquad
- |C_m-S^H_m|\le7n^{-7/8},\qquad
- |S_m-S^H_m|\le27n^{-7/8}
-$$
-on samples in $(0,1]^n$. Here $C_m$ is unshifted classical AIC and
-the last inequality applies to both perfect scores. Then
-$P(E)\le P(H\in S)+A/n^{18}$ for all sufficiently large $n$.
-The KMT comparison costs $O(n^{-18})$ for a sufficiently large
-constant times $\log n$ in cumulative error. The cell budget holds
-for every such fixed constant. Outside the exceptional cell event
-the two deterministic bounds above and local calibration apply.
-Build with <code>lake build RegularSecond.AIC.LogTransfer</code>.
-No human has read this proof.
-
-**Lean.** Use independent standard normals $w_i$ and cumulative sums
-$W(k)=\sqrt n\sum_{i<k}\sqrt{p_{M,i}}w_i$. Write $z=W(M)/n$
-and $H$ for the bridge obtained by subtracting $P([0,k/M])W(M)$.
-[<code>LogScore.remove_bridge</code>](../lean/RegularSecond/AIC/LogWhite.lean)
-proves the identities for every vector $w$,
-$$
- L^W_m=L^H_m+z^2/2,\qquad
- S^W_m=S^H_m-zP\log f_m-z^2/2 .
-$$
-The cell perturbation is $zp_j$, and the bridge increments sum
-to zero. Hence the loss rankings are identical. For
-$T^H_m=S^H_m-tL^H_m$ and its analogue with $W$,
-[<code>LogScore.tilted_gap_white</code>](../lean/RegularSecond/AIC/LogWhite.lean)
-gives for every real $t$ and every pair of grids dividing $M$
-$$
- (T^W_m-T^W_k)-(T^H_m-T^H_k)=z(B_m-B_k).
-$$
-The shift in a score comparison depends only on the total increment
-and the bias difference. Build with
-<code>lake build RegularSecond.AIC.LogWhite</code>.
-No human has read this proof.
-
-### 15.6 Covariance of the likelihood quadratic terms in Lean
-
-**Lean.** On an $M$-cell refinement write $b_m(i)$ for the coarse
-cell containing fine cell $i$, and set
-$r_{mi}=Mp_{M,i}/(mp_{m,b_m(i)})$.
-[<code>LogScore.ratio_close</code>](../lean/RegularSecond/AIC/LogRatio.lean)
-proves $|r_{mi}-1|\le\varepsilon$ eventually, uniformly in $i$
-and in multiples $M$ of $m$. Both heights approach the density
-at the same fine right endpoint and the denominator is at least $c$.
-Write $H_m(i,j)=1\{b_m(i)=b_m(j)\}$ and
-$$
- J_f(M,m,k)=\frac{m}{M^2}\sum_{i,j}H_m(i,j)H_k(i,j)r_{mi}r_{kj}.
-$$
-[<code>LogScore.overlap_close</code>](../lean/RegularSecond/AIC/LogRatio.lean)
-gives $|J_f-J_1|\le3\varepsilon J_1$ once both counts are large
-enough, for every common refinement and $0<\varepsilon\le1$.
-Here $J_1$ is the uniform-density kernel integral from the
-squared-error proof. Build with <code>lake build RegularSecond.AIC.LogRatio</code>.
-No human has read this proof.
-
-**Lean.** Write $A_m(i,j)=H_m(i,j)\sqrt{p_{M,i}p_{M,j}}/
-(2np_{m,b_m(i)})$ for the symmetric matrix on a common refinement.
-[<code>LogScore.matrix_form</code>](../lean/RegularSecond/AIC/LogMatrix.lean)
-identifies the centered white quadratic $Z^W_m-m/(2n)$ with
-<code>gForm</code> for $A_m$ and zero linear coefficient.
-In the Gaussian covariance convention of the maxima theorem,
-[<code>LogScore.matrix_cov</code>](../lean/RegularSecond/AIC/LogMatrix.lean)
-and [<code>LogScore.matrix_var</code>](../lean/RegularSecond/AIC/LogMatrix.lean)
-give exactly
-$$
- \operatorname{gCov}(A_m,A_k)=\frac{k}{2n^2}J_f(M,m,k),\qquad
- \operatorname{gVar}(A_m)=\frac{m}{2n^2}.
-$$
-The second identity uses the sum of the fine masses in each
-coarse cell. Build with <code>lake build RegularSecond.AIC.LogMatrix</code>.
-No human has read this proof.
-
-**Lean.** For <code>UnitH1</code> densities with $f\ge c>0$ on
-$(0,1]$, let $a_n\to\infty$. Take $m/a_n,k/a_n\to1$ with
-$|m-k|\to\infty$. The common refinement $M$ may depend on
-$n,m,k$. Then
-$$
- \frac{\operatorname{gCov}(A_m,A_k)}{a_n/(2n^2)}\to\frac23,\qquad
- \frac{\operatorname{gCov}(A_m,A_k)}
- {\sqrt{\operatorname{gVar}(A_m)\operatorname{gVar}(A_k)}}\to\frac23 .
-$$
-[<code>LogScore.covariance_far</code>](../lean/RegularSecond/AIC/LogCov.lean)
-and [<code>LogScore.correlation_far</code>](../lean/RegularSecond/AIC/LogCov.lean)
-use the joint filter <code>farF</code> for these conditions.
-The uniform overlap tends to $2/3$ by the phase average in
-[<code>Formula.farLimit_loss</code>](../lean/RegularSecond/Formula/Cov.lean)
-and [<code>Noise.quadJ_far</code>](../lean/RegularSecond/Noise/QuadLimit.lean).
-The relative bound above gives the same limit for $J_f$.
-This argument needs no rate of continuity beyond the density
-hypotheses. The result concerns the quadratic terms alone.
-Build with <code>lake build RegularSecond.AIC.LogCov</code>.
-No human has read this proof.
-
-### 15.7 The linear log term in Lean
-
-**Lean.** Assume <code>UnitH1</code> and $f\ge c>0$ on $(0,1]$.
-Set $s_m(x)=\{mx\}-1/2$ and $b_m=\log(f/f_m)$ as in section 13.1.
-For a measurable version $v$ of the derivative, write
-$E_m=m(f-f_m)-v s_m$. The cellwise calculation in
-[<code>Noise.fitErr_energy</code>](../lean/RegularSecond/Noise/SlopeFit.lean)
-bounds $\int E_m^2$ by $5/2$ times the sum of the within-cell
-squared deviations of $v$ from its cell averages. This tends to zero
-for every square-integrable slope by
-[<code>SlopeL2.wobble_small</code>](../lean/RegularSecond/Select/BiasH1.lean).
-No rate of translation continuity is needed.
-
-[<code>LogScore.remainder_small</code>](../lean/RegularSecond/AIC/LogSaw.lean)
-proves $\int (f\,m b_m-vs_m)^2\to0$. Indeed for any fixed
-$0<\delta\le1$, eventually $|f-f_m|\le\delta f_m$ uniformly.
-The two inequalities for $\log u$ obtained from $\log u\le u-1$
-and its reciprocal give $|f b_m-(f-f_m)|\le\delta |f-f_m|$.
-Thus the squared error is at most $2\delta^2v^2+8E_m^2$.
-Build with <code>lake build RegularSecond.AIC.LogSaw</code>.
-No human has read this proof.
-
-**Lean.** [<code>LogScore.cross_error</code>](../lean/RegularSecond/AIC/LogProduct.lean)
-proves for any two counts tending to infinity
-$$
- mk\int_0^1 b_m b_k f -
- \int_0^1 \frac{v^2}{f}s_m s_k\longrightarrow 0 .
-$$
-For $R_j=f\,j b_j-vs_j$, the absolute difference of the integrands
-is bounded for each $\delta>0$ by
-$[\delta v^2+(1+1/\delta)(R_m^2+R_k^2)]/c$.
-First fix $\delta$ small and then use the preceding error bound.
-[<code>LogScore.info_pos</code>](../lean/RegularSecond/AIC/LogProduct.lean)
-uses the upper bound on $f$ and nonzero slope energy to show that
-the integral of $v^2/f$ is positive.
-Build with <code>lake build RegularSecond.AIC.LogProduct</code>.
-No human has read this proof.
-
-**Lean.** Let $J=\int_0^1(f')^2/f$. For $m,k$ near any common
-scale $a_n\to\infty$ with $m/a_n,k/a_n\to1$ and $|m-k|\to\infty$,
-[<code>LogScore.cross_far</code>](../lean/RegularSecond/AIC/LogLinear.lean)
-and [<code>LogScore.cross_diag</code>](../lean/RegularSecond/AIC/LogLinear.lean)
-give
-$$
- mk\,P(b_m b_k)\longrightarrow0,\qquad
- m^2 P(b_m^2)\longrightarrow J/12>0.
-$$
-The two sawtooths have limiting product average zero by
-equidistribution with integrable weight $v^2/f$. The diagonal uses
-the mean square $1/12$ of one sawtooth. Thus in the white-noise
-covariance convention $P(b_m b_k)$ of section 13.2,
-[<code>LogScore.white_corr_far</code>](../lean/RegularSecond/AIC/LogLinear.lean)
-proves eventual positivity of both variances and convergence of
-the correlation to zero. The common factor $1/n$ cancels.
-Build with <code>lake build RegularSecond.AIC.LogLinear</code>.
-No human has read this proof.
-
-**Lean.** The same limits hold after centering. In fact,
-[<code>LogScore.mean_bias</code>](../lean/RegularSecond/AIC/LogCenter.lean)
-proves $P b_m=B_m$ and
-$0\le B_m\le c^{-1}\int_0^1(f-f_m)^2$ by integrating
-$0\le x\log(x/y)-(x-y)\le (x-y)^2/c$ for $x>0,\ y\ge c$.
-The linear term integrates to zero in every bin. Hence $mB_m\to0$.
-For $K(m,k)=P(b_m b_k)-B_m B_k$, the limits
-$m^2K(m,m)\to J/12$ and $mkK(m,k)\to0$ follow in
-[<code>LogScore.centered_diag</code>](../lean/RegularSecond/AIC/LogCenter.lean)
-and [<code>LogScore.centered_far</code>](../lean/RegularSecond/AIC/LogCenter.lean).
-[<code>LogScore.centered_corr_far</code>](../lean/RegularSecond/AIC/LogCenter.lean)
-gives eventual positivity and the zero correlation limit for this
-kernel as well. Both correlation theorems require a diverging gap.
-Build with <code>lake build RegularSecond.AIC.LogCenter</code>.
-No human has read this proof.
-
-**Lean.** For $f(x)=1/2+x$ on $[0,1]$, extended by zero,
-[<code>LogScore.line_hypotheses</code>](../lean/RegularSecond/AIC/LogLine.lean)
-verifies the density assumptions with $c=1/2$ and computes
-$J=\int_0^1(1/2+x)^{-1}\,dx=\log 3$.
-[<code>LogScore.line_limits</code>](../lean/RegularSecond/AIC/LogLine.lean)
-gives $m^2P(b_m^2)\to(\log 3)/12$ and both correlation limits.
-Build with <code>lake build RegularSecond.AIC.LogLine</code>.
-No human has read this proof.
-
-### 15.8 Tilted likelihood on a common Gaussian vector in Lean
-
-**Lean.** On the refinement of section 15.6, set
-$$
- d_m(i)=\sqrt{p_{M,i}/n}\log\frac{Mp_{M,i}}{mp_{m,b_m(i)}},
- \qquad X_m(t)=\operatorname{gForm}(-(1+t)A_m,d_m;w).
-$$
-The subscript in $b_m(i)$ here denotes the containing cell.
-With $R_m^0=B_m+m/(2n)$ and $z=W(M)/n$ from section 15.5,
-[<code>LogScore.gap_eq</code>](../lean/RegularSecond/AIC/LogVector.lean)
-gives the exact identity
-$$
- T_m^H-T_k^H=(1-t)(R_m^0-R_k^0)+X_m(t)-X_k(t)-z(B_m-B_k).
-$$
-The fine-grid log term added to both scores cancels in the difference.
-[<code>LogScore.tilt_cov</code>](../lean/RegularSecond/AIC/LogVector.lean)
-splits the Gaussian covariance into $(1+t)^2$ times the quadratic
-covariance and $d_m^\top d_k$.
-Build with <code>lake build RegularSecond.AIC.LogVector</code>.
-No human has read this proof.
-
-**Lean.** The linear term on the refinement uses a log ratio of
-two cell heights. With $b_m(x)=\log(f(x)/f_m(x))$,
-[<code>LogScore.fine_integral</code>](../lean/RegularSecond/AIC/LogRefine.lean)
-gives
-$$
- nmk\,d_m^\top d_k=mk\,P[(b_m-b_M)(b_k-b_M)].
-$$
-[<code>LogScore.fine_limit</code>](../lean/RegularSecond/AIC/LogRefine.lean)
-proves that this has the limit of $mk\,P(b_m b_k)$ whenever the
-latter exists, the counts diverge and $m/M,k/M\to0$.
-Indeed $|ijP(b_i b_j)|\le i^2P(b_i^2)+j^2P(b_j^2)$ stays bounded.
-The three extra terms carry factors $k/M,m/M,mk/M^2$.
-Build with <code>lake build RegularSecond.AIC.LogRefine</code>.
-No human has read this proof.
-
-**Lean.** Assume <code>UnitH1</code> and $f\ge c>0$ on $(0,1]$.
-Take $a=a_n=(nJ/6)^{1/3}$, $V=a/(2n^2)$ and a common refinement
-$M_n\ge n$ divisible by the counts near $a$.
-For every fixed real $t$, as $m/a,k/a\to1$,
-[<code>LogScore.tilt_diag</code>](../lean/RegularSecond/AIC/LogScale.lean)
-and [<code>LogScore.tilt_far</code>](../lean/RegularSecond/AIC/LogScale.lean)
-give in the Gaussian form convention
-$$
- \frac{\operatorname{Var} X_m(t)}{V}\to (1+t)^2+1,\qquad
- \frac{\operatorname{Cov}(X_m(t),X_k(t))}{V}
- \to \frac23(1+t)^2\quad (|m-k|\to\infty).
-$$
-In these units the linear variance tends to one since $6a^3=nJ$.
-[<code>LogScore.gap_limit</code>](../lean/RegularSecond/AIC/LogScale.lean)
-subtracts twice the covariance to give, for the separated grids,
-$$
- \frac{\operatorname{Var}(X_m(t)-X_k(t))}{a/(3n^2)}
- \longrightarrow 4+2t+t^2.
-$$
-[<code>LogScore.gap_optimum</code>](../lean/RegularSecond/AIC/LogScale.lean)
-specializes this to the explicit scale and refinement $M_n=n!$.
-The factorial is only an existence construction.
-Build with <code>lake build RegularSecond.AIC.LogScale</code>.
-No human has read this proof.
-
-**Lean.** [<code>LogScore.tilt_op</code>](../lean/RegularSecond/AIC/LogNorm.lean)
-bounds the operator norm of $-(1+t)A_m$ by $|1+t|/(2n)$
-for any common refinement. Within each coarse cell, Cauchy–Schwarz
-uses the sum of the fine masses, which cancels the coarse mass in
-the denominator. Thus the bound does not grow with the dimension
-of the common vector. Build with <code>lake build RegularSecond.AIC.LogNorm</code>.
-No human has read this proof.
-
-### 15.9 Centered Gaussian likelihood extremes in Lean
-
-**Lean.** Under the hypotheses of section 15.8, take any deterministic
-finite sets $W_n$ with $N_n=|W_n|\to\infty$ and
-$\sup_{m\in W_n}|m/a_n-1|\to0$. For example one may take all counts
-within $a_n^{3/4}$ of $a_n$ and use $M_n=n!$. Put $D=1+(1+t)^2/3$.
-For either fixed sign $s=\pm1$,
-[<code>LogScore.win_form</code>](../lean/RegularSecond/AIC/LogWindow.lean)
-identifies the normalized forms as
-$$
- Y_m=\frac{s}{\sqrt{VD}}\left(X_m(t)-N_n^{-1}
-       \sum_{k\in W_n} X_k(t)\right).
-$$
-[<code>LogScore.win_cov</code>](../lean/RegularSecond/AIC/LogWindow.lean)
-gives variance tending uniformly to one and covariance tending
-uniformly to zero for diverging count separation. Averaging removes
-the common covariance from section 15.8. For fixed separation cutoff
-$T$, at most $2T$ entries per row need the crude bound by the
-average of the two variances. Their fraction tends to zero.
-Build with <code>lake build RegularSecond.AIC.LogWindow</code>.
-No human has read this proof.
-
-**Lean.** In the same setting, for each $\epsilon>0$ and
-$L_n=\sqrt{2\log N_n}$,
-[<code>LogScore.win_upper</code>](../lean/RegularSecond/AIC/LogExtrema.lean)
-and [<code>LogScore.win_lower</code>](../lean/RegularSecond/AIC/LogExtrema.lean)
-give
-$$
- P(\max_{m\in W_n} Y_m>(1+\epsilon)L_n)\to0,\qquad
- P(\max_{m\in W_n} Y_m<(1-\epsilon)L_n)\to0.
-$$
-The normalized operator norm is eventually at most $N_n^{-1/4}$
-since $N_n\le 2a_n$ eventually. For the lower bound, fix the
-covariance tolerance first. Choose the corresponding separation $T$
-and keep a largest residue class modulo $T+1$. It has at least
-$N_n/(2(T+1))$ members eventually, so the leading level is unchanged.
-The centering still uses the entire window.
-Build with <code>lake build RegularSecond.AIC.LogExtrema</code>.
-No human has read this proof.
-
-**Lean.** For $a_n\to\infty$ and fixed $0<p<1$,
-[<code>LogScore.band_local</code>](../lean/RegularSecond/AIC/LogBand.lean)
-verifies the window hypotheses above for $|m-a_n|\le a_n^p$.
-In particular both $p=3/4\pm\eta$ work for $0<\eta<1/4$.
-For $g_n=\sqrt{a_n\log a_n}/(2n)$ and each fixed $t$,
-[<code>LogScore.band_level</code>](../lean/RegularSecond/AIC/LogBand.lean)
-and [<code>LogScore.critical_level</code>](../lean/RegularSecond/AIC/LogBand.lean)
-give the deterministic conversion
-$$
- \frac{\sqrt{VD}\,L_n}{g_n}\longrightarrow
- \sqrt{4pD},\qquad
- \sqrt{4pD}=\sqrt{4+2t+t^2}\quad(p=3/4).
-$$
-Indeed $a_n^p\le N_n\le 3a_n^p$ eventually, so
-$\log N_n/\log a_n\to p$. This identifies the level for the
-centered noise. The deterministic risk differences in the tilted
-score still enter the selection problem.
-Build with <code>lake build RegularSecond.AIC.LogBand</code>.
-No human has read this proof.
-
-### 15.10 From centered likelihood extremes to score differences
-
-**Lean.** Keep the density, scale and refinement of section 15.8.
-For fixed $t$, on any eventually nonempty deterministic finite
-window with $\sup_{m\in W_n}|m/a_n-1|\to0$,
-[<code>LogScore.average_small</code>](../lean/RegularSecond/AIC/LogAverage.lean)
-gives $\overline X(t)=o_p(g_n)$ with $g_n$ as in section 15.9.
-The variance of the average is bounded by the largest individual
-variance and the operator norm is bounded by $|1+t|/(2n)$.
-The Gaussian tail estimate therefore applies at a diverging
-multiple of the standard deviation bound.
-[<code>LogScore.point_small</code>](../lean/RegularSecond/AIC/LogAverage.lean)
-applies the same argument to a singleton chosen deterministically
-from a growing local window. No independence between grids is used.
-Build with <code>lake build RegularSecond.AIC.LogAverage</code>.
-No human has read this proof.
-
-**Lean.** Keep these assumptions. For fixed $0<p<1$, take the band
-$W_n=\{m:|m-a_n|\le a_n^p\}$, a deterministic $k_n\in W_n$
-eventually and either fixed sign $s=\pm1$.
-[<code>LogScore.anchored_peak</code>](../lean/RegularSecond/AIC/LogPeak.lean)
-gives
-$$
- \max_{m\in W_n}s(X_m(t)-X_{k_n}(t))
-   =\sqrt{4pD}\,g_n+o_p(g_n).
-$$
-[<code>LogScore.centered_peak</code>](../lean/RegularSecond/AIC/LogPeak.lean)
-first puts both bounds of section 15.9 on the gain scale. Replacing
-the window mean by the reference value then costs $o_p(g_n)$.
-Build with <code>lake build RegularSecond.AIC.LogPeak</code>.
-No human has read this proof.
-
-**Lean.** Under the same assumptions let
-$R_m^0=B_m+m/(2n)$ and use the tilted bridge scores $T_m^H$ of
-section 15.8. [<code>LogScore.bridge_peak</code>](../lean/RegularSecond/AIC/LogBridgePeak.lean)
-proves the same maximum formula with $X_m(t)-X_{k_n}(t)$ replaced by
-$$
- T_m^H-T_{k_n}^H-(1-t)(R_m^0-R_{k_n}^0).
-$$
-Indeed the extra term is the total Gaussian increment divided by
-$n$, times the bias difference. The increment is at most
-$\sqrt{n\log a_n}$ in absolute value with probability tending to
-one. Since $mB_m\to0$ and $a_n^3=nJ/6$, the product is $o_p(g_n)$
-uniformly on the band.
-Build with <code>lake build RegularSecond.AIC.LogBridgePeak</code>.
-No human has read this proof.
-
-**Lean.** [<code>LogScore.sample_peak</code>](../lean/RegularSecond/AIC/LogSamplePeak.lean)
-transfers the formula to iid data under <code>UnitH1</code> with
-$f\ge c>0$ on $(0,1]$. Take $a_n=(nJ/6)^{1/3}$ and the same band,
-reference count and sign as above. Fix any real $t$. Let $S_m$ be
-classical AIC or either perfect likelihood score from section 15,
-$L_m$ the forward KL loss there and $T_m=S_m-tL_m$. Then
-$$
- \max_{m\in W_n}s\left[T_m-T_{k_n}-(1-t)(R_m^0-R_{k_n}^0)\right]
-   =\sqrt{4pD}\,g_n+o_p(g_n).
-$$
-[<code>LogScore.rounded_mem</code>](../lean/RegularSecond/AIC/LogSamplePeak.lean)
-allows $k_n=\lceil a_n\rceil$. The entire band eventually lies in
-the menu of section 15.5. On the coupling event the absolute error
-is at most $(27+4|t|)n^{-7/8}$ per tilted score, hence at most
-$2(27+4|t|)n^{-7/8}=o(g_n)$ per difference. Apply the transfer bound to
-the event that the maximum misses its target interval.
-This controls fluctuations in probability. Selecting a minimizer
-also requires the deterministic curve, and expected loss requires
-tail bounds.
-Build with <code>lake build RegularSecond.AIC.LogSamplePeak</code>.
-No human has read this proof.
-
-### 15.11 The likelihood risk curve in Lean
-
-**Lean.** Assume <code>UnitDensity</code> (including (S)) and
-$f\ge c>0$ on $(0,1]$. For the KL bias $B_m=P\log(f/f_m)$,
-[<code>LogScore.bias_expansion</code>](../lean/RegularSecond/AIC/LogBias.lean)
-gives a constant $K>0$ such that for all sufficiently large counts
-$$
- \left|B_m-\frac{J}{24m^2}\right|\le\frac{K}{m^2\sqrt m},
- \qquad J=\int_0^1\frac{(f')^2}{f}.
-$$
-[<code>LogScore.cell_remainder</code>](../lean/RegularSecond/AIC/LogBiasCell.lean)
-compares each cell's KL contribution with its share of this
-integral. The oscillation on a cell is at most $\|f'\|_2/\sqrt m$.
-Use the reciprocal cell height in both the quadratic expansion of
-KL and the Fisher integral. The oscillation controls both errors.
-The remaining comparison is the squared-error approximation by
-the line of mean slope on each cell. Condition (S) bounds the sum
-of the within-cell squared deviations of the slope by $C/m$.
-Build with <code>lake build RegularSecond.AIC.LogBias</code>.
-No human has read this proof.
-
-**Lean.** Under the same hypotheses, let $a=a_n=(nJ/6)^{1/3}$,
-$R_m^0=B_m+m/(2n)$ and $g_n=\sqrt{a\log a}/(2n)$.
-[<code>LogScore.critical_flat</code>](../lean/RegularSecond/AIC/LogCurve.lean)
-proves
-$$
- \sup_{|m-a|\le a^{3/4}}|R_m^0-3a/(4n)|=o(g_n).
-$$
-By [<code>LogScore.curve_eq</code>](../lean/RegularSecond/AIC/LogCurve.lean)
-the difference equals the bias remainder plus
-$(m-a)^2(2m+a)/(4m^2n)$. Both terms are $O(\sqrt a/n)$ on this band.
-
-**Lean.** For iid data, with the same density assumptions, scores,
-tilt, reference count and sign as in the empirical theorem of
-section 15.10, now with $p=3/4$,
-[<code>LogScore.critical_peak</code>](../lean/RegularSecond/AIC/LogCurve.lean)
-gives the extreme of the observed score differences directly,
-$$
- \max_{|m-a|\le a^{3/4}} s(T_m-T_{k_n})
-    =\sqrt{4+2t+t^2}\,g_n+o_p(g_n).
-$$
-The preceding bound absorbs the deterministic difference for
-each fixed $t$. This statement concerns a restricted search in probability.
-Build both results with <code>lake build RegularSecond.AIC.LogCurve</code>.
+The same share in probability on the menu of section 0 is
+[<code>AIC.cv_menu</code> and <code>AIC.perfect_menu</code>](../lean/RegularSecond/AIC/Ranking.lean).
 No human has read these proofs.
 
-### 15.12 A local likelihood share of minus one half in Lean
+The Lean proof goes another way than section 15.2 in two places.
 
-**Lean.** Take iid data under <code>UnitDensity</code> with $f\ge c>0$
-on $(0,1]$. Restrict both searches to $I_n=\{m:|m-a_n|\le a_n^{3/4}\}$
-and take any deterministic $k_n\in I_n$ eventually, for instance
-$\lceil a_n\rceil$. Let $\hat m$ minimize classical AIC or either
-perfect score from section 15, and let $i$ minimize the forward KL
-loss $L_m$ of that section. Then
-[<code>LogScore.critical_share</code>](../lean/RegularSecond/AIC/LogShare.lean)
-gives
-$$
- \frac{L_{k_n}-L_{\hat m}}{L_{k_n}-L_i}
-   \ \xrightarrow{p}\ -\frac12.
-$$
-For every tolerance, with probability tending to one the denominator
-is positive and the ratio is within tolerance for **all** minimizing
-pairs. The reference loss is random even though its count is fixed.
-This is a local, realized comparison. Section 15.15 has the
-unrestricted comparison of expectations.
+* *From probability to expectation.* Write $S$ for the corrected score and
+  $\sigma=\sqrt{1+3r}$. Suppose that for every small $t$ of either sign
+  there are an integrable $D$ and a count $k$, which may depend on the sample, with
+  $S_k-S_m+t(L_m-R^*)\le D$ for all $m$ and
+  $ED\le(\sqrt{\sigma^2+2t+t^2}-\sigma+o(1))\Gamma$. The winner satisfies
+  $t(L_{\hat m}-R^*)\le D$, and letting $t\to0$ from both sides gives the cost
+  $1/\sigma$ ([<code>AIC.secant_cost</code>](../lean/RegularSecond/AIC/Secants.lean)).
+  So only the improvement in a tilted score must be bounded, never the loss of a
+  particular winner. For $m\le n^4$ the bound comes from the sharp maximum of the
+  noise of section 3 with quadratic coefficient $1+t$
+  ([<code>AIC.peaks</code>](../lean/RegularSecond/AIC/Peak.lean)).
+* *Very fine grids.* No forests are counted. Call a grid crowded if some $k$ cells
+  hold at least $2k$ observations. Otherwise $\sum_jN_j^2\le n+4k^3$, and the score
+  is worse than that of one bin. With $k=8$, $\sum m\,1\{m\text{ crowded}\}$ over $m>n^4$
+  has mean $O(n^{-4})$ ([<code>AIC.crowded_bound</code>](../lean/RegularSecond/AIC/Crowding.lean),
+  [<code>AIC.fine_envelope</code>](../lean/RegularSecond/AIC/Envelope.lean)).
 
-[<code>LogScore.critical_cost</code>](../lean/RegularSecond/AIC/LogShare.lean)
-and [<code>LogScore.critical_gain</code>](../lean/RegularSecond/AIC/LogShare.lean)
-prove the separate estimates
-$$
- L_{\hat m}-L_{k_n}=\tfrac12 g_n+o_p(g_n),\qquad
- L_{k_n}-L_i=g_n+o_p(g_n).
-$$
-To see both, put $U_m=S_{k_n}-S_m$, $V_m=L_m-L_{k_n}$. Section 15.11
-gives the maximum of $U_m+tV_m$ in units of $g_n$ as
-$\psi(t)+o_p(1)$, where $\psi(t)=\sqrt{4+2t+t^2}$.
-At a maximizer of $U_m$, the secants at small positive and negative
-tilts bound $V_m/g_n$ on both sides, giving $\psi'(0)=1/2$.
-For hindsight, $\max_m|U_m|\le3g_n$ with probability tending to one.
-Compare $\max_m(U_m-TV_m)$ with $T\max_m(-V_m)$ for a large fixed
-$T>0$. Since $|\psi(-T)-T|\le2$, choosing $T=6/\epsilon$ before
-taking $n\to\infty$ gives accuracy $\epsilon$ for the gain.
-Build with <code>lake build RegularSecond.AIC.LogShare</code>.
-No human has read these proofs.
+**Paper** (not refereed). The first step fails for likelihood: the bound cannot hold
+for any fixed $t>0$. Take $m=n$. A positive fraction of the cells is empty
+and each costs about $\log n$ times its mass, so $L_n$ is of order $\log n$,
+while $S_k-S_n$ is bounded below for every $k$ with high probability. Hence
+$D$ would be at least of order $t\log n$. So
+[<code>AIC.joint</code>](../lean/RegularSecond/AIC/Joint.lean), which assumes this bound
+for likelihood, says nothing there. Section 15.4 uses domination in its place.
 
-### 15.13 Localization on the full integer menu in Lean
-
-**Lean.** Assume <code>UnitH1</code> and $f\ge c>0$ on $(0,1]$.
-Fix any real tilt $t$. On the menu $\mathcal M_n$ of section 0 use
-the common Gaussian refinement $n!$. Write $Z$ for the total
-Gaussian increment of variance $n$, and put
-$Y_m=X_m(t)-(Z/n)B_m$ in the notation of section 15.8.
-[<code>LogScore.menu_tail</code>](../lean/RegularSecond/AIC/LogTail.lean)
-gives a constant $D>0$ such that eventually, for every $z\ge0$,
-$$
- P\left(\exists m\in\mathcal M_n:\ |Y_m|>
- zD\sqrt{m/n^2+1/(nm^2)}\right)\le 2(n+1)e^{1-z}.
-$$
-The quadratic variance is $(1+t)^2m/(2n^2)$. The diagonal log
-covariance stays bounded in the units of section 15.7, so the
-linear variance is $O(1/(nm^2))$ uniformly. The same scale covers
-the bridge term since $mB_m\to0$. Apply the Gaussian tail bound
-to each form and once to $Z$.
-Build with <code>lake build RegularSecond.AIC.LogTail</code>.
-No human has read this proof.
-
-**Lean.** Now assume iid data, <code>UnitDensity</code> and
-$f\ge c>0$ on $(0,1]$. Let $S$ be classical AIC or either perfect
-likelihood correction, $L$ the forward KL loss and
-$R_m^\circ=J/(24m^2)+m/(2n)$. For every fixed $\delta>0$ put
-$\rho=n^{-5/6+\delta}$. For each fixed real $t$,
-[<code>LogScore.sample_rate</code>](../lean/RegularSecond/AIC/LogMenuRate.lean)
-gives, outside an event of probability $O(n^{-12})$, simultaneously
-for all $m,k\in\mathcal M_n$,
-$$
- |S_m-S_k-t(L_m-L_k)-(1-t)(R_m^\circ-R_k^\circ)|\le 6\rho.
-$$
-[<code>LogScore.joint_rate</code>](../lean/RegularSecond/AIC/LogMenuRate.lean)
-takes $t=0,-1$ to control both score and loss differences, with
-errors $6\rho$ and $12\rho$ respectively. Use $z=14\log n$ in
-the Gaussian bound. The menu endpoints cost only powers of
-$\log n$ in that bound and in the bias remainder of section 15.11.
-The coupling error per score is $O_t(n^{-7/8})$.
-Build with <code>lake build RegularSecond.AIC.LogMenuRate</code>.
-No human has read this proof.
-
-**Lean.** Under the same assumptions, for each fixed $\eta>0$,
-[<code>LogScore.menu_localization</code>](../lean/RegularSecond/AIC/LogLocalize.lean)
-puts every minimizer of $S$ and every minimizer of $L$ over
-$\mathcal M_n$ in
-$$
- |m-a_n|\le a_n^{3/4+\eta},\qquad a_n=(nJ/6)^{1/3},
-$$
-simultaneously outside an event of probability $O(n^{-12})$.
-[<code>LogScore.tilted_localization</code>](../lean/RegularSecond/AIC/LogLocalize.lean)
-gives the same conclusion for every minimizer of $S-tL$ for each
-fixed $t<1$. The leading curve then has positive coefficient $1-t$.
-
-For the proof, subtract the error at $\lceil a_n\rceil$ from every
-score. With $\delta=\min(\eta/6,1/12)$ the remaining error is
-$o(a_n/n)$ and $o(a_n^{1/2+\eta}/n)$. Twice the leading KL curve
-is the squared-error leading curve with slope energy $J$.
-The deterministic localization lemma for that curve applies directly.
-This gives an outer band for each fixed $\eta$, without asserting
-localization at $\eta=0$.
-Build with <code>lake build RegularSecond.AIC.LogLocalize</code>.
-No human has read this proof.
-
-### 15.14 The realized likelihood share on the full menu in Lean
+### 15.4 The Lean proof for likelihood
 
 **Lean.** Assume iid data, <code>UnitDensity</code> and $f\ge c>0$
-on $(0,1]$. Let $\hat m$ minimize classical AIC or either perfect
-likelihood score and let $i$ minimize forward KL loss. Both searches
-now use the entire integer menu
-$$
- \mathcal M_n=\{m:n^{1/3}/\log n\le m\le n^{1/3}\log n\}.
-$$
-Take any deterministic reference $k_n$ eventually within $a_n^{3/4}$
-of $a_n=(nJ/6)^{1/3}$, for example $\lceil a_n\rceil$.
-[<code>LogScore.menu_cost</code>](../lean/RegularSecond/AIC/LogWinner.lean),
-[<code>LogScore.menu_gain</code>](../lean/RegularSecond/AIC/LogWinner.lean)
-and [<code>LogScore.menu_share</code>](../lean/RegularSecond/AIC/LogWinner.lean)
-give
-$$
- \frac{L_{\hat m}-L_{k_n}}{g_n}\xrightarrow{p}\frac12,\qquad
- \frac{L_{k_n}-L_i}{g_n}\xrightarrow{p}1,\qquad
- \frac{L_{k_n}-L_{\hat m}}{L_{k_n}-L_i}\xrightarrow{p}-\frac12.
-$$
-For each tolerance the bounds hold simultaneously for all ties
-with probability tending to one, with positive denominator in the
-last ratio. [<code>LogScore.menu_winners</code>](../lean/RegularSecond/AIC/LogWinner.lean)
-shows that every real score on this menu has a minimizer for all
-sufficiently large $n$.
-
-The critical band gives attainable improvements by section 15.12.
-For the upper bounds,
-[<code>LogScore.winner_bound</code>](../lean/RegularSecond/AIC/LogWinner.lean)
-uses section 15.13 to put the actual winners in a band of exponent
-$p=3/4+\eta$. For each fixed tilt, choose $\eta>0$ small enough
-that $\sqrt{4pD}$ is within tolerance of $\psi(t)$ before sending
-$n$ to infinity. On this larger band $R_m^0$ can rise appreciably,
-but $R_m^0-R_{k_n}^0$ is bounded below by $-o(g_n)$ by section 15.11.
-This direction suffices for the two small tilts at the score winner.
-At the hindsight winner, combine a large negative tilt with the
-opposite sign at zero to cancel the score fluctuation. The same
-lower bound on the risk difference controls the remaining term.
-
-These are probability limits for realized losses on the menu.
-Section 15.15 gives the expected losses over all positive counts.
-Build with <code>lake build RegularSecond.AIC.LogWinner</code>.
-No human has read this proof.
-
-### 15.15 The expected likelihood cost over all counts in Lean
-
-**Lean.** Assume iid data, <code>UnitDensity</code> and $f\ge c>0$
-on $(0,1]$. Use $G_m$ of section 13 in the loss, and put
-$R^*=\inf_{m\ge1}E L_m$ and $\Gamma=R^*-E\inf_{m\ge1}L_m$.
+on $(0,1]$. Use $G_m$ of section 13 in the loss, and $R^*$ and $\Gamma$ of section 15.
 Take any sequence of almost sure minimizers $\hat m$ over **all positive
 integers** with measurable selected loss.
 [<code>LogScore.classical_cost</code>](../lean/RegularSecond/AIC/LogCosts.lean) for classical AIC
@@ -2047,23 +1131,15 @@ $$
  \frac{E L_{\hat m}-R^*}{\Gamma}\longrightarrow\frac12,\qquad
  \frac{E L_{\hat m}}{E\inf_m L_m}\longrightarrow1 .
 $$
-
-**Lean.** With $a_n$ and $g_n$ of section 15.14,
-[<code>LogScore.risk_level</code>](../lean/RegularSecond/AIC/LogCosts.lean) gives
-$R^*=3a_n/(4n)+o(g_n)$, [<code>LogScore.gain_limit</code>](../lean/RegularSecond/AIC/LogCosts.lean)
-gives $\Gamma/g_n\to1$, and
-[<code>LogScore.likelihood_separated</code>](../lean/RegularSecond/AIC/LogCosts.lean) gives
-$\Gamma>0$ eventually and $\Gamma=o(R^*-\Gamma)$.
-
-**Lean.** [<code>LogScore.likelihood_winner</code>](../lean/RegularSecond/AIC/LogSelector.lean)
-constructs a measurable rule that picks the least minimizing count
-almost surely for all large $n$, for each of the three scores.
-[<code>LogScore.likelihood_share</code>](../lean/RegularSecond/AIC/LogSelector.lean) states the
-result as an expected hindsight share of $-1/2$ for any measurable rule.
+With $J=\int(f')^2/f$, $a_n=(nJ/6)^{1/3}$ and $g_n=\sqrt{a_n\log a_n}/(2n)$,
+also $R^*=3a_n/(4n)+o(g_n)$ and $\Gamma/g_n\to1$
+([<code>LogScore.risk_level</code>, <code>LogScore.gain_limit</code>](../lean/RegularSecond/AIC/LogCosts.lean)).
+[<code>LogScore.likelihood_winner</code>](../lean/RegularSecond/AIC/LogSelector.lean)
+gives a measurable rule that picks the least minimizing count.
 [<code>LogScore.ramp_cost</code>](../lean/RegularSecond/AIC/LogSelector.lean) checks every
-hypothesis for $f(x)=\tfrac12+x$ with $c=\tfrac12$, and
+hypothesis for $f(x)=\tfrac12+x$, and
 [<code>ramp_aic</code>](../lean/RegularSecond/AIC/Example.lean) writes the
-result out for that density. The limit is slow: in a
+result out for that density. No human has read these proofs. The limit is slow: in a
 [simulation](../entries/regular.md#aic-at-real-sample-sizes) for it the
 cost is still 1.2 times $\Gamma$ at $n=10^5$.
 There the loss of AIC divided by that of hindsight is 2.08, 1.64 and 1.43
@@ -2075,7 +1151,35 @@ $\Gamma\approx g_n$ give 1.88, 1.65 and 1.46, and 1.32 at $n=10^6$.
 [<code>first_winner</code>](../lean/RegularSecond/AIC/Selector.lean) gives a measurable
 rule that takes the smallest minimizer almost surely for all large $n$.
 
-The proof has four steps. Let $s_n=n^{-2/3}$, the order of $R^*$, and let
+*On the menu.* The argument is that of sections 13.2 and 13.3.
+
+1. Off an event of probability $2/n^{18}$ all cells of the menu have
+   $|u_j-p_j|\le n^{-7/24}p_j$. Then the scores and the losses are linear plus quadratic
+   forms up to $O(n^{-7/8})$, and this error is also bounded in mean
+   ([<code>LogScore.envelope</code>](../lean/RegularSecond/AIC/LogExpected.lean)).
+2. The KMT coupling replaces the counts by one Gaussian bridge on a
+   common refinement with $n!$ cells
+   ([<code>LogScore.transfer</code>](../lean/RegularSecond/AIC/LogTransfer.lean)). Adding back
+   the total increment turns the bridge into white noise and changes each
+   score difference by an explicit small term.
+3. For counts $m,k$ near $a_n$ with $|m-k|\to\infty$ the quadratic terms have
+   correlation $2/3$ in the limit
+   ([<code>LogScore.correlation_far</code>](../lean/RegularSecond/AIC/LogCov.lean)) and
+   the linear log terms have correlation zero
+   ([<code>LogScore.centered_corr_far</code>](../lean/RegularSecond/AIC/LogCenter.lean)). So for
+   each fixed $t$ the maximum of $(S-tL)_{k_n}-(S-tL)_m$ over
+   $|m-a_n|\le a_n^{3/4}$ is $\psi(t)g_n+o_p(g_n)$ with $\psi(t)=\sqrt{4+2t+t^2}$
+   ([<code>LogScore.critical_peak</code>](../lean/RegularSecond/AIC/LogCurve.lean)). Here
+   $k_n=\lceil a_n\rceil$, and (S) enters through
+   $|B_m-J/(24m^2)|\le Km^{-5/2}$
+   ([<code>LogScore.bias_expansion</code>](../lean/RegularSecond/AIC/LogBias.lean)).
+4. At a minimizer of the score the secants of $\psi$ at small $t$ of both signs bound
+   $(L_{\hat m}-L_{k_n})/g_n$, which gives $\psi'(0)=1/2$. For hindsight a large
+   negative tilt removes the score and gives $1$. All winners on the menu lie within
+   $a_n^{3/4+\eta}$ of $a_n$, so the limits hold for the whole menu and for all ties
+   ([<code>LogScore.menu_share</code>](../lean/RegularSecond/AIC/LogWinner.lean)).
+
+*All counts, in mean.* Let $s_n=n^{-2/3}$, the order of $R^*$, and
 $\chi_m=\sum_j(u_j-p_j)^2/p_j$.
 
 1. *One event.* Off an event of probability $O(n^{-12})$, $\chi_m$ is
@@ -2101,8 +1205,8 @@ $\chi_m=\sum_j(u_j-p_j)^2/p_j$.
    $L_{k_n}-\inf_mL_m$ are at most $Cg_n$ on the event
    ([<code>near</code>](../lean/RegularSecond/AIC/LogFlat.lean)).
 4. *Expectations.* Always $0\le L_m\le C+\log n$. With step 3 and the
-   probability limits of section 15.14 this gives convergence of the means
+   probability limits on the menu this gives convergence of the means
    ([<code>mean_limit</code>](../lean/RegularSecond/AIC/LogCosts.lean)).
 
-Build with <code>lake build RegularSecond.AIC.LogSelector</code>.
-No human has read this proof.
+**Paper.** The calibration $p_m^*=(m-1)/n+O(m^2/n^2)$ for all $m\le n^{2/3}$ in section 15.1 is
+sharper than what Lean has: there the error is $20n^{-7/8}$, on the menu.

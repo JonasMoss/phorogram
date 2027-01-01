@@ -3,7 +3,7 @@ public import RegularSecond.AIC.LogNorm
 public import RegularSecond.Noise.Center
 public import RegularSecond.Noise.Size
 /-! # Centering tilted likelihood on a growing window
-See oracle/notes/regular-ranking.md sections 13.3 and 15.9. -/
+See oracle/notes/regular-ranking.md sections 13.3 and 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise
 open scoped Topology

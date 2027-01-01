@@ -1,6 +1,6 @@
 # Referee report on the Lean statements of stages 6 to 10
 
-Read against [phi-law-finite.md](../notes/phi-law-finite.md) at commit 3d56975. The files for stages 7 and 10 were not committed when I read them, and the one for stage 6 has changed since commit 728b2f6. I read both versions of it. I built nothing in Lean.
+Read against [phi-law-finite.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/phi-law-finite.md) at commit 3d56975. The files for stages 7 and 10 were not committed when I read them, and the one for stage 6 has changed since commit 728b2f6. I read both versions of it. I built nothing in Lean.
 
 | Stage | Ready? | In one line |
 |---|---|---|

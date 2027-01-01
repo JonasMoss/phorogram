@@ -5,7 +5,7 @@ Target: Theorems A and B of [theorems.md](theorems.md) under (T) alone.
 **Result.** Both hold under (T), with nothing added. Both hold **almost surely**, A also in every $L^p$, $p<\infty$.
 
 **Status.** Refereed by two other agents: [A](../reviews/limit-referee-a.md) (sections 0 to 6, Theorem A) and [B](../reviews/limit-referee-b.md) (sections 7 and 8, Theorem B). Both found it correct, with no gap.
-The repairs made afterwards were reread by the same referees and found correct. Not formalized. The inputs are refereed notes, listed in [section 1](#1-what-is-quoted). Section 8 is an independent second proof of one of them, with a rate.
+The repairs made afterwards were reread by the same referees and found correct. **What Lean has.** Both theorems almost surely for every density in $H^1[0,1]$ ([`oracle_count_ae`, `oracle_contents_ae`](../lean/AlmostSure/FinalMain.lean)), and for tame densities ([tame-almost-sure.md](tame-almost-sure.md)). *Not in Lean:* condition (T), which allows jumps, singular parts and countably many pieces, and convergence in $L^p$ for $p>1$. The inputs are refereed notes, listed in [section 1](#1-what-is-quoted). Section 8 is an independent second proof of one of them, with a rate.
 
 ## 0. Statements
 
@@ -44,14 +44,14 @@ Jumps, singular parts, zeros, poles, tails, constant pieces, and densities that 
 | Q4 | At most one ground state for almost every path (Theorem 3), scaling. | same, sections 4, 5 | refereed |
 | Q5 | Existence of the ground state law, $\omega(r)=\mathbb E\rho_r(X(0))$, and $\lvert\omega(r)-\kappa\rvert\le Cr^{1/14}$ for $r\le1$, $\kappa\in(0,\infty)$. | same, sections 6, 7 | refereed |
 | Q6 | Exceptional sets, estimate (2): uniform over deterministic Borel sets, supremum over sets outside the probability. | [compact-h1-counts.md](compact-h1-counts.md), section 2. Or Proposition 9 below, which gives more. Either one suffices. | [refereed](../reviews/compact-h1-referee.md). Proposition 9: [refereed](../reviews/limit-referee-b.md) |
-| Q7 | Local count envelopes: estimate (1), bounded variation, higher moments. | compact-h1-counts.md, sections 1, 4, and [count-almost-sure.md](count-almost-sure.md), A1 | refereed, general form (1.1) checked by [referee A](../reviews/limit-referee-a.md) |
+| Q7 | Local count envelopes: estimate (1), bounded variation, higher moments. | [compact-h1-counts.md](compact-h1-counts.md), sections 1, 4 and 5.1 | refereed, general form (1.1) checked by [referee A](../reviews/limit-referee-a.md) |
 | Q8 | Finiteness of $L_*$, split identity (1), cutting (2), locality, comparator (Lemma 2), $I(f)<\infty$ (Theorem 3, first line of its proof). | [general-densities.md](general-densities.md), sections 1, 2, 5, 6 | refereed |
 | Q9 | Tube time (Lemma 2), blocks, levels (Lemma 3 apart from forced contact), first returns: (I4), (3.2), (3.3), (5.1), (5.2), (6.1), (7.1), (7.3). For consecutive bins also section 8.2. | [borel-law.md](borel-law.md) | refereed. The main theorem there (linear density) is in Lean |
 
 Standard facts used without a reference: Egorov, differentiation of measures, Dvoretzky–Kiefer–Wolfowitz, Hoeffding, Rosenthal, Bernstein for Poisson counts, the functional limit theorem, Skorokhod representation.
 
 Not used: any lower count bound from the other notes, condition (M) or (S), Proposition 7 or Theorem 6 of general-densities.md, and the unrefereed remark in compact-h1-referee.md.
-Part B of count-almost-sure.md is the model for sections 4 and 5. Its proof is written out again, because its setting ($H^1$ on $[0,1]$) and its comparator (equal bins) do not cover (T).
+An older proof for $H^1$ on $[0,1]$ with equal bins as comparator was the model for sections 4 and 5. It does not cover (T).
 
 **Two points on Q3 and Q7.**
 
