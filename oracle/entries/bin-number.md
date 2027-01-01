@@ -118,8 +118,8 @@ If the loss grows like $|u|^p$ around the best cut, the same argument gives the 
 
 * **Widths of order $n^{-1/3}$.** For smooth $f$ and $kw\to z\in(0,1]$ the gap is of order $n^{-2/3}$, with the limit in [Theorem 7](#6-a-number-of-bins-is-a-price-per-bin). At $z=1$ the cuts can hardly move, and $\Delta_k$ is AIC's $2k/n$ to first order. For $f=\frac12+x$, $n=262144$, $w=\frac1{64}$ and 32 bins, it is 2.8 to 3.4 times $2k/n$, depending on
   how finely the cuts can move (Simulation, [text below the table](../notes/one-sample-cic.md#one-sample-simulation)).
-* **Smaller widths** (Paper, [AI-refereed](../reviews/perfect-cic-referee.md)). At $w=\frac1n$ and for piecewise smooth $f$ there is a critical number $k_*$, of order $n^{1/3}$ up to logarithms. For $k$ of this order but below $k_*$ the gap is negligible compared with the loss. From $k_*$ to $2k_*$ every further bin fits noise and adds about $2t^2/n$ to the gap, where
-  $(1+t)\log(1+t)-t=\frac23\log n$ ([count curve](../notes/fit-then-count.md#statement-and-consequences), (5) and (6)). AIC adds about $2/n$. At $n=10^6$ this formula has $t^2\approx46$.
+* **Smaller widths** (Paper, [AI-refereed](../reviews/perfect-cic-referee.md), [count curve](../notes/fit-then-count.md#statement-and-consequences)). At $w=\frac1n$ and for piecewise smooth $f$ there is a critical number $k_*$, of order $n^{1/3}$ up to logarithms. For $k$ of this order but below $k_*$ the gap is negligible compared with the loss. From $k_*$ to $2k_*$ every further bin fits noise and adds about $2t^2/n$, where
+  $(1+t)\log(1+t)-t=\frac23\log n$. AIC adds about $2/n$. At $n=10^6$ this formula has $t^2\approx46$.
 
 ## 2. When does the perfect correction match hindsight?
 
@@ -177,8 +177,8 @@ smaller order than $n^{-2/3}$ (Lean, [`oracle_floor`](../lean/Threshold/Enough.l
 On each part fit the histograms with least width $v$, where $b^{1/3}v\to c$, with scores within $\tau'$ of the best and $bv\tau'\to0$. For each $k$ on the full sample take the fits with $j$ bins on the parts, where $|jv-kw|\le v$. Average their two gaps between the score on the other part and the score on
 their own part, and multiply by $bv/(nw)$. With this as the correction, the rule matches hindsight.*
 
-For two halves this means $v=2^{1/3}w$, $j$ about $2^{-1/3}k$ and the factor $2^{-2/3}$, which make the half sample look like the full one in units of $n^{-1/3}$. All hypotheses hold for $f=\frac12+x$, $b=\lfloor n/2\rfloor$ and $w=(n+1)^{-1/3}$ (Lean, [`halves_example`](../lean/CountCurve/HalvesExists.lean)).
-The average gap is exactly unbiased for a sample of size $b$ (Lean, [`paired_mean`](../lean/HistogramAIC/Pairs.lean)).
+For two halves this means $v=2^{1/3}w$, $j$ about $2^{-1/3}k$ and the factor $2^{-2/3}$. The half sample then looks like the full one in units of $n^{-1/3}$. All hypotheses hold for $f=\frac12+x$, $b=\lfloor n/2\rfloor$ and $w=(n+1)^{-1/3}$ (Lean, [`halves_example`](../lean/CountCurve/HalvesExists.lean)).
+The average gap is unbiased for a sample of size $b$ (Lean, [`paired_mean`](../lean/HistogramAIC/Pairs.lean)).
 
 * **Add equal bins** to the list, with correction $2k/n$. The rule then matches hindsight over the joint list (Lean, [`joint_match`](../lean/CountCurve/Joint.lean)). The limit of the loss is in [section 6](#6-a-number-of-bins-is-a-price-per-bin).
 * **In practice**, averaging seven splits halves the loss above hindsight, from 12 to 6 percent at $n=884736$. Rounding $v$ so that a whole number of bins fits helps too (Simulation, $f=\frac12+x$, [splits](../notes/one-sample-cic.md#one-sample-simulation), [rounding](../notes/one-sample-cic.md#rounding-the-block-width)).
@@ -264,7 +264,7 @@ Let $f$ be smooth, $n^{1/3}w\to c>0$ and $nw\tau\to0$. Now fitted and equal bins
 
 ## 6. A number of bins is a price per bin
 
-There are two ways to keep a fit from using too many bins: choose their number, or charge a price for each. At widths of order $n^{-1/3}$ they are the same in the limit.
+At widths of order $n^{-1/3}$, choosing the number of bins and charging a price for each are the same in the limit.
 
 Two functions describe everything. Let $\mathcal C(v,\lambda)$ be the loss per unit of length of the best fit to Brownian motion with slope $v$, at least width 1 and price $\lambda$, as in [Theorem 1 on prices](width-and-price.md#1-width-of-order-n-13), but with $\lambda$ of either sign. For real $p$ put
 $$D(p)=\int_0^1f\;\mathcal C\Bigl(c^{3/2}\frac{f'}{\sqrt f},\frac pf\Bigr)\,dx .$$
@@ -286,8 +286,8 @@ So hindsight over the number of bins is hindsight over the price, and the perfec
 
 **Idea of the proof.** The best fit at a price is also the best fit for its own number of bins, for every sample. So the least score with $k$ bins is at least the priced score less $pk$, and $g(p)-pz$ is a lower bound for every $p$. The best $p$ makes it sharp, because one can lower the price block by block until the number of bins is right. To get the loss, add a small multiple of the loss to the score and take the derivative.
 
-**This price is not the one of the critical price.** Here every bin costs the same. The entry on [prices](width-and-price.md#setting) mostly charges in proportion to the height, which gives $\mathcal C(\cdot,\lambda)$ in place of $\mathcal C(\cdot,p/f)$. The difference matters at smaller widths, where the same picture is on paper ([AI-refereed](../reviews/perfect-cic-referee.md)). A price that is the same for each bin must stop noise bins where $f$ is largest, and is then too high elsewhere.
-For $f=\frac12+x$ and $w=n^{-1/2}$ the limiting constant is $0.361$ for the best $k$ (Paper, AI-refereed), against $0.273$ for the best price [proportional to the height](width-and-price.md#2-the-jump-at-the-critical-price) (Lean), both times $(\Lambda/n)^{2/3}$.
+**At smaller widths** the same picture is on paper ([AI-refereed](../reviews/perfect-cic-referee.md)), but a price that is the same for each bin is a poor one. It must stop noise bins where $f$ is largest, and is then too high elsewhere. A price [proportional to the height](width-and-price.md#2-the-jump-at-the-critical-price) does better.
+For $f=\frac12+x$ and $w=n^{-1/2}$ its limiting constant is $0.273$ (Lean), against $0.361$ for the best $k$ (Paper, AI-refereed), both times $(\Lambda/n)^{2/3}$ with $\Lambda$ as in section 5.
 
 ## Open
 
