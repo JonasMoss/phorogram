@@ -67,4 +67,7 @@ The two by Grund, Hall and Marron (1994) and Mammen (1990) matter most.
 | Jones (1995), *On two recent papers of Y. Kanazawa* | [doi](https://doi.org/10.1016/0167-7152%2894%2900183-9) | To cite Kanazawa (1993) correctly |
 | Chiu and Marron (1990), *The negative correlations between data-determined bandwidths and the optimal bandwidth* | [doi](https://doi.org/10.1016/0167-7152%2890%2990014-X) | Kernels: do the usual scores lean the wrong way there too? |
 | Hall (1987), *Cross-validation and the smoothing of orthogonal series density estimators* | [doi](https://doi.org/10.1016/0047-259X%2887%2990001-7) | Cross-validation over a discrete index |
+| *Further asymptotic properties of best approximation by splines* (1987), J. Approx. Theory | [doi](https://doi.org/10.1016/0021-9045%2887%2990109-2) | By its title the closest later paper to Burchard and Hale |
+| *Optimal interval refinement near singularities* (1988), Numer. Math. | [doi](https://doi.org/10.1007/BF01396326) | Free cuts at a pole |
+| Hu, Kopotun and Yu (2000), *On multivariate adaptive approximation* | [doi](https://doi.org/10.1007/s003659910019) | A space close to $V_{2/3}$ |
 | Scott and Terrell (1987), *Biased and unbiased cross-validation in density estimation* | [doi](https://doi.org/10.1080/01621459.1987.10478550) | The source of a rule in our table |
