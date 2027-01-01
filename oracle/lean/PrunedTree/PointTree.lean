@@ -4,7 +4,7 @@ import PrunedTree.SplitTree
 
 Let g be a part of f, and let T be the tree of g: an interval is cut if the squared distance of g is above the price of
 g. Suppose that there is an integrable function u with s g(x) / |I| + s² / |I|² ≤ u(x) for each interval I that is cut
-and each x in it, where s = log n / n. Then the cost of T for f is at most a multiple of s + ∫u + ∫(f-g)². There is no
+and almost each x in it, where s = log n / n. Then the cost of T for f is at most a multiple of s + ∫u + ∫(f-g)². There is no
 factor log n for the number of levels, since the price of all cuts is at most the price of the leaves. -/
 
 open MeasureTheory Finset
@@ -89,13 +89,24 @@ theorem Part.price_le (p : Part f g) (h : L2Dens f) (hk : k < 2^j) :
     mul_nonneg (div_nonneg (Real.log_natCast_nonneg n) n.cast_nonneg) (by positivity)
   rw [price_eq, price_eq, e1, mul_add, mul_add]; linarith
 
+/-- A bound outside of finitely many points is enough. -/
+theorem mass_mono_off {g u : ℝ → ℝ} (E : Finset ℝ) (hg : IntegrableOn g (Set.Ioc 0 1))
+    (hu : IntegrableOn u (Set.Ioc 0 1)) (hk : k < 2^j)
+    (h : ∀ x ∈ Set.Ioo ((k:ℝ)/2^j) (((k:ℝ)+1)/2^j), x ∉ E → g x ≤ u x) : mass g (j,k) ≤ mass u (j,k) := by
+  refine setIntegral_mono_on_ae (hg.mono_set (cell_sub hk)) (hu.mono_set (cell_sub hk)) (cell_meas _) ?_
+  have h1 : ∀ᵐ x : ℝ, x ∉ (insert (((k:ℝ)+1)/2^j) E : Finset ℝ) :=
+    measure_eq_zero_iff_ae_notMem.mp ((Finset.finite_toSet _).measure_zero _)
+  filter_upwards [h1] with x hx hx2
+  rw [Finset.mem_insert, not_or] at hx
+  exact h x ⟨hx2.1, lt_of_le_of_ne hx2.2 hx.1⟩ hx.2
+
 /-- **From points to the tree.** -/
-theorem point_tree (h : L2Dens f) (p : Part f g) (hn : 2 ≤ n) {G : ℝ} (hG : 0 ≤ G)
-    (hg : ∀ x ∈ Set.Ioc (0:ℝ) 1, g x ≤ G * n) (hu : IntegrableOn u (Set.Ioc 0 1))
-    (hc : ∀ j k, k < 2^j → price g n (j,k) < rest g (j,k) → ∀ x ∈ Set.Ioo ((k:ℝ)/2^j) (((k:ℝ)+1)/2^j),
+theorem point_tree (h : L2Dens f) (p : Part f g) (hn : 2 ≤ n) (E : Finset ℝ) {G : ℝ} (hG : 0 ≤ G)
+    (hg : ∀ x ∈ Set.Ioo (0:ℝ) 1, x ∉ E → g x ^ 2 ≤ G * (n^2 + u x)) (hu : IntegrableOn u (Set.Ioc 0 1))
+    (hc : ∀ j k, k < 2^j → price g n (j,k) < rest g (j,k) → ∀ x ∈ Set.Ioo ((k:ℝ)/2^j) (((k:ℝ)+1)/2^j), x ∉ E →
       Real.log n / n * g x * 2^j + (Real.log n / n * 2^j)^2 ≤ u x) :
     ∃ T, IsTree n T ∧ cost f n T ≤
-      (16 + 6 * G) * (Real.log n / n + (∫ x in (0:ℝ)..1, max 0 (u x)) + ∫ x in (0:ℝ)..1, (f x - g x)^2) := by
+      (16 + 20 * G) * (Real.log n / n + (∫ x in (0:ℝ)..1, max 0 (u x)) + ∫ x in (0:ℝ)..1, (f x - g x)^2) := by
   classical
   obtain ⟨hL, hs, hs1, hL1, -⟩ := rate_facts hn
   have hn0 : (0:ℝ) < n := by positivity
@@ -117,11 +128,11 @@ theorem point_tree (h : L2Dens f) (p : Part f g) (hn : 2 ≤ n) {G : ℝ} (hG : 
   -- the children of a cut
   have half {j k : ℕ} (hk : k ∈ reach g n (j+1)) : k < 2^(j+1) ∧ k/2 < 2^j ∧
       price g n (j,k/2) < rest g (j,k/2) ∧ ∀ x ∈ Set.Ioo ((k:ℝ)/2^(j+1)) (((k:ℝ)+1)/2^(j+1)),
-        s * g x * 2^j + (s * 2^j)^2 ≤ v x := by
+        x ∉ E → s * g x * 2^j + (s * 2^j)^2 ≤ v x := by
     obtain ⟨h1, h2⟩ := mem_filter.mp hk
     have h1 := mem_range.mp h1
     have h3 := mem_range.mp (cuts_sub j h2)
-    refine ⟨h1, h3, cuts_lt h2, fun x hx => (hc j (k/2) h3 (cuts_lt h2) x ?_).trans (le_max_right _ _)⟩
+    refine ⟨h1, h3, cuts_lt h2, fun x hx hE => (hc j (k/2) h3 (cuts_lt h2) x ?_ hE).trans (le_max_right _ _)⟩
     have hd : (0:ℝ) < 2^j := by positivity
     have a1 : 2*((k/2:ℕ):ℝ) ≤ k := by exact_mod_cast Nat.mul_div_le k 2
     have a2 : (k:ℝ) + 1 ≤ 2*((k/2:ℕ):ℝ) + 2 := by exact_mod_cast (by omega : k + 1 ≤ 2*(k/2)+2)
@@ -134,8 +145,8 @@ theorem point_tree (h : L2Dens f) (p : Part f g) (hn : 2 ≤ n) {G : ℝ} (hG : 
       rw [mass_add (i1.const_mul _) (integrableOn_const (by simp)) h1, mass_mul, mass_const, price_eq, ← hsd]
       field_simp
     rw [e, ← mass_mul]
-    refine mass_mono ((i1.const_mul _).add (integrableOn_const (by simp))) (hvi.const_mul 4) h1 fun x hx => ?_
-    have := h2 x hx
+    refine mass_mono_off E ((i1.const_mul _).add (integrableOn_const (by simp))) (hvi.const_mul 4) h1 fun x hx hE => ?_
+    have := h2 x hx hE
     have hgx : 0 ≤ s * g x * 2^j := mul_nonneg (mul_nonneg hs.le (p.nonneg x (in_unit h1 hx))) (by positivity)
     change s * 2^(j+1) * g x + (s * 2^(j+1))^2 ≤ 4 * v x
     rw [pow_succ]; nlinarith
@@ -161,15 +172,16 @@ theorem point_tree (h : L2Dens f) (p : Part f g) (hn : 2 ≤ n) {G : ℝ} (hG : 
     have h4 := (half h1).1
     linarith [p.rest_le h h4, p.price_le (n := n) h h4, pr h1]
   have leafJ (k) (hk : k ∈ reach g n J) : rest f (J,k) + price f n (J,k) ≤
-      (8 + 6 * G) * mass v (J,k) + 3 * mass q (J,k) := by
+      (8 + 20 * G) * mass v (J,k) + 3 * mass q (J,k) := by
     obtain ⟨h1, -, -, h2⟩ := half hk
-    have h3 : rest g (J,k) ≤ 3 * G * mass v (J,k) := by
+    have h3 : rest g (J,k) ≤ 10 * G * mass v (J,k) := by
       calc _ ≤ mass (fun x => g x ^ 2) (J,k) := sub_le_self _ (by positivity)
-        _ ≤ mass (fun x => 3 * G * v x) (J,k) := mass_mono i2 (hvi.const_mul _) h1 fun x hx => ?_
+        _ ≤ mass (fun x => 10 * G * v x) (J,k) := mass_mono_off (insert 1 E) i2 (hvi.const_mul _) h1 fun x hx hE => ?_
         _ = _ := mass_mul _ _ _
+      rw [Finset.mem_insert, not_or] at hE
       have hx1 := in_unit h1 hx
       have g0 := p.nonneg x hx1
-      have h4 := h2 x hx
+      have h4 := h2 x hx hE.2
       have h5 : (n:ℝ) ≤ 3 * (s * 2^(Nat.log 2 (n^2))) := by
         have a1 : (n:ℝ)^2 ≤ 2 * 2^(Nat.log 2 (n^2)) := by
           have : ((n^2:ℕ):ℝ) ≤ ((2^J:ℕ):ℝ) := by exact_mod_cast hJ2.le
@@ -177,13 +189,13 @@ theorem point_tree (h : L2Dens f) (p : Part f g) (hn : 2 ≤ n) {G : ℝ} (hG : 
         have a2 : s * n^2 = Real.log n * n := by rw [hsd]; field_simp
         have a3 := mul_le_mul_of_nonneg_left a1 hs.le
         nlinarith
-      have h6 : (n:ℝ) * g x ≤ 3 * v x := by
-        have := mul_le_mul_of_nonneg_right h5 g0
-        nlinarith [sq_nonneg (s * 2^(Nat.log 2 (n^2)))]
-      calc g x ^ 2 = g x * g x := pow_two _
-        _ ≤ (G * n) * g x := by gcongr; exact hg x hx1
-        _ = G * (n * g x) := by ring
-        _ ≤ G * (3 * v x) := by gcongr
+      have h6 : (n:ℝ)^2 ≤ 9 * v x := by
+        have a1 : (n:ℝ)^2 ≤ (3 * (s * 2^(Nat.log 2 (n^2))))^2 := by gcongr
+        have a2 : 0 ≤ s * g x * 2^(Nat.log 2 (n^2)) := by positivity
+        linarith
+      have h7 : u x ≤ v x := le_max_right _ _
+      calc g x ^ 2 ≤ G * (n^2 + u x) := hg x ⟨hx1.1, lt_of_le_of_ne hx1.2 hE.1⟩ hE.2
+        _ ≤ G * (10 * v x) := by gcongr; linarith
         _ = _ := by ring
     linarith [p.rest_le h h1, p.price_le (n := n) h h1, pr hk]
   set V := ∫ x in (0:ℝ)..1, v x
@@ -195,19 +207,19 @@ theorem point_tree (h : L2Dens f) (p : Part f g) (hn : 2 ≤ n) {G : ℝ} (hG : 
   have hc0 : #(stops g n 0) ≤ 1 := by
     have := card_le_card (stops_sub (g := g) (n := n) 0); simpa using this
   have main : leafSum g n J (fun i => rest f i + price f n i) ≤
-      6 * s + leafSum g n J (fun i => (16 + 6 * G) * mass v i + 3 * mass q i) := by
+      6 * s + leafSum g n J (fun i => (16 + 20 * G) * mass v i + 3 * mass q i) := by
     rw [leafSum, leafSum, hJd, sum_range_succ' (fun j => ∑ k ∈ stops g n j, (rest f (j,k) + price f n (j,k))),
-      sum_range_succ' (fun j => ∑ k ∈ stops g n j, ((16 + 6 * G) * mass v (j,k) + 3 * mass q (j,k)))]
+      sum_range_succ' (fun j => ∑ k ∈ stops g n j, ((16 + 20 * G) * mass v (j,k) + 3 * mass q (j,k)))]
     have b1 : ∑ j ∈ range (Nat.log 2 (n^2)), ∑ k ∈ stops g n (j+1), (rest f (j+1,k) + price f n (j+1,k)) ≤
         ∑ j ∈ range (Nat.log 2 (n^2)), ∑ k ∈ stops g n (j+1),
-          ((16 + 6 * G) * mass v (j+1,k) + 3 * mass q (j+1,k)) :=
+          ((16 + 20 * G) * mass v (j+1,k) + 3 * mass q (j+1,k)) :=
       sum_le_sum fun j _ => sum_le_sum fun k hk => by nlinarith [leaf1 j k hk, mul_nonneg hG (hmv (j+1,k))]
     have b2 : ∑ k ∈ reach g n J, (rest f (J,k) + price f n (J,k)) ≤
-        ∑ k ∈ reach g n J, ((16 + 6 * G) * mass v (J,k) + 3 * mass q (J,k)) :=
+        ∑ k ∈ reach g n J, ((16 + 20 * G) * mass v (J,k) + 3 * mass q (J,k)) :=
       sum_le_sum fun k hk => by nlinarith [leafJ k hk, hmv (J,k)]
     have b3 : ∑ k ∈ stops g n 0, (rest f (0,k) + price f n (0,k)) ≤
-        6 * s + ∑ k ∈ stops g n 0, ((16 + 6 * G) * mass v (0,k) + 3 * mass q (0,k)) := by
-      calc _ ≤ ∑ k ∈ stops g n 0, (6 * s + ((16 + 6 * G) * mass v (0,k) + 3 * mass q (0,k))) :=
+        6 * s + ∑ k ∈ stops g n 0, ((16 + 20 * G) * mass v (0,k) + 3 * mass q (0,k)) := by
+      calc _ ≤ ∑ k ∈ stops g n 0, (6 * s + ((16 + 20 * G) * mass v (0,k) + 3 * mass q (0,k))) :=
             sum_le_sum fun k hk => by nlinarith [leaf0 k hk, hmv (0,k), hmq (0,k), mul_nonneg hG (hmv (0,k))]
         _ ≤ _ := by
             rw [sum_add_distrib, sum_const, nsmul_eq_mul]
@@ -215,7 +227,7 @@ theorem point_tree (h : L2Dens f) (p : Part f g) (hn : 2 ≤ n) {G : ℝ} (hG : 
             have := mul_le_mul_of_nonneg_right this (show 0 ≤ 6 * s by linarith)
             linarith
     linarith
-  have e : leafSum g n J (fun i => (16 + 6 * G) * mass v i + 3 * mass q i) = (16 + 6 * G) * V + 3 * D := by
+  have e : leafSum g n J (fun i => (16 + 20 * G) * mass v i + 3 * mass q i) = (16 + 20 * G) * V + 3 * D := by
     rw [← hV, ← hD]; simp only [leafSum, sum_add_distrib, mul_add, mul_sum]; ring
   refine main.trans ?_
   rw [e]
