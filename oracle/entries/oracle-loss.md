@@ -243,6 +243,20 @@ For $\frac12+x$ we have $t=3^{1/3}$, and the ratio is $1.010$.
 
 The bound is sharp. Let $\sqrt f$ be a zigzag near $1$ whose slopes give $\theta$ the two values $a$ and $ta$, with probabilities $1-p$ and $p$. There is no bound without the condition on $\theta$: if $f$ is close to $1$ and $|f'|=M$ on a set of length $\varepsilon$ and $0$ elsewhere, the ratio is about $\varepsilon^{-2/3}$.
 
+![Equal bins against bins of free width.](equal-free.svg)
+
+*Panels 1 and 2 show one simulated sample from the density "strongly skewed" with the bins that have the least mean loss. All other numbers are computed from formulas, without simulation (**Paper**, [code](../sim/equal-free/ratio.py)). Panels 1, 2 and the circles in panel 4 use the exact mean loss. There the free bins have equal shares of $\int\theta$, and the best number of them. Panel 4 has the normal mixtures of Marron and Wand ([1992](https://doi.org/10.1214/aos/1176348653)).*
+
+The ratio does not change if $f$ is shifted or stretched, and the formulas hold on the whole line.
+
+* **One smooth peak: little to gain.** The normal density has $1.12$. Student's $t$ has between $1.10$ and $1.19$ for one or more degrees of freedom.
+* **Skewed: more.** The lognormal density with log-scale $0.5$, $1$, $1.5$ and $2$ has $1.27$, $1.82$, $3.2$ and $6.5$.
+* **Two scales: as much as one likes.** Take two normal peaks far apart, one $s$ times as narrow as the other and with the share $q$ of the observations. The ratio is
+$$1.12\,\frac{\bigl((1-q)^2+q^2s^3\bigr)^{1/3}}{(1-q)^{4/3}+q^{4/3}s}.$$
+  At the worst $q$ it is $1.35$, $2.0$, $3.2$ and $5.7$ for $s=3$, $10$, $30$ and $100$. The worst $q$ gets small, $0.19$ for $s=10$ and $0.03$ for $s=100$.
+
+Equal bins then need $(R^{1/3}/J)^{3/2}$ times as many observations for the same loss, to first order. This is $1.2$ for the normal density and $2.3$ for "strongly skewed". The limit can be far off: the "double claw" has peaks with $0.3$ percent of the observations each. No histogram sees them at $n=1000$, and the ratio is $0.99$ there and $2.4$ in the limit.
+
 ### 2. How many bins are needed
 
 **Theorem 2** (Lean, [`threshold_iff`](../lean/Threshold/Final.lean), [proof](../notes/threshold.md); short: [`bins_needed`](../lean/Survey/Edges.lean)). *Let $f$ not be uniform. Then*
