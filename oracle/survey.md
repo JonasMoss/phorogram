@@ -1,6 +1,6 @@
 # What can a histogram gain from its bins?
 
-*A first draft, written by AI agents. No human has read this. A second agent has [checked](reviews/survey-text-2.md) sections 4, 5, 7 and 8 against Lean, and the check of the rest is under way.
+*A first draft, written by AI agents. No human has read this. Other agents have checked it against Lean ([opening and sections 1, 2, 3 and 6](reviews/survey-text.md), [sections 4, 5, 7 and 8](reviews/survey-text-2.md)).
 The plan is in [CONSOLIDATION.md](../CONSOLIDATION.md#the-survey).*
 
 Draw a histogram of $n$ independent observations from a density $f$ on $[0,1]$. Its heights are fixed by the counts. Only the bins are free.
@@ -153,8 +153,8 @@ Simulations give $C\approx0.220$ (**Simulation**). Lean has $0.118<C<0.326$ ([`c
 *Idea.* Cut the axis into blocks of many natural lengths. In each block the problem is the one of section 1, a line plus Brownian motion. There the oracle looks for the partition with the least total of $\frac{h^3}{12}+\frac{(\Delta W)^2}h$.
 Distant blocks are nearly independent, so the cost per natural length settles at a mean value, and that is $C$.
 
-**Where does the gain come from?** From the noise. A fixed bin has to take the increment $\Delta W$ that it gets. The oracle puts its edges where increments are small, so that high and low counts cancel within bins. Still two thirds of its
-loss is noise and one third is bias, as for fixed bins (**Lean**, [`shares`](lean/Survey/Oracle.lean)).
+**Where does the gain come from?** From the noise. A fixed bin has to take the increment $\Delta W$ that it gets. The oracle puts its edges where increments are small, so that high and low counts cancel within bins. Still, in every rule that
+reaches this least loss to first order, two thirds of the loss is noise and one third is bias, as for fixed bins (**Lean**, [`shares`](lean/Survey/Oracle.lean)).
 
 **In observations.** A factor of $3.75$ in the loss is a factor of $3.75^{3/2}\approx7.3$ in the sample size.
 
@@ -200,7 +200,7 @@ least. An oracle with a list has to move *every* edge to the next allowed point,
 * *The best lists beat the best fixed partition by a fixed factor, for all large $n$, if and only if $b_n\ge cn^{1/3}$ for some $c>0$ and all large $n$.*
 * *They reach $C\int(f|f'|)^{2/3}$ in the limit if and only if $b_n/n^{1/3}\to\infty$.*
 
-So the oracle needs a real choice in every natural length, or at least in a fixed share of them. Changes of bin width have the same threshold, $n^{1/3}$ of them ([freedom](entries/freedom.md)).
+So the oracle needs a real choice in every natural length, or at least in a fixed share of them. Changes of bin width have the same threshold, $n^{1/3}$ of them (**Lean**, [`oracle_gap_iff`](lean/PseudoRegular/Critical.lean), see [freedom](entries/freedom.md)).
 The number of equal bins is a single choice, and [section 6](#6-picking-among-few) shows how little it gives.
 
 **Cuts that stay.** Let the truth build a tree. It starts with one bin, always makes the cut that lowers the true loss most, never takes a cut back, and stops where no cut helps.
@@ -432,7 +432,7 @@ For $\frac12+x$ this is $0.52$.
 | 100,000 | 26 | 16% | 19% |
 
 Both are in percent of $R^*$. The ratio of the two columns is still far from $\frac12$ at these sizes. And one can do better than AIC. For squared loss, fit a rough linear spline to the data first and take the number of bins whose
-histogram is closest to it. Under the conditions of Theorem 6.2, this is *the same* number that hindsight picks, with probability tending to one ([equal bins](entries/regular.md#rules-computed-from-the-sample)). The spline does not know the noise in the bins, so it does not lean the wrong way.
+histogram is closest to it. Under the conditions of Theorem 6.2, this is *the same* number that hindsight picks, with probability tending to one (**Lean**, [`exact_choice_unit_rate`](lean/RegularSecond/Other/Recovery.lean), see [equal bins](entries/regular.md#rules-computed-from-the-sample)). The spline does not know the noise in the bins, so it does not lean the wrong way.
 
 ### A fixed number of fitted bins
 
