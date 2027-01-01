@@ -213,6 +213,18 @@ So $J=\infty$ needs $f\notin L^2$ or infinite variation. Since $\int f^2\le\sup 
 $$n^{-(1+2b)/(1+a+2b)}.$$
 For $b=0$ this is the order of $M_n$, for example $n^{-1/2}$ for $\sin\frac1x$. For $b>0$ the order of $M_n$ is $n^{-1/(1+a-b)}$, which is larger. So Theorem 5 should fail for such waves. Perhaps one formula covers poles and waves, with the variance of $f$ over a natural length in place of $f^2$.
 
+**A rule with this rate, up to logarithms** (**Paper**, nobody has checked it. It is a short consequence of a known theorem). Take the estimate of [Reynaud-Bouret, Rivoirard and Tuleau-Malot (2011)](https://doi.org/10.1016/j.jspi.2010.05.017) with the Haar basis. It keeps the Haar coefficients that are larger than a threshold computed from the sample. Use their $c=2$, $c'=0$ and $\gamma>2$. Then for every $0<\beta<\frac12$ and $f=(1-\beta)x^{-\beta}$ on $(0,1]$ its mean loss is at most a constant times
+$$\Bigl(\frac{\log n}n\Bigr)^{2/3}\ \Bigl(\beta<\tfrac14\Bigr),\qquad\Bigl(\frac{\log n}n\Bigr)^{2/3}\log n\ \Bigl(\beta=\tfrac14\Bigr),\qquad\Bigl(\frac{\log n}n\Bigr)^{\frac{1-2\beta}{1-\beta}}\ \Bigl(\beta>\tfrac14\Bigr).$$
+So the sample is enough for the rate $M_n$ up to powers of $\log n$, without knowing $\beta$. The estimate is constant on dyadic pieces, but its heights need not be the counts over the lengths. So it need not be a histogram in our sense.
+
+*Proof.* Their Theorem 1 needs only $f\in L^2$. It bounds the mean loss by a constant times
+$$\sum_{2^j\le n^2}\sum_k\min\bigl(b_{jk}^2,\ t^2\sigma_{jk}^2\bigr)+\sum_{2^j>n^2}\sum_kb_{jk}^2+\frac{\log n}n,\qquad t^2=\frac{\log n}n.$$
+Here $b_{jk}$ is the coefficient of $f$ on the interval $[k2^{-j},(k+1)2^{-j})$. Its square is of order $2^{-j(1-2\beta)}(k+1)^{-2-2\beta}$, and $\sigma_{jk}^2$ is of order $2^{j\beta}(k+1)^{-\beta}$.
+
+* *Fine levels,* $2^{j(1-\beta)}>t^{-2}$. Here $\sum_kb_{jk}^2$ is of order $2^{-j(1-2\beta)}$. The sum over these $j$ is of order $t^{2(1-2\beta)/(1-\beta)}$. The levels with $2^j>n^2$ are among them for large $n$, since $\frac1{1-\beta}<2$.
+* *Middle levels.* The two terms are equal near $K_j=(t^{-2}2^{-j(1-\beta)})^{1/(2+\beta)}$, if this is below $2^j$. Then the sum over $k$ is of order $2^{-j(1-2\beta)}K_j^{-1-2\beta}$, a constant times $2^{j(4\beta-1)/(2+\beta)}$ for fixed $t$. So for $\beta>\frac14$ the finest of these levels decides, which gives the same as above. For $\beta<\frac14$ the coarsest decides. It has $2^j=t^{-2/3}$, which gives $t^{4/3}$. For $\beta=\frac14$ all levels give the same, and there are of order $\log n$ of them.
+* *Coarse levels,* $2^j<t^{-2/3}$. The sum is at most $t^2\sum_k\sigma_{jk}^2$, which is of order $t^22^j$. Together this is $O(t^{4/3})$. $\square$
+
 ### 5. Is this the largest class?
 
 **Paper**, [checked](../reviews/spaces-and-rates.md#the-largest-class).
@@ -237,7 +249,19 @@ Very slow. The theorem says nothing useful about sample sizes of interest at a s
 ## Open
 
 1. A rule for the tame densities with $J<\infty$ outside of $\mathcal F$, such as $x^{-1/4}/\log\frac1x$.
-2. A rule from the data with the rate $M_n$ for every tame density ([section 4](#4-the-rate-for-every-tame-density)). If it exists, does it also have the constant $\kappa$? Far from the pole the sample shows $a$ and $\beta$. But it shows the place of an interior pole only to within the width of the bins that matter. So the constant may be out of reach there.
+2. A histogram computed from the data with the rate $M_n$ for every tame density, without the logarithms of the [Haar estimate](#4-the-rate-for-every-tame-density). Does it also have the constant $\kappa$? Far from the pole the sample shows $a$ and $\beta$. But it shows the place of an interior pole only to within the width of the bins that matter. So the constant may be out of reach there.
 3. One formula for the rate at poles and at waves.
 4. The exact class for the best bins after the data, and for unbounded densities.
 5. Densities on the whole line with poles. For [bounded variation](attainment.md#5-tails-and-jumps) the limit holds there without a condition on the tails.
+
+## Earlier work
+
+The papers on the class and on the number $\frac23$ are in [which-densities](../explore/which-densities.md). Here are those on unbounded densities and the $L^2$ loss.
+
+* **The border $\frac14$ and the exponent at a pole are in [Birgé (2014)](https://doi.org/10.1007/s00440-013-0488-x)**, for a whole class (read in the [2013 version](https://arxiv.org/abs/0808.1416), pp. 1–23). He considers densities with smoothness $\alpha$ in $L^p$, which may be unbounded if $\alpha<\frac1p$. For every estimate the worst loss over such a class is at least of order $n^{-4\delta/(2\delta+1)}$, with $\delta=\alpha+\frac12-\frac1p$. This is slower than the usual rate if $\frac1p>\alpha+\frac1{2(\alpha+1)}$. Put $\alpha=1$. A pole $x^{-\beta}$ is in the class if $\beta\le\frac1p-1$. At equality the condition is $\beta>\frac14$, and the bound is $n^{-(1-2\beta)/(1-\beta)}$, as in our table. He writes that his upper bound does not match, and that he has "no idea about the true minimax rate". He also shows (pp. 3–4) why irregular bins and the $L^2$ loss go badly together at high peaks.
+* **Poles are an example in [Reynaud-Bouret and Rivoirard (2010)](https://doi.org/10.1214/08-EJS319)**, Proposition 2.1, for Poisson processes. They show that Haar thresholding has the loss $(\frac{\log n}n)^{(1-2\beta)/3}$ at $x^{-\beta}$. This is only an upper bound. Their Theorem 2.3 describes all $f\in L^1\cap L^2$ with a given rate, and a closer look at the sum in it gives the rates of section 4, as above.
+* **[Reynaud-Bouret, Rivoirard and Tuleau-Malot (2011)](https://doi.org/10.1016/j.jspi.2010.05.017)**, read on pp. 1–10 of the preprint, has the same for densities. Their rates for $p\le2$ assume that $f$ is bounded, and they cite Birgé for why some condition is needed.
+* **[Juditsky and Lambert-Lacroix (2004)](https://doi.org/10.3150/bj/1082380217)**, read on pp. 1–9, treat the whole line. Their densities have a bounded slope of some order, so they have no poles. The tails change the rate there, since it is the worst case over a class.
+* Not read yet: [Efromovich (2008)](https://doi.org/10.1214/009053607000000965) and [Goldenshluger and Lepski (2014)](https://doi.org/10.1007/s00440-013-0512-1).
+
+So the exponent is not new as a lower bound for a class. In these papers we have not found the integral $M_n$, the limits with $C$ and $\kappa$, or a statement about the best bins for a single density with a pole. This is not a full literature check.
