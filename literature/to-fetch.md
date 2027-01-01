@@ -20,7 +20,6 @@ The papers that mattered most for what we may call new have been read in their r
 |:--|:--|:--|
 | Yao and Au (1989), Sankhyā A 51, 370–381 | none | Limit laws at true jumps. No DOI found |
 | Kim and Van Ryzin (1975), *Uniform consistency of a histogram density estimator and modal estimation* | [doi](https://doi.org/10.1080/03610917508548363) | Data-based histograms |
-| DeVore and X. M. Yu (1991), *K-functional for Besov spaces*, J. Approx. Theory 67, 38–50 | none | May have the exact class for step functions with free cuts, by p. 460 of Hu, Kopotun and Yu (2000) |
 
 ## Exploration: rough densities
 

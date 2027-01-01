@@ -608,7 +608,7 @@ The rule knows nothing about $f$, not even which part applies. In the first part
 | Pruned tree | $n^{-2/3}$ | $n^{-2/3}\log n$ | $\bigl(\frac{\log n}n\bigr)^{(1-2\beta)/(1-\beta)}$ |
 | Oracle, equal bins | $n^{-(1-2\beta)/(2(1-\beta))}$ | $n^{-1/3}$ | $n^{-(1-2\beta)/(2(1-\beta))}$ |
 
-For $\beta\ge\frac14$ equal bins have half the exponent of free bins, even if their number is chosen with $f$ known. Near the pole they are too wide, and far from it too narrow.
+For $\beta\ge\frac14$ equal bins have half the exponent of free bins, even if their number is chosen with $f$ known. Near the pole they are too wide, and far from it too narrow. The logarithm in the last column comes from the floor $K\log n$ on the counts. For $\beta>\frac14$ the floor $K(1+\log Z_I)$ removes it, where $Z_I$ counts the intervals of the same length with at least $\frac14N_I$ observations (**Paper**, [Theorem 11 of the entry](entries/roughness.md#a-floor-by-the-crowd)). The idea is from Sart ([2026](https://hal.science/hal-05497989)).
 
 **Tails.** The loss needs no condition on them. For densities of bounded variation on the whole line both limits still hold (**Lean**, [`unbounded`](lean/Survey/Domains.lean)). The number of bins does. On $[0,1]$ it is of order $n^{2/3}$ ([section 7](#7-what-the-best-histogram-looks-like)), but in a heavy tail the best histogram puts bins around
 single observations.

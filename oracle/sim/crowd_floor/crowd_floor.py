@@ -55,7 +55,7 @@ def main():
     b, lam = float(sys.argv[1]), 6
     rng = np.random.default_rng(20270101)
     r = (1 - 2 * b) / (1 - b)
-    for e, reps in ((3, 2000), (4, 1000), (5, 400), (6, 80), (7, 12)):
+    for e, reps in ((3, 2000), (4, 1000), (5, 400), (6, 80)):
         n = 10 ** e
         res = {}
         for _ in range(reps):

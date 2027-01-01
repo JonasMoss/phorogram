@@ -6,29 +6,29 @@ The pruned tree of the entry cuts an interval only if it holds at least $K\log n
 
 **The rule.** Let $Z_I$ be the number of dyadic intervals with the length of $I$ and at least $\frac14N_I$ observations. An interval *may be cut* if $|I|\ge n^{-2}$ and
 $$N_I\ge K(1+\log Z_I).\tag{1}$$
-The rest is as before. Among the trees of intervals that may be cut, $\widehat T$ has the largest sum of gain minus price, and the price of $I$ is $\lambda\hat w_I$ with $\hat w_I=\frac{N_I}{n^2|I|}$. Since $Z_I\le\frac{4n}{N_I}$, this floor is never above $K(1+\log4n)$. Fix $K\ge100$ and then $\lambda$ large enough, as a function of $K$.
+The rest is as before. Among the trees of intervals that may be cut, $\widehat T$ has the largest sum of gain minus price, and the price of $I$ is $\lambda\hat w_I$ with $\hat w_I=\frac{N_I}{n^2|I|}$. Since $Z_I\le\frac{4n}{N_I}$ if $N_I\ge1$, this floor is never above $K(1+\log4n)$. Fix $K\ge100$ and then $\lambda$ large enough, as a function of $K$.
 
-**The densities.** Let $\frac14<\beta<\frac12$. Let $E\subset[0,1]$ be finite, with $0,1\in E$, and let $x$ be the distance to $E$. Each side of a point of $E$ is *strong* or *weak*.
+**The densities.** Let $\frac14<\beta<\frac12$. Let $E\subset[0,1]$ be finite, with $0,1\in E$, and let $x$ be the distance to $E$. Let $f$ be locally absolutely continuous on $[0,1]\setminus E$. Each side of a point of $E$ is *strong* or *weak*.
 
-* On every side $f\le Cx^{-\beta}$ and $f$ is locally absolutely continuous with $|f'|\le Cx^{-\beta-1}$ near the point. Elsewhere $f$ and $f'$ are bounded.
-* On a strong side also $f\ge cx^{-\beta}$ near the point. On a weak side the two upper bounds hold with some $\beta'<\beta$ in place of $\beta$.
+* On every side $f\le Cx^{-\beta}$ and $|f'|\le Cx^{-\beta-1}$ near the point. Elsewhere $f$ and $f'$ are bounded.
+* On a strong side also $f\ge cx^{-\beta}$ near the point. On a weak side the two upper bounds hold with $\beta'$ in place of $\beta$, for one $\beta'\in(0,\beta)$ that serves all weak sides.
 * If a point $p$ has exactly one strong side, then $|p-e|\ge c2^{-j}$ for all $j$ and all multiples $e\ne p$ of $2^{-j}$. Every rational $p$ has this.
 
-This covers every density in $L^2$ given by a formula with powers and algebraic operations, if its strongest pole has an order $\beta>\frac14$, and if it is at a rational place or has this order on both sides. A jump, a zero or a bounded peak is weak with any $\beta'>0$, if $x|f'(x)|$ is bounded there.
+This covers every density in $L^2$ given by a formula with powers (constant exponents) and algebraic operations, if its largest pole order is $\beta>\frac14$, and if each pole of this order is at a rational place or has it on both sides. A jump, a zero or a bounded peak is weak with any $\beta'>0$, if $x|f'(x)|$ is bounded there.
 
-**Theorem** (**Paper**, written by an AI agent, not yet checked by a second one). *For these densities the rule has*
+**Theorem** (**Paper**, [checked](../reviews/roughness.md#the-crowd-floor) by a second AI agent). *For these densities the rule has*
 $$\mathbb EL\le Cn^{-\frac{1-2\beta}{1-\beta}},$$
 *where $C$ depends on $f,K,\lambda$ and not on $n$.* If there is a strong side and $f$ is tame, then this is the order of the best bins ([Theorem 5](../entries/roughness.md#4-the-rate-for-every-tame-density)), so the rule loses only a constant factor.
 
-The condition on one-sided poles is about dyadic intervals. Suppose that $f$ is small to the left of $p$, and that $p$ lies just left of a coarse dyadic point. Then the pole sits at the right end of long intervals which hold few observations, and look like many others.
+The condition on one-sided poles is about dyadic intervals. Suppose that $f$ is small to the left of $p$, and that $p$ lies just left of a coarse dyadic point. Then the pole sits at the right end of long intervals which hold few observations, and look like many others. We do not know if the rate fails then.
 
 ## Proof
 
 **Notation.** $C$ and $c$ are positive constants that do not depend on $n$, and may change. Put
 $$h=n^{-1/(1-\beta)},\qquad\text{so}\qquad nh^{1-\beta}=1,\qquad R=n^{-\frac{1-2\beta}{1-\beta}}=h^{1-2\beta}=\frac{h^{-\beta}}n=\frac1{n^2h}.$$
-$\mu_I=nP(I)$ is the expected count, and $w_I=\frac{\mu_I}{n^2|I|}$. Let $b_I$ be the Haar coefficients of $f$, $\xi_I=\hat b_I-b_I$ and $\mathbb E\xi_I^2\le w_I$. We use (5) and (6) of the entry. Also
-$$b_I^2\le\mu_Iw_I,\qquad\xi_I^2\le\frac{\max(N_I,\mu_I)^2}{n^2|I|},\tag{2}$$
-since $|b_I|\le P(I)|I|^{-1/2}$ and likewise for $\hat b_I$, and both are differences of nonnegative parts.
+$\mu_I=nP(I)$ is the expected count, and $w_I=\frac{\mu_I}{n^2|I|}$. Let $b_I$ be the Haar coefficients of $f$, $\xi_I=\hat b_I-b_I$ and $\mathbb E\xi_I^2\le w_I$. We use the identity for the loss, (5) of the entry, and the identity for the noise, (6) of the entry. The numbers (1) to (7) below are those of this note. Also
+$$b_I^2\le\mu_Iw_I,\qquad\xi_I^2\le\frac{4\max(N_I,\mu_I)^2}{n^2|I|},\tag{2}$$
+since $|b_I|\le P(I)|I|^{-1/2}$ and $|\hat b_I|\le\frac{N_I}{n|I|^{1/2}}$.
 
 ### Step 1. Comparison with a tree
 
@@ -50,7 +50,7 @@ where the last sum is over all $A$ that may be cut and are not honest.
 $$w_I=\frac{|I|\bar f_I^2}{\mu_I}\le\frac{16}K|I|(\bar f_I-\bar f_J)^2.$$
 Let $S(J)$ be the intervals inside $J$ that contain a new root below $J$ properly, or the empty set if there is none. They are a tree with root $J$, the new roots are among its leaves, and for different $J$ these trees are disjoint. So
 $$\sum_I|I|(\bar f_I-\bar f_J)^2\le\sum_{H\in S(J)}b_H^2,\qquad\text{and all new roots together have}\quad\sum w_I\le\frac{16}K\sum_{H\notin T}b_H^2.$$
-No number of levels appears here. The first roots are the leaves of $T$, with $\sum w=\frac1n+\sum_Tw_I$ by (6).
+No number of levels appears here. The first roots are the leaves of $T$, with $\sum w=\frac1n+\sum_Tw_I$ by (6) of the entry.
 
 **One tree of honest intervals.** For $I$ in $C(J)$ let $Y_I$ be the largest value of $\sum_{H\in S}(5\xi_H^2-\frac\lambda2w_H)$, over the empty set and over all trees $S\subset C(J)$ with root $I$ whose intervals are honest and have at least $K$ observations. Then
 $$\mathbb EY_I\le Cw_I,\qquad\mathbb E[Y_I\mid\mathcal N]\le Cw_I(1+\mu_I)\ \text{ if $I$ is honest,}\tag{5}$$
@@ -115,9 +115,9 @@ since $2\beta>\frac12$. If $x_Q<|Q|$, then $|Q|<\ell(|Q|)$, so $|Q|\le Ch$. Thes
 
 (b) *Let $x_0>0$ be small. If $A$ and $n$ are large, then every $I\in T_0$ that meets a strong side within distance $x_0$ of its point is good.* Let $L=|I|$, $X=\max(x_I,L)$ and let $c,C$ not depend on $A$ here.
 
-* *The mass.* $\mu_I\ge cnLX^{-\beta}$. This is clear if $x_I\ge L$. Otherwise $I$ is near a point $p$ with a strong side. If a fixed share of $I$ is on a strong side, the bound holds. This is so if $p\notin I$, or if both sides are strong, or if $p$ is a multiple of $2^{-j}$, $2^{-j}=L$. In the remaining case the end $e$ of $I$ on the strong side has $|p-e|\ge cL$ by the condition on $p$.
+* *The mass.* $\mu_I\ge cnLX^{-\beta}$. (If $L>x_0$, this only says $\mu_I\ge cn$, by the same cases.) This is clear if $x_I\ge L$. Otherwise $I$ is near a point $p$ with a strong side. If a fixed share of $I$ is on a strong side, the bound holds. This is so if $p\notin I$, or if both sides are strong, or if $p$ is a multiple of $2^{-j}$, $2^{-j}=L$. In the remaining case the end $e$ of $I$ on the strong side has $|p-e|\ge cL$ by the condition on $p$.
 * *It is large.* If $x_I\ge L$, then $L\ge\ell(X)\ge Ah^{1/4}X^{3/4}$, and $nh^{1-\beta}=1$, so $\mu_I\ge cA(X/h)^{3/4-\beta}$. If $x_I<L$, then $X=L\ge Ah$, and $\mu_I\ge c(X/h)^{1-\beta}\ge cA^{1/4}(X/h)^{3/4-\beta}$. As $\beta<\frac12$ and $X\ge h$, in both cases $\mu_I\ge cA^{1/4}(X/h)^{1/4}$.
-* *The crowd, if $X\le n^{-1/2}$.* An interval at distance $y\ge X$ on a strong side has $\mu\le C\mu_I(X/y)^\beta$, and on a weak side or elsewhere $\mu\le C\mu_IX^{\beta-\beta'}$ for all $y\ge X$. Let $m=\frac18\mu_I$. We have $\mathbb P(N\ge m)\le(e\mu/m)^m$. On strong sides the sum over the intervals is at most $C\frac XL+\sum_{i>CX/L}(C(\frac X{iL})^\beta)^m\le C\frac XL$, since $\beta m\ge2$. Elsewhere there are at most $\frac1L\le n^2$ intervals, and each has at most $(Cn^{-(\beta-\beta')/2})^m$. This is below $n^{-2}$ if $m$ is large enough, and it is if $A$ is large. So $z_I\le C\frac XL+1\le C\frac Xh$, and $16K(1+\log^+z_I)\le CK(1+\log\frac Xh)\le\mu_I$ for large $A$.
+* *The crowd, if $X\le n^{-1/2}$.* An interval at distance $y\ge X$ on a strong side has $\mu\le C\mu_I(X/y)^\beta$, and on a weak side or elsewhere $\mu\le C\mu_IX^{\beta-\beta'}$ for all $y\ge X$. Let $m=\frac18\mu_I$. We have $\mathbb P(N\ge m)\le(e\mu/m)^m$. The intervals at distance less than $X$ from $E$, on any side, number at most $C\frac XL$. With those on strong sides the sum is at most $C\frac XL+\sum_{i>CX/L}(C(\frac X{iL})^\beta)^m\le C\frac XL$, since $\beta m\ge2$. Elsewhere there are at most $\frac1L\le n^2$ intervals, and each has at most $(Cn^{-(\beta-\beta')/2})^m$. This is below $n^{-2}$ if $m$ is large enough, and it is if $A$ is large. So $z_I\le C\frac XL+1\le C\frac Xh$, and $16K(1+\log^+z_I)\le CK(1+\log\frac Xh)\le\mu_I$ for large $A$.
 * *The crowd, if $X>n^{-1/2}$.* Then $X/h\ge n^{1/2}$, as $h\le n^{-1}$. So $\mu_I$ is above a power of $n$, and $\log^+z_I\le2\log n$.
 
 (c) *The other intervals cost little:* for every constant $C_2$ and disjoint $I$ that do not meet a strong side within $x_0$ of its point, with $\mu_I\le C_2\log n$, we have $\sum_I\int_I(f-\bar f_I)^2\le CR$. Outside the strong parts $f\le Cx^{-\beta'}$ and $|f'|\le Cx^{-\beta'-1}$. Let $\delta=n^{-1/(1-\beta')}$, and let $f_1=f$ where $x\ge\delta$ and $f_1=0$ elsewhere. Then $f_1$ has total variation at most $C\delta^{-\beta'}$ outside the strong parts. With $v_I$ for its variation on $I$ and $a_I=\inf_If_1$
@@ -133,4 +133,4 @@ $$\sum_{I\notin T}b_I^2\le\sum_{I\notin T_0}b_I^2+\sum_{I\text{ largest in }T_0\
 * The $I$ with $\mu_I<C_2\log n$ that do not meet a strong side near its point are inside the largest such intervals. By (c) they add at most $CR$.
 * Let $\mu_I<C_2\log n$, and let $I$ meet a strong side near its point. All $H\supseteq I$ do too. By the bound for the mass in (b) and $\mu_I\le Cn|I|\max(x_I,|I|)^{-\beta}$ we have $\mu_H\ge c(\frac{|H|}{|I|})^{1-\beta}\mu_I$, because $\max(x_H,|H|)\le\frac{|H|}{|I|}\max(x_I,|I|)$. So the sum over $H$ is at most $Ce^{-c_2\mu_I}$. By (2) these $I$ add at most $C\sum\mu_Ie^{-c_2\mu_I}w_I\le C\sum_{T}w_I\le CR$.
 
-So all terms in (7) are at most $CR$. $\square$
+So for large $n$ all terms in (7) are at most $CR$. For bounded $n$ use (7) with $T=\varnothing$. $\square$
