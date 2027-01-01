@@ -1,7 +1,7 @@
 # Referee report on the tail order criterion
 
 Report on [tail-order-criterion.md](../notes/tail-order-criterion.md), read against the [draft](../note/count-growth.tex), [compact-h1-counts.md](../notes/compact-h1-counts.md),
-[count-almost-sure.md](../notes/count-almost-sure.md) and [general-densities.md](../notes/general-densities.md) ([G]). Notation as in the note.
+[count-almost-sure.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/count-almost-sure.md) and [general-densities.md](../notes/general-densities.md) ([G]). Notation as in the note.
 
 ## Verdict
 

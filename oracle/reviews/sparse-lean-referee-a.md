@@ -2,7 +2,7 @@
 
 This report was written by an AI agent. It did not write the note.
 
-Scope: sections 1, 2 and 3 of [sparse-lean.md](../notes/sparse-lean.md), and `DetGoal` with its definitions in [SparseInterface.lean](../lean/TameBins/SparseInterface.lean). I redid every step by hand. I also ran numerical tests, listed below. Sections 4 to 6 are not covered. I used P2 only for the question whether the hypotheses can hold together.
+Scope: sections 1, 2 and 3 of [sparse-lean.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/sparse-lean.md), and `DetGoal` with its definitions in [SparseInterface.lean](../lean/TameBins/SparseInterface.lean). I redid every step by hand. I also ran numerical tests, listed below. Sections 4 to 6 are not covered. I used P2 only for the question whether the hypotheses can hold together.
 
 ## Verdict
 

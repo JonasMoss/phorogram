@@ -1,6 +1,6 @@
 # Referee report: section 10 of clt-lean.md and variance-limit-lean.md
 
-Scope: sections 10.1 to 10.5 of [clt-lean.md](../notes/clt-lean.md) and all of [variance-limit-lean.md](../notes/variance-limit-lean.md) (called the plan). I read the definitions and statements of the Lean theorems that are used. I built nothing. Files `Limit*.lean` were being written while I read. I looked at their statements only.
+Scope: sections 10.1 to 10.5 of [clt-lean.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/clt-lean.md) and all of [variance-limit-lean.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/variance-limit-lean.md) (called the plan). I read the definitions and statements of the Lean theorems that are used. I built nothing. Files `Limit*.lean` were being written while I read. I looked at their statements only.
 
 **Outcome.** I found no gap that stops the proof. Step 3 of 10.3 is correct, and the statement of `winFit_chain` is true. Section 2 has a full proof with all constants. A shorter statement is enough for the plan (section 3). It needs no chain $\pi$. The six changes of the plan are correct. Three small points in the text need a correction (section 5).
 

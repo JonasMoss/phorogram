@@ -142,7 +142,8 @@ structure Slow (f : ℝ → ℝ) (I : Set ℝ) : Prop where
 /-- `λ(x) = x n f(x)`, of the order of the number of observations between `x` and `2x`. -/
 def lam (f : ℝ → ℝ) (n : ℕ) (x : ℝ) : ℝ := x * (n * f x)
 
-/-- **The knot in a sparse block** (Lemma 8 of `oracle/notes/tame-cuts.md`). In the block `[x₁,x₂]`
+/-- **The knot in a sparse block** (Lemma 6 of
+`oracle/notes/tame-variance-soft.md`). In the block `[x₁,x₂]`
 `λ ≤ L`. It has one observation `τ`, with at least the mass `G` between `x₁` and `τ`, and
 `x₂ ≥ A τ`. The guards say that there are not too many observations in any interval next to the
 block. Then `τ` is a knot of every best list over the block, with the count to the right. -/
@@ -383,7 +384,7 @@ def ArmMove : Prop := ∀ (f : ℝ → ℝ) (D : Set ℝ) (e : End) (J : ℤ) (�
 
 /-! ## Exactly `n` observations -/
 
-/-- **No bin over a pole** (Lemma 7 of `oracle/notes/tame-cuts.md`, repaired). All best histograms
+/-- **No bin over a pole** (Lemma 7 of `oracle/notes/tame-variance-soft.md`). All best histograms
 have a knot between the pole and `2^i`, whatever `f` is outside of the arm. -/
 def PoleKnot : Prop := ∃ B : ℝ, 0 < B ∧ ∀ᶠ n : ℕ in atTop, ∀ (f : ℝ → ℝ) (i J : ℤ), Density f →
   Slow f (Kind.pole.arm J) → Tip B f n i J .pole → ∃ Bad : Set (Fin n → ℝ), MeasurableSet Bad ∧

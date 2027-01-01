@@ -3,7 +3,7 @@ public import RegularSecond.AIC.LogAway
 public import Information.Concentration
 
 /-! # The training contrast exceeds its mean minus a small amount
-See oracle/notes/regular-ranking.md section 15.15. -/
+See oracle/notes/regular-ranking.md section 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise OracleCount.RegularSecond.Upper
 noncomputable section

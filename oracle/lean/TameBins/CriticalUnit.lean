@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-!
 # The contents law at index 3/2: statements on the unit interval
 
-The written proof is `oracle/notes/contents-high.md`, section 3. The statements are uniform in the
+See `oracle/notes/contents-proof.md`, section 8. The statements are uniform in the
 density: the constants come before it.
 -/
 

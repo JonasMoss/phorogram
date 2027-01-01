@@ -7,7 +7,7 @@ import Mathlib.Tactic
 /-!
 # The knot in a sparse block
 
-`sparseKnot : SparseKnot`, Lemma 8 of `oracle/notes/tame-cuts.md`. Suppose that a best list has no knot
+`sparseKnot : SparseKnot`, Lemma 6 of `oracle/notes/tame-variance-soft.md`. Suppose that a best list has no knot
 just beyond the only observation `τ` of the block. If the last knot `l` before `τ` is far from `τ`, a
 cut at `τ` lowers the cost (`Block.cut`). If it is close, all knots between a place `w`, with the mass
 `G/2` between `w` and `τ`, and `τ` are replaced by `w` and `τ` (`Block.swap`). Both are finite

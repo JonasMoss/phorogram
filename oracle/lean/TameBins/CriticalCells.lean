@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-!
 # The law in a far cell, from cheap cuts at its ends
 
-Block G of `oracle/notes/contents-high.md`. `cell_of` proves `CellGoal` from the window law
+Lemma U in section 8 of `oracle/notes/contents-proof.md`. `cell_of` proves `CellGoal` from the window law
 (`WindowCut`), the cuts on an arm (`CutArm`), the bins at a pole (`NoCross`) and the limit shape of
 a cell (`CellShape`). The number of observations in a cell is compared with `ψ` by `CellShape` alone:
 the scaled density is close to the limit shape at the two ends of the cell.

@@ -2,7 +2,7 @@
 
 # Referee report A on `contents-proof.md`: sections 0, 1 and 2
 
-This agent did not write the note. Scope: sections 0 to 2 of [contents-proof.md](../notes/contents-proof.md). Sections 3 to 7 were read only to see which statements are used there.
+This agent did not write the note. Scope: sections 0 to 2 of [contents-proof.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/contents-proof.md). Sections 3 to 7 were read only to see which statements are used there.
 
 ## Verdict
 

@@ -55,7 +55,7 @@ This is the claim of (Q2). For a part of a longer histogram add 2 for the bins t
 
 ## 2. `ArmSmall`
 
-**The first form of `SmallArm`, with $E$ a function of the data in $O$, is false.** I found this independently of section 12 of [tame-cuts.md](../notes/tame-cuts.md). For $O=U$ there is a short proof. Let $D=[0,1]$, $f=1+\epsilon(x-\frac12)$, and let $U$ have mass of $f$ on both sides. Keep the data in $U$, and move $x_0n$ observations from the right of $U$ to the left. The histogram with the single bin $[0,1]$ has the cost $-n^2$. A histogram with a knot $\kappa\in U$ has $|W(0,\kappa)|\approx x_0n$, so by Cauchy and Schwarz it costs at least
+**The first form of `SmallArm`, with $E$ a function of the data in $O$, is false.** I found this independently of section 12 of [tame-cuts.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/tame-cuts.md). For $O=U$ there is a short proof. Let $D=[0,1]$, $f=1+\epsilon(x-\frac12)$, and let $U$ have mass of $f$ on both sides. Keep the data in $U$, and move $x_0n$ observations from the right of $U$ to the left. The histogram with the single bin $[0,1]$ has the cost $-n^2$. A histogram with a knot $\kappa\in U$ has $|W(0,\kappa)|\approx x_0n$, so by Cauchy and Schwarz it costs at least
 $$
 W(0,\kappa)^2\Bigl(\frac1\kappa+\frac1{1-\kappa}\Bigr)-n^2\int f^2\ \ge\ 4x_0^2n^2(1-o(1))-n^2\Bigl(1+\frac{\epsilon^2}{12}\Bigr).
 $$

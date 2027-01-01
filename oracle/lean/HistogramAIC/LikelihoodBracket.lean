@@ -3,7 +3,7 @@ public import HistogramAIC.LikelihoodBoundary
 import Mathlib.Tactic
 
 /-! Endpoint tests for histogram prices.
-See oracle/notes/likelihood-count.md, "Bracketing histogram prices in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open Set MeasureTheory
 noncomputable section
 @[expose] public section

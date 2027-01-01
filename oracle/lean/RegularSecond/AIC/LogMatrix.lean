@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogRatio
 
 /-! # Matrix of the white-noise likelihood quadratic
-See oracle/notes/regular-ranking.md sections 13.3 and 15.6. -/
+See oracle/notes/regular-ranking.md sections 13.3 and 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise
 open scoped Topology

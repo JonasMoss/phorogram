@@ -105,7 +105,6 @@ So (T) is needed only for the upper bound and the limit. In particular $I(f)=\in
 | Lower bound $c_*I(f)$ | **none, every density on $\mathbb R$** | Refereed | [lower-bound-referee.md](../reviews/lower-bound-referee.md) |
 | Limit in $L^1$ | bounded interval, piecewise $C^1$, $\inf f>0$ | Refereed, repairs reread | [mean-constant.md](mean-constant.md) |
 | Limit in $L^1$ | $C^1$ near almost every point with $f\lvert f'\rvert>0$ | Refereed, given the line above | general-densities.md, section 9 |
-| Limit almost surely and in $L^1$ | $H^1$ on a bounded interval | [Refereed](../reviews/almost-sure-referee.md) | [count-almost-sure.md](count-almost-sure.md) |
 | Limit almost surely | $H^1[0,1]$ | Lean | [AlmostSure](../lean/AlmostSure/FinalMain.lean) |
 | Limit in probability | $H^1(\mathbb R)$ or $H^1[0,\infty)$, monotone far out, $\mathbb E\lvert X\rvert^\delta<\infty$ | Lean | [LineCount](../lean/LineCount.lean) |
 | **Theorem A as stated**, in every $L^p$ | none | [**Refereed**](../reviews/limit-referee-a.md), repairs reread | [limit-theorem.md](limit-theorem.md) |
@@ -201,13 +200,13 @@ Status: the bound, the law and both asymptotic formulas are in Lean, the moments
 
 | Density | Result | Status | Source |
 |---|---|---|---|
-| Tame in the standard sense | $(m^+-m^-)/\sqrt n\Rightarrow\sum_k\sqrt{p_k}R_k$, one Rayleigh term for each flat piece of probability $p_k$ | Refereed: [light tails](../reviews/count-gap-referee.md), repairs not reread, [very heavy tails](../reviews/count-gap-tame-referee.md), [poles](../reviews/unbounded-gap-referee.md) | [count-gap.md](count-gap.md) |
+| Tame, in a structure where definable functions of one variable are analytic off finitely many points | $(m^+-m^-)/\sqrt n\Rightarrow\sum_k\sqrt{p_k}R_k$, one Rayleigh term for each flat piece of probability $p_k$. Tails and poles allowed | **Lean**, [`gapLaw_tame`](../lean/TameBins/GapAll.lean) | [gap-lean.md](gap-lean.md). First written proof: [count-gap.md](count-gap.md) |
 | Positive, $C^2$ and strictly monotone on $[0,1]$ | the best histogram is unique with probability at least $1-Ce^{-cn^{1/6}}$ | Lean | [gap-smooth.md](gap-smooth.md) |
 | Positive and $C^2$ on $[0,1]$, finitely many local extrema of finite order, strictly monotone between them | $\mathbb E(m^+-m^-)\le n^{1/2-\varepsilon}$ for some $\varepsilon>0$ and all large $n$ | Lean | same |
 | Continuous on $(0,1)$ with $r$ turning points | at most $r$ free cuts, almost surely for every $n$ | Lean | [free-cuts.md](free-cuts.md) |
 | $1+\kappa\cos(2\pi nx)$, $0<\kappa<\frac12$ | $(m^-,m^+)$ has the law of the uniform density | Lean | same |
 | One $f\le3$ that equals a positive constant on no interval | $\mathbb E(m^+-m^-)\ge C\sqrt n$ for every $C$ and infinitely many $n$ | Lean | [notched-density.md](notched-density.md) |
-| One $f\in C^\infty[0,1]$, close to $1$, constant on no interval | $(m^+-m^-)/\sqrt n\to\infty$ in probability along a sequence of $n$ | [Written](../reviews/free-cuts-theorem8.md), read once more | [free-cuts.md](free-cuts.md), Theorem 8 |
+| One $f\in C^\infty[0,1]$, close to $1$, constant on no interval | $(m^+-m^-)/\sqrt n\to\infty$ in probability along a sequence of $n$ | Lean, `smoothLargeGap` | [smooth-gap-lean.md](smooth-gap-lean.md), also [free-cuts.md](free-cuts.md), Theorem 8 |
 
 ## E. Why a tail condition is needed
 

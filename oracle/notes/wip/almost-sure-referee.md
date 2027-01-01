@@ -118,7 +118,7 @@
   ## Not checked
   
   * The proofs inside the Lean library. I read statements, plus the proofs of `thin_majorant`, `exists_good` and the completion lemmas. I ran no Lean, so I did not confirm that the statement in section 1 elaborates.
-  * Section 10 and `count-almost-sure.md`, `attainment.md`, the rejected routes, and the remarks on cross-validation beyond the existence of `cvSpline_risk`.
+  * Section 10 and an older note, now deleted, `attainment.md`, the rejected routes, and the remarks on cross-validation beyond the existence of `cvSpline_risk`.
   * The line estimates in section 11.
   
   

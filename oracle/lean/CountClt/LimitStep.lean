@@ -6,7 +6,7 @@ import Mathlib.Tactic
 
 /-! # One step from a partition to the mesh
 
-Sections 4.2 to 4.4 of `oracle/notes/variance-limit-lean.md`. Both ends of the window are knots of
+Step 3 of section 10.3 of `oracle/notes/clt-lean.md`. Both ends of the window are knots of
 the partition B. A step goes from a knot s to a knot t. All knots between them lie within ρ of s or
 of t. The statements are for one sample. -/
 

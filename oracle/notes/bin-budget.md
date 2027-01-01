@@ -196,22 +196,7 @@ Indeed, for $A>1$ with $As\le1$ we have $(A-1)sP'(s)\ge P(As)-P(s)\ge(cA^{5/6}-C
 
 Since $P'(0+)=\infty$ and $\{f'\ne0\}$ has positive measure, also $G^{*\prime}(0+)=\infty$. So the maximizers of $G^*(t)-\lambda t$ are positive, and $G(\lambda)>G(\infty)$ for every $\lambda$. This is a second proof of the threshold in [threshold.md](threshold.md), part (b).
 
-### Which proof for Lean
-
-**Lower bound.** Two proofs.
-
-* *(A) New observations in a cell.* The proof above. It needs one cell at a time, one fixed event for a multinomial vector, the visited cells (`curve_cells_all`, in Lean) and the tube (`ups_lower`, `unit_shift`, `grid_sum`, in Lean).
-* *(B) Windows.* This is the proof in [tolerance.md](tolerance.md). Let a block of unit length be divided into windows of length $w$. For all curves of bounded energy at once, a fixed share of the windows that meet the tube has the up and down pattern. So $\text{cost}(\pi)+s|\pi|\ge\text{opt}+\sum\min(s,cw^3)$ over these windows. The words "at once" need an entropy bound over curves (Lemma 2 there), and also a lower bound for the mass of a tube on every scale. Neither is in Lean in the needed form.
-
-(A) is shorter, because the conditional probability in step 2 is for one partition that is fixed by the data outside the cell. No union over curves is needed there. The uniform statements it needs are in Lean. I estimate about 850 lines for (A) and 1200 or more for (B).
-
-**Upper bound.** Three proofs.
-
-* *(A) Thin out the knots.* The proof above. About 150 lines, since `curve_cells_all` and `pos_knots` are in Lean.
-* *(B) Regular knots and a union over chains.* The optimal chain satisfies the first-order conditions, so its curve is $C^{1,1}$ and can be approximated by few pieces. Then a union bound over the pieces gives the number of visited windows. This is self-contained, but about 700 to 900 lines.
-* *(C) Time near the curve* (`near_time_majorant`). This bounds the time that $|g_B|$ is small, for all curves. The fluctuation in the worst cells costs a factor $\sqrt{\log(1/s)}$. So it does not give the exact power.
-
-Choose (A) in both cases.
+**Two other routes, not used.** For the upper bound, the time near the curve (`near_time_majorant`) loses a factor $\sqrt{\log(1/s)}$, because the fluctuation in the worst cells enters. So it does not give the exact power. For the lower bound, the windows of [tolerance.md](tolerance.md) need an entropy bound over curves, and a lower bound for the mass of a tube on every scale. The proof above fixes the partition by the data outside the cell and needs neither.
 
 ## 6. Large and small budgets (4), (5)
 
@@ -310,58 +295,6 @@ The least detailed place is the mean limit in (1). It refers to the old proof an
 * *Lower bound in (3).* It uses only that $P$ is continuous at $0$, not the upper bound.
 * *Upper bound in (3).* Among the partitions made by merging inside cells take one with the fewest bins.
 * *Proposition 8.* Each bin gets the price of its left end. So the count on $[u,v)$ is exact and the two edge blocks need no argument.
-
-## 10. Plan for Lean (done)
-
-The order below gives a result after each stage. Risk is about surprises, not length.
-
-**Stage A. The priced constant and (1).**
-
-| | Lemma | From | Lines | Risk |
-|---|---|---|--:|---|
-| A1 | `priceRisk`, `priceP`; subadditive, refinement, widening, `priceP_mul_le`, near the infimum, scaling | copies of SharpRisk/Model, Constant with $+t$ | 250 | low |
-| A2 | `priceP` concave, monotone, continuous at 0; the two bounds of Lemma 1(b) | new | 120 | low |
-| A3 | Block limit and upper bound with price | SharpRisk/BlockLimit, Average, UpperBound | 200 | low |
-| A4 | Comparison with price: chain steps against knots | SharpRisk/Compare, Ends, LowerBound | 350 | medium |
-| A5 | `priced_tendsto`: mean and Sure | `pin_concentrate`, `pin_paste`, `pin_cut` | 120 | low |
-
-If the old lemmas are generalized with a parameter $t$ instead of copied, A1, A3 and A4 become shorter, but finished files change.
-
-**Stage B. The budget limit (2).**
-
-| | Lemma | From | Lines | Risk |
-|---|---|---|--:|---|
-| B1 | $G^*$ finite, concave, continuous; growth $t^{2/3}$ | A2 | 100 | low |
-| B2 | Lemma 3, `HasDerivAt` for $t>0$ | `level_slope` in GridGeneral/BestBudget has the level sets, and `budget_cont` there is a model; countably many corners of a concave function | 130 | low |
-| B3 | (4.1), count of a near minimizer, both cases | A5 | 120 | low |
-| B4 | `budget_tendsto`: Sure and in the mean; $G$ convex, continuous | | 120 | low |
-
-**Stage C. Small prices, upper bound.**
-
-| | Lemma | From | Lines | Risk |
-|---|---|---|--:|---|
-| C1 | Merging costs at most $(q-p)^3/12$ | histogram algebra, compare the lemmas on merges in the repository | 80 | low |
-| C2 | Thin partition: two knots per cell | `Finset` of first and last knots | 120 | medium |
-| C3 | $G^*(t)-G^*(0)\le Kt^{5/6}$ for $f_0$, then $P$ | `curve_cells_all`, `pos_knots`, `density_h1`, A5 | 100 | low |
-
-After stage C one has the upper bounds of (4) and all of (5).
-
-**Stage D. Small prices, lower bound.**
-
-| | Lemma | From | Lines | Risk |
-|---|---|---|--:|---|
-| D1 | Lemma 6, all levels at once, then the sum over levels | `ups_lower`, `unit_shift`, `grid_sum`; model: Threshold/QuietSum | 180 | medium |
-| D2 | Escapes, at most $4V+2$ | `curve_cells_all`, `HasEnergyOn.add_const` | 120 | medium |
-| D3 | Split gain and the partition with three more knots | Lemma 5; compare SharpCount/ContactGain | 120 | medium |
-| D4 | The six-point event has probability at least $p_0$, given $N$ | central limit theorem for cell counts | 120 | medium |
-| D5 | Step 2: the value without the data of a cell, the conditional probability, measurability of $\Phi^j$ | new. A sample as an outside part, a number and an inside part | 200 | **high** |
-| D6 | Steps 1 and 4, conclusion for $P$ | | 100 | low |
-
-**Stage E. Consequences.** Lemma 7, both bounds of (4), the case $Q=\infty$, sufficient conditions, (5): 200 lines, low risk. The tent example: 120 lines, medium risk, since infinite sums of tents are awkward. Proposition 8: 200 lines, medium risk. It can wait.
-
-The sum is about 3200 lines. **Proposed order: A, B, C, E (upper bounds and (5)), D, E (lower bounds).** The first contract could be A and B only. That is a complete theorem: the exact limit for every $\lambda$.
-
-*D5 in detail.* A way to avoid conditional laws: replace the observations in $I_j$ by fresh ones. Let $X'$ be the sample in which each observation in $I_j$ is replaced by an independent uniform point of $I_j$ (in the variable $F$). Then $X'$ has the law of $X$ and the same $Y$. So $P(\text{promising},E)$ is a double integral over $X$ and the fresh points, and Fubini's theorem gives step 2 without conditional probabilities. This should be tried on paper in Lean terms first.
 
 ## 11. Fewer than $n^{1/3}$ bins
 

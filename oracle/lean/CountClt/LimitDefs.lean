@@ -7,7 +7,7 @@ import Mathlib.Tactic
 
 /-! # Definitions for the limit of the variance
 
-See `oracle/notes/variance-limit-lean.md`. At the point x the unit of length is
+See section 10 of `oracle/notes/clt-lean.md`. At the point x the unit of length is
 ℓ = (f/(n f'²))^{1/3}, and n f ℓ observations are expected in one unit. A window has L units. Its
 count is compared with a function of the numbers of observations in k equal cells. -/
 

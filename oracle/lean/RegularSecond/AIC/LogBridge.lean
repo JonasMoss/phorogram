@@ -3,7 +3,7 @@ public import RegularSecond.AIC.LogTilt
 public import RegularSecond.Noise.MenuTransfer
 
 /-! # Likelihood on a common cumulative grid
-See oracle/notes/regular-ranking.md sections 13.2 and 15.5. -/
+See oracle/notes/regular-ranking.md sections 13.2 and 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise
 noncomputable section

@@ -1,6 +1,6 @@
 # Referee reports on growing counts, one sample and likelihood
 
-*Three AI agents, each working alone, reviewed the new parts of the CIC work at commit 08538e8f. No human has read the proofs or these reports. The findings on the text have been acted on. Line numbers refer to that commit, where all three parts were in `count-optimism.md`. The one-sample part is now [one-sample-cic.md](../notes/one-sample-cic.md) and the likelihood part [likelihood-count.md](../notes/likelihood-count.md). The program of the second referee is [rounding.cpp](../sim/cic/rounding.cpp). The others were not kept.*
+*Three AI agents, each working alone, reviewed the new parts of the CIC work at commit 08538e8f. No human has read the proofs or these reports. The findings on the text have been acted on. Line numbers refer to that commit, where all three parts were in `count-optimism.md`. The one-sample part is now [one-sample-cic.md](../notes/one-sample-cic.md) and the likelihood part [likelihood-count.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/likelihood-count.md). The program of the second referee is [rounding.cpp](../sim/cic/rounding.cpp). The others were not kept.*
 
 ## Referee report: "Does perfect CIC take the largest count?"
 
@@ -336,7 +336,7 @@ pair limit of section 8 and standard empirical process results as inputs.
 
 ## RMG at width one over n
 
-Three AI referees independently reviewed [the likelihood argument](../notes/likelihood-count.md#the-rmg-penalty-at-one-over-n)
+Three AI referees independently reviewed [the likelihood argument](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/likelihood-count.md#the-rmg-penalty-at-one-over-n)
 at commit 9bd9403a. Line numbers below refer to that commit. This is
 a summary of the reports and the checks of the repairs. No human has
 read the proof or these reports.
@@ -379,7 +379,7 @@ The committed check now enforces the tighter bound.
 ## Random correction at 2a894876
 
 Three AI referees independently reviewed separate parts of the
-[one-sample consistency argument](../notes/likelihood-count.md#consistency-of-the-random-correction).
+[one-sample consistency argument](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/likelihood-count.md#consistency-of-the-random-correction).
 Each rechecked the revisions in their part and found their concerns
 resolved. The theorem and count window are unchanged. This is a
 summary of their reports. No human has read the proof or the reports.

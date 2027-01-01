@@ -164,7 +164,7 @@ I could open only abstract pages and search results.
 
 # Second round
 
-Reread: the whole of normal-limit.md (commit 6ae38c7), Lemma 1 of [cantor-densities.md](../notes/cantor-densities.md), and the two passages that point to the note.
+Reread: the whole of normal-limit.md (commit 6ae38c7), Lemma 1 of [cantor-densities.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/cantor-densities.md), and the two passages that point to the note.
 
 **Verdict: Theorems 1 and 2 are correct as they now stand. Proposition 3 is correct, and its proof needs three added sentences (S1).** All eleven findings are repaired. No repair broke anything. What is left is wording (S2 to S6), and one wrong cross-reference in variance-all.md (S5).
 

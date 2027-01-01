@@ -7,7 +7,7 @@ import Mathlib.Tactic
 
 /-! # Partitions with two given knots
 
-Line 2a of `oracle/notes/variance-limit-lean.md`. The bins between two knots u and v of a partition
+For section 10.3 of `oracle/notes/clt-lean.md`. The bins between two knots u and v of a partition
 of [0,1) are a partition of [u,v), and every partition of [u,v) can be continued to [0,1). So the
 extreme counts of an interval belong to partitions of [0,1) that are nearly optimal on it. -/
 

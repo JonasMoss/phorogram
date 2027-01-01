@@ -100,7 +100,7 @@ The file cited for `prescribed` should be Kakutani.lean, not HaarRisk.lean.
 | Input | Status |
 |---|---|
 | [Potential.lean](../lean/HaarRisk/Potential.lean), [Floor.lean](../lean/HaarRisk/Floor.lean) | Lean. Statements read, not built |
-| [wavelet-oracle.md](../notes/wavelet-oracle.md) | Draft. Its fixed-basis bound and $C<0.621$ were rechecked here and are correct. Neither is needed for the translation theorem |
+| [wavelet-oracle.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/wavelet-oracle.md) | Draft. Its fixed-basis bound and $C<0.621$ were rechecked here and are correct. Neither is needed for the translation theorem |
 | [information-theorem.md](../notes/information-theorem.md) | Theorem 1 in Lean. The lemma in section 2 is correct |
 | $0.7217$ for the dyadic tree | Numerical, from split-constants.md. Used only in finding 1 |
 | McDiarmid, Lindeberg | Textbook |

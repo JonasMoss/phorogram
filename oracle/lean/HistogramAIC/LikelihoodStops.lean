@@ -3,7 +3,7 @@ public import HistogramAIC.LikelihoodRates
 import Mathlib.Tactic
 
 /-! First crossings of exponential spacing scans.
-See oracle/notes/likelihood-count.md, "Rate meshes in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open Set MeasureTheory ProbabilityTheory Real
 noncomputable section
 @[expose] public section

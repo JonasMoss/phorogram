@@ -3,7 +3,7 @@
 It extends the order $n^{2/3}$ from
 $f(x)=1/2+x$ ([draft](../note/count-growth.tex)) to general densities.
 
-**Status.** Written proofs, not formalized. Sections 1 to 9 were refereed by other agents: [A](../reviews/general-referee-a.md) (sections 1 to 4, 7),
+**Status.** Written proofs. Lean has the sharp count and the Borel law for every density in $H^1[0,1]$ ([`oracle_count_ae`, `oracle_contents_ae`](../lean/AlmostSure/FinalMain.lean)), for $H^1$ densities on a line or half-line with monotone tails and a moment ([`line_count_law`](../lean/LineCount/Main.lean)), and for tame densities ([one-formula.md](one-formula.md)). The theorems here under (M), (S) or no condition at all, and Proposition 4, are not in Lean. Sections 1 to 9 were refereed by other agents: [A](../reviews/general-referee-a.md) (sections 1 to 4, 7),
 [B](../reviews/general-referee-b.md) (sections 1, 2, 5, 6, 8) and [C](../reviews/general-referee-c.md) (section 9). They found no fatal error, and no gap is left.
 A and B have reread the repairs to sections 1 to 8. The last round of wording changes, in sections 1, 4, 7 and 9, has not been reread.
 

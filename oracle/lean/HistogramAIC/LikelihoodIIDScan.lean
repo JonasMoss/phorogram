@@ -4,7 +4,7 @@ import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Tactic
 
 /-! Disjoint pairs of observed mass spacings at fixed sample size.
-See oracle/notes/likelihood-count.md, "Fixed sample spacings in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open Set MeasureTheory ProbabilityTheory Real
 noncomputable section
 @[expose] public section

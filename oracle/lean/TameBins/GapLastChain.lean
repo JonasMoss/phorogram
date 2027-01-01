@@ -7,7 +7,7 @@ import Mathlib.Tactic
 /-!
 # The least loss for given contents
 
-`chainLeast : ChainLeast` (Lemma 6 of `oracle/notes/gap-critical-lean.md`). A list without a force is
+`chainLeast : ChainLeast` (Lemma E6 of `oracle/notes/gap-lean.md`). A list without a force is
 the chain of its energy at the right end (`Prim.stationary`). By induction on the contents there is a
 chain between any two places, and its loss is the least one (`Prim.best`): the loss as a function of
 the first inner knot falls before the knot of the chain and grows after it (`valley`).

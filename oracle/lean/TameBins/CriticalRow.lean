@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-!
 # One cell and a row of cells
 
-Lemmas 4 and 5 of `oracle/notes/contents-critical.md`. The law (U) holds in a cell outside of a set
+Lemmas H4 and H5 of `oracle/notes/contents-proof.md`. The law (U) holds in a cell outside of a set
 of samples with small probability. On this set the tail lemma bounds the count in mean.
 -/
 

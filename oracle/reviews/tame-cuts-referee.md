@@ -2,7 +2,7 @@
 
 *Referee report by an AI agent.*
 
-Object: [tame-cuts.md](../notes/tame-cuts.md), all sections. Compared with: [tame-variance-soft.md](../notes/tame-variance-soft.md) (the *soft note*), report [A](tame-variance-soft-referee-a.md) on its sections 1 to 5 and 8, and report [B](tame-variance-soft-referee-b.md) on sections 6, 7, 9, 10, which was not finished when I read it.
+Object: [tame-cuts.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/tame-cuts.md), all sections. Compared with: [tame-variance-soft.md](../notes/tame-variance-soft.md) (the *soft note*), report [A](tame-variance-soft-referee-a.md) on its sections 1 to 5 and 8, and report [B](tame-variance-soft-referee-b.md) on sections 6, 7, 9, 10, which was not finished when I read it.
 
 ## Verdict
 
@@ -34,7 +34,7 @@ None.
 
 **4. Lemma 10, step 3: `unit_tube` is used for a curve whose energy is not bounded.** `unit_tube` compares the number of up-crossings on *all* of $[0,1]$ with the tube mass on all of $[0,1]$, for curves of energy at most 1. The curve $\bar u$ has up to three lines. A line over an interval shorter than $\theta_0|J|$ can have any slope, so the hypothesis fails for $\bar u$, and the theorem gives no count on a part of the interval.
 
-*Repair.* Replace $\bar u$ on the short intervals by a constant, equal to its value at the end of the neighbouring long line. The new curve has an energy that is bounded in probability for fixed $\theta_0$, so a fixed number of parts of $J$ is enough. On a short interval both curves have at most $C\theta_0^{1/6}\sqrt n$ up-crossings in $L^3$: the old one by the envelope, the new one by `poisson_window_cdf`. (The definition `HasEnergyOn` uses differences only, so the starting value of the curve does not matter.) None of this is needed if Theorem B of [flat-rayleigh.md](../notes/flat-rayleigh.md) is formalized, which is in progress.
+*Repair.* Replace $\bar u$ on the short intervals by a constant, equal to its value at the end of the neighbouring long line. The new curve has an energy that is bounded in probability for fixed $\theta_0$, so a fixed number of parts of $J$ is enough. On a short interval both curves have at most $C\theta_0^{1/6}\sqrt n$ up-crossings in $L^3$: the old one by the envelope, the new one by `poisson_window_cdf`. (The definition `HasEnergyOn` uses differences only, so the starting value of the curve does not matter.) None of this is needed if Theorem B of [flat-rayleigh.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/flat-rayleigh.md) is formalized, which is in progress.
 
 **5. (Q4): the unit of `shape_prob_unif` is not the unit of the cell.** The scale there is $T=n'^{1/3}$ with a natural number $n'$. "$T=\sqrt N$ up to rounding" changes the height unit by a factor $1+O(N^{-3/2})$, and the slope ratio, but `forced_knot` asks for exact constants ($61\Lambda^2$, $5\Lambda^2$, slopes in $[1,\Lambda]$). Also the theorem gives the shape for $R<b/4$ and not for $R=b/4$, and it needs a law that is `Steady` on all of $[0,1]$.
 

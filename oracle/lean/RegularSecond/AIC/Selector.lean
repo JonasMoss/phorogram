@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.Squared
 
 /-! # Measurable unrestricted selection and the negative hindsight share
-See oracle/notes/regular-ranking.md section 15.4. -/
+See oracle/notes/regular-ranking.md section 15.3. -/
 open MeasureTheory Filter Real
 open scoped Topology
 noncomputable section

@@ -3,7 +3,7 @@ public import HistogramAIC.LikelihoodGapWindows
 import Mathlib.Tactic
 
 /-! Alternating long bins and exceptional singleton bins.
-See oracle/notes/likelihood-count.md, "A common grid across counts in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open Set Real
 noncomputable section
 @[expose] public section

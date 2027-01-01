@@ -6,7 +6,7 @@ and the [one-sided crossing bound](../lean/GridMiddle/GridHit.lean).
 For the Sobolev oracle, [run_interior](../lean/GridH1/RunInterior.lean)
 now proves a version under local mean slope control for either slope
 sign. [RunSwing.edge](../lean/GridH1/RunSwing.lean) gives the associated
-two-sided swing test. See the [precise hypotheses](grid-h1-sites.md#interior-exclusion-for-either-slope-sign).
+two-sided swing test. The hypotheses are in the statement.
 The full general-target statement below remains a paper argument.
 
 In the coordinate $u=nx$, let $P$

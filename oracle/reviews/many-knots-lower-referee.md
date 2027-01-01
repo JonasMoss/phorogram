@@ -1,6 +1,6 @@
 # Referee report on many-knots-rate.md, Theorem 2 and the simulation
 
-Read: [many-knots-rate.md](../notes/many-knots-rate.md), section 1 (Theorem 2 and the remarks), Lemma 0, (2.1), sections 5 and 6, and the lower half of the corollary. Compared with [mesh-lower.md](../notes/wip/mesh-lower.md) and section 5 of [mesh-excess.md](../notes/mesh-excess.md). The report is by an AI agent. No human has read it.
+Read: [many-knots-rate.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/many-knots-rate.md), section 1 (Theorem 2 and the remarks), Lemma 0, (2.1), sections 5 and 6, and the lower half of the corollary. Compared with [mesh-lower.md](../notes/wip/mesh-lower.md) and section 5 of [mesh-excess.md](../notes/mesh-excess.md). The report is by an AI agent. No human has read it.
 
 **Verdict.** The proof of Theorem 2 is correct as far as I can see. I looked for an error and found none. There is no gap that needs a new argument. The constant $c$ depends on $f$ and $C_0$ only. There are five small points in the proof, each repaired by one sentence, and four on the text around the simulation. Two sentences there claim more than the runs show (S1, S2).
 

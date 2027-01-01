@@ -3,7 +3,7 @@ public import HistogramAIC.LikelihoodDilation
 import Mathlib.Tactic
 
 /-! Sum the local centred terms on the fitted path.
-See oracle/notes/likelihood-count.md, "Histogram block paths in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open Set MeasureTheory Real
 noncomputable section
 @[expose] public section

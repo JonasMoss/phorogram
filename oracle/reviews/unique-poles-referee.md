@@ -1,6 +1,6 @@
 # Referee report on `unique-poles.md`
 
-*By an AI agent, the same one that wrote [unique-referee.md](unique-referee.md). I read the note line by line and rederived its steps by hand. I read the cited places in [unique.md](../notes/unique.md) = [U], [unique-ends.md](../notes/unique-ends.md) = [E], [gap-lean.md](../notes/gap-lean.md) = [GL], [count-gap.md](../notes/count-gap.md) = [CG] and [variance-tails.md](../notes/variance-tails.md) = [T], and the statement of `obs_likely` in Lean. No computation was needed. Nobody has checked this report.*
+*By an AI agent, the same one that wrote [unique-referee.md](unique-referee.md). I read the note line by line and rederived its steps by hand. I read the cited places in [unique.md](../notes/unique.md) = [U], [unique-ends.md](../notes/unique-ends.md) = [E], [gap-lean.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/gap-lean.md) = [GL], [count-gap.md](../notes/count-gap.md) = [CG] and [variance-tails.md](../notes/variance-tails.md) = [T], and the statement of `obs_likely` in Lean. No computation was needed. Nobody has checked this report.*
 
 ## 1. Verdict
 

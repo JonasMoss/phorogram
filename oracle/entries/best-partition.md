@@ -82,7 +82,7 @@ $$\frac{n!}{n^n}\prod_{i=1}^r\frac{k_i^{k_i-1}}{k_i!}.$$
 $$\bar m_k=n\int f\,\rho_k(n\,d\,f)\,\Bigl(\frac{d\,|f'|}f\Bigr)^{1/3}dx,\qquad k=0,1,2,\dots$$
 *Then almost surely, for all best partitions at once, $m/\bar m_0\to1$ and $\sum_{k\ge1}|m_k-\bar m_k|/\bar m_0\to0$.*
 
-* *Many observations.* Where $ndf$ is large, $\rho_0(t)\approx\kappa t^{-1/3}$ and $\rho_k\approx p_k\rho_0$ (Lean, [`profile_high`](../lean/TameBins/CriticalMain.lean)). This gives Theorems 1 and 2 back ([proof](../notes/contents-high.md)).
+* *Many observations.* Where $ndf$ is large, $\rho_0(t)\approx\kappa t^{-1/3}$ and $\rho_k\approx p_k\rho_0$ (Lean, [`profile_high`](../lean/TameBins/CriticalMain.lean)). This gives Theorems 1 and 2 back ([proof](../notes/contents-proof.md)).
 * *If $\int(f|f'|)^{1/3}<\infty$*, the count is $\kappa n^{2/3}\int(f|f'|)^{1/3}$ and the shares are Borel (Lean, [`finite_ae`](../lean/TameBins/SureFinite.lean)). This holds for the normal, Cauchy, exponential, Gamma and nonuniform Beta densities (Lean, in probability, [`named_countLaw`](../lean/TameBins/NamedMain.lean)).
 * *For heavier tails or poles* the shares converge to another law. It depends only on one index $p\in[1,\frac32]$, continuously, and it is the Borel law again at $p=\frac32$ (Lean, [`tame_contents_ae`](../lean/TameBins/SureAll.lean)). The density $(p-1)/(x\log^px)$ on $[e,\infty)$ has index $p$ (Lean, [`ex_index`](../lean/TameBins/ProfileExample.lean)), and so has every density with a tail of this type (Paper, AI-refereed, repairs not reread, [definition and examples](../notes/contents-tame.md)).
 

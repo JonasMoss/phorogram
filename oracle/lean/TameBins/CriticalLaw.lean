@@ -7,7 +7,7 @@ import Mathlib.Tactic
 /-!
 # The Borel law at index 3/2, from the rows of cells
 
-Section 6 of `oracle/notes/contents-critical.md`. All bins have their last observation in one of the
+Lemma H6 of `oracle/notes/contents-proof.md`. All bins have their last observation in one of the
 rows or in the complement, which meets few bins. Markov's inequality and `shares_law` give the law.
 -/
 

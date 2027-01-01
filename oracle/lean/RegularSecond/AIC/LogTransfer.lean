@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogBridge
 
 /-! # Simultaneous transfer of the likelihood scores and the loss
-See oracle/notes/regular-ranking.md sections 13.2 and 15.5. -/
+See oracle/notes/regular-ranking.md sections 13.2 and 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise
 noncomputable section

@@ -7,7 +7,7 @@ import Mathlib.Tactic
 
 /-! # Analytic densities
 
-Section 4 of `oracle/notes/clt-class-lean.md`. A positive density that is analytic on a
+Section 11 of `oracle/notes/clt-lean.md`. A positive density that is analytic on a
 neighbourhood of [0,1] is in the classes `Bumpy` and `PeakSmooth`, unless it is uniform on [0,1]
 (`bumpy_iff_of_analytic`, `peak_of_analytic`).
 

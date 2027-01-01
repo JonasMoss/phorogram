@@ -2,7 +2,7 @@
 
 See [the information threshold theorem](information-theorem.md) for the main statement, proof dependencies and open questions.
 
-**Lean.** [`translated_haar`](../lean/HaarRisk/TranslatedHaar.lean) proves the bound for the best origin, and [`menu_floor`](../lean/HaarRisk/MenuFloor.lean) proves it for menus of trees. The same file shows that $f=\frac12+x$ satisfies the hypotheses and that the bound is then positive. An AI agent also [refereed the paper proof](../reviews/translated-haar-referee.md) before the Lean proof existed. No human has read either. Extends [the fixed Haar calculation](wavelet-oracle.md) and [issue 8](https://github.com/JonasMoss/phorogram/issues/8).
+**Lean.** [`translated_haar`](../lean/HaarRisk/TranslatedHaar.lean) proves the bound for the best origin, and [`menu_floor`](../lean/HaarRisk/MenuFloor.lean) proves it for menus of trees. The same file shows that $f=\frac12+x$ satisfies the hypotheses and that the bound is then positive. An AI agent also [refereed the paper proof](../reviews/translated-haar-referee.md) before the Lean proof existed. No human has read either. Extends [issue 8](https://github.com/JonasMoss/phorogram/issues/8).
 
 **What it does not say.** The constant below, about 0.686, is a floor for shifted trees. It is not the risk of the fixed dyadic tree, which is about [0.722 numerically](split-constants.md). Whether the best shift does better than the fixed tree in the limit is open. The limit is also slow. In the referee's simulation for $f=\frac12+x$ at $n=10^6$, the best of 200 shifts averaged 0.496 and the mean over shifts was 0.622 (**Simulation**, 12 samples).
 
@@ -92,6 +92,19 @@ A finite realized tree with m leaves has m-1 orthonormal contrasts plus the cons
 
 A single global phase is inexpensive to search statistically. A local choice in each of order $n^{1/3}$ blocks can instead give exponentially many trees, precisely where the union bound stops proving the same conclusion. Local choice does beat this floor (**Lean**, [`layout_separation` and `adaptive_separation`](../lean/HaarRisk/Aggregate.lean)).
 
+**Fixed dyadic Haar basis.** The bound for the best finite set of empirical coefficients in the standard dyadic basis is the case of origin 0 (part 3 of `translated_haar`). Here is a direct argument for it (**Paper**). By Parseval the risk is $\sum_I\mathbb E\min\{\beta_I^2,[(P_n-P)\psi_I]^2\}$. Near $x$ the level with $t=n^{1/3}|I|$ contributes $\mathbb E\min\{At^3/16,B\}$ with $A$ and $B$ as above, and no independence of the coefficients is needed. For a lattice of $t$ with ratio 2 the sum of $\min\{At^2/16,B/t\}$ is a sum of two geometric tails, $Au^2/12+B/u$ with $u$ the largest lattice point with $Au^3\le16B$. This is at least $KA^{1/3}B^{2/3}$.
+
+**The best pruned tree by recursion.** Let $\psi$ be the normalized contrast of a split of $I$ into $L$ and $R$. Making the split lowers the squared distance to a target $q$ by $g_I=2(P_n\psi)\langle q,\psi\rangle-(P_n\psi)^2$. In a given tree the best total gain below $I$ is $V_I=\max(0,g_I+V_L+V_R)$, with zero at terminal nodes. So a split with negative gain can pay for access to profitable children.
+
 ## Earlier work
 
 Coifman and Donoho ([1995](https://doi.org/10.1007/978-1-4612-2544-7_9), pp. 127 and 144–145) choose one best shift from noisy data, and say that they believe it is usually not enough. They have no bound, and their reason is another one ([details](../../literature/trees-and-hindsight.md#coifman-and-donoho-one-best-shift)).
+
+The rest are reading leads. Their full texts were not opened, so check the originals before claiming anything as new. See also [earlier work on tree histograms](split-literature-trees.md).
+
+* Donoho and Johnstone (1994), *Ideal spatial adaptation by wavelet shrinkage*: ideal choice of coordinates in a Gaussian sequence. Even for one coefficient $\min(\beta^2,\mathbb E\epsilon^2)$ and our $\mathbb E\min(\beta^2,\epsilon^2)$ differ.
+* Donoho, Johnstone, Kerkyacharian and Picard (1996), *Density estimation by wavelet thresholding*. Thresholded reconstructions need not be empirical histograms.
+* Coifman and Wickerhauser (1992), *Entropy-based algorithms for best basis selection*, and Donoho (1997), *CART and best-ortho-basis*: additive costs and optimal tree search.
+* Fryzlewicz (2007), *Unbalanced Haar technique for nonparametric function estimation*: the closest basis geometry. Also Baranowski, Chen and Fryzlewicz (2019), *Narrowest-over-threshold detection*.
+* Kolaczyk and Nowak (2004), *Multiscale likelihood analysis and complexity penalized estimation*.
+* Scott (1985), *Averaged shifted histograms*. Averaging the fitted outputs leaves our class of histograms.

@@ -6,7 +6,7 @@
 
 **A simpler proof is in [section 3](#3-a-self-contained-proof).** It does not use [V], the local time estimates behind it, Fact 2, or the second half of item 4. It proves a little more: $f$ can be $C^\infty$, and as close to $1$ as one likes. It is mine, and nobody has checked it.
 
-"The proof" is section 3 of free-cuts-referee.md. [V] = [variance-general.md](../notes/variance-general.md), [cantor] = [cantor-densities.md](../notes/cantor-densities.md), [CG] = [count-gap.md](../notes/count-gap.md).
+"The proof" is section 3 of free-cuts-referee.md. [V] = [variance-general.md](../notes/variance-general.md), [cantor] = [cantor-densities.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/cantor-densities.md), [CG] = [count-gap.md](../notes/count-gap.md).
 
 | Step | Answer |
 |---|---|

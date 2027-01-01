@@ -161,7 +161,7 @@ If $I_{A_R}(f)=0$, as for every step density, there is no good set $G$. Then Lem
 (4) and $R\to\infty$ give $\liminf m^-/n^{2/3}\ge\kappa I(f)$ almost surely.
 
 **(d) $\Rightarrow$ (c).** By Lemma 1 $I(f)<\infty$. Split bins by their first observation and use (4) on $A_R$. Outside $A_R$ let $Y$ be the sum of the envelopes $Y_J$ for the roots that make up $A_R^c$, and of the observations on small leaves. Before conditioning $\mathbb EY\le C\int_{A_R^c}\rho_n+C\sqrt n$, and
-$Y-\mathbb EY$ has $p$-th norm at most $C_p\sqrt n$ for every $p$ (independent terms, count-almost-sure.md, A1, and (1.1) of [L]). So $\Pr(Y>\mathbb EY+\varepsilon n^{2/3})\le C_{p,\varepsilon}n^{1/2-p/6}$ for the sample, which is summable for $p\ge12$. Almost surely
+$Y-\mathbb EY$ has $p$-th norm at most $C_p\sqrt n$ for every $p$ (independent terms, compact-h1-counts.md, 5.1, and (1.1) of [L]). So $\Pr(Y>\mathbb EY+\varepsilon n^{2/3})\le C_{p,\varepsilon}n^{1/2-p/6}$ for the sample, which is summable for $p\ge12$. Almost surely
 $$
 \limsup_n\sup_H\Bigl|\frac{m(H)}{n^{2/3}}-\kappa I(f)\Bigr|\le C\limsup_nn^{-2/3}\int_{A_R^c}\rho_n+\kappa I_{A_R^c}(f)\qquad(R\in\mathbb N).
 $$

@@ -2,7 +2,7 @@ module
 public import Count.FixedSample
 
 /-! All moments of the compensated count in a fixed probability window.
-See oracle/notes/likelihood-count.md, "Residual bounds in Lean", and
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean", and
 oracle/lean/TautString/Plan.md, estimate (N). -/
 open MeasureTheory ProbabilityTheory Set Real OracleCount.Dyadic
 open scoped NNReal ENNReal Topology
