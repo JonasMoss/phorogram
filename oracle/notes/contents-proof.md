@@ -2,7 +2,7 @@
 
 *By an AI agent. Refereed ([report A](../reviews/contents-proof-referee-a.md) on sections 0 to 2, [report B](../reviews/contents-proof-referee-b.md) on sections 3 to 7) and repaired. **The theorem is proved in Lean**: `low_contents_law`, and `tame_low_law` for tame densities ([ProfileMain.lean](../lean/TameBins/ProfileMain.lean)), without further hypotheses. The Lean proof takes other routes in places, see the remarks. So it does not check each line of this note, and the repairs have not been read by a referee.*
 
-Milestone 1 of [contents-lean.md](contents-lean.md). [CT] = [contents-tame.md](contents-tame.md), [S] = [sparse-lean.md](sparse-lean.md). The proof is not the one of [CT]: no blocks of the first kind, no Rosenthal inequality, no null sets of $\lambda$.
+[CT] = [contents-tame.md](contents-tame.md), [S] = [sparse-lean.md](sparse-lean.md). The proof is not the one of [CT]: no blocks of the first kind, no Rosenthal inequality, no null sets of $\lambda$.
 
 ## 0. Theorem and notation
 
@@ -57,7 +57,7 @@ So almost surely $W$ does not have slopes $\le\alpha$ to the right and $\ge\alph
 
 *Step 2 (the number of a knot).* A knot at $x_j$ has the number $j-1$ or $j$. In the first case it can move to the left alone, in the second case to the right alone. So the sign of a force that is not zero determines the number, and it is the same for all best packings.
 
-*Step 3 (from right to left).* Let $P,Q$ be best. Both start at $x_N$ with the same number and the same energy. From there both run as chains of stationary bins to the next place with a force that is not zero, or to $x_0$. By Step 1 this is the same place $x_i$ for both. By Lemma A of [contents-lean.md, section 2](contents-lean.md) (in Lean, `chain_goal`) different lists are possible only if $x_i/x_j$ lies in a countable set that depends on $\lambda$ and on the lists only. This is a null set. So the lists agree, and with them the bins and the energy at the left end of the part, since a chain is determined by its counts, its start and its energy. The common force at $x_i$ gives the same energy for the next bin. By induction the lists of $P$ and $Q$ agree. $\square$
+*Step 3 (from right to left).* Let $P,Q$ be best. Both start at $x_N$ with the same number and the same energy. From there both run as chains of stationary bins to the next place with a force that is not zero, or to $x_0$. By Step 1 this is the same place $x_i$ for both. By Lemma A of [one-formula.md, section 9](one-formula.md) (in Lean, `chain_goal`) different lists are possible only if $x_i/x_j$ lies in a countable set that depends on $\lambda$ and on the lists only. This is a null set. So the lists agree, and with them the bins and the energy at the left end of the part, since a chain is determined by its counts, its start and its energy. The common force at $x_i$ gives the same energy for the next bin. By induction the lists of $P$ and $Q$ agree. $\square$
 
 *In Lean:* `no_tie_goal` (`ProfileTie*.lean`). This is the proof found there. An earlier version, which is the one in report A, cut the packings into parts and needed the least cost of each part.
 

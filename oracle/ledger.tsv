@@ -791,13 +791,13 @@ best-partition	proof	oracle/notes/cantor-densities.md	2367	0
 best-partition	proof	oracle/notes/cantor-lean.md	1118	1
 best-partition	deleted	oracle/notes/clt-class-lean.md	6984	0	oracle/notes/clt-lean.md section 11
 best-partition	proof	oracle/notes/clt-lean.md	2810	33
-best-partition	proof	oracle/notes/flat-rayleigh.md	4432	4
+best-partition	proof	oracle/notes/flat-rayleigh.md	971	4
 best-partition	proof	oracle/notes/free-cuts.md	4740	0
 best-partition	deleted	oracle/notes/gap-critical-lean.md	4806	0	oracle/notes/gap-lean.md section 9
 best-partition	proof	oracle/notes/gap-lean.md	1814	1
 best-partition	proof	oracle/notes/gap-smooth.md	1949	2
-best-partition	proof	oracle/notes/normal-limit-lean.md	5008	0
-best-partition	proof	oracle/notes/normal-limit.md	2974	0
+best-partition	deleted	oracle/notes/normal-limit-lean.md	5008	0	oracle/notes/normal-limit.md section 5
+best-partition	proof	oracle/notes/normal-limit.md	3414	0
 best-partition	proof	oracle/notes/notched-density.md	1639	8
 best-partition	proof	oracle/notes/smooth-gap-lean.md	1607	1
 best-partition	deleted	oracle/notes/tame-cuts.md	8772	0	oracle/notes/tame-variance-soft.md
@@ -824,9 +824,9 @@ best-partition	proof	oracle/notes/attainment.md	9431	0
 best-partition	proof	oracle/notes/borel-law.md	4593	1
 best-partition	proof	oracle/notes/compact-h1-counts.md	3398	1
 best-partition	proof	oracle/notes/contents-critical.md	5001	9
-best-partition	proof	oracle/notes/contents-high.md	8724	7
-best-partition	proof	oracle/notes/contents-proof.md	5124	9
-best-partition	proof	oracle/notes/contents-tame.md	8219	0
+best-partition	proof	oracle/notes/contents-high.md	8725	7
+best-partition	proof	oracle/notes/contents-proof.md	5120	9
+best-partition	proof	oracle/notes/contents-tame.md	8230	0
 best-partition	proof	oracle/notes/count-almost-sure.md	2650	0
 best-partition	proof	oracle/notes/count-law.md	2140	0
 best-partition	proof	oracle/notes/general-densities.md	6472	0
@@ -835,7 +835,7 @@ best-partition	proof	oracle/notes/limit-law.md	7874	0
 best-partition	proof	oracle/notes/limit-theorem.md	6196	0
 best-partition	proof	oracle/notes/local-model.md	2955	0
 best-partition	proof	oracle/notes/mean-constant.md	4790	0
-best-partition	proof	oracle/notes/one-formula.md	2727	0
+best-partition	proof	oracle/notes/one-formula.md	3038	0
 best-partition	proof	oracle/notes/one-rule.md	3331	2
 best-partition	proof	oracle/notes/pilot-tail-upper.md	1443	0
 best-partition	proof	oracle/notes/sharp-count-lean.md	3099	8
@@ -848,11 +848,11 @@ best-partition	proof	oracle/notes/tame-almost-sure.md	7692	2
 best-partition	proof	oracle/notes/tolerance-extension.md	2087	0
 best-partition	proof	oracle/notes/tolerance-general.md	6858	2
 best-partition	proof	oracle/notes/tolerance.md	5386	0
-best-partition	proof	oracle/notes/unbounded-densities.md	5051	0
+best-partition	proof	oracle/notes/unbounded-densities.md	5075	0
 best-partition	proof	oracle/notes/phi-values.md	769	0
 best-partition	proof	oracle/notes/three-ways-to-sample-a-bin.md	615	0
 best-partition	proof	oracle/notes/typical-location.md	1174	0
-best-partition	proof	oracle/notes/contents-lean.md	2132	1
+best-partition	deleted	oracle/notes/contents-lean.md	2132	0	oracle/notes/one-formula.md section 9
 best-partition	deleted	oracle/notes/count-plan.md	824	0
 best-partition	deleted	oracle/notes/tame-lean-plan.md	2315	0	oracle/COUNT-LEAN.md, oracle/notes/normal-limit.md
 best-partition	deleted	oracle/notes/wip/almost-sure-contract.txt	4422	0

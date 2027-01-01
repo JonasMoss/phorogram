@@ -1,6 +1,6 @@
 # The contents of the bins for every tame density
 
-By an AI agent. Written proof. The law of the contents is in Lean, in probability, for every tame density (`tame_contents_law`, by [another](contents-proof.md) [proof](contents-critical.md)), and so is the first order of $m$ in all cases, by [one formula](one-formula.md) (`tame_total_law`). Not in Lean: convergence almost surely. [Refereed](../reviews/contents-tame-referee.md) by another agent: correct, after repairs in Lemma 11 and small ones elsewhere. The repairs are included below. Nobody has reread them.
+By an AI agent. Written proof. The law of the contents is in Lean, in probability, for every tame density (`tame_contents_law`, by [another](contents-proof.md) [proof](contents-critical.md)), and so is the first order of $m$ in all cases, by [one formula](one-formula.md) (`tame_total_law`). Convergence almost surely is in Lean too, `tame_contents_ae` and `tame_total_ae` in [SureAll.lean](../lean/TameBins/SureAll.lean). [Refereed](../reviews/contents-tame-referee.md) by another agent: correct, after repairs in Lemma 11 and small ones elsewhere. The repairs are included below. Nobody has reread them.
 
 Sources: [L] = [limit-theorem.md](limit-theorem.md), [T] = [variance-tails.md](variance-tails.md), [V] = [variance-general.md](variance-general.md), [D] = [variance-clt.md](variance-clt.md), [B] = [borel-law.md](borel-law.md), [U] = [unbounded-densities.md](unbounded-densities.md), [NL] = [normal-limit.md](normal-limit.md), [C] = [tail-criterion.md](tail-criterion.md). Section 9 says what is quoted from where, and with which status.
 
@@ -413,7 +413,7 @@ Standard errors of $m$ are between 0.5 and 2 percent, by the variance theorem ($
 
 ## 10. What is open
 
-* Uniqueness of the minimizer in $S(\lambda)$ for **every** $\lambda$, and whether $\psi$ is continuous everywhere. Not needed here. (*Later:* [contents-lean.md, section 2](contents-lean.md) has a short proof. It is not refereed.)
+* Uniqueness of the minimizer in $S(\lambda)$ for **every** $\lambda$, and whether $\psi$ is continuous everywhere. Not needed here. (*Later:* both hold for every $\lambda$. The proof is in section 9 of [one-formula.md](one-formula.md) and in Lean.)
 * Any formula for $\psi(\lambda)$ or $\pi^{(p)}$ for $1<p<\frac32$.
 * Rates. The simulations suggest that the limits are reached slowly.
 * The law of neighbouring bins. In the sparse limit they are independent, by Lemma 7. For $1<p<\frac32$ the limit is a mixture over $\lambda$, so I expect that neighbours are dependent. Not worked out.

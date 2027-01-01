@@ -1,6 +1,6 @@
 # The number of bins for tame densities
 
-*By an AI agent. Written proof, given the results quoted below. [Refereed](../reviews/normal-limit-referee.md) by a second agent: correct after repairs. The repairs were reread and found correct. Section 2.3 was refereed in a second round, and its wording follows that report. Not in Lean. The word "bounded" was removed from Theorem 1 later, see [unbounded-densities.md](unbounded-densities.md), which has its own referee report.*
+*By an AI agent. Written proof, given the results quoted below. [Refereed](../reviews/normal-limit-referee.md) by a second agent: correct after repairs. The repairs were reread and found correct. Section 2.3 was refereed in a second round, and its wording follows that report. **Theorem 1 is in Lean**, poles included, by the proof in section 5: [`normalLimit_tame`](../lean/TameBins/NormalAudit.lean). Theorem 2 for densities that are not in the class `Shape` and Proposition 3 are not in Lean. The word "bounded" was removed from Theorem 1 later, see [unbounded-densities.md](unbounded-densities.md), which has its own referee report.*
 
 Puts together [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T], [variance-general.md](variance-general.md) = [V] and [variance-h1.md](variance-h1.md) = [H1].
 
@@ -135,3 +135,19 @@ For $T$ cut at a density point $x_0$ of $G$, as in [A], section 7. ($x_0$ is a d
 * All of $H^1[0,1]$ with $f'\ne0$ almost everywhere. See [variance-all.md](variance-all.md), sections 10 and 12.
 * The gap $m^+-m^-$ in o-minimal structures other than the standard one, if the density is not analytic near an end or a pole where $\int\sqrt{|f'|}=\infty$.
 * Densities with $f'=0$ on a set of positive probability without intervals. The formula for the variance is wrong for some of them: [cantor-densities.md](cantor-densities.md) has a strictly increasing $f\in C^1[0,1]$ for which $\operatorname{Var}m/n$ tends to $v$ along one sequence and to $(1-p)v+p(2-\frac\pi2)$ along another, $p=P\{f'(X)=0\}$. The limit is normal along both.
+
+## 5. The proof in Lean
+
+`normalLimit` in [NormalLimitAll.lean](../lean/TameBins/NormalLimitAll.lean) proves the conclusion of Theorem 1 for the class `Shape`: off finitely many points $f$ is zero, constant, or $C^2$ with $f'\ne0$ and convex or concave, and $t|f'|/f$ has a limit at each end. Tame densities are in it (`tame_shape`). The proof has fewer cases than sections 2 and 3.
+
+**Three kinds of pieces** (`RestSmall`). The line is cut into windows $[u_i,w_i]$ inside the curved pieces, the flat intervals $J_k$, and short arms at the ends of the curved pieces. For every $\varepsilon$ the count is the sum of the counts of the separate problems on the windows and on the $J_k$, up to a variable with variance at most $\varepsilon n$. The errors of the pieces are added in $L^2$, so no independence of the pieces is needed.
+
+* *Windows* (`windowClose`). At distance $n^{-1/4}$ from $u$ and $w$ there are cuts, off an event of probability $o(n^{-1})$. A cut is a knot of every best histogram, by Theorem 5 of [gap-lean.md](gap-lean.md) and because every best histogram has knots near by. Between the cuts the best histogram is best for the window. The four short remaining intervals have $O(n^{5/12})$ bins in $L^2$. That all best histograms share some knots with probability tending to 1 would not be enough: on the bad event the error can be $n$.
+* *Flat intervals.* [flat-rayleigh.md](flat-rayleigh.md).
+* *Arms* (`Rest.armSmall`). [tame-variance-soft.md](tame-variance-soft.md).
+
+**The limit in one window, with the data outside** (`Normal.window_normal`). Let $T$ be the count of a window with probability $q$. For all $t$ and all functions $|\Phi_n|\le1$ of the data outside of the window
+$$\mathbb E\bigl[e^{it(T-\mathbb ET)/\sqrt n}\,\Phi_n\bigr]-e^{-vqt^2/2}\,\mathbb E\Phi_n\to0,\qquad \operatorname{Var}T/n\to vq .$$
+*Idea.* An affine map takes the window to $[0,\frac12]$ and its density to a part of a density of [clt-lean.md](clt-lean.md). Use the Fourier inversion (8.2) there. In the Poisson model the data outside are independent, and they enter as a factor of absolute value at most 1. The covariance of $T$ and the sample size is $o(n)$, so the limit does not depend on the number of data outside.
+
+**The sum** (`sum_lim`, `count_lim`). Take off one window after the other, with the other windows and the flat intervals in $\Phi_n$. So no joint limit theorem is needed. Second moments: if $S_n$ and $Y_n$ are nearly independent, $S_n\pm Y_n$ both have limits in law, second moments cannot fall below those of the limit, and by the parallelogram identity their sum converges. So both converge (`Lim.add`).

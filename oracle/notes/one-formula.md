@@ -184,3 +184,18 @@ The statement is not empty: `profile_goal` gives a profile, and the densities of
 - The size of the error. The formula contains lower orders (the shift by $\log c$, the factor $\theta^{1/3}$), but nothing is proved about them.
 - Values of $\rho_0$ and of the constants for $1<p<3/2$, other than by simulation.
 - `TotalLowCount.lean` repeats a part of the proofs of `tails_goal` and `law_of_window`. If those two statements kept the ends and the levels, the file would become short.
+
+## 9. The best histogram is unique for every $\lambda$
+
+This is Lemma A and Proposition B, which the existence and the continuity of the profile use. Lean: `chain_goal`.
+
+Let $g(x)=\lambda/x$. A bin $[a,b)$ with $c$ observations has the height $H=\frac c{b-a}$ and the energies $E_r=H^2-2H\bar g+2Hg(b)$ and $E_l=E_r+2H(g(a)-g(b))$. An inner knot is *stationary* if the energies on both sides agree. For $b=1$ and fixed $c$, $E_r$ increases strictly in $a\in(0,1)$ from $-\infty$ to $\infty$. So $E_r=e$ gives $a=a_c(e)$, an analytic function.
+
+For a list $\mathbf c=(c_1,\dots,c_r)$ start at 1 with the energy $e$, build stationary bins to the left, and let $G_{\mathbf c}(e)$ be the left end. By scaling, a chain with right end $b$ and energy $E$ has the left end $b\,G_{\mathbf c}(b^2E)$. With $a=a_{c_r}(e)$ and $\mathbf c'=(c_1,\dots,c_{r-1})$
+$$G_{\mathbf c}(e)=a\,G_{\mathbf c'}(e'),\qquad e'=a^2e+2\lambda c_r\,a .$$
+
+**Lemma A.** If $G_{\mathbf c}=G_{\mathbf c^*}$ on a set with a limit point, then $\mathbf c=\mathbf c^*$. *Proof.* Both are analytic, so they agree on $\mathbb R$. Let $e\to-\infty$. Then $a\to0$ and $\log\frac1a\sim\frac{|e|}{2\lambda c_r}$, so $e'\to0$, and $\log G_{\mathbf c'}(e')$ stays bounded. So the last counts agree, hence $a$ and $e'$ are the same functions for both lists. Use induction. $\square$
+
+**Proposition B.** Let $\lambda>0$. Almost surely, for any two observations $x_i<x_j$ with prescribed sides, all best histograms on $[x_i,x_j]$ have the same list of counts. *Proof.* Almost surely all knots with a force are common. Cut there. So let two best histograms with different lists have stationary knots only. As functions of $x_j$ their losses have the slopes $-E_r$. If these differ, the least loss has a concave kink, which happens for countably many $x_j$ only. If they agree, $x_i/x_j=G_{\mathbf c}(x_j^2E)=G_{\mathbf c^*}(x_j^2E)$, and by Lemma A this is in a countable set. $\square$
+
+So the best list is strictly better than the others and does not change if $\lambda$ changes a little. Hence $\rho_k$ is continuous at every $\lambda$.
