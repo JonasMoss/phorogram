@@ -7,7 +7,7 @@ import FloorTame.Main
 The rule of `Survey.flat_tree` has a constant price and cuts only intervals with at least K log n observations. So it does
 not see a part of f with less mass than about log n / n. For tame f this is the only loss against Mₙ, the order of the best
 bins. If J(f) is finite, the loss is at most of order n^(-2/3), and there is no logarithm. These are parts 3 and 4 of
-Theorem 14 of oracle/entries/roughness.md. The trees are in `FloorTame`. -/
+Theorem 10 of oracle/entries/roughness.md. The trees are in `FloorTame`. -/
 
 open MeasureTheory Set Filter FirstOrder
 noncomputable section
@@ -16,8 +16,8 @@ open OracleCount OracleCount.PrunedTree OracleCount.TameRisk
 
 variable {lam K : ℝ} {B : ∀ n, Sample n → Bins} {f : ℝ → ℝ}
 
-/-- What a part of (0,1] with mass at most t can hold of ∫f²: the supremum over all such parts. For t = log n / n and a
-tame f with a pole it has the order of Fₙ in the entry. There only the parts next to the poles are taken, and each has the
+/-- What a part of (0,1] with mass at most t can hold of ∫f²: the supremum over all such parts. For t = log n / n it
+is Fₙ in the entry. For a tame f with a pole it has the order of what the parts next to the poles hold, if each has the
 mass log n / n. -/
 def unseen (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   sSup {v | ∃ A ⊆ Ioc (0:ℝ) 1, MeasurableSet A ∧ ∫ x in A, f x ≤ t ∧ v = ∫ x in A, f x ^ 2}
@@ -78,7 +78,7 @@ section Tame
 universe u v
 variable {L : FirstOrder.Language.{u, v}} [L.Structure ℝ]
 
-/-- **Part 3 of Theorem 14.** -/
+/-- **Part 3 of Theorem 10.** -/
 theorem FlatBound.tame (hlam : 0 ≤ lam) (hK : 0 < K) (h4 : FlatBound lam K B) (hL : TameBins.OMinimal L)
     (hf : TameBins.DefinableFun L f) (h0 : ∀ x, 0 ≤ f x) (h1 : ∫ x in (0:ℝ)..1, f x = 1)
     (h2 : MemLp f 2 (volume.restrict (Ioc 0 1))) (hne : ¬ PiecewiseConstant f) :
@@ -99,7 +99,7 @@ theorem FlatBound.tame (hlam : 0 ≤ lam) (hK : 0 < K) (h4 : FlatBound lam K B) 
   change _ ≤ TameRate.M f n + FloorTame.peak f (Real.log n / n)
   linarith
 
-/-- **Part 4 of Theorem 14**, also for piecewise constant f. That ∫f² is finite follows. -/
+/-- **Part 4 of Theorem 10**, also for piecewise constant f. That ∫f² is finite follows. -/
 theorem FlatBound.finite (hlam : 0 ≤ lam) (hK : 0 < K) (h4 : FlatBound lam K B) (hL : TameBins.OMinimal L)
     (hf : TameBins.DefinableFun L f) (h0 : ∀ x, 0 ≤ f x) (h1 : ∫ x in (0:ℝ)..1, f x = 1) (hJ : FiniteJ f) :
     RateAt B f fun n => (n:ℝ)^(-(2/3):ℝ) := by
@@ -109,7 +109,7 @@ theorem FlatBound.finite (hlam : 0 ≤ lam) (hK : 0 < K) (h4 : FlatBound lam K B
 
 end Tame
 
-/-- **Piecewise constant densities**, the last part of Theorem 14. -/
+/-- **Piecewise constant densities**, in part 4 of Theorem 10. -/
 theorem FlatBound.const (hlam : 0 ≤ lam) (hK : 0 < K) (h4 : FlatBound lam K B) (hm : Measurable f) (h0 : ∀ x, 0 ≤ f x)
     (h1 : ∫ x in (0:ℝ)..1, f x = 1) (hc : PiecewiseConstant f) : RateAt B f fun n => Real.log n / n := by
   obtain ⟨F, -, hF⟩ := FloorTame.const_bound hc

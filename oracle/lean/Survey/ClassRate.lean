@@ -6,8 +6,8 @@ import PrunedTree.ClassTree
 /-! # One rule for poles and for classes with poles
 
 The pruned tree of `Survey.pruned_tree` reaches two exponents, up to powers of log n: the one of the best bins at a pole
-(1-β) x^(-β), and the one of the lower bound `Survey.class_bound`. It knows neither β nor the class. This is the upper
-bound in Theorem 8 of oracle/entries/roughness.md. -/
+(1-β) x^(-β), and the one of the lower bound `Survey.class_bound`. It knows neither β nor the class. The upper
+bound in Theorem 8 of oracle/entries/roughness.md is the one of `Survey.flat_rule`, for a price without a logarithm. -/
 
 open MeasureTheory Set Filter
 noncomputable section

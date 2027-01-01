@@ -33,7 +33,7 @@ def price (f : ℝ → ℝ) (n : ℕ) (i : ℕ × ℕ) : ℝ :=
 /-- The squared distance of f from its averages on the leaves of T. -/
 def bias (f : ℝ → ℝ) (T : Finset (ℕ × ℕ)) : ℝ := (∫ x in (0:ℝ)..1, f x ^ 2) - 1 - ∑ i ∈ T, coef f i ^ 2
 
-/-- What Theorem 9 compares with: bias and price of a tree. -/
+/-- What `pruned_bound` compares with: bias and price of a tree. -/
 def cost (f : ℝ → ℝ) (n : ℕ) (T : Finset (ℕ × ℕ)) : ℝ := bias f T + ∑ i ∈ T, price f n i
 
 end OracleCount.PrunedTree

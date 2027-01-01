@@ -1,7 +1,7 @@
 import FlatPrice.Spread
 import FlatPrice.Rule
 
-/-! # Theorem 13: the inequality for the constant price
+/-! # Theorem 9: the inequality for the constant price
 
 `flat_bound`: let T be a tree whose intervals have mass at least 2K log n / n. The mean loss of the rule is at most 5 lam
 times the bias of T plus its price, and 5 lam / n, and a remainder of order n^(-2). The proof follows section 6 of
@@ -205,7 +205,7 @@ theorem miss_mean (hn : 2 ≤ n) (hK : 100 ≤ K) (h0 : ∀ x ∈ Icc (0:ℝ) 1,
   congr 1
   simp only [Shape.size]; norm_num
 
-/-- **Theorem 13.** The mean loss of the rule with a constant price, against any tree T whose intervals have mass at least
+/-- **Theorem 9.** The mean loss of the rule with a constant price, for any tree T whose intervals have mass at least
 2K log n / n. -/
 theorem flat_bound (hn : 2 ≤ n) (hK : 100 ≤ K) (hlam : 2500 ≤ lam) (h0 : ∀ x ∈ Icc (0:ℝ) 1, 0 ≤ f x)
     (h1 : ∫ x in (0:ℝ)..1, f x = 1) (hf : MemLp f 2 unitVol) :

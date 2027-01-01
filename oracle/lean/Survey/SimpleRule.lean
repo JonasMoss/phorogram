@@ -2,7 +2,8 @@ import Survey.TameTree
 
 /-! # One simple rule
 
-All upper bounds for the pruned tree in one theorem: Theorem 8.2 of oracle/survey.md. The bounds for the two kinds of
+All upper bounds for the pruned tree with the older price in one theorem. Theorem 8.2 of oracle/survey.md is
+`Survey.flat_rule`, for a price without a logarithm. The bounds for the two kinds of
 classes are those of `Survey.rough_rate` and `Survey.pruned_rate`, and the one for tame densities is `Survey.tame_tree`.
 That no estimator has a better exponent on the second kind is `Survey.class_bound`. -/
 
@@ -11,7 +12,7 @@ noncomputable section
 namespace Survey
 open OracleCount
 
-/-- **One simple rule** (Theorem 8.2). There is a pruned tree B, a histogram computed from the sample, that knows nothing
+/-- **One simple rule.** There is a pruned tree B, a histogram computed from the sample, that knows nothing
 about f and has the following mean loss.
 
 * Let p > 2/3 and W > 0. For every n ≥ 2 and every density f with V_p(f²) ≤ W it is at most C (log n / n)^(2/3).

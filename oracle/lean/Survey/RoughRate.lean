@@ -6,7 +6,7 @@ import PrunedTree.RoughLeaf
 /-! # The pruned tree for rough densities
 
 V_p(f²) is the roughness of f² of order p, see `Survey/Rough.lean`. If V_(2/3)(f²) is finite, the pruned tree of
-`Survey.pruned_rate` loses at most log n (log n / n)^(2/3), up to a constant. This is Theorem 10 of
+`Survey.pruned_rate` loses at most log n (log n / n)^(2/3), up to a constant. See "An older price" in section 6 of
 oracle/entries/roughness.md. Such densities are all tame densities with J finite, all with condition (A), and the class of
 `Survey.rough`. On this class the first factor log n is not needed. -/
 

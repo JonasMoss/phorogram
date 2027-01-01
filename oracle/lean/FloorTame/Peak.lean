@@ -3,7 +3,7 @@ import PrunedTree.AnyTree
 /-! # What a set of small mass can hold of ∫f²
 
 `peak f t` is the largest value of ∫f² over a set A in [0,1] with ∫f ≤ t over A. For a density with poles and small t
-the best A is the part next to the poles with mass t. So with t = log n / n this is of the order of Fₙ in Theorem 14 of
+the best A is the part next to the poles with mass t. So with t = log n / n this is Fₙ in Theorem 10 of
 `oracle/entries/roughness.md`. The definition needs no list of the poles. For a bounded f it is at most t sup f. -/
 
 open MeasureTheory Set
