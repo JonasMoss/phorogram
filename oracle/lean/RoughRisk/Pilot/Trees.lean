@@ -123,7 +123,7 @@ theorem small_trees (h : BDens f M) (hg : Graded f) (hs : ∀ᵐ x ∂unitVol, �
     hr.eventually_gt_atTop 0] with m h1 h2 h0
   have he : 0 < 1 / r m ^ 3 := by positivity
   obtain ⟨d, hd⟩ := pow_unbounded_of_one_lt (M ^ 2 / (1 / r m ^ 3)) one_lt_two
-  obtain ⟨T, t1, t2⟩ := tree_cnt (f := f) d 0 1 fun b => by
+  obtain ⟨T, t1, t2⟩ := tree_cnt (f := f) (e := 1 / r m ^ 3) d 0 1 fun b => by
     refine ⟨0, 0, ?_⟩
     have hw : (0:ℝ) < 1 / 2 ^ d := by positivity
     have h3 := intervalIntegral.integral_mono_on (a := b) (b := b + 1 / 2 ^ d) (by linarith)
