@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-!
 # The chain has the least loss
 
-`Prim.best` and `chainLeast : ChainLeast` (Lemma 6 of `oracle/notes/gap-critical-lean.md`).
+`Prim.best` and `chainLeast : ChainLeast` (Lemma E6 of `oracle/notes/gap-lean.md`).
 -/
 
 open Set Filter

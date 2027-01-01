@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-!
 # How the energy passes through a bin
 
-Section 2 of `oracle/notes/gap-critical-lean.md`: Lemma 3 and the use of Lemma 4. If the state
+Section 9 of `oracle/notes/gap-lean.md`: Lemma E3 and the use of Lemma E4. If the state
 `(x,E)` at the right end of a bin moves in the cone `Cone`, then so does the state at the left end.
 -/
 
@@ -102,7 +102,7 @@ theorem bin (h : Prim .tail f F R) (hκ : 0 < κ) (ha : a ∈ zone R .tail) (hb 
     have h3 := mg_eq (f := f) hab
     linarith
 
-/-- **Lemma 4**, for tails and poles. -/
+/-- **Lemma E4**, for tails and poles. -/
 theorem facts (hκ : 0 < κ) (ha : a ∈ zone R k) (hb : b ∈ zone R k) (hab : a < b) {P Q T : ℝ}
     (hP : P = phi f k b (Er f F κ a b) - 2 * ht κ a b * b * (mg f a b + deriv (psi f) b))
     (hQ : Q = phi f k a (El f F κ a b) + 2 * ht κ a b * a * (-deriv (psi f) a - mg f a b))
@@ -201,7 +201,7 @@ theorem up (hκ : 0 < κ) (ha : a ∈ zone R k) (hb : b ∈ zone R k) (hab : a <
   · have := mul_pos c (h2 (c2 c)).1
     linarith
 
-/-- **Lemma 3 and 4.** The left end moves in the cone, to the right. -/
+/-- **Lemmas E3 and E4.** The left end moves in the cone, to the right. -/
 theorem move (hκ : 0 < κ) (ha : a ∈ zone R k) (hb : b ∈ zone R k) (hab : a < b)
     (hc : Cone k f b (Er f F κ a b) x' e')
     (he : e' = (El f F κ a b + Er f F κ a b) / (b - a) * a' + slope f F κ a b * x') :

@@ -7,7 +7,7 @@ import Mathlib.Tactic
 /-!
 # One bin near a critical end
 
-Section 2 of `oracle/notes/gap-critical-lean.md`. `f` is `Near` an end, `F` is a primitive of `f`, and
+Section 9 of `oracle/notes/gap-lean.md`. `f` is `Near` an end, `F` is a primitive of `f`, and
 a bin `[a,b)` has the content `κ > 0`. `El` and `Er` are the energies at its two ends. `phi` is the
 bound `Φ`. If the right end and its energy move with the speeds `x'`, `e'` in the cone
 `Φ(x,E) x' < x² e' + 2 x E x'`, then so do the left end and its energy (`Prim.move`).

@@ -5,7 +5,7 @@ oracle-loss	deleted	oracle/notes/next-plan.md	2160	0
 project	deleted	oracle/notes/tiers.md	1112	0
 best-partition	deleted	oracle/notes/unit-interval-plan.md	1626	0
 project	keep	oracle/AGENTS.md	179	0
-project	keep	oracle/COUNT-LEAN.md	16957	1
+project	keep	oracle/COUNT-LEAN.md	16956	1
 project	keep	oracle/INTRINSIC-LEAN.md	3038	0
 project	keep	oracle/README.md	1577	0
 project	keep	oracle/note/bin-table.tex	113	0
@@ -786,15 +786,15 @@ oracle-loss	deleted	oracle/notes/wip/phi-law-stage8.lean	2593	0
 oracle-loss	deleted	oracle/notes/wip/phi-law-stage9.lean	4931	0
 oracle-loss	deleted	oracle/notes/wip/phi-law-stages.lean	2276	0
 oracle-loss	deleted	oracle/notes/wip/threshold-contract.md	379	0
-best-partition	proof	oracle/notes/count-gap.md	5191	0
+best-partition	proof	oracle/notes/count-gap.md	5222	0
 best-partition	proof	oracle/notes/cantor-densities.md	2367	0
 best-partition	proof	oracle/notes/cantor-lean.md	1118	1
 best-partition	deleted	oracle/notes/clt-class-lean.md	6984	0	oracle/notes/clt-lean.md section 11
 best-partition	proof	oracle/notes/clt-lean.md	2810	33
 best-partition	proof	oracle/notes/flat-rayleigh.md	4432	4
 best-partition	proof	oracle/notes/free-cuts.md	4740	0
-best-partition	proof	oracle/notes/gap-critical-lean.md	4806	13
-best-partition	proof	oracle/notes/gap-lean.md	5559	1
+best-partition	deleted	oracle/notes/gap-critical-lean.md	4806	0	oracle/notes/gap-lean.md section 9
+best-partition	proof	oracle/notes/gap-lean.md	1814	1
 best-partition	proof	oracle/notes/gap-smooth.md	1949	2
 best-partition	proof	oracle/notes/normal-limit-lean.md	5008	0
 best-partition	proof	oracle/notes/normal-limit.md	2974	0

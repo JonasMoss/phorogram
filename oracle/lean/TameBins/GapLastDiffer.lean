@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-!
 # The limit of second order
 
-Lemma 8 of `oracle/notes/gap-critical-lean.md`: `Prim.second`. The places are divided by the right end
+Lemma E8 of `oracle/notes/gap-lean.md`: `Prim.second`. The places are divided by the right end
 `x`, so the bins are in `[l,1]`. `node i` are the places of the list with equal heights, and `dev i` is
 the mean of `1/y` over its bin `i` minus the mean over `[l,1]`.
 -/
@@ -101,7 +101,7 @@ theorem excess (hn : 0 < n) (hc : Full c) (hl1 : l < 1) (hx : 0 < x) (hψ : 0 < 
   have := (sub_pos.2 (hτ i (Finset.mem_range.1 hi))).ne'
   field_simp
 
-/-- **Lemma 8.** -/
+/-- **Lemma E8.** -/
 theorem second (hn : 0 < n) (hc : Full c) (hl : 0 < l) (hl1 : l < 1) :
     Tendsto (rest f F n c l) (tipFilter k)
       (𝓝 (-∑ i ∈ range c.length, con n c i / lev n c l * dev n c l i ^ 2)) := by

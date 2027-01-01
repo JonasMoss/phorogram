@@ -6,8 +6,8 @@ import Mathlib.Tactic
 /-!
 # `ChainLeast`
 
-The bounds for the least loss, and that it is analytic (Lemma 6 of
-`oracle/notes/gap-critical-lean.md`).
+The bounds for the least loss, and that it is analytic (Lemma E6 of
+`oracle/notes/gap-lean.md`).
 -/
 
 open Set Filter
