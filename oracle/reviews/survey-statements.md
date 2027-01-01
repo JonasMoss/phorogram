@@ -154,7 +154,7 @@ Still without a full example: `one_bin` (a measurable rule) and `balanced_counts
 
 ## 6. Fixed since
 
-These changes were made after the review, by another AI agent. The new statements have not been refereed. All of them are proved in Lean with the three standard axioms, and the Check files compile.
+These changes were made after the review, by another AI agent. Which of them were reviewed later is in the [second review](survey-statements-2.md#6-not-compared). All of them are proved in Lean with the three standard axioms, and the Check files compile.
 
 | Item | Now |
 |---|---|
@@ -169,5 +169,7 @@ These changes were made after the review, by another AI agent. The new statement
 | 9. `rate_iff` | The bound variables are $a$ and $b$. |
 | `IsString` | `string_shortest` and `shortest_iff`: a path in the tube is a shortest one if and only if it is the string. `string_convex`: the string has the least $\int\varphi(R')$ for every strictly convex $\varphi$. |
 | `balanced_counts` | `balanced_exists`: for almost every sample the trees and their best prunings exist. |
+
+The [second review](survey-statements-2.md) compares the numbered theorems of the survey with the statements as they are now.
 
 Still open from section 3: the parts of the entries that have no short statement, except the root risk bound.
