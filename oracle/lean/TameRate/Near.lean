@@ -265,5 +265,22 @@ theorem near (h : Scaled f E r K) (hS : SDens f) (hp : p ∈ E) : ∀ᶠ t in �
       have h5 : f (pt s p w) ≤ f (pt s p |x-p|) := hk.falls mx hw h4
       nlinarith
 
+/-- For small t the zone is near E. -/
+theorem zone_close (h : Scaled f E r K) : ∀ᶠ t in 𝓝[>] (0:ℝ), ∀ x ∈ zone f E r K t, ∃ p ∈ E, |x-p| < r/4 := by
+  have hr := h.pos
+  have one : ∀ p ∈ E, ∀ᶠ t in 𝓝[>] (0:ℝ), ∀ s ∈ (Finset.univ : Finset Bool), PoleAt f s p r K⁻¹ →
+      t < r/4 * f (pt s p (r/4)) := fun p _ => (Finset.eventually_all _).mpr fun s _ => by
+    by_cases hk : PoleAt f s p r K⁻¹
+    · filter_upwards [Ioo_mem_nhdsGT (mul_pos (by linarith : 0 < r/4) (hk.fpos (r/4) ⟨by linarith, by linarith⟩))]
+        with t ht _ using ht.2
+    · exact Eventually.of_forall fun _ h => absurd h hk
+  filter_upwards [(Finset.eventually_all E).mpr one] with t ht x ⟨p, hp, s, hk, hx, h3⟩
+  refine ⟨p, hp, ?_⟩
+  obtain ⟨y, hy, rfl⟩ := exists_pt hx
+  rw [pt_abs hy.1.le] at h3 ⊢
+  by_contra! hc
+  have h4 : r/4 * f (pt s p (r/4)) ≤ y * f (pt s p y) := hk.up ⟨by linarith, by linarith⟩ hy hc
+  linarith [ht p hp s (Finset.mem_univ s) hk]
+
 end Scaled
 end OracleCount.TameRate

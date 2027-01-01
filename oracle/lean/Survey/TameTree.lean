@@ -1,7 +1,8 @@
 import Survey.RoughRate
 import Survey.BestRate
 import PrunedTree.BinsTree
-import TameRate.Bins
+import PrunedTree.PlaceSum
+import TameRate.Fewer
 import LineUpper.Consec
 
 /-! # The pruned tree for every density, and the best bins of a tame one
@@ -12,8 +13,8 @@ The pruned tree of `Survey.pruned_rate` knows nothing about f. Here are bounds f
   oracle/entries/roughness.md.
 * Against any bins that are fixed before the data, chosen with f known, the tree loses a power of log n.
 
-Both are in `every_density`. For tame f the second bound gives Theorem 12: up to (log n)^(5/3) the tree has the loss of the best bins after the data,
-also if J(f) is infinite, `tame_tree`. -/
+Both are in `every_density`. For tame f the tree has the loss of the best bins after the data up to (log n)^(2/3), also if
+J(f) is infinite, `tame_tree`. This is Theorem 12 with fewer logarithms. Its proof is in `PrunedTree.PlaceSum`. -/
 
 open MeasureTheory Set Filter FirstOrder
 noncomputable section
@@ -143,32 +144,31 @@ theorem every_density {lam : ℝ} (hlam : 60000 ≤ lam) : ∃ B : ∀ n, Sample
 
 /-! ### Tame densities -/
 
-/-- Bins with a small cost in the sense of the library. -/
-theorem bins_of_costs (h : L2Dens f) {m : ℕ} (hm : 0 < m) {c : ℝ} (hc : Fixed.Costs (SquareRisk.Lower.cut f) m 0 1 (m*c)) :
-    ∃ D, IsPartition D ∧ loss f (binMeans f D) + 1/m * heights f D ≤ c := by
-  obtain ⟨D, hD, h1⟩ := hc
-  have hm' : (0:ℝ) < m := by exact_mod_cast hm
-  have hP : IsPartition D := isPartition_iff.mpr ⟨hD.proper, hD.knots, hD.sep, hD.covers⟩
-  refine ⟨D, hP, le_of_mul_le_mul_left (le_of_eq_of_le ?_ h1) hm'⟩
-  have q := steps_of h hP
-  have hS := Infinite.cut_sDens h
-  have hint (e) (he : e ∈ D) : ∫ x in e.1..e.2, SquareRisk.Lower.cut f x = ∫ x in e.1..e.2, f x := by
-    obtain ⟨a, b, d⟩ := hD.proper e he
-    refine intervalIntegral.integral_congr_Ioo_of_le b.le fun x hx => ?_
-    exact SquareRisk.Lower.cut_eq ⟨a.trans_lt hx.1, hx.2.le.trans d⟩
-  have i2 : IntervalIntegrable (fun x => (binMeans f D x - f x)^2) volume 0 1 :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mpr (q.two.sub h.two).integrable_sq
-  have e0 : loss f (binMeans f D) = ∑ e ∈ D, SharpRisk.bias (SquareRisk.Lower.cut f) e.1 e.2 := by
-    rw [loss, ← hD.sum_integral zero_le_one i2]
-    refine Finset.sum_congr rfl fun e he => ?_
-    obtain ⟨a, b, d⟩ := hD.proper e he
-    rw [SharpRisk.bias, hS.prim_sub, hint e he]
-    refine intervalIntegral.integral_congr_Ioo_of_le b.le fun x hx => ?_
-    simp only [q.eq e he x ⟨hx.1.le, hx.2⟩, SquareRisk.Lower.cut_eq ⟨a.trans_lt hx.1, hx.2.le.trans d⟩]
-    ring
-  rw [e0, heights, mul_add, ← mul_assoc, mul_one_div_cancel hm'.ne', one_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun e he => ?_
-  rw [Fixed.cost, SquareRisk.Block.height, hS.prim_sub, hint e he]
+/-- f on (0,1], and 0 elsewhere, has the same trees at the same cost. -/
+theorem cost_cut {n : ℕ} {T : Finset (ℕ × ℕ)} (hT : IsTree n T) :
+    cost (SquareRisk.Lower.cut f) n T = cost f n T := by
+  have hm {j k : ℕ} (hk : k < 2^j) : mass (SquareRisk.Lower.cut f) (j,k) = mass f (j,k) :=
+    setIntegral_congr_fun (Good.cell_meas _) fun x hx => SquareRisk.Lower.cut_eq (Good.cell_sub hk hx)
+  have h2 : ∫ x in (0:ℝ)..1, SquareRisk.Lower.cut f x ^ 2 = ∫ x in (0:ℝ)..1, f x ^ 2 := by
+    refine intervalIntegral.integral_congr_Ioo_of_le zero_le_one fun x hx => ?_
+    simp only [SquareRisk.Lower.cut_eq ⟨hx.1, hx.2.le⟩]
+  have hk (i) (hi : i ∈ T) : i.2 < 2^i.1 := (hT i hi).1.1
+  rw [cost, cost, PrunedTree.bias, PrunedTree.bias, h2]
+  congr 1
+  · congr 1
+    refine Finset.sum_congr rfl fun i hi => ?_
+    have := hk i hi
+    rw [coef, coef, hm (by rw [pow_succ]; omega), hm (by rw [pow_succ]; omega)]
+  · exact Finset.sum_congr rfl fun i hi => by rw [price, price, show i = (i.1, i.2) from rfl, hm (hk i hi)]
+
+theorem cut_l2 (h : L2Dens f) : L2Dens (SquareRisk.Lower.cut f) where
+  meas := (Infinite.cut_sDens h).meas
+  nonneg := (Infinite.cut_sDens h).nonneg
+  two := h.two.ae_eq (SquareRisk.Lower.cut_ae f).symm
+  mass := by
+    have e : ∫ x in (0:ℝ)..1, SquareRisk.Lower.cut f x = ∫ x in (0:ℝ)..1, f x :=
+      intervalIntegral.integral_congr_Ioo_of_le zero_le_one fun x hx => SquareRisk.Lower.cut_eq ⟨hx.1, hx.2.le⟩
+    exact e.trans h.mass
 
 theorem few_tendsto : Tendsto (fun n : ℕ => ⌊(n:ℝ)/Real.log n⌋₊) atTop atTop := by
   have h1 : Tendsto (fun x : ℝ => x / Real.log x) atTop atTop := by
@@ -181,17 +181,28 @@ theorem few_tendsto : Tendsto (fun n : ℕ => ⌊(n:ℝ)/Real.log n⌋₊) atTop
     exact inv_div _ _
   exact tendsto_nat_floor_atTop.comp (h1.comp tendsto_natCast_atTop_atTop)
 
-/-- The bound with Mₙ, from bins with n / log n in place of n. -/
-theorem TreeBound.of_bins (hlam : 0 ≤ lam) (h4 : TreeBound lam B) (h : L2Dens f) (hb : TameRate.HasBins f) :
+/-- The bound with Mₙ, for a density with finitely many special places. -/
+theorem TreeBound.of_places (hlam : 0 ≤ lam) (h4 : TreeBound lam B) (h : L2Dens f) {E : Finset ℝ}
+    (hP : TameRate.Places (SquareRisk.Lower.cut f) E) (hM : 0 < M f 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
-      ∫ X, loss f (hist X (B n X)) ∂samples f n ≤ C * Real.log n ^ (5/3:ℝ) * M f n := by
-  obtain ⟨K, hK, hb⟩ := hb
+      ∫ X, loss f (hist X (B n X)) ∂samples f n ≤ C * Real.log n ^ (2/3:ℝ) * M f n := by
+  have hS := Infinite.cut_sDens h
+  obtain ⟨K, hK, hb⟩ := Good.place_tree (cut_l2 h) hS hP
   have hF : 0 ≤ ∫ x in (0:ℝ)..1, f x ^ 2 := intervalIntegral.integral_nonneg_of_forall zero_le_one fun _ => sq_nonneg _
-  refine ⟨(32000 * lam + 72) * (1 + ∫ x in (0:ℝ)..1, f x ^ 2) * ((K+1) * 2^(2/3:ℝ)), by positivity, ?_⟩
-  filter_upwards [few_tendsto.eventually hb, few_tendsto.eventually_ge_atTop 1, eventually_ge_atTop 3] with n hc hm hn
+  have hst : Tendsto (fun n : ℕ => Real.log n / n) atTop (nhdsWithin 0 (Ioi 0)) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp
+      tendsto_natCast_atTop_atTop, ?_⟩
+    filter_upwards [eventually_ge_atTop 2] with n hn
+    exact (Good.rate_facts hn).2.1
+  refine ⟨100*lam*(K*(1/M f 1 + 2)) + 32*(1 + ∫ x in (0:ℝ)..1, f x ^ 2)/M f 1, ?_, ?_⟩
+  · have : 0 < 32*(1 + ∫ x in (0:ℝ)..1, f x ^ 2)/M f 1 := by positivity
+    have : 0 ≤ 100*lam*(K*(1/M f 1 + 2)) := by positivity
+    linarith
+  filter_upwards [hst.eventually hb, few_tendsto.eventually_ge_atTop 1, eventually_ge_atTop 3] with n hc hm hn
   have hl := one_le_log hn
   have hl0 : 0 < Real.log n := by linarith
   have hn0 : (0:ℝ) < n := by positivity
+  have hn1 : (1:ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
   set m := ⌊(n:ℝ)/Real.log n⌋₊
   have hm' : (0:ℝ) < m := by exact_mod_cast hm
   have h1 : (m:ℝ) ≤ n/Real.log n := Nat.floor_le (by positivity)
@@ -203,40 +214,66 @@ theorem TreeBound.of_bins (hlam : 0 ≤ lam) (h4 : TreeBound lam B) (h : L2Dens 
   have hmn : m ≤ n := by
     have : (m:ℝ) ≤ n := by nlinarith
     exact_mod_cast this
-  obtain ⟨D, hD, h5⟩ := bins_of_costs h hm hc
-  have hM : 0 ≤ M f n := by
+  obtain ⟨T, hT, hcost⟩ := hc n m hn hm le_rfl (by rw [div_le_div_iff₀ hn0 hm']; linarith)
+  rw [cost_cut hT, TameRate.M_cut] at hcost
+  have hMn : 0 ≤ M f n := by
     change 0 ≤ TameRate.M f n
     rw [← TameRate.M_cut]
-    exact TameRate.low_int_nonneg (Infinite.cut_sDens h) n zero_le_one
-  have h6 : M f m ≤ (2 * Real.log n)^(2/3:ℝ) * M f n := by
+    exact TameRate.low_int_nonneg hS n zero_le_one
+  set L := Real.log n ^ (2/3:ℝ) with hL
+  have hL1 : 1 ≤ L := Real.one_le_rpow hl (by norm_num)
+  have h5 : (n:ℝ)^(-(2/3):ℝ) ≤ 1/M f 1 * M f n := by
+    have := TameRate.M_ge hS (by omega : 0 < n)
+    rw [TameRate.M_cut, TameRate.M_cut] at this
+    rw [one_div, ← div_eq_inv_mul, le_div_iff₀ hM]; exact this
+  have h6 : M f m ≤ 2 * (L * M f n) := by
     refine (TameRate.M_le h hm hmn).trans ?_
     change _ * M f n ≤ _
-    gcongr
-    rw [div_le_iff₀ hm']
-    rw [div_le_iff₀ hl0] at h2; linarith
-  have h7 : loss f (binMeans f D) + Real.log n / n * heights f D ≤ (K+1) * ((2 * Real.log n)^(2/3:ℝ) * M f n) := by
-    have h8 : Real.log n / n ≤ 1/m := by rw [div_le_div_iff₀ hn0 hm']; linarith
-    calc _ ≤ loss f (binMeans f D) + 1/m * heights f D :=
-          add_le_add le_rfl (mul_le_mul_of_nonneg_right h8 (zero_le_one.trans (one_le_heights h hD)))
-      _ ≤ K * M f m := h5
-      _ ≤ K * ((2 * Real.log n)^(2/3:ℝ) * M f n) := by gcongr
-      _ ≤ _ := by gcongr; linarith
-  have e : Real.log n ^ (5/3:ℝ) = Real.log n * Real.log n ^ (2/3:ℝ) := by
-    nth_rewrite 2 [← Real.rpow_one (Real.log n)]
-    rw [← Real.rpow_add hl0]; norm_num
-  calc _ ≤ _ := h4.bins hlam h hD (by omega)
-    _ ≤ (32000 * lam + 72) * (1 + ∫ x in (0:ℝ)..1, f x ^ 2) * Real.log n *
-        ((K+1) * ((2 * Real.log n)^(2/3:ℝ) * M f n)) := by gcongr
-    _ = _ := by rw [e, Real.mul_rpow (by norm_num) hl0.le]; ring
+    have a1 : ((n:ℝ)/m)^(2/3:ℝ) ≤ (2 * Real.log n)^(2/3:ℝ) := by
+      refine Real.rpow_le_rpow (by positivity) ?_ (by norm_num)
+      rw [div_le_iff₀ hm']
+      rw [div_le_iff₀ hl0] at h2; linarith
+    have a2 : (2:ℝ)^(2/3:ℝ) ≤ 2 := by
+      calc _ ≤ (2:ℝ)^(1:ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+        _ = 2 := Real.rpow_one 2
+    rw [Real.mul_rpow (by norm_num) hl0.le] at a1
+    calc _ ≤ (2^(2/3:ℝ) * L) * M f n := by gcongr
+      _ ≤ 2 * L * M f n := by gcongr
+      _ = _ := by ring
+  have h7 : (Real.log n / n)^(2/3:ℝ) ≤ 1/M f 1 * (L * M f n) := by
+    rw [Real.div_rpow hl0.le hn0.le, div_eq_mul_inv, ← Real.rpow_neg hn0.le]
+    calc _ ≤ L * (1/M f 1 * M f n) := by gcongr
+      _ = _ := by ring
+  have h8 : cost f n T ≤ K*(1/M f 1 + 2) * (L * M f n) := by
+    calc _ ≤ K * ((Real.log n / n)^(2/3:ℝ) + M f m) := hcost
+      _ ≤ K * (1/M f 1 * (L * M f n) + 2 * (L * M f n)) := by gcongr
+      _ = _ := by ring
+  have h9 : 32/(n:ℝ)^4 ≤ 32 * (1/M f 1 * (L * M f n)) := by
+    rw [← mul_one_div]
+    refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+    calc 1/(n:ℝ)^4 = (n:ℝ)^(-4:ℝ) := by rw [Real.rpow_neg hn0.le, one_div]; norm_num
+      _ ≤ (n:ℝ)^(-(2/3):ℝ) := Real.rpow_le_rpow_of_exponent_le hn1 (by norm_num)
+      _ ≤ 1/M f 1 * M f n := h5
+      _ ≤ 1/M f 1 * (L * M f n) := by gcongr; exact le_mul_of_one_le_left hMn hL1
+  have h2' : MemLp f 2 (volume.restrict (Icc 0 1)) := by rw [unit_eq]; exact h.two
+  refine ((h4 f (fun x _ => h.nonneg x) h.mass h2' n (by omega)).2 T hT).trans ?_
+  rw [cost_eq hT h.mass h2']
+  calc _ ≤ 100 * lam * (K*(1/M f 1 + 2) * (L * M f n)) + 32 * (1/M f 1 * (L * M f n)) * (1 + ∫ x in (0:ℝ)..1, f x ^ 2) := by
+        gcongr
+    _ = _ := by ring
 
-/-- **Tame densities** (Theorem 12). -/
+/-- **Tame densities** (Theorem 12 with the power 2/3). -/
 theorem TreeBound.tame.{u, v} (hlam : 0 ≤ lam) (h4 : TreeBound lam B) (L : FirstOrder.Language.{u, v}) [L.Structure ℝ]
     (hL : TameBins.OMinimal L) (hf : TameBins.DefinableFun L f) (h0 : ∀ x, 0 ≤ f x)
     (h2 : MemLp f 2 (volume.restrict (Ioc 0 1))) (h1 : ∫ x in (0:ℝ)..1, f x = 1) (hne : ¬ PiecewiseConstant f) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
-      ∫ X, loss f (hist X (B n X)) ∂samples f n ≤ C * Real.log n ^ (5/3:ℝ) * M f n := by
+      ∫ X, loss f (hist X (B n X)) ∂samples f n ≤ C * Real.log n ^ (2/3:ℝ) * M f n := by
   have h : L2Dens f := ⟨(tamePieces L hL f hf).1, h0, h2, h1⟩
-  exact h4.of_bins hlam h (TameRate.tame_bins hL hf h hne)
+  obtain ⟨E, hE⟩ := TameRate.places_tame hL hf h
+  refine h4.of_places hlam h hE ?_
+  have hS := Infinite.cut_sDens h
+  have := TameRate.M_one_pos hS (TameRate.pieces_cut (tamePieces L hL f hf).2.1) fun h => hne (TameRate.const_cut h)
+  rwa [TameRate.M_cut] at this
 
 /-- From Mₙ to the loss of the best bins. -/
 theorem to_best {a : ℕ → ℝ} {p : ℝ} (h : SameOrder (bestRisk f) (M f))
@@ -253,13 +290,13 @@ theorem to_best {a : ℕ → ℝ} {p : ℝ} (h : SameOrder (bestRisk f) (M f))
 
 /-- **The pruned tree and the best bins.** There is one pruned tree B, a histogram computed from the sample that knows
 nothing about f, with the following property. Let f be a density on [0,1] with ∫f² finite, definable in an o-minimal
-structure on the reals, and not piecewise constant. Then for large n the mean loss of B is at most C (log n)^(5/3) times
+structure on the reals, and not piecewise constant. Then for large n the mean loss of B is at most C (log n)^(2/3) times
 the mean loss of the best bins after the data. Here C depends on f. The structure can be any, and J(f) can be infinite. -/
 theorem tame_tree.{u, v} : ∃ B : ∀ n, Sample n → Bins, IsRule B ∧ PrunedRule 60000 B ∧
     ∀ (L : FirstOrder.Language.{u, v}) [L.Structure ℝ], TameBins.OMinimal L → ∀ f, TameBins.DefinableFun L f →
       (∀ x, 0 ≤ f x) → MemLp f 2 (volume.restrict (Ioc 0 1)) → ∫ x in (0:ℝ)..1, f x = 1 → ¬ PiecewiseConstant f →
       (∀ n ≥ 1, Integrable (fun X => loss f (hist X (B n X))) (samples f n)) ∧ ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
-        ∫ X, loss f (hist X (B n X)) ∂samples f n ≤ C * Real.log n ^ (5/3:ℝ) * bestRisk f n := by
+        ∫ X, loss f (hist X (B n X)) ∂samples f n ≤ C * Real.log n ^ (2/3:ℝ) * bestRisk f n := by
   obtain ⟨B, h1, -, h3, h4⟩ := pruned_tree le_rfl
   exact ⟨B, h1, h3, fun L _ hL f hf h0 h2 hm hne =>
     ⟨fun n hn => (h4 f (fun x _ => h0 x) hm (by rwa [unit_eq]) n hn).1,

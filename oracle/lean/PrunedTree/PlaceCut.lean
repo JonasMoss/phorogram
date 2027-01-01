@@ -4,8 +4,8 @@ import TameRate.Near
 /-! # A cut near a special place
 
 Let I be a dyadic interval of length 1/q that the tree of g cuts, and x a point in it. Here are bounds for
-s g(x) q + s² q² with s = log n / n ≤ t. In `cut_smooth` and `cut_zone` I is short against the distance y of x from p, and
-in `cut_wide` it is not. -/
+s g(x) q + s² q² with s = log n / n ≤ t. In `cut_smooth` I is short against the distance y of x from p, and in
+`cut_wide` it is not. -/
 
 open MeasureTheory Finset
 noncomputable section

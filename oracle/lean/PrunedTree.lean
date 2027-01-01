@@ -13,3 +13,4 @@ import PrunedTree.RoughLeaf
 import PrunedTree.AnyTree
 import PrunedTree.SplitTree
 import PrunedTree.BinsTree
+import PrunedTree.PlaceSum
