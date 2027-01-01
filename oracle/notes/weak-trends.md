@@ -14,13 +14,18 @@ shapes and compare with attainable statistical risk. These sequences
 approach the uniform density, excluded from the compact classes of
 [Uniform](../lean/Uniform.lean). The obstruction in
 [NoUniform](../lean/NoUniform.lean) works even away from uniformity.
-In Lean, by a proof without the Brownian bridge that counts the observations in $n$ cells of equal
+
+## In Lean
+
+The following is proved in Lean, by a proof without the Brownian bridge that counts the observations in $n$ cells of equal
 probability exactly:
 
 * the factor five for the line with free cuts ([`ratio_five`](../lean/WeakTrend/Main.lean));
 * for free cuts and Lipschitz $h$, the limit of the mean and formula (1) in Theorem 1, with $D(h)$ given by the
   integral over the endpoint intensity in section 4 ([`shape_limit`](../lean/WeakTrend/ShapeLimit.lean),
-  [`shape_ratio`](../lean/WeakTrend/ShapeRatio.lean));
+  [`shape_ratio`](../lean/WeakTrend/ShapeRatio.lean)):
+  $$D(h)=\int_{0<s<t<1}\operatorname{Var}_{(s,t)}(h)\,\frac{ds\,dt}{2\pi\sqrt{s(t-s)(1-t)}}>0,$$
+  where $\operatorname{Var}_{(s,t)}(h)$ is the variance of $h$ at a uniform point of $(s,t)$. For the line $D=1/60$;
 * cutting exactly where the two distribution functions agree costs only $o(b_n^2)$ in mean
   ([`cross_oracle`](../lean/WeakTrend/ShapeLimit.lean));
 * for $n\mid G$ and $|b_n|KG\le4$, with $K$ the Lipschitz constant of $h$, no histogram on the grid beats one

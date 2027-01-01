@@ -63,6 +63,18 @@ candidate splits. Without (D) the cited theorem still gives the upper
 count bound and the correct maximal limiting count. It leaves open the
 smallest count. This distinction matters on the same sample.
 
+### An example with ten observations
+
+Take ten observations with counts $2,3,5$ in the three thirds. Allow just one cut, at $1/3$ or $2/3$. A pilot $g(x)=c+sx$ chooses between two histograms.
+
+| Cut | Heights | $\int H^2$ | $\int xH$ |
+|---|---|---:|---:|
+| $1/3$ | $0.6,1.2$ | $1.080$ | $17/30$ |
+| $2/3$ | $0.75,1.5$ | $1.125$ | $7/12$ |
+
+The second squared distance minus the first is $0.045-s/30$. Every slope above $1.35$ gives the second cut, whatever $c$ is
+(Lean, [`heights`](../lean/AttainmentExample.lean), [`table`](../lean/AttainmentExample.lean), [`distance_difference`](../lean/AttainmentExample.lean), [`second_cut_iff`](../lean/AttainmentExample.lean)).
+
 ## 2. Splines and a way to use any accurate estimator
 
 **Proposition.** Suppose (P') holds and $g$ is a continuous piecewise
