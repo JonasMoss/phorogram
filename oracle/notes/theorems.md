@@ -288,3 +288,14 @@ What goes wrong if $f$ is not tame. Each density here is constant on no interval
 
 * **In the first row the limit is still normal.** Only the constant is wrong. If $v\ne2-\frac\pi2\approx0.429$, the variance has no limit at all. This is likely, since simulations give $v\approx0.38$, but not proved. There is a $C^\infty$ density, not monotone, with two normal limits whose variances differ, whatever $v$ is (`twoVariances`, proved in Lean: [variance-constant.md](variance-constant.md)). Whether some $f\in H^1[0,1]$ that is constant on no interval has a limit that is not normal, is open.
 * **The loss, the count, the contents and the threshold $n^{1/3}$ on $[0,1]$ have no such counterexample.** They hold for every density in $H^1[0,1]$, Cantor sets or not. The mean is of order $n^{2/3}$, and what a Cantor set does to the count is of smaller order.
+
+## Where the written proofs are
+
+| Topic | Notes |
+|:--|:--|
+| Count and contents, one condition for all tails | [limit theorem](limit-theorem.md), [mean](mean-constant.md), [Borel law](borel-law.md), [in the form used by Lean](sharp-count-lean.md), [almost surely](almost-sure-lean.md) |
+| Orders under tails | [general densities](general-densities.md), [heavy tails](heavy-tail-counts.md), [when the order is $n^{2/3}$](tail-criterion.md) |
+| Tame densities | [one formula](one-formula.md), [contents](contents-tame.md), [almost surely](tame-almost-sure.md) |
+| Normal limit | [linear densities](variance-clt.md), [smooth](clt-lean.md), [tame](normal-limit.md), [poles](unbounded-densities.md), [no limit](variance-constant.md) |
+| Ties | [gap](count-gap.md), [free cuts](free-cuts.md), [uniqueness](unique.md), [ties](ties.md), [poles](unique-poles.md) |
+| Grids | [grid law](grid-law.md), [all grids](count-upper-gap.md), [ratio one](ratio-one-general.md), [index of the rest](grid-count-conjecture.md) |

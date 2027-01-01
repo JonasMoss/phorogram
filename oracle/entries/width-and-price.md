@@ -147,7 +147,7 @@ Flat pieces add nothing to $C_\gamma$. The Lean proofs use a wider class, [`Mode
 For all densities in `Model` (Lean):
 
 * **The best price to first order.** The bound from below is attained at the explicit price $(1+\sqrt{e_n})\Lambda$ ([`Model.sharp_floor`](../lean/Penalised/FastOptimum.lean),
-  [`Model.sqrt_attains`](../lean/Penalised/FastOptimum.lean)). Just above $\Lambda$ the number of bins, divided by $(n/\Lambda)^{1/3}$, tends to $2C_0=6^{-1/3}\int\theta$ ([`Model.bin_count`](../lean/Penalised/FastTransfer.lean)).
+  [`Model.sqrt_attains`](../lean/Penalised/FastOptimum.lean)). Just above $\Lambda$ the number of bins, divided by $(n/\Lambda)^{1/3}$, tends in probability to $2C_0=6^{-1/3}\int\theta$ ([`Model.bin_count`](../lean/Penalised/FastTransfer.lean)).
 * **Low prices.** If $\limsup\lambda/\Lambda\le\frac12$, the scaled loss tends to infinity
   ([`Model.expected_escape`](../lean/Penalised/FastUniversal.lean)). This does not mean that the histogram is inconsistent.
 * **High prices.** If $\lambda/\Lambda\to q\ge1$, the bias part tends to $q^{2/3}C_\gamma$ ([`Model.bias_fixed`](../lean/Penalised/FastOptimal.lean)).

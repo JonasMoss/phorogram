@@ -163,7 +163,7 @@ I do not know whether $\mu_k(f)\ne0$ for generic $f$ far from lines. It can be s
 
 * No sample ended with a single bin. With $M$ random candidates the last two densities do not have the usual limit from one bin: the flat one for no $M$ (Proposition D of the note on samples), the other not for $M\le4$ (Theorem F(d), a triple zero of $F(x)-x$).
 * Except for the density with a flat stretch the ratio is below $0.29$ and rises slowly. That is the behaviour of the linear density too.
-* *Following the tree.* The median of $T^2w|\hat u-u^*|$, the scaled error $e_k$ of section 3, for $n=10^3$ and $3\cdot10^4$: at the first cut $0.94$, $1.48$ (linear), $0.26$, $0.27$ (exponential), $0.24$, $0.25$ (cosine). For the linear density $n=3\cdot10^5$ gives $1.36$.
+* *Following the tree.* The median of $T^2w|\hat u-u^*|$, the scaled error $e_k$ of section 3, for $n=10^3$ and $3\cdot10^4$: at the first cut $0.94$, $1.48$ (linear), $0.26$, $0.27$ (exponential), $0.24$, $0.25$ (cosine). For the linear density $n=3\cdot10^5$ gives $1.36$. For $f=\frac12+x$ the noiseless first cut is $\frac12$, and the cut from the sample misses it by $0.009$ at $n=1000$ and by $0.0003$ at $n=300{,}000$ (medians).
 
 The simulation cannot show the phase itself. The oscillation is far below its noise.
 
