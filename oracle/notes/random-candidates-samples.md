@@ -44,6 +44,8 @@ The same holds if the sample size is Poisson with mean $n$. The processes on dis
 
 ## 2. Theorem B
 
+**What Lean has** ([`random_cuts_samples`](../lean/RandomCuts/Starting.lean)). Start from $k_n$ equal bins. There is a sequence $a_n\to\infty$, depending on $f$ and $M$, such that the limit holds whenever $n^{1/3}/k_n\to\infty$ and $n^{1/3}/k_n\le a_n$ from some $n$ on. [`random_cuts_uniform`](../lean/RandomCuts/Starting.lean) is the version that is uniform in $k$.
+
 Fix $A$. Let $x$ be uniform on $[0,1]$ and let $I$ be the starting bin that contains it, of length $a\in[A/2,A]$. $m^2E\,L$ is the expectation of (final cost in $I$)$/|I|$. The final cost is at most $c(I)$, so by (2) this ratio has conditional mean at most
 $$A^2\,\mathrm{avg}_I(f'^2)+2\bar f_I/A.$$
 The averages converge in $L^1(dx)$, so they are uniformly integrable. Where $f'(x)=0$ or $f(x)=0$ (then also $f'(x)=0$ for almost every such $x$), the limit is at most $2f(x)/A$. At almost every other $x$, Lemma 1 and (3) give the limit $g\,G_M(a/\lambda)$. For the convergence of means at fixed $x$ use $c(I)/|I|$ as a dominating variable. It converges in law and in mean, since its expectation can be computed exactly. Therefore
