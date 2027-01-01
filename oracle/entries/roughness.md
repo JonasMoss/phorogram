@@ -141,6 +141,18 @@ The split is exact for $M_n$, but not for the loss. It would be natural to guess
 
 So for $\frac14<\beta<\frac12$ the place of the pole matters. At a pole inside $[0,1]$ one bin can reach over the pole, and at an end it cannot.
 
+**What takes the place of $J$** (**Paper**, follows from Theorem 6). Let $\frac14<\beta<\frac12$ be the largest order, and let $f\sim a|x-p|^{-\beta}$ at each pole $p$ of this order, where the strength $a$ may depend on the pole and the side. Put $\theta=\frac1{1-\beta}$ and $C_\beta=\kappa K_0(\beta)$, with $\kappa$ for a pole at an end. Then
+$$n^{2-\theta}\,\mathbb EL_*\to\sum_{\text{ends}}C_\beta\,a^\theta+\sum_{\text{interior}}\Lambda_\beta(a_-,a_+).$$
+Here $a_-$ and $a_+$ are the strengths on the two sides, and $0$ for a side of smaller order. $\Lambda_\beta$ has degree $\theta$: $\Lambda_\beta(ta_-,ta_+)=t^\theta\Lambda_\beta(a_-,a_+)$. So $a^\theta$ has the role of $J$, and $C_\beta$ that of $C$. Before the data the same holds with $\kappa_0$. From the table below, $C_{0.3}\approx2.2$ and $C_{0.4}\approx3.0$.
+
+| | Functional | Degree $\theta$ if $f$ is multiplied by a number | Rate $n^{-(2-\theta)}$ |
+|:--|:--|--:|:--|
+| $J<\infty$ | $\int(f\lvert f'\rvert)^{2/3}$ | $\frac43$ | $n^{-2/3}$ |
+| Pole of order $\beta$ | $a^{1/(1-\beta)}$ | $\frac1{1-\beta}$ | $n^{-(1-2\beta)/(1-\beta)}$ |
+| All of $f$ unseen | $\int f^2$ | $2$ | $n^0$ |
+
+If the line is stretched and $f$ stays a density, all three change like one over a length, as the loss does. For $a^\theta$ this fixes the exponent $\theta$.
+
 | Order | $M_n$ for $f$ like $x^{-\beta}(\log\frac1x)^{-s}$ at $0$, up to a constant | Limit of $\mathbb EL_*/M_n$ |
 |:--|:--|:--|
 | $\beta<\frac14$, or $\beta=\frac14$ and $s>\frac34$ | $n^{-2/3}$ | $C$ |
@@ -170,6 +182,22 @@ Here $f$ is tame, not piecewise constant, and bounded outside of every neighbour
 * *Near the pole,* one bin for $(0,x_n]$ costs at most $\int_0^{x_n}f^2$ plus a term of order $m_n$. With probability at least $\frac14$ there is no observation in $(0,x_n]$. Then a histogram has at most three values there, and it misses a fixed share of $\int_0^{x_n}f^2$.
 * *For $\beta=\frac14$* the integral of the second term grows without bound in units of $m_n$, so only the far pieces count. *For $\beta=\frac12$* the same is true of $\int_0^{x_n}f^2$, and a bin with observations regains only a term of order $m_n$.
 * *In between* both parts are of order $m_n$. In units of $x_n$ the sample near the pole becomes a Poisson process with intensity $(1-\beta)y^{-\beta}$, and $\kappa$ is the mean least loss for it, divided by the integral for $M_n$.
+
+**Equal bins at a pole.** They do much worse.
+
+> **Theorem 7 (equal bins)** (**Paper**, nobody has checked it). Let $f$ be a tame density on $[0,1]$ with a pole, and let $0<\beta<\frac12$ be the largest order of its poles, with $f\sim a|x-p|^{-\beta}$ on each side of order $\beta$. Then the least mean loss of $k$ equal bins, over all $k$, is of order
+> $$n^{-\frac{1-2\beta}{2(1-\beta)}}.$$
+
+For $\frac14<\beta<\frac12$ this is exactly half the exponent of the best bins. So the best bins have the square of the error of equal bins, up to a constant. For $\beta\le\frac14$ the exponent is at least $\frac13$ and below $\frac12$, while the best bins have $n^{-2/3}$, with a factor $\log n$ at $\beta=\frac14$.
+
+*Proof.* Let $h=\frac1k$. The mean loss is the bias $\sum_Ib_I(f)^2$ plus the noise $\frac1{nh}\bigl(1-\sum_IP(I)^2\bigr)$. As $h\to0$, the noise is $\frac{1+o(1)}{nh}$.
+
+* *Bias from above.* Take a side of order $\beta$. The bins that touch the pole have at most $\int_0^hf^2=O(h^{1-2\beta})$. The bin from $jh$ to $(j+1)h$ has at most $h^3\sup f'^2=O(h^{1-2\beta}j^{-2\beta-2})$, and the sum over $j$ converges. Poles of smaller order give less. On the rest $f$ has bounded variation, which gives $O(h)$.
+* *Bias from below.* Some bin lies within distance $2h$ of the pole, on a side of order $\beta$, and does not contain the pole inside. In units of $h$ it is $(\delta,\delta+1)$ with $0\le\delta\le1$. Its bias is at least $ch^{1-2\beta}$, since $y^{-\beta}$ is not constant there, and $f(h\,\cdot)h^\beta\to ay^{-\beta}$ in $L^2(0,2)$.
+
+So for $h$ below some $h_0$ the mean loss is of order $h^{1-2\beta}+\frac1{nh}$, and the best $h$ is of order $n^{-1/(2-2\beta)}$. The finitely many $k\le\frac1{h_0}$ have a positive bias that does not depend on $n$. $\square$
+
+The same formula with $\beta=1-a$ holds for Beta densities with $1<a<\frac32$, which have no pole at $0$ ([there](oracle-loss.md#equal-bins-against-free-widths)). An exact calculation for $(1-\beta)x^{-\beta}$ with $\beta=0.1,0.2,0.3,0.4$ agrees with the exponent: between $n=10^6$ and $10^8$ it differs by less than $0.001$.
 
 **What else can make $J$ infinite?** By Hölder's inequality, on $[0,1]$ or on the whole line,
 $$J\le\Bigl(\int f^2\Bigr)^{1/3}\Bigl(\int|f'|\Bigr)^{2/3}.$$
@@ -209,7 +237,7 @@ Very slow. The theorem says nothing useful about sample sizes of interest at a s
 ## Open
 
 1. A rule for the tame densities with $J<\infty$ outside of $\mathcal F$, such as $x^{-1/4}/\log\frac1x$.
-2. A rule from the data with the rate $M_n$ for every tame density ([section 4](#4-the-rate-for-every-tame-density)).
+2. A rule from the data with the rate $M_n$ for every tame density ([section 4](#4-the-rate-for-every-tame-density)). If it exists, does it also have the constant $\kappa$? Far from the pole the sample shows $a$ and $\beta$. But it shows the place of an interior pole only to within the width of the bins that matter. So the constant may be out of reach there.
 3. One formula for the rate at poles and at waves.
 4. The exact class for the best bins after the data, and for unbounded densities.
 5. Densities on the whole line with poles. For [bounded variation](attainment.md#5-tails-and-jumps) the limit holds there without a condition on the tails.
