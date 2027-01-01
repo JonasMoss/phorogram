@@ -256,7 +256,7 @@ $5.3$ times that of the truth at $n=10^3$, $2.0$ times at $10^6$ and $1.3$ times
 
 ### What is impossible
 
-So far $f$ was fixed while $n$ grew. No sample size is enough for all densities at once. In Theorems 4.3, 5.1 and 5.2 a rule is measurable and can return only countably many partitions, as every rule on a computer does.
+So far $f$ was fixed while $n$ grew. No sample size is enough for all densities at once. In Theorems 4.3, 5.1 and 5.2, and for the shares of bias and noise in section 3, a rule is measurable and can return only countably many partitions, as every rule on a computer does.
 
 **Theorem 4.3 (no uniform rule)** (**Lean**, [`no_uniform`](lean/Survey/OneRule.lean)). *There is $c>0$ such that for every $A>0$ and all large $n$ the following holds. For every rule that computes a partition from the sample there is a density $f\ge\frac12$ on $[0,1]$
 with $|f(x)-f(y)|\le A|x-y|$, at which the rule has at least $1+c$ times the mean loss of the best histogram for the sample.*
@@ -266,7 +266,7 @@ with $|f(x)-f(y)|\le A|x-y|$, at which the rule has at least $1+c$ times the mea
 For a very weak trend the price of not knowing $f$ is a simple number.
 
 **Theorem 4.4 (the factor five)** (**Lean**, [`factor_five`](lean/Survey/TwoSlopes.lean)). *Let $b_n\ne0$ and $\sqrt n\,b_n\to0$, and take the two densities $1\pm b_n(x-\frac12)$ on $[0,1]$. For an estimator, take the ratio of its mean loss to that of the best histogram for the
-sample, and the larger of the two ratios. The least possible value of this, over all measurable estimators, histograms or not, tends to $5$.*
+sample, and the larger of the two ratios. The least possible value of this, over all measurable estimators, histograms or not, tends to $5$. It does not help to use random numbers.*
 
 *Idea.* With $n=1000$ and $b=0.01$ the slope is a tenth of its own standard error. Nobody can see its sign, so nobody beats one flat bin, which costs $b^2/12$. The truth knows the sign. It cuts where the empirical and the true
 distribution function happen to agree. Such cuts add no noise, and they bring the loss down to about $b^2/60$, a fifth.
@@ -328,7 +328,7 @@ Every fixed price, such as AIC's, is too low in the end. The price of BIC grows.
 **Theorem 5.3 (a number is a price)** (**Lean**, [`number_price`](lean/Survey/NumberPrice.lean)). *Let $f$ be a positive $C^1$ density on $[0,1]$ that is not uniform, and $n^{1/3}w\to c>0$.
 For each $k\le1/w$ let $H_k$ be a measurable least squares fit with $k$ bins of width at least $w$. Let its score $T_k$ be within $\tau\ge0$ of the least, with $nw\tau\to0$, and let $L_k$ be its loss. There is a function $D$ on the real line, which depends on $f$ and $c$ only, such that:*
 
-* *Every $z\in(0,1)$ has a price $p$: if $kw\to z$, then $nw\,\mathbb EL_k\to D(p)$.*
+* *Every $z\in(0,1)$ has a price $p$: if $kw\to z$, then $nw\,\mathbb EL_k\to D(p)$. Every real $p$ is the price of some $z\in(0,1]$.*
 * *If $\hat k$ minimizes $T_k+\frac pnk$, measurably, for a fixed $p\ne0$, then $nw\,\mathbb EL_{\hat k}\to D(p)$.*
 * *$nw\,\mathbb E\min_kL_k\to\inf_pD(p)$.*
 
@@ -350,7 +350,7 @@ $$
 
 *Idea.* Near the ends of a bin the noise is wildest and the slope weakest, so CART cuts there. Each halving of the distance to the end is a partly new draw of the noise. That makes about $\log M$ draws, and the largest is about $2\log\log M$. Pruning can drop such a cut but not move it. So this takes the place of $\Lambda$. The effect is slow: at $n=10^6$ the double logarithm is at most about $1.5$.
 
-The cure is to offer fewer cuts. Let every offered cut leave a fixed share of the width on both sides, as halving does. Then a fixed price per bin is enough for the rate $n^{-2/3}$, if it is above a bound that depends on that share and on the bounds of $f$. This holds for least widths far below $n^{-1/3}$, down to any multiple of $\log n/n$
+The cure is to offer fewer cuts. Let every offered cut leave a fixed share of the width on both sides, as halving does. Then a fixed price per bin is enough for the rate $n^{-2/3}$, if it is above a bound that depends on that share, on the bounds of $f$ and on $a$. This holds for least widths far below $n^{-1/3}$, down to $a\log n/n$ for any fixed $a>0$
 (**Lean**, [`high_price`](lean/Survey/TreePrices.lean), for $f\in H^1[0,1]$, and with likelihood also $f$ bounded away from zero).
 
 ### A price on turns: the taut string
@@ -490,7 +490,7 @@ So the number of bins says little about the quality of a histogram. A rule with 
 
 ### How much the number varies
 
-**Theorem 7.2 (normal limit)** (**Lean**, [`normal_limit`](lean/Survey/CountLimit.lean)). *Let $f$ be a normal, Cauchy, exponential or Gamma density, or a Beta density that is not uniform. On an unbounded interval the bins are bounded, lie in the interval and cover the sample. Let $m$ be the least number of occupied bins of partitions with loss arbitrarily close to the least, or the greatest. Then*
+**Theorem 7.2 (normal limit)** (**Lean**, [`normal_limit`](lean/Survey/CountLimit.lean)). *Let $f$ be a normal, Cauchy, exponential or Gamma density, or a Beta density that is not uniform. On an unbounded interval the bins are bounded, lie in the interval and cover the sample, and the histogram is zero elsewhere. If $\int f^2=\infty$, which a pole can cause, the loss is $\int(H^2-2Hf)$. Let $m$ be the least number of occupied bins of partitions with loss arbitrarily close to the least, or the greatest. Then*
 $$
 \frac{m-\mathbb Em}{\sqrt n}\;\to\;N(0,v)\quad\text{in law},
 $$
@@ -499,14 +499,14 @@ $$
 Simulations give $v=0.375\pm0.015$ (**Simulation**), so the standard deviation is about $610$ at $n=10^6$.
 
 *Idea.* In one natural length the number of bins has a size of order $\sqrt N$ and varies by as much, so its variance is of order $N$. Distant natural lengths are nearly independent, so the variances add up. But the sum of all $N$ is $n$, the whole sample. This is why $f$ drops out. Some other
-smooth densities behave differently. There are some, constant on no interval, for which the variance divided by $n$ has no limit (**Lean**, [`no_variance_limit`](lean/Survey/CountLimit.lean)).
+smooth densities behave differently. There are some, constant on no interval, for which the variance divided by $n$ has two limit points, and so no limit (**Lean**, [`no_variance_limit`](lean/Survey/CountLimit.lean)).
 
 ### Flat pieces
 
 Where $f$ is constant, the natural length is infinite and one bin is enough. But the empirical distribution function still crosses the line. A cut there adds no noise, and there is no bias to save. So there are ties. For the uniform density the least number of bins is $1$. The greatest
 has mean about $\sqrt{\pi n/2}$ (**Lean**, [`uniform_oracle_mean_tendsto`](lean/StepCounts/Asymptotics.lean)), which is $40$ at $n=1000$. All these partitions give the same histogram, the flat one.
 
-More generally, if $f$ is positive with two continuous derivatives on $[0,1]$, flat pieces allowed, then all best partitions give the same function, with probability at least $1-Ce^{-cn^{1/6}}$ for some $c,C>0$ that depend on $f$ (**Lean**, [`one_best`](lean/Survey/OneBest.lean)).
+More generally, if $f$ is positive with two continuous derivatives on $[0,1]$, flat pieces allowed, then all best partitions give the same function, with probability at least $1-Ce^{-cn^{1/6}}$ for some $c,C>0$ that depend on $f$ (**Lean**, [`one_best`](lean/Survey/OneBest.lean)). Here an observation at an edge may count for the bin on either side, and then a best partition exists.
 
 ### Edges on a grid
 

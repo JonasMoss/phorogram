@@ -25,7 +25,7 @@ Take the histogram that is closest to the density $f$ for the sample at hand. Ho
 
 ## Setting
 
-A sample of size $n$ comes from a density $f$. A histogram $H$ has finitely many bins, and the height of a bin $I$ is $N_I/(n|I|)$, where $N_I$ is its number of observations. The bins are bounded, lie in the interval that carries $f$, and cover all observations. Elsewhere $H=0$. Its loss is $\int(H-f)^2$. The partition is chosen after seeing the sample, with $f$ known. It is the *oracle* of [the entry on the loss](oracle-loss.md). The symbols are in the [common table](../README.md#symbols). Names after *short:* are readable restatements of the theorems in Lean, collected in [one folder](../lean/Survey/README.md).
+A sample of size $n$ comes from a density $f$. A histogram $H$ has finitely many bins, and the height of a bin $I$ is $N_I/(n|I|)$, where $N_I$ is its number of observations. The bins are bounded, lie in the interval that carries $f$, and cover all observations. Elsewhere $H=0$. Its loss is $\int(H-f)^2$. If $\int f^2=\infty$, as for some densities with poles, we leave out $\int f^2$ and take $\int(H^2-2Hf)$. The partition is chosen after seeing the sample, with $f$ known. It is the *oracle* of [the entry on the loss](oracle-loss.md). The symbols are in the [common table](../README.md#symbols). Names after *short:* are readable restatements of the theorems in Lean, collected in [one folder](../lean/Survey/README.md).
 
 A best partition need not exist, since an edge may want to be just before or just after an observation. So we look at partitions whose loss comes arbitrarily close to the infimum. $m^-$ and $m^+$ are the least and the greatest number of **occupied** bins among them. A statement about $m^\pm$ holds for both.
 
@@ -98,7 +98,7 @@ $$\frac{m^--\mathbb E\,m^-}{\sqrt n}\to\sqrt{vq}\,Z,\qquad
 * *Without flat pieces* both limits are $N(0,v)$. This includes the normal, Cauchy, exponential, Gamma and nonuniform Beta densities (Lean, [`named_normalLimit`](../lean/TameBins/NormalPlainNamed.lean); short: [`normal_limit`](../lean/Survey/CountLimit.lean)). The value is $v=0.375\pm0.015$ (Simulation, [local model](../notes/local-model.md)).
 * *For the uniform density* $m^-=1$ and $\mathbb E\,m^+\sim\sqrt{\pi n/2}$ (Lean, [`uniform_oracle_mean_tendsto`](../lean/StepCounts/Asymptotics.lean)).
 * *Beyond tame densities.* $\liminf\operatorname{Var}m^\pm/n\ge v\,P\{f'(X)\ne0\}$ for every density on the line that has two continuous derivatives near almost every point with $f'\ne0$ (Lean, [`variance_lower`](../lean/VarLower/Final.lean)), and for every $f\in H^1[0,1]$ (Paper, AI-refereed, [proof](../notes/variance-h1.md)). An example that is not tame is the density on $[0,1]$ with $f'(x)=c\sin(1/x)$ (Lean, [`wavy_variance`](../lean/VarLower/Example.lean)).
-* *There is no matching upper bound in general.* Some $C^\infty$ density, as close to $1$ as one likes and constant on no interval, has no limit of $\operatorname{Var}m^\pm/n$ (Lean, [`noVarianceLimit`](../lean/TwoNormal/NoLimit.lean); short: [`no_variance_limit`](../lean/Survey/CountLimit.lean)).
+* *There is no matching upper bound in general.* Some $C^\infty$ density, as close to $1$ as one likes and constant on no interval, has two limit points of $\operatorname{Var}m^\pm/n$, and so no limit (Lean, [`noVarianceLimit`](../lean/TwoNormal/NoLimit.lean); short: [`no_variance_limit`](../lean/Survey/CountLimit.lean)).
 
 ### 4. Is the best partition unique?
 
@@ -108,7 +108,7 @@ Two best partitions can be cut differently and still give the same function, whe
 $$\frac{m^+-m^-}{\sqrt n}\to\sum_{k=1}^K\sqrt{p_k}\,R_k$$
 *in law, jointly with the limit of $m^-$ in Theorem 4 and independent of it. Without flat pieces the limit is zero, also in mean square.*
 
-For the densities named after Theorem 4 the gap divided by $\sqrt n$ tends to zero (Lean, [`named_gap`](../lean/TameBins/GapPlain.lean)). So to this order the ambiguity comes from the flat pieces alone. For smoother densities there is none at all (Lean):
+For the densities named after Theorem 4 the gap divided by $\sqrt n$ tends to zero (Lean, [`named_gap`](../lean/TameBins/GapPlain.lean)). So to this order the ambiguity comes from the flat pieces alone. For smoother densities there is none at all (Lean). In the first row an observation at an edge may count for the bin on either side, and then a best partition exists.
 
 | Density | What is unique | Lean |
 |:--|:--|:--|
