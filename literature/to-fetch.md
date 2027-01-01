@@ -84,10 +84,3 @@ Nothing to fetch here. Read the part named under "Why", put the finding in its c
 | Davies and Kovac (2001), *Local extremes, runs, strings and multiresolution* | [doi](https://doi.org/10.1214/aos/996986501) | Any rate for the string |
 | Barrow and Smith (1978), *Asymptotic properties of best $L_2[0,1]$ approximation by splines with variable knots* | [doi](https://doi.org/10.1090/qam/508773) | The theorem numbers for best knots |
 | Daly (1988), *The construction of optimal histograms* | [doi](https://doi.org/10.1080/03610928808829780) | Optimal histograms |
-| Nussbaum (1996), *Asymptotic equivalence of density estimation and Gaussian white noise* | [doi](https://doi.org/10.1214/aos/1032181160) | When a density problem equals the Brownian one |
-| Rissanen, Speed and Yu (1992), *Density estimation by stochastic complexity* | [doi](https://doi.org/10.1109/18.119689) | Unequal bins by code length, an early exact search |
-| Yu and Speed (1992), *Data compression and histograms* | [doi](https://doi.org/10.1007/bf01194921) | Theorem numbers of the article. The report was read |
-| Kim and Pollard (1990), *Cube root asymptotics* | [doi](https://doi.org/10.1214/aos/1176347498) | The general limit theorem at rate $n^{-1/3}$ |
-| Donoho and Johnstone (1998), *Minimax estimation via wavelet shrinkage* | [doi](https://doi.org/10.1214/aos/1024691081) | The periodic factor, seen only through Cai |
-| Hall and Patil (1995), *Formulae for mean integrated squared error of nonlinear wavelet-based density estimators* | [doi](https://doi.org/10.1214/aos/1176324628) | Loss of dyadic methods for a fixed density |
-| van Zwet (1978), *A proof of Kakutani's conjecture on random subdivision of longest intervals* | [doi](https://doi.org/10.1214/aop/1176995617) | The random version |
