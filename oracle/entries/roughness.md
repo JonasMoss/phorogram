@@ -323,6 +323,8 @@ and $v_I\le2t^{4/3}b_I(g)^{2/3}$. The intervals of one level are disjoint, so a 
 
 The family $\{[0,1]\}$ alone gives $b_{[0,1]}(g)\le V^{3/2}$. So $\int f^2=1+b_{[0,1]}(f)^2\le1+V^{3/2}$ by the second inequality, and $f\in L^2$. Now use Theorem 9. The price and the bias together are at most $50Vt^{4/3}\log n+2t^2+n^{-1}V^{3/2}$, and the last term of Theorem 9 is at most $32n^{-4}(2+V^{3/2})$. Since $t\le1$, $n^{-1}\le2t^{4/3}$ and $\log n\ge\log2$, all of this is at most a constant times $(1+V)^{3/2}t^{4/3}\log n$. $\square$
 
+**Simulation.** With $\lambda=0.3$ and 12 to 40 samples, the exponent between $n=10^5$ and $10^6$ is $0.55$ for $\beta=0.3$ and $0.29$ for $\beta=0.4$. The exponents of $M_n$ are $0.571$ and $0.333$, and those of equal bins $0.286$ and $0.167$. The proof needs a far larger $\lambda$.
+
 #### One logarithm less
 
 **For $p>\frac23$ the factor $\log n$ in front goes away** (**Paper**, nobody has checked it). *Let $\lambda\ge6\cdot10^4$ and $p>\frac23$. There is $C$, which depends only on $\lambda$ and $p$, such that for every density $f$ with $W=V_p(f^2)<\infty$ and every $n\ge2$ the pruned tree has*
@@ -338,8 +340,6 @@ $$\int_0^1G^{2/3}\le\int_0^\infty\tfrac23x^{-1/3}\min(1,Wx^{-p})dx=\frac{3p}{3p-
 So the price is at most a constant times $W^{2/(3p)}t^{4/3}$, since $V\le W^{2/(3p)}$. The rest is as before, with $V^{3/2}\le W^{1/p}$. $\square$
 
 The constant grows like $(p-\frac23)^{-1}$. For $p=\frac23$ the integral can diverge.
-
-**Simulation.** With $\lambda=0.3$ and 12 to 40 samples, the exponent between $n=10^5$ and $10^6$ is $0.55$ for $\beta=0.3$ and $0.29$ for $\beta=0.4$. The exponents of $M_n$ are $0.571$ and $0.333$, and those of equal bins $0.286$ and $0.167$. The proof needs a far larger $\lambda$.
 
 ### 7. Is this the largest class?
 
