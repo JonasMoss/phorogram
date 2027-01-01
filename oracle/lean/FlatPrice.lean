@@ -10,3 +10,4 @@ import FlatPrice.Grow
 import FlatPrice.Rate
 import FlatPrice.Light
 import FlatPrice.Power
+import FlatPrice.Class

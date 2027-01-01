@@ -8,3 +8,4 @@ import FloorTame.FiniteJ
 import FloorTame.Const
 import FloorTame.PolePeak
 import FloorTame.Main
+import FloorTame.Seen

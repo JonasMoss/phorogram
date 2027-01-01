@@ -579,32 +579,32 @@ Simple pilots can do worse, see [a kernel pilot at jumps](entries/attainment.md#
 
 **A simple rule.** The rule in Theorem 8.1 is built for the constant, and it is complicated. For the rate a dyadic tree is enough. Cut $[0,1]$ into halves, some of these into halves, and so on, down to length $n^{-2}$. Let $I$ have $N$ observations, $N^-$ and $N^+$ in its halves. Cutting $I$ has the gain and the price
 $$
-\frac{(N^+-N^-)^2}{n^2|I|},\qquad\lambda\,\frac{N\log n+\log^2n}{n^2|I|}.
+\frac{(N^+-N^-)^2}{n^2|I|},\qquad\lambda\,\frac N{n^2|I|}.
 $$
-Take the tree with the largest sum of gain minus price. This is [CART](#fewer-cuts-on-offer) for squared error that may only halve, and whose price depends on the count. We call it the **pruned tree**.
+The price is about $\lambda$ times the variance of the gain without a trend. Only intervals with $N\ge K\log n$ may be cut. Among the trees that keep to this, take the one with the largest sum of gain minus price. This is [CART](#fewer-cuts-on-offer) for squared error that may only halve, whose price depends on the count, and which leaves small counts alone. We call it the **pruned tree**.
 
-**Theorem 8.2 (one simple rule)** (**Lean**, [`simple_rule`](lean/Survey/SimpleRule.lean), and [`class_bound`](lean/Survey/ClassBound.lean) for the last sentence). *Let $\lambda=60000$. The pruned tree has the following mean loss.*
+**Theorem 8.2 (one simple rule)** (**Lean**, [`flat_rule`](lean/Survey/FlatRule.lean), and [`class_bound`](lean/Survey/ClassBound.lean) for the last sentence). *Let $\lambda=2500$ and $K=100$. The pruned tree has the following mean loss.*
 
-* *At most $C\bigl(\frac{\log n}n\bigr)^{2/3}$ for every $n\ge2$ and every $f$ as in Theorem 8.1. Here $C$ depends only on $p$ and a bound for $V_p(f^2)$.*
-* *Let $0<\alpha\le1$, $0<p\le2$, $L>0$ and $0<b=\frac1p-\alpha<\frac12$. Consider all densities $f\in L^2$ with $\int_0^{1-h}|f(x+h)-f(x)|^pdx\le(Lh^\alpha)^p$ for $0<h<1$. For large $n$ the mean loss is at most $C(\log n)^kn^{-r}$ for all of them, with*
+* *Let $f$ be tame with $J<\infty$. For large $n$ it is at most $Cn^{-2/3}$.*
+* *Let $f$ be tame with $\int f^2<\infty$, and not piecewise constant. For large $n$ it is at most $C(\log n)^{2/3}$ times the mean loss of the oracle, also if $J=\infty$.*
+* *Let $f$ be as in Theorem 8.1. For every $n\ge2$ it is at most $C\bigl(\frac{\log n}n\bigr)^{2/3}$, where $C$ depends only on $p$ and a bound for $V_p(f^2)$.*
+* *Let $0<\alpha\le1$, $0<p\le2$, $L>0$ and $0<b=\frac1p-\alpha<\frac12$. Consider all densities $f\in L^2$ with $\int_0^{1-h}|f(x+h)-f(x)|^pdx\le(Lh^\alpha)^p$ for $0<h<1$. For large $n$ it is at most $C(\log n)^kn^{-r}$ for all of them, with*
 $$
 r=\min\Bigl\{\frac{2\alpha}{2\alpha+1},\ \frac{1-2b}{1-b}\Bigr\}.
 $$
 
-*No estimator of any kind has a better exponent than $r$ in the worst case over this class.*
+*In the first two parts $C$ depends on $f$, in the last it does not. No estimator of any kind has a better exponent than $r$ in the worst case over this class.*
 
-* *Let $f$ be tame with $\int f^2<\infty$, and not piecewise constant. For large $n$ the mean loss is at most $C(\log n)^{2/3}$ times that of the oracle, also if $J=\infty$. Here $C$ depends on $f$.*
+The rule knows nothing about $f$, not even which part applies. In the first part it has the order of the best bins, without a logarithm, unless $f$ is piecewise constant. The densities in the last part can have poles $x^{-\beta}$ with $\beta<\frac12$, where $J$ may be infinite. The constants are not known, and the $\lambda$ and $K$ of the theorem are far too large for practice. In simulations with $\lambda=6$ and $K=2$ no logarithm is seen for $f=\frac12+x$ (**Simulation**, [entry](entries/roughness.md#without-logarithms-a-constant-price-and-a-floor)), but no theorem covers these values. The second exponent in $r$ is from a lower bound by Birgé ([2014](https://doi.org/10.1007/s00440-013-0488-x)).
 
-The densities in the second part can have poles $x^{-\beta}$ with $\beta<\frac12$, where $J$ may be infinite. The rule knows nothing about $f$, not even which part applies. It pays for this with powers of $\log n$, and its constant is not known. The $\lambda$ of the theorem is far too large for practice. In simulations at poles $\lambda=0.3$ has about the right exponent (**Simulation**), but no theorem covers it. The second exponent in $r$ is from a lower bound by Birgé ([2014](https://doi.org/10.1007/s00440-013-0488-x)).
+*Idea.* On a tree the loss is a sum over the intervals. So the pruned tree loses at most a multiple of what the best tree costs, chosen with $f$ known, if that tree cuts only intervals with mass at least $\frac{2K\log n}n$ ([`flat_tree`](lean/Survey/FlatPrice.lean)). This holds for every $f\in L^2$. The price has no logarithm, so on the way down some cuts are made by chance. The floor on the counts keeps the sum of these small. What is left is to find one good tree for each $f$. Steps: [entry, section 6](entries/roughness.md#6-a-histogram-from-the-sample-with-these-rates).
 
-*Idea.* On a tree the loss is a sum over the intervals. So the pruned tree loses at most a multiple of what the best tree costs, chosen with $f$ known ([`pruned_tree`](lean/Survey/PrunedTree.lean)). This holds for every $f\in L^2$, and only needs that counts are close to their means. What is left is to find one good tree for each $f$. Steps: [entry, section 6](entries/roughness.md#6-a-histogram-from-the-sample-with-these-rates).
-
-**Theorem 8.3 (poles)** (**Lean**, [`best_poles`](lean/Survey/BestRate.lean), [`equal_poles`](lean/Survey/Poles.lean) and [`simple_rule`](lean/Survey/SimpleRule.lean)). *Let $f(x)=(1-\beta)x^{-\beta}$ with $0<\beta<\frac12$. The mean loss has the following order. For the pruned tree it is an upper bound, up to a power of $\log n$.*
+**Theorem 8.3 (poles)** (**Lean**, [`best_poles`](lean/Survey/BestRate.lean), [`equal_poles`](lean/Survey/Poles.lean) and [`flat_rule`](lean/Survey/FlatRule.lean)). *Let $f(x)=(1-\beta)x^{-\beta}$ with $0<\beta<\frac12$. The mean loss has the following order. For the pruned tree it is an upper bound.*
 
 | | $\beta<\frac14$ | $\beta=\frac14$ | $\beta>\frac14$ |
 |:--|:-:|:-:|:-:|
 | Oracle, any bins, before or after the data | $n^{-2/3}$ | $n^{-2/3}\log n$ | $n^{-(1-2\beta)/(1-\beta)}$ |
-| Pruned tree | $n^{-2/3}$ | $n^{-2/3}$ | $n^{-(1-2\beta)/(1-\beta)}$ |
+| Pruned tree | $n^{-2/3}$ | $n^{-2/3}\log n$ | $\bigl(\frac{\log n}n\bigr)^{(1-2\beta)/(1-\beta)}$ |
 | Oracle, equal bins | $n^{-(1-2\beta)/(2(1-\beta))}$ | $n^{-1/3}$ | $n^{-(1-2\beta)/(2(1-\beta))}$ |
 
 For $\beta\ge\frac14$ equal bins have half the exponent of free bins, even if their number is chosen with $f$ known. Near the pole they are too wide, and far from it too narrow.

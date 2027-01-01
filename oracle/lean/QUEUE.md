@@ -99,7 +99,7 @@ Only E8 is left. Done:
 * E10, Theorems 11 and 12: [`every_density`, `tame_tree`](Survey/TameTree.lean). Theorem 12 has the power $\frac23$ in place of $\frac53$. `every_density` also compares the pruned tree with any fixed bins.
 * E11, Theorems 13 and 14: [`flat_tree`, `flat_rate`](Survey/FlatPrice.lean) and [`flat_tame`](Survey/FlatTame.lean).
 
-In the survey these are Theorems 8.2 and 8.3, with [`simple_rule`](Survey/SimpleRule.lean) for all upper bounds of the pruned tree.
+In the survey these are Theorems 8.2 and 8.3, with [`flat_rule`](Survey/FlatRule.lean) for all upper bounds of the pruned tree.
 
 ## Group 1: short and useful for the survey
 
