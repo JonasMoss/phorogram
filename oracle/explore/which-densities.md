@@ -94,9 +94,30 @@ The class is Brudnyi's $V^k_{pq}$ with $k=1$, $p=\frac23$, $q=2$, on $[0,1]$. He
 **Without noise, the limit is from 1975.** [Burchard and Hale (1975)](https://doi.org/10.1016/0021-9045%2875%2990084-2), read in full in a poor scan, study the same quantity. For piecewise constants and the $L^2$ error their $N_{2,1}(f)$ is our $V$.
 
 * If $V<\infty$, the best error with $k$ bins is at most $V^{3/2}/k$ (Theorem 1.2).
-* On the closure of $W^{1,1}$ in the metric of $V$, $k$ times the best error tends to $\bigl(\int|f'|^{2/3}\bigr)^{3/2}/\sqrt{12}$ (Theorem 1.1). That closure should be our class (A), but we have not proved it.
+* On the closure $N_0$ of $W^{1,1}$ in the metric of $V$, $k$ times the best error tends to $\bigl(\int|f'|^{2/3}\bigr)^{3/2}/\sqrt{12}$ (Theorem 1.1).
 
-So the class and the picture are old. What we have not found there is the noise, the bins chosen after the data, and the rules. The closest statistical idea we know of is the *maxiset*, the largest class on which a given rule has a given rate (Cohen, DeVore, Kerkyacharian and Picard [2001](https://doi.org/10.1006/acha.2000.0333); Kerkyacharian and Picard [2000](https://doi.org/10.1007/BF02595738)). We have read neither. The logarithm at the critical exponent is probably known for Besov spaces ([Donoho, Johnstone, Kerkyacharian and Picard 1996](https://doi.org/10.1214/aos/1032894451), not read).
+[Burchard (1977)](https://doi.org/10.1090/S0002-9947-1977-0481758-4), read on pp. 1–15 and 22–29, goes on.
+
+* Every function of bounded variation lies in $N_0$. Jumps and singular parts do not change the limit (Theorem 3.1, Corollary 3.5). So "jumps cost nothing" is known without noise.
+* Functions in $N_0$ have a slope in a generalized sense, in $L^{2/3}$ (Proposition 5.1).
+* He asks if $N_0$ is smaller than the set of all $f$ with $V<\infty$, and if a limit of the slopes of the best fits puts $f$ into $N_0$.
+
+**$N_0$ is smaller** (**Paper**, no second agent has checked this). The zigzag with ratio $\frac1{16}$ shows it.
+
+* *Each $f\in N_0$ has (A).* For $g\in W^{1,1}$ we have $b_I(g)\le|I|^{1/2}\int_I|g'|$. So Hölder gives $\sum b_I(g)^{2/3}\le(\sum|I|)^{1/3}(\int|g'|)^{2/3}$, which is (A). By $b_I(f)^{2/3}\le b_I(g)^{2/3}+b_I(f-g)^{2/3}$, the bound $\alpha(\eta)$ of $f$ is at most that of $g$ plus $V(f-g)$, and the last term can be made small.
+* *The zigzag has $V<\infty$ but not (A).* $V<\infty$ is in the [review](../reviews/rule-for-rough-densities.md#the-zigzag-at-the-border). Its $4^k$ pieces of level $k$ have length $16^{-k}$ and $b_I^{2/3}=c\,4^{-k}$. So their sum is $c$ for every $k$, but their total length goes to $0$. $\square$
+
+Brudnyi (2015, p. 8) says the same of the closure of the smooth functions in his spaces. So the answer is probably known, and our example only makes it concrete. We have not proved that every $f$ with (A) lies in $N_0$.
+
+**With noise, the border $p=\frac23$ is the classical critical case.** For functions with smoothness $s$ in $L^p$ and the $L^2$ error, the rates have a dense zone $sp>1-\frac p2$ and a sparse zone $sp<1-\frac p2$. For $s=1$ they meet at $p=\frac23$.
+
+* [Lepski, Mammen and Spokoiny (1997)](https://doi.org/10.1214/aos/1069362731), Theorem 3.1, in white noise: no logarithm in the dense zone, one in the other two. They say that the power of the logarithm is not known to be right at the border.
+* [Donoho, Johnstone, Kerkyacharian and Picard (1996)](https://doi.org/10.1214/aos/1032894451), Theorem 2, for densities: a lower bound with $\frac{\log n}n$ at the border and in the sparse zone.
+* Both assume $p\ge1$, so $p=\frac23$ with $s=1$ is not covered. Their statements are about the worst case over a ball. Ours are about each single density.
+
+**The largest class of a rule** is called its *maxiset*. [Cohen, DeVore, Kerkyacharian and Picard (2001)](https://doi.org/10.1006/acha.2000.0333), read on pp. 1–19, and [Kerkyacharian and Picard (2000)](https://doi.org/10.1007/BF02595738), read on pp. 1–9 and 33–35, find it for wavelet thresholding. It is a weak Besov space, if the rate includes the logarithm: $(\log n/n)^{2/3}$ at $s=1$. We ask for the rate without the logarithm and for the exact constant.
+
+**What we have not found** in these papers is the limit $CJ$ with noise, the bins chosen after the data, a rule with this limit, and a single density on which a rule fails (our Theorem 3). This is not yet a full literature check.
 
 ## Open
 
