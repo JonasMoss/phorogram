@@ -320,7 +320,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "RoughRisk"
 srcDir = "oracle/lean"
-roots = ["RoughRisk.Main"]
+roots = ["RoughRisk.Final"]
 
 [[lean_lib]]
 name = "GridPilot"
