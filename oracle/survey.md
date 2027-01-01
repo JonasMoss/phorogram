@@ -104,8 +104,8 @@ So the best bins are everywhere $1.8$ natural lengths long. Equal bins are not, 
 
 *The two limits are equal if and only if $f'^2=af$ almost everywhere, for some number $a$.*
 
-For smoother densities this is classical. Scott (1979) and Freedman and Diaconis (1981) have equal bins, and Kogure (1987) has bins of varying width
-([sources](../literature/README.md#closest-results)). *Idea.* The bias of a short bin is its length cubed times $f'^2/12$, and its noise is about $f/n$. Hölder's inequality gives the best lengths. The work is to show that nothing is lost where $f'$ is
+The second part is not ours. Freedman and Diaconis ([1981](https://doi.org/10.1007/BF01025868), Theorem 1.7) prove it under the same condition, and also on the whole line. Scott ([1979](https://doi.org/10.1093/biomet/66.3.605), (4) and (5)) derives it for two bounded derivatives.
+For bins of varying width Kogure (1987) has the first part for smoother densities ([sources](notes/survey-sources.md#2-nobody-picks)). *Idea.* The bias of a short bin is its length cubed times $f'^2/12$, and its noise is about $f/n$. Hölder's inequality gives the best lengths. The work is to show that nothing is lost where $f'$ is
 rough or $f$ is zero.
 
 **Our example.** For $f=\frac12+x$ one can do better than a limit. With $m$ equal bins the expected loss is exactly (**Paper**: bias plus the variances of the heights)

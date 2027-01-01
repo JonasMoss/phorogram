@@ -76,8 +76,6 @@ Nothing to fetch here. Read the part named under "Why", put the finding in its c
 
 | Paper | Link | Why |
 |:--|:--|:--|
-| Freedman and Diaconis (1981), *On the histogram as a density estimator: $L_2$ theory* | [doi](https://doi.org/10.1007/BF01025868) | Theorem number and conditions for the best equal bins |
-| Scott (1979), *On optimal and data-based histograms* | [doi](https://doi.org/10.1093/biomet/66.3.605) | The same. Only the abstract was read |
 | Denby and Mallows (2009), *Variations on the histogram* | [doi](https://doi.org/10.1198/jcgs.2009.0002) | Their argument against mean squared error |
 | Burman (1985), *A data dependent approach to density estimation* | [doi](https://doi.org/10.1007/BF00532670) | Cross-validation for histograms, optimality |
 | Barron, Birgé and Massart (1999), *Risk bounds for model selection via penalization* | [doi](https://doi.org/10.1007/s004400050210) | Risk bounds over many partitions |
