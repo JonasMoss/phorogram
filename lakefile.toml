@@ -326,6 +326,10 @@ name = "ClassRisk"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "PrunedTree"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "SquareRisk"
 srcDir = "oracle/lean"
 
