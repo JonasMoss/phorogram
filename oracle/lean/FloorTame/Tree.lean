@@ -41,7 +41,7 @@ theorem log_div_zero : Tendsto (fun n : ℕ => Real.log n / n) atTop (𝓝 0) :=
 
 /-- A number of observations m with log m / m about 1/n. -/
 theorem other_count (hn : 3 ≤ n) (h3 : Real.log n / n ≤ 1/3) :
-    ∃ m : ℕ, 3 ≤ m ∧ Real.log m / m ≤ 1/n ∧ 1/(3*n) ≤ Real.log m / m := by
+    ∃ m : ℕ, 3 ≤ m ∧ Real.log m / m ≤ 1/n ∧ 1/(3*n) ≤ Real.log m / m ∧ Real.log m ≤ 2*Real.log n := by
   have hL := Survey.one_le_log hn
   set L := Real.log n
   have hn0 : (0:ℝ) < n := by positivity
@@ -58,7 +58,7 @@ theorem other_count (hn : 3 ≤ n) (h3 : Real.log n / n ≤ 1/3) :
     have := Real.log_le_log hm0 this
     rwa [Real.log_pow, Nat.cast_ofNat] at this
   have h7 : L ≤ Real.log m := Real.log_le_log hn0 h4
-  refine ⟨m, by exact_mod_cast hn3.trans h4, ?_, ?_⟩
+  refine ⟨m, by exact_mod_cast hn3.trans h4, ?_, ?_, h6⟩
   · rw [div_le_div_iff₀ hm0 hn0]; nlinarith
   · rw [div_le_div_iff₀ (by positivity) hm0]; nlinarith
 
@@ -74,41 +74,18 @@ theorem mass_half (h : L2Dens f) (hk : k < 2^(j+1)) : mass f (j+1,k) ≤ mass f 
   · have : k = 2*(k/2)+1 := by omega
     rw [← this]; linarith
 
-/-- **The tree with a floor**, for a density with finitely many special places and finitely many monotone pieces. -/
-theorem floor_tree (h : L2Dens f) {E : Finset ℝ} (hP : Places (cut f) E) (hp : MonoPieces f) (hM : 0 < M f 1)
-    (hK : 0 < K) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∃ T, IsTree n T ∧ (∀ i ∈ T, 2*K*Real.log n/n ≤ mass f i) ∧
-      flatCost f n T ≤ C*(M f n + peak f (Real.log n/n)) := by
+/-- **Dropping the intervals with little mass.** -/
+theorem prune (h : L2Dens f) (hp : MonoPieces f) (hK : 0 < K) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
+    ∀ (m : ℕ) T, 1/(3*(n:ℝ)) ≤ Real.log m/m → IsTree m T → cost f m T < 1/9 → ∃ S, IsTree n S ∧
+      (∀ i ∈ S, 2*K*Real.log n/n ≤ mass f i) ∧ flatCost f n S ≤ 3*cost f m T + C*peak f (Real.log n/n) := by
   classical
-  have hS := TameRisk.Infinite.cut_sDens h
-  obtain ⟨C0, hC0, ht⟩ := place_tree (Survey.cut_l2 h) hS hP
   obtain ⟨C1, hC1, hl⟩ := light_sum h hp
   obtain ⟨C2, hC2, hk⟩ := peak_mul h (2*K)
-  have hinv : Tendsto (fun n : ℕ => 1/(n:ℝ)) atTop (𝓝[>] 0) := by
-    refine tendsto_nhdsWithin_iff.mpr ⟨tendsto_one_div_atTop_nhds_zero_nat, ?_⟩
-    filter_upwards [eventually_ge_atTop 1] with n hn
-    have : (0:ℝ) < n := Nat.cast_pos.mpr hn
-    change (0:ℝ) < 1/n
-    positivity
-  have hsmall : ∀ᶠ n : ℕ in atTop, C0*(1/M f 1 + 1)*M f n < 1/9 := by
-    have := (M_zero h).const_mul (C0*(1/M f 1 + 1))
-    rw [mul_zero] at this
-    exact this.eventually_lt_const (by norm_num)
-  refine ⟨3*(C0*(1/M f 1 + 1)) + C1*C2, by positivity, ?_⟩
-  filter_upwards [hinv.eventually ht, hsmall, eventually_ge_atTop 3, log_div_zero.eventually_le_const (show (0:ℝ) < 1/3 by norm_num),
-    (log_div_zero.const_mul (2*K)).eventually_le_const (show 2*K*0 < 1 by norm_num)] with n ht hs hn h3 hmu
+  refine ⟨C1*C2, by positivity, ?_⟩
+  filter_upwards [eventually_ge_atTop 3, (log_div_zero.const_mul (2*K)).eventually_le_const (show 2*K*0 < 1 by norm_num)]
+    with n hn hmu m T hm2 hT hs
   have hn0 : (0:ℝ) < n := by positivity
   have hL : 0 < Real.log n := by linarith [Survey.one_le_log hn]
-  obtain ⟨m, hm3, hm1, hm2⟩ := other_count hn h3
-  obtain ⟨T, hT, hc⟩ := ht m n hm3 (by omega) hm1 le_rfl
-  rw [Survey.cost_cut hT, TameRate.M_cut] at hc
-  have hMn : 0 ≤ M f n := by rw [← TameRate.M_cut]; exact TameRate.low_int_nonneg hS n zero_le_one
-  have h5 : (1/(n:ℝ))^(2/3:ℝ) ≤ 1/M f 1 * M f n := by
-    have := TameRate.M_ge hS (by omega : 0 < n)
-    rw [TameRate.M_cut, TameRate.M_cut] at this
-    rw [one_div, Real.inv_rpow hn0.le, ← Real.rpow_neg hn0.le, one_div, ← div_eq_inv_mul, le_div_iff₀ hM]; exact this
-  have hc : cost f m T ≤ C0*(1/M f 1 + 1)*M f n := by
-    calc _ ≤ C0*(1/M f 1 * M f n + M f n) := hc.trans (by gcongr)
-      _ = _ := by ring
   set s := Real.log m / m with hsd
   have hs0 : 0 < s := lt_of_lt_of_le (by positivity) hm2
   have hmass (i) (hi : i ∈ T) : 0 ≤ mass f i := Good.mass_nonneg (fun x _ => h.nonneg x) (j := i.1) (k := i.2) (hT i hi).1.1
@@ -158,15 +135,50 @@ theorem floor_tree (h : L2Dens f) {E : Finset ℝ} (hP : Places (cut f) E) (hp :
             nlinarith [mul_le_mul_of_nonneg_right b3 b2]
         _ = _ := (mul_sum _ _ _).symm
     have e5 : C1*peak f μ ≤ C1*(C2*peak f (Real.log n/n)) := by gcongr
-    have hq : 0 ≤ peak f (Real.log n/n) := (peak_pos h (by positivity) (by linarith)).le
-    have hc' : bias f T + ∑ i ∈ T, price f m i ≤ C0*(1/M f 1 + 1)*M f n := hc
-    have hz : 0 ≤ 3*(C0*(1/M f 1 + 1)) := by positivity
-    rw [flatCost]
+    rw [flatCost, cost]
     have e6 : bias f {i ∈ T | μ ≤ mass f i} = bias f T + ∑ i ∈ T with ¬ μ ≤ mass f i, coef f i ^ 2 := by
       simp only [bias]; linarith
     rw [e6]
-    have h7 : 0 ≤ C1*C2*M f n := by positivity
-    have h8 : 0 ≤ 3*(C0*(1/M f 1 + 1))*peak f (Real.log n/n) := by positivity
-    nlinarith
+    linarith
+
+/-- **The tree with a floor**, for a density with finitely many special places and finitely many monotone pieces. -/
+theorem floor_tree (h : L2Dens f) {E : Finset ℝ} (hP : Places (cut f) E) (hp : MonoPieces f) (hM : 0 < M f 1)
+    (hK : 0 < K) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∃ T, IsTree n T ∧ (∀ i ∈ T, 2*K*Real.log n/n ≤ mass f i) ∧
+      flatCost f n T ≤ C*(M f n + peak f (Real.log n/n)) := by
+  have hS := TameRisk.Infinite.cut_sDens h
+  obtain ⟨C0, hC0, ht⟩ := place_tree (Survey.cut_l2 h) hS hP
+  obtain ⟨C1, hC1, hpr⟩ := prune h hp hK
+  have hinv : Tendsto (fun n : ℕ => 1/(n:ℝ)) atTop (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨tendsto_one_div_atTop_nhds_zero_nat, ?_⟩
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    have : (0:ℝ) < n := Nat.cast_pos.mpr hn
+    change (0:ℝ) < 1/n
+    positivity
+  have hsmall : ∀ᶠ n : ℕ in atTop, C0*(1/M f 1 + 1)*M f n < 1/9 := by
+    have := (M_zero h).const_mul (C0*(1/M f 1 + 1))
+    rw [mul_zero] at this
+    exact this.eventually_lt_const (by norm_num)
+  refine ⟨3*(C0*(1/M f 1 + 1)) + C1, by positivity, ?_⟩
+  filter_upwards [hinv.eventually ht, hsmall, eventually_ge_atTop 3, hpr,
+    log_div_zero.eventually_le_const (show (0:ℝ) < 1/3 by norm_num)] with n ht hs hn hpr h3
+  have hn0 : (0:ℝ) < n := by positivity
+  have hL : 0 < Real.log n := by linarith [Survey.one_le_log hn]
+  obtain ⟨m, hm3, hm1, hm2, -⟩ := other_count hn h3
+  obtain ⟨T, hT, hc⟩ := ht m n hm3 (by omega) hm1 le_rfl
+  rw [Survey.cost_cut hT, TameRate.M_cut] at hc
+  have hMn : 0 ≤ M f n := by rw [← TameRate.M_cut]; exact TameRate.low_int_nonneg hS n zero_le_one
+  have h5 : (1/(n:ℝ))^(2/3:ℝ) ≤ 1/M f 1 * M f n := by
+    have := TameRate.M_ge hS (by omega : 0 < n)
+    rw [TameRate.M_cut, TameRate.M_cut] at this
+    rw [one_div, Real.inv_rpow hn0.le, ← Real.rpow_neg hn0.le, one_div, ← div_eq_inv_mul, le_div_iff₀ hM]; exact this
+  have hc : cost f m T ≤ C0*(1/M f 1 + 1)*M f n := by
+    calc _ ≤ C0*(1/M f 1 * M f n + M f n) := hc.trans (by gcongr)
+      _ = _ := by ring
+  obtain ⟨S, hS1, hS2, hS3⟩ := hpr m T hm2 hT (hc.trans_lt hs)
+  refine ⟨S, hS1, hS2, hS3.trans ?_⟩
+  have hq : 0 ≤ peak f (Real.log n/n) := (peak_pos h (by positivity) (by linarith)).le
+  have h7 : 0 ≤ C1*M f n := by positivity
+  have h8 : 0 ≤ 3*(C0*(1/M f 1 + 1))*peak f (Real.log n/n) := by positivity
+  nlinarith
 
 end OracleCount.PrunedTree.FloorTame
