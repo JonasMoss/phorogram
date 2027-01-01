@@ -528,7 +528,7 @@ The scaling argument for the factor four gives $2p$ if the loss grows like $|u|^
 * **Lean** for Brownian motion, for every $p>1/2$ and all cuts whose score comes within a tolerance tending to zero of the maximum ([`meanMax_scale`](../lean/HistogramAIC/PowerFactor.lean),
   [`power_factor`](../lean/HistogramAIC/PowerFactor.lean)).
 * **Paper**, [AI-refereed](../reviews/fixed-count-cic-referee.md), for a fixed density with $p>1$. The window around the best cut then holds more and more observations. A smooth density has $p=2$, and that case is Lean for samples as well.
-* The case $p=1$ describes a jump that shrinks slowly as $n$ grows. Its factor is two, as in Ninomiya's AIC, which charges 6 per change point.
+* The case $p=1$ describes a jump that shrinks slowly as $n$ grows. Its factor is two, as in the AIC of [Ninomiya (2005)](../../literature/bins-and-penalties.md#ye-efron-and-ninomiya), which charges 6 per change point.
 * At a jump of *fixed* size only finitely many observations lie in the window. The factor then depends on the jump, and was 1.6 to 2.0 (**Simulation**,
   [table](../reviews/fixed-count-cic-referee.md#findings)).
 

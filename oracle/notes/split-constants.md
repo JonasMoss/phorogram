@@ -63,7 +63,7 @@ For every entry a longer interval or more quadrature nodes changes the value by 
 
 ## 3. Halving only: the risk oscillates
 
-A periodic factor of this kind is known for the minimax Bayes risk of dyadic wavelet methods over Besov balls (Donoho and Johnstone 1998, as quoted by Cai 2012, see [split-literature-trees.md](split-literature-trees.md), section B). Here the density is fixed, and the factor is shown not to be constant.
+A periodic factor of this kind is known for the minimax risk over Besov balls, by dyadic wavelets (Donoho and Johnstone 1998, Theorem 1, see [split-literature-trees.md](split-literature-trees.md), section B). Here the density is fixed, and the factor is shown not to be constant.
 
 For $S=\{\frac12\}$ the group is $\log2\cdot\mathbb Z$, and $P=P_S$ is continuous with period $\log2$. The computation gives
 $$P(x)\approx0.72175+0.00204\cos\bigl(2\pi(\log_2h-\log_27.25)\bigr),\qquad h=e^x,$$

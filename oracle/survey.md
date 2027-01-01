@@ -137,7 +137,7 @@ $$
 *where $L$ is the least loss for the sample, chosen with $f$ known, in either of two cases: among all histograms with at most $K$ bins, or among those whose edges are on a list of $K+1$ allowed edges, $0$ and $1$ included, if that list is the best one fixed before the data.*
 
 For $\frac12+x$ this is $1/(12K^2)$, the bias of $K$ equal bins. The edges should be dense where $|f'|^{2/3}$ is large. The height of $f$ plays no role, because the noise plays none
-([where the edges go](entries/oracle-loss.md#where-the-edges-go)). The limit itself is known: it is the error of the best step function with $K$ pieces, and Barrow and Smith ([1978](https://doi.org/10.1090/qam/508773), Theorems 2 and 3) have it and the density of the edges for continuous $f'$. For step functions they refer to still earlier work.
+([where the edges go](entries/oracle-loss.md#where-the-edges-go)). Without a sample both limits are known, as best approximation of $f$ by step functions. [Burchard and Hale (1975)](https://doi.org/10.1016/0021-9045%2875%2990084-2), Theorem 1.1, have the error for every absolutely continuous $f$, and Barrow and Smith ([1978](https://doi.org/10.1090/qam/508773), Theorem 3) have the density of the edges for continuous $f'$. The theorem here adds that the sample does not change them.
 
 So hindsight can only gain something when there are enough bins to compete with the noise, that is, at least of the order of one per natural length. That case is next.
 
