@@ -7,24 +7,24 @@
 Fix the number $k$ of bins and let the data place the cuts. The cuts and heights that are best for the density are the target. How far off is the fit?
 
 * **In the regular case by order $n^{-1/3}$, heights as well as cuts.** With known cuts the heights would err by only $n^{-1/2}$. There is an explicit joint limit law (Lean), for least squares and for likelihood.
-* **One rule covers all cases.** Near the target the training score is Brownian motion minus the loss, and the fit sits at the highest point of this process. The error has the size at which the two terms balance. A flatter loss gives a larger error (Paper in general).
+* **One rule covers all cases.** Near the target the training score of the fit is Brownian motion minus the loss, and the fit sits at the highest point of this process. The error has the size at which the two terms balance. A flatter loss gives a larger error (Paper in general).
 * **If several choices of cuts are equally good**, a Gaussian comparison decides which one wins, and each wins with positive probability. The winner can decide the rate. For one density of degree six the error has order $n^{-1/7}$ with probability $\frac12$ and $n^{-1/3}$ with probability $\frac12$, in the limit (Lean).
 * **Without regularity nearly everything can happen.** There is one smooth density with a unique target whose error, on a suitable log scale, has every probability law as a limit along some sequence of sample sizes (Paper).
 * **The scale is the natural length.** For a linear density and two bins, the cut errs by a universal random number of [natural lengths](oracle-loss.md#natural-lengths) (Lean). So a fixed $k$ is the case in which each bin is much longer than a natural length.
 
 ## Setting
 
-$X_1,\dots,X_n$ are independent with density $f$ on $[0,1]$. Cuts are $0=t_0<t_1<\dots<t_k=1$, with $k\ge2$ fixed. $a_i(t)$ is the average of $f$ over bin $i$. Let $\phi$ be continuous on $[0,\infty)$ and smooth with $\phi''>0$ on $(0,\infty)$. The loss of the best heights for the cuts $t$ is
+$X_1,\dots,X_n$ are independent with density $f$ on $[0,1]$. $H^1[0,1]$ is the class of absolutely continuous $f$ with $\int f'^2<\infty$. Cuts are $0=t_0<t_1<\dots<t_k=1$, with $k\ge2$ fixed. $a_i(t)$ is the average of $f$ over bin $i$. Let $\phi$ be continuous on $[0,\infty)$ and smooth with $\phi''>0$ on $(0,\infty)$. The loss of the best heights for the cuts $t$ is
 $$D(t)=\int_0^1\phi(f)-\sum_{i=1}^k(t_i-t_{i-1})\,\phi(a_i(t)).$$
 For least squares $\phi(x)=x^2$ and $D(t)=\int(f-a(t))^2$. For likelihood $\phi(x)=x\log x$ and $D(t)=\mathrm{KL}(f\Vert a(t))$.
 
-The **fit** $\hat t_n$ minimizes $D$ with $f$ replaced by the empirical distribution, up to a tolerance $\tau_n$, among cuts whose bins have at least a given width. It is a measurable function of the sample. Its heights $\hat a_n$ are the empirical masses divided by the widths. Without a least width a bin could close around one observation.
+For cuts $t$ let $\hat a_i(t)$ be the fraction of the observations in bin $i$ divided by its width. The **training score** is $\sum_i(t_i-t_{i-1})\,\phi(\hat a_i(t))$. For likelihood it is the mean log density of the observations. Here a higher score is better. The entry on the [number of bins](bin-number.md) uses the opposite sign. The **fit** $\hat t_n$ has a training score within a tolerance $\tau_n$ of the highest one, among cuts whose bins have at least a given width. It is a measurable function of the sample, and its heights are $\hat a_n=\hat a(\hat t_n)$. Without a least width a bin could close around one observation.
 
-A **target** is a minimum point $s$ of $D$, and $S$ is the set of all targets. Vectors $u$ are displacements of the inner cuts, with $u_0=u_k=0$. At a target put
+A **target** is a minimum point $s$ of $D$ over all cuts $0=t_0\le\dots\le t_k=1$, empty bins allowed, and $S$ is the set of all targets. Only in Theorem 1 the minimum is over the cuts allowed there. Vectors $u$ are displacements of the inner cuts, with $u_0=u_k=0$. At a target put
 $$c_j=\phi'(a_j(s))-\phi'(a_{j+1}(s)),\qquad (a'(s)u)_i=\frac{(f(s_i)-a_i(s))u_i-(f(s_{i-1})-a_i(s))u_{i-1}}{s_i-s_{i-1}}.$$
 So $c_j$ is the jump at cut $j$, equal to $2(a_j-a_{j+1})$ for least squares, and $a'(s)$ is the derivative of the heights. $W,W_1,W_2,\dots$ are independent standard two-sided Brownian motions. The [common table](../README.md#symbols) has the symbols shared by all entries.
 
-**Where a target cuts.** *Let $f\in H^1[0,1]$ be a density that is not constant. Then all bins of a target have positive width, neighbouring heights differ, and $f(s_j)$ is the mean of the two heights next to it*: the ordinary mean for least squares (Lean, [`square_cuts`](../lean/FixedLink/CutPlace.lean)), the logarithmic mean for likelihood (Lean, [`log_cuts`](../lean/FixedLink/CutPlace.lean)). So each cut sees only the bins next to it. For likelihood with $k\ge2$ all heights are positive, so $c_j\ne0$ in both cases. A target always exists ([`exists_square`](../lean/FixedLink/Exists.lean), [`exists_log`](../lean/FixedLink/Exists.lean)). Here a target is a best choice among all cuts $0=t_0\le\dots\le t_k=1$, empty bins allowed, and $f$ may have zeros.
+**Where a target cuts.** *Let $f\in H^1[0,1]$ be a density that is not constant. Then all bins of a target have positive width, neighbouring heights differ, and $f(s_j)$ is the mean of the two heights next to it*: the ordinary mean for least squares (Lean, [`square_cuts`](../lean/FixedLink/CutPlace.lean)), the logarithmic mean for likelihood (Lean, [`log_cuts`](../lean/FixedLink/CutPlace.lean)). So each cut sees only the bins next to it. For likelihood with $k\ge2$ all heights are positive, so $c_j\ne0$ in both cases. A target always exists (Lean, [`exists_square`](../lean/FixedLink/Exists.lean), [`exists_log`](../lean/FixedLink/Exists.lean)). Here $f$ may have zeros.
 
 *Idea.* If a bin is empty, move its two ends together to the next cut on the right. The loss cannot fall, so $f$ is constant on the bin passed over. Repeat this on both sides: $f$ is constant. If two neighbouring heights agree, the cut between them can move until a bin is empty. The equation is the zero derivative in one cut. A bin of height zero can be made longer by $h$. This gains order $h$ in the next bin and costs at most order $h^{3/2}\log\frac1h$, since $f\in H^1$.
 
@@ -42,7 +42,7 @@ $$n^{1/3}(\hat t_n-s)\to U,\qquad n^{1/3}(\hat a_n-a(s))\to a'(s)U,\qquad n^{2/3
 
 * *When the hypotheses hold.* For least squares: $f(x)=1+b(x-\frac12)$ with $0<|b|<2$, every $k\ge2$ and every $w<\frac1k$. The target has equal bins (Lean, [`tilt_best'`](../lean/FactorFour/Example.lean)). For likelihood: $f=\frac12+x$, $k=2$ and $w\le\frac9{20}$ (Lean, [`line_factor_four_log`](../lean/FactorFour/LikeExample.lean)).
 * *Example.* Take $f=\frac12+x$ and two bins, $w=\frac1{10}$. The target has the cut $\frac12$, the heights $\frac34$ and $\frac54$, and loss $\frac1{48}$. Let $V$ be the point where $W(v)+\frac{v^2}4$ is least. There are fits whose errors in the cut, the two heights and the loss, times $n^{1/3}$, $n^{1/3}$, $n^{1/3}$ and $n^{2/3}$, tend jointly to $V,\frac V2,\frac V2,\frac{V^2}4$ (Lean, [`half_law`](../lean/CutLaw/Example.lean)).
-* *The training score flatters the fit* by four times the extra loss. This is [Theorem 1 on the number of fitted bins](bin-number.md#a-fixed-number-of-bins).
+* *The training score flatters the fit.* The mean gap between test and training score is four times the mean extra loss in the limit (Lean, the same two theorems). This is [Theorem 1 on the number of fitted bins](bin-number.md#a-fixed-number-of-bins).
 
 **How common is the regular case?** It depends on what "typical" means. Almost every small polynomial perturbation of a positive density in $H^1$, in an explicit family with $2(k-1)$ parameters, has a unique regular target. In $C^1$ the regular positive densities are open and dense. But in $H^1$ the typical density in the sense of Baire has a unique target at which $D$ has no second derivative, and $n^{1/3}\lVert\hat t_n-s\rVert$ tends to zero along some sample sizes and to infinity along others (all Paper, [AI-refereed](../reviews/fixed-bin-referee.md), [Note I](../note/fixed-bin/histogram-curvature.pdf), with a least width as in Theorem 2).
 
@@ -73,7 +73,7 @@ Theorem 2 does not contain the version of Theorem 1 with a fixed least width, or
 
 ### 3. The size of the error
 
-At distance $d$ the noise in the score is of order $\sqrt{d/n}$. Let $\omega(d)$ be the least extra loss $D-\min D$ at distance at least $d$ from $S$. The fit can reach $d$ only if $\omega(d)$ is not much larger than the noise. So put
+At distance $d$ the noise in the score is of order $\sqrt{d/n}$. Let $\omega(d)$ be the least extra loss $D-\min D$ at distance at least $d$ from $S$, and $\infty$ if no cuts are that far away. The fit can reach $d$ only if $\omega(d)$ is not much larger than the noise. So put
 $$d_n=\max\{d\ge0:\ n\,\omega(d)^2\le d\}.$$
 
 **Theorem 3** (Paper, [AI-refereed](../reviews/fixed-bin-referee.md), [Note II, Theorem 2](../note/fixed-bin/histogram-margin-rates.pdf)). *Let $f\in H^1[0,1]$ not be constant, $\phi(x)=x^2$ or $x\log x$, let $S$ have one element $s$, let $w_n$ be as in Theorem 2, and $\tau_n=o_p(n^{-3/4})$. There are numbers $b_n$ such that $\lVert\hat t_n-s\rVert/b_n$ and its inverse are both bounded in probability if and only if $d_n/d_{2n}$ is bounded. Then $b_n$ has the order of $d_n$. The errors of the heights have the same order.*
@@ -120,9 +120,9 @@ The width of the bins has cancelled: a wide bin has a larger jump, hence more no
 
 *Proof.* No sample is needed. The lower bound for all partitions into $k$ bins is the one behind [`few_free`](../lean/FewKnots/Main.lean). For the upper bound place the cuts with a density close to $|f'|^{2/3}/\int|f'|^{2/3}$. $\square$
 
-**With a fixed $k$, hindsight does not help, and fitting costs** (Lean, [`hindsight_cuts`](../lean/FixedLink/Hindsight.lean)). *Let $f\in H^1[0,1]$ be a density. Let $L_k$ be the least loss over histograms with at most $k$ bins, chosen with $f$ and the sample known, and let $a_i$ be the heights of a target. Then $0\le\mathbb E L_k-L_k^*\le\frac1n\sum_ia_i$.* The fit loses order $n^{-2/3}$ in the regular case, by Theorem 1.
+**With a fixed $k$, hindsight does not help, and fitting costs** (Lean, [`hindsight_cuts`](../lean/FixedLink/Hindsight.lean)). *Let $f\in H^1[0,1]$ be a density. Let $L_k$ be the least loss over histograms with at most $k$ bins, chosen with heights from the sample and cuts chosen with $f$ and the sample known. Let $a_i$ be the heights of a target. Then $0\le\mathbb E L_k-L_k^*\le\frac1n\sum_ia_i$.* The fit loses order $n^{-2/3}$ in the regular case, by Theorem 1.
 
-*Proof.* No histogram with at most $k$ bins has loss below $L_k^*$. The one with the cuts of the target has mean loss $L_k^*+\frac1n\sum a_i(1-a_iw_i)$, with $w_i$ the widths of its bins ([`fixed_loss`](../lean/FixedLink/BestLoss.lean)). $\square$
+*Proof.* No histogram with at most $k$ bins has loss below $L_k^*$. The one with the cuts of the target has mean loss $L_k^*+\frac1n\sum a_i(1-a_iw_i)$, with $w_i$ the width of bin $i$ of the target ([`fixed_loss`](../lean/FixedLink/BestLoss.lean)). $\square$
 
 So the gain of hindsight, a constant factor for many bins, begins only when $k$ has order $n^{1/3}$. Fits in that range are in [Least width and price](width-and-price.md#1-width-of-order-n-13) and [Choosing the number of bins](bin-number.md#when-the-number-of-bins-grows).
 
@@ -132,7 +132,7 @@ So the gain of hindsight, a constant factor for many bins, begins only when $k$ 
 
 **Why the heights are as bad as the cuts.** At a target the density at a cut lies strictly between the two heights. So a cut that is off by $d$ changes the averages by order $d$. This hides the error $n^{-1/2}$ of the counts.
 
-**Proof of Theorem 1.** Three steps ([in more detail](../note/fixed-bin/README.md#the-regular-limit-in-lean)): replace the noise by Brownian motion with the KMT coupling. Show that $Z$ has one highest point, and that near maximizers of paths close to $Z$ are close to it. Expand heights and loss at $s$.
+**Proof of Theorem 1.** Three steps ([in more detail](../note/fixed-bin/README.md#the-regular-limit-in-lean)): replace the noise by Brownian motion. This uses the coupling of Komlós, Major and Tusnády (KMT), which puts the empirical distribution function close to a Brownian bridge. Show that $Z$ has one highest point, and that near maximizers of paths close to $Z$ are close to it. Expand heights and loss at $s$.
 
 **Proof of Theorem 2.** The same coupling holds at all distances at once, with an error that is small next to $\sqrt d$. It remains to exclude two far apart places with nearly the same height. On the scale $d$ the difference of two separate maxima contains a free Brownian increment of size $\sqrt d$. So the chance that they differ by less than $e$ is at most of order $e/\sqrt d$, *whatever the loss is*. Sum over $d=2^{-i}$. The choice of the target uses the whole sample, and the local motions only a vanishing part of it, so in the limit they are independent. Every target can win, because its own histogram is a direction of noise that favours it.
 
@@ -144,7 +144,7 @@ So the gain of hindsight, a constant factor for many bins, begins only when $k$ 
 
 * How does $U$ grow with $k$, say for a linear density? This is the step from a fixed $k$ to $k=\nu n^{1/3}$.
 * Is $S$ finite for every positive nonconstant analytic density? Then Theorem 2 would hold for all of them (Conjecture, [idea](../note/fixed-bin/README.md#beyond-two-bins)).
-* Theorems 2, 3 and 5 are not in Lean. The [queue](../lean/QUEUE.md) has the rows K4 to K8. The survey needs only Theorem 1.
+* Theorems 2, 3 and 5, the exponents for smooth densities, and the statements on how common the regular case is are not in Lean. The [queue](../lean/QUEUE.md) has the rows K4 to K8. The survey uses only results of this entry that are in Lean.
 
 ## Earlier work
 
