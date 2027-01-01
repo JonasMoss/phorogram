@@ -295,7 +295,12 @@ They also say why the logarithm is needed: it is there in the minimax risk over 
 For partitions the order stays for $\frac12<q<1$, and only the constant grows, from 3 near $q=1$ to infinity at $q=\frac12$ ([comparison](../../literature/bins-and-penalties.md#the-same-jump-for-variable-selection)).
 
 **The slope heuristic** of Birgé and Massart takes twice the least price at which the fit does not explode. For few models it is a theorem (2007, Proposition 1 and Corollary 1). Here it gives $2\cdot\frac12\Lambda=\Lambda$, which is right to first order but on
-the bad side of the jump. Their general formula for the least penalty would give $\Lambda$, and so advise $2\Lambda$. [Arlot's survey](https://arxiv.org/abs/1901.07277) covers the heuristic. For change points it conjectures (p. 70) that the best price is between one and two times the price where the number of pieces jumps, and calls a sharp result open. Our result does not settle this: our lower price is where the loss diverges, and we assume a least width.
+the bad side of the jump. Their general formula for the least penalty would give $\Lambda$, and so advise $2\Lambda$. [Arlot's survey](https://arxiv.org/abs/1901.07277) covers the heuristic. For change points it conjectures (p. 70) that the best price is between one and two times the price where the number of pieces jumps, and calls a sharp result open. Our result does not settle this, since we assume a least width. It also shows that the "least price" can mean two things:
+
+* *Where the loss diverges.* That is $\frac12\Lambda$, and twice it is the best price to first order.
+* *Where the number of bins jumps.* It halves at $\Lambda$ itself, to first order ([section 3](#3-inside-the-window)). Measured from there the best price is the same to first order. To double it gives $2\Lambda$ and the loss $2^{2/3}C_\gamma\approx1.59\,C_\gamma$.
+
+Programs often look for the largest jump in the number of pieces. We have not shown which of the two such a search finds. In a simulation with step signals by [Lebarbier (2019)](https://www.numdam.org/item/JSFS_2019__160_3_140_0.pdf), Table 1, p. 143, it found 0.6 to 1.2 times the full price $2\log\frac nK+5$, apart from the easiest case.
 
 **Rules in use.** Birgé and Rozenholc (2006) give the
 rule for equal bins, and Rozenholc, Mildenberger and Gather (2010) the penalty for irregular ones, both in the

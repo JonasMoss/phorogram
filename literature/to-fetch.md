@@ -67,4 +67,5 @@ The two by Grund, Hall and Marron (1994) and Mammen (1990) matter most.
 | Jones (1995), *On two recent papers of Y. Kanazawa* | [doi](https://doi.org/10.1016/0167-7152%2894%2900183-9) | To cite Kanazawa (1993) correctly |
 | Chiu and Marron (1990), *The negative correlations between data-determined bandwidths and the optimal bandwidth* | [doi](https://doi.org/10.1016/0167-7152%2890%2990014-X) | Kernels: do the usual scores lean the wrong way there too? |
 | Hall (1987), *Cross-validation and the smoothing of orthogonal series density estimators* | [doi](https://doi.org/10.1016/0047-259X%2887%2990001-7) | Cross-validation over a discrete index |
+| Cavalier and Reiß (2014), *Sparse model selection under heterogeneous noise: exact penalisation and data-driven thresholding* | [doi](https://doi.org/10.1214/14-EJS889), free | An explicit penalty over subsets, with sharp risk bounds by its abstract |
 | Scott and Terrell (1987), *Biased and unbiased cross-validation in density estimation* | [doi](https://doi.org/10.1080/01621459.1987.10478550) | The source of a rule in our table |
