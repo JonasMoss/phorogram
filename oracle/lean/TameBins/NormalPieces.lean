@@ -66,7 +66,7 @@ theorem win_local (hw : IsWin win) (hab : a < b) (hg : Continuous g)
 /-! ### Windows -/
 
 theorem IsWindow.sub (h : IsWindow f u w) : ∃ ρ : ℝ, 0 < ρ ∧ Icc u w ⊆ Ioo (u-ρ) (w+ρ) ∧
-    ContDiffOn ℝ 2 f (Ioo (u-ρ) (w+ρ)) ∧ ∀ x ∈ Ioo (u-ρ) (w+ρ), 0 < f x ∧ deriv f x ≠ 0 := by
+    ContDiffOn ℝ 1 f (Ioo (u-ρ) (w+ρ)) ∧ ∀ x ∈ Ioo (u-ρ) (w+ρ), 0 < f x ∧ deriv f x ≠ 0 := by
   obtain ⟨ρ, h1, h2, h3⟩ := h.room
   exact ⟨ρ, h1, fun x hx => ⟨by linarith [hx.1], by linarith [hx.2]⟩, h2, h3⟩
 
