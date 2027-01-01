@@ -30,6 +30,10 @@ The papers that mattered most for what we may call new have been read in their r
 | Birgé and Massart (2000), *An adaptive compression algorithm in Besov spaces* | [doi](https://doi.org/10.1007/s003659910001) | Adaptive approximation |
 | Zhao, Krishnaiah and Chen (1990), *Almost sure $L_r$-norm convergence for data-based histogram density estimates* | [doi](https://doi.org/10.1137/1135057) | Data-based histograms. The DOI is the English translation |
 | Kim and Van Ryzin (1975), *Uniform consistency of a histogram density estimator and modal estimation* | [doi](https://doi.org/10.1080/03610917508548363) | Data-based histograms |
+| Autin, Freyermuth and von Sachs (2011), *Ideal denoising within a family of tree-structured wavelet estimators* | [doi](https://doi.org/10.1214/11-EJS628), free | Trees of wavelet coefficients |
+| Baraniuk (1999), *Optimal tree approximation with wavelets* | [doi](https://doi.org/10.1117/12.366780) | Best tree of wavelet coefficients |
+| Baraniuk, DeVore, Kyriazis and Yu (2002), *Near best tree approximation* | [doi](https://doi.org/10.1023/A:1014554317692) | May have explicit factors for dyadic trees |
+| Galatenko (2012), *A tree labeling problem with an application to optimal approximation of continuous functions* | [doi](https://doi.org/10.1134/S0001434612010038) | Fewest dyadic intervals for a given error |
 
 ## Exploration: rough densities
 
