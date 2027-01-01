@@ -87,20 +87,23 @@ theorem aic_example : ∃ (a : ℝ) (B : ∀ n, Sample n → Bins), IsRule B ∧
     (∀ᶠ n : ℕ in atTop, ∀ X, B n X ∈ wideBins ((n:ℝ)^(-(1/3:ℝ))) ∧ ∀ D ∈ wideBins ((n:ℝ)^(-(1/3:ℝ))),
       priced 0 2 X D ≤ priced 0 2 X (B n X) + 1) ∧
     HasRisk line (fun n X => loss line (hist X (B n X))) a := by
-  obtain ⟨K, hK⟩ := wide_fit
   have h3 : ∀ᶠ n : ℕ in atTop, 0 < (n:ℝ)^(-(1/3:ℝ)) ∧ (n:ℝ)^(-(1/3:ℝ)) ≤ 1 := by
     filter_upwards [eventually_gt_atTop 0] with n hn
     have : (1:ℝ) ≤ n := by exact_mod_cast hn
     exact ⟨by positivity, Real.rpow_le_one_of_one_le_of_nonpos this (by norm_num)⟩
   obtain ⟨B, h1, h2⟩ := priceRule_exists le_rfl h3 (price := fun _ => 2) (.of_forall fun _ => by norm_num)
-  refine ⟨_, B, h1, h2, (hK line_density line_notUniform le_rfl (by norm_num) one_pos (by norm_num)
+  refine ⟨_, B, h1, h2, (wide_fit line_density line_notUniform le_rfl (by norm_num) one_pos (by norm_num)
     zero_le_one ?_ h1 h2).1⟩
   refine tendsto_const_nhds.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with n hn
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   rw [← Real.rpow_add hn']; norm_num
 
+/-- There is a Brownian motion, so `slope_loss` is not empty. -/
+example := slope_loss OracleCount.Penalised.Local.wiener_brownian 1 zero_le_two
+
 #print axioms priceRule_exists
+#print axioms slope_loss
 #print axioms wide_fit
 #print axioms price_loss
 #print axioms price_floor

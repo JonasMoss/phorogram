@@ -58,8 +58,11 @@ example : Order (1/2) (fun _ => lsScore) (fun n : ℕ => ((n:ℝ)+1)^(-(3/2):ℝ
 
 example := balanced_counts line_density line_smooth'.lower (η := 1/4) (by norm_num) (by norm_num)
 
+example (n : ℕ) := balanced_exists (n := n) line_density (1/4)
+
 #print axioms large_floor
 #print axioms small_floor
 #print axioms rate_iff
 #print axioms real_cuts
+#print axioms balanced_exists
 #print axioms balanced_counts

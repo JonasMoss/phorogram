@@ -9,7 +9,7 @@ open scoped Topology
 
 example := oracle_loss line_density
 example := fixed_bins line_density
-example := hindsight line_density line_notUniform
+example := more_observations line_density line_notUniform
 
 /-- Edges on a grid of n cells are fine enough. The grid may start anywhere. -/
 example := any_fine_edges line_density (d := fun n : ℕ => 1/(n:ℝ)) (fun n => by positivity) (by
@@ -27,6 +27,6 @@ example := constant.1 _ _ _ OracleCount.Penalised.Local.wiener_brownian
 #print axioms oracle_loss
 #print axioms constant
 #print axioms fixed_bins
-#print axioms hindsight
+#print axioms more_observations
 #print axioms any_fine_edges
 #print axioms shares

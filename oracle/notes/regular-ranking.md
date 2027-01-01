@@ -2064,7 +2064,7 @@ result as an expected hindsight share of $-1/2$ for any measurable rule.
 hypothesis for $f(x)=\tfrac12+x$ with $c=\tfrac12$, and
 [<code>ramp_aic</code>](../lean/RegularSecond/AIC/Example.lean) writes the
 result out for that density. The limit is slow: in a
-[simulation](../survey.md#what-the-numbers-mean-in-practice) for it the
+[simulation](../entries/regular.md#aic-at-real-sample-sizes) for it the
 cost is still 1.2 times $\Gamma$ at $n=10^5$.
 
 The proof has four steps. Let $s_n=n^{-2/3}$, the order of $R^*$, and let

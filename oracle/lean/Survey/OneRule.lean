@@ -134,15 +134,17 @@ theorem no_uniform : ∃ c : ℝ, 0 < c ∧ ∀ L : ℝ, 0 < L → ∃ N : ℕ, 
 
 /-- **A budget of bins.** For every l one rule computed from the sample alone has at most
 max(1, ⌊l n^(1/3)⌋) bins, and for every density f in H¹[0,1] the risk of the oracle with at most as many
-bins: if that oracle has the risk a n^(-2/3), so has the rule. For l > 0 and a density that is not uniform
-`bins_limit` gives a. -/
+bins. The root risks differ by o(n^(-1/3)), and no limit is assumed. If that oracle has the risk a n^(-2/3), so has the
+rule. For l > 0 and a density that is not uniform `bins_limit` gives a. -/
 theorem bins_rule (l : ℝ) : ∃ B : ∀ n, Sample n → Bins, IsRule B ∧
     (∀ n, 0 < n → ∀ X, (B n X).card ≤ max 1 ⌊l * (n:ℝ)^(1/3:ℝ)⌋₊) ∧
-    ∀ f, Density f → ∀ a,
-      HasRisk f (fun n => best (atMost (max 1 ⌊l * (n:ℝ)^(1/3:ℝ)⌋₊)) f) a →
+    ∀ f, Density f →
+      RootClose f (fun n X => loss f (hist X (B n X)))
+        (fun n => best (atMost (max 1 ⌊l * (n:ℝ)^(1/3:ℝ)⌋₊)) f) ∧
+      ∀ a, HasRisk f (fun n => best (atMost (max 1 ⌊l * (n:ℝ)^(1/3:ℝ)⌋₊)) f) a →
         HasRisk f (fun n X => loss f (hist X (B n X))) a := by
   obtain ⟨B, h1, h2, h3⟩ := every_class (P := fun n => atMost (max 1 ⌊l * (n:ℝ)^(1/3:ℝ)⌋₊))
     fun n => searchable_atMost (Nat.lt_of_lt_of_le one_pos (le_max_left _ _))
-  exact ⟨B, h1, fun n hn X => (h2 n hn X).1.2, fun f hf a => (h3 f hf a).1⟩
+  exact ⟨B, h1, fun n hn X => (h2 n hn X).1.2, fun f hf => ⟨(h3 f hf).1, fun a => ((h3 f hf).2 a).1⟩⟩
 
 end Survey

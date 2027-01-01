@@ -10,6 +10,8 @@ Question: do the theorems in [oracle/lean/Survey](../lean/Survey/README.md) say 
 * Four comments had the wrong theorem number. The entry on the taut string gave a definition that is not the one in Lean. These are corrected.
 * No Lean statement was changed. Section 4 lists proposed changes.
 
+**Fixed since.** All proposals of section 4 and the gaps named in section 1 are closed, see [section 6](#6-fixed-since). Sections 1 to 5 describe the files before that, under the old names.
+
 **How it was checked.** By reading each statement with every definition below it, down to Mathlib or to a library definition with a clear meaning. The changed files and the new examples were compiled, see section 5.
 
 ## 1. Definitions
@@ -149,3 +151,23 @@ These parts of the entries have a proof in a library, but no short statement in 
 Examples were added for the Brownian part of `constant` and `string_constant`, for `gap_four` with fits, for `gap_two`, and for `similar_neighbours`. The four changed Check files compile and use only the three standard axioms. In the other files of the folder only comments were changed.
 
 Still without a full example: `one_bin` (a measurable rule) and `balanced_counts` (that trees exist).
+
+## 6. Fixed since
+
+These changes were made after the review, by another AI agent. The new statements have not been refereed. All of them are proved in Lean with the three standard axioms, and the Check files compile.
+
+| Item | Now |
+|---|---|
+| 1. `perfect_fails` | States that both means are finite, that hindsight has at most $\frac1{12}$, and that perfect held-out data have at least $\frac53$. |
+| 2. `hindsight_beaten` | States that for large $n$ both means are finite and that the mean of hindsight is positive. |
+| 3. `one_bin` | One variable with mean $\le C_1n^{-2/3}$ bounds all greedy rules at once, and none does better than the oracle. A greedy rule with a measurable loss exists ([`Tame.exists_selection`](../lean/Greedy/RateChoice.lean)). |
+| 4. `sample_rule` | The spline is the cross-validated one, and the number of blocks is measurable. |
+| 5. `every_class`, `bins_rule` | For large $n$ the root risk exceeds that of the best partition in the class by at most twice the root risk of the spline plus $n^{-3/2}$ (`RootClose`). No limit is assumed. |
+| 6. `menuCurve`, `binCurve`, $K$ | `menu_curve`, `bin_curve` and `slope_loss` say what they are, as limits for any Brownian motion. `wide_fit` uses this $K$. |
+| 7. `jumps` | States that the integral is finite. |
+| 8. Names | `hindsight` in Oracle is now `more_observations`, and `Near` in TautString is now `NearDensity`. No name is used twice in the folder. |
+| 9. `rate_iff` | The bound variables are $a$ and $b$. |
+| `IsString` | `string_shortest` and `shortest_iff`: a path in the tube is a shortest one if and only if it is the string. `string_convex`: the string has the least $\int\varphi(R')$ for every strictly convex $\varphi$. |
+| `balanced_counts` | `balanced_exists`: for almost every sample the trees and their best prunings exist. |
+
+Still open from section 3: the parts of the entries that have no short statement, except the root risk bound.

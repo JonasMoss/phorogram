@@ -53,7 +53,7 @@ Smooth densities whose critical points have finite order are of this kind, also 
 $$n^{2/3}\,\mathbb E L_{\rm greedy}\le A_f\quad\text{for all }n\ge1.$$
 *Every density with finitely many regular pieces satisfies this, and then also $\liminf_n n^{2/3}\,\mathbb E L_{\rm greedy}\ge CJ$.*
 
-* **Ties** between best cuts may be broken in any way, also with the help of the sample, and $A_f$ does not depend on how. The means need $L_{\rm greedy}$ to be measurable, and Lean does not show that a measurable choice exists. Without it, one function of the sample with mean at most $A_fn^{-2/3}$ bounds the losses of all greedy rules at once ([`greedy_rate`](../lean/Greedy/RateTame.lean) for regular pieces).
+* **Ties** between best cuts may be broken in any way, also with the help of the sample, and $A_f$ does not depend on how. The means need $L_{\rm greedy}$ to be measurable, and for regular pieces such a choice exists ([`Tame.exists_selection`](../lean/Greedy/RateChoice.lean)). Without measurability, one function of the sample with mean at most $A_fn^{-2/3}$ bounds the losses of all greedy rules at once ([`greedy_rate`](../lean/Greedy/RateTame.lean) for regular pieces).
 * **Examples.** $f=\frac12+x$ ([`density_rate`](../lean/Greedy/RateTheorem.lean)). The uniform density is allowed, but has $J=0$. For regular pieces every sample has a greedy rule ([`Tame.exists_greedy`](../lean/Greedy/RateTheorem.lean)).
 * **The constant.** No useful value of $A_f$ is known, so it is not proved that greedy splitting from one bin beats equal bins.
 

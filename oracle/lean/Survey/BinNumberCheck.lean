@@ -159,12 +159,13 @@ example {n : ℕ} (hn : 0 < n) := gap_two (n := n) line_density line_smooth line
 /-- The perfect correction at n = 200 and w = 1/(1000 · 200²). -/
 example : ∃ (c : Survey.Fits (1/(1000*(200:ℕ)^2) : ℝ) 200)
     (K : Sample 200 → Survey.Numbers (1/(1000*(200:ℕ)^2) : ℝ)),
-    20 * ∫ X, Survey.hindsight line c X ∂samples line 200 ≤
-      ∫ X, loss line (fitted (c (K X)) X) ∂samples line 200 := by
+    ∫ X, Survey.hindsight line c X ∂samples line 200 ≤ 1/12 ∧
+      5/3 ≤ ∫ X, loss line (fitted (c (K X)) X) ∂samples line 200 := by
   obtain ⟨c, K, hc, hK⟩ := CountCurve.exists_perfect line 200 (w := 1/(1000*(200:ℕ)^2)) (τ := 1/(200:ℕ))
     (by norm_num) (by norm_num) (by norm_num)
-  exact ⟨c, K, perfect_fails le_rfl (by norm_num) le_rfl le_rfl (fits_iff.mpr hc)
-    ((perfect_iff line_density).mpr hK)⟩
+  obtain ⟨h1, h2⟩ := perfect_fails le_rfl (by norm_num) le_rfl le_rfl (fits_iff.mpr hc)
+    ((perfect_iff line_density).mpr hK)
+  exact ⟨c, K, h1.2, h2.2⟩
 
 example (c : ∀ n : ℕ, Survey.Fits (((n:ℝ)+1)^(-(1/2):ℝ)) n)
     (hc : ∀ (n : ℕ) k, Fit (((n:ℝ)+1)^(-(1/2):ℝ)) (1/((n:ℝ)+1)) (c n k)) :=
