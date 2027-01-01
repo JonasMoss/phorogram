@@ -262,30 +262,23 @@ The estimates behind the best price, all in Lean, are listed in [critical-geomet
 
 ### 4. Choosing the number of bins: AIC and hindsight
 
-Instead of a price one can choose the number of bins $k$, taking the best fit for each $k$. The entry
-[Choosing the number of fitted bins with a corrected AIC](bin-number.md) treats this. AIC's correction is the price $\lambda=2$ above, and too little for fitted cuts. The right correction [does as well as hindsight over $k$](bin-number.md#2-when-does-the-perfect-correction-match-hindsight),
-but at small widths [hindsight over $k$ itself](bin-number.md#5-when-is-hindsight-itself-poor) loses to equal bins by a diverging factor.
+Instead of a price one can choose the number of bins $k$ and take the best fit with $k$ bins. The entry on the [number of bins](bin-number.md) treats this.
 
-**A number is a price.** The best fit at a price $p$, the same for each bin, is also the best fit for its own number of bins. Conversely, in the limit every
-number below the largest possible one has a price, which is negative for numbers above the one that the best fit without a price has.
-Let $n^{1/3}w\to c>0$ and $kw\to z\in(0,1]$, let the scores be within $o(\frac1{nw})$ of the best, let $f$ be positive, $C^1$ and not constant, and let $g(p)$ be the limit of the least score plus price, called $h$ in
-[the proof](../notes/count-optimism.md#the-count-curve). A price for $z$ is any real $p$ that maximises $g(p)-pz$. With such a $p$, the expected squared error of the best fit with $k$ bins, times $n^{2/3}$, tends to
-$$\frac1c\int_0^1f\;\mathcal C\Bigl(c^{3/2}\frac{f'}{\sqrt f},\frac pf\Bigr)$$
-(Lean, [`number_is_price`](../lean/NumberPrice/Main.lean)). This is Theorem 1 with the price $p/f(x)$ in place of $\lambda$, and with $\mathcal C$ extended to negative prices.
-For $p\ne0$ the best fit at the price $p$ has the same limit, and its number of bins times $w$ tends to $g'(p)$ in probability (Lean, [`price_is_number`](../lean/NumberPrice/Main.lean)). At $z=1$ a finite price need not exist, but the loss still has a limit
-(Lean, [`number_top`](../lean/NumberPrice/Main.lean)). For every $z\in(0,1)$ some $p$ maximises $g(p)-pz$, with $g$ given by its formula in the proof ([`Profile.support`](../lean/CountCurve/CurveEnds.lean)), and $\mathcal C$ is the derivative of the optimal score at
-prices of both signs ([`brownian_deriv_signed`](../lean/Penalised/BrownianPeak.lean)).
+* **At $w$ of order $n^{-1/3}$ it is the same.** [Theorem 7 there](bin-number.md#6-a-number-of-bins-is-a-price-per-bin) (Lean) says that in the limit every number of bins has a price, the same for each bin, and that hindsight over the number is hindsight over the price.
+* **AIC's correction** is the price $\lambda=2$, too little for fitted cuts. The right correction [does as well as hindsight over $k$](bin-number.md#2-when-does-the-perfect-correction-match-hindsight).
+* **At smaller widths** [hindsight over $k$ itself](bin-number.md#5-when-is-hindsight-itself-poor) loses to equal bins by a factor that tends to infinity.
 
-**In the local model** (Brownian motion with slope one, bins of length at least $\delta$) the best number, chosen with the truth known, has loss $\sim\frac13C_{\rm fix}\Lambda^{2/3}$ per unit of length, with
-$\Lambda=2\log\frac1\delta$, the critical price in these units. Precisely, for every $\varepsilon>0$, all small $\delta$ and then all large lengths, the ratio of the loss per unit of length to $\Lambda^{2/3}$ is within
-$\varepsilon$ of $\frac13C_{\rm fix}$ with probability at least $1-\varepsilon$ (Lean, [`best_count`](../lean/BestCount/Main.lean), [idea](../notes/least-squares-count.md)). That is the loss just above the critical price. An oracle that
-drops single cuts does better: from the exact fit at any price up to $\frac12\Lambda+b\log\Lambda$, $b<\frac32$, it gets the constant of the best partition, because the cuts are dense there. Precisely, the
-least loss per unit of length after dropping tends to that constant, in the mean and in probability, as first the length grows and then $\delta\to0$ (Lean, [`drop_cuts`](../lean/DropCuts/Main.lean),
-[`drop_cuts_prob`](../lean/DropCuts/Main.lean), [idea](../notes/drop-cuts.md)).
-Dropping them with a second sample brings the logarithm back. Fit the first sample at the price $\lambda=q\Lambda$ with $0\le q<\frac12$, and for each $m$ take the $m$ bins from these cuts that fit the second sample best. With
-probability at least $1-\varepsilon$, for small $\delta$ and then large lengths, the loss per unit of length is at least $\frac1{40}\bigl((\frac12-q)\Lambda\bigr)^{2/3}$ for every $m$ at once (Lean, [`second_sample_ratio`](../lean/SecondSample/Main.lean)).
-For $\lambda\le\frac12\Lambda+b\log\Lambda$ with $b<\frac32$ it still exceeds every fixed bound (Lean, [`second_sample_unbounded`](../lean/SecondSample/Main.lean)).
-The first sample leaves so many cuts that some pair of them has much new noise between it, near almost every place. The best fit takes these pairs. The exact constant is $\frac13C_{\rm fix}|2q-1|^{2/3}$ for $0\le q\le1$ (Paper, checked by a second AI agent, [Theorem 2](../notes/drop-cuts.md#1-statements)).
+**The local model** shows how much room there is to do better. It is Brownian motion with slope one and bins of length at least $\delta$. Losses are per unit of length, first for large lengths and then for $\delta\to0$. The critical price is $\Lambda=2\log\frac1\delta$.
+
+| What is chosen with the truth known, or with a second sample | Loss | Status |
+|:--|:--|:--|
+| The number of bins | $\frac13C_{\rm fix}\Lambda^{2/3}$ to first order, as just above the critical price | Lean, in probability, [`best_count`](../lean/BestCount/Main.lean), [idea](../notes/least-squares-count.md) |
+| Which single cuts to drop from the exact fit at a price up to $\frac12\Lambda+b\log\Lambda$, $b<\frac32$ | Tends to the constant of the best partition | Lean, in mean and probability, [`drop_cuts`](../lean/DropCuts/Main.lean), [`drop_cuts_prob`](../lean/DropCuts/Main.lean), [idea](../notes/drop-cuts.md) |
+| The same, but a second sample picks the best-fitting $m$ bins from the cuts of a fit at $q\Lambda$, $0\le q<\frac12$ | At least $\frac1{40}\bigl((\frac12-q)\Lambda\bigr)^{2/3}$ for every $m$ at once | Lean, with probability near one, [`second_sample_ratio`](../lean/SecondSample/Main.lean) |
+| The same at a price up to $\frac12\Lambda+b\log\Lambda$, $b<\frac32$ | Exceeds every fixed bound | Lean, with probability near one, [`second_sample_unbounded`](../lean/SecondSample/Main.lean) |
+| The same at $q\Lambda$, $0\le q\le1$, for the best $m$ | $\frac13C_{\rm fix}\lvert2q-1\rvert^{2/3}\Lambda^{2/3}$ to first order | Paper, AI-refereed, [Theorem 2](../notes/drop-cuts.md#1-statements) |
+
+So the cheap fit contains the cuts of a good partition, because it has cuts almost everywhere. But a second sample cannot find them. Among so many cuts, some pair has much new noise between it near almost every place, and the best fit takes these pairs.
 
 ### 5. Fewer partitions
 
