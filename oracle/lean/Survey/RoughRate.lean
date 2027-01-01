@@ -1,15 +1,14 @@
 import Survey.ClassRate
 import Survey.Rough
-import PrunedTree.RoughMain
 import PrunedTree.RoughGather
-import PrunedTree.RoughPower
+import PrunedTree.RoughLeaf
 
 /-! # The pruned tree for rough densities
 
 V_p(f²) is the roughness of f² of order p, see `Survey/Rough.lean`. If V_(2/3)(f²) is finite, the pruned tree of
-`Survey.pruned_rate` loses at most the order n^(-2/3), up to a power of log n. This is Theorem 10 of
-oracle/entries/roughness.md. It holds on the class of `Survey.rough`, under condition (A), and for every tame density
-with J finite. -/
+`Survey.pruned_rate` loses at most log n (log n / n)^(2/3), up to a constant. This is Theorem 10 of
+oracle/entries/roughness.md. Such densities are all tame densities with J finite, all with condition (A), and the class of
+`Survey.rough`. On this class the first factor log n is not needed. -/
 
 open MeasureTheory Set Filter FirstOrder
 noncomputable section
@@ -127,22 +126,50 @@ theorem pole_two_thirds {β : ℝ} (h0 : 0 < β) (h1 : β < 1/4) : RoughOf (2/3)
 /-! ### The mean loss -/
 
 /-- **The pruned tree for rough densities.** Let lam ≥ 60000. There is a pruned tree B, in the sense of
-`Survey.pruned_rate`, such that for every density f with V = V_(2/3)(f²) finite and every n ≥ 2 its mean loss is at most
-C (1+V)^(3/2) log n (log n / n)^(2/3), with C = 5600 lam + 216. -/
+`Survey.pruned_rate`, with the following mean loss for every n ≥ 2.
+
+* If V = V_(2/3)(f²) is finite, at most (5600 lam + 216) (1+V)^(3/2) log n (log n / n)^(2/3).
+* If W = V_p(f²) is finite for some p > 2/3, at most (8400 lam 3p/(3p-2) + 96) (1+W^(1/p)) (log n / n)^(2/3).
+
+B does not depend on f or p, and f enters the bounds only through V and W. -/
 theorem rough_rate {lam : ℝ} (hlam : 60000 ≤ lam) : ∃ B : ∀ n, Sample n → Bins, IsRule B ∧ PrunedRule lam B ∧
-    ∀ f, RoughOf (2/3) f → ∀ n : ℕ, 2 ≤ n → Integrable (fun X => loss f (hist X (B n X))) (samples f n) ∧
-      ∫ X, loss f (hist X (B n X)) ∂samples f n ≤
-        (5600 * lam + 216) * (1 + roughness (2/3) fun x => f x ^ 2)^(3/2:ℝ) * Real.log n *
-          (Real.log n / n)^(2/3:ℝ) := by
+    (∀ p ≥ 2/3, ∀ f, RoughOf p f → ∀ n ≥ 1, Integrable (fun X => loss f (hist X (B n X))) (samples f n)) ∧
+    (∀ f, RoughOf (2/3) f → ∀ n : ℕ, 2 ≤ n → ∫ X, loss f (hist X (B n X)) ∂samples f n ≤
+      (5600 * lam + 216) * (1 + roughness (2/3) fun x => f x ^ 2)^(3/2:ℝ) * Real.log n *
+        (Real.log n / n)^(2/3:ℝ)) ∧
+    ∀ p > 2/3, ∀ f, RoughOf p f → ∀ n : ℕ, 2 ≤ n → ∫ X, loss f (hist X (B n X)) ∂samples f n ≤
+      (8400 * lam * (3*p/(3*p-2)) + 96) * (1 + (roughness p fun x => f x ^ 2)^(1/p)) * (Real.log n / n)^(2/3:ℝ) := by
   obtain ⟨B, h1, -, h3, h4⟩ := pruned_tree hlam
-  refine ⟨B, h1, h3, fun f hf n hn => ?_⟩
-  have hq := hf.qdens
-  have hm : MemLp f 2 (volume.restrict (Icc 0 1)) := by rw [unit_eq]; exact hq.memLp
-  obtain ⟨hi, hB⟩ := h4 f (fun x _ => hf.nonneg x) hf.mass hm n (by omega)
-  obtain ⟨T, hT, hc⟩ := Good.rough_tree hq hf.le_two_thirds hn
-  refine ⟨hi, (hB T hT).trans ?_⟩
-  rw [cost_eq hT hf.mass hm]
-  exact Good.absorb_rest (Good.nonneg_of_rough hf.le_two_thirds) hn (by linarith)
-    (Good.square_bound hq hf.le_two_thirds) hc
+  have hm {p : ℝ} {f : ℝ → ℝ} (hf : RoughOf p f) : MemLp f 2 (volume.restrict (Icc 0 1)) := by
+    rw [unit_eq]; exact hf.qdens.memLp
+  refine ⟨B, h1, h3, fun p _ f hf n hn => (h4 f (fun x _ => hf.nonneg x) hf.mass (hm hf) n hn).1,
+    fun f hf n hn => ?_, fun p hp f hf n hn => ?_⟩
+  · obtain ⟨T, hT, hc⟩ := Good.rough_tree hf.qdens hf.le_two_thirds hn
+    refine ((h4 f (fun x _ => hf.nonneg x) hf.mass (hm hf) n (by omega)).2 T hT).trans ?_
+    rw [cost_eq hT hf.mass (hm hf)]
+    exact Good.absorb_rest (Good.nonneg_of_rough hf.le_two_thirds) hn (by linarith)
+      (Good.square_bound hf.qdens hf.le_two_thirds) hc
+  · obtain ⟨T, hT, hc⟩ := Good.power_tree hf.qdens hp hf.le hn
+    have hW := Good.order_nonneg hf.le
+    refine ((h4 f (fun x _ => hf.nonneg x) hf.mass (hm hf) n (by omega)).2 T hT).trans ?_
+    rw [cost_eq hT hf.mass (hm hf)]
+    refine Good.absorb_power hn (by linarith) (Real.rpow_nonneg hW _) ?_ hc
+    have h5 := Good.square_bound hf.qdens (Good.rough_power hp hf.le)
+    rwa [← Real.rpow_mul hW, show 2/(3*p)*(3/2) = 1/p by field_simp] at h5
+
+/-- **One rule for all these densities.** On the class of `Survey.rough` its mean loss is at most C (log n / n)^(2/3). For
+a tame density with J finite it is at most C log n (log n / n)^(2/3). Here C depends on f. -/
+theorem rough_classes.{u, v} : ∃ B : ∀ n, Sample n → Bins, IsRule B ∧ PrunedRule 60000 B ∧
+    (∀ f, Rough f → ∃ C : ℝ, ∀ n : ℕ, 2 ≤ n →
+      ∫ X, loss f (hist X (B n X)) ∂samples f n ≤ C * (Real.log n / n)^(2/3:ℝ)) ∧
+    ∀ (L : FirstOrder.Language.{u, v}) [L.Structure ℝ], TameBins.OMinimal L → ∀ f, TameBins.DefinableFun L f →
+      (∀ x, 0 ≤ f x) → MemLp f 2 (volume.restrict (Ioc 0 1)) → ∫ x in (0:ℝ)..1, f x = 1 → FiniteJ f →
+      ∃ C : ℝ, ∀ n : ℕ, 2 ≤ n →
+        ∫ X, loss f (hist X (B n X)) ∂samples f n ≤ C * Real.log n * (Real.log n / n)^(2/3:ℝ) := by
+  obtain ⟨B, h1, h2, -, h3, h4⟩ := rough_rate le_rfl
+  refine ⟨B, h1, h2, fun f hf => ?_, fun L _ hL f hf h0 h5 h6 hJ =>
+    ⟨_, h3 f (tame_two_thirds L hL hf h0 h5 h6 hJ)⟩⟩
+  obtain ⟨p, hp, hr⟩ := hf.rough
+  exact ⟨_, h4 p hp f ⟨hf.meas, hf.nonneg, hf.mass, hf.four, hr⟩⟩
 
 end Survey

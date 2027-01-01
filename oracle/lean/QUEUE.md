@@ -86,16 +86,16 @@ The rule is a dyadic tree, pruned with a price that depends on the count. Its de
 
 | ID | Claim | Size | Lean has | To do |
 |---|---|---|---|---|
-| E9 | Theorem 10: the pruned tree has the rate $n^{-2/3}$ up to logarithms if $V_{2/3}(f^2)<\infty$ | M | [`pruned_bound`](PrunedTree/Main.lean), the conditions in [`SquareRisk`](SquareRisk/Main.lean) | One tree, cut from the top while the bias is above the price |
 | E8 | Theorem 6: the constants $\kappa$ | XL | | On hold, as other constants |
 
-Done:
+E8 is the only one left of this plan. Done:
 
 * E1, equal bins at poles: [`tame_equal`](PoleRisk/Tame.lean), [`equal_poles`](Survey/Poles.lean).
 * E2 and E3, the lower bound of Theorem 8 with both exponents, and that poles are in the class: [`class_bound`, `pole_in_class`](Survey/ClassBound.lean).
 * E4, Theorem 9: [`pruned_bound`](PrunedTree/Main.lean), [`pruned_tree`](Survey/PrunedTree.lean).
 * E5 and E6, the pruned tree at poles and over the class: [`pruned_rate`, `class_attained`](Survey/ClassRate.lean). At poles the exact powers of $\log n$ are left out.
 * E7, Theorem 5 for every tame density and the three rates at $(1-\beta)x^{-\beta}$: [`best_rate`, `best_poles`](Survey/BestRate.lean). Left out: the order of $M_n$ at a pole $f\sim a|x-p|^{-\beta}$ of another tame density.
+* E9, Theorem 10, and the bound without the factor $\log n$ in front for $p>\frac23$: [`rough_rate`, `rough_classes`](Survey/RoughRate.lean). Left out: the example that compares it with Theorem 8, and that one logarithm is needed for $p=\frac23$.
 
 Both the rates at a pole and the worst case over a class are in [section 8](../survey.md) of the survey, as one point in a list.
 
