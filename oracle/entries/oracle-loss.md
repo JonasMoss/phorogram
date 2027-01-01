@@ -331,11 +331,12 @@ A budget for the bins drops only small bins. A list of allowed edges moves every
 
 ## Open
 
-* Short proved intervals for $C$, $c_\varphi$, $c_P$ and the constant $\kappa$ of the [number of bins](best-partition.md#1-the-number-of-bins).
 * A rate in Theorem 1.
 * The constant when $n$ and the number $m$ of edges grow together, $n^{1/3}\ll m$. Only the order is known.
 * Is equal spacing of the allowed edges best in the local model at every $r$, and not only as $r\to\infty$?
-* Is $\varphi$ decreasing? Only $\varphi(2r)<\varphi(r)$ is known.
+* Is $\varphi$ decreasing? Only $\varphi(2r)<\varphi(r)$ is known (Lean, [`phi_double`](../lean/GridGeneral/BestStrict.lean)).
+
+The values of $C$, $c_\varphi$, $c_P$ and the constant $\kappa$ of the [number of bins](best-partition.md#1-the-number-of-bins) come from simulation. For $C$ there are [proved bounds](#1-the-least-loss). Shorter proved intervals are [not planned](../../THREADS.md#drop).
 
 ## Earlier work
 

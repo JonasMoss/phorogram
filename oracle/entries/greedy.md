@@ -169,7 +169,7 @@ In general, a cut gains nothing at some places of a long bin. One candidate fall
 
 ## Open
 
-* Is $p$ constant? A proof needs an identity that nobody has found.
+* Is $p$ constant ([section 2](#2-the-constant))? A proof needs an identity that nobody has found.
 * Does greedy splitting with all cuts from one bin have the rate for every density in $H^1[0,1]$? No counterexample is known. Not covered are critical points of infinite order, and infinitely many flat stretches.
 * Is there a proved upper bound for the constant below $0.8255$?
 

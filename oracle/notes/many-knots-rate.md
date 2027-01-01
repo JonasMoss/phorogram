@@ -444,4 +444,4 @@ The set must be fixed before the sample is seen only for the bound on the mean n
 * Convergence of $n^{2/3}(G/T)^{1/2}\,\mathbb E(L_G-L_*)$ for $G/T\to\infty$. For the Brownian model the limit exists ([phi-law-finite.md](phi-law-finite.md)). The candidate here is $c_\varphi\int\theta^{1/2}(f|f'|)^{2/3}$ with $\theta=(f'^2/f)^{1/3}$ and $c_\varphi=\lim\sqrt r(\varphi(r)-C)$.
 * The line. Theorem 2 should carry over, since only one interval is used, but this is not proved. Step (a) of section 5.2 uses that the total length is $1$. Theorem 1 uses $\int|f'|<\infty$ and a compact interval.
 * A rate for $n^{2/3}\,\mathbb EL_*\to C\int(f|f'|)^{2/3}$. The theorems compare $L_G$ with $L_*$ only.
-* A Lean proof of Theorem 1 for sets that are not equal grids.
+* A Lean proof of Theorem 1 with one variable $R$ for all $d$-fine sets at once. For sets fixed before the sample, with uneven gaps, the bound in mean is [in Lean](#in-lean).

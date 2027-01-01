@@ -274,10 +274,10 @@ The steps of the Lean proofs, with their files, are in the notes: [Theorem 1](..
 
 ## Open
 
-* A proof that $K_*>C_{\rm fix}$ (section 1), to replace the statistical test.
+* A proof that $K_*>C_{\rm fix}$ ([section 1](#1-width-of-order-n-13)), to replace the statistical test.
 * [The sharp price at positive stationary points](../notes/critical-optimum.md#positive-stationary-points).
-* Least width $1/n$ with a price per bin, or with likelihood. The counts are then not close to normal. For least squares with the best
-  number of bins see [the table there](bin-number.md#5-when-is-hindsight-itself-poor).
+* Least width $1/n$ with a price per bin, or with likelihood. The counts are then not close to normal. With the best number of
+  bins in place of a price, the loss for least squares is [known](bin-number.md#5-when-is-hindsight-itself-poor) (Paper). CART at this width is a question of [its own](fitted-trees.md#open).
 
 ## Earlier work
 

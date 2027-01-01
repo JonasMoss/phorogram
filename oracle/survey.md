@@ -531,4 +531,60 @@ was a limited search.
 
 ## 8. Where the picture ends
 
-Not yet written.
+Formula (1) needs a fixed density, a large sample and a cost that settles within a natural length.
+
+### Six limits
+
+**Jumps.** At a jump there is no slope, and so no natural length. Someone who knows $f$ just cuts there.
+
+**Theorem 8.1 (jumps)** (**Lean**, [`jumps`](lean/Survey/Domains.lean)). *For every density $f$ of bounded variation on $[0,1]$ the oracle has $n^{2/3}\,\mathbb EL_*\to CJ$, where $f'$ is the derivative almost everywhere. One rule, computed from the sample alone, has this limit for all of them.*
+
+Simple pilots pay. With a Gaussian kernel pilot of one fixed width, reflected at the ends, the mean loss is at least of order $n^{-1/2}$ for every small width, if $f$ jumps inside $[0,1]$ and is in $H^1$ between its jumps
+(**Lean**, [`jump_floor`](lean/PilotJump/Main.lean), [entry](entries/attainment.md#5-tails-and-jumps)).
+
+**Tails.** The loss needs no condition on them. On the whole line Theorem 8.1 still holds (**Lean**, [`unbounded`](lean/Survey/Domains.lean)). The number of bins does. On $[0,1]$ it is of order $n^{2/3}$ ([section 7](#7-what-the-best-histogram-looks-like)), but in a heavy tail the best histogram puts bins around
+single observations.
+
+**Theorem 8.2 (tails)** (**Lean**, [`no_sublinear_rate`](lean/RateLadder/Sublinear.lean)). *Let $r_n>0$ and $r_n/n\to0$. Some smooth, positive, symmetric density in $H^1(\mathbb R)$ decreases on $[0,\infty)$, and for it the least number of occupied bins of a best histogram, divided by $r_n$, tends to infinity in probability.*
+
+So no rate below $n$ covers all tails ([entry](entries/best-partition.md#1-the-number-of-bins)).
+
+**Weak trends.** Let the slope shrink until the whole interval is less than one natural length. This is the setting of [Theorem 4.4](#4-a-pilot-picks). To first order the loss of the oracle then depends on the slope and not on $n$, and formula (1) is far too large
+([entry](entries/attainment.md#weak-trends)).
+
+**Whole classes.** All limits are for one $f$ at a time. Over all densities with bounded slope no rule keeps up with the oracle ([Theorem 4.3](#4-a-pilot-picks)). Even near one good density, no estimator has the limit $CJ$ uniformly.
+
+**Theorem 8.3 (near one density)** (**Lean**, [`local_bound`](lean/Survey/TautString.lean)). *Let $f$ be a positive $C^1$ density on $[0,1]$, not uniform. There is $A$ such that for all large $n$ every estimator, histogram or not, has a density $g$ with $|g-f|\le An^{-1/3}$ everywhere, rising and falling where $f$ does, at which its mean
+loss is at least $0.34\,n^{-2/3}J(f)$. This is more than $1.04\,CJ(f)n^{-2/3}$.*
+
+Such a $g$ bends unseen, within a few natural lengths ([entry](entries/taut-string.md#4-the-string-as-a-pilot)).
+
+**Very small widths.** Fit by least squares with $k$ bins of width at least $w$. If $w$ is tiny, the fit finds the closest pairs of observations and puts a spike on them.
+
+**Theorem 8.4 (close pairs)** (**Lean**, [`perfect_short`](lean/ShortBins/Main.lean)). *Let $f\in H^1[0,1]$ be a positive density, not uniform. Let $n^{\kappa}\le n^2w\le n^{3/5-\kappa}$ for some $\kappa>0$ and all large $n$, and let each fit be within $\tau$ of the best score, with $(n^2w)^{2/3}\tau\to0$. Let $L_k$ be the loss with $k$ bins, $k\le1/w$. Then*
+$$
+(n^2w)^{2/3}\,\mathbb E\min_kL_k\;\to\;3^{-1/3}\int_0^1|f'|^{2/3}.
+$$
+
+For $w=n^{-3/2}$ this is order $n^{-1/3}$ in place of $n^{-2/3}$, and $J$ is gone ([entry](entries/bin-number.md#5-when-is-hindsight-itself-poor)).
+
+**Flat densities.** If $f$ is uniform, one bin has loss zero, and by chance [finer partitions](#flat-pieces) fit perfectly too.
+
+**Theorem 8.5 (birthdays)** (**Lean**, [`bins_count_trees`](lean/StepCounts/TreeLaw.lean)). *Let $f$ be uniform on $[0,1]$ and $n\ge1$. Almost surely there is one finest best partition. It has $r$ occupied bins with probability $r\,n(n-1)\cdots(n-r+1)/n^{r+1}$, for $1\le r\le n$.*
+
+That is the number of people one can ask before a birthday repeats, if a year has $n$ days ([entry](entries/best-partition.md#2-what-is-in-the-bins)).
+
+### Eight open problems
+
+1. **The price of not knowing the slope.** Let $f$ be increasing, and take the worst mean loss of a histogram rule over increasing densities within $Bn^{-1/3}$ of $f$, for large $n$ and then large $B$. What is the least value, and can one rule reach it and also have $CJ$ at every fixed $f$?
+   Theorem 8.3 is a lower bound. It would say how good the [taut string](entries/taut-string.md#open) is.
+2. **Equal bins or fitted bins?** Let $f=3x^2$, where all natural lengths are equal and equal bins reach $C_{\rm fix}J$. Does the limit in [Theorem 5.1](#5-the-fit-picks) exceed this by a fixed amount, for all widths $c$ and prices? Simulations say yes, and there are [proofs for some widths and prices](entries/width-and-price.md#1-width-of-order-n-13).
+   If so, searching for edges does not pay when natural lengths are nearly equal.
+3. **CART with central cuts.** Let CART cut only in the middle half of each bin, start from one bin, and prune with $f$ known. Is its limiting loss above $C_{\rm fix}J$? Yes, for positive $C^1$ densities with $f'\ne0$, if it starts from given blocks, twice the best bin width, and cuts each once (**Lean**, [`middle_half_sample`](lean/MiddleCut/Sample.lean)).
+   This would show a popular method losing to the simplest one ([entry](entries/fitted-trees.md#5-cuts-in-the-middle-half-against-equal-bins)).
+4. **Does greedy splitting have a constant?** Does $n^{2/3}$ times the loss in [Theorem 3.6](#3-the-truth-picks) converge, or does it wave for ever with $\log n$? Simulations see no wave. In the local model, a rule that cuts only at midpoints [has one](entries/greedy.md#2-the-constant) (**Lean**). So $0.29$ may not be one number.
+5. **What is a choice of cuts worth?** Let a tree, built with $f$ known, cut each bin only at $q$ equally spaced fractions. How fast does its constant fall to $C$? The excess is at least of order $q^{-2}$ and at most of order $q^{-1/2}$, up to logarithms (**Lean**, [`equal_price`](lean/CountGap/Upper.lean)).
+   This tells how many candidates a tree needs.
+6. **Are equally spaced edges best?** In [Theorem 3.4](#3-the-truth-picks), zoom in on a line plus noise and allow $r$ edges per natural length. Is equal spacing best for every $r$? Is $\varphi$ decreasing? Both are known only in part ([entry](entries/oracle-loss.md#open)).
+7. **How random is the number of bins?** Let $f\in H^1[0,1]$ be constant on no interval. Is the variance of the number of bins of the best histogram at most $Cn$, and is the number asymptotically normal? Both hold for [well-behaved densities](entries/best-partition.md#3-how-random-the-number-is) (**Lean**). This says how much the picture varies between samples.
+8. **How large must $n$ be?** At what rate does $n^{2/3}\,\mathbb EL_*$ approach $CJ$ in Theorem 3.1? No rate is proved. With one, the constants would say something about a given sample.
