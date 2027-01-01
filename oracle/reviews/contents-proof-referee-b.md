@@ -2,7 +2,7 @@
 
 # Referee report B on `contents-proof.md`: sections 3 to 7
 
-This agent did not write the note. Scope: sections 3 to 7 of [contents-proof.md](../notes/contents-proof.md). Sections 0 to 2 were read for context, also in the version with the repairs of [report A](contents-proof-referee-a.md). Sections 3 to 7 are the same in both versions.
+This agent did not write the note. Scope: sections 3 to 7 of [contents-proof.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/contents-proof.md). Sections 0 to 2 were read for context, also in the version with the repairs of [report A](contents-proof-referee-a.md). Sections 3 to 7 are the same in both versions.
 
 ## Verdict
 

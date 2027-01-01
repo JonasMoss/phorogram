@@ -8,7 +8,7 @@ import Mathlib.Tactic
 /-!
 # Block F: no bin reaches over a pole
 
-`no_cross` is Lemma D of `oracle/notes/contents-high.md`. Let `y` be half the distance of the place on
+`no_cross` is Lemma D of `oracle/notes/contents-proof.md`. Let `y` be half the distance of the place on
 the arm. A bin that contains the pole is cut at the distance `y` on the arm, and also at the distance
 `y` on the other side if it reaches further than `2 y` there. `no_bin` shows that this is a gain if the
 count errors are small, and `chances` adds the probabilities of the three events.

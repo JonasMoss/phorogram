@@ -100,7 +100,7 @@ $$2n\int_V^\infty\psi\,du\le2n\psi(V)V^{5/4}\int_V^\infty u^{-5/4}du=16\Lambda V
 $$\Big|nf\rho_k(\lambda)\theta^{1/3}-\kappa p_kn^{2/3}(f|f'|)^{1/3}1_{\lambda\ge1}\Big|\le\epsilon\,n^{2/3}(f|f'|)^{1/3}1_{\lambda\ge1}+(1+\kappa p_k)\,nf\theta^{1/3}1_{\lambda<\Lambda}.$$
 Integrate and use (b).
 
-*(d) $m/A_n\to\kappa$.* Take $\eta>0$. By the lemma on rows of cells ([contents-critical.md](contents-critical.md), section 5; `row_goal`) there are $\Lambda\ge2$ and $a$ such that at each heavy end the number of bins with last observation in $a<u<V'$ is $\kappa W_e(1+O(\eta))$ in mean, where $W_e=n^{2/3}\int_a^{V'}(\cdots)$ is the integral of the rate over this range, and $V'$ is $V_{e,\Lambda}$ rounded up to a multiple of $\frac12\log2$ after $a$. Beyond $V'$ there are at most $n\int_{V'}^\infty\psi\le4\Lambda V'$ observations in mean, so at most as many bins. Outside of the arms $Cn^{2/3}$ bins are met in mean. By (a) both are $o(A_n)$. Finally $|A_n-\sum_eW_e|=o(A_n)$: outside of the arms by Lemma 2, for $u>V'$ since the integrand of $A_n$ is at most $nf\theta^{1/3}$, as in (b), and for $u<V'$ since the places with $\lambda<1$ lie in the last cell, which has a bounded weight. Markov's inequality gives the claim. $\square$
+*(d) $m/A_n\to\kappa$.* Take $\eta>0$. By the lemma on rows of cells (Lemma H5 of [contents-proof.md](contents-proof.md); `row_goal`) there are $\Lambda\ge2$ and $a$ such that at each heavy end the number of bins with last observation in $a<u<V'$ is $\kappa W_e(1+O(\eta))$ in mean, where $W_e=n^{2/3}\int_a^{V'}(\cdots)$ is the integral of the rate over this range, and $V'$ is $V_{e,\Lambda}$ rounded up to a multiple of $\frac12\log2$ after $a$. Beyond $V'$ there are at most $n\int_{V'}^\infty\psi\le4\Lambda V'$ observations in mean, so at most as many bins. Outside of the arms $Cn^{2/3}$ bins are met in mean. By (a) both are $o(A_n)$. Finally $|A_n-\sum_eW_e|=o(A_n)$: outside of the arms by Lemma 2, for $u>V'$ since the integrand of $A_n$ is at most $nf\theta^{1/3}$, as in (b), and for $u<V'$ since the places with $\lambda<1$ lie in the last cell, which has a bounded weight. Markov's inequality gives the claim. $\square$
 
 **Index 1.** Let $A_n=n\,\mathbb P(\lambda_n(X)\le1)$, that is $n\cdot$`farMass f n`, and $w_k=c_k$. The sparse law (`sparse_law`) contains $m/A_n\to c_0$ and the limit of the shares. It remains to find $N_k$. The leading ends are those with $p_e=1$, and there is at least one. Let $n\psi_e(v_e(n))=1$ and $B_e(n)=n\int_{v_e(n)}^\infty\psi_e\,du$.
 
@@ -135,7 +135,7 @@ By the proof, the theorem contains:
 | index $p\in(1,3/2)$ | $\frac1p\int_0^\infty\rho_0(s)s^{-1/p}ds\cdot\sum_ea_e(n)$, with $n\psi_e(a_e(n))=1$ |
 | index 1 | $\frac{\sqrt e}2\,n\,\mathbb P(n\,d(X)f(X)\le1)$ |
 
-The second line is new as a formula in $x$. Any other constant in place of 1 in $\{n\,df\ge1\}$ gives the same first order, by (a) and (b) of section 5. The line agrees with the Proposition in section 7 of [contents-critical.md](contents-critical.md), and the third with Theorem 3 of [contents-tame.md](contents-tame.md).
+The second line is new as a formula in $x$. Any other constant in place of 1 in $\{n\,df\ge1\}$ gives the same first order, by (a) and (b) of section 5. The line agrees with Lemma H6 of [contents-proof.md](contents-proof.md), and the third with Theorem 3 of [contents-tame.md](contents-tame.md).
 
 **Explicit orders.** Let $f(x)=(s-1)/(x\log^sx)$ on $[e,\infty)$, with $s>1$. Then $\psi(u)=(s-1)u^{-s}$ for $u>1$, there is one live end, and the index is $s$.
 

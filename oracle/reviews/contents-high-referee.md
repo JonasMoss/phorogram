@@ -2,7 +2,7 @@
 
 *Referee report by an AI agent.*
 
-This agent did not write [the note](../notes/contents-high.md). I read the whole note, [contents-critical.md](../notes/contents-critical.md) as it stands now, the definitions, and the statements of the cited Lean lemmas. I read the proofs of the lemmas whose uniformity matters. Nothing was built in Lean.
+This agent did not write [the note](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/contents-high.md). I read the whole note, [contents-critical.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/contents-critical.md) as it stands now, the definitions, and the statements of the cited Lean lemmas. I read the proofs of the lemmas whose uniformity matters. Nothing was built in Lean.
 
 ## Verdict
 

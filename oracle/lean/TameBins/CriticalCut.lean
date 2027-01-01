@@ -7,7 +7,7 @@ import Mathlib.Tactic
 /-!
 # Block E: cuts on an arm are cheap
 
-`cut_arm` is Lemma C of `oracle/notes/contents-high.md` for the ends of the line, and part 1 of Lemma E
+`cut_arm` is Lemma C of `oracle/notes/contents-proof.md` for the ends of the line, and part 1 of Lemma E
 for the poles. Both are `cut_core` with the bounds of `CriticalCutSides`.
 -/
 

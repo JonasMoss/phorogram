@@ -5,7 +5,7 @@ oracle-loss	deleted	oracle/notes/next-plan.md	2160	0
 project	deleted	oracle/notes/tiers.md	1112	0
 best-partition	deleted	oracle/notes/unit-interval-plan.md	1626	0
 project	keep	oracle/AGENTS.md	179	0
-project	keep	oracle/COUNT-LEAN.md	16956	1
+project	keep	oracle/COUNT-LEAN.md	16958	1
 project	keep	oracle/INTRINSIC-LEAN.md	3038	0
 project	keep	oracle/README.md	1577	0
 project	keep	oracle/note/bin-table.tex	113	0
@@ -823,9 +823,9 @@ best-partition	proof	oracle/notes/asymmetric-kernels.md	2657	0
 best-partition	proof	oracle/notes/attainment.md	9431	0
 best-partition	proof	oracle/notes/borel-law.md	4593	1
 best-partition	proof	oracle/notes/compact-h1-counts.md	3398	1
-best-partition	proof	oracle/notes/contents-critical.md	5001	9
-best-partition	proof	oracle/notes/contents-high.md	8725	7
-best-partition	proof	oracle/notes/contents-proof.md	5120	9
+best-partition	deleted	oracle/notes/contents-critical.md	5001	0	oracle/notes/contents-proof.md section 9
+best-partition	deleted	oracle/notes/contents-high.md	8725	0	oracle/notes/contents-proof.md section 8
+best-partition	proof	oracle/notes/contents-proof.md	1868	9
 best-partition	proof	oracle/notes/contents-tame.md	8230	0
 best-partition	proof	oracle/notes/count-almost-sure.md	2650	0
 best-partition	proof	oracle/notes/count-law.md	2140	0
@@ -835,7 +835,7 @@ best-partition	proof	oracle/notes/limit-law.md	7874	0
 best-partition	proof	oracle/notes/limit-theorem.md	6196	0
 best-partition	proof	oracle/notes/local-model.md	2955	0
 best-partition	proof	oracle/notes/mean-constant.md	4790	0
-best-partition	proof	oracle/notes/one-formula.md	3038	0
+best-partition	proof	oracle/notes/one-formula.md	3036	0
 best-partition	proof	oracle/notes/one-rule.md	3331	2
 best-partition	proof	oracle/notes/pilot-tail-upper.md	1443	0
 best-partition	proof	oracle/notes/sharp-count-lean.md	3099	8
@@ -921,6 +921,6 @@ regular	proof	oracle/lean/RegularSecond/AIC/Example.lean	483	0
 regular	keep	oracle/sim/regular/aic/ramp.py	318	0
 regular	keep	oracle/sim/regular/aic/ramp.csv	4	0
 regular	keep	oracle/sim/regular/aic/kernel.py	317	0
-best-partition	entry	oracle/entries/best-partition.md	3443	0
+best-partition	entry	oracle/entries/best-partition.md	4089	0
 oracle-loss	keep	oracle/reviews/natural-length-referee.md	1488	0
 oracle-loss	keep	oracle/reviews/survey-statements.md	2086	0

@@ -5,7 +5,7 @@
 I read two things:
 
 1. all definitions in `lean/TameBins/CriticalUnit.lean` and `lean/TameBins/CriticalInterface.lean`, against the definitions and lemmas that they use;
-2. the parts of [contents-high.md](../notes/contents-high.md) and [contents-critical.md](../notes/contents-critical.md) that were changed after the two referee reports: in the first note Proposition A1, hypothesis (C) and Lemma E, in the second note sections 3 and 5 to 8.
+2. the parts of [contents-high.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/contents-high.md) and [contents-critical.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/contents-critical.md) that were changed after the two referee reports: in the first note Proposition A1, hypothesis (C) and Lemma E, in the second note sections 3 and 5 to 8.
 
 I built nothing in Lean. "True" below means that I have a proof on paper, or that I checked the proof in the notes.
 

@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-!
 # The laws near index 3/2, and the full contents law
 
-Sections 8 and 9 of `oracle/notes/contents-critical.md`. `laws_high_of`: the laws of the contents
+Lemma H8 and the theorem of `oracle/notes/contents-proof.md`. `laws_high_of`: the laws of the contents
 tend to the Borel law as the index increases to 3/2 (Lemma 8), given the profile where there are
 many observations (Lemma 7). `contents_of`: the full contents law, given this and the law at index
 3/2 with an infinite integral. `tame_contents_of`: the same for tame densities.

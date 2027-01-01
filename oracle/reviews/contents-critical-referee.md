@@ -2,7 +2,7 @@
 
 *Referee report by an AI agent.*
 
-This agent did not write [the note](../notes/contents-critical.md). I read the whole note, the definitions in `Defs.lean` and `Goals.lean`, and the statements (and where needed the proofs) of the cited Lean lemmas. Nothing was built in Lean.
+This agent did not write [the note](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/contents-critical.md). I read the whole note, the definitions in `Defs.lean` and `Goals.lean`, and the statements (and where needed the proofs) of the cited Lean lemmas. Nothing was built in Lean.
 
 ## Verdict
 
