@@ -659,7 +659,7 @@ freedom	proof	oracle/lean/Patterns/EqualPieces.lean	754	0
 freedom	proof	oracle/lean/Patterns/EqualMaximum.lean	652	0
 freedom	proof	oracle/lean/Patterns/EqualBinary.lean	500	0
 freedom	proof	oracle/lean/Patterns/EqualLinear.lean	567	0
-taut-string	entry	oracle/entries/taut-string.md	2997	0
+taut-string	entry	oracle/entries/taut-string.md	3661	0
 taut-string	proof	oracle/notes/taut-string.md	1290	0
 taut-string	proof	oracle/notes/string-budget.md	3405	0
 taut-string	proof	oracle/notes/string-optimality.md	3549	0

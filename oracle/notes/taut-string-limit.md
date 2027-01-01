@@ -1,6 +1,6 @@
 # The loss of the taut string histogram
 
-*Proof by AI agents. **The theorem is verified in [Lean](../lean/TautString.lean)** (`taut_string_risk`, and `taut_string_rule` for one measurable rule), and so are Remark 1 (`string_minimizes`) and $G=4^{2/3}\operatorname{Var}Z$ (`chernoff_constant`, for every two-sided Brownian motion $W$). Lean also has $0.6635<G<0.6645$, see [the entry](../entries/taut-string.md#2-the-size-of-the-constant). Remarks 3 to 5 and section 7 are not verified. A [second agent](../reviews/taut-string-limit-referee.md) refereed the text below before that.*
+*Proof by AI agents. **The theorem is verified in [Lean](../lean/TautString.lean)** (`taut_string_risk`, and `taut_string_rule` for one measurable rule), and so are Remark 1 (`string_minimizes`) and $G=4^{2/3}\operatorname{Var}Z$ (`chernoff_constant`, for every two-sided Brownian motion $W$). Lean also has $0.6635<G<0.6645$, see [section 8](#8-the-size-of-g). Remarks 3 to 5 and section 7 are not verified. A [second agent](../reviews/taut-string-limit-referee.md) refereed the text below before that.*
 
 The background is in [taut-string.md](taut-string.md).
 
@@ -232,3 +232,30 @@ $f(x)=1+0.8\cos2\pi x$, $n^{2/3}\,\mathbb E(\text{loss})/\int(f|f'|)^{2/3}$ for 
 Standard errors are at most $0.01$, and at most $0.04$ in the first column.
 
 The first four columns are outside the theorem, since $n^{2/3}\varepsilon$ is fixed. For $\varepsilon=n^{-2/3}$ the value is far from $0.664$, which suggests that the lower condition on $\varepsilon$ cannot be dropped. This is not proved. The extra loss for the larger tubes is that of the bins at the mode, the dip and the ends. The slope $s$ is slower: for $\varepsilon=n^{-1/2}$ it has 1.65, 1.43, 1.24, 1.10.
+
+## 8. The size of $G$
+
+This section has the proofs of two bounds in [section 2 of the entry](../entries/taut-string.md#2-the-size-of-the-constant). There $v=\operatorname{Var}Z$ and $\mathbb E\max_t(W(t)-t^2)=3v$ (Theorem 3 of the entry). Both are in Lean.
+
+### $0.6635<G<0.6645$
+
+**Lean** ([`tautG_digits`](../lean/TautRange/Digits.lean)). Let $\psi(x)$ be the chance that a Brownian motion $B$ reaches $x+s^2$ for some $s\ge0$. The two halves of $W$ are independent, so $\mathbb E\max_t(W(t)-t^2)=\int_0^\infty(2\psi-\psi^2)$. For any numbers $c_1,\dots,c_N$
+$$P(t,z)=\sum_{j\le N}c_j\,e^{-jz/2-j^2t/8},\qquad z=x-B(t),$$
+is a martingale. Stop it when $B$ reaches the parabola, which is where $z=-t^2$, or at a fixed time $T$.
+
+* If $P\le1$ on the parabola up to $T$ and $P\le0$ above it at time $T$, then $P(0,x)$ is at most the chance to reach the parabola before $T$, so $P(0,x)\le\psi(x)$ (**Lean**, [`hit_ge`](../lean/TautRange/Stop.lean)).
+* If $P\ge1$ on the parabola up to $T$ and $P(T,z)\ge e^{-4T(z+T^2)}$ above it, then $\psi(x)\le P(0,x)$ (**Lean**, [`hit_le`](../lean/TautRange/Stop.lean)). The last function bounds the chance to reach the parabola after $T$. This is seen from one more exponential martingale.
+
+With $q=e^{-x/2}$ the bound $P(0,x)=\sum c_jq^j$ is a polynomial, so the integral over a window of $q$ is a rational number. The $c_j$ were found by [linear programming](../sim/tautstring/digits.py): two lower bounds with $N=28$, $T=2$, and four upper bounds with $N=25$, $T=\frac32$. Lean does not trust the search. It tests the
+inequalities on the parabola and at time $T$ [with whole numbers](../lean/TautRange/Check.lean), in the kernel and without `native_decide`, and the test is [proved to be right](../lean/TautRange/Sound.lean). $\square$
+
+### By hand: $\pi^{-2/3}\le G<(3/4)^{2/3}$
+
+**Lean** ([`tautG_between`](../lean/TautRange/Main.lean)). The constants are about $0.466$ and $0.8255$.
+
+*Proof of the upper bound.* Let $b>0$. By the proof of Theorem 3 $4v-2b\,\mathbb E|Z|=\mathbb E(W(Z)-2b|Z|)$. This is at most the mean of the larger of $\sup_{t\ge0}(W(t)-2bt)$ and $\sup_{t\ge0}(W(-t)-2bt)$, which are independent and exceed $a$ with probability $e^{-4ab}$. So
+$$4v-2b\,\mathbb E|Z|\le\int_0^\infty\bigl(2e^{-4ab}-e^{-8ab}\bigr)\,da=\frac3{8b}.$$
+$|Z|$ is not constant, so $\mathbb E|Z|<\sqrt v$. With $b^3=\frac3{16}$ this gives $(2\sqrt v+b)(\sqrt v-b)<0$, that is $v<b^2=(\frac3{16})^{2/3}$. $\square$
+
+*Proof of the lower bound.* Stop at distance $a$. The maximum is at least $\max(S_1,S_2)-a^2$, where $S_1,S_2$ are the maxima of $W$ over $[0,a]$ and $[-a,0]$. By reflection they are distributed as $\sqrt a|x|$ and $\sqrt a|y|$ with $x,y$ independent standard normal. As $\max(|x|,|y|)=\frac12(|x+y|+|x-y|)$, the mean is $2/\sqrt\pi$.
+So $3v\ge2\sqrt{a/\pi}-a^2$, and $a^3=\frac1{4\pi}$ gives $v\ge a^2$. $\square$

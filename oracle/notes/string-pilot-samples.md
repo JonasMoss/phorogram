@@ -1,6 +1,6 @@
 # Chords of the taut string on samples: the oracle's constant
 
-*Proof by an AI agent. Another agent refereed it and found no false step. The gaps that it named are filled below. Not in Lean, and no human has checked it. It rests on the theorem in [taut-string-limit.md](taut-string-limit.md), which is verified in Lean, and on steps of its written proof, which were refereed only.*
+*Proof by an AI agent. Another agent refereed it and found no false step. The gaps that it named are filled below. Not in Lean, apart from a variant ([section 7](#7-the-rule-in-lean)), and no human has checked it. It rests on the theorem in [taut-string-limit.md](taut-string-limit.md), which is verified in Lean, and on steps of its written proof, which were refereed only.*
 
 [string-pilot.md](string-pilot.md) averages the slope of the string over $k$ of its own bins and fits a histogram to the result. In the local model the loss tends to the oracle's as $k\to\infty$. Here is the same for samples. No mixing is used.
 
@@ -113,3 +113,23 @@ So outside events of small probability $n^{1/3}|g_k(x)-f(x)|\le O_P(L^{-1/2})+o(
 * **Flat stretches.** There the bins are long, and runs reach into places where $f$ is different. The clipping bounds only the distance to the string, by $A\delta$. One would use the string itself there.
 * **The clipping.** It was not used in the simulations. With $A\to\infty$ it matters only for rare large errors. We do not know whether it can be dropped.
 * **Finite $n$.** The simulations show slow convergence, and a kernel estimate with cross-validated width does as well or better for $n\le10^5$.
+
+## 7. The rule in Lean
+
+**Lean** for piecewise smooth densities ([`lines_rule`](../lean/StringLines/Risk.lean)). This is a variant of the pilot above, with explicit $k$ and no closeness condition.
+
+**The rule.** Let the tube have radius $r/\sqrt n$ with $r>0$.
+
+1. Average the string over every run of $k$ neighbouring bins and place the average at the midpoint of the run.
+2. Join two neighbouring averages by a straight line if the string turns the same way at all knots from two bins before to two bins after them, and if the $k+1$ bins are together at most $d_n$ long. Elsewhere keep the slope of the string.
+3. Cut the result to $[0,\sqrt n]$ and fit the best histogram to within $o(n^{-2/3})$.
+
+**The theorem.** Let $k/(\log n)^3\to\infty$, $k(\log n/n)^{1/3}/d_n\to0$ and $n^{2/3}d_n^3\to0$, for example $k=\lceil n^{1/10}\rceil$ and $d_n=(n+1)^{-9/40}$ ([`tenth_window`](../lean/StringLines/Zeros.lean)). Then one measurable rule of this kind has the constant $C$ for every piecewise monotone density in $H^1[0,1]$ that meets two conditions. Outside a finite set $f'$ exists, is bounded and is Lipschitz between the points of the set, with one constant. And $f'\ne0$ almost everywhere.
+
+So peaks, dips and corners are allowed, and the density may be zero at some points. If $f'$ has finitely many zeros, piecewise monotone and $f'\ne0$ almost everywhere follow ([`finite_zeros`](../lean/StringLines/Zeros.lean)). An [example](../lean/StringLinesCheck.lean) is $f=6x(1-x)$.
+
+**The idea.**
+
+* Near a point with $f'\ne0$ the string turns one way and its bins have length $O((\log n/n)^{1/3})$, so the lines are used there for large $n$ ([`block_near`](../lean/StringLines/Lines.lean)). All corners of such a stretch lie on one wall of the tube, and the radius cancels in the averages.
+* A run of $k$ bins is unlikely where $f$ is nearly constant, and this makes the error of an average $o(n^{-1/3})$ ([`avg_err`](../lean/StringLines/Lines.lean)). The lines remove the first-order bias.
+* At every other point the pilot is the string or has a small error, so its risk is at most that of the string plus a small term. The risk of the string converges, so Pratt's lemma gives the limit zero for the integrated risk times $n^{2/3}$.
