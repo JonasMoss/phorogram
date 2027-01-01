@@ -344,7 +344,7 @@ $$
 
 As $q$ passes $1$ the loss falls by a factor three. At $q=1$ smaller terms of the price decide ([where it falls](entries/width-and-price.md#2-the-jump-at-the-critical-price)).
 
-*Why there.* Call a short bin around a chance cluster a noise bin. It gains about $\Lambda$. In the middle of a long bin it needs two new cuts, so it pays only if $2\lambda<\Lambda$. Next to an existing cut it needs one, and pays if $\lambda<\Lambda$. So just below $\Lambda$ every ordinary cut carries one
+*Why there.* Call a short bin around a chance cluster a noise bin. It gains about $\Lambda$. In the middle of a long bin it needs two new cuts, so it pays only if $2\lambda<\Lambda$. Next to an existing cut on a slope it needs one, since that cut can move to the cluster at little cost, and it pays if $\lambda<\Lambda$. So just below $\Lambda$ every ordinary cut carries one
 noise bin. Just above, none does.
 
 *Why three.* Just below $\Lambda$ the sum is that of section 2, with noise $\Lambda$ per bin in place of $1$. The bins are $(6\Lambda)^{1/3}$ natural lengths long, and the loss is one third bias and two thirds noise. Just above $\Lambda$ the bins are as long, but the noise is gone. Only the third that is bias is left.
@@ -454,7 +454,7 @@ $$
 For $\frac12+x$ this is $0.52$.
 
 *Earlier work.* To first order Theorem 6.2 is known: hindsight gains nothing, and cross-validation loses nothing. This is Burman's ([1985](https://doi.org/10.1007/BF00532670), Corollary to Lemma 2.1 and Theorem 2.3, pp. 612–615), in probability, for a score that differs from ours by factors $1+O(\frac1n)$. There $f$ is any bounded density on $[0,1]$ that is not itself a histogram with equal bins, and $m\le n^{2-\delta}$ for a small $\delta>0$.
-We add expected values, all $m\ge1$, and the second order. For AIC there are [similar results](entries/regular.md#earlier-work) to first order.
+We add expected values, all $m\ge1$, and the second order. For kernel estimates the second order is known, with other answers ([Grund, Hall and Marron 1994](https://doi.org/10.1080/10485259408832605)). For AIC there are [similar results](entries/regular.md#earlier-work) to first order.
 
 **Second order is not small.** The gain $\Gamma$ is a share of order $\sqrt{\log n}\,/\,n^{1/6}$ of the loss, and $n^{1/6}$ is only 10 for a million observations. For $\frac12+x$ and likelihood loss
 (**Simulation**, [table](entries/regular.md#aic-at-real-sample-sizes)):
@@ -609,7 +609,7 @@ The rule knows nothing about $f$, not even which part applies. In the first part
 | Pruned tree | $n^{-2/3}$ | $n^{-2/3}\log n$ | $\bigl(\frac{\log n}n\bigr)^{(1-2\beta)/(1-\beta)}$ |
 | Oracle, equal bins | $n^{-(1-2\beta)/(2(1-\beta))}$ | $n^{-1/3}$ | $n^{-(1-2\beta)/(2(1-\beta))}$ |
 
-For $\beta\ge\frac14$ equal bins have half the exponent of free bins, even if their number is chosen with $f$ known. Near the pole they are too wide, and far from it too narrow.
+For $\beta\ge\frac14$ equal bins have half the exponent of free bins, even if their number is chosen with $f$ known. Near the pole they are too wide, and far from it too narrow. The logarithm in the last column comes from the floor $K\log n$ on the counts. For $\beta>\frac14$ the floor $K(1+\log Z_I)$ removes it, where $Z_I$ counts the intervals of the same length with at least $\frac14N_I$ observations (**Paper**, [Theorem 11 of the entry](entries/roughness.md#a-floor-by-the-crowd)). The idea is from Sart ([2026](https://hal.science/hal-05497989)).
 
 **Tails.** The loss needs no condition on them. For densities of bounded variation on the whole line both limits still hold (**Lean**, [`unbounded`](lean/Survey/Domains.lean)). The number of bins does. On $[0,1]$ it is of order $n^{2/3}$ ([section 7](#7-what-the-best-histogram-looks-like)), but in a heavy tail the best histogram puts bins around
 single observations.
@@ -641,7 +641,7 @@ For $w=n^{-3/2}$ this is order $n^{-1/3}$ in place of $n^{-2/3}$, and $J$ is gon
 
 **Theorem 8.7 (birthdays)** (**Lean**, [`birthdays`](lean/Survey/FlatPieces.lean)). *Let $f$ be uniform on $[0,1]$ and $n\ge1$. Almost surely there is one finest best partition. It has $r$ occupied bins with probability $r\,n(n-1)\cdots(n-r+1)/n^{r+1}$, for $1\le r\le n$.*
 
-That is the number of people one can ask before a birthday repeats, if a year has $n$ days ([entry](entries/best-partition.md#2-what-is-in-the-bins)).
+That is the number of people one can ask before a birthday repeats, if a year has $n$ days ([entry](entries/best-partition.md#2-what-is-in-the-bins)). The law is due to [Dwass (1974)](https://doi.org/10.2307/1426298), p. 361, who counts how often an empirical distribution function meets the true one.
 
 ### Eight open problems
 

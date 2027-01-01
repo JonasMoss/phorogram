@@ -172,6 +172,7 @@ The class is Brudnyi's $V^k_{pq}$ with $k=1$, $p=\frac23$, $q=2$, on $[0,1]$. He
 
 * If $V<\infty$, the best error with $k$ bins is at most $V^{3/2}/k$ (Theorem 1.2).
 * On the closure $N_0$ of $W^{1,1}$ in the metric of $V$, $k$ times the best error tends to $\bigl(\int|f'|^{2/3}\bigr)^{3/2}/\sqrt{12}$ (Theorem 1.1).
+* [Hu, Kopotun and Yu (2000)](https://doi.org/10.1007/s003659910019) have the bound $C\,V^{3/2}/k$ in every dimension, with dyadic cubes and differences of two such cubes as pieces (Corollary 7, p. 461). Here $V$ is the sum over such pieces, and $C$ is not explicit.
 
 [Burchard (1977)](https://doi.org/10.1090/S0002-9947-1977-0481758-4), read on pp. 1–15 and 22–29, goes on.
 
@@ -211,6 +212,13 @@ with the largest number over all such families, and a slope almost everywhere wi
 
 * *If.* Cut as in statement 1, with $\lambda=\frac Mn$. There are at most $N(\lambda)+1$ bins, and each costs at most $\frac{2M}n$.
 * *Only if.* Since $f$ is a density, $m\le1$. Take $N=N(\frac1n)$ such intervals and a partition with $k$ bins. At least $N-k+1$ of the intervals have no cut inside. Each of them costs $\frac1n$ in bias. The noise is at least $\frac{mk-M}n$, by $\sum_I\frac{p_I^2}{|I|}\le M$. Together this is at least $\frac{mN-M}n$. So a loss of at most $An^{-2/3}$ gives $N(\frac1n)\le\frac{An^{1/3}+M}m$. For other $\lambda$ use $n=\lceil\frac1\lambda\rceil$, since $N(\lambda)$ grows as $\lambda$ falls. $\square$
+
+**Known without noise.** The condition on $N(\lambda)$ is, up to its form, one of [DeVore and Yu (1991)](https://doi.org/10.1016/0021-9045%2891%2990024-5). Their Corollary 5.3, p. 49, says for which functions the best error in $L^p$ with $k$ free pieces is $O(k^{-\alpha})$. For $\alpha=1$ and $p=2$ their condition reads: for some $\sigma<\frac23$, any $k$ disjoint intervals have $\sum_Ib_I^\sigma\le Ck^{1-3\sigma/2}$.
+
+* *It is the same condition.* If $m$ disjoint intervals have $b_I^2\ge\lambda$, then $m\lambda^{\sigma/2}\le Cm^{1-3\sigma/2}$, so $m\le C\lambda^{-1/3}$. Conversely, if $N(\lambda)\le C\lambda^{-1/3}$, then the $i$th largest $b_I^2$ among disjoint intervals is at most $Ci^{-3}$. The sum of $i^{-3\sigma/2}$ over $i\le k$ is at most $Ck^{1-3\sigma/2}$, since $\sigma<\frac23$.
+* *The degree of the pieces.* They fix it by $\sigma$ (p. 46), and for $\alpha=1$ their pieces are at least linear. Their proof does not use this and also works for constants, by our reading. Hu, Kopotun and Yu (2000), Corollary 10, p. 461, state it for every degree, with dyadic pieces.
+
+So what is ours here is at most the step to densities with noise, where $\lambda=\frac Mn$.
 
 **The exact class for the limit before the data** (**Paper**, written by the reviewing agent, then checked by the first agent). *Let $0<m\le f\le M$, let $f$ have a mean-square slope almost everywhere, and $J<\infty$. Then $n^{2/3}\inf_\pi\mathbb EL_\pi\to c_0J$ if and only if the weak condition above holds.*
 

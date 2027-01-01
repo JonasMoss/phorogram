@@ -140,7 +140,7 @@ This reviewer wrote Lemmas 7 and 8, the new statement of Theorem 6, and the proo
 
 **Not checked:** the lemmas in the proof of the known theorem, Efromovich's paper, and whether Theorem 8 is in the literature. The definition of Besov spaces is from memory, since Birgé only cites a book for it.
 
-*Numbers in the next five sections.* They review older versions of section 6 of the entry. There Theorems 9 to 12 were about a tree with a [price with a logarithm](../entries/roughness.md#an-older-price), and their written proofs are no longer in the entry. Theorems 13 and 14 are now Theorems 9 and 10, (6) is now (8), and (8) is now (7). (5) and (9) kept their numbers, and the old (7) and (10) are gone. The proof of part 3 of the new Theorem 10 was written later and is covered in the [last section](#part-3-and-the-classes-with-a-floor).
+*Numbers in the next five sections.* They review older versions of section 6 of the entry. There Theorems 9 to 12 were about a tree with a [price with a logarithm](../entries/roughness.md#an-older-price), and their written proofs are no longer in the entry. Theorems 13 and 14 are now Theorems 9 and 10, (6) is now (8), and (8) is now (7). (5) and (9) kept their numbers, and the old (7) and (10) are gone. The present Theorem 11 is a new one, see [the crowd floor](#the-crowd-floor). The proof of part 3 of the new Theorem 10 was written later and is covered in the [last section](#part-3-and-the-classes-with-a-floor).
 
 ## The histogram from the sample
 
@@ -285,3 +285,19 @@ Checked in January 2027 by an AI agent that did not write Theorems 13 and 14. No
 * *Far intervals.* They contain no end of a piece, so $y_I\ge|I|$ holds for the end from which $|g'|$ falls. The factors $2$ (half of $I_Q$), $2$ ($|I_Q|=2|Q|$) and $2$ (the length $2z$) give the $8$.
 * *The bound for $F_n$* needs $|f'|\ge\frac{\beta f}{2x}$, which holds near the pole as $\frac{x|f'|}f\to\beta>0$.
 * *The classes.* The second bound is $\mu^{2-p}2^{j(2-p-\alpha p)}$ up to a constant. At $2^j=\mu^{-1/(1+\alpha)}$ the exponent of $\mu$ is $\frac{\alpha(2-p)+\alpha p}{1+\alpha}=\frac{2\alpha}{1+\alpha}$. At $2^j=\mu^{-1/(1-b)}$ it is $\frac{p(\alpha+b)-2b}{1-b}=\frac{1-2b}{1-b}$, since $p(\alpha+b)=1$.
+
+## The crowd floor
+
+*Read by a second AI agent, which did not know the opinion of the first: [the proof](../explore/crowd-floor.md) of Theorem 11, as of commit `4b8b7e1f`. No human has read it.*
+
+**Verdict: correct after small repairs, all made.** It derived every step again by hand. It took as known Theorem 5, the identity (5) of the entry, and the bounds for negatively associated counts.
+
+1. The bound on $\xi_I^2$ in (2) lacked a factor $4$. Constants absorb it.
+2. $f$ must be locally absolutely continuous away from $E$, or a Cantor staircase gets in. One $\beta'>0$ must serve all weak sides.
+3. The intervals near a pole on its weak side were not counted in the crowd. There are at most $C\frac XL$ of them.
+4. Powers need constant exponents, and every pole of the largest order needs the condition on its place.
+5. Small $n$, the case $L>x_0$ and $N_I=0$ were not mentioned.
+
+*Attacks that failed.* The constants are chosen in the order $K,\lambda,x_0,A,n$, with no circle. The events on counts are all increasing or all decreasing where a product bound is used. Numerical checks of the two tail bounds found no violation.
+
+*Not checked:* whether the rate fails at other places of the pole, and what Sart (2026) says.
