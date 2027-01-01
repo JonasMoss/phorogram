@@ -5,3 +5,5 @@ import PrunedTree.Tail
 import PrunedTree.Compare
 import PrunedTree.Rule
 import PrunedTree.Main
+import PrunedTree.Pole
+import PrunedTree.ClassTree
