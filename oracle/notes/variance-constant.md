@@ -313,7 +313,7 @@ The effect is clear. For $\varepsilon=0.05$ the variance is still well above the
 So the bump does not change the slopes and the covariance, as steps 4 and 8 say. The covariance is small and not yet $0$. The flat part grows by $0.086$ $(0.007)$, more than the $0.050$ in the limit.
 
 **The constant $v$.** A new program for the local model of [local-model.md](local-model.md), with $N$ observations per local unit and knots that are refined inside the gaps, gives $0.366$ $(0.004)$, $0.376$ $(0.005)$ and $0.383$ $(0.014)$ for $\operatorname{Var}/N$ at $N=100$, $300$, $1000$. With no correction the limit is $0.371\pm0.003$, with a term $N^{-1/2}$ it is $0.390\pm0.012$, with $N^{-1/3}$ it is $0.398\pm0.017$. I would say $v=0.38$, between $0.36$ and $0.42$: very likely below $0.429$, but not beyond doubt.
-The values $0.43$ to $0.45$ in [cantor-densities.md](cantor-densities.md) are probably an effect of coarse knots. If the knots are at observations only, or at a few fixed places in each gap, my program finds 3 to 9 percent too many bins and $0.44$ to $0.39$ at $N=100$.
+The values $0.43$ to $0.45$ in [cantor-lean.md](cantor-lean.md) are probably an effect of coarse knots. If the knots are at observations only, or at a few fixed places in each gap, my program finds 3 to 9 percent too many bins and $0.44$ to $0.39$ at $N=100$.
 
 ## 7. In Lean
 

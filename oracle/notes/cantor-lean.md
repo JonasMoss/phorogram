@@ -1,6 +1,6 @@
 # Two Cantor densities in Lean
 
-*By an AI agent, 25 December 2026. **Done:** all three theorems are proved in Lean, without `sorry`, with the axioms `propext`, `Classical.choice` and `Quot.sound` only. Statements: [Interface.lean](../lean/CantorBins/Interface.lean). Check with `lake env lean oracle/lean/CantorBinsCheck.lean`. The text of this note has not been refereed. The first written proof of Theorem A is in [cantor-densities.md](cantor-densities.md). The one here is shorter.*
+*By an AI agent, 25 December 2026. **Done:** all three theorems are proved in Lean, without `sorry`, with the axioms `propext`, `Classical.choice` and `Quot.sound` only. Statements: [Interface.lean](../lean/CantorBins/Interface.lean). Check with `lake env lean oracle/lean/CantorBinsCheck.lean`. The text of this note has not been refereed. A longer first proof of Theorem A, [refereed](../reviews/cantor-referee.md) by an AI agent, is in the [old version](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/cantor-densities.md) of a deleted note. It also gives $|f'|\le\eta$ (**Paper**). Sections 5 to 7 are not in Lean.*
 
 The limit theorems for tame densities need some regularity. These densities show it. $m^-\le m^+$ are the least and the greatest number of occupied bins of a best histogram, with bins that partition $[0,1]$. $v$ is the constant of the normal limit.
 
@@ -65,3 +65,43 @@ All in [oracle/lean/CantorBins](../lean/CantorBins), about 6,300 lines.
 | `Slow*`, last file [SlowTower](../lean/CantorBins/SlowTower.lean) | section 3 |
 | [TwoMain](../lean/CantorBins/TwoMain.lean) | Theorem A |
 | `Smooth*`, last file [SmoothMain](../lean/CantorBins/SmoothMain.lean) | Theorem B |
+
+## 5. Generic uniqueness
+
+Two lemmas of the first proof that other notes use (**Paper**, AI-refereed). $n$ is fixed. Partitions are those of the closed class of [step-counts.md](step-counts.md), section 1. $A$ is the integral of the histogram $H$. A *contact* is a point inside an occupied bin at which $A$ equals the empirical distribution function.
+
+**Lemma 1 (no contact on a monotone stretch).** Let $P$ be a minimizer for a density $f$ and let $x$ be a contact inside a bin $B$, in a gap between observations. Then the averages $\bar f_1,\bar f_2$ of $f$ over the two parts of $B$ are equal. So there is no such contact if $f$ is strictly monotone.
+
+*Proof.* A knot at the contact does not change $H$. Move this knot by $z$. By the split identity ((I3), first form in (2.1) of [borel-law.md](borel-law.md)) the change of the loss is linear in the shift to first order, with a factor $\bar f_2-\bar f_1$, and the shift may have either sign. So the factor is $0$ at a minimizer. $\square$
+
+**Lemma 2 (generic uniqueness).** Let $g$ be a density and $\varphi_1,\varphi_2,\dots$ bounded functions with mean zero. For $\theta$ in a cube $\prod[-\epsilon_i,\epsilon_i]$ with $\sum\epsilon_i\|\varphi_i\|_\infty$ small let $g_\theta=g+\sum\theta_i\varphi_i$. Then for almost every $\theta$, almost surely in the sample, all minimizers $H$ for $g_\theta$ have the same numbers $\int H\varphi_i$, $i\ge1$.
+
+*Proof.* Fix the sample. $\Phi(\theta)=\min_H(\int H^2-2\int Hg_\theta)$ is a minimum of affine functions of $\theta$, so it is concave. In each coordinate it is differentiable except at countably many points. Where it is, the derivative in $\theta_i$ is $-2\int H\varphi_i$ for every minimizer $H$. Use Fubini's theorem for the product of $\theta$ and Lebesgue measure on $[0,1]^n$. The law of the sample depends on $\theta$ but is absolutely continuous. $\Phi$ is an infimum over partitions with rational knots, so it is jointly measurable. One null set of $\theta$ serves all $n$. $\square$
+
+**Consequence.** If all $g_\theta$ are strictly increasing and the $\varphi_i$ are dense in $L^2$ among the functions of mean zero, then for almost every $\theta$ the best partition is almost surely unique: $H$ is unique by Lemma 2, and there are no contacts. A contact exactly at an observation has probability zero for almost every $\theta$, see the [old version](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/cantor-densities.md).
+
+## 6. Simulation: which constants can occur
+
+Local model: many plateaus with $M$ expected observations each. The step between neighbours is $\delta$ (relative), and $t=M\delta^2$ says how visible it is. *Stairs*: every step goes up. *Up and down*: the steps alternate. A Cantor-type set can look like either at some sample size, since the steps can be put in its gaps. The density on the plateaus is then not quite constant, but the sample does not see it.
+$\operatorname{Var}m/n$, standard errors in brackets. Code: [profiles.cpp](../sim/countlaw/profiles.cpp).
+
+| $t$ | Stairs, $M=100$, 30 plateaus | Up and down, $M=100$ | Up and down, $M=40$ |
+|---:|---:|---:|---:|
+| 0.3 | | | 1.34 (0.03) for 60 plateaus, 1.71 (0.05) for 100 |
+| 1 | 0.41 (0.01) | 1.22 (0.04) for 100 | 1.13 (0.02), 1.40 (0.03), 1.44 (0.05) for 30, 60, 100 |
+| 3 | 0.40 (0.01) | 0.65 (0.01) for 30 | |
+| 10 | 0.39 (0.01) | 0.38 (0.01) for 100 | |
+| 100 | 0.40 (0.01) | 0.40 (0.01) for 30 | |
+| 1000 | 0.40 (0.01) | 0.39 (0.01) for 30 | |
+
+* **Clearly visible steps** give what separate flat pieces give: $0.39$ for $M=100$, with limit $2-\frac\pi2=0.429$ as $M\to\infty$.
+* **Stairs** show no clear dependence on $t$. $v$ and $2-\frac\pi2$ are too close to be told apart here. In the same program a straight slope gave $0.43$ to $0.45$ $(0.01)$ with 50 to 200 observations per block, against $v\approx0.375$ from other simulations with larger blocks. So constants from this program should not be trusted to better than about $0.07$.
+* **Steps up and down that are just barely visible give three to four times as much.** This agrees with the square waves in [variance-all.md](variance-all.md), section 10. The oracle can follow the steps or ignore them over a long stretch, and the two choices have different counts. For $t\le1$ the value still grows with the number of plateaus, so the entries for $t=0.3$ are probably too small.
+
+So the variance ratio of one density can plausibly move between about $0.4$ and more than $1$ as $n$ grows. This does not need $v\ne2-\frac\pi2$. It is not proved: Theorem A uses that $f$ is monotone (Lemma 1).
+
+## 7. What to expect in general (heuristic)
+
+* **Normal limit.** If $f$ is constant on no interval, every interval becomes visible sooner or later. So the stretches that act as one block should have probabilities tending to $0$, and $(m-\mathbb Em)/\operatorname{sd}(m)\Rightarrow N(0,1)$ should hold for every such $f\in H^1[0,1]$. Missing is the bound for the variance on a set of small probability, as in [variance-all.md](variance-all.md), section 12.
+* **The constant.** $\operatorname{Var}m/n$ is an average over the sample of a number that depends on what $f$ looks like at the scale of a block. A straight line gives $v$, whatever its slope. If $f'(x)\ne0$ one sees a straight line for large $n$. Where $f'=0$ one may see anything, and different things for different $n$.
+* **$f'\ne0$ almost everywhere is not necessary for $v$.** Put $2^j$ equal rises of height $\asymp2^{-j}/j^2$ into the gaps of generation $j$, with gaps of length $\asymp2^{-j}/j^{3/2}$. Then $f\in C^1$ and $f'=0$ on a set of positive probability. At a block length $2^{-J}$ the rises of all generations after $J$ add up to a slope of order $\frac1J$, while one generation has $\frac1{J^2}$. So near most points $f$ looks straight at every large $n$, and $\operatorname{Var}m\sim vn$ is to be expected.

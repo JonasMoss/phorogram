@@ -787,8 +787,8 @@ oracle-loss	deleted	oracle/notes/wip/phi-law-stage9.lean	4931	0
 oracle-loss	deleted	oracle/notes/wip/phi-law-stages.lean	2276	0
 oracle-loss	deleted	oracle/notes/wip/threshold-contract.md	379	0
 best-partition	proof	oracle/notes/count-gap.md	5222	0
-best-partition	proof	oracle/notes/cantor-densities.md	2367	0
-best-partition	proof	oracle/notes/cantor-lean.md	1118	1
+best-partition	deleted	oracle/notes/cantor-densities.md	2367	0	merged into oracle/notes/cantor-lean.md: Theorem A there is the theorem; Lemmas 1 and 2, the simulation and the heuristics are in its sections 5 to 7
+best-partition	proof	oracle/notes/cantor-lean.md	2090	1
 best-partition	deleted	oracle/notes/clt-class-lean.md	6984	0	oracle/notes/clt-lean.md section 11
 best-partition	proof	oracle/notes/clt-lean.md	2810	33
 best-partition	proof	oracle/notes/flat-rayleigh.md	971	4
