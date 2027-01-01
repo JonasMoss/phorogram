@@ -261,7 +261,8 @@ Let $f$ be smooth, $n^{1/3}w\to c>0$ and $nw\tau\to0$. Now fitted and equal bins
 * **Is the largest $k$ ever best?** For $f=\frac12+x$ and $c\le\frac1{25}$, no. With probability tending to one, every fit with nearly $1/w$
   bins loses at least $1/(20nw)$ more than hindsight, so any rule that matches hindsight takes fewer (Lean, [`hindsight_leaves`](../lean/CountCurve/Avoid.lean),
   [`match_leaves`](../lean/CountCurve/Avoid.lean)). The same is shown for [$c\le\frac1{12}$](../notes/count-optimism.md#an-exclusion-through-one-twelfth) (Computer-assisted, [AI-refereed](../reviews/fixed-count-cic-referee.md)).
-  Still, the largest $k$ is a strict local minimum of the limiting loss at every $c$ (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md),
+  At $c=1$ the largest $k$ beats every price tried (Simulation, cuts on a mesh, [table](../notes/count-optimism.md#slope-and-mesh-check)). Where it starts to be the best is not known, and [not pursued](../../THREADS.md#drop).
+  The largest $k$ is always a strict local minimum of the limiting loss at every $c$ (Paper, [AI-refereed](../reviews/growing-count-cic-referee.md),
   [proof](../notes/count-optimism.md#why-removing-a-small-fraction-of-the-bins-hurts)), as at the right end of the picture.
 
 ## 6. A number of bins is a price per bin
@@ -293,9 +294,8 @@ For $f=\frac12+x$ and $w=n^{-1/2}$ its limiting constant is $0.273$ (Lean), agai
 
 ## Open
 
-* Does the factor four hold when $k\to\infty$ slowly?
+* Does the factor four hold when $k\to\infty$ slowly? The same question for the cuts is in the entry on [a fixed number of bins](fixed-bins.md#open).
 * Does the perfect correction match hindsight for likelihood with $w>n^{-K}$, in particular at $n^{-2}$ and $\frac1n$? And for other densities?
-* For $f=\frac12+x$ and $w=cn^{-1/3}$, for which $c$ is the largest $k$ the best one? At $c=1$ it beats every price tried (Simulation, cuts on a mesh, [table](../notes/count-optimism.md#slope-and-mesh-check)).
 
 ## Earlier work
 

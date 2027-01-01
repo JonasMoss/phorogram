@@ -142,7 +142,7 @@ So the gain of hindsight, a constant factor for many bins, begins only when $k$ 
 
 ## Open
 
-* How does $U$ grow with $k$, say for a linear density? This is the step from a fixed $k$ to $k=\nu n^{1/3}$.
+* How does $U$ grow with $k$, say for a linear density? This is the step from a fixed $k$ to $k=\nu n^{1/3}$, like the question on [the factor four](bin-number.md#open).
 * Is $S$ finite for every positive nonconstant analytic density? Then Theorem 2 would hold for all of them (Conjecture, [idea](../note/fixed-bin/README.md#beyond-two-bins)).
 * Theorems 2, 3 and 5 are not in Lean. The [queue](../lean/QUEUE.md) has the rows K4 to K8. The survey needs only Theorem 1.
 

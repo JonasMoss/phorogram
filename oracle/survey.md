@@ -568,11 +568,11 @@ $$
 
 For $w=n^{-3/2}$ this is order $n^{-1/3}$ in place of $n^{-2/3}$, and $J$ is gone ([entry](entries/bin-number.md#5-when-is-hindsight-itself-poor)).
 
-**Flat densities.** If $f$ is uniform, the natural length is infinite and one bin has loss zero. But chance makes finer partitions fit perfectly too.
+**Flat densities.** If $f$ is uniform, one bin has loss zero, and by chance [finer partitions](#flat-pieces) fit perfectly too.
 
 **Theorem 8.5 (birthdays)** (**Lean**, [`bins_count_trees`](lean/StepCounts/TreeLaw.lean)). *Let $f$ be uniform on $[0,1]$ and $n\ge1$. Almost surely there is one finest best partition. It has $r$ occupied bins with probability $r\,n(n-1)\cdots(n-r+1)/n^{r+1}$, for $1\le r\le n$.*
 
-That is the number of people one can ask before a birthday repeats, if a year has $n$ days. For $n=1000$ the mean is about 40 ([entry](entries/best-partition.md#2-what-is-in-the-bins)).
+That is the number of people one can ask before a birthday repeats, if a year has $n$ days ([entry](entries/best-partition.md#2-what-is-in-the-bins)).
 
 ### Eight open problems
 

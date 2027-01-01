@@ -52,6 +52,9 @@ The value under (S) and the range $[0,2/\sqrt3]$ also follow from Theorem 1 (Pap
 
 (S) is close to necessary. There is an $f\ge\frac12$ that misses (S) by a hair, whose slope has every smoothness exponent below $\frac12$, and with $\Gamma_n/\gamma_n\to0$ along a subsequence (Lean, [`sharp_unit`](../lean/RegularSecond/Counter/Unit.lean)).
 
+Between the two cases, let $0<b\le\frac12$, and let the integral in (S) be at most of order $t^{2b}$. Then $\limsup\Gamma_n/\gamma_n\le\sqrt{\frac43(1-\frac b2)}$ (Lean, [`gain_unit`](../lean/RegularSecond/Modulus/Main.lean)). This is $1$ under (S), and tends to $2/\sqrt3$ as $b\to0$.
+Whether it is attained for $b<\frac12$ is not known, and [not pursued](../../THREADS.md#drop).
+
 ### Rules computed from the sample
 
 Let $g$ be the least squares linear spline with $\lceil cn^{1/4}\rceil$ equal cells, fitted to the same sample, for any fixed $c>0$. The **spline rule** minimizes $\int(H_m-g)^2$ over $n^{1/3}/\log n\le m\le n^{1/3}\log n$.
@@ -148,7 +151,6 @@ The [paper](../note/regular-grid.pdf) has the first results on width and origin.
 ## Open
 
 * Can a rule match hindsight to first order in $\gamma_n$ for *every* $f\in H^1[0,1]$? Probably not. Outside (S) a small wave in $f$ can move the best $m$, and it may be too weak to be seen in the data.
-* Let $0<b\le\frac12$, and let the integral in (S) be at most of order $t^{2b}$. Then $\limsup\Gamma_n/\gamma_n\le\sqrt{\frac43(1-\frac b2)}$ (Lean, [`gain_unit`](../lean/RegularSecond/Modulus/Main.lean)). This is $1$ under (S), and tends to $2/\sqrt3$ as $b\to0$. Is it attained for $b<\frac12$?
 
 ## Earlier work
 
