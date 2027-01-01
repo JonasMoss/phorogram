@@ -83,15 +83,10 @@ Nothing to fetch here. Read the part named under "Why", put the finding in its c
 | Barron, Birgé and Massart (1999), *Risk bounds for model selection via penalization* | [doi](https://doi.org/10.1007/s004400050210) | Risk bounds over many partitions |
 | Davies and Kovac (2001), *Local extremes, runs, strings and multiresolution* | [doi](https://doi.org/10.1214/aos/996986501) | Any rate for the string |
 | Barrow and Smith (1978), *Asymptotic properties of best $L_2[0,1]$ approximation by splines with variable knots* | [doi](https://doi.org/10.1090/qam/508773) | The theorem numbers for best knots |
-| Shashiashvili (2020), *Nonasymptotic bounds for the quadratic risk of the Grenander estimator*, Proc. Roy. Soc. Edinburgh A | [doi](https://doi.org/10.1017/prm.2020.27) | The abstract seems to contradict us, see the [check](taut-string.md#a-paper-that-seems-to-contradict-us) |
 | Daly (1988), *The construction of optimal histograms* | [doi](https://doi.org/10.1080/03610928808829780) | Optimal histograms |
 | Burchard and Hale (1975), *Piecewise polynomial approximation on optimal meshes* | [doi](https://doi.org/10.1016/0021-9045%2875%2990084-2) | Best meshes for piecewise polynomials |
 | Birman and Solomyak (1967), *Piecewise-polynomial approximations of functions of the classes $W_p^\alpha$* | [doi](https://doi.org/10.1070/sm1967v002n03abeh002343) | Adaptive partitions, the classical rate |
 | Cohen, Dahmen, Daubechies and DeVore (2001), *Tree approximation and optimal encoding* | [doi](https://doi.org/10.1006/acha.2001.0336) | What tree approximation loses |
-| Groeneboom (1985), *Estimating a monotone density*, Berkeley conference in honor of Neyman and Kiefer, vol. 2, 539–555 | none | Origin of the constant for monotone densities. No DOI found. The library has the CWI report of 1984 with the same title |
-| Groeneboom, Hooghiemstra and Lopuhaä (1999), *Asymptotic normality of the $L_1$ error of the Grenander estimator* | [doi](https://doi.org/10.1214/aos/1017938928) | The same for $L^1$ |
-| Groeneboom and Wellner (2001), *Computing Chernoff's distribution* | [doi](https://doi.org/10.1198/10618600152627997) | Digits of the variance in $G$ |
-| Durot (2002), *Sharp asymptotics for isotonic regression* | [doi](https://doi.org/10.1007/s004400100171) | Sharp constants for isotonic regression |
 | Nussbaum (1996), *Asymptotic equivalence of density estimation and Gaussian white noise* | [doi](https://doi.org/10.1214/aos/1032181160) | When a density problem equals the Brownian one |
 | Ninomiya (2005), *Information criterion for Gaussian change-point model* | [doi](https://doi.org/10.1016/j.spl.2004.10.037) | Optimism at true jumps |
 | Ye (1998), *On measuring and correcting the effects of data mining and model selection* | [doi](https://doi.org/10.1080/01621459.1998.10474094) | Degrees of freedom of a search |

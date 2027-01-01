@@ -1,7 +1,7 @@
 # The taut string and monotone densities: what was known
 
 **Short answer.** The constant $G$ is known for monotone problems, and so is the number of bins, $2G$ per unit. Both are in Meyer and Woodroofe (2000) for regression, and the first is in Durot (2007) for densities.
-For one unknown mode and $L^1$ loss, Birgé (1997) has a close relative of the string with the same constant as for a known mode. No paper here has a risk constant for the string itself, several unknown modes with a sharp constant, or the limit of the mean *squared* error for densities. That does not show that these are new. One [abstract](#a-paper-that-seems-to-contradict-us) seems to contradict a remark of ours, but a sample of one shows that it cannot be right as worded.
+For one unknown mode and $L^1$ loss, Birgé (1997) has a close relative of the string with the same constant as for a known mode. No paper here has a risk constant for the string itself, several unknown modes with a sharp constant, or the limit of the mean *squared* error for densities. That does not show that these are new. One paper whose abstract seemed to contradict us [does not](#the-weighted-bound-of-shashiashvili): its theorem is about a weighted loss.
 
 *Literature check of 31 December 2026 by an AI agent, for thread F9. No human has read this.*
 
@@ -11,8 +11,8 @@ For one unknown mode and $L^1$ loss, Birgé (1997) has a close relative of the s
 
 | Our statement | Closest earlier result | Verdict |
 |---|---|---|
-| The string has the risk $G\,n^{-2/3}\int(f\lvert f'\rvert)^{2/3}$ ([Theorem 1](../oracle/entries/taut-string.md#1-the-constant)) | Durot (2007) [O], [arXiv:0708.2219](https://arxiv.org/abs/0708.2219), Theorems 2 and 6, pp. 4-8: the same limit in probability for Grenander, $f$ monotone, $f$ and $\lvert f'\rvert$ bounded away from zero, $f'$ Hölder. Meyer and Woodroofe (2000) [O], [doi](https://doi.org/10.1214/aos/1015956708), Theorem 2, p. 1090: in mean for isotonic regression with normal errors. Groeneboom (1985) [A]: the $L^1$ analogue | Constant known for monotone $f$. Not found: the string, unknown modes, the limit in mean for densities, $f\in H^1$ |
-| $0.6635<G<0.6645$ | Groeneboom (2011) [O], [arXiv:1011.0028](https://arxiv.org/abs/1011.0028), (2.10), p. 6: $\operatorname{Var}Z\approx0.26355964$. Meyer and Woodroofe [O], p. 1092: simulated $(0.644,0.655)$, which is too low | Value known. Certified bounds not found |
+| The string has the risk $G\,n^{-2/3}\int(f\lvert f'\rvert)^{2/3}$ ([Theorem 1](../oracle/entries/taut-string.md#1-the-constant)) | Durot (2007) [O], [arXiv:0708.2219](https://arxiv.org/abs/0708.2219), Theorems 2 and 6, pp. 4-8: the same limit in probability for Grenander, $f$ monotone, $f$ and $\lvert f'\rvert$ bounded away from zero, $f'$ Hölder. Meyer and Woodroofe (2000) [O], [doi](https://doi.org/10.1214/aos/1015956708), Theorem 2, p. 1090: in mean for isotonic regression with normal errors. The [$L^1$ analogue](#the-older-results-in-l1) is Groeneboom's (1985) [O] | Constant known for monotone $f$. Not found: the string, unknown modes, the limit in mean for densities, $f\in H^1$ |
+| $0.6635<G<0.6645$ | Groeneboom (2011) [O], [arXiv:1011.0028](https://arxiv.org/abs/1011.0028), (2.10), p. 6, and Groeneboom and Wellner (2001) [O], [doi](https://doi.org/10.1198/10618600152627997), Table 4, p. 399: $\operatorname{Var}Z\approx0.26355964$. Meyer and Woodroofe [O], p. 1092: simulated $(0.644,0.655)$, which is too low | Value known. Certified bounds not found |
 | The string has about $2G\,n^{1/3}\int(f'^2/f)^{1/3}$ bins ([note](../oracle/notes/string-budget.md#2-the-number-of-bins-of-the-string)) | Meyer and Woodroofe [O], Corollary 4, p. 1090: proved in mean for isotonic regression. Groeneboom (2011) [O], Lemma 3.1, p. 19: for Grenander, sketch of proof. Lemmas 2.3 and 2.4, pp. 8-9: the constant | Known for monotone fits. Not found for the string |
 | The count is twice the risk, in the local model | Meyer and Woodroofe [O], pp. 1084 and 1092: ratio $0.504$ by simulation, and Stein's identity. Exact by Groeneboom (2011) [O], Remarks 2.6 and 2.7, pp. 10-11, who does not state it | Known in substance |
 | One third of the loss is bias, two thirds noise | None in the papers below | Not found |
@@ -92,11 +92,32 @@ $$\mathcal C^2\,\frac{f^2\ell}{(n\varepsilon)^2},\qquad \mathcal C^2\approx0.40$
 (**Paper**, a sketch by scaling, for $1/n\ll\varepsilon\ll n^{-1/2}$). For a uniform sample with $n=3\cdot10^5$ and $\sqrt n\,\varepsilon=0.05$ we get 0.40. With heights from the counts the factor is about 2.3 in place of 0.40 (**Simulation**, same code).
 It explains the lower limit on the tube in our Theorem 1: the flat stretches are negligible against $n^{-2/3}$ exactly if $n^{2/3}\varepsilon\to\infty$.
 
-## A paper that seems to contradict us
+## The weighted bound of Shashiashvili
 
-We say that the Grenander estimator has infinite squared error risk if $f(0)>0$. The abstract of [Shashiashvili (2020)](https://doi.org/10.1017/prm.2020.27) [A] announces the bound $2n^{-1/2}$ for this risk, for nonincreasing densities on $[0,1]$, from an inequality "valid with probability one" with the Kolmogorov–Smirnov statistic.
+We say that the Grenander estimator $\hat f$ has infinite squared error risk if $f(0)>0$. The abstract of [Shashiashvili (2020)](https://doi.org/10.1017/prm.2020.27) [O, whole paper] announces the bound $2n^{-1/2}$ for the quadratic risk of this estimator. **There is no contradiction. The theorem has a weight $x$ in the loss, which the abstract does not mention.**
 
-Both cannot hold as worded. Take $n=1$ and the uniform density. The estimator is $1/X$ on $[0,X]$, so its squared error is $\frac1X-1$, which has infinite mean and no bound, while the Kolmogorov–Smirnov statistic is at most 1. We have not read the paper. It may have a condition or a definition that the abstract leaves out.
+* **Theorem 1.2.** For every nonincreasing density on $[0,1]$ and every $n$, with probability one and in mean,
+$$\int_0^1(\hat f-f)^2\,x\,dx\le2\sup_x|F_n(x)-F(x)|,\qquad \mathbb E\int_0^1(\hat f-f)^2\,x\,dx\le\frac2{\sqrt n}.$$
+* **Theorem 1.3.** If $f$ is constant on the intervals $[a_i,b_i)$, then $\mathbb E\sum_i\int_{a_i}^{b_i}(\hat f-f)^2(x-a_i)(b_i-x)\,dx\le\frac4n$.
+
+We followed both proofs, which use integration by parts and Marshall's inequality, and found no gap.
+
+*A check with $n=1$ and $f=1$.* The estimator is $1/X$ on $[0,X]$. Its weighted loss is exactly $1-X$, below the bound $2\max(X,1-X)$. Its loss without the weight is $\frac1X-1$, which has infinite mean. So the weight is what makes the bound possible. It removes the trouble at the left end, where the first bin can be very short and very high.
+
+*Compared with us.* For one fixed smooth $f$ the order $n^{-1/2}$ is larger than our $n^{-2/3}$. The strength of his bound is that it holds for every $n$ and every nonincreasing $f$. He asks whether $n^{-2/3}$ is possible in this generality (1.14). So his paper says nothing against $G$.
+
+*One line to read with care.* For uniform $f$ the paper quotes, in (1.15), a mean loss without weight of order $\frac{\log n}n$ from earlier work. That mean is infinite for every $n$, since $\int\hat f^2\ge1/(n^2X_{(1)})$ with $X_{(1)}$ the smallest observation. Groeneboom's report (p. 8) has this order for a limit in law, and that is how we read it. The theorems do not use the line.
+
+## The older results in $L^1$
+
+All of these were read at the pages named. None has a limit for squared error.
+
+| Paper | Result | Conditions |
+|:--|:--|:--|
+| Groeneboom, *Estimating a monotone density*, read as CWI report MS-R8403 (1984), 14 pages, whole. Printed in 1985 in the Berkeley conference for Neyman and Kiefer, vol. 2, 539–555 | Theorem 3.1, p. 6: $n^{1/3}\lVert\hat f-f\rVert_1$ is asymptotically normal around $2\,\mathbb E\lvert Z\rvert\int\lvert\frac12ff'\rvert^{1/3}$, with fluctuations of order $n^{-1/6}$. $2\,\mathbb E\lvert Z\rvert\approx0.82$ (p. 8). Sketch of proof. He says that nothing seems to be known about the $L^2$ distance (p. 8) | $f$ decreasing on a bounded interval, $f''$ bounded and continuous, $f'\ne0$ |
+| Groeneboom, Hooghiemstra and Lopuhaä (1999), [doi](https://doi.org/10.1214/aos/1017938928), pp. 1316–1320 | Theorem 1.1, p. 1317: the same, with full proof | $f$ on $[0,1]$ bounded and bounded away from zero, $\lvert f'\rvert$ too, $f''$ bounded |
+| Durot (2002), [doi](https://doi.org/10.1007/s004400100171), pp. 222–227 | Theorem 2, p. 225: the same for isotonic regression. Theorem 3, p. 226: in white noise | $f$ decreasing, $f'\ne0$, $f''$ bounded, errors with more than 12 moments |
+| Groeneboom and Wellner (2001), pp. 388–400 | Table 4, p. 399: $\mathbb E\lvert Z\rvert\approx0.41273655$ and $\mathbb EZ^2\approx0.26355964$ | numerical, no certified bounds |
 
 ## Later papers that cite these
 
@@ -104,4 +125,4 @@ Both cannot hold as worded. Take $n=1$ and the uniform density. The estimator is
 
 ## Not opened
 
-Shashiashvili (2020), Groeneboom (1985), Groeneboom and Wellner (2001), Groeneboom, Hooghiemstra and Lopuhaä (1999) and Durot (2002), see [Papers to fetch](to-fetch.md). The proofs of Durot and Cator were not read.
+What is still missing is in [Papers to fetch](to-fetch.md). The proofs of Durot (2002, 2007), of Cator, and of Groeneboom, Hooghiemstra and Lopuhaä were not read.
