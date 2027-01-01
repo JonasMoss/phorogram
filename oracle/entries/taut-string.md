@@ -170,7 +170,7 @@ So the string gives away a factor of three at smooth densities and is safe at ro
 
 * Does the risk of `pmden` converge? On the line nothing is shown for its tube, not even in probability.
 * Is the number of bins of the string $2G\,\Theta n^{1/3}$ to first order?
-* What is the least worst case of a histogram rule near $f$? Can one rule have the constant $C$ at every fixed $f$ and also a bounded worst case?
+* What is the least worst case of a histogram rule near an increasing $f$? Can one rule reach it and also have the constant $C$ at every fixed $f$? See [Theorem 6](#4-the-string-as-a-pilot) and [the note](../notes/string-optimality.md#5-open).
 
 ## Earlier work
 

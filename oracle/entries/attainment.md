@@ -188,9 +188,9 @@ On such sets splines approximate uniformly well, and the scaled oracle risk stay
 Open:
 
 * Is there a rule with the guarantee for bounded variation that is clearly better at jumps for these $n$?
-* What is the best uniform excess on small $H^1$ balls, as the radius shrinks?
+* What is the best uniform excess on small $H^1$ balls of radius $\rho$, as $\rho\to0$? It is at least of order $\rho^2$ (Lean) and at most of order $\rho^{1/3}$ (Paper), see [the note](../notes/uniformity.md).
 * How fast can one compute the best tree from a set of fractions other than halving? Nodes of different trees rarely coincide. If cuts are rounded to $M$ cells there are at most $M^2$ nodes, but the limit theorem with rounded cuts is not proved.
-* For which finer grids does a kernel pilot still match the oracle's number of bins ([what is known](best-partition.md#5-edges-on-a-grid))?
+* On which finer grids a kernel pilot matches the oracle's number of bins is an [open question on the best partition](best-partition.md#open).
 
 ## Earlier work
 
