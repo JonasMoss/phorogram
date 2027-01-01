@@ -44,7 +44,7 @@ theorem TreeBound.split (hlam : 0 ≤ lam) (h4 : TreeBound lam B) (h : L2Dens f)
     ∫ X, loss f (hist X (B n X)) ∂samples f n ≤
       (26000 * lam + 72) * (1 + ∫ x in (0:ℝ)..1, f x ^ 2) * Real.log n *
         ((Real.log n / n)^(2/3:ℝ) * (roughness (2/3) fun x => g x ^ 2) + (∫ x in (0:ℝ)..1, (f x - g x)^2) + 1/n) := by
-  have p : Good.Part f g := ⟨hg, fun x hx => (h01 x ⟨hx.1.le, hx.2⟩).1, fun x hx => (h01 x ⟨hx.1.le, hx.2⟩).2, i4⟩
+  have p : Good.Part f g := ⟨hg, fun x hx => (h01 x ⟨hx.1.le, hx.2⟩).1, fun x hx => (h01 x ⟨hx.1.le, hx.2⟩).2⟩
   have hV : ∀ S, RoughRisk.Family S → RoughRisk.rough (SquareRisk.sq g) S ≤ roughness (2/3) fun x => g x ^ 2 := by
     intro S hS
     have hS' : Disjoint01 S := ⟨hS.sub, hS.disj⟩
@@ -62,7 +62,7 @@ theorem TreeBound.split (hlam : 0 ≤ lam) (h4 : TreeBound lam B) (h : L2Dens f)
     have a4 : 0 ≤ (Real.log n / n)^(2/3:ℝ) * roughness (2/3) fun x => g x ^ 2 := by positivity
     have a5 : 0 ≤ 1/(n:ℝ) := by positivity
     linarith
-  have := h4.of_cost hlam h hn hU (Good.split_tree h p hV hn)
+  have := h4.of_cost hlam h hn hU (Good.split_tree h p i4 hV hn)
   norm_num at this ⊢
   exact this
 

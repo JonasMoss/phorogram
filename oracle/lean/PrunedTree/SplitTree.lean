@@ -13,12 +13,11 @@ open RoughRisk (Family rough)
 
 variable {f g : ℝ → ℝ} {n j k : ℕ} {V : ℝ}
 
-/-- The part g of f: 0 ≤ g ≤ f on [0,1], and ∫g⁴ is finite. -/
+/-- A part g of f: 0 ≤ g ≤ f on [0,1]. -/
 structure Part (f g : ℝ → ℝ) : Prop where
   meas : Measurable g
   nonneg : ∀ x ∈ Set.Ioc (0:ℝ) 1, 0 ≤ g x
   le : ∀ x ∈ Set.Ioc (0:ℝ) 1, g x ≤ f x
-  four : IntegrableOn (fun x => g x ^ 4) (Set.Ioc 0 1)
 
 theorem Part.int_one (p : Part f g) (h : L2Dens f) : IntegrableOn g (Set.Ioc 0 1) := by
   refine h.int_one.mono' p.meas.aestronglyMeasurable ?_
@@ -60,11 +59,12 @@ theorem Part.rest_le (p : Part f g) (h : L2Dens f) (hk : k < 2^j) :
   nlinarith [sq_nonneg ((g x - c) - (f x - g x))]
 
 /-- **The price of a bin that is cut.** -/
-theorem Part.price_cut (p : Part f g) (h : L2Dens f) (hk : k < 2^j) {s : ℝ} (hs : Real.log n / n = s) (h0 : 0 < s)
+theorem Part.price_cut (p : Part f g) (h : L2Dens f) (i4 : IntegrableOn (fun x => g x ^ 4) (Set.Ioc 0 1))
+    (hk : k < 2^j) {s : ℝ} (hs : Real.log n / n = s) (h0 : 0 < s)
     (hc : price f n (j,k) < rest f (j,k)) : price f n (j,k) ≤
       10 * s^(2/3:ℝ) * wild g (j,k)^(1/3:ℝ) + 4 * mass (fun x => (f x - g x)^2) (j,k) := by
   have i1 := p.int_one h
-  obtain ⟨hr, hw, h1, h2⟩ := rest_ineq_of p.nonneg i1 (p.int_two h) p.four hk
+  obtain ⟨hr, hw, h1, h2⟩ := rest_ineq_of p.nonneg i1 (p.int_two h) i4 hk
   have h3 := p.rest_le h hk
   have hD : 0 ≤ mass (fun x => (f x - g x)^2) (j,k) := setIntegral_nonneg (cell_meas _) fun _ _ => sq_nonneg _
   have hm : 0 ≤ mass g (j,k) := setIntegral_nonneg (cell_meas _) fun x hx => p.nonneg x (cell_sub hk hx)
@@ -99,10 +99,11 @@ theorem Part.price_cut (p : Part f g) (h : L2Dens f) (hk : k < 2^j) {s : ℝ} (h
   linarith
 
 /-- The squared distances of short intervals. -/
-theorem Part.fine (p : Part f g) (h : L2Dens f) (hk : k < 2^j) {d : ℝ} (hd0 : 0 < d) (hd : ((2:ℝ)^j)⁻¹ ≤ d^2) :
+theorem Part.fine (p : Part f g) (h : L2Dens f) (i4 : IntegrableOn (fun x => g x ^ 4) (Set.Ioc 0 1))
+    (hk : k < 2^j) {d : ℝ} (hd0 : 0 < d) (hd : ((2:ℝ)^j)⁻¹ ≤ d^2) :
     rest g (j,k) ≤ d^(2/3:ℝ) * wild g (j,k)^(1/3:ℝ) * (1 + ∫ x in (0:ℝ)..1, f x ^ 2) := by
   have i2 := p.int_two h
-  obtain ⟨hr, hw, -, h2⟩ := rest_ineq_of p.nonneg (p.int_one h) i2 p.four hk
+  obtain ⟨hr, hw, -, h2⟩ := rest_ineq_of p.nonneg (p.int_one h) i2 i4 hk
   have h3 : rest g (j,k) ≤ ∫ x in (0:ℝ)..1, f x ^ 2 := by
     calc _ ≤ mass (fun x => g x ^ 2) (j,k) := sub_le_self _ (by positivity)
       _ ≤ mass (fun x => f x ^ 2) (j,k) := mass_mono i2 h.int_two hk fun x hx =>
@@ -123,7 +124,8 @@ theorem Part.fine (p : Part f g) (h : L2Dens f) (hk : k < 2^j) {d : ℝ} (hd0 : 
         · exact h3.trans h4
 
 /-- **A tree for a split density** f = g + (f-g). -/
-theorem split_tree (h : L2Dens f) (p : Part f g) (hV : ∀ S, Family S → rough (SquareRisk.sq g) S ≤ V) (hn : 2 ≤ n) :
+theorem split_tree (h : L2Dens f) (p : Part f g) (i4 : IntegrableOn (fun x => g x ^ 4) (Set.Ioc 0 1))
+    (hV : ∀ S, Family S → rough (SquareRisk.sq g) S ≤ V) (hn : 2 ≤ n) :
     ∃ T, IsTree n T ∧ cost f n T ≤ 260 * (1 + ∫ x in (0:ℝ)..1, f x ^ 2) * Real.log n *
       ((Real.log n / n)^(2/3:ℝ) * V + (∫ x in (0:ℝ)..1, (f x - g x)^2) + 1/n) := by
   obtain ⟨hL, hs, hs1, hL1, -⟩ := rate_facts hn
@@ -137,13 +139,13 @@ theorem split_tree (h : L2Dens f) (p : Part f g) (hV : ∀ S, Family S → rough
   set r := s^(2/3:ℝ) with hrd
   have hr0 : 0 < r := by positivity
   have hwi {j k : ℕ} (hk : k < 2^j) : 0 ≤ wild g (j,k)^(1/3:ℝ) :=
-    Real.rpow_nonneg (rest_ineq_of p.nonneg (p.int_one h) (p.int_two h) p.four hk).2.1 _
+    Real.rpow_nonneg (rest_ineq_of p.nonneg (p.int_one h) (p.int_two h) i4 hk).2.1 _
   have hDi (i) : 0 ≤ mass (fun x => (f x - g x)^2) i := setIntegral_nonneg (cell_meas _) fun _ _ => sq_nonneg _
   obtain ⟨T, hT, hc⟩ := any_tree h hn
     (a := fun i => 10 * r * wild g i^(1/3:ℝ) + 4 * mass (fun x => (f x - g x)^2) i) (A := 10 * r * V + 4 * D)
     (E := 2 * ((1/(n:ℝ))^(2/3:ℝ) * V * (1+F)) + 2 * D)
     (fun j k hk => add_nonneg (mul_nonneg (by positivity) (hwi hk)) (mul_nonneg (by norm_num) (hDi _)))
-    (fun j k hk => p.price_cut h hk hsd.symm hs)
+    (fun j k hk => p.price_cut h i4 hk hsd.symm hs)
     (fun j => by
       rw [sum_add_distrib, ← mul_sum, ← mul_sum, mass_sum (p.int_diff h)]
       gcongr; exact level_rough hV Subset.rfl)
@@ -151,7 +153,7 @@ theorem split_tree (h : L2Dens f) (p : Part f g) (hV : ∀ S, Family S → rough
       calc _ ≤ ∑ k ∈ range (2^j), (2 * ((1/(n:ℝ))^(2/3:ℝ) * wild g (j,k)^(1/3:ℝ) * (1+F)) +
             2 * mass (fun x => (f x - g x)^2) (j,k)) := sum_le_sum fun k hk => by
               have hk := mem_range.mp hk
-              linarith [p.rest_le h hk, p.fine h hk (by positivity) hj]
+              linarith [p.rest_le h hk, p.fine h i4 hk (by positivity) hj]
         _ ≤ _ := by
           rw [sum_add_distrib, ← mul_sum, ← mul_sum, ← sum_mul, ← mul_sum, mass_sum (p.int_diff h)]
           gcongr; exact level_rough hV Subset.rfl)
