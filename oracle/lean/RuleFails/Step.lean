@@ -20,14 +20,16 @@ def Steps (g : ℝ → ℝ) : Prop := ∀ᵐ x : ℝ, ∀ᶠ y in 𝓝 x, g y = 
 
 theorem steps_Ioc (l r : ℝ) : Steps ((Ioc l r).indicator 1) := by
   filter_upwards [Measure.ae_ne volume l, Measure.ae_ne volume r] with x hl hr
+  have out {z : ℝ} (h : z < l ∨ r < z) : (Ioc l r).indicator (1 : ℝ → ℝ) z = 0 := indicator_of_notMem (fun h' : z ∈ Ioc l r =>
+    h.elim (fun h => absurd h'.1 (not_lt.mpr h.le)) fun h => absurd h'.2 (not_le.mpr h)) _
   rcases lt_or_gt_of_ne hl with h | h
   · filter_upwards [Iio_mem_nhds h] with y hy
-    rw [indicator_of_notMem fun h' => absurd h'.1 (not_lt.mpr h.le), indicator_of_notMem fun h' => absurd h'.1 (not_lt.mpr (le_of_lt hy))]
+    rw [out (.inl h), out (.inl hy)]
   rcases lt_or_gt_of_ne hr with h' | h'
   · filter_upwards [Ioo_mem_nhds h h'] with y hy
-    rw [indicator_of_mem ⟨hy.1, hy.2.le⟩, indicator_of_mem ⟨h, h'.le⟩]; rfl
+    rw [indicator_of_mem (show y ∈ Ioc l r from ⟨hy.1, hy.2.le⟩), indicator_of_mem (show x ∈ Ioc l r from ⟨h, h'.le⟩)]; rfl
   · filter_upwards [Ioi_mem_nhds h'] with y hy
-    rw [indicator_of_notMem fun h => absurd h.2 (not_le.mpr h'), indicator_of_notMem fun h => absurd h.2 (not_le.mpr hy)]
+    rw [out (.inr h'), out (.inr hy)]
 
 theorem steps_add (h : Steps u) (h' : Steps v) : Steps fun x => u x + v x := by
   filter_upwards [h, h'] with x h h'
@@ -100,9 +102,9 @@ theorem sizes (k : ℕ) {a δ : ℝ} (ha : 0 < a) (hδ : 0 < δ) : ∃ L K : ℕ
   have hK : (1:ℝ) ≤ K := by exact_mod_cast k2
   have hK2 : (K:ℝ) ≤ K^2 := by nlinarith
   refine ⟨L, K, h2, k2, k3, ?_, by linarith, ?_⟩
-  · rw [comp_apply, ge_iff_le, div_le_iff₀ (by positivity)] at h1; linarith
+  · rw [comp_apply, div_le_iff₀ (by positivity)] at h1; linarith
   · rw [div_le_iff₀ (by positivity)]
-    rw [ge_iff_le, div_le_iff₀ hδ] at k4; nlinarith
+    rw [div_le_iff₀ hδ] at k4; nlinarith
 
 /-- **One stage.** -/
 theorem step {est : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ} (hm : ∀ n, Measurable (uncurry (est n)))
@@ -136,7 +138,7 @@ theorem step {est : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ} (hm : ∀ n, M
           refine pow_le_pow_left₀ (by positivity) ?_ n
           linarith [Real.add_one_le_exp (2*a^2/(K:ℝ)^3)]
       _ = Real.exp (2*a^2*L) := by
-          rw [← Real.exp_nat_mul, hnd]; push_cast; congr 1; field_simp
+          rw [← Real.exp_natCast_mul, hnd]; push_cast; congr 1; field_simp
       _ ≤ _ := by push_cast; exact s2) (hm n)
   push_cast at hθ
   set t := teeth (K*K^2) a (chosen θ) with ht
@@ -171,14 +173,14 @@ theorem step {est : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ} (hm : ∀ n, M
     refine (teeth_rough hM ha.le hF).trans ?_
     rw [chosen_card, em]
     have h1 : (9*a^2/(K:ℝ)^3)^(1/3:ℝ) ≤ 3*(1/4)^(k+1)/K := by
-      have h4 : ((1/4:ℝ)^(k+1))^3 = a^2 := by rw [had, ← pow_mul, ← pow_mul, mul_comm (k+1) 3, mul_comm (k+1) 2,
-        pow_mul, pow_mul]; norm_num
-      calc _ ≤ ((3*(1/4)^(k+1)/K)^3)^(1/3:ℝ) := by
+      have h4 : ((1/4:ℝ)^(k+1))^3 = a^2 := by
+        rw [had, pow_right_comm, pow_right_comm (1/8:ℝ)]; norm_num
+      calc _ ≤ ((3*(1/4:ℝ)^(k+1)/K)^3)^(1/3:ℝ) := by
             refine Real.rpow_le_rpow (by positivity) ?_ (by norm_num)
             rw [div_pow, mul_pow, h4]
             gcongr; norm_num
         _ = _ := by rw [← Real.rpow_natCast_mul (by positivity)]; norm_num
-    calc _ ≤ 3*K*(3*(1/4)^(k+1)/K) := by gcongr
+    calc _ ≤ 3*(K:ℝ)*(3*(1/4:ℝ)^(k+1)/K) := by gcongr
       _ = _ := by field_simp; norm_num
   · intro f hf hf1 hd
     have mem {u : ℝ} (h : |u - 1| ≤ 1/2) : 0 ≤ u ∧ u ≤ 2 := by
