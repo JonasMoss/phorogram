@@ -7,4 +7,4 @@ Ideas that Jonas wants to look at before deciding whether to pursue them. Nothin
 | Note | Question | State |
 |:--|:--|:--|
 | [Which densities?](which-densities.md) | For which densities does the loss of the best histogram follow $n^{-2/3}J$, and is there a natural largest class? | Limits proved in the next note, the rest sketches and numbers |
-| [Our rule for rough densities](rule-for-rough-densities.md) | Does the rule for bounded variation have the limit $CJ$ for rougher densities? | Yes for $V_p<\infty$, $p>\frac23$. At $p=\frac23$ no rule has it for all densities. Written proofs, not checked by a second agent |
+| [Our rule for rough densities](rule-for-rough-densities.md) | Does the rule for bounded variation have the limit $CJ$ for rougher densities? | Yes for $V_p<\infty$, $p>\frac23$. At $p=\frac23$ no rule has it for all densities. Written proofs, [checked by a second agent](../reviews/rule-for-rough-densities.md) |

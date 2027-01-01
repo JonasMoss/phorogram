@@ -1,6 +1,6 @@
 # Which densities follow the formula?
 
-*Written by an AI agent. No human has read this, and no second agent has checked it. Proofs are sketches unless they say otherwise. Full proofs of the limits and the answers for rules are in [rule-for-rough-densities.md](rule-for-rough-densities.md).*
+*Written by an AI agent. No human has read this. A second AI agent checked statements 1 to 3, the table of $V_p$ and the section on $CJ$, and made small corrections ([review](../reviews/rule-for-rough-densities.md)). It did not check the section on earlier work or the numbers for poles. Proofs are sketches unless they say otherwise. Full proofs of the limits and the answers for rules are in [rule-for-rough-densities.md](rule-for-rough-densities.md).*
 
 The loss of the best histogram is a constant times $J\,n^{-2/3}$, with $J=\int(f|f'|)^{2/3}$ ([entry](../entries/oracle-loss.md)). Our theorems assume $f\in H^1$ or bounded variation. Here we ask for the largest natural class. This page is about the best bins chosen *before* the data, with limit $0.8255\,J$. For the best bins chosen after the data the goal is $CJ$. Densities are on $[0,1]$ and bounded by $M$, unless a pole is mentioned.
 
@@ -27,7 +27,7 @@ over all finite families of disjoint intervals. For smooth $f$ and short bins, $
 
 **1. The rate.** *If $V<\infty$, the best bins before the data have loss at most $2M^{2/3}V\,n^{-2/3}+M/n$.*
 
-*Proof.* Go from left to right and cut as soon as $b_I^2=M/n$. Then $b_I^2=(M/n)^{2/3}b_I^{2/3}$, so the biases add up to at most $(M/n)^{2/3}V$. Each bin has noise at most $M/n=b_I^2$, and the last one adds at most $M/n$. $\square$
+*Proof.* Go from left to right and cut as soon as $b_I^2=M/n$. Then $b_I^2=(M/n)^{2/3}b_I^{2/3}$, so the biases add up to at most $(M/n)^{2/3}V$. The last bin has $b_I^2\le M/n$, so it fits into the same bound. Each bin has noise at most $M/n$. This is $b_I^2$ for all bins but the last, which adds at most $M/n$. $\square$
 
 With $(\bar f_Ib_I)^{2/3}$ in place of $b_I^{2/3}$ the sum approaches $12^{-1/3}J$, and the factor $M^{2/3}$ goes away. This is the version to use for poles.
 
@@ -42,7 +42,7 @@ With $(\bar f_Ib_I)^{2/3}$ in place of $b_I^{2/3}$ the sum approaches $12^{-1/3}
 *Proof.* Let $m(K)$ be the limit, as $\delta\to0$, of the supremum of $\sum b_I^{2/3}$ over families in the interval $K$ with total length at most $\delta$.
 
 * *$m$ is additive.* When $K$ is cut at a point, only the bin over that point is lost, and $b_I^2\le M^2\delta\to0$.
-* *$m$ has no atoms.* Suppose $m\ge c>0$ for every neighbourhood of $x$. Take a family near $x$ with sum above $c/2$. Drop the bin over $x$, which is negligible, and go on closer to $x$. This gives disjoint families with infinite sum, against $V<\infty$.
+* *$m$ has no atoms.* Suppose $m\ge c>0$ for every neighbourhood of $x$. Take a family near $x$ with sum above $c/2$. Drop the at most two bins that contain $x$ or end there, which are negligible, and go on closer to $x$. This gives disjoint families with infinite sum, against $V<\infty$.
 * *$m=0$ where $f$ has bounded variation.* There $b_I\le|I|^{1/2}\operatorname{TV}_I$, so Hölder gives $\sum b_I^{2/3}\le(\sum\operatorname{TV}_I)^{2/3}(\sum|I|)^{1/3}$.
 
 So $m$ is a measure without atoms that lives on a countable set. It is 0. $\square$
@@ -65,13 +65,18 @@ $$V_p=\sup\sum_I\omega_I^{\,p}\,|I|^{1-p}.$$
 On $[0,1]$ the classes grow as $p$ falls, and for $p>\frac23$ condition (A) comes for free. Both are Hölder:
 $$\sum b_I^{2/3}\le\Bigl(\sum\omega_I^{\,p}|I|^{1-p}\Bigr)^{\frac2{3p}}\Bigl(\sum|I|\Bigr)^{1-\frac2{3p}}.$$
 
-So "$V_p<\infty$ for some $p>\frac23$" is a simple class that should be large enough for all practical use. Panel 2 has some examples. For the zigzag with ratio $\rho$, level $k$ adds $4^k2^{-pk}\rho^{(1-p)k}$. This stays bounded for $p\le\frac23$ if $\rho=\frac1{16}$ and for $p\le\frac12$ if $\rho=\frac18$.
+**Why $V_1$ is bounded variation and $V_2$ is $H^1$** (**Paper**), for $f\in L^2[0,1]$ up to null sets. Let $I,I'$ be two neighbours of length $h$ and $U=I\cup I'$. The two halves of $U$ alone give $\omega_U\ge\frac12|\bar f_I-\bar f_{I'}|$. Take equal bins of length $h$, and split the pairs of neighbours into two disjoint families.
+
+* *$p=1$.* The step function of the means has variation at most $2\sum_U\omega_U\le4V_1$. It tends to $f$ in $L^2$ as $h\to0$, so $\operatorname{TV}(f)\le4V_1$ for a version of $f$. Conversely $\omega_I\le\operatorname{TV}_I$, so $V_1\le\operatorname{TV}(f)$.
+* *$p=2$.* Join the means at the midpoints by lines, constant at the two ends. Then $\int g_h'^2=\sum|\bar f_I-\bar f_{I'}|^2/h\le8\sum_U\omega_U^2/|U|\le16V_2$. As $g_h\to f$ in $L^2$, a weak limit gives $f\in H^1$ and $\int f'^2\le16V_2$. Conversely the Poincaré inequality $b_I^2\le\pi^{-2}|I|^2\int_If'^2$ gives $V_2\le\pi^{-2}\int f'^2$. $\square$
+
+So "$V_p<\infty$ for some $p>\frac23$" is a simple class that should be large enough for all practical use. Panel 2 has some examples. For the zigzag with ratio $\rho$, level $k$ adds $4^k2^{-pk}\rho^{(1-p)k}$. This stays bounded for $p\le\frac23$ if $\rho=\frac1{16}$ and for $p\le\frac12$ if $\rho=\frac18$. One family can mix levels, and this matters at the border: for $\rho=\frac1{16}$ we have $V_{2/3}<\infty$, but for $\rho=\frac18$ we have $V_p<\infty$ only for $p<\frac12$ ([review](../reviews/rule-for-rough-densities.md#the-zigzag-at-the-border)).
 
 ## Goal: CJ
 
-* **No minimax theorem is needed for the constant.** No histogram beats the best histogram. So a rule with limit $CJ$ is optimal among histograms at every single density of the class. That is stronger than minimax.
-* **The limit cannot be uniform over a class like $V_p\le v$.** Take a staircase with $n^{1/3}$ steps, which changes with $n$. It has $J=0$ and loss of order $n^{-2/3}$. This already happens for bounded variation. Uniform limits need sets of densities on which the approximation by lines is uniform.
-* **At $p=\frac23$ a rule pays a logarithm in the worst case, the best bins do not.** Put about $(n/\log n)^{1/3}$ spikes of height 1 and width $c\log n/n$ at unknown places. Their $V$ is bounded, and no estimator finds them if $c$ is small. So the worst case over $V\le v$ is at least of order $(\log n/n)^{2/3}$. By 1, the best bins have $n^{-2/3}$ uniformly. For $p>\frac23$ there is room for fewer such spikes, and their loss is of order $(\log n/n)^p$, which is smaller than $n^{-2/3}$.
+* **No minimax theorem is needed for the constant.** No histogram beats the best histogram. So a rule with limit $CJ$ is optimal among histograms, to the order $n^{-2/3}$, at every single density of the class. Where $J=0$ this only says that its loss is $o(n^{-2/3})$, and the best bins can be much better. It is a statement for each density, so it neither contains nor follows from a minimax theorem, which needs uniform bounds.
+* **The limit cannot be uniform over a class like $V_p\le v$.** Take a staircase with $n^{1/3}$ steps, which changes with $n$. It has $J=0$ and loss of order $n^{-2/3}$. This already happens for bounded variation, so for every $p\le1$. For $p>1$ let the slope alternate between $0$ and $2$ on pieces much shorter than $n^{-1/3}$. Then $J$ stays below its value for the line with slope $1$, but the loss is that of the line. Uniform limits need sets of densities on which the approximation by lines is uniform.
+* **At $p=\frac23$ a rule pays a logarithm in the worst case, the best bins do not.** Put about $(n/\log n)^{1/3}$ spikes of height 1 and width $c\log n/n$ at unknown places. Their $V$ is bounded, and no estimator finds them if $c$ is small. So the worst case over $V\le v$ is at least of order $(\log n/n)^{2/3}$. By 1, the best bins have $n^{-2/3}$ uniformly. For $\frac23<p\le1$ there is room for fewer spikes of height 1, and their loss is of order $(\log n/n)^p$, which is smaller than $n^{-2/3}$. This is only an explanation: lower spikes were not ruled out here, so it does not prove a uniform rate for $p>\frac23$.
 * **Largest class.** (A) and $V<\infty$ are sufficient. Whether they are necessary is open. A weaker condition, only on the bins cut in the proof of 1, may be the exact one.
 * **The logarithm also hurts at a single density.** For every rule there is one density with (A) and $J=0$ for which the loss times $n^{2/3}$ is unbounded ([Theorem 3](rule-for-rough-densities.md#5-no-rule-at-the-border)).
 
