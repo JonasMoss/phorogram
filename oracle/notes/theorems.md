@@ -206,7 +206,7 @@ Status: the bound, the law and both asymptotic formulas are in Lean, the moments
 | Continuous on $(0,1)$ with $r$ turning points | at most $r$ free cuts, almost surely for every $n$ | Lean | [free-cuts.md](free-cuts.md) |
 | $1+\kappa\cos(2\pi nx)$, $0<\kappa<\frac12$ | $(m^-,m^+)$ has the law of the uniform density | Lean | same |
 | One $f\le3$ that equals a positive constant on no interval | $\mathbb E(m^+-m^-)\ge C\sqrt n$ for every $C$ and infinitely many $n$ | Lean | [notched-density.md](notched-density.md) |
-| One $f\in C^\infty[0,1]$, close to $1$, constant on no interval | $(m^+-m^-)/\sqrt n\to\infty$ in probability along a sequence of $n$ | [Written](../reviews/free-cuts-theorem8.md), read once more | [free-cuts.md](free-cuts.md), Theorem 8 |
+| One $f\in C^\infty[0,1]$, close to $1$, constant on no interval | $(m^+-m^-)/\sqrt n\to\infty$ in probability along a sequence of $n$ | Lean, `smoothLargeGap` | [smooth-gap-lean.md](smooth-gap-lean.md), also [free-cuts.md](free-cuts.md), Theorem 8 |
 
 ## E. Why a tail condition is needed
 
