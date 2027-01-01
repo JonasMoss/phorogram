@@ -146,7 +146,9 @@ Then $2\log\frac Nl=L+o(1)$, his condition holds for large $L$, and the loss is 
 * For $c>2$ it is $(c/2)^{1-p/2}$ times that (Theorem 1). With $p=\frac23$ and $q=\frac c2$ this is $q^{2/3}$, which is our [law for high prices](../oracle/entries/width-and-price.md#2-the-jump-at-the-critical-price). The exponent $\frac23$ is the one that one derivative gives for step functions.
 * For $c<2$ the risk is of larger order (Theorem 3). For partitions this happens only at half the critical price. In between the order stays, and the loss is $s^2+2/s$ times the least, $s=(2q-1)^{1/3}$. That is 3 just below $q=1$ and grows without bound as $q\to\frac12$. The range is there since a noise bin needs two cuts.
 
-Their result is for the worst signal, ours for one density. Partitions are not subsets of orthogonal variables, so neither implies the other.
+Cavalier and Reiß (2014) [O], [doi](https://doi.org/10.1214/14-EJS889), pp. 433–434, have an explicit penalty for subsets when the noise variance differs between variables. By their own words it is minimax up to a factor 2, so it has no exact constant.
+
+Wu and Zhou's result is for the worst signal, ours for one density. Partitions are not subsets of orthogonal variables, so neither implies the other.
 
 **A formula that misleads for partitions.** Birgé and Massart (2007), (12) and pp. 51–52, define the least penalty by a formula and advise about twice that. For all partitions the formula gives $L$, so twice it is $2L$. But the loss
 diverges only at $\frac12L$. They also say that below the formula the selected dimension is close to the largest (p. 51). For partitions and prices between $\frac12L$ and $L$ that is not so, by our Theorem 2. None of their propositions covers this case.
