@@ -262,7 +262,7 @@ The limit is Theorem C with $p=5$. Its first condition is $r^5(E(r)-C)\to\frac{5
 * *Where the bins are at a fixed $\nu$.* Every nearly best histogram with $\nu n^{1/3}$ bins has the same density of bins,
   given by a formula in $P'$ ([`bins_place`](../lean/Budget/OrderPlace.lean), [note](../notes/bin-budget.md#7-where-the-bins-are-6)).
 
-**Very few bins** (Lean, [`few_knots`](../lean/FewKnots/Main.lean); short: [`few_edges`](../lean/Survey/Edges.lean)). *If $K\to\infty$ and $K/n^{1/3}\to0$, then* $K^2\,\mathbb E L_K\to\frac1{12}I_2^3$, *where* $I_2=\int|f'|^{2/3}$. *The best list of allowed edges with $K$ cells, fixed before the data, has the same limit.* The limit is joint in $n$ and $K$, so this is not a case of Theorem C.
+**Very few bins** (Lean, [`few_knots`](../lean/FewKnots/Main.lean); short: [`few_edges`](../lean/Survey/Edges.lean)). *If $K\to\infty$ and $K/n^{1/3}\to0$, then* $K^2\,\mathbb E L_K\to\frac1{12}I_2^3$, *where* $I_2=\int|f'|^{2/3}$. *The best list of allowed edges with $K$ cells, fixed before the data, has the same limit.* The limit is joint in $n$ and $K$, so this is not a case of Theorem C. Without noise the formula is [known](#earlier-work).
 
 ### 3. Allowed edges fixed before the data
 
@@ -344,7 +344,7 @@ The values of $C$, $c_\varphi$, $c_P$ and the constant $\kappa$ of the [number o
 
 The classical results fix the bins before averaging over samples. For equal bins Freedman and Diaconis (1981), Theorem 1.7, have our limit under our condition, $f$ absolutely continuous with $f$ and $f'$ square integrable. Scott (1979) derives it for two bounded derivatives.
 Kogure (1987) has partitions that vary with $x$, for smoother $f$. Birgé (1989) has $4^{1/3}\ell(x)$ as the best bin width for [$L^1$ loss](../../literature/taut-string.md). The density $|f'|^{2/3}$ for few edges is that of best approximation by step functions.
-Barrow and Smith ([1978](https://doi.org/10.1090/qam/508773)) have it (Theorem 3, p. 302) and the error $\frac1{12}I_2^3$ (Theorem 2, p. 300) for splines of any order $k$ and $f\in C^k[0,1]$. Step functions are $k=1$. For them they refer to earlier work, such as McClure (1975). An oracle for the loss of each sample is common in model selection, see
+Barrow and Smith ([1978](https://doi.org/10.1090/qam/508773)) have it (Theorem 3, p. 302) and the error $\frac1{12}I_2^3$ (Theorem 2, p. 300) for splines of any order $k$ and $f\in C^k[0,1]$. Step functions are $k=1$. For them [Burchard and Hale (1975)](https://doi.org/10.1016/0021-9045%2875%2990084-2) have the error for every absolutely continuous $f$ (Theorem 1.1, p. 129, with $n=1$ and $p=2$ there). An oracle for the loss of each sample is common in model selection, see
 Celisse (2014), Lerasle (2012) and Arlot and Lerasle (2016), over families of polynomial size. Birgé allows all subsets of a grid, and
 bounds the risk without a sharp constant. A [separate check](../../literature/irregular-count/README.md) covers the number of bins.
 
