@@ -39,7 +39,7 @@ theorem cnt_anti (h : e' ≤ e) : ∀ (l : ℕ) (a w : ℝ), cnt f e l a w ≤ c
   | l+1, a, w => Nat.add_le_add (cnt_anti h l _ _) (cnt_anti h l _ _)
 
 /-- **Cutting by the error of the best line.** -/
-theorem tree_cnt (he : 0 ≤ e) (d : ℕ) : ∀ a w : ℝ,
+theorem tree_cnt (d : ℕ) : ∀ a w : ℝ,
     (∀ b, JumpRisk.Good f .leaf b (w / 2 ^ d) e) →
     ∃ T : Tree, T.leaves ≤ 1 + ∑ l ∈ Finset.range d, cnt f e l a w ∧
       JumpRisk.Good f T a w (e * T.leaves) := by
@@ -54,7 +54,7 @@ theorem tree_cnt (he : 0 ≤ e) (d : ℕ) : ∀ a w : ℝ,
     obtain ⟨l, l1, l2⟩ := ih a (w/2) h2
     obtain ⟨r, r1, r2⟩ := ih (a + w/2) (w/2) h2
     refine ⟨.node l r, ?_, _, _, ?_, l2, r2⟩
-    · rw [Finset.sum_range_succ', cnt, if_neg h1]
+    · rw [Finset.sum_range_succ', cnt, ite_eq_right h1]
       simp only [cnt, Finset.sum_add_distrib, Tree.leaves]
       omega
     · simp only [Tree.leaves, Nat.cast_add]; linarith

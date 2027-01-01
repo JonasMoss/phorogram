@@ -77,7 +77,7 @@ theorem levels_zero (h : BDens f M) (hg : Graded f) (hs : ∀ᵐ x ∂unitVol, �
           rw [← e] at this
           nlinarith [one_le_pow₀ (one_le_two (α := ℝ)) (n := t),
             pow_pos (two_pos (α := ℝ)) (K m - t)]
-      exact h1.congr' ((hKt.eventually_ge_atTop t).mono fun m hm => (if_pos hm).symm)
+      exact h1.congr' ((hKt.eventually_ge_atTop t).mono fun m hm => (ite_eq_left hm).symm)
     · filter_upwards [hr1] with m hm t
       have h0 : 0 < r m := one_pos.trans_le hm
       split_ifs with ht
@@ -108,10 +108,10 @@ theorem levels_zero (h : BDens f M) (hg : Graded f) (hs : ∀ᵐ x ∂unitVol, �
     _ = ∑ t ∈ Finset.range d, N m (K m + 1 + t) + ∑ l ∈ Finset.range (K m + 1), N m l := by
         rw [Finset.sum_range_add, add_comm]
     _ ≤ _ := add_le_add (b1.sum_le_tsum _ fun _ _ => hN _) ?_
-  rw [← Finset.sum_range_reflect, tsum_eq_sum (s := Finset.range (K m + 1)) fun t ht => if_neg (by
+  rw [← Finset.sum_range_reflect, tsum_eq_sum (s := Finset.range (K m + 1)) fun t ht => ite_eq_right (by
     simpa using ht)]
   refine (Finset.sum_congr rfl fun t ht => ?_).le
-  rw [if_pos (by simpa [Nat.lt_succ_iff] using ht)]
+  rw [ite_eq_left (by simpa [Nat.lt_succ_iff] using ht)]
   congr 1
 
 /-- **Lemma 2.** For large m = r^3 some tree with at most ε r pieces has error r^(-3) on each. -/
@@ -123,7 +123,7 @@ theorem small_trees (h : BDens f M) (hg : Graded f) (hs : ∀ᵐ x ∂unitVol, �
     hr.eventually_gt_atTop 0] with m h1 h2 h0
   have he : 0 < 1 / r m ^ 3 := by positivity
   obtain ⟨d, hd⟩ := pow_unbounded_of_one_lt (M ^ 2 / (1 / r m ^ 3)) one_lt_two
-  obtain ⟨T, t1, t2⟩ := tree_cnt (f := f) he.le d 0 1 fun b => by
+  obtain ⟨T, t1, t2⟩ := tree_cnt (f := f) d 0 1 fun b => by
     refine ⟨0, 0, ?_⟩
     have hw : (0:ℝ) < 1 / 2 ^ d := by positivity
     have h3 := intervalIntegral.integral_mono_on (a := b) (b := b + 1 / 2 ^ d) (by linarith)
