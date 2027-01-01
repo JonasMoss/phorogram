@@ -419,7 +419,7 @@ The price of the rule above has a logarithm, since it guards against all $n^2$ i
 **The rule.** Let $\lambda\ge2500$ and $K\ge100$. An interval $I$ may be cut if $|I|\ge n^{-2}$ and $N_I\ge K\log n$. Let $\widehat T$ be a tree with the largest
 $$\sum_{I\in T}\Bigl(\hat b_I^2-\lambda\frac{N_I}{n^2|I|}\Bigr).$$
 
-**Theorem 13** (**Paper**, [checked](../reviews/roughness.md#a-constant-price-and-a-floor) by a second AI agent). *For every density $f\in L^2[0,1]$ and every $n\ge2$ this rule has*
+**Theorem 13** (**Lean**, [`flat_tree`](../lean/Survey/FlatPrice.lean)). *For every density $f\in L^2[0,1]$ and every $n\ge2$ this rule has*
 $$\mathbb EL\le5\lambda\min_T\Bigl\{\int_0^1(f-f_T)^2+\frac1n\sum_{I\in T}\bar f_I\Bigr\}+\frac{5\lambda}n+\frac{16}{n^2}\Bigl(1+\int_0^1f^2\Bigr),$$
 *over all trees $T$ whose intervals have $|I|\ge n^{-2}$ and $P(I)\ge\frac{2K\log n}n$.*
 
@@ -453,7 +453,7 @@ $$\sum w_I\le\frac{40}K\sum_Qb_Q(f)^2\le\frac{40}K\int_0^1(f-f_T)^2.$$
 $$\mathbb EX1_\Omega\le320\Bigl(\frac1n+\sum_{I\in T}w_I\Bigr)+128\int_0^1(f-f_T)^2.$$
 With (8) the factors are at most $5+128$, $4\lambda+2+320$ and $320$. All are at most $5\lambda$. $\square$
 
-**Theorem 14 (rates)** (**Paper**, [checked](../reviews/roughness.md#a-constant-price-and-a-floor) by a second AI agent). *Fix $\lambda$ and $K$ as above. The constants $C$ do not depend on $n$.*
+**Theorem 14 (rates)** (parts 1 and 2 **Lean**, [`flat_rate`](../lean/Survey/FlatPrice.lean); parts 3 and 4 **Paper**, [checked](../reviews/roughness.md#a-constant-price-and-a-floor) by a second AI agent). *Fix $\lambda$ and $K$ as above. The constants $C$ do not depend on $n$.*
 
 1. *Let $V=V_{2/3}(f^2)<\infty$. Then $\mathbb EL\le C(1+V)^{3/2}\bigl(\frac{\log n}n\bigr)^{2/3}$ for $n\ge2$, where $C$ depends only on $\lambda$ and $K$.*
 2. *Let $f\ge m>0$ and $V_p(f^2)\le W$ with $p>\frac23$. Then $\mathbb EL\le Cn^{-2/3}$, where $C$ depends only on $\lambda,K,p,m,W$.*

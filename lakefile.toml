@@ -330,6 +330,10 @@ name = "PrunedTree"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "FlatPrice"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "SquareRisk"
 srcDir = "oracle/lean"
 
