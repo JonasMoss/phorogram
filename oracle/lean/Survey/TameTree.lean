@@ -9,12 +9,12 @@ import LineUpper.Consec
 
 The pruned tree of `Survey.pruned_rate` knows nothing about f. Here are bounds for every density f with ∫f² finite.
 
-* If 0 ≤ g ≤ f, the part g is paid by its roughness, the rest by ∫(f-g)². This is Theorem 11 of
-  oracle/entries/roughness.md.
+* If 0 ≤ g ≤ f, the part g is paid by its roughness, the rest by ∫(f-g)².
 * Against any bins that are fixed before the data, chosen with f known, the tree loses a power of log n.
 
 Both are in `every_density`. For tame f the tree has the loss of the best bins after the data up to (log n)^(2/3), also if
-J(f) is infinite, `tame_tree`. This is Theorem 12 with fewer logarithms. Its proof is in `PrunedTree.PlaceSum`. -/
+J(f) is infinite, `tame_tree`. Its proof is in `PrunedTree.PlaceSum`. See "An older price" in section 6 of
+oracle/entries/roughness.md. -/
 
 open MeasureTheory Set Filter FirstOrder
 noncomputable section
@@ -38,7 +38,7 @@ theorem TreeBound.of_cost (hlam : 0 ≤ lam) (h4 : TreeBound lam B) (h : L2Dens 
   rw [cost_eq hT h.mass h2]
   exact Good.absorb_split hn hlam (intervalIntegral.integral_nonneg_of_forall zero_le_one fun _ => sq_nonneg _) hU hc
 
-/-- **Every density, split into two parts** (Theorem 11). -/
+/-- **Every density, split into two parts.** -/
 theorem TreeBound.split (hlam : 0 ≤ lam) (h4 : TreeBound lam B) (h : L2Dens f) {g : ℝ → ℝ} (hg : Measurable g)
     (h01 : ∀ x ∈ Icc (0:ℝ) 1, 0 ≤ g x ∧ g x ≤ f x) (i4 : IntegrableOn (fun x => g x ^ 4) (Ioc 0 1))
     (hr : FiniteRoughness (2/3) fun x => g x ^ 2) {n : ℕ} (hn : 2 ≤ n) :
@@ -119,7 +119,7 @@ theorem TreeBound.bins (hlam : 0 ≤ lam) (h4 : TreeBound lam B) (h : L2Dens f) 
 following mean loss for every density f on [0,1] with ∫f² finite and every n ≥ 2.
 
 * Let 0 ≤ g ≤ f, and let V = V_(2/3)(g²) be finite. Then it is at most
-  (26000 lam + 72) (1 + ∫f²) log n ((log n / n)^(2/3) V + ∫(f-g)² + 1/n). This is Theorem 11.
+  (26000 lam + 72) (1 + ∫f²) log n ((log n / n)^(2/3) V + ∫(f-g)² + 1/n).
 * Let D be any bins. Then it is at most (32000 lam + 72) (1 + ∫f²) log n times the squared distance of f from its
   averages on D, plus log n / n times the sum of these averages.
 
@@ -262,7 +262,7 @@ theorem TreeBound.of_places (hlam : 0 ≤ lam) (h4 : TreeBound lam B) (h : L2Den
         gcongr
     _ = _ := by ring
 
-/-- **Tame densities** (Theorem 12 with the power 2/3). -/
+/-- **Tame densities**, against Mₙ. -/
 theorem TreeBound.tame.{u, v} (hlam : 0 ≤ lam) (h4 : TreeBound lam B) (L : FirstOrder.Language.{u, v}) [L.Structure ℝ]
     (hL : TameBins.OMinimal L) (hf : TameBins.DefinableFun L f) (h0 : ∀ x, 0 ≤ f x)
     (h2 : MemLp f 2 (volume.restrict (Ioc 0 1))) (h1 : ∫ x in (0:ℝ)..1, f x = 1) (hne : ¬ PiecewiseConstant f) :

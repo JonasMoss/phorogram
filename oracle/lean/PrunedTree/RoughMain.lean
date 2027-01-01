@@ -3,7 +3,7 @@ import PrunedTree.Main
 
 /-! # The pruned tree for a density with a rough square
 
-Theorem 10 of `oracle/entries/roughness.md`. Let the sums of b(f²)^(2/3) over disjoint intervals be at most V.
+For `Survey.rough_rate`. Let the sums of b(f²)^(2/3) over disjoint intervals be at most V.
 `rough_tree` has a tree of cost at most 60 (1+V)^(3/2) log n (log n / n)^(2/3). `absorb_rest` leads to the mean loss
 of the pruned tree. -/
 

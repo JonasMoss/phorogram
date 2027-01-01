@@ -205,7 +205,7 @@ The last two rows are the referee's runs. My own run for $nb=512$ gave 0.291 (0.
 
 *The constant $c_1$.* For the uniform density $nb\,\mathbb E\|H_g-f\|^2$ is $0.281$ $(0.007)$ for $nb=80$ and $0.288$ $(0.016)$ for $nb=320$. So $c_1\approx0.29$. For comparison, the pilot itself has $\frac1{2\sqrt\pi}\approx0.282$.
 
-*Choice of the bandwidth.* The pilot's own risk is $\frac1{2\sqrt\pi\,nb}+J(0,0)\,bS$ to first order. This formula is known: it is the case of a Gaussian kernel in [van Eeden (1985)](https://doi.org/10.1007/bf02481114), Theorem 3.1, p. 466, and in [Cline and Hart (1991)](https://doi.org/10.1080/02331889108802286), Theorem 1 with $m=0$, p. 71. They assume a bounded derivative between the jumps and little more. Its best bandwidth is $\beta n^{-1/2}$ with $\beta\approx1.099/\sqrt S$. The histogram then has risk about $0.634\sqrt{S/n}$. With its own best $\beta\approx0.93/\sqrt S$ it has about $0.625\sqrt{S/n}$. The pilot has $0.513\sqrt{S/n}$. So the choice by the pilot's risk costs little. A bandwidth chosen by cross-validation from the same sample is not covered by the proof.
+*Choice of the bandwidth.* The pilot's own risk is $\frac1{2\sqrt\pi\,nb}+J(0,0)\,bS$ to first order. The risk of kernel estimates at jumps is a known topic (van Eeden 1985, Cline and Hart about 1990, van Es 1997). I have not compared this formula with theirs. Its best bandwidth is $\beta n^{-1/2}$ with $\beta\approx1.099/\sqrt S$. The histogram then has risk about $0.634\sqrt{S/n}$. With its own best $\beta\approx0.93/\sqrt S$ it has about $0.625\sqrt{S/n}$. The pilot has $0.513\sqrt{S/n}$. So the choice by the pilot's risk costs little. A bandwidth chosen by cross-validation from the same sample is not covered by the proof.
 
 ## 8. What is open
 

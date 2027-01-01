@@ -7,9 +7,9 @@ import TameRate.Large
 
 /-! # The tree with a constant price and a floor, for tame densities
 
-This is the part of Theorem 14, parts 3 and 4, of `oracle/entries/roughness.md` that is about f alone. Let K > 0. For all
-large n there is a tree whose intervals have length at least n^(-2) and mass at least 2K log n / n, with the following
-cost ∫(f-f_T)² + (1/n) ∑ P(I)/|I|.
+This is the part of Theorem 10, parts 3 and 4, of `oracle/entries/roughness.md` that is about f alone. Let K > 0. For
+all large n there is a tree whose intervals have length at least n^(-2) and mass at least 2K log n / n, with the
+following cost ∫(f-f_T)² + (1/n) ∑ P(I)/|I|.
 
 * At most C (Mₙ + peak(f, log n / n)), if f is tame, in L², and not piecewise constant (`tame_floor`).
 * At most C n^(-2/3), if f is tame and J(f) is finite (`finite_floor`), and C log n / n, if f is piecewise constant.

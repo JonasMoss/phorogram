@@ -16,7 +16,7 @@ open TameRisk (L2Dens)
 
 variable {f : ℝ → ℝ} {n : ℕ}
 
-/-- The rate of Theorem 10 and what is smaller. -/
+/-- The rate of `Survey.rough_rate` and what is smaller. -/
 theorem rate_facts (hn : 2 ≤ n) : 0 < Real.log n ∧ 0 < Real.log n / n ∧ Real.log n / n ≤ 1 ∧
     1 ≤ 3/2 * Real.log n ∧ 1/(n:ℝ) ≤ 9/4 * (Real.log n * (Real.log n / n)^(2/3:ℝ)) := by
   have hn2 : (2:ℝ) ≤ n := by exact_mod_cast hn

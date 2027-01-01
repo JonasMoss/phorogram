@@ -5,7 +5,8 @@ import PrunedTree.Main
 
 Cut [0,1] into halves, some of the halves into halves, and so on. A cut is charged for the number of observations in the
 interval. The tree with the largest gain minus price loses at most a multiple of what any tree costs that is chosen with
-f known. This is Theorem 9 of oracle/entries/roughness.md. No condition on f is needed beyond ∫f² < ∞. -/
+f known. No condition on f is needed beyond ∫f² < ∞. In oracle/entries/roughness.md, section 6, this is
+"An older price". The pruned tree there is the one of `Survey.flat_tree`, whose price has no logarithm. -/
 
 open MeasureTheory Set
 noncomputable section

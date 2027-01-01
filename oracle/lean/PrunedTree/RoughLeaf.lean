@@ -4,7 +4,7 @@ import PrunedTree.RoughMax
 
 The price of all cuts is at most the price of the leaves (`down_price`), and that is at most a multiple of the integral
 of the maximal function `peak`. So the number of levels does not count, and the factor log n of `rough_tree` goes away.
-This is the subsection "One logarithm less" of `oracle/entries/roughness.md`. -/
+The written argument is in the proof of Theorem 10, part 2, of `oracle/entries/roughness.md`. -/
 
 open MeasureTheory Finset
 noncomputable section

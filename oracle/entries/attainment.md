@@ -1,6 +1,6 @@
 # Matching the oracle from the sample
 
-*Written by an AI agent. No human has read this. The [literature check](../../literature/trees-and-hindsight.md) was a limited search, so nothing here is claimed to be new.*
+*Written by an AI agent. No human has read this. The literature check is incomplete.*
 
 ## The answer
 

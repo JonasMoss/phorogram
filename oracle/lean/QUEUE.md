@@ -82,7 +82,7 @@ Cleanup, no new claims. The line counts are of shared lines between the files na
 
 The plan of 1 January 2027 for [How rough may the density be?](../entries/roughness.md), sections 4 and 5. The limits for tame densities are [done](TameRisk/Final.lean). The letter E stands for this entry. These rows are not in the counts above.
 
-The rule is a dyadic tree, pruned with a price that depends on the count. Its definition, Theorem 9 and the proofs are in [section 6](../entries/roughness.md#6-a-histogram-from-the-sample-with-these-rates) of the entry. They need only a tail bound for counts.
+The rule is a dyadic tree, pruned with a price that depends on the count. Its definition, Theorems 9 and 10 and the proofs are in [section 6](../entries/roughness.md#6-a-histogram-from-the-sample-with-these-rates) of the entry. E4 to E6, E9 and E10 were first done for an [older price](../entries/roughness.md#an-older-price) with a factor $\log n$.
 
 | ID | Claim | Size | Lean has | To do |
 |---|---|---|---|---|
@@ -92,12 +92,12 @@ Only E8 is left. Done:
 
 * E1, equal bins at poles: [`tame_equal`](PoleRisk/Tame.lean), [`equal_poles`](Survey/Poles.lean).
 * E2 and E3, the lower bound of Theorem 8 with both exponents, and that poles are in the class: [`class_bound`, `pole_in_class`](Survey/ClassBound.lean).
-* E4, Theorem 9: [`pruned_bound`](PrunedTree/Main.lean), [`pruned_tree`](Survey/PrunedTree.lean).
+* E4, the inequality for the older price: [`pruned_bound`](PrunedTree/Main.lean), [`pruned_tree`](Survey/PrunedTree.lean).
 * E5 and E6, the pruned tree at poles and over the class: [`pruned_rate`, `class_attained`](Survey/ClassRate.lean). At poles the exact powers of $\log n$ are left out.
 * E7, Theorem 5 for every tame density and the three rates at $(1-\beta)x^{-\beta}$: [`best_rate`, `best_poles`](Survey/BestRate.lean). Left out: the order of $M_n$ at a pole $f\sim a|x-p|^{-\beta}$ of another tame density.
-* E9, Theorem 10, and the bound without the factor $\log n$ in front for $p>\frac23$: [`rough_rate`, `rough_classes`](Survey/RoughRate.lean). Left out: the example that compares it with Theorem 8, and that one logarithm is needed for $p=\frac23$.
-* E10, Theorems 11 and 12: [`every_density`, `tame_tree`](Survey/TameTree.lean). Theorem 12 has the power $\frac23$ in place of $\frac53$. `every_density` also compares the pruned tree with any fixed bins.
-* E11, Theorems 13 and 14: [`flat_tree`, `flat_rate`](Survey/FlatPrice.lean) and [`flat_tame`](Survey/FlatTame.lean).
+* E9, the older price for finite $V_{2/3}(f^2)$, and the bound without the factor $\log n$ in front for $p>\frac23$: [`rough_rate`, `rough_classes`](Survey/RoughRate.lean). Left out: the example that compares it with Theorem 8, and that one logarithm is needed for $p=\frac23$.
+* E10, the older price for every $f\in L^2$ and for tame $f$: [`every_density`, `tame_tree`](Survey/TameTree.lean). `every_density` splits $f$ into two parts, and also compares the tree with any fixed bins.
+* E11, Theorems 9 and 10: [`flat_tree`, `flat_rate`](Survey/FlatPrice.lean), [`flat_tame`](Survey/FlatTame.lean) and [`flat_rule`](Survey/FlatRule.lean).
 
 In the survey these are Theorems 8.2 and 8.3, with [`flat_rule`](Survey/FlatRule.lean) for all upper bounds of the pruned tree.
 

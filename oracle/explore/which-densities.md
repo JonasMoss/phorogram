@@ -145,9 +145,9 @@ So if $S\le7w^p$, all intervals together stay below $v$ for a small $a$ that dep
 * Lower, $p\le1$: take a stretch of $\lceil h^{p-1}\rceil$ bins with cells of width $\frac h2$. By (1) a small $a$ works for all $h\le1$, and the bias is $a^2S\ge a^2h^p$.
 * Lower, $1<p\le2$: let $f=1$ outside one bin, and on it let $f-1$ be a triangle and its negative with slopes $\pm L$, $L=\varepsilon h^{-1/p}$. Then $V_p\le\int|f'|^p=\varepsilon^p$, and the bias is $L^2h^3/48$, of order $h^{3-2/p}$.
 
-**The bound $M$ matters for $p\le\frac23$.** Without it no estimator is uniformly consistent. Add a spike of height $aw^{-1/2}$ and width $w$ to the uniform density and rescale. Then $V_p\le v$ for small $a$, and the squared distance to the uniform density is about $a^2$. But no observation shows it if $nw^{1/2}\to0$. For Besov classes this is in [Sart (2021)](https://doi.org/10.1214/21-EJS1856), Proposition 2, p. 3188.
+**The bound $M$ matters for $p\le\frac23$.** Without it no estimator is uniformly consistent. Add a spike of height $aw^{-1/2}$ and width $w$ to the uniform density and rescale. Then $V_p\le v$ for small $a$, and the squared distance to the uniform density is about $a^2$. But no observation shows it if $nw^{1/2}\to0$.
 
-**Earlier work.** For $p\ge1$ the rate $n^{-2/3}$ for all estimators and a slower one for linear estimators are classical (Nemirovski; [Donoho, Johnstone, Kerkyacharian and Picard 1996](https://doi.org/10.1214/aos/1032894451)). For $p<1$ and bounded $f$ there are upper bounds by [Sart (2026)](https://hal.science/hal-05497989), p. 23, over Besov balls. At $p=\frac23$, $\alpha=1$ his is $\log n\,(\log n/n)^{2/3}$, for a class that is larger than ours. The sharp minimax constant is known to us only for $p=2$ (Pinsker), for all estimators.
+**Earlier work.** For $p\ge1$ the rate $n^{-2/3}$ for all estimators and a slower one for linear estimators are classical (Nemirovski; [Donoho, Johnstone, Kerkyacharian and Picard 1996](https://doi.org/10.1214/aos/1032894451)). We have not searched for $p<1$. The sharp minimax constant is known to us only for $p=2$ (Pinsker), for all estimators.
 
 ## Goal: CJ
 
@@ -190,11 +190,11 @@ Brudnyi (2015, p. 8) says the same of the closure of the smooth functions in his
 
 * [Lepski, Mammen and Spokoiny (1997)](https://doi.org/10.1214/aos/1069362731), Theorem 3.1, in white noise: no logarithm in the dense zone, one in the other two. They say that the power of the logarithm is not known to be right at the border.
 * [Donoho, Johnstone, Kerkyacharian and Picard (1996)](https://doi.org/10.1214/aos/1032894451), Theorem 2, for densities: a lower bound with $\frac{\log n}n$ at the border and in the sparse zone.
-* Both assume $p\ge1$, so $p=\frac23$ with $s=1$ is not covered. Sart (2026) covers it from above, see [Minimax rates](#minimax-rates). In our table there is no logarithm for $p<\frac23$, because there $f\le M$. Their statements are about the worst case over a ball. Ours are about each single density.
+* Both assume $p\ge1$, so $p=\frac23$ with $s=1$ is not covered. In our table there is no logarithm for $p<\frac23$, because there $f\le M$. Their statements are about the worst case over a ball. Ours are about each single density.
 
 **The largest class of a rule** is called its *maxiset*. [Cohen, DeVore, Kerkyacharian and Picard (2001)](https://doi.org/10.1006/acha.2000.0333), read on pp. 1–19, and [Kerkyacharian and Picard (2000)](https://doi.org/10.1007/BF02595738), read on pp. 1–9 and 33–35, find it for wavelet thresholding. It is a weak Besov space, if the rate includes the logarithm: $(\log n/n)^{2/3}$ at $s=1$. We ask for the rate without the logarithm and for the exact constant.
 
-**What we have not found** in these papers is the limit $CJ$ with noise, the bins chosen after the data, a rule with this limit, and a single density on which a rule fails (our Theorem 3). A later [search](../entries/roughness.md#earlier-work) did not find them either.
+**What we have not found** in these papers is the limit $CJ$ with noise, the bins chosen after the data, a rule with this limit, and a single density on which a rule fails (our Theorem 3). This is not yet a full literature check.
 
 ## Not the largest class
 
