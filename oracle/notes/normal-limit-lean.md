@@ -262,7 +262,7 @@ The proof for the greatest count is the same. $\blacksquare$
 
 **Open in these files.**
 
-1. **`ArmSmall`.** Everything about critical points, zeros, jumps, poles and infinite ends is in this statement. Proofs on paper are in [tame-variance-soft.md](tame-variance-soft.md) and [tame-cuts.md](tame-cuts.md). Its division into parts for Lean is in `ZoneInterface.lean` (`armSmall_of_parts`).
+1. **`ArmSmall`.** Everything about critical points, zeros, jumps, poles and infinite ends is in this statement. A proof on paper is in [tame-variance-soft.md](tame-variance-soft.md). Its division into parts for Lean is in `ZoneInterface.lean` (`armSmall_of_parts`).
 2. **`FlatCompare`.** This is part B of [flat-rayleigh.md](flat-rayleigh.md).
 
 **A limit of the statement.** `WindowClose` asks that $f$ is convex or concave near the window, because `agree` does. `IsWindow` alone does not give this: with $f\in C^2$ and $f'\ne0$ the sign of $f''$ may change infinitely often. In `Shape` all pieces are convex or concave, so nothing is lost for `NormalLimit`.

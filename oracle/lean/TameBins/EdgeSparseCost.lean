@@ -6,7 +6,8 @@ import Mathlib.Tactic
 /-!
 # The knot in a sparse block: costs
 
-The comparisons of costs for `SparseKnot` (Lemma 8 of `oracle/notes/tame-cuts.md`), in numbers, and the
+The comparisons of costs for `SparseKnot` (Lemma 6 of
+`oracle/notes/tame-variance-soft.md`), in numbers, and the
 tools for lists of knots with the least total price. A bin with `c` observations, the mass `v` and the
 length `h` costs `c (c - 2 v) / h`.
 -/

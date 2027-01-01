@@ -97,7 +97,7 @@ A cut exists with probability $1-Ce^{-cn^{1/6}}$ (`cuts_likely`). By `Normal.exi
 
 ## 6. Arms at ends that are not critical
 
-A shorter way than through [tame-cuts.md](tame-cuts.md). From other files, all proved in Lean:
+From other files, all proved in Lean:
 
 * `Zone.zoneCuts`: cuts in a zone, uniformly over all zones. `Long.noLongBin`: every best core has a knot in a stretch, off an unlikely event. `Envelope.zoneEnvelope`: a bound for the number of bins with a second and a third moment.
 * `Zone.Cell.division`, `Zone.Cell.cell_cases`: a thin arm as a union of cells. `Zone.armThin`: short arms at an end that is not critical are thin, with $\Lambda$ as small as we like.
@@ -175,7 +175,7 @@ $\eta$ is as small as we like. $\square$
 
 ## 8. Critical ends
 
-An end is *critical* if it is infinite or a pole, and $t|f'|/f\to1$ there, where $t$ is the distance to the pole, or $|x|$. This section proves (1) at the critical ends where $\sqrt{|f'|}$ is integrable. An older proof through cells and decoupled units of [tame-cuts.md](tame-cuts.md) is not needed any more. The proof here is for exactly $n$ observations. There is no comparison with Poisson samples.
+An end is *critical* if it is infinite or a pole, and $t|f'|/f\to1$ there, where $t$ is the distance to the pole, or $|x|$. This section proves (1) at the critical ends where $\sqrt{|f'|}$ is integrable. The proof here is for exactly $n$ observations. There is no comparison with Poisson samples.
 
 From other files, all proved in Lean:
 

@@ -2,7 +2,7 @@
 
 *Referee report by an AI agent.*
 
-Object: [tame-cuts.md](../notes/tame-cuts.md), all sections. Compared with: [tame-variance-soft.md](../notes/tame-variance-soft.md) (the *soft note*), report [A](tame-variance-soft-referee-a.md) on its sections 1 to 5 and 8, and report [B](tame-variance-soft-referee-b.md) on sections 6, 7, 9, 10, which was not finished when I read it.
+Object: [tame-cuts.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/tame-cuts.md), all sections. Compared with: [tame-variance-soft.md](../notes/tame-variance-soft.md) (the *soft note*), report [A](tame-variance-soft-referee-a.md) on its sections 1 to 5 and 8, and report [B](tame-variance-soft-referee-b.md) on sections 6, 7, 9, 10, which was not finished when I read it.
 
 ## Verdict
 

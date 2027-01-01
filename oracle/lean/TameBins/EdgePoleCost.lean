@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-!
 # Two or three cuts at a pole
 
-The part without probability of Lemma 7 of `oracle/notes/tame-cuts.md`. A best list has no knot in
+The part without probability of Lemma 7 of `oracle/notes/tame-variance-soft.md`. A best list has no knot in
 `[0,2q]`. Then a bin of height `h` lies over `[0,2q]` (`h = 0` for an infinite bin, or for no bin).
 Make a cut at `q`, one at `0` if the bin goes on to the left for at least `q`, and one at `2q` if it
 goes on to `3q`. All pieces have length at least `q`.
