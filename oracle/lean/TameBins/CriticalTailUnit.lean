@@ -1,6 +1,6 @@
 module
 
-public import TameBins.FewModulus
+public import LineCount.Modulus
 public import LineCount.Mesh
 import Mathlib.Tactic
 
@@ -30,7 +30,7 @@ theorem tail_unit : ∃ C : ℝ, 0 < C ∧ ∀ (φ γ : ℝ → ℝ), Dens φ γ
         (∀ a b, 0 ≤ a → b ≤ 1 → 1/R ≤ b-a →
           ∃ D, Patch (fun _ => True) a b D ∧ k*lossOf φ Y D ≤ W Y + k*(4/R + 1/m^2)) ∧
         ∀ l r, 0 ≤ l → l ≤ r → r ≤ 1 → r-l ≤ 1/R → k*sampleMass Y l r ≤ W Y + 3*k/R := by
-  obtain ⟨C, hC, hmod⟩ := Few.modulus_long
+  obtain ⟨C, hC, hmod⟩ := OracleCount.LineCount.modulus_long
   refine ⟨10+6*C, by positivity, fun φ γ hD h k hk m hm R hR1 hRk => ?_⟩
   have := hD.prob
   have hφ2 := fun x hx => (h.bounds x hx).2

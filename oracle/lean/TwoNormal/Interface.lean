@@ -42,9 +42,9 @@ noncomputable section
 @[expose] public section
 namespace TwoNormal
 open TameBins CantorBins
-open TameBins.FlatPiece (ups line lam smp counts On sl uniformLaw Restricts)
+open TameBins.FlatPiece (ups line lam smp counts On sl Restricts)
 open FreeCuts (Knot below)
-open OracleCount (Batch draw iidLaw)
+open OracleCount (Batch draw iidLaw uniformLaw)
 open OracleCount.CLT (countField)
 
 /-! ## The theorem -/

@@ -21,7 +21,8 @@ noncomputable section
 @[expose] public section
 namespace TwoNormal
 open TameBins CantorBins
-open TameBins.FlatPiece (uniformLaw Restricts)
+open TameBins.FlatPiece (Restricts)
+open OracleCount (uniformLaw)
 namespace Bump
 
 variable {h : ℝ → ℝ} {K n : ℕ} {J : Fin K → Set ℝ} {x : ℝ}

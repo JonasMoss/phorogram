@@ -18,9 +18,8 @@ open scoped Topology
 noncomputable section
 @[expose] public section
 namespace TwoNormal
-open OracleCount (iidLaw)
-open TameBins.FlatPiece (uniformLaw birthdayTail birthdayTail_nonneg tail_tendsto tail_dominated
-  lt_scaled layer)
+open OracleCount (iidLaw uniformLaw birthdayTail birthdayTail_nonneg)
+open TameBins.FlatPiece (tail_tendsto tail_dominated lt_scaled layer)
 
 variable {ι : Type*} {l : Filter ι} {κ : ι → ℕ} {d : ι → ℝ} {D x : ℝ}
 

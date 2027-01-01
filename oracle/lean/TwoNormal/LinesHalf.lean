@@ -1,7 +1,7 @@
 module
 
 public import TwoNormal.Interface
-public import TwoNormal.LinesNear
+public import TameBins.FlatNear
 import Mathlib.Tactic
 
 /-!

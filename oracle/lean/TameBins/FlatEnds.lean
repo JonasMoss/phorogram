@@ -6,7 +6,8 @@ import Mathlib.Tactic
 /-!
 # The chord function near the ends of a flat interval
 
-`f = c` on `[α,β]` almost everywhere. A best core has a chord at `α`, and `wgt` measures how much the
+`f` has the mean `c` between any two places of `D` in `[α,β]` (`Even`), for instance because `f = c`
+on `[α,β]` almost everywhere (`Setup`). A best core has a chord at `α`, and `wgt` measures how much the
 data deviate from their means in the bin that contains `α` (Lemma 4 of `flat-rayleigh.md`). If this is
 at most `e` at both ends, then the chord function is within `4e` of the line through the numbers of
 observations at `α` and `β` (`knot_near`, `line_near`, `bin_near`).
@@ -186,31 +187,49 @@ structure Padded (D : Set ℝ) (s : List Knot) : Prop where
 def Small (f : ℝ → ℝ) (X : Fin n → ℝ) (s : List Knot) (x e : ℝ) : Prop :=
   0 ≤ e ∧ ∀ u v, s = u ++ v → (∀ a ∈ u, a.1 < x) → (∀ b ∈ v, x < b.1) → wgt f n u (at' X x) v ≤ e
 
-theorem Setup.mean (h : Setup f n D X α β c) (h1 : α ≤ p.1) (h2 : p.1 < q.1) (h3 : q.1 ≤ β) :
-    ph f n p q = n * c := by
-  have g := (sub_pos.2 h2).ne'
-  have : ∫ x in p.1..q.1, f x = c * (q.1 - p.1) := by
+/-- Between places of `D` in `[α,β]` the mean of `f` is `c`. The two ends are in `D` and are not
+observations. So `D` may have a hole in `[α,β]`, with
+a bump of integral 0 in it. -/
+structure Even (f : ℝ → ℝ) (n : ℕ) (D : Set ℝ) (X : Fin n → ℝ) (α β c : ℝ) : Prop where
+  lt : α < β
+  mean : ∀ x ∈ D, ∀ y ∈ D, α ≤ x → x < y → y ≤ β → ∫ t in x..y, f t = c * (y - x)
+  left : upto X α = below X α
+  right : upto X β = below X β
+  memα : α ∈ D
+  memβ : β ∈ D
+
+theorem Setup.even (h : Setup f n D X α β c) : Even f n D X α β c where
+  lt := h.lt
+  mean x _ y _ h1 h2 h3 := by
     rw [intervalIntegral.integral_congr_ae (g := fun _ => c)]
     · simp [mul_comm]
-    · filter_upwards [h.const, Measure.ae_ne volume β] with x hx hb hxI
-      rw [uIoc_of_le h2.le] at hxI
-      exact hx ⟨h1.trans_lt hxI.1, lt_of_le_of_ne (hxI.2.trans h3) hb⟩
-  rw [ph, FreeCuts.mean, this]; field_simp
+    · filter_upwards [h.const, Measure.ae_ne volume β] with t ht hb htI
+      rw [uIoc_of_le h2.le] at htI
+      exact ht ⟨h1.trans_lt htI.1, lt_of_le_of_ne (htI.2.trans h3) hb⟩
+  left := h.left
+  right := h.right
+  memα := h.sub ⟨le_rfl, h.lt.le⟩
+  memβ := h.sub ⟨h.lt.le, le_rfl⟩
 
-theorem Setup.eq_left (h : Setup f n D X α β c) (hz : z ∈ knots D X) (e : z.1 = α) :
+theorem Even.mean_eq (h : Even f n D X α β c) (hp : p.1 ∈ D) (hq : q.1 ∈ D) (h1 : α ≤ p.1)
+    (h2 : p.1 < q.1) (h3 : q.1 ≤ β) : ph f n p q = n * c := by
+  have g := (sub_pos.2 h2).ne'
+  rw [ph, FreeCuts.mean, h.mean _ hp _ hq h1 h2 h3]; field_simp
+
+theorem Even.eq_left (h : Even f n D X α β c) (hz : z ∈ knots D X) (e : z.1 = α) :
     z = at' X α := by
   obtain ⟨-, h1, h2⟩ := hz
   rw [e] at h1 h2; rw [h.left] at h2
   exact Prod.ext e (le_antisymm h2 h1)
 
-theorem Setup.eq_right (h : Setup f n D X α β c) (hz : z ∈ knots D X) (e : z.1 = β) :
+theorem Even.eq_right (h : Even f n D X α β c) (hz : z ∈ knots D X) (e : z.1 = β) :
     z = at' X β := by
   obtain ⟨-, h1, h2⟩ := hz
   rw [e] at h1 h2; rw [h.right] at h2
   exact Prod.ext e (le_antisymm h2 h1)
 
 /-- The bin to the left of the first knot in the interval. -/
-theorem left_side (hf : Integrable f) (hn : 0 < n) (hS : Setup f n D X α β c)
+theorem left_side (hf : Integrable f) (hn : 0 < n) (hS : Even f n D X α β c)
     (h : IsBest f D X (u ++ z :: v)) (hP : Padded D (u ++ z :: v)) (hu : ∀ a ∈ u, a.1 < α)
     (h1 : α ≤ z.1) (h2 : z.1 ≤ β) (hs : Small f X (u ++ z :: v) α e) :
     |(below X α : ℝ) - (z.2 - lsl u z * (z.1 - α))| ≤ 2 * e ∧
@@ -223,7 +242,7 @@ theorem left_side (hf : Integrable f) (hn : 0 < n) (hS : Setup f n D X α β c)
     rw [this]; simp [at', e0]
   have hu' : u = [] → ¬ BddBelow D := by
     rintro rfl hb
-    obtain ⟨p, hp, hpx⟩ := hP.low hb α (hS.sub ⟨le_rfl, hS.lt.le⟩)
+    obtain ⟨p, hp, hpx⟩ := hP.low hb α hS.memα
     rcases List.mem_cons.1 hp with rfl | hp
     · linarith
     · have := (List.pairwise_cons.1 g.2.1).1 p hp
@@ -233,12 +252,12 @@ theorem left_side (hf : Integrable f) (hn : 0 < n) (hS : Setup f n D X α β c)
     rcases List.mem_cons.1 hb with rfl | hb
     · exact h1
     · exact h1.trans ((List.pairwise_cons.1 (List.pairwise_append.1 g.2.1).2.1).1 b hb).1
-  obtain ⟨k1, k2⟩ := cut_right hf hn h (at_mem (X := X) (hS.sub ⟨le_rfl, hS.lt.le⟩)) hu h1 hu'
+  obtain ⟨k1, k2⟩ := cut_right hf hn h (at_mem (X := X) hS.memα) hu h1 hu'
     (hs.2 u _ rfl hu hb)
-  rw [hS.mean le_rfl h1 h2] at k2
+  rw [hS.mean_eq hS.memα hz.1 le_rfl h1 h2] at k2
   exact ⟨k1, k2, fun _ => hu'⟩
 
-theorem right_side (hf : Integrable f) (hn : 0 < n) (hS : Setup f n D X α β c)
+theorem right_side (hf : Integrable f) (hn : 0 < n) (hS : Even f n D X α β c)
     (h : IsBest f D X (u ++ z :: v)) (hP : Padded D (u ++ z :: v)) (hv : ∀ b ∈ v, β < b.1)
     (h1 : α ≤ z.1) (h2 : z.1 ≤ β) (hs : Small f X (u ++ z :: v) β e) :
     |(below X β : ℝ) - (z.2 + rsl z v * (β - z.1))| ≤ 2 * e ∧
@@ -252,7 +271,7 @@ theorem right_side (hf : Integrable f) (hn : 0 < n) (hS : Setup f n D X α β c)
     rw [this]; simp [at', e0]
   have hv' : v = [] → ¬ BddAbove D := by
     rintro rfl hb
-    obtain ⟨p, hp, hpx⟩ := hP.high hb β (hS.sub ⟨hS.lt.le, le_rfl⟩)
+    obtain ⟨p, hp, hpx⟩ := hP.high hb β hS.memβ
     rcases List.mem_append.1 hp with hp | hp
     · linarith [(g1 p hp z (by simp)).1]
     · rw [List.mem_singleton.1 hp] at hpx; linarith
@@ -261,14 +280,14 @@ theorem right_side (hf : Integrable f) (hn : 0 < n) (hS : Setup f n D X α β c)
     rcases List.mem_append.1 hb with hb | hb
     · exact (g1 b hb z (by simp)).1.trans h2
     · rw [List.mem_singleton.1 hb]; exact h2
-  obtain ⟨k1, k2⟩ := cut_left hf hn h (at_mem (X := X) (hS.sub ⟨hS.lt.le, le_rfl⟩)) h2 hv hv'
+  obtain ⟨k1, k2⟩ := cut_left hf hn h (at_mem (X := X) hS.memβ) h2 hv hv'
     (hs.2 (u ++ [z]) v (by simp) hb hv)
-  rw [hS.mean h1 h2 le_rfl] at k2
+  rw [hS.mean_eq hz.1 hS.memβ h1 h2 le_rfl] at k2
   exact ⟨k1, k2, fun _ => hv'⟩
 
 /-- **The line through two neighbouring knots in the interval** is within `4e` of the data at both
 ends. -/
-theorem line_near (hf : Integrable f) (hn : 0 < n) (hS : Setup f n D X α β c)
+theorem line_near (hf : Integrable f) (hn : 0 < n) (hS : Even f n D X α β c)
     (h : IsBest f D X (u ++ p :: q :: v)) (hP : Padded D (u ++ p :: q :: v))
     (hu : ∀ a ∈ u, a.1 < α) (hv : ∀ b ∈ v, β < b.1) (h1 : α ≤ p.1) (h2 : q.1 ≤ β)
     (ha : Small f X (u ++ p :: q :: v) α e) (hb : Small f X (u ++ p :: q :: v) β e) :
@@ -278,7 +297,8 @@ theorem line_near (hf : Integrable f) (hn : 0 < n) (hS : Setup f n D X α β c)
   have hpq : p.1 < q.1 :=
     ((List.pairwise_cons.1 (List.pairwise_append.1 g).2.1).1 q (by simp)).1
   have gq := sub_pos.2 hpq
-  have hm := hS.mean h1 hpq h2
+  have hk := (core_iff.1 h.1).2.2.1
+  have hm := hS.mean_eq (hk p (by simp)).1 (hk q (by simp)).1 h1 hpq h2
   have e0 := ha.1
   constructor
   · obtain ⟨k1, k2, k3⟩ := left_side hf hn hS h hP hu h1 (hpq.le.trans h2) ha
@@ -337,7 +357,7 @@ theorem lam_between {x y t d r : ℝ} (hx : |x - lam X α β p.1| ≤ e) (hy : |
   constructor <;> refine le_of_mul_le_mul_left ?_ g <;> nlinarith
 
 /-- **A knot that is alone in the interval** is within `4e` of the line `lam`. -/
-theorem knot_near (hf : Integrable f) (hn : 0 < n) (hS : Setup f n D X α β c)
+theorem knot_near (hf : Integrable f) (hn : 0 < n) (hS : Even f n D X α β c)
     (h : IsBest f D X (u ++ z :: v)) (hP : Padded D (u ++ z :: v))
     (hu : ∀ a ∈ u, a.1 < α) (hv : ∀ b ∈ v, β < b.1) (h1 : α ≤ z.1) (h2 : z.1 ≤ β)
     (ha : Small f X (u ++ z :: v) α e) (hb : Small f X (u ++ z :: v) β e) :

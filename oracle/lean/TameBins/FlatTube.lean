@@ -21,7 +21,7 @@ noncomputable section
 @[expose] public section
 namespace TameBins.FlatPiece
 open OracleCount (draw iidLaw HasEnergyOn DisjointIntervals preState windowJumps before times prim
-  densLaw Dens tubeMass)
+  densLaw Dens tubeMass uniformLaw)
 open OracleCount.SharpCount
 open FreeCuts (below upto)
 

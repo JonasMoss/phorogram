@@ -21,7 +21,7 @@ noncomputable section
 namespace TameBins.FlatPiece
 open FreeCuts (Knot below upto)
 open Gap (knots)
-open OracleCount (iidLaw)
+open OracleCount (iidLaw uniformLaw)
 open Profile.Tails.Cut (dist dist_mono dist_law below_dist uniform_law dev pop dev_sup)
 
 variable {f : ℝ → ℝ} {D : Set ℝ} {n : ℕ} {X : Fin n → ℝ}
