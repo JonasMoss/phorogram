@@ -86,18 +86,17 @@ The rule is a dyadic tree, pruned with a price that depends on the count. Its de
 
 | ID | Claim | Size | Lean has | To do |
 |---|---|---|---|---|
-| E5 | The pruned tree has the rate $M_n$ up to logarithms at $(1-\beta)x^{-\beta}$, without knowing $\beta$ | M | Done with a fixed power of $\log n$: [`pruned_rate`](Survey/ClassRate.lean), [`pole_tree`](PrunedTree/Pole.lean) | Optional: the exact powers of $\log n$ in the entry |
-| E6 | Theorem 8, upper bound | L | Done: [`pruned_rate`, `class_attained`](Survey/ClassRate.lean), [`class_tree`, `class_square`](PrunedTree/ClassTree.lean) | Nothing |
 | E7 | Theorem 5: the order of the best bins is $M_n$. First for $(1-\beta)x^{-\beta}$, then for tame $f$ | L | [`piecesCheap`](TameRisk/Pieces/Cheap.lean), [`lowerInfinite`](TameRisk/Infinite/Main.lean), [`block_limit`](TameRisk/Infinite/Patch.lean) | A bound below on each $(x,2x]$, uniform in $x$ (Lemma 7 of [square](../explore/square.md#5-tame-densities-with-jinfty)) |
 | E8 | Theorem 6: the constants $\kappa$ | XL | | On hold, as other constants |
 
-**Order.** E5 and E6, with E7 beside them. Done:
+**Left:** E7. Done:
 
 * E1, equal bins at poles: [`tame_equal`](PoleRisk/Tame.lean), [`equal_poles`](Survey/Poles.lean).
 * E2 and E3, the lower bound of Theorem 8 with both exponents, and that poles are in the class: [`class_bound`, `pole_in_class`](Survey/ClassBound.lean).
 * E4, Theorem 9: [`pruned_bound`](PrunedTree/Main.lean), [`pruned_tree`](Survey/PrunedTree.lean).
+* E5 and E6, the pruned tree at poles and over the class: [`pruned_rate`, `class_attained`](Survey/ClassRate.lean). At poles the exact powers of $\log n$ are left out.
 
-**In the survey** there would be two statements. *At a pole:* equal bins lose half the exponent, and one rule reaches the exponent of the best bins (E1, E5, E7). *Over a class:* no estimator does better, and the same rule does as well, up to logarithms (E6; the first half is [`class_bound`](Survey/ClassBound.lean)). Each needs the density $(1-\beta)x^{-\beta}$ as its example.
+**In the survey** there would be two statements. *At a pole:* equal bins lose half the exponent, and one rule reaches the exponent of the best bins (E1, E5, E7). *Over a class:* no estimator does better, and the same rule does as well, up to logarithms (done: [`class_bound`](Survey/ClassBound.lean), [`pruned_rate`](Survey/ClassRate.lean)). Each needs the density $(1-\beta)x^{-\beta}$ as its example.
 
 ## Group 1: short and useful for the survey
 
