@@ -36,6 +36,25 @@ The papers that mattered most for what we may call new have been read in their r
 | Kim and Van Ryzin (1975), *Uniform consistency of a histogram density estimator and modal estimation* | [doi](https://doi.org/10.1080/03610917508548363) | Data-based histograms |
 | Mammen and van de Geer (1997), *Locally adaptive regression splines* | [doi](https://doi.org/10.1214/aos/1034276635), free | Splines with chosen knots |
 
+## Exploration: rough densities
+
+For the [note on the largest class](../oracle/explore/which-densities.md). The references are in Paperpile, the PDFs are missing. Checked on 1 January 2027.
+
+| Paper | Link | Why |
+|:--|:--|:--|
+| Burchard (1977), *On the degree of convergence of piecewise polynomial approximation on optimal meshes* | [doi](https://doi.org/10.1090/S0002-9947-1977-0481758-4) | The sequel to Burchard and Hale. Matters most |
+| Cohen, DeVore, Kerkyacharian and Picard (2001), *Maximal spaces with given rate of convergence for thresholding algorithms* | [doi](https://doi.org/10.1006/acha.2000.0333) | Largest class for a given rule |
+| Kerkyacharian and Picard (2000), *Thresholding algorithms, maxisets and well-concentrated bases* | [doi](https://doi.org/10.1007/BF02595738) | The same |
+| Donoho, Johnstone, Kerkyacharian and Picard (1996), *Density estimation by wavelet thresholding* | [doi](https://doi.org/10.1214/aos/1032894451) | Free. The logarithm at the border |
+| Pence and Smith (1982), *Asymptotic properties of best $L_p[0,1]$ approximation by splines* | [doi](https://doi.org/10.1137/0513030) | Exact limits without noise |
+| Brudnyi, *Multivariate functions of bounded $(k,p)$-variation* | [doi](https://doi.org/10.1515/9783110918298.37) | The space $V$ |
+| Brudnyi (2003), *Taylor spaces: approximation space theory approach* | [doi](https://doi.org/10.1142/9789812704450_0009) | The space $V$ |
+| Calderón and Zygmund (1961), *Local properties of solutions of elliptic partial differential equations* | [doi](https://doi.org/10.4064/sm-20-2-181-225) | Slope almost everywhere |
+| Delyon and Juditsky (1996), *On minimax wavelet estimators* | [doi](https://doi.org/10.1006/acha.1996.0017) | Rates at the border |
+| Lepski, Mammen and Spokoiny (1997), *Optimal spatial adaptation to inhomogeneous smoothness* | [doi](https://doi.org/10.1214/aos/1069362731) | Free. Rates for rough functions |
+
+Without a DOI, and not in Paperpile: Brudnyi (1971), *Spaces defined by local approximations*, Trudy Moskov. Mat. Obshch.
+
 ## Third: for the entries on the best partition, freedom and equal bins
 
 The first six matter most.

@@ -1,6 +1,6 @@
 # Our rule for rough densities
 
-*Written by an AI agent. No human has read this. A second AI agent checked every step of the proofs in sections 2 to 5 and the three cited Lean statements, and found no gap after small repairs ([review](../reviews/rule-for-rough-densities.md)). It did not check the plan for Lean in section 7. All results here are **Paper** (written proof) unless marked. Nothing new here is in Lean. The literature was not checked, and nothing is claimed to be new.*
+*Written by an AI agent. No human has read this. A second AI agent checked every step of the proofs in sections 2 to 5 and the three cited Lean statements, and found no gap after small repairs ([review](../reviews/rule-for-rough-densities.md)). It did not check the plan for Lean in section 7. All results here are **Paper** (written proof) unless marked. Nothing new here is in Lean. For earlier work see [which densities](which-densities.md#earlier-work). Nothing is claimed to be new.*
 
 **Question.** Does the [rule for bounded variation](../notes/bounded-variation.md) have the oracle's limit $CJ$ for every density with $V_p<\infty$ for some $p>\frac23$ ([definition](which-densities.md#one-family))?
 
