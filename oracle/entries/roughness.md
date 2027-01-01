@@ -11,7 +11,7 @@ The best histogram has the loss $CJn^{-2/3}$, with $J=\int_0^1(f|f'|)^{2/3}$. Th
 
 One simple rule, a [pruned dyadic tree](#6-a-histogram-from-the-sample-with-these-rates), has the loss $O\bigl((\frac{\log n}n)^{2/3}\bigr)$ for every $f\in\mathcal F$, and uniformly if $V_p(f^2)$ is bounded for one $p>\frac23$. It does not have the constant.
 
-At the pole $x^{-\beta}$ with $\frac14\le\beta<\frac12$ [the same rule](#6-a-histogram-from-the-sample-with-these-rates) still has the rate of the best bins, up to logarithms. Equal bins have [half the exponent](#4-the-rate-for-every-tame-density).
+For every tame density in $L^2$ that is not piecewise constant [the same rule](#every-density-and-the-rate-for-tame-ones) still has the rate of the best bins, up to logarithms, also if $J=\infty$. At a pole $x^{-\beta}$ with $\frac14\le\beta<\frac12$ equal bins have [half the exponent](#4-the-rate-for-every-tame-density).
 
 Bounded variation and $H^1$ are two steps on this scale, with $p=1$ and $p=2$. So the theorem has no list of cases.
 
@@ -221,7 +221,7 @@ So $J=\infty$ needs $f\notin L^2$ or infinite variation. Since $\int f^2\le\sup 
 $$n^{-(1+2b)/(1+a+2b)}.$$
 For $b=0$ this is the order of $M_n$, for example $n^{-1/2}$ for $\sin\frac1x$. For $b>0$ the order of $M_n$ is $n^{-1/(1+a-b)}$, which is larger. So Theorem 5 should fail for such waves. Perhaps one formula covers poles and waves, with the variance of $f$ over a natural length in place of $f^2$.
 
-**From the sample alone** a histogram can have this rate up to powers of $\log n$, at least at $(1-\beta)x^{-\beta}$ ([section 6](#6-a-histogram-from-the-sample-with-these-rates)).
+**From the sample alone** a histogram can have this rate up to powers of $\log n$, for every $f$ as in Theorem 5 that is in $L^2$ ([Theorem 12](#every-density-and-the-rate-for-tame-ones)).
 
 ### 5. The worst case over a class
 
@@ -349,15 +349,15 @@ The constant grows like $(p-\frac23)^{-1}$. For $p=\frac23$ the integral can div
 
 If $V_{2/3}(f^2)=\infty$, split off the part of $f$ that is too rough and pay for it with its square.
 
-**Theorem 11** (**Paper**, nobody has checked it). *Let $\lambda\ge6\cdot10^4$. There is $C$, which depends only on $\lambda$, such that for every density $f\in L^2[0,1]$ and every $n\ge2$ the pruned tree has*
+**Theorem 11** (**Paper**, [checked](../reviews/roughness.md#every-density-and-the-rate-for-tame-ones) by a second AI agent). *Let $\lambda\ge6\cdot10^4$. There is $C$, which depends only on $\lambda$, such that for every density $f\in L^2[0,1]$ and every $n\ge2$ the pruned tree has*
 $$\mathbb EL\le C\Bigl(1+\int_0^1f^2\Bigr)\log n\ \Bigl(\inf_{0\le f_1\le f}\Bigl\{\Bigl(\frac{\log n}n\Bigr)^{2/3}V_{2/3}(f_1^2)+\int_0^1(f-f_1)^2\Bigr\}+\frac1n\Bigr).$$
 
-The rule does not know the best $f_1$. With $f_1=f$ this is Theorem 10 again, with a worse constant.
+The infimum is over measurable $f_1$. It is finite, since $f_1=0$ has $V_{2/3}=0$. The rule does not know the best $f_1$. With $f_1=f$ this is Theorem 10 with $(1+V)^{5/2}$ in place of $(1+V)^{3/2}$, since $\int f^2\le1+V^{3/2}$.
 
 *Proof.* Fix $f_1$ with $V_1=V_{2/3}(f_1^2)<\infty$. Put $f_2=f-f_1$, $D=\int f_2^2$, $t^2=\frac{\log n}n$, and for the averages $\bar f_{1,I}$ and $\bar f_{2,I}$ on $I$
 $$u_I=t^2\bar f_{1,I}+\frac{t^4}{|I|}.$$
 
-* *The tree.* Go down from $[0,1]$. Cut $I$ if it may be cut and $b_I(f_1)^2>u_I$. This gives a tree $T$. The bound (6) uses only that the function is not negative. So $u_I\le2t^{4/3}b_I(f_1^2)^{2/3}$ for $I\in T$, and $\sum_{I\in T}u_I\le10\,t^{4/3}V_1\log n$, since there are at most $5\log n$ levels.
+* *The tree.* Go down from $[0,1]$. Cut $I$ if it may be cut and $b_I(f_1)^2>u_I$. This gives a tree $T$. The bound (6) and the two inequalities before it use only that the function is not negative, not that its integral is $1$. So $u_I\le2t^{4/3}b_I(f_1^2)^{2/3}$ for $I\in T$, and $\sum_{I\in T}u_I\le10\,t^{4/3}V_1\log n$, since there are at most $5\log n$ levels.
 * *Price.* By the Cauchy-Schwarz inequality
 $$t^2\bar f_{2,I}\le\frac{t^2}{|I|^{1/2}}\Bigl(\int_If_2^2\Bigr)^{1/2}\le\frac{t^4}{|I|}+\int_If_2^2.$$
 So $v_I\le2u_I+\int_If_2^2$. The intervals of one level are disjoint, so $\sum_{I\in T}v_I\le2\sum_{I\in T}u_I+5D\log n$.
@@ -365,12 +365,14 @@ So $v_I\le2u_I+\int_If_2^2$. The intervals of one level are disjoint, so $\sum_{
     * Leaves that may be cut have $b_Q(f_1)^2\le u_Q$. Together this is at most $4\sum_{I\in T}u_I$, or at most $t^2+t^4$ if $T$ is empty.
     * The other leaves have $|Q|<n^{-2}$. Their sum $S$ is at most $n^{-1}V_1^{3/2}$, and also at most $\int f_1^2\le\int f^2$. So $S\le(n^{-1}V_1^{3/2})^{2/3}(\int f^2)^{1/3}=n^{-2/3}V_1(\int f^2)^{1/3}$.
 
-Now use Theorem 9. Its last term is at most $32n^{-4}(1+\int f^2)$, and $t^2+t^4\le2t^2=\frac{2\log n}n$. $\square$
+Now use Theorem 9. Its last term is at most $32n^{-4}(1+\int f^2)$, and $t^2+t^4\le2t^2=\frac{2\log n}n$. In $S$ we have $(\int f^2)^{1/3}\le\int f^2$, as $\int f^2\ge1$, and $n^{-2/3}\le2t^{4/3}\log n$ for $n\ge2$. $\square$
 
-**Theorem 12 (tame densities)** (**Paper**, nobody has checked it). *Let $\lambda\ge6\cdot10^4$, and let $f\in L^2$ be a tame density on $[0,1]$, not piecewise constant. There is $C$, which depends on $f$ and $\lambda$, such that for large $n$ the pruned tree has*
+**Theorem 12 (tame densities)** (**Paper**, [checked](../reviews/roughness.md#every-density-and-the-rate-for-tame-ones) by a second AI agent). *Let $\lambda\ge6\cdot10^4$, and let $f\in L^2$ be a tame density on $[0,1]$, not piecewise constant. There is $C$, which depends on $f$ and $\lambda$, such that for large $n$ the pruned tree has*
 $$\mathbb EL\le C(\log n)^{5/3}M_n.$$
 
-So up to logarithms one rule has the loss of the best bins for every tame density, also if $J=\infty$ ([Theorem 5](#4-the-rate-for-every-tame-density)).
+So up to logarithms one rule has the loss of the best bins for every tame density, also if $J=\infty$ ([Theorem 5](#4-the-rate-for-every-tame-density)). With another $C$ the bound holds for every $n\ge2$: for each $n$ the left side is finite by Theorem 9, and $M_n>0$.
+
+Tameness is used only to cut $[0,1]$ into the pieces below.
 
 *Proof.* Put $g=f^2$ and $m=\min\{g,t^{4/3}|g'|^{2/3}\}$. Since $|g'|=2f|f'|$, we have $\int m\le(2\log n)^{2/3}M_n$ for $n\ge2$. As $f$ is not piecewise constant, $f$ and $|f'|$ lie between positive constants on some interval. So $M_n\ge cn^{-2/3}$ for large $n$. By Theorem 11 it is enough to find $f_1$ with
 $$t^{4/3}V_{2/3}(f_1^2)+\int(f-f_1)^2\le C\Bigl(t^{4/3}+\int m\Bigr).\tag{7}$$
@@ -378,16 +380,39 @@ $$t^{4/3}V_{2/3}(f_1^2)+\int(f-f_1)^2\le C\Bigl(t^{4/3}+\int m\Bigr).\tag{7}$$
 * *Pieces.* Cut $[0,1]$ into finitely many intervals on which $f$, $|g'|$ and $|(1/f)'|$ are monotone, or $f=0$. Do this so that $f$ is bounded on each of them, except on the *pole pieces*. There $f\to\infty$ at one end.
 * *The crossover.* Take a pole piece, and let $x$ be the distance to its pole. Where $f>0$,
 $$g\le t^{4/3}|g'|^{2/3}\iff|(1/f)'|\ge\frac1{2t^2}.$$
-    As $x\to0$, $|(1/f)'|$ has a limit, since it is monotone. The limit is $\infty$: else $1/f\le Cx$ near the pole, and $f\notin L^2$. So $|(1/f)'|$ falls in $x$, and for large $n$ there is $x_n$ in the piece such that $m=g$ for $x<x_n$ and $m=t^{4/3}|g'|^{2/3}$ for $x>x_n$. Also $x_n\to0$.
-* *The choice.* Let $f_1=f(x_n)$ for $x<x_n$ on each pole piece, and $f_1=f$ elsewhere. Then $\int(f-f_1)^2\le\int m$.
+    As $x\to0$, $|(1/f)'|$ has a limit, since it is monotone. The limit is $\infty$: else $1/f\le Cx$ near the pole, and $f\notin L^2$. So $|(1/f)'|$ falls in $x$, and for large $n$ there is $x_n$ in the piece such that $m=g$ for $x<x_n$ and $m=t^{4/3}|g'|^{2/3}$ for $x>x_n$. If the two terms are equal on an interval, take its right end. Also $x_n\to0$, since $|(1/f)'|$ is finite at each $x>0$ in the piece and $t\to0$. So $2x_n$ is in the piece for large $n$.
+* *The choice.* Let $f_1=f(x_n)$ for $x<x_n$ on each pole piece, and $f_1=f$ elsewhere. Since $f$ falls in $x$ there, $f_1\le f$, and $f_1$ is bounded. Also $\int(f-f_1)^2\le\int m$, since $(f-f_1)^2\le g=m$ for $x<x_n$.
 * *Roughness of $f_1^2$.* Put $g_1=f_1^2$, and cut each pole piece at $x_n$ too. The number $K$ of pieces does not depend on $n$. On each piece $g_1$ and $|g_1'|$ are monotone. So by the proof of [Theorem 4](#3-densities-given-by-a-formula) $b_I(g_1)^{2/3}\le\int_I|g_1'|^{2/3}$ for every $I$ inside a piece. At most $K$ intervals of a family contain a cut inside, and each of them has $b_I(g_1)^{2/3}\le(\int g_1^2)^{1/3}$. So
 $$V_{2/3}(g_1)\le\int_0^1|g_1'|^{2/3}+K\Bigl(\int_0^1g_1^2\Bigr)^{1/3}.$$
 * *The first term.* On the pieces where $f$ is bounded $\int|g'|^{2/3}$ is finite, by Hölder's inequality. On the pole pieces $t^{4/3}|g_1'|^{2/3}\le m$. So $t^{4/3}\int|g_1'|^{2/3}\le Ct^{4/3}+\int m$.
 * *The second term.* It is at most a constant times $1+\int|g_1'|^{2/3}$:
-    * On a piece $P$ with $x>x_n$, or with $f$ bounded, $\int_Pg_1^2=b_P(g_1)^2+\frac1{|P|}\bigl(\int_Pg_1\bigr)^2$. Here $b_P(g_1)^2\le\bigl(\int_P|g_1'|^{2/3}\bigr)^3$, $\int g_1\le\int f^2$, and $|P|$ stays away from $0$.
+    * On a piece $P$ with $x>x_n$, or with $f$ bounded, $\int_Pg_1^2=b_P(g_1)^2+\frac1{|P|}\bigl(\int_Pg_1\bigr)^2$. Here $b_P(g_1)^2\le\bigl(\int_P|g_1'|^{2/3}\bigr)^3$, $\int g_1\le\int f^2$, and $|P|$ stays away from $0$, since $x_n\to0$.
     * On $x<x_n$ the integral is $x_ng(x_n)^2$. As $(1/f)'$ falls in $x$ and $1/f\to0$ at the pole, $1/f$ is concave, and $\frac1{f(2x_n)}\le\frac2{f(x_n)}$. So $g\ge\frac14g(x_n)$ on $(x_n,2x_n)$, and $x_ng(x_n)^2\le16\int_{x_n}^{2x_n}g^2$. This is a part of the integral just treated.
 
 This gives (7). $\square$
+
+#### Fewer logarithms for tame densities
+
+**In Theorem 12 the power $\frac53$ can be $\frac23$** (**Paper**, [checked](../reviews/roughness.md#fewer-logarithms-for-tame-densities) by a second AI agent). *For $\lambda$ and $f$ as in Theorem 12 there is $C$, which depends on $f$ and $\lambda$, such that for large $n$ the pruned tree has $\mathbb EL\le C(\log n)^{2/3}M_n$.*
+
+*Proof.* Take $f_1$ from the proof of Theorem 12 and the tree $T$ from the proof of Theorem 11. Write $a\lesssim b$ if $a\le Cb$, where $C$ does not depend on $n$. Put $B=t^{4/3}+\int m$. We know $t^{4/3}V_1+D\lesssim B$, and $B\lesssim(\log n)^{2/3}M_n$. So it is enough that price and bias are $\lesssim B$. If $T$ is empty, this is clear. Otherwise every leaf $Q$ is a half of some $I_Q\in T$. Let
+$$A=t^2\sum_Q\bar f_{1,I_Q}.$$
+
+* *Only $A$ is left.* As in [One logarithm less](#one-logarithm-less), $\sum_{I\in T}\frac{t^4}{|I|}\le2t^{4/3}V_1$. So $\sum_Q\frac{t^4}{|Q|}\le8t^{4/3}V_1$. The price is fair, so $\sum_{I\in T}t^2\bar f_I\le\sum_Qt^2\bar f_Q$. Here $\bar f_{1,Q}\le2\bar f_{1,I_Q}$, and $t^2\bar f_{2,Q}\le\frac{t^4}{|Q|}+\int_Qf_2^2$. So the price is at most $2A+10t^{4/3}V_1+D$. The bias is at most $2D+2S+2\sum_Qu_Q$, with $S$ as before and $\sum_Qu_Q\le2A+8t^{4/3}V_1$.
+* *Far intervals.* Let $E$ be the set of the ends of all pieces, also of the cuts at $x_n$. Call $I$ *far* if its distance to $E$ is at least $|I|$. Then $I$ is inside a piece $P$. Put $\varphi=|g_1'|^{2/3}$. It is monotone on $P$, so let it fall with the distance $y$ to one end of $P$. Let $y_I\ge|I|$ be the smallest distance in $I$. Then $b_I(g_1)^2\le|I|^3\varphi(y_I)^3$, and by (6)
+$$t^2\bar f_{1,I}\le t^{4/3}|I|\varphi(y_I)=2t^{4/3}|Q|\varphi(y_I)\qquad(I=I_Q\text{ far}).$$
+    For $s>0$ let $\{\varphi>s\}$ on $P$ have length $z$. Look at the leaves with $\varphi(y_{I_Q})>s$. Those with $I_Q$ inside $\{\varphi>s\}$ have together at most the length $z$. For the others $I_Q$ contains the point at distance $z$. So these $I_Q$ are nested, and the largest has length at most its $y_I\le z$. Together this is at most $2z$. Integrate over $s$: $\sum_Q|Q|\varphi(y_{I_Q})\le2\int_P\varphi$. So the far intervals add at most $4t^{4/3}\int_0^1\varphi\lesssim B$ to $A$.
+* *Near intervals away from poles.* Each level has a bounded number of intervals that are not far. Fix a small $\delta$. Those with $|I|>\delta$ add $\lesssim t^2$. Those with $|I|\le\delta$ near a point of $E$ that does not belong to a pole have $\bar f_{1,I}\lesssim1$. There are $O(\log n)$ levels, so they add $\lesssim t^2\log n\lesssim t^{4/3}$.
+* *Near intervals at a pole.* Here $E$ has the pole and the point $x_s$ on each side $s$ with a pole. Let $f_s(x)$ be $f$ at distance $x$ on side $s$, and $H_s=f_s(x_s)$. Let $\beta_s\le\frac12$ be its order, the limit of $x|f_s'|/f_s$. For $x\le h\le\delta$ we have $f_s(x)\le(h/x)^{3/4}f_s(h)$. Let $|I|=h\le\delta$. If $h\ge\frac14x_s$, then the part of $I$ on side $s$ is within $6h$ of the pole, so $\int f_1$ over it is at most $9hf_s(h)$. If $h<\frac14x_s$, use $f_1\le H_s$. So in both cases
+$$\frac1h\int_{I\cap s}f_1\lesssim\min\{f_s(h),H_s\}.$$
+    A side without a pole is as in the step before. It remains to sum this over the levels.
+    * *If $\beta_s=0$,* then $f_s(h)\lesssim h^{-1/8}\le n^{1/4}$. All levels together give $\lesssim t^2n^{1/4}\log n\lesssim t^{4/3}$.
+    * *If $\beta_s>0$,* then $f_s(2h)\le2^{-\beta_s/2}f_s(h)$, so the levels with $h\ge x_s$ give $\lesssim t^2H_s$. The other levels give $\lesssim t^2H_s$ each, and we must count them. Let $H$ be the sum of $n^{1/4}$ and the $H_s$ of the sides of this pole with $\beta_s>0$. A side of order $0$ has $\int_{I\cap s}f_1^2\lesssim h^{3/4}\le hn^{1/2}$. So $\frac{t^4}h<b_I(f_1)^2\lesssim hH^2$, and $h\ge ct^2/H$. On the other hand $\frac1{H_s}\ge\frac{x_s}{2t^2}$, since $(1/f_s)'\ge\frac1{2t^2}$ up to $x_s$. So $x_s\le2t^2/H_s$, and there are at most $C+\log_2\frac H{H_s}$ of these levels. They give $\lesssim t^2H$.
+    * *The size of $t^2H$.* If $\beta_s>0$, then just above $x_s$ we have $|f_s'|\le\frac{f_s^2}{2t^2}$ and $x|f_s'|\ge\frac{\beta_s}2f_s$. So $x_sH_s\ge\beta_st^2$, and $t^2H_s\le\frac1{\beta_s}x_sH_s^2\le\frac1{\beta_s}\int m$. Also $t^2n^{1/4}\lesssim t^{4/3}$. So $t^2H\lesssim B$.
+
+So $A\lesssim B$. $\square$
+
+The first step also shows that in Theorem 11 the factor $\log n$ is not needed in front of $\int(f-f_1)^2$.
 
 ### 7. Is this the largest class?
 
@@ -413,7 +438,7 @@ Very slow. The theorem says nothing useful about sample sizes of interest at a s
 ## Open
 
 1. A rule for the tame densities with $J<\infty$ outside of $\mathcal F$, such as $x^{-1/4}/\log\frac1x$.
-2. The pruned tree has the rate $M_n$ up to logarithms for every tame density in $L^2$ (Theorem 12). Is there a rule without the logarithms? Can it have the constant $\kappa$? Far from the pole the sample shows $a$ and $\beta$. But it shows the place of an interior pole only to within the width of the bins that matter. So the constant may be out of reach there.
+2. The pruned tree has the rate $M_n$ up to logarithms for every tame density in $L^2$ that is not piecewise constant ([Theorem 12](#every-density-and-the-rate-for-tame-ones)). Is there a rule without the logarithms? Can it have the constant $\kappa$? Far from the pole the sample shows $a$ and $\beta$. But it shows the place of an interior pole only to within the width of the bins that matter. So the constant may be out of reach there.
 3. One formula for the rate at poles and at waves.
 4. The exact class for the best bins after the data, and for unbounded densities.
 5. Densities on the whole line with poles. For [bounded variation](attainment.md#5-tails-and-jumps) the limit holds there without a condition on the tails.
