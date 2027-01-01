@@ -324,21 +324,11 @@ noise bin. Just above, none does.
 
 *Why three.* Just below $\Lambda$ the sum is that of section 2, with noise $\Lambda$ per bin in place of $1$. The bins are $(6\Lambda)^{1/3}$ natural lengths long, and the loss is one third bias and two thirds noise. Just above $\Lambda$ the bins are as long, but the noise is gone. Only the third that is bias is left.
 
-Every fixed price, such as AIC's, is too low in the end. The price of BIC grows. With cuts at the observations, which the theorem does not cover, and $n$ from $10^3$ to $10^5$ it lost $4.5$ to $7.1$ for our density, in units of $n^{-2/3}J$. A rule for equal bins lost about $1$. At a sharp peak, $0.9+10e^{-100x}$, BIC had $2.2$ to $2.9$ and equal bins $5.6$ to $6.0$ (**Simulation**,
-[table](entries/width-and-price.md#6-usual-penalties)).
+Every fixed price, such as AIC's, is too low in the end. The price of BIC grows, and how it does is in a [table](entries/width-and-price.md#6-usual-penalties).
 
-**Choosing a number of bins is not another way out.** One can fit with each number of bins $k$, and then choose $k$. At widths of order $n^{-1/3}$ this is the same as a price, as the dots in the picture above suggest.
+**Choosing a number of bins is not another way out.** One can fit with each number of bins $k$, and then choose $k$. At widths of order $n^{-1/3}$ every number of bins below the largest possible gives the same limiting loss as some price, and the best number the same as the best price (**Lean**, [`number_price`](lean/Survey/NumberPrice.lean), with its [conditions](entries/bin-number.md#6-a-number-of-bins-is-a-price-per-bin)).
 
-**Theorem 5.3 (a number is a price)** (**Lean**, [`number_price`](lean/Survey/NumberPrice.lean)). *Let $f$ be a positive $C^1$ density on $[0,1]$ that is not uniform, and $n^{1/3}w\to c>0$.
-For each $k\le1/w$ let $H_k$ be a measurable least squares fit with $k$ bins of width at least $w$. Let its score $T_k$ be within $\tau\ge0$ of the least, with $nw\tau\to0$, and let $L_k$ be its loss. There is a function $D$ on the real line, which depends on $f$ and $c$ only, such that:*
-
-* *Every $z\in(0,1)$ has a price $p$: if $kw\to z$, then $nw\,\mathbb EL_k\to D(p)$. Every real $p$ is the price of some $z\in(0,1]$.*
-* *If $\hat k$ minimizes $T_k+\frac pnk$, measurably, for a fixed $p\ne0$, then $nw\,\mathbb EL_{\hat k}\to D(p)$.*
-* *$nw\,\mathbb E\min_kL_k\to\inf_pD(p)$.*
-
-*Idea.* The best fit at a price is also the best fit with its own number of bins. Conversely, one can change the price stretch by stretch until the number is the wanted one. A negative price is a reward for bins.
-
-Let $f$ be as in the theorem. A hold-out sample finds a $k$ as good as the best one, to first order. But if $w$ is much smaller than $n^{-1/3}$, the best $k$ itself loses to
+Let $f$ be a positive $C^1$ density on $[0,1]$ that is not uniform. A hold-out sample finds a $k$ as good as the best one, to first order. But if $w$ is much smaller than $n^{-1/3}$, the best $k$ itself loses to
 $\lfloor n^{1/3}\rfloor$ equal bins by a factor that tends to infinity. Both are **Lean** under conditions on [$w$](entries/bin-number.md#setting), on $\tau$ and on the [hold-out sample](entries/bin-number.md#without-a-smooth-estimate) ([`held_out_matches`](lean/Survey/BinNumber.lean), [`hindsight_beaten`](lean/Survey/BinNumber.lean)).
 
 ### Fewer cuts on offer
@@ -346,7 +336,7 @@ $\lfloor n^{1/3}\rfloor$ equal bins by a factor that tends to infinity. Both are
 CART makes the cut that improves the fit most, goes on in both parts, and then *prunes*, that is, undoes cuts that were not worth it. Cuts lie midway between observations. Growth stops at a *least size* $h=\max(w,m/n)$: every bin must have width
 at least $w$ and at least $m\ge1$ observations.
 
-**Theorem 5.4 (CART)** (**Lean**, [`rate_iff`](lean/Survey/Trees.lean) and [`small_floor`](lean/Survey/Trees.lean)). *Let $f$ be a positive $C^1$ density on $[0,1]$ that is not uniform. Grow with least squares or with likelihood, and let $h\le1$. The best pruning, chosen with $f$ known, has mean loss $O(n^{-2/3})$ if and
+**Theorem 5.3 (CART)** (**Lean**, [`rate_iff`](lean/Survey/Trees.lean) and [`small_floor`](lean/Survey/Trees.lean)). *Let $f$ be a positive $C^1$ density on $[0,1]$ that is not uniform. Grow with least squares or with likelihood, and let $h\le1$. The best pruning, chosen with $f$ known, has mean loss $O(n^{-2/3})$ if and
 only if, for all large $n$, $h$ lies between two fixed positive multiples of $n^{-1/3}$. If $n^{1/3}h\to0$, there is $c_f>0$ such that, with probability tending to one, every pruning has loss at least*
 $$
 c_f\,(\log\log M)^{2/3}\,n^{-2/3},\qquad M=\min\bigl(n^{1/3},1/(n^{1/3}h)\bigr).
@@ -372,7 +362,7 @@ A staircase that only goes up costs the same with ten steps as with a thousand. 
 
 *A simulated sample with $n=200$ and $\varepsilon=0.06$, from a density with two peaks. The histogram has the bins of the string and the usual heights. At peaks, dips and ends these differ from the slope of the string.*
 
-**Theorem 5.5 (taut string)** (**Lean**, [`string_risk`](lean/Survey/TautString.lean), [`string_constant`](lean/Survey/TautString.lean), [`string_rule`](lean/Survey/TautString.lean)). *Let $f\in H^1[0,1]$ be a density, and let $[0,1]$ be a finite union of intervals on which $f$ is monotone. Let $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. The histogram $H$ with the
+**Theorem 5.4 (taut string)** (**Lean**, [`string_risk`](lean/Survey/TautString.lean), [`string_constant`](lean/Survey/TautString.lean), [`string_rule`](lean/Survey/TautString.lean)). *Let $f\in H^1[0,1]$ be a density, and let $[0,1]$ be a finite union of intervals on which $f$ is monotone. Let $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. The histogram $H$ with the
 bins of the string, where an observation at an edge counts for the bin in which the string is steeper, has*
 $$
 n^{2/3}\,\mathbb E\int(H-f)^2\;\to\;G\int_0^1(f|f'|)^{2/3},\qquad0.6635<G<0.6645 .

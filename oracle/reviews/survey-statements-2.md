@@ -1,5 +1,7 @@
 # Second review of the statements in the Survey folder
 
+*The numbers are those at the time of the review. Theorem 5.3 (`number_price`) is no longer numbered, and 5.4 and 5.5 are now 5.3 and 5.4.*
+
 Question: do the short Lean statements of the [survey](../survey.md) say what its theorems say? This continues the [first review](survey-statements.md). Lean checks the proofs, so they were read only where a statement was changed. *Written by an AI agent that wrote neither the statements nor the survey. No human has read this.*
 
 **Result.**
