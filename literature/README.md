@@ -9,6 +9,7 @@
 | Kakutani splitting, renewal and periodic limits | [Splitting](../oracle/notes/split-literature-kakutani.md) |
 | CART, greedy splitting, forests, the best partition in hindsight, and limits on hindsight (December 2026) | [Trees, forests and hindsight](trees-and-hindsight.md) |
 | AIC and cross-validation for equal bins, prices per bin, and corrections for selected cuts (December 2026) | [Bins and penalties](bins-and-penalties.md) |
+| Unbounded densities, poles and the $L^2$ loss: Birgé (2014) and Haar thresholding (January 2027) | [How rough may the density be?](../oracle/entries/roughness.md#earlier-work) |
 | The taut string and monotone densities (December 2026) | [Taut string](taut-string.md) |
 | Greedy splits, CART and local widths | [CART and width](../oracle/notes/cart-width-literature.md) |
 | Number and contents of the bins of the irregular oracle, ties, prices per bin (December 2026) | [Bin count](irregular-count/README.md) |
