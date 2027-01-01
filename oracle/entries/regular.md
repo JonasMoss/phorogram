@@ -65,8 +65,8 @@ Write $u=\int f f'^2/(\int f'^2\int f^2)$. All rows assume (A) and (S).
 |:--|--:|:--|:--|
 | A [weighted average of several splines](../sim/regular/aggregate/regular.py) as $g$ | $1$ | expected loss | Lean, [`gain_empirical_unit`](../lean/RegularSecond/Aggregate/Gain.lean) |
 | Biased cross-validation | $3/\sqrt{10}\approx0.95$ | in probability | Lean, [`ranking_unit`](../lean/RegularSecond/Noise/Main.lean) |
-| Leave-one-out cross-validation | $-(1+3u)^{-1/2}$ | expected loss | Lean, [`squared_costs`](../lean/RegularSecond/AIC/Squared.lean) |
-| AIC, with likelihood loss and its own $\gamma_n$ | $-\frac12$ | expected loss, $f\ge c>0$ | Lean, [`classical_cost`](../lean/RegularSecond/AIC/LogCosts.lean) |
+| Leave-one-out cross-validation | $-(1+3u)^{-1/2}$ | expected loss | Lean, [`squared_costs`](../lean/RegularSecond/AIC/Squared.lean); short: [`cross_cost`](../lean/Survey/EqualBins.lean) |
+| AIC, with likelihood loss and its own $\gamma_n$ | $-\frac12$ | expected loss, $f\ge c>0$ | Lean, [`classical_cost`](../lean/RegularSecond/AIC/LogCosts.lean); short: [`aic_cost`](../lean/Survey/EqualBins.lean) |
 
 The [next section](#aic-and-cross-validation) has the last two rows, with numbers for real sample sizes. The [table of selectors](../notes/regular-results.md) has all rules, on all domains, with what each needs.
 A share below one also means that the hindsight grid is almost never found (Lean for squared error, if the share holds in probability, [`exact_failure_of_share_lt_one`](../lean/RegularSecond/Noise/Share.lean)).

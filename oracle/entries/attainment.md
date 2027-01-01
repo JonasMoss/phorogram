@@ -170,7 +170,7 @@ On such sets splines approximate uniformly well, and the scaled oracle risk stay
 
 ### Weak trends
 
-**The factor five** (Lean, [`ratio_five`](../lean/WeakTrend/Main.lean), [`ratio_lower`](../lean/WeakTrend/Main.lean), [`oracle_limit`](../lean/WeakTrend/Main.lean)). *Take the two densities $1\pm b_n(x-\frac12)$ with $b_n\ne0$ and $\sqrt n\,b_n\to0$. Consider the worst ratio, over the two, of the risk to that of the free oracle. Its least value over all estimators tends to five.* An estimator is any jointly measurable function of the sample and the place, with or without a random seed. The histogram with one bin attains the limit.
+**The factor five** (Lean, [`ratio_five`](../lean/WeakTrend/Main.lean), [`ratio_lower`](../lean/WeakTrend/Main.lean), [`oracle_limit`](../lean/WeakTrend/Main.lean); short: [`factor_five`](../lean/Survey/TwoSlopes.lean)). *Take the two densities $1\pm b_n(x-\frac12)$ with $b_n\ne0$ and $\sqrt n\,b_n\to0$. Consider the worst ratio, over the two, of the risk to that of the free oracle. Its least value over all estimators tends to five.* An estimator is any jointly measurable function of the sample and the place, with or without a random seed. The histogram with one bin attains the limit.
 
 *Idea.* The data cannot tell the two signs apart, so nobody beats the loss $b_n^2/12$ of one bin. The oracle knows the sign, and its risk is $(\frac1{60}+o(1))b_n^2$. It cuts where the empirical and the true distribution function agree, which costs no noise and lowers the bias. The mean sum of the cubed lengths of these bins tends to $\frac15$.
 

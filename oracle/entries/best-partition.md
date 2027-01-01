@@ -25,7 +25,7 @@ Take the histogram that is closest to the density $f$ for the sample at hand. Ho
 
 ## Setting
 
-A sample of size $n$ comes from a density $f$. A histogram $H$ has finitely many bins, and the height of a bin $I$ is $N_I/(n|I|)$, where $N_I$ is its number of observations. The bins are bounded, lie in the interval that carries $f$, and cover all observations. Elsewhere $H=0$. Its loss is $\int(H-f)^2$. The partition is chosen after seeing the sample, with $f$ known. It is the *oracle* of [the entry on the loss](oracle-loss.md). The symbols are in the [common table](../README.md#symbols).
+A sample of size $n$ comes from a density $f$. A histogram $H$ has finitely many bins, and the height of a bin $I$ is $N_I/(n|I|)$, where $N_I$ is its number of observations. The bins are bounded, lie in the interval that carries $f$, and cover all observations. Elsewhere $H=0$. Its loss is $\int(H-f)^2$. The partition is chosen after seeing the sample, with $f$ known. It is the *oracle* of [the entry on the loss](oracle-loss.md). The symbols are in the [common table](../README.md#symbols). Names after *short:* are readable restatements of the theorems in Lean, collected in [one folder](../lean/Survey/README.md).
 
 A best partition need not exist, since an edge may want to be just before or just after an observation. So we look at partitions whose loss comes arbitrarily close to the infimum. $m^-$ and $m^+$ are the least and the greatest number of **occupied** bins among them. A statement about $m^\pm$ holds for both.
 
@@ -43,7 +43,7 @@ observations, which is of order $n^{2/3}$. A grid with $M$ cells on $[0,1]$ has 
 
 By the table there are $\kappa\sqrt N$ bins in a natural length, so $\kappa\sqrt N/\ell=\kappa\,n^{2/3}(f|f'|)^{1/3}$ per unit of $x$. The theorem says that these add up.
 
-**Theorem 1** (Lean, [`oracle_count_ae`](../lean/AlmostSure/FinalMain.lean)). *There is a universal $\kappa>0$ such that for every density $f\in H^1[0,1]$, almost surely,*
+**Theorem 1** (Lean, [`oracle_count_ae`](../lean/AlmostSure/FinalMain.lean); short: [`number_and_contents`](../lean/Survey/Contents.lean)). *There is a universal $\kappa>0$ such that for every density $f\in H^1[0,1]$, almost surely,*
 $$\frac{m^\pm}{n^{2/3}}\to\kappa\int_0^1(f|f'|)^{1/3}.$$
 *The same holds for every sequence of partitions with loss within $\tau_n=o(n^{-7/3})$ of the infimum.*
 
@@ -61,7 +61,7 @@ For the uniform density the limit is zero. In Lean $\kappa$ is `countC`, and it 
 
 ### 2. What is in the bins
 
-**Theorem 2** (Lean, [`oracle_contents_ae`](../lean/AlmostSure/FinalMain.lean)). *Let $f\in H^1[0,1]$ be a density that is not uniform, and take partitions as in Theorem 1. Almost surely the share of occupied bins with $k$ observations tends to*
+**Theorem 2** (Lean, [`oracle_contents_ae`](../lean/AlmostSure/FinalMain.lean); short: [`number_and_contents`](../lean/Survey/Contents.lean)). *Let $f\in H^1[0,1]$ be a density that is not uniform, and take partitions as in Theorem 1. Almost surely the share of occupied bins with $k$ observations tends to*
 $$p_k=\frac{e^{-k}k^{k-1}}{k!},\qquad k=1,2,\dots,$$
 *and the sum over $k$ of the absolute errors tends to zero.*
 
@@ -95,10 +95,10 @@ $$\frac{m^--\mathbb E\,m^-}{\sqrt n}\to\sqrt{vq}\,Z,\qquad
 \frac{m^+-\mathbb E\,m^+}{\sqrt n}\to\sqrt{vq}\,Z+\sum_{k=1}^K\sqrt{p_k}\,\Bigl(R_k-\sqrt{\tfrac\pi2}\Bigr).$$
 *Here $q=P\{f'(X)\ne0\}=1-\sum p_k$, $Z$ is standard normal, the $R_k$ have the density $xe^{-x^2/2}$ on $x>0$, and all are independent.*
 
-* *Without flat pieces* both limits are $N(0,v)$. This includes the normal, Cauchy, exponential, Gamma and nonuniform Beta densities (Lean, [`named_normalLimit`](../lean/TameBins/NormalPlainNamed.lean)). The value is $v=0.375\pm0.015$ (Simulation, [local model](../notes/local-model.md)).
+* *Without flat pieces* both limits are $N(0,v)$. This includes the normal, Cauchy, exponential, Gamma and nonuniform Beta densities (Lean, [`named_normalLimit`](../lean/TameBins/NormalPlainNamed.lean); short: [`normal_limit`](../lean/Survey/CountLimit.lean)). The value is $v=0.375\pm0.015$ (Simulation, [local model](../notes/local-model.md)).
 * *For the uniform density* $m^-=1$ and $\mathbb E\,m^+\sim\sqrt{\pi n/2}$ (Lean, [`uniform_oracle_mean_tendsto`](../lean/StepCounts/Asymptotics.lean)).
 * *Beyond tame densities.* $\liminf\operatorname{Var}m^\pm/n\ge v\,P\{f'(X)\ne0\}$ for every density on the line that has two continuous derivatives near almost every point with $f'\ne0$ (Lean, [`variance_lower`](../lean/VarLower/Final.lean)), and for every $f\in H^1[0,1]$ (Paper, AI-refereed, [proof](../notes/variance-h1.md)). An example that is not tame is the density on $[0,1]$ with $f'(x)=c\sin(1/x)$ (Lean, [`wavy_variance`](../lean/VarLower/Example.lean)).
-* *There is no matching upper bound in general.* Some $C^\infty$ density, as close to $1$ as one likes and constant on no interval, has no limit of $\operatorname{Var}m^\pm/n$ (Lean, [`noVarianceLimit`](../lean/TwoNormal/NoLimit.lean)).
+* *There is no matching upper bound in general.* Some $C^\infty$ density, as close to $1$ as one likes and constant on no interval, has no limit of $\operatorname{Var}m^\pm/n$ (Lean, [`noVarianceLimit`](../lean/TwoNormal/NoLimit.lean); short: [`no_variance_limit`](../lean/Survey/CountLimit.lean)).
 
 ### 4. Is the best partition unique?
 
@@ -112,7 +112,7 @@ For the densities named after Theorem 4 the gap divided by $\sqrt n$ tends to ze
 
 | Density | What is unique | Lean |
 |:--|:--|:--|
-| Positive and $C^2$ on $[0,1]$, may have flat pieces | The function, with probability at least $1-Ce^{-cn^{1/6}}$ | [`one_histogram`](../lean/OneFunction/Main.lean) |
+| Positive and $C^2$ on $[0,1]$, may have flat pieces | The function, with probability at least $1-Ce^{-cn^{1/6}}$ | [`one_histogram`](../lean/OneFunction/Main.lean); short: [`one_best`](../lean/Survey/OneBest.lean) |
 | The same, and finitely many turning points, no flat piece | The list of edges, with the same probability | [`one_list`](../lean/UniqueKnots/CutMain.lean) |
 | Tame, no flat piece, continuous on its interval including finite ends, and positive inside | The number of bins, with probability tending to one | [`oneNumber`](../lean/OneCount/Main.lean) |
 | Normal, Cauchy, exponential, Gamma with shape at least $1$, Beta with both parameters at least $1$ and not both $1$ | The same | [`named_sameNumber`](../lean/OneCount/Named.lean) |
@@ -127,7 +127,7 @@ Now the edges must be multiples of $1/M$, and the bins partition $[0,1]$. $m_M^-
 
 **Theorem 6.** *Let $f\in H^1[0,1]$ be a density.*
 
-*(a) Order* (Lean, [`grid_count_full`](../lean/GridH1/FullCount.lean)). *If $f$ is positive on $[0,1]$ and not uniform, there are $c,C>0$ such that for all large $n$ and all $M\ge1$ at once $\mathbb E\,m_M^-$ is between $c$ and $C$ times*
+*(a) Order* (Lean, [`grid_count_full`](../lean/GridH1/FullCount.lean); short: [`grid_order`](../lean/Survey/GridBins.lean)). *If $f$ is positive on $[0,1]$ and not uniform, there are $c,C>0$ such that for all large $n$ and all $M\ge1$ at once $\mathbb E\,m_M^-$ is between $c$ and $C$ times*
 $$\min\bigl\{M,\;n^{4/15}M^{1/5},\;n^{2/3}\bigr\}.$$
 
 *(b) Limit on coarse grids* (Lean, [`grid_critical_count`](../lean/GridGeneral/Count.lean)). *If $M/n^{1/3}\to\nu\in(0,\infty)$ and $f>0$ almost everywhere, then in mean*
@@ -152,7 +152,7 @@ Here $\chi(r^{-3})$ is the share of places that are used in the local model with
 
 The many short bins gain little. So one needs far fewer if a slightly larger loss is allowed.
 
-**Theorem 7** (Lean, [`needed_small_order`](../lean/Tolerance/Order.lean)). *Let $f\in H^1[0,1]$ be a positive density that is not uniform, and $n^{2/3}\tau_n\to0$. The least number of bins with loss within $\tau_n>0$ of the infimum is between constant multiples of*
+**Theorem 7** (Lean, [`needed_small_order`](../lean/Tolerance/Order.lean); short: [`few_suffice`](../lean/Survey/Contents.lean)). *Let $f\in H^1[0,1]$ be a positive density that is not uniform, and $n^{2/3}\tau_n\to0$. The least number of bins with loss within $\tau_n>0$ of the infimum is between constant multiples of*
 $$\min\{(n/\tau_n)^{1/5},\;n^{2/3}\}.$$
 *The lower bound holds with probability tending to one. For the upper bound the constant depends on the allowed probability of failure.*
 

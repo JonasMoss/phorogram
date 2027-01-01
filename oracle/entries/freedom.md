@@ -36,7 +36,7 @@ There are $\theta n^{1/3}$ natural lengths per unit of $x$.
 
 * In every theorem $f$ is fixed and $n\to\infty$. "The loss is $c$ per natural length" means $n^{2/3}\,\mathbb EL\to cJ$. Without limits it is [$C$](oracle-loss.md#1-the-least-loss). The best partition fixed before the data has $C_{\rm fix}$, and none has less in the limit (Lean, [`classical_floor`](../lean/Information/Floor.lean)).
 * $\nu$ is a **budget**: at most $\nu n^{1/3}$ nats, or runs. That is $r=\nu/\Theta$ per natural length on average.
-* *Not uniform* means that $f$ is not constant on $[0,1]$. All theorems apply to $f(x)=\frac12+x$, unless they say otherwise ([Lean names](oracle-loss.md#setting)). The symbols are in the [common table](../README.md#symbols).
+* *Not uniform* means that $f$ is not constant on $[0,1]$. All theorems apply to $f(x)=\frac12+x$, unless they say otherwise ([Lean names](oracle-loss.md#setting)). The symbols are in the [common table](../README.md#symbols). Names after *short:* are readable restatements of the theorems in Lean, collected in [one folder](../lean/Survey/README.md).
 
 Two more integrals say where freedom is best spent. $J_1$ rules when there is little, $I_5$ when there is much:
 $$J_1=\int_0^1\theta f^2=\int_0^1f^{5/3}|f'|^{2/3},\qquad I_5=\int_0^1\theta f^{1/6}=\int_{f>0}|f'|^{2/3}f^{-1/6}.$$
@@ -48,7 +48,7 @@ Let a description $Y$ of the partition be any random variable, computed from the
 
 Let $D(\nu)$ be the least limiting value of $n^{2/3}\,\mathbb EL$ with at most $\nu n^{1/3}$ nats, and $D_{\rm list}(\nu)$ the same for lists of at most $e^{\nu n^{1/3}}$ partitions. Then $D\le D_{\rm list}$. (Precisely: the infimum of the numbers $y$ such that for each $\varepsilon>0$ and all large $n$, $(\nu+\varepsilon)n^{1/3}$ nats give $n^{2/3}\,\mathbb EL\le y+\varepsilon$.)
 
-**Theorem 1 (the threshold)** (Lean, [`budget_iff`](../lean/Information/Main.lean), [`sharp_budget_iff`](../lean/HaarRisk/FiniteRate.lean), [proof](../notes/information-theorem.md)). *Let $f$ not be uniform and let $b_n$ be any budgets in nats.*
+**Theorem 1 (the threshold)** (Lean, [`budget_iff`](../lean/Information/Main.lean), [`sharp_budget_iff`](../lean/HaarRisk/FiniteRate.lean); short: [`list_length`](../lean/Survey/Lists.lean), [proof](../notes/information-theorem.md)). *Let $f$ not be uniform and let $b_n$ be any budgets in nats.*
 
 * *The oracle beats $C_{\rm fix}J$ by a fixed margin for all large $n$ if and only if $b_n\ge c\,n^{1/3}$ for some $c>0$ and all large $n$.*
 * *It reaches $CJ$ if and only if $b_n/n^{1/3}\to\infty$.*

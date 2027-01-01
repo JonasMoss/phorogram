@@ -272,7 +272,7 @@ Two functions describe everything. Let $\mathcal C(v,\lambda)$ be the loss per u
 $$D(p)=\int_0^1f\;\mathcal C\Bigl(c^{3/2}\frac{f'}{\sqrt f},\frac pf\Bigr)\,dx .$$
 Let $g(p)$ be the same integral with the best mean score plus price in place of the loss ([formula](../notes/count-optimism.md#the-count-curve), called $h$ there). It is concave. We say that $p$ is a **price for** $z$ if $p$ maximizes $g(p)-pz$ over all real $p$, that is, if $z$ is a slope of $g$ at $p$. In the picture a dot has $z$ on the axis and $D(p)$ as its height.
 
-**Theorem 7** ([proof](../notes/count-optimism.md#the-count-curve)). *Let $f$ be smooth, that is, positive, not constant and $C^1$ on $[0,1]$. Let $n^{1/3}w\to c$ with $0<c<\infty$, and $nw\tau\to0$. All limits are for $n\to\infty$.*
+**Theorem 7** ([proof](../notes/count-optimism.md#the-count-curve); short, for the losses in 1, 2, 3 and 5: [`number_price`](../lean/Survey/NumberPrice.lean)). *Let $f$ be smooth, that is, positive, not constant and $C^1$ on $[0,1]$. Let $n^{1/3}w\to c$ with $0<c<\infty$, and $nw\tau\to0$. All limits are for $n\to\infty$.*
 
 1. *(Prices and numbers. Lean, [`prices`](../lean/NumberPrice/Main.lean), [`same_loss`](../lean/NumberPrice/Main.lean), [`rate_facts`](../lean/NumberPrice/Main.lean)) Every $z\in(0,1)$ has a price, and every real $p$ is a price for some $z\in(0,1]$. All prices for the same $z$ have the same $D(p)$. For $p\ne0$ there is only one such $z$, the derivative $g'(p)$.*
 2. *(From a number to a price. Lean, [`number_is_price`](../lean/NumberPrice/Main.lean)) If $kw\to z\in(0,1]$ and $p$ is a price for $z$, then $nw\,\mathbb EL_k\to D(p)$ and $nw\,\Delta_k\to D(p)-g(p)+pz$.*

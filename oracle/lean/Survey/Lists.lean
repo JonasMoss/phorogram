@@ -52,7 +52,7 @@ theorem best_list_integrable (hf : Density f) {M : Finset Bins} (hM : M.Nonempty
   refine h1.congr (ae_of_all _ fun X => ?_)
   simp only [best, loss_hist]; rfl
 
-theorem scale_sq (n : ℕ) : widthScale n ^ 2 = (n:ℝ)^(2/3:ℝ) := by
+theorem widthScale_sq (n : ℕ) : widthScale n ^ 2 = (n:ℝ)^(2/3:ℝ) := by
   rw [widthScale, ← Real.rpow_natCast, ← Real.rpow_mul (Nat.cast_nonneg n)]; norm_num
 
 /-- The bound of the library is a bound on the mean of the least loss in a list. -/
@@ -70,7 +70,7 @@ theorem list_iff (hf : Density f) (hn : 0 < n) {r : ℝ} : menuBound f n b r ↔
       refine (integral_mono ((best_list_integrable hf h0 h6 hn).const_mul _)
         (by rwa [samples_eq]) fun X => ?_).trans (by rwa [samples_eq])
       obtain ⟨B, hB, h7⟩ := h4 X
-      rw [lossOf_hist hf (h6 B hB), scale_sq] at h7
+      rw [lossOf_hist hf (h6 B hB), widthScale_sq] at h7
       exact (mul_le_mul_of_nonneg_left (best_list_le hB X) hn'.le).trans h7
   · rintro ⟨M, ⟨h0, h1, h2⟩, h3⟩
     refine ⟨M, fun B hB => isPartition_iff.mp (h1 B hB),
@@ -78,7 +78,7 @@ theorem list_iff (hf : Density f) (hn : 0 < n) {r : ℝ} : menuBound f n b r ↔
       fun X => (n:ℝ)^(2/3:ℝ) * best (M : Set Bins) f X, ?_, fun X => ?_, ?_⟩
     · rw [← samples_eq]; exact (best_list_integrable hf h0 h1 hn).const_mul _
     · obtain ⟨B, hB, h4⟩ := best_list_eq (f := f) h0 X
-      exact ⟨B, hB, by dsimp only; rw [lossOf_hist hf (h1 B hB), scale_sq, h4]⟩
+      exact ⟨B, hB, by dsimp only; rw [lossOf_hist hf (h1 B hB), widthScale_sq, h4]⟩
     · rwa [integral_const_mul, ← samples_eq]
 
 theorem oracle_le_list (hf : Density f) {M : Finset Bins} (hM : IsList M b) (hn : 0 < n) :
