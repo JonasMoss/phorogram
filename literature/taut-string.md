@@ -98,6 +98,16 @@ We say that the Grenander estimator has infinite squared error risk if $f(0)>0$.
 
 Both cannot hold as worded. Take $n=1$ and the uniform density. The estimator is $1/X$ on $[0,X]$, so its squared error is $\frac1X-1$, which has infinite mean and no bound, while the Kolmogorov–Smirnov statistic is at most 1. We have not read the paper. It may have a condition or a definition that the abstract leaves out.
 
+## Davies and Kovac (2001): rates for the string
+
+[Davies and Kovac (2001)](https://doi.org/10.1214/aos/996986501) [O] study the string in regression, $y(t_i)=f(t_i)+\varepsilon_i$ on a grid, in a tube of radius $C/\sqrt n$. Theorem 6, p. 22, assumes that $f$ has finitely many local extremes, $f'$ vanishes only there, $f''$ is bounded and not zero there, and the errors are independent, with one sub-Gaussian law. With probability tending to one, for $n\to\infty$ and then $C\to\infty$:
+
+* Between the extremes, and not too near the ends, $|f-s|\le A\,|f'|^{1/3}(\log n/n)^{1/3}$, uniformly (part d), and a bin is at most $A\,|f'|^{-2/3}(\log n/n)^{1/3}$ long (part c). That is $(\log n)^{1/3}$ natural lengths.
+* The bin at an extreme $t$ has length $(24C)^{1/3}|f''(t)|^{-1/3}n^{-1/6}$, up to a factor $1\pm\delta$ (part b). There the error is at most $A\,|f''|^{1/3}C^{2/3}n^{-1/3}$ (part e).
+
+So the scale $(f'^2)^{-1/3}n^{-1/3}$ of its bins is theirs. The logarithm comes from the supremum. They have no limit and no constant for squared error, and say in section 5.3 that they are "not at all" concerned with $L_2$ errors. So our [Theorem 1](../oracle/entries/taut-string.md#1-the-constant) is not in this paper.
+They trace the string in statistics to Barlow, Bartholomew, Bremner and Brunk (1972), its use for modes to Hartigan and Hartigan (1985), and for densities to Davies (1995). Mammen and van de Geer (1997) have it as least squares with a price on total variation (pp. 5, 20 and 64).
+
 ## Later papers that cite these
 
 *Search of 31 December 2026 in OpenAlex, and in Semantic Scholar for the papers by Davies and Kovac and by Mammen and van de Geer.* We went through the papers that cite Davies and Kovac (2001, 2004), Birgé (1997), Meyer and Woodroofe (2000), and Mammen and van de Geer (1997), by title and abstract, with key words. No risk constant for the string turned up. A result that is only in the body of a paper would be missed.
