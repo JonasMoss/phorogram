@@ -73,7 +73,7 @@ For $c:\mathbb N^2\to\mathbb R$ let $\mathrm{opt}(c,0)=0$ and $\mathrm{opt}(c,j)
 
 *Proof.* (a) is the definition. For (b), (c), (d) use strong induction on the last index. Take the optimal last step $i$ on the right side, apply (a) on the left side with the matching step, and use the induction hypothesis at $i$. (Homogeneity: induction with $\min(rx_i)=r\min x_i$.) For (e) let $s$ be the sum on the right. I claim $\mathrm{opt}(c,j)\le\mathrm{opt}(c',j)+\sum_{i,l\le j}|c-c'|(i,l)$ for $j\le m$. With the optimal last step $i<j$ for $c'$, $\mathrm{opt}(c,j)\le\mathrm{opt}(c,i)+c(i,j)$, and the pair $(i,j)$ is not in the sum up to $i$. Exchange $c$ and $c'$. $\square$
 
-*Lean.* All parts are in [Chain.lean](../lean/SharpRisk/Basic.lean).
+*Lean.* All parts are in [Basic.lean](../lean/SharpRisk/Basic.lean).
 
 **The Gaussian model.** Let $g_0,g_1,\dots$ be independent $N(0,1)$ and
 $$

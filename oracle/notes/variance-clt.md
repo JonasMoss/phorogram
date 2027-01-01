@@ -3,7 +3,7 @@
 Notation as in [count-law.md](count-law.md).
 
 **Status.** Written proofs. Refereed by two other agents ([A](../reviews/variance-referee-a.md): sections 1 to 5, [B](../reviews/variance-referee-b.md): sections 6 to 10).
-Their points are repaired below. Both referees reread the repairs and found them correct. **Nothing is formalized.** Theorems 1 to 3 use only the
+Their points are repaired below. Both referees reread the repairs and found them correct. **What Lean has.** Theorem 4, with the same $v$ for all positive nonuniform linear densities, is a case of [`count_clt_smooth`](../lean/CountClt/PeakLimit.lean), see [clt-lean.md](clt-lean.md). It gives the order in Theorem 2 for fixed sample size. *Not in Lean in the form used here:* Theorem 1, the rate in Theorem 3, the Poisson model and Proposition 5. Theorems 1 to 3 use only the
 [bin-count draft](../note/count-growth.tex) (tube lemma, crossing lemma, leaf sums, split formula).
 Theorem 4 also uses [mean-constant.md](mean-constant.md), which is refereed.
 

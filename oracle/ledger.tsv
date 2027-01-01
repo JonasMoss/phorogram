@@ -564,7 +564,7 @@ greedy	proof	oracle/notes/greedy-entrance-rates.md	1077	0
 greedy	proof	oracle/notes/greedy-redraw.md	1054	0
 greedy	deleted	oracle/notes/greedy-sufficiency-lean.md	1000	0
 freedom	proof	oracle/notes/information-theorem.md	1818	0
-freedom	proof	oracle/notes/geometry-information.md	1663	0
+freedom	proof	oracle/notes/geometry-information.md	1704	0
 freedom	proof	oracle/notes/halving-rate.md	3052	0
 freedom	proof	oracle/notes/information-lean.md	926	1
 freedom	proof	oracle/notes/menu-arithmetic.md	2605	0
@@ -664,7 +664,7 @@ taut-string	proof	oracle/notes/taut-string.md	1290	0
 taut-string	proof	oracle/notes/string-budget.md	3405	0
 taut-string	proof	oracle/notes/string-optimality.md	3549	0
 taut-string	proof	oracle/notes/string-pilot-k.md	1401	0
-taut-string	proof	oracle/notes/string-pilot-samples.md	2189	0
+taut-string	proof	oracle/notes/string-pilot-samples.md	2188	0
 taut-string	proof	oracle/notes/string-pilot.md	1888	0
 taut-string	proof	oracle/notes/string-slope.md	1489	0
 taut-string	proof	oracle/notes/taut-string-limit.md	2978	0
@@ -807,20 +807,20 @@ best-partition	proof	oracle/notes/unique-ends.md	2534	1
 best-partition	proof	oracle/notes/unique-poles.md	5303	0
 best-partition	proof	oracle/notes/unique.md	3728	4
 best-partition	proof	oracle/notes/variance-all.md	10351	0
-best-partition	proof	oracle/notes/variance-clt.md	6407	0
+best-partition	proof	oracle/notes/variance-clt.md	6452	0
 best-partition	proof	oracle/notes/variance-constant.md	6608	1
-best-partition	proof	oracle/notes/variance-general.md	6491	0
+best-partition	proof	oracle/notes/variance-general.md	6514	0
 best-partition	proof	oracle/notes/variance-h1.md	6996	0
 best-partition	proof	oracle/notes/variance-one-point.md	7596	0
 best-partition	proof	oracle/notes/variance-tails.md	5633	0
 best-partition	deleted	oracle/notes/variance-limit-lean.md	4280	0	oracle/notes/clt-lean.md section 10
-best-partition	proof	oracle/notes/theorems.md	5190	0
+best-partition	proof	oracle/notes/theorems.md	5201	0
 best-partition	proof	oracle/note/compact-count.tex	1584	0
 best-partition	proof	oracle/note/count-audit.tex	2468	0
 best-partition	proof	oracle/note/count-growth.tex	3873	0
 best-partition	proof	oracle/notes/almost-sure-lean.md	1295	1
 best-partition	proof	oracle/notes/asymmetric-kernels.md	2657	0
-best-partition	proof	oracle/notes/attainment.md	9431	0
+best-partition	proof	oracle/notes/attainment.md	9492	0
 best-partition	proof	oracle/notes/borel-law.md	4593	1
 best-partition	proof	oracle/notes/compact-h1-counts.md	4090	1
 best-partition	deleted	oracle/notes/contents-critical.md	5001	0	oracle/notes/contents-proof.md section 9
@@ -829,12 +829,12 @@ best-partition	proof	oracle/notes/contents-proof.md	1868	9
 best-partition	proof	oracle/notes/contents-tame.md	8230	0
 best-partition	deleted	oracle/notes/count-almost-sure.md	2650	0	Almost sure limit: Lean (AlmostSure/FinalMain.lean), idea in oracle/notes/almost-sure-lean.md. Almost sure order and envelope moments (part A): oracle/notes/compact-h1-counts.md section 5
 best-partition	proof	oracle/notes/count-law.md	2140	0
-best-partition	proof	oracle/notes/general-densities.md	6472	0
+best-partition	proof	oracle/notes/general-densities.md	6518	0
 best-partition	proof	oracle/notes/heavy-tail-counts.md	2826	1
 best-partition	proof	oracle/notes/limit-law.md	7874	0
-best-partition	proof	oracle/notes/limit-theorem.md	6181	0
+best-partition	proof	oracle/notes/limit-theorem.md	6218	0
 best-partition	proof	oracle/notes/local-model.md	2955	0
-best-partition	proof	oracle/notes/mean-constant.md	4790	0
+best-partition	proof	oracle/notes/mean-constant.md	4846	0
 best-partition	proof	oracle/notes/one-formula.md	3036	0
 best-partition	proof	oracle/notes/one-rule.md	3331	2
 best-partition	proof	oracle/notes/pilot-tail-upper.md	1443	0
@@ -847,7 +847,7 @@ best-partition	proof	oracle/notes/tail-order-criterion.md	3281	0
 best-partition	proof	oracle/notes/tame-almost-sure.md	1280	2
 best-partition	proof	oracle/notes/tolerance-extension.md	2087	0
 best-partition	proof	oracle/notes/tolerance-general.md	6573	2
-best-partition	proof	oracle/notes/tolerance.md	5390	0
+best-partition	proof	oracle/notes/tolerance.md	5478	0
 best-partition	proof	oracle/notes/unbounded-densities.md	5075	0
 best-partition	proof	oracle/notes/phi-values.md	769	0
 best-partition	proof	oracle/notes/three-ways-to-sample-a-bin.md	615	0

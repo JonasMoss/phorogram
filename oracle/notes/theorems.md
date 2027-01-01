@@ -200,7 +200,7 @@ Status: the bound, the law and both asymptotic formulas are in Lean, the moments
 
 | Density | Result | Status | Source |
 |---|---|---|---|
-| Tame in the standard sense | $(m^+-m^-)/\sqrt n\Rightarrow\sum_k\sqrt{p_k}R_k$, one Rayleigh term for each flat piece of probability $p_k$ | Refereed: [light tails](../reviews/count-gap-referee.md), repairs not reread, [very heavy tails](../reviews/count-gap-tame-referee.md), [poles](../reviews/unbounded-gap-referee.md) | [count-gap.md](count-gap.md) |
+| Tame, in a structure where definable functions of one variable are analytic off finitely many points | $(m^+-m^-)/\sqrt n\Rightarrow\sum_k\sqrt{p_k}R_k$, one Rayleigh term for each flat piece of probability $p_k$. Tails and poles allowed | **Lean**, [`gapLaw_tame`](../lean/TameBins/GapAll.lean) | [gap-lean.md](gap-lean.md). First written proof: [count-gap.md](count-gap.md) |
 | Positive, $C^2$ and strictly monotone on $[0,1]$ | the best histogram is unique with probability at least $1-Ce^{-cn^{1/6}}$ | Lean | [gap-smooth.md](gap-smooth.md) |
 | Positive and $C^2$ on $[0,1]$, finitely many local extrema of finite order, strictly monotone between them | $\mathbb E(m^+-m^-)\le n^{1/2-\varepsilon}$ for some $\varepsilon>0$ and all large $n$ | Lean | same |
 | Continuous on $(0,1)$ with $r$ turning points | at most $r$ free cuts, almost surely for every $n$ | Lean | [free-cuts.md](free-cuts.md) |

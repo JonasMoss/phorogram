@@ -5,7 +5,7 @@ Target: Theorems A and B of [theorems.md](theorems.md) under (T) alone.
 **Result.** Both hold under (T), with nothing added. Both hold **almost surely**, A also in every $L^p$, $p<\infty$.
 
 **Status.** Refereed by two other agents: [A](../reviews/limit-referee-a.md) (sections 0 to 6, Theorem A) and [B](../reviews/limit-referee-b.md) (sections 7 and 8, Theorem B). Both found it correct, with no gap.
-The repairs made afterwards were reread by the same referees and found correct. Not formalized. The inputs are refereed notes, listed in [section 1](#1-what-is-quoted). Section 8 is an independent second proof of one of them, with a rate.
+The repairs made afterwards were reread by the same referees and found correct. **What Lean has.** Both theorems almost surely for every density in $H^1[0,1]$ ([`oracle_count_ae`, `oracle_contents_ae`](../lean/AlmostSure/FinalMain.lean)), and for tame densities ([tame-almost-sure.md](tame-almost-sure.md)). *Not in Lean:* condition (T), which allows jumps, singular parts and countably many pieces, and convergence in $L^p$ for $p>1$. The inputs are refereed notes, listed in [section 1](#1-what-is-quoted). Section 8 is an independent second proof of one of them, with a rate.
 
 ## 0. Statements
 

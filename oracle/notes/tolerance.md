@@ -4,7 +4,7 @@ $f(x)=\tfrac12+x$ on $[0,1]$ unless stated. $L_*$ is the infimum of $L=\int(H-f)
 over fits with $L\le L_*+\tau$. $a\asymp b$ means bounded ratios, in expectation and with probability tending to one.
 
 **Status.** Refereed by two other agents ([A](../reviews/tolerance-referee-a.md): Theorems 1, 2, 4, [B](../reviews/tolerance-referee-b.md): Theorem 3).
-They reread the repairs and found them correct. Only the last round, listed in section 9, has **not been reread**. Not formalized. The proofs use the tube lemma, the crossing event and the good blocks of the
+They reread the repairs and found them correct. Only the last round, listed in section 9, has **not been reread**. **What Lean has.** For the least count in Theorem 1 the order for $\tau=o(n^{-2/3})$, for every positive nonuniform density in $H^1[0,1]$ ([`needed_small_order`](../lean/Tolerance/Order.lean), [tolerance-general.md](tolerance-general.md)). The limit in Theorem 2 within $o(n^{-7/3})$ ([`oracle_count_ae`](../lean/AlmostSure/FinalMain.lean)). The orders in Theorem 3 in mean, for the least count on every grid and for both counts up to $n^{3/4}$ ([`grid_count_full`](../lean/GridH1/FullCount.lean), [`grid_count_order`](../lean/GridH1/CountOrder.lean)). This is more than the lower bound with a logarithm here. *Not in Lean:* the order of $m^+(\tau)$, the rows with $\tau\ge n^{-2/3}$, that the tolerance in Theorem 2 is sharp, and Theorem 4(c) to (e). The proofs use the tube lemma, the crossing event and the good blocks of the
 [bin-count draft](../note/count-growth.tex), and [mean-constant.md](mean-constant.md) where $\kappa$ appears.
 Section 7 separates proved, heuristic and simulated.
 
