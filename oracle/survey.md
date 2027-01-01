@@ -139,7 +139,7 @@ and $\theta$ is one over the natural length, in units of $n^{1/3}$. If the longe
 
 **Can the sample find these bins?** Yes. Cut the axis into equal blocks, and let an unbiased estimate of the risk choose the number of equal bins in each block (Kogure 1989, [sources](notes/survey-sources.md#2-the-oracle-before-the-data)). But a [pilot](#4-a-pilot-picks) does better with the same data.
 
-**Our example.** For $f=\frac12+x$ one can do better than a limit. With $m$ equal bins the expected loss is exactly (**Paper**: bias plus the variances of the heights)
+**Our example.** For $f=\frac12+x$ one can do better than a limit. With $m$ equal bins the expected loss is exactly (**Lean**, [`line_equal`](lean/Survey/LineEqual.lean): bias plus the variances of the heights)
 $$
 \frac1{12m^2}+\frac1n\Bigl(m-\frac{13}{12}+\frac1{12m^2}\Bigr).
 $$

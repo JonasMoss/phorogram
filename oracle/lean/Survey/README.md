@@ -30,6 +30,15 @@ $J(f)=\int_0^1(f|f'|)^{2/3}$. The second half proves that these are the definiti
 | [FlatRule](FlatRule.lean) | `flat_rule`, `unseen_le_M` | [roughness](../../entries/roughness.md) |
 | [LogNeeded](LogNeeded.lean) | `log_needed` | [roughness](../../entries/roughness.md) |
 | [RuleFails](RuleFails.lean) | `rule_fails`, `histogram_rule_fails` | [roughness](../../entries/roughness.md) |
+| [PoleOrder](PoleOrder.lean) | `pole_order`, `FlatRule.pole_low` | [roughness](../../entries/roughness.md) |
+| [RoughClassUpper](RoughClassUpper.lean) | `class_rate` | [roughness](../../entries/roughness.md) |
+| [RoughClassLower](RoughClassLower.lean) | `class_lower` | [roughness](../../entries/roughness.md) |
+| [RoughClassBest](RoughClassBest.lean) | `best_class` | [roughness](../../entries/roughness.md) |
+| [RoughClassEqual](RoughClassEqual.lean) | `equal_class` | [roughness](../../entries/roughness.md) |
+| [RoughClassRule](RoughClassRule.lean) | `border_rate`, `equal_class_two` | [roughness](../../entries/roughness.md) |
+| [PoleRough](PoleRough.lean) | `pole_infinite`, `pole_finite_iff` | [roughness](../../entries/roughness.md) |
+| [SpikeDensity](SpikeDensity.lean) | `spiked_exponent` | [roughness](../../entries/roughness.md) |
+| [LineEqual](LineEqual.lean) | `line_equal` | [survey](../../survey.md) |
 | [SimpleRule](SimpleRule.lean) | `simple_rule` | [roughness](../../entries/roughness.md) |
 | [BestRate](BestRate.lean) | `best_rate`, `best_rate_infinite`, `best_poles`, `every_choice` | [roughness](../../entries/roughness.md) |
 | [Lists](Lists.lean) | `list_length` | [freedom](../../entries/freedom.md) |
