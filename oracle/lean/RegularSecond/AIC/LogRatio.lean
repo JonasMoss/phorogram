@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogWhite
 
 /-! # Cancellation of the density in the likelihood covariance
-See oracle/notes/regular-ranking.md sections 13.3 and 15.5. -/
+See oracle/notes/regular-ranking.md sections 13.3 and 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise
 open scoped Topology

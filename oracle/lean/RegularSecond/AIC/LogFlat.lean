@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogDecide
 
 /-! # Scores and losses follow the risk curve on the whole menu
-See oracle/notes/regular-ranking.md section 15.15. -/
+See oracle/notes/regular-ranking.md section 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise
 open scoped Topology

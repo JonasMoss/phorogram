@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogRatio
 
 /-! # The log residual for positive H¹ densities
-See oracle/notes/regular-ranking.md sections 14.1 and 15.7. -/
+See oracle/notes/regular-ranking.md sections 14.1 and 15.4. -/
 open MeasureTheory Real Filter Set
 open OracleCount.RegularSecond.Noise
 open scoped Topology

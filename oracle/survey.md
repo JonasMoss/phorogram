@@ -106,7 +106,7 @@ holds, with the same $\frac12$. **Lean**: [`perfect_cost`](lean/RegularSecond/AI
 
 **Idea of the proof.** The chance fluctuation that makes the true loss of a grid small makes its AIC score large. Once
 the part shared by all grids is removed, the noise in the loss and the noise in the score have correlation $-\frac12$, and a rule that follows the second gets that
-share of what following the first would give. The [note](notes/regular-ranking.md#1515-the-expected-likelihood-cost-over-all-counts-in-lean) has the steps.
+share of what following the first would give. The [note](notes/regular-ranking.md#154-the-lean-proof-for-likelihood) has the steps.
 
 #### Squared error
 

@@ -3,7 +3,7 @@ public import RegularSecond.AIC.LogPeak
 public import RegularSecond.AIC.LogCenter
 
 /-! # Transferring tilted likelihood extremes to the Gaussian bridge
-See oracle/notes/regular-ranking.md sections 13.3 and 15.10. -/
+See oracle/notes/regular-ranking.md sections 13.3 and 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise
 open scoped Topology

@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogScale
 
 /-! # Operator bound for the tilted likelihood matrices
-See oracle/notes/regular-ranking.md section 15.8. -/
+See oracle/notes/regular-ranking.md section 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise
 open scoped Topology
