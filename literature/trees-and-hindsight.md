@@ -70,7 +70,7 @@ are logarithmic in $n$ in general. Syrgkanis and Zampetakis ([2007.03210](https:
 Hang and Wen ([1905.03729](https://arxiv.org/abs/1905.03729), Theorem 7, p. 10) bound density forests with rates that are not sharp.
 Gey and Nédélec (2005), [doi](https://doi.org/10.1109/TIT.2004.840903), pp. 661–664 (**O**), bound the risk of pruned CART given the grown tree, and say that approximation results for CART are lacking.
 [Nobel (1996)](https://doi.org/10.1214/aos/1032526958) (**O**) proves consistency, without rates, see below.
-The abstracts of [Fryzlewicz (2007)](https://doi.org/10.1198/016214507000000860), Toth and Eltinge (2011) and Davies and Kovac (2001) mention no such constant.
+The abstracts of [Fryzlewicz (2007)](https://doi.org/10.1198/016214507000000860) and Toth and Eltinge (2011) mention no such constant. Davies and Kovac (2001) (**O**) has [rates](taut-string.md#davies-and-kovac-2001-rates-for-the-string), no constant.
 
 ## Nobel in detail
 

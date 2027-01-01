@@ -219,7 +219,7 @@ The limit is about $7.3$ (Simulation). It lies between $4.046$ and $18.45$, and 
 **The best fixed bins** have length $6^{1/3}\ell(x)$, that is $r=6^{-1/3}$ everywhere (classical, Kogure). Lean covers bins with a density
 bounded below: they have the best limit exactly when they have this length almost everywhere
 ([`kogure_attains`](../lean/FixedPlaces/Main.lean), [`only_kogure`](../lean/FixedPlaces/Main.lean)). This needs $f'^2/f$ bounded away from zero, as for $\frac12+x$.
-The best number of equal bins has the limit $C_{\rm fix}(\int f'^2)^{1/3}$ for every $f\in H^1[0,1]$ (Lean, [`equal_limit`](../lean/FixedPlaces/Main.lean)). This is larger than
+The best number of equal bins has the limit $C_{\rm fix}(\int f'^2)^{1/3}$ for every $f\in H^1[0,1]$ (Lean, [`equal_limit`](../lean/FixedPlaces/Main.lean); known, [Freedman and Diaconis 1981](https://doi.org/10.1007/BF01025868), Theorem 1.7). This is larger than
 $C_{\rm fix}J$ unless $f'^2=af$ for a constant $a$ (Lean, [`equal_best_iff`](../lean/FixedPlaces/Main.lean)), as for $3x^2$. The limits of $n^{2/3}$ times the mean loss are
 
 | Bins | Chosen | $\frac12+x$ | $2x$ | $6x(1-x)$ |
@@ -342,9 +342,9 @@ The values of $C$, $c_\varphi$, $c_P$ and the constant $\kappa$ of the [number o
 
 *Taken from the older notes and the [reading list](../../literature/README.md), which come from targeted searches.*
 
-The classical results fix the bins before averaging over samples: Scott (1979) and Freedman and Diaconis (1981) for equal bins,
-Kogure (1987) for partitions that vary with $x$. Birgé (1989) has $4^{1/3}\ell(x)$ as the best bin width for [$L^1$ loss](../../literature/taut-string.md). The density $|f'|^{2/3}$ for few edges is that of best approximation by step functions,
-see Barrow and Smith (1978) for splines in general. An oracle for the loss of each sample is common in model selection, see
+The classical results fix the bins before averaging over samples. For equal bins Freedman and Diaconis (1981), Theorem 1.7, have our limit under our condition, $f$ absolutely continuous with $f$ and $f'$ square integrable. Scott (1979) derives it for two bounded derivatives.
+Kogure (1987) has partitions that vary with $x$, for smoother $f$. Birgé (1989) has $4^{1/3}\ell(x)$ as the best bin width for [$L^1$ loss](../../literature/taut-string.md). The density $|f'|^{2/3}$ for few edges is that of best approximation by step functions.
+Barrow and Smith ([1978](https://doi.org/10.1090/qam/508773)) have it (Theorem 3, p. 302) and the error $\frac1{12}I_2^3$ (Theorem 2, p. 300) for splines of any order $k$ and $f\in C^k[0,1]$. Step functions are $k=1$. For them they refer to earlier work, such as McClure (1975). An oracle for the loss of each sample is common in model selection, see
 Celisse (2014), Lerasle (2012) and Arlot and Lerasle (2016), over families of polynomial size. Birgé allows all subsets of a grid, and
 bounds the risk without a sharp constant. A [separate check](../../literature/irregular-count/README.md) covers the number of bins.
 

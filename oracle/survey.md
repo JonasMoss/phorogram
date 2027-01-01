@@ -82,6 +82,9 @@ that different rules can be drawn in one picture ([all of them](entries/oracle-l
 (**Lean**, [`weighted_loss`](lean/Survey/Formula.lean)). With $v=1/f$ every natural length counts the same. This is also what one expects for likelihood, where the loss is close to
 $\frac12\int(H-f)^2/f$, but there it is proved [for some rules only](simplify/natural-length.md).
 
+**Is squared error the right yardstick?** Not for a first look at data, say Denby and Mallows ([2009](https://doi.org/10.1198/jcgs.2009.0002), section 5). Limits like ours treat $f$ as nearly a line within each bin. So they do not see spikes as narrow as a bin, or single outliers, and squared error hardly counts a spike with few observations.
+Their own bins lie between equal widths and equal counts, to show both. We take the histogram as an estimate of $f$, and claim nothing about which bins show a data set best.
+
 ## 2. Nobody picks
 
 **The classical histogram has its bins fixed before the data.** The best case is a statistician who knows $f$, chooses a partition from that, and then draws the sample. Nobody has looked at the
@@ -104,8 +107,8 @@ So the best bins are everywhere $1.8$ natural lengths long. Equal bins are not, 
 
 *The two limits are equal if and only if $f'^2=af$ almost everywhere, for some number $a$.*
 
-For smoother densities this is classical. Scott (1979) and Freedman and Diaconis (1981) have equal bins, and Kogure (1987) has bins of varying width
-([sources](../literature/README.md#closest-results)). *Idea.* The bias of a short bin is its length cubed times $f'^2/12$, and its noise is about $f/n$. Hölder's inequality gives the best lengths. The work is to show that nothing is lost where $f'$ is
+The second part is not ours. Freedman and Diaconis ([1981](https://doi.org/10.1007/BF01025868), Theorem 1.7) prove it under the same condition, and also on the whole line. Scott ([1979](https://doi.org/10.1093/biomet/66.3.605), (4) and (5)) derives it for two bounded derivatives.
+For bins of varying width Kogure (1987) has the first part for smoother densities ([sources](notes/survey-sources.md#2-nobody-picks)). *Idea.* The bias of a short bin is its length cubed times $f'^2/12$, and its noise is about $f/n$. Hölder's inequality gives the best lengths. The work is to show that nothing is lost where $f'$ is
 rough or $f$ is zero.
 
 **Our example.** For $f=\frac12+x$ one can do better than a limit. With $m$ equal bins the expected loss is exactly (**Paper**: bias plus the variances of the heights)
@@ -134,7 +137,7 @@ $$
 *where $L$ is the least loss for the sample, chosen with $f$ known, in either of two cases: among all histograms with at most $K$ bins, or among those whose edges are on a list of $K+1$ allowed edges, $0$ and $1$ included, if that list is the best one fixed before the data.*
 
 For $\frac12+x$ this is $1/(12K^2)$, the bias of $K$ equal bins. The edges should be dense where $|f'|^{2/3}$ is large. The height of $f$ plays no role, because the noise plays none
-([where the edges go](entries/oracle-loss.md#where-the-edges-go)).
+([where the edges go](entries/oracle-loss.md#where-the-edges-go)). The limit itself is known: it is the error of the best step function with $K$ pieces, and Barrow and Smith ([1978](https://doi.org/10.1090/qam/508773), Theorems 2 and 3) have it and the density of the edges for continuous $f'$. For step functions they refer to still earlier work.
 
 So hindsight can only gain something when there are enough bins to compete with the noise, that is, at least of the order of one per natural length. That case is next.
 
@@ -236,6 +239,8 @@ intervals, where $q$ is a power of two with $q^3\le n$, chosen by cross-validati
 
 *For each $n$ fix a list of partitions before the data: all of them, or all with at most $K_n\ge1$ bins, or any nonempty countable list. One rule, computed from the sample alone, picks from the list a histogram whose squared distance
 to $g_n$ is within $n^{-3}$ of the least. For every density $f\in H^1[0,1]$ and every number $a$: if $n^{2/3}\,\mathbb EL_*\to a$, then $n^{2/3}\,\mathbb EL(\widehat H)\to a$.*
+
+Cross-validation of splines on equal cells is [Burman's](https://doi.org/10.1007/BF00532670) (1985, section 3d), and the first part follows from that paper in probability, up to details of the score (**Paper**, [remark](entries/attainment.md#earlier-work)). We did not find such a pilot used to choose bins.
 
 For all partitions $a=CJ$ with $C\approx0.22$, as in [section 3](#3-the-truth-picks). On the whole line a Gaussian kernel with cross-validated width is a good pilot for all $H^1$ densities
 (**Lean**, [`gauss_cv_rule`](lean/KernelCv/Kernels.lean)). There is also one rule for all densities of bounded variation on $[0,1]$, so jumps are allowed (**Lean**, [`jumps`](lean/Survey/Domains.lean)).
@@ -381,7 +386,8 @@ Its loss $G$ is three times $C$. This is not for lack of bins. It has at least $
 best cuts are [elsewhere](#7-what-the-best-histogram-looks-like).
 
 *Earlier work.* Sorba ([2017](https://theses.hal.science/tel-01515957)) has the lower price $\frac12\Lambda$ for regression on a grid. That trees cut near the ends is well known, see
-[Ishwaran (2015)](https://doi.org/10.1007/s10994-014-5451-2). The string is due to Davies and Kovac ([2004](https://arxiv.org/abs/math/0410071)). More in the entries on [width and price](entries/width-and-price.md#earlier-work), [the number of bins](entries/bin-number.md#earlier-work), [trees](entries/fitted-trees.md#earlier-work) and the
+[Ishwaran (2015)](https://doi.org/10.1007/s10994-014-5451-2). Davies and Kovac use the string for regression ([2001](https://doi.org/10.1214/aos/996986501)) and for densities ([2004](https://arxiv.org/abs/math/0410071)), and trace it back to the 1970s. In regression they prove that its error is at most of order $(\log n/n)^{1/3}$ away from the peaks, without a constant ([2001](https://doi.org/10.1214/aos/996986501), Theorem 6).
+That a price of logarithmic order is enough for a search over all partitions of a grid is known, for example from Barron, Birgé and Massart ([1999](https://doi.org/10.1007/s004400050210), Theorem 2 and (3.17)). They use likelihood and Hellinger distance, and their bound holds for every density and every $n$. It gives the rate $(\log n/n)^{2/3}$ if $\sqrt f$ has bounded variation ((4.35) there). That is also the order in Theorem 5.2 if $w=n^{-a}$ with $\frac13<a<1$. They leave the constant in the price open, and that constant is what Theorem 5.2 is about. More in the entries on [width and price](entries/width-and-price.md#earlier-work), [the number of bins](entries/bin-number.md#earlier-work), [trees](entries/fitted-trees.md#earlier-work) and the
 [taut string](entries/taut-string.md#earlier-work).
 
 ## 6. Picking among few
@@ -421,6 +427,9 @@ $$
 $$
 
 For $\frac12+x$ this is $0.52$.
+
+*The first-order part is Burman's* ([1985](https://doi.org/10.1007/BF00532670)). Let $f$ be any bounded density on $[0,1]$ that is not itself a histogram with equal bins, and allow $m\le n^{2-\delta}$ for a small $\delta>0$. The paper proves that the least loss divided by the least expected loss tends to one in probability, and that cross-validation, in a form that differs from ours by factors $1+O(\frac1n)$,
+has loss divided by the least loss tending to one (Corollary to Lemma 2.1 and Theorem 2.3, pp. 612–615). So it was known that hindsight over the number of equal bins gains nothing to first order. We add expected values, all $m\ge1$, and the second order.
 
 **Second order is not small.** The gain $\Gamma$ is a share of order $\sqrt{\log n}\,/\,n^{1/6}$ of the loss, and $n^{1/6}$ is only 10 for a million observations. For $\frac12+x$ and likelihood loss
 (**Simulation**, [table](entries/regular.md#aic-at-real-sample-sizes)):
