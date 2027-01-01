@@ -76,10 +76,10 @@ theorem localization_rate (hf : LineH1 univ f f') (hs : HalfSmooth univ f')
       ENNReal.ofReal ((n:ℝ)^(-(η/4))) := by
   obtain ⟨v,C,D,hv⟩ := exists_dens (Or.inl ⟨rfl,rfl⟩ : Pair univ univ) hf hs
   rw [Set.indicator_univ] at D
-  obtain ⟨L,hL,hcurv⟩ := curvature_for hf hs D hv eight_covers
+  obtain ⟨L,hL,hcurv⟩ := Origins.curvature_for edge hf hs D hv edge_zero eight_covers
   have hr := (eight_phase_discrete hf hs).1
-  filter_upwards [hcurv,hr.eventually_le_const one_pos,selected_integrable hf,
-    line_pos D, pick_spec, menu_pos, eventually_gt_atTop 0,
+  filter_upwards [hcurv,hr.eventually_le_const one_pos,Origins.selected_integrable edge hf,
+    line_pos D, Origins.pick_spec edge, menu_pos, eventually_gt_atTop 0,
     (tendsto_bestCount D.energy_pos).eventually_ge_atTop 1,
     window_of_gap D he hu (show 0 < L+4 by positivity),hf.count_power domain he]
     with n hc hr hi hg hp hm hn hM hw ht
@@ -135,7 +135,7 @@ theorem pick_localization (hf : LineH1 univ f f') (hs : HalfSmooth univ f') :
       lineCount f' n ^ (3/4 + 1/100 : ℝ) < |(pick X:ℝ) - lineCount f' n|} ≤
       ENNReal.ofReal ((n:ℝ)^(-(1/400):ℝ)) := by
   filter_upwards [localization_rate hf hs (by norm_num : (0:ℝ) < 1/100) (by norm_num),
-    pick_spec] with n h hp
+    Origins.pick_spec edge] with n h hp
   rw [show (1/100:ℝ)/4 = 1/400 by norm_num] at h
   refine (measure_mono ?_).trans h
   intro X hx
@@ -172,7 +172,7 @@ theorem local_comparison (hf : LineH1 univ f f') (hs : HalfSmooth univ f')
     exact le_of_not_gt fun ho => h ⟨m,hm,p,hl.trans (le_add_of_nonneg_right
       (by unfold lineScale; positivity)),ho⟩
   refine (hloc.and (exceptional_rate hf hs D hv)).mono ?_
-  filter_upwards [pick_spec,menu_pos,eventually_gt_atTop 0,line_pos D]
+  filter_upwards [Origins.pick_spec edge,menu_pos,eventually_gt_atTop 0,line_pos D]
     with n hp hm hn hg X hx hj hc t ht
   obtain ⟨j,hj,q,he⟩ := hj
   obtain ⟨hl,k,_,hk,hsep⟩ := hx
@@ -181,7 +181,7 @@ theorem local_comparison (hf : LineH1 univ f f') (hs : HalfSmooth univ f')
     bestLoss_eight_le X (hm _ hw) (phase (pick X) X)
   have hjw := hl j hj q (he.le.trans hb)
   have hpw := hl _ hw (phase (pick X) X) le_rfl
-  obtain ⟨a,ha,hd⟩ := compare_grids hf.sq hn X (hm _ hw) (hm _ hj)
+  obtain ⟨a,ha,hd⟩ := Origins.compare_grids edge hf.sq hn X (hm _ hw) (hm _ hj)
     (phase (pick X) X) q (hspec j hj q).1
   have hs : selected f X - loss f (1/j) (edge j q) X ≤ 1/100 * lineScale f v n :=
     hd.trans (hc j hj hjw trivial q _ hw hpw trivial (phase (pick X) X) a ha)

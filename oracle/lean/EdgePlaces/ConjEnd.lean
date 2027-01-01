@@ -1,8 +1,7 @@
 module
 
 public import EdgePlaces.Ends
-public import PriceLimit.Law
-import PriceLaw.Gain
+public import PriceLaw.Gain
 import Mathlib.Tactic
 
 /-! # The end of the curve of a budget, from the price of one item

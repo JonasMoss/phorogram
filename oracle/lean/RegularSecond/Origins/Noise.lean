@@ -1,12 +1,11 @@
 module
 
 public import RegularSecond.Origins.Rule
-public import RegularSecond.Aggregate.PhaseGain
+public import RegularSecond.Aggregate.PhaseExpansion
 
 /-! # The residual of the score is nearly the same for all grids
 
-For finitely many origins, `frozen_noise` bounds the random part and `frozen_drift` the population part.
-The proofs are those for eight origins -/
+For finitely many origins, `frozen_noise` bounds the random part and `frozen_drift` the population part. -/
 
 open MeasureTheory Set Filter Real
 open scoped Topology BigOperators

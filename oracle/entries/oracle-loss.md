@@ -125,7 +125,7 @@ $$\inf\{a(i):N(i)\le\kappa\}\to\sup_{t\ge0}\bigl(G(t)-\nu t\bigr).$$
 *Cases* (Lean, [`count_budget`](../lean/PseudoRegular/BudgetCases.lean), in probability). Take $a=n^{2/3}L$ and let $N$ be any whole number that each partition has, divided by $n^{1/3}$. For the number of bins $G(t)=\int\theta f\,P(t/f)$ ([`bins_case`](../lean/PseudoRegular/BudgetCases.lean)), and this is [Theorem 3](#2-how-many-bins-are-needed). For the number of [runs](freedom.md#2-runs) $G(t)=\int\theta f\,U(t/f)$ ([`runs_case`](../lean/PseudoRegular/BudgetCases.lean), in mean [`run_budget`](../lean/OneFormula/Main.lean)).
 
 For bins and runs the new limit has the form (1) again. If $f$ is not uniform, it is the least value of $\int\theta f\,\psi(\nu\rho/\theta)$ over all $\rho\ge0$ with $\int\rho=1$. For bins $\psi=E$, and for runs $\psi(r)=\sup_{s\ge0}(U(s)-rs)$
-(Lean, [`bins_leastLoss`](../lean/EdgePlaces/EndBudgets.lean), [`runs_leastLoss`](../lean/EdgePlaces/EndBudgets.lean)).
+(Lean, [`bins_leastLoss`](../lean/EdgePlaces/BinsEnd.lean), [`runs_leastLoss`](../lean/EdgePlaces/RunsEnd.lean)).
 
 ### Where the edges go
 

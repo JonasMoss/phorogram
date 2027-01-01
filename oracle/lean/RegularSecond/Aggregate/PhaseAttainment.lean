@@ -78,7 +78,7 @@ theorem window_attainment_rate (hf : LineH1 univ f f') (hs : HalfSmooth univ f')
   rw [Set.indicator_univ] at D
   filter_upwards [attainment_rate hf,
     localization_rate hf hs (by norm_num : (0:ℝ) < 1/100) (by norm_num),
-    selected_ge eight_covers f,line_small D 1 one_pos,Noise.menu_facts,eventually_gt_atTop 0]
+    Origins.selected_ge edge eight_covers f,line_small D 1 one_pos,Noise.menu_facts,eventually_gt_atTop 0]
     with n ha hl hb hsc hm hn
   rw [one_mul,one_mul,pr_count,LineSpline.count_congr hv,
     scale_congr (Filter.EventuallyEq.rfl : f =ᵐ[volume] f) hv] at hsc

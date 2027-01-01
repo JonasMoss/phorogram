@@ -64,13 +64,13 @@ theorem envelope (hf : LineH1 univ f f') (hs : HalfSmooth univ f') :
   obtain ⟨v,C,D,hv⟩ := exists_dens (Or.inl ⟨rfl,rfl⟩ : Pair univ univ) hf hs
   rw [Set.indicator_univ] at D
   obtain ⟨A,hA,Y,hy,hY⟩ := frozen_cost D
-  obtain ⟨L,hL,hcurv⟩ := curvature_for hf hs D hv eight_covers
+  obtain ⟨L,hL,hcurv⟩ := Origins.curvature_for edge hf hs D hv edge_zero eight_covers
   obtain ⟨J,hJ,hcomp⟩ := comparator hf
   obtain ⟨a,ha,hsc⟩ := scales hf
   refine ⟨2*A*a,by positivity,5*J+6+4*L,by positivity,?_⟩
   filter_upwards [hY,hcurv,hcomp,hsc,Anchored.small D hy one_pos,
     (eight_phase_discrete hf hs).1.eventually_le_const one_pos,
-    selected_integrable hf,pick_spec,menu_pos,hf.scale_facts domain 1]
+    Origins.selected_integrable edge hf,Origins.pick_spec edge,menu_pos,hf.scale_facts domain 1]
     with n hy' hc hz ⟨he,hj,hl⟩ ⟨iy,my⟩ hr hi hpick hm ⟨hn,_,_,_,hg⟩
   obtain ⟨Z,iz,mz,hz0,hz⟩ := hz
   obtain ⟨B,ib,mb,hb⟩ := hc
@@ -99,7 +99,7 @@ theorem envelope (hf : LineH1 univ f f') (hs : HalfSmooth univ f') :
   obtain ⟨j,hj,q,hq⟩ := hz X
   obtain ⟨hw,hmin⟩ := hpick X
   let p := phase (pick X) X
-  obtain ⟨b,hb,hcmp⟩ := compare_grids hf.sq hn X (hm _ hw) (hm _ hj) p q (hmin j hj q).1
+  obtain ⟨b,hb,hcmp⟩ := Origins.compare_grids edge hf.sq hn X (hm _ hw) (hm _ hj) p q (hmin j hj q).1
   obtain ⟨t,ht⟩ := hx b hb
   have hbj := hB j hj q
   have hbp := hB _ hw p
@@ -112,8 +112,8 @@ theorem envelope (hf : LineH1 univ f f') (hs : HalfSmooth univ f') :
   have htj := (abs_le.mp (ht j hj q)).2
   have htp := (abs_le.mp (ht _ hw p)).1
   rw [he] at htj htp
-  unfold U R selected
-  rw [show phase (pick X) X = p from rfl]
+  unfold U R selected Origins.selected
+  rw [show Origins.phase edge (Origins.pick edge X) X = p from rfl]
   apply max_le
   · linarith only [htj,htp,hcmp,hq,hu,hv',hz',hz1]
   · linarith only [hu,hv',hz',hz1,hz0 X,mul_nonneg hd hgj,mul_nonneg hd hgp,
@@ -129,7 +129,7 @@ theorem excess_rate (hf : LineH1 univ f f') (hs : HalfSmooth univ f') :
         ∂sampleLaw f n) ≤ K * (n:ℝ)^(-(1/2000):ℝ) * fluctuation f' n := by
   obtain ⟨A,hA,K,hK,h⟩ := Excess.envelope hf hs
   refine ⟨A,hA,K,hK,?_⟩
-  filter_upwards [h,selected_integrable hf] with n ⟨W,hi,hw,hu⟩ hsel
+  filter_upwards [h,Origins.selected_integrable edge hf] with n ⟨W,hi,hw,hu⟩ hsel
   have := (hf.weak domain).isProbability_sample n
   refine (integral_mono_ae ?_ hi hu).trans hw
   exact ((hsel.sub (eight_integrable hf n)).sub (integrable_const _)).sup (integrable_const _)
@@ -147,7 +147,7 @@ theorem mean_regret_rate (hf : LineH1 univ f f') (hs : HalfSmooth univ f') :
   rw [Set.indicator_univ] at D
   let α := min β (1/2000)
   refine ⟨α,by unfold α; positivity,(2+L)*a+A+K,by positivity,?_⟩
-  filter_upwards [h,hp,hsc,accurate_le hf,selected_integrable hf,hf.scale_facts domain 1,
+  filter_upwards [h,hp,hsc,accurate_le hf,Origins.selected_integrable edge hf,hf.scale_facts domain 1,
     radius_le (f' := f') D] with n ⟨W,hi,hw,hu⟩ hp ⟨he,_,_⟩ hacc hsel ⟨hn,hM,_,_,_⟩ hr
   have := (hf.weak domain).isProbability_sample n
   have hn1 : (1:ℝ) ≤ n := by exact_mod_cast hn
@@ -222,7 +222,7 @@ theorem mean_regret_small (hf : LineH1 univ f f') (hs : HalfSmooth univ f') :
     (tendsto_natCast_atTop_atTop (R := ℝ))).add hr).const_mul K
   rw [zero_add,mul_zero] at ht
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht ?_ h
-  filter_upwards [selected_ge eight_covers f] with n hn
+  filter_upwards [Origins.selected_ge edge eight_covers f] with n hn
   exact div_nonneg (integral_nonneg hn) (by unfold fluctuation; positivity)
 
 /-- The joint paper rate for the frozen empirical selector on the line.

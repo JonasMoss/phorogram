@@ -26,7 +26,7 @@ Ten entries and the survey were read on 31 December 2026, and every claim was co
 
 ## How to read the rows
 
-Each row is one Lean theorem, or a few that share a proof. A row has status **Paper** unless it says otherwise. There are 48 rows: 3 of size S, 7 M, 28 L and 10 XL.
+Each row is one Lean theorem, or a few that share a proof. A row has status **Paper** unless it says otherwise. There are 47 rows: 2 of size S, 7 M, 28 L and 10 XL.
 
 **Sizes.** S: deterministic or short. M: a few weeks of human work with tools that exist. L: needs new probability machinery. XL: larger still. The sizes are guesses, not measurements.
 
@@ -38,9 +38,9 @@ Each row is one Lean theorem, or a few that share a proof. A row has status **Pa
 
 **Claims without a row.** These have no mark in the entries and are remarks or classical facts: a menu costs at most the logarithm of its length, the miss of a tree in terms of nats per cut, and the effect of adding 50 to 40 and 60 ([freedom](../entries/freedom.md)); the best fixed bins for a general density, which is classical ([oracle-loss](../entries/oracle-loss.md)); the formal analogues of AIC and BIC ([width-and-price](../entries/width-and-price.md)); a grid as a price per bin ([best-partition](../entries/best-partition.md)); the size of $n$ from which one proof says something ([fitted-trees](../entries/fitted-trees.md)).
 
-**Running now.** What is left of P2; removing duplicate proofs (L28); and stronger statements in [Survey](Survey/README.md).
+**Running now.** What is left of P2, and stronger statements in [Survey](Survey/README.md).
 
-Done so far: one theorem for the shares of rules on equal bins, with share zero for an estimated $m_0$, K1, K2, K3, L12 and L13, C6, W11, V1, R1, R2, B15, N1, P1, P3, one theorem for budgets of bins and runs, L26, L27, the oracle for weighted losses, S5 for the line and the half line, S3, L8 up to refinements, most of B9, L18, L22, L24, most of L21, S6, A3, S4 and parts of S3, 11 claims from the audit, most of Z7, A5, T10, C8, B6 on most of the range, S1, A4, S2 for piecewise Lipschitz $f'$, W6, W7 for samples, C5, T7c, T2, T13 up to three numerical bounds, G6, most of G7, W3, W10, T7b, T12, T6, C4, B8, B12, most of B13, T9, G12, case 1 of G10 and case 2 for linear densities, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F3 for a unique regular optimum, F7, B1, G3, C2, B2, W2 and A1.
+Done so far: one theorem for the shares of rules on equal bins, with share zero for an estimated $m_0$, K1, K2, K3, L12 and L13, C6, W11, V1, R1, R2, B15, N1, P1, P3, one theorem for budgets of bins and runs, L26, L27, L28, the oracle for weighted losses, S5 for the line and the half line, S3, L8 up to refinements, most of B9, L18, L22, L24, most of L21, S6, A3, S4 and parts of S3, 11 claims from the audit, most of Z7, A5, T10, C8, B6 on most of the range, S1, A4, S2 for piecewise Lipschitz $f'$, W6, W7 for samples, C5, T7c, T2, T13 up to three numerical bounds, G6, most of G7, W3, W10, T7b, T12, T6, C4, B8, B12, most of B13, T9, G12, case 1 of G10 and case 2 for linear densities, W1b, W9, A2, G9, T8, G11b, G2b, T5, T3b, T3, W1, W2b, B5, C7, the lowest range of C6, B3, B4, G5, C3, B7, W5, T7a, G2a, G11a, T1, T4, C1, G1, G4, F2, F3 for a unique regular optimum, F7, B1, G3, C2, B2, W2 and A1.
 
 ## Shared machinery
 
@@ -53,13 +53,34 @@ Done so far: one theorem for the shares of rules on equal bins, with share zero 
 | Renewal for random cuts (**built** for cuts independent of the noise) | G10 | [`random_cuts_constant`](RandomCuts/Main.lean) |
 | Scans at the Poisson scale, with clusters of short bins | B6, B9, B10 | [`exceptional_levels`](HistogramAIC/ClusterScale.lean) |
 
+### Proofs that stand more than once
+
+Cleanup, no new claims. The line counts are of shared lines between the files named, so they are upper bounds for what can be saved. Largest first within each part. The last column says how many modules import the files to be changed, directly or not, and so have to be built again.
+
+| Copies | Shared lines | How to merge | Modules |
+|---|---|---|---|
+| `LineUpper` (Near, NearBlock, NearLower, NearMain) and `H1Counts` (Local, Force, Inject, Block, Lower) | about 600 | Prove the block bounds in `H1Counts` for a density near a line on $[A,B]$ only, and take $[0,1]$ as a case. Keep [`Dens.lower`](H1Counts/Main.lean). | 6000 |
+| `GeneralPilot` (LossExpand, KernelMoment, PairKernels) and `KernelCv` (Expand, Moment, Pairs) | about 300 | The version in `KernelCv` with a σ-finite measure is the general one. | 5000 |
+| [`uniform_majorant`](LineUpper/Uniform.lean) and [`Dens.majorant`](H1Counts/Bound.lean) | 176 | The first implies the second. | 6000 |
+| `BorelCounts` and `SharpCount` | 444 | Start with `SampleCharge` and `BorelCharge`, 142 lines, with few users. | 3000 |
+| `Budget`, `PseudoRegular`, `SharpRisk`, `MenuLower` | 200 to 640 for each pair | Five copies of the comparison of prices on one block. State it for a general price. Compare L29. | 5000 |
+| `JumpRisk` and `SharpRisk` | 228 | The densities with jumps are the general case. | 5400 |
+| `GridH1` and `PilotLower` | 680 | `fit_force` is the case of no error. The constants differ. | not counted |
+| `GridH1` and `PilotFine` | 670 before the merge of the visited cells | `UpperBound` and `Upper`, 142 lines. | not counted |
+| `GridH1` and `Tolerance` | 640 before the same merge | `RareTube` and `RareEvent`, 90 lines; `RareChain` and `RareTwice`, 72. | not counted |
+| `GridCounts` and `GridFine` | 792 | Not inspected. | not counted |
+| `Penalised` and `PriceSides` | 538 | Not inspected. | not counted |
+| `RegularSecond`, within the library | 1650 | Pairs of 75 to 103 lines: `LineFormula/Sample` and `SampleRate`, `FarXi` and `Upper/Main`, `Cheap` and `Upper/Local`, `Far` and `LineGap/Floor`. | not counted |
+| `GridCounts`, `GridH1`, `Penalised`, each within the library | 916, 772, 745 | Not inspected, apart from `FastFree` and `FastCentered`, 85 lines. | not counted |
+| `GridFine` and `GridMiddle`, `HaarRisk` and `Patterns`, `StringLine` and `TautString`, `Greedy` and `SharpRisk` (window moments) | 248, 217, 146, 143 | Not inspected. In the last pair only 42 lines are identical. | not counted |
+| `TameBins` and each of `LineCount`, `TwoNormal`, `CantorBins`, `StepCounts`, `Greedy`, `CountClt` | 885, 486, 237, 223, 192, 155 | Not inspected. | not counted |
+
 ## Group 1: short and useful for the survey
 
 In this order.
 
 | ID | Entry and section | Claim | Lean has | Missing | Size | Needs |
 |---|---|---|---|---|---|---|
-| L28 | [oracle-loss](../entries/oracle-loss.md#where-the-edges-go), Theorem C | A cleanup, no new claim. `few_limit` and the many-runs limit still have their own proofs. | [`ends_limit`](EdgePlaces/Ends.lean), [`bins_end`](EdgePlaces/EndBudgets.lean), [`runs_end`](EdgePlaces/EndBudgets.lean) | Derive the old statements from `bins_end` and `runs_end` and delete the old proofs. Convergence of the density of bins to $\rho_5$ is in Lean by the old route only ([`few_bins`](PriceLimit/FewBins.lean)). | S | none |
 | L29 | [oracle-loss](../entries/oracle-loss.md#from-a-price-to-a-budget), Theorem B | A cleanup, no new claim. The limit of the least loss plus a price per item, for any charge that adds up over neighbouring bins, with bins and runs as cases. The step from prices to budgets is done. | [`priced_tendsto`](Budget/PriceLimit.lean) for bins, [`priced_sample_l1`](PseudoRegular/StageD.lean) for runs, [`count_budget`](PseudoRegular/BudgetCases.lean) for the last step | One block argument for both charges. In the run proof one step of the optimum is a whole run of equal bins, in the bin proof it is one bin. **May be dropped**: the common proof may not be shorter. | L | none |
 
 ## Group 2: long

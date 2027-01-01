@@ -51,20 +51,22 @@ by the continuous hindsight theorem. This comparison concerns expected
 loss and makes no claim of recovering the continuous optimizer.
 
 [Phases](Phases.lean) models the full-line search with edges $p/(8m)$
-for $p=0,\ldots,7$. It breaks ties by count and then by phase. Lean uses
+for $p=0,\ldots,7$. It is the case of eight origins of the rule in
+[Origins](../Origins/Rule.lean), and its theorems follow from those for any
+finite number of origins. It breaks ties by count and then by phase. Lean uses
 right-closed cells. Python uses left-closed cells. At each sample size the
 finite menu has only countably many edges, a null set under a density.
 
-[PhaseNoMoment](PhaseNoMoment.lean) proves **`Phases.eight_phase_discrete`**
+[Phases](Phases.lean) proves **`Phases.eight_phase_discrete`**
 under just `LineH1` and `HalfSmooth`. Expected regret is $o(\gamma_n)$
 against all positive integer counts and eight phases, even beyond the
 search window. Both the discrete hindsight gain and the selected rule's
 gain against the best fixed width and origin are asymptotic to $\gamma_n$.
 [PhaseFinite](PhaseFinite.lean) bounds the expected positive excess for
-one deterministic origin per count. [PhaseUnion](PhaseUnion.lean) sums
-these bounds over the eight phases.
+one deterministic origin per count. [Origins](../Origins/Main.lean) sums
+these bounds over the origins.
 
-[PhaseGain](PhaseGain.lean) proves **`Phases.eight_phase`** for the
+[Phases](Phases.lean) also proves **`Phases.eight_phase`** for the
 joint winner $W$ of the eight-phase search with the ten empirical pilots.
 Under `LineH1`, `HalfSmooth` and `LogMoment f (1/4)`,
 
@@ -74,7 +76,7 @@ $$
 $$
 
 Both benchmarks range over every positive width and every origin on ℝ.
-[PhaseLaw](PhaseLaw.lean) proves integrability of the selected loss for
+[Origins](../Origins/Rule.lean) proves integrability of the selected loss for
 all sufficiently large sample sizes. The moment assumption enters via
 the anchored comparison with continuous hindsight.
 
@@ -142,7 +144,7 @@ without a tail assumption.
 ### Direct comparison with phase zero
 
 For a component pilot $g$, write $e=g-f$ and let $P_G$ average over the
-cells of grid $G$. [PhaseCompare](PhaseCompare.lean) writes the component
+cells of grid $G$. [PhaseKernel](PhaseKernel.lean) writes the component
 score as loss plus a grid-independent term and
 
 $$
@@ -154,7 +156,7 @@ ranks the joint winner $W$ at least as highly as the anchored winner $A$.
 For that component, $L_W-L_A\le D_g(A)-D_g(W)$. This comparison allows
 the pilot, weights and both winners to use the same observations.
 
-* [PhaseNoise](PhaseNoise.lean) controls the difference between $D_g$
+* [Noise](../Origins/Noise.lean) controls the difference between $D_g$
   and its population integral with the fitted pilot held fixed. The
   off-diagonal tail bound allows a different deterministic origin for
   each count. [PhaseKernel](PhaseKernel.lean) bounds the diagonal by
@@ -164,13 +166,13 @@ the pilot, weights and both winners to use the same observations.
   The population integral has a common center for every count and phase
   of a given pilot. Both error bounds cost an arbitrarily small multiple
   of the smooth risk gap plus a remainder of order $n^{-5/6}$ in mean.
-* [PhaseCurvature](PhaseCurvature.lean) bounds that gap by twice the
+* [Curvature](../Origins/Curvature.lean) bounds that gap by twice the
   realized regret plus an integrable error of order $\gamma_n$ in mean.
   The proof uses a lower bound on loss far from the optimum and a uniform
-  deviation bound near it. It needs no extra moment.
-* [PhaseTransfer](PhaseTransfer.lean) absorbs the winner's gap and sends
-  its coefficient to zero. This route bypasses the alternative sufficient
-  conditions `MenuBound` and `regret_of_shifted`.
+  deviation bound near it, both in [PhaseCurvature](PhaseCurvature.lean).
+  It needs no extra moment.
+* [Main](../Origins/Main.lean) absorbs the winner's gap and sends
+  its coefficient to zero.
 
 ### Anchored proof details
 

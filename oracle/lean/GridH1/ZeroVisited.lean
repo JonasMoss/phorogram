@@ -29,7 +29,7 @@ theorem visited_block {A₀ : ℝ} (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A �
           ((P.image (cellOf (e+m)) ∩ S₀).card:ℝ) ≤ V X := by
   obtain ⟨A, hA, hall⟩ := block_cells hA₀
   obtain ⟨A', hA', hgood⟩ := good_block (β := 3/20) hA₀ (by norm_num) (by norm_num)
-  obtain ⟨R, hR, hrare⟩ := rare_leaves_at
+  obtain ⟨R, hR, hvis⟩ := visited_bound
   refine ⟨84*A'+R+6*(A+1)+4, by positivity, ?_⟩
   intro n T K e m hT hcube hKL hhalf hcount f g hf D hD0 hDi hDm Q hQ S₀ μ hS₀Q hμ hμ1 hS₀
   have := hf.prob
@@ -74,27 +74,22 @@ theorem visited_block {A₀ : ℝ} (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A �
       have h4 : 0 ≤ K*√((2:ℝ)^j) := by positivity
       linarith
   let r := skip μ
-  have hs1 : (1:ℝ) ≤ r+1 := by linarith [Nat.cast_nonneg (α := ℝ) r]
   obtain ⟨U, hU, hU0, hUm, hUa⟩ := hgood n T K e m hT hcube hK hhalf hcount hf D hD0 hDi hDm Q S₀ μ
-    (r+1) hQ.card hS₀Q hμ hS₀ hs1
-  obtain ⟨E, hE1, hE2, hE3⟩ := quiet_events_at (N := e+m) hs1 hT hcube hcount
-  obtain ⟨Z, hZ, hZ0, hZm, hZa⟩ := hrare n (e+m) hn (r+1) hs1 E hE1 hE2 hf
-  have hHs : Integrable (fun X => ∑ i ∈ Finset.range (e+m+1-r), H i X)
-      (iidLaw (densLaw f) n) := integrable_finsetSum _ fun i hi =>
-    (hH i (by have := Finset.mem_range.mp hi; omega)).1
-  have hL (X) : 0 ≤ ∑ i ∈ Finset.range (e+m+1-r), H i X := Finset.sum_nonneg fun i hi =>
-      (hH i (by have := Finset.mem_range.mp hi; omega)).2.1 X
-  refine ⟨fun X => 2*U X + Z X + ∑ i ∈ Finset.range (e+m+1-r), H i X,
-    ((hU.const_mul 2).add hZ).add hHs, fun X => ?_, ?_, ?_⟩
-  · have := hL X
-    have := hU0 X
-    have := hZ0 X
-    positivity
-  · have h0 : Integrable (fun X => 2*U X + Z X) (iidLaw (densLaw f) n) :=
-      (hU.const_mul 2).add hZ
-    rw [integral_add h0 hHs, integral_add (hU.const_mul 2) hZ, integral_const_mul,
-      integral_finsetSum _ fun i hi => (hH i (by have := Finset.mem_range.mp hi; omega)).1]
-    have h1 : ∑ i ∈ Finset.range (e+m+1-r), ∫ X, H i X ∂iidLaw (densLaw f) n ≤
+    (r+1) hQ.card hS₀Q hμ hS₀ (by linarith [Nat.cast_nonneg (α := ℝ) r])
+  obtain ⟨V, hV, hV0, hVm, hVa⟩ := hvis hT hcube hcount hf r
+    (fun X v P W => HasEnergyOn v 0 1 (2*D X) ∧ (∀ y ∈ P, cellOf e y ∈ Q) ∧ W ⊆ S₀) U H hU hU0
+    (fun i hi => ⟨(hH i hi).1, (hH i hi).2.1⟩)
+    (by filter_upwards [hUa] with X hX v P W hW S hS using hX v hW.1 S (hS.trans hW.2.2))
+    (by
+      filter_upwards [hH₀a] with X hXH v P W hW hP i hi
+      by_cases hle : i < e
+      · simp only [H, hle, ite_true]
+        exact above_base hQ (fun y hy => (hP y hy).1.1) hW.2.1 hle.le
+      · simp only [H, hle, ite_false]
+        have := hXH v hW.1 P hP hW.2.1 (i-e) (by omega)
+        rwa [Nat.add_sub_cancel' (not_lt.mp hle)] at this)
+  refine ⟨V, hV, hV0, hVm.trans ?_, ?_⟩
+  · have h1 : ∑ i ∈ Finset.range (e+m+1-r), ∫ X, H i X ∂iidLaw (densLaw f) n ≤
         6*(A+1)*q + 4*(1+log n) := by
       calc _ ≤ ∑ i ∈ Finset.range (e+m+1-r), ((A+1)*K/√((2:ℝ)^e)*√((2:ℝ)^i) + 2) :=
             Finset.sum_le_sum fun i hi => (hH i (by have := Finset.mem_range.mp hi; omega)).2.2
@@ -119,40 +114,7 @@ theorem visited_block {A₀ : ℝ} (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A �
     have h4 : 0 ≤ (R+4)*q := by positivity
     have h5 : 0 ≤ (84*A'+6*(A+1))*(1+log n) := by positivity
     linarith
-  · filter_upwards [hUa, hZa, hH₀a] with X hXU hXZ hXH v hv P hP hin
-    set W := P.image (cellOf (e+m)) ∩ S₀
-    have hWP : W ⊆ P.image (cellOf (e+m)) := Finset.inter_subset_left
-    have hWlt (k) (hk : k ∈ W) : k < 2^(e+m) :=
-      Finset.mem_range.mp (image_cell_lt (fun y hy => (hP y hy).1) _ (hWP hk))
-    have hgq := hXU v hv (W.filter fun k => times f X ∈ E k)
-      ((Finset.filter_subset _ _).trans Finset.inter_subset_right) fun k hk => by
-        obtain ⟨hk, hkE⟩ := Finset.mem_filter.mp hk
-        obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp (hWP hk)
-        exact ⟨hWlt _ hk, hE3 _ (hWlt _ hk) _ hkE, y, cellOf_mem (hP y hy).1.1, (hP y hy).2⟩
-    have hb := hXZ W hWlt
-    have hHP (i : ℕ) (hi : i ≤ e+m) : ((P.image (cellOf i)).card:ℝ) ≤ H i X := by
-      by_cases hle : i < e
-      · simp only [H, hle, ite_true]
-        exact above_base hQ (fun y hy => (hP y hy).1.1) hin hle.le
-      · simp only [H, hle, ite_false]
-        have := hXH v hv P hP hin (i-e) (by omega)
-        rwa [Nat.add_sub_cancel' (not_lt.mp hle)] at this
-    have hnodes := nodes_split_le (fun y hy => (hP y hy).1.1) hWP (H := fun i => H i X)
-      (fun i hi => (hH i hi).2.1 X) hHP r
-    have hsplit : (W.card:ℝ) = ((W.filter fun k => times f X ∈ E k).card:ℝ) +
-        ((W.filter fun k => times f X ∉ E k).card:ℝ) := by
-      exact_mod_cast (Finset.card_filter_add_card_filter_not (s := W)
-        (fun k => times f X ∈ E k)).symm
-    have hL := hL X
-    have hr0 : (0:ℝ) ≤ r := Nat.cast_nonneg _
-    have hZ1 := hZ0 X
-    set b := ((W.filter fun k => times f X ∉ E k).card:ℝ)
-    set L := ∑ i ∈ Finset.range (e+m+1-r), H i X
-    have hbad : 20*b ≤ Z X + 2*W.card + 2*L := by
-      refine le_of_mul_le_mul_left ?_ (show (0:ℝ) < r+1 by linarith)
-      have hW0 := Nat.cast_nonneg (α := ℝ) W.card
-      nlinarith [mul_nonneg hr0 hZ1, mul_nonneg hr0 hL]
-    change (W.card:ℝ) ≤ 2*U X + Z X + L
-    linarith
+  · filter_upwards [hVa] with X hX v hv P hP hin
+    exact (hX v P _ ⟨hv, hin, Finset.inter_subset_right⟩ hP Finset.inter_subset_left).1
 
 end OracleCount.GridH1

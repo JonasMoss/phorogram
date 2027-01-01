@@ -1,6 +1,6 @@
 module
 
-public import RegularSecond.Aggregate.PhaseWave
+public import RegularSecond.Aggregate.Phases
 public import RegularSecond.LineSpline.Exception
 public import RegularSecond.Spline.Bessel
 public import RegularSecond.LineSpline.NoiseMain
