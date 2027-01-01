@@ -374,6 +374,7 @@ A budget for the bins drops only small bins. A list of allowed edges moves every
 ## Open
 
 * A rate in Theorem 1.
+* **Free bins fixed before the data, on $[0,\infty)$ and $\mathbb R$.** Is the limit again $0.8255J$, for $H^1$ and for bounded variation? On $[0,1]$ it is proved. An AI agent's sketch says yes (**Conjecture**, not written out). *Lower bound:* the local bound of the proof on $[0,1]$ is pointwise, and $(f|f'|)^{2/3}$ is integrable on the line. *Upper bound:* use the theorem for $[0,1]$ on $[-A,A]$, rescaled. From $A$ outwards, cut a new bin $I$ when the squared bias $\int_I(f-\bar f_I)^2$ reaches $\bar f_I/n$. By Hölder's inequality these bins cost at most a constant times $n^{-2/3}$, and the constant tends to $0$ as $A\to\infty$.
 * The constant when $n$ and the number $m$ of edges grow together, $n^{1/3}\ll m$. Only the order is known.
 * Is equal spacing of the allowed edges best in the local model at every $r$, and not only as $r\to\infty$?
 * Is $\varphi$ decreasing? Only $\varphi(2r)<\varphi(r)$ is known (Lean, [`phi_double`](../lean/GridGeneral/BestStrict.lean)).
