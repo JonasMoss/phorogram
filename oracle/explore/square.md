@@ -194,7 +194,7 @@ Call $I$ *regular* if $\frac12f(x)\le\bar f_I\le2f(x)$.
 
 ### Step 4: the first estimate
 
-*Fixed $K\ge K_0$.* The $2^{j_0}$ lines have noise at most $4\cdot2^{j_0}/m\le4m^{-2/3}/K$ for large $m$, whatever $f$ is, since $\sum_I\bar f_I=2^{j_0}$. All other errors are orthogonal to each other and to this one. So by Lemmas 3 to 5
+*Fixed $K\ge K_0$.* The $2^{j_0}$ lines have noise at most $4\cdot2^{j_0}/m\le4m^{-2/3}/K$ for large $m$, whatever $f$ is, since $\sum_I\bar f_I=2^{j_0}$. All other errors are orthogonal to each other and to this one. So by Lemmas 4 to 6
 $$\limsup_m\,m^{2/3}\,\mathbb E\int(q_K-f)^2\le\omega_K:=\frac4K+C\delta_K\int(1+\log(1+R)),\qquad\omega_K\to0.$$
 Clipping to $[0,G]$ with $G=m^{1/3}$ adds at most $\bigl(\int_{f>G}f^2\bigr)^{1/2}$ to the distance from $f$. By (F4) the square of this is $O(G^{-2-\delta})=o(m^{-2/3})$.
 
