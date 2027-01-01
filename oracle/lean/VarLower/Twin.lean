@@ -8,8 +8,9 @@ import Mathlib.Tactic
 # Two samples that agree outside of a window
 
 `Twin u w X X'`: the samples have the same observations outside of `[u,w)`, and equally many inside. If
-the best histograms of both samples share a knot on each side of the window, then the difference of
-the two numbers of bins comes from the problem between these knots (`twin_least`, `twin_greatest`).
+both samples have nearly extreme best histograms with the same knot on each side of the window, then
+the difference of the two numbers of bins comes from the problem between these knots
+(`Twin.least_le`, `Twin.le_greatest`).
 -/
 
 open MeasureTheory Set Filter
@@ -130,54 +131,87 @@ theorem Twin.exchange (h : Twin u w X X') (ha : a < u) (hb : w ≤ b) (hab : a <
     simp only at i1 i2
     rw [i1, i2, bins_middle, bins_middle]; omega
 
-/-- What is needed between the two shared knots. -/
-structure Shared (f : ℝ → ℝ) (D : Set ℝ) (X : Fin n → ℝ) (a b : ℝ) : Prop where
+/-- What is needed between two knots: a best histogram with these two knots has nearly the least
+number of bins, and another one nearly the greatest number. Other best histograms may miss the
+knots. -/
+structure Shared (f : ℝ → ℝ) (D : Set ℝ) (X : Fin n → ℝ) (a b E : ℝ) : Prop where
   inj : Function.Injective X
-  knots : ∀ s, IsBest f D X s → (a, below X a) ∈ s ∧ (b, below X b) ∈ s
-  least : ∃ s, IsBest f D X s ∧ (cells n s).length = least f D X
-  greatest : ∃ s, IsBest f D X s ∧ (cells n s).length = greatest f D X
+  least : ∃ s, IsBest f D X s ∧ (a, below X a) ∈ s ∧ (b, below X b) ∈ s ∧
+    (bins s : ℝ) ≤ least f D X + E
+  greatest : ∃ s, IsBest f D X s ∧ (a, below X a) ∈ s ∧ (b, below X b) ∈ s ∧
+    (greatest f D X : ℝ) ≤ bins s + E
+
+/-- The number of bins between two knots, if the histogram has nearly the least number. -/
+theorem least_near (hF : Continuous F) (h : ∀ x ∈ Icc a b, f x = F x) (hI : Icc a b ⊆ D)
+    (hn : 0 < n) (hX : Function.Injective X) (hf : Density f) (hab : a < b) (hs : IsBest f D X s)
+    (ha : (a, below X a) ∈ s) (hb : (b, below X b) ∈ s) {E : ℝ}
+    (hE : (bins s : ℝ) ≤ least f D X + E) :
+    winLo f n a b (draw n X) ≤ inside (Icc a b) s ∧
+      (inside (Icc a b) s : ℝ) ≤ winLo f n a b (draw n X) + E + 2 := by
+  obtain ⟨h1, h2⟩ := part_near hF h hI hn hX hab hs ha hb
+  refine ⟨Nat.cast_le.2 (Nat.sInf_le h1), ?_⟩
+  obtain ⟨s', h3, h4⟩ := h2 _ (Nat.sInf_mem ⟨_, h1⟩)
+  have h5 := (TameBins.least_le (h3.mem_best hf)).trans (cells_length n s').2
+  rw [inside_univ] at h4 h5
+  rw [inside_univ] at h4
+  have h5' : (least f D X : ℝ) ≤ bins s' + 2 := by exact_mod_cast h5
+  have h4' : (bins s' : ℝ) + inside (Icc a b) s = bins s + winLo f n a b (draw n X) := by
+    unfold winLo; exact_mod_cast h4
+  linarith
+
+/-- The same for nearly the greatest number. -/
+theorem greatest_near (hF : Continuous F) (h : ∀ x ∈ Icc a b, f x = F x) (hI : Icc a b ⊆ D)
+    (hn : 0 < n) (hX : Function.Injective X) (hf : Density f) (hab : a < b) (hs : IsBest f D X s)
+    (ha : (a, below X a) ∈ s) (hb : (b, below X b) ∈ s) {E : ℝ}
+    (hE : (greatest f D X : ℝ) ≤ bins s + E) :
+    (inside (Icc a b) s : ℝ) ≤ winHi f n a b (draw n X) ∧
+      winHi f n a b (draw n X) ≤ inside (Icc a b) s + E := by
+  obtain ⟨h1, h2⟩ := part_near hF h hI hn hX hab hs ha hb
+  have hbd : BddAbove (OracleCount.CLT.winCounts f n a b (draw n X)) := by
+    rw [TameBins.winCounts_congr (g := F) (.of_forall fun x hx => h x (Ioo_subset_Icc_self hx))]
+    exact OracleCount.CLT.winCounts_bdd hF hn hab _
+  refine ⟨Nat.cast_le.2 (le_csSup hbd h1), ?_⟩
+  obtain ⟨s', h3, h4⟩ := h2 _ (Nat.sSup_mem ⟨_, h1⟩ hbd)
+  have h5 := (cells_length n s').1.trans (TameBins.le_greatest (h3.mem_best hf))
+  rw [inside_univ] at h4 h5
+  rw [inside_univ] at h4
+  have h5' : (bins s' : ℝ) ≤ greatest f D X := by exact_mod_cast h5
+  have h4' : (bins s' : ℝ) + inside (Icc a b) s = bins s + winHi f n a b (draw n X) := by
+    unfold winHi; exact_mod_cast h4
+  linarith
 
 /-- **The difference of the least counts**, one inequality. -/
 theorem Twin.least_le (h : Twin u w X X') (hf : Density f) (hF : Continuous F)
     (he : ∀ x ∈ Icc a b, f x = F x) (hI : Icc a b ⊆ D) (hn : 0 < n) (ha : a < u) (hb : w ≤ b)
-    (hab : a < b) (h1 : Shared f D X a b) (h2 : Shared f D X' a b) :
+    (hab : a < b) {E : ℝ} (h1 : Shared f D X a b E) (h2 : Shared f D X' a b E) :
     (least f D X : ℝ) - winLo f n a b (draw n X) ≤
-      least f D X' - winLo f n a b (draw n X') + 8 := by
-  obtain ⟨s, hs, e⟩ := h1.least
-  obtain ⟨s', hs', e'⟩ := h2.least
-  obtain ⟨t, ht, hc⟩ := h.exchange ha hb hab hs hs' (h1.knots s hs).1 (h1.knots s hs).2
-    (h2.knots s' hs').1 (h2.knots s' hs').2
-  have p1 := least_part hF he hI hn h1.inj hf hab hs e (h1.knots s hs).1 (h1.knots s hs).2
-  have p2 := least_part hF he hI hn h2.inj hf hab hs' e' (h2.knots s' hs').1 (h2.knots s' hs').2
-  have q1 := TameBins.least_le (ht.mem_best hf)
-  have q2 := cells_length n t
-  have q3 := cells_length n s'
-  rw [inside_univ] at q2 q3
-  have q4 : (least f D X : ℝ) + inside (Icc a b) s' ≤ least f D X' + inside (Icc a b) s + 2 := by
-    exact_mod_cast (by omega :
-      least f D X + inside (Icc a b) s' ≤ least f D X' + inside (Icc a b) s + 2)
-  linarith [(abs_le.1 p1).2, (abs_le.1 p2).1]
+      least f D X' - winLo f n a b (draw n X') + (2 * E + 4) := by
+  obtain ⟨s, hs, k1, k2, e⟩ := h1.least
+  obtain ⟨s', hs', k1', k2', e'⟩ := h2.least
+  obtain ⟨t, ht, hc⟩ := h.exchange ha hb hab hs hs' k1 k2 k1' k2'
+  have p1 := (least_near hF he hI hn h1.inj hf hab hs k1 k2 e).2
+  have p2 := (least_near hF he hI hn h2.inj hf hab hs' k1' k2' e').1
+  have q1 := (TameBins.least_le (ht.mem_best hf)).trans (cells_length n t).2
+  rw [inside_univ] at q1
+  have q1' : (least f D X : ℝ) ≤ bins t + 2 := by exact_mod_cast q1
+  have hc' : (bins t : ℝ) + inside (Icc a b) s' = bins s' + inside (Icc a b) s := by exact_mod_cast hc
+  linarith
 
 /-- **The difference of the greatest counts**, one inequality. -/
 theorem Twin.le_greatest (h : Twin u w X X') (hf : Density f) (hF : Continuous F)
     (he : ∀ x ∈ Icc a b, f x = F x) (hI : Icc a b ⊆ D) (hn : 0 < n) (ha : a < u) (hb : w ≤ b)
-    (hab : a < b) (h1 : Shared f D X a b) (h2 : Shared f D X' a b) :
+    (hab : a < b) {E : ℝ} (h1 : Shared f D X a b E) (h2 : Shared f D X' a b E) :
     (greatest f D X' : ℝ) - winHi f n a b (draw n X') ≤
-      greatest f D X - winHi f n a b (draw n X) + 8 := by
-  obtain ⟨s, hs, e⟩ := h1.greatest
-  obtain ⟨s', hs', e'⟩ := h2.greatest
-  obtain ⟨t, ht, hc⟩ := h.exchange ha hb hab hs hs' (h1.knots s hs).1 (h1.knots s hs).2
-    (h2.knots s' hs').1 (h2.knots s' hs').2
-  have p1 := greatest_part hF he hI hn h1.inj hf hab hs e (h1.knots s hs).1 (h1.knots s hs).2
-  have p2 := greatest_part hF he hI hn h2.inj hf hab hs' e' (h2.knots s' hs').1 (h2.knots s' hs').2
-  have q1 := TameBins.le_greatest (ht.mem_best hf)
-  have q2 := cells_length n t
-  have q3 := cells_length n s'
-  rw [inside_univ] at q2 q3
-  have q4 : (greatest f D X' : ℝ) + inside (Icc a b) s ≤
-      greatest f D X + inside (Icc a b) s' + 2 := by
-    exact_mod_cast (by omega :
-      greatest f D X' + inside (Icc a b) s ≤ greatest f D X + inside (Icc a b) s' + 2)
-  linarith [(abs_le.1 p1).1, (abs_le.1 p2).2]
+      greatest f D X - winHi f n a b (draw n X) + (2 * E + 4) := by
+  obtain ⟨s, hs, k1, k2, e⟩ := h1.greatest
+  obtain ⟨s', hs', k1', k2', e'⟩ := h2.greatest
+  obtain ⟨t, ht, hc⟩ := h.exchange ha hb hab hs hs' k1 k2 k1' k2'
+  have p1 := (greatest_near hF he hI hn h1.inj hf hab hs k1 k2 e).2
+  have p2 := (greatest_near hF he hI hn h2.inj hf hab hs' k1' k2' e').1
+  have q1 := (cells_length n t).1.trans (TameBins.le_greatest (ht.mem_best hf))
+  rw [inside_univ] at q1
+  have q1' : (bins t : ℝ) ≤ greatest f D X := by exact_mod_cast q1
+  have hc' : (bins t : ℝ) + inside (Icc a b) s' = bins s' + inside (Icc a b) s := by exact_mod_cast hc
+  linarith
 
 end VarLower

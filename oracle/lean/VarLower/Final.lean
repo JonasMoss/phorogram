@@ -30,32 +30,32 @@ theorem common : ∃ v : ℝ≥0, 0 < v ∧ WindowNormal v ∧
   exact ⟨v, hv, hW, fun f D hf hD => hasNormalLimit_of_rest hW hf.density hD fun K J hJ =>
     Rest.restSmall_of_arms Rest.armSmall FlatPiece.flat_compare f D hf hD K J hJ⟩
 
-/-- If `f` has two continuous derivatives near almost every point with `f' ≠ 0`, nothing is lost. -/
-theorem slope_mass (h : ∀ᵐ x ∂law f, deriv f x ≠ 0 → ContDiffAt ℝ 2 f x) :
+/-- If `f` has a continuous derivative near almost every point with `f' ≠ 0`, nothing is lost. -/
+theorem slope_mass (h : ∀ᵐ x ∂law f, deriv f x ≠ 0 → ContDiffAt ℝ 1 f x) :
     (law f).real (slopeSet f) = slopeMass f := by
   refine measureReal_congr ?_
   filter_upwards [h] with x hx
   exact ⟨fun h => h.2, fun h => ⟨hx h, h⟩⟩
 
 /-- **The lower bound for the variance.** There is a number `v > 0`, the one of the normal limit,
-with the following property. Let `f` be any density on the line that has two continuous derivatives
+with the following property. Let `f` be any density on the line that has a continuous derivative
 near almost every point with `f' ≠ 0`. Then the variance of the least number of bins of a best histogram is
 at least `(v - o(1)) P(f'(X) ≠ 0) n`, and so is that of the greatest number. -/
 theorem variance_lower : ∃ v : ℝ≥0, 0 < v ∧
     (∀ f D, Shape f → IsDomain f D → HasNormalLimit v f D) ∧
-    ∀ f D, Density f → IsDomain f D → (∀ᵐ x ∂law f, deriv f x ≠ 0 → ContDiffAt ℝ 2 f x) →
+    ∀ f D, Density f → IsDomain f D → (∀ᵐ x ∂law f, deriv f x ≠ 0 → ContDiffAt ℝ 1 f x) →
       ∀ c < v * slopeMass f, ∀ᶠ n : ℕ in atTop,
         c * n ≤ Var[fun X => (least f D X : ℝ); samples f n] ∧
         c * n ≤ Var[fun X => (greatest f D X : ℝ); samples f n] := by
   obtain ⟨v, hv, hW, h⟩ := common
   exact ⟨v, hv, h, fun f D hf hD hs c hc => lower hW hf hD (by rwa [slope_mass hs])⟩
 
-/-- **The same for every density**, with the probability of the points near which `f` has two
-continuous derivatives and at which `f' ≠ 0`. -/
+/-- **The same for every density**, with the probability of the points near which `f` has a
+continuous derivative and at which `f' ≠ 0`. -/
 theorem variance_lower_all : ∃ v : ℝ≥0, 0 < v ∧
     (∀ f D, Shape f → IsDomain f D → HasNormalLimit v f D) ∧
     ∀ f D, Density f → IsDomain f D →
-      ∀ c < v * (law f).real {x | ContDiffAt ℝ 2 f x ∧ deriv f x ≠ 0}, ∀ᶠ n : ℕ in atTop,
+      ∀ c < v * (law f).real {x | ContDiffAt ℝ 1 f x ∧ deriv f x ≠ 0}, ∀ᶠ n : ℕ in atTop,
         c * n ≤ Var[fun X => (least f D X : ℝ); samples f n] ∧
         c * n ≤ Var[fun X => (greatest f D X : ℝ); samples f n] := by
   obtain ⟨v, hv, hW, h⟩ := common
