@@ -3,7 +3,7 @@ import NumberPrice.Main
 
 /-! # A number of bins is a price per bin
 
-Theorem 5.3 of oracle/survey.md. For every k the sample places the cuts of a histogram with k bins of width at least
+Section 5 of oracle/survey.md. For every k the sample places the cuts of a histogram with k bins of width at least
 w, and w is of order n^(-1/3). Then the best fit with k bins and the best fit at a price per bin are the same thing in
 the limit. The definitions of fits are in `Survey/Counts.lean`. -/
 

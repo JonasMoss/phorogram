@@ -179,7 +179,7 @@ theorem obs_likely (hf : Density f) (hD : IsDomain f D) (h : Curved f a b) (hu :
     have : Ioo (x - δ - min (x - δ - a) (b - (x + δ))) (x + δ + min (x - δ - a) (b - (x + δ))) ⊆
         Ioo a b := Ioo_subset_Ioo (by linarith [min_le_left (x - δ - a) (b - (x + δ))])
           (by linarith [min_le_right (x - δ - a) (b - (x + δ))])
-    exact ⟨h.smooth.mono this, fun y hy => ⟨h.pos y (this hy), h.slope y (this hy)⟩⟩
+    exact ⟨(h.smooth.mono this).of_le (by norm_num), fun y hy => ⟨h.pos y (this hy), h.slope y (this hy)⟩⟩
   set P := ∫ y in (x - δ / 4)..(x + δ / 4), f y with hP
   have hP0 : 0 < P := by
     refine intervalIntegral.intervalIntegral_pos_of_pos_on hf.integrable.intervalIntegrable

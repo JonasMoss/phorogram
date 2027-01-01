@@ -156,7 +156,7 @@ theorem shared_likely (hf : Density f) (hD : IsDomain f D) (h : Curved f a b) (h
     have : Ioo (x - δ - min (x - δ - a) (b - (x + δ))) (x + δ + min (x - δ - a) (b - (x + δ))) ⊆
         Ioo a b := Ioo_subset_Ioo (by linarith [min_le_left (x - δ - a) (b - (x + δ))])
           (by linarith [min_le_right (x - δ - a) (b - (x + δ))])
-    exact ⟨h.smooth.mono this, fun y hy => ⟨h.pos y (this hy), h.slope y (this hy)⟩⟩
+    exact ⟨(h.smooth.mono this).of_le (by norm_num), fun y hy => ⟨h.pos y (this hy), h.slope y (this hy)⟩⟩
   -- the places: knots in [x-δ,x-3δ/4] and in [x+δ/2,x+3δ/4], a cut in [x-δ/4,x+δ/4]
   have m1 : x - 7 * δ / 8 ∈ Icc (x - δ) (x + δ) := ⟨by linarith, by linarith⟩
   have g1 := gain_pos hf h hlo.2.1 (show x - δ < x - 3 * δ / 4 by linarith)
