@@ -38,39 +38,42 @@ structure Rough (f : ℝ → ℝ) : Prop where
 def IsSlope (f : ℝ → ℝ) (x d : ℝ) : Prop :=
   Tendsto (fun r : ℝ => (∫ y in (x-r)..(x+r), (f y - f x - d * (y-x))^2) / r^3) (𝓝[>] 0) (𝓝 0)
 
+/-- The sums with the standard deviation, in the notation of the library. -/
+theorem sum_bias {g : ℝ → ℝ} (hg : IntegrableOn g (Ioc 0 1)) (p : ℝ) {S : Finset (ℝ × ℝ)} (hS : Disjoint01 S) :
+    ∑ I ∈ S, (spread g I.1 I.2 / (I.2 - I.1))^p * (I.2 - I.1) =
+      ∑ I ∈ S, (OracleCount.SharpRisk.bias g I.1 I.2 / (I.2 - I.1)) ^ (p/2) * (I.2 - I.1) ^ (1-p) := by
+  refine Finset.sum_congr rfl fun I hI => ?_
+  obtain ⟨h0, h1, h2⟩ := hS.inside I hI
+  have hL : 0 < I.2 - I.1 := sub_pos.mpr h1
+  have hi (a b) (ha : a ∈ Icc (0:ℝ) 1) (hb : b ∈ Icc (0:ℝ) 1) : IntervalIntegrable g volume a b :=
+    (intervalIntegrable_iff.mpr (hg.mono_set (by
+      rintro x ⟨hx1, hx2⟩
+      exact ⟨(le_min ha.1 hb.1).trans_lt hx1, hx2.trans (max_le ha.2 hb.2)⟩)))
+  have m0 : (0:ℝ) ∈ Icc (0:ℝ) 1 := by simp
+  have m1 : I.1 ∈ Icc (0:ℝ) 1 := ⟨h0, h1.le.trans h2⟩
+  have m2 : I.2 ∈ Icc (0:ℝ) 1 := ⟨h0.trans h1.le, h2⟩
+  have e : ∫ x in I.1..I.2, (g x - mean g I.1 I.2)^2 = OracleCount.SharpRisk.bias g I.1 I.2 := by
+    rw [OracleCount.SharpRisk.bias, mean]
+    have : ∫ x in I.1..I.2, g x = OracleCount.prim g I.2 - OracleCount.prim g I.1 :=
+      (intervalIntegral.integral_interval_sub_left (hi _ _ m0 m2) (hi _ _ m0 m1)).symm
+    rw [this]
+  have hb : 0 ≤ OracleCount.SharpRisk.bias g I.1 I.2 / (I.2 - I.1) :=
+    div_nonneg (by rw [← e]; exact intervalIntegral.integral_nonneg h1.le fun _ _ => sq_nonneg _) hL.le
+  rw [spread, e, Real.div_rpow (Real.sqrt_nonneg _) hL.le, Real.sqrt_eq_rpow, ← Real.rpow_mul hb,
+    Real.rpow_sub hL, Real.rpow_one]
+  rw [show (1/2:ℝ) * p = p/2 by ring]
+  ring
+
 theorem roughLE_iff {g : ℝ → ℝ} {p V : ℝ} (hg : IntegrableOn g (Ioc 0 1)) :
     OracleCount.RoughRisk.RoughLE g p V ↔ ∀ S, Disjoint01 S →
       ∑ I ∈ S, (spread g I.1 I.2 / (I.2 - I.1))^p * (I.2 - I.1) ≤ V := by
-  have key (S) (hS : Disjoint01 S) : ∑ I ∈ S, (spread g I.1 I.2 / (I.2 - I.1))^p * (I.2 - I.1) =
-      ∑ I ∈ S, (OracleCount.SharpRisk.bias g I.1 I.2 / (I.2 - I.1)) ^ (p/2) * (I.2 - I.1) ^ (1-p) := by
-    refine Finset.sum_congr rfl fun I hI => ?_
-    obtain ⟨h0, h1, h2⟩ := hS.inside I hI
-    have hL : 0 < I.2 - I.1 := sub_pos.mpr h1
-    have hi (a b) (ha : a ∈ Icc (0:ℝ) 1) (hb : b ∈ Icc (0:ℝ) 1) : IntervalIntegrable g volume a b :=
-      (intervalIntegrable_iff.mpr (hg.mono_set (by
-        rintro x ⟨hx1, hx2⟩
-        exact ⟨(le_min ha.1 hb.1).trans_lt hx1, hx2.trans (max_le ha.2 hb.2)⟩)))
-    have m0 : (0:ℝ) ∈ Icc (0:ℝ) 1 := by simp
-    have m1 : I.1 ∈ Icc (0:ℝ) 1 := ⟨h0, h1.le.trans h2⟩
-    have m2 : I.2 ∈ Icc (0:ℝ) 1 := ⟨h0.trans h1.le, h2⟩
-    have e : ∫ x in I.1..I.2, (g x - mean g I.1 I.2)^2 = OracleCount.SharpRisk.bias g I.1 I.2 := by
-      rw [OracleCount.SharpRisk.bias, mean]
-      have : ∫ x in I.1..I.2, g x = OracleCount.prim g I.2 - OracleCount.prim g I.1 :=
-        (intervalIntegral.integral_interval_sub_left (hi _ _ m0 m2) (hi _ _ m0 m1)).symm
-      rw [this]
-    have hb : 0 ≤ OracleCount.SharpRisk.bias g I.1 I.2 / (I.2 - I.1) :=
-      div_nonneg (by rw [← e]; exact intervalIntegral.integral_nonneg h1.le fun _ _ => sq_nonneg _) hL.le
-    rw [spread, e, Real.div_rpow (Real.sqrt_nonneg _) hL.le, Real.sqrt_eq_rpow, ← Real.rpow_mul hb,
-      Real.rpow_sub hL, Real.rpow_one]
-    rw [show (1/2:ℝ) * p = p/2 by ring]
-    ring
   constructor
   · intro h S hS
-    rw [key S hS]
+    rw [sum_bias hg p hS]
     exact h S ⟨hS.inside, hS.disjoint⟩
   · intro h S hS
     have hS' : Disjoint01 S := ⟨hS.sub, hS.disj⟩
-    exact (key S hS').symm.le.trans (h S hS')
+    exact (sum_bias hg p hS').symm.le.trans (h S hS')
 
 theorem Rough.qdens {f : ℝ → ℝ} (h : Rough f) : OracleCount.SquareRisk.QDens f where
   meas := h.meas
