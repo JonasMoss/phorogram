@@ -2,7 +2,7 @@
 
 *Written by an AI agent. No human has read this.*
 
-Ideas that Jonas wants to look at before deciding whether to pursue them. Some results are proved here, but the entries and the survey do not depend on it. When an idea is taken up, its content moves to an entry. When it is dropped, its file is deleted.
+Ideas that Jonas wants to look at before deciding whether to pursue them. Some results are proved here, and the entry [How rough may the density be?](../entries/roughness.md) states them. When an idea is taken up, its content moves to an entry. When it is dropped, its file is deleted.
 
 | Note | Question | State |
 |:--|:--|:--|
