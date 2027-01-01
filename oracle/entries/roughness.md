@@ -33,11 +33,11 @@ over all finite families of disjoint intervals in $[0,1]$. The ratio $\omega_I/|
 
 ### 1. The limit on the class
 
-**Theorem 1** (**Paper**, [checked](../reviews/square.md) by a second AI agent; Theorem 2 is the part that Lean has). *For every $f\in\mathcal F$, $J<\infty$ and $n^{2/3}\,\mathbb EL_*\to CJ$. One histogram rule $\widehat H$, which does not know $f$ or $p$, has $n^{2/3}\,\mathbb EL(\widehat H)\to CJ$ for all $f\in\mathcal F$.*
+**Theorem 1** (the best bins: **Lean**, [`squareBest_rough`](../lean/SquareRisk/Best.lean); the rule: **Paper**, [checked](../reviews/square.md) by a second AI agent). *For every $f\in\mathcal F$, $J<\infty$ and $n^{2/3}\,\mathbb EL_*\to CJ$. One histogram rule $\widehat H$, which does not know $f$ or $p$, has $n^{2/3}\,\mathbb EL(\widehat H)\to CJ$ for all $f\in\mathcal F$.*
 
-Here $f'$ is the slope in the mean-square sense. It exists almost everywhere where $f>0$, and it is the derivative where there is one. Proof: [Unbounded densities](../explore/square.md).
+Here $f'$ is the slope in the mean-square sense. It exists almost everywhere where $f>0$, and it is the derivative where there is one. Lean has an example with a pole, $\frac45x^{-1/5}$ (`pole_best`). Proof: [Unbounded densities](../explore/square.md).
 
-**Theorem 2** (**Lean**, [`rough_rule`](../lean/RoughRisk/Final.lean)). *One histogram rule has $n^{2/3}\,\mathbb EL(\widehat H)\to CJ$ for all bounded densities with $V_p(f)<\infty$ for some $p>\frac23$.* If $f\le M$, then $V_p(f^2)\le(2M)^pV_p(f)$, so these densities are in $\mathcal F$ (**Paper**). Lean also has [an example](../lean/RoughRisk/Final.lean) outside of bounded variation with $J>0$ (`rough_example`).
+**Theorem 2** (**Lean**, [`rough_rule`](../lean/RoughRisk/Final.lean)). *One histogram rule has $n^{2/3}\,\mathbb EL(\widehat H)\to CJ$ for all bounded densities with $V_p(f)<\infty$ for some $p>\frac23$.* If $f\le M$, then $V_p(f^2)\le(2M)^pV_p(f)$, so these densities are in $\mathcal F$ (**Lean**, [`bounded_square`](../lean/SquareRisk/Main.lean)). Lean also has [an example](../lean/RoughRisk/Final.lean) outside of bounded variation with $J>0$ (`rough_example`).
 
 **For $p=\frac23$** (**Paper**, [checked](../reviews/rule-for-rough-densities.md)). There is a condition (A) with $p=\frac23$ for which the best bins still have the limit. But for every rule there is a bounded density with (A) and $J=0$ for which $n^{2/3}$ times the loss is unbounded ([Theorem 3](../explore/rule-for-rough-densities.md#5-no-rule-at-the-border)).
 
