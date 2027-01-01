@@ -4,58 +4,47 @@
 
 ## The answer
 
-Fit a histogram by choosing the partition with the best score, least squares or
-likelihood, among all partitions into bins of width at least $w$. Charge a price
-$\lambda$ for each bin. It is the same for each bin for likelihood, and proportional to the height for least squares. How does the loss depend on $w$ and $\lambda$? And what if we choose the number of bins
-instead of a price?
+Fit a histogram by taking the partition with the best score, least squares or likelihood. Left alone, this rule puts tiny bins around chance clusters of observations. There are two ways to stop it:
+demand that every bin has width at least $w$, or charge a price $\lambda$ for each bin. How does the loss depend on $w$ and $\lambda$?
 
-* **Width of order $n^{-1/3}$.** The loss is of the best order, $n^{-2/3}$, at any fixed
-  price, even zero. The constant depends on the width and the price.
-* **Smaller widths.** A raw fit finds bins that contain only noise. The loss is at least
-  of order $(\Lambda/n)^{2/3}$ with $\Lambda=2\log(n^{-1/3}/w)$, so the rate $n^{-2/3}$ is lost, and no price
-  fixed in advance avoids it.
-* **The price has to be about $\Lambda$.** Just above $\Lambda$ the loss has the least possible
-  constant. Just below, the constant is three times as large. At half of $\Lambda$ and lower the loss is of larger order.
-* **Choosing the number of bins instead** does not help at smaller widths, even with hindsight. See [section 4](#4-choosing-the-number-of-bins-aic-and-hindsight).
-
-So a complexity penalty cannot replace a sensible least width. Equal bins with a good width have
-the rate $n^{-2/3}$. The best histogram for the sample has it too, with a
-smaller constant. The logarithm is what one pays for letting the data choose among
-very many partitions by their fit.
+* **The least width does most of the work.** If $w$ is of order $n^{-1/3}$, the loss has the best order, $n^{-2/3}$, at any fixed
+  price, even zero. Only the constant depends on the width and the price.
+* **A price cannot replace it.** If $w$ is much smaller, there are very many places for a tiny bin, and some of them fit noise well. The loss is then at least
+  of order $(\Lambda/n)^{2/3}$ with $\Lambda=2\log(n^{-1/3}/w)$, whatever the price fixed in advance.
+* **The price has to be about $\Lambda$**, as the picture shows. Just above $\Lambda$ the loss is the least that a price can reach. Just below, it is three times as large. At half of $\Lambda$ and lower it is of larger order.
+* **Choosing the number of bins instead** is the same as choosing a price if $w$ is of order $n^{-1/3}$, and does not help at smaller widths ([section 4](#4-choosing-the-number-of-bins-aic-and-hindsight)).
 
 ![Loss against price: at the critical price the loss falls to a third.](width-and-price.svg)
 
-*Limit of the scaled loss, divided by its least value, at price $q\Lambda$ (Lean).*
+*Limit of the scaled loss, divided by its least value, at price $q\Lambda$ (Lean, [Theorem 2](#2-the-jump-at-the-critical-price)).*
+
+Equal bins with a good width also have the rate $n^{-2/3}$. The best histogram for the sample has it too, with a
+smaller constant. The logarithm is what one pays for letting the data choose among
+very many partitions by their fit.
 
 ## Setting
 
 A sample of size $n$ comes from a density $f$ on $[0,1]$. A partition $D$ has half-open
-bins $I$ with counts $N_I$ and heights $\hat f_I=N_I/(n|I|)$. Let $\phi_1(y)=y^2-y$ and $\phi_0(y)=2y\log y$,
-and in general $\phi_\alpha''(y)=2y^{\alpha-1}$ with $\alpha\ge0$. The rule picks any partition
-with bins of width at least $w$ whose score
-$$n\sum_{I\in D}|I|\,\phi_\alpha(\hat f_I)\;-\;\lambda\sum_{I\in D}\hat f_I^{\,\alpha}\Bigl(1-\frac{N_I}n\Bigr)$$
-is within one unit of the supremum. For $\alpha=0$ this is twice the log likelihood minus
-exactly $\lambda(|D|-1)$. So prices are on the scale of $\chi^2$, and AIC is $\lambda=2$.
-For $\alpha=1$ it is least squares, with a price proportional to the height. This is the price in sections 1 to 3: **the same for each bin** for likelihood, **proportional to the height** for least squares, and to its power $\alpha$ in general. The other price for least squares, the same for each bin, is in [section 5](#5-fewer-partitions).
+bins $I$ with counts $N_I$ and heights $\hat f_I=N_I/(n|I|)$. The rule picks any partition
+with bins of width at least $w$ whose score is within one unit of the supremum. The two main cases are:
 
-The loss $D_\gamma(f,\hat f)$ is the Bregman divergence of $\phi_\gamma$, with the true density first.
-It is the integrated squared error for $\gamma=1$ and twice the Kullback–Leibler divergence
-for $\gamma=0$. In that case the heights are first mixed with a uniform density of weight
-$1/n$, because an empty bin makes the divergence infinite. The powers $\alpha$ and $\gamma$ need not agree.
+| | Score, larger is better | Loss |
+|:--|:--|:--|
+| Likelihood, $\alpha=0$ | $2\sum_IN_I\log\hat f_I-\lambda(\lvert D\rvert-1)$ | $\gamma=0$: twice the Kullback–Leibler divergence |
+| Least squares, $\alpha=1$ | $n\int\hat f^2-\lambda\sum_I\hat f_I\bigl(1-\frac{N_I}n\bigr)$ | $\gamma=1$: $\int(\hat f-f)^2$ |
+
+So **the price is the same for each bin** for likelihood and **proportional to the height** for least squares. It is on the scale of $\chi^2$, and AIC is $\lambda=2$. Least squares with the same price for each bin is in sections [4](#4-choosing-the-number-of-bins-aic-and-hindsight) and [5](#5-fewer-partitions).
+
+**In general** let $\phi_1(y)=y^2-y$, $\phi_0(y)=2y\log y$ and $\phi_\alpha''(y)=2y^{\alpha-1}$ for $\alpha\ge0$. The score with fitting power $\alpha$ is
+$$n\sum_{I\in D}|I|\,\phi_\alpha(\hat f_I)\;-\;\lambda\sum_{I\in D}\hat f_I^{\,\alpha}\Bigl(1-\frac{N_I}n\Bigr),$$
+up to a constant. The loss $D_\gamma(f,\hat f)$ with power $\gamma\ge0$ is the Bregman divergence of $\phi_\gamma$, with the true density first. The two powers need not agree. For $\gamma=0$ the heights are first **mixed** with a uniform density of weight
+$\frac1n$, because an empty bin makes the divergence infinite.
 
 **Fast widths** means $\Lambda\to\infty$ and $nw/\log n\to\infty$. So $w$ is much smaller than
-$n^{-1/3}$ and much larger than $\log n/n$. In the results for fast widths we use
-$$\Lambda=2\log\frac{n^{-1/3}}w,\qquad C_\gamma=\tfrac13C_{\rm fix}\int_0^1\theta f^\gamma,
+$n^{-1/3}$ and much larger than $\log n/n$. There we use
+$$\Lambda=2\log\frac{n^{-1/3}}w,\qquad C_\gamma=\tfrac13C_{\rm fix}\int_0^1\theta f^\gamma,\qquad \theta=\Bigl(\frac{f'^2}f\Bigr)^{1/3},
 \qquad \bar L_n(\lambda)=\Bigl(\frac n\Lambda\Bigr)^{2/3}\mathbb E\,D_\gamma(f,\hat f).$$
-Here $\theta=(f'^2/f)^{1/3}$, and $C_{\rm fix}\approx0.8255$ is the constant of the [best bins fixed before the data](oracle-loss.md#1-the-least-loss). For squared error $C_1\approx0.275J$ with $J=\int(f|f'|)^{2/3}$. The other symbols are in the [common table](../README.md#symbols).
-
-**Densities.** The theorems for fast widths are proved for a class called
-[`Model`](../lean/Penalised/FastAssembly.lean): $f$ is continuous and positive, with regularity conditions
-on its pieces. [`model_of_slope`](../lean/Penalised/FastExample.lean) shows that it contains every positive
-$f$ in $C^2$ with $f'\ne0$ on $[0,1]$. For positive $H^1$ densities bounded away from zero,
-[`AttainedModel.build`](../lean/Penalised/FastAttainedModel.lean) (Lean) derives the model
-from the [finite slope and flat piece conditions](../lean/Penalised/FastMarkedPieces.lean)
-of section 3. It uses the derivative on $(0,1]$ as the input profile.
+Here $C_{\rm fix}\approx0.8255$ is the constant of the [best bins fixed before the data](oracle-loss.md#1-the-least-loss). For squared error $C_1\approx0.275J$ with $J=\int(f|f'|)^{2/3}$. The other symbols are in the [common table](../README.md#symbols).
 
 ## Results
 
