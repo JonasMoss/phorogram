@@ -11,7 +11,7 @@ There are many ways to limit an oracle. We can allow it only a list of partition
 **In all of them the loss is described by a curve that falls towards the same end**, and for most of them what counts is the freedom per [natural length](oracle-loss.md#natural-lengths), the distance over which the change in the density stands out from the noise.
 The number of natural lengths is a multiple of $n^{1/3}$ that depends on $f$. Measured per natural length, the least loss is
 
-* $C_{\rm fix}\approx0.826$ with no freedom, for the best bins fixed before the data,
+* $C_{\rm fix}\approx0.825$ with no freedom, for the best bins fixed before the data,
 * $C\approx0.220$ with full freedom.
 
 Nats and runs start at the first number. Too few bins or edges can do worse than it, since they cannot even make the bins fixed before the data.

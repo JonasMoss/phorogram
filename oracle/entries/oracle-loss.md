@@ -8,13 +8,13 @@ Suppose the density $f$ and the sample are both known, and a histogram may have 
 anywhere. The heights are still the usual ones, computed from the counts. How small can the squared error be, and
 what does it take to get there?
 
-**Hindsight gains a constant factor.** The error is of order $n^{-2/3}$ with or without hindsight. Placing the bins after seeing the sample divides it by nearly four.
+**Hindsight gains a constant factor.** Hindsight means choosing the bins after seeing the sample, with $f$ known. The error is of order $n^{-2/3}$ in both cases. Hindsight divides it by nearly four.
 
 **One curve describes what is allowed.** Measure length in [natural lengths](#natural-lengths), the distance over which the change in $f$ stands out from the noise. Then every density looks the same. The curve is the least loss per natural length, with $r$ bins or allowed edges per natural length.
 
 | Fixed before the data | Least loss per natural length | How fast it is reached |
 |:--|:--|:--|
-| All bins | $0.826$ | at $r\approx0.55$. More bins make it worse |
+| All bins | $0.825$ | at $r\approx0.55$. More bins make it worse |
 | **Allowed edges**, a list made before the data | $C\approx0.220$ | slowly, the excess is of order $r^{-1/2}$ |
 | Only the number of bins | $C$ | fast, the excess is of order $r^{-5}$ |
 | Nothing | $C$ | |
@@ -49,7 +49,7 @@ Write $\theta=(f'^2/f)^{1/3}$, with $\theta=0$ where $f'=0$ or $f=0$. These inte
 $$J=\int_0^1\theta f=\int_0^1(f|f'|)^{2/3},\qquad I_p=\int_0^1\theta f^{1/(1+p)}\ \ (p>0),\qquad \Theta=\int_0^1\theta.$$
 $J$ sets the size of the loss, and $I_p$ the price of having few edges. $J$ and $\Theta$ are the ends $p=0$ and $p=\infty$ of one family.
 
-**Edges with density $\rho$.** Let $\rho\ge0$ with $\int_0^1\rho=1$. Then $m$ cells *placed with density $\rho$* each hold the share $\frac1m$ of $\int\rho$. We call $\rho$ *bounded below* if $\rho\ge\rho_0$ almost everywhere for a constant $\rho_0>0$.
+**Edges with density $\rho$.** Let $\rho\ge0$ with $\int_0^1\rho=1$. A *cell* is the interval between two neighbouring allowed edges. Then $m$ cells *placed with density $\rho$* each hold the share $\frac1m$ of $\int\rho$. We call $\rho$ *bounded below* if $\rho\ge\rho_0$ almost everywhere for a constant $\rho_0>0$.
 
 The [table of symbols](../README.md#symbols) is the same for all entries. Every theorem below that is marked Lean, and asks that $f$ is not uniform, applies to $f(x)=\frac12+x$. Lean has that it is in $H^1[0,1]$
 ([`density_h1`](../lean/H1Counts/Public.lean)) and not uniform ([`linear_nonuniform`](../lean/StatementAudit.lean)).
@@ -87,7 +87,7 @@ The last term is what a rule loses where $f$ is flat and there are no natural le
 | [Best bins fixed before the data](#1-the-least-loss) | $C_{\rm fix}$ | | 0 | [`best_fixed`](../lean/OneFormula/Main.lean) |
 | About $\nu n^{1/3}$ fixed bins, $\rho$ bounded below | $r+\frac1{12r^2}$ | $r=\nu\rho/\theta$ | $\nu\int_{f'=0}f\rho$ | [`fixed_bins`](../lean/OneFormula/Main.lean) |
 | About $\nu n^{1/3}$ cells between allowed edges, $\rho$ bounded below ([Theorem 5](#3-allowed-edges-fixed-before-the-data)) | $\varphi(r)$ | $r=\nu\rho/\theta$ | 0 | [`allowed_edges`](../lean/OneFormula/Main.lean) |
-| A price $t/n$ per bin, or per [run](freedom.md#2-runs) of equal bins. The loss includes the price | $P(s)$, or $U(s)$ | $s=t/f$ | 0 | [`priced_bins`](../lean/OneFormula/Main.lean), [`priced_runs`](../lean/OneFormula/Main.lean) |
+| A price $t/n$ per bin, or per [run](freedom.md#2-runs), a longest group of neighbouring bins of equal width. The loss includes the price | $P(s)$, or $U(s)$ | $s=t/f$ | 0 | [`priced_bins`](../lean/OneFormula/Main.lean), [`priced_runs`](../lean/OneFormula/Main.lean) |
 | At most $\nu n^{1/3}$ bins ([Theorem 3](#2-how-many-bins-are-needed)) | $E(r)$ | the best $r\ge0$ with $\int\theta r\le\nu$ | 0 | [`bin_budget`](../lean/OneFormula/Main.lean) |
 | [Least width](width-and-price.md#1-width-of-order-n-13) $cn^{-1/3}$ and a price $\lambda$, conditions there | $R(\delta,\lambda)$ | $\delta=c\,\theta$ | $\frac{\mathcal C(0,\lambda)}c\int_{f'=0}f$ | [`least_width`](../lean/OneFormula/Main.lean) |
 | [Taut string](taut-string.md#1-the-constant), $f$ piecewise monotone, conditions there | $G$ | | 0 | [`taut_string`](../lean/OneFormula/Main.lean) |
@@ -98,7 +98,7 @@ The last term is what a rule loses where $f$ is flat and there are no natural le
 
 **Few edges.** $\frac1{12r^2}\le\psi(r)\le r+\frac1{12r^2}$ for $\psi=\varphi$ and $\psi=E$ (Lean, [`phi_ge`](../lean/GridGeneral/BestPhi.lean), [`phi_le`](../lean/GridGeneral/BestPhi.lean), [`curve_bounds`](../lean/SmallClaims/Curve.lean); short: [`curves`](../lean/Survey/Edges.lean)). The upper bound is the curve for fixed bins. So with few edges the bias decides alone, and seeing the data does not help.
 
-**What hindsight buys, step by step** (Simulation, except the first number). The best bins fixed before the data cost $0.826$, exactly. They have $r=6^{-1/3}\approx0.55$. If some of the edges may be dropped after seeing the data, the cost is [$0.76$](../notes/placement.md#1-placement).
+**What hindsight buys, step by step** (Simulation, except the first number). The best bins fixed before the data cost $C_{\rm fix}\approx0.825$. They have $r=6^{-1/3}\approx0.55$. If some of the edges may be dropped after seeing the data, the cost is [$0.76$](../notes/placement.md#1-placement).
 If the same number of bins may move freely, it is about $0.41$. With more bins it is $0.220$. So most of the gain comes from moving edges. The curve for freely placed bins is
 
 | $r$ | 0.39 | 0.53 | 0.76 | 1.0 | 1.33 | 1.7 | 2.2 | $\infty$ |
@@ -154,7 +154,7 @@ $$\nu^p\Bigl(\inf_\rho\int\theta f\,\psi(r)-CJ\Bigr)\to c\,I_p^{1+p}\qquad(\nu\t
 | Many allowed edges, $\psi=\varphi$ ([Theorem 7](#3-allowed-edges-fixed-before-the-data)) | $\frac12$ | $\lvert f'\rvert^{2/3}f^{1/3}$ | $c_\varphi\,\nu^{-1/2}I_{1/2}^{3/2}$ | [`menus_least`](../lean/EdgePlaces/EndMenus.lean) |
 | Many bins, placed freely, $\psi=E$ ([Theorem 4](#2-how-many-bins-are-needed)) | $5$ | $\lvert f'\rvert^{2/3}f^{-1/6}$ | $\frac{5^5}{6^6}c_P^6\,\nu^{-5}I_5^6$ | [`bins_end`](../lean/EdgePlaces/EndBudgets.lean) |
 | Many runs ([Theorem 6 on freedom](freedom.md#2-runs)) | $5$ | $\lvert f'\rvert^{2/3}f^{-1/6}$ | $\frac{5^5}{6^6}c_U^6\,\nu^{-5}I_5^6$ | [`runs_end`](../lean/EdgePlaces/EndBudgets.lean) |
-| Few bins, fixed or not ([not a case of C](#2-how-many-bins-are-needed), but the value of the lemma) | $2$ | $\lvert f'\rvert^{2/3}$ | $\frac1{12}\,\nu^{-2}I_2^3$ | [`few_knots`](../lean/FewKnots/Main.lean), the value |
+| Few bins, or few allowed edges ([not a case of C](#2-how-many-bins-are-needed), but the value of the lemma) | $2$ | $\lvert f'\rvert^{2/3}$ | $\frac1{12}\,\nu^{-2}I_2^3$ | [`few_knots`](../lean/FewKnots/Main.lean), the value |
 
 The constants $c_\varphi$, $c_P$ and $c_U$ belong to the local model. If all bins are fixed and their number is free, every place takes the same best $r$, so $\rho\propto\theta=|f'|^{2/3}f^{-1/3}$, as for $p\to\infty$. A [script](../sim/placement/one_formula.py) checks the powers for $f=2x$.
 
@@ -236,7 +236,7 @@ $$L_{K_n}/L_*\to1\ \text{ in probability}\quad\Longleftrightarrow\quad K_n/n^{1/
 This is far fewer bins than the best histogram has: [their number](best-partition.md#1-the-number-of-bins) is of order $n^{2/3}$.
 If $K_n\le\nu n^{1/3}$ the loss is at least $(1+\eta)L_*$, with $\eta>0$ depending on $f$ and $\nu$, almost surely for all large $n$
 ([`bins_not_enough_ae`](../lean/Threshold/Final.lean)). The same equivalence holds on $\mathbb R$ and
-$[0,\infty)$ if $f$ is monotone far out ([`line_threshold_iff`](../lean/LineThreshold/Main.lean), [`half_threshold_iff`](../lean/LineThreshold/Main.lean)).
+$[0,\infty)$ if $f$ is in $H^1$ there and monotone far out ([`line_threshold_iff`](../lean/LineThreshold/Main.lean), [`half_threshold_iff`](../lean/LineThreshold/Main.lean)).
 On $[0,1]$ it also follows from Theorems 1 and 3 (Paper, checked by a second AI agent, [derivation](../simplify/few-theorems.md#bins-needed)).
 
 **Theorem 3 (the whole curve)** (Lean, [`budget_tendsto`](../lean/Budget/LimitBudget.lean), [`share_least`](../lean/EdgePlaces/Share.lean), [proof](../notes/bin-budget.md); short: [`bins_limit`](../lean/Survey/Edges.lean)). *Let $f\in H^1[0,1]$ be a density and $\nu>0$. Then $n^{2/3}\,L_{\lfloor\nu n^{1/3}\rfloor}\to B(\nu)$ in mean and almost surely, where*
@@ -262,7 +262,7 @@ The limit is Theorem C with $p=5$. Its first condition is $r^5(E(r)-C)\to\frac{5
 * *Where the bins are at a fixed $\nu$.* Every nearly best histogram with $\nu n^{1/3}$ bins has the same density of bins,
   given by a formula in $P'$ ([`bins_place`](../lean/Budget/OrderPlace.lean), [note](../notes/bin-budget.md#7-where-the-bins-are-6)).
 
-**Very few bins** (Lean, [`few_knots`](../lean/FewKnots/Main.lean); short: [`few_edges`](../lean/Survey/Edges.lean)). *If $K\to\infty$ and $K/n^{1/3}\to0$, then* $K^2\,\mathbb E L_K\to\frac1{12}I_2^3$, *where* $I_2=\int|f'|^{2/3}$. *The best $K$ cells fixed before the data have the same limit.* The limit is joint in $n$ and $K$, so this is not a case of Theorem C.
+**Very few bins** (Lean, [`few_knots`](../lean/FewKnots/Main.lean); short: [`few_edges`](../lean/Survey/Edges.lean)). *If $K\to\infty$ and $K/n^{1/3}\to0$, then* $K^2\,\mathbb E L_K\to\frac1{12}I_2^3$, *where* $I_2=\int|f'|^{2/3}$. *The best list of allowed edges with $K$ cells, fixed before the data, has the same limit.* The limit is joint in $n$ and $K$, so this is not a case of Theorem C.
 
 ### 3. Allowed edges fixed before the data
 
@@ -331,7 +331,7 @@ A budget for the bins drops only small bins. A list of allowed edges moves every
 
 ## Open
 
-* Short proved intervals for $C$, $c_\varphi$, $c_P$ and $\kappa$.
+* Short proved intervals for $C$, $c_\varphi$, $c_P$ and the constant $\kappa$ of the [number of bins](best-partition.md#1-the-number-of-bins).
 * A rate in Theorem 1.
 * The constant when $n$ and the number $m$ of edges grow together, $n^{1/3}\ll m$. Only the order is known.
 * Is equal spacing of the allowed edges best in the local model at every $r$, and not only as $r\to\infty$?
