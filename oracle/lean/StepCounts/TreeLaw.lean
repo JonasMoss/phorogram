@@ -63,7 +63,7 @@ theorem bins_are_trees (hn : 0 < n) (k : Fin r → ℕ) :
     (iidLaw uniformLaw n).real {X | ∃ B, IsFinest flat X B ∧ HasContents X B k} = treeProb n k := by
   classical
   have hae : {X | ∃ B, IsFinest flat X B ∧ HasContents X B k} =ᵐ[iidLaw uniformLaw n]
-      {X | ∃ b : Fin n → Fin r, Blocks (cell X) b ∧ sizes b = k} := by
+      {X | ∃ b : Fin n → Fin r, Blocks (unitCell X) b ∧ sizes b = k} := by
     filter_upwards [uniform_ae n] with X hX
     exact finest_contents_iff hn hX.1 k
   rw [measureReal_congr hae, cell_law hn fun c => ∃ b : Fin n → Fin r, Blocks c b ∧ sizes b = k,
@@ -122,7 +122,7 @@ theorem bins_count_trees (hr : 1 ≤ r) (hrn : r ≤ n) :
   classical
   have hn : 0 < n := by omega
   have key {X : Fin n → ℝ} (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) :
-      (∃ B, IsFinest flat X B ∧ B.card = r) ↔ (meetTimes (cell X) n).card = r := by
+      (∃ B, IsFinest flat X B ∧ B.card = r) ↔ (meetTimes (unitCell X) n).card = r := by
     constructor
     · rintro ⟨B, hB, h⟩; rw [← finest_card hn hX hB, h]
     · intro h
@@ -130,7 +130,7 @@ theorem bins_count_trees (hr : 1 ≤ r) (hrn : r ≤ n) :
       exact ⟨B, hB, by rw [finest_card hn hX hB, h]⟩
   constructor
   · have hae : {X | ∃ B, IsFinest flat X B ∧ B.card = r} =ᵐ[iidLaw uniformLaw n]
-        {X | (meetTimes (cell X) n).card = r} := by
+        {X | (meetTimes (unitCell X) n).card = r} := by
       filter_upwards [uniform_ae n] with X hX using key hX.1
     rw [measureReal_congr hae, cell_law hn fun c => (meetTimes c n).card = r, cyclic_card]; rfl
   · rw [← uniform_oracle_law hr hrn]
@@ -148,8 +148,8 @@ def FirstHolds (X : Fin n → ℝ) (B : Bins) (k : ℕ) : Prop :=
 
 theorem first_iff (hn : 0 < n) {X : Fin n → ℝ} (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) {k : ℕ} (hk : 1 ≤ k)
     (hkn : k ≤ n) : (∃ B, IsFinest flat X B ∧ FirstHolds X B k) ↔
-      below (cell X) k = k ∧ (meetTimes (cell X) k).card = 1 := by
-  obtain ⟨r, hr⟩ : ∃ r, (meetTimes (cell X) (Fintype.card (Fin n))).card = r := ⟨_, rfl⟩
+      below (unitCell X) k = k ∧ (meetTimes (unitCell X) k).card = 1 := by
+  obtain ⟨r, hr⟩ : ∃ r, (meetTimes (unitCell X) (Fintype.card (Fin n))).card = r := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ := exists_blocks (cell_mem hX) hr
   have hB := blockBins_finest hn hX hb
   have h0 : 0 < r := hr ▸ Finset.card_pos.2 ⟨_, mem_meetTimes.2 ⟨⟨by rw [Fintype.card_fin]; exact hn, le_rfl⟩, top_meets (cell_mem hX)⟩⟩
@@ -161,7 +161,7 @@ theorem first_iff (hn : 0 < n) {X : Fin n → ℝ} (hX : ∀ i, X i ∈ Ico (0:�
     refine congrArg Finset.card (Finset.filter_congr fun x _ => ?_)
     rw [blockBin, mem_Ico, ← not_lt, cell_lt hX, cell_lt hX, hb.lt x _ z.2, hb.lt x _ z.2.le]
     simp [z]
-  have hmeet (m : ℕ) : m ∈ meetTimes (cell X) n ↔
+  have hmeet (m : ℕ) : m ∈ meetTimes (unitCell X) n ↔
       ∃ i : Fin r, cum b (i+1) = m := by
     have := hb.meets
     rw [Fintype.card_fin] at this
@@ -193,10 +193,10 @@ theorem first_iff (hn : 0 < n) {X : Fin n → ℝ} (hX : ∀ i, X i ∈ Ico (0:�
     · rintro rfl; exact mem_meetTimes.2 ⟨⟨hk, le_rfl⟩, (mem_meetTimes.1 h2).2⟩
   · rintro ⟨h2, h3⟩
     obtain ⟨m, hm⟩ := Finset.card_eq_one.1 h3
-    have h4 : k ∈ meetTimes (cell X) k := mem_meetTimes.2 ⟨⟨hk, le_rfl⟩, h2⟩
+    have h4 : k ∈ meetTimes (unitCell X) k := mem_meetTimes.2 ⟨⟨hk, le_rfl⟩, h2⟩
     obtain ⟨i, hi⟩ := (hmeet k).1 (mem_meetTimes.2 ⟨⟨hk, hkn⟩, h2⟩)
     obtain ⟨⟨h5, _⟩, h6⟩ := mem_meetTimes.1 ((hmeet _).2 ⟨z, hz⟩)
-    have h7 : cum b 1 ∈ meetTimes (cell X) k := mem_meetTimes.2 ⟨⟨h5, hi ▸ hle i⟩, h6⟩
+    have h7 : cum b 1 ∈ meetTimes (unitCell X) k := mem_meetTimes.2 ⟨⟨h5, hi ▸ hle i⟩, h6⟩
     rw [hm, Finset.mem_singleton] at h4 h7
     rw [h7, h4]
 
@@ -207,7 +207,7 @@ theorem first_bin_law {k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
   classical
   have hn : 0 < n := by omega
   have hae : {X | ∃ B, IsFinest flat X B ∧ FirstHolds X B k} =ᵐ[iidLaw uniformLaw n]
-      {X | below (cell X) k = k ∧ (meetTimes (cell X) k).card = 1} := by
+      {X | below (unitCell X) k = k ∧ (meetTimes (unitCell X) k).card = 1} := by
     filter_upwards [uniform_ae n] with X hX using first_iff hn hX.1 hk hkn
   have h1 : exactly (Fin k) k 1 = k ^ (k - 1) := by
     have h2 := rooted_card (κ := Fin k) (by simpa using hk)

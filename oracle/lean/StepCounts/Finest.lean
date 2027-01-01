@@ -78,11 +78,11 @@ theorem left_is_right (hC : FreePartition C) {e : ℝ × ℝ} (he : e ∈ C) (h0
   · linarith
 
 theorem cell_lt (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (i : Fin n) (m : ℕ) :
-    X i < (m : ℝ) / n ↔ cell X i < m := by
+    X i < (m : ℝ) / n ↔ unitCell X i < m := by
   have hn : (0 : ℝ) < n := by exact_mod_cast i.pos
-  rw [cell, Nat.floor_lt (mul_nonneg hn.le (hX i).1), lt_div_iff₀ hn, mul_comm]
+  rw [unitCell, Nat.floor_lt (mul_nonneg hn.le (hX i).1), lt_div_iff₀ hn, mul_comm]
 
-theorem cell_mem (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) : cell X ∈ cells (Fin n) (Fintype.card (Fin n)) := by
+theorem cell_mem (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) : unitCell X ∈ cells (Fin n) (Fintype.card (Fin n)) := by
   refine mem_cells.2 fun i => ?_
   have hn : (n : ℝ) ≠ 0 := by have := i.pos; positivity
   rw [Fintype.card_fin, ← cell_lt hX, div_self hn]; exact (hX i).2
@@ -133,14 +133,14 @@ theorem blockBins_free (hn : 0 < n) {c : Fin n → ℕ} (hb : Blocks c b) : Free
       exact_mod_cast (by omega : ⌊(n : ℝ) * t⌋₊ + 1 ≤ cum b (i+1))
 
 /-- At its edges the empirical distribution function is on the diagonal. -/
-theorem leftCDF_cum (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (hb : Blocks (cell X) b) {i : ℕ} (hi : i ≤ r) :
+theorem leftCDF_cum (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (hb : Blocks (unitCell X) b) {i : ℕ} (hi : i ≤ r) :
     leftCDF X ((cum b i : ℝ) / n) = (cum b i : ℝ) / n := by
   rw [leftCDF_grid hX]
   congr 2
   rw [below, cum]
   exact congrArg Finset.card (Finset.filter_congr fun x _ => hb.lt x i hi)
 
-theorem blockBins_loss (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (hb : Blocks (cell X) b) :
+theorem blockBins_loss (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (hb : Blocks (unitCell X) b) :
     histLoss flat X (blockBins b) = 0 := by
   have hf := blockBins_free hn hb
   rw [flat_loss hf]
@@ -153,7 +153,7 @@ theorem blockBins_loss (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (hb : 
   simp
 
 /-- **The blocks are the bins of the finest best partition.** -/
-theorem blockBins_finest (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (hb : Blocks (cell X) b) :
+theorem blockBins_finest (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (hb : Blocks (unitCell X) b) :
     IsFinest flat X (blockBins b) := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   refine ⟨⟨blockBins_free hn hb, fun C _ => by
@@ -169,7 +169,7 @@ theorem blockBins_finest (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (hb 
     have h2 := leftCDF_nat X e.2
     set N := (Finset.univ.filter fun i => X i < e.2).card
     have h3 : e.2 = (N : ℝ) / n := h1.symm.trans h2
-    have h4 : N ∈ meetTimes (cell X) (Fintype.card (Fin n)) := by
+    have h4 : N ∈ meetTimes (unitCell X) (Fintype.card (Fin n)) := by
       rw [Fintype.card_fin]
       refine mem_meetTimes.2 ⟨⟨?_, ?_⟩, ?_⟩
       · by_contra! h
@@ -203,7 +203,7 @@ theorem blockBin_left (hn : 0 < n) {c : Fin n → ℕ} (hb : Blocks c b) :
   have h2 := cum_mono b (show (i : ℕ) + 1 ≤ j from hij)
   exact div_lt_div_of_pos_right (by exact_mod_cast h1.trans_le h2) (by exact_mod_cast hn)
 
-theorem blockBins_contents (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (hb : Blocks (cell X) b) :
+theorem blockBins_contents (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (hb : Blocks (unitCell X) b) :
     HasContents X (blockBins b) (sizes b) := by
   refine ⟨blockBin b, blockBin_left hn hb, fun d => mem_blockBins, fun i => ?_⟩
   rw [sizes, Fintype.card_subtype]
@@ -244,7 +244,7 @@ theorem exists_finest (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) : ∃! 
 /-- The contents of its bins are the sizes of the blocks of cells. -/
 theorem finest_contents_iff (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (k : Fin r → ℕ) :
     (∃ B, IsFinest flat X B ∧ HasContents X B k) ↔
-      ∃ b : Fin n → Fin r, Blocks (cell X) b ∧ sizes b = k := by
+      ∃ b : Fin n → Fin r, Blocks (unitCell X) b ∧ sizes b = k := by
   constructor
   · rintro ⟨B, hB, hk⟩
     obtain ⟨b, hb⟩ := exists_blocks (cell_mem hX) rfl
@@ -259,7 +259,7 @@ theorem finest_contents_iff (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (
 
 /-- Its number of bins is the number of meetings. -/
 theorem finest_card (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (hB : IsFinest flat X B) :
-    B.card = (meetTimes (cell X) n).card := by
+    B.card = (meetTimes (unitCell X) n).card := by
   obtain ⟨b, hb⟩ := exists_blocks (cell_mem hX) rfl
   rw [hB.unique (blockBins_finest hn hX hb), (blockBins_contents hn hX hb).card, Fintype.card_fin]
 
