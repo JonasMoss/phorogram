@@ -66,6 +66,7 @@ The Lean files and the older notes still write $\lambda$ or $l$ for the budget, 
   The [list of theorems on the bin count](notes/theorems.md) has all conditions, and [one table](notes/three-intervals.md) compares $[0,1]$, the half-line and the line.
 * **Open questions** are in [THREADS.md](../THREADS.md), work stopped halfway in [HANDOFFS.md](../HANDOFFS.md), the plan of the clean-up in
   [CONSOLIDATION.md](../CONSOLIDATION.md), and [proposals for simpler proofs](simplify/README.md) in `simplify/`.
+* **Ideas under exploration**, not results: [`explore/`](explore/README.md).
 * **Checks by AI referees** are in `reviews/`, and the literature is in [literature/](../literature/README.md).
 * **Simulations** are in `sim/`. Run the commands from this directory. Some use the estimators of the [spline project](../splines/sim/README.md).
 * **Manuscripts**, on hold: [bin selection before and after sampling](note/histograms.pdf) with its [supplement](note/supplement.pdf),
