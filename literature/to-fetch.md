@@ -88,9 +88,6 @@ Nothing to fetch here. Read the part named under "Why", put the finding in its c
 | Birman and Solomyak (1967), *Piecewise-polynomial approximations of functions of the classes $W_p^\alpha$* | [doi](https://doi.org/10.1070/sm1967v002n03abeh002343) | Adaptive partitions, the classical rate |
 | Cohen, Dahmen, Daubechies and DeVore (2001), *Tree approximation and optimal encoding* | [doi](https://doi.org/10.1006/acha.2001.0336) | What tree approximation loses |
 | Nussbaum (1996), *Asymptotic equivalence of density estimation and Gaussian white noise* | [doi](https://doi.org/10.1214/aos/1032181160) | When a density problem equals the Brownian one |
-| Ninomiya (2005), *Information criterion for Gaussian change-point model* | [doi](https://doi.org/10.1016/j.spl.2004.10.037) | Optimism at true jumps |
-| Ye (1998), *On measuring and correcting the effects of data mining and model selection* | [doi](https://doi.org/10.1080/01621459.1998.10474094) | Degrees of freedom of a search |
-| Efron (2004), *The estimation of prediction error* | [doi](https://doi.org/10.1198/016214504000000692) | The same |
 | Rissanen, Speed and Yu (1992), *Density estimation by stochastic complexity* | [doi](https://doi.org/10.1109/18.119689) | Unequal bins by code length, an early exact search |
 | Yu and Speed (1992), *Data compression and histograms* | [doi](https://doi.org/10.1007/bf01194921) | Theorem numbers of the article. The report was read |
 | Kim and Pollard (1990), *Cube root asymptotics* | [doi](https://doi.org/10.1214/aos/1176347498) | The general limit theorem at rate $n^{-1/3}$ |
