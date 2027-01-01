@@ -24,7 +24,7 @@ structure CoarseList (S : ℕ → Finset ℕ) : Prop where
     x ≤ (n:ℝ) ^ (1 / 3 : ℝ) * log n → ∃ s ∈ S n, |(s:ℝ) - x| ≤ C * (n:ℝ) ^ (-(1 / 12) : ℝ) * x
   few : ∀ κ > (0:ℝ), ∀ᶠ n : ℕ in atTop, ∀ x : ℝ, (n:ℝ) ^ (1 / 3 : ℝ) / log n ≤ x →
     x ≤ (n:ℝ) ^ (1 / 3 : ℝ) * log n →
-      (((S n).filter fun s => |(s:ℝ) - x| ≤ plugError n * x).card : ℝ) ≤ (n:ℝ) ^ κ
+      (((S n).filter fun s : ℕ => |(s:ℝ) - x| ≤ plugError n * x).card : ℝ) ≤ (n:ℝ) ^ κ
 
 variable {f f' : ℝ → ℝ}
 
@@ -125,6 +125,52 @@ theorem plug_cost (hf : UnitH1 f f') : ∃ C > (0:ℝ), ∀ᶠ n : ℕ in atTop,
   calc _ ≤ (c ^ (1 / 4 : ℝ)) ^ 2 * (2 * √(log M)) * √M / n := by gcongr
     _ = _ := by field_simp
 
+/-- The number of bins computed from the estimate is as accurate as the estimate. -/
+theorem estimate_close (hA : 0 < slopeEnergy f') {n : ℕ} (hn : 0 < n) {A e : ℝ} (he : 0 < e)
+    (he1 : e ≤ 1 / 2) (hr : 0 ≤ plugError n) (hr1 : plugError n ≤ 1 / 2)
+    (h : |A / slopeEnergy f' - 1| ≤ e / 2 * plugError n) :
+    |(A * n / 6) ^ (1 / 3 : ℝ) - bestCount f' n| ≤ e / 2 * plugError n * bestCount f' n := by
+  have hM := bestCount_pos hA hn
+  have hcube := bestCount_cube hA n
+  set M := bestCount f' n
+  set y := A / slopeEnergy f' with hy
+  have y0 : 0 ≤ y := by
+    have : e / 2 * plugError n ≤ 1 / 2 * (1 / 2) := by gcongr; linarith
+    linarith [(abs_le.mp h).1]
+  have hx : (A * n / 6) ^ (1 / 3 : ℝ) = y ^ (1 / 3 : ℝ) * M := by
+    have : A * n / 6 = y * M ^ 3 := by rw [hcube, hy]; field_simp
+    rw [this, mul_rpow y0 (by positivity), ← rpow_natCast, ← rpow_mul hM.le]; norm_num
+  have hz : |y ^ (1 / 3 : ℝ) - 1| ≤ |y - 1| := by
+    have z0 : 0 ≤ y ^ (1 / 3 : ℝ) := by positivity
+    have z3 : (y ^ (1 / 3 : ℝ)) ^ 3 = y := by rw [← rpow_natCast, ← rpow_mul y0]; norm_num
+    generalize y ^ (1 / 3 : ℝ) = z at z0 z3
+    rw [← z3, show z ^ 3 - 1 = (z - 1) * (z ^ 2 + z + 1) by ring, abs_mul]
+    refine le_mul_of_one_le_right (abs_nonneg _) ?_
+    rw [abs_of_nonneg (by positivity)]; linarith [sq_nonneg z]
+  rw [hx, show y ^ (1 / 3 : ℝ) * M - M = (y ^ (1 / 3 : ℝ) - 1) * M by ring, abs_mul, abs_of_pos hM]
+  gcongr
+  exact hz.trans h
+
+/-- Rounding to the list costs less than the allowed error. -/
+theorem member_close {n : ℕ} {M x m s e C : ℝ} (he : 0 < e) (hC : 0 < C) (hM : 0 < M)
+    (hn : (0:ℝ) < n) (hlog : (4 * C / e) ^ 4 ≤ log n) (hx : |x - M| ≤ M)
+    (hxM : |x - M| ≤ e / 2 * plugError n * M) (hs : |s - x| ≤ C * (n:ℝ) ^ (-(1 / 12) : ℝ) * x)
+    (hm : |m - x| ≤ |s - x|) : |m - M| ≤ e * plugError n * M := by
+  have hlist : C * (n:ℝ) ^ (-(1 / 12) : ℝ) * x ≤ e / 2 * plugError n * M := by
+    have k1 : 4 * C / e ≤ (log n) ^ (1 / 4 : ℝ) := by
+      have := rpow_le_rpow (by positivity) hlog (by norm_num : (0:ℝ) ≤ 1 / 4)
+      rw [← rpow_natCast, ← rpow_mul (by positivity)] at this
+      norm_num at this ⊢; exact this
+    rw [div_le_iff₀ he] at k1
+    have k2 : x ≤ 2 * M := by linarith [(abs_le.mp hx).2]
+    calc _ ≤ C * (n:ℝ) ^ (-(1 / 12) : ℝ) * (2 * M) := by gcongr
+      _ = (4 * C) * ((n:ℝ) ^ (-(1 / 12) : ℝ) * M) / 2 := by ring
+      _ ≤ ((log n) ^ (1 / 4 : ℝ) * e) * ((n:ℝ) ^ (-(1 / 12) : ℝ) * M) / 2 := by gcongr
+      _ = _ := by rw [plugError]; ring
+  have k2 := abs_add_le (m - x) (x - M)
+  rw [show m - x + (x - M) = m - M by ring] at k2
+  linarith
+
 end Share
 
 /-- **An estimated number of bins on a coarse list has share zero.** The estimate `A` of
@@ -153,7 +199,7 @@ theorem plug_in_share (hf : UnitDensity f f') {S : ℕ → Finset ℕ} (hS : Coa
   obtain ⟨κ, hκ, hfew⟩ := hη₀ (min η₀ 1 / 2)
     ⟨by positivity, by linarith [min_le_left η₀ 1, show 0 < min η₀ 1 by positivity]⟩
   have hη : 0 < min η₀ 1 / 2 := by positivity
-  let T (n : ℕ) : Finset ℕ := (S n).filter fun s =>
+  let T (n : ℕ) : Finset ℕ := (S n).filter fun s : ℕ =>
     |(s:ℝ) - bestCount f' n| ≤ plugError n * bestCount f' n
   set c := (slopeEnergy f' / 6) ^ (1 / 3 : ℝ) with hc'
   have hc : 0 < c := by positivity
@@ -203,53 +249,20 @@ theorem plug_in_share (hf : UnitDensity f f') {S : ℕ → Finset ℕ} (hS : Coa
   have hr : 0 ≤ plugError n := by
     have := log_nonneg hn1
     unfold plugError; positivity
-  have hcube := bestCount_cube hE n
+  have hxM := Share.estimate_close hE b7 he he1 hr b5 x1
+  have hrM : 0 ≤ plugError n * bestCount f' n := by positivity
+  have her : e * plugError n * bestCount f' n ≤ bestCount f' n / 4 := by
+    have := mul_le_mul he1 b5 hr (by norm_num)
+    calc _ ≤ 1 / 2 * (1 / 2) * bestCount f' n := by gcongr
+      _ = _ := by ring
+  obtain ⟨c1, c2⟩ := b4 _ (hxM.trans (by linarith))
+  obtain ⟨s, hs, hsx⟩ := b1 _ c1 c2
+  have hmM := Share.member_close he hC hM hn b6 (hxM.trans (by linarith)) hxM hsx (hmin s hs)
   set M := bestCount f' n
   set r := plugError n with hr'
-  set y := A X / slopeEnergy f'
-  -- the estimate of m₀
-  have y0 : 0 ≤ y := by
-    have : e / 2 * r ≤ 1 := by nlinarith
-    linarith [(abs_le.mp x1).1]
-  have hx : (A X * n / 6) ^ (1 / 3 : ℝ) = y ^ (1 / 3 : ℝ) * M := by
-    have : A X * n / 6 = y * M ^ 3 := by rw [hcube]; simp only [y]; field_simp
-    rw [this, mul_rpow y0 (by positivity), ← rpow_natCast, ← rpow_mul hM.le]; norm_num
-  have hz : |y ^ (1 / 3 : ℝ) - 1| ≤ |y - 1| := by
-    set z := y ^ (1 / 3 : ℝ)
-    have z0 : 0 ≤ z := by positivity
-    have z3 : y = z ^ 3 := by rw [← rpow_natCast, ← rpow_mul y0]; norm_num
-    rw [z3, show z ^ 3 - 1 = (z - 1) * (z ^ 2 + z + 1) by ring, abs_mul]
-    refine le_mul_of_one_le_right (abs_nonneg _) ?_
-    rw [abs_of_nonneg (by positivity)]; nlinarith
-  rw [hx] at hmin
-  set x := y ^ (1 / 3 : ℝ) * M
-  have hxM : |x - M| ≤ e / 2 * r * M := by
-    rw [show x - M = (y ^ (1 / 3 : ℝ) - 1) * M by simp only [x]; ring, abs_mul, abs_of_pos hM]
-    gcongr; exact hz.trans x1
-  have her : e / 2 * r ≤ 1 / 2 := by nlinarith
-  obtain ⟨c1, c2⟩ := b4 x (hxM.trans (by nlinarith))
-  obtain ⟨s, hs, hsx⟩ := b1 x c1 c2
-  -- the list is fine enough
-  have hlist : C * (n:ℝ) ^ (-(1 / 12) : ℝ) * x ≤ e / 2 * r * M := by
-    have k1 : 4 * C / e ≤ (log n) ^ (1 / 4 : ℝ) := by
-      have := rpow_le_rpow (by positivity) b6 (by norm_num : (0:ℝ) ≤ 1 / 4)
-      rw [← rpow_natCast, ← rpow_mul (by positivity)] at this
-      norm_num at this ⊢; exact this
-    rw [div_le_iff₀ he] at k1
-    have k2 : x ≤ 2 * M := by
-      have := (abs_le.mp hxM).2; nlinarith
-    have k3 : 0 ≤ (n:ℝ) ^ (-(1 / 12) : ℝ) * M := by positivity
-    calc _ ≤ C * (n:ℝ) ^ (-(1 / 12) : ℝ) * (2 * M) := by gcongr
-      _ = (4 * C) * ((n:ℝ) ^ (-(1 / 12) : ℝ) * M) / 2 := by ring
-      _ ≤ ((log n) ^ (1 / 4 : ℝ) * e) * ((n:ℝ) ^ (-(1 / 12) : ℝ) * M) / 2 := by gcongr
-      _ = _ := by rw [hr', plugError]; ring
-  have hmM : |(m:ℝ) - M| ≤ e * r * M := by
-    have k1 := (hmin s hs).trans (hsx.trans hlist)
-    have k2 := abs_add_le ((m:ℝ) - x) (x - M)
-    rw [show (m:ℝ) - x + (x - M) = m - M by ring] at k2
-    linarith
-  have hclose : CloseTo f' n m := hmM.trans (by nlinarith)
-  have hmT : m ∈ T n := Finset.mem_filter.mpr ⟨hm, hmM.trans (by gcongr; nlinarith)⟩
+  have hclose : CloseTo f' n m := hmM.trans (by linarith)
+  have hmT : m ∈ T n := Finset.mem_filter.mpr ⟨hm, hmM.trans (by
+    rw [mul_assoc]; exact mul_le_of_le_one_left hrM (by linarith))⟩
   have hm0 := hclose.pos hE b7
   -- the loss
   have g1 := (gap_near hE b7 hclose).2

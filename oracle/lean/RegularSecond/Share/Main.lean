@@ -8,9 +8,8 @@ public import RegularSecond.Noise.Main
 Theorem 1 of `oracle/notes/regular-ranking.md` on [0,1]. A rule minimizes a score over the menu of
 numbers of bins. If the score is a term free of m, plus a positive multiple of the mean loss, plus a
 local form, plus a small remainder, then its gain over the best fixed number is the share ρ times
-the gain of hindsight. Here ρ is the covariance of the noise of the score with the noise of the
-loss, over the product of the standard deviations, after removing what all m near the best share:
-$\rho=(a_0-a_1)/\sigma$ with $\sigma$ = `formSize`. -/
+the gain of hindsight. ρ is given by the formula $(a_0-a_1)/\sigma$ with $\sigma$ = `formSize`. That
+it is the limit of the correlation of the two noises is in the note, and is not proved here. -/
 
 open MeasureTheory Set Filter Real
 open scoped Topology BigOperators
